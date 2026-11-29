@@ -52,7 +52,14 @@ pilote automatique suit un itinéraire ; objet par `/ship give` et `/give`, pos�
 géométrie et mêmes réglages que la base, originaux inchangés, tables par navire d'origine, passes découpe + voiles =
 tout le modèle une seule fois, passe émissive = exactement les faces que le masque éclaire, contrat des textures :
 alpha partiel seulement sur les voiles, pas de trou dans le pont, masque nul hors de ses texels allumés).
-**État : JUnit réussi ici ; tests en jeu à jouer par la CI (*In-game test*) sur la branche `ghost-ships`.**
+**Résultat : toutes réussies dans les quatre variantes (vanilla, lithium, decor, sodium) sur la branche
+`ghost-ships` (commit dcc8cef) : 98 vérifications des fantômes par variante (49 en solo, 49 sur le serveur dédié),
+3 299 au total, aucun échec.** Mesures relevées (vanilla, solo) : 8 133 quads par trame pour le drakkar contre 6 602
+pour la galère rouge, 5 344 pour le sloop fantôme contre 4 176 ; 51 à 70 particules d'effets en 5 s le jour, 119 à 136
+la nuit, 0 à 90 blocs et 0 en particules « Minimales » ; à la barre, 8,7 blocs en 4 s et 21° (drakkar), 5,1 blocs et
+12° (sloop), comme leurs originaux ; pilote automatique 30 → 1,2 blocs de l'objectif. Les captures montrent les voiles
+translucides déchirées et la lueur des fissures, runes et bords de déchirure la nuit. Non vérifié automatiquement : le
+rendu exact des passes translucide et émissive (jugé sur les captures, sans mesure de pixels), sous Iris.
 
 ### Forge divine steampunk — 1.34.0
 

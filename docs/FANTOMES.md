@@ -79,8 +79,10 @@ propre au fantôme est utilisé s'il existe, sinon celui de son navire d'origine
 * L'aspect est le seul changement : un fantôme n'est pas intangible (on marche sur son pont, il heurte les quais).
 * Les shaders (Iris) peuvent dessiner la lueur différemment ; le découpage par cellules est alors coupé comme pour tous
   les navires.
-* Testé automatiquement (JUnit, et en jeu en solo et sur serveur dédié par `GhostShipGameTest`) ; le rendu réel des
-  passes translucide et émissive n'est jugé que sur les captures (pas de mesure de pixels).
+* Testé automatiquement : JUnit (`GhostShipsTest`) et en jeu, en solo et sur serveur dédié, avec Fabric API seule,
+  Lithium, les mods de décoration et Sodium (`GhostShipGameTest`, 98 vérifications par variante, toutes réussies) ;
+  le rendu réel des passes translucide et émissive n'est jugé que sur les captures (pas de mesure de pixels), et pas
+  sous Iris.
 * Tests en jeu seuls : `./gradlew runProductionClientGameTest -PgametestOnly=fantomes`.
 
 ## Lueur de nuit (1.35.1)
