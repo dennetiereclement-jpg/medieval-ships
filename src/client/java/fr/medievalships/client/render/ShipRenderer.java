@@ -287,14 +287,13 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 			boolean farInterior = state.interiorLight && state.squaredDistanceToCamera > INTERIOR_DISTANCE * INTERIOR_DISTANCE;
 			boolean farDetail = state.squaredDistanceToCamera > DETAIL_DISTANCE * DETAIL_DISTANCE;
 			boolean farAway = state.squaredDistanceToCamera > FAR_DISTANCE * FAR_DISTANCE;
-			int light = state.light;
-			if (ghost != null && state.ghostNight > 0f) {
-				// a ghost ship (1.35.1) gives off its own pale light at night: never darker than this block light, so its
-				// spectral hull stands out of the dark instead of sinking into it
-				int self = Math.round(fr.medievalships.core.GhostShips.NIGHT_SELF_LIGHT * state.ghostNight);
-				light = LightmapTextureManager.pack(Math.max(self, LightmapTextureManager.getBlockLightCoordinates(light)),
-						LightmapTextureManager.getSkyLightCoordinates(light));
-			}
+			// a ghost ship (1.35.1) gives off its own pale light at night: never darker than this block light, so its
+			// spectral hull stands out of the dark instead of sinking into it
+			int self = ghost != null ? Math.round(fr.medievalships.core.GhostShips.NIGHT_SELF_LIGHT * state.ghostNight) : 0;
+			int light = self > 0
+					? LightmapTextureManager.pack(Math.max(self, LightmapTextureManager.getBlockLightCoordinates(state.light)),
+							LightmapTextureManager.getSkyLightCoordinates(state.light))
+					: state.light;
 			// the rooms of a vessel are lit by its own lamps, even deep under the sea (unless they are switched off)
 			boolean lampsOn = state.interiorLight && !state.lightsOff;
 			int lit = lampsOn
