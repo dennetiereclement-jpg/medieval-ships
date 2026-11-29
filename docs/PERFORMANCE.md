@@ -109,3 +109,20 @@ _Chiffres relevés par la CI (variante vanilla, solo) : avant = branche `perf-ba
   déjà coupés par distance ; un cache par vaisseau serait la suite.
 - Les modèles sont chargés une fois et partagés par tous les rendus (`ShipModels`, `TentModels`) ; le maillage cuit
   s'ajoute à la mémoire des quads (environ 90 octets par face, cuit à la première trame de chaque modèle dessiné).
+
+## Navires fantômes (1.35.0)
+
+- Un fantôme dessine le **même modèle chargé** que son navire d'origine (une seule instance, un seul maillage cuit en
+  mémoire) : passe découpe sans les voiles, puis passe translucide des seuls os de voile (`BbModel.solo` : le reste du
+  modèle est parcouru sans rien émettre), puis passe émissive d'une copie du modèle **réduite aux faces que le masque
+  éclaire** (`TexelMask`, chargée avec le masque) : 3 056 faces sur 12 936 pour le drakkar (24 %), 2 379 sur 8 058 pour
+  le sloop (30 %), mêmes cellules coupées et mêmes faces arrière sautées que le navire.
+- Mesuré par `GhostShipGameTest` (CI, llvmpipe, même caméra, même place, original puis fantôme seul, sans seuil) :
+  drakkar 8 133 quads par trame contre 6 602 pour la galère rouge (x 1,23), sloop 5 315 contre 4 151 (x 1,28) ;
+  temps d'émission des sommets du mod 0,47 à 0,78 ms par trame contre 0,45 à 0,48 (drakkar, x 1,0 à 1,6) et 0,31 à
+  0,62 contre 0,29 à 0,35 (sloop, x 1,0 à 1,9 : ses voiles et cordages animés sont émis face par face dans deux passes
+  de plus), selon la variante (vanilla, Lithium, mods de décoration, Sodium) et le mode (solo, dédié).
+- Effets : une poignée de particules vanilla par tick et par fantôme, côté client seulement, rien à plus de 32 blocs
+  de la coque ni avec les particules « Minimales » ; rien côté serveur.
+- Les autres navires sont dessinés comme avant ; la pose de chaque passe est construite par une seule fonction
+  (`ShipRenderer.pose`), un petit enregistrement de ses entrées par navire et par trame.

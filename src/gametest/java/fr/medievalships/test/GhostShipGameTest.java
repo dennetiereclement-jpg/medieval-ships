@@ -197,7 +197,8 @@ public final class GhostShipGameTest {
 		HullShape h = g.hull();
 		ShipModels.Visual visual = ghost == Ships.GHOST_VIKING ? ShipModels.GHOST_VIKING : ShipModels.GHOST_SLOOP;
 		ShipModels.Visual baseVisual = ghost == Ships.GHOST_VIKING ? ShipModels.MEDIEVAL_GALLEY : ShipModels.TRADE_SLOOP;
-		double L = h.tip, top = Math.max(8, L * 0.5);
+		// the cameras frame the whole vessel: its length, or its mast for the short sloop
+		double L = Math.max(h.tip, 0.9 * g.topY()), top = Math.max(8, L * 0.5);
 		server.runCommand("gamemode spectator @a");
 
 		// ---- the cost of drawing it: its base ship, then the ghost, alone at the same place, from the same camera
@@ -292,7 +293,15 @@ public final class GhostShipGameTest {
 		});
 		check.accept(original.startsWith("1 true"), id + ": its original " + base.id() + " beside it, drawn as before (" + original + ")");
 
-		// ---- views by day and at night, from three quarters and from the side (the original further on)
+		// ---- views by day and at night, from three quarters and from the side (the original further on), sails set (they
+		// furl after 5 s at rest otherwise: the translucent sails would hardly show)
+		boolean[] furl = server.computeOnServer(srv -> {
+			boolean[] was = {fr.medievalships.data.ConfigManager.ship(ghost).furlSailWhenStopped, fr.medievalships.data.ConfigManager.ship(base).furlSailWhenStopped};
+			fr.medievalships.data.ConfigManager.ship(ghost).furlSailWhenStopped = false;
+			fr.medievalships.data.ConfigManager.ship(base).furlSailWhenStopped = false;
+			return was;
+		});
+		context.waitTicks(60);
 		double[][] eyes = {{1.25 * L, 0.75 * top, 1.3 * L}, {1.75 * L, 0.4 * top, 0.2}};
 		String[] names = {"3quarts", "cote"};
 		for (String time : new String[] {"jour", "nuit"}) {
@@ -307,6 +316,10 @@ public final class GhostShipGameTest {
 		lookLocal(server, p0, 2.2 * L, 0.9 * top, 1.6 * L, -9, 0.3 * top, 0);
 		context.waitTicks(20);
 		shot.accept("fantome_" + id + "_et_" + base.id());
+		server.runOnServer(srv -> {
+			fr.medievalships.data.ConfigManager.ship(ghost).furlSailWhenStopped = furl[0];
+			fr.medievalships.data.ConfigManager.ship(base).furlSailWhenStopped = furl[1];
+		});
 
 		// ---- the client effects: near it, more at night; none far away, none with the minimal particle setting
 		lookLocal(server, p0, 1.25 * L, 0.75 * top, 1.3 * L, 0, 0.4 * top, 0);

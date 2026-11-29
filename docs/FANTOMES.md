@@ -6,7 +6,7 @@ Deux navires spectraux, chacun avec son propre objet et sa propre entité :
 |---|---|---|
 | Identifiant | `medievalships:ghost_viking` | `medievalships:ghost_sloop` |
 | Navire d'origine | la galère médiévale rouge (`medieval_galley`) | le petit voilier de commerce (`trade_sloop`) |
-| Taille, ponts, sièges, collisions | ceux de la galère rouge : 28 blocs hors tout, 10 places (barreur, 8 bancs de nage, proue) | ceux du sloop : 16 blocs, 5 places (barre, deux bancs, proue, poupe) |
+| Taille, ponts, sièges, collisions | ceux de la galère rouge : 28 blocs hors tout, 10 places (barreur, 8 bancs de nage, proue) | ceux du sloop : 15 blocs de coque (≈ 20 hors tout), 5 places (barre, deux bancs, proue, poupe) |
 | Animations | rames, vent dans la voile, voile carguée, gouvernail, drapeau | vent dans les voiles, voiles carguées, barre, lanternes et cordages qui se balancent |
 | Passerelle, échelles de coupée | celles de la galère rouge | aucune passerelle (comme le sloop), ses échelles de coupée |
 
