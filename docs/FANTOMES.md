@@ -82,3 +82,7 @@ propre au fantôme est utilisé s'il existe, sinon celui de son navire d'origine
 * Testé automatiquement (JUnit, et en jeu en solo et sur serveur dédié par `GhostShipGameTest`) ; le rendu réel des
   passes translucide et émissive n'est jugé que sur les captures (pas de mesure de pixels).
 * Tests en jeu seuls : `./gradlew runProductionClientGameTest -PgametestOnly=fantomes`.
+
+## Lueur de nuit (1.35.1)
+
+La nuit (selon l'heure du client), un navire fantôme se donne une lumière propre (niveau de lumière de bloc 9 au cœur de la nuit, `GhostShips.NIGHT_SELF_LIGHT`) : sa coque reste visible dans le noir. Son masque émissif est dessiné deux fois, ce qui rend les texels faibles bien lumineux et sature les plus forts ; ses particules spectrales sont plus nombreuses (jusqu'à x2,8 le long de la coque, x2,6 aux mâts). De jour, rien ne change. Coût : une passe émissive de plus la nuit, sur les seules faces qui luisent.

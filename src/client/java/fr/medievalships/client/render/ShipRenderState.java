@@ -46,4 +46,6 @@ public class ShipRenderState extends EntityRenderState {
 	public float moored;
 	/** A ghost ship: opacity of its emissive mask (a slow pulse, stronger at night; {@link fr.medievalships.core.GhostShips#glowAlpha}). */
 	public float ghostGlow;
+	/** A ghost ship: how deep in the night its client is, 0 by day to 1 at night (1.35.1: its own pale light, a stronger glow). */
+	public float ghostNight;
 }

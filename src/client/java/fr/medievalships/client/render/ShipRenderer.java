@@ -160,7 +160,7 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 	 * back faces as the model itself.
 	 */
 	private void renderGhost(BbModel model, PoseInputs in, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int lit, int glowLight,
-			boolean glowShines, float glow) {
+			boolean glowShines, float glow, float night) {
 		Identifier texture = visual.textures().get(0);
 		java.util.List<String> sails = ghost.translucent();
 		if (!sails.isEmpty()) {
@@ -177,8 +177,12 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 		}
 		BbModel glowModel = ShipModels.glowModel(visual);
 		int alpha = Math.round(255 * Math.max(0f, Math.min(1f, glow)));
-		if (glowModel != null && alpha > 0) {
-			int color = (alpha << 24) | 0xFFFFFF;
+		// at night (1.35.1) the mask is laid a second time over itself: its faint texels become clearly lit and the bright
+		// ones saturate (1 - (1 - a)^2), so the ship glows in the dark; by day one layer only, discreet
+		int layers = night > 0.25f ? 2 : 1;
+		for (int k = 0; k < layers && glowModel != null && alpha > 0; k++) {
+			int a = k == 0 ? alpha : Math.round(alpha * Math.min(1f, night));
+			int color = (a << 24) | 0xFFFFFF;
 			queue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(ghost.glow()), (entry, vertices) -> {
 				long t0 = System.nanoTime();
 				BbModel.Pose pose = pose(glowModel, in, false);
@@ -227,8 +231,9 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 		state.rockScale *= 1.0 - state.moored;
 		if (ghost != null) {
 			// a slow pulse of the glow, stronger at night (each client's own time of day)
-			state.ghostGlow = fr.medievalships.core.GhostShips.glowAlpha(fr.medievalships.core.GhostShips.night(entity.getEntityWorld().getTimeOfDay()),
-					state.age / 20.0 + entity.getId() * 0.37);
+			double night = fr.medievalships.core.GhostShips.night(entity.getEntityWorld().getTimeOfDay());
+			state.ghostNight = (float) night;
+			state.ghostGlow = fr.medievalships.core.GhostShips.glowAlpha(night, state.age / 20.0 + entity.getId() * 0.37);
 		}
 		state.interiorLight = entity.geometry().interior() != null;
 		if (state.interiorLight) {
@@ -283,6 +288,13 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 			boolean farDetail = state.squaredDistanceToCamera > DETAIL_DISTANCE * DETAIL_DISTANCE;
 			boolean farAway = state.squaredDistanceToCamera > FAR_DISTANCE * FAR_DISTANCE;
 			int light = state.light;
+			if (ghost != null && state.ghostNight > 0f) {
+				// a ghost ship (1.35.1) gives off its own pale light at night: never darker than this block light, so its
+				// spectral hull stands out of the dark instead of sinking into it
+				int self = Math.round(fr.medievalships.core.GhostShips.NIGHT_SELF_LIGHT * state.ghostNight);
+				light = LightmapTextureManager.pack(Math.max(self, LightmapTextureManager.getBlockLightCoordinates(light)),
+						LightmapTextureManager.getSkyLightCoordinates(light));
+			}
 			// the rooms of a vessel are lit by its own lamps, even deep under the sea (unless they are switched off)
 			boolean lampsOn = state.interiorLight && !state.lightsOff;
 			int lit = lampsOn
@@ -326,7 +338,7 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 			}
 			// a ghost ship (1.35.0): its sails in a translucent pass, then its emissive mask over the model
 			if (ghost != null) {
-				renderGhost(model, in, matrices, queue, light, lit, glowLight, glowShines, state.ghostGlow);
+				renderGhost(model, in, matrices, queue, light, lit, glowLight, glowShines, state.ghostGlow, state.ghostNight);
 			}
 			// the boarding gangplank, its lever, chains and stairs (a variant has its base ship's: looked up by the base's id)
 			if (state.gangplank != null) {

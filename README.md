@@ -148,6 +148,8 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.35.1 renforce la **lueur de nuit** des navires fantômes : la nuit, leur coque ne descend plus sous une lumière propre pâle (elle ressort de l'obscurité au lieu de s'y fondre), leur masque lumineux est posé deux fois (fissures, runes, dragon, déchirures des voiles nettement plus lumineux) et leurs particules spectrales sont un peu plus nombreuses ; de jour, rien ne change.
+
 La version 1.35.0 ajoute deux **navires fantômes** (`medieval-ships-1.35.0.jar`), chacun avec son objet et son
 entité : le **Drakkar fantôme** (`ghost_viking`), la galère rouge en navire spectral, et le **Sloop fantôme**
 (`ghost_sloop`), le petit voilier de commerce. Ils ont exactement la taille, les ponts, les sièges, les collisions,
@@ -633,7 +635,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.35.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.35.1.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation

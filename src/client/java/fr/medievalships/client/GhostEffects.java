@@ -44,7 +44,7 @@ public final class GhostEffects {
 		HullShape hull = g.hull();
 		double water = hull.waterlineY;
 		// souls and glints along the waterline, on both sides of the hull
-		if (r.nextDouble() < GhostShips.chance(0.35, 2.0, night, particles)) {
+		if (r.nextDouble() < GhostShips.chance(0.35, 2.8, night, particles)) {
 			double z = (r.nextDouble() * 2 - 1) * hull.halfLength * 0.92;
 			double side = r.nextBoolean() ? 1 : -1;
 			double[] w = pose.toWorld(side * (hull.halfWidth(z) + 0.15 + r.nextDouble() * 0.3), water + 0.1 + r.nextDouble() * 0.5, z);
@@ -58,7 +58,7 @@ public final class GhostEffects {
 			}
 		}
 		// glints round the sails
-		if (!g.masts().isEmpty() && r.nextDouble() < GhostShips.chance(0.2, 2.0, night, particles)) {
+		if (!g.masts().isEmpty() && r.nextDouble() < GhostShips.chance(0.2, 2.6, night, particles)) {
 			ShipGeometry.Mast mast = g.masts().get(r.nextInt(g.masts().size()));
 			double y = mast.bottom() + 2.0 + r.nextDouble() * Math.max(0.5, mast.top() - mast.bottom() - 3.0);
 			double[] w = pose.toWorld(mast.x() + (r.nextDouble() * 2 - 1) * 2.0, y, mast.z() + (r.nextDouble() * 2 - 1) * 2.5);
