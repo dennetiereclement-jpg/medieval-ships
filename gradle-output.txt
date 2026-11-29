@@ -1,0 +1,400 @@
+[16:20:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: the settings of medieval_galley (physics, gaits, autopilot): same
+[16:20:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: the client draws medieval_galley's model with the ghost texture, its sails pass and its emissive mask (ok 3056/12936 faces in the emissive pass)
+[16:20:36] [Server thread/INFO]: Teleported Player60 to 10429.500000, -44.531000, -21.820000
+[16:20:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf ghost_viking: 120 + 120 frames, 8133 quads/frame vs 6602 for medieval_galley, vertex emission 0.947 ms/frame vs 0.764 (x 1.24)
+[16:20:41] [Server thread/INFO]: Navire mis à l'eau : Galère rouge [10394 -48 -39]
+[16:20:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: its original medieval_galley beside it, drawn as before (1 true [medievalships:textures/entity/medieval_galley.png])
+[16:20:46] [Server thread/INFO]: Set the time to 6000
+[16:20:46] [Server thread/INFO]: Teleported Player60 to 10429.500000, -44.531000, -21.820000
+[16:20:48] [Server thread/INFO]: Teleported Player60 to 10436.300000, -47.331000, -39.300000
+[16:20:49] [Server thread/INFO]: Set the time to 18000
+[16:20:49] [Server thread/INFO]: Teleported Player60 to 10429.500000, -44.531000, -21.820000
+[16:20:51] [Server thread/INFO]: Teleported Player60 to 10436.300000, -47.331000, -39.300000
+[16:20:51] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2029ms or 40 ticks behind
+[16:20:52] [Server thread/INFO]: Set the time to 6000
+[16:20:52] [Server thread/INFO]: Teleported Player60 to 10442.420000, -43.331000, -17.740000
+[16:20:53] [Server thread/INFO]: Teleported Player60 to 10429.500000, -44.531000, -21.820000
+[16:21:00] [Server thread/INFO]: Set the time to 18000
+[16:21:06] [Server thread/INFO]: Set the time to 6000
+[16:21:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] ghost_viking effects: 56 particles in 5 s by day, 118 at night
+[16:21:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: spectral particles near it, more at night (56 by day, 118 at night in 5 s)
+[16:21:06] [Server thread/INFO]: Teleported Player60 to 10502.500000, -40.000000, -39.500000
+[16:21:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: no effect 90 blocks away (0 particles)
+[16:21:09] [Server thread/INFO]: Teleported Player60 to 10429.500000, -44.531000, -21.820000
+[16:21:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: no effect with the minimal particle setting (0 particles)
+[16:21:11] [Server thread/INFO]: Set Player60's game mode to Survival Mode
+[16:21:11] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[16:21:11] [Server thread/INFO]: Teleported Player60 to 10414.247000, -44.461000, -40.500000
+[16:21:11] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:21:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: falling, the player lands and stands on the deck (local y 0.450, deck 0.45)
+[16:21:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: walks on the deck (local 1.75 0.45 1.15)
+[16:21:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: the player sits on a bench (seat 1)
+[16:21:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: the player takes the helm
+[16:21:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] ghost_viking at the helm: 8.69 blocks in 4 s, 21.1 deg in 2.5 s
+[16:21:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking sails under the player's command (8.69 blocks in 4 s)
+[16:21:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking turns under command (21.1 deg)
+[16:21:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking under way: inside nothing
+[16:21:22] [Server thread/INFO]: Player60 stopped riding Ghost Viking Ship
+[16:21:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: the pilot steps off onto the deck (local 0.18 0.45 -9.77)
+[16:21:23] [Server thread/INFO]: Set Player60's game mode to Spectator Mode
+[16:21:23] [Server thread/INFO]: Itinéraire inconnu : essai_ghost_viking
+[16:21:23] [Server thread/INFO]: Itinéraire essai_ghost_viking créé (once). Ajoutez des points avec /ship route addstop|addpoint essai_ghost_viking
+[16:21:23] [Server thread/INFO]: Point 1 ajouté à essai_ghost_viking : 10413.8 -22.1
+[16:21:23] [Server thread/INFO]: Point 2 ajouté à essai_ghost_viking : 10413.8 7.9
+[16:21:23] [Server thread/INFO]: Drakkar fantôme [10413 -48 -22] suit maintenant l'itinéraire essai_ghost_viking (SAILING).
+[16:21:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:21:32] [Render thread/INFO]: [System] [CHAT] Le navire est arrivé à destination.
+[16:21:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking autopilot: follows its route (30.0 -> 1.2 blocks)
+[16:21:38] [Server thread/INFO]: Pilote automatique désactivé, le navire s'arrête.
+[16:21:38] [Server thread/INFO]: Itinéraire essai_ghost_viking supprimé.
+[16:21:38] [Server thread/INFO]: No items were found on player Player60
+[16:21:38] [Server thread/INFO]: Drakkar fantôme donné(e) à 1 joueur(s).
+[16:21:38] [Server thread/INFO]: Gave 1 [Ghost Viking Ship] to Player60
+[16:21:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking item: /ship give ghost_viking and /give @p medievalships:ghost_viking give it (2)
+[16:21:38] [Server thread/INFO]: Removed 2 item(s) from player Player60
+[16:21:38] [Server thread/INFO]: Set Player60's game mode to Creative Mode
+[16:21:38] [Server thread/INFO]: Teleported Player60 to 10428.500000, -49.000000, 45.500000
+[16:21:38] [Server thread/INFO]: Replaced a slot on Player60 with [Ghost Viking Ship]
+[16:21:38] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[16:21:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking item: a right click on the water puts it there (0 -> 1, at ShipPose[x=10411.9, y=-48.91111068725586, z=45.5, yaw=90.0])
+[16:21:40] [Server thread/INFO]: Set Player60's game mode to Spectator Mode
+[16:21:40] [Server thread/INFO]: Teleported Player60 to 10429.580000, -44.531000, 62.500000
+[16:21:40] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:21:41] [Server thread/INFO]: Removed 1 item(s) from player Player60
+[16:21:41] [Server thread/INFO]: Summoned new Ghost Viking Ship
+[16:21:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: /summon medievalships:ghost_viking ~ ~ ~ makes one, afloat, seen by the client (0 -> 1, ShipPose[x=10412.5, y=-48.9111106865487, z=10.5, yaw=0.0])
+[16:21:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_viking: its original medieval_galley is still afloat and unchanged (ShipPose[x=10394.5, y=-48.91111068725586, z=-39.5, yaw=0.0])
+[16:21:43] [Server thread/INFO]: Player60 is not riding any vehicle
+[16:21:43] [Server thread/INFO]: Set the time to 6000
+[16:21:44] [Server thread/INFO]: Navire mis à l'eau : Petit voilier de commerce [10412 -49 -39]
+[16:21:45] [Server thread/INFO]: Teleported Player60 to 10428.250000, -44.831000, -23.120000
+[16:21:50] [Server thread/INFO]: Navire mis à l'eau : Sloop fantôme [10412 -49 -39]
+[16:21:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: /ship spawn ghost_sloop puts it on the water
+[16:21:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: an entity type and an item of its own (medievalships:ghost_sloop GhostSloopEntity medievalships:ghost_sloop)
+[16:21:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop floats at its base ship's waterline (water line -49.11, surface -49.11)
+[16:21:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop placed: inside nothing
+[16:21:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: the settings of trade_sloop (physics, gaits, autopilot): same
+[16:21:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: the client draws trade_sloop's model with the ghost texture, its sails pass and its emissive mask (ok 2379/8058 faces in the emissive pass)
+[16:21:52] [Server thread/INFO]: Teleported Player60 to 10428.250000, -44.831000, -23.120000
+[16:21:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf ghost_sloop: 120 + 121 frames, 5343 quads/frame vs 4176 for trade_sloop, vertex emission 0.492 ms/frame vs 0.339 (x 1.45)
+[16:21:57] [Server thread/INFO]: Navire mis à l'eau : Petit voilier de commerce [10394 -49 -39]
+[16:21:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: its original trade_sloop beside it, drawn as before (1 true [medievalships:textures/entity/trade_sloop.png])
+[16:22:02] [Server thread/INFO]: Set the time to 6000
+[16:22:02] [Server thread/INFO]: Teleported Player60 to 10428.250000, -44.831000, -23.120000
+[16:22:04] [Server thread/INFO]: Teleported Player60 to 10434.550000, -47.631000, -39.300000
+[16:22:05] [Server thread/INFO]: Set the time to 18000
+[16:22:05] [Server thread/INFO]: Teleported Player60 to 10428.250000, -44.831000, -23.120000
+[16:22:07] [Server thread/INFO]: Teleported Player60 to 10434.550000, -47.631000, -39.300000
+[16:22:08] [Server thread/INFO]: Set the time to 6000
+[16:22:08] [Server thread/INFO]: Teleported Player60 to 10440.220000, -43.631000, -19.340000
+[16:22:09] [Server thread/INFO]: Teleported Player60 to 10428.250000, -44.831000, -23.120000
+[16:22:15] [Server thread/INFO]: Set the time to 18000
+[16:22:22] [Server thread/INFO]: Set the time to 6000
+[16:22:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] ghost_sloop effects: 61 particles in 5 s by day, 136 at night
+[16:22:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: spectral particles near it, more at night (61 by day, 136 at night in 5 s)
+[16:22:22] [Server thread/INFO]: Teleported Player60 to 10502.500000, -40.000000, -39.500000
+[16:22:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: no effect 90 blocks away (0 particles)
+[16:22:24] [Server thread/INFO]: Teleported Player60 to 10428.250000, -44.831000, -23.120000
+[16:22:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: no effect with the minimal particle setting (0 particles)
+[16:22:27] [Server thread/INFO]: Set Player60's game mode to Survival Mode
+[16:22:27] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[16:22:27] [Server thread/INFO]: Teleported Player60 to 10414.059000, -44.611000, -40.500000
+[16:22:27] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:22:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: falling, the player lands and stands on the deck (local y 0.600, deck 0.60)
+[16:22:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: walks on the deck (local 1.56 0.60 -0.30)
+[16:22:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: the player sits on a bench (seat 1)
+[16:22:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: the player takes the helm
+[16:22:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] ghost_sloop at the helm: 5.13 blocks in 4 s, 12.1 deg in 2.5 s
+[16:22:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop sails under the player's command (5.13 blocks in 4 s)
+[16:22:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop turns under command (12.1 deg)
+[16:22:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop under way: inside nothing
+[16:22:38] [Server thread/INFO]: Player60 stopped riding Ghost Sloop
+[16:22:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: the pilot steps off onto the deck (local 0.05 1.10 -4.10)
+[16:22:38] [Server thread/INFO]: Set Player60's game mode to Spectator Mode
+[16:22:38] [Server thread/INFO]: Itinéraire inconnu : essai_ghost_sloop
+[16:22:38] [Server thread/INFO]: Itinéraire essai_ghost_sloop créé (once). Ajoutez des points avec /ship route addstop|addpoint essai_ghost_sloop
+[16:22:38] [Server thread/INFO]: Point 1 ajouté à essai_ghost_sloop : 10413.0 -28.4
+[16:22:38] [Server thread/INFO]: Point 2 ajouté à essai_ghost_sloop : 10413.0 1.6
+[16:22:38] [Server thread/INFO]: Sloop fantôme [10413 -49 -28] suit maintenant l'itinéraire essai_ghost_sloop (SAILING).
+[16:22:38] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:22:49] [Render thread/INFO]: [System] [CHAT] Le navire est arrivé à destination.
+[16:22:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop autopilot: follows its route (30.0 -> 1.1 blocks)
+[16:22:53] [Server thread/INFO]: Pilote automatique désactivé, le navire s'arrête.
+[16:22:53] [Server thread/INFO]: Itinéraire essai_ghost_sloop supprimé.
+[16:22:53] [Server thread/INFO]: No items were found on player Player60
+[16:22:53] [Server thread/INFO]: Sloop fantôme donné(e) à 1 joueur(s).
+[16:22:53] [Server thread/INFO]: Gave 1 [Ghost Sloop] to Player60
+[16:22:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop item: /ship give ghost_sloop and /give @p medievalships:ghost_sloop give it (2)
+[16:22:53] [Server thread/INFO]: Removed 2 item(s) from player Player60
+[16:22:53] [Server thread/INFO]: Set Player60's game mode to Creative Mode
+[16:22:53] [Server thread/INFO]: Teleported Player60 to 10428.500000, -49.000000, 45.500000
+[16:22:53] [Server thread/INFO]: Replaced a slot on Player60 with [Ghost Sloop]
+[16:22:53] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[16:22:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop item: a right click on the water puts it there (0 -> 1, at ShipPose[x=10417.0, y=-49.21111068725586, z=45.5, yaw=90.0])
+[16:22:56] [Server thread/INFO]: Set Player60's game mode to Spectator Mode
+[16:22:56] [Server thread/INFO]: Teleported Player60 to 10433.380000, -44.831000, 61.250000
+[16:22:56] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:22:57] [Server thread/INFO]: Removed 1 item(s) from player Player60
+[16:22:57] [Server thread/INFO]: Summoned new Ghost Sloop
+[16:22:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: /summon medievalships:ghost_sloop ~ ~ ~ makes one, afloat, seen by the client (0 -> 1, ShipPose[x=10412.5, y=-49.21111068654871, z=10.5, yaw=0.0])
+[16:22:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] ghost_sloop: its original trade_sloop is still afloat and unchanged (ShipPose[x=10394.5, y=-49.21111068725586, z=-39.5, yaw=0.0])
+[16:22:59] [Server thread/INFO]: Player60 is not riding any vehicle
+[16:22:59] [Server thread/INFO]: Set the time to 6000
+[16:23:00] [Server thread/INFO]: No items were found on player Player60
+[16:23:00] [Server thread/INFO]: Unmarked 40 chunks in minecraft:overworld from [648, -5] to [651, 4] for force loading
+[16:23:00] [Server thread/INFO]: Set Player60's game mode to Survival Mode
+[16:23:00] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[16:23:00] [Server thread/INFO]: Player60 is not riding any vehicle
+[16:23:00] [Server thread/INFO]: Set Player60's game mode to Spectator Mode
+[16:23:00] [Server thread/INFO]: Teleported Player60 to 6000.500000, -48.000000, -59.500000
+[16:23:00] [Server thread/INFO]: Marked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] to be force loaded
+[16:23:00] [Server thread/INFO]: Marked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] to be force loaded
+[16:23:01] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:23:02] [Server thread/INFO]: No entity was found
+[16:23:03] [Server thread/INFO]: Successfully filled 31347 block(s)
+[16:23:03] [Server thread/INFO]: No blocks were filled
+[16:23:03] [Server thread/INFO]: No blocks were filled
+[16:23:03] [Server thread/INFO]: No blocks were filled
+[16:23:03] [Server thread/INFO]: No blocks were filled
+[16:23:03] [Server thread/INFO]: No blocks were filled
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:23:03] [Server thread/INFO]: Successfully filled 1827 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:04] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 19894 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:05] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:06] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:06] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:06] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:06] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:06] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:07] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:07] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:07] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:07] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:07] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:08] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:08] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:08] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:08] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:23:08] [Server thread/INFO]: Successfully filled 14070 block(s)
+[16:23:08] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6792ms or 135 ticks behind
+[16:23:10] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[16:23:10] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[16:23:10] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[16:23:10] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[16:23:10] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[16:23:10] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[16:23:10] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[16:23:10] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[16:23:10] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[16:23:10] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[16:23:10] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[16:23:10] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[16:23:10] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[16:23:10] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[16:23:10] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[16:23:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[16:23:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[16:23:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[16:23:15] [Server thread/INFO]: Teleported Player60 to 6000.000000, -58.120000, -46.000000
+[16:23:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 176 + 202 frames, frame 34.1 ms with the mod's renderers vs 17.2 ms without (16.8 ms attributable), mod vertex emission 1.02 ms/frame, 12128 quads + 88 furniture blocks per frame, 366 mesh cells (21 culled), 0.30 MB/frame allocated on the render thread
+[16:23:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.17 MB/frame allocated
+[16:23:26] [Server thread/INFO]: Teleported Player60 to 6040.000000, -42.620000, -70.000000
+[16:23:29] [Server thread/INFO]: Villager class_1646['Villager'/1685, l='ServerLevel[New World]', x=5948.40, y=-58.20, z=0.50] died, message: 'Villager was slain by Zombie'
+[16:23:30] [Server thread/INFO]: Villager class_1646['Villager'/1681, l='ServerLevel[New World]', x=6012.20, y=-59.00, z=-30.46] died, message: 'Villager was slain by Zombie'
+[16:23:30] [Render thread/INFO]: Villager class_1646['Villager'/1681, l='ClientLevel', x=6012.20, y=-59.00, z=-30.53] died, message: 'Villager died'
+[16:23:30] [Server thread/INFO]: Villager class_1646['Villager'/1693, l='ServerLevel[New World]', x=5945.77, y=-59.00, z=14.43] died, message: 'Villager was slain by Zombie'
+[16:23:33] [Server thread/INFO]: Villager class_1646['Villager'/1679, l='ServerLevel[New World]', x=5978.52, y=-59.00, z=-2.26] died, message: 'Villager was slain by Zombie'
+[16:23:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 201 + 200 frames, frame 23.3 ms with the mod's renderers vs 20.4 ms without (2.9 ms attributable), mod vertex emission 0.21 ms/frame, 2535 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.14 MB/frame allocated on the render thread
+[16:23:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.10 MB/frame allocated
+[16:23:36] [Server thread/INFO]: Teleported Player60 to 6090.500000, -44.831000, -5.500000
+[16:23:43] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2008ms or 40 ticks behind
+[16:23:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 90 + 200 frames, frame 66.5 ms with the mod's renderers vs 23.8 ms without (42.7 ms attributable), mod vertex emission 4.33 ms/frame, 41886 quads + 247 furniture blocks per frame, 866 mesh cells (350 culled), 0.46 MB/frame allocated on the render thread
+[16:23:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.23 MB/frame allocated
+[16:23:49] [Server thread/INFO]: Teleported Player60 to 6040.000000, -42.620000, -70.000000
+[16:23:49] [Server thread/INFO]: Villager class_1646['Villager'/1687, l='ServerLevel[New World]', x=5993.50, y=-59.00, z=-14.40] died, message: 'Villager was slain by Zombie'
+[16:23:49] [Render thread/INFO]: Villager class_1646['Villager'/1687, l='ClientLevel', x=5993.50, y=-59.00, z=-14.40] died, message: 'Villager died'
+[16:23:54] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[16:23:54] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[16:23:54] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[16:23:54] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[16:23:54] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[16:24:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[16:24:01] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[16:24:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 3.39 ms (24 mobs, 7 vessels at rest) vs 3.74 ms with the royal lion ship under way; collision hook 45 calls/tick, 0.116 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 55/tick; 438 KB/tick allocated on the server thread (410 KB/tick under way)
+[16:24:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 44 calls/tick, 0.106 ms/tick, 16 hull queries/tick, 195 boxes/tick
+[16:24:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 7 garbage collections in 61 s of wall time
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1677, l='ServerLevel[New World]', x=5925.32, y=-60.00, z=-30.58] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1683, l='ServerLevel[New World]', x=6012.49, y=-59.00, z=-23.51] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1689, l='ServerLevel[New World]', x=5959.88, y=-59.00, z=18.12] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1691, l='ServerLevel[New World]', x=6002.88, y=-59.00, z=35.88] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1695, l='ServerLevel[New World]', x=5905.72, y=-60.00, z=46.54] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1697, l='ServerLevel[New World]', x=6089.20, y=-44.91, z=-4.47] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1698, l='ServerLevel[New World]', x=6092.29, y=-44.91, z=0.42] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1699, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=5.63] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Villager class_1646['Villager'/1700, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[16:24:01] [Server thread/INFO]: Killed 19 entities
+[16:24:01] [Render thread/INFO]: Villager class_1646['Villager'/1683, l='ClientLevel', x=6012.49, y=-59.00, z=-23.51] died, message: 'Villager died'
+[16:24:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 280 times in 40 ticks and no hull was queried (0)
+[16:24:05] [Server thread/INFO]: Villager class_1646['Villager'/1744, l='ServerLevel[New World]', x=5940.00, y=-59.00, z=-40.00] died, message: 'Villager was killed'
+[16:24:05] [Server thread/INFO]: Killed Villager
+[16:24:05] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[16:24:05] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[16:24:05] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[16:24:05] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[16:24:05] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[16:24:05] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[16:24:05] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[16:24:05] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[16:24:05] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[16:24:05] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[16:24:05] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[16:24:05] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[16:24:05] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[16:24:05] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[16:24:05] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[16:24:05] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[16:24:05] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[16:24:05] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[16:24:05] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[16:24:05] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[16:24:05] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[16:24:05] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[16:24:05] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[16:24:05] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[16:24:05] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[16:24:05] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[16:24:05] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[16:24:05] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[16:24:05] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[16:24:05] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[16:24:05] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[16:24:05] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[16:24:05] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[16:24:05] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[16:24:05] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[16:24:05] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[16:24:05] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[16:24:05] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[16:24:05] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[16:24:05] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[16:24:05] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[16:24:05] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[16:24:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[16:24:06] [Server thread/INFO]: Stopping server
+[16:24:06] [Server thread/INFO]: Saving players
+[16:24:06] [Server thread/INFO]: Player60 lost connection: Disconnected
+[16:24:06] [Server thread/INFO]: Player60 left the game
+[16:24:06] [Server thread/INFO]: Saving worlds
+[16:24:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[16:24:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[16:24:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[16:24:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:24:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:24:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:24:06] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[16:24:07] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1795964281526.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1h 26m 13s
+13 actionable tasks: 13 executed
