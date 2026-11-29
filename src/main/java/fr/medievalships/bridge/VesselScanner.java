@@ -120,6 +120,9 @@ final class VesselScanner {
 		ShipGeometry g = ship.geometry();
 		HullShape h = g.hull();
 		VesselProfile p = cfg.profile(ship.shipType().id());
+		if (p == null && ship.shipType().isVariant()) {
+			p = cfg.profile(ship.shipType().baseId()); // a ghost ship without a profile of its own: its base ship's
+		}
 		if (g.flying() || (p != null && p.ignore)) {
 			return null;
 		}

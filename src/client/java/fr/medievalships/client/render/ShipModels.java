@@ -127,10 +127,62 @@ public final class ShipModels {
 	/** The Gear Steamship: its sails (the gold gear) are a texture of their own; foam at the bow (smoke, engine: GearSteamEffects). */
 	public static final Visual GEAR_STEAMSHIP = new Visual(Ships.GEAR_STEAMSHIP, model("gear_steamship"),
 			List.of(texture("gear_steamship"), texture("gear_steamship_sails")), 0.45f, 32, 30, true);
+	/**
+	 * The look of a ghost ship (1.35.0), a variant of another ship ({@link ShipType#variant}): the very model of the
+	 * ship it haunts (the same loaded instance, its baked mesh shared), drawn with its own spectral texture, the sails
+	 * ({@code translucent} bones, the only parts of that texture with partial alpha) in a translucent pass of their
+	 * own, then its emissive mask over it at full brightness when the resource exists.
+	 *
+	 * @param base        the visual of the ship it haunts (model, rocking, culling, foam at the bow)
+	 * @param glow        the emissive mask, {@code textures/entity/<id>_glow.png}: drawn only if the resource exists
+	 * @param translucent the bones drawn in the translucent pass (the rest: cutout)
+	 * @param gangplank   the texture its gangplank and side ladders would have, {@code textures/entity/gangplank_<id>.png}:
+	 *                    used only if a resource pack has it, else the shared atlas of every gangplank
+	 */
+	public record Ghost(Visual base, Identifier glow, List<String> translucent, Identifier gangplank) {
+	}
+
+	/** The ghost ships: their base's visual with their own type and texture. */
+	public static final Visual GHOST_VIKING = ghostVisual(MEDIEVAL_GALLEY, Ships.GHOST_VIKING);
+	public static final Visual GHOST_SLOOP = ghostVisual(TRADE_SLOOP, Ships.GHOST_SLOOP);
+	private static final Map<Visual, Ghost> GHOSTS = Map.of(
+			GHOST_VIKING, ghost(MEDIEVAL_GALLEY, Ships.GHOST_VIKING),
+			GHOST_SLOOP, ghost(TRADE_SLOOP, Ships.GHOST_SLOOP));
+
 	public static final List<Visual> ALL = List.of(GALLEY, GALLEON, WARSHIP, MEDIEVAL_GALLEY, STEAM_PADDLEBOAT, ELVEN_SAILBOAT,
 			STEAMPUNK_AIRSHIP, NAUTILUS, OLD_CORSAIR, SKY_LEVIATHAN, CRYSTAL_AIRSHIP,
 			RUSTIC_SKIFF, DRAGON_JUNK, HOT_AIR_BALLOON, BLUE_FRIGATE, ROWBOAT, TRADE_SLOOP, ROYAL_LION_SHIP,
-			FORTRESS_SHIP, GEAR_STEAMSHIP);
+			FORTRESS_SHIP, GEAR_STEAMSHIP, GHOST_VIKING, GHOST_SLOOP);
+
+	private static Visual ghostVisual(Visual base, ShipType type) {
+		return new Visual(type, base.model(), List.of(texture(fr.medievalships.core.GhostShips.texture(type))), base.rocking(), base.cullRadius(),
+				base.cullHeight(), base.bowWake(), base.engine(), base.propeller(), base.hover());
+	}
+
+	private static Ghost ghost(Visual base, ShipType type) {
+		return new Ghost(base, texture(fr.medievalships.core.GhostShips.glowTexture(type)), fr.medievalships.core.GhostShips.translucentBones(type),
+				texture("gangplank_" + type.id()));
+	}
+
+	/** The ghost look of a visual, or null for every other ship. */
+	@Nullable
+	public static Ghost ghost(Visual visual) {
+		return visual == null ? null : GHOSTS.get(visual);
+	}
+
+	/** The emissive pass of a ghost ship: only the faces where its mask shines (loaded with the mask), or null if it has no mask. */
+	@Nullable
+	public static BbModel glowModel(Visual visual) {
+		return GLOW_MODELS.get(visual);
+	}
+
+	/** The texture of a ship's gangplank and side ladders: the shared atlas, or a ghost ship's own one when a resource pack has it. */
+	public static Identifier gangplankTexture(Visual visual) {
+		return GANGPLANK_TEXTURES.getOrDefault(visual, GANGPLANK_TEXTURE);
+	}
+
+	private static final Map<Visual, BbModel> GLOW_MODELS = new java.util.HashMap<>();
+	private static final Map<Visual, Identifier> GANGPLANK_TEXTURES = new java.util.HashMap<>();
 
 	@Nullable
 	public static Visual of(ShipType type) {
@@ -217,15 +269,17 @@ public final class ShipModels {
 		GANGPLANK_POSES.clear();
 		LEVERS.clear();
 		for (Visual v : ALL) {
-			fr.medievalships.core.Gangplank.Spec spec = fr.medievalships.core.Gangplank.of(v.type().id());
-			if (spec == null) {
+			// a variant (a ghost ship) has its base ship's gangplank: loaded once, by the base's id
+			String shipId = v.type().baseId();
+			fr.medievalships.core.Gangplank.Spec spec = fr.medievalships.core.Gangplank.of(shipId);
+			if (spec == null || GANGPLANKS.containsKey(shipId)) {
 				continue;
 			}
-			BbModel plank = load(manager, model("gangplank_" + v.type().id()));
+			BbModel plank = load(manager, model("gangplank_" + shipId));
 			if (plank == null) {
-				MedievalShips.LOGGER.error("Missing gangplank model for {}", v.type().id());
+				MedievalShips.LOGGER.error("Missing gangplank model for {}", shipId);
 			} else {
-				GANGPLANKS.put(v.type().id(), plank);
+				GANGPLANKS.put(shipId, plank);
 				BbModel.Pose strips = plank.newPose();
 				BbModel.Pose wings = plank.newPose();
 				for (int k = 0; k < fr.medievalships.core.Gangplank.MAX_SEGMENTS; k++) {
@@ -234,7 +288,7 @@ public final class ShipModels {
 						plank.hide(wings, "rail_" + k + "_" + side);
 					}
 				}
-				GANGPLANK_POSES.put(v.type().id(), new BbModel.Pose[] {strips, wings, plank.newPose()});
+				GANGPLANK_POSES.put(shipId, new BbModel.Pose[] {strips, wings, plank.newPose()});
 			}
 			if (!LEVERS.containsKey(spec.style())) {
 				BbModel lever = load(manager, model("gangplank_lever_" + spec.style()));
@@ -244,7 +298,19 @@ public final class ShipModels {
 			}
 		}
 		LOADED.clear();
+		GLOW_MODELS.clear();
+		GANGPLANK_TEXTURES.clear();
 		for (Visual v : ALL) {
+			Ghost ghost = GHOSTS.get(v);
+			if (ghost != null) {
+				// a ghost ship draws the very model of the ship it haunts (loaded just before: the variants come last)
+				BbModel m = LOADED.get(ghost.base());
+				if (m != null) {
+					LOADED.put(v, m);
+					loadGhost(manager, v, ghost, m);
+				}
+				continue;
+			}
 			Optional<Resource> resource = manager.getResource(v.model());
 			if (resource.isEmpty()) {
 				MedievalShips.LOGGER.error("Missing ship model {}", v.model());
@@ -258,6 +324,57 @@ public final class ShipModels {
 			} catch (Exception e) {
 				MedievalShips.LOGGER.error("Could not load ship model {}", v.model(), e);
 			}
+		}
+	}
+
+	/**
+	 * A ghost ship's emissive pass and gangplank texture. The pass draws a copy of the model kept to the faces whose uv
+	 * rectangle shows a texel of the mask with some alpha ({@link fr.medievalships.client.model.TexelMask}): the same
+	 * bones, animations and baked mesh as the full model, a fraction of its faces. No mask: no emissive pass; a mask
+	 * that cannot be read: the full model under it (its alpha still decides what shines).
+	 */
+	private static void loadGhost(ResourceManager manager, Visual v, Ghost ghost, BbModel full) {
+		String id = v.type().id();
+		if (manager.getResource(ghost.gangplank()).isPresent()) {
+			GANGPLANK_TEXTURES.put(v, ghost.gangplank());
+		}
+		Optional<Resource> glow = manager.getResource(ghost.glow());
+		if (glow.isEmpty()) {
+			MedievalShips.LOGGER.info("Ghost ship {}: no emissive mask {}, drawn without it", id, ghost.glow());
+			return;
+		}
+		fr.medievalships.client.model.TexelMask mask;
+		try (java.io.InputStream in = glow.get().getInputStream();
+				net.minecraft.client.texture.NativeImage image = net.minecraft.client.texture.NativeImage.read(in)) {
+			int w = image.getWidth(), h = image.getHeight();
+			int[] argb = new int[w * h];
+			for (int y = 0; y < h; y++) {
+				for (int x = 0; x < w; x++) {
+					argb[y * w + x] = image.getColorArgb(x, y);
+				}
+			}
+			mask = fr.medievalships.client.model.TexelMask.fromAlpha(w, h, argb, 0, 0);
+		} catch (Exception e) {
+			MedievalShips.LOGGER.warn("Ghost ship {}: could not read the emissive mask {}, the whole model is drawn under it", id, ghost.glow(), e);
+			GLOW_MODELS.put(v, full);
+			return;
+		}
+		if (mask.count() == 0) {
+			MedievalShips.LOGGER.info("Ghost ship {}: the emissive mask {} is empty, no emissive pass", id, ghost.glow());
+			return;
+		}
+		Optional<Resource> resource = manager.getResource(v.model());
+		if (resource.isEmpty()) {
+			return;
+		}
+		try (Reader reader = resource.get().getReader()) {
+			BbModel m = new BbModel(reader, boatSplit(v.type().baseId()), mask);
+			GLOW_MODELS.put(v, m);
+			MedievalShips.LOGGER.info("Ghost ship {}: emissive pass of {} faces out of {} ({} texels of the mask lit)", id, m.quadCount(),
+					full.quadCount(), mask.count());
+		} catch (Exception e) {
+			MedievalShips.LOGGER.error("Ghost ship {}: could not load its emissive pass", id, e);
+			GLOW_MODELS.put(v, full);
 		}
 	}
 }

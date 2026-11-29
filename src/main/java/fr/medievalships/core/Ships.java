@@ -1305,10 +1305,29 @@ public final class Ships {
 	/** The Gear Steamship: an iron-plated steamer with brass gears, a copper dome and black sails (see {@link GearSteamLayout}). */
 	public static final ShipType GEAR_STEAMSHIP = GearSteamLayout.type();
 
+	// ------------------------------------------------------------------ ghost ships (1.35.0)
+
+	/**
+	 * The ghost viking ship: a variant of the red medieval galley ({@link ShipType#variant}), its geometry, seats,
+	 * physics, gangplank and ladders; only its look (spectral texture, glow, client effects) is its own. See
+	 * docs/FANTOMES.md.
+	 */
+	public static final ShipType GHOST_VIKING = MEDIEVAL_GALLEY.variant("ghost_viking", "drakkar fantôme");
+	/** The ghost sloop: a variant of the trade sloop, everything but its look shared with it. */
+	public static final ShipType GHOST_SLOOP = TRADE_SLOOP.variant("ghost_sloop", "sloop fantôme");
+	/** The ghost ships (never spawned naturally: an item, {@code /ship spawn} or {@code /summon} only). */
+	public static final List<ShipType> GHOSTS = List.of(GHOST_VIKING, GHOST_SLOOP);
+
+	/** Is this one of the ghost ships? */
+	public static boolean isGhost(ShipType type) {
+		return type != null && GHOSTS.contains(type);
+	}
+
+	/** Every ship type; the variants come last (the index of an original never changes). */
 	public static final List<ShipType> ALL = List.of(GALLEY, GALLEON, WARSHIP, MEDIEVAL_GALLEY, STEAM_PADDLEBOAT, ELVEN_SAILBOAT, STEAMPUNK_AIRSHIP, NAUTILUS,
 			OLD_CORSAIR, SKY_LEVIATHAN, CRYSTAL_AIRSHIP,
 			RUSTIC_SKIFF, DRAGON_JUNK, HOT_AIR_BALLOON, BLUE_FRIGATE, ROWBOAT, TRADE_SLOOP, ROYAL_LION_SHIP,
-			FORTRESS_SHIP, GEAR_STEAMSHIP);
+			FORTRESS_SHIP, GEAR_STEAMSHIP, GHOST_VIKING, GHOST_SLOOP);
 
 	/**
 	 * Other names accepted by the commands (the ids used in saves and configs never change):

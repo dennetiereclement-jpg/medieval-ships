@@ -62,13 +62,132 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 	private static final double FAR_DISTANCE = 2 * DETAIL_DISTANCE;
 	private static final String[] FAR_BONES = {"ropes", "guns"};
 	private final Visual visual;
+	/** The look of a ghost ship (1.35.0), or null for every other vessel (drawn exactly as before). */
+	private final ShipModels.Ghost ghost;
 	/** Writes the model's quads to the vertex consumer (reused by every command of this renderer, render thread). */
 	private final MeshEmitter emitter = new MeshEmitter();
 
 	public ShipRenderer(EntityRendererFactory.Context context, Visual visual) {
 		super(context);
 		this.visual = visual;
+		this.ghost = ShipModels.ghost(visual);
 		this.shadowRadius = 0f;
+	}
+
+	/**
+	 * What the poses of a frame are built from, copied out of the render state when the commands are submitted (they run
+	 * later, after other entities may have filled their state).
+	 */
+	private record PoseInputs(float oarTime, float oarWeight, float wheel, float sail, float age, float helm, float climb, float[] doors,
+			boolean decorDrawn, EmbeddedDecor decor, boolean farInterior, boolean farDetail, boolean farAway, float shutters, float airlockWater,
+			boolean floodlight, String boatHidden) {
+	}
+
+	/**
+	 * The model's pose of this frame (its scratch pose): every animation from the synced state, the bones hidden by
+	 * distance, the doors and fittings of a vessel with rooms, the ship's boat when it is on the water. The same for
+	 * every pass of a vessel (a ghost ship's passes included), so that they all draw the same picture.
+	 */
+	private static BbModel.Pose pose(BbModel model, PoseInputs in, boolean fx) {
+		BbModel.Pose pose = model.scratchPose();
+		pose.fxPass = fx;
+		float[] doors = in.doors();
+		float sail = in.sail(), age = in.age(), wheel = in.wheel();
+		model.apply(pose, "row", in.oarTime(), in.oarWeight());
+		model.apply(pose, "paddle", wheel, 1f);
+		model.apply(pose, "sail_wind", age, sail);
+		model.apply(pose, "sail_furl", 1f - sail, 1f);
+		model.apply(pose, "steer", in.helm() + 1f, 1f);
+		model.apply(pose, "flag_wave", age, 1f);
+		model.apply(pose, "streamer_wave", age, 1f);
+		model.apply(pose, "lantern_sway", age, 1f);
+		model.apply(pose, "rope_sway", age, 1f);
+		model.apply(pose, "propeller", wheel, 1f);
+		model.apply(pose, "engine", wheel, 1f);
+		model.apply(pose, "elevator", in.climb() + 1f, 1f);
+		if (doors != null) {
+			for (int k = 0; k < doors.length; k++) {
+				model.apply(pose, DOOR_ANIMATIONS[k], doors[k], 1f);
+			}
+		}
+		EmbeddedDecor decor = in.decor();
+		if (in.decorDrawn()) {
+			for (String bone : decor.hidden) {
+				model.hide(pose, bone);
+			}
+		}
+		if (in.farInterior()) {
+			for (String bone : INTERIOR_BONES) {
+				model.hide(pose, bone);
+			}
+			if (decor != null) {
+				for (fr.medievalships.core.InteriorDecor.Block blk : decor.blocks) {
+					model.hide(pose, blk.fallback());
+				}
+			}
+		}
+		if (in.farDetail()) {
+			model.hide(pose, "detail");
+		}
+		if (in.farAway()) {
+			for (String bone : FAR_BONES) {
+				model.hide(pose, bone);
+			}
+		}
+		if (doors != null) {
+			boolean floodlight = in.floodlight();
+			model.apply(pose, "shutters", in.shutters(), 1f);
+			model.apply(pose, "airlock_water", in.airlockWater(), 1f);
+			model.hide(pose, floodlight ? "lens_off" : "fx_beam");
+			if (!floodlight) {
+				model.hide(pose, "fx_lens");
+			}
+			if (in.airlockWater() < 0.01f) {
+				model.hide(pose, "fx_airlock");
+			}
+		}
+		if (in.boatHidden() != null) {
+			model.hide(pose, in.boatHidden()); // the ship's boat is on the water
+		}
+		return pose;
+	}
+
+	/**
+	 * A ghost ship's own passes (1.35.0), after its cutout pass (the model without its sails): the sails alone
+	 * ({@link BbModel#solo}) in a translucent layer, their partial alpha blended, lit as the rest; then, if it has an
+	 * emissive mask, the faces that mask shines on ({@link ShipModels#glowModel}) in an emissive layer at full
+	 * brightness, its alpha the mask's times the pulse ({@code glow}). Same pose, matrices, culling of the baked cells and
+	 * back faces as the model itself.
+	 */
+	private void renderGhost(BbModel model, PoseInputs in, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, int lit, int glowLight,
+			boolean glowShines, float glow) {
+		Identifier texture = visual.textures().get(0);
+		java.util.List<String> sails = ghost.translucent();
+		if (!sails.isEmpty()) {
+			queue.submitCustom(matrices, RenderLayers.entityTranslucent(texture), (entry, vertices) -> {
+				long t0 = System.nanoTime();
+				BbModel.Pose pose = pose(model, in, false);
+				for (String bone : sails) {
+					model.solo(pose, bone);
+				}
+				MeshEmitter sink = emitter.begin(entry, vertices, light, lit, glowLight, glowShines, RenderCulling.active(), true);
+				model.render(pose, -1, sink);
+				RenderStats.emitNanos += System.nanoTime() - t0;
+			});
+		}
+		BbModel glowModel = ShipModels.glowModel(visual);
+		int alpha = Math.round(255 * Math.max(0f, Math.min(1f, glow)));
+		if (glowModel != null && alpha > 0) {
+			int color = (alpha << 24) | 0xFFFFFF;
+			queue.submitCustom(matrices, RenderLayers.entityTranslucentEmissive(ghost.glow()), (entry, vertices) -> {
+				long t0 = System.nanoTime();
+				BbModel.Pose pose = pose(glowModel, in, false);
+				int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+				MeshEmitter sink = emitter.begin(entry, vertices, full, full, full, true, RenderCulling.active(), true, color);
+				glowModel.render(pose, -1, sink);
+				RenderStats.emitNanos += System.nanoTime() - t0;
+			});
+		}
 	}
 
 	@Override
@@ -106,6 +225,11 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 		state.boatHidden = boat != null && entity.toggle(fr.medievalships.core.ShipBoats.AWAY_BIT) ? boat.bone() : null;
 		state.moored = MathHelper.lerp(tickProgress, entity.lastGangplankMoor, entity.gangplankMoor);
 		state.rockScale *= 1.0 - state.moored;
+		if (ghost != null) {
+			// a slow pulse of the glow, stronger at night (each client's own time of day)
+			state.ghostGlow = fr.medievalships.core.GhostShips.glowAlpha(fr.medievalships.core.GhostShips.night(entity.getEntityWorld().getTimeOfDay()),
+					state.age / 20.0 + entity.getId() * 0.37);
+		}
 		state.interiorLight = entity.geometry().interior() != null;
 		if (state.interiorLight) {
 			for (int k = 0; k < state.doors.length; k++) {
@@ -171,6 +295,9 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 			boolean floodlight = state.floodlight;
 			String boatHidden = state.boatHidden;
 			boolean effects = state.interiorLight && model.hasEffects();
+			PoseInputs in = new PoseInputs(oarTime, oarWeight, wheel, sail, age, helm, climb, doors, decorDrawn, decor, farInterior, farDetail, farAway,
+					shutters, airlockWater, floodlight, boatHidden);
+			java.util.List<String> ghostSails = ghost == null ? null : ghost.translucent();
 			// pass 0: the model; pass 1: its translucent effects (projector beam, water of the airlock)
 			for (int pass = 0; pass < (effects ? 2 : 1); pass++) {
 			boolean fx = pass == 1;
@@ -180,61 +307,11 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 						: RenderLayers.entityCutoutNoCull(visual.textures().get(tex));
 				queue.submitCustom(matrices, layer, (entry, vertices) -> {
 					long t0 = System.nanoTime();
-					BbModel.Pose pose = model.scratchPose();
-					pose.fxPass = fx;
-					model.apply(pose, "row", oarTime, oarWeight);
-					model.apply(pose, "paddle", wheel, 1f);
-					model.apply(pose, "sail_wind", age, sail);
-					model.apply(pose, "sail_furl", 1f - sail, 1f);
-					model.apply(pose, "steer", helm + 1f, 1f);
-					model.apply(pose, "flag_wave", age, 1f);
-					model.apply(pose, "streamer_wave", age, 1f);
-					model.apply(pose, "lantern_sway", age, 1f);
-					model.apply(pose, "rope_sway", age, 1f);
-					model.apply(pose, "propeller", wheel, 1f);
-					model.apply(pose, "engine", wheel, 1f);
-					model.apply(pose, "elevator", climb + 1f, 1f);
-					if (doors != null) {
-						for (int k = 0; k < doors.length; k++) {
-							model.apply(pose, DOOR_ANIMATIONS[k], doors[k], 1f);
+					BbModel.Pose pose = pose(model, in, fx);
+					if (ghostSails != null) {
+						for (String bone : ghostSails) {
+							model.hide(pose, bone); // a ghost ship's sails: drawn in its translucent pass (renderGhost)
 						}
-					}
-					if (decorDrawn) {
-						for (String bone : decor.hidden) {
-							model.hide(pose, bone);
-						}
-					}
-					if (farInterior) {
-						for (String bone : INTERIOR_BONES) {
-							model.hide(pose, bone);
-						}
-						if (decor != null) {
-							for (fr.medievalships.core.InteriorDecor.Block blk : decor.blocks) {
-								model.hide(pose, blk.fallback());
-							}
-						}
-					}
-					if (farDetail) {
-						model.hide(pose, "detail");
-					}
-					if (farAway) {
-						for (String bone : FAR_BONES) {
-							model.hide(pose, bone);
-						}
-					}
-					if (doors != null) {
-						model.apply(pose, "shutters", shutters, 1f);
-						model.apply(pose, "airlock_water", airlockWater, 1f);
-						model.hide(pose, floodlight ? "lens_off" : "fx_beam");
-						if (!floodlight) {
-							model.hide(pose, "fx_lens");
-						}
-						if (airlockWater < 0.01f) {
-							model.hide(pose, "fx_airlock");
-						}
-					}
-					if (boatHidden != null) {
-						model.hide(pose, boatHidden); // the ship's boat is on the water
 					}
 					// the glowing faces (lit windows, lanterns, fires) shine whatever way they face: an up normal keeps the
 					// entity shading at 1 (their real side normal darkened them to about x 0.5 to x 0.75 on the flanks);
@@ -247,13 +324,17 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 				});
 			}
 			}
-			// the boarding gangplank, its lever, chains and stairs
+			// a ghost ship (1.35.0): its sails in a translucent pass, then its emissive mask over the model
+			if (ghost != null) {
+				renderGhost(model, in, matrices, queue, light, lit, glowLight, glowShines, state.ghostGlow);
+			}
+			// the boarding gangplank, its lever, chains and stairs (a variant has its base ship's: looked up by the base's id)
 			if (state.gangplank != null) {
-				GangplankRenderer.render(state, visual.type().id(), matrices, queue, light, farDetail);
+				GangplankRenderer.render(state, visual.type().baseId(), ShipModels.gangplankTexture(visual), matrices, queue, light, farDetail);
 			}
 			// the side ladders (1.30.0), a baked mesh
 			if (!farAway) {
-				LadderRenderer.render(visual.type(), matrices, queue, light);
+				LadderRenderer.render(visual.type(), ShipModels.gangplankTexture(visual), matrices, queue, light);
 			}
 			// the murky sea behind the glass, seen from the rooms under water
 			if (state.murk && !visual.textures().isEmpty()) {

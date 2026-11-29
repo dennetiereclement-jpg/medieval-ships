@@ -267,6 +267,14 @@ public final class BbModel {
 		final boolean[] hidden;
 		/** Draw only the translucent effects ("fx_*" bones), or only the rest. */
 		public boolean fxPass;
+		/**
+		 * Bones drawn alone (with their children) in this pose, when {@link #soloing}: the rest of the model is walked
+		 * through (the transforms of the parents) but emits nothing ({@link BbModel#solo}, 1.35.0).
+		 */
+		final boolean[] solo;
+		boolean soloing;
+		/** Depth of solo bones around the bone being emitted (render thread, during a render). */
+		int soloInside;
 		private final float[] tmp = new float[3];
 		/** Scratch corners, uvs and normal of {@link BbModel#renderPart} and {@link BbModel#render} (no allocation per call). */
 		final float[] partPos = new float[12];
@@ -283,6 +291,7 @@ public final class BbModel {
 			pos = new float[bones][3];
 			scale = new float[bones][3];
 			hidden = new boolean[bones];
+			solo = new boolean[bones];
 			reset();
 		}
 
@@ -292,8 +301,16 @@ public final class BbModel {
 				pos[i][0] = pos[i][1] = pos[i][2] = 0;
 				scale[i][0] = scale[i][1] = scale[i][2] = 1;
 				hidden[i] = false;
+				solo[i] = false;
 			}
 			fxPass = false;
+			soloing = false;
+			soloInside = 0;
+		}
+
+		/** Are the quads of the bone being walked through drawn (no solo bone, or inside one)? */
+		boolean emits() {
+			return !soloing || soloInside > 0;
 		}
 
 		/** Number of bones this pose was made for. */
@@ -336,6 +353,20 @@ public final class BbModel {
 	public void hide(Pose pose, Bone bone) {
 		if (bone != null && bone.index < pose.hidden.length) {
 			pose.hidden[bone.index] = true;
+		}
+	}
+
+	/**
+	 * Draws only this bone (with its children) in a pose, together with the other bones given to this method; the
+	 * rest of the model emits nothing, its bones still placing their children (animations, hidden bones and the passes
+	 * as in {@link #render}). Exactly the quads the full render draws for those subtrees (1.35.0: a ghost ship's sails
+	 * in a translucent pass of their own). Unknown names are ignored (nothing is then drawn if no name is known).
+	 */
+	public void solo(Pose pose, String bone) {
+		pose.soloing = true;
+		Bone b = bonesByName.get(bone);
+		if (b != null) {
+			pose.solo[b.index] = true;
 		}
 	}
 
@@ -529,12 +560,30 @@ public final class BbModel {
 	/** Applied while reading (see {@link Split}), or null. */
 	private final Split split;
 
+	/**
+	 * Which faces of the file a model keeps, by their texture index and their uv rectangle normalised to [0, 1]
+	 * (smallest corner first). 1.35.0: the emissive pass of a ghost ship draws only the faces where its glow mask
+	 * shines. Bones, animations and the two-sided flags (from the faces of the file) do not change.
+	 */
+	@FunctionalInterface
+	public interface FaceFilter {
+		boolean keep(int texture, float u0, float v0, float u1, float v1);
+	}
+
+	/** Applied while reading (see {@link FaceFilter}), or null: every face. */
+	private final FaceFilter faceFilter;
+
 	public BbModel(Reader reader) {
 		this(reader, null);
 	}
 
 	public BbModel(Reader reader, Split split) {
+		this(reader, split, null);
+	}
+
+	public BbModel(Reader reader, Split split, FaceFilter faces) {
 		this.split = split;
+		this.faceFilter = faces;
 		JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
 		JsonObject res = root.has("resolution") ? root.getAsJsonObject("resolution") : null;
 		textureWidth = res != null ? res.get("width").getAsInt() : 16;
@@ -699,6 +748,9 @@ public final class BbModel {
 			JsonArray uvArr = face.getAsJsonArray("uv");
 			float u1 = uvArr.get(0).getAsFloat() / tw, v1 = uvArr.get(1).getAsFloat() / th;
 			float u2 = uvArr.get(2).getAsFloat() / tw, v2 = uvArr.get(3).getAsFloat() / th;
+			if (faceFilter != null && !faceFilter.keep(Math.max(0, tex), Math.min(u1, u2), Math.min(v1, v2), Math.max(u1, u2), Math.max(v1, v2))) {
+				continue;
+			}
 			int faceRot = face.has("rotation") ? face.get("rotation").getAsInt() : 0;
 			Quad q = new Quad(glow, Math.max(0, tex));
 			q.lit = lit;
@@ -876,8 +928,15 @@ public final class BbModel {
 		if (pose.hidden[b]) {
 			return;
 		}
+		boolean solo = pose.solo[b];
+		if (solo) {
+			pose.soloInside++;
+		}
 		if (!bone.animated && !dynamic) {
 			renderStatic(bone, pose, texture, sink, ms, p, uv, n, depth);
+			if (solo) {
+				pose.soloInside--;
+			}
 			return;
 		}
 		float[] r = pose.euler;
@@ -898,7 +957,7 @@ public final class BbModel {
 			local[i * 4 + 3] = off;
 		}
 		float[] m = compose(parent, local, pose.matrix(depth));
-		if (bone.fx == pose.fxPass) {
+		if (bone.fx == pose.fxPass && pose.emits()) {
 			// a mirroring transform (a negative scale) turns the faces inside out: they are emitted the other way round,
 			// so that every quad stays counter-clockwise seen from its normal's side (see readCube)
 			boolean mirrored = det3(m) < 0;
@@ -934,12 +993,15 @@ public final class BbModel {
 		for (Bone c : bone.children) {
 			renderBone(c, m, pose, texture, sink, ms, p, uv, n, dynamic, depth + 1);
 		}
+		if (solo) {
+			pose.soloInside--;
+		}
 	}
 
 	/** A bone that never moves: its cells of baked quads, whole to a mesh sink, one quad at a time to a plain sink. */
 	private void renderStatic(Bone bone, Pose pose, int texture, QuadSink sink, MeshSink ms, float[] p, float[] uv, float[] n, int depth) {
 		StaticMesh sm = mesh;
-		if (bone.fx == pose.fxPass && bone.cellFrom < bone.cellTo && texture < textureSlots) {
+		if (bone.fx == pose.fxPass && bone.cellFrom < bone.cellTo && texture < textureSlots && pose.emits()) {
 			int perCell = sm.perCell;
 			int[] ranges = sm.ranges;
 			float[] data = sm.data;

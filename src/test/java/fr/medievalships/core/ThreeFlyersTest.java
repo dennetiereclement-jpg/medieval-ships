@@ -47,12 +47,13 @@ class ThreeFlyersTest {
 			}
 		}
 		for (ShipType t : Ships.ALL) {
+			// a variant (the ghost ships, 1.35.0) has items of its own but draws its base ship's model and rooms
 			for (String file : new String[] {"items/" + t.id() + ".json", "models/item/" + t.id() + ".json", "textures/item/" + t.id() + ".png",
-					"models/entity/" + t.id() + ".bbmodel"}) {
+					"models/entity/" + t.baseId() + ".bbmodel"}) {
 				assertTrue(Files.isRegularFile(ASSETS.resolve(file)), t.id() + ": " + file);
 			}
 			if (t.geometry().interior() != null) {
-				assertTrue(Files.isRegularFile(ASSETS.resolve("interiors/" + t.id() + ".grid")), t.id() + ": interior grid");
+				assertTrue(Files.isRegularFile(ASSETS.resolve("interiors/" + t.baseId() + ".grid")), t.id() + ": interior grid");
 				assertNotNull(t.geometry().decor(), t.id() + ": decor");
 			}
 		}

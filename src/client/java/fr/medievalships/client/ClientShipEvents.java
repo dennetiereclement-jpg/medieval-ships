@@ -93,6 +93,7 @@ public final class ClientShipEvents {
 				FrigateEffects.tick(world, ship, player);
 				RowboatEffects.tick(world, ship, player);
 				GearSteamEffects.tick(world, ship, player);
+				GhostEffects.tick(world, ship, player);
 			}
 		}
 		rescue(world, player);

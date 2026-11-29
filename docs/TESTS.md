@@ -35,6 +35,25 @@ chaque version sont reportés dans [PERFORMANCE.md](PERFORMANCE.md). Les faits s
 seule fois, mêmes quads qu'avant, cellule coupée = ses seuls quads, faces à deux côtés) sont des tests unitaires
 (`BbModelMeshTest`).
 
+### Navires fantômes (Drakkar fantôme, Sloop fantôme) — 1.35.0
+
+`GhostShipGameTest` (seul avec `-PgametestOnly=fantomes`), en solo puis sur le serveur dédié, dans un bassin à part
+(x 10380…10430), pour chacun des deux fantômes : mis à l'eau par `/ship spawn <id>` (son propre type d'entité, sa
+classe et son objet), à la ligne de flottaison de son navire d'origine, dans rien ; mêmes réglages que l'original
+(physique, allures, pilote automatique) ; côté client, le modèle chargé est l'instance même de celui de l'original,
+avec la texture `ghost_<id>.png`, ses os de voile et sa passe émissive réduite ; coût de dessin mesuré contre
+l'original à la même place et sous la même caméra (lignes PASS chiffrées, sans seuil) ; l'original à côté, dessiné
+comme avant ; captures de jour et de nuit (`/time set midnight`) de 3/4 et de côté (`fantome_<id>_jour_3quarts`,
+`_jour_cote`, `_nuit_3quarts`, `_nuit_cote`, `_et_<original>`, `_nuit_effets`, `_pose_par_objet`) ; effets client
+près du navire (plus nombreux la nuit), aucun à 90 blocs ni avec les particules « Minimales » ; un joueur en survie
+tombe sur le pont, y tient debout et y marche, s'assoit sur un banc, prend la barre : le navire avance et vire ; le
+pilote automatique suit un itinéraire ; objet par `/ship give` et `/give`, posé sur l'eau par un clic droit ;
+`/summon medievalships:<id>` ; l'original toujours à flot et inchangé. JUnit `GhostShipsTest` (identifiants, même
+géométrie et mêmes réglages que la base, originaux inchangés, tables par navire d'origine, passes découpe + voiles =
+tout le modèle une seule fois, passe émissive = exactement les faces que le masque éclaire, contrat des textures :
+alpha partiel seulement sur les voiles, pas de trou dans le pont, masque nul hors de ses texels allumés).
+**État : JUnit réussi ici ; tests en jeu à jouer par la CI (*In-game test*) sur la branche `ghost-ships`.**
+
 ### Forge divine steampunk — 1.34.0
 
 `ForgeGameTest` (seul avec `-PgametestOnly=forge`), en solo, après le redémarrage du monde et sur le serveur dédié, sur

@@ -152,6 +152,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			ForgeGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
+		if (ONLY.equals("fantomes")) {
+			// the two ghost ships alone (1.35.0): -PgametestOnly=fantomes
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			GhostShipGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
 		if (ONLY.equals("perf")) {
 			// the performance benchmark alone (1.29.0): -PgametestOnly=perf
 			var server = sp.getServer();
@@ -363,6 +374,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			ForgeGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the ships' boats (1.30.0): the galleon's, the warship's and the Old Corsair's launched and hoisted back
 			ShipBoatGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the two ghost ships (1.35.0): command, item, /summon, deck, seat, helm, autopilot, views by day and at night, effects
+			GhostShipGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}

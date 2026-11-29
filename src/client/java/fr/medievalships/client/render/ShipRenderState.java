@@ -44,4 +44,6 @@ public class ShipRenderState extends EntityRenderState {
 	public boolean gangplankOut;
 	/** 0 .. 1: moored by its gangplank, the drawn model stops rocking and bobbing. */
 	public float moored;
+	/** A ghost ship: opacity of its emissive mask (a slow pulse, stronger at night; {@link fr.medievalships.core.GhostShips#glowAlpha}). */
+	public float ghostGlow;
 }

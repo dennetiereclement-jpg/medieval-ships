@@ -44,7 +44,7 @@ public final class ShipLadders {
 
 	/** Same, for the ship at the given pose (the carry uses the previous tick's pose). */
 	public static boolean on(ShipEntity ship, double px, double py, double pz, double yaw, double x, double y, double z, boolean lag) {
-		List<SideLadder.Ladder> ladders = SideLadder.of(ship.shipType().id());
+		List<SideLadder.Ladder> ladders = SideLadder.of(ship.shipType().baseId()); // a variant climbs its base ship's ladders
 		if (ladders.isEmpty()) {
 			return false;
 		}

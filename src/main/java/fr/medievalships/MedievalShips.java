@@ -65,6 +65,8 @@ import fr.medievalships.entity.TradeSloopEntity;
 import fr.medievalships.entity.FortressShipEntity;
 import fr.medievalships.entity.SteamPaddleboatEntity;
 import fr.medievalships.entity.WarshipEntity;
+import fr.medievalships.entity.GhostSloopEntity;
+import fr.medievalships.entity.GhostVikingEntity;
 import fr.medievalships.core.ShipType;
 import fr.medievalships.core.Ships;
 import fr.medievalships.mixin.ServerPlayNetworkHandlerAccessor;
@@ -116,6 +118,10 @@ public final class MedievalShips implements ModInitializer {
 	public static Item ROYAL_LION_SHIP_ITEM;
 	public static EntityType<GearSteamShipEntity> GEAR_STEAMSHIP;
 	public static Item GEAR_STEAMSHIP_ITEM;
+	public static EntityType<GhostVikingEntity> GHOST_VIKING;
+	public static Item GHOST_VIKING_ITEM;
+	public static EntityType<GhostSloopEntity> GHOST_SLOOP;
+	public static Item GHOST_SLOOP_ITEM;
 
 	private static final Map<ShipType, EntityType<? extends ShipEntity>> ENTITY_TYPES = new LinkedHashMap<>();
 	private static final Map<ShipType, Item> ITEMS = new LinkedHashMap<>();
@@ -176,6 +182,12 @@ public final class MedievalShips implements ModInitializer {
 		FORTRESS_SHIP_ITEM = ITEMS.get(Ships.FORTRESS_SHIP);
 		GEAR_STEAMSHIP = registerShip(Ships.GEAR_STEAMSHIP, GearSteamShipEntity::new, 6.0f, 0.4f, 22);
 		GEAR_STEAMSHIP_ITEM = ITEMS.get(Ships.GEAR_STEAMSHIP);
+		// the ghost ships (1.35.0): their own entity and item, everything else (size, tracking) like the ship they haunt;
+		// no natural spawn (SpawnGroup.MISC, no spawn rule): item, /ship spawn or /summon only
+		GHOST_VIKING = registerShip(Ships.GHOST_VIKING, GhostVikingEntity::new, 3.0f, 0.4f, 14);
+		GHOST_VIKING_ITEM = ITEMS.get(Ships.GHOST_VIKING);
+		GHOST_SLOOP = registerShip(Ships.GHOST_SLOOP, GhostSloopEntity::new, 3.0f, 0.4f, 14);
+		GHOST_SLOOP_ITEM = ITEMS.get(Ships.GHOST_SLOOP);
 
 		// the six tents: one block each, their items in the tab "Tentes"
 		fr.medievalships.tent.Tents.register();

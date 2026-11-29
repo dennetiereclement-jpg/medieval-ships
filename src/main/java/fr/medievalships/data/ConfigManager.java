@@ -115,6 +115,10 @@ public final class ConfigManager {
 					for (ShipType t : Ships.ALL) {
 						if (ships.has(t.id()) && ships.get(t.id()).isJsonObject()) {
 							SHIPS.put(t.id(), merge(t, ships.getAsJsonObject(t.id())));
+						} else if (t.isVariant() && ships.has(t.baseId()) && ships.get(t.baseId()).isJsonObject()) {
+							// a variant new to this file (the ghost ships, 1.35.0) starts with its base ship's settings as
+							// the file has them; its own section is written next and is independent from then on
+							SHIPS.put(t.id(), merge(t, ships.getAsJsonObject(t.baseId())));
 						}
 					}
 				}

@@ -96,6 +96,12 @@ class GangplankSpecsTest {
 			assertNull(Gangplank.load(id), id + " has no gangplank (see docs)");
 		}
 		for (ShipType t : Ships.ALL) {
+			if (t.isVariant()) {
+				// the ghost ships (1.35.0): the gangplank of the ship they are a variant of, looked up by its id
+				assertNull(Gangplank.load(t.id()), t.id() + ": no spec of its own");
+				assertTrue(SHIPS.contains(t.baseId()) || EXCLUDED.contains(t.baseId()), t.id() + ": its base " + t.baseId() + " is equipped or excluded");
+				continue;
+			}
 			if (!EXCLUDED.contains(t.id())) {
 				assertTrue(SHIPS.contains(t.id()) || REFERENCE.contains(t.id()) || "steampunk_airship".equals(t.id()), t.id() + " is neither equipped nor excluded");
 			}

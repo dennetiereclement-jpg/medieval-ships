@@ -391,6 +391,12 @@ class SideLadderTest {
 			assertTrue(port >= min && starboard >= min, id + ": ladders port " + port + ", starboard " + starboard + " (at least " + min + " each)");
 		}
 		for (ShipType t : Ships.ALL) {
+			if (t.isVariant()) {
+				// a variant (the ghost ships, 1.35.0) has its base ship's ladders, looked up by the base's id
+				assertTrue(WATER_SHIPS.contains(t.baseId()), t.id() + ": its base " + t.baseId() + " has ladders");
+				assertTrue(SideLadder.of(t.id()).isEmpty(), t.id() + ": no row of its own in the table");
+				continue;
+			}
 			if (!WATER_SHIPS.contains(t.id())) {
 				assertTrue(SideLadder.of(t.id()).isEmpty(), t.id() + " (rowboat or aircraft) has no side ladder");
 				assertTrue(t.id().equals("rowboat") || t.geometry().flying(), t.id() + " floats: it should have ladders");

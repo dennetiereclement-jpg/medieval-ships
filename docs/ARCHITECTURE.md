@@ -65,6 +65,23 @@ sièges, boîtes de collision, visée, embarquement) à un instantané pris sur 
 * Commandes : `Ships.ALIASES` (`grand_warship` → `warship`) ; les identifiants des entités et
   des sauvegardes ne changent jamais.
 
+### Variantes d'un navire : les navires fantômes (1.35.0)
+
+* `ShipType.variant(id, nom)` : un type de navire à part entière (identifiant, entité, objet, nom, section de
+  configuration, autorisations), bâti sur un autre (`base`) dont il reprend **la même instance** de géométrie et les
+  mêmes réglages par défaut. Tout ce qui est rangé par navire d'origine est cherché par `baseId()` : passerelle
+  (`Gangplank.of`), échelles de coupée (`SideLadder.of`, collisions et rendu), chaloupe (`ShipBoats.of`), modèle et
+  passerelle chargés par `ShipModels` (le modèle de la variante est l'instance de celui de sa base, maillage cuit
+  partagé), profil de pont-levis à défaut d'un profil propre. Une section de configuration absente reprend celle de la
+  base. `Ships.GHOST_VIKING` (galère rouge) et `Ships.GHOST_SLOOP` (sloop) en sont les deux seules, ajoutées à la fin de
+  `Ships.ALL` (aucun index ne bouge) ; leurs entités étendent celles de leur base.
+* Rendu (`ShipRenderer`, `ShipModels.Ghost`) : la pose est construite une fois par passe par la même fonction pour
+  tous les navires ; un fantôme ajoute une passe translucide des os de voile seuls (`BbModel.solo`) après sa passe
+  découpe (voiles cachées), puis une passe `entityTranslucentEmissive` d'une copie du modèle réduite aux faces que son
+  masque éclaire (`BbModel.FaceFilter`, `TexelMask`), couleur de sommet = alpha de pulsation (`GhostShips.glowAlpha`).
+  Les autres navires sont dessinés exactement comme avant.
+* Effets : `GhostEffects` (client, à moins de 32 blocs de la coque, réglage de particules respecté, plus la nuit).
+
 ### Flottaison chargée et eau du monde cachée dans les pièces (1.28.0, 1.28.1)
 
 * `WATERLINE_Y` de chaque navire (constante de son `Layout`, reflétée dans `tools/<navire>_shape.py`) remontée pour

@@ -26,7 +26,15 @@ final class LadderRenderer {
 	}
 
 	static void render(ShipType type, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
-		float[] mesh = MESHES.computeIfAbsent(type.id(), id -> {
+		render(type, ShipModels.GANGPLANK_TEXTURE, matrices, queue, light);
+	}
+
+	/**
+	 * The same with another texture of the gangplank atlas' layout (1.35.0). A variant (a ghost ship) climbs its base
+	 * ship's ladders: their mesh is baked once, by the base's id.
+	 */
+	static void render(ShipType type, net.minecraft.util.Identifier texture, MatrixStack matrices, OrderedRenderCommandQueue queue, int light) {
+		float[] mesh = MESHES.computeIfAbsent(type.baseId(), id -> {
 			List<SideLadder.Ladder> ladders = SideLadder.of(id);
 			return ladders.isEmpty() ? new float[0] : SideLadder.mesh(ladders, type.geometry().hull().waterlineY);
 		});
@@ -34,7 +42,7 @@ final class LadderRenderer {
 			return;
 		}
 		int quads = mesh.length / SideLadder.QUAD_FLOATS;
-		RenderLayer layer = RenderLayers.entityCutoutNoCull(ShipModels.GANGPLANK_TEXTURE);
+		RenderLayer layer = RenderLayers.entityCutoutNoCull(texture);
 		queue.submitCustom(matrices, layer, (entry, vertices) -> {
 			MeshEmitter sink = EMITTER.begin(entry, vertices, light, light, light, false, false, true);
 			sink.mesh(mesh, 0, quads, BbModel.LIGHT_WORLD, false);

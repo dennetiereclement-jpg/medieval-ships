@@ -49,9 +49,15 @@ final class GangplankRenderer {
 	}
 
 	static void render(ShipRenderState state, String shipId, MatrixStack matrices, OrderedRenderCommandQueue queue, int light, boolean far) {
+		render(state, shipId, ShipModels.GANGPLANK_TEXTURE, matrices, queue, light, far);
+	}
+
+	/** The same with another texture of the gangplank atlas' layout (a ghost ship's, when a resource pack has one; 1.35.0). */
+	static void render(ShipRenderState state, String shipId, net.minecraft.util.Identifier texture, MatrixStack matrices, OrderedRenderCommandQueue queue,
+			int light, boolean far) {
 		Gangplank.Spec spec = state.gangplank;
 		BbModel plank = ShipModels.gangplank(shipId);
-		RenderLayer layer = RenderLayers.entityCutoutNoCull(ShipModels.GANGPLANK_TEXTURE);
+		RenderLayer layer = RenderLayers.entityCutoutNoCull(texture);
 		Gangplank.State gp = state.gangplankState;
 		double ticks = state.gangplankTicks;
 		double target = state.gangplankTarget;

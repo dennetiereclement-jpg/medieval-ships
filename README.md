@@ -148,6 +148,17 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.35.0 ajoute deux **navires fantômes** (`medieval-ships-1.35.0.jar`), chacun avec son objet et son
+entité : le **Drakkar fantôme** (`ghost_viking`), la galère rouge en navire spectral, et le **Sloop fantôme**
+(`ghost_sloop`), le petit voilier de commerce. Ils ont exactement la taille, les ponts, les sièges, les collisions,
+les animations, la passerelle, les échelles, le pilotage et le pilote automatique de leur navire d'origine (une
+variante du même type de navire, `ShipType.variant`) ; seul l'aspect change : texture spectrale (bois sombre fissuré,
+voiles pâles déchirées et translucides), lueur turquoise par-dessus (plus forte la nuit, lente pulsation), âmes et
+lueurs le long de la ligne de flottaison et des voiles, brume pâle basse, carillon lointain, tout côté client, rien à
+plus de 32 blocs, réglage de particules respecté. Aucune apparition naturelle : `/give @p medievalships:ghost_viking`
+(ou `ghost_sloop`), `/ship give ghost_viking`, `/ship spawn ghost_sloop`, `/summon medievalships:ghost_viking ~ ~ ~`.
+La galère rouge et le sloop ne changent pas. Détails : [docs/FANTOMES.md](docs/FANTOMES.md).
+
 La version 1.34.0 ajoute la **Forge divine steampunk** (`/give @p medievalships:forge_divine`, onglet Ateliers) : un
 grand atelier d'environ 13 x 10 x 6 blocs posé d'un seul objet (fourneau sculpté au feu ardent, enclume, colonnes de
 chaleur, engrenages dorés, tuyaux de cuivre, statue divine ailée, bannières, établis, presse), **animé** (engrenages,
@@ -622,7 +633,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.34.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.35.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -657,6 +668,7 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [Les huit charrettes en un bloc : ids, pose, retrait, commandes, performances](docs/CHARRETTES.md)
 * [Les huit ateliers d'artisanat en un bloc : ids, pose, retrait, commandes, particules, point d'accroche des métiers](docs/ATELIERS.md)
 * [La Forge divine steampunk (1.34.0) : pose, retrait, animation et activité, clic droit, `/forge`, API, modèles](docs/FORGE.md)
+* [Les navires fantômes (1.35.0) : Drakkar fantôme et Sloop fantôme, invocation, aspect, effets, limites](docs/FANTOMES.md)
 
 ## Configuration
 

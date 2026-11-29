@@ -504,7 +504,7 @@ public abstract class ShipEntity extends Entity {
 	/** The boat this ship carries on its deck ({@link fr.medievalships.core.ShipBoats}), or null. */
 	@Nullable
 	public fr.medievalships.core.ShipBoats.Spec boatSpec() {
-		return fr.medievalships.core.ShipBoats.of(shipType().id());
+		return fr.medievalships.core.ShipBoats.of(shipType().baseId()); // a variant carries its base ship's boat
 	}
 
 	/** Server: opens or closes a door of the interior (no checks, see {@link #toggleDoor}). */
@@ -996,7 +996,7 @@ public abstract class ShipEntity extends Entity {
 	/** This vessel's gangplank, or null if its type has none. */
 	@Nullable
 	public Gangplank.Spec gangplank() {
-		return Gangplank.of(shipType().id());
+		return Gangplank.of(shipType().baseId()); // a variant has its base ship's gangplank
 	}
 
 	public Gangplank.State gangplankState() {
