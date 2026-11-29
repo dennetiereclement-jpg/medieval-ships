@@ -55,13 +55,13 @@ public final class GhostShips {
 		return x * x * (3 - 2 * x); // smoothstep
 	}
 
+	/** Block light a ghost ship gives itself at the dead of night (1.35.1): its hull never sinks below it. */
+	public static final int NIGHT_SELF_LIGHT = 9;
+
 	/**
 	 * Opacity of the emissive mask (0..1, multiplied by the mask's own alpha): discreet by day (about 0.5), full at
 	 * night, with a slow pulse of a few percent.
 	 */
-	/** Block light a ghost ship gives itself at the dead of night (1.35.1): its hull never sinks below it. */
-	public static final int NIGHT_SELF_LIGHT = 9;
-
 	public static float glowAlpha(double night, double seconds) {
 		double base = 0.5 + 0.5 * clamp01(night);
 		double pulse = 0.9 + 0.1 * Math.sin(seconds * 2 * Math.PI / PULSE_SECONDS);
