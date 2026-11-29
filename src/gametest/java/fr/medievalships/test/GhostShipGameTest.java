@@ -270,7 +270,8 @@ public final class GhostShipGameTest {
 		context.waitTicks(20);
 		perfGhost = frames(context);
 		if (perfBase != null) {
-			check.accept(perfGhost[2] > perfBase[2], String.format(Locale.ROOT,
+			// per frame (the two measures do not draw the same number of frames)
+			check.accept(perfGhost[0] > 0 && perfBase[0] > 0 && perfGhost[2] * perfBase[0] > perfBase[2] * perfGhost[0], String.format(Locale.ROOT,
 					"perf %s: %d + %d frames, %d quads/frame vs %d for %s, vertex emission %.3f ms/frame vs %.3f (x %.2f)", id, perfBase[0], perfGhost[0],
 					perfGhost[0] == 0 ? 0 : perfGhost[2] / perfGhost[0], perfBase[0] == 0 ? 0 : perfBase[2] / perfBase[0], base.id(),
 					perfGhost[0] == 0 ? 0 : perfGhost[1] / 1e6 / perfGhost[0], perfBase[0] == 0 ? 0 : perfBase[1] / 1e6 / perfBase[0],
@@ -309,10 +310,10 @@ public final class GhostShipGameTest {
 
 		// ---- the client effects: near it, more at night; none far away, none with the minimal particle setting
 		lookLocal(server, p0, 1.25 * L, 0.75 * top, 1.3 * L, 0, 0.4 * top, 0);
-		context.waitTicks(10);
+		context.waitTicks(25);
 		long day = effects(context, 100);
 		server.runCommand("time set midnight");
-		context.waitTicks(5);
+		context.waitTicks(25); // the client's clock follows (time packets once a second)
 		long night = effects(context, 100);
 		shot.accept("fantome_" + id + "_nuit_effets");
 		server.runCommand("time set 6000");
