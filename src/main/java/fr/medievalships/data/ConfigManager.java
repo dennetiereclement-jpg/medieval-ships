@@ -18,6 +18,7 @@ import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 
 import fr.medievalships.MedievalShips;
+import fr.medievalships.core.NecroFluidSettings;
 import fr.medievalships.core.ServerSettings;
 import fr.medievalships.core.ShipConfig;
 import fr.medievalships.core.ShipType;
@@ -26,13 +27,15 @@ import fr.medievalships.core.bridge.DrawbridgeConfig;
 
 /**
  * Loads / writes {@code config/medievalships.json}:
- * <pre>{ "server": {...}, "ships": { "galley": {...}, "galleon": {...} } }</pre>
+ * <pre>{ "server": {...}, "ships": { "galley": {...}, "galleon": {...} }, "drawbridges": {...}, "liquids": {...} }</pre>
  * The flat file of version 1.0/1.1 (galley values at the top level) is migrated automatically.
  */
 public final class ConfigManager {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static ServerSettings server = new ServerSettings();
 	private static DrawbridgeConfig drawbridges = new DrawbridgeConfig();
+	/** The necromantic liquids' settings ({@code "liquids"} section, 1.36.0). */
+	private static NecroFluidSettings liquids = new NecroFluidSettings();
 	private static final Map<String, ShipConfig> SHIPS = new LinkedHashMap<>();
 
 	private ConfigManager() {
@@ -45,6 +48,11 @@ public final class ConfigManager {
 	/** The drawbridges' settings and vessel profiles ({@code "drawbridges"} section, 1.24.0). */
 	public static DrawbridgeConfig drawbridges() {
 		return drawbridges;
+	}
+
+	/** The necromantic liquids' settings ({@code "liquids"} section, 1.36.0): damage, effects, sounds, particles, flow. */
+	public static NecroFluidSettings liquids() {
+		return liquids;
 	}
 
 	public static ShipConfig ship(ShipType type) {
@@ -89,7 +97,11 @@ public final class ConfigManager {
 		SHIPS.clear();
 		server = new ServerSettings();
 		drawbridges = new DrawbridgeConfig();
+		liquids = new NecroFluidSettings();
 		if (root != null) {
+			if (root.has("liquids") && root.get("liquids").isJsonObject()) {
+				liquids = NecroFluidSettings.fromJson(GSON, root.getAsJsonObject("liquids"));
+			}
 			if (root.has("drawbridges") && root.get("drawbridges").isJsonObject()) {
 				try {
 					DrawbridgeConfig d = GSON.fromJson(root.get("drawbridges"), DrawbridgeConfig.class);
@@ -168,6 +180,7 @@ public final class ConfigManager {
 		}
 		root.add("ships", ships);
 		root.add("drawbridges", GSON.toJsonTree(drawbridges));
+		root.add("liquids", liquids.toJson(GSON));
 		return root;
 	}
 }

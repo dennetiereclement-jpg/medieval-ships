@@ -162,6 +162,15 @@ d'ambiance très espacés, seulement près du joueur ; rien côté serveur, aucu
 partagent un modèle, chargé une seule fois. Réglages : section `necro` de `config/medievalships.json`. Détails :
 [docs/NECRO.md](docs/NECRO.md).
 
+La version 1.36.0 ajoute trois **liquides nécromantiques**, de vrais liquides (source et écoulement, cascades,
+rivières) avec leur seau : le **sang** (`/give @p medievalships:seau_sang`, rouge sombre, épais, lent), la **corruption
+impie** (`medievalships:seau_corruption_impie`, vert toxique, bulles, poison et lenteur au contact) et l'**essence
+nécrotique** (`medievalships:seau_essence_necrotique`, violet profond à filaments d'énergie, faible lumière, faiblesse au
+contact). Textures animées dessinées pour eux, brouillard et voile quand on y plonge la tête, particules et sons près du
+joueur seulement, freinage et flottaison légère des entités, aucun mélange avec l'eau ou la lave (ni pierre ni
+obsidienne), pas de source infinie par défaut ; effets, dégâts, sons et particules réglables dans la section `liquids`
+de `config/medievalships.json`. Aucune génération naturelle. Détails : [docs/LIQUIDES.md](docs/LIQUIDES.md).
+
 La version 1.35.1 renforce la **lueur de nuit** des navires fantômes : la nuit, leur coque ne descend plus sous une lumière propre pâle (elle ressort de l'obscurité au lieu de s'y fondre), leur masque lumineux est posé deux fois (fissures, runes, dragon, déchirures des voiles nettement plus lumineux) et leurs particules spectrales sont un peu plus nombreuses ; de jour, rien ne change.
 
 La version 1.35.0 ajoute deux **navires fantômes** (`medieval-ships-1.35.0.jar`), chacun avec son objet et son
@@ -686,6 +695,7 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [La Forge divine steampunk (1.34.0) : pose, retrait, animation et activité, clic droit, `/forge`, API, modèles](docs/FORGE.md)
 * [Les navires fantômes (1.35.0) : Drakkar fantôme et Sloop fantôme, invocation, aspect, effets, limites](docs/FANTOMES.md)
 * [Les décorations nécromantiques (1.36.0) : 80 objets (20 décorations × 4 variantes), pose, retrait, `/necro deplacer`, animation, effets, réglages](docs/NECRO.md)
+* [Les liquides nécromantiques (1.36.0) : sang, corruption impie, essence nécrotique, seaux, comportement, réglages, limites](docs/LIQUIDES.md)
 
 ## Configuration
 
@@ -696,6 +706,7 @@ Elle a trois parties : `server` (réglages communs), `drawbridges` (ponts-levis 
 `galleon`, `warship`, `medieval_galley`, `steam_paddleboat` et `elven_sailboat` ; les blocs des
 nouveaux navires sont ajoutés automatiquement à un fichier existant). Un ancien fichier (version 1.0/1.1, réglages « à plat ») est converti
 automatiquement : ses valeurs deviennent celles de la galère.
+La section `liquids` (1.36.0) règle les trois liquides nécromantiques : voir [docs/LIQUIDES.md](docs/LIQUIDES.md#configuration-configmedievalshipsjson-section-liquids).
 
 **`server`**
 

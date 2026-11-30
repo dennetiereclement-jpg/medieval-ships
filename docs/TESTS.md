@@ -53,6 +53,33 @@ lus quand présents, modèle partagé, couleurs des particules par variante, os 
 des effets, réglages). Détails : [NECRO.md](NECRO.md#tests). **Résultat en jeu : à relever sur la CI de la branche
 `necro-decor`** (les JUnit passent localement : 647 tests, aucun échec).
 
+### Liquides nécromantiques (sang, corruption impie, essence nécrotique) — 1.36.0
+
+`FluidGameTest` (seul avec `-PgametestOnly=liquides`), en solo puis sur le serveur dédié, sur un terrain à part
+(x 12200 à 12300, une bande de 40 blocs par liquide ; x 12340 pour le redémarrage). Il vérifie : le gestionnaire de rendu
+de Fabric de chaque liquide avec deux textures à lui (immobile et écoulement, pas la texture manquante) et le
+brouillard ajouté à la liste du jeu ; chaque liquide **posé au seau** par un joueur en survie (source à l'endroit visé,
+seau vidé), **étalé** sur le fond d'un bassin de verre 5 x 5 (une source, au moins 20 cases en écoulement, rien au-dessus
+du fond), une **cascade** le long d'un pilier (état « tombant », fosse remplie) et celle du bassin d'exposition ; les
+**contacts** avec la lave (tranchée côte à côte, liquide qui tombe sur la lave, lave qui tombe sur le liquide) et l'eau
+(liquide qui tombe dessus) : aucun bloc de pierre, roche, obsidienne ou basalte dans toute la zone de verre, lave et eau
+intactes ; **pas de source infinie** par défaut (deux sources, la case du milieu reste en écoulement), une troisième
+source avec `infiniteSources` ; le liquide **ramassé au seau vide** (seau rempli, source disparue, écoulement retiré
+jusqu'à rien) ; les **effets** dans les bassins d'exposition (corruption : poison et lenteur ; essence : faiblesse ;
+sang : rien), désactivés par `effects: false`, les **dégâts** du sang activés par la config, un joueur en feu éteint ;
+la **physique** (un joueur entré à 0,2 bloc sous la surface n'a pas touché le fond 1 s plus tard, il remonte en
+maintenant la touche de saut) ; la **caméra sous la surface** reconnue par le client, avec la part de l'image à la
+couleur du liquide (brouillard et voile) ; la part de l'image à la couleur du liquide dans la vue de jour de chaque
+bassin ; en solo, une source et son écoulement de chaque liquide **conservés après le redémarrage** du monde. Captures :
+`liquide_<id>_bassin`, `liquide_<id>_cascade`, `liquide_<id>_mecanique`, `liquide_<id>_immerge`,
+`liquides_apres_redemarrage`. Les règles (config, délais, physique) et les ressources sont aussi couvertes par JUnit
+(`NecroFluidsTest`).
+
+**État** : JUnit réussi en local (17 tests) ; la compilation Minecraft et les tests en jeu sont ceux de la CI au push de
+la branche `necro-fluids` (voir le compte rendu de la branche). Non testés en jeu : le distributeur (seau vide / plein),
+la pose dans le Nether, les sons (seule leur déclaration est vérifiée), le rendu sous Sodium autrement que par la
+variante `sodium` de la CI, un grand fleuve (performances : aucun tick ajouté par construction, non mesuré).
+
 ### Navires fantômes (Drakkar fantôme, Sloop fantôme) — 1.35.0
 
 `GhostShipGameTest` (seul avec `-PgametestOnly=fantomes`), en solo puis sur le serveur dédié, dans un bassin à part

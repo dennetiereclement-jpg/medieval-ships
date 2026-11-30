@@ -1,0 +1,155 @@
+{
+  "liquide.sang.ecoulement": {
+    "subtitle": "subtitles.medievalships.liquide.sang.ecoulement",
+    "sounds": [
+      {
+        "name": "minecraft:block.water.ambient",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.9
+      },
+      {
+        "name": "minecraft:block.lava.ambient",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.6
+      }
+    ]
+  },
+  "liquide.sang.bulles": {
+    "subtitle": "subtitles.medievalships.liquide.sang.bulles",
+    "sounds": [
+      {
+        "name": "minecraft:block.lava.pop",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:block.honey_block.slide",
+        "type": "event",
+        "pitch": 0.55,
+        "volume": 0.7
+      }
+    ]
+  },
+  "liquide.sang.seau": {
+    "subtitle": "subtitles.medievalships.liquide.seau",
+    "sounds": [
+      {
+        "name": "minecraft:item.bucket.fill",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.honey_block.slide",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ]
+  },
+  "liquide.corruption_impie.ecoulement": {
+    "subtitle": "subtitles.medievalships.liquide.corruption_impie.ecoulement",
+    "sounds": [
+      {
+        "name": "minecraft:block.water.ambient",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.bubble_column.upwards_ambient",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "liquide.corruption_impie.bulles": {
+    "subtitle": "subtitles.medievalships.liquide.corruption_impie.bulles",
+    "sounds": [
+      {
+        "name": "minecraft:block.bubble_column.bubble_pop",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:block.brewing_stand.brew",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ]
+  },
+  "liquide.corruption_impie.seau": {
+    "subtitle": "subtitles.medievalships.liquide.seau",
+    "sounds": [
+      {
+        "name": "minecraft:item.bucket.fill",
+        "type": "event",
+        "pitch": 0.85,
+        "volume": 1.0
+      }
+    ]
+  },
+  "liquide.essence_necrotique.ecoulement": {
+    "subtitle": "subtitles.medievalships.liquide.essence_necrotique.ecoulement",
+    "sounds": [
+      {
+        "name": "minecraft:block.water.ambient",
+        "type": "event",
+        "pitch": 0.65,
+        "volume": 0.7
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.6
+      }
+    ]
+  },
+  "liquide.essence_necrotique.ambiance": {
+    "subtitle": "subtitles.medievalships.liquide.essence_necrotique.ambiance",
+    "sounds": [
+      {
+        "name": "minecraft:block.portal.ambient",
+        "type": "event",
+        "pitch": 1.6,
+        "volume": 0.25
+      },
+      {
+        "name": "minecraft:block.respawn_anchor.ambient",
+        "type": "event",
+        "pitch": 0.7,
+        "volume": 0.6
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.7
+      }
+    ]
+  },
+  "liquide.essence_necrotique.seau": {
+    "subtitle": "subtitles.medievalships.liquide.seau",
+    "sounds": [
+      {
+        "name": "minecraft:item.bucket.fill",
+        "type": "event",
+        "pitch": 0.8,
+        "volume": 1.0
+      },
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.6
+      }
+    ]
+  }
+}

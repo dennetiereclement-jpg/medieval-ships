@@ -78,6 +78,9 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		// the path Sodium honours too; hooked again on joining a world, in case a mod loaded after this one replaced it)
 		fr.medievalships.client.render.DryWater.init();
 		ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> fr.medievalships.client.render.DryWater.joined());
+		// the three necromantic liquids (1.36.0): their textures through Fabric API's fluid render handler, their fog and veil
+		// under the surface, the server's particles / sounds switches
+		fr.medievalships.client.fluid.NecroFluidsClient.init();
 		ClientTickEvents.END_WORLD_TICK.register(ClientShipEvents::endWorldTick);
 		// several players on moving decks (1.30.0): this client's frame, the others drawn on the decks (after the carry)
 		DeckClient.init();
