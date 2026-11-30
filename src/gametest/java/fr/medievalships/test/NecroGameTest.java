@@ -372,7 +372,7 @@ public final class NecroGameTest {
 		BlockPos d = slot(7);
 		server.runCommand("tent remove " + pos(d));
 		context.waitTicks(3);
-		String rd = placeWithItem(server, dragon, d, Direction.WEST, 8);
+		String rd = placeWithItem(server, dragon, d, Direction.WEST, 5);
 		context.waitTicks(3);
 		Object[] sd = state(server, dragon, d);
 		int quarter = server.computeOnServer(srv -> {

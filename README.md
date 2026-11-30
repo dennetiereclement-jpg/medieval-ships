@@ -148,6 +148,20 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.36.0 ajoute les **décorations nécromantiques** (`medieval-ships-1.36.0.jar`, onglet créatif
+« Décorations nécromantiques ») : vingt décorations sombres (cristal géant, amas et cristaux flottants, obélisque
+runique, fissure lumineuse, racines tordues, crâne géant, crâne de dragon, cage thoracique, main squelettique,
+monticule d'ossements, colonne vertébrale, arbre mort, champignons lumineux, plante griffue, œufs de corruption,
+statue encapuchonnée, sarcophage ouvert, puits maudit, arche en ruine), chacune en quatre variantes (nécrotique violet,
+sang, impie vert, spectral turquoise) : **80 objets** `medievalships:necro_<nom>_<variante>` (par exemple
+`/give @p medievalships:necro_crane_geant_sang`). Un bloc par décoration comme les décorations de rue : pose d'un clic
+droit face au joueur, vérification de la place, collisions, lumière, persistance ; retrait par `/tent remove` ou
+`/necro remove`, déplacement par `/necro deplacer`, impossibles à casser en aventure. Animation légère côté client
+(cristaux qui lévitent, lueurs qui pulsent), particules aux couleurs de la variante (au plus 3 par seconde) et sons
+d'ambiance très espacés, seulement près du joueur ; rien côté serveur, aucune génération naturelle. Les quatre variantes
+partagent un modèle, chargé une seule fois. Réglages : section `necro` de `config/medievalships.json`. Détails :
+[docs/NECRO.md](docs/NECRO.md).
+
 La version 1.35.1 renforce la **lueur de nuit** des navires fantômes : la nuit, leur coque ne descend plus sous une lumière propre pâle (elle ressort de l'obscurité au lieu de s'y fondre), leur masque lumineux est posé deux fois (fissures, runes, dragon, déchirures des voiles nettement plus lumineux) et leurs particules spectrales sont un peu plus nombreuses ; de jour, rien ne change.
 
 La version 1.35.0 ajoute deux **navires fantômes** (`medieval-ships-1.35.0.jar`), chacun avec son objet et son
@@ -635,7 +649,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.35.1.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.36.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -671,6 +685,7 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [Les huit ateliers d'artisanat en un bloc : ids, pose, retrait, commandes, particules, point d'accroche des métiers](docs/ATELIERS.md)
 * [La Forge divine steampunk (1.34.0) : pose, retrait, animation et activité, clic droit, `/forge`, API, modèles](docs/FORGE.md)
 * [Les navires fantômes (1.35.0) : Drakkar fantôme et Sloop fantôme, invocation, aspect, effets, limites](docs/FANTOMES.md)
+* [Les décorations nécromantiques (1.36.0) : 80 objets (20 décorations × 4 variantes), pose, retrait, `/necro deplacer`, animation, effets, réglages](docs/NECRO.md)
 
 ## Configuration
 

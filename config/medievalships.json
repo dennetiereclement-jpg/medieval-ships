@@ -10,7 +10,15 @@
     "placeAdminOnly": [],
     "placeAllowedPlayers": [],
     "playerDestinations": true,
-    "playerDestinationMaxDistance": 1000.0
+    "playerDestinationMaxDistance": 1000.0,
+    "necro": {
+      "renderDistance": 64.0,
+      "detailDistance": 24.0,
+      "animationDistance": 32.0,
+      "effectsDistance": 24.0,
+      "particles": true,
+      "sounds": true
+    }
   },
   "drawbridges": {
     "approach": 50.0,

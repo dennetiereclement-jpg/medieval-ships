@@ -83,24 +83,26 @@ public final class NecroEffects {
 		Random r = world.random;
 		if (s.particles) {
 			BbModel model = TentModels.get(type);
-			List<NecroRig.Point> all = model == null ? List.of() : NecroRig.of(model).points;
+			List<NecroRig.Point> points = model == null ? List.of() : NecroRig.of(model).points;
 			// the points of the other variants' bones (only_<variant>_*) stay silent
 			NecroTypes.Variant look = NecroTypes.look(type);
-			List<NecroRig.Point> points = new java.util.ArrayList<>(all.size());
-			for (NecroRig.Point p : all) {
-				if (p.emitsFor(look)) {
-					points.add(p);
-				}
-			}
-			if (points.isEmpty()) {
-				points.add(new NecroRig.Point(USUAL.getOrDefault(n.key(), NecroRig.Fx.SOUL), 0, Math.max(0.2, type.extent().height() * 0.66), 0, null));
+			int count = 0;
+			for (NecroRig.Point p : points) {
+				count += p.emitsFor(look) ? 1 : 0;
 			}
 			int mode = mc.options.getParticles().getValue().ordinal();
-			double chance = NecroAnimation.chancePerTick(points.size(), mode, 1.0);
-			for (NecroRig.Point p : points) {
-				if (chance > 0 && r.nextDouble() < chance) {
-					double[] w = TentType.rotate(p.x(), p.z(), q);
-					emit(world, p.kind(), v, cx + w[0], cy + p.y(), cz + w[1], r);
+			if (count == 0) {
+				// no point of its own (a model without any, or not there yet): one of its usual kind, two thirds up
+				if (r.nextDouble() < NecroAnimation.chancePerTick(1, mode, 1.0)) {
+					emit(world, USUAL.getOrDefault(n.key(), NecroRig.Fx.SOUL), v, cx, cy + Math.max(0.2, type.extent().height() * 0.66), cz, r);
+				}
+			} else {
+				double chance = NecroAnimation.chancePerTick(count, mode, 1.0);
+				for (NecroRig.Point p : points) {
+					if (chance > 0 && p.emitsFor(look) && r.nextDouble() < chance) {
+						double[] w = TentType.rotate(p.x(), p.z(), q);
+						emit(world, p.kind(), v, cx + w[0], cy + p.y(), cz + w[1], r);
+					}
 				}
 			}
 		}
