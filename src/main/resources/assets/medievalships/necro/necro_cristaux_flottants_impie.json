@@ -1,0 +1,26 @@
+{
+ "model": "models/entity/necro_cristaux_flottants.bbmodel",
+ "texture": "textures/entity/necro_a_impie.png",
+ "decor": null,
+ "extent": [
+  -1.286,
+  0.0,
+  -0.86,
+  1.15,
+  3.57,
+  1.046
+ ],
+ "colliders": [
+  [
+   -0.7,
+   0.0,
+   -0.58,
+   0.7,
+   0.62,
+   0.58
+  ]
+ ],
+ "light": 6,
+ "variant": "impie",
+ "group": "a"
+}
