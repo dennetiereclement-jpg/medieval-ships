@@ -75,6 +75,9 @@ public final class NecroFluidContact {
 			return;
 		}
 		boolean client = world.isClient();
+		if (client) {
+			clientTouches++;
+		}
 		long now = world.getTime();
 		Map<Entity, Long> seen = client ? SEEN_CLIENT : SEEN_SERVER;
 		synchronized (seen) {
@@ -110,6 +113,11 @@ public final class NecroFluidContact {
 		}
 		return !client;
 	}
+
+	/** Client: what {@link #moveOwnBody} last did (tests: age, liquid block, submersion, vertical speed in and out). */
+	public static volatile String lastOwnMove = "";
+	/** Client: calls of the contact hook on this client (tests). */
+	public static volatile int clientTouches;
 
 	/** Client: the age each body was last moved at by {@link #moveOwnBody} (once per tick of the body, never while paused). */
 	private static final Map<Entity, Integer> MOVED_OWN = new WeakHashMap<>();
@@ -153,7 +161,10 @@ public final class NecroFluidContact {
 		}
 		entity.fallDistance = 0;
 		double submersion = NecroFluidRules.submersion(entity.getY(), entity.getHeight(), surface(world, entity, found));
+		double vin = entity.getVelocity().y;
 		move(kind, world, found, entity, submersion);
+		lastOwnMove = String.format(java.util.Locale.ROOT, "age %d %s at %s s %.2f vy %.4f -> %.4f", entity.age, kind.id(), found.toShortString(),
+				submersion, vin, entity.getVelocity().y);
 	}
 
 	/** Does the liquid's physics apply to this entity? */

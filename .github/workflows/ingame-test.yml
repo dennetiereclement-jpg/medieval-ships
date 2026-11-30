@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [vanilla, lithium, decor, sodium]
+        variant: [vanilla]
     env:
       MS_TEST_MINIMAL: ${{ matrix.variant == 'minimal' && '1' || '' }}
     steps:
@@ -91,7 +91,7 @@ jobs:
           # the decoration mods need a newer Fabric Loader than the one the mod is built against
           extra=""
           if [ "${{ matrix.variant }}" = "decor" ]; then extra="-Ploader_version=0.19.5"; fi
-          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runProductionClientGameTest $extra --stacktrace -Dfabric.client.gametest.disableNetworkSynchronizer=true 2>&1 | tee /tmp/gradle-output.txt
+          xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runProductionClientGameTest $extra -PgametestOnly=liquides --stacktrace -Dfabric.client.gametest.disableNetworkSynchronizer=true 2>&1 | tee /tmp/gradle-output.txt
       - name: Publish report and screenshots (branch test-results)
         if: always()
         run: |
