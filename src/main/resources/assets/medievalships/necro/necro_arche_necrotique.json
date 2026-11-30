@@ -1,0 +1,42 @@
+{
+ "model": "models/entity/necro_arche.bbmodel",
+ "texture": "textures/entity/necro_c_necrotique.png",
+ "decor": null,
+ "extent": [
+  -2.22,
+  0.0,
+  -1.0,
+  2.19,
+  4.55,
+  1.063
+ ],
+ "colliders": [
+  [
+   -1.8,
+   0.0,
+   -0.55,
+   -0.72,
+   3.2,
+   0.55
+  ],
+  [
+   0.72,
+   0.0,
+   -0.55,
+   1.8,
+   3.2,
+   0.55
+  ],
+  [
+   -1.8,
+   3.2,
+   -0.55,
+   1.8,
+   4.45,
+   0.55
+  ]
+ ],
+ "light": 7,
+ "variant": "necrotique",
+ "group": "c"
+}

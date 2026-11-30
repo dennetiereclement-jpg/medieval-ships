@@ -1,0 +1,34 @@
+{
+ "model": "models/entity/necro_champignons.bbmodel",
+ "texture": "textures/entity/necro_a_spectral.png",
+ "decor": null,
+ "extent": [
+  -1.41,
+  0.0,
+  -1.231,
+  1.25,
+  2.79,
+  1.141
+ ],
+ "colliders": [
+  [
+   -0.55,
+   0.0,
+   -0.4,
+   0.05,
+   1.86,
+   0.2
+  ],
+  [
+   -1.3,
+   1.86,
+   -1.15,
+   0.8,
+   2.74,
+   0.95
+  ]
+ ],
+ "light": 6,
+ "variant": "spectral",
+ "group": "a"
+}

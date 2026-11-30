@@ -1,0 +1,42 @@
+{
+ "model": "models/entity/necro_obelisque.bbmodel",
+ "texture": "textures/entity/necro_a_sang.png",
+ "decor": null,
+ "extent": [
+  -0.969,
+  0.0,
+  -0.958,
+  0.948,
+  4.45,
+  0.949
+ ],
+ "colliders": [
+  [
+   -0.92,
+   0.0,
+   -0.92,
+   0.92,
+   1.0,
+   0.92
+  ],
+  [
+   -0.48,
+   1.0,
+   -0.48,
+   0.48,
+   3.6,
+   0.48
+  ],
+  [
+   -0.4,
+   3.6,
+   -0.4,
+   0.4,
+   4.2,
+   0.4
+  ]
+ ],
+ "light": 5,
+ "variant": "sang",
+ "group": "a"
+}

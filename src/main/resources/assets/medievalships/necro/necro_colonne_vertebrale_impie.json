@@ -1,0 +1,50 @@
+{
+ "model": "models/entity/necro_colonne_vertebrale.bbmodel",
+ "texture": "textures/entity/necro_b_impie.png",
+ "decor": null,
+ "extent": [
+  -3.307,
+  0.0,
+  -1.113,
+  3.326,
+  3.181,
+  1.066
+ ],
+ "colliders": [
+  [
+   -2.95,
+   0.0,
+   -0.5,
+   -1.75,
+   1.1,
+   0.5
+  ],
+  [
+   2.0,
+   0.0,
+   -0.5,
+   2.95,
+   1.2,
+   0.5
+  ],
+  [
+   -0.98,
+   0.0,
+   -0.18,
+   -0.62,
+   1.982,
+   0.2
+  ],
+  [
+   0.67,
+   0.0,
+   -0.18,
+   1.03,
+   2.094,
+   0.2
+  ]
+ ],
+ "light": 5,
+ "variant": "impie",
+ "group": "b"
+}

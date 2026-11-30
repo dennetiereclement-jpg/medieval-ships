@@ -1,0 +1,42 @@
+{
+ "model": "models/entity/necro_main_squelettique.bbmodel",
+ "texture": "textures/entity/necro_b_impie.png",
+ "decor": null,
+ "extent": [
+  -2.55,
+  0.0,
+  -1.8,
+  2.425,
+  3.272,
+  1.8
+ ],
+ "colliders": [
+  [
+   -0.74,
+   0.0,
+   -0.26,
+   0.74,
+   1.74,
+   0.3
+  ],
+  [
+   -1.0,
+   1.74,
+   -0.2,
+   1.0,
+   3.05,
+   0.7
+  ],
+  [
+   1.15,
+   0.0,
+   -0.1,
+   1.95,
+   1.4,
+   0.6
+  ]
+ ],
+ "light": 7,
+ "variant": "impie",
+ "group": "b"
+}
