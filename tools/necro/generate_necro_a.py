@@ -237,9 +237,13 @@ def crack_dist(x, z):
     return min(_dist_seg((x, z), CRACK[i], CRACK[i + 1]) for i in range(len(CRACK) - 1))
 
 
-def build_fissure():
+FISSURE_SEED = 56
+
+
+def build_fissure(seed=None, write=True):
+    """seed: layout of the broken slabs — FISSURE_SEED is a seed without parasitic pinhole (search_seed)."""
     m = na.NecroA("necro_fissure")
-    rng = random.Random(56)
+    rng = random.Random(FISSURE_SEED if seed is None else seed)
     m.light_fn = lambda x, y, z: "low" if crack_dist(x, z) < 0.78 else 0
     m.box(m.root, "ground_a", (-2.0, 0, -1.5), (2.0, 0.04, 1.5), "floor")
     cell = 0.66
@@ -252,7 +256,7 @@ def build_fissure():
             if corner or (edge and rng.random() < 0.22) or (k % 2 and i == 5):
                 continue
             dd = crack_dist(cx, cz)
-            if dd < 0.36:
+            if dd < 0.44:
                 continue
             r = rng.random()
             toward = np.array(CRACK[min(range(len(CRACK)), key=lambda q: math.hypot(CRACK[q][0] - cx, CRACK[q][1] - cz))]) - (cx, cz)
@@ -288,7 +292,7 @@ def build_fissure():
         yaw = math.atan2(-d[1], d[0])
         top = 0.07 + 0.025 * (s % 2)
         c = (a + b) / 2
-        m.obox(p, "glow_crack_%d" % s, (c[0], top / 2, c[1]), na.gg.ry(yaw), (L + 0.26, top, 0.5 - 0.04 * (s % 2)), "energy")
+        m.obox(p, "glow_crack_%d" % s, (c[0], top / 2, c[1]), na.gg.ry(yaw), (L + 0.3, top, 0.62 - 0.04 * (s % 2)), "energy")
     for j, (s, t, ang, L) in enumerate(((1, 0.5, 60, 0.45), (3, 0.4, -50, 0.5), (5, 0.6, 40, 0.4), (6, 0.3, -70, 0.35))):
         a, b = np.array(CRACK[s]), np.array(CRACK[s + 1])
         q = a + (b - a) * t
@@ -311,7 +315,7 @@ def build_fissure():
     for k, (x, z) in enumerate(((1.0, -0.98), (-0.2, -0.05), (-0.95, 1.05))):
         m.fx("fx_smoke_%d" % k, (x, 0.15, z))
     m.collide((-2.0, 0, -1.5), (2.0, 0.1875, 1.5))
-    m.finish(box=(-2.25, 0, -2.0, 2.25, 0.7, 2.0), light=6)
+    m.finish(box=(-2.25, 0, -2.0, 2.25, 0.7, 2.0), light=6, write=write)
     return m
 
 
@@ -389,7 +393,8 @@ def build_champignons():
             lo2, hi2 = (cx - b / 2, y0 + 0.02, cz - a / 2), (cx + b / 2, y1 + 0.02, cz + a / 2)
             m.box(p, "glow_cap%d_b" % k, lo2, hi2, "cap_side", faces=faces)
         if k < 2:
-            spots_on_box(m, p, "cap%d" % k, lo, hi, rng, n_side=2 if k == 0 else 1, n_top=0)
+            spots_on_box(m, p, "cap%d" % k, lo, hi, rng, n_side=2 if k == 0 else 1, n_top=0,
+                         s=(0.2, 0.26) if k == 0 else (0.15, 0.2))
     for k, (dx, dz, sx, sz) in enumerate(((0, 1, 1.42, 0.16), (0, -1, 1.42, 0.16), (1, 0, 0.16, 1.42), (-1, 0, 0.16, 1.42))):
         ox, oz = cx + dx * (1.05 - 0.08), cz + dz * (1.05 - 0.08)
         m.box(p, "glow_rim_%d" % k, (ox - sx / 2, 1.74 + 0.02 * k, oz - sz / 2), (ox + sx / 2, 1.9, oz + sz / 2), "cap_side",
@@ -509,6 +514,17 @@ def build_plante(seed=None, write=True):
     return m
 
 
+def search_seed(builder, seeds):
+    """First seed of `builder` whose model has no parasitic pinhole in any variant."""
+    for sd in seeds:
+        m = builder(sd, write=False)
+        h = sum(na.holes_only(na.model_for(m.model_json, v)) for v in na.VARIANTS)
+        print("seed %d: holes %d" % (sd, h), flush=True)
+        if h == 0:
+            return sd
+    return None
+
+
 def search_plante(n=40):
     """Prints the first leaf-jitter seeds whose model has no parasitic pinhole in any variant (then set
     PLANT_SEED)."""
@@ -624,7 +640,10 @@ def main(argv):
     na.write_atlases()
     na._ATLAS_DONE.append(1)
     if "--search" in argv:
-        print("pinhole-free plant seed:", search_plante())
+        if "fissure" in names:
+            print("pinhole-free fissure seed:", search_seed(build_fissure, range(56, 96)))
+        else:
+            print("pinhole-free plant seed:", search_plante())
         return 0
     total = 0
     for nm in names:
