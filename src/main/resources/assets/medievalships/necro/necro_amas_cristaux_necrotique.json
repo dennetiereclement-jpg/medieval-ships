@@ -3,12 +3,12 @@
  "texture": "textures/entity/necro_a_necrotique.png",
  "decor": null,
  "extent": [
-  -1.238,
+  -1.275,
   0.0,
   -0.922,
-  1.191,
-  1.872,
-  0.725
+  1.214,
+  1.971,
+  0.755
  ],
  "colliders": [
   [

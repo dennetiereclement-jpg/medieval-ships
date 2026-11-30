@@ -2,10 +2,13 @@
 
 Un tronc noueux sort d'un pied de racines etalees, monte en S puis se recourbe vers la droite en deux bras d'ou
 pendent des coulures lumineuses ; un cristal au pied, des pierres autour. ~3 x 2.8 x 2.2 blocs.
-Os : pulse_0 (veines), pulse_1 (coulures), pulse_2 (cristaux), fx_drip_0 / fx_drip_1 (gouttes).
+Os : pulse_0 (veines), pulse_1 (coulures), pulse_2 (cristaux), fx_drip_0 / fx_drip_1 (gouttes) ;
+only_necrotique_cristaux (eclats violets), only_sang_coulures (sang sur l'ecorce), only_impie_lierre (mousse
+pendante), only_spectral_givre (givre et stalactites). Lumiere cuite : reflet du cristal sur les racines.
     python3 tools/necro/generate_necro_racines.py
 """
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,7 +16,11 @@ import necrolib_c as nc  # noqa: E402
 
 P = nc.P
 NAME = "necro_racines"
-REQUIRED = ("pulse_0", "pulse_1", "pulse_2", "fx_drip_0", "fx_drip_1")
+REQUIRED = ("pulse_0", "pulse_1", "pulse_2", "fx_drip_0", "fx_drip_1", "only_necrotique_cristaux", "only_sang_coulures",
+            "only_impie_lierre", "only_spectral_givre")
+SOURCES = ({"box": ((-1.12, 0.0, 0.6), (-0.84, 0.72, 0.88)), "r": 1.15, "k": 1.0},
+           {"box": ((-0.74, 0.0, 0.92), (-0.58, 0.32, 1.08)), "r": 0.6, "k": 0.6},
+           {"p": (0.85, 2.1, 0.12), "r": 0.6, "k": 0.45}, {"p": (0.7, 1.4, 0.2), "r": 0.5, "k": 0.4})
 
 
 def build():
@@ -81,13 +88,40 @@ def build():
                                 ((0.5, None, 1.0), (0.3, 0.16, 0.26)), ((0.92, None, -0.86), (0.34, 0.24, 0.3)),
                                 ((-0.62, None, -0.98), (0.28, 0.16, 0.28)), ((-1.2, None, 0.3), (0.26, 0.14, 0.24))]):
         nc.rubble(m, r, "pierre_%d" % i, c, s, "block_moss" if i % 2 else "block")
+    # details propres a chaque variante
+    rng = random.Random(6)
+    on = m.bone("only_necrotique_cristaux")
+    nc.crystal(m, on, "eclat_a", (0.92, 0.0, -0.98), 0.34, 0.16, lean=(0.08, -0.06))
+    nc.crystal(m, on, "eclat_b", (1.2, 0.0, 0.16), 0.26, 0.13, lean=(0.06, 0.02))
+    os_ = m.bone("only_sang_coulures")
+    for i, b in enumerate(trunk[1:-2:2]):
+        key = ("+z", "-x", "+x", "+z")[i % 4]
+        nc.streak(m, os_, "sang_tronc_%d" % i, b, key, 0.3 + 0.4 * rng.random(), 0.22 + 0.2 * rng.random(), drop=0.08)
+    for j, rb in enumerate(rootb[:5]):
+        nc.streak(m, os_, "sang_racine_%d" % j, rb[1], "+z" if j % 2 == 0 else "+x", 0.5, 0.1)
+    oi = m.bone("only_impie_lierre")
+    for i, b in enumerate([b for b in trunk if b.lo[0] > 0.2][::2] + [b for b in mid if b.lo[0] > 0.2][1::2]):
+        nc.vine(m, "mousse_pend_%d" % i, ((b.lo[0] + b.hi[0]) / 2 + P, b.lo[1] + P, b.hi[2] + P / 2), 0.35 + 0.3 * rng.random(),
+                "z", 1, bone=oi)
+    for i, b in enumerate(trunk[::3]):
+        nc.crust(m, oi, "mousse_dessus_%d" % i, b, "moss", th=P, cover=0.8, rng=rng)
+    for j, rb in enumerate(rootb):
+        nc.crust(m, oi, "mousse_racine_%d" % j, rb[1], "moss", th=P, cover=0.9, rng=rng)
+    og = m.bone("only_spectral_givre")
+    for i, b in enumerate([b for b in trunk if b.lo[1] > 2.2][::2]):
+        nc.crust(m, og, "givre_%d" % i, b, "frost", th=P, cover=0.9, rng=rng)
+    for i, b in enumerate([b for b in mid if b.lo[0] > -0.1][::2]):
+        nc.crust(m, og, "givre_bras_%d" % i, b, "frost", th=P, cover=0.9, rng=rng)
+        nc.icicle(m, og, "stalactite_%d" % i, ((b.lo[0] + b.hi[0]) / 2 - P, b.lo[1], b.lo[2] + P * 1.5), 0.18 + 0.1 * (i % 2))
+    for j, rb in enumerate(rootb[:4]):
+        nc.crust(m, og, "givre_racine_%d" % j, rb[2], "frost", th=P, cover=0.85, rng=rng)
     m.collide((-0.36, 0.0, -0.32, 0.32, 2.4, 0.32))
     return m
 
 
 def main():
     m = build()
-    return nc.finish(m, light=6, required=REQUIRED, yaw=-28, pitch=22)
+    return nc.finish(m, light=6, required=REQUIRED, sources=SOURCES, yaw=-28, pitch=22)
 
 
 if __name__ == "__main__":

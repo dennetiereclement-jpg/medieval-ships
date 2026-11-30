@@ -3,11 +3,11 @@
  "texture": "textures/entity/necro_a_sang.png",
  "decor": null,
  "extent": [
-  -2.068,
+  -2.05,
   0.0,
   -1.919,
-  2.083,
-  0.526,
+  2.069,
+  0.571,
   1.928
  ],
  "colliders": [

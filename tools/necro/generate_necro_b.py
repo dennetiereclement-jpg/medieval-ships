@@ -5,6 +5,11 @@ en 4 variantes, 24 descripteurs, 24 icones, l'audit (zero defaut exige) et les p
     python3 tools/necro/generate_necro_b.py                 # les six decorations
     python3 tools/necro/generate_necro_b.py crane_geant     # une seule (nom sans le prefixe necro_)
     python3 tools/necro/generate_necro_b.py --no-sheet      # sans les planches
+    python3 tools/necro/generate_necro_b.py main_squelettique --search=80 [--start=200]   # recherche de graine
+    python3 tools/necro/generate_necro_b.py crane_geant --why                # imprime les cubes autour des trous
+
+Les graines retenues (BEST_SEED) donnent, avec ce code, un audit a ZERO defaut pour chaque variante ; toute
+modification de la geometrie demande de relancer --search (la graine ne decale que de quelques 1/64).
 
 Ecrit : models/entity/necro_<nom>.bbmodel (+ blockbench/), textures/entity/necro_b_<variante>.png,
 necro/necro_<nom>_<variante>.json, textures/item/necro_<nom>_<variante>.png ; planches dans
@@ -31,7 +36,7 @@ R, RM, RV = "rock", "rock_moss", "rock_vein"
 import random as _random  # noqa: E402
 SEED = [0]
 _J = [None]
-BEST_SEED = {}
+BEST_SEED = {"crane_geant": 5, "monticule_ossements": 0, "cage_thoracique": 6, "colonne_vertebrale": 22, "crane_dragon": 15, "main_squelettique": 201}
 
 
 def jt(a):
@@ -104,6 +109,7 @@ def build_crane_geant():
         m.box(eyes, "glow_orbite_" + nm, s * 0.74 - 0.32, 1.32, 0.84, s * 0.74 + 0.32, 1.88, 0.92, "glow_eye")
         m.box(eyes, "glow_pupille_" + nm, s * 0.74 - 0.09, 1.52, 0.9, s * 0.74 + 0.09, 1.7, 1.06, "glow_core")
         fx(m, "soul", (s * 0.74, 1.6, 1.12), parent=sk)
+        m.lights.append(((s * 0.74, 1.6, 0.95), 1.3))
     # roches empilees a gauche (veines lumineuses), petit tas a droite
     m.box(rk, "pile_0", -2.4, 0.0, -1.3, -1.44, 0.86, 0.3, {"all": RV, "-y": None})
     m.box(rk, "pile_1", -2.26, 0.8, -1.1, -1.5, 1.56, 0.12, {"all": R})
@@ -173,6 +179,7 @@ def build_crane_dragon():
     m.box(eye, "glow_oeil", -0.2, 1.72, -1.03, 0.18, 2.08, 1.03, "glow_eye")
     m.box(eye, "glow_pupille", -0.07, 1.84, -1.08, 0.05, 1.96, 1.08, "glow_core")
     fx(m, "soul", (0.0, 1.9, 1.16), parent=sk)
+    m.lights += [((0.0, 1.9, 1.0), 1.2), ((0.0, 1.9, -1.0), 1.2)]
     fx(m, "soul", (0.0, 1.9, -1.16), parent=sk)
     # cornes : deux par cote, en segments de plus en plus fins
     for s in (1, -1):
@@ -189,8 +196,9 @@ def build_crane_dragon():
     tips = nb.cluster(m, cr, "c", 1.85 + jt(0.05), 0.2, 0.25 + jt(0.05), [(0, 0, 1.8, 0.48, 4, 6), (0.35, -0.1, 1.3, 0.38, 6, 14),
                                                     (-0.33, 0.12, 1.35, 0.34, 12, 10), (0.75, 0.55, 0.8, 0.3, 14, 22),
                                                     (-0.2, -0.75, 0.7, 0.28, 14, 6)])
-    m.box(cr, "glow_goutte", 2.3, 2.36, 0.6, 2.37, 2.9, 0.67, "glow_crystal")
-    m.box(cr, "glow_goutte_b", 2.29, 2.26, 0.59, 2.38, 2.39, 0.68, "glow_core")
+    # goutte qui tombe de la corne haute arriere (son dessus s'enfonce de 0.1 dans la corne)
+    m.box(cr, "glow_goutte", 2.6, 1.55, -0.99, 2.67, 2.08, -0.92, "glow_crystal")
+    m.box(cr, "glow_goutte_b", 2.59, 1.45, -1.0, 2.68, 1.58, -0.91, "glow_core")
     fx(m, "smoke", tuple(tips[0] + np.array([0, 0.15, 0])))
     fx(m, "rise", tuple(tips[3] + np.array([0, 0.1, 0])))
     nb.rock_bed(m, rk, rs(8), -0.1, 0.05, 3.45, 1.6, n=28, avoid=[(-2.98, -0.74, 1.05, 0.74), (1.2, -0.75, 2.95, 1.15)])
@@ -202,15 +210,23 @@ def build_crane_dragon():
 
 
 # ======================================================================== 9. cage thoracique
+CAGE_V2 = os.environ.get("CAGE_V2") is not None   # v2 (5 cotes fines) : trop de trous parasites, non retenue
+
+
 def build_cage_thoracique():
     m = nb.Model("necro_cage_thoracique")
     m.bounds = ((-3.9, 0, -2.5), (3.9, 4.9, 2.5))
     m.light = 8
     rk = m.bone("roches")
     cage = m.bone("cage", pivot=(0, 2, 0))
-    X = [-2.75, -1.68, -0.62, 0.42, 1.45, 2.45]
-    H = [3.5, 3.72, 3.58, 3.22, 2.82, 2.32]
-    RR = [1.74, 1.86, 1.8, 1.64, 1.48, 1.28]
+    if CAGE_V2:   # 5 cotes plus fines et plus espacees (cristaux visibles, comme l'image)
+        X = [-2.64, -1.32, 0.0, 1.32, 2.56]
+        H = [3.5, 3.72, 3.5, 3.1, 2.5]
+        RR = [1.74, 1.86, 1.78, 1.6, 1.36]
+    else:
+        X = [-2.75, -1.68, -0.62, 0.42, 1.45, 2.45]
+        H = [3.5, 3.72, 3.58, 3.22, 2.82, 2.32]
+        RR = [1.74, 1.86, 1.8, 1.64, 1.48, 1.28]
     N = 10
     tops = []
     X = [x + jt(0.04) for x in X]
@@ -222,7 +238,7 @@ def build_cage_thoracique():
             return np.array([x0 + lean * math.sin(t), 0.3 + (h - 0.3) * math.sin(t), r * math.cos(t)])
         for k in range(N):
             a, b = P(math.pi * k / N), P(math.pi * (k + 1) / N)
-            d = 0.6 if k % 2 == 0 else 0.56
+            d = (0.5 if k % 2 == 0 else 0.46) if CAGE_V2 else (0.68 if k % 2 == 0 else 0.64)
             if k == 0:
                 a = a + np.array([0, 0.08, 0])
             if k == N - 1:
@@ -239,17 +255,18 @@ def build_cage_thoracique():
     for i in range(len(tops) - 1):
         a, b = tops[i] + np.array([0, 0.14, 0]), tops[i + 1] + np.array([0, 0.14, 0])
         segment(m, cage, "rachis_%d" % i, a, b, 0.36 if i % 2 else 0.32, mat=B, roll=9.0, ext=-0.12)
-    ca = m.bone("pulse_0", pivot=(-1.15, 0.5, 0.15))
-    tips = nb.cluster(m, ca, "a", -1.15 + jt(0.05), 0.12, 0.15 + jt(0.05), [(0, 0, 1.05, 0.34, 5, 8), (0.22, 0.08, 0.72, 0.26, 14, 16),
+    xa, xb = (-0.66, 0.68) if CAGE_V2 else (-1.15, 0.95)
+    ca = m.bone("pulse_0", pivot=(xa, 0.5, 0.15))
+    tips = nb.cluster(m, ca, "a", xa + jt(0.05), 0.12, 0.15 + jt(0.05), [(0, 0, 1.05, 0.34, 5, 8), (0.22, 0.08, 0.72, 0.26, 14, 16),
                                                      (-0.21, -0.1, 0.62, 0.24, 10, 18), (0.1, 0.55, 0.5, 0.22, 18, 6)])
     fx(m, "smoke", tuple(tips[0] + np.array([0, 0.12, 0])))
-    cb = m.bone("pulse_1", pivot=(0.95, 0.5, -0.1))
-    tips = nb.cluster(m, cb, "b", 0.95 + jt(0.05), 0.12, -0.1 + jt(0.05), [(0, 0, 0.9, 0.34, 6, 8), (0.22, 0.06, 0.62, 0.26, 16, 18),
+    cb = m.bone("pulse_1", pivot=(xb, 0.5, -0.1))
+    tips = nb.cluster(m, cb, "b", xb + jt(0.05), 0.12, -0.1 + jt(0.05), [(0, 0, 0.9, 0.34, 6, 8), (0.22, 0.06, 0.62, 0.26, 16, 18),
                                                     (-0.2, 0.1, 0.52, 0.22, 12, 14)])
     fx(m, "rise", tuple(tips[0] + np.array([0, 0.12, 0])))
-    m.box(rk, "socle_a", -1.55, 0.0, -0.3, -0.75, 0.22, 0.45, {"all": RV, "-y": None})
-    m.box(rk, "socle_b", 0.6, 0.0, -0.45, 1.3, 0.2, 0.25, {"all": RV, "-y": None})
-    feet = [(-1.6, -0.35, -0.7, 0.8), (0.55, -0.5, 1.35, 0.3)]
+    m.box(rk, "socle_a", xa - 0.4, 0.0, -0.3, xa + 0.4, 0.22, 0.45, {"all": RV, "-y": None})
+    m.box(rk, "socle_b", xb - 0.35, 0.0, -0.45, xb + 0.35, 0.2, 0.25, {"all": RV, "-y": None})
+    feet = [(xa - 0.45, -0.35, xa + 0.45, 0.8), (xb - 0.4, -0.5, xb + 0.4, 0.3)]
     for x0, r in zip(X, RR):
         feet += [(x0 - 0.32, r - 0.34, x0 + 0.32, r + 0.34), (x0 - 0.32, -r - 0.34, x0 + 0.32, -r + 0.34)]
     nb.rock_bed(m, rk, rs(9), -0.15, 0.0, 3.35, 2.05, n=30, avoid=feet)
@@ -270,32 +287,37 @@ def build_main_squelettique():
     m.box(hand, "radius", -0.46, 0.0, -0.24, 0.02, 0.78, 0.2, {"all": B, "-y": None})
     m.box(hand, "cubitus", -0.06, 0.0, -0.2, 0.44, 0.72, 0.24, {"all": B, "-y": None})
     m.box(hand, "carpe", -0.66, 0.68, -0.26, 0.66, 1.04, 0.26, {"all": B})
-    m.box(hand, "paume", -0.74, 0.98, -0.22, 0.74, 1.74, 0.22, {"all": B})
-    for f, x in enumerate((-0.5, -0.17, 0.17, 0.5)):
-        m.box(hand, "metacarpe_%d" % f, x - 0.15, 1.0 + 0.04 * (f % 2), 0.18, x + 0.15, 1.7 - 0.03 * (f % 2), 0.3, {"all": B, "-z": None})
+    m.box(hand, "paume", -0.82, 0.98, -0.22, 0.82, 1.74, 0.22, {"all": B})
+    m.box(hand, "tetes_metacarpes", -0.86, 1.68, -0.19, 0.86, 1.86, 0.25, {"all": B})
+    for f, x in enumerate((-0.6, -0.2, 0.2, 0.6)):
+        m.box(hand, "metacarpe_%d" % f, x - 0.14, 1.0 + 0.04 * (f % 2), 0.18, x + 0.14, 1.7 - 0.03 * (f % 2), 0.3, {"all": B, "-z": None})
     fingers = [  # base x, direction, lengths, curl (degres, vers +z)
-        (-0.47, (-0.4, 1.0, 0.08), (0.55, 0.45, 0.38), (12, 28, 44)),
-        (-0.16, (-0.12, 1.0, 0.1), (0.62, 0.5, 0.4), (10, 24, 40)),
-        (0.16, (0.14, 1.0, 0.1), (0.58, 0.48, 0.38), (12, 26, 42)),
-        (0.47, (0.5, 1.0, 0.08), (0.48, 0.4, 0.32), (20, 38, 56)),
+        # doigts presque paralleles et serres : vus de 3/4 ils se recouvrent sur toute leur longueur (aucune
+        # poche fermee entre deux doigts), vus de face ils restent separes et ouverts vers le haut
+        (-0.57, (-0.07, 1.0, 0.08), (0.55, 0.45, 0.38), (12, 26, 40)),
+        (-0.19, (-0.025, 1.0, 0.08), (0.62, 0.5, 0.4), (12, 26, 40)),
+        (0.19, (0.025, 1.0, 0.08), (0.58, 0.48, 0.38), (12, 26, 40)),
+        (0.57, (0.07, 1.0, 0.08), (0.46, 0.38, 0.3), (12, 26, 40)),
     ]
     tipmax = 0
     for f, (xb, d0, Ls, curls) in enumerate(fingers):
         p = np.array([xb, 1.68, 0.04])
-        d0 = np.array(d0, float) + np.array([jt(0.04), 0, jt(0.03)])
-        curls = [c + jt(3.0) for c in curls]
+        d0 = np.array(d0, float) + np.array([jt(0.015), 0, jt(0.01)])
+        curls = [c + jt(1.0) for c in curls]
         d0 /= np.linalg.norm(d0)
+        dprev = None
         for k, (L, cu) in enumerate(zip(Ls, curls)):
             a = math.radians(cu)
-            d = np.array([d0[0] * (1 + 0.25 * k), d0[1] * math.cos(a), math.sin(a)])
+            d = np.array([d0[0], d0[1] * math.cos(a), math.sin(a)])
             d /= np.linalg.norm(d)
             q = p + d * L
-            segment(m, hand, "phalange_%d_%d" % (f, k), p, q, (0.34, 0.31, 0.28)[k] + (0.015 if f % 2 else 0),
-                    mat=B, roll=5 + 3 * k + f, ext=0.06)
+            wseg = (0.31, 0.29, 0.27)[k] + (0.015 if f % 2 else 0)
+            segment(m, hand, "phalange_%d_%d" % (f, k), p, q, wseg, mat=B, roll=5 + 3 * k + f, ext=0.06)
+            dprev = d
             p = q
         tipmax = max(tipmax, p[1])
-    p = np.array([-0.52, 1.12, 0.05])
-    for k, (L, d) in enumerate(((0.6, (-0.85, 0.45, 0.25)), (0.4, (-0.5, 0.8, 0.3)), (0.32, (-0.2, 0.95, 0.35)))):
+    p = np.array([-0.62, 1.12, 0.05])
+    for k, (L, d) in enumerate(((0.6, (-0.9, 0.4, 0.2)), (0.4, (-0.75, 0.6, 0.3)), (0.32, (-0.5, 0.8, 0.35)))):
         d = np.array(d, float)
         d /= np.linalg.norm(d)
         q = p + d * L
@@ -305,17 +327,18 @@ def build_main_squelettique():
     m.box(hole, "glow_trou", -0.42, 0.0, 0.24, 0.42, 0.13, 0.58, {"all": "glow_core", "-y": None})
     m.box(hole, "glow_trou_b", -0.34, 0.0, -0.5, 0.3, 0.11, -0.24, {"all": "glow_crystal", "-y": None})
     fx(m, "smoke", (0.0, 0.3, 0.42))
+    m.lights.append(((0.0, 0.15, 0.4), 1.3))
     for k, (x0, z0, x1, z1, h, mat) in enumerate(((-0.98, -0.55, -0.5, 0.35, 0.42, RV), (0.48, -0.5, 0.98, 0.3, 0.38, RV),
                                                   (-0.62, 0.58, -0.06, 0.95, 0.3, R), (0.12, 0.62, 0.7, 0.98, 0.34, RM),
                                                   (-0.5, -0.92, 0.46, -0.52, 0.36, R))):
         m.box(rk, "anneau_%d" % k, x0, 0.0, z0, x1, h, z1, {"all": mat, "-y": None})
     cr = m.bone("pulse_0", pivot=(1.5, 0.6, 0.35))
     tips = nb.cluster(m, cr, "c", 1.55 + jt(0.05), 0.12, 0.3 + jt(0.05), [(0, 0, 1.6, 0.4, 6, 16), (-0.25, 0.08, 1.1, 0.32, 3, 8),
-                                                   (0.24, -0.1, 0.75, 0.28, 8, 26), (0.1, 0.6, 0.45, 0.2, 20, 6)])
-    m.box(rk, "socle_cristaux", 1.15, 0.0, -0.1, 1.95, 0.22, 0.6, {"all": RV, "-y": None})
+                                                   (0.52, -0.25, 0.75, 0.28, 8, 16), (0.1, 0.6, 0.45, 0.2, 20, 6)], sink=0.18)
+    m.box(rk, "socle_cristaux", 1.15, 0.0, -0.45, 2.25, 0.22, 0.6, {"all": RV, "-y": None})
     fx(m, "rise", tuple(tips[0] + np.array([0, 0.1, 0])))
-    nb.rock_bed(m, rk, rs(10), 0.0, 0.0, 2.35, 1.45, n=26, avoid=[(-1.0, -0.95, 1.0, 1.0), (1.1, -0.15, 2.0, 0.65)])
-    m.collide((-0.74, 0, -0.26, 0.74, 1.74, 0.3))
+    nb.rock_bed(m, rk, rs(10), 0.0, 0.0, 2.35, 1.45, n=26, avoid=[(-1.0, -0.95, 1.0, 1.0), (1.1, -0.5, 2.3, 0.65)])
+    m.collide((-0.82, 0, -0.26, 0.82, 1.74, 0.3))
     m.collide((-1.0, 1.74, -0.2, 1.0, tipmax, 0.7))
     m.collide((1.15, 0, -0.1, 1.95, 1.4, 0.6))
     return m
@@ -408,11 +431,16 @@ def build_colonne_vertebrale():
         sgn = 1.0 if np.dot(up, out) > 0 else -1.0
         mat = BM if k in (3, 9) else B
         m.rbox(sp, "vertebre_%d" % k, c, (0.66, 0.56, 0.6), mat, rot)
-        m.rbox(sp, "apophyse_%d" % k, c + np.array([0.03, sgn * 0.5, 0]), (0.5 if k % 2 else 0.56, 0.5 if k % 2 else 0.42, 0.46 if k % 2 else 0.4), B, rot, pivot=c)
+        if k % 2 == 0:   # une apophyse sur deux : jamais deux apophyses jointives vues de 3/4
+            m.rbox(sp, "apophyse_%d" % k, c + np.array([0.07, sgn * 0.46, 0]), (0.4, 0.6, 0.34), B, rot, pivot=c)
         m.rbox(sp, "apophyse_t_%d" % k, c + np.array([-0.05, sgn * 0.06, 0]), (0.26, 0.24, 1.0), B, rot, pivot=c)
-        if 3 <= k <= 11 and k % 2 == 1:
+        if k in (5, 9):
             m.rbox(sp, "pendant_%d" % k, c + np.array([0.0, -sgn * 0.46, 0.06]), (0.18, 0.5, 0.2),
                    "moss" if k % 4 == 1 else B, rot, pivot=c)
+    # pieds : blocs d'os sous les deux bouts de l'arc (posent la colonne au sol)
+    for j, (t, rx) in enumerate((ths[0], ths[-1])):
+        c = P(t, rx)
+        m.box(sp, "pied_%d" % j, c[0] - 0.36, 0.0, -0.34, c[0] + 0.36, c[1] + 0.05, 0.34, {"all": B, "-y": None})
     for j, xp in enumerate((-0.8, 0.85)):
         ytop = arc_y(xp) - 0.2
         y = 0.08
@@ -441,6 +469,15 @@ def build_colonne_vertebrale():
     return m
 
 
+DETAILS = {   # nombre de chapeaux / coulures / runes par decoration (os only_<variante>_*)
+    "crane_geant": dict(caps=9, drips=5, runes=4, streaks=7),
+    "crane_dragon": dict(caps=8, drips=5, runes=3, streaks=6, drip_rotated=False),
+    "cage_thoracique": dict(caps=10, drips=6, runes=3, streaks=8),
+    "main_squelettique": dict(caps=7, drips=3, runes=4, streaks=6, drip_rotated=False),
+    "monticule_ossements": dict(caps=9, drips=3, runes=5, streaks=5),
+    "colonne_vertebrale": dict(caps=9, drips=5, runes=3, streaks=6),
+}
+
 BUILDERS = {
     "crane_geant": build_crane_geant,
     "crane_dragon": build_crane_dragon,
@@ -455,6 +492,9 @@ def build(name, seed):
     SEED[0] = seed
     _J[0] = _random.Random(1000 + seed) if seed else None
     m = BUILDERS[name]()
+    m._cull()
+    nb.variant_details(m, rs(77), **DETAILS.get(name, {}))
+    nb.bake_light(m)
     m.resolve()
     return m
 
@@ -462,35 +502,33 @@ def build(name, seed):
 def quick_defects(m, texs):
     """Audit sans ecriture (pour la recherche de graine)."""
     model = m.to_bbmodel()
-    return nb.audit(model, texs, m.bounds, verbose=False)["defects"]
+    return nb.audit(model, texs, m.bounds, verbose=False, early=True)["defects"]
 
 
 def run(name, sheet=True, it="", search=0):
-    from PIL import Image
-    texs = None
+    """Construit (graine BEST_SEED, ou recherche sur `search` graines), audite, exporte LE modele audite."""
+    texs = {v: nb.Atlas(v).arr for v in nb.VARIANTS}      # en memoire (plusieurs generateurs peuvent tourner)
     seed = BEST_SEED.get(name, 0)
-    if search:
-        for v in nb.VARIANTS:
-            nb.Atlas(v).png(os.path.join(nb.ASSETS, "textures/entity/necro_b_%s.png" % v))
-        texs = {v: np.array(Image.open(os.path.join(nb.ASSETS, "textures/entity/necro_b_%s.png" % v)).convert("RGBA"))
-                for v in nb.VARIANTS}
-        best = None
-        for sd in [seed] + [k for k in range(1, search + 1) if k != seed]:
-            d = quick_defects(build(name, sd), texs)
+    start = int(next((a[8:] for a in sys.argv if a.startswith("--start=")), "1"))
+    seeds = [seed] + ([k for k in range(start, start + search) if k != seed] if search else [])
+    best = None
+    for sd in seeds:
+        m = build(name, sd)
+        d = quick_defects(m, texs) if search else 0
+        if search:
             print("   graine %d: %d defaut(s)" % (sd, d), flush=True)
-            if best is None or d < best[0]:
-                best = (d, sd)
-            if d == 0:
-                break
-        seed = best[1]
-        print("   graine retenue %d (%d defaut(s))" % (seed, best[0]))
-    m = build(name, seed)
+        if best is None or d < best[0]:
+            best = (d, sd, m)
+        if d == 0:
+            break
+    d, seed, m = best
+    if search:
+        print("   graine retenue %d (%d defaut(s))" % (seed, d), flush=True)
     model = m.export()
-    texs = {v: np.array(Image.open(os.path.join(nb.ASSETS, "textures/entity/necro_b_%s.png" % v)).convert("RGBA"))
-            for v in nb.VARIANTS}
     rep = nb.audit(model, texs, m.bounds)
     if rep["defects"] and "--why" in sys.argv:
-        nb.hole_culprits(model, texs["necrotique"])
+        for v in nb.VARIANTS:
+            nb.hole_culprits(model, texs[v], v=v)
     if sheet:
         out = nb.planche(model, m.name, os.path.join(nb.OUT, "b_%s%s.png" % (name, it)),
                          "%s - %d cubes - graine %d - audit %d defaut(s)" % (m.name, len(model["elements"]), seed,

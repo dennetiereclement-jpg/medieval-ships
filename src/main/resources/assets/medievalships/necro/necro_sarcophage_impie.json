@@ -3,12 +3,12 @@
  "texture": "textures/entity/necro_c_impie.png",
  "decor": null,
  "extent": [
-  -1.366,
+  -1.413,
   0.0,
-  -0.73,
-  1.366,
-  1.45,
-  0.746
+  -0.777,
+  1.444,
+  1.47,
+  0.918
  ],
  "colliders": [
   [
