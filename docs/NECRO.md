@@ -207,3 +207,7 @@ Un fichier sans cette section reçoit les valeurs par défaut (et la section est
 - Pas de recette : les objets s'obtiennent en créatif ou par commande.
 - Le rendu des décorations n'a pas été regardé à l'œil par l'auteur de cette page : voir les captures du test en jeu
   (`docs/TESTS.md`) pour l'état vérifié.
+
+## Résistance (1.36.1)
+
+Les décorations nécromantiques résistent aux explosions (creepers, TNT, charges de vent, boules de feu, Wither) et ne sont pas poussées par les pistons ; ni le Wither ni le dragon ne les détruisent (tags `minecraft:wither_immune` et `minecraft:dragon_immune`). Elles se cassent toujours à la main en survie et en créatif (le mode aventure ne casse aucun bloc), et se retirent par `/necro remove` ou `/tent remove`.

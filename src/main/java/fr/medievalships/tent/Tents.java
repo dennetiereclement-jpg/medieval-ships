@@ -90,6 +90,11 @@ public final class Tents {
 				int light = lightLevel;
 				settings.luminance(state -> light);
 			}
+			if (necro) {
+				// 1.36.0: the necromantic decorations resist explosions (creepers, TNT, wind charges, the Wither) and pistons;
+				// they still break by hand in survival and creative (adventure cannot break blocks at all)
+				settings.strength(1.0f, 3600000.0f).pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK);
+			}
 			if (type.isTraining()) {
 				// 1.19.0: the training areas cannot be broken in survival nor blown up nor pushed (creative or /tent remove)
 				settings.strength(-1.0f, 3600000.0f).pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK);

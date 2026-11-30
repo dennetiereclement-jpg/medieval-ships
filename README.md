@@ -148,6 +148,8 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.36.1 rend les décorations nécromantiques **résistantes aux explosions** (creepers, TNT, Wither, charges de vent) et aux pistons ; ni le Wither ni le dragon ne les détruisent.
+
 La version 1.36.0 ajoute les **décorations nécromantiques** (`medieval-ships-1.36.0.jar`, onglet créatif
 « Décorations nécromantiques ») : vingt décorations sombres (cristal géant, amas et cristaux flottants, obélisque
 runique, fissure lumineuse, racines tordues, crâne géant, crâne de dragon, cage thoracique, main squelettique,
@@ -658,7 +660,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.36.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.36.1.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
