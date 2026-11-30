@@ -1,0 +1,42 @@
+{
+ "model": "models/entity/necro_monticule_ossements.bbmodel",
+ "texture": "textures/entity/necro_b_impie.png",
+ "decor": null,
+ "extent": [
+  -2.612,
+  0.0,
+  -1.613,
+  2.55,
+  2.621,
+  1.675
+ ],
+ "colliders": [
+  [
+   -1.76,
+   0.0,
+   -1.06,
+   1.61,
+   0.67,
+   0.66
+  ],
+  [
+   -1.16,
+   0.0,
+   -0.93,
+   1.11,
+   1.27,
+   0.24
+  ],
+  [
+   -0.36,
+   0.0,
+   -1.29,
+   0.81,
+   2.62,
+   0.05
+  ]
+ ],
+ "light": 6,
+ "variant": "impie",
+ "group": "b"
+}

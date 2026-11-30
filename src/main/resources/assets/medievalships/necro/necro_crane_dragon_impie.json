@@ -1,0 +1,34 @@
+{
+ "model": "models/entity/necro_crane_dragon.bbmodel",
+ "texture": "textures/entity/necro_b_impie.png",
+ "decor": null,
+ "extent": [
+  -3.8,
+  0.0,
+  -1.738,
+  3.425,
+  3.511,
+  1.925
+ ],
+ "colliders": [
+  [
+   -3.08,
+   0.0,
+   -0.74,
+   -0.45,
+   2.12,
+   0.74
+  ],
+  [
+   -0.66,
+   0.0,
+   -1.12,
+   1.62,
+   2.9,
+   1.12
+  ]
+ ],
+ "light": 8,
+ "variant": "impie",
+ "group": "b"
+}
