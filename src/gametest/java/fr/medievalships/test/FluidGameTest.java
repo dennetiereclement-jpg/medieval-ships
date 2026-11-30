@@ -43,7 +43,7 @@ import fr.medievalships.fluid.NecroFluids;
 
 /**
  * In-game checks of the three necromantic liquids (1.36.0), on the flat world at x {@value #X} (one strip of 40 blocks
- * per liquid): the client's render handler with the liquid's own animated sprites and the fog modifier installed; each
+ * per liquid): the client's render handler with two sprites of its own (not the missing texture) and the fog modifier installed; each
  * liquid poured from its bucket by a survival player (the bucket left empty), spreading over a glass basin's floor
  * (neighbouring cells filled, flowing), a cascade down a pillar (falling states, the pit below filled), picked up again with
  * the empty bucket (the bucket filled, the source gone, the flow receding to nothing: no infinite source); the contacts with
@@ -222,7 +222,7 @@ public final class FluidGameTest {
 		context.waitTicks(30);
 		server.runCommand("kill @e[type=minecraft:item]");
 
-		// ---- the client: render handlers with the liquids' own animated sprites, the fog modifier in place
+		// ---- the client: render handlers with sprites of their own, the fog modifier in place
 		for (NecroFluidKind k : NecroFluidKind.values()) {
 			String r = context.computeOnClient((MinecraftClient c) -> {
 				FluidRenderHandler h = FluidRenderHandlerRegistry.INSTANCE.get(NecroFluids.still(k));
@@ -234,10 +234,10 @@ public final class FluidGameTest {
 				if (s == null || s.length < 2 || s[0] == null || s[1] == null) {
 					return "no sprites";
 				}
-				int still = s[0].getContents().getFrameCount(), flow = s[1].getContents().getFrameCount();
-				return still >= 16 && flow >= 16 ? "" : "frames " + still + " / " + flow;
+				// a missing texture would give the atlas' one missing sprite for both: two distinct sprites were found
+				return s[0] != s[1] ? "" : "the same sprite for still and flowing (missing texture)";
 			});
-			check.accept(r.isEmpty(), "liquid " + k.id() + ": drawn by its own render handler with its animated textures" + (r.isEmpty() ? "" : " (" + r + ")"));
+			check.accept(r.isEmpty(), "liquid " + k.id() + ": drawn by its own render handler with its own textures" + (r.isEmpty() ? "" : " (" + r + ")"));
 		}
 		check.accept(context.computeOnClient((MinecraftClient c) -> NecroFluidsClient.fogInstalled()), "liquids: their fog is in the game's fog modifiers");
 

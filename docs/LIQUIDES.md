@@ -194,7 +194,7 @@ Exemples :
   icônes, modèles, états de bloc, sons, traductions, tag propre et pas celui de l'eau, types de dégâts).
 * **En jeu** (`FluidGameTest`, branché dans `ShipClientGameTest`, en solo et sur serveur dédié ; seul :
   `./gradlew runProductionClientGameTest -PgametestOnly=liquides`) : rendu par le gestionnaire de Fabric avec les
-  textures animées, brouillard installé ; chaque liquide posé au seau par un joueur en survie (seau vidé), étalé sur le
+  textures du liquide (pas la texture manquante), brouillard installé ; chaque liquide posé au seau par un joueur en survie (seau vidé), étalé sur le
   fond d'un bassin, cascade le long d'un pilier, ramassé au seau vide (seau rempli, source disparue, écoulement qui se
   retire jusqu'à rien) ; contacts avec la lave (tranchée, chute dans les deux sens) et l'eau (chute) sans aucun bloc de
   pierre, roche, obsidienne ou basalte créé, lave et eau intactes ; pas de source infinie par défaut, une troisième avec

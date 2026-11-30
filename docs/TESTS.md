@@ -39,7 +39,7 @@ seule fois, mêmes quads qu'avant, cellule coupée = ses seuls quads, faces à d
 
 `FluidGameTest` (seul avec `-PgametestOnly=liquides`), en solo puis sur le serveur dédié, sur un terrain à part
 (x 12200 à 12300, une bande de 40 blocs par liquide ; x 12340 pour le redémarrage). Il vérifie : le gestionnaire de rendu
-de Fabric de chaque liquide avec ses propres textures animées (au moins 16 images, immobile et écoulement) et le
+de Fabric de chaque liquide avec deux textures à lui (immobile et écoulement, pas la texture manquante) et le
 brouillard ajouté à la liste du jeu ; chaque liquide **posé au seau** par un joueur en survie (source à l'endroit visé,
 seau vidé), **étalé** sur le fond d'un bassin de verre 5 x 5 (une source, au moins 20 cases en écoulement, rien au-dessus
 du fond), une **cascade** le long d'un pilier (état « tombant », fosse remplie) et celle du bassin d'exposition ; les
