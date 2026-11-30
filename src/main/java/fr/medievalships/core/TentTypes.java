@@ -227,6 +227,16 @@ public final class TentTypes {
 	public static final List<TentType> PROPS = java.util.stream.Stream.of(ALL, CARTS, WORKSHOPS, TRAINING, DECORATIONS, FORGES, ARTILLERY)
 			.flatMap(List::stream).toList();
 
+	/**
+	 * The eighty necromantic decorations (1.36.0, {@link NecroTypes#ALL}: twenty decorations in four variants, tab
+	 * "Décorations nécromantiques", commands {@code /necro} and {@code /tent remove}). Kept out of {@link #PROPS} (whose
+	 * order and size the older families rely on); {@link #REGISTERED} has both.
+	 */
+	public static final List<TentType> NECRO = NecroTypes.ALL;
+
+	/** Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0). */
+	public static final List<TentType> REGISTERED = java.util.stream.Stream.of(PROPS, NECRO).flatMap(List::stream).toList();
+
 	private static TentType cart(String id, String frenchName, String englishName) {
 		return TentType.load(TentType.CARTS, id, frenchName, englishName);
 	}
@@ -248,7 +258,8 @@ public final class TentTypes {
 
 	/**
 	 * The prop of this id ("medievalships:" optional, any case) or of its short name (the id without its "tent_",
-	 * "tente_", "cart_", "workshop_", "canon_", "training_area_" or "deco_" prefix), or null. The market tents (1.26.0)
+	 * "tente_", "cart_", "workshop_", "canon_", "training_area_" or "deco_" prefix), then a necromantic decoration (1.36.0, with or without
+	 * its "necro_" prefix), or null. The market tents (1.26.0)
 	 * are looked up last, so a short name the older props already had keeps its prop ("draperie": the street drapery;
 	 * the market tent is "tente_draperie").
 	 */
@@ -270,7 +281,8 @@ public final class TentTypes {
 				return t;
 			}
 		}
-		return null;
+		// the necromantic decorations (1.36.0), last: "necro_crane_geant_sang" or "crane_geant_sang"
+		return NecroTypes.byId(s);
 	}
 
 	private static boolean matches(TentType t, String s) {

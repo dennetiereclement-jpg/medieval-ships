@@ -65,6 +65,12 @@ import com.google.gson.JsonParser;
  * ({@link ExtraModel}: {@code [{"model": "models/entity/x_deco.bbmodel", "texture": "textures/entity/x_deco.png"}]}), each
  * drawn with its own atlas and the same transform as the main model (same origin, same facing); the collision boxes and
  * the extent stay the JSON's own.
+ *
+ * <p>The necromantic decorations are the seventh family (1.36.0, {@link #group()} {@code "necro"}, {@link NecroTypes},
+ * tab "Décorations nécromantiques"): eighty decorations (twenty in four variants) of the same kind as the street
+ * decorations, files {@code assets/medievalships/necro/necro_<name>_<variant>.json}, the four variants of a decoration
+ * sharing one model and each drawing its own atlas; their anchor block has its own block entity type and a client ticker
+ * (the animated bones and the effects, nothing on the server).
  */
 public final class TentType {
 	/**
@@ -167,6 +173,8 @@ public final class TentType {
 	public static final String TRAINING = "training";
 	/** The sixth family: the street decorations (1.20.0), tab "Décorations". */
 	public static final String DECORATIONS = "decorations";
+	/** The seventh family: the necromantic decorations (1.36.0, {@link NecroTypes}), tab "Décorations nécromantiques". */
+	public static final String NECRO = "necro";
 	/** The brightest light a prop's anchor block may give (a torch, a lantern: 15, vanilla's maximum). */
 	public static final int MAX_LIGHT = 15;
 	/** The atlas a prop's model is drawn with when its JSON names none (the tents'). */
@@ -237,7 +245,10 @@ public final class TentType {
 		return id;
 	}
 
-	/** {@link #TENTS}, {@link #CARTS}, {@link #WORKSHOPS}, {@link #ARTILLERY}, {@link #TRAINING} or {@link #DECORATIONS}: the JSON folder and the creative tab. */
+	/**
+	 * {@link #TENTS}, {@link #CARTS}, {@link #WORKSHOPS}, {@link #ARTILLERY}, {@link #TRAINING}, {@link #DECORATIONS} or
+	 * {@link #NECRO}: the JSON folder and the creative tab.
+	 */
 	public String group() {
 		return group;
 	}
@@ -263,6 +274,14 @@ public final class TentType {
 	/** A street decoration (1.20.0): bunting, clothesline, drapery, net, herb rack, lantern, banner, shade sails. */
 	public boolean isDecoration() {
 		return DECORATIONS.equals(group);
+	}
+
+	/**
+	 * A necromantic decoration (1.36.0, {@link NecroTypes}): a decoration of its own family (placement, collisions, light,
+	 * commands like the street decorations), its own block entity type, animated and with effects on the client.
+	 */
+	public boolean isNecro() {
+		return NECRO.equals(group);
 	}
 
 	/** The divine forge (1.34.0): a workshop with its own block entity (at rest or active) and animated renderer. */

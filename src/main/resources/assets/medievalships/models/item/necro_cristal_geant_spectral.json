@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "medievalships:item/necro_cristal_geant_spectral"
+ }
+}

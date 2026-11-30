@@ -38,6 +38,9 @@ import fr.medievalships.tent.Tents;
  * {@link TentTypes#PROPS}, the cannon included) is accepted, also by {@code /ship give}; {@code /cart} is the same command under another name.
  * {@code /workshop} (alias {@code /atelier}) is the same tree for the workshops only ({@link TentTypes#WORKSHOPS}): its
  * {@code remove} and {@code list} only see workshops; {@code /training} the same for the training areas (1.19.0).
+ * {@code /necro} (1.36.0) is the same tree for the eighty necromantic decorations ({@link TentTypes#NECRO}), plus
+ * {@code /necro deplacer <from x y z> <to x y z> [facing]}: a decoration moved by an admin in one command (refused, and
+ * left where it was, when the new place is not free). {@code /tent remove} and {@code /tent list} see them too.
  */
 public final class TentCommands {
 	private TentCommands() {
@@ -69,14 +72,18 @@ public final class TentCommands {
 	private static final Family DECORATIONS = new Family(TentTypes.DECORATIONS, true, "e", "Aucune décoration chargée dans ce monde.",
 			"Pas de décoration en ", "%d décoration(s) chargée(s) :");
 
+	/** {@code /necro}: the eighty necromantic decorations only (1.36.0); {@code /tent remove} and {@code /tent list} work for them too. */
+	private static final Family NECRO = new Family(TentTypes.NECRO, true, "e", "Aucune décoration nécromantique chargée dans ce monde.",
+			"Pas de décoration nécromantique en ", "%d décoration(s) nécromantique(s) chargée(s) :");
+
 	/** The French past participle's ending for a prop of a family: the decorations have their own gender and number. */
 	private static String agree(TentType type, Family family) {
-		return type.isDecoration() || type.isDivineForge() ? type.agreement() : type.masculine() ? "" : family.e();
+		return type.isDecoration() || type.isNecro() || type.isDivineForge() ? type.agreement() : type.masculine() ? "" : family.e();
 	}
 
 	/** What the facing names: the entrance of a tent, the breech of the cannon, the front of a workshop or a decoration. */
 	private static String facingPart(TentType type) {
-		return type.isWorkshop() || type.isDecoration() ? "avant" : type.isCannon() ? "culasse" : "entrée";
+		return type.isWorkshop() || type.isDecoration() || type.isNecro() ? "avant" : type.isCannon() ? "culasse" : "entrée";
 	}
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -86,6 +93,19 @@ public final class TentCommands {
 		dispatcher.register(tree("atelier", WORKSHOPS));
 		dispatcher.register(tree("training", TRAINING));
 		dispatcher.register(tree("deco", DECORATIONS));
+		// 1.36.0: the necromantic decorations, with their admin move
+		LiteralArgumentBuilder<ServerCommandSource> necro = tree("necro", NECRO);
+		for (String word : new String[] {"deplacer", "move"}) {
+			var to = CommandManager.argument("to", BlockPosArgumentType.blockPos())
+					.executes(ctx -> move(ctx, BlockPosArgumentType.getLoadedBlockPos(ctx, "from"), BlockPosArgumentType.getLoadedBlockPos(ctx, "to"), null,
+							NECRO));
+			for (String f : FACINGS) {
+				to.then(CommandManager.literal(f).executes(ctx -> move(ctx, BlockPosArgumentType.getLoadedBlockPos(ctx, "from"),
+						BlockPosArgumentType.getLoadedBlockPos(ctx, "to"), f, NECRO)));
+			}
+			necro.then(CommandManager.literal(word).then(CommandManager.argument("from", BlockPosArgumentType.blockPos()).then(to)));
+		}
+		dispatcher.register(necro);
 	}
 
 	private static LiteralArgumentBuilder<ServerCommandSource> tree(String name, Family family) {
@@ -192,6 +212,47 @@ public final class TentCommands {
 		TentCollisions.remove(world, target.pos());
 		ok(ctx, capitalize(target.type().frenchName()) + " retiré" + agree(target.type(), family) + " en "
 				+ target.pos().toShortString() + ".");
+		return 1;
+	}
+
+	/**
+	 * Moves a prop of the family from its anchor {@code from} to the anchor {@code to}, facing {@code facingName} (or its own
+	 * facing): it is taken away, the new place is checked like a placing (free extent, ground), and it is put there, or
+	 * back where it was (same facing) with the reason when the new place is not free. Nothing is dropped; the props moved
+	 * this way keep nothing but their block and facing (the necromantic decorations save nothing else).
+	 */
+	private static int move(CommandContext<ServerCommandSource> ctx, BlockPos from, BlockPos to, String facingName, Family family)
+			throws CommandSyntaxException {
+		ServerWorld world = ctx.getSource().getWorld();
+		TentCollisions.Placed source = TentCollisions.at(world, from);
+		BlockState old = world.getBlockState(from);
+		if (source == null || !family.accepts(source.type()) || !(old.getBlock() instanceof TentBlock)) {
+			throw error(family.noneAt() + from.toShortString() + ".");
+		}
+		TentType type = source.type();
+		Direction facing = old.get(TentBlock.FACING);
+		if (facingName != null) {
+			Direction d = Direction.byId(facingName);
+			facing = d == null || d.getAxis().isVertical() ? facing : d;
+		}
+		if (from.equals(to) && facing == old.get(TentBlock.FACING)) {
+			throw error(capitalize(type.frenchName()) + " est déjà en " + to.toShortString() + ".");
+		}
+		// taken away first, so that its own block never stands in its new place's way
+		world.removeBlock(from, false);
+		TentCollisions.remove(world, from);
+		String problem = !TentItem.coverable(world.getBlockState(to)) ? "Le bloc " + to.toShortString() + " n'est pas libre."
+				: TentItem.freeAreaProblem(world, to, type, facing.getHorizontalQuarterTurns());
+		if (problem != null) {
+			world.setBlockState(from, old, 3);
+			Tents.block(type).onPlaced(world, from, old, null, ItemStack.EMPTY);
+			throw error(problem + " " + capitalize(type.frenchName()) + " reste en " + from.toShortString() + ".");
+		}
+		BlockState state = Tents.block(type).getDefaultState().with(TentBlock.FACING, facing);
+		world.setBlockState(to, state, 3);
+		Tents.block(type).onPlaced(world, to, state, null, ItemStack.EMPTY);
+		ok(ctx, String.format(Locale.ROOT, "%s déplacé%s de %s à %s, %s vers %s.", capitalize(type.frenchName()), agree(type, family),
+				from.toShortString(), to.toShortString(), facingPart(type), facing.asString()));
 		return 1;
 	}
 

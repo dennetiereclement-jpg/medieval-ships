@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "medievalships:item/necro_colonne_vertebrale_impie"
+ }
+}

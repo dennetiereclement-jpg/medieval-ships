@@ -60,9 +60,16 @@ public final class ServerSettings {
 	 * "damagePlayers": false}} ({@link StakeSettings}), applied to every stake of the server.
 	 */
 	public StakeSettings stake = new StakeSettings();
+	/**
+	 * The necromantic decorations (1.36.0, client drawing and effects): {@code "necro": {"renderDistance": 64.0,
+	 * "detailDistance": 24.0, "animationDistance": 32.0, "effectsDistance": 24.0, "particles": true, "sounds": true}}
+	 * ({@link NecroSettings}), read by each client from its own file.
+	 */
+	public NecroSettings necro = new NecroSettings();
 
 	public void sanitize() {
 		stake = (stake == null ? new StakeSettings() : stake).sanitize();
+		necro = (necro == null ? new NecroSettings() : necro).sanitize();
 		announceRadius = Math.max(0, Math.min(512, Double.isNaN(announceRadius) ? 40 : announceRadius));
 		chunkLoadRadius = Math.max(2, Math.min(4, chunkLoadRadius)); // below 2 the centre chunk does not tick entities
 		adminPermissionLevel = Math.max(0, Math.min(4, adminPermissionLevel));

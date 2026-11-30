@@ -36,6 +36,11 @@ final class MeshEmitter implements BbModel.MeshSink {
 	private boolean shine, cull, backCull;
 	/** Vertex colour of this command (ARGB): white, or a ghost ship's glow with its pulsing alpha (1.35.0). */
 	private int tint = COLOR;
+	/**
+	 * Vertex colour of the glowing faces ({@code glow*} cubes) of this command: the same as {@link #tint}, or (1.36.0) the
+	 * pulsing brightness of a necromantic decoration's {@code pulse_*} bone, its other faces staying white.
+	 */
+	private int glowTint = COLOR;
 
 	/**
 	 * @param lightWorld lightmap of the faces lit by the world, {@code lightLamps} of the {@code lit} faces (a vessel's
@@ -52,7 +57,17 @@ final class MeshEmitter implements BbModel.MeshSink {
 	/** {@link #begin} with a vertex colour (ARGB) other than white: a ghost ship's emissive pass, its alpha pulsing (1.35.0). */
 	MeshEmitter begin(MatrixStack.Entry entry, VertexConsumer vertices, int lightWorld, int lightLamps, int lightGlow, boolean shine, boolean cull,
 			boolean backCull, int color) {
+		return begin(entry, vertices, lightWorld, lightLamps, lightGlow, shine, cull, backCull, color, color);
+	}
+
+	/**
+	 * {@link #begin} with one vertex colour (ARGB) for the plain and lamp-lit faces and another for the glowing faces: the
+	 * slow pulse of a necromantic decoration's glowing cubes (1.36.0), the rest of its bone drawn as usual.
+	 */
+	MeshEmitter begin(MatrixStack.Entry entry, VertexConsumer vertices, int lightWorld, int lightLamps, int lightGlow, boolean shine, boolean cull,
+			boolean backCull, int color, int glowColor) {
 		this.tint = color;
+		this.glowTint = glowColor;
 		this.vertices = vertices;
 		this.position = entry.getPositionMatrix();
 		Matrix4f m = position;
@@ -114,7 +129,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 		boolean skipBack = backCull && !twoSided;
 		VertexConsumer vc = vertices;
 		int overlay = OverlayTexture.DEFAULT_UV;
-		int tint = this.tint;
+		int tint = lightClass == BbModel.LIGHT_GLOW ? this.glowTint : this.tint;
 		int o = from * BbModel.QUAD_FLOATS;
 		long drawn = 0;
 		for (int q = from; q < to; q++, o += BbModel.QUAD_FLOATS) {
@@ -199,7 +214,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 		RenderStats.quads++;
 		VertexConsumer vc = vertices;
 		int overlay = OverlayTexture.DEFAULT_UV;
-		int tint = this.tint;
+		int tint = glow ? this.glowTint : this.tint;
 		vc.vertex(vx, vy, vz, tint, uv[0], uv[1], overlay, light, nx, ny, nz);
 		for (int k = 1; k < 4; k++) {
 			x = p[k * 3];

@@ -23,6 +23,10 @@ import fr.medievalships.core.TentTypes;
  * {@code textures/entity/carts.png} ({@link TentType#texture()}). A prop whose model is missing (not generated yet)
  * is simply not drawn (logged once). 1.34.0: the models a prop draws with its main one ({@link TentType#extraModels()},
  * the divine forge's statue and decor), each with its own atlas ({@link #extras}); a missing one is left out.
+ *
+ * <p>1.36.0: the models are cached by their path: a model several props name (the four variants of a necromantic
+ * decoration share one, each with its own atlas) is read, parsed and baked ONCE, and the props share the same
+ * {@link BbModel}. Every prop of {@link TentTypes#REGISTERED} is covered (the eighty necromantic decorations too).
  */
 public final class TentModels {
 	public static final List<Identifier> TEXTURES = List.of(MedievalShips.id("textures/entity/tents.png"));
@@ -33,6 +37,10 @@ public final class TentModels {
 
 	private static final Map<TentType, List<Extra>> EXTRAS = new HashMap<>();
 	private static final Map<String, Identifier> ATLASES = new HashMap<>();
+	/** 1.36.0: the models read during the last reload, by path (null: missing or unreadable, so tried only once). */
+	private static final Map<String, BbModel> BY_PATH = new HashMap<>();
+	/** How many model files the last reload read (one per distinct path: the in-game test checks the sharing). */
+	private static int reads;
 
 	private TentModels() {
 	}
@@ -52,38 +60,57 @@ public final class TentModels {
 		return ATLASES.computeIfAbsent(type.texture(), MedievalShips::id);
 	}
 
+	/** The number of model files read by the last reload (each distinct path once). */
+	public static int reads() {
+		return reads;
+	}
+
+	/** The number of distinct model paths the last reload found (loaded or not). */
+	public static int paths() {
+		return BY_PATH.size();
+	}
+
 	public static void reload(ResourceManager manager) {
 		LOADED.clear();
 		EXTRAS.clear();
-		for (TentType t : TentTypes.PROPS) {
+		BY_PATH.clear();
+		reads = 0;
+		for (TentType t : TentTypes.REGISTERED) {
 			for (TentType.ExtraModel extra : t.extraModels()) {
-				Identifier eid = MedievalShips.id(extra.model());
-				Optional<Resource> er = manager.getResource(eid);
-				if (er.isEmpty()) {
-					MedievalShips.LOGGER.warn("No extra model for the prop {} ({}): it will not be drawn", t.id(), eid);
-					continue;
-				}
-				try (Reader reader = er.get().getReader()) {
-					BbModel m = new BbModel(reader);
+				BbModel m = model(manager, extra.model(), t, "extra model");
+				if (m != null) {
 					EXTRAS.computeIfAbsent(t, k -> new java.util.ArrayList<>()).add(new Extra(m, ATLASES.computeIfAbsent(extra.texture(), MedievalShips::id)));
-					MedievalShips.LOGGER.info("Loaded extra model {} of {}: {} bones, {} faces", extra.model(), t.id(), m.bones.size(), m.quadCount());
-				} catch (Exception e) {
-					MedievalShips.LOGGER.error("Could not load the extra model {}", eid, e);
 				}
 			}
-			Identifier id = MedievalShips.id(t.model());
-			Optional<Resource> resource = manager.getResource(id);
-			if (resource.isEmpty()) {
-				MedievalShips.LOGGER.warn("No model for the tent {} ({}): it will not be drawn", t.id(), id);
-				continue;
-			}
-			try (Reader reader = resource.get().getReader()) {
-				BbModel m = new BbModel(reader);
+			BbModel m = model(manager, t.model(), t, "model");
+			if (m != null) {
 				LOADED.put(t, m);
-				MedievalShips.LOGGER.info("Loaded tent model {}: {} bones, {} faces", t.id(), m.bones.size(), m.quadCount());
-			} catch (Exception e) {
-				MedievalShips.LOGGER.error("Could not load tent model {}", id, e);
 			}
 		}
+		MedievalShips.LOGGER.info("Prop models: {} files read for {} props", reads, LOADED.size());
+	}
+
+	/** The model of a path, read the first time it is asked for during a reload (logged once), then shared. */
+	@Nullable
+	private static BbModel model(ResourceManager manager, String path, TentType owner, String what) {
+		if (BY_PATH.containsKey(path)) {
+			return BY_PATH.get(path);
+		}
+		BbModel m = null;
+		Identifier id = MedievalShips.id(path);
+		Optional<Resource> resource = manager.getResource(id);
+		if (resource.isEmpty()) {
+			MedievalShips.LOGGER.warn("No {} for the prop {} ({}): it will not be drawn", what, owner.id(), id);
+		} else {
+			try (Reader reader = resource.get().getReader()) {
+				reads++;
+				m = new BbModel(reader);
+				MedievalShips.LOGGER.info("Loaded {} {} (first used by {}): {} bones, {} faces", what, path, owner.id(), m.bones.size(), m.quadCount());
+			} catch (Exception e) {
+				MedievalShips.LOGGER.error("Could not load the {} {}", what, id, e);
+			}
+		}
+		BY_PATH.put(path, m);
+		return m;
 	}
 }
