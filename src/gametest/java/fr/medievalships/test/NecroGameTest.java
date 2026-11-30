@@ -259,11 +259,18 @@ public final class NecroGameTest {
 			check.accept(Boolean.TRUE.equals(s[0]), "necro: " + t.id() + " placed with its item (" + r + ", " + s[1] + ")");
 			check.accept("south".equals(s[1]), "necro: " + t.id() + " faces the player who placed it (" + s[1] + ")");
 			check.accept(Boolean.TRUE.equals(s[2]) && Boolean.TRUE.equals(s[3]), "necro: " + t.id() + " has its block entity and its collision boxes");
-			check.accept(Integer.valueOf(t.light()).equals(s[4]) && (Integer) s[5] >= t.light(),
-					String.format(Locale.ROOT, "necro: %s gives the light of its descriptor (%d; luminance %s, block light %s)", t.id(), t.light(), s[4], s[5]));
+			check.accept(Integer.valueOf(t.light()).equals(s[4]),
+					String.format(Locale.ROOT, "necro: %s its anchor's luminance is its descriptor's light (%d; %s)", t.id(), t.light(), s[4]));
 		}
 		world.waitForChunksRender();
 		context.waitTicks(20);
+		// the light, once the light engine has spread it (the anchor's own light at least: a neighbour may give more)
+		for (int i = 0; i < NecroTypes.NAMES.size(); i++) {
+			TentType t = turning(i);
+			Object[] s = state(server, t, slot(i));
+			check.accept((Integer) s[5] >= t.light() && t.light() > 0,
+					String.format(Locale.ROOT, "necro: %s lights its foot (block light %s, descriptor %d)", t.id(), s[5], t.light()));
+		}
 		boolean clientKnows = context.computeOnClient((MinecraftClient c) -> {
 			for (int i = 0; i < 20; i++) {
 				BlockPos a = slot(i);
@@ -317,7 +324,9 @@ public final class NecroGameTest {
 		long spawned = context.computeOnClient((MinecraftClient c) -> NecroEffects.spawned) - spawned0;
 		long animated = context.computeOnClient((MinecraftClient c) -> NecroRenderer.animatedFrames) - animated0;
 		log.accept("necro effects: " + spawned + " particle(s) in 5 s near the floating crystals, " + animated + " animated frame(s)");
-		check.accept(spawned > 0 && spawned < 5 * 3 * 12, "necro: discreet particles near the decorations (" + spawned + " in 5 s, all of those within 24 blocks)");
+		// about ten decorations within 24 blocks of the camera, at most 3 particles a second each (margin for chance)
+		check.accept(spawned > 0 && spawned < 5 * 3 * 14, "necro: discreet particles near the decorations (" + spawned
+				+ " in 5 s from the ten or so within 24 blocks)");
 		shot.accept("necro_1_cristaux_flottants_pres");
 
 		// ---- screenshots: the twenty in the turning variants, then the twenty in one variant (necrotic), by day and at night

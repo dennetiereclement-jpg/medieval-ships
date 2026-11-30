@@ -35,6 +35,24 @@ chaque version sont reportés dans [PERFORMANCE.md](PERFORMANCE.md). Les faits s
 seule fois, mêmes quads qu'avant, cellule coupée = ses seuls quads, faces à deux côtés) sont des tests unitaires
 (`BbModelMeshTest`).
 
+### Décorations nécromantiques (20 décorations × 4 variantes) — 1.36.0
+
+`NecroGameTest` (seul avec `-PgametestOnly=necro`), en solo, après le redémarrage du monde et sur le serveur dédié, sur
+un terrain à part (x 11200) : l'onglet « Décorations nécromantiques » et ses 80 objets ; les 80 descripteurs lus (aucune
+enveloppe par défaut) ; les 80 modèles chargés côté client, les quatre variantes de chaque décoration partageant le même
+modèle (lu une fois) ; le refus faute de place ; la pose à l'objet des vingt décorations (variante tournante : nécrotique,
+sang, impie, spectral…) face au joueur, avec bloc, bloc-entité, collisions (serveur et client) et lumière du
+descripteur ; les collisions du crâne géant, de la cage thoracique et de l'arche ; un joueur en aventure ne peut pas en
+casser une ; des particules près des décorations (comptées, bornées) ; le retrait par `/tent remove` (rien ne reste :
+bloc, collision, bloc-entité, objet, lumière) et par `/necro remove` ; `/necro place` ; l'orientation (joueur regardant
+l'est : crâne de dragon tourné vers l'ouest, collisions tournées) ; `/necro deplacer` et son refus quand la place est
+prise ; quatre décorations (une par variante, quatre orientations) retrouvées après le redémarrage ; captures `necro_*`
+(cristaux flottants de près, les vingt en variantes tournantes, les vingt nécrotiques de jour et de nuit, les quatre
+variantes du crâne géant de jour et de nuit, après redémarrage). JUnit `NecroTest` (liste fixe et 80 ids, descripteurs
+lus quand présents, modèle partagé, couleurs des particules par variante, os `only_<variante>_*`, animation, cadence
+des effets, réglages). Détails : [NECRO.md](NECRO.md#tests). **Résultat en jeu : à relever sur la CI de la branche
+`necro-decor`** (les JUnit passent localement : 647 tests, aucun échec).
+
 ### Navires fantômes (Drakkar fantôme, Sloop fantôme) — 1.35.0
 
 `GhostShipGameTest` (seul avec `-PgametestOnly=fantomes`), en solo puis sur le serveur dédié, dans un bassin à part
