@@ -192,17 +192,21 @@ public final class NecroGameTest {
 			if (g == null) {
 				return new Object[] {-1, false, ""};
 			}
-			int n = 0;
+			int n = 0, buckets = 0;
 			boolean all = true;
 			for (ItemStack s : g.getDisplayStacks()) {
-				n++;
 				Item item = s.getItem();
+				if (item instanceof net.minecraft.item.BucketItem) {
+					buckets++; // the three necromantic liquids' buckets (1.36.0) share the tab
+					continue;
+				}
+				n++;
 				all &= item instanceof fr.medievalships.tent.TentItem ti && ti.tentType().isNecro();
 			}
-			return new Object[] {n, all, g.getDisplayName().getString()};
+			return new Object[] {n, all, g.getDisplayName().getString(), buckets};
 		});
-		check.accept(Integer.valueOf(80).equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
-				"necro: the tab \"" + tab[2] + "\" holds the eighty necromantic items (" + tab[0] + ")");
+		check.accept(Integer.valueOf(80).equals(tab[0]) && Boolean.TRUE.equals(tab[1]) && Integer.valueOf(3).equals(tab[3]),
+				"necro: the tab \"" + tab[2] + "\" holds the eighty necromantic items (" + tab[0] + ") and the three liquid buckets (" + tab[3] + ")");
 		Object[] models = context.computeOnClient((MinecraftClient c) -> {
 			int loaded = 0, shared = 0;
 			List<String> absent = new ArrayList<>();
