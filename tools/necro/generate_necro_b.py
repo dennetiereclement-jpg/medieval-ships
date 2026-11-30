@@ -118,7 +118,7 @@ def build_crane_geant():
     # cristaux devant a gauche et a droite
     cl = m.bone("pulse_1", pivot=(-1.75, 0.5, 1.15))
     tips = nb.cluster(m, cl, "g", -2.0 + jt(0.06), 0.1, 1.32 + jt(0.06), [(0, 0, 1.35, 0.4, 6, 8), (-0.27, 0.05, 0.9, 0.3, 6, 20),
-                                                     (0.26, 0.06, 0.72, 0.28, 10, 18), (-0.05, 0.62, 0.45, 0.2, 22, 5)])
+                                                     (0.26, 0.06, 0.62, 0.28, 10, 5), (-0.05, 0.62, 0.45, 0.2, 22, 5)])
     fx(m, "smoke", tuple(tips[0] + np.array([0, 0.15, 0])))
     cr = m.bone("pulse_2", pivot=(1.85, 0.5, 0.95))
     tips = nb.cluster(m, cr, "d", 1.95 + jt(0.06), 0.1, 1.0 + jt(0.06), [(0, 0, 1.2, 0.36, 5, -8), (0.24, 0.04, 0.75, 0.28, 8, 22),
@@ -222,15 +222,15 @@ def build_cage_thoracique():
             return np.array([x0 + lean * math.sin(t), 0.3 + (h - 0.3) * math.sin(t), r * math.cos(t)])
         for k in range(N):
             a, b = P(math.pi * k / N), P(math.pi * (k + 1) / N)
-            d = 0.42 if k % 2 == 0 else 0.38
+            d = 0.6 if k % 2 == 0 else 0.56
             if k == 0:
                 a = a + np.array([0, 0.08, 0])
             if k == N - 1:
                 b = b + np.array([0, 0.08, 0])
             segment(m, cage, "cote_%d_%d" % (i, k), a, b, d, mat=B if (i + k) % 4 else BM, roll=5.0 + 2 * (k % 3),
                     ext=0.08)
-        m.box(cage, "pied_%d_av" % i, x0 - 0.3, 0.0, r - 0.32, x0 + 0.3, 0.36, r + 0.32, {"all": B, "-y": None})
-        m.box(cage, "pied_%d_ar" % i, x0 - 0.28, 0.0, -r - 0.34, x0 + 0.32, 0.32, -r + 0.3, {"all": B, "-y": None})
+        m.box(cage, "pied_%d_av" % i, x0 - 0.36, 0.0, r - 0.38, x0 + 0.36, 0.38, r + 0.38, {"all": B, "-y": None})
+        m.box(cage, "pied_%d_ar" % i, x0 - 0.34, 0.0, -r - 0.4, x0 + 0.38, 0.34, -r + 0.36, {"all": B, "-y": None})
         top = P(math.pi / 2)
         tops.append(top)
         m.cbox(cage, "vertebre_%d" % i, top + np.array([0.0, 0.14, 0]), (0.56, 0.48, 0.62), B)
@@ -408,7 +408,7 @@ def build_colonne_vertebrale():
         sgn = 1.0 if np.dot(up, out) > 0 else -1.0
         mat = BM if k in (3, 9) else B
         m.rbox(sp, "vertebre_%d" % k, c, (0.66, 0.56, 0.6), mat, rot)
-        m.rbox(sp, "apophyse_%d" % k, c + np.array([0.03, sgn * 0.5, 0]), (0.3 if k % 2 else 0.34, 0.5 if k % 2 else 0.4, 0.44), B, rot, pivot=c)
+        m.rbox(sp, "apophyse_%d" % k, c + np.array([0.03, sgn * 0.5, 0]), (0.5 if k % 2 else 0.56, 0.5 if k % 2 else 0.42, 0.46 if k % 2 else 0.4), B, rot, pivot=c)
         m.rbox(sp, "apophyse_t_%d" % k, c + np.array([-0.05, sgn * 0.06, 0]), (0.26, 0.24, 1.0), B, rot, pivot=c)
         if 3 <= k <= 11 and k % 2 == 1:
             m.rbox(sp, "pendant_%d" % k, c + np.array([0.0, -sgn * 0.46, 0.06]), (0.18, 0.5, 0.2),
