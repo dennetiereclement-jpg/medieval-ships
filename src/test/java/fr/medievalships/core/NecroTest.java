@@ -416,7 +416,31 @@ public class NecroTest {
 					animated++;
 				}
 			}
-			report.add(n.key() + " " + m.bones.size() + " bones, " + animated + " animated, " + fx + " fx");
+			// the bones of one variant (only_<variant>_*): when the model has some, each variant has its own and draws
+			// fewer faces than the whole model (the other three's left out), from the same baked mesh
+			Set<NecroTypes.Variant> owners = new HashSet<>();
+			for (BbModel.Bone b : m.bones) {
+				if (NecroTypes.onlyVariant(b.name) != null) {
+					owners.add(NecroTypes.onlyVariant(b.name));
+				}
+			}
+			if (!owners.isEmpty()) {
+				assertEquals(Set.of(NecroTypes.Variant.values()), owners, n.key() + ": bones of its own for each of the four variants");
+				int[] all = {0};
+				m.render(m.newPose(), (p, uv, normal, glow) -> all[0]++);
+				for (NecroTypes.Variant v : NecroTypes.VARIANTS) {
+					BbModel.Pose pose = m.newPose();
+					for (BbModel.Bone b : m.bones) {
+						if (!NecroTypes.shownFor(b.name, v)) {
+							m.hide(pose, b);
+						}
+					}
+					int[] drawn = {0};
+					m.render(pose, (p, uv, normal, glow) -> drawn[0]++);
+					assertTrue(drawn[0] > 0 && drawn[0] < all[0], n.key() + " " + v + ": " + drawn[0] + " of " + all[0] + " faces");
+				}
+			}
+			report.add(n.key() + " " + m.bones.size() + " bones, " + animated + " animated, " + fx + " fx, " + owners.size() + " variants with bones of their own");
 		}
 		System.out.println("necro models: " + report);
 	}

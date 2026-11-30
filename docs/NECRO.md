@@ -27,26 +27,26 @@ variante.
 
 | n° | Décoration | Groupe | Emprise (l × h × p, blocs) | Lumière | Les quatre objets (`medievalships:` + …) |
 |---|---|---|---|---|---|
-| 1 | Cristal géant (*Giant Crystal*) | A | 2,5 × 3,4 × 1,6 | 8 | `necro_cristal_geant_necrotique`<br>`necro_cristal_geant_sang`<br>`necro_cristal_geant_impie`<br>`necro_cristal_geant_spectral` |
-| 2 | Amas de cristaux (*Crystal Cluster*) | A | 2,4 × 1,9 × 1,6 | 6 | `necro_amas_cristaux_necrotique`<br>`necro_amas_cristaux_sang`<br>`necro_amas_cristaux_impie`<br>`necro_amas_cristaux_spectral` |
+| 1 | Cristal géant (*Giant Crystal*) | A | 2,8 × 3,5 × 1,9 | 8 | `necro_cristal_geant_necrotique`<br>`necro_cristal_geant_sang`<br>`necro_cristal_geant_impie`<br>`necro_cristal_geant_spectral` |
+| 2 | Amas de cristaux (*Crystal Cluster*) | A | 2,5 × 2,0 × 1,7 | 6 | `necro_amas_cristaux_necrotique`<br>`necro_amas_cristaux_sang`<br>`necro_amas_cristaux_impie`<br>`necro_amas_cristaux_spectral` |
 | 3 | Cristaux flottants (*Floating Crystals*) | A | 2,4 × 3,6 × 1,9 | 6 | `necro_cristaux_flottants_necrotique`<br>`necro_cristaux_flottants_sang`<br>`necro_cristaux_flottants_impie`<br>`necro_cristaux_flottants_spectral` |
-| 4 | Obélisque (*Obelisk*) | A | 1,9 × 4,5 × 1,9 | 5 | `necro_obelisque_necrotique`<br>`necro_obelisque_sang`<br>`necro_obelisque_impie`<br>`necro_obelisque_spectral` |
-| 5 | Fissure lumineuse (*Glowing Rift*) | A | 4,2 × 0,5 × 3,8 | 6 | `necro_fissure_necrotique`<br>`necro_fissure_sang`<br>`necro_fissure_impie`<br>`necro_fissure_spectral` |
-| 6 | Racines tordues (*Twisted Roots*) | C | 2,8 × 2,9 × 2,3 | 6 | `necro_racines_necrotique`<br>`necro_racines_sang`<br>`necro_racines_impie`<br>`necro_racines_spectral` |
-| 7 | Crâne géant (*Giant Skull*) | B | 5,3 × 3,5 × 4,5 | 9 | `necro_crane_geant_necrotique`<br>`necro_crane_geant_sang`<br>`necro_crane_geant_impie`<br>`necro_crane_geant_spectral` |
-| 8 | Crâne de dragon (*Dragon Skull*) | B | 7,3 × 3,5 × 3,7 | 8 | `necro_crane_dragon_necrotique`<br>`necro_crane_dragon_sang`<br>`necro_crane_dragon_impie`<br>`necro_crane_dragon_spectral` |
-| 9 | Cage thoracique (*Ribcage*) | B | 7,0 × 4,6 × 4,5 | 8 | `necro_cage_thoracique_necrotique`<br>`necro_cage_thoracique_sang`<br>`necro_cage_thoracique_impie`<br>`necro_cage_thoracique_spectral` |
-| 10 | Main squelettique (*Skeletal Hand*) | B | 5,0 × 3,3 × 3,6 | 7 | `necro_main_squelettique_necrotique`<br>`necro_main_squelettique_sang`<br>`necro_main_squelettique_impie`<br>`necro_main_squelettique_spectral` |
-| 11 | Monticule d'ossements (*Bone Pile*) | B | 5,2 × 2,6 × 3,3 | 6 | `necro_monticule_ossements_necrotique`<br>`necro_monticule_ossements_sang`<br>`necro_monticule_ossements_impie`<br>`necro_monticule_ossements_spectral` |
-| 12 | Colonne vertébrale (*Giant Spine*) | B | 6,6 × 3,2 × 2,2 | 5 | `necro_colonne_vertebrale_necrotique`<br>`necro_colonne_vertebrale_sang`<br>`necro_colonne_vertebrale_impie`<br>`necro_colonne_vertebrale_spectral` |
-| 13 | Arbre mort (*Dead Tree*) | C | 5,3 × 3,7 × 3,0 | 7 | `necro_arbre_mort_necrotique`<br>`necro_arbre_mort_sang`<br>`necro_arbre_mort_impie`<br>`necro_arbre_mort_spectral` |
+| 4 | Obélisque (*Obelisk*) | A | 2,0 × 4,5 × 2,0 | 5 | `necro_obelisque_necrotique`<br>`necro_obelisque_sang`<br>`necro_obelisque_impie`<br>`necro_obelisque_spectral` |
+| 5 | Fissure lumineuse (*Glowing Rift*) | A | 4,2 × 0,6 × 4,0 | 6 | `necro_fissure_necrotique`<br>`necro_fissure_sang`<br>`necro_fissure_impie`<br>`necro_fissure_spectral` |
+| 6 | Racines tordues (*Twisted Roots*) | C | 3,0 × 2,9 × 2,4 | 6 | `necro_racines_necrotique`<br>`necro_racines_sang`<br>`necro_racines_impie`<br>`necro_racines_spectral` |
+| 7 | Crâne géant (*Giant Skull*) | B | 5,5 × 3,5 × 4,7 | 9 | `necro_crane_geant_necrotique`<br>`necro_crane_geant_sang`<br>`necro_crane_geant_impie`<br>`necro_crane_geant_spectral` |
+| 8 | Crâne de dragon (*Dragon Skull*) | B | 7,2 × 3,5 × 3,7 | 8 | `necro_crane_dragon_necrotique`<br>`necro_crane_dragon_sang`<br>`necro_crane_dragon_impie`<br>`necro_crane_dragon_spectral` |
+| 9 | Cage thoracique (*Ribcage*) | B | 6,8 × 4,6 × 4,6 | 8 | `necro_cage_thoracique_necrotique`<br>`necro_cage_thoracique_sang`<br>`necro_cage_thoracique_impie`<br>`necro_cage_thoracique_spectral` |
+| 10 | Main squelettique (*Skeletal Hand*) | B | 5,1 × 3,2 × 3,2 | 7 | `necro_main_squelettique_necrotique`<br>`necro_main_squelettique_sang`<br>`necro_main_squelettique_impie`<br>`necro_main_squelettique_spectral` |
+| 11 | Monticule d'ossements (*Bone Pile*) | B | 5,2 × 2,7 × 3,3 | 6 | `necro_monticule_ossements_necrotique`<br>`necro_monticule_ossements_sang`<br>`necro_monticule_ossements_impie`<br>`necro_monticule_ossements_spectral` |
+| 12 | Colonne vertébrale (*Giant Spine*) | B | 6,8 × 3,2 × 2,3 | 5 | `necro_colonne_vertebrale_necrotique`<br>`necro_colonne_vertebrale_sang`<br>`necro_colonne_vertebrale_impie`<br>`necro_colonne_vertebrale_spectral` |
+| 13 | Arbre mort (*Dead Tree*) | C | 5,3 × 3,8 × 3,0 | 7 | `necro_arbre_mort_necrotique`<br>`necro_arbre_mort_sang`<br>`necro_arbre_mort_impie`<br>`necro_arbre_mort_spectral` |
 | 14 | Champignons lumineux (*Glowing Mushrooms*) | A | 2,7 × 2,8 × 2,4 | 6 | `necro_champignons_necrotique`<br>`necro_champignons_sang`<br>`necro_champignons_impie`<br>`necro_champignons_spectral` |
 | 15 | Plante griffue (*Clawed Plant*) | A | 2,5 × 3,1 × 1,5 | 5 | `necro_plante_necrotique`<br>`necro_plante_sang`<br>`necro_plante_impie`<br>`necro_plante_spectral` |
 | 16 | Œufs de corruption (*Corruption Eggs*) | A | 2,5 × 1,8 × 2,4 | 6 | `necro_oeufs_necrotique`<br>`necro_oeufs_sang`<br>`necro_oeufs_impie`<br>`necro_oeufs_spectral` |
-| 17 | Statue encapuchonnée (*Hooded Statue*) | C | 1,7 × 2,7 × 1,5 | 3 | `necro_statue_necrotique`<br>`necro_statue_sang`<br>`necro_statue_impie`<br>`necro_statue_spectral` |
-| 18 | Sarcophage ouvert (*Open Sarcophagus*) | C | 2,7 × 1,4 × 1,5 | 12 | `necro_sarcophage_necrotique`<br>`necro_sarcophage_sang`<br>`necro_sarcophage_impie`<br>`necro_sarcophage_spectral` |
-| 19 | Puits maudit (*Cursed Well*) | C | 2,5 × 2,6 × 2,1 | 10 | `necro_puits_necrotique`<br>`necro_puits_sang`<br>`necro_puits_impie`<br>`necro_puits_spectral` |
-| 20 | Arche en ruine (*Ruined Arch*) | C | 4,4 × 4,5 × 2,1 | 7 | `necro_arche_necrotique`<br>`necro_arche_sang`<br>`necro_arche_impie`<br>`necro_arche_spectral` |
+| 17 | Statue encapuchonnée (*Hooded Statue*) | C | 1,7 × 2,8 × 1,5 | 3 | `necro_statue_necrotique`<br>`necro_statue_sang`<br>`necro_statue_impie`<br>`necro_statue_spectral` |
+| 18 | Sarcophage ouvert (*Open Sarcophagus*) | C | 2,9 × 1,5 × 1,7 | 12 | `necro_sarcophage_necrotique`<br>`necro_sarcophage_sang`<br>`necro_sarcophage_impie`<br>`necro_sarcophage_spectral` |
+| 19 | Puits maudit (*Cursed Well*) | C | 2,5 × 2,7 × 2,2 | 10 | `necro_puits_necrotique`<br>`necro_puits_sang`<br>`necro_puits_impie`<br>`necro_puits_spectral` |
+| 20 | Arche en ruine (*Ruined Arch*) | C | 4,4 × 4,7 × 2,1 | 7 | `necro_arche_necrotique`<br>`necro_arche_sang`<br>`necro_arche_impie`<br>`necro_arche_spectral` |
 
 Groupes de modélisation : **A** cristaux et magie, **B** ossements, **C** nature corrompue et ruines. Emprise :
 celle du descripteur de la variante nécrotique (les quatre variantes ont la même).
@@ -155,7 +155,10 @@ Un fichier sans cette section reçoit les valeurs par défaut (et la section est
 - **Os reconnus par le rendu** : `float_<n>`, `spin_<n>`, `pulse_<n>` (animés autour de leur pivot), cubes `glow*`
   (pleine lumière ; ceux des os `pulse_*` pulsent), `detail*` (masqués au loin), os vides
   `fx_<rise|smoke|drip|spore|soul>_<n>` (points d'émission : leur pivot), `only_<variante>_<nom>` (dessinés pour cette
-  variante seulement ; les points `fx_*` qu'ils contiennent n'émettent que pour elle).
+  variante seulement ; les points `fx_*` qu'ils contiennent n'émettent que pour elle). Les cubes à rotation libre
+  (cristaux, runes, y compris dans les os `float_*`) et les facettes `cut_*` / `glow_cut_*` (une seule face texturée,
+  texels transparents autour du triangle) passent par le chargeur commun : une face sans face opposée est dessinée des
+  deux côtés (jamais supprimée comme face arrière), en couche découpée (`entityCutoutNoCull`).
 - **Fichiers d'enregistrement** (états de bloc, définitions et modèles d'objet, noms fr_fr / en_us) :
   `python3 tools/necro/write_necro_registry.py` (idempotent).
 - **Liste fixe** : `fr.medievalships.core.NecroTypes` (20 noms × 4 variantes, dans l'ordre de la planche). Un
