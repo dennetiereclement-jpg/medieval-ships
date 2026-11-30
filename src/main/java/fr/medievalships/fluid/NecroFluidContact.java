@@ -42,7 +42,8 @@ import fr.medievalships.core.NecroFluidSettings;
  * <p>Once per tick and per entity (an entity in several liquid blocks is handled once):
  * <ul>
  * <li>the fall is broken, as in water ({@code fallDistance} reset);</li>
- * <li>on the side that moves the entity (the player's own client, the server for mobs and items), the liquid's physics
+ * <li>on the side that moves the entity (the player's own client, from its client tick: {@link #moveOwnBody}; the server
+ * for mobs and items, from this hook), the liquid's physics
  * ({@link NecroFluidRules#velocity}): braked walking and floating, slow sinking, swimming up with the jump key, climbing out
  * against a bank, the flow's push; items float up to the surface. Players flying in creative, riders, gliders and entities
  * without gravity are left alone. This is the safe way: the liquids carry none of vanilla's fluid tags (no water physics
@@ -86,7 +87,10 @@ public final class NecroFluidContact {
 		double submersion = NecroFluidRules.submersion(entity.getY(), entity.getHeight(), surface);
 		// like water, the liquid breaks the fall (no fall damage at the bottom of a deep pool)
 		entity.fallDistance = 0;
-		if (movedHere(entity, client) && moves(entity)) {
+		// the side that moves the entity applies the liquid's physics; a player's own client does it from its client tick
+		// (moveOwnBody, after the player's whole tick): the contact hook is not a reliable path there (1.36.1, seen in game:
+		// a player sank to the bottom in one second)
+		if (!client && movedHere(entity, false) && moves(entity)) {
 			move(kind, world, pos, entity, submersion);
 		}
 		if (!client && world instanceof ServerWorld serverWorld) {
@@ -105,6 +109,51 @@ public final class NecroFluidContact {
 			return client && controller.isMainPlayer();
 		}
 		return !client;
+	}
+
+	/** Client: the age each body was last moved at by {@link #moveOwnBody} (once per tick of the body, never while paused). */
+	private static final Map<Entity, Integer> MOVED_OWN = new WeakHashMap<>();
+
+	/**
+	 * Client, at the end of each client tick: the liquid's physics for the player of this client (and what they ride and
+	 * steer), which this client moves. Looks at the few blocks the body's box covers; does nothing out of the liquids, nor
+	 * twice for one tick of the body (a paused game does not tick it).
+	 */
+	public static void moveOwnBody(World world, Entity entity) {
+		if (world == null || entity == null || entity.isRemoved() || entity.isSpectator() || !moves(entity)) {
+			return;
+		}
+		synchronized (MOVED_OWN) {
+			Integer last = MOVED_OWN.put(entity, entity.age);
+			if (last != null && last == entity.age) {
+				return;
+			}
+		}
+		Box box = entity.getBoundingBox().contract(1.0e-3);
+		BlockPos.Mutable p = new BlockPos.Mutable();
+		BlockPos found = null;
+		NecroFluidKind kind = null;
+		int x0 = (int) Math.floor(box.minX), x1 = (int) Math.floor(box.maxX);
+		int y0 = (int) Math.floor(box.minY), y1 = (int) Math.floor(box.maxY);
+		int z0 = (int) Math.floor(box.minZ), z1 = (int) Math.floor(box.maxZ);
+		for (int y = y0; y <= y1 && found == null; y++) {
+			for (int x = x0; x <= x1 && found == null; x++) {
+				for (int z = z0; z <= z1 && found == null; z++) {
+					p.set(x, y, z);
+					FluidState f = world.getFluidState(p);
+					if (f.getFluid() instanceof NecroFluid fluid && box.minY < y + f.getHeight(world, p)) {
+						found = p.toImmutable();
+						kind = fluid.kind();
+					}
+				}
+			}
+		}
+		if (found == null) {
+			return;
+		}
+		entity.fallDistance = 0;
+		double submersion = NecroFluidRules.submersion(entity.getY(), entity.getHeight(), surface(world, entity, found));
+		move(kind, world, found, entity, submersion);
 	}
 
 	/** Does the liquid's physics apply to this entity? */

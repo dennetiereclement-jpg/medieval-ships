@@ -4,6 +4,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
@@ -30,6 +31,7 @@ import fr.medievalships.MedievalShips;
 import fr.medievalships.core.NecroFluidKind;
 import fr.medievalships.core.NecroFluidSettings;
 import fr.medievalships.fluid.FluidConfigPayload;
+import fr.medievalships.fluid.NecroFluidContact;
 import fr.medievalships.fluid.NecroFluid;
 import fr.medievalships.fluid.NecroFluids;
 
@@ -42,7 +44,9 @@ import fr.medievalships.fluid.NecroFluids;
  * <li>the view from inside: a fog of the liquid's colour closing in within a few blocks ({@link NecroFogModifier}, put in
  * the game's list of fog modifiers before the water's) and a coloured veil over the screen (a HUD element after the
  * vanilla overlays: not drawn for a spectator, like vanilla's underwater overlay, nor with the HUD hidden);</li>
- * <li>the server's particles / sounds switches ({@link FluidConfigPayload}), forgotten on leaving.</li>
+ * <li>the server's particles / sounds switches ({@link FluidConfigPayload}), forgotten on leaving;</li>
+ * <li>the liquid's physics for this client's own player (braked, slow sinking, swimming up), at the end of each client tick
+ * ({@link NecroFluidContact#moveOwnBody}).</li>
  * </ul>
  * The water's handler, mixins and fog changes of the dry rooms ({@code DryWater*}, {@code FluidRendererMixin},
  * {@code FogRendererMixin}, {@code WaterFogModifierMixin}) only concern the water tag: these liquids never meet them.
@@ -64,6 +68,17 @@ public final class NecroFluidsClient {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS, MedievalShips.id("liquid_veil"), NecroFluidsClient::renderVeil);
 		ClientPlayNetworking.registerGlobalReceiver(FluidConfigPayload.ID, (payload, context) -> NecroFluids.receiveClientFlags(payload.flags()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> NecroFluids.receiveClientFlags(NecroFluidSettings.ALL_CLIENT_FLAGS));
+		// the liquid's physics for the player this client moves (and what they ride and steer), after their whole tick
+		ClientTickEvents.END_CLIENT_TICK.register(client -> {
+			if (client.player == null || client.world == null || client.isPaused()) {
+				return;
+			}
+			NecroFluidContact.moveOwnBody(client.world, client.player);
+			net.minecraft.entity.Entity vehicle = client.player.getVehicle();
+			if (vehicle != null && vehicle.getControllingPassenger() == client.player) {
+				NecroFluidContact.moveOwnBody(client.world, vehicle);
+			}
+		});
 	}
 
 	/** Is the fog of the liquids in the game's list of fog modifiers? (tests) */
