@@ -21,18 +21,33 @@ sur le monde (les boites voisines se raccordent) ; "stretch" etire une image ent
 crane, lueur d'orbite).
 
 OS ANIMES (contrat du rendu Java) : pulse_<n> (ses cubes glow* pulsent : orbites, cristaux), os VIDES fx_<type>_<n>
-(soul : orbites, smoke / rise : pres des cristaux), detail (petits cailloux, masque au loin). Les cubes glow* sont
-pleine lumiere.
+(soul : orbites, smoke / rise : pres des cristaux). Les cubes glow* sont pleine lumiere ; glow_cut_* = decoupe
+pleine lumiere (runes).
+
+DETAILS PAR VARIANTE (variant_details) : os only_<variante>_<nom> que le rendu n'affiche que pour cette variante :
+only_necrotique_runes (runes lumineuses decoupees sur les flancs), only_sang_coulures (taches, trainees et gouttes de
+sang), only_impie_mousse (plaques et trainees de mousse toxique, bave qui pend), only_spectral_givre (chapeaux et
+trainees de givre, stalactites de glace). La geometrie commune reste la meme pour les 4 variantes.
+
+LUMIERE CUITE (bake_light) : chaque face d'os ou de roche proche d'un cristal ou d'une orbite (m.lights) et tournee
+vers lui prend une tuile eclairee (bone_l1/l2, rock_l1/l2, bone_moss_l1) peinte dans chaque atlas avec la couleur
+magique de la variante (faux eclairage, sans cout au rendu).
+
+CRISTAUX FACETTES (crystal) : fut en losange (cube tourne de 45 deg sur son axe) croise d'un fut carre plus fin
+(8 facettes), vraie pointe = cube pose sur un sommet, grande diagonale dans l'axe du cristal.
 
 RESOLUTION (zero defaut) : on reprend Model.resolve() de tools/forge/forgelib_deco.py (faces entierement cachees
-retirees, faces paralleles a moins de 1/64 ecartees de 1/32) ; les boites TOURNEES n'y participent pas : elles ont
+retirees, faces paralleles a moins de 1/64 ecartees de 1/32), rendue DETERMINISTE (paires classees par numero de
+boite) et sans conflit entre os only_* de variantes differentes (jamais dessines ensemble) ; les boites TOURNEES n'y participent pas : elles ont
 toujours une inclinaison sur deux axes (aucune face parallele aux faces alignees) et des sections qui different
 d'au moins 1/32 dans un meme groupe.
 
 AUDIT (audit()) : methode de tools/forge/forge_audit.py / tools/doors/door_audit_large.py sur le .bbmodel exporte et
 chacun des 4 atlas : paires de faces paralleles qui se recouvrent a moins de 1/64 (deux sens), cubes < 1/64, texels
 alpha differents de 0 / 255 (atlas entier) et faces solides sur des texels transparents, trous parasites (vues
-orthographiques face, dos, 3/4), boites hors limites, contrat des os (fx_* vides, pulse_* = cubes glow* seulement).
+orthographiques face, dos, 3/4), boites hors limites, contrat des os (fx_* vides, pulse_* = cubes glow* seulement,
+only_<variante>_* connus). Paires coplanaires et trous sont comptes pour CHAQUE variante, avec ses os only_* visibles
+et ceux des autres variantes caches.
 """
 import base64
 import json
@@ -268,6 +283,74 @@ def p_skull_face(pal):
     return paint
 
 
+def p_lit(base_painter, pal, k):
+    """Faux eclairage cuit : la tuile de base baignee par la couleur magique (k = intensite), en nappes douces et
+    paillettes de lumiere."""
+    g, gl, gd, gc = pal["magic"]
+
+    def paint(p):
+        base_painter(p)
+        ph = [p.rng.uniform(0, 6.3) for _ in range(4)]
+        for j in range(p.h):
+            for i in range(p.w):
+                t = 0.62 + 0.38 * math.sin(i * 0.19 + ph[0] + math.sin(j * 0.13 + ph[1])) * math.sin(j * 0.17 + ph[2])
+                c = mix(p.get(i, j), mix(g, gl, 0.35), k * t)
+                p.put(i, j, shade(c, 1.0 + 0.25 * k))
+        for _ in range(p.w * p.h // 40):
+            i, j = p.rng.randrange(p.w), p.rng.randrange(p.h)
+            p.put(i, j, mix(p.get(i, j), gl, 0.5 * k + 0.2))
+    return paint
+
+
+def p_blood(pal):
+    """Sang frais (rouge sombre, reflets brillants) : coulures, taches (os only_sang_*)."""
+    def paint(p):
+        p.cells(rgb("7a0c0c"), rgb("c8282a"), rgb("3a0404"), 2, 2, 8, 0.4, 0.4)
+        for _ in range(p.w * p.h // 16):
+            p.put(p.rng.randrange(p.w), p.rng.randrange(p.h), rgb("e85048"))
+    return paint
+
+
+def p_frost(pal):
+    """Givre (blanc bleute, cristaux clairs) : chapeaux de givre, stalactites de glace (os only_spectral_*)."""
+    def paint(p):
+        p.cells(rgb("cfeaf4"), rgb("ffffff"), rgb("8ab8cc"), 2, 2, 8, 0.45, 0.35)
+        for _ in range(p.w * p.h // 12):
+            p.put(p.rng.randrange(p.w), p.rng.randrange(p.h), rgb("9ad8f0"))
+    return paint
+
+
+def p_rune(pal):
+    """Rune lumineuse (decoupe : fond transparent, traits de la couleur magique) : os only_necrotique_runes."""
+    g, gl, gd, gc = pal["magic"]
+    glyph = ["................",
+             "......####......",
+             ".....#.##.#.....",
+             "....#..##..#....",
+             "...#...##...#...",
+             "..#....##....#..",
+             "..#.########.#..",
+             "..#....##....#..",
+             "...#..####..#...",
+             "....#.#..#.#....",
+             ".....##..##.....",
+             "......#..#......",
+             ".....#....#.....",
+             "....#......#....",
+             "...##......##...",
+             "................"]
+
+    def paint(p):
+        for j in range(p.h):
+            for i in range(p.w):
+                p.a[p.v0 + j, p.u0 + i] = (0, 0, 0, 0)
+        for j, row in enumerate(glyph):
+            for i, ch in enumerate(row):
+                if ch == "#":
+                    p.put(i, j, gc if (i + j) % 3 == 0 else gl)
+    return paint
+
+
 def materials(pal):
     """Liste ORDONNEE (nom, largeur, hauteur, peintre, mode) : meme disposition pour les 4 variantes."""
     return [
@@ -285,6 +368,14 @@ def materials(pal):
         ("socket", 32, 32, p_socket(pal), "tile"),
         ("glow_eye", 16, 16, p_glow_eye(pal), "stretch"),
         ("skull_face", 16, 16, p_skull_face(pal), "stretch"),
+        ("bone_l1", 64, 64, p_lit(p_bone(pal), pal, 0.24), "tile"),
+        ("bone_l2", 64, 64, p_lit(p_bone(pal), pal, 0.46), "tile"),
+        ("rock_l1", 64, 64, p_lit(p_rock(pal), pal, 0.3), "tile"),
+        ("rock_l2", 64, 64, p_lit(p_rock(pal), pal, 0.55), "tile"),
+        ("bone_moss_l1", 64, 64, p_lit(p_bone_moss(pal), pal, 0.24), "tile"),
+        ("blood", 32, 32, p_blood(pal), "tile"),
+        ("frost", 32, 32, p_frost(pal), "tile"),
+        ("rune", 16, 16, p_rune(pal), "stretch"),
     ]
 
 
@@ -303,7 +394,7 @@ class Atlas:
                 x, y, row = 0, y + row, 0
             self.regions[name] = (x, y, w, h)
             self.arr[y:y + h, x:x + w, 3] = 255
-            painter(fd.Painter(self.arr, x, y, w, h, 101 + i * 37))
+            painter(fd.Painter(self.arr, x, y, w, h, 101 + i * 37 + (900 if name.endswith(("_l1", "_l2")) else 0)))
             x += w
             row = max(row, h)
         self.used_h = y + row
@@ -347,6 +438,34 @@ def dir_rot(d, roll=6.0):
     return (roll, b, _safe(c))
 
 
+def euler_of(R):
+    """Angles bbmodel (a, b, c) tels que R = Rz(c) Ry(b) Rx(a) (repere bbmodel)."""
+    b = math.asin(max(-1.0, min(1.0, -R[2, 0])))
+    if abs(math.cos(b)) > 1e-6:
+        a = math.atan2(R[2, 1], R[2, 2])
+        c = math.atan2(R[1, 0], R[0, 0])
+    else:
+        a, c = math.atan2(-R[1, 2], R[1, 1]), 0.0
+    return (math.degrees(a), math.degrees(b), math.degrees(c))
+
+
+def RX(d):
+    return rot_zyx((d, 0, 0))
+
+
+def RY(d):
+    return rot_zyx((0, d, 0))
+
+
+def RZ(d):
+    return rot_zyx((0, 0, d))
+
+
+def compose(rot_bb, R_local_extra):
+    """Angles bbmodel de : rotation `rot_bb` appliquee APRES une rotation locale (repere modele) R_local_extra."""
+    return euler_of(rot_zyx(rot_bb) @ (S @ R_local_extra @ S))
+
+
 def tilt_rot(ax, az, ay=0.0):
     """Inclinaison d'un objet vertical : ax autour de x (vers +z si > 0), az autour de z (vers -x si > 0) en degres
     (repere modele), torsion ay autour de y ; au moins 3 degres sur x et z."""
@@ -378,6 +497,7 @@ class Model(fd.Model):
         self.bounds = ((-4, 0, -3), (4, 5, 3))
         self.icon_view = None
         self._n = {}
+        self.lights = []          # (point, rayon) : faux eclairage cuit (bake_light)
 
     def bone(self, name, parent=None, pivot=(0, 0, 0)):
         return fd.Bone(name, pivot, parent or self.root)
@@ -404,6 +524,14 @@ class Model(fd.Model):
         if rot is not None and pivot is None:
             pivot = tuple((lo[k] + hi[k]) / 2 for k in range(3))
         b = Box(bone, name, lo, hi, self._faces(mat), rot, pivot)
+        b.serial = self._serial = getattr(self, "_serial", 0) + 1
+        bb_ = bone
+        b.variant = None
+        while bb_ is not None:
+            if bb_.name.startswith("only_"):
+                b.cover = False      # visible pour une seule variante : ne cache jamais rien
+                b.variant = bb_.name.split("_")[1]
+            bb_ = bb_.parent
         bone.boxes.append(b)
         self.boxes.append(b)
         return b
@@ -446,6 +574,49 @@ class Model(fd.Model):
                         b.culled.add(key)
                         n += 1
                         break
+        return n
+
+    @staticmethod
+    def _apart(a, b):
+        """Deux boites de variantes differentes ne sont jamais dessinees ensemble."""
+        va, vb = getattr(a, "variant", None), getattr(b, "variant", None)
+        return va is not None and vb is not None and va != vb
+
+    @staticmethod
+    def _conflicts(fs_a, fs_b, same=False):
+        """Comme forgelib_deco, mais deterministe : les paires sont dedoublonnees par numero de boite (et non par
+        id() memoire), et deux boites de variantes differentes ne sont jamais en conflit."""
+        buckets = {}
+        for f in fs_b:
+            buckets.setdefault((f[0], int(math.floor(f[2] * 64))), []).append(f)
+        out = []
+        for fa in fs_a:
+            for d in (-1, 0, 1):
+                for fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d), ()):
+                    if fb[7] is fa[7]:
+                        continue
+                    if same and (fb[7].serial, fb[8]) <= (fa[7].serial, fa[8]):
+                        continue
+                    if fb[7] is not None and Model._apart(fa[7], fb[7]):
+                        continue
+                    if abs(fa[2] - fb[2]) >= fd.MIN_GAP - 1e-7:
+                        continue
+                    if min(fa[4], fb[4]) - max(fa[3], fb[3]) > 1e-6 and min(fa[6], fb[6]) - max(fa[5], fb[5]) > 1e-6:
+                        out.append((fa, fb))
+        return out
+
+    @staticmethod
+    def _count(fs, buckets, exclude):
+        n = 0
+        for fa in fs:
+            for d in (-1, 0, 1):
+                for fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d), ()):
+                    if fb[7] is exclude or abs(fa[2] - fb[2]) >= fd.MIN_GAP - 1e-7:
+                        continue
+                    if fb[7] is not None and Model._apart(fa[7], fb[7]):
+                        continue
+                    if min(fa[4], fb[4]) - max(fa[3], fb[3]) > 1e-6 and min(fa[6], fb[6]) - max(fa[5], fb[5]) > 1e-6:
+                        n += 1
         return n
 
     def resolve(self, passes=60, verbose=False):
@@ -531,7 +702,7 @@ class Model(fd.Model):
                 with open(path, "w") as f:
                     json.dump(data, f, indent=1)
                 make_icon(model, self.atlases[v].arr, os.path.join(ASSETS, "textures/item/%s_%s.png" % (self.name, v)),
-                          self.icon_view)
+                          self.icon_view, hide=variant_hide(model, v))
         print("%s: %d cubes, extent %s, %d colliders, light %d" % (self.name, len(model["elements"]),
                                                                    ["%.2f" % x for x in ext], len(self.colliders), self.light))
         return model
@@ -544,31 +715,281 @@ def model_extent(model, pad=0.05):
     return (lo[0] - pad, max(0.0, lo[1]), lo[2] - pad, hi[0] + pad, hi[1] + pad, hi[2] + pad)
 
 
+# ---------------------------------------------------------------- faces en repere modele (boites alignees ou tournees)
+def box_frame(b):
+    """(centre, R) : R = matrice (repere modele) qui oriente les axes locaux de la boite."""
+    c = (b.lo + b.hi) / 2
+    if b.rot is None:
+        return c, np.eye(3)
+    R = S @ rot_zyx(b.rot) @ S
+    return b.pivot + R @ (c - b.pivot), R
+
+
+def box_faces_world(b):
+    """[(cle, centre, normale, (taille1, taille2))] pour les 6 faces de la boite, en repere modele."""
+    c, R = box_frame(b)
+    sz = b.hi - b.lo
+    out = []
+    for key in fd.KEYS:
+        k, sg = fd._axis(key)
+        n = R[:, k] * sg
+        o = [j for j in range(3) if j != k]
+        out.append((key, c + n * sz[k] / 2, n, (sz[o[0]], sz[o[1]])))
+    return out
+
+
+def box_aabb(b):
+    c, R = box_frame(b)
+    e = np.abs(R) @ ((b.hi - b.lo) / 2)
+    return c - e, c + e
+
+
+LIT = {"bone": "bone", "bone_vein": "bone", "bone_dark": "bone", "bone_moss": "bone_moss", "rock": "rock",
+       "rock_moss": "rock", "rock_vein": "rock"}
+
+
+def bake_light(m):
+    """Faux eclairage cuit : chaque face d'os ou de roche proche d'un cristal / d'une orbite (m.lights) et tournee vers
+    lui prend la tuile eclairee (bone_l1/l2, rock_l1/l2, bone_moss_l1) de la couleur magique de la variante."""
+    n = 0
+    for b in m.boxes:
+        if b.name.startswith("glow"):
+            continue
+        for key, c, nrm, (s1, s2) in box_faces_world(b):
+            f = b.faces[key]
+            if f is None or f[0] not in LIT or max(s1, s2) > 1.6:     # grandes dalles : pas de nappe uniforme
+                continue
+            best = 0.0
+            for p, R in m.lights:
+                v = np.array(p, float) - c
+                d = float(np.linalg.norm(v))
+                if d >= R:
+                    continue
+                facing = float(np.dot(nrm, v / max(d, 1e-6)))
+                best = max(best, (1 - d / R) * max(0.0, min(1.0, 0.45 + 0.75 * facing)))
+            if best > 0.16:
+                fam = LIT[f[0]]
+                lvl = 2 if best > 0.42 and max(s1, s2) <= 0.9 else 1
+                mat = "bone_moss_l1" if fam == "bone_moss" else "%s_l%d" % (fam, lvl)
+                b.faces[key] = (mat, MODES[mat])
+                n += 1
+    return n
+
+
+# ---------------------------------------------------------------- details propres a chaque variante (os only_*)
+VARIANT_BONES = {"necrotique": "only_necrotique_runes", "sang": "only_sang_coulures", "impie": "only_impie_mousse",
+                 "spectral": "only_spectral_givre"}
+
+
+def _clear(m, lo, hi, skip=()):
+    """Aucune boite (sauf skip) ne touche la boite (lo, hi) ?"""
+    for b in m.boxes:
+        if b in skip:
+            continue
+        a0, a1 = box_aabb(b)
+        if np.all(a0 < hi) and np.all(a1 > lo):
+            return False
+    return True
+
+
+def _rot_conflict(m, d):
+    """La boite tournee d a-t-elle une face parallele a moins de 1/64 (et qui la recouvre) d'une boite de meme rotation
+    et meme pivot ? (les autres rotations ne donnent jamais de faces paralleles)"""
+    for b in m.boxes:
+        if b is d or b.rot != d.rot or b.pivot is None or d.pivot is None or np.linalg.norm(b.pivot - d.pivot) > 1e-9:
+            continue
+        if Model._apart(b, d):
+            continue
+        for k in range(3):
+            o = [j for j in range(3) if j != k]
+            if not all(min(b.hi[j], d.hi[j]) - max(b.lo[j], d.lo[j]) > 1e-4 for j in o):
+                continue
+            for pa, ka in ((d.lo[k], "-"), (d.hi[k], "+")):
+                if d.faces[ka + "xyz"[k]] is None:
+                    continue
+                for pb in (b.lo[k], b.hi[k]):
+                    if abs(pa - pb) < 1.0 / 64 + 1e-4:
+                        return True
+    return False
+
+
+def _drop(m, d):
+    m.boxes.remove(d)
+    d.bone.boxes.remove(d)
+
+
+def _rbox_ok(m, *args, **kw):
+    d = m.box(*args, **kw)
+    if d.rot is not None and _rot_conflict(m, d):
+        _drop(m, d)
+        return None
+    return d
+
+
+def variant_details(m, seed, caps=8, drips=5, runes=4, streaks=6, exclude=(), drip_rotated=True):
+    """Ajoute les os only_<variante>_* : impie = plaques de mousse toxique sur les dessus + bave qui pend ; spectral =
+    chapeaux de givre + stalactites de glace ; sang = taches et coulures de sang ; necrotique = runes lumineuses
+    (decoupe glow_cut_*) sur les flancs verticaux. Les supports sont choisis parmi les os / roches visibles."""
+    rng = random.Random(seed)
+    bones = {v: m.bone(nm) for v, nm in VARIANT_BONES.items()}
+    litnames = set(LIT) | {"bone_l1", "bone_l2", "rock_l1", "rock_l2", "bone_moss_l1"}
+    base = []
+    for b in list(m.boxes):
+        bn, only = b.bone, False
+        while bn is not None:
+            only = only or bn.name.startswith(("only_", "pulse_"))
+            bn = bn.parent
+        mats = {f[0] for f in b.faces.values() if f}
+        if not only and not b.name.startswith("glow") and not any(e in b.name for e in exclude) and mats & litnames:
+            base.append(b)
+    ups, downs, sides, flanks = [], [], [], []
+    for b in base:
+        for key, c, nrm, (s1, s2) in box_faces_world(b):
+            if b.faces[key] is None or key in b.culled:
+                continue
+            if nrm[1] > 0.8 and s1 > 0.2 and s2 > 0.2 and c[1] > 0.15:
+                ups.append((b, key, c, nrm, s1, s2))
+            elif nrm[1] < -0.8 and c[1] > 0.55 and s1 > 0.14 and s2 > 0.14 and (drip_rotated or b.rot is None):
+                downs.append((b, key, c, nrm, s1, s2))
+            elif abs(nrm[1]) < 0.1 and b.rot is None and s1 > 0.36 and s2 > 0.36 and c[1] > 0.3:
+                sides.append((b, key, c, nrm, s1, s2))
+            elif abs(nrm[1]) < 0.35 and c[1] > 0.4 and max(s1, s2) > 0.3:
+                flanks.append((b, key, c, nrm, s1, s2))
+    ups.sort(key=lambda u: -(u[2][1] * 0.6 + min(1.5, u[4] * u[5]) + rng.uniform(0, 0.8)))
+    rng.shuffle(downs)
+    rng.shuffle(sides)
+    # chapeaux (mousse / givre / taches de sang) : dans le repere de la boite support, en retrait des aretes
+    nc = 0
+    for b, key, c, nrm, s1, s2 in ups:
+        if nc >= caps:
+            break
+        k, sg = fd._axis(key)
+        o = [j for j in range(3) if j != k]
+        lo, hi = b.lo.copy(), b.hi.copy()
+        for j in o:
+            span = hi[j] - lo[j]
+            w = min(span - 0.1, 1.3, max(0.18, span * rng.uniform(0.55, 0.9)))
+            a = lo[j] + 0.05 + rng.uniform(0, span - 0.1 - w)
+            lo[j], hi[j] = a, a + w
+        top = b.hi[k] if sg > 0 else b.lo[k]
+        for v, mat, th in (("impie", "moss", 0.06), ("spectral", "frost", 0.07), ("sang", "blood", 0.035)):
+            l2, h2 = lo.copy(), hi.copy()
+            if sg > 0:
+                l2[k], h2[k] = top - 0.02, top + th
+            else:
+                l2[k], h2[k] = top - th, top + 0.02
+            faces = {"all": mat, ("-" if sg > 0 else "+") + "xyz"[k]: None}
+            _rbox_ok(m, bones[v], m.uniq("%s_chapeau" % v), l2[0], l2[1], l2[2], h2[0], h2[1], h2[2], faces,
+                     rot=b.rot, pivot=b.pivot)
+        nc += 1
+    # trainees sur les flancs (sang qui coule, mousse qui pend, givre) : plaques fines partant de l'arete haute
+    ns = 0
+    cand = [x for x in sides] + [x for x in flanks if x not in sides]
+    rng.shuffle(cand)
+    for b, key, c, nrm, s1, s2 in cand:
+        if ns >= streaks:
+            break
+        k, sg = fd._axis(key)
+        _, R = box_frame(b)
+        o = [j for j in range(3) if j != k]
+        jup = max(o, key=lambda j: abs(R[1, j]))
+        jh = [j for j in o if j != jup][0]
+        up_sign = 1 if R[1, jup] > 0 else -1
+        span_h = b.hi[jh] - b.lo[jh]
+        span_v = b.hi[jup] - b.lo[jup]
+        if span_h < 0.2 or span_v < 0.3:
+            continue
+        face = b.hi[k] if sg > 0 else b.lo[k]
+        for v, mat, wk in (("sang", "blood", 0.09), ("impie", "moss", 0.12), ("spectral", "frost", 0.11)):
+            w = min(span_h - 0.08, wk + rng.uniform(0, 0.05))
+            ch = b.lo[jh] + 0.04 + w / 2 + rng.uniform(0, span_h - 0.08 - w)
+            L = min(span_v - 0.04, rng.uniform(0.3, 0.7))
+            lo, hi = b.lo.copy(), b.hi.copy()
+            lo[jh], hi[jh] = ch - w / 2, ch + w / 2
+            if up_sign > 0:
+                lo[jup], hi[jup] = b.hi[jup] - L, b.hi[jup] + 0.02
+            else:
+                lo[jup], hi[jup] = b.lo[jup] - 0.02, b.lo[jup] + L
+            lo[k], hi[k] = (face - 0.02, face + 0.032) if sg > 0 else (face - 0.032, face + 0.02)
+            faces = {"all": mat, ("-" if sg > 0 else "+") + "xyz"[k]: None}
+            _rbox_ok(m, bones[v], m.uniq("%s_trainee" % v), lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], faces,
+                     rot=b.rot, pivot=b.pivot)
+        ns += 1
+    # coulures / bave / stalactites sous les faces tournees vers le bas, s'il y a du vide dessous
+    nd = 0
+    for b, key, c, nrm, s1, s2 in downs:
+        if nd >= drips:
+            break
+        L = rng.uniform(0.22, 0.42)
+        x, y, z = c + np.array([rng.uniform(-0.05, 0.05), 0, rng.uniform(-0.05, 0.05)])
+        lo, hi = np.array([x - 0.2, y - L - 0.25, z - 0.2]), np.array([x + 0.2, y - 0.04, z + 0.2])
+        if y - L < 0.3 or not _clear(m, lo, hi, skip=(b,)):
+            continue
+        q = 1.0 / 16
+        m.box(bones["sang"], m.uniq("sang_coulure"), x - q * 0.6, y - L, z - q * 0.6, x + q * 0.6, y + 0.06, z + q * 0.6, "blood")
+        m.box(bones["sang"], m.uniq("sang_goutte"), x - q * 1.1, y - L - 0.09, z - q * 1.1, x + q * 1.1, y - L + 0.03, z + q * 1.1, "blood")
+        m.box(bones["impie"], m.uniq("impie_bave"), x - q * 0.9, y - L * 0.8, z - q * 0.9, x + q * 0.9, y + 0.06, z + q * 0.9, "moss")
+        m.box(bones["impie"], m.uniq("impie_bave_g"), x - q * 1.4, y - L * 0.8 - 0.1, z - q * 1.4, x + q * 1.4, y - L * 0.8 + 0.03, z + q * 1.4, "moss")
+        m.box(bones["spectral"], m.uniq("spectral_glacon"), x - q * 1.6, y - L * 0.55, z - q * 1.6, x + q * 1.6, y + 0.06, z + q * 1.6, "frost")
+        m.box(bones["spectral"], m.uniq("spectral_glacon_p"), x - q * 0.7, y - L, z - q * 0.7, x + q * 0.7, y - L * 0.5, z + q * 0.7, "frost")
+        nd += 1
+    # runes lumineuses (necrotique) : plaques decoupees a 1/32 devant les flancs verticaux
+    nr = 0
+    for b, key, c, nrm, s1, s2 in sides:
+        if nr >= runes:
+            break
+        k, sg = fd._axis(key)
+        sz = min(0.42, s1 - 0.12, s2 - 0.12)
+        lo, hi = c - sz / 2, c + sz / 2
+        face = b.hi[k] if sg > 0 else b.lo[k]
+        lo[k], hi[k] = (face, face + 0.035) if sg > 0 else (face - 0.035, face)
+        if not _clear(m, lo + nrm * 0.04 - 0.02 * (1 - np.abs(nrm)), hi + nrm * 0.04 + 0.02 * (1 - np.abs(nrm)), skip=(b,)):
+            continue
+        faces = {kk: None for kk in fd.KEYS}
+        faces[key] = "rune"
+        m.box(bones["necrotique"], m.uniq("glow_cut_rune"), lo[0], lo[1], lo[2], hi[0], hi[1], hi[2], faces)
+        nr += 1
+    return nc, nd, nr
+
+
+def variant_hide(model, v):
+    """Noms des os only_* qui ne sont PAS de la variante v (a masquer pour la rendre)."""
+    return [g["name"] for g in FA.bone_names(model) if g["name"].startswith("only_") and not g["name"].startswith("only_%s_" % v)]
+
+
 # ---------------------------------------------------------------- briques de modelisation
-def crystal(m, bone, name, base, h, w, tilt=(0.0, 0.0), twist=0.0, mats=("glow_crystal", "glow_crystal_l", "glow_core")):
-    """Cristal lumineux pointu : fut w x w, epaulement 0.68 w, pointe 0.36 w ; incline (ax, az) autour de sa base.
-    Le pied s'enfonce de 0.1 sous `base` (dans la roche). Renvoie la position (repere modele) de la pointe."""
+def crystal(m, bone, name, base, h, w, tilt=(0.0, 0.0), twist=0.0, mats=("glow_crystal", "glow_crystal_l", "glow_core"),
+            sink=0.0):
+    """Cristal facette : fut en losange (cube tourne de 45 deg sur son axe) croise d'un fut carre plus fin (section a
+    8 facettes), vraie pointe = cube pose sur un sommet (diagonale dans l'axe) ; incline (ax, az) autour de sa base.
+    Le pied s'enfonce de 0.06 sous `base`. Renvoie la position (repere modele) de la pointe."""
     x, y, z = base
     rot = tilt_rot(tilt[0], tilt[1], twist)
-    # le coin le plus bas du pied reste au-dessus du sol (y >= 0.01)
-    low = min(xf((x + sx * w / 2, y - 0.06, z + sz * w / 2), (x, y, z), rot)[1] for sx in (-1, 1) for sz in (-1, 1))
+    r45 = compose(rot, RY(45.0))
+    low = min(xf((x + sx * w / 2, y - 0.06, z + sz * w / 2), (x, y, z), r)[1] for sx in (-1, 1) for sz in (-1, 1)
+              for r in (rot, r45))
     if low < 0.01:
         y += 0.01 - low
     piv = (x, y, z)
-    t0 = y + h * 0.66
-    m.box(bone, "glow_%s_fut" % name, x - w / 2, y - 0.06, z - w / 2, x + w / 2, t0, z + w / 2,
-          {"all": mats[0], "-y": None}, rot=rot, pivot=piv)
-    w2 = w * 0.68
-    t1 = y + h * 0.86
-    m.box(bone, "glow_%s_epaule" % name, x - w2 / 2, t0 - 0.06, z - w2 / 2, x + w2 / 2, t1, z + w2 / 2,
+    s_tip = w * 0.86
+    hs = max(h * 0.35, h - 0.75 * w)
+    m.box(bone, "glow_%s_fut" % name, x - w / 2, y - 0.06, z - w / 2, x + w / 2, y + hs, z + w / 2,
+          {"all": mats[0], "-y": None}, rot=r45, pivot=piv)
+    w2 = w * 0.8
+    m.box(bone, "glow_%s_facette" % name, x - w2 / 2, y - 0.06, z - w2 / 2, x + w2 / 2, y + hs - 0.07, z + w2 / 2,
           {"all": mats[1], "-y": None}, rot=rot, pivot=piv)
-    w3 = max(MIN_TH * 2, w * 0.36)
-    m.box(bone, "glow_%s_pointe" % name, x - w3 / 2, t1 - 0.05, z - w3 / 2, x + w3 / 2, y + h, z + w3 / 2,
-          {"all": mats[2], "-y": None}, rot=rot, pivot=piv)
-    return xf((x, y + h, z), piv, rot)
+    # pointe : cube dont la grande diagonale suit l'axe du cristal (Rz(35.26) Rx(-45) amene (1,1,1) sur y)
+    rtip = compose(rot, RZ(35.2644) @ RX(-45.0))
+    yc = y + hs - sink * s_tip          # sink > 0 : la pointe s'enfonce davantage dans le fut
+    c = (x, yc, z)
+    m.box(bone, "glow_%s_pointe" % name, x - s_tip / 2, yc - s_tip / 2, z - s_tip / 2, x + s_tip / 2,
+          yc + s_tip / 2, z + s_tip / 2, mats[2], rot=rtip, pivot=c)
+    tip = xf((x, yc + s_tip * 0.866, z), piv, rot)
+    m.lights.append((xf((x, y + h * 0.45, z), piv, rot), 0.9 + 0.8 * h))
+    return tip
 
 
-def cluster(m, bone, prefix, cx, y, cz, specs):
+def cluster(m, bone, prefix, cx, y, cz, specs, sink=0.0):
     """Amas de cristaux : specs = [(dx, dz, h, w, ax, az), ...] relatifs a (cx, cz). Chaque cristal penche vers
     l'exterieur de l'amas (ax du signe de dz, az du signe oppose a dx) : les interstices s'ouvrent vers le haut ;
     deux pieds voisins se recouvrent (>= 0.06) ou s'ecartent (>= 0.16), sinon avertissement."""
@@ -578,7 +999,8 @@ def cluster(m, bone, prefix, cx, y, cz, specs):
             ax = abs(ax) * (1 if dz > 0 else -1)
         if abs(dx) > 1e-6:
             az = -abs(az) * (1 if dx > 0 else -1)
-        tips.append(crystal(m, bone, "%s%d" % (prefix, k), (cx + dx, y, cz + dz), h, w, (ax, az), twist=17 * k + 5))
+        tips.append(crystal(m, bone, "%s%d" % (prefix, k), (cx + dx, y, cz + dz), h, w, (ax, az), twist=17 * k + 5,
+                            sink=sink))
     for i in range(len(specs)):
         for j in range(i + 1, len(specs)):
             a, b = specs[i], specs[j]
@@ -672,10 +1094,10 @@ def cam_for(model, view=None, dist=1.0):
     return dict(eye=tuple(c + d * R * 3.1 * dist), target=tuple(c), fov=27.0)
 
 
-def make_icon(model, tex, path, view=None):
+def make_icon(model, tex, path, view=None, hide=()):
     """Icone 16 x 16 : rendu 3/4 a 128 px reduit par moyenne des pixels couverts, alpha 0 / 255, liseré sombre."""
-    cam = cam_for(model, view, 0.93)
-    big = render_rgba(quads_of(model, hide=("detail",)), tex.astype(float), 128, 128, **cam)
+    cam = cam_for(model, view, 0.8)
+    big = render_rgba(quads_of(model, hide=("detail",) + tuple(hide)), tex.astype(float), 128, 128, **cam)
     out = np.zeros((16, 16, 4), np.uint8)
     for j in range(16):
         for i in range(16):
@@ -686,7 +1108,9 @@ def make_icon(model, tex, path, view=None):
                 # pixels lumineux favorises (cristaux lisibles a 16 px)
                 lum = col.sum(1)
                 wts = 1.0 + (lum > np.percentile(lum, 70)) * 1.5
-                out[j, i, :3] = np.clip((col * wts[:, None]).sum(0) / wts.sum() * 1.08, 0, 255)
+                c = (col * wts[:, None]).sum(0) / wts.sum()
+                c = (c - c.mean()) * 1.35 + c.mean()          # couleurs plus franches a 16 px
+                out[j, i, :3] = np.clip(c * 1.06, 0, 255)
                 out[j, i, 3] = 255
     a = out[..., 3] > 0
     edge = a & ~(np.pad(a, 1)[2:, 1:-1] & np.pad(a, 1)[:-2, 1:-1] & np.pad(a, 1)[1:-1, 2:] & np.pad(a, 1)[1:-1, :-2])
@@ -710,7 +1134,8 @@ def planche(model, name, out, title=""):
     tiles = [("reference", ref)]
     for v in VARIANTS:
         tex = np.array(Image.open(os.path.join(ASSETS, "textures/entity/necro_%s_%s.png" % (GROUP, v))).convert("RGBA")).astype(float)
-        tiles.append((v, pv.render(q, tex, W, H, bg=(22, 20, 26), **cam)))
+        tiles.append((v, pv.render(quads_of(model, hide=variant_hide(model, v)), tex, W, H, bg=(22, 20, 26), **cam)))
+    q = quads_of(model, hide=variant_hide(model, "necrotique"))
     tex = np.array(Image.open(os.path.join(ASSETS, "textures/entity/necro_%s_necrotique.png" % GROUP)).convert("RGBA")).astype(float)
     row2 = [("face", pv.render(q, tex, W, H, bg=(22, 20, 26), **cam_for(model, (0.0, 0.18, 1.0)))),
             ("3/4 droite", pv.render(q, tex, W, H, bg=(22, 20, 26), **cam_for(model, (0.7, 0.4, 0.6)))),
@@ -751,6 +1176,8 @@ def contract(model):
                 probs.append("os fx non vide: " + n)
             if not any(n.startswith("fx_%s_" % t) for t in ("soul", "smoke", "rise", "drip", "spore")):
                 probs.append("type fx inconnu: " + n)
+        if n.startswith("only_") and not any(n.startswith("only_%s_" % v) for v in VARIANTS):
+            probs.append("os only_ de variante inconnue: " + n)
         if n.startswith("pulse_"):
             if not cubes:
                 probs.append("os pulse vide: " + n)
@@ -760,12 +1187,26 @@ def contract(model):
     return probs
 
 
-def audit(model, texs, bounds, verbose=True, dump=None, ppb=48):
-    """texs = {variante: tableau RGBA}. Renvoie le rapport (cle 'defects' = total, doit valoir 0)."""
-    rep = {}
-    fs = DA.faces_of(model)
-    prs = DA.parallel_pairs(fs)
-    rep["coplanar"] = [(f["el"], f["fname"], g["el"], g["fname"], round(dd * 16, 4)) for f, g, dd in prs]
+def faces_variant(fs, v):
+    """Faces dessinees pour la variante v : geometrie commune + os only_<v>_*."""
+    return [f for f in fs if all(not nm.startswith("only_") or nm.startswith("only_%s_" % v) for nm in f["chain"])]
+
+
+def audit(model, texs, bounds, verbose=True, dump=None, ppb=48, early=False):
+    """texs = {variante: tableau RGBA}. Chaque variante est auditee avec SES os only_* visibles (et pas ceux des
+    autres). Renvoie le rapport (cle 'defects' = total, doit valoir 0)."""
+    rep = {"coplanar": {}, "holes": {}, "openings": {}}
+    fs_all = DA.faces_of(model)
+    for v in VARIANTS:
+        fs = faces_variant(fs_all, v)
+        prs = DA.parallel_pairs(fs)
+        rep["coplanar"][v] = [(f["el"], f["fname"], g["el"], g["fname"], round(dd * 16, 4)) for f, g, dd in prs]
+        solid = [f for f in fs if not DA.is_cut(f["el"]) and "detail" not in f["chain"]]
+        h, ops = FA.holes(solid, texs[v], ppb, dump)
+        rep["holes"][v], rep["openings"][v] = h, ops
+        if early and (sum(h.values()) or rep["coplanar"][v]):
+            rep["defects"] = sum(h.values()) + len(rep["coplanar"][v]) + 1000 * (3 - VARIANTS.index(v))
+            return rep
     rep["thin"] = DA.thin_cubes(model)
     rep["alpha"] = {}
     rep["alpha_tex"] = {}
@@ -773,35 +1214,32 @@ def audit(model, texs, bounds, verbose=True, dump=None, ppb=48):
         rep["alpha"][v] = DA.alpha_defects(model, tex)
         a = tex[..., 3]
         rep["alpha_tex"][v] = int(((a != 0) & (a != 255)).sum())
-    solid = [f for f in fs if not DA.is_cut(f["el"]) and "detail" not in f["chain"]]
-    h, ops = FA.holes(solid, texs["necrotique"], ppb, dump)
-    rep["holes"], rep["openings"] = h, ops
-    pts = np.vstack([f["corners"] for f in fs])
+    pts = np.vstack([f["corners"] for f in fs_all])
     lo, hi = pts.min(0), pts.max(0)
     rep["bounds"] = (lo.round(3).tolist(), hi.round(3).tolist())
     rep["bounds_ok"] = bool(np.all(lo >= np.array(bounds[0]) - 1e-4) and np.all(hi <= np.array(bounds[1]) + 1e-4))
     rep["contract"] = contract(model)
     rep["cubes"] = len(model["elements"])
-    rep["defects"] = (len(rep["coplanar"]) + len(rep["thin"]) + sum(len(v) for v in rep["alpha"].values()) +
-                      sum(rep["alpha_tex"].values()) + sum(h.values()) + (0 if rep["bounds_ok"] else 1) +
-                      len(rep["contract"]))
+    ncop = sum(len(x) for x in rep["coplanar"].values())
+    nhol = sum(sum(h.values()) for h in rep["holes"].values())
+    rep["defects"] = (ncop + len(rep["thin"]) + sum(len(x) for x in rep["alpha"].values()) +
+                      sum(rep["alpha_tex"].values()) + nhol + (0 if rep["bounds_ok"] else 1) + len(rep["contract"]))
     if verbose:
-        print("  AUDIT cubes=%d coplanaires=%d minces=%d alpha_faces=%s alpha_texels=%s trous=%s bornes=%s ok=%s contrat=%s"
-              % (rep["cubes"], len(rep["coplanar"]), len(rep["thin"]), {k: len(v) for k, v in rep["alpha"].items()},
-                 rep["alpha_tex"], h, rep["bounds"], rep["bounds_ok"], rep["contract"]))
-        for p in rep["coplanar"][:12]:
-            print("     coplanaire %s.%s ~ %s.%s d=%.4fpx" % p)
-        for vname, o in ops.items():
-            if o:
-                print("     ouvertures %s: %s" % (vname, o[:6]))
+        print("  AUDIT cubes=%d coplanaires=%s minces=%d alpha_faces=%s alpha_texels=%s trous=%s bornes=%s ok=%s contrat=%s"
+              % (rep["cubes"], {k: len(x) for k, x in rep["coplanar"].items()}, len(rep["thin"]),
+                 {k: len(x) for k, x in rep["alpha"].items()}, rep["alpha_tex"],
+                 {k: sum(h.values()) for k, h in rep["holes"].items()}, rep["bounds"], rep["bounds_ok"], rep["contract"]))
+        for v, prs in rep["coplanar"].items():
+            for p in prs[:8]:
+                print("     coplanaire [%s] %s.%s ~ %s.%s d=%.4fpx" % ((v,) + p))
         print("  AUDIT DEFAUTS = %d" % rep["defects"])
     return rep
 
 
-def hole_culprits(model, tex, ppb=48, margin=0.08):
+def hole_culprits(model, tex, ppb=48, margin=0.08, v="necrotique"):
     """Pour chaque trou parasite (vues de l'audit) : les cubes dont la silhouette passe a moins de `margin` du trou
     (aide au reglage, imprime)."""
-    fs = [f for f in DA.faces_of(model) if not DA.is_cut(f["el"]) and "detail" not in f["chain"]]
+    fs = [f for f in faces_variant(DA.faces_of(model), v) if not DA.is_cut(f["el"]) and "detail" not in f["chain"]]
     k = max(1, int(round(ppb / 32)))
     out = {}
     for view, d in FA.VIEW_DIRS.items():

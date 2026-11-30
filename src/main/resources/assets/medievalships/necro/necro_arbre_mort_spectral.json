@@ -3,11 +3,11 @@
  "texture": "textures/entity/necro_c_spectral.png",
  "decor": null,
  "extent": [
-  -2.623,
+  -2.643,
   0.0,
-  -1.55,
-  2.64,
-  3.721,
+  -1.566,
+  2.665,
+  3.799,
   1.409
  ],
  "colliders": [
