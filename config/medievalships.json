@@ -38,6 +38,77 @@
       }
     }
   },
+  "liquids": {
+    "sang": {
+      "damage": false,
+      "damageAmount": 1.0,
+      "damageIntervalTicks": 20,
+      "effects": false,
+      "effectIntervalTicks": 20,
+      "effectList": [
+        {
+          "effect": "minecraft:hunger",
+          "level": 1,
+          "durationSeconds": 5.0,
+          "enabled": true
+        }
+      ],
+      "affectMobs": true,
+      "sounds": true,
+      "particles": true,
+      "extinguishFire": true,
+      "infiniteSources": false,
+      "flowTicks": 10
+    },
+    "corruption_impie": {
+      "damage": false,
+      "damageAmount": 1.0,
+      "damageIntervalTicks": 20,
+      "effects": true,
+      "effectIntervalTicks": 20,
+      "effectList": [
+        {
+          "effect": "minecraft:poison",
+          "level": 1,
+          "durationSeconds": 4.0,
+          "enabled": true
+        },
+        {
+          "effect": "minecraft:slowness",
+          "level": 1,
+          "durationSeconds": 3.0,
+          "enabled": true
+        }
+      ],
+      "affectMobs": true,
+      "sounds": true,
+      "particles": true,
+      "extinguishFire": true,
+      "infiniteSources": false,
+      "flowTicks": 8
+    },
+    "essence_necrotique": {
+      "damage": false,
+      "damageAmount": 1.0,
+      "damageIntervalTicks": 20,
+      "effects": true,
+      "effectIntervalTicks": 20,
+      "effectList": [
+        {
+          "effect": "minecraft:weakness",
+          "level": 1,
+          "durationSeconds": 6.0,
+          "enabled": true
+        }
+      ],
+      "affectMobs": true,
+      "sounds": true,
+      "particles": true,
+      "extinguishFire": true,
+      "infiniteSources": false,
+      "flowTicks": 7
+    }
+  },
   "ships": {
     "galley": {
       "slowSpeed": 2.5,

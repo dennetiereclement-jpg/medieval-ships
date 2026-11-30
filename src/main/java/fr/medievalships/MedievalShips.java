@@ -220,6 +220,8 @@ public final class MedievalShips implements ModInitializer {
 		});
 		// the drawbridges (1.24.0): their data, their tick, their sync to the clients
 		fr.medievalships.bridge.Drawbridges.init();
+		// the three necromantic liquids (1.36.0): fluids, blocks, buckets, sounds, the particles / sounds switches sent to the players
+		fr.medievalships.fluid.NecroFluids.register();
 
 		ServerLifecycleEvents.SERVER_STARTED.register(MedievalShips::reloadFerries);
 		ServerTickEvents.END_SERVER_TICK.register(MedievalShips::serverTick);
@@ -269,6 +271,7 @@ public final class MedievalShips implements ModInitializer {
 				ServerPlayNetworking.send(player, payload);
 			}
 		}
+		fr.medievalships.fluid.NecroFluids.sendConfig(server); // the liquids' particles / sounds switches (1.36.0)
 	}
 
 	private static void serverTick(MinecraftServer server) {

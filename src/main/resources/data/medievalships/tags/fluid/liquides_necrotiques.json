@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "medievalships:sang",
+    "medievalships:sang_ecoulement",
+    "medievalships:corruption_impie",
+    "medievalships:corruption_impie_ecoulement",
+    "medievalships:essence_necrotique",
+    "medievalships:essence_necrotique_ecoulement"
+  ]
+}
