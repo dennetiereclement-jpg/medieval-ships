@@ -25,8 +25,11 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.fluid.FlowableFluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -160,7 +163,7 @@ public final class FluidGameTest {
 			ServerPlayerEntity pl = player(srv);
 			pl.setStackInHand(Hand.MAIN_HAND, stack);
 			pl.interactionManager.interactItem(pl, srv.getOverworld(), pl.getStackInHand(Hand.MAIN_HAND), Hand.MAIN_HAND);
-			String held = net.minecraft.registry.Registries.ITEM.getId(pl.getStackInHand(Hand.MAIN_HAND).getItem()).toString();
+			String held = Registries.ITEM.getId(pl.getStackInHand(Hand.MAIN_HAND).getItem()).toString();
 			pl.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 			return held;
 		});
@@ -240,6 +243,31 @@ public final class FluidGameTest {
 			check.accept(r.isEmpty(), "liquid " + k.id() + ": drawn by its own render handler with its own textures" + (r.isEmpty() ? "" : " (" + r + ")"));
 		}
 		check.accept(context.computeOnClient((MinecraftClient c) -> NecroFluidsClient.fogInstalled()), "liquids: their fog is in the game's fog modifiers");
+		// ---- the creative tabs: "Tools & Utilities" always, "Décorations nécromantiques" when that tab exists
+		int[] tabs = context.computeOnClient((MinecraftClient c) -> {
+			ItemGroups.updateDisplayContext(c.world.getEnabledFeatures(), true, c.world.getRegistryManager());
+			int[] n = {0, -1};
+			ItemGroup tools = Registries.ITEM_GROUP.get(ItemGroups.TOOLS);
+			ItemGroup necro = Registries.ITEM_GROUP.get(NecroFluids.NECRO_GROUP);
+			for (NecroFluidKind k : NecroFluidKind.values()) {
+				if (tools != null && tools.getDisplayStacks().stream().anyMatch(s -> s.isOf(NecroFluids.bucket(k)))) {
+					n[0]++;
+				}
+				if (necro != null) {
+					n[1] = Math.max(n[1], 0);
+					if (necro.getDisplayStacks().stream().anyMatch(s -> s.isOf(NecroFluids.bucket(k)))) {
+						n[1]++;
+					}
+				}
+			}
+			return n;
+		});
+		check.accept(tabs[0] == 3, "liquids: the three buckets are in the tab \"Tools & Utilities\" (" + tabs[0] + ")");
+		if (tabs[1] < 0) {
+			log.accept("liquids: no tab medievalships:necro in this build (the necromantic decorations are not merged): buckets in Tools only");
+		} else {
+			check.accept(tabs[1] == 3, "liquids: the three buckets are in the tab \"Décorations nécromantiques\" (" + tabs[1] + ")");
+		}
 
 		// ---- the areas: a display basin with its cascade (stone), a glass mechanics area, an infinite-source channel
 		for (NecroFluidKind k : NecroFluidKind.values()) {

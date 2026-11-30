@@ -55,9 +55,10 @@ Les trois seaux sont dans l'onglet créatif vanilla **Outils et utilitaires** (a
     `medievalships:liquides_necrotiques` ;
   * **avec la lave** : rien ne se passe. Aucun bloc n'est créé (ni pierre, ni roche, ni obsidienne, ni basalte) : la
     lave ne réagit qu'au tag de l'eau, et ces liquides ne remplacent jamais un autre liquide et ne se laissent remplacer
-    par aucun. Côte à côte, chacun s'arrête au bord de l'autre ; la lave qui tombe dessus reste au-dessus, le liquide qui
-    tombe sur la lave s'arrête à sa surface. La lave garde ses effets habituels (elle peut toujours enflammer ce qui est
-    inflammable autour d'elle) ;
+    par aucun. Côte à côte, chacun s'arrête au bord de l'autre ; la lave qui tombe dessus reste au-dessus (elle peut
+    s'étaler sur sa surface, comme sur un sol), le liquide qui tombe sur la lave s'arrête à sa surface (et peut s'étaler
+    dessus de même). La lave garde ses effets habituels (elle peut toujours enflammer ce qui est inflammable autour
+    d'elle) ;
   * **avec l'eau** : rien non plus. L'eau s'arrête à leur bord ; une cascade de sang qui tombe dans un lac s'arrête à la
     surface de l'eau, l'eau reste de l'eau ;
   * ils ne s'infiltrent pas dans les dalles et escaliers (seule l'eau les « imbibe ») ;
@@ -101,6 +102,8 @@ Les textures (`textures/block/<id>_still.png` 16 x 16 et `<id>_flow.png` 32 x 32
 `.mcmeta`) sont dessinées en pixel art par `tools/fluids/generate_fluid_textures.py`, à partir de la palette propre à
 chaque liquide : aucune n'est une teinte de l'eau. Elles bouclent sans à-coup et se raccordent dans les deux sens.
 Les icônes des seaux (`textures/item/seau_<id>.png`) sont dessinées par le même script.
+
+![Textures des trois liquides : quatre images de la texture immobile, une mosaïque 3 x 3, deux images de l'écoulement, l'icône du seau](preview_liquides_textures.png)
 
 ```
 python3 tools/fluids/generate_fluid_textures.py                     # régénère et vérifie
