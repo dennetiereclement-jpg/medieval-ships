@@ -72,9 +72,14 @@ les quatre onglets de variante (40 décorations chacun), l'onglet complet (160 o
 et animation des nouvelles, captures `necro_8` à `necro_14` (les vingt nouvelles nécrotiques de jour et de nuit, les
 quatre variantes du petit mausolée et du cercle rituel de jour et de nuit), six décorations après le redémarrage.
 JUnit : `JungleTest`, `NecroMotionTest`, `NecroTest` (160 ids). Détails : [JUNGLE.md](JUNGLE.md#tests),
-[NECRO.md](NECRO.md#tests). Sur la branche Java seule (sans les modèles ni les descripteurs, produits à part), les
-vérifications qui demandent les descripteurs (collisions, plancher, échelle) ou les modèles (animation, nombre de
-modèles chargés) échouent normalement ; elles sont à relever après la fusion avec les modèles.
+[NECRO.md](NECRO.md#tests). **État relevé** (branche `feat/decor-137` avec les modèles alors disponibles : 17 décorations
+de jungle sur 20, 60 nouveaux objets nécromantiques sur 80) : sur les quatre variantes, en solo, après redémarrage et sur
+le serveur dédié, toutes les vérifications de la jungle et des nouvelles décorations nécromantiques ont réussi — clics
+droits en survie, onglets (160 + 3 seaux, 4 × 40, 20), pont de corde parcouru sur 6,4 blocs à la hauteur des planches,
+plateforme (cinq secondes sans expulsion par le serveur dédié), passage sous les deux arches, échelle grimpée jusqu'au
+plancher, particules, sons, animation de près, commandes, redémarrage — sauf les décomptes des descripteurs et modèles
+encore manquants et la mesure « immobile au loin » (quelques images comptées avant l'arrivée de la caméra : la mesure
+commence maintenant une fois la caméra en place).
 
 ### Liquides nécromantiques (sang, corruption impie, essence nécrotique) — 1.36.0
 
