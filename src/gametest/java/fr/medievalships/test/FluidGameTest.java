@@ -456,7 +456,13 @@ public final class FluidGameTest {
 
 		// ---- the physics: a slow sinking, swimming up with the jump key (on this client, which moves the player)
 		tp(server, bx(corr) + 0.5, G - 0.2, Z + 1.5, 0, 0);
-		context.waitTicks(20);
+		for (int t = 0; t < 20; t++) {
+			context.waitTick();
+			String trace = context.computeOnClient((MinecraftClient c) -> String.format(Locale.ROOT,
+					"y %.3f vy %.4f ground %b age %d time %d touches %d | %s", c.player.getY(), c.player.getVelocity().y, c.player.isOnGround(),
+					c.player.age, c.world.getTime(), NecroFluidContact.clientTouches, NecroFluidContact.lastOwnMove));
+			log.accept("liquid corruption_impie: tick " + t + ": " + trace);
+		}
 		double[] p = playerPos(context);
 		log.accept(String.format(Locale.ROOT, "liquid corruption_impie: 20 ticks after entering at y %.2f the player is at y %.2f", G - 0.2, p[1]));
 		check.accept(p[1] > G - 1.7, String.format(Locale.ROOT, "liquid corruption_impie: a player sinks slowly (%.2f blocks in 1 s; a fall: to the bottom)",
