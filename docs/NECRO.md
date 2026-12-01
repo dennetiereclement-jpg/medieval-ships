@@ -1,7 +1,9 @@
-# Décorations nécromantiques (1.36.0)
+# Décorations nécromantiques (1.36.0, 1.37.0)
 
-Vingt décorations sombres — cristaux, ossements, nature corrompue et ruines — chacune en **quatre variantes** :
-**80 objets** `medievalships:necro_<nom>_<variante>`, tous dans l'onglet créatif **Décorations nécromantiques**.
+Quarante décorations sombres — cristaux, ossements, nature corrompue et ruines (1.36.0), puis charrette, camp, tombes,
+stèles, mausolée, potence, bougies, autel, trône, cercle rituel… (1.37.0) — chacune en **quatre variantes** :
+**160 objets** `medievalships:necro_<nom>_<variante>`, tous dans l'onglet créatif **Décorations nécromantiques**, et
+chaque variante dans son propre onglet (1.37.0, voir [Obtenir](#obtenir)).
 Comme les [décorations de rue](DECORATIONS.md) et les [tentes](TENTES.md), **chaque décoration est UN seul bloc** :
 on pose le bloc d'ancrage, la décoration entière (jusqu'à 7 blocs de large) est dessinée à partir de lui, tournée vers
 le joueur qui la pose. Elles sont **légèrement animées** (cristaux qui lévitent, lueurs qui pulsent) et ont des
@@ -23,7 +25,7 @@ son atlas de texture (celui de son groupe de modélisation dans ses couleurs). U
 à une variante (`only_<variante>_<nom>`, par exemple `only_impie_mousse`) : ils ne sont dessinés que pour cette
 variante.
 
-## Les vingt décorations et les 80 identifiants
+## Les vingt décorations de 1.36.0 et leurs 80 identifiants
 
 | n° | Décoration | Groupe | Emprise (l × h × p, blocs) | Lumière | Les quatre objets (`medievalships:` + …) |
 |---|---|---|---|---|---|
@@ -51,13 +53,53 @@ variante.
 Groupes de modélisation : **A** cristaux et magie, **B** ossements, **C** nature corrompue et ruines. Emprise :
 celle du descripteur de la variante nécrotique (les quatre variantes ont la même).
 
+## Les vingt décorations de 1.37.0 et leurs 80 identifiants
+
+Elles rejoignent les vingt premières (même famille, mêmes variantes, mêmes commandes) : 40 décorations, **160 objets**.
+Nouveaux groupes de modélisation : **D** bois et camp, **E** tombes et stèles, **F** monuments et rituels (atlas
+`textures/entity/necro_<d|e|f>_<variante>.png`). La taille réelle est l'emprise du descripteur ; celle du tableau est la
+taille prévue, utilisée seulement si le descripteur manque.
+
+| n° | Décoration | Groupe | Taille prévue (l × h × p) | Les quatre objets (`medievalships:` + …, suffixes `_necrotique`, `_sang`, `_impie`, `_spectral`) |
+|---|---|---|---|---|
+| 21 | Charrette brisée (*Broken Cart*) | D | 4,5 × 2,5 × 2,5 | `necro_charrette_brisee_<variante>` |
+| 22 | Camp abandonné (*Abandoned Camp*) | D | 4,5 × 3 × 4 | `necro_camp_abandonne_<variante>` |
+| 23 | Statue du gardien (*Guardian Statue*) | F | 2,5 × 4,5 × 2,5 | `necro_statue_gardien_<variante>` |
+| 24 | Autel sacrificiel (*Sacrificial Altar*) | F | 4 × 2,5 × 2,5 | `necro_autel_sacrificiel_<variante>` |
+| 25 | Ensemble de tombes (*Set of Graves*) | E | 4 × 3 × 2 | `necro_ensemble_tombes_<variante>` |
+| 26 | Panneau funéraire (*Funeral Signpost*) | D | 2,5 × 3 × 1 | `necro_panneau_funeraire_<variante>` |
+| 27 | Caisses éventrées (*Gutted Crates*) | D | 4 × 2,5 × 3 | `necro_caisses_eventrees_<variante>` |
+| 28 | Petit mausolée (*Small Mausoleum*) | F | 4 × 4,5 × 4 | `necro_petit_mausolee_<variante>` |
+| 29 | Stèle nécromancienne (*Necromancer Stele*) | E | 3,5 × 3,5 × 1,5 | `necro_stele_necromancienne_<variante>` |
+| 30 | Groupement de tombes (*Cluster of Graves*) | E | 4,5 × 3 × 2,5 | `necro_groupement_tombes_<variante>` |
+| 31 | Groupement de bougies (*Cluster of Candles*) | D | 3,5 × 2 × 3 | `necro_groupement_bougies_<variante>` |
+| 32 | Potence (*Gallows*) | D | 4 × 4 × 2 | `necro_potence_<variante>` |
+| 33 | Sarcophage entrouvert (*Ajar Sarcophagus*) | F | 3,5 × 1,8 × 2 | `necro_sarcophage_entrouvert_<variante>` |
+| 34 | Table nécromantique (*Necromantic Table*) | D | 3,5 × 2 × 2 | `necro_table_necromantique_<variante>` |
+| 35 | Trône en ruine (*Ruined Throne*) | F | 3 × 3,5 × 3 | `necro_trone_ruine_<variante>` |
+| 36 | Cercle rituel brisé (*Broken Ritual Circle*) | F | 5 × 1,5 × 5 | `necro_cercle_rituel_<variante>` |
+| 37 | Tombe effondrée (*Collapsed Grave*) | E | 4 × 2 × 3 | `necro_tombe_effondree_<variante>` |
+| 38 | Ensemble de stèles (*Set of Steles*) | E | 5 × 3,5 × 2 | `necro_ensemble_steles_<variante>` |
+| 39 | Tombes à niche (*Niche Tombs*) | E | 5 × 3 × 1,5 | `necro_tombes_niche_<variante>` |
+| 40 | Tombe monumentale (*Monumental Tomb*) | E | 4 × 3 × 2,5 | `necro_tombe_monumentale_<variante>` |
+
+Par exemple `necro_petit_mausolee_spectral` « Petit mausolée (spectral) », `necro_potence_sang` « Potence (sang) ». Le
+« sarcophage entrouvert » est une autre décoration que le « sarcophage ouvert » (`necro_sarcophage_*`) de 1.36.0. Les
+variantes ne recolorent pas tout : pierre, bois, métal et os restent naturels ; ce sont les éléments magiques (runes,
+flammes, énergie, potions), les tissus et les traces qui prennent la couleur de la variante. Aucune tombe n'invoque de
+monstre.
+
 Noms affichés : « Crâne géant (sang) », « Fissure lumineuse (impie) », « Arche en ruine (spectral) »… en français,
 « Giant Skull (Blood) »… en anglais.
 
 ## Obtenir
 
-- **Onglet créatif** « Décorations nécromantiques » : les 80 objets, dans l'ordre du tableau (chaque décoration dans
-  ses quatre variantes : nécrotique, sang, impie, spectral).
+- **Onglet créatif** « Décorations nécromantiques » : les 160 objets, dans l'ordre des tableaux (chaque décoration dans
+  ses quatre variantes : nécrotique, sang, impie, spectral), puis les trois seaux de liquides.
+- **Onglets par variante** (1.37.0) : « Décorations nécromantiques – Nécrotique », « – Sang », « – Impie »,
+  « – Spectral » (identifiants `medievalships:necro_necrotique`, `necro_sang`, `necro_impie`, `necro_spectral`), chacun
+  avec les 40 décorations de sa variante (d'autres contenus du mod, comme la végétation nécromantique, peuvent s'y
+  ajouter). En anglais : « Necromantic Decorations – Necrotic / – Blood / – Unholy / – Spectral ».
 - **Commande vanilla** : `/give @p medievalships:necro_crane_geant_sang` (`/give @p medievalships:necro_arche_spectral 4`…).
 - **Commande du mod** (administrateurs) : `/necro give necro_crane_geant_sang [joueurs]`.
 
@@ -73,12 +115,14 @@ Noms affichés : « Crâne géant (sang) », « Fissure lumineuse (impie) », «
 /necro place necro_obelisque_impie                       (à sa position, tournée selon son regard)
 /necro place necro_cage_thoracique_sang ~ ~ ~6 north     (position et orientation : north, south, east, west)
 /necro list                                              (les décorations nécromantiques chargées, les plus proches d'abord)
-/necro types                                             (les 80 ids et leurs noms)
+/necro types                                             (les 160 ids et leurs noms)
 ```
 
 - **Collisions** : celles du descripteur (boîtes simplifiées : socle, crâne, arceaux, piliers…), tournées avec la
   décoration ; les particules, coulures et petits éléments ne bloquent pas. Côté client elles sont prédites comme pour
   les tentes (pas d'à-coups).
+- **Échelles** (1.37.0) : un descripteur peut déclarer des boîtes `ladders` où l'on grimpe comme à une échelle vanilla
+  (voir [JUNGLE.md](JUNGLE.md#collisions-pont-plateforme-arches-et-échelle)) ; même mécanisme pour toutes les familles.
 - **Lumière** : le bloc d'ancrage éclaire selon le champ `light` du descripteur (3 à 12), par le moteur de lumière
   vanilla ; les cubes lumineux du modèle (`glow*`) sont dessinés en pleine lumière.
 - **Persistance** : c'est un bloc (type et orientation dans son état) : la décoration reste après un redémarrage,
@@ -104,14 +148,28 @@ Noms affichés : « Crâne géant (sang) », « Fissure lumineuse (impie) », «
   tour en 20 s) ; les cubes lumineux des os `pulse_*` pulsent lentement en luminosité (période 3,2 s, de 45 % à 100 %)
   — cristaux, runes, orbites, veines, œufs, cœur de la plante. Chaque décoration a sa propre phase (tirée de sa
   position) et chaque os la sienne : deux décorations voisines ne bougent jamais ensemble.
+- **Nouveaux os animés** (1.37.0, mêmes règles de phase et de distance) : `sway_*` balancement de pendule autour du
+  pivot (± 5° autour de z, ± 2° autour de x, 3 s : corde de la potence, chaînes, lanternes), `wave_*` / `wavez_*`
+  ondulation d'un tissu autour de son bord haut (± 5° autour de x / de z, 2,2 s, avec son harmonique : tissus déchirés
+  des charrettes et des tentes), `flicker_*` flamme (étirement vertical irrégulier autour de sa base, scintillement rapide
+  de ses cubes `glow*` : bougies, tombes à niche), `bob_*` léger va-et-vient vertical (± 0,5 pixel, 3 s),
+  `flip_<nom>_f<k>` animation image par image (une image visible à la fois, environ 5 par seconde, l'image 0 au loin ou
+  immobile, les autres toujours masquées dans la partie statique : runes animées du cercle rituel, flammes). Le culling
+  de la vue agrandit l'emprise d'une marge pour les balancements.
 - **Particules** aux points `fx_*` des modèles, aux couleurs de la variante : `fx_rise` (particules qui montent :
   obélisque, puits, cristaux), `fx_smoke` (fumée ou énergie : fissure, sarcophage, crânes), `fx_drip` (gouttes qui
   tombent : arbre mort, racines), `fx_spore` (spores : champignons), `fx_soul` (fragments d'âme : orbites, œufs,
-  plante). **Au plus 3 particules par seconde** par décoration (réglage « Toutes »), 40 % de cela en « Réduites »,
-  aucune en « Minimales ».
+  plante) ; 1.37.0 : `fx_mist` (brume rampante : grille du mausolée), `fx_bubble` (bulles qui montent et éclatent :
+  potions de la table), `fx_flame` (petite flamme de la couleur de la variante : rouge sang, verte impie — la flamme de la
+  torche de cuivre quand le jeu l'a —, violette nécrotique, feu des âmes spectral : bougies, tombes à niche), `fx_leaf`
+  (feuille morte qui tombe), `fx_insect` (petites mouches), `fx_glint` (étincelle : runes des stèles). **Au plus 3
+  particules par seconde** par décoration (réglage « Toutes »), 40 % de cela en « Réduites », aucune en « Minimales ».
 - **Sons d'ambiance** très espacés (25 à 75 s par décoration) et discrets, dans le volume « Ambiance » : craquement
   d'os (ossements), bourdonnement grave (cristaux, obélisque, fissure, sarcophage, puits), pulsation (œufs, plante,
-  champignons), murmures (racines, arbre, statue, arche), carillon spectral pour la variante spectrale. Sons vanilla.
+  champignons), murmures (racines, arbre, statue, arche ; 1.37.0 : tombes, stèles, trône), carillon spectral pour la
+  variante spectrale ; 1.37.0 : grincements de bois (charrette, camp, potence, panneau, caisses), crépitements magiques
+  (cercle rituel, autel, table, bougies, sarcophage entrouvert), souffle spectral (mausolée, tombes à niche, tombe
+  monumentale, statue du gardien). Sons vanilla.
 - **Seulement près du joueur** : effets à moins de 24 blocs, animation à moins de 32 blocs (au-delà la décoration
   est dessinée immobile, d'un seul bloc de données), petits détails (`detail`) à moins de 24 blocs, rien au-delà de
   64 blocs ni hors du champ de vision. **Rien n'est calculé par tick côté serveur** (aucun ticker serveur, aucune
@@ -150,18 +208,22 @@ Un fichier sans cette section reçoit les valeurs par défaut (et la section est
   décorations : `model`, `texture`, `decor` (null), `extent` (emprise, repère des tentes : origine au centre du bloc
   d'ancrage, y = 0 dessus du sol, +z vers le joueur), `colliders`, `light`, `variant`, `group`.
 - **Modèle** (un par décoration, partagé par les quatre variantes) : `models/entity/necro_<nom>.bbmodel`, généré par
-  `tools/necro/generate_necro_*.py` (bibliothèques `necrolib_a/b/c.py`). Atlas : `textures/entity/necro_<a|b|c>_<variante>.png`.
+  `tools/necro/generate_necro_*.py` (bibliothèques `necrolib_a/b/c.py`, 1.37.0 : `necrolib_d/e/f.py`). Atlas :
+  `textures/entity/necro_<a|b|c|d|e|f>_<variante>.png`.
   Icônes : `textures/item/necro_<nom>_<variante>.png`.
-- **Os reconnus par le rendu** : `float_<n>`, `spin_<n>`, `pulse_<n>` (animés autour de leur pivot), cubes `glow*`
-  (pleine lumière ; ceux des os `pulse_*` pulsent), `detail*` (masqués au loin), os vides
-  `fx_<rise|smoke|drip|spore|soul>_<n>` (points d'émission : leur pivot), `only_<variante>_<nom>` (dessinés pour cette
+- **Os reconnus par le rendu** : `float_<n>`, `spin_<n>`, `pulse_<n>` et (1.37.0) `sway_<n>`, `wave_<n>`, `wavez_<n>`,
+  `flicker_<n>`, `bob_<n>` (animés autour de leur pivot), `flip_<nom>_f<k>` (images successives), cubes `glow*`
+  (pleine lumière ; ceux des os `pulse_*` pulsent, ceux des os `flicker_*` scintillent), `detail*` (masqués au loin),
+  os vides `fx_<rise|smoke|drip|spore|soul|mist|bubble|flame|leaf|insect|glint>_<n>` (points d'émission : leur pivot),
+  `only_<variante>_<nom>` (dessinés pour cette
   variante seulement ; les points `fx_*` qu'ils contiennent n'émettent que pour elle). Les cubes à rotation libre
   (cristaux, runes, y compris dans les os `float_*`) et les facettes `cut_*` / `glow_cut_*` (une seule face texturée,
   texels transparents autour du triangle) passent par le chargeur commun : une face sans face opposée est dessinée des
   deux côtés (jamais supprimée comme face arrière), en couche découpée (`entityCutoutNoCull`).
 - **Fichiers d'enregistrement** (états de bloc, définitions et modèles d'objet, noms fr_fr / en_us) :
   `python3 tools/necro/write_necro_registry.py` (idempotent).
-- **Liste fixe** : `fr.medievalships.core.NecroTypes` (20 noms × 4 variantes, dans l'ordre de la planche). Un
+- **Champ facultatif** `ladders` (1.37.0) : boîtes où l'on grimpe comme à une échelle (voir [JUNGLE.md](JUNGLE.md)).
+- **Liste fixe** : `fr.medievalships.core.NecroTypes` (40 noms × 4 variantes, dans l'ordre des deux planches). Un
   descripteur absent ou illisible n'empêche jamais le démarrage : l'objet est enregistré quand même avec une enveloppe
   par défaut (la taille prévue, sans collision) et le serveur écrit un avertissement
   (« Necromantic decoration without a valid descriptor… »).
@@ -169,8 +231,8 @@ Un fichier sans cette section reçoit les valeurs par défaut (et la section est
 ## Performances
 
 - Un modèle par décoration, **lu une seule fois** pour ses quatre variantes (`TentModels` met les modèles en cache
-  par chemin : 20 fichiers pour 80 objets) ; sa partie statique est **cuite une fois** et partagée (les os d'une autre
-  variante sont simplement sautés).
+  par chemin : 40 fichiers pour 160 objets) ; sa partie statique est **cuite une fois** et partagée (les os d'une autre
+  variante et les images non affichées sont simplement sautés).
 - Par image et par décoration visible : un envoi pour la partie statique, plus un par os animé (1 à 4 selon le
   modèle) seulement à moins de 32 blocs ; culling de la vue sur l'emprise (agrandie de la hauteur de lévitation).
 - Effets : un test de distance par tick et par décoration chargée côté client, rien d'autre au-delà de 24 blocs.
@@ -178,7 +240,9 @@ Un fichier sans cette section reçoit les valeurs par défaut (et la section est
 
 ## Tests
 
-- **JUnit** (`src/test/java/fr/medievalships/core/NecroTest.java`) : 80 ids dans l'ordre fixe, famille `necro`, hors
+- **JUnit** (`src/test/java/fr/medievalships/core/NecroTest.java`, 1.37.0 aussi `NecroMotionTest`) : 160 ids uniques
+  dans l'ordre fixe, la même liste que `tools/necro/write_necro_registry.py`, groupes a à f, onglets par variante,
+  mouvements des nouveaux os (balancement, ondulation, flamme, va-et-vient, images successives), famille `necro`, hors
   de la liste des anciens accessoires ; chaque descripteur présent est lu tel quel (modèle, atlas, emprise, collisions
   dans l'emprise, lumière, variante et groupe), un descripteur absent donne l'enveloppe par défaut et figure parmi
   les manquants ; les quatre variantes partagent un modèle (20 modèles pour 80 objets) et ont quatre atlas ; noms et
@@ -187,14 +251,22 @@ Un fichier sans cette section reçoit les valeurs par défaut (et la section est
   animation lente et petite, déphasée ; au plus 3 particules par seconde ; réglages bornés ; modèles présents
   conformes au contrat des os.
 - **En jeu** (`src/gametest/java/fr/medievalships/test/NecroGameTest.java`, branché dans `ShipClientGameTest`, solo
-  et serveur dédié, `-PgametestOnly=necro` pour le jouer seul) : onglet avec 80 objets ; 80 modèles chargés, partagés
+  et serveur dédié, `-PgametestOnly=necro` pour le jouer seul) : onglet avec 160 objets et les trois seaux, quatre onglets
+  de variante avec leurs 40 décorations ; 160 modèles chargés, partagés
   par variante ; pose à l'objet des 20 décorations (variante tournante) face au joueur avec bloc, entité de bloc,
   collisions (serveur et client) et lumière ; refus faute de place ; orientation (joueur regardant l'est : décoration
   tournée vers l'ouest) ; collisions des grandes (crâne géant, cage thoracique, arche) ; aventure : impossible à
   casser ; particules comptées près des décorations ; retrait par `/tent remove` et `/necro remove` sans reste ;
   `/necro place` ; `/necro deplacer` et son refus ; persistance après redémarrage (solo) ; captures (les vingt en
   variantes tournantes, les vingt nécrotiques de jour et de nuit, les quatre variantes du crâne géant de jour et de
-  nuit, après redémarrage).
+  nuit, après redémarrage). 1.37.0 : les vingt nouvelles dans chacune des quatre variantes (une par variante posée par le
+  clic droit d'un joueur en survie, objet consommé, les autres par `/necro place`), bloc, orientation, entité de bloc et
+  collisions, retrait par `/necro remove` ; particules et sons comptés près des bougies et de la table, animation de près
+  et immobile de loin ; captures `necro_8_bougies_table_pres`, `necro_9_les_vingt_nouvelles_necrotiques_jour`,
+  `necro_10_les_vingt_nouvelles_necrotiques_nuit`, `necro_11_petit_mausolee_quatre_variantes_jour`,
+  `necro_12_cercle_rituel_quatre_variantes_jour`, `necro_13_cercle_rituel_quatre_variantes_nuit`,
+  `necro_14_petit_mausolee_quatre_variantes_nuit` ; six décorations (dont la tombe monumentale et la potence) retrouvées
+  après le redémarrage.
 
 ## Limites (honnêtes)
 

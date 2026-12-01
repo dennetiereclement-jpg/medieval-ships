@@ -20,7 +20,8 @@ import fr.medievalships.tent.TentBlock;
  * entity's renderer, placed by its item facing the player, its collision boxes from its descriptor, its light from the
  * descriptor's {@code "light"}, kept across restarts by its block state, dropped as its item when broken in survival or
  * creative (never in adventure, like every block) — with its own block entity ({@link NecroBlockEntity}) and a ticker on the
- * client only (the effects near the player). Nothing ticks on the server.
+ * client only (the effects near the player). Nothing ticks on the server. 1.37.0: the jungle decorations' anchor blocks
+ * are NecroBlocks too (same block entity type, renderer and effects).
  */
 public class NecroBlock extends TentBlock {
 	public NecroBlock(TentType type, AbstractBlock.Settings settings) {

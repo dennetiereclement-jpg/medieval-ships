@@ -51,7 +51,8 @@ public final class MedievalShipsClient implements ClientModInitializer {
 				ctx -> new fr.medievalships.client.render.DivineForgeRenderer());
 		DivineForgeEffects.install();
 		// the necromantic decorations (1.36.0): their animated renderer (their models are the props', TentModels, one per
-		// decoration shared by its four variants) and their discreet effects near the player
+		// decoration shared by its four variants) and their discreet effects near the player; 1.37.0: the jungle decorations
+		// share the block entity type, the renderer and the effects (their own settings, no variant)
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fr.medievalships.necro.Necro.BLOCK_ENTITY,
 				ctx -> new fr.medievalships.client.render.NecroRenderer());
 		NecroEffects.install();

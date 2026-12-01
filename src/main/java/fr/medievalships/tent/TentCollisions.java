@@ -41,6 +41,8 @@ public final class TentCollisions {
 	/** Per world (server worlds and client worlds alike): chunk -> tents whose extent touches that chunk. */
 	private static final Map<World, Map<Long, List<Placed>>> BY_WORLD = new HashMap<>();
 	private static final Map<World, Map<BlockPos, Placed>> BY_POS = new HashMap<>();
+	/** Placed props with ladders, every world together (1.37.0): none, and the ladder question costs one read. */
+	private static volatile int ladderProps;
 
 	private TentCollisions() {
 	}
@@ -88,6 +90,9 @@ public final class TentCollisions {
 		Placed placed = new Placed(pos, type, quarter, List.copyOf(worldBoxes(type, pos, quarter)), worldExtent(type, pos, quarter),
 				List.copyOf(worldLadders(type, pos, quarter)));
 		byPos.put(pos, placed);
+		if (!placed.ladders().isEmpty()) {
+			ladderProps++;
+		}
 		Map<Long, List<Placed>> chunks = BY_WORLD.computeIfAbsent(world, w -> new HashMap<>());
 		for (long key : chunksOf(placed.extent())) {
 			chunks.computeIfAbsent(key, k -> new ArrayList<>()).add(placed);
@@ -102,6 +107,9 @@ public final class TentCollisions {
 		Placed placed = byPos.remove(pos);
 		if (placed == null) {
 			return;
+		}
+		if (!placed.ladders().isEmpty()) {
+			ladderProps = Math.max(0, ladderProps - 1);
 		}
 		Map<Long, List<Placed>> chunks = BY_WORLD.get(world);
 		if (chunks != null) {
@@ -120,12 +128,25 @@ public final class TentCollisions {
 	public static synchronized void clear(World world) {
 		BY_WORLD.remove(world);
 		BY_POS.remove(world);
+		recountLadders();
+	}
+
+	/** Counts the placed props with ladders again (after a world's registry is dropped). */
+	private static void recountLadders() {
+		int n = 0;
+		for (Map<BlockPos, Placed> m : BY_POS.values()) {
+			for (Placed p : m.values()) {
+				n += p.ladders().isEmpty() ? 0 : 1;
+			}
+		}
+		ladderProps = n;
 	}
 
 	/** Client worlds, on disconnect. */
 	public static synchronized void clearClientWorlds() {
 		BY_WORLD.keySet().removeIf(World::isClient);
 		BY_POS.keySet().removeIf(World::isClient);
+		recountLadders();
 	}
 
 	@Nullable
@@ -240,7 +261,7 @@ public final class TentCollisions {
 	 * prop of the world has a ladder.
 	 */
 	public static boolean onLadder(Entity e) {
-		if (e instanceof ShipEntity || e.hasVehicle()) {
+		if (ladderProps == 0 || e instanceof ShipEntity || e.hasVehicle()) {
 			return false;
 		}
 		Box box = e.getBoundingBox().expand(0.02);

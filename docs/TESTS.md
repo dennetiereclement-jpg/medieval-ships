@@ -53,6 +53,29 @@ lus quand présents, modèle partagé, couleurs des particules par variante, os 
 des effets, réglages). Détails : [NECRO.md](NECRO.md#tests). **Résultat en jeu : à relever sur la CI de la branche
 `necro-decor`** (les JUnit passent localement : 647 tests, aucun échec).
 
+### Décorations de jungle (20) et vingt nouvelles décorations nécromantiques (× 4 variantes) — 1.37.0
+
+`JungleGameTest` (seul avec `-PgametestOnly=jungle`), en solo, après le redémarrage et sur le serveur dédié, sur un
+terrain à part (x 11700 ; x 11830 pour le redémarrage) : onglet « Décorations de jungle » et ses 20 objets ; 20
+descripteurs et 20 modèles ; trois décorations posées par le **clic droit d'un joueur en survie** (vraie touche
+« utiliser » du client, objet consommé, décoration tournée vers lui), les autres par `/jungle place` ; bloc, orientation,
+entité de bloc, collisions (serveur et client), lumière ; un joueur en survie **marche sur le pont de corde et sur la
+plateforme** (il reste à la hauteur du plancher), reste cinq secondes sur la plateforme (le serveur dédié ne le prend pas
+pour un joueur qui vole), **passe sous l'arche ruinée et l'arche naturelle**, **grimpe à l'échelle** de la plateforme en
+tenant « avancer » (sa hauteur monte jusqu'au plancher) ; aventure : impossible à casser ; particules et sons comptés
+près des paniers, animation de près et immobile de loin ; `/tent list`, `/jungle list`, `/jungle deplacer`,
+`/jungle remove` (qui laisse une décoration de rue), `/tent remove` ; quatre décorations retrouvées après le
+redémarrage ; captures `jungle_*` (les vingt de jour et de nuit, vues rapprochées, plateforme, échelle, après
+redémarrage). `NecroGameTest` ajoute les vingt nouvelles décorations nécromantiques dans leurs quatre variantes (une
+par variante posée par le clic droit d'un joueur en survie, les autres par `/necro place`, retrait par `/necro remove`),
+les quatre onglets de variante (40 décorations chacun), l'onglet complet (160 objets et trois seaux), particules, sons
+et animation des nouvelles, captures `necro_8` à `necro_14` (les vingt nouvelles nécrotiques de jour et de nuit, les
+quatre variantes du petit mausolée et du cercle rituel de jour et de nuit), six décorations après le redémarrage.
+JUnit : `JungleTest`, `NecroMotionTest`, `NecroTest` (160 ids). Détails : [JUNGLE.md](JUNGLE.md#tests),
+[NECRO.md](NECRO.md#tests). Sur la branche Java seule (sans les modèles ni les descripteurs, produits à part), les
+vérifications qui demandent les descripteurs (collisions, plancher, échelle) ou les modèles (animation, nombre de
+modèles chargés) échouent normalement ; elles sont à relever après la fusion avec les modèles.
+
 ### Liquides nécromantiques (sang, corruption impie, essence nécrotique) — 1.36.0
 
 `FluidGameTest` (seul avec `-PgametestOnly=liquides`), en solo puis sur le serveur dédié, sur un terrain à part
