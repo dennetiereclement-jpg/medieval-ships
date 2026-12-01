@@ -42,8 +42,9 @@ import fr.medievalships.core.NecroFluidSettings;
  * <p>Once per tick and per entity (an entity in several liquid blocks is handled once):
  * <ul>
  * <li>the fall is broken, as in water ({@code fallDistance} reset);</li>
- * <li>on the side that moves the entity (the player's own client, from its client tick: {@link #moveOwnBody}; the server
- * for mobs and items, from this hook), the liquid's physics
+ * <li>the liquid's physics: for a player (and what they steer) on their own client, from its client tick
+ * ({@link #moveOwnBody}), and on the server on its copy of their velocity (sent back to the client on a hit); for mobs and
+ * items on the server, from this hook
  * ({@link NecroFluidRules#velocity}): braked walking and floating, slow sinking, swimming up with the jump key, climbing out
  * against a bank, the flow's push; items float up to the surface. Players flying in creative, riders, gliders and entities
  * without gravity are left alone. This is the safe way: the liquids carry none of vanilla's fluid tags (no water physics
@@ -90,28 +91,16 @@ public final class NecroFluidContact {
 		double submersion = NecroFluidRules.submersion(entity.getY(), entity.getHeight(), surface);
 		// like water, the liquid breaks the fall (no fall damage at the bottom of a deep pool)
 		entity.fallDistance = 0;
-		// the side that moves the entity applies the liquid's physics; a player's own client does it from its client tick
-		// (moveOwnBody, after the player's whole tick): the contact hook is not a reliable path there (1.36.1, seen in game:
-		// a player sank to the bottom in one second)
-		if (!client && movedHere(entity, false) && moves(entity)) {
+		// the liquid's physics. On the server: for mobs and items it moves them; for a player (and what a player steers),
+		// whom their own client moves (moveOwnBody, from its client tick), it keeps the server's copy of the velocity braked
+		// too: the server sends that copy back to the client on a hit (the poison's, for one), and a copy left falling freely
+		// threw the player to the bottom (1.36.2, traced in game: -0.03 block per tick on the client, -1.14 sent by the server)
+		if (!client && moves(entity)) {
 			move(kind, world, pos, entity, submersion);
 		}
 		if (!client && world instanceof ServerWorld serverWorld) {
 			affect(kind, serverWorld, entity, now);
 		}
-	}
-
-	/**
-	 * Is this side the one that moves the entity? A player (or what a player rides and steers) is moved by that player's own
-	 * client; everything else by the server. The other side only receives the result.
-	 */
-	private static boolean movedHere(Entity entity, boolean client) {
-		PlayerEntity controller = entity instanceof PlayerEntity p ? p
-				: entity.getControllingPassenger() instanceof PlayerEntity rider ? rider : null;
-		if (controller != null) {
-			return client && controller.isMainPlayer();
-		}
-		return !client;
 	}
 
 	/** Client: what {@link #moveOwnBody} last did (tests: age, liquid block, submersion, vertical speed in and out). */
