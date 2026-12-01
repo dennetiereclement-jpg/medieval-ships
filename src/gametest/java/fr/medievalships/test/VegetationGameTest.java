@@ -88,8 +88,14 @@ public final class VegetationGameTest {
 		tp(server, ex, ey - 1.62, ez, yaw, pitch);
 	}
 
+	/** {@code /fill}, cut into slabs along x so that each stays under the game's limit of 32768 blocks per command. */
 	private static void fill(TestServerContext server, int x0, int y0, int z0, int x1, int y1, int z1, String block) {
-		server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d %s", x0, y0, z0, x1, y1, z1, block));
+		int perX = (Math.abs(y1 - y0) + 1) * (Math.abs(z1 - z0) + 1);
+		int step = Math.max(1, 30000 / perX);
+		for (int x = Math.min(x0, x1); x <= Math.max(x0, x1); x += step) {
+			int xe = Math.min(Math.max(x0, x1), x + step - 1);
+			server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d %s", x, y0, z0, xe, y1, z1, block));
+		}
 	}
 
 	private static List<Block> allBlocks() {
