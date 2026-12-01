@@ -61,8 +61,8 @@ def body(m, cb):
     for i, (x, z, h, nm) in enumerate(((X0 - 0.04, ZF - 0.04, 0.3, "g_av"), (X0 - 0.04, ZB + 0.04, 0.26, "g_ar"),
                                        (X1 + 0.02, ZF - 0.04, 0.14, "d_av"), (X1 + 0.02, ZB + 0.04, 0.2, "d_ar"))):
         sz = 0.2 if i < 2 else 0.17
-        out["corniere_" + nm] = m.box(cb, "corniere_" + nm, x - sz / 2, YF - 0.06, z - sz / 2, x + sz / 2, YT + h,
-                                      z + sz / 2, "wood_p")
+        out["corniere_" + nm] = m.box(cb, "corniere_" + nm, x - sz / 2, YF - (0.06 if i < 2 else 0.25), z - sz / 2,
+                                      x + sz / 2, YT + h, z + sz / 2, "wood_p")
     for i, (x, h, mat) in enumerate(((-0.62, 0.3, "wood_p"), (0.74, 0.12, "wood"), (1.12, 0.22, "wood_p"))):
         out["ridelle_v%d" % i] = m.box(cb, "ridelle_v%d" % i, x - 0.08, YF - 0.02, ZF, x + 0.08, YT + h, ZF + 0.08, mat)
         m.box(cb, "ridelle_v%d_ar" % i, x - 0.07, YF - 0.02, ZB - 0.07, x + 0.07, YT + h * 0.6, ZB, mat)
@@ -114,7 +114,7 @@ def build():
     nd.wheel(m, r, "roue_av", (0.95, 0.71, 0.86), 0.54, th=3 * P, rim=3.5 * P, hub=0.18, mat="wood_l")
     nd.plank_wheel(m, m.detail, "roue_cassee", (-1.46, 0.63, 0.76), 0.46, th=3 * P, R=nd.rx(-11.0), missing=(7, 0, "p2"))
     # dessous de la caisse dans l'ombre (vu entre les rayons, comme sur la planche)
-    m.box(r, "dessous", 0.12, 0.0, 0.458, 1.9, 0.62, 0.498, {"all": "wood_d", "+y": None})
+    m.box(r, "dessous", 0.12, 0.0, 0.458, 1.78, 0.62, 0.498, {"all": "wood_d", "+y": None})
     m.box(r, "moyeu_ar", 0.86, 0.62, -0.84, 1.04, 0.8, -0.72, "wood_d")
     m.box(r, "essieu_bout", 0.91, 0.67, -0.92, 0.99, 0.75, -0.84, "iron")
     m.box(r, "essieu_av", 0.89, 0.62, ZF - 0.02, 1.01, 0.76, 0.72, "wood_d")
