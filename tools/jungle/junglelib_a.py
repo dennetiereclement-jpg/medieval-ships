@@ -1542,7 +1542,8 @@ def fern(m, bone, name, base, n=6, L=0.75, W=0.3, rng=None, yaw0=0.0, spread=360
     return out
 
 
-def palm(m, bone, name, base, height, lean=(0.0, 0.0), n=7, L=1.1, rng=None, trunk_w=0.2):
+def palm(m, bone, name, base, height, lean=(0.0, 0.0), n=7, L=1.1, rng=None, trunk_w=0.2,
+         mats=("cut_fern_a", "cut_palm", "cut_fern_b")):
     """Palmier : tronc annele en troncons decales (penche vers lean = deplacement x, z du sommet), couronne de n
     palmes arquees (deux plans chacune)."""
     rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
@@ -1565,10 +1566,10 @@ def palm(m, bone, name, base, height, lean=(0.0, 0.0), n=7, L=1.1, rng=None, tru
     for i in range(n):
         yaw = (i + rng.uniform(-0.2, 0.2)) * 360.0 / n + rng.uniform(0, 20)
         frond(m, bone, "%s_palme_%d" % (name, i), (x, y + 0.04, z), yaw, rng.uniform(22, 48), L * rng.uniform(0.85, 1.1),
-              0.5, roll=rng.uniform(-25, 25), mat="cut_palm", droop=rng.uniform(45, 65), flip=False)
+              0.5, roll=rng.uniform(-25, 25), mat=mats[i % len(mats)], droop=rng.uniform(45, 65), flip=False)
     for i in range(3):                     # jeunes palmes dressees au centre
         frond(m, bone, "%s_jeune_%d" % (name, i), (x, y + 0.06, z), i * 120 + rng.uniform(0, 40), rng.uniform(62, 75),
-              L * 0.55, 0.36, roll=rng.uniform(60, 85), mat="cut_palm", droop=30, flip=False)
+              L * 0.55, 0.4, roll=rng.uniform(60, 85), mat=mats[0], droop=30, flip=False)
     return top
 
 
@@ -2042,14 +2043,18 @@ def _view_holes(model, tex, view, around=None, R=0.7):
     if around is not None:
         u, v = around
         sel = []
+        allc = np.vstack([f["corners"] for f in faces])
         for f in faces:
             c = f["corners"]
             X, Y = c @ r, c @ up
             if X.max() >= u - R and X.min() <= u + R and Y.max() >= v - R and Y.min() <= v + R:
                 sel.append(f)
-        faces = sel
-        if not faces:
+        if not sel:
             return 0
+        # deux faces degenerees aux extremites : meme grille de pixels que la vue complete (memes trous d'un pixel)
+        for p in (allc[np.argmin(allc @ r)], allc[np.argmax(allc @ r)], allc[np.argmin(allc @ up)], allc[np.argmax(allc @ up)]):
+            sel.append({"corners": np.array([p, p, p, p]), "uvs": [(0, 0)] * 4})
+        faces = sel
     ppb = FA.PPB
     cov, frame = FA.coverage(faces, tex, FA.VIEW_DIRS[view], ppb)
     if around is not None:

@@ -97,11 +97,11 @@ def build():
         jb.vine_plane(m, d, m.uniq("cut_liane_flanc"), (sx * (2.58 + P + (i % 2) / 64.0), 2.7, z), L,
                       "+x" if sx > 0 else "-x", w=0.4)
     # fougeres au pied, herbes
-    jb.fern(m, d, "fougere_g", (-2.75, 0.02, 0.35), 7, 1.5, rng, pitch=(35, 65), droop=(10, 30), w=0.5)
+    jb.fern(m, d, "fougere_g", (-2.62, 0.02, 0.62), 7, 1.15, rng, pitch=(42, 70), droop=(10, 30), w=0.5, yaw0=-50, spread=220)
     jb.fern(m, d, "fougere_gi", (-1.05, 0.02, 0.62), 6, 1.2, rng, pitch=(38, 66), w=0.46)
     jb.fern(m, d, "fougere_di", (1.05, 0.02, 0.55), 6, 1.1, rng, pitch=(38, 66), w=0.44)
-    jb.fern(m, d, "fougere_d", (2.7, 0.02, 0.6), 6, 1.2, rng, pitch=(35, 62), w=0.46)
-    jb.fern(m, d, "fougere_dos", (1.9, 0.02, -0.95), 5, 1.0, rng, pitch=(35, 60), w=0.42)
+    jb.fern(m, d, "fougere_d", (2.55, 0.02, 0.75), 6, 1.0, rng, pitch=(40, 66), w=0.46, yaw0=50, spread=220)
+    jb.fern(m, d, "fougere_dos", (1.9, 0.02, -0.92), 5, 0.8, rng, pitch=(40, 64), w=0.42, yaw0=180, spread=200)
     for i, (x, z, h) in enumerate(((-2.0, 0.95, 0.34), (-1.4, 0.9, 0.3), (0.3, 0.7, 0.26), (1.5, 0.95, 0.32), (2.3, 1.0, 0.3),
                                    (-0.7, 0.3, 0.24), (0.8, -0.2, 0.26), (-1.8, -0.95, 0.3), (2.9, 0.1, 0.32))):
         jb.tuft(m, d, "herbe_%d" % i, (x, 0.0, z), h, rng)

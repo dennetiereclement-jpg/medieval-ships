@@ -36,16 +36,10 @@ def stake(m, bone, name, ang, rad, tilt, L, w, rng):
         m.box(bone, name, bx - h, y0, bz - h, bx + h, y0 + L * 0.72, bz + h, {"all": "beam_v", "+y": "end", "-y": None},
               frame=fr)
         y = y0 + L * 0.72
-        for k, (f, dy) in enumerate(((0.8, 0.12), (0.56, 0.11), (0.32, 0.1), (0.14, 0.07))):
+        for k, (f, dy) in enumerate(((1.08, 0.17), (0.66, 0.15), (0.34, 0.12))):
             hw = h * f
             m.box(bone, "%s_pointe_%d" % (name, k), bx - hw, y - 0.01, bz - hw, bx + hw, y + dy, bz + hw, "pale", frame=fr)
             y += dy - 0.01
-        if rng.random() < 0.6:
-            m.box(bone, name + "_lien", bx - h - P * 0.6, y0 + L * 0.25, bz - h - P * 0.6, bx + h + P * 0.6, y0 + L * 0.25 + 0.07,
-                  bz + h + P * 0.6, "rope_h", frame=fr)
-        if rng.random() < 0.5:
-            m.box(bone, name + "_mousse", bx - h - P * 0.4, y0 + 0.02, bz + h - 0.02, bx + h * 0.4, y0 + L * 0.3, bz + h + P * 0.6,
-                  "moss", frame=fr)
 
 
 def build():
@@ -54,8 +48,9 @@ def build():
     rng = random.Random(6)
     # --- fosse : terre retournee, bord de mottes, planches brisees, machoires de fer
     ja.patch(m, r, "fosse_terre", (0.0, PZ), 2.3, 1.7, y=0.02, mat="cut_patch_dirt")
-    m.box(r, "fosse_fond_a", -0.62, 0.0, PZ - 0.38, 0.62, 0.05, PZ + 0.4, "dirt")
-    m.box(r, "fosse_fond_b", -0.42, 0.0, PZ - 0.52, 0.42, 0.07, PZ + 0.5, "dirt")
+    with m.prop("fosse"):
+        m.box(r, "fosse_fond_a", -0.62, 0.0, PZ - 0.38, 0.62, 0.05, PZ + 0.4, "dirt")
+        m.box(r, "fosse_fond_b", -0.42, 0.0, PZ - 0.52, 0.42, 0.07, PZ + 0.5, "dirt")
     for i in range(9):
         a = math.radians(i * 40 + rng.uniform(-10, 10))
         x, z = 0.78 * math.cos(a), PZ - 0.58 * math.sin(a)
@@ -85,8 +80,8 @@ def build():
         m.sprite(r, "fleur_%d" % k, (0.12, 0.33, PZ - 0.62), 0.42, 0.42,
                  ja.basis((math.cos(ar), 0, -math.sin(ar)), (0, 1, 0)), "cut_flower", flip=bool(k))
     # --- palmiers : grand a gauche, petit a droite
-    top_g = ja.palm(m, r, "palmier_g", (-1.05, 0.0, -0.55), 1.4, lean=(0.12, 0.05), n=10, L=1.4, rng=rng, trunk_w=0.24)
-    top_d = ja.palm(m, r, "palmier_d", (1.55, 0.0, -0.35), 1.0, lean=(0.1, 0.0), n=9, L=1.1, rng=rng, trunk_w=0.2)
+    top_g = ja.palm(m, r, "palmier_g", (-1.05, 0.0, -0.55), 1.4, lean=(0.12, 0.05), n=12, L=1.5, rng=rng, trunk_w=0.26)
+    top_d = ja.palm(m, r, "palmier_d", (1.72, 0.0, -0.55), 1.0, lean=(0.1, 0.0), n=10, L=1.2, rng=rng, trunk_w=0.22)
     # --- fougeres et herbes
     ja.fern(m, r, "fougere_g", (-1.75, 0.0, 0.3), n=6, L=1.0, W=0.38, rng=rng)
     ja.fern(m, r, "fougere_d", (1.9, 0.0, 0.35), n=6, L=0.95, W=0.36, rng=rng)

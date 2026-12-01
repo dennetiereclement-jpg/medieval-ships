@@ -59,7 +59,7 @@ def build():
     pul = m.bone("pulse_0", pivot=(0, CY, ZF))
     for sx in (-1, 1):
         for sy in (-1, 1):
-            for k, (a0, a1, b0, b1) in enumerate(((1.5, 7.5, 1.5, 4.5), (1.5, 4.5, 4.5, 7.5))):
+            for k, (a0, a1, b0, b1) in enumerate(((1.5, 7.5, 1.5, 4.5), (1.5, 4.5, 4.5, 7.5), (4.5, 6.5, 4.5, 6.5))):
                 xs = sorted((sx * a0 * P, sx * a1 * P))
                 ys = sorted((CY + sy * b0 * P, CY + sy * b1 * P))
                 m.box(pul, "glow_centre_%d%d_%d" % (sx > 0, sy > 0, k), xs[0], ys[0], ZF, xs[1], ys[1], ZF + 0.5 * P,
@@ -96,9 +96,9 @@ def build():
         yt = top(x)
         jb.vine_plane(m, d, m.uniq("cut_liane_mur"), (x, yt, ZF + 1.5 * P + (i % 3) / 64.0), L, "+z", w=0.4)
     # ---- palmier a droite, fougere a gauche, herbes
-    jb.palm(m, r, "palmier", (1.95, 0.0, 0.32), 2.3, rng, lean=(0.24, -0.05), n=9, L=2.1, trunk_w=0.24, fbone=d,
+    jb.palm(m, r, "palmier", (1.92, 0.0, 0.32), 2.3, rng, lean=(0.2, -0.05), n=9, L=1.7, trunk_w=0.24, fbone=d,
             p1=(22, 45), p2=(-50, -20), w=0.72)
-    jb.fern(m, d, "fougere_g", (-1.85, 0.02, 0.42), 9, 1.5, rng, pitch=(40, 72), droop=(5, 30), w=0.52)
+    jb.fern(m, d, "fougere_g", (-1.8, 0.02, 0.45), 9, 1.3, rng, pitch=(45, 74), droop=(5, 30), w=0.52, yaw0=-40, spread=240)
     jb.fern(m, d, "fougere_gd", (-1.3, 0.02, 0.62), 4, 0.8, rng, pitch=(35, 60), w=0.4)
     for i, (x, z, h) in enumerate(((-0.9, 0.5, 0.3), (-0.3, 0.55, 0.26), (0.4, 0.55, 0.3), (1.0, 0.5, 0.32), (1.45, 0.7, 0.34),
                                    (-1.5, 0.95, 0.28), (2.3, 0.7, 0.3), (0.0, 0.75, 0.22))):

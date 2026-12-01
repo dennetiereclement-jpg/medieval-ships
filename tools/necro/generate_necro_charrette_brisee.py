@@ -111,10 +111,10 @@ def build():
     m.box(cb, "mousse_haut_av", -1.0, YT - P / 2, ZF - 0.13, -0.52, YT + 1.5 * P, ZF + 0.02, "moss")
     m.box(cb, "mousse_haut_g", X0 - 0.02, YT - P / 2, -0.5, X0 + 0.12, YT + 1.5 * P, 0.1, "moss")
     # roues
-    nd.wheel(m, r, "roue_av", (0.95, 0.71, 0.86), 0.54, th=3 * P, rim=3.5 * P, hub=0.18, mat="wood_l", phase=12.0)
+    nd.wheel(m, r, "roue_av", (0.95, 0.71, 0.86), 0.54, th=3 * P, rim=3.5 * P, hub=0.18, mat="wood_l")
     nd.plank_wheel(m, m.detail, "roue_cassee", (-1.46, 0.63, 0.76), 0.46, th=3 * P, R=nd.rx(-11.0), missing=(7, 0, "p2"))
     # dessous de la caisse dans l'ombre (vu entre les rayons, comme sur la planche)
-    m.box(r, "dessous", 0.12, 0.0, 0.458, 1.78, 0.62, 0.498, {"all": "wood_d", "+y": None})
+    m.box(r, "dessous", 0.12, 0.0, 0.458, 1.9, 0.62, 0.498, {"all": "wood_d", "+y": None})
     m.box(r, "moyeu_ar", 0.86, 0.62, -0.84, 1.04, 0.8, -0.72, "wood_d")
     m.box(r, "essieu_bout", 0.91, 0.67, -0.92, 0.99, 0.75, -0.84, "iron")
     m.box(r, "essieu_av", 0.89, 0.62, ZF - 0.02, 1.01, 0.76, 0.72, "wood_d")
@@ -123,7 +123,7 @@ def build():
     p0, p1 = np.array([1.34, 0.9]), np.array([2.16, 0.12])
     L = float(np.linalg.norm(p1 - p0))
     ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
-    for i, z in enumerate((0.34, -0.34)):
+    for i, z in enumerate((0.3, -0.3)):
         c = ((p0 + p1) / 2).tolist() + [z]
         nd.rbox(m, r, "brancard_%d" % i, c, (L, 2.5 * P - i * P / 2, 2.5 * P - i * P / 2), "wood", nd.rz(ang))
     m.box(r, "traverse", 2.02, 0.0, -0.56, 2.3, 0.2, 0.56, "wood_p")
@@ -154,7 +154,7 @@ def build():
                   top=parts["av0"].hi[1] - 0.02)
     og = m.bone("only_spectral_givre")
     ogc = m.bone("only_spectral_givre_caisse", parent=cb)
-    for nm in ("bout_g", "corniere_g_av", "corniere_d_av", "corniere_g_ar"):
+    for nm in ("bout_g", "corniere_g_av", "corniere_g_ar"):
         nd.crust(m, ogc, "givre_" + nm, parts[nm], "frost", th=P * 0.75, cover=0.8, rng=rng)
     for i, x in enumerate((-1.3, -0.6, 0.75)):
         nd.icicle(m, ogc, "stalactite_%d" % i, (x, YF + 0.39, ZF + 0.04), 0.12 + 0.04 * (i % 2))

@@ -1077,6 +1077,26 @@ class Model(fd.Model):
         return self.box(bone, name, c[0] - s[0] / 2, c[1] - s[1] / 2, c[2] - s[2] / 2,
                         c[0] + s[0] / 2, c[1] + s[1] / 2, c[2] + s[2] / 2, mat)
 
+    @staticmethod
+    def _conflicts(fs_a, fs_b, same=False):
+        """Comme forgelib_deco._conflicts, mais chaque paire est rangee selon l'ordre des faces (et non l'adresse
+        memoire des objets) : le resultat du resolveur est le meme a chaque execution."""
+        buckets = {}
+        for f in fs_b:
+            buckets.setdefault((f[0], int(math.floor(f[2] * 64))), []).append(f)
+        rank = {id(f): i for i, f in enumerate(fs_b)} if same else None
+        out = []
+        for ia, fa in enumerate(fs_a):
+            for d in (-1, 0, 1):
+                for fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d), ()):
+                    if fb[7] is fa[7] or (same and rank[id(fb)] <= ia):
+                        continue
+                    if abs(fa[2] - fb[2]) >= MIN_GAP - 1e-7:
+                        continue
+                    if min(fa[4], fb[4]) - max(fa[3], fb[3]) > 1e-6 and min(fa[6], fb[6]) - max(fa[5], fb[5]) > 1e-6:
+                        out.append((fa, fb))
+        return out
+
     def resolve(self, fixed=(), passes=60, verbose=True):
         """Comme necrolib_c.resolve ; un PLAN en conflit se deplace en entier le long de sa normale."""
         fixed = list(fixed) + self._rot_faces()
@@ -1909,7 +1929,7 @@ def fix_holes(m, passes=12, verbose=True):
                 X, Y = c @ r, c @ up
                 if X.min() - 0.03 <= u <= X.max() + 0.03 and Y.min() - 0.03 <= vv <= Y.max() + 0.03:
                     near.add(f["el"])
-            boxes = [bx for nm in near for bx in byname.get(nm, ())]
+            boxes = [bx for nm in sorted(near) for bx in byname.get(nm, ())]
             common = sorted([bx for bx in boxes if bx.rot is None and bx.plane is None and grown.get(id(bx), 0) < 2],
                             key=lambda bx: float(np.prod(bx.hi - bx.lo)))
             for bx in common[:3]:
@@ -1993,6 +2013,11 @@ def finish(m, light, required=(), sources=(), yaw=-32.0, pitch=24.0, icon_yaw=No
     faces = DA.faces_of(model)
     pts = np.vstack([f["corners"] for f in faces])
     lo, hi = pts.min(0), pts.max(0)
+    # etendue (place a liberer avant la pose, distance de rendu) : la pierre + au plus 0.5 bloc de vegetation
+    spts = np.vstack([f["corners"] for f in faces if not DA.is_cut(f["el"])])
+    slo, shi = spts.min(0), spts.max(0)
+    lo = np.maximum(lo, slo - 0.5)
+    hi = np.minimum(hi, shi + 0.5)
     pad = 0.05
     ext = [lo[0] - pad, max(0.0, lo[1]), lo[2] - pad, hi[0] + pad, hi[1] + pad, hi[2] + pad]
     if write:

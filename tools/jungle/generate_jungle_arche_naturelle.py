@@ -110,11 +110,11 @@ def build():
         zz = max(b.hi[2] for b in left + right + vault if b.lo[0] - 0.3 <= x <= b.hi[0] + 0.3 and b.hi[1] > top.hi[1] - L)
         jb.vine_plane(m, d, m.uniq("cut_liane"), (x, top.hi[1], zz + 1.5 * P + (i % 3) / 64.0), L, "+z", w=0.42)
     # palmier-fougere a gauche, plantes bleutees, fougeres, herbes
-    jb.palm(m, r, "palmier", (-2.4, 0.0, 0.66), 1.45, rng, lean=(-0.22, 0.12), n=9, L=1.6, trunk_w=0.2, fbone=d,
+    jb.palm(m, r, "palmier", (-2.3, 0.0, 0.7), 1.45, rng, lean=(-0.14, 0.12), n=9, L=1.35, trunk_w=0.2, fbone=d,
             p1=(25, 50), p2=(-35, -5), w=0.7)
     jb.fern(m, d, "fougere_g", (-1.9, 0.02, 1.15), 6, 1.0, rng, pitch=(40, 66), w=0.46)
-    jb.fern(m, d, "fougere_d", (2.3, 0.02, 0.9), 6, 1.0, rng, pitch=(40, 66), w=0.44)
-    jb.fern(m, d, "fougere_dos", (1.2, 0.02, -1.5), 5, 1.0, rng, pitch=(38, 64), w=0.42)
+    jb.fern(m, d, "fougere_d", (2.25, 0.02, 0.9), 6, 0.85, rng, pitch=(42, 68), w=0.44, yaw0=60, spread=220)
+    jb.fern(m, d, "fougere_dos", (1.2, 0.02, -1.45), 5, 0.8, rng, pitch=(40, 66), w=0.42, yaw0=180, spread=200)
     jb.fern(m, d, "plante_bleue_g", (-1.55, 0.02, 1.5), 6, 0.6, rng, kind="blue", pitch=(28, 55), w=0.36)
     jb.fern(m, d, "plante_bleue_d", (0.95, 0.02, 1.42), 6, 0.62, rng, kind="blue", pitch=(28, 55), w=0.36)
     for i, (x, z, h) in enumerate(((-0.4, 1.05, 0.3), (0.3, 0.9, 0.26), (-0.9, 1.3, 0.3), (1.4, 1.35, 0.32), (2.4, 0.3, 0.3),

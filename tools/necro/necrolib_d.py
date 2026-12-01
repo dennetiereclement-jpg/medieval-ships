@@ -2090,6 +2090,44 @@ def fix_holes(m, passes=10, verbose=True):
                 bx.hi[k] += P / 4
         m.resolve(verbose=False)
         holes1, cop1, model1 = _count_defects(m)
+        if not (holes1 < holes0 and cop1 <= cop0) and len(acts) > 1:
+            # la passe groupee echoue : on essaie chaque action seule
+            for bx in removed:
+                m.boxes.append(bx)
+                bx.bone.boxes.append(bx)
+            for bx, lo, hi in snap:
+                bx.lo, bx.hi = lo, hi
+            removed = []
+            for kind, bx in list(acts.values()):
+                snap1 = [(q, q.lo.copy(), q.hi.copy()) for q in m.boxes]
+                if kind == "drop":
+                    m.boxes.remove(bx)
+                    bx.bone.boxes.remove(bx)
+                elif bx.rot is None:
+                    bx.lo = bx.lo - P / 4
+                    bx.hi = bx.hi + P / 4
+                    if bx.lo[1] < 0:
+                        bx.lo[1] = 0.0
+                else:
+                    k = int(np.argmax(bx.hi - bx.lo))
+                    bx.lo[k] -= P / 4
+                    bx.hi[k] += P / 4
+                m.resolve(verbose=False)
+                h2, c2, mod2 = _count_defects(m)
+                if h2 < holes0 and c2 <= cop0:
+                    kept.append(bx.name)
+                    if verbose:
+                        print("  fix_holes passe %d: trous %d -> %d (%s seul)" % (it + 1, holes0, h2, bx.name))
+                    holes0, cop0, model = h2, c2, mod2
+                else:
+                    if kind == "drop":
+                        m.boxes.append(bx)
+                        bx.bone.boxes.append(bx)
+                    for q, lo, hi in snap1:
+                        q.lo, q.hi = lo, hi
+            m.resolve(verbose=False)
+            model = m.to_json(b"")
+            continue
         if holes1 < holes0 and cop1 <= cop0:
             kept.extend(bx.name for _k, bx in acts.values())
             if verbose:

@@ -99,11 +99,11 @@ def build():
     jb.rubble(m, r, "eclat", (-1.5, None, 1.1), (0.3, 0.16, 0.26), "rock")
     jb.rubble(m, r, "eclat", (1.4, None, 1.16), (0.36, 0.14, 0.3), "rock_moss")
     jb.rubble(m, r, "eclat", (0.45, None, 1.28), (0.22, 0.1, 0.2), "rock")
-    jb.palm(m, r, "palmier_g", (-1.72, 0.0, -0.42), 1.3, rng, lean=(0.08, 0.04), n=11, L=2.6, kind="fern", trunk_w=0.2,
-            p1=(58, 84), p2=(18, 48), w=0.66, fbone=d)
-    jb.fern(m, d, "fougere_d", (1.6, 0.02, -0.05), 8, 1.4, rng, pitch=(42, 72), droop=(5, 30), w=0.48)
+    jb.palm(m, r, "palmier_g", (-1.72, 0.0, -0.42), 1.3, rng, lean=(0.08, 0.04), n=11, L=2.3, kind="fern", trunk_w=0.2,
+            p1=(60, 84), p2=(26, 55), w=0.66, fbone=d)
+    jb.fern(m, d, "fougere_d", (1.5, 0.02, 0.0), 8, 1.2, rng, pitch=(45, 74), droop=(5, 30), w=0.48, yaw0=60, spread=230)
     jb.fern(m, d, "fougere_dd", (1.3, 0.02, -0.82), 5, 1.0, rng, pitch=(40, 66), w=0.4)
-    jb.fern(m, d, "fougere_gg", (-2.15, 0.02, 0.9), 4, 0.7, rng, pitch=(35, 60), w=0.36)
+    jb.fern(m, d, "fougere_gg", (-2.05, 0.02, 0.95), 4, 0.6, rng, pitch=(38, 62), w=0.36)
     for i, (x, z, h) in enumerate(((-1.86, 1.0, 0.86), (-1.4, 1.2, 0.74), (-1.02, 1.36, 0.6), (-1.72, 1.45, 0.5))):
         jb.flower(m, d, "fleur_%d" % i, (x, 0.0, z), h, rng, "or")
     jb.flower(m, d, "fleur_mauve", (1.7, 0.0, 1.04), 0.4, rng, "lil")

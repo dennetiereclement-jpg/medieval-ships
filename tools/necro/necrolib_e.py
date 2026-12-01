@@ -964,7 +964,7 @@ class Model(fd.Model):
         """Faces d'une boite tournee qui restent alignees sur un axe du monde (obstacles fixes du resolveur)."""
         out = []
         for b in self.boxes:
-            if b.rot is None or b.plane:
+            if b.rot is None or b.plane or getattr(b, "grp", None):   # objets tournes : fix_planes les deplace
                 continue
             c, half = (b.lo + b.hi) / 2, (b.hi - b.lo) / 2
             corners = np.array([c + b.rot @ (half * np.array([sx, sy, sz])) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
@@ -974,7 +974,7 @@ class Model(fd.Model):
                         o = [q for q in range(3) if q != k]
                         for s in (1, -1):
                             out.append((k, s, float(c[k] + s * half[j]), corners[:, o[0]].min(), corners[:, o[0]].max(),
-                                        corners[:, o[1]].min(), corners[:, o[1]].max(), None, b.name))
+                                        corners[:, o[1]].min(), corners[:, o[1]].max(), None, b.name, b))
         return out
 
     def face_list(self, boxes=None, drawn_only=True):
@@ -1024,7 +1024,7 @@ class Model(fd.Model):
             self._cull()
             mine = self.face_list()
             pairs = self._conflicts(mine, mine, same=True) + self._conflicts(mine, fixed)
-            pairs = [(a, b) for a, b in pairs if not _exclusive(a[7], b[7])]
+            pairs = [(a, b) for a, b in pairs if not _exclusive(_owner(a), _owner(b))]
             if verbose:
                 print("  resolve passe %d: %d paires" % (it + 1, len(pairs)), flush=True)
             if not pairs:
@@ -1082,7 +1082,25 @@ class Model(fd.Model):
         left = [(a, b) for a, b in self._conflicts(mine, mine, same=True) if not _exclusive(a[7], b[7])]
         print("  resolve: %d conflits restants apres %d passes: %s" % (
             len(left), passes, sorted({(a[7].name, a[8], b[7].name, b[8]) for a, b in left})[:8]))
-        # dernier recours : un petit detail (os detail) en conflit insoluble est retire
+        # dernier recours (1) : deux faces de meme sens a moins de 1/64 -> la premiere avance de 1/32 (grossit)
+        if left and getattr(self, "_push_depth", 0) < 2:
+            pushed = False
+            for a, b in left:
+                if a[1] == b[1] and a[7] is not None and b[7] is not None and a[7].rot is None:
+                    bx = a[7]
+                    k, s = a[0], a[1]
+                    if s > 0:
+                        bx.hi[k] = max(a[2], b[2]) + MIN_TH
+                    else:
+                        bx.lo[k] = max(0.0, min(a[2], b[2]) - MIN_TH)
+                    pushed = True
+            if pushed:
+                self._push_depth = getattr(self, "_push_depth", 0) + 1
+                moved += self.resolve(fixed, passes, verbose)
+                self._push_depth -= 1
+                mine = self.face_list()
+                left = [(a, b) for a, b in self._conflicts(mine, mine, same=True) if not _exclusive(a[7], b[7])]
+        # dernier recours (2) : un petit detail (os detail) en conflit insoluble est retire
         drop = []
         for a, b in left:
             for bx in (a[7], b[7]):
@@ -1200,6 +1218,10 @@ class Model(fd.Model):
 def _exclusive(a, b):
     """Deux boites de variantes differentes (os only_) ne sont jamais dessinees ensemble."""
     return a is not None and b is not None and a.only and b.only and a.only != b.only
+
+
+def _owner(f):
+    return f[9] if len(f) > 9 else f[7]
 
 
 # ---------------------------------------------------------------- primitives de forme
@@ -2065,7 +2087,8 @@ def fix_holes(m, passes=12, verbose=True):
                     drop.add(id(min(own, key=lambda bx: float(np.prod(bx.hi - bx.lo)))))
                 else:
                     common = sorted([bx for bx in boxes if bx.rot is None and not bx.only and not bx.plane
-                                     and grown.get(id(bx), 0) < 2], key=lambda bx: float(np.prod(bx.hi - bx.lo)))
+                                     and grown.get(id(bx), 0) < 2],
+                                    key=lambda bx: (bx.name.startswith(("terre", "monticule")), float(np.prod(bx.hi - bx.lo))))
                     for bx in common[:3]:
                         grow.add(id(bx))
         if not nsp:
@@ -2082,8 +2105,9 @@ def fix_holes(m, passes=12, verbose=True):
                 bx.bone.boxes.remove(bx)
                 removed += 1
             elif id(bx) in grow:
-                bx.lo = bx.lo - P / 2
-                bx.hi = bx.hi + P / 2
+                g = np.array([P / 2, 0.0 if bx.name.startswith(("terre", "monticule")) else P / 2, P / 2])
+                bx.lo = bx.lo - g      # la terre ne grossit qu'a l'horizontale (hauteurs distinctes conservees)
+                bx.hi = bx.hi + g
                 if bx.lo[1] < 0:
                     bx.lo[1] = 0.0
                 grown[id(bx)] = grown.get(id(bx), 0) + 1

@@ -92,9 +92,9 @@ def build():
     jb.vine_plane(m, wb, "cut_liane_chap_3", (xc - 0.1, YC + 0.01, zp - 0.92), 1.4, "+z", w=0.42)
     jb.vine_plane(m, d, "cut_liane_chap_4", (xc - 0.91, YC + 0.01, zp - 0.3), 1.0, "-x", w=0.4)
     # ---- fougere derriere la colonne couchee, eclats, herbes
-    jb.fern(m, d, "fougere_g", (-2.25, 0.02, -0.45), 13, 2.3, rng, pitch=(50, 80), droop=(0, 25), w=0.78)
+    jb.fern(m, d, "fougere_g", (-2.05, 0.02, -0.4), 13, 2.0, rng, pitch=(55, 82), droop=(0, 25), w=0.78)
     jb.fern(m, d, "fougere_m", (-0.6, 0.02, -0.75), 6, 1.2, rng, pitch=(40, 66), w=0.46)
-    jb.fern(m, d, "fougere_d", (3.0, 0.02, 0.4), 5, 0.9, rng, pitch=(35, 60), w=0.42)
+    jb.fern(m, d, "fougere_d", (2.95, 0.02, 0.45), 5, 0.7, rng, pitch=(40, 64), w=0.42, yaw0=60, spread=200)
     for i, (x, z, s) in enumerate(((-2.3, 1.12, (0.4, 0.2, 0.32)), (-0.75, 1.15, (0.44, 0.2, 0.34)), (0.95, 0.95, (0.26, 0.14, 0.24)),
                                    (3.0, -0.9, (0.3, 0.16, 0.3)))):
         jb.rubble(m, r, "eclat", (x, None, z), s, "rock" if i % 2 else "rock_moss")

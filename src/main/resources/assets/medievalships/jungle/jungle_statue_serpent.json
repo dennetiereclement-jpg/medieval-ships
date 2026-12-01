@@ -3,10 +3,10 @@
  "texture": "textures/entity/jungle_b.png",
  "decor": null,
  "extent": [
-  -3.177,
+  -3.0,
   0.0,
-  -2.076,
-  2.756,
+  -1.762,
+  2.328,
   3.517,
   2.072
  ],

@@ -3,12 +3,12 @@
  "texture": "textures/entity/jungle_b.png",
  "decor": null,
  "extent": [
-  -3.052,
+  -2.64,
   0.0,
-  -1.533,
-  3.965,
+  -1.194,
+  2.95,
   3.491,
-  2.177
+  1.63
  ],
  "colliders": [
   [

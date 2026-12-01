@@ -95,9 +95,9 @@ def build():
         jb.flower(m, d, "fleur_%d" % i, (x, y, z), h, rng, "red")
     jb.fern(m, d, "plante_bleue", (1.7, 0.02, 1.3), 5, 0.55, rng, kind="blue", pitch=(30, 55), w=0.34)
     jb.fern(m, d, "plante_bleue_2", (-0.2, 0.02, 1.7), 4, 0.45, rng, kind="blue", pitch=(30, 55), w=0.3)
-    jb.fern(m, d, "fougere_g", (-2.25, 0.02, 0.85), 7, 1.25, rng, pitch=(40, 70), w=0.48)
-    jb.fern(m, d, "fougere_d", (1.95, 0.02, 0.45), 7, 1.15, rng, pitch=(40, 70), w=0.46)
-    jb.fern(m, d, "fougere_dos", (1.4, 0.02, -1.3), 5, 1.0, rng, pitch=(38, 64), w=0.42)
+    jb.fern(m, d, "fougere_g", (-2.2, 0.02, 0.9), 7, 1.1, rng, pitch=(44, 72), w=0.48, yaw0=-50, spread=230)
+    jb.fern(m, d, "fougere_d", (1.95, 0.02, 0.5), 7, 1.0, rng, pitch=(44, 72), w=0.46, yaw0=60, spread=230)
+    jb.fern(m, d, "fougere_dos", (1.4, 0.02, -1.25), 5, 0.85, rng, pitch=(40, 66), w=0.42, yaw0=180, spread=200)
     for i, (x, z, h) in enumerate(((-1.7, 1.7, 0.3), (-1.0, 1.75, 0.26), (0.3, 1.7, 0.3), (-2.2, 0.2, 0.32), (2.0, 1.1, 0.3),
                                    (1.9, -0.4, 0.34), (-1.4, 1.3, 0.22))):
         jb.tuft(m, d, "herbe_%d" % i, (x, 0.25 if (z < 1.52 and x < 0.72 and z > 1.12) else 0.0, z), h, rng)
