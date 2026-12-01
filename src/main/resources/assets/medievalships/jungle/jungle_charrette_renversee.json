@@ -1,0 +1,41 @@
+{
+ "model": "models/entity/jungle_charrette_renversee.bbmodel",
+ "texture": "textures/entity/jungle_a.png",
+ "decor": null,
+ "extent": [
+  -2.833,
+  0.0,
+  -2.027,
+  2.586,
+  2.234,
+  1.42
+ ],
+ "colliders": [
+  [
+   -1.3,
+   0.0,
+   -1.0,
+   1.85,
+   1.55,
+   0.6
+  ],
+  [
+   -0.12,
+   0.0,
+   0.62,
+   1.36,
+   1.46,
+   1.08
+  ],
+  [
+   -1.68,
+   0.0,
+   0.55,
+   -0.72,
+   0.82,
+   1.18
+  ]
+ ],
+ "light": 0,
+ "group": "a"
+}

@@ -84,11 +84,9 @@ def monument(m, pul, name, cx, k, s=1.0, ornament=True):
     # ornement de la niche : quatre-feuilles de pierre claire (ou fleur lumineuse)
     yo = yt + 0.04
     zo = zw + P / 2
-    if ornament:      # quatre-feuilles : croisillon court et coeur, en haut de la niche
-        m.box(r, name + "_orn_v", cx - 0.04, yo - 0.12, zo - P / 4, cx + 0.04, yo + 0.1, zo + 0.06, "stone_clair")
-        m.box(r, name + "_orn_h", cx - 0.13, yo - 0.04, zo - P / 4, cx + 0.13, yo + 0.03, zo + 0.05, "stone_clair")
-        m.box(r, name + "_orn_c", cx - 0.075, yo - 0.08, zo - P / 4, cx + 0.075, yo + 0.07, zo + 0.035, "stone_clair")
-        m.box(r, name + "_orn_q", cx - 0.02, yo - 0.24, zo - P / 4, cx + 0.02, yo - 0.12, zo + 0.025, "stone_clair")
+    if ornament:      # ornement trilobe de pierre claire sur l'energie, en haut de la niche (plaque pleine lumiere)
+        m.box(pul, "glow_%s_ornement" % name, cx - pi_ + P / 2, yt - 0.3, zo - P / 4, cx + pi_ - P / 2, yt + 0.16,
+              zo + P / 2, {"all": "glow_ornament", "-z": None})
     else:             # fleur lumineuse : tige, bras recourbes, trois pointes
         m.box(pul, "glow_%s_fleur_v" % name, cx - 0.035, yo - 0.42, zo - P / 4, cx + 0.035, yo + 0.12, zo + 0.05, "glow_soft")
         m.box(pul, "glow_%s_fleur_h" % name, cx - 0.17, yo - 0.16, zo - P / 4, cx + 0.17, yo - 0.1, zo + 0.04, "glow_soft")

@@ -31,12 +31,12 @@ def stake(m, bone, name, ang, rad, tilt, L, w, rng):
     R = ja.rot(y=yaw) @ ja.rot(z=-tilt) @ ja.rot(y=-yaw) @ ja.rot(y=rng.uniform(-20, 20))
     fr = m.frame((bx, 0.0, bz), R)
     h = w / 2
-    y0 = 0.04 + 1.5 * h * math.sin(math.radians(tilt))
+    y0 = 0.06 + 1.6 * h * math.sin(math.radians(tilt))
     with m.prop(name):
-        m.box(bone, name, bx - h, y0, bz - h, bx + h, y0 + L * 0.72, bz + h, {"all": "beam_v", "+y": "end", "-y": None},
+        m.box(bone, name, bx - h, y0, bz - h, bx + h, y0 + L * 0.72, bz + h, {"all": "beam_v", "+y": "pale", "-y": None},
               frame=fr)
         y = y0 + L * 0.72
-        for k, (f, dy) in enumerate(((1.08, 0.17), (0.66, 0.15), (0.34, 0.12))):
+        for k, (f, dy) in enumerate(((0.74, 0.18), (0.48, 0.15), (0.24, 0.12))):
             hw = h * f
             m.box(bone, "%s_pointe_%d" % (name, k), bx - hw, y - 0.01, bz - hw, bx + hw, y + dy, bz + hw, "pale", frame=fr)
             y += dy - 0.01

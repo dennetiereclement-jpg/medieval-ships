@@ -622,28 +622,41 @@ def p_void(p, V, var):
 
 
 def p_ornament(p, V, var):
-    """Ornement de niche (quatre-feuilles en pierre claire) sur fond de lueur."""
+    """Haut de niche gothique (16 x 16 etiree) : pierre claire percee d'un trilobe a redents, l'energie de la
+    variante visible au travers (sombre en haut, claire en bas)."""
     w, h = p.w, p.h
-    for j in range(h):
-        for i in range(w):
-            p.put(i, j, p.jit(mix(V["gd"], V["g"], 0.4), 5))
-    glyph = ["................",
-             "......oooo......",
-             ".....oooooo.....",
-             "......oooo......",
-             "..oo..oooo..oo..",
-             ".ooooooooooooo..",
-             ".oooooxxoooooo..",
-             ".ooooooooooooo..",
-             "..oo..oooo..oo..",
-             "......oooo......",
-             ".....oooooo.....",
-             "......oooo......",
-             ".......oo.......",
-             ".......oo.......",
-             ".......oo.......",
+    glyph = ["oooooooooooooooo",
+             "oooooooooooooooo",
+             "oooooo....oooooo",
+             "ooooo......ooooo",
+             "ooooo......ooooo",
+             "oo...oo..oo...oo",
+             "o.....o..o.....o",
+             "o..............o",
+             "o..............o",
+             "oo............oo",
+             "ooo..........ooo",
+             "oo............oo",
+             "o..............o",
+             "o..............o",
+             "................",
              "................"]
-    _glyph(p, V, glyph, 0, (h - 16) // 2, deep=V["gw"], relief=mix(V["bone"], V["stone_l"], 0.4), edge=V["stone_d"])
+    rng = p.rng
+    for j in range(h):
+        t = j / (h - 1)
+        for i in range(w):
+            if glyph[j][i] == "o":
+                c = mix(V["bone"], V["stone_l"], 0.45)
+                if j + 1 < h and glyph[j + 1][i] == ".":
+                    c = shade(c, 0.72)          # dessous de la pierre (ombre)
+                elif i + 1 < w and glyph[j][i + 1] == ".":
+                    c = shade(c, 0.85)
+                p.put(i, j, p.jit(c, 6))
+            else:
+                c = mix(shade(V["gd"], 0.6), V["g"], 0.2 + 0.7 * t)
+                if rng.random() < 0.12:
+                    c = mix(c, V["gl"], 0.5)
+                p.put(i, j, p.jit(c, 5))
 
 
 # ---- images decoupees (alpha 0 hors du dessin) : plans cut_* / glow_cut_*
@@ -1823,16 +1836,24 @@ def cam(model, yaw=-28.0, pitch=22.0, dist=None, fov=26.0, cy=None, zoom=0.86):
     return dict(eye=tuple(eye), target=tuple(c), fov=fov)
 
 
-def icon_png(model, tex, path, yaw=-28.0, pitch=22.0, variant=None):
+def icon_png(model, tex, path, yaw=-28.0, pitch=22.0, variant=None, focus=None):
     """Icone 16x16 : rendu 3/4 sur-echantillonne (128 px, sans les os detail), fond transparent, moyenne des pixels
     couverts (les pixels lumineux favorises), couleurs plus franches, liseré sombre."""
     S = 128
     key = (255, 0, 255)
     cm = cam(model, yaw, pitch, fov=24, zoom=0.74)
+    if focus is not None:          # (centre, rayon) : cadrage serre sur l'element principal
+        c, rad = np.array(focus[0], float), focus[1]
+        d = rad / math.tan(math.radians(12))
+        a, e = math.radians(yaw), math.radians(pitch)
+        cm = dict(eye=tuple(c + d * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])),
+                  target=tuple(c), fov=24)
     im = np.asarray(render(model, tex, S, S, bg=key, variant=variant, hide_detail=True, **cm)).astype(float)
     cov = ~np.all(im == key, axis=2)
     ys, xs = np.where(cov)
     out = np.zeros((16, 16, 4), np.uint8)
+    if len(xs) and focus is not None:
+        xs, ys = np.array([0, S - 1]), np.array([0, S - 1])
     if len(xs):
         # recadrage carre sur la silhouette
         x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
@@ -2161,7 +2182,7 @@ def board(model, name, yaw=-28.0, pitch=22.0, label="", suffix=""):
 
 # ---------------------------------------------------------------- finition
 def finish(m, light, required=(), sources=(), yaw=-28.0, pitch=22.0, icon_yaw=None, icon_pitch=None, write=True,
-           verbose=False, label="", suffix=""):
+           verbose=False, label="", suffix="", icon_focus=None):
     """resolve + plans + trous + lumiere cuite + export (.bbmodel x 2) + 4 descripteurs + 4 icones + audit + planche."""
     prune(m)
     m.resolve(verbose=verbose)
@@ -2202,7 +2223,8 @@ def finish(m, light, required=(), sources=(), yaw=-28.0, pitch=22.0, icon_yaw=No
             with open(p, "w") as f:
                 json.dump(data, f, indent=1)
             icon_png(model, A.arr[v], os.path.join(ASSETS, "textures/item/%s_%s.png" % (m.name, v)),
-                     yaw if icon_yaw is None else icon_yaw, pitch if icon_pitch is None else icon_pitch, variant=v)
+                     yaw if icon_yaw is None else icon_yaw, pitch if icon_pitch is None else icon_pitch, variant=v,
+                     focus=icon_focus)
     print("%s: %d cubes, taille %.2f x %.2f x %.2f, etendue %s, %d colliders, light %d" % (
         m.name, len(model["elements"]), hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], ["%.2f" % x for x in ext],
         len(m.colliders), light))
