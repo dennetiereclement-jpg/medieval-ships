@@ -90,7 +90,7 @@ CELLS = {"jungle_statue_moussue": 3, "jungle_arche_ruinee": 9, "jungle_colonne_b
 _PAL = dict(
     stone="857a62", stone_l="a89b80", stone_h="c8bb9e", stone_d="5a5444", mortar="38342a", stone_y="9a9a3a",
     moss="5f9a22", moss_l="8cc834", moss_h="b8e05a", moss_d="3a6614", moss_dd="22420c",
-    leaf="4f9a1c", leaf_l="7ec42b", leaf_h="a8e04a", leaf_d="2c5f0b", leaf_dd="174106",
+    leaf="5cb424", leaf_l="88d834", leaf_h="b8f050", leaf_d="337414", leaf_dd="1c4a0a",
     bark="6e5232", bark_l="967046", bark_d="40301c",
     wood="7a5430", wood_l="9e7044", wood_d="4a3018",
     cloth="8c2618", cloth_l="b83c28", cloth_d="5a140c", gold="e0b040", gold_d="9c7420",
@@ -98,8 +98,8 @@ _PAL = dict(
     turq="2fb4a4", turq_l="7ce8d8", turq_d="17706a", turq_w="dafff6",
     flame="ffae36", flame_l="ffe07a", flame_d="e0601a", flame_w="fff4cc",
     eye="ecd832", eye_l="fff7a0", eye_d="9a8a10",
-    fl_or="f0862c", fl_or_l="ffbe5a", fl_or_d="b8500e",
-    fl_red="dc2a24", fl_red_l="ff6656", fl_red_d="981410",
+    fl_or="ff8a22", fl_or_l="ffc45a", fl_or_d="c4520a",
+    fl_red="f0261e", fl_red_l="ff6a5a", fl_red_d="a8100c",
     fl_lil="c8a8e0", fl_lil_l="ece0ff", fl_lil_d="8a6ca8",
     blue="86a8a2", blue_l="b6d2ca", blue_d="527470",
     cave="181a10", cave_l="2a2e1a",
@@ -327,21 +327,43 @@ def p_bone(p):
 
 
 def p_skull_face(p):
-    """Face d'un crane (8 x 8) : orbites sombres, nez, dents."""
+    """Face d'un crane (6 x 6) : grandes orbites noires, cavite nasale, pommettes."""
     w, h = p.w, p.h
-    p.rect(0, w, 0, h, V["bone"], 5)
+    p.rect(0, w, 0, h, V["bone"], 4)
     for i in range(w):
         p.put(i, 0, V["bone_l"])
-    for (i, j) in ((1, 2), (2, 2), (1, 3), (2, 3), (5, 2), (6, 2), (5, 3), (6, 3)):
-        p.put(i, j, rgb("1a120c"))
-    p.put(1, 4, V["bone_d"])
-    p.put(6, 4, V["bone_d"])
-    p.put(3, 4, rgb("2a1e14"))
-    p.put(4, 4, rgb("2a1e14"))
-    for i in range(1, 7):
-        p.put(i, 6, rgb("2a1e14") if i % 2 else V["bone_l"])
+    blk = rgb("140c08")
+    for (i, j) in ((1, 2), (1, 3), (4, 2), (4, 3), (2, 2), (3, 2)):
+        p.put(i, j, blk if (i, j) not in ((2, 2), (3, 2)) else V["bone_l"])
+    p.put(2, 3, V["bone_d"])
+    p.put(3, 3, V["bone_d"])
+    p.put(2, 4, rgb("2a1a10"))
+    p.put(3, 4, rgb("2a1a10"))
     for i in range(w):
         p.put(i, h - 1, V["bone_d"])
+
+
+def p_skull_jaw(p):
+    """Machoire (6 x 3) : rangee de dents."""
+    w, h = p.w, p.h
+    p.rect(0, w, 0, h, V["bone"], 4)
+    for i in range(w):
+        p.put(i, 0, V["bone_l"] if i % 2 else rgb("2a1a10"))
+        p.put(i, h - 1, V["bone_d"])
+
+
+def p_cloth_top(p):
+    """Dessus du tissu rouge (tuile etiree) : bordure doree, losange dore au centre, plis."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            f = math.sin(i * 2 * math.pi / 8.0)
+            c = mix(V["cloth"], V["cloth_l"], 0.3 * f) if f > 0 else mix(V["cloth"], V["cloth_d"], -0.4 * f)
+            if i in (1, w - 2) or j in (1, h - 2):
+                c = V["gold"]
+            elif abs(i - w / 2 + 0.5) + abs(j - h / 2 + 0.5) in (3, 4):
+                c = V["gold_d"] if (i + j) % 2 else V["gold"]
+            p.put(i, j, p.jit(c, 5))
 
 
 def p_glow_flame(p):
@@ -575,32 +597,32 @@ def p_fringe(p):
 
 
 def p_flower(kind):
+    """Fleur (16 x 16) : grande corolle etoilee (11 px) lumineuse, coeur dore, tige courte et feuilles."""
     def paint(p):
         p.clear(V["leaf_dd"])
-        rng = p.rng
         w, h = p.w, p.h
         c, cl, cd = {"or": (V["fl_or"], V["fl_or_l"], V["fl_or_d"]), "red": (V["fl_red"], V["fl_red_l"], V["fl_red_d"]),
                      "lil": (V["fl_lil"], V["fl_lil_l"], V["fl_lil_d"])}[kind]
         cx = w // 2
-        for j in range(5, h):                      # tige
-            p.put(cx + (1 if j > 11 else 0), j, p.jit(V["leaf_d"], 5))
-        for (i, j) in ((cx - 3, 11), (cx - 2, 10), (cx - 1, 11), (cx + 2, 12), (cx + 3, 11), (cx + 4, 10), (cx - 2, 12),
-                       (cx + 3, 13)):
+        for j in range(10, h):                      # tige
+            p.put(cx, j, p.jit(V["leaf_d"], 5))
+        for (i, j) in ((cx - 3, 13), (cx - 2, 12), (cx - 1, 13), (cx + 2, 14), (cx + 3, 13), (cx + 4, 12), (cx - 2, 14),
+                       (cx + 1, 12), (cx - 4, 12), (cx + 3, 12)):
             p.put(i, j, p.jit(V["leaf_l"], 7))
-        # corolle : 5 grands petales autour d'un coeur (7 x 7 px)
-        for j in range(-4, 4):
-            for i in range(-4, 4):
-                x, y = i + 0.5, j + 0.5
+        cy = 5.5
+        for j in range(0, 12):
+            for i in range(0, w):
+                x, y = i + 0.5 - cx, j + 0.5 - cy
                 a = math.atan2(y, x)
                 rr = math.hypot(x, y)
-                lim = 3.9 * (0.55 + 0.45 * abs(math.cos(2.5 * (a + 0.3))))
+                lim = 5.6 * (0.5 + 0.5 * abs(math.cos(2.5 * (a + 0.31))))
                 if rr < lim:
-                    col = cl if (y < 0 and rr > 1.5) else (cd if rr > lim - 0.8 else c)
-                    p.put(cx + i, 5 + j, p.jit(col, 8))
-        p.put(cx - 1, 5, V["gold"])
-        p.put(cx, 5, V["flame_l"])
-        p.put(cx - 1, 6, V["gold_d"])
-        p.put(cx, 6, V["gold"])
+                    col = cl if rr < lim - 1.3 else (c if rr < lim - 0.5 else cd)
+                    if y < -0.5 and rr > 1.5 and rr < lim - 1.3:
+                        col = mix(cl, (255, 255, 255), 0.15)
+                    p.put(i, j, p.jit(col, 7))
+        for (i, j) in ((cx - 1, 5), (cx, 5), (cx - 1, 6), (cx, 6)):
+            p.put(i, j, V["gold"] if (i + j) % 2 else V["flame_l"])
     return paint
 
 
@@ -664,7 +686,8 @@ def p_cloth_cut(p):
 
 def p_disc(p):
     """Face du disque ancien (48 x 48, 16 px par bloc, centre (24, 24)) : jante segmentee, gorge, couronne de
-    glyphes graves, anneau en relief, centre a croix etagee (incrustations turquoise ajoutees en lueurs)."""
+    cartouches a glyphes (un sur deux turquoise), anneau clair, anneau turquoise segmente, couronne interieure a
+    8 rayons et glyphes turquoise, anneau et coeur turquoise (les incrustations vives sont ajoutees en lueurs)."""
     w, h = p.w, p.h
     rng = p.rng
     cx = cy = 24.0
@@ -708,24 +731,33 @@ def p_disc(p):
                         g = (abs(u - 0.3) < 0.08 and 0.2 < v < 0.8) or (abs(u - 0.7) < 0.08 and 0.2 < v < 0.8) or \
                             (0.3 < u < 0.7 and abs(v - 0.2) < 0.1)
                     if g:
-                        c = V["mortar"]
+                        c = mix(V["turq_d"], V["turq"], 0.45) if k % 2 == 0 else V["mortar"]
                     elif v < 0.12 or u < 0.06:
                         c = V["stone_h"]
                     elif v > 0.88 or u > 0.94:
                         c = V["stone_d"]
             elif r >= 11:
                 c = V["mortar"]
-            elif r >= 8.6:                                    # anneau en relief
-                c = V["stone_l"] if y < 0 else mix(V["stone_l"], V["stone"], 0.5)
-                if r > 10.4:
-                    c = V["stone_d"]
-            else:                                             # centre : fond sombre (incrustations en lueur)
-                c = mix(V["stone_d"], V["turq_d"], 0.35)
-                if abs(x) < 1.2 or abs(y) < 1.2:
-                    c = V["stone_l"]
-                if 2.5 < r < 4.0:
-                    c = V["stone_l"]
-            p.put(i, j, p.jit(c, 6))
+            elif r >= 9.6:                                    # anneau clair (relief peint)
+                c = V["stone_h"] if y < -0.5 else (V["stone_l"] if r < 10.6 else V["stone_d"])
+            elif r >= 8.4:                                    # anneau turquoise en 16 segments
+                c = V["turq"] if (a % 22.5) > 3.5 else V["mortar"]
+            elif r >= 3.6:                                    # couronne interieure : rayons et glyphes turquoise
+                c = mix(V["stone_d"], V["turq_d"], 0.45)
+                am = a % 45
+                if am < 5.5 or am > 39.5:
+                    c = V["turq"]
+                elif 5.4 < r < 6.8 and 14 < am < 31:
+                    c = mix(V["turq"], V["turq_l"], 0.4)
+                elif r > 7.6:
+                    c = mix(V["stone_d"], V["turq_d"], 0.25)
+            elif r >= 2.3:
+                c = V["turq"]                                 # anneau turquoise central
+            elif r >= 1.5:
+                c = V["stone_l"]
+            else:
+                c = V["turq_l"]
+            p.put(i, j, p.jit(c, 5))
     _moss_spots(p, 0.4)
 
 
@@ -767,7 +799,8 @@ MATERIALS = {
     "grass_0": (16, 16, p_grass()), "grass_1": (16, 16, p_grass()), "grass_2": (16, 16, p_grass()),
     "flower_or": (16, 16, p_flower("or")), "flower_red": (16, 16, p_flower("red")), "flower_lil": (16, 16, p_flower("lil")),
     "bloom_or": (8, 8, p_bloom_top("or")), "bloom_red": (8, 8, p_bloom_top("red")), "bloom_lil": (8, 8, p_bloom_top("lil")),
-    "skull": (16, 16, p_skull_tile), "skull_face": (8, 8, p_skull_face), "bone": (16, 16, p_bone),
+    "skull": (16, 16, p_skull_tile), "skull_face": (6, 6, p_skull_face), "bone": (16, 16, p_bone),
+    "cloth_top": (16, 16, p_cloth_top), "skull_jaw": (6, 3, p_skull_jaw),
     "flesh": (16, 16, p_flesh), "tongue": (16, 16, p_tongue), "wax": (8, 16, p_wax), "bowl_in": (8, 8, p_bowl_in),
     "glow_flame": (8, 16, p_glow_flame), "glow_core": (8, 8, p_glow_core), "glow_turq": (16, 16, p_glow_turq),
     "glow_turq_l": (8, 8, p_glow_turq_l), "glow_eye": (5, 4, p_glow_eye),
@@ -781,6 +814,9 @@ SUBS = {}
 for _f in ("fern_frond", "palm_frond", "fern2_frond", "blue_frond"):
     SUBS[_f.replace("_frond", "_a")] = (_f, 0, 32, 16, 32)
     SUBS[_f.replace("_frond", "_b")] = (_f, 0, 0, 16, 32)
+    for _h, _y in (("a", 32), ("b", 0)):
+        SUBS[_f.replace("_frond", "_%sL" % _h)] = (_f, 0, _y, 8, 32)
+        SUBS[_f.replace("_frond", "_%sR" % _h)] = (_f, 8, _y, 8, 32)
 TILES = {k for k, (w, h, _p) in MATERIALS.items() if w == 64 and h == 64}
 CUT_MATS = {"fern_frond", "palm_frond", "fern2_frond", "blue_frond", "vine_0", "vine_1", "vine_2", "vine_3", "cloth_cut",
             "fringe_0", "fringe_1", "grass_0", "grass_1", "grass_2", "flower_or", "flower_red", "flower_lil", "bloom_or",
@@ -884,6 +920,40 @@ class Model(fd.Model):
         self._uid = 0
         self.colliders = []
         self._names = {}
+        self._group = None
+        self.group_rot = {}
+
+    def set_group(self, name):
+        """Groupe rigide courant : les boites creees ensuite lui appartiennent (resolues et cachees entre elles
+        seulement) ; group_rot[name] = [(R, pivot), ...] les tourne en bloc apres la resolution (apply_groups)."""
+        self._group = name
+
+    def apply_groups(self):
+        """Tourne chaque groupe rigide (transformations dans l'ordre) : les faces cachees restent cachees, les paires
+        deja ecartees le restent (mouvement rigide)."""
+        for b in self.boxes:
+            tr = self.group_rot.get(b.group)
+            if not tr or getattr(b, "keep_culled", None) is not None:
+                continue
+            c = (b.lo + b.hi) / 2
+            R = np.eye(3) if b.rot is None else b.rot
+            for Rg, pv in tr:
+                pv = np.array(pv, float)
+                c = pv + np.array(Rg) @ (c - pv)
+                R = np.array(Rg) @ R
+            dl = c - (b.lo + b.hi) / 2
+            b.keep_culled = set(b.culled)
+            b.lo, b.hi = b.lo + dl, b.hi + dl
+            b.rot = R
+            b.cover = False
+
+    def gpoint(self, group, p):
+        """Position d'un point du groupe apres sa rotation (pivot d'un os, point fx)."""
+        c = np.array(p, float)
+        for Rg, pv in self.group_rot.get(group, ()):
+            pv = np.array(pv, float)
+            c = pv + np.array(Rg) @ (c - pv)
+        return tuple(float(v) for v in c)
 
     def uniq(self, base):
         n = self._names.get(base, 0)
@@ -926,6 +996,7 @@ class Model(fd.Model):
             mat = {"all": mat}
         faces = {k: self._spec(mat.get(k, mat.get("all"))) for k in KEYS}
         b = fd.Box(bone, name, lo, hi, faces)
+        b.group = self._group
         b.rot = None if rot is None else np.array(rot, float)
         b.plane = None
         b.only = None
@@ -947,6 +1018,7 @@ class Model(fd.Model):
         faces = {kk: None for kk in KEYS}
         faces[key] = self._spec(mat)
         b = fd.Box(bone, name, lo2, hi2, faces)
+        b.group = self._group
         b.rot = None
         b.plane = k
         b.only = None
@@ -963,6 +1035,7 @@ class Model(fd.Model):
         faces = {kk: None for kk in KEYS}
         faces["+z"] = self._spec(mat)
         b = fd.Box(bone, name, c - np.array([w / 2, h / 2, 0.0]), c + np.array([w / 2, h / 2, 0.0]), faces)
+        b.group = self._group
         b.rot = np.array(R, float)
         b.plane = 2
         b.only = None
@@ -994,11 +1067,17 @@ class Model(fd.Model):
                 continue
             c, half = (b.lo + b.hi) / 2, (b.hi - b.lo) / 2
             corners = np.array([c + b.rot @ (half * np.array([sx, sy, sz])) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+            hidden = set(getattr(b, "keep_culled", None) or ())
             for k in range(3):
                 for j in range(3):
                     if abs(b.rot[k, j]) > 0.9999:
                         o = [q for q in range(3) if q != k]
                         for s in (1, -1):
+                            # seules les faces DESSINEES de la boite tournee sont des obstacles (pas les tranches
+                            # d'un plan, ni les faces cachees d'un groupe)
+                            lkey = ("+" if s * b.rot[k, j] > 0 else "-") + "xyz"[j]
+                            if b.faces[lkey] is None or lkey in hidden:
+                                continue
                             out.append((k, s, float(c[k] + s * half[j]), corners[:, o[0]].min(), corners[:, o[0]].max(),
                                         corners[:, o[1]].min(), corners[:, o[1]].max(), None, b.name))
         return out
@@ -1091,11 +1170,25 @@ class Model(fd.Model):
                 for fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d), ()):
                     if fb[7] is fa[7] or (same and rank[id(fb)] <= ia):
                         continue
-                    if abs(fa[2] - fb[2]) >= MIN_GAP - 1e-7:
+                    if abs(fa[2] - fb[2]) >= MIN_GAP + 1e-4:      # marge : 1/64 tout juste compte (groupes tournes)
                         continue
                     if min(fa[4], fb[4]) - max(fa[3], fb[3]) > 1e-6 and min(fa[6], fb[6]) - max(fa[5], fb[5]) > 1e-6:
                         out.append((fa, fb))
         return out
+
+    @staticmethod
+    def _count(fs, buckets, exclude):
+        n = 0
+        for fa in fs:
+            for d in (-1, 0, 1):
+                for fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d), ()):
+                    if fb[7] is exclude or abs(fa[2] - fb[2]) >= MIN_GAP + 1e-4:
+                        continue
+                    if fb[7] is not None and fa[7] is not None and fb[7].group != fa[7].group:
+                        continue
+                    if min(fa[4], fb[4]) - max(fa[3], fb[3]) > 1e-6 and min(fa[6], fb[6]) - max(fa[5], fb[5]) > 1e-6:
+                        n += 1
+        return n
 
     def resolve(self, fixed=(), passes=60, verbose=True):
         """Comme necrolib_c.resolve ; un PLAN en conflit se deplace en entier le long de sa normale."""
@@ -1106,6 +1199,7 @@ class Model(fd.Model):
             self._cull()
             mine = self.face_list()
             pairs = self._conflicts(mine, mine, same=True) + self._conflicts(mine, fixed)
+            pairs = [(a, b) for a, b in pairs if b[7] is None or a[7].group == b[7].group]
             if verbose:
                 print("  resolve passe %d: %d paires" % (it + 1, len(pairs)), flush=True)
             if not pairs:
@@ -1114,6 +1208,10 @@ class Model(fd.Model):
             buckets = {}
             for f in mine + fixed:
                 buckets.setdefault((f[0], int(math.floor(f[2] * 64))), []).append(f)
+            # contacts : TOUTES les faces (meme cachees) ; une face collee a une voisine ne recule jamais
+            allb = {}
+            for f in self.face_list(drawn_only=False) + fixed:
+                allb.setdefault((f[0], int(math.floor(f[2] * 64))), []).append(f)
             H = 1.0 / 64
             for fa, fb in pairs:
                 if id(fa[7]) in touched or (fb[7] is not None and id(fb[7]) in touched):
@@ -1127,8 +1225,9 @@ class Model(fd.Model):
                     contact = b.plane is None and any(
                         c[7] is not b and c[1] == -s and abs(c[2] - f[2]) < 1e-6
                         and min(f[4], c[4]) - max(f[3], c[3]) > 1e-6 and min(f[6], c[6]) - max(f[5], c[5]) > 1e-6
-                        for dd in (-1, 0, 1) for c in buckets.get((k, int(math.floor(f[2] * 64)) + dd), ()))
-                    for d in (1, -1, 1.5, -1.5, 2, -2, 3, -3, 4, -4):
+                        and (c[7] is None or c[7].plane is None)
+                        for dd in (-1, 0, 1) for c in allb.get((k, int(math.floor(f[2] * 64)) + dd), ()))
+                    for d in (1.125, -1.125, 1.5, -1.5, 2, -2, 3, -3, 4, -4):   # 1.125 : marge (rotations des groupes)
                         target = g[2] + d * H
                         if abs(target - f[2]) > 5 * H:
                             continue
@@ -1180,6 +1279,7 @@ class Model(fd.Model):
         for b in self.boxes:
             b.culled = set()
             if b.rot is not None:
+                b.culled = set(getattr(b, "keep_culled", None) or ())
                 continue
             for key in KEYS:
                 if b.faces[key] is None:
@@ -1193,7 +1293,7 @@ class Model(fd.Model):
                     for gy in range(int(math.floor(lo[1] * 2)), int(math.floor(hi[1] * 2)) + 1):
                         cands.extend(grid.get((gx, gy), ()))
                 for c in cands:
-                    if c is b:
+                    if c is b or c.group != b.group:
                         continue
                     if not all(c.lo[j] - e <= lo[j] and hi[j] <= c.hi[j] + e for j in range(3)):
                         continue
@@ -1310,17 +1410,25 @@ def _lowest(b):
     return min((c + b.rot @ (half * np.array([sx, sy, 0])))[1] for sx in (-1, 1) for sy in (-1, 1))
 
 
-def frond(m, bone, name, base, yaw, p1, p2, L1, L2, w, kind="fern", roll=0.0):
-    """Fronde en deux plans : base qui monte (pente p1), pointe qui retombe (pente p2). Renvoie la pointe."""
+def frond(m, bone, name, base, yaw, p1, p2, L1, L2, w, kind="fern", roll=0.0, v=True, vang=24.0):
+    """Fronde en deux troncons : base qui monte (pente p1), pointe qui retombe (pente p2). v : chaque troncon est
+    fait de DEUX demi-plans releves en V de part et d'autre du rachis (+-vang degres), la fronde a du volume sous
+    tous les angles. Renvoie la pointe."""
     base = np.array(base, float)
     d1 = _dir(yaw, p1)
-    c1 = base + d1 * L1 / 2
-    b1 = m.rplane(bone, m.uniq("cut_%s_a" % name), c1, frame_from(d1, roll), w, L1, kind + "_a")
     j = base + d1 * (L1 - P * 0.6)
     d2 = _dir(yaw, p2)
-    c2 = j + d2 * L2 / 2
-    b2 = m.rplane(bone, m.uniq("cut_%s_b" % name), c2, frame_from(d2, roll * 0.8), w * 0.92, L2, kind + "_b")
-    for b in (b1, b2):
+    out = []
+    for seg, (d, start, L, ww, rl) in enumerate(((d1, base, L1, w, roll), (d2, j, L2, w * 0.92, roll * 0.8))):
+        c = start + d * L / 2
+        h = "ab"[seg]
+        if not v:
+            out.append(m.rplane(bone, m.uniq("cut_%s_%s" % (name, h)), c, frame_from(d, rl), ww, L, "%s_%s" % (kind, h)))
+            continue
+        RL, RR = frame_from(d, rl - vang), frame_from(d, rl + vang)
+        out.append(m.rplane(bone, m.uniq("cut_%s_%sL" % (name, h)), c - RL[:, 0] * ww / 4, RL, ww / 2, L, "%s_%sL" % (kind, h)))
+        out.append(m.rplane(bone, m.uniq("cut_%s_%sR" % (name, h)), c + RR[:, 0] * ww / 4, RR, ww / 2, L, "%s_%sR" % (kind, h)))
+    for b in out:
         low = _lowest(b)
         if low < 0.004:
             b.lo[1] += 0.004 - low
@@ -1329,19 +1437,21 @@ def frond(m, bone, name, base, yaw, p1, p2, L1, L2, w, kind="fern", roll=0.0):
 
 
 def fern(m, bone, name, base, n, L, rng, kind="fern", pitch=(48, 72), droop=(10, 40), yaw0=None, spread=360.0,
-         w=0.42):
-    """Touffe de fougere : n frondes en deux plans, rayonnantes (spread degres autour de yaw0)."""
+         w=0.42, v=True):
+    """Touffe de fougere : n frondes en V (deux troncons), rayonnantes (spread degres autour de yaw0), longueurs
+    et largeurs variees (frondes du coeur plus courtes et plus droites)."""
     y0 = rng.uniform(0, 360) if yaw0 is None else yaw0
     for i in range(n):
         if spread >= 359:
             yaw = y0 + 360.0 * i / n + rng.uniform(-14, 14)
         else:
             yaw = y0 - spread / 2 + spread * (i + 0.5) / n + rng.uniform(-8, 8)
-        p1 = rng.uniform(*pitch)
-        p2 = p1 - rng.uniform(*droop) - 25
-        ll = L * rng.uniform(0.75, 1.05)
-        frond(m, bone, "%s_%d" % (name, i), base, yaw, p1, p2, ll * 0.52, ll * 0.5, w * rng.uniform(0.85, 1.1), kind,
-              roll=rng.uniform(-28, 28))
+        inner = i % 3 == 2
+        p1 = rng.uniform(*pitch) + (10 if inner else 0)
+        p2 = p1 - rng.uniform(*droop) - (12 if inner else 25)
+        ll = L * (rng.uniform(0.55, 0.75) if inner else rng.uniform(0.8, 1.08))
+        frond(m, bone, "%s_%d" % (name, i), base, yaw, min(p1, 86), p2, ll * 0.52, ll * 0.5, w * rng.uniform(0.85, 1.12),
+              kind, roll=rng.uniform(-20, 20), v=v)
 
 
 def palm(m, bone, name, base, h, rng, lean=(0.25, 0.0), n=7, L=1.1, kind="palm", trunk_w=0.22, p1=(18, 40),
@@ -1372,15 +1482,17 @@ def palm(m, bone, name, base, h, rng, lean=(0.25, 0.0), n=7, L=1.1, kind="palm",
     return top
 
 
-def tuft(m, bone, name, base, h, rng, mat=None, w=None, n=2):
-    """Touffe d'herbe : n plans verticaux croises (lacet aleatoire)."""
-    mat = mat or rng.choice(("grass_0", "grass_1", "grass_2"))
-    w = w or h * rng.uniform(1.0, 1.4)
+def tuft(m, bone, name, base, h, rng, mat=None, w=None, n=3):
+    """Touffe d'herbe : n plans verticaux croises (lacet aleatoire), hauteurs et largeurs variees."""
     y0 = rng.uniform(0, 180)
     x, y, z = base
     for i in range(n):
-        R = _ry(y0 + 180.0 * i / n + rng.uniform(-10, 10))
-        m.rplane(bone, m.uniq("cut_%s" % name), (x, y + h / 2 + 0.003, z), R, w, h, mat)
+        hh = h * rng.uniform(0.75, 1.15)
+        ww = w or hh * rng.uniform(1.0, 1.4)
+        mm = mat or rng.choice(("grass_0", "grass_1", "grass_2"))
+        R = _ry(y0 + 180.0 * i / n + rng.uniform(-12, 12))
+        m.rplane(bone, m.uniq("cut_%s" % name), (x + rng.uniform(-0.04, 0.04), y + hh / 2 + 0.003, z + rng.uniform(-0.04, 0.04)),
+                 R, ww, hh, mm)
 
 
 def flower(m, bone, name, base, h, rng, kind="or"):
@@ -1389,9 +1501,9 @@ def flower(m, bone, name, base, h, rng, kind="or"):
     y0 = rng.uniform(0, 90)
     for i in range(2):
         R = _ry(y0 + 90 * i + rng.uniform(-8, 8))
-        m.rplane(bone, m.uniq("cut_%s" % name), (x, y + h / 2 + 0.003, z), R, h, h, "flower_" + kind)
+        m.rplane(bone, m.uniq("cut_%s" % name), (x, y + h / 2 + 0.003, z), R, h * 1.05, h, "flower_" + kind)
     R = _ry(rng.uniform(0, 90)) @ _rx(-90 + rng.uniform(-14, 14))
-    m.rplane(bone, m.uniq("cut_%s_top" % name), (x, y + h * 0.66, z), R, h * 0.55, h * 0.55, "bloom_" + kind)
+    m.rplane(bone, m.uniq("cut_%s_top" % name), (x, y + h * 0.67, z), R, h * 0.68, h * 0.68, "bloom_" + kind)
 
 
 def vine_plane(m, bone, name, top, L, key="+z", w=0.5, mat=None, rng=None):
@@ -1569,7 +1681,8 @@ def rock_mass(m, bone, name, x0, x1, z0, z1, hfun, rng, cell=0.5, layers=(0.36, 
     return boxes, tops
 
 
-def arc_stones(m, bone, name, cx, cy, Ro, Roy, Ri, Riy, z0, z1, rng, h=0.25, piece=0.6, mat="rock", gap_top=None):
+def arc_stones(m, bone, name, cx, cy, Ro, Roy, Ri, Riy, z0, z1, rng, h=0.25, piece=0.6, mat="rock", gap_top=None,
+               jz=(0, 1, 2), jtop=(0, 0, 1)):
     """Arc en assises fines dont les bords suivent deux ellipses (exterieure Ro x Roy, intrados Ri x Riy), centre
     (cx, cy) ; renvoie les boites."""
     y, c = cy, 0
@@ -1584,9 +1697,9 @@ def arc_stones(m, bone, name, cx, cy, Ro, Roy, Ri, Riy, z0, z1, rng, h=0.25, pie
             n = max(1, int(round((x1 - x0) / piece)))
             cuts = [x0 + (x1 - x0) * k / n for k in range(n + 1)]
             for k in range(n):
-                jz0 = rng.choice((0, P, 2 * P))
-                jz1 = rng.choice((0, P, 2 * P))
-                top = y + hh + (P if (k + c) % 3 == 0 else 0)
+                jz0 = rng.choice(jz) * P
+                jz1 = rng.choice(jz) * P
+                top = y + hh + rng.choice(jtop) * P
                 mm = "rock_moss" if (c >= 3 and rng.random() < 0.5) else mat
                 arc.append(m.box(bone, m.uniq("%s_%d_%d_%d" % (name, c, si, k)), cx + cuts[k], y, z0 - jz0, cx + cuts[k + 1],
                                  top, z1 + jz1, mm))
@@ -1992,6 +2105,10 @@ def board(model, name, yaw=-32.0, pitch=24.0, label="", tag=""):
 def finish(m, light, required=(), sources=(), yaw=-32.0, pitch=24.0, icon_yaw=None, icon_pitch=None, write=True,
            verbose=False, label="", tag=""):
     m.resolve(verbose=verbose)
+    if m.group_rot:
+        m._cull()
+        m.apply_groups()
+        m.resolve(verbose=verbose)
     fix_holes(m)
     m._cull()
     for b in list(m.boxes):              # boites entierement cachees (plan noye dans la pierre...) : retirees

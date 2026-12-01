@@ -45,7 +45,7 @@ def build():
     jit = {}
 
     def att(z):
-        return 0.38 * smooth((z - 0.05) / 0.55) + 0.28 * smooth((-0.7 - z) / 0.55)
+        return 0.2 * smooth((z - 0.05) / 0.55) + 0.24 * smooth((-0.7 - z) / 0.55)
 
     def jt(*k):
         jit.setdefault(k, rng.choice((-0.12, -0.06, 0.0, 0.06, 0.12)))
@@ -63,8 +63,8 @@ def build():
     def tm(rg):
         return "rock_moss" if rg.random() < 0.35 else "rock_cap"
 
-    left, lt = jb.rock_mass(m, r, "massif_g", -2.26, -XO, Z0, Z1, hl, rng, cell=0.5, face_mat=dark, top_mat=tm)
-    right, rt = jb.rock_mass(m, r, "massif_d", XO, 2.14, Z0, Z1, hr, rng, cell=0.46, face_mat=dark, top_mat=tm)
+    left, lt = jb.rock_mass(m, r, "massif_g", -2.26, -XO, Z0, Z1, hl, rng, cell=0.56, face_mat=dark, top_mat=tm)
+    right, rt = jb.rock_mass(m, r, "massif_d", XO, 2.14, Z0, Z1, hr, rng, cell=0.52, face_mat=dark, top_mat=tm)
     vault, vt = jb.rock_mass(m, r, "voute", -1.3, 1.24, Z0, Z1 + 0.14, hv, rng, cell=0.508, y0=YV - 0.14,
                              layers=(0.42, 0.5), face_mat=dark, top_mat="rock_top")
     # coins arrondis de l'ouverture (au-dessus du gabarit de passage 1 x 2.12)
@@ -115,11 +115,11 @@ def build():
     jb.fern(m, d, "fougere_g", (-1.9, 0.02, 1.15), 6, 1.0, rng, pitch=(40, 66), w=0.46)
     jb.fern(m, d, "fougere_d", (2.25, 0.02, 0.9), 6, 0.85, rng, pitch=(42, 68), w=0.44, yaw0=60, spread=220)
     jb.fern(m, d, "fougere_dos", (1.2, 0.02, -1.45), 5, 0.8, rng, pitch=(40, 66), w=0.42, yaw0=180, spread=200)
-    jb.fern(m, d, "plante_bleue_g", (-1.55, 0.02, 1.5), 6, 0.6, rng, kind="blue", pitch=(28, 55), w=0.36)
-    jb.fern(m, d, "plante_bleue_d", (0.95, 0.02, 1.42), 6, 0.62, rng, kind="blue", pitch=(28, 55), w=0.36)
+    jb.fern(m, d, "plante_bleue_g", (-1.55, 0.02, 1.5), 7, 0.62, rng, kind="blue", pitch=(28, 55), w=0.4, v=False)
+    jb.fern(m, d, "plante_bleue_d", (0.95, 0.02, 1.42), 7, 0.64, rng, kind="blue", pitch=(28, 55), w=0.4, v=False)
     for i, (x, z, h) in enumerate(((-0.4, 1.05, 0.3), (0.3, 0.9, 0.26), (-0.9, 1.3, 0.3), (1.4, 1.35, 0.32), (2.4, 0.3, 0.3),
                                    (-2.6, 0.1, 0.32), (0.0, -0.2, 0.22), (-0.3, 0.4, 0.26), (0.5, -0.8, 0.24))):
-        jb.tuft(m, d, "herbe_%d" % i, (x, 0.0, z), h, rng)
+        jb.tuft(m, d, "herbe_%d" % i, (x, 0.0, z), h, rng, n=2 + i % 2)
     m.fx("fx_leaf_0", (-2.4, 1.9, 0.6))
     m.fx("fx_leaf_1", (0.0, 3.4, 0.2))
     m.collide((-2.26, 0.0, Z0, -XO, YV, Z1))

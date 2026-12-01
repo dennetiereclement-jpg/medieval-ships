@@ -1,0 +1,26 @@
+{
+ "model": "models/entity/necro_table_necromantique.bbmodel",
+ "texture": "textures/entity/necro_d_sang.png",
+ "decor": null,
+ "extent": [
+  -2.135,
+  0.0,
+  -0.805,
+  2.067,
+  1.97,
+  1.288
+ ],
+ "colliders": [
+  [
+   -1.5,
+   0.0,
+   -0.72,
+   1.5,
+   1.12,
+   0.72
+  ]
+ ],
+ "light": 7,
+ "variant": "sang",
+ "group": "d"
+}

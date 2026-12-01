@@ -12,7 +12,10 @@ Copie adaptee de tools/necro/necrolib_c.py (groupe C, 1.36.0) : meme repere, mem
       flicker_ + point fx_flame), crane 3D (skull), os epars (bone_piece), terre retournee irreguliere (ground),
       touffes (tuft) ;
     - le contrat d'animation 1.37 : os pulse_ / flicker_ (cubes glow*), points fx_ (rise smoke drip spore soul mist
-      bubble flame leaf insect glint).
+      bubble flame leaf insect glint) ;
+    - les petits objets TOURNES (os epars, cranes, cotes, cercueil incline : attribut grp) sont deplaces d'un bloc
+      par fix_planes (pas de 1/32) quand une de leurs faces frole une face parallele ; la lumiere cuite garde la
+      resolution des images etirees (faces gravees, cranes).
 
     import necrolib_e as ne
     m = ne.Model("necro_tombe_monumentale")
@@ -191,15 +194,15 @@ def _speckle(p, base, light, dark, pl=0.25, pd=0.25, cell=(2, 2), noise=5, mix_k
                 p.put(ii, jj, p.jit(mix(p.get(ii, jj), c, mix_k), noise))
 
 
-def p_stone(p, V, var, moss=0.0):
+def p_stone(p, V, var, moss=0.0, small=False):
     """Pierre tombale en blocs : rangees de 5-7 px, blocs de 6 a 12 px a ton propre, biseau (haut / gauche clairs,
     bas / droite sombres), joints fins, points sombres, eclats, fissures ; teinte legere de la variante."""
     rng = p.rng
     j = 0
     rows = []
     while j < p.h:
-        h = min(rng.choice((5, 6, 6, 7)), p.h - j)
-        if p.h - j - h < 4:
+        h = min(rng.choice((3, 4, 4, 5) if small else (5, 6, 6, 7)), p.h - j)
+        if p.h - j - h < (3 if small else 4):
             h = p.h - j
         rows.append((j, h))
         j += h
@@ -207,8 +210,8 @@ def p_stone(p, V, var, moss=0.0):
     for j0, h in rows:
         lens, tot = [], 0
         while tot < p.w:
-            L = min(rng.choice((6, 7, 8, 9, 10, 12)), p.w - tot)
-            if 0 < p.w - tot - L < 5:
+            L = min(rng.choice((4, 5, 6, 7, 8) if small else (6, 7, 8, 9, 10, 12)), p.w - tot)
+            if 0 < p.w - tot - L < (3 if small else 5):
                 L = p.w - tot
             lens.append(L)
             tot += L
@@ -559,6 +562,16 @@ def p_energy(sym=None, rising=True, tile=False):
     return paint
 
 
+def p_socket_glow(p, V, var):
+    """Fond d'orbite (cubes glow* : yeux qui pulsent) : noir violace au bord, lueur de la variante au centre."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            dd = math.hypot((i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h / 2) / (h / 2))
+            c = V["gw"] if dd < 0.25 else (V["gl"] if dd < 0.45 else (V["g"] if dd < 0.7 else shade(V["gd"], 0.45)))
+            p.put(i, j, p.jit(c, 4))
+
+
 def p_rune(p, V, var):
     """Rune lumineuse (os only_necrotique_* et marques des croix) : couleur magique, coeur clair."""
     w, h = p.w, p.h
@@ -657,6 +670,40 @@ def p_ornament(p, V, var):
                 if rng.random() < 0.12:
                     c = mix(c, V["gl"], 0.5)
                 p.put(i, j, p.jit(c, 5))
+
+
+def p_cut_tracery(p, V, var):
+    """Remplage gothique (cut_*) : pierre claire percee d'un trilobe a redents (alpha 0 dans les jours), le bas
+    ouvert sur la niche."""
+    glyph = ["################",
+             "################",
+             "#######..#######",
+             "######....######",
+             "######....######",
+             "###..##..##..###",
+             "##....#..#....##",
+             "##............##",
+             "###..........###",
+             "####........####",
+             "#####......#####",
+             "######....######",
+             "#.....#..#.....#",
+             "#..............#",
+             "................",
+             "................"]
+    _clear(p)
+    base = mix(V["bone"], V["stone_l"], 0.45)
+    for j, row in enumerate(glyph):
+        for i, ch in enumerate(row):
+            if ch == "#":
+                c = base
+                if j + 1 < 16 and glyph[j + 1][i] == ".":
+                    c = shade(base, 0.7)
+                elif i + 1 < 16 and row[i + 1] == ".":
+                    c = shade(base, 0.84)
+                elif j > 0 and glyph[j - 1][i] == ".":
+                    c = mix(base, (255, 250, 235), 0.25)
+                p.put(i, j, p.jit(c, 6))
 
 
 # ---- images decoupees (alpha 0 hors du dessin) : plans cut_* / glow_cut_*
@@ -763,7 +810,7 @@ MATERIALS = {
                                                               stone_l=mix(V["stone_l"], (255, 248, 240), 0.25),
                                                               stone_d=mix(V["stone_d"], V["stone"], 0.45),
                                                               mortar=mix(V["mortar"], V["stone_d"], 0.6)), v)),
-    "glow_rune": (16, 16, p_rune),
+    "glow_rune": (16, 16, p_rune), "glow_socket": (8, 8, p_socket_glow),
     "glow_fl_0": (8, 8, p_flame_k(0)), "glow_fl_1": (8, 8, p_flame_k(1)), "glow_fl_2": (8, 8, p_flame_k(2)),
     "glow_mfl_0": (8, 8, p_flame_k(0, True)), "glow_mfl_1": (8, 8, p_flame_k(1, True)),
     "glow_mfl_2": (8, 8, p_flame_k(2, True)),
@@ -771,10 +818,13 @@ MATERIALS = {
     "glow_ornament": (16, 16, p_ornament),
     "cut_grass": (16, 16, p_cut_grass("grass")), "cut_weed": (16, 16, p_cut_grass("weed")),
     "cut_dry": (16, 16, p_cut_grass("dry")), "cut_flower": (16, 16, p_cut_flower), "cut_spark": (16, 16, p_cut_spark),
-    "cut_vine": (16, 32, p_cut_vine),
+    "cut_vine": (16, 32, p_cut_vine), "cut_tracery": (16, 16, p_cut_tracery),
+    "stone_blanc": (64, 64, lambda p, V, v: p_slab(p, dict(V, stone=mix(V["stone_l"], (250, 240, 250), 0.3),
+                                                             stone_d=mix(V["stone"], V["stone_l"], 0.3)), v)),
     "stone_brun": (64, 64, lambda p, V, v: p_stone(p, dict(V, stone=mix(V["stone"], V["earth_l"], 0.42),
                                                              stone_l=mix(V["stone_l"], V["earth_l"], 0.3),
-                                                             stone_d=mix(V["stone_d"], V["earth_d"], 0.4)), v)),
+                                                             stone_d=mix(V["stone_d"], V["earth_d"], 0.4)), v,
+                                                   small=True)),
     "stone_sombre": (64, 64, lambda p, V, v: p_stone(p, dict(V, stone=mix(shade(V["stone"], 0.78), (70, 74, 110), 0.18),
                                                                stone_l=mix(shade(V["stone_l"], 0.82), (90, 96, 140), 0.15),
                                                                stone_d=shade(V["stone_d"], 0.8)), v)),
@@ -1330,9 +1380,7 @@ def vine_plane(m, name, x, ytop, z, length, width=0.22, axis="z", bone=None):
     'x' : devant une face laterale), du haut ytop vers le bas sur length."""
     bone = bone or m.detail
     c = (x, ytop - length / 2, z)
-    size = (width, length) if axis == "z" else (length, width)
-    if axis == "x":
-        size = (length, width)
+    if axis == "x":         # tailles le long de (y, z)
         return m.plane(bone, m.uniq("cut_" + name), "x", c, (length, width), "cut_vine")
     return m.plane(bone, m.uniq("cut_" + name), "z", c, (width, length), "cut_vine")
 
@@ -1417,7 +1465,7 @@ def arch_levels(w, ah, n):
 
 def tombstone(m, bone, name, cx, cz, w, h, d=0.3, base=0.16, rim=2 * P, recess=P, panel=None, levels=3,
               archh=None, mat="stone", rimmat="stone", basemat="stone_moss", broken=None, panel_bone=None,
-              plaque=None, base_pad=(0.1, 0.12)):
+              plaque=None, base_pad=(0.1, 0.12), capmat="stone_moss"):
     """Pierre tombale a arc, en blocs : socle bas, panneau central EN RETRAIT (recess) borde d'un cadre (montants
     de largeur rim, voute en escalier), plaque gravee / panneau lumineux dans le retrait.
     panel = None | "carved_skull" | "carved_cross" | "carved_fleur" (gravure dans la pierre) | "glow_sym_cross" /
@@ -1462,7 +1510,8 @@ def tombstone(m, bone, name, cx, cz, w, h, d=0.3, base=0.16, rim=2 * P, recess=P
                                        {"all": mat, "-y": None})
             out["arc_%d" % k] = out["arc_%dm" % k]
         else:
-            out["arc_%d" % k] = m.box(bone, m.uniq(name + "_arc_%d" % k), lx0, ya + a0, z0, lx1, ya + a1, z1, am)
+            cm = {"all": capmat, "-y": None} if k == len(lv) - 1 else am
+            out["arc_%d" % k] = m.box(bone, m.uniq(name + "_arc_%d" % k), lx0, ya + a0, z0, lx1, ya + a1, z1, cm)
     if panel:
         pw = (xi1 - xi0) - 2 * P
         ph0, ph1 = yb + 3 * P, ya + (lv[0][1] if lv and lv[0][2] - rim - P > 2.5 * P else 0) - 2 * P
@@ -1480,12 +1529,12 @@ def tombstone(m, bone, name, cx, cz, w, h, d=0.3, base=0.16, rim=2 * P, recess=P
 
 
 def cross(m, bone, name, cx, cz, h, post=0.3, arm=1.0, armh=0.3, arm_y=None, d=None, mat="stone", base=None,
-          basemat="stone_moss", moss_h=0.0):
+          basemat="stone_moss", moss_h=0.0, y0=0.0):
     """Croix de pierre : fut (post x d), bras (arm x armh) a arm_y (defaut : 72 % de la hauteur) ; base = liste de
     gradins [(demi_largeur, demi_profondeur, hauteur)] du bas vers le haut. Renvoie dict des boites."""
     d = d or post
     out = {}
-    y = 0.0
+    y = y0
     for k, (hx, hz, hh) in enumerate(base or ()):
         out["base_%d" % k] = m.box(bone, m.uniq("%s_base_%d" % (name, k)), cx - hx, y, cz - hz, cx + hx, y + hh, cz + hz,
                                    basemat if k == 0 else ("stone_moss" if k == 1 else "stone"))
@@ -1498,6 +1547,42 @@ def cross(m, bone, name, cx, cz, h, post=0.3, arm=1.0, armh=0.3, arm_y=None, d=N
     out["fut"] = m.box(bone, m.uniq(name + "_fut"), cx - post / 2, y, cz - d / 2, cx + post / 2, h, cz + d / 2, mat)
     out["bras"] = m.box(bone, m.uniq(name + "_bras"), cx - arm / 2, ay - armh / 2, cz - d / 2 + MIN_TH,
                         cx + arm / 2, ay + armh / 2, cz + d / 2 - MIN_TH, mat)
+    return out
+
+
+def skull_relief(m, bone, eyes_bone, name, cx, cy, z0, s, d=None, mat="stone_clair", sockets="glow"):
+    """Crane SCULPTE en leger relief 3D sur une face avant (plan z0) : front, voute, tempes, arete du nez,
+    pommettes, rangee de dents, machoire ; orbites CREUSES dont le fond est une lueur (os eyes_bone, cubes glow* :
+    yeux qui pulsent), cavite nasale sombre. cy = bas de la machoire, s = largeur. Renvoie les boites."""
+    d = d or max(2 * P, s * 0.16)
+    out = []
+
+    def B(nm, x0, x1, y0, y1, dz, mt=None, bn=None):
+        faces = mt if isinstance(mt, dict) else {"all": mt or mat, "-z": None}
+        out.append(m.box(bn or bone, m.uniq(name + "_" + nm), cx + x0 * s, cy + y0 * s, z0 - P / 4, cx + x1 * s,
+                         cy + y1 * s, z0 + dz, faces))
+    B("front", -0.5, 0.5, 0.62, 0.92, d)
+    B("voute", -0.4, 0.4, 0.92, 1.04, d * 0.8)
+    B("tempe_g", -0.5, -0.4, 0.3, 0.62, d)
+    B("tempe_d", 0.4, 0.5, 0.3, 0.62, d)
+    B("arete", -0.07, 0.07, 0.4, 0.62, d * 0.88)
+    B("pommette_g", -0.4, -0.07, 0.26, 0.42, d * 0.94)
+    B("pommette_d", 0.07, 0.4, 0.26, 0.42, d * 0.94)
+    B("dents", -0.3, 0.3, 0.1, 0.26, d * 0.72, {"all": mat, "+z": "teeth", "-z": None})
+    B("machoire", -0.26, 0.26, 0.0, 0.1, d * 0.58)
+    for sg, nm in ((-1, "g"), (1, "d")):
+        x0, x1 = sorted((sg * 0.07, sg * 0.4))
+        if sockets == "glow":       # orbites lumineuses (os pulse_)
+            m.box(eyes_bone, m.uniq("glow_%s_orbite_%s" % (name, nm)), cx + x0 * s, cy + 0.42 * s, z0 - P / 4,
+                  cx + x1 * s, cy + 0.62 * s, z0 + P / 4, {"all": "glow_socket", "-z": None})
+        else:                       # orbites sombres, arcade soucilleuse froncee
+            m.box(bone, m.uniq("%s_orbite_%s" % (name, nm)), cx + x0 * s, cy + 0.42 * s, z0 - P / 4, cx + x1 * s,
+                  cy + 0.62 * s, z0 + P / 4, {"all": "void", "-z": None})
+            xa, xb = sorted((sg * 0.07, sg * 0.24))
+            m.box(bone, m.uniq("%s_sourcil_%s" % (name, nm)), cx + xa * s, cy + 0.56 * s, z0 - P / 4, cx + xb * s,
+                  cy + 0.62 * s, z0 + d * 0.8, {"all": mat, "-z": None})
+    m.box(bone, m.uniq(name + "_nez"), cx - 0.07 * s, cy + 0.26 * s, z0 - P / 4, cx + 0.07 * s, cy + 0.4 * s, z0 + P / 4,
+          {"all": "void", "-z": None})
     return out
 
 
@@ -1739,6 +1824,8 @@ def bake(m, sources, threshold=0.05, verbose=True):
             (ua, us), (va, vs) = UVAX[key]
             wu, hv = (b.hi[ua] - b.lo[ua]) * 16, (b.hi[va] - b.lo[va]) * 16
             W, H = int(math.ceil(wu - 1e-6)), int(math.ceil(hv - 1e-6))
+            if spec[1] == "stretch":       # image etiree : la pastille garde la resolution de l'image
+                W, H = MATERIALS[spec[0]][0], MATERIALS[spec[0]][1]
             if W < 1 or H < 1 or W > 96 or H > 64:
                 continue
             pts = _face_points(b, key, np.linspace(0.5, W - 0.5, min(W, 5)), np.linspace(0.5, H - 0.5, min(H, 5)))
@@ -1772,14 +1859,17 @@ def bake(m, sources, threshold=0.05, verbose=True):
             mat, mode = b.faces[key]
             U, Vv, RW, RH = A.regions[mat]
             ii, jj = np.meshgrid(np.arange(W) + 0.5, np.arange(H) + 0.5)
-            pts = _face_points(b, key, ii.ravel(), jj.ravel())
+            if mode == "stretch":          # texels de l'image -> points de la face
+                pts = _face_points(b, key, (ii * (wu / W)).ravel(), (jj * (hv / H)).ravel())
+            else:
+                pts = _face_points(b, key, ii.ravel(), jj.ravel())
             (ua, us), (va, vs) = UVAX[key]
             if mode == "tile":
                 tu = np.floor((us * pts[:, ua] * 16) % RW).astype(int) % RW
                 tv = np.floor((vs * pts[:, va] * 16) % RH).astype(int) % RH
             else:
-                tu = np.clip(np.floor(np.minimum(ii.ravel() / wu, 0.999) * RW), 0, RW - 1).astype(int)
-                tv = np.clip(np.floor(np.minimum(jj.ravel() / hv, 0.999) * RH), 0, RH - 1).astype(int)
+                tu = np.clip(np.floor(ii.ravel()), 0, RW - 1).astype(int)
+                tv = np.clip(np.floor(jj.ravel()), 0, RH - 1).astype(int)
             base = A.base[v][Vv + tv, U + tu, :3].astype(float)
             k, s = fd._axis(key)
             n = np.zeros(3)
@@ -1789,7 +1879,7 @@ def bake(m, sources, threshold=0.05, verbose=True):
             arr[py:py + H, px:px + W, :3] = np.clip(col, 0, 255).reshape(H, W, 3).astype(np.uint8)
             arr[py:py + H, px:px + W, 3] = 255
     for b, key, W, H, wu, hv, px, py in placed:
-        b.faces[key] = ((px, py, wu, hv), "@")
+        b.faces[key] = ((px, py, W if b.faces[key][1] == "stretch" else wu, H if b.faces[key][1] == "stretch" else hv), "@")
     if verbose:
         print("  lumiere cuite: %d faces eclairees (%d candidates)" % (len(placed), len(cands)))
     return len(placed)
@@ -1849,6 +1939,16 @@ def icon_png(model, tex, path, yaw=-28.0, pitch=22.0, variant=None, focus=None):
         cm = dict(eye=tuple(c + d * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])),
                   target=tuple(c), fov=24)
     im = np.asarray(render(model, tex, S, S, bg=key, variant=variant, hide_detail=True, **cm)).astype(float)
+    # masque des faces lumineuses (glow*, hors plans decoupes) : elles l'emportent dans l'icone (couleur de la variante)
+    mq = []
+    for f in faces_variant(model, variant):
+        if "detail" in f["chain"]:
+            continue
+        cut = DA.is_cut(f["el"])
+        t = 2.5 if cut else (1.5 if f["glow"] else 0.5)
+        mq.append((f["corners"], [(t, 0.5)] * 4, True, 0))
+    mtex = np.array([[[0, 0, 0, 255], [255, 255, 255, 255], [0, 0, 0, 0]]], float)
+    gm = np.asarray(DL.render(mq, mtex, S, S, cm["eye"], cm["target"], fov=cm["fov"], bg=(0, 0, 0)))[..., 0] > 127
     cov = ~np.all(im == key, axis=2)
     ys, xs = np.where(cov)
     out = np.zeros((16, 16, 4), np.uint8)
@@ -1867,7 +1967,13 @@ def icon_png(model, tex, path, yaw=-28.0, pitch=22.0, variant=None, focus=None):
                 b0, b1 = int(s0y + j * blk), int(s0y + (j + 1) * blk)
                 a0, b0 = max(0, a0), max(0, b0)
                 sub = im[b0:max(b0 + 1, b1), a0:max(a0 + 1, a1)].reshape(-1, 3)
+                gsub = gm[b0:max(b0 + 1, b1), a0:max(a0 + 1, a1)].reshape(-1)
                 cv = ~np.all(sub == key, axis=1)
+                if cv.size and gsub.mean() >= 0.12:          # flamme, symbole ou rune lumineux : sa couleur
+                    c = sub[gsub].mean(0)
+                    out[j, i, :3] = np.clip((c - c.mean()) * 1.35 + c.mean() * 1.12 + 10, 0, 255).astype(np.uint8)
+                    out[j, i, 3] = 255
+                    continue
                 if cv.size and cv.mean() >= 0.4:
                     col = sub[cv]
                     lum = col.sum(1)
@@ -1878,6 +1984,8 @@ def icon_png(model, tex, path, yaw=-28.0, pitch=22.0, variant=None, focus=None):
                     out[j, i, 3] = 255
     a = out[..., 3] > 0
     edge = a & ~(np.pad(a, 1)[2:, 1:-1] & np.pad(a, 1)[:-2, 1:-1] & np.pad(a, 1)[1:-1, 2:] & np.pad(a, 1)[1:-1, :-2])
+    sat = out[..., :3].max(2).astype(int) - out[..., :3].min(2).astype(int)
+    edge &= sat < 90
     out[edge, :3] = (out[edge, :3] * 0.62).astype(np.uint8)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.fromarray(out, "RGBA").save(path)

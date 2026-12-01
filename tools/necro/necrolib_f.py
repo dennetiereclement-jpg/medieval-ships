@@ -249,13 +249,18 @@ def p_block(kind="", k=1.0):
         else:
             base, lt, dk = V["stone"], V["stone_l"], V["stone_d"]
         base = shade(base, k)
-        p.cells(base, lt, dk, 2, 2, 7, 0.1, 0.1)
+        p.cells(base, lt, dk, 2, 2, 11, 0.2, 0.22)
+        for j in range(h):                       # degrade : arete haute-gauche claire, bas-droite dans l'ombre
+            for i in range(w):
+                p.put(i, j, shade(p.get(i, j), 1.1 - 0.22 * (i + j) / (w + h - 2)))
         for i in range(w):
-            p.put(i, 0, mix(lt, (255, 255, 255), 0.08))
+            p.put(i, 0, mix(lt, (255, 255, 255), 0.14))
+            p.put(i, 1, mix(p.get(i, 1), lt, 0.45))
             p.put(i, h - 1, V["mortar"])
-            p.put(i, h - 2, mix(p.get(i, h - 2), dk, 0.5))
+            p.put(i, h - 2, mix(p.get(i, h - 2), dk, 0.6))
         for j in range(h):
-            p.put(0, j, lt)
+            p.put(0, j, mix(lt, (255, 255, 255), 0.06))
+            p.put(w - 2, j, mix(p.get(w - 2, j), dk, 0.4))
             p.put(w - 1, j, dk)
         rng = p.rng
         i, j = rng.randrange(3, w - 3), 1
@@ -424,6 +429,21 @@ def p_flow(p, V, var):
         p.put(rng.randrange(p.w), rng.randrange(p.h), mix(V["fl_l"], (255, 255, 255), 0.35))
 
 
+def p_glow_flow(p, V, var):
+    """Coulee LUMINEUSE (sang, energie, poison, givre qui luit) : filets verticaux clairs."""
+    rng = p.rng
+    for i in range(p.w):
+        ph = rng.uniform(0, 6.28)
+        for j in range(p.h):
+            s_ = math.sin(j * 0.4 + ph) + 0.6 * math.sin(i * 1.7 + ph)
+            c = V["g"] if s_ < 0.5 else V["gl"]
+            if s_ < -1.0:
+                c = mix(V["g"], V["gd"], 0.5)
+            p.put(i, j, p.jit(c, 5))
+    for _ in range(p.w // 2):
+        p.put(rng.randrange(p.w), rng.randrange(p.h), V["gw"])
+
+
 def p_wax(p, V, var):
     """Cire de bougie (image etiree) : corps, coulures plus claires depuis le haut, bas assombri."""
     w, h = p.w, p.h
@@ -552,18 +572,41 @@ def p_cut_grass(seed_shift=0, tall=False):
     return paint
 
 
-def p_cut_moss_hang(p, V, var):
-    """Mousse / lierre qui pend (PLAN decoupe) : rideau dechiquete vert, brins de longueurs variees."""
+def _ivy(p, V, seed, density, top_band):
     _clear(p)
-    rng = random.Random(91)
+    rng = random.Random(seed)
     w, h = p.w, p.h
-    for i in range(w):
-        L = rng.randint(h // 4, h) if rng.random() < 0.7 else rng.randint(2, h // 3)
-        for j in range(L):
-            c = V["moss_l"] if j < 2 else (V["moss"] if j < L - 2 else V["moss_d"])
-            if rng.random() < 0.12:
-                c = V["grass_l"]
-            p.put(i, j, p.jit(c, 7))
+    for j in range(top_band):                       # bourrelet de mousse en haut
+        for i in range(w):
+            if j < top_band - 1 or rng.random() < 0.6:
+                p.put(i, j, p.jit(V["moss_l"] if j == 0 else V["moss"], 8))
+    n = max(2, int(w * density))
+    for k in range(n):                               # brins qui ondulent, feuilles en grappes
+        x = (k + rng.uniform(0.1, 0.9)) * w / n
+        L = rng.randint(h // 3, h - 1)
+        ph = rng.uniform(0, 6.3)
+        for j in range(top_band, L):
+            xx = int(x + 1.2 * math.sin(j * 0.45 + ph))
+            p.put(xx, j, p.jit(V["moss"] if j % 3 else V["moss_d"], 6))
+            if rng.random() < 0.55:
+                p.put(xx + 1, j, p.jit(V["moss_l"] if j % 2 else V["moss"], 6))
+            if rng.random() < 0.5:
+                side = rng.choice((-1, 1))
+                c = V["grass_l"] if rng.random() < 0.3 else V["moss_l"]
+                p.put(xx + side, j, p.jit(c, 8))
+                if rng.random() < 0.5:
+                    p.put(xx + side, j + 1, p.jit(V["moss"], 6))
+        p.put(int(x + 1.2 * math.sin(L * 0.45 + ph)), L, p.jit(V["moss_l"], 6))
+
+
+def p_cut_moss_hang(p, V, var):
+    """Mousse / lierre qui pend (PLAN decoupe) : bourrelet de mousse, brins ondulants garnis de feuilles."""
+    _ivy(p, V, 91, 0.6, 3)
+
+
+def p_cut_ivy(p, V, var):
+    """Longs brins de lierre (PLAN decoupe, 16 x 64) : coulees de mousse sur les flancs."""
+    _ivy(p, V, 57, 0.55, 2)
 
 
 # --------------- runes du cercle rituel (PLANS decoupes, peints a 16 px par bloc)
@@ -571,17 +614,20 @@ CERCLE_R = 2.0           # rayon du plan de runes fixe (blocs) ; 64 x 64 px
 ANNEAU_R = 1.0           # rayon du plan de runes tournant ; 32 x 32 px
 
 
+BRECHE = (108.0, 172.0)   # secteur (degres, depuis +x vers +z : avant gauche) ou le rebord du cercle est tombe
+
+
 def cercle_floor(x, z):
-    """Le sol du cercle existe-t-il en (x, z) ? (disque de rayon 2.05 entame a l'avant gauche : cercle BRISE).
+    """Le sol du cercle existe-t-il en (x, z) ? (disque de rayon 1.95 entame a l'avant gauche : cercle BRISE).
     Utilise par le generateur (dalles) ET par le peintre des runes (decoupe du plan) : memes bords."""
     r = math.hypot(x, z)
-    if r > 2.06:
+    if r > 1.95:
         return False
-    # breche avant gauche : bord en escalier par cellules de 1/4 de bloc
+    # breche avant gauche : bord casse en escalier par cellules de 1/4 de bloc
     cx, cz = math.floor(x * 4) / 4 + 0.125, math.floor(z * 4) / 4 + 0.125
-    if cx < -0.55 and cz > 0.55 and (math.hypot(cx, cz) > 1.32 + 0.18 * math.sin(cx * 7.0 + cz * 3.0)):
-        return False
-    if cx < -1.3 and cz > 0.2 and math.hypot(cx, cz) > 1.7:
+    a = math.degrees(math.atan2(cz, cx))
+    rc = math.hypot(cx, cz)
+    if BRECHE[0] < a < BRECHE[1] and rc > 1.26 + 0.2 * math.sin(a * 0.19 + rc * 5.0) + 0.12 * math.sin(a * 0.07):
         return False
     return True
 
@@ -597,8 +643,8 @@ def _glyph(p, ci, cj, k, col):
 
 
 def p_cercle(p, V, var):
-    """Runes fixes du cercle (plan de 4 x 4 blocs, 64 px) : anneau exterieur epais, anneau interieur de la bande,
-    rayons, anneau moyen, points et runes espaces ; decoupe a la breche du sol (cercle_floor)."""
+    """Runes FIXES du cercle (plan de 4 x 4 blocs, 64 px) : cercles concentriques et huit RAYONS continus du centre a
+    l'anneau exterieur, runes et points dans la bande exterieure ; decoupe a la breche du sol (cercle_floor)."""
     _clear(p)
     w = p.w
     R = CERCLE_R
@@ -615,71 +661,47 @@ def p_cercle(p, V, var):
             r = math.hypot(x, z)
             a = math.atan2(z, x)
             c = None
-            if abs(r - 1.7) < 0.07:
-                c = mid if abs(r - 1.7) < 0.035 else dim
-            elif abs(r - 1.36) < 0.035:
-                c = dim
-            elif abs(r - 1.0) < 0.06:
-                c = mid if abs(r - 1.0) < 0.03 else dim
-            elif 1.0 < r < 1.7:
+            if abs(r - 1.68) < 0.065:
+                c = mid if abs(r - 1.68) < 0.035 else dim
+            elif abs(r - 1.2) < 0.045 or abs(r - 0.92) < 0.035 or abs(r - 0.56) < 0.035:
+                c = mid
+            elif abs(r - 0.25) < 0.035 or r < 0.07:
+                c = hot
+            elif 0.07 < r < 1.68:
                 for s_ in range(8):
                     da = (a - s_ * math.pi / 4 + math.pi) % (2 * math.pi) - math.pi
-                    if abs(da * r) < 0.05:
-                        c = mid
+                    if abs(da * r) < 0.045:
+                        c = mid if r > 0.3 else hot
             if c is not None:
                 p.put(i, j, p.jit(c, 6))
-    for s_ in range(8):                     # runes espacees dans la bande exterieure
+    for s_ in range(8):                     # runes au milieu des secteurs de la bande exterieure
         a = (s_ + 0.5) * 2 * math.pi / 8
-        x, z = 1.53 * math.cos(a), 1.53 * math.sin(a)
+        x, z = 1.44 * math.cos(a), 1.44 * math.sin(a)
         if cercle_floor(x, z):
             _glyph(p, *px(x, z), s_, hot)
-    for s_ in range(16):                    # points
-        a = (s_ + 0.25) * 2 * math.pi / 16
-        for rr in (1.18, 1.53):
-            if rr == 1.53 and s_ % 2 == 0:
-                continue
+    for s_ in range(16):                    # points de part et d'autre des runes, et sur le cercle interieur
+        a = (s_ + 0.5) * 2 * math.pi / 16 + (0.18 if s_ % 2 else -0.18)
+        for rr in (1.44, 0.4):
             x, z = rr * math.cos(a), rr * math.sin(a)
-            if cercle_floor(x, z):
+            if cercle_floor(x, z) and (rr > 1 or s_ % 2):
                 p.put(*px(x, z), hot)
 
 
 def p_anneau(p, V, var):
-    """Sceau interieur TOURNANT (plan de 2 x 2 blocs, 32 px) : anneau, runes, etoile a 8 branches, coeur."""
+    """Anneau de runes TOURNANT (plan de 2 x 2 blocs, 32 px) : seulement des runes et des points dans la bande
+    0.6 - 0.9 (les cercles et les rayons restent fixes, sur le plan p_cercle)."""
     _clear(p)
     w = p.w
     R = ANNEAU_R
-    hot, mid, dim = mix(V["gl"], V["gw"], 0.45), V["gl"], V["g"]
+    hot, mid = mix(V["gl"], V["gw"], 0.5), V["gl"]
 
     def px(x, z):
         return int((R - x) * w / (2 * R)), int((R - z) * w / (2 * R))
-    for j in range(w):
-        for i in range(w):
-            x = R - (i + 0.5) * (2 * R) / w
-            z = R - (j + 0.5) * (2 * R) / w
-            r = math.hypot(x, z)
-            a = math.atan2(z, x)
-            c = None
-            if abs(r - 0.86) < 0.045:
-                c = mid
-            elif abs(r - 0.48) < 0.04:
-                c = dim
-            elif r < 0.07:
-                c = V["gw"]
-            elif abs(r - 0.2) < 0.04:
-                c = hot
-            elif 0.22 < r < 0.84:
-                for s_ in range(8):
-                    da = (a - s_ * math.pi / 4 + math.pi) % (2 * math.pi) - math.pi
-                    if abs(da * r) < 0.035:
-                        c = mid if r < 0.48 else dim
-            if c is not None:
-                p.put(i, j, p.jit(c, 5))
-    for s_ in range(8):
-        a = (s_ + 0.5) * 2 * math.pi / 8
-        _glyph(p, *px(0.67 * math.cos(a), 0.67 * math.sin(a)), s_ + 3, mid if s_ % 2 else hot)
-    for s_ in range(8):
-        a = (s_ + 0.5) * 2 * math.pi / 8
-        p.put(*px(0.34 * math.cos(a), 0.34 * math.sin(a)), hot)
+    for s_ in range(10):
+        a = (s_ + 0.5) * 2 * math.pi / 10
+        _glyph(p, *px(0.74 * math.cos(a), 0.74 * math.sin(a)), s_ + 2, hot if s_ % 2 else mid)
+        a2 = (s_ + 1.0) * 2 * math.pi / 10
+        p.put(*px(0.74 * math.cos(a2), 0.74 * math.sin(a2)), hot)
 
 
 # (nom: largeur, hauteur, peintre) - largeur 64 = tuile au monde, sinon image etiree (STRETCH : etirees meme a 64)
@@ -688,7 +710,7 @@ MATERIALS = {
     "moss": (64, 64, p_moss), "dirt": (64, 64, p_dirt), "iron": (64, 64, p_iron), "cloth": (64, 64, p_cloth),
     "flow": (64, 64, p_flow), "glow_liquid": (64, 64, p_liquid), "frost": (64, 64, p_frost),
     "glow_cut_cercle": (64, 64, p_cercle), "glow_cut_anneau": (32, 32, p_anneau),
-    "cut_moss_hang": (16, 32, p_cut_moss_hang), "cut_grass": (16, 16, p_cut_grass(0)),
+    "cut_moss_hang": (16, 32, p_cut_moss_hang), "cut_ivy": (16, 64, p_cut_ivy), "glow_flow": (32, 32, p_glow_flow), "cut_grass": (16, 16, p_cut_grass(0)),
     "cut_grass_b": (16, 16, p_cut_grass(5, True)),
     "block": (16, 16, p_block("")), "block_moss": (16, 16, p_block("moss")), "block_violet": (16, 16, p_block("violet")),
     "block_light": (16, 16, p_block("light")), "block_dark": (16, 16, p_block("dark")),
@@ -1279,6 +1301,14 @@ def moss_hang(m, name, x, y, z, w, h, axis="z", sgn=1, bone=None):
     return m.plane(bone, "cut_" + name, (x + sgn * MIN_TH, y - h / 2, z), (h, w), "cut_moss_hang", axis="x")
 
 
+def ivy(m, name, x, y, z, w, h, axis="z", sgn=1, bone=None, off=MIN_TH, mat="cut_ivy"):
+    """Coulee de lierre / mousse (PLAN decoupe vertical) qui pend depuis (x, y, z) sur une face, decollee de `off`."""
+    bone = bone or m.detail
+    if axis == "z":
+        return m.plane(bone, "cut_" + name, (x, y - h / 2, z + sgn * off), (w, h), mat, axis="z")
+    return m.plane(bone, "cut_" + name, (x + sgn * off, y - h / 2, z), (h, w), mat, axis="x")
+
+
 def crust(m, bone, name, b, mat="moss", th=P, cover=1.0, rng=None):
     """Croute (mousse, givre) posee sur le dessus de la boite b, debordant de 1/2 px."""
     sx, sz = (b.hi[0] - b.lo[0]) * cover, (b.hi[2] - b.lo[2]) * cover
@@ -1332,13 +1362,14 @@ def candle(m, name, x, y, z, w=0.22, h=0.4, n=0, flame=0.22, drips=True):
               z + w / 2 + 1.5 * P, "wax")
     m.box(m.root, "%s_meche" % name, x - P / 2, y + h, z - P / 2, x + P / 2, y + h + 1.5 * P, z + P / 2, "wick")
     fb = m.bone("flicker_%d" % n, pivot=(x, y + h + P, z))
-    fw = 3 * P if w >= 0.2 else 2.5 * P
+    fw = 4 * P if w >= 0.3 else (3 * P if w >= 0.2 else 2.5 * P)
     y0 = y + h + P
-    m.box(fb, "glow_%s_flamme_0" % name, x - fw / 2, y0, z - fw / 2, x + fw / 2, y0 + flame * 0.42, z + fw / 2, "glow_fl_0")
-    m.box(fb, "glow_%s_flamme_1" % name, x - fw / 2 + P / 2, y0 + flame * 0.26, z - fw / 2 + P / 2, x + fw / 2 - P / 2,
-          y0 + flame * 0.74, z + fw / 2 - P / 2, "glow_fl_1")
-    m.box(fb, "glow_%s_flamme_2" % name, x - P / 2, y0 + flame * 0.62, z - P / 2, x + P / 2, y0 + flame, z + P / 2,
-          "glow_fl_2")
+    m.box(fb, "glow_%s_flamme_0" % name, x - fw / 2, y0, z - fw / 2, x + fw / 2, y0 + flame * 0.34, z + fw / 2, "glow_fl_0")
+    m.box(fb, "glow_%s_flamme_1" % name, x - fw / 2 + P / 2, y0 + flame * 0.2, z - fw / 2 + P / 2, x + fw / 2 - P / 2,
+          y0 + flame * 0.78, z + fw / 2 - P / 2, "glow_fl_1")
+    lean = P / 4 if fw >= 3.5 * P else 0.0
+    m.box(fb, "glow_%s_flamme_2" % name, x - P / 2 + lean, y0 + flame * 0.64, z - P / 2, x + P / 2 + lean, y0 + flame,
+          z + P / 2, "glow_fl_2")
     top = (x, y + h + P + flame + 0.06, z)
     m.fx("fx_flame_%d" % n, top)
     return wax, top
@@ -1404,10 +1435,11 @@ def _face_points(b, key, ii, jj):
     return P_
 
 
-def bake(m, sources, threshold=0.05, verbose=True, flame_tint=False):
+def bake(m, sources, threshold=0.05, verbose=True, flame_tint=False, tint=None, ao=0.0):
     """Faux eclairage cuit : chaque face (non lumineuse, non tournee, hors detail / only_* / plans / decoupes) que les
     sources eclairent recoit sa propre pastille dans la zone de la decoration, peinte pour chaque variante = son
-    materiau + le reflet de la couleur magique de la variante (flame_tint : couleur des flammes)."""
+    materiau + le reflet de la couleur magique de la variante (flame_tint / tint="flame" : couleur des flammes,
+    tint="cloth" : couleur du tissu) ; ao > 0 : les faces peintes s'assombrissent vers le sol (pierre moins plate)."""
     A = m.atlas
     A.reset_zone(m.name)
     zx, zy = ZONES[m.name]
@@ -1451,7 +1483,12 @@ def bake(m, sources, threshold=0.05, verbose=True, flame_tint=False):
     for v in VARIANTS:
         arr = A.arr[v]
         V = PAL[v]
-        glowc = np.array(mix(V["fm"], V["ft"], 0.4) if flame_tint else mix(V["g"], V["gl"], 0.3), float)
+        if flame_tint or tint == "flame":
+            glowc = np.array(mix(V["fm"], V["ft"], 0.4), float)
+        elif tint == "cloth":
+            glowc = np.array(mix(V["cl"], V["cl_l"], 0.5), float)
+        else:
+            glowc = np.array(mix(V["g"], V["gl"], 0.3), float)
         for b, key, W, H, wu, hv, px, py in placed:
             mat, mode = b.faces[key]
             U, Vv, RW, RH = A.regions[mat]
@@ -1471,6 +1508,8 @@ def bake(m, sources, threshold=0.05, verbose=True, flame_tint=False):
             f = _light(pts, n, sources)[:, None]
             f = f ** 0.8
             col = base * (1 - 0.45 * f) + glowc * (0.85 * f)
+            if ao:
+                col = col * (1 - ao * np.clip(1 - pts[:, 1:2] / 1.4, 0, 1))
             arr[py:py + H, px:px + W, :3] = np.clip(col, 0, 255).reshape(H, W, 3).astype(np.uint8)
             arr[py:py + H, px:px + W, 3] = 255
     for b, key, W, H, wu, hv, px, py in placed:
@@ -1528,8 +1567,10 @@ def render(model, tex, W, H, eye, target, fov=30, ortho=None, bg=(26, 24, 30), v
 
 
 def cam(model, yaw=-32.0, pitch=24.0, dist=None, fov=26.0, cy=None):
-    """Camera 3/4 de la reference (de face, un peu de gauche, plongeante) cadrant le modele."""
-    pts = np.vstack([f["corners"] for f in DA.faces_of(model)])
+    """Camera 3/4 de la reference (de face, un peu de gauche, plongeante) cadrant le modele (hors os detail :
+    herbes, mousse)."""
+    fs = [f for f in DA.faces_of(model) if "detail" not in f["chain"]] or DA.faces_of(model)
+    pts = np.vstack([f["corners"] for f in fs])
     lo, hi = pts.min(0), pts.max(0)
     c = (lo + hi) / 2
     if cy is not None:
@@ -1829,12 +1870,12 @@ def board(model, name, yaw=-32.0, pitch=24.0, label="", tag=""):
 
 # ---------------------------------------------------------------- finition : resolve, lumiere, export, descripteurs, icones, audit
 def finish(m, light, required=(), sources=(), yaw=-32.0, pitch=24.0, icon_yaw=None, icon_pitch=None, write=True,
-           verbose=False, label="", flame_tint=False, tag=""):
+           verbose=False, label="", flame_tint=False, tag="", tint=None, ao=0.0):
     m.resolve(verbose=verbose)
     fix_holes(m)
     A = m.atlas
     if sources:
-        bake(m, list(sources), flame_tint=flame_tint)
+        bake(m, list(sources), flame_tint=flame_tint, tint=tint, ao=ao)
     pngs = A.save(m.name if write else None)
     model = m.to_json(pngs["necrotique"])
     if write:

@@ -57,15 +57,18 @@ def build():
     for j, (a, b) in enumerate(((-1.06, -0.3), (-0.3, 0.42), (0.42, 1.06))):
         m.box(r, "dalle_%d" % j, a, 0.85, -0.5 - (j % 2) * P, b, 1.0 - (j == 2) * P / 2, 0.7, "carved")
     m.box(r, "mousse_dalle", 0.6, 1.0 - P / 2, -0.46, 1.02, 1.0 + P / 2, 0.1, "moss")
-    # tissu rouge : dessus (boite fine) et pan avant dechire (plan)
-    m.box(r, "tissu_dessus", -0.44, 1.0, -0.3, 0.6, 1.0 + P * 0.6, 0.745, "cloth")
-    m.plane(r, "cut_tissu_pan", (-0.44, 0.2, 0.7 + 2.0 / 64), (0.6, 1.0, 0.7 + 2.0 / 64), "+z", "cloth_cut")
-    # crane et bol
-    m.box(r, "crane", -0.66, 1.0, 0.02, -0.34, 1.27, 0.34, {"all": "skull", "+z": "skull_face"})
-    m.box(r, "machoire", -0.62, 1.0, 0.34, -0.38, 1.07, 0.42, "bone")
-    m.box(r, "bol", -1.04, 1.0, 0.16, -0.68, 1.12, 0.52, "wood")
-    m.box(r, "bol_bord", -1.07, 1.06, 0.13, -0.65, 1.14, 0.55, "wood")
-    m.box(r, "bol_contenu", -1.02, 1.08, 0.18, -0.7, 1.15, 0.5, "bowl_in")
+    # tissu rouge a bordure et losange dores : dessus (boite fine) et pan avant dechire a motif (plan)
+    m.box(r, "tissu_dessus", -0.44, 1.0, -0.3, 0.62, 1.0 + P * 0.6, 0.745, {"all": "cloth", "+y": "cloth_top"})
+    m.plane(r, "cut_tissu_pan", (-0.44, 0.16, 0.7 + 2.0 / 64), (0.62, 1.0, 0.7 + 2.0 / 64), "+z", "cloth_cut")
+    # crane : boite cranienne, face aux grandes orbites, pommettes, machoire a dents
+    m.box(r, "crane", -0.72, 1.06, -0.04, -0.34, 1.4, 0.3, {"all": "skull", "+z": "skull_face"})
+    m.box(r, "crane_nuque", -0.68, 1.12, -0.12, -0.38, 1.36, -0.04, "skull")
+    m.box(r, "machoire", -0.66, 1.0, 0.04, -0.4, 1.08, 0.32, {"all": "bone", "+z": "skull_jaw"})
+    # bol de bois arrondi (pied, panse, levre) au contenu rouge sombre
+    m.box(r, "bol_pied", -0.98, 1.0, 0.24, -0.76, 1.04, 0.46, "wood")
+    m.box(r, "bol", -1.04, 1.04, 0.18, -0.7, 1.12, 0.52, "wood")
+    m.box(r, "bol_bord", -1.08, 1.12, 0.14, -0.66, 1.18, 0.56, "wood")
+    m.box(r, "bol_contenu", -1.04, 1.13, 0.18, -0.7, 1.195, 0.52, "bowl_in")
     # ---- piliers aux bougies
     _b, tg = jb.courses(m, r, "pilier_g", -1.76, -1.14, 0.0, 1.3, -0.32, 0.3, rng, heights=(0.3, 0.34),
                         lengths=(0.3, 0.32), jz=(0, 1), jzb=(0, 1), jx=(0, 1), moss_rows=1, moss_p=0.6)

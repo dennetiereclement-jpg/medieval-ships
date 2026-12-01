@@ -59,9 +59,9 @@ def build():
     ne.candle(m, "bougie_0", -1.38, 0.6, 0.44, w=0.28, y0=top(-1.38, 0.6), k=0, drips=4)
     ne.candle(m, "bougie_1", 1.22, 0.58, 0.4, w=0.28, y0=top(1.22, 0.58), k=1, drips=4)
     ne.candle(m, "bougie_2", 1.66, 0.66, 0.3, w=0.24, y0=top(1.66, 0.66), k=2, drips=3)
-    m.box(r, "tige_cierge", 1.0 - P / 2, 0.0, -0.02 - P / 2, 1.0 + P / 2, 1.0, -0.02 + P / 2, "iron")
-    m.box(r, "coupelle_cierge", 0.95, 1.0, -0.07, 1.05, 1.04, 0.03, "iron")
-    ne.candle(m, "cierge", 1.0, -0.02, 0.18, w=0.1, y0=1.04, k=3, drips=1, puddle=False)
+    m.box(m.detail, "tige_cierge", 1.0 - P / 2, 0.0, -0.02 - P / 2, 1.0 + P / 2, 0.86, -0.02 + P / 2, "iron")
+    m.box(m.detail, "coupelle_cierge", 0.95, 0.86, -0.07, 1.05, 0.9, 0.03, "iron")
+    ne.candle(m, "cierge", 1.0, -0.02, 0.16, w=0.1, y0=0.9, k=3, drips=1, puddle=False, bone=m.detail)
     # etincelles flottantes, ossements
     m.plane(pul, "glow_cut_etincelle_0", "z", (1.42, 2.12, 0.1), (0.26, 0.26), "cut_spark", yaw=m.next_yaw())
     m.plane(pul, "glow_cut_etincelle_1", "z", (-1.1, 0.42, 0.75), (0.18, 0.18), "cut_spark", yaw=m.next_yaw())
@@ -95,7 +95,8 @@ SOURCES = ({"box": ((-2.2, 0.48, 0.09), (-1.6, 1.56, 0.12)), "r": 0.7, "k": 0.9}
 
 
 def main():
-    return ne.finish(build(), light=9, required=REQUIRED, sources=SOURCES, yaw=-14, pitch=15)
+    return ne.finish(build(), light=9, required=REQUIRED, sources=SOURCES, yaw=-14, pitch=15,
+                     icon_focus=((-0.6, 1.15, 0.0), 1.75))
 
 
 if __name__ == "__main__":

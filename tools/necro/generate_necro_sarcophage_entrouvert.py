@@ -1,8 +1,8 @@
 """necro_sarcophage_entrouvert (1.37.0, groupe F) : sarcophage entrouvert (case 13 de necro2.png).
 
-Cuve de pierres taillees violacees sur une plinthe, margelle de blocs ; le couvercle (dalle a cadre en relief et
-croix sculptee) a glisse : il repose sur le bord gauche, recule et souleve a droite, et laisse voir a l'avant droit
-une nappe d'energie (couleur de la variante) d'ou montent des langues lumineuses. Crane appuye devant la cuve,
+Cuve de pierres taillees violacees sur une plinthe, margelle de blocs ; le couvercle (dalle a cadre en relief) a glisse : il repose sur le bord gauche, recule et souleve a droite, et laisse voir a l'avant droit
+une nappe d'energie (couleur de la variante) d'ou montent des langues lumineuses. Le couvercle porte un
+gisant sculpte en relief sombre. Crane appuye devant la cuve,
 ossements epars au sol a gauche, blocs tombes, touffes d'herbe. (La 1.36 a deja necro_sarcophage, ouvert.)
 ~3.3 x 1.8 x 2.0 blocs. Os : pulse_0 (nappe), pulse_1 (langues), fx_smoke_0, fx_rise_0, fx_rise_1.
     python3 tools/necro/generate_necro_sarcophage_entrouvert.py
@@ -25,20 +25,25 @@ SOURCES = ({"box": ((-1.14, 0.3, -0.46), (1.14, 0.62, 0.46)), "r": 0.9, "k": 1.1
 
 
 def lid():
-    """Couvercle a plat (centre a l'origine, long de x) : dalle, cadre en relief, croix sculptee, crane stylise."""
+    """Couvercle a plat (centre a l'origine, long de x) : dalle de blocs, cadre en relief, gisant sculpte sombre."""
     s = nf.Model("couvercle", sub=True)
     r = s.root
-    s.box(r, "couvercle_dalle", -1.45, -0.15, -0.66, 1.45, 0.11, 0.66, {"all": "slabs", "+x": "block", "-x": "block"})
-    s.box(r, "cadre_av", -1.38, 0.08, 0.46, 1.38, 0.17, 0.62, "stone")
-    s.box(r, "cadre_ar", -1.38, 0.08, -0.62, 1.38, 0.17, -0.46, "stone")
-    s.box(r, "cadre_g", -1.38, 0.08, -0.48, -1.18, 0.15, 0.48, "stone")
-    s.box(r, "cadre_d", 1.18, 0.08, -0.48, 1.38, 0.15, 0.48, "stone")
-    s.box(r, "croix_long", -0.9, 0.08, -0.07, 0.72, 0.14, 0.07, "block_light")
-    s.box(r, "croix_bras", 0.3, 0.08, -0.32, 0.44, 0.14, 0.32, "block_light")
-    s.box(r, "crane_relief", 0.78, 0.08, -0.14, 1.06, 0.15, 0.14, "block_light")
-    s.box(r, "fissure_0", -0.5, 0.08, 0.16, -0.12, 0.12, 0.22, "block_dark")
-    s.box(r, "mousse_couv_0", -1.3, 0.12, 0.2, -0.86, 0.19, 0.6, "moss")
-    s.box(r, "mousse_couv_1", 0.2, 0.12, -0.6, 0.7, 0.19, -0.42, "moss")
+    s.box(r, "couvercle_dalle", -1.45, -0.15, -0.66, 1.45, 0.11, 0.66, {"all": "bricks", "+y": "slabs"})
+    s.box(r, "cadre_av", -1.4, 0.08, 0.44, 1.4, 0.19, 0.62, "block_light")
+    s.box(r, "cadre_ar", -1.4, 0.08, -0.62, 1.4, 0.19, -0.44, "block_light")
+    s.box(r, "cadre_g", -1.4, 0.08, -0.46, -1.16, 0.17, 0.46, "block")
+    s.box(r, "cadre_d", 1.16, 0.08, -0.46, 1.4, 0.17, 0.46, "block")
+    # gisant sculpte en relief sombre : crane, colonne, cotes, bassin, jambes
+    s.box(r, "gisant_crane", 0.78, 0.08, -0.14, 1.06, 0.15, 0.14, "block_dark")
+    s.box(r, "gisant_colonne", -0.2, 0.08, -0.05, 0.8, 0.12, 0.05, "block_dark")
+    for i, x in enumerate((0.34, 0.48, 0.62)):
+        s.box(r, "gisant_cote_%d" % i, x - 0.04, 0.08, -0.22, x + 0.04, 0.135, 0.22, "block_dark")
+    s.box(r, "gisant_bassin", -0.32, 0.08, -0.16, -0.12, 0.14, 0.16, "block_dark")
+    for i, z in enumerate((-0.1, 0.1)):
+        s.box(r, "gisant_jambe_%d" % i, -0.98, 0.08, z - 0.045, -0.3, 0.125, z + 0.045, "block_dark")
+    s.box(r, "fissure_0", -0.62, 0.08, 0.22, -0.3, 0.12, 0.28, "block_dark")
+    s.box(r, "mousse_couv_0", -1.32, 0.12, 0.18, -0.9, 0.21, 0.6, "moss")
+    s.box(r, "mousse_couv_1", 0.2, 0.14, -0.6, 0.7, 0.23, -0.42, "moss")
     s.resolve(verbose=False)
     return s
 
@@ -93,9 +98,8 @@ def build():
     # ---- couvercle decale : repose sur le bord gauche, recule et souleve a droite
     m.attach(lid(), r, LID_R, offset=LID_OFFSET)
     # ---- crane appuye devant la cuve
-    bx("crane", 0.16, 0.07, 0.74, 0.62, 0.5, 1.1, {"all": "bone", "+z": "skull"})
-    bx("crane_machoire", 0.23, 0.0, 0.78, 0.55, 0.09, 1.06, "bone")
-    bx("crane_sommet", 0.2, 0.5, 0.78, 0.58, 0.56, 1.04, "bone")
+    bx("crane", 0.14, 0.07, 0.74, 0.62, 0.52, 1.12, {"all": "bone", "+z": "skull"})
+    bx("crane_machoire", 0.24, 0.0, 0.8, 0.52, 0.09, 1.06, "bone")
     # ---- ossements epars au sol (assemblages tournes), blocs tombes
     for i, (x, z, L, yaw) in enumerate(((-1.0, 1.1, 0.52, 18), (-0.38, 1.3, 0.44, -34), (0.1, 1.38, 0.36, 62),
                                         (-1.56, 1.16, 0.34, -70), (-1.0, 1.5, 0.3, 8))):

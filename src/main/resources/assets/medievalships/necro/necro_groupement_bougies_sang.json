@@ -1,0 +1,50 @@
+{
+ "model": "models/entity/necro_groupement_bougies.bbmodel",
+ "texture": "textures/entity/necro_d_sang.png",
+ "decor": null,
+ "extent": [
+  -2.096,
+  0.0,
+  -1.047,
+  2.023,
+  2.521,
+  1.237
+ ],
+ "colliders": [
+  [
+   -0.62,
+   0.0,
+   -0.95,
+   0.3,
+   1.36,
+   -0.06
+  ],
+  [
+   -1.72,
+   0.0,
+   -0.85,
+   -0.6,
+   0.56,
+   0.5
+  ],
+  [
+   0.3,
+   0.0,
+   -0.98,
+   1.6,
+   0.6,
+   0.2
+  ],
+  [
+   -1.2,
+   0.0,
+   -0.06,
+   1.72,
+   0.26,
+   0.92
+  ]
+ ],
+ "light": 10,
+ "variant": "sang",
+ "group": "d"
+}

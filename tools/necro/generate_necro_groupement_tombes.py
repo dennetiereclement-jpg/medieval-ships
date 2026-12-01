@@ -31,11 +31,12 @@ def build():
                     clods=14, pebbles=12, moss=9)
     # tombe de gauche : large, crane grave
     ta = ne.tombstone(m, r, "tombe_a", -1.6, 0.12, 1.22, 1.86, d=0.32, base=0.18, rim=3 * P, recess=2 * P,
-                      panel="carved_skull", levels=5, archh=0.52, plaque=(0.58, 1.36), base_pad=(0.12, 0.12),
-                      mat="slab")
+                      panel=None, levels=5, archh=0.52, base_pad=(0.12, 0.12), mat="slab")
+    # crane sculpte en relief (orbites creuses lumineuses)
+    ne.skull_relief(m, r, pul, "tombe_a_crane", -1.6, 0.66, ta["corps"].hi[2], 0.72, d=0.1)
     # croix centrale en retrait, fut moussu
     cr = ne.cross(m, r, "croix", 0.02, -0.5, 2.92, post=0.36, arm=1.02, armh=0.32, arm_y=2.3, d=0.34,
-                  base=[(0.52, 0.38, 0.24), (0.38, 0.29, 0.3)], moss_h=0.72)
+                  base=[(0.52, 0.38, 0.24), (0.38, 0.29, 0.3)], moss_h=0.72, mat="stone_clair")
     zf = cr["fut"].hi[2]
     m.box(r, "croix_fente", -P, 2.12, zf - P / 4, P, 2.48, zf + P / 2, {"all": "dark", "-z": None})
     # petite tombe devant, fleur gravee
@@ -59,6 +60,15 @@ def build():
     for i, (x, y, z, s) in enumerate(((-0.56, 1.72, -0.05, 0.22), (-0.48, 1.36, 0.0, 0.16), (2.36, 1.08, 0.05, 0.2))):
         m.plane(pul, "glow_cut_etincelle_%d" % i, "z", (x, y, z), (s, s), "cut_spark", yaw=m.next_yaw())
         m.fx("fx_glint_%d" % i, (x, y, z))
+    # mousse et lierre
+    ne.vine_plane(m, "lierre_0", -2.15, 1.56, 0.3, 0.95, 0.24)
+    ne.vine_plane(m, "lierre_1", -2.23, 1.5, 0.1, 0.8, 0.22, axis="x")
+    ne.vine_plane(m, "lierre_2", 0.42, 1.36, 0.47, 0.8, 0.2)
+    ne.vine_plane(m, "lierre_3", 2.29, 1.62, -0.13, 0.9, 0.2)
+    ne.vine_plane(m, "lierre_4", -0.17, 2.1, -0.31, 1.1, 0.18)
+    ne.vine_plane(m, "lierre_5", 0.2, 1.76, -0.305, 0.66, 0.16)
+    m.box(r, "mousse_ta", -2.0, 1.6, -0.06, -1.62, 1.68, 0.3, "moss")
+    m.box(r, "mousse_tc", 1.6, 1.74, -0.47, 1.98, 1.82, -0.13, "moss")
     # herbes et pousses
     ne.tufts(m, "herbe", [(-2.25, 0.3), (-2.1, 0.75), (-0.95, 0.4), (-0.35, 0.55), (-0.45, -0.75), (0.45, -0.6),
                           (0.3, 0.3), (1.35, 0.1), (1.3, 0.75), (2.35, -0.35), (2.45, 0.55), (-1.95, -0.3),
@@ -86,7 +96,8 @@ SOURCES = ({"p": (-0.62, 0.3, 0.52), "r": 0.6, "k": 0.6}, {"p": (0.2, 0.3, 0.62)
 
 
 def main():
-    return ne.finish(build(), light=4, required=REQUIRED, sources=SOURCES, yaw=-16, pitch=16)
+    return ne.finish(build(), light=4, required=REQUIRED, sources=SOURCES, yaw=-16, pitch=16,
+                     icon_focus=((-0.85, 1.15, 0.0), 1.55))
 
 
 if __name__ == "__main__":

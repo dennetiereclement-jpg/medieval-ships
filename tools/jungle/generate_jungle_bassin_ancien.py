@@ -1,10 +1,11 @@
 """jungle_bassin_ancien (1.37.0, groupe C) : bassin circulaire de pierre moussue, eau turquoise, nenuphars et fleur
 rose (case 20 de jungle.png).
 
-Margelle en anneau de 12 grosses pierres taillees (deux assises decalees de 15 deg, pierres tournees qui suivent le
-cercle), partie arriere surelevee d'une troisieme assise, mousse epaisse sur les dessus et qui retombe sur les faces,
+Margelle en anneau de grosses pierres taillees irregulieres (deux assises de 16 pierres decalees, tournees qui suivent
+le cercle, rayons / hauteurs / angles un peu deranges), partie arriere surelevee de deux assises, mousse epaisse sur
+les dessus, gros bourrelets de mousse qui debordent et mousse qui pend sur la margelle, fougeres et touffes autour,
 eau turquoise (os bob_0 : nappe, nenuphars et fleurs flottent ensemble), deux fleurs de lotus roses, pierres eboulees
-et herbes au pied. ~4 x 1.35 x 4 blocs. Colliders : la margelle (12 boites), interieur libre.
+et herbes au pied. ~4 x 1.75 x 4 blocs (margelle 0.95 a l'avant, partie arriere surelevee). Colliders : la margelle (12 boites), interieur libre.
     python3 tools/jungle/generate_jungle_bassin_ancien.py
 """
 import math
@@ -62,6 +63,19 @@ def moss_on(m, bone, name, blk, cover=1.0, off=0.0, th=P):
     return m.rbox(bone, name, cc, local, "moss", R)
 
 
+def moss_over(m, bone, name, blk, rng):
+    """Bourrelet de mousse qui deborde du bord exterieur de la pierre blk (meme orientation)."""
+    a, L, T = blk.ring
+    R, aligned = _frame(a)
+    c = (blk.lo + blk.hi) / 2
+    cc = c + R @ np.array([rng.uniform(-0.15, 0.15) * L, 0, T / 2 - 0.05])
+    cc[1] = blk.hi[1] - 0.03
+    local = np.array([L * rng.uniform(0.35, 0.6), 0.16, 0.2])
+    if aligned:
+        return m.cbox(bone, name, cc, np.abs(R @ local), "moss")
+    return m.rbox(bone, name, cc, local, "moss", R)
+
+
 def drape_on(m, bone, name, blk, w=0.6, h=0.32, off=0.0, mat="cut_drape"):
     """Mousse qui retombe sur la face exterieure de la pierre blk (plan parallele, 1.5 px devant)."""
     a, L, T = blk.ring
@@ -70,6 +84,7 @@ def drape_on(m, bone, name, blk, w=0.6, h=0.32, off=0.0, mat="cut_drape"):
     tang = np.array([-math.sin(rad), 0, math.cos(rad)])
     c = (blk.lo + blk.hi) / 2
     cc = c + radial * (T / 2 + 1.5 * P) + tang * off
+    h = min(h, blk.hi[1] + P / 2 - 0.02)
     cc[1] = blk.hi[1] - h / 2 + P / 2
     R, _al = _frame(a)
     return m.plane(bone, name, cc, (w, h), mat, R)
@@ -85,71 +100,78 @@ def lotus(m, bone, name, x, z, y, s=1.0):
     m.box(bone, name + "_c", x - 0.6 * e, y + 3.5 * e, z - 0.6 * e, x + 0.6 * e, y + 4.5 * e, z + 0.6 * e, "yellow")
 
 
-def build():
+def build(seed=20, l3=0.05):
     m = jc.Model(NAME)
     r = m.root
-    rng = random.Random(20)
+    rng = random.Random(seed)
     stones = []
-    # assise 0 (24 pierres de 15 deg) et assise 1 decalee de 7.5 deg ; assises 2 et 3 sur les cotes et a l'arriere
-    N = 24
-    L0 = 2 * R_OUT * math.tan(math.radians(180.0 / N)) + 0.03
+    # assise 0 : 16 grosses pierres de 22.5 deg ; assise 1 decalee de 11.25 deg ; assise 2 sur l'arriere (de 180 a
+    # 360 deg, plus haute au milieu) ; assise 3 : trois pierres au centre arriere (partie surelevee de la planche)
+    N = 16
+    step = 360.0 / N
+    L0 = 2 * R_OUT * math.tan(math.radians(step / 2)) + 0.03
+
+    def back(a):
+        return max(0.0, -math.sin(math.radians(a)))      # 0 sur les cotes et a l'avant, 1 a l'arriere
     prev = None
     for k in range(N):
-        a = k * 360.0 / N
+        a = k * step
         h = 0.42 + rng.choice((0, 1, 2)) * P / 2
         if prev is not None and abs(h - prev) < P / 2:
             h += P / 2
         prev = h
-        dr = rng.choice((0.0, 0.03, -0.02))
-        stones.append(ring_block(m, r, "pierre_a%d" % k, a, 0.0, h, rng.choice(("block_dark_moss", "block_j", "block_dark")),
-                                 r_in=R_IN + dr, r_out=R_OUT + dr, L=L0, ground=True))
+        dr = rng.choice((0.0, 0.04, -0.03, 0.06))
+        stones.append(ring_block(m, r, "pierre_a%d" % k, a + rng.uniform(-2.0, 2.0), 0.0, h,
+                                 rng.choice(("block_dark_moss", "block_moss_j", "block_dark_moss")),
+                                 r_in=R_IN + dr * 0.5, r_out=R_OUT + dr, L=L0 + rng.uniform(0.0, 0.05), ground=True))
     prev = None
     for k in range(N):
-        a = (k + 0.5) * 360.0 / N
-        back = 0.5 - 0.5 * math.sin(math.radians(a))
-        h = 0.86 + rng.choice((0, 1, 2, 3)) * P / 2
+        a = (k + 0.5) * step
+        h = 0.84 + rng.choice((0, 1, 2, 3, 4)) * P / 2 + (0.12 if rng.random() < 0.25 else 0.0)
         if prev is not None and abs(h - prev) < P / 2:
             h += P / 2 if h < 0.95 else -P / 2
         prev = h
-        dr = rng.choice((0.0, 0.03, -0.03, 0.05))
-        b = ring_block(m, r, "pierre_b%d" % k, a, 0.40, h, rng.choice(("block_moss", "block_moss_j", "block_moss2")),
-                       r_in=R_IN + 0.02 + dr * 0.5, r_out=R_OUT - 0.02 + dr, L=L0 - 0.02)
+        dr = rng.choice((0.0, 0.04, -0.04, 0.07))
+        b = ring_block(m, r, "pierre_b%d" % k, a + rng.uniform(-2.5, 2.5), 0.40, h,
+                       rng.choice(("block_moss", "block_moss_j", "block_moss2", "block_moss2")),
+                       r_in=R_IN + 0.02 + dr * 0.5, r_out=R_OUT - 0.02 + dr, L=L0 + rng.uniform(-0.02, 0.04))
         stones.append(b)
         b.course = 1
-    # assise 2 : de 150 a 390 deg en passant par l'arriere (270) ; assise 3 au centre arriere
-    for k, (a, y1) in enumerate(((157.5, 1.1), (187.5, 1.16), (210.0, 1.26), (232.5, 1.22), (255.0, 1.3), (270.0, 1.3),
-                                 (285.0, 1.28), (307.5, 1.24), (330.0, 1.14), (352.5, 1.2), (22.5, 1.08))):
-        b = ring_block(m, r, "pierre_c%d" % k, a, 0.84, y1 + (k % 2) * P / 2, "block_moss2" if k % 2 else "block_moss_j",
-                       r_in=R_IN + 0.06 + 0.02 * (k % 3), r_out=R_OUT - 0.06 - 0.03 * (k % 2), L=L0 - 0.04)
+    for k in range(9):
+        a = 180.0 + step * k
+        y1 = 1.18 + 0.14 * back(a) + rng.choice((0.0, P / 2, P, 1.5 * P))
+        b = ring_block(m, r, "pierre_c%d" % k, a, 0.84, y1, "block_moss2" if k % 2 else "block_moss_j",
+                       r_in=R_IN + 0.06 + 0.02 * (k % 3), r_out=R_OUT - 0.06 - 0.03 * (k % 2), L=L0 + 0.02)
         stones.append(b)
         b.course = 2
-    for k, (a, y0, y1) in enumerate(((262.5, 1.26, 1.72), (277.5, 1.26, 1.66), (247.5, 1.24, 1.6), (292.5, 1.24, 1.5),
-                                     (217.5, 1.22, 1.5), (322.5, 1.18, 1.42), (195.0, 1.12, 1.36))):
-        b = ring_block(m, r, "pierre_d%d" % k, a, y0, y1, "block_moss2" if k % 2 else "block_moss_j",
-                       r_in=R_IN + 0.12 + 0.02 * (k % 2), r_out=R_OUT - 0.14 - 0.03 * (k % 3), L=L0 - 0.05)
+    for k, (a, y1) in enumerate(((258.75, 1.72), (281.25, 1.66), (236.25, 1.56))):
+        b = ring_block(m, r, "pierre_d%d" % k, a, 1.24, y1, "block_moss2" if k % 2 else "block_moss_j",
+                       r_in=R_IN + 0.12 + 0.02 * (k % 2), r_out=R_OUT - 0.14 - 0.03 * (k % 3), L=L0 + l3)
         stones.append(b)
         b.course = 3
-    # mousse sur les dessus (croutes partielles) et qui retombe sur les faces exterieures
+    # mousse epaisse sur les dessus, grosses touffes qui debordent et pendent sur la margelle
     for b in stones:
         a = b.ring[0]
         course = getattr(b, "course", 0)
-        top_exposed = course == 3 or (course == 2) or (course == 1 and not (150 <= (a % 360) <= 390 or (a % 360) <= 30))
+        top_exposed = course >= 2 or (course == 1 and not (170 <= (a % 360) <= 370))
         if course == 0 or not top_exposed:
             continue
-        if rng.random() < (0.4 if course < 3 else 0.7):
-            cov = rng.uniform(0.3, 0.6)
+        if rng.random() < 0.72:
+            cov = rng.uniform(0.38, 0.82)
             moss_on(m, m.detail, "mousse_" + b.name, b, cover=cov, off=rng.choice((-1, 1)) * (1 - cov) * 0.45,
-                    th=P * rng.choice((1, 1.5)))
+                    th=P * rng.choice((1.5, 2, 2.5)))
+            if not (200 < a % 360 < 340) and rng.random() < 0.55:
+                moss_over(m, m.detail, "bourrelet_" + b.name, b, rng)
     for b in stones:
         a = b.ring[0] % 360
-        if 200 < a < 340 or rng.random() < 0.45:
+        if 205 < a < 335 or rng.random() < 0.2:
             continue
-        drape_on(m, m.detail, "drape_" + b.name, b, w=rng.uniform(0.3, 0.46), h=rng.uniform(0.22, 0.42),
+        drape_on(m, m.detail, "drape_" + b.name, b, w=rng.uniform(0.42, 0.62), h=rng.uniform(0.3, 0.58),
                  off=rng.uniform(-0.06, 0.06))
     # eau (nappe en croix : deux boites decalees de 1/32), nenuphars, fleurs (os bob_0)
     bob = m.bone("bob_0", pivot=(0.0, WATER_Y, 0.0))
-    m.box(bob, "eau_x", -1.62, WATER_Y - 0.24, -1.12, 1.62, WATER_Y, 1.12, "water")
-    m.box(bob, "eau_z", -1.12, WATER_Y - 0.26, -1.62, 1.12, WATER_Y - P / 2, 1.62, "water")
+    m.box(bob, "eau_x", -1.55, WATER_Y - 0.24, -1.05, 1.55, WATER_Y, 1.05, "water")
+    m.box(bob, "eau_z", -1.05, WATER_Y - 0.26, -1.55, 1.05, WATER_Y - P / 2, 1.55, "water")
     for k, (x, z, s) in enumerate(((-0.62, -0.12, 0.62), (0.52, 0.3, 0.56), (0.0, -0.78, 0.5), (0.9, -0.45, 0.44),
                                    (-0.32, 0.78, 0.4))):
         m.plane(bob, "nenuphar_%d" % k, (x, WATER_Y + P / 2, z), (s, s), "cut_pad", jc._ry(k * 67.0), key="+y")
@@ -163,8 +185,14 @@ def build():
         a = math.radians(rng.uniform(-10, 190))
         rr = R_OUT + rng.uniform(0.05, 0.22)
         jc.grass(m, m.detail, "herbe_%d" % k, (rr * math.cos(a), 0.0, rr * math.sin(a)), rng.uniform(0.18, 0.3), 0.34, rng)
-    jc.fern(m, r, "fougere_g", (-2.05, 0.0, 0.45), 0.55, 5, rng, 0, tilt=(45, 70))
-    jc.fern(m, r, "fougere_d", (2.08, 0.0, 0.6), 0.5, 5, rng, 20, tilt=(45, 70))
+    for k, (ang, sc) in enumerate(((165.0, 0.85), (15.0, 0.8), (210.0, 0.95), (330.0, 0.9), (120.0, 0.6), (60.0, 0.55))):
+        rr = R_OUT + 0.28
+        jc.fern(m, r, "fougere_%d" % k, (rr * math.cos(math.radians(ang)), 0.0, rr * math.sin(math.radians(ang))), sc, 7,
+                rng, ang, tilt=(30, 62))
+    for k, ang in enumerate((100.0, 145.0, 40.0, 75.0, 190.0, 350.0)):
+        rr = R_OUT + 0.12
+        jc.bush(m, m.detail, "touffe_%d" % k, (rr * math.cos(math.radians(ang)), 0.0, rr * math.sin(math.radians(ang))),
+                rng.uniform(0.4, 0.6), rng.uniform(0.26, 0.4), rng)
     # colliders : margelle (on ne tombe pas dedans par erreur ; interieur libre)
     H = 0.9
     m.collide((-0.95, 0.0, 1.35, 0.95, H, 1.95))
@@ -179,8 +207,12 @@ def build():
     return m
 
 
+VARIANTS = [dict(seed=sd, l3=l3) for l3 in (0.05, 0.1, -0.05) for sd in (20, 21, 22, 23, 24, 25)]
+
+
 def main():
-    return jc.finish(build(), light=0, required=REQUIRED, yaw=-6, pitch=32)
+    m, _v = jc.search(build, VARIANTS)
+    return jc.finish(m, light=0, required=REQUIRED, yaw=-6, pitch=32)
 
 
 if __name__ == "__main__":

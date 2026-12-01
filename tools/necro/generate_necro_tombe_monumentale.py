@@ -28,23 +28,23 @@ def skeleton(m, r):
 
     def bx(nm, x0, x1, z0, z1, h, mat="bone"):
         b.append(m.box(r, "squelette_" + nm, x0, YL - P / 2, z0, x1, YL + h, z1, {"all": mat, "-y": None}))
-    sk = ne.skull(m, r, "squelette_crane", (0.84, YL - P / 2, 0.0), s=0.32)
+    sk = ne.skull(m, r, "squelette_crane", (0.86, YL - P / 2, 0.0), s=0.36)
     b.extend(sk)
-    bx("colonne", -0.12, 0.62, -0.035, 0.035, 0.075)
-    for i, x in enumerate((0.5, 0.38, 0.26, 0.14)):
-        w = 0.22 - 0.02 * i
-        bx("cote_%d" % i, x - 0.025, x + 0.025, -w, w, 0.11 + 0.012 * i)
-        bx("cote_g%d" % i, x - 0.045, x + 0.005, -w - 0.05, -w + 0.01, 0.16 + 0.01 * i)
-        bx("cote_d%d" % i, x - 0.045, x + 0.005, w - 0.01, w + 0.05, 0.165 + 0.01 * i)
-    bx("bassin", -0.32, -0.08, -0.16, 0.16, 0.088)
+    bx("colonne", -0.06, 0.68, -0.05, 0.05, 0.09)
+    for i, x in enumerate((0.54, 0.4, 0.26, 0.12)):
+        w = 0.27 - 0.02 * i
+        bx("cote_%d" % i, x - 0.03, x + 0.03, -w, w, 0.07)
+        bx("cote_g%d" % i, x - 0.05, x + 0.01, -w - 0.05, -w + 0.012, 0.12)
+        bx("cote_d%d" % i, x - 0.05, x + 0.01, w - 0.012, w + 0.05, 0.12)
+    bx("bassin", -0.38, -0.08, -0.2, 0.2, 0.1)
     for s, nm in ((-1, "g"), (1, "d")):
-        bx("bras_" + nm, 0.2, 0.6, s * 0.3 - 0.035, s * 0.3 + 0.035, 0.07 + (0.006 if s > 0 else 0))
-        bx("avbras_" + nm, -0.1, 0.22, s * 0.25 - 0.03, s * 0.25 + 0.03, 0.082 + (0.006 if s > 0 else 0))
-        bx("main_" + nm, -0.2, -0.08, s * 0.22 - 0.045, s * 0.22 + 0.045, 0.1 + (0.004 if s > 0 else 0))
-        bx("femur_" + nm, -0.74, -0.28, s * 0.09 - 0.04, s * 0.09 + 0.04, 0.076 + (0.005 if s > 0 else 0))
-        bx("genou_" + nm, -0.8, -0.7, s * 0.09 - 0.05, s * 0.09 + 0.05, 0.106 + (0.005 if s > 0 else 0))
-        bx("tibia_" + nm, -1.12, -0.78, s * 0.1 - 0.035, s * 0.1 + 0.035, 0.068 + (0.005 if s > 0 else 0))
-        bx("pied_" + nm, -1.22, -1.1, s * 0.12 - 0.05, s * 0.12 + 0.05, 0.116 + (0.005 if s > 0 else 0))
+        bx("bras_" + nm, 0.2, 0.64, s * 0.34 - 0.04, s * 0.34 + 0.04, 0.085)
+        bx("avbras_" + nm, -0.14, 0.24, s * 0.29 - 0.035, s * 0.29 + 0.035, 0.1)
+        bx("main_" + nm, -0.27, -0.1, s * 0.25 - 0.045, s * 0.25 + 0.045, 0.12)
+        bx("femur_" + nm, -0.84, -0.3, s * 0.11 - 0.05, s * 0.11 + 0.05, 0.075)
+        bx("genou_" + nm, -0.92, -0.78, s * 0.11 - 0.065, s * 0.11 + 0.065, 0.12)
+        bx("tibia_" + nm, -1.13, -0.88, s * 0.11 - 0.04, s * 0.11 + 0.04, 0.08)
+        bx("pied_" + nm, -1.22, -1.09, s * 0.13 - 0.055, s * 0.13 + 0.055, 0.105)
     return b
 
 
@@ -68,8 +68,7 @@ def build():
     hs = m.box(r, "stele_tete", 0.56, 0.86, -0.86, 1.3, 1.62, -0.5, {"all": "stone", "-y": None})
     m.box(r, "stele_tete_haut", 0.62, 1.62, -0.8, 1.24, 1.7, -0.56, {"all": "block_moss", "-y": None})
     cr = ne.cross(m, r, "croix", 0.93, -0.68, 2.72, post=0.3, arm=0.96, armh=0.28, arm_y=2.32, d=0.22,
-                  mat="stone_clair")
-    cr["fut"].lo[1] = 1.7
+                  mat="stone_clair", y0=1.7)
     # lierre et mousse sur la face avant
     m.box(r, "mousse_avant_0", 0.1, 0.3, 0.5 - P, 0.3, 0.42, 0.5 + P, "moss")
     m.box(r, "mousse_avant_1", 0.36, 0.16, 0.5 - P, 0.58, 0.26, 0.54 + P, "moss")
@@ -81,8 +80,8 @@ def build():
     ne.vine_plane(m, "lierre_3", 1.34, 0.98, 0.1, 0.5, 0.22, axis="x")
     # bougies sur socles, cierge sur tige (flamme surnaturelle)
     for i, (x, z, h) in enumerate(((-1.86, 0.34, 0.46), (1.86, 0.36, 0.42))):
-        m.box(r, "socle_bougie_%d" % i, x - 0.2, 0.0, z - 0.2, x + 0.2, 0.2, z + 0.2, "stone")
-        m.box(r, "socle_bougie_h%d" % i, x - 0.16, 0.2, z - 0.16, x + 0.16, 0.26, z + 0.16, {"all": "block", "-y": None})
+        m.box(r, "socle_bougie_%d" % i, x - 0.2, 0.0, z - 0.2, x + 0.2, 0.2, z + 0.2, "stone_sombre")
+        m.box(r, "socle_bougie_h%d" % i, x - 0.16, 0.2, z - 0.16, x + 0.16, 0.26, z + 0.16, {"all": "block_sombre", "-y": None})
         ne.candle(m, "bougie_%d" % i, x, z, h, w=0.28, y0=0.26, k=i, drips=4)
     m.box(m.detail, "tige_cierge", 1.62 - 0.75 * P, 0.0, -0.5 - 0.75 * P, 1.62 + 0.75 * P, 1.06, -0.5 + 0.75 * P, "iron")
     m.box(m.detail, "coupelle_cierge", 1.56, 1.06, -0.56, 1.68, 1.1, -0.44, "iron")

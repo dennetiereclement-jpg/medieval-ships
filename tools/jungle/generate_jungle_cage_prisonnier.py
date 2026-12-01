@@ -30,17 +30,18 @@ CY0, CY1, CYD = 0.45, 2.08, 2.45                      # plancher, ceinture haute
 
 
 def chain(m, bone, name, x, y_top, y_bot, z=0.0):
-    """Chaine : ame continue et maillons pleins alternes (de face / de profil) qui se chevauchent."""
+    """Chaine : ame continue et maillons pleins alternes (de face / de profil) qui se chevauchent ; demi-epaisseurs
+    0.031 / 0.05 / 0.07 : toujours plus de 1/64 entre deux faces paralleles."""
     n = max(2, int(round((y_top - y_bot) / 0.12)))
     step = (y_top - y_bot) / n
-    m.box(bone, name + "_ame", x - 0.02, y_bot - 0.02, z - 0.02, x + 0.02, y_top + 0.01, z + 0.02, "iron")
+    m.box(bone, name + "_ame", x - 0.03125, y_bot - 0.02, z - 0.03125, x + 0.03125, y_top + 0.01, z + 0.03125, "iron")
     for i in range(n):
         y1 = y_top - i * step + 0.02
         y0 = y1 - step - 0.04
         if i % 2 == 0:
-            m.box(bone, "%s_%d" % (name, i), x - 0.055, y0, z - 0.04, x + 0.055, y1, z + 0.04, "iron")
+            m.box(bone, "%s_%d" % (name, i), x - 0.07, y0, z - 0.05, x + 0.07, y1, z + 0.05, "iron")
         else:
-            m.box(bone, "%s_%d" % (name, i), x - 0.04, y0, z - 0.055, x + 0.04, y1, z + 0.055, "iron")
+            m.box(bone, "%s_%d" % (name, i), x - 0.05, y0, z - 0.07, x + 0.05, y1, z + 0.07, "iron")
 
 
 def cage(m, bone, rng):
@@ -103,7 +104,7 @@ def lantern(m, bone):
     x, z = LX, 0.0
     yt = BY0 - 0.44
     chain(m, bone, "lanterne_chaine", x, BY0 + 0.02, yt + 0.08, z)
-    m.box(bone, "lanterne_anse", x - 0.08, yt + 0.03, z - 0.02, x + 0.08, yt + 0.12, z + 0.02, "iron")
+    m.box(bone, "lanterne_anse", x - 0.11, yt + 0.03, z - 0.09, x + 0.11, yt + 0.12, z + 0.09, "iron")
     m.box(bone, "lanterne_chapeau", x - 0.15, yt - 0.04, z - 0.15, x + 0.15, yt + 0.04, z + 0.15, "iron")
     m.box(bone, "lanterne_toit", x - 0.2, yt - 0.11, z - 0.2, x + 0.2, yt - 0.04, z + 0.2, "beam_h")
     yb = yt - 0.6
@@ -126,7 +127,8 @@ def build():
     m.box(r, "socle_mousse", -1.48, 0.38, -0.35, -1.05, 0.45, 0.1, "moss")
     m.beam(r, "poteau", -1.3, 0.42, -0.18, -0.96, BY0, 0.18)
     m.beam(r, "poutre", -1.5, BY0, -0.17, 1.82, BY1, 0.17)
-    ja.rope_line(m, r, "jambe_force", (-1.1, 2.32, 0.012), (-0.24, BY0 + 0.12, 0.012), th=0.21, mat="beam_h", n=1)
+    with m.prop("jambe_force"):
+        ja.rope_line(m, r, "jambe_force", (-1.1, 2.32, 0.012), (-0.24, BY0 + 0.12, 0.012), th=0.21, mat="beam_h", n=1)
     m.box(r, "ferrure", HX - 0.12, BY0 - 0.05, -0.2, HX + 0.12, BY1 + 0.04, 0.2, "iron")
     m.box(r, "ferrure_lanterne", LX - 0.08, BY0 - 0.04, -0.19, LX + 0.08, BY1 + 0.03, 0.19, "iron")
     # --- mousse sur la poutre et le poteau, lianes pendantes (ondulent)
@@ -146,8 +148,8 @@ def build():
     sl = m.bone("sway_1", pivot=(LX, BY0, 0.0))
     lantern(m, sl)
     # --- vegetation au pied
-    ja.fern(m, r, "fougere_g", (-1.75, 0.0, 0.35), n=7, L=1.15, W=0.42, rng=rng)
-    ja.fern(m, r, "fougere_d", (1.45, 0.0, 0.25), n=7, L=1.2, W=0.42, rng=rng)
+    ja.fern(m, r, "fougere_g", (-1.8, 0.0, 0.3), n=7, L=0.85, W=0.38, rng=rng)
+    ja.fern(m, r, "fougere_d", (1.5, 0.0, 0.25), n=7, L=0.9, W=0.38, rng=rng)
     ja.fern(m, r, "fougere_c", (-0.6, 0.0, 0.45), n=4, L=0.6, W=0.28, rng=rng)
     for i, (x, z) in enumerate(((-0.95, 0.5), (0.9, 0.55), (1.9, 0.4), (-1.9, -0.2))):
         ja.grass(m, r, "herbe_%d" % i, (x, 0, z), h=0.3, w=0.4, rng=rng)

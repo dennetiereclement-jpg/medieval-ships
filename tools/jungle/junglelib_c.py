@@ -15,7 +15,9 @@ scratchpad/ref137/jungle.png), un seul atlas textures/entity/jungle_c.png (512 x
     s = m.bone("sway_0", pivot=(x, y, z))           # os anime (contrat 1.37 : sway_ wave_ wavez_ flicker_ bob_ float_ ...)
     m.fx("fx_flame_0", (x, y, z))                   # os VIDE = point d'emission de particules
     m.collide((x0, y0, z0, x1, y1, z1)) ; m.ladder((x0, y0, z0, x1, y1, z1))
-    jc.finish(m, light=12)                          # resolve + export + descripteur + icone + audit + planche
+    m, v = jc.search(build, variantes)              # petits decalages de pieces fines jusqu'a zero trou parasite
+    jc.finish(m, light=12)                          # resolve + fix_rot + fix_holes + export + descripteur + icone
+                                                    # + audit + planche (scratchpad/out137/c_<cle>.png)
 
 REPERE (contrat du brief) : blocs, origine = centre du bloc d'ancrage, y = 0 = dessus du sol, +z = face AVANT (vers
 le joueur), +x = droite vue de face. Materiaux "tuile" (64 px) plaques a 16 px par bloc sur les coordonnees du monde ;
@@ -87,25 +89,25 @@ ANIM = {"float_": False, "spin_": False, "pulse_": True, "sway_": False, "wave_"
 # ---------------------------------------------------------------- palette (relevee sur jungle.png, cases 5, 13-16, 20)
 _J = dict(
     stone="948e80", stone_l="bcb6a6", stone_d="625c50", mortar="3a362e",
-    moss="7cae26", moss_l="a8d442", moss_d="4a7a1a", moss_dd="2c5012",
-    wood="7a5130", wood_l="a0703e", wood_d="44291a",
+    moss="86ba2a", moss_l="b4e04a", moss_d="4e801c", moss_dd="2c5012",
+    wood="8a5c32", wood_l="b27c46", wood_d="4e321c",
     plank="a87444", plank_l="d4a262", plank_d="5e3c1e",
     rope="bc945a", rope_l="e2c488", rope_d="7a5a30",
-    canvas="cbb48a", canvas_l="e6d4ae", canvas_d="94805a",
-    red="962a1e", red_l="c0442c", red_d="5a160e", motif="dc8a2a", motif_l="f2c24c", motif_d="5e3416",
-    wick="a6763c", wick_l="d09e56", wick_d="5e3e1a",
-    wick2="74502a", wick2_l="98703e", wick2_d="3c2610",
+    canvas="dcc69a", canvas_l="f0e2c0", canvas_d="a8906a",
+    red="ac3824", red_l="cc5636", red_d="66190e", motif="dc8a2a", motif_l="f2c24c", motif_d="5e3416",
+    wick="d6a05c", wick_l="f4d090", wick_d="80582e",
+    wick2="a27244", wick2_l="cc9a5e", wick2_d="5c3c1e",
     fruit_r="d2302a", fruit_rl="f66c48", fruit_rd="8a1a14",
     fruit_g="84c034", fruit_gl="bce45c", fruit_gd="4a7a1c",
-    bone="d8ccb0", bone_l="f2ead4", bone_d="8c8066",
+    bone="d6c6a2", bone_l="eee2c4", bone_d="8a7a5a",
     water="22a4a8", water_l="56ccc6", water_d="137278", water_w="b4f2ee",
     pad="5aae2c", pad_l="90d646", pad_d="2e6a18",
     pink="ee78b2", pink_l="ffb6da", pink_d="b2407a", yel="f6d44a",
-    fern="62b42c", fern_l="a2e24c", fern_d="2e6c18",
+    fern="88d43c", fern_l="c8f46a", fern_d="3c8422",
     glow="ffbc3a", glow_l="ffe48a", glow_d="cc7618", glow_w="fff6d2",
     iron="4a423a", iron_l="7a7064", iron_d="282220",
-    wax="eee0b8", wax_d="b8a47a", soil="4a3420", soil_d="2e2014",
-    lilac="b48ce0", white="f0eee4",
+    wax="f4dc96", wax_d="c8a45a", soil="4a3420", soil_d="2e2014",
+    lilac="b48ce0", white="f0eee4", brass="9a7230", brass_l="d0a450", brass_d="5a3e16",
 )
 J = {k: rgb(c) for k, c in _J.items()}
 
@@ -357,30 +359,30 @@ def p_rope(p, V):
 
 
 def p_wicker(light):
-    """Osier tresse : rangees de brins (3 px) qui passent dessus / dessous en alternance (blocs de 4 px decales),
-    montants verticaux sombres entre les blocs."""
+    """Osier tresse (comme la planche) : petits grains de 2 x 2 px (dessus clair, dessous plus sombre) separes par un
+    joint sombre d'un px, rangees de 3 px decalees de moitie (brins qui passent dessus / dessous), tons varies, un peu
+    de mousse."""
     def paint(p, V):
         b, l, d = (V["wick"], V["wick_l"], V["wick_d"]) if light else (V["wick2"], V["wick2_l"], V["wick2_d"])
         rng = p.rng
-        for j0 in range(0, p.h, 3):
-            row = j0 // 3
-            off = 2 if row % 2 else 0
-            for i0 in range(-4, p.w, 4):
-                tone = p.jit(b, 10)
-                for dj in range(3):
-                    for di in range(4):
-                        i = i0 + off + di
-                        c = tone
-                        if dj == 0:
-                            c = mix(tone, l, 0.5)
-                        elif dj == 2:
-                            c = mix(tone, d, 0.45)
-                        if di == 3:
-                            c = mix(d, tone, 0.3)
-                        p.put(i % p.w, j0 + dj, p.jit(c, 3))
-        for _ in range(p.w // 3):
-            p.put(rng.randrange(p.w), rng.randrange(p.h), d)
-        _moss_spots(p, V, 0.06)
+        for j in range(p.h):
+            row, dj = j // 3, j % 3
+            off = (row % 2) * 2
+            for i in range(p.w):
+                ii = (i + off) % p.w
+                blk, di = ii // 3, ii % 3
+                rnd = random.Random(row * 977 + blk * 131 + (7 if light else 3))
+                tone = mix(b, l, rnd.uniform(-0.1, 0.45)) if rnd.random() > 0.15 else mix(b, d, 0.35)
+                if dj == 2:
+                    c = mix(d, b, 0.5)
+                elif di == 2:
+                    c = mix(d, b, 0.62)
+                elif dj == 0:
+                    c = mix(tone, l, 0.35)
+                else:
+                    c = tone
+                p.put(i, j, p.jit(c, 4))
+        _moss_spots(p, V, 0.1)
     return paint
 
 
@@ -464,7 +466,7 @@ def p_glow_lantern(p, V):
             c = mix(V["glow_w"], V["glow"], min(1, d * 1.05))
             if d > 1.0:
                 c = mix(V["glow"], V["glow_d"], 0.45)
-            if i in (w // 2 - 1, w // 2) or j == 0 or j == h - 1:
+            if i in (w // 2 - 1, w // 2) or j in (h // 2 - 1, h // 2) or j == 0 or j == h - 1:
                 c = mix(V["glow_d"], (70, 40, 20), 0.55)
             p.put(i, j, p.jit(c, 5))
 
@@ -543,35 +545,35 @@ def p_yellow(p, V):
 
 # ------------------------------------------------ sprites decoupes (alpha 0 / 255), etires sur des plans
 def p_fern(tone):
-    """Fronde de fougere (base en bas au milieu, pointe en haut) : nervure, folioles en chevrons larges qui remontent
-    vers l'exterieur et s'amenuisent vers la pointe ; tons vifs de la planche (vert tendre, ombres vert sombre)."""
+    """Fronde de fougere (base en bas au milieu, pointe en haut), comme la planche : nervure de 2 px, grandes folioles
+    rectangulaires (2 px d'epaisseur, dessus clair, dessous sombre) qui partent vers l'exterieur en montant un peu,
+    longues au milieu, courtes a la base et vers la pointe, separees par un px vide."""
     def paint(p, V):
         p.clear_all()
         w, h = p.w, p.h
-        rng = random.Random(31 + tone)
-        b = V["fern"] if tone == 0 else mix(V["fern"], V["moss"], 0.6)
-        l = V["fern_l"] if tone == 0 else V["moss_l"]
+        b = V["fern"] if tone == 0 else mix(V["fern"], V["moss"], 0.45)
+        l = V["fern_l"] if tone == 0 else mix(V["fern_l"], V["moss_l"], 0.5)
         d = V["fern_d"]
         cx = w // 2
-        j = h - 4
+        j = h - 3
         k = 0
         while j > 1:
-            t = j / h                       # 1 en bas, 0 en haut
-            L = max(1, int(round((w / 2 - 0.5) * (0.3 + 0.7 * math.sin(math.pi * min(1.0, 0.15 + t * 0.95))))))
+            t = 1.0 - j / h                 # 0 en bas, 1 en haut
+            env = math.sin(math.pi * min(1.0, 0.1 + t * 0.95)) * (1.0 - 0.35 * t)
+            L = int(round(1.0 + (w / 2 - 1.0) * env)) + (k % 2)
+            L = max(1, min(cx - 1, L))
             for side in (-1, 1):
                 for s in range(1, L + 1):
-                    i = cx + (side * s if side > 0 else side * s - 1)
-                    jj = j - (s * 2) // 3
-                    p.put(i, jj, p.jit(l if s < L - 1 else b, 6))
-                    p.put(i, jj + 1, p.jit(b if s < L - 1 else d, 6))
-                    if s > 1 and (s + k) % 2 == 0:
-                        p.put(i, jj + 2, p.jit(d, 5))
-            j -= 3
+                    i = cx + s if side > 0 else cx - 1 - s
+                    jj = j - (s // 2)
+                    p.put(i, jj, p.jit(l if s < L else b, 5))
+                    p.put(i, jj + 1, p.jit(b, 5))
+                    p.put(i, jj + 2, p.jit(d if s > 1 else b, 4))
+            j -= 4
             k += 1
-        for jj in range(1, h):
-            p.put(cx, jj, mix(b, d, 0.5))
-            p.put(cx - 1, jj, mix(b, d, 0.25) if jj > h // 3 else mix(b, d, 0.5))
-        p.put(cx, 0, l)
+        for jj in range(0, h):
+            p.put(cx, jj, p.jit(mix(b, d, 0.45), 3))
+            p.put(cx - 1, jj, p.jit(mix(b, d, 0.2) if jj > 2 else mix(b, d, 0.45), 3))
     return paint
 
 
@@ -643,73 +645,113 @@ def p_drape(p, V):
 
 
 def p_banner(kind):
-    """Banniere tribale rouge (image etiree sur un plan) : ourlet en haut, bordure sombre, embleme orange / jaune,
-    bas dechire en lanieres (alpha 0), deux accrocs."""
+    """Banniere tribale rouge (image etiree sur un plan) : ourlet sombre en haut, bande de chevrons orange, grand
+    embleme sur un ecu brun sombre cerne d'orange (0 : arbre-totem a tete ronde et racines ; 1 : soleil-masque a
+    rayons et oeil), frise de losanges, liseres pointilles sur les bords, bas dechire en lanieres (alpha 0), accrocs."""
     def paint(p, V):
         p.clear_all()
         w, h = p.w, p.h
         rng = random.Random(5 + kind)
+        o, y, dk = V["motif"], V["motif_l"], V["motif_d"]
         bottom = []
         for i in range(w):
-            base = h - 1 - (rng.randint(0, 7) if i % 3 else rng.randint(4, 11))
-            bottom.append(base)
+            bottom.append(h - 1 - (rng.randint(0, 4) if (i // 2) % 2 else rng.randint(5, 12)))
         for i in range(w):
             for j in range(0, bottom[i] + 1):
-                c = V["red"]
-                if (i + j * 3) % 7 == 0:
-                    c = V["red_l"]
-                if i in (0, w - 1) or j in (0, 1):
+                c = V["red"] if (i // 2 + j // 2) % 2 else mix(V["red"], V["red_l"], 0.25)
+                if i in (0, w - 1):
                     c = V["red_d"]
-                if j == 2:
-                    c = mix(V["red"], V["red_d"], 0.5)
+                if j <= 1:
+                    c = V["red_d"]
                 if j > bottom[i] - 2:
-                    c = mix(V["red"], V["red_d"], 0.6)
-                p.put(i, j, p.jit(c, 7))
-        cx, cy = w // 2, int(h * 0.42)
-        o, y, dk = V["motif"], V["motif_l"], V["motif_d"]
+                    c = mix(V["red"], V["red_d"], 0.65)
+                p.put(i, j, p.jit(c, 6))
 
         def dot(i, j, c):
-            if p.alpha(i, j):
+            if 0 <= i < w and 0 <= j < h and p.alpha(i, j):
                 p.put(i, j, c)
-        if kind == 0:     # arbre / totem : tronc, bras recourbes, cercle
-            for j in range(cy - 7, cy + 9):
-                dot(cx, j, o)
-                dot(cx - 1, j, o)
-            for r, c in ((5, o), (4, dk)):
-                for a in range(0, 360, 12):
-                    dot(int(round(cx - 0.5 + r * math.cos(math.radians(a)))), int(round(cy - 4 + r * math.sin(math.radians(a)) * 0.9)), c)
-            for s in (-1, 1):
+        for i in range(1, w - 1):            # bande de chevrons sous l'ourlet
+            k = i % 6
+            jj = 3 + (k if k < 3 else 6 - k)
+            dot(i, jj, o)
+            dot(i, jj + 1, dk)
+        cx, cy = (w - 1) / 2, int(h * 0.44)
+        rx, ry = w * 0.36, h * 0.25
+        for j in range(h):                   # ecu brun sombre cerne d'orange
+            for i in range(w):
+                d = ((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2
+                if d <= 1.0:
+                    dot(i, j, dk if d < 0.78 else o)
+        ic = int(round(cx))
+        if kind == 0:     # arbre-totem
+            for j in range(cy - 6, cy + 7):
+                dot(ic, j, y)
+                dot(ic - 1, j, y)
+            for r_ in range(3):              # tete ronde
+                for a in range(0, 360, 20):
+                    dot(int(round(cx + 2.2 * math.cos(math.radians(a)))), int(round(cy - 7 + 2.2 * math.sin(math.radians(a)))), o)
+            dot(ic, cy - 7, y)
+            dot(ic - 1, cy - 7, y)
+            for s_ in (-1, 1):               # branches en V et racines
                 for k in range(5):
-                    dot(cx + s * (2 + k), cy + 2 - k // 2, y)
-                    dot(cx + s * (6), cy - 1 - k, o)
-            for i in range(cx - 4, cx + 4):
-                dot(i, cy + 8, o)
-            dot(cx, cy - 4, y)
-            dot(cx - 1, cy - 4, y)
-        else:             # soleil / masque : losange, rayons, oeil
-            for k in range(7):
-                for s in (-1, 1):
-                    dot(cx + s * k, cy - 7 + k, o)
-                    dot(cx + s * k, cy + 7 - k, o)
-                    dot(cx + s * (k - 1), cy - 7 + k, dk)
-            for k in range(3):
-                dot(cx - 1 + k, cy, y)
-                dot(cx, cy - 1 + k, y)
-            for s in (-1, 1):
-                for k in range(3):
-                    dot(cx + s * (8 + k // 2), cy - 4 + 4 * k, o)
-            for j in range(cy + 9, cy + 13):
-                dot(cx, j, o)
-                dot(cx - 1, j, o)
-        for j in range(3, h - 4):            # liseres verticaux orange
-            if j % 4 < 2:
-                dot(2, j, dk)
-                dot(w - 3, j, dk)
-        for _ in range(2):                   # accrocs
-            i, j = rng.randrange(3, w - 3), rng.randrange(h // 2, h - 6)
+                    dot(ic + (s_ * (k + 1) if s_ > 0 else -1 - k - 1), cy - 1 - k, o)
+                    dot(ic + (s_ * (k + 1) if s_ > 0 else -1 - k - 1), cy + 3 - k // 2, y)
+                for k in range(4):
+                    dot(ic + (s_ * (k + 1) if s_ > 0 else -1 - k - 1), cy + 6 + k // 2, o)
+        else:             # soleil-masque
+            for k in range(6):
+                for s_ in (-1, 1):
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy - 6 + k, o)
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy + 6 - k, o)
+            for k in range(4):
+                for s_ in (-1, 1):
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy - 3 + k, y)
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy + 3 - k, y)
+            dot(ic, cy, (30, 16, 10))
+            dot(ic - 1, cy, (30, 16, 10))
+            for a in range(0, 360, 45):      # rayons
+                for rr in (7, 8):
+                    dot(int(round(cx + rr * math.cos(math.radians(a)))), int(round(cy + rr * 1.3 * math.sin(math.radians(a)))), y)
+        jl = int(h * 0.76)                   # frise de losanges
+        for i0 in range(2, w - 3, 5):
+            for di, dj in ((1, 0), (0, 1), (2, 1), (1, 2)):
+                dot(i0 + di, jl + dj, o)
+            dot(i0 + 1, jl + 1, y)
+        for j in range(6, jl - 1):           # liseres pointilles
+            if j % 3 < 2:
+                dot(2, j, o)
+                dot(w - 3, j, o)
+        for _ in range(3):                   # accrocs
+            i, j = rng.randrange(3, w - 3), rng.randrange(h // 2, h - 8)
             p.clear(i, j)
             p.clear(i, j + 1)
-            p.put(i - 1, j, V["red_d"]) if p.alpha(i - 1, j) else None
+    return paint
+
+
+def p_bush(variant):
+    """Touffe de feuillage (plans croises) : feuilles en traits de 3-4 px orientes vers l'exterieur (dessus clair,
+    dessous sombre), silhouette en demi-ellipse posee sur le sol, jours entre les feuilles."""
+    def paint(p, V):
+        p.clear_all()
+        w, h = p.w, p.h
+        rng = random.Random(91 + variant)
+        cols = (V["fern_l"], V["fern"], V["moss_l"], V["fern"], V["moss"])
+        for _ in range(int(w * h / 4.5)):
+            i, j = rng.uniform(1, w - 1), rng.uniform(1, h - 1)
+            dx, dy = (i - w / 2) / (w / 2), (h - j) / h
+            if dx * dx + dy * dy > 0.92:
+                continue
+            c = rng.choice(cols)
+            sx = 1 if dx >= 0 else -1
+            L = rng.randint(2, 4)
+            for k in range(L):
+                ii, jj = int(i) + sx * k, int(j) - (k // 2)
+                p.put(ii, jj, p.jit(mix(c, (255, 255, 200), 0.15) if k < L - 1 else c, 6))
+                p.put(ii, jj + 1, p.jit(mix(c, V["fern_d"], 0.5), 5))
+        for i in range(w):                   # pied plus sombre et plein au centre
+            if abs(i - w / 2) < w * 0.3:
+                p.put(i, h - 1, p.jit(V["fern_d"], 5))
+                p.put(i, h - 2, p.jit(mix(V["fern"], V["fern_d"], 0.5), 5))
     return paint
 
 
@@ -808,7 +850,7 @@ MATERIALS = {
     "wood_h": (64, 64, p_wood(False)), "plank_h": (64, 64, p_plank(False)), "plank_v": (64, 64, p_plank(True)),
     "rope": (64, 64, p_rope), "wicker": (64, 64, p_wicker(True)), "wicker_d": (64, 64, p_wicker(False)),
     "moss": (64, 64, p_moss), "leaves": (64, 64, p_leaves), "water": (64, 64, p_water), "iron": (64, 64, p_iron),
-    "bone": (64, 64, p_bone), "soil": (64, 64, p_soil),
+    "bone": (64, 64, p_bone), "soil": (64, 64, p_soil), "brass": (64, 64, p_flat("brass", "brass_l", "brass_d")),
     "canvas": (64, 64, p_flat("canvas", "canvas_l", "canvas_d")), "red": (64, 64, p_flat("red", "red_l", "red_d")),
     "block": (16, 16, p_block(0)), "block_j": (16, 16, p_block(0, joint=True)), "block_moss": (16, 16, p_block(1)),
     "block_moss_j": (16, 16, p_block(1, joint=True)), "block_moss2": (16, 16, p_block(2)),
@@ -816,9 +858,10 @@ MATERIALS = {
     "wood_end": (8, 8, p_wood_end), "plank_top": (8, 32, p_plank_top), "glow_lantern": (16, 16, p_glow_lantern), "glow_flame": (8, 16, p_glow_flame),
     "wax": (8, 8, p_wax), "fruit_r": (4, 4, p_fruit("r")), "fruit_g": (4, 4, p_fruit("g")),
     "skull": (8, 8, p_skull), "petal": (4, 4, p_petal), "yellow": (4, 4, p_yellow),
-    "cut_fern_a": (16, 32, p_fern(0)), "cut_fern_b": (16, 32, p_fern(1)), "cut_grass": (16, 16, p_grass),
+    "cut_fern_a": (16, 36, p_fern(0)), "cut_fern_b": (16, 36, p_fern(1)), "cut_grass": (16, 16, p_grass),
     "cut_vine_a": (10, 32, p_vine(0)), "cut_vine_b": (10, 32, p_vine(1)), "cut_vine_c": (10, 20, p_vine(2)),
-    "cut_drape": (16, 12, p_drape), "cut_banner_a": (18, 34, p_banner(0)), "cut_banner_b": (18, 30, p_banner(1)),
+    "cut_drape": (16, 12, p_drape), "cut_banner_a": (24, 44, p_banner(0)), "cut_banner_b": (24, 40, p_banner(1)),
+    "cut_bush_a": (20, 16, p_bush(0)), "cut_bush_b": (20, 16, p_bush(1)),
     "cut_tarp": (56, 56, p_tarp), "cut_valance": (56, 10, p_valance), "cut_pad": (14, 14, p_pad),
     "cut_flowers": (12, 10, p_flowers),
 }
@@ -1055,6 +1098,25 @@ class Model(fd.Model):
             U, V, w, h = mat
             return [round(U, 4), round(V, 4), round(U + w, 4), round(V + h, 4)]
         return fd.Model.face_uv(self, b, key)
+
+    @staticmethod
+    def _conflicts(fs_a, fs_b, same=False):
+        """Paires (fa, fb) de faces paralleles a moins de 1/64 qui se recouvrent (dedoublonnage par rang dans la liste,
+        pas par adresse memoire : le resultat est le meme a chaque execution)."""
+        buckets = {}
+        for j, f in enumerate(fs_b):
+            buckets.setdefault((f[0], int(math.floor(f[2] * 64))), []).append((j, f))
+        out = []
+        for i, fa in enumerate(fs_a):
+            for d in (-1, 0, 1):
+                for j, fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d), ()):
+                    if fb[7] is fa[7] or (same and j <= i):
+                        continue
+                    if abs(fa[2] - fb[2]) >= MIN_GAP - 1e-7:
+                        continue
+                    if min(fa[4], fb[4]) - max(fa[3], fb[3]) > 1e-6 and min(fa[6], fb[6]) - max(fa[5], fb[5]) > 1e-6:
+                        out.append((fa, fb))
+        return out
 
     def resolve(self, fixed=(), passes=60, verbose=True):
         fixed = list(fixed) + self._rot_faces()
@@ -1395,8 +1457,8 @@ def sag_points(p0, p1, sag, step=0.25, q=P):
     return out
 
 
-def fern(m, bone, name, base, scale=1.0, n=7, rng=None, yaw0=0.0, tilt=(38, 62), mats=("cut_fern_a", "cut_fern_b"),
-         width=0.5):
+def fern(m, bone, name, base, scale=1.0, n=7, rng=None, yaw0=0.0, tilt=(30, 62), mats=("cut_fern_a", "cut_fern_b"),
+         width=0.56):
     """Fougere : n frondes (PLANS a une face) en etoile autour de base, chacune penchee vers l'exterieur."""
     rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
     out = []
@@ -1419,6 +1481,18 @@ def grass(m, bone, name, pos, h=0.32, w=0.42, rng=None, mat="cut_grass"):
         R = _ry(yaw)
         c = np.array(pos, float) + np.array([0, h / 2 + 0.004, 0])
         out.append(m.plane(bone, "%s_%d" % (name, i), c, (w, h), mat, R))
+    return out
+
+
+def bush(m, bone, name, pos, w=0.6, h=0.45, rng=None, n=3, mats=("cut_bush_a", "cut_bush_b")):
+    """Buisson / touffe de feuillage : n plans verticaux croises (tous les 180/n deg) poses au sol en pos."""
+    rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
+    a0 = rng.uniform(0, 180)
+    out = []
+    for i in range(n):
+        R = _ry(a0 + 180.0 * i / n)
+        c = np.array(pos, float) + np.array([0, h / 2 + 0.004, 0])
+        out.append(m.plane(bone, "%s_%d" % (name, i), c, (w, h), mats[i % len(mats)], R))
     return out
 
 
@@ -1585,12 +1659,38 @@ def bake(m, sources, threshold=0.06, color=None, verbose=True):
 
 
 # ---------------------------------------------------------------- rendu
+def _plane_normals(model):
+    """Normale voulue (repere de la decoration) des faces des PLANS : celle de la face Blockbench tournee par le cube
+    (le chargeur Java l'eclaire ainsi) ; DA.faces_of ne peut pas l'orienter (cube sans epaisseur)."""
+    out = {}
+    for e in model["elements"]:
+        s = np.abs(np.array(e["to"], float) - np.array(e["from"], float))
+        if s.min() > 1e-6:
+            continue
+        R = DA.pv.rot_zyx(np.array(e.get("rotation", [0, 0, 0]), float))
+        for fname, face in e["faces"].items():
+            if face.get("texture") is None:
+                continue
+            n = R @ np.array(DA.pv.FACES[fname][0], float)
+            out[(e["uuid"], fname)] = np.array([-n[0], n[1], -n[2]])
+    return out
+
+
 def quads(model, hide_detail=False):
+    """Quads pour le rasteriseur (l'ombrage suit la normale du quad : celle des plans est remise dans le bon sens)."""
     out = []
+    pn = _plane_normals(model)
     for f in DA.faces_of(model):
         if hide_detail and "detail" in f["chain"]:
             continue
-        out.append((f["corners"], f["uvs"], f["glow"], 0))
+        c, uv = f["corners"], f["uvs"]
+        want = pn.get((f["uuid"], f["fname"]))
+        if want is not None:
+            n = np.cross(c[1] - c[0], c[3] - c[0])
+            if float(np.dot(n, want)) < 0:
+                c = c[[0, 3, 2, 1]]
+                uv = [uv[0], uv[3], uv[2], uv[1]]
+        out.append((c, uv, f["glow"], 0))
     return out
 
 
@@ -1612,22 +1712,36 @@ def cam(model, yaw=-28.0, pitch=24.0, dist=None, fov=26.0, cy=None):
 
 
 def icon_png(model, tex, path, yaw=-28.0, pitch=24.0):
-    """Icone 16x16 : rendu 3/4 sur-echantillonne (64 px), fond transparent, reduit par moyenne des pixels couverts,
-    contraste releve (lisible a 16 px)."""
-    S = 64
+    """Icone 16x16 : rendu 3/4 sur-echantillonne (96 px) cadre sur la structure (sans les plans de vegetation, qui
+    peuvent deborder), fond transparent, chaque pixel = moyenne des sous-pixels couverts, contraste et saturation
+    releves, liseré sombre sur le bord de la silhouette (lisible a 16 px)."""
+    S, k = 96, 6
     key = (255, 0, 255)
-    cm = cam(model, yaw, pitch, fov=24)
-    im = np.asarray(render(model, tex, S, S, bg=key, **cm)).astype(int)
+    faces = [f for f in DA.faces_of(model) if not DA.is_cut(f["el"])]
+    pts = np.vstack([f["corners"] for f in faces])
+    lo, hi = pts.min(0), pts.max(0)
+    c = (lo + hi) / 2
+    rad = np.linalg.norm(hi - lo) / 2
+    fov = 24.0
+    d = rad / math.tan(math.radians(fov / 2)) * 0.92
+    a, e = math.radians(yaw), math.radians(pitch)
+    eye = c + d * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])
+    im = np.asarray(render(model, tex, S, S, eye=tuple(eye), target=tuple(c), fov=fov, bg=key)).astype(float)
     out = np.zeros((16, 16, 4), np.uint8)
     for j in range(16):
         for i in range(16):
-            blk = im[j * 4:j * 4 + 4, i * 4:i * 4 + 4].reshape(-1, 3)
+            blk = im[j * k:j * k + k, i * k:i * k + k].reshape(-1, 3)
             cov = ~np.all(blk == key, axis=1)
-            if cov.sum() >= 5:
-                c = blk[cov].mean(0)
-                c = np.clip((c - 70) * 1.2 + 80, 0, 255)
-                out[j, i, :3] = c.astype(np.uint8)
+            if cov.sum() >= k * k * 0.3:
+                col = blk[cov].mean(0)
+                g = col.mean()
+                col = g + (col - g) * 1.35                     # saturation
+                col = np.clip((col - 70) * 1.25 + 82, 0, 255)  # contraste
+                out[j, i, :3] = col.astype(np.uint8)
                 out[j, i, 3] = 255
+    a_ = out[..., 3] > 0
+    edge = a_ & ~(np.roll(a_, 1, 0) & np.roll(a_, -1, 0) & np.roll(a_, 1, 1) & np.roll(a_, -1, 1))
+    out[edge, :3] = (out[edge, :3].astype(float) * 0.72).astype(np.uint8)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.fromarray(out, "RGBA").save(path)
     return out
@@ -1936,7 +2050,7 @@ def finish(m, light, required=(), sources=(), yaw=-28.0, pitch=24.0, icon_yaw=No
         with open(p, "w") as f:
             json.dump(data, f, indent=1)
         icon_png(model, A.arr, os.path.join(ASSETS, "textures/item/%s.png" % m.name),
-                 yaw if icon_yaw is None else icon_yaw, pitch if icon_pitch is None else icon_pitch)
+                 yaw if icon_yaw is None else icon_yaw, (pitch + 8) if icon_pitch is None else icon_pitch)
     print("%s: %d cubes, etendue %s, %d colliders, %d echelles, light %d" % (
         m.name, len(model["elements"]), ["%.2f" % x for x in ext], len(m.colliders), len(m.ladders), light))
     rep = audit(model, A.arr, required, verbose=True)

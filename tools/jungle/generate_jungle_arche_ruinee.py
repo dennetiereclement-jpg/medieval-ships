@@ -4,7 +4,7 @@ Deux piliers (base large, fut de pierres en deux colonnes decalees, chapiteau de
 blocs irreguliers (un bloc tombe au sommet droit), mousse sur les chapiteaux et l'arc, nombreuses lianes : celles
 qui pendent sous l'arc ondulent (os wave_*), les autres sont plaquees sur les faces. Fougeres au pied des piliers.
 On PASSE dessous : passage libre de 2.5 blocs de large et 2.3 de haut (sous les chapiteaux), colliders = piliers
-et arc seulement. ~5.4 x 4.8 x 1.6 blocs. Os : wave_0..wave_4, fx_leaf_0..1.
+et arc seulement. ~5.4 x 4.8 x 1.6 blocs. Os : wave_0..wave_5, fx_leaf_0..1.
     python3 tools/jungle/generate_jungle_arche_ruinee.py
 """
 import os
@@ -16,7 +16,7 @@ import junglelib_b as jb  # noqa: E402
 
 P = jb.P
 NAME = "jungle_arche_ruinee"
-REQUIRED = ("wave_0", "wave_1", "wave_2", "wave_3", "wave_4", "fx_leaf_0")
+REQUIRED = ("wave_0", "wave_1", "wave_2", "wave_3", "wave_4", "wave_5", "fx_leaf_0")
 
 
 def build():
@@ -41,11 +41,11 @@ def build():
                 h = 2.3 - y
             cut = sm + (0.12 if k % 2 else -0.12)
             for j, (a, b) in enumerate(((s0, cut), (cut, s1))):
-                ja = rng.choice((0, P)) if j == 0 else 0
-                jbb = rng.choice((0, P)) if j == 1 else 0
+                ja = rng.choice((0, P, 2 * P)) if j == 0 else 0
+                jbb = rng.choice((0, P, 2 * P)) if j == 1 else 0
                 mat = "rock_moss" if rng.random() < 0.18 else "rock"
-                m.box(r, "fut_%s_%d_%d" % (nm, k, j), a - ja, y, -0.4 - rng.choice((0, P)), b + jbb, y + h,
-                      0.4 + rng.choice((0, P, 2 * P)), mat)
+                m.box(r, "fut_%s_%d_%d" % (nm, k, j), a - ja, y, -0.4 - rng.choice((0, P, 2 * P)), b + jbb, y + h,
+                      0.4 + rng.choice((0, P, 2 * P, 3 * P)), mat)
             y += h
             k += 1
         # chapiteau : deux dalles debordantes
@@ -55,12 +55,16 @@ def build():
             caps.append(m.box(r, "chapiteau_%s_%d" % (nm, j), a, 2.3, -0.72 - rng.choice((0, P)), b, 2.68,
                               0.72 + rng.choice((0, P)), "carved"))
     # arc de gros blocs (intrados 1.3 x 1.3, extrados 2.3 x 2.05), un bloc tombe au sommet droit
-    arc = jb.arc_stones(m, r, "arc", 0.0, 2.68, 2.32, 1.95, 1.4, 1.2, -0.46, 0.46, rng, h=0.4, piece=0.56)
+    arc = jb.arc_stones(m, r, "arc", 0.0, 2.68, 2.32, 1.95, 1.4, 1.2, -0.46, 0.46, rng, h=0.4, piece=0.56,
+                        jz=(0, 1, 2, 3), jtop=(-1, 0, 0, 1, 2))
     tops = sorted(arc, key=lambda b: -b.hi[1])
     gone = [b for b in tops[:5] if b.lo[0] > 0.2][:1]
     for b in gone:
         m.remove(b)
     jb.rubble(m, r, "bloc_tombe", (1.95, None, 1.02), (0.5, 0.36, 0.44), "rock_moss")
+    jb.rubble(m, r, "bloc_tombe", (-1.85, None, 1.0), (0.36, 0.26, 0.32), "rock")
+    for b in caps[::3]:
+        jb.rubble(m, r, "eclat_chap", ((b.lo[0] + b.hi[0]) / 2 + 0.1, b.hi[1], b.lo[2] + 0.25), (0.22, 0.12, 0.2), "rock")
     jb.rubble(m, r, "eclat", (-0.42, None, 0.98), (0.26, 0.14, 0.22), "rock")
     jb.rubble(m, r, "eclat", (2.78, None, -0.4), (0.3, 0.18, 0.28), "rock")
     jb.rubble(m, r, "eclat", (-2.8, None, 0.5), (0.24, 0.14, 0.24), "rock_moss")
@@ -75,19 +79,19 @@ def build():
                         over=P / 2, sides=("+z", "-z"), fr=0.35)
     # lianes libres sous l'arc (ondulent), lianes plaquees sur l'arc et les piliers
     arc_now = [b for b in arc if b in m.boxes]
-    for i, (x, L) in enumerate(((-0.95, 1.5), (-0.5, 1.15), (0.05, 0.85), (0.55, 1.35), (0.98, 1.0))):
+    for i, (x, L) in enumerate(((-0.95, 1.6), (-0.5, 1.2), (0.05, 0.9), (0.55, 1.45), (0.98, 1.05), (-0.25, 0.6))):
         yb = min(b.lo[1] for b in arc_now if b.lo[0] - 0.02 <= x <= b.hi[0] + 0.02)
         z = 0.2 - 0.12 * (i % 3)
         wb = m.bone("wave_%d" % i, pivot=(x, yb + P, z))
         jb.vine_plane(m, wb, "cut_liane_arc_%d" % i, (x, yb + P, z), L, "+z", w=0.46)
-    for i, (x, L) in enumerate(((-1.95, 1.8), (-1.6, 1.1), (-0.9, 0.9), (-0.2, 0.7), (0.5, 0.8), (1.25, 1.2), (1.8, 2.2),
-                                (2.2, 1.3))):
+    for i, (x, L) in enumerate(((-2.1, 2.6), (-1.85, 1.9), (-1.55, 1.2), (-1.2, 1.5), (-0.9, 0.9), (-0.2, 0.7), (0.5, 0.8),
+                                (1.25, 1.2), (1.6, 1.7), (1.85, 2.4), (2.2, 1.3))):
         cands = [b for b in arc_now + caps if b.lo[0] - 0.02 <= x <= b.hi[0] + 0.02]
         if not cands:
             continue
         b = max(cands, key=lambda b: b.hi[1])
         zf = max(c.hi[2] for c in arc_now + caps if c.lo[0] - 0.3 <= x <= c.hi[0] + 0.3 and c.hi[1] > b.hi[1] - L)
-        jb.vine_plane(m, d, m.uniq("cut_liane_face"), (x, b.hi[1] - P, zf + P + (i % 3) / 64.0), L, "+z", w=0.42)
+        jb.vine_plane(m, d, m.uniq("cut_liane_face"), (x, b.hi[1] - P, zf + P + (i % 3) / 64.0), L, "+z", w=0.48)
     for i, (x, L) in enumerate(((-1.4, 1.6), (1.6, 1.4), (0.2, 1.0))):
         cands = [b for b in arc_now + caps if b.lo[0] - 0.02 <= x <= b.hi[0] + 0.02]
         b = max(cands, key=lambda b: b.hi[1])
@@ -111,7 +115,7 @@ def build():
     m.collide((1.3, 0.0, -0.75, 2.5, 2.7, 0.75))
     m.collide((-2.4, 2.7, -0.55, -1.1, 3.9, 0.55))
     m.collide((1.1, 2.7, -0.55, 2.4, 3.9, 0.55))
-    m.collide((-1.7, 3.9, -0.55, 1.7, 4.66, 0.55))
+    m.collide((-1.7, 3.9, -0.55, 1.7, 4.72, 0.55))
     return m
 
 

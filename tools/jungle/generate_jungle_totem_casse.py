@@ -87,7 +87,7 @@ def build():
     ja.vine(m, r, "liane_bras_d", (lm2[0], lm2[1], lm2[2] + 0.02), 0.55, 0.22)
     ja.vine(m, r, "liane_tete", tuple(fr.apply((cx - 0.3, 3.1 + Y0, cz + 0.4))), 0.75, 0.22)
     # --- fragment casse appuye contre la base (encoche en V), eclats, racines
-    ff = m.frame((0.66, 0.0, 0.32), ja.rot(z=12, y=-25))
+    ff = m.frame((0.7, 0.0, 0.32), ja.rot(z=9, y=-25))
     with m.prop("fragment"):
         m.box(r, "fragment", 0.44, 0.1, 0.04, 0.84, 0.86, 0.36, {"all": "paint_red", "+z": "planks_v", "+y": "end"}, frame=ff)
         m.box(r, "fragment_v_g", 0.44, 0.86, 0.04, 0.58, 1.06, 0.36, {"all": "paint_red", "+y": "end"}, frame=ff)
@@ -107,7 +107,7 @@ def build():
     # --- vegetation : fougeres derriere de part et d'autre, herbes
     ja.fern(m, r, "fougere_g", (-0.85, 0.0, -0.45), n=8, L=1.35, W=0.46, rng=rng)
     ja.fern(m, r, "fougere_d", (0.95, 0.0, -0.5), n=8, L=1.4, W=0.46, rng=rng)
-    ja.fern(m, r, "fougere_av", (-1.0, 0.0, 0.45), n=5, L=0.85, W=0.34, rng=rng)
+    ja.fern(m, r, "fougere_av", (-1.3, 0.0, 0.6), n=5, L=0.6, W=0.3, rng=rng)
     for i, (x, z) in enumerate(((-0.3, 0.75), (0.75, 0.75), (-1.3, 0.1), (1.35, 0.2), (0.2, 0.85))):
         ja.grass(m, r, "herbe_%d" % i, (x, 0, z), h=0.3 + 0.05 * (i % 2), w=0.4, rng=rng)
     ja.patch(m, r, "sol", (0.05, 0.15), 2.4, 1.7, y=0.02)
