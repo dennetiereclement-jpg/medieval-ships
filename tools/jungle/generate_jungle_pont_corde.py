@@ -78,7 +78,7 @@ def pillar(m, r, name, x0, x1, z0, z1, top, rng, broken=False, jit=P / 2):
     return y
 
 
-def build(seed=7, jit=P / 4, hoff=0.05):
+def build(seed=7, jit=P / 4, hoff=0.0):
     m = jc.Model(NAME)
     r = m.root
     rng = random.Random(seed)

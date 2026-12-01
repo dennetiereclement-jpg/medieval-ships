@@ -1208,6 +1208,10 @@ class Model(fd.Model):
             buckets = {}
             for f in mine + fixed:
                 buckets.setdefault((f[0], int(math.floor(f[2] * 64))), []).append(f)
+            # contacts : TOUTES les faces (meme cachees) ; une face collee a une voisine ne recule jamais
+            allb = {}
+            for f in self.face_list(drawn_only=False) + fixed:
+                allb.setdefault((f[0], int(math.floor(f[2] * 64))), []).append(f)
             H = 1.0 / 64
             for fa, fb in pairs:
                 if id(fa[7]) in touched or (fb[7] is not None and id(fb[7]) in touched):
@@ -1221,7 +1225,8 @@ class Model(fd.Model):
                     contact = b.plane is None and any(
                         c[7] is not b and c[1] == -s and abs(c[2] - f[2]) < 1e-6
                         and min(f[4], c[4]) - max(f[3], c[3]) > 1e-6 and min(f[6], c[6]) - max(f[5], c[5]) > 1e-6
-                        for dd in (-1, 0, 1) for c in buckets.get((k, int(math.floor(f[2] * 64)) + dd), ()))
+                        and (c[7] is None or c[7].plane is None)
+                        for dd in (-1, 0, 1) for c in allb.get((k, int(math.floor(f[2] * 64)) + dd), ()))
                     for d in (1.125, -1.125, 1.5, -1.5, 2, -2, 3, -3, 4, -4):   # 1.125 : marge (rotations des groupes)
                         target = g[2] + d * H
                         if abs(target - f[2]) > 5 * H:

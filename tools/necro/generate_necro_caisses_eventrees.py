@@ -19,7 +19,7 @@ P = nd.P
 NAME = "necro_caisses_eventrees"
 REQUIRED = ("wave_0", "wavez_0", "fx_soul_0", "only_necrotique_runes", "only_sang_coulures", "only_impie_poison",
             "only_spectral_givre")
-TILT = -10.0
+TILT = -14.0
 
 
 def crate(m, bone, name, x0, x1, y0, y1, z0, z1, plank="wood", frame="wood_l", fw=2.0 * P, broken=None, open_top=False):
@@ -79,31 +79,37 @@ def build():
     r = m.root
     rng = random.Random(7)
     # grande caisse du fond, eventree devant (sous le tissu)
-    big = crate(m, r, "grande", -0.2, 1.2, 0.0, 1.3, -1.1, 0.1, plank="wood", frame="wood_d", fw=2.5 * P,
-                broken=(0.42, 0.86, 0.18, 0.7))
+    big = crate(m, r, "grande", -0.45, 0.95, 0.0, 1.3, -1.1, 0.1, plank="wood", frame="wood_d", fw=2.5 * P,
+                broken=(0.17, 0.61, 0.18, 0.7))
     # tissu : dessus (fixe), pan avant (wave_0), pan de cote (wavez_0)
-    m.plane(r, "tissu_dessus", "+y", 0.22, 1.3 + 1.5 * P, -1.12, 1.24, 1.3 + 1.5 * P, 0.12, "cloth_top")
-    w0 = m.bone("wave_0", pivot=(0.72, 1.3 + 1.5 * P, 0.1 + 2.5 * P / 2 + 0.6 * P))
+    m.plane(r, "tissu_dessus", "+y", -0.03, 1.3 + 1.5 * P, -1.12, 0.99, 1.3 + 1.5 * P, 0.12, "cloth_top")
+    w0 = m.bone("wave_0", pivot=(0.47, 1.3 + 1.5 * P, 0.1 + 2.5 * P / 2 + 0.6 * P))
     zf = 0.1 + 2.5 * P / 2 + 0.6 * P
-    m.plane(w0, "tissu_avant", "+z", 0.26, 1.3 + 1.5 * P - 1.0, zf, 1.18, 1.3 + 1.5 * P, zf, "cloth_crate")
-    xs = 1.2 + 2.5 * P / 2 + 0.6 * P
+    m.plane(w0, "tissu_avant", "+z", 0.01, 1.3 + 1.5 * P - 1.0, zf, 0.93, 1.3 + 1.5 * P, zf, "cloth_crate")
+    xs = 0.95 + 2.5 * P / 2 + 0.6 * P
     wz = m.bone("wavez_0", pivot=(xs, 1.3 + 1.5 * P, -0.45))
     m.plane(wz, "tissu_cote", "+x", xs, 1.3 + 1.5 * P - 0.62, -0.95, xs, 1.3 + 1.5 * P, 0.02, "cloth_rag")
     # caisse penchee a gauche (os tourne autour de son arete basse droite), appuyee contre la grande
-    cg = m.bone("caisse_g", pivot=(-0.84 + 1.25 * P, 0.0, 0.0), rot=nd.rz(TILT))
-    left = crate(m, cg, "penchee", -1.9, -0.84, 0.0, 1.06, -0.72, 0.3, plank="wood", frame="wood_p", fw=2.5 * P,
-                 broken=(-1.62, -1.25, 0.52, 0.88))
-    nd.moss_drip(m, "mousse_penchee", "+z", -1.82, 1.04, 0.3 + 2.5 * P / 2 + 0.6 * P, 0.75, 0.34, "moss_drip_l", bone=cg)
-    nd.moss_drip(m, "mousse_penchee2", "+z", -1.2, 0.99, 0.3 + 2.5 * P / 2 + 0.6 * P, 0.45, 0.22, "moss_drip_b", bone=cg)
-    m.box(cg, "mousse_penchee_haut", -1.94, 1.06 + P / 2, -0.4, -1.38, 1.06 + 2.5 * P, 0.34, "moss")
+    # appuyee : son coin haut droit touche le poteau gauche de la grande caisse
+    XR = -0.45 - 1.25 * P - 0.27 + 0.02 - 1.25 * P
+    cg = m.bone("caisse_g", pivot=(XR + 1.25 * P, 0.0, 0.0), rot=nd.rz(TILT))
+    left = crate(m, cg, "penchee", XR - 1.06, XR, 0.0, 1.06, -0.72, 0.3, plank="wood", frame="wood_p", fw=2.5 * P,
+                 broken=(XR - 0.78, XR - 0.41, 0.52, 0.88))
+    nd.moss_drip(m, "mousse_penchee", "+z", XR - 0.98, 1.04, 0.3 + 2.5 * P / 2 + 0.6 * P, 0.75, 0.34, "moss_drip_l", bone=cg)
+    nd.moss_drip(m, "mousse_penchee2", "+z", XR - 0.36, 0.99, 0.3 + 2.5 * P / 2 + 0.6 * P, 0.45, 0.22, "moss_drip_b", bone=cg)
+    m.box(cg, "mousse_penchee_haut", XR - 1.1, 1.06 + P / 2, -0.4, XR - 0.54, 1.06 + 2.5 * P, 0.34, "moss")
     # caisse ouverte devant, pleine d'ossements
-    front = crate(m, r, "ouverte", -1.0, 0.3, 0.0, 0.85, 0.4, 1.3, plank="wood_l", frame="wood_l", fw=2.0 * P, open_top=True)
-    for i, (x, z, L, yaw, roll) in enumerate(((-0.62, 0.72, 0.62, 18.0, 6.0), (-0.3, 0.98, 0.55, -32.0, -5.0),
-                                              (-0.1, 0.68, 0.48, 62.0, 4.0), (-0.68, 1.04, 0.4, -70.0, 0.0))):
-        nd.long_bone(m, r, "os_caisse_%d" % i, (x, 0.73 + 0.02 * i, z), L, 0.075, yaw=yaw, roll=roll)
-    nd.skull(m, r, "crane_caisse", (-0.38, 0.73, 0.8), 0.26, yaw=-25.0, pitch=-15.0, jaw=False)
+    front = crate(m, r, "ouverte", -1.05, 0.25, 0.0, 0.85, 0.4, 1.3, plank="wood_l", frame="wood_l", fw=2.0 * P, open_top=True)
+    # tas d'ossements qui deborde au-dessus du rebord
+    for i, (x, y, z, L, d, yaw, roll) in enumerate(((-0.72, 0.74, 0.7, 0.66, 0.09, 18.0, 8.0), (-0.36, 0.76, 0.98, 0.6, 0.09, -32.0, -6.0),
+                                                    (-0.12, 0.74, 0.66, 0.52, 0.085, 62.0, 5.0), (-0.78, 0.78, 1.06, 0.46, 0.085, -70.0, 0.0),
+                                                    (-0.45, 0.84, 0.74, 0.5, 0.075, 95.0, 10.0), (-0.1, 0.83, 1.06, 0.44, 0.075, 30.0, -8.0))):
+        nd.long_bone(m, r, "os_caisse_%d" % i, (x, y, z), L, d, yaw=yaw, roll=roll)
+    nd.skull(m, r, "crane_caisse", (-0.5, 0.8, 0.92), 0.3, yaw=-25.0, pitch=-12.0, jaw=False)
+    # crane et os vus par le trou de la grande caisse
+    nd.skull(m, r, "crane_trou", (0.38, 0.2, -0.05), 0.24, yaw=15.0, jaw=False)
     # petite caisse gris violace a droite
-    small = crate(m, r, "petite", 1.32, 1.94, 0.0, 0.62, -0.58, 0.04, plank="wood_p", frame="wood_p", fw=2.0 * P)
+    small = crate(m, r, "petite", 1.12, 1.74, 0.0, 0.62, -0.58, 0.04, plank="wood_p", frame="wood_p", fw=2.0 * P)
     # sol : os longs, chaine, pierres, herbe, debris
     nd.long_bone(m, m.detail, "os_sol_0", (0.48, 0.0, 1.22), 0.58, 0.085, yaw=16.0)
     nd.long_bone(m, m.detail, "os_sol_1", (1.05, 0.0, 0.98), 0.46, 0.075, yaw=-34.0)
@@ -140,10 +146,10 @@ def build():
         nd.icicle(m, og, "stalactite_%d" % i, (x, 0.85 - 2.0 * P, 1.3 + 1.5 * P), 0.1 + 0.04 * (i % 2))
     m.fx("fx_soul_0", (-0.35, 1.15, 0.85))
     # colliders : les quatre caisses
-    m.collide((-0.24, 0.0, -1.14, 1.24, 1.3, 0.14))
-    m.collide((-1.9, 0.0, -0.74, -0.7, 1.05, 0.32))
-    m.collide((-1.0, 0.0, 0.4, 0.3, 0.85, 1.3))
-    m.collide((1.3, 0.0, -0.6, 1.96, 0.62, 0.06))
+    m.collide((-0.49, 0.0, -1.14, 0.99, 1.3, 0.14))
+    m.collide((-1.9, 0.0, -0.74, -0.55, 1.05, 0.32))
+    m.collide((-1.05, 0.0, 0.4, 0.25, 0.85, 1.3))
+    m.collide((1.1, 0.0, -0.6, 1.76, 0.62, 0.06))
     return m
 
 

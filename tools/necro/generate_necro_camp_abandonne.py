@@ -44,7 +44,7 @@ def tent(m, r):
     # pans qui pendent devant (derriere la bande haute), rideaux de cote
     zfl = ZF - 0.5 * P
     for i, ((x0, x1, top), mat, h) in enumerate(zip(T["flaps"], ("canvas_flap_l", "canvas_flap_c", "canvas_flap_r"),
-                                                    (26 / 16.0, 18 / 16.0, 16 / 16.0))):
+                                                    (26 / 16.0, 10 / 16.0, 8 / 16.0))):
         w = m.bone("wave_%d" % i, pivot=((x0 + x1) / 2, top, zfl))
         m.plane(w, "pan_%d" % i, "+z", x0, top - h, zfl, x1, top, zfl, mat)
     for i, (x, top) in enumerate(((T["L"][0] - 0.03, T["L"][1]), (T["R"][0] + 0.03, T["R"][1]))):
@@ -107,7 +107,7 @@ def fire(m, r, rng):
 
 def crate(m, r):
     """Caisse cerclee de la planche (lattes verticales dans un cadre, coins de fer), pierre violette dessus."""
-    x0, x1, y1, z0, z1 = 1.38, 2.12, 0.74, -0.02, 0.7
+    x0, x1, y1, z0, z1 = 1.3, 2.26, 0.84, -0.12, 0.72
     body = m.box(r, "caisse", x0, 0.0, z0, x1, y1, z1, {"all": "wood_lv", "+y": "wood"})
     fw = 2.0 * P
     h = fw / 2
@@ -116,10 +116,10 @@ def crate(m, r):
         m.box(r, "caisse_coin%d" % i, cx - h - 0.5 * P, y1 - 0.12, cz - h - 0.5 * P, cx + h + 0.5 * P, y1 + 0.5 * P,
               cz + h + 0.5 * P, "iron")
     hr = h - 0.5 * P
-    for nm, ya, yb in (("haut", y1 - fw, y1 + 0.5 * P), ("milieu", 0.33, 0.33 + fw), ("bas", 0.0, fw)):
+    for nm, ya, yb in (("haut", y1 - fw, y1 + 0.5 * P), ("milieu", 0.4, 0.4 + fw), ("bas", 0.0, fw)):
         m.box(r, "caisse_rail_av_" + nm, x0 + h, ya, z1 - hr, x1 - h, yb, z1 + hr, "wood_l")
         m.box(r, "caisse_rail_g_" + nm, x0 - hr, ya, z0 + h, x0 + hr, yb, z1 - h, "wood_l")
-    pierre = m.box(r, "pierre_violette", 1.6, y1 + 0.5 * P, 0.22, 1.86, y1 + 0.26, 0.48, "block")
+    pierre = m.box(r, "pierre_violette", 1.74, y1 + 0.5 * P, 0.16, 2.02, y1 + 0.28, 0.44, "block")
     return body, pierre
 
 
@@ -168,7 +168,7 @@ def build():
     # colliders : poteaux, caisse
     for x in (T["L"][0], T["R"][0], T["A"][0]):
         m.collide((x - 0.1, 0.0, ZF - 0.5 if x == T["A"][0] else ZF - 0.2, x + 0.1, 2.3, ZF - 0.38 if x == T["A"][0] else ZF - 0.05))
-    m.collide((1.36, 0.0, -0.04, 2.14, 0.75, 0.72))
+    m.collide((1.34, 0.0, -0.14, 2.34, 0.85, 0.74))
     m.collide((-1.95, 0.0, 0.6, -1.12, 0.4, 1.12))
     return m
 

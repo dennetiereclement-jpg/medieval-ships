@@ -55,16 +55,14 @@ def noose(m, sw, cx, top):
     y_knot = top - 0.82
     m.box(sw, "corde", cx - 0.75 * P, y_knot + 0.06, -0.75 * P, cx + 0.75 * P, top + 0.06, 0.75 * P, "rope")
     m.box(sw, "noeud", cx - 1.5 * P, y_knot - 0.04, -1.25 * P, cx + 1.5 * P, y_knot + 0.1, 1.25 * P, "rope")
-    rr, bt = 0.17, 1.5 * P
+    rr = 0.16
     cy = y_knot - 0.04 - rr + 0.5 * P
-    for nm, sgn in (("haut", 1), ("bas", -1)):
-        y1 = cy + sgn * rr
-        m.box(sw, "boucle_" + nm, cx - rr + 0.5 * P, min(y1, y1 - sgn * bt), -0.875 * P, cx + rr - 0.5 * P, max(y1, y1 - sgn * bt),
-              0.875 * P, "rope")
-    for nm, sgn in (("g", -1), ("d", 1)):
-        x1 = cx + sgn * rr
-        m.box(sw, "boucle_" + nm, min(x1, x1 - sgn * bt), cy - rr + 0.5 * P, -0.5 * P, max(x1, x1 - sgn * bt), cy + rr - 0.5 * P,
-              0.5 * P, "rope")
+    seg = 2 * rr * math.tan(math.radians(15.0)) + 1.2 * P
+    for i in range(12):
+        a = math.radians(i * 30.0)
+        c = (cx + rr * math.cos(a), cy + rr * math.sin(a), 0.0)
+        t = (2.25, 1.5, 0.75)[i % 3] * P
+        nd.rbox(m, sw, "boucle_%d" % i, c, (seg, 1.5 * P, t), "rope", nd.rz(i * 30.0 + 90.0))
     m.box(sw, "bout", cx + 1.5 * P - 0.25 * P, y_knot - 0.32, -0.5 * P, cx + 2.5 * P, y_knot - 0.02, 0.5 * P, "rope")
 
 
