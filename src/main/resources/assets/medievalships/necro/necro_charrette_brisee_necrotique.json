@@ -1,0 +1,42 @@
+{
+ "model": "models/entity/necro_charrette_brisee.bbmodel",
+ "texture": "textures/entity/necro_d_necrotique.png",
+ "decor": null,
+ "extent": [
+  -2.38,
+  0.0,
+  -1.04,
+  2.35,
+  2.327,
+  1.67
+ ],
+ "colliders": [
+  [
+   -1.85,
+   0.0,
+   -0.62,
+   -0.2,
+   1.85,
+   0.62
+  ],
+  [
+   -0.2,
+   0.0,
+   -0.62,
+   1.5,
+   1.6,
+   0.62
+  ],
+  [
+   0.32,
+   0.0,
+   0.66,
+   1.58,
+   1.24,
+   0.98
+  ]
+ ],
+ "light": 1,
+ "variant": "necrotique",
+ "group": "d"
+}

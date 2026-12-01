@@ -1,0 +1,50 @@
+{
+ "model": "models/entity/necro_ensemble_tombes.bbmodel",
+ "texture": "textures/entity/necro_e_sang.png",
+ "decor": null,
+ "extent": [
+  -2.312,
+  0.0,
+  -0.76,
+  2.479,
+  3.081,
+  0.967
+ ],
+ "colliders": [
+  [
+   -1.98,
+   0.0,
+   -0.2,
+   -0.74,
+   1.84,
+   0.34
+  ],
+  [
+   -0.6,
+   0.0,
+   -0.58,
+   0.6,
+   0.68,
+   0.22
+  ],
+  [
+   -0.58,
+   0.68,
+   -0.35,
+   0.58,
+   3.0,
+   -0.01
+  ],
+  [
+   0.65,
+   0.0,
+   -0.24,
+   2.03,
+   2.12,
+   0.32
+  ]
+ ],
+ "light": 5,
+ "variant": "sang",
+ "group": "e"
+}

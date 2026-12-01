@@ -1,0 +1,50 @@
+{
+ "model": "models/entity/necro_stele_necromancienne.bbmodel",
+ "texture": "textures/entity/necro_e_spectral.png",
+ "decor": null,
+ "extent": [
+  -2.263,
+  0.0,
+  -0.673,
+  2.325,
+  2.57,
+  1.144
+ ],
+ "colliders": [
+  [
+   -1.0,
+   0.0,
+   -0.44,
+   1.0,
+   0.3,
+   0.48
+  ],
+  [
+   -0.92,
+   0.3,
+   -0.29,
+   0.92,
+   2.52,
+   0.33
+  ],
+  [
+   -1.76,
+   0.0,
+   -0.24,
+   -1.14,
+   1.34,
+   0.28
+  ],
+  [
+   1.14,
+   0.0,
+   -0.24,
+   1.76,
+   1.34,
+   0.28
+  ]
+ ],
+ "light": 9,
+ "variant": "spectral",
+ "group": "e"
+}

@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/jungle_piege_pointes.bbmodel",
+ "texture": "textures/entity/jungle_a.png",
+ "decor": null,
+ "extent": [
+  -2.493,
+  0.0,
+  -1.886,
+  3.06,
+  2.291,
+  1.247
+ ],
+ "colliders": [
+  [
+   -1.0,
+   0.0,
+   -0.7,
+   1.0,
+   0.25,
+   0.75
+  ]
+ ],
+ "light": 0,
+ "group": "a"
+}

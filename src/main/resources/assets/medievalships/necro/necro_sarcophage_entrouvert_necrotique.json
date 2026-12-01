@@ -1,0 +1,42 @@
+{
+ "model": "models/entity/necro_sarcophage_entrouvert.bbmodel",
+ "texture": "textures/entity/necro_f_necrotique.png",
+ "decor": null,
+ "extent": [
+  -2.093,
+  0.0,
+  -1.623,
+  1.98,
+  1.999,
+  1.675
+ ],
+ "colliders": [
+  [
+   -1.44,
+   0.0,
+   -0.74,
+   1.44,
+   0.95,
+   0.74
+  ],
+  [
+   -1.79,
+   0.954,
+   -1.046,
+   0.081,
+   1.615,
+   0.734
+  ],
+  [
+   -0.485,
+   1.304,
+   -1.573,
+   1.385,
+   1.966,
+   0.207
+  ]
+ ],
+ "light": 10,
+ "variant": "necrotique",
+ "group": "f"
+}
