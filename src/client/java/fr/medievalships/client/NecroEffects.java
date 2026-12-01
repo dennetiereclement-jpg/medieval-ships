@@ -93,7 +93,7 @@ public final class NecroEffects {
 			Map.entry("statue_serpent", NecroRig.Fx.LEAF), Map.entry("totem_casse", NecroRig.Fx.LEAF));
 	/** The share of the decoration's particle budget a kind of point uses (a falling leaf or a spark now and then). */
 	private static final Map<NecroRig.Fx, Double> WEIGHT = Map.of(NecroRig.Fx.LEAF, 0.45, NecroRig.Fx.GLINT, 0.6, NecroRig.Fx.INSECT, 0.8,
-			NecroRig.Fx.BUBBLE, 0.8);
+			NecroRig.Fx.BUBBLE, 0.6, NecroRig.Fx.MIST, 0.8);
 
 	private NecroEffects() {
 	}
@@ -313,7 +313,9 @@ public final class NecroEffects {
 			case BUBBLE -> {
 				// bubbles rising in the basin's water and bursting at its surface
 				add(world, TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0xFF7FD8E8), x, y, z, 0, 0.2, 0);
-				add(world, ParticleTypes.BUBBLE_POP, x, y + 0.1, z, 0, 0.01, 0);
+				if (r.nextBoolean()) {
+					add(world, ParticleTypes.BUBBLE_POP, x, y + 0.1, z, 0, 0.01, 0);
+				}
 			}
 			case FLAME -> add(world, ParticleTypes.SMALL_FLAME, x, y, z, 0, 0.004, 0);
 			case LEAF -> add(world, new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, Blocks.JUNGLE_LEAVES.getDefaultState()), x, y, z, 0, 0, 0);
