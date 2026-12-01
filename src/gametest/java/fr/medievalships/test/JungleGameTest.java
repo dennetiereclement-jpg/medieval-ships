@@ -463,24 +463,31 @@ public final class JungleGameTest {
 		check.accept(sounds > 0, "jungle: ambient sounds near the baskets, lanterns, cage and basin (" + sounds + ")");
 		check.accept(anim > 0, "jungle: the animated bones move near the decorations (" + anim + " animated frames)");
 		shot.accept("jungle_3_paniers_lanternes_pres");
-		// far away (beyond the animation distance, within the drawing one): drawn still
+		// far away (beyond the animation distance, within the drawing one): drawn still (counted once the camera is there)
+		look(server, X + 45, Y + 20, Z + 60, X + 45, Y, Z + 7);
+		context.waitTicks(10);
 		long still0 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.jungleStillFrames);
 		long anim1 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.jungleAnimatedFrames);
-		look(server, X + 45, Y + 20, Z + 60, X + 45, Y, Z + 7);
-		context.waitTicks(40);
+		context.waitTicks(30);
 		long stillFar = context.computeOnClient((MinecraftClient c) -> NecroRenderer.jungleStillFrames) - still0;
 		long animFar = context.computeOnClient((MinecraftClient c) -> NecroRenderer.jungleAnimatedFrames) - anim1;
 		check.accept(stillFar > 0 && animFar == 0, "jungle: beyond the animation distance the decorations are drawn still (" + stillFar + " still frames, "
 				+ animFar + " animated)");
 
-		// ---- screenshots: the twenty by day and at night, then closer views
-		look(server, X + 45, Y + 18, Z + 40, X + 45, Y + 1, Z + 7);
+		// ---- screenshots: the twenty by day and at night (the two rows whole), then closer views of each half
+		look(server, X + 45, Y + 24, Z + 58, X + 45, Y + 1, Z + 7);
 		context.waitTicks(30);
 		shot.accept("jungle_1_les_vingt_jour");
 		server.runCommand("time set 18000");
 		context.waitTicks(30);
 		shot.accept("jungle_2_les_vingt_nuit");
 		server.runCommand("time set 6000");
+		look(server, X + 20, Y + 9, Z + 31, X + 20, Y + 1, Z + 7);
+		context.waitTicks(20);
+		shot.accept("jungle_8_moitie_gauche_pres");
+		look(server, X + 70, Y + 9, Z + 31, X + 70, Y + 1, Z + 7);
+		context.waitTicks(20);
+		shot.accept("jungle_9_moitie_droite_pres");
 		BlockPos bridge = slot(index("pont_corde"));
 		look(server, bridge.getX() - 4, Y + 6, bridge.getZ() + 11, bridge.getX() + 3, Y + 1.5, bridge.getZ());
 		context.waitTicks(20);

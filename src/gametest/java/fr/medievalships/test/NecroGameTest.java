@@ -585,11 +585,12 @@ public final class NecroGameTest {
 		check.accept(sounds > 0, "necro: ambient sounds near the new decorations (" + sounds + ")");
 		check.accept(anim > 0, "necro: the animated bones of the new decorations move near them (" + anim + " animated frames)");
 		shot.accept("necro_8_bougies_table_pres");
-		// far away (beyond the animation distance, within the drawing one): drawn still
+		// far away (beyond the animation distance, within the drawing one): drawn still (counted once the camera is there)
+		look(server, X + 45, Y + 25, Z + 84, X + 45, Y, Z + 40);
+		context.waitTicks(10);
 		long still0 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.stillFrames - NecroRenderer.jungleStillFrames);
 		long anim1 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.animatedFrames - NecroRenderer.jungleAnimatedFrames);
-		look(server, X + 45, Y + 25, Z + 84, X + 45, Y, Z + 40);
-		context.waitTicks(40);
+		context.waitTicks(30);
 		long stillFar = context.computeOnClient((MinecraftClient c) -> NecroRenderer.stillFrames - NecroRenderer.jungleStillFrames) - still0;
 		long animFar = context.computeOnClient((MinecraftClient c) -> NecroRenderer.animatedFrames - NecroRenderer.jungleAnimatedFrames) - anim1;
 		check.accept(stillFar > 0 && animFar == 0, "necro: beyond the animation distance the decorations are drawn still (" + stillFar + " still frames, "
@@ -603,6 +604,12 @@ public final class NecroGameTest {
 		context.waitTicks(30);
 		shot.accept("necro_10_les_vingt_nouvelles_necrotiques_nuit");
 		server.runCommand("time set 6000");
+		look(server, X + 20, Y + 9, Z + 32 + 33, X + 20, Y + 1, Z + 32 + 8);
+		context.waitTicks(20);
+		shot.accept("necro_15_nouvelles_moitie_gauche_pres");
+		look(server, X + 70, Y + 9, Z + 32 + 33, X + 70, Y + 1, Z + 32 + 8);
+		context.waitTicks(20);
+		shot.accept("necro_16_nouvelles_moitie_droite_pres");
 
 		// ---- the four variants of the small mausoleum and of the ritual circle side by side, by day and at night
 		for (int k = 0; k < 4; k++) {
