@@ -12,7 +12,10 @@ Copie adaptee de tools/necro/necrolib_c.py (groupe C, 1.36.0) : meme repere, mem
       flicker_ + point fx_flame), crane 3D (skull), os epars (bone_piece), terre retournee irreguliere (ground),
       touffes (tuft) ;
     - le contrat d'animation 1.37 : os pulse_ / flicker_ (cubes glow*), points fx_ (rise smoke drip spore soul mist
-      bubble flame leaf insect glint).
+      bubble flame leaf insect glint) ;
+    - les petits objets TOURNES (os epars, cranes, cotes, cercueil incline : attribut grp) sont deplaces d'un bloc
+      par fix_planes (pas de 1/32) quand une de leurs faces frole une face parallele ; la lumiere cuite garde la
+      resolution des images etirees (faces gravees, cranes).
 
     import necrolib_e as ne
     m = ne.Model("necro_tombe_monumentale")
@@ -191,15 +194,15 @@ def _speckle(p, base, light, dark, pl=0.25, pd=0.25, cell=(2, 2), noise=5, mix_k
                 p.put(ii, jj, p.jit(mix(p.get(ii, jj), c, mix_k), noise))
 
 
-def p_stone(p, V, var, moss=0.0):
+def p_stone(p, V, var, moss=0.0, small=False):
     """Pierre tombale en blocs : rangees de 5-7 px, blocs de 6 a 12 px a ton propre, biseau (haut / gauche clairs,
     bas / droite sombres), joints fins, points sombres, eclats, fissures ; teinte legere de la variante."""
     rng = p.rng
     j = 0
     rows = []
     while j < p.h:
-        h = min(rng.choice((5, 6, 6, 7)), p.h - j)
-        if p.h - j - h < 4:
+        h = min(rng.choice((3, 4, 4, 5) if small else (5, 6, 6, 7)), p.h - j)
+        if p.h - j - h < (3 if small else 4):
             h = p.h - j
         rows.append((j, h))
         j += h
@@ -207,8 +210,8 @@ def p_stone(p, V, var, moss=0.0):
     for j0, h in rows:
         lens, tot = [], 0
         while tot < p.w:
-            L = min(rng.choice((6, 7, 8, 9, 10, 12)), p.w - tot)
-            if 0 < p.w - tot - L < 5:
+            L = min(rng.choice((4, 5, 6, 7, 8) if small else (6, 7, 8, 9, 10, 12)), p.w - tot)
+            if 0 < p.w - tot - L < (3 if small else 5):
                 L = p.w - tot
             lens.append(L)
             tot += L
@@ -774,7 +777,8 @@ MATERIALS = {
     "cut_vine": (16, 32, p_cut_vine),
     "stone_brun": (64, 64, lambda p, V, v: p_stone(p, dict(V, stone=mix(V["stone"], V["earth_l"], 0.42),
                                                              stone_l=mix(V["stone_l"], V["earth_l"], 0.3),
-                                                             stone_d=mix(V["stone_d"], V["earth_d"], 0.4)), v)),
+                                                             stone_d=mix(V["stone_d"], V["earth_d"], 0.4)), v,
+                                                   small=True)),
     "stone_sombre": (64, 64, lambda p, V, v: p_stone(p, dict(V, stone=mix(shade(V["stone"], 0.78), (70, 74, 110), 0.18),
                                                                stone_l=mix(shade(V["stone_l"], 0.82), (90, 96, 140), 0.15),
                                                                stone_d=shade(V["stone_d"], 0.8)), v)),
@@ -1330,9 +1334,7 @@ def vine_plane(m, name, x, ytop, z, length, width=0.22, axis="z", bone=None):
     'x' : devant une face laterale), du haut ytop vers le bas sur length."""
     bone = bone or m.detail
     c = (x, ytop - length / 2, z)
-    size = (width, length) if axis == "z" else (length, width)
-    if axis == "x":
-        size = (length, width)
+    if axis == "x":         # tailles le long de (y, z)
         return m.plane(bone, m.uniq("cut_" + name), "x", c, (length, width), "cut_vine")
     return m.plane(bone, m.uniq("cut_" + name), "z", c, (width, length), "cut_vine")
 
@@ -1480,12 +1482,12 @@ def tombstone(m, bone, name, cx, cz, w, h, d=0.3, base=0.16, rim=2 * P, recess=P
 
 
 def cross(m, bone, name, cx, cz, h, post=0.3, arm=1.0, armh=0.3, arm_y=None, d=None, mat="stone", base=None,
-          basemat="stone_moss", moss_h=0.0):
+          basemat="stone_moss", moss_h=0.0, y0=0.0):
     """Croix de pierre : fut (post x d), bras (arm x armh) a arm_y (defaut : 72 % de la hauteur) ; base = liste de
     gradins [(demi_largeur, demi_profondeur, hauteur)] du bas vers le haut. Renvoie dict des boites."""
     d = d or post
     out = {}
-    y = 0.0
+    y = y0
     for k, (hx, hz, hh) in enumerate(base or ()):
         out["base_%d" % k] = m.box(bone, m.uniq("%s_base_%d" % (name, k)), cx - hx, y, cz - hz, cx + hx, y + hh, cz + hz,
                                    basemat if k == 0 else ("stone_moss" if k == 1 else "stone"))
@@ -1739,6 +1741,8 @@ def bake(m, sources, threshold=0.05, verbose=True):
             (ua, us), (va, vs) = UVAX[key]
             wu, hv = (b.hi[ua] - b.lo[ua]) * 16, (b.hi[va] - b.lo[va]) * 16
             W, H = int(math.ceil(wu - 1e-6)), int(math.ceil(hv - 1e-6))
+            if spec[1] == "stretch":       # image etiree : la pastille garde la resolution de l'image
+                W, H = MATERIALS[spec[0]][0], MATERIALS[spec[0]][1]
             if W < 1 or H < 1 or W > 96 or H > 64:
                 continue
             pts = _face_points(b, key, np.linspace(0.5, W - 0.5, min(W, 5)), np.linspace(0.5, H - 0.5, min(H, 5)))
@@ -1772,14 +1776,17 @@ def bake(m, sources, threshold=0.05, verbose=True):
             mat, mode = b.faces[key]
             U, Vv, RW, RH = A.regions[mat]
             ii, jj = np.meshgrid(np.arange(W) + 0.5, np.arange(H) + 0.5)
-            pts = _face_points(b, key, ii.ravel(), jj.ravel())
+            if mode == "stretch":          # texels de l'image -> points de la face
+                pts = _face_points(b, key, (ii * (wu / W)).ravel(), (jj * (hv / H)).ravel())
+            else:
+                pts = _face_points(b, key, ii.ravel(), jj.ravel())
             (ua, us), (va, vs) = UVAX[key]
             if mode == "tile":
                 tu = np.floor((us * pts[:, ua] * 16) % RW).astype(int) % RW
                 tv = np.floor((vs * pts[:, va] * 16) % RH).astype(int) % RH
             else:
-                tu = np.clip(np.floor(np.minimum(ii.ravel() / wu, 0.999) * RW), 0, RW - 1).astype(int)
-                tv = np.clip(np.floor(np.minimum(jj.ravel() / hv, 0.999) * RH), 0, RH - 1).astype(int)
+                tu = np.clip(np.floor(ii.ravel()), 0, RW - 1).astype(int)
+                tv = np.clip(np.floor(jj.ravel()), 0, RH - 1).astype(int)
             base = A.base[v][Vv + tv, U + tu, :3].astype(float)
             k, s = fd._axis(key)
             n = np.zeros(3)
@@ -1789,7 +1796,7 @@ def bake(m, sources, threshold=0.05, verbose=True):
             arr[py:py + H, px:px + W, :3] = np.clip(col, 0, 255).reshape(H, W, 3).astype(np.uint8)
             arr[py:py + H, px:px + W, 3] = 255
     for b, key, W, H, wu, hv, px, py in placed:
-        b.faces[key] = ((px, py, wu, hv), "@")
+        b.faces[key] = ((px, py, W if b.faces[key][1] == "stretch" else wu, H if b.faces[key][1] == "stretch" else hv), "@")
     if verbose:
         print("  lumiere cuite: %d faces eclairees (%d candidates)" % (len(placed), len(cands)))
     return len(placed)

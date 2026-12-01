@@ -28,8 +28,9 @@ XL, XR, ZP, TOP = -0.78, 1.12, -0.55, 2.55     # poteaux : x gauche, x droit, z,
 
 def campfire(m, r, cx, cz, rng):
     """Feu eteint : cercle de 9 pierres taillees, buches carbonisees croisees, batonnets blanchis, cendres."""
-    m.box(r, "lit_cendres_a", cx - 0.5, 0.0, cz - 0.24, cx + 0.5, 0.035, cz + 0.24, "ash")
-    m.box(r, "lit_cendres_b", cx - 0.3, 0.0, cz - 0.36, cx + 0.3, 0.05, cz + 0.36, "ash")
+    with m.prop("lit_cendres"):
+        m.box(r, "lit_cendres_a", cx - 0.52, 0.0, cz - 0.25, cx + 0.52, 0.035, cz + 0.25, "ash")
+        m.box(r, "lit_cendres_b", cx - 0.31, 0.0, cz - 0.37, cx + 0.31, 0.05, cz + 0.37, "ash")
     for i in range(10):
         a = i * 36.0 + rng.uniform(-5, 5)
         ar = math.radians(a)
@@ -81,7 +82,7 @@ def build():
         ja.lashing(m, m.detail, "ligature_%d" % i, (x, TOP - 0.22, ZP), 0.17, h=0.18)
     # --- toile : pan avant (ondule), toit incline vers l'arriere, pans lateraux
     wv = m.bone("wave_0", pivot=((XL + XR) / 2, TOP - 0.18, ZP + 0.13))
-    m.plane_xy(wv, "toile_avant", XL - 0.02, 1.62, XR + 0.02, TOP - 0.12, ZP + 0.13, "cut_canvas_swag")
+    m.plane_xy(wv, "toile_avant", XL - 0.02, 1.45, XR + 0.02, TOP - 0.12, ZP + 0.13, "cut_canvas_swag")
     zb = -1.72
     L = math.hypot(TOP - 0.2, ZP - zb)
     Rt = ja.basis((1, 0, 0), (0, TOP - 0.2, ZP - zb))

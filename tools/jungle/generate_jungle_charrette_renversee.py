@@ -22,7 +22,8 @@ WC, WR = (0.62, 0.74, 0.86), 0.72        # roue : centre, rayon
 
 
 def wheel(m, r):
-    """Roue : jante de 16 troncons (epaisseurs alternees), 12 demi-rayons, moyeu octogonal et chapeau de fer."""
+    """Roue : jante de 16 troncons (epaisseurs alternees), 10 demi-rayons (os detail : les jours entre les rayons
+    sont de vraies ouvertures, pas des fentes), moyeu octogonal et chapeau de fer."""
     fw = m.frame(WC, ja.rot(y=10))
     cx, cy, cz = WC
     for k in range(16):
@@ -31,9 +32,9 @@ def wheel(m, r):
         th = 0.085 if k % 2 else 0.065
         m.box(r, "jante_%d" % k, cx - L / 2, cy + WR - 0.12, cz - th, cx + L / 2, cy + WR, cz + th,
               {"all": "beam_h", "+y": "planks"}, frame=fk)
-    for k in range(12):
-        fk = m.frame(WC, ja.rot(z=k * 30 + 15), fw)
-        m.box(r, "rayon_%d" % k, cx - 0.04, cy + 0.15, cz - 0.04, cx + 0.04, cy + WR - 0.08, cz + 0.04, "beam_v", frame=fk)
+    for k in range(10):
+        fk = m.frame(WC, ja.rot(z=k * 36 + 18), fw)
+        m.box(m.detail, "rayon_%d" % k, cx - 0.036, cy + 0.15, cz - 0.04, cx + 0.036, cy + WR - 0.08, cz + 0.04, "beam_v", frame=fk)
     m.box(r, "moyeu", cx - 0.16, cy - 0.16, cz - 0.11, cx + 0.16, cy + 0.16, cz + 0.11, {"all": "beam_h", "+z": "end"}, frame=fw)
     f45 = m.frame(WC, ja.rot(z=45), fw)
     m.box(r, "moyeu_45", cx - 0.15, cy - 0.15, cz - 0.08, cx + 0.15, cy + 0.15, cz + 0.08, {"all": "beam_h", "+z": "end"},
@@ -46,7 +47,7 @@ def build():
     r = m.root
     rng = random.Random(1)
     # --- caisse basculee (repere tourne) : fond, ridelles, bouts, montants, arceaux
-    bf = m.frame((0.25, 0.72, -0.3), ja.rot(x=20, z=8))
+    bf = m.frame((0.25, 0.74, -0.3), ja.rot(x=20, z=12))
     X0, X1, Z0, Z1, Y0, Y1 = -1.25, 1.75, -0.95, 0.35, 0.7, 1.38
 
     def B(name, x0, y0, z0, x1, y1, z1, mat, **kw):
@@ -62,11 +63,10 @@ def build():
             B("montant_%s_%d" % (nm, i), x - 0.06, Y0 - 0.02, z - 0.05, x + 0.06, top, z + 0.05,
               {"all": "beam_v", "+y": "end", "-y": "end"})
     for nm, z in (("av", Z1 + 0.03), ("ar", Z0 - 0.03)):
-        B("lisse_%s" % nm, X0, Y1 - 0.08, z - 0.04, X1, Y1 + 0.02, z + 0.04, "beam_h")
-    B("lisse_arceaux", 0.25, Y1 + 0.3, Z1 + 0.0, X1 + 0.02, Y1 + 0.38, Z1 + 0.08, "beam_h")
+        B("lisse_%s" % nm, X0 - 0.05, Y1 - 0.08, z - 0.04, X1 + 0.05, Y1 + 0.02, z + 0.04, "beam_h")
     # bache posee sur les arceaux (plan dans le repere de la caisse)
     m.plane_xz(r, "bache_dessus", 0.15, Z0 - 0.06, X1 + 0.08, Z1 + 0.1, Y1 + 0.39, "cut_cloth_white", frame=bf,
-               sub=(0, 0, 1, 0.55))
+               sub=(0, 0.25, 1, 0.8))
     # contenu : sac, planches, petite caisse
     B("sac", -1.1, Y0 + 0.1, -0.85, -0.5, Y0 + 0.42, -0.2, "sack")
     B("sac_noeud", -0.86, Y0 + 0.42, -0.6, -0.72, Y0 + 0.5, -0.46, "rope_h")
@@ -77,16 +77,17 @@ def build():
     p_a = bf.apply((X0 - 0.02, Y0 + 0.06, -0.55))
     ja.rope_line(m, r, "brancard", tuple(p_a), (-2.05, 0.08, -0.65), th=0.1, mat="beam_h", n=1)
     # --- roue appuyee devant
-    wheel(m, r)
+    with m.prop("roue"):
+        wheel(m, r)
     # --- bache avant (ondule) et rideaux de mousse (monde : pendent a la verticale)
     tf = bf.apply((0.9, Y1 + 0.38, Z1 + 0.1))
     w0 = m.bone("wave_0", pivot=(0.95, tf[1], 0.66))
-    m.plane_xy(w0, "bache_avant", 0.12, 0.55, 1.88, tf[1] + 0.05, 0.66, "cut_cloth_white", sub=(0, 0.3, 1, 1))
+    m.plane_xy(w0, "bache_avant", 0.55, 0.75, 1.9, tf[1] + 0.05, 0.66, "cut_cloth_white", sub=(0.2, 0.45, 1, 1))
     tm = bf.apply((-0.5, Y1, Z1 + 0.1))
     w1 = m.bone("wave_1", pivot=(-0.55, tm[1], 0.6))
-    m.plane_xy(w1, "mousse_avant_0", -1.05, tm[1] - 0.95, -0.25, tm[1] + 0.06, 0.6, "cut_moss")
-    m.plane_xy(r, "mousse_avant_1", -0.45, tm[1] - 0.75, 0.15, tm[1] + 0.05, 0.63, "cut_moss", flip=True)
-    m.plane_xy(r, "mousse_avant_2", -1.3, tm[1] - 0.45, -0.9, tm[1] + 0.12, 0.57, "cut_moss")
+    m.plane_xy(w1, "mousse_avant_0", -1.05, max(0.06, tm[1] - 0.95), -0.25, tm[1] + 0.06, 0.6, "cut_moss")
+    m.plane_xy(r, "mousse_avant_1", -0.45, max(0.06, tm[1] - 0.75), 0.15, tm[1] + 0.05, 0.63, "cut_moss", flip=True)
+    m.plane_xy(r, "mousse_avant_2", -1.3, max(0.06, tm[1] - 0.45), -0.9, tm[1] + 0.12, 0.57, "cut_moss")
     B("mousse_bord", -1.2, Y1 - 0.02, Z1 - 0.1, 0.1, Y1 + 0.06, Z1 + 0.1, "moss")
     B("mousse_bout", X0 - 0.04, Y1 - 0.02, Z0, X0 + 0.12, Y1 + 0.08, -0.2, "moss")
     # --- caisses empilees devant a gauche (celle du haut ouverte)

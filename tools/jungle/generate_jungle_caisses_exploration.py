@@ -60,15 +60,15 @@ def chest(m, bone, x0, x1, z0, z1, h=0.55):
 def rope_coil(m, bone, c, r=0.17, y=0.0):
     """Rouleau de corde pose : anneau de 8 troncons (tournes de 45 deg) et dessus en spirale (plan decoupe)."""
     cx, cz = c
+    hs = (0.08, 0.125, 0.1, 0.145)
     for i in range(8):
         a = i * 45.0 + 22.5
         ar = math.radians(a)
         px, pz = cx + r * math.cos(ar), cz - r * math.sin(ar)
         L = 2 * r * math.tan(math.radians(22.5)) + 1.5 * P
-        hh = 0.09 + (P * 0.5 if i % 2 else 0)
-        m.box(bone, "corde_rouleau_%d" % i, px - 1.5 * P, y, pz - L / 2, px + 1.5 * P, y + hh, pz + L / 2, "rope_v",
-              rot=ja.rot(y=a))
-    m.plane_xz(bone, "rouleau_dessus", cx - r - 2 * P, cz - r - 2 * P, cx + r + 2 * P, cz + r + 2 * P, y + 0.105,
+        m.box(bone, "corde_rouleau_%d" % i, px - 1.25 * P, y, pz - L / 2, px + 1.25 * P, y + hs[i % 4], pz + L / 2,
+              {"all": "rope_v", "-y": None}, rot=ja.rot(y=a))
+    m.plane_xz(bone, "rouleau_dessus", cx - r - 2 * P, cz - r - 2 * P, cx + r + 2 * P, cz + r + 2 * P, y + 0.165,
                "cut_rope_coil")
 
 
@@ -88,10 +88,14 @@ def build():
     m.plane_xy(r, "tissu_avant", -1.58, 0.3, -0.12, 1.16, 0.75 + 2 * P, "cut_cloth_purple", sub=(0, 0.2, 1, 1))
     # --- corde : rouleau sur la grande caisse, boucle devant, montee vers la caisse haute, boucle sur sa face
     rope_coil(m, r, (-0.62, -0.25), y=1.1 + P)
-    ja.rope_line(m, r, "corde_boucle", (-0.75, 1.17, 0.8), (0.1, 1.15, 0.81), sag=0.55, n=7)
-    ja.rope_line(m, r, "corde_montee", (0.1, 1.15, 0.81), (0.3, 2.12, 0.02), n=5)
-    ja.rope_line(m, r, "corde_dessus", (0.3, 2.12, 0.02), (0.5, 2.12, -0.88), n=3)
-    ja.rope_line(m, r, "corde_haute", (0.36, 2.1, 0.06), (1.22, 1.62, 0.06), sag=0.3, n=5)
+    with m.prop("corde_boucle"):
+        ja.rope_line(m, r, "corde_boucle", (-0.75, 1.17, 0.8), (0.1, 1.15, 0.81), sag=0.55, n=7)
+    with m.prop("corde_montee"):
+        ja.rope_line(m, r, "corde_montee", (0.1, 1.15, 0.81), (0.3, 2.12, 0.02), n=5)
+    with m.prop("corde_dessus"):
+        ja.rope_line(m, r, "corde_dessus", (0.3, 2.12, 0.02), (0.5, 2.12, -0.88), n=3)
+    with m.prop("corde_haute"):
+        ja.rope_line(m, r, "corde_haute", (0.36, 2.1, 0.06), (1.22, 1.62, 0.06), sag=0.3, n=5)
     # --- mousse et lianes
     m.box(r, "mousse_grande", -1.97, 1.08, -0.64, -1.25, 1.16, 0.77, "moss")
     m.box(r, "mousse_haute", 0.82, 2.06, -0.94, 1.32, 2.13, 0.0, "moss")

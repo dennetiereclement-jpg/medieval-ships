@@ -114,14 +114,15 @@ def build():
     nd.wheel(m, r, "roue_av", (0.95, 0.71, 0.86), 0.54, th=3 * P, rim=3.5 * P, hub=0.18, mat="wood_l")
     nd.plank_wheel(m, m.detail, "roue_cassee", (-1.46, 0.63, 0.76), 0.46, th=3 * P, R=nd.rx(-11.0), missing=(7, 0, "p2"))
     # dessous de la caisse dans l'ombre (vu entre les rayons, comme sur la planche)
-    m.box(r, "dessous", 0.12, 0.0, 0.458, 1.2, 0.6, 0.498, "wood_d")
-    m.box(r, "dessous_d", 1.2, 0.0, 0.462, 1.78, 0.42, 0.494, "wood_d")
+    m.box(r, "dessous", 0.12, 0.0, 0.458, 1.2, 0.66, 0.498, "wood_d")
+    m.box(r, "dessous_d", 1.2, 0.0, 0.458, 1.5, 0.6, 0.494, "wood_d")
+    m.box(r, "dessous_e", 1.5, 0.0, 0.458, 1.7, 0.55, 0.494, "wood_d")
     m.box(r, "moyeu_ar", 0.86, 0.62, -0.84, 1.04, 0.8, -0.72, "wood_d")
     m.box(r, "essieu_bout", 0.91, 0.67, -0.92, 0.99, 0.75, -0.84, "iron")
     m.box(r, "essieu_av", 0.89, 0.62, ZF - 0.02, 1.01, 0.76, 0.72, "wood_d")
     m.box(r, "essieu_ar", 0.89, 0.62, -0.72, 1.01, 0.76, ZB + 0.02, "wood_d")
     # brancard pose au sol
-    p0, p1 = np.array([1.34, 0.9]), np.array([2.16, 0.12])
+    p0, p1 = np.array([1.42, 0.6]), np.array([2.16, 0.12])
     L = float(np.linalg.norm(p1 - p0))
     ang = math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0]))
     for i, z in enumerate((0.3, -0.3)):

@@ -87,7 +87,8 @@ SOURCES = ({"p": (-1.36, 2.0, 0.05), "r": 0.75, "k": 0.9},
 
 
 def main():
-    return ne.finish(build(), light=5, required=REQUIRED, sources=SOURCES, yaw=-18, pitch=16)
+    return ne.finish(build(), light=5, required=REQUIRED, sources=SOURCES, yaw=-18, pitch=16,
+                     icon_focus=((-0.3, 1.35, 0.0), 1.8))
 
 
 if __name__ == "__main__":

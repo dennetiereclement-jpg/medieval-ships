@@ -35,7 +35,7 @@ def build():
                       mat="slab")
     # croix centrale en retrait, fut moussu
     cr = ne.cross(m, r, "croix", 0.02, -0.5, 2.92, post=0.36, arm=1.02, armh=0.32, arm_y=2.3, d=0.34,
-                  base=[(0.52, 0.38, 0.24), (0.38, 0.29, 0.3)], moss_h=0.72)
+                  base=[(0.52, 0.38, 0.24), (0.38, 0.29, 0.3)], moss_h=0.72, mat="stone_clair")
     zf = cr["fut"].hi[2]
     m.box(r, "croix_fente", -P, 2.12, zf - P / 4, P, 2.48, zf + P / 2, {"all": "dark", "-z": None})
     # petite tombe devant, fleur gravee
@@ -86,7 +86,8 @@ SOURCES = ({"p": (-0.62, 0.3, 0.52), "r": 0.6, "k": 0.6}, {"p": (0.2, 0.3, 0.62)
 
 
 def main():
-    return ne.finish(build(), light=4, required=REQUIRED, sources=SOURCES, yaw=-16, pitch=16)
+    return ne.finish(build(), light=4, required=REQUIRED, sources=SOURCES, yaw=-16, pitch=16,
+                     icon_focus=((-0.75, 1.2, 0.0), 1.7))
 
 
 if __name__ == "__main__":

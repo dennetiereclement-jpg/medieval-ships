@@ -88,23 +88,23 @@ ANIM = {"float_": False, "spin_": False, "pulse_": True, "sway_": False, "wave_"
 _J = dict(
     stone="948e80", stone_l="bcb6a6", stone_d="625c50", mortar="3a362e",
     moss="7cae26", moss_l="a8d442", moss_d="4a7a1a", moss_dd="2c5012",
-    wood="7a5130", wood_l="a0703e", wood_d="44291a",
+    wood="8a5c32", wood_l="b27c46", wood_d="4e321c",
     plank="a87444", plank_l="d4a262", plank_d="5e3c1e",
     rope="bc945a", rope_l="e2c488", rope_d="7a5a30",
-    canvas="cbb48a", canvas_l="e6d4ae", canvas_d="94805a",
+    canvas="dcc69a", canvas_l="f0e2c0", canvas_d="a8906a",
     red="962a1e", red_l="c0442c", red_d="5a160e", motif="dc8a2a", motif_l="f2c24c", motif_d="5e3416",
-    wick="a6763c", wick_l="d09e56", wick_d="5e3e1a",
-    wick2="74502a", wick2_l="98703e", wick2_d="3c2610",
+    wick="b88448", wick_l="deb06a", wick_d="6a4620",
+    wick2="8a5e32", wick2_l="b48046", wick2_d="4a2e14",
     fruit_r="d2302a", fruit_rl="f66c48", fruit_rd="8a1a14",
     fruit_g="84c034", fruit_gl="bce45c", fruit_gd="4a7a1c",
     bone="d8ccb0", bone_l="f2ead4", bone_d="8c8066",
     water="22a4a8", water_l="56ccc6", water_d="137278", water_w="b4f2ee",
     pad="5aae2c", pad_l="90d646", pad_d="2e6a18",
     pink="ee78b2", pink_l="ffb6da", pink_d="b2407a", yel="f6d44a",
-    fern="62b42c", fern_l="a2e24c", fern_d="2e6c18",
+    fern="6cbc30", fern_l="aee654", fern_d="2f6e1a",
     glow="ffbc3a", glow_l="ffe48a", glow_d="cc7618", glow_w="fff6d2",
     iron="4a423a", iron_l="7a7064", iron_d="282220",
-    wax="eee0b8", wax_d="b8a47a", soil="4a3420", soil_d="2e2014",
+    wax="f4dc96", wax_d="c8a45a", soil="4a3420", soil_d="2e2014",
     lilac="b48ce0", white="f0eee4",
 )
 J = {k: rgb(c) for k, c in _J.items()}
@@ -543,35 +543,37 @@ def p_yellow(p, V):
 
 # ------------------------------------------------ sprites decoupes (alpha 0 / 255), etires sur des plans
 def p_fern(tone):
-    """Fronde de fougere (base en bas au milieu, pointe en haut) : nervure, folioles en chevrons larges qui remontent
-    vers l'exterieur et s'amenuisent vers la pointe ; tons vifs de la planche (vert tendre, ombres vert sombre)."""
+    """Fronde de fougere (base en bas au milieu, pointe en haut), comme la planche : nervure de 2 px, grandes folioles
+    rectangulaires (2 px d'epaisseur, dessus clair, dessous sombre) qui partent vers l'exterieur en montant un peu,
+    longues au milieu, courtes a la base et vers la pointe, separees par un px vide."""
     def paint(p, V):
         p.clear_all()
         w, h = p.w, p.h
-        rng = random.Random(31 + tone)
-        b = V["fern"] if tone == 0 else mix(V["fern"], V["moss"], 0.6)
-        l = V["fern_l"] if tone == 0 else V["moss_l"]
+        b = V["fern"] if tone == 0 else mix(V["fern"], V["moss"], 0.45)
+        l = V["fern_l"] if tone == 0 else mix(V["fern_l"], V["moss_l"], 0.5)
         d = V["fern_d"]
         cx = w // 2
-        j = h - 4
+        j = h - 3
         k = 0
         while j > 1:
-            t = j / h                       # 1 en bas, 0 en haut
-            L = max(1, int(round((w / 2 - 0.5) * (0.3 + 0.7 * math.sin(math.pi * min(1.0, 0.15 + t * 0.95))))))
+            t = 1.0 - j / h                 # 0 en bas, 1 en haut
+            env = math.sin(math.pi * min(1.0, 0.1 + t * 0.95)) * (1.0 - 0.35 * t)
+            L = int(round(1.0 + (w / 2 - 1.0) * env)) + (k % 2)
+            L = max(1, min(cx - 1, L))
             for side in (-1, 1):
                 for s in range(1, L + 1):
-                    i = cx + (side * s if side > 0 else side * s - 1)
-                    jj = j - (s * 2) // 3
-                    p.put(i, jj, p.jit(l if s < L - 1 else b, 6))
-                    p.put(i, jj + 1, p.jit(b if s < L - 1 else d, 6))
-                    if s > 1 and (s + k) % 2 == 0:
-                        p.put(i, jj + 2, p.jit(d, 5))
+                    i = cx + s if side > 0 else cx - 1 - s
+                    jj = j - (s // 2)
+                    top = l if s < L else b
+                    p.put(i, jj, p.jit(top, 5))
+                    p.put(i, jj + 1, p.jit(b if s < L else d, 5))
+                    if s >= L - 1:
+                        p.put(i, jj + 1, p.jit(d, 4))
             j -= 3
             k += 1
-        for jj in range(1, h):
-            p.put(cx, jj, mix(b, d, 0.5))
-            p.put(cx - 1, jj, mix(b, d, 0.25) if jj > h // 3 else mix(b, d, 0.5))
-        p.put(cx, 0, l)
+        for jj in range(0, h):
+            p.put(cx, jj, p.jit(mix(b, d, 0.45), 3))
+            p.put(cx - 1, jj, p.jit(mix(b, d, 0.2) if jj > 2 else mix(b, d, 0.45), 3))
     return paint
 
 
@@ -1056,6 +1058,25 @@ class Model(fd.Model):
             return [round(U, 4), round(V, 4), round(U + w, 4), round(V + h, 4)]
         return fd.Model.face_uv(self, b, key)
 
+    @staticmethod
+    def _conflicts(fs_a, fs_b, same=False):
+        """Paires (fa, fb) de faces paralleles a moins de 1/64 qui se recouvrent (dedoublonnage par rang dans la liste,
+        pas par adresse memoire : le resultat est le meme a chaque execution)."""
+        buckets = {}
+        for j, f in enumerate(fs_b):
+            buckets.setdefault((f[0], int(math.floor(f[2] * 64))), []).append((j, f))
+        out = []
+        for i, fa in enumerate(fs_a):
+            for d in (-1, 0, 1):
+                for j, fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d), ()):
+                    if fb[7] is fa[7] or (same and j <= i):
+                        continue
+                    if abs(fa[2] - fb[2]) >= MIN_GAP - 1e-7:
+                        continue
+                    if min(fa[4], fb[4]) - max(fa[3], fb[3]) > 1e-6 and min(fa[6], fb[6]) - max(fa[5], fb[5]) > 1e-6:
+                        out.append((fa, fb))
+        return out
+
     def resolve(self, fixed=(), passes=60, verbose=True):
         fixed = list(fixed) + self._rot_faces()
         moved = 0
@@ -1395,8 +1416,8 @@ def sag_points(p0, p1, sag, step=0.25, q=P):
     return out
 
 
-def fern(m, bone, name, base, scale=1.0, n=7, rng=None, yaw0=0.0, tilt=(38, 62), mats=("cut_fern_a", "cut_fern_b"),
-         width=0.5):
+def fern(m, bone, name, base, scale=1.0, n=7, rng=None, yaw0=0.0, tilt=(30, 62), mats=("cut_fern_a", "cut_fern_b"),
+         width=0.56):
     """Fougere : n frondes (PLANS a une face) en etoile autour de base, chacune penchee vers l'exterieur."""
     rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
     out = []

@@ -93,7 +93,7 @@ _PAL = dict(
     dirt="5a4028", dirt_l="7a5a3a", dirt_d="34241a",
     iron="645e56", iron_l="958c80", iron_d="36322c", rust="8a5226", rust_l="b06a30",
     canvas="b49c78", canvas_l="d6c09a", canvas_d="7e6648", canvas_dd="54442f",
-    white="d4ccbc", white_l="f2eee6", white_d="9c9484",
+    white="c4bcac", white_l="e2dccf", white_d="8a8272",
     purple="5e3c6a", purple_l="7e5a8c", purple_d="38223f",
     red="a8301e", red_l="d04a2a", red_d="641a10",
     teal="3c8c86", teal_l="6cbcb0", teal_d="245a56", cream="dcc89c",
@@ -645,6 +645,18 @@ def p_cut_tent_in(p):
                   teeth=(2, 12), seed=4242)
 
 
+def p_cut_tent_back(p):
+    """Fond triangulaire d'une tente (interieur dans l'ombre) : toile sombre en triangle, bas effiloche."""
+    w, h = p.w, p.h
+    _ragged_cloth(p, shade(V["canvas_d"], 0.62), shade(V["canvas_d"], 0.8), shade(V["canvas_dd"], 0.6), holes=1,
+                  teeth=(0, 3))
+    for j in range(h):
+        half = (j + 1) / float(h) * (w / 2.0)
+        for i in range(w):
+            if abs(i + 0.5 - w / 2.0) > half:
+                p.clear(i, j, V["canvas_dd"])
+
+
 def p_cut_canvas_c(p):
     _ragged_cloth(p, V["canvas"], V["canvas_l"], V["canvas_d"], holes=1, teeth=(4, 14), strips=True)
 
@@ -892,7 +904,8 @@ MATERIALS = {
     # images
     "cut_canvas_a": (48, 32, p_cut_canvas_a), "cut_canvas_b": (48, 32, p_cut_canvas_b),
     "cut_canvas_c": (40, 32, p_cut_canvas_c), "cut_canvas_swag": (48, 24, p_cut_canvas_swag),
-    "cut_tent_out": (48, 32, p_cut_tent_out), "cut_tent_in": (48, 32, p_cut_tent_in), "cut_cloth_white": (48, 32, p_cut_cloth_white),
+    "cut_tent_out": (48, 32, p_cut_tent_out), "cut_tent_in": (48, 32, p_cut_tent_in),
+    "cut_tent_back": (32, 24, p_cut_tent_back), "cut_cloth_white": (48, 32, p_cut_cloth_white),
     "cut_patch_grass": (32, 32, p_cut_patch(V["moss"], V["moss_l"], V["moss_d"], [V["moss_h"], V["dirt"]])),
     "cut_patch_dirt": (32, 32, p_cut_patch(V["dirt"], V["dirt_l"], V["dirt_d"], [V["stone"], V["ash_d"]])),
     "cut_patch_ash": (32, 32, p_cut_patch(V["ash"], V["ash_l"], V["ash_d"], [V["char"], V["char_l"]])),
@@ -1263,6 +1276,8 @@ class Model(fd.Model):
                         c[7] is not b and c[1] == -s and abs(c[2] - f[2]) < 1e-6
                         and min(f[4], c[4]) - max(f[3], c[3]) > 1e-6 and min(f[6], c[6]) - max(f[5], c[5]) > 1e-6
                         for dd in (-1, 0, 1) for c in buckets.get((_fkey(b), k, int(math.floor(f[2] * 64)) + dd), ()))
+                    if self._moves.get(id(b), 0) >= 6:     # jamais de derive cumulee d'une boite
+                        continue
                     for d in (1.5, -1.5, 2, -2, 3, -3, 4, -4):
                         target = g[2] + d * H
                         if abs(target - f[2]) > 5.5 * H:
@@ -1348,6 +1363,8 @@ class Model(fd.Model):
             cands.sort(key=lambda c: c[:3])
             for _w, _v, _i, a, o in cands:
                 b = a["b"]
+                if getattr(b, "_xmoves", 0) >= 4:
+                    continue
                 k, s = fd._axis(a["key"])
                 na = a["n"]
                 gap = float(np.dot(na, a["centre"]) - np.dot(na, o["centre"]))
@@ -1372,6 +1389,7 @@ class Model(fd.Model):
                     b.lo, b.hi = old
                     continue
                 done.add(id(b))
+                b._xmoves = getattr(b, "_xmoves", 0) + 1
                 n += 1
                 break
         if verbose and prs:
@@ -1612,7 +1630,7 @@ def crate(m, bone, name, lo, hi, frame=None, brace="x", bands=False, lid=True, m
     diagonale sur la face avant (et arriere), bandes de fer optionnelles."""
     x0, y0, z0 = lo
     x1, y1, z1 = hi
-    t = P * 1.5
+    t = P * 2
     e = P
     m.box(bone, name + "_corps", x0 + e, y0, z0 + e, x1 - e, y1 - e, z1 - e, mat, frame=frame)
     kind = "crate" if frame_mat == "crate" else "beam"

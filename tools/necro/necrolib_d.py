@@ -652,8 +652,8 @@ def p_moss_cut(seed, lmin=0.3):
         mask[:2, :] = True
         i = 0
         while i < w:
-            if rng.random() < 0.7:
-                sw = rng.choice((1, 1, 2))
+            if rng.random() < 0.85:
+                sw = rng.choice((1, 2, 2))
                 L = int(round(h * rng.uniform(lmin, 1.0)))
                 x = i
                 for j in range(2, L):
@@ -668,7 +668,7 @@ def p_moss_cut(seed, lmin=0.3):
                         if 0 <= xx < w:
                             mask[j, xx] = True
                             lens[xx] = max(lens[xx], j + 1)
-                i += sw + rng.choice((1, 1, 2))
+                i += sw + rng.choice((0, 1, 1))
             else:
                 i += 1
         for j in range(h):
@@ -852,7 +852,7 @@ MATERIALS = {
     "cloth_wide": ("cut", 16, 22, p_cloth_cut(302, 2, 0.45, 1.0, 2, (2, 4))),
     "cloth_crate": ("cut", 15, 20, p_cloth_cut(303, 2, 0.4, 1.0, 1, (1, 3))),
     "cloth_table": ("cut", 11, 15, p_cloth_cut(304, 2, 0.6, 1.0, 2, (1, 3))),
-    "cloth_gallows": ("cut", 9, 16, p_cloth_cut(305, 2, 0.5, 1.0, 1, (1, 3))),
+    "cloth_gallows": ("cut", 11, 20, p_cloth_cut(305, 3, 0.5, 1.0, 1, (1, 3))),
     "ribbon": ("cut", 4, 20, p_cloth_cut(306, 2, 0.55, 1.0, 0, (1, 2))),
     "ribbon_b": ("cut", 5, 14, p_cloth_cut(307, 2, 0.5, 1.0, 0, (1, 2))),
     "cloth_top": ("cut", 16, 16, p_cloth_top(308)),
@@ -1524,6 +1524,47 @@ def ribcage(m, bone, name, c, yaw=0.0, n=3, w=0.46, h=0.22, step=0.12):
     return out
 
 
+def candle(m, name, n, base, w, h, mat="wax", drips=3, pool=True, flame=1.0, seed=0, bone=None):
+    """Bougie posee en base (x, y, z) : fut de cire (w x h), rebord de cire debordant, coulures, flaque de cire au
+    pied, meche ; flamme dans l'os flicker_<n> (pivot = base de la flamme, cubes glow_* : coeur blanc, corps,
+    pointe) et point fx_flame_<n> au-dessus. Renvoie (fut, sommet de la flamme)."""
+    bone = bone or m.root
+    rng = random.Random(seed or zlib.crc32(name.encode()))
+    x, y, z = base
+    body = m.box(bone, name, x - w / 2, y, z - w / 2, x + w / 2, y + h, z + w / 2, mat)
+    m.box(bone, name + "_rebord", x - w / 2 - 0.5 * P, y + h - 1.5 * P, z - w / 2 - 0.5 * P, x + w / 2 + 0.5 * P, y + h - 0.25 * P,
+          z + w / 2 + 0.5 * P, mat)
+    for i in range(drips):
+        key = ("+z", "+x", "-x", "-z")[i % 4]
+        k, sg = fd._axis(key)
+        along = 0 if k == 2 else 2
+        pos = (x, y, z)[along] + rng.uniform(-0.3, 0.3) * w
+        L = rng.uniform(0.25, 0.7) * h
+        lo, hi = [0, 0, 0], [0, 0, 0]
+        plane = (x, y, z)[k] + sg * w / 2
+        lo[k], hi[k] = sorted((plane - sg * 0.5 * P, plane + sg * 1.0 * P))
+        lo[along], hi[along] = pos - 0.75 * P, pos + 0.75 * P
+        lo[1], hi[1] = y + h - 1.5 * P - L, y + h - 0.875 * P
+        m.box(bone, "%s_coulure%d" % (name, i), *lo, *hi, mat)
+    if pool:
+        m.box(bone, name + "_flaque", x - w / 2 - 1.5 * P, y, z - w / 2 - 1.0 * P, x + w / 2 + 1.0 * P, y + 0.75 * P,
+              z + w / 2 + 1.5 * P, mat)
+    yw = y + h - 0.25 * P
+    m.box(bone, name + "_meche", x - 0.5 * P, yw - 0.5 * P, z - 0.5 * P, x + 0.5 * P, yw + 1.75 * P, z + 0.5 * P, "char")
+    f = m.bone("flicker_%d" % n, pivot=(x, yw + 1.25 * P, z))
+    k = flame
+    y0 = yw + 1.25 * P
+    m.box(f, "glow_%s_coeur" % name, x - 1.25 * P * k, y0, z - 1.25 * P * k, x + 1.25 * P * k, y0 + 2.0 * P * k,
+          z + 1.25 * P * k, "glow_fl_0")
+    m.box(f, "glow_%s_corps" % name, x - 1.0 * P * k, y0 + 2.0 * P * k, z - 1.0 * P * k, x + 1.0 * P * k, y0 + 4.5 * P * k,
+          z + 1.0 * P * k, "glow_fl_1")
+    m.box(f, "glow_%s_pointe" % name, x - 0.5 * P * k, y0 + 4.5 * P * k, z - 0.5 * P * k, x + 0.5 * P * k, y0 + 6.5 * P * k,
+          z + 0.5 * P * k, "glow_fl_2")
+    top = y0 + 6.5 * P * k
+    m.fx("fx_flame_%d" % n, (x, top + 0.04, z))
+    return body, (x, y0 + 3 * P * k, z)
+
+
 def grass(m, name, c, s=0.32, h=None, yaw=0.0, kind="grass_a", bone=None):
     """Touffe d'herbe : deux PLANS croises (cut) de largeur s ; os detail."""
     bone = bone or m.detail
@@ -2032,11 +2073,18 @@ def _edge_boxes(m, model, v, spot, byname, tol=2.5 / 64):
     return out
 
 
+class _PairSet(frozenset):
+    def __le__(self, other):
+        return self.issubset(other)
+
+
 def _count_defects(m):
+    """(nombre de trous, ensemble des paires coplanaires, modele) sur les 4 variantes."""
     model = m.to_json(b"")
     A = m.atlas
     holes = sum(len(hole_spots(model, A.base[v], v)) for v in VARIANTS)
-    cop = sum(len(DA.parallel_pairs(faces_variant(model, v))) for v in VARIANTS)
+    cop = _PairSet((v, f["el"], f["fname"], g["el"], g["fname"]) for v in VARIANTS
+                   for f, g, dd in DA.parallel_pairs(faces_variant(model, v)))
     return holes, cop, model
 
 
@@ -2144,7 +2192,7 @@ def fix_holes(m, passes=10, verbose=True):
             model = m.to_json(b"")
             if verbose:
                 print("  fix_holes passe %d: annulee (trous %d -> %d, coplanaires %d -> %d)" % (it + 1, holes0, holes1,
-                                                                                            cop0, cop1))
+                                                                                            len(cop0), len(cop1)))
     return kept
 
 

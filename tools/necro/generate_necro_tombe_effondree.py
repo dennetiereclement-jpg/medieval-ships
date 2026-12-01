@@ -23,7 +23,7 @@ NAME = "necro_tombe_effondree"
 REQUIRED = ("pulse_0", "fx_smoke_0", "fx_soul_0", "only_necrotique_runes", "only_sang_coulures", "only_impie_lichen",
             "only_spectral_givre")
 YAW, TILT = 22.0, 9.5
-L, H, W = 2.4, 0.6, 0.92          # cercueil (repere propre : x = longueur, y = hauteur, z = largeur)
+L, H, W = 2.45, 0.7, 1.0          # cercueil (repere propre : x = longueur, y = hauteur, z = largeur)
 
 
 def coffin(m, r):
@@ -46,9 +46,11 @@ def coffin(m, r):
     rb("cercueil_bandeau", (-L / 2 - 0.035, -0.25, -W / 2 - 0.035), (L / 2 + 0.035, -0.12, W / 2 + 0.035),
        {"all": "block_sombre", "+y": None, "-y": None})
     rb("cercueil_couvercle", (-L / 2 - 0.07, H - 0.25, -W / 2 - 0.06), (L / 2 + 0.07, H - 0.12, W / 2 + 0.06),
-       {"all": "stone_moss", "-y": None})
+       {"all": "stone_brun", "-y": None})
+    rb("cercueil_mousse_g", (-L / 2 + 0.1, H - 0.05, -W / 2 + 0.2), (-L / 2 + 0.42, H - 0.015, W / 2 - 0.3),
+       {"all": "moss", "-y": None})
     rb("cercueil_dessus", (-L / 2 + 0.06, H - 0.12, -W / 2 + 0.07), (L / 2 - 0.1, H - 0.05, W / 2 - 0.07),
-       {"all": "stone", "-y": None})
+       {"all": "stone_brun", "-y": None})
     rb("cercueil_mousse", (L / 2 - 0.62, H - 0.05, -W / 2 + 0.12), (L / 2 - 0.16, H - 0.01, W / 2 - 0.2),
        {"all": "moss", "-y": None})
     ends = {"g": c0 + R @ np.array([-L / 2, 0.0, 0.0]), "d": c0 + R @ np.array([L / 2, 0.0, 0.0])}

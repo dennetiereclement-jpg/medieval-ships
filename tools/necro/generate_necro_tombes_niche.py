@@ -80,7 +80,7 @@ def monument(m, pul, name, cx, k, s=1.0, ornament=True):
     out["toit_haut"] = yr
     # croix au faite
     ne.cross(m, r, name + "_croix", cx, 0.0, yr + q(0.46), post=0.11, arm=q(0.34), armh=0.1, arm_y=yr + q(0.3),
-             d=0.11, mat="stone_clair")
+             d=0.11, mat="stone_clair", y0=yr)
     # ornement de la niche : quatre-feuilles de pierre claire (ou fleur lumineuse)
     yo = yt + 0.04
     zo = zw + P / 2
