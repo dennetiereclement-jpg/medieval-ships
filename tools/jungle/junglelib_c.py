@@ -564,12 +564,10 @@ def p_fern(tone):
                 for s in range(1, L + 1):
                     i = cx + s if side > 0 else cx - 1 - s
                     jj = j - (s // 2)
-                    top = l if s < L else b
-                    p.put(i, jj, p.jit(top, 5))
-                    p.put(i, jj + 1, p.jit(b if s < L else d, 5))
-                    if s >= L - 1:
-                        p.put(i, jj + 1, p.jit(d, 4))
-            j -= 3
+                    p.put(i, jj, p.jit(l if s < L else b, 5))
+                    p.put(i, jj + 1, p.jit(b, 5))
+                    p.put(i, jj + 2, p.jit(d if s > 1 else b, 4))
+            j -= 4
             k += 1
         for jj in range(0, h):
             p.put(cx, jj, p.jit(mix(b, d, 0.45), 3))
@@ -818,7 +816,7 @@ MATERIALS = {
     "wood_end": (8, 8, p_wood_end), "plank_top": (8, 32, p_plank_top), "glow_lantern": (16, 16, p_glow_lantern), "glow_flame": (8, 16, p_glow_flame),
     "wax": (8, 8, p_wax), "fruit_r": (4, 4, p_fruit("r")), "fruit_g": (4, 4, p_fruit("g")),
     "skull": (8, 8, p_skull), "petal": (4, 4, p_petal), "yellow": (4, 4, p_yellow),
-    "cut_fern_a": (16, 32, p_fern(0)), "cut_fern_b": (16, 32, p_fern(1)), "cut_grass": (16, 16, p_grass),
+    "cut_fern_a": (16, 36, p_fern(0)), "cut_fern_b": (16, 36, p_fern(1)), "cut_grass": (16, 16, p_grass),
     "cut_vine_a": (10, 32, p_vine(0)), "cut_vine_b": (10, 32, p_vine(1)), "cut_vine_c": (10, 20, p_vine(2)),
     "cut_drape": (16, 12, p_drape), "cut_banner_a": (18, 34, p_banner(0)), "cut_banner_b": (18, 30, p_banner(1)),
     "cut_tarp": (56, 56, p_tarp), "cut_valance": (56, 10, p_valance), "cut_pad": (14, 14, p_pad),

@@ -54,14 +54,16 @@ def basket(m, bone, name, cx, cz, H, R, mat, rim_mat, fill=None, fruits=(), rng=
     th = 0.09
     a = rr * 0.72
     y0, y1 = top_y - P / 2, top_y + 0.1
+    q = P / 8
     m.box(bone, name + "_rebord_av", cx - a, y0, cz + rr - th, cx + a, y1, cz + rr + 0.03, rim_mat)
-    m.box(bone, name + "_rebord_ar", cx - a, y0 + P / 4, cz - rr - 0.03, cx + a, y1 + P / 4, cz - rr + th, rim_mat)
-    m.box(bone, name + "_rebord_g", cx - rr - 0.03, y0 + P / 2, cz - a, cx - rr + th, y1 - P / 4, cz + a, rim_mat)
-    m.box(bone, name + "_rebord_d", cx + rr - th, y0 + P / 2 + P / 4, cz - a, cx + rr + 0.03, y1 + P / 2, cz + a, rim_mat)
+    m.box(bone, name + "_rebord_ar", cx - a, y0 - q, cz - rr - 0.03, cx + a, y1 + q, cz - rr + th, rim_mat)
+    m.box(bone, name + "_rebord_g", cx - rr - 0.03, y0 - 2 * q, cz - a, cx - rr + th, y1 + 2 * q, cz + a, rim_mat)
+    m.box(bone, name + "_rebord_d", cx + rr - th, y0 - 3 * q, cz - a, cx + rr + 0.03, y1 + 3 * q, cz + a, rim_mat)
     for sx in (-1, 1):
         for sz in (-1, 1):
-            m.box(bone, name + "_rebord_c%d%d" % (sx > 0, sz > 0), cx + sx * (a - 0.02) - 0.07, y0 + 0.01 * (sx + sz + 2),
-                  cz + sz * (a - 0.02) - 0.07, cx + sx * (a - 0.02) + 0.07, y1 - 0.01 * (sx - sz + 2),
+            k = (sx > 0) * 2 + (sz > 0)
+            m.box(bone, name + "_rebord_c%d%d" % (sx > 0, sz > 0), cx + sx * (a - 0.02) - 0.07, y0 - (4 + k) * q,
+                  cz + sz * (a - 0.02) - 0.07, cx + sx * (a - 0.02) + 0.07, y1 + (4 + k) * q * 0.5,
                   cz + sz * (a - 0.02) + 0.07, rim_mat)
     inner_y = top_y - 0.06 if fill is None else top_y - fill
     m.box(bone, name + "_creux", cx - rr + th, top_y - 0.3, cz - rr + th, cx + rr - th, inner_y, cz + rr - th,
