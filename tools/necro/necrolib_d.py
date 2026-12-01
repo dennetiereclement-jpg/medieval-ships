@@ -2011,79 +2011,103 @@ def _rot_ok(m, bx):
     return True
 
 
-def fix_holes(m, passes=12, verbose=True):
-    """Ferme les fentes parasites, variante par variante : un trou qui n'existe qu'avec les os only_<v> vient de ces
-    details (on retire le plus petit qui le borde) ; sinon on grossit de 1/32 (au plus deux fois chacune) les plus
-    petites boites communes qui le bordent, puis le resolveur repasse."""
+def _edge_boxes(m, model, v, spot, byname, tol=2.5 / 64):
+    """Boites dont un bord projete passe a moins de tol du trou (vue, aire, u, v)."""
+    view, area, u, vv = spot
+    d, r, up = FA.view_basis(FA.VIEW_DIRS[view])
+    p = np.array([u, vv])
+    out = []
+    for f in faces_variant(model, v):
+        if "detail" in f["chain"] or is_cut(f["el"]):
+            continue
+        c = f["corners"]
+        X = np.stack([c @ r, c @ up], 1)
+        best = 9.0
+        for i in range(4):
+            a, b = X[i], X[(i + 1) % 4]
+            t = np.clip(np.dot(p - a, b - a) / max(1e-12, np.dot(b - a, b - a)), 0, 1)
+            best = min(best, float(np.linalg.norm(a + t * (b - a) - p)))
+        if best < tol:
+            out.extend(byname.get(f["el"], ()))
+    return out
+
+
+def _count_defects(m):
+    model = m.to_json(b"")
     A = m.atlas
-    grown = {}
-    removed = 0
-    names = []
+    holes = sum(len(hole_spots(model, A.base[v], v)) for v in VARIANTS)
+    cop = sum(len(DA.parallel_pairs(faces_variant(model, v))) for v in VARIANTS)
+    return holes, cop, model
+
+
+def fix_holes(m, passes=10, verbose=True):
+    """Ferme les trous parasites (fentes de rasterisation, piqures entre pieces) : pour chaque trou, les boites dont
+    un BORD projete touche le trou sont candidates ; un detail only_<v> en cause est retire, sinon la plus petite
+    boite candidate grossit de 1/64 par cote (boite alignee, puis resolveur) ou s'allonge de 1/64 par bout (boite
+    tournee). Une passe n'est gardee que si elle diminue les trous sans creer de paire coplanaire."""
+    tried = set()
+    holes0, cop0, model = _count_defects(m)
+    kept = []
     for it in range(passes):
+        if not holes0:
+            break
         byname = {}
         for b in m.boxes:
             byname.setdefault(b.name, []).append(b)
-        model = m.to_json(b"")
-        grow, drop = set(), set()
-        nsp = 0
+        A = m.atlas
+        acts = {}
         for v in VARIANTS:
-            spots = hole_spots(model, A.base[v], v)
-            nsp += len(spots)
-            if not spots:
-                continue
-            faces = [f for f in faces_variant(model, v) if "detail" not in f["chain"] and not is_cut(f["el"])]
-            for view, area, u, vv in spots:
-                d, r, up = FA.view_basis(FA.VIEW_DIRS[view])
-                near = set()
-                for f in faces:
-                    c = f["corners"]
-                    X, Y = c @ r, c @ up
-                    if X.min() - 0.03 <= u <= X.max() + 0.03 and Y.min() - 0.03 <= vv <= Y.max() + 0.03:
-                        near.add(f["el"])
-                boxes = [bx for nm in near for bx in byname.get(nm, ())]
+            for spot in hole_spots(model, A.base[v], v):
+                boxes = _edge_boxes(m, model, v, spot, byname)
                 own = [bx for bx in boxes if bx.only == v]
                 if own:
-                    drop.add(id(min(own, key=lambda bx: float(np.prod(bx.hi - bx.lo)))))
-                else:
-                    common = sorted([bx for bx in boxes if not bx.only and bx.plane is None and grown.get(id(bx), 0) < 2
-                                     and float(np.prod(bx.hi - bx.lo)) < 0.006 and float((bx.hi - bx.lo).max()) < 0.7],
-                                    key=lambda bx: float(np.prod(bx.hi - bx.lo)))
-                    for bx in common[:3]:
-                        grow.add(id(bx))
-        if not nsp:
-            if verbose and (it or removed):
-                print("  fix_holes: %d passes, %d details retires, %d boites grossies %s" % (it, removed, len(grown),
-                                                                                         sorted(set(names))[:20]))
-            return it
-        if verbose:
-            print("  fix_holes passe %d: %d trous, %d details retires, %d boites grossies" % (it + 1, nsp, len(drop), len(grow)))
-        if not drop and not grow:
+                    bx = min(own, key=lambda q: float(np.prod(q.hi - q.lo)))
+                    acts[id(bx)] = ("drop", bx)
+                    continue
+                cands = sorted([bx for bx in boxes if not bx.only and bx.plane is None and id(bx) not in tried
+                                and float((bx.hi - bx.lo).max()) < 2.0],
+                               key=lambda q: float(np.prod(q.hi - q.lo)))
+                if cands:
+                    acts.setdefault(id(cands[0]), ("grow", cands[0]))
+        if not acts:
             break
-        for bx in list(m.boxes):
-            if id(bx) in drop:
+        snap = [(bx, bx.lo.copy(), bx.hi.copy()) for bx in m.boxes]
+        removed = []
+        for kind, bx in acts.values():
+            tried.add(id(bx))
+            if kind == "drop":
                 m.boxes.remove(bx)
                 bx.bone.boxes.remove(bx)
-                removed += 1
-            elif id(bx) in grow:
-                if bx.rot is None:
-                    bx.lo = bx.lo - P / 2
-                    bx.hi = bx.hi + P / 2
-                    if bx.lo[1] < 0:
-                        bx.lo[1] = 0.0
-                    names.append(bx.name)
-                else:            # boite tournee : allongee sur son grand axe, gardee seulement sans paire coplanaire
-                    k = int(np.argmax(bx.hi - bx.lo))
-                    old = (bx.lo.copy(), bx.hi.copy())
-                    bx.lo[k] -= P / 4
-                    bx.hi[k] += P / 4
-                    if not _rot_ok(m, bx):
-                        bx.lo, bx.hi = old
-                        grown[id(bx)] = 9
-                        continue
-                    names.append(bx.name)
-                grown[id(bx)] = grown.get(id(bx), 0) + 1
+                removed.append(bx)
+            elif bx.rot is None:
+                bx.lo = bx.lo - P / 4
+                bx.hi = bx.hi + P / 4
+                if bx.lo[1] < 0:
+                    bx.lo[1] = 0.0
+            else:
+                k = int(np.argmax(bx.hi - bx.lo))
+                bx.lo[k] -= P / 4
+                bx.hi[k] += P / 4
         m.resolve(verbose=False)
-    return passes
+        holes1, cop1, model1 = _count_defects(m)
+        if holes1 < holes0 and cop1 <= cop0:
+            kept.extend(bx.name for _k, bx in acts.values())
+            if verbose:
+                print("  fix_holes passe %d: trous %d -> %d (%s)" % (it + 1, holes0, holes1,
+                                                                 ", ".join(sorted({bx.name for _k, bx in acts.values()}))[:160]))
+            holes0, cop0, model = holes1, cop1, model1
+        else:
+            for bx in removed:
+                m.boxes.append(bx)
+                bx.bone.boxes.append(bx)
+            for bx, lo, hi in snap:
+                bx.lo, bx.hi = lo, hi
+            m.resolve(verbose=False)
+            model = m.to_json(b"")
+            if verbose:
+                print("  fix_holes passe %d: annulee (trous %d -> %d, coplanaires %d -> %d)" % (it + 1, holes0, holes1,
+                                                                                            cop0, cop1))
+    return kept
 
 
 # ---------------------------------------------------------------- planche de comparaison (case + 4 variantes)

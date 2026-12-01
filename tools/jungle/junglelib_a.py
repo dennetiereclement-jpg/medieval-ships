@@ -2085,7 +2085,7 @@ def shift_prop(m, prop, d):
         f.pivot = f.pivot + d
 
 
-def jiggle_holes(m, passes=10, verbose=True):
+def jiggle_holes(m, passes=14, verbose=True):
     """Les petites enclaves de fond entre objets poses (cailloux, batons, bougies, lances...) comptent comme trous
     parasites : on deplace d'un bloc (1/16 a 1/8 de bloc en x / z, ou 1/16 vers le haut) le plus petit objet
     deplacable qui borde l'enclave, tant que cela fait baisser le nombre d'enclaves de la vue."""
@@ -2126,7 +2126,8 @@ def jiggle_holes(m, passes=10, verbose=True):
                 tried.add((pr, view, round(u, 1), round(vv, 1)))
                 ok = False
                 for dv in ((P, 0, 0), (-P, 0, 0), (0, 0, P), (0, 0, -P), (2 * P, 0, 0), (-2 * P, 0, 0), (0, 0, 2 * P),
-                           (0, 0, -2 * P), (0, P, 0)):
+                           (0, 0, -2 * P), (0, P, 0), (P, 0, P), (-P, 0, -P), (P, 0, -P), (-P, 0, P), (3 * P, 0, 0),
+                           (-3 * P, 0, 0), (0, 0, 3 * P), (0, 0, -3 * P)):
                     shift_prop(m, pr, dv)
                     after = _view_holes(m.to_json(b""), A.base, view, (u, vv))
                     if after < before:
