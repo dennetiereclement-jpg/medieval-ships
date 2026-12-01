@@ -47,9 +47,10 @@ import fr.medievalships.tent.TentCollisions;
 import fr.medievalships.tent.Tents;
 
 /**
- * In-game checks of the eighty necromantic decorations (1.36.0), on a stone platform of the flat world at x {@value #X}: the
- * tab "Décorations nécromantiques" with its eighty items; the models loaded on the client (twenty models for eighty
- * decorations, the four variants sharing one); each of the twenty decorations placed with its item by a player in front of
+ * In-game checks of the necromantic decorations (1.36.0; 1.37.0: 160), on a stone platform of the flat world at x
+ * {@value #X}: the tab "Décorations nécromantiques" with its 160 items and the three buckets, the four variant tabs with their
+ * forty each (1.37.0); the models loaded on the client (forty models for 160 decorations, the four variants sharing one);
+ * each of the twenty decorations of 1.36.0 placed with its item by a player in front of
  * it (the variant turning from one to the next: necrotic, blood, unholy, spectral...), its block, facing (towards the
  * player), block entity, collision boxes (server and client) and light; the item refused when a block stands in the way;
  * a decoration placed by a player looking east faces west; the collisions of the big ones (giant skull, ribcage, arch: their
@@ -57,17 +58,29 @@ import fr.medievalships.tent.Tents;
  * ({@code /tent remove}, {@code /necro remove}: nothing left, no item dropped, no light) and move ({@code /necro deplacer},
  * refused when the new place is not free); the client's effects near the decorations (particles counted) and the animation
  * drawn near; screenshots (the row of the twenty in one variant, the four variants of the giant skull, by day and at night).
- * The solo run keeps four decorations across a world restart ({@link #beforeRestart}, {@link #afterRestart}); the dedicated
- * server runs {@link #run} over the network. Called from {@link ShipClientGameTest}.
+ * 1.37.0, the twenty new ones in their four variants (80 objects): one per variant pass placed by the right click of a
+ * survival player holding the item (the real client's use key), the others by {@code /necro place}, each checked (block,
+ * facing, block entity, collisions); the necrotic ones kept for the effects (particles and ambient sounds counted), the
+ * animation near and still far, and the screenshots by day and at night; the four variants of the small mausoleum and of
+ * the ritual circle side by side. The solo run keeps six decorations (two of 1.37.0) across a world restart
+ * ({@link #beforeRestart}, {@link #afterRestart}); the dedicated server runs {@link #run} over the network. Called from
+ * {@link ShipClientGameTest}.
  */
 public final class NecroGameTest {
 	/** Away from every other scenario (the ghost ships are at 10380 to 10430). */
 	private static final int X = 11200, Z = 0;
 	private static final int GROUND = -60, Y = GROUND + 1;
-	/** Two rows of ten decorations, ten blocks apart along x, the rows sixteen blocks apart. */
+	/**
+	 * Four rows of ten decorations (the twenty of 1.36.0, then the twenty of 1.37.0), ten blocks apart along x, the rows
+	 * sixteen blocks apart.
+	 */
 	private static final int STEP = 10, ROW = 16, PER_ROW = 10;
 	/** Where the four variants of the giant skull stand side by side. */
-	private static final int VARIANTS_Z = Z + 40;
+	private static final int VARIANTS_Z = Z + 72;
+	/** Where the four variants of the small mausoleum and of the ritual circle stand side by side (1.37.0). */
+	private static final int NEW_VARIANTS_Z = Z + 90;
+	/** The far edge of the scenario's ground. */
+	private static final int FAR_Z = NEW_VARIANTS_Z + 10;
 	/** Where the decorations kept across the restart stand. */
 	private static final BlockPos RESTART = new BlockPos(X + 130, Y, Z);
 
@@ -95,7 +108,7 @@ public final class NecroGameTest {
 		return p.getX() + " " + p.getY() + " " + p.getZ();
 	}
 
-	/** The anchor of decoration number {@code i} (0-19) of the rows. */
+	/** The anchor of decoration number {@code i} (0-39) of the rows. */
 	private static BlockPos slot(int i) {
 		return new BlockPos(X + (i % PER_ROW) * STEP, Y, Z + (i / PER_ROW) * ROW);
 	}
@@ -159,12 +172,7 @@ public final class NecroGameTest {
 
 	/** A flat stone floor with air above (in strips: a fill command changes at most 32768 blocks). */
 	private static void platform(ClientGameTestContext context, TestServerContext server, int x0, int z0, int x1, int z1) {
-		for (int x = x0; x <= x1; x += 30) {
-			int xe = Math.min(x1, x + 29);
-			server.runCommand(String.format(Locale.ROOT, "fill %d -63 %d %d %d %d stone", x, z0, xe, GROUND, z1));
-			server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", x, Y, z0, xe, Y + 10, z1));
-		}
-		context.waitTicks(2);
+		JungleGameTest.platform(context, server, x0, z0, x1, z1);
 	}
 
 	// ------------------------------------------------------------------ the scenario
@@ -175,15 +183,15 @@ public final class NecroGameTest {
 		server.runCommand("gamemode creative @a");
 		server.runCommand("time set 6000");
 		tp(server, X + 45, Y + 12, Z + 30, 180, 30);
-		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", X - 16, Z - 16, X + 112, Z + 56));
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", X - 16, Z - 16, X + 112, FAR_Z + 6));
 		context.waitTicks(30);
-		platform(context, server, X - 10, Z - 10, X + (PER_ROW - 1) * STEP + 10, VARIANTS_Z + 10);
+		platform(context, server, X - 10, Z - 10, X + (PER_ROW - 1) * STEP + 10, FAR_Z);
 		server.runCommand("kill @e[type=minecraft:item]");
 		context.waitTicks(10);
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
 		List<String> missing = NecroTypes.missing();
 		log.accept("necro: descriptors missing at start-up: " + missing.size() + (missing.isEmpty() ? "" : " " + missing));
-		check.accept(missing.isEmpty(), "necro: the eighty descriptors are read (none replaced by the default envelope)");
+		check.accept(missing.isEmpty(), "necro: the 160 descriptors are read (none replaced by the default envelope)");
 
 		// ---- the tab and its eighty items, the models on the client (twenty for eighty, shared by the variants)
 		Object[] tab = context.computeOnClient((MinecraftClient c) -> {
@@ -205,8 +213,30 @@ public final class NecroGameTest {
 			}
 			return new Object[] {n, all, g.getDisplayName().getString(), buckets};
 		});
-		check.accept(Integer.valueOf(80).equals(tab[0]) && Boolean.TRUE.equals(tab[1]) && Integer.valueOf(3).equals(tab[3]),
-				"necro: the tab \"" + tab[2] + "\" holds the eighty necromantic items (" + tab[0] + ") and the three liquid buckets (" + tab[3] + ")");
+		check.accept(Integer.valueOf(160).equals(tab[0]) && Boolean.TRUE.equals(tab[1]) && Integer.valueOf(3).equals(tab[3]),
+				"necro: the tab \"" + tab[2] + "\" holds the 160 necromantic items (" + tab[0] + ") and the three liquid buckets (" + tab[3] + ")");
+		// 1.37.0: the four variant tabs, each with the forty decorations of its variant (other features may add their own items)
+		for (NecroTypes.Variant v : NecroTypes.VARIANTS) {
+			Object[] vt = context.computeOnClient((MinecraftClient c) -> {
+				ItemGroup g = Registries.ITEM_GROUP.get(Necro.variantGroup(v));
+				if (g == null) {
+					return new Object[] {-1, -1, ""};
+				}
+				int mine = 0, others = 0;
+				for (ItemStack st : g.getDisplayStacks()) {
+					if (st.getItem() instanceof fr.medievalships.tent.TentItem ti && ti.tentType().isNecro()) {
+						if (NecroTypes.variantOf(ti.tentType()) == v) {
+							mine++;
+						} else {
+							others++;
+						}
+					}
+				}
+				return new Object[] {mine, others, g.getDisplayName().getString()};
+			});
+			check.accept(Integer.valueOf(40).equals(vt[0]) && Integer.valueOf(0).equals(vt[1]),
+					"necro: the tab \"" + vt[2] + "\" holds the forty decorations of its variant (" + vt[0] + ", " + vt[1] + " of another)");
+		}
 		Object[] models = context.computeOnClient((MinecraftClient c) -> {
 			int loaded = 0, shared = 0;
 			List<String> absent = new ArrayList<>();
@@ -232,10 +262,10 @@ public final class NecroGameTest {
 			}
 			return new Object[] {loaded, shared, absent.size() > 6 ? absent.subList(0, 6) + "..." : absent.toString(), TentModels.reads(), TentModels.paths()};
 		});
-		log.accept(String.format(Locale.ROOT, "necro models: %s of 80 drawn, %s of 20 shared by their four variants; prop models read: %s files for %s paths",
+		log.accept(String.format(Locale.ROOT, "necro models: %s of 160 drawn, %s of 40 shared by their four variants; prop models read: %s files for %s paths",
 				models[0], models[1], models[3], models[4]));
-		check.accept(Integer.valueOf(80).equals(models[0]), "necro: the eighty decorations have their model on the client (missing: " + models[2] + ")");
-		check.accept(Integer.valueOf(20).equals(models[1]), "necro: the four variants of each decoration share ONE loaded model (" + models[1] + " / 20)");
+		check.accept(Integer.valueOf(160).equals(models[0]), "necro: the 160 decorations have their model on the client (missing: " + models[2] + ")");
+		check.accept(Integer.valueOf(40).equals(models[1]), "necro: the four variants of each decoration share ONE loaded model (" + models[1] + " / 40)");
 		check.accept((Integer) models[3] <= (Integer) models[4], "necro: each model file read once (" + models[3] + " reads, " + models[4] + " paths)");
 
 		// ---- refused when something stands in its way (the giant skull, number 7)
@@ -250,8 +280,8 @@ public final class NecroGameTest {
 		server.runCommand("setblock " + pos(obstacle) + " air");
 		context.waitTicks(2);
 
-		// ---- the twenty, each placed with its item, facing the player in front of it (the variant turning)
-		for (int i = 0; i < NecroTypes.NAMES.size(); i++) {
+		// ---- the twenty of 1.36.0, each placed with its item, facing the player in front of it (the variant turning)
+		for (int i = 0; i < NecroTypes.NAMES_136; i++) {
 			TentType t = turning(i);
 			BlockPos a = slot(i);
 			TentType.Box e = t.extent(TentType.SOUTH);
@@ -269,7 +299,7 @@ public final class NecroGameTest {
 		world.waitForChunksRender();
 		context.waitTicks(20);
 		// the light, once the light engine has spread it (the anchor's own light at least: a neighbour may give more)
-		for (int i = 0; i < NecroTypes.NAMES.size(); i++) {
+		for (int i = 0; i < NecroTypes.NAMES_136; i++) {
 			TentType t = turning(i);
 			Object[] s = state(server, t, slot(i));
 			check.accept((Integer) s[5] >= t.light() && t.light() > 0,
@@ -365,6 +395,9 @@ public final class NecroGameTest {
 		shot.accept("necro_4_les_vingt_necrotiques_nuit");
 		server.runCommand("time set 6000");
 
+		// ---- 1.37.0: the twenty new ones in their four variants (rows 3 and 4)
+		newTwenty(context, server, world, check, log, shot);
+
 		// ---- the four variants of the giant skull side by side, by day and at night
 		for (int k = 0; k < 4; k++) {
 			TentType t = NecroTypes.get("crane_geant", NecroTypes.VARIANTS.get(k));
@@ -413,9 +446,9 @@ public final class NecroGameTest {
 		server.runCommand("necro remove " + pos(to));
 		context.waitTicks(3);
 		check.accept(nothingLeft(server, dragon, to, false), "necro: /necro remove x y z, nothing left");
-		for (int i = 0; i < 20; i++) {
+		for (int i = 0; i < 40; i++) {
 			if (i != 7) {
-				server.runCommand("tent remove " + pos(slot(i)));
+				server.runCommand((i >= 20 ? "necro remove " : "tent remove ") + pos(slot(i)));
 			}
 		}
 		for (int k = 0; k < 4; k++) {
@@ -434,49 +467,223 @@ public final class NecroGameTest {
 				&& !(c.world.getBlockEntity(slot(0)) instanceof NecroBlockEntity));
 		check.accept(clientClean, "necro: removed on the client too");
 		server.runCommand("gamemode spectator @a");
-		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 16, Z - 16, X + 112, Z + 56));
+		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 16, Z - 16, X + 112, FAR_Z + 6));
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
+	}
+
+	/** The new decoration number {@code k} (0-19, the 1.37.0 sheet) in a variant. */
+	private static TentType fresh(int k, NecroTypes.Variant v) {
+		return NecroTypes.get(NecroTypes.NAMES.get(NecroTypes.NAMES_136 + k).key(), v);
+	}
+
+	/** Its anchor: rows 3 and 4. */
+	private static BlockPos freshSlot(int k) {
+		return slot(NecroTypes.NAMES_136 + k);
+	}
+
+	/** The new decoration of each variant pass placed by a survival player's right click (small ones). */
+	private static final String[] BY_HAND = {"panneau_funeraire", "groupement_bougies", "table_necromantique", "sarcophage_entrouvert"};
+
+	/**
+	 * 1.37.0: the twenty new decorations in each of the four variants: per variant, one placed by the right click of a
+	 * survival player with the item and the nineteen others by {@code /necro place}, each checked (block, facing towards the
+	 * player or the command's, block entity, collisions both sides); the blood, unholy and spectral ones removed after their
+	 * pass, the necrotic ones kept for the effects (particles and sounds counted), the animation near and still far, and the
+	 * screenshots by day and at night; then the four variants of the small mausoleum and of the ritual circle side by side.
+	 */
+	private static void newTwenty(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world, BiConsumer<Boolean, String> check,
+			Consumer<String> log, Consumer<String> shot) {
+		List<NecroTypes.Variant> order = List.of(NecroTypes.Variant.SANG, NecroTypes.Variant.IMPIE, NecroTypes.Variant.SPECTRAL, NecroTypes.Variant.NECROTIQUE);
+		for (int pass = 0; pass < 4; pass++) {
+			NecroTypes.Variant v = order.get(pass);
+			String hand = BY_HAND[pass];
+			int handK = -1;
+			for (int k = 0; k < 20; k++) {
+				if (fresh(k, v) != null && NecroTypes.nameOf(fresh(k, v)).key().equals(hand)) {
+					handK = k;
+				}
+			}
+			if (handK >= 0) {
+				TentType t = fresh(handK, v);
+				Object[] r = JungleGameTest.clickPlace(context, server, t, freshSlot(handK));
+				check.accept(Boolean.TRUE.equals(r[0]) && "south".equals(r[1]) && Boolean.TRUE.equals(r[2]),
+						"necro: " + t.id() + " placed by the right click of a survival player, facing him, the item spent (" + r[0] + ", " + r[1] + ", " + r[2] + ")");
+			}
+			server.runCommand("gamemode creative @a");
+			for (int k = 0; k < 20; k++) {
+				if (k != handK) {
+					server.runCommand(String.format(Locale.ROOT, "necro place %s %s south", fresh(k, v).id(), pos(freshSlot(k))));
+				}
+			}
+			context.waitTicks(5);
+			int ok = 0;
+			List<String> wrong = new ArrayList<>();
+			for (int k = 0; k < 20; k++) {
+				TentType t = fresh(k, v);
+				Object[] st = state(server, t, freshSlot(k));
+				boolean good = Boolean.TRUE.equals(st[0]) && "south".equals(st[1]) && Boolean.TRUE.equals(st[2]) && Boolean.TRUE.equals(st[3])
+						&& Integer.valueOf(t.light()).equals(st[4]);
+				ok += good ? 1 : 0;
+				if (!good) {
+					wrong.add(t.id() + " " + st[1]);
+				}
+				TentType.Box e = t.extent(TentType.SOUTH);
+				if (pass == 0) {
+					check.accept(e.width() < STEP && e.depth() < ROW - 4, String.format(Locale.ROOT, "necro: %s fits its slot (%.1f x %.1f x %.1f)",
+							NecroTypes.nameOf(t).key(), e.width(), e.height(), e.depth()));
+				}
+			}
+			check.accept(ok == 20, "necro: the twenty new " + v.suffix() + " decorations placed, facing south, block entity, collisions, light (" + ok
+					+ " / 20" + (wrong.isEmpty() ? "" : ", wrong: " + wrong) + ")");
+			if (v != NecroTypes.Variant.NECROTIQUE) {
+				for (int k = 0; k < 20; k++) {
+					server.runCommand("necro remove " + pos(freshSlot(k)));
+				}
+				context.waitTicks(5);
+				boolean clean = true;
+				for (int k = 0; k < 20; k++) {
+					clean &= nothingLeft(server, fresh(k, v), freshSlot(k), false);
+				}
+				check.accept(clean, "necro: /necro remove takes the twenty new " + v.suffix() + " ones away, nothing left");
+			}
+		}
+		world.waitForChunksRender();
+		boolean clientKnows = context.computeOnClient((MinecraftClient c) -> {
+			for (int k = 0; k < 20; k++) {
+				if (c.world == null || TentCollisions.at(c.world, freshSlot(k)) == null || !(c.world.getBlockEntity(freshSlot(k)) instanceof NecroBlockEntity)) {
+					return false;
+				}
+			}
+			return true;
+		});
+		check.accept(clientKnows, "necro: the twenty new necrotic ones are known to the client (block entities, collisions predicted)");
+
+		// ---- the effects near the candles, the table and the mausoleum (particles and sounds counted), the animation near
+		server.runCommand("gamemode spectator @a");
+		long spawned0 = context.computeOnClient((MinecraftClient c) -> NecroEffects.spawned - NecroEffects.jungleSpawned);
+		long sounds0 = context.computeOnClient((MinecraftClient c) -> NecroEffects.sounds - NecroEffects.jungleSounds);
+		long anim0 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.animatedFrames - NecroRenderer.jungleAnimatedFrames);
+		context.runOnClient((MinecraftClient c) -> NecroEffects.promptSounds = true);
+		BlockPos candles = freshSlot(10);
+		look(server, candles.getX() + 0.5, Y + 3.5, candles.getZ() + 9, candles.getX() + 0.5, Y + 1.0, candles.getZ() + 0.5);
+		context.waitTicks(120);
+		context.runOnClient((MinecraftClient c) -> NecroEffects.promptSounds = false);
+		long spawned = context.computeOnClient((MinecraftClient c) -> NecroEffects.spawned - NecroEffects.jungleSpawned) - spawned0;
+		long sounds = context.computeOnClient((MinecraftClient c) -> NecroEffects.sounds - NecroEffects.jungleSounds) - sounds0;
+		long anim = context.computeOnClient((MinecraftClient c) -> NecroRenderer.animatedFrames - NecroRenderer.jungleAnimatedFrames) - anim0;
+		String played = context.computeOnClient((MinecraftClient c) -> String.join(", ", NecroEffects.PLAYED.stream().filter(x -> x.startsWith("necro_")).toList()));
+		String kinds = context.computeOnClient((MinecraftClient c) -> {
+			StringBuilder b = new StringBuilder();
+			for (fr.medievalships.client.render.NecroRig.Fx f : fr.medievalships.client.render.NecroRig.Fx.values()) {
+				b.append(f.name().toLowerCase(Locale.ROOT)).append(' ').append(NecroEffects.BY_KIND[f.ordinal()]).append(", ");
+			}
+			return b.toString();
+		});
+		log.accept("necro effects (1.37.0): " + spawned + " particle(s) and " + sounds + " sound(s) in 6 s near the candles, " + anim
+				+ " animated frame(s); particles by kind so far: " + kinds + "sounds: " + played);
+		check.accept(spawned > 0 && spawned < 6 * 3 * 14, "necro: discreet particles near the new decorations (" + spawned + " in 6 s)");
+		check.accept(sounds > 0, "necro: ambient sounds near the new decorations (" + sounds + ")");
+		check.accept(anim > 0, "necro: the animated bones of the new decorations move near them (" + anim + " animated frames)");
+		shot.accept("necro_8_bougies_table_pres");
+		// far away (beyond the animation distance, within the drawing one): drawn still
+		long still0 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.stillFrames - NecroRenderer.jungleStillFrames);
+		long anim1 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.animatedFrames - NecroRenderer.jungleAnimatedFrames);
+		look(server, X + 45, Y + 25, Z + 84, X + 45, Y, Z + 40);
+		context.waitTicks(40);
+		long stillFar = context.computeOnClient((MinecraftClient c) -> NecroRenderer.stillFrames - NecroRenderer.jungleStillFrames) - still0;
+		long animFar = context.computeOnClient((MinecraftClient c) -> NecroRenderer.animatedFrames - NecroRenderer.jungleAnimatedFrames) - anim1;
+		check.accept(stillFar > 0 && animFar == 0, "necro: beyond the animation distance the decorations are drawn still (" + stillFar + " still frames, "
+				+ animFar + " animated)");
+
+		// ---- screenshots: the twenty new necrotic ones by day and at night
+		look(server, X + 45, Y + 22, Z + 32 + 46, X + 45, Y + 1, Z + 32 + 9);
+		context.waitTicks(30);
+		shot.accept("necro_9_les_vingt_nouvelles_necrotiques_jour");
+		server.runCommand("time set 18000");
+		context.waitTicks(30);
+		shot.accept("necro_10_les_vingt_nouvelles_necrotiques_nuit");
+		server.runCommand("time set 6000");
+
+		// ---- the four variants of the small mausoleum and of the ritual circle side by side, by day and at night
+		for (int k = 0; k < 4; k++) {
+			NecroTypes.Variant v = NecroTypes.VARIANTS.get(k);
+			server.runCommand(String.format(Locale.ROOT, "necro place %s %d %d %d south", NecroTypes.get("petit_mausolee", v).id(), X + 10 + k * 8, Y, NEW_VARIANTS_Z));
+			server.runCommand(String.format(Locale.ROOT, "necro place %s %d %d %d south", NecroTypes.get("cercle_rituel", v).id(), X + 50 + k * 10, Y, NEW_VARIANTS_Z));
+		}
+		context.waitTicks(5);
+		int four = 0;
+		for (int k = 0; k < 4; k++) {
+			NecroTypes.Variant v = NecroTypes.VARIANTS.get(k);
+			four += Boolean.TRUE.equals(state(server, NecroTypes.get("petit_mausolee", v), new BlockPos(X + 10 + k * 8, Y, NEW_VARIANTS_Z))[0]) ? 1 : 0;
+			four += Boolean.TRUE.equals(state(server, NecroTypes.get("cercle_rituel", v), new BlockPos(X + 50 + k * 10, Y, NEW_VARIANTS_Z))[0]) ? 1 : 0;
+		}
+		check.accept(four == 8, "necro: the four variants of the small mausoleum and of the ritual circle placed side by side (" + four + " / 8)");
+		world.waitForChunksRender();
+		look(server, X + 22, Y + 7, NEW_VARIANTS_Z + 15, X + 22, Y + 2, NEW_VARIANTS_Z);
+		context.waitTicks(30);
+		shot.accept("necro_11_petit_mausolee_quatre_variantes_jour");
+		look(server, X + 65, Y + 8, NEW_VARIANTS_Z + 14, X + 65, Y, NEW_VARIANTS_Z);
+		context.waitTicks(20);
+		shot.accept("necro_12_cercle_rituel_quatre_variantes_jour");
+		server.runCommand("time set 18000");
+		context.waitTicks(30);
+		shot.accept("necro_13_cercle_rituel_quatre_variantes_nuit");
+		look(server, X + 22, Y + 7, NEW_VARIANTS_Z + 15, X + 22, Y + 2, NEW_VARIANTS_Z);
+		context.waitTicks(20);
+		shot.accept("necro_14_petit_mausolee_quatre_variantes_nuit");
+		server.runCommand("time set 6000");
+		for (int k = 0; k < 4; k++) {
+			server.runCommand(String.format(Locale.ROOT, "necro remove %d %d %d", X + 10 + k * 8, Y, NEW_VARIANTS_Z));
+			server.runCommand(String.format(Locale.ROOT, "necro remove %d %d %d", X + 50 + k * 10, Y, NEW_VARIANTS_Z));
+		}
+		context.waitTicks(5);
 	}
 
 	// ------------------------------------------------------------------ across a restart (solo)
 
-	/** The four kept across the restart: one per variant, each its own facing, three blocks of extent apart. */
+	/**
+	 * The six kept across the restart: four of 1.36.0 (one per variant), then two of 1.37.0 (the monumental tomb, blood, and
+	 * the gallows, spectral), each its own facing.
+	 */
 	private static TentType restartType(int k) {
-		return NecroTypes.get(new String[] {"obelisque", "puits", "statue", "cristal_geant"}[k], NecroTypes.VARIANTS.get(k));
+		return NecroTypes.get(new String[] {"obelisque", "puits", "statue", "cristal_geant", "tombe_monumentale", "potence"}[k],
+				NecroTypes.VARIANTS.get(new int[] {0, 1, 2, 3, 1, 3}[k]));
 	}
+
+	private static final int RESTART_COUNT = 6;
 
 	private static BlockPos restartPos(int k) {
 		return RESTART.add(k * 8, 0, 0);
 	}
 
-	private static final String[] RESTART_FACINGS = {"south", "west", "north", "east"};
+	private static final String[] RESTART_FACINGS = {"south", "west", "north", "east", "west", "north"};
 
 	/** Before the restart: four decorations, one per variant, each facing its own way. */
 	public static void beforeRestart(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check) {
-		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 40,
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 56,
 				RESTART.getZ() + 10));
 		context.waitTicks(10);
-		platform(context, server, RESTART.getX() - 6, RESTART.getZ() - 6, RESTART.getX() + 30, RESTART.getZ() + 6);
+		platform(context, server, RESTART.getX() - 6, RESTART.getZ() - 6, RESTART.getX() + 48, RESTART.getZ() + 6);
 		int placed = 0;
-		for (int k = 0; k < 4; k++) {
+		for (int k = 0; k < RESTART_COUNT; k++) {
 			server.runCommand(String.format(Locale.ROOT, "necro place %s %s %s", restartType(k).id(), pos(restartPos(k)), RESTART_FACINGS[k]));
 			context.waitTicks(2);
 			placed += Boolean.TRUE.equals(state(server, restartType(k), restartPos(k))[0]) ? 1 : 0;
 		}
-		check.accept(placed == 4, "necro: four decorations placed before the restart (" + placed + ")");
+		check.accept(placed == RESTART_COUNT, "necro: six decorations (two of 1.37.0) placed before the restart (" + placed + ")");
 	}
 
 	/** After the restart: the four are there again, same type and facing, block entity and collisions; then removed. */
 	public static void afterRestart(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world, BiConsumer<Boolean, String> check,
 			Consumer<String> shot) {
-		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 40,
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 56,
 				RESTART.getZ() + 10));
 		server.runCommand("gamemode spectator @a");
-		look(server, RESTART.getX() + 12, Y + 6, RESTART.getZ() + 14, RESTART.getX() + 12, Y + 2, RESTART.getZ());
+		look(server, RESTART.getX() + 20, Y + 8, RESTART.getZ() + 18, RESTART.getX() + 20, Y + 2, RESTART.getZ());
 		context.waitTicks(40);
 		world.waitForChunksRender();
 		int found = 0;
-		for (int k = 0; k < 4; k++) {
+		for (int k = 0; k < RESTART_COUNT; k++) {
 			Object[] s = state(server, restartType(k), restartPos(k));
 			boolean ok = Boolean.TRUE.equals(s[0]) && RESTART_FACINGS[k].equals(s[1]) && Boolean.TRUE.equals(s[2]) && Boolean.TRUE.equals(s[3])
 					&& Integer.valueOf(restartType(k).light()).equals(s[4]);
@@ -484,25 +691,25 @@ public final class NecroGameTest {
 			found += ok ? 1 : 0;
 		}
 		boolean client = context.computeOnClient((MinecraftClient c) -> {
-			for (int k = 0; k < 4; k++) {
+			for (int k = 0; k < RESTART_COUNT; k++) {
 				if (c.world == null || TentCollisions.at(c.world, restartPos(k)) == null || !(c.world.getBlockEntity(restartPos(k)) instanceof NecroBlockEntity)) {
 					return false;
 				}
 			}
 			return true;
 		});
-		check.accept(found == 4 && client, "necro: the four are known to the client after the restart");
+		check.accept(found == RESTART_COUNT && client, "necro: the six are known to the client after the restart");
 		shot.accept("necro_7_apres_redemarrage");
-		for (int k = 0; k < 4; k++) {
+		for (int k = 0; k < RESTART_COUNT; k++) {
 			server.runCommand("tent remove " + pos(restartPos(k)));
 		}
 		context.waitTicks(15);
 		boolean clean = true;
-		for (int k = 0; k < 4; k++) {
+		for (int k = 0; k < RESTART_COUNT; k++) {
 			clean &= nothingLeft(server, restartType(k), restartPos(k), true);
 		}
 		check.accept(clean, "necro: removed after the restart, nothing left");
-		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 40,
+		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 56,
 				RESTART.getZ() + 10));
 	}
 }

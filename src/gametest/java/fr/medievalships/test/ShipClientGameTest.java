@@ -77,8 +77,12 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				ForgeGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
 			}
 			if (ONLY.isEmpty() || ONLY.equals("necro")) {
-				// the necromantic decorations (1.36.0): four of them kept across the restart
+				// the necromantic decorations (1.36.0): four of them kept across the restart (1.37.0: six)
 				NecroGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
+			}
+			if (ONLY.isEmpty() || ONLY.equals("jungle")) {
+				// the jungle decorations (1.37.0): four of them kept across the restart
+				JungleGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
 			}
 			if (ONLY.isEmpty() || ONLY.equals("liquides")) {
 				// the necromantic liquids (1.36.0): a source and its flow kept across the restart
@@ -106,8 +110,12 @@ public class ShipClientGameTest implements FabricClientGameTest {
 					DoorGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
 				}
 				if (ONLY.isEmpty() || ONLY.equals("necro")) {
-					// the necromantic decorations (1.36.0): the four placed before the restart, found again
+					// the necromantic decorations (1.36.0): the ones placed before the restart, found again
 					NecroGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
+				}
+				if (ONLY.isEmpty() || ONLY.equals("jungle")) {
+					// the jungle decorations (1.37.0): the four placed before the restart, found again
+					JungleGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
 				}
 				if (ONLY.isEmpty() || ONLY.equals("liquides")) {
 					FluidGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
@@ -187,6 +195,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
 			NecroGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
+		if (ONLY.equals("jungle")) {
+			// the jungle decorations alone (1.37.0): -PgametestOnly=jungle
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			JungleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
 		if (ONLY.equals("liquides")) {
@@ -413,8 +432,11 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			ShipBoatGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the two ghost ships (1.35.0): command, item, /summon, deck, seat, helm, autopilot, views by day and at night, effects
 			GhostShipGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
-			// the eighty necromantic decorations (1.36.0): tab, models, placing by item, collisions, adventure, effects, removal, move
+			// the necromantic decorations (1.36.0; 1.37.0: 160): tabs, models, placing by item, collisions, adventure, effects, removal, move
 			NecroGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the twenty jungle decorations (1.37.0): tab, models, placing (right click and command), walking on the bridge and the
+			// platform, under the arches, up the ladder, effects, animation, commands, removal
+			JungleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the three necromantic liquids (1.36.0): buckets, flow, cascades, lava and water, effects, fog, screenshots
 			FluidGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
