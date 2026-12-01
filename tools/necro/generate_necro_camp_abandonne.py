@@ -168,7 +168,7 @@ def build():
     # colliders : poteaux, caisse
     for x in (T["L"][0], T["R"][0], T["A"][0]):
         m.collide((x - 0.1, 0.0, ZF - 0.5 if x == T["A"][0] else ZF - 0.2, x + 0.1, 2.3, ZF - 0.38 if x == T["A"][0] else ZF - 0.05))
-    m.collide((1.34, 0.0, -0.14, 2.34, 0.85, 0.74))
+    m.collide((1.28, 0.0, -0.14, 2.28, 0.85, 0.74))
     m.collide((-1.95, 0.0, 0.6, -1.12, 0.4, 1.12))
     return m
 
