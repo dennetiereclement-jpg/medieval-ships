@@ -1067,11 +1067,17 @@ class Model(fd.Model):
                 continue
             c, half = (b.lo + b.hi) / 2, (b.hi - b.lo) / 2
             corners = np.array([c + b.rot @ (half * np.array([sx, sy, sz])) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+            hidden = set(getattr(b, "keep_culled", None) or ())
             for k in range(3):
                 for j in range(3):
                     if abs(b.rot[k, j]) > 0.9999:
                         o = [q for q in range(3) if q != k]
                         for s in (1, -1):
+                            # seules les faces DESSINEES de la boite tournee sont des obstacles (pas les tranches
+                            # d'un plan, ni les faces cachees d'un groupe)
+                            lkey = ("+" if s * b.rot[k, j] > 0 else "-") + "xyz"[j]
+                            if b.faces[lkey] is None or lkey in hidden:
+                                continue
                             out.append((k, s, float(c[k] + s * half[j]), corners[:, o[0]].min(), corners[:, o[0]].max(),
                                         corners[:, o[1]].min(), corners[:, o[1]].max(), None, b.name))
         return out
