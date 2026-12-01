@@ -84,7 +84,7 @@ REF_CASES = {"necro_charrette_brisee": ("necro2_01.png", 212), "necro_camp_aband
 # couleurs NATURELLES, identiques pour les 4 variantes : (base, clair, sombre)
 _NAT = dict(
     wood=("76503a", "9e6e4c", "3c2418"), wood_l=("8c5c3a", "b47e52", "4a2c18"), wood_d=("3a2820", "523a2e", "1c120c"),
-    wood_p=("7c6274", "a48c9e", "46364a"), wood_s=("80564a", "a6786a", "4a2e26"),
+    wood_p=("7c6274", "a48c9e", "46364a"), wood_s=("8c5e4e", "b28474", "50322a"),
     stone=("7a6a7e", "a496aa", "483a4e"), soil=("4a3438", "684a4c", "281a1e"),
     moss=("7c8e18", "bccc36", "3c4a0c"), grass=("8c9e1e", "cad83e", "44540e"), bone=("dccaa8", "f6e8ca", "9a8464"),
     iron=("3c3a44", "6c6a76", "1c1a22"), rope=("aa8650", "d2ae72", "624822"), wax=("eee0d8", "fff8f4", "b8a29e"),
@@ -597,7 +597,7 @@ def p_cloth_cut(seed, top=2, lmin=0.5, lmax=1.0, holes=2, sw=(2, 4), key="cloth"
                 mask[:cut, i] = False
         b, l, d = V[key]
         k = V["clk"] if key == "cloth" else mix(V["cloth"][2], V["canvas"][2], 0.4)
-        _paint_torn(p, mask, lens, b, l, d, k, top, folds, 1.0 if key == "cloth" else 1.6)
+        _paint_torn(p, mask, lens, b, l, d, k, top, folds, 1.0 if key == "cloth" else 0.45)
     return paint
 
 
@@ -684,8 +684,17 @@ def p_moss_cut(seed, lmin=0.3):
 
 
 # ---------------------------------------------------------------- toile du camp (formes de la planche, case 2)
-TENT = dict(zf=0.4375, zb=-1.1875, A=(0.125, 2.9375), L=(-1.375, 2.125), S1=(-0.8125, 1.9375), S2=(0.75, 2.0),
-            R=(1.3125, 2.1875), X0=-1.4375, X1=1.4375, GY0=1.625, GY1=3.0)
+TENT = dict(zf=0.4375, zb=-1.1875, A=(0.125, 2.9375), L=(-1.375, 2.125), S1=(-0.875, 1.8125), S2=(0.8125, 1.875),
+            R=(1.3125, 2.1875), X0=-1.4375, X1=1.4375, GY0=1.625, GY1=3.0,
+            # pans qui pendent derriere la bande haute : (x0, x1, haut)
+            flaps=((-1.3125, -0.3125, 1.75), (-0.3125, 0.5625, 2.1875), (0.5625, 1.3125, 1.8125)))
+
+
+def tent_flap_top(x):
+    for x0, x1, top in TENT["flaps"]:
+        if x0 - 1e-9 <= x <= x1 + 1e-9:
+            return top
+    return None
 
 
 def tent_top(x):
@@ -711,11 +720,14 @@ def p_canvas_gable(p, V, var):
         if x < TENT["L"][0] - 0.02 or x > TENT["R"][0] + 0.02:
             continue
         top = tent_top(x)
+        ft = tent_flap_top(x)
         if i % 2 == 0:
-            band = rng.randint(3, 6)
+            band = rng.randint(2, 4)
+        low = (ft - band / 16) if ft is not None else (top - 3 / 16)
+        low = min(low, top - 2.5 / 16)
         for j in range(p.h):
             y = Y1 - (j + 0.5) / 16
-            if y <= top + 0.02 and y >= top - band / 16:
+            if y <= top + 0.02 and y >= low:
                 mask[j, i] = True
                 lens[i] = j + 1
     for _ in range(3):
@@ -724,7 +736,7 @@ def p_canvas_gable(p, V, var):
         if len(js) > 3:
             mask[js[len(js) // 2], i] = False
     b, l, d = V["canvas_v"]
-    _paint_torn(p, mask, lens, b, l, d, mix(V["cloth"][2], d, 0.4), 0, 7.0, 1.4)
+    _paint_torn(p, mask, lens, b, l, d, mix(V["cloth"][2], d, 0.4), 0, 7.0, 0.45)
 
 
 def p_tent_back(inner):
@@ -747,7 +759,7 @@ def p_tent_back(inner):
             _paint_torn(p, mask, lens, b, l, d, shade(d, 0.7), 0, 9.0, 1.0)
         else:
             b, l, d = V["canvas_v"]
-            _paint_torn(p, mask, lens, b, l, d, mix(V["cloth"][2], d, 0.4), 0, 8.0, 1.6)
+            _paint_torn(p, mask, lens, b, l, d, mix(V["cloth"][2], d, 0.4), 0, 8.0, 0.45)
     return paint
 
 
@@ -763,7 +775,7 @@ def p_canvas_roof(seed):
                     if math.hypot(i + 0.5 - cx, j + 0.5 - cy) <= r:
                         mask[j, i] = False
         b, l, d = V["canvas_v"]
-        _paint_torn(p, mask, [p.h] * p.w, b, l, d, mix(V["cloth"][2], d, 0.4), 0, 9.0, 1.4)
+        _paint_torn(p, mask, [p.h] * p.w, b, l, d, mix(V["cloth"][2], d, 0.4), 0, 9.0, 0.45)
         for j in range(0, p.h, 7):
             for i in range(p.w):
                 if p.opaque(i, j):
@@ -842,21 +854,21 @@ MATERIALS = {
     # images a decoupes (plans) et grandes images
     "tent_back_in": ("cut", 46, 48, p_tent_back(True)),
     "tent_back_out": ("cut", 46, 48, p_tent_back(False)),
-    "canvas_flap_l": ("cut", 16, 26, p_cloth_cut(201, 2, 0.75, 1.0, 2, (2, 4), "canvas_v", 6.0)),
-    "canvas_flap_c": ("cut", 14, 18, p_cloth_cut(202, 4, 0.45, 1.0, 1, (1, 3), "canvas_v", 5.0)),
-    "canvas_flap_r": ("cut", 12, 16, p_cloth_cut(203, 4, 0.5, 1.0, 1, (1, 3), "canvas_v", 5.0)),
+    "canvas_flap_l": ("cut", 16, 26, p_cloth_cut(201, 3, 0.72, 1.0, 2, (2, 4), "canvas_v", 6.0)),
+    "canvas_flap_c": ("cut", 14, 18, p_cloth_cut(202, 4, 0.4, 0.95, 1, (1, 3), "canvas_v", 5.0)),
+    "canvas_flap_r": ("cut", 12, 16, p_cloth_cut(203, 4, 0.45, 1.0, 1, (1, 3), "canvas_v", 5.0)),
     "canvas_side": ("cut", 26, 22, p_cloth_cut(204, 3, 0.55, 1.0, 2, (2, 4), "canvas_v", 7.0)),
     "canvas_roof": ("cut", 28, 20, p_canvas_roof(205)),
     "canvas_gable": ("cut", 46, 22, p_canvas_gable),
     "cloth_long": ("cut", 12, 32, p_cloth_cut(301, 2, 0.55, 1.0, 2, (2, 3))),
     "cloth_wide": ("cut", 16, 22, p_cloth_cut(302, 2, 0.45, 1.0, 2, (2, 4))),
-    "cloth_crate": ("cut", 15, 20, p_cloth_cut(303, 2, 0.4, 1.0, 1, (1, 3))),
+    "cloth_crate": ("cut", 15, 20, p_cloth_cut(303, 2, 0.62, 1.0, 1, (1, 3))),
     "cloth_table": ("cut", 11, 15, p_cloth_cut(304, 2, 0.6, 1.0, 2, (1, 3))),
     "cloth_gallows": ("cut", 11, 20, p_cloth_cut(305, 3, 0.5, 1.0, 1, (1, 3))),
     "ribbon": ("cut", 4, 20, p_cloth_cut(306, 2, 0.55, 1.0, 0, (1, 2))),
     "ribbon_b": ("cut", 5, 14, p_cloth_cut(307, 2, 0.5, 1.0, 0, (1, 2))),
     "cloth_top": ("cut", 16, 16, p_cloth_top(308)),
-    "cloth_cart": ("cut", 12, 20, p_cloth_cut(309, 3, 0.5, 1.0, 1, (1, 3), slope=1.6)),
+    "cloth_cart": ("cut", 14, 21, p_cloth_cut(309, 3, 0.55, 1.0, 1, (1, 3), slope=2.0)),
     "cloth_rag": ("cut", 8, 12, p_cloth_cut(310, 2, 0.45, 1.0, 1, (1, 3))),
     "moss_drip": ("cut", 8, 16, p_moss_cut(401)),
     "moss_drip_b": ("cut", 6, 12, p_moss_cut(402, 0.4)),
@@ -1155,15 +1167,62 @@ class Model(fd.Model):
         return out
 
     @staticmethod
-    def _conflicts(fs_a, fs_b, same=False):
-        buckets = {}
-        for f in fs_b:
-            buckets.setdefault((f[0], int(math.floor(f[2] * 64)), f[9]), []).append(f)
+    def _world(bone, p):
+        p = np.asarray(p, float)
+        for x in _chain(bone):
+            if x.rot is not None:
+                p = np.asarray(x.pivot) + x.rot @ (p - np.asarray(x.pivot))
+        return p
+
+    @staticmethod
+    def _local(bone, p):
+        p = np.asarray(p, float)
+        for x in reversed(_chain(bone)):
+            if x.rot is not None:
+                p = np.asarray(x.pivot) + x.rot.T @ (p - np.asarray(x.pivot))
+        return p
+
+    def _cross_z_faces(self):
+        """Faces z d'un repere tourne autour de z (elles restent paralleles d'un repere a l'autre), ramenees dans
+        chaque AUTRE repere comme obstacles fixes (rectangle englobant)."""
+        reps = {}
+        for b in self.boxes:
+            reps.setdefault(b.frame, b.bone)
+        if len(reps) < 2:
+            return []
+        ok = {}
+        for f, bone in reps.items():
+            ok[f] = all(abs(x.rot[2, 2] - 1) < 1e-9 for x in _chain(bone) if x.rot is not None)
         out = []
-        for fa in fs_a:
+        for b in self.boxes:
+            if b.rot is not None or not ok[b.frame]:
+                continue
+            for key in ("+z", "-z"):
+                if b.faces[key] is None or key in b.culled:
+                    continue
+                s = 1 if key == "+z" else -1
+                z = b.hi[2] if s > 0 else b.lo[2]
+                world = [self._world(b.bone, (x, y, z)) for x in (b.lo[0], b.hi[0]) for y in (b.lo[1], b.hi[1])]
+                for g, gb in reps.items():
+                    if g == b.frame or not ok[g]:
+                        continue
+                    loc = np.array([self._local(gb, w) for w in world])
+                    out.append((2, s, float(loc[0, 2]), loc[:, 0].min(), loc[:, 0].max(), loc[:, 1].min(), loc[:, 1].max(),
+                                None, b.name, g))
+        return out
+
+    @staticmethod
+    def _conflicts(fs_a, fs_b, same=False):
+        """Paires de faces paralleles < 1/64 qui se recouvrent ; same : fs_a == fs_b, chaque paire une fois, dans un
+        ordre DETERMINISTE (indices, jamais les adresses memoire)."""
+        buckets = {}
+        for j, f in enumerate(fs_b):
+            buckets.setdefault((f[0], int(math.floor(f[2] * 64)), f[9]), []).append((j, f))
+        out = []
+        for i, fa in enumerate(fs_a):
             for d in (-1, 0, 1):
-                for fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d, fa[9]), ()):
-                    if fb[7] is fa[7] or (same and id(fb) <= id(fa)):
+                for j, fb in buckets.get((fa[0], int(math.floor(fa[2] * 64)) + d, fa[9]), ()):
+                    if fb[7] is fa[7] or (same and j <= i):
                         continue
                     if abs(fa[2] - fb[2]) >= MIN_GAP - 1e-7:
                         continue
@@ -1186,12 +1245,13 @@ class Model(fd.Model):
     def resolve(self, fixed=(), passes=60, verbose=True):
         """Retire les faces cachees puis ecarte les paires de faces paralleles a moins de 1/64 qui se recouvrent (dans
         un meme repere) : une face avance de 1/64 a 1/16 (jamais une face en contact ne recule), un PLAN est translate."""
-        fixed = list(fixed) + self._rot_faces()
+        fixed0 = list(fixed) + self._rot_faces()
         moved = 0
         self._moves = {}
         H = 1.0 / 64
         for it in range(passes):
             self._cull()
+            fixed = fixed0 + self._cross_z_faces()
             mine = self.face_list()
             pairs = self._conflicts(mine, mine, same=True) + self._conflicts(mine, fixed)
             if verbose:
@@ -1474,17 +1534,17 @@ def skull(m, bone, name, c, s, yaw=0.0, pitch=0.0, jaw=True):
     return out
 
 
-def long_bone(m, bone, name, c, L, d=0.09, yaw=0.0, mat="bone"):
+def long_bone(m, bone, name, c, L, d=0.09, yaw=0.0, mat="bone", roll=0.0):
     """Os long (femur) couche au sol : fut de section d souleve de 1/2 px ; a chaque bout deux condyles (os epais,
     hauteurs, longueurs et retraits differents, separes de 1 px) ou un seul noeud (os fin) ; tourne de yaw autour
     de y. c = centre au sol."""
-    R = ry(yaw)
+    R = ry(yaw) @ rz(roll)
     c = np.asarray(c, float)
     b0 = 0.5 * P
     out = [rbox(m, bone, name + "_fut", c + np.array([0, b0 + d / 2, 0]), (L - 2 * P, d, d), mat, R, c0=c)]
     hA = b0 + d + max(P, 0.5 * d)
     hB = hA - 0.5 * P
-    if d >= 0.075:
+    if d >= 0.085:
         g = d / 2 - 0.5 * P
         lnA = max(1.5 * P, min(1.5 * d + P, L * 0.32))
         lnB = max(2.0 * P, lnA - 0.75 * P)
@@ -1498,7 +1558,7 @@ def long_bone(m, bone, name, c, L, d=0.09, yaw=0.0, mat="bone"):
             xc = xe - sgn * ln / 2
             kc = c + np.array([xc, hh / 2, (z0 + z1) / 2])
             out.append(rbox(m, bone, "%s_tete%d%d" % (name, (sgn + 1) // 2, j), kc, (ln, hh, z1 - z0), mat, R, c0=c,
-                            ground=True))
+                            ground=c[1] <= 1e-6 and roll == 0))
     return out
 
 
@@ -1857,9 +1917,17 @@ def icon_png(model, tex, path, yaw=-24.0, pitch=24.0, variant=None):
             cov = ~np.all(blk == key, axis=1)
             if cov.sum() >= 5:
                 c = blk[cov].mean(0)
-                c = np.clip((c - 70) * 1.18 + 80, 0, 255)
+                c = np.clip((c - 70) * 1.25 + 84, 0, 255)
                 out[j, i, :3] = c.astype(np.uint8)
                 out[j, i, 3] = 255
+    a = out[..., 3] > 0
+    edge = np.zeros_like(a)
+    edge[1:, :] |= a[:-1, :]
+    edge[:-1, :] |= a[1:, :]
+    edge[:, 1:] |= a[:, :-1]
+    edge[:, :-1] |= a[:, 1:]
+    edge &= ~a
+    out[edge] = (24, 18, 28, 255)          # contour sombre : lisible sur tous les fonds d'inventaire
     os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.fromarray(out, "RGBA").save(path)
     return out

@@ -6,7 +6,7 @@ poutres (ferrures moussues), garde-corps (lisses et balustres) ouvert au-dessus 
 penchee a l'avant, toile a deux pans tendue sur un faitage porte par deux grands poteaux (croisillons de perches au
 sommet) et sur des poteaux en retrait a gauche ; bord avant et cote gauche de la toile qui pendent et ondulent, lianes
 du cote droit, bougie allumee sur le poteau d'angle avant gauche, crane sur le plancher, fougeres.
-~3.6 x 4.6 x 3.1 blocs. Colliders : poteaux, plancher (dessus 1.85), garde-corps (1.5 de haut, sauf l'ouverture de
+~3.9 x 4.7 x 3.0 blocs + echelle (fougeres comprises : 6 x 4.7 x 4.8). Colliders : poteaux, plancher (dessus 1.85), garde-corps (1.5 de haut, sauf l'ouverture de
 l'echelle), poteaux du toit, dos de l'echelle ; ladders : l'echelle (du sol au plancher + 0.2). Os : flicker_0
 (bougie), wave_0 (toile avant), wavez_1 (toile gauche), wave_2 / wave_3 / wavez_4 / wavez_5 (lianes), fx_flame_0,
 fx_leaf_0. Lumiere cuite : la bougie eclaire le poteau et le garde-corps proches.

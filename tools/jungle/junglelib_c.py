@@ -15,7 +15,9 @@ scratchpad/ref137/jungle.png), un seul atlas textures/entity/jungle_c.png (512 x
     s = m.bone("sway_0", pivot=(x, y, z))           # os anime (contrat 1.37 : sway_ wave_ wavez_ flicker_ bob_ float_ ...)
     m.fx("fx_flame_0", (x, y, z))                   # os VIDE = point d'emission de particules
     m.collide((x0, y0, z0, x1, y1, z1)) ; m.ladder((x0, y0, z0, x1, y1, z1))
-    jc.finish(m, light=12)                          # resolve + export + descripteur + icone + audit + planche
+    m, v = jc.search(build, variantes)              # petits decalages de pieces fines jusqu'a zero trou parasite
+    jc.finish(m, light=12)                          # resolve + fix_rot + fix_holes + export + descripteur + icone
+                                                    # + audit + planche (scratchpad/out137/c_<cle>.png)
 
 REPERE (contrat du brief) : blocs, origine = centre du bloc d'ancrage, y = 0 = dessus du sol, +z = face AVANT (vers
 le joueur), +x = droite vue de face. Materiaux "tuile" (64 px) plaques a 16 px par bloc sur les coordonnees du monde ;
@@ -92,20 +94,20 @@ _J = dict(
     plank="a87444", plank_l="d4a262", plank_d="5e3c1e",
     rope="bc945a", rope_l="e2c488", rope_d="7a5a30",
     canvas="dcc69a", canvas_l="f0e2c0", canvas_d="a8906a",
-    red="962a1e", red_l="c0442c", red_d="5a160e", motif="dc8a2a", motif_l="f2c24c", motif_d="5e3416",
-    wick="b88448", wick_l="deb06a", wick_d="6a4620",
+    red="ac3824", red_l="cc5636", red_d="66190e", motif="dc8a2a", motif_l="f2c24c", motif_d="5e3416",
+    wick="c8924e", wick_l="ecc07c", wick_d="6e4a24",
     wick2="8a5e32", wick2_l="b48046", wick2_d="4a2e14",
     fruit_r="d2302a", fruit_rl="f66c48", fruit_rd="8a1a14",
     fruit_g="84c034", fruit_gl="bce45c", fruit_gd="4a7a1c",
-    bone="d8ccb0", bone_l="f2ead4", bone_d="8c8066",
+    bone="d6c6a2", bone_l="eee2c4", bone_d="8a7a5a",
     water="22a4a8", water_l="56ccc6", water_d="137278", water_w="b4f2ee",
     pad="5aae2c", pad_l="90d646", pad_d="2e6a18",
     pink="ee78b2", pink_l="ffb6da", pink_d="b2407a", yel="f6d44a",
-    fern="6cbc30", fern_l="aee654", fern_d="2f6e1a",
+    fern="7cca36", fern_l="baee5c", fern_d="347a1c",
     glow="ffbc3a", glow_l="ffe48a", glow_d="cc7618", glow_w="fff6d2",
     iron="4a423a", iron_l="7a7064", iron_d="282220",
     wax="f4dc96", wax_d="c8a45a", soil="4a3420", soil_d="2e2014",
-    lilac="b48ce0", white="f0eee4",
+    lilac="b48ce0", white="f0eee4", brass="9a7230", brass_l="d0a450", brass_d="5a3e16",
 )
 J = {k: rgb(c) for k, c in _J.items()}
 
@@ -357,30 +359,28 @@ def p_rope(p, V):
 
 
 def p_wicker(light):
-    """Osier tresse : rangees de brins (3 px) qui passent dessus / dessous en alternance (blocs de 4 px decales),
-    montants verticaux sombres entre les blocs."""
+    """Osier tresse (comme la planche) : petits grains de 2 x 2 px (dessus clair, dessous plus sombre) separes par un
+    joint sombre d'un px, rangees de 3 px decalees de moitie (brins qui passent dessus / dessous), tons varies, un peu
+    de mousse."""
     def paint(p, V):
         b, l, d = (V["wick"], V["wick_l"], V["wick_d"]) if light else (V["wick2"], V["wick2_l"], V["wick2_d"])
         rng = p.rng
-        for j0 in range(0, p.h, 3):
-            row = j0 // 3
-            off = 2 if row % 2 else 0
-            for i0 in range(-4, p.w, 4):
-                tone = p.jit(b, 10)
-                for dj in range(3):
-                    for di in range(4):
-                        i = i0 + off + di
-                        c = tone
-                        if dj == 0:
-                            c = mix(tone, l, 0.5)
-                        elif dj == 2:
-                            c = mix(tone, d, 0.45)
-                        if di == 3:
-                            c = mix(d, tone, 0.3)
-                        p.put(i % p.w, j0 + dj, p.jit(c, 3))
-        for _ in range(p.w // 3):
-            p.put(rng.randrange(p.w), rng.randrange(p.h), d)
-        _moss_spots(p, V, 0.06)
+        for j in range(p.h):
+            row, dj = j // 3, j % 3
+            off = (row % 2) * 2
+            for i in range(p.w):
+                ii = (i + off) % p.w
+                blk, di = ii // 3, ii % 3
+                rnd = random.Random(row * 977 + blk * 131 + (7 if light else 3))
+                tone = mix(b, l, rnd.uniform(-0.1, 0.45)) if rnd.random() > 0.15 else mix(b, d, 0.35)
+                if di == 2 or dj == 2:
+                    c = mix(d, b, 0.25)
+                elif dj == 0:
+                    c = mix(tone, l, 0.35)
+                else:
+                    c = tone
+                p.put(i, j, p.jit(c, 4))
+        _moss_spots(p, V, 0.1)
     return paint
 
 
@@ -464,7 +464,7 @@ def p_glow_lantern(p, V):
             c = mix(V["glow_w"], V["glow"], min(1, d * 1.05))
             if d > 1.0:
                 c = mix(V["glow"], V["glow_d"], 0.45)
-            if i in (w // 2 - 1, w // 2) or j == 0 or j == h - 1:
+            if i in (w // 2 - 1, w // 2) or j in (h // 2 - 1, h // 2) or j == 0 or j == h - 1:
                 c = mix(V["glow_d"], (70, 40, 20), 0.55)
             p.put(i, j, p.jit(c, 5))
 
@@ -651,7 +651,7 @@ def p_banner(kind):
         rng = random.Random(5 + kind)
         bottom = []
         for i in range(w):
-            base = h - 1 - (rng.randint(0, 7) if i % 3 else rng.randint(4, 11))
+            base = h - 1 - (rng.randint(0, 5) if (i // 2) % 2 else rng.randint(5, 13))
             bottom.append(base)
         for i in range(w):
             for j in range(0, bottom[i] + 1):
@@ -808,7 +808,7 @@ MATERIALS = {
     "wood_h": (64, 64, p_wood(False)), "plank_h": (64, 64, p_plank(False)), "plank_v": (64, 64, p_plank(True)),
     "rope": (64, 64, p_rope), "wicker": (64, 64, p_wicker(True)), "wicker_d": (64, 64, p_wicker(False)),
     "moss": (64, 64, p_moss), "leaves": (64, 64, p_leaves), "water": (64, 64, p_water), "iron": (64, 64, p_iron),
-    "bone": (64, 64, p_bone), "soil": (64, 64, p_soil),
+    "bone": (64, 64, p_bone), "soil": (64, 64, p_soil), "brass": (64, 64, p_flat("brass", "brass_l", "brass_d")),
     "canvas": (64, 64, p_flat("canvas", "canvas_l", "canvas_d")), "red": (64, 64, p_flat("red", "red_l", "red_d")),
     "block": (16, 16, p_block(0)), "block_j": (16, 16, p_block(0, joint=True)), "block_moss": (16, 16, p_block(1)),
     "block_moss_j": (16, 16, p_block(1, joint=True)), "block_moss2": (16, 16, p_block(2)),
@@ -818,7 +818,7 @@ MATERIALS = {
     "skull": (8, 8, p_skull), "petal": (4, 4, p_petal), "yellow": (4, 4, p_yellow),
     "cut_fern_a": (16, 36, p_fern(0)), "cut_fern_b": (16, 36, p_fern(1)), "cut_grass": (16, 16, p_grass),
     "cut_vine_a": (10, 32, p_vine(0)), "cut_vine_b": (10, 32, p_vine(1)), "cut_vine_c": (10, 20, p_vine(2)),
-    "cut_drape": (16, 12, p_drape), "cut_banner_a": (18, 34, p_banner(0)), "cut_banner_b": (18, 30, p_banner(1)),
+    "cut_drape": (16, 12, p_drape), "cut_banner_a": (20, 40, p_banner(0)), "cut_banner_b": (20, 36, p_banner(1)),
     "cut_tarp": (56, 56, p_tarp), "cut_valance": (56, 10, p_valance), "cut_pad": (14, 14, p_pad),
     "cut_flowers": (12, 10, p_flowers),
 }
@@ -1604,12 +1604,38 @@ def bake(m, sources, threshold=0.06, color=None, verbose=True):
 
 
 # ---------------------------------------------------------------- rendu
+def _plane_normals(model):
+    """Normale voulue (repere de la decoration) des faces des PLANS : celle de la face Blockbench tournee par le cube
+    (le chargeur Java l'eclaire ainsi) ; DA.faces_of ne peut pas l'orienter (cube sans epaisseur)."""
+    out = {}
+    for e in model["elements"]:
+        s = np.abs(np.array(e["to"], float) - np.array(e["from"], float))
+        if s.min() > 1e-6:
+            continue
+        R = DA.pv.rot_zyx(np.array(e.get("rotation", [0, 0, 0]), float))
+        for fname, face in e["faces"].items():
+            if face.get("texture") is None:
+                continue
+            n = R @ np.array(DA.pv.FACES[fname][0], float)
+            out[(e["uuid"], fname)] = np.array([-n[0], n[1], -n[2]])
+    return out
+
+
 def quads(model, hide_detail=False):
+    """Quads pour le rasteriseur (l'ombrage suit la normale du quad : celle des plans est remise dans le bon sens)."""
     out = []
+    pn = _plane_normals(model)
     for f in DA.faces_of(model):
         if hide_detail and "detail" in f["chain"]:
             continue
-        out.append((f["corners"], f["uvs"], f["glow"], 0))
+        c, uv = f["corners"], f["uvs"]
+        want = pn.get((f["uuid"], f["fname"]))
+        if want is not None:
+            n = np.cross(c[1] - c[0], c[3] - c[0])
+            if float(np.dot(n, want)) < 0:
+                c = c[[0, 3, 2, 1]]
+                uv = [uv[0], uv[3], uv[2], uv[1]]
+        out.append((c, uv, f["glow"], 0))
     return out
 
 
@@ -1631,22 +1657,36 @@ def cam(model, yaw=-28.0, pitch=24.0, dist=None, fov=26.0, cy=None):
 
 
 def icon_png(model, tex, path, yaw=-28.0, pitch=24.0):
-    """Icone 16x16 : rendu 3/4 sur-echantillonne (64 px), fond transparent, reduit par moyenne des pixels couverts,
-    contraste releve (lisible a 16 px)."""
-    S = 64
+    """Icone 16x16 : rendu 3/4 sur-echantillonne (96 px) cadre sur la structure (sans les plans de vegetation, qui
+    peuvent deborder), fond transparent, chaque pixel = moyenne des sous-pixels couverts, contraste et saturation
+    releves, liseré sombre sur le bord de la silhouette (lisible a 16 px)."""
+    S, k = 96, 6
     key = (255, 0, 255)
-    cm = cam(model, yaw, pitch, fov=24)
-    im = np.asarray(render(model, tex, S, S, bg=key, **cm)).astype(int)
+    faces = [f for f in DA.faces_of(model) if not DA.is_cut(f["el"])]
+    pts = np.vstack([f["corners"] for f in faces])
+    lo, hi = pts.min(0), pts.max(0)
+    c = (lo + hi) / 2
+    rad = np.linalg.norm(hi - lo) / 2
+    fov = 24.0
+    d = rad / math.tan(math.radians(fov / 2)) * 0.92
+    a, e = math.radians(yaw), math.radians(pitch)
+    eye = c + d * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])
+    im = np.asarray(render(model, tex, S, S, eye=tuple(eye), target=tuple(c), fov=fov, bg=key)).astype(float)
     out = np.zeros((16, 16, 4), np.uint8)
     for j in range(16):
         for i in range(16):
-            blk = im[j * 4:j * 4 + 4, i * 4:i * 4 + 4].reshape(-1, 3)
+            blk = im[j * k:j * k + k, i * k:i * k + k].reshape(-1, 3)
             cov = ~np.all(blk == key, axis=1)
-            if cov.sum() >= 5:
-                c = blk[cov].mean(0)
-                c = np.clip((c - 70) * 1.2 + 80, 0, 255)
-                out[j, i, :3] = c.astype(np.uint8)
+            if cov.sum() >= k * k * 0.3:
+                col = blk[cov].mean(0)
+                g = col.mean()
+                col = g + (col - g) * 1.35                     # saturation
+                col = np.clip((col - 70) * 1.25 + 82, 0, 255)  # contraste
+                out[j, i, :3] = col.astype(np.uint8)
                 out[j, i, 3] = 255
+    a_ = out[..., 3] > 0
+    edge = a_ & ~(np.roll(a_, 1, 0) & np.roll(a_, -1, 0) & np.roll(a_, 1, 1) & np.roll(a_, -1, 1))
+    out[edge, :3] = (out[edge, :3].astype(float) * 0.72).astype(np.uint8)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     Image.fromarray(out, "RGBA").save(path)
     return out
@@ -1955,7 +1995,7 @@ def finish(m, light, required=(), sources=(), yaw=-28.0, pitch=24.0, icon_yaw=No
         with open(p, "w") as f:
             json.dump(data, f, indent=1)
         icon_png(model, A.arr, os.path.join(ASSETS, "textures/item/%s.png" % m.name),
-                 yaw if icon_yaw is None else icon_yaw, pitch if icon_pitch is None else icon_pitch)
+                 yaw if icon_yaw is None else icon_yaw, (pitch + 8) if icon_pitch is None else icon_pitch)
     print("%s: %d cubes, etendue %s, %d colliders, %d echelles, light %d" % (
         m.name, len(model["elements"]), ["%.2f" % x for x in ext], len(m.colliders), len(m.ladders), light))
     rep = audit(model, A.arr, required, verbose=True)

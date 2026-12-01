@@ -1,0 +1,50 @@
+{
+ "model": "models/entity/necro_caisses_eventrees.bbmodel",
+ "texture": "textures/entity/necro_d_sang.png",
+ "decor": null,
+ "extent": [
+  -2.336,
+  0.0,
+  -1.228,
+  2.206,
+  1.452,
+  1.621
+ ],
+ "colliders": [
+  [
+   -0.24,
+   0.0,
+   -1.14,
+   1.24,
+   1.3,
+   0.14
+  ],
+  [
+   -1.9,
+   0.0,
+   -0.74,
+   -0.7,
+   1.05,
+   0.32
+  ],
+  [
+   -1.0,
+   0.0,
+   0.4,
+   0.3,
+   0.85,
+   1.3
+  ],
+  [
+   1.3,
+   0.0,
+   -0.6,
+   1.96,
+   0.62,
+   0.06
+  ]
+ ],
+ "light": 1,
+ "variant": "sang",
+ "group": "d"
+}

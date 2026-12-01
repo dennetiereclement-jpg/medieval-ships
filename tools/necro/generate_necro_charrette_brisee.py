@@ -92,11 +92,10 @@ def build():
     cb = m.bone("caisse", pivot=tuple(PIV), rot=nd.rz(TILT))
     parts = body(m, cb)
     # tissu : partie posee sur la ridelle (os incline), partie qui pend (os wave_0, a la verticale)
-    m.plane(cb, "tissu_dessus", "+y", -0.16, YT + 1.0 / 32, ZF - 0.13, 0.56, YT + 1.0 / 32, ZF + 0.02, "cloth_top")
-    top_l = world((-0.16, YT, ZF))[1]
-    top_r = world((0.56, YT, ZF))[1]
-    w0 = m.bone("wave_0", pivot=(0.2, top_l + 0.01, ZF + 0.05))
-    m.plane(w0, "tissu", "+z", -0.16, top_l + 0.01 - 1.25, ZF + 0.05, 0.56, top_l + 0.01, ZF + 0.05, "cloth_cart")
+    m.plane(cb, "tissu_dessus", "+y", -0.26, YT + 1.0 / 32, ZF - 0.13, 0.6, YT + 1.0 / 32, ZF + 0.02, "cloth_top")
+    top_l = world((-0.26, YT, ZF))[1]
+    w0 = m.bone("wave_0", pivot=(0.17, top_l + 0.01, ZF + 0.05))
+    m.plane(w0, "tissu", "+z", -0.26, top_l + 0.01 - 1.3, ZF + 0.05, 0.6, top_l + 0.01, ZF + 0.05, "cloth_cart")
     # chiffon accroche a l'arriere
     ytop = world((-0.9, YT, ZB))[1]
     w1 = m.bone("wave_1", pivot=(-0.9, ytop, ZB - 0.04))
@@ -112,7 +111,8 @@ def build():
     m.box(cb, "mousse_haut_g", X0 - 0.02, YT - P / 2, -0.5, X0 + 0.12, YT + 1.5 * P, 0.1, "moss")
     # roues
     nd.wheel(m, r, "roue_av", (0.95, 0.71, 0.86), 0.54, th=3 * P, rim=3.5 * P, hub=0.18, mat="wood_l")
-    nd.plank_wheel(m, m.detail, "roue_cassee", (-1.46, 0.63, 0.76), 0.46, th=3 * P, R=nd.rx(-11.0), missing=(7, 0, "p2"))
+    nd.plank_wheel(m, m.detail, "roue_cassee", (-1.58, 0.57, 0.72), 0.4, th=3 * P, R=nd.rx(-14.0), missing=(7, 0, "p2"),
+                   mat="wood_d", rim_mat="wood_d")
     # dessous de la caisse dans l'ombre (vu entre les rayons, comme sur la planche)
     m.box(r, "dessous", 0.12, 0.0, 0.458, 1.2, 0.66, 0.498, "wood_d")
     m.box(r, "dessous_d", 1.2, 0.0, 0.458, 1.5, 0.6, 0.494, "wood_d")

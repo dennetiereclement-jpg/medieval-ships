@@ -72,7 +72,7 @@ def build():
     nd.moss_drip(m, "mousse_poteau", "+z", *D(-2.5, 49, 3.5, 12, 5), "moss_drip_b")
     nd.moss_drip(m, "mousse_haut", "+z", *D(0, 47, 7.0, 17, 7), "moss_drip_l")
     nd.moss_drip(m, "mousse_basse", "+z", *D(-13.5, 24, 6.25, 17, 8), "moss_drip_l")
-    nd.moss_drip(m, "mousse_droite", "+z", *D(13.5, 34, 7.0, 15, 7), "moss_drip_l")
+    nd.moss_drip(m, "mousse_droite", "+z", *D(9.5, 26, 7.0, 15, 6), "moss_drip_l")
     nd.moss_drip(m, "mousse_haut_g", "+z", *D(-11, 34.5, 6.75, 8, 6), "moss_drip_c")
     nd.moss_drip(m, "mousse_flanc", "+x", *D(-2.5, 49, -3.75, 12, 5), "moss_drip_b")
     nd.moss_drip(m, "mousse_dos", "+z", *D(3.5, 46, -6.5, 9, 6), "moss_drip")

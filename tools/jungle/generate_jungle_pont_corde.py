@@ -4,7 +4,7 @@ Deux paires de piliers de pierre moussus (assises taillees, chapiteau moussu, li
 piliers, tablier de planches abime qui s'affaisse au milieu (planches inclinees qui suivent la courbe, deux planches
 manquantes, deux cassees a moitie, une qui pend), cordes porteuses sous les planches, rampes de corde detendues avec
 suspentes nouees, marches de pierre aux deux bouts (sol -> 0.5 -> 1.0 : on monte sans sauter), eboulis, fougeres.
-~8 x 3.5 x 3.4 blocs. Colliders : planches restantes (dessus = dessus des planches, 1/8 d'epaisseur ; trous du tablier
+~8.1 x 3.6 x 3.4 blocs (fougeres comprises : 8.1 x 3.6 x 4.6). Colliders : planches restantes (dessus = dessus des planches, 1/8 d'epaisseur ; trous du tablier
 sans boite), marches, piliers, rampes de corde (boites fines de 1/8). Os : sway_0 (suspente cassee), sway_1 (planche
 qui pend), sway_2 (corde porteuse rompue), fx_leaf_0 / fx_leaf_1.
     python3 tools/jungle/generate_jungle_pont_corde.py
@@ -21,14 +21,15 @@ import junglelib_c as jc  # noqa: E402
 
 P = jc.P
 NAME = "jungle_pont_corde"
-XA = 2.55                 # face interieure des piliers
-PX0, PX1 = 2.55, 3.55     # piliers (x)
+XA = 2.66                 # face interieure des piliers
+PX0, PX1 = 2.66, 3.48     # piliers (x) : 0.82 de large (vus de 3/4, jamais une fente entre pilier avant et arriere)
 PZ0, PZ1 = 0.62, 1.42     # piliers (|z|)
 DECK_END, SAG = 1.0, 0.36
 DZ = 0.6                  # demi-largeur du tablier
 RAIL_Y, RAIL_SAG = 2.95, 1.18
-TH = 3 * P                # epaisseur des planches
+TH = 4 * P                # epaisseur des planches
 RZ = 0.66                 # z des rampes et des suspentes
+RT = 1.25 * P             # demi-epaisseur des rampes et des suspentes (corde de 2.5 px)
 REQUIRED = ("sway_0", "sway_1", "sway_2", "sway_3", "fx_leaf_0", "fx_leaf_1")
 PLANK_MAT = {"+y": "plank_top", "-y": "plank_v", "+x": "plank_h", "-x": "plank_h", "+z": "plank_h", "-z": "plank_h"}
 
@@ -50,13 +51,13 @@ def rail_y(x, sag=RAIL_SAG):
     return RAIL_Y - sag * (1 - (x / XA) ** 2)
 
 
-def pillar(m, r, name, x0, x1, z0, z1, top, rng, broken=False):
+def pillar(m, r, name, x0, x1, z0, z1, top, rng, broken=False, jit=P / 2):
     y = 0.0
     k = 0
     heights = [0.5] + [0.46] * 8
     while y < top - 0.05:
         h = min(heights[k], top - y)
-        j = (P / 2 if k % 2 else 0.0) + (0.04 if k == 0 else 0.0)
+        j = (jit if k % 2 else 0.0) + (0.04 if k == 0 else 0.0)
         mat = rng.choice(("block_j", "block_moss_j", "block_j", "block_moss")) if k else "block_dark_moss"
         m.box(r, "%s_%d" % (name, k), x0 - j, y, z0 - j, x1 + j * 0.6, y + h, z1 + j * 0.6,
               {"all": mat, "+y": "block_top"})
@@ -77,10 +78,10 @@ def pillar(m, r, name, x0, x1, z0, z1, top, rng, broken=False):
     return y
 
 
-def build():
+def build(seed=7, jit=P / 4, hoff=0.05):
     m = jc.Model(NAME)
     r = m.root
-    rng = random.Random(5)
+    rng = random.Random(seed)
     # ---- piliers (le pilier arriere droit est casse plus bas)
     tops = {}
     for sx, nx in ((-1, "g"), (1, "d")):
@@ -89,7 +90,7 @@ def build():
             z0, z1 = sorted((sz * PZ0, sz * PZ1))
             broken = (sx > 0 and sz < 0)
             top = 2.4 if broken else 3.05
-            tops[(sx, sz)] = pillar(m, r, "pilier_%s%s" % (nx, nz), x0, x1, z0, z1, top, rng, broken)
+            tops[(sx, sz)] = pillar(m, r, "pilier_%s%s" % (nx, nz), x0, x1, z0, z1, top, rng, broken, jit)
     # ---- traverses de bois sous le tablier, entre les piliers ; marches de pierre aux bouts
     for sx, nx in ((-1, "g"), (1, "d")):
         x0, x1 = sorted((sx * 2.82, sx * 3.28))
@@ -102,9 +103,9 @@ def build():
     NPL = 20
     pitch = 2 * PX1 / NPL
     xs = [-PX1 + pitch * (i + 0.5) for i in range(NPL)]
-    missing = {7, 14}
-    half_front = {10}          # moitie avant cassee
-    half_back = {17}           # moitie arriere cassee
+    missing = set()
+    half_front = {7, 8, 11}    # moitie avant cassee (trou de 0.5 au plus en z : on ne passe pas au travers)
+    half_back = {14, 15}       # moitie arriere cassee
     planks = []
     for i, x in enumerate(xs):
         if i in missing:
@@ -113,9 +114,9 @@ def build():
         z0 = -DZ + rng.choice((0.0, P, 2 * P)) - (rng.choice((0.0, 0.0, P, 2 * P)) if inside else 0.0)
         z1 = DZ + (rng.choice((-2 * P, -P, 0.0, P, 2 * P, 3 * P)) if inside else -rng.choice((0.0, P)))
         if i in half_front:
-            z1 = 0.02
+            z1 = 0.1 if i != 11 else -0.05
         if i in half_back:
-            z0 = -0.1
+            z0 = -0.08
         w = pitch + 0.012
         y = deck_y(x)
         ang = math.degrees(math.atan(deck_slope(x)))
@@ -138,6 +139,8 @@ def build():
             (xa, ya), (xb, yb) = pts[k], pts[k + 1]
             if sz < 0 and 1.55 < xa < 2.1:
                 continue                # corde arriere rompue (le bout pend : sway_2)
+            if sz > 0 and any(abs((xa + xb) / 2 - xs[i]) < pitch * 0.62 for i in half_front):
+                continue                # corde avant rompue sous les planches cassees
             yy = (ya + yb) / 2
             boxes.append(m.box(r, "porteuse_%s_%d" % (nz, k), xa - P, yy - P, z - P, xb + P, yy + P, z + P, "rope"))
     # ---- rampes de corde detendues (accrochees aux piliers) et suspentes
@@ -157,27 +160,27 @@ def build():
             if sz < 0 and xb > XBREAK:
                 break
             yy = (ya + yb) / 2
-            m.box(r, "rampe_%s_%d" % (nz, k), xa - P / 2, min(ya, yb) - P, z - P, xb + P / 2, max(ya, yb) + P, z + P,
+            m.box(r, "rampe_%s_%d" % (nz, k), xa - RT / 2, min(ya, yb) - RT, z - RT, xb + RT / 2, max(ya, yb) + RT, z + RT,
                   "rope")
     # bout de la rampe arriere encore noue au pilier droit casse
     m.box(r, "rampe_ar_bout", PX0 - 0.35, tops[(1, -1)] - 0.2 - P, -RZ - P, PX0 + 0.1, tops[(1, -1)] - 0.2 + P,
           -RZ + P, "rope")
-    hx = (-2.4, -1.6, -0.8, 0.0, 0.8, 1.6, 2.4)
+    hx = tuple(x + hoff for x in (-1.6, -0.8, 0.0, 0.8, 1.6))
     hx_back = tuple(x - 0.36 for x in hx if -2.7 < x - 0.36)   # decalees : jamais une fente entre deux suspentes vues de 3/4
     for sz, nz in ((1, "av"), (-1, "ar")):
         z = sz * RZ
         for k, x in enumerate(hx if sz > 0 else hx_back):
-            if sz > 0 and k == 4:
+            if sz > 0 and k == 3:
                 continue                # suspente cassee (sway_0)
             if sz < 0 and x > XBREAK:
                 continue
             yt = np.interp(x, [p[0] for p in rails[sz]], [p[1] for p in rails[sz]])
             yb = deck_y(x) - TH - P
-            m.box(r, "suspente_%s_%d" % (nz, k), x - P, yb, z - P, x + P, yt, z + P, "rope")
+            m.box(r, "suspente_%s_%d" % (nz, k), x - RT, yb, z - RT, x + RT, yt, z + RT, "rope")
             m.cbox(r, "noeud_%s_%d" % (nz, k), (x, yt, z), (3 * P, 3 * P, 3 * P), "rope").grow_ok = True
             m.cbox(r, "noeud_b_%s_%d" % (nz, k), (x, yb + 0.16, z), (3 * P, 3 * P, 3 * P), "rope")
     # ---- os animes : suspente cassee, planche qui pend, corde porteuse rompue
-    x = hx[4]
+    x = hx[3]
     yt = float(np.interp(x, [p[0] for p in rails[1]], [p[1] for p in rails[1]]))
     s0 = m.bone("sway_0", pivot=(x, yt, RZ))
     m.box(s0, "suspente_cassee", x - P, yt - 0.62, RZ - P, x + P, yt, RZ + P, "rope")
@@ -185,7 +188,7 @@ def build():
     xm = xs[7]
     yd = deck_y(xm) - TH
     s1 = m.bone("sway_1", pivot=(xm, yd, -(DZ - 0.1)))
-    a1 = 50.0
+    a1 = 34.0
     m.rbox(s1, "planche_pendante", (xm, yd - 0.26 * math.sin(math.radians(a1)), -(DZ - 0.1) + 0.26 * math.cos(math.radians(a1))),
            (0.22, TH, 0.52), PLANK_MAT, jc._rx(a1) @ jc._ry(6.0))
     xr = 1.55
@@ -211,17 +214,19 @@ def build():
     jc.fern(m, r, "fougere_d", (3.2, 0.0, -1.55), 0.75, 7, rng, 5)
     jc.fern(m, r, "fougere_d2", (2.05, 0.0, 1.25), 0.8, 7, rng, 25)
     jc.fern(m, r, "fougere_d3", (3.3, 0.0, 1.65), 0.6, 6, rng, 50)
-    jc.fern(m, r, "fougere_m", (0.5, 0.0, 0.45), 0.6, 6, rng, 60)
-    jc.fern(m, r, "fougere_m2", (-1.3, 0.0, -0.4), 0.55, 6, rng, 10)
-    jc.fern(m, r, "fougere_m3", (-0.6, 0.0, 1.1), 0.62, 6, rng, 33)
+    jc.fern(m, r, "fougere_m", (0.5, 0.0, 0.45), 0.55, 6, rng, 60, tilt=(40, 70))
+    jc.fern(m, r, "fougere_m2", (-1.3, 0.0, -0.4), 0.55, 6, rng, 10, tilt=(40, 70))
+    jc.fern(m, r, "fougere_m3", (-0.6, 0.0, 1.15), 0.75, 7, rng, 33)
     jc.fern(m, r, "fougere_m4", (1.4, 0.0, -1.1), 0.6, 6, rng, 70)
+    jc.fern(m, r, "fougere_m5", (1.1, 0.0, 1.25), 0.7, 7, rng, 12)
+    jc.fern(m, r, "fougere_m6", (-1.7, 0.0, 0.9), 0.6, 6, rng, 48)
     for k, (x, z) in enumerate(((-1.8, 1.1), (-0.6, 1.3), (1.0, 1.25), (1.9, 0.9), (-2.4, -1.5), (2.5, -1.55),
                                 (-0.2, -1.1), (0.9, -1.2))):
         jc.grass(m, m.detail, "herbe_%d" % k, (x, 0.0, z), rng.uniform(0.2, 0.32), 0.4, rng)
     jc.rubble(m, r, "eboulis_g", (-2.75, None, 1.78), (0.72, 0.5, 0.56), "block_moss_j")
     jc.rubble(m, r, "eboulis_g2", (-2.1, None, 1.9), (0.34, 0.24, 0.3), "block_dark_moss")
     jc.rubble(m, r, "eboulis_d", (2.85, None, 1.75), (0.62, 0.42, 0.5), "block_moss")
-    jc.rubble(m, r, "eboulis_d2", (2.95, None, -1.8), (0.5, 0.36, 0.46), "block_dark_moss")
+    jc.rubble(m, r, "eboulis_d2", (3.3, None, -1.68), (0.48, 0.3, 0.4), "block_dark_moss")
     m.fx("fx_leaf_0", (-3.05, 3.6, 1.0))
     m.fx("fx_leaf_1", (3.05, 3.6, 1.0))
     # ---- colliders
@@ -262,8 +267,13 @@ def build():
     return m
 
 
+VARIANTS = [dict()] + [dict(seed=sd, jit=jt, hoff=ho) for jt in (P / 4, P / 2) for ho in (0.0, -0.05, 0.05)
+            for sd in (5, 6, 7, 8, 9)]
+
+
 def main():
-    return jc.finish(build(), light=0, required=REQUIRED, yaw=-16, pitch=17)
+    m, _v = jc.search(build, VARIANTS)
+    return jc.finish(m, light=0, required=REQUIRED, yaw=-16, pitch=17)
 
 
 if __name__ == "__main__":
