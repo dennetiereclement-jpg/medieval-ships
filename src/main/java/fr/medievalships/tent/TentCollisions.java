@@ -23,10 +23,19 @@ import fr.medievalships.entity.ShipEntity;
  * and per chunk, filled when a tent block is placed or its chunk loads (block entity load events) and emptied when
  * it is broken or its chunk unloads. {@link #append} adds the boxes near a moving entity to its collisions, from the
  * same mixin as the ship hulls ({@code EntityCollisionMixin} through {@code ShipCollisions}). No scan, no tick.
+ *
+ * <p>1.37.0: the ladders of the props ({@link TentType#ladders(int)}, the jungle's lookout platform): kept with the boxes,
+ * {@link #onLadder} tells the {@code LivingEntity#isClimbing} mixin whether an entity is inside one (the same zone on the
+ * client that predicts the climb and on the server), each ladder's back rest ({@link TentType#ladderBacks(int)}) is one of
+ * the prop's solid boxes (what the climber pushes against), and {@link #supports} tells the server's anti-flight check that a
+ * player stands on a prop's box or holds a ladder high above the ground.
  */
 public final class TentCollisions {
-	/** A placed tent: its anchor, its type, its facing and its boxes in world coordinates. */
-	public record Placed(BlockPos pos, TentType type, int quarter, List<Box> boxes, Box extent) {
+	/**
+	 * A placed tent: its anchor, its type, its facing, its boxes in world coordinates (collision boxes and the back rests of
+	 * its ladders), its extent and (1.37.0) its ladder boxes in world coordinates (empty for most props).
+	 */
+	public record Placed(BlockPos pos, TentType type, int quarter, List<Box> boxes, Box extent, List<Box> ladders) {
 	}
 
 	/** Per world (server worlds and client worlds alike): chunk -> tents whose extent touches that chunk. */
@@ -36,11 +45,24 @@ public final class TentCollisions {
 	private TentCollisions() {
 	}
 
-	/** World boxes of a tent at an anchor with a facing. */
+	/** World boxes of a tent at an anchor with a facing: its collision boxes, then the back rests of its ladders (1.37.0). */
 	public static List<Box> worldBoxes(TentType type, BlockPos pos, int quarter) {
 		List<Box> out = new ArrayList<>();
 		double cx = pos.getX() + 0.5, cy = pos.getY(), cz = pos.getZ() + 0.5;
 		for (TentType.Box b : type.colliders(quarter)) {
+			out.add(new Box(cx + b.x0(), cy + b.y0(), cz + b.z0(), cx + b.x1(), cy + b.y1(), cz + b.z1()));
+		}
+		for (TentType.Box b : type.ladderBacks(quarter)) {
+			out.add(new Box(cx + b.x0(), cy + b.y0(), cz + b.z0(), cx + b.x1(), cy + b.y1(), cz + b.z1()));
+		}
+		return out;
+	}
+
+	/** World boxes of a prop's ladders at an anchor with a facing (1.37.0; empty for most props). */
+	public static List<Box> worldLadders(TentType type, BlockPos pos, int quarter) {
+		List<Box> out = new ArrayList<>();
+		double cx = pos.getX() + 0.5, cy = pos.getY(), cz = pos.getZ() + 0.5;
+		for (TentType.Box b : type.ladders(quarter)) {
 			out.add(new Box(cx + b.x0(), cy + b.y0(), cz + b.z0(), cx + b.x1(), cy + b.y1(), cz + b.z1()));
 		}
 		return out;
@@ -63,7 +85,8 @@ public final class TentCollisions {
 		if (old != null) {
 			remove(world, pos);
 		}
-		Placed placed = new Placed(pos, type, quarter, List.copyOf(worldBoxes(type, pos, quarter)), worldExtent(type, pos, quarter));
+		Placed placed = new Placed(pos, type, quarter, List.copyOf(worldBoxes(type, pos, quarter)), worldExtent(type, pos, quarter),
+				List.copyOf(worldLadders(type, pos, quarter)));
 		byPos.put(pos, placed);
 		Map<Long, List<Placed>> chunks = BY_WORLD.computeIfAbsent(world, w -> new HashMap<>());
 		for (long key : chunksOf(placed.extent())) {
@@ -208,6 +231,69 @@ public final class TentCollisions {
 			}
 		}
 		return out.size() > before;
+	}
+
+	/**
+	 * Is this entity inside a ladder box of a placed prop (1.37.0)? Its bounding box touching the ladder's, a hair's breadth
+	 * around (pressed against the back rest counts). The {@code LivingEntity#isClimbing} mixin's question: the same answer on
+	 * the client (which predicts the climb) and on the server. A walk of the chunk entries under the entity, nothing when no
+	 * prop of the world has a ladder.
+	 */
+	public static boolean onLadder(Entity e) {
+		if (e instanceof ShipEntity || e.hasVehicle()) {
+			return false;
+		}
+		Box box = e.getBoundingBox().expand(0.02);
+		return touches(e.getEntityWorld(), box, true, false);
+	}
+
+	/**
+	 * Does something of a placed prop hold this player up (1.37.0)? A collision box (a bridge's or a platform's floor) or a
+	 * ladder just under or round its feet, the zone vanilla's anti-flight check looks at for blocks: the server must not take
+	 * a player standing on a lookout platform, or holding its ladder, for a flying one.
+	 */
+	public static boolean supports(Entity e) {
+		Box box = e.getBoundingBox().expand(0.0625).stretch(0, -0.55, 0);
+		return touches(e.getEntityWorld(), box, true, true);
+	}
+
+	/** Does the box touch a ladder box ({@code ladders}) or a solid box ({@code solids}) of a placed prop? No allocation. */
+	private static synchronized boolean touches(World world, Box box, boolean ladders, boolean solids) {
+		Map<Long, List<Placed>> chunks = BY_WORLD.get(world);
+		if (chunks == null || chunks.isEmpty()) {
+			return false;
+		}
+		int cx0 = ((int) Math.floor(box.minX)) >> 4, cx1 = ((int) Math.floor(box.maxX)) >> 4;
+		int cz0 = ((int) Math.floor(box.minZ)) >> 4, cz1 = ((int) Math.floor(box.maxZ)) >> 4;
+		for (int cx = cx0; cx <= cx1; cx++) {
+			for (int cz = cz0; cz <= cz1; cz++) {
+				List<Placed> list = chunks.get(ChunkPos.toLong(cx, cz));
+				if (list == null) {
+					continue;
+				}
+				for (int i = 0; i < list.size(); i++) {
+					Placed p = list.get(i);
+					if (!p.extent().intersects(box)) {
+						continue;
+					}
+					if (ladders) {
+						for (int k = 0; k < p.ladders().size(); k++) {
+							if (p.ladders().get(k).intersects(box)) {
+								return true;
+							}
+						}
+					}
+					if (solids) {
+						for (int k = 0; k < p.boxes().size(); k++) {
+							if (p.boxes().get(k).intersects(box)) {
+								return true;
+							}
+						}
+					}
+				}
+			}
+		}
+		return false;
 	}
 
 	private static List<Long> chunksOf(Box extent) {

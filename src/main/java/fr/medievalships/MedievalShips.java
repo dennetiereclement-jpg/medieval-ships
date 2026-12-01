@@ -281,9 +281,11 @@ public final class MedievalShips implements ModInitializer {
 			if (player.hasVehicle() || player.isSpectator() || player.getAbilities().flying) {
 				continue;
 			}
-			// players walking on a ship are not flying, whatever the blocks under the raised decks say
+			// players walking on a ship are not flying, whatever the blocks under the raised decks say; 1.37.0: nor those
+			// standing on a prop's floor (the jungle's rope bridge and lookout platform) or holding its ladder
 			if (ShipTracker.shipUnder(player) != null || ShipTracker.onGangplank(player)
-					|| fr.medievalships.bridge.DrawbridgeCollisions.standsOn(player) || fr.medievalships.entity.ShipLadders.climbing(player)) {
+					|| fr.medievalships.bridge.DrawbridgeCollisions.standsOn(player) || fr.medievalships.entity.ShipLadders.climbing(player)
+					|| fr.medievalships.tent.TentCollisions.supports(player)) {
 				((ServerPlayNetworkHandlerAccessor) player.networkHandler).medievalships$setFloatingTicks(0);
 			}
 			// a real fall, not a teleport: moving down at most at terminal speed, barely sideways

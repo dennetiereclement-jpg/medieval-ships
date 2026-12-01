@@ -40,7 +40,9 @@ import fr.medievalships.tent.Tents;
  * {@code remove} and {@code list} only see workshops; {@code /training} the same for the training areas (1.19.0).
  * {@code /necro} (1.36.0) is the same tree for the eighty necromantic decorations ({@link TentTypes#NECRO}), plus
  * {@code /necro deplacer <from x y z> <to x y z> [facing]}: a decoration moved by an admin in one command (refused, and
- * left where it was, when the new place is not free). {@code /tent remove} and {@code /tent list} see them too.
+ * left where it was, when the new place is not free). {@code /tent remove} and {@code /tent list} see them too. 1.37.0:
+ * {@code /necro} has the 160 necromantic decorations; {@code /jungle} is the same tree (move included) for the twenty jungle
+ * decorations ({@link TentTypes#JUNGLE}).
  */
 public final class TentCommands {
 	private TentCommands() {
@@ -72,18 +74,22 @@ public final class TentCommands {
 	private static final Family DECORATIONS = new Family(TentTypes.DECORATIONS, true, "e", "Aucune décoration chargée dans ce monde.",
 			"Pas de décoration en ", "%d décoration(s) chargée(s) :");
 
-	/** {@code /necro}: the eighty necromantic decorations only (1.36.0); {@code /tent remove} and {@code /tent list} work for them too. */
+	/** {@code /necro}: the necromantic decorations only (1.36.0; 160 since 1.37.0); {@code /tent remove} and {@code /tent list} work for them too. */
 	private static final Family NECRO = new Family(TentTypes.NECRO, true, "e", "Aucune décoration nécromantique chargée dans ce monde.",
 			"Pas de décoration nécromantique en ", "%d décoration(s) nécromantique(s) chargée(s) :");
 
+	/** {@code /jungle}: the twenty jungle decorations only (1.37.0); {@code /tent remove} and {@code /tent list} work for them too. */
+	private static final Family JUNGLE = new Family(TentTypes.JUNGLE, true, "e", "Aucune décoration de jungle chargée dans ce monde.",
+			"Pas de décoration de jungle en ", "%d décoration(s) de jungle chargée(s) :");
+
 	/** The French past participle's ending for a prop of a family: the decorations have their own gender and number. */
 	private static String agree(TentType type, Family family) {
-		return type.isDecoration() || type.isNecro() || type.isDivineForge() ? type.agreement() : type.masculine() ? "" : family.e();
+		return type.isAnyDecoration() || type.isDivineForge() ? type.agreement() : type.masculine() ? "" : family.e();
 	}
 
 	/** What the facing names: the entrance of a tent, the breech of the cannon, the front of a workshop or a decoration. */
 	private static String facingPart(TentType type) {
-		return type.isWorkshop() || type.isDecoration() || type.isNecro() ? "avant" : type.isCannon() ? "culasse" : "entrée";
+		return type.isWorkshop() || type.isAnyDecoration() ? "avant" : type.isCannon() ? "culasse" : "entrée";
 	}
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -93,19 +99,24 @@ public final class TentCommands {
 		dispatcher.register(tree("atelier", WORKSHOPS));
 		dispatcher.register(tree("training", TRAINING));
 		dispatcher.register(tree("deco", DECORATIONS));
-		// 1.36.0: the necromantic decorations, with their admin move
-		LiteralArgumentBuilder<ServerCommandSource> necro = tree("necro", NECRO);
+		// 1.36.0: the necromantic decorations, with their admin move; 1.37.0: the jungle decorations, the same
+		dispatcher.register(withMove(tree("necro", NECRO), NECRO));
+		dispatcher.register(withMove(tree("jungle", JUNGLE), JUNGLE));
+	}
+
+	/** Adds {@code deplacer} / {@code move <from x y z> <to x y z> [facing]} (an admin move in one command) to a tree. */
+	private static LiteralArgumentBuilder<ServerCommandSource> withMove(LiteralArgumentBuilder<ServerCommandSource> root, Family family) {
 		for (String word : new String[] {"deplacer", "move"}) {
 			var to = CommandManager.argument("to", BlockPosArgumentType.blockPos())
 					.executes(ctx -> move(ctx, BlockPosArgumentType.getLoadedBlockPos(ctx, "from"), BlockPosArgumentType.getLoadedBlockPos(ctx, "to"), null,
-							NECRO));
+							family));
 			for (String f : FACINGS) {
 				to.then(CommandManager.literal(f).executes(ctx -> move(ctx, BlockPosArgumentType.getLoadedBlockPos(ctx, "from"),
-						BlockPosArgumentType.getLoadedBlockPos(ctx, "to"), f, NECRO)));
+						BlockPosArgumentType.getLoadedBlockPos(ctx, "to"), f, family)));
 			}
-			necro.then(CommandManager.literal(word).then(CommandManager.argument("from", BlockPosArgumentType.blockPos()).then(to)));
+			root.then(CommandManager.literal(word).then(CommandManager.argument("from", BlockPosArgumentType.blockPos()).then(to)));
 		}
-		dispatcher.register(necro);
+		return root;
 	}
 
 	private static LiteralArgumentBuilder<ServerCommandSource> tree(String name, Family family) {

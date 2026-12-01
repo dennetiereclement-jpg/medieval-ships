@@ -66,10 +66,17 @@ public final class ServerSettings {
 	 * ({@link NecroSettings}), read by each client from its own file.
 	 */
 	public NecroSettings necro = new NecroSettings();
+	/**
+	 * The jungle decorations (1.37.0, client drawing and effects): {@code "jungle": {...}}, the same fields as
+	 * {@link #necro} ({@link NecroSettings}: distances of drawing, details, animation and effects, particles, sounds), read
+	 * by each client from its own file for the jungle decorations only.
+	 */
+	public NecroSettings jungle = new NecroSettings();
 
 	public void sanitize() {
 		stake = (stake == null ? new StakeSettings() : stake).sanitize();
 		necro = (necro == null ? new NecroSettings() : necro).sanitize();
+		jungle = (jungle == null ? new NecroSettings() : jungle).sanitize();
 		announceRadius = Math.max(0, Math.min(512, Double.isNaN(announceRadius) ? 40 : announceRadius));
 		chunkLoadRadius = Math.max(2, Math.min(4, chunkLoadRadius)); // below 2 the centre chunk does not tick entities
 		adminPermissionLevel = Math.max(0, Math.min(4, adminPermissionLevel));

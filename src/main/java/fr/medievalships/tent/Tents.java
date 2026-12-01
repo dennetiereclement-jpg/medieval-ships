@@ -38,6 +38,8 @@ import fr.medievalships.core.TentTypes;
  * 1.36.0: the eighty necromantic decorations ({@link TentTypes#NECRO}, registered from their fixed list after the other
  * props): a {@code NecroBlock} each, their own block entity type ({@code medievalships:necro}) and their tab
  * "Décorations nécromantiques"; a missing descriptor only logs a warning (the decoration gets the default envelope).
+ * 1.37.0: 160 necromantic decorations and their four variant tabs; the twenty jungle decorations ({@link TentTypes#JUNGLE}),
+ * {@code NecroBlock}s too (same settings, block entity type, renderer and effects), their tab "Décorations de jungle".
  */
 public final class Tents {
 	public static BlockEntityType<TentBlockEntity> BLOCK_ENTITY;
@@ -70,17 +72,22 @@ public final class Tents {
 		for (String missing : fr.medievalships.core.NecroTypes.missing()) {
 			MedievalShips.LOGGER.warn("Necromantic decoration without a valid descriptor, default envelope used: {}", missing);
 		}
+		for (String missing : fr.medievalships.core.JungleTypes.missing()) {
+			MedievalShips.LOGGER.warn("Jungle decoration without a valid descriptor, default envelope used: {}", missing);
+		}
 		for (TentType type : TentTypes.REGISTERED) {
 			RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, MedievalShips.id(type.id()));
 			// solid(): its collision shape is a thin floor, which vanilla would count as "not solid" and let flowing
 			// water wash the prop away; a tent, a cart or a workshop at the water's edge must stay
 			boolean wooden = type.isCart() || type.isWorkshop() || type.isCannon() || type.isTraining() || type.isDecoration();
 			boolean forge = type.isDivineForge();
-			// 1.36.0: a necromantic decoration breaks like a street decoration, with the sound of what it is made of
-			boolean necro = type.isNecro();
+			// 1.36.0: a necromantic decoration breaks like a street decoration, with the sound of what it is made of;
+			// 1.37.0: a jungle decoration is the same kind of block (its own sounds)
+			boolean necro = type.isNecro() || type.isJungle();
 			AbstractBlock.Settings settings = AbstractBlock.Settings.create().registryKey(blockKey)
 					.strength(forge ? 2.0f : type.isCannon() ? 2.0f : wooden || necro ? 1.0f : 0.6f)
-					.sounds(forge ? BlockSoundGroup.STONE : necro ? fr.medievalships.necro.Necro.sounds(type) : wooden ? BlockSoundGroup.WOOD
+					.sounds(forge ? BlockSoundGroup.STONE : type.isJungle() ? fr.medievalships.jungle.Jungle.sounds(type)
+							: necro ? fr.medievalships.necro.Necro.sounds(type) : wooden ? BlockSoundGroup.WOOD
 							: BlockSoundGroup.WOOL).nonOpaque().solid();
 			// 1.34.0: the divine forge lights like a beacon (light 15) whatever its JSON says
 			int lightLevel = forge ? TentType.MAX_LIGHT : type.light();
@@ -91,8 +98,9 @@ public final class Tents {
 				settings.luminance(state -> light);
 			}
 			if (necro) {
-				// 1.36.0: the necromantic decorations resist explosions (creepers, TNT, wind charges, the Wither) and pistons;
-				// they still break by hand in survival and creative (adventure cannot break blocks at all)
+				// 1.36.0: the necromantic decorations (1.37.0: and the jungle ones) resist explosions (creepers, TNT, wind
+				// charges, the Wither) and pistons; they still break by hand in survival and creative (adventure cannot break
+				// blocks at all)
 				settings.strength(1.0f, 3600000.0f).pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK);
 			}
 			if (type.isTraining()) {
@@ -118,7 +126,8 @@ public final class Tents {
 		// 1.34.0: the divine forge has its own block entity type (at rest or active), drawn by its own renderer
 		fr.medievalships.forge.DivineForge.registerBlockEntity(BLOCKS.values().stream()
 				.filter(b -> b instanceof fr.medievalships.forge.DivineForgeBlock).toList());
-		// 1.36.0: the necromantic decorations have their own block entity type (a client ticker for their effects)
+		// 1.36.0: the necromantic decorations have their own block entity type (a client ticker for their effects); 1.37.0:
+		// the jungle decorations share it
 		fr.medievalships.necro.Necro.registerBlockEntity(BLOCKS.values().stream().filter(b -> b instanceof fr.medievalships.necro.NecroBlock).toList());
 		CANNON_BLOCK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, MedievalShips.id("cannon"), FabricBlockEntityTypeBuilder
 				.create(CannonBlockEntity::new, BLOCKS.values().stream().filter(b -> b instanceof CannonBlock).toArray(Block[]::new)).build());
@@ -156,8 +165,10 @@ public final class Tents {
 				.displayName(Text.translatable("itemGroup.medievalships.decorations"))
 				.entries((context, entries) -> TentTypes.DECORATIONS.forEach(t -> entries.add(ITEMS.get(t))))
 				.build());
-		// 1.36.0: the tab "Décorations nécromantiques", right after the street decorations
+		// 1.36.0: the tab "Décorations nécromantiques", right after the street decorations; 1.37.0: then its four variant
+		// tabs and the tab "Décorations de jungle"
 		fr.medievalships.necro.Necro.registerGroup(ITEMS);
+		fr.medievalships.jungle.Jungle.registerGroup(ITEMS);
 		RegistryKey<ItemGroup> artilleryKey = RegistryKey.of(RegistryKeys.ITEM_GROUP, MedievalShips.id("artillery"));
 		Registry.register(Registries.ITEM_GROUP, artilleryKey, FabricItemGroup.builder()
 				.icon(() -> new ItemStack(ITEMS.get(TentTypes.CANNON)))

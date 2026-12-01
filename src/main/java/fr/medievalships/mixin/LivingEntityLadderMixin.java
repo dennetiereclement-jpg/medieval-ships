@@ -9,7 +9,10 @@ import net.minecraft.entity.LivingEntity;
 
 import fr.medievalships.entity.ShipInteriors;
 
-/** The ladders of a vessel's interior grid are climbable like vanilla ladders. */
+/**
+ * The ladders of a vessel's interior grid are climbable like vanilla ladders; so are the side ladders of the vessels
+ * (1.30.0) and the ladders of the props (1.37.0: the jungle's lookout platform, JSON {@code "ladders"}).
+ */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityLadderMixin {
 	@Inject(method = "isClimbing", at = @At("HEAD"), cancellable = true)
@@ -23,6 +26,11 @@ abstract class LivingEntityLadderMixin {
 		}
 		// the side ladders of the vessels (1.30.0): the same zone on the client and on the server
 		if (!self.isSpectator() && fr.medievalships.entity.ShipLadders.climbing(self)) {
+			cir.setReturnValue(true);
+			return;
+		}
+		// the ladders of the placed props (1.37.0): their boxes, known on both sides (TentCollisions, no scan, no tick)
+		if (!self.isSpectator() && fr.medievalships.tent.TentCollisions.onLadder(self)) {
 			cir.setReturnValue(true);
 		}
 	}

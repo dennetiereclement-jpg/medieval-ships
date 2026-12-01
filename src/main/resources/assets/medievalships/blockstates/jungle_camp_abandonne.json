@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "medievalships:block/jungle"
+  },
+  "facing=south": {
+   "model": "medievalships:block/jungle"
+  },
+  "facing=west": {
+   "model": "medievalships:block/jungle"
+  },
+  "facing=east": {
+   "model": "medievalships:block/jungle"
+  }
+ }
+}

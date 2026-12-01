@@ -23,17 +23,22 @@ import fr.medievalships.data.ConfigManager;
 import fr.medievalships.necro.NecroBlockEntity;
 
 /**
- * Draws a necromantic decoration (1.36.0) from its anchor block, turned to the block's facing like every prop, with a
- * light animation and no entity (like the divine forge): everything that does not move comes from the model's baked static
- * mesh in one go (shared by the four variants, each with its own atlas); on top of it each animated bone of the
- * {@link NecroRig} is drawn baked too under its own matrix: {@code float_*} hovering up and down slowly while turning
- * slowly about the vertical through its pivot, {@code spin_*} turning slowly, {@code pulse_*} with its glowing cubes'
- * brightness pulsing slowly (their vertex colour, the rest of the bone unchanged), each with the decoration's phase (from
- * its position) and its own offset ({@link NecroAnimation}). The glowing cubes are full bright, the {@code detail} bones
- * hidden beyond {@code necro.detailDistance}, the other variants' {@code only_<variant>_*} bones always (the static mesh
- * stays shared: a hidden bone's cells are skipped); beyond {@code necro.animationDistance} nothing moves (the whole model at rest
- * in one command); nothing drawn beyond {@code necro.renderDistance} or out of the view; drawn outside its block, never cut
- * when the anchor's section leaves the view. A missing model is simply not drawn.
+ * Draws a necromantic decoration (1.36.0) — or, 1.37.0, a jungle decoration — from its anchor block, turned to the block's
+ * facing like every prop, with a light animation and no entity (like the divine forge): everything that does not move
+ * comes from the model's baked static mesh in one go (shared by the four variants, each with its own atlas); on top of it
+ * each animated bone of the {@link NecroRig} is drawn baked too under its own matrix: {@code float_*} hovering up and down
+ * slowly while turning slowly about the vertical through its pivot, {@code spin_*} turning slowly, {@code pulse_*} with its
+ * glowing cubes' brightness pulsing slowly (their vertex colour, the rest of the bone unchanged); 1.37.0: {@code sway_*}
+ * swinging like a pendulum about its pivot, {@code wave_*} / {@code wavez_*} waving about the X / Z axis through its pivot,
+ * {@code flicker_*} stretched up and down about its pivot while its glowing cubes flicker, {@code bob_*} bobbing up and
+ * down, and the frame-by-frame groups {@code flip_<name>_f<k>} showing one frame at a time (frame 0 far away or still, the
+ * others always hidden in the static pass); each with the decoration's phase (from its position) and its own offset
+ * ({@link NecroAnimation}). The glowing cubes are full bright, the {@code detail} bones hidden beyond the detail distance,
+ * the other variants' {@code only_<variant>_*} bones always (none for a jungle decoration; the static mesh stays shared: a
+ * hidden bone's cells are skipped); beyond the animation distance nothing moves (the whole model at rest in one command);
+ * nothing drawn beyond the render distance or out of the view (the culling box grown by the hover and the swings); drawn
+ * outside its block, never cut when the anchor's section leaves the view. The distances are the {@code necro} settings for a
+ * necromantic decoration, the {@code jungle} ones for a jungle decoration. A missing model is simply not drawn.
  */
 public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, NecroRenderer.State> {
 	public static class State extends BlockEntityRenderState {
@@ -47,8 +52,15 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 
 	/** Frames that drew the animated bones (tests: the animation runs near, not far). */
 	public static long animatedFrames, stillFrames;
+	/** The same for the jungle decorations alone (1.37.0). */
+	public static long jungleAnimatedFrames, jungleStillFrames;
 
 	private final MeshEmitter emitter = new MeshEmitter();
+
+	/** The drawing settings of a decoration: the jungle's for a jungle decoration, else the necromantic ones. */
+	public static NecroSettings settings(TentType type) {
+		return type != null && type.isJungle() ? ConfigManager.server().jungle : ConfigManager.server().necro;
+	}
 
 	@Override
 	public State createRenderState() {
@@ -75,7 +87,7 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 
 	@Override
 	public int getRenderDistance() {
-		return (int) Math.ceil(ConfigManager.server().necro.renderDistance);
+		return (int) Math.ceil(Math.max(ConfigManager.server().necro.renderDistance, ConfigManager.server().jungle.renderDistance));
 	}
 
 	@Override
@@ -84,7 +96,7 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		if (type == null || RenderStats.skip) {
 			return;
 		}
-		NecroSettings s = ConfigManager.server().necro;
+		NecroSettings s = settings(type);
 		if (state.squaredDistance > s.renderDistance * s.renderDistance) {
 			return;
 		}
@@ -92,18 +104,25 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		if (model == null) {
 			return;
 		}
+		boolean jungle = type.isJungle();
 		NecroRig rig = NecroRig.of(model);
-		// the other variants' bones (only_<variant>_*), hidden in every pass
+		// the other variants' bones (only_<variant>_*), hidden in every pass (none for a jungle decoration: no variant)
 		java.util.List<BbModel.Bone> others = rig.hiddenFor(NecroTypes.look(type));
 		boolean detailed = state.squaredDistance < s.detailDistance * s.detailDistance;
 		boolean animate = rig.animated() && state.squaredDistance < s.animationDistance * s.animationDistance;
+		// the frame shown of each frame-by-frame group (frame 0 when still)
+		int[] shown = new int[rig.flips.size()];
+		for (int f = 0; f < shown.length; f++) {
+			NecroRig.Flip flip = rig.flips.get(f);
+			shown[f] = NecroAnimation.flipFrame(state.seconds, NecroAnimation.bonePhase(state.phase, flip.number), flip.frames.length, animate);
+		}
 		matrices.push();
 		matrices.translate(0.5, 0, 0.5);
 		TentType.Box extent = type.extent(state.quarter);
-		float rise = rig.floats() ? (float) NecroAnimation.FLOAT_AMPLITUDE : 0f;
+		float grow = (float) rig.margin();
 		RenderStats.cells++;
-		if (!RenderCulling.visible(matrices.peek().getPositionMatrix(), (float) extent.x0(), (float) extent.y0() - rise, (float) extent.z0(),
-				(float) extent.x1(), (float) extent.y1() + rise, (float) extent.z1())) {
+		if (!RenderCulling.visible(matrices.peek().getPositionMatrix(), (float) extent.x0() - grow, (float) extent.y0() - grow, (float) extent.z0() - grow,
+				(float) extent.x1() + grow, (float) extent.y1() + grow, (float) extent.z1() + grow)) {
 			RenderStats.cellsCulled++;
 			matrices.pop();
 			return;
@@ -112,20 +131,14 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		RenderLayer layer = RenderLayers.entityCutoutNoCull(TentModels.texture(type));
 		int light = state.lightmapCoordinates;
 		int glow = LightmapTextureManager.MAX_LIGHT_COORDINATE;
-		// the static part: the baked mesh, the animated bones left out when they move (drawn below), the details far away
+		// the static part: the baked mesh, the animated bones left out when they move (drawn below), the frames not shown,
+		// the details far away
 		queue.submitCustom(matrices, layer, (entry, vertices) -> {
 			long t0 = System.nanoTime();
 			BbModel.Pose pose = model.scratchPose();
-			for (BbModel.Bone b : others) {
-				model.hide(pose, b);
-			}
+			hideCommon(model, pose, rig, others, shown, detailed);
 			if (animate) {
 				for (BbModel.Bone b : rig.roots) {
-					model.hide(pose, b);
-				}
-			}
-			if (!detailed) {
-				for (BbModel.Bone b : rig.details) {
 					model.hide(pose, b);
 				}
 			}
@@ -134,32 +147,33 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		});
 		if (!animate) {
 			stillFrames++;
+			if (jungle) {
+				jungleStillFrames++;
+			}
 			matrices.pop();
 			return;
 		}
 		animatedFrames++;
+		if (jungle) {
+			jungleAnimatedFrames++;
+		}
 		// each animated bone under its own matrix (with the animated bones it hangs from), baked too
 		for (int i = 0; i < rig.parts.size(); i++) {
 			NecroRig.Part p = rig.parts.get(i);
+			if (p.flip >= 0 && shown[p.flip] != p.frame) {
+				continue; // inside a frame not shown now
+			}
 			matrices.push();
 			for (int a : p.ancestors) {
 				move(matrices, rig.parts.get(a), state);
 			}
 			move(matrices, p, state);
-			int tint = p.pulse < 0 ? 0xFFFFFFFF
-					: NecroAnimation.tint(NecroAnimation.pulse(state.seconds, NecroAnimation.bonePhase(state.phase, rig.parts.get(p.pulse).number)));
+			int tint = p.glow < 0 ? 0xFFFFFFFF : NecroAnimation.tint(brightness(rig.parts.get(p.glow), state));
 			queue.submitCustom(matrices, layer, (entry, vertices) -> {
 				BbModel.Pose pose = model.scratchPose();
-				for (BbModel.Bone b : others) {
-					model.hide(pose, b);
-				}
+				hideCommon(model, pose, rig, others, shown, detailed);
 				for (int d : p.descendants) {
 					model.hide(pose, rig.parts.get(d).bone);
-				}
-				if (!detailed) {
-					for (BbModel.Bone b : rig.details) {
-						model.hide(pose, b);
-					}
 				}
 				model.renderPart(pose, p.bone, emitter.begin(entry, vertices, light, light, glow, false, RenderCulling.active(), true, 0xFFFFFFFF, tint));
 			});
@@ -168,7 +182,33 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		matrices.pop();
 	}
 
-	/** The motion of one animated bone at this frame (model-local blocks): hover and turn, turn, or nothing (a pulse). */
+	/** Hides, in a pass's pose, the other variants' bones, the frames not shown now and (far away) the details. */
+	private static void hideCommon(BbModel model, BbModel.Pose pose, NecroRig rig, java.util.List<BbModel.Bone> others, int[] shown, boolean detailed) {
+		for (BbModel.Bone b : others) {
+			model.hide(pose, b);
+		}
+		for (int f = 0; f < shown.length; f++) {
+			BbModel.Bone[] frames = rig.flips.get(f).frames;
+			for (int k = 0; k < frames.length; k++) {
+				if (k != shown[f] && frames[k] != null) {
+					model.hide(pose, frames[k]);
+				}
+			}
+		}
+		if (!detailed) {
+			for (BbModel.Bone b : rig.details) {
+				model.hide(pose, b);
+			}
+		}
+	}
+
+	/** The brightness of a glowing bone's cubes at this frame: a slow pulse, or a flame's fast flicker. */
+	private static double brightness(NecroRig.Part g, State s) {
+		double phase = NecroAnimation.bonePhase(s.phase, g.number);
+		return g.kind == NecroAnimation.Motion.FLICKER ? NecroAnimation.flickerBrightness(s.seconds, phase) : NecroAnimation.pulse(s.seconds, phase);
+	}
+
+	/** The motion of one animated bone at this frame (model-local blocks), about its pivot. */
 	private static void move(MatrixStack m, NecroRig.Part p, State s) {
 		double phase = NecroAnimation.bonePhase(s.phase, p.number);
 		switch (p.kind) {
@@ -182,6 +222,32 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 				m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) NecroAnimation.spinYaw(s.seconds, phase)));
 				m.translate(-p.px, -p.py, -p.pz);
 			}
+			case SWAY -> {
+				// a pendulum hanging from its pivot: mostly about Z, a little about X a quarter period behind
+				m.translate(p.px, p.py, p.pz);
+				m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) NecroAnimation.swayZ(s.seconds, phase)));
+				m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) NecroAnimation.swayX(s.seconds, phase)));
+				m.translate(-p.px, -p.py, -p.pz);
+			}
+			case WAVE -> {
+				m.translate(p.px, p.py, p.pz);
+				m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) NecroAnimation.wave(s.seconds, phase)));
+				m.translate(-p.px, -p.py, -p.pz);
+			}
+			case WAVEZ -> {
+				m.translate(p.px, p.py, p.pz);
+				m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) NecroAnimation.wave(s.seconds, phase)));
+				m.translate(-p.px, -p.py, -p.pz);
+			}
+			case FLICKER -> {
+				// stretched up and down from its base (the pivot), a little thinner when taller
+				float sy = (float) NecroAnimation.flickerStretch(s.seconds, phase);
+				float sxz = 1f - 0.35f * (sy - 1f);
+				m.translate(p.px, p.py, p.pz);
+				m.scale(sxz, sy, sxz);
+				m.translate(-p.px, -p.py, -p.pz);
+			}
+			case BOB -> m.translate(0, NecroAnimation.bobOffset(s.seconds, phase), 0);
 			case PULSE -> {
 			}
 		}

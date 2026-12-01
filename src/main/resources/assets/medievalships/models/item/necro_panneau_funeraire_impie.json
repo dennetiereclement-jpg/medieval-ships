@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "medievalships:item/necro_panneau_funeraire_impie"
+ }
+}

@@ -15,19 +15,20 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * The eighty necromantic decorations (1.36.0): a fixed list of twenty decorations ({@link #NAMES}, in the order of the
- * reference sheet) times four variants ({@link Variant}: necrotic violet, blood red, unholy green, spectral turquoise), one
- * {@link TentType} each, of their own family ({@link TentType#NECRO}, a family of decorations: same block, placement,
- * collisions, persistence and commands as the street decorations), registered automatically from this list (block, item
- * {@code medievalships:necro_<name>_<variant>}, tab "Décorations nécromantiques").
+ * The necromantic decorations: a fixed list of forty decorations ({@link #NAMES}, the twenty of 1.36.0 in the order of
+ * their reference sheet, then the twenty of 1.37.0 in the order of theirs) times four variants ({@link Variant}: necrotic
+ * violet, blood red, unholy green, spectral turquoise), one {@link TentType} each (160), of their own family
+ * ({@link TentType#NECRO}, a family of decorations: same block, placement, collisions, persistence and commands as the
+ * street decorations), registered automatically from this list (block, item {@code medievalships:necro_<name>_<variant>},
+ * tab "Décorations nécromantiques" and, 1.37.0, one tab per variant).
  *
  * <p>Each one is read from its descriptor {@code assets/medievalships/necro/necro_<name>_<variant>.json} (the format of the
- * decorations: model, texture, extent, colliders, light), written by the model generators of {@code tools/necro/}. The four
- * variants of a decoration share ONE model ({@code models/entity/necro_<name>.bbmodel}, loaded once by the client) and each
- * draws its own atlas ({@code textures/entity/necro_<a|b|c>_<variant>.png}, the atlas of the decoration's modelling group and
- * of the variant). A missing or broken descriptor never stops the mod: the decoration is registered all the same with a
- * default envelope ({@link #fallbackJson}: the agreed size, no collision) and listed by {@link #missing()} (the server logs
- * a warning for each).
+ * decorations: model, texture, extent, colliders, light, optional ladders), written by the model generators of
+ * {@code tools/necro/}. The four variants of a decoration share ONE model ({@code models/entity/necro_<name>.bbmodel},
+ * loaded once by the client) and each draws its own atlas ({@code textures/entity/necro_<group>_<variant>.png}, the atlas
+ * of the decoration's modelling group, a to c for 1.36.0, d to f for 1.37.0, and of the variant). A missing or broken
+ * descriptor never stops the mod: the decoration is registered all the same with a default envelope ({@link #fallbackJson}:
+ * the agreed size, no collision) and listed by {@link #missing()} (the server logs a warning for each).
  *
  * <p>A shared model may hold bones of one variant only: {@code only_<variant>_<name>} (e.g. {@code only_impie_mousse}, the
  * unholy variant's moss), drawn for that variant and hidden for the three others ({@link #shownFor}); the variant is the
@@ -92,9 +93,10 @@ public final class NecroTypes {
 	}
 
 	/**
-	 * One of the twenty decorations: its key ({@code necro_<key>_<variant>}), its French and English names, the gender and
-	 * number of its French name ("posé", "posée", "posés", "posées"), its modelling group ({@code 'a'} crystals and magic,
-	 * {@code 'b'} bones, {@code 'c'} corrupted nature and ruins: the atlas {@code necro_<group>_<variant>.png}) and the agreed
+	 * One of the forty decorations: its key ({@code necro_<key>_<variant>}), its French and English names, the gender and
+	 * number of its French name ("posé", "posée", "posés", "posées"), its modelling group (1.36.0: {@code 'a'} crystals and
+	 * magic, {@code 'b'} bones, {@code 'c'} corrupted nature and ruins; 1.37.0: {@code 'd'} wood and camp, {@code 'e'}
+	 * graves and steles, {@code 'f'} monuments and rituals: the atlas {@code necro_<group>_<variant>.png}) and the agreed
 	 * envelope used when its descriptor is missing (width x, height y, depth z, in blocks; the anchor's light).
 	 */
 	public record Name(String key, String french, String english, boolean masculine, boolean plural, char group, double width, double height,
@@ -125,7 +127,10 @@ public final class NecroTypes {
 		}
 	}
 
-	/** The twenty decorations, in the order of the reference sheet (1 to 20). */
+	/**
+	 * The forty decorations: the twenty of 1.36.0 in the order of their reference sheet (1 to 20), then the twenty of
+	 * 1.37.0 in the order of theirs (21 to 40; groups d, e, f).
+	 */
 	public static final List<Name> NAMES = List.of(
 			new Name("cristal_geant", "cristal géant", "Giant Crystal", true, false, 'a', 2, 4, 2, 10),
 			new Name("amas_cristaux", "amas de cristaux", "Crystal Cluster", true, false, 'a', 3, 3, 3, 9),
@@ -146,13 +151,37 @@ public final class NecroTypes {
 			new Name("statue", "statue encapuchonnée", "Hooded Statue", false, false, 'c', 2, 4, 2, 4),
 			new Name("sarcophage", "sarcophage ouvert", "Open Sarcophagus", true, false, 'c', 3, 2, 2, 10),
 			new Name("puits", "puits maudit", "Cursed Well", true, false, 'c', 3, 4, 3, 8),
-			new Name("arche", "arche en ruine", "Ruined Arch", false, false, 'c', 4, 5, 2, 5));
+			new Name("arche", "arche en ruine", "Ruined Arch", false, false, 'c', 4, 5, 2, 5),
+			// 1.37.0: the twenty of the second sheet
+			new Name("charrette_brisee", "charrette brisée", "Broken Cart", false, false, 'd', 4.5, 2.5, 2.5, 3),
+			new Name("camp_abandonne", "camp abandonné", "Abandoned Camp", true, false, 'd', 4.5, 3, 4, 4),
+			new Name("statue_gardien", "statue du gardien", "Guardian Statue", false, false, 'f', 2.5, 4.5, 2.5, 8),
+			new Name("autel_sacrificiel", "autel sacrificiel", "Sacrificial Altar", true, false, 'f', 4, 2.5, 2.5, 7),
+			new Name("ensemble_tombes", "ensemble de tombes", "Set of Graves", true, false, 'e', 4, 3, 2, 4),
+			new Name("panneau_funeraire", "panneau funéraire", "Funeral Signpost", true, false, 'd', 2.5, 3, 1, 3),
+			new Name("caisses_eventrees", "caisses éventrées", "Gutted Crates", false, true, 'd', 4, 2.5, 3, 3),
+			new Name("petit_mausolee", "petit mausolée", "Small Mausoleum", true, false, 'f', 4, 4.5, 4, 6),
+			new Name("stele_necromancienne", "stèle nécromancienne", "Necromancer Stele", false, false, 'e', 3.5, 3.5, 1.5, 6),
+			new Name("groupement_tombes", "groupement de tombes", "Cluster of Graves", true, false, 'e', 4.5, 3, 2.5, 4),
+			new Name("groupement_bougies", "groupement de bougies", "Cluster of Candles", true, false, 'd', 3.5, 2, 3, 10),
+			new Name("potence", "potence", "Gallows", false, false, 'd', 4, 4, 2, 3),
+			new Name("sarcophage_entrouvert", "sarcophage entrouvert", "Ajar Sarcophagus", true, false, 'f', 3.5, 1.8, 2, 8),
+			new Name("table_necromantique", "table nécromantique", "Necromantic Table", false, false, 'd', 3.5, 2, 2, 8),
+			new Name("trone_ruine", "trône en ruine", "Ruined Throne", true, false, 'f', 3, 3.5, 3, 5),
+			new Name("cercle_rituel", "cercle rituel brisé", "Broken Ritual Circle", true, false, 'f', 5, 1.5, 5, 9),
+			new Name("tombe_effondree", "tombe effondrée", "Collapsed Grave", false, false, 'e', 4, 2, 3, 4),
+			new Name("ensemble_steles", "ensemble de stèles", "Set of Steles", true, false, 'e', 5, 3.5, 2, 6),
+			new Name("tombes_niche", "tombes à niche", "Niche Tombs", false, true, 'e', 5, 3, 1.5, 8),
+			new Name("tombe_monumentale", "tombe monumentale", "Monumental Tomb", false, false, 'e', 4, 3, 2.5, 6));
+
+	/** How many of {@link #NAMES} came with 1.36.0 (the first ones); the others came with 1.37.0. */
+	public static final int NAMES_136 = 20;
 
 	/** The four variants, in the order of the tab: necrotic, blood, unholy, spectral. */
 	public static final List<Variant> VARIANTS = List.of(Variant.values());
 
-	/** Number of decorations: {@code NAMES.size() * VARIANTS.size()} = 80. */
-	public static final int COUNT = 80;
+	/** Number of decorations: {@code NAMES.size() * VARIANTS.size()} = 160 (80 of 1.36.0, 80 of 1.37.0). */
+	public static final int COUNT = 160;
 
 	/** The descriptors that were missing or broken (id and why), their decoration registered with the default envelope. */
 	private static final List<String> MISSING = Collections.synchronizedList(new ArrayList<>());
@@ -161,7 +190,7 @@ public final class NecroTypes {
 	/** The variant each descriptor names ({@code "variant"}), by id: the {@code only_<variant>_*} bones it shows. */
 	private static final Map<String, Variant> LOOK_BY_ID = new java.util.HashMap<>();
 
-	/** The eighty decorations: each name in turn, in its four variants (necrotic, blood, unholy, spectral). */
+	/** The 160 decorations: each name in turn, in its four variants (necrotic, blood, unholy, spectral). */
 	public static final List<TentType> ALL;
 
 	static {
@@ -187,17 +216,17 @@ public final class NecroTypes {
 		}
 	}
 
-	/** Is this prop one of the eighty? */
+	/** Is this prop one of the necromantic decorations? */
 	public static boolean contains(TentType t) {
 		return t != null && NAME_OF.containsKey(t);
 	}
 
-	/** The decoration (name) of one of the eighty, or null. */
+	/** The decoration (name) of a necromantic decoration, or null. */
 	public static Name nameOf(TentType t) {
 		return t == null ? null : NAME_OF.get(t);
 	}
 
-	/** The variant of one of the eighty, or null. */
+	/** The variant of a necromantic decoration, or null. */
 	public static Variant variantOf(TentType t) {
 		return t == null ? null : VARIANT_OF.get(t);
 	}
@@ -205,7 +234,7 @@ public final class NecroTypes {
 	/**
 	 * The variant a decoration is drawn as (which {@code only_<variant>_*} bones of its shared model it shows): its
 	 * descriptor's {@code "variant"} when it names one of the four, else its id's suffix ({@link #variantOf}); null for a
-	 * prop that is not one of the eighty.
+	 * prop that is not a necromantic decoration.
 	 */
 	public static Variant look(TentType t) {
 		Variant v = variantOf(t);
@@ -233,6 +262,17 @@ public final class NecroTypes {
 	public static boolean shownFor(String bone, Variant v) {
 		Variant only = onlyVariant(bone);
 		return only == null || only == v;
+	}
+
+	/** The decorations of a variant, in the order of {@link #NAMES} (the forty of its tab, 1.37.0). */
+	public static List<TentType> ofVariant(Variant v) {
+		List<TentType> out = new ArrayList<>();
+		for (TentType t : ALL) {
+			if (VARIANT_OF.get(t) == v) {
+				out.add(t);
+			}
+		}
+		return List.copyOf(out);
 	}
 
 	/** The decoration of a key ({@code "crane_geant"}) in a variant, or null. */

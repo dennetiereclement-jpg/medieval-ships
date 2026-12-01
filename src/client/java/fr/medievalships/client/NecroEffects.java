@@ -1,7 +1,10 @@
 package fr.medievalships.client;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -9,45 +12,88 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustColorTransitionParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleType;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.particle.TintedParticleEffect;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 import fr.medievalships.client.model.BbModel;
+import fr.medievalships.client.render.NecroRenderer;
 import fr.medievalships.client.render.NecroRig;
 import fr.medievalships.client.render.TentModels;
+import fr.medievalships.core.JungleTypes;
 import fr.medievalships.core.NecroAnimation;
 import fr.medievalships.core.NecroSettings;
 import fr.medievalships.core.NecroTypes;
 import fr.medievalships.core.TentType;
-import fr.medievalships.data.ConfigManager;
 import fr.medievalships.necro.NecroBlockEntity;
 
 /**
- * The necromantic decorations' effects on the client (1.36.0), from their block entity's client ticker, discreet and
- * cheap: only for a decoration within {@code necro.effectsDistance} blocks of the player (24 by default), nothing on the
- * server. Particles at the {@code fx_*} points of the model, in the variant's colours (necrotic violet and black, blood red
- * with its drops, unholy green with its green smoke, spectral turquoise with its souls): {@code fx_rise} motes that rise,
+ * The necromantic decorations' effects on the client (1.36.0; 1.37.0: the jungle decorations' too), from their block
+ * entity's client ticker, discreet and cheap: only for a decoration within {@code effectsDistance} blocks of the player (24
+ * by default; the {@code necro} settings for a necromantic decoration, the {@code jungle} ones for a jungle decoration),
+ * nothing on the server. Particles at the {@code fx_*} points of the model, in the variant's colours (necrotic violet and
+ * black, blood red with its drops, unholy green with its green smoke, spectral turquoise with its souls) or, for the jungle,
+ * in natural colours (turquoise runes, ordinary flames, water drops, green leaves): {@code fx_rise} motes that rise,
  * {@code fx_smoke} smoke or energy, {@code fx_drip} drops that fall, {@code fx_spore} spores, {@code fx_soul} soul fragments;
- * at most {@link NecroAnimation#MAX_PARTICLES_PER_SECOND} a second per decoration, 40 % of that with the particles set to
- * "decreased", none set to "minimal" or with {@code necro.particles} off. Ambient sounds far apart (25 to 75 s) and quiet
- * (the "ambient" volume): whispers, a low hum, bones cracking, a heartbeat-like pulse, a spectral chime (vanilla sounds),
- * off with {@code necro.sounds}. Without the model's points (a model not there yet) one point of the decoration's usual
- * kind at two thirds of its height.
+ * 1.37.0: {@code fx_mist} creeping mist, {@code fx_bubble} bubbles that rise and burst, {@code fx_flame} a small flame of the
+ * variant's colour (blood red, unholy green, necrotic violet, spectral soul fire; an ordinary flame in the jungle),
+ * {@code fx_leaf} a falling leaf, {@code fx_insect} small insects or fireflies, {@code fx_glint} a spark; at most
+ * {@link NecroAnimation#MAX_PARTICLES_PER_SECOND} a second per decoration, 40 % of that with the particles set to
+ * "decreased", none set to "minimal" or with the {@code particles} setting off. Ambient sounds far apart (25 to 75 s) and
+ * quiet (the "ambient" volume), chosen per decoration among vanilla sounds — whispers, a low hum, bones cracking, a
+ * heartbeat-like pulse, a spectral chime (1.36.0); wood creaking, magic crackling, a spectral breath (1.37.0); in the
+ * jungle, creaking ropes and wood, lapping water and insects, nothing loud (most jungle decorations are silent) — off with
+ * the {@code sounds} setting. Without the model's points (a model not there yet) one point of the decoration's usual kind at
+ * two thirds of its height.
  */
 public final class NecroEffects {
 	/** Particles and sounds played so far by these effects on this client (the in-game test reads them). */
 	public static long spawned, sounds;
+	/** The same for the jungle decorations alone (1.37.0). */
+	public static long jungleSpawned, jungleSounds;
+	/** Particles emitted so far per kind of point (index: {@link NecroRig.Fx#ordinal()}). */
+	public static final long[] BY_KIND = new long[NecroRig.Fx.values().length];
+	/** The sounds played so far, as "decoration key: sound id" (the in-game test logs them). */
+	public static final Set<String> PLAYED = new TreeSet<>();
+	/**
+	 * Tests only: when set, a decoration's next ambient sound comes within a few seconds instead of 25 to 75 s (the
+	 * in-game test checks that the sounds play and which ones). Off in play.
+	 */
+	public static volatile boolean promptSounds;
 
 	/** The usual kind of a decoration's points, used when its model has none. */
 	private static final Map<String, NecroRig.Fx> USUAL = Map.ofEntries(Map.entry("cristaux_flottants", NecroRig.Fx.RISE),
 			Map.entry("obelisque", NecroRig.Fx.RISE), Map.entry("puits", NecroRig.Fx.RISE), Map.entry("fissure", NecroRig.Fx.SMOKE),
 			Map.entry("sarcophage", NecroRig.Fx.SMOKE), Map.entry("crane_dragon", NecroRig.Fx.SMOKE), Map.entry("racines", NecroRig.Fx.DRIP),
-			Map.entry("arbre_mort", NecroRig.Fx.DRIP), Map.entry("statue", NecroRig.Fx.DRIP), Map.entry("champignons", NecroRig.Fx.SPORE));
+			Map.entry("arbre_mort", NecroRig.Fx.DRIP), Map.entry("statue", NecroRig.Fx.DRIP), Map.entry("champignons", NecroRig.Fx.SPORE),
+			// 1.37.0, necromantic
+			Map.entry("petit_mausolee", NecroRig.Fx.MIST), Map.entry("table_necromantique", NecroRig.Fx.BUBBLE),
+			Map.entry("groupement_bougies", NecroRig.Fx.FLAME), Map.entry("tombes_niche", NecroRig.Fx.FLAME),
+			Map.entry("autel_sacrificiel", NecroRig.Fx.RISE), Map.entry("sarcophage_entrouvert", NecroRig.Fx.SMOKE),
+			Map.entry("stele_necromancienne", NecroRig.Fx.GLINT), Map.entry("ensemble_steles", NecroRig.Fx.GLINT),
+			Map.entry("cercle_rituel", NecroRig.Fx.RISE), Map.entry("statue_gardien", NecroRig.Fx.RISE),
+			Map.entry("ensemble_tombes", NecroRig.Fx.SMOKE), Map.entry("groupement_tombes", NecroRig.Fx.SMOKE),
+			Map.entry("tombe_effondree", NecroRig.Fx.SMOKE));
+	/** The usual kind of a jungle decoration's points when its model has none (null: no particle at all). */
+	private static final Map<String, NecroRig.Fx> USUAL_JUNGLE = Map.ofEntries(Map.entry("paniers_tresses", NecroRig.Fx.INSECT),
+			Map.entry("lanternes_suspendues", NecroRig.Fx.FLAME), Map.entry("autel_sacrificiel", NecroRig.Fx.FLAME),
+			Map.entry("disque_ancien", NecroRig.Fx.GLINT), Map.entry("bassin_ancien", NecroRig.Fx.DRIP), Map.entry("statue_moussue", NecroRig.Fx.LEAF),
+			Map.entry("arche_naturelle", NecroRig.Fx.LEAF), Map.entry("arche_ruinee", NecroRig.Fx.LEAF), Map.entry("colonne_brisee", NecroRig.Fx.LEAF),
+			Map.entry("statue_serpent", NecroRig.Fx.LEAF), Map.entry("totem_casse", NecroRig.Fx.LEAF));
+	/** The share of the decoration's particle budget a kind of point uses (a falling leaf or a spark now and then). */
+	private static final Map<NecroRig.Fx, Double> WEIGHT = Map.of(NecroRig.Fx.LEAF, 0.45, NecroRig.Fx.GLINT, 0.6, NecroRig.Fx.INSECT, 0.8,
+			NecroRig.Fx.BUBBLE, 0.8);
 
 	private NecroEffects() {
 	}
@@ -63,14 +109,25 @@ public final class NecroEffects {
 		if (world == null || mc.player == null || mc.world != world) {
 			return;
 		}
-		NecroSettings s = ConfigManager.server().necro;
+		TentType type = be.tentType();
+		if (type == null) {
+			return;
+		}
+		boolean jungle = type.isJungle();
+		NecroSettings s = NecroRenderer.settings(type);
 		if (!s.particles && !s.sounds) {
 			return;
 		}
-		TentType type = be.tentType();
-		NecroTypes.Variant v = NecroTypes.variantOf(type);
-		NecroTypes.Name n = NecroTypes.nameOf(type);
-		if (v == null || n == null) {
+		NecroTypes.Variant v = jungle ? null : NecroTypes.variantOf(type);
+		String key;
+		if (jungle) {
+			JungleTypes.Name jn = JungleTypes.nameOf(type);
+			key = jn == null ? null : jn.key();
+		} else {
+			NecroTypes.Name n = NecroTypes.nameOf(type);
+			key = n == null || v == null ? null : n.key();
+		}
+		if (key == null) {
 			return;
 		}
 		BlockPos pos = be.getPos();
@@ -93,15 +150,16 @@ public final class NecroEffects {
 			int mode = mc.options.getParticles().getValue().ordinal();
 			if (count == 0) {
 				// no point of its own (a model without any, or not there yet): one of its usual kind, two thirds up
-				if (r.nextDouble() < NecroAnimation.chancePerTick(1, mode, 1.0)) {
-					emit(world, USUAL.getOrDefault(n.key(), NecroRig.Fx.SOUL), v, cx, cy + Math.max(0.2, type.extent().height() * 0.66), cz, r);
+				NecroRig.Fx usual = jungle ? USUAL_JUNGLE.get(key) : USUAL.getOrDefault(key, NecroRig.Fx.SOUL);
+				if (usual != null && r.nextDouble() < NecroAnimation.chancePerTick(1, mode, WEIGHT.getOrDefault(usual, 1.0))) {
+					emit(world, usual, v, cx, cy + Math.max(0.2, type.extent().height() * 0.66), cz, r, jungle);
 				}
 			} else {
 				double chance = NecroAnimation.chancePerTick(count, mode, 1.0);
 				for (NecroRig.Point p : points) {
-					if (chance > 0 && p.emitsFor(look) && r.nextDouble() < chance) {
+					if (chance > 0 && p.emitsFor(look) && r.nextDouble() < chance * WEIGHT.getOrDefault(p.kind(), 1.0)) {
 						double[] w = TentType.rotate(p.x(), p.z(), q);
-						emit(world, p.kind(), v, cx + w[0], cy + p.y(), cz + w[1], r);
+						emit(world, p.kind(), v, cx + w[0], cy + p.y(), cz + w[1], r, jungle);
 					}
 				}
 			}
@@ -112,16 +170,30 @@ public final class NecroEffects {
 				// the first one comes at a random moment, so that the decorations of a place never sound together
 				be.nextSound = now + (long) (r.nextDouble() * NecroAnimation.SOUND_MAX_TICKS);
 			} else if (now >= be.nextSound) {
-				ambient(world, n, v, cx, cy + type.extent().height() * 0.5, cz, r);
+				if (jungle) {
+					jungleAmbient(world, key, cx, cy + type.extent().height() * 0.5, cz, r);
+				} else {
+					ambient(world, key, v, cx, cy + type.extent().height() * 0.5, cz, r);
+				}
 				be.nextSound = now + NecroAnimation.soundInterval(r.nextDouble());
+			}
+			if (promptSounds && be.nextSound - now > 80) {
+				be.nextSound = now + 10 + r.nextInt(60);
 			}
 		}
 	}
 
-	/** A particle of a kind in a variant's colours, around a world point. */
-	private static void emit(World world, NecroRig.Fx kind, NecroTypes.Variant v, double x, double y, double z, Random r) {
+	/** A particle of a kind in a variant's colours (null: the jungle's natural ones), around a world point. */
+	private static void emit(World world, NecroRig.Fx kind, NecroTypes.Variant v, double x, double y, double z, Random r, boolean jungle) {
 		x += (r.nextDouble() - 0.5) * 0.2;
 		z += (r.nextDouble() - 0.5) * 0.2;
+		BY_KIND[kind.ordinal()]++;
+		if (jungle || v == null) {
+			long before = spawned;
+			jungleEmit(world, kind, x, y, z, r);
+			jungleSpawned += spawned - before;
+			return;
+		}
 		ParticleEffect main = new DustParticleEffect(v.primary(), 0.9f);
 		ParticleEffect fading = new DustColorTransitionParticleEffect(v.primary(), v.secondary(), 1.3f);
 		switch (kind) {
@@ -176,7 +248,105 @@ public final class NecroEffects {
 					add(world, fading, x, y, z, 0, 0.4, 0);
 				}
 			}
+			case MIST -> {
+				// creeping mist (the mausoleum's grate): a big slow puff of the variant's colours, drifting out along the ground
+				double a = r.nextDouble() * Math.PI * 2;
+				ParticleEffect mist = new DustColorTransitionParticleEffect(v == NecroTypes.Variant.SPECTRAL ? v.secondary() : v.primary(),
+						v == NecroTypes.Variant.SPECTRAL ? v.primary() : v.secondary(), 2.6f + r.nextFloat() * 0.8f);
+				add(world, mist, x, y, z, Math.cos(a) * 0.35, -0.05, Math.sin(a) * 0.35);
+				if (v == NecroTypes.Variant.SPECTRAL && r.nextInt(4) == 0) {
+					add(world, ParticleTypes.SOUL, x, y, z, Math.cos(a) * 0.01, 0.005, Math.sin(a) * 0.01);
+				}
+			}
+			case BUBBLE -> {
+				// bubbles rising from a potion and bursting: a swirl of the potion's colour, then a pop a little higher
+				add(world, TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0xFF000000 | v.primary()), x, y, z, 0, 0.25, 0);
+				if (r.nextInt(2) == 0) {
+					add(world, ParticleTypes.BUBBLE_POP, x, y + 0.15 + r.nextDouble() * 0.15, z, 0, 0.01, 0);
+				}
+			}
+			case FLAME -> {
+				// a small flame of the variant's colour: blood red, unholy green (the copper torch's flame when the game has it),
+				// necrotic violet, spectral soul fire
+				ParticleEffect flame = switch (v) {
+					case SPECTRAL -> ParticleTypes.SOUL_FIRE_FLAME;
+					case IMPIE -> simple("copper_fire_flame", new DustColorTransitionParticleEffect(0x7CFF3A, v.primary(), 0.7f));
+					case SANG -> new DustColorTransitionParticleEffect(0xFF3A1A, v.primary(), 0.7f);
+					case NECROTIQUE -> new DustColorTransitionParticleEffect(0xC77BFF, v.primary(), 0.7f);
+				};
+				boolean dust = !(flame instanceof SimpleParticleType);
+				add(world, flame, x, y, z, 0, dust ? 0.12 : 0.004, 0);
+			}
+			case LEAF -> {
+				// a dead leaf falling
+				add(world, new BlockStateParticleEffect(ParticleTypes.FALLING_DUST,
+						(v == NecroTypes.Variant.SANG ? Blocks.CRIMSON_ROOTS : Blocks.DEAD_BUSH).getDefaultState()), x, y, z, 0, 0, 0);
+			}
+			case INSECT -> {
+				// small flies darting about: dark specks, now and then a mote of the variant's colour
+				add(world, r.nextInt(4) == 0 ? new DustParticleEffect(v.primary(), 0.5f) : new DustParticleEffect(0x1E1A14, 0.45f),
+						x + (r.nextDouble() - 0.5) * 0.5, y + r.nextDouble() * 0.3, z + (r.nextDouble() - 0.5) * 0.5,
+						(r.nextDouble() - 0.5) * 0.8, (r.nextDouble() - 0.5) * 0.4, (r.nextDouble() - 0.5) * 0.8);
+			}
+			case GLINT -> {
+				// a spark on the runes: a still mote of the variant's colour, the spectral ones glowing
+				add(world, v == NecroTypes.Variant.SPECTRAL && r.nextInt(2) == 0 ? ParticleTypes.GLOW : new DustParticleEffect(v.primary(), 0.55f),
+						x, y, z, 0, 0, 0);
+			}
 		}
+	}
+
+	/** A particle of the jungle (no variant): natural colours, turquoise runes, ordinary flames, water drops, green leaves. */
+	private static void jungleEmit(World world, NecroRig.Fx kind, double x, double y, double z, Random r) {
+		switch (kind) {
+			case RISE, SOUL -> {
+				// motes of the ancient runes rising, turquoise
+				add(world, new DustColorTransitionParticleEffect(JungleTypes.RUNE_COLOR, JungleTypes.RUNE_PALE, 0.8f), x, y, z, 0, 0.6, 0);
+			}
+			case SMOKE -> add(world, ParticleTypes.SMOKE, x, y, z, 0, 0.02, 0);
+			case DRIP -> add(world, ParticleTypes.DRIPPING_WATER, x, y, z, 0, 0, 0);
+			case SPORE -> add(world, ParticleTypes.SPORE_BLOSSOM_AIR, x + (r.nextDouble() - 0.5) * 0.6, y, z + (r.nextDouble() - 0.5) * 0.6, 0, 0.005, 0);
+			case MIST -> {
+				double a = r.nextDouble() * Math.PI * 2;
+				add(world, new DustColorTransitionParticleEffect(0xDDE6DA, 0x9FB39A, 2.8f), x, y, z, Math.cos(a) * 0.3, -0.05, Math.sin(a) * 0.3);
+			}
+			case BUBBLE -> {
+				// bubbles rising in the basin's water and bursting at its surface
+				add(world, TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0xFF7FD8E8), x, y, z, 0, 0.2, 0);
+				add(world, ParticleTypes.BUBBLE_POP, x, y + 0.1, z, 0, 0.01, 0);
+			}
+			case FLAME -> add(world, ParticleTypes.SMALL_FLAME, x, y, z, 0, 0.004, 0);
+			case LEAF -> add(world, new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, Blocks.JUNGLE_LEAVES.getDefaultState()), x, y, z, 0, 0, 0);
+			case INSECT -> {
+				// small insects round the fruit, now and then a firefly (when the game has them)
+				ParticleEffect fly = r.nextInt(3) == 0 ? simple("firefly", new DustParticleEffect(0xE8F27A, 0.5f)) : new DustParticleEffect(0x221C12, 0.4f);
+				add(world, fly, x + (r.nextDouble() - 0.5) * 0.6, y + r.nextDouble() * 0.35, z + (r.nextDouble() - 0.5) * 0.6,
+						(r.nextDouble() - 0.5) * 0.8, (r.nextDouble() - 0.5) * 0.4, (r.nextDouble() - 0.5) * 0.8);
+			}
+			case GLINT -> add(world, r.nextInt(2) == 0 ? ParticleTypes.GLOW : new DustParticleEffect(JungleTypes.RUNE_COLOR, 0.55f), x, y, z, 0, 0, 0);
+		}
+	}
+
+	private static final Map<String, ParticleEffect> SIMPLE = new HashMap<>();
+
+	/** A vanilla particle without options by its id when the game has it ({@code copper_fire_flame}, {@code firefly}), else {@code fallback}. */
+	private static ParticleEffect simple(String id, ParticleEffect fallback) {
+		ParticleEffect found = SIMPLE.computeIfAbsent(id, k -> {
+			ParticleType<?> t = Registries.PARTICLE_TYPE.get(RegistryKey.of(RegistryKeys.PARTICLE_TYPE, Identifier.ofVanilla(k)));
+			return t instanceof SimpleParticleType s ? s : ParticleTypes.SMOKE; // SMOKE: a marker for "absent"
+		});
+		return found == ParticleTypes.SMOKE ? fallback : found;
+	}
+
+	private static final Map<String, SoundEvent> SOUND = new HashMap<>();
+
+	/** A vanilla sound by its id when the game has it ({@code particle.soul_escape}...), else {@code fallback}. */
+	private static SoundEvent sound(String id, SoundEvent fallback) {
+		SoundEvent found = SOUND.computeIfAbsent(id, k -> {
+			SoundEvent e = Registries.SOUND_EVENT.get(RegistryKey.of(RegistryKeys.SOUND_EVENT, Identifier.ofVanilla(k)));
+			return e == null ? fallback : e;
+		});
+		return found == null ? fallback : found;
 	}
 
 	private static void add(World world, ParticleEffect effect, double x, double y, double z, double vx, double vy, double vz) {
@@ -185,11 +355,14 @@ public final class NecroEffects {
 	}
 
 	/**
-	 * One quiet ambient sound of a decoration: bones cracking (the bones), a low hum (crystals, rift, sarcophagus, well), a
-	 * heartbeat-like pulse (eggs, plant, mushrooms), whispers (roots, tree, statue, arch); a spectral chime now and then for
-	 * the spectral variant, the blood variant's pulse a little deeper.
+	 * One quiet ambient sound of a necromantic decoration: bones cracking (the bones), a low hum (crystals, rift, sarcophagus,
+	 * well), a heartbeat-like pulse (eggs, plant, mushrooms), whispers (roots, tree, statue, arch; 1.37.0: the graves, the
+	 * steles, the throne), wood creaking (1.37.0: the cart, the camp, the gallows, the signpost, the crates), magic crackling
+	 * (1.37.0: the ritual circle, the altar, the table, the candles, the ajar sarcophagus), a spectral breath (1.37.0: the
+	 * mausoleum, the niche tombs, the monumental tomb, the guardian); a spectral chime now and then for the spectral variant,
+	 * the blood variant's pulse a little deeper.
 	 */
-	private static void ambient(World world, NecroTypes.Name n, NecroTypes.Variant v, double x, double y, double z, Random r) {
+	private static void ambient(World world, String key, NecroTypes.Variant v, double x, double y, double z, Random r) {
 		SoundEvent sound;
 		float volume, pitch;
 		if (v == NecroTypes.Variant.SPECTRAL && r.nextInt(3) == 0) {
@@ -197,13 +370,14 @@ public final class NecroEffects {
 			volume = 0.3f;
 			pitch = 0.5f + r.nextFloat() * 0.15f;
 		} else {
-			switch (n.key()) {
+			switch (key) {
 				case "oeufs", "plante", "champignons" -> {
 					sound = SoundEvents.ENTITY_WARDEN_HEARTBEAT;
 					volume = 0.35f;
 					pitch = v == NecroTypes.Variant.SANG ? 0.7f : 0.85f + r.nextFloat() * 0.1f;
 				}
-				case "racines", "arbre_mort", "statue", "arche" -> {
+				case "racines", "arbre_mort", "statue", "arche", "ensemble_tombes", "groupement_tombes", "tombe_effondree", "stele_necromancienne",
+						"ensemble_steles", "trone_ruine" -> {
 					sound = SoundEvents.ENTITY_VEX_AMBIENT;
 					volume = 0.12f;
 					pitch = 0.45f + r.nextFloat() * 0.1f;
@@ -213,6 +387,25 @@ public final class NecroEffects {
 					volume = 0.25f;
 					pitch = 0.5f + r.nextFloat() * 0.1f;
 				}
+				case "charrette_brisee", "camp_abandonne", "potence", "panneau_funeraire", "caisses_eventrees" -> {
+					// old wood creaking
+					sound = r.nextBoolean() ? SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN : SoundEvents.BLOCK_WOODEN_DOOR_OPEN;
+					volume = 0.13f;
+					pitch = 0.45f + r.nextFloat() * 0.12f;
+				}
+				case "cercle_rituel", "autel_sacrificiel", "table_necromantique", "groupement_bougies", "sarcophage_entrouvert" -> {
+					// magic crackling: a crackle, now and then the hum of a spell
+					boolean spell = r.nextInt(3) == 0;
+					sound = spell ? sound("block.enchantment_table.use", SoundEvents.BLOCK_FIRE_AMBIENT) : SoundEvents.BLOCK_FIRE_AMBIENT;
+					volume = spell ? 0.18f : 0.28f;
+					pitch = spell ? 0.6f + r.nextFloat() * 0.2f : 1.2f + r.nextFloat() * 0.3f;
+				}
+				case "petit_mausolee", "tombes_niche", "tombe_monumentale", "statue_gardien" -> {
+					// a spectral breath
+					sound = sound("particle.soul_escape", SoundEvents.ENTITY_VEX_AMBIENT);
+					volume = 0.45f;
+					pitch = 0.5f + r.nextFloat() * 0.15f;
+				}
 				default -> {
 					sound = SoundEvents.BLOCK_BONE_BLOCK_BREAK;
 					volume = 0.3f;
@@ -220,7 +413,35 @@ public final class NecroEffects {
 				}
 			}
 		}
+		play(world, key, sound, x, y, z, volume, pitch, false);
+	}
+
+	/**
+	 * One quiet ambient sound of a jungle decoration (1.37.0), or none: creaking ropes and wood (the cage, the lanterns, the
+	 * rope bridge, the lookout platform), lapping water (the basin), insects (the baskets); the others are silent.
+	 */
+	private static void jungleAmbient(World world, String key, double x, double y, double z, Random r) {
+		switch (key) {
+			case "cage_prisonnier", "lanternes_suspendues", "pont_corde", "plateforme_observation" -> play(world, key,
+					r.nextBoolean() ? SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN : SoundEvents.BLOCK_WOODEN_DOOR_OPEN, x, y, z, 0.12f, 0.45f + r.nextFloat() * 0.15f,
+					true);
+			case "bassin_ancien" -> play(world, key, SoundEvents.BLOCK_WATER_AMBIENT, x, y, z, 0.22f, 0.9f + r.nextFloat() * 0.2f, true);
+			case "paniers_tresses" -> play(world, key, sound("block.firefly_bush.idle", sound("entity.bee.loop", SoundEvents.BLOCK_WATER_AMBIENT)), x, y,
+					z, 0.12f, 1.3f + r.nextFloat() * 0.3f, true);
+			default -> {
+				// silent: nothing loud in the jungle
+			}
+		}
+	}
+
+	private static void play(World world, String key, SoundEvent sound, double x, double y, double z, float volume, float pitch, boolean jungle) {
 		world.playSoundClient(x, y, z, sound, SoundCategory.AMBIENT, volume, pitch, false);
 		sounds++;
+		if (jungle) {
+			jungleSounds++;
+		}
+		if (PLAYED.size() < 200) {
+			PLAYED.add((jungle ? "jungle_" : "necro_") + key + ": " + sound.id());
+		}
 	}
 }

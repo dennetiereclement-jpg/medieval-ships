@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "medievalships:block/necro"
+  },
+  "facing=south": {
+   "model": "medievalships:block/necro"
+  },
+  "facing=west": {
+   "model": "medievalships:block/necro"
+  },
+  "facing=east": {
+   "model": "medievalships:block/necro"
+  }
+ }
+}

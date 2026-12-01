@@ -228,14 +228,23 @@ public final class TentTypes {
 			.flatMap(List::stream).toList();
 
 	/**
-	 * The eighty necromantic decorations (1.36.0, {@link NecroTypes#ALL}: twenty decorations in four variants, tab
-	 * "Décorations nécromantiques", commands {@code /necro} and {@code /tent remove}). Kept out of {@link #PROPS} (whose
-	 * order and size the older families rely on); {@link #REGISTERED} has both.
+	 * The necromantic decorations (1.36.0, {@link NecroTypes#ALL}: twenty decorations in four variants; 1.37.0: forty, 160
+	 * objects; tab "Décorations nécromantiques" and one tab per variant, commands {@code /necro} and {@code /tent remove}).
+	 * Kept out of {@link #PROPS} (whose order and size the older families rely on); {@link #REGISTERED} has them.
 	 */
 	public static final List<TentType> NECRO = NecroTypes.ALL;
 
-	/** Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0). */
-	public static final List<TentType> REGISTERED = java.util.stream.Stream.of(PROPS, NECRO).flatMap(List::stream).toList();
+	/**
+	 * The twenty jungle decorations (1.37.0, {@link JungleTypes#ALL}: tab "Décorations de jungle", commands {@code /jungle} and
+	 * {@code /tent remove}). Kept out of {@link #PROPS} like the necromantic ones; {@link #REGISTERED} has them.
+	 */
+	public static final List<TentType> JUNGLE = JungleTypes.ALL;
+
+	/**
+	 * Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0), then
+	 * the jungle decorations ({@link #JUNGLE}, 1.37.0).
+	 */
+	public static final List<TentType> REGISTERED = java.util.stream.Stream.of(PROPS, NECRO, JUNGLE).flatMap(List::stream).toList();
 
 	private static TentType cart(String id, String frenchName, String englishName) {
 		return TentType.load(TentType.CARTS, id, frenchName, englishName);
@@ -259,7 +268,8 @@ public final class TentTypes {
 	/**
 	 * The prop of this id ("medievalships:" optional, any case) or of its short name (the id without its "tent_",
 	 * "tente_", "cart_", "workshop_", "canon_", "training_area_" or "deco_" prefix), then a necromantic decoration (1.36.0, with or without
-	 * its "necro_" prefix), or null. The market tents (1.26.0)
+	 * its "necro_" prefix), then a jungle decoration (1.37.0, with or without its "jungle_" prefix: "camp_abandonne" is the
+	 * jungle's camp, the necromantic one always has its variant), or null. The market tents (1.26.0)
 	 * are looked up last, so a short name the older props already had keeps its prop ("draperie": the street drapery;
 	 * the market tent is "tente_draperie").
 	 */
@@ -281,8 +291,13 @@ public final class TentTypes {
 				return t;
 			}
 		}
-		// the necromantic decorations (1.36.0), last: "necro_crane_geant_sang" or "crane_geant_sang"
-		return NecroTypes.byId(s);
+		// the necromantic decorations (1.36.0): "necro_crane_geant_sang" or "crane_geant_sang"
+		TentType necro = NecroTypes.byId(s);
+		if (necro != null) {
+			return necro;
+		}
+		// the jungle decorations (1.37.0), last: "jungle_pont_corde" or "pont_corde"
+		return JungleTypes.byId(s);
 	}
 
 	private static boolean matches(TentType t, String s) {

@@ -70,7 +70,15 @@ import com.google.gson.JsonParser;
  * tab "Décorations nécromantiques"): eighty decorations (twenty in four variants) of the same kind as the street
  * decorations, files {@code assets/medievalships/necro/necro_<name>_<variant>.json}, the four variants of a decoration
  * sharing one model and each drawing its own atlas; their anchor block has its own block entity type and a client ticker
- * (the animated bones and the effects, nothing on the server).
+ * (the animated bones and the effects, nothing on the server). 1.37.0: 160 of them (forty decorations in four variants).
+ *
+ * <p>The jungle decorations are the eighth family (1.37.0, {@link #group()} {@code "jungle"}, {@link JungleTypes}, tab
+ * "Décorations de jungle"): twenty decorations of one look, files {@code assets/medievalships/jungle/jungle_<name>.json},
+ * on the same block, block entity, renderer and client effects as the necromantic ones.
+ *
+ * <p>A prop may have ladders (1.37.0, JSON {@code "ladders"}: boxes in prop-local blocks, turned with the facing like the
+ * collision boxes, {@link #ladders(int)}): a player or a mob inside one climbs as on a vanilla ladder; each has a thin back
+ * rest ({@link #ladderBacks(int)}) to push against.
  */
 public final class TentType {
 	/**
@@ -175,6 +183,13 @@ public final class TentType {
 	public static final String DECORATIONS = "decorations";
 	/** The seventh family: the necromantic decorations (1.36.0, {@link NecroTypes}), tab "Décorations nécromantiques". */
 	public static final String NECRO = "necro";
+	/** The eighth family: the jungle decorations (1.37.0, {@link JungleTypes}), tab "Décorations de jungle". */
+	public static final String JUNGLE = "jungle";
+	/**
+	 * Thickness of the rest at the back of a ladder box ({@link #ladderBacks}, 1.37.0): a thin solid plate against which a
+	 * climber pushes, like the wall behind a vanilla ladder (blocks).
+	 */
+	public static final double LADDER_BACK = 0.125;
 	/** The brightest light a prop's anchor block may give (a torch, a lantern: 15, vanilla's maximum). */
 	public static final int MAX_LIGHT = 15;
 	/** The atlas a prop's model is drawn with when its JSON names none (the tents'). */
@@ -246,8 +261,8 @@ public final class TentType {
 	}
 
 	/**
-	 * {@link #TENTS}, {@link #CARTS}, {@link #WORKSHOPS}, {@link #ARTILLERY}, {@link #TRAINING}, {@link #DECORATIONS} or
-	 * {@link #NECRO}: the JSON folder and the creative tab.
+	 * {@link #TENTS}, {@link #CARTS}, {@link #WORKSHOPS}, {@link #ARTILLERY}, {@link #TRAINING}, {@link #DECORATIONS},
+	 * {@link #NECRO} or {@link #JUNGLE}: the JSON folder and the creative tab.
 	 */
 	public String group() {
 		return group;
@@ -282,6 +297,19 @@ public final class TentType {
 	 */
 	public boolean isNecro() {
 		return NECRO.equals(group);
+	}
+
+	/**
+	 * A jungle decoration (1.37.0, {@link JungleTypes}): a decoration of its own family drawn, animated and with effects
+	 * like the necromantic ones (same block, block entity, renderer), in one look only (no variant).
+	 */
+	public boolean isJungle() {
+		return JUNGLE.equals(group);
+	}
+
+	/** A decoration of the street, necromantic or jungle families (their French gender and messages: "la décoration"). */
+	public boolean isAnyDecoration() {
+		return isDecoration() || isNecro() || isJungle();
 	}
 
 	/** The divine forge (1.34.0): a workshop with its own block entity (at rest or active) and animated renderer. */
@@ -510,6 +538,106 @@ public final class TentType {
 		return rotatedColliders.get(quarter & 3);
 	}
 
+	// ---- ladders (1.37.0): JSON "ladders", volumes climbed like a vanilla ladder
+
+	private List<Box> ladders = List.of();
+	/** The ladder boxes and their back rests already turned to each facing (index = quarter turns). */
+	private List<List<Box>> rotatedLadders = List.of(List.of(), List.of(), List.of(), List.of());
+	private List<List<Box>> rotatedLadderBacks = List.of(List.of(), List.of(), List.of(), List.of());
+
+	/**
+	 * The ladder boxes (JSON {@code "ladders"}, 1.37.0, facing south): volumes where a player or a mob climbs as on a vanilla
+	 * ladder (the lookout platform's ladder, from the ground to its floor plus a little). Empty for most props.
+	 */
+	public List<Box> ladders() {
+		return ladders;
+	}
+
+	/** The ladder boxes turned to a facing, like the collision boxes. */
+	public List<Box> ladders(int quarter) {
+		return rotatedLadders.get(quarter & 3);
+	}
+
+	/** Does this prop have ladders? */
+	public boolean hasLadders() {
+		return !ladders.isEmpty();
+	}
+
+	/**
+	 * The back rest of each ladder box turned to a facing ({@link #ladderBack}): a thin solid plate the collisions add to the
+	 * prop's own boxes, so that walking into the ladder pushes against something and climbs, as against the wall behind a
+	 * vanilla ladder.
+	 */
+	public List<Box> ladderBacks(int quarter) {
+		return rotatedLadderBacks.get(quarter & 3);
+	}
+
+	/**
+	 * The back rest of a ladder box (prop-local, facing south): a plate {@link #LADDER_BACK} thick (at most half the box)
+	 * inside the box, along its face turned towards the centre of the prop's extent (the side the ladder leans against:
+	 * the platform), over the box's whole height and width. The climber comes from the other side.
+	 */
+	public static Box ladderBack(Box ladder, Box extent) {
+		double lx = (ladder.x0() + ladder.x1()) / 2, lz = (ladder.z0() + ladder.z1()) / 2;
+		double ex = (extent.x0() + extent.x1()) / 2, ez = (extent.z0() + extent.z1()) / 2;
+		double dx = ex - lx, dz = ez - lz;
+		if (Math.abs(dx) > Math.abs(dz)) {
+			double t = Math.min(LADDER_BACK, ladder.width() / 2);
+			return dx > 0 ? new Box(ladder.x1() - t, ladder.y0(), ladder.z0(), ladder.x1(), ladder.y1(), ladder.z1())
+					: new Box(ladder.x0(), ladder.y0(), ladder.z0(), ladder.x0() + t, ladder.y1(), ladder.z1());
+		}
+		double t = Math.min(LADDER_BACK, ladder.depth() / 2);
+		// towards the centre along z (and, centred, towards the back: a ladder at the front of a platform)
+		return dz >= 0 ? new Box(ladder.x0(), ladder.y0(), ladder.z1() - t, ladder.x1(), ladder.y1(), ladder.z1())
+				: new Box(ladder.x0(), ladder.y0(), ladder.z0(), ladder.x1(), ladder.y1(), ladder.z0() + t);
+	}
+
+	private TentType withLadders(List<Box> list) {
+		ladders = List.copyOf(list);
+		List<List<Box>> turned = new ArrayList<>(), backs = new ArrayList<>();
+		for (int q = 0; q < 4; q++) {
+			List<Box> l = new ArrayList<>(), b = new ArrayList<>();
+			for (Box box : ladders) {
+				l.add(rotate(box, q));
+				b.add(rotate(ladderBack(box, extent), q));
+			}
+			turned.add(List.copyOf(l));
+			backs.add(List.copyOf(b));
+		}
+		rotatedLadders = List.copyOf(turned);
+		rotatedLadderBacks = List.copyOf(backs);
+		return this;
+	}
+
+	/**
+	 * The JSON's {@code "ladders"} (absent or not a list: none): six-number boxes, their corners sorted; an entry that is not
+	 * six numbers, or an empty box, is skipped.
+	 */
+	static List<Box> parseLadders(JsonObject root) {
+		List<Box> out = new ArrayList<>();
+		if (!root.has("ladders") || !root.get("ladders").isJsonArray()) {
+			return out;
+		}
+		for (JsonElement e : root.getAsJsonArray("ladders")) {
+			if (!e.isJsonArray() || e.getAsJsonArray().size() != 6) {
+				continue;
+			}
+			JsonArray a = e.getAsJsonArray();
+			double[] v = new double[6];
+			boolean ok = true;
+			for (int i = 0; i < 6 && ok; i++) {
+				ok = a.get(i).isJsonPrimitive() && a.get(i).getAsJsonPrimitive().isNumber();
+				v[i] = ok ? a.get(i).getAsDouble() : 0;
+			}
+			Box b = ok ? new Box(Math.min(v[0], v[3]), Math.min(v[1], v[4]), Math.min(v[2], v[5]), Math.max(v[0], v[3]), Math.max(v[1], v[4]),
+					Math.max(v[2], v[5])) : null;
+			if (b != null && b.width() > 0 && b.height() > 0 && b.depth() > 0) {
+				out.add(b);
+			}
+		}
+		return out;
+	}
+
 	/** Prop-local particle sources (facing south); empty for most props. */
 	public List<Particle> particles() {
 		return particles;
@@ -636,6 +764,7 @@ public final class TentType {
 		}
 		type.profession = WORKSHOPS.equals(group) ? parseProfession(id, root) : null;
 		type.extraModels = List.copyOf(parseExtraModels(root, texture));
+		type.withLadders(parseLadders(root));
 		return type.withSeats(parseSeats(root));
 	}
 

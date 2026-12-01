@@ -27,8 +27,9 @@ import com.google.gson.JsonParser;
 import fr.medievalships.client.model.BbModel;
 
 /**
- * The necromantic decorations (1.36.0): the fixed list of twenty decorations in four variants gives exactly eighty ids
- * {@code necro_<name>_<variant>}, in the order of the reference sheet, all of the family "necro" and out of the older
+ * The necromantic decorations (1.36.0, 1.37.0): the fixed list of forty decorations in four variants gives exactly 160 ids
+ * {@code necro_<name>_<variant>}, in the order of the two reference sheets (the same list as
+ * {@code tools/necro/write_necro_registry.py}), all of the family "necro" and out of the older
  * props' list (whose order the other families rely on); each one is read from its descriptor when there is one (model,
  * atlas, extent, colliders, light as written), or gets the agreed default envelope (and is listed as missing); the four
  * variants of a decoration share ONE model and each draws its group's atlas in its own colours; the registry files and
@@ -41,16 +42,22 @@ public class NecroTest {
 	private static final Path ASSETS = Path.of("src/main/resources/assets/medievalships");
 	private static final List<String> KEYS = List.of("cristal_geant", "amas_cristaux", "cristaux_flottants", "obelisque", "fissure", "racines",
 			"crane_geant", "crane_dragon", "cage_thoracique", "main_squelettique", "monticule_ossements", "colonne_vertebrale", "arbre_mort",
-			"champignons", "plante", "oeufs", "statue", "sarcophage", "puits", "arche");
+			"champignons", "plante", "oeufs", "statue", "sarcophage", "puits", "arche",
+			// 1.37.0
+			"charrette_brisee", "camp_abandonne", "statue_gardien", "autel_sacrificiel", "ensemble_tombes", "panneau_funeraire",
+			"caisses_eventrees", "petit_mausolee", "stele_necromancienne", "groupement_tombes", "groupement_bougies", "potence",
+			"sarcophage_entrouvert", "table_necromantique", "trone_ruine", "cercle_rituel", "tombe_effondree", "ensemble_steles",
+			"tombes_niche", "tombe_monumentale");
 	private static final List<String> SUFFIXES = List.of("necrotique", "sang", "impie", "spectral");
-	private static final Pattern FX = Pattern.compile("^fx_(rise|smoke|drip|spore|soul)(_\\w+)?$");
+	private static final Pattern FX = Pattern.compile("^fx_(rise|smoke|drip|spore|soul|mist|bubble|flame|leaf|insect|glint)(_\\w+)?$");
 
 	@Test
-	void eightyIdsFromTheFixedList() {
-		assertEquals(20, NecroTypes.NAMES.size());
+	void idsFromTheFixedList() {
+		assertEquals(40, NecroTypes.NAMES.size());
+		assertEquals(20, NecroTypes.NAMES_136);
 		assertEquals(4, NecroTypes.VARIANTS.size());
-		assertEquals(80, NecroTypes.COUNT);
-		assertEquals(80, NecroTypes.ALL.size());
+		assertEquals(160, NecroTypes.COUNT);
+		assertEquals(160, NecroTypes.ALL.size());
 		assertSame(NecroTypes.ALL, TentTypes.NECRO);
 		Set<String> seen = new HashSet<>();
 		int i = 0;
@@ -79,20 +86,57 @@ public class NecroTest {
 		for (TentType t : TentTypes.PROPS) {
 			assertFalse(t.isNecro(), t.id());
 		}
-		assertEquals(TentTypes.PROPS.size() + 80, TentTypes.REGISTERED.size());
+		assertEquals(TentTypes.PROPS.size() + 160 + JungleTypes.COUNT, TentTypes.REGISTERED.size());
 		assertEquals(TentTypes.PROPS, TentTypes.REGISTERED.subList(0, TentTypes.PROPS.size()));
-		assertEquals(TentTypes.NECRO, TentTypes.REGISTERED.subList(TentTypes.PROPS.size(), TentTypes.REGISTERED.size()));
+		assertEquals(TentTypes.NECRO, TentTypes.REGISTERED.subList(TentTypes.PROPS.size(), TentTypes.PROPS.size() + 160));
+		assertEquals(seen.size(), new HashSet<>(TentTypes.REGISTERED.stream().filter(TentType::isNecro).map(TentType::id).toList()).size());
+		// each variant's tab: its forty, in the order of the list
+		for (NecroTypes.Variant v : NecroTypes.VARIANTS) {
+			List<TentType> tab = NecroTypes.ofVariant(v);
+			assertEquals(40, tab.size(), v.toString());
+			for (int k = 0; k < 40; k++) {
+				assertSame(NecroTypes.get(KEYS.get(k), v), tab.get(k), v + " " + k);
+			}
+		}
 		assertSame(TentTypes.MARKET, TentTypes.byId("market"), "the older short names keep their prop");
 		assertNull(NecroTypes.byId("necro_crane_geant"), "a decoration without its variant is no item");
 	}
 
 	@Test
 	void groupsOfTheModels() {
-		String a = "cristal_geant amas_cristaux cristaux_flottants obelisque fissure champignons plante oeufs";
-		String b = "crane_geant crane_dragon cage_thoracique main_squelettique monticule_ossements colonne_vertebrale";
+		List<String> a = List.of("cristal_geant", "amas_cristaux", "cristaux_flottants", "obelisque", "fissure", "champignons", "plante", "oeufs");
+		List<String> b = List.of("crane_geant", "crane_dragon", "cage_thoracique", "main_squelettique", "monticule_ossements", "colonne_vertebrale");
+		List<String> c = List.of("racines", "arbre_mort", "statue", "sarcophage", "puits", "arche");
+		// 1.37.0 (brief, section B): d wood and camp, e graves and steles, f monuments and rituals
+		List<String> d = List.of("charrette_brisee", "camp_abandonne", "panneau_funeraire", "caisses_eventrees", "groupement_bougies", "potence",
+				"table_necromantique");
+		List<String> e = List.of("ensemble_tombes", "stele_necromancienne", "groupement_tombes", "tombe_effondree", "ensemble_steles", "tombes_niche",
+				"tombe_monumentale");
+		List<String> f = List.of("statue_gardien", "autel_sacrificiel", "petit_mausolee", "sarcophage_entrouvert", "trone_ruine", "cercle_rituel");
+		assertEquals(40, a.size() + b.size() + c.size() + d.size() + e.size() + f.size());
 		for (NecroTypes.Name n : NecroTypes.NAMES) {
-			char g = a.contains(n.key()) ? 'a' : b.contains(n.key()) ? 'b' : 'c';
-			assertEquals(g, n.group(), n.key());
+			String k = n.key();
+			char g = a.contains(k) ? 'a' : b.contains(k) ? 'b' : c.contains(k) ? 'c' : d.contains(k) ? 'd' : e.contains(k) ? 'e' : f.contains(k) ? 'f' : '?';
+			assertEquals(g, n.group(), k);
+		}
+	}
+
+	/** The list of the registry writer (tools/necro/write_necro_registry.py) is the same as NecroTypes.NAMES: keys, names. */
+	@Test
+	void sameListAsTheRegistryWriter() throws Exception {
+		String py = Files.readString(Path.of("tools/necro/write_necro_registry.py"), StandardCharsets.UTF_8);
+		java.util.regex.Matcher m = Pattern.compile("\\(\\s*'([a-z_]+)'\\s*,\\s*(\"[^\"]*\"|'[^']*')\\s*,\\s*(\"[^\"]*\"|'[^']*')\\s*\\)")
+				.matcher(py.substring(py.indexOf("NAMES = ["), py.indexOf("]", py.indexOf("NAMES = ["))));
+		List<String[]> rows = new ArrayList<>();
+		while (m.find()) {
+			rows.add(new String[] {m.group(1), m.group(2).substring(1, m.group(2).length() - 1), m.group(3).substring(1, m.group(3).length() - 1)});
+		}
+		assertEquals(NecroTypes.NAMES.size(), rows.size(), "the writer lists the forty");
+		for (int i = 0; i < rows.size(); i++) {
+			NecroTypes.Name n = NecroTypes.NAMES.get(i);
+			assertEquals(n.key(), rows.get(i)[0], "same order " + i);
+			assertEquals(n.french(), rows.get(i)[1], n.key());
+			assertEquals(n.english(), rows.get(i)[2], n.key());
 		}
 	}
 
@@ -165,12 +209,12 @@ public class NecroTest {
 			assertEquals(Set.of(n.model()), models, n.key() + ": ONE model for the four variants");
 			assertEquals(4, textures.size(), n.key() + ": four atlases");
 		}
-		// twenty models for eighty decorations: what the client reads once each (TentModels caches by path)
+		// forty models for 160 decorations: what the client reads once each (TentModels caches by path)
 		Set<String> all = new HashSet<>();
 		for (TentType t : NecroTypes.ALL) {
 			all.add(t.model());
 		}
-		assertEquals(20, all.size());
+		assertEquals(40, all.size());
 	}
 
 	@Test
@@ -182,10 +226,25 @@ public class NecroTest {
 		assertEquals("e", NecroTypes.get("fissure", NecroTypes.Variant.IMPIE).agreement(), "posée");
 		assertEquals("es", NecroTypes.get("racines", NecroTypes.Variant.SPECTRAL).agreement(), "posées");
 		assertEquals("s", NecroTypes.get("champignons", NecroTypes.Variant.NECROTIQUE).agreement(), "posés");
+		// 1.37.0
+		assertEquals("petit mausolée (spectral)", NecroTypes.get("petit_mausolee", NecroTypes.Variant.SPECTRAL).frenchName());
+		assertEquals("Ajar Sarcophagus (Unholy)", NecroTypes.get("sarcophage_entrouvert", NecroTypes.Variant.IMPIE).englishName());
+		assertEquals("es", NecroTypes.get("caisses_eventrees", NecroTypes.Variant.SANG).agreement(), "posées");
+		assertEquals("es", NecroTypes.get("tombes_niche", NecroTypes.Variant.SANG).agreement(), "posées");
+		assertEquals("e", NecroTypes.get("potence", NecroTypes.Variant.SANG).agreement(), "posée");
+		assertEquals("", NecroTypes.get("cercle_rituel", NecroTypes.Variant.SANG).agreement(), "posé");
 		JsonObject fr = json(ASSETS.resolve("lang/fr_fr.json")), en = json(ASSETS.resolve("lang/en_us.json"));
 		assertEquals("Décorations nécromantiques", fr.get("itemGroup.medievalships.necro").getAsString());
 		assertTrue(en.has("itemGroup.medievalships.necro"));
 		assertEquals("Crâne géant (sang)", fr.get("block.medievalships.necro_crane_geant_sang").getAsString());
+		// 1.37.0: one tab per variant
+		assertEquals("Décorations nécromantiques – Nécrotique", fr.get("itemGroup.medievalships.necro_necrotique").getAsString());
+		assertEquals("Décorations nécromantiques – Sang", fr.get("itemGroup.medievalships.necro_sang").getAsString());
+		assertEquals("Décorations nécromantiques – Impie", fr.get("itemGroup.medievalships.necro_impie").getAsString());
+		assertEquals("Décorations nécromantiques – Spectral", fr.get("itemGroup.medievalships.necro_spectral").getAsString());
+		assertEquals("Necromantic Decorations – Blood", en.get("itemGroup.medievalships.necro_sang").getAsString());
+		assertEquals("Necromantic Decorations – Necrotic", en.get("itemGroup.medievalships.necro_necrotique").getAsString());
+		assertEquals("Charrette brisée (impie)", fr.get("block.medievalships.necro_charrette_brisee_impie").getAsString());
 		for (TentType t : NecroTypes.ALL) {
 			String key = "block.medievalships." + t.id();
 			String f = fr.has(key) ? fr.get(key).getAsString() : null;
@@ -320,6 +379,8 @@ public class NecroTest {
 			}
 		}
 		// the agreed sizes of the big ones
+		assertEquals(5.0, NecroTypes.name("cercle_rituel").width());
+		assertEquals(4.5, NecroTypes.name("petit_mausolee").height());
 		assertEquals(7.0, NecroTypes.name("cage_thoracique").width());
 		assertEquals(6.0, NecroTypes.name("arbre_mort").height());
 		assertEquals(5.0, NecroTypes.name("arche").height());
@@ -412,8 +473,11 @@ public class NecroTest {
 				if (b.name.startsWith("only_")) {
 					assertNotNull(NecroTypes.onlyVariant(b.name), n.key() + ": a bone of one variant names one of the four: " + b.name);
 				}
-				if (b.name.startsWith("float_") || b.name.startsWith("spin_") || b.name.startsWith("pulse_")) {
+				if (NecroAnimation.motionOf(b.name) != null) {
 					animated++;
+				}
+				if (b.name.startsWith("flip_")) {
+					assertTrue(NecroAnimation.flipIndex(b.name) >= 0, n.key() + ": a frame of the contract (flip_<name>_f<k>): " + b.name);
 				}
 			}
 			// the bones of one variant (only_<variant>_*): when the model has some, each variant has its own and draws
@@ -425,7 +489,9 @@ public class NecroTest {
 				}
 			}
 			if (!owners.isEmpty()) {
-				assertEquals(Set.of(NecroTypes.Variant.values()), owners, n.key() + ": bones of its own for each of the four variants");
+				if (NecroTypes.NAMES.indexOf(n) < NecroTypes.NAMES_136) {
+					assertEquals(Set.of(NecroTypes.Variant.values()), owners, n.key() + ": bones of its own for each of the four variants");
+				}
 				int[] all = {0};
 				m.render(m.newPose(), (p, uv, normal, glow) -> all[0]++);
 				for (NecroTypes.Variant v : NecroTypes.VARIANTS) {
@@ -437,7 +503,9 @@ public class NecroTest {
 					}
 					int[] drawn = {0};
 					m.render(pose, (p, uv, normal, glow) -> drawn[0]++);
-					assertTrue(drawn[0] > 0 && drawn[0] < all[0], n.key() + " " + v + ": " + drawn[0] + " of " + all[0] + " faces");
+					// a variant without bones of its own draws everything but the others' (fewer faces when one has some)
+					boolean fewer = owners.stream().anyMatch(o -> o != v);
+					assertTrue(drawn[0] > 0 && (fewer ? drawn[0] < all[0] : drawn[0] <= all[0]), n.key() + " " + v + ": " + drawn[0] + " of " + all[0] + " faces");
 				}
 			}
 			report.add(n.key() + " " + m.bones.size() + " bones, " + animated + " animated, " + fx + " fx, " + owners.size() + " variants with bones of their own");

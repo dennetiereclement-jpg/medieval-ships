@@ -3,34 +3,36 @@ package fr.medievalships.client.render;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 import fr.medievalships.client.model.BbModel;
+import fr.medievalships.core.NecroAnimation;
 import fr.medievalships.core.NecroTypes;
 
 /**
- * What moves, glows and emits in a necromantic decoration's model (1.36.0), found once per loaded model from its bone
- * names (the contract of {@code tools/necro/}): the bones {@code float_<n>} (hover and turn slowly about the vertical),
- * {@code spin_<n>} (turn slowly about the vertical) and {@code pulse_<n>} (their {@code glow*} cubes pulse in brightness),
- * each about its own pivot and with the animated bones it hangs from; the {@code detail} bones (hidden far away); the empty
- * bones {@code fx_<rise|smoke|drip|spore|soul>_<n>} whose pivot is an emission point of the client's particles; the bones
- * {@code only_<variant>_<name>} of one variant only, hidden for the three others ({@link #hiddenFor}: in the baked static
- * part too, whose cells of a hidden bone are simply skipped, so the model is still loaded and baked once). The four
- * variants of a decoration share one model, hence one rig. A model without any of them is simply drawn still.
+ * What moves, glows and emits in a necromantic (or, 1.37.0, jungle) decoration's model, found once per loaded model from
+ * its bone names (the contract of {@code tools/necro/} and {@code tools/jungle/}, {@link NecroAnimation.Motion}): the
+ * bones {@code float_<n>} (hover and turn slowly about the vertical), {@code spin_<n>} (turn slowly about the vertical),
+ * {@code pulse_<n>} (their {@code glow*} cubes pulse in brightness) and, 1.37.0, {@code sway_<n>} (a pendulum about its
+ * pivot), {@code wave_<n>} / {@code wavez_<n>} (cloth waving about the X / Z axis), {@code flicker_<n>} (a flame stretching,
+ * its glowing cubes flickering) and {@code bob_<n>} (bobbing up and down), each about its own pivot and with the animated
+ * bones it hangs from; the frame-by-frame groups {@code flip_<name>_f<k>} (one frame shown at a time, {@link Flip}); the
+ * {@code detail} bones (hidden far away); the empty bones {@code fx_<kind>_<n>} whose pivot is an emission point of the
+ * client's particles ({@link Fx}); the bones {@code only_<variant>_<name>} of one variant only, hidden for the three others
+ * ({@link #hiddenFor}: in the baked static part too, whose cells of a hidden bone are simply skipped, so the model is still
+ * loaded and baked once; a jungle decoration has no variant: nothing hidden). The four variants of a decoration share one
+ * model, hence one rig. A model without any of them is simply drawn still.
  */
 public final class NecroRig {
 	private static final Map<BbModel, NecroRig> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
-	/** How an animated bone moves. */
-	public enum Kind {
-		FLOAT, SPIN, PULSE
-	}
-
-	/** The kinds of particle points of the contract ({@code fx_rise_*}...). */
+	/** The kinds of particle points of the contract ({@code fx_rise_*}...; 1.37.0: mist, bubble, flame, leaf, insect, glint). */
 	public enum Fx {
-		RISE("fx_rise"), SMOKE("fx_smoke"), DRIP("fx_drip"), SPORE("fx_spore"), SOUL("fx_soul");
+		RISE("fx_rise"), SMOKE("fx_smoke"), DRIP("fx_drip"), SPORE("fx_spore"), SOUL("fx_soul"),
+		MIST("fx_mist"), BUBBLE("fx_bubble"), FLAME("fx_flame"), LEAF("fx_leaf"), INSECT("fx_insect"), GLINT("fx_glint");
 
 		public final String prefix;
 
@@ -44,7 +46,7 @@ public final class NecroRig {
 	 * {@code only_<variant>_*} bone), or null for every variant.
 	 */
 	public record Point(Fx kind, double x, double y, double z, NecroTypes.Variant only) {
-		/** Does this point emit for a decoration of that variant? */
+		/** Does this point emit for a decoration of that variant (null: a jungle decoration, every point)? */
 		public boolean emitsFor(NecroTypes.Variant v) {
 			return only == null || only == v;
 		}
@@ -53,17 +55,22 @@ public final class NecroRig {
 	/** An animated bone: its bone, its way of moving, its number (its phase offset), its pivot, the animated bones round it. */
 	public static final class Part {
 		public final BbModel.Bone bone;
-		public final Kind kind;
+		public final NecroAnimation.Motion kind;
 		public final int number;
 		public final float px, py, pz;
 		/** The animated bones it hangs from (outermost first), whose motion carries it. */
 		int[] ancestors = new int[0];
 		/** The animated bones under it, drawn in their own pass (hidden in its own). */
 		int[] descendants = new int[0];
-		/** The pulsing bone whose brightness its glowing cubes take: itself, or the nearest pulsing bone above it, or -1. */
-		int pulse = -1;
+		/**
+		 * The glowing bone whose brightness its glowing cubes take: itself, or the nearest pulsing or flickering bone above
+		 * it, or -1.
+		 */
+		int glow = -1;
+		/** The frame-by-frame group and frame it lies in ({@code flip_<name>_f<k>} above it), or -1: drawn only on that frame. */
+		int flip = -1, frame = -1;
 
-		Part(BbModel.Bone bone, Kind kind, int number) {
+		Part(BbModel.Bone bone, NecroAnimation.Motion kind, int number) {
 			this.bone = bone;
 			this.kind = kind;
 			this.number = number;
@@ -74,14 +81,34 @@ public final class NecroRig {
 		}
 	}
 
+	/**
+	 * A frame-by-frame group ({@code flip_<name>_f0} ... {@code f<n-1>}, 1.37.0): its frames by number (null where one is
+	 * missing); one shown at a time ({@link NecroAnimation#flipFrame}), frame 0 far away or still, the others hidden in every
+	 * pass. Its number gives it its own phase.
+	 */
+	public static final class Flip {
+		public final String name;
+		public final BbModel.Bone[] frames;
+		public final int number;
+
+		Flip(String name, BbModel.Bone[] frames, int number) {
+			this.name = name;
+			this.frames = frames;
+			this.number = number;
+		}
+	}
+
 	public final List<Part> parts = new ArrayList<>();
 	/** The animated bones no other animated bone carries: hidden in the static pass (their subtrees with them). */
 	public final List<BbModel.Bone> roots = new ArrayList<>();
 	public final List<BbModel.Bone> details = new ArrayList<>();
 	public final List<Point> points = new ArrayList<>();
+	/** The frame-by-frame groups (1.37.0). */
+	public final List<Flip> flips = new ArrayList<>();
 	/** Per variant, the {@code only_<other variant>_*} bones to hide (empty lists for a model without any). */
 	private final Map<NecroTypes.Variant, List<BbModel.Bone>> hidden = new java.util.EnumMap<>(NecroTypes.Variant.class);
 	private boolean floats;
+	private double margin;
 
 	private NecroRig() {
 	}
@@ -91,9 +118,9 @@ public final class NecroRig {
 		return CACHE.computeIfAbsent(model, NecroRig::build);
 	}
 
-	/** Does the model have animated bones? */
+	/** Does the model move at all (animated bones or frame-by-frame groups)? */
 	public boolean animated() {
-		return !parts.isEmpty();
+		return !parts.isEmpty() || !flips.isEmpty();
 	}
 
 	/** The bones a decoration of this variant does not show (the other variants' {@code only_*} bones); empty: none. */
@@ -106,18 +133,17 @@ public final class NecroRig {
 		return floats;
 	}
 
-	/** The kind of an animated bone's name ({@code float_*}, {@code spin_*}, {@code pulse_*}), or null. */
-	public static Kind kindOf(String name) {
-		if (name.startsWith("float_")) {
-			return Kind.FLOAT;
-		}
-		if (name.startsWith("spin_")) {
-			return Kind.SPIN;
-		}
-		if (name.startsWith("pulse_")) {
-			return Kind.PULSE;
-		}
-		return null;
+	/**
+	 * How far the animated bones may leave the extent sideways and up (blocks, 1.37.0): the hover's height, plus a margin for
+	 * the swinging, waving, flickering and bobbing bones; the view culling box grows by it.
+	 */
+	public double margin() {
+		return margin;
+	}
+
+	/** The kind of an animated bone's name ({@code float_*}, {@code sway_*}...), or null. */
+	public static NecroAnimation.Motion kindOf(String name) {
+		return NecroAnimation.motionOf(name);
 	}
 
 	/** The kind of a particle point's name ({@code fx_rise_1}...), or null. */
@@ -145,6 +171,7 @@ public final class NecroRig {
 	private static NecroRig build(BbModel m) {
 		NecroRig r = new NecroRig();
 		Map<BbModel.Bone, Integer> index = new HashMap<>();
+		Map<String, Map<Integer, BbModel.Bone>> flipFrames = new LinkedHashMap<>();
 		for (NecroTypes.Variant v : NecroTypes.Variant.values()) {
 			r.hidden.put(v, new ArrayList<>());
 		}
@@ -158,11 +185,21 @@ public final class NecroRig {
 					}
 				}
 			}
-			Kind k = kindOf(n);
+			int frame = NecroAnimation.flipIndex(n);
+			if (frame >= 0) {
+				flipFrames.computeIfAbsent(NecroAnimation.flipGroup(n), k -> new HashMap<>()).put(frame, b);
+				continue;
+			}
+			NecroAnimation.Motion k = kindOf(n);
 			if (k != null) {
 				index.put(b, r.parts.size());
 				r.parts.add(new Part(b, k, number(n, r.parts.size())));
-				r.floats |= k == Kind.FLOAT;
+				r.floats |= k == NecroAnimation.Motion.FLOAT;
+				if (k == NecroAnimation.Motion.FLOAT) {
+					r.margin = Math.max(r.margin, NecroAnimation.FLOAT_AMPLITUDE);
+				} else if (k != NecroAnimation.Motion.SPIN && k != NecroAnimation.Motion.PULSE) {
+					r.margin = Math.max(r.margin, NecroAnimation.MOTION_MARGIN);
+				}
 				continue;
 			}
 			Fx f = fxOf(n);
@@ -179,6 +216,20 @@ public final class NecroRig {
 				r.details.add(b);
 			}
 		}
+		// the frame-by-frame groups, their frames by number
+		Map<BbModel.Bone, int[]> frameOf = new HashMap<>();
+		for (Map.Entry<String, Map<Integer, BbModel.Bone>> e : flipFrames.entrySet()) {
+			int count = 0;
+			for (int k : e.getValue().keySet()) {
+				count = Math.max(count, k + 1);
+			}
+			BbModel.Bone[] frames = new BbModel.Bone[count];
+			for (Map.Entry<Integer, BbModel.Bone> f : e.getValue().entrySet()) {
+				frames[f.getKey()] = f.getValue();
+				frameOf.put(f.getValue(), new int[] {r.flips.size(), f.getKey()});
+			}
+			r.flips.add(new Flip(e.getKey(), frames, r.flips.size() + 1));
+		}
 		List<List<Integer>> below = new ArrayList<>();
 		for (int i = 0; i < r.parts.size(); i++) {
 			below.add(new ArrayList<>());
@@ -192,17 +243,22 @@ public final class NecroRig {
 					up.add(0, j);
 					below.get(j).add(i);
 				}
+				int[] fr = frameOf.get(a);
+				if (fr != null && p.flip < 0) {
+					p.flip = fr[0];
+					p.frame = fr[1];
+				}
 			}
 			p.ancestors = up.stream().mapToInt(Integer::intValue).toArray();
 			if (up.isEmpty()) {
 				r.roots.add(p.bone);
 			}
-			if (p.kind == Kind.PULSE) {
-				p.pulse = i;
+			if (p.kind.glows()) {
+				p.glow = i;
 			} else {
 				for (int k = up.size() - 1; k >= 0; k--) {
-					if (r.parts.get(up.get(k)).kind == Kind.PULSE) {
-						p.pulse = up.get(k);
+					if (r.parts.get(up.get(k)).kind.glows()) {
+						p.glow = up.get(k);
 						break;
 					}
 				}
