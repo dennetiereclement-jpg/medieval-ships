@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "medievalships:herbe_courte_sang",
+    "medievalships:herbe_moyenne_sang",
+    "medievalships:herbe_haute_sang",
+    "medievalships:touffe_herbe_sang",
+    "medievalships:herbe_courte_impie",
+    "medievalships:herbe_moyenne_impie",
+    "medievalships:herbe_haute_impie",
+    "medievalships:touffe_herbe_impie",
+    "medievalships:herbe_courte_necrotique",
+    "medievalships:herbe_moyenne_necrotique",
+    "medievalships:herbe_haute_necrotique",
+    "medievalships:touffe_herbe_necrotique",
+    "medievalships:herbe_courte_spectral",
+    "medievalships:herbe_moyenne_spectral",
+    "medievalships:herbe_haute_spectral",
+    "medievalships:touffe_herbe_spectral"
+  ]
+}

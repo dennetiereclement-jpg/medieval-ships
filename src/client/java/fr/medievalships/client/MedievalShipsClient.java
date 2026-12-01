@@ -81,6 +81,8 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		// the three necromantic liquids (1.36.0): their textures through Fabric API's fluid render handler, their fog and veil
 		// under the surface, the server's particles / sounds switches
 		fr.medievalships.client.fluid.NecroFluidsClient.init();
+		// the necromantic vegetation (1.37.0): the plants cut out (the spectral ones translucent), the soils' glowing cracks
+		fr.medievalships.client.vegetation.VegetationClient.init();
 		ClientTickEvents.END_WORLD_TICK.register(ClientShipEvents::endWorldTick);
 		// several players on moving decks (1.30.0): this client's frame, the others drawn on the decks (after the carry)
 		DeckClient.init();

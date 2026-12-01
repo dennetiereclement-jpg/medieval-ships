@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique_miroir"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique_miroir",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique_miroir",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_necrotique_miroir",
+        "y": 270
+      }
+    ]
+  }
+}

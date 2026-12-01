@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_1"
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_1",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_1",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_1",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_2"
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_2",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_2",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_2",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_3"
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_3",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_3",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/touffe_herbe_sang_3",
+        "y": 270
+      }
+    ]
+  }
+}

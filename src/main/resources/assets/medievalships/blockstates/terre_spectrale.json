@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale_miroir"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale_miroir",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale_miroir",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_spectrale_miroir",
+        "y": 270
+      }
+    ]
+  }
+}

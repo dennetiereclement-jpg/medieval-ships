@@ -47,6 +47,11 @@ public final class ServerSettings {
 	/** ...and the door itself within this one; beyond, nothing is drawn. */
 	public double doorRenderDistance = 64.0;
 	/**
+	 * The necromantic vegetation (1.37.0, client display): {@code "vegetation": {"particles": true, "particleChance": 0.01}}
+	 * ({@link VegetationSettings}), read by each client from its own file.
+	 */
+	public VegetationSettings vegetation = new VegetationSettings();
+	/**
 	 * The crafting workshops' hook (1.22.0): a server command per profession id ({@code "jeweler"}, {@code "blacksmith"}...,
 	 * see {@link TentType#profession()}; a workshop id such as {@code "workshop_jeweler"} is accepted too), run as the
 	 * player who right-clicks a workshop of that profession, at their position, e.g.
@@ -82,6 +87,7 @@ public final class ServerSettings {
 		doorRenderDistance = Double.isNaN(doorRenderDistance) ? 64.0 : Math.max(8, Math.min(512, doorRenderDistance));
 		playerDestinationMaxDistance = Double.isNaN(playerDestinationMaxDistance) ? DEFAULT_PLAYER_DESTINATION_MAX_DISTANCE
 				: Math.max(16, Math.min(1_000_000, playerDestinationMaxDistance));
+		vegetation = (vegetation == null ? new VegetationSettings() : vegetation).sanitize();
 	}
 
 	/** The vessel ids of a list ({@code "grand_warship"} becomes {@code "warship"}); unknown entries are kept as they are. */
