@@ -87,8 +87,13 @@ public final class TentCollisions {
 		if (old != null) {
 			remove(world, pos);
 		}
-		Placed placed = new Placed(pos, type, quarter, List.copyOf(worldBoxes(type, pos, quarter)), worldExtent(type, pos, quarter),
-				List.copyOf(worldLadders(type, pos, quarter)));
+		// the registry's extent covers the ladders too (a ladder's foot may lean a little out of the drawn extent)
+		List<Box> ladders = List.copyOf(worldLadders(type, pos, quarter));
+		Box extent = worldExtent(type, pos, quarter);
+		for (Box l : ladders) {
+			extent = extent.union(l);
+		}
+		Placed placed = new Placed(pos, type, quarter, List.copyOf(worldBoxes(type, pos, quarter)), extent, ladders);
 		byPos.put(pos, placed);
 		if (!placed.ladders().isEmpty()) {
 			ladderProps++;

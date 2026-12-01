@@ -140,8 +140,10 @@ public class JungleTest {
 				assertTrue(b.x0() >= e.x0() - 0.05 && b.x1() <= e.x1() + 0.05 && b.z0() >= e.z0() - 0.05 && b.z1() <= e.z1() + 0.05
 						&& b.y0() >= -0.01 && b.y1() <= e.y1() + 0.05, t.id() + " no invisible wall: inside the extent " + b);
 			}
+			// a ladder near its decoration: its foot may lean a little out of the extent (the collisions' registry covers it)
 			for (TentType.Box b : t.ladders()) {
-				assertTrue(b.x0() >= e.x0() - 0.05 && b.x1() <= e.x1() + 0.05 && b.z0() >= e.z0() - 0.05 && b.z1() <= e.z1() + 0.05, t.id() + " ladder " + b);
+				assertTrue(b.x0() >= e.x0() - 0.6 && b.x1() <= e.x1() + 0.6 && b.z0() >= e.z0() - 0.6 && b.z1() <= e.z1() + 0.6
+						&& b.y0() >= -0.01 && b.y1() <= e.y1() + 0.6, t.id() + " ladder " + b);
 			}
 		}
 		// the lookout platform has its ladder, once its descriptor is there

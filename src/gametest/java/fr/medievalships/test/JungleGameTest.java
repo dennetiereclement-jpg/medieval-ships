@@ -162,6 +162,20 @@ public final class JungleGameTest {
 	}
 
 	/**
+	 * The walkway of a decoration (facing south): its raised collision boxes no thicker than 0.75 and at least 0.6 wide both
+	 * ways (planks, a floor), the ones a player walks on; empty when its descriptor has none.
+	 */
+	static List<TentType.Box> walkway(TentType t) {
+		List<TentType.Box> out = new ArrayList<>();
+		for (TentType.Box b : t.colliders(TentType.SOUTH)) {
+			if (b.height() <= 0.75 && b.y1() >= 0.3 && b.width() >= 0.6 && b.depth() >= 0.6) {
+				out.add(b);
+			}
+		}
+		return out;
+	}
+
+	/**
 	 * The local x (facing south) nearest the middle where a player (0.64 wide, 1.85 high) passes under a decoration from its
 	 * front to its back through no collision box nor ladder rest, or NaN when there is none.
 	 */
@@ -297,38 +311,62 @@ public final class JungleGameTest {
 		for (String key : new String[] {"pont_corde", "plateforme_observation"}) {
 			TentType t = JungleTypes.get(key);
 			BlockPos a = slot(index(key));
-			TentType.Box floor = floorOf(t);
-			if (floor == null) {
+			List<TentType.Box> walk = walkway(t);
+			if (walk.isEmpty()) {
 				check.accept(false, "jungle: " + t.id() + " has a floor in its descriptor to walk on (none)");
 				continue;
 			}
-			boolean alongX = floor.width() >= floor.depth();
-			double len = alongX ? floor.width() : floor.depth();
-			double sx = alongX ? floor.x0() + 0.45 : (floor.x0() + floor.x1()) / 2, sz = alongX ? (floor.z0() + floor.z1()) / 2 : floor.z1() - 0.45;
-			float yaw = alongX ? 270f : 180f;
-			double top = Y + floor.y1();
+			// along the decoration's long axis, from the walkway box nearest one end to the one nearest the other
+			TentType.Box e = t.extent(TentType.SOUTH);
+			boolean alongX = e.width() >= e.depth();
+			TentType.Box first = walk.get(0), last = walk.get(0);
+			double low = 99;
+			for (TentType.Box b : walk) {
+				double c = alongX ? (b.x0() + b.x1()) / 2 : (b.z0() + b.z1()) / 2;
+				if (c < (alongX ? (first.x0() + first.x1()) / 2 : (first.z0() + first.z1()) / 2)) {
+					first = b;
+				}
+				if (c > (alongX ? (last.x0() + last.x1()) / 2 : (last.z0() + last.z1()) / 2)) {
+					last = b;
+				}
+				low = Math.min(low, b.y1());
+			}
+			double sx = (first.x0() + first.x1()) / 2, sz = (first.z0() + first.z1()) / 2;
+			double dist = Math.max(1.2, alongX ? (last.x0() + last.x1()) / 2 - sx : (last.z0() + last.z1()) / 2 - sz);
+			float yaw = alongX ? 270f : 0f;
+			double top = Y + first.y1();
 			tp(server, a.getX() + 0.5 + sx, top + 0.05, a.getZ() + 0.5 + sz, yaw, 10);
 			context.waitTicks(15);
 			double[] p0 = clientPos(context);
 			check.accept(Math.abs(p0[1] - top) < 0.15 && p0[3] > 0, String.format(Locale.ROOT, "jungle: %s the player stands on its floor (y %.2f, floor %.2f)",
 					t.id(), p0[1], top));
-			int ticks = (int) Math.max(3, Math.min(25, (len - 0.9) / 0.216));
-			context.getInput().holdKeyFor(o -> o.forwardKey, ticks);
+			// forward held along the walkway, the height sampled on the way: never down on the ground
+			int ticks = (int) Math.max(6, Math.min(40, dist / 0.216 + 1)); // about the walk from the first box to the last, not beyond
+			double lowest = p0[1];
+			context.getInput().holdKey(o -> o.forwardKey);
+			for (int k = 0; k < ticks; k += 2) {
+				context.waitTicks(2);
+				lowest = Math.min(lowest, clientPos(context)[1]);
+			}
+			context.getInput().releaseKey(o -> o.forwardKey);
 			context.waitTicks(6);
 			double[] p1 = clientPos(context);
 			double moved = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
-			log.accept(String.format(Locale.ROOT, "jungle walk on %s: floor top %.2f, %d ticks, %.2f -> %.2f (moved %.2f)", t.id(), top, ticks, p0[1], p1[1], moved));
-			check.accept(p1[1] >= top - 0.15 && p1[1] <= top + 0.7 && moved >= Math.min(0.5, (len - 0.9) * 0.4),
-					String.format(Locale.ROOT, "jungle: walking on %s the player stays at the height of its floor (y %.2f, floor %.2f, moved %.2f)", t.id(), p1[1],
-							top, moved));
+			log.accept(String.format(Locale.ROOT, "jungle walk on %s: %d walkway box(es), floor %.2f (lowest plank %.2f), %d ticks, y %.2f -> %.2f (lowest %.2f),"
+					+ " moved %.2f of %.2f", t.id(), walk.size(), top, Y + low, ticks, p0[1], p1[1], lowest, moved, dist));
+			check.accept(lowest >= Y + low - 0.15 && p1[1] >= Y + low - 0.15 && moved >= Math.min(1.0, dist * 0.5), String.format(Locale.ROOT,
+					"jungle: walking on %s the player stays at the height of its floor (lowest y %.2f, lowest plank %.2f, moved %.2f)", t.id(), lowest, Y + low,
+					moved));
 			if (key.equals("plateforme_observation")) {
 				// five seconds up there: a dedicated server must not take him for a flying player (nor kick him)
-				tp(server, a.getX() + 0.5 + (floor.x0() + floor.x1()) / 2, top + 0.05, a.getZ() + 0.5 + (floor.z0() + floor.z1()) / 2, 0, 10);
+				TentType.Box floor = floorOf(t);
+				double ftop = Y + floor.y1();
+				tp(server, a.getX() + 0.5 + (floor.x0() + floor.x1()) / 2, ftop + 0.05, a.getZ() + 0.5 + (floor.z0() + floor.z1()) / 2, 0, 10);
 				context.waitTicks(100);
 				double[] p2 = clientPos(context);
 				boolean still = server.computeOnServer(srv -> !srv.getPlayerManager().getPlayerList().isEmpty());
-				check.accept(still && Math.abs(p2[1] - top) < 0.2, String.format(Locale.ROOT,
-						"jungle: five seconds on the lookout platform, the player is still there and connected (y %.2f, floor %.2f)", p2[1], top));
+				check.accept(still && Math.abs(p2[1] - ftop) < 0.2, String.format(Locale.ROOT,
+						"jungle: five seconds on the lookout platform, the player is still there and connected (y %.2f, floor %.2f)", p2[1], ftop));
 				shot.accept("jungle_5_sur_la_plateforme");
 			}
 		}
