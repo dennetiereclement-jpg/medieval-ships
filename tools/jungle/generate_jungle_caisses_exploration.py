@@ -106,9 +106,9 @@ def build():
     ja.vine(m, r, "liane_haute_d", (1.3 + 2 * P, 2.08, -0.45), 1.0, 0.24, axis="x")
     ja.vine(m, r, "liane_fond", (1.5 + 2 * P, 1.1, -0.7), 0.8, 0.22, axis="x", flip=True)
     # --- vegetation : grande fougere derriere a gauche, fougere a gauche devant, fougere a droite, herbes, caillou
-    ja.fern(m, r, "fougere_fond", (-1.1, 0.0, -1.05), n=9, L=2.1, W=0.58, rng=rng, elev=(62, 84), droop=30)
-    ja.fern(m, r, "fougere_g", (-2.1, 0.0, 0.45), n=6, L=1.3, W=0.42, rng=rng, yaw0=100, spread=200)
-    ja.fern(m, r, "fougere_d", (2.0, 0.0, -0.2), n=7, L=1.5, W=0.46, rng=rng, elev=(55, 80))
+    ja.fern(m, r, "fougere_fond", (-1.15, 0.0, -1.1), n=8, L=1.6, W=0.55, rng=rng, elev=(60, 84), droop=32)
+    ja.fern(m, r, "fougere_g", (-2.15, 0.0, 0.3), n=6, L=1.05, W=0.4, rng=rng, yaw0=100, spread=200)
+    ja.fern(m, r, "fougere_d", (2.05, 0.0, -0.3), n=7, L=1.2, W=0.44, rng=rng, elev=(55, 80))
     for i, (x, z) in enumerate(((-1.2, 0.95), (-0.45, 0.98), (1.95, 1.05), (0.25, 1.1), (-1.85, 0.95))):
         ja.grass(m, r, "herbe_%d" % i, (x, 0, z), h=0.28 + 0.06 * (i % 3), w=0.42, rng=rng)
     ja.patch(m, r, "sol_g", (-0.9, 0.55), 2.6, 1.3, y=0.02)

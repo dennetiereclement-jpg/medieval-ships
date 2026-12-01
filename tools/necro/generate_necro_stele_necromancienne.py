@@ -72,11 +72,7 @@ def build():
     m.box(pul, "glow_energie", -RI, 0.42, ZP - P / 4, RI, YS + 0.04, ZP + P / 2, {"all": "glow_energy_t", "-z": None})
     # crane sculpte en relief sur l'energie
     zc = ZP + P / 2
-    m.box(r, "crane_voute", -0.31, 1.0, zc - P / 2, 0.31, 1.5, zc + 0.12, {"all": "stone_clair", "+z": "skull_relief"})
-    m.box(r, "crane_dessus", -0.24, 1.5, zc - P / 2, 0.24, 1.58, zc + 0.09, "stone_clair")
-    m.box(r, "crane_machoire", -0.2, 0.8, zc - P / 2, 0.2, 1.0, zc + 0.09, {"all": "stone_clair", "+z": "teeth"})
-    m.box(r, "crane_pommette_g", -0.34, 0.98, zc - P / 2, -0.2, 1.1, zc + 0.08, "stone_clair")
-    m.box(r, "crane_pommette_d", 0.2, 0.98, zc - P / 2, 0.34, 1.1, zc + 0.08, "stone_clair")
+    ne.skull_relief(m, r, pul, "crane", 0.0, 0.76, zc, 0.74, d=0.13, mat="stone_blanc", sockets="sombre")
     # petites croix sur socle, rune au croisement
     crs = []
     for i, x in enumerate((-1.45, 1.45)):

@@ -91,9 +91,8 @@ def build(xl=-0.56, xr=0.7):
         m.plane(m.detail, "drape_poutre_%d" % i, (x, BEAM_Y1 - 0.12, BZ + 1.5 * P), (w, 0.3), "cut_drape")
     # lianes qui pendent (plans, os wave_ pivot en haut)
     zf = BZ + 3 * P
-    vines = ((-2.0, 1.25, "cut_vine_a"), (-1.82, 0.85, "cut_vine_b"), (-1.6, 1.45, "cut_vine_c"), (-1.38, 1.1, "cut_vine_a"),
-             (-1.16, 0.7, "cut_vine_b"), (-0.95, 0.45, "cut_vine_c"), (0.1, 0.4, "cut_vine_c"), (1.2, 0.95, "cut_vine_b"),
-             (1.45, 0.6, "cut_vine_c"), (1.95, 1.3, "cut_vine_a"))
+    vines = ((-2.0, 1.25, "cut_vine_a"), (-1.6, 1.45, "cut_vine_c"), (-1.2, 0.85, "cut_vine_b"), (0.1, 0.4, "cut_vine_c"),
+             (1.25, 0.95, "cut_vine_b"), (1.95, 1.3, "cut_vine_a"))
     for k, (x, L, mat) in enumerate(vines):
         wv = m.bone("wave_%d" % k, pivot=(x, BEAM_Y1, zf))
         jc.vine(m, wv, "liane_%d" % k, (x, BEAM_Y1, zf + (k % 2) * P / 2), L + 0.38, "+z", 0.4, mat)
@@ -105,6 +104,9 @@ def build(xl=-0.56, xr=0.7):
     jc.fern(m, r, "fougere_g", (-2.1, 0.0, 0.25), 0.75, 6, rng, 10, tilt=(25, 55))
     jc.fern(m, r, "fougere_d", (2.15, 0.0, 0.2), 1.1, 7, rng, 30, tilt=(20, 50))
     jc.fern(m, r, "fougere_d2", (2.5, 0.0, -0.25), 0.65, 5, rng, 0)
+    for k, (x, z, wd, hg) in enumerate(((-1.4, 0.4, 0.55, 0.34), (2.35, 0.55, 0.5, 0.3), (1.05, 0.35, 0.45, 0.26),
+                                        (-2.35, -0.3, 0.55, 0.36))):
+        jc.bush(m, m.detail, "touffe_%d" % k, (x, 0.0, z), wd, hg, rng)
     for i, (x, z) in enumerate(((-1.25, 0.32), (-2.3, -0.2), (1.0, 0.35), (2.2, 0.45), (-0.6, 0.3), (0.5, 0.25))):
         jc.grass(m, m.detail, "herbe_%d" % i, (x, 0.0, z), 0.22 + 0.06 * (i % 3), 0.36, rng)
     m.plane(m.detail, "fleurs_d", (1.12, 0.14, 0.42), (0.34, 0.28), "cut_flowers", jc._ry(20))

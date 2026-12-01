@@ -88,7 +88,8 @@ _PAL = dict(
     crate="6c4a29", crate_l="98703f", crate_d="382410",
     bark="6e5536", bark_l="927248", bark_d="3a2a18",
     moss="5e8a14", moss_l="9abc2b", moss_d="34500a", moss_h="c4dc5a",
-    fern="5d9819", fern_l="87c32f", fern_d="2c560c", fern_h="b6e050",
+    fern="62aa1c", fern_l="94d43a", fern_d="336e10", fern_h="c8ee5c", fern2="4e9a18", fern2_l="7fc42e", fern2_d="2a5c0c",
+    fern2_h="b2e24a", stake="9c7446", stake_l="c09a64", stake_d="5a3e20",
     stone="8a8780", stone_l="b2afa6", stone_d="55524c", mortar="3a3834",
     dirt="5a4028", dirt_l="7a5a3a", dirt_d="34241a",
     iron="645e56", iron_l="958c80", iron_d="36322c", rust="8a5226", rust_l="b06a30",
@@ -575,7 +576,8 @@ def p_glow_flame(p):
 
 
 # ---------------------------------------------------------------- materiaux decoupes (alpha 0 / 255)
-def _ragged_cloth(p, base, light, dark, holes=3, teeth=(3, 9), strips=False, folds=0.45, seed_top=0, sag=0, seed=None):
+def _ragged_cloth(p, base, light, dark, holes=3, teeth=(3, 9), strips=False, folds=0.45, seed_top=0, sag=0, seed=None,
+                  big=0):
     """Toile dechiree : haut droit, bas en dents irregulieres (ou longues lanieres), trous ourles de sombre. seed :
     meme decoupe pour deux couleurs (toile exterieure claire / interieure dans l'ombre)."""
     if seed is not None:
@@ -610,7 +612,7 @@ def _ragged_cloth(p, base, light, dark, holes=3, teeth=(3, 9), strips=False, fol
             p.put(i, j, p.jit(c, 4))
     for _ in range(holes):
         ci, cj = rng.randrange(2, w - 2), rng.randrange(seed_top + 3, max(seed_top + 4, h - 4))
-        rx, ry = rng.randint(1, 3), rng.randint(1, 2)
+        rx, ry = rng.randint(1, 3 + big), rng.randint(1, 2 + big)
         for j in range(cj - ry - 1, cj + ry + 2):
             for i in range(ci - rx - 1, ci + rx + 2):
                 d = ((i - ci) / (rx + 0.5)) ** 2 + ((j - cj) / (ry + 0.5)) ** 2
@@ -643,6 +645,16 @@ def p_cut_tent_out(p):
 def p_cut_tent_in(p):
     _ragged_cloth(p, shade(V["canvas_d"], 0.72), shade(V["canvas_d"], 0.95), shade(V["canvas_dd"], 0.7), holes=4,
                   teeth=(2, 12), seed=4242)
+
+
+def p_cut_wreck_a(p):
+    """Toile d'epave : grands trous ourles, bas en longues dents effilochees."""
+    _ragged_cloth(p, V["canvas"], V["canvas_l"], V["canvas_d"], holes=6, teeth=(3, 16), strips=True, big=3, seed=777)
+
+
+def p_cut_wreck_b(p):
+    _ragged_cloth(p, mix(V["canvas"], V["canvas_l"], 0.3), V["canvas_l"], V["canvas_d"], holes=5, teeth=(2, 14), big=2,
+                  seed=778)
 
 
 def p_cut_tent_back(p):
@@ -702,6 +714,48 @@ def p_cut_fern(base, light, dark, hl):
         for i in range(w - 1):
             p.put(i, mid - 1 if i < w * 0.8 else mid, p.jit(mix(base, dark, 0.45), 4))
     return paint
+
+
+def p_cut_fern_bush(base, light, dark, hl):
+    """Touffe de fougere vue de cote (plan vertical, base en bas au centre) : 7 a 9 frondes pennees qui partent du
+    pied en eventail, se courbent vers l'exterieur et retombent ; folioles perpendiculaires qui raccourcissent."""
+    def paint(p):
+        w, h = p.w, p.h
+        p.clear_all(dark)
+        rng = p.rng
+        nf = 9
+        order = sorted(range(nf), key=lambda k: abs(k - (nf - 1) / 2.0), reverse=True)
+        for k in order:                       # les frondes laterales d'abord, celles du centre par-dessus
+            a0 = math.radians(-78 + 156.0 * k / (nf - 1) + rng.uniform(-6, 6))
+            L = h * rng.uniform(0.95, 1.2) * (1.0 + 0.25 * abs(math.sin(a0)))
+            x, y = w / 2.0 + rng.uniform(-1.5, 1.5), h - 0.5
+            n = int(L * 1.15)
+            for st in range(n):
+                t = st / float(n)
+                ang = a0 * (0.5 + 0.8 * t)
+                dx, dy = math.sin(ang), -math.cos(ang) + 1.1 * t * t * abs(math.sin(a0))
+                nn = math.hypot(dx, dy)
+                dx, dy = dx / nn, dy / nn
+                x += dx * 0.9
+                y += dy * 0.9
+                p.put(int(x), int(y), p.jit(mix(base, dark, 0.35), 4))
+                p.put(int(x + 1), int(y), p.jit(mix(base, dark, 0.2), 4))
+                if st % 2 == 0 and st > 0:
+                    ll = max(1, int(round((1 - t) * 4.6 + 0.6)))
+                    px, py = -dy, dx
+                    for side in (-1, 1):
+                        for d in range(1, ll + 1):
+                            c = light if side < 0 else base
+                            if d == ll:
+                                c = hl if (side < 0 and rng.random() < 0.4) else (dark if side > 0 else base)
+                            p.put(int(x + px * d * side + dx * d * 0.45), int(y + py * d * side + dy * d * 0.45), p.jit(c, 6))
+    return paint
+
+
+def p_stake(p):
+    """Bois de pieu (clair, fibres verticales, noeuds)."""
+    _grain(p, V["stake"], V["stake_l"], V["stake_d"], False)
+    _moss_clumps(p, 2)
 
 
 def p_cut_palm(p):
@@ -900,18 +954,21 @@ MATERIALS = {
     "ash": (64, 64, p_ash), "char": (64, 64, p_char),
     "paint_red": (64, 64, p_paint(V["red"], V["red_l"], V["red_d"])),
     "paint_teal": (64, 64, p_paint(V["teal"], V["teal_l"], V["teal_d"])),
-    "bone": (64, 64, p_bone), "gold": (64, 64, p_gold), "pale": (64, 64, p_pale),
+    "bone": (64, 64, p_bone), "gold": (64, 64, p_gold), "pale": (64, 64, p_pale), "stake": (64, 64, p_stake),
     # images
     "cut_canvas_a": (48, 32, p_cut_canvas_a), "cut_canvas_b": (48, 32, p_cut_canvas_b),
     "cut_canvas_c": (40, 32, p_cut_canvas_c), "cut_canvas_swag": (48, 24, p_cut_canvas_swag),
     "cut_tent_out": (48, 32, p_cut_tent_out), "cut_tent_in": (48, 32, p_cut_tent_in),
-    "cut_tent_back": (32, 24, p_cut_tent_back), "cut_cloth_white": (48, 32, p_cut_cloth_white),
+    "cut_tent_back": (32, 24, p_cut_tent_back),
+    "cut_wreck_a": (48, 32, p_cut_wreck_a), "cut_wreck_b": (48, 32, p_cut_wreck_b),
+    "cut_fern_bush": (32, 24, p_cut_fern_bush(V["fern"], V["fern_l"], V["fern_d"], V["fern_h"])),
+    "cut_fern_bush_b": (32, 24, p_cut_fern_bush(V["fern2"], V["fern2_l"], V["fern2_d"], V["fern2_h"])), "cut_cloth_white": (48, 32, p_cut_cloth_white),
     "cut_patch_grass": (32, 32, p_cut_patch(V["moss"], V["moss_l"], V["moss_d"], [V["moss_h"], V["dirt"]])),
     "cut_patch_dirt": (32, 32, p_cut_patch(V["dirt"], V["dirt_l"], V["dirt_d"], [V["stone"], V["ash_d"]])),
     "cut_patch_ash": (32, 32, p_cut_patch(V["ash"], V["ash_l"], V["ash_d"], [V["char"], V["char_l"]])),
     "cut_palm": (32, 12, p_cut_palm), "cut_cloth_purple": (32, 24, p_cut_cloth_purple),
     "cut_fern_a": (32, 14, p_cut_fern(V["fern"], V["fern_l"], V["fern_d"], V["fern_h"])),
-    "cut_fern_b": (32, 14, p_cut_fern(V["moss"], V["moss_l"], V["moss_d"], V["moss_h"])),
+    "cut_fern_b": (32, 14, p_cut_fern(V["fern2"], V["fern2_l"], V["fern2_d"], V["fern2_h"])),
     "cut_moss": (16, 24, p_cut_moss), "cut_vine": (8, 32, p_cut_vine), "cut_grass": (16, 12, p_cut_grass),
     "cut_cloth_red": (8, 24, p_cut_cloth_red), "cut_flower": (12, 12, p_cut_flower),
     "cut_rope_coil": (16, 16, p_cut_rope_coil), "cut_bars": (24, 32, p_cut_bars), "cut_dome": (24, 12, p_cut_dome), "cut_fletch": (4, 6, p_cut_fletch),
@@ -1547,21 +1604,31 @@ def frond(m, bone, name, base, yaw, elev, L, W, roll=35.0, mat="cut_fern_a", dro
 
 
 def fern(m, bone, name, base, n=6, L=0.75, W=0.3, rng=None, yaw0=0.0, spread=360.0, elev=(55, 82),
-         mats=("cut_fern_a", "cut_fern_b"), droop=40.0):
-    """Touffe de fougere : n frondes rayonnantes (angles tous differents, jamais coplanaires)."""
+         mats=("cut_fern_a", "cut_fern_b"), droop=40.0, bush=True):
+    """Touffe de fougere : 2-3 plans verticaux croises (touffe en eventail vue de cote) + n frondes rayonnantes de
+    tailles variees (angles tous differents, jamais coplanaires)."""
     rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
     out = []
+    if bush:
+        a0 = rng.uniform(0, 180)
+        nb = 3 if L >= 0.9 else 2
+        for i in range(nb):
+            a = math.radians(a0 + i * 180.0 / nb + rng.uniform(-9, 9))
+            R = basis((math.cos(a), 0, -math.sin(a)), (0, 1, 0))
+            bw, bh = L * 1.55 * rng.uniform(0.9, 1.1), L * 1.0 * rng.uniform(0.9, 1.1)
+            out.append(m.sprite(bone, "%s_touffe_%d" % (name, i), (base[0], base[1] + bh / 2 + 0.012, base[2]), bw, bh, R,
+                                "cut_fern_bush" if i % 2 == 0 else "cut_fern_bush_b", flip=bool(i % 2)))
     for i in range(n):
         yaw = yaw0 + (i + rng.uniform(-0.25, 0.25)) * spread / n
         e = rng.uniform(*elev)
         out += frond(m, bone, "%s_%d" % (name, i), (base[0], base[1] + 0.02, base[2]), yaw, e,
-                     L * rng.uniform(0.8, 1.15), W, roll=rng.uniform(25, 60), mat=mats[i % len(mats)],
-                     droop=droop + rng.uniform(-8, 8), flip=bool(i % 2))
+                     L * rng.uniform(0.65, 1.2), W * rng.uniform(0.85, 1.15), roll=rng.uniform(25, 60),
+                     mat=mats[i % len(mats)], droop=droop + rng.uniform(-8, 8), flip=bool(i % 2))
     return out
 
 
 def palm(m, bone, name, base, height, lean=(0.0, 0.0), n=7, L=1.1, rng=None, trunk_w=0.2,
-         mats=("cut_fern_a", "cut_palm", "cut_fern_b")):
+         mats=("cut_fern_a", "cut_fern_b", "cut_fern_a", "cut_palm")):
     """Palmier : tronc annele en troncons decales (penche vers lean = deplacement x, z du sommet), couronne de n
     palmes arquees (deux plans chacune)."""
     rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
@@ -1584,9 +1651,9 @@ def palm(m, bone, name, base, height, lean=(0.0, 0.0), n=7, L=1.1, rng=None, tru
     for i in range(n):
         yaw = (i + rng.uniform(-0.2, 0.2)) * 360.0 / n + rng.uniform(0, 20)
         frond(m, bone, "%s_palme_%d" % (name, i), (x, y + 0.04, z), yaw, rng.uniform(22, 48), L * rng.uniform(0.85, 1.1),
-              0.5, roll=rng.uniform(-25, 25), mat=mats[i % len(mats)], droop=rng.uniform(45, 65), flip=False)
-    for i in range(3):                     # jeunes palmes dressees au centre
-        frond(m, bone, "%s_jeune_%d" % (name, i), (x, y + 0.06, z), i * 120 + rng.uniform(0, 40), rng.uniform(62, 75),
+              0.56, roll=rng.uniform(-25, 25), mat=mats[i % len(mats)], droop=rng.uniform(45, 65), flip=bool(i % 2))
+    for i in range(4):                     # jeunes palmes dressees au centre
+        frond(m, bone, "%s_jeune_%d" % (name, i), (x, y + 0.06, z), i * 90 + rng.uniform(0, 40), rng.uniform(58, 76),
               L * 0.55, 0.4, roll=rng.uniform(60, 85), mat=mats[0], droop=30, flip=False)
     return top
 
@@ -1604,9 +1671,10 @@ def grass(m, bone, name, c, h=0.4, w=0.5, rng=None, n=2):
 def vine(m, bone, name, top, length, width=0.25, axis="z", mat="cut_vine", flip=False):
     """Liane pendante : plan vertical (axis z : dans le plan x-y ; x : dans le plan z-y), haut = top."""
     x, y, z = top
+    yb = max(0.03, y - length)            # jamais sous le sol
     if axis == "z":
-        return m.plane_xy(bone, name, x - width / 2, y - length, x + width / 2, y, z, mat, flip=flip)
-    return m.plane_zy(bone, name, z - width / 2, y - length, z + width / 2, y, x, mat, flip=flip)
+        return m.plane_xy(bone, name, x - width / 2, yb, x + width / 2, y, z, mat, flip=flip)
+    return m.plane_zy(bone, name, z - width / 2, yb, z + width / 2, y, x, mat, flip=flip)
 
 
 def patch(m, bone, name, c, sx, sz, y=0.02, mat="cut_patch_grass", flip=False):

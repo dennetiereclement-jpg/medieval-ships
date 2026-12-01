@@ -78,11 +78,11 @@ def build():
     m.box(r, "tissu_haut", -0.38, 2.66, -0.88, 0.36, 2.72, -0.42, "cloth")
     m.box(r, "tissu_assise", -0.44, SEAT, -0.42, 0.44, SEAT + 0.06, ZS + 0.12, "cloth")
     fall = m.bone("wave_0", pivot=(0.0, SEAT + 0.04, ZS + 0.09))
-    m.box(fall, "tissu_avant", -0.44, 0.3, ZS + 0.07, 0.44, SEAT + 0.04, ZS + 0.12, "cloth")
+    m.box(fall, "tissu_avant", -0.44, 0.44, ZS + 0.07, 0.44, SEAT + 0.04, ZS + 0.12, "cloth")
     xs = (-0.44, -0.32, -0.2, -0.08, 0.04, 0.16, 0.28, 0.44)
     for i in range(len(xs) - 1):
         L = (0.2, 0.27, 0.12, 0.26, 0.16, 0.24, 0.1)[i]
-        m.box(fall, "frange_%d" % i, xs[i] + P / 4, 0.3 - L, ZS + 0.075, xs[i + 1] - P / 4, 0.32, ZS + 0.115, "cloth")
+        m.box(fall, "frange_%d" % i, xs[i] + P / 4, 0.44 - L, ZS + 0.075, xs[i + 1] - P / 4, 0.46, ZS + 0.115, "cloth")
     # coulures du tissu : bords du pan du dossier, cotes de l'assise
     for i, (x, y, L) in enumerate(((-0.43, 2.4, 0.3), (-0.43, 1.8, 0.42), (-0.43, 1.3, 0.2), (0.39, 2.5, 0.5),
                                    (0.39, 1.9, 0.26), (0.39, 1.4, 0.36))):
@@ -96,11 +96,18 @@ def build():
     for i, (nm, fr, L) in enumerate((("col_d_4", 0.3, 0.7), ("col_d_3", 0.65, 0.5), ("couronne", 0.6, 0.3))):
         nf.streak(m, r, "trainee_%d" % i, B[nm], "+z", fr, L, w=2 * P, mat="flow", drop=0.05 if i % 2 else 0)
     # coulee jusqu'au sol puis flaque (couleur de la coulee)
-    m.box(r, "coulee_tissu", -0.2, 0.04, ZS + 0.08, 0.1, 0.12, ZS + 0.14, "flow")
-    m.box(r, "flaque_0", -0.62, 0.0, ZS + 0.06, 0.42, P, 0.94, "flow")
-    m.box(r, "flaque_1", -0.46, 0.0, 0.94, 0.24, P * 0.75 + 0.01, 1.16, "flow")
-    m.box(r, "flaque_2", 0.42, 0.0, 0.5, 0.6, P + 0.01, 0.8, "flow")
-    m.box(r, "flaque_3", -0.86, 0.0, 0.62, -0.62, P * 0.6 + 0.01, 0.86, "flow")
+    # le tissu continue jusqu'au sol (partie basse fixe, juste devant le pan qui ondule) et s'y amasse en plis
+    m.box(r, "tissu_bas", -0.42, 0.0, ZS + 0.135, 0.42, 0.36, ZS + 0.19, "cloth")
+    for i, (x0, x1, L) in enumerate(((-0.42, -0.22, 0.08), (0.0, 0.18, 0.06), (0.26, 0.42, 0.1))):
+        m.box(r, "tissu_bas_coulure_%d" % i, x0, 0.36, ZS + 0.14, x1, 0.36 + L, ZS + 0.185, "cloth")
+    m.box(r, "tissu_sol", -0.5, 0.0, ZS + 0.19, 0.46, 0.07, ZS + 0.52, "cloth")
+    m.box(r, "tissu_pli_0", -0.34, 0.07, ZS + 0.19, 0.06, 0.15, ZS + 0.4, "cloth")
+    m.box(r, "tissu_pli_1", 0.12, 0.07, ZS + 0.22, 0.36, 0.12, ZS + 0.34, "cloth")
+    # flaque au sol (couleur de la coulee de la variante)
+    m.box(r, "flaque_0", -0.66, 0.0, ZS + 0.4, 0.5, P, 1.1, "flow")
+    m.box(r, "flaque_1", -0.46, 0.0, 1.1, 0.26, P * 0.75 + 0.01, 1.3, "flow")
+    m.box(r, "flaque_2", 0.5, 0.0, 0.62, 0.68, P + 0.01, 0.94, "flow")
+    m.box(r, "flaque_3", -0.9, 0.0, 0.74, -0.66, P * 0.6 + 0.01, 1.0, "flow")
     # ---- mousse
     nf.crust(m, m.detail, "mousse_col_g", B["col_g_3"], "moss", th=P, cover=0.95, rng=rng)
     nf.crust(m, m.detail, "mousse_acc_d", B["acc_d_haut"], "moss", th=P, cover=0.6, rng=rng)
@@ -116,7 +123,7 @@ def build():
     for i, (x, z, h) in enumerate(((-1.78, 0.6, 0.3), (1.8, 0.7, 0.3), (-1.1, 1.0, 0.24), (1.3, 1.08, 0.24),
                                    (1.85, -0.5, 0.28), (-1.75, -0.6, 0.26), (0.6, 1.2, 0.18))):
         nf.tuft(m, "herbe_%d" % i, x, z, h=h, w=0.32, mat="cut_grass" if i % 3 else "cut_grass_b")
-    m.fx("fx_drip_0", (-0.05, 0.12, ZS + 0.11))
+    m.fx("fx_drip_0", (-0.05, 0.3, ZS + 0.1))
     m.collide((-0.56, 0.0, -0.5, 0.56, SEAT + 0.06, ZS + 0.12))
     m.collide((-1.0, 0.0, -0.96, 1.02, 2.7, -0.4))
     m.collide((-1.3, 0.0, -0.42, -0.56, 1.3, 0.5))
@@ -126,8 +133,15 @@ def build():
     return m
 
 
+# lumiere cuite legere : reflet de la couleur du tissu sur la pierre voisine, et faible lueur d'ambiance (pierre
+# assombrie vers le sol : moins plate)
+SOURCES = ({"box": ((-0.44, SEAT, -0.47), (0.44, 2.7, -0.42)), "r": 0.75, "k": 0.42},
+           {"box": ((-0.44, 0.0, -0.42), (0.44, SEAT + 0.06, ZS + 0.52)), "r": 0.7, "k": 0.4},
+           {"p": (0.0, 1.4, 0.2), "r": 3.2, "k": 0.1})
+
+
 def main():
-    return nf.finish(build(), light=3, required=REQUIRED, yaw=-14, pitch=20)
+    return nf.finish(build(), light=3, required=REQUIRED, sources=SOURCES, yaw=-14, pitch=20, tint="cloth", ao=0.36)
 
 
 if __name__ == "__main__":

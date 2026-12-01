@@ -39,13 +39,15 @@ def build():
     fut = cr["fut"]
     zf = fut.hi[2]
     # croisement : bloc carre en saillie, crane grave ; coulure lumineuse dessous
-    m.box(r, "croix_crane", -0.25, 2.06, zf - 2 * P, 0.25, 2.6, zf + P, {"all": "stone", "+z": "carved_skull"})
+    cb = m.box(r, "croix_crane", -0.25, 2.06, zf - 2 * P, 0.25, 2.6, zf + P, "stone")
+    ne.skull_relief(m, r, pul, "croix_crane_relief", 0.0, 2.1, cb.hi[2], 0.42, d=0.07)
     m.box(pul, "glow_croix_coulure_a", -P, 1.9, zf - P / 4, P, 2.07, zf + 0.75 * P, "glow_soft")
     m.box(pul, "glow_croix_coulure_b", -P / 2, 1.76, zf - P / 4, P / 2, 1.92, zf + 0.5 * P, "glow_soft")
     # tombe de droite : plus haute, crane grave
-    td = ne.tombstone(m, r, "tombe_d", 1.34, 0.02, 1.14, 2.12, d=0.32, base=0.2, rim=3 * P, recess=1.5 * P,
-                      panel="carved_skull", levels=5, archh=0.46, plaque=(0.7, 1.56), base_pad=(0.12, 0.12),
-                      mat="slab")
+    td = ne.tombstone(m, r, "tombe_d", 1.34, 0.02, 1.14, 2.12, d=0.32, base=0.2, rim=3 * P, recess=2 * P,
+                      panel=None, levels=5, archh=0.46, base_pad=(0.12, 0.12), mat="slab")
+    # crane sculpte en relief (orbites creuses lumineuses) dans le panneau
+    ne.skull_relief(m, r, pul, "tombe_d_crane", 1.34, 0.84, td["corps"].hi[2], 0.66, d=0.1)
     # usure : eclats tombes au pied, mousse au bas des tombes
     m.box(m.detail, "eclat_0", -0.78, 0.0, 0.32, -0.6, 0.12, 0.48, "block")
     m.box(m.detail, "eclat_1", 2.1, 0.0, -0.3, 2.26, 0.1, -0.12, "block_sombre")
@@ -61,6 +63,16 @@ def build():
     yg = top(0.95, 0.66)
     m.plane(pul, "glow_cut_etincelle", "z", (0.95, yg + 0.2, 0.66), (0.42, 0.42), "cut_spark", yaw=-30)
     m.box(pul, "glow_etincelle_coeur", 0.95 - P, yg, 0.66 - P, 0.95 + P, yg + 2 * P, 0.66 + P, "glow_soft")
+    # mousse et lierre : sur les tombes, la croix, les socles
+    ne.vine_plane(m, "lierre_0", -1.86, 1.62, 0.21, 0.9, 0.22)
+    ne.vine_plane(m, "lierre_1", -1.9 - 0.02, 1.5, 0.05, 0.75, 0.22, axis="x")
+    ne.vine_plane(m, "lierre_2", 1.86, 1.86, 0.19, 1.0, 0.22)
+    ne.vine_plane(m, "lierre_3", 1.91 + 0.02, 1.7, 0.02, 0.9, 0.24, axis="x")
+    ne.vine_plane(m, "lierre_4", -0.2, 2.16, -0.01 + 0.02, 0.9, 0.2)
+    ne.vine_plane(m, "lierre_5", 0.21, 1.7, -0.01 + 0.025, 0.7, 0.18)
+    m.box(r, "mousse_tg", -1.75, 1.56, -0.12, -1.3, 1.64, 0.22, "moss")
+    m.box(r, "mousse_td", 1.42, 1.82, -0.14, 1.85, 1.9, 0.2, "moss")
+    m.box(r, "mousse_bras", 0.24, 2.52, -0.33, 0.6, 2.56, -0.03, "moss")
     # herbes et pousses
     ne.tufts(m, "herbe", [(-2.0, 0.2), (-1.85, 0.55), (-0.75, 0.15), (-0.55, 0.65), (0.55, 0.32), (0.62, -0.42),
                           (0.75, 0.62), (1.95, 0.42), (2.05, -0.05), (1.65, 0.62), (-0.35, -0.55), (0.3, 0.7)],
@@ -88,7 +100,7 @@ SOURCES = ({"p": (-1.36, 2.0, 0.05), "r": 0.75, "k": 0.9},
 
 def main():
     return ne.finish(build(), light=5, required=REQUIRED, sources=SOURCES, yaw=-18, pitch=16,
-                     icon_focus=((-0.3, 1.35, 0.0), 1.8))
+                     icon_focus=((0.35, 1.45, 0.0), 1.75))
 
 
 if __name__ == "__main__":

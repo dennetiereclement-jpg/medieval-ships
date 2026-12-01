@@ -103,10 +103,11 @@ def build():
     jb.rubble(m, r, "eclat", (0.45, None, 1.2), (0.22, 0.1, 0.2), "rock")
     jb.palm(m, r, "palmier_g", (-1.68, 0.0, -0.42), 1.45, rng, lean=(0.06, 0.04), n=11, L=2.6, kind="fern", trunk_w=0.2,
             p1=(60, 84), p2=(26, 55), w=0.66, fbone=d)
-    jb.fern(m, d, "fougere_d", (1.42, 0.02, 0.0), 8, 1.2, rng, pitch=(45, 74), droop=(5, 30), w=0.48, yaw0=60, spread=230)
+    jb.fern(m, d, "fougere_d", (1.42, 0.02, 0.0), 10, 1.6, rng, pitch=(50, 78), droop=(5, 30), w=0.56, yaw0=60, spread=230)
     jb.fern(m, d, "fougere_dd", (1.25, 0.02, -0.8), 5, 1.0, rng, pitch=(40, 66), w=0.4)
     jb.fern(m, d, "fougere_gg", (-2.0, 0.02, 0.95), 4, 0.6, rng, pitch=(38, 62), w=0.36)
-    for i, (x, z, h) in enumerate(((-1.86, 0.98, 0.8), (-1.42, 1.16, 0.7), (-1.04, 1.3, 0.58), (-1.72, 1.4, 0.48))):
+    for i, (x, z, h) in enumerate(((-1.86, 0.98, 0.86), (-1.42, 1.16, 0.76), (-1.04, 1.3, 0.62), (-1.72, 1.42, 0.52),
+                                   (-2.2, 0.75, 0.6))):
         jb.flower(m, d, "fleur_%d" % i, (x, 0.0, z), h, rng, "or")
     jb.flower(m, d, "fleur_mauve", (1.62, 0.0, 1.0), 0.4, rng, "lil")
     for i, (x, z, h) in enumerate(((-0.72, 1.18, 0.36), (0.0, 1.16, 0.3), (0.76, 1.18, 0.4), (1.16, 1.3, 0.3), (-1.26, 1.5, 0.3),

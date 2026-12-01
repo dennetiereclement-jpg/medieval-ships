@@ -89,21 +89,21 @@ ANIM = {"float_": False, "spin_": False, "pulse_": True, "sway_": False, "wave_"
 # ---------------------------------------------------------------- palette (relevee sur jungle.png, cases 5, 13-16, 20)
 _J = dict(
     stone="948e80", stone_l="bcb6a6", stone_d="625c50", mortar="3a362e",
-    moss="7cae26", moss_l="a8d442", moss_d="4a7a1a", moss_dd="2c5012",
+    moss="86ba2a", moss_l="b4e04a", moss_d="4e801c", moss_dd="2c5012",
     wood="8a5c32", wood_l="b27c46", wood_d="4e321c",
     plank="a87444", plank_l="d4a262", plank_d="5e3c1e",
     rope="bc945a", rope_l="e2c488", rope_d="7a5a30",
     canvas="dcc69a", canvas_l="f0e2c0", canvas_d="a8906a",
     red="ac3824", red_l="cc5636", red_d="66190e", motif="dc8a2a", motif_l="f2c24c", motif_d="5e3416",
-    wick="c8924e", wick_l="ecc07c", wick_d="6e4a24",
-    wick2="8a5e32", wick2_l="b48046", wick2_d="4a2e14",
+    wick="d6a05c", wick_l="f4d090", wick_d="80582e",
+    wick2="a27244", wick2_l="cc9a5e", wick2_d="5c3c1e",
     fruit_r="d2302a", fruit_rl="f66c48", fruit_rd="8a1a14",
     fruit_g="84c034", fruit_gl="bce45c", fruit_gd="4a7a1c",
     bone="d6c6a2", bone_l="eee2c4", bone_d="8a7a5a",
     water="22a4a8", water_l="56ccc6", water_d="137278", water_w="b4f2ee",
     pad="5aae2c", pad_l="90d646", pad_d="2e6a18",
     pink="ee78b2", pink_l="ffb6da", pink_d="b2407a", yel="f6d44a",
-    fern="7cca36", fern_l="baee5c", fern_d="347a1c",
+    fern="88d43c", fern_l="c8f46a", fern_d="3c8422",
     glow="ffbc3a", glow_l="ffe48a", glow_d="cc7618", glow_w="fff6d2",
     iron="4a423a", iron_l="7a7064", iron_d="282220",
     wax="f4dc96", wax_d="c8a45a", soil="4a3420", soil_d="2e2014",
@@ -373,8 +373,10 @@ def p_wicker(light):
                 blk, di = ii // 3, ii % 3
                 rnd = random.Random(row * 977 + blk * 131 + (7 if light else 3))
                 tone = mix(b, l, rnd.uniform(-0.1, 0.45)) if rnd.random() > 0.15 else mix(b, d, 0.35)
-                if di == 2 or dj == 2:
-                    c = mix(d, b, 0.25)
+                if dj == 2:
+                    c = mix(d, b, 0.5)
+                elif di == 2:
+                    c = mix(d, b, 0.62)
                 elif dj == 0:
                     c = mix(tone, l, 0.35)
                 else:
@@ -643,73 +645,113 @@ def p_drape(p, V):
 
 
 def p_banner(kind):
-    """Banniere tribale rouge (image etiree sur un plan) : ourlet en haut, bordure sombre, embleme orange / jaune,
-    bas dechire en lanieres (alpha 0), deux accrocs."""
+    """Banniere tribale rouge (image etiree sur un plan) : ourlet sombre en haut, bande de chevrons orange, grand
+    embleme sur un ecu brun sombre cerne d'orange (0 : arbre-totem a tete ronde et racines ; 1 : soleil-masque a
+    rayons et oeil), frise de losanges, liseres pointilles sur les bords, bas dechire en lanieres (alpha 0), accrocs."""
     def paint(p, V):
         p.clear_all()
         w, h = p.w, p.h
         rng = random.Random(5 + kind)
+        o, y, dk = V["motif"], V["motif_l"], V["motif_d"]
         bottom = []
         for i in range(w):
-            base = h - 1 - (rng.randint(0, 5) if (i // 2) % 2 else rng.randint(5, 13))
-            bottom.append(base)
+            bottom.append(h - 1 - (rng.randint(0, 4) if (i // 2) % 2 else rng.randint(5, 12)))
         for i in range(w):
             for j in range(0, bottom[i] + 1):
-                c = V["red"]
-                if (i + j * 3) % 7 == 0:
-                    c = V["red_l"]
-                if i in (0, w - 1) or j in (0, 1):
+                c = V["red"] if (i // 2 + j // 2) % 2 else mix(V["red"], V["red_l"], 0.25)
+                if i in (0, w - 1):
                     c = V["red_d"]
-                if j == 2:
-                    c = mix(V["red"], V["red_d"], 0.5)
+                if j <= 1:
+                    c = V["red_d"]
                 if j > bottom[i] - 2:
-                    c = mix(V["red"], V["red_d"], 0.6)
-                p.put(i, j, p.jit(c, 7))
-        cx, cy = w // 2, int(h * 0.42)
-        o, y, dk = V["motif"], V["motif_l"], V["motif_d"]
+                    c = mix(V["red"], V["red_d"], 0.65)
+                p.put(i, j, p.jit(c, 6))
 
         def dot(i, j, c):
-            if p.alpha(i, j):
+            if 0 <= i < w and 0 <= j < h and p.alpha(i, j):
                 p.put(i, j, c)
-        if kind == 0:     # arbre / totem : tronc, bras recourbes, cercle
-            for j in range(cy - 7, cy + 9):
-                dot(cx, j, o)
-                dot(cx - 1, j, o)
-            for r, c in ((5, o), (4, dk)):
-                for a in range(0, 360, 12):
-                    dot(int(round(cx - 0.5 + r * math.cos(math.radians(a)))), int(round(cy - 4 + r * math.sin(math.radians(a)) * 0.9)), c)
-            for s in (-1, 1):
+        for i in range(1, w - 1):            # bande de chevrons sous l'ourlet
+            k = i % 6
+            jj = 3 + (k if k < 3 else 6 - k)
+            dot(i, jj, o)
+            dot(i, jj + 1, dk)
+        cx, cy = (w - 1) / 2, int(h * 0.44)
+        rx, ry = w * 0.36, h * 0.25
+        for j in range(h):                   # ecu brun sombre cerne d'orange
+            for i in range(w):
+                d = ((i - cx) / rx) ** 2 + ((j - cy) / ry) ** 2
+                if d <= 1.0:
+                    dot(i, j, dk if d < 0.78 else o)
+        ic = int(round(cx))
+        if kind == 0:     # arbre-totem
+            for j in range(cy - 6, cy + 7):
+                dot(ic, j, y)
+                dot(ic - 1, j, y)
+            for r_ in range(3):              # tete ronde
+                for a in range(0, 360, 20):
+                    dot(int(round(cx + 2.2 * math.cos(math.radians(a)))), int(round(cy - 7 + 2.2 * math.sin(math.radians(a)))), o)
+            dot(ic, cy - 7, y)
+            dot(ic - 1, cy - 7, y)
+            for s_ in (-1, 1):               # branches en V et racines
                 for k in range(5):
-                    dot(cx + s * (2 + k), cy + 2 - k // 2, y)
-                    dot(cx + s * (6), cy - 1 - k, o)
-            for i in range(cx - 4, cx + 4):
-                dot(i, cy + 8, o)
-            dot(cx, cy - 4, y)
-            dot(cx - 1, cy - 4, y)
-        else:             # soleil / masque : losange, rayons, oeil
-            for k in range(7):
-                for s in (-1, 1):
-                    dot(cx + s * k, cy - 7 + k, o)
-                    dot(cx + s * k, cy + 7 - k, o)
-                    dot(cx + s * (k - 1), cy - 7 + k, dk)
-            for k in range(3):
-                dot(cx - 1 + k, cy, y)
-                dot(cx, cy - 1 + k, y)
-            for s in (-1, 1):
-                for k in range(3):
-                    dot(cx + s * (8 + k // 2), cy - 4 + 4 * k, o)
-            for j in range(cy + 9, cy + 13):
-                dot(cx, j, o)
-                dot(cx - 1, j, o)
-        for j in range(3, h - 4):            # liseres verticaux orange
-            if j % 4 < 2:
-                dot(2, j, dk)
-                dot(w - 3, j, dk)
-        for _ in range(2):                   # accrocs
-            i, j = rng.randrange(3, w - 3), rng.randrange(h // 2, h - 6)
+                    dot(ic + (s_ * (k + 1) if s_ > 0 else -1 - k - 1), cy - 1 - k, o)
+                    dot(ic + (s_ * (k + 1) if s_ > 0 else -1 - k - 1), cy + 3 - k // 2, y)
+                for k in range(4):
+                    dot(ic + (s_ * (k + 1) if s_ > 0 else -1 - k - 1), cy + 6 + k // 2, o)
+        else:             # soleil-masque
+            for k in range(6):
+                for s_ in (-1, 1):
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy - 6 + k, o)
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy + 6 - k, o)
+            for k in range(4):
+                for s_ in (-1, 1):
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy - 3 + k, y)
+                    dot(ic + s_ * k - (1 if s_ < 0 else 0), cy + 3 - k, y)
+            dot(ic, cy, (30, 16, 10))
+            dot(ic - 1, cy, (30, 16, 10))
+            for a in range(0, 360, 45):      # rayons
+                for rr in (7, 8):
+                    dot(int(round(cx + rr * math.cos(math.radians(a)))), int(round(cy + rr * 1.3 * math.sin(math.radians(a)))), y)
+        jl = int(h * 0.76)                   # frise de losanges
+        for i0 in range(2, w - 3, 5):
+            for di, dj in ((1, 0), (0, 1), (2, 1), (1, 2)):
+                dot(i0 + di, jl + dj, o)
+            dot(i0 + 1, jl + 1, y)
+        for j in range(6, jl - 1):           # liseres pointilles
+            if j % 3 < 2:
+                dot(2, j, o)
+                dot(w - 3, j, o)
+        for _ in range(3):                   # accrocs
+            i, j = rng.randrange(3, w - 3), rng.randrange(h // 2, h - 8)
             p.clear(i, j)
             p.clear(i, j + 1)
-            p.put(i - 1, j, V["red_d"]) if p.alpha(i - 1, j) else None
+    return paint
+
+
+def p_bush(variant):
+    """Touffe de feuillage (plans croises) : feuilles en traits de 3-4 px orientes vers l'exterieur (dessus clair,
+    dessous sombre), silhouette en demi-ellipse posee sur le sol, jours entre les feuilles."""
+    def paint(p, V):
+        p.clear_all()
+        w, h = p.w, p.h
+        rng = random.Random(91 + variant)
+        cols = (V["fern_l"], V["fern"], V["moss_l"], V["fern"], V["moss"])
+        for _ in range(int(w * h / 4.5)):
+            i, j = rng.uniform(1, w - 1), rng.uniform(1, h - 1)
+            dx, dy = (i - w / 2) / (w / 2), (h - j) / h
+            if dx * dx + dy * dy > 0.92:
+                continue
+            c = rng.choice(cols)
+            sx = 1 if dx >= 0 else -1
+            L = rng.randint(2, 4)
+            for k in range(L):
+                ii, jj = int(i) + sx * k, int(j) - (k // 2)
+                p.put(ii, jj, p.jit(mix(c, (255, 255, 200), 0.15) if k < L - 1 else c, 6))
+                p.put(ii, jj + 1, p.jit(mix(c, V["fern_d"], 0.5), 5))
+        for i in range(w):                   # pied plus sombre et plein au centre
+            if abs(i - w / 2) < w * 0.3:
+                p.put(i, h - 1, p.jit(V["fern_d"], 5))
+                p.put(i, h - 2, p.jit(mix(V["fern"], V["fern_d"], 0.5), 5))
     return paint
 
 
@@ -818,7 +860,8 @@ MATERIALS = {
     "skull": (8, 8, p_skull), "petal": (4, 4, p_petal), "yellow": (4, 4, p_yellow),
     "cut_fern_a": (16, 36, p_fern(0)), "cut_fern_b": (16, 36, p_fern(1)), "cut_grass": (16, 16, p_grass),
     "cut_vine_a": (10, 32, p_vine(0)), "cut_vine_b": (10, 32, p_vine(1)), "cut_vine_c": (10, 20, p_vine(2)),
-    "cut_drape": (16, 12, p_drape), "cut_banner_a": (20, 40, p_banner(0)), "cut_banner_b": (20, 36, p_banner(1)),
+    "cut_drape": (16, 12, p_drape), "cut_banner_a": (24, 44, p_banner(0)), "cut_banner_b": (24, 40, p_banner(1)),
+    "cut_bush_a": (20, 16, p_bush(0)), "cut_bush_b": (20, 16, p_bush(1)),
     "cut_tarp": (56, 56, p_tarp), "cut_valance": (56, 10, p_valance), "cut_pad": (14, 14, p_pad),
     "cut_flowers": (12, 10, p_flowers),
 }
@@ -1438,6 +1481,18 @@ def grass(m, bone, name, pos, h=0.32, w=0.42, rng=None, mat="cut_grass"):
         R = _ry(yaw)
         c = np.array(pos, float) + np.array([0, h / 2 + 0.004, 0])
         out.append(m.plane(bone, "%s_%d" % (name, i), c, (w, h), mat, R))
+    return out
+
+
+def bush(m, bone, name, pos, w=0.6, h=0.45, rng=None, n=3, mats=("cut_bush_a", "cut_bush_b")):
+    """Buisson / touffe de feuillage : n plans verticaux croises (tous les 180/n deg) poses au sol en pos."""
+    rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
+    a0 = rng.uniform(0, 180)
+    out = []
+    for i in range(n):
+        R = _ry(a0 + 180.0 * i / n)
+        c = np.array(pos, float) + np.array([0, h / 2 + 0.004, 0])
+        out.append(m.plane(bone, "%s_%d" % (name, i), c, (w, h), mats[i % len(mats)], R))
     return out
 
 

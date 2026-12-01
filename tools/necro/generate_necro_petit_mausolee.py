@@ -18,8 +18,8 @@ import necrolib_f as nf  # noqa: E402
 P = nf.P
 NAME = "necro_petit_mausolee"
 REQUIRED = ("flicker_0", "flicker_1", "fx_flame_0", "fx_flame_1", "fx_mist_0", "fx_mist_1")
-EAVE = 2.3          # hauteur des murs (avant-toit)
-RISE = 0.2          # hauteur d'un gradin du toit
+EAVE = 2.6          # hauteur des murs (avant-toit)
+RISE = 0.22         # hauteur d'un gradin du toit
 ZF = 0.75           # nu de la facade
 ZB = -1.5           # arriere
 
@@ -43,46 +43,61 @@ def build():
     # ---- corps de briques, interieur noir derriere la porte, piedroits de la facade
     y0 = 0.14
     bx("corps", -1.5, y0, ZB, 1.5, EAVE, 0.25, "bricks")
-    bx("mur_g", -1.5, y0, 0.25, -0.58, EAVE, ZF, "bricks")
-    bx("mur_d", 0.58, y0, 0.25, 1.5, EAVE, ZF, "bricks")
-    bx("linteau", -0.58, 1.96, 0.25, 0.58, EAVE, ZF, "bricks")
+    bx("mur_g", -1.5, y0, 0.25, -0.56, EAVE, ZF, "bricks")
+    bx("mur_d", 0.56, y0, 0.25, 1.5, EAVE, ZF, "bricks")
+    bx("linteau", -0.56, 2.26, 0.25, 0.56, EAVE, ZF, "bricks")
     for s, nm in ((-1, "g"), (1, "d")):
-        x0, x1 = sorted((s * 0.58, s * 0.4))
-        bx("cintre_a_%s" % nm, x0, 1.62, 0.25, x1, 1.96, ZF, "bricks")
-        x0, x1 = sorted((s * 0.4, s * 0.2))
-        bx("cintre_b_%s" % nm, x0, 1.84, 0.25, x1, 1.96, ZF, "bricks")
+        for k, (xa, xb, ya) in enumerate(((0.5, 0.56, 1.72), (0.38, 0.5, 1.94), (0.2, 0.38, 2.12))):
+            x0, x1 = sorted((s * xa, s * xb))
+            bx("cintre_%d_%s" % (k, nm), x0, ya, 0.25, x1, 2.26, ZF, "bricks")
     vd = {"all": "void", "+y": None, "-y": None}
-    bx("interieur_0", -0.58, y0, 0.25, 0.58, 1.62, 0.4, vd)
-    bx("interieur_1", -0.4, 1.62, 0.25, 0.4, 1.84, 0.4, vd)
-    bx("interieur_2", -0.2, 1.84, 0.25, 0.2, 1.96, 0.4, vd)
-    # ---- chaines d'angle (pierres taillees alternees) et pilastres de la porte
+    for k, (hw, ya, yb) in enumerate(((0.56, y0, 1.72), (0.5, 1.72, 1.94), (0.38, 1.94, 2.12), (0.2, 2.12, 2.26))):
+        bx("interieur_%d" % k, -hw, ya, 0.25, hw, yb, 0.4, vd)
+    # ---- chaines d'angle (pierres taillees alternees, base et chapiteau) et pilastres a base et chapiteau
     for s, nm in ((-1, "g"), (1, "d")):
-        ys = (y0, 0.56, 0.98, 1.4, 1.84, EAVE)
+        ys = (y0, 0.62, 1.06, 1.5, 1.96, EAVE - 0.16)
         for i in range(len(ys) - 1):
             wide = i % 2 == 0
             xa, xb = sorted((s * 1.28, s * (1.62 if wide else 1.56)))
             bx("chaine_%s_%d" % (nm, i), xa, ys[i], ZF - 0.12, xb, ys[i + 1], ZF + (0.18 if wide else 0.12),
                "block" if i % 2 else "block_light")
-        ys = (y0, 0.5, 0.88, 1.26, 1.62, 2.0)
+        xa, xb = sorted((s * 1.24, s * 1.68))
+        bx("chaine_base_%s" % nm, xa, 0.0, ZF - 0.16, xb, 0.3, ZF + 0.24, "block_b")
+        bx("chaine_chapiteau_%s" % nm, xa, EAVE - 0.16, ZF - 0.16, xb, EAVE, ZF + 0.24, "block_light")
+        xa, xb = sorted((s * 0.54, s * 0.98))
+        bx("pilastre_base_%s" % nm, xa, y0, ZF, xb, 0.36, ZF + 0.24, "block_b")
+        ys = (0.36, 0.7, 1.04, 1.38, 1.6)
         for i in range(len(ys) - 1):
             xa, xb = sorted((s * 0.58, s * (0.9 if i % 2 == 0 else 0.86)))
-            bx("pilastre_%s_%d" % (nm, i), xa, ys[i], ZF, xb, ys[i + 1], ZF + (0.18 if i % 2 == 0 else 0.14),
+            bx("pilastre_%s_%d" % (nm, i), xa, ys[i], ZF, xb, ys[i + 1], ZF + (0.18 if i % 2 == 0 else 0.15),
                "block_light" if i % 2 else "block")
-    # ---- arc de claveaux au-dessus de la porte (pierres taillees en escalier)
-    arc = ((-0.78, -0.5, 1.98, 2.14), (-0.52, -0.2, 2.08, 2.24), (-0.2, 0.2, 2.12, 2.28), (0.2, 0.52, 2.08, 2.24),
-           (0.5, 0.78, 1.98, 2.14))
-    for i, (xa, xb, ya, yb) in enumerate(arc):
-        bx("claveau_%d" % i, xa, ya, ZF, xb, yb, ZF + 0.16 + 0.02 * (i % 2), "block_light" if i % 2 else "block")
+        xa, xb = sorted((s * 0.52, s * 0.96))
+        bx("pilastre_chapiteau_%s" % nm, xa, 1.6, ZF, xb, 1.72, ZF + 0.24, "block_light")
+        xa, xb = sorted((s * 0.58, s * 0.92))
+        bx("pilastre_imposte_%s" % nm, xa, 1.72, ZF, xb, 1.82, ZF + 0.12, "block")
+    # ---- arc en eventail : 9 claveaux rayonnants (tournes autour de l'axe z), cle de voute plus haute
+    import math as _m
+    for k in range(9):
+        th = (k + 0.5) * 20.0
+        key = k == 4
+        r0, r1 = 0.58, (0.96 if key else 0.86)
+        rm = (r0 + r1) / 2
+        cx, cy = rm * _m.cos(_m.radians(th)), 1.72 + rm * _m.sin(_m.radians(th))
+        zb = ZF - (0.05 if k % 2 else 0.03)
+        zf = ZF + (0.24 if key else (0.21 if k % 2 else 0.16))
+        w = 0.3 if key else 0.27
+        m.box(r, "claveau_%d" % k, cx - w / 2, cy - (r1 - r0) / 2, zb, cx + w / 2, cy + (r1 - r0) / 2, zf,
+              "block_light" if k % 2 else "block", rot=nf._rz(th - 90.0))
     # ---- grille de fer forge
     gr = m.bone("grille")
-    for i, x in enumerate((-0.44, -0.15, 0.15, 0.44)):
-        top = 1.97 if abs(x) < 0.2 else (1.85 if abs(x) < 0.4 else 1.63)
+    for i, x in enumerate((-0.44, -0.22, 0.0, 0.22, 0.44)):
+        top = 2.27 if abs(x) < 0.2 else (2.13 if abs(x) < 0.38 else (1.95 if abs(x) < 0.5 else 1.73))
         m.box(gr, "barreau_%d" % i, x - P, y0, ZF - 0.25, x + P, top, ZF - 0.2, "iron")
-    for i, y in enumerate((0.5, 0.98, 1.44)):
-        m.box(gr, "traverse_%d" % i, -0.62, y - P, ZF - 0.27, 0.62, y + P, ZF - 0.22, "iron")
-    m.box(gr, "traverse_haut", -0.44, 1.7, ZF - 0.27, 0.44, 1.7 + 2 * P, ZF - 0.22, "iron")
-    for i, x in enumerate((-0.3, 0.0, 0.3)):
-        m.box(gr, "pointe_%d" % i, x - P / 2, 0.98 + P, ZF - 0.245, x + P / 2, 1.1, ZF - 0.225, "iron")
+    for i, y in enumerate((0.5, 0.98, 1.46)):
+        m.box(gr, "traverse_%d" % i, -0.6, y - P, ZF - 0.27, 0.6, y + P, ZF - 0.22, "iron")
+    m.box(gr, "traverse_haut", -0.52, 1.86, ZF - 0.27, 0.52, 1.86 + 2 * P, ZF - 0.22, "iron")
+    for i, x in enumerate((-0.33, -0.11, 0.11, 0.33)):
+        m.box(gr, "pointe_%d" % i, x - P / 2, 0.98 + P, ZF - 0.245, x + P / 2, 1.12, ZF - 0.225, "iron")
     # ---- toit en batiere a gradins (grandes dalles), couvre-joints du pignon, faitage, croix
     steps = 5
     for k in range(steps):
@@ -97,8 +112,8 @@ def build():
     top = EAVE + RISE * steps
     bx("faitage", -0.24, top, ZB - 0.1, 0.24, top + 0.12, ZF + 0.16, "block")
     bx("croix_base", -0.16, top + 0.04, ZF - 0.02, 0.16, top + 0.24, ZF + 0.3, "block_light")
-    bx("croix_pied", -0.09, top + 0.24, ZF + 0.05, 0.09, top + 0.86, ZF + 0.23, "block_light")
-    bx("croix_bras", -0.3, top + 0.54, ZF + 0.06, 0.3, top + 0.7, ZF + 0.22, "block_light")
+    bx("croix_pied", -0.09, top + 0.24, ZF + 0.05, 0.09, top + 0.8, ZF + 0.23, "block_light")
+    bx("croix_bras", -0.28, top + 0.5, ZF + 0.06, 0.28, top + 0.65, ZF + 0.22, "block_light")
     # ---- bougies devant les angles
     bx("socle_bougie_g", -2.12, 0.0, 0.92, -1.68, 0.1, 1.36, "block")
     nf.candle(m, "bougie_g", -1.9, 0.1, 1.14, w=0.36, h=0.56, n=0, flame=0.42)
@@ -108,9 +123,9 @@ def build():
     for k, cov in ((0, 0.5), (1, 0.4), (3, 0.35)):
         nf.crust(m, m.detail, "mousse_toit_%d" % k, B["toit_%d" % k], "moss", th=P, cover=cov, rng=rng)
     nf.crust(m, m.detail, "mousse_couvre", B["couvre_g_1"], "moss", th=P, cover=0.8, rng=rng)
-    nf.vine(m, "liane_angle_g", (-1.66, EAVE + 0.1, ZF + 0.3), 1.6, "z", 1, leaves=0.5)
-    nf.vine(m, "liane_g", (-1.62, EAVE + 0.1, -0.3), 1.2, "x", -1, leaves=0.5)
-    nf.vine(m, "liane_pilastre", (0.72, 2.0, ZF + 0.2), 0.8, "z", 1, leaves=0.4)
+    nf.ivy(m, "lierre_angle_g", -1.46, EAVE + 0.06, ZF + 0.24, 0.36, 1.7, axis="z", sgn=1, off=0.04)
+    nf.ivy(m, "lierre_g", -1.5, EAVE + 0.04, -0.2, 0.5, 1.4, axis="x", sgn=-1, off=0.04)
+    nf.ivy(m, "lierre_pilastre", 0.74, 1.6, ZF + 0.24, 0.24, 0.7, axis="z", sgn=1, off=0.03, mat="cut_moss_hang")
     nf.moss_hang(m, "mousse_pend_g", -1.5, EAVE + 0.02, -0.7, 0.9, 0.7, axis="x", sgn=-1)
     nf.moss_hang(m, "mousse_pend_av", -1.0, EAVE + 0.02, ZF, 0.42, 0.55, axis="z", sgn=1)
     nf.moss_hang(m, "mousse_pend_d", 1.1, EAVE + 0.02, ZF, 0.3, 0.4, axis="z", sgn=1)

@@ -33,7 +33,7 @@ def stake(m, bone, name, ang, rad, tilt, L, w, rng):
     h = w / 2
     y0 = 0.06 + 1.6 * h * math.sin(math.radians(tilt))
     with m.prop(name):
-        m.box(bone, name, bx - h, y0, bz - h, bx + h, y0 + L * 0.72, bz + h, {"all": "beam_v", "+y": "pale", "-y": None},
+        m.box(bone, name, bx - h, y0, bz - h, bx + h, y0 + L * 0.72, bz + h, {"all": "stake", "+y": "pale", "-y": None},
               frame=fr)
         y = y0 + L * 0.72
         for k, (f, dy) in enumerate(((0.74, 0.18), (0.48, 0.15), (0.24, 0.12))):
@@ -77,15 +77,17 @@ def build():
     # --- fleur rouge au fond
     for k, a in enumerate((15, 105)):
         ar = math.radians(a)
-        m.sprite(r, "fleur_%d" % k, (0.12, 0.33, PZ - 0.62), 0.42, 0.42,
+        m.sprite(r, "fleur_%d" % k, (0.12, 0.42, PZ - 0.62), 0.6, 0.6,
                  ja.basis((math.cos(ar), 0, -math.sin(ar)), (0, 1, 0)), "cut_flower", flip=bool(k))
     # --- palmiers : grand a gauche, petit a droite
     top_g = ja.palm(m, r, "palmier_g", (-1.05, 0.0, -0.55), 1.4, lean=(0.12, 0.05), n=12, L=1.5, rng=rng, trunk_w=0.26)
     top_d = ja.palm(m, r, "palmier_d", (1.72, 0.0, -0.55), 1.0, lean=(0.1, 0.0), n=10, L=1.2, rng=rng, trunk_w=0.22)
     # --- fougeres et herbes
-    ja.fern(m, r, "fougere_g", (-1.75, 0.0, 0.3), n=6, L=1.0, W=0.38, rng=rng)
-    ja.fern(m, r, "fougere_d", (1.9, 0.0, 0.35), n=6, L=0.95, W=0.36, rng=rng)
-    ja.fern(m, r, "fougere_fond", (0.45, 0.0, -0.95), n=5, L=0.85, W=0.34, rng=rng)
+    ja.fern(m, r, "fougere_g", (-1.85, 0.0, -0.45), n=6, L=0.8, W=0.34, rng=rng)
+    ja.fern(m, r, "fougere_d", (2.05, 0.0, -0.2), n=6, L=0.75, W=0.32, rng=rng)
+    ja.fern(m, r, "fougere_fond", (0.5, 0.0, -1.15), n=5, L=0.8, W=0.32, rng=rng)
+    ja.fern(m, r, "fougere_av_g", (-1.55, 0.0, 0.85), n=4, L=0.5, W=0.26, rng=rng)
+    ja.fern(m, r, "fougere_av_d", (1.6, 0.0, 0.9), n=4, L=0.48, W=0.26, rng=rng)
     for i, (x, z) in enumerate(((-1.3, 0.8), (1.25, 0.85), (-0.2, 1.0), (0.6, 0.95), (-1.9, -0.3), (1.95, -0.6))):
         ja.grass(m, r, "herbe_%d" % i, (x, 0, z), h=0.28 + 0.06 * (i % 3), w=0.42, rng=rng)
     ja.patch(m, r, "sol_herbe_g", (-1.4, 0.3), 1.4, 1.4, y=0.035)

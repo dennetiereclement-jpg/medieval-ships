@@ -1,10 +1,11 @@
 """jungle_disque_ancien (1.37.0, groupe B) : disque ancien (case 12 de ref137/jungle.png).
 
-Grand disque de pierre debout (3 blocs de diametre) devant un mur de blocs moussus : jante segmentee en relief,
-gorge, couronne de cartouches a glyphes graves, anneau en relief, centre a croix etagee ; incrustations turquoise
-lumineuses (centre et runes de la couronne) qui pulsent (os pulse_0, cubes glow*) et scintillent (fx_glint).
-La face avant de toutes les boites du disque lit UNE image ancree au monde (decalcomanie 48 x 48 px a 16 px par
-bloc) : le disque est fait d'assises de 2 px dont les bords suivent le cercle. Palmier a droite, fougere a gauche,
+Grand disque de pierre debout (3 blocs de diametre) devant un mur de blocs moussus. Face avant CONTINUE : toutes
+les assises de 2 px du disque (bords qui suivent le cercle) lisent UNE image ancree au monde (decalcomanie 48 x 48 px
+a 16 px par bloc) : jante segmentee, gorge, cartouches a glyphes (un sur deux turquoise), anneaux, couronne
+interieure a 8 rayons et glyphes turquoise, coeur turquoise ; seule la jante est en leger relief (sans ses rangees
+extremes : aucune arete horizontale en travers). Incrustations turquoise vives (coeur, anneau, rayons, glyphes,
+10 runes) qui pulsent (os pulse_0, cubes glow*) et scintillent (fx_glint). Palmier a droite, fougere a gauche,
 herbes au pied (pas de plateforme). ~4.4 x 3.6 x 1.6 blocs. Os : pulse_0, fx_glint_0..2, fx_leaf_0.
     python3 tools/jungle/generate_jungle_disque_ancien.py
 """
@@ -21,7 +22,7 @@ NAME = "jungle_disque_ancien"
 REQUIRED = ("pulse_0", "fx_glint_0", "fx_glint_1", "fx_glint_2")
 CY = 1.52                      # centre du disque
 ZB, ZF = -0.04, -0.04 + 7 * P  # dos et face du corps du disque
-SOURCES = ({"box": ((-0.5, CY - 0.5, ZF), (0.5, CY + 0.5, ZF + P)), "r": 1.4, "k": 1.1, "c": (60, 220, 200)},)
+SOURCES = ({"box": ((-0.4, CY - 0.4, ZF), (0.4, CY + 0.4, ZF + P)), "r": 0.9, "k": 0.9, "c": (60, 220, 200)},)
 
 
 def half(rpx, dy):
@@ -42,39 +43,38 @@ def build():
         w = half(24.3, dy)
         y0 = CY - 1.5 + j * 2 * P
         m.box(r, "disque_%d" % j, -w * P, y0, ZB, w * P, y0 + 2 * P, ZF, {"all": edge, "+z": dec})
-    # ---- jante en relief (r 20..24) et anneau interieur (r 8.6..11)
-    for nm, ro, ri, dz in (("jante", 24.3, 20.0, 2 * P), ("anneau", 11.0, 8.6, P)):
-        for j in range(24):
-            dy = (j + 0.5) * 2 - 24
-            if abs(dy) >= ro:
-                continue
-            wo, wi = half(ro, dy), (half(ri, dy) if abs(dy) < ri else 0)
-            if wo - wi < 1:
-                continue
-            y0 = CY - 1.5 + j * 2 * P
-            spans = [(-wo, -wi), (wi, wo)] if wi > 0 else [(-wo, wo)]
-            for k, (a, b) in enumerate(spans):
-                m.box(r, "%s_%d_%d" % (nm, j, k), a * P, y0, ZF, b * P, y0 + 2 * P, ZF + dz, {"all": edge, "+z": dec})
-    # ---- incrustations turquoise (os pulse_0) : quartiers du centre, point central, runes de la couronne
+    # ---- jante en leger relief (r 20..24) : pas sur les rangees extremes, aucune arete horizontale en travers
+    for j in range(24):
+        dy = (j + 0.5) * 2 - 24
+        if abs(dy) >= 19.5:
+            continue
+        wo, wi = half(24.3, dy), half(20.0, dy)
+        y0 = CY - 1.5 + j * 2 * P
+        for k, (a, b) in enumerate(((-wo, -wi), (wi, wo))):
+            m.box(r, "jante_%d_%d" % (j, k), a * P, y0, ZF, b * P, y0 + 2 * P, ZF + 1.5 * P, {"all": edge, "+z": dec})
+    # ---- incrustations turquoise vives (os pulse_0) : coeur, anneau, 4 rayons, 4 glyphes en diagonale, 10 runes
     pul = m.bone("pulse_0", pivot=(0, CY, ZF))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            for k, (a0, a1, b0, b1) in enumerate(((1.5, 7.5, 1.5, 4.5), (1.5, 4.5, 4.5, 7.5), (4.5, 6.5, 4.5, 6.5))):
-                xs = sorted((sx * a0 * P, sx * a1 * P))
-                ys = sorted((CY + sy * b0 * P, CY + sy * b1 * P))
-                m.box(pul, "glow_centre_%d%d_%d" % (sx > 0, sy > 0, k), xs[0], ys[0], ZF, xs[1], ys[1], ZF + 0.5 * P,
-                      "glow_turq")
-    m.box(pul, "glow_point", -1 * P, CY - 1 * P, ZF, 1 * P, CY + 1 * P, ZF + 1.5 * P, "glow_turq_l")
+
+    def inlay(nm, x0, x1, y0, y1, dz=0.5, mat="glow_turq"):
+        m.box(pul, nm, x0 * P, CY + y0 * P, ZF, x1 * P, CY + y1 * P, ZF + dz * P, mat)
+    inlay("glow_coeur", -1, 1, -1, 1, 1.5, "glow_turq_l")
+    for k, (x0, x1, y0, y1) in enumerate(((-3, 3, 2, 3), (-3, 3, -3, -2), (-3, -2, -2, 2), (2, 3, -2, 2))):
+        inlay("glow_anneau_%d" % k, x0, x1, y0, y1, 1.0)
+    for k, (x0, x1, y0, y1) in enumerate(((-0.5, 0.5, 4, 8), (-0.5, 0.5, -8, -4), (4, 8, -0.5, 0.5), (-8, -4, -0.5, 0.5))):
+        inlay("glow_rayon_%d" % k, x0, x1, y0, y1, 1.0)
+    for k, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
+        xs, ys = sorted((sx * 4, sx * 6)), sorted((sy * 4, sy * 6))
+        inlay("glow_glyphe_%d" % k, xs[0], xs[1], ys[0], ys[1], 1.0, "glow_turq_l")
     runes = []
-    for i, a in enumerate((18, 90, 162, 234, 306)):
-        ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
-        cx, cy = 15.4 * ca, 15.4 * sa
-        x0, x1 = round(cx - 1.5), round(cx + 1.5)
-        y0, y1 = round(cy - 1), round(cy + 1)
-        m.box(pul, "glow_rune_%d" % i, x0 * P, CY + y0 * P, ZF, x1 * P, CY + y1 * P, ZF + 0.5 * P, "glow_turq_l")
+    for i in range(10):
+        ang = math.radians(18 + 36 * i)
+        cx, cy = 15.3 * math.cos(ang), 15.3 * math.sin(ang)
+        wpx = 3 if i % 2 == 0 else 2
+        x0, y0 = round(cx - wpx / 2), round(cy - 1)
+        inlay("glow_rune_%d" % i, x0, x0 + wpx, y0, y0 + 2, 0.5, "glow_turq_l" if i % 2 == 0 else "glow_turq")
         runes.append((cx * P, CY + cy * P))
     for i in range(3):
-        x, y = runes[(i * 2) % len(runes)]
+        x, y = runes[(i * 3) % len(runes)]
         m.fx("fx_glint_%d" % i, (x, y, ZF + 0.08))
     # ---- mur de blocs derriere (profil ruine), mousse et lianes
     def top(x):

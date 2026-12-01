@@ -24,10 +24,10 @@ NAME = "jungle_pont_corde"
 XA = 2.66                 # face interieure des piliers
 PX0, PX1 = 2.66, 3.48     # piliers (x) : 0.82 de large (vus de 3/4, jamais une fente entre pilier avant et arriere)
 PZ0, PZ1 = 0.62, 1.42     # piliers (|z|)
-DECK_END, SAG = 1.0, 0.36
+DECK_END, SAG = 1.0, 0.24
 DZ = 0.6                  # demi-largeur du tablier
-RAIL_Y, RAIL_SAG = 2.95, 1.18
-TH = 4 * P                # epaisseur des planches
+RAIL_Y, RAIL_SAG = 3.3, 1.38
+TH = 5 * P                # epaisseur des planches (tablier massif)
 RZ = 0.66                 # z des rampes et des suspentes
 RT = 1.25 * P             # demi-epaisseur des rampes et des suspentes (corde de 2.5 px)
 REQUIRED = ("sway_0", "sway_1", "sway_2", "sway_3", "fx_leaf_0", "fx_leaf_1")
@@ -58,7 +58,7 @@ def pillar(m, r, name, x0, x1, z0, z1, top, rng, broken=False, jit=P / 2):
     while y < top - 0.05:
         h = min(heights[k], top - y)
         j = (jit if k % 2 else 0.0) + (0.04 if k == 0 else 0.0)
-        mat = rng.choice(("block_j", "block_moss_j", "block_j", "block_moss")) if k else "block_dark_moss"
+        mat = rng.choice(("block_moss_j", "block_moss2", "block_j", "block_moss")) if k else "block_dark_moss"
         m.box(r, "%s_%d" % (name, k), x0 - j, y, z0 - j, x1 + j * 0.6, y + h, z1 + j * 0.6,
               {"all": mat, "+y": "block_top"})
         y += h
@@ -89,7 +89,7 @@ def build(seed=7, jit=P / 4, hoff=0.05):
             x0, x1 = sorted((sx * PX0, sx * PX1))
             z0, z1 = sorted((sz * PZ0, sz * PZ1))
             broken = (sx > 0 and sz < 0)
-            top = 2.4 if broken else 3.05
+            top = 2.6 if broken else 3.42
             tops[(sx, sz)] = pillar(m, r, "pilier_%s%s" % (nx, nz), x0, x1, z0, z1, top, rng, broken, jit)
     # ---- traverses de bois sous le tablier, entre les piliers ; marches de pierre aux bouts
     for sx, nx in ((-1, "g"), (1, "d")):
@@ -162,6 +162,9 @@ def build(seed=7, jit=P / 4, hoff=0.05):
             yy = (ya + yb) / 2
             m.box(r, "rampe_%s_%d" % (nz, k), xa - RT / 2, min(ya, yb) - RT, z - RT, xb + RT / 2, max(ya, yb) + RT, z + RT,
                   "rope")
+            if k % 2 == 1 and -XA + 0.45 < xa < XA - 0.55 and abs(xa - XBREAK) > 0.45:   # mailles : un noeud / 2 troncons
+                m.cbox(r, "maille_%s_%d" % (nz, k), ((xa + xb) / 2, yy, z), (2 * RT + P, 2 * RT + P, 2 * RT + P),
+                       "rope").grow_ok = True
     # bout de la rampe arriere encore noue au pilier droit casse
     m.box(r, "rampe_ar_bout", PX0 - 0.35, tops[(1, -1)] - 0.2 - P, -RZ - P, PX0 + 0.1, tops[(1, -1)] - 0.2 + P,
           -RZ + P, "rope")
@@ -200,14 +203,17 @@ def build(seed=7, jit=P / 4, hoff=0.05):
     m.box(s3, "rampe_rompue", XBREAK - P, yb_ - 0.7, -RZ - P, XBREAK + P, yb_ + P, -RZ + P, "rope")
     m.cbox(s3, "rampe_rompue_bout", (XBREAK, yb_ - 0.7, -RZ), (3 * P, 2 * P, 3 * P), "rope")
     # ---- vegetation : lianes sur les piliers, mousse, fougeres, herbes, eboulis
-    for k, (x, ztop, L, mat) in enumerate(((-3.38, 3.3, 1.6, "cut_vine_a"), (-2.8, 3.3, 1.1, "cut_vine_b"),
-                                           (2.75, 3.3, 1.3, "cut_vine_a"), (3.35, 3.3, 2.1, "cut_vine_c"))):
-        jc.vine(m, m.detail, "lierre_av_%d" % k, (x, ztop, PZ1 + 0.06 + 1.5 * P), L, "+z", 0.32, mat)
+    for k, (x, ztop, L, mat) in enumerate(((-3.38, 3.75, 2.0, "cut_vine_a"), (-3.05, 3.75, 1.2, "cut_vine_b"),
+                                           (-2.78, 3.75, 1.6, "cut_vine_c"), (2.75, 3.75, 1.5, "cut_vine_a"),
+                                           (3.05, 3.75, 2.3, "cut_vine_b"), (3.36, 3.75, 1.1, "cut_vine_c"))):
+        jc.vine(m, m.detail, "lierre_av_%d" % k, (x, ztop, PZ1 + 0.06 + 1.5 * P), L, "+z", 0.34, mat)
     for k, (x, L) in enumerate(((-3.2, 1.2), (3.25, 0.9))):
-        jc.vine(m, m.detail, "lierre_ar_%d" % k, (x, 3.3 if x < 0 else 2.4, -PZ1 - 0.06 - 1.5 * P), L, "+z", 0.3, "cut_vine_b")
+        jc.vine(m, m.detail, "lierre_ar_%d" % k, (x, 3.75 if x < 0 else 2.6, -PZ1 - 0.06 - 1.5 * P), L, "+z", 0.3, "cut_vine_b")
     for sx in (-1, 1):
-        jc.vine(m, m.detail, "lierre_int_%d" % (sx > 0), (sx * (PX0 - 1.5 * P), 3.2, PZ0 + 0.35), 1.3, "+x", 0.3,
+        jc.vine(m, m.detail, "lierre_int_%d" % (sx > 0), (sx * (PX0 - 1.5 * P), 3.6, PZ0 + 0.35), 1.6, "+x", 0.3,
                 "cut_vine_a")
+        jc.vine(m, m.detail, "lierre_ext_%d" % (sx > 0), (sx * (PX1 + 1.5 * P), 3.6, PZ0 + 0.4), 1.9, "+x", 0.32,
+                "cut_vine_b")
     jc.fern(m, r, "fougere_g", (-3.2, 0.0, 1.6), 0.75, 8, rng, 15)
     jc.fern(m, r, "fougere_g2", (-2.05, 0.0, 1.3), 0.7, 7, rng, 40)
     jc.fern(m, r, "fougere_g3", (-3.25, 0.0, -1.5), 0.8, 7, rng, 0)
@@ -220,6 +226,9 @@ def build(seed=7, jit=P / 4, hoff=0.05):
     jc.fern(m, r, "fougere_m4", (1.4, 0.0, -1.1), 0.6, 6, rng, 70)
     jc.fern(m, r, "fougere_m5", (1.1, 0.0, 1.25), 0.7, 7, rng, 12)
     jc.fern(m, r, "fougere_m6", (-1.7, 0.0, 0.9), 0.6, 6, rng, 48)
+    for k, (x, z, wd, hg) in enumerate(((-0.2, 0.9, 0.7, 0.42), (0.9, -0.6, 0.65, 0.4), (-1.0, -0.9, 0.6, 0.36),
+                                        (1.7, 0.95, 0.55, 0.34), (-2.3, 0.2, 0.55, 0.38), (2.3, -0.25, 0.55, 0.36))):
+        jc.bush(m, m.detail, "touffe_%d" % k, (x, 0.0, z), wd, hg, rng)
     for k, (x, z) in enumerate(((-1.8, 1.1), (-0.6, 1.3), (1.0, 1.25), (1.9, 0.9), (-2.4, -1.5), (2.5, -1.55),
                                 (-0.2, -1.1), (0.9, -1.2))):
         jc.grass(m, m.detail, "herbe_%d" % k, (x, 0.0, z), rng.uniform(0.2, 0.32), 0.4, rng)

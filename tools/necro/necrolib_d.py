@@ -517,6 +517,26 @@ def p_potion_d(p, V, var):
             p.put(i, j, p.jit(c, 5))
 
 
+def p_potion_nat(key):
+    """Fiole de couleur naturelle (verte, brune) : liquide opaque, reflet de verre, niveau clair en haut."""
+    cols = {"green": (rgb("4e9a3a"), rgb("8ad26a"), rgb("23501a")), "brown": (rgb("8a5a24"), rgb("c08a44"), rgb("4a2c10"))}
+
+    def paint(p, V, var):
+        b, l, d = cols[key]
+        w, h = p.w, p.h
+        for j in range(h):
+            for i in range(w):
+                c = mix(b, d, 0.45 * j / h)
+                if j < 3:
+                    c = mix(V["glass"][0], l, j / 3)
+                if i in (2, 3) and 3 < j < h - 3:
+                    c = mix(V["glass"][1], l, 0.35)
+                if i in (0, w - 1):
+                    c = mix(c, rgb("101010"), 0.35)
+                p.put(i, j, p.jit(c, 5))
+    return paint
+
+
 def p_trace(kind):
     """Traces de variante (os only_<v>_*) : sang frais, poison verdatre, givre."""
     def paint(p, V, var):
@@ -828,7 +848,7 @@ def p_sign(kind):
         elif kind == "text":
             glyphs = (["##.", "#.#", "##.", "#.#", "##."], [".##", "#..", ".#.", "#..", ".##"],
                       ["...", "##.", "#.#", "#.#", "#.#"])
-            x = 2
+            x = 6
             for g in glyphs:
                 for jj, row in enumerate(g):
                     for ii, ch in enumerate(row):
@@ -863,12 +883,12 @@ MATERIALS = {
     "cloth_long": ("cut", 12, 32, p_cloth_cut(301, 2, 0.55, 1.0, 2, (2, 3))),
     "cloth_wide": ("cut", 16, 22, p_cloth_cut(302, 2, 0.45, 1.0, 2, (2, 4))),
     "cloth_crate": ("cut", 15, 20, p_cloth_cut(303, 2, 0.62, 1.0, 1, (1, 3))),
-    "cloth_table": ("cut", 11, 15, p_cloth_cut(304, 2, 0.6, 1.0, 2, (1, 3))),
+    "cloth_table": ("cut", 11, 19, p_cloth_cut(304, 2, 0.84, 1.0, 2, (1, 3))),
     "cloth_gallows": ("cut", 11, 20, p_cloth_cut(305, 3, 0.5, 1.0, 1, (1, 3))),
     "ribbon": ("cut", 4, 20, p_cloth_cut(306, 2, 0.55, 1.0, 0, (1, 2))),
     "ribbon_b": ("cut", 5, 14, p_cloth_cut(307, 2, 0.5, 1.0, 0, (1, 2))),
     "cloth_top": ("cut", 16, 16, p_cloth_top(308)),
-    "cloth_cart": ("cut", 14, 21, p_cloth_cut(309, 3, 0.55, 1.0, 1, (1, 3), slope=2.0)),
+    "cloth_cart": ("cut", 17, 24, p_cloth_cut(309, 3, 0.45, 1.0, 2, (1, 3), slope=3.0)),
     "cloth_rag": ("cut", 8, 12, p_cloth_cut(310, 2, 0.45, 1.0, 1, (1, 3))),
     "moss_drip": ("cut", 8, 16, p_moss_cut(401)),
     "moss_drip_b": ("cut", 6, 12, p_moss_cut(402, 0.4)),
@@ -877,9 +897,9 @@ MATERIALS = {
     "grass_a": ("cut", 8, 8, p_grass_cut(501)),
     "grass_b": ("cut", 8, 6, p_grass_cut(502)),
     "grass_c": ("cut", 6, 5, p_grass_cut(503)),
-    "sign_skull": ("stretch", 33, 8, p_sign("skull")),
-    "sign_text": ("stretch", 26, 8, p_sign("text")),
-    "sign_plain": ("stretch", 23, 6, p_sign("plain")),
+    "sign_skull": ("stretch", 37, 8, p_sign("skull")),
+    "sign_text": ("stretch", 28, 8, p_sign("text")),
+    "sign_plain": ("stretch", 25, 6, p_sign("plain")),
     # tuiles 32
     "moss": ("tile", 32, 32, p_cells("moss", 2, 2, 12, 0.4, 0.4)),
     "bone": ("tile", 32, 32, p_bone),
@@ -912,6 +932,8 @@ MATERIALS = {
     "glow_rune": ("stretch", 8, 8, p_rune),
     "glow_potion": ("stretch", 16, 16, p_potion),
     "potion_d": ("stretch", 16, 16, p_potion_d),
+    "potion_verte": ("stretch", 16, 16, p_potion_nat("green")),
+    "potion_brune": ("stretch", 16, 16, p_potion_nat("brown")),
     "glass": ("stretch", 8, 8, p_glass),
     "void": ("stretch", 8, 8, p_void),
     "book_blue": ("stretch", 16, 16, p_book("blue", "cover")),
@@ -1450,24 +1472,28 @@ def rbox(m, bone, name, c, s, mat, R, c0=None, ground=False):
                  rot=None if np.allclose(R, np.eye(3)) else R, ground=ground)
 
 
-def wheel(m, bone, name, c, r, th=3 * P, rim=2.5 * P, hub=0.14, spokes=8, skip_rim=(), skip_spoke=(), R=None,
-          mat="wood", hub_mat="wood_d", cap_mat="iron", phase=0.0):
-    """Roue de charrette dans le plan x-y (face +z), centre c, rayon r (milieu de la jante) : jante octogonale
-    (segments droits alternes de 3 / 2 px d'epaisseur), 8 rayons de 1 px qui partent du moyeu (sans se toucher),
-    moyeu octogonal et chapeau d'essieu. R = inclinaison de toute la roue (autour de c). skip_* = pieces cassees."""
+def wheel(m, bone, name, c, r, th=3 * P, rim=2.5 * P, hub=0.19, spokes=8, skip_rim=(), skip_spoke=(), R=None,
+          mat="wood", hub_mat="wood_d", cap_mat="iron", phase=0.0, n_rim=12, spoke_w=1.5 * P):
+    """Roue de charrette a RAYONS dans le plan x-y (face +z), centre c, rayon r (milieu de la jante) : jante ronde de
+    n_rim segments droits (epaisseurs alternees 3 / 2 px), spokes rayons de spoke_w de large et 1 px d'epaisseur qui
+    partent du moyeu sans se toucher, moyeu octogonal (deux carres) et chapeau d'essieu. R = inclinaison de toute la
+    roue (autour de c). skip_* = pieces cassees."""
     c = np.asarray(c, float)
     R0 = (np.eye(3) if R is None else np.asarray(R, float)) @ rz(phase)
-    seg = 2 * r * math.tan(math.radians(22.5)) + rim * 0.9
+    da = 360.0 / n_rim
+    seg = 2 * r * math.tan(math.radians(da / 2)) + rim * 0.9
     out = []
-    for i in range(8):
+    for i in range(n_rim):
         if i in skip_rim:
             continue
-        a = math.radians(i * 45.0)
+        a = math.radians(i * da)
         cc = c + R0 @ np.array([r * math.cos(a), r * math.sin(a), 0])
-        t = th if i % 2 == 0 else th - 1 * P
-        out.append(rbox(m, bone, "%s_jante%d" % (name, i), cc, (seg, rim, t), mat, R0 @ rz(i * 45.0 + 90.0)))
+        t = th + (0.5, -0.25, -1.0)[i % 3] * P if n_rim % 3 == 0 else (th if i % 2 == 0 else th - 1 * P)
+        out.append(rbox(m, bone, "%s_jante%d" % (name, i), cc, (seg, rim, t), mat, R0 @ rz(i * da + 90.0)))
+    hub = max(hub, 0.19)
     hh = hub * 0.8
-    r0, r1 = hh * 0.75, r
+    r0 = max(hh - 0.022, spoke_w / (2 * math.sin(math.pi / spokes)) + 0.004)
+    r1 = r
     L = r1 - r0
     for i in range(spokes):
         if i in skip_spoke:
@@ -1475,9 +1501,7 @@ def wheel(m, bone, name, c, r, th=3 * P, rim=2.5 * P, hub=0.14, spokes=8, skip_r
         a = math.radians(i * 360.0 / spokes)
         rm = (r0 + r1) / 2
         cc = c + R0 @ np.array([rm * math.cos(a), rm * math.sin(a), 0])
-        t = th - 1.0 * P if (i * 8 // spokes) % 2 == 0 else th - 2 * P
-        out.append(rbox(m, bone, "%s_rayon%d" % (name, i), cc, (L, (1.5 if hub >= 0.17 else 1.0) * P, t), mat,
-                        R0 @ rz(i * 360.0 / spokes)))
+        out.append(rbox(m, bone, "%s_rayon%d" % (name, i), cc, (L, spoke_w, 1.0 * P), mat, R0 @ rz(i * 360.0 / spokes)))
     out.append(rbox(m, bone, "%s_moyeu" % name, c, (hub * 1.6, hub * 1.6, th + 2 * P), hub_mat, R0 @ rz(22.5)))
     out.append(rbox(m, bone, "%s_moyeu2" % name, c, (hub * 1.6, hub * 1.6, th + 0.5 * P), hub_mat, R0))
     out.append(rbox(m, bone, "%s_essieu" % name, c + R0 @ np.array([0, 0, th / 2 + 1.3125 * P]),
@@ -1614,13 +1638,14 @@ def candle(m, name, n, base, w, h, mat="wax", drips=3, pool=True, flame=1.0, see
     f = m.bone("flicker_%d" % n, pivot=(x, yw + 1.25 * P, z))
     k = flame
     y0 = yw + 1.25 * P
-    m.box(f, "glow_%s_coeur" % name, x - 1.25 * P * k, y0, z - 1.25 * P * k, x + 1.25 * P * k, y0 + 2.0 * P * k,
-          z + 1.25 * P * k, "glow_fl_0")
-    m.box(f, "glow_%s_corps" % name, x - 1.0 * P * k, y0 + 2.0 * P * k, z - 1.0 * P * k, x + 1.0 * P * k, y0 + 4.5 * P * k,
-          z + 1.0 * P * k, "glow_fl_1")
-    m.box(f, "glow_%s_pointe" % name, x - 0.5 * P * k, y0 + 4.5 * P * k, z - 0.5 * P * k, x + 0.5 * P * k, y0 + 6.5 * P * k,
+    # goutte : base large et claire, corps, pointe fine (tailles decroissantes)
+    m.box(f, "glow_%s_coeur" % name, x - 1.75 * P * k, y0, z - 1.75 * P * k, x + 1.75 * P * k, y0 + 2.5 * P * k,
+          z + 1.75 * P * k, "glow_fl_0")
+    m.box(f, "glow_%s_corps" % name, x - 1.125 * P * k, y0 + 2.5 * P * k, z - 1.125 * P * k, x + 1.125 * P * k,
+          y0 + 5.0 * P * k, z + 1.125 * P * k, "glow_fl_1")
+    m.box(f, "glow_%s_pointe" % name, x - 0.5 * P * k, y0 + 5.0 * P * k, z - 0.5 * P * k, x + 0.5 * P * k, y0 + 7.5 * P * k,
           z + 0.5 * P * k, "glow_fl_2")
-    top = y0 + 6.5 * P * k
+    top = y0 + 7.5 * P * k
     m.fx("fx_flame_%d" % n, (x, top + 0.04, z))
     return body, (x, y0 + 3 * P * k, z)
 

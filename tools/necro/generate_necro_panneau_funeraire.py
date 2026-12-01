@@ -53,9 +53,9 @@ def build():
     m.box(r, "poteau", *px(-3, 13, -3, 3, 46, 3), "wood_v")
     chapeau = m.box(r, "chapeau", *px(-3.5, 46, -3.5, 3.5, 50, 3.5), "wood_v")
     # planches (avant du poteau) et petite planche au dos
-    b1 = board(m, r, "planche_haut", -21, 12, 34, 42, 3, 6, "sign_skull", -1)
-    b2 = board(m, r, "planche_droite", -2, 24, 25, 33, 3, 6, "sign_text", 1)
-    b3 = board(m, r, "planche_basse", -19, 4, 17, 23, 3, 5.5, "sign_plain", -1)
+    b1 = board(m, r, "planche_haut", -23, 14, 34, 42, 3, 6, "sign_skull", -1)
+    b2 = board(m, r, "planche_droite", -2, 26, 25, 33, 3, 6, "sign_text", 1)
+    b3 = board(m, r, "planche_basse", -21, 4, 17, 23, 3, 5.5, "sign_plain", -1)
     board(m, r, "planche_dos", -2, 12, 42.5, 46, -6, -3, "wood_s", 1)
     # equerre de fer rivetee
     m.box(r, "equerre", *px(-2.5, 21.5, 6, 1.5, 26.5, 6.75), "iron")
@@ -64,16 +64,16 @@ def build():
     # mousse : coussins (detail) et meches pendantes (plans)
     m.box(m.detail, "mousse_chapeau", *px(-4, 49.5, -4, 4, 51, 3), "moss")
     m.box(m.detail, "mousse_chapeau_av", *px(-3, 47.5, 3, 2.5, 50.25, 4.5), "moss")
-    m.box(m.detail, "mousse_b1", *px(-1.5, 41.5, 2.5, 12.5, 43, 6.5), "moss")
-    m.box(m.detail, "mousse_b3", *px(-14.5, 22.5, 2.5, -4.5, 24, 6), "moss")
+    m.box(m.detail, "mousse_b1", *px(-1.5, 41.5, 2.5, 14.5, 43, 6.5), "moss")
+    m.box(m.detail, "mousse_b3", *px(-16.5, 22.5, 2.5, -6.5, 24, 6), "moss")
     m.box(m.detail, "mousse_b2", *px(13, 32.5, 2.5, 21.5, 34, 6.5), "moss")
     m.box(m.detail, "mousse_bloc", *px(-5, 7.5, -2, -1, 9, 4.5), "moss")
     D = lambda *a: [x / 16.0 for x in a]  # noqa: E731
     nd.moss_drip(m, "mousse_poteau", "+z", *D(-2.5, 49, 3.5, 12, 5), "moss_drip_b")
     nd.moss_drip(m, "mousse_haut", "+z", *D(0, 47, 7.0, 17, 7), "moss_drip_l")
-    nd.moss_drip(m, "mousse_basse", "+z", *D(-13.5, 24, 6.25, 17, 8), "moss_drip_l")
+    nd.moss_drip(m, "mousse_basse", "+z", *D(-15.5, 24, 6.25, 18, 8), "moss_drip_l")
     nd.moss_drip(m, "mousse_droite", "+z", *D(9.5, 26, 7.0, 15, 6), "moss_drip_l")
-    nd.moss_drip(m, "mousse_haut_g", "+z", *D(-11, 34.5, 6.75, 8, 6), "moss_drip_c")
+    nd.moss_drip(m, "mousse_haut_g", "+z", *D(-19, 34.5, 6.75, 8, 6), "moss_drip_c")
     nd.moss_drip(m, "mousse_flanc", "+x", *D(-2.5, 49, -3.75, 12, 5), "moss_drip_b")
     nd.moss_drip(m, "mousse_dos", "+z", *D(3.5, 46, -6.5, 9, 6), "moss_drip")
     # pied : touffes d'herbe, petits debris

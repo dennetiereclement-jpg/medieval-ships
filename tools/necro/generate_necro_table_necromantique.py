@@ -75,28 +75,39 @@ def build():
     cx0, cx1 = -0.62, 0.06
     m.plane(r, "chemin_dessus", "+y", cx0, TY + 0.5 * P, -TZ - 0.02, cx1, TY + 0.5 * P, TZ + 0.02, "cloth_top")
     w0 = m.bone("wave_0", pivot=((cx0 + cx1) / 2, TY + 0.5 * P, TZ + 0.035))
-    m.plane(w0, "chemin_avant", "+z", cx0, TY + 0.5 * P - 0.9, TZ + 0.035, cx1, TY + 0.5 * P, TZ + 0.035, "cloth_table")
+    m.plane(w0, "chemin_avant", "+z", cx0, 0.05, TZ + 0.035, cx1, TY + 0.5 * P, TZ + 0.035, "cloth_table")
     w1 = m.bone("wave_1", pivot=((cx0 + cx1) / 2, TY + 0.5 * P, -TZ - 0.035))
     m.plane(w1, "chemin_arriere", "+z", cx0 + 0.04, TY + 0.5 * P - 0.55, -TZ - 0.035, cx1 - 0.04, TY + 0.5 * P, -TZ - 0.035,
             "cloth_rag")
-    # objets du dessus
-    book(m, r, "livre_rouge", -1.34, -0.74, 0.16, 0.56, TY, TY + 0.12, "red")
-    book(m, r, "livre_bleu", -1.3, -0.78, 0.2, 0.52, TY + 0.12, TY + 0.235, "blue")
+    # objets du dessus : livres empiles, fiole verte (naturelle), pot brun, parchemins, livre rouge, fiole de la
+    # couleur de la variante (pulse_0), grande fiole ronde lumineuse (pulse_1)
+    book(m, r, "livre_rouge", -1.38, -0.7, 0.12, 0.6, TY, TY + 0.12, "red")
+    book(m, r, "livre_brun", -1.32, -0.78, 0.17, 0.53, TY + 0.12, TY + 0.2, "brown")
+    book(m, r, "livre_bleu", -1.36, -0.74, 0.2, 0.56, TY + 0.2, TY + 0.32, "blue")
+    b0 = bottle(m, r, None, "fiole_verte", -0.95, -0.3, 0.21, 0.4, neck=0.09, nh=0.16, liquid="potion_verte")
+    m.box(r, "pot", -0.66, TY, -0.18, -0.34, TY + 0.36, 0.12, "jar")
+    m.box(r, "pot_bord", -0.68, TY + 0.33, -0.2, -0.32, TY + 0.4, 0.14, "jar")
+    m.box(r, "pot_couvercle", -0.63, TY + 0.4, -0.15, -0.37, TY + 0.44, 0.09, "wood_d")
+    book(m, r, "livre_dos", -0.12, 0.44, -0.56, -0.2, TY, TY + 0.11, "red")
+    m.box(r, "rouleau_0", -0.42, TY + 0.02, 0.0, 0.2, TY + 0.15, 0.13, {"all": "parch", "+x": "wood_d", "-x": "wood_d"})
+    nd.rbox(m, r, "rouleau_0b", (-0.11, TY + 0.085, 0.065), (0.56, 0.12, 0.12), "parch", nd.rx(45.0))
+    m.box(r, "rouleau_1", -0.3, TY + 0.15, -0.1, 0.1, TY + 0.25, -0.0, {"all": "parch", "+x": "wood_d", "-x": "wood_d"})
+    m.box(r, "rouleau_2", -0.06, TY + 0.11, -0.4, 0.42, TY + 0.2, -0.3, {"all": "parch", "+x": "wood_d", "-x": "wood_d"})
+    m.box(r, "feuille", 0.12, TY, 0.08, 0.5, TY + 0.5 * P, 0.42, "parch")
     p0 = m.bone("pulse_0")
-    b0 = bottle(m, r, p0, "fiole_verte", -0.95, -0.28, 0.21, 0.38, neck=0.09, nh=0.16)
-    m.box(r, "pot", -0.84, TY, -0.14, -0.52, TY + 0.36, 0.16, "jar")
-    m.box(r, "pot_bord", -0.86, TY + 0.33, -0.16, -0.5, TY + 0.4, 0.18, "jar")
-    m.box(r, "pot_couvercle", -0.81, TY + 0.4, -0.11, -0.55, TY + 0.44, 0.13, "wood_d")
-    book(m, r, "livre_brun", -0.1, 0.42, -0.5, -0.16, TY, TY + 0.1, "brown")
-    m.box(r, "rouleau_0", -0.42, TY + 0.03, 0.02, 0.16, TY + 0.13, 0.12, {"all": "parch", "+x": "wood_d", "-x": "wood_d"})
-    m.box(r, "rouleau_1", -0.3, TY + 0.13, -0.08, 0.12, TY + 0.22, 0.0, {"all": "parch", "+x": "wood_d", "-x": "wood_d"})
-    m.box(r, "rouleau_2", -0.04, TY + 0.1, -0.36, 0.46, TY + 0.19, -0.27, {"all": "parch", "+x": "wood_d", "-x": "wood_d"})
-    m.box(r, "feuille", 0.1, TY, 0.08, 0.5, TY + 0.5 * P, 0.4, "parch")
-    bottle(m, r, None, "fiole_carree", 0.6, -0.28, 0.26, 0.36, neck=0.1, nh=0.15, liquid="potion_d")
+    b1 = bottle(m, r, p0, "fiole_carree", 0.4, -0.3, 0.24, 0.32, neck=0.1, nh=0.15)
     p1 = m.bone("pulse_1")
-    b1 = bottle(m, r, p1, "fiole_ronde", 1.0, -0.18, 0.46, 0.52, neck=0.13, nh=0.22, round_=True)
-    m.fx("fx_bubble_0", (-0.95, b0 + 0.04, -0.28))
-    m.fx("fx_bubble_1", (1.0, b1 + 0.04, -0.18))
+    fx_, fz = 1.02, -0.2
+    for i, (w, y0, y1) in enumerate(((0.36, 0.0, 0.06), (0.5, 0.04, 0.14), (0.6, 0.12, 0.36), (0.5, 0.34, 0.44),
+                                     (0.34, 0.42, 0.5))):
+        m.box(p1, "glow_fiole_ronde_%d" % i, fx_ - w / 2, TY + y0, fz - w / 2, fx_ + w / 2, TY + y1, fz + w / 2, "glow_potion")
+    nd.rbox(m, p1, "glow_fiole_ronde_oct", (fx_, TY + 0.24, fz), (0.52, 0.14, 0.52), "glow_potion", nd.ry(45.0))
+    top = TY + 0.5
+    m.box(r, "fiole_ronde_col", fx_ - 0.065, top - 0.5 * P, fz - 0.065, fx_ + 0.065, top + 0.2, fz + 0.065, "glass")
+    m.box(r, "fiole_ronde_collier", fx_ - 0.11, top + 0.1, fz - 0.11, fx_ + 0.11, top + 0.15, fz + 0.11, "iron")
+    m.box(r, "fiole_ronde_bouchon", fx_ - 0.08, top + 0.19, fz - 0.08, fx_ + 0.08, top + 0.3, fz + 0.08, "cork")
+    m.fx("fx_bubble_0", (0.4, b1 + 0.04, -0.3))
+    m.fx("fx_bubble_1", (fx_, top + 0.34, fz))
     # mousse au bord droit
     nd.moss_drip(m, "mousse_bord", "+z", 0.5, TY + 0.02, TZ + 0.75 * P, 0.48, 0.42, "moss_drip_l")
     nd.moss_drip(m, "mousse_pied", "+z", 1.0, TY0 - 0.02, 0.61 + 0.75 * P, 0.5, 0.26, "moss_drip")
@@ -135,8 +146,8 @@ def build():
     m.box(og, "givre_caisse", 0.44, 0.34 - 0.5 * P, 0.68, 0.7, 0.34 + 0.75 * P, 1.0, "frost")
     # collider : boite pleine simple a la hauteur du plateau
     m.collide((-TX, 0.0, -TZ, TX, TY, TZ))
-    sources = ({"box": ((-1.06, TY, -0.39), (-0.84, TY + 0.38, -0.17)), "r": 0.9, "k": 0.9},
-               {"box": ((0.77, TY, -0.41), (1.23, TY + 0.45, 0.05)), "r": 1.3, "k": 1.0})
+    sources = ({"box": ((0.28, TY, -0.42), (0.52, TY + 0.32, -0.18)), "r": 0.9, "k": 0.85},
+               {"box": ((0.72, TY, -0.5), (1.32, TY + 0.5, 0.1)), "r": 1.4, "k": 1.0})
     return m, sources
 
 

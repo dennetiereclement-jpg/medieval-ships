@@ -148,8 +148,8 @@ def build():
     sl = m.bone("sway_1", pivot=(LX, BY0, 0.0))
     lantern(m, sl)
     # --- vegetation au pied
-    ja.fern(m, r, "fougere_g", (-1.75, 0.0, 0.35), n=7, L=1.15, W=0.42, rng=rng)
-    ja.fern(m, r, "fougere_d", (1.45, 0.0, 0.25), n=7, L=1.2, W=0.42, rng=rng)
+    ja.fern(m, r, "fougere_g", (-1.8, 0.0, 0.3), n=7, L=0.85, W=0.38, rng=rng)
+    ja.fern(m, r, "fougere_d", (1.5, 0.0, 0.25), n=7, L=0.9, W=0.38, rng=rng)
     ja.fern(m, r, "fougere_c", (-0.6, 0.0, 0.45), n=4, L=0.6, W=0.28, rng=rng)
     for i, (x, z) in enumerate(((-0.95, 0.5), (0.9, 0.55), (1.9, 0.4), (-1.9, -0.2))):
         ja.grass(m, r, "herbe_%d" % i, (x, 0, z), h=0.3, w=0.4, rng=rng)
