@@ -15,7 +15,7 @@ decalage aleatoire XZ du bloc (comme l'herbe vanilla), un grand champ ne montre 
 Rendu :
   - plantes : deux plans CROISES (modele vanilla `cross`), textures transparentes 16x16 (l'herbe haute : deux moities
     16x16 d'un dessin 16x32) ; sang / impie / necrotique : chaque texel opaque (alpha 255) ou vide (alpha 0), couche
-    CUTOUT ; spectral : texels partiellement transparents (alpha 150-235, fantome), couche TRANSLUCENT ;
+    CUTOUT ; spectral : texels partiellement transparents (alpha 150-225, fantome), couche TRANSLUCENT ;
   - extremites lumineuses : texture SEPAREE `<...>_lueur.png` posee sur les MEMES plans (elements de geometrie identique
     avec "light_emission", comme le modele vanilla `cross_emissive` de l'oeil de nuit) ; ses texels ne recouvrent JAMAIS
     un texel non vide de la base (verifie ici et par le test JUnit) ; animee lentement (.mcmeta, 4 images interpolees :

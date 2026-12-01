@@ -369,19 +369,32 @@ public final class VegetationGameTest {
 		tp(server, X + 25.5, G + 1, Z + 21.5, 0, 20);
 		context.waitTicks(5);
 		server.runCommand("kill @e[type=minecraft:item]");
-		int[] broke = server.computeOnServer(srv -> {
+		// one break at a time, its drops counted (and cleared) before the next: the two plants' items never mixed up
+		int[] broke = new int[4], dropped = new int[2];
+		int[] first = server.computeOnServer(srv -> {
 			ServerWorld w = srv.getOverworld();
 			ServerPlayerEntity pl = player(srv);
 			pl.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 			pl.interactionManager.tryBreakBlock(ta.up());
+			return new int[] {w.getBlockState(ta).isAir() ? 1 : 0, w.getBlockState(ta.up()).isAir() ? 1 : 0};
+		});
+		context.waitTicks(5);
+		dropped[0] = server.computeOnServer(srv -> drops(srv.getOverworld(), ta, tallBlock.asItem()));
+		server.runCommand("kill @e[type=minecraft:item]");
+		int[] second = server.computeOnServer(srv -> {
+			ServerWorld w = srv.getOverworld();
+			ServerPlayerEntity pl = player(srv);
 			pl.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.SHEARS));
 			pl.interactionManager.tryBreakBlock(tb);
 			pl.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-			return new int[] {w.getBlockState(ta).isAir() ? 1 : 0, w.getBlockState(ta.up()).isAir() ? 1 : 0, w.getBlockState(tb).isAir() ? 1 : 0,
-					w.getBlockState(tb.up()).isAir() ? 1 : 0};
+			return new int[] {w.getBlockState(tb).isAir() ? 1 : 0, w.getBlockState(tb.up()).isAir() ? 1 : 0};
 		});
 		context.waitTicks(5);
-		int[] dropped = server.computeOnServer(srv -> new int[] {drops(srv.getOverworld(), ta, tallBlock.asItem()), drops(srv.getOverworld(), tb, tallBlock.asItem())});
+		dropped[1] = server.computeOnServer(srv -> drops(srv.getOverworld(), tb, tallBlock.asItem()));
+		broke[0] = first[0];
+		broke[1] = first[1];
+		broke[2] = second[0];
+		broke[3] = second[1];
 		check.accept(broke[0] == 1 && broke[1] == 1, "vegetation: breaking the upper half of the tall grass breaks the lower one");
 		check.accept(broke[2] == 1 && broke[3] == 1, "vegetation: breaking the lower half of the tall grass breaks the upper one");
 		check.accept(dropped[0] == 0 && dropped[1] == 1, "vegetation: the tall grass drops itself once with shears, nothing by hand (" + dropped[0] + " / " + dropped[1] + ")");
