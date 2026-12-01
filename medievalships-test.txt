@@ -1,0 +1,221 @@
+lithium installed: false
+only the scenario 'liquides' is played
+PASS [solo] liquid sang: drawn by its own render handler with its own textures
+PASS [solo] liquid corruption_impie: drawn by its own render handler with its own textures
+PASS [solo] liquid essence_necrotique: drawn by its own render handler with its own textures
+PASS [solo] liquids: their fog is in the game's fog modifiers
+PASS [solo] liquids: the three buckets are in the tab "Tools & Utilities" (3)
+PASS [solo] liquids: the three buckets are in the tab "Décorations nécromantiques" (3)
+PASS [solo] liquid sang: poured from its bucket, a source where the player looked (1)
+PASS [solo] liquid sang: the bucket is empty after pouring (minecraft:bucket)
+PASS [solo] liquid corruption_impie: poured from its bucket, a source where the player looked (1)
+PASS [solo] liquid corruption_impie: the bucket is empty after pouring (minecraft:bucket)
+PASS [solo] liquid essence_necrotique: poured from its bucket, a source where the player looked (1)
+PASS [solo] liquid essence_necrotique: the bucket is empty after pouring (minecraft:bucket)
+[solo] liquid sang basin floor: 1 source(s), 24 flowing
+PASS [solo] liquid sang: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+PASS [solo] liquid sang: does not climb (0 cells above the floor)
+PASS [solo] liquid sang: falls down the pillar (state 3, 3 = falling)
+PASS [solo] liquid sang: the cascade fills the pit below (3, corner 2)
+PASS [solo] liquid sang: the display cascade falls into its basin (3)
+PASS [solo] liquid sang: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+PASS [solo] liquid sang: falling on lava leaves it lava
+PASS [solo] liquid sang: lava falling on it leaves it in place
+PASS [solo] liquid sang: falling on water leaves it water (not replaced)
+PASS [solo] liquid sang: side by side with lava in a trench, both stay
+PASS [solo] liquid sang: the client has it
+[solo] liquid corruption_impie basin floor: 1 source(s), 24 flowing
+PASS [solo] liquid corruption_impie: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+PASS [solo] liquid corruption_impie: does not climb (0 cells above the floor)
+PASS [solo] liquid corruption_impie: falls down the pillar (state 3, 3 = falling)
+PASS [solo] liquid corruption_impie: the cascade fills the pit below (3, corner 2)
+PASS [solo] liquid corruption_impie: the display cascade falls into its basin (3)
+PASS [solo] liquid corruption_impie: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+PASS [solo] liquid corruption_impie: falling on lava leaves it lava
+PASS [solo] liquid corruption_impie: lava falling on it leaves it in place
+PASS [solo] liquid corruption_impie: falling on water leaves it water (not replaced)
+PASS [solo] liquid corruption_impie: side by side with lava in a trench, both stay
+PASS [solo] liquid corruption_impie: the client has it
+[solo] liquid essence_necrotique basin floor: 1 source(s), 24 flowing
+PASS [solo] liquid essence_necrotique: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+PASS [solo] liquid essence_necrotique: does not climb (0 cells above the floor)
+PASS [solo] liquid essence_necrotique: falls down the pillar (state 3, 3 = falling)
+PASS [solo] liquid essence_necrotique: the cascade fills the pit below (3, corner 2)
+PASS [solo] liquid essence_necrotique: the display cascade falls into its basin (3)
+PASS [solo] liquid essence_necrotique: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+PASS [solo] liquid essence_necrotique: falling on lava leaves it lava
+PASS [solo] liquid essence_necrotique: lava falling on it leaves it in place
+PASS [solo] liquid essence_necrotique: falling on water leaves it water (not replaced)
+PASS [solo] liquid essence_necrotique: side by side with lava in a trench, both stay
+PASS [solo] liquid essence_necrotique: the client has it
+PASS [solo] liquid sang: two sources make no third one by default (middle 2)
+PASS [solo] liquid sang: with infiniteSources, two sources make a third (middle 1)
+PASS [solo] liquid sang: an empty bucket picks the source up (medievalships:seau_sang)
+PASS [solo] liquid sang: the source is gone (0)
+PASS [solo] liquid corruption_impie: an empty bucket picks the source up (medievalships:seau_corruption_impie)
+PASS [solo] liquid corruption_impie: the source is gone (0)
+PASS [solo] liquid essence_necrotique: an empty bucket picks the source up (medievalships:seau_essence_necrotique)
+PASS [solo] liquid essence_necrotique: the source is gone (0)
+PASS [solo] liquid sang: without its source the flow recedes to nothing (0 source, 0 flowing left)
+PASS [solo] liquid corruption_impie: without its source the flow recedes to nothing (0 source, 0 flowing left)
+PASS [solo] liquid essence_necrotique: without its source the flow recedes to nothing (0 source, 0 flowing left)
+PASS [solo] liquid sang: no effect by default
+PASS [solo] liquid corruption_impie: poison and slowness on contact
+PASS [solo] liquid essence_necrotique: weakness on contact
+PASS [solo] liquid corruption_impie: no effect once "effects" is switched off
+PASS [solo] liquid sang: hurts once "damage" is switched on (health 14.5)
+PASS [solo] liquid essence_necrotique: puts a burning player out
+[solo] liquid corruption_impie: tick 0: y -60.200 vy 0.0000 ground true age 785 time 786 touches 487 | age 785 essence_necrotique at 12280, -62, 0 s 1.00 vy -0.0784 -> -0.0088
+[solo] liquid corruption_impie: tick 1: y -60.200 vy -0.0223 ground false age 786 time 787 touches 489 | age 786 corruption_impie at 12240, -61, 1 s 0.60 vy -0.0784 -> -0.0223
+[solo] liquid corruption_impie: tick 2: y -60.222 vy -0.0322 ground false age 787 time 788 touches 491 | age 787 corruption_impie at 12240, -61, 1 s 0.62 vy -0.1003 -> -0.0322
+[solo] liquid corruption_impie: tick 3: y -60.255 vy -0.0359 ground false age 788 time 789 touches 493 | age 788 corruption_impie at 12240, -61, 1 s 0.64 vy -0.1100 -> -0.0359
+[solo] liquid corruption_impie: tick 4: y -60.290 vy -0.0372 ground false age 789 time 790 touches 495 | age 789 corruption_impie at 12240, -61, 1 s 0.66 vy -0.1136 -> -0.0372
+[solo] liquid corruption_impie: tick 5: y -60.328 vy -0.0371 ground false age 790 time 791 touches 497 | age 790 corruption_impie at 12240, -61, 1 s 0.68 vy -0.1148 -> -0.0371
+[solo] liquid corruption_impie: tick 6: y -60.365 vy -0.0365 ground false age 791 time 792 touches 499 | age 791 corruption_impie at 12240, -61, 1 s 0.70 vy -0.1148 -> -0.0365
+[solo] liquid corruption_impie: tick 7: y -60.401 vy -0.0356 ground false age 792 time 793 touches 501 | age 792 corruption_impie at 12240, -61, 1 s 0.72 vy -0.1142 -> -0.0356
+[solo] liquid corruption_impie: tick 8: y -60.437 vy -0.0345 ground false age 793 time 794 touches 503 | age 793 corruption_impie at 12240, -61, 1 s 0.74 vy -0.1133 -> -0.0345
+[solo] liquid corruption_impie: tick 9: y -60.471 vy -0.0335 ground false age 794 time 795 touches 505 | age 794 corruption_impie at 12240, -61, 1 s 0.76 vy -0.1122 -> -0.0335
+[solo] liquid corruption_impie: tick 10: y -60.505 vy -0.0324 ground false age 795 time 796 touches 507 | age 795 corruption_impie at 12240, -61, 1 s 0.77 vy -0.1112 -> -0.0324
+[solo] liquid corruption_impie: tick 11: y -60.537 vy -0.0313 ground false age 796 time 797 touches 509 | age 796 corruption_impie at 12240, -61, 1 s 0.79 vy -0.1101 -> -0.0313
+[solo] liquid corruption_impie: tick 12: y -60.568 vy -0.0302 ground false age 797 time 798 touches 511 | age 797 corruption_impie at 12240, -61, 1 s 0.81 vy -0.1091 -> -0.0302
+[solo] liquid corruption_impie: tick 13: y -60.599 vy -0.0292 ground false age 798 time 799 touches 513 | age 798 corruption_impie at 12240, -61, 1 s 0.83 vy -0.1080 -> -0.0292
+[solo] liquid corruption_impie: tick 14: y -60.628 vy -0.0282 ground false age 799 time 800 touches 515 | age 799 corruption_impie at 12240, -61, 1 s 0.84 vy -0.1070 -> -0.0282
+[solo] liquid corruption_impie: tick 15: y -60.656 vy -0.0273 ground false age 800 time 801 touches 517 | age 800 corruption_impie at 12240, -61, 1 s 0.86 vy -0.1061 -> -0.0273
+[solo] liquid corruption_impie: tick 16: y -60.683 vy -0.0264 ground false age 801 time 802 touches 519 | age 801 corruption_impie at 12240, -61, 1 s 0.87 vy -0.1051 -> -0.0264
+[solo] liquid corruption_impie: tick 17: y -60.710 vy -0.0264 ground false age 802 time 803 touches 521 | age 802 corruption_impie at 12240, -61, 1 s 0.89 vy -0.1042 -> -0.0255
+[solo] liquid corruption_impie: tick 18: y -60.736 vy -0.0250 ground false age 803 time 804 touches 523 | age 803 corruption_impie at 12240, -61, 1 s 0.90 vy -0.1042 -> -0.0250
+[solo] liquid corruption_impie: tick 19: y -60.761 vy -0.0240 ground false age 804 time 805 touches 525 | age 804 corruption_impie at 12240, -61, 1 s 0.92 vy -0.1029 -> -0.0240
+[solo] liquid corruption_impie: 20 ticks after entering at y -60.20 the player is at y -60.76
+PASS [solo] liquid corruption_impie: a player sinks slowly (0.56 blocks in 1 s; a fall: to the bottom)
+PASS [solo] liquid corruption_impie: swims up with the jump key (-60.76 -> -59.83)
+PASS [solo] liquid sang: the client knows the camera is in it (fog and veil): SANG
+[solo] liquid sang from inside: 94.4 % of the frame in its colour
+PASS [solo] liquid sang: the view from inside is tinted by it (94.4 %)
+PASS [solo] liquid corruption_impie: the client knows the camera is in it (fog and veil): CORRUPTION_IMPIE
+[solo] liquid corruption_impie from inside: 91.5 % of the frame in its colour
+PASS [solo] liquid corruption_impie: the view from inside is tinted by it (91.5 %)
+PASS [solo] liquid essence_necrotique: the client knows the camera is in it (fog and veil): ESSENCE_NECROTIQUE
+[solo] liquid essence_necrotique from inside: 92.9 % of the frame in its colour
+PASS [solo] liquid essence_necrotique: the view from inside is tinted by it (92.9 %)
+[solo] liquid sang basin by day: 4.9 % of the frame in its colour
+PASS [solo] liquid sang: its basin is drawn in its own colour (4.9 %)
+[solo] liquid corruption_impie basin by day: 17.2 % of the frame in its colour
+PASS [solo] liquid corruption_impie: its basin is drawn in its own colour (17.2 %)
+[solo] liquid essence_necrotique basin by day: 4.3 % of the frame in its colour
+PASS [solo] liquid essence_necrotique: its basin is drawn in its own colour (4.3 %)
+PASS [solo] liquid sang: a source and its flow before the restart (1 / 112)
+PASS [solo] liquid corruption_impie: a source and its flow before the restart (1 / 112)
+PASS [solo] liquid essence_necrotique: a source and its flow before the restart (1 / 112)
+FAIL [solo-redemarrage] drawbridge: found again after the restart, converted
+PASS [solo-redemarrage] liquid sang: its source is still there after the restart
+PASS [solo-redemarrage] liquid sang: its flow is still there after the restart (112 flowing cells)
+PASS [solo-redemarrage] liquid sang: the client has it after the restart
+PASS [solo-redemarrage] liquid corruption_impie: its source is still there after the restart
+PASS [solo-redemarrage] liquid corruption_impie: its flow is still there after the restart (112 flowing cells)
+PASS [solo-redemarrage] liquid corruption_impie: the client has it after the restart
+PASS [solo-redemarrage] liquid essence_necrotique: its source is still there after the restart
+PASS [solo-redemarrage] liquid essence_necrotique: its flow is still there after the restart (112 flowing cells)
+PASS [solo-redemarrage] liquid essence_necrotique: the client has it after the restart
+PASS [dedie] liquid sang: drawn by its own render handler with its own textures
+PASS [dedie] liquid corruption_impie: drawn by its own render handler with its own textures
+PASS [dedie] liquid essence_necrotique: drawn by its own render handler with its own textures
+PASS [dedie] liquids: their fog is in the game's fog modifiers
+PASS [dedie] liquids: the three buckets are in the tab "Tools & Utilities" (3)
+PASS [dedie] liquids: the three buckets are in the tab "Décorations nécromantiques" (3)
+PASS [dedie] liquid sang: poured from its bucket, a source where the player looked (1)
+PASS [dedie] liquid sang: the bucket is empty after pouring (minecraft:bucket)
+PASS [dedie] liquid corruption_impie: poured from its bucket, a source where the player looked (1)
+PASS [dedie] liquid corruption_impie: the bucket is empty after pouring (minecraft:bucket)
+PASS [dedie] liquid essence_necrotique: poured from its bucket, a source where the player looked (1)
+PASS [dedie] liquid essence_necrotique: the bucket is empty after pouring (minecraft:bucket)
+[dedie] liquid sang basin floor: 1 source(s), 24 flowing
+PASS [dedie] liquid sang: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+PASS [dedie] liquid sang: does not climb (0 cells above the floor)
+PASS [dedie] liquid sang: falls down the pillar (state 3, 3 = falling)
+PASS [dedie] liquid sang: the cascade fills the pit below (3, corner 2)
+PASS [dedie] liquid sang: the display cascade falls into its basin (3)
+PASS [dedie] liquid sang: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+PASS [dedie] liquid sang: falling on lava leaves it lava
+PASS [dedie] liquid sang: lava falling on it leaves it in place
+PASS [dedie] liquid sang: falling on water leaves it water (not replaced)
+PASS [dedie] liquid sang: side by side with lava in a trench, both stay
+PASS [dedie] liquid sang: the client has it
+[dedie] liquid corruption_impie basin floor: 1 source(s), 24 flowing
+PASS [dedie] liquid corruption_impie: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+PASS [dedie] liquid corruption_impie: does not climb (0 cells above the floor)
+PASS [dedie] liquid corruption_impie: falls down the pillar (state 3, 3 = falling)
+PASS [dedie] liquid corruption_impie: the cascade fills the pit below (3, corner 2)
+PASS [dedie] liquid corruption_impie: the display cascade falls into its basin (3)
+PASS [dedie] liquid corruption_impie: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+PASS [dedie] liquid corruption_impie: falling on lava leaves it lava
+PASS [dedie] liquid corruption_impie: lava falling on it leaves it in place
+PASS [dedie] liquid corruption_impie: falling on water leaves it water (not replaced)
+PASS [dedie] liquid corruption_impie: side by side with lava in a trench, both stay
+PASS [dedie] liquid corruption_impie: the client has it
+[dedie] liquid essence_necrotique basin floor: 1 source(s), 24 flowing
+PASS [dedie] liquid essence_necrotique: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+PASS [dedie] liquid essence_necrotique: does not climb (0 cells above the floor)
+PASS [dedie] liquid essence_necrotique: falls down the pillar (state 3, 3 = falling)
+PASS [dedie] liquid essence_necrotique: the cascade fills the pit below (3, corner 2)
+PASS [dedie] liquid essence_necrotique: the display cascade falls into its basin (3)
+PASS [dedie] liquid essence_necrotique: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+PASS [dedie] liquid essence_necrotique: falling on lava leaves it lava
+PASS [dedie] liquid essence_necrotique: lava falling on it leaves it in place
+PASS [dedie] liquid essence_necrotique: falling on water leaves it water (not replaced)
+PASS [dedie] liquid essence_necrotique: side by side with lava in a trench, both stay
+PASS [dedie] liquid essence_necrotique: the client has it
+PASS [dedie] liquid sang: two sources make no third one by default (middle 2)
+PASS [dedie] liquid sang: with infiniteSources, two sources make a third (middle 1)
+PASS [dedie] liquid sang: an empty bucket picks the source up (medievalships:seau_sang)
+PASS [dedie] liquid sang: the source is gone (0)
+PASS [dedie] liquid corruption_impie: an empty bucket picks the source up (medievalships:seau_corruption_impie)
+PASS [dedie] liquid corruption_impie: the source is gone (0)
+PASS [dedie] liquid essence_necrotique: an empty bucket picks the source up (medievalships:seau_essence_necrotique)
+PASS [dedie] liquid essence_necrotique: the source is gone (0)
+PASS [dedie] liquid sang: without its source the flow recedes to nothing (0 source, 0 flowing left)
+PASS [dedie] liquid corruption_impie: without its source the flow recedes to nothing (0 source, 0 flowing left)
+PASS [dedie] liquid essence_necrotique: without its source the flow recedes to nothing (0 source, 0 flowing left)
+PASS [dedie] liquid sang: no effect by default
+PASS [dedie] liquid corruption_impie: poison and slowness on contact
+PASS [dedie] liquid essence_necrotique: weakness on contact
+PASS [dedie] liquid corruption_impie: no effect once "effects" is switched off
+PASS [dedie] liquid sang: hurts once "damage" is switched on (health 14.5)
+PASS [dedie] liquid essence_necrotique: puts a burning player out
+[dedie] liquid corruption_impie: tick 0: y -60.200 vy 0.0000 ground true age 779 time 798 touches 1215 | age 779 essence_necrotique at 12280, -62, 0 s 1.00 vy -0.0784 -> -0.0088
+[dedie] liquid corruption_impie: tick 1: y -60.200 vy -0.0223 ground false age 780 time 799 touches 1217 | age 780 corruption_impie at 12240, -61, 1 s 0.60 vy -0.0784 -> -0.0223
+[dedie] liquid corruption_impie: tick 2: y -60.222 vy -0.0322 ground false age 781 time 800 touches 1219 | age 781 corruption_impie at 12240, -61, 1 s 0.62 vy -0.1003 -> -0.0322
+[dedie] liquid corruption_impie: tick 3: y -60.255 vy -0.0359 ground false age 782 time 801 touches 1221 | age 782 corruption_impie at 12240, -61, 1 s 0.64 vy -0.1100 -> -0.0359
+[dedie] liquid corruption_impie: tick 4: y -60.290 vy -0.0372 ground false age 783 time 802 touches 1223 | age 783 corruption_impie at 12240, -61, 1 s 0.66 vy -0.1136 -> -0.0372
+[dedie] liquid corruption_impie: tick 5: y -60.328 vy -0.0371 ground false age 784 time 803 touches 1225 | age 784 corruption_impie at 12240, -61, 1 s 0.68 vy -0.1148 -> -0.0371
+[dedie] liquid corruption_impie: tick 6: y -60.365 vy -0.0365 ground false age 785 time 804 touches 1227 | age 785 corruption_impie at 12240, -61, 1 s 0.70 vy -0.1148 -> -0.0365
+[dedie] liquid corruption_impie: tick 7: y -60.401 vy -0.0356 ground false age 786 time 805 touches 1229 | age 786 corruption_impie at 12240, -61, 1 s 0.72 vy -0.1142 -> -0.0356
+[dedie] liquid corruption_impie: tick 8: y -60.437 vy -0.0345 ground false age 787 time 806 touches 1231 | age 787 corruption_impie at 12240, -61, 1 s 0.74 vy -0.1133 -> -0.0345
+[dedie] liquid corruption_impie: tick 9: y -60.471 vy -0.0335 ground false age 788 time 807 touches 1233 | age 788 corruption_impie at 12240, -61, 1 s 0.76 vy -0.1122 -> -0.0335
+[dedie] liquid corruption_impie: tick 10: y -60.505 vy -0.0324 ground false age 789 time 808 touches 1235 | age 789 corruption_impie at 12240, -61, 1 s 0.77 vy -0.1112 -> -0.0324
+[dedie] liquid corruption_impie: tick 11: y -60.537 vy -0.0313 ground false age 790 time 809 touches 1237 | age 790 corruption_impie at 12240, -61, 1 s 0.79 vy -0.1101 -> -0.0313
+[dedie] liquid corruption_impie: tick 12: y -60.568 vy -0.0302 ground false age 791 time 810 touches 1239 | age 791 corruption_impie at 12240, -61, 1 s 0.81 vy -0.1091 -> -0.0302
+[dedie] liquid corruption_impie: tick 13: y -60.599 vy -0.0292 ground false age 792 time 811 touches 1241 | age 792 corruption_impie at 12240, -61, 1 s 0.83 vy -0.1080 -> -0.0292
+[dedie] liquid corruption_impie: tick 14: y -60.628 vy -0.0282 ground false age 793 time 812 touches 1243 | age 793 corruption_impie at 12240, -61, 1 s 0.84 vy -0.1070 -> -0.0282
+[dedie] liquid corruption_impie: tick 15: y -60.656 vy -0.0273 ground false age 794 time 813 touches 1245 | age 794 corruption_impie at 12240, -61, 1 s 0.86 vy -0.1061 -> -0.0273
+[dedie] liquid corruption_impie: tick 16: y -60.683 vy -0.0264 ground false age 795 time 814 touches 1247 | age 795 corruption_impie at 12240, -61, 1 s 0.87 vy -0.1051 -> -0.0264
+[dedie] liquid corruption_impie: tick 17: y -60.710 vy -0.0264 ground false age 796 time 815 touches 1249 | age 796 corruption_impie at 12240, -61, 1 s 0.89 vy -0.1042 -> -0.0255
+[dedie] liquid corruption_impie: tick 18: y -60.736 vy -0.0250 ground false age 797 time 816 touches 1251 | age 797 corruption_impie at 12240, -61, 1 s 0.90 vy -0.1042 -> -0.0250
+[dedie] liquid corruption_impie: tick 19: y -60.761 vy -0.0240 ground false age 798 time 817 touches 1253 | age 798 corruption_impie at 12240, -61, 1 s 0.92 vy -0.1029 -> -0.0240
+[dedie] liquid corruption_impie: 20 ticks after entering at y -60.20 the player is at y -60.76
+PASS [dedie] liquid corruption_impie: a player sinks slowly (0.56 blocks in 1 s; a fall: to the bottom)
+PASS [dedie] liquid corruption_impie: swims up with the jump key (-60.76 -> -59.83)
+PASS [dedie] liquid sang: the client knows the camera is in it (fog and veil): SANG
+[dedie] liquid sang from inside: 95.1 % of the frame in its colour
+PASS [dedie] liquid sang: the view from inside is tinted by it (95.1 %)
+PASS [dedie] liquid corruption_impie: the client knows the camera is in it (fog and veil): CORRUPTION_IMPIE
+[dedie] liquid corruption_impie from inside: 91.5 % of the frame in its colour
+PASS [dedie] liquid corruption_impie: the view from inside is tinted by it (91.5 %)
+PASS [dedie] liquid essence_necrotique: the client knows the camera is in it (fog and veil): ESSENCE_NECROTIQUE
+[dedie] liquid essence_necrotique from inside: 92.9 % of the frame in its colour
+PASS [dedie] liquid essence_necrotique: the view from inside is tinted by it (92.9 %)
+[dedie] liquid sang basin by day: 5.2 % of the frame in its colour
+PASS [dedie] liquid sang: its basin is drawn in its own colour (5.2 %)
+[dedie] liquid corruption_impie basin by day: 17.2 % of the frame in its colour
+PASS [dedie] liquid corruption_impie: its basin is drawn in its own colour (17.2 %)
+[dedie] liquid essence_necrotique basin by day: 4.3 % of the frame in its colour
+PASS [dedie] liquid essence_necrotique: its basin is drawn in its own colour (4.3 %)
