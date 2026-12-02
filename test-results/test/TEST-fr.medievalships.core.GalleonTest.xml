@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.GalleonTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:58.103Z" hostname="runnervm3lb7s" time="0.362">
+  <properties/>
+  <testcase name="hullMatchesModelGenerator()" classname="fr.medievalships.core.GalleonTest" time="0.0"/>
+  <testcase name="stairsAreClimbable()" classname="fr.medievalships.core.GalleonTest" time="0.006"/>
+  <testcase name="rescueOntoCastleFloors()" classname="fr.medievalships.core.GalleonTest" time="0.001"/>
+  <testcase name="gunports()" classname="fr.medievalships.core.GalleonTest" time="0.0"/>
+  <testcase name="deckIsWalkableAtAnyHeading()" classname="fr.medievalships.core.GalleonTest" time="0.165"/>
+  <testcase name="boardingSpots()" classname="fr.medievalships.core.GalleonTest" time="0.038"/>
+  <testcase name="sixteenSeats()" classname="fr.medievalships.core.GalleonTest" time="0.001"/>
+  <testcase name="ferryAroundTheIslandAndBack()" classname="fr.medievalships.core.GalleonTest" time="0.106"/>
+  <testcase name="picking()" classname="fr.medievalships.core.GalleonTest" time="0.001"/>
+  <testcase name="balcony()" classname="fr.medievalships.core.GalleonTest" time="0.0"/>
+  <testcase name="routeWithTurnsStopsOnTheQuay()" classname="fr.medievalships.core.GalleonTest" time="0.037"/>
+  <testcase name="dimensions()" classname="fr.medievalships.core.GalleonTest" time="0.0"/>
+  <testcase name="fastFallThroughDeckIsCaught()" classname="fr.medievalships.core.GalleonTest" time="0.0"/>
+  <testcase name="carryVolumeCoversCastlesAndCabin()" classname="fr.medievalships.core.GalleonTest" time="0.0"/>
+  <testcase name="heavierThanTheGalley()" classname="fr.medievalships.core.GalleonTest" time="0.0"/>
+  <testcase name="cabinIsAccessible()" classname="fr.medievalships.core.GalleonTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

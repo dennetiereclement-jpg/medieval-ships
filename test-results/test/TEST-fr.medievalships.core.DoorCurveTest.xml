@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.DoorCurveTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:57.356Z" hostname="runnervm3lb7s" time="0.059">
+  <properties/>
+  <testcase name="turningBackHalfWayGoesOnFromWhereTheLeavesAreWithoutARush()" classname="fr.medievalships.core.DoorCurveTest" time="0.007"/>
+  <testcase name="openingUnlocksThenPushesThenGlidesToACushionedStop()" classname="fr.medievalships.core.DoorCurveTest" time="0.006"/>
+  <testcase name="theSecondLeafStartsLater()" classname="fr.medievalships.core.DoorCurveTest" time="0.001"/>
+  <testcase name="durationsAndShapes()" classname="fr.medievalships.core.DoorCurveTest" time="0.001"/>
+  <testcase name="closingStartsSoftlySlamsAndBouncesATinyDampedBounce()" classname="fr.medievalships.core.DoorCurveTest" time="0.008"/>
+  <testcase name="theGearsFollowTheLeaves()" classname="fr.medievalships.core.DoorCurveTest" time="0.001"/>
+  <testcase name="handlesTurnClockwiseWhileUnlocking()" classname="fr.medievalships.core.DoorCurveTest" time="0.004"/>
+  <testcase name="theRingsRattleAtTheSlamAndSettle()" classname="fr.medievalships.core.DoorCurveTest" time="0.016"/>
+  <testcase name="eventsOfTheSoundsOnTheCurve()" classname="fr.medievalships.core.DoorCurveTest" time="0.001"/>
+  <testcase name="boundsAndRest()" classname="fr.medievalships.core.DoorCurveTest" time="0.007"/>
+  <testcase name="thePushIsTheIncompleteBetaFunction()" classname="fr.medievalships.core.DoorCurveTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

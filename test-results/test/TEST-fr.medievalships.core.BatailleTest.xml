@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.BatailleTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:54.854Z" hostname="runnervm3lb7s" time="0.643">
+  <properties/>
+  <testcase name="triggeredAnimationTiming()" classname="fr.medievalships.core.BatailleTest" time="0.002"/>
+  <testcase name="idsFromTheFixedList()" classname="fr.medievalships.core.BatailleTest" time="0.212"/>
+  <testcase name="descriptorsReadWhenPresentElseRefused()" classname="fr.medievalships.core.BatailleTest" time="0.037"/>
+  <testcase name="procedureBonesFollowTheirKeyframedParents()" classname="fr.medievalships.core.BatailleTest" time="0.005"/>
+  <testcase name="clipsReadLikeTheModel()" classname="fr.medievalships.core.BatailleTest" time="0.052"/>
+  <testcase name="modelsFollowTheBoneContractWhenPresent()" classname="fr.medievalships.core.BatailleTest" time="0.195"/>
+  <testcase name="groupsSizesAndGenders()" classname="fr.medievalships.core.BatailleTest" time="0.002"/>
+  <testcase name="fallbackEnvelopeIsValid()" classname="fr.medievalships.core.BatailleTest" time="0.017"/>
+  <testcase name="colourNames()" classname="fr.medievalships.core.BatailleTest" time="0.003"/>
+  <testcase name="sameListAsTheRegistryWriterAndRegistryFiles()" classname="fr.medievalships.core.BatailleTest" time="0.028"/>
+  <testcase name="settingsSection()" classname="fr.medievalships.core.BatailleTest" time="0.028"/>
+  <testcase name="descriptorArraysAreNumbers()" classname="fr.medievalships.core.BatailleTest" time="0.052"/>
+  <testcase name="triggeredAnimationEvents()" classname="fr.medievalships.core.BatailleTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.GearSteamShipTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:01.634Z" hostname="runnervm3lb7s" time="0.232">
+  <properties/>
+  <testcase name="stairsAndLaddersLinkTheLevels()" classname="fr.medievalships.core.GearSteamShipTest" time="0.002"/>
+  <testcase name="matchesShapeGenerator()" classname="fr.medievalships.core.GearSteamShipTest" time="0.0"/>
+  <testcase name="doorsPassableAtAnyHeading()" classname="fr.medievalships.core.GearSteamShipTest" time="0.019"/>
+  <testcase name="helmAndSeats()" classname="fr.medievalships.core.GearSteamShipTest" time="0.001"/>
+  <testcase name="furniture()" classname="fr.medievalships.core.GearSteamShipTest" time="0.005"/>
+  <testcase name="boardingSpotIsOnTheWaist()" classname="fr.medievalships.core.GearSteamShipTest" time="0.001"/>
+  <testcase name="furnishedRoomsAreConnected()" classname="fr.medievalships.core.GearSteamShipTest" time="0.023"/>
+  <testcase name="doors()" classname="fr.medievalships.core.GearSteamShipTest" time="0.001"/>
+  <testcase name="model()" classname="fr.medievalships.core.GearSteamShipTest" time="0.064"/>
+  <testcase name="doorOpeningsFillTheirBoxes()" classname="fr.medievalships.core.GearSteamShipTest" time="0.002"/>
+  <testcase name="animations()" classname="fr.medievalships.core.GearSteamShipTest" time="0.105"/>
+  <testcase name="noWayOutThroughTheHull()" classname="fr.medievalships.core.GearSteamShipTest" time="0.004"/>
+  <testcase name="decksAndRooms()" classname="fr.medievalships.core.GearSteamShipTest" time="0.002"/>
+  <testcase name="gangplank()" classname="fr.medievalships.core.GearSteamShipTest" time="0.001"/>
+  <testcase name="dimensionsAndRegistration()" classname="fr.medievalships.core.GearSteamShipTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

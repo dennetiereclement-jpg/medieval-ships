@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.bridge.LeafGeometryTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:39.585Z" hostname="runnervm3lb7s" time="0.003">
+  <properties/>
+  <testcase name="closedBoxesAreTheBlocksAndRaisedOnesStandUp()" classname="fr.medievalships.core.bridge.LeafGeometryTest" time="0.002"/>
+  <testcase name="collectOnlyNearTheQuery()" classname="fr.medievalships.core.bridge.LeafGeometryTest" time="0.0"/>
+  <testcase name="frameAxesAndRoundTrip()" classname="fr.medievalships.core.bridge.LeafGeometryTest" time="0.0"/>
+  <testcase name="raisingLiftsTheFreeEnd()" classname="fr.medievalships.core.bridge.LeafGeometryTest" time="0.0"/>
+  <testcase name="undersideOverTheChannel()" classname="fr.medievalships.core.bridge.LeafGeometryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

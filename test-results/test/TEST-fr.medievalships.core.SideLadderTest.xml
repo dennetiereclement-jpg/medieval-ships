@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.SideLadderTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:05.532Z" hostname="runnervm3lb7s" time="30.532">
+  <properties/>
+  <testcase name="laddersKeepClearOfGunportsGangplankAndBoats()" classname="fr.medievalships.core.SideLadderTest" time="0.001"/>
+  <testcase name="laddersLieOnTheHullNeverThroughItAndHangFromABulwarkOverADeck()" classname="fr.medievalships.core.SideLadderTest" time="30.496"/>
+  <testcase name="climbingZoneTakesTheSwimmerAndTheClimberButNotTheDeck()" classname="fr.medievalships.core.SideLadderTest" time="0.003"/>
+  <testcase name="everyWaterShipHasLaddersOnBothSidesAndNoOtherHas()" classname="fr.medievalships.core.SideLadderTest" time="0.003"/>
+  <testcase name="meshIsBakedAroundTheLadders()" classname="fr.medievalships.core.SideLadderTest" time="0.017"/>
+  <testcase name="tableMatchesTheSpotsAndTheMeasuredProfiles()" classname="fr.medievalships.core.SideLadderTest" time="0.007"/>
+  <testcase name="collisionSlabCoversTheLadderAndStaysOutboard()" classname="fr.medievalships.core.SideLadderTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

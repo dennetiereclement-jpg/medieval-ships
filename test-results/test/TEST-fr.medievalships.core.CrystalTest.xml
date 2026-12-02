@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.CrystalTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:56.509Z" hostname="runnervm3lb7s" time="0.267">
+  <properties/>
+  <testcase name="stairsAndLadder()" classname="fr.medievalships.core.CrystalTest" time="0.002"/>
+  <testcase name="doorsCloseTheRooms()" classname="fr.medievalships.core.CrystalTest" time="0.0"/>
+  <testcase name="seatsAndHelm()" classname="fr.medievalships.core.CrystalTest" time="0.002"/>
+  <testcase name="probesCoverTheWholeAirship()" classname="fr.medievalships.core.CrystalTest" time="0.0"/>
+  <testcase name="roomsAreConnected()" classname="fr.medievalships.core.CrystalTest" time="0.021"/>
+  <testcase name="gridFile()" classname="fr.medievalships.core.CrystalTest" time="0.007"/>
+  <testcase name="dimensions()" classname="fr.medievalships.core.CrystalTest" time="0.001"/>
+  <testcase name="matchesModelGenerator()" classname="fr.medievalships.core.CrystalTest" time="0.001"/>
+  <testcase name="noWayOut()" classname="fr.medievalships.core.CrystalTest" time="0.009"/>
+  <testcase name="modelWithinEnvelope()" classname="fr.medievalships.core.CrystalTest" time="0.196"/>
+  <testcase name="decksAndRooms()" classname="fr.medievalships.core.CrystalTest" time="0.002"/>
+  <testcase name="windows()" classname="fr.medievalships.core.CrystalTest" time="0.007"/>
+  <testcase name="fliesSlowlyAndMajestically()" classname="fr.medievalships.core.CrystalTest" time="0.008"/>
+  <testcase name="turnsSlowlyButSteers()" classname="fr.medievalships.core.CrystalTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

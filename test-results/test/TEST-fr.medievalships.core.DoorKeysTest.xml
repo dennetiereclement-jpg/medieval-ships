@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.DoorKeysTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:57.417Z" hostname="runnervm3lb7s" time="0.019">
+  <properties/>
+  <testcase name="locksAreRandomHexadecimalIdentifiers()" classname="fr.medievalships.core.DoorKeysTest" time="0.009"/>
+  <testcase name="unknownWordsAreNotAccesses()" classname="fr.medievalships.core.DoorKeysTest" time="0.001"/>
+  <testcase name="theGesturesWithAKeyInHand()" classname="fr.medievalships.core.DoorKeysTest" time="0.001"/>
+  <testcase name="aKeyOpensTheOneDoorItWasBoundTo()" classname="fr.medievalships.core.DoorKeysTest" time="0.003"/>
+  <testcase name="theMasterKeyOpensEverythingForAnAdministratorOnly()" classname="fr.medievalships.core.DoorKeysTest" time="0.001"/>
+  <testcase name="theMessageOfAKeyBoundElsewhere()" classname="fr.medievalships.core.DoorKeysTest" time="0.0"/>
+  <testcase name="theKeyAccess()" classname="fr.medievalships.core.DoorKeysTest" time="0.0"/>
+  <testcase name="eachDoorHasItsOwnLock()" classname="fr.medievalships.core.DoorKeysTest" time="0.0"/>
+  <testcase name="aKeyOf132IsBoundToTheFirstDoorItOpens()" classname="fr.medievalships.core.DoorKeysTest" time="0.0"/>
+  <testcase name="theAutomaticClosingOfOneMinuteAndThe131Doors()" classname="fr.medievalships.core.DoorKeysTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

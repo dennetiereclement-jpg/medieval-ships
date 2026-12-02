@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.CorsairTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:56.247Z" hostname="runnervm3lb7s" time="0.262">
+  <properties/>
+  <testcase name="matchesShapeGenerator()" classname="fr.medievalships.core.CorsairTest" time="0.001"/>
+  <testcase name="clickingTheDeckDoesNotBoardAgain()" classname="fr.medievalships.core.CorsairTest" time="0.001"/>
+  <testcase name="doorsCloseTheRooms()" classname="fr.medievalships.core.CorsairTest" time="0.002"/>
+  <testcase name="helmAndSeats()" classname="fr.medievalships.core.CorsairTest" time="0.003"/>
+  <testcase name="model()" classname="fr.medievalships.core.CorsairTest" time="0.095"/>
+  <testcase name="animations()" classname="fr.medievalships.core.CorsairTest" time="0.147"/>
+  <testcase name="decksAndRooms()" classname="fr.medievalships.core.CorsairTest" time="0.007"/>
+  <testcase name="boardingSpotIsOnTheMainDeck()" classname="fr.medievalships.core.CorsairTest" time="0.001"/>
+  <testcase name="stairsLinkTheLevels()" classname="fr.medievalships.core.CorsairTest" time="0.001"/>
+  <testcase name="hearthFire()" classname="fr.medievalships.core.CorsairTest" time="0.0"/>
+  <testcase name="dimensionsAndRegistration()" classname="fr.medievalships.core.CorsairTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

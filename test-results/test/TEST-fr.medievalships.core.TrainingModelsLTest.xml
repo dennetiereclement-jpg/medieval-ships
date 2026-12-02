@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.TrainingModelsLTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:36.182Z" hostname="runnervm3lb7s" time="0.023">
+  <properties/>
+  <testcase name="shieldModelDummiesHoldSwordsAndShieldsStallBannersPillars()" classname="fr.medievalships.core.TrainingModelsLTest" time="0.011"/>
+  <testcase name="shieldFencesEntranceWalkableYardDummiesAndRacks()" classname="fr.medievalships.core.TrainingModelsLTest" time="0.002"/>
+  <testcase name="tatamiModelFloorStallBannersLanternsWeapons()" classname="fr.medievalships.core.TrainingModelsLTest" time="0.007"/>
+  <testcase name="tatamiFencesEntranceWalkableYardAndSolidFurniture()" classname="fr.medievalships.core.TrainingModelsLTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

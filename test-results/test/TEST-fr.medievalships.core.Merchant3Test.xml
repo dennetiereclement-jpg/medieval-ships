@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.Merchant3Test" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:03.220Z" hostname="runnervm3lb7s" time="0.012">
+  <properties/>
+  <testcase name="geometryToScaleCollidersInsideAndRoomForAMerchant()" classname="fr.medievalships.core.Merchant3Test" time="0.001"/>
+  <testcase name="modelsLoadStaticWithAtMostARareParticle()" classname="fr.medievalships.core.Merchant3Test" time="0.009"/>
+  <testcase name="twoMerchantTentsLoadInTheTentsTab()" classname="fr.medievalships.core.Merchant3Test" time="0.0"/>
+  <testcase name="namesAndItemFiles()" classname="fr.medievalships.core.Merchant3Test" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

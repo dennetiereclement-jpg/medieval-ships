@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.HullContactTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:02.374Z" hostname="runnervm3lb7s" time="0.2">
+  <properties/>
+  <testcase name="cutsBackAHairlineOverlapOnly()" classname="fr.medievalships.core.HullContactTest" time="0.001"/>
+  <testcase name="standingOnTheQuarterdeckWhileItClimbs()" classname="fr.medievalships.core.HullContactTest" time="0.003"/>
+  <testcase name="theTowerShaftHoldsAPlayerPushingAgainstItWhileTheLeviathanTurns()" classname="fr.medievalships.core.HullContactTest" time="0.196"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

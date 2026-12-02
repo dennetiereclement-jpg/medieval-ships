@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.JungleTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:02.598Z" hostname="runnervm3lb7s" time="0.043">
+  <properties/>
+  <testcase name="modelsFollowTheBoneContractWhenPresent()" classname="fr.medievalships.core.JungleTest" time="0.031"/>
+  <testcase name="groupsSizesAndGenders()" classname="fr.medievalships.core.JungleTest" time="0.0"/>
+  <testcase name="fallbackEnvelopeIsValid()" classname="fr.medievalships.core.JungleTest" time="0.0"/>
+  <testcase name="laddersReadAndTurnedLikeTheColliders()" classname="fr.medievalships.core.JungleTest" time="0.001"/>
+  <testcase name="twentyIdsFromTheFixedList()" classname="fr.medievalships.core.JungleTest" time="0.002"/>
+  <testcase name="sameListAsTheRegistryWriterAndRegistryFiles()" classname="fr.medievalships.core.JungleTest" time="0.003"/>
+  <testcase name="settingsSection()" classname="fr.medievalships.core.JungleTest" time="0.0"/>
+  <testcase name="descriptorArraysAreNumbers()" classname="fr.medievalships.core.JungleTest" time="0.0"/>
+  <testcase name="descriptorsReadWhenPresent()" classname="fr.medievalships.core.JungleTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.CoreTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:55.695Z" hostname="runnervm3lb7s" time="0.549">
+  <properties/>
+  <testcase name="wallsHaveNoPlayerSizedGaps()" classname="fr.medievalships.core.CoreTest" time="0.025"/>
+  <testcase name="turningSlowsTheShip()" classname="fr.medievalships.core.CoreTest" time="0.0"/>
+  <testcase name="moverStopsAtTheCoastAndCanBackOff()" classname="fr.medievalships.core.CoreTest" time="0.002"/>
+  <testcase name="hullIsSolidBelowTheDeck()" classname="fr.medievalships.core.CoreTest" time="0.196"/>
+  <testcase name="deckIsWalkableAtAnyHeading()" classname="fr.medievalships.core.CoreTest" time="0.209"/>
+  <testcase name="otherHullIsAnObstacle()" classname="fr.medievalships.core.CoreTest" time="0.002"/>
+  <testcase name="seatsAndPicking()" classname="fr.medievalships.core.CoreTest" time="0.001"/>
+  <testcase name="galleyGeometryUnchanged()" classname="fr.medievalships.core.CoreTest" time="0.055"/>
+  <testcase name="nextIndexModes()" classname="fr.medievalships.core.CoreTest" time="0.0"/>
+  <testcase name="ferryGoesAroundTheIslandAndComesBack()" classname="fr.medievalships.core.CoreTest" time="0.037"/>
+  <testcase name="poseRoundTripAndForward()" classname="fr.medievalships.core.CoreTest" time="0.0"/>
+  <testcase name="carryVolume()" classname="fr.medievalships.core.CoreTest" time="0.0"/>
+  <testcase name="routeWithWaypointsAndTurns()" classname="fr.medievalships.core.CoreTest" time="0.01"/>
+  <testcase name="hullProfileMatchesModelGenerator()" classname="fr.medievalships.core.CoreTest" time="0.0"/>
+  <testcase name="moverEscapesWhenSpawnedInsideTerrain()" classname="fr.medievalships.core.CoreTest" time="0.002"/>
+  <testcase name="farQueryReturnsNothing()" classname="fr.medievalships.core.CoreTest" time="0.001"/>
+  <testcase name="physicsInertia()" classname="fr.medievalships.core.CoreTest" time="0.0"/>
+  <testcase name="hullBoxesStayInsideTheHullBottom()" classname="fr.medievalships.core.CoreTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

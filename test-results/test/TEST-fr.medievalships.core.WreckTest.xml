@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.WreckTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:25:37.254Z" hostname="runnervm3lb7s" time="2.322">
+  <properties/>
+  <testcase name="descriptorsOfTheGeneratedShips()" classname="fr.medievalships.core.WreckTest" time="0.169"/>
+  <testcase name="registryFilesAndNames()" classname="fr.medievalships.core.WreckTest" time="0.012"/>
+  <testcase name="idsFromTheFixedList()" classname="fr.medievalships.core.WreckTest" time="0.006"/>
+  <testcase name="everyShipOfTheModHasItsWrecks()" classname="fr.medievalships.core.WreckTest" time="0.001"/>
+  <testcase name="pilotsAreGenerated()" classname="fr.medievalships.core.WreckTest" time="0.001"/>
+  <testcase name="texturesComputedLikeThePythonTools()" classname="fr.medievalships.core.WreckTest" time="0.105"/>
+  <testcase name="poseLikeTheRenderer()" classname="fr.medievalships.core.WreckTest" time="0.0"/>
+  <testcase name="settingsClamped()" classname="fr.medievalships.core.WreckTest" time="0.001"/>
+  <testcase name="patchesFitTheShipsAndLoad()" classname="fr.medievalships.core.WreckTest" time="2.023"/>
+  <testcase name="variantBones()" classname="fr.medievalships.core.WreckTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

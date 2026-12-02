@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.DecorationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-02T21:24:56.814Z" hostname="runnervm3lb7s" time="0.512">
+  <properties/>
+  <testcase name="lightOfTheLanterns()" classname="fr.medievalships.core.DecorationTest" time="0.001"/>
+  <testcase name="namesAndItemFiles()" classname="fr.medievalships.core.DecorationTest" time="0.002"/>
+  <testcase name="modelsLoadStaticAndLight()" classname="fr.medievalships.core.DecorationTest" time="0.503"/>
+  <testcase name="frenchGenderAndNumber()" classname="fr.medievalships.core.DecorationTest" time="0.001"/>
+  <testcase name="onlyThePostsCollideAsThinBoxes()" classname="fr.medievalships.core.DecorationTest" time="0.001"/>
+  <testcase name="eightDecorationsInTheirOwnTab()" classname="fr.medievalships.core.DecorationTest" time="0.001"/>
+  <testcase name="theWayBetweenThePostsIsFree()" classname="fr.medievalships.core.DecorationTest" time="0.0"/>
+  <testcase name="smallStreetPropsOnTheGround()" classname="fr.medievalships.core.DecorationTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
