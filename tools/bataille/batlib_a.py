@@ -23,11 +23,18 @@ le joueur), +x = droite vue de face. Materiaux "tuile" (64 px) plaques a 16 px p
 sur la face (option sub = sous-rectangle, flip = miroir).
 
 COULEURS (section B du brief) : rouge, bleu, vert, beige, noir, blanc. L'atlas textures/entity/bataille_a_<couleur>.png
-a la MEME disposition pour les six ; seuls les materiaux de TISSU (toiles, banniere, rubans, nappe de carte) changent :
+a la MEME disposition pour les six ; seuls les materiaux de TISSU (toiles, banniere, rubans) changent (la nappe de la
+table de carte est un parchemin creme fixe ; les faces INTERIEURES des toiles -- doublures, parois et fonds vus du
+dedans, _inner -- sont plafonnees en luminance, si bien que l'interieur des tentes claires reste dans l'ombre ; les
+parois et fonds ont une jumelle *_out de la couleur posee 0,03 bloc a l'exterieur, meme decoupe) :
 chaque peintre de tissu lit la palette F de la couleur en cours (F["base"/"light"/"dark"/"dd"] = teinte de la
 couleur, F["sec*"] = toile secondaire blanc sale (beige sur « blanc »), F["x*"] = croix du camp de soins (rouge, blanche
 sur « rouge »), F["e*"] = embleme d'epees croisees (or / creme, or fonce sur « beige » et « blanc »)). Les decoupes
 (alpha 0) sont tirees avec la MEME graine pour les six couleurs : memes trous partout.
+
+FLAMMES : plans croises glow_cut_* (images cut_flame / cut_flames : langues effilees, bord orange fonce, coeur jaune)
+dans des os flicker_<n> pivotes au pied ; un feu a une flamme principale et deux langues isolees de hauteurs
+differentes, chacune son os (chaque os flicker_<n> a sa propre phase). Les vitres de lanterne portent une langue peinte.
 
 DECOUPES : les materiaux cut_* (toiles dechirees, banniere, herbes, plaques de sol irregulieres) ont des texels alpha
 0 ; tout cube qui en porte s'appelle cut_* (prefixe automatique, regle de DA.is_cut). Les PLANS (epaisseur 0, une
@@ -541,15 +548,63 @@ def p_wax(p):
 
 
 def p_glow_lantern(p):
-    """Vitre de lanterne allumee : verre orange, coeur clair, montants sombres."""
+    """Vitre de lanterne allumee : verre ambre sombre sur les bords, langue de flamme peinte au milieu (bord orange
+    fonce, orange, coeur jaune, pied blanc chaud), montants sombres en haut et en bas."""
     w, h = p.w, p.h
     for j in range(h):
         for i in range(w):
-            d = math.hypot((i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h * 0.55) / (h / 2))
-            p.put(i, j, p.jit(mix(V["gw"], V["g"], min(1, d * 1.05)), 5))
+            d = math.hypot((i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h * 0.6) / (h / 2))
+            p.put(i, j, p.jit(mix(mix(V["g"], V["gd"], 0.35), mix(V["gd"], (90, 40, 12), 0.5), min(1, d)), 4))
+    _flame(p, ((w / 2.0, w * 0.27, h * 0.72, 0.15),), bottom=h - 3, clear=False)
     for i in range(w):
-        p.put(i, 0, V["gd"])
-        p.put(i, h - 1, V["gd"])
+        p.put(i, 0, mix(V["gd"], (60, 30, 10), 0.6))
+        p.put(i, h - 1, mix(V["gd"], (60, 30, 10), 0.6))
+
+
+def _flame(p, tongues, bottom=None, clear=True):
+    """Langues de flamme effilees (cut-out) : tongues = [(cx, demi-largeur, hauteur, penchant)] en px, pied sur la
+    rangee bottom. Couches : bord orange fonce, orange, coeur jaune, pied blanc chaud ; pointes plus sombres."""
+    w, h = p.w, p.h
+    bottom = h - 1 if bottom is None else bottom
+    rim = mix(V["gd"], (150, 44, 12), 0.45)
+    cols = (rim, V["gd"], V["g"], V["gl"], V["gw"])
+    if clear:
+        p.clear_all(rim)
+    for j in range(h):
+        for i in range(w):
+            best = -1
+            for k, (cx, bw, ht, lean) in enumerate(tongues):
+                t = (bottom + 0.5 - (j + 0.5)) / ht
+                if t < -0.05 or t > 1.0:
+                    continue
+                t = max(0.0, t)
+                hw = bw * (1 - t) ** 0.85 * min(1.0, (t + 0.18) / 0.34) ** 0.55
+                xc = cx + lean * bw * t ** 1.6 + 0.45 * math.sin(t * 5.0 + k * 1.7) * t
+                dx = abs(i + 0.5 - xc)
+                if dx > hw + 0.15:
+                    continue
+                q = 1 - dx / max(hw, 0.3)
+                lev = 0 if q < 0.3 else (1 if q < 0.5 else (2 if q < 0.72 else 3))
+                if lev == 3 and t < 0.32 and q > 0.82:
+                    lev = 4
+                if t > 0.62:
+                    lev = max(0, lev - 1)
+                if t > 0.85:
+                    lev = 0
+                best = max(best, lev)
+            if best >= 0:
+                p.put(i, j, p.jit(cols[best], 3))
+
+
+def p_cut_flame(p):
+    """Une langue de flamme (bougies, petites flammes du feu)."""
+    _flame(p, ((p.w / 2.0, p.w * 0.42, p.h - 0.5, 0.25),))
+
+
+def p_cut_flames(p):
+    """Flamme du feu de camp : grande langue centrale et deux langues laterales plus basses, penchees."""
+    w, h = p.w, p.h
+    _flame(p, ((w * 0.5, w * 0.3, h - 0.5, 0.1), (w * 0.24, w * 0.19, h * 0.62, -0.7), (w * 0.77, w * 0.2, h * 0.7, 0.6)))
 
 
 def p_glow_flame(p):
@@ -574,6 +629,15 @@ def p_glow_ember(p):
 
 
 # ---------------------------------------------------------------- tissus decoupes (alpha 0 / 255)
+def _inner(c, lmax=46.0, warm=(34, 25, 20), k=0.3):
+    """Teinte d'une face INTERIEURE de toile (dans l'ombre) : la luminance est plafonnee a lmax (les tissus clairs
+    -- beige, blanc -- s'assombrissent fortement, les sombres a peine), puis melangee a une ombre chaude."""
+    lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+    f = min(1.0, lmax / max(lum, 1.0))
+    d = tuple(int(v * f) for v in c)
+    return mix(d, warm, k)
+
+
 def _ragged_cloth(p, base, light, dark, holes=3, teeth=(3, 9), strips=False, folds=0.45, seed_top=0, sag=0, seed=None,
                   big=0, top_teeth=0, stain=None, nstain=0):
     """Toile dechiree : haut droit (ou affaisse de sag), bas en dents irregulieres (ou longues lanieres), trous ourles
@@ -653,35 +717,42 @@ def _cross(p, cx, cy, arm, th, c, cl, cd, ragged=0.0, pattee=False):
 
 
 def _swords(p, cx, cy, s):
-    """Embleme d'epees croisees (lames creme sur 2 px, gardes et pommeaux or) ; s = demi-taille en px. Pointes en
-    haut, gardes en bas. Ne peint que sur le tissu (les trous restent des trous)."""
-    cloth = p
+    """Embleme d'epees croisees, pointes en haut : lames de 3 px (fil clair, plat, ombre), garde perpendiculaire de 5 px
+    sur 2 rangs, fusee, pommeau 2 x 2 ; contour de 1 px dans le sombre du tissu. s = demi-portee de la lame
+    (px), centre du croisement (cx, cy). Ne peint que sur le tissu (les trous restent des trous)."""
+    px = {}
 
-    class _Q:
-        @staticmethod
-        def put(i, j, c):
-            if cloth.alpha(i, j):
-                cloth.put(i, j, c)
-
-        jit = staticmethod(cloth.jit)
-    p = _Q
-    for sgn in (1, -1):
-        # lame : de la pointe (haut, cote -sgn) jusqu'a la garde
-        for t in range(-s, s - 1):
-            i, j = cx + sgn * t, cy + t
-            p.put(i, j, p.jit(F["e_l"] if t < 0 else F["e"], 3))
-            p.put(i - sgn, j, p.jit(F["e"] if t < 0 else F["e_d"], 3))
-        gx, gy = cx + sgn * (s - 1), cy + (s - 1)
-        # garde perpendiculaire (5 px, 2 rangs)
+    def put(i, j, c, z):
+        if not p.alpha(i, j):
+            return
+        if (i, j) not in px or px[(i, j)][1] <= z:
+            px[(i, j)] = (c, z)
+    grip = mix(F["eh_d"], (40, 24, 12), 0.55)
+    for n, sgn in enumerate((1, -1)):
+        z = 2 * n                    # la seconde epee passe devant la premiere
+        x0, y0 = cx - sgn * s, cy - s          # pointe (haut)
+        for t in range(0, 2 * s + 1):
+            i, j = x0 + sgn * t, y0 + t
+            put(i, j, F["e_l"] if t < s else F["e"], z)
+            if t:
+                put(i - sgn, j, F["e"], z)
+                put(i, j - 1, F["e_d"], z)
+        gx, gy = x0 + sgn * (2 * s + 1), y0 + 2 * s + 1          # centre de la garde
         for d in range(-2, 3):
-            p.put(gx - sgn * d, gy + d, p.jit(F["eh"], 3))
-            if abs(d) < 2:
-                p.put(gx - sgn * d + sgn, gy + d, p.jit(F["eh_d"], 3))
-        # fusee et pommeau
-        for d in (1, 2):
-            p.put(gx + sgn * d, gy + d, p.jit(F["eh_d"], 3))
-        for di, dj in ((3, 3), (4, 3), (3, 4), (4, 4)):
-            p.put(gx + sgn * di, gy + dj, p.jit(F["eh"] if di == 3 and dj == 3 else F["eh_d"], 3))
+            put(gx - sgn * d, gy + d, F["eh"], z + 1)
+            put(gx - sgn * d + sgn, gy + d, F["eh_d"], z + 1)
+        put(gx + sgn, gy + 1, grip, z + 1)
+        put(gx + 2 * sgn, gy + 1, mix(grip, (20, 12, 6), 0.4), z + 1)
+        for di, dj in ((2, 2), (3, 2), (2, 3), (3, 3)):
+            put(gx + sgn * di, gy + dj, F["eh"] if (di, dj) == (2, 2) else F["eh_d"], z + 1)
+    edge = mix(F["dd"], (10, 6, 4), 0.4)
+    for (i, j) in list(px):
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (i + di, j + dj)
+            if q not in px and p.alpha(*q):
+                p.put(q[0], q[1], edge)
+    for (i, j), (c, _z) in px.items():
+        p.put(i, j, p.jit(c, 3))
 
 
 def p_cut_tent_out(p):
@@ -689,29 +760,64 @@ def p_cut_tent_out(p):
 
 
 def p_cut_tent_in(p):
-    sh = (38, 28, 22)
-    _ragged_cloth(p, mix(F["dark"], sh, 0.35), mix(F["dark"], sh, 0.15), mix(F["dd"], sh, 0.4), holes=4, teeth=(2, 12),
-                  seed=4242)
+    """Doublure (dessous) des toits : meme decoupe que cut_tent_out, dans l'ombre."""
+    _ragged_cloth(p, _inner(F["dark"]), _inner(F["dark"], 58), _inner(F["dd"], 30), holes=4, teeth=(2, 12), seed=4242)
 
 
-def p_cut_tent_back(p):
-    """Fond triangulaire d'une tente (interieur dans l'ombre) : toile sombre en triangle, bas effiloche."""
+def _tent_back(p, base, light, dark):
     w, h = p.w, p.h
-    sh = (34, 26, 22)
-    _ragged_cloth(p, mix(F["dd"], sh, 0.45), mix(F["dark"], sh, 0.45), mix(F["dd"], sh, 0.75), holes=1, teeth=(0, 3),
-                  seed=4343)
+    _ragged_cloth(p, base, light, dark, holes=1, teeth=(0, 3), seed=4343)
     for j in range(h):
         half = (j + 1) / float(h) * (w / 2.0)
         for i in range(w):
             if abs(i + 0.5 - w / 2.0) > half:
-                p.clear(i, j, F["dd"])
+                p.clear(i, j, dark)
+
+
+def p_cut_tent_back(p):
+    """Fond triangulaire d'une tente (interieur dans l'ombre) : toile sombre en triangle, bas effiloche."""
+    _tent_back(p, _inner(F["dd"], 34), _inner(F["dark"], 40), _inner(F["dd"], 22))
+
+
+def p_cut_tent_back_out(p):
+    """Le meme fond triangulaire vu de DEHORS (meme decoupe) : toile de la couleur."""
+    _tent_back(p, mix(F["base"], F["dark"], 0.3), F["base"], F["dd"])
 
 
 def p_cut_wall(p):
-    """Paroi pendante de la couleur, dans l'ombre (fond des tentes) : lanieres, trous."""
-    sh = (40, 30, 24)
-    _ragged_cloth(p, mix(F["dd"], sh, 0.3), mix(F["dark"], sh, 0.4), mix(F["dd"], sh, 0.7), holes=3, teeth=(1, 10),
+    """Paroi pendante de la couleur, dans l'ombre (fond des tentes, vue de l'interieur) : lanieres, trous."""
+    _ragged_cloth(p, _inner(F["dd"], 34), _inner(F["dark"], 42), _inner(F["dd"], 22), holes=3, teeth=(1, 10),
                   strips=True, seed=5151)
+
+
+def p_cut_wall_out(p):
+    """La meme paroi vue de DEHORS (meme decoupe, posee 0,03 bloc a l'exterieur) : toile de la couleur."""
+    _ragged_cloth(p, mix(F["base"], F["dark"], 0.25), F["base"], F["dark"], holes=3, teeth=(1, 10), strips=True,
+                  seed=5151)
+
+
+def _peak(p, cross):
+    """Pointe de toile percee par une perche (camp de soins) : triangle a sommet en haut, bas effiloche."""
+    w, h = p.w, p.h
+    _ragged_cloth(p, F["base"], F["light"], F["dark"], holes=1, teeth=(1, 6), folds=0.9, seed=6464 if cross else 6565)
+    if cross:
+        _cross(p, w // 2, int(h * 0.62), 5, 3, F["x"], F["x_l"], F["x_d"], ragged=0.15)
+    for j in range(h):
+        half = 1.2 + (j + 0.5) / float(h) * (w / 2.0 - 1.2)
+        for i in range(w):
+            dx = abs(i + 0.5 - w / 2.0)
+            if dx > half:
+                p.clear(i, j, F["dark"])
+            elif dx > half - 1.0 and p.alpha(i, j):
+                p.put(i, j, p.jit(mix(p.get(i, j), F["dark"], 0.4), 3))
+
+
+def p_cut_peak(p):
+    _peak(p, False)
+
+
+def p_cut_cross_peak(p):
+    _peak(p, True)
 
 
 def p_cut_swag(p):
@@ -743,9 +849,7 @@ def p_cut_marks(p):
 
 
 def p_cut_marks_in(p):
-    sh = (38, 28, 22)
-    _ragged_cloth(p, mix(F["dark"], sh, 0.35), mix(F["dark"], sh, 0.15), mix(F["dd"], sh, 0.4), holes=3, teeth=(2, 12),
-                  seed=4747)
+    _ragged_cloth(p, _inner(F["dark"]), _inner(F["dark"], 58), _inner(F["dd"], 30), holes=3, teeth=(2, 12), seed=4747)
 
 
 def p_cut_banner_marks(p):
@@ -786,7 +890,12 @@ def p_cut_canopy(p):
 def p_cut_banner(p):
     """Banniere de bataille : haut a ourlet, embleme d'epees croisees, bas en lanieres de longueurs inegales."""
     w, h = p.w, p.h
-    _ragged_cloth(p, F["base"], F["light"], F["dark"], holes=1, teeth=(3, 14), strips=True, folds=0.8, seed=1616)
+    _ragged_cloth(p, F["base"], F["light"], F["dark"], holes=0, teeth=(3, 14), strips=True, folds=0.8, seed=1616)
+    for i, j in ((4, 22), (5, 22), (4, 23), (5, 23), (6, 23), (5, 24)):          # trou ourle, sous l'embleme
+        p.clear(i, j, F["dark"])
+    for i, j in ((3, 22), (4, 21), (5, 21), (6, 22), (7, 23), (6, 24), (4, 24), (5, 25), (3, 23)):
+        if p.alpha(i, j):
+            p.put(i, j, F["dark"])
     for i in range(w):
         p.put(i, 0, F["dark"])
         p.put(i, 1, mix(F["base"], F["light"], 0.5))
@@ -795,14 +904,26 @@ def p_cut_banner(p):
             p.put(0, j, F["dark"])
         if p.alpha(w - 1, j):
             p.put(w - 1, j, mix(F["base"], F["dark"], 0.6))
-    _swords(p, w // 2, int(h * 0.28), 5)
+    _swords(p, w // 2, 10, 4)
 
 
 def p_cut_nappe(p):
-    """Nappe de la table de carte (couleur du tissu) : bord avant qui pend, franges."""
-    _ragged_cloth(p, F["base"], F["light"], F["dark"], holes=0, teeth=(0, 3), folds=0.9, seed=1313)
+    """Nappe de la table de carte : parchemin creme FIXE (toutes les couleurs), bord avant qui pend en franges
+    dechirees, traits d'encre et deux marques rouges."""
+    pa, pl, pd = V["paper"], mix(V["paper"], V["linen_l"], 0.5), V["paper_d"]
+    _ragged_cloth(p, pa, pl, pd, holes=0, teeth=(0, 3), folds=0.9, seed=1313)
     for i in range(0, p.w, 2):
-        p.put(i, 0, F["light"])
+        p.put(i, 0, pl)
+    rng = random.Random(1314)
+    for _ in range(3):
+        j = rng.randrange(2, p.h - 4)
+        for i in range(rng.randrange(0, 4), p.w - rng.randrange(0, 4)):
+            if p.alpha(i, j) and rng.random() < 0.8:
+                p.put(i, j, mix(V["ink"], pa, 0.35))
+    for ci, cj in ((4, 3), (11, 6)):
+        for di, dj in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            if p.alpha(ci + di, cj + dj):
+                p.put(ci + di, cj + dj, V["blood_l"] if (di + dj) % 2 else V["blood"])
 
 
 def p_cut_toile(p):
@@ -893,8 +1014,12 @@ MATERIALS = {
     "cut_wall": (40, 32, p_cut_wall), "cut_sec_wall": (40, 32, p_cut_sec_wall), "cut_strips": (40, 32, p_cut_strips),
     "cut_toile": (40, 34, p_cut_toile),
     "cut_swag": (48, 24, p_cut_swag), "cut_sec_swag": (48, 24, p_cut_sec_swag), "cut_tent_back": (32, 24, p_cut_tent_back),
-    "cut_banner": (18, 32, p_cut_banner), "cut_banner_marks": (14, 30, p_cut_banner_marks),
+    "cut_banner": (20, 34, p_cut_banner), "cut_banner_marks": (14, 30, p_cut_banner_marks),
     "cut_banner_cross": (12, 20, p_cut_banner_cross), "cut_nappe": (16, 12, p_cut_nappe),
+    "cut_wall_out": (40, 32, p_cut_wall_out), "cut_tent_back_out": (32, 24, p_cut_tent_back_out),
+    "cut_peak": (32, 26, p_cut_peak), "cut_cross_peak": (32, 26, p_cut_cross_peak),
+    # flammes (cut-out, cubes glow_cut_*)
+    "cut_flame": (8, 14, p_cut_flame), "cut_flames": (20, 24, p_cut_flames),
     # decoupes neutres
     "cut_patch_grass": (32, 32, p_cut_patch(V["moss"], V["moss_l"], V["moss_d"], [V["moss_h"], V["dirt"]])),
     "cut_patch_dirt": (32, 32, p_cut_patch(V["dirt"], V["dirt_l"], V["dirt_d"], [V["stone"], V["ash_d"]])),
@@ -904,7 +1029,7 @@ MATERIALS = {
     # images
     "end": (16, 16, p_end), "block": (16, 16, p_block), "map": (24, 16, p_map), "paper": (8, 10, p_paper),
     "steel": (3, 16, p_steel), "wax": (4, 8, p_wax),
-    "glow_lantern": (8, 10, p_glow_lantern), "glow_flame": (4, 8, p_glow_flame), "glow_ember": (8, 8, p_glow_ember),
+    "glow_lantern": (10, 14, p_glow_lantern), "glow_flame": (4, 8, p_glow_flame), "glow_ember": (8, 8, p_glow_ember),
 }
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
 BASE_ROWS = 384          # materiaux en y < 384 ; dessous, zones de lumiere cuite des decorations eclairees
@@ -1700,6 +1825,30 @@ def hang_cloth(m, bone, name, a, b, length, mat, down=(0, -1, 0), off=0.0, sub=N
     return m.sprite(bone, name, tuple(c), W, length, R, mat, sub=sub, flip=flip)
 
 
+def sag_points(a, b, sag, n):
+    """n + 1 points de a a b sur une parabole qui pend de sag (blocs) sous la corde au milieu (toile affaissee)."""
+    a, b = np.array(a, float), np.array(b, float)
+    return [a + (b - a) * t - np.array([0.0, sag * 4 * t * (1 - t), 0.0]) for t in np.linspace(0.0, 1.0, n + 1)]
+
+
+def swag(m, bone, name, pts, length, mat, zstep=0.024, wext=0.08, lens=None, mirror=False, vsub=(0.0, 1.0)):
+    """Bord de toile qui pend en courbe entre deux perches : un pan par troncon de la ligne brisee pts (de gauche a
+    droite, cf. sag_points), chacun pendu perpendiculairement a SON troncon (angles differents), avec sa tranche de
+    l'image (continue d'un pan a l'autre ; mirror = image en miroir), decales en z de zstep un pan sur deux (jamais
+    coplanaires) et elargis de wext (pas de jour aux coudes)."""
+    segl = [float(np.linalg.norm(pts[i + 1] - pts[i])) for i in range(len(pts) - 1)]
+    tot, acc, out = sum(segl), 0.0, []
+    for i in range(len(pts) - 1):
+        u0, u1 = acc / tot, (acc + segl[i]) / tot
+        acc += segl[i]
+        if mirror:
+            u0, u1 = 1 - u0, 1 - u1
+        dz = np.array([0.0, 0.0, zstep * (i % 2)])
+        out.append(hang_cloth(m, bone, "%s_%d" % (name, i), pts[i] + dz, pts[i + 1] + dz, lens[i] if lens else length,
+                              mat, sub=(u0, vsub[0], u1, vsub[1]), wext=wext))
+    return out
+
+
 def valance(m, bone, name, a, b, n, length, mat, zoff=0.03, flip=False, lens=None, overlap=0.03):
     """Bord de toile qui pend VERTICALEMENT sous une ligne inclinee a -> b (pan avant d'un toit en pente) : n plans
     verticaux (plan x-y) dont le haut suit la ligne, decales en z de +-zoff a tour de role (jamais coplanaires), chacun
@@ -1815,14 +1964,24 @@ def bandages(m, bone, name, c, n=3, rng=None):
               rot=rot(y=rng.uniform(-25, 25)))
 
 
+def flame(m, bone, name, base, k, h, w, mat="cut_flame", yaw=45.0):
+    """Flamme : deux plans croises (cubes glow_cut_*, image de langue effilee : bord orange fonce, coeur jaune) dans
+    l'os flicker_k, pivot au pied (la flamme s'etire depuis sa base). Renvoie l'os."""
+    x, y, z = base
+    fl = m.bone("flicker_%d" % k, bone, pivot=(x, y, z))
+    for i, a in enumerate((yaw, yaw + 90.0)):
+        ar = math.radians(a)
+        m.sprite(fl, "glow_flamme_%s_%d" % (name, i), (x, y + h / 2, z), w, h,
+                 basis((math.cos(ar), 0, -math.sin(ar)), (0, 1, 0)), mat, flip=bool(i))
+    return fl
+
+
 def candle(m, bone, name, pos, k, h=0.16, w=0.07):
-    """Bougie allumee : cire, flamme glow dans flicker_k."""
+    """Bougie allumee : cire, meche, flamme effilee en plans croises dans flicker_k."""
     x, y, z = pos
-    fl = m.bone("flicker_%d" % k, bone, pivot=(x, y + h, z))
     with m.prop(name):
         m.box(bone, name, x - w / 2, y, z - w / 2, x + w / 2, y + h, z + w / 2, "wax")
-        m.box(fl, "glow_flamme_%s" % name, x - 0.025, y + h + P * 0.25, z - 0.025, x + 0.025, y + h + 0.12, z + 0.025,
-              "glow_flame")
+        flame(m, bone, name, (x, y + h + 0.005, z), k, h=0.2, w=0.11, yaw=30.0 + 25.0 * (k % 3))
 
 
 def sword(m, bone, name, base, yaw=0.0, lean=(0.0, 0.0), L=1.05, s=1.0):
@@ -1857,9 +2016,10 @@ def arrow(m, bone, name, base, lean=(0.0, 0.0), L=0.55):
     return fr
 
 
-def campfire(m, bone, name, c, k_flick, k_pulse, rng, r=0.55):
-    """Feu de camp ALLUME : cercle de pierres, buches croisees carbonisees, lit de braises (pulse_), flammes croisees
-    (flicker_, cubes glow), points fx_ember / fx_smoke. Renvoie le centre lumineux."""
+def campfire(m, bone, name, c, k_flick, k_pulse, rng, r=0.55, extra=(1, 2)):
+    """Feu de camp ALLUME : cercle de pierres, buches croisees carbonisees, lit de braises (pulse_), flamme principale
+    a trois langues (plans croises glow_cut_ dans flicker_k_flick) et deux langues isolees de hauteurs differentes
+    (flicker_<extra> : chacune son rythme), points fx_ember / fx_smoke. Renvoie le centre lumineux."""
     cx, cz = c
     for i in range(10):
         a = i * 36.0 + rng.uniform(-5, 5)
@@ -1877,13 +2037,11 @@ def campfire(m, bone, name, c, k_flick, k_pulse, rng, r=0.55):
     pu = m.bone("pulse_%d" % k_pulse, bone, pivot=(cx, 0.05, cz))
     m.box(pu, "glow_braises_%s" % name, cx - r * 0.42, 0.035, cz - r * 0.3, cx + r * 0.42, 0.07, cz + r * 0.3,
           "glow_ember")
-    fl = m.bone("flicker_%d" % k_flick, bone, pivot=(cx, 0.1, cz))
-    for i, (dx, dz, a, hh, ww) in enumerate(((0.0, 0.0, 45, 0.3, 0.3), (-0.09, 0.05, 20, 0.5, 0.13),
-                                             (0.1, -0.04, 65, 0.44, 0.12), (0.02, 0.1, 10, 0.36, 0.11),
-                                             (0.01, -0.02, 30, 0.66, 0.07))):
-        x, z = cx + dx * r / 0.55, cz + dz * r / 0.55
-        m.box(fl, "glow_flamme_%s_%d" % (name, i), x - ww / 2, 0.08 + 0.025 * i, z - ww / 2, x + ww / 2, 0.08 + hh,
-              z + ww / 2, {"all": "glow_flame", "-y": None}, rot=rot(y=a))
+    sc = r / 0.55
+    flame(m, bone, name, (cx, 0.07, cz), k_flick, h=0.8 * sc, w=0.66 * sc, mat="cut_flames", yaw=45.0)
+    for (dx, dz, hh, ww, yaw), k in zip(((-0.15, 0.08, 0.52, 0.2, 20.0), (0.15, -0.07, 0.4, 0.18, 70.0)), extra):
+        flame(m, bone, "%s_langue_%d" % (name, k), (cx + dx * sc, 0.07, cz + dz * sc), k, h=hh * sc, w=ww * sc,
+              yaw=yaw)
     m.fx("fx_ember_%d" % k_flick, (cx, 0.75, cz))
     m.fx("fx_smoke_%d" % k_flick, (cx, 0.95, cz))
     return (cx, 0.35, cz)

@@ -2,10 +2,11 @@
 
 Auvent ouvert : haute perche centrale ligaturee, perches avant gauche et droite (et deux perches d'angle arriere),
 faitiere ; deux grands pans de la couleur rapieces de toile secondaire drapes de la perche centrale vers les perches
-d'angle, en lanieres effilochees qui pendent devant (ondulent), toit et fond dans l'ombre. Dessous : table de gauche
-avec un coffret, des papiers et un encrier ; grande table de droite couverte d'une nappe de la couleur qui pend
-devant, d'une carte de campagne, d'une lanterne allumee, d'une caisse et d'un rouleau ; caisses dans l'ombre au fond ;
-sol de dalles et de papiers epars, herbes, cailloux, piquets de corde.
+d'angle, qui s'AFFAISSENT entre les perches (trois pans a angles differents par cote, toit et bord avant), en
+lanieres effilochees qui pendent devant (ondulent) ; toit dans l'ombre, fond sombre dedans et de la couleur dehors.
+Dessous : table de gauche avec un coffret, des papiers et un encrier ; grande table de droite couverte d'une nappe de
+parchemin creme (fixe, toutes couleurs) qui pend devant, d'une carte de campagne, d'une lanterne allumee, d'une caisse
+et d'un rouleau ; caisses dans l'ombre au fond ; sol de dalles et de papiers epars, herbes, cailloux.
 ~5.6 x 3.9 x 3.6 blocs. Os : wave_0 / wave_1 (pans avant), wave_2 (nappe), flicker_0 (lanterne), fx_flame_0.
 Lumiere cuite : reflet de la lanterne. light 11.
 Collisions : perches, tables, caisses (on passe sous l'auvent).
@@ -25,6 +26,7 @@ NAME = "bataille_poste_commandement"
 REQUIRED = ("wave_0", "wave_1", "wave_2", "flicker_0", "fx_flame_0")
 ZF, ZB = 0.78, -1.5
 TOPC = (-0.05, 3.5, -0.42)
+SAG = 0.3                      # affaissement de la toile entre la perche centrale et les perches avant
 XL, YL = -2.42, 2.5
 XR, YR = 2.4, 2.72
 LAMP = (0.98, 0.64, -0.02)
@@ -54,25 +56,31 @@ def build():
     # cordes de tension (sommet -> perches avant) et faitiere arriere
     for k, (x, y) in enumerate(((XL, YL), (XR, YR))):
         ba.rope_line(m, m.detail, "corde_%d" % k, TC + np.array([0, 0.02, 0.08]), (x, y + 0.04, ZF + 0.04), th=P * 1.5,
-                     sag=0.12)
-    # --- toit dans l'ombre (vu de dessous) : deux versants de la couleur
+                     sag=SAG)
+    # --- toit dans l'ombre (vu de dessous) : deux versants de la couleur, affaisses (trois pans par versant)
     for k, (x, y, zz) in enumerate(((XL, YL, ZF), (XR, YR, ZF))):
         a, b = TC + np.array([0, 0.08, 0.0]), np.array([x, y + 0.1, zz + 0.02])
-        for j, (mat, off) in enumerate((("cut_canopy", 0.025), ("cut_tent_in", -0.025))):
-            ba.hang_cloth(m, r, "toit_%d_%d" % (k, j), a if k else b, b if k else a, 2.2, mat,
-                          down=(0, -0.62, -1.0), off=off if k else -off, flip=bool(k))
-    # --- pans avant drapes, longues lanieres
-    w0 = m.bone("wave_0", pivot=((XL + TC[0]) / 2, (YL + TC[1]) / 2, ZF + 0.12))
-    ba.hang_cloth(m, w0, "pan_g", (XL - 0.28, YL + 0.02, ZF + 0.12), TC + np.array([0.02, 0.0, 0.0 + ZF + 0.12 - TC[2]]),
-                  1.05, "cut_canopy")
-    w1 = m.bone("wave_1", pivot=((XR + TC[0]) / 2, (YR + TC[1]) / 2, ZF + 0.16))
-    ba.hang_cloth(m, w1, "pan_d", TC + np.array([-0.02, 0.0, ZF + 0.16 - TC[2]]), (XR + 0.3, YR + 0.02, ZF + 0.16), 1.05,
-                  "cut_canopy", flip=True)
+        pts = ba.sag_points(b if k == 0 else a, a if k == 0 else b, SAG, 3)
+        segl = [float(np.linalg.norm(pts[i + 1] - pts[i])) for i in range(3)]
+        for i in range(3):
+            u0, u1 = sum(segl[:i]) / sum(segl), sum(segl[:i + 1]) / sum(segl)
+            sub = (1 - u0, 0, 1 - u1, 1) if k else (u0, 0, u1, 1)
+            for j, (mat, off) in enumerate((("cut_canopy", 0.025), ("cut_tent_in", -0.025))):
+                ba.hang_cloth(m, r, "toit_%d_%d_%d" % (k, i, j), pts[i], pts[i + 1], 2.2, mat, down=(0, -0.62, -1.0),
+                              off=off if k else -off, sub=sub, wext=0.22)
+    # --- pans avant drapes en courbe, longues lanieres
+    w0 = m.bone("wave_0", pivot=((XL + TC[0]) / 2, (YL + TC[1]) / 2 - SAG, ZF + 0.12))
+    pts = ba.sag_points((XL - 0.28, YL + 0.02, ZF + 0.12), (TC[0] + 0.02, TC[1], ZF + 0.12), SAG, 3)
+    ba.swag(m, w0, "pan_g", pts, 1.05, "cut_canopy", lens=(1.0, 1.12, 0.95))
+    w1 = m.bone("wave_1", pivot=((XR + TC[0]) / 2, (YR + TC[1]) / 2 - SAG, ZF + 0.17))
+    pts = ba.sag_points((TC[0] - 0.02, TC[1], ZF + 0.17), (XR + 0.3, YR + 0.02, ZF + 0.17), SAG, 3)
+    ba.swag(m, w1, "pan_d", pts, 1.05, "cut_canopy", lens=(0.95, 1.12, 1.0), mirror=True)
     # bouts de toile qui pendent le long des perches avant
     m.plane_zy(r, "lambeau_g", ZF - 0.5, 1.2, ZF - 0.12, YL - 0.05, XL - 0.14, "cut_strips", sub=(0.0, 0, 0.35, 1))
     m.plane_zy(r, "lambeau_d", ZF - 0.55, 1.35, ZF - 0.12, YR - 0.05, XR + 0.15, "cut_strips", sub=(0.6, 0, 1.0, 1))
-    # fond dans l'ombre
-    m.plane_xy(r, "fond", -2.3, 0.4, 2.3, 2.45, ZB + 0.02, "cut_wall")
+    # fond : sombre dedans, de la couleur dehors (meme decoupe)
+    m.plane_xy(r, "fond", -2.3, 0.4, 2.3, 2.15, ZB + 0.02, "cut_wall")
+    m.plane_xy(r, "fond_ext", -2.3, 0.4, 2.3, 2.15, ZB - 0.01, "cut_wall_out")
     # --- table de gauche : coffret, papiers, encrier
     ba.table(m, r, "table_g", (-2.05, -0.3), (-0.55, 0.42), h=0.6, stretcher=False)
     with m.prop("coffret"):
@@ -83,7 +91,7 @@ def build():
                   rot=ba.rot(y=a))
     with m.prop("encrier"):
         m.box(r, "encrier", -0.82, 0.6, 0.22, -0.72, 0.68, 0.32, "iron")
-    # --- table de droite : nappe de la couleur, carte, lanterne, caisse, rouleau
+    # --- table de droite : nappe de parchemin creme, carte, lanterne, caisse, rouleau
     ba.table(m, r, "table_d", (0.25, -0.38), (2.05, 0.5), h=0.62, stretcher=False)
     m.plane_xz(r, "nappe", 0.55, -0.32, 1.55, 0.5, 0.632, "cut_nappe")
     w2 = m.bone("wave_2", pivot=(1.05, 0.62, 0.52))

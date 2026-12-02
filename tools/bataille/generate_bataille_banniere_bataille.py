@@ -2,7 +2,8 @@
 
 Hampe de bois plantee (le sommet depasse de la traverse), traverse a bouts en bois de bout, ferrure de fer au
 croisement et deux bagues de laiton ; banniere de la couleur suspendue par trois anneaux de corde, embleme d'epees
-croisees (lames creme, gardes or ; or fonce sur « beige » et « blanc »), bas en lanieres effilochees de longueurs
+croisees cerne de sombre (lames creme de 3 px, gardes or de 2 rangs, fusees, pommeaux ; or fonce sur « beige » et
+« blanc »), bas en lanieres effilochees de longueurs
 inegales (ondule). Au pied : petites pierres et terre autour de la hampe, a gauche un tas de pierres ou est plantee
 une epee, a droite un monticule de terre avec une epee rouillee, deux fleches plantees, touffes d'herbe.
 ~3 x 4.1 x 2 blocs. Os : wave_0 (banniere). light 0.

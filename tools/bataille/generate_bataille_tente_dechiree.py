@@ -1,13 +1,16 @@
 """bataille_tente_dechiree (1.39.0, groupe A, 6 couleurs) : tente de campagne dechiree (case 04 de bataille.png).
 
 Grande tente a faitiere : perche centrale haute ligaturee devant, perche de fond, faitiere ; versants de la couleur
-(exterieur et doublure sombre) jusqu'aux avant-toits portes a gauche par une perche inclinee et a droite par deux
-perches inclinees ; bord avant dechire en lanieres marquees de croix (rouges, blanches sur « rouge ») qui pend des
-deux versants ; paroi gauche dans l'ombre jusqu'au sol, fond triangulaire sombre ; bande pendante a croix entre les
-deux perches de droite. Feu de camp ALLUME au centre devant (cercle de pierres, buches, braises, flammes), caisses et
-tonneaux sous la tente a gauche et a droite, chiffon a croix au sol, terre battue, cailloux, herbes.
+(exterieur et doublure sombre) qui s'AFFAISSENT entre la faitiere et les avant-toits (trois pans par versant, de plus
+en plus plats), avant-toits portes a gauche par une perche inclinee et a droite par deux perches inclinees ; bord
+avant dechire en lanieres marquees de croix (rouges, blanches sur « rouge ») qui pend en COURBE sous chaque versant
+(trois pans a angles differents) ; paroi gauche et fond triangulaire sombres dedans, de la couleur dehors ; bande
+pendante a croix entre les deux perches de droite. Feu de camp ALLUME au centre devant (cercle de pierres, buches,
+braises, flamme a trois langues et deux langues isolees), caisses et tonneaux sous la tente a gauche et a droite,
+chiffon a croix au sol, terre battue, cailloux, herbes.
 ~5 x 3.3 x 4 blocs. Os : wave_0 / wave_1 (bords avant), wavez_2 (paroi gauche), wave_3 (bande de droite), flicker_0
-(flammes), pulse_0 (braises), fx_ember_0, fx_smoke_0. Lumiere cuite : reflet du feu. light 13.
+(flamme principale), flicker_1 / flicker_2 (langues isolees), pulse_0 (braises), fx_ember_0, fx_smoke_0. Lumiere
+cuite : reflet du feu. light 13.
 Collisions : perches, caisses, tonneaux (on entre sous la tente).
     python3 tools/bataille/generate_bataille_tente_dechiree.py
 """
@@ -22,13 +25,15 @@ import batlib_a as ba  # noqa: E402
 
 P = ba.P
 NAME = "bataille_tente_dechiree"
-REQUIRED = ("wave_0", "wave_1", "wavez_2", "wave_3", "flicker_0", "pulse_0", "fx_ember_0", "fx_smoke_0")
+REQUIRED = ("wave_0", "wave_1", "wavez_2", "wave_3", "flicker_0", "flicker_1", "flicker_2", "pulse_0", "fx_ember_0",
+            "fx_smoke_0")
 FIRE = (-0.3, 1.05)
 SOURCES = ({"p": (FIRE[0], 0.4, FIRE[1]), "r": 2.4, "k": 1.25},)
 ZF, ZB = 0.42, -1.62           # avant / arriere de la toile
 RIDGE_Y = 3.0
 XL, YL = -2.18, 2.02           # avant-toit gauche
 XR, YR = 1.8, 2.36             # avant-toit droit
+SAG = 0.26                     # affaissement de la toile au milieu de chaque versant
 
 
 def build():
@@ -52,25 +57,37 @@ def build():
     ba.rod(m, r, "faitiere", (0.07, RIDGE_Y, ZF + 0.02), (0.07, RIDGE_Y - 0.03, ZB), w=0.12, mat="beam_h")
     ba.rope_line(m, m.detail, "filiere_g", (XL, YL, ZF), (XL + 0.04, YL - 0.02, ZB + 0.04), th=P * 1.5, sag=0.05)
     ba.rope_line(m, m.detail, "filiere_d", (XR, YR, ZF + 0.08), (XR + 0.04, YR - 0.02, ZB + 0.04), th=P * 1.5, sag=0.05)
-    # --- versants (exterieur clair + doublure sombre)
+    # --- versants affaisses (exterieur clair + doublure sombre) : trois pans par versant, de la faitiere a l'avant-toit
     top = np.array([0.07, RIDGE_Y + 0.07, 0.0])
+    profiles = []
     for k, (xe, ye) in enumerate(((XL - 0.12, YL - 0.05), (XR + 0.12, YR - 0.05))):
-        a, b = np.array([top[0], top[1], ZF + 0.06]), np.array([top[0], top[1], ZB - 0.04])
-        down = np.array([xe - top[0], ye - top[1], 0.0])
-        Ln = float(np.linalg.norm(down))
-        for j, (mat, off) in enumerate((("cut_tent_out", 0.025), ("cut_tent_in", -0.025))):
-            ba.hang_cloth(m, r, "versant_%d_%d" % (k, j), a if k else b, b if k else a, Ln, mat, down=down,
-                          off=off, flip=bool(k))
-    # --- bords avant dechires marques de croix
+        prof = ba.sag_points(top, (xe, ye, 0.0), SAG, 3)
+        profiles.append(prof)
+        segl = [float(np.linalg.norm(prof[i + 1] - prof[i])) for i in range(3)]
+        for i in range(3):
+            p0, p1 = prof[i], prof[i + 1]
+            v0, v1 = sum(segl[:i]) / sum(segl), sum(segl[:i + 1]) / sum(segl)
+            a, b = np.array([p0[0], p0[1], ZF + 0.06]), np.array([p0[0], p0[1], ZB - 0.04])
+            down = p1 - p0
+            Ln = float(np.linalg.norm(down)) + (0.02 if i < 2 else 0.0)
+            for j, (mat, off) in enumerate((("cut_tent_out", 0.025), ("cut_tent_in", -0.025))):
+                ba.hang_cloth(m, r, "versant_%d_%d_%d" % (k, i, j), a if k else b, b if k else a, Ln, mat, down=down,
+                              off=off, flip=bool(k), sub=(0, v0, 1, v1))
+    # --- bords avant dechires marques de croix, en courbe sous chaque versant
     w0 = m.bone("wave_0", pivot=((XL + 0.07) / 2, (YL + RIDGE_Y) / 2, ZF + 0.1))
-    ba.hang_cloth(m, w0, "bord_g", (XL - 0.14, YL - 0.04, ZF + 0.09), (0.07, RIDGE_Y + 0.05, ZF + 0.09), 0.78, "cut_marks")
+    pts = [p + np.array([0.0, -0.03, ZF + 0.09]) for p in profiles[0][::-1]]
+    pts[0] += np.array([-0.03, 0.0, 0.0])
+    ba.swag(m, w0, "bord_g", pts, 0.78, "cut_marks", lens=(0.66, 0.8, 0.7))
     w1 = m.bone("wave_1", pivot=((XR + 0.07) / 2, (YR + RIDGE_Y) / 2, ZF + 0.12))
-    ba.hang_cloth(m, w1, "bord_d", (0.07, RIDGE_Y + 0.05, ZF + 0.13), (XR + 0.14, YR - 0.04, ZF + 0.13), 0.74, "cut_marks",
-                  flip=True, sub=(0.1, 0, 0.9, 1))
+    pts = [p + np.array([0.0, -0.03, ZF + 0.13]) for p in profiles[1]]
+    pts[-1] += np.array([0.03, 0.0, 0.0])
+    ba.swag(m, w1, "bord_d", pts, 0.74, "cut_marks", lens=(0.68, 0.78, 0.62), mirror=True)
     # --- paroi gauche dans l'ombre, fond triangulaire
     w2 = m.bone("wavez_2", pivot=(XL + 0.06, YL - 0.05, (ZF + ZB) / 2))
     m.plane_zy(w2, "paroi_g", ZB + 0.05, 0.05, ZF - 0.02, YL - 0.05, XL + 0.08, "cut_wall")
-    m.plane_xy(r, "fond", -2.05, 0.03, 2.2, RIDGE_Y - 0.04, ZB + 0.1, "cut_tent_back")
+    m.plane_zy(w2, "paroi_g_ext", ZB + 0.05, 0.05, ZF - 0.02, YL - 0.05, XL + 0.05, "cut_wall_out")
+    m.plane_xy(r, "fond", -2.05, 0.03, 2.2, RIDGE_Y - 0.04, ZB + 0.14, "cut_tent_back")
+    m.plane_xy(r, "fond_ext", -2.05, 0.03, 2.2, RIDGE_Y - 0.04, ZB + 0.11, "cut_tent_back_out")
     # --- bande pendante a croix entre les perches de droite
     w3 = m.bone("wave_3", pivot=(2.06, 2.38, ZF + 0.16))
     m.plane_xy(w3, "bande_d", 1.84, 0.95, 2.3, 2.38, ZF + 0.16, "cut_banner_marks")

@@ -4,7 +4,7 @@ Appentis de toile sur quatre perches : perche gauche inclinee, grande perche cen
 droite verticale, perche droite inclinee vers l'arriere, toutes ligaturees de corde au sommet ; faitiere en corde.
 Toit de la couleur qui descend vers l'arriere, paroi du fond a gauche (couleur, dans l'ombre), deux pans affaisses
 blanc sale devant a gauche (ondulent), pan de la couleur devant a droite et paroi blanc sale tachee de la couleur au
-fond a droite (trouee, lanieres). Mobilier : table de campagne a gauche avec petite caisse et bougies allumees,
+fond a droite (trouee, lanieres). Mobilier : table de campagne a gauche avec petite caisse et bougies allumees (flammes effilees en plans croises),
 caisses au fond, lanterne allumee posee au sol devant la perche centrale, pile de caisses et tonneau a droite ;
 terre battue, touffes d'herbe, cailloux.
 ~4.6 x 3.5 x 3.4 blocs. Os : wave_0..wave_4 (toiles pendantes), flicker_0 (vitre de la lanterne), flicker_1..3

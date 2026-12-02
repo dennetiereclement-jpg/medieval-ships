@@ -3,10 +3,10 @@
  "texture": "textures/entity/bataille_a_blanc.png",
  "decor": null,
  "extent": [
-  -3.05,
+  -3.246,
   0.0,
-  -2.114,
-  3.041,
+  -2.26,
+  3.315,
   3.87,
   1.684
  ],

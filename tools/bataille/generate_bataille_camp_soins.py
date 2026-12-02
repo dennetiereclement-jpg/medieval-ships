@@ -1,9 +1,10 @@
 """bataille_camp_soins (1.39.0, groupe A, 6 couleurs) : camp de soins detruit (case 05 de bataille.png).
 
 Grande tente-pavillon : perche centrale avant haute (ligaturee), perches d'angle inclinees, deux perches de faite
-qui crevent la toile a gauche et a droite ; faitiere ; versants de la couleur (le droit porte la grande croix de
-soins : rouge, blanche sur « rouge »), doublure sombre, bords avant effiloches en lanieres qui pendent ; banniere a
-croix qui pend de l'avant-toit gauche ; parois laterales et fond dans l'ombre. Mobilier : tonneau cercle de fer a
+qui crevent la toile a gauche et a droite en POINTES (toile en triangle devant et derriere chaque perche ; la croix de
+soins sur la pointe de droite) ; faitiere ; versants de la couleur (le droit porte la grande croix de soins : rouge,
+blanche sur « rouge »), doublure sombre, bords avant effiloches en lanieres qui pendent ; banniere a croix qui pend de
+l'avant-toit gauche ; parois laterales et fond sombres dedans, de la couleur dehors. Mobilier : tonneau cercle de fer a
 gauche sous une lanterne SUSPENDUE a une potence (balancement), lit de camp au fond (matelas, couverture, oreiller),
 armoire de caisses au fond a gauche, caisse-armoire a droite portant une lanterne allumee, caisse basse de
 bandages devant a droite, bloc de pierre devant a gauche ; terre battue, herbes, cailloux.
@@ -47,10 +48,10 @@ def build():
                         ("gf", (-2.34, 0.0, ZB), (XL + 0.02, YL - 0.02, ZB + 0.02), 0.15),
                         ("d", (2.66, 0.0, ZF), (XR, YR + 0.12, ZF - 0.04), 0.17),
                         ("df", (2.62, 0.0, ZB), (XR + 0.02, YR - 0.02, ZB + 0.02), 0.15),
-                        ("pg", (-1.05, 0.0, -0.55), (-1.05, 3.12, -0.55), 0.17),
-                        ("pd", (1.55, 0.0, -0.42), (1.55, 3.46, -0.42), 0.18)):
+                        ("pg", (-1.05, 0.0, -0.55), (-1.05, 3.42, -0.55), 0.17),
+                        ("pd", (1.55, 0.0, -0.42), (1.55, 3.8, -0.42), 0.18)):
         poles[nm] = ba.rod(m, r, "perche_%s" % nm, a, b, w=w)
-    for nm, t in (("c", 0.9), ("g", 0.86), ("d", 0.86), ("pg", 0.93), ("pd", 0.93)):
+    for nm, t in (("c", 0.9), ("g", 0.86), ("d", 0.86), ("pg", 0.955), ("pd", 0.96)):
         bx, fr, L = poles[nm]
         ba.lash(m, m.detail, "ligature_%s" % nm, fr, L, t, w=0.2)
     ba.rod(m, r, "faitiere", (0.0, RIDGE_Y, ZF + 0.04), (0.0, RIDGE_Y - 0.04, ZB), w=0.12, mat="beam_h")
@@ -65,15 +66,19 @@ def build():
         for j, (mat, off) in enumerate(((mat_out, 0.025), ("cut_tent_in", -0.025))):
             ba.hang_cloth(m, r, "versant_%d_%d" % (k, j), a if k else b, b if k else a, Ln, mat, down=down, off=off,
                           flip=bool(k) and j == 1)
-    # --- toile drapee sur les perches de faite (pans tournes vers l'avant ; la croix a droite)
-    for k, (x, ytop, z, w, mat) in enumerate(((-1.05, 3.12, -0.55, 1.25, "cut_tent_out"),
-                                             (1.55, 3.46, -0.42, 1.5, "cut_cross_roof"))):
-        a, b = np.array([x - w / 2, ytop - 0.1, z + 0.06]), np.array([x + w / 2, ytop - 0.1, z + 0.06])
-        tgt_y = (YL if k == 0 else YR) + 0.02
-        down = np.array([0.0, tgt_y - ytop, ZF + 0.02 - z])
-        Ln = float(np.linalg.norm(down))
-        for j, (mm, off) in enumerate(((mat, 0.02), ("cut_tent_in", -0.02))):
-            ba.hang_cloth(m, r, "drape_%d_%d" % (k, j), a, b, Ln, mm, down=down, off=off)
+    # --- pointes de toile percees par les perches de faite : triangle devant (jusqu'a l'avant-toit) et derriere
+    #     (jusqu'au versant) ; la croix de soins sur la pointe de droite
+    ytop_roof = RIDGE_Y + 0.07
+    for k, (x, ytop, z, w, mat) in enumerate(((-1.05, 3.42, -0.55, 1.3, "cut_peak"),
+                                             (1.55, 3.8, -0.42, 1.6, "cut_cross_peak"))):
+        apex = np.array([x, ytop - 0.2, z + 0.07])
+        a, b = apex - np.array([w / 2, 0, 0]), apex + np.array([w / 2, 0, 0])
+        xe, ye = (XL - 0.14, YL - 0.06) if x < 0 else (XR + 0.14, YR - 0.06)
+        yroof = ytop_roof + (x / xe) * (ye - ytop_roof)
+        for j, (tgt_y, tgt_z, mm) in enumerate(((yroof + 0.07, ZF - 0.05, mat), (yroof + 0.07, ZB + 0.2, "cut_peak"))):
+            down = np.array([0.0, tgt_y - apex[1], tgt_z - apex[2]])
+            ba.hang_cloth(m, r, "pointe_%d_%d" % (k, j), a, b, float(np.linalg.norm(down)), mm, down=down,
+                          flip=bool(j))
     # --- bords avant effiloches
     w0 = m.bone("wave_0", pivot=(XL / 2, (YL + RIDGE_Y) / 2, ZF + 0.14))
     ba.hang_cloth(m, w0, "bord_g", (XL - 0.16, YL - 0.05, ZF + 0.14), (0.02, RIDGE_Y + 0.06, ZF + 0.14), 0.62, "cut_strips")
@@ -87,10 +92,13 @@ def build():
     # --- parois laterales (ombre) et fond
     w3 = m.bone("wavez_3", pivot=(XL + 0.08, YL - 0.05, (ZF + ZB) / 2))
     m.plane_zy(w3, "paroi_g", ZB + 0.05, 0.06, ZF - 0.12, YL - 0.05, XL + 0.08, "cut_wall")
+    m.plane_zy(w3, "paroi_g_ext", ZB + 0.05, 0.06, ZF - 0.12, YL - 0.05, XL + 0.05, "cut_wall_out")
     w4 = m.bone("wavez_4", pivot=(XR - 0.06, YR - 0.05, (ZF + ZB) / 2))
     m.plane_zy(w4, "paroi_d", ZB + 0.05, 0.75, ZF - 0.15, YR - 0.05, XR - 0.06, "cut_strips", sub=(1, 0, 0, 1))
-    m.plane_xy(r, "fond", XL + 0.1, 0.04, XR - 0.1, YL + 0.1, ZB + 0.1, "cut_wall")
+    m.plane_xy(r, "fond", XL + 0.1, 0.04, XR - 0.1, YL + 0.1, ZB + 0.14, "cut_wall")
+    m.plane_xy(r, "fond_ext", XL + 0.1, 0.04, XR - 0.1, YL + 0.1, ZB + 0.11, "cut_wall_out")
     m.plane_xy(r, "fond_pignon", -1.6, YL - 0.1, 1.6, RIDGE_Y - 0.02, ZB + 0.06, "cut_tent_back")
+    m.plane_xy(r, "fond_pignon_ext", -1.6, YL - 0.1, 1.6, RIDGE_Y - 0.02, ZB + 0.03, "cut_tent_back_out")
     # --- a gauche : tonneau, potence et lanterne suspendue, bloc de pierre
     ba.barrel(m, r, "tonneau", (-1.82, 0.0, 0.42), r=0.32, h=0.86)
     m.box(r, "potence", -2.3, HOOK[1] - 0.03, HOOK[2] - 0.035, HOOK[0] + 0.04, HOOK[1] + 0.05, HOOK[2] + 0.035,
