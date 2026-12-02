@@ -823,10 +823,13 @@ public final class BatailleGameTest {
 						+ " (%d sampled, %d still frames, %d events)", t.id(), far, g1, h1, e1));
 				look(server, a.getX() + 0.5, Y + 5, a.getZ() + 12.5, a.getX() + 0.5, Y + 2, a.getZ() + 0.5);
 				// execute positioned ... nearest: the engine itself
-				Object[] near = command(server, String.format(Locale.ROOT, "execute positioned %d %d %d run bataille anim nearest %s", a.getX(), a.getY(),
-						a.getZ(), first.name()));
-				check.accept(Integer.valueOf(1).equals(near[0]) && first.name().equals(animState(server, a)[0]),
-						"bataille anim nearest: from a command block's position, " + t.id() + " started (" + near[0] + ")");
+				// (it was looping: started again without boucle, it no longer loops)
+				server.runCommand(String.format(Locale.ROOT, "execute positioned %d %d %d run bataille anim nearest %s", a.getX(), a.getY(), a.getZ(),
+						first.name()));
+				context.waitTicks(2);
+				Object[] near = animState(server, a);
+				check.accept(first.name().equals(near[0]) && Boolean.FALSE.equals(near[2]),
+						"bataille anim nearest: from a command block's position, " + t.id() + " started again (" + near[0] + ", loop " + near[2] + ")");
 				firstEngine = false;
 			}
 			// stop: back to rest, on the server and the client; a second stop changes nothing

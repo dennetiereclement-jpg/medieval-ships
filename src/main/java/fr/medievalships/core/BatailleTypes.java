@@ -457,6 +457,21 @@ public final class BatailleTypes {
 		});
 	}
 
+	/**
+	 * The animation names known without reading any model (the command's suggestions): those of {@link #ANIMATIONS} and of
+	 * the models already read.
+	 */
+	public static java.util.Set<String> knownAnimationNames() {
+		java.util.Set<String> out = new java.util.TreeSet<>();
+		ANIMATIONS.values().forEach(out::addAll);
+		for (List<SiegeAnimation.Clip> clips : CLIPS.values()) {
+			for (SiegeAnimation.Clip c : clips) {
+				out.add(c.name());
+			}
+		}
+		return out;
+	}
+
 	/** An object's animation of that name, or null (no such animation in its model). */
 	public static SiegeAnimation.Clip clip(TentType t, String name) {
 		return SiegeAnimation.find(clips(t), name);

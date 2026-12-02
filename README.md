@@ -148,6 +148,22 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.40.0 ajoute la **série 2 du champ de bataille : le siège** (`medieval-ships-1.40.0.jar`) : **30 objets** de
+plus, dont **15 en six couleurs** — **105 nouveaux objets** (195 dans l'onglet « Décorations — Champ de bataille », la
+série 1 inchangée).
+
+* **20 décorations** : trébuchets (opérationnel, endommagé, en construction ; 7 blocs de haut), baliste, tour de siège
+  roulante, grande tour mobile, bélier, grand camp de siège, tentes d'officier et d'arsenal, forge de campagne (étincelles
+  `fx_spark`), atelier de réparation, stock de projectiles, obstacles, palissade, échafaudage, mur de siège brisé, porte de
+  forteresse détruite, drapeau de victoire, campement avancé ; **10 éléments** (roue d'engin, boulets, flèche de baliste,
+  poutre renforcée, bobine de corde, contrepoids, échelle, panneau de palissade, pieu de défense).
+* **Engins animés à la commande** (blocs de commande, scripts de quêtes) : `/bataille anim <x y z|nearest> <nom> [boucle]`,
+  `/bataille anim <x y z> stop`, `/bataille anims <x y z>` — le trébuchet tire (`tir`) et se réarme (`retour`), la baliste
+  se tend, tire et se recharge, le bélier frappe, les tours roulent, la passerelle s'abaisse. Sons vanilla (bois,
+  mécanisme, corde, sifflement, impact sans dégât) et poussière au point de chute ; rien n'est touché dans le monde (aucun
+  dégât, aucun bloc, aucune entité). État sauvegardé et synchronisé ; réglages `siegeAnimations` et `siegeSounds`. Voir
+  [docs/BATAILLE.md](docs/BATAILLE.md#animations-déclenchées-1400).
+
 La version 1.39.0 ajoute les **décorations « Champ de bataille »** (`medieval-ships-1.39.0.jar`) : **30 objets**, dont
 **12 en six couleurs de tissu** (rouge sombre, bleu sombre, vert militaire, beige, noir, blanc sale) — **90 objets** dans
 l'onglet « Décorations — Champ de bataille » (`medievalships:bataille_<nom>[_<couleur>]`).
@@ -718,7 +734,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.39.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.40.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -759,7 +775,7 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [Les décorations de jungle (1.37.0) : 20 objets, pose, pont et plateforme praticables, échelle, retrait, animation](docs/JUNGLE.md)
 * [La végétation nécromantique (1.37.0) : 40 plantes et 4 terres, ids, patterns Axiom/WorldEdit, sols, réglages](docs/VEGETATION.md)
 * [Les épaves de navires (1.38.0) : 82 objets, variantes, pose, exploration, commandes, réglages, limites](docs/EPAVES.md)
-* [Les décorations « Champ de bataille » (1.39.0) : 90 objets (30 dont 12 en six couleurs), pose, commandes, effets, réglages, limites](docs/BATAILLE.md)
+* [Les décorations « Champ de bataille » (1.39.0, 1.40.0) : 195 objets en deux séries (60 dont 27 en six couleurs), pose, commandes, animations déclenchées des engins de siège, effets, réglages, limites](docs/BATAILLE.md)
 
 ## Configuration
 

@@ -119,6 +119,8 @@ public class NecroBlockEntity extends TentBlockEntity {
 		animation = null;
 		animationStart = 0;
 		animationLoop = false;
+		// sent as an explicit empty animation, also for one restored after a restart
+		everAnimated = true;
 		changed(world);
 		return true;
 	}

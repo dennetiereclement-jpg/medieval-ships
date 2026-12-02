@@ -320,6 +320,14 @@ les affiche) et ne s'exécutent qu'à l'arrivée à une **escale** (pas pour une
 `adminPermissionLevel` vaut 0 ou 1, ces commandes n'ont donc pas le niveau d'un opérateur : `tellraw`,
 `setblock`, `give`… (niveau 2) échoueraient — c'est voulu.
 
+### Engins de siège animés (1.40.0)
+
+Les engins du champ de bataille (trébuchet, baliste, bélier, tours de siège) s'animent à la commande, depuis un bloc de
+commande, une commande d'escale ou un script de quête : `/bataille anim <x y z|nearest> <nom> [boucle]`,
+`/bataille anim <x y z> stop`, `/bataille anims <x y z>` (par exemple `bataille anim 120 -60 40 tir` quand le navire
+arrive en vue du fort). Rien n'est touché dans le monde (aucun dégât, aucun bloc, aucune entité). Détails et exemples :
+[BATAILLE.md](BATAILLE.md#animations-déclenchées-1400).
+
 ## Pont-levis automatique — `/pontlevis` (1.24.0)
 
 Même niveau de permission que `/ship` ; `/drawbridge` est un alias. Le guide complet (principe, installation pas à

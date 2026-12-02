@@ -170,14 +170,12 @@ public final class TentCommands {
 						StringArgumentType.getString(ctx, "nom"), true))));
 	}
 
-	/** The animation names of every model present (the suggestions), and "stop". */
+	/**
+	 * The suggested animation names (cheap, on the server thread: no model read for them): the engines' animations of the
+	 * brief, those of the models already read, and "stop".
+	 */
 	private static List<String> animationNames() {
-		java.util.Set<String> names = new java.util.TreeSet<>();
-		for (TentType t : TentTypes.BATAILLE) {
-			for (SiegeAnimation.Clip c : BatailleTypes.clips(t)) {
-				names.add(c.name());
-			}
-		}
+		java.util.Set<String> names = new java.util.TreeSet<>(BatailleTypes.knownAnimationNames());
 		names.add(SiegeAnimation.STOP);
 		return List.copyOf(names);
 	}
