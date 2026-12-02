@@ -340,6 +340,7 @@ public class WreckTest {
 	void patchesFitTheShipsAndLoad() throws Exception {
 		for (WreckTypes.Ship s : generated()) {
 			Path model = ASSETS.resolve(s.model());
+			// the twenty models one at a time, nothing kept from one ship to the next (the Nautilus' alone is 16 MB of JSON)
 			byte[] raw = Files.readAllBytes(model);
 			JsonObject patch = read(ASSETS.resolve(s.patch()));
 			assertEquals(s.id(), patch.get("ship").getAsString());
@@ -347,7 +348,11 @@ public class WreckTest {
 			assertEquals(s.model(), patch.get("source").getAsString());
 			assertEquals(WreckPatch.sha1(raw), patch.get("sourceHash").getAsString(),
 					"the patch of " + s.id() + " was made for this very model: regenerate it with tools/wreck/generate_wreck_" + s.id() + ".py");
-			JsonObject m = JsonParser.parseString(new String(raw, StandardCharsets.UTF_8)).getAsJsonObject();
+			JsonObject m;
+			try (Reader r = new java.io.InputStreamReader(new java.io.ByteArrayInputStream(raw), StandardCharsets.UTF_8)) {
+				m = JsonParser.parseReader(r).getAsJsonObject();
+			}
+			raw = null;
 			int n = m.getAsJsonArray("elements").size();
 			assertEquals(n, patch.get("sourceElements").getAsInt(), s.id());
 			int removed = WreckPatch.removedCount(patch);

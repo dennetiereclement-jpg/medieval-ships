@@ -56,6 +56,8 @@ dependencies {
 
 test {
 	useJUnitPlatform()
+	// 1.38.0: WreckTest reads and patches the twenty ship models (the Nautilus' alone is 16 MB of JSON)
+	maxHeapSize = "2g"
 }
 
 processResources {
