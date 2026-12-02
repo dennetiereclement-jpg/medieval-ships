@@ -39,23 +39,23 @@ ALPHA = math.degrees(math.atan2(YR - 2.42, 1.5))
 LS = 1.75                           # longueur du pan
 HX = (-0.7, 1.25)                   # points de suspension
 YH = 2.9                            # crochets
-YB, RB = 1.36, 0.34                 # poutre : axe, demi-largeur
-XB0, XB1 = -2.62, 2.0
+YB, RB = 1.5, 0.4                   # poutre : axe, demi-largeur
+XB0, XB1 = -2.6, 1.95
 YRING = YB + RB + 0.1
 
 
 def chassis(m, r):
     for s in (-1, 1):
         m.box(r, "longeron_%d" % (s > 0), XC0, YL0, s * ZL0, XC1, YL1, s * ZL1, {"all": "beam_o", "+x": "end_o", "-x": "end_o"})
-    for i, x in enumerate((-1.85, 0.35, 2.5)):
+    for i, x in enumerate((-1.85, 2.5)):
         m.box(r, "traverse_%d" % i, x - 0.08, YL0 + 0.02, -ZL1 + 0.02, x + 0.08, YL1 - 0.02, ZL1 - 0.02,
               {"all": "beam_o", "+z": "end_o", "-z": "end_o"})
     for i, x in enumerate(WX):
-        m.box(r, "essieu_%d" % i, x - 0.07, 0.38, -WZ + 0.1, x + 0.07, 0.52, WZ - 0.1, {"all": "beam_od", "+z": "end_o", "-z": "end_o"})
+        m.box(r, "essieu_%d" % i, x - 0.07, 0.4, -WZ + 0.1, x + 0.07, 0.56, WZ - 0.1, {"all": "beam_od", "+z": "end_o", "-z": "end_o"})
         for s in (-1, 1):
             m.box(r, "ferrure_essieu_%d_%d" % (i, s > 0), x - 0.1, 0.35, s * 0.95 - 0.06, x + 0.1, 0.55, s * 0.95 + 0.06, "iron_l")
     # planches du plancher a l'arriere (sous la queue de la poutre)
-    for i, x in enumerate((1.0, 1.24, 1.47, 1.7)):
+    for i, x in enumerate((1.24, 1.47, 1.7, 1.93)):
         m.box(r, "planche_%d" % i, x - 0.13, YL1 - 0.02, -ZL0 - 0.02 + 0.02 * (i % 2), x + 0.13, YL1 + 0.05 + 0.02 * (i % 2),
               ZL0 + 0.02 - 0.03 * (i % 3), {"all": "oak", "+z": "end_o", "-z": "end_o"})
     for s in (-1, 1):
@@ -73,13 +73,19 @@ def wheels(m, r):
 
 
 def frame(m, r):
+    de = m.bone("detail_entraits")
     for i, x in enumerate(POSTS):
         for s in (-1, 1):
             m.box(r, "poteau_%d_%d" % (i, s > 0), x - 0.12, YL1 - 0.02, s * 0.95 - 0.12, x + 0.12, YP, s * 0.95 + 0.12,
                   {"all": "beam_ov", "+y": "end_o"})
-            m.box(r, "pied_%d_%d" % (i, s > 0), x - 0.16, YL1 - 0.01, s * 0.95 - 0.15, x + 0.16, YL1 + 0.12, s * 0.95 + 0.15,
-                  "iron_l")
-        m.box(r, "entrait_%d" % i, x - 0.09, YP - 0.04, -1.12, x + 0.09, YP + 0.12, 1.12, {"all": "beam_o", "+z": "end_o", "-z": "end_o"})
+            if i != 1:
+                m.box(r, "pied_%d_%d" % (i, s > 0), x - 0.16, YL1 - 0.01, s * 0.95 - 0.15, x + 0.16, YL1 + 0.12,
+                      s * 0.95 + 0.15, "iron_l")
+        for k, (za, zb, dx, dy) in enumerate(((-1.08, 0.06, 0.0, 0.0), (-0.06, 1.08, 0.02, -0.02))):   # entrait en deux pieces
+            # entraits des pignons : os detail (pieces fines sous l'avant-toit, masquees au loin)
+            m.box(r if i == 1 else de, "entrait_%d_%d" % (i, k), x - 0.09 - dx, YP - 0.04 - dy, za, x + 0.09 + dx,
+                  YP + 0.12 + dy, zb,
+                  {"all": "beam_o", "+z": "end_o", "-z": "end_o"})
     for s in (-1, 1):
         m.box(r, "sabliere_%d" % (s > 0), -1.85, YP - 0.06, s * 0.95 - 0.14, 2.6, YP + 0.14, s * 0.95 + 0.14,
               {"all": "beam_o", "+x": "end_o", "-x": "end_o"})
@@ -100,7 +106,7 @@ def roof(m, r):
     pignons (ils depassent du faite), toile de la variante sur le pan avant et le pan arriere."""
     for side, sgn in (("av", 1), ("ar", -1)):
         b = m.bone("toit_" + side, pivot=(0.0, YR, 0.0), rot=bg.rx(ALPHA * sgn))
-        xa, xb = (-2.1, 2.85) if sgn > 0 else (-2.12, 2.87)
+        xa, xb = (-1.92, 2.7) if sgn > 0 else (-1.94, 2.72)
         z0, z1 = sorted((0.0, sgn * LS))
         m.box(b, "pan_" + side, xa, YR - 0.08, z0, xb, YR, z1, {"all": "shingle", "-y": "oak_d", "+x": "beam_o", "-x": "beam_o"})
         for k, zz in enumerate((0.5, 0.98, 1.42)):
@@ -112,10 +118,10 @@ def roof(m, r):
         # chevrons croises aux pignons : du bas du pan jusqu'au-dela du faite (X), epaisseurs differentes
         # panne sous le pan, posee sur la sabliere (ferme le coin entre sabliere et voligeage)
         za, zb = sorted((sgn * 0.88, sgn * 1.32))
-        m.box(b, "panne_" + side, -1.85, YR - 0.3, za, 2.6, YR - 0.06, zb, {"all": "beam_o", "+x": "end_o", "-x": "end_o"})
-        for j, xg in enumerate((-1.95, 2.7)):
-            th = 0.2 if sgn > 0 else 0.15
-            za, zb = sorted((sgn * -0.55, sgn * (LS + 0.1)))
+        m.box(b, "panne_" + side, -1.82, YR - 0.3, za, 2.57, YR - 0.06, zb, {"all": "beam_o", "+x": "end_o", "-x": "end_o"})
+        for j, xg in enumerate((-1.76, 2.52)):
+            th = 0.22 if sgn > 0 else 0.17
+            za, zb = sorted((sgn * -0.62, sgn * (LS + 0.12)))
             m.box(b, "chevron_%s_%d" % (side, j), xg - th / 2, YR - 0.03, za, xg + th / 2, YR + 0.19, zb,
                   {"all": "beam_ol", "+z": "end_o", "-z": "end_o"})
         # toile
@@ -123,11 +129,11 @@ def roof(m, r):
             m.plane(b, "toile_pan_av", "+y", -0.55, YR + 0.07, 0.13, 0.75, YR + 0.07, LS + 0.04, "roof_cloth")
         else:
             m.plane(b, "toile_pan_ar", "+y", -0.55, YR + 0.07, -1.25, 0.75, YR + 0.07, -0.13, "roof_cloth_b")
-    m.box(r, "faitiere", -2.16, YR - 0.05, -0.14, 2.91, YR + 0.08, 0.14, {"all": "beam_o", "+x": "end_o", "-x": "end_o"})
+    m.box(r, "faitiere", -1.98, YR - 0.05, -0.14, 2.76, YR + 0.08, 0.14, {"all": "beam_o", "+x": "end_o", "-x": "end_o"})
     m.plane(r, "toile_faite", "+y", -0.55, YR + 0.1, -0.17, 0.75, YR + 0.1, 0.17, "cloth_cap")
-    for j, xg in enumerate((-1.95, 2.7)):
-        m.box(r, "ferrure_faite_%d" % j, xg - 0.125, YR + 0.02, -0.15, xg + 0.125, YR + 0.22, 0.15, "iron_l")
-        m.box(r, "ligature_%d" % j, xg - 0.135, YR + 0.24, -0.08, xg + 0.135, YR + 0.36, 0.08, "rope_h")
+    for j, xg in enumerate((-1.76, 2.52)):
+        m.box(r, "ferrure_faite_%d" % j, xg - 0.135, YR + 0.02, -0.16, xg + 0.135, YR + 0.24, 0.16, "iron_l")
+        m.box(r, "ligature_%d" % j, xg - 0.145, YR + 0.26, -0.09, xg + 0.145, YR + 0.4, 0.09, "rope_h")
     # lanieres dechirees qui pendent devant l'avant-toit (wave_)
     ze = LS * math.cos(math.radians(ALPHA)) + 0.08
     ye = YR - LS * math.sin(math.radians(ALPHA)) + 0.06
@@ -168,19 +174,19 @@ def animations(m):
     keys = [(0.0, 0.0)]
     for i in range(1, 9):                       # recul lent (on tire la poutre)
         u = i / 8
-        keys.append((0.9 * u, 26.0 * bg.ease_io(u)))
-    keys.append((1.0, 26.5))
+        keys.append((0.9 * u, 32.0 * bg.ease_io(u)))
+    keys.append((1.0, 32.5))
     for i in range(1, 7):                       # lancee vers l'avant, acceleree
         u = i / 6
-        keys.append((1.0 + 0.3 * u, 26.5 - 42.5 * bg.ease_in(u)))
-    for t, th in ((1.38, -12.0), (1.5, -2.0), (1.6, 3.5), (1.72, 2.5), (1.85, -1.2), (2.0, -0.4), (2.2, 0.0)):
+        keys.append((1.0 + 0.3 * u, 32.5 - 52.5 * bg.ease_in(u)))
+    for t, th in ((1.38, -15.0), (1.5, -3.0), (1.6, 4.0), (1.72, 3.0), (1.85, -1.4), (2.0, -0.5), (2.2, 0.0)):
         keys.append((t, th))
     for t, th in keys:
         rad = math.radians(th)
         a.pos("poutre", t, (Lp * math.sin(rad), Lp * (1 - math.cos(rad)), 0))
         for i in range(len(HX)):
             a.rot("chaine_%d" % i, t, (0, 0, th))
-    th_hit = -16.0
+    th_hit = -20.0
     hx = XB0 - 0.16 + Lp * math.sin(math.radians(th_hit))
     m.fx("fx_impact_0", (hx - 0.05, YB + Lp * (1 - math.cos(math.radians(th_hit))), 0.0))
     a.event(0.0, "creak")
@@ -207,7 +213,7 @@ def build():
     surroundings(m, r)
     animations(m)
     m.collide((-2.8, 0.0, -1.4, 2.65, YP + 0.14, 1.4))
-    m.collide((-2.15, YP + 0.14, -1.55, 2.9, YR + 0.3, 1.55))
+    m.collide((-1.95, YP + 0.14, -1.55, 2.75, YR + 0.3, 1.55))
     return m
 
 

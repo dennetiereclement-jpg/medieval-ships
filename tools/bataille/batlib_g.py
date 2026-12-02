@@ -406,6 +406,8 @@ def _swords(p, mask, cx, cy, s, blade, guard, hilt):
                 else:
                     c = blade
                 p.put(i, j, c)
+                if t < s - 3 and 0 <= i + sg < p.w and mask[j, i + sg]:
+                    p.put(i + sg, j, mix(c, (0, 0, 0), 0.25))     # lame de 2 px (lisible)
                 if t == s - 3:                        # garde : perpendiculaire a la lame
                     for k in (-1, 1):
                         ii, jj = i + k, j - sg * k
@@ -455,7 +457,7 @@ def p_cloth_emblem(seed, holes=3, emblem=True, edge=2, torn=0.0):
         _paint_torn(p, mask, lens, b, l, d, V["clk"], 0, 6.0, 0.8, scorch=mix(d, V["char"][0], 0.5))
         if emblem:
             bl, gd = V["emb"]
-            _swords(p, mask, w / 2 - 0.5, h * 0.42, 5, bl, gd, mix(d, V["char"][0], 0.3))
+            _swords(p, mask, w / 2 - 0.5, h * 0.42, 6, bl, gd, mix(d, V["char"][0], 0.3))
     return paint
 
 

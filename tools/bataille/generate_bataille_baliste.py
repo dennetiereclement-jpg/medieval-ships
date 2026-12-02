@@ -391,8 +391,14 @@ def trail(model):
                         eye=(15.5, 4.0, 8.5), target=(0.0, 1.0, 8.5), fov=62, marks=[imp] if imp else [])
     im2 = bg.trail_frame(model, A.arr["rouge"], "rechargement", (1.3, 1.6, 1.9, 2.5), 300, 300,
                          eye=(5.0, 3.4, 3.0), target=(0.0, 1.5, 0.8), fov=40)
+    im3 = bg.trail_frame(model, A.arr["rouge"], "tension", (0.0, 1.5), 300, 300, eye=(0.0, 8.0, 0.25),
+                         target=(0.0, 1.6, 0.2), fov=34)
+    im4 = bg.trail_frame(model, A.arr["rouge"], "tir", (0.07, 0.1), 300, 300, eye=(0.0, 8.0, 0.25),
+                         target=(0.0, 1.6, 0.2), fov=34)
     return [("tir : trajectoire du carreau (0 / 0.15 / 0.25 / 0.35 / 0.45 / 0.55 s), repere = fx_impact_0", im),
-            ("rechargement : descente et glissement", im2)]
+            ("rechargement : descente et glissement", im2),
+            ("tension vue de dessus : repos + 1.5 s (corde en V)", im3),
+            ("tir vue de dessus : 0.07 + 0.10 s (claquement)", im4)]
 
 
 def main():
