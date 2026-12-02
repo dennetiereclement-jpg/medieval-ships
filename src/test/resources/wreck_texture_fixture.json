@@ -11,13 +11,14 @@
   0.4
  ],
  "digests": {
-  "classique": "c067b811980554466a8ebb61cd3645226465e916",
-  "sous_marine": "c40e580cc3fed6ebcee751119904e5f6bdcaca54",
-  "jungle": "5ca69f44134bde6f585e449ad57144ef5bb007df",
-  "maudite_sang": "1f1a965ec91a515f7e5ce0d2e0002720608280f9",
-  "maudite_impie": "d7470acc9b2afb7cd8dac458d6cf8e6e48154a2d",
-  "maudite_necrotique": "39c3c2f86f1d7545c31274d5a1c8d4bda5dfe599",
-  "maudite_spectral": "e36f6ebb0d854706f45a3ef5ed1fe2ce8ec8d316",
-  "fantome": "33812a01743b4537cd4af8cdd785a7d8000d9955"
- }
+  "classique": "2ab4ed9d630ffb70996bbf1bc46d16d2fff8ad3b",
+  "sous_marine": "e10829ea6ddab94df0a192a2ab5b6060e6ca5508",
+  "jungle": "d3969ccc35d6064ca96393cbb1e1ac16e76f02d4",
+  "maudite_sang": "a15977a5fbb8947073c362b88154b6802900e08a",
+  "maudite_impie": "308e6e633a119c6779fff6d867ab7a8aef621744",
+  "maudite_necrotique": "e5f6da2996c8dee76d8c4b0775a6bde21f907a3a",
+  "maudite_spectral": "4fc77f3dad0953e59af98e548f1161f632e16ac5",
+  "fantome": "ab3db1d138dd045b306b852cb2a5daf3c176f48c"
+ },
+ "galleon_classique_0": "5fc1d2885173ea32f947d05616fa22a1221caf56"
 }

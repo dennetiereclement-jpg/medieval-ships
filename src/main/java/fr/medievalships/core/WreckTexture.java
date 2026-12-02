@@ -241,18 +241,165 @@ public final class WreckTexture {
 		}
 	}
 
-	/** Tears an area: its texels under the noise threshold (higher near its edges: frayed borders) become transparent. */
+	/** The share of a torn area's canvas lost to its big holes (the rest of {@code amount}'s effect: the frayed bottom). */
+	static final double HOLE_SHARE = 0.8;
+	/** Height of the frayed band at the bottom of a torn area (share of its height, at least 2 texels). */
+	static final double FRAY_BAND = 0.22;
+
+	/**
+	 * Tears an area, like a sail rotted and ripped by the wind (1.38.0): a few BIG holes with ragged edges (a low-frequency
+	 * noise, cells of 10 and 4.5 texels, under the quantile {@code amount x HOLE_SHARE} of the area's canvas: exactly that
+	 * share of it lost), the bottom of the area frayed into vertical strips of unequal lengths (strips two texels wide, about a
+	 * third left whole), no lone texel (holes and islands of canvas of fewer than 3 texels, 4-connected, are filled / torn
+	 * away), and round each hole a border of darkened, burnt canvas (one texel dark, the second one a little darker). Alpha
+	 * stays 0 or what it was. The texels already transparent (outside the sail's own shape) are left alone.
+	 */
 	static void tear(int[] argb, int w, int h, WreckPatch.Tear t, int s) {
 		int u0 = Math.max(0, t.u0()), v0 = Math.max(0, t.v0()), u1 = Math.min(w, t.u1()), v1 = Math.min(h, t.v1());
+		int W = u1 - u0, H = v1 - v0;
+		if (W < 2 || H < 2) {
+			return;
+		}
+		int n = W * H;
+		double[] noise = new double[n];
+		// 0: transparent already (not canvas), 1: canvas, 2: torn away
+		byte[] cls = new byte[n];
+		int canvas = 0;
 		for (int y = v0; y < v1; y++) {
 			for (int x = u0; x < u1; x++) {
-				double n = 0.65 * noise(x, y, 6.0, s + 41) + 0.35 * noise(x, y, 2.5, s + 43);
-				int edge = Math.min(Math.min(x - u0, u1 - 1 - x), Math.min(y - v0, v1 - 1 - y));
-				double boost = edge < 3 ? (3 - edge) * 0.07 : 0.0;
-				if (n < t.amount() + boost) {
+				int i = (y - v0) * W + (x - u0);
+				noise[i] = 0.7 * noise(x, y, 10.0, s + 41) + 0.3 * noise(x, y, 4.5, s + 43);
+				if ((argb[y * w + x] >>> 24) != 0) {
+					cls[i] = 1;
+					canvas++;
+				}
+			}
+		}
+		if (canvas == 0) {
+			return;
+		}
+		// the big holes: the given share of the canvas, where the noise is lowest
+		double[] values = new double[canvas];
+		for (int i = 0, k = 0; i < n; i++) {
+			if (cls[i] == 1) {
+				values[k++] = noise[i];
+			}
+		}
+		java.util.Arrays.sort(values);
+		int k = (int) Math.floor(t.amount() * HOLE_SHARE * canvas);
+		k = Math.max(0, Math.min(canvas - 1, k));
+		double threshold = values[k];
+		for (int i = 0; i < n; i++) {
+			if (cls[i] == 1 && noise[i] < threshold) {
+				cls[i] = 2;
+			}
+		}
+		// the frayed bottom: strips two texels wide, of unequal lengths, a third of them whole
+		int band = Math.max(2, (int) Math.floor(H * FRAY_BAND));
+		for (int x = u0; x < u1; x++) {
+			int q = (x - u0) / 2;
+			int len = hash(q, 7, s + 47) < 0.35 ? 0 : (int) Math.floor(hash(q, 13, s + 49) * (band + 1));
+			for (int y = v1 - len; y < v1; y++) {
+				int i = (y - v0) * W + (x - u0);
+				if (cls[i] == 1) {
+					cls[i] = 2;
+				}
+			}
+		}
+		// no lone texel: the holes of fewer than 3 texels filled, then the islands of canvas of fewer than 3 texels torn away
+		boolean[] small = small(cls, W, H, (byte) 2);
+		for (int i = 0; i < n; i++) {
+			if (small[i]) {
+				cls[i] = 1;
+			}
+		}
+		small = small(cls, W, H, (byte) 1);
+		for (int i = 0; i < n; i++) {
+			if (small[i]) {
+				cls[i] = 2;
+			}
+		}
+		// the burnt border round the holes (from the final holes), then the holes themselves
+		double[] c = new double[3];
+		for (int y = v0; y < v1; y++) {
+			for (int x = u0; x < u1; x++) {
+				int i = (y - v0) * W + (x - u0);
+				if (cls[i] != 1) {
+					continue;
+				}
+				int d = holeDistance(cls, W, H, x - u0, y - v0);
+				if (d == 0) {
+					continue;
+				}
+				int p = argb[y * w + x];
+				c[0] = (p >> 16) & 0xff;
+				c[1] = (p >> 8) & 0xff;
+				c[2] = p & 0xff;
+				if (d == 1) {
+					mix(c, 34.0, 24.0, 16.0, 0.55);
+				} else {
+					mix(c, 60.0, 45.0, 30.0, 0.3);
+				}
+				argb[y * w + x] = (p & 0xff000000) | (channel(c[0]) << 16) | (channel(c[1]) << 8) | channel(c[2]);
+			}
+		}
+		for (int y = v0; y < v1; y++) {
+			for (int x = u0; x < u1; x++) {
+				if (cls[(y - v0) * W + (x - u0)] == 2) {
 					argb[y * w + x] = 0;
 				}
 			}
 		}
+	}
+
+	/** The texels of class {@code c} in components (4-connected, inside the area) of 1 or 2 texels. */
+	static boolean[] small(byte[] cls, int W, int H, byte c) {
+		int n = W * H;
+		int[] nb = new int[n];
+		for (int y = 0; y < H; y++) {
+			for (int x = 0; x < W; x++) {
+				int i = y * W + x;
+				if (cls[i] != c) {
+					continue;
+				}
+				nb[i] = (x > 0 && cls[i - 1] == c ? 1 : 0) + (x < W - 1 && cls[i + 1] == c ? 1 : 0) + (y > 0 && cls[i - W] == c ? 1 : 0)
+						+ (y < H - 1 && cls[i + W] == c ? 1 : 0);
+			}
+		}
+		boolean[] out = new boolean[n];
+		for (int y = 0; y < H; y++) {
+			for (int x = 0; x < W; x++) {
+				int i = y * W + x;
+				if (cls[i] != c) {
+					continue;
+				}
+				if (nb[i] == 0) {
+					out[i] = true;
+				} else if (nb[i] == 1) {
+					int j = x > 0 && cls[i - 1] == c ? i - 1 : x < W - 1 && cls[i + 1] == c ? i + 1 : y > 0 && cls[i - W] == c ? i - W : i + W;
+					out[i] = nb[j] == 1;
+				}
+			}
+		}
+		return out;
+	}
+
+	/** 1 when a torn texel touches this one (8 neighbours), 2 when one is two texels away (Chebyshev), else 0. */
+	static int holeDistance(byte[] cls, int W, int H, int x, int y) {
+		int best = 0;
+		for (int dy = -2; dy <= 2; dy++) {
+			for (int dx = -2; dx <= 2; dx++) {
+				int xx = x + dx, yy = y + dy;
+				if ((dx == 0 && dy == 0) || xx < 0 || yy < 0 || xx >= W || yy >= H || cls[yy * W + xx] != 2) {
+					continue;
+				}
+				int d = Math.max(Math.abs(dx), Math.abs(dy));
+				if (d == 1) {
+					return 1;
+				}
+				best = 2;
+			}
+		}
+		return best;
 	}
 }

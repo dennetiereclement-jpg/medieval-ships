@@ -196,6 +196,25 @@ public class WreckTest {
 			}
 		}
 		assertEquals(0x85c522c9, WreckTexture.fnv1a("galleon"), "the seed of a ship: FNV-1a of its id, as wreck_texture.fnv1a");
+		// the galleon's real texture with its patch's torn sails (big holes, frayed bottoms, burnt borders): the same texels
+		if (fx.has("galleon_classique_0")) {
+			java.awt.image.BufferedImage png = javax.imageio.ImageIO.read(ASSETS.resolve("textures/entity/galleon.png").toFile());
+			int w2 = png.getWidth(), h2 = png.getHeight();
+			int[] px = png.getRGB(0, 0, w2, h2, null, 0, w2);
+			List<WreckPatch.Tear> tears = new ArrayList<>();
+			for (WreckPatch.Tear t : WreckPatch.tears(read(ASSETS.resolve("wreck/galleon.patch.json")))) {
+				if (t.texture() == 0) {
+					tears.add(t);
+				}
+			}
+			int[] out = WreckTexture.transform(px, w2, h2, WreckTypes.Variant.CLASSIQUE, WreckTexture.seed("galleon", 0, WreckTypes.Variant.CLASSIQUE), tears);
+			ByteBuffer bb = ByteBuffer.allocate(out.length * 4);
+			for (int p : out) {
+				bb.putInt(p);
+			}
+			assertEquals(fx.get("galleon_classique_0").getAsString(), WreckPatch.sha1(bb.array()),
+					"the galleon's classic texture, torn, is the one tools/wreck/wreck_texture.py computes");
+		}
 	}
 
 	@Test

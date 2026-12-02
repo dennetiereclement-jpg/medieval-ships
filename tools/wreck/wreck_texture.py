@@ -172,19 +172,94 @@ def _channel(v):
     return np.clip(np.floor(v + 0.5), 0, 255).astype(np.uint8)
 
 
+HOLE_SHARE = 0.8
+FRAY_BAND = 0.22
+
+
+def _small(cls, c):
+    """Texels de classe c dans des composantes (4-connexes, dans la zone) de 1 ou 2 texels (WreckTexture.small)."""
+    m = cls == c
+    H, W = m.shape
+    left = np.zeros_like(m)
+    right = np.zeros_like(m)
+    up = np.zeros_like(m)
+    down = np.zeros_like(m)
+    left[:, 1:] = m[:, :-1]
+    right[:, :-1] = m[:, 1:]
+    up[1:, :] = m[:-1, :]
+    down[:-1, :] = m[1:, :]
+    nb = (left.astype(int) + right + up + down) * m
+    out = m & (nb == 0)
+    one = m & (nb == 1)
+    # le voisin unique (meme ordre de recherche que Java : gauche, droite, haut, bas) n'a lui aussi qu'un voisin
+    nbl = np.zeros_like(nb)
+    nbr = np.zeros_like(nb)
+    nbu = np.zeros_like(nb)
+    nbd = np.zeros_like(nb)
+    nbl[:, 1:] = nb[:, :-1]
+    nbr[:, :-1] = nb[:, 1:]
+    nbu[1:, :] = nb[:-1, :]
+    nbd[:-1, :] = nb[1:, :]
+    j = np.where(left, nbl, np.where(right, nbr, np.where(up, nbu, nbd)))
+    return out | (one & (j == 1))
+
+
 def tear(out, rect, amount, s):
-    """Dechire une zone (u0, v0, u1, v1 en texels, u1/v1 exclus) : alpha 0 sous le seuil (WreckTexture.tear)."""
-    H, W = out.shape[:2]
-    u0, v0, u1, v1 = max(0, int(rect[0])), max(0, int(rect[1])), min(W, int(rect[2])), min(H, int(rect[3]))
-    if u1 <= u0 or v1 <= v0:
+    """Dechire une zone (u0, v0, u1, v1 en texels, u1/v1 exclus) comme WreckTexture.tear : quelques GRANDS trous aux bords
+    irreguliers (bruit basse frequence sous le quantile amount x HOLE_SHARE de la toile), le bas effiloche en lanieres
+    verticales de longueurs inegales, aucun texel isole (composantes de moins de 3 texels comblees / arrachees), une bordure
+    de toile brulee autour des trous."""
+    Ht, Wt = out.shape[:2]
+    u0, v0, u1, v1 = max(0, int(rect[0])), max(0, int(rect[1])), min(Wt, int(rect[2])), min(Ht, int(rect[3]))
+    W, H = u1 - u0, v1 - v0
+    if W < 2 or H < 2:
         return
     Y, X = np.mgrid[v0:v1, u0:u1]
-    n = 0.65 * _noise(X, Y, 6.0, (s + 41) & M32) + 0.35 * _noise(X, Y, 2.5, (s + 43) & M32)
-    edge = np.minimum(np.minimum(X - u0, u1 - 1 - X), np.minimum(Y - v0, v1 - 1 - Y))
-    boost = np.where(edge < 3, (3 - edge) * 0.07, 0.0)
-    m = n < amount + boost
+    noise = 0.7 * _noise(X, Y, 10.0, (s + 41) & M32) + 0.3 * _noise(X, Y, 4.5, (s + 43) & M32)
     sub = out[v0:v1, u0:u1]
-    sub[m] = 0
+    cls = np.where(sub[..., 3] != 0, 1, 0).astype(np.int8)
+    canvas = int((cls == 1).sum())
+    if canvas == 0:
+        return
+    values = np.sort(noise[cls == 1])
+    k = int(np.floor(amount * HOLE_SHARE * canvas))
+    k = max(0, min(canvas - 1, k))
+    thr = values[k]
+    cls[(cls == 1) & (noise < thr)] = 2
+    band = max(2, int(np.floor(H * FRAY_BAND)))
+    q = np.arange(W) // 2
+    h1 = _hash(q, np.full(W, 7), (s + 47) & M32)
+    h2 = _hash(q, np.full(W, 13), (s + 49) & M32)
+    length = np.where(h1 < 0.35, 0, np.floor(h2 * (band + 1)).astype(int))
+    rows = np.arange(H)[:, None]
+    fray = rows >= (H - length)[None, :]
+    cls[(cls == 1) & fray] = 2
+    cls[_small(cls, 2)] = 1
+    cls[_small(cls, 1)] = 2
+    # bordure brulee : distance de Tchebychev 1 ou 2 au trou le plus proche
+    hole = cls == 2
+    pad = np.zeros((H + 4, W + 4), bool)
+    pad[2:-2, 2:-2] = hole
+    d1 = np.zeros((H, W), bool)
+    d2 = np.zeros((H, W), bool)
+    for dy in range(-2, 3):
+        for dx in range(-2, 3):
+            if dx == 0 and dy == 0:
+                continue
+            sh = pad[2 + dy:2 + dy + H, 2 + dx:2 + dx + W]
+            if max(abs(dx), abs(dy)) == 1:
+                d1 |= sh
+            else:
+                d2 |= sh
+    canv = cls == 1
+    m1 = canv & d1
+    m2 = canv & d2 & ~d1
+    for target, kk, m in (((34.0, 24.0, 16.0), 0.55, m1), ((60.0, 45.0, 30.0), 0.3, m2)):
+        for i in range(3):
+            ch = sub[..., i].astype(np.float64)
+            nv = ch + (target[i] - ch) * kk
+            sub[..., i] = np.where(m, np.clip(np.floor(nv + 0.5), 0, 255), sub[..., i]).astype(np.uint8)
+    sub[hole] = 0
 
 
 def transform(rgba, variant, s, tears=()):
@@ -228,6 +303,16 @@ def fixture(path):
     for v in VARIANTS + ("fantome",):
         s = seed("galleon", 0, v)
         out["digests"][v] = digest(transform(img, v, s, [tuple(out["tear"])]))
+    # la vraie texture du galion avec les dechirures de son patch (classique, texture 0) : le test Java refait le calcul
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    assets = os.path.join(root, "src/main/resources/assets/medievalships")
+    ppath = os.path.join(assets, "wreck/galleon.patch.json")
+    if os.path.exists(ppath):
+        from PIL import Image
+        with open(ppath) as f:
+            tears = [tuple(t["rect"]) + (t["amount"],) for t in json.load(f)["tears"] if t["texture"] == 0]
+        real = np.array(Image.open(os.path.join(assets, "textures/entity/galleon.png")).convert("RGBA"))
+        out["galleon_classique_0"] = digest(transform(real, "classique", seed("galleon", 0, "classique"), tears))
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w") as f:
         json.dump(out, f, indent=1)
