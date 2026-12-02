@@ -1012,22 +1012,46 @@ def p_cut_curtain(p):
 
 
 def p_cut_canvas(kind, seed=7301):
-    """Toile de l'arsenal (blanc sale, beige sur « blanc ») : bande de la couleur de la faction pres de l'ourlet,
-    haut legerement affaisse, bas en dents effilochees, deux trous ; kind = "out" / "in" (dessous dans l'ombre)."""
+    """Toile de l'arsenal (blanc sale, beige sur « blanc ») pour les versants : v = la pente (haut = faitiere, bas =
+    avant-toit), coutures et rayures etroites de la couleur de la faction le long de la pente, plis, bande de la couleur
+    pres de l'ourlet du bas, deux petits trous ; kind = "out" / "in" (dessous dans l'ombre, meme decoupe)."""
     def paint(p):
-        w = p.w
+        rng = random.Random(seed)
+        w, h = p.w, p.h
         if kind == "out":
             b, l, d = F["sec"], F["sec_l"], F["sec_d"]
             fb, fl, fd_ = F["base"], F["light"], F["dark"]
         else:
             b, l, d = _stripe("ib")
             fb, fl, fd_ = _stripe("ia")
-        length, top = _ragged_cloth(p, b, l, d, holes=2, teeth=(2, 9), folds=0.5, seed=seed)
-        for i in range(w):
-            for j in range(length[i] - 7, length[i] - 4):
-                if j > top[i] and p.alpha(i, j):
-                    c = mix(fb, fl, 0.3 * (math.sin(i * 0.5) * 0.5 + 0.5))
-                    p.put(i, j, p.jit(c if j != length[i] - 5 else mix(fb, fd_, 0.4), 3))
+        for j in range(h):
+            for i in range(w):
+                f = math.sin(i * 0.45 + 0.6 * math.sin(j * 0.3)) * 0.5 + 0.5
+                c = mix(b, l, 0.4 * f)
+                if f < 0.15:
+                    c = mix(b, d, 0.3)
+                if i % 16 == 0:
+                    c = mix(c, d, 0.35)
+                if 6 <= i % 16 <= 10:
+                    c = mix(fb, fl, 0.3 * f) if i % 16 not in (6, 10) else mix(fb, fd_, 0.35)
+                if h - 6 <= j < h - 3:
+                    c = mix(fb, fl, 0.3 * f)
+                if j in (h - 7, h - 3):
+                    c = mix(c, d, 0.35)
+                if j >= h - 2:
+                    c = mix(b, d, 0.3)
+                p.put(i, j, p.jit(c, 3))
+        for _ in range(int(w * h / 50)):
+            i, j = rng.randrange(w), rng.randrange(h - 7)
+            p.put(i, j, p.jit(mix(p.get(i, j), V["dirt"], 0.25), 4))
+        for ci, cj in ((int(w * 0.3), int(h * 0.3)), (int(w * 0.74), int(h * 0.62))):
+            for j in range(cj - 2, cj + 3):
+                for i in range(ci - 2, ci + 3):
+                    dd = ((i - ci) / 1.4) ** 2 + ((j - cj) / 1.1) ** 2
+                    if dd <= 1.0:
+                        p.clear(i, j)
+                    elif dd <= 2.0 and p.alpha(i, j):
+                        p.put(i, j, mix(p.get(i, j), (20, 14, 10), 0.5))
     return paint
 
 
@@ -1334,6 +1358,17 @@ def p_chain(p):
             p.put(i, j, p.jit(c, 5))
 
 
+def p_shaft(p):
+    """Hampe de lance (etiree) : frene clair, fil sombre, ligatures sombres tous les 5 px."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = mix(rgb("d6c8a8"), rgb("a8987a"), i / max(1, w - 1))
+            if j % 6 == 0:
+                c = V["leather_d"]
+            p.put(i, j, p.jit(c, 4))
+
+
 def p_leather(p):
     p.cells(V["leather"], V["leather_l"], V["leather_d"], 2, 2, 7, 0.3, 0.3)
 
@@ -1384,7 +1419,7 @@ MATERIALS = {
     "shield_face": (16, 22, p_shield_face), "barrel_side": (16, 16, p_barrel_side),
     "barrel_top": (16, 16, p_barrel_top), "crate_side": (16, 16, p_crate_side), "crate_top": (16, 16, p_crate_top),
     "chest_front": (16, 10, p_chest_front), "chest_top": (16, 12, p_chest_top), "chain": (64, 64, p_chain),
-    "leather": (16, 16, p_leather),
+    "leather": (16, 16, p_leather), "shaft": (4, 24, p_shaft),
     "steel_s": (8, 8, p_flat("steel", "steel_h", "steel_d")), "iron_s": (8, 8, p_flat("iron", "iron_l", "iron_d")),
 }
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
@@ -2603,14 +2638,14 @@ def tonneau(m, bone, name, c, r=0.3, h=0.8, lid=True):
 def spear(m, bone, name, base, L, frame=None, head=0.42):
     """Lance (batlib_c.spear, allegee) : hampe 2 px, douille de laiton, fer en feuille (3 gradins etires 'blade')."""
     x, y, z = base
-    th = 2 * P
+    th = 1.5 * P
     yb = y + L - head
     m.box(bone, name + "_hampe", x - th / 2, y, z - th / 2, x + th / 2, yb, z + th / 2,
-          {"all": "beam_v", "+y": "end", "-y": "end"}, frame=frame)
+          {"all": "shaft", "+y": "end", "-y": "end"}, frame=frame)
     m.box(bone, name + "_douille", x - 1.5 * P, yb - 0.08, z - 1.5 * P, x + 1.5 * P, yb + 0.05, z + 1.5 * P, "brass",
           frame=frame)
     yy = yb + 0.05
-    for i, (hw, hh, ht) in enumerate(((0.09, 0.14, 0.03), (0.075, 0.13, 0.045), (0.035, 0.12, 0.028))):
+    for i, (hw, hh, ht) in enumerate(((0.06, 0.15, 0.025), (0.048, 0.16, 0.038), (0.024, 0.14, 0.022))):
         y0 = yy - (P / 2 if i else 0.0)
         m.box(bone, "%s_fer_%d" % (name, i), x - hw, y0, z - ht, x + hw, yy + hh, z + ht,
               {"all": "blade", "+y": "steel_s", "-y": "steel_s"}, frame=frame)
@@ -2649,7 +2684,7 @@ def helmet(m, bone, name, c, R, h, frame=None):
           frame=frame)
 
 
-def rack(m, bone, name, x0, x1, z, h=1.25, bars=(0.55, 1.12)):
+def rack(m, bone, name, x0, x1, z, h=1.25, bars=(1.12,)):
     """Ratelier d'armes : deux montants sur patins, traverses (les lances s'y appuient)."""
     for i, x in enumerate((x0, x1)):
         m.beam(bone, "%s_montant_%d" % (name, i), x - 0.06, 0.0, z - 0.06, x + 0.06, h, z + 0.06)
@@ -3208,7 +3243,7 @@ def audit_all(model, texs, required=(), verbose=True, max_cubes=400):
 
 # ---------------------------------------------------------------- planche de comparaison (6 couleurs)
 def ref_image(name):
-    return Image.open(os.path.join(REFDIR, "siege_%02d.png" % REF_NUM[name])).convert("RGB")
+    return Image.open(os.path.join(REFDIR, "siege_%02d.png" % REF_NUM[name.replace("_prev", "")])).convert("RGB")
 
 
 def board(model, name, texs, main_variant=REF_VARIANT, yaw=-20.0, pitch=26.0, label="", zoom=0.62):
@@ -3306,6 +3341,24 @@ def finish(m, light=0, required=(), sources=(), yaw=-20.0, pitch=26.0, icon_yaw=
 
 GENERATORS = ("grand_camp", "tente_officier", "tente_arsenal")
 
+
+def reembed(keys=GENERATORS):
+    """Les trois modeles partagent l'atlas : chaque .bbmodel (et sa copie blockbench/) embarque l'atlas « rouge » tel
+    qu'il etait a SA generation (zones de lumiere cuite des autres tentes alors anciennes). Apres une generation du
+    groupe, on y remet l'atlas final (seul le champ textures[0].source change ; geometrie et UV intactes)."""
+    with open(os.path.join(ASSETS, "textures/entity/%s_%s.png" % (ATLAS, REF_VARIANT)), "rb") as f:
+        src = "data:image/png;base64," + base64.b64encode(f.read()).decode()
+    for k in keys:
+        for p in (os.path.join(ASSETS, "models/entity/bataille_%s.bbmodel" % k),
+                  os.path.join(ROOT, "blockbench/bataille_%s.bbmodel" % k)):
+            if not os.path.exists(p):
+                continue
+            with open(p) as f:
+                model = json.load(f)
+            model["textures"][0]["source"] = src
+            with open(p, "w") as f:
+                json.dump(model, f, separators=(",", ":"))
+
 if __name__ == "__main__":
     import importlib
     which = sys.argv[1:] or ["all"]
@@ -3318,6 +3371,7 @@ if __name__ == "__main__":
         _model, rep = mod.main()
         total += rep["defects"]
         res.append((w, rep["cubes"], rep["defects"]))
+    reembed()
     for w, c, d in res:
         print("  %-20s %3d cubes  %d defaut(s)" % (w, c, d))
     print("BATAILLE GROUPE I : DEFAUTS TOTAUX = %d" % total)

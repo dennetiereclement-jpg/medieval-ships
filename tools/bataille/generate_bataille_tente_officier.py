@@ -8,7 +8,7 @@ retrousses par des embrasses dorees de part et d'autre de l'entree ; parois raye
 losange, table de strategie couverte d'une nappe de parchemin et d'une carte (pions, livre, bougie), fauteuil derriere
 la table, chaise, coffre ferre, lanterne suspendue au mat. Dehors : a gauche une caisse portant une lanterne allumee et
 un tonneau, a droite un tonneau et une chaise ; herbes.
-~5.3 x 4.5 x 4.4 blocs. Os : wave_0 / wave_1 (fanion en chaine), wave_2 (banniere), sway_0 (lanterne suspendue) +
+Tente ~5 x 4.5 x 4.4 blocs (etendue 6.5 x 4.5 x 5 avec les haubans et leurs piquets). Os : wave_0 / wave_1 (fanion en chaine), wave_2 (banniere), sway_0 (lanterne suspendue) +
 flicker_0, flicker_1 (lanterne posee), flicker_2 (bougie), fx_flame_0 / fx_flame_1. Lumiere cuite. light 12.
 Collisions : poteaux, mat, table, chaises, coffre, caisse, tonneaux (on entre sous la tente).
     python3 tools/bataille/generate_bataille_tente_officier.py
