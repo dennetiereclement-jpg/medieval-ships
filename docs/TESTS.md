@@ -37,9 +37,11 @@ après redémarrage et sur le serveur dédié — 30 objets posés, clic droit e
 du client puis retirés côté client, aventure, 29 à 39 particules et 3 à 6 crépitements en 6 s près du camp, animation,
 `animation: false`, commandes, 4 objets retrouvés après le redémarrage. (Une première version du test regardait les
 objets hors de la distance de vue du client : corrigé, vérification depuis chaque groupe.) `cartSmoke` n'a pas encore été
-exercé en jeu (aucun modèle avec des points `fx_cartsmoke` à ce moment) ; la fumée noire, la vapeur non plus (épave en
-feu, feu de camp pas encore livrés). Le faux échec connu « [solo-redemarrage] drawbridge » du mode scénario seul est
-ignoré. Le scénario complet n'a été joué qu'une fois, sans modèle de champ de bataille.
+exercé dans ces deux exécutions (aucun modèle avec des points `fx_cartsmoke` à ce moment). Puis, avec **les 30 modèles
+(90 objets)** réunis (branche `feat/bataille-139`) : 233 vérifications réussies par variante — 90 objets posés et
+connus du client, épave en feu (flammes, braises, fumée noire, crépitement), `cartSmoke` (aucune fumée par défaut, 120 à
+140 bouffées en 15 s activé), animation, commandes, redémarrage. La vapeur (`fx_steam`) n'y est pas mesurée. Le faux
+échec connu « [solo-redemarrage] drawbridge » du mode scénario seul est ignoré.
 
 ### Banc de performances — 1.29.0
 
