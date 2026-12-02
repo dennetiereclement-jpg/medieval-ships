@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_epee_plantee.bbmodel",
+ "texture": "textures/entity/bataille_d_rouge.png",
+ "decor": null,
+ "extent": [
+  -0.41,
+  0.0,
+  -0.264,
+  0.377,
+  1.634,
+  0.289
+ ],
+ "colliders": [
+  [
+   -0.12,
+   0.0,
+   -0.1,
+   0.12,
+   1.55,
+   0.1
+  ]
+ ],
+ "light": 0,
+ "group": "d"
+}
