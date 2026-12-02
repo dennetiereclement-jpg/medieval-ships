@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_roue_cassee.bbmodel",
+ "texture": "textures/entity/bataille_b_rouge.png",
+ "decor": null,
+ "extent": [
+  -0.759,
+  0.0,
+  -0.372,
+  0.753,
+  1.452,
+  0.371
+ ],
+ "colliders": [
+  [
+   -0.62,
+   0.0,
+   -0.2,
+   0.62,
+   1.25,
+   0.2
+  ]
+ ],
+ "light": 0,
+ "group": "b"
+}
