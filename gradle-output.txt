@@ -1,0 +1,400 @@
+[20:36:32] [Server thread/INFO]: bataille_belier_noir : bélier de siège (noir)
+[20:36:32] [Server thread/INFO]: bataille_belier_blanc : bélier de siège (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_grand_camp_rouge : grand camp de siège (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_grand_camp_bleu : grand camp de siège (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_grand_camp_vert : grand camp de siège (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_grand_camp_beige : grand camp de siège (beige)
+[20:36:32] [Server thread/INFO]: bataille_grand_camp_noir : grand camp de siège (noir)
+[20:36:32] [Server thread/INFO]: bataille_grand_camp_blanc : grand camp de siège (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_tente_officier_rouge : tente d'officier (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_tente_officier_bleu : tente d'officier (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_tente_officier_vert : tente d'officier (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_tente_officier_beige : tente d'officier (beige)
+[20:36:32] [Server thread/INFO]: bataille_tente_officier_noir : tente d'officier (noir)
+[20:36:32] [Server thread/INFO]: bataille_tente_officier_blanc : tente d'officier (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_tente_arsenal_rouge : tente d'arsenal (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_tente_arsenal_bleu : tente d'arsenal (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_tente_arsenal_vert : tente d'arsenal (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_tente_arsenal_beige : tente d'arsenal (beige)
+[20:36:32] [Server thread/INFO]: bataille_tente_arsenal_noir : tente d'arsenal (noir)
+[20:36:32] [Server thread/INFO]: bataille_tente_arsenal_blanc : tente d'arsenal (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_forge_campagne_rouge : forge de campagne (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_forge_campagne_bleu : forge de campagne (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_forge_campagne_vert : forge de campagne (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_forge_campagne_beige : forge de campagne (beige)
+[20:36:32] [Server thread/INFO]: bataille_forge_campagne_noir : forge de campagne (noir)
+[20:36:32] [Server thread/INFO]: bataille_forge_campagne_blanc : forge de campagne (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_atelier_reparation_rouge : atelier de réparation (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_atelier_reparation_bleu : atelier de réparation (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_atelier_reparation_vert : atelier de réparation (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_atelier_reparation_beige : atelier de réparation (beige)
+[20:36:32] [Server thread/INFO]: bataille_atelier_reparation_noir : atelier de réparation (noir)
+[20:36:32] [Server thread/INFO]: bataille_atelier_reparation_blanc : atelier de réparation (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_stock_projectiles_rouge : stock de projectiles (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_stock_projectiles_bleu : stock de projectiles (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_stock_projectiles_vert : stock de projectiles (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_stock_projectiles_beige : stock de projectiles (beige)
+[20:36:32] [Server thread/INFO]: bataille_stock_projectiles_noir : stock de projectiles (noir)
+[20:36:32] [Server thread/INFO]: bataille_stock_projectiles_blanc : stock de projectiles (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_obstacles_siege : obstacles de siège
+[20:36:32] [Server thread/INFO]: bataille_palissade_camp_rouge : palissade de camp (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_palissade_camp_bleu : palissade de camp (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_palissade_camp_vert : palissade de camp (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_palissade_camp_beige : palissade de camp (beige)
+[20:36:32] [Server thread/INFO]: bataille_palissade_camp_noir : palissade de camp (noir)
+[20:36:32] [Server thread/INFO]: bataille_palissade_camp_blanc : palissade de camp (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_echafaudage_ruine : échafaudage de ruine
+[20:36:32] [Server thread/INFO]: bataille_mur_siege_rouge : mur de siège brisé (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_mur_siege_bleu : mur de siège brisé (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_mur_siege_vert : mur de siège brisé (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_mur_siege_beige : mur de siège brisé (beige)
+[20:36:32] [Server thread/INFO]: bataille_mur_siege_noir : mur de siège brisé (noir)
+[20:36:32] [Server thread/INFO]: bataille_mur_siege_blanc : mur de siège brisé (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_porte_forteresse_rouge : porte de forteresse détruite (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_porte_forteresse_bleu : porte de forteresse détruite (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_porte_forteresse_vert : porte de forteresse détruite (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_porte_forteresse_beige : porte de forteresse détruite (beige)
+[20:36:32] [Server thread/INFO]: bataille_porte_forteresse_noir : porte de forteresse détruite (noir)
+[20:36:32] [Server thread/INFO]: bataille_porte_forteresse_blanc : porte de forteresse détruite (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_drapeau_victoire_rouge : drapeau de victoire (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_drapeau_victoire_bleu : drapeau de victoire (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_drapeau_victoire_vert : drapeau de victoire (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_drapeau_victoire_beige : drapeau de victoire (beige)
+[20:36:32] [Server thread/INFO]: bataille_drapeau_victoire_noir : drapeau de victoire (noir)
+[20:36:32] [Server thread/INFO]: bataille_drapeau_victoire_blanc : drapeau de victoire (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_campement_avance_rouge : campement avancé (rouge sombre)
+[20:36:32] [Server thread/INFO]: bataille_campement_avance_bleu : campement avancé (bleu sombre)
+[20:36:32] [Server thread/INFO]: bataille_campement_avance_vert : campement avancé (vert militaire)
+[20:36:32] [Server thread/INFO]: bataille_campement_avance_beige : campement avancé (beige)
+[20:36:32] [Server thread/INFO]: bataille_campement_avance_noir : campement avancé (noir)
+[20:36:32] [Server thread/INFO]: bataille_campement_avance_blanc : campement avancé (blanc sale)
+[20:36:32] [Server thread/INFO]: bataille_roue_engin : roue d'engin de siège
+[20:36:32] [Server thread/INFO]: bataille_grand_boulet : grand boulet en pierre
+[20:36:32] [Server thread/INFO]: bataille_tas_boulets : tas de boulets
+[20:36:32] [Server thread/INFO]: bataille_fleche_baliste : grande flèche de baliste
+[20:36:32] [Server thread/INFO]: bataille_poutre_renforcee : poutre renforcée
+[20:36:32] [Server thread/INFO]: bataille_bobine_corde : bobine de corde
+[20:36:32] [Server thread/INFO]: bataille_contrepoids : contrepoids de trébuchet
+[20:36:32] [Server thread/INFO]: bataille_echelle_militaire : échelle militaire
+[20:36:32] [Server thread/INFO]: bataille_panneau_palissade : panneau de palissade
+[20:36:32] [Server thread/INFO]: bataille_pieu_defense : pieu de défense
+[20:36:32] [Server thread/INFO]: Charrette détruite (rouge sombre) en 17200, -59, 0, avant vers south, à 17201 m.
+[20:36:32] [Server thread/INFO]: 91 tente(s) chargée(s) :
+[20:36:32] [Server thread/INFO]: - Charrette détruite (rouge sombre) [17200, -59, 0] avant vers south, à 17201 m
+[20:36:32] [Server thread/INFO]: - Tour de guet effondrée [17200, -59, 10] avant vers south, à 17201 m
+[20:36:32] [Server thread/INFO]: - Poste de commandement (rouge sombre) [17200, -59, 20] avant vers south, à 17201 m
+[20:36:32] [Server thread/INFO]: - Épave en feu [17200, -59, 30] avant vers south, à 17201 m
+[20:36:32] [Server thread/INFO]: - Tas de gravats [17200, -59, 40] avant vers south, à 17201 m
+[20:36:32] [Server thread/INFO]: - Charrette renversée [17209, -59, 0] avant vers south, à 17210 m
+[20:36:32] [Server thread/INFO]: - Ruine de bâtiment [17209, -59, 10] avant vers south, à 17210 m
+[20:36:32] [Server thread/INFO]: - Obstacle anti-cavalerie [17209, -59, 20] avant vers south, à 17210 m
+[20:36:32] [Server thread/INFO]: - Engin de siège détruit [17209, -59, 30] avant vers south, à 17210 m
+[20:36:32] [Server thread/INFO]: - Toile militaire déchirée (rouge sombre) [17209, -59, 40] avant vers south, à 17210 m
+[20:36:32] [Server thread/INFO]: - Camp abandonné (rouge sombre) [17218, -59, 0] avant vers south, à 17219 m
+[20:36:32] [Server thread/INFO]: - Entrée en ruine (rouge sombre) [17218, -59, 10] avant vers south, à 17219 m
+[20:36:32] [Server thread/INFO]: - Râtelier d'armes abandonné (rouge sombre) [17218, -59, 20] avant vers south, à 17219 m
+[20:36:32] [Server thread/INFO]: - Roue de charrette cassée [17218, -59, 30] avant vers south, à 17219 m
+[20:36:32] [Server thread/INFO]: - Bouclier abandonné (rouge sombre) [17218, -59, 40] avant vers south, à 17219 m
+[20:36:32] [Server thread/INFO]: - Tente de campagne déchirée (rouge sombre) [17227, -59, 0] avant vers south, à 17228 m
+[20:36:32] [Server thread/INFO]: - Mur effondré [17227, -59, 10] avant vers south, à 17228 m
+[20:36:32] [Server thread/INFO]: - Bannière de bataille (rouge sombre) [17227, -59, 20] avant vers south, à 17228 m
+[20:36:32] [Server thread/INFO]: - Pieu en bois incliné [17227, -59, 30] avant vers south, à 17228 m
+[20:36:32] [Server thread/INFO]: - Épée plantée dans le sol [17227, -59, 40] avant vers south, à 17228 m
+[20:36:32] [Server thread/INFO]: ...
+[20:36:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille list (91), /bataille types (195), /bataille nearest (1)
+[20:36:32] [Server thread/INFO]: Épée plantée dans le sol déplacée de 17227, -59, 40 à 17222, -59, 52, avant vers north.
+[20:36:32] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:36:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille deplacer moves bataille_epee_plantee (now at 17222, -59, 52 facing north, nothing left where it was; )
+[20:36:32] [Server thread/INFO]: Épée plantée dans le sol retirée en 17222, -59, 52.
+[20:36:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille remove x y z, nothing left
+[20:36:32] [Server thread/INFO]: Lanterne suspendue posée en 17231, -59, 52, avant vers south.
+[20:36:32] [Server thread/INFO]: Lanterne suspendue retirée en 17231, -59, 52.
+[20:36:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille remove leaves a street decoration alone (true, "Pas de décoration de champ de bataille en 17231, -59, 52."), /tent remove takes it (true)
+[20:36:32] [Server thread/INFO]: Charrette détruite (rouge sombre) retirée en 17200, -59, 0.
+[20:36:32] [Server thread/INFO]: Charrette détruite (bleu sombre) retirée en 17290, -59, 0.
+[20:36:32] [Server thread/INFO]: Charrette détruite (vert militaire) retirée en 17297, -59, 0.
+[20:36:32] [Server thread/INFO]: Charrette détruite (beige) retirée en 17304, -59, 0.
+[20:36:32] [Server thread/INFO]: Charrette détruite (noir) retirée en 17311, -59, 0.
+[20:36:32] [Server thread/INFO]: Charrette détruite (blanc sale) retirée en 17318, -59, 0.
+[20:36:32] [Server thread/INFO]: Charrette renversée retirée en 17209, -59, 0.
+[20:36:32] [Server thread/INFO]: Camp abandonné (rouge sombre) retiré en 17218, -59, 0.
+[20:36:32] [Server thread/INFO]: Camp abandonné (bleu sombre) retiré en 17325, -59, 0.
+[20:36:32] [Server thread/INFO]: Camp abandonné (vert militaire) retiré en 17332, -59, 0.
+[20:36:32] [Server thread/INFO]: Camp abandonné (beige) retiré en 17339, -59, 0.
+[20:36:32] [Server thread/INFO]: Camp abandonné (noir) retiré en 17346, -59, 0.
+[20:36:32] [Server thread/INFO]: Camp abandonné (blanc sale) retiré en 17353, -59, 0.
+[20:36:32] [Server thread/INFO]: Tente de campagne déchirée (rouge sombre) retirée en 17227, -59, 0.
+[20:36:32] [Server thread/INFO]: Tente de campagne déchirée (bleu sombre) retirée en 17290, -59, 10.
+[20:36:32] [Server thread/INFO]: Tente de campagne déchirée (vert militaire) retirée en 17297, -59, 10.
+[20:36:32] [Server thread/INFO]: Tente de campagne déchirée (beige) retirée en 17304, -59, 10.
+[20:36:32] [Server thread/INFO]: Tente de campagne déchirée (noir) retirée en 17311, -59, 10.
+[20:36:32] [Server thread/INFO]: Tente de campagne déchirée (blanc sale) retirée en 17318, -59, 10.
+[20:36:32] [Server thread/INFO]: Camp de soins détruit (rouge sombre) retiré en 17236, -59, 0.
+[20:36:32] [Server thread/INFO]: Camp de soins détruit (bleu sombre) retiré en 17325, -59, 10.
+[20:36:32] [Server thread/INFO]: Camp de soins détruit (vert militaire) retiré en 17332, -59, 10.
+[20:36:32] [Server thread/INFO]: Camp de soins détruit (beige) retiré en 17339, -59, 10.
+[20:36:32] [Server thread/INFO]: Camp de soins détruit (noir) retiré en 17346, -59, 10.
+[20:36:32] [Server thread/INFO]: Camp de soins détruit (blanc sale) retiré en 17353, -59, 10.
+[20:36:32] [Server thread/INFO]: Piquets brisés (rouge sombre) retirés en 17245, -59, 0.
+[20:36:32] [Server thread/INFO]: Piquets brisés (bleu sombre) retirés en 17290, -59, 20.
+[20:36:32] [Server thread/INFO]: Piquets brisés (vert militaire) retirés en 17297, -59, 20.
+[20:36:32] [Server thread/INFO]: Piquets brisés (beige) retirés en 17304, -59, 20.
+[20:36:32] [Server thread/INFO]: Piquets brisés (noir) retirés en 17311, -59, 20.
+[20:36:32] [Server thread/INFO]: Piquets brisés (blanc sale) retirés en 17318, -59, 20.
+[20:36:32] [Server thread/INFO]: Tour de guet effondrée retirée en 17200, -59, 10.
+[20:36:32] [Server thread/INFO]: Ruine de bâtiment retirée en 17209, -59, 10.
+[20:36:32] [Server thread/INFO]: Entrée en ruine (rouge sombre) retirée en 17218, -59, 10.
+[20:36:32] [Server thread/INFO]: Entrée en ruine (bleu sombre) retirée en 17325, -59, 20.
+[20:36:32] [Server thread/INFO]: Entrée en ruine (vert militaire) retirée en 17332, -59, 20.
+[20:36:32] [Server thread/INFO]: Entrée en ruine (beige) retirée en 17339, -59, 20.
+[20:36:32] [Server thread/INFO]: Entrée en ruine (noir) retirée en 17346, -59, 20.
+[20:36:32] [Server thread/INFO]: Entrée en ruine (blanc sale) retirée en 17353, -59, 20.
+[20:36:32] [Server thread/INFO]: Mur effondré retiré en 17227, -59, 10.
+[20:36:32] [Server thread/INFO]: Stock de ravitaillement (rouge sombre) retiré en 17236, -59, 10.
+[20:36:32] [Server thread/INFO]: Stock de ravitaillement (bleu sombre) retiré en 17290, -59, 30.
+[20:36:32] [Server thread/INFO]: Stock de ravitaillement (vert militaire) retiré en 17297, -59, 30.
+[20:36:32] [Server thread/INFO]: Stock de ravitaillement (beige) retiré en 17304, -59, 30.
+[20:36:32] [Server thread/INFO]: Stock de ravitaillement (noir) retiré en 17311, -59, 30.
+[20:36:32] [Server thread/INFO]: Stock de ravitaillement (blanc sale) retiré en 17318, -59, 30.
+[20:36:32] [Server thread/INFO]: Feu de camp militaire retiré en 17245, -59, 10.
+[20:36:32] [Server thread/INFO]: Poste de commandement (rouge sombre) retiré en 17200, -59, 20.
+[20:36:32] [Server thread/INFO]: Poste de commandement (bleu sombre) retiré en 17325, -59, 30.
+[20:36:32] [Server thread/INFO]: Poste de commandement (vert militaire) retiré en 17332, -59, 30.
+[20:36:32] [Server thread/INFO]: Poste de commandement (beige) retiré en 17339, -59, 30.
+[20:36:32] [Server thread/INFO]: Poste de commandement (noir) retiré en 17346, -59, 30.
+[20:36:32] [Server thread/INFO]: Poste de commandement (blanc sale) retiré en 17353, -59, 30.
+[20:36:32] [Server thread/INFO]: Obstacle anti-cavalerie retiré en 17209, -59, 20.
+[20:36:32] [Server thread/INFO]: Râtelier d'armes abandonné (rouge sombre) retiré en 17218, -59, 20.
+[20:36:32] [Server thread/INFO]: Râtelier d'armes abandonné (bleu sombre) retiré en 17290, -59, 40.
+[20:36:32] [Server thread/INFO]: Râtelier d'armes abandonné (vert militaire) retiré en 17297, -59, 40.
+[20:36:32] [Server thread/INFO]: Râtelier d'armes abandonné (beige) retiré en 17304, -59, 40.
+[20:36:32] [Server thread/INFO]: Râtelier d'armes abandonné (noir) retiré en 17311, -59, 40.
+[20:36:32] [Server thread/INFO]: Râtelier d'armes abandonné (blanc sale) retiré en 17318, -59, 40.
+[20:36:32] [Server thread/INFO]: Bannière de bataille (rouge sombre) retirée en 17227, -59, 20.
+[20:36:32] [Server thread/INFO]: Bannière de bataille (bleu sombre) retirée en 17325, -59, 40.
+[20:36:32] [Server thread/INFO]: Bannière de bataille (vert militaire) retirée en 17332, -59, 40.
+[20:36:32] [Server thread/INFO]: Bannière de bataille (beige) retirée en 17339, -59, 40.
+[20:36:32] [Server thread/INFO]: Bannière de bataille (noir) retirée en 17346, -59, 40.
+[20:36:32] [Server thread/INFO]: Bannière de bataille (blanc sale) retirée en 17353, -59, 40.
+[20:36:32] [Server thread/INFO]: Tombe de soldat retirée en 17236, -59, 20.
+[20:36:32] [Server thread/INFO]: Fosse commune retirée en 17245, -59, 20.
+[20:36:32] [Server thread/INFO]: Épave en feu retirée en 17200, -59, 30.
+[20:36:32] [Server thread/INFO]: Engin de siège détruit retiré en 17209, -59, 30.
+[20:36:32] [Server thread/INFO]: Roue de charrette cassée retirée en 17218, -59, 30.
+[20:36:32] [Server thread/INFO]: Pieu en bois incliné retiré en 17227, -59, 30.
+[20:36:32] [Server thread/INFO]: Pieu brisé retiré en 17236, -59, 30.
+[20:36:32] [Server thread/INFO]: Poutre carbonisée retirée en 17245, -59, 30.
+[20:36:32] [Server thread/INFO]: Tas de gravats retiré en 17200, -59, 40.
+[20:36:32] [Server thread/INFO]: Toile militaire déchirée (rouge sombre) retirée en 17209, -59, 40.
+[20:36:32] [Server thread/INFO]: Toile militaire déchirée (bleu sombre) retirée en 17290, -59, 50.
+[20:36:32] [Server thread/INFO]: Toile militaire déchirée (vert militaire) retirée en 17297, -59, 50.
+[20:36:32] [Server thread/INFO]: Toile militaire déchirée (beige) retirée en 17304, -59, 50.
+[20:36:32] [Server thread/INFO]: Toile militaire déchirée (noir) retirée en 17311, -59, 50.
+[20:36:32] [Server thread/INFO]: Toile militaire déchirée (blanc sale) retirée en 17318, -59, 50.
+[20:36:32] [Server thread/INFO]: Bouclier abandonné (rouge sombre) retiré en 17218, -59, 40.
+[20:36:32] [Server thread/INFO]: Bouclier abandonné (bleu sombre) retiré en 17325, -59, 50.
+[20:36:32] [Server thread/INFO]: Bouclier abandonné (vert militaire) retiré en 17332, -59, 50.
+[20:36:32] [Server thread/INFO]: Bouclier abandonné (beige) retiré en 17339, -59, 50.
+[20:36:32] [Server thread/INFO]: Bouclier abandonné (noir) retiré en 17346, -59, 50.
+[20:36:32] [Server thread/INFO]: Bouclier abandonné (blanc sale) retiré en 17353, -59, 50.
+[20:36:32] [Server thread/INFO]: Casque abandonné retiré en 17236, -59, 40.
+[20:36:32] [Server thread/INFO]: Petit tas de caisses détruites retiré en 17245, -59, 40.
+[20:36:32] [Server thread/INFO]: Baliste de siège retirée en 17236, -59, 70.
+[20:36:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille remove and /tent remove take them all away, nothing left (block, collision, block entity, item)
+[20:36:33] [Server thread/INFO]: Set Player850's game mode to Spectator Mode
+[20:36:33] [Server thread/INFO]: Teleported Player850 to 17223.000000, -36.620000, 44.500000
+[20:36:33] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[20:36:34] [Server thread/INFO]: Teleported Player850 to 17322.000000, -36.620000, 49.500000
+[20:36:36] [Server thread/INFO]: Teleported Player850 to 17236.500000, -36.620000, 94.500000
+[20:36:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: removed on the client too
+[20:36:37] [Server thread/INFO]: Unmarked 168 chunks in minecraft:overworld from [1074, -1] to [1087, 10] for force loading
+[20:36:37] [Server thread/INFO]: Stopping server
+[20:36:37] [Server thread/INFO]: Saving players
+[20:36:37] [Server thread/INFO]: Player850 lost connection: Disconnected
+[20:36:37] [Server thread/INFO]: Player850 left the game
+[20:36:37] [Server thread/INFO]: Saving worlds
+[20:36:37] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[20:36:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[20:36:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[20:36:38] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:36:38] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:36:38] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:36:38] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[20:36:38] [Test thread/ERROR]: Client gametests failed with an exception
+java.lang.AssertionError: 1 check(s) failed: [solo-redemarrage] drawbridge: found again after the restart, converted
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2219)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:161)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[20:36:38] [Render thread/ERROR]: Minecraft has crashed!
+net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: 1 check(s) failed: [solo-redemarrage] drawbridge: found again after the restart, converted
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:63)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:516)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+Caused by: java.lang.AssertionError: 1 check(s) failed: [solo-redemarrage] drawbridge: found again after the restart, converted
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2219)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:161)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+> Task :runProductionClientGameTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796243538307.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runProductionClientGameTest'.
+> Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runProductionClientGameTest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)
+	at org.gradle.process.internal.DefaultExecAction.execute(DefaultExecAction.java:49)
+	at org.gradle.process.internal.DefaultExecActionFactory.exec(DefaultExecActionFactory.java:216)
+	at org.gradle.process.internal.DefaultExecOperations.exec(DefaultExecOperations.java:37)
+	at net.fabricmc.loom.task.prod.AbstractProductionRunTask.run(AbstractProductionRunTask.java:148)
+	at net.fabricmc.loom.task.prod.ClientProductionRunTask.run(ClientProductionRunTask.java:120)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:176)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 4m 32s
+13 actionable tasks: 13 executed
