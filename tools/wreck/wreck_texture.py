@@ -288,13 +288,16 @@ def tear(out, rect, amount, s, keep=None):
 
 
 def transform(rgba, variant, s, tears=()):
-    """Texture d'une variante (tableau H x W x 4 uint8) ; tears = [(u0, v0, u1, v1, amount[, parts]), ...]."""
+    """Texture d'une variante (tableau H x W x 4 uint8) ; tears = [(u0, v0, u1, v1, amount[, keep]), ...]. L'alpha est d'abord
+    seuille (comme WreckTexture.transform), pour toutes les variantes et le fantome : >= 128 -> 255, sinon 0 (couleur gardee,
+    non transformee)."""
     a = np.asarray(rgba).astype(np.uint8)
     out = a.copy()
+    out[..., 3] = np.where(a[..., 3] >= 128, 255, 0).astype(np.uint8)
     if variant != "fantome":
         H, W = a.shape[:2]
         Y, X = np.mgrid[0:H, 0:W]
-        m = a[..., 3] != 0
+        m = out[..., 3] != 0
         rgb = [a[..., i][m].astype(np.float64) for i in range(3)]
         c = texels(rgb, X[m], Y[m], variant, s)
         for i in range(3):
@@ -328,6 +331,11 @@ def fixture(path):
     for v in VARIANTS + ("fantome",):
         s = seed("galleon", 0, v)
         out["digests"][v] = digest(transform(img, v, s, [tuple(out["tear"])]))
+    # alpha intermediaire (bords doux) : seuille a 0 ou 255, pour une variante et pour le fantome
+    soft = synthetic()
+    Y, X = np.mgrid[0:48, 0:64]
+    soft[..., 3] = ((X * 37 + Y * 11) % 256).astype(np.uint8)
+    out["soft_digests"] = {v: digest(transform(soft, v, seed("galleon", 0, v))) for v in ("classique", "fantome")}
     # une zone dechiree dont un coin est garde (utilise par d'autres faces) : jamais dechire
     out["tear_keep"] = {"rect": [4, 4, 60, 44], "amount": 0.45, "keep": [[4, 30, 24, 44], [40, 4, 60, 12]]}
     tp = out["tear_keep"]

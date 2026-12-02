@@ -451,18 +451,27 @@ class Wreck:
         allc = np.vstack([self.corners_model(e) for e in self.live()])
         print("bornes du navire : %s -> %s" % (allc.min(0).round(2), allc.max(0).round(2)))
 
+    def _bone_hit(self, nm, prefixes):
+        """Un nom d'os de la chaine commence-t-il par un des prefixes ? L'os racine nomme comme le navire (`gear_steamship`)
+        n'est pris que par son nom exact : le prefixe "gear_" ne l'attrape pas (il attraperait tout le navire)."""
+        if nm == self.ship:
+            return nm in prefixes
+        return any(nm.startswith(p) for p in prefixes)
+
     def select(self, bones=None, names=None, region=None, exclude=None, fn=None, kinds=None):
         """Elements vivants : dont la chaine d'os contient un nom commencant par un des `bones`, dont le nom commence par un
-        des `names`, dont le centre (modele) est dans `region` (Ball, Box, Half), sans aucun os/nom de `exclude`, et fn(e)."""
+        des `names`, dont le centre (modele) est dans `region` (Ball, Box, Half), sans aucun os/nom de `exclude`, et fn(e).
+        L'os racine nomme comme le navire n'est pris que par son nom exact (jamais par un prefixe : "gear_" n'attrape pas
+        l'os racine gear_steamship)."""
         out = []
         for e in self.live():
             if kinds is not None and e.kind not in kinds:
                 continue
-            if bones is not None and not any(any(nm.startswith(b) for b in bones) for nm in e.chain):
+            if bones is not None and not any(self._bone_hit(nm, bones) for nm in e.chain):
                 continue
             if names is not None and not any(e.name.startswith(n) for n in names):
                 continue
-            if exclude is not None and (any(any(nm.startswith(x) for x in exclude) for nm in e.chain) or any(e.name.startswith(x) for x in exclude)):
+            if exclude is not None and (any(self._bone_hit(nm, exclude) for nm in e.chain) or any(e.name.startswith(x) for x in exclude)):
                 continue
             if region is not None and not region.inside(self.center_model(e))[0]:
                 continue
@@ -711,7 +720,7 @@ class Wreck:
         for e in self.select(bones=bones, exclude=exclude):
             cm = self.corners_model(e)
             side = half.inside(cm)
-            if carry and any(any(nm.startswith(c) for c in carry) for nm in e.chain):
+            if carry and any(self._bone_hit(nm, carry) for nm in e.chain):
                 up.append(e)
                 continue
             if side.all():
@@ -742,7 +751,7 @@ class Wreck:
                     up.append(self._clone(e, lo2, hi2))
             self._kill(e)
         if drop:
-            gone = [e for e in up if any(any(nm.startswith(d) for d in drop) for nm in e.chain)]
+            gone = [e for e in up if any(self._bone_hit(nm, drop) for nm in e.chain)]
             for e in gone:
                 self._kill(e)
             up = [e for e in up if e.alive]

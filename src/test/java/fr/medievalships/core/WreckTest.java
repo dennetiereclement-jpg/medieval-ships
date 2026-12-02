@@ -214,6 +214,24 @@ public class WreckTest {
 			}
 		}
 		assertEquals(0x85c522c9, WreckTexture.fnv1a("galleon"), "the seed of a ship: FNV-1a of its id, as wreck_texture.fnv1a");
+		// soft edges (intermediate alpha): thresholded to 0 or 255, in a variant and in the ghost look, as in Python
+		if (fx.has("soft_digests")) {
+			int[] soft = synthetic(w, h);
+			for (int y = 0; y < h; y++) {
+				for (int x = 0; x < w; x++) {
+					soft[y * w + x] = (soft[y * w + x] & 0x00ffffff) | (((x * 37 + y * 11) % 256) << 24);
+				}
+			}
+			for (WreckTypes.Variant v : List.of(WreckTypes.Variant.CLASSIQUE, WreckTypes.Variant.FANTOME)) {
+				int[] out = WreckTexture.transform(soft, w, h, v, WreckTexture.seed("galleon", 0, v), List.of());
+				ByteBuffer bb = ByteBuffer.allocate(out.length * 4);
+				for (int p : out) {
+					bb.putInt(p);
+					assertTrue((p >>> 24) == 0 || (p >>> 24) == 255, "alpha thresholded");
+				}
+				assertEquals(fx.getAsJsonObject("soft_digests").get(v.key()).getAsString(), WreckPatch.sha1(bb.array()), "soft edges " + v.key());
+			}
+		}
 		// a torn area with rectangles kept for other faces: never torn
 		if (fx.has("tear_keep")) {
 			JsonObject tp = fx.getAsJsonObject("tear_keep");

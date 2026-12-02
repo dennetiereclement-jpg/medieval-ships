@@ -17,6 +17,10 @@
   "maudite": "5fc610c7cddf51375c31452a57d71ae6d9a79700",
   "fantome": "d4943a177bab011f2ea40f158a2e3af9c0099880"
  },
+ "soft_digests": {
+  "classique": "cd8a7aceba7ac501471fb6622256c45dcbee2e2f",
+  "fantome": "88c912a012826bbff4ee15f19118c63db1bbb756"
+ },
  "tear_keep": {
   "rect": [
    4,
