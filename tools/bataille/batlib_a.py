@@ -653,26 +653,24 @@ def _cross(p, cx, cy, arm, th, c, cl, cd, ragged=0.0, pattee=False):
 
 
 def _swords(p, cx, cy, s):
-    """Embleme d'epees croisees (lames creme, gardes et pommeaux or) ; s = demi-taille en px."""
+    """Embleme d'epees croisees (lames creme sur 2 px, gardes et pommeaux or) ; s = demi-taille en px. Pointes en
+    haut, gardes en bas."""
     for sgn in (1, -1):
-        for t in range(-s, s + 1):
+        # lame : de la pointe (haut, cote -sgn) jusqu'a la garde
+        for t in range(-s, s - 2):
             i, j = cx + sgn * t, cy + t
-            # lame (2 px), pointe en haut
-            c = F["e_l"] if t < 0 else F["e"]
-            if t > s - 3:
-                continue
-            p.put(i, j, p.jit(c, 3))
-            p.put(i + sgn, j, p.jit(F["e_d"], 3))
-        # garde perpendiculaire a la lame, pres du bas
-        gx, gy = cx + sgn * (s - 3), cy + (s - 3)
+            p.put(i, j, p.jit(F["e_l"] if t < 0 else F["e"], 3))
+            p.put(i - sgn, j, p.jit(F["e"] if t < 0 else F["e_d"], 3))
+        gx, gy = cx + sgn * (s - 2), cy + (s - 2)
+        # garde perpendiculaire (5 px, 2 rangs)
         for d in range(-2, 3):
-            p.put(gx - sgn * d, gy + d, p.jit(F["eh"] if d <= 0 else F["eh_d"], 3))
-        # poignee et pommeau
+            p.put(gx - sgn * d, gy + d, p.jit(F["eh"], 3))
+            p.put(gx - sgn * d - sgn, gy + d, p.jit(F["eh_d"], 3))
+        # fusee et pommeau
         for d in (1, 2):
             p.put(gx + sgn * d, gy + d, p.jit(F["eh_d"], 3))
-        p.put(gx + sgn * 3, gy + 3, p.jit(F["eh"], 3))
-        p.put(gx + sgn * 3 + sgn, gy + 3, p.jit(F["eh"], 3))
-        p.put(gx + sgn * 3, gy + 4, p.jit(F["eh_d"], 3))
+        for di, dj in ((3, 3), (4, 3), (3, 4), (4, 4)):
+            p.put(gx + sgn * di, gy + dj, p.jit(F["eh"] if di == 3 and dj == 3 else F["eh_d"], 3))
 
 
 def p_cut_tent_out(p):
@@ -680,7 +678,9 @@ def p_cut_tent_out(p):
 
 
 def p_cut_tent_in(p):
-    _ragged_cloth(p, shade(F["dark"], 0.85), F["dark"], F["dd"], holes=4, teeth=(2, 12), seed=4242)
+    sh = (38, 28, 22)
+    _ragged_cloth(p, mix(F["dark"], sh, 0.35), mix(F["dark"], sh, 0.15), mix(F["dd"], sh, 0.4), holes=4, teeth=(2, 12),
+                  seed=4242)
 
 
 def p_cut_tent_back(p):
@@ -699,7 +699,7 @@ def p_cut_tent_back(p):
 def p_cut_wall(p):
     """Paroi pendante de la couleur, dans l'ombre (fond des tentes) : lanieres, trous."""
     sh = (40, 30, 24)
-    _ragged_cloth(p, mix(F["dark"], sh, 0.35), mix(F["base"], sh, 0.3), mix(F["dd"], sh, 0.5), holes=3, teeth=(1, 10),
+    _ragged_cloth(p, mix(F["dd"], sh, 0.3), mix(F["dark"], sh, 0.4), mix(F["dd"], sh, 0.7), holes=3, teeth=(1, 10),
                   strips=True, seed=5151)
 
 
@@ -732,7 +732,9 @@ def p_cut_marks(p):
 
 
 def p_cut_marks_in(p):
-    _ragged_cloth(p, shade(F["dark"], 0.85), F["dark"], F["dd"], holes=3, teeth=(2, 12), seed=4747)
+    sh = (38, 28, 22)
+    _ragged_cloth(p, mix(F["dark"], sh, 0.35), mix(F["dark"], sh, 0.15), mix(F["dd"], sh, 0.4), holes=3, teeth=(2, 12),
+                  seed=4747)
 
 
 def p_cut_banner_marks(p):
@@ -782,7 +784,7 @@ def p_cut_banner(p):
             p.put(0, j, F["dark"])
         if p.alpha(w - 1, j):
             p.put(w - 1, j, mix(F["base"], F["dark"], 0.6))
-    _swords(p, w // 2 - 1, int(h * 0.3), 6)
+    _swords(p, w // 2, int(h * 0.3), 6)
 
 
 def p_cut_nappe(p):
@@ -1741,7 +1743,7 @@ def lantern(m, bone, name, pos, k, scale=1.0, hang=False, chain=0.0):
     return (x, (y1 + y2) / 2, z)
 
 
-def table(m, bone, name, lo, hi, h=0.62, top_th=0.1, leg=0.12, stretcher=True):
+def table(m, bone, name, lo, hi, h=0.62, top_th=0.1, leg=0.12, stretcher=True, apron=True):
     """Table de campagne : plateau de planches, 4 pieds, traverses basses, ceinture avant."""
     x0, z0 = lo
     x1, z1 = hi
@@ -1753,6 +1755,7 @@ def table(m, bone, name, lo, hi, h=0.62, top_th=0.1, leg=0.12, stretcher=True):
     if stretcher:
         m.beam(bone, name + "_trav_g", x0 + e + leg * 0.25, 0.14, z0 + e + leg, x0 + e + leg * 0.75, 0.22, z1 - e - leg)
         m.beam(bone, name + "_trav_d", x1 - e - leg * 0.75, 0.14, z0 + e + leg, x1 - e - leg * 0.25, 0.22, z1 - e - leg)
+    if apron:
         m.beam(bone, name + "_ceinture", x0 + e + leg, h - top_th - 0.09, z1 - e - leg + P, x1 - e - leg, h - top_th,
                z1 - e - P)
 
@@ -1834,7 +1837,7 @@ def arrow(m, bone, name, base, lean=(0.0, 0.0), L=0.55):
     x, y, z = base
     fr = Frame((x, y, z), rot(x=lean[1], z=lean[0]))
     with m.prop(name):
-        m.box(bone, name, x - 0.017, y - 0.05, z - 0.017, x + 0.017, y + L, z + 0.017,
+        m.box(bone, name, x - 0.017, y + 0.02, z - 0.017, x + 0.017, y + L, z + 0.017,
               {"all": "beam_v", "-y": None, "+y": "end"}, frame=fr)
         for k, a in enumerate((20, 110)):
             ar = math.radians(a)
