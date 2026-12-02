@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_pieu_brise.bbmodel",
+ "texture": "textures/entity/bataille_e_rouge.png",
+ "decor": null,
+ "extent": [
+  -0.538,
+  0.0,
+  -0.468,
+  0.538,
+  1.495,
+  0.994
+ ],
+ "colliders": [
+  [
+   -0.24,
+   0.0,
+   -0.261,
+   0.2,
+   1.198,
+   0.2
+  ]
+ ],
+ "light": 0,
+ "group": "e"
+}
