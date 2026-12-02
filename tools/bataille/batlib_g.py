@@ -106,7 +106,7 @@ REF_CASES = {"bataille_baliste": ("siege_04.png", (0, 20, 307, 178)),
 _NAT = dict(
     wood=("6a4925", "a07644", "3a2410"), wood_l=("8a6232", "c08e50", "4e3416"), wood_d=("4a3018", "6c4a28", "22140a"),
     wood_g=("6e5848", "94806c", "3e3026"), crate=("94682e", "c89a52", "54360f"), end=("b08a58", "d8b47e", "6e5030"),
-    oak=("a5642a", "d7914b", "5a330e"), oak_l=("b87634", "e6a65a", "6a3e12"), oak_d=("7a4a1e", "a26a34", "3e220a"),
+    oak=("b4702e", "e8a456", "643a10"), oak_l=("c4823a", "f2b468", "74441a"), oak_d=("85521f", "b07438", "46280c"),
     end_o=("c8955a", "ecbe84", "7a5028"), shaft=("b08048", "dcb070", "6a4824"),
     char=("2a201a", "4a382a", "120c08"), iron=("4e4846", "7c7470", "262020"), iron_l=("8a7e7a", "bcb0aa", "4a4240"),
     rope=("a48a5c", "ccb27e", "62502e"), stone=("85705e", "ae9a84", "4e4034"), stone_g=("7c7a74", "a8a49c", "48443e"),
@@ -832,6 +832,7 @@ MATERIALS = {
     "strip_d": ("cut", 7, 11, p_cloth_cut(614, 2, 0.4, 1.0, 0, (1, 2), 4.0)),
     "rag_a": ("cut", 6, 10, p_cloth_cut(615, 2, 0.45, 1.0, 0, (1, 2), 3.0)),
     "rag_b": ("cut", 5, 8, p_cloth_cut(616, 2, 0.4, 1.0, 0, (1, 2), 3.0)),
+    "cloth_cap": ("cut", 22, 6, p_cloth_sheet(617, 1, 0)),
     "vane": ("cut", 12, 5, p_vane(621)),
     "grass_a": ("cut", 8, 8, p_grass_cut(501)),
     "grass_b": ("cut", 8, 6, p_grass_cut(502)),
@@ -1880,6 +1881,8 @@ def siege_wheel(m, bone, name, c, r, R=None, phase=0.0, ground=True, **kw):
     Renvoie (pieces, centre reel)."""
     args = dict(SIEGE_WHEEL, R=R, phase=phase)
     args.update(kw)
+    # moyeu (carres de demi-cote 0.8 hub, tournes) toujours a l'interieur de la jante
+    args["hub"] = min(args["hub"], (r - args["rim"] / 2 - 0.016) / (0.8 * math.sqrt(2)))
     c = np.array(c, float)
     if ground:
         c[1] -= wheel_low(tuple(c), r, **args) - 0.004
@@ -1899,6 +1902,7 @@ def bolt(m, bone, name, tail, head, shaft=0.09, head_len=0.34, vanes=True, vane_
     out = {"R": R, "L": L, "tip": b}
     s = shaft
     xs = L - head_len
+    assert s >= 0.089 and head_len * 0.06 >= 1.0 / 64, "carreau trop fin : faces paralleles a moins de 1/64"
     Rr = R @ rx(roll)
     rbox(m, bone, name + "_fut", a + R @ np.array([(xs - 0.03) / 2, 0, 0]), (xs - 0.03, s, s),
          {"all": "shaft", "+x": "end_o", "-x": "end_o"}, Rr)

@@ -1,0 +1,115 @@
+{
+ "model": "models/entity/bataille_baliste.bbmodel",
+ "texture": "textures/entity/bataille_g_rouge.png",
+ "decor": null,
+ "extent": [
+  -2.114,
+  0.0,
+  -1.874,
+  2.114,
+  2.15,
+  2.226
+ ],
+ "colliders": [
+  [
+   -1.05,
+   0.0,
+   -1.5,
+   1.05,
+   0.82,
+   1.35
+  ],
+  [
+   -0.65,
+   0.82,
+   -1.7,
+   0.65,
+   2.05,
+   1.25
+  ],
+  [
+   -1.75,
+   0.0,
+   0.2,
+   -1.05,
+   0.42,
+   1.4
+  ]
+ ],
+ "light": 0,
+ "group": "g",
+ "anims": {
+  "tension": {
+   "length": 1.5,
+   "events": [
+    [
+     0.0,
+     "creak"
+    ],
+    [
+     0.25,
+     "chain"
+    ],
+    [
+     0.5,
+     "creak"
+    ],
+    [
+     0.75,
+     "chain"
+    ],
+    [
+     1.0,
+     "creak"
+    ],
+    [
+     1.25,
+     "chain"
+    ]
+   ]
+  },
+  "tir": {
+   "length": 1.0,
+   "events": [
+    [
+     0.0,
+     "release"
+    ],
+    [
+     0.04,
+     "twang"
+    ],
+    [
+     0.1,
+     "whoosh"
+    ],
+    [
+     0.55,
+     "impact",
+     "fx_impact_0"
+    ]
+   ]
+  },
+  "rechargement": {
+   "length": 2.5,
+   "events": [
+    [
+     0.0,
+     "creak"
+    ],
+    [
+     0.6,
+     "creak"
+    ],
+    [
+     1.3,
+     "creak"
+    ],
+    [
+     2.3,
+     "creak"
+    ]
+   ]
+  }
+ }
+}
