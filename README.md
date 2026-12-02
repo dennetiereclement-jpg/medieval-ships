@@ -148,6 +148,23 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.37.0 ajoute **140 objets de décor** et la **végétation nécromantique** (`medieval-ships-1.37.0.jar`) :
+
+* **20 décorations de jungle** (onglet « Décorations de jungle », `medievalships:jungle_<nom>`) : charrette renversée,
+  camp abandonné au feu éteint, statues moussues, totem, pont de corde où l'on marche, pièges, cage, arches sous
+  lesquelles on passe, plateforme d'observation avec échelle, bassin, lanternes, bannières… Voir [docs/JUNGLE.md](docs/JUNGLE.md).
+* **20 nouvelles décorations nécromantiques × 4 variantes** (80 objets `medievalships:necro_<nom>_<variante>`) : charrette
+  brisée, camp, statue de gardien, autel, tombes, stèles, mausolée, potence, sarcophage entrouvert, table du nécromancien,
+  trône, cercle rituel… Les tombes n'invoquent jamais de monstres. Voir [docs/NECRO.md](docs/NECRO.md).
+* **Quatre onglets par variante** : « Décorations nécromantiques – Sang », « – Impie », « – Nécrotique », « – Spectral »
+  (l'onglet « Décorations nécromantiques » garde tout).
+* **Végétation nécromantique** : 40 plantes (10 modèles × 4 variantes) et 4 terres, posées comme la végétation vanilla,
+  compatibles Axiom et WorldEdit, sans collision, sans propagation, extrémités lumineuses, particules rares
+  désactivables. Voir [docs/VEGETATION.md](docs/VEGETATION.md).
+
+Pose comme les tentes (un objet, clic droit, tournée vers le joueur), collisions, retrait administrateur
+(`/jungle remove`, `/necro remove`), sauvegarde, indestructibles en Aventure, aucune génération naturelle.
+
 La version 1.36.1 rend les décorations nécromantiques **résistantes aux explosions** (creepers, TNT, Wither, charges de vent) et aux pistons ; ni le Wither ni le dragon ne les détruisent.
 
 La version 1.36.3 achève cette correction : le serveur freine aussi sa propre copie de la vitesse du joueur (il la renvoyait lors d'un coup, par exemple celui du poison, et le joueur tombait d'un coup jusqu'au fond).
@@ -664,7 +681,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.36.3.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.37.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -702,6 +719,8 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [Les navires fantômes (1.35.0) : Drakkar fantôme et Sloop fantôme, invocation, aspect, effets, limites](docs/FANTOMES.md)
 * [Les décorations nécromantiques (1.36.0) : 80 objets (20 décorations × 4 variantes), pose, retrait, `/necro deplacer`, animation, effets, réglages](docs/NECRO.md)
 * [Les liquides nécromantiques (1.36.0) : sang, corruption impie, essence nécrotique, seaux, comportement, réglages, limites](docs/LIQUIDES.md)
+* [Les décorations de jungle (1.37.0) : 20 objets, pose, pont et plateforme praticables, échelle, retrait, animation](docs/JUNGLE.md)
+* [La végétation nécromantique (1.37.0) : 40 plantes et 4 terres, ids, patterns Axiom/WorldEdit, sols, réglages](docs/VEGETATION.md)
 
 ## Configuration
 
