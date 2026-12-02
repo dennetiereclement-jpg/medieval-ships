@@ -148,6 +148,20 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.38.0 ajoute les **épaves de navires** (`medieval-ships-1.38.0.jar`) : **82 objets** dans l'onglet
+« Épaves de navires » (`medievalships:epave_<navire>_<variante>`).
+
+* **Chaque navire du mod a son épave**, dessinée à partir de son propre modèle et vraiment endommagée : coque trouée aux
+  planches coupées, mâts brisés couchés sur le pont, voiles déchirées, canons renversés, enveloppe de dirigeable crevée…
+  Couchée sur le côté et à moitié enfouie, posée sur terre, dans l'eau ou au fond de la mer, orientée vers le joueur.
+* **4 variantes par navire** : `classique` (échouée), `sous_marine` (algues, balanes, coraux, bulles), `jungle` (mousse,
+  lianes, racines, fougères) et `maudite` (bois corrompu, veines et cristaux violets) ; plus les épaves des deux navires
+  fantômes (`epave_ghost_viking`, `epave_ghost_sloop`).
+* **Explorables** : on marche sur les ponts, on entre dans les cales par les trous de la coque.
+* **Statiques** : aucune IA, aucune physique, aucun butin, aucun mob, aucune génération naturelle. Effets légers et
+  désactivables (section `server.wrecks`). Commandes `/epave give|place|remove|list|types|nearest` (+ `/tent remove`).
+  Voir [docs/EPAVES.md](docs/EPAVES.md).
+
 La version 1.37.0 ajoute **140 objets de décor** et la **végétation nécromantique** (`medieval-ships-1.37.0.jar`) :
 
 * **20 décorations de jungle** (onglet « Décorations de jungle », `medievalships:jungle_<nom>`) : charrette renversée,
@@ -681,7 +695,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.37.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.38.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -721,6 +735,7 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [Les liquides nécromantiques (1.36.0) : sang, corruption impie, essence nécrotique, seaux, comportement, réglages, limites](docs/LIQUIDES.md)
 * [Les décorations de jungle (1.37.0) : 20 objets, pose, pont et plateforme praticables, échelle, retrait, animation](docs/JUNGLE.md)
 * [La végétation nécromantique (1.37.0) : 40 plantes et 4 terres, ids, patterns Axiom/WorldEdit, sols, réglages](docs/VEGETATION.md)
+* [Les épaves de navires (1.38.0) : 82 objets, variantes, pose, exploration, commandes, réglages, limites](docs/EPAVES.md)
 
 ## Configuration
 
