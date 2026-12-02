@@ -1256,10 +1256,14 @@ def wheel(m, bone, name, c, r, th=3 * P, rim=3.5 * P, hub=0.2, spokes=8, skip_ri
         rm = (r0 + r1) / 2
         cc = c + R0 @ np.array([rm * math.cos(a), rm * math.sin(a), 0])
         out.append(rbox(m, sb, "%s_rayon%d" % (name, i), cc, (L, spoke_w, spoke_d), mat, Ri))
-    out.append(rbox(m, bone, "%s_moyeu" % name, c, (hub * 1.6, hub * 1.6, th + 1.5 * P), hub_mat, R0 @ rz(45.0)))
-    out.append(rbox(m, bone, "%s_moyeu2" % name, c, (hub * 1.6, hub * 1.6, th), hub_mat, R0))
+    # moyeu octogonal (deux carres a 45 deg) tourne pour qu'aucune face ne soit parallele au bout d'un rayon
+    sa = [((i + 0.5) * 360.0 / spokes) % 45.0 for i in range(spokes)]
+    phi = max((k * 2.5 for k in range(18)),
+              key=lambda f: min(min(abs(f - a), 45.0 - abs(f - a)) for a in sa))
+    out.append(rbox(m, bone, "%s_moyeu" % name, c, (hub * 1.6, hub * 1.6, th + 1.5 * P), hub_mat, R0 @ rz(phi + 45.0)))
+    out.append(rbox(m, bone, "%s_moyeu2" % name, c, (hub * 1.6, hub * 1.6, th), hub_mat, R0 @ rz(phi)))
     out.append(rbox(m, bone, "%s_essieu" % name, c + R0 @ np.array([0, 0, th / 2 + 1.0625 * P]),
-                    (hub * 0.7, hub * 0.7, 1.375 * P), cap_mat, R0))
+                    (hub * 0.7, hub * 0.7, 1.375 * P), cap_mat, R0 @ rz(phi)))
     return out
 
 
@@ -1299,10 +1303,11 @@ def plank_wheel(m, bone, name, c, r, th=3 * P, R=None, missing=(), mat="wood_d",
 
 
 def beam(m, bone, name, a, b, w, h=None, mat="beam", roll=0.0, split_a=False, split_b=False, tip=None, seed=None,
-         end_mat="end", splinter_mat="beam_l", ground=False):
+         end_mat="end", splinter_mat="beam_l", ground=False, overlap=False):
     """Poutre de section w x h (largeur sur y local, epaisseur sur z local) de a a b (points du repere de l'os),
     tournee de roll autour de son axe. split_a / split_b = bout ECLATE : la poutre s'arrete tip avant le bout et des
-    echardes (2 ou 3 quarts de section, en diagonale, longueurs inegales, bois clair) depassent jusqu'au point.
+    echardes (2 ou 3 quarts de section, en diagonale, longueurs inegales, bois clair) depassent jusqu'au point ;
+    overlap = deux echardes diagonales qui se recouvrent au centre (pas de fente quand la piece passe devant une autre).
     Bouts en bois de bout (cernes). Renvoie {'corps': boite, 'R': matrice, 'L': longueur}."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     h = w if h is None else h
@@ -1317,7 +1322,9 @@ def beam(m, bone, name, a, b, w, h=None, mat="beam", roll=0.0, split_a=False, sp
                 {"all": mat, "+x": end_mat, "-x": end_mat}, R, ground=ground)
     out = {"corps": body, "R": R, "L": L}
     e, g = 1.1 / 64, 0.6 / 64
-    if min(w, h) >= 0.17:
+    if overlap:                 # deux echardes diagonales qui se recouvrent au centre (aucune fente vue de cote)
+        quads = [(2, 2), (-2, -2)]
+    elif min(w, h) >= 0.17:
         quads = [(1, 1), (-1, -1), (1, -1)]
     elif min(w, h) >= 0.12:
         quads = [(1, 1), (-1, -1)]
@@ -1332,8 +1339,13 @@ def beam(m, bone, name, a, b, w, h=None, mat="beam", roll=0.0, split_a=False, sp
         rng.shuffle(fr)
         for k, (sy, sz) in enumerate(quads):
             li = max(0.04, s * fr[k])
-            y0, y1 = sorted((sy * g, sy * (w / 2 - e))) if sy else (-(w / 2 - e), w / 2 - e)
-            z0, z1 = sorted((sz * g, sz * (h / 2 - e))) if sz else (-(h / 2 - e), h / 2 - e)
+            if abs(sy) == 2:
+                g2 = 1.0 / 32
+                y0, y1 = sorted((-sy / 2 * g2, sy / 2 * (w / 2 - e)))
+                z0, z1 = sorted((-sz / 2 * g2, sz / 2 * (h / 2 - e)))
+            else:
+                y0, y1 = sorted((sy * g, sy * (w / 2 - e))) if sy else (-(w / 2 - e), w / 2 - e)
+                z0, z1 = sorted((sz * g, sz * (h / 2 - e))) if sz else (-(h / 2 - e), h / 2 - e)
             if side == "b":
                 xa, xb = L - s - 0.04, L - s + li
             else:
