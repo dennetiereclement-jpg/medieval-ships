@@ -729,14 +729,22 @@ public final class WreckGameTest {
 				float yaw = (float) Math.toDegrees(Math.atan2(-(hb[0] - ha[0]), hb[2] - ha[2]));
 				tp(server, ha[0], ha[1] + 0.65, ha[2], yaw, 10);
 				context.waitTicks(20);
-				double[] p0 = clientPos(context);
 				double dist = Math.hypot(hb[0] - ha[0], hb[2] - ha[2]);
-				int ticks = (int) Math.ceil(dist / 0.216) + 6;
-				context.getInput().holdKeyFor(o -> o.forwardKey, ticks);
-				context.waitTicks(8);
-				double[] p1 = clientPos(context);
 				double ux = (hb[0] - ha[0]) / dist, uz = (hb[2] - ha[2]) / dist;
-				double along = (p1[0] - ha[0]) * ux + (p1[2] - ha[2]) * uz;
+				// he walks until he reaches acces_arr (beyond it the hold may go on lower: he is stopped there, his height read there)
+				int ticks = (int) Math.ceil(dist / 0.216) + 12;
+				double[] p1 = clientPos(context);
+				double along = 0;
+				context.getInput().holdKey(o -> o.forwardKey);
+				for (int k = 0; k < ticks; k++) {
+					context.waitTicks(1);
+					p1 = clientPos(context);
+					along = (p1[0] - ha[0]) * ux + (p1[2] - ha[2]) * uz;
+					if (along >= dist - 0.1) {
+						break;
+					}
+				}
+				context.getInput().releaseKey(o -> o.forwardKey);
 				boolean in = along >= dist * 0.8 && Math.abs(p1[1] - hb[1]) < 0.8;
 				log.accept(String.format(Locale.ROOT, "epaves [%s] hold walk: from (%.2f %.2f %.2f) towards (%.2f %.2f %.2f): at (%.2f %.2f %.2f), %.2f of %.2f along",
 						s.id(), ha[0], ha[1], ha[2], hb[0], hb[1], hb[2], p1[0], p1[1], p1[2], along, dist));
