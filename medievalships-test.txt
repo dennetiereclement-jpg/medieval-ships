@@ -1,0 +1,122 @@
+lithium installed: true
+only the scenario 'bataille' is played
+[solo] bataille: 30 of 90 objects with their descriptor, 60 without ([bataille_charrette_detruite_rouge (absent), bataille_charrette_detruite_bleu (absent), bataille_charrette_detruite_vert (absent), bataille_charrette_detruite_beige (absent), bataille_charrette_detruite_noir (absent), bataille_charrette_detruite_blanc (absent), bataille_charrette_renversee (absent), bataille_camp_soins_rouge (absent)]...)
+PASS [solo] bataille: every one of the ninety is either read or listed as missing (30 + 60)
+PASS [solo] bataille: the tab "Decorations — Battlefield" holds the ninety items in the order of the list (90)
+PASS [solo] bataille: the 60 object(s) without descriptor are refused by /bataille place with the French message, nothing placed (60)
+PASS [solo] bataille: the item of bataille_charrette_detruite_rouge (no descriptor) is refused: accepted false, placed false, item kept true
+[solo] bataille: refusal message: Impossible de poser « Charrette détruite (rouge sombre) » : son modèle n'est pas encore disponible dans cette version du mod (descripteur absent).
+PASS [solo] bataille: the objects with a descriptor have their model on the client (30 of 30; missing: [])
+PASS [solo] bataille: bataille_epee_plantee placed by the right click of a survival player, facing him (south)
+PASS [solo] bataille: bataille_epee_plantee the survival player's item is spent
+PASS [solo] bataille: bataille_camp_abandonne_rouge placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [solo] bataille: bataille_camp_abandonne_bleu placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [solo] bataille: bataille_camp_abandonne_vert placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [solo] bataille: bataille_camp_abandonne_beige placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [solo] bataille: bataille_camp_abandonne_noir placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [solo] bataille: bataille_camp_abandonne_blanc placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [solo] bataille: bataille_tente_dechiree_rouge placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [solo] bataille: bataille_tente_dechiree_bleu placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [solo] bataille: bataille_tente_dechiree_vert placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [solo] bataille: bataille_tente_dechiree_beige placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [solo] bataille: bataille_tente_dechiree_noir placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [solo] bataille: bataille_tente_dechiree_blanc placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [solo] bataille: bataille_piquets_brises_rouge placed (true, facing west), block entity true, collisions true (15 box(es) true, answering true), light 0 (2.0 x 2.8 x 5.6)
+PASS [solo] bataille: bataille_piquets_brises_bleu placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [solo] bataille: bataille_piquets_brises_vert placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [solo] bataille: bataille_piquets_brises_beige placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [solo] bataille: bataille_piquets_brises_noir placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [solo] bataille: bataille_piquets_brises_blanc placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [solo] bataille: bataille_ruine_batiment placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 0 (6.4 x 4.2 x 2.8)
+PASS [solo] bataille: bataille_roue_cassee placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.5 x 1.5 x 0.7)
+PASS [solo] bataille: bataille_poutre_carbonisee placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (2.6 x 0.7 x 1.3)
+PASS [solo] bataille: bataille_bouclier_rouge placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [solo] bataille: bataille_bouclier_bleu placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [solo] bataille: bataille_bouclier_vert placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [solo] bataille: bataille_bouclier_beige placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [solo] bataille: bataille_bouclier_noir placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [solo] bataille: bataille_bouclier_blanc placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [solo] bataille: bataille_epee_plantee placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (0.8 x 1.6 x 0.6)
+PASS [solo] bataille: bataille_casque placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (0.8 x 0.7 x 0.8)
+PASS [solo] bataille: bataille_caisses_detruites placed (true, facing south), block entity true, collisions true (2 box(es) true, answering true), light 0 (2.8 x 1.2 x 1.7)
+PASS [solo] bataille: the 30 objects with a descriptor are placed (30)
+PASS [solo] bataille: bataille_piquets_brises_rouge placed facing west, its collision boxes turned a quarter (west, 15 box(es))
+PASS [solo] bataille: the placed objects are known to the client (block entities, collisions predicted)
+PASS [solo] bataille: an adventure player cannot break a decoration (false, still there: true)
+[solo] bataille effects near bataille_camp_abandonne_rouge: 28 particle(s), 5 crackle(s), 1244 animated frame(s) in 6 s; particles by kind so far: rise 0, smoke 9, drip 0, spore 0, soul 0, mist 0, bubble 0, flame 15, leaf 0, insect 0, glint 0, ember 5, blacksmoke 0, steam 0, cartsmoke 0, model points 2, animated true
+PASS [solo] bataille: discreet particles near bataille_camp_abandonne_rouge (28 in 6 s)
+PASS [solo] bataille: the soft crackle of the fire near bataille_camp_abandonne_rouge (5)
+PASS [solo] bataille: the animated bones of bataille_camp_abandonne_rouge move near (630 animated frames)
+PASS [solo] bataille: with the setting animation off they are drawn still (0 animated frames)
+[solo] bataille: no present model with fx_cartsmoke points: the cartSmoke setting not exercised
+PASS [solo] bataille: the placed ones are known to the collision registry (30)
+PASS [solo] bataille: /bataille list (30), /bataille types (90), /bataille nearest (1)
+PASS [solo] bataille: /bataille deplacer moves bataille_epee_plantee (now at 17222, -59, 52 facing north, nothing left where it was; )
+PASS [solo] bataille: /bataille remove x y z, nothing left
+PASS [solo] bataille: /bataille remove leaves a street decoration alone (true, "Pas de décoration de champ de bataille en 17231, -59, 52."), /tent remove takes it (true)
+PASS [solo] bataille: /bataille remove and /tent remove take them all away, nothing left (block, collision, block entity, item)
+PASS [solo] bataille: removed on the client too
+PASS [solo] bataille: 4 decoration(s) placed before the restart (4)
+FAIL [solo-redemarrage] drawbridge: found again after the restart, converted
+PASS [solo-redemarrage] bataille: bataille_tente_dechiree_bleu found again after the restart, facing south, block entity and collisions
+PASS [solo-redemarrage] bataille: bataille_bouclier_blanc found again after the restart, facing west, block entity and collisions
+PASS [solo-redemarrage] bataille: bataille_camp_abandonne_rouge found again after the restart, facing north, block entity and collisions
+PASS [solo-redemarrage] bataille: bataille_camp_abandonne_bleu found again after the restart, facing east, block entity and collisions
+PASS [solo-redemarrage] bataille: the 4 are known to the client after the restart
+PASS [solo-redemarrage] bataille: removed after the restart, nothing left
+[dedie] bataille: 30 of 90 objects with their descriptor, 60 without ([bataille_charrette_detruite_rouge (absent), bataille_charrette_detruite_bleu (absent), bataille_charrette_detruite_vert (absent), bataille_charrette_detruite_beige (absent), bataille_charrette_detruite_noir (absent), bataille_charrette_detruite_blanc (absent), bataille_charrette_renversee (absent), bataille_camp_soins_rouge (absent)]...)
+PASS [dedie] bataille: every one of the ninety is either read or listed as missing (30 + 60)
+PASS [dedie] bataille: the tab "Decorations — Battlefield" holds the ninety items in the order of the list (90)
+PASS [dedie] bataille: the 60 object(s) without descriptor are refused by /bataille place with the French message, nothing placed (60)
+PASS [dedie] bataille: the item of bataille_charrette_detruite_rouge (no descriptor) is refused: accepted false, placed false, item kept true
+[dedie] bataille: refusal message: Impossible de poser « Charrette détruite (rouge sombre) » : son modèle n'est pas encore disponible dans cette version du mod (descripteur absent).
+PASS [dedie] bataille: the objects with a descriptor have their model on the client (30 of 30; missing: [])
+PASS [dedie] bataille: bataille_epee_plantee placed by the right click of a survival player, facing him (south)
+PASS [dedie] bataille: bataille_epee_plantee the survival player's item is spent
+PASS [dedie] bataille: bataille_camp_abandonne_rouge placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [dedie] bataille: bataille_camp_abandonne_bleu placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [dedie] bataille: bataille_camp_abandonne_vert placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [dedie] bataille: bataille_camp_abandonne_beige placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [dedie] bataille: bataille_camp_abandonne_noir placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [dedie] bataille: bataille_camp_abandonne_blanc placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 11 (5.2 x 3.6 x 3.5)
+PASS [dedie] bataille: bataille_tente_dechiree_rouge placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [dedie] bataille: bataille_tente_dechiree_bleu placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [dedie] bataille: bataille_tente_dechiree_vert placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [dedie] bataille: bataille_tente_dechiree_beige placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [dedie] bataille: bataille_tente_dechiree_noir placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [dedie] bataille: bataille_tente_dechiree_blanc placed (true, facing south), block entity true, collisions true (13 box(es) true, answering true), light 13 (5.6 x 3.4 x 3.6)
+PASS [dedie] bataille: bataille_piquets_brises_rouge placed (true, facing west), block entity true, collisions true (15 box(es) true, answering true), light 0 (2.0 x 2.8 x 5.6)
+PASS [dedie] bataille: bataille_piquets_brises_bleu placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [dedie] bataille: bataille_piquets_brises_vert placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [dedie] bataille: bataille_piquets_brises_beige placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [dedie] bataille: bataille_piquets_brises_noir placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [dedie] bataille: bataille_piquets_brises_blanc placed (true, facing south), block entity true, collisions true (15 box(es) true, answering true), light 0 (5.6 x 2.8 x 2.0)
+PASS [dedie] bataille: bataille_ruine_batiment placed (true, facing south), block entity true, collisions true (9 box(es) true, answering true), light 0 (6.4 x 4.2 x 2.8)
+PASS [dedie] bataille: bataille_roue_cassee placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.5 x 1.5 x 0.7)
+PASS [dedie] bataille: bataille_poutre_carbonisee placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (2.6 x 0.7 x 1.3)
+PASS [dedie] bataille: bataille_bouclier_rouge placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [dedie] bataille: bataille_bouclier_bleu placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [dedie] bataille: bataille_bouclier_vert placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [dedie] bataille: bataille_bouclier_beige placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [dedie] bataille: bataille_bouclier_noir placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [dedie] bataille: bataille_bouclier_blanc placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (1.3 x 1.1 x 1.0)
+PASS [dedie] bataille: bataille_epee_plantee placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (0.8 x 1.6 x 0.6)
+PASS [dedie] bataille: bataille_casque placed (true, facing south), block entity true, collisions true (1 box(es) true, answering true), light 0 (0.8 x 0.7 x 0.8)
+PASS [dedie] bataille: bataille_caisses_detruites placed (true, facing south), block entity true, collisions true (2 box(es) true, answering true), light 0 (2.8 x 1.2 x 1.7)
+PASS [dedie] bataille: the 30 objects with a descriptor are placed (30)
+PASS [dedie] bataille: bataille_piquets_brises_rouge placed facing west, its collision boxes turned a quarter (west, 15 box(es))
+PASS [dedie] bataille: the placed objects are known to the client (block entities, collisions predicted)
+PASS [dedie] bataille: an adventure player cannot break a decoration (false, still there: true)
+[dedie] bataille effects near bataille_camp_abandonne_rouge: 27 particle(s), 5 crackle(s), 1268 animated frame(s) in 6 s; particles by kind so far: rise 0, smoke 24, drip 0, spore 0, soul 0, mist 0, bubble 0, flame 38, leaf 0, insect 0, glint 0, ember 27, blacksmoke 0, steam 0, cartsmoke 0, model points 2, animated true
+PASS [dedie] bataille: discreet particles near bataille_camp_abandonne_rouge (27 in 6 s)
+PASS [dedie] bataille: the soft crackle of the fire near bataille_camp_abandonne_rouge (5)
+PASS [dedie] bataille: the animated bones of bataille_camp_abandonne_rouge move near (621 animated frames)
+PASS [dedie] bataille: with the setting animation off they are drawn still (0 animated frames)
+[dedie] bataille: no present model with fx_cartsmoke points: the cartSmoke setting not exercised
+PASS [dedie] bataille: the placed ones are known to the collision registry (30)
+PASS [dedie] bataille: /bataille list (30), /bataille types (90), /bataille nearest (1)
+PASS [dedie] bataille: /bataille deplacer moves bataille_epee_plantee (now at 17222, -59, 52 facing north, nothing left where it was; )
+PASS [dedie] bataille: /bataille remove x y z, nothing left
+PASS [dedie] bataille: /bataille remove leaves a street decoration alone (true, "Pas de décoration de champ de bataille en 17231, -59, 52."), /tent remove takes it (true)
+PASS [dedie] bataille: /bataille remove and /tent remove take them all away, nothing left (block, collision, block entity, item)
+PASS [dedie] bataille: removed on the client too
