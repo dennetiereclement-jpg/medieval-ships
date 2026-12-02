@@ -736,7 +736,7 @@ def p_cut_banner(p):
             p.put(0, j, F["dark"])
         if p.alpha(w - 1, j):
             p.put(w - 1, j, mix(F["base"], F["dark"], 0.6))
-    _swords(p, w // 2, 10, 4)
+    _swords_clean(p, 3, 3)
 
 
 def p_cut_nappe(p):
@@ -1107,7 +1107,7 @@ def p_cut_banner_off(p):
                 if not all(p.alpha(i + di, j + dj) for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                     c = F["g_d"]
                 p.put(i, j, p.jit(c, 3))
-    _swords(p, w // 2, int(h * 0.3), 4)
+    _swords_clean(p, 3, 3)
 
 
 def p_cut_gcross(p):
@@ -2748,10 +2748,30 @@ def _face_points(b, key, ii, jj):
 
 
 
+BAKE_PLANES = ("cut_swall_in", "cut_cone_up_ia", "cut_cone_up_ib", "cut_cone_lo_ia", "cut_cone_lo_ib", "cut_canvas_in",
+               "cut_wing_in", "cut_patch_dirt", "cut_patch_stone", "cut_nappe", "cut_rug", "cut_wall", "cut_gcross")
+
+
+def _wpoints(b, key, ii, jj):
+    """Points (monde) d'une face aux coordonnees texel (ii, jj) a 16 px / bloc, et sa normale monde."""
+    pts = _face_points(b, key, ii, jj)
+    k, s = fd._axis(key)
+    n = np.zeros(3)
+    n[k] = s
+    if b.frame is not None:
+        pts = np.array([b.frame.apply(q) for q in pts])
+        n = b.frame.Rw() @ n
+    return pts, n
+
+
 def bake(m, sources, threshold=0.06, verbose=True):
-    """Faux eclairage cuit : chaque face pleine (repere monde, non lumineuse, hors detail) que la lanterne / le feu
-    eclaire recoit sa propre pastille dans la zone de la decoration = son materiau + reflet orange, peinte dans les
-    SIX atlas (meme emplacement, chacun depuis son materiau de base)."""
+    """Faux eclairage cuit (degrade orange chaud autour des lanternes) peint dans la zone de la decoration, dans les
+    SIX atlas (meme emplacement, chacun depuis son materiau de base) :
+    - faces pleines des boites du repere monde (tables, caisses, poteaux...) : pastille a 16 px / bloc ;
+    - PLANS des tissus et sols vus du dedans (BAKE_PLANES : parois et doublures sombres, sol de terre et dallage,
+      nappes, tapis, croix du fond), reperes tournes compris : pastille a la resolution de leur image (sous-rectangle,
+      miroir resolu), ALPHA RECOPIE tel quel (memes decoupes dans les six atlas), eclairee des deux cotes.
+    Hors detail et cubes glow."""
     if m.name not in ZONES:
         return 0
     A = m.atlas
@@ -2759,8 +2779,31 @@ def bake(m, sources, threshold=0.06, verbose=True):
     zx, zy, ZONE_W, ZONE_H = ZONES[m.name]
     cands = []
     for b in m.boxes:
-        if b.frame is not None or b.plane is not None or b.name.startswith(("glow", "cut_")) or \
-                "detail" in [x.name for x in _chain(b.bone)]:
+        if b.name.startswith("glow") or "detail" in [x.name for x in _chain(b.bone)]:
+            continue
+        if b.plane is not None:
+            key = "+" + "xyz"[b.plane]
+            spec = b.faces[key]
+            if spec is None or spec[1] != "stretch" or spec[0] not in BAKE_PLANES:
+                continue
+            U, Vv, RW, RH = A.regions[spec[0]]
+            fu0, fv0, fu1, fv1 = b.sub or (0, 0, 1, 1)
+            u0, v0, u1, v1 = U + fu0 * RW, Vv + fv0 * RH, U + fu1 * RW, Vv + fv1 * RH
+            if b.flip:
+                u0, u1 = u1, u0
+            if b.vflip:
+                v0, v1 = v1, v0
+            W, H = max(1, int(round(abs(u1 - u0)))), max(1, int(round(abs(v1 - v0))))
+            if W > 64 or H > min(48, ZONE_H):
+                continue
+            (ua, us), (va, vs) = UVAX[key]
+            wu, hv = (b.hi[ua] - b.lo[ua]) * 16, (b.hi[va] - b.lo[va]) * 16
+            pts, n = _wpoints(b, key, np.linspace(0.5, wu - 0.5, 6), np.linspace(0.5, hv - 0.5, 6))
+            fm = float(np.maximum(_light(pts, n, sources), _light(pts, -n, sources)).max())
+            if fm >= threshold:
+                cands.append((fm, b, key, W, H, wu, hv, (u0, v0, u1, v1)))
+            continue
+        if b.frame is not None or b.name.startswith("cut_"):
             continue
         for key in KEYS:
             spec = b.faces[key]
@@ -2777,7 +2820,7 @@ def bake(m, sources, threshold=0.06, verbose=True):
             n[k] = s
             fm = float(_light(pts, n, sources).max())
             if fm >= threshold:
-                cands.append((fm, b, key, W, H, wu, hv))
+                cands.append((fm, b, key, W, H, wu, hv, None))
     cands.sort(key=lambda c: (-c[0], -c[4]))
     keep, area = [], 0
     for c in cands:
@@ -2786,19 +2829,32 @@ def bake(m, sources, threshold=0.06, verbose=True):
             area += c[3] * c[4]
     placed = []
     x = y = rowh = 0
-    for fm, b, key, W, H, wu, hv in sorted(keep, key=lambda c: (-c[4], -c[3])):
+    for fm, b, key, W, H, wu, hv, src in sorted(keep, key=lambda c: (-c[4], -c[3])):
         if x + W > ZONE_W:
             x, y, rowh = 0, y + rowh, 0
         if y + H > ZONE_H:
             continue
-        placed.append((b, key, W, H, wu, hv, zx + x, zy + y))
+        placed.append((b, key, W, H, wu, hv, src, zx + x, zy + y))
         x += W
         rowh = max(rowh, H)
     glowc = np.array(mix(V["g"], V["gl"], 0.35), float)
-    for b, key, W, H, wu, hv, px, py in placed:
+    for b, key, W, H, wu, hv, src, px, py in placed:
         mat, mode = b.faces[key]
-        U, Vv, RW, RH = A.regions[mat]
         ii, jj = np.meshgrid(np.arange(W) + 0.5, np.arange(H) + 0.5)
+        if src is not None:                      # plan : pastille a la resolution de l'image, alpha recopie
+            u0, v0, u1, v1 = src
+            fu, fv = ii.ravel() / W, jj.ravel() / H
+            pts, n = _wpoints(b, key, fu * wu, fv * hv)
+            f = np.maximum(_light(pts, n, sources), _light(pts, -n, sources))[:, None] ** 0.8
+            su = np.clip(np.floor(u0 + fu * (u1 - u0)), min(u0, u1), max(u0, u1) - 1).astype(int)
+            sv = np.clip(np.floor(v0 + fv * (v1 - v0)), min(v0, v1), max(v0, v1) - 1).astype(int)
+            for v in VARIANTS:
+                base = A.base[v][sv, su].astype(float)
+                col = base[:, :3] * (1 - 0.35 * f) + glowc * (0.7 * f)
+                A.arr[v][py:py + H, px:px + W, :3] = np.clip(col, 0, 255).reshape(H, W, 3).astype(np.uint8)
+                A.arr[v][py:py + H, px:px + W, 3] = base[:, 3].reshape(H, W).astype(np.uint8)
+            continue
+        U, Vv, RW, RH = A.regions[mat]
         pts = _face_points(b, key, ii.ravel(), jj.ravel())
         (ua, us), (va, vs) = UVAX[key]
         if mode == "tile":
@@ -2816,11 +2872,57 @@ def bake(m, sources, threshold=0.06, verbose=True):
             col = base * (1 - 0.35 * f) + glowc * (0.7 * f)
             A.arr[v][py:py + H, px:px + W, :3] = np.clip(col, 0, 255).reshape(H, W, 3).astype(np.uint8)
             A.arr[v][py:py + H, px:px + W, 3] = 255
-    for b, key, W, H, wu, hv, px, py in placed:
-        b.faces[key] = ((px, py, wu, hv), "@")
+    for b, key, W, H, wu, hv, src, px, py in placed:
+        b.faces[key] = ((px, py, W, H) if src is not None else (px, py, wu, hv), "@")
     if verbose:
-        print("  lumiere cuite: %d faces eclairees (%d candidates)" % (len(placed), len(cands)))
+        print("  lumiere cuite: %d faces eclairees dont %d plans (%d candidates)" % (
+            len(placed), sum(1 for p_ in placed if p_[6] is not None), len(cands)))
     return len(placed)
+
+
+def _swords_clean(p, cx0, y0):
+    """Embleme d'epees croisees net (pointes en haut) pour une image de 20 px de large : lames de 3 px sur 10 rangs (fil
+    clair, plat, ombre ; pointe d'un px), garde perpendiculaire de 3 px sur 2 rangs, fusee de cuir, pommeau 2 x 2, contour
+    sombre de 1 px ; la seconde epee (miroir) passe devant la premiere, son contour la detache. cx0 = colonne de la
+    pointe de l'epee de gauche, y0 = rangee des pointes."""
+    w = p.w
+    edge = mix(F["dd"], (8, 5, 3), 0.55)
+    grip = mix(F["eh_d"], (40, 24, 12), 0.6)
+
+    def sword(mirror):
+        px = {}
+
+        def put(i, j, c):
+            if mirror:
+                i = w - 1 - i
+            px[(i, j)] = c
+        for t in range(10):                                  # lame
+            c, j = cx0 + t, y0 + t
+            if t == 0:
+                put(c, j, F["e_l"])
+                continue
+            put(c - 1, j, F["e_l"])
+            put(c, j, F["e"])
+            put(c + 1, j, F["e_d"])
+        gc, gj = cx0 + 10, y0 + 10                          # garde : 3 px en travers, 2 rangs
+        for k in range(-1, 2):
+            put(gc + k, gj - k, F["eh"])
+            put(gc + k + 1, gj - k, F["eh_d"])
+        put(cx0 + 11, y0 + 11, grip)                         # fusee
+        pc, pj = cx0 + 12, y0 + 12                           # pommeau
+        for di, dj in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            put(pc + di, pj + dj, F["eh"] if (di, dj) == (0, 0) else F["eh_d"])
+        return px
+    for mirror in (False, True):
+        px = sword(mirror)
+        for (i, j) in list(px):
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (i + di, j + dj)
+                if q not in px and p.alpha(*q):
+                    p.put(q[0], q[1], edge)
+        for (i, j), c in px.items():
+            if p.alpha(i, j):
+                p.put(i, j, p.jit(c, 3))
 
 
 def _chain(bone):

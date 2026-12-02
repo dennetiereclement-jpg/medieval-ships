@@ -6,12 +6,14 @@ bas a gauche (10 fuseaux, son mat et son fanion), ouvert sur le corps principal 
 (festons affaisses devant) ; poteaux avant a chapiteau a croisillon de fer (gauche, centre) et grand poteau droit a
 fer de lance (fanion) ; poteaux d'angle courts a fleuron dore et haubans de chaine de laiton ; deux bannieres a epees
 croisees pendues a des traverses (gauche, droite) ; parois rayees, sombres dedans, croix doree au fond. Dedans : deux
-tables couvertes de nappes de parchemin et de cartes (pions, coffret, rouleaux, bougie), chaises, tabourets, coffres
+tables couvertes de nappes de parchemin et de cartes (pions, coffrets, rouleaux, papiers epars, encrier, gobelet,
+trois bougies allumees), chaises, tabourets, coffres
 ferres, caisses empilees, tonneau, deux lanternes suspendues sous le toit ; dehors : tonneaux et caisses aux angles,
 dallage de pierre devant, herbes.
 Corps ~7 x 5 x 4.6 blocs (etendue 7.7 x 5 x 5.3 avec les haubans et leurs piquets). Os : wave_0..wave_5 (trois
 fanions, deux pans en chaine chacun), wave_6 / wave_7 (bannieres), sway_0 / sway_1 (lanternes) + flicker_0 /
-flicker_1, flicker_2 (bougie), fx_flame_0 / fx_flame_1. Lumiere cuite. light 12.
+flicker_1, flicker_2..4 (bougies), fx_flame_0 / fx_flame_1. Lumiere cuite : degrade orange autour des lanternes et
+des bougies sur les tables, le sol, les parois et doublures vues du dedans. light 12.
 Collisions : poteaux, mat, tables, chaises, coffres, caisses, tonneaux (on entre sous le pavillon).
     python3 tools/bataille/generate_bataille_grand_camp.py
 """
@@ -28,7 +30,7 @@ import batlib_i as bi  # noqa: E402
 P = bi.P
 NAME = "bataille_grand_camp"
 REQUIRED = ("wave_0", "wave_1", "wave_2", "wave_3", "wave_4", "wave_5", "wave_6", "wave_7", "sway_0", "sway_1",
-            "flicker_0", "flicker_1", "flicker_2", "fx_flame_0", "fx_flame_1")
+            "flicker_0", "flicker_1", "flicker_2", "flicker_3", "flicker_4", "fx_flame_0", "fx_flame_1")
 C = (0.45, -0.4)                # centre du corps principal (x, z)
 N = 12
 PH = math.radians(75.0)
@@ -50,8 +52,9 @@ L = (-3.3, 1.5)                 # poteaux d'angle
 Rp = (3.5, 1.2)
 CAP_Y = 2.52
 HOOKS = ((-0.52, 2.93, 0.98), (1.55, 2.9, 1.0))
-SOURCES = tuple({"p": (x, 1.95, z), "r": 2.3, "k": 1.0} for x, _y, z in HOOKS) + (
-    {"p": (-0.2, 0.9, 0.2), "r": 1.0, "k": 0.5},)
+SOURCES = tuple({"p": (x, 1.95, z), "r": 2.9, "k": 1.05} for x, _y, z in HOOKS) + (
+    {"p": (0.05, 0.9, 0.3), "r": 1.1, "k": 0.55}, {"p": (-1.1, 0.9, -0.12), "r": 1.0, "k": 0.5},
+    {"p": (1.15, 0.9, 0.24), "r": 1.0, "k": 0.5})
 
 
 def build():
@@ -149,6 +152,22 @@ def build():
     bi.box_crate(m, r, "caisse_6", (3.2, 0.0, 0.1), (3.62, 0.4, 0.52))
     with m.prop("caisse_table"):
         bi.box_crate(m, r, "caisse_table", (1.95, 0.672, -0.3), (2.25, 0.92, -0.02))
+    # encombrement des tables : bougies, papiers epars, encrier, petites caisses, gobelet (os detail)
+    d = m.detail
+    bi.candle(m, d, "bougie_g", (-1.12, 0.672, -0.14), 3, h=0.12)
+    bi.candle(m, d, "bougie_d", (1.16, 0.672, 0.25), 4, h=0.15)
+    for i, (x, z, a_) in enumerate(((-1.05, 0.3, 20), (-0.12, 0.3, -35), (1.6, 0.27, 10), (2.12, 0.18, -25))):
+        with m.prop("papier_%d" % i):
+            m.box(d, "papier_%d" % i, x - 0.1, 0.672, z - 0.075, x + 0.1, 0.684, z + 0.075, {"all": "paper", "-y": None},
+                  rot=bi.rot(y=a_))
+    with m.prop("encrier"):
+        m.box(d, "encrier", -1.17, 0.672, 0.05, -1.07, 0.75, 0.15, {"all": "iron", "+y": "end"})
+    with m.prop("caisse_table_g"):
+        bi.box_crate(m, d, "caisse_table_g", (-0.15, 0.9, -0.16), (0.12, 1.06, 0.05), yaw=14)
+    with m.prop("caisse_table_d"):
+        bi.box_crate(m, d, "caisse_table_d", (1.98, 0.92, -0.27), (2.22, 1.08, -0.05), yaw=-10)
+    with m.prop("gobelet"):
+        m.box(d, "gobelet", 1.12, 0.672, -0.24, 1.21, 0.78, -0.15, {"all": "brass", "+y": "end"})
     bi.box_crate(m, r, "caisse_7", (0.85, 0.0, -1.95), (1.35, 0.5, -1.45), yaw=10)
     bi.box_crate(m, r, "caisse_8", (0.93, 0.5, -1.87), (1.3, 0.82, -1.51), yaw=-6)
     bi.tonneau(m, r, "tonneau_3", (-0.95, 0.0, -1.42), r=0.26, h=0.72)

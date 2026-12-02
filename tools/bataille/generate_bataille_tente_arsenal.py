@@ -9,7 +9,7 @@ Dedans : deux rateliers de lances (fers d'acier), grand bouclier peint (couleur 
 d'acier) appuye devant, deux boucliers pendus au fond, caisse ouverte d'ou sortent une hache et une masse, caisses
 herbues, caisse portant un heaume, tonneau, lanterne suspendue a la faitiere ; herbes, cailloux.
 Tente ~5.5 x 3.9 x 3.6 blocs (etendue 6.4 x 3.9 x 4 avec les haubans, les piquets et la caisse de droite). Os : wave_0 / wave_1 (fanion en chaine), sway_0 (lanterne) + flicker_0, fx_flame_0.
-Lumiere cuite. light 11.
+Lumiere cuite : degrade orange autour de la lanterne (sol, fond, dessous des versants, caisses, rateliers). light 11.
 Collisions : poteaux, rateliers, caisses, tonneau (on entre sous la tente).
     python3 tools/bataille/generate_bataille_tente_arsenal.py
 """
@@ -30,7 +30,7 @@ XE, YE = 2.42, 2.42             # avant-toits (x = +-XE)
 YR = 3.2                        # faitiere
 SAG = 0.22
 HOOK = (0.0, YR - 0.08, -0.35)
-SOURCES = ({"p": (HOOK[0], 2.15, HOOK[2]), "r": 2.4, "k": 1.0},)
+SOURCES = ({"p": (HOOK[0], 2.15, HOOK[2]), "r": 2.8, "k": 1.05},)
 
 
 def build():

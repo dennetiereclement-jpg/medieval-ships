@@ -9,7 +9,8 @@ losange, table de strategie couverte d'une nappe de parchemin et d'une carte (pi
 la table, chaise, coffre ferre, lanterne suspendue au mat. Dehors : a gauche une caisse portant une lanterne allumee et
 un tonneau, a droite un tonneau et une chaise ; herbes.
 Tente ~5 x 4.5 x 4.4 blocs (etendue 6.5 x 4.5 x 5 avec les haubans et leurs piquets). Os : wave_0 / wave_1 (fanion en chaine), wave_2 (banniere), sway_0 (lanterne suspendue) +
-flicker_0, flicker_1 (lanterne posee), flicker_2 (bougie), fx_flame_0 / fx_flame_1. Lumiere cuite. light 12.
+flicker_0, flicker_1 (lanterne posee), flicker_2 (bougie), fx_flame_0 / fx_flame_1. Lumiere cuite : degrade orange
+autour des lanternes sur la table, le tapis, le sol, les parois et la doublure vues du dedans. light 12.
 Collisions : poteaux, mat, table, chaises, coffre, caisse, tonneaux (on entre sous la tente).
     python3 tools/bataille/generate_bataille_tente_officier.py
 """
@@ -37,7 +38,7 @@ PX, PZ = 2.3, 1.82              # poteaux avant
 BAND_Z = 1.88
 HOOK = (0.5, 2.22, C[1] + 0.62)
 LAMP = (-1.66, 0.7, 1.56)
-SOURCES = ({"p": (HOOK[0], 1.6, HOOK[2]), "r": 2.2, "k": 1.0}, {"p": (LAMP[0], LAMP[1] + 0.3, LAMP[2]), "r": 1.8, "k": 0.9},
+SOURCES = ({"p": (HOOK[0], 1.6, HOOK[2]), "r": 2.7, "k": 1.05}, {"p": (LAMP[0], LAMP[1] + 0.3, LAMP[2]), "r": 1.8, "k": 0.9},
            {"p": (0.25, 0.85, 0.5), "r": 1.0, "k": 0.5})
 
 
