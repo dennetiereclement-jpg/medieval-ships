@@ -1216,6 +1216,19 @@ def p_cut_bench_cloth(p):
                 p.put(i, j, F["e"])
 
 
+def p_cut_canopy_in(p):
+    """Doublure de l'auvent rapiece (meme decoupe que cut_canopy), dans l'ombre."""
+    _ragged_cloth(p, _inner(F["dark"]), _inner(F["dark"], 58), _inner(F["dd"], 30), holes=2, teeth=(4, 16),
+                  strips=True, folds=0.55, sag=4, seed=2929)
+
+
+def p_shadow(p):
+    """Bois dans l'ombre (fond des roues, entre les rayons) : brun tres sombre, veines a peine visibles."""
+    for j in range(p.h):
+        for i in range(p.w):
+            p.put(i, j, p.jit(mix(V["wood_d"], (14, 10, 6), 0.55 if (i + j // 3) % 4 else 0.7), 3))
+
+
 def p_cut_patch_lit(p):
     """Terre battue eclairee par le foyer (sol de la forge) : plaque irreguliere, reflets orange."""
     p_cut_patch(mix(V["dirt"], V["lit_d"], 0.35), mix(V["dirt_l"], V["lit"], 0.45), V["dirt_d"],
@@ -1234,7 +1247,7 @@ MATERIALS = {
     "brick_d": (64, 64, p_brick_d),
     # tissus decoupes (6 couleurs)
     "cut_roof": (48, 32, p_cut_roof), "cut_roof_in": (48, 32, p_cut_roof_in),
-    "cut_canopy": (48, 28, p_cut_canopy), "cut_tent_in": (48, 32, p_cut_tent_in),
+    "cut_canopy": (48, 28, p_cut_canopy), "cut_canopy_in": (48, 28, p_cut_canopy_in),
     "cut_swag": (48, 24, p_cut_swag), "cut_strips": (40, 32, p_cut_strips),
     "cut_wall": (40, 32, p_cut_wall), "cut_wall_out": (40, 32, p_cut_wall_out),
     "cut_banner": (20, 34, p_cut_banner), "cut_valance": (60, 14, p_cut_valance),
@@ -1254,7 +1267,7 @@ MATERIALS = {
     "block_s": (16, 16, p_block_s), "anvil_top": (16, 16, p_anvil_top), "glow_coal": (16, 16, p_glow_coal),
     "paper": (8, 10, p_paper), "steel": (3, 16, p_steel), "bread": (8, 6, p_bread), "meat": (8, 8, p_meat),
     "glow_lantern": (10, 14, p_glow_lantern), "glow_flame": (4, 8, p_glow_flame), "glow_ember": (8, 8, p_glow_ember),
-    "glow_hot": (8, 8, p_glow_hot),
+    "glow_hot": (8, 8, p_glow_hot), "shadow": (8, 8, p_shadow),
 }
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
 BASE_ROWS = 352          # materiaux en y < 352 ; dessous, zones de lumiere cuite des decorations eclairees
@@ -2147,10 +2160,16 @@ def ladder(m, bone, name, a, b, w=0.48, rungs=7, rail=0.075, d=0.06):
 
 
 def wheel(m, bone, name, c, r, R=None, th=3 * P, rim=3.5 * P, hub=0.19, spokes=8, n_rim=12, spoke_w=1.75 * P,
-          spoke_d=1.25 * P):
+          spoke_d=1.25 * P, backing=True):
     """Roue a RAYONS (methode de batlib_b.wheel) dans le plan x-y (face +z) puis tournee par R autour de c : jante
     de n_rim troncons (epaisseurs alternees) a bandage de fer, rayons qui partent du moyeu sans se toucher (os
-    detail_<name>), moyeu octogonal (deux carres a 45 deg) et chapeau d'essieu de fer."""
+    detail_<name>), moyeu octogonal (deux carres a 45 deg) et chapeau d'essieu de fer. Toute la roue est UN objet
+    deplacable (jiggle_holes la deplace d'un bloc, jamais piece par piece)."""
+    with m.prop(name):
+        return _wheel(m, bone, name, c, r, R, th, rim, hub, spokes, n_rim, spoke_w, spoke_d, backing)
+
+
+def _wheel(m, bone, name, c, r, R, th, rim, hub, spokes, n_rim, spoke_w, spoke_d, backing):
     c = np.asarray(c, float)
     R0 = np.eye(3) if R is None else np.asarray(R, float)
     da = 360.0 / n_rim
@@ -2178,6 +2197,13 @@ def wheel(m, bone, name, c, r, R=None, th=3 * P, rim=3.5 * P, hub=0.19, spokes=8
     out.append(rbox(m, bone, "%s_moyeu2" % name, c, (hub * 1.6, hub * 1.6, th), "planks", R0 @ _rz(phi)))
     out.append(rbox(m, bone, "%s_essieu" % name, c + R0 @ np.array([0, 0, th / 2 + 1.0625 * P]),
                     (hub * 0.7, hub * 0.7, 1.375 * P), "iron", R0 @ _rz(phi)))
+    if backing:
+        # fond sombre dans le plan median (carre dont les cotes et les coins restent dans la jante) : les jours entre
+        # les rayons restent sombres (bois dans l'ombre derriere la roue), jamais des fentes sur ce qui est derriere
+        hb = (r - rim / 2) / math.cos(math.radians(180.0 / n_rim)) + 0.01
+        assert hb * math.sqrt(2) < r + rim / 2 - 0.01, "fond de roue trop grand"
+        out.append(rbox(m, bone, "%s_fond" % name, c + R0 @ np.array([0, 0, -0.025 * P]), (2 * hb, 2 * hb, 0.55 * P),
+                        "shadow", R0 @ _rz(phi + 11.25)))
     return out
 
 
@@ -2348,6 +2374,42 @@ def roof_sag(m, bone, name, ridge, eave, z0, z1, sag=0.1, n=3, top="cut_roof", u
         if under:
             m.sprite(bone, "%s_%d_dessous" % (name, i), tuple(c - nn * off), W, segl[i] + ext, R, under, sub=sub)
     return [(float(p[0]), float(p[1])) for p in pts]
+
+
+def roof_sag_z(m, bone, name, back, front, x0, x1, sag=0.08, n=2, top="cut_roof", under="cut_roof_in", off=0.022,
+               ext=0.05, flip=False):
+    """Pan d'auvent affaisse en pente vers l'AVANT : bord haut a l'arriere (back = (z, y)), bord bas dechire devant
+    (front = (z, y)), de x0 a x1 ; n troncons a angles propres, image continue, dessus de la couleur et doublure
+    dans l'ombre (meme decoupe)."""
+    pts = sag_points((0.0, back[1], back[0]), (0.0, front[1], front[0]), sag, n)
+    segl = [float(np.linalg.norm(pts[i + 1] - pts[i])) for i in range(n)]
+    tot, acc = sum(segl), 0.0
+    W = abs(x1 - x0)
+    xc = (x0 + x1) / 2
+    for i in range(n):
+        a, b = pts[i], pts[i + 1]
+        up = a - b
+        R = basis((1.0, 0, 0), up)
+        if R[1, 2] < 0:
+            R = basis((-1.0, 0, 0), up)
+        nn = R[:, 2]
+        c = (a + b) / 2
+        c = np.array([xc, c[1], c[2]])
+        v0, v1 = acc / tot, (acc + segl[i]) / tot
+        acc += segl[i]
+        sub = (0.0, v0, 1.0, v1)
+        m.sprite(bone, "%s_%d" % (name, i), tuple(c + nn * off), W, segl[i] + ext, R, top, sub=sub, flip=flip)
+        if under:
+            m.sprite(bone, "%s_%d_dessous" % (name, i), tuple(c - nn * off), W, segl[i] + ext, R, under, sub=sub,
+                     flip=flip)
+    return [(float(p[2]), float(p[1])) for p in pts]
+
+
+def banner(m, bone, name, x0, x1, ytop, length, z, k, mat="cut_banner"):
+    """Banniere pendue a une traverse (plan x-y) dans l'os wave_<k> (pivot au milieu du bord haut)."""
+    wb = m.bone("wave_%d" % k, bone, pivot=((x0 + x1) / 2, ytop, z))
+    m.plane_xy(wb, name, x0, max(0.03, ytop - length), x1, ytop, z, mat)
+    return wb
 
 
 def valance_run(m, name, pts, z, length, mat, k0, per=2, zoff=0.026, overlap=0.035, rng=None, var=(0.8, 1.12),
@@ -2530,8 +2592,9 @@ def lantern(m, bone, name, pos, k, scale=1.0, hang=False, chain=0.0):
         m.box(par, "%s_anneau" % name, x - 1.5 * P, y2 + 4 * P * s, z - P / 2, x + 1.5 * P, y2 + 6 * P * s, z + P / 2,
               "iron")
     fl = m.bone("flicker_%d" % k, par, pivot=(x, y1, z))
-    m.box(fl, "glow_vitre_%s" % name, x - w / 2 + P * 0.5, y1 - P * 0.5, z - w / 2 + P * 0.5, x + w / 2 - P * 0.5,
-          y2 + P * 0.5, z + w / 2 - P * 0.5, "glow_lantern")
+    with m.prop(name):                   # la vitre suit la lanterne si jiggle_holes la deplace
+        m.box(fl, "glow_vitre_%s" % name, x - w / 2 + P * 0.5, y1 - P * 0.5, z - w / 2 + P * 0.5,
+              x + w / 2 - P * 0.5, y2 + P * 0.5, z + w / 2 - P * 0.5, "glow_lantern")
     m.fx("fx_flame_%d" % k, (x, y2 + 6 * P * s + 0.05, z))
     return (x, (y1 + y2) / 2, z)
 
