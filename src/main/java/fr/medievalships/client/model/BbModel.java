@@ -103,6 +103,14 @@ public final class BbModel {
 			return parent;
 		}
 
+		/**
+		 * Is it moved by an animation of the model (itself or one of its parents; 1.40.0: the battlefield's procedural bones
+		 * carried by a siege engine's keyframes)?
+		 */
+		public boolean isAnimated() {
+			return animated;
+		}
+
 		/** Its origin (pivot) in model-local blocks (x = -bbX/16, y = bbY/16, z = -bbZ/16). */
 		public double[] originBlocks() {
 			return new double[] {-origin[0] / 16.0, origin[1] / 16.0, -origin[2] / 16.0};
@@ -199,6 +207,18 @@ public final class BbModel {
 			this.name = name;
 			this.length = length;
 			this.loop = loop;
+		}
+
+		/** Does it move a bone whose name starts with one of these (1.40.0: a siege engine's {@code projectile})? */
+		public boolean animatesAny(String... prefixes) {
+			for (String bone : tracks.keySet()) {
+				for (String p : prefixes) {
+					if (bone.startsWith(p)) {
+						return true;
+					}
+				}
+			}
+			return false;
 		}
 
 		public float wrapTime(float t) {
@@ -484,6 +504,72 @@ public final class BbModel {
 		}
 		mesh();
 		renderBone(b, b.restParent, pose, texture, sink, sink instanceof MeshSink ms ? ms : null, pose.partPos, pose.partUv, pose.partNormal, false, 0);
+	}
+
+	/**
+	 * How the animations of a pose move a bone's parents (1.40.0): the transform of its parents in the pose times the inverse
+	 * of their transform at rest (3x4 affine, Blockbench pixels), what the quads drawn at rest by {@link #renderPart} must be
+	 * moved by to follow their posed parents; null when no parent is animated (nothing to move).
+	 */
+	public float[] parentDelta(Pose pose, Bone b) {
+		if (b == null || b.parent == null || !b.parent.animated) {
+			return null;
+		}
+		java.util.ArrayDeque<Bone> chain = new java.util.ArrayDeque<>();
+		for (Bone a = b.parent; a != null; a = a.parent) {
+			chain.push(a);
+		}
+		float[] posed = IDENTITY.clone(), rest = IDENTITY.clone();
+		float[] euler = new float[3], rot = new float[9], local = new float[12];
+		for (Bone a : chain) {
+			float[] r = restMatrix(a);
+			rest = compose(rest, r);
+			if (!a.animated || a.index >= pose.rot.length) {
+				posed = compose(posed, r);
+				continue;
+			}
+			int i0 = a.index;
+			euler[0] = a.rotation[0] + pose.rot[i0][0];
+			euler[1] = a.rotation[1] + pose.rot[i0][1];
+			euler[2] = a.rotation[2] + pose.rot[i0][2];
+			float[] R = rotationMatrix(euler, rot);
+			float[] sc = pose.scale[i0], o = a.origin, t = pose.pos[i0];
+			for (int i = 0; i < 3; i++) {
+				float off = o[i] + t[i];
+				for (int j = 0; j < 3; j++) {
+					float v = R[i * 3 + j] * sc[j];
+					local[i * 4 + j] = v;
+					off -= v * o[j];
+				}
+				local[i * 4 + 3] = off;
+			}
+			posed = compose(posed, local);
+		}
+		float[] inv = invertAffine(rest);
+		return inv == null ? null : compose(posed, inv);
+	}
+
+	/** The inverse of a 3x4 affine transform, or null when it is singular. */
+	static float[] invertAffine(float[] m) {
+		float det = det3(m);
+		if (Math.abs(det) < 1e-12f) {
+			return null;
+		}
+		float a = m[0], b = m[1], c = m[2], d = m[4], e = m[5], f = m[6], g = m[8], h = m[9], i = m[10];
+		float[] r = new float[12];
+		r[0] = (e * i - f * h) / det;
+		r[1] = (c * h - b * i) / det;
+		r[2] = (b * f - c * e) / det;
+		r[4] = (f * g - d * i) / det;
+		r[5] = (a * i - c * g) / det;
+		r[6] = (c * d - a * f) / det;
+		r[8] = (d * h - e * g) / det;
+		r[9] = (b * g - a * h) / det;
+		r[10] = (a * e - b * d) / det;
+		for (int k = 0; k < 3; k++) {
+			r[k * 4 + 3] = -(r[k * 4] * m[3] + r[k * 4 + 1] * m[7] + r[k * 4 + 2] * m[11]);
+		}
+		return r;
 	}
 
 	/** A bone's own transform at rest (3x4 affine, Blockbench pixels): R * (v - o) + o. */

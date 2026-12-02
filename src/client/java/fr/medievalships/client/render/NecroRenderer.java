@@ -1,6 +1,8 @@
 package fr.medievalships.client.render;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderLayer;
@@ -15,9 +17,11 @@ import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 
 import fr.medievalships.client.model.BbModel;
+import fr.medievalships.core.BatailleSettings;
 import fr.medievalships.core.NecroAnimation;
 import fr.medievalships.core.NecroSettings;
 import fr.medievalships.core.NecroTypes;
+import fr.medievalships.core.SiegeAnimation;
 import fr.medievalships.core.TentType;
 import fr.medievalships.data.ConfigManager;
 import fr.medievalships.necro.NecroBlockEntity;
@@ -40,7 +44,12 @@ import fr.medievalships.necro.NecroBlockEntity;
  * outside its block, never cut when the anchor's section leaves the view. The distances are the {@code necro} settings for a
  * necromantic decoration, the {@code jungle} ones for a jungle decoration. A missing model is simply not drawn. 1.39.0: the
  * battlefield decorations too, with their own settings ({@code bataille}: its {@code animation} switch off draws them still),
- * and the translucent preview of the one a player is about to place ({@link #renderPreview}).
+ * and the translucent preview of the one a player is about to place ({@link #renderPreview}). 1.40.0: a siege engine's
+ * triggered animation ({@code /bataille anim}, kept by its block entity): the model's keyframes sampled at the time since
+ * its start ({@link SiegeAnimation#sampleTime}: looping, played once, or played once and held) in every pass, the
+ * procedural bones a keyframed bone carries following its pose ({@code BbModel.parentDelta}); beyond the animation distance
+ * or with {@code siegeAnimations} off, drawn still without sampling (at rest, or in the last pose of a "hold" animation);
+ * the culling box grown while a pose is drawn ({@link NecroRig#reach}: a projectile's flight ahead).
  */
 public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, NecroRenderer.State> {
 	public static class State extends BlockEntityRenderState {
@@ -50,6 +59,11 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		double squaredDistance;
 		/** The smoothed game time (seconds) and the decoration's phase (radians). */
 		double seconds, phase;
+		/** 1.40.0: the triggered animation (null at rest), the seconds since its start, whether the command made it loop. */
+		@Nullable
+		String animation;
+		double animationElapsed;
+		boolean animationLoop;
 	}
 
 	/** Frames that drew the animated bones (tests: the animation runs near, not far). */
@@ -58,6 +72,11 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 	public static long jungleAnimatedFrames, jungleStillFrames;
 	/** The same for the battlefield decorations alone (1.39.0). */
 	public static long batailleAnimatedFrames, batailleStillFrames;
+	/**
+	 * 1.40.0: frames that sampled a siege engine's triggered animation, and frames that drew one still (far away, or
+	 * {@code siegeAnimations} off: at rest or in its held last pose, nothing sampled).
+	 */
+	public static long siegeAnimatedFrames, siegeStillFrames;
 
 	private final MeshEmitter emitter = new MeshEmitter();
 	/** The emitter of the placement preview (1.39.0), on the render thread only. */
@@ -90,6 +109,10 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		// the doors' smoothed clock (1.33.0): the server's time packets never make a hovering crystal jump
 		state.seconds = DoorClientClock.now(be.getWorld(), tickProgress) / 20.0;
 		state.phase = be.phase();
+		// 1.40.0: a siege engine's triggered animation
+		state.animation = be.animation();
+		state.animationLoop = be.animationLoop();
+		state.animationElapsed = state.animation == null ? 0 : Math.max(0, state.seconds - be.animationStart() / 20.0);
 	}
 
 	@Override
@@ -126,6 +149,24 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		// 1.39.0: the battlefield's "animation" switch off draws them still
 		boolean animate = rig.animated() && state.squaredDistance < s.animationDistance * s.animationDistance
 				&& !(s instanceof fr.medievalships.core.BatailleSettings bs && !bs.animation);
+		// 1.40.0: a siege engine's triggered animation, sampled near with siegeAnimations on, else its still pose (rest or the
+		// last pose of a "hold" one); the time drawn (NaN: rest) and the animation, the same in every pass
+		BbModel.Animation clip = state.animation == null ? null : model.animations.get(state.animation);
+		float clipTime = Float.NaN;
+		if (bataille && clip != null) {
+			SiegeAnimation.Loop loop = loopOf(clip.loop);
+			boolean on = s instanceof BatailleSettings bs && bs.siegeAnimations && state.squaredDistance < s.animationDistance * s.animationDistance;
+			double t = on ? SiegeAnimation.sampleTime(loop, clip.length, state.animationElapsed, state.animationLoop)
+					: SiegeAnimation.frozenTime(loop, clip.length, state.animationLoop);
+			if (on) {
+				siegeAnimatedFrames++;
+			} else {
+				siegeStillFrames++;
+			}
+			clipTime = Double.isNaN(t) ? Float.NaN : (float) t;
+		}
+		final String clipName = Float.isNaN(clipTime) ? null : state.animation;
+		final float clipAt = clipTime;
 		// the frame shown of each frame-by-frame group (frame 0 when still)
 		int[] shown = new int[rig.flips.size()];
 		for (int f = 0; f < shown.length; f++) {
@@ -135,6 +176,13 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		matrices.push();
 		matrices.translate(0.5, 0, 0.5);
 		TentType.Box extent = type.extent(state.quarter);
+		if (clipName != null) {
+			// 1.40.0: a pose drawn: the arm raised, the gangway down, the projectile on its way (the box grown ahead)
+			double[] r = rig.reach(model, clipName);
+			TentType.Box e = type.extent();
+			extent = TentType.rotate(new TentType.Box(e.x0() + r[0], e.y0() + r[1], e.z0() + r[2], e.x1() + r[3], e.y1() + r[4], e.z1() + r[5]),
+					state.quarter);
+		}
 		float grow = (float) rig.margin();
 		RenderStats.cells++;
 		if (!RenderCulling.visible(matrices.peek().getPositionMatrix(), (float) extent.x0() - grow, (float) extent.y0() - grow, (float) extent.z0() - grow,
@@ -152,6 +200,9 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		queue.submitCustom(matrices, layer, (entry, vertices) -> {
 			long t0 = System.nanoTime();
 			BbModel.Pose pose = model.scratchPose();
+			if (clipName != null) {
+				model.apply(pose, clipName, clipAt, 1f);
+			}
 			hideCommon(model, pose, rig, others, shown, detailed);
 			if (animate) {
 				for (BbModel.Bone b : rig.roots) {
@@ -179,6 +230,12 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		if (bataille) {
 			batailleAnimatedFrames++;
 		}
+		// 1.40.0: the pose of the keyframed bones, for the procedural ones they carry
+		BbModel.Pose carried = null;
+		if (clipName != null && rig.keyframedParts) {
+			carried = rig.animPose(model);
+			model.apply(carried, clipName, clipAt, 1f);
+		}
 		// each animated bone under its own matrix (with the animated bones it hangs from), baked too
 		for (int i = 0; i < rig.parts.size(); i++) {
 			NecroRig.Part p = rig.parts.get(i);
@@ -186,6 +243,9 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 				continue; // inside a frame not shown now
 			}
 			matrices.push();
+			if (carried != null && p.keyframed) {
+				carry(matrices, model.parentDelta(carried, p.bone));
+			}
 			for (int a : p.ancestors) {
 				move(matrices, rig.parts.get(a), state);
 			}
@@ -193,6 +253,9 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 			int tint = p.glow < 0 ? 0xFFFFFFFF : NecroAnimation.tint(brightness(rig.parts.get(p.glow), state));
 			queue.submitCustom(matrices, layer, (entry, vertices) -> {
 				BbModel.Pose pose = model.scratchPose();
+				if (clipName != null) {
+					model.apply(pose, clipName, clipAt, 1f);
+				}
 				hideCommon(model, pose, rig, others, shown, detailed);
 				for (int d : p.descendants) {
 					model.hide(pose, rig.parts.get(d).bone);
@@ -228,6 +291,38 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		});
 		matrices.pop();
 		return true;
+	}
+
+	/** The mode of a model's animation, as the triggered animations count it (1.40.0). */
+	static SiegeAnimation.Loop loopOf(BbModel.Loop loop) {
+		return switch (loop) {
+			case LOOP -> SiegeAnimation.Loop.LOOP;
+			case HOLD -> SiegeAnimation.Loop.HOLD;
+			case ONCE -> SiegeAnimation.Loop.ONCE;
+		};
+	}
+
+	/**
+	 * Moves the matrices by a model's transform in Blockbench pixels (1.40.0: a procedural bone's parents posed by a
+	 * keyframe animation, {@code BbModel.parentDelta}), turned into the model-local blocks the renderer draws in
+	 * (x = -bbX/16, y = bbY/16, z = -bbZ/16). Nothing for null.
+	 */
+	static void carry(MatrixStack matrices, float[] d) {
+		if (d == null) {
+			return;
+		}
+		float[] sign = {-1, 1, -1};
+		float[] l = new float[9];
+		for (int i = 0; i < 3; i++) {
+			for (int j = 0; j < 3; j++) {
+				l[i * 3 + j] = sign[i] * sign[j] * d[i * 4 + j];
+			}
+		}
+		Matrix4f m = new Matrix4f(l[0], l[3], l[6], 0f, l[1], l[4], l[7], 0f, l[2], l[5], l[8], 0f, sign[0] * d[3] / 16f, sign[1] * d[7] / 16f,
+				sign[2] * d[11] / 16f, 1f);
+		MatrixStack.Entry e = matrices.peek();
+		e.getPositionMatrix().mul(m);
+		e.getNormalMatrix().mul(new Matrix3f(m));
 	}
 
 	/** Hides, in a pass's pose, the other variants' bones, the frames not shown now and (far away) the details. */

@@ -21,10 +21,10 @@ import fr.medievalships.core.TentType;
 import fr.medievalships.core.TentTypes;
 
 /**
- * The battlefield decorations (1.39.0): their creative tab « Décorations — Champ de bataille » ({@code medievalships:bataille},
- * the ninety items in the order of {@link BatailleTypes#ALL}: the twenty decorations then the ten modular elements, each
- * coloured one followed by its colours: red, blue, green, beige, black, white) and the sound of each one's block (wood,
- * stone, cloth, metal, gravel). Their blocks are {@code NecroBlock}s with the necromantic decorations' block entity type
+ * The battlefield decorations (1.39.0; 1.40.0, the siege): their creative tab « Décorations — Champ de bataille »
+ * ({@code medievalships:bataille}, the 195 items in the order of {@link BatailleTypes#ALL}: series 1 then series 2, each its
+ * twenty decorations then its ten modular elements, each coloured one followed by its colours: red, blue, green, beige,
+ * black, white) and the sound of each one's block (wood, stone, cloth, metal, gravel). Their blocks are {@code NecroBlock}s with the necromantic decorations' block entity type
  * ({@code medievalships:necro}), renderer and client effects, registered by {@code Tents.register}. No natural generation:
  * they exist only where a player or an admin puts them.
  */
@@ -36,7 +36,7 @@ public final class Bataille {
 	private Bataille() {
 	}
 
-	/** The tab « Décorations — Champ de bataille »: the ninety items, the red battle banner as its icon. */
+	/** The tab « Décorations — Champ de bataille »: the 195 items, the red battle banner as its icon. */
 	public static void registerGroup(Map<TentType, Item> items) {
 		TentType icon = BatailleTypes.get("banniere_bataille");
 		Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
@@ -48,7 +48,9 @@ public final class Bataille {
 
 	/**
 	 * The sound of an object's block: cloth for the tents, canvas and banner, metal for the shield, sword and helmet, gravel
-	 * for the graves, stone for the ruins and rubble, wood for the rest (carts, stakes, tower, crates, beams, fires).
+	 * for the graves, stone for the ruins and rubble, wood for the rest (carts, stakes, tower, crates, beams, fires). 1.40.0:
+	 * cloth for the great tents, the victory flag and the rope spool, stone for the stone balls, the siege wall, the fortress
+	 * gate and the field forge, wood for the engines, towers, palisades, scaffolding and the rest.
 	 */
 	public static BlockSoundGroup sounds(TentType type) {
 		BatailleTypes.Name n = BatailleTypes.nameOf(type);
@@ -57,6 +59,9 @@ public final class Bataille {
 		}
 		return switch (n.key()) {
 			case "tente_dechiree", "toile_dechiree", "banniere_bataille" -> BlockSoundGroup.WOOL;
+			// 1.40.0, the siege
+			case "tente_officier", "tente_arsenal", "drapeau_victoire", "bobine_corde" -> BlockSoundGroup.WOOL;
+			case "grand_boulet", "tas_boulets", "mur_siege", "porte_forteresse", "forge_campagne" -> BlockSoundGroup.STONE;
 			case "bouclier", "epee_plantee", "casque" -> BlockSoundGroup.METAL;
 			case "tombe_soldat", "fosse_commune" -> BlockSoundGroup.GRAVEL;
 			case "ruine_batiment", "entree_ruine", "mur_effondre", "tas_gravats" -> BlockSoundGroup.STONE;

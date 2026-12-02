@@ -16,12 +16,17 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 /**
- * The battlefield decorations (1.39.0, « Champ de bataille »): twenty decorations (destroyed carts, torn tents, ruins, a
- * military campfire, graves, a burning wreckage, a destroyed siege engine...) then ten modular elements (a broken wheel,
- * stakes, a charred beam, rubble, a torn canvas, a shield, a sword, a helmet, broken crates), in the order of the reference
- * sheet ({@link #NAMES}). Twelve of them come in six cloth colours ({@link Color}: dark red, dark blue, military green,
- * beige, black, dirty white): only their cloth changes (canvas, banners, ribbons, the cart's tarpaulin, the shield's paint,
- * the map's cloth). 12 x 6 + 18 = {@value #COUNT} objects, one {@link TentType} each, of their own family
+ * The battlefield decorations (« Champ de bataille »), in two series of thirty, each in the order of its reference sheet
+ * ({@link #NAMES}): 1.39.0, twenty decorations (destroyed carts, torn tents, ruins, a military campfire, graves, a burning
+ * wreckage, a destroyed siege engine...) then ten modular elements (a broken wheel, stakes, a charred beam, rubble, a torn
+ * canvas, a shield, a sword, a helmet, broken crates); 1.40.0, the siege (series 2): twenty decorations (trebuchets, a
+ * ballista, siege towers, a battering ram, great tents, a field forge, a repair workshop, stockpiles, palisades, a broken
+ * siege wall, a destroyed fortress gate, a victory flag, a forward camp) then ten modular elements (an engine wheel, stone
+ * balls, a ballista bolt, a reinforced beam, a rope spool, a counterweight, a ladder, a palisade panel, a defensive stake).
+ * Twelve of the first series and fifteen of the second come in six cloth colours ({@link Color}: dark red, dark blue,
+ * military green, beige, black, dirty white): only their cloth changes (canvas, banners, ribbons, the cart's tarpaulin, the
+ * shield's paint, the map's cloth, the ram's roof). 12 x 6 + 18 = 90 objects in the first series, 15 x 6 + 15 = 105 in the
+ * second: {@value #COUNT}, one {@link TentType} each, of their own family
  * ({@link TentType#BATAILLE}: same block, placement, collisions, persistence and commands as the other decorations),
  * registered automatically from this list (block, item {@code medievalships:bataille_<key>} or
  * {@code bataille_<key>_<colour>}, tab « Décorations — Champ de bataille », command {@code /bataille}).
@@ -33,7 +38,9 @@ import com.google.gson.JsonParser;
  * red one). They are drawn, animated and given their effects by the necromantic decorations' block entity, renderer and
  * client effects (bones {@code wave_}, {@code sway_}, {@code flicker_}, {@code flip_}, {@code pulse_}..., points
  * {@code fx_*}, among them the battlefield's own {@code fx_ember}, {@code fx_blacksmoke}, {@code fx_steam} and
- * {@code fx_cartsmoke}). A missing or broken descriptor never stops the mod: the object is registered all the same with a
+ * {@code fx_cartsmoke}; 1.40.0, {@code fx_spark}). 1.40.0: the siege engines have triggered animations
+ * ({@link SiegeAnimation}, {@link #clips}, {@link #anims}: {@code /bataille anim}). A missing or broken descriptor never
+ * stops the mod: the object is registered all the same with a
  * default envelope ({@link #fallbackJson}: the agreed size, no collision), listed by {@link #missing()} and REFUSED when
  * placed ({@link #unavailableMessage}: a red French message), until its model is there.
  */
@@ -92,11 +99,14 @@ public final class BatailleTypes {
 	}
 
 	/**
-	 * One of the thirty: its key, its French and English names, the gender and number of its French name ("posé", "posée",
-	 * "posés"), its modelling group ({@code 'a'} tents, canvas, banner; {@code 'b'} carts, siege engine, wheel, crates;
-	 * {@code 'c'} stone, ruins, supplies, rack, rubble; {@code 'd'} fires, graves, weapons, beam; {@code 'e'} palisade, tower,
-	 * barricade, stakes: the atlas {@code bataille_<group>_<colour>.png}), whether it comes in the six cloth colours, and the
-	 * agreed envelope used when its descriptor is missing (width x, height y, depth z, in blocks; the anchor's light).
+	 * One of the sixty: its key, its French and English names, the gender and number of its French name ("posé", "posée",
+	 * "posés"), its modelling group (series 1: {@code 'a'} tents, canvas, banner; {@code 'b'} carts, siege engine, wheel,
+	 * crates; {@code 'c'} stone, ruins, supplies, rack, rubble; {@code 'd'} fires, graves, weapons, beam; {@code 'e'}
+	 * palisade, tower, barricade, stakes; series 2: {@code 'f'} trebuchets; {@code 'g'} ballista, ram and their parts;
+	 * {@code 'h'} siege towers, ladder; {@code 'i'} great tents; {@code 'j'} forge, workshop, forward camp; {@code 'k'}
+	 * stockpile, obstacles, palisade, flag and parts; {@code 'l'} scaffolding, wall, gate: the atlas
+	 * {@code bataille_<group>_<colour>.png}), whether it comes in the six cloth colours, and the agreed envelope used when
+	 * its descriptor is missing (width x, height y, depth z, in blocks; the anchor's light).
 	 */
 	public record Name(String key, String french, String english, boolean masculine, boolean plural, char group, boolean colored, double width,
 			double height, double depth, int light) {
@@ -130,15 +140,25 @@ public final class BatailleTypes {
 			return colored ? english + " (" + c.english() + ")" : english;
 		}
 
-		/** Is it one of the ten modular elements (21 to 30) rather than one of the twenty decorations? */
+		/** Is it one of the ten modular elements of its series (21 to 30) rather than one of its twenty decorations? */
 		public boolean element() {
-			return NAMES.indexOf(this) >= DECORATIONS;
+			return NAMES.indexOf(this) % PER_SERIES >= DECORATIONS;
+		}
+
+		/** Its series: 1 (1.39.0) or 2 (1.40.0, the siege). */
+		public int series() {
+			return NAMES.indexOf(this) / PER_SERIES + 1;
+		}
+
+		/** Its number on its series' reference sheet (1 to 30). */
+		public int number() {
+			return NAMES.indexOf(this) % PER_SERIES + 1;
 		}
 	}
 
 	/**
-	 * The thirty, in the order of the reference sheet: the twenty decorations (1 to 20), then the ten modular elements (21
-	 * to 30).
+	 * The sixty, series after series, each in the order of its reference sheet: its twenty decorations (1 to 20), then its
+	 * ten modular elements (21 to 30). Series 1 (1.39.0) keeps its place and order: its ninety ids never change.
 	 */
 	public static final List<Name> NAMES = List.of(
 			new Name("charrette_detruite", "charrette détruite", "Destroyed Cart", false, false, 'b', true, 4, 3, 2.5, 0),
@@ -171,26 +191,78 @@ public final class BatailleTypes {
 			new Name("bouclier", "bouclier abandonné", "Abandoned Shield", true, false, 'd', true, 1, 1.1, 0.6, 0),
 			new Name("epee_plantee", "épée plantée dans le sol", "Sword in the Ground", false, false, 'd', false, 0.4, 1.6, 0.3, 0),
 			new Name("casque", "casque abandonné", "Abandoned Helmet", true, false, 'd', false, 0.6, 0.5, 0.6, 0),
-			new Name("caisses_detruites", "petit tas de caisses détruites", "Pile of Broken Crates", true, false, 'b', false, 1.8, 1.2, 1.4, 0));
+			new Name("caisses_detruites", "petit tas de caisses détruites", "Pile of Broken Crates", true, false, 'b', false, 1.8, 1.2, 1.4, 0),
+			// ---- series 2 (1.40.0): the siege; the twenty decorations
+			new Name("trebuchet", "trébuchet opérationnel", "Operational Trebuchet", true, false, 'f', true, 6, 7, 4, 0),
+			new Name("trebuchet_endommage", "trébuchet endommagé", "Damaged Trebuchet", true, false, 'f', false, 6.5, 4.5, 4, 0),
+			new Name("trebuchet_construction", "trébuchet en construction", "Trebuchet Under Construction", true, false, 'f', false, 6, 5, 4, 0),
+			new Name("baliste", "baliste de siège", "Siege Ballista", false, false, 'g', false, 4, 2.2, 3.5, 0),
+			new Name("tour_roulante", "tour de siège roulante", "Rolling Siege Tower", false, false, 'h', true, 4.5, 6.5, 4.5, 0),
+			new Name("tour_mobile", "grande tour de siège mobile", "Great Mobile Siege Tower", false, false, 'h', true, 4.5, 7, 4.5, 0),
+			new Name("belier", "bélier de siège", "Battering Ram", true, false, 'g', true, 5.5, 3.5, 3, 0),
+			new Name("grand_camp", "grand camp de siège", "Great Siege Camp", true, false, 'i', true, 7, 5, 5, 0),
+			new Name("tente_officier", "tente d'officier", "Officer's Tent", false, false, 'i', true, 5, 4.5, 4.5, 0),
+			new Name("tente_arsenal", "tente d'arsenal", "Armoury Tent", false, false, 'i', true, 5.5, 4, 4, 0),
+			new Name("forge_campagne", "forge de campagne", "Field Forge", false, false, 'j', true, 5, 3.5, 3.5, 13),
+			new Name("atelier_reparation", "atelier de réparation", "Siege Repair Workshop", true, false, 'j', true, 5.5, 3.5, 3.5, 0),
+			new Name("stock_projectiles", "stock de projectiles", "Ammunition Stockpile", true, false, 'k', true, 5, 2.8, 3, 0),
+			new Name("obstacles_siege", "obstacles de siège", "Siege Obstacles", true, true, 'k', false, 6, 2, 2, 0),
+			new Name("palissade_camp", "palissade de camp", "Camp Palisade", false, false, 'k', true, 6, 3.2, 1.2, 0),
+			new Name("echafaudage_ruine", "échafaudage de ruine", "Ruin Scaffolding", true, false, 'l', false, 5.5, 5, 3, 0),
+			new Name("mur_siege", "mur de siège brisé", "Broken Siege Wall", true, false, 'l', true, 6, 4, 2.5, 0),
+			new Name("porte_forteresse", "porte de forteresse détruite", "Destroyed Fortress Gate", false, false, 'l', true, 6, 4.8, 2.5, 0),
+			new Name("drapeau_victoire", "drapeau de victoire", "Victory Flag", true, false, 'k', true, 3.5, 4.5, 2, 0),
+			new Name("campement_avance", "campement avancé", "Forward Camp", true, false, 'j', true, 5, 3.5, 3.5, 13),
+			// the ten modular elements of series 2
+			new Name("roue_engin", "roue d'engin de siège", "Siege Engine Wheel", false, false, 'g', false, 1.4, 1.4, 0.5, 0),
+			new Name("grand_boulet", "grand boulet en pierre", "Large Stone Ball", true, false, 'f', false, 0.9, 0.9, 0.9, 0),
+			new Name("tas_boulets", "tas de boulets", "Pile of Stone Balls", true, false, 'k', false, 2, 1.2, 1.6, 0),
+			new Name("fleche_baliste", "grande flèche de baliste", "Large Ballista Bolt", false, false, 'g', false, 2.5, 0.5, 0.6, 0),
+			new Name("poutre_renforcee", "poutre renforcée", "Reinforced Beam", false, false, 'g', false, 3, 0.6, 0.8, 0),
+			new Name("bobine_corde", "bobine de corde", "Rope Spool", false, false, 'f', false, 1, 1, 1, 0),
+			new Name("contrepoids", "contrepoids de trébuchet", "Trebuchet Counterweight", true, false, 'f', false, 1.3, 1.4, 1.3, 0),
+			new Name("echelle_militaire", "échelle militaire", "Military Ladder", false, false, 'h', false, 1, 3.2, 1, 0),
+			new Name("panneau_palissade", "panneau de palissade", "Palisade Panel", true, false, 'k', false, 2, 2.6, 0.6, 0),
+			new Name("pieu_defense", "pieu de défense", "Defensive Stake", true, false, 'k', false, 0.6, 2, 1, 0));
 
-	/** How many of {@link #NAMES} are decorations (the first ones); the others are the modular elements. */
+	/** How many names a series has on its reference sheet (twenty decorations, ten modular elements). */
+	public static final int PER_SERIES = 30;
+
+	/** How many series: 1 (1.39.0), 2 (1.40.0, the siege). */
+	public static final int SERIES = 2;
+
+	/** How many names of a series are decorations (its first ones); the others are its modular elements. */
 	public static final int DECORATIONS = 20;
 
 	/** The six colours, in the order of the tab: red, blue, green, beige, black, white. */
 	public static final List<Color> COLORS = List.of(Color.values());
 
-	/** How many of the thirty come in the six colours. */
-	public static final int COLORED = 12;
+	/** How many of the sixty come in the six colours: 12 of series 1, 15 of series 2. */
+	public static final int COLORED = 27;
 
-	/** Number of objects: 12 decorations in six colours and 18 of one look, {@code 12 * 6 + 18} = 90. */
-	public static final int COUNT = 90;
+	/** Number of objects of series 1 (1.39.0): 12 in six colours and 18 of one look, {@code 12 * 6 + 18} = 90. */
+	public static final int COUNT_139 = 90;
+
+	/** Number of objects of series 2 (1.40.0): 15 in six colours and 15 of one look, {@code 15 * 6 + 15} = 105. */
+	public static final int COUNT_140 = 105;
+
+	/** Number of objects: {@code 90 + 105} = 195. */
+	public static final int COUNT = 195;
 
 	/**
-	 * The keys whose decoration has real flames or embers (campfire, burning wreckage, abandoned camp): the soft crackle of a
-	 * campfire now and then near them. Any other model with {@code fx_ember} or {@code fx_flame} points, flickering or
-	 * frame-by-frame flames crackles as well.
+	 * The siege engines' triggered animations (1.40.0), by key, as the brief names them: what {@code /bataille anim} expects
+	 * of their models (the models' own list is the reference: {@link #clips}).
 	 */
-	public static final Set<String> FIRES = Set.of("feu_camp", "epave_feu", "camp_abandonne");
+	public static final Map<String, List<String>> ANIMATIONS = Map.of("trebuchet", List.of("tir", "retour"), "baliste",
+			List.of("tension", "tir", "rechargement"), "belier", List.of("frappe"), "tour_roulante", List.of("roues"), "tour_mobile",
+			List.of("roues", "passerelle_ouvre", "passerelle_ferme"));
+
+	/**
+	 * The keys whose decoration has real flames or embers (campfire, burning wreckage, abandoned camp; 1.40.0, the field forge
+	 * and the forward camp's braziers): the soft crackle of a campfire now and then near them. Any other model with
+	 * {@code fx_ember}, {@code fx_flame} or {@code fx_spark} points, flickering or frame-by-frame flames crackles as well.
+	 */
+	public static final Set<String> FIRES = Set.of("feu_camp", "epave_feu", "camp_abandonne", "forge_campagne", "campement_avance");
 
 	/**
 	 * The keys whose {@code fx_cartsmoke} points smoke when the setting {@code cartSmoke} is on (the burnt carts and siege
@@ -204,10 +276,14 @@ public final class BatailleTypes {
 	private static final Map<TentType, Color> COLOR_OF = new IdentityHashMap<>();
 	/** The objects whose descriptor was read (the others cannot be placed). */
 	private static final Set<TentType> AVAILABLE = Collections.newSetFromMap(new IdentityHashMap<>());
+	/** The events of each object's triggered animations (1.40.0, the descriptor's {@code "anims"}; absent: none). */
+	private static final Map<TentType, Map<String, SiegeAnimation.Spec>> ANIMS = new IdentityHashMap<>();
+	/** The animations of each model file (read once, on first demand: {@link #clips}). */
+	private static final Map<String, List<SiegeAnimation.Clip>> CLIPS = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/**
-	 * The ninety, in the order of the tab: each name in turn, a coloured one in its six colours (red, blue, green, beige,
-	 * black, white).
+	 * The 195, in the order of the tab: series 1 then series 2, each name in turn, a coloured one in its six colours (red,
+	 * blue, green, beige, black, white). The first ninety are series 1's, as in 1.39.0.
 	 */
 	public static final List<TentType> ALL;
 
@@ -236,7 +312,7 @@ public final class BatailleTypes {
 		}
 	}
 
-	/** Is this prop one of the ninety? */
+	/** Is this prop one of the battlefield objects? */
 	public static boolean contains(TentType t) {
 		return t != null && NAME_OF.containsKey(t);
 	}
@@ -262,12 +338,12 @@ public final class BatailleTypes {
 				+ " » : son modèle n'est pas encore disponible dans cette version du mod (descripteur absent).";
 	}
 
-	/** The name of one of the ninety, or null. */
+	/** The name of a battlefield object, or null. */
 	public static Name nameOf(TentType t) {
 		return t == null ? null : NAME_OF.get(t);
 	}
 
-	/** The colour of one of the ninety, or null (an object of one look, or not a battlefield object). */
+	/** The colour of a battlefield object, or null (an object of one look, or not a battlefield object). */
 	public static Color colorOf(TentType t) {
 		return t == null ? null : COLOR_OF.get(t);
 	}
@@ -313,13 +389,97 @@ public final class BatailleTypes {
 		return List.copyOf(out);
 	}
 
-	/** The thirty objects of the reference sheet, each in its first look (the red one of a coloured decoration). */
+	/** The sixty objects of the two reference sheets, each in its first look (the red one of a coloured decoration). */
 	public static List<TentType> firstLooks() {
 		List<TentType> out = new ArrayList<>();
 		for (Name n : NAMES) {
 			out.add(get(n.key()));
 		}
 		return List.copyOf(out);
+	}
+
+	/** The thirty objects of a series' reference sheet (1 or 2), each in its first look; empty for another number. */
+	public static List<TentType> firstLooks(int series) {
+		List<TentType> out = new ArrayList<>();
+		for (Name n : names(series)) {
+			out.add(get(n.key()));
+		}
+		return List.copyOf(out);
+	}
+
+	/** The names of a series (1 or 2), in the order of its sheet; empty for another number. */
+	public static List<Name> names(int series) {
+		return series < 1 || series > SERIES ? List.of() : NAMES.subList((series - 1) * PER_SERIES, series * PER_SERIES);
+	}
+
+	/** The objects of a series (1: the first ninety, 2: the 105 others), in the order of the tab. */
+	public static List<TentType> ofSeries(int series) {
+		List<TentType> out = new ArrayList<>();
+		for (TentType t : ALL) {
+			if (NAME_OF.get(t).series() == series) {
+				out.add(t);
+			}
+		}
+		return List.copyOf(out);
+	}
+
+	// ------------------------------------------------------------------ 1.40.0: the triggered animations
+
+	/**
+	 * The events of an object's triggered animations, by animation (its descriptor's {@code "anims"}, {@link SiegeAnimation}):
+	 * empty for one without, for one whose descriptor is missing and for anything that is not a battlefield object.
+	 */
+	public static Map<String, SiegeAnimation.Spec> anims(TentType t) {
+		Map<String, SiegeAnimation.Spec> m = t == null ? null : ANIMS.get(t);
+		return m == null ? Map.of() : m;
+	}
+
+	/**
+	 * The triggered animations of an object's model (the {@code "animations"} of its {@code .bbmodel}, read once from the
+	 * mod's files, on the server as on the client), in the file's order: empty for a model without any, for an object whose
+	 * descriptor is missing (it is never placed) and for anything that is not a battlefield object.
+	 */
+	public static List<SiegeAnimation.Clip> clips(TentType t) {
+		if (!available(t)) {
+			return List.of();
+		}
+		return CLIPS.computeIfAbsent(t.model(), path -> {
+			try (InputStream in = TentType.class.getResourceAsStream("/assets/medievalships/" + path)) {
+				if (in == null) {
+					return List.of();
+				}
+				try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+					return List.copyOf(SiegeAnimation.readClips(reader));
+				}
+			} catch (Exception e) {
+				return List.of();
+			}
+		});
+	}
+
+	/** An object's animation of that name, or null (no such animation in its model). */
+	public static SiegeAnimation.Clip clip(TentType t, String name) {
+		return SiegeAnimation.find(clips(t), name);
+	}
+
+	/**
+	 * Why an object cannot play an animation (French, shown in red), or null when it can: not a battlefield object, a model
+	 * without any animation, a model without that one (its animations listed).
+	 */
+	public static String animationProblem(TentType t, String name) {
+		if (!contains(t)) {
+			return "Ce n'est pas une décoration de champ de bataille.";
+		}
+		String fr = t.frenchName();
+		String label = Character.toUpperCase(fr.charAt(0)) + fr.substring(1);
+		List<SiegeAnimation.Clip> clips = clips(t);
+		if (clips.isEmpty()) {
+			return "« " + label + " » n'a aucune animation.";
+		}
+		if (SiegeAnimation.find(clips, name) == null) {
+			return "« " + label + " » n'a pas d'animation « " + name + " » (animations : " + SiegeAnimation.names(clips) + ").";
+		}
+		return null;
 	}
 
 	/**
@@ -384,6 +544,21 @@ public final class BatailleTypes {
 			type = null;
 		}
 		boolean read = type != null;
+		if (read) {
+			// 1.40.0: the events of its triggered animations, when it has any
+			try (InputStream in = TentType.class.getResourceAsStream(resource)) {
+				if (in != null) {
+					try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+						Map<String, SiegeAnimation.Spec> anims = SiegeAnimation.readSpecs(JsonParser.parseReader(reader).getAsJsonObject());
+						if (!anims.isEmpty()) {
+							ANIMS.put(type, anims);
+						}
+					}
+				}
+			} catch (Exception e) {
+				// a malformed "anims" field is no reason to refuse the decoration: it simply plays its animations silently
+			}
+		}
 		if (!read) {
 			MISSING.add(id + " (" + problem + ")");
 			type = TentType.parse(TentType.BATAILLE, id, french, english, JsonParser.parseString(fallbackJson(n, c)).getAsJsonObject());

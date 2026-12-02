@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.particle.BlockStateParticleEffect;
@@ -37,6 +38,7 @@ import fr.medievalships.core.JungleTypes;
 import fr.medievalships.core.NecroAnimation;
 import fr.medievalships.core.NecroSettings;
 import fr.medievalships.core.NecroTypes;
+import fr.medievalships.core.SiegeAnimation;
 import fr.medievalships.core.TentType;
 import fr.medievalships.necro.NecroBlockEntity;
 
@@ -66,6 +68,14 @@ import fr.medievalships.necro.NecroBlockEntity;
  * decoration with flames or embers (the campfire, the burning wreckage, the abandoned camp, any model with {@code fx_ember}
  * or {@code fx_flame} points or flickering flames) the soft crackle of a campfire now and then (every 8 to 20 s, quiet). The
  * flames are only drawn: nothing burns, no fire is lit.
+ *
+ * <p>1.40.0, the siege: the {@code fx_spark} points (a field forge's sparks flying from the hearth), and the events of the
+ * siege engines' triggered animations ({@link #siegeEvents}, the descriptor's {@code "anims"}): at their time, once per
+ * cycle of a looping one, for a player within the animation distance with {@code siegeAnimations} on — wood creaking, the
+ * mechanism's release (a dispenser, a piston), the ballista's string (a crossbow), the projectile's whoosh, the impact (a
+ * soft explosion that breaks nothing and a stone blow, with the ground's dust at the named {@code fx_impact_<n>} point), dust
+ * alone, wooden wheels rolling, a chain; the sounds with {@code siegeSounds}, the dust with the particles. Nothing is hurt,
+ * broken or spawned: they are only sounds and particles.
  */
 public final class NecroEffects {
 	/** Particles and sounds played so far by these effects on this client (the in-game test reads them). */
@@ -74,6 +84,14 @@ public final class NecroEffects {
 	public static long jungleSpawned, jungleSounds;
 	/** The same for the battlefield decorations alone (1.39.0); {@link #batailleCrackles}: the fire crackles among their sounds. */
 	public static long batailleSpawned, batailleSounds, batailleCrackles;
+	/**
+	 * 1.40.0: the siege engines' animation events played so far on this client (sounds and dust), the sounds among them, the
+	 * dust particles they made, and the events by type ("impact" -> 2...).
+	 */
+	public static long siegeEvents, siegeEventSounds, siegeEventDust;
+	public static final Map<String, Long> SIEGE_EVENTS = new java.util.concurrent.ConcurrentHashMap<>();
+	/** A triggered animation the client learns of within this many seconds of its start plays its first events. */
+	public static final double FRESH_SECONDS = 1.5;
 	/** The interval between two crackles of a battlefield fire (ticks: 8 to 20 s), rare and soft. */
 	public static final int CRACKLE_MIN_TICKS = 160, CRACKLE_MAX_TICKS = 400;
 	/** Particles emitted so far per kind of point (index: {@link NecroRig.Fx#ordinal()}). */
@@ -112,7 +130,7 @@ public final class NecroEffects {
 	 * full, the steam and a burnt cart's smoke lighter.
 	 */
 	private static final Map<NecroRig.Fx, Double> WEIGHT_BATAILLE = Map.of(NecroRig.Fx.STEAM, 0.6, NecroRig.Fx.CARTSMOKE, 0.5, NecroRig.Fx.LEAF, 0.45,
-			NecroRig.Fx.GLINT, 0.5, NecroRig.Fx.INSECT, 0.7, NecroRig.Fx.MIST, 0.7);
+			NecroRig.Fx.GLINT, 0.5, NecroRig.Fx.INSECT, 0.7, NecroRig.Fx.MIST, 0.7, NecroRig.Fx.SPARK, 0.8);
 	/** The share of the decoration's particle budget a kind of point uses (a falling leaf or a spark now and then). */
 	private static final Map<NecroRig.Fx, Double> WEIGHT = Map.of(NecroRig.Fx.LEAF, 0.45, NecroRig.Fx.GLINT, 0.6, NecroRig.Fx.INSECT, 0.8,
 			NecroRig.Fx.BUBBLE, 0.6, NecroRig.Fx.MIST, 0.8);
@@ -137,6 +155,10 @@ public final class NecroEffects {
 		}
 		boolean jungle = type.isJungle();
 		NecroSettings s = NecroRenderer.settings(type);
+		if (s instanceof BatailleSettings bs && type.isBataille()) {
+			// 1.40.0: a siege engine's triggered animation, its events (their own settings)
+			siegeEvents(be, mc, world, type, bs);
+		}
 		if (!s.particles && !s.sounds) {
 			return;
 		}
@@ -395,7 +417,7 @@ public final class NecroEffects {
 			return false;
 		}
 		for (NecroRig.Point p : rig.points) {
-			if (p.kind() == NecroRig.Fx.EMBER || p.kind() == NecroRig.Fx.FLAME) {
+			if (p.kind() == NecroRig.Fx.EMBER || p.kind() == NecroRig.Fx.FLAME || p.kind() == NecroRig.Fx.SPARK) {
 				return true;
 			}
 		}
@@ -458,6 +480,16 @@ public final class NecroEffects {
 				}
 			}
 			case FLAME -> add(world, r.nextInt(3) == 0 ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, x, y, z, 0, 0.006, 0);
+			case SPARK -> {
+				// 1.40.0, a forge's sparks: bright specks flung up and out of the hearth, cooling from yellow to red; now and then
+				// a heavier spark that arcs down smoking
+				if (r.nextInt(4) == 0) {
+					add(world, ParticleTypes.LAVA, x, y, z, 0, 0, 0);
+				} else {
+					add(world, new DustColorTransitionParticleEffect(0xFFE38A, 0xD2400E, 0.2f + r.nextFloat() * 0.15f), x, y, z, (r.nextDouble() - 0.5) * 1.6,
+							1.0 + r.nextDouble() * 1.4, (r.nextDouble() - 0.5) * 1.6);
+				}
+			}
 			case SMOKE -> {
 				// a campfire's light smoke
 				if (r.nextInt(3) == 0) {
@@ -479,6 +511,143 @@ public final class NecroEffects {
 			case GLINT -> add(world, new DustParticleEffect(0xEDE6CF, 0.5f), x, y, z, 0, 0, 0);
 		}
 		batailleSpawned += spawned - before;
+	}
+
+	// ------------------------------------------------------------------ 1.40.0: the siege engines' animation events
+
+	/**
+	 * The events of a siege engine's triggered animation due since the last tick (its descriptor's {@code "anims"}), played
+	 * for a player within the animation distance with {@code siegeAnimations} on; the block entity's cursor moves on in any
+	 * case, so that nothing piles up far away. An animation the client learns of more than {@link #FRESH_SECONDS} after its
+	 * start (a chunk loaded later, a player coming back) does not replay the events already behind it.
+	 */
+	private static void siegeEvents(NecroBlockEntity be, MinecraftClient mc, World world, TentType type, BatailleSettings s) {
+		String anim = be.animation();
+		if (anim == null) {
+			be.eventAnimation = null;
+			return;
+		}
+		double elapsed = SiegeAnimation.elapsed(world.getTime(), be.animationStart());
+		if (!anim.equals(be.eventAnimation) || be.eventStart != be.animationStart()) {
+			be.eventAnimation = anim;
+			be.eventStart = be.animationStart();
+			be.eventCursor = elapsed < FRESH_SECONDS ? -1e-3 : elapsed;
+		}
+		double from = be.eventCursor;
+		be.eventCursor = Math.max(from, elapsed);
+		SiegeAnimation.Spec spec = BatailleTypes.anims(type).get(anim);
+		if (spec == null || spec.events().isEmpty() || !(elapsed > from) || !s.siegeAnimations) {
+			return;
+		}
+		BbModel model = TentModels.get(type);
+		BbModel.Animation clip = model == null ? null : model.animations.get(anim);
+		if (clip == null) {
+			return; // nothing drawn moves: nothing heard
+		}
+		BlockPos pos = be.getPos();
+		double cx = pos.getX() + 0.5, cy = pos.getY(), cz = pos.getZ() + 0.5;
+		double far = s.animationDistance;
+		if (mc.player.squaredDistanceTo(cx, cy + 1.0, cz) > far * far) {
+			return; // drawn still over there
+		}
+		NecroRig rig = NecroRig.of(model);
+		int q = be.quarter();
+		String key = BatailleTypes.nameOf(type) == null ? type.id() : "bataille_" + BatailleTypes.nameOf(type).key();
+		SiegeAnimation.Loop loop = switch (clip.loop) {
+			case LOOP -> SiegeAnimation.Loop.LOOP;
+			case HOLD -> SiegeAnimation.Loop.HOLD;
+			case ONCE -> SiegeAnimation.Loop.ONCE;
+		};
+		double length = clip.length > 0 ? clip.length : spec.length();
+		SiegeAnimation.eventsBetween(spec, length, SiegeAnimation.cycles(loop, be.animationLoop()), from, elapsed, e -> {
+			double[] at = e.point() == null ? null : rig.marks.get(e.point());
+			double x = cx, y = cy + Math.min(1.5, type.extent().height() * 0.4), z = cz;
+			if (at != null) {
+				double[] w = TentType.rotate(at[0], at[2], q);
+				x = cx + w[0];
+				y = cy + at[1];
+				z = cz + w[1];
+			}
+			siegeEvent(world, mc, key + " " + anim, e.type(), x, y, z, s);
+		});
+	}
+
+	/** One event of a siege engine's animation at a world point: its sound (with {@code siegeSounds}) and dust. */
+	private static void siegeEvent(World world, MinecraftClient mc, String what, String type, double x, double y, double z, BatailleSettings s) {
+		Random r = world.random;
+		siegeEvents++;
+		SIEGE_EVENTS.merge(type, 1L, Long::sum);
+		if (s.siegeSounds) {
+			float jitter = 0.92f + r.nextFloat() * 0.16f;
+			switch (type) {
+				case "creak" -> siegeSound(world, what, r.nextBoolean() ? SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN : SoundEvents.BLOCK_WOODEN_DOOR_OPEN, x, y, z,
+						0.9f, 0.5f * jitter);
+				case "release" -> {
+					siegeSound(world, what, sound("block.dispenser.launch", SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN), x, y, z, 1.0f, 0.6f * jitter);
+					siegeSound(world, what, sound("block.piston.contract", SoundEvents.BLOCK_WOODEN_DOOR_OPEN), x, y, z, 0.7f, 0.55f * jitter);
+				}
+				case "twang" -> siegeSound(world, what, sound("item.crossbow.shoot", SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN), x, y, z, 1.2f, 0.55f * jitter);
+				case "whoosh" -> siegeSound(world, what, sound("item.trident.throw", sound("entity.arrow.shoot", SoundEvents.BLOCK_WOODEN_DOOR_OPEN)), x, y, z,
+						1.2f, 0.5f * jitter);
+				case "impact" -> {
+					// a soft explosion (breaks nothing) and a stone blow, heard from the whole animation distance
+					siegeSound(world, what, sound("entity.generic.explode", SoundEvents.BLOCK_WOODEN_DOOR_OPEN), x, y, z, 1.4f, 1.5f * jitter);
+					siegeSound(world, what, sound("block.stone.break", SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN), x, y, z, 1.6f, 0.6f * jitter);
+				}
+				case "wheel" -> siegeSound(world, what, sound("block.grindstone.use", SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN), x, y, z, 0.5f, 0.5f * jitter);
+				case "chain" -> siegeSound(world, what, sound("block.chain.place", sound("block.iron_door.open", SoundEvents.BLOCK_WOODEN_DOOR_OPEN)), x, y, z,
+						0.9f, 0.7f * jitter);
+				default -> {
+					// "dust": no sound
+				}
+			}
+		}
+		if (("impact".equals(type) || "dust".equals(type)) && s.particles && s.particleChance > 0) {
+			int mode = mc.options.getParticles().getValue().ordinal();
+			if (mode >= 2) {
+				return; // "minimal"
+			}
+			boolean impact = "impact".equals(type);
+			int n = (int) Math.round((impact ? 24 : 12) * Math.min(1.5, s.particleChance) * (mode == 1 ? 0.4 : 1.0));
+			BlockState ground = ground(world, x, y, z);
+			BlockStateParticleEffect dust = new BlockStateParticleEffect(ParticleTypes.BLOCK, ground);
+			long before = spawned;
+			for (int k = 0; k < n; k++) {
+				double a = r.nextDouble() * Math.PI * 2, d = r.nextDouble() * (impact ? 1.2 : 0.7);
+				add(world, dust, x + Math.cos(a) * d, y + 0.1 + r.nextDouble() * 0.3, z + Math.sin(a) * d, Math.cos(a) * 0.15, 0.15 + r.nextDouble() * 0.25,
+						Math.sin(a) * 0.15);
+			}
+			if (impact) {
+				for (int k = 0; k < Math.max(1, n / 6); k++) {
+					add(world, ParticleTypes.POOF, x + (r.nextDouble() - 0.5), y + 0.3, z + (r.nextDouble() - 0.5), 0, 0.03, 0);
+				}
+			}
+			siegeEventDust += spawned - before;
+			batailleSpawned += spawned - before;
+		}
+	}
+
+	/** The ground under a point (the first solid block within 6 blocks down, not a prop's anchor), else dirt: the dust's colour. */
+	private static BlockState ground(World world, double x, double y, double z) {
+		BlockPos.Mutable p = new BlockPos.Mutable();
+		for (int k = 0; k <= 6; k++) {
+			p.set(Math.floor(x), Math.floor(y + 0.2) - k, Math.floor(z));
+			BlockState st = world.getBlockState(p);
+			if (!st.isAir() && !(st.getBlock() instanceof fr.medievalships.tent.TentBlock) && !st.getCollisionShape(world, p).isEmpty()) {
+				return st;
+			}
+		}
+		return Blocks.DIRT.getDefaultState();
+	}
+
+	private static void siegeSound(World world, String what, SoundEvent sound, double x, double y, double z, float volume, float pitch) {
+		world.playSoundClient(x, y, z, sound, SoundCategory.BLOCKS, volume, pitch, false);
+		sounds++;
+		batailleSounds++;
+		siegeEventSounds++;
+		if (PLAYED.size() < 200) {
+			PLAYED.add(what + ": " + sound.id());
+		}
 	}
 
 	/** A particle of the jungle (no variant): natural colours, turquoise runes, ordinary flames, water drops, green leaves. */

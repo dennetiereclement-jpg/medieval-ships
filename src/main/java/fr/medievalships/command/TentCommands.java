@@ -5,12 +5,14 @@ import java.util.List;
 import java.util.Locale;
 
 import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.item.ItemStack;
@@ -24,9 +26,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
+import fr.medievalships.core.BatailleTypes;
+import fr.medievalships.core.SiegeAnimation;
 import fr.medievalships.core.TentType;
 import fr.medievalships.core.TentTypes;
 import fr.medievalships.entity.ShipPermissions;
+import fr.medievalships.necro.NecroBlockEntity;
 import fr.medievalships.tent.TentBlock;
 import fr.medievalships.tent.TentCollisions;
 import fr.medievalships.tent.TentItem;
@@ -44,7 +49,9 @@ import fr.medievalships.tent.Tents;
  * {@code /necro} has the 160 necromantic decorations; {@code /jungle} is the same tree (move included) for the twenty jungle
  * decorations ({@link TentTypes#JUNGLE}). 1.39.0: {@code /bataille} is the same tree (move and nearest included) for the
  * ninety battlefield decorations ({@link TentTypes#BATAILLE}); one whose model is not there yet is refused with a red
- * message.
+ * message. 1.40.0: the 195 battlefield decorations, and the siege engines' triggered animations
+ * ({@link #withAnimations}): {@code /bataille anim <x y z|nearest> <nom> [boucle]}, {@code /bataille anim <x y z|nearest>
+ * stop}, {@code /bataille anims <x y z|nearest>}.
  */
 public final class TentCommands {
 	private TentCommands() {
@@ -121,8 +128,210 @@ public final class TentCommands {
 		// 1.38.0: the ship wrecks, with their move and the nearest one
 		dispatcher.register(withNearest(withMove(tree("epave", WRECKS), WRECKS), WRECKS));
 		dispatcher.register(withNearest(withMove(tree("wreck", WRECKS), WRECKS), WRECKS));
-		// 1.39.0: the battlefield decorations, with their move and the nearest one
-		dispatcher.register(withNearest(withMove(tree("bataille", BATAILLE), BATAILLE), BATAILLE));
+		// 1.39.0: the battlefield decorations, with their move and the nearest one; 1.40.0: their triggered animations
+		dispatcher.register(withAnimations(withNearest(withMove(tree("bataille", BATAILLE), BATAILLE), BATAILLE)));
+	}
+
+	// ------------------------------------------------------------------ 1.40.0: the siege engines' triggered animations
+
+	/**
+	 * Adds the triggered animations to {@code /bataille} (1.40.0, for command blocks and quest scripts as for an admin):
+	 * {@code anim <x y z|nearest> <nom> [boucle]} starts an animation of the decoration's model from its beginning (looping
+	 * with {@code boucle}), {@code anim <x y z|nearest> stop} takes it back to rest, {@code anims <x y z|nearest>} lists its
+	 * animations and tells what it is playing. The position is the decoration's anchor or any block inside it;
+	 * {@code nearest} is the nearest battlefield decoration that has that animation (for {@code stop}: that is animated; for
+	 * {@code anims}: that has animations). Nothing but the block entity's state changes: no damage, no block, no entity.
+	 */
+	private static LiteralArgumentBuilder<ServerCommandSource> withAnimations(LiteralArgumentBuilder<ServerCommandSource> root) {
+		var anim = CommandManager.literal("anim");
+		var nearest = CommandManager.literal("nearest");
+		addAnimChildren(nearest, false);
+		anim.then(nearest);
+		var at = CommandManager.argument("pos", BlockPosArgumentType.blockPos());
+		addAnimChildren(at, true);
+		anim.then(at);
+		root.then(anim);
+		root.then(CommandManager.literal("anims")
+				.then(CommandManager.literal("nearest").executes(ctx -> anims(ctx, null)))
+				.then(CommandManager.argument("pos", BlockPosArgumentType.blockPos())
+						.executes(ctx -> anims(ctx, BlockPosArgumentType.getLoadedBlockPos(ctx, "pos")))));
+		return root;
+	}
+
+	/** {@code <nom> [boucle]} and {@code stop} under a target ({@code nearest}, or a position when {@code positioned}). */
+	private static void addAnimChildren(com.mojang.brigadier.builder.ArgumentBuilder<ServerCommandSource, ?> target, boolean positioned) {
+		target.then(CommandManager.literal(SiegeAnimation.STOP).executes(ctx -> stopAnim(ctx, positioned ? BlockPosArgumentType.getLoadedBlockPos(ctx, "pos")
+				: null)));
+		target.then(CommandManager.argument("nom", StringArgumentType.word())
+				.suggests((ctx, builder) -> CommandSource.suggestMatching(animationNames(), builder))
+				.executes(ctx -> startAnim(ctx, positioned ? BlockPosArgumentType.getLoadedBlockPos(ctx, "pos") : null,
+						StringArgumentType.getString(ctx, "nom"), false))
+				.then(CommandManager.literal("boucle").executes(ctx -> startAnim(ctx, positioned ? BlockPosArgumentType.getLoadedBlockPos(ctx, "pos") : null,
+						StringArgumentType.getString(ctx, "nom"), true))));
+	}
+
+	/** The animation names of every model present (the suggestions), and "stop". */
+	private static List<String> animationNames() {
+		java.util.Set<String> names = new java.util.TreeSet<>();
+		for (TentType t : TentTypes.BATAILLE) {
+			for (SiegeAnimation.Clip c : BatailleTypes.clips(t)) {
+				names.add(c.name());
+			}
+		}
+		names.add(SiegeAnimation.STOP);
+		return List.copyOf(names);
+	}
+
+	/**
+	 * The battlefield decoration a position names: the one anchored there, else the nearest one whose extent holds the
+	 * block; null when none.
+	 */
+	private static TentCollisions.Placed batailleAt(ServerWorld world, BlockPos pos) {
+		TentCollisions.Placed at = TentCollisions.at(world, pos);
+		if (at != null && BATAILLE.accepts(at.type())) {
+			return at;
+		}
+		Vec3d c = Vec3d.ofCenter(pos);
+		TentCollisions.Placed best = null;
+		double d = Double.MAX_VALUE;
+		for (TentCollisions.Placed p : TentCollisions.nearby(world, new net.minecraft.util.math.Box(pos))) {
+			double dd = p.pos().getSquaredDistance(c);
+			if (BATAILLE.accepts(p.type()) && p.extent().expand(0.01).contains(c) && dd < d) {
+				d = dd;
+				best = p;
+			}
+		}
+		return best;
+	}
+
+	/** The nearest battlefield decoration to the command's position that passes a test, or null. */
+	private static TentCollisions.Placed nearestBataille(ServerCommandSource source, java.util.function.Predicate<TentCollisions.Placed> test) {
+		Vec3d p = source.getPosition();
+		TentCollisions.Placed best = null;
+		double d = Double.MAX_VALUE;
+		for (TentCollisions.Placed t : TentCollisions.all(source.getWorld())) {
+			double dd = t.pos().getSquaredDistance(p);
+			if (BATAILLE.accepts(t.type()) && dd < d && test.test(t)) {
+				d = dd;
+				best = t;
+			}
+		}
+		return best;
+	}
+
+	/** The block entity of a placed decoration, or an error. */
+	private static NecroBlockEntity entityOf(ServerWorld world, TentCollisions.Placed target) throws CommandSyntaxException {
+		if (!(world.getBlockEntity(target.pos()) instanceof NecroBlockEntity be)) {
+			throw error(BATAILLE.noneAt() + target.pos().toShortString() + ".");
+		}
+		return be;
+	}
+
+	private static String label(TentType type) {
+		return "« " + capitalize(type.frenchName()) + " »";
+	}
+
+	private static int startAnim(CommandContext<ServerCommandSource> ctx, BlockPos pos, String name, boolean loop) throws CommandSyntaxException {
+		ServerCommandSource source = ctx.getSource();
+		ServerWorld world = source.getWorld();
+		TentCollisions.Placed target;
+		if (pos != null) {
+			target = batailleAt(world, pos);
+			if (target == null) {
+				throw error(BATAILLE.noneAt() + pos.toShortString() + ".");
+			}
+		} else {
+			target = nearestBataille(source, t -> BatailleTypes.clip(t.type(), name) != null);
+			if (target == null) {
+				throw error("Aucune décoration de champ de bataille avec l'animation « " + name + " » chargée dans ce monde.");
+			}
+		}
+		String problem = BatailleTypes.animationProblem(target.type(), name);
+		if (problem != null) {
+			throw error(problem);
+		}
+		SiegeAnimation.Clip clip = BatailleTypes.clip(target.type(), name);
+		NecroBlockEntity be = entityOf(world, target);
+		be.startAnimation(world, name, loop);
+		boolean cycles = SiegeAnimation.cycles(clip.loop(), loop);
+		ok(ctx, String.format(Locale.ROOT, "%s en %s : animation « %s » lancée (%s, %s s).", label(target.type()), target.pos().toShortString(), name,
+				cycles ? "en boucle" : clip.loop().french(), seconds(clip.length())));
+		return 1;
+	}
+
+	private static int stopAnim(CommandContext<ServerCommandSource> ctx, BlockPos pos) throws CommandSyntaxException {
+		ServerCommandSource source = ctx.getSource();
+		ServerWorld world = source.getWorld();
+		TentCollisions.Placed target;
+		if (pos != null) {
+			target = batailleAt(world, pos);
+			if (target == null) {
+				throw error(BATAILLE.noneAt() + pos.toShortString() + ".");
+			}
+		} else {
+			target = nearestBataille(source, t -> world.getBlockEntity(t.pos()) instanceof NecroBlockEntity be && be.animation() != null);
+			if (target == null) {
+				throw error("Aucune décoration de champ de bataille animée chargée dans ce monde.");
+			}
+		}
+		NecroBlockEntity be = entityOf(world, target);
+		String was = be.animation();
+		if (!be.stopAnimation(world)) {
+			ok(ctx, label(target.type()) + " en " + target.pos().toShortString() + " est déjà au repos.");
+			return 0;
+		}
+		ok(ctx, label(target.type()) + " en " + target.pos().toShortString() + " : animation « " + was + " » arrêtée, retour au repos.");
+		return 1;
+	}
+
+	private static int anims(CommandContext<ServerCommandSource> ctx, BlockPos pos) throws CommandSyntaxException {
+		ServerCommandSource source = ctx.getSource();
+		ServerWorld world = source.getWorld();
+		TentCollisions.Placed target;
+		if (pos != null) {
+			target = batailleAt(world, pos);
+			if (target == null) {
+				throw error(BATAILLE.noneAt() + pos.toShortString() + ".");
+			}
+		} else {
+			target = nearestBataille(source, t -> !BatailleTypes.clips(t.type()).isEmpty());
+			if (target == null) {
+				throw error("Aucune décoration de champ de bataille animée chargée dans ce monde.");
+			}
+		}
+		List<SiegeAnimation.Clip> clips = BatailleTypes.clips(target.type());
+		String where = label(target.type()) + " en " + target.pos().toShortString();
+		if (clips.isEmpty()) {
+			ok(ctx, where + " n'a aucune animation.");
+			return 0;
+		}
+		ok(ctx, String.format(Locale.ROOT, "%s : %d animation(s) :", where, clips.size()));
+		var specs = BatailleTypes.anims(target.type());
+		for (SiegeAnimation.Clip c : clips) {
+			SiegeAnimation.Spec spec = specs.get(c.name());
+			int events = spec == null ? 0 : spec.events().size();
+			ok(ctx, String.format(Locale.ROOT, "- %s (%s, %s s%s)", c.name(), c.loop().french(), seconds(c.length()),
+					events == 0 ? "" : ", " + events + " événement(s) sonore(s) ou de poussière"));
+		}
+		NecroBlockEntity be = entityOf(world, target);
+		String playing = be.animation();
+		SiegeAnimation.Clip c = playing == null ? null : SiegeAnimation.find(clips, playing);
+		if (playing == null) {
+			ok(ctx, "État : au repos.");
+		} else {
+			double elapsed = SiegeAnimation.elapsed(world.getTime(), be.animationStart());
+			boolean over = c != null && SiegeAnimation.finished(c.loop(), c.length(), elapsed, be.animationLoop());
+			String state = c == null ? "inconnue de ce modèle (dessinée au repos)"
+					: over ? (c.loop() == SiegeAnimation.Loop.HOLD ? "terminée, pose finale gardée" : "terminée, retour au repos")
+							: SiegeAnimation.cycles(c.loop(), be.animationLoop()) ? "en boucle" : "en cours";
+			ok(ctx, String.format(Locale.ROOT, "État : « %s » %s (lancée il y a %s s).", playing, state, seconds(elapsed)));
+		}
+		return clips.size();
+	}
+
+	/** Seconds in French (« 3,5 »). */
+	private static String seconds(double s) {
+		return String.format(Locale.FRANCE, "%.1f", s);
 	}
 
 	/** Adds {@code nearest} / {@code proche} (the nearest prop of the family: name, position, facing, distance) to a tree. */

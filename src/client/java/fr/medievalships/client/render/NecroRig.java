@@ -24,20 +24,24 @@ import fr.medievalships.core.NecroTypes;
  * client's particles ({@link Fx}); the bones {@code only_<variant>_<name>} of one variant only, hidden for the three others
  * ({@link #hiddenFor}: in the baked static part too, whose cells of a hidden bone are simply skipped, so the model is still
  * loaded and baked once; a jungle decoration has no variant: nothing hidden). The four variants of a decoration share one
- * model, hence one rig. A model without any of them is simply drawn still.
+ * model, hence one rig. A model without any of them is simply drawn still. 1.40.0: the battlefield's {@code fx_spark}
+ * points (a forge's sparks), the named empty bones of the siege engines' events ({@link #marks}: {@code fx_impact_<n>},
+ * where a projectile falls), the animated bones that a keyframe animation of the model carries ({@link Part#keyframed}) and
+ * the triggered animations' extra reach ({@link #reach}).
  */
 public final class NecroRig {
 	private static final Map<BbModel, NecroRig> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
 	/**
 	 * The kinds of particle points of the contract ({@code fx_rise_*}...; 1.37.0: mist, bubble, flame, leaf, insect, glint;
-	 * 1.39.0, the battlefield: embers rising, thick black smoke, light steam, a burnt cart's light smoke). A name is matched
-	 * whole or followed by {@code _}: {@code fx_blacksmoke_1} is black smoke, never {@code fx_smoke}.
+	 * 1.39.0, the battlefield: embers rising, thick black smoke, light steam, a burnt cart's light smoke; 1.40.0: a forge's
+	 * sparks). A name is matched whole or followed by {@code _}: {@code fx_blacksmoke_1} is black smoke, never
+	 * {@code fx_smoke}.
 	 */
 	public enum Fx {
 		RISE("fx_rise"), SMOKE("fx_smoke"), DRIP("fx_drip"), SPORE("fx_spore"), SOUL("fx_soul"),
 		MIST("fx_mist"), BUBBLE("fx_bubble"), FLAME("fx_flame"), LEAF("fx_leaf"), INSECT("fx_insect"), GLINT("fx_glint"),
-		EMBER("fx_ember"), BLACKSMOKE("fx_blacksmoke"), STEAM("fx_steam"), CARTSMOKE("fx_cartsmoke");
+		EMBER("fx_ember"), BLACKSMOKE("fx_blacksmoke"), STEAM("fx_steam"), CARTSMOKE("fx_cartsmoke"), SPARK("fx_spark");
 
 		public final String prefix;
 
@@ -74,6 +78,11 @@ public final class NecroRig {
 		int glow = -1;
 		/** The frame-by-frame group and frame it lies in ({@code flip_<name>_f<k>} above it), or -1: drawn only on that frame. */
 		int flip = -1, frame = -1;
+		/**
+		 * 1.40.0: does a keyframe animation of the model move one of the bones above it? While one plays, its parents' pose is
+		 * then applied before its own motion ({@code BbModel.parentDelta}).
+		 */
+		public boolean keyframed;
 
 		Part(BbModel.Bone bone, NecroAnimation.Motion kind, int number) {
 			this.bone = bone;
@@ -110,6 +119,15 @@ public final class NecroRig {
 	public final List<Point> points = new ArrayList<>();
 	/** The frame-by-frame groups (1.37.0). */
 	public final List<Flip> flips = new ArrayList<>();
+	/**
+	 * 1.40.0: the empty bones {@code fx_<name>} that are no particle point ({@code fx_impact_0}...: where a siege engine's
+	 * projectile falls, the events' points), by name, at their pivot (model-local blocks, facing south).
+	 */
+	public final Map<String, double[]> marks = new LinkedHashMap<>();
+	/** 1.40.0: any part that a keyframe animation carries ({@link Part#keyframed})? */
+	public boolean keyframedParts;
+	/** 1.40.0: a pose for the keyframed parts' parents, reused between frames (render thread only). */
+	private BbModel.Pose animPose;
 	/** Per variant, the {@code only_<other variant>_*} bones to hide (empty lists for a model without any). */
 	private final Map<NecroTypes.Variant, List<BbModel.Bone>> hidden = new java.util.EnumMap<>(NecroTypes.Variant.class);
 	private boolean floats;
@@ -144,6 +162,45 @@ public final class NecroRig {
 	 */
 	public double margin() {
 		return margin;
+	}
+
+	/**
+	 * 1.40.0: how far a triggered animation may carry the model out of its extent (model-local blocks, facing south:
+	 * {x0, y0, z0, x1, y1, z1} added to the extent's own; all 0 and negative ones growing it): a projectile animation (one
+	 * that moves a bone {@code projectile*} or {@code carreau*}, or whose model has {@code fx_impact_*} marks) reaches its
+	 * marks and up to {@value #PROJECTILE_REACH} blocks ahead and {@value #PROJECTILE_RISE} up; any other one 1.5 blocks all
+	 * round (an arm raised, a gangway lowered).
+	 */
+	public double[] reach(BbModel model, String animation) {
+		BbModel.Animation a = model.animations.get(animation);
+		if (a == null) {
+			return new double[6];
+		}
+		double[] r = {-1.5, -0.5, -1.5, 1.5, 1.5, 1.5};
+		if (!marks.isEmpty() || a.animatesAny("projectile", "carreau")) {
+			r[5] = PROJECTILE_REACH;
+			r[4] = PROJECTILE_RISE;
+			for (double[] m : marks.values()) {
+				r[0] = Math.min(r[0], m[0] - 2);
+				r[3] = Math.max(r[3], m[0] + 2);
+				r[5] = Math.max(r[5], m[2] + 2);
+				r[2] = Math.min(r[2], m[2] - 2);
+			}
+		}
+		return r;
+	}
+
+	/** How far ahead (+z) and up a projectile animation may draw its projectile (blocks), at least. */
+	public static final double PROJECTILE_REACH = 18, PROJECTILE_RISE = 8;
+
+	/** 1.40.0: the pose of the keyframed parts' parents (render thread only), reset. */
+	public BbModel.Pose animPose(BbModel model) {
+		if (animPose == null || animPose.bones() != model.bones.size()) {
+			animPose = model.newPose();
+		} else {
+			animPose.reset();
+		}
+		return animPose;
 	}
 
 	/** The kind of an animated bone's name ({@code float_*}, {@code sway_*}...), or null. */
@@ -217,6 +274,11 @@ public final class NecroRig {
 				r.points.add(new Point(f, o[0], o[1], o[2], belongs));
 				continue;
 			}
+			if (n.startsWith("fx_")) {
+				// 1.40.0: a named mark (fx_impact_0: where a projectile falls), the first of a name kept
+				r.marks.putIfAbsent(n, b.originBlocks());
+				continue;
+			}
 			if (n.startsWith("detail")) {
 				r.details.add(b);
 			}
@@ -255,6 +317,11 @@ public final class NecroRig {
 				}
 			}
 			p.ancestors = up.stream().mapToInt(Integer::intValue).toArray();
+			// 1.40.0: carried by a keyframe animation (a parent moved by one: its own keyframes are applied by the pose)
+			for (BbModel.Bone a = p.bone.parent(); a != null && !p.keyframed; a = a.parent()) {
+				p.keyframed = a.isAnimated();
+			}
+			r.keyframedParts |= p.keyframed;
 			if (up.isEmpty()) {
 				r.roots.add(p.bone);
 			}

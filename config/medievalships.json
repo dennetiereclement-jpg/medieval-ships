@@ -45,6 +45,8 @@
       "animation": true,
       "particleChance": 1.0,
       "cartSmoke": false,
+      "siegeAnimations": true,
+      "siegeSounds": true,
       "renderDistance": 64.0,
       "detailDistance": 24.0,
       "animationDistance": 32.0,

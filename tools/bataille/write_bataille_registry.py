@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Writes the registry files of the battlefield decorations (1.39.0, « Champ de bataille ») that are not the models' own.
+"""Writes the registry files of the battlefield decorations (« Champ de bataille ») that are not the models' own.
 
-The list (30 names, twelve of them in the six cloth colours: 90 ids) is the fixed one of
-src/main/java/fr/medievalships/core/BatailleTypes.java (kept in step by the JUnit test BatailleTest). For each id
+The list is the fixed one of src/main/java/fr/medievalships/core/BatailleTypes.java (kept in step by the JUnit test
+BatailleTest), in two series: 1.39.0, 30 names, twelve of them in the six cloth colours (90 ids); 1.40.0, the siege, 30
+more names, fifteen of them in the six colours (105 ids): 195 ids, series 1 first, in its 1.39.0 order. For each id
 ``bataille_<name>`` (one look) or ``bataille_<name>_<colour>`` (rouge, bleu, vert, beige, noir, blanc):
 
 * ``blockstates/<id>.json``: the four facings on the invisible block model ``block/bataille`` (the renderer draws the
@@ -24,7 +25,8 @@ import re
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 ASSETS = os.path.join(ROOT, 'src', 'main', 'resources', 'assets', 'medievalships')
 
-# (key, French, English, in the six colours) in the order of the reference sheet; the same as BatailleTypes.NAMES
+# (key, French, English, in the six colours) series after series, each in the order of its reference sheet; the same as
+# BatailleTypes.NAMES
 NAMES = [
     ('charrette_detruite', 'charrette détruite', 'Destroyed Cart', True),
     ('charrette_renversee', 'charrette renversée', 'Overturned Cart', False),
@@ -56,6 +58,37 @@ NAMES = [
     ('epee_plantee', 'épée plantée dans le sol', 'Sword in the Ground', False),
     ('casque', 'casque abandonné', 'Abandoned Helmet', False),
     ('caisses_detruites', 'petit tas de caisses détruites', 'Pile of Broken Crates', False),
+    # series 2 (1.40.0): the siege
+    ('trebuchet', 'trébuchet opérationnel', 'Operational Trebuchet', True),
+    ('trebuchet_endommage', 'trébuchet endommagé', 'Damaged Trebuchet', False),
+    ('trebuchet_construction', 'trébuchet en construction', 'Trebuchet Under Construction', False),
+    ('baliste', 'baliste de siège', 'Siege Ballista', False),
+    ('tour_roulante', 'tour de siège roulante', 'Rolling Siege Tower', True),
+    ('tour_mobile', 'grande tour de siège mobile', 'Great Mobile Siege Tower', True),
+    ('belier', 'bélier de siège', 'Battering Ram', True),
+    ('grand_camp', 'grand camp de siège', 'Great Siege Camp', True),
+    ('tente_officier', "tente d'officier", "Officer's Tent", True),
+    ('tente_arsenal', "tente d'arsenal", 'Armoury Tent', True),
+    ('forge_campagne', 'forge de campagne', 'Field Forge', True),
+    ('atelier_reparation', 'atelier de réparation', 'Siege Repair Workshop', True),
+    ('stock_projectiles', 'stock de projectiles', 'Ammunition Stockpile', True),
+    ('obstacles_siege', 'obstacles de siège', 'Siege Obstacles', False),
+    ('palissade_camp', 'palissade de camp', 'Camp Palisade', True),
+    ('echafaudage_ruine', 'échafaudage de ruine', 'Ruin Scaffolding', False),
+    ('mur_siege', 'mur de siège brisé', 'Broken Siege Wall', True),
+    ('porte_forteresse', 'porte de forteresse détruite', 'Destroyed Fortress Gate', True),
+    ('drapeau_victoire', 'drapeau de victoire', 'Victory Flag', True),
+    ('campement_avance', 'campement avancé', 'Forward Camp', True),
+    ('roue_engin', "roue d'engin de siège", 'Siege Engine Wheel', False),
+    ('grand_boulet', 'grand boulet en pierre', 'Large Stone Ball', False),
+    ('tas_boulets', 'tas de boulets', 'Pile of Stone Balls', False),
+    ('fleche_baliste', 'grande flèche de baliste', 'Large Ballista Bolt', False),
+    ('poutre_renforcee', 'poutre renforcée', 'Reinforced Beam', False),
+    ('bobine_corde', 'bobine de corde', 'Rope Spool', False),
+    ('contrepoids', 'contrepoids de trébuchet', 'Trebuchet Counterweight', False),
+    ('echelle_militaire', 'échelle militaire', 'Military Ladder', False),
+    ('panneau_palissade', 'panneau de palissade', 'Palisade Panel', False),
+    ('pieu_defense', 'pieu de défense', 'Defensive Stake', False),
 ]
 # (suffix, French, English) in the order of the tab; the same as BatailleTypes.Color
 COLORS = [
@@ -71,7 +104,7 @@ TAGS = ['dragon_immune', 'wither_immune']
 
 
 def ids():
-    """(id, French name, English name) of the ninety, in the order of the tab."""
+    """(id, French name, English name) of the 195, in the order of the tab (series 1, then series 2)."""
     for key, fr, en, colored in NAMES:
         fr = fr[0].upper() + fr[1:]
         if colored:

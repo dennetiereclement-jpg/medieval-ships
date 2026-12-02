@@ -29,14 +29,18 @@ import com.google.gson.JsonParser;
 import fr.medievalships.client.model.BbModel;
 
 /**
- * The battlefield decorations (1.39.0): the fixed list of thirty (twenty decorations then ten modular elements, twelve in six
- * cloth colours) gives ninety ids {@code bataille_<name>[_<colour>]} in the order of the tab (each coloured one followed by
- * its colours: red, blue, green, beige, black, white), of the family "bataille", registered after the wrecks; the colours'
- * names in both languages; the same list as {@code tools/bataille/write_bataille_registry.py} and its registry files
- * (blockstates, items, item models, names, immunity tags); each object read from its descriptor when there is one, else the
- * agreed default envelope, listed as missing and refused when placed (a French message); the settings section
- * {@code bataille} (with {@code cartSmoke} off by default); the models, when present, follow the bone contract (the new
- * points {@code fx_ember}, {@code fx_blacksmoke}, {@code fx_steam}, {@code fx_cartsmoke}).
+ * The battlefield decorations (1.39.0; 1.40.0, the siege): the fixed list of sixty in two series (each twenty decorations
+ * then ten modular elements; twelve of series 1 and fifteen of series 2 in six cloth colours) gives 195 ids
+ * {@code bataille_<name>[_<colour>]} in the order of the tab (series 1's ninety first, unchanged, then series 2's 105; each
+ * coloured one followed by its colours: red, blue, green, beige, black, white), of the family "bataille", registered after
+ * the wrecks; the colours' names in both languages; the same list as {@code tools/bataille/write_bataille_registry.py} and
+ * its registry files (blockstates, items, item models, names, immunity tags); each object read from its descriptor when there
+ * is one, else the agreed default envelope, listed as missing and refused when placed (a French message); the settings
+ * section {@code bataille} (with {@code cartSmoke} off by default; 1.40.0, {@code siegeAnimations} and {@code siegeSounds});
+ * the models, when present, follow the bone contract (the points {@code fx_ember}, {@code fx_blacksmoke}, {@code fx_steam},
+ * {@code fx_cartsmoke}; 1.40.0, {@code fx_spark}, the marks {@code fx_impact_<n>} and the siege engines' animations); the
+ * triggered animations' timing and events ({@link SiegeAnimation}) and the pose the procedural bones of a keyframed bone
+ * follow ({@code BbModel.parentDelta}).
  */
 public class BatailleTest {
 	private static final Path ASSETS = Path.of("src/main/resources/assets/medievalships");
@@ -44,13 +48,20 @@ public class BatailleTest {
 			"piquets_brises", "tour_guet", "ruine_batiment", "entree_ruine", "mur_effondre", "stock_ravitaillement", "feu_camp", "poste_commandement",
 			"obstacle_anticavalerie", "ratelier_armes", "banniere_bataille", "tombe_soldat", "fosse_commune", "epave_feu", "engin_siege",
 			"roue_cassee", "pieu_incline", "pieu_brise", "poutre_carbonisee", "tas_gravats", "toile_dechiree", "bouclier", "epee_plantee", "casque",
-			"caisses_detruites");
-	/** The twelve in six colours (V of the brief). */
+			"caisses_detruites",
+			// series 2 (1.40.0)
+			"trebuchet", "trebuchet_endommage", "trebuchet_construction", "baliste", "tour_roulante", "tour_mobile", "belier", "grand_camp",
+			"tente_officier", "tente_arsenal", "forge_campagne", "atelier_reparation", "stock_projectiles", "obstacles_siege", "palissade_camp",
+			"echafaudage_ruine", "mur_siege", "porte_forteresse", "drapeau_victoire", "campement_avance", "roue_engin", "grand_boulet", "tas_boulets",
+			"fleche_baliste", "poutre_renforcee", "bobine_corde", "contrepoids", "echelle_militaire", "panneau_palissade", "pieu_defense");
+	/** The twelve of series 1 and the fifteen of series 2 in six colours (V of the briefs). */
 	private static final Set<String> COLORED = Set.of("charrette_detruite", "camp_abandonne", "tente_dechiree", "camp_soins", "piquets_brises",
-			"entree_ruine", "stock_ravitaillement", "poste_commandement", "ratelier_armes", "banniere_bataille", "toile_dechiree", "bouclier");
+			"entree_ruine", "stock_ravitaillement", "poste_commandement", "ratelier_armes", "banniere_bataille", "toile_dechiree", "bouclier",
+			"trebuchet", "tour_roulante", "tour_mobile", "belier", "grand_camp", "tente_officier", "tente_arsenal", "forge_campagne", "atelier_reparation",
+			"stock_projectiles", "palissade_camp", "mur_siege", "porte_forteresse", "drapeau_victoire", "campement_avance");
 	private static final List<String> SUFFIXES = List.of("rouge", "bleu", "vert", "beige", "noir", "blanc");
 
-	/** The ninety ids the brief lists, in the order of the tab. */
+	/** The 195 ids the briefs list, in the order of the tab (series 1's ninety first). */
 	private static List<String> expectedIds() {
 		List<String> out = new ArrayList<>();
 		for (String k : KEYS) {
@@ -66,17 +77,27 @@ public class BatailleTest {
 	}
 
 	@Test
-	void ninetyIdsFromTheFixedList() {
-		assertEquals(30, BatailleTypes.NAMES.size());
+	void idsFromTheFixedList() {
+		assertEquals(60, BatailleTypes.NAMES.size());
+		assertEquals(30, BatailleTypes.PER_SERIES);
+		assertEquals(2, BatailleTypes.SERIES);
 		assertEquals(20, BatailleTypes.DECORATIONS);
-		assertEquals(12, BatailleTypes.NAMES.stream().filter(BatailleTypes.Name::colored).count());
+		assertEquals(27, BatailleTypes.NAMES.stream().filter(BatailleTypes.Name::colored).count());
+		assertEquals(12, BatailleTypes.names(1).stream().filter(BatailleTypes.Name::colored).count());
+		assertEquals(15, BatailleTypes.names(2).stream().filter(BatailleTypes.Name::colored).count());
 		assertEquals(BatailleTypes.COLORED, BatailleTypes.NAMES.stream().filter(BatailleTypes.Name::colored).count());
-		assertEquals(90, BatailleTypes.COUNT);
-		assertEquals(12 * 6 + 18, BatailleTypes.COUNT);
-		assertEquals(90, BatailleTypes.ALL.size());
+		assertEquals(195, BatailleTypes.COUNT);
+		assertEquals(12 * 6 + 18, BatailleTypes.COUNT_139);
+		assertEquals(15 * 6 + 15, BatailleTypes.COUNT_140);
+		assertEquals(BatailleTypes.COUNT_139 + BatailleTypes.COUNT_140, BatailleTypes.COUNT);
+		assertEquals(195, BatailleTypes.ALL.size());
+		assertEquals(90, BatailleTypes.ofSeries(1).size());
+		assertEquals(105, BatailleTypes.ofSeries(2).size());
+		assertEquals(BatailleTypes.ALL.subList(0, 90), BatailleTypes.ofSeries(1), "series 1 first, in its place");
+		assertTrue(BatailleTypes.names(3).isEmpty() && BatailleTypes.firstLooks(0).isEmpty());
 		assertSame(BatailleTypes.ALL, TentTypes.BATAILLE);
 		List<String> ids = expectedIds();
-		assertEquals(90, ids.size());
+		assertEquals(195, ids.size());
 		Set<String> seen = new HashSet<>();
 		for (int i = 0; i < ids.size(); i++) {
 			TentType t = BatailleTypes.ALL.get(i);
@@ -91,7 +112,10 @@ public class BatailleTest {
 			assertSame(t, TentTypes.byId(id), "the props' lookup finds it");
 			BatailleTypes.Name n = BatailleTypes.nameOf(t);
 			assertNotNull(n, id);
-			assertEquals(KEYS.indexOf(n.key()) >= 20, n.element(), id + " decoration or modular element");
+			assertEquals(KEYS.indexOf(n.key()) % 30 >= 20, n.element(), id + " decoration or modular element");
+			assertEquals(KEYS.indexOf(n.key()) / 30 + 1, n.series(), id + " its series");
+			assertEquals(KEYS.indexOf(n.key()) % 30 + 1, n.number(), id + " its number on the sheet");
+			assertEquals(i < 90 ? 1 : 2, n.series(), id + " series 1's ninety first");
 			assertSame(t, BatailleTypes.get(n.key(), n.colored() ? BatailleTypes.colorOf(t) : BatailleTypes.Color.BLEU));
 			assertNull(NecroTypes.variantOf(t), "no necromantic variant");
 			assertNull(NecroTypes.look(t), "no necromantic variant: no only_<variant> bone hidden");
@@ -103,15 +127,26 @@ public class BatailleTest {
 			assertEquals(COLORED.contains(KEYS.get(k)), BatailleTypes.NAMES.get(k).colored(), KEYS.get(k));
 			assertEquals(COLORED.contains(KEYS.get(k)) ? 6 : 1, BatailleTypes.ofKey(KEYS.get(k)).size(), KEYS.get(k));
 		}
-		assertEquals(30, BatailleTypes.firstLooks().size());
+		assertEquals(60, BatailleTypes.firstLooks().size());
+		assertEquals(30, BatailleTypes.firstLooks(1).size());
+		assertEquals(30, BatailleTypes.firstLooks(2).size());
 		assertEquals("bataille_tente_dechiree_rouge", BatailleTypes.firstLooks().get(3).id());
 		assertEquals("bataille_tour_guet", BatailleTypes.firstLooks().get(6).id());
+		assertEquals("bataille_trebuchet_rouge", BatailleTypes.firstLooks(2).get(0).id());
+		assertEquals("bataille_baliste", BatailleTypes.firstLooks(2).get(3).id());
+		assertEquals("bataille_pieu_defense", BatailleTypes.firstLooks(2).get(29).id());
+		assertEquals(BatailleTypes.firstLooks().subList(30, 60), BatailleTypes.firstLooks(2));
+		// series 1's ids, the 1.39.0 ones, keep their place: the 90th is its last element, the 91st series 2's trebuchet
+		assertEquals("bataille_charrette_detruite_rouge", BatailleTypes.ALL.get(0).id());
+		assertEquals("bataille_caisses_detruites", BatailleTypes.ALL.get(89).id());
+		assertEquals("bataille_trebuchet_rouge", BatailleTypes.ALL.get(90).id());
+		assertEquals("bataille_pieu_defense", BatailleTypes.ALL.get(194).id());
 		for (TentType t : TentTypes.PROPS) {
 			assertFalse(t.isBataille(), t.id());
 		}
 		// registered after the wrecks, last
 		int start = TentTypes.PROPS.size() + NecroTypes.COUNT + JungleTypes.COUNT + WreckTypes.COUNT;
-		assertEquals(start + 90, TentTypes.REGISTERED.size());
+		assertEquals(start + 195, TentTypes.REGISTERED.size());
 		assertEquals(TentTypes.BATAILLE, TentTypes.REGISTERED.subList(start, TentTypes.REGISTERED.size()));
 		// the jungle's overturned cart keeps its short name; the battlefield's has its prefix
 		assertSame(JungleTypes.get("charrette_renversee"), TentTypes.byId("charrette_renversee"));
@@ -176,8 +211,19 @@ public class BatailleTest {
 		String b = "charrette_detruite charrette_renversee engin_siege roue_cassee caisses_detruites";
 		String c = "ruine_batiment entree_ruine mur_effondre stock_ravitaillement ratelier_armes tas_gravats";
 		String d = "feu_camp tombe_soldat fosse_commune epave_feu poutre_carbonisee bouclier epee_plantee casque";
+		// series 2 (1.40.0)
+		List<String> f = List.of("trebuchet", "trebuchet_endommage", "trebuchet_construction", "grand_boulet", "bobine_corde", "contrepoids");
+		List<String> g2 = List.of("baliste", "belier", "roue_engin", "fleche_baliste", "poutre_renforcee");
+		List<String> h = List.of("tour_roulante", "tour_mobile", "echelle_militaire");
+		List<String> i2 = List.of("grand_camp", "tente_officier", "tente_arsenal");
+		List<String> j = List.of("forge_campagne", "atelier_reparation", "campement_avance");
+		List<String> k2 = List.of("stock_projectiles", "obstacles_siege", "palissade_camp", "drapeau_victoire", "tas_boulets", "panneau_palissade",
+				"pieu_defense");
+		List<String> l = List.of("echafaudage_ruine", "mur_siege", "porte_forteresse");
 		for (BatailleTypes.Name n : BatailleTypes.NAMES) {
-			char g = a.contains(n.key()) ? 'a' : b.contains(n.key()) ? 'b' : c.contains(n.key()) ? 'c' : d.contains(n.key()) ? 'd' : 'e';
+			char g = n.series() == 2 ? (f.contains(n.key()) ? 'f' : g2.contains(n.key()) ? 'g' : h.contains(n.key()) ? 'h' : i2.contains(n.key()) ? 'i'
+					: j.contains(n.key()) ? 'j' : k2.contains(n.key()) ? 'k' : l.contains(n.key()) ? 'l' : '?')
+					: a.contains(n.key()) ? 'a' : b.contains(n.key()) ? 'b' : c.contains(n.key()) ? 'c' : d.contains(n.key()) ? 'd' : 'e';
 			assertEquals(g, n.group(), n.key());
 			assertEquals("models/entity/bataille_" + n.key() + ".bbmodel", n.model());
 			for (BatailleTypes.Color col : BatailleTypes.COLORS) {
@@ -194,6 +240,21 @@ public class BatailleTest {
 		assertEquals("s", BatailleTypes.get("piquets_brises").agreement(), "posés");
 		assertEquals("", BatailleTypes.get("caisses_detruites").agreement(), "le petit tas : posé");
 		assertEquals("e", BatailleTypes.get("epee_plantee").agreement(), "posée");
+		// series 2
+		assertEquals("", BatailleTypes.get("trebuchet").agreement(), "le trébuchet : posé");
+		assertEquals("e", BatailleTypes.get("baliste").agreement(), "posée");
+		assertEquals("e", BatailleTypes.get("tour_mobile").agreement(), "posée");
+		assertEquals("s", BatailleTypes.get("obstacles_siege").agreement(), "posés");
+		assertEquals("e", BatailleTypes.get("echelle_militaire").agreement(), "posée");
+		assertEquals("", BatailleTypes.get("contrepoids").agreement(), "posé");
+		assertEquals(7.0, BatailleTypes.name("trebuchet").height(), "never made smaller");
+		assertEquals(7.0, BatailleTypes.name("tour_mobile").height());
+		assertEquals(13, BatailleTypes.name("forge_campagne").light());
+		assertTrue(BatailleTypes.FIRES.containsAll(Set.of("forge_campagne", "campement_avance")));
+		assertEquals(Set.of("trebuchet", "baliste", "belier", "tour_roulante", "tour_mobile"), BatailleTypes.ANIMATIONS.keySet());
+		for (String key : BatailleTypes.ANIMATIONS.keySet()) {
+			assertEquals(2, BatailleTypes.name(key).series(), key);
+		}
 		assertTrue(BatailleTypes.FIRES.containsAll(Set.of("feu_camp", "epave_feu")));
 		assertEquals(Set.of("charrette_detruite", "charrette_renversee", "engin_siege"), BatailleTypes.CART_SMOKE);
 		for (String k : BatailleTypes.FIRES) {
@@ -244,6 +305,16 @@ public class BatailleTest {
 			if (n.colored()) {
 				assertTrue(root.has("variant") && col.suffix().equals(root.get("variant").getAsString()), t.id() + " \"variant\": its colour");
 			}
+			// 1.40.0: the events of its triggered animations, when it declares any
+			if (root.has("anims")) {
+				assertEquals(root.getAsJsonObject("anims").size(), BatailleTypes.anims(t).size(), t.id() + " every animation of \"anims\" read");
+				for (var e : root.getAsJsonObject("anims").entrySet()) {
+					int declared = e.getValue().getAsJsonObject().has("events") ? e.getValue().getAsJsonObject().getAsJsonArray("events").size() : 0;
+					assertEquals(declared, BatailleTypes.anims(t).get(e.getKey()).events().size(), t.id() + " " + e.getKey() + ": every event valid");
+				}
+			} else {
+				assertTrue(BatailleTypes.anims(t).isEmpty(), t.id());
+			}
 			TentType.Box e = t.extent();
 			assertTrue(e.y0() >= -0.01 && e.y0() <= 0.01, t.id() + " on the ground " + e);
 			assertTrue(e.width() <= 12 && e.depth() <= 12 && e.height() <= 10, t.id() + " a decoration, not a building " + e);
@@ -252,7 +323,7 @@ public class BatailleTest {
 						&& box.y0() >= -0.01 && box.y1() <= e.y1() + 0.05, t.id() + " no invisible wall: inside the extent " + box);
 			}
 		}
-		assertEquals(90 - present, missing.size(), "every missing one listed once: " + missing);
+		assertEquals(195 - present, missing.size(), "every missing one listed once: " + missing);
 		// what is not a battlefield object is never refused this way
 		assertNull(BatailleTypes.unavailableMessage(TentTypes.ADVENTURER));
 		assertFalse(BatailleTypes.available(TentTypes.ADVENTURER));
@@ -268,7 +339,7 @@ public class BatailleTest {
 		while (m.find()) {
 			rows.add(new String[] {m.group(1), unquote(m.group(2)), unquote(m.group(3)), m.group(4)});
 		}
-		assertEquals(30, rows.size(), "the writer lists the thirty");
+		assertEquals(60, rows.size(), "the writer lists the sixty");
 		for (int i = 0; i < rows.size(); i++) {
 			BatailleTypes.Name n = BatailleTypes.NAMES.get(i);
 			assertEquals(n.key(), rows.get(i)[0], "same order " + i);
@@ -292,6 +363,10 @@ public class BatailleTest {
 		assertEquals("Tente de campagne déchirée (rouge sombre)", fr.get("block.medievalships.bataille_tente_dechiree_rouge").getAsString());
 		assertEquals("Torn Field Tent (Dark Red)", en.get("block.medievalships.bataille_tente_dechiree_rouge").getAsString());
 		assertEquals("Tour de guet effondrée", fr.get("block.medievalships.bataille_tour_guet").getAsString());
+		assertEquals("Trébuchet opérationnel (bleu sombre)", fr.get("block.medievalships.bataille_trebuchet_bleu").getAsString());
+		assertEquals("Operational Trebuchet (Dark Blue)", en.get("block.medievalships.bataille_trebuchet_bleu").getAsString());
+		assertEquals("Tente d'officier (blanc sale)", fr.get("block.medievalships.bataille_tente_officier_blanc").getAsString());
+		assertEquals("Military Ladder", en.get("block.medievalships.bataille_echelle_militaire").getAsString());
 		Set<String> dragon = tag("dragon_immune"), wither = tag("wither_immune");
 		for (TentType t : BatailleTypes.ALL) {
 			String key = "block.medievalships." + t.id();
@@ -361,6 +436,7 @@ public class BatailleTest {
 		assertEquals(NecroSettings.DEFAULT_RENDER, s.bataille.renderDistance);
 		assertTrue(s.bataille.particles && s.bataille.sounds && s.bataille.animation);
 		assertFalse(s.bataille.cartSmoke, "the burnt carts' smoke is off by default");
+		assertTrue(s.bataille.siegeAnimations && s.bataille.siegeSounds, "1.40.0: the siege engines' animations and their sounds on by default");
 		assertEquals(1.0, s.bataille.particleChance);
 		s.bataille.effectsDistance = 500;
 		s.bataille.particleChance = 9;
@@ -382,12 +458,17 @@ public class BatailleTest {
 		assertFalse(read.jungle.particles);
 		assertTrue(read.bataille.particles, "the battlefield's settings are its own");
 		assertTrue(read.bataille.cartSmoke && !read.bataille.animation && !read.bataille.sounds);
+		assertTrue(read.bataille.siegeAnimations && read.bataille.siegeSounds, "absent: the defaults");
+		ServerSettings off = new com.google.gson.Gson().fromJson("{\"bataille\": {\"siegeAnimations\": false, \"siegeSounds\": false}}", ServerSettings.class);
+		off.sanitize();
+		assertFalse(off.bataille.siegeAnimations || off.bataille.siegeSounds);
 		assertEquals(0.5, read.bataille.particleChance);
 		assertEquals(16.0, read.bataille.effectsDistance);
 		// the sample config shows the section
 		JsonObject sample = json(Path.of("config/medievalships.json")).getAsJsonObject("server").getAsJsonObject("bataille");
 		assertNotNull(sample, "config/medievalships.json shows the bataille section");
-		for (String key : new String[] {"particles", "sounds", "animation", "particleChance", "cartSmoke", "renderDistance", "effectsDistance"}) {
+		for (String key : new String[] {"particles", "sounds", "animation", "particleChance", "cartSmoke", "renderDistance", "effectsDistance",
+				"siegeAnimations", "siegeSounds"}) {
 			assertTrue(sample.has(key), "sample " + key);
 		}
 		assertFalse(sample.get("cartSmoke").getAsBoolean());
@@ -395,7 +476,7 @@ public class BatailleTest {
 
 	@Test
 	void modelsFollowTheBoneContractWhenPresent() throws Exception {
-		Pattern fx = Pattern.compile("^fx_(rise|smoke|drip|spore|soul|mist|bubble|flame|leaf|insect|glint|ember|blacksmoke|steam|cartsmoke)(_\\w+)?$");
+		Pattern fx = Pattern.compile("^fx_(rise|smoke|drip|spore|soul|mist|bubble|flame|leaf|insect|glint|ember|blacksmoke|steam|cartsmoke|spark|impact)(_\\w+)?$");
 		for (BatailleTypes.Name n : BatailleTypes.NAMES) {
 			Path file = ASSETS.resolve(n.model());
 			if (!Files.exists(file)) {
@@ -404,6 +485,27 @@ public class BatailleTest {
 			BbModel m;
 			try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
 				m = new BbModel(r);
+			}
+			// 1.40.0: the siege engines' animations, with the names and modes of the brief; the server reads the same list
+			List<SiegeAnimation.Clip> clips;
+			try (Reader r = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+				clips = SiegeAnimation.readClips(r);
+			}
+			assertEquals(m.animations.size(), clips.size(), n.key() + " the server sees the client's animations");
+			for (SiegeAnimation.Clip c : clips) {
+				BbModel.Animation a = m.animations.get(c.name());
+				assertNotNull(a, n.key() + " " + c.name());
+				assertEquals(a.length, c.length(), 1e-4, n.key() + " " + c.name());
+				assertEquals(a.loop.name(), c.loop().name(), n.key() + " " + c.name());
+			}
+			List<String> expected = BatailleTypes.ANIMATIONS.getOrDefault(n.key(), List.of());
+			for (String name : expected) {
+				SiegeAnimation.Clip c = SiegeAnimation.find(clips, name);
+				assertNotNull(c, n.key() + ": the animation " + name + " of the brief (" + SiegeAnimation.names(clips) + ")");
+				SiegeAnimation.Loop mode = name.equals("roues") ? SiegeAnimation.Loop.LOOP : name.equals("frappe") ? SiegeAnimation.Loop.ONCE
+						: SiegeAnimation.Loop.HOLD;
+				assertEquals(mode, c.loop(), n.key() + " " + name + ": its mode");
+				assertTrue(c.length() > 0.2 && c.length() <= 10, n.key() + " " + name + ": its length " + c.length());
 			}
 			assertTrue(m.quadCount() > 0, n.key() + " has faces");
 			for (BbModel.Bone b : m.bones) {
@@ -414,6 +516,191 @@ public class BatailleTest {
 					assertTrue(NecroAnimation.flipIndex(b.name) >= 0, n.key() + ": a frame of the contract: " + b.name);
 				}
 				assertNull(NecroTypes.onlyVariant(b.name), n.key() + ": no necromantic variant on the battlefield: " + b.name);
+			}
+			// the descriptors' events name animations of the model and marks it has
+			for (BatailleTypes.Color col : n.colored() ? BatailleTypes.COLORS : List.of(BatailleTypes.Color.ROUGE)) {
+				Path desc = ASSETS.resolve("bataille/" + n.id(col) + ".json");
+				if (!Files.exists(desc)) {
+					continue;
+				}
+				for (var e : SiegeAnimation.readSpecs(json(desc)).entrySet()) {
+					assertNotNull(m.animations.get(e.getKey()), n.id(col) + ": \"anims\" names an animation of the model: " + e.getKey());
+					for (SiegeAnimation.Event ev : e.getValue().events()) {
+						assertTrue(ev.point() == null || m.hasBone(ev.point()), n.id(col) + " " + e.getKey() + ": the point " + ev.point() + " is a bone");
+						assertTrue(ev.time() <= m.animations.get(e.getKey()).length + 1e-3, n.id(col) + " " + e.getKey() + ": event within the animation");
+					}
+				}
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ 1.40.0: the triggered animations
+
+	@Test
+	void triggeredAnimationTiming() {
+		// a hold animation keeps its last pose, a once one goes back to rest, a looping one (or boucle) wraps round
+		assertEquals(1.0, SiegeAnimation.sampleTime(SiegeAnimation.Loop.HOLD, 3.5, 1.0, false), 1e-9);
+		assertEquals(3.5, SiegeAnimation.sampleTime(SiegeAnimation.Loop.HOLD, 3.5, 99, false), 1e-9);
+		assertEquals(0.5, SiegeAnimation.sampleTime(SiegeAnimation.Loop.HOLD, 3.5, 4.0, true), 1e-9, "boucle: wraps round");
+		assertEquals(2.0, SiegeAnimation.sampleTime(SiegeAnimation.Loop.ONCE, 2.2, 2.0, false), 1e-9);
+		assertTrue(Double.isNaN(SiegeAnimation.sampleTime(SiegeAnimation.Loop.ONCE, 2.2, 2.3, false)), "over: rest");
+		assertEquals(0.1, SiegeAnimation.sampleTime(SiegeAnimation.Loop.ONCE, 2.2, 2.3, true), 1e-9, "frappe en boucle");
+		assertEquals(1.0, SiegeAnimation.sampleTime(SiegeAnimation.Loop.LOOP, 2.0, 5.0, false), 1e-9);
+		assertEquals(0.0, SiegeAnimation.sampleTime(SiegeAnimation.Loop.LOOP, 2.0, -1, false), 1e-9, "a client a little behind: the start");
+		assertEquals(0.0, SiegeAnimation.sampleTime(SiegeAnimation.Loop.LOOP, 0, 3, false), 1e-9, "no length: its first pose");
+		// the still pose far away: the last pose of a hold one, else rest
+		assertEquals(4.0, SiegeAnimation.frozenTime(SiegeAnimation.Loop.HOLD, 4.0, false), 1e-9);
+		assertTrue(Double.isNaN(SiegeAnimation.frozenTime(SiegeAnimation.Loop.HOLD, 4.0, true)));
+		assertTrue(Double.isNaN(SiegeAnimation.frozenTime(SiegeAnimation.Loop.LOOP, 2.0, false)));
+		assertTrue(Double.isNaN(SiegeAnimation.frozenTime(SiegeAnimation.Loop.ONCE, 2.2, false)));
+		assertTrue(SiegeAnimation.finished(SiegeAnimation.Loop.HOLD, 3.5, 3.5, false));
+		assertFalse(SiegeAnimation.finished(SiegeAnimation.Loop.HOLD, 3.5, 3.4, false));
+		assertFalse(SiegeAnimation.finished(SiegeAnimation.Loop.LOOP, 2, 100, false));
+		assertFalse(SiegeAnimation.finished(SiegeAnimation.Loop.ONCE, 2, 100, true));
+		assertEquals(1.5, SiegeAnimation.elapsed(130, 100), 1e-9);
+		assertEquals(0.0, SiegeAnimation.elapsed(90, 100), 1e-9);
+		assertSame(SiegeAnimation.Loop.HOLD, SiegeAnimation.Loop.of("hold"));
+		assertSame(SiegeAnimation.Loop.LOOP, SiegeAnimation.Loop.of("LOOP"));
+		assertSame(SiegeAnimation.Loop.ONCE, SiegeAnimation.Loop.of(null));
+		assertTrue(SiegeAnimation.validName("passerelle_ouvre"));
+		assertFalse(SiegeAnimation.validName("stop"), "stop is the command's word");
+		assertFalse(SiegeAnimation.validName("tir rapide"));
+		assertFalse(SiegeAnimation.validName(""));
+	}
+
+	@Test
+	void triggeredAnimationEvents() {
+		JsonObject desc = JsonParser.parseString("{\"anims\": {\"tir\": {\"length\": 3.5, \"events\": [[0.35, \"release\"], [0.0, \"creak\"],"
+				+ " [3.3, \"impact\", \"fx_impact_0\"], [1.0, \"explosion\"], [\"x\", \"creak\"], 5, [-1, \"dust\"]]},"
+				+ " \"roues\": {\"length\": 2, \"events\": [[0.0, \"wheel\"], [1.0, \"WHEEL\"], [2.0, \"chain\"]]}, \"vide\": {}, \"faux\": 3}}")
+				.getAsJsonObject();
+		var specs = SiegeAnimation.readSpecs(desc);
+		assertEquals(List.of("tir", "roues", "vide"), new ArrayList<>(specs.keySet()), "the malformed animation skipped");
+		SiegeAnimation.Spec tir = specs.get("tir");
+		assertEquals(3.5, tir.length(), 1e-9);
+		assertEquals(3, tir.events().size(), "unknown types, non-numbers and negative times skipped");
+		assertEquals("creak", tir.events().get(0).type(), "sorted by time");
+		assertEquals("fx_impact_0", tir.events().get(2).point());
+		assertNull(tir.events().get(0).point());
+		assertTrue(specs.get("vide").events().isEmpty());
+		assertTrue(SiegeAnimation.readSpecs(new JsonObject()).isEmpty());
+		assertTrue(SiegeAnimation.readSpecs(null).isEmpty());
+		// played once: each event once, never after the end, the start included from just before 0
+		List<String> got = new ArrayList<>();
+		SiegeAnimation.eventsBetween(tir, 3.5, false, -1e-3, 0.4, e -> got.add(e.type()));
+		assertEquals(List.of("creak", "release"), got);
+		got.clear();
+		SiegeAnimation.eventsBetween(tir, 3.5, false, 0.4, 0.4, e -> got.add(e.type()));
+		assertTrue(got.isEmpty(), "nothing between a moment and itself");
+		SiegeAnimation.eventsBetween(tir, 3.5, false, 0.4, 100, e -> got.add(e.type()));
+		assertEquals(List.of("impact"), got);
+		got.clear();
+		SiegeAnimation.eventsBetween(tir, 3.5, false, 3.4, 100, e -> got.add(e.type()));
+		assertTrue(got.isEmpty(), "a hold animation over: nothing more");
+		// looping: once per cycle; an event at the very end comes at the next start
+		SiegeAnimation.Spec roues = specs.get("roues");
+		got.clear();
+		SiegeAnimation.eventsBetween(roues, 2, true, -1e-3, 4.5, e -> got.add(e.type()));
+		assertEquals(List.of("wheel", "chain", "wheel", "wheel", "chain", "wheel", "wheel", "chain"), got);
+		got.clear();
+		SiegeAnimation.eventsBetween(roues, 2, true, 1000.5, 1001.5, e -> got.add(e.type()));
+		assertEquals(List.of("wheel"), got, "the cycle under way");
+		got.clear();
+		SiegeAnimation.eventsBetween(roues, 2, true, 0, 1000, e -> got.add(e.type()));
+		assertTrue(got.size() <= 4 * 3, "a client back after a long while: at most the last cycles (" + got.size() + ")");
+		// a once animation started with boucle loops its events too
+		got.clear();
+		SiegeAnimation.eventsBetween(tir, 3.5, true, 3.4, 6.9, e -> got.add(e.type()));
+		assertEquals(List.of("creak", "release", "impact"), got);
+		assertEquals(List.of("creak", "release", "twang", "whoosh", "impact", "dust", "wheel", "chain"), SiegeAnimation.EVENT_TYPES);
+	}
+
+	@Test
+	void clipsReadLikeTheModel() throws Exception {
+		Path galley = ASSETS.resolve("models/entity/galley.bbmodel");
+		List<SiegeAnimation.Clip> clips;
+		try (Reader r = Files.newBufferedReader(galley, StandardCharsets.UTF_8)) {
+			clips = SiegeAnimation.readClips(r);
+		}
+		BbModel m;
+		try (Reader r = Files.newBufferedReader(galley, StandardCharsets.UTF_8)) {
+			m = new BbModel(r);
+		}
+		assertFalse(clips.isEmpty(), "the galley has animations");
+		assertEquals(m.animations.size(), clips.size());
+		for (SiegeAnimation.Clip c : clips) {
+			assertEquals(m.animations.get(c.name()).loop.name(), c.loop().name(), c.name());
+			assertEquals(m.animations.get(c.name()).length, c.length(), 1e-4, c.name());
+		}
+		assertTrue(SiegeAnimation.readClips(new java.io.StringReader("pas du json")).isEmpty());
+		assertTrue(SiegeAnimation.readClips(new java.io.StringReader("{\"elements\": []}")).isEmpty());
+		assertEquals("aucune", SiegeAnimation.names(List.of()));
+		// an object whose model is not there has none; what is not a battlefield object neither, and is refused in French
+		for (TentType t : BatailleTypes.ALL) {
+			if (!BatailleTypes.available(t)) {
+				assertTrue(BatailleTypes.clips(t).isEmpty(), t.id());
+				assertNotNull(BatailleTypes.animationProblem(t, "tir"), t.id());
+			}
+		}
+		assertTrue(BatailleTypes.clips(TentTypes.ADVENTURER).isEmpty());
+		assertEquals("Ce n'est pas une décoration de champ de bataille.", BatailleTypes.animationProblem(TentTypes.ADVENTURER, "tir"));
+		TentType wall = BatailleTypes.get("mur_effondre");
+		if (BatailleTypes.available(wall) && BatailleTypes.clips(wall).isEmpty()) {
+			assertEquals("« Mur effondré » n'a aucune animation.", BatailleTypes.animationProblem(wall, "tir"));
+		}
+		for (String key : BatailleTypes.ANIMATIONS.keySet()) {
+			TentType engine = BatailleTypes.get(key);
+			if (BatailleTypes.available(engine) && !BatailleTypes.clips(engine).isEmpty()) {
+				String msg = BatailleTypes.animationProblem(engine, "inconnue");
+				assertTrue(msg.contains("n'a pas d'animation « inconnue »") && msg.contains(BatailleTypes.ANIMATIONS.get(key).get(0)), msg);
+				assertNull(BatailleTypes.animationProblem(engine, BatailleTypes.ANIMATIONS.get(key).get(0)));
+			}
+		}
+	}
+
+	/** The procedural bones a keyframed bone carries follow its pose: moved at rest by the parents' delta, as the full render. */
+	@Test
+	void procedureBonesFollowTheirKeyframedParents() {
+		String model = "{\"resolution\": {\"width\": 16, \"height\": 16}, \"elements\": [{\"uuid\": \"c1\", \"name\": \"flag\","
+				+ " \"from\": [-1, 16, -1], \"to\": [1, 24, 0], \"origin\": [0, 0, 0], \"faces\": {\"north\": {\"uv\": [0, 0, 2, 8],"
+				+ " \"texture\": 0}, \"south\": {\"uv\": [0, 0, 2, 8], \"texture\": 0}}}], \"outliner\": [{\"name\": \"bras\", \"uuid\": \"b1\","
+				+ " \"origin\": [0, 4, 0], \"rotation\": [0, 15, 0], \"children\": [{\"name\": \"wave_1\", \"uuid\": \"b2\", \"origin\": [0, 16, 0],"
+				+ " \"children\": [\"c1\"]}]}], \"animations\": [{\"name\": \"tir\", \"loop\": \"hold\", \"length\": 1, \"animators\": {\"b1\":"
+				+ " {\"name\": \"bras\", \"type\": \"bone\", \"keyframes\": [{\"channel\": \"rotation\", \"time\": 0, \"data_points\": [{\"x\": 0,"
+				+ " \"y\": 0, \"z\": 0}]}, {\"channel\": \"rotation\", \"time\": 1, \"data_points\": [{\"x\": -70, \"y\": 10, \"z\": 20}]},"
+				+ " {\"channel\": \"position\", \"time\": 1, \"data_points\": [{\"x\": 3, \"y\": 5, \"z\": -2}]}]}}}]}";
+		BbModel m = new BbModel(new java.io.StringReader(model));
+		BbModel.Bone wave = m.bonesByName.get("wave_1");
+		assertTrue(wave.isAnimated(), "carried by the animated arm");
+		assertTrue(m.animations.get("tir").animatesAny("bras") && !m.animations.get("tir").animatesAny("projectile"));
+		BbModel.Pose rest = m.newPose();
+		float[] none = m.parentDelta(rest, wave);
+		assertNotNull(none);
+		float[] identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+		for (int i = 0; i < 12; i++) {
+			assertEquals(identity[i], none[i], 1e-4, "at rest: no delta, " + i);
+		}
+		assertNull(m.parentDelta(rest, m.bonesByName.get("bras")), "a root has no parent to follow");
+		BbModel.Pose pose = m.newPose();
+		m.apply(pose, "tir", 1f, 1f);
+		float[] d = m.parentDelta(pose, wave);
+		List<float[]> full = new ArrayList<>(), part = new ArrayList<>();
+		m.render(pose, (p, uv, n, glow) -> full.add(p.clone()));
+		m.renderPart(pose, wave, (p, uv, n, glow) -> part.add(p.clone()));
+		assertEquals(full.size(), part.size());
+		assertEquals(2, full.size());
+		// the renderer's conversion of the delta (Blockbench pixels) into model-local blocks: x = -bbX/16, y = bbY/16, z = -bbZ/16
+		float[] sign = {-1, 1, -1};
+		for (int q = 0; q < full.size(); q++) {
+			for (int k = 0; k < 4; k++) {
+				float[] v = {part.get(q)[k * 3], part.get(q)[k * 3 + 1], part.get(q)[k * 3 + 2]};
+				for (int i = 0; i < 3; i++) {
+					float out = sign[i] * d[i * 4 + 3] / 16f;
+					for (int j = 0; j < 3; j++) {
+						out += sign[i] * sign[j] * d[i * 4 + j] * v[j];
+					}
+					assertEquals(full.get(q)[k * 3 + i], out, 1e-4, "quad " + q + " corner " + k + " axis " + i);
+				}
 			}
 		}
 	}

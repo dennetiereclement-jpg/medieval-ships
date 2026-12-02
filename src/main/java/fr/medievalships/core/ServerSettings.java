@@ -86,8 +86,9 @@ public final class ServerSettings {
 	/**
 	 * The battlefield decorations (1.39.0, client drawing and effects): {@code "bataille": {"renderDistance": 64.0,
 	 * "detailDistance": 24.0, "animationDistance": 32.0, "effectsDistance": 24.0, "particles": true, "sounds": true,
-	 * "animation": true, "particleChance": 1.0, "cartSmoke": false}} ({@link BatailleSettings}), read by each client from its
-	 * own file.
+	 * "animation": true, "particleChance": 1.0, "cartSmoke": false, "siegeAnimations": true, "siegeSounds": true}}
+	 * ({@link BatailleSettings}; 1.40.0: the last two, the siege engines' triggered animations and their sounds), read by
+	 * each client from its own file.
 	 */
 	public BatailleSettings bataille = new BatailleSettings();
 
