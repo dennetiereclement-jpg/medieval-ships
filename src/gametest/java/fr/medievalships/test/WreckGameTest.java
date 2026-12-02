@@ -61,11 +61,11 @@ public final class WreckGameTest {
 	/** Away from every other scenario (the liquids at 12200, the vegetation at 15600). */
 	private static final int X = 13300, Z = 0;
 	private static final int GROUND = -60, Y = GROUND + 1;
-	/** The seven galleons in a row along x, 24 blocks apart (each 21 wide, 49 long towards -z), then the airships 22 apart. */
-	private static final int GALLEON_STEP = 24, AIRSHIP_STEP = 22, AIRSHIP_Z = Z + 40;
+	/** The seven galleons in a row along x, 36 blocks apart (each 21 wide, 49 long towards -z), then the airships 30 apart. */
+	private static final int GALLEON_STEP = 36, AIRSHIP_STEP = 30, AIRSHIP_Z = Z + 40;
 	/** The water: a deep glass pool (the sunken galleon) and a shallow basin (the classic airship half in the water). */
-	private static final int POOL_X = X + 200, BASIN_X = X + 240;
-	private static final BlockPos RESTART = new BlockPos(X + 320, Y, Z);
+	private static final int POOL_X = X + 290, BASIN_X = X + 330;
+	private static final BlockPos RESTART = new BlockPos(X + 420, Y, Z);
 
 	private WreckGameTest() {
 	}
@@ -167,14 +167,23 @@ public final class WreckGameTest {
 
 	public static void run(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world,
 			BiConsumer<Boolean, String> check, Consumer<String> log, Consumer<String> shot) {
+		run(context, server, world, check, log, shot, true);
+	}
+
+	/**
+	 * The scenario; {@code allShots} false (the dedicated server of the whole run, to keep it within its time) leaves out the
+	 * 28 close screenshots of the variants by day and at night, every check stays.
+	 */
+	public static void run(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world,
+			BiConsumer<Boolean, String> check, Consumer<String> log, Consumer<String> shot, boolean allShots) {
 		server.runCommand("ride @p dismount");
 		server.runCommand("gamemode creative @a");
 		server.runCommand("time set 6000");
 		server.runCommand("effect clear @a");
 		tp(server, X + 80, Y + 30, Z + 30, 180, 40);
-		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", X - 16, Z - 56, X + 280, AIRSHIP_Z + 8));
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", X - 24, Z - 56, X + 250, AIRSHIP_Z + 8));
 		context.waitTicks(40);
-		platform(context, server, X - 14, Z - 52, X + 6 * GALLEON_STEP + 14, AIRSHIP_Z + 6, 24);
+		platform(context, server, X - 24, Z - 52, X + 6 * GALLEON_STEP + 14, AIRSHIP_Z + 6, 24);
 		server.runCommand("kill @e[type=minecraft:item]");
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
 
@@ -258,21 +267,27 @@ public final class WreckGameTest {
 			placed += ok ? 1 : 0;
 		}
 		check.accept(placed == 14, "epaves: the seven wrecks of each pilot are placed (" + placed + ")");
-		world.waitForChunksRender();
-		context.waitTicks(20);
-		String unknown = context.computeOnClient((MinecraftClient c) -> {
-			StringBuilder sb = new StringBuilder();
-			for (int i = 0; i < 7; i++) {
-				for (BlockPos a : new BlockPos[] {galleonSlot(i), airshipSlot(i)}) {
-					boolean be = c.world != null && c.world.getBlockEntity(a) instanceof WreckBlockEntity;
-					boolean col = c.world != null && TentCollisions.at(c.world, a) != null;
+		// the test client loads only a few chunks round the player: each pair of wrecks is checked from near it
+		StringBuilder unknownSb = new StringBuilder();
+		for (int i = 0; i < 7; i++) {
+			BlockPos g = galleonSlot(i), a = airshipSlot(i);
+			server.runCommand("gamemode spectator @a");
+			tp(server, (g.getX() + a.getX()) / 2.0, Y + 20, Z + 20, 180, 60);
+			context.waitTicks(25);
+			unknownSb.append(context.computeOnClient((MinecraftClient c) -> {
+				StringBuilder sb = new StringBuilder();
+				for (BlockPos b : new BlockPos[] {g, a}) {
+					boolean be = c.world != null && c.world.getBlockEntity(b) instanceof WreckBlockEntity;
+					boolean col = c.world != null && TentCollisions.at(c.world, b) != null;
 					if (!be || !col) {
-						sb.append(a.toShortString()).append(be ? "" : " (no block entity)").append(col ? "" : " (no collisions)").append("; ");
+						sb.append(b.toShortString()).append(be ? "" : " (no block entity)").append(col ? "" : " (no collisions)").append("; ");
 					}
 				}
-			}
-			return sb.toString();
-		});
+				return sb.toString();
+			}));
+		}
+		server.runCommand("gamemode creative @a");
+		String unknown = unknownSb.toString();
 		check.accept(unknown.isEmpty(), "epaves: the fourteen are known to the client (block entities, collisions predicted)" + (unknown.isEmpty() ? ""
 				: ": missing " + unknown));
 
@@ -289,6 +304,31 @@ public final class WreckGameTest {
 		check.accept(models && (int) made[0] >= 2, "epaves: the wreck models of the two pilots are made on the client (" + made[0] + ")");
 		check.accept((int) made[1] >= 14, "epaves: the variant textures are computed on the client (" + made[1] + " dynamic textures)");
 		check.accept(drawn > 0, "epaves: the wrecks are drawn (" + drawn + " wreck frames in 1 s)");
+
+		// ---- the placement preview: holding a wreck's item and aiming at free ground, a fitting ghost; a missing one, refused
+		{
+			server.runCommand("gamemode creative @a");
+			BlockPos free = new BlockPos(X + 3 * GALLEON_STEP, Y, Z + 9);
+			server.runCommand("item replace entity @p weapon.mainhand with medievalships:" + airships.get(2).id());
+			look(server, free.getX() + 0.5, Y + 1.62, free.getZ() + 3.5, free.getX() + 0.5, Y - 0.001, free.getZ() + 0.5);
+			context.waitTicks(15);
+			Object[] pv = context.computeOnClient((MinecraftClient c) -> {
+				fr.medievalships.client.WreckPreview.State st = fr.medievalships.client.WreckPreview.current();
+				return new Object[] {st != null, st != null && st.problem() == null, st == null ? "" : st.pos().toShortString()};
+			});
+			TentType warship = WreckTypes.get("warship", WreckTypes.Variant.CLASSIQUE);
+			server.runCommand("item replace entity @p weapon.mainhand with medievalships:" + warship.id());
+			context.waitTicks(15);
+			Object[] pm = context.computeOnClient((MinecraftClient c) -> {
+				fr.medievalships.client.WreckPreview.State st = fr.medievalships.client.WreckPreview.current();
+				return new Object[] {st != null, st != null && st.problem() != null};
+			});
+			server.runCommand("item replace entity @p weapon.mainhand with minecraft:air");
+			check.accept(Boolean.TRUE.equals(pv[0]) && Boolean.TRUE.equals(pv[1]),
+					"epaves: holding a wreck's item, the placement preview shows where it fits (" + pv[2] + ")");
+			check.accept(WreckTypes.available(warship) || Boolean.TRUE.equals(pm[0]) && Boolean.TRUE.equals(pm[1]),
+					"epaves: the preview of a wreck not generated yet says it cannot be placed");
+		}
 
 		// ---- walking on the listing deck of the classic galleon (survival player)
 		TentType gal = galleons.get(0);
@@ -487,17 +527,17 @@ public final class WreckGameTest {
 		// ---- screenshots: the seven variants of each pilot, close, by day and at night; then the rows whole
 		server.runCommand("gamemode spectator @a");
 		String[] names = {"classique", "sous_marine", "jungle", "maudite_sang", "maudite_impie", "maudite_necrotique", "maudite_spectral"};
-		for (int night = 0; night < 2; night++) {
+		for (int night = 0; night < (allShots ? 2 : 0); night++) {
 			server.runCommand(night == 0 ? "time set 6000" : "time set 18000");
 			for (int i = 0; i < 7; i++) {
 				BlockPos a = galleonSlot(i);
-				look(server, a.getX() - 13, Y + 9, a.getZ() + 13, a.getX() - 1, Y + 3, a.getZ() - 19);
+				look(server, a.getX() - 21, Y + 11, a.getZ() - 4, a.getX() + 1, Y + 3, a.getZ() - 23);
 				context.waitTicks(i == 0 ? 30 : 16);
 				shot.accept(String.format(Locale.ROOT, "epaves_galion_%d_%s_%s", i + 1, names[i], night == 0 ? "jour" : "nuit"));
 			}
 			for (int i = 0; i < 7; i++) {
 				BlockPos a = airshipSlot(i);
-				look(server, a.getX() - 10, Y + 6, a.getZ() + 9, a.getX(), Y + 3, a.getZ() - 10);
+				look(server, a.getX() - 17, Y + 8, a.getZ() + 1, a.getX(), Y + 3, a.getZ() - 11);
 				context.waitTicks(16);
 				shot.accept(String.format(Locale.ROOT, "epaves_dirigeable_%d_%s_%s", i + 1, names[i], night == 0 ? "jour" : "nuit"));
 			}
@@ -526,6 +566,9 @@ public final class WreckGameTest {
 		boolean given = server.computeOnServer(srv -> player(srv).getInventory().count(fr.medievalships.tent.Tents.item(airships.get(2))) > 0);
 		check.accept(given, "epaves: /epave give gives the wreck's item");
 		BlockPos from = airshipSlot(6), to = airshipSlot(6).add(0, 0, 30);
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", to.getX() - 14, to.getZ() - 28, to.getX() + 14, to.getZ() + 6));
+		tp(server, to.getX() + 0.5, Y + 6, to.getZ() + 10, 180, 20);
+		context.waitTicks(20);
 		platform(context, server, to.getX() - 12, to.getZ() - 26, to.getX() + 12, to.getZ() + 4, 16);
 		server.runCommand(String.format(Locale.ROOT, "epave deplacer %s %s west", pos(from), pos(to)));
 		context.waitTicks(4);
@@ -552,7 +595,7 @@ public final class WreckGameTest {
 				&& !(c.world.getBlockEntity(galleonSlot(0)) instanceof WreckBlockEntity));
 		check.accept(clientClean, "epaves: removed on the client too");
 		server.runCommand("gamemode spectator @a");
-		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 16, Z - 56, X + 280, AIRSHIP_Z + 8));
+		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 24, Z - 56, X + 250, AIRSHIP_Z + 8));
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
 	}
 

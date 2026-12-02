@@ -479,7 +479,9 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			VegetationGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the ship wrecks (1.38.0): tab, the two pilots placed (right click, command, on land, in shallow water, at the bottom of a
 			// pool), deck walked, hold entered through the hull, orientation, resistance, effects, the 14 variants by day and at night
-			WreckGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// (the close screenshots in solo only: the dedicated server's run keeps every check within the job's time)
+			WreckGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n),
+					!tag.equals("dedie"));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}

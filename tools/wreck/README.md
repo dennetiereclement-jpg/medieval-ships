@@ -68,6 +68,7 @@ elle, figé au premier `collide()`). Même pose pour les 7 variantes.
 | `wk.hole(centre, rayons, bones=[...], jag=0.35, seed=k)` | trou (ellipsoïde) : les planches traversantes sont **coupées** (morceaux gardés, UV recalculées, éléments tournés compris), bouts déchiquetés (longueurs irrégulières, dents) ; jamais une planche entière retirée |
 | `wk.break_off(bones, at, normal, rotate, move, pivot, name, drop=[...], carry=[...])` | partie brisée (mât, vergue, beaupré, cheminée) : coupe au plan avec un bout éclaté, la partie du côté de la normale part dans un os posé ; `carry` emporte des os entiers (la vergue basse et sa voile), `drop` les retire |
 | `wk.move(elems, pivot, rotate, move, name)` | éléments entiers dans un nouvel os posé (canon renversé, gouvernail arraché, aileron plié) |
+| `wk.drop(nom_d_os, ground=0.0)` | pose une pièce tombée (un os ajouté par `move` / `break_off`) sur le sol du **monde**, après la gîte : son point le plus bas à `ground` (négatif : un peu enfoncée). À appeler en fin de `damage` (fige la place automatique) |
 | `wk.jostle(elems, angle, shift, lift, seed)` | planches soulevées / arrachées (petites rotations et décalages) |
 | `wk.deform(elems, fonction, keep_size=False, stretch=(min, max))` | écrasement / affaissement (enveloppes) : chaque cube suit un champ de déformation des points du modèle (`W.sag`, `W.wrinkle`, `W.chain` ou votre fonction numpy) |
 | `wk.thin(elems, keep, seed)` / `wk.remove(elems)` | planches, cordages, lanternes arrachés au hasard / retirés |
@@ -109,7 +110,9 @@ Visez une centaine à quelques centaines de cubes par variante : les détails ne
 `wk.collide(include=[os structurels : coque, ponts, châteaux, cabines, nacelle], exclude=W.NON_STRUCTURAL + (...))` voxelise
 au 1/4 de bloc la géométrie **posée et endommagée** des éléments structurels (pas les cordages, voiles, mâts couchés ni
 détails), coupe sous le sol et fusionne en boîtes (écrites en entiers de quarts de bloc, `colliders_q`). Les trous de la
-coque laissent passer, les ponts inclinés se montent par marches de 1/4. `wk.spot_floor(nom, point_modèle)` pose un point
+coque laissent passer, les ponts inclinés se montent par marches de 1/4. Donnez toujours une liste `include` (sans elle,
+un grand navire dépasse 20 000 boîtes) et visez moins de 6 000 boîtes ; pour les plus grands (Nautilus, Léviathan,
+Dirigeable de cristal) `step=0.5` divise le nombre de boîtes (marches d'un demi-bloc : encore montables). `wk.spot_floor(nom, point_modèle)` pose un point
 nommé sur le plancher sous ce point, `wk.spot_ground(nom, point_modèle)` au sol ; `wk.solid_at(w)` / `wk.floor_below(x, z)`
 interrogent les boîtes.
 

@@ -117,13 +117,10 @@ public class WreckRenderer implements BlockEntityRenderer<WreckBlockEntity, Wrec
 		}
 		BbModel model = entry.model();
 		int textures = model.textureCount();
-		Identifier[] ids = new Identifier[textures];
-		for (int t = 0; t < textures; t++) {
-			ids[t] = WreckModels.texture(entry, variant, ghost, t);
-			if (ids[t] == null) {
-				waitingFrames++;
-				return; // a texture still being made: drawn whole a moment later
-			}
+		Identifier[] ids = WreckModels.textures(entry, type, variant, ghost);
+		if (ids == null) {
+			waitingFrames++;
+			return; // a texture still being made: drawn whole a moment later
 		}
 		WreckRig wrig = entry.rig();
 		NecroRig rig = wrig.rig;
@@ -241,12 +238,9 @@ public class WreckRenderer implements BlockEntityRenderer<WreckBlockEntity, Wrec
 		BbModel model = entry.model();
 		WreckTypes.Ghost ghost = WreckTypes.ghostOf(type);
 		int textures = model.textureCount();
-		Identifier[] ids = new Identifier[textures];
-		for (int t = 0; t < textures; t++) {
-			ids[t] = WreckModels.texture(entry, variant, ghost, t);
-			if (ids[t] == null) {
-				return false;
-			}
+		Identifier[] ids = WreckModels.textures(entry, type, variant, ghost);
+		if (ids == null) {
+			return false;
 		}
 		List<BbModel.Bone> others = entry.rig().hiddenFor(variant);
 		matrices.push();

@@ -82,6 +82,7 @@ public final class WreckModels {
 		MODELS.clear();
 		GLOWS.clear();
 		PENDING.clear();
+		READY.clear();
 		List<Identifier> old = new ArrayList<>(TEXTURES.values());
 		TEXTURES.clear();
 		MinecraftClient mc = MinecraftClient.getInstance();
@@ -224,6 +225,30 @@ public final class WreckModels {
 			return null;
 		}
 		return v.textures().get(Math.min(index, v.textures().size() - 1));
+	}
+
+	/** The complete texture lists of the wrecks drawn so far (no lookup per frame once ready), forgotten on reload. */
+	private static final Map<fr.medievalships.core.TentType, Identifier[]> READY = new ConcurrentHashMap<>();
+
+	/**
+	 * Every texture a wreck is drawn with (index = the model's texture index), or null while one of them is still computed.
+	 */
+	@Nullable
+	public static Identifier[] textures(Entry e, fr.medievalships.core.TentType type, WreckTypes.Variant variant, WreckTypes.Ghost ghost) {
+		Identifier[] ids = READY.get(type);
+		if (ids != null) {
+			return ids;
+		}
+		int n = e.model().textureCount();
+		ids = new Identifier[n];
+		for (int t = 0; t < n; t++) {
+			ids[t] = texture(e, variant, ghost, t);
+			if (ids[t] == null) {
+				return null;
+			}
+		}
+		READY.put(type, ids);
+		return ids;
 	}
 
 	/**

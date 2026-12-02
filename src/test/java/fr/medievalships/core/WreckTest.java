@@ -335,6 +335,17 @@ public class WreckTest {
 			}
 			// turned like the other props
 			assertEquals(first.colliders().size(), first.colliders(TentType.WEST).size());
+			// the ghost ship's wreck of a generated base ship (the red galley, the trade sloop) comes with it
+			for (WreckTypes.Ghost g : WreckTypes.GHOSTS) {
+				if (g.base().equals(s.id())) {
+					TentType ghost = WreckTypes.byId(g.wreckId());
+					assertTrue(WreckTypes.available(ghost), g.wreckId() + " is written by the generator of " + s.id());
+					assertSame(first.colliders(), ghost.colliders(), "the ghost's wreck shares its base ship's boxes");
+					JsonObject d = read(ASSETS.resolve("wreck/" + g.wreckId() + ".json"));
+					assertEquals("fantome", d.get("variant").getAsString());
+					assertEquals(g.ghost(), d.get("ghost").getAsString());
+				}
+			}
 		}
 	}
 

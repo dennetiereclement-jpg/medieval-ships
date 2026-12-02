@@ -1817,6 +1817,8 @@ def write_registry():
 def placeholder_icons(force=False):
     """Icones provisoires (navire intact, texture de la variante) des epaves dont le generateur n'a pas encore tourne."""
     for sid, fr, en in SHIPS:
+        if os.path.exists(os.path.join(ASSETS, "wreck/%s.patch.json" % sid)):
+            continue  # un navire genere a les icones de son epave (ecrites par finish())
         todo = [v for v in VARIANTS if force or not os.path.exists(os.path.join(ASSETS, "textures/item/epave_%s_%s.png" % (sid, v)))]
         ghost = GHOSTS.get(sid)
         gpath = os.path.join(ASSETS, "textures/item/epave_%s.png" % ghost[0]) if ghost else None

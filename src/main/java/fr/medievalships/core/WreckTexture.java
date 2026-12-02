@@ -186,9 +186,9 @@ public final class WreckTexture {
 			}
 			case JUNGLE -> {
 				mix(c, lum, lum, lum, 0.42);
-				c[0] = c[0] * 0.92 + 8.0;
-				c[1] = c[1] * 0.92 + 9.0;
-				c[2] = c[2] * 0.84 + 4.0;
+				c[0] = c[0] * 0.84 + 6.0;
+				c[1] = c[1] * 0.90 + 12.0;
+				c[2] = c[2] * 0.72 + 2.0;
 				// damp darkening, then the moss
 				double damp = fbm(x, y, 30.0, s + 23);
 				if (damp > 0.55) {
@@ -198,8 +198,8 @@ public final class WreckTexture {
 					c[2] *= k;
 				}
 				double moss = fbm(x, y, 18.0, s + 21);
-				if (moss > 0.5) {
-					double k = clamp01((moss - 0.5) * 3.5) * 0.85;
+				if (moss > 0.45) {
+					double k = clamp01((moss - 0.45) * 3.5) * 0.85;
 					double light = noise(x, y, 3.0, s + 25);
 					mix(c, 58.0 + 30.0 * light, 92.0 + 34.0 * light, 30.0 + 14.0 * light, k);
 				}
