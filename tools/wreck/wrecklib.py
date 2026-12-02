@@ -1390,8 +1390,11 @@ class Wreck:
                 for idx, inward, nmax in ((i0, d_w, 9), (i1, -d_w, 5)):
                     c, h = cells[idx]
                     self._splinters(gs, world(c, h) + np.array([0, 1.32, 0]), perp, inward, world(c, h)[1], rng, wall, nmax)
+            # des planches arrachees au pied de la breche, dehors seulement (rien au-dessus) et pas plus de 6 breches par epave
             c, h = cells[0]
-            self._debris(gs, world(c, h), perp, d_w, rng)
+            if not S[c[0]:c[0] + 3, h + 9:min(Y, h + 24), c[1]:c[1] + 3].any() and self.counters.get("debris_breche", 0) < 6:
+                self.counters["debris_breche"] = self.counters.get("debris_breche", 0) + 1
+                self._debris(gs, world(c, h), perp, d_w, rng)
         # 2) la rampe : des marches de collision sous le chemin la ou il passe au-dessus du plancher existant (pente, ou
         # trou du plancher sur un passage a plat), et des planches posees dessus
         sup = []
@@ -1588,7 +1591,8 @@ class Wreck:
         for k in range(n * 3):
             if placed >= n:
                 break
-            t = 2 * np.pi * rng.random()
+            # les cotes et le haut de la breche seulement : en bas, c'est le plancher ou l'on marche (pas de piquets)
+            t = -0.35 + (np.pi + 0.7) * rng.random()
             r = 0.9 + 0.12 * rng.random()
             rim = center + perp * 1.0 * np.cos(t) * r + up * 1.25 * np.sin(t) * r
             if rim[1] < floor_y + 0.25 or not wall(rim):
