@@ -405,6 +405,10 @@ défaut.
   (onglet, refus des 90 objets, aucun plantage), avec 30 descripteurs sur 90, puis avec les 90 : pose, orientation,
   collisions, client, aventure, flammes, braises, fumée noire et crépitement près de l'épave en feu, `cartSmoke`,
   animation, commandes, redémarrage — tout réussi. Détails dans [TESTS.md](TESTS.md).
+- **1.40.0, testé en jeu** (scénario `bataille` seul, quatre variantes, solo, redémarrage, serveur dédié, 285 vérifications
+  réussies par variante) avec la série 1 complète et un modèle de test temporaire de baliste : 195 objets dans l'onglet,
+  refus des objets sans modèle, animations lancées, synchronisées, échantillonnées, événements comptés, `boucle`,
+  `siegeAnimations`, distance, `nearest`, `stop`, animation gardée après le redémarrage.
 - **Non testé** : la vapeur (`fx_steam`) n'est pas mesurée par le test en jeu ; l'aperçu de pose n'est pas vérifié (seulement
   la pose) ; le rendu n'a été regardé que sur les captures du test en jeu.
 - **1.40.0, animations** : les sons sont des sons vanilla approchants (pas de sons propres au mod) ; les collisions ne

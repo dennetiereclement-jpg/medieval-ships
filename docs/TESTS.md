@@ -18,6 +18,27 @@ toutes réussies** (version 1.6.0, avec et sans Lithium, en solo et sur serveur 
 Le test (`src/gametest/.../ShipClientGameTest.java`) crée un monde, des bassins, met les navires
 à l'eau puis vérifie (résultats et captures publiés sur les branches `test-results-<variante>`) :
 
+### Champ de bataille, série 2 : le siège (105 objets) et animations déclenchées — 1.40.0
+
+Le même `BatailleGameTest`, étendu : la série 2 sur sa propre planche (z 17270, plus espacée) et ses autres couleurs, posées,
+vérifiées, retirées comme la série 1 (195 ids au total, n'importe quel sous-ensemble) ; **chaque animation de chaque modèle
+animé** lancée par `/bataille anim` (état de l'entité de bloc côté serveur, le même côté client, rendu échantillonné de
+près, événements du descripteur joués et comptés), `boucle`, `/bataille anims`, refus en rouge (animation absente, modèle
+sans animation, position sans décoration), immobile avec `siegeAnimations` à `false` et au-delà de la distance d'animation,
+`anim nearest` depuis une position (`execute positioned`), `stop` (serveur et client), aucune entité créée ; une animation
+« pose gardée » retrouvée après le redémarrage ; captures `bataille_8_siege_*` et `bataille_9_trebuchet_tir`. JUnit
+`BatailleTest` (temps des animations, événements, pose des os procéduraux portés par un os animé). **État relevé** :
+scénario `bataille` seul (commit `0d2a94209`, branche `feat/bataille-140-java`), avant l'arrivée des modèles
+de la série 2, avec **un petit modèle de test temporaire** (une baliste à trois animations `tension`, `tir`,
+`rechargement`, dans les ressources du test seulement, jamais livré) : **285 vérifications réussies dans chacune des
+quatre variantes** (vanilla, Lithium, décor, Sodium), en solo, après le redémarrage et sur le serveur dédié — 195 objets
+dans l'onglet, les 104 sans descripteur refusés, les 91 présents posés et retirés ; les trois animations lancées, gardées
+par l'entité de bloc, synchronisées au client, échantillonnées (115 à 242 images), 3 événements joués sur 3 déclarés pour
+chacune (sons, poussière à l'impact), `boucle`, `siegeAnimations: false` et 44 blocs : 0 image échantillonnée, 0 événement ;
+`anim nearest`, `stop`, aucune entité ; la baliste toujours en `tension` après le redémarrage (serveur et client). Seul
+échec : le faux échec connu « [solo-redemarrage] drawbridge » du mode scénario seul. Les vrais engins (trébuchet, tours,
+bélier) et la capture du trébuchet en plein tir restent à relever à la réunion des branches de modélisation.
+
 ### Décorations « Champ de bataille » (30 objets, 90 avec les couleurs) — 1.39.0
 
 `BatailleGameTest` (seul avec `-PgametestOnly=bataille`, et dans le scénario complet), en solo, après le redémarrage et sur
