@@ -4,13 +4,16 @@ Chariot couvert sur quatre roues d'engin A RAYONS (batlib_g.siege_wheel : bois d
 sombre), longerons, traverses et essieux ; six poteaux, sablieres, entraits et jambes de force ; TOIT a deux pans
 en bardeaux (rangees en relief), faitiere, CHEVRONS CROISES aux deux pignons (ils depassent du faite en X,
 LIGATURES de corde et ferrures), ferrures d'angle ; grosse POUTRE de belier renforcee (batlib_g.ram_beam : tronc
-octogonal, TETE DE FER rivetee, bandes de fer, colliers et anneaux) SUSPENDUE par deux CHAINES a deux entraits
-hauts sous le faite ; TOILE de la couleur de la variante jetee sur le faite (embleme epees croisees), dechiree, qui
+octogonal en trois etages de ~0.9 bloc, TETE DE FER rivetee qui depasse de ~1.9 bloc devant le cadre, bandes de fer,
+grand DISQUE cercle de fer et rouleau de corde au milieu) qui coulisse dans deux ETRIERS de fer (os berceau)
+SUSPENDUS par deux CHAINES a deux entraits hauts sous le faite ; roues PLEINES en planches cerclees de fer ; TOILE de la couleur de la variante jetee sur le faite (embleme epees croisees), dechiree, qui
 pend devant l'avant-toit en LANIERES animees (wave_0..2) ; touffes d'herbe, cailloux, terre.
-Animation `frappe` (once, 2.2 s ; rejouable en boucle par la commande) : la poutre recule en se soulevant (pendule :
-les deux chaines pivotent sur leurs crochets, la poutre se translate sur l'arc), part vers l'avant (-x : la tete
-est a gauche vue de face, comme la case), frappe (impact + poussiere a la tete, fx_impact_0), rebondit et revient
-au repos ; le toit et les roues restent fixes.
+Animation `frappe` (once, 2.2 s ; rejouable en boucle par la commande) : long recul (pendule de 40 deg : les deux
+chaines pivotent sur leurs crochets, le berceau se translate sur l'arc) et la poutre recule aussi dans ses etriers,
+puis lancee acceleree vers l'avant (-x : la tete est a gauche vue de face, comme la case) avec une POUSSEE le long de
+l'axe : a l'impact la tete passe ~0.9 bloc plus loin qu'au repos (impact + poussiere a la tete, fx_impact_0),
+rebond, retour au repos ; le toit et les roues restent fixes. Controle : chaines accrochees aux etriers, poutre
+toujours dans l'axe des etriers (glissiere).
 ~5.5 x 3.5 x 3 blocs.
     python3 tools/bataille/generate_bataille_belier.py
 """
@@ -26,7 +29,7 @@ import batlib_g as bg  # noqa: E402
 
 P = bg.P
 NAME = "bataille_belier"
-REQUIRED = ("fx_impact_0", "poutre", "chaine_0", "chaine_1", "wave_0", "wave_1", "wave_2")
+REQUIRED = ("fx_impact_0", "poutre", "berceau", "chaine_0", "chaine_1", "wave_0", "wave_1", "wave_2")
 WR = 0.36
 WX, WZ = (-1.05, 1.95), 1.22
 XC0, XC1 = -1.95, 2.6               # chassis
@@ -37,11 +40,14 @@ YP = 2.42                           # haut des poteaux
 YR = 3.3                            # faite
 ALPHA = math.degrees(math.atan2(YR - 2.42, 1.5))
 LS = 1.75                           # longueur du pan
-HX = (-0.7, 1.25)                   # points de suspension
+HX = (-1.0, 0.85)                   # points de suspension (etriers du berceau)
 YH = 2.9                            # crochets
-YB, RB = 1.5, 0.4                   # poutre : axe, demi-largeur
-XB0, XB1 = -2.6, 1.95
-YRING = YB + RB + 0.1
+YB, RB = 1.48, 0.45                 # poutre : axe, demi-largeur (~0.9 bloc de diametre)
+XB0, XB1 = -3.3, 1.75               # tete (depasse de ~1.9 bloc devant le cadre), queue
+SL = 0.5                            # demi-cote exterieur des etriers (serres sur la poutre)
+YRING = YB + SL                     # haut des etriers (bas des chaines)
+DISK_X = -0.15                      # grand disque au milieu de la poutre
+SLIDE = (-0.5, 0.3)                 # course de la poutre dans ses etriers (poussee / recul)
 
 
 def chassis(m, r):
@@ -65,11 +71,15 @@ def chassis(m, r):
 
 
 def wheels(m, r):
+    """Roues PLEINES en planches (comme la case 07) : trois planches + carre tourne, jante octogonale cerclee de fer
+    clair, moyeu carre et chapeau d'essieu en fer (batlib_g.plank_wheel), posees au sol."""
     for i, x in enumerate(WX):
         for s in (-1, 1):
-            R = bg.ry(0.0 if s > 0 else 180.0)
-            bg.siege_wheel(m, r, "roue_%d%s" % (i, "av" if s > 0 else "ar"), (x, 0.5, s * WZ), WR, R=R,
-                           phase=5.0 + 9.0 * i + (4.0 if s > 0 else 0.0))
+            R = bg.ry(0.0 if s > 0 else 180.0) @ bg.rz(11.0 + 7.0 * i)
+            kw = dict(th=4 * P, R=R, mat="oak_v", rim_mat="beam_o", cap_mat="iron_l", rim_img="rim_o", band_mat="iron_l")
+            t = bg.Model("essai")
+            low = bg.min_y(t, bg.plank_wheel(t, t.root, "essai", (x, 0.6, s * WZ), WR, **kw))
+            bg.plank_wheel(m, r, "roue_%d%s" % (i, "av" if s > 0 else "ar"), (x, 0.6 - low + 0.004, s * WZ), WR, **kw)
 
 
 def frame(m, r):
@@ -143,13 +153,25 @@ def roof(m, r):
 
 
 def beam_and_chains(m):
+    """Poutre de belier (os `poutre`) : gros tronc octogonal en trois etages, tete de fer rivetee, bandes de fer, grand
+    DISQUE de bois cercle de fer au milieu et rouleau de corde ; elle coulisse dans deux ETRIERS de fer (os `berceau`)
+    suspendus par deux chaines (os `chaine_0`, `chaine_1`) aux entraits hauts."""
     pb = m.bone("poutre", pivot=(0.0, YB, 0.0), trig=True)
-    bg.ram_beam(m, pb, "poutre", XB0, XB1, (YB, 0.0), RB, bands=(-0.05, 0.55, 1.75), rings=HX)
-    m.box(pb, "poutre_poignee", XB1 - 0.02, YB - 0.05, -0.05, XB1 + 0.16, YB + 0.05, 0.05, "rope_h")
+    bg.ram_beam(m, pb, "poutre", XB0, XB1, (YB, 0.0), RB, bands=(-2.3, -1.6, 1.5), tiers=3)
+    bg.octo(m, pb, "disque", DISK_X - 0.09, DISK_X + 0.09, (YB, 0.0), 0.6, "oak_v", "oak")
+    bg.octo(m, pb, "disque_cercle", DISK_X - 0.05, DISK_X + 0.05, (YB, 0.0), 0.63, "iron_l", inset=1.0 / 64)
+    bg.octo(m, pb, "disque_moyeu", DISK_X - 0.16, DISK_X + 0.16, (YB, 0.0), RB + 0.05, "beam_od", "end_o", inset=1.0 / 64)
+    bg.octo(m, pb, "rouleau", DISK_X + 0.11, DISK_X + 0.38, (YB, 0.0), 0.53, "rope", "rope", inset=1.0 / 64)
+    m.box(pb, "poutre_poignee", XB1 - 0.02, YB - 0.06, -0.06, XB1 + 0.18, YB + 0.06, 0.06, "rope_h")
+    cr = m.bone("berceau", pivot=(0.0, YB, 0.0), trig=True)
+    for i, x in enumerate(HX):
+        e = 0.05
+        bg.octo(m, cr, "etrier_%d" % i, x - e, x + e, (YB, 0.0), RB + 0.03, "iron", inset=1.0 / 64, tiers=3)
+        m.box(cr, "etrier_%d_anneau" % i, x - 0.035, YB + RB + 0.01, -0.06, x + 0.035, YB + SL + 0.08, 0.06, "iron_l")
     chains = []
     for i, x in enumerate(HX):
         cb = m.bone("chaine_%d" % i, pivot=(x, YH - 0.03, 0.0), trig=True)
-        bg.chain(m, cb, "chaine_%d" % i, [(x, YH - 0.03, 0.0), (x, YRING - 0.02, 0.0)], link=0.18, w=0.1, t=0.045)
+        bg.chain(m, cb, "chaine_%d" % i, [(x, YH - 0.03, 0.0), (x, YRING + 0.06, 0.0)], link=0.18, w=0.1, t=0.045)
         chains.append(cb)
     return pb, chains
 
@@ -167,39 +189,47 @@ def surroundings(m, r):
 
 
 def animations(m):
-    """frappe : angle de pendule theta(t) (> 0 : la poutre recule vers +x), chaines tournees de theta autour de z,
-    poutre translatee de (Lp sin theta, Lp (1 - cos theta), 0)."""
-    Lp = (YH - 0.03) - (YRING - 0.02)
+    """frappe : pendule theta(t) (> 0 : vers l'arriere +x) des chaines et du berceau (translation (Lp sin theta,
+    Lp (1 - cos theta))) + POUSSEE de la poutre dans ses etriers le long de son axe (s(t), > 0 : recul) : long recul
+    lent, lancee acceleree, la tete passe largement devant le cadre a l'impact, rebond, retour au repos."""
+    Lp = (YH - 0.03) - (YRING + 0.06)
     a = m.anim("frappe", 2.2, "once")
-    keys = [(0.0, 0.0)]
-    for i in range(1, 9):                       # recul lent (on tire la poutre)
+    TH, TH_HIT, S_BACK, S_HIT, T_HIT = 40.0, -24.0, SLIDE[1], SLIDE[0], 1.32
+    keys = [(0.0, 0.0, 0.0)]
+    for i in range(1, 9):                       # recul lent : l'equipe tire la poutre en arriere
         u = i / 8
-        keys.append((0.9 * u, 32.0 * bg.ease_io(u)))
-    keys.append((1.0, 32.5))
-    for i in range(1, 7):                       # lancee vers l'avant, acceleree
+        e = bg.ease_io(u)
+        keys.append((0.95 * u, TH * e, S_BACK * e))
+    keys.append((1.04, TH + 0.5, S_BACK))
+    for i in range(1, 7):                       # lancee : pendule et poussee acceleres
         u = i / 6
-        keys.append((1.0 + 0.3 * u, 32.5 - 52.5 * bg.ease_in(u)))
-    for t, th in ((1.38, -15.0), (1.5, -3.0), (1.6, 4.0), (1.72, 3.0), (1.85, -1.4), (2.0, -0.5), (2.2, 0.0)):
-        keys.append((t, th))
-    for t, th in keys:
+        e = bg.ease_in(u)
+        keys.append((1.04 + (T_HIT - 1.04) * u, TH + 0.5 + (TH_HIT - TH - 0.5) * e, S_BACK + (S_HIT - S_BACK) * e))
+    for t, th, sl in ((1.4, -14.0, -0.44), (1.52, -4.0, -0.3), (1.64, 4.0, -0.16), (1.78, 3.0, -0.06), (1.92, -1.2, 0.0),
+                      (2.05, -0.4, 0.0), (2.2, 0.0, 0.0)):
+        keys.append((t, th, sl))
+    for t, th, sl in keys:
         rad = math.radians(th)
-        a.pos("poutre", t, (Lp * math.sin(rad), Lp * (1 - math.cos(rad)), 0))
+        dx, dy = Lp * math.sin(rad), Lp * (1 - math.cos(rad))
+        a.pos("berceau", t, (dx, dy, 0))
+        a.pos("poutre", t, (dx + sl, dy, 0))
         for i in range(len(HX)):
             a.rot("chaine_%d" % i, t, (0, 0, th))
-    th_hit = -20.0
-    hx = XB0 - 0.16 + Lp * math.sin(math.radians(th_hit))
-    m.fx("fx_impact_0", (hx - 0.05, YB + Lp * (1 - math.cos(math.radians(th_hit))), 0.0))
+    rad = math.radians(TH_HIT)
+    m.fx("fx_impact_0", (XB0 - 0.16 + Lp * math.sin(rad) + S_HIT - 0.05, YB + Lp * (1 - math.cos(rad)), 0.0))
     a.event(0.0, "creak")
-    a.event(0.35, "chain")
-    a.event(0.85, "creak")
-    a.event(1.05, "chain")
-    a.event(1.3, "impact", "fx_impact_0")
-    a.event(1.62, "chain")
-    a.event(2.0, "creak")
+    a.event(0.4, "chain")
+    a.event(0.9, "creak")
+    a.event(1.08, "chain")
+    a.event(T_HIT, "impact", "fx_impact_0")
+    a.event(1.66, "chain")
+    a.event(2.05, "creak")
     m.rest_start = ("frappe",)
     m.rest_end = ("frappe",)
     for i, x in enumerate(HX):
-        m.link("chaine_%d_poutre" % i, "chaine_%d" % i, (x, YRING - 0.02, 0.0), "poutre", (x, YRING - 0.02, 0.0))
+        m.link("chaine_%d_etrier" % i, "chaine_%d" % i, (x, YRING + 0.06, 0.0), "berceau", (x, YRING + 0.06, 0.0))
+        m.slide("etrier_%d_poutre" % i, "berceau", (x, YB, 0.0), "poutre", (x, YB, 0.0), axis=0, lo=SLIDE[0] - 0.01,
+                hi=SLIDE[1] + 0.01, tol=0.02)
 
 
 def build():
@@ -212,16 +242,37 @@ def build():
     beam_and_chains(m)
     surroundings(m, r)
     animations(m)
-    m.collide((-2.8, 0.0, -1.4, 2.65, YP + 0.14, 1.4))
+    m.collide((-1.95, 0.0, -1.4, 2.65, YP + 0.14, 1.4))
+    m.collide((-3.45, YB - 0.58, -0.58, -1.95, YB + 0.58, 0.58))
     m.collide((-1.95, YP + 0.14, -1.55, 2.75, YR + 0.3, 1.55))
     return m
 
 
-FRAMES = {"frappe": (0.0, 0.5, 0.9, 1.15, 1.3, 1.6, 2.2)}
+FRAMES = {"frappe": (0.0, 0.5, 1.0, 1.2, 1.32, 1.6, 2.2)}
+
+
+def side(model):
+    """Vue de face (depuis +z) : repos, plein recul (1.0 s) et impact (1.32 s) superposes, repere = fx_impact_0."""
+    A = bg.atlas()
+    imp = None
+    for g, _p in bg._bones(model):
+        if g["name"] == "fx_impact_0":
+            o = g["origin"]
+            imp = (-o[0] / 16, o[1] / 16, -o[2] / 16)
+    out = []
+    for t, lab in ((1.0, "plein recul"), (T_HIT_FRAME, "impact")):
+        out.append(("frappe vue de face : %s (%.2f s) + repos" % (lab, t),
+                    bg.trail_frame(model, A.arr["rouge"], "frappe", (0.0, t), 520, 300, eye=(-0.6, 1.9, 14.0),
+                                   target=(-0.6, 1.6, 0.0), fov=30, marks=[imp] if (imp and t > 1.1) else [])))
+    return out
+
+
+T_HIT_FRAME = 1.32
 
 
 def main():
-    return bg.finish(build(), light=0, required=REQUIRED, variants=bg.VARIANTS, yaw=-24, pitch=20, frames=FRAMES)
+    return bg.finish(build(), light=0, required=REQUIRED, variants=bg.VARIANTS, yaw=-24, pitch=16, frames=FRAMES,
+                     extra=side)
 
 
 if __name__ == "__main__":

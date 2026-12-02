@@ -1076,6 +1076,16 @@ class Model(fd.Model):
         self.links.append((label, na, tuple(map(float, pa)), nb, tuple(map(float, pb)), float(tol),
                            None if anims is None else tuple(anims)))
 
+    def slide(self, label, bone_a, pa, bone_b, pb, axis=0, lo=-1.0, hi=1.0, tol=1.5 / 16):
+        """Controle d'une GLISSIERE : le point pb de bone_b (axe de la poutre) peut coulisser le long de l'axe axis
+        par rapport au point pa de bone_a (etrier) entre lo et hi, mais l'ecart hors de cet axe reste < tol."""
+        if not hasattr(self, "slides"):
+            self.slides = []
+        na = bone_a if isinstance(bone_a, str) else bone_a.name
+        nb = bone_b if isinstance(bone_b, str) else bone_b.name
+        self.slides.append((label, na, tuple(map(float, pa)), nb, tuple(map(float, pb)), int(axis), float(lo), float(hi),
+                            float(tol)))
+
     def fx(self, name, pos):
         return Bone(name, pos, self.root)
 
@@ -1582,7 +1592,8 @@ def wheel_low(c, r, **kw):
     return min_y(t, wheel(t, t.root, "essai", c, r, **kw))
 
 
-def plank_wheel(m, bone, name, c, r, th=3 * P, R=None, missing=(), mat="wood_d", rim_mat="beam", cap_mat="iron"):
+def plank_wheel(m, bone, name, c, r, th=3 * P, R=None, missing=(), mat="wood_d", rim_mat="beam", cap_mat="iron",
+                rim_img="rim", band_mat="iron"):
     """Roue pleine en planches (plan x-y, face +z) : trois planches + carre tourne de 45 deg, jante octogonale,
     moyeu et chapeau ; missing = segments de jante (0-7) et planches ('p0', 'p1', 'p2') absents."""
     c = np.asarray(c, float)
@@ -1602,7 +1613,7 @@ def plank_wheel(m, bone, name, c, r, th=3 * P, R=None, missing=(), mat="wood_d",
         a = math.radians(i * 45.0)
         cc = c + R0 @ np.array([r * math.cos(a), r * math.sin(a), 0])
         t = th + 1.0 * P if i % 2 == 0 else th + 2.0 * P
-        out.append(rbox(m, bone, "%s_jante%d" % (name, i), cc, (seg, 3 * P, t), {"all": "rim", "-y": "iron", "+y": rim_mat},
+        out.append(rbox(m, bone, "%s_jante%d" % (name, i), cc, (seg, 3 * P, t), {"all": rim_img, "-y": band_mat, "+y": rim_mat},
                         R0 @ rz(i * 45.0 + 90.0)))
     out.append(rbox(m, bone, "%s_moyeu" % name, c + R0 @ np.array([0, 0, th / 2 + 1.75 * P]), (0.2, 0.2, 2.5 * P), rim_mat,
                     R0 @ rz(22.5)))
@@ -1928,7 +1939,7 @@ def bolt(m, bone, name, tail, head, shaft=0.09, head_len=0.34, vanes=True, vane_
     return out
 
 
-def octo(m, bone, name, x0, x1, c, r, mat, end=None, inset=1.5 / 64, R=None, ground=False, k=0.62):
+def octo(m, bone, name, x0, x1, c, r, mat, end=None, inset=1.5 / 64, R=None, ground=False, k=0.62, tiers=2):
     """Prisme OCTOGONAL (en escalier) le long de x, de x0 a x1, axe en c = (y, z), demi-largeur r : deux boites en
     croix (2 r x 2 k r et 2 k r x 2 r), la seconde plus courte de inset a chaque bout (aucune face de bout coplanaire) ;
     les coins rentrants donnent un octogone pixelise (comme la tete du belier de la case 07). R = rotation de toute la
@@ -1939,10 +1950,13 @@ def octo(m, bone, name, x0, x1, c, r, mat, end=None, inset=1.5 / 64, R=None, gro
     mats = {"all": mat, "+x": end or mat, "-x": end or mat}
     a = rbox(m, bone, name, (xm, y, z), (x1 - x0, 2 * r, 2 * k * r), mats, Rr, ground=ground)
     b = rbox(m, bone, name + "_o", (xm, y, z), (x1 - x0 - 2 * inset, 2 * k * r, 2 * r), mats, Rr, ground=ground)
+    if tiers >= 3:              # troisieme etage : carre de demi-cote 0.8 r qui arrondit les coins rentrants
+        c3 = rbox(m, bone, name + "_c", (xm, y, z), (x1 - x0 - 4 * inset, 1.6 * r, 1.6 * r), mats, Rr, ground=ground)
+        return a, b, c3
     return a, b
 
 
-def ram_beam(m, bone, name, x0, x1, c, r, bands=(), head=True, rings=(), seed=1):
+def ram_beam(m, bone, name, x0, x1, c, r, bands=(), head=True, rings=(), seed=1, tiers=2):
     """Poutre de belier RENFORCEE le long de x : tronc octogonal en bois dore (bout arriere en bois de bout), bandes
     de fer (octogones plus larges), anneaux de suspension sur le dessus (rings = x), et, si head, TETE DE FER au bout
     x0 : manchon octogonal riveté plus large (face avant en plaque 'cap'), collier, et bout de bois qui depasse au
@@ -1950,7 +1964,7 @@ def ram_beam(m, bone, name, x0, x1, c, r, bands=(), head=True, rings=(), seed=1)
     y, z = c
     out = {}
     hx = x0 + (0.62 if head else 0.0)
-    out["tronc"] = octo(m, bone, name, hx - 0.12, x1, (y, z), r, "beam_o", "end_o")
+    out["tronc"] = octo(m, bone, name, hx - 0.12, x1, (y, z), r, "beam_o", "end_o", tiers=tiers)
     for i, bx in enumerate(bands):
         octo(m, bone, "%s_bande%d" % (name, i), bx - 0.07, bx + 0.07, (y, z), r + 0.03, "iron_l", inset=1.0 / 32)
     for i, rx_ in enumerate(rings):
@@ -1958,11 +1972,12 @@ def ram_beam(m, bone, name, x0, x1, c, r, bands=(), head=True, rings=(), seed=1)
         octo(m, bone, "%s_collier%d" % (name, i), rx_ - 0.075, rx_ + 0.075, (y, z), r + 0.035, "iron", inset=1.0 / 32)
     if head:
         rh = r * 1.28
-        octo(m, bone, name + "_tete", x0 + 0.1, hx, (y, z), rh, {"all": "iron_l"}.get("all"), inset=1.0 / 32)
+        octo(m, bone, name + "_tete", x0 + 0.1, hx, (y, z), rh, "iron_l", inset=1.0 / 32, tiers=tiers)
         m.box(bone, name + "_tete_face", x0 + 0.02, y - rh * 0.72, z - rh * 0.72, x0 + 0.12, y + rh * 0.72, z + rh * 0.72,
               {"all": "iron_l", "-x": "cap"})
         octo(m, bone, name + "_tete_col", hx - 0.1, hx + 0.03, (y, z), rh + 0.035, "iron", inset=1.0 / 32)
-        m.box(bone, name + "_nez", x0 - 0.16, y - 0.09, z - 0.09, x0 + 0.06, y + 0.09, z + 0.09,
+        hn = max(0.09, 0.25 * r)
+        m.box(bone, name + "_nez", x0 - 0.16, y - hn, z - hn, x0 + 0.06, y + hn, z + hn,
               {"all": "beam_ol", "-x": "end_o"})
     return out
 
@@ -2496,6 +2511,16 @@ def anim_check(model, m, verbose=True):
             d, t = worst.get(label, (0.0, 0.0))
             if d > tol:
                 probs.append("%s : lien %s detache (%.3f bloc a t=%.2f s)" % (a.name, label, d, t))
+        for label, na, pa, nb, pb, ax, lo, hi, tol in getattr(m, "slides", ()):
+            off, rng_ = 0.0, [9.0, -9.0]
+            for t in list(np.arange(0.0, L, 0.02)) + [L]:
+                pose = _pose_at(model, a.name, float(t))
+                dv = posed_point(model, pose, nb, pb, gp) - posed_point(model, pose, na, pa, gp)
+                off = max(off, float(np.linalg.norm(np.delete(dv, ax))))
+                rng_ = [min(rng_[0], float(dv[ax])), max(rng_[1], float(dv[ax]))]
+            worst[label] = (off, 0.0)
+            if off > tol or rng_[0] < lo - 1e-6 or rng_[1] > hi + 1e-6:
+                probs.append("%s : glissiere %s hors limites (ecart %.3f, course %.2f..%.2f)" % (a.name, label, off, *rng_))
         low = (9.0, 0.0)
         for t in list(np.arange(0.0, L, 0.1)) + [L]:
             qs = PV.build_mesh(model, {a.name: float(t)})
