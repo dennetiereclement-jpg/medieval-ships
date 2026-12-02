@@ -747,11 +747,30 @@ def p_plate(cross=True):
     return paint
 
 
-def p_ball(moss=0.0):
+def p_ball_tile(moss=0.0, k=1.0):
+    """Pierre du boulet en TUILE (16 px par bloc, raccord d'un etage a l'autre) : cellules grises, fissures fines,
+    mousse jaune-vert (moss = part), teinte assombrie de k (etages du bas)."""
+    def paint(p, V, var):
+        b, l, d = (shade(x, k) for x in V["ball"])
+        rng = p.rng
+        p.cells(b, l, d, 3, 2, 8, 0.25, 0.25, True)
+        for _ in range(p.w // 8):
+            i, j = rng.randrange(p.w), rng.randrange(p.h)
+            for _k in range(rng.randint(2, 5)):
+                p.put(i, j, shade(d, 0.75))
+                i += rng.choice((-1, 1))
+                j += rng.choice((0, 0, 1))
+        mb, ml, md = V["moss"]
+        for _ in range(int(p.w * p.h / 18 * moss)):
+            _blob(p, rng.randrange(p.w), rng.randrange(p.h), rng.choice((0, 1, 1)), rng.choice((ml, mb)), 0.85, 0.7)
+    return paint
+
+
+def p_ball(moss=0.0, k=1.0):
     """Boulet de pierre (image etiree sur chaque face) : pierre grise en cellules, arete claire en haut a gauche,
     ombre en bas a droite, fissures, mousse jaune-vert (moss = part)."""
     def paint(p, V, var):
-        b, l, d = V["ball"]
+        b, l, d = (shade(x, k) for x in V["ball"])
         rng = p.rng
         w, h = p.w, p.h
         p.cells(b, l, d, 3, 3, 8, 0.25, 0.25, True)
@@ -881,6 +900,10 @@ MATERIALS = {
     "ball": ("stretch", 16, 16, p_ball(0.0)),
     "ball_moss": ("stretch", 16, 16, p_ball(0.9)),
     "ball_d": ("stretch", 16, 16, p_ball(0.35)),
+    "ball_dk": ("tile", 32, 32, p_ball_tile(0.05, 0.8)),
+    "ball_dk2": ("tile", 32, 32, p_ball_tile(0.0, 0.64)),
+    "ball_t": ("tile", 32, 32, p_ball_tile(0.1)),
+    "ball_tm": ("tile", 32, 32, p_ball_tile(0.9, 1.06)),
 }
 CUT = {n for n, (mode, _w, _h, _p) in MATERIALS.items() if mode == "cut"}
 
@@ -1906,14 +1929,27 @@ def plate(m, bone, name, c, key, size=(0.36, 0.36), th=0.05, cross=True, R=None)
     return rbox(m, bone, name, c, dims, mats, R)
 
 
-def stone_ball(m, bone, name, c, d, mats=("ball", "ball_d", "ball_moss"), R=None, ground=False):
-    """Boulet de pierre taille (diametre d) : noyau cube de 0.84 d et trois dalles croisees de tailles toutes
-    differentes (aucune face coplanaire) qui arrondissent la silhouette (profil octogonal)."""
+def stone_ball(m, bone, name, c, d, mats=None, R=None, ground=False, tiers=7):
+    """Boulet de pierre en VOXELS (sphere a etages) de diametre d, centre c : `tiers` etages empiles dont la largeur
+    suit le profil d'une sphere ; chaque etage = croix de deux paves (empreinte octogonale), demi-largeurs alternees
+    d'un etage a l'autre et bords horizontaux decales (-0.02 / 0 / +0.02 / +0.04 : aucune face coplanaire) ;
+    pierre plus SOMBRE vers le bas, moussue en haut. R = rotation (os tourne autour du centre)."""
     c = np.asarray(c, float)
-    R = np.eye(3) if R is None else np.asarray(R, float)
-    out = [rbox(m, bone, name + "_noyau", c, (0.84 * d, 0.84 * d, 0.84 * d), mats[0], R, ground=ground)]
-    for i, s in enumerate(((d, 0.6 * d, 0.66 * d), (0.66 * d, d, 0.6 * d), (0.6 * d, 0.66 * d, d))):
-        out.append(rbox(m, bone, "%s_dalle%d" % (name, i), c, s, mats[(i + 1) % len(mats)], R, ground=ground))
+    if R is not None and not np.allclose(R, np.eye(3)):
+        bone = m.bone(name + "_rot", parent=bone, pivot=tuple(c), rot=R)
+    mats = mats or ("ball_dk2", "ball_dk", "ball_t", "ball_t", "ball_t", "ball_tm", "ball_tm")
+    r, h = d / 2, d / tiers
+    out = []
+    for k in range(tiers):
+        yk = c[1] - r + k * h
+        yc = yk + h / 2 - c[1]
+        w = 2 * math.sqrt(max(r * r - yc * yc, (0.3 * r) ** 2))
+        s = w * (0.58 if k % 2 == 0 else 0.68)
+        mat = mats[min(len(mats) - 1, k * len(mats) // tiers)]
+        out.append(m.box(bone, "%s_e%da" % (name, k), c[0] - w / 2, yk - 0.02, c[2] - s / 2, c[0] + w / 2, yk + h + 0.02,
+                         c[2] + s / 2, mat, ground=ground))
+        out.append(m.box(bone, "%s_e%db" % (name, k), c[0] - s / 2, yk, c[2] - w / 2, c[0] + s / 2, yk + h + 0.04,
+                         c[2] + w / 2, mat, ground=ground))
     return out
 
 

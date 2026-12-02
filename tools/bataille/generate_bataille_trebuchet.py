@@ -50,7 +50,7 @@ TB = A + (LL - 0.12) * UL       # traverse de bout (attache de la fronde)
 KD = A + 2.75 * UL + np.array([-0.48, 0.0, 0.0])   # anneau de la chaine de detente (cote gauche du bras)
 BD = 0.86                       # diametre du boulet
 SX = 0.65                       # la fronde pend a DROITE du bras (x > 0) : elle ne croise jamais le bras
-BC = np.array([SX, 0.06 + BD / 2, TB[2]])         # centre du boulet au repos (dans la poche, au sol)
+BC = np.array([SX, 0.1 + BD / 2, TB[2]])          # centre du boulet au repos (dans la poche, au sol)
 SL = TB[1] - BC[1]              # longueur de fronde (traverse -> centre de la poche)
 YB, YT = 0.42, 0.92             # longerons (dessous / dessus)
 ZE = 2.75                       # bouts des longerons
@@ -272,7 +272,7 @@ def sling(m, bras):
     for k, x in enumerate((SX - 0.15, SX + 0.15)):
         bf.rope_line(m, dc, "fronde_corde_%d" % k, (x, TB[1] - 0.08, TB[2]), (x, yb + 0.02, TB[2]), th=1.5 * P, mat="rope", n=1)
     # poche : fond (cuir de jute), deux sangles qui remontent sur les cotes du boulet
-    m.box(fr, "poche_fond", SX - 0.19, 0.0, TB[2] - 0.2, SX + 0.19, 0.06, TB[2] + 0.2, {"all": "sack"}, ground=False)
+    m.box(fr, "poche_fond", SX - 0.19, 0.0, TB[2] - 0.2, SX + 0.19, 0.125, TB[2] + 0.2, {"all": "sack"}, ground=False)
     for k, x in enumerate((SX - 0.15, SX + 0.15)):
         m.box(fr, "poche_sangle_%d" % k, x - 0.035, 0.05, TB[2] - 0.13, x + 0.035, yb + 0.06, TB[2] + 0.13, "sack",
               ground=False)
@@ -357,7 +357,7 @@ def build():
     sling(m, bras)
     trigger(m, bras, r)
     pr = m.bone("projectile", pivot=tuple(BC), moving=True)
-    bf.stone_ball(m, pr, "boulet", BC, BD, mats=("ball", "ball_d", "ball_moss"))
+    bf.stone_ball(m, pr, "boulet", BC, BD)
     banner(m, r)
     scenery(m, r, rng)
     m.fx("fx_impact_0", tuple(IMPACT))
@@ -394,7 +394,7 @@ def animations(m):
         tir.key("chaine_detente", "rotation", t, bf.kf_rot(de - th))
     # projectile : dans la poche jusqu'au lacher, puis vol en cloche jusqu'a l'impact, puis scale 0
     p_out = pouch(theta_tir(T_OUT), psi_tir(T_OUT))
-    zi, yi = IMPACT[2], BD / 2 + 0.005
+    zi, yi = IMPACT[2], BD / 2 + 0.05
     Hc = ((zi - p_out[2]) - (yi - p_out[1])) / 4.0         # depart a 45 deg
     spin_out = 270.0 - psi_tir(T_OUT)
     SPIN = 450.0 + (-(spin_out + 450.0)) % 90.0          # tours en vol ; a l'impact le boulet est d'equerre (pose au sol)
