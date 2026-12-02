@@ -29,7 +29,7 @@ import fr.medievalships.wreck.WreckBlockEntity;
 
 /**
  * Draws a ship wreck (1.38.0) from its anchor block: the ship's model changed by the wreck's patch ({@link WreckModels},
- * shared by the seven variants), turned to the block's facing like every prop, then laid in the wreck's resting pose (its
+ * shared by the four variants), turned to the block's facing like every prop, then laid in the wreck's resting pose (its
  * list, its trim, the keel buried under the anchor's level: {@link WreckPatch.Pose}, the same pose as its collision boxes),
  * one layer per texture: the ship's textures transformed for the variant, the shared atlas of the details. Everything that
  * does not move comes from the model's baked static mesh, its cells culled out of the view ({@link MeshEmitter}); on top

@@ -83,7 +83,7 @@ public final class TentCommands {
 			"Pas de décoration de jungle en ", "%d décoration(s) de jungle chargée(s) :");
 
 	/**
-	 * {@code /epave} (alias {@code /wreck}): the 142 ship wrecks only (1.38.0), plus {@code nearest} and {@code deplacer};
+	 * {@code /epave} (alias {@code /wreck}): the 82 ship wrecks only (1.38.0), plus {@code nearest} and {@code deplacer};
 	 * {@code /tent remove} and {@code /tent list} work for them too.
 	 */
 	private static final Family WRECKS = new Family(TentTypes.WRECKS, true, "e", "Aucune épave chargée dans ce monde.", "Pas d'épave en ",

@@ -241,7 +241,7 @@ public final class TentTypes {
 	public static final List<TentType> JUNGLE = JungleTypes.ALL;
 
 	/**
-	 * The 142 ship wrecks (1.38.0, {@link WreckTypes#ALL}: the twenty ships in seven variants, then the two ghost ships' wrecks;
+	 * The 82 ship wrecks (1.38.0, {@link WreckTypes#ALL}: the twenty ships in four variants, then the two ghost ships' wrecks;
 	 * tab "Épaves de navires", commands {@code /epave} and {@code /tent remove}). Kept out of {@link #PROPS} like the
 	 * decorations; {@link #REGISTERED} has them, last.
 	 */

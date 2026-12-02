@@ -1,6 +1,6 @@
 """Textures des epaves (1.38.0) : le MEME algorithme que src/main/java/fr/medievalships/core/WreckTexture.java.
 
-Le jeu calcule les textures des 7 variantes a partir des textures du navire (aucune copie dans le jar) ; ce module fait
+Le jeu calcule les textures des 4 variantes a partir des textures du navire (aucune copie dans le jar) ; ce module fait
 exactement le meme calcul (numpy, float64, uniquement + - * / floor min max : aucun ulp ne differe de Java) pour les
 apercus, les planches et les icones. Le test JUnit WreckTest compare les deux (empreinte de fixture ecrite par
 fixture()).
@@ -14,11 +14,11 @@ import os
 
 import numpy as np
 
-VARIANTS = ("classique", "sous_marine", "jungle", "maudite_sang", "maudite_impie", "maudite_necrotique", "maudite_spectral")
+VARIANTS = ("classique", "sous_marine", "jungle", "maudite")
 # ordre de l'enum Java WreckTypes.Variant (fantome en dernier)
 ORDINAL = {v: i for i, v in enumerate(VARIANTS + ("fantome",))}
-# couleurs primaires des variantes maudites (NecroTypes.Variant)
-PRIMARY = {"maudite_sang": 0xC0121E, "maudite_impie": 0x66D42A, "maudite_necrotique": 0x9B3BFF, "maudite_spectral": 0x35E6D8}
+# couleur primaire de la variante maudite : le violet necrotique (NecroTypes.Variant.NECROTIQUE)
+PRIMARY = {"maudite": 0x9B3BFF}
 M32 = 0xFFFFFFFF
 
 

@@ -18,7 +18,7 @@ de repos (gite, assiette, enfouissement), zones de voiles dechirees. Le jeu (Jav
     V = wk.variant("sous_marine"); V.algae(p, h=1.4) ...       # details par variante (os only_<variante>_*)
     wk.collide(include=[...], exclude=[...])                   # boites de collision (voxels 1/4 bloc fusionnes)
     wk.spot("trou_dehors", (x, y, z))                          # points nommes pour les tests en jeu
-    wk.finish()                                                # patch, 7 descripteurs, icones, planches, audit
+    wk.finish()                                                # patch, 4 descripteurs, icones, planches, audit
 
 Les os, elements, points sont donnes en BLOCS dans le repere du MODELE (avant la pose), sauf mention "monde" (repere du
 prop pose : y = 0 le niveau du bloc d'ancrage, +z la proue vers le joueur).
@@ -43,11 +43,15 @@ ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = os.environ.get("WRECK_OUT", "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad/out138")
 VARIANTS = WT.VARIANTS
-VARIANT_FR = {"classique": "classique", "sous_marine": "sous-marine", "jungle": "jungle", "maudite_sang": "sang", "maudite_impie": "impie",
-              "maudite_necrotique": "nécrotique", "maudite_spectral": "spectral", "fantome": "fantôme"}
-VARIANT_EN = {"classique": "Classic", "sous_marine": "Sunken", "jungle": "Jungle", "maudite_sang": "Blood", "maudite_impie": "Unholy",
-              "maudite_necrotique": "Necrotic", "maudite_spectral": "Spectral", "fantome": "Ghost"}
-CURSE = {"maudite_sang": "sang", "maudite_impie": "impie", "maudite_necrotique": "necrotique", "maudite_spectral": "spectral"}
+VARIANT_FR = {"classique": "classique", "sous_marine": "sous-marine", "jungle": "jungle", "maudite": "maudite", "fantome": "fantôme"}
+VARIANT_EN = {"classique": "Classic", "sous_marine": "Sunken", "jungle": "Jungle", "maudite": "Cursed", "fantome": "Ghost"}
+# la variante maudite prend les materiaux et teintes de la variante necrotique des decors (violet)
+CURSE = {"maudite": "necrotique"}
+# cles des anciennes variantes maudites (7 variantes, jusqu'a la 1.38.0 finale) : ignorees avec un avertissement (aucun
+# detail cree), maudite_necrotique lue comme maudite. Leurs fichiers (descripteurs, icones, registre) sont supprimes.
+RETIRED = ("maudite_sang", "maudite_impie", "maudite_spectral")
+ALIASES = {"maudite_necrotique": "maudite"}
+OBSOLETE_VARIANTS = RETIRED + ("maudite_necrotique",)
 # (id, nom FR du navire = 2e argument de ShipType, nom EN) : la liste fixe de WreckTypes.SHIPS
 SHIPS = [
     ("galley", "galère", "Medieval Galley"), ("galleon", "grand galion", "Great Galleon"),
@@ -325,6 +329,7 @@ class Wreck:
         self.light = 0
         self.extent_pad = 0.25
         self.counters = {}
+        self._retired_warned = set()
         self.seed = WT.fnv1a(ship)
         self._root_groups = {}
         self.els = []
@@ -975,7 +980,16 @@ class Wreck:
 
     # ------------------------------------------------------------ details
     def variant(self, key):
-        """Les details d'une variante (ou d'un groupe : "maudite" les quatre maudites, "seche" toutes sauf la sous-marine)."""
+        """Les details d'une variante (classique, sous_marine, jungle, maudite, fantome) ou du groupe "seche" (toutes sauf la
+        sous-marine). Les anciennes cles maudite_sang, maudite_impie, maudite_spectral sont ignorees avec un avertissement
+        (un objet qui ne cree rien) ; maudite_necrotique est un alias de maudite."""
+        key = ALIASES.get(key, key)
+        if key in RETIRED:
+            if key not in self._retired_warned:
+                self._retired_warned.add(key)
+                print("AVERTISSEMENT : variante %s abandonnee (4 variantes : classique, sous_marine, jungle, maudite) : "
+                      "aucun detail cree, utiliser wk.variant(\"maudite\")" % key)
+            return Ignored(key)
         return Details(self, key)
 
     def add_box(self, g, center, size, frame=None, mat="wood_old", name="detail", glow=False, faces=None, texture=None, uv_offset=None):
@@ -1373,6 +1387,11 @@ class Wreck:
                     d["ghost"] = ghost
                 with open(os.path.join(ASSETS, "wreck/%s.json" % did), "w") as f:
                     f.write(json.dumps(d, separators=(",", ":")) + "\n")
+            # les fichiers des anciennes variantes maudites de ce navire (sept variantes) : supprimes
+            for v in OBSOLETE_VARIANTS:
+                for rel in ("wreck/epave_%s_%s.json" % (self.ship, v), "textures/item/epave_%s_%s.png" % (self.ship, v)):
+                    if os.path.exists(os.path.join(ASSETS, rel)):
+                        os.remove(os.path.join(ASSETS, rel))
             # icones
             for v, did, ghost in descs:
                 Q = self.quads(v)
@@ -1388,7 +1407,7 @@ class Wreck:
 
     # ------------------------------------------------------------ planches
     def board(self, label="", out=None, W=520, H=340):
-        """Planche de comparaison : navire intact + epave des 7 variantes (3/4), puis profil, dessus et nuit (classique)."""
+        """Planche de comparaison : navire intact + epave des 4 variantes (3/4), puis profil, dessus, nuit (maudite)."""
         Qi = self.quads(intact=True)
         cam = WR.frame(Qi, -38, 20, fov=30, margin=0.82)
         tiles = [("navire intact", WR.render(Qi, self.textures + [self.atlas], W, H, **cam))]
@@ -1407,8 +1426,8 @@ class Wreck:
         tex = self.variant_textures("classique")
         tiles.append(("profil (classique)", WR.render(Q, tex, W, H, eye=(c[0] + 80, c[1], c[2]), target=tuple(c), ortho=span)))
         tiles.append(("dessus (classique)", WR.render(Q, tex, W, H, eye=(c[0], c[1] + 80, c[2] + 0.01), target=tuple(c), ortho=span)))
-        tiles.append(("3/4 arriere (maudite spectral)", WR.render(Qs["maudite_spectral"], self.variant_textures("maudite_spectral"), W, H,
-                                                                   light=0.35, night=True, **WR.frame(Qs["maudite_spectral"], 145, 24, fov=30, margin=0.82))))
+        tiles.append(("3/4 arriere, nuit (maudite)", WR.render(Qs["maudite"], self.variant_textures("maudite"), W, H,
+                                                               light=0.35, night=True, **WR.frame(Qs["maudite"], 145, 24, fov=30, margin=0.82))))
         tiles.append(("pres, cote bas (classique)", WR.render(Q, tex, W, H, **WR.frame(Q, -75, 10, fov=30, margin=0.42))))
         cols = 4
         rows = (len(tiles) + cols - 1) // cols
@@ -1518,33 +1537,46 @@ def _greedy(grid):
 
 
 # ---------------------------------------------------------------- os des variantes
-KEYS = list(VARIANTS) + ["fantome", "maudite", "seche"]
+KEYS = list(VARIANTS) + ["fantome", "seche"]
+# cles reconnues dans les noms d'os (les anciennes aussi, pour lire un vieux patch comme le jeu : WreckTypes.RETIRED)
+BONE_KEYS = KEYS + list(RETIRED) + list(ALIASES)
 
 
 def only_key(bone):
-    """La cle de variante d'un os only_<cle>_* (la plus longue), ou None : comme WreckTypes.onlyKey."""
+    """La cle de variante d'un os only_<cle>_* (la plus longue), ou None : comme WreckTypes.onlyKey (only_maudite_necrotique_*
+    lu comme maudite ; only_maudite_sang_* etc. : cle abandonnee, dessinee par aucune variante)."""
     if not bone.startswith("only_"):
         return None
     rest = bone[5:]
     best = None
-    for k in KEYS:
+    for k in BONE_KEYS:
         if (rest == k or rest.startswith(k + "_")) and (best is None or len(k) > len(best)):
             best = k
-    return best
+    return ALIASES.get(best, best)
 
 
 def shown_for(bone, variant):
     k = only_key(bone)
     if k is None:
         return True
-    if k == "maudite":
-        return variant in CURSE
     if k == "seche":
         return variant != "sous_marine"
     return k == variant
 
 
 # ---------------------------------------------------------------- details de variante
+class Ignored:
+    """Details d'une variante abandonnee (maudite_sang, maudite_impie, maudite_spectral) : chaque appel ne cree rien."""
+
+    def __init__(self, key):
+        self.key = key
+        self.colour = None
+        self.rng = np.random.default_rng(0)
+
+    def __getattr__(self, name):
+        return lambda *a, **k: None
+
+
 class Details:
     """Fabrique de details d'une variante (ou d'un groupe) : chaque appel cree un os only_<cle>_<nom> (et ses os animes)."""
 
@@ -1778,14 +1810,14 @@ def apply_patch(model, patch):
     return model
 
 
-# ---------------------------------------------------------------- registre des 142 objets (agent fondation, une fois)
+# ---------------------------------------------------------------- registre des 82 objets (agent fondation, une fois)
 def all_ids():
     """[(id, nom FR capitalise, nom EN, navire, variante)] dans l'ordre de WreckTypes.ALL."""
     out = []
     for sid, fr, en in SHIPS:
         for v in VARIANTS:
-            nfr = ("Épave de %s maudite (%s)" % (fr, VARIANT_FR[v])) if v in CURSE else ("Épave de %s (%s)" % (fr, VARIANT_FR[v]))
-            nen = "%s Wreck (%s%s)" % (en, "Cursed, " if v in CURSE else "", VARIANT_EN[v])
+            nfr = "Épave de %s (%s)" % (fr, VARIANT_FR[v])
+            nen = "%s Wreck (%s)" % (en, VARIANT_EN[v])
             out.append(("epave_%s_%s" % (sid, v), nfr, nen, sid, v))
     for base, (gid, fr, en) in GHOSTS.items():
         out.append(("epave_" + gid, "Épave de " + fr, en + " Wreck", base, "fantome"))
@@ -1793,7 +1825,8 @@ def all_ids():
 
 
 def write_registry():
-    """Ecrit blockstates, items, modeles d'item, noms FR/EN, onglet, tags dragon_immune / wither_immune des 142 epaves.
+    """Ecrit blockstates, items, modeles d'item, noms FR/EN, onglet, tags dragon_immune / wither_immune des 82 epaves, et
+    retire ceux des anciennes variantes maudites (OBSOLETE_VARIANTS).
     Idempotent. A NE PAS relancer par les agents des navires (fichiers partages, deja ecrits)."""
     sys.path.insert(0, os.path.join(ROOT, "tools/jungle"))
     import write_jungle_registry as WJ
@@ -1812,7 +1845,53 @@ def write_registry():
     WJ.lang("fr_fr", fr)
     WJ.lang("en_us", en)
     WJ.tags(ids)
-    print("%d epaves : blockstates, items, modeles d'item, noms et tags ecrits" % len(ids))
+    removed = remove_obsolete()
+    print("%d epaves : blockstates, items, modeles d'item, noms et tags ecrits (%d fichiers ou entrees d'anciennes variantes retires)"
+          % (len(ids), removed))
+
+
+def remove_obsolete():
+    """Retire tout ce qui reste des anciennes variantes maudites (maudite_sang, maudite_impie, maudite_necrotique,
+    maudite_spectral) : descripteurs, icones, blockstates, items, modeles d'item, noms FR/EN, entrees des tags. Idempotent."""
+    old = set("epave_%s_%s" % (sid, v) for sid, _, _ in SHIPS for v in OBSOLETE_VARIANTS)
+    n = 0
+    for did in sorted(old):
+        for rel in ("wreck/%s.json" % did, "textures/item/%s.png" % did, "blockstates/%s.json" % did, "items/%s.json" % did,
+                    "models/item/%s.json" % did):
+            p = os.path.join(ASSETS, rel)
+            if os.path.exists(p):
+                os.remove(p)
+                n += 1
+    for lang in ("fr_fr", "en_us"):
+        p = os.path.join(ASSETS, "lang", lang + ".json")
+        with open(p, encoding="utf-8") as f:
+            lines = f.read().rstrip().split("\n")
+        keep = []
+        for line in lines:
+            s = line.strip()
+            if s.startswith('"block.medievalships.') and s.split('"')[1][len("block.medievalships."):] in old:
+                n += 1
+                continue
+            keep.append(line)
+        # la derniere entree ne garde pas de virgule
+        k = len(keep) - 2
+        while k >= 0 and not keep[k].strip():
+            k -= 1
+        if k >= 0 and keep[k].rstrip().endswith(","):
+            keep[k] = keep[k].rstrip()[:-1]
+        out = "\n".join(keep) + "\n"
+        json.loads(out)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(out)
+    for name in ("dragon_immune", "wither_immune"):
+        p = os.path.join(ROOT, "src/main/resources/data/minecraft/tags/block", name + ".json")
+        with open(p, encoding="utf-8") as f:
+            data = json.load(f)
+        values = [x for x in data["values"] if x.split(":", 1)[-1] not in old]
+        n += len(data["values"]) - len(values)
+        with open(p, "w", encoding="utf-8") as f:
+            f.write(json.dumps({"replace": data.get("replace", False), "values": values}, indent=2, ensure_ascii=False) + "\n")
+    return n
 
 
 def placeholder_icons(force=False):

@@ -7,15 +7,15 @@ jamais modifié) plus un **patch géométrique** calculé ici, la seule source d
 assets/medievalships/wreck/<id>.patch.json      le patch (éléments retirés / ajoutés, os posés, pose, déchirures)
 assets/medievalships/wreck/epave_<id>_<v>.json   les 7 descripteurs (étendue, boîtes de collision, points nommés)
 assets/medievalships/wreck/epave_<fantôme>.json  pour medieval_galley et trade_sloop : le descripteur de l'épave fantôme
-textures/item/epave_<id>_<v>.png                 les 7 icônes 16 x 16 (+ celle du fantôme)
+textures/item/epave_<id>_<v>.png                 les 4 icônes 16 x 16 (+ celle du fantôme)
 ```
 
 Le jeu (Java, `WreckPatch.apply`) applique le patch au modèle du navire quand l'épave est dessinée pour la première fois ;
-les textures des 7 variantes sont calculées en Java à partir des textures du navire (`WreckTexture`, le **même**
+les textures des 4 variantes sont calculées en Java à partir des textures du navire (`WreckTexture`, le **même**
 algorithme que `wreck_texture.py`, vérifié par le test JUnit `WreckTest`).
 
 **wrecklib est figé** après la phase fondation : n'y touchez pas, n'écrivez que `generate_wreck_<id>.py`. Les fichiers
-partagés (noms FR/EN, blockstates, items, tags, atlas `wreck_details.png`) sont déjà écrits pour les 142 objets : ne
+partagés (noms FR/EN, blockstates, items, tags, atlas `wreck_details.png`) sont déjà écrits pour les 82 objets : ne
 relancez **pas** `wrecklib.py registry` ni `wreck_atlas.py`.
 
 ## Écrire `generate_wreck_<id>.py`
@@ -40,7 +40,7 @@ def main():
 
 Lancer : `cd tools/wreck && python3 generate_wreck_<id>.py` (`--fast` : sans la planche). La planche
 `<scratchpad>/out138/<id>_planche.png` (variable d'environnement `WRECK_OUT` pour un autre dossier) montre le navire intact
-et l'épave dans les 7 variantes ; **regardez-la** et corrigez jusqu'à ce que le navire soit reconnaissable et ses dégâts
+et l'épave dans les 4 variantes ; **regardez-la** et corrigez jusqu'à ce que le navire soit reconnaissable et ses dégâts
 crédibles. Le script de contrôle du galion (`wk.collide()` puis une coupe des boîtes) est un bon exemple pour vérifier les
 collisions.
 
@@ -58,7 +58,7 @@ collisions.
 
 `wk.pose(roll, pitch, yaw=0, bury, offset=None)` : gîte (8 à 25°), assiette légère, enfouissement en blocs (la quille passe
 sous le niveau de l'ancre). `offset=None` : placement automatique (largeur centrée sur l'ancre, la proue 1.5 bloc devant
-elle, figé au premier `collide()`). Même pose pour les 7 variantes.
+elle, figé au premier `collide()`). Même pose pour les 4 variantes.
 
 ### Dégâts (`damage`) : tous travaillent sur les éléments vivants, dans l'ordre des appels
 
@@ -80,9 +80,10 @@ ne flotte en l'air ; un dirigeable / ballon est posé au sol (enveloppe crevée 
 
 ### Détails des variantes (`details`)
 
-`V = wk.variant(clé)` avec la clé d'une variante (`classique`, `sous_marine`, `jungle`, `maudite_sang`, `maudite_impie`,
-`maudite_necrotique`, `maudite_spectral`, `fantome`) ou d'un groupe (`maudite` : les quatre maudites ; `seche` : toutes sauf
-la sous-marine). Chaque appel crée un os `only_<clé>_<nom>_<n>` (caché pour les autres variantes) et ses os animés du
+`V = wk.variant(clé)` avec la clé d'une variante (`classique`, `sous_marine`, `jungle`, `maudite`, `fantome`) ou du groupe
+`seche` (toutes sauf la sous-marine). **4 variantes** : la maudite unique a les couleurs nécrotiques (violet) ; les anciennes
+clés `maudite_sang`, `maudite_impie`, `maudite_spectral` sont **ignorées avec un avertissement** (aucun détail créé) et
+`maudite_necrotique` est un alias de `maudite`. Écrivez les détails maudits une seule fois : `M = wk.variant("maudite")`. Chaque appel crée un os `only_<clé>_<nom>_<n>` (caché pour les autres variantes) et ses os animés du
 contrat NecroRig. Les points viennent de `wk.surface(n, bones, facing="up"/"down"/"side", y_range=(min, max monde), seed)`
 (points des faces, repère du modèle, avec leur normale) ou de `wk.attach(p)`.
 
@@ -92,7 +93,7 @@ contrat NecroRig. Les points viennent de `wk.surface(n, bones, facing="up"/"down
 | `V.barnacles(p, n, count, radius)` / `V.coral(p, size)` | balanes, coquillages / corail branchu | |
 | `V.moss(p, n, size)` / `V.fern(p)` / `V.flower(p)` / `V.root(p, dir, length)` | mousse en relief, fougère, fleur, racine | |
 | `V.vine(p, length)` | liane qui pend, feuilles | `wave_` |
-| `V.crystal(p, size, count)` / `V.vein(p, dir, length, n)` | cristaux et veines lumineux de la couleur de la variante maudite | `pulse_` |
+| `V.crystal(p, size, count)` / `V.vein(p, dir, length, n)` | cristaux et veines lumineux violets (maudite) | `pulse_` |
 | `V.flame(p, size)` | flamme spectrale (+ point `fx_flame`) | `flicker_` |
 | `V.rag(p, length, width)` / `V.rope(p, length, mat)` | lambeau de toile / cordage (ou chaîne) qui pend | `wavez_` / `sway_` |
 | `V.fx(kind, p)` | point de particules : `bubble`, `leaf`, `insect`, `mist`, `flame`, `glint`, `soul`, `drip` | |
@@ -100,8 +101,9 @@ contrat NecroRig. Les points viennent de `wk.surface(n, bones, facing="up"/"down
 
 Matériaux (`wreck_atlas.MATERIALS`, atlas commun figé 512 x 512) : bois, cordages, toile, métal (`rope`, `cloth_dirty`,
 `wood_grey`, `iron_rust`, `chain`, `canvas_envelope`…), fond marin (`algae`, `kelp`, `barnacle`, `shell`, `coral_*`…),
-jungle (`moss*`, `vine`, `leaf*`, `fern`, `root`, `flower_*`…), maudites (`glow_crystal_<v>`, `glow_vein_<v>`,
-`glow_flame_<v>`, `corrupt_<v>`, `bone`, `soot`, `tar`…). Les cubes `glow*` sont en pleine lumière.
+jungle (`moss*`, `vine`, `leaf*`, `fern`, `root`, `flower_*`…), maudite (`glow_crystal_necrotique`, `glow_vein_necrotique`,
+`glow_flame_necrotique`, `corrupt_necrotique`, `bone`, `soot`, `tar`… ; l'atlas garde aussi les tuiles des trois anciennes
+couleurs, inutilisées). Les cubes `glow*` sont en pleine lumière.
 
 Visez une centaine à quelques centaines de cubes par variante : les détails ne doivent pas coûter plus que le navire.
 
@@ -125,7 +127,7 @@ des variantes), contrat des os (`fx_*` vides, `pulse_*` / `flicker_*` en cubes `
 
 ## Fichiers
 
-* `wrecklib.py` : l'API ci-dessus, l'application du patch (comme Java), le registre des 142 objets (`python3 wrecklib.py
+* `wrecklib.py` : l'API ci-dessus, l'application du patch (comme Java), le registre des 82 objets (`python3 wrecklib.py
   registry`, fondation seulement), les icônes provisoires (`python3 wrecklib.py icons`), la fixture du test des textures
   (`python3 wrecklib.py fixture`, à relancer seulement si l'algorithme des textures change, avec Java).
 * `wreck_texture.py` : textures des variantes (identique à `WreckTexture.java`).

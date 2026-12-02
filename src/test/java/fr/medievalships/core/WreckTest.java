@@ -27,29 +27,28 @@ import com.google.gson.JsonParser;
 import fr.medievalships.client.model.BbModel;
 
 /**
- * The ship wrecks (1.38.0): the fixed list gives exactly 142 ids (the twenty ships of {@code Ships.ALL} in seven variants,
+ * The ship wrecks (1.38.0): the fixed list gives exactly 82 ids (the twenty ships of {@code Ships.ALL} in four variants,
  * then the two ghost ships), every ship of the mod has its wrecks, the names follow the ship types' names, the registry
  * files and the names in both languages exist; the bones of a variant are told apart ({@code only_<key>_*}, longest key
- * first, the groups "maudite" and "seche"); the textures of the variants are computed by the SAME algorithm as
+ * first, the group "seche", the retired cursed colours drawn by none); the textures of the variants are computed by the SAME algorithm as
  * {@code tools/wreck/wreck_texture.py} (digests of the fixture it wrote); and for every ship whose patch exists: the patch
  * fits the ship's current model ({@code sourceHash}, {@code sourceElements}: a ship model changed without regenerating
- * its wreck fails here), it applies and the result loads as a model, its seven descriptors (and its ghost's) name it and
+ * its wreck fails here), it applies and the result loads as a model, its four descriptors (and its ghost's) name it and
  * have collision boxes inside their extent. Ships whose generator has not been run yet are listed as missing, their
  * wrecks still registered (and refused when placed).
  */
 public class WreckTest {
 	private static final Path ASSETS = Path.of("src/main/resources/assets/medievalships");
-	private static final List<String> SUFFIXES = List.of("classique", "sous_marine", "jungle", "maudite_sang", "maudite_impie", "maudite_necrotique",
-			"maudite_spectral");
+	private static final List<String> SUFFIXES = List.of("classique", "sous_marine", "jungle", "maudite");
 
 	@Test
 	void idsFromTheFixedList() {
 		assertEquals(20, WreckTypes.SHIPS.size());
-		assertEquals(7, WreckTypes.VARIANTS.size());
+		assertEquals(4, WreckTypes.VARIANTS.size());
 		assertEquals(2, WreckTypes.GHOSTS.size());
-		assertEquals(142, WreckTypes.COUNT);
-		assertEquals(142, WreckTypes.ALL.size());
-		assertEquals(142, TentTypes.WRECKS.size());
+		assertEquals(82, WreckTypes.COUNT);
+		assertEquals(82, WreckTypes.ALL.size());
+		assertEquals(82, TentTypes.WRECKS.size());
 		Set<String> seen = new HashSet<>();
 		int k = 0;
 		for (WreckTypes.Ship s : WreckTypes.SHIPS) {
@@ -70,17 +69,18 @@ public class WreckTest {
 				assertFalse(t.isAnyDecoration() || t.isNecro() || t.isJungle(), t.id());
 			}
 		}
-		assertEquals("epave_ghost_viking", WreckTypes.ALL.get(140).id());
-		assertEquals("epave_ghost_sloop", WreckTypes.ALL.get(141).id());
-		assertEquals("medieval_galley", WreckTypes.shipOf(WreckTypes.ALL.get(140)).id());
-		assertEquals("trade_sloop", WreckTypes.shipOf(WreckTypes.ALL.get(141)).id());
-		assertEquals(WreckTypes.Variant.FANTOME, WreckTypes.variantOf(WreckTypes.ALL.get(141)));
-		assertEquals("ghost_sloop", WreckTypes.ghostOf(WreckTypes.ALL.get(141)).ghost());
+		assertEquals("epave_ghost_viking", WreckTypes.ALL.get(80).id());
+		assertEquals("epave_ghost_sloop", WreckTypes.ALL.get(81).id());
+		assertEquals("medieval_galley", WreckTypes.shipOf(WreckTypes.ALL.get(80)).id());
+		assertEquals("trade_sloop", WreckTypes.shipOf(WreckTypes.ALL.get(81)).id());
+		assertEquals(WreckTypes.Variant.FANTOME, WreckTypes.variantOf(WreckTypes.ALL.get(81)));
+		assertEquals("ghost_sloop", WreckTypes.ghostOf(WreckTypes.ALL.get(81)).ghost());
 		for (TentType t : TentTypes.PROPS) {
 			assertFalse(t.isWreck(), t.id());
 		}
-		assertEquals(7, WreckTypes.ofShip("galleon").size());
+		assertEquals(4, WreckTypes.ofShip("galleon").size());
 		assertNull(WreckTypes.byId("epave_inconnue"));
+		assertNull(WreckTypes.byId("epave_galleon_maudite_sang"), "the retired cursed colours are no wrecks any more");
 	}
 
 	@Test
@@ -105,15 +105,15 @@ public class WreckTest {
 			// the French name of the ship type (its first letter lower-cased when it is a common noun)
 			assertEquals(t.frenchName().substring(1), s.french().substring(1), t.id());
 			assertEquals(Character.toLowerCase(t.frenchName().charAt(0)), Character.toLowerCase(s.french().charAt(0)), t.id());
-			assertEquals(7, WreckTypes.ofShip(t.id()).size());
+			assertEquals(4, WreckTypes.ofShip(t.id()).size());
 		}
 		assertEquals(20, i);
 		assertEquals("épave de grand galion (classique)", WreckTypes.get("galleon", WreckTypes.Variant.CLASSIQUE).frenchName());
 		assertEquals("épave de grand galion (sous-marine)", WreckTypes.get("galleon", WreckTypes.Variant.SOUS_MARINE).frenchName());
-		assertEquals("épave de dirigeable steampunk maudite (sang)", WreckTypes.get("steampunk_airship", WreckTypes.Variant.MAUDITE_SANG).frenchName());
+		assertEquals("épave de dirigeable steampunk (maudite)", WreckTypes.get("steampunk_airship", WreckTypes.Variant.MAUDITE).frenchName());
 		assertEquals("Great Galleon Wreck (Classic)", WreckTypes.get("galleon", WreckTypes.Variant.CLASSIQUE).englishName());
-		assertEquals("Great Galleon Wreck (Cursed, Spectral)", WreckTypes.get("galleon", WreckTypes.Variant.MAUDITE_SPECTRAL).englishName());
-		assertEquals("épave de drakkar fantôme", WreckTypes.ALL.get(140).frenchName());
+		assertEquals("Great Galleon Wreck (Cursed)", WreckTypes.get("galleon", WreckTypes.Variant.MAUDITE).englishName());
+		assertEquals("épave de drakkar fantôme", WreckTypes.ALL.get(80).frenchName());
 	}
 
 	@Test
@@ -136,6 +136,17 @@ public class WreckTest {
 			assertTrue(dragon.contains("\"medievalships:" + id + "\""), "dragon_immune " + id);
 			assertTrue(wither.contains("\"medievalships:" + id + "\""), "wither_immune " + id);
 		}
+		// nothing left of the retired cursed colours (seven variants in the first drafts)
+		for (WreckTypes.Ship s : WreckTypes.SHIPS) {
+			for (String old : List.of("maudite_sang", "maudite_impie", "maudite_necrotique", "maudite_spectral")) {
+				String id = "epave_" + s.id() + "_" + old;
+				assertFalse(fr.has("block.medievalships." + id) || en.has("block.medievalships." + id), id);
+				assertFalse(Files.exists(ASSETS.resolve("blockstates/" + id + ".json")) || Files.exists(ASSETS.resolve("items/" + id + ".json"))
+						|| Files.exists(ASSETS.resolve("models/item/" + id + ".json")) || Files.exists(ASSETS.resolve("textures/item/" + id + ".png"))
+						|| Files.exists(ASSETS.resolve("wreck/" + id + ".json")), id);
+				assertFalse(dragon.contains("\"medievalships:" + id + "\"") || wither.contains("\"medievalships:" + id + "\""), id);
+			}
+		}
 		assertTrue(Files.exists(ASSETS.resolve("models/block/wreck.json")));
 		assertTrue(Files.exists(ASSETS.resolve("textures/entity/wreck_details.png")), "the shared atlas of the details");
 	}
@@ -144,21 +155,28 @@ public class WreckTest {
 	void variantBones() {
 		assertEquals("classique", WreckTypes.onlyKey("only_classique_cordages"));
 		assertEquals("sous_marine", WreckTypes.onlyKey("only_sous_marine_algues_3"));
-		assertEquals("maudite_sang", WreckTypes.onlyKey("only_maudite_sang_cristaux"));
 		assertEquals("maudite", WreckTypes.onlyKey("only_maudite_flammes"));
+		assertEquals("maudite", WreckTypes.onlyKey("only_maudite_necrotique_cristaux"), "the old necrotic key: the cursed variant's");
+		assertEquals("maudite_sang", WreckTypes.onlyKey("only_maudite_sang_cristaux"), "a retired key, still recognised");
 		assertEquals("seche", WreckTypes.onlyKey("only_seche_cordages"));
 		assertEquals("fantome", WreckTypes.onlyKey("only_fantome"));
 		assertNull(WreckTypes.onlyKey("only_inconnue_x"));
 		assertNull(WreckTypes.onlyKey("hull"));
 		assertTrue(WreckTypes.shownFor("hull", WreckTypes.Variant.JUNGLE));
-		assertTrue(WreckTypes.shownFor("only_maudite_x", WreckTypes.Variant.MAUDITE_IMPIE));
+		assertTrue(WreckTypes.shownFor("only_maudite_x", WreckTypes.Variant.MAUDITE));
 		assertFalse(WreckTypes.shownFor("only_maudite_x", WreckTypes.Variant.CLASSIQUE));
+		assertTrue(WreckTypes.shownFor("only_maudite_necrotique_x", WreckTypes.Variant.MAUDITE));
 		assertTrue(WreckTypes.shownFor("only_seche_x", WreckTypes.Variant.FANTOME));
+		assertTrue(WreckTypes.shownFor("only_seche_x", WreckTypes.Variant.MAUDITE));
 		assertFalse(WreckTypes.shownFor("only_seche_x", WreckTypes.Variant.SOUS_MARINE));
-		assertFalse(WreckTypes.shownFor("only_maudite_sang_x", WreckTypes.Variant.MAUDITE_IMPIE));
-		assertTrue(WreckTypes.shownFor("only_maudite_sang_x", WreckTypes.Variant.MAUDITE_SANG));
-		assertEquals(0xC0121E, WreckTypes.Variant.MAUDITE_SANG.primary(), "the blood variant's red, the necromantic decorations' own");
-		assertEquals(0x35E6D8, WreckTypes.Variant.MAUDITE_SPECTRAL.primary());
+		for (WreckTypes.Variant v : WreckTypes.Variant.values()) {
+			for (String old : List.of("only_maudite_sang_x", "only_maudite_impie_x", "only_maudite_spectral_x")) {
+				assertFalse(WreckTypes.shownFor(old, v), old + " is drawn by no variant (" + v + ")");
+			}
+		}
+		assertEquals(0x9B3BFF, WreckTypes.Variant.MAUDITE.primary(), "the necrotic violet, the necromantic decorations' own");
+		assertEquals(NecroTypes.Variant.NECROTIQUE, WreckTypes.Variant.MAUDITE.curse());
+		assertEquals(NecroTypes.Variant.NECROTIQUE.primary(), WreckTypes.Variant.MAUDITE.primary());
 	}
 
 	/** The synthetic image of wreck_texture.synthetic(): the same texels in Java and in Python. */
@@ -311,8 +329,7 @@ public class WreckTest {
 			for (String v : List.of("sous_marine", "jungle")) {
 				assertTrue(keys.contains(v), s.id() + ": details of the variant " + v);
 			}
-			assertTrue(keys.contains("maudite") || keys.containsAll(List.of("maudite_sang", "maudite_impie", "maudite_necrotique", "maudite_spectral")),
-					s.id() + ": details of the cursed variants");
+			assertTrue(keys.contains("maudite"), s.id() + ": details of the cursed variant");
 			WreckPatch.Pose pose = WreckPatch.pose(patch);
 			assertTrue(Math.abs(pose.roll()) <= 40 && Math.abs(pose.pitch()) <= 30 && pose.bury() >= 0 && pose.bury() < 8, s.id() + ": a sane pose");
 			for (WreckPatch.Tear t : WreckPatch.tears(patch)) {
@@ -332,18 +349,18 @@ public class WreckTest {
 	@Test
 	void descriptorsOfTheGeneratedShips() throws Exception {
 		for (WreckTypes.Ship s : generated()) {
-			List<TentType> seven = WreckTypes.ofShip(s.id());
-			assertEquals(7, seven.size());
-			TentType first = seven.get(0);
+			List<TentType> four = WreckTypes.ofShip(s.id());
+			assertEquals(4, four.size());
+			TentType first = four.get(0);
 			assertTrue(first.colliders().size() > 20, s.id() + ": collision boxes (" + first.colliders().size() + ")");
-			for (TentType t : seven) {
+			for (TentType t : four) {
 				assertTrue(WreckTypes.available(t), t.id());
 				JsonObject d = read(ASSETS.resolve("wreck/" + t.id() + ".json"));
 				assertEquals(s.id(), d.get("ship").getAsString());
 				assertEquals(WreckTypes.variantOf(t).key(), d.get("variant").getAsString());
 				assertEquals(s.patch(), d.get("patch").getAsString());
 				assertEquals(s.model(), t.model());
-				assertSame(first.colliders(), t.colliders(), "the seven variants share their boxes");
+				assertSame(first.colliders(), t.colliders(), "the four variants share their boxes");
 				TentType.Box e = t.extent();
 				assertTrue(e.width() > 2 && e.depth() > 2 && e.height() > 1, t.id());
 				for (TentType.Box b : t.colliders()) {

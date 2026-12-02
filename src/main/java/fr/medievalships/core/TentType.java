@@ -212,7 +212,7 @@ public final class TentType {
 	private final Box extent;
 	/**
 	 * The collision boxes and their turned copies (1.38.0: turned the first time a facing asks for them, and shared by the
-	 * seven variants of a wreck, whose thousands of boxes are the same).
+	 * four variants of a wreck, whose thousands of boxes are the same).
 	 */
 	private ColliderSet colliderSet;
 	private final Box[] rotatedExtent = new Box[4];
@@ -291,7 +291,7 @@ public final class TentType {
 	}
 
 	/**
-	 * Gives this prop the very collision boxes of another (1.38.0: the seven variants of a wreck share their thousands of
+	 * Gives this prop the very collision boxes of another (1.38.0: the four variants of a wreck share their thousands of
 	 * boxes, read once).
 	 */
 	TentType shareColliders(TentType other) {
@@ -351,7 +351,7 @@ public final class TentType {
 	}
 
 	/**
-	 * A ship wreck (1.38.0, {@link WreckTypes}): one of the twenty ships' wrecks in seven variants, or a ghost ship's wreck;
+	 * A ship wreck (1.38.0, {@link WreckTypes}): one of the twenty ships' wrecks in four variants, or a ghost ship's wreck;
 	 * its own block (waterloggable), block entity type and renderer (the ship's model with the wreck's patch).
 	 */
 	public boolean isWreck() {

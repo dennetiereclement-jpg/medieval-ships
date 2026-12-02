@@ -3,8 +3,9 @@
 Chaque navire du mod a son **épave** : un décor posé en un bloc, dessiné à partir du modèle du navire lui-même, réellement
 endommagé (coque trouée aux planches coupées, mâts brisés et couchés, voiles déchirées, canons renversés, enveloppe de
 dirigeable crevée et affaissée…), couché sur le côté et à moitié enfoui, sur terre, dans l'eau ou au fond de la mer. Elle
-existe en **7 variantes** : classique, sous-marine, jungle et maudite en quatre couleurs (sang, impie, nécrotique,
-spectral) ; les deux navires fantômes ont aussi la leur. **142 objets** `medievalships:epave_…`, tous dans l'onglet créatif
+existe en **4 variantes** : classique, sous-marine, jungle et maudite (aux couleurs nécrotiques, violet) ; les deux navires
+fantômes ont aussi la leur. **82 objets** `medievalships:epave_…` (20 navires × 4 variantes + 2 épaves fantômes), tous dans
+l'onglet créatif
 **Épaves de navires**.
 
 Une épave est **statique** : aucune IA, aucune physique, aucune gravité, aucun butin, aucun mob ; **aucune génération
@@ -45,22 +46,21 @@ naturelle** (elle n'existe que là où un joueur ou un administrateur la pose). 
 | `gear_steamship` | Épave de navire à vapeur à engrenages | non |
 | (fantômes) `epave_ghost_viking`, `epave_ghost_sloop` | Épave de drakkar fantôme, Épave de sloop fantôme | non |
 
-### Les 7 variantes (`<variante>`)
+### Les 4 variantes (`<variante>`)
 
 | Suffixe | Nom affiché | Aspect |
 |---|---|---|
 | `classique` | (classique) / *(Classic)* | navire échoué, abandonné : bois vieilli et grisé, taches d'eau, cordages qui pendent, lambeaux de voiles, brume |
 | `sous_marine` | (sous-marine) / *(Sunken)* | coulé depuis longtemps : teinte bleu-vert, algues hautes qui ondulent, varech, balanes, coquillages, coraux, rouille sur le fer, bulles |
 | `jungle` | (jungle) / *(Jungle)* | envahi : mousse en relief, lianes pendantes qui ondulent, racines, fougères, fleurs, feuilles qui tombent, insectes |
-| `maudite_sang` | maudite (sang) / *(Cursed, Blood)* | bois sombre corrompu, fissures et veines rouges, cristaux rouges lumineux qui pulsent, flammes spectrales, murmures |
-| `maudite_impie` | maudite (impie) / *(Cursed, Unholy)* | idem en vert-jaune maladif |
-| `maudite_necrotique` | maudite (nécrotique) / *(Cursed, Necrotic)* | idem en violet |
-| `maudite_spectral` | maudite (spectral) / *(Cursed, Spectral)* | idem en cyan / turquoise (flammes d'âme) |
+| `maudite` | (maudite) / *(Cursed)* | bois sombre corrompu, fissures et veines violettes, cristaux violets lumineux qui pulsent, flammes spectrales, ossements, chaînes, brume, murmures |
 
-Les couleurs des maudites sont celles des [décorations nécromantiques](NECRO.md). L'épave fantôme a la géométrie de l'épave
+La maudite prend les matériaux et les teintes de la variante **nécrotique** des [décorations nécromantiques](NECRO.md)
+(violet `#9B3BFF`). Les quatre couleurs des premières versions (sang, impie, nécrotique, spectral) ont été abandonnées :
+leurs identifiants `epave_<navire>_maudite_<couleur>` n'existent plus. L'épave fantôme a la géométrie de l'épave
 de son navire de base et l'aspect du navire fantôme (sa texture spectrale, sa lueur pulsée, sa pâle lumière la nuit).
 
-Les 7 variantes d'un navire ont **la même géométrie et la même pose** ; seuls leurs détails (algues, mousse, cristaux…) et
+Les 4 variantes d'un navire ont **la même géométrie et la même pose** ; seuls leurs détails (algues, mousse, cristaux…) et
 leurs textures diffèrent.
 
 ### Les pilotes
@@ -80,7 +80,7 @@ leurs textures diffèrent.
 
 ## Obtenir
 
-- **Onglet créatif** « Épaves de navires » : les 142 objets, navire par navire (ses 7 variantes à la suite), puis les deux
+- **Onglet créatif** « Épaves de navires » : les 82 objets, navire par navire (ses 4 variantes à la suite), puis les deux
   épaves fantômes.
 - **Commande vanilla** : `/give @p medievalships:epave_galleon_classique`.
 - **Commande du mod** (administrateurs) : `/epave give <id> [joueurs]`.
@@ -111,7 +111,7 @@ de vent), ne se pousse pas au piston, et ni le dragon ni le Wither ne la détrui
 | `/epave deplacer <de x y z> <à x y z> [orientation]` (`move`) | déplace une épave en une commande (refusé, et laissée en place, si la nouvelle place ne convient pas) |
 | `/epave list` | les épaves chargées, de la plus proche à la plus lointaine |
 | `/epave nearest` (`proche`) | l'épave la plus proche : nom, position, orientation, distance |
-| `/epave types` | les 142 identifiants et leurs noms |
+| `/epave types` | les 82 identifiants et leurs noms |
 | `/epave give <id> [joueurs]` | donne l'objet |
 
 `/wreck` est le même arbre de commandes sous un nom anglais.
@@ -129,12 +129,12 @@ rangées dans une grille (cellules de 4 blocs) : un joueur ou un mob ne teste qu
 Rien côté serveur ; chaque client, près d'une épave (32 blocs par défaut) :
 
 - os animés des détails : lambeaux de voile et algues qui ondulent, lianes, cordages et chaînes qui se balancent, flammes
-  spectrales qui vacillent, cristaux et veines qui pulsent (la lueur des maudites) ;
+  spectrales qui vacillent, cristaux et veines qui pulsent (la lueur de la maudite) ;
 - particules (rares, quelques-unes par seconde au plus) : bulles (variante sous-marine, et toute épave posée sous l'eau),
-  feuilles qui tombent et insectes (jungle), brume (classique, maudites), flammes spectrales et étincelles de la couleur de
-  la variante maudite, âmes, gouttes ;
+  feuilles qui tombent et insectes (jungle), brume (classique, maudite), flammes spectrales et étincelles violettes
+  (maudite ; flammes d'âme et âmes pour les épaves fantômes), âmes, gouttes ;
 - sons rares et discrets : grincements de vieux bois (toutes, 30 à 90 s d'intervalle, plus sourds sous l'eau), murmures pour
-  les maudites (60 à 150 s).
+  la maudite (60 à 150 s).
 
 ## Réglages
 
@@ -157,13 +157,13 @@ Section `server.wrecks` de `config/medievalships.json`, lue par **chaque client*
   `assets/medievalships/wreck/<navire>.patch.json` (plages d'éléments retirés, éléments ajoutés — morceaux des planches
   coupées avec leurs UV recalculées, éclats, parties déplacées, détails —, os ajoutés et posés, textures ajoutées, pose de
   repos, zones de voiles déchirées). Le client l'applique quand l'épave est dessinée pour la première fois (`WreckPatch`,
-  sur un fil de travail : aucune saccade), puis garde le modèle en cache (un par navire, partagé par ses 7 variantes).
+  sur un fil de travail : aucune saccade), puis garde le modèle en cache (un par navire, partagé par ses 4 variantes).
 - **Textures** : calculées au chargement à partir de celles du navire (`WreckTexture` : transformation par texel et bruit à
   graine fixe ; le même algorithme existe en Python pour les aperçus, un test JUnit vérifie qu'ils donnent les mêmes
   texels), enregistrées comme textures dynamiques ; les voiles déchirées sont des trous alpha 0/255 ; les détails utilisent
   un atlas commun `textures/entity/wreck_details.png`.
 - **Pose fixe** par navire (gîte, assiette, enfouissement), appliquée par la matrice du rendu et par le calcul des
-  collisions, identique pour les 7 variantes.
+  collisions, identique pour les 4 variantes.
 - **Descripteurs** `assets/medievalships/wreck/epave_<navire>_<variante>.json` : modèle, patch, étendue, boîtes de collision
   en entiers de quarts de bloc (`colliders_q`, lues une fois par navire et partagées par ses variantes), points nommés.
 - **Rendu** : renderer d'entité de bloc (`medievalships:wreck`), maillage statique cuit et culture par cellules, os animés du

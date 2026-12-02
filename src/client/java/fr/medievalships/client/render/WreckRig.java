@@ -14,7 +14,7 @@ import fr.medievalships.core.WreckTypes;
  * {@code wave_*}, {@code wavez_*}, {@code flicker_*}, {@code pulse_*}, {@code bob_*}, {@code flip_*}, the {@code detail}
  * bones, the empty {@code fx_<kind>_<n>} bones), the {@code only_<variant>_*} bones of one variant or group of variants
  * ({@link WreckTypes#shownFor}: hidden for the others, in the baked static part too), and the ship's own rigging
- * ({@code ropes}), left out far away like the details. The seven variants of a ship share the model, hence the rig.
+ * ({@code ropes}), left out far away like the details. The four variants of a ship share the model, hence the rig.
  */
 public final class WreckRig {
 	/** A particle point of a wreck: its kind, its model-local position (blocks, before the pose), the variant key it belongs to (or null). */

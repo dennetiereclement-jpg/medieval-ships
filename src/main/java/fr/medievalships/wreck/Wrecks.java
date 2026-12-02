@@ -25,7 +25,7 @@ import fr.medievalships.core.WreckTypes;
 
 /**
  * The ship wrecks (1.38.0): their block entity type {@code medievalships:wreck} and their creative tab "Épaves de navires"
- * ({@code medievalships:wrecks}: the 142 items ship by ship, each ship's seven variants in a row, then the two ghost ships'
+ * ({@code medievalships:wrecks}: the 82 items ship by ship, each ship's four variants in a row, then the two ghost ships'
  * wrecks). Registered by {@code Tents.register} once their blocks ({@link WreckBlock}) and items ({@code TentItem}) exist.
  * No natural generation: a wreck exists only where a player or an admin puts it.
  */
@@ -44,7 +44,7 @@ public final class Wrecks {
 				FabricBlockEntityTypeBuilder.create(WreckBlockEntity::new, blocks.toArray(Block[]::new)).build());
 	}
 
-	/** The tab "Épaves de navires": the 142 items in the order of {@link WreckTypes#ALL}, the classic galleon's wreck as its icon. */
+	/** The tab "Épaves de navires": the 82 items in the order of {@link WreckTypes#ALL}, the classic galleon's wreck as its icon. */
 	public static void registerGroup(Map<TentType, Item> items) {
 		TentType icon = WreckTypes.get("galleon", WreckTypes.Variant.CLASSIQUE);
 		Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()

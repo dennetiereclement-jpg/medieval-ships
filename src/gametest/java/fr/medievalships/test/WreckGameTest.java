@@ -44,8 +44,8 @@ import fr.medievalships.wreck.Wrecks;
 
 /**
  * In-game checks of the ship wrecks (1.38.0), on a stone platform of the flat world at x {@value #X}: the descriptors of the
- * two pilots (great galleon, steampunk airship) read and the 126 + 2 others listed as missing (their items exist, placing
- * one is refused with a message and places nothing); the tab "Épaves de navires" with its 142 items; the classic galleon's
+ * two pilots (great galleon, steampunk airship) read and the 72 + 2 others listed as missing (their items exist, placing
+ * one is refused with a message and places nothing); the tab "Épaves de navires" with its 82 items; the classic galleon's
  * wreck placed by a survival player's right click (item spent, bow towards him), the others by {@code /epave place}; each
  * with its block, facing, block entity, collision boxes (thousands, spatial index) known to the server and the client; the
  * wreck models and textures made on the client and drawn; a survival player walks on the listing deck (he stays on it) and
@@ -53,7 +53,7 @@ import fr.medievalships.wreck.Wrecks;
  * its deck's spot is on a collision box turned with it); a wreck laid in shallow water and one at the bottom of a deep pool
  * (anchor waterlogged, no bubble of air) with its bubbles; neither survival nor adventure breaks one, explosions and
  * pistons cannot (resistance, tags dragon_immune / wither_immune); the effects (particles, rare sounds); screenshots of the
- * seven variants of both pilots by day and at night, close; {@code /epave list}, {@code nearest}, {@code types},
+ * four variants of both pilots by day and at night, close; {@code /epave list}, {@code nearest}, {@code types},
  * {@code deplacer}, {@code remove} and {@code /tent remove} (nothing left). The solo run keeps two wrecks across a world
  * restart ({@link #beforeRestart}, {@link #afterRestart}); the dedicated server runs {@link #run} over the network.
  */
@@ -61,8 +61,10 @@ public final class WreckGameTest {
 	/** Away from every other scenario (the liquids at 12200, the vegetation at 15600). */
 	private static final int X = 13300, Z = 0;
 	private static final int GROUND = -60, Y = GROUND + 1;
-	/** The seven galleons in a row along x, 36 blocks apart (each 21 wide, 49 long towards -z), then the airships 30 apart. */
+	/** The four galleons in a row along x, 36 blocks apart (each 21 wide, 49 long towards -z), then the airships 30 apart. */
 	private static final int GALLEON_STEP = 36, AIRSHIP_STEP = 30, AIRSHIP_Z = Z + 40;
+	/** The variants of a pilot (four), and the middle of the row of galleons. */
+	private static final int N = WreckTypes.VARIANTS.size(), MID = X + (N - 1) * GALLEON_STEP / 2;
 	/** The water: a deep glass pool (the sunken galleon) and a shallow basin (the classic airship half in the water). */
 	private static final int POOL_X = X + 290, BASIN_X = X + 330;
 	private static final BlockPos RESTART = new BlockPos(X + 420, Y, Z);
@@ -192,11 +194,11 @@ public final class WreckGameTest {
 		log.accept("epaves: " + missing.size() + " wrecks without their geometry yet: " + (missing.size() > 8 ? missing.subList(0, 8) + "..." : missing));
 		boolean pilotsRead = WreckTypes.ofShip("galleon").stream().allMatch(WreckTypes::available)
 				&& WreckTypes.ofShip("steampunk_airship").stream().allMatch(WreckTypes::available);
-		check.accept(pilotsRead, "epaves: the fourteen wrecks of the two pilots (galleon, steampunk airship) are read and available");
+		check.accept(pilotsRead, "epaves: the " + 2 * N + " wrecks of the two pilots (galleon, steampunk airship) are read and available");
 		check.accept(missing.stream().noneMatch(m -> m.startsWith("epave_galleon_") || m.startsWith("epave_steampunk_airship_")),
 				"epaves: no pilot among the missing wrecks (" + missing.size() + " missing, the ships not generated yet)");
 
-		// ---- the tab and its 142 items
+		// ---- the tab and its 82 items
 		Object[] tab = context.computeOnClient((MinecraftClient c) -> {
 			ItemGroups.updateDisplayContext(c.world.getEnabledFeatures(), true, c.world.getRegistryManager());
 			ItemGroup g = Registries.ITEM_GROUP.get(Wrecks.GROUP);
@@ -211,10 +213,10 @@ public final class WreckGameTest {
 			}
 			return new Object[] {n, all, g.getDisplayName().getString()};
 		});
-		check.accept(Integer.valueOf(142).equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
-				"epaves: the tab \"" + tab[2] + "\" holds the 142 wreck items (" + tab[0] + ")");
+		check.accept(Integer.valueOf(WreckTypes.COUNT).equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
+				"epaves: the tab \"" + tab[2] + "\" holds the " + WreckTypes.COUNT + " wreck items (" + tab[0] + ")");
 
-		// ---- the classic galleon placed by a survival player's right click, the six others and the seven airships by command
+		// ---- the classic galleon placed by a survival player's right click, the three others and the four airships by command
 		List<TentType> galleons = WreckTypes.ofShip("galleon");
 		List<TentType> airships = WreckTypes.ofShip("steampunk_airship");
 		{
@@ -249,27 +251,27 @@ public final class WreckGameTest {
 			}
 		}
 		server.runCommand("gamemode creative @a");
-		for (int i = 1; i < 7; i++) {
+		for (int i = 1; i < N; i++) {
 			server.runCommand(String.format(Locale.ROOT, "epave place %s %s south", galleons.get(i).id(), pos(galleonSlot(i))));
 		}
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < N; i++) {
 			server.runCommand(String.format(Locale.ROOT, "epave place %s %s south", airships.get(i).id(), pos(airshipSlot(i))));
 		}
 		context.waitTicks(5);
 		int placed = 0;
-		for (int i = 0; i < 14; i++) {
-			TentType t = i < 7 ? galleons.get(i) : airships.get(i - 7);
-			BlockPos a = i < 7 ? galleonSlot(i) : airshipSlot(i - 7);
+		for (int i = 0; i < 2 * N; i++) {
+			TentType t = i < N ? galleons.get(i) : airships.get(i - N);
+			BlockPos a = i < N ? galleonSlot(i) : airshipSlot(i - N);
 			Object[] s = state(server, t, a);
 			boolean ok = Boolean.TRUE.equals(s[0]) && "south".equals(s[1]) && Boolean.TRUE.equals(s[2]) && Boolean.TRUE.equals(s[3]) && (int) s[5] > 100;
 			check.accept(ok, String.format(Locale.ROOT, "epaves: %s placed (facing %s), block entity, %d collision boxes, not waterlogged on land (%s)", t.id(), s[1],
 					s[5], s[4]));
 			placed += ok ? 1 : 0;
 		}
-		check.accept(placed == 14, "epaves: the seven wrecks of each pilot are placed (" + placed + ")");
+		check.accept(placed == 2 * N, "epaves: the " + N + " wrecks of each pilot are placed (" + placed + ")");
 		// the test client loads only a few chunks round the player: each pair of wrecks is checked from near it
 		StringBuilder unknownSb = new StringBuilder();
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < N; i++) {
 			BlockPos g = galleonSlot(i), a = airshipSlot(i);
 			server.runCommand("gamemode spectator @a");
 			tp(server, (g.getX() + a.getX()) / 2.0, Y + 20, Z + 20, 180, 60);
@@ -288,11 +290,11 @@ public final class WreckGameTest {
 		}
 		server.runCommand("gamemode creative @a");
 		String unknown = unknownSb.toString();
-		check.accept(unknown.isEmpty(), "epaves: the fourteen are known to the client (block entities, collisions predicted)" + (unknown.isEmpty() ? ""
+		check.accept(unknown.isEmpty(), "epaves: the " + 2 * N + " are known to the client (block entities, collisions predicted)" + (unknown.isEmpty() ? ""
 				: ": missing " + unknown));
 
 		// ---- the models and textures made on the client, the wrecks drawn
-		look(server, X + 3 * GALLEON_STEP, Y + 28, Z + 40, X + 3 * GALLEON_STEP, Y + 2, Z - 18);
+		look(server, MID, Y + 28, Z + 40, MID, Y + 2, Z - 18);
 		boolean models = waitModels(context);
 		context.waitTicks(40);
 		long drawn0 = context.computeOnClient((MinecraftClient c) -> WreckRenderer.drawnFrames);
@@ -302,7 +304,7 @@ public final class WreckGameTest {
 		long drawn = (long) made[2] - drawn0;
 		log.accept("epaves: models built " + made[0] + ", textures made " + made[1] + ", frames drawn " + drawn + ", waiting " + made[3]);
 		check.accept(models && (int) made[0] >= 2, "epaves: the wreck models of the two pilots are made on the client (" + made[0] + ")");
-		check.accept((int) made[1] >= 14, "epaves: the variant textures are computed on the client (" + made[1] + " dynamic textures)");
+		check.accept((int) made[1] >= 2 * N, "epaves: the variant textures are computed on the client (" + made[1] + " dynamic textures)");
 		check.accept(drawn > 0, "epaves: the wrecks are drawn (" + drawn + " wreck frames in 1 s)");
 
 		// ---- the placement preview: holding a wreck's item and aiming at free ground, a fitting ghost; a missing one, refused
@@ -524,18 +526,18 @@ public final class WreckGameTest {
 			check.accept(sounds > 0, "epaves: rare sounds near the wrecks, creaks and whispers (" + sounds + ")");
 		}
 
-		// ---- screenshots: the seven variants of each pilot, close, by day and at night; then the rows whole
+		// ---- screenshots: the four variants of each pilot, close, by day and at night; then the rows whole
 		server.runCommand("gamemode spectator @a");
-		String[] names = {"classique", "sous_marine", "jungle", "maudite_sang", "maudite_impie", "maudite_necrotique", "maudite_spectral"};
+		String[] names = WreckTypes.VARIANTS.stream().map(WreckTypes.Variant::key).toArray(String[]::new);
 		for (int night = 0; night < (allShots ? 2 : 0); night++) {
 			server.runCommand(night == 0 ? "time set 6000" : "time set 18000");
-			for (int i = 0; i < 7; i++) {
+			for (int i = 0; i < N; i++) {
 				BlockPos a = galleonSlot(i);
 				look(server, a.getX() - 21, Y + 11, a.getZ() - 4, a.getX() + 1, Y + 3, a.getZ() - 23);
 				context.waitTicks(i == 0 ? 30 : 16);
 				shot.accept(String.format(Locale.ROOT, "epaves_galion_%d_%s_%s", i + 1, names[i], night == 0 ? "jour" : "nuit"));
 			}
-			for (int i = 0; i < 7; i++) {
+			for (int i = 0; i < N; i++) {
 				BlockPos a = airshipSlot(i);
 				look(server, a.getX() - 17, Y + 8, a.getZ() + 1, a.getX(), Y + 3, a.getZ() - 11);
 				context.waitTicks(16);
@@ -543,9 +545,9 @@ public final class WreckGameTest {
 			}
 		}
 		server.runCommand("time set 6000");
-		look(server, X + 3 * GALLEON_STEP, Y + 34, Z + 34, X + 3 * GALLEON_STEP, Y, Z - 16);
+		look(server, MID, Y + 34, Z + 34, MID, Y, Z - 16);
 		context.waitTicks(30);
-		shot.accept("epaves_1_les_quatorze_jour");
+		shot.accept("epaves_1_les_huit_jour");
 
 		// ---- commands: /epave list, nearest, types, give, deplacer, remove, /tent remove
 		server.runCommand("gamemode creative @a");
@@ -556,7 +558,7 @@ public final class WreckGameTest {
 			}
 			return n;
 		});
-		check.accept(listed >= 14, "epaves: the fourteen are known to the collision registry (" + listed + ")");
+		check.accept(listed >= 2 * N, "epaves: the " + 2 * N + " are known to the collision registry (" + listed + ")");
 		tp(server, X + 10, Y + 2, Z + 20, 0, 0);
 		server.runCommand("epave list");
 		server.runCommand("epave nearest");
@@ -565,28 +567,28 @@ public final class WreckGameTest {
 		context.waitTicks(2);
 		boolean given = server.computeOnServer(srv -> player(srv).getInventory().count(fr.medievalships.tent.Tents.item(airships.get(2))) > 0);
 		check.accept(given, "epaves: /epave give gives the wreck's item");
-		BlockPos from = airshipSlot(6), to = airshipSlot(6).add(0, 0, 30);
+		BlockPos from = airshipSlot(N - 1), to = airshipSlot(N - 1).add(0, 0, 30);
 		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", to.getX() - 14, to.getZ() - 28, to.getX() + 14, to.getZ() + 6));
 		tp(server, to.getX() + 0.5, Y + 6, to.getZ() + 10, 180, 20);
 		context.waitTicks(20);
 		platform(context, server, to.getX() - 12, to.getZ() - 26, to.getX() + 12, to.getZ() + 4, 16);
 		server.runCommand(String.format(Locale.ROOT, "epave deplacer %s %s west", pos(from), pos(to)));
 		context.waitTicks(4);
-		Object[] moved = state(server, airships.get(6), to);
-		check.accept(Boolean.TRUE.equals(moved[0]) && "west".equals(moved[1]) && nothingLeft(server, airships.get(6), from),
+		Object[] moved = state(server, airships.get(N - 1), to);
+		check.accept(Boolean.TRUE.equals(moved[0]) && "west".equals(moved[1]) && nothingLeft(server, airships.get(N - 1), from),
 				"epaves: /epave deplacer moves a wreck (facing " + moved[1] + ", nothing left where it was)");
 		server.runCommand("epave remove " + pos(to));
-		for (int i = 0; i < 7; i++) {
+		for (int i = 0; i < N; i++) {
 			server.runCommand((i % 2 == 0 ? "epave remove " : "tent remove ") + pos(galleonSlot(i)));
-			if (i < 6) {
+			if (i < N - 1) {
 				server.runCommand((i % 2 == 1 ? "epave remove " : "tent remove ") + pos(airshipSlot(i)));
 			}
 		}
 		context.waitTicks(10);
-		boolean clean = nothingLeft(server, airships.get(6), to);
-		for (int i = 0; i < 7; i++) {
+		boolean clean = nothingLeft(server, airships.get(N - 1), to);
+		for (int i = 0; i < N; i++) {
 			clean &= nothingLeft(server, galleons.get(i), galleonSlot(i));
-			if (i < 6) {
+			if (i < N - 1) {
 				clean &= nothingLeft(server, airships.get(i), airshipSlot(i));
 			}
 		}
@@ -600,7 +602,7 @@ public final class WreckGameTest {
 				return "no client world";
 			}
 			StringBuilder sb = new StringBuilder();
-			for (int i = 0; i < 7; i++) {
+			for (int i = 0; i < N; i++) {
 				for (BlockPos b : new BlockPos[] {galleonSlot(i), airshipSlot(i)}) {
 					boolean col = TentCollisions.at(c.world, b) != null, be = c.world.getBlockEntity(b) instanceof WreckBlockEntity;
 					if (col || be) {
@@ -647,7 +649,7 @@ public final class WreckGameTest {
 		int index = 0, placedShips = 0, walked = 0;
 		for (WreckTypes.Ship s : ships) {
 			TentType classic = WreckTypes.get(s.id(), WreckTypes.Variant.CLASSIQUE);
-			// another variant for each ship, in turn: sunken, jungle, then the cursed ones
+			// another variant for each ship, in turn: sunken, jungle, cursed
 			TentType other = WreckTypes.get(s.id(), WreckTypes.VARIANTS.get(1 + index % (WreckTypes.VARIANTS.size() - 1)));
 			index++;
 			server.runCommand("gamemode creative @a");
@@ -717,13 +719,13 @@ public final class WreckGameTest {
 
 	// ------------------------------------------------------------------ across a restart (solo)
 
-	/** Before the restart: the classic galleon's wreck facing west on land, the spectral airship's facing north. */
+	/** Before the restart: the classic galleon's wreck facing west on land, the cursed airship's facing north. */
 	public static void beforeRestart(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check) {
 		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", RESTART.getX() - 56, RESTART.getZ() - 30, RESTART.getX() + 70,
 				RESTART.getZ() + 30));
 		context.waitTicks(10);
 		platform(context, server, RESTART.getX() - 54, RESTART.getZ() - 28, RESTART.getX() + 68, RESTART.getZ() + 28, 22);
-		TentType gal = WreckTypes.get("galleon", WreckTypes.Variant.CLASSIQUE), air = WreckTypes.get("steampunk_airship", WreckTypes.Variant.MAUDITE_SPECTRAL);
+		TentType gal = WreckTypes.get("galleon", WreckTypes.Variant.CLASSIQUE), air = WreckTypes.get("steampunk_airship", WreckTypes.Variant.MAUDITE);
 		server.runCommand(String.format(Locale.ROOT, "epave place %s %s west", gal.id(), pos(RESTART)));
 		server.runCommand(String.format(Locale.ROOT, "epave place %s %s north", air.id(), pos(RESTART.add(40, 0, 0))));
 		context.waitTicks(4);
@@ -741,7 +743,7 @@ public final class WreckGameTest {
 		look(server, RESTART.getX() + 20, Y + 26, RESTART.getZ() + 40, RESTART.getX() + 20, Y + 2, RESTART.getZ());
 		context.waitTicks(40);
 		world.waitForChunksRender();
-		TentType gal = WreckTypes.get("galleon", WreckTypes.Variant.CLASSIQUE), air = WreckTypes.get("steampunk_airship", WreckTypes.Variant.MAUDITE_SPECTRAL);
+		TentType gal = WreckTypes.get("galleon", WreckTypes.Variant.CLASSIQUE), air = WreckTypes.get("steampunk_airship", WreckTypes.Variant.MAUDITE);
 		Object[] g = state(server, gal, RESTART), a = state(server, air, RESTART.add(40, 0, 0));
 		check.accept(Boolean.TRUE.equals(g[0]) && "west".equals(g[1]) && Boolean.TRUE.equals(g[2]) && Boolean.TRUE.equals(g[3]),
 				"epaves: the galleon's wreck found again after the restart, facing " + g[1] + ", block entity and collisions");

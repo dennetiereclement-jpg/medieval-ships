@@ -35,7 +35,7 @@ import fr.medievalships.wreck.WreckBlockEntity;
  * within {@code effectsDistance} blocks of the player (32 by default, the {@code wrecks} settings), nothing on the server.
  * Particles at the {@code fx_*} points of the wreck's model (posed like the model): bubbles rising (the sunken variant, and
  * any wreck whose point is under water), leaves falling and insects (jungle), mist creeping (classic and cursed), spectral
- * flames and sparks of the cursed variant's colour (blood red, unholy green, necrotic violet, spectral turquoise), drops,
+ * flames and sparks of the cursed variant's necrotic violet (soul fire and souls for the ghost ships' wrecks), drops,
  * souls; at most a few a second per wreck ({@code particleChance} times the decorations' budget, 40 % of it with the
  * particles "decreased", none "minimal" or with {@code particles} off). Rare quiet sounds: old wood creaking now and then
  * (every wreck, 30 to 90 s apart), whispers for the cursed ones (60 to 150 s apart); off with {@code sounds}.
@@ -173,15 +173,15 @@ public final class WreckEffects {
 					add(world, ParticleTypes.BUBBLE, x, y, z, 0, 0.05, 0);
 					bubbles++;
 				} else {
-					// a spectral flame of the variant's colour (soul fire for the spectral one)
-					ParticleEffect flame = v == WreckTypes.Variant.MAUDITE_SPECTRAL ? ParticleTypes.SOUL_FIRE_FLAME
+					// a spectral flame of the necrotic violet (soul fire for a ghost ship's wreck)
+					ParticleEffect flame = v == WreckTypes.Variant.FANTOME ? ParticleTypes.SOUL_FIRE_FLAME
 							: v.cursed() ? new DustColorTransitionParticleEffect(col | 0x202020, col, 0.8f) : ParticleTypes.SMALL_FLAME;
 					add(world, flame, x, y, z, 0, flame == ParticleTypes.SOUL_FIRE_FLAME || flame == ParticleTypes.SMALL_FLAME ? 0.01 : 0.12, 0);
 				}
 			}
-			case GLINT -> add(world, v == WreckTypes.Variant.MAUDITE_SPECTRAL && r.nextBoolean() ? ParticleTypes.GLOW : new DustParticleEffect(col, 0.6f), x,
+			case GLINT -> add(world, v == WreckTypes.Variant.FANTOME && r.nextBoolean() ? ParticleTypes.GLOW : new DustParticleEffect(col, 0.6f), x,
 					y, z, 0, 0, 0);
-			case SOUL, RISE -> add(world, v == WreckTypes.Variant.MAUDITE_SPECTRAL ? ParticleTypes.SOUL : new DustColorTransitionParticleEffect(col, 0x0A0A0A, 1.0f),
+			case SOUL, RISE -> add(world, v == WreckTypes.Variant.FANTOME ? ParticleTypes.SOUL : new DustColorTransitionParticleEffect(col, 0x0A0A0A, 1.0f),
 					x, y, z, 0, 0.03, 0);
 			case DRIP -> add(world, wet ? ParticleTypes.BUBBLE : ParticleTypes.DRIPPING_WATER, x, y, z, 0, 0, 0);
 			case SMOKE -> add(world, ParticleTypes.SMOKE, x, y, z, 0, 0.02, 0);

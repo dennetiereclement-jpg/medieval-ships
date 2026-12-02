@@ -14,12 +14,12 @@ import java.util.List;
  * <li>classic: wood greyed and bleached by the sun, water stains, grain;</li>
  * <li>sunken: blue-green, darker, patches of algae, barnacles, rust on the greyish (iron) texels;</li>
  * <li>jungle: weathered wood under patches of moss and lichen;</li>
- * <li>cursed (blood, unholy, necrotic, spectral): dark corrupted wood, cracks and veins of the variant's colour;</li>
+ * <li>cursed: dark corrupted wood, cracks and veins of the necrotic violet (the necromantic decorations' own);</li>
  * <li>ghost: the ghost ship's own texture, untouched (only torn).</li>
  * </ul>
- * Then the torn sails: in each torn area of the patch ({@link WreckPatch.Tear}), the texels where a noise falls under the
- * area's amount (more along its edges) become fully transparent (alpha 0: the cut-out layers drop them); alpha stays
- * 0 or what it was, never in between.
+ * Then the torn sails ({@link #tear}): in each torn area of the patch ({@link WreckPatch.Tear}), a few big ragged holes, a
+ * frayed bottom and a burnt border round the holes; the holes become fully transparent (alpha 0: the cut-out layers drop
+ * them); alpha stays 0 or what it was, never in between.
  */
 public final class WreckTexture {
 	private WreckTexture() {
@@ -213,7 +213,7 @@ public final class WreckTexture {
 				c[2] *= f;
 			}
 			default -> {
-				// the four cursed variants: dark corrupted wood, cracks and veins of the variant's colour
+				// the cursed variant: dark corrupted wood, cracks and veins of the necrotic violet
 				int col = v.primary();
 				double pr = (col >> 16) & 0xff, pg = (col >> 8) & 0xff, pb = col & 0xff;
 				mix(c, lum, lum, lum, 0.78);

@@ -162,23 +162,21 @@ def details(wk):
     for p, n in deck_top[18:22]:
         J.fx("insect", p + up * 0.5)
 
-    # ---- maudites : cristaux qui percent l'enveloppe, veines sur la nacelle, flammes spectrales
-    for key in ("maudite_sang", "maudite_impie", "maudite_necrotique", "maudite_spectral"):
-        M = wk.variant(key)
-        M.rng = np.random.default_rng(777)
-        for p, n in env_top[40:52]:
-            M.crystal(p, size=0.8, count=3)
-        for p, n in hull_side[14:26]:
-            M.vein(p, up * 0.7 + np.cross(n, up) * 0.7, length=1.0, n=n)
-        for p, n in deck_top[22:25]:
-            M.flame(p, size=0.4)
-        for p, n in env_top[52:58]:
-            M.fx("mist", p + up * 0.3)
-        for p, n in env_top[58:61]:
-            M.fx("soul", p + up * 0.8)
-    G = wk.variant("maudite")
+    # ---- maudite (violet necrotique) : cristaux qui percent l'enveloppe, veines sur la nacelle, flammes spectrales, chaines
+    M = wk.variant("maudite")
+    M.rng = np.random.default_rng(777)
+    for p, n in env_top[40:52]:
+        M.crystal(p, size=0.8, count=3)
+    for p, n in hull_side[14:26]:
+        M.vein(p, up * 0.7 + np.cross(n, up) * 0.7, length=1.0, n=n)
+    for p, n in deck_top[22:25]:
+        M.flame(p, size=0.4)
+    for p, n in env_top[52:58]:
+        M.fx("mist", p + up * 0.3)
+    for p, n in env_top[58:61]:
+        M.fx("soul", p + up * 0.8)
     for p, n in under[24:28]:
-        G.rope(p, length=1.6, mat="chain")
+        M.rope(p, length=1.6, mat="chain")
 
 
 def spots(wk):

@@ -18,8 +18,8 @@ import com.google.gson.JsonParser;
 
 /**
  * The ship wrecks (1.38.0): a fixed list of the twenty ships of the mod ({@link #SHIPS}, in the order of {@code Ships.ALL})
- * times seven variants ({@link Variant}: classic, sunken, jungle, and cursed in the four colours of the necromantic
- * decorations), plus the wrecks of the two ghost ships ({@link #GHOSTS}): 142 {@link TentType}s of their own family
+ * times four variants ({@link Variant}: classic, sunken, jungle, and cursed in the necrotic violet of the necromantic
+ * decorations), plus the wrecks of the two ghost ships ({@link #GHOSTS}): 82 {@link TentType}s of their own family
  * ({@link TentType#WRECK}), registered from this list (block, item {@code medievalships:epave_<ship>_<variant>} or
  * {@code epave_<ghost>}, tab "Épaves de navires").
  *
@@ -27,7 +27,7 @@ import com.google.gson.JsonParser;
  * geometric patch ({@code wreck/<ship>.patch.json}, written by {@code tools/wreck/}: elements removed and added, posed
  * bones, the wreck's resting pose), with textures computed from the ship's own by {@link WreckTexture}. Its descriptor
  * ({@code assets/medievalships/wreck/<id>.json}, the format of the props plus {@code "ship"}, {@code "variant"},
- * {@code "patch"} and the compact collision boxes {@code "colliders_q"}) is written by the same tools. The seven
+ * {@code "patch"} and the compact collision boxes {@code "colliders_q"}) is written by the same tools. The four
  * variants of a ship share one geometry and one pose: only their {@code only_<variant>_*} bones and their textures differ.
  *
  * <p>A wreck whose descriptor or patch is not there yet (its ship's generator has not been run) is registered all the
@@ -40,17 +40,14 @@ public final class WreckTypes {
 
 	/**
 	 * The variants: the id suffix, the bone key ({@code only_<key>_*}), the French and English labels, and for the cursed
-	 * ones the colour of the necromantic variant they share (its primary colour: crystals, veins, flames, particles).
-	 * {@link #FANTOME} is the look of the two ghost ships' wrecks, not one of the seven.
+	 * one the necromantic variant whose colours it takes (the necrotic violet: crystals, veins, flames, particles).
+	 * {@link #FANTOME} is the look of the two ghost ships' wrecks, not one of the four.
 	 */
 	public enum Variant {
 		CLASSIQUE("classique", "classique", "Classic", null),
 		SOUS_MARINE("sous_marine", "sous-marine", "Sunken", null),
 		JUNGLE("jungle", "jungle", "Jungle", null),
-		MAUDITE_SANG("maudite_sang", "sang", "Blood", NecroTypes.Variant.SANG),
-		MAUDITE_IMPIE("maudite_impie", "impie", "Unholy", NecroTypes.Variant.IMPIE),
-		MAUDITE_NECROTIQUE("maudite_necrotique", "nécrotique", "Necrotic", NecroTypes.Variant.NECROTIQUE),
-		MAUDITE_SPECTRAL("maudite_spectral", "spectral", "Spectral", NecroTypes.Variant.SPECTRAL),
+		MAUDITE("maudite", "maudite", "Cursed", NecroTypes.Variant.NECROTIQUE),
 		FANTOME("fantome", "fantôme", "Ghost", null);
 
 		private final String key, french, english;
@@ -68,7 +65,7 @@ public final class WreckTypes {
 			return key;
 		}
 
-		/** The French label: "classique", "sous-marine", "jungle", "sang"... */
+		/** The French label: "classique", "sous-marine", "jungle", "maudite", "fantôme". */
 		public String french() {
 			return french;
 		}
@@ -77,17 +74,17 @@ public final class WreckTypes {
 			return english;
 		}
 
-		/** One of the four cursed variants? */
+		/** The cursed variant? */
 		public boolean cursed() {
 			return curse != null;
 		}
 
-		/** The necromantic variant whose colours a cursed variant takes, or null. */
+		/** The necromantic variant whose colours the cursed variant takes (the necrotic one), or null. */
 		public NecroTypes.Variant curse() {
 			return curse;
 		}
 
-		/** The main colour of a cursed variant (RGB: veins, crystals, flames), else 0. */
+		/** The main colour of the cursed variant (RGB: veins, crystals, flames: the necrotic violet), else 0. */
 		public int primary() {
 			return curse == null ? 0 : curse.primary();
 		}
@@ -103,16 +100,22 @@ public final class WreckTypes {
 		}
 	}
 
-	/** The seven variants of a ship, in the order of the tab: classic, sunken, jungle, then the four cursed ones. */
-	public static final List<Variant> VARIANTS = List.of(Variant.CLASSIQUE, Variant.SOUS_MARINE, Variant.JUNGLE, Variant.MAUDITE_SANG,
-			Variant.MAUDITE_IMPIE, Variant.MAUDITE_NECROTIQUE, Variant.MAUDITE_SPECTRAL);
+	/** The four variants of a ship, in the order of the tab: classic, sunken, jungle, cursed. */
+	public static final List<Variant> VARIANTS = List.of(Variant.CLASSIQUE, Variant.SOUS_MARINE, Variant.JUNGLE, Variant.MAUDITE);
 
 	/**
-	 * The groups of variants a bone may belong to besides a single variant: {@code only_maudite_*} (the four cursed ones),
-	 * {@code only_seche_*} (every variant out of the water: all but the sunken one, the ghost included). A bone key is
-	 * matched longest first ({@code only_maudite_sang_x} is the blood variant's, {@code only_maudite_x} the four cursed ones').
+	 * The group of variants a bone may belong to besides a single variant: {@code only_seche_*} (every variant out of the
+	 * water: all but the sunken one, the ghost included). A bone key is matched longest first.
 	 */
-	public static final String GROUP_CURSED = "maudite", GROUP_DRY = "seche";
+	public static final String GROUP_DRY = "seche";
+
+	/**
+	 * The keys of the cursed variants of the first drafts (seven variants, until the four colours were dropped for the
+	 * necrotic one alone): a bone {@code only_maudite_sang_*}, {@code only_maudite_impie_*} or {@code only_maudite_spectral_*}
+	 * left in an older patch is drawn by no variant, {@code only_maudite_necrotique_*} by the cursed one.
+	 */
+	static final List<String> RETIRED = List.of("maudite_sang", "maudite_impie", "maudite_spectral");
+	static final String NECROTIC_ALIAS = "maudite_necrotique";
 
 	/**
 	 * One of the twenty ships: its id (the ship's, {@code Ships.ALL}), its French name (the ship type's, as in "Épave de grand
@@ -135,14 +138,14 @@ public final class WreckTypes {
 			return FOLDER + "/" + id + ".patch.json";
 		}
 
-		/** "épave de grand galion (classique)", "épave de grand galion maudite (sang)" (lower case first letter, like the props). */
+		/** "épave de grand galion (classique)", "épave de grand galion (maudite)" (lower case first letter, like the props). */
 		public String frenchName(Variant v) {
-			return v.cursed() ? "épave de " + french + " maudite (" + v.french() + ")" : "épave de " + french + " (" + v.french() + ")";
+			return "épave de " + french + " (" + v.french() + ")";
 		}
 
-		/** "Great Galleon Wreck (Classic)", "Great Galleon Wreck (Cursed, Blood)". */
+		/** "Great Galleon Wreck (Classic)", "Great Galleon Wreck (Cursed)". */
 		public String englishName(Variant v) {
-			return english + " Wreck (" + (v.cursed() ? "Cursed, " : "") + v.english() + ")";
+			return english + " Wreck (" + v.english() + ")";
 		}
 	}
 
@@ -191,8 +194,8 @@ public final class WreckTypes {
 	public static final List<Ghost> GHOSTS = List.of(new Ghost("ghost_viking", "medieval_galley", "drakkar fantôme", "Ghost Viking Ship"),
 			new Ghost("ghost_sloop", "trade_sloop", "sloop fantôme", "Ghost Sloop"));
 
-	/** Number of wrecks: 20 ships x 7 variants + 2 ghost ships = 142. */
-	public static final int COUNT = 142;
+	/** Number of wrecks: 20 ships x 4 variants + 2 ghost ships = 82. */
+	public static final int COUNT = 82;
 
 	private static final List<String> MISSING = Collections.synchronizedList(new ArrayList<>());
 	private static final Map<TentType, Ship> SHIP_OF = new IdentityHashMap<>();
@@ -202,7 +205,7 @@ public final class WreckTypes {
 	/** The first wreck read of each ship (its collision boxes, shared by the other variants). */
 	private static final Map<String, TentType> FIRST_OF_SHIP = new HashMap<>();
 
-	/** The 142 wrecks: each ship in turn in its seven variants, then the two ghost ships' wrecks. */
+	/** The 82 wrecks: each ship in turn in its four variants, then the two ghost ships' wrecks. */
 	public static final List<TentType> ALL;
 
 	static {
@@ -294,7 +297,7 @@ public final class WreckTypes {
 		return null;
 	}
 
-	/** The seven wrecks of a ship (empty for an unknown id), in the order of {@link #VARIANTS}. */
+	/** The four wrecks of a ship (empty for an unknown id), in the order of {@link #VARIANTS}. */
 	public static List<TentType> ofShip(String ship) {
 		List<TentType> out = new ArrayList<>();
 		for (TentType t : ALL) {
@@ -326,8 +329,9 @@ public final class WreckTypes {
 
 	/**
 	 * The variant (or group of variants) a bone of a wreck belongs to: {@code only_<key>_<name>} (or {@code only_<key>}),
-	 * the key matched longest first among the seven variants, {@code fantome}, and the groups {@link #GROUP_CURSED} and
-	 * {@link #GROUP_DRY}; null for any other name (a bone every variant draws). Returned: the key.
+	 * the key matched longest first among the four variants, {@code fantome}, the group {@link #GROUP_DRY} and the
+	 * {@link #RETIRED} keys ({@code maudite_necrotique} read as {@code maudite}); null for any other name (a bone every
+	 * variant draws). Returned: the key.
 	 */
 	public static String onlyKey(String bone) {
 		if (bone == null || !bone.startsWith("only_")) {
@@ -340,7 +344,7 @@ public final class WreckTypes {
 				best = k;
 			}
 		}
-		return best;
+		return NECROTIC_ALIAS.equals(best) ? Variant.MAUDITE.key() : best;
 	}
 
 	private static final List<String> KEYS;
@@ -350,19 +354,20 @@ public final class WreckTypes {
 		for (Variant v : Variant.values()) {
 			keys.add(v.key());
 		}
-		keys.add(GROUP_CURSED);
 		keys.add(GROUP_DRY);
+		keys.addAll(RETIRED);
+		keys.add(NECROTIC_ALIAS);
 		KEYS = List.copyOf(keys);
 	}
 
-	/** Is a bone of a wreck drawn for a variant? Every bone is, but the {@code only_*} bones of other variants or groups. */
+	/**
+	 * Is a bone of a wreck drawn for a variant? Every bone is, but the {@code only_*} bones of other variants or groups (and
+	 * those of the {@link #RETIRED} cursed colours, drawn by none).
+	 */
 	public static boolean shownFor(String bone, Variant v) {
 		String k = onlyKey(bone);
 		if (k == null) {
 			return true;
-		}
-		if (k.equals(GROUP_CURSED)) {
-			return v.cursed();
 		}
 		if (k.equals(GROUP_DRY)) {
 			return v != Variant.SOUS_MARINE;
@@ -422,7 +427,7 @@ public final class WreckTypes {
 	/**
 	 * Reads {@code /assets/medievalships/wreck/<id>.json}; a missing, unreadable or invalid file, or a missing patch, gives
 	 * the {@link #fallbackJson default envelope} and is listed by {@link #missing()}. The collision boxes of a ship are read
-	 * once and shared by its seven variants (and its ghost's wreck).
+	 * once and shared by its four variants (and its ghost's wreck).
 	 */
 	static TentType load(Ship s, Variant v, Ghost ghost) {
 		String id = ghost != null ? ghost.wreckId() : s.wreckId(v);

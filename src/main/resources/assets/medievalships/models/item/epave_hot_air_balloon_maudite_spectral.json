@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "medievalships:item/epave_hot_air_balloon_maudite_spectral"
- }
-}

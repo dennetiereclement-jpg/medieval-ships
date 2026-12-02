@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "medievalships:item/epave_sky_leviathan_maudite_impie"
- }
-}

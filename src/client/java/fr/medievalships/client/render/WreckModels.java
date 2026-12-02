@@ -38,7 +38,7 @@ import fr.medievalships.core.WreckTypes;
  * biggest ones), then kept until the resources reload:
  * <ul>
  * <li>one {@link Entry} per ship: its model read from the ship's own {@code .bbmodel} changed by the wreck's patch
- * ({@link WreckPatch#apply}), baked once and shared by its seven variants (and its ghost ship's wreck), with the pose, the
+ * ({@link WreckPatch#apply}), baked once and shared by its four variants (and its ghost ship's wreck), with the pose, the
  * torn areas and the textures the patch adds;</li>
  * <li>one dynamic texture per ship, variant and texture of the ship ({@link WreckTexture#transform} of the ship's own
  * texture, registered as a {@link NativeImageBackedTexture}), the textures the patch adds (the shared atlas of the wrecks'

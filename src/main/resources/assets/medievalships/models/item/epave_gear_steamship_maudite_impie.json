@@ -1,6 +1,0 @@
-{
- "parent": "minecraft:item/generated",
- "textures": {
-  "layer0": "medievalships:item/epave_gear_steamship_maudite_impie"
- }
-}
