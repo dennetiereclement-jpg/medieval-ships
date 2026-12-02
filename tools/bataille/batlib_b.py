@@ -1499,12 +1499,20 @@ def goods(m, bone, name, c, n, rx_, rz_, seed=1, kinds=("apple", "cabbage", "car
     x0, z0 = c
     out = []
     sizes = {"apple": 0.11, "cabbage": 0.17, "carrot": 0.09, "cheese": 0.16, "flour": 0.14}
+    placed_ = []
     for i in range(n):
         k = kinds[i % len(kinds)]
-        a = rng.uniform(0, 2 * math.pi)
-        r = math.sqrt(rng.uniform(0.05, 1))
-        x, z = x0 + r * rx_ * math.cos(a), z0 + r * rz_ * math.sin(a)
         s = sizes[k] * rng.uniform(0.85, 1.15)
+        rad = s * (1.35 if k == "carrot" else 0.75)
+        for _try in range(60):          # jamais deux pieces qui se touchent
+            a = rng.uniform(0, 2 * math.pi)
+            r = math.sqrt(rng.uniform(0.05, 1))
+            x, z = x0 + r * rx_ * math.cos(a), z0 + r * rz_ * math.sin(a)
+            if all(math.hypot(x - px, z - pz) > rad + pr + 0.01 for px, pz, pr in placed_):
+                break
+        else:
+            continue
+        placed_.append((x, z, rad))
         if k == "carrot":
             dims = (s * 2.4, s * 0.8, s * 0.8)
         elif k == "cheese":
