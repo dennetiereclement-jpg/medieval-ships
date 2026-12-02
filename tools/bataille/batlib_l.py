@@ -109,6 +109,8 @@ _PAL = dict(
     rope="cdb88e", rope_l="e4d4b0", rope_d="8a7450",
     dirt="5c4832", dirt_l="7a6244", dirt_d="3a2c1c",
     split="e6c48a", split_l="f6dcae", split_d="a8763c",
+    # pin clair et orange de l'echafaudage (planche : poteaux et lisses tres lumineux)
+    pine="d89038", pine_l="eeaa50", pine_h="fcca76", pine_d="94561e",
 )
 V = {k: rgb(c) for k, c in _PAL.items()}
 
@@ -274,6 +276,25 @@ def _grain(p, vertical, base, light, dark, ph=4, knots=True):
 
 def p_wood(vertical):
     return lambda p: _grain(p, vertical, V["wood"], V["wood_h"], V["wood_d"])
+
+
+def p_pine(vertical):
+    """Pin clair de l'echafaudage : memes fibres, ton orange lumineux."""
+    return lambda p: _grain(p, vertical, V["pine"], V["pine_h"], V["pine_d"])
+
+
+def p_pine_end(p):
+    """Bout scie d'un poteau de pin : cernes clairs, bord sombre."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            x, y = i + 0.5 - w / 2, j + 0.5 - h / 2
+            r = math.hypot(x, y) / (min(w, h) / 2)
+            c = V["pine_h"] if int(r * 4) % 2 == 0 else V["pine_l"]
+            if r > 0.86:
+                c = V["pine_d"]
+            p.put(i, j, p.jit(c, 5))
+    p.put(w // 2, h // 2, V["pine_d"])
 
 
 def p_log(vertical):
@@ -778,11 +799,12 @@ MATERIALS = {
     # tuiles 64 (mode tile par defaut)
     "stone": (64, 64, p_stone_tile), "moss": (64, 64, p_moss_tile), "moss_dark": (64, 64, p_moss_dark_tile),
     "wood_h": (64, 64, p_wood(False)), "wood_v": (64, 64, p_wood(True)), "log_h": (64, 64, p_log(False)),
+    "pine_h": (64, 64, p_pine(False)), "pine_v": (64, 64, p_pine(True)),
     "log_v": (64, 64, p_log(True)), "cloth": (64, 64, p_cloth_tile), "iron": (64, 64, p_iron_tile),
     "dirt": (64, 64, p_dirt_tile), "rope": (64, 64, p_rope_tile),
     # images (etirees)
     "wood_end": (8, 8, p_wood_end), "log_end": (8, 8, p_log_end), "crate_side": (16, 16, p_crate_side),
-    "crate_top": (16, 16, p_crate_top), "split": (8, 8, p_split),
+    "crate_top": (16, 16, p_crate_top), "split": (8, 8, p_split), "pine_end": (8, 8, p_pine_end),
     "plank_0": (6, 40, p_plank), "plank_1": (6, 40, p_plank), "plank_2": (6, 40, p_plank), "plank_3": (6, 40, p_plank),
     "band": (16, 4, p_band), "bracket": (8, 8, p_bracket), "stud": (4, 4, p_stud),
     "gold": (8, 8, p_flat("gold", "gold_l", "gold_d")), "cord": (8, 8, p_flat("dry", "dry_l", "dry_d")),
@@ -2011,7 +2033,7 @@ def beam(m, bone, name, x0, y0, z0, x1, y1, z1, wood="wood", end=True):
     hi = np.array([max(x0, x1), max(y0, y1), max(z0, z1)])
     k = int(np.argmax(hi - lo))
     v, h = ("%s_v" % wood, "%s_h" % wood)
-    e = ("log_end" if wood == "log" else "wood_end") if end else None
+    e = {"log": "log_end", "pine": "pine_end"}.get(wood, "wood_end") if end else None
     if k == 0:
         mat = {"+z": h, "-z": h, "+y": h, "-y": h, "+x": e or h, "-x": e or h}
     elif k == 1:
@@ -2236,10 +2258,11 @@ def strut(m, bone, name, a, b, th, th2=None, mat=None, roll=0.0, ext=0.0):
     return m.box(bone, m.uniq(name), *(c - s / 2), *(c + s / 2), mat, rot=R)
 
 
-def post(m, bone, name, x, z, y1, s=0.2, foot=0.16, y0=0.0, foot_mat="rock"):
+def post(m, bone, name, x, z, y1, s=0.2, foot=0.16, y0=0.0, foot_mat="rock", wood="pine"):
     """Poteau d'echafaudage (section s) de y0 a y1, bout scie en haut, pose sur un dez de pierre (foot = hauteur)."""
+    end = "pine_end" if wood == "pine" else "wood_end"
     out = [m.box(bone, m.uniq(name), x - s / 2, y0, z - s / 2, x + s / 2, y1, z + s / 2,
-                 {"all": "wood_v", "+y": "wood_end", "-y": "wood_end"})]
+                 {"all": wood + "_v", "+y": end, "-y": end})]
     if foot and y0 < 1e-6:
         f = s / 2 + 0.07
         out.append(m.box(bone, m.uniq(name + "_dez"), x - f, 0.0, z - f, x + f, foot, z + f, foot_mat))
@@ -2348,7 +2371,8 @@ def door(m, bone, name, origin, w, h, th, rng, tops=None, bands=(0.35, 1.5), bh=
     return out
 
 
-def ladder(m, bone, name, foot, L, rng, w=0.52, rail=0.1, step=0.34, missing=(), broken=(), R=None, pivot=None):
+def ladder(m, bone, name, foot, L, rng, w=0.52, rail=0.1, step=0.34, missing=(), broken=(), R=None, pivot=None,
+           wood="pine"):
     """Echelle de bois (groupe rigide `name`) : deux montants de foot = (x, z) sur L, barreaux tous les `step`
     (missing : barreaux absents ; broken : barreaux casses, un bout qui pend), puis tournee de R autour du pied
     (rotate_group : rien sous le sol)."""
@@ -2357,15 +2381,15 @@ def ladder(m, bone, name, foot, L, rng, w=0.52, rail=0.1, step=0.34, missing=(),
     out = []
     for sx in (-1, 1):
         out.append(m.box(bone, m.uniq(name + "_montant"), x + sx * w / 2 - rail / 2, 0.0, z - rail / 2,
-                         x + sx * w / 2 + rail / 2, L, z + rail / 2, {"all": "wood_v", "+y": "split", "-y": "wood_end"}))
+                         x + sx * w / 2 + rail / 2, L, z + rail / 2, {"all": wood + "_v", "+y": "split", "-y": "wood_end"}))
     k, y = 0, step * 0.8
     while y < L - 0.15:
         if k in broken:
             out.append(m.box(bone, m.uniq(name + "_barreau_casse"), x - w / 2, y - 0.03, z - 0.032, x - w / 2 + w * 0.42,
-                             y + 0.03, z + 0.032, {"all": "wood_h", "+x": "split"}))
+                             y + 0.03, z + 0.032, {"all": wood + "_h", "+x": "split"}))
         elif k not in missing:
             out.append(m.box(bone, m.uniq(name + "_barreau"), x - w / 2, y - 0.03, z - 0.032, x + w / 2, y + 0.03,
-                             z + 0.032, {"all": "wood_h", "+x": "wood_end", "-x": "wood_end"}))
+                             z + 0.032, {"all": wood + "_h", "+x": "wood_end", "-x": "wood_end"}))
         y += step
         k += 1
     m.set_group(None)
