@@ -1204,6 +1204,14 @@ class Wreck:
                             self._kill(e)
                 self.collide(**self._collide_args)
             good.extend(pa for pa in paths if pa not in failed)
+        # les passages ouverts (monde) : pour les vues de controle
+        self.access_paths = []
+        for pa in good:
+            glo = pa["lo"]
+            (rx, ry, rz), (cx, cy, cz) = pa["start"], pa["end"]
+            self.access_paths.append(dict(a=((rx + 1.5 + glo[0]) / 4, (ry + glo[1]) / 4, (rz + 1.5 + glo[2]) / 4),
+                                          b=((cx + 1.5 + glo[0]) / 4, (cy + glo[1]) / 4, (cz + 1.5 + glo[2]) / 4),
+                                          size=pa["size"], ramp="group" in pa))
         # le bilan final
         S, lo = _solid_grid(self.colliders)
         stand, clear, land = _standables(S)
@@ -1268,8 +1276,9 @@ class Wreck:
             obbs = None
 
     def _window(self, e, blo, bhi):
-        """Decoupe dans l'element e une fenetre (trappe) a l'endroit de la boite alignee du monde [blo, bhi] : e est remplace
-        par les morceaux autour (uv recalculees, un jour de 1/20 de pixel entre eux), sur ses deux plus grands axes."""
+        """Decoupe dans l'element e une breche a l'endroit de la boite alignee du monde [blo, bhi] : e est remplace par les
+        morceaux autour, sur ses deux plus grands axes ; le bord de la breche est dechiquete (bandes d'environ 1/3 de bloc
+        aux bords decales au hasard), un jour de 1/20 de pixel entre les morceaux (uv recalculees)."""
         R, t = self.eff(e)
         cs = np.array([[x, y, z] for x in (blo[0], bhi[0]) for y in (blo[1], bhi[1]) for z in (blo[2], bhi[2])])
         loc = np.array([R.T @ (to_bb(self.model_of_world(c)) - t) for c in cs])
@@ -1278,13 +1287,42 @@ class Wreck:
             return
         order = np.argsort(-(e.hi - e.lo))
         a, b = int(order[0]), int(order[1])
+        rng = np.random.default_rng(int(abs(e.lo[a] * 131 + e.hi[b] * 17 + e.t[0] * 7)) & 0xFFFFFFFF)
         gap = 0.05
         boxes = []
-        lo, hi = e.lo.copy(), e.hi.copy()
-        l1 = lo.copy(); h1 = hi.copy(); h1[a] = w0[a] - gap; boxes.append((l1, h1))
-        l2 = lo.copy(); h2 = hi.copy(); l2[a] = w1[a] + gap; boxes.append((l2, h2))
-        l3 = lo.copy(); h3 = hi.copy(); l3[a], h3[a] = w0[a], w1[a]; h3[b] = w0[b] - gap; boxes.append((l3, h3))
-        l4 = lo.copy(); h4 = hi.copy(); l4[a], h4[a] = w0[a], w1[a]; l4[b] = w1[b] + gap; boxes.append((l4, h4))
+        lo, hi = e.lo, e.hi
+        # au-dessous et au-dessus de la breche (selon b) : entiers ; au milieu, des bandes trouees aux bords decales
+        jag_b = 3.0
+        s0 = max(lo[b], w0[b] - jag_b * rng.random())
+        s1 = min(hi[b], w1[b] + jag_b * rng.random())
+        if s0 - lo[b] > gap:
+            l1, h1 = lo.copy(), hi.copy()
+            h1[b] = s0 - gap
+            boxes.append((l1, h1))
+        if hi[b] - s1 > gap:
+            l2, h2 = lo.copy(), hi.copy()
+            l2[b] = s1 + gap
+            boxes.append((l2, h2))
+        n = max(1, int(round((s1 - s0) / 5.0)))
+        edges = np.linspace(s0, s1, n + 1)
+        for k in range(n):
+            b0, b1 = edges[k], edges[k + 1] - (gap if k < n - 1 else 0.0)
+            inner = 1.0 if (edges[k] >= w0[b] and edges[k + 1] <= w1[b]) else 0.0
+            e0 = w0[a] - 4.0 * rng.random() * (0.4 + 0.6 * inner)
+            e1 = w1[a] + 4.0 * rng.random() * (0.4 + 0.6 * inner)
+            if edges[k + 1] <= w0[b] or edges[k] >= w1[b]:
+                # une bande hors de la breche (le bord dechiquete deborde) : seulement entamee
+                e0, e1 = (w0[a] + w1[a]) / 2 - 2.0 * rng.random(), (w0[a] + w1[a]) / 2 + 2.0 * rng.random()
+            if e0 - lo[a] > gap:
+                l3, h3 = lo.copy(), hi.copy()
+                l3[b], h3[b] = b0, b1
+                h3[a] = max(lo[a], e0 - gap)
+                boxes.append((l3, h3))
+            if hi[a] - e1 > gap:
+                l4, h4 = lo.copy(), hi.copy()
+                l4[b], h4[b] = b0, b1
+                l4[a] = min(hi[a], e1 + gap)
+                boxes.append((l4, h4))
         self._kill(e)
         for l, h in boxes:
             if np.all(h - l >= MIN_DIM * 16 * 1.05):
@@ -1315,23 +1353,56 @@ class Wreck:
             return np.array([(c[0] + 1.5 + lo[0]) / 4, (h + lo[1]) / 4, (c[1] + 1.5 + lo[2]) / 4])
 
         # 1) couper : partout ou le corps (3 x 3 x 8 cases, et une marge d'une case) touche une boite
+        blocked = []
         for i, (c, h) in enumerate(cells):
             x0, z0 = max(0, c[0] - 1), max(0, c[1] - 1)
             body = S[x0:c[0] + 4, h:min(Y, h + 9), z0:c[1] + 4]
-            if body.any() or i % 4 == 0 and _near_solid(S, c, h):
+            hit = bool(body.any())
+            blocked.append(hit)
+            if hit or i % 4 == 0 and _near_solid(S, c, h):
                 w = world(c, h) + np.array([0, 1.32, 0])   # le bas de la breche au ras du plancher : le plancher reste
                 self.hole(self.model_of_world(w), (1.0, 1.25, 1.0), bones=args["include"], exclude=args["exclude"], jag=0.15,
                           seed=seed * 7 + i, min_piece=0.25)
+        rng = np.random.default_rng((self.seed + 4099 * (seed + 1)) & 0xFFFFFFFF)
+        d_w = world(cells[-1][0], cells[-1][1]) - world(cells[0][0], cells[0][1])
+        d_w[1] = 0.0
+        d_w = d_w / max(1e-9, np.linalg.norm(d_w))
+        perp = np.array([dz, 0, dx], float) if dx == 0 else np.array([0, 0, 1.0])
+        # eclats de bois au bord de chaque paroi traversee (a l'entree et a la sortie), quelques debris au pied de la breche
+        runs, i = [], 0
+        while i < len(blocked):
+            if blocked[i]:
+                j = i
+                while j + 1 < len(blocked) and blocked[j + 1]:
+                    j += 1
+                runs.append((i, j))
+                i = j + 1
+            else:
+                i += 1
+        if runs:
+            gs = self.group(self.numbered("wk_breche"))
+
+            def wall(w):
+                q = np.floor(np.asarray(w) * 4).astype(int) - lo
+                x0, y0, z0 = np.maximum(q - 1, 0)
+                return bool(S[x0:q[0] + 2, y0:q[1] + 2, z0:q[2] + 2].any())
+            for (i0, i1) in runs[:3]:
+                for idx, inward, nmax in ((i0, d_w, 9), (i1, -d_w, 5)):
+                    c, h = cells[idx]
+                    self._splinters(gs, world(c, h) + np.array([0, 1.32, 0]), perp, inward, world(c, h)[1], rng, wall, nmax)
+            c, h = cells[0]
+            self._debris(gs, world(c, h), perp, d_w, rng)
         # 2) la rampe : des marches de collision sous le chemin la ou il passe au-dessus du plancher existant (pente, ou
         # trou du plancher sur un passage a plat), et des planches posees dessus
-        perp = np.array([dz, 0, dx], float) if dx == 0 else np.array([0, 0, 1.0])
         sup = []
+        floors = []
         path["ramps"] = []
         for i, (c, h) in enumerate(cells):
             f = 0
             col = S[c[0] + 1:c[0] + 3, :h, c[1] + 1:c[1] + 3].any(axis=(0, 2))
             if col.any():
                 f = int(np.nonzero(col)[0].max()) + 1
+            floors.append(f)
             if h <= f:
                 continue
             sup.append(i)
@@ -1347,10 +1418,105 @@ class Wreck:
         g = self.group(self.numbered("wk_rampe"))
         path["group"] = g
         i0, i1 = max(0, sup[0] - 1), min(len(cells) - 1, sup[-1] + 1)
-        cells = cells[i0:i1 + 1]
-        # planches visibles : trois planches inclinees du depart a l'arrivee, deux traverses
-        a = world(cells[0][0], cells[0][1])
-        b = world(cells[-1][0], cells[-1][1])
+        a = world(cells[i0][0], cells[i0][1])
+        b = world(cells[i1][0], cells[i1][1])
+        # les planchers sous la rampe (pour les etais) : (point de la rampe, hauteur du plancher dessous), monde
+        under = [(world(cells[i][0], cells[i][1]), (floors[i] + lo[1]) / 4) for i in range(i0, i1 + 1)]
+        self._ramp(g, a, b, perp, under, rng)
+
+    # ------------------------------------------------------------ rampes et breches : pieces taillees dans le navire
+    def _donors(self):
+        """Pieces du navire (planches, bordages, plaques) dans lesquelles on taille les planches des rampes, les eclats et les
+        debris des breches : la texture du navire lui-meme (vieillie, moussue, corrompue avec ses variantes)."""
+        if getattr(self, "_donor_cache", None) is not None:
+            return self._donor_cache
+        out = []
+        for e in self.els:
+            if e is None or e.kind == "detail" or e.src is None or len(e.faces) < 6:
+                continue
+            if any(int(f["texture"]) >= self.atlas_index for f in e.faces.values()):
+                continue
+            d = np.sort(e.size() * PX)[::-1]
+            if d[0] < 0.9 or d[1] < 0.18 or d[2] > 0.4 or d[2] < 0.05:
+                continue
+            nm = (" ".join([e.name] + list(e.chain))).lower()
+            if any(k in nm for k in NON_STRUCTURAL) or any(k in nm for k in ("glass", "window", "lit_", "glow", "gold", "lamp", "pipe")):
+                continue
+            # la couleur de la piece (sa plus grande face) : ni doree / cuivree (trop saturee), ni trop claire
+            big = max(e.faces.items(), key=lambda kv: abs((kv[1]["uv"][2] - kv[1]["uv"][0]) * (kv[1]["uv"][3] - kv[1]["uv"][1])))[1]
+            ti = int(big["texture"])
+            tw, th = self.tex_sizes[ti] if ti < len(self.tex_sizes) else self.tex_sizes[0]
+            img = self.textures[ti] if ti < len(self.textures) else self.textures[0]
+            sx, sy = img.shape[1] / tw, img.shape[0] / th
+            u1, v1, u2, v2 = big["uv"]
+            x0, x1 = sorted((int(min(u1, u2) * sx), int(max(u1, u2) * sx) + 1))
+            y0, y1 = sorted((int(min(v1, v2) * sy), int(max(v1, v2) * sy) + 1))
+            px = img[max(0, y0):max(y0 + 1, y1), max(0, x0):max(x0 + 1, x1)].reshape(-1, 4)
+            px = px[px[:, 3] > 128][:, :3].astype(float) / 255
+            if px.size == 0:
+                continue
+            m = px.mean(0)
+            sat = (m.max() - m.min()) / max(1e-6, m.max())
+            if sat > 0.45 or m.max() > 0.8:
+                continue
+            pref = 2 if any(k in nm for k in ("deck", "plank", "floor", "board", "wood")) else (
+                1 if any(k in nm for k in ("strake", "hull", "beam", "bulwark", "rail")) else 0)
+            out.append((e, self.posed.apply(self.center_model(e)), d, pref))
+        self._donor_cache = out
+        return out
+
+    def _donor(self, near, rng, length=1.0, wood=True):
+        """Une piece donneuse proche de `near` (monde) d'au moins `length` blocs, de preference en bois."""
+        ds = self._donors()
+        if not ds:
+            return None
+        P = np.array([x[1] for x in ds])
+        dist = np.linalg.norm(P - np.asarray(near), axis=1)
+        L = np.array([x[2][0] for x in ds])
+        W = np.array([x[3] for x in ds])
+        score = dist + np.where(L >= length, 0.0, 6.0) - (W * 4.0 if wood else 0.0)
+        k = np.argsort(score)[:5]
+        return ds[int(k[int(rng.integers(len(k)))])][0]
+
+    def _piece(self, g, donor, center, axes, size, name, rng):
+        """Une piece taillee dans `donor` (ses uv : sa texture) : centre (monde), axes (monde, unitaires : long, large, epais),
+        tailles (blocs ; bornees par celles de la piece donneuse). Renvoie la longueur obtenue."""
+        e = donor
+        dd = e.size()
+        order = np.argsort(-dd)
+        want = np.minimum(np.asarray(size, float) * 16, dd[order])
+        lo2, hi2 = e.lo.copy(), e.hi.copy()
+        for role, ax in enumerate(order):
+            free = dd[ax] - want[role]
+            lo2[ax] = e.lo[ax] + (rng.random() * free if free > 0 else 0.0)
+            hi2[ax] = lo2[ax] + want[role]
+        faces = {k: _face_uv_slice(v, k, e.lo, e.hi, lo2, hi2) for k, v in e.faces.items()}
+        Fw = np.zeros((3, 3))
+        sz = np.zeros(3)
+        for role, ax in enumerate(order):
+            Fw[:, ax] = axes[role]
+            sz[ax] = want[role] / 16
+        if np.linalg.det(Fw) < 0:
+            Fw[:, order[1]] *= -1
+        self.add_box(g, self.model_of_world(np.asarray(center, float)), sz, frame=self.posed.R().T @ Fw, faces=faces, name=name)
+        return want[0] / 16
+
+    def _plank(self, g, near, center, u, side, nrm, length, width, thick, name, rng):
+        """Une planche (en un ou deux morceaux si la piece donneuse est plus courte) centree en `center`, d'axe u."""
+        donor = self._donor(near, rng, length)
+        if donor is None:
+            return
+        dl = float(np.max(donor.size())) * PX
+        n = max(1, int(np.ceil(length / max(0.3, dl - 0.02))))
+        seg = length / n
+        for k in range(n):
+            c = center + u * ((k + 0.5) * seg - length / 2)
+            self._piece(g, donor, c, (u, side, nrm), (seg - 0.01, width, thick), name, rng)
+
+    def _ramp(self, g, a, b, perp, under, rng):
+        """La rampe de a a b (monde, hauteur des pieds) : 3 ou 4 planches de largeurs et longueurs inegales, un peu de
+        travers, posees sur des traverses ; dessous, la ou elle passe au-dessus du plancher (`under` : points de la rampe
+        et hauteur du plancher), des paires d'etais avec entretoises et echarpes."""
         along = b - a
         L = float(np.linalg.norm(along))
         u = along / L
@@ -1358,17 +1524,107 @@ class Wreck:
         if nrm[1] < 0:
             nrm = -nrm
         side = np.cross(nrm, u)
-        Rt = self.posed.R().T
-        F = np.stack([Rt @ side, Rt @ nrm, Rt @ u], 1)
-        rng = np.random.default_rng((self.seed + 4099 * (seed + 1)) & 0xFFFFFFFF)
-        for k, off in enumerate((-0.33, 0.0, 0.33)):
-            ln = L + 0.35 - 0.3 * rng.random()
-            mid = (a + b) / 2 + side * (off + 0.02 * (rng.random() - 0.5)) - nrm * (0.06 + 0.004 * k) + u * (0.1 * (rng.random() - 0.5))
-            self.add_box(g, self.model_of_world(mid), (0.27 - 0.01 * k, 0.1, ln), frame=F, mat="wood_old" if k != 1 else "wood_dark",
-                         name="planche_rampe")
-        for t in (0.12, 0.88):
-            mid = a + along * t - nrm * 0.17
-            self.add_box(g, self.model_of_world(mid), (1.05, 0.12, 0.16), frame=F, mat="wood_dark", name="traverse_rampe")
+        mid = (a + b) / 2
+        n = 4 if rng.random() < 0.55 else 3
+        offs = (-0.38, -0.13, 0.13, 0.38) if n == 4 else (-0.33, 0.0, 0.33)
+        width = 0.23 if n == 4 else 0.29
+        missing = int(rng.integers(n)) if n == 4 and rng.random() < 0.3 else -1
+        for k, off in enumerate(offs):
+            if k == missing:
+                continue
+            yaw = np.radians(rng.normal(0, 2.5))
+            roll = np.radians(rng.normal(0, 3.0))
+            uk = u * np.cos(yaw) + side * np.sin(yaw)
+            sk = side * np.cos(yaw) - u * np.sin(yaw)
+            nk = nrm * np.cos(roll) + sk * np.sin(roll)
+            sk = np.cross(nk, uk)
+            th = 0.08 + 0.04 * rng.random()
+            ln = L * (0.9 + 0.12 * rng.random()) + 0.3
+            c = mid + side * (off + 0.025 * (rng.random() - 0.5)) + u * (0.2 * (rng.random() - 0.5)) - nrm * (th / 2 - 0.03)
+            self._plank(g, mid, c, uk, sk, nk, ln, width - 0.03 * rng.random(), th, "planche_rampe", rng)
+        ts = (0.12, 0.5, 0.88) if L > 2.2 else (0.18, 0.82)
+        for t in ts:
+            c = a + along * t - nrm * 0.17 + u * (0.08 * (rng.random() - 0.5))
+            self._plank(g, c, c, side, u, nrm, 1.1 + 0.15 * rng.random(), 0.14, 0.1, "traverse_rampe", rng)
+        # etais : une paire de poteaux tous les 1.5 bloc environ la ou la rampe passe a plus de 0.55 bloc au-dessus du plancher
+        # (et sous le bout haut), une entretoise entre eux s'ils sont hauts, une echarpe en diagonale entre deux paires
+        up = np.array([0, 1.0, 0])
+        picks, last = [], -99
+        for k, (w, f) in enumerate(under):
+            gap = w[1] - f
+            end = k == len(under) - 1 or k == 0
+            if gap >= 0.55 and (k - last >= 6 or end and k - last >= 3):
+                picks.append((w, f))
+                last = k
+        prev = None
+        for w, f in picks:
+            post = w[1] - f - 0.2
+            if post < 0.3:
+                continue
+            for sgn in (-1, 1):
+                c = np.array([w[0], f + post / 2, w[2]]) + perp * sgn * 0.42
+                self._plank(g, c, c, up, perp, np.cross(up, perp), post, 0.17, 0.15, "etai_rampe", rng)
+            if post > 0.9:
+                c = np.array([w[0], f + post * 0.45, w[2]])
+                self._plank(g, c, c, perp, up, np.cross(perp, up), 0.98, 0.13, 0.09, "entretoise_rampe", rng)
+            if prev is not None and post > 0.9:
+                p0 = np.array([prev[0][0], prev[1] + 0.15, prev[0][2]]) + perp * 0.5
+                p1 = np.array([w[0], w[1] - 0.25, w[2]]) + perp * 0.5
+                dd = p1 - p0
+                ln = float(np.linalg.norm(dd))
+                if ln > 0.6:
+                    du = dd / ln
+                    q = np.cross(du, perp)
+                    q = q / np.linalg.norm(q)
+                    self._plank(g, (p0 + p1) / 2, (p0 + p1) / 2, du, q, np.cross(du, q), ln, 0.12, 0.08, "echarpe_rampe", rng)
+            prev = (w, f)
+
+    def _splinters(self, g, center, perp, inward, floor_y, rng, wall, n=9):
+        """Eclats au bord d'une breche : des lattes cassees qui partent de la paroi (la ou elle etait, `wall`), sur le
+        pourtour de la breche (ellipse de 1 x 1.25 bloc autour de `center`, dans le plan de la paroi), pointees vers son
+        centre et un peu vers l'interieur."""
+        up = np.array([0, 1.0, 0])
+        placed = 0
+        for k in range(n * 3):
+            if placed >= n:
+                break
+            t = 2 * np.pi * rng.random()
+            r = 0.9 + 0.12 * rng.random()
+            rim = center + perp * 1.0 * np.cos(t) * r + up * 1.25 * np.sin(t) * r
+            if rim[1] < floor_y + 0.25 or not wall(rim):
+                continue
+            radial = center - rim
+            radial = radial / np.linalg.norm(radial)
+            d = radial + inward * (0.15 + 0.3 * rng.random()) + rng.normal(size=3) * 0.08
+            d = d / np.linalg.norm(d)
+            q = np.cross(d, inward)
+            if np.linalg.norm(q) < 1e-3:
+                q = np.cross(d, up)
+            q = q / np.linalg.norm(q)
+            ln = 0.18 + 0.27 * rng.random()
+            donor = self._donor(rim, rng, ln, wood=False)
+            if donor is not None:
+                self._piece(g, donor, rim + d * (ln / 2 - 0.06), (d, q, np.cross(d, q)), (ln, 0.06 + 0.06 * rng.random(), 0.04),
+                            "eclat_breche", rng)
+                placed += 1
+
+    def _debris(self, g, foot, perp, d, rng, n=3):
+        """Quelques planches cassees couchees au pied de la breche, de part et d'autre du passage."""
+        up = np.array([0, 1.0, 0])
+        for k in range(n):
+            sgn = -1 if k % 2 == 0 else 1
+            yaw = rng.random() * np.pi
+            u = np.array([np.cos(yaw), 0, np.sin(yaw)])
+            tilt = np.radians(4 + 10 * rng.random())
+            u = u * np.cos(tilt) + up * np.sin(tilt)
+            q = np.cross(up, u)
+            q = q / np.linalg.norm(q)
+            nn = np.cross(u, q)
+            ln = 0.6 + 0.6 * rng.random()
+            c = foot + perp * sgn * (0.95 + 0.5 * rng.random()) + d * (rng.random() - 0.7) * 0.9 + up * (0.05 + np.sin(tilt) * ln / 2)
+            donor = self._donor(c, rng, ln, wood=False)
+            if donor is not None:
+                self._piece(g, donor, c, (u, q, nn), (ln, 0.2 + 0.08 * rng.random(), 0.07), "debris_breche", rng)
 
 
     # ------------------------------------------------------------ export

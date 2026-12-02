@@ -148,6 +148,10 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.38.2 soigne **l'aspect des brèches et des rampes** des cales (`medieval-ships-1.38.2.jar`) : planches, éclats,
+débris et étais taillés dans le bois du navire lui-même (et vieillis, moussus ou corrompus avec la variante), rampes de
+planches inégales sur traverses et étais, bords de brèche déchiquetés.
+
 La version 1.38.1 rend **les cales des épaves accessibles** (`medieval-ships-1.38.1.jar`) : chaque cale, entrepont, cabine
 ou nacelle qu'on ne pouvait pas atteindre est ouvert par une brèche découpée dans la coque ou le pont, avec une rampe de
 planches s'il faut monter ou descendre ; on y entre à pied depuis le sol, sans sauter. Voir [docs/EPAVES.md](docs/EPAVES.md#explorer).
@@ -699,7 +703,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.38.1.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.38.2.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation

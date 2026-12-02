@@ -725,6 +725,15 @@ public final class WreckGameTest {
 			double[] ha = spot(classic, "acces_dep", a, TentType.SOUTH), hb = spot(classic, "acces_arr", a, TentType.SOUTH);
 			if (ha != null && hb != null) {
 				holds++;
+				if (allShots) {
+					// the breach and its ramp as a player coming to it sees them: from behind acces_dep, a little aside and above
+					server.runCommand("gamemode spectator @a");
+					double bx = hb[0] - ha[0], bz = hb[2] - ha[2], bl = Math.max(1e-6, Math.hypot(bx, bz));
+					look(server, ha[0] - bx / bl * 3.5 + bz / bl * 2.0, ha[1] + 2.2, ha[2] - bz / bl * 3.5 - bx / bl * 2.0, (ha[0] + hb[0]) / 2,
+							(ha[1] + hb[1]) / 2 + 0.9, (ha[2] + hb[2]) / 2);
+					context.waitTicks(15);
+					shot.accept("epaves_navire_" + s.id() + "_breche");
+				}
 				server.runCommand("gamemode survival @a");
 				float yaw = (float) Math.toDegrees(Math.atan2(-(hb[0] - ha[0]), hb[2] - ha[2]));
 				tp(server, ha[0], ha[1] + 0.65, ha[2], yaw, 10);

@@ -123,8 +123,12 @@ marche sur les ponts même inclinés (marches d'un quart de bloc), on passe par 
 simulation de marche sur les boîtes de collision (un joueur de 0,6 × 1,8 bloc qui monte des marches d'un demi-bloc au plus,
 sans sauter) cherche, pour chaque espace couvert qu'on ne peut pas atteindre depuis le sol, le plus court passage droit
 depuis un endroit atteignable. La coque, le pont ou la cloison y sont **découpés** (planches coupées, bords déchiquetés,
-trappe découpée dans un plancher d'un seul tenant) et, s'il faut monter ou descendre, une **rampe de planches** est posée
-(trois planches et deux traverses, pente de 45° au plus, marches de collision d'un quart de bloc). On recommence jusqu'à ce
+brèche aux bords en dents de scie dans un panneau d'un seul tenant), avec des **éclats** qui partent du bord de la paroi
+et quelques **planches arrachées** au pied de la brèche. S'il faut monter ou descendre, une **rampe de fortune** est posée :
+3 ou 4 planches inégales, un peu de travers (parfois une manquante), sur des traverses, et, là où elle passe au-dessus du
+vide, des **étais** par paires avec entretoises et écharpes (pente de 45° au plus, marches de collision d'un quart de
+bloc). Toutes ces pièces sont **taillées dans les planches et les bordages du navire lui-même** (sa texture, vieillie,
+couverte d'algues, de mousse ou corrompue selon la variante), jamais dans une texture plaquée. On recommence jusqu'à ce
 qu'il ne reste plus d'espace fermé. Résultat (part des espaces couverts atteignables à pied depuis le sol) :
 
 | Navire | Avant (1.38.0) | Après (1.38.1) |
@@ -211,7 +215,8 @@ Section `server.wrecks` de `config/medievalships.json`, lue par **chaque client*
 
 - Le rendu en jeu des **2 épaves fantômes** n'est pas vérifié par le test (il pose les 20 navires, pas les fantômes).
 - Les **rampes et brèches d'accès** sont placées automatiquement : elles sont droites et peuvent traverser une cloison ou un
-  meuble d'une manière peu naturelle par endroits ; de petits recoins (moins de 2 blocs²) peuvent rester fermés.
+  meuble d'une manière peu naturelle par endroits (une longue rampe peut couper une pièce en diagonale) ; de petits recoins
+  (moins de 2 blocs²) peuvent rester fermés.
 - Les collisions suivent la géométrie au quart de bloc : de petits décrochés peuvent gêner par endroits ; les mâts couchés,
   les voiles et les cordages n'ont pas de collision.
 - L'éclairage d'une épave est celui de son bloc d'ancrage (comme les navires et les autres décors) : l'intérieur de la cale

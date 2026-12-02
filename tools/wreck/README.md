@@ -126,7 +126,11 @@ l'épave) trouve les espaces couverts (un plafond à moins de 4 blocs au-dessus 
 et ouvre pour chacun le plus court passage droit (selon x ou z, pente ≤ 45°) depuis une case atteignable : `hole()` le long
 du passage (le bas de la brèche au ras du plancher, qui reste), une trappe (`_window`) dans les pièces trop larges pour
 être coupées, et, s'il faut monter, descendre ou franchir un vide, des marches de collision d'un quart de bloc (gardées
-dans `wk._ramps`, ajoutées à chaque `collide()`) sous trois planches inclinées (os `wk_rampe_<n>`). Un passage qui
+dans `wk._ramps`, ajoutées à chaque `collide()`) sous une rampe de 3 ou 4 planches inégales sur traverses, avec des
+paires d'étais (entretoises, écharpes) là où elle passe au-dessus du vide (os `wk_rampe_<n>`) ; des éclats au bord des
+parois traversées et des planches arrachées au pied de la brèche (os `wk_breche_<n>`). Ces pièces sont taillées
+(`_piece`, uv découpées) dans des planches et bordages du navire proches (`_donors` : ni dorées, ni cuivrées, ni trop
+claires ; les planches de pont d'abord), donc à sa texture et à celle de chaque variante. Un passage qui
 n'aboutit pas est défait (rampe retirée) et exclu ; on recommence (12 tours au plus). Le bilan est dans `wk.access`
 (cases couvertes, atteignables, espaces restés fermés) et les points `acces_dep` / `acces_arr` (la plus grande brèche)
 sont écrits pour le test en jeu.
