@@ -642,6 +642,13 @@ MATERIALS = {
     "canvas_side": ("cut", 15, 13, p_cloth_cut(205, 2, 0.4, 1.0, 2, (1, 3), 5.0)),
     "canvas_back": ("cut", 13, 10, p_cloth_cut(206, 2, 0.45, 1.0, 1, (1, 3), 5.0)),
     "canvas_top": ("cut", 42, 25, p_cloth_sheet(208, 6)),
+    "canvas_f": ("cut", 8, 15, p_cloth_cut(209, 2, 0.55, 1.0, 1, (1, 2), 4.0)),
+    "canvas_g": ("cut", 7, 12, p_cloth_cut(210, 2, 0.5, 1.0, 1, (1, 2), 4.0)),
+    "sheet_a": ("cut", 42, 8, p_cloth_sheet(211, 2, 1)),
+    "sheet_b": ("cut", 42, 7, p_cloth_sheet(212, 3, 0)),
+    "sheet_c": ("cut", 42, 7, p_cloth_sheet(213, 2, 0)),
+    "sheet_d": ("cut", 42, 7, p_cloth_sheet(214, 2, 1)),
+    "sheet_droop": ("cut", 42, 6, p_cloth_cut(215, 2, 0.5, 1.0, 1, (2, 4), 5.0)),
     "cloth_rag": ("cut", 8, 12, p_cloth_cut(310, 2, 0.45, 1.0, 1, (1, 3))),
     "moss_drip": ("cut", 8, 16, p_moss_cut(401)),
     "moss_drip_b": ("cut", 10, 8, p_moss_cut(402, 0.35)),
@@ -1208,12 +1215,15 @@ def frame_of(d, roll=0.0):
 
 
 def wheel(m, bone, name, c, r, th=3 * P, rim=3.5 * P, hub=0.2, spokes=8, skip_rim=(), skip_spoke=(), broken=None,
-          R=None, mat="beam", hub_mat="wood_d", cap_mat="iron", phase=0.0, n_rim=12, spoke_w=1.75 * P, spoke_d=1.25 * P):
+          R=None, mat="beam", hub_mat="wood_d", cap_mat="iron", phase=0.0, n_rim=12, spoke_w=1.75 * P, spoke_d=1.25 * P,
+          backing=False):
     """Roue de charrette a RAYONS dans le plan x-y (face +z), centre c, rayon r (milieu de la jante) : jante ronde de
     n_rim troncons droits (epaisseurs alternees), bois a l'interieur et BANDAGE DE FER a l'exterieur (image 'rim',
     face exterieure en fer, bouts des troncons en bois casse), spokes rayons de spoke_w qui partent du moyeu sans se
     toucher (os detail_<name>), moyeu octogonal (deux carres) et chapeau d'essieu. R = inclinaison de toute la roue (autour de c).
-    skip_rim / skip_spoke = pieces absentes ; broken = {rayon: fraction} = rayon CASSE (moignon et echarde)."""
+    skip_rim / skip_spoke = pieces absentes ; broken = {rayon: fraction} = rayon CASSE (moignon et echarde).
+    backing = fond sombre dans le plan median (carre dont les cotes et les coins restent dans la jante) : les jours entre les
+    rayons restent sombres et ne laissent jamais voir le chassis en fentes (roues collees a une structure)."""
     c = np.asarray(c, float)
     broken = broken or {}
     R0 = (np.eye(3) if R is None else np.asarray(R, float)) @ rz(phase)
@@ -1264,6 +1274,12 @@ def wheel(m, bone, name, c, r, th=3 * P, rim=3.5 * P, hub=0.2, spokes=8, skip_ri
     out.append(rbox(m, bone, "%s_moyeu2" % name, c, (hub * 1.6, hub * 1.6, th), hub_mat, R0 @ rz(phi)))
     out.append(rbox(m, bone, "%s_essieu" % name, c + R0 @ np.array([0, 0, th / 2 + 1.0625 * P]),
                     (hub * 0.7, hub * 0.7, 1.375 * P), cap_mat, R0 @ rz(phi)))
+    if backing:
+        # z de -0.3 a +0.25 px : loin des faces des rayons (+-spoke_d/2) et de la jante (>= th/2 - 1 px)
+        hb = (r - rim / 2) / math.cos(math.radians(180.0 / n_rim)) + 0.01      # cotes noyes dans la jante
+        assert hb * math.sqrt(2) < r + rim / 2 - 0.01, "fond de roue trop grand"   # coins caches dans la jante
+        out.append(rbox(m, bone, "%s_fond" % name, c + R0 @ np.array([0, 0, -0.025 * P]), (2 * hb, 2 * hb, 0.55 * P),
+                        "void", R0 @ rz(phi + 11.25)))
     return out
 
 
@@ -1346,10 +1362,11 @@ def beam(m, bone, name, a, b, w, h=None, mat="beam", roll=0.0, split_a=False, sp
             else:
                 y0, y1 = sorted((sy * g, sy * (w / 2 - e))) if sy else (-(w / 2 - e), w / 2 - e)
                 z0, z1 = sorted((sz * g, sz * (h / 2 - e))) if sz else (-(h / 2 - e), h / 2 - e)
+            back = 0.04 + 0.03 * k          # bouts noyes dans la poutre : decales d'une echarde a l'autre
             if side == "b":
-                xa, xb = L - s - 0.04, L - s + li
+                xa, xb = L - s - back, L - s + li
             else:
-                xa, xb = s - li, s + 0.04
+                xa, xb = s - li, s + back
             loc = np.array([(xa + xb) / 2, (y0 + y1) / 2, (z0 + z1) / 2])
             mats = {"all": splinter_mat, "+x": end_mat, "-x": end_mat}
             out["echarde_%s%d" % (side, k)] = rbox(m, bone, "%s_echarde_%s%d" % (name, side, k), a + R @ loc,

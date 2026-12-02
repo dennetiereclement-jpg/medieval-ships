@@ -63,7 +63,8 @@ def body(m, r, y0):
     bb.rbox(m, cb, "fond_a", (xf, cy, cz), (0.06, 2 * s, 2 * s), {"all": "wood_v", "-x": "wood_dv"}, np.eye(3))
     bb.rbox(m, cb, "fond_b", (xf - 0.02, cy, cz), (0.06, 2 * s, 2 * s), {"all": "wood_v", "-x": "wood_dv"}, bb.rx(45.0))
     # roue au bout gauche, dans l'ouverture (axe = axe de la voute)
-    kw = dict(th=3 * P, rim=3.5 * P, spokes=8, R=bb.ry(-90.0), skip_spoke=(6,), broken={5: 0.5}, phase=7.0)
+    kw = dict(th=3 * P, rim=3.5 * P, spokes=8, R=bb.ry(-90.0), skip_spoke=(6,), broken={5: 0.5}, phase=7.0,
+              mat="beam_l", hub_mat="wood_l", cap_mat="iron")         # bois clair : lisible dans l'ombre de la voute
     bb.wheel(m, cb, "roue", (cx - L / 2 + 0.3, cy, cz), 0.5, **kw)
     return out
 

@@ -5,10 +5,12 @@ droite, planche du haut cassee net aux bouts eclates) dont la PARTIE GAUCHE S'ES
 et ridelles brisees et calcinees qui tombent jusqu'au sol, braises rougeoyantes dans un tas de cendres (os pulse_0,
 cubes glow) ; grande roue avant a rayons cerclee de fer (un rayon casse), roue arriere brisee ; armature de bache
 sur quatre poteaux (longerons du toit en pente, traverses, perche tombee en travers) qui porte la TOILE DECHIREE de
-la couleur de la variante : pan du toit plein de trous, lambeaux en lanieres qui pendent devant (os wave_0 a
-wave_4), sur le cote gauche (wavez_5) et derriere (wave_6) ; caisse eventree a gauche, caisse ouverte a droite, sac,
+la couleur de la variante, AFFAISSEE (cinq pans inclines : retombees avant et arriere, creux entre les longerons),
+sept lambeaux serres en lanieres qui pendent devant (os wave_0 a wave_4, wave_7, wave_8), un sur le cote gauche
+(wavez_5) et un derriere (wave_6) ; caisse eventree a gauche, caisse ouverte a droite, sac,
 tas de pierres devant, lance brisee plantee a gauche avec un chiffon, foin et herbes sur la ridelle, touffes.
-~4 x 3 x 2.5 blocs. Os : wave_0..wave_4, wavez_5, wave_6, pulse_0, fx_cartsmoke_0..2 (fumee seulement si le reglage cartSmoke est actif).
+~4 x 3 x 2.5 blocs. Os : wave_0..wave_4, wavez_5, wave_6..wave_8, pulse_0, fx_cartsmoke_0..2 (fumee seulement si
+le reglage cartSmoke est actif).
     python3 tools/bataille/generate_bataille_charrette_detruite.py
 """
 import math
@@ -21,14 +23,15 @@ import batlib_b as bb  # noqa: E402
 
 P = bb.P
 NAME = "bataille_charrette_detruite"
-REQUIRED = ("wave_0", "wave_1", "wave_2", "wave_3", "wave_4", "wavez_5", "wave_6", "pulse_0", "fx_cartsmoke_0",
+REQUIRED = ("wave_0", "wave_1", "wave_2", "wave_3", "wave_4", "wavez_5", "wave_6", "wave_7", "wave_8", "pulse_0",
+            "fx_cartsmoke_0",
             "fx_cartsmoke_1", "fx_cartsmoke_2")
 XL, XR = -0.55, 1.7             # caisse intacte : bouts gauche (casse) et droit
 ZF, ZB = 0.6, -0.6              # faces avant / arriere des ridelles
 YF, YT = 0.76, 1.34             # dessus des longerons (dessous du plancher), haut des ridelles
 AX = 0.22                       # essieu
 # armature : longerons du toit en pente (centre de la piece) de (-2.0, Y0) a (1.02, Y1)
-RX0, RX1, RY0, RY1 = -2.0, 1.02, 2.38, 2.66
+RX0, RX1, RY0, RY1 = -2.0, 1.02, 2.12, 2.4
 PL, PR = -1.62, 0.82            # poteaux gauche et droit
 PZ = 0.64                       # poteaux avant (+PZ) et arriere (-PZ)
 
@@ -56,7 +59,7 @@ def bed(m, r):
                 split_a=True, split_b=nm == "av", tip=0.16, seed=3 if nm == "av" else 4)
     out["bout_d"] = m.box(r, "bout_d", XR - 0.1, YF + 0.1, ZB + 0.1, XR, YT - 0.06, ZF - 0.1, "wood_v")
     # ranchers (montants exterieurs) avant et arriere
-    for i, (x, h) in enumerate(((-0.45, 0.04), (0.62, 0.1), (1.18, 0.12), (1.62, 0.06))):
+    for i, (x, h) in enumerate(((-0.45, 0.04), (0.62, 0.02), (1.18, 0.12), (1.62, 0.06))):
         for nm, z0, z1 in (("av", ZF, ZF + 0.08), ("ar", ZB - 0.08, ZB)):
             out["rancher_%s%d" % (nm, i)] = m.box(r, "rancher_%s%d" % (nm, i), x - 0.06, YF - 0.12, z0, x + 0.06, YT + h, z1,
                                                   {"all": "beam_v", "+y": "end"})
@@ -109,7 +112,7 @@ def canopy(m, r):
         bb.beam(m, r, "longeron_toit_" + side, (RX0, RY0, z), (RX1 + (0.12 if side == "av" else 0.0), ybeam(RX1 + 0.12), z),
                 0.16, 0.2, mat="beam", split_a=True, tip=0.14, seed=31 if side == "av" else 32)
     for nm, x in (("g", PL), ("d", PR)):
-        m.box(r, "traverse_" + nm, x - 0.09, ybeam(x) + 0.03, -PZ - 0.2, x + 0.09, ybeam(x) + 0.18, PZ + 0.25,
+        m.box(r, "traverse_" + nm, x - 0.09, ybeam(x) - 0.02, -PZ - 0.2, x + 0.09, ybeam(x) + 0.11, PZ + 0.25,
               {"all": "beam", "+z": "end", "-z": "end"})
     # perche du toit tombee en travers dans la caisse (bout eclate)
     dp = m.bone("detail_perche")             # piece fine : masquee au loin
@@ -120,20 +123,40 @@ def canopy(m, r):
         m.box(r, "lien_%d" % i, x - 0.09, ybeam(x) - 0.24, z - 0.09, x + 0.09, ybeam(x) - 0.14, z + 0.09, "rope_h")
 
 
+# coupe de la toile (z, hauteur au-dessus de l'axe des longerons) : pan arriere qui retombe, creux entre les longerons,
+# remontee sur le longeron avant, pan qui retombe devant ; les lambeaux pendent sous ce dernier
+SAG = ((-PZ - 0.32, -0.12), (-PZ - 0.15, 0.13), (-0.32, -0.06), (0.1, -0.15), (PZ + 0.08, 0.13), (PZ + 0.26, -0.07))
+SAG_MATS = ("sheet_droop", "sheet_a", "sheet_b", "sheet_c", "sheet_droop")
+
+
 def cloth(m, r):
-    """Toile : pan du toit (plan incline plein de trous) et lambeaux qui ondulent."""
-    yt = ybeam((PL + PR) / 2) + 0.18 + 1.0 / 32 + 0.012
+    """Toile AFFAISSEE : cinq pans plans inclines (retombee arriere, creux en deux pans, remontee, retombee avant),
+    puis sept lambeaux serres qui se chevauchent et ondulent devant (wave_0..wave_4, wave_7, wave_8), un sur le cote
+    gauche (wavez_5), un derriere (wave_6)."""
     cx = (PL + PR) / 2
-    m.plane(r, "toile_toit", "+y", PL - 0.2, yt, -PZ - 0.16, PR + 0.18, yt, PZ + 0.2, "canvas_top", rot=bb.rz(SLOPE))
-    zf = PZ + 0.03 + 0.1 + 0.035
-    strips = ((PL - 0.16, PL + 0.56, 1.05, "canvas_a"), (PL + 0.5, -0.5, 0.95, "canvas_c"),
-              (-0.56, 0.06, 0.78, "canvas_b"), (0.0, 0.5, 0.62, "canvas_d"), (0.44, PR + 0.16, 0.85, "canvas_e"))
-    for k, (x0, x1, L, mat) in enumerate(strips):      # lambeaux qui se chevauchent, un sur deux 1/48 devant
-        top = ybeam((x0 + x1) / 2) + 0.17
-        bb.strip(m, k, x0, x1, top, L, zf + 0.021 * (k % 2), mat)
+    W = PR - PL + 0.38
+    for k in range(len(SAG) - 1):
+        (za, da), (zb, db) = SAG[k], SAG[k + 1]
+        L = math.hypot(zb - za, db - da)
+        th = math.degrees(math.atan2(-(db - da), zb - za))
+        R = bb.rz(SLOPE) @ bb.rx(th)
+        if k == len(SAG) - 2:           # retombee avant : bord dechire en bas (image retournee)
+            R = R @ bb.ry(180.0)
+        c = (cx, ybeam(cx) + (da + db) / 2, (za + zb) / 2)
+        m.plane(r, "toile_pan_%d" % k, "+y", c[0] - W / 2, c[1], c[2] - L / 2, c[0] + W / 2, c[1], c[2] + L / 2,
+                SAG_MATS[k], rot=R)
+    zf = SAG[-1][0] + 0.03
+    mats = ("canvas_a", "canvas_f", "canvas_c", "canvas_g", "canvas_e", "canvas_b", "canvas_d")
+    lens = (0.95, 0.7, 1.02, 0.6, 0.86, 0.55, 0.8)
+    bones = (0, 1, 2, 3, 4, 7, 8)
+    for k in range(7):                  # lambeaux serres : 0.46 de large, chevauchement 0.08, un sur deux 1/48 devant
+        x0 = PL - 0.16 + 0.38 * k
+        x1 = x0 + 0.46
+        top = ybeam((x0 + x1) / 2) + SAG[-1][1] + 0.04
+        bb.strip(m, bones[k], x0, x1, top, lens[k], zf + 0.021 * (k % 2), mats[k])
     # cote gauche (wavez_5) et lambeau arriere (wave_6)
-    bb.strip(m, 5, -PZ - 0.1, PZ - 0.1, ybeam(PL) + 0.17, 0.78, PL - 0.09 - 0.035, "canvas_side", axis="x")
-    bb.strip(m, 6, -0.7, -0.05, ybeam(-0.37) + 0.17, 0.62, -PZ - 0.1 - 0.035, "canvas_back")
+    bb.strip(m, 5, -PZ - 0.1, PZ - 0.1, ybeam(PL) + 0.1, 0.72, PL - 0.09 - 0.035, "canvas_side", axis="x")
+    bb.strip(m, 6, -0.7, -0.05, ybeam(-0.37) + SAG[0][1] + 0.02, 0.55, SAG[0][0] - 0.03, "canvas_back")
     return cx
 
 
@@ -184,7 +207,7 @@ def build():
     cy = 0.68
     cy -= bb.wheel_low((AX, cy, ZF + 0.16), 0.56, **kw) - 0.004
     bb.wheel(m, r, "roue_av", (AX, cy, ZF + 0.16), 0.56, **kw)
-    kb = dict(th=3 * P, rim=3.5 * P, spokes=8, R=bb.rx(4.0), skip_rim=(5, 6), skip_spoke=(3,), broken={4: 0.4}, phase=10.0)
+    kb = dict(th=3 * P, rim=4 * P, spokes=8, R=bb.rx(4.0), skip_rim=(5, 6), skip_spoke=(3, 4), phase=20.6, backing=True)
     cb = 0.68
     cb -= bb.wheel_low((AX, cb, ZB - 0.16), 0.56, **kb) - 0.004
     bb.wheel(m, r, "roue_ar", (AX, cb, ZB - 0.16), 0.56, **kb)

@@ -1,10 +1,11 @@
 """bataille_engin_siege (1.39.0, groupe B) : engin de siege detruit (case 20).
 
-Catapulte brisee : chassis de deux longerons et traverses, plancher aux planches cassees ou manquantes, trois
-grosses roues pleines en planches cerclees de fer (batlib_b.plank_wheel ; l'arriere droite a perdu une planche), la
-quatrieme, a rayons, ARRACHEE (batlib_b.wheel, rayon casse) et appuyee a gauche ; chevalet en deux A (jambes
-inclinees, traverses, poutre sommitale, ferrures) ; BRAS tombe en
-avant vers la gauche, pointe de fer conique, bout arriere ECLATE ; CHAINE qui pend du sommet jusqu'au poteau de
+Catapulte brisee : chassis de deux longerons et traverses, plancher aux planches cassees ou manquantes, quatre
+grosses roues A RAYONS cerclees de fer (batlib_b.wheel, fond sombre entre les rayons ; l'arriere droite a perdu deux
+troncons de jante et un rayon), une cinquieme roue arrachee et cassee appuyee a gauche ; chevalet large en deux A
+(jambes inclinees, traverses, poutre sommitale, ferrures) ; BRAS tombe en
+avant vers la gauche, pointe de fer conique, bout arriere ECLATE ; grosse CHAINE (maillons alternes) qui pend du sommet
+jusqu'au poteau de
 butee (traverse et ferrure) ; corde qui pend, poutres brisees aux bouts eclates, gravats et pierres, mousse,
 touffes d'herbe. ~5 x 3.5 x 3 blocs. Os : fx_cartsmoke_0, fx_cartsmoke_1 (fumee seulement si cartSmoke).
     python3 tools/bataille/generate_bataille_engin_siege.py
@@ -44,19 +45,23 @@ def chassis(m, r):
             split_b=True, tip=0.12, seed=5)
     # essieux
     for i, x in enumerate((-0.7, 1.05)):
-        m.box(r, "essieu_%d" % i, x - 0.07, YB - 0.14, -ZL - 0.28, x + 0.07, YB, ZL + 0.28, {"all": "beam", "+z": "end", "-z": "end"})
+        m.box(r, "essieu_%d" % i, x - 0.07, YB - 0.14, -ZL - 0.31, x + 0.07, YB, ZL + 0.31, {"all": "beam", "+z": "end", "-z": "end"})
 
 
 def wheels(m, r):
-    """Grosses roues PLEINES en planches (cerclage de fer, moyeu, chapeau) ; l'arriere droite a perdu une planche et
-    deux troncons de jante ; l'arriere gauche, a rayons, est ARRACHEE (cassee) et appuyee a gauche."""
-    specs = (("roue_avg", -0.7, ZL + 0.25, bb.rx(-4.0) @ bb.rz(8.0), ()),
-             ("roue_avd", 1.05, ZL + 0.25, bb.rx(-3.0) @ bb.rz(-31.0), (5,)),
-             ("roue_ard", 1.05, -ZL - 0.25, bb.rx(8.0) @ bb.rz(3.0), (1, 2, "p2")))
-    for nm, x, z, R, miss in specs:
-        t = bb.Model("essai")
-        low = bb.min_y(t, bb.plank_wheel(t, t.root, "e", (x, 1.0, z), WR, th=4 * P, R=R, missing=miss))
-        bb.plank_wheel(m, r, nm, (x, 1.0 - low + 0.004, z), WR, th=4 * P, R=R, missing=miss)
+    """Quatre grosses roues A RAYONS cerclees de fer (batlib_b.wheel, fond sombre entre les rayons), tournees d'angles
+    non ronds ; l'arriere droite a perdu deux troncons de jante et un rayon ; la cinquieme, arrachee et cassee
+    (rayon casse), est appuyee a gauche."""
+    base = dict(th=3 * P, rim=3.5 * P, hub=0.18, spokes=6, spoke_w=2.5 * P, spoke_d=1.25 * P, n_rim=12, backing=True)
+    specs = (("roue_avg", -0.7, ZL + 0.3, bb.rx(-4.3), 7.3, {}),
+             ("roue_avd", 1.05, ZL + 0.3, bb.rx(-2.7), 4.1, {}),
+             ("roue_arg", -0.7, -ZL - 0.3, bb.ry(180.0) @ bb.rx(-5.1), 13.7, {}),
+             ("roue_ard", 1.05, -ZL - 0.3, bb.ry(180.0) @ bb.rx(-7.6), 2.9, dict(skip_rim=(2, 3), skip_spoke=(1,))))
+    for nm, x, z, R, ph, extra in specs:
+        kw = dict(base, R=R, phase=ph, **extra)
+        cy = WR + 0.16
+        cy -= bb.wheel_low((x, cy, z), WR, **kw) - 0.004
+        bb.wheel(m, r, nm, (x, cy, z), WR, **kw)
     kw = dict(th=3 * P, rim=3.5 * P, hub=0.16, spokes=6, spoke_w=2 * P, spoke_d=1.25 * P, R=bb.ry(32.0) @ bb.rx(-9.0),
               skip_rim=(9, 10), broken={3: 0.3}, phase=3.0)
     cy = WR + 0.16
@@ -67,11 +72,14 @@ def wheels(m, r):
 def trestle(m, r):
     dm = m.bone("detail_milieu")             # traverses du milieu : pieces fines masquees au loin
     for side, z in (("av", TZ), ("ar", -TZ)):
-        bb.beam(m, r, "jambe_g_" + side, (-0.78, YT - 0.06, z), (-0.13, YTOP + 0.12, z), 0.24, 0.18, mat="beam")
-        bb.beam(m, r, "jambe_d_" + side, (0.98, YT - 0.06, z), (0.37, YTOP + 0.12, z), 0.24, 0.18, mat="beam")
-        m.box(r, "sommet_" + side, -0.42, YTOP, z - 0.12, 0.78, YTOP + 0.24, z + 0.12, {"all": "beam", "+x": "end", "-x": "end"})
-        m.box(dm, "milieu_" + side, -0.5, 1.74, z - 0.12, 0.84, 1.92, z + 0.12, {"all": "beam", "+x": "end", "-x": "end"})
-        for i, x in enumerate((-0.34, 0.7)):
+        bb.beam(m, r, "jambe_g_" + side, (-1.02, YT - 0.06, z), (-0.2, YTOP + 0.12, z), 0.26, 0.18, mat="beam")
+        for nm, xb in (("g", -0.96), ("d", 1.21)):       # semelles ferrees au pied des jambes
+            m.box(r, "semelle_%s_%s" % (nm, side), xb - 0.19, YT + 0.005, z - 0.15, xb + 0.19, YT + 0.13, z + 0.15,
+                  {"all": "beam", "+x": "end", "-x": "end", "+y": "iron"})
+        bb.beam(m, r, "jambe_d_" + side, (1.27, YT - 0.06, z), (0.45, YTOP + 0.12, z), 0.26, 0.18, mat="beam")
+        m.box(r, "sommet_" + side, -0.52, YTOP, z - 0.12, 0.88, YTOP + 0.24, z + 0.12, {"all": "beam", "+x": "end", "-x": "end"})
+        m.box(dm, "milieu_" + side, -0.76, 1.74, z - 0.12, 1.01, 1.92, z + 0.12, {"all": "beam", "+x": "end", "-x": "end"})
+        for i, x in enumerate((-0.42, 0.78)):
             m.box(r, "ferrure_%s_%d" % (side, i), x - 0.07, YTOP - 0.03, z - 0.14, x + 0.07, YTOP + 0.25, z + 0.14, "iron")
     m.box(r, "poutre_sommitale", 0.08, YTOP + 0.22, -TZ - 0.2, 0.3, YTOP + 0.42, TZ + 0.2, {"all": "beam", "+z": "end", "-z": "end"})
     for i, z in enumerate((-TZ - 0.1, TZ + 0.1)):
@@ -103,8 +111,8 @@ def build():
     bb.beam(m, r, "poteau_butee", (1.48, YT - 0.05, 0.0), (1.82, 1.72, 0.0), 0.18, 0.18, mat="beam")
     m.box(r, "butee_traverse", 1.68, 1.64, -0.22, 1.96, 1.78, 0.24, {"all": "beam", "+z": "end", "-z": "end"})
     m.box(r, "butee_ferrure", 1.72, 1.78, -0.08, 1.92, 1.86, 0.1, "iron")
-    pts = bb.sag_points((0.82, YTOP + 0.12, 0.0), (1.8, 1.82, 0.01), 0.28, 8)
-    bb.chain(m, m.bone("detail_chaine"), "chaine", pts, link=0.15, w=0.085, t=0.04)
+    pts = bb.sag_points((0.9, YTOP + 0.1, 0.0), (1.8, 1.84, 0.01), 0.3, 8)
+    bb.chain(m, m.bone("detail_chaine"), "chaine", pts, link=0.21, w=0.13, t=0.055)
     # corde qui pend du chevalet
     bb.rope_line(m, m.bone("detail_corde"), "corde", (-0.62, 1.44, 0.18), (-0.78, 0.75, 0.3), sag=0.06, n=3)
     # poutres brisees au sol, gravats, pierres, herbe
@@ -129,7 +137,7 @@ def build():
     m.fx("fx_cartsmoke_1", (-0.6, 1.6, 0.1))
     # colliders : chassis + roues, chevalet, bras
     m.collide((X0, 0.0, -ZL - 0.4, X1, YT + 0.06, ZL + 0.4))
-    m.collide((-0.8, YT, -TZ - 0.15, 1.0, YTOP + 0.42, TZ + 0.15))
+    m.collide((-1.0, YT, -TZ - 0.15, 1.25, YTOP + 0.42, TZ + 0.15))
     m.collide((-1.9, 1.05, -0.12, -0.2, 2.15, 0.2))
     return m
 
