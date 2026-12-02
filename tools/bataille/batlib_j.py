@@ -993,8 +993,11 @@ def p_cut_fletch(p):
 
 
 # ---------------------------------------------------------------- peintres propres au groupe J (forge, atelier, campement)
-_J = dict(stone_h="d6d4cc", stone_w="bdb8ac", soot="26221e", soot_l="3e3832", steel_b="4e5258", steel_bl="8c9096",
-          steel_bd="2a2c30", bread="b07a3a", bread_l="d6a058", bread_d="6e4418", meat="8e3a2a", meat_l="b85a40",
+# bois DORE chaud de la reference (siege.png, cases 11, 12, 20) a la place du brun de la serie 1 ; acier gris lisible
+_J = dict(wood="b27a38", wood_l="dca456", wood_d="6c4219", wood_g="9c7a4e", crate="a87034", crate_l="d09a50",
+          crate_d="603a16", bark="ba843c", bark_l="e0b062", bark_d="6e4618",
+          stone_h="d6d4cc", stone_w="bdb8ac", soot="1e1a17", soot_l="352f2a", steel_b="7c8088", steel_bl="b8bcc2",
+          steel_bd="40434a", bread="b07a3a", bread_l="d6a058", bread_d="6e4418", meat="8e3a2a", meat_l="b85a40",
           meat_d="5a2016", sack="a88e62", sack_l="c8b080", sack_d="6e5a3a", lit="d27a2a", lit_l="f0a848", lit_d="7a3a14")
 V.update({k: rgb(c) for k, c in _J.items()})
 
@@ -1053,7 +1056,7 @@ def p_brick_d(p):
         x = rng.randrange(6) + (3 if r % 2 else 0)
         while x < p.w + 11:
             L = rng.choice((6, 7, 8, 9, 10, 11))
-            tone = p.jit(mix(V["stone_d"], V["stone"], rng.uniform(0.0, 0.45)), 8)
+            tone = p.jit(mix(V["soot_l"], V["stone_d"], rng.uniform(0.15, 0.75)), 7)
             for dj in range(h):
                 for di in range(L):
                     i = (x + di) % p.w
@@ -1073,6 +1076,30 @@ def p_brick_d(p):
         i, j = rng.randrange(p.w), rng.randrange(p.h)
         for d in range(rng.randint(2, 5)):
             p.put((i + d) % p.w, j, mix(p.get((i + d) % p.w, j), V["soot"], 0.55))
+
+
+def p_glow_brick(p):
+    """Briques incandescentes du fond de l'atre (cubes glow : pleine lumiere) : briques orange vif a coeur jaune,
+    joints brun-rouge, aretes claires."""
+    rng = p.rng
+    j0, r = 0, 0
+    while j0 < p.h:
+        h = min(4, p.h - j0)
+        x = (3 if r % 2 else 0) - rng.randrange(2)
+        while x < p.w:
+            L = rng.choice((6, 7, 8))
+            hot = rng.uniform(0.0, 1.0)
+            tone = mix(V["g"], V["gl"], hot * 0.7) if hot > 0.35 else mix(V["gd"], V["g"], hot * 2)
+            for dj in range(h):
+                for di in range(L):
+                    i = x + di
+                    c = mix(V["gd"], (110, 36, 10), 0.55) if (dj == h - 1 or di == L - 1) else tone
+                    if dj == 0 and di < L - 1:
+                        c = mix(c, V["gw"], 0.35)
+                    p.put(i, j0 + dj, p.jit(c, 5))
+            x += L
+        j0 += h
+        r += 1
 
 
 def p_anvil(p):
@@ -1267,14 +1294,14 @@ MATERIALS = {
     "block_s": (16, 16, p_block_s), "anvil_top": (16, 16, p_anvil_top), "glow_coal": (16, 16, p_glow_coal),
     "paper": (8, 10, p_paper), "steel": (3, 16, p_steel), "bread": (8, 6, p_bread), "meat": (8, 8, p_meat),
     "glow_lantern": (10, 14, p_glow_lantern), "glow_flame": (4, 8, p_glow_flame), "glow_ember": (8, 8, p_glow_ember),
-    "glow_hot": (8, 8, p_glow_hot), "shadow": (8, 8, p_shadow),
+    "glow_hot": (8, 8, p_glow_hot), "shadow": (8, 8, p_shadow), "glow_brick": (32, 16, p_glow_brick),
 }
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
 BASE_ROWS = 352          # materiaux en y < 352 ; dessous, zones de lumiere cuite des decorations eclairees
 # zones (x, y, largeur, hauteur) de lumiere cuite
 # couleur et force du reflet cuit (orange du foyer) : col = base * (1 - k0 f) + BAKE_GLOW * k1 f
 BAKE_GLOW = mix(V["g"], V["gd"], 0.5)
-BAKE_K = (0.55, 0.8)
+BAKE_K = (0.6, 0.95)
 ZONES = {"bataille_forge_campagne": (0, 352, 512, 96), "bataille_atelier_reparation": (0, 448, 256, 64),
          "bataille_campement_avance": (256, 448, 256, 64)}
 
@@ -2410,6 +2437,33 @@ def banner(m, bone, name, x0, x1, ytop, length, z, k, mat="cut_banner"):
     wb = m.bone("wave_%d" % k, bone, pivot=((x0 + x1) / 2, ytop, z))
     m.plane_xy(wb, name, x0, max(0.03, ytop - length), x1, ytop, z, mat)
     return wb
+
+
+def swag_roof(m, bone, name, fa, fb, ba, bb, sag_f, sag_b, n, top="cut_roof", under="cut_roof_in"):
+    """Toit de toile en UN SEUL FESTON : bord avant fa -> fb affaisse de sag_f (courbe continue), bord arriere
+    ba -> bb affaisse de sag_b ; n troncons (plans) a angles propres, image continue en u ; dessus de la couleur
+    toujours AU-DESSUS, doublure dans l'ombre (meme decoupe) dessous. Renvoie la ligne avant [(x, y)]."""
+    F = sag_points(fa, fb, sag_f, n)
+    B = sag_points(ba, bb, sag_b, n)
+    for i in range(n):
+        a, b = F[i], F[i + 1]
+        down = (B[i] + B[i + 1]) / 2 - (a + b) / 2
+        L = float(np.linalg.norm(down)) + 0.08
+        sub = (i / n, 0.0, (i + 1) / n, 1.0)
+        un = (b - a) / np.linalg.norm(b - a)
+        dp = down - un * np.dot(down, un)
+        up = 1.0 if np.cross(un, -dp)[1] > 0 else -1.0
+        hang_cloth(m, bone, "%s_%d" % (name, i), a, b, L, top, down=tuple(down), off=0.022 * up, sub=sub, wext=0.1)
+        if under:
+            hang_cloth(m, bone, "%s_%d_dessous" % (name, i), a, b, L, under, down=tuple(down), off=-0.022 * up,
+                       sub=sub, wext=0.1)
+    return [(float(p[0]), float(p[1])) for p in F]
+
+
+def sag_y(fa, fb, sag, x):
+    """Hauteur de la ligne affaissee fa -> fb (parabole de sag) a l'abscisse x."""
+    t = (x - fa[0]) / (fb[0] - fa[0])
+    return fa[1] + (fb[1] - fa[1]) * t - sag * 4 * t * (1 - t)
 
 
 def valance_run(m, name, pts, z, length, mat, k0, per=2, zoff=0.026, overlap=0.035, rng=None, var=(0.8, 1.12),

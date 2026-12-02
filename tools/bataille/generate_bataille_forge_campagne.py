@@ -1,7 +1,8 @@
 """bataille_forge_campagne (1.40.0, groupe J, 6 couleurs) : forge de campagne (case 11 de siege.png).
 
 Forge de pierre sous un auvent dechire : haute cheminee de pierre claire en assises croisees (fumee au sommet),
-contre-coeur et hotte en gradins de pierre sombre noircie de suie ; foyer sur une table de pierre (dalles claires)
+contre-coeur de briques sombres noircies de suie ouvert par un grand ATRE VOUTE (fond et joues en briques incandescentes,
+voussoirs en gradins), hotte en gradins ; foyer sur une table de pierre (dalles claires)
 portee par deux piles, avec une GUEULE ouverte devant ou rougeoie un lit de charbon (cubes glow, pulse_) contre un
 fond incandescent ; sur la table, un cercle de pierres plein de braises (pulse_) et une flamme animee en images
 (flip_feu_f0..f2) ; reflet orange cuit sur toutes les pierres et le bois autour (lumiere cuite du foyer). Enclume
@@ -30,7 +31,8 @@ NAME = "bataille_forge_campagne"
 REQUIRED = ("flip_feu_f0", "flip_feu_f1", "flip_feu_f2", "pulse_0", "pulse_1", "fx_smoke_0", "fx_spark_0",
             "fx_ember_0", "wave_0", "wavez_0")
 FIRE = (0.47, 0.92, -0.27)          # pied de la flamme (sur la table du foyer)
-SOURCES = ({"p": (FIRE[0], FIRE[1] + 0.35, FIRE[2]), "r": 2.9, "k": 1.35},
+SOURCES = ({"p": (FIRE[0], FIRE[1] + 0.35, FIRE[2]), "r": 2.9, "k": 1.45},
+           {"p": (0.47, 1.3, -0.8), "r": 1.9, "k": 1.4},
            {"p": (0.32, 0.32, 0.25), "r": 1.5, "k": 1.0})
 ZF, ZB = 0.62, -1.28                 # poteaux avant / arriere
 XL, XR = -2.36, 2.42                 # poteaux gauche / droit
@@ -45,16 +47,26 @@ def build():
     bj.pillar(m, r, "cheminee", CH[0], CH[1], 0.0, 3.62, CH[2], CH[3], rng, mat="block_l", alt="block", alt_p=0.25)
     m.box(r, "cheminee_chapeau", CH[0] - 0.06, 3.62, CH[2] - 0.06, CH[1] + 0.06, 3.76, CH[3] + 0.06, "block_l")
     m.box(r, "cheminee_bouche", CH[0] + 0.12, 3.76, CH[2] + 0.12, CH[1] - 0.12, 3.8, CH[3] - 0.12, "block_s")
-    # --- contre-coeur de briques de pierre sombre (trois assises de 1 px de retrait), pierres en saillie, suie
-    for i, (ya, yb, dz) in enumerate(((0.0, 0.9, 0.0), (0.9, 1.8, -P), (1.8, 2.7, 0.0))):
-        m.box(r, "contrecoeur_%d" % i, CH[1], ya, -1.16, 1.42 - 0.02 * i, yb, -0.72 + dz, "brick_d")
-    for i, (x, y, w, h, mat) in enumerate(((0.95, 1.1, 0.42, 0.3, "block_d"), (-0.55, 2.0, 0.4, 0.26, "block_d"),
-                                           (1.1, 2.3, 0.3, 0.24, "block_d"), (0.1, 1.0, 0.5, 0.26, "block_s"),
-                                           (0.52, 1.3, 0.44, 0.28, "block_s"), (-0.5, 1.15, 0.36, 0.3, "block"))):
+    # --- contre-coeur de briques de pierre sombre suie, ouvert au-dessus de la table par un grand ATRE VOUTE :
+    # fond et joues en briques incandescentes (cubes glow), voussoirs en gradins ; reflet orange cuit autour
+    m.box(r, "contrecoeur_bas", CH[1], 0.0, -1.16, 1.42, 0.9, -0.72, "brick_d")
+    m.box(r, "contrecoeur_g", CH[1], 0.9, -1.16, -0.08, 1.85, -0.72 - P, "brick_d")
+    m.box(r, "contrecoeur_d", 1.02, 0.9, -1.16, 1.42, 1.85, -0.72 - P, "brick_d")
+    m.box(r, "atre_dos", -0.08, 0.9, -1.16, 1.02, 1.85, -1.02, "brick_d")
+    m.box(r, "contrecoeur_haut", CH[1], 1.85, -1.16, 1.4, 2.7, -0.72, "brick_d")
+    m.box(r, "glow_atre_fond", -0.06, 0.9, -1.02, 1.0, 1.72, -0.985, "glow_brick", ground=False)
+    m.box(r, "glow_atre_joue_g", -0.08, 0.9, -0.97, -0.05, 1.6, -0.76, "glow_brick", ground=False)
+    m.box(r, "glow_atre_joue_d", 0.99, 0.9, -0.97, 1.02, 1.6, -0.76, "glow_brick", ground=False)
+    for i, (x0, x1, y0) in enumerate(((-0.08, 0.1, 1.42), (0.1, 0.27, 1.6), (0.27, 0.73, 1.72), (0.73, 0.9, 1.6),
+                                      (0.9, 1.02, 1.42))):
+        m.box(r, "voussoir_%d" % i, x0, y0, -1.02, x1, 1.85, -0.72 + P * (i % 2), "block_d")
+    for i, (x, y, w, h, mat) in enumerate(((-0.42, 2.05, 0.4, 0.26, "block_d"), (1.15, 2.32, 0.3, 0.24, "block_s"),
+                                           (-0.45, 1.2, 0.36, 0.3, "block"), (1.22, 1.3, 0.28, 0.26, "block_d"),
+                                           (0.2, 2.45, 0.34, 0.22, "block_s"))):
         m.box(r, "contrecoeur_pierre_%d" % i, x - w / 2, y - h / 2, -0.8, x + w / 2, y + h / 2,
-              -0.72 - (P if 0.9 <= y < 1.8 else 0) + P * (1 + i % 2), mat)
-    for i, (ya, yb, zf) in enumerate(((1.55, 1.84, -0.3), (1.84, 2.12, -0.44), (2.12, 2.42, -0.58))):
-        m.box(r, "hotte_%d" % i, CH[1] + 0.05 * i, ya, -0.72 - (P if i < 2 else 0), 1.38 - 0.05 * i, yb, zf,
+              -0.72 - (P if 0.9 <= y < 1.85 else 0) + P * (1 + i % 2), mat)
+    for i, (ya, yb, zf) in enumerate(((1.92, 2.16, -0.36), (2.16, 2.4, -0.5), (2.4, 2.64, -0.62))):
+        m.box(r, "hotte_%d" % i, CH[1] + 0.05 * i, ya, -0.72, 1.38 - 0.05 * i, yb, zf,
               {"all": "brick_d", "-y": "block_s"})
     # --- foyer : deux piles, fond de gueule, table de dalles
     bj.courses(m, r, "pile_g", -0.72, -0.36, 0.0, 0.72, -0.62, 0.48, rng, mat="block", alt="block_l", alt_p=0.4,
@@ -80,6 +92,7 @@ def build():
     m.box(r, "foyer_cendres", 0.13, 0.9, -0.56, 0.81, 0.93, 0.02, "ash", ground=False)
     pu0 = m.bone("pulse_0", pivot=(FIRE[0], 0.95, FIRE[2]))
     bj.embers_bed(m, pu0, "foyer_braises", (0.15, -0.54), (0.79, 0.0), 0.93, rng, n=8, s=(0.09, 0.15))
+    bj.embers_bed(m, pu0, "atre_braises", (0.0, -0.97), (0.95, -0.78), 0.9, rng, n=7, s=(0.1, 0.16))
     bj.fire_flip(m, r, "feu", (FIRE[0], 0.95, FIRE[2]), h=0.95, w=0.78, frames=3, tongues=2)
     m.fx("fx_ember_0", (FIRE[0], 1.45, FIRE[2]))
     m.fx("fx_spark_0", (FIRE[0], 1.15, FIRE[2] + 0.05))
@@ -91,18 +104,18 @@ def build():
             m.box(r, "charbon_%d" % i, x - 0.05, 0.88, z - 0.045, x + 0.05, 0.94 + 0.015 * i, z + 0.045, "char",
                   rot=bj.rot(y=20 * i))
     # --- enclume sur un billot, marteau
-    m.box(r, "billot_bas", 1.62, 0.0, -0.06, 2.42, 0.22, 0.62, {"all": "planks_v", "+y": "end"})
-    m.box(r, "billot_haut", 1.72, 0.22, 0.02, 2.32, 0.44, 0.54, {"all": "planks_v", "+y": "end"})
-    bj.anvil(m, r, "enclume", (2.03, 0.44, 0.28), s=1.55)
-    top = 0.44 + 0.45 * 1.55
-    bj.hammer(m, r, "marteau", (2.0, top, 0.22), yaw=-24.0, L=0.62, s=1.5)
+    m.box(r, "billot_bas", 1.5, 0.0, -0.14, 2.56, 0.22, 0.78, {"all": "planks_v", "+y": "end"})
+    m.box(r, "billot_haut", 1.56, 0.22, -0.06, 2.5, 0.44, 0.7, {"all": "planks_v", "+y": "end"})
+    bj.anvil(m, r, "enclume", (2.03, 0.44, 0.32), s=1.7)
+    top = 0.44 + 0.45 * 1.7
+    bj.hammer(m, r, "marteau", (2.06, top, 0.26), yaw=-24.0, L=0.62, s=1.5)
     m.fx("fx_spark_1", (1.9, top + 0.12, 0.3))
     # --- tonneau de trempe, caisses
     bj.barrel(m, r, "tonneau", (2.0, 0.0, -0.72), r=0.27, h=0.66)
     with m.prop("caisse_d"):
         bj.crate(m, r, "caisse_d", (1.62, 0.0, -1.32), (2.36, 0.52, -1.02), brace="x")
     with m.prop("caisse_d2"):
-        bj.crate(m, r, "caisse_d2", (2.2, 0.0, 0.7), (2.62, 0.34, 1.08), brace=None)
+        bj.crate(m, r, "caisse_d2", (2.22, 0.0, 0.9), (2.62, 0.34, 1.26), brace=None)
     # --- poteaux, poutres, ferrures
     poles = {}
     for nm, (x, z, h) in (("ag", (XL, ZF, 2.98)), ("rg", (XL, ZB, 2.98)), ("ad", (XR, ZF, 2.52)), ("rd", (XR, ZB, 2.52))):
@@ -141,7 +154,7 @@ def build():
     m.collide((CH[0], 0.0, CH[2], CH[1], 3.76, CH[3]))
     m.collide((CH[1], 0.0, -1.16, 1.42, 2.7, -0.72))
     m.collide((-0.8, 0.0, -0.74, 1.46, 0.9, 0.58))
-    m.collide((1.62, 0.0, -0.06, 2.42, 1.05, 0.62))
+    m.collide((1.5, 0.0, -0.14, 2.56, 1.2, 0.78))
     m.collide((1.73, 0.0, -1.0, 2.27, 0.66, -0.45))
     m.collide((1.62, 0.0, -1.32, 2.36, 0.52, -1.02))
     for nm, (x, z, h) in poles.items():

@@ -1,7 +1,7 @@
 """bataille_atelier_reparation (1.40.0, groupe J, 6 couleurs) : atelier de reparation (case 12 de siege.png).
 
-Atelier de charpentier sous un auvent : charpente de six poteaux equarris (ferrures de fer aux tetes), poutres
-avant / arriere / de cote ; auvent de la couleur en deux travees affaissees qui penchent vers l'avant, lambrequin
+Atelier de charpentier sous un auvent : charpente de six poteaux equarris (ferrures de fer), poutres basses et
+chevrons ; auvent de la couleur en UN SEUL feston qui pend bas entre les poteaux d angle, lambrequin
 avant en dents dechirees qui pend en festons entre les poteaux (wave_), lambrequins de cote (wavez_). A gauche, un
 poteau a banniere (traverse en T, banniere de la couleur aux epees croisees qui ondule, wave_) planté dans un tas de
 caisses et de bois. Dessous : grande roue a rayons a bandage de fer appuyee contre une pile de planches et de
@@ -27,40 +27,39 @@ NAME = "bataille_atelier_reparation"
 REQUIRED = ("wave_0", "wavez_0", "sway_0", "flicker_0", "fx_flame_0")
 ZF, ZB = 0.78, -1.18                 # poteaux avant / arriere
 XS = (-1.55, 0.38, 2.42)             # poteaux gauche / milieu / droit
-HF, HB = 2.62, 2.86                  # hauteur des poteaux avant / arriere
-LAMP_HOOK = (1.72, HF - 0.08, ZF)
+HF, HB = 2.5, 2.72                   # hauteur des poteaux d'angle avant / arriere
+SAG_F, SAG_B = 0.42, 0.22            # affaissement du feston avant / arriere
+FA, FB = (XS[0] - 0.24, HF + 0.06, ZF + 0.16), (XS[2] + 0.24, HF + 0.06, ZF + 0.16)
+BA, BB = (XS[0] - 0.24, HB + 0.06, ZB - 0.16), (XS[2] + 0.24, HB + 0.06, ZB - 0.16)
+YF, YB = 1.98, 2.3                   # poutres basses avant / arriere (sous la toile qui pend)
+XL_ = 1.36                           # chevron de la lanterne
+LAMP_HOOK = (XL_, YF - 0.005, ZF)    # sous la poutre avant
 
 
 def build():
     m = bj.Model(NAME)
     r = m.root
     rng = random.Random(1240)
-    # --- charpente : poteaux, ferrures, poutres
+    # --- charpente : poteaux (ceux du milieu s'arretent sous le feston), ferrures, poutres basses, chevrons
     posts = []
     for i, x in enumerate(XS):
-        for j, (z, h) in enumerate(((ZF, HF), (ZB, HB))):
-            m.beam(r, "poteau_%d%d" % (i, j), x - 0.1, 0.0, z - 0.1, x + 0.1, h + 0.08, z + 0.1)
-            m.box(r, "ferrure_%d%d" % (i, j), x - 0.118, h - 0.2, z - 0.118, x + 0.118, h - 0.08, z + 0.118, "iron")
+        for j, (z, h) in enumerate(((ZF, HF if i != 1 else bj.sag_y(FA, FB, SAG_F, x) - 0.06),
+                                    (ZB, HB if i != 1 else bj.sag_y(BA, BB, SAG_B, x) - 0.06))):
+            m.beam(r, "poteau_%d%d" % (i, j), x - 0.1, 0.0, z - 0.1, x + 0.1, h, z + 0.1)
+            m.box(r, "ferrure_%d%d" % (i, j), x - 0.118, h - 0.28, z - 0.118, x + 0.118, h - 0.16, z + 0.118, "iron")
             m.box(r, "socle_%d%d" % (i, j), x - 0.13, 0.0, z - 0.13, x + 0.13, 0.1, z + 0.13, "iron")
             posts.append((x, z, h))
-    m.beam(r, "poutre_avant", XS[0] - 0.2, HF - 0.08, ZF - 0.075, XS[2] + 0.2, HF + 0.07, ZF + 0.075)
-    m.beam(r, "poutre_arriere", XS[0] - 0.2, HB - 0.08, ZB - 0.075, XS[2] + 0.2, HB + 0.07, ZB + 0.075)
-    for i, x in enumerate(XS):
-        bj.rod(m, r, "chevron_%d" % i, (x, HB + 0.1, ZB - 0.15), (x, HF + 0.1, ZF + 0.15), w=0.13, mat="beam_h")
-    for i, x in enumerate(XS):           # ferrures d'angle (plaques cloutees) aux tetes avant
-        m.box(r, "plaque_%d" % i, x - 0.16, HF - 0.1, ZF + 0.075, x + 0.16, HF + 0.1, ZF + 0.105, "iron")
-    # --- auvent : deux travees affaissees qui penchent vers l'avant, lambrequins
-    zb, zf = ZB - 0.22, ZF + 0.24
-    for i, (x0, x1) in enumerate(((XS[0] - 0.22, XS[1] + 0.02), (XS[1] - 0.02, XS[2] + 0.22))):
-        bj.roof_sag_z(m, r, "toit_%d" % i, (zb, HB + 0.26), (zf, HF + 0.22), x0, x1, sag=0.2, n=3, flip=bool(i),
-                      top="cut_canopy", under="cut_canopy_in")
-    k = 0
-    for i, (x0, x1) in enumerate(((XS[0] - 0.24, XS[1]), (XS[1], XS[2] + 0.24))):
-        pts = bj.sag_points((x0, HF + 0.24, 0.0), (x1, HF + 0.24, 0.0), 0.14, 3)
-        k = bj.valance_run(m, "lambrequin_%d" % i, [(float(p[0]), float(p[1])) for p in pts], zf + 0.03, 0.55,
-                           "cut_valance", k, per=1, mirror=bool(i))
-    bj.side_valance(m, "lambrequin_cote_g", XS[0] - 0.25, HF + 0.24, zb + 0.1, zf, 0.45, "cut_valance", 0)
-    bj.side_valance(m, "lambrequin_cote_d", XS[2] + 0.25, HF + 0.24, zb + 0.1, zf, 0.5, "cut_valance", 1,
+    m.beam(r, "poutre_avant", XS[0] - 0.18, YF, ZF - 0.075, XS[2] + 0.18, YF + 0.12, ZF + 0.075)
+    m.beam(r, "poutre_arriere", XS[0] - 0.18, YB, ZB - 0.075, XS[2] + 0.18, YB + 0.12, ZB + 0.075)
+    for i, x in enumerate((XS[0], XS[2])):
+        bj.rod(m, r, "chevron_%d" % i, (x, YB + 0.18, ZB - 0.15), (x, YF + 0.18, ZF + 0.15), w=0.13, mat="beam_h")
+    for i, x in enumerate(XS):           # ferrures d'angle (plaques cloutees) sur la poutre avant
+        m.box(r, "plaque_%d" % i, x - 0.16, YF - 0.04, ZF + 0.1, x + 0.16, YF + 0.16, ZF + 0.13, "iron")
+    # --- auvent : UN SEUL feston de toile qui pend entre les poteaux d'angle, lambrequin avant, cotes
+    front = bj.swag_roof(m, r, "toit", FA, FB, BA, BB, SAG_F, SAG_B, 6, top="cut_canopy", under="cut_canopy_in")
+    k = bj.valance_run(m, "lambrequin", front, FA[2] + 0.04, 0.5, "cut_valance", 0, per=1)
+    bj.side_valance(m, "lambrequin_cote_g", XS[0] - 0.27, HF + 0.04, ZB - 0.1, ZF + 0.12, 0.42, "cut_valance", 0)
+    bj.side_valance(m, "lambrequin_cote_d", XS[2] + 0.27, HF + 0.04, ZB - 0.1, ZF + 0.12, 0.46, "cut_valance", 1,
                     sub=(1.0, 0.0, 0.0, 1.0))
     # --- poteau a banniere (traverse en T) dans un tas de caisses et de bois
     BX, BZ = -2.52, 0.66
@@ -90,7 +89,7 @@ def build():
     # --- grande roue a rayons appuyee contre la pile
     bj.wheel(m, r, "roue", (-0.78, 0.82, 0.2), 0.6, R=bj.rot(x=-12.0, y=12.0), spokes=8, n_rim=12, rim=5 * P)
     # --- etabli, nappe, outils
-    bj.table(m, r, "etabli", (0.68, -0.4), (2.25, 0.5), h=0.86, top_th=0.13, leg=0.15)
+    bj.table(m, r, "etabli", (0.68, -0.4), (2.25, 0.5), h=0.86, top_th=0.13, leg=0.15, stretcher=False)
     m.plane_xz(r, "nappe_dessus", 0.78, -0.05, 1.48, 0.52, 0.875, "cut_bench_cloth", sub=(0.0, 0.0, 1.0, 0.35))
     wb = m.bone("wave_%d" % k, pivot=(1.13, 0.86, 0.53))
     k += 1
@@ -107,20 +106,22 @@ def build():
             m.box(r, "cale_etabli_%d" % i, x - w / 2, 0.86, z - d / 2, x + w / 2, 0.86 + h, z + d / 2,
                   {"all": "planks", "+y": "end"}, rot=bj.rot(y=12.0 * (i - 1)))
     # pile de bois equarri au fond de l'etabli
-    for i, (x0, x1, y0, y1, z0, z1) in enumerate(((0.9, 1.5, 0.0, 0.42, -1.12, -0.62), (1.55, 2.04, 0.0, 0.36, -1.1, -0.66),
+    for i, (x0, x1, y0, y1, z0, z1) in enumerate(((0.72, 1.5, 0.0, 0.42, -1.12, -0.62), (1.55, 2.04, 0.0, 0.36, -1.1, -0.66),
                                                   (1.0, 1.95, 0.42, 0.62, -1.06, -0.7), (1.15, 1.7, 0.62, 0.9, -1.02, -0.72))):
         with m.prop("bois_fond"):
             m.box(r, "bois_fond_%d" % i, x0, y0, z0, x1, y1, z1, {"all": "planks", "+x": "end", "-x": "end"})
     # --- lanterne suspendue a la poutre avant
-    lc = bj.lantern(m, r, "lanterne", LAMP_HOOK, 0, scale=1.12, hang=True, chain=0.14)
+    lc = bj.lantern(m, r, "lanterne", LAMP_HOOK, 0, scale=1.0, hang=True, chain=0.04)
     # --- sol : terre battue, rondin, hache, cailloux, herbes
     bj.patch(m, r, "sol_terre", (0.0, 0.0), 5.2, 2.9, y=0.02, mat="cut_patch_dirt")
     bj.patch(m, r, "sol_herbe_g", (-2.2, 1.15), 1.0, 0.7, y=0.06)
     bj.patch(m, r, "sol_herbe_d", (2.2, 1.1), 0.9, 0.7, y=0.065, flip=True)
     bj.log(m, r, "rondin", (-0.25, 0.0, 1.05), 0.7, 0.11, yaw=12.0)
-    with m.prop("hache"):
+    with m.prop("hache"):                # hache couchee : manche et fer (tranchant poli)
         m.box(r, "hache_manche", 0.2, 0.0, 0.95, 0.68, 0.05, 1.0, {"all": "beam_h", "+x": "end", "-x": "end"},
               rot=bj.rot(y=-30))
+        m.cbox(r, "hache_fer", (0.593, 0.0375, 1.11), (0.09, 0.075, 0.26), {"all": "iron", "+y": "anvil_top"},
+               rot=bj.rot(y=-30))
     for i, (x, z) in enumerate(((0.55, 1.2), (-1.1, 1.2), (1.9, 1.25), (-2.0, 1.25))):
         bj.rock(m, r, "caillou_%d" % i, (x, z), (0.13, 0.08, 0.11), rng)
     bj.scatter_grass(m, r, "herbe", ((-2.5, 1.0), (-1.75, 1.3), (-0.6, 1.3), (0.9, 1.35), (2.5, 0.95), (2.5, -0.9),

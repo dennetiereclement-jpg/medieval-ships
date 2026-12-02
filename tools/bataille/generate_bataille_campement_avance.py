@@ -1,7 +1,7 @@
 """bataille_campement_avance (1.40.0, groupe J, 6 couleurs) : campement avance (case 20 de siege.png).
 
 Petit abri de campagne : perche gauche inclinee ligaturee, poteau avant central, deux poteaux arriere, toit de toile
-de la couleur qui s'AFFAISSE entre les perches (deux travees, troncons a angles propres, doublure dans l'ombre) au
+de la couleur en UN SEUL feston qui s'affaisse de la perche au mat (troncons a angles propres, doublure dans l'ombre) au
 lambrequin avant dechire en dents (wave_) ; a droite, une haute lance plantee en guise de mat (fer en losange au
 sommet) avec une traverse d'ou pend la banniere de la couleur aux epees croisees (wave_). Devant a gauche, un
 brasero de fer sur quatre pieds a entretoises, plein de charbon ardent (pulse_0) et de flammes animees en images
@@ -31,29 +31,11 @@ BR_TOP = 0.78                           # dessus du bassin
 SOURCES = ({"p": (BR[0], BR_TOP + 0.35, BR[1]), "r": 2.4, "k": 1.3},)
 ZF, ZB = 0.62, -1.12
 L_TOP = (-2.02, 2.5, 0.52)              # sommet de la perche gauche
-C_TOP = (0.32, 2.82, ZF)                # sommet du poteau avant
-S_POS = (1.62, 0.42)                     # mat (lance) de la banniere
-
-
-def roof_bay(m, bone, name, fa, fb, ba, bb, sag_f, sag_b, n, lining=True):
-    """Travee de toit affaissee : bord avant fa -> fb (affaisse de sag_f), bord arriere ba -> bb (sag_b) ; n troncons
-    (plans) a angles propres, image continue en u ; doublure dans l'ombre sous le dessus."""
-    F = bj.sag_points(fa, fb, sag_f, n)
-    B = bj.sag_points(ba, bb, sag_b, n)
-    for i in range(n):
-        a, b = F[i], F[i + 1]
-        down = (B[i] + B[i + 1]) / 2 - (a + b) / 2
-        L = float(np.linalg.norm(down)) + 0.08
-        sub = (i / n, 0.0, (i + 1) / n, 1.0)
-        un = (b - a) / np.linalg.norm(b - a)
-        dp = down - un * np.dot(down, un)
-        up = 1.0 if np.cross(un, -dp)[1] > 0 else -1.0      # le dessus de la couleur toujours AU-DESSUS
-        bj.hang_cloth(m, bone, "%s_%d" % (name, i), a, b, L, "cut_roof", down=tuple(down), off=0.022 * up, sub=sub,
-                      wext=0.1)
-        if lining:
-            bj.hang_cloth(m, bone, "%s_%d_dessous" % (name, i), a, b, L, "cut_roof_in", down=tuple(down),
-                          off=-0.022 * up, sub=sub, wext=0.1)
-    return [(float(p[0]), float(p[1])) for p in F]
+S_POS = (1.62, 0.42)                    # mat (lance) de la banniere
+FA = (L_TOP[0] - 0.05, L_TOP[1] + 0.03, L_TOP[2] + 0.05)     # feston avant : de la perche gauche...
+FS = (S_POS[0] - 0.02, 2.75, S_POS[1] + 0.12)                # ... au mat, en UNE seule courbe
+SAG_F = 0.36
+C_TOP = (0.32, bj.sag_y(FA, FS, SAG_F, 0.32) - 0.05, ZF)     # poteau avant juste sous la toile
 
 
 def build():
@@ -78,14 +60,9 @@ def build():
         m.box(r, "ferrure_mat", sx - 0.09, 2.88, sz - 0.09, sx + 0.09, 3.08, sz + 0.09, "iron")
         bj.lashing(m, m.detail, "ligature_mat", (sx, 2.6, sz), 0.13)
         k = int(bj.banner(m, r, "banniere", sx + 0.2, sx + 0.92, 2.92, 1.4, sz + 0.1, 0).name.split("_")[1]) + 1
-    # --- toit de toile affaisse (deux travees), lambrequin avant
-    fa, fc = np.array([L_TOP[0] - 0.05, L_TOP[1] + 0.03, L_TOP[2] + 0.05]), np.array([C_TOP[0], C_TOP[1] + 0.03, ZF + 0.05])
-    fs = np.array([sx - 0.02, 2.72, sz + 0.12])
-    bl, bc, bs = np.array([-1.3, 3.08, ZB - 0.05]), np.array([0.32, 3.12, ZB - 0.05]), np.array([1.12, 3.1, ZB - 0.05])
-    f1 = roof_bay(m, r, "toit_g", fa, fc, bl, bc, 0.32, 0.12, 3)
-    f2 = roof_bay(m, r, "toit_d", fc, fs, bc, bs, 0.22, 0.08, 2)
-    k = bj.valance_run(m, "lambrequin_g", f1, ZF + 0.12, 0.48, "cut_valance", k, per=1)
-    k = bj.valance_run(m, "lambrequin_d", f2, max(ZF, sz) + 0.13, 0.45, "cut_valance", k, per=1, mirror=True)
+    # --- toit de toile en un seul feston, de la perche gauche au mat, lambrequin avant
+    front = bj.swag_roof(m, r, "toit", FA, FS, (-1.3, 3.08, ZB - 0.05), (1.12, 3.1, ZB - 0.05), SAG_F, 0.14, 6)
+    k = bj.valance_run(m, "lambrequin", front, ZF + 0.15, 0.46, "cut_valance", k, per=1)
     # fond de toile dans l'ombre entre les poteaux arriere
     m.plane_xy(r, "fond", -1.1, 0.6, 0.9, 2.92, ZB - 0.11, "cut_wall")
     m.plane_xy(r, "fond_ext", -1.1, 0.6, 0.9, 2.92, ZB - 0.14, "cut_wall_out")
