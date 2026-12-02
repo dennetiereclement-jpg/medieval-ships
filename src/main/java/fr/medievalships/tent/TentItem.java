@@ -42,9 +42,10 @@ public class TentItem extends BlockItem {
 	public ActionResult place(ItemPlacementContext context) {
 		BlockPos pos = context.getBlockPos();
 		Direction facing = context.getHorizontalPlayerFacing().getOpposite();
-		// 1.38.0: a wreck may overlap the terrain (it is partly buried) and lie under water; refused while its geometry is missing
+		// 1.38.0: a wreck may overlap the terrain (it is partly buried) and lie under water; refused while its geometry is missing;
+		// 1.39.0: a battlefield decoration is refused while its descriptor (its model) is missing
 		String problem = type.isWreck() ? fr.medievalships.wreck.WreckPlacement.problem(context.getWorld(), pos, type, facing.getHorizontalQuarterTurns())
-				: freeAreaProblem(context.getWorld(), pos, type, facing.getHorizontalQuarterTurns());
+				: placementProblem(context.getWorld(), pos, type, facing.getHorizontalQuarterTurns());
 		if (problem != null) {
 			PlayerEntity player = context.getPlayer();
 			if (player != null && !context.getWorld().isClient()) {
@@ -53,6 +54,16 @@ public class TentItem extends BlockItem {
 			return ActionResult.FAIL;
 		}
 		return super.place(context);
+	}
+
+	/**
+	 * Why a prop that is not a wreck cannot stand there (French), or null when it can: a battlefield decoration whose model is
+	 * not there yet (1.39.0, {@link fr.medievalships.core.BatailleTypes#unavailableMessage}), else {@link #freeAreaProblem}.
+	 */
+	@Nullable
+	public static String placementProblem(World world, BlockPos pos, TentType type, int quarter) {
+		String missing = type.isBataille() ? fr.medievalships.core.BatailleTypes.unavailableMessage(type) : null;
+		return missing != null ? missing : freeAreaProblem(world, pos, type, quarter);
 	}
 
 	/**

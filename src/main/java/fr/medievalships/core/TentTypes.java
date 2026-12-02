@@ -248,10 +248,18 @@ public final class TentTypes {
 	public static final List<TentType> WRECKS = WreckTypes.ALL;
 
 	/**
-	 * Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0), then
-	 * the jungle decorations ({@link #JUNGLE}, 1.37.0), then the wrecks ({@link #WRECKS}, 1.38.0).
+	 * The ninety battlefield decorations (1.39.0, {@link BatailleTypes#ALL}: thirty objects, twelve in six cloth colours; tab
+	 * « Décorations — Champ de bataille », commands {@code /bataille} and {@code /tent remove}). Kept out of {@link #PROPS}
+	 * like the other decorations; {@link #REGISTERED} has them, after the wrecks.
 	 */
-	public static final List<TentType> REGISTERED = java.util.stream.Stream.of(PROPS, NECRO, JUNGLE, WRECKS).flatMap(List::stream).toList();
+	public static final List<TentType> BATAILLE = BatailleTypes.ALL;
+
+	/**
+	 * Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0), then
+	 * the jungle decorations ({@link #JUNGLE}, 1.37.0), then the wrecks ({@link #WRECKS}, 1.38.0), then the battlefield
+	 * decorations ({@link #BATAILLE}, 1.39.0).
+	 */
+	public static final List<TentType> REGISTERED = java.util.stream.Stream.of(PROPS, NECRO, JUNGLE, WRECKS, BATAILLE).flatMap(List::stream).toList();
 
 	private static TentType cart(String id, String frenchName, String englishName) {
 		return TentType.load(TentType.CARTS, id, frenchName, englishName);
@@ -276,7 +284,8 @@ public final class TentTypes {
 	 * The prop of this id ("medievalships:" optional, any case) or of its short name (the id without its "tent_",
 	 * "tente_", "cart_", "workshop_", "canon_", "training_area_" or "deco_" prefix), then a necromantic decoration (1.36.0, with or without
 	 * its "necro_" prefix), then a jungle decoration (1.37.0, with or without its "jungle_" prefix: "camp_abandonne" is the
-	 * jungle's camp, the necromantic one always has its variant), or null. The market tents (1.26.0)
+	 * jungle's camp, the necromantic one always has its variant), then a battlefield decoration (1.39.0, with or without its
+	 * "bataille_" prefix), then a wreck, or null. The market tents (1.26.0)
 	 * are looked up last, so a short name the older props already had keeps its prop ("draperie": the street drapery;
 	 * the market tent is "tente_draperie").
 	 */
@@ -307,6 +316,12 @@ public final class TentTypes {
 		TentType jungle = JungleTypes.byId(s);
 		if (jungle != null) {
 			return jungle;
+		}
+		// the battlefield decorations (1.39.0): "bataille_tente_dechiree_bleu" or "tente_dechiree_bleu" ("charrette_renversee"
+		// is the jungle's cart: the battlefield's one keeps its prefix)
+		TentType bataille = BatailleTypes.byId(s);
+		if (bataille != null) {
+			return bataille;
 		}
 		// the wrecks (1.38.0), last: "epave_galleon_classique" or "galleon_classique"
 		return WreckTypes.byId(s);

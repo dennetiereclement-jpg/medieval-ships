@@ -76,6 +76,11 @@ import com.google.gson.JsonParser;
  * "Décorations de jungle"): twenty decorations of one look, files {@code assets/medievalships/jungle/jungle_<name>.json},
  * on the same block, block entity, renderer and client effects as the necromantic ones.
  *
+ * <p>The battlefield decorations are the tenth family (1.39.0, {@link #group()} {@code "bataille"}, {@link BatailleTypes},
+ * tab « Décorations — Champ de bataille »): thirty objects, twelve of them in six cloth colours (90), files
+ * {@code assets/medievalships/bataille/bataille_<name>[_<colour>].json}, on the same block, block entity, renderer and client
+ * effects as the necromantic and jungle ones; one whose descriptor is missing cannot be placed.
+ *
  * <p>A prop may have ladders (1.37.0, JSON {@code "ladders"}: boxes in prop-local blocks, turned with the facing like the
  * collision boxes, {@link #ladders(int)}): a player or a mob inside one climbs as on a vanilla ladder; each has a thin back
  * rest ({@link #ladderBacks(int)}) to push against.
@@ -190,6 +195,11 @@ public final class TentType {
 	 * {@code assets/medievalships/wreck/epave_<ship>_<variant>.json}, drawn from the ship's own model and a geometric patch.
 	 */
 	public static final String WRECK = "wreck";
+	/**
+	 * The tenth family: the battlefield decorations (1.39.0, {@link BatailleTypes}), tab « Décorations — Champ de bataille »:
+	 * descriptors {@code assets/medievalships/bataille/bataille_<name>[_<colour>].json}.
+	 */
+	public static final String BATAILLE = "bataille";
 	/** The step of the compact collision boxes {@code "colliders_q"} (1.38.0, the wrecks): integers in quarters of a block. */
 	public static final double COLLIDER_QUANTUM = 0.25;
 	/**
@@ -305,7 +315,7 @@ public final class TentType {
 
 	/**
 	 * {@link #TENTS}, {@link #CARTS}, {@link #WORKSHOPS}, {@link #ARTILLERY}, {@link #TRAINING}, {@link #DECORATIONS},
-	 * {@link #NECRO}, {@link #JUNGLE} or {@link #WRECK}: the JSON folder and the creative tab.
+	 * {@link #NECRO}, {@link #JUNGLE}, {@link #WRECK} or {@link #BATAILLE}: the JSON folder and the creative tab.
 	 */
 	public String group() {
 		return group;
@@ -358,9 +368,20 @@ public final class TentType {
 		return WRECK.equals(group);
 	}
 
-	/** A decoration of the street, necromantic or jungle families (their French gender and messages: "la décoration"). */
+	/**
+	 * A battlefield decoration (1.39.0, {@link BatailleTypes}): a decoration of its own family drawn, animated and with
+	 * effects like the necromantic and jungle ones (same block, block entity, renderer), some in six cloth colours.
+	 */
+	public boolean isBataille() {
+		return BATAILLE.equals(group);
+	}
+
+	/**
+	 * A decoration of the street, necromantic, jungle or (1.39.0) battlefield families (their French gender and messages: "la
+	 * décoration").
+	 */
 	public boolean isAnyDecoration() {
-		return isDecoration() || isNecro() || isJungle();
+		return isDecoration() || isNecro() || isJungle() || isBataille();
 	}
 
 	/** The divine forge (1.34.0): a workshop with its own block entity (at rest or active) and animated renderer. */

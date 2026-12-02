@@ -31,6 +31,8 @@ import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.render.NecroRenderer;
 import fr.medievalships.client.render.NecroRig;
 import fr.medievalships.client.render.TentModels;
+import fr.medievalships.core.BatailleSettings;
+import fr.medievalships.core.BatailleTypes;
 import fr.medievalships.core.JungleTypes;
 import fr.medievalships.core.NecroAnimation;
 import fr.medievalships.core.NecroSettings;
@@ -56,12 +58,24 @@ import fr.medievalships.necro.NecroBlockEntity;
  * jungle, creaking ropes and wood, lapping water and insects, nothing loud (most jungle decorations are silent) — off with
  * the {@code sounds} setting. Without the model's points (a model not there yet) one point of the decoration's usual kind at
  * two thirds of its height.
+ *
+ * <p>1.39.0, the battlefield decorations ({@link #batailleTick}, their {@code bataille} settings): natural colours, their own
+ * points {@code fx_ember} (embers and sparks rising from a fire), {@code fx_blacksmoke} (the burning wreckage's thick black
+ * smoke), {@code fx_steam} (light steam over the campfire's pot) and {@code fx_cartsmoke} (a burnt cart's light smoke, only
+ * with the setting {@code cartSmoke}, off by default), the same budget per decoration times {@code particleChance}; near a
+ * decoration with flames or embers (the campfire, the burning wreckage, the abandoned camp, any model with {@code fx_ember}
+ * or {@code fx_flame} points or flickering flames) the soft crackle of a campfire now and then (every 8 to 20 s, quiet). The
+ * flames are only drawn: nothing burns, no fire is lit.
  */
 public final class NecroEffects {
 	/** Particles and sounds played so far by these effects on this client (the in-game test reads them). */
 	public static long spawned, sounds;
 	/** The same for the jungle decorations alone (1.37.0). */
 	public static long jungleSpawned, jungleSounds;
+	/** The same for the battlefield decorations alone (1.39.0); {@link #batailleCrackles}: the fire crackles among their sounds. */
+	public static long batailleSpawned, batailleSounds, batailleCrackles;
+	/** The interval between two crackles of a battlefield fire (ticks: 8 to 20 s), rare and soft. */
+	public static final int CRACKLE_MIN_TICKS = 160, CRACKLE_MAX_TICKS = 400;
 	/** Particles emitted so far per kind of point (index: {@link NecroRig.Fx#ordinal()}). */
 	public static final long[] BY_KIND = new long[NecroRig.Fx.values().length];
 	/** The sounds played so far, as "decoration key: sound id" (the in-game test logs them). */
@@ -91,6 +105,14 @@ public final class NecroEffects {
 			Map.entry("disque_ancien", NecroRig.Fx.GLINT), Map.entry("bassin_ancien", NecroRig.Fx.DRIP), Map.entry("statue_moussue", NecroRig.Fx.LEAF),
 			Map.entry("arche_naturelle", NecroRig.Fx.LEAF), Map.entry("arche_ruinee", NecroRig.Fx.LEAF), Map.entry("colonne_brisee", NecroRig.Fx.LEAF),
 			Map.entry("statue_serpent", NecroRig.Fx.LEAF), Map.entry("totem_casse", NecroRig.Fx.LEAF));
+	/** The usual kind of a battlefield decoration's points when its model has none (null: no particle at all). */
+	private static final Map<String, NecroRig.Fx> USUAL_BATAILLE = Map.of("feu_camp", NecroRig.Fx.SMOKE, "epave_feu", NecroRig.Fx.BLACKSMOKE);
+	/**
+	 * The share of a battlefield decoration's particle budget a kind of point uses (1.39.0): the fire's smoke and embers in
+	 * full, the steam and a burnt cart's smoke lighter.
+	 */
+	private static final Map<NecroRig.Fx, Double> WEIGHT_BATAILLE = Map.of(NecroRig.Fx.STEAM, 0.6, NecroRig.Fx.CARTSMOKE, 0.5, NecroRig.Fx.LEAF, 0.45,
+			NecroRig.Fx.GLINT, 0.5, NecroRig.Fx.INSECT, 0.7, NecroRig.Fx.MIST, 0.7);
 	/** The share of the decoration's particle budget a kind of point uses (a falling leaf or a spark now and then). */
 	private static final Map<NecroRig.Fx, Double> WEIGHT = Map.of(NecroRig.Fx.LEAF, 0.45, NecroRig.Fx.GLINT, 0.6, NecroRig.Fx.INSECT, 0.8,
 			NecroRig.Fx.BUBBLE, 0.6, NecroRig.Fx.MIST, 0.8);
@@ -116,6 +138,14 @@ public final class NecroEffects {
 		boolean jungle = type.isJungle();
 		NecroSettings s = NecroRenderer.settings(type);
 		if (!s.particles && !s.sounds) {
+			return;
+		}
+		if (type.isBataille()) {
+			// 1.39.0: the battlefield decorations have their own effects
+			BatailleTypes.Name bn = BatailleTypes.nameOf(type);
+			if (bn != null && s instanceof BatailleSettings bs) {
+				batailleTick(be, mc, world, type, bn.key(), bs);
+			}
 			return;
 		}
 		NecroTypes.Variant v = jungle ? null : NecroTypes.variantOf(type);
@@ -296,6 +326,161 @@ public final class NecroEffects {
 		}
 	}
 
+	/**
+	 * The effects of a battlefield decoration near the player (1.39.0): particles at its model's points (the cart smoke only
+	 * with {@code cartSmoke}), at most the decorations' budget times {@code particleChance}; the soft crackle of a fire now and
+	 * then near one with flames or embers. Within {@code effectsDistance} only; client side only.
+	 */
+	private static void batailleTick(NecroBlockEntity be, MinecraftClient mc, World world, TentType type, String key, BatailleSettings s) {
+		BlockPos pos = be.getPos();
+		double cx = pos.getX() + 0.5, cy = pos.getY(), cz = pos.getZ() + 0.5;
+		double far = s.effectsDistance;
+		if (mc.player.squaredDistanceTo(cx, cy + 1.0, cz) > far * far) {
+			return;
+		}
+		int q = be.quarter();
+		Random r = world.random;
+		BbModel model = TentModels.get(type);
+		NecroRig rig = model == null ? null : NecroRig.of(model);
+		List<NecroRig.Point> points = rig == null ? List.of() : rig.points;
+		if (s.particles && s.particleChance > 0) {
+			int count = 0;
+			for (NecroRig.Point p : points) {
+				count += p.kind() != NecroRig.Fx.CARTSMOKE || s.cartSmoke ? 1 : 0;
+			}
+			int mode = mc.options.getParticles().getValue().ordinal();
+			if (count == 0) {
+				// no point of its own (a model without any): the fires' usual smoke, two fifths up
+				NecroRig.Fx usual = points.isEmpty() ? USUAL_BATAILLE.get(key) : null;
+				if (usual != null && r.nextDouble() < NecroAnimation.chancePerTick(1, mode, 1.0) * s.particleChance) {
+					batailleEmit(world, usual, cx, cy + Math.max(0.2, type.extent().height() * 0.4), cz, r);
+				}
+			} else {
+				double chance = NecroAnimation.chancePerTick(count, mode, 1.0) * s.particleChance;
+				for (NecroRig.Point p : points) {
+					if (p.kind() == NecroRig.Fx.CARTSMOKE && !s.cartSmoke) {
+						continue; // a burnt cart's smoke: only with the setting
+					}
+					if (chance > 0 && r.nextDouble() < chance * WEIGHT_BATAILLE.getOrDefault(p.kind(), 1.0)) {
+						double[] w = TentType.rotate(p.x(), p.z(), q);
+						batailleEmit(world, p.kind(), cx + w[0], cy + p.y(), cz + w[1], r);
+					}
+				}
+			}
+		}
+		if (s.sounds && (BatailleTypes.FIRES.contains(key) || burns(rig))) {
+			long now = world.getTime();
+			if (be.nextSound == 0 || now < be.nextSound - 4 * CRACKLE_MAX_TICKS) {
+				// the first one at a random moment, so that two fires never crackle together
+				be.nextSound = now + (long) (r.nextDouble() * CRACKLE_MAX_TICKS);
+			} else if (now >= be.nextSound) {
+				double[] at = firePoint(points, q);
+				double fx = at == null ? cx : cx + at[0], fy = at == null ? cy + Math.min(1.0, type.extent().height() * 0.4) : cy + at[1];
+				double fz = at == null ? cz : cz + at[2];
+				play(world, "bataille_" + key, SoundEvents.BLOCK_CAMPFIRE_CRACKLE, fx, fy, fz, 0.3f + r.nextFloat() * 0.15f, 0.8f + r.nextFloat() * 0.3f,
+						false);
+				batailleSounds++;
+				batailleCrackles++;
+				be.nextSound = now + CRACKLE_MIN_TICKS + r.nextInt(CRACKLE_MAX_TICKS - CRACKLE_MIN_TICKS + 1);
+			}
+			if (promptSounds && be.nextSound - now > 80) {
+				be.nextSound = now + 10 + r.nextInt(60);
+			}
+		}
+	}
+
+	/** Does a battlefield model burn: embers or flame points, flickering flames? */
+	private static boolean burns(NecroRig rig) {
+		if (rig == null) {
+			return false;
+		}
+		for (NecroRig.Point p : rig.points) {
+			if (p.kind() == NecroRig.Fx.EMBER || p.kind() == NecroRig.Fx.FLAME) {
+				return true;
+			}
+		}
+		for (NecroRig.Part p : rig.parts) {
+			if (p.kind == NecroAnimation.Motion.FLICKER) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The first ember or flame point of a model turned to the facing ({x, y, z} from the anchor's centre), or null. */
+	private static double[] firePoint(List<NecroRig.Point> points, int q) {
+		for (NecroRig.Point p : points) {
+			if (p.kind() == NecroRig.Fx.EMBER || p.kind() == NecroRig.Fx.FLAME) {
+				double[] w = TentType.rotate(p.x(), p.z(), q);
+				return new double[] {w[0], p.y(), w[1]};
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A particle of the battlefield (1.39.0), natural colours: embers and sparks rising, thick black smoke, light steam, a
+	 * burnt cart's smoke, small flames, the campfire's smoke, ash, dust, flies, a glint on metal. Only particles: nothing
+	 * burns.
+	 */
+	private static void batailleEmit(World world, NecroRig.Fx kind, double x, double y, double z, Random r) {
+		x += (r.nextDouble() - 0.5) * 0.2;
+		z += (r.nextDouble() - 0.5) * 0.2;
+		BY_KIND[kind.ordinal()]++;
+		long before = spawned;
+		switch (kind) {
+			case EMBER -> {
+				// embers and sparks rising from the fire, glowing orange and fading to dark red; now and then a small flame
+				if (r.nextInt(4) == 0) {
+					add(world, ParticleTypes.SMALL_FLAME, x, y, z, (r.nextDouble() - 0.5) * 0.01, 0.03 + r.nextDouble() * 0.03, (r.nextDouble() - 0.5) * 0.01);
+				} else {
+					add(world, new DustColorTransitionParticleEffect(0xFFB43A, 0x6A1A08, 0.35f + r.nextFloat() * 0.25f), x, y, z, (r.nextDouble() - 0.5) * 0.4,
+							0.8 + r.nextDouble() * 0.8, (r.nextDouble() - 0.5) * 0.4);
+				}
+			}
+			case BLACKSMOKE -> {
+				// thick black smoke: dark puffs rising and spreading
+				if (r.nextInt(3) == 0) {
+					add(world, new DustColorTransitionParticleEffect(0x2A2624, 0x0E0C0B, 3.2f + r.nextFloat()), x, y, z, (r.nextDouble() - 0.5) * 0.15, 0.45,
+							(r.nextDouble() - 0.5) * 0.15);
+				} else {
+					add(world, ParticleTypes.LARGE_SMOKE, x, y, z, (r.nextDouble() - 0.5) * 0.02, 0.05 + r.nextDouble() * 0.03, (r.nextDouble() - 0.5) * 0.02);
+				}
+			}
+			case STEAM -> add(world, ParticleTypes.WHITE_SMOKE, x, y, z, (r.nextDouble() - 0.5) * 0.01, 0.02 + r.nextDouble() * 0.02,
+					(r.nextDouble() - 0.5) * 0.01);
+			case CARTSMOKE -> {
+				// a burnt cart's light smoke: thin grey wisps, now and then a slow puff
+				if (r.nextInt(5) == 0) {
+					add(world, ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.012, 0);
+				} else {
+					add(world, ParticleTypes.SMOKE, x, y, z, 0, 0.02, 0);
+				}
+			}
+			case FLAME -> add(world, r.nextInt(3) == 0 ? ParticleTypes.FLAME : ParticleTypes.SMALL_FLAME, x, y, z, 0, 0.006, 0);
+			case SMOKE -> {
+				// a campfire's light smoke
+				if (r.nextInt(3) == 0) {
+					add(world, ParticleTypes.CAMPFIRE_COSY_SMOKE, x, y, z, 0, 0.015, 0);
+				} else {
+					add(world, ParticleTypes.SMOKE, x, y, z, 0, 0.03, 0);
+				}
+			}
+			case RISE, SOUL, SPORE -> add(world, new DustColorTransitionParticleEffect(0x8A8580, 0x3A3836, 0.6f), x, y, z, 0, 0.4, 0); // ash
+			case MIST -> {
+				double a = r.nextDouble() * Math.PI * 2;
+				add(world, new DustColorTransitionParticleEffect(0xC9C2B4, 0x8E887C, 2.6f), x, y, z, Math.cos(a) * 0.3, -0.05, Math.sin(a) * 0.3);
+			}
+			case DRIP -> add(world, ParticleTypes.DRIPPING_WATER, x, y, z, 0, 0, 0);
+			case BUBBLE -> add(world, ParticleTypes.BUBBLE_POP, x, y, z, 0, 0.01, 0);
+			case LEAF -> add(world, new BlockStateParticleEffect(ParticleTypes.FALLING_DUST, Blocks.OAK_LEAVES.getDefaultState()), x, y, z, 0, 0, 0);
+			case INSECT -> add(world, new DustParticleEffect(0x1E1A14, 0.4f), x + (r.nextDouble() - 0.5) * 0.6, y + r.nextDouble() * 0.35,
+					z + (r.nextDouble() - 0.5) * 0.6, (r.nextDouble() - 0.5) * 0.8, (r.nextDouble() - 0.5) * 0.4, (r.nextDouble() - 0.5) * 0.8);
+			case GLINT -> add(world, new DustParticleEffect(0xEDE6CF, 0.5f), x, y, z, 0, 0, 0);
+		}
+		batailleSpawned += spawned - before;
+	}
+
 	/** A particle of the jungle (no variant): natural colours, turquoise runes, ordinary flames, water drops, green leaves. */
 	private static void jungleEmit(World world, NecroRig.Fx kind, double x, double y, double z, Random r) {
 		switch (kind) {
@@ -443,7 +628,8 @@ public final class NecroEffects {
 			jungleSounds++;
 		}
 		if (PLAYED.size() < 200) {
-			PLAYED.add((jungle ? "jungle_" : "necro_") + key + ": " + sound.id());
+			// 1.39.0: a battlefield key comes already prefixed ("bataille_feu_camp")
+			PLAYED.add((key.startsWith("bataille_") ? "" : jungle ? "jungle_" : "necro_") + key + ": " + sound.id());
 		}
 	}
 }

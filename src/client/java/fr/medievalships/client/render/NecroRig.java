@@ -29,10 +29,15 @@ import fr.medievalships.core.NecroTypes;
 public final class NecroRig {
 	private static final Map<BbModel, NecroRig> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
 
-	/** The kinds of particle points of the contract ({@code fx_rise_*}...; 1.37.0: mist, bubble, flame, leaf, insect, glint). */
+	/**
+	 * The kinds of particle points of the contract ({@code fx_rise_*}...; 1.37.0: mist, bubble, flame, leaf, insect, glint;
+	 * 1.39.0, the battlefield: embers rising, thick black smoke, light steam, a burnt cart's light smoke). A name is matched
+	 * whole or followed by {@code _}: {@code fx_blacksmoke_1} is black smoke, never {@code fx_smoke}.
+	 */
 	public enum Fx {
 		RISE("fx_rise"), SMOKE("fx_smoke"), DRIP("fx_drip"), SPORE("fx_spore"), SOUL("fx_soul"),
-		MIST("fx_mist"), BUBBLE("fx_bubble"), FLAME("fx_flame"), LEAF("fx_leaf"), INSECT("fx_insect"), GLINT("fx_glint");
+		MIST("fx_mist"), BUBBLE("fx_bubble"), FLAME("fx_flame"), LEAF("fx_leaf"), INSECT("fx_insect"), GLINT("fx_glint"),
+		EMBER("fx_ember"), BLACKSMOKE("fx_blacksmoke"), STEAM("fx_steam"), CARTSMOKE("fx_cartsmoke");
 
 		public final String prefix;
 

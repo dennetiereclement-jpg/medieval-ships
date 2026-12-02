@@ -1,0 +1,655 @@
+package fr.medievalships.test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BiConsumer;
+import java.util.function.Consumer;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+
+import net.minecraft.block.BlockState;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShape;
+
+import fr.medievalships.bataille.Bataille;
+import fr.medievalships.client.NecroEffects;
+import fr.medievalships.client.render.NecroRenderer;
+import fr.medievalships.client.render.NecroRig;
+import fr.medievalships.client.render.TentModels;
+import fr.medievalships.core.BatailleTypes;
+import fr.medievalships.core.TentType;
+import fr.medievalships.data.ConfigManager;
+import fr.medievalships.necro.NecroBlockEntity;
+import fr.medievalships.tent.TentBlock;
+import fr.medievalships.tent.TentCollisions;
+import fr.medievalships.tent.TentItem;
+import fr.medievalships.tent.Tents;
+
+/**
+ * In-game checks of the ninety battlefield decorations (1.39.0), on a stone platform of the flat world at x {@value #X}. It
+ * covers every object whose descriptor is present and passes with any subset of them (none included: the models come from
+ * other branches): the tab « Décorations — Champ de bataille » with its ninety items in the order of the list; each object
+ * whose descriptor is missing refused by {@code /bataille place} with the red French message and by its item (nothing
+ * placed, the item kept); the models of the present ones loaded on the client; the thirty objects of the sheet laid out as a
+ * board (their first look; one of them placed by a survival player's right click, one facing west), the sixty other colours
+ * beside it, each checked (block, facing, block entity, collision boxes turned with the facing and answering a collision
+ * query, light); known to the client; an adventure player cannot break one; the effects near a fire (particles, the soft
+ * crackle), the burnt carts' smoke only with {@code cartSmoke}, the animation near; screenshots of the board by day and at
+ * night and of the colours; {@code /bataille list|types|nearest|deplacer|remove} and {@code /tent remove} (nothing left).
+ * The solo run keeps up to four of them across a world restart ({@link #beforeRestart}, {@link #afterRestart}); the
+ * dedicated server runs {@link #run} over the network. Called from {@link ShipClientGameTest}.
+ */
+public final class BatailleGameTest {
+	/** Away from every other scenario (the wrecks are at 13300 to 13800, the vegetation at 15600). */
+	private static final int X = 17200, Z = 0;
+	private static final int GROUND = -60, Y = GROUND + 1;
+	/** The board: three rows of ten, nine blocks apart along x, the rows ten blocks apart. */
+	private static final int STEP = 9, ROW = 10, PER_ROW = 10;
+	/** The board's middle along x. */
+	private static final int MID_X = X + (PER_ROW - 1) * STEP / 2;
+	/** The other colours: six rows of ten east of the board, out of its screenshot. */
+	private static final int COLORS_X = X + 110;
+	/** The far corner of the scenario's ground. */
+	private static final int FAR_X = COLORS_X + (PER_ROW - 1) * STEP + 8, FAR_Z = Z + 5 * ROW + 8;
+	/** Where the objects kept across the restart stand. */
+	private static final BlockPos RESTART = new BlockPos(X, Y, Z - 40);
+
+	private BatailleGameTest() {
+	}
+
+	// ------------------------------------------------------------------ helpers
+
+	private static void tp(TestServerContext server, double x, double y, double z, float yaw, float pitch) {
+		JungleGameTest.tp(server, x, y, z, yaw, pitch);
+	}
+
+	private static void look(TestServerContext server, double ex, double ey, double ez, double tx, double ty, double tz) {
+		JungleGameTest.look(server, ex, ey, ez, tx, ty, tz);
+	}
+
+	private static String pos(BlockPos p) {
+		return JungleGameTest.pos(p);
+	}
+
+	/** The anchor of an object: the thirty first looks on the board (sheet order), the other colours east of it. */
+	private static BlockPos slot(TentType t) {
+		List<TentType> first = BatailleTypes.firstLooks();
+		int i = first.indexOf(t);
+		if (i >= 0) {
+			return new BlockPos(X + (i % PER_ROW) * STEP, Y, Z + (i / PER_ROW) * ROW);
+		}
+		int j = 0;
+		for (TentType o : BatailleTypes.ALL) {
+			if (o == t) {
+				break;
+			}
+			j += first.contains(o) ? 0 : 1;
+		}
+		return new BlockPos(COLORS_X + (j % PER_ROW) * STEP, Y, Z + (j / PER_ROW) * ROW);
+	}
+
+	/** The object at an anchor on the server: {type ok, facing, block entity, registered, luminance, quarter, boxes as expected}. */
+	private static Object[] state(TestServerContext server, TentType type, BlockPos a) {
+		return server.computeOnServer(srv -> {
+			ServerWorld w = srv.getOverworld();
+			BlockState s = w.getBlockState(a);
+			boolean ok = s.getBlock() instanceof TentBlock b && b.tentType() == type;
+			TentCollisions.Placed p = TentCollisions.at(w, a);
+			int q = ok ? TentBlock.quarter(s) : -1;
+			boolean boxes = p != null && p.quarter() == q && p.boxes().equals(TentCollisions.worldBoxes(type, a, q));
+			return new Object[] {ok, ok ? s.get(TentBlock.FACING).asString() : s.getBlock().toString(), w.getBlockEntity(a) instanceof NecroBlockEntity,
+					p != null, s.getLuminance(), q, boxes};
+		});
+	}
+
+	/** Does the first collision box of an object answer a collision query (the mixin's path)? True when it has none. */
+	private static boolean collides(TestServerContext server, TentType type, BlockPos a, int quarter) {
+		List<Box> boxes = TentCollisions.worldBoxes(type, a, quarter);
+		if (boxes.isEmpty()) {
+			return true;
+		}
+		Box b = boxes.get(0);
+		Box probe = b.contract(Math.min(0.02, b.getLengthX() / 4), Math.min(0.02, b.getLengthY() / 4), Math.min(0.02, b.getLengthZ() / 4));
+		return server.computeOnServer(srv -> {
+			List<VoxelShape> out = new ArrayList<>();
+			TentCollisions.append(out, null, probe, srv.getOverworld());
+			return !out.isEmpty();
+		});
+	}
+
+	/** The result of a command run by the server: {count (-1 when refused), its error message or ""}. */
+	private static Object[] command(TestServerContext server, String command) {
+		return server.computeOnServer(srv -> {
+			try {
+				return new Object[] {srv.getCommandManager().getDispatcher().execute(command, srv.getCommandSource()), ""};
+			} catch (CommandSyntaxException e) {
+				return new Object[] {-1, e.getRawMessage().getString()};
+			} catch (Exception e) {
+				return new Object[] {-1, String.valueOf(e)};
+			}
+		});
+	}
+
+	/**
+	 * An object's item used on the ground block under an anchor by the player (server side, the player standing south of it):
+	 * {the result's class name, something placed there, the item kept in hand}.
+	 */
+	private static Object[] useItem(TestServerContext server, TentType type, BlockPos a) {
+		tp(server, a.getX() + 0.5, a.getY(), a.getZ() + 0.5 + Math.max(4, type.extent(TentType.SOUTH).z1() + 3), 180, 30);
+		return server.computeOnServer(srv -> {
+			ServerPlayerEntity pl = JungleGameTest.player(srv);
+			ItemStack stack = new ItemStack(Tents.item(type));
+			pl.setStackInHand(Hand.MAIN_HAND, stack);
+			BlockPos ground = a.down();
+			BlockHitResult hit = new BlockHitResult(new Vec3d(ground.getX() + 0.5, ground.getY() + 1.0, ground.getZ() + 0.5), Direction.UP, ground, false);
+			ActionResult r = stack.useOnBlock(new ItemUsageContext(pl, Hand.MAIN_HAND, hit));
+			boolean placed = srv.getOverworld().getBlockState(a).getBlock() instanceof TentBlock;
+			boolean kept = !pl.getMainHandStack().isEmpty() && pl.getMainHandStack().getItem() == Tents.item(type);
+			pl.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+			return new Object[] {r.getClass().getSimpleName(), placed, kept};
+		});
+	}
+
+	/** The objects whose descriptor was read (they can be placed), in the order of the tab. */
+	private static List<TentType> available() {
+		List<TentType> out = new ArrayList<>();
+		for (TentType t : BatailleTypes.ALL) {
+			if (BatailleTypes.available(t)) {
+				out.add(t);
+			}
+		}
+		return out;
+	}
+
+	/** The rig of an object's model on the client, or null (no model). */
+	private static NecroRig rig(TentType t) {
+		var m = TentModels.get(t);
+		return m == null ? null : NecroRig.of(m);
+	}
+
+	private static boolean hasPoint(NecroRig rig, NecroRig.Fx kind) {
+		if (rig == null) {
+			return false;
+		}
+		for (NecroRig.Point p : rig.points) {
+			if (p.kind() == kind) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// ------------------------------------------------------------------ the scenario
+
+	public static void run(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world,
+			BiConsumer<Boolean, String> check, Consumer<String> log, Consumer<String> shot) {
+		server.runCommand("ride @p dismount");
+		server.runCommand("gamemode creative @a");
+		server.runCommand("time set 6000");
+		server.runCommand("effect clear @a");
+		tp(server, MID_X, Y + 14, Z + 40, 180, 30);
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", X - 16, Z - 16, FAR_X + 8, FAR_Z + 8));
+		context.waitTicks(30);
+		JungleGameTest.platform(context, server, X - 8, Z - 8, FAR_X, FAR_Z);
+		server.runCommand("kill @e[type=minecraft:item]");
+		context.waitTicks(10);
+		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
+		List<TentType> ready = available();
+		List<String> missing = BatailleTypes.missing();
+		log.accept("bataille: " + ready.size() + " of 90 objects with their descriptor, " + missing.size() + " without"
+				+ (missing.isEmpty() ? "" : " (" + (missing.size() > 8 ? missing.subList(0, 8) + "..." : missing) + ")"));
+		check.accept(ready.size() + missing.size() == BatailleTypes.COUNT, "bataille: every one of the ninety is either read or listed as missing ("
+				+ ready.size() + " + " + missing.size() + ")");
+
+		// ---- the tab and its ninety items, in the order of the list
+		Object[] tab = context.computeOnClient((MinecraftClient c) -> {
+			ItemGroups.updateDisplayContext(c.world.getEnabledFeatures(), true, c.world.getRegistryManager());
+			ItemGroup g = Registries.ITEM_GROUP.get(Bataille.GROUP);
+			if (g == null) {
+				return new Object[] {-1, false, ""};
+			}
+			int n = 0;
+			boolean ordered = true;
+			for (ItemStack s : g.getDisplayStacks()) {
+				ordered &= n < BatailleTypes.COUNT && s.getItem() instanceof TentItem ti && ti.tentType() == BatailleTypes.ALL.get(n);
+				n++;
+			}
+			return new Object[] {n, ordered, g.getDisplayName().getString()};
+		});
+		check.accept(Integer.valueOf(90).equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
+				"bataille: the tab \"" + tab[2] + "\" holds the ninety items in the order of the list (" + tab[0] + ")");
+
+		// ---- the ones without their descriptor: refused by the command (the red message) and by their item, nothing placed
+		int refused = 0;
+		List<String> wrong = new ArrayList<>();
+		for (TentType t : BatailleTypes.ALL) {
+			if (BatailleTypes.available(t)) {
+				continue;
+			}
+			Object[] r = command(server, String.format(Locale.ROOT, "bataille place %s %s south", t.id(), pos(slot(t))));
+			boolean none = server.computeOnServer(srv -> !(srv.getOverworld().getBlockState(slot(t)).getBlock() instanceof TentBlock));
+			if (Integer.valueOf(-1).equals(r[0]) && BatailleTypes.unavailableMessage(t).equals(r[1]) && none) {
+				refused++;
+			} else if (wrong.size() < 5) {
+				wrong.add(t.id() + " (" + r[0] + ", \"" + r[1] + "\", nothing placed: " + none + ")");
+			}
+		}
+		check.accept(refused == missing.size(), "bataille: the " + missing.size() + " object(s) without descriptor are refused by /bataille place with"
+				+ " the French message, nothing placed (" + refused + ")" + (wrong.isEmpty() ? "" : " " + wrong));
+		if (!missing.isEmpty()) {
+			TentType t = null;
+			for (TentType o : BatailleTypes.ALL) {
+				if (!BatailleTypes.available(o)) {
+					t = o;
+					break;
+				}
+			}
+			Object[] r = useItem(server, t, slot(t));
+			check.accept(!"Success".equals(r[0]) && Boolean.FALSE.equals(r[1]) && Boolean.TRUE.equals(r[2]),
+					"bataille: the item of " + t.id() + " (no descriptor) is refused: " + r[0] + ", placed " + r[1] + ", item kept " + r[2]);
+			log.accept("bataille: refusal message: " + BatailleTypes.unavailableMessage(t));
+		} else {
+			log.accept("bataille: every descriptor is there: the refusal of a missing one is not exercised in game (JUnit covers it)");
+		}
+		if (ready.isEmpty()) {
+			log.accept("bataille: no battlefield model in this build yet: placement, collisions, effects and screenshots not exercised");
+			shot.accept("bataille_0_aucun_modele");
+			server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 16, Z - 16, FAR_X + 8, FAR_Z + 8));
+			context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
+			return;
+		}
+
+		// ---- the models of the present ones on the client
+		Object[] models = context.computeOnClient((MinecraftClient c) -> {
+			int loaded = 0;
+			List<String> absent = new ArrayList<>();
+			for (TentType t : ready) {
+				if (TentModels.get(t) != null) {
+					loaded++;
+				} else {
+					absent.add(t.id());
+				}
+			}
+			return new Object[] {loaded, absent.size() > 6 ? absent.subList(0, 6) + "..." : absent.toString()};
+		});
+		check.accept(Integer.valueOf(ready.size()).equals(models[0]), "bataille: the objects with a descriptor have their model on the client ("
+				+ models[0] + " of " + ready.size() + "; missing: " + models[1] + ")");
+
+		// ---- one placed by a survival player's right click (the smallest present), one facing west, the others by command
+		TentType byHand = null, turned = null;
+		for (TentType t : ready) {
+			TentType.Box e = t.extent();
+			if (byHand == null || e.width() * e.depth() < byHand.extent().width() * byHand.extent().depth()) {
+				byHand = t;
+			}
+		}
+		for (TentType t : ready) {
+			if (t != byHand && BatailleTypes.firstLooks().contains(t) && (turned == null || t.colliders().size() > turned.colliders().size())) {
+				turned = t;
+			}
+		}
+		{
+			Object[] r = JungleGameTest.clickPlace(context, server, byHand, slot(byHand));
+			check.accept(Boolean.TRUE.equals(r[0]) && "south".equals(r[1]),
+					"bataille: " + byHand.id() + " placed by the right click of a survival player, facing him (" + r[1] + ")");
+			check.accept(Boolean.TRUE.equals(r[2]), "bataille: " + byHand.id() + " the survival player's item is spent");
+		}
+		server.runCommand("gamemode creative @a");
+		for (TentType t : ready) {
+			if (t != byHand) {
+				Object[] r = command(server, String.format(Locale.ROOT, "bataille place %s %s %s", t.id(), pos(slot(t)), t == turned ? "west" : "south"));
+				if (!Integer.valueOf(1).equals(r[0])) {
+					log.accept("bataille: /bataille place " + t.id() + " refused: " + r[1]);
+				}
+			}
+		}
+		context.waitTicks(5);
+		int placed = 0;
+		for (TentType t : ready) {
+			String facing = t == turned ? "west" : "south";
+			int quarter = t == turned ? TentType.WEST : TentType.SOUTH;
+			TentType.Box e = t.extent(quarter);
+			Object[] s = state(server, t, slot(t));
+			boolean collide = Boolean.TRUE.equals(s[0]) && collides(server, t, slot(t), quarter);
+			boolean ok = Boolean.TRUE.equals(s[0]) && facing.equals(s[1]) && Boolean.TRUE.equals(s[2]) && Boolean.TRUE.equals(s[3])
+					&& Integer.valueOf(t.light()).equals(s[4]) && Integer.valueOf(quarter).equals(s[5]) && Boolean.TRUE.equals(s[6]) && collide;
+			check.accept(ok, String.format(Locale.ROOT, "bataille: %s placed (%s, facing %s), block entity %s, collisions %s (%d box(es) %s, answering %s),"
+					+ " light %s (%.1f x %.1f x %.1f)", t.id(), s[0], s[1], s[2], s[3], t.colliders().size(), s[6], collide, s[4], e.width(), e.height(),
+					e.depth()));
+			placed += ok ? 1 : 0;
+		}
+		check.accept(placed == ready.size(), "bataille: the " + ready.size() + " objects with a descriptor are placed (" + placed + ")");
+		if (turned != null) {
+			Object[] s = state(server, turned, slot(turned));
+			check.accept("west".equals(s[1]) && Integer.valueOf(TentType.WEST).equals(s[5]) && Boolean.TRUE.equals(s[6]),
+					"bataille: " + turned.id() + " placed facing west, its collision boxes turned a quarter (" + s[1] + ", " + turned.colliders().size() + " box(es))");
+		}
+		world.waitForChunksRender();
+		boolean clientKnows = context.computeOnClient((MinecraftClient c) -> {
+			for (TentType t : ready) {
+				BlockPos a = slot(t);
+				if (c.world == null || TentCollisions.at(c.world, a) == null || !(c.world.getBlockEntity(a) instanceof NecroBlockEntity)) {
+					return false;
+				}
+			}
+			return true;
+		});
+		check.accept(clientKnows, "bataille: the placed objects are known to the client (block entities, collisions predicted)");
+
+		// ---- an adventure player cannot break one
+		TentType first = ready.get(0);
+		BlockPos firstAt = slot(first);
+		server.runCommand("gamemode adventure @a");
+		tp(server, firstAt.getX() + 0.5, Y, firstAt.getZ() + 0.5 + first.extent().z1() + 1.5, 180, 30);
+		context.waitTicks(3);
+		boolean broke = server.computeOnServer(srv -> JungleGameTest.player(srv).interactionManager.tryBreakBlock(firstAt));
+		Object[] after = state(server, first, firstAt);
+		check.accept(!broke && Boolean.TRUE.equals(after[0]) && Boolean.TRUE.equals(after[3]),
+				"bataille: an adventure player cannot break a decoration (" + broke + ", still there: " + after[0] + ")");
+
+		// ---- the effects: near a fire (particles, the soft crackle), the burnt carts' smoke only with cartSmoke, the animation
+		server.runCommand("gamemode spectator @a");
+		TentType fire = null;
+		for (String key : new String[] {"epave_feu", "feu_camp", "camp_abandonne"}) {
+			TentType t = BatailleTypes.get(key);
+			if (fire == null && t != null && BatailleTypes.available(t)) {
+				fire = t;
+			}
+		}
+		if (fire != null) {
+			TentType fireType = fire;
+			// particles expected from its own points, or (the campfire, the wreckage) from its usual smoke when it has none
+			boolean hasPoints = context.computeOnClient((MinecraftClient c) -> rig(fireType) != null && !rig(fireType).points.isEmpty());
+			boolean emits = hasPoints || !"camp_abandonne".equals(BatailleTypes.nameOf(fire).key());
+			BlockPos f = slot(fire);
+			long spawned0 = context.computeOnClient((MinecraftClient c) -> NecroEffects.batailleSpawned);
+			long crackle0 = context.computeOnClient((MinecraftClient c) -> NecroEffects.batailleCrackles);
+			long anim0 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.batailleAnimatedFrames);
+			context.runOnClient((MinecraftClient c) -> NecroEffects.promptSounds = true);
+			look(server, f.getX() + 0.5, Y + 3.5, f.getZ() + 8, f.getX() + 0.5, Y + 1.0, f.getZ() + 0.5);
+			context.waitTicks(120);
+			context.runOnClient((MinecraftClient c) -> NecroEffects.promptSounds = false);
+			long spawned = context.computeOnClient((MinecraftClient c) -> NecroEffects.batailleSpawned) - spawned0;
+			long crackles = context.computeOnClient((MinecraftClient c) -> NecroEffects.batailleCrackles) - crackle0;
+			long anim = context.computeOnClient((MinecraftClient c) -> NecroRenderer.batailleAnimatedFrames) - anim0;
+			String kinds = context.computeOnClient((MinecraftClient c) -> {
+				StringBuilder b = new StringBuilder();
+				for (NecroRig.Fx k : NecroRig.Fx.values()) {
+					b.append(k.name().toLowerCase(Locale.ROOT)).append(' ').append(NecroEffects.BY_KIND[k.ordinal()]).append(", ");
+				}
+				NecroRig r = rig(fireType);
+				return b + "model points " + (r == null ? "none" : r.points.size()) + ", animated " + (r != null && r.animated());
+			});
+			log.accept("bataille effects near " + fire.id() + ": " + spawned + " particle(s), " + crackles + " crackle(s), " + anim
+					+ " animated frame(s) in 6 s; particles by kind so far: " + kinds);
+			if (emits) {
+				check.accept(spawned > 0 && spawned < 6 * 3 * 30, "bataille: discreet particles near " + fire.id() + " (" + spawned + " in 6 s)");
+			} else {
+				check.accept(spawned < 6 * 3 * 30, "bataille: discreet particles near " + fire.id() + " (" + spawned + " in 6 s; its model has no point)");
+			}
+			check.accept(crackles > 0, "bataille: the soft crackle of the fire near " + fire.id() + " (" + crackles + ")");
+			shot.accept("bataille_3_feu_pres");
+		} else {
+			log.accept("bataille: no fire among the present models (campfire, burning wreckage, camp): particles and crackle not exercised");
+		}
+		// an animated one (cloth, flames, lanterns) moves near, and is drawn still with the setting "animation" off
+		TentType animated = null;
+		for (TentType t : ready) {
+			boolean moves = context.computeOnClient((MinecraftClient c) -> rig(t) != null && rig(t).animated());
+			if (animated == null && moves) {
+				animated = t;
+			}
+		}
+		if (animated != null) {
+			BlockPos ap = slot(animated);
+			look(server, ap.getX() + 0.5, Y + 4, ap.getZ() + 9, ap.getX() + 0.5, Y + 1, ap.getZ() + 0.5);
+			context.waitTicks(10);
+			long anim0 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.batailleAnimatedFrames);
+			context.waitTicks(40);
+			long anim = context.computeOnClient((MinecraftClient c) -> NecroRenderer.batailleAnimatedFrames) - anim0;
+			check.accept(anim > 0, "bataille: the animated bones of " + animated.id() + " move near (" + anim + " animated frames)");
+			context.runOnClient((MinecraftClient c) -> ConfigManager.server().bataille.animation = false);
+			context.waitTicks(5);
+			long still0 = context.computeOnClient((MinecraftClient c) -> NecroRenderer.batailleAnimatedFrames);
+			context.waitTicks(20);
+			long stillAnim = context.computeOnClient((MinecraftClient c) -> NecroRenderer.batailleAnimatedFrames) - still0;
+			context.runOnClient((MinecraftClient c) -> ConfigManager.server().bataille.animation = true);
+			check.accept(stillAnim == 0, "bataille: with the setting animation off they are drawn still (" + stillAnim + " animated frames)");
+		} else {
+			log.accept("bataille: no animated bone in the present models: the animation not exercised");
+		}
+		// the burnt carts' smoke: none by default, some with cartSmoke on
+		TentType cart = null;
+		for (TentType t : ready) {
+			boolean smokes = context.computeOnClient((MinecraftClient c) -> hasPoint(rig(t), NecroRig.Fx.CARTSMOKE));
+			if (cart == null && smokes) {
+				cart = t;
+			}
+		}
+		if (cart != null) {
+			BlockPos cp = slot(cart);
+			int k = NecroRig.Fx.CARTSMOKE.ordinal();
+			look(server, cp.getX() + 0.5, Y + 3, cp.getZ() + 7, cp.getX() + 0.5, Y + 1, cp.getZ() + 0.5);
+			// three times the particles for this check (a single smoke point among many would rarely emit in a few seconds)
+			context.runOnClient((MinecraftClient c) -> {
+				ConfigManager.server().bataille.cartSmoke = false;
+				ConfigManager.server().bataille.particleChance = 3.0;
+			});
+			context.waitTicks(10);
+			long off0 = context.computeOnClient((MinecraftClient c) -> NecroEffects.BY_KIND[k]);
+			context.waitTicks(100);
+			long off = context.computeOnClient((MinecraftClient c) -> NecroEffects.BY_KIND[k]) - off0;
+			context.runOnClient((MinecraftClient c) -> ConfigManager.server().bataille.cartSmoke = true);
+			long on0 = context.computeOnClient((MinecraftClient c) -> NecroEffects.BY_KIND[k]);
+			context.waitTicks(300);
+			long on = context.computeOnClient((MinecraftClient c) -> NecroEffects.BY_KIND[k]) - on0;
+			context.runOnClient((MinecraftClient c) -> {
+				ConfigManager.server().bataille.cartSmoke = false;
+				ConfigManager.server().bataille.particleChance = 1.0;
+			});
+			log.accept("bataille cart smoke near " + cart.id() + ": " + off + " puff(s) in 5 s with cartSmoke off, " + on + " in 15 s with it on");
+			check.accept(off == 0, "bataille: no smoke from the burnt cart " + cart.id() + " with cartSmoke off (the default) (" + off + ")");
+			check.accept(on > 0, "bataille: the burnt cart " + cart.id() + " smokes with cartSmoke on (" + on + ")");
+		} else {
+			log.accept("bataille: no present model with fx_cartsmoke points: the cartSmoke setting not exercised");
+		}
+
+		// ---- screenshots: the board of the thirty by day and at night, the colours
+		look(server, MID_X, Y + 28, Z + 68, MID_X, Y + 1, Z + ROW);
+		context.waitTicks(40);
+		world.waitForChunksRender();
+		shot.accept("bataille_1_planche_jour");
+		server.runCommand("time set 18000");
+		context.waitTicks(30);
+		shot.accept("bataille_2_planche_nuit");
+		server.runCommand("time set 6000");
+		look(server, X + 2 * STEP, Y + 10, Z + 3 * ROW + 10, X + 2 * STEP, Y + 1, Z + ROW);
+		context.waitTicks(20);
+		shot.accept("bataille_4_planche_gauche_pres");
+		look(server, X + 7 * STEP, Y + 10, Z + 3 * ROW + 10, X + 7 * STEP, Y + 1, Z + ROW);
+		context.waitTicks(20);
+		shot.accept("bataille_5_planche_droite_pres");
+		look(server, COLORS_X + (PER_ROW - 1) * STEP / 2, Y + 30, Z + 82, COLORS_X + (PER_ROW - 1) * STEP / 2, Y + 1, Z + 25);
+		context.waitTicks(30);
+		shot.accept("bataille_6_couleurs");
+
+		// ---- the commands: /tent list and /bataille list see them, types, nearest, deplacer, remove, /tent remove
+		server.runCommand("gamemode creative @a");
+		int listed = server.computeOnServer(srv -> {
+			int n = 0;
+			for (TentCollisions.Placed p : TentCollisions.all(srv.getOverworld())) {
+				n += p.type().isBataille() ? 1 : 0;
+			}
+			return n;
+		});
+		check.accept(listed >= placed, "bataille: the placed ones are known to the collision registry (" + listed + ")");
+		Object[] list = command(server, "bataille list");
+		Object[] types = command(server, "bataille types");
+		Object[] nearest = command(server, "bataille nearest");
+		server.runCommand("tent list");
+		check.accept(Integer.valueOf(listed).equals(list[0]) && Integer.valueOf(90).equals(types[0]) && Integer.valueOf(1).equals(nearest[0]),
+				"bataille: /bataille list (" + list[0] + "), /bataille types (" + types[0] + "), /bataille nearest (" + nearest[0] + ")");
+		TentType moving = byHand;
+		BlockPos from = slot(moving), to = new BlockPos(MID_X, Y, Z + 3 * ROW + 2);
+		Object[] mv = command(server, String.format(Locale.ROOT, "bataille deplacer %s %s north", pos(from), pos(to)));
+		context.waitTicks(3);
+		Object[] moved = state(server, moving, to);
+		check.accept(Boolean.TRUE.equals(moved[0]) && "north".equals(moved[1]) && Boolean.TRUE.equals(moved[6])
+				&& JungleGameTest.nothingLeft(server, moving, from), "bataille: /bataille deplacer moves " + moving.id() + " (now at " + to.toShortString()
+						+ " facing " + moved[1] + ", nothing left where it was; " + mv[1] + ")");
+		server.runCommand("bataille remove " + pos(to));
+		context.waitTicks(3);
+		check.accept(JungleGameTest.nothingLeft(server, moving, to), "bataille: /bataille remove x y z, nothing left");
+		// /bataille remove refuses what is not a battlefield decoration: a street lantern is left alone (then /tent remove takes it)
+		BlockPos street = to.add(STEP, 0, 0);
+		server.runCommand(String.format(Locale.ROOT, "tent place deco_lanterne %s south", pos(street)));
+		context.waitTicks(3);
+		Object[] notMine = command(server, "bataille remove " + pos(street));
+		boolean kept = server.computeOnServer(srv -> TentCollisions.at(srv.getOverworld(), street) != null);
+		server.runCommand("tent remove " + pos(street));
+		context.waitTicks(3);
+		boolean gone = server.computeOnServer(srv -> TentCollisions.at(srv.getOverworld(), street) == null);
+		check.accept(kept && gone && Integer.valueOf(-1).equals(notMine[0]),
+				"bataille: /bataille remove leaves a street decoration alone (" + kept + ", \"" + notMine[1] + "\"), /tent remove takes it (" + gone + ")");
+		int k = 0;
+		for (TentType t : ready) {
+			if (t != moving) {
+				server.runCommand((k++ % 2 == 0 ? "bataille remove " : "tent remove ") + pos(slot(t)));
+			}
+		}
+		context.waitTicks(10);
+		boolean clean = true;
+		for (TentType t : ready) {
+			clean &= JungleGameTest.nothingLeft(server, t, slot(t));
+		}
+		check.accept(clean, "bataille: /bataille remove and /tent remove take them all away, nothing left (block, collision, block entity, item)");
+		boolean clientClean = context.computeOnClient((MinecraftClient c) -> {
+			for (TentType t : ready) {
+				if (c.world == null || TentCollisions.at(c.world, slot(t)) != null || c.world.getBlockEntity(slot(t)) instanceof NecroBlockEntity) {
+					return false;
+				}
+			}
+			return true;
+		});
+		check.accept(clientClean, "bataille: removed on the client too");
+		server.runCommand("gamemode spectator @a");
+		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 16, Z - 16, FAR_X + 8, FAR_Z + 8));
+		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
+	}
+
+	// ------------------------------------------------------------------ across a restart (solo)
+
+	/** The ones kept across the restart, preferred in this order when present. */
+	private static final String[][] RESTART_PREFERRED = {{"feu_camp", null}, {"tente_dechiree", "bleu"}, {"banniere_bataille", "noir"}, {"tour_guet", null},
+			{"epave_feu", null}, {"charrette_detruite", "vert"}, {"bouclier", "blanc"}, {"mur_effondre", null}};
+	private static final String[] RESTART_FACINGS = {"south", "west", "north", "east"};
+	/** The objects placed before the restart (same JVM: kept for {@link #afterRestart}). */
+	private static final List<TentType> KEPT = new ArrayList<>();
+
+	private static BlockPos restartPos(int k) {
+		return RESTART.add(k * 12, 0, 0);
+	}
+
+	private static List<TentType> restartChoice() {
+		List<TentType> out = new ArrayList<>();
+		for (String[] p : RESTART_PREFERRED) {
+			TentType t = p[1] == null ? BatailleTypes.get(p[0]) : BatailleTypes.get(p[0], BatailleTypes.Color.bySuffix(p[1]));
+			if (out.size() < 4 && t != null && BatailleTypes.available(t)) {
+				out.add(t);
+			}
+		}
+		for (TentType t : available()) {
+			if (out.size() < 4 && !out.contains(t)) {
+				out.add(t);
+			}
+		}
+		return out;
+	}
+
+	/** Before the restart: up to four battlefield objects (among the present ones), each facing its own way. */
+	public static void beforeRestart(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check) {
+		KEPT.clear();
+		KEPT.addAll(restartChoice());
+		if (KEPT.isEmpty()) {
+			System.out.println("[medievalships-test] bataille: no battlefield model in this build: nothing kept across the restart");
+			return;
+		}
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 50,
+				RESTART.getZ() + 10));
+		context.waitTicks(10);
+		JungleGameTest.platform(context, server, RESTART.getX() - 8, RESTART.getZ() - 8, RESTART.getX() + 44, RESTART.getZ() + 8);
+		int placed = 0;
+		for (int k = 0; k < KEPT.size(); k++) {
+			TentType t = KEPT.get(k);
+			server.runCommand(String.format(Locale.ROOT, "bataille place %s %s %s", t.id(), pos(restartPos(k)), RESTART_FACINGS[k]));
+			context.waitTicks(2);
+			placed += Boolean.TRUE.equals(state(server, t, restartPos(k))[0]) ? 1 : 0;
+		}
+		check.accept(placed == KEPT.size(), "bataille: " + KEPT.size() + " decoration(s) placed before the restart (" + placed + ")");
+	}
+
+	/** After the restart: they are there again, same type and facing, block entity and collisions; then removed. */
+	public static void afterRestart(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world, BiConsumer<Boolean, String> check,
+			Consumer<String> shot) {
+		if (KEPT.isEmpty()) {
+			System.out.println("[medievalships-test] bataille: nothing was kept across the restart (no battlefield model in this build)");
+			return;
+		}
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 50,
+				RESTART.getZ() + 10));
+		server.runCommand("gamemode spectator @a");
+		look(server, RESTART.getX() + 18, Y + 8, RESTART.getZ() + 16, RESTART.getX() + 18, Y + 2, RESTART.getZ());
+		context.waitTicks(40);
+		world.waitForChunksRender();
+		int found = 0;
+		for (int k = 0; k < KEPT.size(); k++) {
+			TentType t = KEPT.get(k);
+			Object[] s = state(server, t, restartPos(k));
+			boolean ok = Boolean.TRUE.equals(s[0]) && RESTART_FACINGS[k].equals(s[1]) && Boolean.TRUE.equals(s[2]) && Boolean.TRUE.equals(s[3])
+					&& Boolean.TRUE.equals(s[6]) && Integer.valueOf(t.light()).equals(s[4]);
+			check.accept(ok, "bataille: " + t.id() + " found again after the restart, facing " + s[1] + ", block entity and collisions");
+			found += ok ? 1 : 0;
+		}
+		int n = KEPT.size();
+		boolean client = context.computeOnClient((MinecraftClient c) -> {
+			for (int k = 0; k < n; k++) {
+				if (c.world == null || TentCollisions.at(c.world, restartPos(k)) == null || !(c.world.getBlockEntity(restartPos(k)) instanceof NecroBlockEntity)) {
+					return false;
+				}
+			}
+			return true;
+		});
+		check.accept(found == n && client, "bataille: the " + n + " are known to the client after the restart");
+		shot.accept("bataille_7_apres_redemarrage");
+		for (int k = 0; k < n; k++) {
+			server.runCommand("bataille remove " + pos(restartPos(k)));
+		}
+		context.waitTicks(10);
+		boolean clean = true;
+		for (int k = 0; k < n; k++) {
+			clean &= JungleGameTest.nothingLeft(server, KEPT.get(k), restartPos(k));
+		}
+		check.accept(clean, "bataille: removed after the restart, nothing left");
+		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", RESTART.getX() - 10, RESTART.getZ() - 10, RESTART.getX() + 50,
+				RESTART.getZ() + 10));
+	}
+}

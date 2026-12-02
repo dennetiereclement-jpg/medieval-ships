@@ -65,6 +65,10 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		WreckEffects.install();
 		ClientTickEvents.END_CLIENT_TICK.register(WreckPreview::tick);
 		WorldRenderEvents.BEFORE_ENTITIES.register(WreckPreview::render);
+		// the battlefield decorations (1.39.0): drawn and animated by the necromantic renderer, their effects in NecroEffects;
+		// their placement preview
+		ClientTickEvents.END_CLIENT_TICK.register(BataillePreview::tick);
+		WorldRenderEvents.BEFORE_ENTITIES.register(BataillePreview::render);
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, world) -> {
 			if (be instanceof fr.medievalships.tent.TentBlockEntity tent && tent.tentType() != null) {
 				fr.medievalships.tent.TentCollisions.add(world, be.getPos(), tent.tentType(), tent.quarter());

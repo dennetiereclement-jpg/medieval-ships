@@ -42,7 +42,9 @@ import fr.medievalships.tent.Tents;
  * {@code /necro deplacer <from x y z> <to x y z> [facing]}: a decoration moved by an admin in one command (refused, and
  * left where it was, when the new place is not free). {@code /tent remove} and {@code /tent list} see them too. 1.37.0:
  * {@code /necro} has the 160 necromantic decorations; {@code /jungle} is the same tree (move included) for the twenty jungle
- * decorations ({@link TentTypes#JUNGLE}).
+ * decorations ({@link TentTypes#JUNGLE}). 1.39.0: {@code /bataille} is the same tree (move and nearest included) for the
+ * ninety battlefield decorations ({@link TentTypes#BATAILLE}); one whose model is not there yet is refused with a red
+ * message.
  */
 public final class TentCommands {
 	private TentCommands() {
@@ -83,6 +85,13 @@ public final class TentCommands {
 			"Pas de décoration de jungle en ", "%d décoration(s) de jungle chargée(s) :");
 
 	/**
+	 * {@code /bataille}: the ninety battlefield decorations only (1.39.0), plus {@code nearest} and {@code deplacer};
+	 * {@code /tent remove} and {@code /tent list} work for them too.
+	 */
+	private static final Family BATAILLE = new Family(TentTypes.BATAILLE, true, "e", "Aucune décoration de champ de bataille chargée dans ce monde.",
+			"Pas de décoration de champ de bataille en ", "%d décoration(s) de champ de bataille chargée(s) :");
+
+	/**
 	 * {@code /epave} (alias {@code /wreck}): the 82 ship wrecks only (1.38.0), plus {@code nearest} and {@code deplacer};
 	 * {@code /tent remove} and {@code /tent list} work for them too.
 	 */
@@ -112,6 +121,8 @@ public final class TentCommands {
 		// 1.38.0: the ship wrecks, with their move and the nearest one
 		dispatcher.register(withNearest(withMove(tree("epave", WRECKS), WRECKS), WRECKS));
 		dispatcher.register(withNearest(withMove(tree("wreck", WRECKS), WRECKS), WRECKS));
+		// 1.39.0: the battlefield decorations, with their move and the nearest one
+		dispatcher.register(withNearest(withMove(tree("bataille", BATAILLE), BATAILLE), BATAILLE));
 	}
 
 	/** Adds {@code nearest} / {@code proche} (the nearest prop of the family: name, position, facing, distance) to a tree. */
@@ -206,6 +217,11 @@ public final class TentCommands {
 			throws CommandSyntaxException {
 		ServerCommandSource source = ctx.getSource();
 		ServerWorld world = source.getWorld();
+		// 1.39.0: a battlefield decoration whose model is not there yet is refused first, wherever it would go
+		String unavailable = fr.medievalships.core.BatailleTypes.unavailableMessage(type);
+		if (unavailable != null) {
+			throw error(unavailable);
+		}
 		if (pos == null) {
 			Vec3d p = source.getPosition();
 			pos = BlockPos.ofFloored(p);
@@ -234,10 +250,13 @@ public final class TentCommands {
 		return 1;
 	}
 
-	/** Why a prop cannot be placed there (French), or null: a wreck's own rules (1.38.0, it may overlap the terrain), the props' free area. */
+	/**
+	 * Why a prop cannot be placed there (French), or null: a wreck's own rules (1.38.0, it may overlap the terrain), a
+	 * battlefield decoration whose model is not there yet (1.39.0), the props' free area.
+	 */
 	private static String placeProblem(ServerWorld world, BlockPos pos, TentType type, Direction facing) {
 		return type.isWreck() ? fr.medievalships.wreck.WreckPlacement.problem(world, pos, type, facing.getHorizontalQuarterTurns())
-				: TentItem.freeAreaProblem(world, pos, type, facing.getHorizontalQuarterTurns());
+				: TentItem.placementProblem(world, pos, type, facing.getHorizontalQuarterTurns());
 	}
 
 	private static int remove(CommandContext<ServerCommandSource> ctx, BlockPos pos, Family family) throws CommandSyntaxException {

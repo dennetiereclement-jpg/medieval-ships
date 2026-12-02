@@ -148,6 +148,21 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.39.0 ajoute les **décorations « Champ de bataille »** (`medieval-ships-1.39.0.jar`) : **30 objets**, dont
+**12 en six couleurs de tissu** (rouge sombre, bleu sombre, vert militaire, beige, noir, blanc sale) — **90 objets** dans
+l'onglet « Décorations — Champ de bataille » (`medievalships:bataille_<nom>[_<couleur>]`).
+
+* **20 décorations** : charrettes détruite et renversée, camp abandonné, tente de campagne déchirée, camp de soins, piquets
+  brisés, tour de guet effondrée, ruines (on passe sous les arches), mur effondré, stock de ravitaillement, feu de camp
+  militaire, poste de commandement, obstacle anti-cavalerie, râtelier d'armes, bannière, tombe, fosse commune, épave en
+  feu, engin de siège ; et **10 éléments modulaires** (roue cassée, pieux, poutre carbonisée, gravats, toile déchirée,
+  bouclier, épée plantée, casque, caisses détruites).
+* Un bloc par objet, posé face au joueur (aperçu de pose), collisions, persistance, résistant aux explosions, au dragon et
+  au Wither, incassable en aventure ; commandes `/bataille give|place|remove|deplacer|list|types|nearest` (+ `/tent remove`).
+* Toiles et bannières qui ondulent, flammes, braises, fumée noire de l'épave, vapeur de la marmite, crépitement doux des
+  feux ; fumée des charrettes brûlées en option (`cartSmoke`). Flammes décoratives : rien ne brûle. Réglages
+  `server.bataille`. Voir [docs/BATAILLE.md](docs/BATAILLE.md).
+
 La version 1.38.2 soigne **l'aspect des brèches et des rampes** des cales (`medieval-ships-1.38.2.jar`) : planches, éclats,
 débris et étais taillés dans le bois du navire lui-même (et vieillis, moussus ou corrompus avec la variante), rampes de
 planches inégales sur traverses et étais, bords de brèche déchiquetés.
@@ -703,7 +718,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.38.2.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.39.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -744,6 +759,7 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [Les décorations de jungle (1.37.0) : 20 objets, pose, pont et plateforme praticables, échelle, retrait, animation](docs/JUNGLE.md)
 * [La végétation nécromantique (1.37.0) : 40 plantes et 4 terres, ids, patterns Axiom/WorldEdit, sols, réglages](docs/VEGETATION.md)
 * [Les épaves de navires (1.38.0) : 82 objets, variantes, pose, exploration, commandes, réglages, limites](docs/EPAVES.md)
+* [Les décorations « Champ de bataille » (1.39.0) : 90 objets (30 dont 12 en six couleurs), pose, commandes, effets, réglages, limites](docs/BATAILLE.md)
 
 ## Configuration
 

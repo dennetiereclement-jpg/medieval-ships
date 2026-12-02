@@ -96,6 +96,10 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				// the ship wrecks (1.38.0): two of them kept across the restart
 				WreckGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
 			}
+			if (ONLY.isEmpty() || ONLY.equals("bataille")) {
+				// the battlefield decorations (1.39.0): up to four of the present ones kept across the restart
+				BatailleGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
+			}
 			save = sp.getWorldSave();
 		} catch (Throwable t) {
 			fail("solo: exception: " + t);
@@ -133,6 +137,9 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				}
 				if (ONLY.isEmpty() || ONLY.equals("epaves")) {
 					WreckGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
+				}
+				if (ONLY.isEmpty() || ONLY.equals("bataille")) {
+					BatailleGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
 				}
 			} catch (Throwable t) {
 				fail("solo-redemarrage: exception: " + t);
@@ -253,6 +260,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
 			WreckGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
+		if (ONLY.equals("bataille")) {
+			// the battlefield decorations alone (1.39.0): -PgametestOnly=bataille
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
 		if (ONLY.equals("perf")) {
@@ -482,6 +500,10 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			// (the close screenshots in solo only: the dedicated server's run keeps every check within the job's time)
 			WreckGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n),
 					!tag.equals("dedie"));
+			// the battlefield decorations (1.39.0): tab, the ones without their model refused, every present one placed (right click,
+			// command, one facing west), collisions, adventure, effects near a fire, cartSmoke, animation, the board by day and at
+			// night, commands, removal
+			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}

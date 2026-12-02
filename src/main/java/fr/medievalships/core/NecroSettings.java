@@ -4,9 +4,9 @@ package fr.medievalships.core;
  * The necromantic decorations' settings (1.36.0, {@code "server": {"necro": {...}}} of {@code config/medievalships.json}).
  * Each client reads its own file (like {@code tentRenderDistance}): the distances of drawing, details, animation and
  * effects, the particles and the ambient sounds on or off. Nothing here runs on the server: the decorations have no server
- * ticker.
+ * ticker. 1.39.0: the battlefield decorations' settings ({@link BatailleSettings}) are these and a few more.
  */
-public final class NecroSettings {
+public class NecroSettings {
 	public static final double DEFAULT_RENDER = 64.0, DEFAULT_DETAIL = 24.0, DEFAULT_ANIMATION = 32.0, DEFAULT_EFFECTS = 24.0;
 
 	/** The decoration is drawn within this distance (blocks, 8-512); beyond, nothing. */

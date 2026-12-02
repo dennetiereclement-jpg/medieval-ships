@@ -83,8 +83,16 @@ public final class ServerSettings {
 	 * "animation": true}} ({@link WreckSettings}), read by each client from its own file.
 	 */
 	public WreckSettings wrecks = new WreckSettings();
+	/**
+	 * The battlefield decorations (1.39.0, client drawing and effects): {@code "bataille": {"renderDistance": 64.0,
+	 * "detailDistance": 24.0, "animationDistance": 32.0, "effectsDistance": 24.0, "particles": true, "sounds": true,
+	 * "animation": true, "particleChance": 1.0, "cartSmoke": false}} ({@link BatailleSettings}), read by each client from its
+	 * own file.
+	 */
+	public BatailleSettings bataille = new BatailleSettings();
 
 	public void sanitize() {
+		bataille = (bataille == null ? new BatailleSettings() : bataille).sanitize();
 		wrecks = (wrecks == null ? new WreckSettings() : wrecks).sanitize();
 		stake = (stake == null ? new StakeSettings() : stake).sanitize();
 		necro = (necro == null ? new NecroSettings() : necro).sanitize();

@@ -40,6 +40,8 @@ import fr.medievalships.core.TentTypes;
  * "Décorations nécromantiques"; a missing descriptor only logs a warning (the decoration gets the default envelope).
  * 1.37.0: 160 necromantic decorations and their four variant tabs; the twenty jungle decorations ({@link TentTypes#JUNGLE}),
  * {@code NecroBlock}s too (same settings, block entity type, renderer and effects), their tab "Décorations de jungle".
+ * 1.39.0: the ninety battlefield decorations ({@link TentTypes#BATAILLE}), {@code NecroBlock}s too, their tab « Décorations —
+ * Champ de bataille »; one whose descriptor is missing exists as an item and a block but cannot be placed.
  */
 public final class Tents {
 	public static BlockEntityType<TentBlockEntity> BLOCK_ENTITY;
@@ -75,6 +77,12 @@ public final class Tents {
 		for (String missing : fr.medievalships.core.JungleTypes.missing()) {
 			MedievalShips.LOGGER.warn("Jungle decoration without a valid descriptor, default envelope used: {}", missing);
 		}
+		// 1.39.0: the battlefield decorations whose model is not there yet exist as items but cannot be placed
+		java.util.List<String> batailleMissing = fr.medievalships.core.BatailleTypes.missing();
+		if (!batailleMissing.isEmpty()) {
+			MedievalShips.LOGGER.info("{} of {} battlefield decorations without their descriptor yet (they cannot be placed): {}", batailleMissing.size(),
+					fr.medievalships.core.BatailleTypes.COUNT, batailleMissing.size() > 12 ? batailleMissing.subList(0, 12) + "..." : batailleMissing);
+		}
 		// 1.38.0: the wrecks whose ship's geometry is not generated yet exist as items but cannot be placed
 		java.util.List<String> wrecksMissing = fr.medievalships.core.WreckTypes.missing();
 		if (!wrecksMissing.isEmpty()) {
@@ -88,11 +96,12 @@ public final class Tents {
 			boolean wooden = type.isCart() || type.isWorkshop() || type.isCannon() || type.isTraining() || type.isDecoration();
 			boolean forge = type.isDivineForge();
 			// 1.36.0: a necromantic decoration breaks like a street decoration, with the sound of what it is made of;
-			// 1.37.0: a jungle decoration is the same kind of block (its own sounds)
-			boolean necro = type.isNecro() || type.isJungle();
+			// 1.37.0: a jungle decoration is the same kind of block (its own sounds); 1.39.0: a battlefield decoration too
+			boolean necro = type.isNecro() || type.isJungle() || type.isBataille();
 			AbstractBlock.Settings settings = AbstractBlock.Settings.create().registryKey(blockKey)
 					.strength(forge ? 2.0f : type.isCannon() ? 2.0f : wooden || necro ? 1.0f : 0.6f)
 					.sounds(forge ? BlockSoundGroup.STONE : type.isJungle() ? fr.medievalships.jungle.Jungle.sounds(type)
+							: type.isBataille() ? fr.medievalships.bataille.Bataille.sounds(type)
 							: necro ? fr.medievalships.necro.Necro.sounds(type) : wooden ? BlockSoundGroup.WOOD
 							: BlockSoundGroup.WOOL).nonOpaque().solid();
 			// 1.34.0: the divine forge lights like a beacon (light 15) whatever its JSON says
@@ -187,6 +196,8 @@ public final class Tents {
 		fr.medievalships.jungle.Jungle.registerGroup(ITEMS);
 		// 1.38.0: the tab "Épaves de navires"
 		fr.medievalships.wreck.Wrecks.registerGroup(ITEMS);
+		// 1.39.0: the tab « Décorations — Champ de bataille »
+		fr.medievalships.bataille.Bataille.registerGroup(ITEMS);
 		RegistryKey<ItemGroup> artilleryKey = RegistryKey.of(RegistryKeys.ITEM_GROUP, MedievalShips.id("artillery"));
 		Registry.register(Registries.ITEM_GROUP, artilleryKey, FabricItemGroup.builder()
 				.icon(() -> new ItemStack(ITEMS.get(TentTypes.CANNON)))

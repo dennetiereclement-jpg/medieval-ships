@@ -38,7 +38,9 @@ import fr.medievalships.necro.NecroBlockEntity;
  * hidden bone's cells are skipped); beyond the animation distance nothing moves (the whole model at rest in one command);
  * nothing drawn beyond the render distance or out of the view (the culling box grown by the hover and the swings); drawn
  * outside its block, never cut when the anchor's section leaves the view. The distances are the {@code necro} settings for a
- * necromantic decoration, the {@code jungle} ones for a jungle decoration. A missing model is simply not drawn.
+ * necromantic decoration, the {@code jungle} ones for a jungle decoration. A missing model is simply not drawn. 1.39.0: the
+ * battlefield decorations too, with their own settings ({@code bataille}: its {@code animation} switch off draws them still),
+ * and the translucent preview of the one a player is about to place ({@link #renderPreview}).
  */
 public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, NecroRenderer.State> {
 	public static class State extends BlockEntityRenderState {
@@ -54,11 +56,21 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 	public static long animatedFrames, stillFrames;
 	/** The same for the jungle decorations alone (1.37.0). */
 	public static long jungleAnimatedFrames, jungleStillFrames;
+	/** The same for the battlefield decorations alone (1.39.0). */
+	public static long batailleAnimatedFrames, batailleStillFrames;
 
 	private final MeshEmitter emitter = new MeshEmitter();
+	/** The emitter of the placement preview (1.39.0), on the render thread only. */
+	private static final MeshEmitter PREVIEW = new MeshEmitter();
 
-	/** The drawing settings of a decoration: the jungle's for a jungle decoration, else the necromantic ones. */
+	/**
+	 * The drawing settings of a decoration: the jungle's for a jungle decoration, the battlefield's for a battlefield one
+	 * (1.39.0), else the necromantic ones.
+	 */
 	public static NecroSettings settings(TentType type) {
+		if (type != null && type.isBataille()) {
+			return ConfigManager.server().bataille;
+		}
 		return type != null && type.isJungle() ? ConfigManager.server().jungle : ConfigManager.server().necro;
 	}
 
@@ -87,7 +99,8 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 
 	@Override
 	public int getRenderDistance() {
-		return (int) Math.ceil(Math.max(ConfigManager.server().necro.renderDistance, ConfigManager.server().jungle.renderDistance));
+		return (int) Math.ceil(Math.max(Math.max(ConfigManager.server().necro.renderDistance, ConfigManager.server().jungle.renderDistance),
+				ConfigManager.server().bataille.renderDistance));
 	}
 
 	@Override
@@ -105,11 +118,14 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 			return;
 		}
 		boolean jungle = type.isJungle();
+		boolean bataille = type.isBataille();
 		NecroRig rig = NecroRig.of(model);
 		// the other variants' bones (only_<variant>_*), hidden in every pass (none for a jungle decoration: no variant)
 		java.util.List<BbModel.Bone> others = rig.hiddenFor(NecroTypes.look(type));
 		boolean detailed = state.squaredDistance < s.detailDistance * s.detailDistance;
-		boolean animate = rig.animated() && state.squaredDistance < s.animationDistance * s.animationDistance;
+		// 1.39.0: the battlefield's "animation" switch off draws them still
+		boolean animate = rig.animated() && state.squaredDistance < s.animationDistance * s.animationDistance
+				&& !(s instanceof fr.medievalships.core.BatailleSettings bs && !bs.animation);
 		// the frame shown of each frame-by-frame group (frame 0 when still)
 		int[] shown = new int[rig.flips.size()];
 		for (int f = 0; f < shown.length; f++) {
@@ -150,12 +166,18 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 			if (jungle) {
 				jungleStillFrames++;
 			}
+			if (bataille) {
+				batailleStillFrames++;
+			}
 			matrices.pop();
 			return;
 		}
 		animatedFrames++;
 		if (jungle) {
 			jungleAnimatedFrames++;
+		}
+		if (bataille) {
+			batailleAnimatedFrames++;
 		}
 		// each animated bone under its own matrix (with the animated bones it hangs from), baked too
 		for (int i = 0; i < rig.parts.size(); i++) {
@@ -180,6 +202,32 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 			matrices.pop();
 		}
 		matrices.pop();
+	}
+
+	/**
+	 * The translucent preview of a decoration about to be placed (1.39.0, the battlefield's), at the origin of the matrices
+	 * (the anchor block's corner), turned to its facing, tinted {@code color} (ARGB: green when it fits, red when it does
+	 * not), full bright, still, every detail shown. False when its model is not loaded (nothing drawn).
+	 */
+	public static boolean renderPreview(MatrixStack matrices, OrderedRenderCommandQueue queue, TentType type, int quarter, int color) {
+		BbModel model = type == null ? null : TentModels.get(type);
+		if (model == null) {
+			return false;
+		}
+		NecroRig rig = NecroRig.of(model);
+		java.util.List<BbModel.Bone> others = rig.hiddenFor(NecroTypes.look(type));
+		int[] shown = new int[rig.flips.size()];
+		matrices.push();
+		matrices.translate(0.5, 0, 0.5);
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90f * quarter));
+		int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+		queue.submitCustom(matrices, RenderLayers.entityTranslucent(TentModels.texture(type)), (entry, vertices) -> {
+			BbModel.Pose pose = model.scratchPose();
+			hideCommon(model, pose, rig, others, shown, true);
+			model.render(pose, PREVIEW.begin(entry, vertices, full, full, full, true, RenderCulling.active(), true, color));
+		});
+		matrices.pop();
+		return true;
 	}
 
 	/** Hides, in a pass's pose, the other variants' bones, the frames not shown now and (far away) the details. */
