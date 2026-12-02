@@ -686,7 +686,9 @@ def p_cut_tent_in(p):
 def p_cut_tent_back(p):
     """Fond triangulaire d'une tente (interieur dans l'ombre) : toile sombre en triangle, bas effiloche."""
     w, h = p.w, p.h
-    _ragged_cloth(p, shade(F["dark"], 0.8), F["dark"], F["dd"], holes=1, teeth=(0, 3), seed=4343)
+    sh = (34, 26, 22)
+    _ragged_cloth(p, mix(F["dd"], sh, 0.45), mix(F["dark"], sh, 0.45), mix(F["dd"], sh, 0.75), holes=1, teeth=(0, 3),
+                  seed=4343)
     for j in range(h):
         half = (j + 1) / float(h) * (w / 2.0)
         for i in range(w):
@@ -696,7 +698,8 @@ def p_cut_tent_back(p):
 
 def p_cut_wall(p):
     """Paroi pendante de la couleur, dans l'ombre (fond des tentes) : lanieres, trous."""
-    _ragged_cloth(p, mix(F["base"], F["dark"], 0.45), mix(F["base"], F["light"], 0.2), F["dd"], holes=3, teeth=(1, 10),
+    sh = (40, 30, 24)
+    _ragged_cloth(p, mix(F["dark"], sh, 0.35), mix(F["base"], sh, 0.3), mix(F["dd"], sh, 0.5), holes=3, teeth=(1, 10),
                   strips=True, seed=5151)
 
 
@@ -1640,7 +1643,7 @@ def rod(m, bone, name, a, b, w=0.17, mat="bark", end="end", d=None):
         ylow = a[1] - abs(R[1, 1]) * w / 2 - abs(R[1, 2]) * d / 2
         x0 += max(0.0, 0.004 - ylow) / un[1]
     bx = m.box(bone, name, c[0] + x0, c[1] - w / 2, c[2] - d / 2, c[0] + L / 2, c[1] + w / 2, c[2] + d / 2,
-               {"all": mat, "+x": end, "-x": end}, frame=fr)
+               {"all": mat, "+x": end, "-x": None if a[1] < 0.05 else end}, frame=fr)
     return bx, fr, L
 
 
@@ -1682,6 +1685,25 @@ def hang_cloth(m, bone, name, a, b, length, mat, down=(0, -1, 0), off=0.0, sub=N
     R = basis(un, -d)
     c = (a + b) / 2 + d * length / 2 + R[:, 2] * off
     return m.sprite(bone, name, tuple(c), W, length, R, mat, sub=sub, flip=flip)
+
+
+def valance(m, bone, name, a, b, n, length, mat, zoff=0.03, flip=False, lens=None, overlap=0.03):
+    """Bord de toile qui pend VERTICALEMENT sous une ligne inclinee a -> b (pan avant d'un toit en pente) : n plans
+    verticaux (plan x-y) dont le haut suit la ligne, decales en z de +-zoff a tour de role (jamais coplanaires), chacun
+    avec sa tranche de l'image mat (sous-rectangle). lens = longueurs propres (lanieres plus ou moins longues)."""
+    a, b = np.array(a, float), np.array(b, float)
+    out = []
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        p0, p1 = a + (b - a) * t0, a + (b - a) * t1
+        ytop = (p0[1] + p1[1]) / 2 + abs(p1[1] - p0[1]) / 2 * 0.6
+        L = (lens[i] if lens else length)
+        x0, x1 = min(p0[0], p1[0]) - overlap, max(p0[0], p1[0]) + overlap
+        z = (p0[2] + p1[2]) / 2 + (zoff if i % 2 else 0.0)
+        f = 1.0 - min(1.0, L / length)
+        sub = (t0, f, t1, 1.0) if not flip else (t1, f, t0, 1.0)
+        out.append(m.plane_xy(bone, "%s_%d" % (name, i), x0, max(0.03, ytop - L), x1, ytop, z, mat, sub=sub))
+    return out
 
 
 def lantern(m, bone, name, pos, k, scale=1.0, hang=False, chain=0.0):
@@ -1842,9 +1864,12 @@ def campfire(m, bone, name, c, k_flick, k_pulse, rng, r=0.55):
     m.box(pu, "glow_braises_%s" % name, cx - r * 0.42, 0.035, cz - r * 0.3, cx + r * 0.42, 0.07, cz + r * 0.3,
           "glow_ember")
     fl = m.bone("flicker_%d" % k_flick, bone, pivot=(cx, 0.1, cz))
-    for i, (a, hh, ww) in enumerate(((10, 0.52, 0.22), (100, 0.44, 0.2), (55, 0.34, 0.15), (145, 0.3, 0.13))):
-        m.box(fl, "glow_flamme_%s_%d" % (name, i), cx - ww / 2, 0.1, cz - 0.03, cx + ww / 2, 0.1 + hh, cz + 0.03,
-              "glow_flame", rot=rot(y=a))
+    for i, (dx, dz, a, hh, ww) in enumerate(((0.0, 0.0, 45, 0.3, 0.3), (-0.09, 0.05, 20, 0.5, 0.13),
+                                             (0.1, -0.04, 65, 0.44, 0.12), (0.02, 0.1, 10, 0.36, 0.11),
+                                             (0.01, -0.02, 30, 0.66, 0.07))):
+        x, z = cx + dx * r / 0.55, cz + dz * r / 0.55
+        m.box(fl, "glow_flamme_%s_%d" % (name, i), x - ww / 2, 0.08 + 0.025 * i, z - ww / 2, x + ww / 2, 0.08 + hh,
+              z + ww / 2, {"all": "glow_flame", "-y": None}, rot=rot(y=a))
     m.fx("fx_ember_%d" % k_flick, (cx, 0.75, cz))
     m.fx("fx_smoke_%d" % k_flick, (cx, 0.95, cz))
     return (cx, 0.35, cz)
