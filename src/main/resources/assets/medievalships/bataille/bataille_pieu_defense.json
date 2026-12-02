@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_pieu_defense.bbmodel",
+ "texture": "textures/entity/bataille_k_rouge.png",
+ "decor": null,
+ "extent": [
+  -0.509,
+  0.0,
+  -0.95,
+  0.509,
+  2.107,
+  0.655
+ ],
+ "colliders": [
+  [
+   -0.3,
+   0.0,
+   -0.7,
+   0.3,
+   1.0,
+   0.1
+  ]
+ ],
+ "light": 0,
+ "group": "k"
+}

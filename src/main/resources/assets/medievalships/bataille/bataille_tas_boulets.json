@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_tas_boulets.bbmodel",
+ "texture": "textures/entity/bataille_k_rouge.png",
+ "decor": null,
+ "extent": [
+  -1.208,
+  0.0,
+  -0.962,
+  1.246,
+  1.128,
+  1.217
+ ],
+ "colliders": [
+  [
+   -0.96,
+   0.0,
+   -0.64,
+   0.96,
+   1.015,
+   0.64
+  ]
+ ],
+ "light": 0,
+ "group": "k"
+}
