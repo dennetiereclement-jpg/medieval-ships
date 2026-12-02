@@ -30,8 +30,8 @@ BACK = (0, 2, 3, 5)              # poteaux de la rangee arriere (positions chois
 def frame(m, r):
     for nm, z in (("av", ZR), ("ar", -ZR)):
         m.box(r, "sabliere_" + nm, -2.55, 0.0, z - 0.15, 2.6, 0.24, z + 0.15, {"all": "beam", "+x": "end", "-x": "end"})
-    for i, x in enumerate((-2.2, 0.15, 2.3)):
-        m.box(r, "traverse_sol_%d" % i, x - 0.11, 0.0, -ZR - 0.3, x + 0.11, 0.2, ZR + 0.3,
+    for i, x in enumerate((-2.05, 0.5, 2.15)):
+        m.box(r, "traverse_sol_%d" % i, x - 0.11, 0.0, -ZR - 0.18, x + 0.11, 0.2, ZR + 0.18,
               {"all": "beam_g", "+z": "end", "-z": "end"})
     for nm, z in (("av", ZR), ("ar", -ZR)):
         for i, (x, top) in enumerate(POSTS):
@@ -50,8 +50,8 @@ def frame(m, r):
                 continue
             bf.plate(m, r, "ferrure_%s_%d" % (nm, i), (x, YL + 0.11, z + np.sign(z) * 0.135), key, (0.3, 0.34), 0.05)
         # lisse basse (arriere entiere, avant a gauche seulement)
-        x0, x1 = (-2.35, 2.45) if nm == "ar" else (-2.35, -0.45)
-        m.box(r, "lisse_basse_" + nm, x0, 1.0, z - 0.08, x1, 1.17, z + 0.08, {"all": "beam", "+x": "end", "-x": "end"})
+        if nm == "ar":
+            m.box(r, "lisse_basse_" + nm, -2.35, 1.0, z - 0.08, 2.45, 1.17, z + 0.08, {"all": "beam", "+x": "end", "-x": "end"})
         # cadre haut : traverse sur les grands poteaux
         m.box(r, "cadre_" + nm, -0.62, 4.74, z - 0.1, 0.82, 4.94, z + 0.1, {"all": "beam", "+x": "end", "-x": "end"})
         bf.plate(m, r, "ferrure_cadre_" + nm, (-0.3, 4.84, z + np.sign(z) * 0.135), key, (0.26, 0.26), 0.05)
@@ -84,9 +84,9 @@ def ladder(m, r):
 
 def site(m, r, rng):
     # etabli au drap de lin blanc
-    bf.crate(m, r, "etabli", -1.0, -0.3, 0.0, 0.62, 1.25, 1.85, plank="crate")
-    m.box(r, "drap", -1.03, 0.62, 1.2, -0.27, 0.67, 1.9, {"all": "linen", "-y": None}, ground=False)
-    m.box(r, "drap_pan", -0.85, 0.36, 1.87, -0.45, 0.67, 1.92, "linen", ground=False)
+    bf.crate(m, r, "etabli", -0.9, -0.3, 0.0, 0.62, 1.25, 1.85, plank="crate")
+    m.box(r, "drap", -0.93, 0.62, 1.2, -0.27, 0.67, 1.9, {"all": "linen", "-y": None}, ground=False)
+    m.box(r, "drap_pan", -0.8, 0.36, 1.87, -0.45, 0.67, 1.92, "linen", ground=False)
     # tas de blocs de pierre
     for i, (x, z, s, h, y, yaw, mat) in enumerate(((1.23, 1.5, 0.36, 0.3, 0.0, 6, "block_g"), (1.56, 1.45, 0.3, 0.28, 0.0, -8, "block_moss"),
                                                     (1.35, 1.88, 0.3, 0.26, 0.0, 9, "block"), (1.32, 1.52, 0.3, 0.26, 0.26, -5, "block_g"),

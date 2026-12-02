@@ -2341,7 +2341,7 @@ def fix_holes(m, passes=10, verbose=True):
                     acts[id(bx)] = ("drop", bx)
                     continue
                 cands = sorted([bx for bx in boxes if not bx.only and bx.plane is None and id(bx) not in tried
-                                and float((bx.hi - bx.lo).max()) < 2.0],
+                                and float((bx.hi - bx.lo).max()) < 6.0],
                                key=lambda q: float(np.prod(q.hi - q.lo)))
                 if cands:
                     acts.setdefault(id(cands[0]), ("grow", cands[0]))

@@ -28,29 +28,39 @@ APEX = np.array([-0.45, 4.25])  # sommet (x, y)
 
 def trestles(m, r):
     for side, z in (("av", ZF), ("ar", -ZF)):
-        lg = bf.beam(m, r, "jambe_g_" + side, (-1.55, 0.036, z), (APEX[0] - 0.08, APEX[1] + 0.32, z), 0.32, 0.26, mat="beam",
-                     ground=True)
-        ld = bf.beam(m, r, "jambe_d_" + side, (0.2, 0.018, z), (APEX[0] + 0.12, APEX[1] + 0.28, z), 0.3, 0.22, mat="beam",
-                     ground=True)
+        if z > 0:
+            lg = bf.beam(m, r, "jambe_g_" + side, (-1.55, 0.036, z), (APEX[0] - 0.08, APEX[1] + 0.32, z), 0.32, 0.26,
+                         mat="beam", ground=True)
+        else:                   # jambe arriere gauche BRISEE (moignon au bout eclate)
+            lg = bf.beam(m, r, "jambe_g_" + side, (-1.55, 0.036, z), (-1.08, 2.35, z), 0.32, 0.26, mat="beam", ground=True,
+                         split_b=True, overlap=True, seed=12)
+        if z > 0:
+            ld = bf.beam(m, r, "jambe_d_" + side, (0.2, 0.018, z), (APEX[0] + 0.12, APEX[1] + 0.28, z), 0.3, 0.22,
+                         mat="beam", ground=True)
+        else:                   # jambe arriere droite BRISEE elle aussi : le chevalet arriere s'est effondre
+            ld = bf.beam(m, r, "jambe_d_" + side, (0.2, 0.018, z), (0.04, 1.9, z), 0.3, 0.22, mat="beam", ground=True,
+                         split_b=True, overlap=True, seed=13)
         for i, (leg, f) in enumerate(((lg, 0.3), (lg, 0.62), (ld, 0.28), (ld, 0.64))):
             bf.band(m, m.detail, "bague_%s_%d" % (side, i), leg, leg["L"] * f, 0.09, 0.5 * P, "iron" if i % 2 == 0 else "rope_h")
         key = "+z" if z > 0 else "-z"
-        bf.plate(m, r, "ferrure_sommet_" + side, (APEX[0], APEX[1], z + np.sign(z) * 0.16), key, (0.44, 0.44), 0.1)
-        bf.plate(m, r, "ferrure_pied_g_" + side, (-1.38, 0.62, z + np.sign(z) * 0.135), key, (0.3, 0.3), 0.05, cross=False,
-                 R=lg["R"])
+        if z > 0:
+            bf.plate(m, r, "ferrure_sommet_" + side, (APEX[0], APEX[1] - 0.05, z + 0.16), key, (0.5, 0.6), 0.1)
+        if z > 0:
+            bf.beam(m, r, "entretoise_" + side, (-0.95, 3.6, z + 0.17), (-0.02, 3.6, z + 0.17), 0.2, 0.12, mat="beam")
+        if z > 0:
+            bf.plate(m, r, "ferrure_pied_g_" + side, (-1.42, 0.62, z + 0.135), key, (0.3, 0.26), 0.05, cross=False, R=lg["R"])
     # traverse basse : intacte a l'avant, cassee (bout eclate qui pend) a l'arriere
     bf.beam(m, r, "traverse_av", (-1.45, 1.55, ZF + 0.17), (0.22, 1.55, ZF + 0.17), 0.2, 0.12, mat="beam")
-    bf.beam(m, r, "traverse_ar", (-1.22, 1.5, -ZF - 0.17), (-0.48, 1.05, -ZF - 0.17), 0.2, 0.12, mat="beam")
     # axe au sommet (le long de z), clavettes
-    m.box(r, "axe", APEX[0] - 0.1, APEX[1] - 0.1, -ZF - 0.32, APEX[0] + 0.1, APEX[1] + 0.1, ZF + 0.32, "iron", ground=False)
-    for s in (-1, 1):
+    m.box(r, "axe", APEX[0] - 0.1, APEX[1] - 0.1, -0.42, APEX[0] + 0.1, APEX[1] + 0.1, ZF + 0.32, "iron", ground=False)
+    for s in (1,):
         m.box(r, "axe_clavette_%d" % (s > 0), APEX[0] - 0.15, APEX[1] - 0.03, s * (ZF + 0.27) - 0.03, APEX[0] + 0.15,
               APEX[1] + 0.03, s * (ZF + 0.27) + 0.03, "iron", ground=False)
 
 
 def arm(m, r):
-    a, b = np.array([-0.95, 4.62, 0.0]), np.array([3.25, 0.32, 0.1])
-    bm = bf.beam(m, r, "bras", a, b, 0.4, 0.34, mat="beam_l", split_b=True, tip=0.24, seed=9, overlap=True)
+    a, b = np.array([-1.15, 4.82, 0.0]), np.array([3.25, 0.32, 0.1])
+    bm = bf.beam(m, r, "bras", a, b, 0.4, 0.34, mat="beam_l", split_b=True, tip=0.24, seed=9, overlap=True, roll=9.0)
     for i, s in enumerate((0.15, 1.15, 1.85, 3.0, 4.3)):
         bf.band(m, m.detail, "bras_bague_%d" % i, bm, s, 0.1, 0.5 * P, "iron")
     for s in (-1, 1):
@@ -63,10 +73,9 @@ def heap(m, r):
     """Tas de poutres effondrees (chassis et jambes brisees), quelques ferrures."""
     specs = (((-2.05, 0.155, 0.72), (0.35, 0.155, 0.85), 0.24, False, True, "beam"),
              ((-1.95, 0.12, -0.78), (0.15, 0.12, -0.7), 0.24, True, False, "beam"),
-             ((-1.25, 0.385, -1.05), (-1.15, 0.385, 1.15), 0.2, False, True, "beam_g"),
-             ((0.35, 0.145, -0.55), (2.55, 0.145, -0.25), 0.22, False, True, "beam"),
-             ((0.8, 0.13, 0.55), (2.0, 0.13, 1.0), 0.22, True, False, "beam"),
-             ((0.9, 0.17, 0.05), (2.75, 1.25, -0.45), 0.2, False, True, "beam_l"),
+             ((-1.25, 0.405, -1.05), (-1.15, 0.405, 1.15), 0.2, False, True, "beam_g"),
+             ((0.35, 0.145, -0.68), (2.55, 0.145, -0.4), 0.22, False, True, "beam"),
+             ((0.8, 0.15, 0.55), (1.85, 0.15, 0.92), 0.22, True, False, "beam"),
              ((1.35, 1.05, 0.45), (2.95, 0.17, 0.75), 0.2, True, True, "beam"),
              ((0.0, 0.11, 1.45), (1.3, 0.11, 1.6), 0.2, False, True, "beam_g"))
     out = []
@@ -74,7 +83,7 @@ def heap(m, r):
         bm = bf.beam(m, r, "debris_%d" % i, a, b, w, w * 0.9, mat=mat, split_a=sa, split_b=sb, seed=20 + i,
                      ground=min(a[1], b[1]) < w * 0.6, overlap=True)
         out.append(bm)
-    for i, (k, f) in enumerate(((3, 0.5), (4, 0.4), (5, 0.55), (0, 0.6))):
+    for i, (k, f) in enumerate(((3, 0.5), (4, 0.4), (0, 0.6))):
         bm = out[k]
         bf.band(m, m.detail, "debris_ferrure_%d" % i, bm, bm["L"] * f, 0.1, 0.5 * P, "iron")
     return out
@@ -94,7 +103,7 @@ def build():
     bf.chain(m, m.bone("detail_chaine"), "chaine", bf.sag_points(p0, (p0[0] + 0.25, 1.05, 0.05), 0.08, 5), link=0.16, w=0.09,
              t=0.04)
     # boulet de pierre moussu au pied du tas
-    bf.stone_ball(m, r, "boulet", (2.75, 0.48, 1.35), 0.95, mats=("ball_moss", "ball", "ball_d"), R=bf.ry(12.0), ground=True)
+    bf.stone_ball(m, r, "boulet", (3.05, 0.48, 1.7), 0.95, mats=("ball_moss", "ball", "ball_d"), R=bf.ry(12.0), ground=True)
     # caisse au drap rouge (a gauche)
     bf.crate(m, r, "caisse", -3.0, -2.15, 0.0, 0.6, -0.1, 0.62, plank="crate")
     m.box(r, "drap", -3.06, 0.6, -0.16, -2.09, 0.66, 0.68, {"all": "cloth_s", "-y": None}, ground=False)
@@ -102,7 +111,7 @@ def build():
     # eclats de pierre blancs / gris, copeaux rouges, gravats
     for i, (x, z, s, yaw, mat) in enumerate(((-1.7, 1.25, 0.13, 20, "block_g"), (-0.8, 1.55, 0.11, -30, "bone"),
                                               (0.6, 1.5, 0.12, 40, "block_g"), (1.45, 1.45, 0.1, 15, "bone"),
-                                              (2.95, 1.25, 0.12, -20, "block_g"), (3.3, 0.85, 0.1, 30, "bone"),
+                                              (3.45, 0.55, 0.12, -20, "block_g"), (3.3, 0.85, 0.1, 30, "bone"),
                                               (-2.5, 1.0, 0.1, 45, "red_wood"), (1.0, 1.75, 0.08, 10, "red_wood"),
                                               (2.6, -1.35, 0.12, 25, "block"), (-0.2, -1.3, 0.11, -15, "block_g"),
                                               (3.5, 0.2, 0.13, 5, "block_moss"), (-3.3, 0.9, 0.11, 33, "bone"))):

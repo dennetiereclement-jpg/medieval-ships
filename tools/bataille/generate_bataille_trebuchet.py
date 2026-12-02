@@ -146,11 +146,11 @@ def pouch(theta, psi):
 def base(m, r):
     for s, nm in ((-1, "g"), (1, "d")):
         m.box(r, "longeron_" + nm, s * XF - 0.15, YB, -ZE, s * XF + 0.15, YT, ZE, {"all": "beam", "+z": "end", "-z": "end"})
-    for i, z in enumerate((-2.55, -1.6, 1.6, 2.55)):
-        m.box(r, "traverse_%d" % i, -XF - 0.24, YB + 0.05, z - 0.12, XF + 0.24, YT - 0.05, z + 0.12,
+    for i, z in enumerate((-ZW, ZW)):             # traverses porte-essieu (l'essieu passe dedans)
+        m.box(r, "traverse_%d" % i, -XF - 0.26, WR - 0.02, z - 0.12, XF + 0.26, YT + 0.075, z + 0.12,
               {"all": "beam", "+x": "end", "-x": "end"})
     for i, (x0, x1) in enumerate(((-0.88, -0.42), (-0.4, 0.0), (0.02, 0.42), (0.44, 0.88))):   # plancher avant
-        m.box(r, "planche_%d" % i, x0, YT - 0.05, 1.02 - 0.02 * (i % 2), x1, YT + 0.02 + 0.015 * (i % 2),
+        m.box(r, "planche_%d" % i, x0, YT - 0.05, 1.58 - 0.02 * (i % 2), x1, YT + 0.02 + 0.015 * (i % 2),
               2.43 + 0.03 * (i % 2), {"all": "wood", "+z": "end", "-z": "end"})
     for i, z in enumerate((-ZW, ZW)):
         m.box(r, "essieu_%d" % i, -XF - 0.42, WR + 0.03, z - 0.07, XF + 0.42, WR + 0.17, z + 0.07,
@@ -170,24 +170,25 @@ def wheels(m, r):
 
 def trestle(m, r, s, nm):
     x = s * XF
-    m.box(r, "poteau_" + nm, x - 0.16, YT - 0.02, -0.16, x + 0.16, YA + 0.42, 0.16, {"all": "beam_v", "+y": "end"})
+    m.box(r, "poteau_" + nm, x - 0.16, YT - 0.1, -0.16, x + 0.16, YA + 0.42, 0.16, {"all": "beam_v", "+y": "end"})
     m.box(r, "chapeau_" + nm, x - 0.19, YA + 0.4, -0.19, x + 0.19, YA + 0.5, 0.19, "iron")
+    m.box(r, "pied_" + nm, x - 0.2, YT - 0.04, -0.24, x + 0.2, YT + 0.025, 0.24, {"all": "beam", "+y": "iron"})
     m.box(r, "palier_" + nm, x - 0.21, YA - 0.21, -0.22, x + 0.21, YA + 0.21, 0.22,
           {"all": "beam", "+y": "iron", "-y": "iron"})
     key = "+x" if s > 0 else "-x"
     bf.plate(m, r, "palier_ferrure_" + nm, (x + s * 0.235, YA, 0.0), key, (0.4, 0.4), 0.06)
     legs = []
     for side, zb, th in (("av", 2.5, 0.26), ("ar", -2.5, 0.22)):
-        legs.append(bf.beam(m, r, "jambe_%s_%s" % (side, nm), (x, YT - 0.04, zb), (x, 4.75, 0.12 * np.sign(zb)), 0.3, th,
+        legs.append(bf.beam(m, r, "jambe_%s_%s" % (side, nm), (x, YT - 0.04, zb), (x, 4.75, 0.12 * np.sign(zb)), 0.31, th,
                             mat="beam"))
-        m.box(m.detail, "semelle_%s_%s" % (side, nm), x - 0.19, YT - 0.01, zb * 0.88 - 0.17, x + 0.19, YT + 0.1,
-              zb * 0.88 + 0.17, {"all": "beam", "+y": "iron"})
+        m.box(r, "semelle_%s_%s" % (side, nm), x - 0.175, YT - 0.01, zb * 0.98 - 0.17, x + 0.175, YT + 0.1,
+              zb * 0.98 + 0.17, {"all": "beam", "+y": "iron"})
     bf.plate(m, r, "ferrure_haut_" + nm, (x + s * 0.165, 4.5, 0.0), key, (0.46, 0.46), 0.07)
     # traverse horizontale (cote exterieur), ligatures de corde sur les jambes
     xo = x + s * 0.16
-    m.box(r, "traverse_h_" + nm, xo - 0.06, 2.5, -1.62, xo + 0.06, 2.72, 1.62, {"all": "beam", "+z": "end", "-z": "end"})
+    m.box(m.detail, "traverse_h_" + nm, xo - 0.06, 2.5, -1.78, xo + 0.06, 2.72, 1.78, {"all": "beam", "+z": "end", "-z": "end"})
     for i, z in enumerate((-1.44, 1.44)):
-        m.box(r, "ligature_%s_%d" % (nm, i), xo - 0.085, 2.46, z - 0.21, xo + 0.085, 2.76, z + 0.21, "rope_h")
+        m.box(m.detail, "ligature_%s_%d" % (nm, i), xo - 0.085, 2.46, z - 0.21, xo + 0.085, 2.76, z + 0.21, "rope_h")
     for i, (leg, f) in enumerate(((legs[0], 0.3), (legs[1], 0.3), (legs[0], 0.78), (legs[1], 0.78))):
         bf.band(m, m.detail, "bague_%s_%d" % (nm, i), leg, leg["L"] * f, 0.08, 0.5 * P, "iron" if i < 2 else "rope_h")
     return legs
