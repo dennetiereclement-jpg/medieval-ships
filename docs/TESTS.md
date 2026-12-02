@@ -32,13 +32,14 @@ redémarrage ; captures `bataille_*` (planche des 30 de jour et de nuit). JUnit 
 [BATAILLE.md](BATAILLE.md#tests). **État relevé** (scénario `bataille` seul, quatre variantes) : sans aucun modèle
 (branche `feat/bataille-139-java`), tout réussit (onglet, 90 refus, refus de l'objet) ; avec les 30 descripteurs alors
 disponibles sur les branches de modélisation (10 modèles : tente, camp, piquets, ruine, roue, caisses, bouclier, épée,
-casque, poutre ; branche de test `test/bataille-139-java-models`), tout réussit en solo, après redémarrage et sur le
-serveur dédié — 30 objets posés, clic droit en survie, orientation ouest, collisions, aventure, 37 à 39 particules et
-5 à 6 crépitements en 6 s près du camp, animation, `animation: false`, commandes, 4 objets retrouvés après le
-redémarrage — sauf deux vérifications « connus du client » d'une première version du test qui regardait des objets hors
-de la distance de vue du client (corrigé : vérification depuis chaque groupe). `cartSmoke` n'a pas encore été exercé
-(aucun modèle avec des points `fx_cartsmoke` à ce moment). Le faux échec connu « [solo-redemarrage] drawbridge » du mode
-scénario seul est ignoré.
+casque, poutre ; branche de test `test/bataille-139-java-models`), 111 vérifications réussies par variante en solo,
+après redémarrage et sur le serveur dédié — 30 objets posés, clic droit en survie, orientation ouest, collisions, connus
+du client puis retirés côté client, aventure, 29 à 39 particules et 3 à 6 crépitements en 6 s près du camp, animation,
+`animation: false`, commandes, 4 objets retrouvés après le redémarrage. (Une première version du test regardait les
+objets hors de la distance de vue du client : corrigé, vérification depuis chaque groupe.) `cartSmoke` n'a pas encore été
+exercé en jeu (aucun modèle avec des points `fx_cartsmoke` à ce moment) ; la fumée noire, la vapeur non plus (épave en
+feu, feu de camp pas encore livrés). Le faux échec connu « [solo-redemarrage] drawbridge » du mode scénario seul est
+ignoré. Le scénario complet n'a été joué qu'une fois, sans modèle de champ de bataille.
 
 ### Banc de performances — 1.29.0
 

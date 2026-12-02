@@ -233,7 +233,12 @@ défaut.
   effets de ses joueurs.
 - Particules et sons sont des effets vanilla : leur aspect exact dépend du jeu et des packs de ressources.
 - Pas de recette : les objets s'obtiennent en créatif ou par commande.
-- **Non testé** : le rendu des modèles réels avant leur arrivée (les premières exécutions du test en jeu ont été faites
-  sans modèle de champ de bataille : seuls l'onglet, le refus des objets sans descripteur, les commandes et l'absence de
-  plantage y sont vérifiés) ; l'aperçu de pose n'est pas vérifié par le test en jeu (seulement la pose) ; le rendu n'a pas
-  été regardé à l'œil par l'auteur de cette page : voir les captures du test en jeu.
+- **Testé en jeu** (scénario `bataille` seul, quatre variantes, solo, redémarrage, serveur dédié) : sans aucun modèle
+  (onglet, refus des 90 objets, aucun plantage) et avec les 30 descripteurs (10 modèles) disponibles pendant
+  l'intégration : pose, orientation, collisions, client, aventure, particules et crépitement près du camp abandonné,
+  animation, commandes, redémarrage — tout réussi. Détails dans [TESTS.md](TESTS.md).
+- **Non testé** : les modèles livrés après l'intégration (chaque nouveau modèle est couvert automatiquement par le test
+  en jeu dès que son descripteur est là) ; en particulier la fumée noire (`fx_blacksmoke`), la vapeur (`fx_steam`) et la
+  fumée des charrettes avec `cartSmoke` n'ont pas encore été vues en jeu (aucun modèle avec ces points au moment de
+  l'intégration) ; l'aperçu de pose n'est pas vérifié par le test en jeu (seulement la pose) ; le rendu n'a été regardé
+  que sur les captures du test en jeu.
