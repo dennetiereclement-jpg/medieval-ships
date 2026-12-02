@@ -95,7 +95,10 @@ _Chiffres relevés par la CI (variante vanilla, solo) : avant = branche `perf-ba
 - **Crochet de collision** (`ShipCollisions.withHulls`, appelé pour chaque mouvement de chaque entité) : la liste
   vanilla n'est plus copiée que si une boîte est réellement ajoutée (`Lazy`) ; chaque coque passe d'abord une **phase
   large** par cercle englobant (élargi de la portée d'une passerelle déployée) avant tout calcul de pose, d'état de
-  portes, d'ouverture de bastingage ou de cellules ; `HullContact` n'alloue plus de tableau d'axes par boîte.
+  portes, d'ouverture de bastingage ou de cellules ; `HullContact` n'alloue plus de tableau d'axes par boîte. Le banc
+  le vérifie : un villageois loin de tout vaisseau passe par le crochet sans faire interroger une seule coque (compté
+  depuis 1.39.0 sur ce seul villageois par une sonde de test, `ShipCollisions.probe` : les compteurs globaux
+  additionnent toutes les entités du serveur, et un objet au repos dans le cercle d'un navire l'interroge à bon droit).
 - **Transport des entités du pont** (`ShipEntity.carryEntities`) : un navire à l'arrêt ne balaye plus les entités
   de sa zone à chaque tick (une fois sur dix, pour garder le filet de secours d'une entité enfoncée dans le pont).
 

@@ -149,7 +149,7 @@ public final class PerfGameTest {
 	}
 
 	/**
-	 * The collision hook's probe of the broad-phase check (1.39.1): the calls and hull queries of one entity, and the
+	 * The collision hook's probe of the broad-phase check (1.39.0): the calls and hull queries of one entity, and the
 	 * hull queries of every other entity of the server meanwhile, by entity and vessel. Written on the server thread
 	 * while it is installed, read once it is removed.
 	 */
@@ -462,7 +462,7 @@ public final class PerfGameTest {
 		// the hook is called for its every step and asks no hull for a single box (1.29.0). The hook's counters add up
 		// every entity of the server: an item dropped by a killed zombie and lying within a vessel's broad-phase circle
 		// (the lion's reaches past the east edge of the square) asks that hull, rightly, at each of its moves, every
-		// fourth tick; such queries once failed this check (1.39.1). A probe now counts the villager's own calls and
+		// fourth tick; such queries once failed this check (1.39.0). A probe now counts the villager's own calls and
 		// queries, and names the other entities that queried a hull meanwhile. The villager is pushed every five ticks:
 		// under Lithium a mob at rest on a block does not go through the hook at all (its gravity shortcut), and a
 		// villager that never went through the hook would prove nothing.

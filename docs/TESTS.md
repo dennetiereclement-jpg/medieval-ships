@@ -55,7 +55,17 @@ rendus du mod (bascule `RenderStats.skip`), le temps que le mod passe à émettr
 soumis par trame, les cellules de maillage coupées, la mémoire allouée par trame par le fil de rendu ; côté
 serveur, sur 100 ticks à l'arrêt puis 100 ticks avec le navire au lion en route, le MSPT, les appels, coques,
 boîtes et temps du crochet de collision, les requêtes de pièces sèches, la mémoire allouée par tick ; les collectes
-du ramasse-miettes du banc. Trois captures (`perf_market`, `perf_harbour`, `perf_deck`). Les chiffres avant / après de
+du ramasse-miettes du banc. Il vérifie enfin la **phase large** du crochet : un villageois seul, à 157 blocs du
+vaisseau le plus proche (le test vérifie avant de le poser qu'il est hors du cercle de phase large de chacun),
+poussé tous les 5 ticks pour qu'il bouge vraiment (sous Lithium, un mob immobile sur un bloc ne passe pas par le
+crochet), passe par le crochet pendant 40 ticks (au moins une fois exigée) sans qu'aucune coque ne soit interrogée
+pour lui. Les compteurs du crochet additionnent toutes les entités du serveur : depuis 1.39.0 une sonde de test
+(`ShipCollisions.probe`) compte les appels et requêtes du seul villageois, et le journal nomme les autres entités
+qui ont interrogé une coque pendant ce temps (type, objet, position, vaisseau, distance au centre). Avant, le
+contrôle échouait de temps à autre sur le serveur dédié (10 ou 20 coques en 40 ticks, le rythme d'un ou deux objets
+au repos, qui bougent tous les 4 ticks) : une autre entité que le villageois, vraisemblablement un objet lâché par
+un zombie tué près du bord est de la place, dans le cercle du navire au lion (rayon 32, centre 26 blocs à l'est de
+la place). Trois captures (`perf_market`, `perf_harbour`, `perf_deck`). Les chiffres avant / après de
 chaque version sont reportés dans [PERFORMANCE.md](PERFORMANCE.md). Les faits structurels (maillage statique cuit une
 seule fois, mêmes quads qu'avant, cellule coupée = ses seuls quads, faces à deux côtés) sont des tests unitaires
 (`BbModelMeshTest`).
