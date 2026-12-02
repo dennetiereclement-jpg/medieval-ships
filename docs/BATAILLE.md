@@ -220,8 +220,9 @@ défaut.
   aventure : impossible à casser ; particules et crépitement près d'un feu ; `cartSmoke` (rien par défaut, de la fumée
   quand il est activé) ; animation de près, immobile avec `animation` à `false` ; `/bataille list|types|nearest|deplacer|remove`
   et `/tent remove` (rien ne reste) ; jusqu'à quatre objets retrouvés après le redémarrage ; captures
-  `bataille_1_planche_jour` et `bataille_2_planche_nuit` (les 30 modèles en planche), `bataille_3_feu_pres`,
-  `bataille_4_planche_gauche_pres`, `bataille_5_planche_droite_pres`, `bataille_6_couleurs`, `bataille_7_apres_redemarrage`.
+  `bataille_1_planche_jour` et `bataille_2_planche_nuit` (les 30 modèles en planche de cinq rangées de six, vue d'ensemble
+  dessinée jusqu'à 128 blocs le temps des captures), `bataille_3_feu_pres`, `bataille_4_planche_gauche_pres`,
+  `bataille_5_planche_droite_pres`, `bataille_6_couleurs_a` et `_b` (les autres couleurs), `bataille_7_apres_redemarrage`.
 
 ## Limites (honnêtes)
 

@@ -47,10 +47,10 @@ import fr.medievalships.tent.Tents;
 /**
  * In-game checks of the ninety battlefield decorations (1.39.0), on a stone platform of the flat world at x {@value #X}. It
  * covers every object whose descriptor is present and passes with any subset of them (none included: the models come from
- * other branches): the tab « Décorations — Champ de bataille » with its ninety items in the order of the list; each object
+ * other branches; checked with none and with thirty of the ninety): the tab « Décorations — Champ de bataille » with its ninety items in the order of the list; each object
  * whose descriptor is missing refused by {@code /bataille place} with the red French message and by its item (nothing
  * placed, the item kept); the models of the present ones loaded on the client; the thirty objects of the sheet laid out as a
- * board (their first look; one of them placed by a survival player's right click, one facing west), the sixty other colours
+ * board of five rows of six (their first look; one of them placed by a survival player's right click, one facing west), the sixty other colours
  * beside it, each checked (block, facing, block entity, collision boxes turned with the facing and answering a collision
  * query, light); known to the client; an adventure player cannot break one; the effects near a fire (particles, the soft
  * crackle), the burnt carts' smoke only with {@code cartSmoke}, the animation near; screenshots of the board by day and at
@@ -62,14 +62,19 @@ public final class BatailleGameTest {
 	/** Away from every other scenario (the wrecks are at 13300 to 13800, the vegetation at 15600). */
 	private static final int X = 17200, Z = 0;
 	private static final int GROUND = -60, Y = GROUND + 1;
-	/** The board: three rows of ten, nine blocks apart along x, the rows ten blocks apart. */
-	private static final int STEP = 9, ROW = 10, PER_ROW = 10;
-	/** The board's middle along x. */
-	private static final int MID_X = X + (PER_ROW - 1) * STEP / 2;
-	/** The other colours: six rows of ten east of the board, out of its screenshot. */
-	private static final int COLORS_X = X + 110;
+	/**
+	 * The board: five rows of six, nine blocks apart along x, the rows ten blocks apart (compact: the whole board within the
+	 * decorations' drawing distance of one camera).
+	 */
+	private static final int STEP = 9, ROW = 10, PER_ROW = 6, ROWS = 5;
+	/** The board's middle. */
+	private static final int MID_X = X + (PER_ROW - 1) * STEP / 2, MID_Z = Z + (ROWS - 1) * ROW / 2;
+	/** The other colours: six rows of ten, seven blocks apart, east of the board, out of its screenshot. */
+	private static final int COLORS_X = X + 70, COLOR_STEP = 7, COLORS_PER_ROW = 10;
 	/** The far corner of the scenario's ground. */
-	private static final int FAR_X = COLORS_X + (PER_ROW - 1) * STEP + 8, FAR_Z = Z + 5 * ROW + 8;
+	private static final int FAR_X = COLORS_X + (COLORS_PER_ROW - 1) * COLOR_STEP + 8, FAR_Z = Z + 5 * ROW + 8;
+	/** The decorations' drawing distance during the screenshots of the board (the camera sees it whole from farther). */
+	private static final double SHOT_RENDER_DISTANCE = 128;
 	/** Where the objects kept across the restart stand. */
 	private static final BlockPos RESTART = new BlockPos(X, Y, Z - 40);
 
@@ -104,7 +109,7 @@ public final class BatailleGameTest {
 			}
 			j += first.contains(o) ? 0 : 1;
 		}
-		return new BlockPos(COLORS_X + (j % PER_ROW) * STEP, Y, Z + (j / PER_ROW) * ROW);
+		return new BlockPos(COLORS_X + (j % COLORS_PER_ROW) * COLOR_STEP, Y, Z + (j / COLORS_PER_ROW) * ROW);
 	}
 
 	/** The object at an anchor on the server: {type ok, facing, block entity, registered, luminance, quarter, boxes as expected}. */
@@ -151,7 +156,7 @@ public final class BatailleGameTest {
 
 	/**
 	 * An object's item used on the ground block under an anchor by the player (server side, the player standing south of it):
-	 * {the result's class name, something placed there, the item kept in hand}.
+	 * {accepted (the vanilla result says the use succeeded), something placed there, the item kept in hand}.
 	 */
 	private static Object[] useItem(TestServerContext server, TentType type, BlockPos a) {
 		tp(server, a.getX() + 0.5, a.getY(), a.getZ() + 0.5 + Math.max(4, type.extent(TentType.SOUTH).z1() + 3), 180, 30);
@@ -165,7 +170,7 @@ public final class BatailleGameTest {
 			boolean placed = srv.getOverworld().getBlockState(a).getBlock() instanceof TentBlock;
 			boolean kept = !pl.getMainHandStack().isEmpty() && pl.getMainHandStack().getItem() == Tents.item(type);
 			pl.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
-			return new Object[] {r.getClass().getSimpleName(), placed, kept};
+			return new Object[] {r.isAccepted(), placed, kept};
 		});
 	}
 
@@ -198,6 +203,53 @@ public final class BatailleGameTest {
 		return false;
 	}
 
+	/** The objects of a list on the board (their first look) or, {@code board} false, among the other colours. */
+	private static List<TentType> onBoard(List<TentType> types, boolean board) {
+		List<TentType> first = BatailleTypes.firstLooks(), out = new ArrayList<>();
+		for (TentType t : types) {
+			if (first.contains(t) == board) {
+				out.add(t);
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * The client seen from near a group of anchors (the player, a spectator, above and in front of the group's middle, the
+	 * chunks drawn): the ids of the group that are not as expected — {@code present}: not known to the client (block entity
+	 * and collisions); else still known.
+	 */
+	private static List<String> clientSees(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world, List<TentType> group,
+			boolean present) {
+		if (group.isEmpty()) {
+			return List.of();
+		}
+		double cx = 0, cz = 0;
+		for (TentType t : group) {
+			cx += slot(t).getX() + 0.5;
+			cz += slot(t).getZ() + 0.5;
+		}
+		cx /= group.size();
+		cz /= group.size();
+		server.runCommand("gamemode spectator @a");
+		look(server, cx, Y + 24, cz + 24, cx, Y, cz);
+		context.waitTicks(20);
+		world.waitForChunksRender();
+		context.waitTicks(10);
+		return context.computeOnClient((MinecraftClient c) -> {
+			List<String> wrong = new ArrayList<>();
+			for (TentType t : group) {
+				BlockPos a = slot(t);
+				boolean known = c.world != null && TentCollisions.at(c.world, a) != null && c.world.getBlockEntity(a) instanceof NecroBlockEntity;
+				boolean gone = c.world != null && TentCollisions.at(c.world, a) == null && !(c.world.getBlockEntity(a) instanceof NecroBlockEntity);
+				if (present ? !known : !gone) {
+					wrong.add(t.id());
+				}
+			}
+			return wrong;
+		});
+	}
+
 	// ------------------------------------------------------------------ the scenario
 
 	public static void run(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world,
@@ -206,7 +258,7 @@ public final class BatailleGameTest {
 		server.runCommand("gamemode creative @a");
 		server.runCommand("time set 6000");
 		server.runCommand("effect clear @a");
-		tp(server, MID_X, Y + 14, Z + 40, 180, 30);
+		tp(server, MID_X, Y + 14, Z + 60, 180, 30);
 		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", X - 16, Z - 16, FAR_X + 8, FAR_Z + 8));
 		context.waitTicks(30);
 		JungleGameTest.platform(context, server, X - 8, Z - 8, FAR_X, FAR_Z);
@@ -264,8 +316,8 @@ public final class BatailleGameTest {
 				}
 			}
 			Object[] r = useItem(server, t, slot(t));
-			check.accept(!"Success".equals(r[0]) && Boolean.FALSE.equals(r[1]) && Boolean.TRUE.equals(r[2]),
-					"bataille: the item of " + t.id() + " (no descriptor) is refused: " + r[0] + ", placed " + r[1] + ", item kept " + r[2]);
+			check.accept(Boolean.FALSE.equals(r[0]) && Boolean.FALSE.equals(r[1]) && Boolean.TRUE.equals(r[2]),
+					"bataille: the item of " + t.id() + " (no descriptor) is refused: accepted " + r[0] + ", placed " + r[1] + ", item kept " + r[2]);
 			log.accept("bataille: refusal message: " + BatailleTypes.unavailableMessage(t));
 		} else {
 			log.accept("bataille: every descriptor is there: the refusal of a missing one is not exercised in game (JUnit covers it)");
@@ -344,16 +396,12 @@ public final class BatailleGameTest {
 					"bataille: " + turned.id() + " placed facing west, its collision boxes turned a quarter (" + s[1] + ", " + turned.colliders().size() + " box(es))");
 		}
 		world.waitForChunksRender();
-		boolean clientKnows = context.computeOnClient((MinecraftClient c) -> {
-			for (TentType t : ready) {
-				BlockPos a = slot(t);
-				if (c.world == null || TentCollisions.at(c.world, a) == null || !(c.world.getBlockEntity(a) instanceof NecroBlockEntity)) {
-					return false;
-				}
-			}
-			return true;
-		});
-		check.accept(clientKnows, "bataille: the placed objects are known to the client (block entities, collisions predicted)");
+		// seen from near each group (the board, the colours): the client knows the chunks round the player only
+		List<String> unknown = new ArrayList<>();
+		unknown.addAll(clientSees(context, server, world, onBoard(ready, true), true));
+		unknown.addAll(clientSees(context, server, world, onBoard(ready, false), true));
+		check.accept(unknown.isEmpty(), "bataille: the placed objects are known to the client (block entities, collisions predicted)"
+				+ (unknown.isEmpty() ? "" : "; not known: " + (unknown.size() > 6 ? unknown.subList(0, 6) + "..." : unknown)));
 
 		// ---- an adventure player cannot break one
 		TentType first = ready.get(0);
@@ -473,8 +521,10 @@ public final class BatailleGameTest {
 			log.accept("bataille: no present model with fx_cartsmoke points: the cartSmoke setting not exercised");
 		}
 
-		// ---- screenshots: the board of the thirty by day and at night, the colours
-		look(server, MID_X, Y + 28, Z + 68, MID_X, Y + 1, Z + ROW);
+		// ---- screenshots: the board of the thirty by day and at night (drawn from farther than usual for them), the colours
+		double render = context.computeOnClient((MinecraftClient c) -> ConfigManager.server().bataille.renderDistance);
+		context.runOnClient((MinecraftClient c) -> ConfigManager.server().bataille.renderDistance = SHOT_RENDER_DISTANCE);
+		look(server, MID_X, Y + 24, Z + (ROWS - 1) * ROW + 22, MID_X, Y + 1, MID_Z);
 		context.waitTicks(40);
 		world.waitForChunksRender();
 		shot.accept("bataille_1_planche_jour");
@@ -482,15 +532,22 @@ public final class BatailleGameTest {
 		context.waitTicks(30);
 		shot.accept("bataille_2_planche_nuit");
 		server.runCommand("time set 6000");
-		look(server, X + 2 * STEP, Y + 10, Z + 3 * ROW + 10, X + 2 * STEP, Y + 1, Z + ROW);
+		look(server, X + STEP, Y + 12, Z + (ROWS - 1) * ROW + 14, X + STEP, Y + 1, MID_Z + ROW / 2);
 		context.waitTicks(20);
 		shot.accept("bataille_4_planche_gauche_pres");
-		look(server, X + 7 * STEP, Y + 10, Z + 3 * ROW + 10, X + 7 * STEP, Y + 1, Z + ROW);
+		look(server, X + 4 * STEP, Y + 12, Z + (ROWS - 1) * ROW + 14, X + 4 * STEP, Y + 1, MID_Z + ROW / 2);
 		context.waitTicks(20);
 		shot.accept("bataille_5_planche_droite_pres");
-		look(server, COLORS_X + (PER_ROW - 1) * STEP / 2, Y + 30, Z + 82, COLORS_X + (PER_ROW - 1) * STEP / 2, Y + 1, Z + 25);
+		int colorsMid = COLORS_X + (COLORS_PER_ROW - 1) * COLOR_STEP / 2;
+		look(server, colorsMid, Y + 18, Z + 2 * ROW + 20, colorsMid, Y + 1, Z + ROW);
 		context.waitTicks(30);
-		shot.accept("bataille_6_couleurs");
+		world.waitForChunksRender();
+		shot.accept("bataille_6_couleurs_a");
+		look(server, colorsMid, Y + 18, Z + 5 * ROW + 20, colorsMid, Y + 1, Z + 4 * ROW);
+		context.waitTicks(30);
+		world.waitForChunksRender();
+		shot.accept("bataille_6_couleurs_b");
+		context.runOnClient((MinecraftClient c) -> ConfigManager.server().bataille.renderDistance = render);
 
 		// ---- the commands: /tent list and /bataille list see them, types, nearest, deplacer, remove, /tent remove
 		server.runCommand("gamemode creative @a");
@@ -509,7 +566,7 @@ public final class BatailleGameTest {
 		check.accept(Integer.valueOf(listed).equals(list[0]) && Integer.valueOf(90).equals(types[0]) && Integer.valueOf(1).equals(nearest[0]),
 				"bataille: /bataille list (" + list[0] + "), /bataille types (" + types[0] + "), /bataille nearest (" + nearest[0] + ")");
 		TentType moving = byHand;
-		BlockPos from = slot(moving), to = new BlockPos(MID_X, Y, Z + 3 * ROW + 2);
+		BlockPos from = slot(moving), to = new BlockPos(MID_X, Y, Z + ROWS * ROW + 2);
 		Object[] mv = command(server, String.format(Locale.ROOT, "bataille deplacer %s %s north", pos(from), pos(to)));
 		context.waitTicks(3);
 		Object[] moved = state(server, moving, to);
@@ -542,15 +599,11 @@ public final class BatailleGameTest {
 			clean &= JungleGameTest.nothingLeft(server, t, slot(t));
 		}
 		check.accept(clean, "bataille: /bataille remove and /tent remove take them all away, nothing left (block, collision, block entity, item)");
-		boolean clientClean = context.computeOnClient((MinecraftClient c) -> {
-			for (TentType t : ready) {
-				if (c.world == null || TentCollisions.at(c.world, slot(t)) != null || c.world.getBlockEntity(slot(t)) instanceof NecroBlockEntity) {
-					return false;
-				}
-			}
-			return true;
-		});
-		check.accept(clientClean, "bataille: removed on the client too");
+		List<String> left = new ArrayList<>();
+		left.addAll(clientSees(context, server, world, onBoard(ready, true), false));
+		left.addAll(clientSees(context, server, world, onBoard(ready, false), false));
+		check.accept(left.isEmpty(), "bataille: removed on the client too" + (left.isEmpty() ? "" : "; still there: "
+				+ (left.size() > 6 ? left.subList(0, 6) + "..." : left)));
 		server.runCommand("gamemode spectator @a");
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 16, Z - 16, FAR_X + 8, FAR_Z + 8));
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
