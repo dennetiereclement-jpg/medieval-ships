@@ -11,11 +11,8 @@ l'onglet créatif
 Une épave est **statique** : aucune IA, aucune physique, aucune gravité, aucun butin, aucun mob ; **aucune génération
 naturelle** (elle n'existe que là où un joueur ou un administrateur la pose). Rien ne tourne côté serveur.
 
-> État de la 1.38.0 : les épaves du **grand galion** et du **dirigeable steampunk** (les deux pilotes) sont faites. Les
-> 18 autres navires (et donc les deux épaves fantômes, qui reprennent la géométrie de la galère rouge et du sloop) ont
-> déjà leurs objets, leurs noms et des icônes provisoires, mais **ne peuvent pas encore être posés** : un message rouge le
-> dit (« … n'est pas encore disponible : la géométrie de l'épave de ce navire (wreck/<id>.patch.json) n'a pas encore été
-> générée »). Leurs géométries viendront des générateurs `tools/wreck/generate_wreck_<id>.py`.
+> État de la 1.38.1 : les épaves des **20 navires** et des **2 navires fantômes** sont faites et se posent (82 objets) ;
+> leurs cales, entreponts, cabines et nacelles sont **accessibles à pied** depuis le sol (voir « Explorer »).
 
 ## Les objets
 
@@ -24,27 +21,27 @@ naturelle** (elle n'existe que là où un joueur ou un administrateur la pose). 
 
 | Navire (`<navire>`) | Nom français de l'épave | Disponible |
 |---|---|---|
-| `galley` | Épave de galère | non (à venir) |
-| `galleon` | Épave de grand galion | **oui** |
-| `warship` | Épave de grand vaisseau de guerre | non |
-| `medieval_galley` | Épave de galère rouge | non |
-| `steam_paddleboat` | Épave de bateau à roue à vapeur | non |
-| `elven_sailboat` | Épave de voilier elfique | non |
-| `steampunk_airship` | Épave de dirigeable steampunk | **oui** |
-| `nautilus` | Épave de Nautilus | non |
-| `old_corsair` | Épave de Vieux Corsaire | non |
-| `sky_leviathan` | Épave de Léviathan des Cieux | non |
-| `crystal_airship` | Épave de Grand Dirigeable de Cristal | non |
-| `rustic_skiff` | Épave de Navire Volant Rustique | non |
-| `dragon_junk` | Épave de Jonque du Dragon | non |
-| `hot_air_balloon` | Épave de montgolfière steampunk | non |
-| `blue_frigate` | Épave de grand navire aux voiles bleues | non |
-| `rowboat` | Épave de petite barque | non |
-| `trade_sloop` | Épave de petit voilier de commerce | non |
-| `royal_lion_ship` | Épave de navire royal au lion | non |
-| `fortress_ship` | Épave de navire forteresse | non |
-| `gear_steamship` | Épave de navire à vapeur à engrenages | non |
-| (fantômes) `epave_ghost_viking`, `epave_ghost_sloop` | Épave de drakkar fantôme, Épave de sloop fantôme | non |
+| `galley` | Épave de galère | oui |
+| `galleon` | Épave de grand galion | oui |
+| `warship` | Épave de grand vaisseau de guerre | oui |
+| `medieval_galley` | Épave de galère rouge | oui |
+| `steam_paddleboat` | Épave de bateau à roue à vapeur | oui |
+| `elven_sailboat` | Épave de voilier elfique | oui |
+| `steampunk_airship` | Épave de dirigeable steampunk | oui |
+| `nautilus` | Épave de Nautilus | oui |
+| `old_corsair` | Épave de Vieux Corsaire | oui |
+| `sky_leviathan` | Épave de Léviathan des Cieux | oui |
+| `crystal_airship` | Épave de Grand Dirigeable de Cristal | oui |
+| `rustic_skiff` | Épave de Navire Volant Rustique | oui |
+| `dragon_junk` | Épave de Jonque du Dragon | oui |
+| `hot_air_balloon` | Épave de montgolfière steampunk | oui |
+| `blue_frigate` | Épave de grand navire aux voiles bleues | oui |
+| `rowboat` | Épave de petite barque | oui |
+| `trade_sloop` | Épave de petit voilier de commerce | oui |
+| `royal_lion_ship` | Épave de navire royal au lion | oui |
+| `fortress_ship` | Épave de navire forteresse | oui |
+| `gear_steamship` | Épave de navire à vapeur à engrenages | oui |
+| (fantômes) `epave_ghost_viking`, `epave_ghost_sloop` | Épave de drakkar fantôme, Épave de sloop fantôme | oui |
 
 ### Les 4 variantes (`<variante>`)
 
@@ -63,7 +60,7 @@ de son navire de base et l'aspect du navire fantôme (sa texture spectrale, sa l
 Les 4 variantes d'un navire ont **la même géométrie et la même pose** ; seuls leurs détails (algues, mousse, cristaux…) et
 leurs textures diffèrent.
 
-### Les pilotes
+### Deux exemples
 
 * **Épave de grand galion** (49 × 21 blocs, 20 de haut) : couchée sur tribord (gîte 16°), proue basse (3,5°), quille
   enfouie de 1,15 bloc (la coque repose sur le sol sur toute sa longueur, seule la proue en surplomb) ; grand trou à tribord **au ras du sol**, par lequel on entre à pied dans la **cale** ; autre trou à tribord vers la
@@ -119,10 +116,47 @@ de vent), ne se pousse pas au piston, et ni le dragon ni le Wither ne la détrui
 ## Explorer
 
 Les **collisions** de l'épave sont calculées sur sa géométrie posée et endommagée (coque, ponts, châteaux, cabines,
-nacelle ; pas les cordages, voiles, mâts couchés ni petits détails) : voxels d'un quart de bloc fusionnés en boîtes (2 900
-pour le galion, 570 pour le dirigeable). On marche sur les ponts même inclinés (marches d'un quart de bloc), on entre dans
-la cale du galion par le grand trou de tribord, on passe par les trous de la coque. Côté Java, les boîtes d'une épave sont
-rangées dans une grille (cellules de 4 blocs) : un joueur ou un mob ne teste que celles autour de lui.
+nacelle ; pas les cordages, voiles, mâts couchés ni petits détails) : voxels d'un quart de bloc fusionnés en boîtes. On
+marche sur les ponts même inclinés (marches d'un quart de bloc), on passe par les trous de la coque.
+
+**Cales accessibles (1.38.1).** Chaque cale, entrepont, cabine ou nacelle fermé est ouvert au calcul de l'épave : une
+simulation de marche sur les boîtes de collision (un joueur de 0,6 × 1,8 bloc qui monte des marches d'un demi-bloc au plus,
+sans sauter) cherche, pour chaque espace couvert qu'on ne peut pas atteindre depuis le sol, le plus court passage droit
+depuis un endroit atteignable. La coque, le pont ou la cloison y sont **découpés** (planches coupées, bords déchiquetés,
+trappe découpée dans un plancher d'un seul tenant) et, s'il faut monter ou descendre, une **rampe de planches** est posée
+(trois planches et deux traverses, pente de 45° au plus, marches de collision d'un quart de bloc). On recommence jusqu'à ce
+qu'il ne reste plus d'espace fermé. Résultat (part des espaces couverts atteignables à pied depuis le sol) :
+
+| Navire | Avant (1.38.0) | Après (1.38.1) |
+|---|---|---|
+| Galère | 96 % | 96 % |
+| Grand galion | 91 % | 99 % |
+| Navire de guerre | 68 % | 98 % |
+| Galère médiévale | 92 % | 92 % |
+| Bateau à roue | 14 % | 98 % |
+| Voilier elfique | 58 % | 95 % |
+| Dirigeable steampunk | 29 % | 93 % |
+| Nautilus | 27 % | 95 % |
+| Vieux corsaire | 36 % | 98 % |
+| Léviathan céleste | 31 % | 98 % |
+| Dirigeable de cristal | 30 % | 99 % |
+| Barque rustique | 67 % | 98 % |
+| Jonque du dragon | 38 % | 98 % |
+| Montgolfière | 45 % | 100 % |
+| Frégate bleue | 58 % | 97 % |
+| Petite barque | pas d'espace couvert | pas d'espace couvert |
+| Sloop marchand | 93 % | 93 % |
+| Navire du lion royal | 71 % | 99 % |
+| Navire-forteresse | 11 % | 99 % |
+| Vapeur à engrenages | 13 % | 99 % |
+
+Le reste (1 à 8 %) : des recoins de moins de 2 blocs², sous un escalier, entre deux membrures, derrière un canon.
+
+Le test en jeu fait marcher un joueur en survie, sans sauter, du point `acces_dep` (atteignable depuis le sol) au point
+`acces_arr` (dans l'espace ouvert le plus grand) de chaque navire.
+
+Côté Java, les boîtes d'une épave sont rangées dans une grille (cellules de 4 blocs) : un joueur ou un mob ne teste que
+celles autour de lui.
 
 ## Effets (client)
 
@@ -175,15 +209,15 @@ Section `server.wrecks` de `config/medievalships.json`, lue par **chaque client*
 
 ## Limites et ce qui n'est pas testé
 
-- 18 navires et les 2 épaves fantômes n'ont pas encore leur géométrie : leurs objets existent mais sont refusés à la pose ;
-  leurs icônes sont provisoires (le navire intact, teinté selon la variante).
-- Le rendu des **épaves fantômes** (texture spectrale, passe émissive du masque, lumière de nuit) est écrit mais **n'a pas
-  pu être vu en jeu** : aucune géométrie d'épave fantôme n'existe encore.
-- Les collisions suivent la géométrie au quart de bloc : de petits décrochés peuvent gêner par endroits (les ponts encombrés
-  du dirigeable surtout) ; les mâts couchés, les voiles et les cordages n'ont pas de collision.
+- Le rendu en jeu des **2 épaves fantômes** n'est pas vérifié par le test (il pose les 20 navires, pas les fantômes).
+- Les **rampes et brèches d'accès** sont placées automatiquement : elles sont droites et peuvent traverser une cloison ou un
+  meuble d'une manière peu naturelle par endroits ; de petits recoins (moins de 2 blocs²) peuvent rester fermés.
+- Les collisions suivent la géométrie au quart de bloc : de petits décrochés peuvent gêner par endroits ; les mâts couchés,
+  les voiles et les cordages n'ont pas de collision.
 - L'éclairage d'une épave est celui de son bloc d'ancrage (comme les navires et les autres décors) : l'intérieur de la cale
-  n'est pas plus sombre que l'extérieur (une plaque sombre peinte au fond de la cale du galion le suggère).
+  n'est pas plus sombre que l'extérieur.
 - Les sons et particules sont vérifiés par compteurs dans le test en jeu, pas à l'oreille ; la compatibilité Iris / shaders
   n'est pas testée (la culture par cellules s'y désactive, comme pour les navires).
-- Non testé : serveur avec beaucoup d'épaves chargées en même temps (seules 14 à la fois dans le test), résistance réelle à
-  une explosion de TNT et au Wither (vérifiée par la valeur de résistance et les tags, pas par une explosion).
+- Non testé : serveur avec beaucoup d'épaves chargées en même temps, la pose au clic droit dans l'eau, le rechargement
+  F3+T des textures, résistance réelle à une explosion de TNT et au Wither (vérifiée par la valeur de résistance et les
+  tags, pas par une explosion).

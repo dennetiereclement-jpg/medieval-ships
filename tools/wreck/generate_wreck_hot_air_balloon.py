@@ -333,6 +333,7 @@ def main():
     damage(wk)
     details(wk)
     collide(wk)
+    wk.open_holds(min_cells=12)   # 1.38.1 : la nacelle (petite) atteignable a pied depuis le sol
     spots(wk)
     wk.finish(boards=not FAST)
 

@@ -275,6 +275,7 @@ def main():
     damage(wk)
     details(wk)
     collide(wk)
+    wk.open_holds()   # 1.38.1 : chaque cale, entrepont, cabine atteignable a pied depuis le sol
     spots(wk)
     wk.finish(boards=not FAST)
 

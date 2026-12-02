@@ -148,6 +148,10 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.38.1 rend **les cales des épaves accessibles** (`medieval-ships-1.38.1.jar`) : chaque cale, entrepont, cabine
+ou nacelle qu'on ne pouvait pas atteindre est ouvert par une brèche découpée dans la coque ou le pont, avec une rampe de
+planches s'il faut monter ou descendre ; on y entre à pied depuis le sol, sans sauter. Voir [docs/EPAVES.md](docs/EPAVES.md#explorer).
+
 La version 1.38.0 ajoute les **épaves de navires** (`medieval-ships-1.38.0.jar`) : **82 objets** dans l'onglet
 « Épaves de navires » (`medievalships:epave_<navire>_<variante>`).
 
@@ -695,7 +699,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.38.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.38.1.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation

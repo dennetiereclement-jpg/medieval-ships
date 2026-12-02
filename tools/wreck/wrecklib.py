@@ -1074,6 +1074,8 @@ class Wreck:
         l'epave) sont voxelises a `step` bloc (un plan mince compte au moins `thicken` voxel d'epaisseur), coupes sous min_y,
         fusionnes (glouton) en boites. extra : boites monde (x0, y0, z0, x1, y1, z1) ajoutees (rampes...)."""
         self.freeze()
+        self._collide_args = dict(include=include, exclude=exclude, step=step, min_y=min_y, extra=tuple(extra), thicken=thicken)
+        extra = tuple(extra) + tuple(getattr(self, "_ramps", ()))
         elems = self.select(bones=include, exclude=exclude)
         obbs = []
         Rp = self.posed.R()
@@ -1136,6 +1138,238 @@ class Wreck:
             if b[0] / 4 <= x <= b[3] / 4 and b[2] / 4 <= z <= b[5] / 4 and b[4] / 4 <= top:
                 best = b[4] / 4 if best is None else max(best, b[4] / 4)
         return best
+
+    # ------------------------------------------------------------ acces aux cales
+    def open_holds(self, min_cells=32, rounds=12, per_round=8, max_run=28, verbose=True):
+        """Rend chaque espace couvert (cale, entrepont, cabine) atteignable a pied depuis le sol, sans sauter : simulation de
+        marche sur les boites de collision (joueur 0.6 x 1.8, marche de 0.5 bloc au plus), puis, pour chaque espace couvert
+        de plus de `min_cells` cases inaccessible, une breche droite depuis la case atteignable la plus proche : la structure
+        est COUPEE sur le passage (hole : planches coupees, bords dechiquetes) et, s'il faut monter ou descendre, une rampe de
+        planches (os wk_rampe_*, boites de collision en marches de 1/4 de bloc, pente <= 45 degres). Recommence jusqu'a ce
+        qu'il ne reste rien (ou `rounds` tours). Ecrit les points acces_dep / acces_arr (la plus grande breche) pour le test
+        en jeu. collide() doit avoir ete appele (ses arguments sont repris)."""
+        if self.colliders is None:
+            raise RuntimeError("open_holds() : appeler collide() d'abord")
+        if not hasattr(self, "_ramps"):
+            self._ramps = []
+        self._banned = []
+        good = []
+        report = []
+        for rnd in range(rounds):
+            S, lo = _solid_grid(self.colliders)
+            stand, clear, land = _standables(S)
+            walk = _walk(stand, clear, land, _border_starts(stand), 2)
+            U = _covered(S, stand, lo, self.colliders) & ~walk
+            comps = [c for c in _components(U, clear) if len(c[0]) >= min_cells]
+            if verbose:
+                print("acces %s, tour %d : %d espace(s) couvert(s) inaccessible(s) (%s cases)" % (
+                    self.ship, rnd, len(comps), ", ".join(str(len(c[0])) for c in comps[:12])))
+            if not comps:
+                break
+            paths = []
+            for comp in comps[:per_round]:
+                path = _best_path(comp, walk, max_run, self._banned, lo)
+                if path is None:
+                    report.append("aucun passage pour un espace de %d cases" % len(comp[0]))
+                    continue
+                path["lo"] = lo.copy()
+                path["size"] = len(comp[0])
+                self._carve(path, S, lo, rnd * 101 + len(paths))
+                paths.append(path)
+            if not paths:
+                break
+            self.collide(**self._collide_args)
+            # les passages encore bouches (une piece trop courte pour etre coupee, un bout de pont epais) : degages
+            for fix in range(3):
+                S, lo = _solid_grid(self.colliders)
+                stand, clear, land = _standables(S)
+                walk = _walk(stand, clear, land, _border_starts(stand), 2)
+                bad = [pa for pa in paths if not _reached(walk, pa, lo)]
+                if not bad:
+                    break
+                for pa in bad:
+                    self._clear_path(pa, clear, lo, rnd * 31 + fix)
+                self.collide(**self._collide_args)
+            failed = [pa for pa in paths if not _reached(walk, pa, lo)]
+            if failed:
+                for pa in failed:
+                    self._banned.append((pa["start"], pa["end"], pa["lo"].copy()))
+                    gone = set(pa.get("ramps", []))
+                    self._ramps = [r for k, r in enumerate(self._ramps) if k not in gone]
+                    for other in paths:
+                        if other is not pa and other.get("ramps"):
+                            other["ramps"] = [k - sum(1 for j in gone if j < k) for k in other["ramps"]]
+                    if "group" in pa:
+                        for e in self.groups[pa["group"]]["elems"]:
+                            self._kill(e)
+                self.collide(**self._collide_args)
+            good.extend(pa for pa in paths if pa not in failed)
+        # le bilan final
+        S, lo = _solid_grid(self.colliders)
+        stand, clear, land = _standables(S)
+        walk = _walk(stand, clear, land, _border_starts(stand), 2)
+        cov = _covered(S, stand, lo, self.colliders)
+        n, nw = int(cov.sum()), int((cov & walk).sum())
+        left = [len(c[0]) for c in _components(cov & ~walk, clear) if len(c[0]) >= min_cells]
+        self.access = dict(covered=n, walkable=nw, closed=left, ramps=len(self._ramps), notes=report)
+        if verbose:
+            print("acces %s : %d cases couvertes, %d atteignables a pied (%.0f%%), espaces fermes restants : %s" % (
+                self.ship, n, nw, 100.0 * nw / max(1, n), left or "aucun"))
+        # les points du test en jeu : dans le plus grand espace ouvert, une case qu'un joueur atteint en marchant tout droit
+        # (marche continue) depuis une case atteignable a 1..6 blocs selon x ou z
+        found = False
+        for path in sorted(good, key=lambda pa: -pa["size"]):
+            glo = path["lo"]
+            (cx, cy, cz) = path["end"]
+            cx, cy, cz = cx + glo[0] - lo[0], cy + glo[1] - lo[1], cz + glo[2] - lo[2]
+            b = ((cx + 1.5 + lo[0]) / 4, (cy + lo[1]) / 4, (cz + 1.5 + lo[2]) / 4)
+            tries = [path["start"]] if path["start"] else []
+            tries = [(t[0] + glo[0] - lo[0], t[1] + glo[1] - lo[1], t[2] + glo[2] - lo[2]) for t in tries]
+            for L in range(4, 25):
+                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    px, pz = cx + dx * L, cz + dz * L
+                    if not (0 <= px < walk.shape[0] and 0 <= pz < walk.shape[2]):
+                        continue
+                    ys = np.nonzero(walk[px, max(0, cy - 8):cy + 9, pz])[0]
+                    tries.extend((px, int(y) + max(0, cy - 8), pz) for y in ys)
+            # d'abord les departs a ciel ouvert (dehors), puis les autres
+            tries.sort(key=lambda t: bool(cov[t[0], t[1], t[2]]))
+            for (rx, ry, rz) in tries:
+                a = ((rx + 1.5 + lo[0]) / 4, (ry + lo[1]) / 4, (rz + 1.5 + lo[2]) / 4)
+                done, length, y = _straight_walk(S, lo, a, b)
+                if length >= 1.5 and done >= length - 0.06 and abs(y - b[1]) < 0.3:
+                    self.spot("acces_dep", a)
+                    self.spot("acces_arr", b)
+                    found = True
+                    break
+            if found:
+                break
+        return self.access
+
+    def _clear_path(self, path, clear, lo, seed):
+        """Degage un passage encore bouche : les pieces de structure qui coupent le corps du joueur (au-dessus de la marche)
+        sont retirees si elles sont courtes (< 4 blocs), coupees (hole) sinon."""
+        args = self._collide_args
+        obbs = None
+        glo = path["lo"]
+        for i, (c, h) in enumerate(path["cells"]):
+            x, y, z = c[0] + glo[0] - lo[0], h + glo[1] - lo[1], c[1] + glo[2] - lo[2]
+            if not (0 <= x < clear.shape[0] and 0 <= z < clear.shape[2]):
+                continue
+            if clear[x, y:y + 3, z].any():
+                continue
+            blo = np.array([(c[0] + glo[0]) / 4 + 0.01, (h + glo[1]) / 4 + 0.3, (c[1] + glo[2]) / 4 + 0.01])
+            bhi = np.array([(c[0] + 3 + glo[0]) / 4 - 0.01, (h + 8 + glo[1]) / 4 - 0.01, (c[1] + 3 + glo[2]) / 4 - 0.01])
+            if obbs is None:
+                obbs = self._obbs()
+            for o in obbs:
+                if o[0].alive and _obb_hits(o, blo, bhi):
+                    self._window(o[0], blo - 0.08, bhi + 0.08)
+            obbs = None
+
+    def _window(self, e, blo, bhi):
+        """Decoupe dans l'element e une fenetre (trappe) a l'endroit de la boite alignee du monde [blo, bhi] : e est remplace
+        par les morceaux autour (uv recalculees, un jour de 1/20 de pixel entre eux), sur ses deux plus grands axes."""
+        R, t = self.eff(e)
+        cs = np.array([[x, y, z] for x in (blo[0], bhi[0]) for y in (blo[1], bhi[1]) for z in (blo[2], bhi[2])])
+        loc = np.array([R.T @ (to_bb(self.model_of_world(c)) - t) for c in cs])
+        w0, w1 = np.maximum(loc.min(0), e.lo), np.minimum(loc.max(0), e.hi)
+        if np.any(w1 <= w0):
+            return
+        order = np.argsort(-(e.hi - e.lo))
+        a, b = int(order[0]), int(order[1])
+        gap = 0.05
+        boxes = []
+        lo, hi = e.lo.copy(), e.hi.copy()
+        l1 = lo.copy(); h1 = hi.copy(); h1[a] = w0[a] - gap; boxes.append((l1, h1))
+        l2 = lo.copy(); h2 = hi.copy(); l2[a] = w1[a] + gap; boxes.append((l2, h2))
+        l3 = lo.copy(); h3 = hi.copy(); l3[a], h3[a] = w0[a], w1[a]; h3[b] = w0[b] - gap; boxes.append((l3, h3))
+        l4 = lo.copy(); h4 = hi.copy(); l4[a], h4[a] = w0[a], w1[a]; l4[b] = w1[b] + gap; boxes.append((l4, h4))
+        self._kill(e)
+        for l, h in boxes:
+            if np.all(h - l >= MIN_DIM * 16 * 1.05):
+                self._clone(e, l, h)
+
+    def _obbs(self):
+        """Les boites orientees (monde) des elements de structure comptes par collide()."""
+        args = self._collide_args
+        Rp = self.posed.R()
+        out = []
+        for e in self.select(bones=args["include"], exclude=args["exclude"]):
+            R, t = self.eff(e)
+            c = to_model(R @ ((e.lo + e.hi) / 2) + t)
+            axes = [D @ R[:, i] for i in range(3)]
+            hs = e.size() / 2 * PX
+            out.append((e, self.posed.apply(c), np.stack([Rp @ a for a in axes], 1), np.maximum(hs, args["step"] * args["thicken"])))
+        return out
+
+    def _carve(self, path, S, lo, seed):
+        """Ouvre le passage `path` (cases de la grille des collisions, quarts de bloc) : coupe la structure la ou le corps du
+        joueur la touche, pose une rampe de planches s'il faut monter ou descendre."""
+        args = self._collide_args
+        cells = path["cells"]
+        dx, dz = path["dir"]
+        X, Y, Z = S.shape
+
+        def world(c, h):
+            return np.array([(c[0] + 1.5 + lo[0]) / 4, (h + lo[1]) / 4, (c[1] + 1.5 + lo[2]) / 4])
+
+        # 1) couper : partout ou le corps (3 x 3 x 8 cases, et une marge d'une case) touche une boite
+        for i, (c, h) in enumerate(cells):
+            x0, z0 = max(0, c[0] - 1), max(0, c[1] - 1)
+            body = S[x0:c[0] + 4, h:min(Y, h + 9), z0:c[1] + 4]
+            if body.any() or i % 4 == 0 and _near_solid(S, c, h):
+                w = world(c, h) + np.array([0, 1.32, 0])   # le bas de la breche au ras du plancher : le plancher reste
+                self.hole(self.model_of_world(w), (1.0, 1.25, 1.0), bones=args["include"], exclude=args["exclude"], jag=0.15,
+                          seed=seed * 7 + i, min_piece=0.25)
+        # 2) la rampe : des marches de collision sous le chemin la ou il passe au-dessus du plancher existant (pente, ou
+        # trou du plancher sur un passage a plat), et des planches posees dessus
+        perp = np.array([dz, 0, dx], float) if dx == 0 else np.array([0, 0, 1.0])
+        sup = []
+        path["ramps"] = []
+        for i, (c, h) in enumerate(cells):
+            f = 0
+            col = S[c[0] + 1:c[0] + 3, :h, c[1] + 1:c[1] + 3].any(axis=(0, 2))
+            if col.any():
+                f = int(np.nonzero(col)[0].max()) + 1
+            if h <= f:
+                continue
+            sup.append(i)
+            ax0 = c[0] + 1 if dx else c[0] - 0.5
+            ax1 = c[0] + 2 if dx else c[0] + 3.5
+            az0 = c[1] + 1 if dz else c[1] - 0.5
+            az1 = c[1] + 2 if dz else c[1] + 3.5
+            bot = max(f, h - 2)
+            self._ramps.append(((ax0 + lo[0]) / 4, (bot + lo[1]) / 4, (az0 + lo[2]) / 4, (ax1 + lo[0]) / 4, (h + lo[1]) / 4, (az1 + lo[2]) / 4))
+        path["ramps"] = list(range(len(self._ramps) - len(sup), len(self._ramps)))
+        if not sup:
+            return
+        g = self.group(self.numbered("wk_rampe"))
+        path["group"] = g
+        i0, i1 = max(0, sup[0] - 1), min(len(cells) - 1, sup[-1] + 1)
+        cells = cells[i0:i1 + 1]
+        # planches visibles : trois planches inclinees du depart a l'arrivee, deux traverses
+        a = world(cells[0][0], cells[0][1])
+        b = world(cells[-1][0], cells[-1][1])
+        along = b - a
+        L = float(np.linalg.norm(along))
+        u = along / L
+        nrm = np.cross(u, perp)
+        if nrm[1] < 0:
+            nrm = -nrm
+        side = np.cross(nrm, u)
+        Rt = self.posed.R().T
+        F = np.stack([Rt @ side, Rt @ nrm, Rt @ u], 1)
+        rng = np.random.default_rng((self.seed + 4099 * (seed + 1)) & 0xFFFFFFFF)
+        for k, off in enumerate((-0.33, 0.0, 0.33)):
+            ln = L + 0.35 - 0.3 * rng.random()
+            mid = (a + b) / 2 + side * (off + 0.02 * (rng.random() - 0.5)) - nrm * (0.06 + 0.004 * k) + u * (0.1 * (rng.random() - 0.5))
+            self.add_box(g, self.model_of_world(mid), (0.27 - 0.01 * k, 0.1, ln), frame=F, mat="wood_old" if k != 1 else "wood_dark",
+                         name="planche_rampe")
+        for t in (0.12, 0.88):
+            mid = a + along * t - nrm * 0.17
+            self.add_box(g, self.model_of_world(mid), (1.05, 0.12, 0.16), frame=F, mat="wood_dark", name="traverse_rampe")
+
 
     # ------------------------------------------------------------ export
     def patch(self):
@@ -1991,3 +2225,250 @@ if __name__ == "__main__":
         print(WT.fixture(os.path.join(ROOT, "src/test/resources/wreck_texture_fixture.json")))
     else:
         print(__doc__)
+
+
+# ------------------------------------------------------------ simulation de marche (acces aux cales)
+FOOT, HEAD = 3, 8   # le joueur (0.6 x 1.8) en quarts de bloc : 3 x 3 cases, 8 de haut (2.0 : un plafond a 1.75 l'arrete)
+
+
+def _solid_grid(colliders, margin=14):
+    q = np.array(colliders, dtype=np.int64).reshape(-1, 6)
+    lo = np.array([q[:, 0].min() - margin, 0, q[:, 2].min() - margin])
+    hi = np.array([q[:, 3].max() + margin, q[:, 4].max() + HEAD + 6, q[:, 5].max() + margin])
+    sh = hi - lo
+    S = np.zeros(sh, dtype=bool)
+    for b in q:
+        a = np.maximum(b[:3] - lo, 0)
+        c = np.minimum(b[3:] - lo, sh)
+        if (c > a).all():
+            S[a[0]:c[0], a[1]:c[1], a[2]:c[2]] = True
+    return S, lo
+
+
+def _footprint(S):
+    X, Y, Z = S.shape
+    occ = np.zeros((X - FOOT + 1, Y, Z - FOOT + 1), dtype=bool)
+    for dx in range(FOOT):
+        for dz in range(FOOT):
+            occ |= S[dx:X - FOOT + 1 + dx, :, dz:Z - FOOT + 1 + dz]
+    return occ
+
+
+def _standables(S):
+    """stand : le joueur tient debout (corps libre, appui dessous ou le sol) ; clear : le corps tient ; land : ou l'on
+    retombe en tombant depuis cette hauteur (-1 : nulle part)."""
+    occ = _footprint(S)
+    Y = occ.shape[1]
+    clear = np.ones_like(occ)
+    for dy in range(HEAD):
+        if dy >= Y:
+            break
+        sh = np.zeros_like(occ)
+        sh[:, :Y - dy, :] = occ[:, dy:, :]
+        clear &= ~sh
+    sup = np.zeros_like(occ)
+    sup[:, 1:, :] = occ[:, :-1, :]
+    sup[:, 0, :] = True
+    stand = clear & sup
+    land = np.full(occ.shape, -1, dtype=np.int32)
+    land[:, 0, :] = np.where(stand[:, 0, :], 0, -1)
+    for y in range(1, Y):
+        land[:, y, :] = np.where(stand[:, y, :], y, np.where(clear[:, y, :], land[:, y - 1, :], -1))
+    return stand, clear, land
+
+
+def _border_starts(stand):
+    X, Y, Z = stand.shape
+    xs = np.concatenate([np.arange(X), np.arange(X), np.zeros(Z, int), np.full(Z, X - 1)])
+    zs = np.concatenate([np.zeros(X, int), np.full(X, Z - 1), np.arange(Z), np.arange(Z)])
+    return xs, np.zeros_like(xs), zs
+
+
+def _walk(stand, clear, land, starts, up, within=None):
+    """Les cases atteignables a pied (monte de `up` quarts de bloc au plus, tombe librement) depuis `starts`."""
+    X, Y, Z = stand.shape
+    seen = np.zeros(stand.shape, dtype=bool)
+    fx, fy, fz = (np.asarray(a, dtype=np.int64) for a in starts)
+    ok = stand[fx, fy, fz] if within is None else within[fx, fy, fz]
+    fx, fy, fz = fx[ok], fy[ok], fz[ok]
+    seen[fx, fy, fz] = True
+    while fx.size:
+        ax, ay, az = [], [], []
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = fx + dx, fz + dz
+            m = (nx >= 0) & (nx < X) & (nz >= 0) & (nz < Z)
+            x, y, z, nx, nz = fx[m], fy[m], fz[m], nx[m], nz[m]
+            free = clear[nx, y, nz]
+            ly = land[nx[free], y[free], nz[free]]
+            k = ly >= 0
+            ax.append(nx[free][k]); ay.append(ly[k]); az.append(nz[free][k])
+            bx, by, bz, bnx, bnz = x[~free], y[~free], z[~free], nx[~free], nz[~free]
+            done = np.zeros(bx.size, dtype=bool)
+            for dy in range(1, up + 1):
+                yy = np.minimum(by + dy, Y - 1)
+                v = ~done & (by + dy < Y) & clear[bx, yy, bz] & stand[bnx, yy, bnz]
+                ax.append(bnx[v]); ay.append(yy[v]); az.append(bnz[v])
+                done |= v
+        nx, ny, nz = np.concatenate(ax), np.concatenate(ay), np.concatenate(az)
+        keep = ~seen[nx, ny, nz]
+        if within is not None:
+            keep &= within[nx, ny, nz]
+        nx, ny, nz = nx[keep], ny[keep], nz[keep]
+        if nx.size:
+            key = np.unique((nx * Y + ny) * Z + nz)
+            nz = key % Z
+            ny = (key // Z) % Y
+            nx = key // (Z * Y)
+            seen[nx, ny, nz] = True
+        fx, fy, fz = nx, ny, nz
+    return seen
+
+
+def _covered(S, stand, lo, colliders):
+    """Les cases debout sous un plafond (une boite moins de 4 blocs au-dessus de la tete), dans l'emprise de l'epave."""
+    occ = _footprint(S)
+    Y = occ.shape[1]
+    above = np.zeros_like(occ)
+    for dy in range(HEAD, HEAD + 16):
+        if dy >= Y:
+            break
+        sh = np.zeros_like(occ)
+        sh[:, :Y - dy, :] = occ[:, dy:, :]
+        above |= sh
+    cov = stand & above
+    q = np.array(colliders, dtype=np.int64).reshape(-1, 6)
+    x0, z0 = q[:, 0].min() - lo[0], q[:, 2].min() - lo[2]
+    x1, z1 = q[:, 3].max() - lo[0], q[:, 5].max() - lo[2]
+    cov[:max(0, x0)] = False
+    cov[:, :, :max(0, z0)] = False
+    cov[max(0, x1 - FOOT + 1):] = False
+    cov[:, :, max(0, z1 - FOOT + 1):] = False
+    return cov
+
+
+def _components(U, clear):
+    """Les espaces (composantes reliees a pied, dans les deux sens) de U, du plus grand au plus petit."""
+    out = []
+    left = U.copy()
+    landU = np.full(U.shape, -1, dtype=np.int32)
+    Y = U.shape[1]
+    landU[:, 0, :] = np.where(U[:, 0, :], 0, -1)
+    for y in range(1, Y):
+        landU[:, y, :] = np.where(U[:, y, :], y, np.where(clear[:, y, :], landU[:, y - 1, :], -1))
+    while left.any():
+        i = np.flatnonzero(left)[0]
+        x, y, z = np.unravel_index(i, U.shape)
+        r = _walk(left, clear, landU, ([x], [y], [z]), 2, within=left)
+        left &= ~r
+        out.append(np.nonzero(r))
+    out.sort(key=lambda c: -len(c[0]))
+    return out
+
+
+def _best_path(comp, walk, max_run, banned=(), lo=None):
+    """Le plus court passage droit (selon x ou z) d'une case atteignable a une case de l'espace : pente <= 1 (une marche
+    de 1/4 de bloc par 1/4 de bloc), au moins 2 blocs de long s'il faut monter ou descendre."""
+    X, Y, Z = walk.shape
+    cx, cy, cz = (np.asarray(a) for a in comp)
+    if cx.size > 2500:
+        sel = np.linspace(0, cx.size - 1, 2500).astype(int)
+        cx, cy, cz = cx[sel], cy[sel], cz[sel]
+    Ys = np.arange(Y)
+    best = None
+    for L in range(3, max_run + 1):
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            px, pz = cx + dx * L, cz + dz * L
+            m = (px >= 0) & (px < X) & (pz >= 0) & (pz < Z)
+            if not m.any():
+                continue
+            col = walk[px[m], :, pz[m]]                      # (n, Y)
+            dy = np.abs(Ys[None, :] - cy[m][:, None])
+            ok = col & (dy <= max(0, L - 2))
+            if not ok.any():
+                continue
+            cost = np.where(ok, L + 0.6 * dy, 1e9)
+            for bs, be, blo in banned:
+                # un passage deja essaye sans succes (meme depart et meme arrivee a un blocs pres) : exclu
+                sx, sz = bs[0] + blo[0] - lo[0], bs[2] + blo[2] - lo[2]
+                ex, ez = be[0] + blo[0] - lo[0], be[2] + blo[2] - lo[2]
+                near = (np.abs(px[m] - sx) <= 4) & (np.abs(pz[m] - sz) <= 4) & (np.abs(cx[m] - ex) <= 4) & (np.abs(cz[m] - ez) <= 4)
+                cost[near] = 1e9
+            if cost.min() >= 1e9:
+                continue
+            j = np.unravel_index(int(np.argmin(cost)), cost.shape)
+            c = float(cost[j])
+            if best is None or c < best[0]:
+                k = np.nonzero(m)[0][j[0]]
+                best = (c, (int(px[k]), int(j[1]), int(pz[k])), (int(cx[k]), int(cy[k]), int(cz[k])), (-dx, -dz), L)
+        if best is not None and best[0] <= L:
+            break
+    if best is None:
+        return None
+    _, start, end, d, L = best
+    cells = []
+    for i in range(L + 1):
+        h = int(round(start[1] + (end[1] - start[1]) * i / L))
+        cells.append(((start[0] + d[0] * i, start[2] + d[1] * i), h))
+    return dict(start=start, end=end, dir=d, cells=cells)
+
+
+def _near_solid(S, c, h):
+    X, Y, Z = S.shape
+    return S[max(0, c[0] - 2):c[0] + 5, h:min(Y, h + 9), max(0, c[1] - 2):c[1] + 5].any()
+
+
+def _reached(walk, path, lo):
+    """L'arrivee du passage est-elle atteignable a pied (a une demi-marche pres) ?"""
+    (cx, cy, cz), glo = path["end"], path["lo"]
+    x, y, z = cx + glo[0] - lo[0], cy + glo[1] - lo[1], cz + glo[2] - lo[2]
+    if not (0 <= x < walk.shape[0] and 0 <= z < walk.shape[2]):
+        return False
+    return bool(walk[x, max(0, y - 2):y + 3, z].any())
+
+
+def _obb_hits(o, blo, bhi):
+    """Une boite orientee (element, centre, axes, demi-tailles) coupe-t-elle la boite alignee [blo, bhi] ? (axes separateurs
+    des deux boites : prudent, peut dire oui a tort pres d'une arete)"""
+    _, wc, wa, hs = o
+    bc, bh = (blo + bhi) / 2, (bhi - blo) / 2
+    d = wc - bc
+    if np.any(np.abs(d) > np.abs(wa) @ hs + bh):
+        return False
+    for i in range(3):
+        a = wa[:, i]
+        if abs(d @ a) > hs[i] + np.abs(a) @ bh:
+            return False
+    return True
+
+
+def _straight_walk(S, lo, a, b, drop=0.65):
+    """Un joueur (0.6 x 1.8, marche de 0.6, chute libre) lache au-dessus du point a et qui marche tout droit vers b, par pas
+    de 0.05 bloc sur la grille des collisions : (chemin parcouru, longueur, hauteur des pieds a l'arret)."""
+    X, Y, Z = S.shape
+
+    def cols(x, z):
+        return (max(0, int(np.floor((x - 0.3) * 4)) - lo[0]), min(X, int(np.ceil((x + 0.3) * 4)) - lo[0]),
+                max(0, int(np.floor((z - 0.3) * 4)) - lo[2]), min(Z, int(np.ceil((z + 0.3) * 4)) - lo[2]))
+
+    def top_below(x, z, y):
+        i0, i1, k0, k1 = cols(x, z)
+        nz = np.nonzero(S[i0:i1, :max(0, int(np.floor(y * 4 + 1e-6))), k0:k1].any(axis=(0, 2)))[0]
+        return (nz.max() + 1) / 4 if nz.size else 0.0
+
+    def body_free(x, z, y):
+        i0, i1, k0, k1 = cols(x, z)
+        return not S[i0:i1, max(0, int(np.floor(y * 4 + 1e-6))):min(Y, int(np.ceil((y + 1.8) * 4 - 1e-6))), k0:k1].any()
+
+    x, z = a[0], a[2]
+    y = top_below(x, z, a[1] + drop)
+    L = float(np.hypot(b[0] - a[0], b[2] - a[2]))
+    ux, uz = (b[0] - a[0]) / L, (b[2] - a[2]) / L
+    done = 0.0
+    while done < L:
+        nx, nz = x + ux * 0.05, z + uz * 0.05
+        ny = top_below(nx, nz, y + 0.6)
+        if not body_free(nx, nz, ny):
+            break
+        x, z, y = nx, nz, ny
+        done += 0.05
+    return done, L, y

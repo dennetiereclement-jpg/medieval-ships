@@ -34,7 +34,7 @@ def spots(wk):             # points nommés : au moins "pont_a", "pont_b" (deux 
                            # et, si l'épave a une cale accessible, "trou_dehors" et "cale"
 def main():
     wk = W.Wreck("<id>")
-    damage(wk); details(wk); collide(wk); spots(wk)
+    damage(wk); details(wk); collide(wk); wk.open_holds(); spots(wk)
     wk.finish()            # écrit tout, imprime l'AUDIT (doit finir à 0 défaut) et la planche de comparaison
 ```
 
@@ -119,6 +119,17 @@ un grand navire dépasse 20 000 boîtes) et visez moins de 6 000 boîtes ; pour 
 Dirigeable de cristal) `step=0.5` divise le nombre de boîtes (marches d'un demi-bloc : encore montables). `wk.spot_floor(nom, point_modèle)` pose un point
 nommé sur le plancher sous ce point, `wk.spot_ground(nom, point_modèle)` au sol ; `wk.solid_at(w)` / `wk.floor_below(x, z)`
 interrogent les boîtes.
+
+**Accès aux cales (`wk.open_holds()`, 1.38.1)**, appelé juste après `collide(wk)` (avant `spots(wk)`) : une simulation de
+marche sur les boîtes (joueur 0,6 × 1,8 au quart de bloc, marches de 0,5 au plus, sans saut, départ au sol autour de
+l'épave) trouve les espaces couverts (un plafond à moins de 4 blocs au-dessus de la tête) inaccessibles de plus de 2 blocs²
+et ouvre pour chacun le plus court passage droit (selon x ou z, pente ≤ 45°) depuis une case atteignable : `hole()` le long
+du passage (le bas de la brèche au ras du plancher, qui reste), une trappe (`_window`) dans les pièces trop larges pour
+être coupées, et, s'il faut monter, descendre ou franchir un vide, des marches de collision d'un quart de bloc (gardées
+dans `wk._ramps`, ajoutées à chaque `collide()`) sous trois planches inclinées (os `wk_rampe_<n>`). Un passage qui
+n'aboutit pas est défait (rampe retirée) et exclu ; on recommence (12 tours au plus). Le bilan est dans `wk.access`
+(cases couvertes, atteignables, espaces restés fermés) et les points `acces_dep` / `acces_arr` (la plus grande brèche)
+sont écrits pour le test en jeu.
 
 ### Audit (`finish`)
 

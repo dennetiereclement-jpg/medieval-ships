@@ -646,7 +646,7 @@ public final class WreckGameTest {
 		tp(server, GEN_X + GEN_STEP / 2.0, Y + 20, Z + 24, 180, 40);
 		context.waitTicks(30);
 		platform(context, server, GEN_X - 32, Z - 102, GEN_X + GEN_STEP + 32, Z + 12, 40);
-		int index = 0, placedShips = 0, walked = 0;
+		int index = 0, placedShips = 0, walked = 0, holds = 0, entered = 0;
 		for (WreckTypes.Ship s : ships) {
 			TentType classic = WreckTypes.get(s.id(), WreckTypes.Variant.CLASSIQUE);
 			// another variant for each ship, in turn: sunken, jungle, cursed
@@ -720,13 +720,38 @@ public final class WreckGameTest {
 						pa[1], lowest, moved, dist));
 				walked += stands && stays ? 1 : 0;
 			}
+			// the hold (1.38.1): a survival player walks from acces_dep (reached from the ground) along the opened breach and
+			// its ramp of planks to acces_arr, inside the hold that was closed, without jumping
+			double[] ha = spot(classic, "acces_dep", a, TentType.SOUTH), hb = spot(classic, "acces_arr", a, TentType.SOUTH);
+			if (ha != null && hb != null) {
+				holds++;
+				server.runCommand("gamemode survival @a");
+				float yaw = (float) Math.toDegrees(Math.atan2(-(hb[0] - ha[0]), hb[2] - ha[2]));
+				tp(server, ha[0], ha[1] + 0.65, ha[2], yaw, 10);
+				context.waitTicks(20);
+				double[] p0 = clientPos(context);
+				double dist = Math.hypot(hb[0] - ha[0], hb[2] - ha[2]);
+				int ticks = (int) Math.ceil(dist / 0.216) + 6;
+				context.getInput().holdKeyFor(o -> o.forwardKey, ticks);
+				context.waitTicks(8);
+				double[] p1 = clientPos(context);
+				double ux = (hb[0] - ha[0]) / dist, uz = (hb[2] - ha[2]) / dist;
+				double along = (p1[0] - ha[0]) * ux + (p1[2] - ha[2]) * uz;
+				boolean in = along >= dist * 0.8 && Math.abs(p1[1] - hb[1]) < 0.8;
+				log.accept(String.format(Locale.ROOT, "epaves [%s] hold walk: from (%.2f %.2f %.2f) towards (%.2f %.2f %.2f): at (%.2f %.2f %.2f), %.2f of %.2f along",
+						s.id(), ha[0], ha[1], ha[2], hb[0], hb[1], hb[2], p1[0], p1[1], p1[2], along, dist));
+				check.accept(in, String.format(Locale.ROOT, "epaves [%s]: a survival player walks into the opened hold without jumping (%.2f of %.2f, y %.2f, hold floor %.2f)",
+						s.id(), along, dist, p1[1], hb[1]));
+				entered += in ? 1 : 0;
+			}
 			server.runCommand("gamemode creative @a");
 			server.runCommand("epave remove " + pos(a));
 			server.runCommand("tent remove " + pos(b));
 			context.waitTicks(5);
 			check.accept(nothingLeft(server, classic, a) && nothingLeft(server, other, b), "epaves [" + s.id() + "]: removed, nothing left");
 		}
-		log.accept("epaves: every generated ship: " + placedShips + " placed, " + walked + " walked on, of " + ships.size());
+		log.accept("epaves: every generated ship: " + placedShips + " placed, " + walked + " walked on, of " + ships.size() + "; " + entered
+				+ " entered by the opened hold, of " + holds);
 		server.runCommand("gamemode spectator @a");
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", GEN_X - 34, Z - 104, GEN_X + GEN_STEP + 34, Z + 14));
 	}
