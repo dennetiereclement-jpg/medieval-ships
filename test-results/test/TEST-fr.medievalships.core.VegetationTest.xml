@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.VegetationTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:10:19.046Z" hostname="runnervm3lb7s" time="0.346">
+  <properties/>
+  <testcase name="soilResources()" classname="fr.medievalships.core.VegetationTest" time="0.004"/>
+  <testcase name="settingsReadFromTheConfig()" classname="fr.medievalships.core.VegetationTest" time="0.002"/>
+  <testcase name="settingsDefaultsAndClamps()" classname="fr.medievalships.core.VegetationTest" time="0.0"/>
+  <testcase name="fortyFourIds()" classname="fr.medievalships.core.VegetationTest" time="0.001"/>
+  <testcase name="tags()" classname="fr.medievalships.core.VegetationTest" time="0.001"/>
+  <testcase name="formsAndBehaviour()" classname="fr.medievalships.core.VegetationTest" time="0.0"/>
+  <testcase name="plantResources()" classname="fr.medievalships.core.VegetationTest" time="0.333"/>
+  <testcase name="namesInBothLanguages()" classname="fr.medievalships.core.VegetationTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

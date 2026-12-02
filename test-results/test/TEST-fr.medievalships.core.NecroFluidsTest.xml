@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.NecroFluidsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:31.759Z" hostname="runnervm3lb7s" time="0.029">
+  <properties/>
+  <testcase name="theSampleConfigHasTheDefaults()" classname="fr.medievalships.core.NecroFluidsTest" time="0.005"/>
+  <testcase name="ownTagNotWater()" classname="fr.medievalships.core.NecroFluidsTest" time="0.001"/>
+  <testcase name="normalisesIds()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <testcase name="animatedTexturesOfTheirOwn()" classname="fr.medievalships.core.NecroFluidsTest" time="0.009"/>
+  <testcase name="walkingIsBraked()" classname="fr.medievalships.core.NecroFluidsTest" time="0.003"/>
+  <testcase name="readsTheFileOverTheDefaults()" classname="fr.medievalships.core.NecroFluidsTest" time="0.002"/>
+  <testcase name="climbsOutFloatsItemsAndFollowsTheFlow()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <testcase name="writesEveryKeyAndReadsItBack()" classname="fr.medievalships.core.NecroFluidsTest" time="0.002"/>
+  <testcase name="clampsTheValues()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <testcase name="slowerThanWaterAndOnlyTheEssenceGlows()" classname="fr.medievalships.core.NecroFluidsTest" time="0.001"/>
+  <testcase name="defaults()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <testcase name="sinksSlowlyAndSwimsUp()" classname="fr.medievalships.core.NecroFluidsTest" time="0.003"/>
+  <testcase name="soundsAndTranslations()" classname="fr.medievalships.core.NecroFluidsTest" time="0.002"/>
+  <testcase name="whoIsAffectedAndWhen()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <testcase name="switchesSentToTheClients()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <testcase name="idsOfTheThreeLiquids()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <testcase name="submersion()" classname="fr.medievalships.core.NecroFluidsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

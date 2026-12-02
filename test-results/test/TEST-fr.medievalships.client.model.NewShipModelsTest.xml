@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.NewShipModelsTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:09.438Z" hostname="runnervm3lb7s" time="7.182">
+  <properties/>
+  <testcase name="bonesAndAnimations()" classname="fr.medievalships.client.model.NewShipModelsTest" time="2.304"/>
+  <testcase name="matchesPythonReference()" classname="fr.medievalships.client.model.NewShipModelsTest" time="4.877"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

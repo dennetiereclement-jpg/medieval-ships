@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.MerchantModelsM4Test" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:31.225Z" hostname="runnervm3lb7s" time="0.032">
+  <properties/>
+  <testcase name="modelsLoadLightWithDetailAndGlow()" classname="fr.medievalships.core.MerchantModelsM4Test" time="0.029"/>
+  <testcase name="jsonHasExtentCollidersAndDecor()" classname="fr.medievalships.core.MerchantModelsM4Test" time="0.003"/>
+  <testcase name="merchantSpotIsFree()" classname="fr.medievalships.core.MerchantModelsM4Test" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

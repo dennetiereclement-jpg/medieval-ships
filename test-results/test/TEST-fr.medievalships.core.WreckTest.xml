@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.WreckTest" tests="10" skipped="0" failures="1" errors="0" timestamp="2026-12-02T08:10:20.515Z" hostname="runnervm3lb7s" time="3.593">
+  <properties/>
+  <testcase name="descriptorsOfTheGeneratedShips()" classname="fr.medievalships.core.WreckTest" time="0.348"/>
+  <testcase name="registryFilesAndNames()" classname="fr.medievalships.core.WreckTest" time="0.008"/>
+  <testcase name="idsFromTheFixedList()" classname="fr.medievalships.core.WreckTest" time="0.01"/>
+  <testcase name="everyShipOfTheModHasItsWrecks()" classname="fr.medievalships.core.WreckTest" time="0.005"/>
+  <testcase name="pilotsAreGenerated()" classname="fr.medievalships.core.WreckTest" time="0.0"/>
+  <testcase name="texturesComputedLikeThePythonTools()" classname="fr.medievalships.core.WreckTest" time="0.16"/>
+  <testcase name="poseLikeTheRenderer()" classname="fr.medievalships.core.WreckTest" time="0.001"/>
+  <testcase name="settingsClamped()" classname="fr.medievalships.core.WreckTest" time="0.001"/>
+  <testcase name="patchesFitTheShipsAndLoad()" classname="fr.medievalships.core.WreckTest" time="3.054">
+    <failure message="com.google.gson.JsonParseException: Failed parsing JSON source: JsonReader at line 1 column 11796340 path $.elements[19421].faces.west.uv[1] to Json" type="com.google.gson.JsonParseException">com.google.gson.JsonParseException: Failed parsing JSON source: JsonReader at line 1 column 11796340 path $.elements[19421].faces.west.uv[1] to Json
+	at com.google.gson.JsonParser.parseReader(JsonParser.java:146)
+	at com.google.gson.JsonParser.parseReader(JsonParser.java:110)
+	at com.google.gson.JsonParser.parseString(JsonParser.java:92)
+	at fr.medievalships.core.WreckTest.patchesFitTheShipsAndLoad(WreckTest.java:350)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+Caused by: java.lang.OutOfMemoryError: Java heap space
+	at java.base/java.util.ArrayList.grow(ArrayList.java:239)
+	at java.base/java.util.ArrayList.grow(ArrayList.java:244)
+	at java.base/java.util.ArrayList.add(ArrayList.java:483)
+	at java.base/java.util.ArrayList.add(ArrayList.java:496)
+	at com.google.gson.JsonArray.add(JsonArray.java:129)
+	at com.google.gson.internal.bind.JsonElementTypeAdapter.read(JsonElementTypeAdapter.java:111)
+	at com.google.gson.internal.bind.JsonElementTypeAdapter.read(JsonElementTypeAdapter.java:35)
+	at com.google.gson.internal.Streams.parse(Streams.java:46)
+	at com.google.gson.JsonParser.parseReader(JsonParser.java:144)
+	at com.google.gson.JsonParser.parseReader(JsonParser.java:110)
+	at com.google.gson.JsonParser.parseString(JsonParser.java:92)
+	at fr.medievalships.core.WreckTest.patchesFitTheShipsAndLoad(WreckTest.java:350)
+	at java.base/java.lang.invoke.LambdaForm$DMH/0x00007a8d98164c00.invokeVirtual(LambdaForm$DMH)
+	at java.base/java.lang.invoke.LambdaForm$MH/0x00007a8d9821ac00.invoke(LambdaForm$MH)
+	at java.base/java.lang.invoke.Invokers$Holder.invokeExact_MT(Invokers$Holder)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+</failure>
+  </testcase>
+  <testcase name="variantBones()" classname="fr.medievalships.core.WreckTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

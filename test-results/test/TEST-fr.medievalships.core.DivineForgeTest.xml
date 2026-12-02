@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.DivineForgeTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:24.341Z" hostname="runnervm3lb7s" time="0.036">
+  <properties/>
+  <testcase name="activityRestoredAfterARestart()" classname="fr.medievalships.core.DivineForgeTest" time="0.001"/>
+  <testcase name="modelsFollowTheBoneContract()" classname="fr.medievalships.core.DivineForgeTest" time="0.023"/>
+  <testcase name="activityStateMachine()" classname="fr.medievalships.core.DivineForgeTest" time="0.001"/>
+  <testcase name="aWorkshopOfItsOwnAmongTheProps()" classname="fr.medievalships.core.DivineForgeTest" time="0.001"/>
+  <testcase name="flipbookImagesCycle()" classname="fr.medievalships.core.DivineForgeTest" time="0.0"/>
+  <testcase name="missingDescriptorFallsBack()" classname="fr.medievalships.core.DivineForgeTest" time="0.0"/>
+  <testcase name="descriptorWithinTheAgreedEnvelope()" classname="fr.medievalships.core.DivineForgeTest" time="0.002"/>
+  <testcase name="gearsTurnSlowlyAtRestFasterWhileActive()" classname="fr.medievalships.core.DivineForgeTest" time="0.0"/>
+  <testcase name="theChangeOfPaceIsEasedWithoutAJump()" classname="fr.medievalships.core.DivineForgeTest" time="0.003"/>
+  <testcase name="gearAxisFollowsTheBonesRotation()" classname="fr.medievalships.core.DivineForgeTest" time="0.001"/>
+  <testcase name="effectsPace()" classname="fr.medievalships.core.DivineForgeTest" time="0.001"/>
+  <testcase name="extraModelsParsedForAnyProp()" classname="fr.medievalships.core.DivineForgeTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.TrainingTargetsModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:10:18.928Z" hostname="runnervm3lb7s" time="0.032">
+  <properties/>
+  <testcase name="swordAndShieldAreaHasThreeShieldDummies()" classname="fr.medievalships.core.TrainingTargetsModelTest" time="0.017"/>
+  <testcase name="tatamiBenchHasTwoSeatsAndNoTarget()" classname="fr.medievalships.core.TrainingTargetsModelTest" time="0.008"/>
+  <testcase name="strikeAreaHasThreeStrawDummiesAndThePunchingBag()" classname="fr.medievalships.core.TrainingTargetsModelTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.LeviathanAnimationTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:09.154Z" hostname="runnervm3lb7s" time="0.283">
+  <properties/>
+  <testcase name="sailRopesStayPut()" classname="fr.medievalships.client.model.LeviathanAnimationTest" time="0.022"/>
+  <testcase name="animationsAndBones()" classname="fr.medievalships.client.model.LeviathanAnimationTest" time="0.001"/>
+  <testcase name="engineTurnsWithItsPhaseOnly()" classname="fr.medievalships.client.model.LeviathanAnimationTest" time="0.163"/>
+  <testcase name="onlySmallBonesAreAnimated()" classname="fr.medievalships.client.model.LeviathanAnimationTest" time="0.007"/>
+  <testcase name="finsFollowHelmAndClimb()" classname="fr.medievalships.client.model.LeviathanAnimationTest" time="0.036"/>
+  <testcase name="towerGearsTurnInTheirPlane()" classname="fr.medievalships.client.model.LeviathanAnimationTest" time="0.036"/>
+  <testcase name="windMovesSlightly()" classname="fr.medievalships.client.model.LeviathanAnimationTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.ShipBoatsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:32.881Z" hostname="runnervm3lb7s" time="1.886">
+  <properties/>
+  <testcase name="theClickOnTheDecoBoat()" classname="fr.medievalships.core.ShipBoatsTest" time="0.0"/>
+  <testcase name="theDecoBoatHasABoneOfItsOwnAndThePictureIsUnchanged()" classname="fr.medievalships.core.ShipBoatsTest" time="1.761"/>
+  <testcase name="theRowboatGoesOnTheWaterClearOfTheHullOnThePlayersSide()" classname="fr.medievalships.core.ShipBoatsTest" time="0.116"/>
+  <testcase name="theWarshipsDeckBoxOfItsBoatGoesWithIt()" classname="fr.medievalships.core.ShipBoatsTest" time="0.003"/>
+  <testcase name="theShipsThatCarryABoat()" classname="fr.medievalships.core.ShipBoatsTest" time="0.002"/>
+  <testcase name="theSideOfThePlayer()" classname="fr.medievalships.core.ShipBoatsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

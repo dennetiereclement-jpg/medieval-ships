@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.JunkTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:30.487Z" hostname="runnervm3lb7s" time="0.28">
+  <properties/>
+  <testcase name="rescueAndFalls()" classname="fr.medievalships.core.JunkTest" time="0.0"/>
+  <testcase name="stairsAndLadder()" classname="fr.medievalships.core.JunkTest" time="0.005"/>
+  <testcase name="hullShape()" classname="fr.medievalships.core.JunkTest" time="0.0"/>
+  <testcase name="handlingIsIntermediate()" classname="fr.medievalships.core.JunkTest" time="0.0"/>
+  <testcase name="doorsCloseTheRooms()" classname="fr.medievalships.core.JunkTest" time="0.0"/>
+  <testcase name="roomsConnected()" classname="fr.medievalships.core.JunkTest" time="0.013"/>
+  <testcase name="sternWithinReachOfProbes()" classname="fr.medievalships.core.JunkTest" time="0.229"/>
+  <testcase name="flies()" classname="fr.medievalships.core.JunkTest" time="0.003"/>
+  <testcase name="seats()" classname="fr.medievalships.core.JunkTest" time="0.001"/>
+  <testcase name="gridFile()" classname="fr.medievalships.core.JunkTest" time="0.002"/>
+  <testcase name="dimensions()" classname="fr.medievalships.core.JunkTest" time="0.0"/>
+  <testcase name="matchesModelGenerator()" classname="fr.medievalships.core.JunkTest" time="0.001"/>
+  <testcase name="noWayOut()" classname="fr.medievalships.core.JunkTest" time="0.004"/>
+  <testcase name="noTrapOutside()" classname="fr.medievalships.core.JunkTest" time="0.016"/>
+  <testcase name="decksAndRooms()" classname="fr.medievalships.core.JunkTest" time="0.001"/>
+  <testcase name="skimsTheWater()" classname="fr.medievalships.core.JunkTest" time="0.0"/>
+  <testcase name="probesCoverTheWholeVolume()" classname="fr.medievalships.core.JunkTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

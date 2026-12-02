@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.TrainingTargetTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:10:18.900Z" hostname="runnervm3lb7s" time="0.027">
+  <properties/>
+  <testcase name="restingTargetComputesNothing()" classname="fr.medievalships.core.TrainingTargetTest" time="0.002"/>
+  <testcase name="realAreasTargetsMatchTheirModels()" classname="fr.medievalships.core.TrainingTargetTest" time="0.019"/>
+  <testcase name="dummyTiltsAwayAndSettles()" classname="fr.medievalships.core.TrainingTargetTest" time="0.003"/>
+  <testcase name="shieldAndSwordReact()" classname="fr.medievalships.core.TrainingTargetTest" time="0.001"/>
+  <testcase name="targetsTurnWithTheFacing()" classname="fr.medievalships.core.TrainingTargetTest" time="0.0"/>
+  <testcase name="rayAgainstBox()" classname="fr.medievalships.core.TrainingTargetTest" time="0.0"/>
+  <testcase name="strengthGrowsWithTheDamage()" classname="fr.medievalships.core.TrainingTargetTest" time="0.0"/>
+  <testcase name="targetsAreParsed()" classname="fr.medievalships.core.TrainingTargetTest" time="0.0"/>
+  <testcase name="bagSwingsLikeAPendulum()" classname="fr.medievalships.core.TrainingTargetTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

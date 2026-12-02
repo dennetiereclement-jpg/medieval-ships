@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.MarketCTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:30.911Z" hostname="runnervm3lb7s" time="0.053">
+  <properties/>
+  <testcase name="extentsAreSaneAndDifferent()" classname="fr.medievalships.core.MarketCTest" time="0.001"/>
+  <testcase name="postsCollideAndTheFrontIsOpen()" classname="fr.medievalships.core.MarketCTest" time="0.001"/>
+  <testcase name="theMerchantsPlaceIsFreeAndReachable()" classname="fr.medievalships.core.MarketCTest" time="0.015"/>
+  <testcase name="jsonAtlasLightAndDecor()" classname="fr.medievalships.core.MarketCTest" time="0.001"/>
+  <testcase name="modelsAreStaticLightAndLit()" classname="fr.medievalships.core.MarketCTest" time="0.034"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

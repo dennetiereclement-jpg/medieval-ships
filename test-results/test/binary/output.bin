@@ -1,0 +1,33 @@
+–˜Hgalley: inner face <= 0.071 off the side, outer face <= 0.371 out of it
+–˜Igalleon: inner face <= 0.057 off the side, outer face <= 0.356 out of it
+–˜Iwarship: inner face <= 0.106 off the side, outer face <= 0.406 out of it
+–˜Qmedieval_galley: inner face <= 0.134 off the side, outer face <= 0.434 out of it
+–˜Rsteam_paddleboat: inner face <= 0.068 off the side, outer face <= 0.368 out of it
+–˜Pelven_sailboat: inner face <= 0.053 off the side, outer face <= 0.353 out of it
+–˜Mold_corsair: inner face <= 0.096 off the side, outer face <= 0.396 out of it
+–˜Nblue_frigate: inner face <= 0.201 off the side, outer face <= 0.497 out of it
+–˜Qcrystal_airship: inner face <= 0.153 off the side, outer face <= 0.453 out of it
+–˜Osky_leviathan: inner face <= 0.154 off the side, outer face <= 0.454 out of it
+–˜Mdragon_junk: inner face <= 0.070 off the side, outer face <= 0.370 out of it
+–˜Qroyal_lion_ship: inner face <= 0.061 off the side, outer face <= 0.358 out of it
+–˜Ofortress_ship: inner face <= 0.105 off the side, outer face <= 0.404 out of it
+–˜Pgear_steamship: inner face <= 0.138 off the side, outer face <= 0.438 out of it
+–˜Ssteampunk_airship: inner face <= 0.090 off the side, outer face <= 0.390 out of it
+–šCgalley: 1.11 x 0.76 x 0.34 (1.23.1: 2.14 x 1.32 x 1.27), area 30 %
+–šDgalleon: 1.11 x 0.54 x 0.34 (1.23.1: 2.14 x 1.53 x 1.71), area 18 %
+–šDwarship: 1.31 x 0.79 x 0.34 (1.23.1: 2.54 x 1.66 x 2.51), area 25 %
+–šLmedieval_galley: 1.11 x 0.84 x 0.34 (1.23.1: 2.14 x 1.16 x 1.70), area 38 %
+–šMsteam_paddleboat: 1.11 x 0.59 x 0.34 (1.23.1: 2.14 x 1.53 x 1.71), area 20 %
+–šKelven_sailboat: 1.21 x 0.84 x 0.34 (1.23.1: 2.34 x 1.49 x 1.27), area 29 %
+–šHold_corsair: 1.61 x 0.77 x 0.34 (1.23.1: 3.14 x 1.76 x 2.08), area 23 %
+–šIblue_frigate: 1.61 x 0.80 x 0.35 (1.23.1: 3.14 x 1.59 x 2.89), area 26 %
+–šLcrystal_airship: 1.86 x 0.83 x 0.34 (1.23.1: 3.64 x 1.53 x 1.71), area 28 %
+–šJsky_leviathan: 1.61 x 0.83 x 0.34 (1.23.1: 3.14 x 1.53 x 1.71), area 28 %
+–šHdragon_junk: 1.61 x 0.83 x 0.34 (1.23.1: 3.14 x 1.53 x 1.71), area 28 %
+–šLroyal_lion_ship: 1.61 x 0.63 x 0.35 (1.23.1: 3.14 x 1.59 x 2.89), area 20 %
+–šJfortress_ship: 1.61 x 0.79 x 0.34 (1.23.1: 3.14 x 1.60 x 2.40), area 25 %
+–šKgear_steamship: 1.31 x 0.84 x 0.34 (1.23.1: 2.54 x 1.66 x 2.10), area 26 %
+–šNsteampunk_airship: 1.61 x 0.69 x 0.34 (1.23.1: 3.14 x 1.66 x 1.27), area 21 %
+ÁÉLghost_viking: emissive pass 3056 faces out of 12936 (24 %), 2887 texels lit
+ÁÉJghost_sloop: emissive pass 2379 faces out of 8058 (30 %), 6201 texels lit
+‡Š´necro models: [cristal_geant 8 bones, 1 animated, 2 fx, 4 variants with bones of their own, amas_cristaux 7 bones, 1 animated, 1 fx, 4 variants with bones of their own, cristaux_flottants 11 bones, 4 animated, 2 fx, 4 variants with bones of their own, obelisque 8 bones, 1 animated, 2 fx, 4 variants with bones of their own, fissure 10 bones, 1 animated, 3 fx, 4 variants with bones of their own, racines 11 bones, 3 animated, 2 fx, 4 variants with bones of their own, crane_geant 14 bones, 3 animated, 4 fx, 4 variants with bones of their own, crane_dragon 13 bones, 2 animated, 4 fx, 4 variants with bones of their own, cage_thoracique 11 bones, 2 animated, 2 fx, 4 variants with bones of their own, main_squelettique 11 bones, 2 animated, 2 fx, 4 variants with bones of their own, monticule_ossements 10 bones, 1 animated, 2 fx, 4 variants with bones of their own, colonne_vertebrale 9 bones, 1 animated, 1 fx, 4 variants with bones of their own, arbre_mort 12 bones, 3 animated, 3 fx, 4 variants with bones of their own, champignons 8 bones, 1 animated, 2 fx, 4 variants with bones of their own, plante 8 bones, 1 animated, 1 fx, 4 variants with bones of their own, oeufs 8 bones, 1 animated, 1 fx, 4 variants with bones of their own, statue 8 bones, 1 animated, 1 fx, 4 variants with bones of their own, sarcophage 11 bones, 2 animated, 3 fx, 4 variants with bones of their own, puits 9 bones, 1 animated, 2 fx, 4 variants with bones of their own, arche 7 bones, 1 animated, 0 fx, 4 variants with bones of their own, charrette_brisee 11 bones, 2 animated, 1 fx, 4 variants with bones of their own, camp_abandonne 17 bones, 9 animated, 2 fx, 4 variants with bones of their own, statue_gardien 8 bones, 4 animated, 2 fx, 0 variants with bones of their own, autel_sacrificiel 14 bones, 4 animated, 6 fx, 0 variants with bones of their own, ensemble_tombes 12 bones, 2 animated, 4 fx, 4 variants with bones of their own, panneau_funeraire 7 bones, 0 animated, 1 fx, 4 variants with bones of their own, caisses_eventrees 10 bones, 2 animated, 1 fx, 4 variants with bones of their own, petit_mausolee 9 bones, 2 animated, 4 fx, 0 variants with bones of their own, stele_necromancienne 13 bones, 3 animated, 4 fx, 4 variants with bones of their own, groupement_tombes 12 bones, 1 animated, 5 fx, 4 variants with bones of their own, groupement_bougies 17 bones, 5 animated, 6 fx, 4 variants with bones of their own, potence 9 bones, 2 animated, 1 fx, 4 variants with bones of their own, sarcophage_entrouvert 7 bones, 2 animated, 3 fx, 0 variants with bones of their own, table_necromantique 12 bones, 4 animated, 2 fx, 4 variants with bones of their own, trone_ruine 5 bones, 2 animated, 1 fx, 0 variants with bones of their own, cercle_rituel 10 bones, 4 animated, 4 fx, 0 variants with bones of their own, tombe_effondree 9 bones, 1 animated, 2 fx, 4 variants with bones of their own, ensemble_steles 17 bones, 5 animated, 6 fx, 4 variants with bones of their own, tombes_niche 13 bones, 4 animated, 3 fx, 4 variants with bones of their own, tombe_monumentale 14 bones, 3 animated, 5 fx, 4 variants with bones of their own]

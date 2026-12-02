@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.BalloonTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:21.943Z" hostname="runnervm3lb7s" time="0.082">
+  <properties/>
+  <testcase name="hoversWithoutFalling()" classname="fr.medievalships.core.BalloonTest" time="0.004"/>
+  <testcase name="placesAndControls()" classname="fr.medievalships.core.BalloonTest" time="0.002"/>
+  <testcase name="takesOffProgressivelyAndLandsSoftly()" classname="fr.medievalships.core.BalloonTest" time="0.018"/>
+  <testcase name="modelBonesAndAnimations()" classname="fr.medievalships.core.BalloonTest" time="0.045"/>
+  <testcase name="aRoundEnvelopeSlightlyTallerThanWideOverASmallBasket()" classname="fr.medievalships.core.BalloonTest" time="0.009"/>
+  <testcase name="matchesModelGenerator()" classname="fr.medievalships.core.BalloonTest" time="0.001"/>
+  <testcase name="autopilotKeepsItsClearanceOverAHill()" classname="fr.medievalships.core.BalloonTest" time="0.001"/>
+  <testcase name="fitsInTheAirAboveTheGroundButNotInIt()" classname="fr.medievalships.core.BalloonTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

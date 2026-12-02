@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.StakeTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:10:18.790Z" hostname="runnervm3lb7s" time="0.013">
+  <properties/>
+  <testcase name="campTentsRegistered()" classname="fr.medievalships.core.StakeTest" time="0.001"/>
+  <testcase name="loadsAsTheNinthDecoration()" classname="fr.medievalships.core.StakeTest" time="0.002"/>
+  <testcase name="hazardAtTheTipOnly()" classname="fr.medievalships.core.StakeTest" time="0.001"/>
+  <testcase name="hazardJsonParsing()" classname="fr.medievalships.core.StakeTest" time="0.0"/>
+  <testcase name="lightStaticModel()" classname="fr.medievalships.core.StakeTest" time="0.002"/>
+  <testcase name="hazardTurnsWithTheFacing()" classname="fr.medievalships.core.StakeTest" time="0.001"/>
+  <testcase name="oneBlockAcrossLeaningBackwards()" classname="fr.medievalships.core.StakeTest" time="0.0"/>
+  <testcase name="namesDeathMessagesAndDamageType()" classname="fr.medievalships.core.StakeTest" time="0.001"/>
+  <testcase name="stakeSettingsDefaultsParsingAndClamps()" classname="fr.medievalships.core.StakeTest" time="0.004"/>
+  <testcase name="steppedBoxesAlongTheTrunk()" classname="fr.medievalships.core.StakeTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.QuestCommandsTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:32.373Z" hostname="runnervm3lb7s" time="0.022">
+  <properties/>
+  <testcase name="despawnAtAHeldTerminusWaitsForTheOrder()" classname="fr.medievalships.core.QuestCommandsTest" time="0.001"/>
+  <testcase name="landingSpotIsTheNearestQuaySquareBesideTheHull()" classname="fr.medievalships.core.QuestCommandsTest" time="0.003"/>
+  <testcase name="waypointHoldIsAStopWithoutATime()" classname="fr.medievalships.core.QuestCommandsTest" time="0.0"/>
+  <testcase name="holdWhileSailingHoldsAtTheNextStop()" classname="fr.medievalships.core.QuestCommandsTest" time="0.001"/>
+  <testcase name="routeKeepsItsEndHoldsAndArrivalCommandsInJson()" classname="fr.medievalships.core.QuestCommandsTest" time="0.0"/>
+  <testcase name="landingSpotPrefersTheDeckHeightAndNeverTheWaterOrTheHull()" classname="fr.medievalships.core.QuestCommandsTest" time="0.005"/>
+  <testcase name="selectorIsQuotedForScriptsWhenItHasSpaces()" classname="fr.medievalships.core.QuestCommandsTest" time="0.001"/>
+  <testcase name="onceRouteThatStaysIsFinishedOnArrivalAsBefore()" classname="fr.medievalships.core.QuestCommandsTest" time="0.0"/>
+  <testcase name="selectorMatchesNameThenUuidThenType()" classname="fr.medievalships.core.QuestCommandsTest" time="0.001"/>
+  <testcase name="returnModeMakesOneRoundTrip()" classname="fr.medievalships.core.QuestCommandsTest" time="0.003"/>
+  <testcase name="onceRouteThatDespawnsWaitsTheLastStopThenFinishes()" classname="fr.medievalships.core.QuestCommandsTest" time="0.001"/>
+  <testcase name="aHeldStopWaitsForTheOrderToLeave()" classname="fr.medievalships.core.QuestCommandsTest" time="0.004"/>
+  <testcase name="modeAndEndNames()" classname="fr.medievalships.core.QuestCommandsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

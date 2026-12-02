@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.bridge.GaugeAndCycleTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:10:24.111Z" hostname="runnervm3lb7s" time="0.006">
+  <properties/>
+  <testcase name="fullCycle()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.001"/>
+  <testcase name="easing()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.0"/>
+  <testcase name="restoreAndTuning()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.001"/>
+  <testcase name="unloadedChunksFreezeEverything()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.0"/>
+  <testcase name="rowboatPassesGalleyOpensWideShipWaits()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.001"/>
+  <testcase name="newVesselDuringClosingReversesSmoothly()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.001"/>
+  <testcase name="someoneOnTheDeckHoldsTheOpening()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.001"/>
+  <testcase name="suspendedAndManualOrders()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.0"/>
+  <testcase name="vesselStoppedInThePassageKeepsItOpen()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.0"/>
+  <testcase name="blockInTheFootprintGivesAnErrorThenRecovers()" classname="fr.medievalships.core.bridge.GaugeAndCycleTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

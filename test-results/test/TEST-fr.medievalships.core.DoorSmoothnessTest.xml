@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.DoorSmoothnessTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:24.454Z" hostname="runnervm3lb7s" time="0.029">
+  <properties/>
+  <testcase name="aMovementArrivingLateFadesInWithoutAJump()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.003"/>
+  <testcase name="theClockIsContinuousAcrossTicks()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.0"/>
+  <testcase name="jitteryPacketsAreSmoothedOut()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.004"/>
+  <testcase name="theClockIsTheWorldsTimeWhenNothingJumps()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.0"/>
+  <testcase name="turningBackHasNoJumpNorFlip()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.016"/>
+  <testcase name="withoutAChangeTheTrackIsTheServersTimeline()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.001"/>
+  <testcase name="aFastServerNeverMakesTheClockJumpForth()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.002"/>
+  <testcase name="aBigGapIsTakenAtOnce()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.001"/>
+  <testcase name="aSlowServerNeverMakesTheClockJumpBack()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.001"/>
+  <testcase name="aPacketThatDoesNotChangeTheMovementChangesNothing()" classname="fr.medievalships.core.DoorSmoothnessTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

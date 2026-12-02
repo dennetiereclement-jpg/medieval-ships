@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.AirshipTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-02T08:09:21.721Z" hostname="runnervm3lb7s" time="0.221">
+  <properties/>
+  <testcase name="dimensionsAndPlaces()" classname="fr.medievalships.core.AirshipTest" time="0.003"/>
+  <testcase name="autopilotFliesARouteIn3d()" classname="fr.medievalships.core.AirshipTest" time="0.111"/>
+  <testcase name="fliesForwardAndTurnsGently()" classname="fr.medievalships.core.AirshipTest" time="0.025"/>
+  <testcase name="blockedByAMountainItStops()" classname="fr.medievalships.core.AirshipTest" time="0.045"/>
+  <testcase name="landsOnTheGroundWithoutSinking()" classname="fr.medievalships.core.AirshipTest" time="0.01"/>
+  <testcase name="hoversWithoutFalling()" classname="fr.medievalships.core.AirshipTest" time="0.002"/>
+  <testcase name="matchesModelGenerator()" classname="fr.medievalships.core.AirshipTest" time="0.001"/>
+  <testcase name="climbsAndDescendsSlowlyWithInertia()" classname="fr.medievalships.core.AirshipTest" time="0.004"/>
+  <testcase name="respectsTheCeilingAndRoofs()" classname="fr.medievalships.core.AirshipTest" time="0.014"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
