@@ -70,7 +70,7 @@ public final class BatailleGameTest {
 	/** The board's middle. */
 	private static final int MID_X = X + (PER_ROW - 1) * STEP / 2, MID_Z = Z + (ROWS - 1) * ROW / 2;
 	/** The other colours: six rows of ten, seven blocks apart, east of the board, out of its screenshot. */
-	private static final int COLORS_X = X + 70, COLOR_STEP = 7, COLORS_PER_ROW = 10;
+	private static final int COLORS_X = X + 90, COLOR_STEP = 7, COLORS_PER_ROW = 10;
 	/** The far corner of the scenario's ground. */
 	private static final int FAR_X = COLORS_X + (COLORS_PER_ROW - 1) * COLOR_STEP + 8, FAR_Z = Z + 5 * ROW + 8;
 	/** The decorations' drawing distance during the screenshots of the board (the camera sees it whole from farther). */
@@ -524,7 +524,7 @@ public final class BatailleGameTest {
 		// ---- screenshots: the board of the thirty by day and at night (drawn from farther than usual for them), the colours
 		double render = context.computeOnClient((MinecraftClient c) -> ConfigManager.server().bataille.renderDistance);
 		context.runOnClient((MinecraftClient c) -> ConfigManager.server().bataille.renderDistance = SHOT_RENDER_DISTANCE);
-		look(server, MID_X, Y + 24, Z + (ROWS - 1) * ROW + 22, MID_X, Y + 1, MID_Z);
+		look(server, MID_X, Y + 30, Z + (ROWS - 1) * ROW + 8, MID_X, Y, MID_Z);
 		context.waitTicks(40);
 		world.waitForChunksRender();
 		shot.accept("bataille_1_planche_jour");

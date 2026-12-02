@@ -18,6 +18,28 @@ toutes réussies** (version 1.6.0, avec et sans Lithium, en solo et sur serveur 
 Le test (`src/gametest/.../ShipClientGameTest.java`) crée un monde, des bassins, met les navires
 à l'eau puis vérifie (résultats et captures publiés sur les branches `test-results-<variante>`) :
 
+### Décorations « Champ de bataille » (30 objets, 90 avec les couleurs) — 1.39.0
+
+`BatailleGameTest` (seul avec `-PgametestOnly=bataille`, et dans le scénario complet), en solo, après le redémarrage et sur
+le serveur dédié, sur un terrain à part (x 17200 ; z −40 pour le redémarrage). Il couvre les objets dont le descripteur est
+présent et passe avec n'importe quel sous-ensemble : onglet « Décorations — Champ de bataille » et ses 90 objets dans
+l'ordre ; objets sans descripteur refusés par `/bataille place` (message français vérifié) et par leur objet (rien posé,
+objet gardé) ; modèles chargés ; un objet posé par le clic droit d'un joueur en survie, un orienté vers l'ouest
+(collisions tournées), les autres par commande (bloc, orientation, entité de bloc, collisions qui répondent, lumière) ;
+connus du client ; aventure : impossible à casser ; particules et crépitement près d'un feu ; `cartSmoke` ; animation
+de près, immobile avec `animation` à `false` ; `/bataille list|types|nearest|deplacer|remove`, `/tent remove` ;
+redémarrage ; captures `bataille_*` (planche des 30 de jour et de nuit). JUnit `BatailleTest`. Détails :
+[BATAILLE.md](BATAILLE.md#tests). **État relevé** (scénario `bataille` seul, quatre variantes) : sans aucun modèle
+(branche `feat/bataille-139-java`), tout réussit (onglet, 90 refus, refus de l'objet) ; avec les 30 descripteurs alors
+disponibles sur les branches de modélisation (10 modèles : tente, camp, piquets, ruine, roue, caisses, bouclier, épée,
+casque, poutre ; branche de test `test/bataille-139-java-models`), tout réussit en solo, après redémarrage et sur le
+serveur dédié — 30 objets posés, clic droit en survie, orientation ouest, collisions, aventure, 37 à 39 particules et
+5 à 6 crépitements en 6 s près du camp, animation, `animation: false`, commandes, 4 objets retrouvés après le
+redémarrage — sauf deux vérifications « connus du client » d'une première version du test qui regardait des objets hors
+de la distance de vue du client (corrigé : vérification depuis chaque groupe). `cartSmoke` n'a pas encore été exercé
+(aucun modèle avec des points `fx_cartsmoke` à ce moment). Le faux échec connu « [solo-redemarrage] drawbridge » du mode
+scénario seul est ignoré.
+
 ### Banc de performances — 1.29.0
 
 `PerfGameTest`, joué en dernier dans la séquence, en solo puis sur le serveur dédié (environ 70 s de jeu chacun), seul
