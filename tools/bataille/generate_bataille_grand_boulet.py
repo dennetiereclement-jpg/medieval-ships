@@ -1,7 +1,7 @@
 """bataille_grand_boulet (1.40.0, groupe F, element modulaire) : grand boulet en pierre (cases 02 et 13).
 
-Le boulet du trebuchet (meme fonction batlib_f.stone_ball, memes textures : noyau et trois dalles croisees de
-tailles differentes, pierre grise taillee, mousse jaune-vert) pose au sol et un peu tourne, enfonce dans une petite
+Le boulet du trebuchet (meme fonction batlib_f.stone_ball, memes textures : sphere en voxels de 7 etages a empreinte
+octogonale, pierre grise plus sombre vers le bas, mousse jaune-vert en haut) pose au sol et un peu tourne, enfonce dans une petite
 cuvette de terre (mottes basses, jamais une plateforme) ; eclats de pierre projetes, cailloux, touffes d'herbe.
 ~0.9 x 0.9 x 0.9 blocs (<= 120 cubes). Pas d'os anime.
     python3 tools/bataille/generate_bataille_grand_boulet.py
@@ -23,10 +23,9 @@ def build():
     m = bf.Model(NAME)
     r = m.root
     rng = random.Random(22)
-    bf.stone_ball(m, r, "boulet", (0.0, D / 2 + 0.002, 0.0), D, mats=("ball_d", "ball", "ball_moss"), R=bf.ry(17.0),
-                  ground=True)
+    bf.stone_ball(m, r, "boulet", (0.0, D / 2 + 0.02, 0.0), D, R=bf.ry(17.0), ground=True)
     # cuvette : mottes de terre basses autour du pied
-    for i, (x, z, sx, sz, h, yaw) in enumerate(((0.42, 0.18, 0.2, 0.14, 0.045, 20), (-0.4, -0.2, 0.22, 0.14, 0.05, -15),
+    for i, (x, z, sx, sz, h, yaw) in enumerate(((0.42, 0.18, 0.2, 0.14, 0.045, 20), (-0.48, -0.27, 0.22, 0.14, 0.05, -15),
                                                  (0.1, 0.44, 0.18, 0.12, 0.045, 60), (-0.22, 0.38, 0.14, 0.1, 0.04, 35),
                                                  (0.3, -0.38, 0.16, 0.12, 0.05, -40))):
         bf.rbox(m, r, "motte_%d" % i, (x, h / 2, z), (sx, h, sz), "soil", bf.ry(yaw), ground=True)

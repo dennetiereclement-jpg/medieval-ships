@@ -125,7 +125,7 @@ def build():
     bf.chain(m, m.bone("detail_chaine"), "chaine", bf.sag_points(p0, (p0[0] + 0.25, 1.05, 0.05), 0.08, 5), link=0.16, w=0.09,
              t=0.04)
     # boulet de pierre moussu au pied du tas
-    bf.stone_ball(m, r, "boulet", (3.05, 0.48, 1.7), 0.95, mats=("ball_moss", "ball", "ball_d"), R=bf.ry(12.0), ground=True)
+    bf.stone_ball(m, r, "boulet", (3.05, 0.95 / 2 + 0.02, 1.7), 0.95, R=bf.ry(12.0), ground=True)
     # caisse au drap rouge (a gauche)
     bf.crate(m, r, "caisse", -3.0, -2.15, 0.0, 0.6, -0.1, 0.62, plank="crate")
     m.box(r, "drap", -3.06, 0.6, -0.16, -2.09, 0.66, 0.68, {"all": "cloth_s", "-y": None}, ground=False)
