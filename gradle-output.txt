@@ -1,0 +1,400 @@
+[11:42:40] [Server thread/INFO]: Épave de Léviathan des Cieux (classique) posée en 13920, -59, 0, proue vers south.
+[11:42:40] [Server thread/INFO]: Épave de Léviathan des Cieux (sous-marine) posée en 13972, -59, 0, proue vers south.
+[11:42:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [sky_leviathan]: epave_sky_leviathan_classique and epave_sky_leviathan_sous_marine placed, block entities, 5019 collision boxes
+[11:42:40] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:42:40] [Server thread/INFO]: Teleported Player138 to 13915.004000, -52.350000, -22.761000
+[11:42:40] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:42:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [sky_leviathan] deck walk: y -53.00 (spot -53.00) -> -53.25, lowest -53.00, moved 3.06 of 2.90
+[11:42:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [sky_leviathan]: a survival player stands on the deck (y -53.00, spot -53.00) and walks along it (lowest -53.00, moved 3.06 of 2.90)
+[11:42:42] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:42:42] [Server thread/INFO]: Épave de Léviathan des Cieux (classique) retirée en 13920, -59, 0.
+[11:42:42] [Server thread/INFO]: Épave de Léviathan des Cieux (sous-marine) retirée en 13972, -59, 0.
+[11:42:42] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:42:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [sky_leviathan]: removed, nothing left
+[11:42:43] [Server thread/INFO]: Épave de Grand Dirigeable de Cristal (classique) posée en 13920, -59, 0, proue vers south.
+[11:42:43] [Server thread/INFO]: Épave de Grand Dirigeable de Cristal (jungle) posée en 13972, -59, 0, proue vers south.
+[11:42:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [crystal_airship]: epave_crystal_airship_classique and epave_crystal_airship_jungle placed, block entities, 1835 collision boxes
+[11:42:43] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:42:43] [Server thread/INFO]: Teleported Player138 to 13922.530000, -50.350000, -15.689000
+[11:42:43] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:42:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [crystal_airship] deck walk: y -51.00 (spot -51.00) -> -51.00, lowest -51.00, moved 2.58 of 2.80
+[11:42:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [crystal_airship]: a survival player stands on the deck (y -51.00, spot -51.00) and walks along it (lowest -51.00, moved 2.58 of 2.80)
+[11:42:45] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:42:45] [Server thread/INFO]: Épave de Grand Dirigeable de Cristal (classique) retirée en 13920, -59, 0.
+[11:42:45] [Server thread/INFO]: Épave de Grand Dirigeable de Cristal (jungle) retirée en 13972, -59, 0.
+[11:42:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:42:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [crystal_airship]: removed, nothing left
+[11:42:45] [Server thread/INFO]: Épave de Navire Volant Rustique (classique) posée en 13920, -59, 0, proue vers south.
+[11:42:45] [Server thread/INFO]: Épave de Navire Volant Rustique (maudite) posée en 13972, -59, 0, proue vers south.
+[11:42:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [rustic_skiff]: epave_rustic_skiff_classique and epave_rustic_skiff_maudite placed, block entities, 2710 collision boxes
+[11:42:45] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:42:45] [Server thread/INFO]: Teleported Player138 to 13920.396000, -55.100000, -5.943000
+[11:42:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:42:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [rustic_skiff] deck walk: y -55.75 (spot -55.75) -> -55.75, lowest -55.75, moved 2.58 of 2.60
+[11:42:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [rustic_skiff]: a survival player stands on the deck (y -55.75, spot -55.75) and walks along it (lowest -55.75, moved 2.58 of 2.60)
+[11:42:47] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:42:47] [Server thread/INFO]: Épave de Navire Volant Rustique (classique) retirée en 13920, -59, 0.
+[11:42:47] [Server thread/INFO]: Épave de Navire Volant Rustique (maudite) retirée en 13972, -59, 0.
+[11:42:47] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:42:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [rustic_skiff]: removed, nothing left
+[11:42:47] [Server thread/INFO]: Épave de Jonque du Dragon (classique) posée en 13920, -59, 0, proue vers south.
+[11:42:47] [Server thread/INFO]: Épave de Jonque du Dragon (sous-marine) posée en 13972, -59, 0, proue vers south.
+[11:42:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [dragon_junk]: epave_dragon_junk_classique and epave_dragon_junk_sous_marine placed, block entities, 3659 collision boxes
+[11:42:48] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:42:48] [Server thread/INFO]: Teleported Player138 to 13922.385000, -54.350000, -7.779000
+[11:42:48] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:42:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [dragon_junk] deck walk: y -55.00 (spot -55.00) -> -54.75, lowest -55.00, moved 9.42 of 10.99
+[11:42:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [dragon_junk]: a survival player stands on the deck (y -55.00, spot -55.00) and walks along it (lowest -55.00, moved 9.42 of 10.99)
+[11:42:51] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:42:51] [Server thread/INFO]: Épave de Jonque du Dragon (classique) retirée en 13920, -59, 0.
+[11:42:51] [Server thread/INFO]: Épave de Jonque du Dragon (sous-marine) retirée en 13972, -59, 0.
+[11:42:51] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:42:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [dragon_junk]: removed, nothing left
+[11:42:52] [Server thread/INFO]: Épave de montgolfière steampunk (classique) posée en 13920, -59, 0, proue vers south.
+[11:42:52] [Server thread/INFO]: Épave de montgolfière steampunk (jungle) posée en 13972, -59, 0, proue vers south.
+[11:42:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [hot_air_balloon]: epave_hot_air_balloon_classique and epave_hot_air_balloon_jungle placed, block entities, 432 collision boxes
+[11:42:52] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:42:52] [Server thread/INFO]: Teleported Player138 to 13928.362000, -57.600000, -2.725000
+[11:42:52] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:42:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [hot_air_balloon] deck walk: y -58.00 (spot -58.25) -> -58.00, lowest -58.00, moved 2.15 of 2.22
+[11:42:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [hot_air_balloon]: a survival player stands on the deck (y -58.00, spot -58.25) and walks along it (lowest -58.00, moved 2.15 of 2.22)
+[11:42:54] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:42:54] [Server thread/INFO]: Épave de montgolfière steampunk (classique) retirée en 13920, -59, 0.
+[11:42:54] [Server thread/INFO]: Épave de montgolfière steampunk (jungle) retirée en 13972, -59, 0.
+[11:42:54] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:42:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [hot_air_balloon]: removed, nothing left
+[11:42:54] [Server thread/INFO]: Épave de grand navire aux voiles bleues (classique) posée en 13920, -59, 0, proue vers south.
+[11:42:54] [Server thread/INFO]: Épave de grand navire aux voiles bleues (maudite) posée en 13972, -59, 0, proue vers south.
+[11:42:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [blue_frigate]: epave_blue_frigate_classique and epave_blue_frigate_maudite placed, block entities, 4096 collision boxes
+[11:42:54] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:42:54] [Server thread/INFO]: Teleported Player138 to 13916.302000, -50.100000, -17.346000
+[11:42:54] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:42:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [blue_frigate] deck walk: y -50.75 (spot -50.75) -> -51.25, lowest -51.00, moved 10.75 of 14.49
+[11:42:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [blue_frigate]: a survival player stands on the deck (y -50.75, spot -50.75) and walks along it (lowest -51.00, moved 10.75 of 14.49)
+[11:42:58] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:42:58] [Server thread/INFO]: Épave de grand navire aux voiles bleues (classique) retirée en 13920, -59, 0.
+[11:42:58] [Server thread/INFO]: Épave de grand navire aux voiles bleues (maudite) retirée en 13972, -59, 0.
+[11:42:58] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:42:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [blue_frigate]: removed, nothing left
+[11:42:58] [Server thread/INFO]: Épave de petite barque (classique) posée en 13920, -59, 0, proue vers south.
+[11:42:58] [Server thread/INFO]: Épave de petite barque (sous-marine) posée en 13972, -59, 0, proue vers south.
+[11:42:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [rowboat]: epave_rowboat_classique and epave_rowboat_sous_marine placed, block entities, 80 collision boxes
+[11:42:58] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:42:58] [Server thread/INFO]: Teleported Player138 to 13919.300000, -57.100000, 1.100000
+[11:42:58] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:43:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [rowboat] deck walk: y -57.75 (spot -57.75) -> -58.50, lowest -58.50, moved 2.68 of 3.20
+[11:43:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [rowboat]: a survival player stands on the deck (y -57.75, spot -57.75) and walks along it (lowest -58.50, moved 2.68 of 3.20)
+[11:43:00] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:43:00] [Server thread/INFO]: Épave de petite barque (classique) retirée en 13920, -59, 0.
+[11:43:00] [Server thread/INFO]: Épave de petite barque (sous-marine) retirée en 13972, -59, 0.
+[11:43:00] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:43:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [rowboat]: removed, nothing left
+[11:43:01] [Server thread/INFO]: Épave de petit voilier de commerce (classique) posée en 13920, -59, 0, proue vers south.
+[11:43:01] [Server thread/INFO]: Épave de petit voilier de commerce (jungle) posée en 13972, -59, 0, proue vers south.
+[11:43:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [trade_sloop]: epave_trade_sloop_classique and epave_trade_sloop_jungle placed, block entities, 668 collision boxes
+[11:43:01] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:43:01] [Server thread/INFO]: Teleported Player138 to 13920.201000, -57.100000, -8.352000
+[11:43:01] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:43:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [trade_sloop] deck walk: y -57.50 (spot -57.75) -> -57.50, lowest -57.50, moved 4.83 of 4.80
+[11:43:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [trade_sloop]: a survival player stands on the deck (y -57.50, spot -57.75) and walks along it (lowest -57.50, moved 4.83 of 4.80)
+[11:43:03] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:43:03] [Server thread/INFO]: Épave de petit voilier de commerce (classique) retirée en 13920, -59, 0.
+[11:43:03] [Server thread/INFO]: Épave de petit voilier de commerce (jungle) retirée en 13972, -59, 0.
+[11:43:03] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:43:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [trade_sloop]: removed, nothing left
+[11:43:03] [Server thread/INFO]: Épave de navire royal au lion (classique) posée en 13920, -59, 0, proue vers south.
+[11:43:03] [Server thread/INFO]: Épave de navire royal au lion (maudite) posée en 13972, -59, 0, proue vers south.
+[11:43:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [royal_lion_ship]: epave_royal_lion_ship_classique and epave_royal_lion_ship_maudite placed, block entities, 5563 collision boxes
+[11:43:04] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:43:04] [Server thread/INFO]: Teleported Player138 to 13919.759000, -54.100000, -19.574000
+[11:43:04] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:43:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [royal_lion_ship] deck walk: y -54.50 (spot -54.75) -> -54.25, lowest -54.50, moved 10.79 of 13.00
+[11:43:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [royal_lion_ship]: a survival player stands on the deck (y -54.50, spot -54.75) and walks along it (lowest -54.50, moved 10.79 of 13.00)
+[11:43:07] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:43:07] [Server thread/INFO]: Épave de navire royal au lion (classique) retirée en 13920, -59, 0.
+[11:43:07] [Server thread/INFO]: Épave de navire royal au lion (maudite) retirée en 13972, -59, 0.
+[11:43:07] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:43:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [royal_lion_ship]: removed, nothing left
+[11:43:08] [Server thread/INFO]: Épave de navire forteresse (classique) posée en 13920, -59, 0, proue vers south.
+[11:43:08] [Server thread/INFO]: Épave de navire forteresse (sous-marine) posée en 13972, -59, 0, proue vers south.
+[11:43:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [fortress_ship]: epave_fortress_ship_classique and epave_fortress_ship_sous_marine placed, block entities, 5043 collision boxes
+[11:43:08] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:43:08] [Server thread/INFO]: Teleported Player138 to 13914.629000, -52.850000, -30.883000
+[11:43:08] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:43:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [fortress_ship] deck walk: y -53.50 (spot -53.50) -> -53.75, lowest -53.75, moved 7.21 of 7.49
+[11:43:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [fortress_ship]: a survival player stands on the deck (y -53.50, spot -53.50) and walks along it (lowest -53.75, moved 7.21 of 7.49)
+[11:43:11] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:43:11] [Server thread/INFO]: Épave de navire forteresse (classique) retirée en 13920, -59, 0.
+[11:43:11] [Server thread/INFO]: Épave de navire forteresse (sous-marine) retirée en 13972, -59, 0.
+[11:43:11] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:43:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [fortress_ship]: removed, nothing left
+[11:43:11] [Server thread/INFO]: Épave de navire à vapeur à engrenages (classique) posée en 13920, -59, 0, proue vers south.
+[11:43:11] [Server thread/INFO]: Épave de navire à vapeur à engrenages (jungle) posée en 13972, -59, 0, proue vers south.
+[11:43:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [gear_steamship]: epave_gear_steamship_classique and epave_gear_steamship_jungle placed, block entities, 5066 collision boxes
+[11:43:11] [Server thread/INFO]: Set Player138's game mode to Survival Mode
+[11:43:11] [Server thread/INFO]: Teleported Player138 to 13916.684000, -49.100000, -37.143000
+[11:43:11] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[11:43:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves [gear_steamship] deck walk: y -49.75 (spot -49.75) -> -50.00, lowest -50.00, moved 4.56 of 4.56
+[11:43:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [gear_steamship]: a survival player stands on the deck (y -49.75, spot -49.75) and walks along it (lowest -50.00, moved 4.56 of 4.56)
+[11:43:14] [Server thread/INFO]: Set Player138's game mode to Creative Mode
+[11:43:14] [Server thread/INFO]: Épave de navire à vapeur à engrenages (classique) retirée en 13920, -59, 0.
+[11:43:14] [Server thread/INFO]: Épave de navire à vapeur à engrenages (jungle) retirée en 13972, -59, 0.
+[11:43:14] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[11:43:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] epaves [gear_steamship]: removed, nothing left
+[11:43:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] epaves: every generated ship: 20 placed, 20 walked on, of 20
+[11:43:14] [Server thread/INFO]: Set Player138's game mode to Spectator Mode
+[11:43:14] [Server thread/INFO]: Unmarked 72 chunks in minecraft:overworld from [867, -7] to [875, 0] for force loading
+[11:43:14] [Server thread/INFO]: Player138 is not riding any vehicle
+[11:43:14] [Server thread/INFO]: Teleported Player138 to 6000.500000, -48.000000, -59.500000
+[11:43:14] [Server thread/INFO]: Marked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] to be force loaded
+[11:43:14] [Server thread/INFO]: Marked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] to be force loaded
+[11:43:14] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[11:43:16] [Server thread/INFO]: No entity was found
+[11:43:16] [Server thread/INFO]: Successfully filled 31347 block(s)
+[11:43:16] [Server thread/INFO]: No blocks were filled
+[11:43:16] [Server thread/INFO]: No blocks were filled
+[11:43:16] [Server thread/INFO]: No blocks were filled
+[11:43:16] [Server thread/INFO]: No blocks were filled
+[11:43:16] [Server thread/INFO]: No blocks were filled
+[11:43:16] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:16] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:16] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:16] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 2436 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 1827 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:17] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:18] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:19] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:19] [Server thread/INFO]: Successfully filled 31262 block(s)
+[11:43:19] [Server thread/INFO]: Successfully filled 19894 block(s)
+[11:43:19] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:19] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:19] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:19] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:20] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:20] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:20] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:20] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:20] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:20] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:21] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:21] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:21] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:21] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:21] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:21] [Server thread/INFO]: Successfully filled 30954 block(s)
+[11:43:21] [Server thread/INFO]: Successfully filled 14070 block(s)
+[11:43:21] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6408ms or 128 ticks behind
+[11:43:23] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[11:43:23] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[11:43:23] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[11:43:23] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[11:43:23] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[11:43:23] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[11:43:23] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[11:43:23] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[11:43:23] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[11:43:23] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[11:43:23] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[11:43:23] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[11:43:23] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[11:43:23] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[11:43:23] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[11:43:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[11:43:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[11:43:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[11:43:27] [Server thread/INFO]: Teleported Player138 to 6000.000000, -58.120000, -46.000000
+[11:43:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 200 + 200 frames, frame 29.1 ms with the mod's renderers vs 15.9 ms without (13.3 ms attributable), mod vertex emission 1.13 ms/frame, 12857 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.22 MB/frame allocated on the render thread
+[11:43:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.13 MB/frame allocated
+[11:43:38] [Server thread/INFO]: Teleported Player138 to 6040.000000, -42.620000, -70.000000
+[11:43:42] [Server thread/INFO]: Villager class_1646['Villager'/1689, l='ServerLevel[New World]', x=6011.92, y=-59.00, z=-15.40] died, message: 'Villager was slain by Zombie'
+[11:43:42] [Render thread/INFO]: Villager class_1646['Villager'/1689, l='ClientLevel', x=6011.92, y=-59.00, z=-15.40] died, message: 'Villager died'
+[11:43:43] [Server thread/INFO]: Villager class_1646['Villager'/1677, l='ServerLevel[New World]', x=5944.02, y=-59.00, z=-16.39] died, message: 'Villager was slain by Zombie'
+[11:43:46] [Server thread/INFO]: Villager class_1646['Villager'/1683, l='ServerLevel[New World]', x=6056.16, y=-59.00, z=-14.50] died, message: 'Villager was slain by Zombie'
+[11:43:46] [Render thread/INFO]: Villager class_1646['Villager'/1683, l='ClientLevel', x=6056.16, y=-59.00, z=-14.50] died, message: 'Villager died'
+[11:43:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 201 + 202 frames, frame 19.7 ms with the mod's renderers vs 18.0 ms without (1.7 ms attributable), mod vertex emission 0.23 ms/frame, 2535 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.11 MB/frame allocated on the render thread
+[11:43:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.09 MB/frame allocated
+[11:43:47] [Server thread/INFO]: Teleported Player138 to 6090.500000, -44.831000, -5.500000
+[11:43:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 104 + 202 frames, frame 57.3 ms with the mod's renderers vs 20.5 ms without (36.8 ms attributable), mod vertex emission 4.15 ms/frame, 42410 quads + 0 furniture blocks per frame, 1194 mesh cells (529 culled), 0.35 MB/frame allocated on the render thread
+[11:43:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.19 MB/frame allocated
+[11:43:59] [Server thread/INFO]: Teleported Player138 to 6040.000000, -42.620000, -70.000000
+[11:44:05] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[11:44:05] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[11:44:05] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[11:44:05] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[11:44:05] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[11:44:09] [Server thread/INFO]: Villager class_1646['Villager'/1679, l='ServerLevel[New World]', x=5959.65, y=-59.00, z=-2.22] died, message: 'Villager was slain by Zombie'
+[11:44:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[11:44:11] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[11:44:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 3.51 ms (24 mobs, 7 vessels at rest) vs 3.66 ms with the royal lion ship under way; collision hook 49 calls/tick, 0.111 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 59/tick; 430 KB/tick allocated on the server thread (439 KB/tick under way)
+[11:44:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 47 calls/tick, 0.110 ms/tick, 16 hull queries/tick, 195 boxes/tick
+[11:44:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 10 garbage collections in 57 s of wall time
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1681, l='ServerLevel[New World]', x=6045.77, y=-60.00, z=-54.71] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1685, l='ServerLevel[New World]', x=5974.60, y=-59.00, z=-35.11] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1687, l='ServerLevel[New World]', x=5955.82, y=-59.00, z=5.82] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1691, l='ServerLevel[New World]', x=6033.74, y=-60.00, z=52.48] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1693, l='ServerLevel[New World]', x=5963.23, y=-60.00, z=85.49] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1695, l='ServerLevel[New World]', x=5945.50, y=-59.00, z=-11.01] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1697, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=-4.37] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1698, l='ServerLevel[New World]', x=6092.29, y=-44.91, z=0.42] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1699, l='ServerLevel[New World]', x=6089.21, y=-44.91, z=5.53] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Villager class_1646['Villager'/1700, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[11:44:11] [Server thread/INFO]: Killed 20 entities
+[11:44:11] [Render thread/INFO]: Villager class_1646['Villager'/1681, l='ClientLevel', x=6045.43, y=-60.00, z=-53.88] died, message: 'Villager died'
+[11:44:11] [Render thread/INFO]: Villager class_1646['Villager'/1685, l='ClientLevel', x=5974.69, y=-59.00, z=-35.50] died, message: 'Villager died'
+[11:44:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 280 times in 40 ticks and no hull was queried (0)
+[11:44:15] [Server thread/INFO]: Villager class_1646['Villager'/1743, l='ServerLevel[New World]', x=5940.00, y=-59.00, z=-40.00] died, message: 'Villager was killed'
+[11:44:15] [Server thread/INFO]: Killed Villager
+[11:44:15] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[11:44:15] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[11:44:15] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[11:44:15] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[11:44:15] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[11:44:15] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[11:44:15] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[11:44:15] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[11:44:15] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[11:44:15] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[11:44:15] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[11:44:15] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[11:44:15] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[11:44:15] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[11:44:15] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[11:44:15] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[11:44:15] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[11:44:15] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[11:44:15] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[11:44:15] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[11:44:15] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[11:44:15] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[11:44:15] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[11:44:15] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[11:44:15] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[11:44:15] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[11:44:15] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[11:44:15] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[11:44:15] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[11:44:15] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[11:44:15] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[11:44:15] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[11:44:15] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[11:44:15] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[11:44:15] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[11:44:15] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[11:44:15] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[11:44:15] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[11:44:15] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[11:44:15] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[11:44:16] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[11:44:16] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[11:44:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[11:44:16] [Render thread/INFO]: Stopping worker threads
+[11:44:16] [Server thread/INFO]: Stopping server
+[11:44:16] [Server thread/INFO]: Saving players
+[11:44:16] [Server thread/INFO]: Player138 lost connection: Disconnected
+[11:44:16] [Server thread/INFO]: Player138 left the game
+[11:44:16] [Server thread/INFO]: Saving worlds
+[11:44:16] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[11:44:17] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[11:44:17] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[11:44:17] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[11:44:17] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:44:17] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:44:17] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[11:44:17] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796206136102.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1h 35m 27s
+13 actionable tasks: 13 executed
