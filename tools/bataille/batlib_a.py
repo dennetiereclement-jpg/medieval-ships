@@ -654,18 +654,29 @@ def _cross(p, cx, cy, arm, th, c, cl, cd, ragged=0.0, pattee=False):
 
 def _swords(p, cx, cy, s):
     """Embleme d'epees croisees (lames creme sur 2 px, gardes et pommeaux or) ; s = demi-taille en px. Pointes en
-    haut, gardes en bas."""
+    haut, gardes en bas. Ne peint que sur le tissu (les trous restent des trous)."""
+    cloth = p
+
+    class _Q:
+        @staticmethod
+        def put(i, j, c):
+            if cloth.alpha(i, j):
+                cloth.put(i, j, c)
+
+        jit = staticmethod(cloth.jit)
+    p = _Q
     for sgn in (1, -1):
         # lame : de la pointe (haut, cote -sgn) jusqu'a la garde
-        for t in range(-s, s - 2):
+        for t in range(-s, s - 1):
             i, j = cx + sgn * t, cy + t
             p.put(i, j, p.jit(F["e_l"] if t < 0 else F["e"], 3))
             p.put(i - sgn, j, p.jit(F["e"] if t < 0 else F["e_d"], 3))
-        gx, gy = cx + sgn * (s - 2), cy + (s - 2)
+        gx, gy = cx + sgn * (s - 1), cy + (s - 1)
         # garde perpendiculaire (5 px, 2 rangs)
         for d in range(-2, 3):
             p.put(gx - sgn * d, gy + d, p.jit(F["eh"], 3))
-            p.put(gx - sgn * d - sgn, gy + d, p.jit(F["eh_d"], 3))
+            if abs(d) < 2:
+                p.put(gx - sgn * d + sgn, gy + d, p.jit(F["eh_d"], 3))
         # fusee et pommeau
         for d in (1, 2):
             p.put(gx + sgn * d, gy + d, p.jit(F["eh_d"], 3))
@@ -784,7 +795,7 @@ def p_cut_banner(p):
             p.put(0, j, F["dark"])
         if p.alpha(w - 1, j):
             p.put(w - 1, j, mix(F["base"], F["dark"], 0.6))
-    _swords(p, w // 2, int(h * 0.3), 6)
+    _swords(p, w // 2, int(h * 0.28), 5)
 
 
 def p_cut_nappe(p):

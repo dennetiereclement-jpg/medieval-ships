@@ -72,7 +72,7 @@ def build():
 
 
 def main():
-    return ba.finish(build(), light=0, required=REQUIRED, yaw=-10, pitch=14, zoom=0.62, icon_zoom=0.7)
+    return ba.finish(build(), light=0, required=REQUIRED, yaw=-10, pitch=14, zoom=0.72, icon_zoom=0.52)
 
 
 if __name__ == "__main__":
