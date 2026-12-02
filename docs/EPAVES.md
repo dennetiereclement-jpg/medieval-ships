@@ -65,8 +65,8 @@ leurs textures diffèrent.
 
 ### Les pilotes
 
-* **Épave de grand galion** (49 × 21 blocs, 19 de haut) : couchée sur tribord (gîte 16°), proue basse (3,5°), quille
-  enfouie de 1,6 bloc (la coque repose sur le sol sur toute sa longueur, seule la proue en surplomb) ; grand trou à tribord **au ras du sol**, par lequel on entre à pied dans la **cale** ; autre trou à tribord vers la
+* **Épave de grand galion** (49 × 21 blocs, 20 de haut) : couchée sur tribord (gîte 16°), proue basse (3,5°), quille
+  enfouie de 1,15 bloc (la coque repose sur le sol sur toute sa longueur, seule la proue en surplomb) ; grand trou à tribord **au ras du sol**, par lequel on entre à pied dans la **cale** ; autre trou à tribord vers la
   poupe, coque éventrée sous la proue à bâbord et au milieu, bordages arrachés, pont principal crevé (planches soulevées
   autour), bastingage cassé, galerie de poupe enfoncée ; grand mât brisé au-dessus du pont et couché vers la poupe sur la
   dunette, misaine cassée qui pend le long de tribord jusqu'au sol, beaupré arraché planté dans le sol, gouvernail arraché,

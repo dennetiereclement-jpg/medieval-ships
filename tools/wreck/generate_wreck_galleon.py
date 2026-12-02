@@ -19,7 +19,7 @@ FAST = "--fast" in sys.argv
 
 def damage(wk):
     # ---- pose : gite sur tribord (-x : le cote bas), proue un peu basse, quille et bouchain de tribord enfouis
-    wk.pose(roll=16.0, pitch=-3.5, bury=1.6)  # proue basse et quille enfouie : posee sur le sol, pas en l'air
+    wk.pose(roll=16.0, pitch=-3.5, bury=1.15)  # proue basse, quille enfouie : posee sur le sol (et 1,9 bloc sous le pont de la cale)
 
     # ---- grand trou a tribord au niveau de la cale : son bas au ras du sol, on y entre a pied
     wk.hole((-4.7, 0.05, 1.2), (1.6, 1.7, 2.3), bones=["hull", "gunports"], jag=0.4, seed=1)
