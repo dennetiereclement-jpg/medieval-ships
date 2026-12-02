@@ -91,7 +91,7 @@ def damage(wk):
                                 ((0.4, 6.6, -7.0), (1.8, 1.4, 2.0)), ((-0.6, 6.4, 7.0), (1.7, 1.4, 1.8)), ((-4.4, 1.6, 4.5), (1.2, 1.4, 1.6))]):
         wk.hole(c, r, bones=["balloon", "net"], jag=0.5, seed=10 + i, min_piece=0.15)
     wk.tear(bones=["balloon"], names=["gore"], amount=0.2)
-    wk.tear(bones=["fin_"], names=["fin_top_cloth", "fin_port_cloth", "fin_starboard_cloth"], amount=0.45)
+    wk.tear(bones=["fin_"], names=["fin_top_cloth", "fin_port_cloth", "fin_starboard_cloth"], amount=0.35)
 
     # ---- nacelle : l'avant ecrase, eventree a babord et a tribord, le pont creve, des planches arrachees
     bow = wk.select(bones=["gondola", "deck", "lanterns"], fn=lambda e: wk.center_model(e)[2] > 2.5)

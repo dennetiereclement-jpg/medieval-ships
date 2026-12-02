@@ -673,6 +673,11 @@ public final class WreckGameTest {
 				}
 				context.waitTicks(30);
 				shot.accept("epaves_navire_" + s.id());
+				// at ground level from the side (east), the eye one block above the ground: the hull rests on it, not in the air
+				double midZ = Z + (e.z0() + e.z1()) / 2, side = GEN_X + e.x1() + Math.max(10, Math.min(30, e.depth() * 0.45));
+				look(server, side, Y + 1.0, midZ, GEN_X, Y + 1.5, midZ);
+				context.waitTicks(30);
+				shot.accept("epaves_navire_" + s.id() + "_ras_du_sol");
 			}
 			// the deck: a survival player stands on pont_a and walks towards pont_b
 			double[] pa = spot(classic, "pont_a", a, TentType.SOUTH), pb = spot(classic, "pont_b", a, TentType.SOUTH);

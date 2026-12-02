@@ -214,6 +214,31 @@ public class WreckTest {
 			}
 		}
 		assertEquals(0x85c522c9, WreckTexture.fnv1a("galleon"), "the seed of a ship: FNV-1a of its id, as wreck_texture.fnv1a");
+		// a torn area with rectangles kept for other faces: never torn
+		if (fx.has("tear_keep")) {
+			JsonObject tp = fx.getAsJsonObject("tear_keep");
+			JsonArray r = tp.getAsJsonArray("rect");
+			List<int[]> parts = new ArrayList<>();
+			for (JsonElement p : tp.getAsJsonArray("keep")) {
+				JsonArray a = p.getAsJsonArray();
+				parts.add(new int[] {a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt(), a.get(3).getAsInt()});
+			}
+			WreckPatch.Tear pt = new WreckPatch.Tear(0, r.get(0).getAsInt(), r.get(1).getAsInt(), r.get(2).getAsInt(), r.get(3).getAsInt(),
+					tp.get("amount").getAsDouble(), parts.toArray(new int[0][]));
+			int[] out = WreckTexture.transform(img, w, h, WreckTypes.Variant.CLASSIQUE, WreckTexture.seed("galleon", 0, WreckTypes.Variant.CLASSIQUE),
+					List.of(pt));
+			ByteBuffer bb = ByteBuffer.allocate(out.length * 4);
+			for (int p : out) {
+				bb.putInt(p);
+			}
+			assertEquals(fx.get("keep_digest").getAsString(), WreckPatch.sha1(bb.array()), "a torn area with kept rectangles, as in Python");
+			int[] k = parts.get(0);
+			for (int y = k[1]; y < k[3]; y++) {
+				for (int x = k[0]; x < k[2]; x++) {
+					assertEquals(img[y * w + x] >>> 24 == 0 ? 0 : 255, out[y * w + x] >>> 24, "a kept texel is never torn");
+				}
+			}
+		}
 		// the galleon's real texture with its patch's torn sails (big holes, frayed bottoms, burnt borders): the same texels
 		if (fx.has("galleon_classique_0")) {
 			java.awt.image.BufferedImage png = javax.imageio.ImageIO.read(ASSETS.resolve("textures/entity/galleon.png").toFile());

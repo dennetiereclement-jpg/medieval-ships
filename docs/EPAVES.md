@@ -65,13 +65,13 @@ leurs textures diffèrent.
 
 ### Les pilotes
 
-* **Épave de grand galion** (49 × 21 blocs, 20 de haut) : couchée sur tribord (gîte 16°), proue un peu basse, quille
-  enfouie ; grand trou à tribord **au ras du sol**, par lequel on entre à pied dans la **cale** ; autre trou à tribord vers la
+* **Épave de grand galion** (49 × 21 blocs, 19 de haut) : couchée sur tribord (gîte 16°), proue basse (3,5°), quille
+  enfouie de 1,6 bloc (la coque repose sur le sol sur toute sa longueur, seule la proue en surplomb) ; grand trou à tribord **au ras du sol**, par lequel on entre à pied dans la **cale** ; autre trou à tribord vers la
   poupe, coque éventrée sous la proue à bâbord et au milieu, bordages arrachés, pont principal crevé (planches soulevées
   autour), bastingage cassé, galerie de poupe enfoncée ; grand mât brisé au-dessus du pont et couché vers la poupe sur la
   dunette, misaine cassée qui pend le long de tribord jusqu'au sol, beaupré arraché planté dans le sol, gouvernail arraché,
-  un canon tombé par le trou, deux renversés sur le pont, sabords arrachés ; voiles déchirées (trous et panneaux
-  arrachés), cordages arrachés, drapeaux en lambeaux, lanternes éteintes.
+  un canon tombé par le trou, deux renversés sur le pont, sabords arrachés ; voiles déchirées (quelques grands trous aux
+  bords irréguliers et brûlés, bas effiloché en lanières), cordages arrachés, drapeaux en lambeaux, lanternes éteintes.
 * **Épave de dirigeable steampunk** (25 × 19 blocs, 14 de haut) : tombé et posé au sol, nacelle inclinée et **écrasée à
   l'avant** (bordages tassés, soulevés, éventrée des deux côtés, pont crevé) ; **enveloppe crevée et affaissée** sur la
   nacelle, retombant sur les flancs jusqu'au sol, plissée, percée de grands trous et de trous dans sa toile ; filet et
@@ -160,7 +160,10 @@ Section `server.wrecks` de `config/medievalships.json`, lue par **chaque client*
   sur un fil de travail : aucune saccade), puis garde le modèle en cache (un par navire, partagé par ses 4 variantes).
 - **Textures** : calculées au chargement à partir de celles du navire (`WreckTexture` : transformation par texel et bruit à
   graine fixe ; le même algorithme existe en Python pour les aperçus, un test JUnit vérifie qu'ils donnent les mêmes
-  texels), enregistrées comme textures dynamiques ; les voiles déchirées sont des trous alpha 0/255 ; les détails utilisent
+  texels), enregistrées comme textures dynamiques ; les voiles déchirées sont des trous alpha 0/255 (bruit basse fréquence
+  dont les cellules font le quart du petit côté de la zone déchirée, 6 à 48 texels : quelques grands trous ; bas de chaque
+  colonne effiloché en lanières de longueurs inégales ; aucun texel isolé ; bordure de toile brûlée ; les texels qu'utilisent
+  d'autres faces du modèle, rangés entre les voiles dans la texture, ne sont jamais touchés) ; les détails utilisent
   un atlas commun `textures/entity/wreck_details.png`.
 - **Pose fixe** par navire (gîte, assiette, enfouissement), appliquée par la matrice du rendu et par le calcul des
   collisions, identique pour les 4 variantes.

@@ -11,11 +11,35 @@
   0.4
  ],
  "digests": {
-  "classique": "2ab4ed9d630ffb70996bbf1bc46d16d2fff8ad3b",
-  "sous_marine": "e10829ea6ddab94df0a192a2ab5b6060e6ca5508",
-  "jungle": "d3969ccc35d6064ca96393cbb1e1ac16e76f02d4",
-  "maudite": "d9e52bcdaae96674654ef1521d2de12b8bbb99f0",
-  "fantome": "f6b9e26fdcbca67184df3f33d065e6bb7e717b61"
+  "classique": "0d24b9f1ab9d5b117ef2832c24e76f90a923e5d2",
+  "sous_marine": "19014a452f97f40b4c0a91cd6a033abbf600e527",
+  "jungle": "82426fd34fdf3cb1b047076b682f9a274eb1610e",
+  "maudite": "5fc610c7cddf51375c31452a57d71ae6d9a79700",
+  "fantome": "d4943a177bab011f2ea40f158a2e3af9c0099880"
  },
- "galleon_classique_0": "5fc1d2885173ea32f947d05616fa22a1221caf56"
+ "tear_keep": {
+  "rect": [
+   4,
+   4,
+   60,
+   44
+  ],
+  "amount": 0.45,
+  "keep": [
+   [
+    4,
+    30,
+    24,
+    44
+   ],
+   [
+    40,
+    4,
+    60,
+    12
+   ]
+  ]
+ },
+ "keep_digest": "960cca50c1e37f87c94ba3185246ebe53b39fe0b",
+ "galleon_classique_0": "0b22385da68881fbab31e497236647d27f9d5ce5"
 }

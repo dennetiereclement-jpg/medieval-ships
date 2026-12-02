@@ -330,6 +330,7 @@ class Wreck:
         self.extent_pad = 0.25
         self.counters = {}
         self._retired_warned = set()
+        self._tex_cache = {}
         self.seed = WT.fnv1a(ship)
         self._root_groups = {}
         self.els = []
@@ -842,7 +843,9 @@ class Wreck:
 
     def tear(self, bones=None, names=None, amount=0.4, texture=None, elems=None):
         """Voiles dechirees : les rectangles uv (texels) des faces de ces elements deviennent des zones `tears` (trous alpha
-        calcules par le jeu et par wreck_texture). Les rectangles d'une meme texture qui se touchent sont fusionnes."""
+        calcules par le jeu et par wreck_texture). Les rectangles d'une meme texture qui se touchent forment UNE zone (leur
+        boite englobante `rect`) ; les rectangles de cette zone qu'utilisent les faces des AUTRES elements vivants (une planche,
+        une banniere rangee entre deux voiles dans la texture) sont gardes (`keep`) : jamais dechires."""
         elems = elems if elems is not None else self.select(bones=bones, names=names)
         rects = {}
         for e in elems:
@@ -860,12 +863,41 @@ class Wreck:
                      int(math.ceil(max(v1, v2) * sy)))
                 if r[2] - r[0] >= 2 and r[3] - r[1] >= 2:
                     rects.setdefault(ti, set()).add(r)
+        torn = set(id(e) for e in elems)
         n = 0
         for ti, rs in rects.items():
-            for r in _merge_rects(sorted(rs)):
-                self.tears.append(dict(texture=ti, rect=list(r), amount=float(amount)))
+            groups = _group_rects(sorted(rs))
+            others = []
+            for e in self.live():
+                if id(e) in torn:
+                    continue
+                for f in e.faces.values():
+                    if int(f["texture"]) != ti:
+                        continue
+                    others.append(self._texel_rect(ti, f["uv"]))
+            for box, parts in groups:
+                keep = []
+                for o in others:
+                    k = (max(o[0], box[0]), max(o[1], box[1]), min(o[2], box[2]), min(o[3], box[3]))
+                    if k[2] > k[0] and k[3] > k[1]:
+                        keep.append(k)
+                keep = sorted(set(keep))
+                keep = [r for r in keep if not any(o != r and o[0] <= r[0] and o[1] <= r[1] and r[2] <= o[2] and r[3] <= o[3] for o in keep)]
+                t = dict(texture=ti, rect=list(box), amount=float(amount))
+                if keep:
+                    t["keep"] = [list(k) for k in keep]
+                self.tears.append(t)
                 n += 1
         return n
+
+    def _texel_rect(self, ti, uv):
+        """Le rectangle de texels (u0, v0, u1, v1, fin exclue) d'une face uv de la texture ti (arrondi vers l'exterieur)."""
+        tw, th = self.tex_sizes[ti]
+        img = self.textures[ti]
+        sx, sy = img.shape[1] / tw, img.shape[0] / th
+        u1, v1, u2, v2 = uv
+        return (int(math.floor(min(u1, u2) * sx)), int(math.floor(min(v1, v2) * sy)), int(math.ceil(max(u1, u2) * sx)),
+                int(math.ceil(max(v1, v2) * sy)))
 
     # ------------------------------------------------------------ pose, points nommes
     def pose(self, roll=0.0, pitch=0.0, yaw=0.0, bury=0.0, offset=None):
@@ -1218,8 +1250,11 @@ class Wreck:
             if ghost:
                 p = os.path.join(ASSETS, "textures/entity/%s.png" % ghost)
                 src = np.array(Image.open(p).convert("RGBA"))
-            tears = [(t["rect"][0], t["rect"][1], t["rect"][2], t["rect"][3], t["amount"]) for t in self.tears if t["texture"] == i]
-            out.append(WT.transform(src, variant, WT.seed(owner, i, variant), tears))
+            tears = [(t["rect"][0], t["rect"][1], t["rect"][2], t["rect"][3], t["amount"], t.get("keep")) for t in self.tears if t["texture"] == i]
+            key = (variant, owner, i, json.dumps(tears))
+            if key not in self._tex_cache:
+                self._tex_cache[key] = WT.transform(src, variant, WT.seed(owner, i, variant), tears)
+            out.append(self._tex_cache[key])
         out.append(self.atlas)
         return out
 
@@ -1479,6 +1514,27 @@ def _faces_overlap(wk, fa, fb):
         if min(pa.max(), pb.max()) - max(pa.min(), pb.min()) <= 1e-4:
             return False
     return True
+
+
+def _group_rects(rects):
+    """Groupes de rectangles (u0, v0, u1, v1) qui se touchent ou se recouvrent : [(boite englobante, [rectangles])], les
+    rectangles contenus dans un autre retires (deterministe : ordre trie)."""
+    rs = sorted(set(tuple(int(x) for x in r) for r in rects))
+    keep = [r for r in rs if not any(o != r and o[0] <= r[0] and o[1] <= r[1] and r[2] <= o[2] and r[3] <= o[3] for o in rs)]
+    groups = []
+    for r in keep:
+        hit = [g for g in groups if any(r[0] <= o[2] and o[0] <= r[2] and r[1] <= o[3] and o[1] <= r[3] for o in g)]
+        merged = [r]
+        for g in hit:
+            merged.extend(g)
+            groups.remove(g)
+        groups.append(merged)
+    out = []
+    for g in groups:
+        g = sorted(g)
+        box = (min(o[0] for o in g), min(o[1] for o in g), max(o[2] for o in g), max(o[3] for o in g))
+        out.append((box, g))
+    return sorted(out)
 
 
 def _merge_rects(rects):

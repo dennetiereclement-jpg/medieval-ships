@@ -31,7 +31,8 @@ import com.google.gson.JsonParser;
  *  "textures": [{"name": "wreck_details.png", "path": "textures/entity/wreck_details.png", "uv_width": 512, "uv_height": 512}],
  *                                        // appended to the ship's textures: an added face's "texture" index counts them
  *  "pose": {"roll": 14, "pitch": -2, "yaw": 0, "bury": 1.5, "offset": [0, 0, -12]},
- *  "tears": [{"texture": 0, "rect": [u0, v0, u1, v1], "amount": 0.4}, ...]}   // torn sails ({@link WreckTexture})
+ *  "tears": [{"texture": 0, "rect": [u0, v0, u1, v1], "amount": 0.4, "keep": [[u0, v0, u1, v1], ...]}, ...]}
+ *                                                       // torn sails ({@link WreckTexture}); "keep" optional
  * </pre>
  *
  * The coordinates of the added elements and bones are Blockbench pixels of the ship's model space (the added elements
@@ -103,8 +104,15 @@ public final class WreckPatch {
 		return o.has(k) && o.get(k).isJsonPrimitive() ? o.get(k).getAsDouble() : 0.0;
 	}
 
-	/** One torn area of a texture (texels, {@code u1}/{@code v1} exclusive) and how much of it is torn away (0-1). */
-	public record Tear(int texture, int u0, int v0, int u1, int v1, double amount) {
+	/**
+	 * One torn area of a texture (texels, {@code u1}/{@code v1} exclusive) and how much of it is torn away (0-1). {@code keep}:
+	 * the rectangles of the area that other faces of the wreck use (a plank or a banner that lies between two sails in the
+	 * texture), never torn; null when there are none.
+	 */
+	public record Tear(int texture, int u0, int v0, int u1, int v1, double amount, int[][] keep) {
+		public Tear(int texture, int u0, int v0, int u1, int v1, double amount) {
+			this(texture, u0, v0, u1, v1, amount, null);
+		}
 	}
 
 	/** The torn areas of a patch (none when it has none). */
@@ -123,8 +131,20 @@ public final class WreckPatch {
 				continue;
 			}
 			int u0 = r.get(0).getAsInt(), v0 = r.get(1).getAsInt(), u1 = r.get(2).getAsInt(), v1 = r.get(3).getAsInt();
+			int[][] keep = null;
+			if (o.has("keep") && o.get("keep").isJsonArray()) {
+				List<int[]> ps = new ArrayList<>();
+				for (JsonElement pe : o.getAsJsonArray("keep")) {
+					if (pe.isJsonArray() && pe.getAsJsonArray().size() == 4) {
+						JsonArray pa = pe.getAsJsonArray();
+						int a0 = pa.get(0).getAsInt(), b0 = pa.get(1).getAsInt(), a1 = pa.get(2).getAsInt(), b1 = pa.get(3).getAsInt();
+						ps.add(new int[] {Math.min(a0, a1), Math.min(b0, b1), Math.max(a0, a1), Math.max(b0, b1)});
+					}
+				}
+				keep = ps.toArray(new int[0][]);
+			}
 			out.add(new Tear(o.has("texture") ? o.get("texture").getAsInt() : 0, Math.min(u0, u1), Math.min(v0, v1), Math.max(u0, u1), Math.max(v0, v1),
-					Math.max(0.0, Math.min(1.0, o.has("amount") ? o.get("amount").getAsDouble() : 0.4))));
+					Math.max(0.0, Math.min(1.0, o.has("amount") ? o.get("amount").getAsDouble() : 0.4)), keep));
 		}
 		return out;
 	}

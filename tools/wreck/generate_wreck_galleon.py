@@ -19,7 +19,7 @@ FAST = "--fast" in sys.argv
 
 def damage(wk):
     # ---- pose : gite sur tribord (-x : le cote bas), proue un peu basse, quille et bouchain de tribord enfouis
-    wk.pose(roll=16.0, pitch=-2.0, bury=1.0)
+    wk.pose(roll=16.0, pitch=-3.5, bury=1.6)  # proue basse et quille enfouie : posee sur le sol, pas en l'air
 
     # ---- grand trou a tribord au niveau de la cale : son bas au ras du sol, on y entre a pied
     wk.hole((-4.7, 0.05, 1.2), (1.6, 1.7, 2.3), bones=["hull", "gunports"], jag=0.4, seed=1)
@@ -43,11 +43,9 @@ def damage(wk):
     wk.jostle(near[::2], angle=14, shift=0.06, lift=0.12, seed=8)
 
     # ---- grand mat : brise a 2.6 blocs au-dessus du pont, couche vers la poupe, sa tete sur le toit de la dunette
-    wk.thin(wk.select(bones=["sail_main_topsail", "sail_main_course"]), keep=0.5, seed=23)
     wk.break_off(["mainmast"], at=(0, 3.6, 1.0), normal=(0.04, 1, 0.0), rotate=[("x", -76.5), ("z", 3.5)], name="mat_grand_tombe", jag=0.2,
                  seed=11, drop=["flag_main"])
     # ---- misaine : cassee a 7 blocs, sa tete pend le long de tribord jusqu'au sol
-    wk.thin(wk.select(bones=["sail_fore_topsail", "sail_fore_course"]), keep=0.6, seed=24)
     wk.break_off(["foremast"], at=(0, 7.0, 13.0), normal=(0, 1, 0), rotate=[("z", 96), ("y", -8)], name="misaine_pendante", jag=0.18, seed=12,
                  drop=["flag_fore"], carry=["brace_fore_course"])
     # ---- le foc est arrache (il n'en reste que des lambeaux, details), le beaupre casse au ras de la figure de proue, pique au sol
@@ -69,9 +67,8 @@ def damage(wk):
     wk.remove(wk.select(bones=["ropes", "rope_furl"], fn=floating))
     wk.thin(wk.select(bones=["ropes"]), keep=0.55, seed=21)
     wk.thin(wk.select(bones=["lanterns"]), keep=0.75, seed=22)
-    wk.thin(wk.select(bones=["sail_mizzen", "sail_sprit"]), keep=0.75, seed=25)
-    # ---- voiles dechirees (trous dans la texture des voiles), drapeaux en lambeaux
-    wk.tear(bones=["sail_", "brace_"], amount=0.44)
+    # ---- voiles dechirees : grands trous dans la texture (jamais de cubes retires au hasard : un damier), drapeaux en lambeaux
+    wk.tear(bones=["sail_"], amount=0.44)  # les voiles seules (pas les vergues ni les voiles serrees des brace_)
     wk.tear(bones=["flag_"], amount=0.5)
     # ---- les pieces tombees reposent sur le sol (apres la gite) : le canon, le gouvernail, le beaupre pique, la misaine
     wk.drop("canon_tombe", 0.0)

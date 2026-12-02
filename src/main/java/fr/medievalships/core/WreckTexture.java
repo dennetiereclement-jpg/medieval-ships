@@ -243,16 +243,27 @@ public final class WreckTexture {
 
 	/** The share of a torn area's canvas lost to its big holes (the rest of {@code amount}'s effect: the frayed bottom). */
 	static final double HOLE_SHARE = 0.8;
-	/** Height of the frayed band at the bottom of a torn area (share of its height, at least 2 texels). */
+	/** Height of the frayed band at the bottom of a column of a torn area (share of its canvas, at least 2 texels, at most a cell). */
 	static final double FRAY_BAND = 0.22;
 
 	/**
+	 * The size of the noise cells of a torn area (texels): a quarter of its smaller side, between 6 and 48, so that a sail has
+	 * a few big holes whatever the density of its texture (a 16-texel flag: cells of 6; a 256 x 192 sail: cells of 48).
+	 */
+	static int cell(int w, int h) {
+		return Math.max(6, Math.min(48, Math.min(w, h) / 4));
+	}
+
+	/**
 	 * Tears an area, like a sail rotted and ripped by the wind (1.38.0): a few BIG holes with ragged edges (a low-frequency
-	 * noise, cells of 10 and 4.5 texels, under the quantile {@code amount x HOLE_SHARE} of the area's canvas: exactly that
-	 * share of it lost), the bottom of the area frayed into vertical strips of unequal lengths (strips two texels wide, about a
-	 * third left whole), no lone texel (holes and islands of canvas of fewer than 3 texels, 4-connected, are filled / torn
-	 * away), and round each hole a border of darkened, burnt canvas (one texel dark, the second one a little darker). Alpha
-	 * stays 0 or what it was. The texels already transparent (outside the sail's own shape) are left alone.
+	 * noise, cells of {@link #cell} and 0.45 of it, under the quantile {@code amount x HOLE_SHARE} of the area's canvas), holes
+	 * smaller than a sixteenth of a cell squared filled again, the bottom of each column of the area frayed into vertical strips
+	 * of unequal lengths (strips an eighth of a cell wide, at least 2 texels, about a third left whole; at most {@code FRAY_BAND}
+	 * of the column's canvas and half of it, at most a cell: a triangular sail keeps its shape), no lone texel (holes of
+	 * fewer than 3 texels filled, islands of canvas smaller than a 24th of a cell squared torn away; 4-connected components),
+	 * and round each hole a border of darkened, burnt canvas (a 24th of a cell wide, at least 1 texel, dark; as much again a
+	 * little darker). The texels of the area that are not transparent already and not in one of its {@code keep} rectangles
+	 * (used by other faces) are canvas. Alpha stays 0 or what it was.
 	 */
 	static void tear(int[] argb, int w, int h, WreckPatch.Tear t, int s) {
 		int u0 = Math.max(0, t.u0()), v0 = Math.max(0, t.v0()), u1 = Math.min(w, t.u1()), v1 = Math.min(h, t.v1());
@@ -261,24 +272,35 @@ public final class WreckTexture {
 			return;
 		}
 		int n = W * H;
+		boolean[] kept = new boolean[n];
+		if (t.keep() != null) {
+			for (int[] p : t.keep()) {
+				for (int y = Math.max(v0, p[1]); y < Math.min(v1, p[3]); y++) {
+					for (int x = Math.max(u0, p[0]); x < Math.min(u1, p[2]); x++) {
+						kept[(y - v0) * W + (x - u0)] = true;
+					}
+				}
+			}
+		}
+		int cell = cell(W, H);
 		double[] noise = new double[n];
-		// 0: transparent already (not canvas), 1: canvas, 2: torn away
+		// 0: not canvas (kept for other faces, or transparent already), 1: canvas, 2: torn away
 		byte[] cls = new byte[n];
 		int canvas = 0;
 		for (int y = v0; y < v1; y++) {
 			for (int x = u0; x < u1; x++) {
 				int i = (y - v0) * W + (x - u0);
-				noise[i] = 0.7 * noise(x, y, 10.0, s + 41) + 0.3 * noise(x, y, 4.5, s + 43);
-				if ((argb[y * w + x] >>> 24) != 0) {
+				if (!kept[i] && (argb[y * w + x] >>> 24) != 0) {
 					cls[i] = 1;
 					canvas++;
+					noise[i] = 0.7 * noise(x, y, cell, s + 41) + 0.3 * noise(x, y, cell * 0.45, s + 43);
 				}
 			}
 		}
 		if (canvas == 0) {
 			return;
 		}
-		// the big holes: the given share of the canvas, where the noise is lowest
+		// the big holes: the given share of the canvas, where the noise is lowest; the small ones filled again
 		double[] values = new double[canvas];
 		for (int i = 0, k = 0; i < n; i++) {
 			if (cls[i] == 1) {
@@ -294,110 +316,123 @@ public final class WreckTexture {
 				cls[i] = 2;
 			}
 		}
-		// the frayed bottom: strips two texels wide, of unequal lengths, a third of them whole
-		int band = Math.max(2, (int) Math.floor(H * FRAY_BAND));
-		for (int x = u0; x < u1; x++) {
-			int q = (x - u0) / 2;
-			int len = hash(q, 7, s + 47) < 0.35 ? 0 : (int) Math.floor(hash(q, 13, s + 49) * (band + 1));
-			for (int y = v1 - len; y < v1; y++) {
-				int i = (y - v0) * W + (x - u0);
-				if (cls[i] == 1) {
-					cls[i] = 2;
+		fill(cls, W, H, (byte) 2, Math.max(3, cell * cell / 16), (byte) 1);
+		// the frayed bottom of each column: strips of unequal lengths, a third of them whole
+		int strip = Math.max(2, cell / 8);
+		for (int x = 0; x < W; x++) {
+			int bottom = -1, count = 0;
+			for (int y = H - 1; y >= 0; y--) {
+				if (cls[y * W + x] != 0) {
+					bottom = bottom < 0 ? y : bottom;
+					count++;
+				}
+			}
+			if (count < 4) {
+				continue;
+			}
+			int band = Math.max(2, Math.min((int) Math.floor(count * FRAY_BAND), cell));
+			int q = x / strip;
+			int len = hash(q, 7, s + 47) < 0.35 ? 0 : 2 + (int) Math.floor(hash(q, 13, s + 49) * (band - 1));
+			len = Math.min(len, count / 2);
+			for (int y = Math.max(0, bottom - len + 1); y <= bottom; y++) {
+				if (cls[y * W + x] == 1) {
+					cls[y * W + x] = 2;
 				}
 			}
 		}
-		// no lone texel: the holes of fewer than 3 texels filled, then the islands of canvas of fewer than 3 texels torn away
-		boolean[] small = small(cls, W, H, (byte) 2);
-		for (int i = 0; i < n; i++) {
-			if (small[i]) {
-				cls[i] = 1;
-			}
-		}
-		small = small(cls, W, H, (byte) 1);
-		for (int i = 0; i < n; i++) {
-			if (small[i]) {
-				cls[i] = 2;
-			}
-		}
-		// the burnt border round the holes (from the final holes), then the holes themselves
+		// no lone texel: the holes of fewer than 3 texels filled, the small islands of canvas torn away
+		fill(cls, W, H, (byte) 2, 3, (byte) 1);
+		fill(cls, W, H, (byte) 1, Math.max(3, cell * cell / 24), (byte) 2);
+		// the burnt border round the holes, then the holes themselves
+		int r1 = Math.max(1, cell / 24), r2 = 2 * r1;
 		double[] c = new double[3];
-		for (int y = v0; y < v1; y++) {
-			for (int x = u0; x < u1; x++) {
-				int i = (y - v0) * W + (x - u0);
+		for (int y = 0; y < H; y++) {
+			for (int x = 0; x < W; x++) {
+				int i = y * W + x;
 				if (cls[i] != 1) {
 					continue;
 				}
-				int d = holeDistance(cls, W, H, x - u0, y - v0);
+				int d = holeDistance(cls, W, H, x, y, r2);
 				if (d == 0) {
 					continue;
 				}
-				int p = argb[y * w + x];
+				int at = (y + v0) * w + (x + u0);
+				int p = argb[at];
 				c[0] = (p >> 16) & 0xff;
 				c[1] = (p >> 8) & 0xff;
 				c[2] = p & 0xff;
-				if (d == 1) {
+				if (d <= r1) {
 					mix(c, 34.0, 24.0, 16.0, 0.55);
 				} else {
 					mix(c, 60.0, 45.0, 30.0, 0.3);
 				}
-				argb[y * w + x] = (p & 0xff000000) | (channel(c[0]) << 16) | (channel(c[1]) << 8) | channel(c[2]);
+				argb[at] = (p & 0xff000000) | (channel(c[0]) << 16) | (channel(c[1]) << 8) | channel(c[2]);
 			}
 		}
-		for (int y = v0; y < v1; y++) {
-			for (int x = u0; x < u1; x++) {
-				if (cls[(y - v0) * W + (x - u0)] == 2) {
-					argb[y * w + x] = 0;
+		for (int y = 0; y < H; y++) {
+			for (int x = 0; x < W; x++) {
+				if (cls[y * W + x] == 2) {
+					argb[(y + v0) * w + (x + u0)] = 0;
 				}
 			}
 		}
 	}
 
-	/** The texels of class {@code c} in components (4-connected, inside the area) of 1 or 2 texels. */
-	static boolean[] small(byte[] cls, int W, int H, byte c) {
+	/** The components (4-connected, inside the area) of class {@code c} smaller than {@code min} texels become class {@code to}. */
+	static void fill(byte[] cls, int W, int H, byte c, int min, byte to) {
 		int n = W * H;
-		int[] nb = new int[n];
-		for (int y = 0; y < H; y++) {
-			for (int x = 0; x < W; x++) {
-				int i = y * W + x;
-				if (cls[i] != c) {
-					continue;
+		boolean[] seen = new boolean[n];
+		int[] stack = new int[n];
+		int[] comp = new int[n];
+		for (int i0 = 0; i0 < n; i0++) {
+			if (cls[i0] != c || seen[i0]) {
+				continue;
+			}
+			int sp = 0, size = 0;
+			stack[sp++] = i0;
+			seen[i0] = true;
+			while (sp > 0) {
+				int i = stack[--sp];
+				comp[size++] = i;
+				int x = i % W, y = i / W;
+				if (x > 0 && !seen[i - 1] && cls[i - 1] == c) {
+					seen[i - 1] = true;
+					stack[sp++] = i - 1;
 				}
-				nb[i] = (x > 0 && cls[i - 1] == c ? 1 : 0) + (x < W - 1 && cls[i + 1] == c ? 1 : 0) + (y > 0 && cls[i - W] == c ? 1 : 0)
-						+ (y < H - 1 && cls[i + W] == c ? 1 : 0);
+				if (x < W - 1 && !seen[i + 1] && cls[i + 1] == c) {
+					seen[i + 1] = true;
+					stack[sp++] = i + 1;
+				}
+				if (y > 0 && !seen[i - W] && cls[i - W] == c) {
+					seen[i - W] = true;
+					stack[sp++] = i - W;
+				}
+				if (y < H - 1 && !seen[i + W] && cls[i + W] == c) {
+					seen[i + W] = true;
+					stack[sp++] = i + W;
+				}
+			}
+			if (size < min) {
+				for (int j = 0; j < size; j++) {
+					cls[comp[j]] = to;
+				}
 			}
 		}
-		boolean[] out = new boolean[n];
-		for (int y = 0; y < H; y++) {
-			for (int x = 0; x < W; x++) {
-				int i = y * W + x;
-				if (cls[i] != c) {
-					continue;
-				}
-				if (nb[i] == 0) {
-					out[i] = true;
-				} else if (nb[i] == 1) {
-					int j = x > 0 && cls[i - 1] == c ? i - 1 : x < W - 1 && cls[i + 1] == c ? i + 1 : y > 0 && cls[i - W] == c ? i - W : i + W;
-					out[i] = nb[j] == 1;
-				}
-			}
-		}
-		return out;
 	}
 
-	/** 1 when a torn texel touches this one (8 neighbours), 2 when one is two texels away (Chebyshev), else 0. */
-	static int holeDistance(byte[] cls, int W, int H, int x, int y) {
+	/** The Chebyshev distance (1 to {@code r}) from a texel to the nearest torn one, 0 when none is that close. */
+	static int holeDistance(byte[] cls, int W, int H, int x, int y, int r) {
 		int best = 0;
-		for (int dy = -2; dy <= 2; dy++) {
-			for (int dx = -2; dx <= 2; dx++) {
+		for (int dy = -r; dy <= r; dy++) {
+			for (int dx = -r; dx <= r; dx++) {
 				int xx = x + dx, yy = y + dy;
 				if ((dx == 0 && dy == 0) || xx < 0 || yy < 0 || xx >= W || yy >= H || cls[yy * W + xx] != 2) {
 					continue;
 				}
 				int d = Math.max(Math.abs(dx), Math.abs(dy));
-				if (d == 1) {
-					return 1;
+				if (best == 0 || d < best) {
+					best = d;
 				}
-				best = 2;
 			}
 		}
 		return best;
