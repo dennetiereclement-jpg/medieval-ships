@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_roue_engin.bbmodel",
+ "texture": "textures/entity/bataille_g_rouge.png",
+ "decor": null,
+ "extent": [
+  -0.783,
+  0.0,
+  -0.493,
+  0.783,
+  1.532,
+  0.409
+ ],
+ "colliders": [
+  [
+   -0.7,
+   0.0,
+   -0.25,
+   0.7,
+   1.35,
+   0.25
+  ]
+ ],
+ "light": 0,
+ "group": "g"
+}
