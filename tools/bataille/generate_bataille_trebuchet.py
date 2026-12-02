@@ -10,7 +10,8 @@ CHAINES a une broche de fer ; le grand bout, abaisse vers l'arriere, porte la FR
 dont le BOULET de pierre repose au sol ; une chaine de DETENTE tient le bras a une caisse moussue posee sur le
 chassis. Bannière de la couleur (galon or, epees croisees) pendue a une perche plantee a l'arriere droite (os
 wave_0). Pile de poutres de reserve et foin a l'avant, bobine de corde a l'avant droite, pierres, touffes d'herbe.
-~3.7 x 7 x 7.3 blocs (le bras est dans le plan y-z : le boulet part vers l'AVANT, +z).
+~5 x 6.9 x 8 blocs, bois massifs (poteaux 0.54, jambes 0.48, bras 0.62 x 0.5), plancher plein, blocs empiles a
+l'avant, caisse de contrepoids de 1.5 a cornieres de fer (le bras est dans le plan y-z : le boulet part vers l'AVANT, +z).
 
 Animations (brief 1.40.0 C) :
   tir (hold, 3.5 s) : le bras tremble (grincement), la detente lache (0.35 s), le contrepoids tombe, le bras pivote
@@ -36,26 +37,29 @@ import batlib_f as bf  # noqa: E402
 P = bf.P
 NAME = "bataille_trebuchet"
 REQUIRED = ("wavez_0", "bras", "contrepoids", "fronde", "projectile", "chaine_detente", "fx_impact_0", "fx_impact_1")
-XF = 1.0                        # chevalets a x = +-XF
+XF = 1.2                        # chevalets a x = +-XF
+RW = 0.22                       # demi-largeur des longerons (bois massifs)
+PH = 0.27                       # demi-section des poteaux
+AW, AH = 0.62, 0.5              # section du bras (hauteur dans son plan, epaisseur en x)
 YA = 5.85                       # hauteur de l'axe
 A = np.array([0.0, YA, 0.0])    # axe du bras
 LL, LS, ALPHA = 3.9, 1.75, 22.0  # grand bras, petit bras, angle de repos (sous l'horizontale vers l'arriere)
 UL = np.array([0.0, -math.sin(math.radians(ALPHA)), -math.cos(math.radians(ALPHA))])   # direction du grand bras
 H = A - LS * UL                 # broche du contrepoids (petit bout, en haut a l'avant)
 TB = A + (LL - 0.12) * UL       # traverse de bout (attache de la fronde)
-KD = A + 2.75 * UL + np.array([-0.36, 0.0, 0.0])   # anneau de la chaine de detente (cote gauche du bras)
+KD = A + 2.75 * UL + np.array([-0.48, 0.0, 0.0])   # anneau de la chaine de detente (cote gauche du bras)
 BD = 0.86                       # diametre du boulet
-SX = 0.5                        # la fronde pend a DROITE du bras (x > 0) : elle ne croise jamais le bras
+SX = 0.65                       # la fronde pend a DROITE du bras (x > 0) : elle ne croise jamais le bras
 BC = np.array([SX, 0.06 + BD / 2, TB[2]])         # centre du boulet au repos (dans la poche, au sol)
 SL = TB[1] - BC[1]              # longueur de fronde (traverse -> centre de la poche)
-YB, YT = 0.55, 0.9              # longerons (dessous / dessus)
+YB, YT = 0.42, 0.92             # longerons (dessous / dessus)
 ZE = 2.75                       # bouts des longerons
-WR = 0.5                        # rayon des roues
+WR = 0.55                       # rayon des roues
 ZW = 1.75                       # essieux a z = +-ZW
-CW_DROP = 0.78                  # chaines du contrepoids (broche -> dessus de la caisse)
-ANCHOR_Y = 1.32                 # dessus de la caisse d'ancrage
+CW_DROP = 0.85                  # chaines du contrepoids (broche -> dessus de la caisse)
+ANCHOR_Y = 1.42                 # dessus de la caisse d'ancrage
 IMPACT = np.array([SX, 0.0, 14.0])
-BANNER = (1.75, -2.75)          # perche de la banniere (x, z)
+BANNER = (2.15, -2.75)          # perche de la banniere (x, z)
 
 
 # ---------------------------------------------------------------- cinematique (degres ; angles du MONDE autour de +x)
@@ -143,98 +147,121 @@ def pouch(theta, psi):
 
 
 # ---------------------------------------------------------------- geometrie
-def base(m, r):
-    for s, nm in ((-1, "g"), (1, "d")):
-        m.box(r, "longeron_" + nm, s * XF - 0.15, YB, -ZE, s * XF + 0.15, YT, ZE, {"all": "beam", "+z": "end", "-z": "end"})
-    for i, z in enumerate((-ZW, ZW)):             # traverses porte-essieu (l'essieu passe dedans)
-        m.box(r, "traverse_%d" % i, -XF - 0.26, WR - 0.02, z - 0.12, XF + 0.26, YT + 0.075, z + 0.12,
-              {"all": "beam", "+x": "end", "-x": "end"})
-    for i, (x0, x1) in enumerate(((-0.88, -0.42), (-0.4, 0.0), (0.02, 0.42), (0.44, 0.88))):   # plancher avant
-        m.box(r, "planche_%d" % i, x0, YT - 0.05, 1.58 - 0.02 * (i % 2), x1, YT + 0.02 + 0.015 * (i % 2),
-              2.43 + 0.03 * (i % 2), {"all": "wood", "+z": "end", "-z": "end"})
-    for i, z in enumerate((-ZW, ZW)):
-        m.box(r, "essieu_%d" % i, -XF - 0.42, WR + 0.03, z - 0.07, XF + 0.42, WR + 0.17, z + 0.07,
-              {"all": "beam", "+x": "iron", "-x": "iron"})
-
-
 def wheels(m, r):
-    base_kw = dict(th=3 * P, rim=3.5 * P, hub=0.19, spokes=8, spoke_w=2.25 * P, spoke_d=1.25 * P, n_rim=12, backing=True)
+    """Quatre grosses roues A RAYONS cerclees de fer ; renvoie la hauteur du centre (essieux)."""
+    base_kw = dict(th=4 * P, rim=4.5 * P, hub=0.22, spokes=8, spoke_w=3 * P, spoke_d=2 * P, n_rim=12, backing=True)
+    cy = None
     for nm, s, z, ph in (("roue_avg", -1, ZW, 7.0), ("roue_avd", 1, ZW, 3.5), ("roue_arg", -1, -ZW, 12.5),
                          ("roue_ard", 1, -ZW, 1.5)):
         R = bf.ry(90.0 * s)
         kw = dict(base_kw, R=R, phase=ph)
-        c = np.array([s * (XF + 0.15 + 0.04 + 3 * P / 2 + 0.01), WR + 0.1, z])
+        c = np.array([s * (XF + RW + 0.04 + 2 * P + 0.01), WR + 0.15, z])
         c[1] -= bf.wheel_low(c, WR, **kw) - 0.004
         bf.wheel(m, r, nm, c, WR, **kw)
+        cy = c[1]
+    return cy
+
+
+def base(m, r, wc):
+    """Chassis massif : longerons epais, traverses porte-essieu, essieux, PLANCHER plein de planches, ferrures."""
+    for s, nm in ((-1, "g"), (1, "d")):
+        m.box(r, "longeron_" + nm, s * XF - RW, YB, -ZE, s * XF + RW, YT, ZE, {"all": "beam", "+z": "end", "-z": "end"})
+        key = "+x" if s > 0 else "-x"
+        for i, z in enumerate((-0.95, 0.95)):
+            bf.plate(m, r, "longeron_ferrure_%s%d" % (nm, i), (s * (XF + RW + 0.02), (YB + YT) / 2, z), key, (0.3, 0.3), 0.08)
+    for i, z in enumerate((-ZW, ZW)):             # traverses porte-essieu (l'essieu passe dedans)
+        m.box(r, "traverse_%d" % i, -XF - RW - 0.03, wc - 0.14, z - 0.15, XF + RW + 0.03, YT - 0.06, z + 0.15,
+              {"all": "beam", "+x": "end", "-x": "end"})
+        m.box(r, "essieu_%d" % i, -XF - RW - 0.2, wc - 0.08, z - 0.08, XF + RW + 0.2, wc + 0.08, z + 0.08,
+              {"all": "beam", "+x": "iron", "-x": "iron"})
+    xs = np.linspace(-(XF - RW + 0.04), XF - RW + 0.04, 8)
+    for i in range(7):                            # plancher plein (planches le long de z, hauteurs alternees)
+        x0 = xs[i] - (0.01 if i else 0.0)
+        x1 = xs[i + 1] + (0.01 if i < 6 else 0.0)
+        y0 = YT - (0.04 if i % 2 == 0 else 0.055)
+        y1 = YT + (0.06 if i % 2 == 0 else 0.08)
+        zz = 2.6 if i % 2 == 0 else 2.57
+        m.box(r, "plancher_%d" % i, x0, y0, -zz, x1, y1, zz, {"all": "wood", "+z": "end", "-z": "end"})
+
+
+def front_stack(m, r):
+    """Blocs et caisses empiles a l'avant du plancher (case 01)."""
+    yb = YT + 0.035
+    for i, (x0, x1, z0, z1, h, y, yaw, mat) in enumerate(((-0.95, -0.35, 2.0, 2.5, 0.42, yb, 3.0, "crate"),
+                                                          (-0.3, 0.25, 2.04, 2.54, 0.36, yb, -4.0, "crate_v"),
+                                                          (-0.78, -0.2, 2.08, 2.46, 0.36, yb + 0.4, 6.0, "crate"),
+                                                          (0.32, 0.78, 2.1, 2.5, 0.3, yb, 2.0, "wood_d"))):
+        c = ((x0 + x1) / 2, y + h / 2, (z0 + z1) / 2)
+        bf.rbox(m, r, "bloc_av_%d" % i, c, (x1 - x0, h, z1 - z0), {"all": mat, "+y": "wood_l"}, bf.ry(yaw))
 
 
 def trestle(m, r, s, nm):
     x = s * XF
-    m.box(r, "poteau_" + nm, x - 0.16, YT - 0.1, -0.16, x + 0.16, YA + 0.42, 0.16, {"all": "beam_v", "+y": "end"})
-    m.box(r, "chapeau_" + nm, x - 0.19, YA + 0.4, -0.19, x + 0.19, YA + 0.5, 0.19, "iron")
-    m.box(r, "pied_" + nm, x - 0.2, YT - 0.04, -0.24, x + 0.2, YT + 0.025, 0.24, {"all": "beam", "+y": "iron"})
-    m.box(r, "palier_" + nm, x - 0.21, YA - 0.21, -0.22, x + 0.21, YA + 0.21, 0.22,
+    m.box(r, "poteau_" + nm, x - PH, YT - 0.1, -PH, x + PH, YA + 0.5, PH, {"all": "beam_v", "+y": "end"})
+    m.box(r, "chapeau_" + nm, x - 0.29, YA + 0.48, -0.29, x + 0.29, YA + 0.6, 0.29, "iron")
+    m.box(r, "pied_" + nm, x - 0.32, YT - 0.02, -0.36, x + 0.32, 1.3, 0.36, {"all": "beam", "+y": "iron"})
+    m.box(r, "palier_" + nm, x - 0.32, YA - 0.28, -0.33, x + 0.32, YA + 0.28, 0.33,
           {"all": "beam", "+y": "iron", "-y": "iron"})
     key = "+x" if s > 0 else "-x"
-    bf.plate(m, r, "palier_ferrure_" + nm, (x + s * 0.235, YA, 0.0), key, (0.4, 0.4), 0.06)
+    bf.plate(m, r, "palier_ferrure_" + nm, (x + s * 0.33, YA, 0.0), key, (0.5, 0.5), 0.1)
     legs = []
-    for side, zb, th in (("av", 2.5, 0.26), ("ar", -2.5, 0.22)):
-        legs.append(bf.beam(m, r, "jambe_%s_%s" % (side, nm), (x, YT - 0.04, zb), (x, 4.75, 0.12 * np.sign(zb)), 0.31, th,
+    for side, zb, th in (("av", 2.4, 0.4), ("ar", -2.4, 0.32)):
+        legs.append(bf.beam(m, r, "jambe_%s_%s" % (side, nm), (x, YT - 0.02, zb), (x, 4.75, 0.12 * np.sign(zb)), 0.48, th,
                             mat="beam"))
-        m.box(r, "semelle_%s_%s" % (side, nm), x - 0.175, YT - 0.01, zb * 0.98 - 0.17, x + 0.175, YT + 0.1,
-              zb * 0.98 + 0.17, {"all": "beam", "+y": "iron"})
-    bf.plate(m, r, "ferrure_haut_" + nm, (x + s * 0.165, 4.5, 0.0), key, (0.46, 0.46), 0.07)
+        m.box(r, "semelle_%s_%s" % (side, nm), x - 0.26, YT - 0.01, zb * 0.98 - 0.25, x + 0.26, YT + 0.15,
+              zb * 0.98 + 0.25, {"all": "beam", "+y": "iron"})
+    bf.plate(m, r, "ferrure_haut_" + nm, (x + s * 0.255, 4.5, 0.0), key, (0.56, 0.56), 0.07)
     # traverse horizontale (cote exterieur), ligatures de corde sur les jambes
-    xo = x + s * 0.16
-    m.box(m.detail, "traverse_h_" + nm, xo - 0.06, 2.5, -1.78, xo + 0.06, 2.72, 1.78, {"all": "beam", "+z": "end", "-z": "end"})
+    xo = x + s * 0.29
+    m.box(m.detail, "traverse_h_" + nm, xo - 0.07, 2.5, -1.85, xo + 0.07, 2.75, 1.85, {"all": "beam", "+z": "end", "-z": "end"})
     for i, z in enumerate((-1.44, 1.44)):
-        m.box(m.detail, "ligature_%s_%d" % (nm, i), xo - 0.085, 2.46, z - 0.21, xo + 0.085, 2.76, z + 0.21, "rope_h")
+        m.box(m.detail, "ligature_%s_%d" % (nm, i), xo - 0.11, 2.46, z - 0.24, xo + 0.11, 2.79, z + 0.24, "rope_h")
     for i, (leg, f) in enumerate(((legs[0], 0.3), (legs[1], 0.3), (legs[0], 0.78), (legs[1], 0.78))):
-        bf.band(m, m.detail, "bague_%s_%d" % (nm, i), leg, leg["L"] * f, 0.08, 0.5 * P, "iron" if i < 2 else "rope_h")
+        bf.band(m, m.detail, "bague_%s_%d" % (nm, i), leg, leg["L"] * f, 0.1, 0.5 * P, "iron" if i < 2 else "rope_h")
     return legs
 
 
 def axle(m, r):
-    m.box(r, "axe", -XF - 0.33, YA - 0.1, -0.1, XF + 0.33, YA + 0.1, 0.1, {"all": "iron"})
+    m.box(r, "axe", -XF - 0.45, YA - 0.14, -0.14, XF + 0.45, YA + 0.14, 0.14, {"all": "iron"})
     for s in (-1, 1):
-        m.box(r, "axe_clavette_%d" % (s > 0), s * (XF + 0.28) - 0.03, YA - 0.15, -0.04, s * (XF + 0.28) + 0.03, YA + 0.15,
-              0.04, "iron")
+        m.box(r, "axe_clavette_%d" % (s > 0), s * (XF + 0.4) - 0.03, YA - 0.2, -0.05, s * (XF + 0.4) + 0.03, YA + 0.2,
+              0.05, "iron")
 
 
 def arm(m, bras):
-    """Bras (os mobile, pivot = axe) : poutre, bagues de fer, flasques a croix autour de l'axe, broche du contrepoids,
-    traverse de bout, anneau de detente."""
+    """Bras massif (os mobile, pivot = axe) : poutre, bagues de fer, flasques a croix autour de l'axe, broche du
+    contrepoids, traverse de bout, anneau de detente."""
     a = H + 0.2 * UL * -1
     b = A + (LL + 0.06) * UL
-    bm = bf.beam(m, bras, "bras", a, b, 0.42, 0.34, mat="beam_l")
+    bm = bf.beam(m, bras, "bras", a, b, AW, AH, mat="beam_l")
     R, L = bm["R"], bm["L"]
     sA = float(np.linalg.norm(A - a))
     db = m.bone("detail_bras", parent=bras, pivot=tuple(A))      # bagues : details (masques au loin)
-    for i, s in enumerate((0.42, 0.72, sA - 0.48, sA + 0.48, sA + 1.45, sA + 2.5, L - 0.42)):
-        bf.band(m, db, "bras_bague_%d" % i, bm, s, 0.1 if i not in (2, 3) else 0.12, 0.5 * P, "iron")
+    for i, s in enumerate((0.42, 0.72, sA - 0.55, sA + 0.55, sA + 1.45, sA + 2.5, L - 0.42)):
+        bf.band(m, db, "bras_bague_%d" % i, bm, s, 0.12, 0.5 * P, "iron")
     for s in (-1, 1):
-        bf.rbox(m, bras, "bras_flasque_%d" % (s > 0), A + np.array([s * 0.215, 0, 0]), (0.62, 0.52, 0.05),
+        bf.rbox(m, bras, "bras_flasque_%d" % (s > 0), A + np.array([s * 0.27, 0, 0]), (0.8, 0.72, 0.08),
                 {"all": "iron", "+z": "plate_x", "-z": "plate_x"}, R)
-    m.cbox(bras, "broche", H, (0.62, 0.1, 0.1), "iron")
+    m.cbox(bras, "broche", H, (0.72, 0.14, 0.14), "iron")
     for s in (-1, 1):
-        bf.rbox(m, bras, "broche_oeil_%d" % (s > 0), H + np.array([s * 0.215, 0, 0]), (0.2, 0.2, 0.05),
+        bf.rbox(m, bras, "broche_oeil_%d" % (s > 0), H + np.array([s * 0.27, 0, 0]), (0.26, 0.26, 0.08),
                 {"all": "iron", "+z": "plate", "-z": "plate"}, R)
     # traverse de bout (fronde), ligature
-    bf.rbox(m, bras, "bras_traverse", TB + np.array([0.25, 0, 0]), (0.16, 0.16, 1.0), {"all": "beam", "+z": "end", "-z": "end"}, R)
+    bf.rbox(m, bras, "bras_traverse", TB + np.array([0.3, 0, 0]), (0.2, 0.2, 1.3), {"all": "beam", "+z": "end", "-z": "end"}, R)
     bf.band(m, bras, "bras_ligature", bm, L - 0.62, 0.08, 0.75 * P, "rope_h")
-    # anneau de detente (cote droit)
-    bf.rbox(m, bras, "anneau_detente", np.array([-0.29, KD[1], KD[2]]), (0.12, 0.1, 0.28), "iron", R)
+    # anneau de detente (cote gauche)
+    bf.rbox(m, bras, "anneau_detente", np.array([-0.38, KD[1], KD[2]]), (0.14, 0.12, 0.36), "iron", R)
     return bm
 
 
 def counterweight(m, bras):
     cw = m.bone("contrepoids", parent=bras, pivot=tuple(H), moving=True)
     top = (0.0, H[1] - CW_DROP, H[2])
-    corners = bf.counterweight(m, cw, "caisse", top, wtop=1.45, h=1.0)
+    corners = bf.counterweight(m, cw, "caisse", top, wtop=1.5, h=1.1, corners=True)
     dc = m.bone("detail_chaines_cp", parent=cw, pivot=tuple(H))
     for i, c in enumerate(corners):
-        start = (0.24 * np.sign(c[0]), H[1] - 0.02, H[2])
-        bf.chain(m, dc, "chaine_cp%d" % i, [start, c], link=0.14, w=0.08, t=0.035)
+        start = (0.3 * np.sign(c[0]), H[1] - 0.02, H[2])
+        bf.chain(m, dc, "chaine_cp%d" % i, [start, c], link=0.15, w=0.09, t=0.04)
     return cw
 
 
@@ -242,11 +269,11 @@ def sling(m, bras):
     fr = m.bone("fronde", parent=bras, pivot=tuple(TB), moving=True)
     yb = BC[1]
     dc = m.bone("detail_cordes_fronde", parent=fr, pivot=tuple(TB))
-    for k, x in enumerate((SX - 0.17, SX + 0.17)):
-        bf.rope_line(m, dc, "fronde_corde_%d" % k, (x, TB[1] - 0.06, TB[2]), (x, yb + 0.02, TB[2]), th=1.5 * P, mat="rope", n=1)
+    for k, x in enumerate((SX - 0.15, SX + 0.15)):
+        bf.rope_line(m, dc, "fronde_corde_%d" % k, (x, TB[1] - 0.08, TB[2]), (x, yb + 0.02, TB[2]), th=1.5 * P, mat="rope", n=1)
     # poche : fond (cuir de jute), deux sangles qui remontent sur les cotes du boulet
-    m.box(fr, "poche_fond", SX - 0.21, 0.0, TB[2] - 0.2, SX + 0.21, 0.06, TB[2] + 0.2, {"all": "sack"}, ground=False)
-    for k, x in enumerate((SX - 0.17, SX + 0.17)):
+    m.box(fr, "poche_fond", SX - 0.19, 0.0, TB[2] - 0.2, SX + 0.19, 0.06, TB[2] + 0.2, {"all": "sack"}, ground=False)
+    for k, x in enumerate((SX - 0.15, SX + 0.15)):
         m.box(fr, "poche_sangle_%d" % k, x - 0.035, 0.05, TB[2] - 0.13, x + 0.035, yb + 0.06, TB[2] + 0.13, "sack",
               ground=False)
     return fr
@@ -257,9 +284,10 @@ def trigger(m, bras, r):
     dc = m.bone("detail_chaine_det", parent=ch, pivot=tuple(KD))
     bf.chain(m, dc, "chaine_det", [KD + np.array([0, -0.05, 0]), (KD[0], ANCHOR_Y + 0.12, KD[2])], link=0.2, w=0.1, t=0.045)
     bf.rbox(m, ch, "crochet_det", (KD[0], ANCHOR_Y + 0.09, KD[2]), (0.06, 0.12, 0.14), "iron", np.eye(3))
-    # caisse d'ancrage moussue posee sur le chassis (anneau)
+    # caisse d'ancrage moussue posee sur le plancher (anneau)
     z0 = KD[2]
-    bf.crate(m, r, "ancre_caisse", -0.56, -0.16, YT - 0.05, ANCHOR_Y - 0.06, z0 - 0.22, z0 + 0.22, plank="crate", ground=False)
+    bf.crate(m, r, "ancre_caisse", KD[0] - 0.24, KD[0] + 0.24, YT + 0.035, ANCHOR_Y - 0.06, z0 - 0.24, z0 + 0.24,
+             plank="crate", ground=False)
     m.box(r, "ancre_anneau", KD[0] - 0.05, ANCHOR_Y - 0.02, z0 - 0.06, KD[0] + 0.05, ANCHOR_Y + 0.04, z0 + 0.06, "iron",
           ground=False)
     bf.moss_cap(m, "ancre_mousse", _find(m, "ancre_caisse"), 0.7, rng=random.Random(4))
@@ -289,35 +317,37 @@ def banner(m, r):
 
 
 def scenery(m, r, rng):
-    bf.lumber(m, r, "reserve", (-0.95, 3.12), n=3, L=1.3, s=0.2, yaw=0.0, seed=11)
-    for i, (x, z, sx, sy, sz, yaw) in enumerate(((0.3, 3.15, 0.34, 0.26, 0.3, 8), (0.61, 3.1, 0.26, 0.2, 0.26, -12),
-                                                  (0.45, 3.22, 0.22, 0.42, 0.22, 21))):
+    bf.lumber(m, r, "reserve", (-0.95, 3.15), n=3, L=1.3, s=0.22, yaw=0.0, seed=11)
+    for i, (x, z, sx, sy, sz, yaw) in enumerate(((0.3, 3.18, 0.34, 0.26, 0.3, 8), (0.61, 3.13, 0.26, 0.2, 0.26, -12),
+                                                  (0.45, 3.25, 0.22, 0.42, 0.22, 21))):
         bf.rbox(m, r, "foin_%d" % i, (x, sy / 2, z), (sx, sy, sz), "hay", bf.ry(yaw), ground=True)
-    bf.spool(m, r, "bobine", (1.85, 0.505, 3.05), r=0.38, length=0.66, axis="x")
-    for i, x in enumerate((1.57, 2.13)):
-        for k, z in enumerate((2.73, 3.37)):
+    bf.spool(m, r, "bobine", (1.9, 0.505, 3.1), r=0.38, length=0.66, axis="x")
+    for i, x in enumerate((1.62, 2.18)):
+        for k, z in enumerate((2.78, 3.42)):
             m.box(r, "bobine_cale_%d%d" % (i, k), x - 0.07, 0.0, z - 0.07, x + 0.07, 0.18, z + 0.07, "beam_g")
-    bf.rope_line(m, m.detail, "bobine_bout", (1.95, 0.3, 3.32), (2.25, 0.06, 3.6), th=1.5 * P, sag=0.0, n=1)
-    for i, (x, z, sx, sy, sz, yaw, mat) in enumerate(((1.3, -3.9, 0.3, 0.2, 0.26, 15, "block_g"),
+    bf.rope_line(m, m.detail, "bobine_bout", (2.0, 0.3, 3.37), (2.3, 0.06, 3.65), th=1.5 * P, sag=0.0, n=1)
+    for i, (x, z, sx, sy, sz, yaw, mat) in enumerate(((1.45, -3.9, 0.3, 0.2, 0.26, 15, "block_g"),
                                                       (-0.7, -3.75, 0.26, 0.16, 0.22, -25, "block_moss"),
-                                                      (1.0, 3.6, 0.24, 0.14, 0.2, 40, "block"),
-                                                      (-1.7, 2.2, 0.22, 0.13, 0.2, 10, "block_g"))):
+                                                      (1.0, 3.65, 0.24, 0.14, 0.2, 40, "block"),
+                                                      (-1.9, 2.6, 0.22, 0.13, 0.2, 10, "block_g"))):
         bf.rock(m, r if i < 2 else m.detail, "pierre_%d" % i, (x, z), (sx, sy, sz), yaw=yaw, mat=mat)
-    bf.debris(m, "gravats", 0.0, -3.35, 1.0, 0.4, n=6, seed=41, mats=("soil", "stone", "soil"), hmax=1.75)
-    for i, (x, z, s, k) in enumerate(((-1.75, 2.9, 0.34, "grass_a"), (1.25, 3.25, 0.3, "grass_b"), (0.15, 3.3, 0.26, "grass_c"),
-                                      (1.85, -1.0, 0.32, "grass_a"), (-1.6, -2.7, 0.3, "grass_dry"), (1.1, -3.5, 0.3, "grass_a"),
-                                      (-0.45, -4.0, 0.26, "grass_b"), (2.1, -2.3, 0.28, "grass_c"), (-2.2, 0.6, 0.3, "grass_a"))):
+    bf.debris(m, "gravats", 0.1, -3.35, 1.0, 0.4, n=6, seed=41, mats=("soil", "stone", "soil"), hmax=1.75)
+    for i, (x, z, s, k) in enumerate(((-1.95, 3.0, 0.34, "grass_a"), (1.25, 3.3, 0.3, "grass_b"), (0.15, 3.35, 0.26, "grass_c"),
+                                      (2.05, -1.0, 0.32, "grass_a"), (-1.9, -2.9, 0.3, "grass_dry"), (1.2, -3.55, 0.3, "grass_a"),
+                                      (-0.45, -4.0, 0.26, "grass_b"), (2.3, -2.3, 0.28, "grass_c"), (-2.3, 0.6, 0.3, "grass_a"))):
         bf.grass(m, "herbe_%d" % i, (x, 0, z), s, yaw=rng.uniform(0, 90), kind=k)
-    for i, (x, z) in enumerate(((-XF, -1.6), (XF, 2.0))):
-        m.box(m.detail, "mousse_%d" % i, x - 0.12, YT - P / 2, z - 0.2, x + 0.12, YT + 1.5 * P, z + 0.2, "moss")
+    for i, (x, z) in enumerate(((-XF, -1.6), (XF, 1.3))):
+        m.box(m.detail, "mousse_%d" % i, x + 0.08 * np.sign(x) - 0.12, YT - P / 2, z - 0.2, x + 0.08 * np.sign(x) + 0.12,
+              YT + 1.5 * P, z + 0.2, "moss")
 
 
 def build():
     m = bf.Model(NAME)
     r = m.root
     rng = random.Random(140)
-    base(m, r)
-    wheels(m, r)
+    wc = wheels(m, r)
+    base(m, r, wc)
+    front_stack(m, r)
     for s, nm in ((-1, "g"), (1, "d")):
         trestle(m, r, s, nm)
     axle(m, r)
@@ -339,10 +369,11 @@ def build():
                ("projectile", "contrepoids", ())]
     animations(m)
     # colliders : chassis et roues, chevalets, perche, boulet au repos
-    m.collide((-XF - 0.45, 0.0, -ZE, XF + 0.45, YT + 0.05, ZE))
+    m.collide((-XF - 0.6, 0.0, -ZE, XF + 0.6, YT + 0.08, ZE))
+    m.collide((-0.95, YT + 0.08, 2.0, 0.78, YT + 0.8, 2.55))
     for s in (-1, 1):
-        m.collide((s * XF - 0.2, YT, -2.3, s * XF + 0.2, 3.2, 2.3))
-        m.collide((s * XF - 0.2, 3.2, -1.0, s * XF + 0.2, YA + 0.5, 1.0))
+        m.collide((s * XF - 0.3, YT, -2.2, s * XF + 0.3, 3.2, 2.2))
+        m.collide((s * XF - 0.3, 3.2, -1.0, s * XF + 0.3, YA + 0.6, 1.0))
     m.collide((BANNER[0] - 0.1, 0.0, BANNER[1] - 0.1, BANNER[0] + 0.1, 4.35, BANNER[1] + 0.1))
     m.collide((SX - 0.45, 0.0, BC[2] - 0.45, SX + 0.45, BD + 0.06, BC[2] + 0.45))
     return m

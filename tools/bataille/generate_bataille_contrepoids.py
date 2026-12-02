@@ -25,7 +25,7 @@ def build():
     m = bf.Model(NAME)
     r = m.root
     rng = random.Random(27)
-    corners = bf.counterweight(m, r, "caisse", (0.0, TOP, 0.0), wtop=1.2, h=TOP)
+    corners = bf.counterweight(m, r, "caisse", (0.0, TOP, 0.0), wtop=1.2, h=TOP, corners=True)
     # anneau de levage (quatre barres) et crochet
     s, t = 0.11, 0.035
     m.box(r, "anneau_av", -s, RING - t, s - t, s, RING + t, s + t, "iron", ground=False)

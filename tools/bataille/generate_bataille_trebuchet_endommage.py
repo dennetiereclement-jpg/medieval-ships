@@ -4,7 +4,7 @@ Les deux CHEVALETS du trebuchet (de chaque cote, deux grandes jambes inclinees q
 et ferrures de fer a croix laiton, traverse basse dont une est cassee et pend) tiennent encore l'axe ; le long BRAS
 est retombe en travers : son petit bout depasse au-dessus du sommet, son grand bout ECLATE (echardes) repose au sol
 a droite. Dessous, un TAS DE POUTRES effondrees (longerons du chassis, traverses, jambes brisees aux bouts eclates,
-ferrures), une CORDE qui pend du sommet et une CHAINE qui pend du bras ; un grand BOULET de pierre moussu
+ferrures, poutres enchevetrees et blocs courts empiles), une CORDE qui pend du sommet et une CHAINE qui pend du bras ; un grand BOULET de pierre moussu
 (batlib_f.stone_ball) au pied du tas ; a gauche une caisse couverte d'un drap rouge ; eclats de pierre blancs et
 gris, copeaux rouges, mousse, touffes d'herbe. ~6.5 x 4.6 x 3 blocs (le cote large face au joueur).
 Sans variante (atlas bataille_f_rouge). Pas d'os anime. light 0.
@@ -86,6 +86,28 @@ def heap(m, r):
     for i, (k, f) in enumerate(((3, 0.5), (4, 0.4), (0, 0.6))):
         bm = out[k]
         bf.band(m, m.detail, "debris_ferrure_%d" % i, bm, bm["L"] * f, 0.1, 0.5 * P, "iron")
+    # tas plus fourni (case 02) : poutres brisees enchevetrees et blocs courts empiles au pied du chevalet
+    # (os detail_tas : pieces secondaires, masquees au loin comme les autres details)
+    dt = m.bone("detail_tas")
+    more = (((0.05, 0.16, -0.3), (2.15, 0.78, 0.12), 0.22, False, True),
+            ((0.65, 0.88, -0.62), (2.55, 0.16, -0.18), 0.2, True, False),
+            ((1.15, 0.16, 0.92), (2.35, 0.98, 0.55), 0.2, False, True),
+            ((-0.3, 0.62, 0.42), (1.45, 0.16, 0.78), 0.22, True, False),
+            ((1.85, 0.16, -0.92), (3.0, 0.72, -0.62), 0.18, False, True),
+            ((0.45, 1.32, 0.05), (1.95, 0.42, -0.12), 0.2, True, True),
+            ((-0.85, 0.16, -0.42), (0.35, 0.48, -0.08), 0.2, False, True),
+            ((2.25, 0.52, 0.02), (3.15, 1.12, -0.3), 0.16, True, True),
+            ((0.9, 1.6, -0.05), (1.7, 0.75, -0.12), 0.16, True, True))
+    for i, (a, b, w, sa, sb) in enumerate(more):
+        bm = bf.beam(m, dt, "tas_%d" % i, a, b, w, w * 0.9, mat=("beam", "beam_l", "beam_g")[i % 3], split_a=sa,
+                     split_b=sb, seed=60 + i, overlap=True)
+        if i in (0, 2, 5):
+            bf.band(m, dt, "tas_ferrure_%d" % i, bm, bm["L"] * 0.45, 0.1, 0.5 * P, "iron")
+    for i, (x, z, sx, sy, sz, yaw, y) in enumerate(((-0.75, 1.05, 0.34, 0.22, 0.3, 12, 0.0), (-0.42, 1.12, 0.3, 0.2, 0.28, -18, 0.0),
+                                                     (-0.6, 1.08, 0.3, 0.2, 0.26, 30, 0.18), (0.05, 1.0, 0.32, 0.22, 0.3, 8, 0.0),
+                                                     (-1.05, 0.98, 0.28, 0.2, 0.26, -35, 0.0), (0.42, 1.18, 0.26, 0.18, 0.24, 40, 0.0))):
+        bf.rbox(m, dt, "bloc_%d" % i, (x, y + sy / 2, z), (sx, sy, sz), {"all": "beam", "+x": "end", "-x": "end"},
+                bf.ry(yaw), ground=(y == 0.0))
     return out
 
 

@@ -1917,7 +1917,7 @@ def stone_ball(m, bone, name, c, d, mats=("ball", "ball_d", "ball_moss"), R=None
     return out
 
 
-def counterweight(m, bone, name, top, wtop=1.3, h=0.95, stones=True, rng=None):
+def counterweight(m, bone, name, top, wtop=1.3, h=0.95, stones=True, rng=None, corners=False):
     """Caisse de contrepoids (case 01) : evasee (large en haut, etroite en bas) en trois etages de planches
     verticales, bandage de fer en haut et en bas, ferrures d'angle boulonnees, rivets ; pierres qui depassent du
     haut. top = (x, y, z) du centre du DESSUS. Renvoie les coins hauts (points d'attache des chaines)."""
@@ -1938,11 +1938,17 @@ def counterweight(m, bone, name, top, wtop=1.3, h=0.95, stones=True, rng=None):
     w1 = layers[1][0] / 2 + 0.025
     ym = y - layers[0][1]
     m.box(bone, name + "_bandage_mil", x - w1, ym - 0.08, z - w1, x + w1, ym, z + w1, "iron", ground=False)
-    # ferrures d'angle (plaques boulonnees sur les faces avant / arriere, sous le bandage haut)
+    # ferrures (plaques boulonnees sur les faces avant / arriere, sous le bandage haut) ; corners : cornieres de fer
+    # verticales aux quatre angles de l'etage haut (les plaques se rapprochent alors du milieu)
+    px = wtop / 2 - (0.34 if corners else 0.12)
     for i, (sx, sz) in enumerate(((-1, 1), (1, 1), (-1, -1), (1, -1))):
         key = "+z" if sz > 0 else "-z"
-        plate(m, bone, "%s_ferrure%d" % (name, i), (x + sx * (wtop / 2 - 0.12), y - 0.22, z + sz * (wtop / 2 + 0.025)),
+        plate(m, bone, "%s_ferrure%d" % (name, i), (x + sx * px, y - 0.22, z + sz * (wtop / 2 + 0.025)),
               key, (0.2, 0.2), 0.04, cross=False)
+        if corners:
+            cx, cz = x + sx * (wtop / 2 - 0.005), z + sz * (wtop / 2 - 0.005)
+            m.box(bone, "%s_corniere%d" % (name, i), cx - 0.055, y - 0.32, cz - 0.055, cx + 0.055, y - 0.08, cz + 0.055,
+                  "iron", ground=False)
     if stones:
         for i, (dx, dz, s, yaw) in enumerate(((-0.28, -0.22, 0.34, 12), (0.22, 0.18, 0.3, -20), (0.3, -0.3, 0.24, 33),
                                               (-0.2, 0.3, 0.26, 50))):
