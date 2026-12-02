@@ -299,13 +299,14 @@ public class WreckTest {
 			for (WreckPatch.Tear t : WreckPatch.tears(patch)) {
 				assertTrue(t.u1() > t.u0() && t.v1() > t.v0() && t.amount() > 0 && t.amount() < 1, s.id());
 			}
+			int shipTextures = m.getAsJsonArray("textures").size();
 			JsonObject applied = WreckPatch.apply(m, patch);
 			assertEquals(n - removed + added, applied.getAsJsonArray("elements").size());
 			assertFalse(applied.has("animations"), "a wreck does not move but for its animated bones");
 			BbModel b = new BbModel(applied, null, null);
 			assertTrue(b.quadCount() > 1000, s.id() + " loads: " + b.quadCount() + " faces");
 			assertTrue(b.staticQuadCount() > 0);
-			assertEquals(m.getAsJsonArray("textures").size() + WreckPatch.extraTextures(patch).size(), b.textureCount());
+			assertEquals(shipTextures + WreckPatch.extraTextures(patch).size(), b.textureCount(), "the ship's textures, then the patch's own");
 		}
 	}
 

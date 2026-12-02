@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "epaves");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -92,6 +92,10 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				// the necromantic vegetation (1.37.0): the forty-four blocks kept across the restart
 				VegetationGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
 			}
+			if (ONLY.isEmpty() || ONLY.equals("epaves")) {
+				// the ship wrecks (1.38.0): two of them kept across the restart
+				WreckGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
+			}
 			save = sp.getWorldSave();
 		} catch (Throwable t) {
 			fail("solo: exception: " + t);
@@ -126,6 +130,9 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				}
 				if (ONLY.isEmpty() || ONLY.equals("vegetation")) {
 					VegetationGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
+				}
+				if (ONLY.isEmpty() || ONLY.equals("epaves")) {
+					WreckGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
 				}
 			} catch (Throwable t) {
 				fail("solo-redemarrage: exception: " + t);
@@ -235,6 +242,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
 			VegetationGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
+		if (ONLY.equals("epaves")) {
+			// the ship wrecks alone (1.38.0): -PgametestOnly=epaves
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			WreckGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
 		if (ONLY.equals("perf")) {
@@ -459,6 +477,9 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			FluidGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the necromantic vegetation (1.37.0): placing on five grounds, no collision, tall grass, darkness, fields by day and at night
 			VegetationGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the ship wrecks (1.38.0): tab, the two pilots placed (right click, command, on land, in shallow water, at the bottom of a
+			// pool), deck walked, hold entered through the hull, orientation, resistance, effects, the 14 variants by day and at night
+			WreckGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}

@@ -693,17 +693,21 @@ class Wreck:
         return g
 
     def break_off(self, bones, at, normal=(0, 1, 0), rotate=None, move=(0, 0, 0), pivot=None, name=None, jag=0.12, seed=0, exclude=None,
-                  drop=None):
+                  drop=None, carry=None):
         """Brise une partie (mat, vergue, beaupre, cheminee...) : les elements des `bones` qui traversent le plan (point `at`,
         normale) sont coupes (bout eclate a dents), la partie du cote de la normale part dans un nouvel os tourne de `rotate`
         autour de `pivot` (par defaut `at`) puis deplacee de `move`. drop : liste de noms d'os a NE PAS emporter (ils sont
-        retires, ex. une vergue perdue). Renvoie l'indice de l'os."""
+        retires, ex. une vergue perdue) ; carry : noms d'os emportes ENTIERS meme sous le plan (la vergue basse et sa voile).
+        Renvoie l'indice de l'os."""
         rng = np.random.default_rng((self.seed + 15485863 * seed) & 0xFFFFFFFF)
         half = Half(at, normal)
         up, dn = [], []
         for e in self.select(bones=bones, exclude=exclude):
             cm = self.corners_model(e)
             side = half.inside(cm)
+            if carry and any(any(nm.startswith(c) for c in carry) for nm in e.chain):
+                up.append(e)
+                continue
             if side.all():
                 up.append(e)
                 continue
@@ -774,7 +778,7 @@ class Wreck:
             g = G["parent"]
         return R, t
 
-    def deform(self, elems, fn, keep_size=False):
+    def deform(self, elems, fn, keep_size=False, stretch=(0.3, 2.5)):
         """Deforme des elements par une fonction des points du modele (sag, wrinkle, chain) : chaque cube suit le champ (son
         centre deplace, ses axes tournes comme le champ autour de lui, et etires sauf keep_size)."""
         out = []
@@ -799,8 +803,8 @@ class Wreck:
             n = self._clone(e, e.lo.copy(), e.hi.copy(), kind="moved")
             n.R = D @ Qr
             if not keep_size:
-                lens = np.clip(np.array([np.linalg.norm(na[i]) for i in range(3)]) / (hs * PX + 1e-12), 0.3, 2.5)
-                half = hs * lens
+                lens = np.clip(np.array([np.linalg.norm(na[i]) for i in range(3)]) / (hs * PX + 1e-12), stretch[0], stretch[1])
+                half = np.maximum(hs * lens, np.minimum(hs, MIN_DIM * 16 * 0.62))  # jamais plus mince que 1/64 bloc (audit)
                 n.lo, n.hi = c_loc - half, c_loc + half
             n.t = to_bb(nc) - n.R @ ((n.lo + n.hi) / 2)
             if e.group is not None:
@@ -855,6 +859,13 @@ class Wreck:
         lo, hi = q.min(0), q.max(0)
         self.posed.offset = np.array([-(lo[0] + hi[0]) / 2, -lo[1], 1.5 - hi[2]])
 
+    def freeze(self):
+        """Fige la place automatique (offset) d'apres la geometrie endommagee actuelle : appele par collide() et finish(),
+        les points nommes et les boites sont calcules avec la place definitive."""
+        if self.auto_offset:
+            self._auto()
+            self.auto_offset = False
+
     def world(self, p):
         """Point du modele -> monde (prop pose, face sud)."""
         return self.posed.apply(np.asarray(p, float))
@@ -871,6 +882,72 @@ class Wreck:
     def spot(self, name, world_point):
         """Point nomme (monde, prop face sud) ecrit dans les descripteurs ("spots") pour les tests en jeu."""
         self.spots[name] = [round(float(x), 3) for x in world_point]
+
+    def spot_ground(self, name, model_point, y=0.0):
+        """Point nomme au sol (monde y = `y`) a l'aplomb d'un point du modele."""
+        w = self.world(model_point)
+        self.spot(name, (w[0], y, w[2]))
+        return self.spots[name]
+
+    def spot_floor(self, name, model_point, above=1.2):
+        """Point nomme sur le plancher (dessus de la plus haute boite de collision sous le point du modele + `above`, ou le
+        sol y = 0) : ou un joueur se tient. collide() doit avoir ete appele."""
+        w = self.world(model_point)
+        f = self.floor_below(w[0], w[2], top=w[1] + above)
+        self.spot(name, (w[0], max(0.0, f if f is not None else 0.0), w[2]))
+        return self.spots[name]
+
+    def attach(self, p):
+        """Un point du modele ou accrocher un detail (aide de lisibilite : le point tel quel)."""
+        return np.asarray(p, float)
+
+    def surface(self, n, bones=None, facing=None, seed=0, y_range=None, region=None, exclude=None, names=None):
+        """n points tires sur les faces des elements vivants (hors details) : [(point du modele, normale du modele)], au hasard
+        selon l'aire. facing : "up" / "down" / "side" (normale du MONDE, apres la pose), y_range : hauteur du monde (min, max),
+        region : Ball / Box / Half (modele). Les points sont sur la face (un detail s'en ecarte lui-meme d'1/32 bloc)."""
+        rng = np.random.default_rng((self.seed + 999331 * (seed + 1)) & 0xFFFFFFFF)
+        Rp = self.posed.R()
+        cand = []
+        for e in self.select(bones=bones, exclude=exclude, names=names):
+            if e.kind == "detail":
+                continue
+            R, t = self.eff(e)
+            for fname in e.faces:
+                nrm = np.array(FACES[fname][0], float)
+                nm = D @ (R @ nrm)
+                nw = Rp @ nm
+                if facing == "up" and nw[1] < 0.65:
+                    continue
+                if facing == "down" and nw[1] > -0.65:
+                    continue
+                if facing == "side" and abs(nw[1]) > 0.45:
+                    continue
+                ax = int(np.argmax(np.abs(nrm)))
+                o = [i for i in range(3) if i != ax]
+                sz = e.size() * PX
+                area = sz[o[0]] * sz[o[1]]
+                if area < 1e-3:
+                    continue
+                cand.append((e, fname, ax, o, area, R, t, nm))
+        if not cand:
+            return []
+        areas = np.array([c[4] for c in cand])
+        out, tries = [], 0
+        while len(out) < n and tries < n * 30:
+            tries += 1
+            e, fname, ax, o, area, R, t, nm = cand[int(rng.choice(len(cand), p=areas / areas.sum()))]
+            loc = e.lo + (e.hi - e.lo) * rng.random(3)
+            loc[ax] = e.hi[ax] if FACES[fname][0][ax] > 0 else e.lo[ax]
+            pm = to_model(R @ loc + t)
+            pw = self.posed.apply(pm)
+            if y_range is not None and not (y_range[0] <= pw[1] <= y_range[1]):
+                continue
+            if region is not None and not region.inside(pm)[0]:
+                continue
+            if pw[1] < 0.05:
+                continue  # sous le sol : invisible
+            out.append((pm, nm / np.linalg.norm(nm)))
+        return out
 
     def all_points(self, details=True):
         cs = [self.corners_model(e) for e in self.live() if details or e.kind != "detail"]
@@ -920,6 +997,7 @@ class Wreck:
         """Boites de collision : les elements STRUCTURELS vivants (os/noms `include`, sans `exclude`) poses (os et pose de
         l'epave) sont voxelises a `step` bloc (un plan mince compte au moins `thicken` voxel d'epaisseur), coupes sous min_y,
         fusionnes (glouton) en boites. extra : boites monde (x0, y0, z0, x1, y1, z1) ajoutees (rampes...)."""
+        self.freeze()
         elems = self.select(bones=include, exclude=exclude)
         obbs = []
         Rp = self.posed.R()
@@ -1142,6 +1220,23 @@ class Wreck:
             key = tuple(np.round(nw * s * 500).astype(int))
             buckets.setdefault(key, []).append((d * s, i))
         added_ids = set(id(e) for e in added)
+
+        def posed(e):
+            g = e.group
+            while g is not None and g >= 0:
+                if not np.allclose(self.groups[g]["R"], np.eye(3)):
+                    return True
+                g = self.groups[g]["parent"]
+            return False
+        # les variantes ou chaque element est dessine (os only_*) : deux details de variantes differentes ne se voient jamais
+        looks = list(VARIANTS) + ["fantome"]
+        masks = {}
+        for e in live:
+            m = 0
+            for k, v in enumerate(looks):
+                if self._shown(e, v):
+                    m |= 1 << k
+            masks[id(e)] = m
         for key, lst in buckets.items():
             lst.sort()
             for a in range(len(lst)):
@@ -1154,9 +1249,19 @@ class Wreck:
                     eb = faces_all[ib][0]
                     if ea is eb or (id(ea) not in added_ids and id(eb) not in added_ids):
                         continue
+                    # deux morceaux du navire deplaces ensemble (meme os) gardent leurs rapports d'origine : pas un defaut ajoute
+                    if ea.kind != "detail" and eb.kind != "detail" and (ea.group == eb.group or not (posed(ea) or posed(eb))):
+                        # parties du navire : seule une partie deplacee dans un os pose (mat tombe, canon renverse) peut creer
+                        # un conflit nouveau ; les planches soulevees ou deformees sur place gardent les rapports du navire
+                        continue
+                    if masks[id(ea)] & masks[id(eb)] == 0:
+                        continue
                     if _faces_overlap(self, faces_all[ia], faces_all[ib]):
                         rep["coplanar"].append((ea.name, faces_all[ia][1], eb.name, faces_all[ib][1], round((db - da) * 16, 4)))
+                        rep.setdefault("pairs", []).append((ea, eb))
         for e in added:
+            if e.kind != "detail":
+                continue  # l'epaisseur des pieces du navire est la sienne (deform() ne les amincit jamais sous 1/64)
             s = e.size() * PX
             for k, (a, b) in enumerate((("west", "east"), ("down", "up"), ("north", "south"))):
                 if s[k] < MIN_DIM - 1e-6 and a in e.faces and b in e.faces:
@@ -1183,7 +1288,7 @@ class Wreck:
                 rep["contract"].append("cube non glow dans " + nm)
             if nm.startswith("only_") and only_key(nm) is None:
                 rep["contract"].append("os only mal nomme : " + nm)
-        rep["defects"] = sum(len(v) for k, v in rep.items() if isinstance(v, list))
+        rep["defects"] = sum(len(v) for k, v in rep.items() if isinstance(v, list) and k != "pairs")
         if verbose:
             print("AUDIT %s : coplanaires=%d fins=%d alpha=%d alpha_textures=%d contrat=%s -> DEFAUTS = %d" % (
                 self.ship, len(rep["coplanar"]), len(rep["thin"]), len(rep["alpha"]), len(rep["tex_alpha"]), rep["contract"], rep["defects"]))
@@ -1193,26 +1298,26 @@ class Wreck:
                 print("   fin", c)
         return rep
 
-    def fix_coplanar(self, rep=None, step=1.0 / 32):
-        """Ecarte d'1/32 bloc (le long de sa normale vers l'exterieur du voisin) chaque detail en conflit coplanaire."""
+    def fix_coplanar(self, rep=None):
+        """Retire, de chaque paire coplanaire, le detail (le plus petit des deux s'ils le sont tous deux) : les details sont semes
+        au hasard, en perdre quelques-uns ne change rien. Les conflits entre parties du navire deplacees se corrigent dans le
+        generateur (angles non ronds, petit decalage). Renvoie le nombre de details retires."""
         rep = rep or self.audit(verbose=False)
-        names = set()
-        for a, fa, b, fb, d in rep["coplanar"]:
-            names.add(a)
-            names.add(b)
-        moved = 0
-        for e in self.live():
-            if e.kind == "detail" and e.name in names:
-                e.t = e.t + e.R @ np.array([0, step * 16, 0]) * 0.5
-                moved += 1
-        return moved
+        n = 0
+        for ea, eb in rep.get("pairs", []):
+            cand = [e for e in (ea, eb) if e.kind == "detail" and e.alive]
+            if not cand:
+                continue
+            victim = min(cand, key=lambda e: float(np.prod(e.size())))
+            victim.alive = False
+            n += 1
+        return n
 
     # ------------------------------------------------------------ fin : ecriture
     def finish(self, write=True, boards=True, icon_yaw=-40.0, icon_pitch=26.0, label=""):
         """Ecrit le patch, les 7 descripteurs (+ celui de l'epave fantome du navire de base), les icones, la planche de
         comparaison (scratchpad out138) et imprime l'audit. Renvoie (patch, rapport d'audit)."""
-        if self.auto_offset:
-            self._auto()
+        self.freeze()
         rep = self.audit()
         if rep["coplanar"]:
             for _ in range(4):
@@ -1270,7 +1375,7 @@ class Wreck:
         for v in VARIANTS:
             Q = self.quads(v)
             Qs[v] = Q
-            cw = WR.frame(Q, -38, 20, fov=30, margin=0.82)
+            cw = WR.frame(Q, -38, 20, fov=30, margin=0.66)
             bg = (24, 46, 58) if v == "sous_marine" else (26, 28, 34)
             tiles.append(("epave " + VARIANT_FR[v], WR.render(Q, self.variant_textures(v), W, H, bg=bg, **cw)))
         Q = Qs["classique"]
@@ -1283,7 +1388,7 @@ class Wreck:
         tiles.append(("dessus (classique)", WR.render(Q, tex, W, H, eye=(c[0], c[1] + 80, c[2] + 0.01), target=tuple(c), ortho=span)))
         tiles.append(("3/4 arriere (maudite spectral)", WR.render(Qs["maudite_spectral"], self.variant_textures("maudite_spectral"), W, H,
                                                                    light=0.35, night=True, **WR.frame(Qs["maudite_spectral"], 145, 24, fov=30, margin=0.82))))
-        tiles.append(("pres (classique)", WR.render(Q, tex, W, H, **WR.frame(Q, -60, 14, fov=30, margin=0.45))))
+        tiles.append(("pres, cote bas (classique)", WR.render(Q, tex, W, H, **WR.frame(Q, -75, 10, fov=30, margin=0.42))))
         cols = 4
         rows = (len(tiles) + cols - 1) // cols
         sheet = Image.new("RGB", (cols * (W + 8) + 8, rows * (H + 24) + 36), (16, 16, 20))
@@ -1502,9 +1607,12 @@ class Details:
         """Plaque de mousse en relief sur une surface (deux plaques decalees, 1/32 bloc au-dessus)."""
         g = self.bone("mousse")
         n = np.asarray(n, float) / np.linalg.norm(n)
+        th = 0.03
         for k in range(2):
             s = size * (0.6 + 0.5 * self.rng.random())
-            self.box(g, np.asarray(p) + n * (1.0 / 32 + k * 1.0 / 32 + 0.02), (s, 0.03, s * (0.6 + 0.6 * self.rng.random())), n,
+            # plaque k : son dessous a 1/32 bloc de la surface, la seconde posee 1/32 au-dessus de la premiere
+            off = 1.0 / 32 + th / 2 + k * (th + 1.0 / 32)
+            self.box(g, np.asarray(p) + n * off, (s, th, s * (0.6 + 0.6 * self.rng.random())), n,
                      mat if k == 0 else "moss_light", "mousse", roll=self.rng.random() * 180)
         return g
 
@@ -1516,10 +1624,13 @@ class Details:
         L = length * (0.7 + 0.5 * self.rng.random())
         self.box(a, np.asarray(p) + down * L / 2, (0.06, L, 0.06), down, mat, "liane")
         if leaves:
+            Fv = self._frame(down)
             for k in range(int(L / 0.45)):
-                q = np.asarray(p) + down * (0.3 + k * 0.45)
-                self.box(a, q + (self.rng.random(3) - 0.5) * 0.12, (0.2, 0.03, 0.14), self._frame(down)[:, 0], "leaf" if k % 2 else "leaf_dark",
-                         "feuille", roll=self.rng.random() * 180)
+                q = np.asarray(p) + down * (0.3 + k * 0.45 + 0.1 * self.rng.random())
+                side = 1 if k % 2 == 0 else -1
+                # la feuille a plat, ecartee du brin (jamais dans le plan de ses faces)
+                c = q + Fv[:, 0] * side * (0.03 + 0.015 + 1.0 / 32 + 0.04 * self.rng.random())
+                self.box(a, c, (0.2, 0.03, 0.14), Fv[:, 0], "leaf" if k % 2 else "leaf_dark", "feuille", roll=20 + self.rng.random() * 140)
         return g
 
     def fern(self, p, size=0.6):
