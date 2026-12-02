@@ -133,8 +133,8 @@ def build():
     bj.patch(m, r, "sol_eclaire", (0.4, 0.75), 2.6, 1.3, y=0.045, mat="cut_patch_lit")
     bj.patch(m, r, "sol_herbe_g", (-2.0, 1.2), 1.1, 0.8, y=0.06)
     bj.patch(m, r, "sol_herbe_d", (1.6, 1.2), 1.0, 0.7, y=0.065, mat="cut_patch_grass", flip=True)
-    bj.scatter_grass(m, r, "herbe", ((-2.75, 0.45), (-1.55, 1.3), (-0.9, 1.15), (1.3, 1.3), (2.75, 0.3),
-                                     (2.7, -1.0), (-2.75, -0.6), (-0.15, 1.35)), rng)
+    bj.scatter_grass(m, r, "herbe", ((-2.5, 0.45), (-1.55, 1.3), (-0.9, 1.15), (1.3, 1.3), (2.45, 0.3),
+                                     (2.45, -1.0), (-2.5, -0.6), (-0.15, 1.35)), rng)
     for i, (x, z) in enumerate(((-1.2, 1.3), (0.9, 1.25), (1.45, 1.05), (-0.4, 1.1), (2.6, -0.3))):
         bj.rock(m, r, "caillou_%d" % i, (x, z), (0.12, 0.07, 0.1), rng)
     # --- collisions
