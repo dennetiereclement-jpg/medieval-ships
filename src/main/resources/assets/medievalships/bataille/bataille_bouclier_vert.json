@@ -1,0 +1,26 @@
+{
+ "model": "models/entity/bataille_bouclier.bbmodel",
+ "texture": "textures/entity/bataille_d_vert.png",
+ "decor": null,
+ "extent": [
+  -0.649,
+  0.003,
+  -0.551,
+  0.638,
+  1.117,
+  0.475
+ ],
+ "colliders": [
+  [
+   -0.42,
+   0.0,
+   -0.18,
+   0.42,
+   0.95,
+   0.2
+  ]
+ ],
+ "light": 0,
+ "group": "d",
+ "variant": "vert"
+}

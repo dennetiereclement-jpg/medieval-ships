@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_poutre_carbonisee.bbmodel",
+ "texture": "textures/entity/bataille_d_rouge.png",
+ "decor": null,
+ "extent": [
+  -1.347,
+  0.003,
+  -0.605,
+  1.253,
+  0.654,
+  0.706
+ ],
+ "colliders": [
+  [
+   -1.15,
+   0.0,
+   -0.4,
+   1.15,
+   0.45,
+   0.45
+  ]
+ ],
+ "light": 0,
+ "group": "d"
+}
