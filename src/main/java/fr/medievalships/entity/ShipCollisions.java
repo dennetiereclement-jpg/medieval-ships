@@ -30,6 +30,22 @@ public final class ShipCollisions {
 	public static final long[] BOXES = new long[2];
 	public static final long[] NANOS = new long[2];
 
+	/**
+	 * Test probe ({@code PerfGameTest}, broad phase): told, in server worlds, of every call of the movement hook and of
+	 * every ship whose hull passes the broad phase for a query, with the moving entity. The global counters above add
+	 * up every entity of the server; the probe tells them apart (a villager far from every vessel against an item
+	 * resting by a hull). Set and cleared by the test on the server thread between two ticks; null otherwise (one null
+	 * check per call).
+	 */
+	public interface Probe {
+		void call(@Nullable Entity entity);
+
+		void hull(@Nullable Entity entity, ShipEntity ship);
+	}
+
+	@Nullable
+	public static volatile Probe probe;
+
 	private ShipCollisions() {
 	}
 
@@ -43,10 +59,22 @@ public final class ShipCollisions {
 		disabledForTest = disabled;
 	}
 
+	/**
+	 * Counts a call of the movement hook ({@link #CALLS}) and tells the test probe of it: the vanilla hook
+	 * ({@link #withHulls}) and Lithium's ({@code LithiumEntityCollisionsMixin}).
+	 */
+	public static void countCall(int side, @Nullable Entity entity) {
+		CALLS[side]++;
+		Probe p = probe;
+		if (p != null && side == 0) {
+			p.call(entity);
+		}
+	}
+
 	public static List<VoxelShape> withHulls(List<VoxelShape> collisions, @Nullable Entity entity, Vec3d movement, Box box, World world) {
 		long t0 = System.nanoTime();
 		int side = world.isClient() ? 1 : 0;
-		CALLS[side]++;
+		countCall(side, entity);
 		try {
 			boolean hulls = wantsHulls(entity, world);
 			if (!hulls && !fr.medievalships.tent.TentCollisions.any(world) && !fr.medievalships.bridge.DrawbridgeCollisions.any(world)) {
@@ -113,9 +141,18 @@ public final class ShipCollisions {
 	 */
 	private static boolean mayTouch(ShipEntity ship, Box q) {
 		double rx = (q.maxX - q.minX) / 2, rz = (q.maxZ - q.minZ) / 2;
-		double reach = ship.geometry().boundingRadius() + rx + rz + (ship.gangplank() != null && ship.gangplankState().out() ? GANGPLANK_REACH : 0);
+		double reach = broadPhaseRadius(ship) + rx + rz;
 		double dx = (q.minX + q.maxX) / 2 - ship.getX(), dz = (q.minZ + q.maxZ) / 2 - ship.getZ();
 		return dx * dx + dz * dz <= reach * reach;
+	}
+
+	/**
+	 * Radius of a ship's broad-phase circle around its centre (horizontal): its bounding circle, widened by the reach of
+	 * a deployed gangplank. A query box whose centre is farther than this plus the box's half extents asks the hull
+	 * for nothing.
+	 */
+	public static double broadPhaseRadius(ShipEntity ship) {
+		return ship.geometry().boundingRadius() + (ship.gangplank() != null && ship.gangplankState().out() ? GANGPLANK_REACH : 0);
 	}
 
 	/** How far outside the hull's bounding circle a deployed gangplank's steps and stairs may reach (blocks). */
@@ -141,6 +178,10 @@ public final class ShipCollisions {
 				continue;
 			}
 			SHIPS[side]++;
+			Probe p = probe;
+			if (p != null && side == 0) {
+				p.hull(entity, ship);
+			}
 			if (sink == null) {
 				// a collider the entity already overlaps by a hair still stops it (see HullContact)
 				Box own = entity == null ? null : entity.getBoundingBox();

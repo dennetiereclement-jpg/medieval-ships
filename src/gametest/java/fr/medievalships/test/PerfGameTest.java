@@ -3,8 +3,10 @@ package fr.medievalships.test;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
@@ -12,12 +14,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.Difficulty;
 
@@ -96,9 +101,9 @@ public final class PerfGameTest {
 		server.runCommand(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.1f %.1f", ex, ey - 1.62, ez, yaw, pitch));
 	}
 
-	/** Spawns a mob with its AI (zombies get a helmet: no burning in the sun) at a world position. */
-	private static void spawn(TestServerContext server, EntityType<? extends MobEntity> type, double x, double y, double z, float yaw) {
-		server.computeOnServer(srv -> {
+	/** Spawns a mob with its AI (zombies get a helmet: no burning in the sun) at a world position; the mob, or null. */
+	private static MobEntity spawn(TestServerContext server, EntityType<? extends MobEntity> type, double x, double y, double z, float yaw) {
+		return server.computeOnServer(srv -> {
 			ServerWorld w = srv.getOverworld();
 			MobEntity m = type.create(w, SpawnReason.COMMAND);
 			if (m == null) {
@@ -111,8 +116,7 @@ public final class PerfGameTest {
 			}
 			m.addCommandTag("perfmob");
 			m.refreshPositionAndAngles(x, y, z, yaw, 0f);
-			w.spawnEntity(m);
-			return null;
+			return w.spawnEntity(m) ? m : null;
 		});
 	}
 
@@ -123,6 +127,97 @@ public final class PerfGameTest {
 			}
 		}
 		return null;
+	}
+
+	/** The vessel nearest to a point (horizontally): its id, its distance from the centre and from its broad-phase circle. */
+	private record Near(String id, double distance, double margin) {
+	}
+
+	private static Near nearestVessel(ServerWorld world, double x, double z) {
+		Near best = new Near("none", Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
+		for (ShipEntity s : ShipTracker.ships(world)) {
+			if (s.isRemoved()) {
+				continue;
+			}
+			double d = Math.hypot(s.getX() - x, s.getZ() - z);
+			double margin = d - ShipCollisions.broadPhaseRadius(s);
+			if (margin < best.margin()) {
+				best = new Near(s.shipType().id(), d, margin);
+			}
+		}
+		return best;
+	}
+
+	/**
+	 * The collision hook's probe of the broad-phase check (1.39.1): the calls and hull queries of one entity, and the
+	 * hull queries of every other entity of the server meanwhile, by entity and vessel. Written on the server thread
+	 * while it is installed, read once it is removed.
+	 */
+	private static final class BroadPhaseProbe implements ShipCollisions.Probe {
+		private final Entity target;
+		long calls, hulls, otherCalls, otherHulls;
+		/** By "entity vessel" (their ids): the queries of the villager, of every other entity. */
+		final Map<String, Queries> mine = new LinkedHashMap<>(), others = new LinkedHashMap<>();
+
+		/** The hull queries of one entity for one vessel, and where the entity stood at the last one. */
+		static final class Queries {
+			int count;
+			String last;
+		}
+
+		BroadPhaseProbe(Entity target) {
+			this.target = target;
+		}
+
+		@Override
+		public void call(Entity entity) {
+			if (entity == target) {
+				calls++;
+			} else {
+				otherCalls++;
+			}
+		}
+
+		@Override
+		public void hull(Entity entity, ShipEntity ship) {
+			boolean own = entity == target;
+			if (own) {
+				hulls++;
+			} else {
+				otherHulls++;
+			}
+			String key = (entity == null ? "-" : Integer.toString(entity.getId())) + " " + ship.getId();
+			Queries q = (own ? mine : others).computeIfAbsent(key, k -> new Queries());
+			q.count++;
+			q.last = describe(entity, ship);
+		}
+
+		/** At most {@code max} entries, "description x count", the most frequent first. */
+		static String summary(Map<String, Queries> queries, int max) {
+			List<Queries> list = new ArrayList<>(queries.values());
+			list.sort((a, b) -> Integer.compare(b.count, a.count));
+			StringBuilder sb = new StringBuilder();
+			for (int i = 0; i < Math.min(max, list.size()); i++) {
+				sb.append(i == 0 ? "" : "; ").append(list.get(i).last).append(" x").append(list.get(i).count);
+			}
+			if (list.size() > max) {
+				sb.append("; and ").append(list.size() - max).append(" more");
+			}
+			return sb.toString();
+		}
+
+		private static String describe(Entity e, ShipEntity ship) {
+			if (e == null) {
+				return "no entity -> " + ship.shipType().id();
+			}
+			String what = Registries.ENTITY_TYPE.getId(e.getType()).toString();
+			if (e instanceof ItemEntity item) {
+				what += " (" + Registries.ITEM.getId(item.getStack().getItem()) + ")";
+			}
+			return String.format(Locale.ROOT, "%s at %.1f %.1f %.1f -> %s, %.1f blocks from its centre (broad-phase radius %.1f)", what, e.getX(),
+					e.getY(), e.getZ(), ship.shipType().id(), Math.hypot(e.getX() - ship.getX(), e.getZ() - ship.getZ()),
+					ShipCollisions.broadPhaseRadius(ship));
+		}
 	}
 
 	private static long gcCount() {
@@ -364,17 +459,54 @@ public final class PerfGameTest {
 				(System.currentTimeMillis() - wall0) / 1000.0));
 
 		// ---- the broad phase of the collision hook: a lone villager 150 blocks from every vessel moves for two seconds,
-		// the hook is called for its every step and asks no hull for a single box (1.29.0)
+		// the hook is called for its every step and asks no hull for a single box (1.29.0). The hook's counters add up
+		// every entity of the server: an item dropped by a killed zombie and lying within a vessel's broad-phase circle
+		// (the lion's reaches past the east edge of the square) asks that hull, rightly, at each of its moves, every
+		// fourth tick; such queries once failed this check (1.39.1). A probe now counts the villager's own calls and
+		// queries, and names the other entities that queried a hull meanwhile. The villager is pushed every five ticks:
+		// under Lithium a mob at rest on a block does not go through the hook at all (its gravity shortcut), and a
+		// villager that never went through the hook would prove nothing.
 		server.runCommand("kill @e[type=!player,tag=perfmob]");
 		context.waitTicks(40); // the killed mobs fall and twitch for a second, some on a deck: let them go first
-		spawn(server, EntityType.VILLAGER, X - 60, GROUND + 1, Z - 40, 0f);
+		double fx = X - 60, fy = GROUND + 1, fz = Z - 40;
+		Near near = server.computeOnServer(srv -> nearestVessel(srv.getOverworld(), fx, fz));
+		MobEntity villager = spawn(server, EntityType.VILLAGER, fx, fy, fz, 0f);
 		context.waitTicks(5);
-		long[] far0 = server.computeOnServer(srv -> ShipCollisions.stats(false));
-		context.waitTicks(40);
-		long[] far1 = server.computeOnServer(srv -> ShipCollisions.stats(false));
-		check.accept(far1[1] - far0[1] == 0, String.format(Locale.ROOT,
-				"perf broad phase: a villager 150 blocks from every vessel went through the collision hook %d times in 40 ticks and no hull was queried (%d)",
-				far1[0] - far0[0], far1[1] - far0[1]));
+		BroadPhaseProbe probe = villager == null ? null : new BroadPhaseProbe(villager);
+		if (probe != null) {
+			try {
+				server.computeOnServer(srv -> {
+					ShipCollisions.probe = probe;
+					return null;
+				});
+				for (int t = 0; t < 40; t++) {
+					if (t % 5 == 0) {
+						double push = t % 10 == 0 ? 0.3 : -0.3;
+						server.computeOnServer(srv -> {
+							if (villager.isAlive()) {
+								villager.addVelocity(push, 0, 0);
+							}
+							return null;
+						});
+					}
+					context.waitTick();
+				}
+			} finally {
+				server.computeOnServer(srv -> {
+					ShipCollisions.probe = null;
+					return null;
+				});
+			}
+		}
+		long calls = probe == null ? 0 : probe.calls, hulls = probe == null ? 0 : probe.hulls;
+		check.accept(probe != null && Double.isFinite(near.distance()) && near.margin() > 0 && calls > 0 && hulls == 0, String.format(Locale.ROOT,
+				"perf broad phase: a villager %.0f blocks from every vessel (the nearest, %s, %.0f blocks outside its broad-phase circle) "
+						+ "went through the collision hook %d times in 40 ticks and no hull was queried (%d%s)",
+				near.distance(), near.id(), near.margin(), calls, hulls, hulls == 0 ? "" : ": " + BroadPhaseProbe.summary(probe.mine, 4)));
+		if (probe != null) {
+			log.accept(String.format(Locale.ROOT, "perf broad phase: meanwhile the hook ran %d times for the other entities of the server, %d hull queries%s",
+					probe.otherCalls, probe.otherHulls, probe.others.isEmpty() ? "" : ": " + BroadPhaseProbe.summary(probe.others, 6)));
+		}
 
 		// ---- cleanup
 		server.computeOnServer(srv -> {
