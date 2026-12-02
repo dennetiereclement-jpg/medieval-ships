@@ -3,12 +3,12 @@
  "texture": "textures/entity/bataille_l_blanc.png",
  "decor": null,
  "extent": [
-  -3.402,
+  -3.405,
   0.0,
-  -1.333,
-  3.529,
+  -1.29,
+  3.342,
   4.38,
-  1.888
+  1.861
  ],
  "colliders": [
   [

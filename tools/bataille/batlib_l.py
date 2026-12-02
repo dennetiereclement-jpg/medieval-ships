@@ -1214,16 +1214,18 @@ class Model(fd.Model):
                     if b is None:
                         continue
                     k, s = f[0], f[1]
-                    contact = b.plane is None and any(
-                        c[7] is not b and c[1] == -s and abs(c[2] - f[2]) < 1e-6
+                    # faces opposees qui recouvrent f a moins de 6/64 devant elle (contact ou presque) : f ne recule
+                    # jamais derriere l'une d'elles (le recul ouvrirait une fente entre deux pierres empilees)
+                    near = [] if b.plane is not None else [
+                        c[2] for dd in range(-7, 8) for c in allb.get((k, int(math.floor(f[2] * 64)) + dd), ())
+                        if c[7] is not b and c[1] == -s and -1e-6 < (c[2] - f[2]) * s < 6 * H
                         and min(f[4], c[4]) - max(f[3], c[3]) > 1e-6 and min(f[6], c[6]) - max(f[5], c[5]) > 1e-6
-                        and (c[7] is None or c[7].plane is None)
-                        for dd in (-1, 0, 1) for c in allb.get((k, int(math.floor(f[2] * 64)) + dd), ()))
+                        and (c[7] is None or c[7].plane is None)]
                     for d in (1.125, -1.125, 1.5, -1.5, 2, -2, 3, -3, 4, -4):   # 1.125 : marge (rotations des groupes)
                         target = g[2] + d * H
                         if abs(target - f[2]) > 5 * H:
                             continue
-                        if contact and (target - f[2]) * s < 0:
+                        if (target - f[2]) * s < 0 and any((cpos - target) * s > -1e-6 for cpos in near):
                             continue
                         recede = 1 if (self.grow_only and b.plane is None and (target - f[2]) * s < 0) else 0
                         lo, hi = b.lo.copy(), b.hi.copy()
