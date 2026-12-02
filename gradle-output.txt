@@ -1,0 +1,400 @@
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 1827 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:00] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 19894 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:01] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:02] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:03] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:03] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:03] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:03] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:03] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:03] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:08:03] [Server thread/INFO]: Successfully filled 14070 block(s)
+[21:08:03] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5279ms or 105 ticks behind
+[21:08:05] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[21:08:05] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[21:08:05] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[21:08:05] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[21:08:05] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[21:08:05] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[21:08:05] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[21:08:05] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[21:08:05] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[21:08:05] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[21:08:05] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[21:08:05] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[21:08:05] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[21:08:05] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[21:08:05] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[21:08:06] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[21:08:06] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[21:08:06] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[21:08:06] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[21:08:06] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[21:08:06] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[21:08:06] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[21:08:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[21:08:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[21:08:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[21:08:10] [Server thread/INFO]: Teleported Player657 to 6000.000000, -58.120000, -46.000000
+[21:08:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 163 + 179 frames, frame 36.6 ms with the mod's renderers vs 33.4 ms without (3.2 ms attributable), mod vertex emission 1.07 ms/frame, 12872 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.34 MB/frame allocated on the render thread
+[21:08:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.26 MB/frame allocated
+[21:08:23] [Server thread/INFO]: Teleported Player657 to 6040.000000, -42.620000, -70.000000
+[21:08:25] [Server thread/INFO]: Villager class_1646['Villager'/1706, l='ServerLevel[New World]', x=5974.11, y=-59.00, z=2.34] died, message: 'Villager was slain by Zombie'
+[21:08:27] [Server thread/INFO]: Villager class_1646['Villager'/1694, l='ServerLevel[New World]', x=6042.35, y=-59.00, z=-29.25] died, message: 'Villager was slain by Zombie'
+[21:08:27] [Render thread/INFO]: Villager class_1646['Villager'/1694, l='ClientLevel', x=6042.23, y=-59.00, z=-29.25] died, message: 'Villager died'
+[21:08:29] [Server thread/INFO]: Villager class_1646['Villager'/1702, l='ServerLevel[New World]', x=6037.05, y=-59.00, z=-14.89] died, message: 'Villager was slain by Zombie'
+[21:08:29] [Render thread/INFO]: Villager class_1646['Villager'/1702, l='ClientLevel', x=6037.05, y=-59.00, z=-15.27] died, message: 'Villager died'
+[21:08:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 179 + 179 frames, frame 33.6 ms with the mod's renderers vs 33.4 ms without (0.2 ms attributable), mod vertex emission 0.20 ms/frame, 2537 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.22 MB/frame allocated on the render thread
+[21:08:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.20 MB/frame allocated
+[21:08:37] [Server thread/INFO]: Teleported Player657 to 6090.500000, -44.831000, -5.500000
+[21:08:51] [Server thread/INFO]: Villager class_1646['Villager'/1696, l='ServerLevel[New World]', x=5974.97, y=-59.00, z=-9.50] died, message: 'Villager was slain by Zombie'
+[21:08:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 97 + 178 frames, frame 61.7 ms with the mod's renderers vs 33.5 ms without (28.1 ms attributable), mod vertex emission 4.21 ms/frame, 42442 quads + 0 furniture blocks per frame, 1197 mesh cells (531 culled), 0.45 MB/frame allocated on the render thread
+[21:08:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.32 MB/frame allocated
+[21:08:51] [Server thread/INFO]: Teleported Player657 to 6040.000000, -42.620000, -70.000000
+[21:08:57] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[21:08:57] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[21:08:57] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[21:08:57] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[21:08:57] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[21:09:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[21:09:03] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[21:09:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 2.85 ms (24 mobs, 7 vessels at rest) vs 3.66 ms with the royal lion ship under way; collision hook 28 calls/tick, 0.074 ms/tick, 8 hull queries/tick, 93 boxes/tick; dry-room queries 57/tick; 213 KB/tick allocated on the server thread (439 KB/tick under way)
+[21:09:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 28 calls/tick, 0.113 ms/tick, 8 hull queries/tick, 93 boxes/tick
+[21:09:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 11 garbage collections in 66 s of wall time
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1688, l='ServerLevel[New World]', x=5944.09, y=-59.00, z=-11.50] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1690, l='ServerLevel[New World]', x=5954.59, y=-59.00, z=-24.91] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1692, l='ServerLevel[New World]', x=6008.37, y=-58.87, z=-27.54] died, message: 'Villager was killed while fighting Zombie'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1698, l='ServerLevel[New World]', x=5968.50, y=-60.00, z=-43.17] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1700, l='ServerLevel[New World]', x=6047.84, y=-60.00, z=-62.86] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1704, l='ServerLevel[New World]', x=5920.99, y=-60.00, z=-1.10] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1708, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=-4.37] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1709, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=0.63] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1710, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=5.63] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Villager class_1646['Villager'/1711, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[21:09:03] [Server thread/INFO]: Killed 20 entities
+[21:09:03] [Render thread/INFO]: Villager class_1646['Villager'/1692, l='ClientLevel', x=6008.77, y=-58.78, z=-26.90] died, message: 'Villager died'
+[21:09:03] [Render thread/INFO]: Villager class_1646['Villager'/1698, l='ClientLevel', x=5968.50, y=-60.00, z=-42.76] died, message: 'Villager died'
+[21:09:03] [Render thread/INFO]: Villager class_1646['Villager'/1700, l='ClientLevel', x=6047.55, y=-60.00, z=-62.57] died, message: 'Villager died'
+[21:09:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 90 times in 40 ticks and no hull was queried (0)
+[21:09:07] [Server thread/INFO]: Villager class_1646['Villager'/1760, l='ServerLevel[New World]', x=5940.00, y=-59.00, z=-40.00] died, message: 'Villager was killed'
+[21:09:07] [Server thread/INFO]: Killed Villager
+[21:09:07] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[21:09:07] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[21:09:07] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[21:09:07] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[21:09:07] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[21:09:07] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[21:09:07] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[21:09:07] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[21:09:07] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[21:09:07] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[21:09:07] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[21:09:07] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[21:09:07] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[21:09:07] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[21:09:07] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[21:09:07] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[21:09:07] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[21:09:07] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[21:09:07] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[21:09:07] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[21:09:07] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[21:09:07] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[21:09:07] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[21:09:07] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[21:09:07] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[21:09:07] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[21:09:07] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[21:09:07] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[21:09:07] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[21:09:07] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[21:09:07] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[21:09:07] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[21:09:07] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[21:09:07] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[21:09:07] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[21:09:07] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[21:09:07] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[21:09:07] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[21:09:07] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[21:09:07] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[21:09:08] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[21:09:08] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[21:09:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[21:09:08] [Server thread/INFO]: Stopping server
+[21:09:08] [Server thread/INFO]: Saving players
+[21:09:08] [Server thread/INFO]: Player657 lost connection: Disconnected
+[21:09:08] [Server thread/INFO]: Player657 left the game
+[21:09:08] [Server thread/INFO]: Saving worlds
+[21:09:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:09:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:09:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:09:08] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:09:08] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:09:08] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:09:08] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:09:08] [Test thread/ERROR]: Client gametests failed with an exception
+java.lang.AssertionError: 1 check(s) failed: [solo] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (20)
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2219)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:161)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[21:09:09] [Render thread/ERROR]: Minecraft has crashed!
+net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: 1 check(s) failed: [solo] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (20)
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:63)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:516)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+Caused by: java.lang.AssertionError: 1 check(s) failed: [solo] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (20)
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2219)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:161)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+> Task :runProductionClientGameTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796239711490.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runProductionClientGameTest'.
+> Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runProductionClientGameTest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)
+	at org.gradle.process.internal.DefaultExecAction.execute(DefaultExecAction.java:49)
+	at org.gradle.process.internal.DefaultExecActionFactory.exec(DefaultExecActionFactory.java:216)
+	at org.gradle.process.internal.DefaultExecOperations.exec(DefaultExecOperations.java:37)
+	at net.fabricmc.loom.task.prod.AbstractProductionRunTask.run(AbstractProductionRunTask.java:148)
+	at net.fabricmc.loom.task.prod.ClientProductionRunTask.run(ClientProductionRunTask.java:120)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:176)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 1h 40m 44s
+13 actionable tasks: 13 executed
