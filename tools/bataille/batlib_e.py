@@ -1443,6 +1443,20 @@ def _grow_max(b):
     return 2 if vol < 0.006 else 1
 
 
+def hole_report(model, tex):
+    """Trous parasites restants et les pieces qui les bordent (aide au reglage des variantes de search)."""
+    faces = [f for f in DA.faces_of(model) if not DA.is_cut(f["el"]) and "detail" not in f["chain"]]
+    for view, area, u, v in hole_spots(model, tex):
+        d, r, up = FA.view_basis(FA.VIEW_DIRS[view])
+        near = set()
+        for f in faces:
+            c = f["corners"]
+            X, Y = c @ r, c @ up
+            if X.min() - 0.02 <= u <= X.max() + 0.02 and Y.min() - 0.02 <= v <= Y.max() + 0.02:
+                near.add(f["el"])
+        print("     trou %s (%.2f, %.2f) aire %.4f : %s" % (view, u, v, area, sorted(near)))
+
+
 def _grow_safe(b):
     """Une boite tournee n'est grossie que si elle reste au-dessus du sol."""
     if b.rot is None:
@@ -1528,6 +1542,10 @@ def search(build, variants, verbose=True):
         m.resolve(verbose=False)
         fix_rot(m, verbose=False)
         n = len(hole_spots(m.to_json(b""), m.atlas.base_ref))
+        if n:                      # les trous que fix_holes sait fermer ne comptent pas
+            fix_holes(m, verbose=False)
+            fix_rot(m, verbose=False)
+            n = len(hole_spots(m.to_json(b""), m.atlas.base_ref))
         if verbose:
             print("  search %d %s: %d trou(s)" % (k, v, n))
         if best is None or n < best[0]:
@@ -1669,11 +1687,12 @@ def splinters(f, bone, name, y0, w, d, rng, n=5, hmax=0.34, wood="wood"):
 
 
 def stake(m, bone, name, base, h, w, top="point", yaw=0.0, lean=(0.0, 0.0), d=None, wood="wood", tip_mat="tip",
-          tip_len=None, rng=None, R=None, shards=5, shard_h=0.3, y_base=None):
+          tip_len=None, rng=None, R=None, shards=5, shard_h=0.3, y_base=None, bottom=None):
     """Pieu de section w x d plante en base = (x, z), de longueur h (pointe comprise), tourne de yaw autour de son axe
     puis penche de lean = (ax, az) degres (ax > 0 : vers l'avant +z ; az > 0 : vers -x), ou oriente par R.
     top : "point" (pointe taillee en gradins de bois clair), "broken" (cassure : bout eclate et echardes claires),
-    "flat" (bout scie). Le pied est souleve juste ce qu'il faut pour ne jamais passer sous le sol (y >= 0).
+    "flat" (bout scie). Le pied est souleve juste ce qu'il faut pour ne jamais passer sous le sol (y >= 0) ; bottom :
+    materiau du bout inferieur s'il se voit (poutre couchee en biais), sinon pas de face.
     Rend (Frame du pieu, hauteur locale du fut)."""
     d = d or w
     rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
@@ -1689,7 +1708,7 @@ def stake(m, bone, name, base, h, w, top="point", yaw=0.0, lean=(0.0, 0.0), d=No
     f.o[1] = lift
     end = {"point": tip_mat, "broken": "split_top", "flat": "wood_end"}[top]
     shaft = f.box(bone, name, (-w / 2, 0.0, -d / 2), (w / 2, hs, d / 2), wood_mat(wood, "y", end=end, bottom=None))
-    shaft.faces["-y"] = None
+    shaft.faces["-y"] = None if bottom is None else (bottom, "stretch" if MATERIALS[bottom][0] < T else "tile")
     if top == "point":
         tip(f, bone, name + "_pointe", hs, w, d, tl, tip_mat)
     elif top == "broken":
@@ -1803,7 +1822,7 @@ def zcam(model, yaw, pitch, z=0.8):
     return cm
 
 
-def board(model, name, variant, yaw=-28.0, pitch=24.0, label=""):
+def board(model, name, variant, yaw=-28.0, pitch=24.0, label="", zoom=0.8):
     """<scratchpad>/out139/<nom>_cmp.png : la case de reference a cote du rendu 3/4 (cadrage de la case) ; pour un
     objet a variantes, les 6 couleurs ; sinon d'autres vues (face, 3/4 droite, dos, dessus)."""
     A = atlas()
@@ -1811,7 +1830,7 @@ def board(model, name, variant, yaw=-28.0, pitch=24.0, label=""):
     ref = Image.open(os.path.join(REFDIR, "bataille_%02d.png" % REF_CELL[name])).convert("RGB")
     rs = min(W / ref.width, H / ref.height)
     ref = ref.resize((int(ref.width * rs), int(ref.height * rs)), Image.LANCZOS)
-    cm = zcam(model, yaw, pitch)
+    cm = zcam(model, yaw, pitch, zoom)
     pts = np.vstack([f["corners"] for f in DA.faces_of(model)])
     lo, hi = pts.min(0), pts.max(0)
     c = (lo + hi) / 2
@@ -1825,10 +1844,10 @@ def board(model, name, variant, yaw=-28.0, pitch=24.0, label=""):
     if variant:
         row2 = [(col, render(model, A.arr[col], W, H, **cm)) for col in ("bleu", "vert", "beige")]
         row3 = [(col, render(model, A.arr[col], W, H, **cm)) for col in ("noir", "blanc")]
-        row3.append(("3/4 dos (rouge)", render(model, R, W, H, **zcam(model, 150, 22))))
+        row3.append(("3/4 dos (rouge)", render(model, R, W, H, **zcam(model, 150, 22, zoom))))
     else:
-        row2 = [("3/4 droite", render(model, R, W, H, **zcam(model, 35, 24))),
-                ("3/4 dos", render(model, R, W, H, **zcam(model, 150, 22))),
+        row2 = [("3/4 droite", render(model, R, W, H, **zcam(model, 35, 24, zoom))),
+                ("3/4 dos", render(model, R, W, H, **zcam(model, 150, 22, zoom))),
                 ("dessus", render(model, R, W, H, eye=(c[0], c[1] + 40, c[2] + 0.01), target=tuple(c), ortho=stop))]
         row3 = [("profil gauche", render(model, R, W, H, eye=(c[0] - 40, c[1], c[2]), target=tuple(c), ortho=sside)),
                 ("3/4 proche", render(model, R, W, H, **cam(model, yaw, 12, fov=34))),
@@ -1852,7 +1871,7 @@ def board(model, name, variant, yaw=-28.0, pitch=24.0, label=""):
 
 # ---------------------------------------------------------------- finition
 def finish(m, light=0, variant=False, required=(), yaw=-28.0, pitch=24.0, icon_yaw=None, icon_pitch=None, write=True,
-           verbose=False, label="", max_cubes=400):
+           verbose=False, label="", max_cubes=400, zoom=0.8):
     """resolve + fix_rot + fix_holes, export (.bbmodel + copie blockbench/), atlas (6 couleurs), descripteur(s),
     icone(s), audit, planche. variant : 6 descripteurs / icones bataille_<cle>_<couleur>, sinon un seul."""
     m.resolve(verbose=verbose)
@@ -1864,6 +1883,7 @@ def finish(m, light=0, variant=False, required=(), yaw=-28.0, pitch=24.0, icon_y
         if not hole_spots(model, m.atlas.base_ref) and not DA.parallel_pairs(DA.faces_of(model)):
             break
     A = m.atlas
+    hole_report(m.to_json(b""), A.base_ref)
     pngs = A.save() if write else {"rouge": b""}
     model = m.to_json(pngs["rouge"])
     if write:
@@ -1903,7 +1923,7 @@ def finish(m, light=0, variant=False, required=(), yaw=-28.0, pitch=24.0, icon_y
     print("%s: %d cubes, etendue %s, %d colliders, %d echelles, light %d" % (
         m.name, len(model["elements"]), ["%.2f" % x for x in ext], len(m.colliders), len(m.ladders), light))
     rep = audit(model, A.arr, required, verbose=True, max_cubes=max_cubes, colors=COLORS if variant else ("rouge",))
-    board(model, m.name, variant, yaw=yaw, pitch=pitch,
+    board(model, m.name, variant, yaw=yaw, pitch=pitch, zoom=zoom,
           label=label or ("audit: %d defaut(s), %d cubes (max %d)" % (rep["defects"], rep["cubes"], max_cubes)))
     return model, rep
 
