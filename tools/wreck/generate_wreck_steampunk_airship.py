@@ -7,7 +7,6 @@ jusqu'au sol, plissee, dechiree de grands trous et de trous alpha dans sa toile)
 arraches, empennage casse (aileron superieur arrache et tombe au sol, aileron de tribord plie), helice tordue (pales
 vrillees et courbees, une pale arrachee au sol), cheminee d'echappement tordue, lanternes eteintes et tombees.
 """
-import math
 import sys
 
 import numpy as np
@@ -76,7 +75,7 @@ def damage(wk):
     # le reste de la queue (filet, longerons, ailerons lateraux, helice) tombe d'un bloc vers le sol, l'aileron de tribord
     # plie contre le sol
     root = np.array([0.0, 10.2, -8.8])
-    drop = W.np.asarray(collapse(root[None])[0]) - root
+    drop = np.asarray(collapse(root[None])[0]) - root
     wk.move(wk.select(bones=["fin_starboard"]), pivot=(-1.0, 8.4, -8.0), rotate=[("z", -38), ("y", 6)], name="aileron_plie")
     tail = wk.select(bones=["tail", "fin_port", "propeller"], fn=lambda e: e.group is None or wk.groups[e.group]["name"].startswith("wk_"))
     tail += [e for g in ("aileron_plie",) for e in wk.groups[[G["name"] for G in wk.groups].index(g)]["elems"] if e.alive]

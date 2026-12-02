@@ -1000,7 +1000,8 @@ class Wreck:
 
     def _atlas_faces(self, mat, size, uv_offset=None):
         u0, v0, u1, v1 = WA.tile_rect(mat)
-        rng = np.random.default_rng(abs(hash((mat, tuple(np.round(size, 3))))) & 0xFFFFFFFF if uv_offset is None else uv_offset)
+        key = mat + repr(tuple(float(x) for x in np.round(size, 3)))
+        rng = np.random.default_rng(WT.fnv1a(key) if uv_offset is None else uv_offset)  # deterministe (jamais hash() : aleatoire par processus)
         faces = {}
         sx, sy, sz = size * 16
         dims = {"north": (sx, sy), "south": (sx, sy), "west": (sz, sy), "east": (sz, sy), "up": (sx, sz), "down": (sx, sz)}

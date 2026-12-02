@@ -591,8 +591,12 @@ public final class WreckGameTest {
 			}
 		}
 		check.accept(clean, "epaves: /epave remove and /tent remove take them away, nothing left (block, collisions, block entity, item)");
+		// seen from near the first wreck (the test client keeps only the chunks round the player up to date)
+		server.runCommand("gamemode spectator @a");
+		tp(server, galleonSlot(0).getX() + 0.5, Y + 12, Z + 12, 180, 50);
+		context.waitTicks(30);
 		boolean clientClean = context.computeOnClient((MinecraftClient c) -> c.world != null && TentCollisions.at(c.world, galleonSlot(0)) == null
-				&& !(c.world.getBlockEntity(galleonSlot(0)) instanceof WreckBlockEntity));
+				&& !(c.world.getBlockEntity(galleonSlot(0)) instanceof WreckBlockEntity) && TentCollisions.at(c.world, galleonSlot(1)) == null);
 		check.accept(clientClean, "epaves: removed on the client too");
 		server.runCommand("gamemode spectator @a");
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 24, Z - 56, X + 250, AIRSHIP_Z + 8));
