@@ -76,6 +76,9 @@ public final class TentModels {
 		BY_PATH.clear();
 		reads = 0;
 		for (TentType t : TentTypes.REGISTERED) {
+			if (t.isWreck()) {
+				continue; // 1.38.0: a wreck is the ship's model changed by its patch, made when first drawn (WreckModels)
+			}
 			for (TentType.ExtraModel extra : t.extraModels()) {
 				BbModel m = model(manager, extra.model(), t, "extra model");
 				if (m != null) {

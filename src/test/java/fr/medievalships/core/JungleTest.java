@@ -68,7 +68,9 @@ public class JungleTest {
 			assertFalse(t.isJungle(), t.id());
 		}
 		int start = TentTypes.PROPS.size() + NecroTypes.COUNT;
-		assertEquals(TentTypes.JUNGLE, TentTypes.REGISTERED.subList(start, TentTypes.REGISTERED.size()), "registered after the necromantic ones");
+		assertEquals(TentTypes.JUNGLE, TentTypes.REGISTERED.subList(start, start + JungleTypes.COUNT), "registered after the necromantic ones");
+		// 1.38.0: the wrecks come after them, last
+		assertEquals(TentTypes.WRECKS, TentTypes.REGISTERED.subList(start + JungleTypes.COUNT, TentTypes.REGISTERED.size()));
 		// the jungle's camp has no variant, the necromantic one always has its own
 		assertSame(JungleTypes.get("camp_abandonne"), TentTypes.byId("camp_abandonne"));
 		assertSame(NecroTypes.get("camp_abandonne", NecroTypes.Variant.SANG), TentTypes.byId("camp_abandonne_sang"));

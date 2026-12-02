@@ -86,7 +86,7 @@ public class NecroTest {
 		for (TentType t : TentTypes.PROPS) {
 			assertFalse(t.isNecro(), t.id());
 		}
-		assertEquals(TentTypes.PROPS.size() + 160 + JungleTypes.COUNT, TentTypes.REGISTERED.size());
+		assertEquals(TentTypes.PROPS.size() + 160 + JungleTypes.COUNT + WreckTypes.COUNT, TentTypes.REGISTERED.size());
 		assertEquals(TentTypes.PROPS, TentTypes.REGISTERED.subList(0, TentTypes.PROPS.size()));
 		assertEquals(TentTypes.NECRO, TentTypes.REGISTERED.subList(TentTypes.PROPS.size(), TentTypes.PROPS.size() + 160));
 		assertEquals(seen.size(), new HashSet<>(TentTypes.REGISTERED.stream().filter(TentType::isNecro).map(TentType::id).toList()).size());

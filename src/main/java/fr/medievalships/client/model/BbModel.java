@@ -455,6 +455,14 @@ public final class BbModel {
 
 	/** {@link #renderPart(Pose, String, QuadSink)} by the bone itself (null: nothing). */
 	public void renderPart(Pose pose, Bone b, QuadSink sink) {
+		renderPart(pose, b, -1, sink);
+	}
+
+	/**
+	 * {@link #renderPart(Pose, Bone, QuadSink)} limited to the faces using texture {@code texture} (-1 = all): a part of a
+	 * model drawn with several textures, one layer each (1.38.0, the wrecks' animated bones).
+	 */
+	public void renderPart(Pose pose, Bone b, int texture, QuadSink sink) {
 		if (b == null) {
 			return;
 		}
@@ -475,7 +483,7 @@ public final class BbModel {
 			b.restParent = m;
 		}
 		mesh();
-		renderBone(b, b.restParent, pose, -1, sink, sink instanceof MeshSink ms ? ms : null, pose.partPos, pose.partUv, pose.partNormal, false, 0);
+		renderBone(b, b.restParent, pose, texture, sink, sink instanceof MeshSink ms ? ms : null, pose.partPos, pose.partUv, pose.partNormal, false, 0);
 	}
 
 	/** A bone's own transform at rest (3x4 affine, Blockbench pixels): R * (v - o) + o. */
@@ -582,9 +590,16 @@ public final class BbModel {
 	}
 
 	public BbModel(Reader reader, Split split, FaceFilter faces) {
+		this(JsonParser.parseReader(reader).getAsJsonObject(), split, faces);
+	}
+
+	/**
+	 * A model from its parsed JSON (1.38.0: a ship's wreck, the ship's model changed by the wreck's patch before it is read,
+	 * {@code WreckPatch}); the same reading as from a file.
+	 */
+	public BbModel(JsonObject root, Split split, FaceFilter faces) {
 		this.split = split;
 		this.faceFilter = faces;
-		JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
 		JsonObject res = root.has("resolution") ? root.getAsJsonObject("resolution") : null;
 		textureWidth = res != null ? res.get("width").getAsInt() : 16;
 		textureHeight = res != null ? res.get("height").getAsInt() : 16;

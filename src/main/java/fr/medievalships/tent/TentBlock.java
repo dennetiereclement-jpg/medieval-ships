@@ -76,6 +76,14 @@ public class TentBlock extends BlockWithEntity {
 		return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
 	}
 
+	/**
+	 * The state an admin command puts at {@code pos} with the front towards {@code facing} (1.38.0: a wreck's anchor block
+	 * also keeps the water it is placed in, {@code WreckBlock}).
+	 */
+	public BlockState placedState(World world, BlockPos pos, Direction facing) {
+		return getDefaultState().with(FACING, facing);
+	}
+
 	@Override
 	protected BlockState rotate(BlockState state, BlockRotation rotation) {
 		return state.with(FACING, rotation.rotate(state.get(FACING)));

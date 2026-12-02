@@ -204,50 +204,62 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 
 	/** The brightness of a glowing bone's cubes at this frame: a slow pulse, or a flame's fast flicker. */
 	private static double brightness(NecroRig.Part g, State s) {
-		double phase = NecroAnimation.bonePhase(s.phase, g.number);
-		return g.kind == NecroAnimation.Motion.FLICKER ? NecroAnimation.flickerBrightness(s.seconds, phase) : NecroAnimation.pulse(s.seconds, phase);
+		return brightness(g, s.seconds, s.phase);
 	}
 
-	/** The motion of one animated bone at this frame (model-local blocks), about its pivot. */
+	/** The same from the time (seconds) and the prop's phase (1.38.0: the wrecks' glowing bones too). */
+	static double brightness(NecroRig.Part g, double seconds, double propPhase) {
+		double phase = NecroAnimation.bonePhase(propPhase, g.number);
+		return g.kind == NecroAnimation.Motion.FLICKER ? NecroAnimation.flickerBrightness(seconds, phase) : NecroAnimation.pulse(seconds, phase);
+	}
+
 	private static void move(MatrixStack m, NecroRig.Part p, State s) {
-		double phase = NecroAnimation.bonePhase(s.phase, p.number);
+		move(m, p, s.seconds, s.phase);
+	}
+
+	/**
+	 * The motion of one animated bone at this frame (model-local blocks), about its pivot, from the time (seconds) and the
+	 * prop's phase (1.38.0: the wrecks' animated bones move the same way).
+	 */
+	static void move(MatrixStack m, NecroRig.Part p, double seconds, double propPhase) {
+		double phase = NecroAnimation.bonePhase(propPhase, p.number);
 		switch (p.kind) {
 			case FLOAT -> {
-				m.translate(p.px, p.py + NecroAnimation.floatOffset(s.seconds, phase), p.pz);
-				m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) NecroAnimation.floatYaw(s.seconds, phase)));
+				m.translate(p.px, p.py + NecroAnimation.floatOffset(seconds, phase), p.pz);
+				m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) NecroAnimation.floatYaw(seconds, phase)));
 				m.translate(-p.px, -p.py, -p.pz);
 			}
 			case SPIN -> {
 				m.translate(p.px, p.py, p.pz);
-				m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) NecroAnimation.spinYaw(s.seconds, phase)));
+				m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) NecroAnimation.spinYaw(seconds, phase)));
 				m.translate(-p.px, -p.py, -p.pz);
 			}
 			case SWAY -> {
 				// a pendulum hanging from its pivot: mostly about Z, a little about X a quarter period behind
 				m.translate(p.px, p.py, p.pz);
-				m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) NecroAnimation.swayZ(s.seconds, phase)));
-				m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) NecroAnimation.swayX(s.seconds, phase)));
+				m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) NecroAnimation.swayZ(seconds, phase)));
+				m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) NecroAnimation.swayX(seconds, phase)));
 				m.translate(-p.px, -p.py, -p.pz);
 			}
 			case WAVE -> {
 				m.translate(p.px, p.py, p.pz);
-				m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) NecroAnimation.wave(s.seconds, phase)));
+				m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) NecroAnimation.wave(seconds, phase)));
 				m.translate(-p.px, -p.py, -p.pz);
 			}
 			case WAVEZ -> {
 				m.translate(p.px, p.py, p.pz);
-				m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) NecroAnimation.wave(s.seconds, phase)));
+				m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) NecroAnimation.wave(seconds, phase)));
 				m.translate(-p.px, -p.py, -p.pz);
 			}
 			case FLICKER -> {
 				// stretched up and down from its base (the pivot), a little thinner when taller
-				float sy = (float) NecroAnimation.flickerStretch(s.seconds, phase);
+				float sy = (float) NecroAnimation.flickerStretch(seconds, phase);
 				float sxz = 1f - 0.35f * (sy - 1f);
 				m.translate(p.px, p.py, p.pz);
 				m.scale(sxz, sy, sxz);
 				m.translate(-p.px, -p.py, -p.pz);
 			}
-			case BOB -> m.translate(0, NecroAnimation.bobOffset(s.seconds, phase), 0);
+			case BOB -> m.translate(0, NecroAnimation.bobOffset(seconds, phase), 0);
 			case PULSE -> {
 			}
 		}

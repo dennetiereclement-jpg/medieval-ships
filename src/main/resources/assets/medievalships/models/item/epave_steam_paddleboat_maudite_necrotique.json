@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "medievalships:item/epave_steam_paddleboat_maudite_necrotique"
+ }
+}

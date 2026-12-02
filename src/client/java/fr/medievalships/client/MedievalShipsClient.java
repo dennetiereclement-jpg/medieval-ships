@@ -56,6 +56,15 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fr.medievalships.necro.Necro.BLOCK_ENTITY,
 				ctx -> new fr.medievalships.client.render.NecroRenderer());
 		NecroEffects.install();
+		// the ship wrecks (1.38.0): their renderer (each ship's model changed by its wreck's patch, its textures computed for
+		// the variant, made when first drawn), their effects near the player, their placement preview
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fr.medievalships.wreck.Wrecks.BLOCK_ENTITY,
+				ctx -> new fr.medievalships.client.render.WreckRenderer());
+		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("wreck_models"),
+				(SynchronousResourceReloader) fr.medievalships.client.render.WreckModels::reload);
+		WreckEffects.install();
+		ClientTickEvents.END_CLIENT_TICK.register(WreckPreview::tick);
+		WorldRenderEvents.BEFORE_ENTITIES.register(WreckPreview::render);
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, world) -> {
 			if (be instanceof fr.medievalships.tent.TentBlockEntity tent && tent.tentType() != null) {
 				fr.medievalships.tent.TentCollisions.add(world, be.getPos(), tent.tentType(), tent.quarter());

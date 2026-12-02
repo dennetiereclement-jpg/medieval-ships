@@ -186,6 +186,13 @@ public final class TentType {
 	/** The eighth family: the jungle decorations (1.37.0, {@link JungleTypes}), tab "Décorations de jungle". */
 	public static final String JUNGLE = "jungle";
 	/**
+	 * The ninth family: the ship wrecks (1.38.0, {@link WreckTypes}), tab "Épaves de navires": descriptors
+	 * {@code assets/medievalships/wreck/epave_<ship>_<variant>.json}, drawn from the ship's own model and a geometric patch.
+	 */
+	public static final String WRECK = "wreck";
+	/** The step of the compact collision boxes {@code "colliders_q"} (1.38.0, the wrecks): integers in quarters of a block. */
+	public static final double COLLIDER_QUANTUM = 0.25;
+	/**
 	 * Thickness of the rest at the back of a ladder box ({@link #ladderBacks}, 1.37.0): a thin solid plate against which a
 	 * climber pushes, like the wall behind a vanilla ladder (blocks).
 	 */
@@ -203,9 +210,11 @@ public final class TentType {
 	private final String model;
 	private final String decor;
 	private final Box extent;
-	private final List<Box> colliders;
-	/** The collision boxes already turned to each facing (index = quarter turns), computed once. */
-	private final List<List<Box>> rotatedColliders = new ArrayList<>();
+	/**
+	 * The collision boxes and their turned copies (1.38.0: turned the first time a facing asks for them, and shared by the
+	 * seven variants of a wreck, whose thousands of boxes are the same).
+	 */
+	private ColliderSet colliderSet;
 	private final Box[] rotatedExtent = new Box[4];
 	private final List<Particle> particles;
 	/** The particle sources already turned to each facing (index = quarter turns). */
@@ -237,16 +246,11 @@ public final class TentType {
 		this.model = model;
 		this.decor = decor;
 		this.extent = extent;
-		this.colliders = List.copyOf(colliders);
+		this.colliderSet = new ColliderSet(colliders);
 		this.particles = List.copyOf(particles);
 		this.muzzle = muzzle;
 		for (int q = 0; q < 4; q++) {
 			rotatedMuzzle[q] = muzzle == null ? null : muzzle.rotate(q);
-			List<Box> list = new ArrayList<>();
-			for (Box b : colliders) {
-				list.add(rotate(b, q));
-			}
-			rotatedColliders.add(List.copyOf(list));
 			rotatedExtent[q] = rotate(extent, q);
 			List<Particle> ps = new ArrayList<>();
 			for (Particle p : particles) {
@@ -256,13 +260,52 @@ public final class TentType {
 		}
 	}
 
+	/** A prop's collision boxes (facing south) and their copies turned to each facing, made the first time they are asked for. */
+	static final class ColliderSet {
+		final List<Box> base;
+		@SuppressWarnings("unchecked")
+		private final List<Box>[] turned = new List[4];
+
+		ColliderSet(List<Box> boxes) {
+			base = List.copyOf(boxes);
+			turned[0] = base;
+		}
+
+		List<Box> turned(int quarter) {
+			int q = quarter & 3;
+			List<Box> l = turned[q];
+			if (l == null) {
+				synchronized (this) {
+					l = turned[q];
+					if (l == null) {
+						List<Box> list = new ArrayList<>(base.size());
+						for (Box b : base) {
+							list.add(rotate(b, q));
+						}
+						l = turned[q] = List.copyOf(list);
+					}
+				}
+			}
+			return l;
+		}
+	}
+
+	/**
+	 * Gives this prop the very collision boxes of another (1.38.0: the seven variants of a wreck share their thousands of
+	 * boxes, read once).
+	 */
+	TentType shareColliders(TentType other) {
+		this.colliderSet = other.colliderSet;
+		return this;
+	}
+
 	public String id() {
 		return id;
 	}
 
 	/**
 	 * {@link #TENTS}, {@link #CARTS}, {@link #WORKSHOPS}, {@link #ARTILLERY}, {@link #TRAINING}, {@link #DECORATIONS},
-	 * {@link #NECRO} or {@link #JUNGLE}: the JSON folder and the creative tab.
+	 * {@link #NECRO}, {@link #JUNGLE} or {@link #WRECK}: the JSON folder and the creative tab.
 	 */
 	public String group() {
 		return group;
@@ -305,6 +348,14 @@ public final class TentType {
 	 */
 	public boolean isJungle() {
 		return JUNGLE.equals(group);
+	}
+
+	/**
+	 * A ship wreck (1.38.0, {@link WreckTypes}): one of the twenty ships' wrecks in seven variants, or a ghost ship's wreck;
+	 * its own block (waterloggable), block entity type and renderer (the ship's model with the wreck's patch).
+	 */
+	public boolean isWreck() {
+		return WRECK.equals(group);
 	}
 
 	/** A decoration of the street, necromantic or jungle families (their French gender and messages: "la décoration"). */
@@ -525,7 +576,7 @@ public final class TentType {
 
 	/** Tent-local collision boxes (facing south). */
 	public List<Box> colliders() {
-		return colliders;
+		return colliderSet.base;
 	}
 
 	/** The extent turned to a facing (quarter turns, see {@link #SOUTH}...). */
@@ -535,7 +586,7 @@ public final class TentType {
 
 	/** The collision boxes turned to a facing. */
 	public List<Box> colliders(int quarter) {
-		return rotatedColliders.get(quarter & 3);
+		return colliderSet.turned(quarter);
 	}
 
 	// ---- ladders (1.37.0): JSON "ladders", volumes climbed like a vanilla ladder
@@ -722,6 +773,7 @@ public final class TentType {
 				colliders.add(box(e.getAsJsonArray()));
 			}
 		}
+		colliders.addAll(parseQuantized(root));
 		List<Particle> particles = new ArrayList<>();
 		if (root.has("particles") && root.get("particles").isJsonArray()) {
 			for (JsonElement e : root.getAsJsonArray("particles")) {
@@ -766,6 +818,30 @@ public final class TentType {
 		type.extraModels = List.copyOf(parseExtraModels(root, texture));
 		type.withLadders(parseLadders(root));
 		return type.withSeats(parseSeats(root));
+	}
+
+	/**
+	 * The compact collision boxes (1.38.0, JSON {@code "colliders_q"}: a flat list of integers, six per box, in quarters of a
+	 * block, {@link #COLLIDER_QUANTUM}): a wreck has thousands of small boxes (its hull voxelised at a quarter of a block and
+	 * merged), written this way to keep its descriptors small. Absent or not a list: none; a trailing incomplete box or an
+	 * empty one is skipped, the corners sorted.
+	 */
+	static List<Box> parseQuantized(JsonObject root) {
+		List<Box> out = new ArrayList<>();
+		if (!root.has("colliders_q") || !root.get("colliders_q").isJsonArray()) {
+			return out;
+		}
+		JsonArray a = root.getAsJsonArray("colliders_q");
+		double q = COLLIDER_QUANTUM;
+		for (int i = 0; i + 5 < a.size(); i += 6) {
+			double x0 = a.get(i).getAsInt() * q, y0 = a.get(i + 1).getAsInt() * q, z0 = a.get(i + 2).getAsInt() * q;
+			double x1 = a.get(i + 3).getAsInt() * q, y1 = a.get(i + 4).getAsInt() * q, z1 = a.get(i + 5).getAsInt() * q;
+			Box b = new Box(Math.min(x0, x1), Math.min(y0, y1), Math.min(z0, z1), Math.max(x0, x1), Math.max(y0, y1), Math.max(z0, z1));
+			if (b.width() > 0 && b.height() > 0 && b.depth() > 0) {
+				out.add(b);
+			}
+		}
+		return out;
 	}
 
 	private static Box box(JsonArray a) {

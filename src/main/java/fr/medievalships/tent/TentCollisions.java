@@ -35,7 +35,104 @@ public final class TentCollisions {
 	 * A placed tent: its anchor, its type, its facing, its boxes in world coordinates (collision boxes and the back rests of
 	 * its ladders), its extent and (1.37.0) its ladder boxes in world coordinates (empty for most props).
 	 */
-	public record Placed(BlockPos pos, TentType type, int quarter, List<Box> boxes, Box extent, List<Box> ladders) {
+	public record Placed(BlockPos pos, TentType type, int quarter, List<Box> boxes, Box extent, List<Box> ladders, BoxGrid grid) {
+		/**
+		 * Calls {@code visit} with the index of each of its boxes that may touch {@code query}: all of them for a prop with a
+		 * few boxes, only those of the grid cells under the query for a big one (1.38.0, a wreck's thousands of boxes);
+		 * stops (and returns true) when {@code visit} returns true.
+		 */
+		boolean anyNear(Box query, java.util.function.IntPredicate visit) {
+			if (grid == null) {
+				for (int k = 0; k < boxes.size(); k++) {
+					if (visit.test(k)) {
+						return true;
+					}
+				}
+				return false;
+			}
+			return grid.anyNear(query, visit);
+		}
+	}
+
+	/** Props with more boxes than this get a spatial index ({@link BoxGrid}): a wreck has thousands (1.38.0). */
+	public static final int GRID_THRESHOLD = 64;
+
+	/**
+	 * A spatial index of a placed prop's boxes (1.38.0): a grid of {@link #CELL}-block columns over its extent (x, z), each cell
+	 * the indices of the boxes that touch it, so that a moving entity tests only the few boxes round it.
+	 */
+	public static final class BoxGrid {
+		/** Side of a cell (blocks). */
+		public static final double CELL = 4.0;
+		private final double x0, z0;
+		private final int nx, nz;
+		private final int[][] cells;
+		/** Visit stamps (a box spanning several cells is visited once per query), per thread. */
+		private final ThreadLocal<int[]> stamps;
+		private final ThreadLocal<int[]> counter = ThreadLocal.withInitial(() -> new int[1]);
+
+		BoxGrid(List<Box> boxes, Box extent) {
+			x0 = extent.minX;
+			z0 = extent.minZ;
+			nx = Math.max(1, (int) Math.ceil((extent.maxX - x0) / CELL));
+			nz = Math.max(1, (int) Math.ceil((extent.maxZ - z0) / CELL));
+			List<List<Integer>> tmp = new ArrayList<>(nx * nz);
+			for (int i = 0; i < nx * nz; i++) {
+				tmp.add(new ArrayList<>());
+			}
+			for (int k = 0; k < boxes.size(); k++) {
+				Box b = boxes.get(k);
+				int ax = cx(b.minX), bx = cx(b.maxX), az = cz(b.minZ), bz = cz(b.maxZ);
+				for (int i = ax; i <= bx; i++) {
+					for (int j = az; j <= bz; j++) {
+						tmp.get(i * nz + j).add(k);
+					}
+				}
+			}
+			cells = new int[nx * nz][];
+			for (int i = 0; i < cells.length; i++) {
+				cells[i] = tmp.get(i).stream().mapToInt(Integer::intValue).toArray();
+			}
+			int n = boxes.size();
+			stamps = ThreadLocal.withInitial(() -> new int[n]);
+		}
+
+		private int cx(double x) {
+			return Math.max(0, Math.min(nx - 1, (int) Math.floor((x - x0) / CELL)));
+		}
+
+		private int cz(double z) {
+			return Math.max(0, Math.min(nz - 1, (int) Math.floor((z - z0) / CELL)));
+		}
+
+		boolean anyNear(Box q, java.util.function.IntPredicate visit) {
+			int[] seen = stamps.get();
+			int[] c = counter.get();
+			int stamp = ++c[0];
+			if (stamp == Integer.MAX_VALUE) {
+				java.util.Arrays.fill(seen, 0);
+				c[0] = stamp = 1;
+			}
+			int ax = cx(q.minX), bx = cx(q.maxX), az = cz(q.minZ), bz = cz(q.maxZ);
+			for (int i = ax; i <= bx; i++) {
+				for (int j = az; j <= bz; j++) {
+					for (int k : cells[i * nz + j]) {
+						if (seen[k] != stamp) {
+							seen[k] = stamp;
+							if (visit.test(k)) {
+								return true;
+							}
+						}
+					}
+				}
+			}
+			return false;
+		}
+
+		/** The number of cells (tests). */
+		public int cellCount() {
+			return cells.length;
+		}
 	}
 
 	/** Per world (server worlds and client worlds alike): chunk -> tents whose extent touches that chunk. */
@@ -93,7 +190,8 @@ public final class TentCollisions {
 		for (Box l : ladders) {
 			extent = extent.union(l);
 		}
-		Placed placed = new Placed(pos, type, quarter, List.copyOf(worldBoxes(type, pos, quarter)), extent, ladders);
+		List<Box> boxes = List.copyOf(worldBoxes(type, pos, quarter));
+		Placed placed = new Placed(pos, type, quarter, boxes, extent, ladders, boxes.size() > GRID_THRESHOLD ? new BoxGrid(boxes, extent) : null);
 		byPos.put(pos, placed);
 		if (!placed.ladders().isEmpty()) {
 			ladderProps++;
@@ -250,11 +348,14 @@ public final class TentCollisions {
 			if (!p.extent().intersects(query)) {
 				continue;
 			}
-			for (Box b : p.boxes()) {
+			List<Box> boxes = p.boxes();
+			p.anyNear(query, k -> {
+				Box b = boxes.get(k);
 				if (b.intersects(query)) {
 					out.add(VoxelShapes.cuboid(b));
 				}
-			}
+				return false;
+			});
 		}
 		return out.size() > before;
 	}
@@ -310,10 +411,9 @@ public final class TentCollisions {
 						}
 					}
 					if (solids) {
-						for (int k = 0; k < p.boxes().size(); k++) {
-							if (p.boxes().get(k).intersects(box)) {
-								return true;
-							}
+						List<Box> boxes = p.boxes();
+						if (p.anyNear(box, k -> boxes.get(k).intersects(box))) {
+							return true;
 						}
 					}
 				}

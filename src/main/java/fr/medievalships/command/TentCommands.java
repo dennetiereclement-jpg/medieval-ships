@@ -82,6 +82,13 @@ public final class TentCommands {
 	private static final Family JUNGLE = new Family(TentTypes.JUNGLE, true, "e", "Aucune décoration de jungle chargée dans ce monde.",
 			"Pas de décoration de jungle en ", "%d décoration(s) de jungle chargée(s) :");
 
+	/**
+	 * {@code /epave} (alias {@code /wreck}): the 142 ship wrecks only (1.38.0), plus {@code nearest} and {@code deplacer};
+	 * {@code /tent remove} and {@code /tent list} work for them too.
+	 */
+	private static final Family WRECKS = new Family(TentTypes.WRECKS, true, "e", "Aucune épave chargée dans ce monde.", "Pas d'épave en ",
+			"%d épave(s) chargée(s) :");
+
 	/** The French past participle's ending for a prop of a family: the decorations have their own gender and number. */
 	private static String agree(TentType type, Family family) {
 		return type.isAnyDecoration() || type.isDivineForge() ? type.agreement() : type.masculine() ? "" : family.e();
@@ -89,7 +96,7 @@ public final class TentCommands {
 
 	/** What the facing names: the entrance of a tent, the breech of the cannon, the front of a workshop or a decoration. */
 	private static String facingPart(TentType type) {
-		return type.isWorkshop() || type.isAnyDecoration() ? "avant" : type.isCannon() ? "culasse" : "entrée";
+		return type.isWreck() ? "proue" : type.isWorkshop() || type.isAnyDecoration() ? "avant" : type.isCannon() ? "culasse" : "entrée";
 	}
 
 	public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
@@ -102,6 +109,37 @@ public final class TentCommands {
 		// 1.36.0: the necromantic decorations, with their admin move; 1.37.0: the jungle decorations, the same
 		dispatcher.register(withMove(tree("necro", NECRO), NECRO));
 		dispatcher.register(withMove(tree("jungle", JUNGLE), JUNGLE));
+		// 1.38.0: the ship wrecks, with their move and the nearest one
+		dispatcher.register(withNearest(withMove(tree("epave", WRECKS), WRECKS), WRECKS));
+		dispatcher.register(withNearest(withMove(tree("wreck", WRECKS), WRECKS), WRECKS));
+	}
+
+	/** Adds {@code nearest} / {@code proche} (the nearest prop of the family: name, position, facing, distance) to a tree. */
+	private static LiteralArgumentBuilder<ServerCommandSource> withNearest(LiteralArgumentBuilder<ServerCommandSource> root, Family family) {
+		for (String word : new String[] {"nearest", "proche"}) {
+			root.then(CommandManager.literal(word).executes(ctx -> nearest(ctx, family)));
+		}
+		return root;
+	}
+
+	private static int nearest(CommandContext<ServerCommandSource> ctx, Family family) throws CommandSyntaxException {
+		ServerWorld world = ctx.getSource().getWorld();
+		Vec3d p = ctx.getSource().getPosition();
+		TentCollisions.Placed best = null;
+		double d = Double.MAX_VALUE;
+		for (TentCollisions.Placed t : TentCollisions.all(world)) {
+			double dd = t.pos().getSquaredDistance(p);
+			if (family.accepts(t.type()) && dd < d) {
+				d = dd;
+				best = t;
+			}
+		}
+		if (best == null) {
+			throw error(family.noneLoaded());
+		}
+		ok(ctx, String.format(Locale.ROOT, "%s en %s, %s vers %s, à %.0f m.", capitalize(best.type().frenchName()), best.pos().toShortString(),
+				facingPart(best.type()), FACINGS[best.quarter() & 3], Math.sqrt(d)));
+		return 1;
 	}
 
 	/** Adds {@code deplacer} / {@code move <from x y z> <to x y z> [facing]} (an admin move in one command) to a tree. */
@@ -184,16 +222,22 @@ public final class TentCommands {
 		if (!TentItem.coverable(world.getBlockState(pos))) {
 			throw error("Le bloc " + pos.toShortString() + " n'est pas libre.");
 		}
-		String problem = TentItem.freeAreaProblem(world, pos, type, facing.getHorizontalQuarterTurns());
+		String problem = placeProblem(world, pos, type, facing);
 		if (problem != null) {
 			throw error(problem);
 		}
-		BlockState state = Tents.block(type).getDefaultState().with(TentBlock.FACING, facing);
+		BlockState state = Tents.block(type).placedState(world, pos, facing);
 		world.setBlockState(pos, state, 3);
 		Tents.block(type).onPlaced(world, pos, state, null, ItemStack.EMPTY);
 		ok(ctx, String.format(Locale.ROOT, "%s posé%s en %s, %s vers %s.", capitalize(type.frenchName()), agree(type, family),
 				pos.toShortString(), facingPart(type), facing.asString()));
 		return 1;
+	}
+
+	/** Why a prop cannot be placed there (French), or null: a wreck's own rules (1.38.0, it may overlap the terrain), the props' free area. */
+	private static String placeProblem(ServerWorld world, BlockPos pos, TentType type, Direction facing) {
+		return type.isWreck() ? fr.medievalships.wreck.WreckPlacement.problem(world, pos, type, facing.getHorizontalQuarterTurns())
+				: TentItem.freeAreaProblem(world, pos, type, facing.getHorizontalQuarterTurns());
 	}
 
 	private static int remove(CommandContext<ServerCommandSource> ctx, BlockPos pos, Family family) throws CommandSyntaxException {
@@ -253,13 +297,13 @@ public final class TentCommands {
 		world.removeBlock(from, false);
 		TentCollisions.remove(world, from);
 		String problem = !TentItem.coverable(world.getBlockState(to)) ? "Le bloc " + to.toShortString() + " n'est pas libre."
-				: TentItem.freeAreaProblem(world, to, type, facing.getHorizontalQuarterTurns());
+				: placeProblem(world, to, type, facing);
 		if (problem != null) {
 			world.setBlockState(from, old, 3);
 			Tents.block(type).onPlaced(world, from, old, null, ItemStack.EMPTY);
 			throw error(problem + " " + capitalize(type.frenchName()) + " reste en " + from.toShortString() + ".");
 		}
-		BlockState state = Tents.block(type).getDefaultState().with(TentBlock.FACING, facing);
+		BlockState state = Tents.block(type).placedState(world, to, facing);
 		world.setBlockState(to, state, 3);
 		Tents.block(type).onPlaced(world, to, state, null, ItemStack.EMPTY);
 		ok(ctx, String.format(Locale.ROOT, "%s déplacé%s de %s à %s, %s vers %s.", capitalize(type.frenchName()), agree(type, family),

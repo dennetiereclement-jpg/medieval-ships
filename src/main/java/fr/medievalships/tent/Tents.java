@@ -75,6 +75,12 @@ public final class Tents {
 		for (String missing : fr.medievalships.core.JungleTypes.missing()) {
 			MedievalShips.LOGGER.warn("Jungle decoration without a valid descriptor, default envelope used: {}", missing);
 		}
+		// 1.38.0: the wrecks whose ship's geometry is not generated yet exist as items but cannot be placed
+		java.util.List<String> wrecksMissing = fr.medievalships.core.WreckTypes.missing();
+		if (!wrecksMissing.isEmpty()) {
+			MedievalShips.LOGGER.info("{} of {} ship wrecks without their geometry yet (they cannot be placed): {}", wrecksMissing.size(),
+					fr.medievalships.core.WreckTypes.COUNT, wrecksMissing.size() > 12 ? wrecksMissing.subList(0, 12) + "..." : wrecksMissing);
+		}
 		for (TentType type : TentTypes.REGISTERED) {
 			RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, MedievalShips.id(type.id()));
 			// solid(): its collision shape is a thin floor, which vanilla would count as "not solid" and let flowing
@@ -107,9 +113,16 @@ public final class Tents {
 				// 1.19.0: the training areas cannot be broken in survival nor blown up nor pushed (creative or /tent remove)
 				settings.strength(-1.0f, 3600000.0f).pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK);
 			}
+			boolean wreck = type.isWreck();
+			if (wreck) {
+				// 1.38.0: a wreck is a piece of scenery an admin lays: not broken in survival or adventure, not blown up (TNT,
+				// creepers, the Wither, the dragon: tags dragon_immune / wither_immune) nor pushed; creative or /epave remove
+				settings.strength(-1.0f, 3600000.0f).pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK).sounds(BlockSoundGroup.WOOD);
+			}
 			// the workshops: the same block, plus their particles (forge smoke, enchanting glyphs...); the cannon: its
 			// own block entity (the state of the future firing system)
-			TentBlock block = Registry.register(Registries.BLOCK, blockKey, necro ? new fr.medievalships.necro.NecroBlock(type, settings)
+			TentBlock block = Registry.register(Registries.BLOCK, blockKey, wreck ? new fr.medievalships.wreck.WreckBlock(type, settings)
+					: necro ? new fr.medievalships.necro.NecroBlock(type, settings)
 					: forge ? new fr.medievalships.forge.DivineForgeBlock(type, settings)
 					: type.isWorkshop() ? new WorkshopBlock(type, settings)
 					: type.isCannon() ? new CannonBlock(type, settings) : type.isTraining() ? new TrainingAreaBlock(type, settings)
@@ -121,8 +134,11 @@ public final class Tents {
 		}
 		BLOCK_ENTITY = Registry.register(Registries.BLOCK_ENTITY_TYPE, MedievalShips.id("tent"), FabricBlockEntityTypeBuilder
 				.create(TentBlockEntity::new, BLOCKS.values().stream().filter(b -> !(b instanceof CannonBlock)
-						&& !(b instanceof fr.medievalships.forge.DivineForgeBlock) && !(b instanceof fr.medievalships.necro.NecroBlock))
+						&& !(b instanceof fr.medievalships.forge.DivineForgeBlock) && !(b instanceof fr.medievalships.necro.NecroBlock)
+						&& !(b instanceof fr.medievalships.wreck.WreckBlock))
 						.toArray(Block[]::new)).build());
+		// 1.38.0: the wrecks have their own block entity type (a client ticker for their effects, their own renderer)
+		fr.medievalships.wreck.Wrecks.registerBlockEntity(BLOCKS.values().stream().filter(b -> b instanceof fr.medievalships.wreck.WreckBlock).toList());
 		// 1.34.0: the divine forge has its own block entity type (at rest or active), drawn by its own renderer
 		fr.medievalships.forge.DivineForge.registerBlockEntity(BLOCKS.values().stream()
 				.filter(b -> b instanceof fr.medievalships.forge.DivineForgeBlock).toList());
@@ -169,6 +185,8 @@ public final class Tents {
 		// tabs and the tab "Décorations de jungle"
 		fr.medievalships.necro.Necro.registerGroup(ITEMS);
 		fr.medievalships.jungle.Jungle.registerGroup(ITEMS);
+		// 1.38.0: the tab "Épaves de navires"
+		fr.medievalships.wreck.Wrecks.registerGroup(ITEMS);
 		RegistryKey<ItemGroup> artilleryKey = RegistryKey.of(RegistryKeys.ITEM_GROUP, MedievalShips.id("artillery"));
 		Registry.register(Registries.ITEM_GROUP, artilleryKey, FabricItemGroup.builder()
 				.icon(() -> new ItemStack(ITEMS.get(TentTypes.CANNON)))

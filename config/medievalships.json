@@ -30,6 +30,16 @@
       "effectsDistance": 24.0,
       "particles": true,
       "sounds": true
+    },
+    "wrecks": {
+      "renderDistance": 192.0,
+      "detailDistance": 48.0,
+      "animationDistance": 48.0,
+      "effectsDistance": 32.0,
+      "particles": true,
+      "particleChance": 1.0,
+      "sounds": true,
+      "animation": true
     }
   },
   "drawbridges": {

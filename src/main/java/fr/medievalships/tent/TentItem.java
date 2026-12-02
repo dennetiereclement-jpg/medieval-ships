@@ -42,7 +42,9 @@ public class TentItem extends BlockItem {
 	public ActionResult place(ItemPlacementContext context) {
 		BlockPos pos = context.getBlockPos();
 		Direction facing = context.getHorizontalPlayerFacing().getOpposite();
-		String problem = freeAreaProblem(context.getWorld(), pos, type, facing.getHorizontalQuarterTurns());
+		// 1.38.0: a wreck may overlap the terrain (it is partly buried) and lie under water; refused while its geometry is missing
+		String problem = type.isWreck() ? fr.medievalships.wreck.WreckPlacement.problem(context.getWorld(), pos, type, facing.getHorizontalQuarterTurns())
+				: freeAreaProblem(context.getWorld(), pos, type, facing.getHorizontalQuarterTurns());
 		if (problem != null) {
 			PlayerEntity player = context.getPlayer();
 			if (player != null && !context.getWorld().isClient()) {

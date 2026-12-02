@@ -77,8 +77,15 @@ public final class ServerSettings {
 	 * by each client from its own file for the jungle decorations only.
 	 */
 	public NecroSettings jungle = new NecroSettings();
+	/**
+	 * The ship wrecks (1.38.0, client drawing and effects): {@code "wrecks": {"renderDistance": 192.0, "detailDistance": 48.0,
+	 * "animationDistance": 48.0, "effectsDistance": 32.0, "particles": true, "particleChance": 1.0, "sounds": true,
+	 * "animation": true}} ({@link WreckSettings}), read by each client from its own file.
+	 */
+	public WreckSettings wrecks = new WreckSettings();
 
 	public void sanitize() {
+		wrecks = (wrecks == null ? new WreckSettings() : wrecks).sanitize();
 		stake = (stake == null ? new StakeSettings() : stake).sanitize();
 		necro = (necro == null ? new NecroSettings() : necro).sanitize();
 		jungle = (jungle == null ? new NecroSettings() : jungle).sanitize();

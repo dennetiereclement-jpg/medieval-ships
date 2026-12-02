@@ -241,10 +241,17 @@ public final class TentTypes {
 	public static final List<TentType> JUNGLE = JungleTypes.ALL;
 
 	/**
-	 * Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0), then
-	 * the jungle decorations ({@link #JUNGLE}, 1.37.0).
+	 * The 142 ship wrecks (1.38.0, {@link WreckTypes#ALL}: the twenty ships in seven variants, then the two ghost ships' wrecks;
+	 * tab "Épaves de navires", commands {@code /epave} and {@code /tent remove}). Kept out of {@link #PROPS} like the
+	 * decorations; {@link #REGISTERED} has them, last.
 	 */
-	public static final List<TentType> REGISTERED = java.util.stream.Stream.of(PROPS, NECRO, JUNGLE).flatMap(List::stream).toList();
+	public static final List<TentType> WRECKS = WreckTypes.ALL;
+
+	/**
+	 * Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0), then
+	 * the jungle decorations ({@link #JUNGLE}, 1.37.0), then the wrecks ({@link #WRECKS}, 1.38.0).
+	 */
+	public static final List<TentType> REGISTERED = java.util.stream.Stream.of(PROPS, NECRO, JUNGLE, WRECKS).flatMap(List::stream).toList();
 
 	private static TentType cart(String id, String frenchName, String englishName) {
 		return TentType.load(TentType.CARTS, id, frenchName, englishName);
@@ -296,8 +303,13 @@ public final class TentTypes {
 		if (necro != null) {
 			return necro;
 		}
-		// the jungle decorations (1.37.0), last: "jungle_pont_corde" or "pont_corde"
-		return JungleTypes.byId(s);
+		// the jungle decorations (1.37.0): "jungle_pont_corde" or "pont_corde"
+		TentType jungle = JungleTypes.byId(s);
+		if (jungle != null) {
+			return jungle;
+		}
+		// the wrecks (1.38.0), last: "epave_galleon_classique" or "galleon_classique"
+		return WreckTypes.byId(s);
 	}
 
 	private static boolean matches(TentType t, String s) {
