@@ -259,17 +259,22 @@ public final class WreckGameTest {
 		}
 		check.accept(placed == 14, "epaves: the seven wrecks of each pilot are placed (" + placed + ")");
 		world.waitForChunksRender();
-		boolean clientKnows = context.computeOnClient((MinecraftClient c) -> {
+		context.waitTicks(20);
+		String unknown = context.computeOnClient((MinecraftClient c) -> {
+			StringBuilder sb = new StringBuilder();
 			for (int i = 0; i < 7; i++) {
 				for (BlockPos a : new BlockPos[] {galleonSlot(i), airshipSlot(i)}) {
-					if (c.world == null || TentCollisions.at(c.world, a) == null || !(c.world.getBlockEntity(a) instanceof WreckBlockEntity)) {
-						return false;
+					boolean be = c.world != null && c.world.getBlockEntity(a) instanceof WreckBlockEntity;
+					boolean col = c.world != null && TentCollisions.at(c.world, a) != null;
+					if (!be || !col) {
+						sb.append(a.toShortString()).append(be ? "" : " (no block entity)").append(col ? "" : " (no collisions)").append("; ");
 					}
 				}
 			}
-			return true;
+			return sb.toString();
 		});
-		check.accept(clientKnows, "epaves: the fourteen are known to the client (block entities, collisions predicted)");
+		check.accept(unknown.isEmpty(), "epaves: the fourteen are known to the client (block entities, collisions predicted)" + (unknown.isEmpty() ? ""
+				: ": missing " + unknown));
 
 		// ---- the models and textures made on the client, the wrecks drawn
 		look(server, X + 3 * GALLEON_STEP, Y + 28, Z + 40, X + 3 * GALLEON_STEP, Y + 2, Z - 18);
@@ -319,6 +324,20 @@ public final class WreckGameTest {
 				shot.accept("epaves_6_sur_le_pont_du_galion");
 			}
 		}
+		// ---- standing on the tilted deck of the airship's crushed gondola
+		{
+			TentType air = airships.get(0);
+			double[] a = spot(air, "pont_a", airshipSlot(0), TentType.SOUTH);
+			if (a == null) {
+				check.accept(false, "epaves: the airship's descriptor has its deck spot (pont_a)");
+			} else {
+				tp(server, a[0], a[1] + 0.4, a[2], 0, 10);
+				context.waitTicks(25);
+				double[] p = clientPos(context);
+				check.accept(p[3] > 0 && Math.abs(p[1] - a[1]) < 0.6 && p[1] > Y + 0.4, String.format(Locale.ROOT,
+						"epaves: the player stands on the deck of the airship's gondola (y %.2f, deck %.2f, ground %d)", p[1], a[1], Y));
+			}
+		}
 		// ---- into the hold through the hole of the hull, from the ground
 		{
 			double[] out = spot(gal, "trou_dehors", g0, TentType.SOUTH), in = spot(gal, "cale", g0, TentType.SOUTH);
@@ -351,7 +370,12 @@ public final class WreckGameTest {
 		{
 			tp(server, g0.getX() + 0.5, Y, g0.getZ() + 3.5, 180, 30);
 			context.waitTicks(3);
-			boolean brokeSurvival = server.computeOnServer(srv -> player(srv).interactionManager.tryBreakBlock(g0));
+			// survival: a wreck's hardness (-1) gives no breaking progress at all, whatever the tool (tryBreakBlock would skip the
+			// mining itself); adventure: the break is refused
+			boolean brokeSurvival = server.computeOnServer(srv -> {
+				ServerWorld w = srv.getOverworld();
+				return w.getBlockState(g0).calcBlockBreakingDelta(player(srv), w, g0) > 0f;
+			});
 			server.runCommand("gamemode adventure @a");
 			context.waitTicks(2);
 			boolean brokeAdventure = server.computeOnServer(srv -> player(srv).interactionManager.tryBreakBlock(g0));
@@ -371,6 +395,8 @@ public final class WreckGameTest {
 		// ---- orientation: a classic galleon's wreck facing east: its deck spot turned with it lies on a collision box
 		{
 			BlockPos east = new BlockPos(X + 80, Y, Z - 110);
+			server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", east.getX() - 54, east.getZ() - 16, east.getX() + 8, east.getZ() + 16));
+			context.waitTicks(20);
 			platform(context, server, east.getX() - 52, east.getZ() - 14, east.getX() + 6, east.getZ() + 14, 22);
 			server.runCommand(String.format(Locale.ROOT, "epave place %s %s east", gal.id(), pos(east)));
 			context.waitTicks(4);
@@ -383,6 +409,8 @@ public final class WreckGameTest {
 					"epaves: a wreck placed facing east turns with its facing (facing " + s[1] + ", its deck spot on a turned collision box: " + onBox + ")");
 			server.runCommand("epave remove " + pos(east));
 			context.waitTicks(3);
+			server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", east.getX() - 54, east.getZ() - 16, east.getX() + 8,
+					east.getZ() + 16));
 		}
 
 		// ---- in shallow water and at the bottom of a deep pool: the anchor keeps the water (no bubble of air), bubbles rise
@@ -463,19 +491,19 @@ public final class WreckGameTest {
 			server.runCommand(night == 0 ? "time set 6000" : "time set 18000");
 			for (int i = 0; i < 7; i++) {
 				BlockPos a = galleonSlot(i);
-				look(server, a.getX() - 18, Y + 9, a.getZ() - 6, a.getX() - 1, Y + 3, a.getZ() - 22);
+				look(server, a.getX() - 13, Y + 9, a.getZ() + 13, a.getX() - 1, Y + 3, a.getZ() - 19);
 				context.waitTicks(i == 0 ? 30 : 16);
 				shot.accept(String.format(Locale.ROOT, "epaves_galion_%d_%s_%s", i + 1, names[i], night == 0 ? "jour" : "nuit"));
 			}
 			for (int i = 0; i < 7; i++) {
 				BlockPos a = airshipSlot(i);
-				look(server, a.getX() - 14, Y + 7, a.getZ() + 4, a.getX(), Y + 3, a.getZ() - 10);
+				look(server, a.getX() - 10, Y + 6, a.getZ() + 9, a.getX(), Y + 3, a.getZ() - 10);
 				context.waitTicks(16);
 				shot.accept(String.format(Locale.ROOT, "epaves_dirigeable_%d_%s_%s", i + 1, names[i], night == 0 ? "jour" : "nuit"));
 			}
 		}
 		server.runCommand("time set 6000");
-		look(server, X + 3 * GALLEON_STEP, Y + 40, Z + 70, X + 3 * GALLEON_STEP, Y, Z - 10);
+		look(server, X + 3 * GALLEON_STEP, Y + 34, Z + 34, X + 3 * GALLEON_STEP, Y, Z - 16);
 		context.waitTicks(30);
 		shot.accept("epaves_1_les_quatorze_jour");
 
@@ -493,7 +521,7 @@ public final class WreckGameTest {
 		server.runCommand("epave list");
 		server.runCommand("epave nearest");
 		server.runCommand("epave types");
-		server.runCommand("epave give " + airships.get(2).id());
+		server.runCommand("epave give " + airships.get(2).id() + " @p");
 		context.waitTicks(2);
 		boolean given = server.computeOnServer(srv -> player(srv).getInventory().count(fr.medievalships.tent.Tents.item(airships.get(2))) > 0);
 		check.accept(given, "epaves: /epave give gives the wreck's item");

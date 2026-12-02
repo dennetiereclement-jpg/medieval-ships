@@ -223,9 +223,9 @@ public final class WreckTexture {
 				double vein = noise(x, y, 14.0, s + 31);
 				double patch = fbm(x, y, 28.0, s + 35);
 				double d = vein > 0.5 ? vein - 0.5 : 0.5 - vein;
-				if (d < 0.03 && patch > 0.42) {
+				if (d < 0.022 && patch > 0.5) {
 					mix(c, pr, pg, pb, 0.88);
-				} else if (d < 0.075 && patch > 0.42) {
+				} else if (d < 0.055 && patch > 0.5) {
 					mix(c, pr, pg, pb, 0.22);
 				}
 				double crack = noise(x, y, 5.0, s + 33);

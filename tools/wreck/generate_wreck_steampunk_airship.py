@@ -108,6 +108,10 @@ def damage(wk):
     wk.thin(wk.select(bones=["engine"], names=["gear_tooth", "steam_valve"]), keep=0.6, seed=42)
     wk.thin(wk.select(bones=["lanterns"]), keep=0.7, seed=43)
     wk.jostle(wk.select(bones=["lanterns"]), angle=25, shift=0.05, seed=44)
+    # ---- les pieces tombees reposent sur le sol (apres la gite) : l'aileron arrache, la pale, le bout de la queue
+    wk.drop("aileron_arrache", -0.05)
+    wk.drop("pale_arrachee", -0.05)
+    wk.drop("empennage_tombe", -0.35)
 
 
 def details(wk):
@@ -180,8 +184,8 @@ def details(wk):
 
 def spots(wk):
     """Points nommes : deux points du pont de la nacelle (marche sur un pont incline)."""
-    wk.spot_floor("pont_a", np.array([0.0, 0.6, -4.8]))
-    wk.spot_floor("pont_b", np.array([0.0, 0.6, 1.8]))
+    wk.spot_floor("pont_a", np.array([-1.0, 0.6, -1.5]))
+    wk.spot_floor("pont_b", np.array([-1.0, 0.6, -3.0]))
 
 
 def collide(wk):

@@ -742,6 +742,26 @@ class Wreck:
             up = [e for e in up if e.alive]
         return self.move([e for e in up if e.alive], pivot if pivot is not None else at, rotate=rotate, move=move, name=name)
 
+    def drop(self, name, ground=0.0):
+        """Pose un os ajoute (par son nom : une piece tombee) sur le sol du MONDE : le point le plus bas de ses elements,
+        apres la pose de l'epave, est amene a la hauteur `ground` (0 : le niveau de l'ancre ; negatif : un peu enfoui).
+        A appeler apres pose() ; la place automatique ne bouge plus (freeze). Renvoie le deplacement (blocs du modele)."""
+        self.freeze()
+        idx = [i for i, G in enumerate(self.groups) if G["name"] == name]
+        if not idx:
+            raise ValueError("os inconnu : " + name)
+        g = idx[-1]
+        elems = [e for e in self.groups[g]["elems"] if e.alive]
+        if not elems:
+            return np.zeros(3)
+        low = min(self.posed.apply(self.corners_model(e))[:, 1].min() for e in elems)
+        dm = self.posed.inverse_dir((0, ground - low, 0))
+        Rg, _ = self._group_eff(g)
+        shift = Rg.T @ to_bb(dm)
+        for e in elems:
+            e.t = e.t + shift
+        return dm
+
     def jostle(self, elems, angle=10.0, shift=0.08, seed=0, lift=0.0):
         """Planches soulevees / arrachees : chaque element tourne un peu autour de son centre (jusqu'a `angle` degres) et bouge
         (jusqu'a `shift` blocs, plus `lift` vers le haut du modele)."""

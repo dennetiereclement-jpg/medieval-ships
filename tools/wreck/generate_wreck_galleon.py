@@ -73,13 +73,18 @@ def damage(wk):
     # ---- voiles dechirees (trous dans la texture des voiles), drapeaux en lambeaux
     wk.tear(bones=["sail_", "brace_"], amount=0.44)
     wk.tear(bones=["flag_"], amount=0.5)
+    # ---- les pieces tombees reposent sur le sol (apres la gite) : le canon, le gouvernail, le beaupre pique, la misaine
+    wk.drop("canon_tombe", 0.0)
+    wk.drop("gouvernail_arrache", -0.15)
+    wk.drop("beaupre_arrache", -0.45)
+    wk.drop("misaine_pendante", -0.3)
 
 
 def details(wk):
     up = wk.up()
     # points de pose : surfaces des ponts et de la coque, dessous des mats et vergues tombes (repere du modele)
-    deck_top = wk.surface(160, bones=["deck", "forecastle", "sterncastle", "cabin", "poop_house"], facing="up", seed=31)
-    hull_side = wk.surface(160, bones=["hull"], facing="side", seed=32, y_range=(0.3, 6.0))
+    deck_top = wk.surface(260, bones=["deck", "forecastle", "sterncastle", "cabin", "poop_house"], facing="up", seed=31)
+    hull_side = wk.surface(220, bones=["hull"], facing="side", seed=32, y_range=(0.3, 6.0))
     low = wk.surface(80, bones=["hull"], facing="side", seed=33, y_range=(0.0, 1.4))
     spars = wk.surface(40, bones=["mainmast", "foremast", "mizzen"], exclude=["sail_"], facing="down", seed=34, y_range=(1.5, 30))
     rails = wk.surface(40, bones=["hull", "forecastle", "sterncastle"], facing="up", seed=35, y_range=(4.0, 12))
@@ -103,57 +108,57 @@ def details(wk):
     for p, n in low[:5]:
         C.fx("drip", p)
 
-    # ---- sous-marine : algues, balanes, coraux, etoiles de mer, bulles
+    # ---- sous-marine : algues hautes, varech aux bastingages, balanes sur la coque, coraux, bulles
     S = wk.variant("sous_marine")
-    for p, n in deck_top[:24]:
-        S.algae(p, h=0.9 + 0.8 * ((p[2] * 7) % 1.0), count=2)
-    for p, n in rails[5:12]:
-        S.algae(p, h=1.4, count=3, mat="kelp")
-    for p, n in hull_side[:18]:
-        S.barnacles(p, n, count=5, radius=0.4)
-    for p, n in deck_top[24:32]:
-        S.coral(p, size=0.6)
+    for p, n in deck_top[:46]:
+        S.algae(p, h=1.2 + 1.2 * ((p[2] * 7) % 1.0), count=3)
+    for p, n in rails[5:14]:
+        S.algae(p, h=1.8, count=3, mat="kelp")
+    for p, n in hull_side[:36]:
+        S.barnacles(p, n, count=6, radius=0.45)
+    for p, n in deck_top[46:60]:
+        S.coral(p, size=0.9)
     for p, n in spars[15:21]:
-        S.rag(p, length=1.0, width=0.35, mat="algae_brown")
-    for p, n in deck_top[32:42]:
+        S.rag(p, length=1.2, width=0.35, mat="algae_brown")
+    for p, n in deck_top[60:72]:
         S.fx("bubble", p + up * 0.2)
 
     # ---- jungle : mousse, lianes, fougeres, racines, fleurs, feuilles, insectes
     J = wk.variant("jungle")
-    for p, n in deck_top[:26]:
-        J.moss(p, n, size=0.8)
-    for p, n in hull_side[:20]:
-        J.moss(p, n, size=0.6, mat="moss_dark")
-    for p, n in rails[12:20] + spars[21:29]:
-        J.vine(p, length=1.6 + 1.2 * ((p[0] * 5.3) % 1.0))
-    for p, n in deck_top[26:34]:
-        J.fern(p, size=0.55)
-    for p, n in deck_top[34:40]:
+    for p, n in deck_top[:50]:
+        J.moss(p, n, size=1.15)
+    for p, n in hull_side[36:70]:
+        J.moss(p, n, size=0.9, mat="moss_dark")
+    for p, n in rails[14:26] + spars[21:31]:
+        J.vine(p, length=1.8 + 1.4 * ((p[0] * 5.3) % 1.0))
+    for p, n in deck_top[50:64]:
+        J.fern(p, size=0.7)
+    for p, n in deck_top[64:74]:
         J.flower(p)
-    for p, n in low[:8]:
-        J.root(p, -up + n * 0.4, length=1.6)
-    for p, n in deck_top[40:46]:
+    for p, n in low[:12]:
+        J.root(p, -up + n * 0.4, length=1.8)
+    for p, n in deck_top[74:80]:
         J.fx("leaf", p + up * 1.5)
-    for p, n in deck_top[46:50]:
+    for p, n in deck_top[80:84]:
         J.fx("insect", p + up * 0.5)
 
     # ---- maudites : cristaux et veines de la couleur, flammes spectrales, brume, ames (meme disposition pour les quatre)
     for key in ("maudite_sang", "maudite_impie", "maudite_necrotique", "maudite_spectral"):
         M = wk.variant(key)
         M.rng = np.random.default_rng(4242)
-        for p, n in deck_top[50:62]:
-            M.crystal(p, size=0.75, count=3)
+        for p, n in deck_top[100:116]:
+            M.crystal(p, size=0.85, count=3)
         M.crystal(stump, size=1.1, count=4)
-        for p, n in hull_side[20:34]:
+        for p, n in hull_side[70:90]:
             M.vein(p, up * 0.6 + np.cross(n, up) * 0.8, length=1.3, n=n)
-        for p, n in deck_top[62:66]:
+        for p, n in deck_top[116:121]:
             M.flame(p, size=0.42)
-        for p, n in deck_top[66:72]:
+        for p, n in deck_top[121:127]:
             M.fx("mist", p + up * 0.3)
-        for p, n in deck_top[72:76]:
+        for p, n in deck_top[127:131]:
             M.fx("soul", p + up * 0.8)
     G = wk.variant("maudite")
-    for p, n in deck_top[76:84]:
+    for p, n in deck_top[131:141]:
         G.box(G.bone("os"), p + up * 0.06, (0.35, 0.1, 0.12), up, "bone", "os", roll=float((p[0] * 50) % 180))
     for p, n in spars[29:33]:
         G.rope(p, length=1.8, mat="chain")
@@ -165,8 +170,8 @@ def spots(wk):
     in_m = np.array([-1.6, -0.6, 1.2])
     wk.spot_ground("trou_dehors", out_m)
     wk.spot_floor("cale", in_m)
-    wk.spot_floor("pont_a", np.array([-2.6, 1.4, -6.0]))
-    wk.spot_floor("pont_b", np.array([2.4, 1.4, -6.5]))
+    wk.spot_floor("pont_a", np.array([-2.4, 1.4, 4.0]))
+    wk.spot_floor("pont_b", np.array([-2.4, 1.4, -5.0]))
 
 
 def collide(wk):
