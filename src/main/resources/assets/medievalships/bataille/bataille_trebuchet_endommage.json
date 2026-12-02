@@ -1,0 +1,49 @@
+{
+ "model": "models/entity/bataille_trebuchet_endommage.bbmodel",
+ "texture": "textures/entity/bataille_f_rouge.png",
+ "decor": null,
+ "extent": [
+  -3.42,
+  0.0,
+  -1.609,
+  3.619,
+  4.81,
+  1.924
+ ],
+ "colliders": [
+  [
+   -1.7,
+   0.0,
+   -1.0,
+   0.35,
+   4.4,
+   1.0
+  ],
+  [
+   0.35,
+   0.0,
+   -1.2,
+   3.3,
+   1.3,
+   1.45
+  ],
+  [
+   0.35,
+   1.3,
+   -0.25,
+   1.6,
+   3.3,
+   0.25
+  ],
+  [
+   -3.05,
+   0.0,
+   -0.15,
+   -2.1,
+   0.66,
+   0.7
+  ]
+ ],
+ "light": 0,
+ "group": "f"
+}
