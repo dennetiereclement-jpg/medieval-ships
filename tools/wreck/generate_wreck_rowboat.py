@@ -134,9 +134,11 @@ def collide(wk):
 
 
 def spots(wk):
-    """Deux points du fond de la barque, sur les planchers de babord (le cote leve, hors du sable), entre les bancs."""
-    wk.spot_floor("pont_a", np.array([0.4, 0.0, 0.75]), above=0.35)
-    wk.spot_floor("pont_b", np.array([0.4, 0.0, -0.55]), above=0.35)
+    """Deux points du flanc de tribord couche (le cote bas), le long de la barque : entre les bancs, un banc de 0,75 bloc
+    barrait le chemin (le joueur ne pouvait pas l'enjamber). Points du repere monde du decor (face au sud), choisis par une
+    simulation de marche sur les boites de collision (joueur 0,6 x 1,8, marche de 0,6) : 3,2 blocs praticables."""
+    wk.spot("pont_a", (-1.2, 1.25, 0.6))
+    wk.spot("pont_b", (-1.2, 0.5, -2.6))
 
 
 def main():

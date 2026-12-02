@@ -247,8 +247,10 @@ def details(wk):
 
 def spots(wk):
     """Deux points du pont : la dunette et le pont avant (le test y marche)."""
+    # la dunette, vers l'arriere : le chemin vers le pont avant etait barre des 0,3 bloc (une cloison) ; points du repere monde
+    # du decor (face au sud), verifies par une simulation de marche (joueur 0,6 x 1,8, marche de 0,6) : 4,6 blocs praticables
     wk.spot_floor("pont_a", np.array([-1.6, 7.6, -13.0]))
-    wk.spot_floor("pont_b", np.array([-1.4, 4.6, 8.0]))
+    wk.spot("pont_b", (-3.82, 9.75, -42.2))
 
 
 def collide(wk):

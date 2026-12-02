@@ -665,9 +665,15 @@ public final class WreckGameTest {
 			if (allShots) {
 				server.runCommand("gamemode spectator @a");
 				TentType.Box e = classic.extent(TentType.SOUTH);
-				double back = Math.min(40, e.depth() * 0.45);
-				look(server, GEN_X + GEN_STEP / 2.0, Y + Math.max(10, e.height() * 0.8), Z + 16 + back * 0.3, GEN_X + GEN_STEP / 2.0, Y + 3,
-						Z - back);
+				double back = Math.min(40, e.depth() * 0.45), size = Math.max(e.depth(), e.width());
+				if (size < 24) {
+					// a small ship (rowboat, balloon, galleys): the classic one alone, close, from the south-east
+					double cz = Z + (e.z0() + e.z1()) / 2;
+					look(server, GEN_X + size * 0.6, Y + Math.max(4, size * 0.45), cz + size * 0.9, GEN_X, Y + 1, cz);
+				} else {
+					look(server, GEN_X + GEN_STEP / 2.0, Y + Math.max(10, e.height() * 0.8), Z + 16 + back * 0.3, GEN_X + GEN_STEP / 2.0, Y + 3,
+							Z - back);
+				}
 				for (int k = 0; k < 60 && !context.computeOnClient((MinecraftClient c) -> WreckModels.ready(s.id())); k++) {
 					context.waitTicks(10);
 				}
@@ -687,7 +693,9 @@ public final class WreckGameTest {
 			} else {
 				server.runCommand("gamemode survival @a");
 				float yaw = (float) Math.toDegrees(Math.atan2(-(pb[0] - pa[0]), pb[2] - pa[2]));
-				tp(server, pa[0], pa[1] + 0.3, pa[2], yaw, 10);
+				// dropped from just above a step (0.65): he lands on the highest box under his feet, never half inside one (a box of the
+				// deck a little higher than the spot, under a corner of his feet, would hold him in place)
+				tp(server, pa[0], pa[1] + 0.65, pa[2], yaw, 10);
 				context.waitTicks(20);
 				double[] p0 = clientPos(context);
 				double dist = Math.hypot(pb[0] - pa[0], pb[2] - pa[2]);

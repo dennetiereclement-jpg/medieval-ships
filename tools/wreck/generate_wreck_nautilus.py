@@ -228,8 +228,10 @@ def spots(wk):
     """Devant la breche de tribord (dehors, au sol), dans la coursive basse, et deux points du pont de la carene."""
     wk.spot_ground("trou_dehors", np.array([-11.0, -3.0, 9.0]))
     wk.spot_floor("cale", np.array([-2.0, -3.6, 9.0]))
-    wk.spot_floor("pont_a", np.array([0.0, 9.6, -8.0]))
-    wk.spot_floor("pont_b", np.array([0.0, 9.6, 2.0]))
+    # le dessus de la carene : points du repere monde du decor (face au sud), le chemin verifie par une simulation de marche
+    # (joueur 0,6 x 1,8, marche de 0,6) : 6,7 blocs praticables ; pont_a sur la plus haute boite sous les pieds du joueur
+    wk.spot("pont_a", (-2.72, 15.5, -54.58))
+    wk.spot("pont_b", (-2.72, 14.5, -47.9))
 
 
 def collide(wk):
