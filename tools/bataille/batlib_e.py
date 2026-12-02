@@ -38,7 +38,6 @@ import math
 import os
 import random
 import sys
-import uuid as _uuid
 import zlib
 
 import numpy as np
@@ -462,7 +461,7 @@ def p_grass(tall):
 def p_mush(p, V):
     """Petits champignons blancs (pied des pieux) : chapeaux ronds clairs, pieds."""
     p.clear_all()
-    w, h = p.w, p.h
+    h = p.h
     for k, (x, top, r) in enumerate(((2, 3, 2), (6, 1, 2), (9, 5, 1))):
         for j in range(top + 2, h):
             p.put(x, j, V["mush_d"] if j == h - 1 else V["mush"])
@@ -1346,7 +1345,21 @@ def icon_png(model, tex, path, yaw=-28.0, pitch=24.0):
     d = rad / math.tan(math.radians(fov / 2)) * 0.92
     a, e = math.radians(yaw), math.radians(pitch)
     eye = c + d * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])
-    im = np.asarray(render(model, tex, S, S, eye=tuple(eye), target=tuple(c), fov=fov, bg=key)).astype(float)
+    big = np.asarray(render(model, tex, 2 * S, 2 * S, eye=tuple(eye), target=tuple(c), fov=fov, bg=key))
+    cov_ = ~np.all(big == key, axis=2)          # recadrage serre sur la silhouette (objets larges et bas)
+    js, is_ = np.nonzero(cov_)
+    if len(js):
+        side = max(js.max() - js.min(), is_.max() - is_.min()) + 6
+        cj, ci = (js.max() + js.min()) // 2, (is_.max() + is_.min()) // 2
+        j0, i0 = cj - side // 2, ci - side // 2
+        pad = np.zeros((4 * S, 4 * S, 3), np.uint8)
+        pad[...] = key
+        pad[S:3 * S, S:3 * S] = big
+        crop = pad[S + j0:S + j0 + side, S + i0:S + i0 + side]
+        big = np.asarray(Image.fromarray(crop).resize((S, S), Image.NEAREST))
+    else:
+        big = np.asarray(Image.fromarray(big).resize((S, S), Image.NEAREST))
+    im = big.astype(float)
     out = np.zeros((16, 16, 4), np.uint8)
     for j in range(16):
         for i in range(16):
@@ -1531,28 +1544,40 @@ def fix_holes(m, passes=12, verbose=True):
     return passes
 
 
+def polish(m, verbose=False):
+    """Chaine de finition (identique dans search et finish) : resolve, fix_rot, puis fix_holes / fix_rot jusqu'a zero
+    trou et zero paire coplanaire (4 tours au plus). Rend le nombre de trous + paires restants."""
+    m.resolve(verbose=verbose)
+    fix_rot(m, verbose=verbose)
+    n = 0
+    for _round in range(4):
+        fix_holes(m, verbose=verbose)
+        fix_rot(m, verbose=False)
+        model = m.to_json(b"")
+        n = len(hole_spots(model, m.atlas.base_ref)) + len(DA.parallel_pairs(DA.faces_of(model)))
+        if not n:
+            break
+    m.polished = True
+    return n
+
+
 def search(build, variants, verbose=True):
-    """Essaie build(**v) pour chaque jeu de parametres v (petits decalages de pieces fines : jambes de force,
-    suspentes...) et garde le premier dont les rendus de couverture n'ont aucun trou parasite apres resolve / fix_rot
-    (sinon celui qui en a le moins). Les coincidences de projection entre pieces eloignees (deux baguettes qui se
-    frolent vues de 3/4) ne se corrigent pas en grossissant une piece : on deplace un peu la piece."""
+    """Essaie build(**v) pour chaque jeu de parametres v (petits decalages de pieces fines, graine de variation) et
+    garde le premier modele qui sort de polish() sans trou parasite ni paire coplanaire (sinon celui qui en a le
+    moins). Le modele rendu est deja fini (finish ne le retouche pas) : ce qui a ete mesure est ce qui est exporte.
+    Les coincidences de projection entre pieces eloignees (deux baguettes qui se frolent vues de 3/4) ne se
+    corrigent pas en grossissant une piece : on deplace un peu la piece."""
     best = None
     for k, v in enumerate(variants):
         m = build(**v)
-        m.resolve(verbose=False)
-        fix_rot(m, verbose=False)
-        n = len(hole_spots(m.to_json(b""), m.atlas.base_ref))
-        if n:                      # les trous que fix_holes sait fermer ne comptent pas
-            fix_holes(m, verbose=False)
-            fix_rot(m, verbose=False)
-            n = len(hole_spots(m.to_json(b""), m.atlas.base_ref))
+        n = polish(m)
         if verbose:
-            print("  search %d %s: %d trou(s)" % (k, v, n))
+            print("  search %d %s: %d trou(s) / paire(s)" % (k, v, n))
         if best is None or n < best[0]:
-            best = (n, v)
+            best = (n, v, m)
         if n == 0:
             break
-    return build(**best[1]), best[1]
+    return best[2], best[1]
 
 
 # ---------------------------------------------------------------- primitives du groupe E (pieux, reperes, sol)
@@ -1678,16 +1703,16 @@ def splinters(f, bone, name, y0, w, d, rng, n=5, hmax=0.34, wood="wood"):
         faces = dict({"all": "split", "-y": None}, **outer)
         h1 = H * 0.6
         out.append(f.box(bone, "%s_%d" % (name, k), (cx - bw / 2, y0 - 0.03, cz - bd / 2), (cx + bw / 2, y0 + h1, cz + bd / 2), faces))
-        tw, td = bw * 0.5, bd * 0.5
-        tx = cx + sx * (bw - tw) / 2 * 0.6
-        tz = cz + sz * (bd - td) / 2 * 0.6
-        out.append(f.box(bone, "%s_%dp" % (name, k), (tx - tw / 2, y0 + h1 - 0.03, tz - td / 2), (tx + tw / 2, y0 + H, tz + td / 2),
+        tw, td = min(bw * 0.5, bw - 0.04), min(bd * 0.5, bd - 0.04)     # pointe centree, faces a >= 1/50 du pied
+        if tw < MIN_TH or td < MIN_TH:
+            continue
+        out.append(f.box(bone, "%s_%dp" % (name, k), (cx - tw / 2, y0 + h1 - 0.03, cz - td / 2), (cx + tw / 2, y0 + H, cz + td / 2),
                          {"all": "split", "-y": None}))
     return out
 
 
 def stake(m, bone, name, base, h, w, top="point", yaw=0.0, lean=(0.0, 0.0), d=None, wood="wood", tip_mat="tip",
-          tip_len=None, rng=None, R=None, shards=5, shard_h=0.3, y_base=None, bottom=None):
+          tip_len=None, rng=None, R=None, shards=5, shard_h=0.3, y_base=None, bottom=None, shard_bone=None):
     """Pieu de section w x d plante en base = (x, z), de longueur h (pointe comprise), tourne de yaw autour de son axe
     puis penche de lean = (ax, az) degres (ax > 0 : vers l'avant +z ; az > 0 : vers -x), ou oriente par R.
     top : "point" (pointe taillee en gradins de bois clair), "broken" (cassure : bout eclate et echardes claires),
@@ -1712,7 +1737,7 @@ def stake(m, bone, name, base, h, w, top="point", yaw=0.0, lean=(0.0, 0.0), d=No
     if top == "point":
         tip(f, bone, name + "_pointe", hs, w, d, tl, tip_mat)
     elif top == "broken":
-        splinters(f, bone, name + "_eclat", hs, w, d, rng, n=shards, hmax=shard_h, wood=wood)
+        splinters(f, shard_bone or bone, name + "_eclat", hs, w, d, rng, n=shards, hmax=shard_h, wood=wood)
     return f, hs
 
 
@@ -1834,7 +1859,6 @@ def board(model, name, variant, yaw=-28.0, pitch=24.0, label="", zoom=0.8):
     pts = np.vstack([f["corners"] for f in DA.faces_of(model)])
     lo, hi = pts.min(0), pts.max(0)
     c = (lo + hi) / 2
-    span = max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) * 0.8
     sfront = max((hi[0] - lo[0]) * H / W, hi[1] - lo[1]) / 1.5 * 1.08
     stop = max((hi[0] - lo[0]) * H / W, hi[2] - lo[2]) / 1.5 * 1.08
     sside = max((hi[2] - lo[2]) * H / W, hi[1] - lo[1]) / 1.5 * 1.08
@@ -1874,14 +1898,8 @@ def finish(m, light=0, variant=False, required=(), yaw=-28.0, pitch=24.0, icon_y
            verbose=False, label="", max_cubes=400, zoom=0.8):
     """resolve + fix_rot + fix_holes, export (.bbmodel + copie blockbench/), atlas (6 couleurs), descripteur(s),
     icone(s), audit, planche. variant : 6 descripteurs / icones bataille_<cle>_<couleur>, sinon un seul."""
-    m.resolve(verbose=verbose)
-    fix_rot(m)
-    for _round in range(4):
-        fix_holes(m)
-        fix_rot(m, verbose=False)
-        model = m.to_json(b"")
-        if not hole_spots(model, m.atlas.base_ref) and not DA.parallel_pairs(DA.faces_of(model)):
-            break
+    if not getattr(m, "polished", False):
+        polish(m, verbose=verbose)
     A = m.atlas
     hole_report(m.to_json(b""), A.base_ref)
     pngs = A.save() if write else {"rouge": b""}

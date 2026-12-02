@@ -9,7 +9,6 @@ et de terre, boue rougeatre, cailloux, touffes d'herbe jaune-vert, mottes de mou
 ~5 x 2.5 x 2 blocs. Colliders : chaque croix, la poutre de liaison. Pas d'os anime.
     python3 tools/bataille/generate_bataille_obstacle_anticavalerie.py
 """
-import math
 import os
 import random
 import sys

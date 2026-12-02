@@ -3,16 +3,16 @@
 Tour de charpente qui PENCHE (vers la gauche et un peu en arriere) : quatre poteaux d'angle, croix de Saint-Andre sur
 les quatre faces du bas, ceinture de poutres et plancher a la mi-hauteur (planches alternees, coin avant droit
 effondre : planches cassees au bout eclate, une planche qui pend), garde-corps a lisses et balustres (lisse avant
-cassee), ceinture haute aux bouts croises qui depassent, jambes de force, toit plat de planches (deux manquent, une a
-glisse), ferrures sombres. L'echelle a glisse : elle git en travers, appuyee au bord du plancher, un barreau manque,
+cassee), ceinture haute aux bouts croises qui depassent, jambes de force, toit plat de planches (bouts arraches, celle du
+bord a glisse), ferrures sombres. L'echelle a glisse : elle git en travers, appuyee au bord du plancher, un barreau manque,
 un autre est casse. Au pied : rondins casses (bouts eclates), pile de pierres taillees moussues a gauche, cailloux,
 fleche plantee a droite, plaques de mousse et de terre, herbes jaune-vert, fleurs blanches.
-~4.8 x 5.2 x 3.6 blocs (pile de pierres et echelle comprises). L'echelle est DECORATIVE (tour effondree, echelle
-tombee a ~35 degres, plancher casse) : pas de volume ladders. Colliders : poteaux, plancher, pile de pierres.
-Pas d'os anime.
+~6.3 x 5.3 x 5 blocs hors tout (pile de pierres, rondins et echelle compris ; la tour seule ~2.9 x 5.3 x 2.9).
+L'echelle est DECORATIVE (tour effondree, echelle tombee vers l'avant droit, plancher casse) : pas de volume ladders.
+Pieces fines dans l'os detail (masquees au loin) : croix de Saint-Andre, echelle, jambes de force, balustres,
+echardes, planche qui pend. Colliders : poteaux, plancher, pile de pierres. Pas d'os anime.
     python3 tools/bataille/generate_bataille_tour_guet.py
 """
-import math
 import os
 import random
 import sys
@@ -61,42 +61,42 @@ def build(lad=0.0, seed=0):
             cs = be._corners(f.pt(((lo[0] + hi[0]) / 2, (y0 + TOP) / 2, (lo[2] + hi[2]) / 2)), (2 * HP, TOP - y0, 2 * HP), f.R)
             m.collide((cs[:, 0].min(), 0.0, cs[:, 2].min(), cs[:, 0].max(), cs[:, 1].max(), cs[:, 2].max()))
     # ---- croix de Saint-Andre du bas (deux diagonales decalees en profondeur, posees a l'exterieur des poteaux)
-    yb0, yb1 = 0.3, 2.28
-    o = LZ + HP + 0.05
-    for k, (a, b, off) in enumerate((((-LX, yb0, o), (LX, yb1, o), 0.0), ((LX, yb0, o), (-LX, yb1, o), 0.07),
-                                     ((-LX, yb0, -o), (LX, yb1, -o), 0.0), ((LX, yb0, -o), (-LX, yb1, -o), -0.07))):
+    yb0, yb1 = 0.3, 2.48
+    o = LZ + HP + 0.035                # premiere diagonale dans l'epaisseur de la ceinture, seconde 0.075 devant
+    for k, (a, b, off) in enumerate((((-LX, yb0, o), (LX, yb1, o), 0.0), ((LX, yb0, o), (-LX, yb1, o), 0.075),
+                                     ((-LX, yb0, -o), (LX, yb1, -o), 0.0), ((LX, yb0, -o), (-LX, yb1, -o), -0.075))):
         a, b = np.array(a), np.array(b)
         a[2] += off
         b[2] += off
-        f.beam(r, "croix_fz_%d" % k, a, b, 0.13, TW + "_v", ext=0.06)
-    for k, (a, b, off) in enumerate((((-o, yb0, -LZ), (-o, yb1, LZ), 0.0), ((-o, yb0, LZ), (-o, yb1, -LZ), -0.07),
-                                     ((o, yb0, -LZ), (o, yb1, LZ), 0.0), ((o, yb0, LZ), (o, yb1, -LZ), 0.07))):
+        f.beam(dt, "croix_fz_%d" % k, a, b, 0.13, TW + "_v", ext=0.06)
+    for k, (a, b, off) in enumerate((((-o, yb0, -LZ), (-o, yb1, LZ), 0.0), ((-o, yb0, LZ), (-o, yb1, -LZ), -0.075),
+                                     ((o, yb0, -LZ), (o, yb1, LZ), 0.0), ((o, yb0, LZ), (o, yb1, -LZ), 0.075))):
         a, b = np.array(a), np.array(b)
         a[0] += off
         b[0] += off
-        f.beam(r, "croix_fx_%d" % k, a, b, 0.13, TW + "_v", ext=0.06)
+        f.beam(dt, "croix_fx_%d" % k, a, b, 0.13, TW + "_v", ext=0.06)
     # ---- ceinture du plancher (devant / derriere : y 2.36-2.60 ; cotes : 2.40-2.62), ferrures
     E = LX + HP + 0.17
-    f.box(r, "ceinture_av", (-E, 2.36, LZ + 0.1), (E, 2.60, LZ + 0.3), wx)
-    f.box(r, "ceinture_ar", (-E, 2.36, -LZ - 0.3), (E, 2.60, -LZ - 0.1), wx)
-    f.box(r, "ceinture_g", (-LX - 0.3, 2.40, -E), (-LX - 0.1, 2.62, E), wz)
-    f.box(r, "ceinture_d", (LX + 0.1, 2.40, -E), (LX + 0.3, 2.62, E), wz)
+    f.box(r, "ceinture_av", (-E, 2.36, LZ + 0.08), (E, 2.60, LZ + 0.28), wx)
+    f.box(r, "ceinture_ar", (-E, 2.36, -LZ - 0.28), (E, 2.60, -LZ - 0.08), wx)
+    f.box(r, "ceinture_g", (-LX - 0.28, 2.40, -E), (-LX - 0.08, 2.62, E), wz)
+    f.box(r, "ceinture_d", (LX + 0.08, 2.40, -E), (LX + 0.28, 2.62, E), wz)
     for k, sx in enumerate((-1, 1)):
-        f.box(r, "ferrure_%d" % k, (sx * LX - 0.12, 2.40, LZ + 0.28), (sx * LX + 0.12, 2.56, LZ + 0.33), "iron")
+        f.box(r, "ferrure_%d" % k, (sx * LX - 0.12, 2.40, LZ + 0.26), (sx * LX + 0.12, 2.56, LZ + 0.31), "iron")
     # ---- plancher : planches en x alternees en hauteur ; coin avant droit effondre
     n = 9
     for k in range(n):
         zc = -1.1 + 0.1225 + k * 0.245
         y0, y1 = (2.54, 2.64) if k % 2 == 0 else (2.565, 2.665)
         x1 = {6: 0.72, 7: 0.2, 8: -0.18}.get(k, 1.25)
-        pl = f.box(r, "plancher_%d" % k, (-1.25, y0, zc - 0.135), (x1, y1, zc + 0.135),
+        f.box(r, "plancher_%d" % k, (-1.25, y0, zc - 0.135), (x1, y1, zc + 0.135),
                    {"all": "plank_h", "+x": "split_top" if x1 < 1.0 else "wood_end", "-x": "wood_end"})
         if x1 < 1.0:
             g = be.Frame(m, f.pt((x1, (y0 + y1) / 2, zc)), LEAN @ be._rz(-90))
-            be.splinters(g, r, "plancher_%d_eclat" % k, -0.02, y1 - y0, 0.27, rng, n=3, hmax=0.14, wood="plank")
+            be.splinters(g, dt, "plancher_%d_eclat" % k, -0.02, y1 - y0, 0.27, rng, n=3, hmax=0.14, wood="plank")
     # planche qui pend du bord casse
     pc = f.pt((0.55, 2.5, 0.98))
-    m.rbox(r, "planche_pendante", (pc[0] + 0.12, pc[1] - 0.42, pc[2] + 0.12), (0.1, 0.95, 0.26),
+    m.rbox(dt, "planche_pendante", (pc[0] + 0.12, pc[1] - 0.42, pc[2] + 0.12), (0.1, 0.95, 0.26),
            {"all": "plank_v", "+y": "split_top", "-y": "split_top"}, LEAN @ be._rz(-14) @ be._rx(22))
     # ---- garde-corps : lisses (arriere, cotes, avant gauche cassee) et balustres (os detail)
     yr0, yr1 = 3.42, 3.58
@@ -105,7 +105,7 @@ def build(lad=0.0, seed=0):
     f.box(r, "lisse_d", (LX + 0.1, yr0 + 0.03, -E), (LX + 0.25, yr1 + 0.03, 0.35), dict(wz, **{"+z": "split_top"}))
     f.box(r, "lisse_av", (-E, yr0, LZ + 0.1), (-0.12, yr1, LZ + 0.25), dict(wx, **{"+x": "split_top"}))
     gl = be.Frame(m, f.pt((-0.12, (yr0 + yr1) / 2, LZ + 0.175)), LEAN @ be._rz(-90))
-    be.splinters(gl, r, "lisse_av_eclat", -0.02, 0.16, 0.15, rng, n=3, hmax=0.12, wood=TW)
+    be.splinters(gl, dt, "lisse_av_eclat", -0.02, 0.16, 0.15, rng, n=3, hmax=0.12, wood=TW)
     for k, (x, z) in enumerate(((-0.62, LZ + 0.175), (-0.5, -LZ - 0.175), (0.0, -LZ - 0.175), (0.5, -LZ - 0.175),
                                 (-LX - 0.175, -0.4), (-LX - 0.175, 0.4), (LX + 0.175, -0.45))):
         f.box(dt, "balustre_%d" % k, (x - 0.05, 2.6, z - 0.05), (x + 0.05, yr0 + 0.04, z + 0.05), wv)
@@ -117,24 +117,23 @@ def build(lad=0.0, seed=0):
     f.box(r, "haut_d", (LX + 0.1, 4.74, -F), (LX + 0.32, 4.97, F), wz)
     for k, sx in enumerate((-1, 1)):
         f.box(r, "ferrure_h_%d" % k, (sx * LX - 0.11, 4.74, LZ + 0.3), (sx * LX + 0.11, 4.9, LZ + 0.35), "iron")
-        f.beam(r, "jambe_av_%d" % k, (sx * LX, 4.1, LZ + 0.2), (sx * 0.45, 4.72, LZ + 0.2), 0.11, TW + "_v", ext=0.05)
-        f.beam(r, "jambe_g_%d" % k, (-LX - 0.2, 4.1, sx * LZ), (-LX - 0.2, 4.74, sx * 0.45), 0.11, TW + "_v", ext=0.05)
+        f.beam(dt, "jambe_av_%d" % k, (sx * LX, 4.1, LZ + 0.2), (sx * 0.45, 4.72, LZ + 0.2), 0.11, TW + "_v", ext=0.05)
+        f.beam(dt, "jambe_g_%d" % k, (-LX - 0.2, 4.1, sx * LZ), (-LX - 0.2, 4.74, sx * 0.45), 0.11, TW + "_v", ext=0.05)
     for k in range(10):
-        if k in (3, 7):
-            continue                       # planches arrachees
         xc = -1.35 + 0.135 + k * 0.27
         y0, y1 = (4.89, 4.99) if k % 2 == 0 else (4.91, 5.01)
-        if k == 8:                         # planche qui a glisse vers l'arriere
-            c = f.pt((xc, 4.86, -1.05))
+        if k == 9:                         # planche du bord qui a glisse vers l'arriere
+            c = f.pt((xc - 0.02, 4.84, -1.0))
             m.rbox(r, "toit_%d" % k, c, (0.28, 0.1, 1.9), {"all": "plank_v", "+z": "split_top", "-z": "wood_end"},
                    LEAN @ be._rx(-16) @ be._ry(6))
             continue
-        z1 = 1.42 if k not in (1, 5) else 0.9
-        f.box(r, "toit_%d" % k, (xc - 0.14, y0, -1.42), (xc + 0.14, y1, z1),
-              {"all": "plank_v", "+z": "split_top" if z1 < 1.0 else "wood_end", "-z": "wood_end"})
+        z0, z1 = (-1.42 if k != 6 else -0.95), (1.42 if k not in (1, 5) else 0.98)
+        f.box(r, "toit_%d" % k, (xc - 0.15, y0, z0), (xc + 0.15, y1, z1),
+              {"all": "plank_v", "+z": "split_top" if z1 < 1.0 else "wood_end", "-z": "split_top" if z0 > -1.0 else "wood_end"})
     # ---- echelle tombee en travers, appuyee au bord du plancher (decorative)
-    B = np.array([2.35 + lad, 0.0, 1.95])
     Tp = f.pt((0.78, 2.72, LZ + 0.36))
+    B = Tp + (1.5 + lad + (jit.uniform(-0.05, 0.05) if seed else 0.0)) * np.array([0.35, 0.0, 0.94])
+    B[1] = 0.0                         # tombee vers l'avant, barreaux vus de face
     d = Tp - B
     L = float(np.linalg.norm(d))
     u = d / L
@@ -146,28 +145,30 @@ def build(lad=0.0, seed=0):
     lift = -fl.min_y((0, L / 2, 0), (0.62, L, 0.1)) + 0.004
     fl.o = B + np.array([0, lift, 0])
     for k, sx in enumerate((-1, 1)):
-        fl.box(r, "montant_echelle_%d" % k, (sx * 0.26 - 0.055, 0.0, -0.045), (sx * 0.26 + 0.055, L, 0.045),
+        fl.box(dt, "montant_echelle_%d" % k, (sx * 0.26 - 0.055, 0.0, -0.045), (sx * 0.26 + 0.055, L, 0.045),
                {"all": TW + "_v", "+y": "wood_end", "-y": "wood_end"})
     for k in range(7):
         y = 0.32 + k * 0.42
         if k == 4 or y > L - 0.2:
             continue
         if k == 2:                         # barreau casse : un bout pend
-            fl.cbox(r, "barreau_casse", (-0.12, y - 0.05, 0.0), (0.06, 0.3, 0.06), {"all": TW + "_h", "-y": "split_top"},
+            fl.cbox(dt, "barreau_casse", (-0.12, y - 0.05, 0.0), (0.06, 0.3, 0.06), {"all": TW + "_h", "-y": "split_top"},
                     be._rz(70))
             continue
-        fl.box(r, "barreau_%d" % k, (-0.3, y - 0.035, -0.035), (0.3, y + 0.035, 0.035), be.wood_mat(TW, "x"))
+        fl.box(dt, "barreau_%d" % k, (-0.3, y - 0.035, -0.035), (0.3, y + 0.035, 0.035), be.wood_mat(TW, "x"))
     # ---- rondins casses au pied
     for k, (x, z, yaw, Lg, w) in enumerate(((-1.75, 1.45, 18, 1.15, 0.22), (0.35, 1.75, -72, 0.95, 0.2),
                                             (1.55, 1.15, 35, 1.05, 0.22), (2.2, -0.75, 82, 0.9, 0.18),
                                             (-0.75, -1.75, 8, 1.3, 0.2), (-1.85, -0.95, 60, 0.7, 0.18))):
+        if seed:
+            x, z, yaw = x + jit.uniform(-0.06, 0.06), z + jit.uniform(-0.06, 0.06), yaw + jit.uniform(-6, 6)
         Rg = be.rot(y=yaw) @ be._rz(-90)
         be.stake(m, r, "rondin_%d" % k, (x, z), Lg, w, top="broken", R=Rg, wood=TW, rng=rng, shards=3, shard_h=0.16,
-                 bottom="wood_end")
+                 bottom="wood_end", shard_bone=dt)
     # ---- pile de pierres taillees a gauche (pilier ruine) et pierres tombees
     S = 0.44
-    blocks = ((-2.45, 0.0, 0.2, "block_moss"), (-2.0, 0.0, 0.27, "block"), (-2.43, S, 0.22, "block_moss"),
-              (-2.0, S - 0.02, 0.24, "block_moss"), (-2.45, 2 * S, 0.2, "block_moss"))
+    blocks = ((-2.45, 0.0, 0.2, "block_moss"), (-2.04, 0.0, 0.27, "block"), (-2.43, S, 0.22, "block_moss"),
+              (-2.05, S - 0.02, 0.24, "block_moss"), (-2.45, 2 * S, 0.2, "block_moss"))
     for k, (x, y, z, mat) in enumerate(blocks):
         m.box(r, "pierre_%d" % k, x - S / 2, y, z - S / 2, x + S / 2, y + S, z + S / 2, {"all": mat, "+y": "block_moss"})
     m.collide((-2.68, 0.0, -0.03, -1.77, 3 * S, 0.5))
@@ -181,6 +182,7 @@ def build(lad=0.0, seed=0):
     # ---- fleche plantee a droite
     R_ar = be.rot(y=30, z=-18)
     fa = be.Frame(m, (2.75, 0.0, 0.55), R_ar)
+    fa.o[1] = -fa.min_y((0, 0.39, 0), (0.044, 0.78, 0.044)) + 0.004
     fa.box(r, "fleche", (-0.022, 0.0, -0.022), (0.022, 0.78, 0.022), {"all": TW + "_v", "-y": None})
     for k, a in enumerate((0.0, 90.0)):
         c = fa.pt((0, 0.66, 0))
@@ -204,7 +206,7 @@ def build(lad=0.0, seed=0):
     return m
 
 
-VARIANTS = [dict()] + [dict(lad=l_, seed=s) for s in range(1, 12) for l_ in (0.0, 0.04)]
+VARIANTS = [dict()] + [dict(seed=s) for s in range(1, 30)]
 
 
 def main():
