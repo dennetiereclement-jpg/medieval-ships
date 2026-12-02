@@ -25,8 +25,8 @@ def build():
     pul = m.bone("pulse_0")
     # troncon en travers sous le bout droit, puis la poutre qui s'y appuie
     bd.charred_beam(m, r, "troncon", (0.78, 0.135, 0.36), (0.7, 0.135, -0.38), w=0.26, h=0.26, roll=2.0, rng=rng,
-                    glow_bone=pul, embers=1)
-    bd.charred_beam(m, r, "poutre", (-1.15, 0.13, 0.28), (1.12, 0.47, -0.18), w=0.27, h=0.25, roll=-6.0, rng=rng,
+                    glow_bone=pul, embers=0)
+    bd.charred_beam(m, r, "poutre", (-1.15, 0.13, 0.28), (1.12, 0.41, -0.18), w=0.27, h=0.25, roll=-6.0, rng=rng,
                     glow_bone=pul, embers=3)
     # eclats charbonneux, cendres
     for i, (x, z, s, a) in enumerate(((-0.55, -0.3, 0.14, 20), (0.2, 0.42, 0.12, -35), (-0.95, 0.55, 0.1, 50),

@@ -252,17 +252,19 @@ def p_stone(p):
     _moss_clumps(p, 4)
 
 
-def p_block(sooty=False):
-    """Pierre biseautee (image etiree) : pierres du foyer, blocs, cailloux ; sooty = suie au bas."""
+def p_block(sooty=False, pale=False):
+    """Pierre biseautee (image etiree) : pierres du foyer, blocs, cailloux ; sooty = suie au bas ; pale = pierre
+    gris clair (eboulis devant l'epave)."""
     def paint(p):
         w, h = p.w, p.h
-        p.cells(V["stone"], V["stone_l"], V["stone_d"], 2, 2, 7, 0.1, 0.1)
+        st, sl, sd = (rgb("aaa9a4"), rgb("cfcec8"), rgb("7a7976")) if pale else (V["stone"], V["stone_l"], V["stone_d"])
+        p.cells(st, sl, sd, 2, 2, 7, 0.1, 0.1)
         for i in range(w):
-            p.put(i, 0, V["stone_l"])
-            p.put(i, h - 1, V["mortar"])
+            p.put(i, 0, sl)
+            p.put(i, h - 1, sd if pale else V["mortar"])
         for j in range(h):
-            p.put(0, j, V["stone_l"])
-            p.put(w - 1, j, V["stone_d"])
+            p.put(0, j, sl)
+            p.put(w - 1, j, sd)
         rng = p.rng
         i, j = rng.randrange(3, w - 3), 1
         for _k in range(rng.randint(3, 5)):
@@ -362,6 +364,28 @@ def p_iron_band(p):
     for i in range(3, p.w, 6):
         for j in range(1, p.h, 4):
             p.put(i, j, V["steel_l"])
+
+
+def p_cauldron(p):
+    """Fonte de marmite (tuile) : fer noir martele en cellules arrondies (aucune raie), reflets froids rares,
+    rouille et suie en taches."""
+    p.cells(rgb("2e2e33"), rgb("4a4a52"), rgb("17171b"), 3, 3, 5, 0.35, 0.4)
+    rng = p.rng
+    for _ in range(10):
+        i, j = rng.randrange(p.w), rng.randrange(p.h)
+        p.put(i, j, rgb("6a6c74"))
+    for _ in range(8):
+        i, j = rng.randrange(p.w), rng.randrange(p.h)
+        for d in range(rng.randint(1, 3)):
+            p.put(i + d, j, p.jit(V["rust"], 8))
+
+
+def p_cauldron_rim(p):
+    """Levre de la marmite (tuile) : fer plus clair, arete haute brillante, ombre dessous."""
+    for j in range(p.h):
+        for i in range(p.w):
+            c = rgb("6c6e76") if j % 4 == 0 else (rgb("4c4d55") if j % 4 < 3 else rgb("26262c"))
+            p.put(i, j, p.jit(c, 4))
 
 
 def p_soot(p):
@@ -688,17 +712,24 @@ def p_cut_patch(base, light, dark, extra):
     return paint
 
 
-def p_cut_fletch(p):
-    """Empennage de fleche (image 6 x 8, haut = encoche) : plume blanche a bord gris, pointe sombre."""
-    w, h = p.w, p.h
-    p.clear_all(V["bone_d"])
-    for j in range(h):
-        for i in range(w):
-            if i >= (h - 1 - j) * w // (2 * h) and j < h - 1:
-                c = V["bone_l"] if i < w - 2 else V["bone"]
-                if j < 2:
-                    c = V["bone_d"]
-                p.put(i, j, c)
+def p_cut_fletch(red=False):
+    """Empennage de fleche (image 6 x 8, haut = encoche) : plume blanche (ou rouge) a bord ombre, bande de
+    l'autre couleur, pointe sombre."""
+    def paint(p):
+        w, h = p.w, p.h
+        p.clear_all(V["bone_d"])
+        main, band = ((rgb("b42a22"), rgb("7e1812")), (V["bone_l"], V["bone"])) if red else \
+            ((V["bone_l"], V["bone"]), (rgb("b42a22"), rgb("7e1812")))
+        for j in range(h):
+            for i in range(w):
+                if i >= (h - 1 - j) * w // (2 * h) and j < h - 1:
+                    c = main[0] if i < w - 2 else main[1]
+                    if j in (h // 2, h // 2 + 1):
+                        c = band[0] if i < w - 2 else band[1]
+                    if j < 2:
+                        c = V["bone_d"]
+                    p.put(i, j, c)
+    return paint
 
 
 def p_cut_chain(p):
@@ -737,7 +768,9 @@ MATERIALS = {
     "cut_patch_grass": (32, 32, p_cut_patch(V["moss"], V["moss_l"], V["moss_d"], [V["moss_h"], V["earth"]])),
     "cut_patch_earth": (32, 32, p_cut_patch(V["earth"], V["earth_l"], V["earth_d"], [V["stone"], V["moss"]])),
     "cut_patch_ash": (32, 32, p_cut_patch(V["ash"], V["ash_l"], V["ash_d"], [V["char"], V["em_d"]])),
-    "cut_fletch": (6, 8, p_cut_fletch), "cut_chain": (4, 16, p_cut_chain),
+    "cut_fletch": (6, 8, p_cut_fletch()), "cut_chain": (4, 16, p_cut_chain),
+    "cut_fletch_r": (6, 8, p_cut_fletch(True)), "block_pale": (16, 16, p_block(pale=True)),
+    "cauldron": (64, 64, p_cauldron), "cauldron_rim": (64, 64, p_cauldron_rim),
 }
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
 VARYING = {n for n, spec in MATERIALS.items() if len(spec) > 3 and spec[3]}
@@ -1462,7 +1495,7 @@ def stick(m, bone, name, a, b, w, d=None, roll=0.0, kind="pole", end="end", pare
 
 
 def mound(m, bone, name, blobs, seed, cell=0.25, step=2 * P, rough=0.05, moss=0.22, edge=0.12, clods=14, mosses=8,
-          dips=(), side="earth_side", top_mat="earth_top", hmax=None):
+          dips=(), side="earth_side", top_mat="earth_top", hmax=None, steep_front=None):
     """Monticule de terre ARRONDI et IRREGULIER en colonnes de voxels (cellules cell x cell, hauteurs par pas de
     step) : h(x, z) = max des bosses (cx, cz, rx, rz, h) en dome, bruit, contour dechiquete (jamais carre) ; flancs
     en mottes de terre, dessus de terre retournee ou de mousse ; mottes et plaques de mousse posees de biais sur le
@@ -1483,7 +1516,12 @@ def mound(m, bone, name, blobs, seed, cell=0.25, step=2 * P, rough=0.05, moss=0.
             jag = 1.0 + edge * (math.sin(3 * a + ph[0]) * 0.6 + math.sin(5 * a + ph[1]) * 0.4)
             d = math.hypot((x - cx) / (rx * jag), (z - cz) / (rz * jag))
             if d < 1.0:
-                best = max(best, h * (1 - d ** 2) ** 0.75)
+                if steep_front and z > cz:          # face avant raide : plateau puis chute franche
+                    k = min(1.0, (z - cz) / (rz * jag * 0.6))
+                    pw = 2 + (steep_front - 2) * k
+                    best = max(best, h * (1 - d ** pw) ** (0.75 - 0.35 * k))
+                else:
+                    best = max(best, h * (1 - d ** 2) ** 0.75)
         for (cx, cz, r, dh) in dips:
             d = math.hypot(x - cx, z - cz) / r
             if d < 1:
@@ -1671,12 +1709,16 @@ def charred_beam(m, bone, name, a, b, w=0.26, h=0.24, roll=0.0, rng=None, glow_b
     for end, on in ((0, splinter[0]), (1, splinter[1])):
         if not on:
             continue
+        # quatre esquilles jointives (memes faces exterieures que le corps : aucune fente), separees en un point
+        # decentre propre a chaque bout, de longueurs inegales
+        srng = random.Random(zlib.crc32(("%s_%d" % (name, end)).encode()))
+        ys, zs = srng.uniform(-0.2, 0.2) * h, srng.uniform(-0.2, 0.2) * w
         for q, (sy, sz) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):
             ext = rng.choice((0.02, 0.06, 0.1, 0.15, 0.2))
-            iy = rng.choice((0.0, P * 0.5, P))
-            iz = rng.choice((0.0, P * 0.5, P))
-            ya, yb = (-h / 2 + iy, 0.0) if sy < 0 else (0.0, h / 2 - iy)
-            za, zb = (-w / 2 + iz, 0.0) if sz < 0 else (0.0, w / 2 - iz)
+            rng.random()
+            rng.random()
+            ya, yb = (-h / 2, ys) if sy < 0 else (ys, h / 2)
+            za, zb = (-w / 2, zs) if sz < 0 else (zs, w / 2)
             if end:
                 xa, xb = L - k, L - k + ext + 0.02
             else:
@@ -1695,7 +1737,7 @@ def charred_beam(m, bone, name, a, b, w=0.26, h=0.24, roll=0.0, rng=None, glow_b
     return fr, L
 
 
-def arrow(m, bone, name, base, yaw=0.0, lean=20.0, L=0.75):
+def arrow(m, bone, name, base, yaw=0.0, lean=20.0, L=0.75, fletch="cut_fletch", fs=1.0):
     """Fleche plantee dans le sol : hampe de bois clair, encoche, empennage (deux plans croises)."""
     R = _ry(yaw) @ _rz(lean)
     fr = Frame(base, R)
@@ -1704,7 +1746,7 @@ def arrow(m, bone, name, base, yaw=0.0, lean=20.0, L=0.75):
     hampe = m.box(bone, "%s_hampe" % name, bx - s, by + 0.004, bz - s, bx + s, by + L, bz + s,
                   {"all": "pole_v", "-y": None, "+y": "end"}, frame=fr)
     for k, a in enumerate((0.0, 90.0)):
-        m.sprite(bone, "%s_plume_%d" % (name, k), (bx, by + L - 0.12, bz), 0.13, 0.21, _ry(a + 45), "cut_fletch",
+        m.sprite(bone, "%s_plume_%d" % (name, k), (bx, by + L - 0.12 * fs, bz), 0.13 * fs, 0.21 * fs, _ry(a + 45), fletch,
                  frame=fr, flip=bool(k))
     lift([hampe], fr, 0.004)
     return fr
@@ -1778,7 +1820,12 @@ def flames(m, name, c, rng, frames=3, r=(0.3, 0.25), h=0.8, n=6, w=(0.13, 0.24),
             for j, (mat, sw, frac) in enumerate(segs):
                 seg_h = max(0.05, (hh - ch) * frac)
                 ext = 0.022 if j < 2 else 0.0
-                seg_h = free(y + seg_h + ext) - y - ext
+                top_ = y + seg_h + ext
+                if ceil is not None and top_ > ceil:
+                    top_ = free(min(top_, ceil), -0.011)
+                else:
+                    top_ = free(top_)
+                seg_h = max(0.03, top_ - y - ext)
                 m.box(bn, "glow_%s_%d_%d_%d" % (name, k, i, j), x0 - sw / 2, y, z0 - sw * 0.45, x0 + sw / 2,
                       y + seg_h + ext, z0 + sw * 0.45, mat, frame=fr, ground=False)
                 y += seg_h

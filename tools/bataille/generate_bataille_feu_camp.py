@@ -1,8 +1,8 @@
 """bataille_feu_camp (1.39.0, groupe D) : feu de camp militaire (case 12 de bataille.png).
 
 Deux chevalets de perches equarries croisees en X (ligatures de corde au croisement) portent une traverse ou sont
-passes trois anneaux de fer ; au milieu, une marmite de fer noircie pend a une chaine et a son anse (os sway_0,
-pivot = crochet : leger balancement) ; dessous, le feu : cercle de pierres noircies de suie, buches carbonisees
+passes trois anneaux de fer ; au milieu, un chaudron de fonte rond en gradins (pied, panse, epaule, levre, dedans
+noir de suie) pend a deux chaines en V (os sway_0, pivot = crochet : leger balancement) ; dessous, le feu : cercle de pierres noircies de suie, buches carbonisees
 croisees sur un lit de cendres, braises (os pulse_0) et flammes animees en 4 images (os flip_feu_f0..f3) ; a
 droite une pile de trois buches moussues ; une fleche plantee derriere a droite, une perche a gauche ; herbes,
 cailloux, terre battue irreguliere.
@@ -57,23 +57,24 @@ def pot(m, r, rng):
     noir de suie, oreilles, anse en deux tiges, chaine (deux plans croises), crochet."""
     sw = m.bone("sway_0", pivot=HOOK)
     x, z = 0.0, BAR_Z
-    y0 = 1.12
-    lv = (  # (demi-x, demi-z, y0, y1, materiau des cotes)
-        (0.2, 0.14, y0, y0 + 0.12, "iron"), (0.14, 0.2, y0 + 0.02, y0 + 0.14, "iron"),
-        (0.29, 0.2, y0 + 0.1, y0 + 0.44, "iron"), (0.2, 0.29, y0 + 0.12, y0 + 0.46, "iron"),
-        (0.325, 0.23, y0 + 0.44, y0 + 0.53, "iron_band"), (0.23, 0.325, y0 + 0.46, y0 + 0.55, "iron_band"))
-    for i, (hx, hz, a, b, mat) in enumerate(lv):
-        m.box(sw, "marmite_%d" % i, x - hx, a, z - hz, x + hx, b, z + hz,
-              {"all": mat, "+y": "soot", "-y": "soot"}, ground=False)
-    ytop = y0 + 0.53
+    y0 = 1.1
+    # chaudron rond en gradins : pied, bas de panse, panse (la plus large), epaule, levre ; chaque gradin en croix
+    # (deux boites croisees decalees de 1/40 en hauteur : silhouette octogonale) ; dedans noir de suie
+    lv = (("pied", 0.15, 0.1, 0.0, 0.07, "cauldron"), ("bas", 0.25, 0.17, 0.05, 0.17, "cauldron"),
+          ("panse", 0.31, 0.215, 0.15, 0.35, "cauldron"), ("epaule", 0.265, 0.185, 0.33, 0.43, "cauldron"),
+          ("levre", 0.3, 0.21, 0.415, 0.5, "cauldron_rim"))
+    for nm, hx, hz, a, b, mat in lv:
+        for k, (ex, ez, dy) in enumerate(((hx, hz, 0.0), (hz, hx, 0.025))):
+            m.box(sw, "marmite_%s_%d" % (nm, k), x - ex, y0 + a + dy, z - ez, x + ex, y0 + b + dy, z + ez,
+                  {"all": mat, "+y": "soot", "-y": "soot" if nm == "pied" else "cauldron"}, ground=False)
     for s in (-1, 1):
         xa, xb = sorted((s * 0.29, s * 0.38))
-        m.box(sw, "marmite_oreille_%d" % (s > 0), x + xa, ytop - 0.09, z - 0.04, x + xb, ytop - 0.03, z + 0.04,
-              "iron_band", ground=False)
+        m.box(sw, "marmite_oreille_%d" % (s > 0), x + xa, y0 + 0.38, z - 0.04, x + xb, y0 + 0.44, z + 0.04,
+              "cauldron_rim", ground=False)
     # chaines en V du crochet aux oreilles : pour chacune deux plans croises le long de la chaine
     top = np.array([x, HOOK[1] - 0.02, z])
     for s in (-1, 1):
-        lug = np.array([x + s * 0.345, ytop - 0.05, z])
+        lug = np.array([x + s * 0.345, y0 + 0.42, z])
         d = top - lug
         Lc = float(np.linalg.norm(d))
         d /= Lc
@@ -113,8 +114,8 @@ def fire_pit(m, r, rng):
         rr = rng.uniform(0.35, 0.5)
         pts.append((cx + rr * math.cos(a), 0.06, cz + rr * 0.75 * math.sin(a)))
     bd.embers(m, pul, "braise", pts, rng)
-    bd.flames(m, "feu", (cx, 0.1, cz), rng, frames=4, r=(0.2, 0.15), h=1.0, n=6, w=(0.14, 0.22), core=(0.44, 0.32),
-              ceil=0.76)
+    bd.flames(m, "feu", (cx, 0.1, cz), rng, frames=4, r=(0.2, 0.15), h=1.12, n=6, w=(0.14, 0.22), core=(0.44, 0.32),
+              ceil=1.02)
 
 
 def log_pile(m, r, rng):
@@ -174,7 +175,7 @@ def build():
         m.collide((x - 0.14, 0.0, -0.66, x + 0.14, 2.45, 0.62))
     m.collide((-0.7, 0.0, -0.42, 0.7, 0.2, 0.58))
     m.collide((1.06, 0.0, -0.35, 2.04, 0.6, 0.42))
-    m.collide((-0.3, 1.1, BAR_Z - 0.3, 0.3, 1.67, BAR_Z + 0.3))
+    m.collide((-0.31, 1.1, BAR_Z - 0.31, 0.31, 1.63, BAR_Z + 0.31))
     return m
 
 
