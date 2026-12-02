@@ -1,12 +1,13 @@
 """bataille_tour_mobile (1.40.0, groupe H, 6 couleurs) : grande tour de siege mobile (case 6 de siege.png).
 
 Haute tour a etages sur quatre roues a rayons cerclees de fer (essieux selon x : elle avance vers +z). De bas en
-haut : chassis de grosses poutres (longerons, traverses aux bouts qui depassent, plancher bas sombre) ; CHARPENTE
-OUVERTE du bas aux poteaux d'angle et intermediaires penches vers l'interieur (fruit), lisse du milieu, croix de
-Saint-Andre et contre-fiches, platines de fer rivetees, echelle interieure qui monte au premier plancher ; premier
-plancher (palier avant praticable, merlons d'angle, garde-corps) ; etage haut ferme de planches cloutees (fenetre
-sombre a encadrement sur le flanc droit) ; ceinture haute en encorbellement (platines), plateforme haute crenelee
-(merlons), faisceau de lances dans un angle ; sur l'avant de la plateforme, la PASSERELLE d'assaut (planches,
+haut : chassis de grosses poutres (longerons, traverses, plancher bas sombre) ; CHARPENTE OUVERTE du bas aux
+poteaux d'angle et intermediaires penches vers l'interieur (fruit), lisses aux bouts qui depassent, croix de
+Saint-Andre et contre-fiches, platines de fer rivetees, cloisons interieures de planches sombres en retrait
+(l'interieur reste dans l'ombre, comme la case 6) ; premier plancher (palier avant praticable, merlons d'angle,
+parapets de planches) ; etage haut ferme de planches cloutees (fenetre sombre a encadrement sur le flanc droit) ;
+ceinture haute en encorbellement (platines), plateforme haute crenelee (merlons) ; sur l'avant de la plateforme, la
+PASSERELLE d'assaut (planches,
 traverses et ferrures) dressee a la verticale entre deux poteaux, tenue par deux CHAINES. Banniere de la couleur
 (epees croisees, galon d'or, bas dechire) pendue a une hampe sur deux potences, sur le flanc droit vers l'arriere.
 Echelle de siege appuyee au flanc droit (vers l'avant) jusqu'au premier plancher. Au pied : caisse, herbes, terre.
@@ -45,10 +46,10 @@ SEG2 = (2 * WR * math.tan(math.radians(15)) + RIM * 0.9) / 2
 REACH = math.hypot(WR + RIM / 2, SEG2)
 WY = REACH + 0.004
 PHASE = 30.0 - math.degrees(math.atan2(SEG2, WR + RIM / 2))
-WX, WZ = 2.02, 1.35
+WX, WZ = 2.1, 1.35
 YC = 1.3                        # dessus du chassis (pied de la charpente)
 YD = 4.07                       # dessus du premier plancher
-HB, HT = 1.85, 1.62             # demi-largeur de la charpente en YC et en YD (fruit)
+HB, HT = 1.72, 1.5              # demi-largeur de la charpente en YC et en YD (fruit)
 BX, BZ0, BZ1 = 1.34, -1.68, 0.62   # etage haut : demi-largeur x, z arriere / avant
 YB = 5.85                       # haut des murs de l'etage
 YP = 6.07                       # dessus de la plateforme haute (charniere de la passerelle)
@@ -57,8 +58,9 @@ LB = 1.28                       # longueur de la passerelle
 XCH = 0.89                      # plan des chaines (|x|)
 ANCH = (7.28, 0.86)             # attache des chaines au poteau (y, z)
 EYE0 = (7.24, 0.97)             # piton de la passerelle levee (y, z)
-LADDER_FOOT = (2.72, 0.0, 1.0)
-LADDER_TOP = (1.98, 4.4, 1.0)
+LADDER_FOOT = (2.75, 0.0, 1.0)
+LADDER_TOP = (1.95, 4.4, 1.0)
+LADDER_Z = 1.0
 
 
 def hfr(y):
@@ -140,7 +142,7 @@ def chain_keys(name, times):
 
 
 # ---------------------------------------------------------------- modele
-def build(seed=0):
+def build(seed=0, lad=0.0, ms=0.36, wdx=0.0, lz=0.0):
     m = bh.Model(NAME)
     r, dt = m.root, m.detail
     rng = random.Random(6 + seed)
@@ -149,21 +151,23 @@ def build(seed=0):
     tv = {"all": "twood_v", "+y": "wood_end", "-y": "wood_end"}
     # ---------------- roues et essieux
     for k, (c, sx) in enumerate(hubs()):
+        c = (c[0] + sx * wdx, c[1], c[2])
         wb = m.moving("roue_%d" % k, pivot=c)
-        bh.wheel(m, wb, "roue_%d" % k, c, WR, th=3.5 * P, rim=RIM, hub=0.21, R=bh._ry(90 * sx), phase=PHASE)
+        bh.wheel(m, wb, "roue_%d" % k, c, WR, th=3.5 * P, rim=RIM, hub=0.21, R=bh._ry(90 * sx), phase=PHASE,
+                 hub_in=0.25)
     for k, sz in enumerate((1, -1)):
         m.box(r, "essieu_%d" % k, -1.9, WY - 0.075, sz * WZ - 0.075, 1.9, WY + 0.075, sz * WZ + 0.075,
               {"all": "twood_h", "+x": "wood_end", "-x": "wood_end"}, ground=False)
     # ---------------- chassis : longerons, traverses (bouts qui depassent), plancher bas
     for k, sx in enumerate((1, -1)):
-        m.box(r, "longeron_%d" % k, sx * 1.58, WY + 0.075, -2.12, sx * 1.84, YC - 0.02, 2.12, tz, ground=False)
-    for k, z in enumerate((1.86, 0.0, -1.86)):
-        m.box(r, "traverse_%d" % k, -2.14, YC - 0.3, z - 0.14, 2.14, YC, z + 0.14, tw, ground=False)
+        m.box(r, "longeron_%d" % k, sx * 1.58, WY + 0.075, -2.12, sx * 1.84, YC - 0.14, 2.12, tz, ground=False)
+    for k, z in enumerate((1.86, -1.86)):
+        m.box(r, "traverse_%d" % k, -1.9, YC - 0.3, z - 0.14, 1.9, YC, z + 0.14, tw, ground=False)
         for j, sx in enumerate((1, -1)):
-            if k != 1:
+            if True:
                 m.box(r, "platine_chassis_%d_%d" % (k, j), sx * 1.62 - 0.12, YC - 0.27, z + sx * 0 + (0.14 if z > 0 else -0.19),
                       sx * 1.62 + 0.12, YC - 0.03, z + (0.19 if z > 0 else -0.14), "bracket", ground=False)
-    m.box(r, "plancher_bas", -1.57, YC - 0.12, -1.72, 1.57, YC - 0.02, 1.72, {"all": "dplank_h"}, ground=False)
+    m.box(r, "plancher_bas", -1.86, YC - 0.14, -1.8, 1.86, YC - 0.04, 1.8, {"all": "dplank_h"}, ground=False)
     # ---------------- charpente ouverte du bas : poteaux penches (fruit), lisses, croix, contre-fiches
     for k, (sx, sz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
         a = np.array([sx * HB, YC - 0.02, sz * HB])
@@ -172,19 +176,19 @@ def build(seed=0):
         bh.rbeam(m, r, "poteau_%d" % k, a, b, 0.3, mat=tv)
     for face in ("+x", "-x", "+z", "-z"):
         f = face.replace("+", "p").replace("-", "m")
-        for j, s_ in enumerate((-0.36, 0.36)):
+        for j, s_ in enumerate((-ms, ms)):
             a = bh.wall_point(face, YC - 0.02, HB, s_ * HB)
             b = bh.wall_point(face, YD - 0.1, HT, s_ * HT)
             bh.rbeam(m, r, "montant_%s_%d" % (f, j), a, b, 0.22, mat=tv)
     for lvl, (y0, y1) in enumerate(((2.45, 2.72), (YD - 0.3, YD + 0.0))):
         h = hfr((y0 + y1) / 2) + 0.13
-        e = h + 0.3
+        e = h + (0.34 if lvl == 0 else 0.2)
         m.box(r, "lisse%d_av" % lvl, -e, y0, h - 0.02, e, y1, h + 0.22, tw, ground=False)
         m.box(r, "lisse%d_ar" % lvl, -e, y0, -h - 0.22, e, y1, -h + 0.02, tw, ground=False)
         m.box(r, "lisse%d_d" % lvl, h - 0.02, y0 + 0.03, -e, h + 0.22, y1 + 0.03, e, tz, ground=False)
         m.box(r, "lisse%d_g" % lvl, -h - 0.22, y0 + 0.03, -e, -h + 0.02, y1 + 0.03, e, tz, ground=False)
         for j, s_ in enumerate((-1, 1)):
-            for q_, sp in enumerate((s_ * (h - 0.13), s_ * 0.36 * (h - 0.13))):
+            for q_, sp in enumerate((s_ * (h - 0.13), s_ * ms * (h - 0.13))):
                 m.box(r, "platine%d_d_%d%d" % (lvl, j, q_), h + 0.2, y0 + 0.06, sp - 0.11, h + 0.25, y1 - 0.0, sp + 0.11,
                       "bracket", ground=False)
                 m.box(r, "platine%d_av_%d%d" % (lvl, j, q_), sp - 0.11, y0 + 0.03, h + 0.2, sp + 0.11, y1 - 0.03, h + 0.25,
@@ -201,24 +205,28 @@ def build(seed=0):
             a = bh.wall_point(face, 2.75, hfr(2.75), s0 * hfr(2.75), off=0.03)
             b = bh.wall_point(face, YD - 0.32, hfr(YD - 0.32), s1 * hfr(YD - 0.32), off=0.03)
             bh.rbeam(m, dt, "fiche_%s_%d" % (f, j), a, b, 0.13, mat="twood_v")
-    # echelle interieure (chassis -> premier plancher), au fond
-    bh.ladder(m, dt, "echelle_int", (0.0, YC - 0.02, -1.15), (0.0, YD - 0.05, -1.42), (1.0, 0, 0), width=0.5,
-              rail=0.09, rail_d=0.08, step=0.38, first=0.3, wood="wood")
+    # cloisons interieures de planches sombres en retrait de la charpente (l'interieur dans l'ombre, comme la
+    # case 6 : les travees ouvertes montrent des planches sombres, jamais le jour a travers la tour)
+    for face in ("+x", "-x", "+z", "-z"):
+        f = face.replace("+", "p").replace("-", "m")
+        bh.plank_wall(m, r, "cloison_%s" % f, face, YC - 0.06, YD - 0.1, hfr(YC - 0.06) - 0.3, hfr(YD - 0.1) - 0.3, 9,
+                      mat="dplank_v", inner="dplank_v", seed=seed, lat0=-1.27, lat1=1.27)
     # ---------------- premier plancher, palier avant : merlons d'angle, garde-corps
     nb = 9
     for k in range(nb):
         z0 = -HT - 0.08 + (2 * HT + 0.16) * k / nb
-        z1 = -HT - 0.08 + (2 * HT + 0.16) * (k + 1) / nb + 0.01
+        z1 = -HT - 0.08 + (2 * HT + 0.16) * (k + 1) / nb + (0.04 if k < nb - 1 else 0.0)
         yy = YD if k % 2 == 0 else YD + 0.025
         m.box(r, "plancher1_%d" % k, -HT - 0.08, yy - 0.11, z0, HT + 0.08, yy, z1, {"all": "plank_v", "+y": "plank_h"},
               ground=False)
     he = hfr(YD) + 0.35
-    for k, (x0, x1, z0, z1) in enumerate(((1.42, he - 0.02, 1.42, he - 0.02), (-he + 0.02, -1.42, 1.42, he - 0.02))):
+    for k, (x0, x1, z0, z1) in enumerate(((1.36, he - 0.02, 1.36, he - 0.02), (-he + 0.02, -1.36, 1.36, he - 0.02))):
         m.box(r, "merlon1_%d" % k, x0, YD + 0.03, z0, x1, YD + 0.62, z1, {"all": "twood_v", "+y": "wood_end"}, ground=False)
-    m.box(r, "garde_av", -1.42, YD + 0.4, 1.56, 1.42, YD + 0.54, 1.7, tw, ground=False)
-    m.box(r, "garde_g", -1.7, YD + 0.42, BZ1 - 0.02, -1.56, YD + 0.56, 1.42, tz, ground=False)
-    m.box(r, "garde_d", 1.56, YD + 0.42, BZ1 - 0.02, 1.7, YD + 0.56, 0.68, tz, ground=False)
-    for k, (x, z) in enumerate(((-0.6, 1.63), (0.6, 1.63), (-1.63, 1.0), (1.63, BZ1 + 0.02))):
+    m.box(r, "parapet_av", -1.42, YD - 0.03, 1.5, 1.42, YD + 0.5, 1.62, {"all": "plank_v", "+y": "twood_h"}, ground=False)
+    m.box(r, "parapet_g", -1.62, YD - 0.03, BZ1 - 0.02, -1.5, YD + 0.47, 1.42, {"all": "plank_v", "+y": "twood_h"},
+          ground=False)
+    m.box(r, "garde_d", 1.5, YD + 0.42, BZ1 - 0.02, 1.64, YD + 0.56, 0.68, tz, ground=False)
+    for k, (x, z) in enumerate(((1.57, BZ1 + 0.02),)):
         m.box(r, "balustre_%d" % k, x - 0.05, YD + 0.03, z - 0.05, x + 0.05, YD + 0.42, z + 0.05, tv, ground=False)
     # ---------------- etage haut : planches cloutees (alignees), poteaux d'angle, fenetre sombre (flanc droit)
     for face, (ax, sg, a0, a1, h) in (("+x", (0, 1, BZ0, BZ1, BX)), ("-x", (0, -1, BZ0, BZ1, BX)),
@@ -228,7 +236,7 @@ def build(seed=0):
         for i in range(n):
             off = (P / 2) * (i % 2)
             a = a0 + (a1 - a0) * i / n
-            b = a0 + (a1 - a0) * (i + 1) / n + (0.02 if i < n - 1 else 0.0)
+            b = a0 + (a1 - a0) * (i + 1) / n + (0.03 if i < n - 1 else 0.0)
             pieces = [(YD - 0.02, YB + 0.02)]
             if face == "+x" and i in (3, 4):
                 pieces = [(YD - 0.02, 4.95), (5.7, YB + 0.02)]
@@ -270,7 +278,7 @@ def build(seed=0):
     nb = 8
     for k in range(nb):
         x0 = -BX + 2 * BX * k / nb
-        x1 = -BX + 2 * BX * (k + 1) / nb + 0.01
+        x1 = -BX + 2 * BX * (k + 1) / nb + (0.04 if k < nb - 1 else 0.0)
         yy = YP - 0.02 if k % 2 == 0 else YP - 0.045
         m.box(r, "plancher_haut_%d" % k, x0, yy - 0.1, BZ0 + 0.01, x1, yy, BZ1 + 0.01, {"all": "plank_h", "+y": "plank_v"},
               ground=False)
@@ -294,9 +302,10 @@ def build(seed=0):
     npl = 5
     for k in range(npl):
         x0 = -0.75 + 1.5 * k / npl
-        x1 = -0.75 + 1.5 * (k + 1) / npl + (0.015 if k < npl - 1 else 0.0)
+        x1 = -0.75 + 1.5 * (k + 1) / npl + (0.04 if k < npl - 1 else 0.0)
         off = 0.02 * (k % 2)
-        m.box(pb, "passerelle_planche_%d" % k, x0, YP + 0.0, ZH + off, x1, YP + LB, ZH + 0.1 + off,
+        m.box(pb, "passerelle_planche_%d" % k, x0, YP - 0.025 * (k % 2), ZH + off, x1, YP + LB - 0.03 * (k % 2),
+              ZH + 0.1 + off,
               {"all": "plank_v", "+z": bh.plank_face(rng.randrange(12), LB, "plank_v", 8), "-z": bh.plank_face(k + 3, LB, "plank_v", 20),
                "+y": "wood_end", "-y": "wood_end"}, ground=False)
     for k, y in enumerate((YP + 0.3, YP + 1.0)):
@@ -321,17 +330,21 @@ def build(seed=0):
         bh.chain(m, cb, "chaine_%d_b" % k, Tp, Kp, roll=45.0)
     m.fx("fx_impact_0", (0.0, YP, ZH + LB))
     # ---------------- faisceau de lances (angle arriere droit de la plateforme)
-    for k, (bx, bz, tx, tz_) in enumerate(((0.95, -1.45, 1.12, -1.6), (0.82, -1.38, 0.9, -1.62), (1.05, -1.3, 1.25, -1.42))):
+    for k, (bx, bz, tx, tz_) in enumerate(()):
         a = np.array([bx, YP + 0.01, bz])
-        b = np.array([tx, YP + 1.05 + 0.08 * k, tz_])
+        b = np.array([tx, YP + 0.62 + 0.06 * k, tz_])
         bh.rbeam(m, r, "lance_%d" % k, a, b, 0.055, mat="wood_v")
         d = (b - a) / np.linalg.norm(b - a)
         R = bh.axis_frame(d)
         m.rbox(r, "lance_%d_fer" % k, b + d * 0.08, (0.1, 0.16, 0.035), "iron", R)
         m.rbox(r, "lance_%d_pointe" % k, b + d * 0.2, (0.05, 0.1, 0.03), "tip", R)
     # ---------------- echelle exterieure (flanc droit, vers l'avant), jusqu'au premier plancher
-    bh.ladder(m, r, "echelle", LADDER_FOOT, LADDER_TOP, (0, 0, 1.0), width=0.62, rail=0.11, rail_d=0.09, step=0.36,
-              first=0.32, wood="twood", lash_every=4, extra=0.15)
+    bh.ladder(m, r, "echelle", np.array(LADDER_FOOT) + np.array([lad, 0, lz]), np.array(LADDER_TOP) + np.array([0, 0, lz]),
+              (0, 0, 1.0), width=0.7,
+              rail=0.13, rail_d=0.1, rung=0.085, step=0.38, first=0.3, wood="lwood", lash_every=3, extra=0.15)
+    for k, dz in enumerate((-0.42, 0.42)):        # cales de pierre au pied de l'echelle
+        bh.rock(m, r, "cale_%d" % k, (LADDER_FOOT[0] + lad + 0.1, LADDER_FOOT[2] + lz + dz), (0.2, 0.12, 0.17),
+                yaw=20 - 40 * k)
     # ---------------- banniere : hampe sur deux potences (bande haute), flanc droit vers l'arriere
     ZBn, XBn, YBn = -0.85, 2.08, 5.95
     for k, z in enumerate((ZBn - 0.42, ZBn + 0.42)):
@@ -355,17 +368,18 @@ def build(seed=0):
     # ---------------- colliders et echelle praticable
     m.collide((-1.92, 0.0, -2.0, 1.92, YC, 2.0))                    # chassis
     for k, (sx, sz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
-        m.collide(tuple(sorted((sx * 1.55, sx * 2.0))[0:1]) + (YC,) + tuple(sorted((sz * 1.55, sz * 2.0))[0:1]) +
-                  tuple(sorted((sx * 1.55, sx * 2.0))[1:2]) + (YD - 0.12,) + tuple(sorted((sz * 1.55, sz * 2.0))[1:2]))
-    m.collide((-2.0, YD - 0.12, -2.0, 2.0, YD, 2.0))                # premier plancher
-    m.collide((-2.0, YD, 1.62, 2.0, YD + 1.3, 2.0))                 # parapet avant
-    m.collide((-2.0, YD, -2.0, -1.56, YD + 1.3, 1.62))              # parapet gauche
-    m.collide((1.56, YD, -2.0, 2.0, YD + 1.3, 0.62))                # parapet droit (breche z 0.62 -> 1.38)
-    m.collide((1.56, YD, 1.38, 2.0, YD + 1.3, 1.62))
-    m.collide((-2.0, YD, -2.0, 2.0, YD + 1.3, -1.56))               # parapet arriere
+        x0, x1 = sorted((sx * 1.42, sx * 1.86))
+        z0, z1 = sorted((sz * 1.42, sz * 1.86))
+        m.collide((x0, YC, z0, x1, YD - 0.12, z1))                  # poteaux d'angle
+    m.collide((-1.9, YD - 0.12, -1.9, 1.9, YD, 1.9))                # premier plancher
+    m.collide((-1.9, YD, 1.5, 1.9, YD + 1.3, 1.9))                  # parapet avant
+    m.collide((-1.9, YD, -1.9, -1.5, YD + 1.3, 1.5))                # parapet gauche
+    m.collide((1.5, YD, -1.9, 1.9, YD + 1.3, 0.62))                 # parapet droit (breche z 0.62 -> 1.38)
+    m.collide((1.5, YD, 1.38, 1.9, YD + 1.3, 1.5))
+    m.collide((-1.9, YD, -1.9, 1.9, YD + 1.3, -1.5))                # parapet arriere
     m.collide((-BX - 0.16, YD, BZ0 - 0.16, BX + 0.16, YP, BZ1 + 0.16))   # etage haut (bloc plein)
     m.collide((-ox, YB, BZ0 - 0.3, ox, YP, ZH))                     # ceinture haute, plateforme
-    m.ladder((2.0, 0.0, 0.62, 2.66, YD + 0.2, 1.38))
+    m.ladder((1.9, 0.0, 0.62 + min(0.0, lz), 2.62, YD + 0.2, 1.38 + max(0.0, lz)))
     return m
 
 
@@ -409,7 +423,7 @@ def add_anims(m):
         m.anim(name, "hold", 2.5, tracks, events=ev)
 
 
-VARIANTS = [dict()] + [dict(seed=s) for s in range(1, 6)]
+VARIANTS = [dict(lz=-0.05), dict(lz=0.05), dict(lz=0.08, ms=0.39), dict(lz=-0.08, wdx=0.016), dict(lz=0.03, lad=0.02)]
 
 
 def main():

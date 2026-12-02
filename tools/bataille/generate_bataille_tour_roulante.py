@@ -8,7 +8,7 @@ la, bande de fer cloutee), ceinture du milieu, etage haut avec une trappe ferree
 poteaux d'angle penches qui finissent en merlons ; merlons de bois sur le pourtour du sommet ; plateforme haute
 (plancher de planches) ou l'on monte par l'ECHELLE appuyee au flanc droit (+x, vers l'avant) ; banniere de la couleur
 (epees croisees, bas dechire) pendue a une hampe horizontale tenue par deux potences, sur le flanc droit vers
-l'arriere. Au pied : herbes jaune-vert, plaques de terre et de mousse, cailloux.
+l'arriere. Au pied : herbes jaune-vert, plaques de terre et de mousse, cailloux, cales de pierre sous l'echelle.
 ~4.6 x 6.4 x 4.4 blocs (echelle et banniere comprises).
 
 Vue de reference (case 5) = le flanc droit (+x) : roues de face, echelle a gauche (vers l'avant), banniere a droite.
@@ -47,10 +47,10 @@ SEG2 = (2 * WR * math.tan(math.radians(15)) + RIM * 0.9) / 2
 REACH = math.hypot(WR + RIM / 2, SEG2)          # rayon des coins de la jante
 WY = REACH + 0.004                               # hauteur des moyeux (un coin touche le sol)
 PHASE = 270.0 - math.degrees(math.atan2(SEG2, WR + RIM / 2)) - 240.0   # un coin de jante pointe vers le bas
-WX = 2.07                       # plan median des roues
+WX = 2.11                       # plan median des roues
 WZ = 1.3                        # moyeux avant / arriere
-LADDER_FOOT = (2.76, 0.0, 0.64)
-LADDER_TOP = (1.38, 5.95, 0.64)
+LADDER_FOOT = (2.82, 0.0, 0.64)
+LADDER_TOP = (1.33, 5.95, 0.64)
 TOP = 5.72                      # dessus de la ceinture haute (plateforme praticable)
 
 
@@ -58,7 +58,7 @@ def hubs():
     return [((sx * WX, WY, sz * WZ), sx) for sx in (1, -1) for sz in (1, -1)]
 
 
-def build(seed=0, lad=0.0, post=0.0, wdx=0.0):
+def build(seed=0, lad=0.0, post=0.0, wdx=0.0, lz=0.0):
     m = bh.Model(NAME)
     r, dt = m.root, m.detail
     rng = random.Random(5 + seed)
@@ -80,7 +80,7 @@ def build(seed=0, lad=0.0, post=0.0, wdx=0.0):
         for i in range(n):
             off = (P / 2) * (i % 2)
             a = -H_SK + 2 * H_SK * i / n
-            b = -H_SK + 2 * H_SK * (i + 1) / n + (0.02 if i < n - 1 else 0.0)
+            b = -H_SK + 2 * H_SK * (i + 1) / n + (0.03 if i < n - 1 else 0.0)
             th0, th1 = H_SK + off, H_SK + 0.085 + off
             if ax == 0:
                 x0, x1 = (th0, th1) if sg > 0 else (-th1, -th0)
@@ -94,18 +94,18 @@ def build(seed=0, lad=0.0, post=0.0, wdx=0.0):
                      {"+x": "-x", "-x": "+x", "+z": "-z", "-z": "+z"}[face]: "dplank_v"}
             m.box(r, "jupe_%s_%d" % (face[1] + ("p" if face[0] == "+" else "m"), i), *lo, *hi, faces, ground=False)
     for k, (sx, sz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
-        m.box(r, "poteau_bas_%d" % k, sx * (1.70 - post), 0.22, sz * (1.70 - post), sx * (1.98 + post), 1.8,
+        m.box(r, "poteau_bas_%d" % k, sx * (1.68 - post), 0.22, sz * (1.70 - post), sx * (1.92 + post), 1.8,
               sz * (1.98 + post),
               {"all": "twood_v", "+y": "wood_end", "-y": "wood_end"}, ground=False)
     m.box(r, "plancher_bas", -1.76, 0.3, -1.76, 1.76, 0.4, 1.76, {"all": "dplank_h"}, ground=False)
     # ---------------- ceinture basse (bouts qui depassent), platines de fer
-    m.box(r, "ceinture1_av", -2.18, 1.7, 1.74, 2.18, 2.1, 2.02, tw, ground=False)
-    m.box(r, "ceinture1_ar", -2.18, 1.7, -2.02, 2.18, 2.1, -1.74, tw, ground=False)
-    m.box(r, "ceinture1_d", 1.74, 1.74, -2.18, 2.02, 2.14, 2.18, tz, ground=False)
-    m.box(r, "ceinture1_g", -2.02, 1.74, -2.18, -1.74, 2.14, 2.18, tz, ground=False)
+    m.box(r, "ceinture1_av", -1.99, 1.7, 1.74, 1.99, 2.1, 2.02, tw, ground=False)
+    m.box(r, "ceinture1_ar", -1.99, 1.7, -2.02, 1.99, 2.1, -1.74, tw, ground=False)
+    m.box(r, "ceinture1_d", 1.74, 1.74, -2.18, 1.93, 2.14, 2.18, tz, ground=False)
+    m.box(r, "ceinture1_g", -1.93, 1.74, -2.18, -1.74, 2.14, 2.18, tz, ground=False)
     for k, z in enumerate((-1.3, 0.0, 1.3)):
-        m.box(r, "platine1_d_%d" % k, 2.0, 1.8, z - 0.14, 2.05, 2.09, z + 0.14, "bracket", ground=False)
-        m.box(r, "platine1_g_%d" % k, -2.05, 1.8, z - 0.14, -2.0, 2.09, z + 0.14, "bracket", ground=False)
+        m.box(r, "platine1_d_%d" % k, 1.91, 1.8, z - 0.14, 1.96, 2.09, z + 0.14, "bracket", ground=False)
+        m.box(r, "platine1_g_%d" % k, -1.96, 1.8, z - 0.14, -1.91, 2.09, z + 0.14, "bracket", ground=False)
     for k, x in enumerate((-1.3, 0.0, 1.3)):
         m.box(r, "platine1_av_%d" % k, x - 0.14, 1.76, 2.0, x + 0.14, 2.05, 2.05, "bracket", ground=False)
         m.box(r, "platine1_ar_%d" % k, x - 0.14, 1.76, -2.05, x + 0.14, 2.05, -2.0, "bracket", ground=False)
@@ -172,13 +172,8 @@ def build(seed=0, lad=0.0, post=0.0, wdx=0.0):
             m.box(r, "merlon_%d" % k, s_ - 0.22, TOP, z0, s_ + 0.22, TOP + hgt, z1,
                   {"all": "twood_v", "+y": "wood_end"}, ground=False)
     # ---------------- plancher de la plateforme haute (planches alternees)
-    nb = 8
-    for k in range(nb):
-        x0 = -hT + 2 * hT * k / nb
-        x1 = -hT + 2 * hT * (k + 1) / nb + 0.01
-        yy = 5.6 if k % 2 == 0 else 5.625
-        m.box(r, "plancher_haut_%d" % k, x0, yy - 0.1, -hT + 0.01, x1, yy, hT - 0.01,
-              {"all": "plank_h", "+y": "plank_v"}, ground=False)
+    m.box(r, "plancher_haut", -hT, 5.5, -hT + 0.01, hT, 5.61, hT - 0.01, {"all": "plank_h", "+y": "plank_v"},
+          ground=False)
     # ---------------- trappe ferree sur la face avant (etage haut)
     y = 4.75
     h = hw(y)
@@ -190,20 +185,22 @@ def build(seed=0, lad=0.0, post=0.0, wdx=0.0):
         m.rbox(r, "trappe_ferrure_%d" % k, c + Rf[:, 1] * dy + nrm * 0.045, (0.8, 0.08, 0.03), "iron", Rf)
     m.rbox(r, "trappe_anneau", c + nrm * 0.05 + Rf[:, 0] * 0.28, (0.08, 0.12, 0.04), "iron", Rf)
     # ---------------- echelle appuyee au flanc droit (vers l'avant), jusqu'a la plateforme
-    foot = np.array(LADDER_FOOT) + np.array([lad, 0, 0])
-    bh.ladder(m, r, "echelle", foot, LADDER_TOP, (0, 0, 1.0), width=0.7, rail=0.13, rail_d=0.1, rung=0.085,
-              step=0.4, first=0.34, wood="lwood", lash_every=3, extra=0.12)
+    foot = np.array(LADDER_FOOT) + np.array([lad, 0, lz])
+    bh.ladder(m, r, "echelle", foot, np.array(LADDER_TOP) + np.array([0, 0, lz]), (0, 0, 1.0), width=0.7, rail=0.13, rail_d=0.1, rung=0.085,
+              step=0.4, first=0.34, wood="lwood", lash_every=3, extra=0.12, missing=(14,))
+    for k, dz in enumerate((-0.42, 0.42)):        # cales de pierre au pied de l'echelle
+        bh.rock(m, r, "cale_%d" % k, (foot[0] + 0.1, foot[2] + dz), (0.2, 0.12, 0.17), yaw=20 - 40 * k)
     # ---------------- banniere : hampe horizontale sur deux potences, flanc droit vers l'arriere
     ZB = -0.5
     XB = 1.85
-    YB = 5.5
-    for k, z in enumerate((ZB - 0.52, ZB + 0.52)):
-        m.box(r, "potence_%d" % k, hT + 0.2, YB + 0.035, z - 0.045, XB + 0.07, YB + 0.125, z + 0.045,
+    YB = 5.3
+    for k, z in enumerate((ZB - 0.36, ZB + 0.36)):
+        m.box(r, "potence_%d" % k, hw(5.35) + 0.05, YB + 0.0, z - 0.045, XB + 0.07, YB + 0.09, z + 0.045,
               {"all": "twood_h", "+x": "wood_end"}, ground=False)
     m.box(r, "hampe", XB - 0.035, YB - 0.035, ZB - 0.68, XB + 0.035, YB + 0.035, ZB + 0.68,
           {"all": "twood_h", "+z": "gold", "-z": "gold"}, ground=False)
     wv = m.bone("wavez_0", pivot=(XB, YB, ZB))
-    m.plane(wv, "banniere", (XB + 0.0, YB - 1.36, ZB), (1.18, 2.72), "cut_banner_a", key="+x")
+    m.plane(wv, "banniere", (XB + 0.0, YB - 1.3, ZB), (1.18, 2.6), "cut_banner_a", key="+x")
     # ---------------- sol : plaques, cailloux, herbes
     for k, (x, z, sx, sz, mat, yaw) in enumerate(((2.3, 0.2, 1.1, 2.8, "cut_patch_dirt", 0), (-2.2, -0.3, 1.0, 2.6, "cut_patch_moss", 5),
                                                   (0.3, 2.25, 2.6, 0.9, "cut_patch_moss", -6), (-0.4, -2.2, 2.4, 0.9, "cut_patch_dirt", 8))):
@@ -224,7 +221,7 @@ def build(seed=0, lad=0.0, post=0.0, wdx=0.0):
     m.collide((-1.0, TOP, 1.0, 1.0, 7.0, 1.3))
     m.collide((-1.0, TOP, -1.3, 1.0, 7.0, -1.0))
     m.collide((1.3, TOP - 0.22, 0.24, 1.92, TOP, 1.04))      # palier en haut de l'echelle
-    m.ladder((1.92, 0.0, 0.24, 2.72, TOP + 0.2, 1.04))
+    m.ladder((1.92, 0.0, 0.24, 2.78, TOP + 0.2, 1.04))
     return m
 
 
@@ -234,8 +231,7 @@ def add_anims(m):
            events=[(0.0, "wheel"), (1.0, "wheel")])
 
 
-VARIANTS = [dict(), dict(post=0.015), dict(wdx=0.016), dict(post=0.015, wdx=0.016, lad=0.02), dict(seed=1, post=-0.015),
-            dict(seed=2, wdx=-0.012, lad=0.03)]
+VARIANTS = [dict(lz=-0.07, wdx=0.01), dict(lz=-0.04), dict(lz=0.04), dict(lz=0.06, post=0.015), dict(lz=-0.02, lad=0.03)]
 
 
 def main():

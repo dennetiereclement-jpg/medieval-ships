@@ -1701,6 +1701,8 @@ def search(build, variants, verbose=True):
     Les coincidences de projection entre pieces eloignees (deux baguettes qui se frolent vues de 3/4) ne se
     corrigent pas en grossissant une piece : on deplace un peu la piece."""
     best = None
+    if os.environ.get("BH_QUICK"):          # mise au point : premiere variante seulement
+        variants = variants[:1]
     for k, v in enumerate(variants):
         m = build(**v)
         n = polish(m)
@@ -1970,7 +1972,7 @@ def bracket(m, bone, name, c, s, R=None):
 
 
 def wheel(m, bone, name, c, r, th=3.5 * P, rim=3.0 * P, hub=0.21, spokes=8, R=None, mat="twood_v", cap_mat="iron",
-          phase=0.0, n_rim=12, spoke_w=1.75 * P, spoke_d=1.5 * P, backing=True):
+          phase=0.0, n_rim=12, spoke_w=1.75 * P, spoke_d=None, backing=True, hub_in=0.0):
     """Roue d'engin a RAYONS (copie de batlib_b.wheel) dans le plan x-y local (face +z), centre c, rayon r (milieu de
     la jante) : jante de n_rim troncons (epaisseurs alternees), bois a l'interieur et BANDAGE DE FER a l'exterieur,
     rayons qui partent du moyeu sans se toucher (os detail_<nom>), moyeu octogonal (deux carres) et chapeau d'essieu
@@ -1978,6 +1980,8 @@ def wheel(m, bone, name, c, r, th=3.5 * P, rim=3.0 * P, hub=0.21, spokes=8, R=No
     voir le bati en fentes). R = orientation de toute la roue (ry(90) : roue du flanc droit, chapeau vers +x).
     `bone` doit pivoter sur le moyeu (Model.moving(..., pivot=c)) pour que l'animation fasse tourner la roue."""
     c = np.asarray(c, float)
+    if spoke_d is None:         # rayons plus epais que la jante : vue de chant, aucun jour entre jante et moyeu
+        spoke_d = th + 1.25 * P
     R0 = (np.eye(3) if R is None else np.asarray(R, float)) @ _rz(phase)
     da = 360.0 / n_rim
     seg = 2 * r * math.tan(math.radians(da / 2)) + rim * 0.9
@@ -2004,8 +2008,11 @@ def wheel(m, bone, name, c, r, th=3.5 * P, rim=3.0 * P, hub=0.21, spokes=8, R=No
     sa = [((i + 0.5) * 360.0 / spokes) % 45.0 for i in range(spokes)]
     phi = max((k * 2.5 for k in range(18)), key=lambda f: min(min(abs(f - a), 45.0 - abs(f - a)) for a in sa))
     hm = {"all": "twood_v", "+z": "wood_end", "-z": "wood_end"}
-    out.append(m.rbox(bone, "%s_moyeu" % name, c, (hub * 1.6, hub * 1.6, th + 1.5 * P), hm, R0 @ _rz(phi + 45.0)))
+    out.append(m.rbox(bone, "%s_moyeu" % name, c, (hub * 1.6, hub * 1.6, th + 2.25 * P), hm, R0 @ _rz(phi + 45.0)))
     out.append(m.rbox(bone, "%s_moyeu2" % name, c, (hub * 1.6, hub * 1.6, th), hm, R0 @ _rz(phi)))
+    if hub_in:          # fusee du moyeu qui rentre dans le bati (aucun jour entre la roue et le longeron)
+        out.append(m.rbox(bone, "%s_fusee" % name, c - R0 @ np.array([0, 0, th / 2 + hub_in / 2 - 0.02]),
+                          (hub * 1.6 - 0.04, hub * 1.6 - 0.04, hub_in + 0.04), hm, R0 @ _rz(phi + 45.0)))
     out.append(m.rbox(bone, "%s_essieu" % name, c + R0 @ np.array([0, 0, th / 2 + 1.0625 * P]),
                       (hub * 0.75, hub * 0.75, 1.375 * P), cap_mat, R0 @ _rz(phi)))
     if backing:
@@ -2017,7 +2024,7 @@ def wheel(m, bone, name, c, r, th=3.5 * P, rim=3.0 * P, hub=0.21, spokes=8, R=No
 
 
 def ladder(m, bone, name, foot, top, lat, width=0.62, rail=0.11, rail_d=0.09, rung=0.065, step=0.34, first=0.3,
-           wood="twood", lash_every=0, hooks=False, feet=False, missing=(), extra=0.0):
+           wood="twood", lash_every=0, hooks=False, feet=False, missing=(), extra=0.0, lash_from=0):
     """Echelle de siege du point `foot` (milieu du pied) au point `top` (milieu du sommet) ; lat = direction des
     barreaux (horizontale). Montants de section rail x rail_d, barreaux ronds-carres encastres dans les montants (aucune
     face commune), ligature de corde tous les lash_every barreaux, crochets de fer au sommet (hooks) et sabots ferres
@@ -2044,7 +2051,7 @@ def ladder(m, bone, name, foot, top, lat, width=0.62, rail=0.11, rail_d=0.09, ru
         t = first + j * step
         c = foot + yl * t
         out.append(m.rbox(bone, "%s_barreau%d" % (name, j), c, (width - rail + 0.05, rung, rung), rh, R))
-        if lash_every and j % lash_every == 0:
+        if lash_every and j >= lash_from and (j - lash_from) % lash_every == 0:
             for k, sx in enumerate((-1, 1)):
                 cc = foot + yl * t + xl * sx * width / 2
                 out.append(m.rbox(bone, "%s_ligature%d_%d" % (name, j, k), cc, (rail + 0.04, 0.1, rail_d + 0.04),
