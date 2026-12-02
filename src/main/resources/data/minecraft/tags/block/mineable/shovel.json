@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "medievalships:terre_sanguine",
+    "medievalships:terre_impie",
+    "medievalships:terre_necrotique",
+    "medievalships:terre_spectrale"
+  ]
+}

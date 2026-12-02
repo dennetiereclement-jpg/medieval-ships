@@ -222,6 +222,8 @@ public final class MedievalShips implements ModInitializer {
 		fr.medievalships.bridge.Drawbridges.init();
 		// the three necromantic liquids (1.36.0): fluids, blocks, buckets, sounds, the particles / sounds switches sent to the players
 		fr.medievalships.fluid.NecroFluids.register();
+		// the necromantic vegetation (1.37.0): forty plants and four soils, their items and tabs
+		fr.medievalships.vegetation.Vegetation.register();
 
 		ServerLifecycleEvents.SERVER_STARTED.register(MedievalShips::reloadFerries);
 		ServerTickEvents.END_SERVER_TICK.register(MedievalShips::serverTick);

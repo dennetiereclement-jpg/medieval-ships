@@ -1,0 +1,98 @@
+{
+  "variants": {
+    "half=lower": [
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_bas"
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_bas",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_bas",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_bas",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_bas"
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_bas",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_bas",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_bas",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_bas"
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_bas",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_bas",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_bas",
+        "y": 270
+      }
+    ],
+    "half=upper": [
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_haut"
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_haut",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_haut",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_1_haut",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_haut"
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_haut",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_haut",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_2_haut",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_haut"
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_haut",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_haut",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/herbe_haute_impie_3_haut",
+        "y": 270
+      }
+    ]
+  }
+}

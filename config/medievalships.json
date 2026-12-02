@@ -11,6 +11,10 @@
     "placeAllowedPlayers": [],
     "playerDestinations": true,
     "playerDestinationMaxDistance": 1000.0,
+    "vegetation": {
+      "particles": true,
+      "particleChance": 0.01
+    },
     "necro": {
       "renderDistance": 64.0,
       "detailDistance": 24.0,

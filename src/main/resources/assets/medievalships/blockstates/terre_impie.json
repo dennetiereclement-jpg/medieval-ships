@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "medievalships:block/vegetation/terre_impie"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_impie_miroir"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_impie",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_impie_miroir",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_impie",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_impie_miroir",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_impie",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_impie_miroir",
+        "y": 270
+      }
+    ]
+  }
+}

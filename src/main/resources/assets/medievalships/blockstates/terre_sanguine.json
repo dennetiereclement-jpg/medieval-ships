@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine_miroir"
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine_miroir",
+        "y": 90
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine_miroir",
+        "y": 180
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine",
+        "y": 270
+      },
+      {
+        "model": "medievalships:block/vegetation/terre_sanguine_miroir",
+        "y": 270
+      }
+    ]
+  }
+}

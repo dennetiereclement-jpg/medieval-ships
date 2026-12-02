@@ -88,6 +88,10 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				// the necromantic liquids (1.36.0): a source and its flow kept across the restart
 				FluidGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
 			}
+			if (ONLY.isEmpty() || ONLY.equals("vegetation")) {
+				// the necromantic vegetation (1.37.0): the forty-four blocks kept across the restart
+				VegetationGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
+			}
 			save = sp.getWorldSave();
 		} catch (Throwable t) {
 			fail("solo: exception: " + t);
@@ -119,6 +123,9 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				}
 				if (ONLY.isEmpty() || ONLY.equals("liquides")) {
 					FluidGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
+				}
+				if (ONLY.isEmpty() || ONLY.equals("vegetation")) {
+					VegetationGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
 				}
 			} catch (Throwable t) {
 				fail("solo-redemarrage: exception: " + t);
@@ -217,6 +224,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
 			FluidGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
+		if (ONLY.equals("vegetation")) {
+			// the necromantic vegetation alone (1.37.0): -PgametestOnly=vegetation
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			VegetationGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
 		if (ONLY.equals("perf")) {
@@ -439,6 +457,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			JungleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the three necromantic liquids (1.36.0): buckets, flow, cascades, lava and water, effects, fog, screenshots
 			FluidGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the necromantic vegetation (1.37.0): placing on five grounds, no collision, tall grass, darkness, fields by day and at night
+			VegetationGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}
