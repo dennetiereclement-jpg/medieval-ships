@@ -1,0 +1,41 @@
+{
+ "model": "models/entity/bataille_tombe_soldat.bbmodel",
+ "texture": "textures/entity/bataille_d_rouge.png",
+ "decor": null,
+ "extent": [
+  -1.589,
+  0.0,
+  -1.25,
+  1.594,
+  2.501,
+  1.227
+ ],
+ "colliders": [
+  [
+   -1.2,
+   0.0,
+   -0.75,
+   1.1,
+   0.3,
+   0.8
+  ],
+  [
+   -0.8,
+   0.3,
+   -0.5,
+   0.75,
+   0.55,
+   0.5
+  ],
+  [
+   -0.44,
+   0.55,
+   -0.12,
+   -0.2,
+   2.2,
+   0.08
+  ]
+ ],
+ "light": 0,
+ "group": "d"
+}

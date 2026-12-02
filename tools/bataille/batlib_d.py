@@ -96,12 +96,12 @@ FLIP_RE = re.compile(r"^flip_(.+)_f(\d{1,3})$")
 # ---------------------------------------------------------------- palette naturelle (relevee sur bataille.png)
 _PAL = dict(
     wood="8a5e30", wood_l="b47e42", wood_d="4e3418", wood_g="6e5034",
-    pole="7e5a34", pole_l="a87c48", pole_d="44301a",
+    pole="946a3c", pole_l="c08c50", pole_d="523a1e",
     bark="5e4630", bark_l="7e6244", bark_d="33251a",
-    earth="5c3f2a", earth_l="80593a", earth_d="38261a", earth_dd="22170f", clay="946a44",
+    earth="704b32", earth_l="986c45", earth_d="422c1d", earth_dd="2a1b11", clay="ae7f50",
     moss="6f8a2a", moss_l="a0b840", moss_d="3f521a", moss_h="ccdc5c",
     grass="7e9e30", grass_l="b8d050", grass_d="46601c", grass_h="dce87a",
-    stone="8c8c88", stone_l="b6b6b0", stone_d="5c5c5a", mortar="3e3e3c",
+    stone="7e7e7a", stone_l="a8a8a2", stone_d="545452", mortar="383836",
     blade="a2a6ae", blade_l="d4d7dc", blade_d="6e7279", blade_e="eceef2",
     steel="55585f", steel_l="80848c", steel_d="34363c", steel_h="b4b8be",
     band="a4a8b0", band_l="d0d3d8", band_d="6c7078",
@@ -109,7 +109,7 @@ _PAL = dict(
     leather="6a3a22", leather_l="925434", leather_d="3c1e10",
     iron="3c3c40", iron_l="5e5e66", iron_d="1e1e22", rust="7a4626", rust_l="a05e30",
     rope="b8955a", rope_l="dcc08a", rope_d="7a5c32",
-    char="2a2420", char_l="4c4038", char_m="38302a", char_h="5e5046",
+    char="2c2622", char_l="54473e", char_m="3e342e", char_h="66574a",
     burnt="7a4626", burnt_l="a8663a", burnt_d="4a2a16",
     ash="726c66", ash_l="a09a92", ash_d="403c38",
     bone="e2d8c0", bone_l="f4eee0", bone_d="a89878",
@@ -277,9 +277,30 @@ def p_block(sooty=False):
     return paint
 
 
+def _clods(p, base, light, dark, n, rmin=1, rmax=3):
+    """Mottes de terre : taches arrondies de 2 a 6 px, haut-gauche eclaire, bas-droit dans l'ombre."""
+    rng = p.rng
+    for _ in range(n):
+        i, j = rng.randrange(p.w), rng.randrange(p.h)
+        r = rng.randint(rmin, rmax)
+        tone = p.jit(rng.choice((base, light, mix(base, light, 0.5), mix(base, dark, 0.35))), 8)
+        for di in range(-r, r + 1):
+            for dj in range(-r, r + 1):
+                if di * di + dj * dj <= r * r + 1:
+                    c = tone
+                    if di + dj <= -r:
+                        c = mix(tone, light, 0.4)
+                    elif di + dj >= r:
+                        c = mix(tone, dark, 0.45)
+                    p.put((i + di) % p.w, (j + dj) % p.h, p.jit(c, 4))
+
+
 def p_earth_side(p):
-    """Flanc de monticule : mottes de terre en voxels (cellules 3 x 2), racines, cailloux, mousse rare."""
-    p.cells(V["earth"], V["earth_l"], V["earth_dd"], 3, 2, 14, 0.32, 0.42, True)
+    """Flanc de monticule : mottes de terre irregulieres, fentes sombres, racines, cailloux, mousse rare."""
+    for j in range(p.h):
+        for i in range(p.w):
+            p.put(i, j, p.jit(V["earth"] if (i * 7 + j * 3) % 5 else V["earth_d"], 10))
+    _clods(p, V["earth"], V["earth_l"], V["earth_dd"], 150, 1, 3)
     rng = p.rng
     for _ in range(26):
         i, j = rng.randrange(p.w), rng.randrange(p.h)
@@ -296,7 +317,10 @@ def p_earth_side(p):
 
 def p_earth_top(p):
     """Dessus de monticule : terre retournee, mottes claires, brins d'herbe et mousse en taches."""
-    p.cells(V["earth"], V["earth_l"], V["earth_d"], 2, 2, 14, 0.38, 0.3, True)
+    for j in range(p.h):
+        for i in range(p.w):
+            p.put(i, j, p.jit(mix(V["earth"], V["earth_l"], 0.4), 12))
+    _clods(p, mix(V["earth"], V["earth_l"], 0.3), V["clay"], V["earth_d"], 130, 1, 2)
     rng = p.rng
     _specks(p, [V["clay"], V["earth_l"], V["stone"]], 18)
     for _ in range(9):
@@ -1125,7 +1149,7 @@ class Model(fd.Model):
                         c[7] is not b and c[1] == -s and abs(c[2] - f[2]) < 1e-6
                         and min(f[4], c[4]) - max(f[3], c[3]) > 1e-6 and min(f[6], c[6]) - max(f[5], c[5]) > 1e-6
                         for dd in (-1, 0, 1) for c in buckets.get((_fkey(b), k, int(math.floor(f[2] * 64)) + dd), ()))
-                    if self._moves.get(id(b), 0) >= 6:     # jamais de derive cumulee d'une boite
+                    if self._moves.get(id(b), 0) >= 6 or getattr(b, "_rm", 0) >= 10:   # jamais de derive cumulee
                         continue
                     for d in (1.5, -1.5, 2, -2, 3, -3, 4, -4):
                         target = g[2] + d * H
@@ -1161,6 +1185,7 @@ class Model(fd.Model):
                 b = best[6]
                 b.lo, b.hi = best[7], best[8]
                 self._moves[id(b)] = self._moves.get(id(b), 0) + 1
+                b._rm = getattr(b, "_rm", 0) + 1
                 touched.add(id(b))
                 moved += 1
         mine = self.face_list()
@@ -1402,11 +1427,12 @@ def rock(m, bone, name, c, s, rng=None, mat="block", yaw=None):
 
 
 def lash(m, bone, name, c, w, d, n=3, frame=None, mat="rope_h"):
-    """Ligature : n tours de corde de 1 px en saillie autour d'une piece de section w x d (axe y du repere)."""
+    """Ligature : n tours de corde de 1 px jointifs, en saillie alternee autour d'une piece de section w x d (axe y
+    du repere ; aucune fente entre deux tours)."""
     x, y, z = c
     out = []
     for i in range(n):
-        yy = y + (i - (n - 1) / 2) * P * 1.5
+        yy = y + (i - (n - 1) / 2) * P
         g = P * (0.6 + 0.3 * (i % 2))
         out.append(m.box(bone, "%s_%d" % (name, i), x - w / 2 - g, yy - P / 2, z - d / 2 - g, x + w / 2 + g, yy + P / 2,
                          z + d / 2 + g, mat, frame=frame))
@@ -1436,7 +1462,7 @@ def stick(m, bone, name, a, b, w, d=None, roll=0.0, kind="pole", end="end", pare
 
 
 def mound(m, bone, name, blobs, seed, cell=0.25, step=2 * P, rough=0.05, moss=0.22, edge=0.12, clods=14, mosses=8,
-          dips=()):
+          dips=(), side="earth_side", top_mat="earth_top", hmax=None):
     """Monticule de terre ARRONDI et IRREGULIER en colonnes de voxels (cellules cell x cell, hauteurs par pas de
     step) : h(x, z) = max des bosses (cx, cz, rx, rz, h) en dome, bruit, contour dechiquete (jamais carre) ; flancs
     en mottes de terre, dessus de terre retournee ou de mousse ; mottes et plaques de mousse posees de biais sur le
@@ -1457,7 +1483,7 @@ def mound(m, bone, name, blobs, seed, cell=0.25, step=2 * P, rough=0.05, moss=0.
             jag = 1.0 + edge * (math.sin(3 * a + ph[0]) * 0.6 + math.sin(5 * a + ph[1]) * 0.4)
             d = math.hypot((x - cx) / (rx * jag), (z - cz) / (rz * jag))
             if d < 1.0:
-                best = max(best, h * (1 - d ** 2.2) ** 0.55)
+                best = max(best, h * (1 - d ** 2) ** 0.75)
         for (cx, cz, r, dh) in dips:
             d = math.hypot(x - cx, z - cz) / r
             if d < 1:
@@ -1472,12 +1498,14 @@ def mound(m, bone, name, blobs, seed, cell=0.25, step=2 * P, rough=0.05, moss=0.
                 continue
             h += rng.uniform(-rough, rough) * (1.0 if h > step * 1.5 else 0.4)
             q = round(h / step) * step
+            if hmax is not None:
+                q = min(q, hmax)
             if q >= step - 1e-9:
                 H[(i, j)] = q
     for (i, j), q in sorted(H.items()):
         x0, z0 = xs0 + i * cell, zs0 + j * cell
-        topm = "moss" if rng.random() < moss else "earth_top"
-        m.box(bone, "%s_%d_%d" % (name, i, j), x0, 0.0, z0, x0 + cell, q, z0 + cell, {"all": "earth_side", "+y": topm})
+        topm = "moss" if rng.random() < moss else top_mat
+        m.box(bone, "%s_%d_%d" % (name, i, j), x0, 0.0, z0, x0 + cell, q, z0 + cell, {"all": side, "+y": topm})
 
     def top(x, z):
         i, j = int(math.floor((x - xs0) / cell)), int(math.floor((z - zs0) / cell))
@@ -1500,7 +1528,7 @@ def mound(m, bone, name, blobs, seed, cell=0.25, step=2 * P, rough=0.05, moss=0.
     return top
 
 
-def sword(m, bone, name, base, yaw=0.0, tilt=(0.0, 0.0), blade=0.95, bury=0.1):
+def sword(m, bone, name, base, yaw=0.0, tilt=(0.0, 0.0), blade=0.95, bury=0.1, heap=True):
     """Epee plantee : lame d'acier a deux pans (gauche clair, droit sombre) qui entre dans le sol en base, garde de
     laiton a quillons evases et langue, fusee de cuir, pommeau dore a huit pans et cabochon. Repere tourne
     (tilt = (x, z) degres, puis yaw). Rend le repere et la hauteur du pommeau."""
@@ -1517,10 +1545,11 @@ def sword(m, bone, name, base, yaw=0.0, tilt=(0.0, 0.0), blade=0.95, bury=0.1):
       {"+z": "blade", "-z": "blade", "+x": "blade_edge", "-x": "blade_edge", "+y": "gold", "-y": None})
     B("langue", -0.05, 0.05, L - 0.07, L + 0.03, -0.06, 0.06, "gold")
     B("garde", -0.1, 0.1, L, L + 0.105, -0.065, 0.065, "gold")
-    B("quillons", -0.2, 0.2, L + 0.02, L + 0.085, -0.045, 0.045, "gold")
     for s in (-1, 1):
-        B("quillon_bout_%d" % (s > 0), min(s * 0.185, s * 0.255), max(s * 0.185, s * 0.255), L - 0.01, L + 0.115,
-          -0.055, 0.055, "gold")
+        B("quillon_%d" % (s > 0), min(s * 0.1, s * 0.2), max(s * 0.1, s * 0.2), L, L + 0.105, -0.045, 0.045,
+          "gold")
+        B("quillon_bout_%d" % (s > 0), min(s * 0.185, s * 0.255), max(s * 0.185, s * 0.255), L - 0.02, L + 0.125,
+          -0.065, 0.065, "gold")
     B("fusee", -0.042, 0.042, L + 0.1, L + 0.33, -0.042, 0.042, {"all": "grip", "+y": None, "-y": None})
     B("fusee_bague", -0.05, 0.05, L + 0.33, L + 0.375, -0.05, 0.05, "gold")
     pc = np.array([bx, L + 0.45, bz])
@@ -1529,6 +1558,11 @@ def sword(m, bone, name, base, yaw=0.0, tilt=(0.0, 0.0), blade=0.95, bury=0.1):
     f2 = Frame(pc, _rz(45.0), fr)
     m.box(bone, "%s_pommeau_pans" % name, bx - 0.068, pc[1] - 0.068, bz - 0.032, bx + 0.068, pc[1] + 0.068, bz + 0.032,
           "gold", frame=f2)
+    if heap:                              # terre tassee au pied de la lame (aucune fente entre lame et sol)
+        m.box(bone, "%s_motte" % name, bx - 0.21, by - 0.03, bz - 0.16, bx + 0.2, by + 0.07, bz + 0.17,
+              {"all": "earth_side", "+y": "earth_top"}, ground=False)
+        m.box(bone, "%s_motte_haut" % name, bx - 0.13, by + 0.06, bz - 0.1, bx + 0.12, by + 0.13, bz + 0.11,
+              {"all": "earth_side", "+y": "earth_top", "-y": None}, ground=False)
     return fr, fr.apply(pc)
 
 
@@ -1666,16 +1700,17 @@ def arrow(m, bone, name, base, yaw=0.0, lean=20.0, L=0.75):
     R = _ry(yaw) @ _rz(lean)
     fr = Frame(base, R)
     bx, by, bz = base
-    s = 0.024
-    m.box(bone, "%s_hampe" % name, bx - s, by - 0.05, bz - s, bx + s, by + L, bz + s,
-          {"all": "pole_v", "-y": None, "+y": "end"}, frame=fr)
+    s = 0.027
+    hampe = m.box(bone, "%s_hampe" % name, bx - s, by + 0.004, bz - s, bx + s, by + L, bz + s,
+                  {"all": "pole_v", "-y": None, "+y": "end"}, frame=fr)
     for k, a in enumerate((0.0, 90.0)):
-        m.sprite(bone, "%s_plume_%d" % (name, k), (bx, by + L - 0.1, bz), 0.1, 0.17, _ry(a + 45), "cut_fletch",
+        m.sprite(bone, "%s_plume_%d" % (name, k), (bx, by + L - 0.12, bz), 0.13, 0.21, _ry(a + 45), "cut_fletch",
                  frame=fr, flip=bool(k))
+    lift([hampe], fr, 0.004)
     return fr
 
 
-def wood_cross(m, bone, name, base, H=1.05, arm=0.62, yaw=0.0, tilt=(0.0, 0.0), w=0.15, d=0.12):
+def wood_cross(m, bone, name, base, H=1.05, arm=0.62, yaw=0.0, tilt=(0.0, 0.0), w=0.15, d=0.12, heap=False):
     """Croix de bois plantee : montant (fil vertical), deux bras (fil horizontal) accoles, clou au croisement."""
     R = _ry(yaw) @ _rz(tilt[1]) @ _rx(tilt[0])
     fr = Frame(base, R)
@@ -1689,36 +1724,63 @@ def wood_cross(m, bone, name, base, H=1.05, arm=0.62, yaw=0.0, tilt=(0.0, 0.0), 
               {"all": "wood_h", "+x": "end", "-x": "end"}, frame=fr)
     m.box(bone, "%s_clou" % name, bx - 0.025, ya + w / 2 - 0.025, bz + d / 2, bx + 0.025, ya + w / 2 + 0.025,
           bz + d / 2 + 0.03, "gold", frame=fr)
+    if heap:                              # terre tassee au pied du montant
+        m.box(bone, "%s_motte" % name, bx - 0.2, by - 0.03, bz - 0.17, bx + 0.21, by + 0.07, bz + 0.16,
+              {"all": "earth_side", "+y": "earth_top"}, ground=False)
+        m.box(bone, "%s_motte_haut" % name, bx - 0.13, by + 0.06, bz - 0.11, bx + 0.12, by + 0.13, bz + 0.1,
+              {"all": "earth_side", "+y": "earth_top", "-y": None}, ground=False)
     return fr
 
 
-def flames(m, name, c, rng, frames=3, r=(0.3, 0.25), h=0.8, n=6, w=(0.13, 0.24), parent=None):
-    """Flammes animees en images successives : os flip_<name>_f0..f<frames-1> (5 i/s), chacun avec n langues de
-    flamme en cubes glow empiles (coeur blanc-jaune, corps orange, pointe rouge), hauteurs et pointes differentes
-    d'une image a l'autre. c = centre de la base."""
+def flames(m, name, c, rng, frames=3, r=(0.3, 0.25), h=0.8, n=6, w=(0.13, 0.24), core=(0.42, 0.3), parent=None,
+           ceil=None):
+    """Flammes animees en images successives : os flip_<name>_f0..f<frames-1> (5 i/s). Chaque image : un coeur
+    (bloc glow blanc-jaune sur toute la base) et n langues de flamme en gradins CENTRES (coeur jaune, corps orange,
+    pointe rouge ; chaque gradin plus etroit que celui du dessous : aucun surplomb, donc aucune poche fermee entre
+    deux langues), la plus haute au centre ; positions et hauteurs changent d'une image a l'autre. c = centre de la
+    base."""
     cx, cy, cz = c
-    base = [(rng.uniform(-r[0], r[0]), rng.uniform(-r[1], r[1]), rng.uniform(*w)) for _ in range(n)]
-    base.sort(key=lambda t: math.hypot(t[0] / r[0], t[1] / r[1]))
     out = []
     for k in range(frames):
         bn = m.bone("flip_%s_f%d" % (name, k), parent)
         out.append(bn)
-        for i, (dx, dz, ww) in enumerate(base):
-            centre = 1.0 - 0.55 * math.hypot(dx / r[0], dz / r[1])
-            hh = h * max(0.25, centre) * rng.uniform(0.7, 1.15)
-            x0, z0 = cx + dx + rng.uniform(-0.02, 0.02), cz + dz + rng.uniform(-0.02, 0.02)
-            y = cy
-            segs = (("glow_flame", ww, 0.4), ("glow_flame_o", ww * 0.72, 0.35), ("glow_flame_r", ww * 0.42, 0.25))
-            sx, sz = 0.0, 0.0
+        ch = max(rng.uniform(0.22, 0.27), 0.07 + 0.0215 * n)
+        cw, cd = core[0] * rng.uniform(0.92, 1.05), core[1] * rng.uniform(0.92, 1.05)
+        m.box(bn, "glow_%s_%d_coeur" % (name, k), cx - cw / 2, cy, cz - cd / 2, cx + cw / 2, cy + ch, cz + cd / 2,
+              "glow_flame", ground=False)
+        used = [cy, cy + ch]
+
+        def free(v, step=0.011):
+            while any(abs(v - u) < 0.021 for u in used):
+                v += step
+            used.append(v)
+            return v
+        tongues = []
+        for i in range(n):
+            a = rng.uniform(0, 6.283)
+            rr = 0.0 if i == 0 else rng.uniform(0.35, 1.0)
+            tongues.append((cx + r[0] * rr * math.cos(a), cz + r[1] * rr * math.sin(a), rr))
+        for i, (x0, z0, rr) in enumerate(tongues):
+            hh = h * (1.0 - 0.5 * rr) * rng.uniform(0.75, 1.1)
+            if ceil is not None:
+                hh = min(hh, ceil - cy)
+            ww = rng.uniform(*w) * (1.0 - 0.25 * rr)
+            # le pied de la langue reste sur le coeur (aucun surplomb, donc aucune poche dessous)
+            mx, mz = max(0.0, cw / 2 - ww * 0.62), max(0.0, cd / 2 - ww * 0.62)
+            x0 = min(max(x0, cx - mx), cx + mx)
+            z0 = min(max(z0, cz - mz), cz + mz)
+            y = cy + ch - 0.025 - 0.0215 * i            # pieds a des niveaux distincts, tous dans le coeur
+            used.append(y)
+            # chaque langue dans son repere (tournee sur y d'un angle propre) : ses gradins se cachent entre eux,
+            # aucune face laterale parallele a celles des autres langues (le resolveur ne les deforme pas)
+            fr = Frame((x0, y, z0), _ry(7.0 + 29.0 * i + 13.0 * k))
+            segs = (("glow_flame", ww, 0.42), ("glow_flame_o", ww * 0.7, 0.34), ("glow_flame_r", ww * 0.4, 0.24))
             for j, (mat, sw, frac) in enumerate(segs):
-                seg_h = hh * frac
-                if seg_h < 0.05:
-                    continue
-                if j:
-                    sx += rng.uniform(-0.03, 0.03)
-                    sz += rng.uniform(-0.03, 0.03)
-                m.box(bn, "glow_%s_%d_%d_%d" % (name, k, i, j), x0 + sx - sw / 2, y, z0 + sz - sw * 0.45,
-                      x0 + sx + sw / 2, y + seg_h + (0.01 if j < 2 else 0), z0 + sz + sw * 0.45, mat, ground=False)
+                seg_h = max(0.05, (hh - ch) * frac)
+                ext = 0.022 if j < 2 else 0.0
+                seg_h = free(y + seg_h + ext) - y - ext
+                m.box(bn, "glow_%s_%d_%d_%d" % (name, k, i, j), x0 - sw / 2, y, z0 - sw * 0.45, x0 + sw / 2,
+                      y + seg_h + ext, z0 + sw * 0.45, mat, frame=fr, ground=False)
                 y += seg_h
     return out
 
@@ -1736,11 +1798,18 @@ def flicker_flame(m, bone_name, c, h=0.3, w=0.12, rng=None):
 
 
 def embers(m, bone, name, pts, rng, s=(0.05, 0.1)):
-    """Braises (cubes glow_ember dans bone, os pulse_) aux points (x, y, z)."""
+    """Braises (cubes glow_ember dans bone, os pulse_) aux points (x, y, z) ; une braise qui en chevaucherait une
+    autre est omise (jamais de faces coplanaires entre braises)."""
+    rects = []
     for i, (x, y, z) in enumerate(pts):
         a = rng.uniform(*s)
         b = rng.uniform(*s)
-        m.box(bone, "glow_%s_%d" % (name, i), x - a / 2, y, z - b / 2, x + a / 2, y + rng.uniform(0.03, 0.06),
+        if any(x - a / 2 < r_[1] + 0.01 and r_[0] - 0.01 < x + a / 2 and z - b / 2 < r_[3] + 0.01 and
+               r_[2] - 0.01 < z + b / 2 for r_ in rects):
+            continue
+        rects.append((x - a / 2, x + a / 2, z - b / 2, z + b / 2))
+        y = y + 0.022 * (i % 3)
+        m.box(bone, "glow_%s_%d" % (name, i), x - a / 2, y, z - b / 2, x + a / 2, y + 0.05 + 0.023 * ((i + 1) % 3),
               z + b / 2, "glow_ember", ground=False)
 
 
@@ -1788,7 +1857,7 @@ def bake(m, sources, threshold=0.06, verbose=True):
     zx, zy = ZONES[m.name]
     cands = []
     for b in m.boxes:
-        if b.frame is not None or b.plane is not None or b.name.startswith(("glow", "cut_")) or b.anim or \
+        if b.plane is not None or b.name.startswith(("glow", "cut_")) or b.anim or \
                 "detail" in [x.name for x in _chain(b.bone)]:
             continue
         for key in KEYS:
@@ -1804,6 +1873,9 @@ def bake(m, sources, threshold=0.06, verbose=True):
             k, s = fd._axis(key)
             n = np.zeros(3)
             n[k] = s
+            if b.frame is not None:              # boite tournee : points et normale dans le monde
+                pts = np.array([b.frame.apply(q) for q in pts])
+                n = b.frame.Rw() @ n
             fm = float(_light(pts, n, sources).max())
             if fm >= threshold:
                 cands.append((fm, b, key, W, H, wu, hv))
@@ -1839,10 +1911,14 @@ def bake(m, sources, threshold=0.06, verbose=True):
         k, s = fd._axis(key)
         n = np.zeros(3)
         n[k] = s
-        f = _light(pts, n, sources)[:, None] ** 0.8
+        if b.frame is not None:
+            n = b.frame.Rw() @ n
+            f = _light(np.array([b.frame.apply(q) for q in pts]), n, sources)[:, None] ** 0.8
+        else:
+            f = _light(pts, n, sources)[:, None] ** 0.8
         for c in COLORS:                       # meme reflet dans les 6 atlas (sur la couleur de chacun)
             base = A.bases[c][Vv + tv, U + tu, :3].astype(float)
-            col = base * (1 - 0.35 * f) + glowc * (0.7 * f)
+            col = base * (1 + f * np.array([0.85, 0.5, 0.2])) + glowc * (0.22 * f)
             arr = A.arrs[c]
             arr[py:py + H, px:px + W, :3] = np.clip(col, 0, 255).reshape(H, W, 3).astype(np.uint8)
             arr[py:py + H, px:px + W, 3] = 255
@@ -1969,10 +2045,20 @@ def _cubes_rec(g, elements):
     return out
 
 
-def hole_spots(model, tex):
+def hole_spots(model, tex, all_frames=True):
     """Trous parasites (methode de forge_audit.holes) : [(vue, aire, u, v)] ; faces pleines seulement (ni cut_*,
-    ni detail)."""
-    faces = [f for f in faces_shown(model) if not DA.is_cut(f["el"]) and "detail" not in f["chain"]]
+    ni detail) ; dans chaque image des familles flip_* (all_frames) ou l'image 0."""
+    out = []
+    sets = frame_sets(model) if all_frames else [None]
+    for frames in sets:
+        for spot in _hole_spots(model, tex, frames):
+            if spot not in out:
+                out.append(spot)
+    return out
+
+
+def _hole_spots(model, tex, frames=None):
+    faces = [f for f in faces_shown(model, frames) if not DA.is_cut(f["el"]) and "detail" not in f["chain"]]
     out = []
     ppb = FA.PPB
     k = max(1, int(round(ppb / 32)))
@@ -2134,7 +2220,8 @@ def fix_holes(m, passes=12, verbose=True):
                     near.add(f["el"])
             boxes = [bx for nm in near for bx in byname.get(nm, ())]
             common = sorted([bx for bx in boxes if bx.plane is None and bx.cover and grown.get(id(bx), 0) < 2
-                             and bx.prop is None and bx.frame is None and float(np.min(bx.hi - bx.lo)) >= 2.5 * P],
+                             and bx.prop is None and bx.frame is None and not bx.anim
+                             and float(np.min(bx.hi - bx.lo)) >= 2.5 * P],
                             key=lambda bx: float(np.prod(bx.hi - bx.lo)))
             for bx in common[:3]:
                 grow.add(id(bx))

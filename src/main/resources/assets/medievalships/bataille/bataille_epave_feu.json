@@ -1,0 +1,41 @@
+{
+ "model": "models/entity/bataille_epave_feu.bbmodel",
+ "texture": "textures/entity/bataille_d_rouge.png",
+ "decor": null,
+ "extent": [
+  -2.666,
+  0.0,
+  -1.4,
+  2.482,
+  1.705,
+  1.6
+ ],
+ "colliders": [
+  [
+   -1.75,
+   0.0,
+   -1.05,
+   1.95,
+   0.3,
+   1.05
+  ],
+  [
+   0.2,
+   0.3,
+   -0.6,
+   1.5,
+   0.95,
+   0.4
+  ],
+  [
+   -1.65,
+   0.0,
+   -0.85,
+   -0.7,
+   0.75,
+   0.5
+  ]
+ ],
+ "light": 13,
+ "group": "d"
+}
