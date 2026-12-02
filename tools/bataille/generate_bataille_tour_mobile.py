@@ -372,11 +372,11 @@ def build(seed=0, lad=0.0, ms=0.36, wdx=0.0, lz=0.0):
         z0, z1 = sorted((sz * 1.42, sz * 1.86))
         m.collide((x0, YC, z0, x1, YD - 0.12, z1))                  # poteaux d'angle
     m.collide((-1.9, YD - 0.12, -1.9, 1.9, YD, 1.9))                # premier plancher
-    m.collide((-1.9, YD, 1.5, 1.9, YD + 1.3, 1.9))                  # parapet avant
-    m.collide((-1.9, YD, -1.9, -1.5, YD + 1.3, 1.5))                # parapet gauche
-    m.collide((1.5, YD, -1.9, 1.9, YD + 1.3, 0.62))                 # parapet droit (breche z 0.62 -> 1.38)
-    m.collide((1.5, YD, 1.38, 1.9, YD + 1.3, 1.5))
-    m.collide((-1.9, YD, -1.9, 1.9, YD + 1.3, -1.5))                # parapet arriere
+    m.collide((-1.9, YD, 1.5, 1.9, YD + 0.55, 1.9))                  # parapet avant
+    m.collide((-1.9, YD, -1.9, -1.5, YD + 0.55, 1.5))                # parapet gauche
+    m.collide((1.5, YD, -1.9, 1.9, YD + 0.55, 0.62))                 # parapet droit (breche z 0.62 -> 1.38)
+    m.collide((1.5, YD, 1.38, 1.9, YD + 0.55, 1.5))
+    m.collide((-1.9, YD, -1.9, 1.9, YD + 0.55, -1.5))                # parapet arriere
     m.collide((-BX - 0.16, YD, BZ0 - 0.16, BX + 0.16, YP, BZ1 + 0.16))   # etage haut (bloc plein)
     m.collide((-ox, YB, BZ0 - 0.3, ox, YP, ZH))                     # ceinture haute, plateforme
     m.ladder((1.9, 0.0, 0.62 + min(0.0, lz), 2.62, YD + 0.2, 1.38 + max(0.0, lz)))
