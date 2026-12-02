@@ -3,7 +3,7 @@
 Une rangee de cinq croix de poutres equarries en bois chaud, chaque poutre taillee en pointe blanchie (gradins de bois
 taille a vif, bout presque blanc) en haut et sciee net en bas (bout clair) ; les deux poutres d'une croix decalees en
 profondeur et liees au croisement par une ligature de corde sombre et une ferrure ; les croix alternent un peu en
-profondeur et en orientation, si bien que les pointes des croix voisines se croisent comme sur la planche. Plaques de mousse jaune-vert, cailloux, touffes d'herbe.
+profondeur et en orientation (pointes des croix voisines proches, sans se toucher). Plaques de mousse jaune-vert, cailloux, touffes d'herbe.
 ~6 x 2 x 2 blocs. Colliders : chaque croix. Pas d'os anime.
     python3 tools/bataille/generate_bataille_obstacles_siege.py
 """
@@ -20,11 +20,11 @@ NAME = "bataille_obstacles_siege"
 W = 0.28                      # section des poutres
 OFF = 0.08                    # demi-decalage en profondeur des deux poutres d'une croix
 # croix : (x, z, rotation, hauteur du croisement, (angle, longueur) poutre A vers la droite, poutre B vers la gauche)
-CROSSES = ((-2.32, 0.14, 9.0, 0.98, (40.0, 2.42), (38.0, 2.32)),
-           (-1.16, -0.16, -8.0, 1.02, (37.0, 2.36), (41.0, 2.46)),
-           (0.0, 0.12, 7.0, 0.96, (41.0, 2.4), (39.0, 2.4)),
-           (1.16, -0.14, -10.0, 1.0, (38.0, 2.3), (40.0, 2.44)),
-           (2.32, 0.15, 8.0, 0.97, (39.0, 2.44), (37.0, 2.36)))
+CROSSES = ((-2.46, 0.04, 4.0, 0.98, (28.0, 2.22), (27.5, 2.16)),
+           (-1.23, -0.04, -3.0, 1.02, (27.0, 2.18), (29.0, 2.24)),
+           (0.0, 0.03, 3.5, 0.96, (29.0, 2.2), (28.0, 2.18)),
+           (1.23, -0.04, -4.0, 1.0, (27.5, 2.14), (28.5, 2.24)),
+           (2.46, 0.04, 3.0, 0.97, (28.0, 2.22), (27.5, 2.16)))
 
 
 def xbeam(m, bone, name, C, yawX, sign, ang, L, zoff, rng):

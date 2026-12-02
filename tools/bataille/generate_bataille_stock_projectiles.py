@@ -50,7 +50,7 @@ def build(seed=0, ax=0.0, bz=0.0):
     m.collide((-1.86, 0.0, -1.0, -0.86, 1.8, -0.08))
     a = np.array([-2.2, 0.0, -0.52])
     b = np.array([-1.83 + ax, 1.3, -0.56])
-    bk.rbeam(m, r, "maillet_manche", a + (b - a) * 0.0 + np.array([0, 0.03, 0]), b, 0.07, wood="plank_v")
+    bk.rbeam(m, r, "maillet_manche", a + np.array([0, 0.03, 0]), b, 0.07, wood="plank_v")
     fm = bk.Frame(m, b, bk.axis_frame(b - a))
     fm.box(r, "maillet_tete", (-0.13, -0.02, -0.09), (0.13, 0.17, 0.09), {"all": "plank_h", "+x": "wood_end", "-x": "wood_end"})
     fm.box(r, "maillet_frette", (-0.135 + 0.03, 0.035, -0.095), (0.135 - 0.03, 0.115, 0.095), "band")
@@ -96,7 +96,7 @@ def build(seed=0, ax=0.0, bz=0.0):
     bk.crate(m, r, "caisse_fleches", (0.56, 0.0, -1.18), (1.36, 1.28, -0.4), lid=False)
     m.collide((0.56, 0.0, -1.18, 1.36, 1.28, -0.4))
     for k, (bx, bz_, tx, tz, L) in enumerate(((0.76, -0.86, 0.62, -0.92, 1.66), (0.98, -0.7, 1.1, -0.62, 1.52),
-                                             (1.18, -0.96, 1.44, -1.1, 1.18))):
+                                             (1.2, -0.98, 1.1, -1.24, 1.22))):
         base = np.array([bx, 0.95, bz_])
         tipp = np.array([tx, 0.95 + L, tz])
         bk.bolt(m, r, "fleche_dressee_%d" % k, base, tipp, th=0.075, head=0.4, hw=0.2, fl=0.3, fw=0.18, roll=20 * k)
@@ -107,7 +107,7 @@ def build(seed=0, ax=0.0, bz=0.0):
         bk.rbeam(m, r, "ratelier_jambe_av_%d" % k, (x, 0.004 + 0.04, 0.92), (x, yt + 0.12, zt - 0.03), 0.09, wood="plank_v")
         bk.rbeam(m, r, "ratelier_jambe_ar_%d" % k, (x + 0.03, 0.004 + 0.04, -0.3), (x + 0.03, yt + 0.1, zt + 0.05), 0.09,
                  wood="plank_v")
-    bk.beam(m, r, "ratelier_barre_haute", xa - 0.14, yt - 0.045, zt - 0.05, xb + 0.14, yt + 0.045, zt + 0.05, wood="plank")
+    bk.beam(m, r, "ratelier_barre_haute", xa - 0.14, yt - 0.045, zt - 0.05, xb + 0.2, yt + 0.045, zt + 0.05, wood="plank")
     m.collide((xa - 0.14, 0.0, -0.3, xb + 0.14, yt + 0.5, 1.0))
     d = np.array([0.5, 1.0, -0.3])
     d /= np.linalg.norm(d)
@@ -125,8 +125,8 @@ def build(seed=0, ax=0.0, bz=0.0):
     p0 = np.array([0.0, yt, zt + 0.05 + 0.045]) - d * ((yt - 0.035) / d[1])
     p1 = np.array([0.0, yt, zt + 0.05 + 0.045])
     Lp = float(np.dot(p1 - p0, e2)) + 0.02
-    cy = (p0 + p1) / 2 - nrm * (0.0375 + 0.03)
-    x0p, x1p = xa - 0.36, xb
+    cy = (p0 + p1) / 2 - nrm * (0.0375 + 0.03) + np.array([0.0, 0.004, 0.0])
+    x0p, x1p = xa - 0.36, xb + 0.12
     cy[0] = (x0p + x1p) / 2
     m.rbox(r, "ratelier_planches", cy, (x1p - x0p, Lp, 0.06), {"all": "plank_h", "+x": "wood_end", "-x": "wood_end"},
            np.column_stack([e1, e2, nrm]))

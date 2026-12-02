@@ -767,7 +767,7 @@ def p_flag(p, V):
         if rng.random() < 0.35:
             for d in range(1, rng.randint(2, 4)):
                 p.put(right[j] + d, j, p.jit(V["cloth_d"], 4))
-    _swords(p, V, 21, 20, 9.5, th=2)
+    _swords(p, V, 22, 21, 11.5, th=2)
     _holes(p, V, rng, 2, 40, 58, 6, h - 10, big=1)
     _holes(p, V, rng, 2, 30, 50, h - 14, h - 5, big=0)
     # dechirures franches : fentes qui remontent du bas
@@ -1636,6 +1636,8 @@ NOGROW = ("rope", "iron", "steel", "gold", "tip", "tipg", "split", "band", "blad
 
 def _nogrow(b):
     """Cordes, ferrures, pointes, echardes : jamais grossis par fix_holes (ils perdraient leur finesse)."""
+    if getattr(b, "nogrow", False):
+        return True
     if getattr(b, "grow_ok", False):
         return False
     return any(f is not None and f[1] != "@" and f[0] in NOGROW for f in b.faces.values())
@@ -2223,7 +2225,7 @@ def bolt(m, bone, name, a, b, th=0.075, head=0.34, hw=0.17, fl=0.36, fw=0.2, rol
     f = Frame(m, a, R)
     ys = L - head
     f.box(bone, name, (-th / 2, 0.0, -th / 2), (th / 2, ys + 0.03, th / 2),
-          {"all": "plank_v", "+y": "wood_end", "-y": "wood_end"})
+                  {"all": "plank_v", "+y": "wood_end", "-y": "wood_end"})
     dh = max(th / 2 + 0.0165, 0.05)
     f.box(bone, name + "_douille", (-dh, ys - 0.08, -dh), (dh, ys + 0.012, dh), {"all": "iron"})
     steps = ((1.0, 0.36), (0.64, 0.32), (0.28, 0.32))   # (largeur, longueur) : epaules, flancs, pointe ; fer plat
@@ -2235,7 +2237,7 @@ def bolt(m, bone, name, a, b, th=0.075, head=0.34, hw=0.17, fl=0.36, fw=0.2, rol
               {"all": "steel", "-y": None})
         yy += hl
     if nock:
-        f.box(bone, name + "_talon", (-th / 2 - P / 2, 0.0, -th / 2 - P / 2), (th / 2 + P / 2, 0.06, th / 2 + P / 2), "iron")
+        f.box(bone, name + "_talon", (-th / 2 - P / 2, 0.014, -th / 2 - P / 2), (th / 2 + P / 2, 0.07, th / 2 + P / 2), "iron")
     for k, rl in enumerate((45.0, 135.0)):
         m.plane(bone, "%s_plume_%d" % (name, k), f.pt((0, 0.09 + fl / 2, 0)), (fw, fl), "cut_fletch", R @ _ry(rl))
     return f, L

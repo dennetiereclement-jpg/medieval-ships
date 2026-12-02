@@ -1,0 +1,34 @@
+{
+ "model": "models/entity/bataille_drapeau_victoire.bbmodel",
+ "texture": "textures/entity/bataille_k_rouge.png",
+ "decor": null,
+ "extent": [
+  -2.073,
+  0.0,
+  -1.131,
+  2.472,
+  4.812,
+  1.128
+ ],
+ "colliders": [
+  [
+   -1.38,
+   0.0,
+   -0.6,
+   0.47,
+   0.55,
+   0.64
+  ],
+  [
+   -0.274,
+   0.0,
+   -0.1,
+   -0.034,
+   4.32,
+   0.14
+  ]
+ ],
+ "light": 0,
+ "group": "k",
+ "variant": "rouge"
+}

@@ -27,20 +27,20 @@ BASE = (-0.38, 0.02)            # pied de la hampe (x, z)
 LEAN = 6.0                      # inclinaison de la hampe vers +x (degres)
 POLE_L = 4.32
 PW = 0.16                       # section de la hampe
-FLAG_W, FLAG_H = 2.2, 1.46
+FLAG_W, FLAG_H = 2.36, 1.6
 
 
 def rock_specs(rng):
     """Tas de pierres : noyau de gros blocs autour du pied de la hampe, couronne moyenne, eboulis en ellipse."""
     out = []
     bx, bz = BASE
-    core = ((-0.42, 0.12, 0.56, 0.5, 0.5), (0.3, 0.1, 0.5, 0.42, 0.46), (0.02, -0.42, 0.6, 0.46, 0.44),
-            (-0.05, 0.46, 0.5, 0.34, 0.4), (0.42, -0.3, 0.4, 0.36, 0.38), (-0.48, -0.36, 0.44, 0.38, 0.4))
+    core = ((-0.42, 0.12, 0.6, 0.62, 0.52), (0.3, 0.1, 0.54, 0.52, 0.48), (0.02, -0.42, 0.62, 0.56, 0.46),
+            (-0.05, 0.46, 0.52, 0.4, 0.42), (0.42, -0.3, 0.44, 0.44, 0.4), (-0.48, -0.36, 0.46, 0.46, 0.42))
     for k, (dx, dz, s, h, d) in enumerate(core):
         out.append((bx + dx, bz + dz, s, h, d, rng.uniform(-25, 25), 0.0, "block_moss" if k % 3 == 0 else "block"))
     # deux blocs poses sur le noyau
-    out.append((bx - 0.25, bz + 0.18, 0.4, 0.26, 0.34, 18.0, 0.44, "block"))
-    out.append((bx + 0.26, bz - 0.12, 0.34, 0.24, 0.3, -22.0, 0.38, "block_moss"))
+    out.append((bx - 0.25, bz + 0.18, 0.44, 0.3, 0.36, 18.0, 0.54, "block"))
+    out.append((bx + 0.26, bz - 0.12, 0.38, 0.28, 0.32, -22.0, 0.46, "block_moss"))
     # couronne moyenne
     for k in range(10):
         a = 2 * math.pi * k / 10 + rng.uniform(-0.2, 0.2)
@@ -68,17 +68,17 @@ def build(seed=0, sx=0.0, sl=0.0):
     rng = random.Random(19 + seed)
     # ---- tas de pierres sur un noyau de terre en gradins (cache sous les pierres : entre elles on voit de la terre,
     # jamais le vide)
-    for k, (sx_, h, sz) in enumerate(((1.9, 0.12, 1.0), (1.3, 0.27, 0.78), (0.8, 0.41, 0.54))):
+    for k, (sx_, h, sz) in enumerate(((1.9, 0.12, 1.0), (1.3, 0.32, 0.78), (0.8, 0.5, 0.54))):
         cx = BASE[0] + 0.08
         m.box(r, "noyau_%d" % k, cx - sx_ / 2, 0.0, BASE[1] - sz / 2, cx + sx_ / 2, h, BASE[1] + sz / 2,
-              {"all": "soil", "+y": "moss" if k == 0 else "soil"})
+              {"all": "soil", "+y": "moss"})
     for k, (x, z, s, h, d, yaw, y, mat) in enumerate(rock_specs(rng)):
         faces = {"all": mat, "-y": None if y <= 1e-6 else mat}
         m.rbox(r, "pierre_%d" % k, (x, y + h / 2 + 0.002, z), (s, h, d), faces, bk._ry(yaw))
     m.collide((BASE[0] - 1.0, 0.0, BASE[1] - 0.62, BASE[0] + 0.85, 0.55, BASE[1] + 0.62))
     # ---- hampe penchee, fleuron dore, bagues
     R = bk._rz(-(LEAN + sl))
-    f = bk.Frame(m, (BASE[0] + sx, 0.004, BASE[1]), R)
+    f = bk.Frame(m, (BASE[0] + sx, 0.016, BASE[1]), R)
     f.box(r, "hampe", (-PW / 2, 0.0, -PW / 2), (PW / 2, POLE_L, PW / 2), bk.wood_mat("wood", "y"))
     f.box(r, "fleuron_bague", (-PW / 2 - 0.035, POLE_L - 0.02, -PW / 2 - 0.035), (PW / 2 + 0.035, POLE_L + 0.07, PW / 2 + 0.035),
           "gold")
@@ -113,7 +113,7 @@ def build(seed=0, sx=0.0, sl=0.0):
     return m
 
 
-VARIANTS = [dict()] + [dict(seed=k) for k in range(1, 30)] + [dict(seed=k, sx=0.02, sl=0.5) for k in range(10)]
+VARIANTS = [dict()] + [dict(seed=k) for k in range(1, 70)] + [dict(seed=k, sx=0.02, sl=0.5) for k in range(20)]
 
 
 def main():
