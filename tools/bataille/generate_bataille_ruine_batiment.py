@@ -26,7 +26,7 @@ def build():
     m = bc.Model(NAME)
     r, d = m.root, m.detail
     rng = random.Random(8)
-    H = (0.42, 0.5, 0.55)
+    H = (0.5, 0.58, 0.64)                     # grosses pierres (planche : blocs larges et lisses)
     # ---- pilier gauche, epaulement qui deborde a gauche
     left = bc.pier(m, r, "pilier_g", -2.62, OPEN_X0, 0.0, OPEN_Y, Z0, Z1, rng, heights=H, moss_p=0.12, top_moss=False)
     shoulder, _t = bc.wall(m, r, "epaule_g", -2.8, OPEN_X0, OPEN_Y, 3.05, Z0 - P, Z1 + P, rng, heights=(0.6,),
@@ -44,7 +44,7 @@ def build():
     def top(x):
         return 1.46 if x < 1.4 else (0.98 if x < 1.78 else 1.74)
     lowwall, ltops = bc.wall(m, r, "mur_bas", 1.02, 2.1, 0.0, 1.8, Z0 + 0.05, Z1 - 0.05, rng, top=top,
-                             heights=(0.42, 0.5), lengths=(0.34, 0.4), moss_rows=1, moss_p=0.7)
+                             heights=(0.5, 0.58), lengths=(0.46, 0.54), moss_rows=1, moss_p=0.6)
     tall = bc.pier(m, r, "pilier_isole", 2.1, 2.9, 0.0, 3.16, Z0, Z1, rng, heights=H, moss_p=0.15, top_moss=True)
     cap = m.box(r, "pilier_isole_bloc", 2.2, 3.16, Z0 + 0.05, 2.84, 3.58, Z1 - 0.02, "rock_moss")
     # ---- mousse sur les dessus (linteau, pilier isole, mur bas), franges devant / derriere
@@ -77,7 +77,9 @@ def build():
         bc.ivy(m, wb, "cut_lierre_baie", (x, y, z), L, "+z", w=0.42, rng=rng)
     # ---- dalles du chemin, blocs tombes, eclats
     walls = [(-2.66, Z0 - 0.06, OPEN_X0 + 0.02, Z1 + 0.06), (OPEN_X1 - 0.02, Z0 - 0.06, 2.94, Z1 + 0.06)]
-    bc.paving(m, d, "dalle", -1.85, 0.4, -1.2, 1.24, rng, 22, size=(0.24, 0.44), th=(2, 2, 3), avoid=walls)
+    bc.paving(m, d, "dalle", -1.85, 0.4, -1.2, 1.24, rng, 24, size=(0.28, 0.48), th=(2, 3, 3), avoid=walls)
+    # chemin dalle qui sort de la porte et s'evase vers l'avant (planche : grandes dalles claires au premier plan)
+    bc.paving(m, d, "dalle_chemin", -2.3, 1.0, 1.24, 1.85, rng, 14, size=(0.3, 0.5), th=(2, 3), tries=900)
     bc.paving(m, d, "dalle_av", -2.7, 2.8, 0.6, 1.24, rng, 10, size=(0.2, 0.34), th=(2, 3), avoid=walls + [(-1.85, -1.2, 0.4, 1.24)])
     bc.fallen_block(m, "bloc_tombe", (1.38, 0.0, 0.92), (0.52, 0.36, 0.42), yaw=18, tilt=7, mat="rock_moss")
     bc.fallen_block(m, "bloc_tombe", (0.62, 0.0, 0.98), (0.44, 0.3, 0.36), yaw=-14, tilt=-6)

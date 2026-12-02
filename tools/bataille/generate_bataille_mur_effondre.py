@@ -25,7 +25,7 @@ def build():
     m = bc.Model(NAME)
     r, d = m.root, m.detail
     rng = random.Random(10)
-    H = (0.42, 0.48, 0.54)
+    H = (0.5, 0.58, 0.64)                     # grosses pierres (planche : blocs larges et lisses)
     # ---- angle de tour debout, couronne irreguliere, arrachement en gradins a gauche
     tower = bc.pier(m, r, "tour", TX0, TX1, 0.0, 3.36, TZ0, TZ1, rng, heights=H, moss_p=0.15, top_moss=False)
     crown = [m.box(r, "tour_haut_0", TX0 - 0.05, 3.36, TZ0 + 0.04, 1.62, 3.86, TZ1 - 0.1, "rock_moss"),
@@ -46,12 +46,12 @@ def build():
             return 2.82
         return 2.3
     back, btops = bc.wall(m, r, "mur", -2.3, 0.36, 0.0, 2.85, -0.55, 0.1, rng, top=wall_top, heights=H,
-                          lengths=(0.5, 0.56, 0.6), moss_rows=1, moss_p=0.12)
+                          lengths=(0.62, 0.7, 0.78), moss_rows=1, moss_p=0.12)
 
     def front_top(x):
         return 0.98 if x < -1.0 else 1.74
     front, ftops = bc.wall(m, r, "assise_av", -1.76, 0.45, 0.0, 1.8, 0.1, 0.56, rng, top=front_top, heights=H,
-                           lengths=(0.52, 0.6), moss_rows=1, moss_p=0.12, jzb=(0,))
+                           lengths=(0.64, 0.72), moss_rows=1, moss_p=0.12, jzb=(0,))
     low = [m.box(r, "bloc_bas_0", -2.48, 0.0, 0.55, -1.98, 0.46, 1.06, "rock"),
            m.box(r, "bloc_bas_1", -1.98, 0.0, 0.6, -1.46, 0.5, 1.04, "rock_moss"),
            m.box(r, "bloc_bas_2", -2.36, 0.46, 0.6, -1.86, 0.84, 0.98, "rock")]
@@ -68,13 +68,13 @@ def build():
     ang = 46.0
     L = 3.3
     x0, z0 = -1.32, 0.62
-    th = 0.36
+    th = 0.5
     m.set_group("poutre")
     bc.beam(m, r, "poutre", x0, 0.002, z0, x0 + L, 0.002 + th, z0 + th, wood="log")
-    bc.beam(m, r, "poutre_eclat", x0 + L, 0.06, z0 + 0.06, x0 + L + 0.16, 0.2, z0 + 0.2, wood="log")
-    bc.beam(m, r, "poutre_eclat", x0 + L, 0.16, z0 + 0.14, x0 + L + 0.1, 0.27, z0 + 0.26, wood="log")
-    bc.beam(m, r, "poutre_noeud", x0 + 1.2, 0.002 + th, z0 + 0.08, x0 + 1.42, 0.002 + th + 0.05, z0 + 0.22, wood="log")
-    bc.beam(m, r, "poutre_ecorce", x0 + 2.1, 0.04, z0 + th, x0 + 2.6, 0.24, z0 + th + 0.04, wood="log")
+    bc.beam(m, r, "poutre_eclat", x0 + L, 0.08, z0 + 0.08, x0 + L + 0.2, 0.28, z0 + 0.28, wood="log")
+    bc.beam(m, r, "poutre_eclat", x0 + L, 0.24, z0 + 0.2, x0 + L + 0.12, 0.4, z0 + 0.38, wood="log")
+    bc.beam(m, r, "poutre_noeud", x0 + 1.2, 0.002 + th, z0 + 0.12, x0 + 1.46, 0.002 + th + 0.06, z0 + 0.3, wood="log")
+    bc.beam(m, r, "poutre_ecorce", x0 + 2.1, 0.05, z0 + th, x0 + 2.65, 0.33, z0 + th + 0.05, wood="log")
     m.set_group(None)
     m.group_rot["poutre"] = [(bc._rz(ang), (x0, 0.002, z0))]
     # ---- mousse et lierre

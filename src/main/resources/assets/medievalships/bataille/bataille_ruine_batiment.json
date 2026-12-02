@@ -3,12 +3,12 @@
  "texture": "textures/entity/bataille_c_rouge.png",
  "decor": null,
  "extent": [
-  -3.102,
+  -3.033,
   0.0,
-  -1.348,
-  3.301,
-  4.164,
-  1.479
+  -1.301,
+  3.22,
+  4.257,
+  1.863
  ],
  "colliders": [
   [

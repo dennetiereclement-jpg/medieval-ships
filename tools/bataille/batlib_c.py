@@ -90,11 +90,11 @@ CELLS = {"bataille_ruine_batiment": 8, "bataille_entree_ruine": 9, "bataille_mur
 
 # ---------------------------------------------------------------- palette (relevee sur ref139/bataille.png)
 _PAL = dict(
-    stone="979590", stone_l="b6b4ae", stone_h="d6d4cc", stone_d="64625e", mortar="3c3a36", stone_y="9a9c3a",
+    stone="a8a6a3", stone_l="c0beba", stone_h="d8d6d0", stone_d="7a7874", mortar="504e4a", stone_y="9a9c3a",
     moss="74902a", moss_l="98b236", moss_h="bccc52", moss_d="4a6418", moss_dd="2c4010",
     leaf="68922a", leaf_l="8eb634", leaf_h="b8cc4c", leaf_d="3c6016", leaf_dd="22400a",
     dry="b8722a", dry_l="dc9a40", dry_h="f0c860", dry_d="73401a", dry_y="d4b83c",
-    wood="976232", wood_l="bc8646", wood_h="daa660", wood_d="5a381a", wood_dd="35210e",
+    wood="ad7430", wood_l="cc9042", wood_h="e8b45e", wood_d="6e461c", wood_dd="45290e",
     log="8c6236", log_l="b2844e", log_h="d0a46c", log_d="54361a",
     iron="5c6066", iron_l="8a8e94", iron_h="b6bac0", iron_d="33353a",
     steel="9ea2a8", steel_l="cdd1d6", steel_h="eef0f2", steel_d="62666c", steel_dd="3a3c40",
@@ -408,11 +408,11 @@ def p_crate_side(p):
     w, h = p.w, p.h
     rng = p.rng
     for j in range(h):
-        tone = V["wood"] if (j // 4) % 2 else mix(V["wood"], V["wood_l"], 0.35)
+        tone = mix(V["wood"], V["wood_l"], 0.25) if (j // 4) % 2 else mix(V["wood"], V["wood_l"], 0.6)
         for i in range(w):
             c = tone
             if j % 4 == 3:
-                c = V["wood_dd"]
+                c = V["wood_d"]
             p.put(i, j, p.jit(c, 6))
     for i in range(w):
         for j in (0, 1, h - 2, h - 1):
@@ -431,9 +431,9 @@ def p_crate_top(p):
     w, h = p.w, p.h
     for j in range(h):
         for i in range(w):
-            c = V["wood_l"] if (i // 4) % 2 else V["wood"]
+            c = V["wood_h"] if (i // 4) % 2 else V["wood_l"]
             if i % 4 == 3:
-                c = V["wood_dd"]
+                c = V["wood_d"]
             if j in (0, h - 1):
                 c = V["wood_d"]
             p.put(i, j, p.jit(c, 6))
@@ -445,15 +445,15 @@ def p_helm_face(p):
     w, h = p.w, p.h
     p.cells(V["steel"], V["steel_l"], V["steel_d"], 2, 2, 7, 0.3, 0.25)
     blk = rgb("141416")
-    for i in range(1, w - 1):
-        for jj in (5, 6, 7):
+    for i in list(range(2, w // 2 - 1)) + list(range(w // 2 + 1, w - 2)):
+        for jj in (6, 7):
             p.put(i, jj, blk)
-        p.put(i, 4, V["steel_h"])
+        p.put(i, 5, V["steel_h"])
         p.put(i, 8, V["steel_dd"])
     for j in range(8, h - 1):
         p.put(w // 2 - 1, j, V["steel_l"])
         p.put(w // 2, j, V["steel_d"])
-    for (i, j) in ((10, 9), (12, 9), (11, 11), (13, 11), (10, 13), (12, 13)):
+    for (i, j) in ((10, 10), (12, 10), (11, 12), (13, 12), (2, 10), (4, 10), (3, 12), (5, 12)):
         p.put(i, j, blk)
     for (i, j) in ((1, 2), (w - 2, 2), (1, h - 3), (w - 2, h - 3)):
         p.put(i, j, V["steel_h"])
@@ -551,18 +551,18 @@ def p_bevel(kind):
         if kind == "rock_dark":
             base, light, dark = mix(V["stone_d"], V["mortar"], 0.45), mix(V["stone_d"], V["mortar"], 0.15), V["mortar"]
         else:
-            k = rng.uniform(0.88, 1.1)
+            k = rng.uniform(0.95, 1.05)
             base, light, dark = shade(V["stone"], k), shade(V["stone_l"], k), V["stone_d"]
-        p.cells(base, light, dark, 2, 2, 8, 0.12, 0.12)
+        p.cells(base, light, dark, 2, 2, 3, 0.05, 0.05)
         for i in range(w):
             p.put(i, 0, mix(light, V["stone_h"], 0.55) if kind != "rock_dark" else light)
             p.put(i, h - 1, V["mortar"])
             if h > 6:
-                p.put(i, h - 2, mix(p.get(i, h - 2), dark, 0.45))
+                p.put(i, h - 2, mix(p.get(i, h - 2), dark, 0.25))
         for j in range(h):
             p.put(0, j, mix(light, V["stone_h"], 0.3))
             p.put(w - 1, j, dark if kind != "rock_dark" else V["mortar"])
-        if min(w, h) >= 8 and rng.random() < 0.6:      # fissure
+        if min(w, h) >= 12 and rng.random() < 0.25:    # fissure
             i, j = rng.randrange(2, w - 2), 1
             for _k in range(rng.randint(2, max(3, h // 2))):
                 p.put(i, j, V["mortar"])
@@ -575,7 +575,7 @@ def p_bevel(kind):
         if kind == "rock_dark":
             _specks(p, max(1, w * h // 40), (V["moss_dd"], V["moss_d"]))
             return
-        for _ in range(max(1, w * h // 44)):          # lichen jaune-vert (la planche en est piquetee)
+        for _ in range(w * h // 120):                 # quelques points de lichen
             i, j = rng.randrange(1, w - 1), rng.randrange(1, h - 1)
             p.put(i, j, p.jit(rng.choice((V["stone_y"], V["moss_l"], V["moss"])), 6))
         if kind == "rock_moss":
@@ -788,6 +788,40 @@ def p_banner(kind):
     return paint
 
 
+def p_rag(p):
+    """Chiffon dechire (16 x 16, decoupe) de la couleur du tissu : bord du haut droit (accroche), plis verticaux,
+    bas et cotes dechires en pointes, deux trous."""
+    p.clear(V["cloth_dd"])
+    rng = p.rng
+    w, h = p.w, p.h
+    for i in range(w):
+        L = h - 1 - rng.choice((0, 1, 2, 3, 4, 6))
+        if i in (0, w - 1):
+            L -= 3
+        f = math.sin((i + 0.5) * 2 * math.pi / 5.0)
+        base = mix(V["cloth"], V["cloth_l"], 0.4 * f) if f > 0 else mix(V["cloth"], V["cloth_d"], -0.5 * f)
+        for j in range(L + 1):
+            c = base if j < L else V["cloth_dd"]
+            if j == 0:
+                c = V["cloth_d"]
+            p.put(i, j, p.jit(c, 5))
+    for (i, j) in ((4, 9), (5, 9), (11, 6)):
+        p.hole(i, j)
+
+
+def p_straw(p):
+    """Paille eparse (16 x 16, decoupe) : brins de 3-7 px, jaunes et dores, presque couches."""
+    p.clear(V["dry_d"])
+    rng = p.rng
+    for _ in range(16):
+        x, y = rng.uniform(1, 14), rng.uniform(1, 14)
+        a = rng.uniform(-0.6, 0.6) + (math.pi if rng.random() < 0.5 else 0.0)
+        L = rng.randint(3, 7)
+        c = rng.choice((V["dry_y"], V["dry_h"], V["dry_l"], V["dry_y"]))
+        for k in range(L):
+            p.put(round(x + k * math.cos(a)), round(y + k * math.sin(a)), p.jit(c if k < L - 1 else V["dry"], 6))
+
+
 # (nom: largeur, hauteur, peintre)  ; les entrees "sub" designent une partie d'un sprite peint
 MATERIALS = {
     # tuiles 64 (mode tile par defaut)
@@ -801,7 +835,7 @@ MATERIALS = {
     "barrel_top": (16, 16, p_barrel_top), "crate_side": (16, 16, p_crate_side), "crate_top": (16, 16, p_crate_top),
     "helm_face": (16, 16, p_helm_face), "helm_side": (16, 16, p_helm_side), "blade": (8, 16, p_blade),
     "shield_face": (16, 20, p_shield_face), "sack_tie": (16, 8, p_sack_tie),
-    "gold": (8, 8, p_flat("gold", "gold_l", "gold_d")), "brass": (8, 8, p_flat("gold_d", "gold", "wood_dd")),
+    "gold": (8, 8, p_flat("gold", "gold_l", "gold_d")), "cord": (8, 8, p_flat("dry", "dry_l", "dry_d")), "brass": (8, 8, p_flat("gold_d", "gold", "wood_dd")),
     "iron_s": (8, 8, p_flat("iron", "iron_l", "iron_d")), "steel_s": (8, 8, p_flat("steel", "steel_h", "steel_d")),
     # sprites a decoupe (mode stretch / crop / htile)
     "ivy_0": (8, 64, p_ivy), "ivy_1": (8, 64, p_ivy), "ivy_2": (8, 64, p_ivy), "ivy_3": (8, 64, p_ivy),
@@ -812,6 +846,7 @@ MATERIALS = {
     "dry_0": (16, 16, p_grass("dry")), "dry_1": (16, 16, p_grass("dry")),
     "banner_gate": (24, 48, p_banner("gate")), "banner_stock": (16, 30, p_banner("stock")),
     "banner_rack": (16, 32, p_banner("rack")),
+    "rag": (16, 16, p_rag), "straw_0": (16, 16, p_straw), "straw_1": (16, 16, p_straw),
 }
 for _k in BEVEL_KINDS:
     for _w, _h in BEVEL_SHAPES:
@@ -825,8 +860,9 @@ for _b, (_w, _h, _p) in [(k, MATERIALS[k]) for k in ("banner_gate", "banner_stoc
             for _i in range(_n):
                 SUBS["%s_%dof%d" % (_b, _i, _n)] = (_b, _i * _w // _n, 0, _w // _n, _h)
 TILES = {k for k, (w, h, _p) in MATERIALS.items() if w == 64 and h == 64}
-CUT_MATS = {k for k in MATERIALS if k.startswith(("ivy", "fringe", "grass", "tall", "dry", "banner"))} | set(SUBS)
-CLOTH_MATS = {"cloth", "shield_face", "banner_gate", "banner_stock", "banner_rack"}
+CUT_MATS = {k for k in MATERIALS if k.startswith(("ivy", "fringe", "grass", "tall", "dry", "banner", "rag",
+                                                  "straw"))} | set(SUBS)
+CLOTH_MATS = {"cloth", "shield_face", "banner_gate", "banner_stock", "banner_rack", "rag"}
 
 
 class Atlas:
@@ -2197,11 +2233,11 @@ def barrel(m, bone, name, c, h, R, lid=True, top_y=None):
     for i, (hx, hz, dy) in enumerate(((R, R * 0.5, -P / 2), (R * 0.5, R, -P), (R * 0.84, R * 0.84, 0.0))):
         out.append(m.box(bone, m.uniq("%s_%d" % (name, i)), x - hx, y, z - hz, x + hx, y + h + dy, z + hz,
                          {"all": side, "+y": top if i == 2 else "wood_end", "-y": "wood_end"}))
-    for yb in (y + h * 0.17, y + h * 0.76):
+    for yb in (y + h * 0.17, y + h * 0.7):          # (le cercle du haut reste loin du fond : pas de dessus confondus)
         for i, (hx, hz) in enumerate(((R, R * 0.5), (R * 0.5, R), (R * 0.84, R * 0.84))):
             o = P / 2
-            out.append(m.box(bone, m.uniq("%s_cercle_%d" % (name, i)), x - hx - o, yb, z - hz - o, x + hx + o,
-                             yb + 2 * P, z + hz + o, {"all": "iron_s", "+y": None, "-y": None}))
+            out.append(m.box(bone, m.uniq("%s_cercle_%d" % (name, i)), x - hx - o, yb + i * P / 4, z - hz - o,
+                             x + hx + o, yb + 2 * P + i * P / 4, z + hz + o, "iron_s"))
     return out
 
 
@@ -2211,38 +2247,68 @@ def crate(m, bone, name, x0, y0, z0, x1, y1, z1, lid=True):
                  {"all": "crate_side", "+y": "crate_top" if lid else "rock_dark", "-y": "crate_top"})
 
 
-def sack(m, bone, name, c, w, h, d):
-    """Sac de toile ventru noue en haut : fond, panse, epaules, col fronce lie de corde, collerette."""
+def sack(m, bone, name, c, w, h, d, lean=0.05):
+    """Sac de toile rond et affaisse : 8 gradins (fond, panse large qui deborde vers l'avant, epaules qui se
+    resserrent et penchent de `lean` vers +x), coins abattus (croix de boites) sur les gradins larges, col fronce
+    (sack_tie), lien de corde en relief avec un bout qui pend devant, collerette evasee et dechiree au sommet."""
     x, y, z = c
     out = []
-    prof = ((0.0, 0.1, 0.8, 0.78), (0.1, 0.3, 0.95, 0.93), (0.3, 0.56, 1.0, 1.0), (0.56, 0.7, 0.88, 0.86),
-            (0.7, 0.78, 0.64, 0.62), (0.78, 0.86, 0.34, 0.34))
-    for i, (a, b, fw, fd_) in enumerate(prof):
-        mat = "burlap" if i < 5 else {"all": "sack_tie", "+y": "burlap"}
-        out.append(m.box(bone, m.uniq("%s_%d" % (name, i)), x - w * fw / 2, y + h * a, z - d * fd_ / 2, x + w * fw / 2,
-                         y + h * b, z + d * fd_ / 2, mat))
-    out.append(m.box(bone, m.uniq("%s_col" % name), x - w * 0.24, y + h * 0.86, z - d * 0.23, x + w * 0.24, y + h,
-                     z + d * 0.25, "burlap"))
+    # (bas, haut, largeur, profondeur, decalage x, decalage z) en fractions de w, h, d
+    prof = ((0.0, 0.06, 0.88, 0.86, 0.0, 0.03), (0.06, 0.16, 0.97, 0.96, 0.0, 0.04), (0.16, 0.5, 1.0, 1.0, 0.01, 0.04),
+            (0.5, 0.6, 0.95, 0.94, 0.02, 0.03), (0.6, 0.67, 0.83, 0.81, 0.04, 0.02), (0.67, 0.72, 0.62, 0.6, 0.06, 0.01),
+            (0.72, 0.77, 0.42, 0.41, 0.08, 0.0))
+    for i, (a, b, fw, fd_, ox, oz) in enumerate(prof):
+        cx, cz = x + w * ox * lean / 0.05 * 0.5, z + d * oz
+        cut = 0.78 if fw >= 0.83 else 1.0
+        out.append(m.box(bone, m.uniq("%s_%d" % (name, i)), cx - w * fw / 2, y + h * a, cz - d * fd_ * cut / 2,
+                         cx + w * fw / 2, y + h * b, cz + d * fd_ * cut / 2, "burlap"))
+        if cut < 1.0:                                   # coins abattus : boite en croix un peu plus basse
+            out.append(m.box(bone, m.uniq("%s_%dc" % (name, i)), cx - w * fw * cut / 2, y + h * a + (P / 2 if i else 0),
+                             cz - d * fd_ / 2, cx + w * fw * cut / 2, y + h * b - P / 2, cz + d * fd_ / 2, "burlap"))
+    nx = x + w * 0.1 * lean / 0.05 * 0.5
+    out.append(m.box(bone, m.uniq("%s_col" % name), nx - w * 0.14, y + h * 0.77, z - d * 0.14, nx + w * 0.14, y + h * 0.88,
+                     z + d * 0.14, {"all": "sack_tie", "+y": "burlap"}))
+    out.append(m.box(bone, m.uniq("%s_lien" % name), nx - w * 0.17, y + h * 0.79, z - d * 0.17, nx + w * 0.17,
+                     y + h * 0.84, z + d * 0.17, "cord"))
+    out.append(m.box(bone, m.uniq("%s_lien_bout" % name), nx + w * 0.05, y + h * 0.66, z + d * 0.17,
+                     nx + w * 0.05 + 1.5 * P, y + h * 0.82, z + d * 0.17 + 1.5 * P, "cord"))
+    out.append(m.box(bone, m.uniq("%s_collerette" % name), nx - w * 0.24, y + h * 0.88, z - d * 0.21, nx + w * 0.21,
+                     y + h * 0.96, z + d * 0.24, "burlap"))
+    out.append(m.box(bone, m.uniq("%s_pointe" % name), nx - w * 0.12, y + h * 0.97, z - d * 0.1, nx + w * 0.08, y + h,
+                     z + d * 0.12, "burlap"))
     return out
 
 
 def helmet(m, bone, name, c, R, h):
-    """Heaume (grand casque) pose au sol, visiere vers +z : cylindre octogonal (face avant a fente et trous), calotte
-    arrondie en gradins, arete sommitale, rebord de fer en bas."""
+    """Heaume pose, visiere vers +z : corps octogonal (visiere a fentes des yeux et trous d'aeration sur la face
+    avant), bandeau de fer rivete a la base du dome, dome arrondi en 4 gradins (croix de boites, coins abattus),
+    arete sommitale, renfort vertical et rivets en relief."""
     x, y, z = c
     out = []
-    for i, (hx, hz, dy) in enumerate(((R, R * 0.62, 0.0), (R * 0.62, R, -P / 2), (R * 0.88, R * 0.88, -P))):
+    for i, (hx, hz, dy) in enumerate(((R, R * 0.64, -P / 2), (R * 0.64, R, 0.0), (R * 0.88, R * 0.88, -P))):
         out.append(m.box(bone, m.uniq("%s_%d" % (name, i)), x - hx, y, z - hz, x + hx, y + h + dy, z + hz,
-                         {"all": "helm_side", "+z": "helm_face" if i else "helm_side", "+y": "steel"}))
-    yt = y + h
-    out.append(m.box(bone, m.uniq("%s_calotte" % name), x - R * 0.8, yt, z - R * 0.8, x + R * 0.8, yt + h * 0.2,
-                     z + R * 0.8, {"all": "helm_side", "+y": "steel"}))
-    out.append(m.box(bone, m.uniq("%s_sommet" % name), x - R * 0.5, yt + h * 0.2, z - R * 0.55, x + R * 0.5, yt + h * 0.33,
-                     z + R * 0.55, {"all": "helm_side", "+y": "steel"}))
-    out.append(m.box(bone, m.uniq("%s_arete" % name), x - P, yt + h * 0.33, z - R * 0.45, x + P, yt + h * 0.38,
-                     z + R * 0.45, "steel_s"))
-    out.append(m.box(bone, m.uniq("%s_renfort" % name), x - 1.5 * P, y + h * 0.1, z + R * 0.62, x + 1.5 * P, y + h * 0.56,
-                     z + R * 0.62 + P, "steel_s"))
+                         {"all": "helm_side", "+z": "helm_face" if i == 1 else "helm_side", "+y": "steel"}))
+    yb = y + h - 0.08
+    o = P / 2
+    for i, (hx, hz) in enumerate(((R, R * 0.64), (R * 0.64, R), (R * 0.88, R * 0.88))):
+        out.append(m.box(bone, m.uniq("%s_bandeau_%d" % (name, i)), x - hx - o, yb + i * P / 2, z - hz - o, x + hx + o,
+                         yb + 0.07 + i * P / 2, z + hz + o, "steel_s"))
+    yt = y + h - P
+    tiers = ((0.94, 0.62, 0.15), (0.8, 0.52, 0.27), (0.62, 0.4, 0.36), (0.36, 0.36, 0.42))
+    for k, (a, b, top) in enumerate(tiers):
+        pairs = ((a, b), (b, a)) if a != b else ((a, a),)
+        for q, (hx, hz) in enumerate(pairs):
+            out.append(m.box(bone, m.uniq("%s_dome_%d" % (name, k)), x - R * hx, yt, z - R * hz, x + R * hx,
+                             y + h + h * top - q * P / 2, z + R * hz, {"all": "helm_side", "+y": "steel"}))
+    out.append(m.box(bone, m.uniq("%s_arete" % name), x - P, y + h * 1.3, z - R * 0.55, x + P, y + h * 1.46,
+                     z + R * 0.55, "steel_s"))
+    out.append(m.box(bone, m.uniq("%s_renfort" % name), x - 1.5 * P, y + h * 0.06, z + R, x + 1.5 * P, y + h * 0.5,
+                     z + R + P, "steel_s"))
+    zr = z + R + o
+    for k, (rx, ry) in enumerate(((-0.4, yb + 0.02), (0.4, yb + 0.02), (-0.42, y + h * 0.08), (0.42, y + h * 0.08))):
+        z0 = zr if ry > y + h * 0.5 else z + R
+        out.append(m.box(bone, m.uniq("%s_rivet" % name), x + R * rx - 0.75 * P, ry, z0, x + R * rx + 0.75 * P,
+                         ry + 1.5 * P, z0 + P / 2 + P / 4, "steel_s"))
     return out
 
 
