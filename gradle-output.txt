@@ -1,0 +1,400 @@
+[21:31:25] [Server thread/INFO]: bataille_pieu_brise : pieu brisé
+[21:31:25] [Server thread/INFO]: bataille_poutre_carbonisee : poutre carbonisée
+[21:31:25] [Server thread/INFO]: bataille_tas_gravats : tas de gravats
+[21:31:25] [Server thread/INFO]: bataille_toile_dechiree_rouge : toile militaire déchirée (rouge sombre)
+[21:31:25] [Server thread/INFO]: bataille_toile_dechiree_bleu : toile militaire déchirée (bleu sombre)
+[21:31:25] [Server thread/INFO]: bataille_toile_dechiree_vert : toile militaire déchirée (vert militaire)
+[21:31:25] [Server thread/INFO]: bataille_toile_dechiree_beige : toile militaire déchirée (beige)
+[21:31:25] [Server thread/INFO]: bataille_toile_dechiree_noir : toile militaire déchirée (noir)
+[21:31:25] [Server thread/INFO]: bataille_toile_dechiree_blanc : toile militaire déchirée (blanc sale)
+[21:31:25] [Server thread/INFO]: bataille_bouclier_rouge : bouclier abandonné (rouge sombre)
+[21:31:25] [Server thread/INFO]: bataille_bouclier_bleu : bouclier abandonné (bleu sombre)
+[21:31:25] [Server thread/INFO]: bataille_bouclier_vert : bouclier abandonné (vert militaire)
+[21:31:25] [Server thread/INFO]: bataille_bouclier_beige : bouclier abandonné (beige)
+[21:31:25] [Server thread/INFO]: bataille_bouclier_noir : bouclier abandonné (noir)
+[21:31:25] [Server thread/INFO]: bataille_bouclier_blanc : bouclier abandonné (blanc sale)
+[21:31:25] [Server thread/INFO]: bataille_epee_plantee : épée plantée dans le sol
+[21:31:25] [Server thread/INFO]: bataille_casque : casque abandonné
+[21:31:25] [Server thread/INFO]: bataille_caisses_detruites : petit tas de caisses détruites
+[21:31:25] [Server thread/INFO]: Charrette détruite (rouge sombre) en 17200, -59, 0, avant vers south, à 17201 m.
+[21:31:25] [Server thread/INFO]: 90 tente(s) chargée(s) :
+[21:31:25] [Server thread/INFO]: - Charrette détruite (rouge sombre) [17200, -59, 0] avant vers south, à 17201 m
+[21:31:25] [Server thread/INFO]: - Tour de guet effondrée [17200, -59, 10] avant vers south, à 17201 m
+[21:31:25] [Server thread/INFO]: - Poste de commandement (rouge sombre) [17200, -59, 20] avant vers south, à 17201 m
+[21:31:25] [Server thread/INFO]: - Épave en feu [17200, -59, 30] avant vers south, à 17201 m
+[21:31:25] [Server thread/INFO]: - Tas de gravats [17200, -59, 40] avant vers south, à 17201 m
+[21:31:25] [Server thread/INFO]: - Charrette renversée [17209, -59, 0] avant vers south, à 17210 m
+[21:31:25] [Server thread/INFO]: - Ruine de bâtiment [17209, -59, 10] avant vers south, à 17210 m
+[21:31:25] [Server thread/INFO]: - Obstacle anti-cavalerie [17209, -59, 20] avant vers south, à 17210 m
+[21:31:25] [Server thread/INFO]: - Engin de siège détruit [17209, -59, 30] avant vers south, à 17210 m
+[21:31:25] [Server thread/INFO]: - Toile militaire déchirée (rouge sombre) [17209, -59, 40] avant vers south, à 17210 m
+[21:31:25] [Server thread/INFO]: - Camp abandonné (rouge sombre) [17218, -59, 0] avant vers south, à 17219 m
+[21:31:25] [Server thread/INFO]: - Entrée en ruine (rouge sombre) [17218, -59, 10] avant vers south, à 17219 m
+[21:31:25] [Server thread/INFO]: - Râtelier d'armes abandonné (rouge sombre) [17218, -59, 20] avant vers south, à 17219 m
+[21:31:25] [Server thread/INFO]: - Roue de charrette cassée [17218, -59, 30] avant vers south, à 17219 m
+[21:31:25] [Server thread/INFO]: - Bouclier abandonné (rouge sombre) [17218, -59, 40] avant vers south, à 17219 m
+[21:31:25] [Server thread/INFO]: - Tente de campagne déchirée (rouge sombre) [17227, -59, 0] avant vers south, à 17228 m
+[21:31:25] [Server thread/INFO]: - Mur effondré [17227, -59, 10] avant vers south, à 17228 m
+[21:31:25] [Server thread/INFO]: - Bannière de bataille (rouge sombre) [17227, -59, 20] avant vers south, à 17228 m
+[21:31:25] [Server thread/INFO]: - Pieu en bois incliné [17227, -59, 30] avant vers south, à 17228 m
+[21:31:25] [Server thread/INFO]: - Épée plantée dans le sol [17227, -59, 40] avant vers south, à 17228 m
+[21:31:25] [Server thread/INFO]: ...
+[21:31:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille list (90), /bataille types (90), /bataille nearest (1)
+[21:31:25] [Server thread/INFO]: Épée plantée dans le sol déplacée de 17227, -59, 40 à 17222, -59, 52, avant vers north.
+[21:31:25] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[21:31:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille deplacer moves bataille_epee_plantee (now at 17222, -59, 52 facing north, nothing left where it was; )
+[21:31:25] [Server thread/INFO]: Épée plantée dans le sol retirée en 17222, -59, 52.
+[21:31:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille remove x y z, nothing left
+[21:31:25] [Server thread/INFO]: Lanterne suspendue posée en 17231, -59, 52, avant vers south.
+[21:31:25] [Server thread/INFO]: Lanterne suspendue retirée en 17231, -59, 52.
+[21:31:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille remove leaves a street decoration alone (true, "Pas de décoration de champ de bataille en 17231, -59, 52."), /tent remove takes it (true)
+[21:31:26] [Server thread/INFO]: Charrette détruite (rouge sombre) retirée en 17200, -59, 0.
+[21:31:26] [Server thread/INFO]: Charrette détruite (bleu sombre) retirée en 17290, -59, 0.
+[21:31:26] [Server thread/INFO]: Charrette détruite (vert militaire) retirée en 17297, -59, 0.
+[21:31:26] [Server thread/INFO]: Charrette détruite (beige) retirée en 17304, -59, 0.
+[21:31:26] [Server thread/INFO]: Charrette détruite (noir) retirée en 17311, -59, 0.
+[21:31:26] [Server thread/INFO]: Charrette détruite (blanc sale) retirée en 17318, -59, 0.
+[21:31:26] [Server thread/INFO]: Charrette renversée retirée en 17209, -59, 0.
+[21:31:26] [Server thread/INFO]: Camp abandonné (rouge sombre) retiré en 17218, -59, 0.
+[21:31:26] [Server thread/INFO]: Camp abandonné (bleu sombre) retiré en 17325, -59, 0.
+[21:31:26] [Server thread/INFO]: Camp abandonné (vert militaire) retiré en 17332, -59, 0.
+[21:31:26] [Server thread/INFO]: Camp abandonné (beige) retiré en 17339, -59, 0.
+[21:31:26] [Server thread/INFO]: Camp abandonné (noir) retiré en 17346, -59, 0.
+[21:31:26] [Server thread/INFO]: Camp abandonné (blanc sale) retiré en 17353, -59, 0.
+[21:31:26] [Server thread/INFO]: Tente de campagne déchirée (rouge sombre) retirée en 17227, -59, 0.
+[21:31:26] [Server thread/INFO]: Tente de campagne déchirée (bleu sombre) retirée en 17290, -59, 10.
+[21:31:26] [Server thread/INFO]: Tente de campagne déchirée (vert militaire) retirée en 17297, -59, 10.
+[21:31:26] [Server thread/INFO]: Tente de campagne déchirée (beige) retirée en 17304, -59, 10.
+[21:31:26] [Server thread/INFO]: Tente de campagne déchirée (noir) retirée en 17311, -59, 10.
+[21:31:26] [Server thread/INFO]: Tente de campagne déchirée (blanc sale) retirée en 17318, -59, 10.
+[21:31:26] [Server thread/INFO]: Camp de soins détruit (rouge sombre) retiré en 17236, -59, 0.
+[21:31:26] [Server thread/INFO]: Camp de soins détruit (bleu sombre) retiré en 17325, -59, 10.
+[21:31:26] [Server thread/INFO]: Camp de soins détruit (vert militaire) retiré en 17332, -59, 10.
+[21:31:26] [Server thread/INFO]: Camp de soins détruit (beige) retiré en 17339, -59, 10.
+[21:31:26] [Server thread/INFO]: Camp de soins détruit (noir) retiré en 17346, -59, 10.
+[21:31:26] [Server thread/INFO]: Camp de soins détruit (blanc sale) retiré en 17353, -59, 10.
+[21:31:26] [Server thread/INFO]: Piquets brisés (rouge sombre) retirés en 17245, -59, 0.
+[21:31:26] [Server thread/INFO]: Piquets brisés (bleu sombre) retirés en 17290, -59, 20.
+[21:31:26] [Server thread/INFO]: Piquets brisés (vert militaire) retirés en 17297, -59, 20.
+[21:31:26] [Server thread/INFO]: Piquets brisés (beige) retirés en 17304, -59, 20.
+[21:31:26] [Server thread/INFO]: Piquets brisés (noir) retirés en 17311, -59, 20.
+[21:31:26] [Server thread/INFO]: Piquets brisés (blanc sale) retirés en 17318, -59, 20.
+[21:31:26] [Server thread/INFO]: Tour de guet effondrée retirée en 17200, -59, 10.
+[21:31:26] [Server thread/INFO]: Ruine de bâtiment retirée en 17209, -59, 10.
+[21:31:26] [Server thread/INFO]: Entrée en ruine (rouge sombre) retirée en 17218, -59, 10.
+[21:31:26] [Server thread/INFO]: Entrée en ruine (bleu sombre) retirée en 17325, -59, 20.
+[21:31:26] [Server thread/INFO]: Entrée en ruine (vert militaire) retirée en 17332, -59, 20.
+[21:31:26] [Server thread/INFO]: Entrée en ruine (beige) retirée en 17339, -59, 20.
+[21:31:26] [Server thread/INFO]: Entrée en ruine (noir) retirée en 17346, -59, 20.
+[21:31:26] [Server thread/INFO]: Entrée en ruine (blanc sale) retirée en 17353, -59, 20.
+[21:31:26] [Server thread/INFO]: Mur effondré retiré en 17227, -59, 10.
+[21:31:26] [Server thread/INFO]: Stock de ravitaillement (rouge sombre) retiré en 17236, -59, 10.
+[21:31:26] [Server thread/INFO]: Stock de ravitaillement (bleu sombre) retiré en 17290, -59, 30.
+[21:31:26] [Server thread/INFO]: Stock de ravitaillement (vert militaire) retiré en 17297, -59, 30.
+[21:31:26] [Server thread/INFO]: Stock de ravitaillement (beige) retiré en 17304, -59, 30.
+[21:31:26] [Server thread/INFO]: Stock de ravitaillement (noir) retiré en 17311, -59, 30.
+[21:31:26] [Server thread/INFO]: Stock de ravitaillement (blanc sale) retiré en 17318, -59, 30.
+[21:31:26] [Server thread/INFO]: Feu de camp militaire retiré en 17245, -59, 10.
+[21:31:26] [Server thread/INFO]: Poste de commandement (rouge sombre) retiré en 17200, -59, 20.
+[21:31:26] [Server thread/INFO]: Poste de commandement (bleu sombre) retiré en 17325, -59, 30.
+[21:31:26] [Server thread/INFO]: Poste de commandement (vert militaire) retiré en 17332, -59, 30.
+[21:31:26] [Server thread/INFO]: Poste de commandement (beige) retiré en 17339, -59, 30.
+[21:31:26] [Server thread/INFO]: Poste de commandement (noir) retiré en 17346, -59, 30.
+[21:31:26] [Server thread/INFO]: Poste de commandement (blanc sale) retiré en 17353, -59, 30.
+[21:31:26] [Server thread/INFO]: Obstacle anti-cavalerie retiré en 17209, -59, 20.
+[21:31:26] [Server thread/INFO]: Râtelier d'armes abandonné (rouge sombre) retiré en 17218, -59, 20.
+[21:31:26] [Server thread/INFO]: Râtelier d'armes abandonné (bleu sombre) retiré en 17290, -59, 40.
+[21:31:26] [Server thread/INFO]: Râtelier d'armes abandonné (vert militaire) retiré en 17297, -59, 40.
+[21:31:26] [Server thread/INFO]: Râtelier d'armes abandonné (beige) retiré en 17304, -59, 40.
+[21:31:26] [Server thread/INFO]: Râtelier d'armes abandonné (noir) retiré en 17311, -59, 40.
+[21:31:26] [Server thread/INFO]: Râtelier d'armes abandonné (blanc sale) retiré en 17318, -59, 40.
+[21:31:26] [Server thread/INFO]: Bannière de bataille (rouge sombre) retirée en 17227, -59, 20.
+[21:31:26] [Server thread/INFO]: Bannière de bataille (bleu sombre) retirée en 17325, -59, 40.
+[21:31:26] [Server thread/INFO]: Bannière de bataille (vert militaire) retirée en 17332, -59, 40.
+[21:31:26] [Server thread/INFO]: Bannière de bataille (beige) retirée en 17339, -59, 40.
+[21:31:26] [Server thread/INFO]: Bannière de bataille (noir) retirée en 17346, -59, 40.
+[21:31:26] [Server thread/INFO]: Bannière de bataille (blanc sale) retirée en 17353, -59, 40.
+[21:31:26] [Server thread/INFO]: Tombe de soldat retirée en 17236, -59, 20.
+[21:31:26] [Server thread/INFO]: Fosse commune retirée en 17245, -59, 20.
+[21:31:26] [Server thread/INFO]: Épave en feu retirée en 17200, -59, 30.
+[21:31:26] [Server thread/INFO]: Engin de siège détruit retiré en 17209, -59, 30.
+[21:31:26] [Server thread/INFO]: Roue de charrette cassée retirée en 17218, -59, 30.
+[21:31:26] [Server thread/INFO]: Pieu en bois incliné retiré en 17227, -59, 30.
+[21:31:26] [Server thread/INFO]: Pieu brisé retiré en 17236, -59, 30.
+[21:31:26] [Server thread/INFO]: Poutre carbonisée retirée en 17245, -59, 30.
+[21:31:26] [Server thread/INFO]: Tas de gravats retiré en 17200, -59, 40.
+[21:31:26] [Server thread/INFO]: Toile militaire déchirée (rouge sombre) retirée en 17209, -59, 40.
+[21:31:26] [Server thread/INFO]: Toile militaire déchirée (bleu sombre) retirée en 17290, -59, 50.
+[21:31:26] [Server thread/INFO]: Toile militaire déchirée (vert militaire) retirée en 17297, -59, 50.
+[21:31:26] [Server thread/INFO]: Toile militaire déchirée (beige) retirée en 17304, -59, 50.
+[21:31:26] [Server thread/INFO]: Toile militaire déchirée (noir) retirée en 17311, -59, 50.
+[21:31:26] [Server thread/INFO]: Toile militaire déchirée (blanc sale) retirée en 17318, -59, 50.
+[21:31:26] [Server thread/INFO]: Bouclier abandonné (rouge sombre) retiré en 17218, -59, 40.
+[21:31:26] [Server thread/INFO]: Bouclier abandonné (bleu sombre) retiré en 17325, -59, 50.
+[21:31:26] [Server thread/INFO]: Bouclier abandonné (vert militaire) retiré en 17332, -59, 50.
+[21:31:26] [Server thread/INFO]: Bouclier abandonné (beige) retiré en 17339, -59, 50.
+[21:31:26] [Server thread/INFO]: Bouclier abandonné (noir) retiré en 17346, -59, 50.
+[21:31:26] [Server thread/INFO]: Bouclier abandonné (blanc sale) retiré en 17353, -59, 50.
+[21:31:26] [Server thread/INFO]: Casque abandonné retiré en 17236, -59, 40.
+[21:31:26] [Server thread/INFO]: Petit tas de caisses détruites retiré en 17245, -59, 40.
+[21:31:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: /bataille remove and /tent remove take them all away, nothing left (block, collision, block entity, item)
+[21:31:26] [Server thread/INFO]: Set Player976's game mode to Spectator Mode
+[21:31:26] [Server thread/INFO]: Teleported Player976 to 17223.000000, -36.620000, 44.500000
+[21:31:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[21:31:28] [Server thread/INFO]: Teleported Player976 to 17322.000000, -36.620000, 49.500000
+[21:31:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] bataille: removed on the client too
+[21:31:29] [Server thread/INFO]: Unmarked 72 chunks in minecraft:overworld from [1074, -1] to [1085, 4] for force loading
+[21:31:29] [Server thread/INFO]: Player976 is not riding any vehicle
+[21:31:29] [Server thread/INFO]: Teleported Player976 to 6000.500000, -48.000000, -59.500000
+[21:31:29] [Server thread/INFO]: Marked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] to be force loaded
+[21:31:29] [Server thread/INFO]: Marked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] to be force loaded
+[21:31:31] [Server thread/INFO]: No entity was found
+[21:31:31] [Server thread/INFO]: Successfully filled 31347 block(s)
+[21:31:31] [Server thread/INFO]: No blocks were filled
+[21:31:31] [Server thread/INFO]: No blocks were filled
+[21:31:31] [Server thread/INFO]: No blocks were filled
+[21:31:31] [Server thread/INFO]: No blocks were filled
+[21:31:31] [Server thread/INFO]: No blocks were filled
+[21:31:31] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:31] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:31] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:31] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:31] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 1827 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:32] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 19894 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:33] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:34] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:35] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:31:35] [Server thread/INFO]: Successfully filled 14070 block(s)
+[21:31:35] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 4835ms or 96 ticks behind
+[21:31:36] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[21:31:36] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[21:31:36] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[21:31:36] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[21:31:36] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[21:31:36] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[21:31:36] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[21:31:36] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[21:31:36] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[21:31:36] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[21:31:36] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[21:31:36] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[21:31:36] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[21:31:36] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[21:31:36] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[21:31:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[21:31:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[21:31:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[21:31:40] [Server thread/INFO]: Teleported Player976 to 6000.000000, -58.120000, -46.000000
+[21:31:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 178 + 180 frames, frame 33.7 ms with the mod's renderers vs 33.4 ms without (0.2 ms attributable), mod vertex emission 0.85 ms/frame, 12127 quads + 88 furniture blocks per frame, 366 mesh cells (21 culled), 0.34 MB/frame allocated on the render thread
+[21:31:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.27 MB/frame allocated
+[21:31:54] [Server thread/INFO]: Teleported Player976 to 6040.000000, -42.620000, -70.000000
+[21:31:55] [Server thread/INFO]: Villager class_1646['Villager'/1672, l='ServerLevel[New World]', x=5978.89, y=-59.00, z=-2.26] died, message: 'Villager was slain by Zombie'
+[21:31:55] [Server thread/INFO]: Villager class_1646['Villager'/1678, l='ServerLevel[New World]', x=5942.62, y=-59.00, z=0.66] died, message: 'Villager was slain by Zombie'
+[21:32:04] [Server thread/INFO]: Villager class_1646['Villager'/1664, l='ServerLevel[New World]', x=5963.45, y=-59.00, z=-15.80] died, message: 'Villager was slain by Zombie'
+[21:32:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 180 + 179 frames, frame 33.4 ms with the mod's renderers vs 33.4 ms without (-0.0 ms attributable), mod vertex emission 0.20 ms/frame, 2537 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.23 MB/frame allocated on the render thread
+[21:32:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.22 MB/frame allocated
+[21:32:08] [Server thread/INFO]: Teleported Player976 to 6090.500000, -44.831000, -5.500000
+[21:32:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 110 + 180 frames, frame 54.5 ms with the mod's renderers vs 33.4 ms without (21.0 ms attributable), mod vertex emission 3.19 ms/frame, 41796 quads + 247 furniture blocks per frame, 864 mesh cells (350 culled), 0.56 MB/frame allocated on the render thread
+[21:32:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.38 MB/frame allocated
+[21:32:21] [Server thread/INFO]: Teleported Player976 to 6040.000000, -42.620000, -70.000000
+[21:32:27] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[21:32:27] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[21:32:27] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[21:32:27] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[21:32:27] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[21:32:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[21:32:33] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[21:32:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 3.96 ms (24 mobs, 7 vessels at rest) vs 4.09 ms with the royal lion ship under way; collision hook 50 calls/tick, 0.100 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 59/tick; 449 KB/tick allocated on the server thread (447 KB/tick under way)
+[21:32:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 49 calls/tick, 0.098 ms/tick, 16 hull queries/tick, 195 boxes/tick
+[21:32:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 11 garbage collections in 64 s of wall time
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1662, l='ServerLevel[New World]', x=6026.58, y=-60.00, z=-53.68] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1666, l='ServerLevel[New World]', x=6005.50, y=-59.00, z=-16.40] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1668, l='ServerLevel[New World]', x=6059.50, y=-59.00, z=-29.80] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1670, l='ServerLevel[New World]', x=5941.35, y=-60.00, z=-49.45] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1674, l='ServerLevel[New World]', x=6005.45, y=-59.00, z=-12.50] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1676, l='ServerLevel[New World]', x=6037.05, y=-59.00, z=-12.50] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1680, l='ServerLevel[New World]', x=6052.33, y=-60.00, z=74.48] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1682, l='ServerLevel[New World]', x=6089.20, y=-44.91, z=-4.58] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1683, l='ServerLevel[New World]', x=6092.29, y=-44.91, z=0.41] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1684, l='ServerLevel[New World]', x=6089.29, y=-44.91, z=5.41] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Villager class_1646['Villager'/1685, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[21:32:33] [Server thread/INFO]: Killed 21 entities
+[21:32:33] [Render thread/INFO]: Villager class_1646['Villager'/1662, l='ClientLevel', x=6026.58, y=-60.00, z=-53.68] died, message: 'Villager died'
+[21:32:33] [Render thread/INFO]: Villager class_1646['Villager'/1666, l='ClientLevel', x=6005.50, y=-59.00, z=-16.40] died, message: 'Villager died'
+[21:32:33] [Render thread/INFO]: Villager class_1646['Villager'/1668, l='ClientLevel', x=6059.50, y=-59.00, z=-29.80] died, message: 'Villager died'
+[21:32:33] [Render thread/INFO]: Villager class_1646['Villager'/1674, l='ClientLevel', x=6005.45, y=-59.00, z=-12.50] died, message: 'Villager died'
+[21:32:33] [Render thread/INFO]: Villager class_1646['Villager'/1676, l='ClientLevel', x=6037.05, y=-59.00, z=-12.50] died, message: 'Villager died'
+[21:32:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 157 blocks from every vessel (the nearest, royal_lion_ship, 125 blocks outside its broad-phase circle) went through the collision hook 80 times in 40 ticks and no hull was queried (0)
+[21:32:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf broad phase: meanwhile the hook ran 200 times for the other entities of the server, 0 hull queries
+[21:32:38] [Server thread/INFO]: Villager class_1646['Villager'/1737, l='ServerLevel[New World]', x=5940.03, y=-59.00, z=-40.00] died, message: 'Villager was killed'
+[21:32:38] [Server thread/INFO]: Killed Villager
+[21:32:38] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[21:32:38] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[21:32:38] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[21:32:38] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[21:32:38] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[21:32:38] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[21:32:38] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[21:32:38] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[21:32:38] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[21:32:38] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[21:32:38] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[21:32:38] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[21:32:38] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[21:32:38] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[21:32:38] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[21:32:38] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[21:32:38] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[21:32:38] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[21:32:38] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[21:32:38] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[21:32:38] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[21:32:38] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[21:32:38] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[21:32:38] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[21:32:38] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[21:32:38] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[21:32:38] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[21:32:38] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[21:32:38] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[21:32:38] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[21:32:38] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[21:32:38] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[21:32:38] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[21:32:38] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[21:32:38] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[21:32:38] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[21:32:38] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[21:32:38] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[21:32:38] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[21:32:38] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[21:32:38] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[21:32:38] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[21:32:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[21:32:38] [Server thread/INFO]: Stopping server
+[21:32:38] [Server thread/INFO]: Saving players
+[21:32:38] [Server thread/INFO]: Player976 lost connection: Disconnected
+[21:32:38] [Server thread/INFO]: Player976 left the game
+[21:32:38] [Server thread/INFO]: Saving worlds
+[21:32:38] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[21:32:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[21:32:39] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[21:32:39] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:32:39] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:32:39] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:32:39] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:32:39] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796241287199.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1h 37m 58s
+13 actionable tasks: 13 executed
