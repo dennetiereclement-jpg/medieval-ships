@@ -77,7 +77,7 @@ def build():
 
 
 def main():
-    return bc.finish(build(), light=0, required=REQUIRED, variants=True, yaw=-16, pitch=14)
+    return bc.finish(build(), light=0, required=REQUIRED, variants=True, yaw=-16, pitch=14, nogrow=("tonneau",))
 
 
 if __name__ == "__main__":
