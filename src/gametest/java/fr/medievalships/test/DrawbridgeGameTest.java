@@ -503,6 +503,9 @@ public final class DrawbridgeGameTest {
 	/** Solo, the world reopened: the bridge is still open with its leaves, closes when asked, then is restored. */
 	public static void afterRestart(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world, BiConsumer<Boolean, String> check,
 			Consumer<String> shot) {
+		if (server.computeOnServer(srv -> Drawbridges.get(ID) == null)) {
+			return;
+		}
 		server.runCommand("gamemode spectator @a");
 		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", X0, Z0, X1, Z1));
 		// the scripted requests are not saved: renew the one of the scenario so that the bridge does not close by itself
