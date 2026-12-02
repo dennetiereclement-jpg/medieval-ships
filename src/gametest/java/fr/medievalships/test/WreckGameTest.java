@@ -595,9 +595,22 @@ public final class WreckGameTest {
 		server.runCommand("gamemode spectator @a");
 		tp(server, galleonSlot(0).getX() + 0.5, Y + 12, Z + 12, 180, 50);
 		context.waitTicks(30);
-		boolean clientClean = context.computeOnClient((MinecraftClient c) -> c.world != null && TentCollisions.at(c.world, galleonSlot(0)) == null
-				&& !(c.world.getBlockEntity(galleonSlot(0)) instanceof WreckBlockEntity) && TentCollisions.at(c.world, galleonSlot(1)) == null);
-		check.accept(clientClean, "epaves: removed on the client too");
+		String clientLeft = context.computeOnClient((MinecraftClient c) -> {
+			if (c.world == null) {
+				return "no client world";
+			}
+			StringBuilder sb = new StringBuilder();
+			for (int i = 0; i < 7; i++) {
+				for (BlockPos b : new BlockPos[] {galleonSlot(i), airshipSlot(i)}) {
+					boolean col = TentCollisions.at(c.world, b) != null, be = c.world.getBlockEntity(b) instanceof WreckBlockEntity;
+					if (col || be) {
+						sb.append(b.toShortString()).append(col ? " (collisions)" : "").append(be ? " (block entity)" : "").append("; ");
+					}
+				}
+			}
+			return sb.toString();
+		});
+		check.accept(clientLeft.isEmpty(), "epaves: removed on the client too" + (clientLeft.isEmpty() ? "" : ": left " + clientLeft));
 		server.runCommand("gamemode spectator @a");
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 24, Z - 56, X + 250, AIRSHIP_Z + 8));
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);

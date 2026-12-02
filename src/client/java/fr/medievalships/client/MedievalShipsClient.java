@@ -75,6 +75,12 @@ public final class MedievalShipsClient implements ClientModInitializer {
 				fr.medievalships.tent.TentCollisions.remove(world, be.getPos());
 			}
 		});
+		// 1.38.0: the props anchored in a chunk the client unloads are forgotten with it, and a chunk received again without a
+		// prop's block entity drops that prop's boxes (a wreck removed while its chunk was out of reach leaves no invisible walls)
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_UNLOAD
+				.register((world, chunk) -> fr.medievalships.tent.TentCollisions.removeAnchoredIn(world, chunk.getPos(), null));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> fr.medievalships.tent.TentCollisions
+				.removeAnchoredIn(world, chunk.getPos(), pos -> chunk.getBlockEntity(pos) instanceof fr.medievalships.tent.TentBlockEntity));
 		// the invisible seat a player sits on (1.19.0): nothing to draw
 		EntityRendererRegistry.register(fr.medievalships.tent.Seats.SEAT, net.minecraft.client.render.entity.EmptyEntityRenderer::new);
 		// the training targets (1.19.0): drawn by their entity from the area's model, their reaction read from it

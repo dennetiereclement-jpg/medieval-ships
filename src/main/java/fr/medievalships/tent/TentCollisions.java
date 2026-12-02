@@ -245,6 +245,27 @@ public final class TentCollisions {
 		ladderProps = n;
 	}
 
+	/**
+	 * Forgets the props anchored in a chunk that {@code keep} does not keep (null: all of them). The client calls it when one
+	 * of its chunks unloads (every prop anchored there) and when a chunk loads (the props whose block entity is not in it any
+	 * more): a prop removed while its chunk was out of the player's reach never leaves invisible boxes behind (1.38.0).
+	 */
+	public static synchronized void removeAnchoredIn(World world, ChunkPos chunk, @Nullable java.util.function.Predicate<BlockPos> keep) {
+		Map<BlockPos, Placed> byPos = BY_POS.get(world);
+		if (byPos == null || byPos.isEmpty()) {
+			return;
+		}
+		List<BlockPos> gone = new ArrayList<>();
+		for (BlockPos p : byPos.keySet()) {
+			if ((p.getX() >> 4) == chunk.x && (p.getZ() >> 4) == chunk.z && (keep == null || !keep.test(p))) {
+				gone.add(p);
+			}
+		}
+		for (BlockPos p : gone) {
+			remove(world, p);
+		}
+	}
+
 	/** Client worlds, on disconnect. */
 	public static synchronized void clearClientWorlds() {
 		BY_WORLD.keySet().removeIf(World::isClient);
