@@ -162,13 +162,14 @@ public final class JungleGameTest {
 	}
 
 	/**
-	 * The walkway of a decoration (facing south): its raised collision boxes no thicker than 0.75 and at least 0.6 wide both
-	 * ways (planks, a floor), the ones a player walks on; empty when its descriptor has none.
+	 * The walkway of a decoration (facing south): its collision boxes lifted off the ground (not the feet of the posts), no
+	 * thicker than 0.75, at least 0.6 wide both ways (planks, a floor), the ones a player walks on; empty when its descriptor
+	 * has none.
 	 */
 	static List<TentType.Box> walkway(TentType t) {
 		List<TentType.Box> out = new ArrayList<>();
 		for (TentType.Box b : t.colliders(TentType.SOUTH)) {
-			if (b.height() <= 0.75 && b.y1() >= 0.3 && b.width() >= 0.6 && b.depth() >= 0.6) {
+			if (b.height() <= 0.75 && b.y0() >= 0.25 && b.width() >= 0.6 && b.depth() >= 0.6) {
 				out.add(b);
 			}
 		}
