@@ -613,7 +613,106 @@ public final class WreckGameTest {
 		check.accept(clientLeft.isEmpty(), "epaves: removed on the client too" + (clientLeft.isEmpty() ? "" : ": left " + clientLeft));
 		server.runCommand("gamemode spectator @a");
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 24, Z - 56, X + 250, AIRSHIP_Z + 8));
+
+		// ---- every ship whose wreck is generated (the pilots now, the eighteen others as their generators are run)
+		everyGeneratedShip(context, server, world, check, log, shot, allShots);
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
+	}
+
+	/** Where the wrecks of every generated ship are laid in turn: the classic one, and another variant beside it. */
+	private static final int GEN_X = X + 620, GEN_STEP = 52;
+
+	/**
+	 * Every ship whose wreck is generated (its patch and descriptors read), one after the other on a platform of its own: its
+	 * classic wreck and one other variant (a different one for each ship, in turn) placed by command, each with its block,
+	 * facing, block entity, collision boxes; one screenshot of the two (when {@code allShots}); a survival player stands on
+	 * the classic wreck's deck spot {@code pont_a} and walks towards {@code pont_b} (he stays on the deck); both removed,
+	 * nothing left. A ship generated later is covered without touching this test.
+	 */
+	static void everyGeneratedShip(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world,
+			BiConsumer<Boolean, String> check, Consumer<String> log, Consumer<String> shot, boolean allShots) {
+		List<WreckTypes.Ship> ships = new java.util.ArrayList<>();
+		for (WreckTypes.Ship s : WreckTypes.SHIPS) {
+			if (WreckTypes.available(WreckTypes.get(s.id(), WreckTypes.Variant.CLASSIQUE))) {
+				ships.add(s);
+			}
+		}
+		log.accept("epaves: " + ships.size() + " generated ship(s): " + ships.stream().map(WreckTypes.Ship::id).toList());
+		check.accept(ships.size() >= 2, "epaves: at least the two pilots are generated (" + ships.size() + " ships)");
+		BlockPos a = new BlockPos(GEN_X, Y, Z), b = new BlockPos(GEN_X + GEN_STEP, Y, Z);
+		server.runCommand(String.format(Locale.ROOT, "forceload add %d %d %d %d", GEN_X - 34, Z - 104, GEN_X + GEN_STEP + 34, Z + 14));
+		tp(server, GEN_X + GEN_STEP / 2.0, Y + 20, Z + 24, 180, 40);
+		context.waitTicks(30);
+		platform(context, server, GEN_X - 32, Z - 102, GEN_X + GEN_STEP + 32, Z + 12, 40);
+		int index = 0, placedShips = 0, walked = 0;
+		for (WreckTypes.Ship s : ships) {
+			TentType classic = WreckTypes.get(s.id(), WreckTypes.Variant.CLASSIQUE);
+			// another variant for each ship, in turn: sunken, jungle, then the cursed ones
+			TentType other = WreckTypes.get(s.id(), WreckTypes.VARIANTS.get(1 + index % (WreckTypes.VARIANTS.size() - 1)));
+			index++;
+			server.runCommand("gamemode creative @a");
+			server.runCommand(String.format(Locale.ROOT, "epave place %s %s south", classic.id(), pos(a)));
+			server.runCommand(String.format(Locale.ROOT, "epave place %s %s south", other.id(), pos(b)));
+			context.waitTicks(4);
+			Object[] sa = state(server, classic, a), sb = state(server, other, b);
+			boolean ok = Boolean.TRUE.equals(sa[0]) && "south".equals(sa[1]) && Boolean.TRUE.equals(sa[2]) && Boolean.TRUE.equals(sa[3]) && (int) sa[5] > 0
+					&& Boolean.TRUE.equals(sb[0]) && Boolean.TRUE.equals(sb[2]) && Boolean.TRUE.equals(sb[3]);
+			check.accept(ok, String.format(Locale.ROOT, "epaves [%s]: %s and %s placed, block entities, %d collision boxes", s.id(), classic.id(), other.id(),
+					sa[5]));
+			placedShips += ok ? 1 : 0;
+			if (allShots) {
+				server.runCommand("gamemode spectator @a");
+				TentType.Box e = classic.extent(TentType.SOUTH);
+				double back = Math.min(40, e.depth() * 0.45);
+				look(server, GEN_X + GEN_STEP / 2.0, Y + Math.max(10, e.height() * 0.8), Z + 16 + back * 0.3, GEN_X + GEN_STEP / 2.0, Y + 3,
+						Z - back);
+				for (int k = 0; k < 60 && !context.computeOnClient((MinecraftClient c) -> WreckModels.ready(s.id())); k++) {
+					context.waitTicks(10);
+				}
+				context.waitTicks(30);
+				shot.accept("epaves_navire_" + s.id());
+			}
+			// the deck: a survival player stands on pont_a and walks towards pont_b
+			double[] pa = spot(classic, "pont_a", a, TentType.SOUTH), pb = spot(classic, "pont_b", a, TentType.SOUTH);
+			if (pa == null || pb == null) {
+				check.accept(false, "epaves [" + s.id() + "]: its descriptor has the deck spots pont_a and pont_b");
+			} else {
+				server.runCommand("gamemode survival @a");
+				float yaw = (float) Math.toDegrees(Math.atan2(-(pb[0] - pa[0]), pb[2] - pa[2]));
+				tp(server, pa[0], pa[1] + 0.3, pa[2], yaw, 10);
+				context.waitTicks(20);
+				double[] p0 = clientPos(context);
+				double dist = Math.hypot(pb[0] - pa[0], pb[2] - pa[2]);
+				int ticks = (int) Math.max(6, Math.min(50, dist / 0.216));
+				double lowest = p0[1];
+				context.getInput().holdKey(o -> o.forwardKey);
+				for (int k = 0; k < ticks; k += 2) {
+					context.waitTicks(2);
+					lowest = Math.min(lowest, clientPos(context)[1]);
+				}
+				context.getInput().releaseKey(o -> o.forwardKey);
+				context.waitTicks(6);
+				double[] p1 = clientPos(context);
+				double moved = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
+				double floor = Math.min(pa[1], pb[1]);
+				boolean stands = p0[3] > 0 && Math.abs(p0[1] - pa[1]) < 0.8;
+				boolean stays = lowest >= floor - 0.9 && moved >= Math.min(1.0, dist * 0.4);
+				log.accept(String.format(Locale.ROOT, "epaves [%s] deck walk: y %.2f (spot %.2f) -> %.2f, lowest %.2f, moved %.2f of %.2f", s.id(), p0[1], pa[1],
+						p1[1], lowest, moved, dist));
+				check.accept(stands && stays, String.format(Locale.ROOT,
+						"epaves [%s]: a survival player stands on the deck (y %.2f, spot %.2f) and walks along it (lowest %.2f, moved %.2f of %.2f)", s.id(), p0[1],
+						pa[1], lowest, moved, dist));
+				walked += stands && stays ? 1 : 0;
+			}
+			server.runCommand("gamemode creative @a");
+			server.runCommand("epave remove " + pos(a));
+			server.runCommand("tent remove " + pos(b));
+			context.waitTicks(5);
+			check.accept(nothingLeft(server, classic, a) && nothingLeft(server, other, b), "epaves [" + s.id() + "]: removed, nothing left");
+		}
+		log.accept("epaves: every generated ship: " + placedShips + " placed, " + walked + " walked on, of " + ships.size());
+		server.runCommand("gamemode spectator @a");
+		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", GEN_X - 34, Z - 104, GEN_X + GEN_STEP + 34, Z + 14));
 	}
 
 	// ------------------------------------------------------------------ across a restart (solo)
