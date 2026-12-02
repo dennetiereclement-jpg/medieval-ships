@@ -215,11 +215,11 @@ def build(seed=0, lad=0.0, post=0.0, wdx=0.0, lz=0.0):
     m.collide((-1.74, 2.14, -1.74, 1.74, 3.0, 1.74))
     m.collide((-1.55, 3.0, -1.55, 1.55, 4.15, 1.55))
     m.collide((-1.3, 4.15, -1.3, 1.3, TOP, 1.3))
-    m.collide((1.0, TOP, -1.3, 1.3, 7.0, 0.24))             # parapet droit, breche z 0.24 -> 1.0
-    m.collide((1.0, TOP, 1.0, 1.3, 7.0, 1.3))
-    m.collide((-1.3, TOP, -1.3, -1.0, 7.0, 1.3))
-    m.collide((-1.0, TOP, 1.0, 1.0, 7.0, 1.3))
-    m.collide((-1.0, TOP, -1.3, 1.0, 7.0, -1.0))
+    m.collide((1.0, TOP, -1.3, 1.3, TOP + 0.62, 0.24))             # parapet droit, breche z 0.24 -> 1.0
+    m.collide((1.0, TOP, 1.0, 1.3, TOP + 0.62, 1.3))
+    m.collide((-1.3, TOP, -1.3, -1.0, TOP + 0.62, 1.3))
+    m.collide((-1.0, TOP, 1.0, 1.0, TOP + 0.62, 1.3))
+    m.collide((-1.0, TOP, -1.3, 1.0, TOP + 0.62, -1.0))
     m.collide((1.3, TOP - 0.22, 0.24, 1.92, TOP, 1.04))      # palier en haut de l'echelle
     m.ladder((1.92, 0.0, 0.24, 2.78, TOP + 0.2, 1.04))
     return m
