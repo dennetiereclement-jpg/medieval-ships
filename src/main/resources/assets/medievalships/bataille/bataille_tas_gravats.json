@@ -1,0 +1,33 @@
+{
+ "model": "models/entity/bataille_tas_gravats.bbmodel",
+ "texture": "textures/entity/bataille_c_rouge.png",
+ "decor": null,
+ "extent": [
+  -1.185,
+  0.0,
+  -0.978,
+  1.225,
+  1.092,
+  1.016
+ ],
+ "colliders": [
+  [
+   -0.95,
+   0.0,
+   -0.6,
+   0.9,
+   0.42,
+   0.62
+  ],
+  [
+   -0.62,
+   0.42,
+   -0.5,
+   0.42,
+   0.8,
+   0.06
+  ]
+ ],
+ "light": 0,
+ "group": "c"
+}

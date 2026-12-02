@@ -94,7 +94,7 @@ _PAL = dict(
     moss="74902a", moss_l="98b236", moss_h="bccc52", moss_d="4a6418", moss_dd="2c4010",
     leaf="68922a", leaf_l="8eb634", leaf_h="b8cc4c", leaf_d="3c6016", leaf_dd="22400a",
     dry="b8722a", dry_l="dc9a40", dry_h="f0c860", dry_d="73401a", dry_y="d4b83c",
-    wood="8c5c2e", wood_l="b27c40", wood_h="d49c56", wood_d="503218", wood_dd="2e1c0c",
+    wood="976232", wood_l="bc8646", wood_h="daa660", wood_d="5a381a", wood_dd="35210e",
     log="8c6236", log_l="b2844e", log_h="d0a46c", log_d="54361a",
     iron="5c6066", iron_l="8a8e94", iron_h="b6bac0", iron_d="33353a",
     steel="9ea2a8", steel_l="cdd1d6", steel_h="eef0f2", steel_d="62666c", steel_dd="3a3c40",
@@ -366,49 +366,40 @@ def p_flat(key, key_l=None, key_d=None, noise=6):
 
 
 def p_barrel_side(p):
-    """Flanc de tonneau (etire sur chaque face) : douelles verticales de 3-4 px, joints sombres, deux cercles de fer
-    (2 px, reflet clair en haut, rivets) a 1/5 et 4/5 de la hauteur, cerclage du bas."""
+    """Flanc de tonneau (etire sur chaque face) : douelles verticales de 3-4 px, ton propre, joint sombre fin, reflet
+    au milieu ; les cercles de fer sont des boites en relief (barrel())."""
     rng = p.rng
     w, h = p.w, p.h
     x = 0
     while x < w:
         sw = rng.choice((3, 4, 4))
-        tone = p.jit(V["wood"], 12)
+        tone = p.jit(mix(V["wood"], V["wood_l"], 0.45), 12)
         for di in range(sw):
             for j in range(h):
                 c = tone
                 if di == sw - 1:
-                    c = V["wood_dd"]
+                    c = V["wood_d"]
                 elif di == 0:
-                    c = mix(tone, V["wood_h"], 0.3)
-                if abs(j - h / 2) < 2 and di == 1:
-                    c = mix(c, V["wood_h"], 0.15)
+                    c = mix(tone, V["wood_h"], 0.35)
+                if abs(j - h / 2 + 0.5) < 3 and di == 1:
+                    c = mix(c, V["wood_h"], 0.25)
                 p.put(x + di, j, p.jit(c, 4))
         x += sw
-    for jb in (2, h - 5):
-        for i in range(w):
-            p.put(i, jb, p.jit(V["iron_l"], 4))
-            p.put(i, jb + 1, p.jit(V["iron"], 4))
-            p.put(i, jb + 2, p.jit(V["iron_d"], 4))
-        for i in range(2, w, 5):
-            p.put(i, jb + 1, V["iron_h"])
     for i in range(w):
-        p.put(i, 0, V["wood_dd"])
-        p.put(i, h - 1, V["wood_dd"])
+        p.put(i, 0, V["wood_d"])
+        p.put(i, h - 1, V["wood_d"])
 
 
 def p_barrel_top(p):
-    """Fond de tonneau : planches, cercle sombre du jable."""
+    """Fond de tonneau : planches claires, jable sombre fin au bord."""
     w, h = p.w, p.h
     for j in range(h):
         for i in range(w):
-            c = V["wood_l"] if (j // 3) % 2 else V["wood"]
-            if j % 3 == 2:
-                c = V["wood_d"]
+            c = V["wood_h"] if (j // 4) % 2 else V["wood_l"]
+            if j % 4 == 3:
+                c = V["wood"]
             if i in (0, w - 1) or j in (0, h - 1):
-                c = V["iron_d"]
-            elif i in (1, w - 2) or j in (1, h - 2):
-                c = V["wood_dd"]
+                c = V["wood_d"]
             p.put(i, j, p.jit(c, 5))
 
 
@@ -455,10 +446,10 @@ def p_helm_face(p):
     p.cells(V["steel"], V["steel_l"], V["steel_d"], 2, 2, 7, 0.3, 0.25)
     blk = rgb("141416")
     for i in range(1, w - 1):
-        p.put(i, 5, blk)
-        p.put(i, 6, blk)
+        for jj in (5, 6, 7):
+            p.put(i, jj, blk)
         p.put(i, 4, V["steel_h"])
-        p.put(i, 7, V["steel_d"])
+        p.put(i, 8, V["steel_dd"])
     for j in range(8, h - 1):
         p.put(w // 2 - 1, j, V["steel_l"])
         p.put(w // 2, j, V["steel_d"])
@@ -1858,7 +1849,7 @@ def audit(model, texs, required=(), verbose=True, max_cubes=400, variants=VARIAN
     return rep
 
 
-def fix_holes(m, passes=12, verbose=True):
+def fix_holes(m, passes=12, verbose=True, nogrow=()):
     """Ferme les fentes parasites : grossit de 1/32 (au plus deux fois chacune) les plus petites boites qui bordent
     un trou, puis le resolveur repasse."""
     A = m.atlas
@@ -1884,7 +1875,10 @@ def fix_holes(m, passes=12, verbose=True):
                 if X.min() - 0.03 <= u <= X.max() + 0.03 and Y.min() - 0.03 <= vv <= Y.max() + 0.03:
                     near.add(f["el"])
             boxes = [bx for nm in sorted(near) for bx in byname.get(nm, ())]
-            common = sorted([bx for bx in boxes if bx.plane is None and grown.get(id(bx), 0) < 2],
+            # boites tournees : seulement les gros blocs (jamais une hampe, une lame, une planche)
+            common = sorted([bx for bx in boxes if bx.plane is None and grown.get(id(bx), 0) < 2 and
+                             not bx.name.startswith(tuple(nogrow)) and
+                             (bx.rot is None or float(np.min(bx.hi - bx.lo)) >= 0.2)],
                             key=lambda bx: (bx.rot is not None, float(np.prod(bx.hi - bx.lo))))
             for bx in common[:3]:
                 grow.add(id(bx))
@@ -2142,6 +2136,32 @@ def fallen_block(m, name, c, s, yaw=0.0, tilt=0.0, mat="rock", bone=None):
     return b
 
 
+def rotate_group(m, g, R, pivot, ground=0.002):
+    """Tourne le groupe rigide g (R autour de pivot) a la finition ; si ground n'est pas None, souleve d'abord tout
+    le groupe pour que son coin le plus bas, une fois tourne, soit a y = ground (rien sous le sol)."""
+    R = np.array(R, float)
+    pv = np.array(pivot, float)
+    if ground is not None:
+        low = None
+        for b in m.boxes:
+            if b.group != g:
+                continue
+            c, half = (b.lo + b.hi) / 2, (b.hi - b.lo) / 2
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    for sz in (-1, 1):
+                        y = (pv + R @ (c + half * np.array([sx, sy, sz]) - pv))[1]
+                        low = y if low is None else min(low, y)
+        if low is not None:
+            lift = ground - low
+            for b in m.boxes:
+                if b.group == g:
+                    b.lo[1] += lift
+                    b.hi[1] += lift
+            pv = pv + np.array([0.0, lift, 0.0])
+    m.group_rot[g] = [(R, tuple(pv))]
+
+
 def ivy(m, bone, name, top, L, key="+z", w=0.46, rng=None, mat=None):
     """Lierre pendant (PLAN) accroche en top."""
     return vine_plane(m, bone, m.uniq(name), top, L, key, w=w, mat=mat, rng=rng)
@@ -2176,12 +2196,12 @@ def barrel(m, bone, name, c, h, R, lid=True, top_y=None):
     top = "barrel_top" if lid else "wood_end"
     for i, (hx, hz, dy) in enumerate(((R, R * 0.5, -P / 2), (R * 0.5, R, -P), (R * 0.84, R * 0.84, 0.0))):
         out.append(m.box(bone, m.uniq("%s_%d" % (name, i)), x - hx, y, z - hz, x + hx, y + h + dy, z + hz,
-                         {"all": side, "+y": top, "-y": "wood_end"}))
-    for yb in (y + h * 0.2, y + h * 0.78):
+                         {"all": side, "+y": top if i == 2 else "wood_end", "-y": "wood_end"}))
+    for yb in (y + h * 0.17, y + h * 0.76):
         for i, (hx, hz) in enumerate(((R, R * 0.5), (R * 0.5, R), (R * 0.84, R * 0.84))):
             o = P / 2
             out.append(m.box(bone, m.uniq("%s_cercle_%d" % (name, i)), x - hx - o, yb, z - hz - o, x + hx + o,
-                             yb + 1.5 * P, z + hz + o, {"all": "iron_s"}))
+                             yb + 2 * P, z + hz + o, {"all": "iron_s", "+y": None, "-y": None}))
     return out
 
 
@@ -2195,12 +2215,13 @@ def sack(m, bone, name, c, w, h, d):
     """Sac de toile ventru noue en haut : fond, panse, epaules, col fronce lie de corde, collerette."""
     x, y, z = c
     out = []
-    prof = ((0.0, 0.18, 0.86, 0.84), (0.18, 0.58, 1.0, 1.0), (0.58, 0.74, 0.84, 0.82), (0.74, 0.84, 0.36, 0.36))
+    prof = ((0.0, 0.1, 0.8, 0.78), (0.1, 0.3, 0.95, 0.93), (0.3, 0.56, 1.0, 1.0), (0.56, 0.7, 0.88, 0.86),
+            (0.7, 0.78, 0.64, 0.62), (0.78, 0.86, 0.34, 0.34))
     for i, (a, b, fw, fd_) in enumerate(prof):
-        mat = "burlap" if i < 3 else {"all": "sack_tie", "+y": "burlap"}
+        mat = "burlap" if i < 5 else {"all": "sack_tie", "+y": "burlap"}
         out.append(m.box(bone, m.uniq("%s_%d" % (name, i)), x - w * fw / 2, y + h * a, z - d * fd_ / 2, x + w * fw / 2,
                          y + h * b, z + d * fd_ / 2, mat))
-    out.append(m.box(bone, m.uniq("%s_col" % name), x - w * 0.24, y + h * 0.84, z - d * 0.23, x + w * 0.24, y + h,
+    out.append(m.box(bone, m.uniq("%s_col" % name), x - w * 0.24, y + h * 0.86, z - d * 0.23, x + w * 0.24, y + h,
                      z + d * 0.25, "burlap"))
     return out
 
@@ -2212,7 +2233,7 @@ def helmet(m, bone, name, c, R, h):
     out = []
     for i, (hx, hz, dy) in enumerate(((R, R * 0.62, 0.0), (R * 0.62, R, -P / 2), (R * 0.88, R * 0.88, -P))):
         out.append(m.box(bone, m.uniq("%s_%d" % (name, i)), x - hx, y, z - hz, x + hx, y + h + dy, z + hz,
-                         {"all": "helm_side", "+z": "helm_face" if i == 0 else "helm_side", "+y": "steel"}))
+                         {"all": "helm_side", "+z": "helm_face" if i else "helm_side", "+y": "steel"}))
     yt = y + h
     out.append(m.box(bone, m.uniq("%s_calotte" % name), x - R * 0.8, yt, z - R * 0.8, x + R * 0.8, yt + h * 0.2,
                      z + R * 0.8, {"all": "helm_side", "+y": "steel"}))
@@ -2237,11 +2258,12 @@ def spear(m, bone, name, base, L, shaft="wood_v", head=0.62):
     yb = y + L - head
     out.append(m.box(bone, m.uniq("%s_douille" % name), x - 1.5 * P, yb - 0.1, z - 1.5 * P, x + 1.5 * P, yb + 0.06,
                      z + 1.5 * P, "brass"))
-    segs = ((0.06, 0.1, 0.035), (0.13, 0.12, 0.04), (0.17, 0.12, 0.035), (0.14, 0.12, 0.03), (0.09, 0.1, 0.025),
-            (0.045, 0.08, 0.02))
+    # fer en feuille : 4 gradins qui se chevauchent de 1/32 (aucune fente entre eux), epaisseurs alternees
+    segs = ((0.08, 0.14, 0.03), (0.16, 0.2, 0.05), (0.11, 0.16, 0.031), (0.05, 0.14, 0.047))
     yy = yb + 0.06
     for i, (hw, hh, ht) in enumerate(segs):
-        out.append(m.box(bone, m.uniq("%s_fer_%d" % (name, i)), x - hw, yy, z - ht, x + hw, yy + hh, z + ht,
+        y0 = yy - (P / 2 if i else 0.0)
+        out.append(m.box(bone, m.uniq("%s_fer_%d" % (name, i)), x - hw, y0, z - ht, x + hw, yy + hh, z + ht,
                          {"all": "blade", "+y": "steel_s", "-y": "steel_s"}))
         yy += hh
     return out
@@ -2339,7 +2361,7 @@ def board(model, name, yaw=-18.0, pitch=16.0, label="", variants=False):
 
 # ---------------------------------------------------------------- finition
 def finish(m, light=0, required=(), variants=False, yaw=-18.0, pitch=16.0, icon_yaw=None, icon_pitch=None, write=True,
-           verbose=False, label="", max_cubes=400):
+           verbose=False, label="", max_cubes=400, hole_passes=12, nogrow=()):
     """resolve (+ groupes tournes) + fix_rot + fix_holes, export du .bbmodel (et copie blockbench/), descripteurs
     (6 couleurs si variants), icones, audit des 6 atlas, planche de comparaison."""
     for b in m.boxes:                     # dessous poses au sol : jamais vus (pas de face, pas de conflit au sol)
@@ -2351,8 +2373,9 @@ def finish(m, light=0, required=(), variants=False, yaw=-18.0, pitch=16.0, icon_
         m.apply_groups()
         m.resolve(verbose=verbose)
     fix_rot(m)
-    fix_holes(m)
-    fix_rot(m, verbose=False)
+    if hole_passes:
+        fix_holes(m, passes=hole_passes, nogrow=nogrow)
+        fix_rot(m, verbose=False)
     m._cull()
     for b in list(m.boxes):              # boites entierement cachees : retirees
         if all(b.faces[k] is None or k in b.culled for k in KEYS):
