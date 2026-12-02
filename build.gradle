@@ -65,6 +65,12 @@ processResources {
 	filesMatching("fabric.mod.json") {
 		expand "version": project.version
 	}
+	// 1.40.0 : les .bbmodel du dépôt embarquent leur texture en base64 (pour s'ouvrir tels quels dans Blockbench) ; le jeu
+	// ne la lit jamais (il charge les PNG de textures/entity/). Retirée à l'empaquetage : ~60 Mo de moins dans le jar, qui
+	// dépassait la limite de 100 Mo par fichier de GitHub. Les fichiers du dépôt (et blockbench/) restent complets.
+	filesMatching("**/*.bbmodel") {
+		filter { String line -> line.replaceAll('"source"\\s*:\\s*"data:image/[^"]*"', '"source": ""') }
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {
