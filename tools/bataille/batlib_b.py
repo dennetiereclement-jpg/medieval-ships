@@ -634,13 +634,14 @@ MATERIALS = {
     "stone": ("tile", 64, 64, p_stone),
     "soil": ("tile", 64, 64, p_soil),
     # images a decoupes (plans)
-    "canvas_a": ("cut", 26, 18, p_cloth_cut(201, 2, 0.4, 1.0, 2, (2, 4), 6.0)),
-    "canvas_b": ("cut", 18, 22, p_cloth_cut(202, 2, 0.35, 1.0, 2, (1, 3), 5.0)),
-    "canvas_c": ("cut", 14, 14, p_cloth_cut(203, 2, 0.45, 1.0, 1, (1, 3), 5.0)),
-    "canvas_d": ("cut", 22, 16, p_cloth_cut(204, 2, 0.3, 1.0, 1, (2, 3), 6.0)),
-    "canvas_side": ("cut", 22, 18, p_cloth_cut(205, 2, 0.4, 1.0, 2, (2, 4), 7.0)),
-    "canvas_top": ("cut", 40, 26, p_cloth_sheet(206, 5)),
-    "canvas_top_b": ("cut", 30, 20, p_cloth_sheet(207, 3)),
+    "canvas_a": ("cut", 11, 16, p_cloth_cut(201, 2, 0.5, 1.0, 1, (1, 3), 4.0)),
+    "canvas_b": ("cut", 10, 12, p_cloth_cut(202, 2, 0.45, 1.0, 1, (1, 2), 4.0)),
+    "canvas_c": ("cut", 10, 15, p_cloth_cut(203, 2, 0.55, 1.0, 2, (1, 3), 5.0)),
+    "canvas_d": ("cut", 9, 10, p_cloth_cut(204, 2, 0.4, 1.0, 1, (1, 3), 4.0)),
+    "canvas_e": ("cut", 10, 14, p_cloth_cut(207, 2, 0.4, 1.0, 1, (1, 2), 5.0)),
+    "canvas_side": ("cut", 15, 13, p_cloth_cut(205, 2, 0.4, 1.0, 2, (1, 3), 5.0)),
+    "canvas_back": ("cut", 13, 10, p_cloth_cut(206, 2, 0.45, 1.0, 1, (1, 3), 5.0)),
+    "canvas_top": ("cut", 42, 25, p_cloth_sheet(208, 6)),
     "cloth_rag": ("cut", 8, 12, p_cloth_cut(310, 2, 0.45, 1.0, 1, (1, 3))),
     "moss_drip": ("cut", 8, 16, p_moss_cut(401)),
     "moss_drip_b": ("cut", 10, 8, p_moss_cut(402, 0.35)),
@@ -1320,8 +1321,10 @@ def beam(m, bone, name, a, b, w, h=None, mat="beam", roll=0.0, split_a=False, sp
         quads = [(1, 1), (-1, -1), (1, -1)]
     elif min(w, h) >= 0.12:
         quads = [(1, 1), (-1, -1)]
-    else:                       # piece fine : deux demi-sections (sur y), pleine epaisseur
+    elif w >= 0.115:            # piece plate : deux demi-sections (sur y), pleine epaisseur
         quads = [(1, 0), (-1, 0)]
+    else:                       # piece fine : une seule pointe centree, plus mince
+        quads = [(0, 0)]
     for side, s in (("a", sa), ("b", sb)):
         if not s:
             continue
@@ -1329,7 +1332,7 @@ def beam(m, bone, name, a, b, w, h=None, mat="beam", roll=0.0, split_a=False, sp
         rng.shuffle(fr)
         for k, (sy, sz) in enumerate(quads):
             li = max(0.04, s * fr[k])
-            y0, y1 = sorted((sy * g, sy * (w / 2 - e)))
+            y0, y1 = sorted((sy * g, sy * (w / 2 - e))) if sy else (-(w / 2 - e), w / 2 - e)
             z0, z1 = sorted((sz * g, sz * (h / 2 - e))) if sz else (-(h / 2 - e), h / 2 - e)
             if side == "b":
                 xa, xb = L - s - 0.04, L - s + li
