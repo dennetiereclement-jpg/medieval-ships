@@ -80,7 +80,9 @@ public final class WreckTexture {
 	/**
 	 * The texture of a variant: {@code argb} (row by row, {@code w} x {@code h}) transformed into a new array; the ghost look
 	 * keeps the texels and only tears them. {@code tears}: the torn areas of this texture (their {@code texture} index is
-	 * not looked at: the caller passes this texture's own).
+	 * not looked at: the caller passes this texture's own). Alpha is thresholded first, in every look (the ghost's too): 128
+	 * or more gives 255, less gives 0 (its colour kept, untransformed): a wreck's textures are cut out, never translucent (a
+	 * ship texture with soft edges, like the dragon junk's or the Nautilus', keeps no texel in between).
 	 */
 	public static int[] transform(int[] argb, int w, int h, WreckTypes.Variant v, int seed, List<WreckPatch.Tear> tears) {
 		int[] out = new int[argb.length];
@@ -90,8 +92,13 @@ public final class WreckTexture {
 				int i = y * w + x;
 				int p = argb[i];
 				int a = p >>> 24;
-				if (a == 0 || v == WreckTypes.Variant.FANTOME) {
-					out[i] = p;
+				if (a < 128) {
+					out[i] = p & 0x00ffffff;
+					continue;
+				}
+				a = 255;
+				if (v == WreckTypes.Variant.FANTOME) {
+					out[i] = p | 0xff000000;
 					continue;
 				}
 				c[0] = (p >> 16) & 0xff;

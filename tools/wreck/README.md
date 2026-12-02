@@ -78,6 +78,8 @@ Règles : retirer les cordages, lanternes, drapeaux qui pendaient à une partie 
 angles non ronds pour une pièce posée contre une autre (pas de faces coplanaires) ; vérifier sur la planche qu'aucune pièce
 ne flotte en l'air ; un dirigeable / ballon est posé au sol (enveloppe crevée affaissée, nacelle écrasée, hélices tordues).
 
+**Préfixes d'os** (`bones=`, `exclude=`, `include=` de `select`, `collide`, `surface`…) : ils s'appliquent à toute la chaîne d'os d'un élément. L'os racine nommé comme le navire (`gear_steamship`, `galleon`…) n'est pris que par son nom exact : `exclude=["gear_"]` n'attrape plus l'os racine `gear_steamship` (ce qui excluait tout le navire). Tout autre os parent est pris par préfixe : vérifiez avec `wk.info()` qu'un préfixe court n'attrape pas un parent commun.
+
 ### Détails des variantes (`details`)
 
 `V = wk.variant(clé)` avec la clé d'une variante (`classique`, `sous_marine`, `jungle`, `maudite`, `fantome`) ou du groupe
