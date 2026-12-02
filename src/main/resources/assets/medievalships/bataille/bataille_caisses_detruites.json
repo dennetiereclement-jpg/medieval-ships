@@ -1,0 +1,33 @@
+{
+ "model": "models/entity/bataille_caisses_detruites.bbmodel",
+ "texture": "textures/entity/bataille_b_rouge.png",
+ "decor": null,
+ "extent": [
+  -1.362,
+  0.0,
+  -0.738,
+  1.395,
+  1.179,
+  0.942
+ ],
+ "colliders": [
+  [
+   -0.78,
+   0.0,
+   -0.66,
+   0.1,
+   0.62,
+   0.16
+  ],
+  [
+   0.12,
+   0.0,
+   -0.06,
+   0.82,
+   0.44,
+   0.6
+  ]
+ ],
+ "light": 0,
+ "group": "b"
+}
