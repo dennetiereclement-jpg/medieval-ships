@@ -1,0 +1,16 @@
+{
+ "model": "models/entity/bataille_fleche_baliste.bbmodel",
+ "texture": "textures/entity/bataille_g_rouge.png",
+ "decor": null,
+ "extent": [
+  -1.281,
+  0.0,
+  -0.408,
+  1.478,
+  0.687,
+  0.373
+ ],
+ "colliders": [],
+ "light": 0,
+ "group": "g"
+}

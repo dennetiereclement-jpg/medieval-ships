@@ -1,0 +1,25 @@
+{
+ "model": "models/entity/bataille_poutre_renforcee.bbmodel",
+ "texture": "textures/entity/bataille_g_rouge.png",
+ "decor": null,
+ "extent": [
+  -1.55,
+  0.0,
+  -0.533,
+  1.729,
+  0.722,
+  0.552
+ ],
+ "colliders": [
+  [
+   -1.5,
+   0.0,
+   -0.32,
+   1.5,
+   0.6,
+   0.32
+  ]
+ ],
+ "light": 0,
+ "group": "g"
+}
