@@ -234,11 +234,8 @@ défaut.
 - Particules et sons sont des effets vanilla : leur aspect exact dépend du jeu et des packs de ressources.
 - Pas de recette : les objets s'obtiennent en créatif ou par commande.
 - **Testé en jeu** (scénario `bataille` seul, quatre variantes, solo, redémarrage, serveur dédié) : sans aucun modèle
-  (onglet, refus des 90 objets, aucun plantage) et avec les 30 descripteurs (10 modèles) disponibles pendant
-  l'intégration : pose, orientation, collisions, client, aventure, particules et crépitement près du camp abandonné,
+  (onglet, refus des 90 objets, aucun plantage), avec 30 descripteurs sur 90, puis avec les 90 : pose, orientation,
+  collisions, client, aventure, flammes, braises, fumée noire et crépitement près de l'épave en feu, `cartSmoke`,
   animation, commandes, redémarrage — tout réussi. Détails dans [TESTS.md](TESTS.md).
-- **Non testé** : les modèles livrés après l'intégration (chaque nouveau modèle est couvert automatiquement par le test
-  en jeu dès que son descripteur est là) ; en particulier la fumée noire (`fx_blacksmoke`), la vapeur (`fx_steam`) et la
-  fumée des charrettes avec `cartSmoke` n'ont pas encore été vues en jeu (aucun modèle avec ces points au moment de
-  l'intégration) ; l'aperçu de pose n'est pas vérifié par le test en jeu (seulement la pose) ; le rendu n'a été regardé
-  que sur les captures du test en jeu.
+- **Non testé** : la vapeur (`fx_steam`) n'est pas mesurée par le test en jeu ; l'aperçu de pose n'est pas vérifié (seulement
+  la pose) ; le rendu n'a été regardé que sur les captures du test en jeu.
