@@ -95,7 +95,7 @@ _PAL = dict(
     leaf="68922a", leaf_l="8eb634", leaf_h="b8cc4c", leaf_d="3c6016", leaf_dd="22400a",
     dry="b8722a", dry_l="dc9a40", dry_h="f0c860", dry_d="73401a", dry_y="d4b83c",
     wood="8c5c2e", wood_l="b27c40", wood_h="d49c56", wood_d="503218", wood_dd="2e1c0c",
-    log="7e5636", log_l="a6784a", log_h="c49a66", log_d="4a3018",
+    log="8c6236", log_l="b2844e", log_h="d0a46c", log_d="54361a",
     iron="5c6066", iron_l="8a8e94", iron_h="b6bac0", iron_d="33353a",
     steel="9ea2a8", steel_l="cdd1d6", steel_h="eef0f2", steel_d="62666c", steel_dd="3a3c40",
     gold="d6a636", gold_l="f4d470", gold_d="8c6418",
@@ -707,23 +707,24 @@ def p_grass(kind):
 
 
 def _emblem(p, cx, cy, s, gold_only=False):
-    """Epees croisees (embleme du brief) centrees en (cx, cy), demi-envergure s px : lames creme (ou or), gardes et
-    pommeaux or."""
+    """Epees croisees (embleme du brief) centrees en (cx, cy), demi-envergure s px : pointes en haut, lames creme
+    (ou or), gardes, poignees et pommeaux or en bas."""
     blade, blade_l = (V["emb_g"], V["gold_l"]) if gold_only else (V["emb"], V["emb_l"])
     if gold_only and V["emb"][0] < 160:                 # beige / blanc : embleme or fonce lisible
         blade, blade_l = V["emb"], V["emb_l"]
     hilt, hilt_d = V["emb_g"], V["emb_gd"]
     for sd in (-1, 1):
+        # lame : de la pointe (haut, cote -sd) vers la poignee (bas, cote +sd)
         for k in range(-s, s + 1):
             x, y = cx + sd * k, cy + k
-            p.put(x, y, blade if k > -s + 2 else hilt)
-            p.put(x + sd, y, blade_l if k > -s + 2 else hilt_d)
-        # garde : perpendiculaire a la lame, pres de la poignee (en bas)
-        gx, gy = cx + sd * (s - 2), cy + (s - 2)
-        for d in (-2, -1, 0, 1, 2):
-            p.put(gx - sd * d, gy + d, hilt)
-        p.put(cx + sd * (s + 1), cy + s + 1, hilt_d)       # pommeau
-        p.put(cx - sd * s, cy - s, blade_l)                # pointe
+            grip = k >= s - 2
+            p.put(x, y, hilt_d if grip else blade)
+            if not grip:
+                p.put(x + sd, y, blade_l)
+        gx, gy = cx + sd * (s - 3), cy + (s - 3)          # garde perpendiculaire a la lame
+        for dd in (-2, -1, 0, 1, 2):
+            p.put(gx - sd * dd, gy + dd, hilt)
+        p.put(cx + sd * (s + 1), cy + s + 1, hilt)         # pommeau
 
 
 def p_banner(kind):
@@ -735,7 +736,7 @@ def p_banner(kind):
         rng = p.rng
         w, h = p.w, p.h
         trim = kind == "rack"
-        body = {"gate": 0.56, "stock": 0.62, "rack": 0.66}[kind]
+        body = {"gate": 0.66, "stock": 0.64, "rack": 0.66}[kind]
         bottom = []
         i = 0
         while i < w:
@@ -780,8 +781,8 @@ def p_banner(kind):
                     for j in range(bottom[i] - 3, bottom[i] + 1):
                         p.put(i, j, V["gold"])
         cx = w // 2 - 1 + (w % 2)
-        cy = int(h * {"gate": 0.3, "stock": 0.36, "rack": 0.36}[kind])
-        s = max(3, int(w * 0.3))
+        cy = int(h * {"gate": 0.28, "stock": 0.36, "rack": 0.36}[kind])
+        s = max(3, int(w * {"gate": 0.34, "stock": 0.3, "rack": 0.3}[kind]))
         _emblem(p, cx, cy, s, gold_only=trim)
         for i in range(w):                                    # franges laterales et trous
             if i in (0, w - 1):
@@ -1929,6 +1930,12 @@ def _shift_face(b, key, d):
     b.lo, b.hi = c - half, c + half
     if b.rot is None and b.lo[1] < -1e-9:
         return False
+    if b.rot is not None:                    # boite / plan tourne : aucun coin sous le sol
+        hz = (b.hi - b.lo) / 2
+        cc = (b.lo + b.hi) / 2
+        low = cc[1] + min((b.rot @ (hz * np.array([x, y, z])))[1] for x in (-1, 1) for y in (-1, 1) for z in (-1, 1))
+        if low < -1e-6:
+            return False
     return True
 
 

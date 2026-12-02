@@ -77,15 +77,15 @@ def build():
         bc.ivy(m, wb, "cut_lierre_baie", (x, y, z), L, "+z", w=0.42, rng=rng)
     # ---- dalles du chemin, blocs tombes, eclats
     walls = [(-2.66, Z0 - 0.06, OPEN_X0 + 0.02, Z1 + 0.06), (OPEN_X1 - 0.02, Z0 - 0.06, 2.94, Z1 + 0.06)]
-    bc.paving(m, r, "dalle", -1.85, 0.4, -1.2, 1.24, rng, 22, size=(0.24, 0.44), th=(2, 2, 3), avoid=walls)
-    bc.paving(m, r, "dalle_av", -2.7, 2.8, 0.6, 1.24, rng, 10, size=(0.2, 0.34), th=(2, 3), avoid=walls + [(-1.85, -1.2, 0.4, 1.24)])
+    bc.paving(m, d, "dalle", -1.85, 0.4, -1.2, 1.24, rng, 22, size=(0.24, 0.44), th=(2, 2, 3), avoid=walls)
+    bc.paving(m, d, "dalle_av", -2.7, 2.8, 0.6, 1.24, rng, 10, size=(0.2, 0.34), th=(2, 3), avoid=walls + [(-1.85, -1.2, 0.4, 1.24)])
     bc.fallen_block(m, "bloc_tombe", (1.38, 0.0, 0.92), (0.52, 0.36, 0.42), yaw=18, tilt=7, mat="rock_moss")
     bc.fallen_block(m, "bloc_tombe", (0.62, 0.0, 0.98), (0.44, 0.3, 0.36), yaw=-14, tilt=-6)
     bc.fallen_block(m, "bloc_tombe", (-2.25, 0.0, 0.9), (0.5, 0.32, 0.4), yaw=9, tilt=5)
     bc.fallen_block(m, "bloc_tombe", (2.55, 0.0, 0.95), (0.42, 0.28, 0.38), yaw=-22, tilt=0)
     bc.fallen_block(m, "bloc_tombe", (1.95, 0.0, -0.95), (0.46, 0.3, 0.4), yaw=30, tilt=6)
     bc.fallen_block(m, "bloc_tombe", (-0.4, 0.0, -1.0), (0.4, 0.26, 0.34), yaw=-8, tilt=-7, mat="rock_moss")
-    bc.debris(m, r, "eclat", ((-2.75, 0.62), (-1.62, 0.95), (-0.15, 1.12), (0.95, 0.62), (1.75, 1.1), (2.05, 0.7),
+    bc.debris(m, d, "eclat", ((-2.75, 0.62), (-1.62, 0.95), (-0.15, 1.12), (0.95, 0.62), (1.75, 1.1), (2.05, 0.7),
                               (2.85, 0.55), (-2.0, -0.75), (0.35, -0.8), (1.25, -0.7), (2.75, -0.75), (-1.2, -1.0),
                               (0.15, 0.62, 0.2), (-2.55, 1.15, 0.18)), rng)
     # ---- plantes seches (a droite, comme la planche), herbes hautes et courtes
