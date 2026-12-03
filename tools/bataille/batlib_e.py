@@ -1938,8 +1938,11 @@ def facets(f, bone, name, y0, w, d, L, n=4, mat=None, up=True, core=None):
     demi-texel sur les aretes (aucune fente). mat : sprite (cut_tip4 / cut_tip8 / cut_tipg4 ...). core : noyau plein
     INSCRIT dans la pyramide, invisible : liste de tranches (a, b) en fractions de L (une boite chacune) ; sert a
     garder un volume plein dans la pointe pour l'audit des jours (projection des pieces pleines)."""
-    if n == 8 and abs(w - d) > 1e-6:
-        n = 4
+    if n == 8:
+        if abs(w - d) > 2e-3:
+            n = 4
+        else:
+            w = d = (w + d) / 2
     mat = mat or "cut_tip%d" % n
     hx, hz = w / 2.0, d / 2.0
     if n == 4:
