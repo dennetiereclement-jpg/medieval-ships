@@ -148,6 +148,12 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.40.1 affine **toutes les pointes** du champ de bataille (`medieval-ships-1.40.1.jar`) : pieux, palissades,
+barricades et obstacles taillés en vraies pointes à facettes (4 ou 8 pans, bois fraîchement taillé, fil convergent, coups
+de hache, pointe durcie au feu) au lieu de pyramides en escalier ; fers de lance, de flèche et de carreau en feuille de
+laurier ou en losange (acier clair, nervure, liseré sombre) sur douille octogonale avec ligature ; empennages en vraies
+plumes à encoches ; lames d'épée effilées ; fleurons dorés pointus.
+
 La version 1.40.0 ajoute la **série 2 du champ de bataille : le siège** (`medieval-ships-1.40.0.jar`) : **30 objets** de
 plus, dont **15 en six couleurs** — **105 nouveaux objets** (195 dans l'onglet « Décorations — Champ de bataille », la
 série 1 inchangée).
@@ -734,7 +740,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.40.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.40.1.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
