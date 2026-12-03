@@ -114,6 +114,8 @@ _NAT = dict(
     sack=("c2a87c", "e0c89c", "86704c"), cheese=("d0a43c", "f0d070", "8e6a1c"),
     red=("8a2a22", "b84a3a", "4a1210"), feather=("9a2a20", "d4644a", "4a100c"), void=("1e1610", "2c2018", "0e0a08"),
     gold=("c89a3c", "f0d27a", "7a5418"), cream=("e6d6b0", "fff4d8", "a8946c"),
+    # 1.40.1 : acier CLAIR et brillant des fers de carreau (reflets argentes de la case 04), liseres sombres
+    steel=("aab0b9", "e6eaf0", "4e525a"), steel_d=("767b84", "aeb3bb", "33363d"),
 )
 NAT = {k: tuple(rgb(c) for c in v) for k, v in _NAT.items()}
 
@@ -371,25 +373,123 @@ def p_cap(p, V, var):
         p.put(i + 1, j + 1, d)
 
 
-def p_vane(seed):
-    """Empennage de carreau (PLAN) : plume rouge en trapeze (haute a l'arriere, effilee vers l'avant, a gauche =
-    arriere), barbes claires, encoches, tuyau sombre en bas (colle au fut)."""
+def p_vane(seed, cream=False):
+    """Plume d'empennage de carreau (PLAN a decoupes, 1.40.1) : a gauche = arriere (encoche), en bas = tuyau colle au
+    fut. Silhouette de plume taillee : talon arriere coupe en biais, dos plein puis bord qui descend en courbe jusqu'au
+    fut vers l'avant ; deux ENCOCHES en V dans le bord ; barbes en diagonale (claires / sombres), liseré sombre sur le
+    bord, tuyau creme ; bande creme pres de l'arriere (plume rouge) ou bande rouge (plume creme, plume coq)."""
     def paint(p, V, var):
         rng = random.Random(seed)
-        b, l, d = V["feather"]
         w, h = p.w, p.h
+        if cream:
+            b, l, d = V["cream"]
+            bb, bl, bd = V["feather"]
+        else:
+            b, l, d = V["feather"]
+            bb, bl, bd = V["cream"]
         for j in range(h):
             for i in range(w):
                 p.clear(i, j, d)
+        hs = []
         for i in range(w):
-            f = i / max(1, w - 1)
-            hh = h if f < 0.55 else max(1, int(round(h * (1 - (f - 0.55) / 0.45 * 0.85))))
-            if i in (2, 6) and hh > 2:
-                hh -= 1
+            f = (i + 0.5) / w
+            if f < 0.22:
+                r = 0.5 + 0.5 * f / 0.22                         # talon coupe en biais
+            elif f < 0.52:
+                r = 1.0
+            else:
+                r = math.cos((f - 0.52) / 0.48 * math.pi / 2) ** 0.7  # bord courbe jusqu'au fut
+            hs.append(max(1, int(round(r * h))))
+        for nc in (int(w * 0.4), int(w * 0.66)):                 # encoches en V (2 px au fond, 1 px a cote)
+            if hs[nc] >= 4:
+                hs[nc] -= 2
+                if hs[nc + 1] >= 4:
+                    hs[nc + 1] -= 1
+        band = (2, 3)
+        for i in range(w):
+            hh = hs[i]
             for t in range(hh):
                 j = h - 1 - t
-                c = d if t == 0 else (l if t == hh - 1 else (b if (i + t) % 3 else mix(b, l, 0.35)))
-                p.put(i, j, p.jit(c, 6))
+                if t == 0:
+                    c = mix(V["cream"][1], V["cream"][0], 0.4)    # tuyau
+                elif t == hh - 1:
+                    c = mix(d if i not in band else bd, b, 0.35)  # liseré du bord
+                else:
+                    on = (i - t) % 3 == 0                         # barbes en diagonale
+                    if i in band:
+                        c = bl if on else bb
+                    else:
+                        c = l if on else (b if (i + t) % 2 else mix(b, d, 0.18))
+                p.put(i, j, p.jit(c, 3))
+        _ = rng
+    return paint
+
+
+def p_blade(narrow=False):
+    """Fer de carreau en FEUILLE DE LAURIER / losange effile (PLAN a decoupes, 1.40.1) : a gauche = douille, a droite
+    = POINTE (1 px). Silhouette ogivale (la plus large au tiers, puis bords en ogive jusqu'a la pointe),
+    liseré sombre, fil de tranchant tres clair, plat en deux tons d'acier (moitie haute claire, basse plus sombre),
+    NERVURE centrale blanche avec son ombre ; narrow = plan etroit (vue de profil d'un fer a section en losange),
+    peint plus clair : il est le plus souvent vertical, donc ombre comme une face de cote (0.6 a 0.8)."""
+    def paint(p, V, var):
+        w, h = p.w, p.h
+        b, l, d = V["steel"]
+        if narrow:
+            b, l, d = l, mix(l, (255, 255, 255), 0.5), mix(d, b, 0.3)
+        lo = mix(b, d, 0.42)
+        hi = mix(l, (255, 255, 255), 0.55)
+        edge = mix(l, (255, 255, 255), 0.25)
+        dark = mix(d, (20, 22, 28), 0.35)
+        cy = (h - 1) / 2.0
+        mask = np.zeros((h, w), bool)
+        for i in range(w):
+            f = (i + 0.5) / w
+            if f < 0.3:
+                r = 0.45 + 0.55 * math.sin(math.pi / 2 * f / 0.3)
+            else:
+                u = (f - 0.3) / 0.7
+                r = (1.0 - u) ** 0.66
+            hw = r * (h / 2.0)
+            for j in range(h):
+                if abs(j - cy) <= hw - 0.15 or j == int(round(cy)):
+                    mask[j, i] = True
+
+        def inside(i, j):
+            return 0 <= i < w and 0 <= j < h and mask[j, i]
+        mid = int(round(cy))
+        for j in range(h):
+            for i in range(w):
+                if not mask[j, i]:
+                    p.clear(i, j, dark)
+                    continue
+                border = any(not inside(i + di, j + dj) for di, dj in ((0, 1), (0, -1), (1, 0)))
+                near = any(not inside(i + di, j + dj) for di, dj in ((0, 2), (0, -2), (1, 1), (1, -1), (2, 0)))
+                if j == mid:
+                    c = hi if i > 1 else l                       # nervure, jusqu'a l'extreme pointe
+                elif border:
+                    c = dark                                     # liseré
+                elif near:
+                    c = edge if not narrow else mix(edge, b, 0.3)   # fil du tranchant
+                elif j == mid + 1:
+                    c = lo                                       # ombre de la nervure
+                elif j < mid:
+                    c = mix(b, l, 0.45) if not narrow else mix(b, l, 0.3)
+                else:
+                    c = b if not narrow else mix(b, lo, 0.4)
+                if i <= 1 and j != mid:
+                    c = mix(c, d, 0.35)                          # sortie de la douille, plus sombre
+                p.put(i, j, c)
+    return paint
+
+
+def p_steel(key="steel"):
+    """Acier clair des douilles / collets / encoches (tuile) : cellules nettes, reflets blancs, aucune rouille."""
+    def paint(p, V, var):
+        b, l, d = V[key]
+        p.cells(b, l, d, 2, 2, 4, 0.3, 0.2)
+        for i in range(1, p.w, 5):
+            for j in range((i * 3) % 4, p.h, 6):
+                p.put(i, j, mix(l, (255, 255, 255), 0.45))
     return paint
 
 
@@ -835,7 +935,7 @@ MATERIALS = {
     "rag_a": ("cut", 6, 10, p_cloth_cut(615, 2, 0.45, 1.0, 0, (1, 2), 3.0)),
     "rag_b": ("cut", 5, 8, p_cloth_cut(616, 2, 0.4, 1.0, 0, (1, 2), 3.0)),
     "cloth_cap": ("cut", 22, 6, p_cloth_sheet(617, 1, 0)),
-    "vane": ("cut", 12, 5, p_vane(621)),
+    "vane": ("cut", 16, 7, p_vane(621)),
     "grass_a": ("cut", 8, 8, p_grass_cut(501)),
     "grass_b": ("cut", 8, 6, p_grass_cut(502)),
     "grass_c": ("cut", 6, 5, p_grass_cut(503)),
@@ -861,6 +961,12 @@ MATERIALS = {
     "end_o": ("stretch", 8, 8, p_end_k("end_o", "oak")),
     "link": ("stretch", 8, 4, p_link),
     "void": ("stretch", 8, 8, p_void),
+    # 1.40.1 : fers de carreau (plans croises a decoupes), plume coq creme, acier clair des douilles et collets
+    "blade": ("cut", 18, 11, p_blade(False)),
+    "blade_n": ("cut", 18, 7, p_blade(True)),
+    "vane_c": ("cut", 16, 7, p_vane(622, cream=True)),
+    "steel": ("tile", 32, 32, p_steel("steel")),
+    "steel_d": ("tile", 32, 32, p_steel("steel_d")),
 }
 CUT = {n for n, (mode, _w, _h, _p) in MATERIALS.items() if mode == "cut"}
 
@@ -1902,40 +2008,70 @@ def siege_wheel(m, bone, name, c, r, R=None, phase=0.0, ground=True, **kw):
     return wheel(m, bone, name, tuple(c), r, **args), c
 
 
-def bolt(m, bone, name, tail, head, shaft=0.09, head_len=0.34, vanes=True, vane_len=0.26, vane_h=0.08, roll=45.0,
-         nock=True, binding=True):
-    """Grand carreau de baliste de tail (encoche) a head (pointe) : fut de bois clair carre, ligature de tissu rouge,
-    douille de fer, large POINTE DE FER plate en trois etages (sections decroissantes, ecarts >= 1/64 entre etages
-    voisins), EMPENNAGE : 4 plumes rouges (plans a decoupes 'vane', a 90 deg, tournees de roll autour du fut) pres de
-    l'encoche de fer. Renvoie {'R': matrice, 'L': longueur, 'tip': pointe}."""
+def bolt(m, bone, name, tail, head, shaft=0.09, head_len=0.36, head_w=None, vanes=True, vane_len=0.3, vane_h=0.095,
+         roll=45.0, blade_roll=0.0, nock=True, binding=True, cock=0):
+    """Grand carreau de baliste de tail (encoche) a head (POINTE), 1.40.1 : fut de bois clair carre, encoche FOURCHUE
+    (frette et deux dents d'acier), EMPENNAGE de 4 plumes (plans a decoupes 'vane' rouges ; la plume coq cock en
+    'vane_c' creme), ligature de tissu rouge, DOUILLE octogonale d'acier clair (deux boites croisees a 45 deg) avec
+    son COLLET plus large et plus sombre, et FER en feuille de laurier ACERE de head_len de long : deux PLANS CROISES a
+    decoupes ('blade' large et a plat, 'blade_n' plus etroit : section en losange) et NERVURE 3D (baguette fine en
+    losange dans l'axe). head_w = demi-largeur du fer (1.45 x le fut par defaut). roll = roulis du fut et
+    de l'empennage, blade_roll = roulis du fer (0 : lame a plat). Positions le long de l'axe et demi-sections choisies
+    pour l'audit : toutes les faces paralleles qui se recouvrent sont ecartees d'au moins 1/64.
+    Renvoie {'R': matrice, 'L': longueur, 'tip': pointe}."""
     a, b = np.asarray(tail, float), np.asarray(head, float)
     d = b - a
     L = float(np.linalg.norm(d))
     R = frame_of(d)
     out = {"R": R, "L": L, "tip": b}
     s = shaft
-    xs = L - head_len
-    assert s >= 0.089 and head_len * 0.06 >= 1.0 / 64, "carreau trop fin : faces paralleles a moins de 1/64"
+    hw = head_w if head_w is not None else 1.45 * s
+    assert s >= 0.089, "carreau trop fin : faces paralleles a moins de 1/64"
     Rr = R @ rx(roll)
-    rbox(m, bone, name + "_fut", a + R @ np.array([(xs - 0.03) / 2, 0, 0]), (xs - 0.03, s, s),
-         {"all": "shaft", "+x": "end_o", "-x": "end_o"}, Rr)
-    rbox(m, bone, name + "_douille", a + R @ np.array([xs - 0.03, 0, 0]), (0.14, s + 0.04, s + 0.04), "iron_l",
-         R @ rx(roll + 45.0))
+    R45 = R @ rx(roll + 45.0)
+    Ls = 0.16                                   # longueur de la douille ; xs0 = son bout arriere (au collet)
+    xb0 = L - head_len                          # depart du fer (noye dans la douille)
+    xs0 = xb0 - 0.11
+    sa = s / 2 + 0.022                          # demi-section de la douille (0.022 au-dessus du fut)
+
+    def at(x):
+        return a + R @ np.array([x, 0.0, 0.0])
+    # fut : de la frette de l'encoche au milieu de la douille
+    xe = xs0 + 0.09
+    xf = 0.025 if nock else 0.0
+    rbox(m, bone, name + "_fut", at((xf + xe) / 2), (xe - xf, s, s), {"all": "shaft", "+x": "end_o", "-x": "end_o"}, Rr)
+    # douille octogonale (la boite a 45 deg plus courte : aucune face de bout coplanaire) et collet plus large
+    rbox(m, bone, name + "_douille", at(xs0 + Ls / 2), (Ls, 2 * sa, 2 * sa), "steel", Rr)
+    rbox(m, bone, name + "_douille_o", at(xs0 + (0.055 + Ls + 0.02) / 2), (Ls - 0.035, 2 * sa, 2 * sa), "steel", R45)
+    sc = sa + 0.02
+    rbox(m, bone, name + "_collet", at(xs0), (0.07, 2 * sc, 2 * sc), "steel_d", Rr)
+    rbox(m, bone, name + "_collet_o", at(xs0), (0.036, 2 * sc, 2 * sc), "steel_d", R45)
     if binding:
-        rbox(m, bone, name + "_ligature", a + R @ np.array([xs - 0.14, 0, 0]), (0.12, s + 0.05, s + 0.05), "cloth_s", Rr)
-    hl = head_len
-    for i, (x0, x1, hw, ht) in enumerate(((0.0, 0.42, 1.05, 0.6), (0.36, 0.72, 0.75, 0.38), (0.66, 1.0, 0.42, 0.18))):
-        rbox(m, bone, "%s_pointe%d" % (name, i), a + R @ np.array([xs + (x0 + x1) / 2 * hl, 0, 0]),
-             ((x1 - x0) * hl, 2 * hw * s, 2 * ht * s), {"all": "iron_l", "+x": "iron"}, Rr)
+        rbox(m, bone, name + "_ligature", at(xs0 - 0.105), (0.1, 2 * sa, 2 * sa), "cloth_s", Rr)
+    # fer : nervure 3D (baguette fine en losange dans l'axe, jusqu'aux 3/5 du fer) puis deux plans croises
+    Rc = R @ rx(blade_roll + 45.0)
+    c1 = max(1.0 / 64 + 1e-3, 0.3 * s)
+    x1, x2 = xs0 + 0.11, xb0 + 0.6 * head_len
+    rbox(m, bone, name + "_nervure", at((x1 + x2) / 2), (x2 - x1, 2 * c1, 2 * c1), "steel", Rc)
+    for k, (mat, ww, rr) in enumerate((("blade", hw, 90.0), ("blade_n", 0.74 * hw, 0.0))):
+        Rk = R @ rx(blade_roll + rr)
+        cc = at((xb0 + L) / 2)
+        m.plane(bone, "%s_fer%d" % (name, k), "+z", cc[0] - head_len / 2, cc[1] - ww, cc[2],
+                cc[0] + head_len / 2, cc[1] + ww, cc[2], mat, rot=Rk)
     if nock:
-        rbox(m, bone, name + "_encoche", a + R @ np.array([0.0, 0, 0]), (0.07, s + 0.035, s + 0.035), "iron", Rr)
+        se = s / 2 + 0.0175
+        rbox(m, bone, name + "_encoche", at(0.025), (0.07, 2 * se, 2 * se), "steel_d", Rr)
+        y0, y1 = 0.135 * s, max(0.135 * s + 1.0 / 32 + 1e-3, s / 2)
+        for k, sg in enumerate((1, -1)):            # deux dents : la fente de l'encoche entre elles
+            rbox(m, bone, "%s_encoche_dent%d" % (name, k), a + Rr @ np.array([-0.02025, sg * (y0 + y1) / 2, 0.0]),
+                 (0.0565, y1 - y0, 0.66 * s), "steel_d", Rr)
     if vanes:
         x0 = 0.07
         for k in range(4):
             Rk = R @ rx(roll + 90.0 * k)
             cc = a + Rk @ np.array([x0 + vane_len / 2, s / 2 + vane_h / 2 - 0.01, 0])
             m.plane(bone, "%s_plume%d" % (name, k), "+z", cc[0] - vane_len / 2, cc[1] - vane_h / 2, cc[2],
-                    cc[0] + vane_len / 2, cc[1] + vane_h / 2, cc[2], "vane", rot=Rk)
+                    cc[0] + vane_len / 2, cc[1] + vane_h / 2, cc[2], "vane_c" if k == cock else "vane", rot=Rk)
     return out
 
 
@@ -2345,6 +2481,7 @@ def fix_holes(m, passes=10, verbose=True):
             byname.setdefault(b.name, []).append(b)
         A = m.atlas
         acts = {}
+        spots_of = {}
         for v in FAST:
             for spot in hole_spots(model, A.base[v], v):
                 boxes = _edge_boxes(m, model, v, spot, byname)
@@ -2358,6 +2495,7 @@ def fix_holes(m, passes=10, verbose=True):
                                key=lambda q: float(np.prod(q.hi - q.lo)))
                 if cands:
                     acts.setdefault(id(cands[0]), ("grow", cands[0]))
+                    spots_of.setdefault(id(cands[0]), []).append((v, spot))
         if not acts:
             break
         snap = [(bx, bx.lo.copy(), bx.hi.copy()) for bx in m.boxes]
@@ -2413,6 +2551,31 @@ def fix_holes(m, passes=10, verbose=True):
             m.resolve(verbose=False)
             model = m.to_json(b"")
             continue
+        if holes1 < holes0 and cop1 <= cop0 and getattr(m, "hole_prune", False) and len(acts) > 1 and it > 0:
+            # (option du modele, 1.40.1) passe groupee reussie, apres la premiere : une boite grossie dont le trou (ou
+            # les trous) est TOUJOURS la est remise a sa taille si rien n'empire (les pieces voisines d'une piece
+            # retouchee ne grossissent pas sans necessite)
+            before = {id(bx): (lo, hi) for bx, lo, hi in snap}
+            left = [(v, sp) for v in FAST for sp in hole_spots(model1, A.base[v], v)]
+
+            def still(v, sp):
+                return any(v2 == v and sp2[0] == sp[0] and abs(sp2[2] - sp[2]) + abs(sp2[3] - sp[3]) < 1.5 / 16
+                           for v2, sp2 in left)
+            for key in list(acts):
+                kind, bx = acts[key]
+                if kind != "grow" or not all(still(v, sp) for v, sp in spots_of.get(key, ())):
+                    continue
+                cur = (bx.lo.copy(), bx.hi.copy())
+                bx.lo, bx.hi = before[id(bx)][0].copy(), before[id(bx)][1].copy()
+                m.resolve(verbose=False)
+                h3, c3, mod3 = _count_defects(m)
+                if h3 <= holes1 and c3 <= cop1:
+                    del acts[key]
+                    holes1, cop1, model1 = h3, c3, mod3
+                else:
+                    bx.lo, bx.hi = cur
+                    m.resolve(verbose=False)
+                    holes1, cop1, model1 = _count_defects(m)
         if holes1 < holes0 and cop1 <= cop0:
             kept.extend(bx.name for _k, bx in acts.values())
             if verbose:
