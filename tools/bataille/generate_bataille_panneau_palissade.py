@@ -1,6 +1,6 @@
 """bataille_panneau_palissade (1.40.0, groupe K, element modulaire) : panneau de palissade (taille dans la case 15).
 
-Un troncon de la palissade de camp : cinq pieux ronds serres (memes futs, memes pointes claires en gradins, memes
+Un troncon de la palissade de camp : cinq pieux ronds serres (memes futs, memes pointes claires a 8 facettes, memes
 frettes de fer rivetees que bataille_palissade_camp, fonction bk.palisade), planches sombres derriere les jours,
 quelques pierres taillees claires au pied (bk.stone_pile), touffes d'herbe jaune-vert, plaque de mousse.
 ~2 x 2.6 x 0.6 blocs. Colliders : chaque pieu. Pas d'os anime.

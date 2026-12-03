@@ -1,6 +1,6 @@
 """bataille_obstacle_anticavalerie (1.39.0, groupe E) : obstacle anti-cavalerie (case 14 de bataille.png).
 
-Trois croix de grosses poutres equarries posees sur leurs pieds, chaque poutre taillee en pointe blanchie (gradins de
+Trois croix de grosses poutres equarries posees sur leurs pieds, chaque poutre taillee en pointe blanchie (4 facettes de
 bois taille a vif) au bout haut, bout bas scie clair ; les deux poutres d'une croix decalees en profondeur (mi-bois)
 et liees au croisement par deux bandes de corde croisees ; une longue poutre de liaison passe dans les croix du
 milieu et de droite et depasse a droite, cassee (bout eclate, echardes). Bouclier rouge a croix d'or (fixe, comme la

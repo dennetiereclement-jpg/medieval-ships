@@ -6,7 +6,7 @@ obstacles de siege, palissade de camp, drapeau de victoire et leurs pieces.
     (generateurs tools/bataille/generate_bataille_<cle>.py ; tout le groupe : python3 tools/bataille/batlib_k.py all)
 
 Copie adaptee de tools/bataille/batlib_e.py (1.39 : Painter a alpha 0/255, boites tournees, PLANS a une face,
-resolveur, fix_rot, fix_holes, search, rendu, icone, audit par atlas, pieux tailles, pointes en gradins, ligatures,
+resolveur, fix_rot, fix_holes, search, rendu, icone, audit par atlas, pieux tailles, pointes (1.40.1 : a facettes), ligatures,
 croix de poutres, bannieres a embleme), avec les tonneaux / caisses de batlib_c.py et l'epee plantee de batlib_d.py
 recrits sur ce socle. Palette relevee sur scratchpad/ref140/siege.png (cases 13, 14, 15, 19) : bois plus chaud et plus
 clair que la serie 1, pointes creme, ferrures grises, pierres claires.
@@ -248,7 +248,7 @@ def p_log(key):
 
 
 def p_tip(key, dark=0.0):
-    """Bois taille a vif (gradins de la pointe, image etiree) : clair, fibres en long, arete claire en haut, coups de
+    """Bois taille a vif (bout du fut sous la pointe, image etiree) : clair, fibres en long, arete claire en haut, coups de
     lame plus sombres."""
     def paint(p, V):
         b, l, d = V[key], V[key + "_l"], V[key + "_d"]
@@ -836,6 +836,243 @@ def p_drape_top(p, V):
                 p.put(i, j, p.jit(V["trim_l"] if i in (0, w - 2) else V["trim"], 4))
 
 
+# ---------------------------------------------------------------- POINTES (1.40.1) : peintres des sprites
+# Pointes de bois a FACETTES (triangles decoupes en alpha poses en pyramide), fers d'acier en PLANS croises, douille
+# octogonale, ligature, empennage en plans croises a encoches, encoche (nock). Meme code dans batlib_e / _k / _h.
+SHINE = dict(st=rgb("c2c7cc"), st_l=rgb("e4e8ec"), st_d=rgb("7a8088"), st_e=rgb("fbfcfd"), st_o=rgb("2a2c30"))
+CHAR = rgb("4c2e16")                 # extreme pointe durcie au feu
+FEATHER_RED = (rgb("a8261c"), rgb("d0483a"), rgb("641410"))     # plumes rouges (base, claire, sombre)
+
+
+def _tri_in(w, h, i, j, grow=0.4):
+    """Texel (i, j) dans le triangle isocele du sprite w x h (sommet en haut au milieu, base = toute la ligne du bas),
+    agrandi de grow texel : les facettes voisines se rejoignent sur leurs aretes sans fente."""
+    hw = (w / 2.0) * (j + 0.5) / h
+    return abs(i + 0.5 - w / 2.0) <= hw + grow
+
+
+def p_facet(key, bark=("wood_d", "wood"), fire=0.62, strokes=3, ss=2):
+    """Facette de pointe taillee (sprite decoupe, sommet en haut). La DECOUPE est calculee a ss fois la resolution du
+    dessin (aretes droites, sans dents) ; le dessin est en pixel art a la resolution 1/ss : bois clair et chaud
+    fraichement taille, fil du bois en lignes qui CONVERGENT vers la pointe, coups de hache (courts traits obliques
+    sombres, reprise claire dessous), aretes ombrees, extreme pointe plus sombre (durcie au feu), bas = transition
+    nette et irreguliere vers l'ecorce (copeaux)."""
+    def paint(p, V):
+        p.clear_all()
+        b, l, d = V[key], V[key + "_l"], V[key + "_d"]
+        bk_ = mix(V[bark[0]], V[bark[1]], 0.3)
+        W, H = p.w, p.h
+        w, h = W / ss, H / ss
+        rng = p.rng
+        cx = w / 2.0
+        ph = rng.uniform(0, 6.28)
+        cuts = []                                       # coups de hache : courts traits obliques sombres
+        for k in range(strokes):
+            cuts.append((rng.uniform(-0.45, 0.45), (0.3 + 0.55 * (k + rng.uniform(0.15, 0.85)) / strokes) * h,
+                         rng.choice((-1, 1)) * rng.uniform(0.18, 0.3) * h, rng.uniform(0.3, 0.42)))
+        nb = int(math.ceil(w))
+        jb, cur = [], rng.choice((2, 3))                # copeaux : bord de l'ecorce en marche lente (2 a 4 px)
+        for i in range(nb):
+            if i % 2 == 0:
+                cur = max(2, min(4, cur + rng.choice((-1, 0, 0, 1))))
+            jb.append(h - cur)
+        lines = (-0.78, -0.42, -0.1, 0.22, 0.52, 0.84) if w > 9 else (-0.6, 0.0, 0.6)   # fil qui converge
+        noise = {}
+        for J in range(H):
+            for I in range(W):
+                if not _tri_in(W, H, I, J):
+                    continue
+                i, j = I // ss, J // ss
+                key_ = (i, j)
+                if key_ not in noise:
+                    yc = j + 0.5
+                    t = yc / h
+                    hw = max(cx * t, 0.5)
+                    dx = i + 0.5 - cx
+                    u = max(-1.0, min(1.0, dx / hw))
+                    c = mix(l, b, 0.15 + 0.5 * t)
+                    near = min(abs(dx - uk * hw + 0.25 * math.sin(j * 0.5 + ph + k)) for k, uk in enumerate(lines))
+                    if near < 0.5:
+                        c = mix(c, d, 0.5)
+                    elif near < 1.5 and t > 0.25:
+                        c = mix(c, l, 0.22)
+                    for u0, t0, sl, ln in cuts:
+                        if abs(u - u0) > ln:
+                            continue
+                        lip = t0 + sl * (u - u0)
+                        if 0.0 <= lip - yc < 1.0:
+                            c = mix(c, d, 0.72)
+                        elif 0.0 <= yc - lip < 1.0:
+                            c = mix(c, l, 0.5)
+                        elif 0.0 < lip - yc < 4.0:
+                            c = mix(c, d, 0.14 * (1.0 - (lip - yc) / 4.0))
+                    if abs(dx) > hw - 1.0:
+                        c = mix(c, d, 0.3)
+                    if t < 0.22:
+                        c = mix(c, CHAR, fire * (1.0 - t / 0.22) ** 1.1)
+                    if j >= jb[min(i, nb - 1)]:
+                        c = mix(bk_, V[bark[0]], 0.3 if (i + j) % 3 == 0 else 0.0)
+                    elif j == jb[min(i, nb - 1)] - 1:
+                        c = mix(c, l, 0.5)
+                    noise[key_] = p.jit(c, 3)
+                p.put(I, J, noise[key_])
+    return paint
+
+
+def p_facet_gold(p, V, ss=2):
+    """Facette de fleuron dore (sprite decoupe, decoupe a ss x la resolution du dessin) : or clair au milieu, aretes
+    ombrees, reflet le long de l'axe."""
+    p.clear_all()
+    W, H = p.w, p.h
+    w, h = W / ss, H / ss
+    cx = w / 2.0
+    for J in range(H):
+        for I in range(W):
+            if not _tri_in(W, H, I, J):
+                continue
+            i, j = I // ss, J // ss
+            t = (j + 0.5) / h
+            hw = max(cx * t, 0.5)
+            dx = i + 0.5 - cx
+            c = mix(V["gold_l"], V["gold"], 0.2 + 0.6 * t)
+            if abs(dx) < 0.6 and t < 0.8:
+                c = mix(c, (255, 250, 220), 0.45)
+            if abs(dx) > hw - 1.0:
+                c = mix(c, V["gold_d"], 0.5)
+            if j >= h - 1:
+                c = V["gold_d"]
+            p.put(I, J, c)
+
+
+def p_head(p, V):
+    """Fer d'acier (sprite decoupe de largeur impaire, pointe en haut, douille en bas) en feuille de laurier : collet
+    etroit, epaules arrondies, flancs droits a peine creuses jusqu'a une pointe ACEREE d'un texel ; nervure centrale
+    blanche, pan gauche clair, pan droit plus sombre, fil vif le long du bord gauche, liseré sombre tout autour."""
+    p.clear_all()
+    w, h = p.w, p.h
+    cx = w / 2.0
+    S = SHINE
+    neck = 1.2
+
+    def half(j):
+        t = 1.0 - (j + 0.5) / h                         # 0 = bas (collet), 1 = pointe
+        if t < 0.12:
+            return neck
+        if t < 0.34:
+            s = (t - 0.12) / 0.22
+            return neck + (cx - 0.5 - neck) * math.sqrt(max(0.0, 1.0 - (1.0 - s) ** 2))
+        s = (t - 0.34) / 0.66
+        return (cx - 0.5) * (1.0 - s) ** 1.12
+
+    inside = [[abs(i + 0.5 - cx) <= half(j) + 0.45 for i in range(w)] for j in range(h)]
+
+    def ins(i, j):
+        return 0 <= i < w and 0 <= j < h and inside[j][i]
+
+    for j in range(h):
+        t = 1.0 - (j + 0.5) / h
+        for i in range(w):
+            if not inside[j][i]:
+                continue
+            dx = i + 0.5 - cx
+            edge = not (ins(i - 1, j) and ins(i + 1, j) and ins(i, j - 1) and ins(i, j + 1))
+            if abs(dx) < 0.6:
+                c = S["st_e"] if t > 0.12 else S["st_d"]
+                if t > 0.12 and edge and j > 1:
+                    c = S["st_o"]
+            elif edge:
+                c = S["st_o"]
+            elif t < 0.12:
+                c = S["st"]
+            elif dx < 0:
+                c = S["st_e"] if not ins(i - 2, j) else S["st_l"]
+            else:
+                c = S["st_d"] if not ins(i + 2, j) else mix(S["st"], S["st_d"], 0.35)
+            p.put(i, j, p.jit(c, 2))
+
+
+def p_feather(red=False):
+    """Empennage (sprite decoupe, haut = vers la pointe, bas = encoche) : deux barbes symetriques de part et d'autre
+    de la hampe (colonnes du milieu transparentes : la hampe passe la), basses devant, pleines ensuite, coupees en
+    biais au talon, deux ENCOCHES dans le bord ; barbes en diagonale ombrees, tuyau sombre, liseré au bord."""
+    def paint(p, V):
+        p.clear_all()
+        w, h = p.w, p.h
+        mid = w // 2
+        full = mid - 1
+        base = FEATHER_RED[0] if red else V["bone"]
+        lite = FEATHER_RED[1] if red else V["bone_l"]
+        dark = FEATHER_RED[2] if red else V["bone_d"]
+        notches = (int(h * 0.52), int(h * 0.7))
+        for j in range(h):
+            t = j / max(1, h - 1)
+            if t < 0.38:
+                ht = 1 + (full - 1) * (t / 0.38) ** 0.75
+            elif t > 0.84:
+                ht = full * (1.0 - 0.45 * (t - 0.84) / 0.16)
+            else:
+                ht = full
+            ht = int(round(ht))
+            for n in notches:
+                if j in (n, n + 1):
+                    ht = max(1, ht - (2 if j == n else 1))
+            for s in (-1, 1):
+                for k in range(ht):
+                    i = mid + k if s > 0 else mid - 1 - k
+                    if k == 0:
+                        c = mix(dark, V["plank_d"], 0.4)
+                    else:
+                        c = lite if s < 0 else base
+                        if (k + j) % 3 == 0:
+                            c = mix(c, dark, 0.35)
+                        if k == ht - 1:
+                            c = mix(c, dark, 0.55)
+                    p.put(i, j, p.jit(c, 3))
+    return paint
+
+
+def p_socket(p, V):
+    """Douille d'acier (image etiree) : reflet vertical, flancs plus sombres, LISERE sombre en haut et en bas."""
+    S = SHINE
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            u = (i + 0.5) / w
+            c = mix(S["st_l"], S["st_d"], abs(u - 0.38) * 1.4)
+            if abs(u - 0.38) < 0.12:
+                c = S["st_e"]
+            if j in (0, h - 1):
+                c = S["st_o"]
+            elif j in (1, h - 2):
+                c = mix(S["st_d"], S["st_o"], 0.4)
+            p.put(i, j, p.jit(c, 3))
+
+
+def p_nock(p, V):
+    """Encoche (image etiree) : corne sombre, fente noire au milieu, bords plus clairs."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = mix(V["plank_d"], V["bone_d"], 0.35)
+            if i in (0, w - 1) or j in (0, h - 1):
+                c = mix(c, V["bone_d"], 0.4)
+            if w // 2 - 1 <= i <= w // 2 and j < h - 1:
+                c = (34, 24, 18)
+            p.put(i, j, p.jit(c, 3))
+
+
+def p_lash(key):
+    """Ligature (image etiree, fil horizontal) : tours de corde / de cuir serres en biais, joints sombres."""
+    def paint(p, V):
+        b, l, d = V[key], V[key + "_l"], V[key + "_d"]
+        for j in range(p.h):
+            for i in range(p.w):
+                t = (j * 3 + i) % 6
+                c = l if t == 0 else (d if t >= 5 else b)
+                p.put(i, j, p.jit(c, 4))
+    return paint
+
+
 # (nom: largeur, hauteur, peintre) - largeur 64 = tuile au monde, sinon image etiree ; cut_* = sprite decoupe
 MATERIALS = {
     "wood_v": (64, 64, p_wood("wood", True, mud=0.2)), "wood_h": (64, 64, p_wood("wood", False, mud=0.2)),
@@ -862,6 +1099,20 @@ MATERIALS = {
     "cut_flag": (72, 48, p_flag), "cut_banner_a": (24, 44, p_banner(0)), "cut_banner_b": (20, 36, p_banner(1)),
     "cut_drape": (32, 20, p_drape), "cut_drape_top": (32, 16, p_drape_top),
 }
+
+# POINTES (1.40.1) : sprites ajoutes HORS de la disposition d'origine (bande du bas de l'atlas, EXTRA_Y) : les
+# regions et les graines des materiaux existants ne bougent pas.
+EXTRA_Y = 448
+EXTRA = {
+    "cut_tip4": (34, 64, p_facet("tip", bark=("rwood_d", "rwood"))),
+    "cut_tip8": (18, 64, p_facet("tip", bark=("rwood_d", "rwood"), strokes=2)),
+    "cut_tipg4": (34, 64, p_facet("tipg", bark=("wood_d", "wood"), fire=0.45)),
+    "cut_tipg8": (18, 64, p_facet("tipg", bark=("wood_d", "wood"), fire=0.45, strokes=2)),
+    "cut_goldtip4": (34, 64, p_facet_gold),
+    "cut_head": (13, 28, p_head), "cut_feather": (14, 20, p_feather()), "cut_feather_r": (14, 20, p_feather(True)),
+    "socket": (8, 8, p_socket), "nock": (6, 6, p_nock), "lash": (8, 8, p_lash("leather")),
+}
+MATERIALS.update(EXTRA)
 CUT = {k for k in MATERIALS if k.startswith("cut_")}
 CLOTH = {"cut_flag", "cut_banner_a", "cut_banner_b", "cut_drape", "cut_drape_top"}
 
@@ -873,15 +1124,25 @@ class Atlas:
     def __init__(self):
         self.regions = {}
         x = y = row = 0
-        order = sorted(MATERIALS.items(), key=lambda kv: (-(kv[1][0] >= T), -kv[1][1]))
+        order = sorted([kv for kv in MATERIALS.items() if kv[0] not in EXTRA],
+                       key=lambda kv: (-(kv[1][0] >= T), -kv[1][1]))
         for name, (w, h, _pa) in order:
             if x + w > TEX:
                 x, y, row = 0, y + row, 0
             self.regions[name] = (x, y, w, h)
             x += w
             row = max(row, h)
-        if y + row > TEX:
+        if y + row > EXTRA_Y:
             raise ValueError("materiaux trop nombreux pour l'atlas")
+        x, y, row = 0, EXTRA_Y, 0                  # sprites des pointes (1.40.1) : bande du bas, a part
+        for name, (w, h, _pa) in EXTRA.items():
+            if x + w > TEX:
+                x, y, row = 0, y + row, 0
+            self.regions[name] = (x, y, w, h)
+            x += w
+            row = max(row, h)
+        if y + row > TEX:
+            raise ValueError("sprites des pointes hors de l'atlas")
         self.arr = {}
         for c in COLORS:
             a = np.zeros((TEX, TEX, 4), np.uint8)
@@ -1863,20 +2124,129 @@ def wood_mat(wood, along="y", end="wood_end", top=None, bottom=None):
     return m
 
 
-TIP_STEPS = (0.84, 0.66, 0.48, 0.31, 0.15)
+# ---------------------------------------------------------------- POINTES (1.40.1) : geometrie
+TIP_FACETS = 4
+_T8 = math.tan(math.radians(22.5))
 
 
-def tip(f, bone, name, y0, w, d, L, mat="tip", steps=TIP_STEPS, up=True):
-    """Pointe taillee : gradins de bois clair de plus en plus fins (repere local du pieu, axe y), du niveau y0 sur la
-    longueur L (vers +y si up, sinon vers -y). Chaque gradin mord 1/32 dans le precedent (aucune face commune)."""
+def facets(f, bone, name, y0, w, d, L, n=4, mat=None, up=True, core=None):
+    """Pointe taillee a FACETTES dans le repere local f d'un pieu (axe y), du niveau y0 sur la longueur L (vers +y si
+    up, sinon vers -y) : n triangles decoupes en alpha (PLANS a une face, normale vers l'exterieur) dont les bases
+    sont les cotes du bout du fut (4 : rectangle w x d du pieu equarri ; 8 : octogone regulier inscrit, rondin) et
+    qui se rejoignent au sommet sur l'axe. Silhouette a bords droits, sans marche ; les sprites se recouvrent d'un
+    demi-texel sur les aretes (aucune fente). mat : sprite (cut_tip4 / cut_tip8 / cut_tipg4 ...). core : noyau plein
+    INSCRIT dans la pyramide, invisible : liste de tranches (a, b) en fractions de L (une boite chacune) ; sert a
+    garder un volume plein dans la pointe pour l'audit des jours (projection des pieces pleines)."""
+    if n == 8:
+        if abs(w - d) > 2e-3:
+            n = 4
+        else:
+            w = d = (w + d) / 2
+    mat = mat or "cut_tip%d" % n
+    hx, hz = w / 2.0, d / 2.0
+    if n == 4:
+        poly = [(hx, hz), (-hx, hz), (-hx, -hz), (hx, -hz)]
+    else:
+        a, b = hx, hx * _T8
+        poly = [(a, b), (b, a), (-b, a), (-a, b), (-a, -b), (-b, -a), (b, -a), (a, -b)]
+    sg = 1.0 if up else -1.0
+    apex = np.array([0.0, y0 + sg * L, 0.0])
     out = []
-    n = len(steps)
-    hs = L / n
-    for k, fr in enumerate(steps):
-        a = y0 + (k * hs if up else -k * hs)
-        lo_y, hi_y = (a - (0.03 if k else 0.02), a + hs) if up else (a - hs, a + (0.03 if k else 0.02))
-        faces = {"all": mat, ("-y" if up else "+y"): None, ("+y" if up else "-y"): mat + "_ring"}
-        out.append(f.box(bone, "%s_%d" % (name, k), (-w * fr / 2, lo_y, -d * fr / 2), (w * fr / 2, hi_y, d * fr / 2), faces))
+    for k in range(len(poly)):
+        p0 = np.array([poly[k][0], y0, poly[k][1]])
+        p1 = np.array([poly[(k + 1) % len(poly)][0], y0, poly[(k + 1) % len(poly)][1]])
+        mid = (p0 + p1) / 2
+        e = float(np.linalg.norm(p1 - p0))
+        ex = (p1 - p0) / e
+        v = apex - mid
+        s = float(np.linalg.norm(v))
+        ey = v / s
+        nz = np.cross(ex, ey)
+        if float(np.dot(nz, np.array([mid[0], 0.0, mid[2]]))) < 0:
+            ex, nz = -ex, -nz
+        Rl = np.column_stack([ex, ey, nz])
+        out.append(f.m.plane(bone, "%s_%d" % (name, k), f.pt(mid + v / 2), (e, s), mat, f.R @ Rl))
+    if core:
+        cm = "gold" if "gold" in mat else mat[4:].rstrip("0123456789")
+        k8 = 0.68 if n == 8 else 0.96            # carre inscrit dans l'octogone / dans le carre de la section
+        for k, (a, b) in enumerate(core):
+            fr = (1.0 - b) * k8
+            ya, yb = y0 + sg * a * L, y0 + sg * b * L
+            out.append(f.box(bone, "%s_noyau_%d" % (name, k), (-w * fr / 2, min(ya, yb), -d * fr / 2),
+                             (w * fr / 2, max(ya, yb), d * fr / 2), {"all": cm, ("-y" if up else "+y"): None}))
+    return out
+
+
+def tip(f, bone, name, y0, w, d, L, mat="tip", steps=None, up=True, n=None):
+    """Pointe taillee (1.40.1) : pyramide a facettes (facets) au lieu des anciens gradins. mat : bois du bout ("tip",
+    bois taille clair ; "tipg", blanchi ; "gold", fleuron) -> sprite cut_<mat><n> ; n = 4 (equarri) ou 8 (rondin).
+    steps : ignore (compatibilite des anciens appels)."""
+    n = n or TIP_FACETS
+    spr = {"gold": "cut_goldtip"}.get(mat, "cut_" + mat)
+    if n == 8 and spr + "8" not in MATERIALS:
+        n = 4
+    return facets(f, bone, name, y0, w, d, L, n=n, mat="%s%d" % (spr, n), up=up)
+
+
+def octo(f, bone, name, y0, y1, r, mat, rl=0.0, tilt=0.0):
+    """Prisme OCTOGONAL regulier d'apotheme r (repere local f, axe y) de y0 a y1 : quatre boites (deux alignees, deux
+    tournees de 45 deg) dont l'union est l'octogone. Faces du haut / du bas : celles des deux boites alignees,
+    etagees de 1/60 (jamais deux faces coplanaires) ; les boites a 45 deg n'en ont pas (petits coins sans couvercle)."""
+    out = []
+    a, b = r, r * _T8
+    st = 1.0 / 60
+    for k, (yaw, sx, sz) in enumerate(((0.0, a, b), (0.0, b, a), (45.0, a, b), (45.0, b, a))):
+        lo, hi = (y0 + st * k, y1 - st * k) if k < 2 else (y0, y1)
+        faces = mat if k < 2 else {"all": mat, "+y": None, "-y": None}
+        out.append(f.cbox(bone, "%s_%d" % (name, k), (0.0, (lo + hi) / 2, 0.0), (2 * sx, hi - lo, 2 * sz), faces,
+                          _rx(tilt) @ _ry(yaw + rl)))
+    return out
+
+
+def spearhead(f, bone, name, y0, L, W, th, sock=0.11, rim=False, lash=0.07, lash_mat="lash", mat="cut_head",
+              roll=0.0, sock_mat="socket", plane_roll=0.0, tilt=0.0):
+    """Fer metallique sur une hampe de section th (repere local f, axe y ; le fut s'arrete sous y0) : douille d'acier
+    OCTOGONALE 3D (octo) de y0 - sock a y0 a liseré sombre peint, bague en relief en plus si rim, ligature
+    (corde / cuir) sur la hampe sous la douille, fer en DEUX PLANS croises a 90 deg decoupes en alpha (sprite cut_head :
+    feuille de laurier acérée, nervure claire, trois tons d'acier, liseré sombre) de y0 - sock / 3 a y0 + L, large W,
+    tournes en plus de plane_roll autour de l'axe (jamais paralleles aux faces de la douille). tilt : douille et
+    ligature inclinees de +-tilt deg (fleches paralleles voisines : signes alternes, leurs bouts ne sont jamais
+    coplanaires d'une fleche a l'autre ; 3 deg = moins d'un vingtieme de pixel au bord)."""
+    out = []
+    r = th / 2 + 0.024
+    out += octo(f, bone, name + "_douille", y0 - sock, y0, r, sock_mat, roll, tilt)
+    if rim:
+        out += octo(f, bone, name + "_lisere", y0 - sock * 0.62, y0 - sock * 0.62 + 0.034, r + 0.018, sock_mat, roll)
+    if lash:
+        yl = y0 - sock - 0.022
+        out.append(f.cbox(bone, name + "_ligature", (0.0, yl - lash / 2, 0.0), (th + 0.036, lash, th + 0.036), lash_mat,
+                          _rx(tilt) @ _ry(roll)))
+    yb = y0 - sock / 3
+    c = f.pt((0.0, (yb + y0 + L) / 2, 0.0))
+    for k, a in enumerate((0.0, 90.0)):
+        out.append(f.m.plane(bone, "%s_fer_%d" % (name, k), c, (W, y0 + L - yb), mat, f.R @ _ry(roll + plane_roll + a)))
+    return out
+
+
+def fletching(f, bone, name, y0, fl, fw, roll=45.0, mat="cut_feather", nock=True, th=0.075, tail=0.0, nock_len=0.05,
+              nock_roll=45.0):
+    """Empennage : deux PLANS croises a 90 deg (sprite cut_feather : plumes a encoches, haut vers la pointe) de y0 a
+    y0 + fl (repere local f, axe y, le talon de la fleche en y = tail) ; encoche (nock) : petite boite tournee de 45 deg
+    qui prolonge la hampe au-dela du talon (fente sombre), a nock_roll (45 deg) des faces de la hampe. Si la
+    fleche est retournee (talon en haut), passer fl < 0."""
+    out = []
+    up = fl > 0
+    a, b = (y0, y0 + fl) if up else (y0 + fl, y0)
+    c = f.pt((0.0, (a + b) / 2, 0.0))
+    Rf = _rx(180.0) if not up else np.eye(3)
+    for k, rl in enumerate((roll, roll + 90.0)):
+        out.append(f.m.plane(bone, "%s_plume_%d" % (name, k), c, (fw, abs(fl)), mat, f.R @ _ry(rl) @ Rf))
+    if nock:
+        s = th * 0.8
+        sg = -1.0 if up else 1.0
+        yc = tail + sg * (nock_len / 2 - 0.012)
+        faces = {"all": "nock", ("+y" if up else "-y"): None}
+        out.append(f.cbox(bone, name + "_encoche", (0.0, yc, 0.0), (s, nock_len, s), faces, _ry(nock_roll)))
     return out
 
 
@@ -1909,10 +2279,11 @@ def splinters(f, bone, name, y0, w, d, rng, n=5, hmax=0.34, wood="wood"):
 
 
 def stake(m, bone, name, base, h, w, top="point", yaw=0.0, lean=(0.0, 0.0), d=None, wood="wood", tip_mat="tip",
-          tip_len=None, rng=None, R=None, shards=5, shard_h=0.3, y_base=None, bottom=None, shard_bone=None):
+          tip_len=None, rng=None, R=None, shards=5, shard_h=0.3, y_base=None, bottom=None, shard_bone=None,
+          n_facets=None):
     """Pieu de section w x d plante en base = (x, z), de longueur h (pointe comprise), tourne de yaw autour de son axe
     puis penche de lean = (ax, az) degres (ax > 0 : vers l'avant +z ; az > 0 : vers -x), ou oriente par R.
-    top : "point" (pointe taillee en gradins de bois clair), "broken" (cassure : bout eclate et echardes claires),
+    top : "point" (pointe taillee a facettes, voir facets ; n_facets = 4 equarri ou 8 rondin), "broken" (cassure : bout eclate et echardes claires),
     "flat" (bout scie). Le pied est souleve juste ce qu'il faut pour ne jamais passer sous le sol (y >= 0) ; bottom :
     materiau du bout inferieur s'il se voit (poutre couchee en biais), sinon pas de face.
     Rend (Frame du pieu, hauteur locale du fut)."""
@@ -1932,7 +2303,7 @@ def stake(m, bone, name, base, h, w, top="point", yaw=0.0, lean=(0.0, 0.0), d=No
     shaft = f.box(bone, name, (-w / 2, 0.0, -d / 2), (w / 2, hs, d / 2), wood_mat(wood, "y", end=end, bottom=None))
     shaft.faces["-y"] = None if bottom is None else (bottom, "stretch" if MATERIALS[bottom][0] < T else "tile")
     if top == "point":
-        tip(f, bone, name + "_pointe", hs, w, d, tl, tip_mat)
+        tip(f, bone, name + "_pointe", hs, w, d, tl, tip_mat, n=n_facets)
     elif top == "broken":
         splinters(f, shard_bone or bone, name + "_eclat", hs, w, d, rng, n=shards, hmax=shard_h, wood=wood)
     return f, hs
@@ -2214,33 +2585,33 @@ def crate(m, bone, name, lo, hi, lid=True, corners=True, top=None):
     return out
 
 
-def bolt(m, bone, name, a, b, th=0.075, head=0.34, hw=0.17, fl=0.36, fw=0.2, roll=0.0, nock=True):
-    """Grande fleche (carreau de baliste) du talon a a la pointe b : hampe de bois clair, douille de fer, fer en
-    losange (3 gradins d'acier clair bout a bout, fer plat : epaules larges, flancs, pointe effilee), empennage de deux plans croises creme
-    pres du talon, talon cercle de fer. Rend le repere (axe y local = la fleche) et la longueur."""
+def bolt(m, bone, name, a, b, th=0.075, head=0.34, hw=0.17, fl=0.36, fw=0.2, roll=0.0, nock=True, feather="cut_feather", **kw):
+    """Grande fleche (carreau de baliste) du talon a a la pointe b (1.40.1) : hampe de bois clair, ligature de cuir,
+    douille d'acier OCTOGONALE a liseré sombre, fer en deux PLANS croises decoupes (feuille de laurier acérée, acier
+    clair et brillant, nervure blanche, liseré sombre), empennage de deux plans croises a encoches pres du talon,
+    encoche (nock) au bout. La longueur totale (talon -> pointe) ne change pas. Rend (repere, longueur)."""
     a, b = np.array(a, float), np.array(b, float)
     d = b - a
     L = float(np.linalg.norm(d))
     R = axis_frame(d, roll=roll)
     f = Frame(m, a, R)
-    ys = L - head
-    f.box(bone, name, (-th / 2, 0.0, -th / 2), (th / 2, ys + 0.03, th / 2),
-                  {"all": "plank_v", "+y": "wood_end", "-y": "wood_end"})
-    dh = max(th / 2 + 0.0165, 0.05)
-    f.box(bone, name + "_douille", (-dh, ys - 0.08, -dh), (dh, ys + 0.012, dh), {"all": "iron"})
-    steps = ((1.0, 0.36), (0.64, 0.32), (0.28, 0.32))   # (largeur, longueur) : epaules, flancs, pointe ; fer plat
-    yy = ys
-    ft = hw * 0.3
-    for k, (fwid, fl_) in enumerate(steps):
-        hl = head * fl_
-        f.box(bone, "%s_fer_%d" % (name, k), (-hw * fwid / 2, yy, -ft / 2), (hw * fwid / 2, yy + hl, ft / 2),
-              {"all": "steel", "-y": None})
-        yy += hl
-    if nock:
-        f.box(bone, name + "_talon", (-th / 2 - P / 2, 0.014, -th / 2 - P / 2), (th / 2 + P / 2, 0.07, th / 2 + P / 2), "iron")
-    for k, rl in enumerate((45.0, 135.0)):
-        m.plane(bone, "%s_plume_%d" % (name, k), f.pt((0, 0.09 + fl / 2, 0)), (fw, fl), "cut_fletch", R @ _ry(rl))
+    bolt_parts(f, bone, name, L, th=th, head=head, hw=hw, fl=fl, fw=fw, nock=nock, feather=feather, **kw)
     return f, L
+
+
+def bolt_parts(f, bone, name, L, th=0.075, head=0.34, hw=0.17, fl=0.36, fw=0.2, nock=True, feather="cut_feather",
+               sock=0.11, lash=0.07, turn=0.0, tilt=0.0):
+    """Pieces de la grande fleche dans son repere f (talon en y = 0, pointe en y = L) : voir bolt. sock / lash :
+    longueurs de la douille et de la ligature ; turn : rotation propre du fer, de la douille, de la ligature, de
+    l'empennage et de l'encoche autour de l'axe (fleches paralleles voisines : 9 deg de plus a chacune, jamais deux
+    faces coplanaires d'une fleche a l'autre)."""
+    ys = L - head
+    s0 = 0.04 if nock else 0.0
+    f.box(bone, name, (-th / 2, s0, -th / 2), (th / 2, ys - 0.45 * sock, th / 2),
+          {"all": "plank_v", "+y": "wood_end", "-y": "wood_end"})
+    spearhead(f, bone, name, ys, head, hw, th, sock=sock, lash=lash, roll=22.5 + turn, plane_roll=-10.5, tilt=tilt)
+    fletching(f, bone, name, 0.09, fl, fw, roll=45.0 + turn, mat=feather, nock=nock, th=th, tail=s0,
+              nock_roll=45.0 + turn)
 
 
 def band(f, bone, name, y0, y1, w, d, out=0.022, mat="band"):
@@ -2300,14 +2671,14 @@ def flag(m, parent, name, attach, width, height, lanes=4, pleat=11.0, lean=6.0, 
 def palisade(m, bone, name, stakes, bands=((0.5, 0.62), (1.55, 1.67)), rng=None, back=(-0.16, -0.1), tip_len=0.56,
              collide=True):
     """Rangee de pieux tailles (palissade de camp, case 15) : stakes = [(x, h, w, ax, az, yaw, bois, z)] ; chaque pieu
-    est un fut de bois (fibres en long) a pointe claire en gradins, ceint de frettes de fer rivetees aux hauteurs
+    est un fut de bois (fibres en long) a pointe claire a 8 facettes (rondin), ceint de frettes de fer rivetees aux hauteurs
     `bands` ; des planches sombres bouchent les jours entre les pieux (on voit du bois dans l'ombre, pas le vide).
     Rend [(repere, hauteur du fut, x, w)]."""
     rng = rng or random.Random(zlib.crc32((m.name + name).encode()))
     frames = []
     for i, (x, h, w, ax, az, yaw, wood, z) in enumerate(stakes):
         f, hs = stake(m, bone, "%s_%d" % (name, i), (x, z), h, w, top="point", yaw=yaw, lean=(ax, az), wood=wood,
-                      tip_len=tip_len, rng=rng)
+                      tip_len=tip_len, rng=rng, n_facets=8 if wood.endswith("log") else 4)
         for k, (y0, y1) in enumerate(bands):
             if y1 < hs - 0.05:
                 band(f, bone, "%s_%d_frette_%d" % (name, i, k), y0 + 0.012 * (i % 3), y1 + 0.012 * (i % 3), w, w)

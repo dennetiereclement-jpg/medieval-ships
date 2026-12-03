@@ -1,7 +1,7 @@
 """bataille_drapeau_victoire (1.40.0, groupe K, 6 couleurs) : drapeau de victoire (case 19 de siege.png).
 
 Une haute hampe de bois chaud equarrie, plantee dans un tas de pierres et penchee vers la droite, coiffee d'un fleuron
-dore (bouton et pointe), trois bagues dorees ; le grand drapeau de la couleur flotte vers la droite (guindant le long
+dore (bouton et pointe a facettes), trois bagues dorees ; le grand drapeau de la couleur flotte vers la droite (guindant le long
 de la hampe, bord haut qui retombe un peu), embleme d'epees croisees or pres de la hampe, bord libre dechire en trois
 longues flammes effilochees, accrocs et fentes (alpha 0) ; la toile est en quatre lanes en zigzag (le vent la creuse),
 chacune dans un os wave_ ENFANT du precedent : le bout libre cumule les battements de la chaine, le drapeau bat fort.
@@ -83,7 +83,7 @@ def build(seed=0, sx=0.0, sl=0.0):
     f.box(r, "fleuron_bague", (-PW / 2 - 0.035, POLE_L - 0.02, -PW / 2 - 0.035), (PW / 2 + 0.035, POLE_L + 0.07, PW / 2 + 0.035),
           "gold")
     f.box(r, "fleuron_bouton", (-0.075, POLE_L + 0.06, -0.075), (0.075, POLE_L + 0.2, 0.075), "gold")
-    bk.tip(f, r, "fleuron_pointe", POLE_L + 0.19, 0.14, 0.14, 0.26, mat="gold", steps=(0.86, 0.5, 0.2))
+    bk.tip(f, r, "fleuron_pointe", POLE_L + 0.2, 0.15, 0.15, 0.3, mat="gold")      # pointe doree a 4 facettes
     ytop = POLE_L - 0.3
     for k, yb in enumerate((ytop + 0.02, ytop - FLAG_H * 0.5, ytop - FLAG_H + 0.1)):
         f.box(r, "bague_%d" % k, (-PW / 2 - 0.03, yb - 0.08, -PW / 2 - 0.03), (PW / 2 + 0.03, yb + 0.06, PW / 2 + 0.03),
