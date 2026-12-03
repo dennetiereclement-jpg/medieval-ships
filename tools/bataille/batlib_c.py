@@ -26,7 +26,11 @@ Les decorations sans variante utilisent bataille_c_rouge.png.
   - tuiles 64 px plaquees a 16 px par bloc sur les coordonnees du monde (bois, mousse, toile de sac, fer...) ;
   - "rock" / "rock_moss" / "rock_top" / "rock_dark" : pierre taillee grise biseautee, image CHOISIE A L'EXPORT selon la
     taille de la face (rectangulaires, 3 tirages par forme) ;
-  - images etirees (douelles de tonneau cerclees, planches de caisse, visiere du heaume, ecu peint, fer de lance) ;
+  - images etirees (douelles de tonneau cerclees, planches de caisse, visiere du heaume, ecu peint, douille d'acier,
+    collet de laiton, ligature de cuir) ;
+  - FER DE LANCE ACERE (1.40.1, spear()) : dessin pixel art du fer (losange effile, nervure centrale claire, facette
+    eclairee, facette d'ombre, tranchants avives, liseré sombre ; blade_codes) decoupe en alpha sur DEUX PLANS croises
+    a 90 degres, au-dessus d'une douille octogonale en croix, d'un collet de laiton et d'une ligature de cuir ;
   - sprites a decoupe alpha 0 / 255 (lierre, franges de mousse, herbes, plantes seches, bannieres dechirees) poses
     sur des PLANS (cube d'epaisseur 0, UNE face, nom cut_* : le chargeur BbModel la dessine des deux cotes).
 
@@ -483,6 +487,119 @@ def p_blade(p):
             p.put(i, j, p.jit(c, 4))
 
 
+
+# ---------------------------------------------------------------- fers aceres (1.40.1) : dessin du fer en plans croises
+# tons du fer : nervure, tranchant avive, facette eclairee, acier moyen, facette d'ombre, liseré sombre (acier clair et
+# brillant a reflets argentes, comme la reference ; "or" = fleurons dores des mats)
+BLADE_PAL = {"acier": ("fafcff", "dfe5ee", "bfc7d3", "969fae", "666e7e", "2a2d36"),
+             "or": ("fff4b8", "f8d878", "e2b048", "b8862c", "7e5618", "3e2808")}
+# formes : (ts, pe, pb, tn, hn) = fin de la montee des tranchants (fraction du fer), courbure des tranchants (1 = droits,
+# < 1 = ventre de feuille), courbure de la base (> 1 = epaules marquees), debut du collet (fraction de l'image),
+# demi-largeur du collet (fraction de la demi-largeur)
+BLADE_SHAPES = {"losange": (0.72, 1.0, 4.0, 0.85, 0.22),
+                "feuille": (0.56, 0.78, 1.9, 0.86, 0.24),
+                "fleuron": (0.62, 1.0, 2.2, 0.8, 0.3)}
+
+
+def blade_codes(W, H, shape):
+    """Texels du fer (W impair, pointe en haut, collet en bas qui entre dans la douille) : -1 transparent, 0 nervure
+    centrale claire, 1 tranchant avive (cote eclaire), 2 facette eclairee, 3 acier moyen, 4 ombre (a droite de la
+    nervure), 5 liseré sombre."""
+    ts, pe, pb, tn, hn = BLADE_SHAPES[shape]
+    half, c = W / 2.0, W // 2
+    hw = []
+    for j in range(H):
+        t = (j + 0.5) / H
+        if t >= tn:
+            w = hn
+        else:
+            tt = t / tn
+            w = (tt / ts) ** pe if tt <= ts else hn + (1 - hn) * (1 - ((tt - ts) / (1 - ts)) ** pb)
+        hw.append(w * half)
+    ins = [[abs(i - c) <= hw[j] + 0.05 for i in range(W)] for j in range(H)]
+
+    def inside(i, j):
+        if j >= H:
+            return 0 <= i < W and ins[H - 1][i]      # le collet continue dans la douille
+        return 0 <= i < W and 0 <= j and ins[j][i]
+    edge = [[ins[j][i] and not all(inside(a, b) for a, b in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)))
+             for i in range(W)] for j in range(H)]
+    out = [[-1] * W for _ in range(H)]
+    for j in range(H):
+        blade = (j + 0.5) / H < tn
+        for i in range(W):
+            if not ins[j][i]:
+                continue
+            dx = i - c
+            if edge[j][i]:
+                k = 5
+            elif not blade:
+                k = 2 if dx < 0 else (3 if dx == 0 else 4)
+            elif dx == 0:
+                k = 0
+            else:
+                s = 1 if dx > 0 else -1
+                bevel = any((not inside(a, b)) or (b < H and edge[b][a])
+                            for a, b in ((i + s, j), (i + s, j - 1), (i, j - 1), (i + s, j + 1))
+                            if abs(a - c) >= abs(dx))
+                if dx < 0:
+                    k = 1 if bevel else 2
+                else:
+                    k = 4 if dx == 1 else (2 if bevel else 3)
+            out[j][i] = k
+    return out
+
+
+def p_fer(shape, pal="acier"):
+    """Fer de lance a DECOUPE (pose sur deux PLANS croises) : silhouette en losange / feuille effilee, nervure centrale
+    claire, facette eclairee, facette d'ombre, tranchants avives, liseré sombre (blade_codes)."""
+    def paint(p):
+        p.clear()
+        cols = [rgb(x) for x in BLADE_PAL[pal]]
+        for j, row in enumerate(blade_codes(p.w, p.h, shape)):
+            for i, k in enumerate(row):
+                if k >= 0:
+                    p.put(i, j, cols[k])
+    return paint
+
+
+def p_douille(p):
+    """Douille d'acier (etiree sur chaque face de l'octogone en croix) : reflet vertical argente, flanc d'ombre, levre
+    claire en haut, ourlet sombre en bas."""
+    cols = [rgb(x) for x in BLADE_PAL["acier"]]
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = cols[1] if i == 1 else (cols[2] if i in (0, 2) else (cols[4] if i >= w - 2 else cols[3]))
+            if j == 0:
+                c = mix(c, cols[0], 0.5)
+            elif j == h - 1:
+                c = mix(c, cols[5], 0.55)
+            p.put(i, j, c)
+
+
+def p_collet(p):
+    """Collet de laiton (liseré) au pied de la douille : reflet vertical, flanc d'ombre, arete haute claire."""
+    l, b, d, dd = rgb("f4cc66"), rgb("c8923a"), rgb("86581e"), rgb("54360e")
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = l if i == 1 else (d if i >= w - 2 else b)
+            if j == 0:
+                c = mix(c, rgb("fff0b0"), 0.5)
+            elif j == h - 1:
+                c = mix(c, dd, 0.6)
+            p.put(i, j, c)
+
+
+def p_ligature(p):
+    """Ligature de cuir enroulee sur la hampe : spires en biais (arete claire, cuir, joint sombre)."""
+    l, b, d = rgb("a06a3c"), rgb("74462a"), rgb("3c2212")
+    for j in range(p.h):
+        for i in range(p.w):
+            p.put(i, j, (l, b, d)[(j + i // 3) % 3])
+
+
 def p_shield_face(p):
     """Ecu peint (16 x 20, etire sur la face avant du bouclier) : planches verticales peintes de la couleur du tissu,
     peinture usee (bois visible), croix doree a umbo, bordure de fer rivetee."""
@@ -852,6 +969,9 @@ for _k in BEVEL_KINDS:
     for _w, _h in BEVEL_SHAPES:
         for _n in range(BEVEL_N):
             MATERIALS["%s_%dx%d_%d" % (_k, _w, _h, _n)] = (_w, _h, p_bevel(_k))
+# fers aceres (1.40.1), ajoutes APRES tous les autres materiaux (graines de peinture des anciens inchangees)
+MATERIALS.update({"fer_losange": (11, 24, p_fer("losange")), "douille": (8, 8, p_douille), "collet": (8, 4, p_collet),
+                  "ligature": (8, 9, p_ligature)})
 # bannieres decoupees en lanes verticales (plis) : sous-regions des sprites peints entiers
 SUBS = {}
 for _b, (_w, _h, _p) in [(k, MATERIALS[k]) for k in ("banner_gate", "banner_stock", "banner_rack")]:
@@ -2312,26 +2432,47 @@ def helmet(m, bone, name, c, R, h):
     return out
 
 
-def spear(m, bone, name, base, L, shaft="wood_v", head=0.62):
-    """Lance debout (a tourner en groupe) : hampe 2 px, douille doree, fer en feuille (gradins etires 'blade'),
-    talon de fer. Renvoie la pointe (avant rotation)."""
+FER_SHAPE = {"fer_losange": "losange"}
+
+
+def spear(m, bone, name, base, L, shaft="wood_v", head=0.62, mat="fer_losange"):
+    """Lance debout (a tourner en groupe), pointe en (x, y + L, z) :
+    - talon de fer, hampe 2 px, LIGATURE de cuir enroulee sous le collet ;
+    - COLLET de laiton (liseré) et DOUILLE d'acier OCTOGONAUX en croix (deux boites croisees, hauteurs decalees de
+      1/32 : aucune face confondue), bague etroite a la bouche de la douille ;
+    - FER ACERE en losange / feuille : deux PLANS croises a 90 degres (cut_*, decoupe alpha 0/255, acier clair a
+      nervure centrale, liseré sombre) ; leur collet entre dans la douille. head = hauteur des plans du fer.
+    Renvoie les boites."""
     x, y, z = base
-    th = 2 * P
-    out = [m.box(bone, m.uniq("%s_hampe" % name), x - th / 2, y + 0.06, z - th / 2, x + th / 2, y + L - head, z + th / 2,
-                 {"all": shaft, "+y": "wood_end", "-y": "wood_end"})]
-    out.append(m.box(bone, m.uniq("%s_talon" % name), x - th / 2 - P / 4, y, z - th / 2 - P / 4, x + th / 2 + P / 4,
-                     y + 0.06, z + th / 2 + P / 4, "iron_s"))
-    yb = y + L - head
-    out.append(m.box(bone, m.uniq("%s_douille" % name), x - 1.5 * P, yb - 0.1, z - 1.5 * P, x + 1.5 * P, yb + 0.06,
-                     z + 1.5 * P, "brass"))
-    # fer en feuille : 4 gradins qui se chevauchent de 1/32 (aucune fente entre eux), epaisseurs alternees
-    segs = ((0.08, 0.14, 0.03), (0.16, 0.2, 0.05), (0.11, 0.16, 0.031), (0.05, 0.14, 0.047))
-    yy = yb + 0.06
-    for i, (hw, hh, ht) in enumerate(segs):
-        y0 = yy - (P / 2 if i else 0.0)
-        out.append(m.box(bone, m.uniq("%s_fer_%d" % (name, i)), x - hw, y0, z - ht, x + hw, yy + hh, z + ht,
-                         {"all": "blade", "+y": "steel_s", "-y": "steel_s"}))
-        yy += hh
+    W, H = MATERIALS[mat][0], MATERIALS[mat][1]
+    tn = BLADE_SHAPES[FER_SHAPE[mat]][3]
+    wf = head * W / H
+    yt = y + L
+    yp0 = yt - head                      # bas des plans (collet noye dans la douille)
+    yb0 = yt - head * tn                 # base de la lame
+    ys1 = yb0 - P / 2                    # bouche de la douille
+    yd1 = ys1 - 0.035                    # haut du corps de la douille (bague au-dessus)
+    yd0 = yd1 - 0.17
+    yc0 = yd0 - 0.07                     # collet (liseré) : yc0 .. yd0
+    yl1 = yc0                            # ligature (contre le collet)
+    yl0 = yl1 - 0.16
+    e = 1.0 / 32
+    out = [m.box(bone, m.uniq("%s_talon" % name), x - 1.25 * P, y, z - 1.25 * P, x + 1.25 * P, y + 0.06, z + 1.25 * P,
+                 "iron_s"),
+           m.box(bone, m.uniq("%s_hampe" % name), x - P, y + 0.06, z - P, x + P, yc0 + 0.03, z + P,
+                 {"all": shaft, "+y": "wood_end", "-y": "wood_end"}),
+           m.box(bone, m.uniq("%s_ligature" % name), x - 1.35 * P, yl0, z - 1.35 * P, x + 1.35 * P, yl1, z + 1.35 * P,
+                 {"all": "ligature", "+y": "wood_end", "-y": "wood_end"})]
+    for k, (a, b) in enumerate(((1.85, 1.55), (1.55, 1.85))):
+        out.append(m.box(bone, m.uniq("%s_collet" % name), x - a * P, yc0 + k * 0.6 * e, z - b * P, x + a * P,
+                         yd0 - k * 0.6 * e, z + b * P, {"all": "collet", "+y": "brass", "-y": "brass"}))
+    for k, (a, b) in enumerate(((1.4, 1.0), (1.0, 1.4))):
+        out.append(m.box(bone, m.uniq("%s_douille" % name), x - a * P, yd0 + k * e, z - b * P, x + a * P, yd1 - k * e,
+                         z + b * P, {"all": "douille", "+y": "steel_s", "-y": "steel_s"}))
+    out.append(m.box(bone, m.uniq("%s_bague" % name), x - 0.75 * P, yd1, z - 0.75 * P, x + 0.75 * P, ys1, z + 0.75 * P,
+                     {"all": "douille", "+y": "steel_s"}))
+    out.append(m.plane(bone, m.uniq("cut_%s_fer" % name), (x - wf / 2, yp0, z), (x + wf / 2, yt, z), "+z", mat))
+    out.append(m.plane(bone, m.uniq("cut_%s_fer_x" % name), (x, yp0, z - wf / 2), (x, yt, z + wf / 2), "+x", mat))
     return out
 
 

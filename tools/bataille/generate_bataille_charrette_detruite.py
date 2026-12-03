@@ -8,7 +8,7 @@ sur quatre poteaux (longerons du toit en pente, traverses, perche tombee en trav
 la couleur de la variante, AFFAISSEE (cinq pans inclines : retombees avant et arriere, creux entre les longerons),
 sept lambeaux serres en lanieres qui pendent devant (os wave_0 a wave_4, wave_7, wave_8), un sur le cote gauche
 (wavez_5) et un derriere (wave_6) ; caisse eventree a gauche, caisse ouverte a droite, sac,
-tas de pierres devant, lance brisee plantee a gauche avec un chiffon, foin et herbes sur la ridelle, touffes.
+tas de pierres devant, lance brisee plantee a gauche (fer acere en plans croises, douille, chiffon noue), foin et herbes sur la ridelle, touffes.
 ~4 x 3 x 2.5 blocs. Os : wave_0..wave_4, wavez_5, wave_6..wave_8, pulse_0, fx_cartsmoke_0..2 (fumee seulement si
 le reglage cartSmoke est actif).
     python3 tools/bataille/generate_bataille_charrette_detruite.py
@@ -17,6 +17,8 @@ import math
 import os
 import random
 import sys
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import batlib_b as bb  # noqa: E402
@@ -181,11 +183,15 @@ def props(m, r, rng):
             (-0.22, 0.86, 0.18, 0.12, 0.16, 8, "block"), (0.92, 1.12, 0.2, 0.12, 0.16, -30, "block_g"))):
         bb.rock(m, r if i < 3 else det, "pierre_%d" % i, (x, z), (sx, sy, sz), yaw=yaw, mat=mat)
     bb.rock(m, det, "pierre_haut", (-0.86, 0.88), (0.22, 0.14, 0.2), yaw=-14, mat="block_moss", y=0.25)
-    # lance brisee plantee a gauche, chiffon noue
-    lb = bb.beam(m, r, "lance", (-2.12, 0.03, 0.86), (-1.98, 1.28, 0.72), 0.075, 0.075, mat="beam_l", split_b=True, tip=0.1,
-                 seed=41, ground=True)
-    m.box(r, "lance_chiffon", -2.1, 0.9, 0.73, -1.98, 1.02, 0.85, "cloth_s")
-    m.box(r, "lance_chiffon_noeud", -2.08, 1.02, 0.75, -2.0, 1.06, 0.83, "rope_h")
+    # lance brisee plantee a gauche (le bout casse, eclate, dans la terre), fer acere en haut, chiffon noue dessous
+    la, ld = np.array([-2.12, 0.03, 0.86]), np.array([0.14, 1.25, -0.14])
+    ld = ld / np.linalg.norm(ld)
+    lc = la + ld * 0.86
+    bb.beam(m, r, "lance", la, lc + ld * 0.035, 0.075, 0.075, mat="beam_l", split_a=True, tip=0.1, seed=41, ground=True)
+    lh = m.bone("lance_fer", pivot=tuple(lc), rot=bb.up_frame(ld))
+    bb.spear_head(m, lh, "lance", lc[0], lc[1], lc[2], 0.4)
+    m.box(r, "lance_chiffon", -2.1, 0.7, 0.716, -1.976, 0.82, 0.84, "cloth_s")
+    m.box(r, "lance_chiffon_noeud", -2.08, 0.82, 0.736, -1.996, 0.86, 0.82, "rope_h")
     # foin et herbes sur la ridelle, touffes au sol
     for i, (x, z, s, k) in enumerate(((0.9, 0.0, 0.42, "straw"), (1.3, -0.2, 0.38, "grass_dry"), (0.55, -0.3, 0.3, "straw"))):
         bb.grass(m, "foin_%d" % i, (x, YF + 0.1, z), s, yaw=rng.uniform(0, 90), kind=k)

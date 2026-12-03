@@ -4,7 +4,7 @@ Catapulte brisee : chassis de deux longerons et traverses, plancher aux planches
 grosses roues A RAYONS cerclees de fer (batlib_b.wheel, fond sombre entre les rayons ; l'arriere droite a perdu deux
 troncons de jante et un rayon), une cinquieme roue arrachee et cassee appuyee a gauche ; chevalet large en deux A
 (jambes inclinees, traverses, poutre sommitale, ferrures) ; BRAS tombe en
-avant vers la gauche, pointe de fer conique, bout arriere ECLATE ; grosse CHAINE (maillons alternes) qui pend du sommet
+avant vers la gauche, pointe de fer ACEREE a 4 facettes sur une frette, bout arriere ECLATE ; grosse CHAINE (maillons alternes) qui pend du sommet
 jusqu'au poteau de
 butee (traverse et ferrure) ; corde qui pend, poutres brisees aux bouts eclates, gravats et pierres, mousse,
 touffes d'herbe. ~5 x 3.5 x 3 blocs. Os : fx_cartsmoke_0, fx_cartsmoke_1 (fumee seulement si cartSmoke).
@@ -87,14 +87,11 @@ def trestle(m, r):
 
 
 def arm(m, r):
-    """Bras tombe vers la gauche : bout arriere eclate, pointe de fer conique (trois troncons)."""
+    """Bras tombe vers la gauche : bout arriere eclate, pointe de fer ACEREE a 4 facettes sur une frette de fer."""
     a, b = np.array([0.62, 1.03, 0.04]), np.array([-1.8, 2.02, 0.04])
     out = bb.beam(m, r, "bras", a, b, 0.26, 0.26, mat="beam", split_a=True, tip=0.2, seed=7, overlap=True)
     R, L = out["R"], out["L"]
-    s0 = L - 0.03
-    for i, (ln, s) in enumerate(((0.16, 0.32), (0.15, 0.22), (0.14, 0.12))):
-        bb.rbox(m, r, "pointe_%d" % i, a + R @ np.array([s0 + ln / 2, 0, 0]), (ln, s, s), "iron", R)
-        s0 += ln - 0.03
+    bb.iron_point(m, r, "pointe", a, R, L, 0.26, length=0.46)
     m.box(r, "bras_lien", -0.05, 1.12, -0.12, 0.08, 1.47, 0.2, "rope_h")
     return out
 
