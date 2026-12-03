@@ -184,9 +184,8 @@ def build(lad=0.0, seed=0):
     fa = be.Frame(m, (2.75, 0.0, 0.55), R_ar)
     fa.o[1] = -fa.min_y((0, 0.39, 0), (0.044, 0.78, 0.044)) + 0.004
     fa.box(r, "fleche", (-0.022, 0.0, -0.022), (0.022, 0.78, 0.022), {"all": TW + "_v", "-y": None})
-    for k, a in enumerate((0.0, 90.0)):
-        c = fa.pt((0, 0.66, 0))
-        m.plane(r, "plume_%d" % k, c, (0.13, 0.2), "cut_fletch", R_ar @ be._ry(a))
+    # empennage (1.40.1) : plumes en plans croises a encoches, encoche (nock) au bout ; le fer est fiche dans le sol
+    be.fletching(fa, r, "fleche", 0.76, -0.2, 0.13, roll=0.0, nock=True, th=0.044, tail=0.78, nock_len=0.045)
     # ---- sol : plaques, herbes, fleurs
     for k, (x, z, sx, sz, mat, yaw) in enumerate(((-1.8, 0.9, 1.6, 1.2, "cut_patch_moss", 10), (0.3, 1.3, 1.8, 1.1, "cut_patch_dirt", -8),
                                                   (1.9, 0.6, 1.6, 1.2, "cut_patch_moss", 25), (-0.3, -1.4, 1.8, 1.0, "cut_patch_moss", -20),

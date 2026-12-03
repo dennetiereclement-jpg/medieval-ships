@@ -99,7 +99,8 @@ def build(seed=0, ax=0.0, bz=0.0):
                                              (1.2, -0.98, 1.1, -1.24, 1.22))):
         base = np.array([bx, 0.95, bz_])
         tipp = np.array([tx, 0.95 + L, tz])
-        bk.bolt(m, r, "fleche_dressee_%d" % k, base, tipp, th=0.075, head=0.4, hw=0.2, fl=0.3, fw=0.18, roll=20 * k)
+        bk.bolt(m, r, "fleche_dressee_%d" % k, base, tipp, th=0.075, head=0.4, hw=0.2, fl=0.3, fw=0.18, roll=20 * k,
+                turn=9.0 * k)
     # ---- ratelier a chevalets (barre haute) et cinq grandes fleches appuyees, penchees vers la droite
     xa, xb = RACK
     zt, yt = 0.3, 0.95                  # barre haute (les fleches s'y appuient devant)
@@ -116,7 +117,10 @@ def build(seed=0, ax=0.0, bz=0.0):
         contact = np.array([x, yt, zt + 0.05 + 0.045])
         base = contact - d * ((yt - 0.035) / d[1])
         L = 1.72
-        bk.bolt(m, r, "fleche_%d" % k, base, base + d * L, th=0.075, head=0.38, hw=0.16, fl=0.34, fw=0.2, roll=8.0)
+        # (1.40.1) fleches paralleles decalees le long de leur axe : douille et ligature inclinees de +-3 deg et fer
+        # tourne de 9 deg de plus a chaque fleche, jamais deux faces coplanaires d'une fleche a sa voisine
+        bk.bolt(m, r, "fleche_%d" % k, base, base + d * L, th=0.075, head=0.38, hw=0.16, fl=0.34, fw=0.2, roll=8.0,
+                turn=9.0 * k, tilt=3.0 if k % 2 else -3.0)
     # planches inclinees du ratelier, juste derriere les fleches (entre elles on voit du bois, jamais le vide)
     e1 = np.array([1.0, 0.0, 0.0])
     e2 = d - np.dot(d, e1) * e1

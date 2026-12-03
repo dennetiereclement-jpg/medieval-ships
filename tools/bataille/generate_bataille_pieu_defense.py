@@ -1,7 +1,7 @@
 """bataille_pieu_defense (1.40.0, groupe K, element modulaire) : pieu de defense (taille dans les cases 14 et 15).
 
 Un gros pieu equarri en bois chaud plante de biais, pointe vers l'avant (contre la cavalerie) : fut a fibres en long,
-longue pointe blanchie en gradins (bk.stake, comme les poutres des obstacles de siege), frette de fer rivetee et
+longue pointe blanchie a 4 facettes (bk.stake, comme les poutres des obstacles de siege), frette de fer rivetee et
 ligature de corde sombre ; il sort d'une motte de terre tassee (gradins de terre et de mousse) calee par des
 cailloux ; touffes d'herbe jaune-vert, plaque de mousse jaune.
 ~0.6 x 2 x 1 blocs. Collider : le pied du pieu et sa motte. Pas d'os anime.

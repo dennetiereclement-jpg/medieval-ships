@@ -1,6 +1,6 @@
 """bataille_obstacles_siege (1.40.0, groupe K) : obstacles de siege (case 14 de siege.png).
 
-Une rangee de cinq croix de poutres equarries en bois chaud, chaque poutre taillee en pointe blanchie (gradins de bois
+Une rangee de cinq croix de poutres equarries en bois chaud, chaque poutre taillee en pointe blanchie (4 facettes de bois
 taille a vif, bout presque blanc) en haut et sciee net en bas (bout clair) ; les deux poutres d'une croix decalees en
 profondeur et liees au croisement par une ligature de corde sombre et une ferrure ; les croix alternent un peu en
 profondeur et en orientation (pointes des croix voisines proches, sans se toucher). Plaques de mousse jaune-vert, cailloux, touffes d'herbe.

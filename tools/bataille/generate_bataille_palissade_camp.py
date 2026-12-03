@@ -1,6 +1,6 @@
 """bataille_palissade_camp (1.40.0, groupe K, 6 couleurs) : palissade de camp (case 15 de siege.png).
 
-Quatorze pieux serres de bois chaud (deux teintes), hauteurs inegales, tailles en longue pointe claire (gradins de bois
+Quatorze pieux serres de bois chaud (deux teintes), hauteurs inegales, tailles en longue pointe claire (8 facettes de bois
 taille a vif), chacun ceint de deux frettes de fer rivetees (en bas et a mi-hauteur) ; planches sombres derriere les
 jours. Deux bannieres de la couleur pendues devant la palissade a des barres a embouts et bagues dorees tenues par des
 pattes de fer : la grande au milieu, la petite a droite (galons or, epees croisees or, bas dechire en dents, accrocs).

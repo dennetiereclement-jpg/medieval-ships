@@ -1,6 +1,6 @@
 """bataille_piquets_brises (1.39.0, groupe E, 6 couleurs) : piquets brises (case 6 de bataille.png).
 
-Palissade de douze pieux tailles en pointe claire (gradins de bois taille a vif), deux troncons : a gauche sept
+Palissade de douze pieux tailles en pointe claire (4 facettes de bois taille a vif), deux troncons : a gauche sept
 pieux plus bas (un pieu casse au bout eclate, un pieu penche en arriere, le premier penche vers l'exterieur), a droite
 cinq grands pieux (un mince en retrait, le dernier penche vers l'exterieur). Trois traverses clouees devant les pieux
 (basse et milieu sur toute la longueur, haute sur le troncon droit), ligatures de corde jaune (bande + brin en

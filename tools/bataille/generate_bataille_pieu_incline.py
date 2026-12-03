@@ -1,7 +1,7 @@
 """bataille_pieu_incline (1.39.0, groupe E, element modulaire) : pieu en bois incline (pieux des cases 6 / 14).
 
 Un grand pieu de la palissade (meme fonction be.stake, memes textures) plante en biais vers l'avant comme une
-defense contre la cavalerie : fut de bois, pointe taillee en gradins de bois clair, ligature de corde a mi-hauteur,
+defense contre la cavalerie : fut de bois, pointe taillee a 4 facettes de bois clair, ligature de corde a mi-hauteur,
 motte de terre et cailloux au pied (calage), touffes d'herbe jaune-vert, plaque de mousse.
 ~0.6 x 2.6 x 1.2 blocs. Colliders : le fut en trois boites etagees. Pas d'os anime.
     python3 tools/bataille/generate_bataille_pieu_incline.py
