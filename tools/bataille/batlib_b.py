@@ -14,6 +14,8 @@ audit, rebouchage des trous, planche, icones, finish) pour les 6 couleurs de tis
     b = m.bone("caisse", pivot=(x, y, z), rot=bb.rz(12))         # os tourne (statique) : boites a plat dedans
     bb.beam(m, b, "poutre", a, c, 0.19, split_b=True)            # poutre orientee, bout ECLATE (echardes)
     bb.wheel(m, b, "roue", c, r, skip_rim=(3, 4), broken={2: 0.4})   # roue a rayons cerclee de fer, cassee
+    bb.spear_head(m, b, "lance", x, y, z, 0.4)                   # fer ACERE en plans croises, douille, collet (1.40.1)
+    bb.iron_point(m, r, "pointe", a, R, L, 0.26)                 # pointe de fer a 4 facettes triangulaires (1.40.1)
     w = m.bone("wave_0", pivot=(x, y_haut, z))                   # os anime : lambeau de toile qui ondule
     m.fx("fx_cartsmoke_0", (x, y, z))                            # os VIDE = point de particules
     m.collide((x0, y0, z0, x1, y1, z1))
@@ -612,6 +614,136 @@ def p_stick_cut(seed):
     return paint
 
 
+# ---------------------------------------------------------------- fers aceres (1.40.1) : dessin du fer en plans croises
+# tons du fer : nervure, tranchant avive, facette eclairee, acier moyen, facette d'ombre, liseré sombre (acier clair et
+# brillant a reflets argentes, comme la reference ; "or" = fleurons dores des mats)
+BLADE_PAL = {"acier": ("fafcff", "dfe5ee", "bfc7d3", "969fae", "666e7e", "2a2d36"),
+             "or": ("fff4b8", "f8d878", "e2b048", "b8862c", "7e5618", "3e2808")}
+# formes : (ts, pe, pb, tn, hn) = fin de la montee des tranchants (fraction du fer), courbure des tranchants (1 = droits,
+# < 1 = ventre de feuille), courbure de la base (> 1 = epaules marquees), debut du collet (fraction de l'image),
+# demi-largeur du collet (fraction de la demi-largeur)
+BLADE_SHAPES = {"losange": (0.72, 1.0, 4.0, 0.85, 0.22),
+                "feuille": (0.56, 0.78, 1.9, 0.86, 0.24),
+                "fleuron": (0.62, 1.0, 2.2, 0.8, 0.3)}
+
+
+def blade_codes(W, H, shape):
+    """Texels du fer (W impair, pointe en haut, collet en bas qui entre dans la douille) : -1 transparent, 0 nervure
+    centrale claire, 1 tranchant avive (cote eclaire), 2 facette eclairee, 3 acier moyen, 4 ombre (a droite de la
+    nervure), 5 liseré sombre."""
+    ts, pe, pb, tn, hn = BLADE_SHAPES[shape]
+    half, c = W / 2.0, W // 2
+    hw = []
+    for j in range(H):
+        t = (j + 0.5) / H
+        if t >= tn:
+            w = hn
+        else:
+            tt = t / tn
+            w = (tt / ts) ** pe if tt <= ts else hn + (1 - hn) * (1 - ((tt - ts) / (1 - ts)) ** pb)
+        hw.append(w * half)
+    ins = [[abs(i - c) <= hw[j] + 0.05 for i in range(W)] for j in range(H)]
+
+    def inside(i, j):
+        if j >= H:
+            return 0 <= i < W and ins[H - 1][i]      # le collet continue dans la douille
+        return 0 <= i < W and 0 <= j and ins[j][i]
+    edge = [[ins[j][i] and not all(inside(a, b) for a, b in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)))
+             for i in range(W)] for j in range(H)]
+    out = [[-1] * W for _ in range(H)]
+    for j in range(H):
+        blade = (j + 0.5) / H < tn
+        for i in range(W):
+            if not ins[j][i]:
+                continue
+            dx = i - c
+            if edge[j][i]:
+                k = 5
+            elif not blade:
+                k = 2 if dx < 0 else (3 if dx == 0 else 4)
+            elif dx == 0:
+                k = 0
+            else:
+                s = 1 if dx > 0 else -1
+                bevel = any((not inside(a, b)) or (b < H and edge[b][a])
+                            for a, b in ((i + s, j), (i + s, j - 1), (i, j - 1), (i + s, j + 1))
+                            if abs(a - c) >= abs(dx))
+                if dx < 0:
+                    k = 1 if bevel else 2
+                else:
+                    k = 4 if dx == 1 else (2 if bevel else 3)
+            out[j][i] = k
+    return out
+
+
+def p_fer(shape, pal="acier"):
+    """Fer a DECOUPE (pose sur deux PLANS croises) : silhouette en feuille / losange effile, nervure centrale claire,
+    facette eclairee, facette d'ombre, tranchants avives, liseré sombre (blade_codes)."""
+    def paint(p, V, var):
+        cols = [rgb(x) for x in BLADE_PAL[pal]]
+        codes = blade_codes(p.w, p.h, shape)
+        for j in range(p.h):
+            for i in range(p.w):
+                k = codes[j][i]
+                if k >= 0:
+                    p.put(i, j, cols[k])
+                else:
+                    p.clear(i, j, cols[5])
+    return paint
+
+
+def p_facette(p, V, var):
+    """Facette TRIANGULAIRE de la pointe de fer du bras (PLAN a decoupe, base a gauche, pointe a droite) : fer forge
+    clair (tons d'acier) qui s'eclaircit vers la pointe, arete a peine avivee, pied plus sombre, deux rivets."""
+    cols = [rgb(x) for x in BLADE_PAL["acier"]]
+    W, H = p.w, p.h
+    for i in range(W):
+        half = (1.0 - (i + 0.5) / W) * H / 2.0 + 0.45
+        for j in range(H):
+            y = abs(j + 0.5 - H / 2.0)
+            if y > half:
+                p.clear(i, j, cols[5])
+                continue
+            c = mix(cols[4], cols[2], min(1.0, 0.15 + i / W))
+            if y > half - 1.0:
+                c = mix(c, cols[1], 0.35)                  # arete
+            if i == 0:
+                c = mix(cols[5], cols[4], 0.5)
+            p.put(i, j, p.jit(c, 3))
+    for j in (H // 2 - H // 4, H // 2 + H // 4 - 1):
+        p.put(2, j, cols[1])
+        p.put(3, j, cols[5])
+
+
+def p_douille(p, V, var):
+    """Douille d'acier (etiree sur chaque face de l'octogone en croix) : reflet vertical argente, flanc d'ombre, levre
+    claire en haut, ourlet sombre en bas."""
+    cols = [rgb(x) for x in BLADE_PAL["acier"]]
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = cols[1] if i == 1 else (cols[2] if i in (0, 2) else (cols[4] if i >= w - 2 else cols[3]))
+            if j == 0:
+                c = mix(c, cols[0], 0.5)
+            elif j == h - 1:
+                c = mix(c, cols[5], 0.55)
+            p.put(i, j, c)
+
+
+def p_collet(p, V, var):
+    """Collet de laiton (liseré) au pied de la douille : reflet vertical, flanc d'ombre, arete haute claire."""
+    l, b, d, dd = rgb("f4cc66"), rgb("c8923a"), rgb("86581e"), rgb("54360e")
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = l if i == 1 else (d if i >= w - 2 else b)
+            if j == 0:
+                c = mix(c, rgb("fff0b0"), 0.5)
+            elif j == h - 1:
+                c = mix(c, dd, 0.6)
+            p.put(i, j, c)
+
+
 # ---------------------------------------------------------------- materiaux : nom -> (mode, largeur, hauteur, peintre)
 MATERIALS = {
     # tuiles 64 (planches, poutres, pierre)
@@ -682,6 +814,9 @@ MATERIALS = {
     "cabbage": ("stretch", 6, 6, p_fruit("cabbage")),
     "carrot": ("stretch", 4, 4, p_fruit("carrot")),
     "cheese": ("stretch", 6, 6, p_fruit("cheese")),
+    # fers aceres (1.40.1) : fer de lance en plans croises, facettes de la pointe du bras, douille, collet
+    "fer_feuille": ("cut", 9, 21, p_fer("feuille")), "facette": ("cut", 32, 24, p_facette),
+    "douille": ("stretch", 8, 8, p_douille), "collet": ("stretch", 8, 4, p_collet),
 }
 CUT = {n for n, (mode, _w, _h, _p) in MATERIALS.items() if mode == "cut"}
 
@@ -1372,6 +1507,64 @@ def beam(m, bone, name, a, b, w, h=None, mat="beam", roll=0.0, split_a=False, sp
             out["echarde_%s%d" % (side, k)] = rbox(m, bone, "%s_echarde_%s%d" % (name, side, k), a + R @ loc,
                                                     (xb - xa, y1 - y0, z1 - z0), mats, R)
     return out
+
+
+FER_SHAPE = {"fer_feuille": "feuille"}
+
+
+def up_frame(d):
+    """Matrice qui envoie +y sur la direction d (x et z locaux perpendiculaires) : piece construite debout puis
+    couchee le long de d (os tourne)."""
+    F = frame_of(d)
+    return np.column_stack([-F[:, 1], F[:, 0], F[:, 2]])
+
+
+def spear_head(m, bone, name, x, y, z, head, mat="fer_feuille", sock=(1.2, 0.85), coll=(1.6, 1.3), sock_h=0.13,
+               coll_h=0.07, bague=0.65):
+    """Tete de lance posee en (x, y, z) (pied du collet), pointe vers +y de l'os : COLLET de laiton (liseré) et
+    DOUILLE d'acier OCTOGONAUX en croix (deux boites croisees, hauteurs decalees de 1/32 : aucune face confondue),
+    bague a la bouche, FER ACERE = deux PLANS croises a 90 degres (decoupe alpha 0/255 : nervure claire, tons d'acier,
+    liseré sombre) dont le collet entre dans la douille. Renvoie le y de la pointe."""
+    W, H = MATERIALS[mat][1], MATERIALS[mat][2]
+    tn = BLADE_SHAPES[FER_SHAPE[mat]][3]
+    wf = head * W / H
+    e = 1.0 / 32
+    yd0 = y + coll_h
+    yd1 = yd0 + sock_h
+    ys1 = yd1 + 0.035
+    yt = ys1 + P / 2 + head * tn
+    yp0 = yt - head
+    for k, (a, b) in enumerate((coll, coll[::-1])):
+        m.box(bone, "%s_collet_%d" % (name, k), x - a * P, y + k * 0.6 * e, z - b * P, x + a * P, yd0 - k * 0.6 * e,
+              z + b * P, "collet", ground=False)
+    for k, (a, b) in enumerate((sock, sock[::-1])):
+        m.box(bone, "%s_douille_%d" % (name, k), x - a * P, yd0 + k * e, z - b * P, x + a * P, yd1 - k * e, z + b * P,
+              "douille", ground=False)
+    m.box(bone, name + "_bague", x - bague * P, yd1, z - bague * P, x + bague * P, ys1, z + bague * P, "douille",
+          ground=False)
+    m.plane(bone, "cut_%s_fer" % name, "+z", x - wf / 2, yp0, z, x + wf / 2, yt, z, mat)
+    m.plane(bone, "cut_%s_fer_x" % name, "+x", x, yp0, z - wf / 2, x, yt, z + wf / 2, mat)
+    return yt
+
+
+def iron_point(m, bone, name, a, R, L, w, length=0.46, sleeve=0.18):
+    """Pointe de fer au bout d'une poutre (a, repere R, longueur L, section w) : FRETTE de fer qui enveloppe le bout,
+    puis pyramide ACEREE a 4 FACETTES = quatre PLANS triangulaires (decoupe alpha) inclines vers l'axe, qui se
+    rejoignent exactement sur leurs aretes et a la pointe (silhouette a bords droits, sans marches)."""
+    g = 1.6 / 32
+    rbox(m, bone, name + "_frette", np.asarray(a, float) + R @ np.array([L - sleeve / 2 + 0.02, 0, 0]),
+         (sleeve, w + g, w + g), "iron", R)
+    p0 = np.asarray(a, float) + R @ np.array([L + 0.02, 0, 0])
+    pb = m.bone(name, bone, pivot=tuple(p0), rot=R)
+    h = (w + g) / 2 - 0.012
+    S = math.hypot(length, h)
+    th = math.degrees(math.atan2(h, length))
+    for k in range(4):
+        Rk = rx(90.0 * k) @ ry(th)
+        c = p0 + rx(90.0 * k) @ np.array([length / 2 - 0.005, 0.0, h / 2])
+        m.plane(pb, "cut_%s_facette_%d" % (name, k), "+z", c[0] - S / 2, c[1] - h, c[2], c[0] + S / 2, c[1] + h, c[2],
+                "facette", rot=Rk)
+    return pb
 
 
 def crate(m, bone, name, x0, x1, y0, y1, z0, z1, plank="crate", frame="beam_l", fw=2.0 * P, broken=None, open_top=False,

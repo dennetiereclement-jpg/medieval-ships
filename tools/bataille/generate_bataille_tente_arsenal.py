@@ -30,6 +30,8 @@ XE, YE = 2.42, 2.42             # avant-toits (x = +-XE)
 YR = 3.2                        # faitiere
 SAG = 0.22
 HOOK = (0.0, YR - 0.08, -0.35)
+LEAN = (7.0, 2.0, 3.0)          # inclinaison des lances des rateliers (reglage sans enclave parasite a l'audit)
+JIGGLE = 40
 SOURCES = ({"p": (HOOK[0], 2.15, HOOK[2]), "r": 2.8, "k": 1.05},)
 
 
@@ -38,7 +40,7 @@ def build():
     r = m.root
     rng = random.Random(10)
     # --- poteaux, faitiere, entrait du fond, haubans
-    bi.post(m, r, "poteau_c", 0.0, ZF, 3.58, w=0.26, cap_y=YR - 0.2, finial="knob", collars=(1.4,))
+    bi.post(m, r, "poteau_c", 0.0, ZF, 3.58, w=0.26, cap_y=YR - 0.2, finial="fleuron", collars=(1.4,))
     bi.post(m, r, "poteau_cf", 0.0, ZB, 3.2, w=0.22, finial=None, foot=False)
     for sx, nm in ((-1, "g"), (1, "d")):
         bi.post(m, r, "poteau_%s" % nm, sx * XE, ZF - 0.05, 2.78, w=0.24, cap_y=YE - 0.12, finial="knob")
@@ -82,7 +84,7 @@ def build():
         for j in range(3):
             x = x0 + 0.22 + j * (x1 - x0 - 0.44) / 2
             base = (x, 0.0, z + 0.14)
-            fr = bi.Frame(base, bi.rot(x=-7 - 2 * j, z=3 * (j - 1)))
+            fr = bi.Frame(base, bi.rot(x=-LEAN[0] - LEAN[1] * j, z=LEAN[2] * (j - 1)))
             with m.prop("lance_%d_%d" % (k, j)):
                 bi.spear(m, r, "lance_%d_%d" % (k, j), (x, 0.03, z + 0.14), 2.15 + 0.1 * (j % 2), frame=fr)
     # grand bouclier appuye devant le ratelier de droite
@@ -142,7 +144,7 @@ def build():
 
 def main():
     return bi.finish(build(), light=11, required=REQUIRED, sources=SOURCES, yaw=-10, pitch=16, zoom=0.62,
-                     max_cubes=400)
+                     max_cubes=400, jiggle=JIGGLE)
 
 
 if __name__ == "__main__":
