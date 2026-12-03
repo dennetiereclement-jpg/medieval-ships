@@ -64,6 +64,7 @@ import door_audit_large as DA  # noqa: E402
 import doorlib_large as DL  # noqa: E402  (rasteriseur avec ombrage Minecraft)
 import forge_audit as FA  # noqa: E402  (couverture / trous)
 import generate_galley as GG  # noqa: E402  (conversions de rotation Blockbench)
+import pointes_dja as PT  # noqa: E402  (pointes 1.40.1 : fers, empennages, lames effilees communs D / J / A)
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
@@ -772,6 +773,7 @@ MATERIALS = {
     "cut_fletch_r": (6, 8, p_cut_fletch(True)), "block_pale": (16, 16, p_block(pale=True)),
     "cauldron": (64, 64, p_cauldron), "cauldron_rim": (64, 64, p_cauldron_rim),
 }
+MATERIALS.update(PT.MATERIALS)       # pointes 1.40.1 (a la fin : disposition des materiaux existants inchangee)
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
 VARYING = {n for n, spec in MATERIALS.items() if len(spec) > 3 and spec[3]}
 BASE_ROWS = 448          # materiaux en y < 448 ; dessous, zones de lumiere cuite des deux feux
@@ -1567,8 +1569,9 @@ def mound(m, bone, name, blobs, seed, cell=0.25, step=2 * P, rough=0.05, moss=0.
 
 
 def sword(m, bone, name, base, yaw=0.0, tilt=(0.0, 0.0), blade=0.95, bury=0.1, heap=True):
-    """Epee plantee : lame d'acier a deux pans (gauche clair, droit sombre) qui entre dans le sol en base, garde de
-    laiton a quillons evases et langue, fusee de cuir, pommeau dore a huit pans et cabochon. Repere tourne
+    """Epee plantee : lame d'acier EFFILEE (arete centrale, demi-lames inclinees dont les fils convergent vers la
+    pointe enfouie en base), garde de laiton a quillons evases et langue, fusee de cuir, pommeau dore a huit pans et
+    cabochon. Repere tourne
     (tilt = (x, z) degres, puis yaw). Rend le repere et la hauteur du pommeau."""
     R = _ry(yaw) @ _rz(tilt[1]) @ _rx(tilt[0])
     bx, by, bz = base
@@ -1579,8 +1582,9 @@ def sword(m, bone, name, base, yaw=0.0, tilt=(0.0, 0.0), blade=0.95, bury=0.1, h
 
     def B(nm, x0, x1, y_0, y_1, z0, z1, mat, f=fr):
         return m.box(bone, "%s_%s" % (name, nm), bx + x0, y_0, bz + z0, bx + x1, y_1, bz + z1, mat, frame=f)
-    B("lame", -W / 2, W / 2, y0, L + 0.04, -Th / 2, Th / 2,
-      {"+z": "blade", "-z": "blade", "+x": "blade_edge", "-x": "blade_edge", "+y": "gold", "-y": None})
+    # lame effilee (1.40.1) : arete centrale et deux demi-lames inclinees en V dont les fils convergent vers la
+    # pointe enfouie (la lame se retrecit franchement jusqu'au sol)
+    PT.tapered_blade(sys.modules[__name__], m, bone, name + "_lame", fr, base, y0, L + 0.04, W, Th, ground_ratio=0.62)
     B("langue", -0.05, 0.05, L - 0.07, L + 0.03, -0.06, 0.06, "gold")
     B("garde", -0.1, 0.1, L, L + 0.105, -0.065, 0.065, "gold")
     for s in (-1, 1):
@@ -1738,17 +1742,18 @@ def charred_beam(m, bone, name, a, b, w=0.26, h=0.24, roll=0.0, rng=None, glow_b
 
 
 def arrow(m, bone, name, base, yaw=0.0, lean=20.0, L=0.75, fletch="cut_fletch", fs=1.0):
-    """Fleche plantee dans le sol : hampe de bois clair, encoche, empennage (deux plans croises)."""
+    """Fleche plantee dans le sol (fer enfoui) : hampe de bois clair, empennage de deux PLANS croises decoupes
+    (plumes en miroir a encoches, bande ; fletch = cut_fletch blanc / cut_fletch_r rouge), encoche de corne (nock)
+    3D au bout. Repere tourne (lean autour de z, puis yaw)."""
     R = _ry(yaw) @ _rz(lean)
     fr = Frame(base, R)
     bx, by, bz = base
     s = 0.027
+    me = sys.modules[__name__]
     hampe = m.box(bone, "%s_hampe" % name, bx - s, by + 0.004, bz - s, bx + s, by + L, bz + s,
                   {"all": "pole_v", "-y": None, "+y": "end"}, frame=fr)
-    for k, a in enumerate((0.0, 90.0)):
-        m.sprite(bone, "%s_plume_%d" % (name, k), (bx, by + L - 0.12 * fs, bz), 0.13 * fs, 0.21 * fs, _ry(a + 45), fletch,
-                 frame=fr, flip=bool(k))
-    lift([hampe], fr, 0.004)
+    parts = PT.fletching(me, m, bone, name, fr, (bx, by, bz), "y", L, s, fs=fs, mat=fletch)
+    PT.lift_rigid(me, [hampe] + parts, 0.004)
     return fr
 
 

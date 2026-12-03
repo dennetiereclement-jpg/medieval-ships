@@ -71,6 +71,7 @@ import door_audit_large as DA  # noqa: E402
 import doorlib_large as DL  # noqa: E402  (rasteriseur avec ombrage Minecraft)
 import forge_audit as FA  # noqa: E402  (couverture / trous)
 import generate_galley as GG  # noqa: E402  (conversions de rotation Blockbench)
+import pointes_dja as PT  # noqa: E402  (pointes 1.40.1 : fers, empennages, lames effilees communs D / J / A)
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
@@ -1031,6 +1032,7 @@ MATERIALS = {
     "steel": (3, 16, p_steel), "wax": (4, 8, p_wax),
     "glow_lantern": (10, 14, p_glow_lantern), "glow_flame": (4, 8, p_glow_flame), "glow_ember": (8, 8, p_glow_ember),
 }
+MATERIALS.update(PT.MATERIALS)       # pointes 1.40.1 (a la fin : disposition des materiaux existants inchangee)
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
 BASE_ROWS = 384          # materiaux en y < 384 ; dessous, zones de lumiere cuite des decorations eclairees
 ZONES = {"bataille_camp_abandonne": (0, 384), "bataille_camp_soins": (256, 384),
@@ -1985,14 +1987,15 @@ def candle(m, bone, name, pos, k, h=0.16, w=0.07):
 
 
 def sword(m, bone, name, base, yaw=0.0, lean=(0.0, 0.0), L=1.05, s=1.0):
-    """Epee plantee : lame d'acier (pointe dans le sol), garde, fusee, pommeau ; repere tourne autour du point
-    d'entree dans le sol."""
+    """Epee plantee : lame d'acier EFFILEE (arete, demi-lames inclinees, pointe dans le sol), garde, fusee, pommeau ;
+    repere tourne autour du point d'entree dans le sol."""
     x, y, z = base
     fr = Frame((x, y, z), rot(x=lean[1], z=lean[0]) @ rot(y=yaw))
     bl = 0.62 * L
     with m.prop(name):
-        m.box(bone, name + "_lame", x - 0.055 * s, y - 0.06, z - 0.018 * s, x + 0.055 * s, y + bl, z + 0.018 * s,
-              {"all": "steel", "+y": None, "-y": None}, frame=fr)
+        # lame effilee (1.40.1) : arete centrale, demi-lames inclinees dont les fils convergent vers la pointe enfouie
+        PT.tapered_blade(sys.modules[__name__], m, bone, name + "_lame", fr, (x, y, z), y - 0.06, y + bl, 0.11 * s,
+                         0.05 * s, ground_ratio=0.62)
         m.box(bone, name + "_garde", x - 0.19 * s, y + bl, z - 0.035 * s, x + 0.19 * s, y + bl + 0.06 * s,
               z + 0.035 * s, "brass", frame=fr)
         m.box(bone, name + "_fusee", x - 0.03 * s, y + bl + 0.06 * s, z - 0.03 * s, x + 0.03 * s, y + bl + 0.24 * s,
@@ -2002,17 +2005,16 @@ def sword(m, bone, name, base, yaw=0.0, lean=(0.0, 0.0), L=1.05, s=1.0):
     return fr
 
 
-def arrow(m, bone, name, base, lean=(0.0, 0.0), L=0.55):
-    """Fleche plantee : hampe, empennage (deux plans croises)."""
+def arrow(m, bone, name, base, lean=(0.0, 0.0), L=0.55, fletch="cut_feather"):
+    """Fleche plantee (fer enfoui, empennage en haut) : hampe, empennage de deux PLANS croises decoupes (plumes en
+    miroir a encoches, bande), encoche de corne (nock) 3D au bout."""
     x, y, z = base
     fr = Frame((x, y, z), rot(x=lean[1], z=lean[0]))
+    s = 0.017
     with m.prop(name):
-        m.box(bone, name, x - 0.017, y + 0.02, z - 0.017, x + 0.017, y + L, z + 0.017,
+        m.box(bone, name, x - s, y + 0.02, z - s, x + s, y + L, z + s,
               {"all": "beam_v", "-y": None, "+y": "end"}, frame=fr)
-        for k, a in enumerate((20, 110)):
-            ar = math.radians(a)
-            m.sprite(bone, "%s_plume_%d" % (name, k), (x, y + L - 0.1, z), 0.1, 0.16,
-                     basis((math.cos(ar), 0, -math.sin(ar)), (0, 1, 0)), "cut_fletch", frame=fr, flip=bool(k))
+        PT.fletching(sys.modules[__name__], m, bone, name, fr, (x, y, z), "y", L, s, fs=0.8, mat=fletch)
     return fr
 
 

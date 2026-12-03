@@ -132,7 +132,7 @@ def build():
     with m.prop("caisse_fleches"):
         bj.crate(m, r, "caisse_fleches", (-2.72, 0.0, 0.82), (-2.3, 0.36, 1.2), brace=None)
     for i, (x, z, lx) in enumerate(((-2.62, 0.94, -0.05), (-2.5, 1.06, 0.03), (-2.4, 0.92, 0.08))):
-        bj.spear(m, r, "fleche_%d" % i, (x, 0.3, z), (x + lx, 1.0 + 0.05 * i, z + 0.02), w=0.045, tip=0.17)
+        bj.arrow_up(m, r, "fleche_%d" % i, (x, 0.3, z), (x + lx, 1.0 + 0.05 * i, z + 0.02), w=0.045, head=0.2)
     # --- auvent : deux pans affaisses de la couleur, lambrequins
     z0, z1 = ZB - 0.18, ZF + 0.2
     left = bj.roof_sag(m, r, "pan_g", (CH[0] + 0.02, 3.34), (XL - 0.16, 3.05), z0, z1, sag=0.06, n=2)
