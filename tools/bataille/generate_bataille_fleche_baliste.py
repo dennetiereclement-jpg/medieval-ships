@@ -1,8 +1,9 @@
 """bataille_fleche_baliste (1.40.0, groupe G, element modulaire) : grande fleche de baliste (case 04).
 
-Le carreau de la baliste (meme fonction batlib_g.bolt, memes textures), en grand : fut carre en bois clair, douille
-de fer, pointe de fer a trois etages, encoche de fer, EMPENNAGE de 4 plumes rouges (plans a decoupes). Posee
-INCLINEE : la pointe a laboure le sol (petite motte de terre et cailloux devant elle), l'arriere repose sur un
+Le carreau de la baliste (meme fonction batlib_g.bolt, memes textures), en grand : fut carre en bois clair, DOUILLE
+octogonale d'acier clair et son collet, FER en feuille de laurier acere (1.40.1 : deux plans croises a decoupes,
+nervure 3D ; lame inclinee de 35 deg), encoche fourchue, EMPENNAGE de 4 plumes rouges dont une creme (plans a
+decoupes). Posee INCLINEE : la pointe a laboure le sol (petite motte de terre et cailloux devant elle), l'arriere repose sur un
 eclat de poutre ; touffes d'herbe. ~2.5 x 0.5 x 0.6 blocs (<= 120 cubes). Pas d'os anime.
     python3 tools/bataille/generate_bataille_fleche_baliste.py
 """
@@ -23,8 +24,9 @@ def build():
     m = bg.Model(NAME)
     r = m.root
     tail = np.array([-1.18, 0.47, -0.06])
-    head = np.array([1.2, 0.1, 0.08])
-    bg.bolt(m, r, "carreau", tail, head, shaft=0.12, head_len=0.5, vane_len=0.42, vane_h=0.13, roll=0.0)
+    head = np.array([1.2, 0.11, 0.08])
+    bg.bolt(m, r, "carreau", tail, head, shaft=0.12, head_len=0.52, vane_len=0.46, vane_h=0.15, roll=0.0,
+            blade_roll=35.0)
     # eclat de poutre sous l'arriere (le carreau y repose)
     bg.beam(m, r, "cale", (-0.98, 0.1, -0.32), (-0.82, 0.1, 0.3), 0.2, 0.18, mat="beam_o", split_a=True, split_b=True,
             tip=0.08, seed=3, ground=True)

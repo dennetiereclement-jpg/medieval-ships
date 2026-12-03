@@ -10,7 +10,9 @@ Grande arbalete sur affut a roues, tiree vers l'AVANT (+z) :
   pointes ;
 - GRIFFE (chariot de detente) qui retient la corde, TREUIL a l'arriere (tambour garni de corde entre deux joues,
   croisillons de manoeuvre) et son cable jusqu'a la griffe ;
-- CARREAU (os `carreau`) dans la gorge : fut clair, pointe de fer large, empennage rouge (batlib_g.bolt) ;
+- CARREAU (os `carreau`) dans la gorge : fut clair, grand fer d'acier clair en feuille de laurier (1.40.1 : plans
+  croises a decoupes, nervure, douille octogonale a collet), encoche fourchue, empennage rouge et creme
+  (batlib_g.bolt ; memes os, pivots, cles et evenements qu'en 1.40.0) ;
 - autour : caisse de carreaux debout, coffre ferre, cailloux, tas de bois, herbe ; deux chiffons rouges (wave_).
 Animations (contrat 1.40.0 C, cles lineaires, rotation en degres autour des axes des blocs dans ce fichier) :
 - `tension` (hold, 1.5 s) : le treuil tourne de deux tours, le cable raccourcit, la griffe recule de 0.95 bloc en
@@ -211,7 +213,7 @@ def surroundings(m, r):
     dc = m.bone("detail_carreaux")              # petits accessoires : masques au loin
     for i, (x, z, dx, dz) in enumerate(((-1.62, 1.02, -0.2, -0.06), (-1.46, 1.14, 0.0, 0.1), (-1.3, 1.26, 0.2, 0.04))):
         bg.bolt(m, dc, "carreau_debout_%d" % i, (x, 0.1, z), (x + dx, 1.2 + 0.07 * i, z + dz), shaft=0.09, head_len=0.34,
-                vane_len=0.22, vane_h=0.07, roll=20.0 * i)
+                vane_len=0.26, vane_h=0.085, roll=20.0 * i, blade_roll=-30.0 + 30.0 * i)
     bg.chest(m, r, "coffre", (-1.36, 0.42), 0.46, 0.34, 0.32, yaw=14.0)
     for i, (x, z, sx, sy, sz, yaw, mat) in enumerate(((-1.0, 1.55, 0.2, 0.12, 0.16, 20, "block"),
                                                      (-1.75, 0.55, 0.16, 0.1, 0.14, -30, "block_g"),
@@ -358,6 +360,7 @@ def animations(m):
 
 def build():
     m = bg.Model(NAME)
+    m.hole_prune = True          # 1.40.1 : rebouchage des trous sans grossir une piece qui n'y sert pas
     r = m.root
     chassis(m, r)
     wheels(m, r)
@@ -367,7 +370,7 @@ def build():
     arm(m, -1)
     claw_winch(m, r)
     c = m.bone("carreau", pivot=tuple(BPIV), trig=True)
-    bg.bolt(m, c, "carreau", (0.0, YB, BOLT_T), (0.0, YB, BOLT_H), shaft=0.09, head_len=0.34)
+    bg.bolt(m, c, "carreau", (0.0, YB, BOLT_T), (0.0, YB, BOLT_H), shaft=0.09, head_len=0.4)
     surroundings(m, r)
     animations(m)
     m.collide((-1.05, 0.0, -1.5, 1.05, 0.82, 1.35))
