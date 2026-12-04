@@ -73,7 +73,7 @@ def roof_slope(m, bone, name, side, mats, sag=SAG, x0=-XW - OV, x1=XW + OV, eave
 def guy(m, bone, name, top, stake_xz, rng, yaw=0.0):
     """Hauban de corde du haut d'un poteau a un piquet enfonce au sol."""
     bo.rope_line(m, m.detail, name, top, (stake_xz[0], 0.2, stake_xz[1]), th=1.4 * P, sag=0.04)
-    bo.stake(m, bone, name + "_piquet", stake_xz[0], stake_xz[1], yaw=yaw)
+    bo.stake(m, m.detail, name + "_piquet", stake_xz[0], stake_xz[1], yaw=yaw)
 
 
 def ball_stock(m, r, state, rng):
@@ -90,11 +90,11 @@ def ball_stock(m, r, state, rng):
             continue
         m.beam(r, "bac_madrier_%d" % k, a, 0.0, b, c, h, d, kind="planks")
     for k, (xa, za) in enumerate(((x0, z0), (x1, z0), (x0, z1), (x1, z1))):
-        m.box(r, "bac_coin_%d" % k, xa - 0.035, 0.12, za - 0.035, xa + 0.035, h + 0.03, za + 0.035, "iron_s")
+        m.box(m.detail, "bac_coin_%d" % k, xa - 0.035, 0.12, za - 0.035, xa + 0.035, h + 0.03, za + 0.035, "iron_s")
     bones = []
     cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
     pos = []
-    dd = 2 * RB + 0.03
+    dd = 2 * RB - 0.03
     layers = ((3, 0.06 + RB), (2, 0.06 + RB + dd * 0.72), (1, 0.06 + RB + dd * 1.44))
     if state == "endommagee":
         layers = layers[:2]
@@ -109,7 +109,7 @@ def ball_stock(m, r, state, rng):
     pos.sort(key=lambda p: (-p[1], p[2], p[0]))          # sommet d'abord, puis l'arriere
     for k, p in enumerate(pos):
         b = m.bone("stock_boulet_%d" % k, r, pivot=p)
-        bo.ball(m, b, "boulet_%d" % k, p, RB, yaw=rng.uniform(0, 40))
+        bo.ball(m, b, "boulet_%d" % k, (p[0], p[1] + (k % 3) / 48.0, p[2]), RB)
         bones.append("stock_boulet_%d" % k)
     top = max(p[1] for p in pos) + RB + 0.05
     m.collide((x0, 0.0, z0, x1, h, z1))
@@ -129,6 +129,11 @@ def arrow_stock(m, r, state, rng):
         for j, y in enumerate(tops):
             m.beam(r, "chevalet_%d_barre_%d" % (k, j), x0 + 0.1, y - 0.09, z - 0.06, x1 - 0.1, y, z + 0.06)
         m.beam(r, "chevalet_%d_patin" % k, x0 - 0.05, 0.0, z - 0.1, x1 + 0.05, 0.08, z + 0.1)
+        m.box(r, "chevalet_%d_flasque" % k, x0 + 0.1, 0.08, z - 0.04, x1 - 0.1, tops[1] - 0.09, z + 0.04,
+              {"all": "planks_v", "+y": "end"})
+    if state != "detruite":
+        m.box(r, "chevalet_fond", x1 - 0.1, 0.0, z0 + 0.15, x1 - 0.02, tops[1] + 0.05, z1 - 0.25,
+              {"all": "planks_v", "+y": "end"})
     bones = []
     spots = []
     nper = 3
@@ -197,7 +202,7 @@ def build(state):
                     finial="knob" if x else "fleuron")
             if broken:
                 bo.post(m, r, "poteau_ar_2", x, ZB, 1.55, w=0.22, finial=None)
-                bo.pole(m, r, "poteau_ar_2_haut", (x - 0.25, 0.12, ZB + 0.7), (x - 1.35, 0.12, ZB + 1.9), w=0.2,
+                bo.pole(m, r, "poteau_ar_2_haut", (x + 0.35, 0.12, ZB - 0.25), (x + 0.9, 0.12, ZB - 1.55), w=0.2,
                         broken=True)
             else:
                 bo.post(m, r, "poteau_ar_%d" % (x > 0 if x else 2), x, ZB, YE + 0.05, w=0.22, cap_y=YE - 0.22,
@@ -205,8 +210,8 @@ def build(state):
         for x in (-XW, XW):
             bo.post(m, r, "poteau_faite_%d" % (x > 0), x, ZR, YR + 0.05, w=0.24, finial="fleuron")
         bo.rod(m, r, "faitiere", (-XW - 0.15, YR - 0.05, ZR), (XW + 0.15, YR - 0.05, ZR), w=0.16, mat="beam_h")
-        for x in (-XW, 0.0) + (() if state == "endommagee" else (XW,)):
-            m.beam(r, "entrait_%d" % int(x), x - 0.07, YE - 0.16, ZB - 0.06, x + 0.07, YE - 0.04, ZF + 0.06)
+        for x in (-XW,) + (() if state == "endommagee" else (XW,)):
+            m.beam(r, "entrait_%d" % int(x), x - 0.07, YE - 0.2, ZB - 0.03, x + 0.07, YE - 0.065, ZF + 0.03)
         m.beam(r, "sabliere_av", -XW + 0.12, YE - 0.16, ZF - 0.06, XW - 0.12, YE - 0.04, ZF + 0.06)
         m.beam(r, "sabliere_ar", -XW + 0.12, YE - 0.16, ZB - 0.06, (XW if state != "endommagee" else 1.0) - 0.12,
                YE - 0.04, ZB + 0.06)
@@ -249,7 +254,7 @@ def build(state):
         for k, z in enumerate((zl0 + 0.12, (zl0 + zl1) / 2, zl1 - 0.12)):
             bo.post(m, r, "poteau_appentis_%d" % k, XL, z, YL - 0.05, w=0.2, finial=None)
             m.collide((XL - 0.13, 0.0, z - 0.13, XL + 0.13, YL, z + 0.13))
-        m.beam(r, "appentis_sabliere", XL - 0.08, YL - 0.2, zl0 + 0.05, XL + 0.08, YL - 0.06, zl1 - 0.05)
+        m.beam(r, "appentis_sabliere", XL - 0.08, YL - 0.23, zl0 - 0.08, XL + 0.08, YL - 0.04, zl1 + 0.04)
         for k, z in enumerate((zl0 + 0.12, zl1 - 0.12)):
             bo.rod(m, r, "appentis_chevron_%d" % k, (XL, YL - 0.1, z), (-XW, YE - 0.1, z), w=0.12, mat="beam_h")
         up = np.array([XW + XL, 0, 0])
@@ -282,9 +287,9 @@ def build(state):
         w4 = m.bone("wave_4", r, pivot=(0.0, 2.6, ZF + 0.5))
         m.plane_xy(w4, "etendard", -0.34, 1.5, 0.34, 2.6, ZF + 0.5, "cut_etendard")
         # lanternes
-        bo.lantern(m, r, "lanterne_g", (-2.0, YR - 0.12, ZR), 0, scale=1.15, hang=True, chain=0.82)
+        bo.lantern(m, r, "lanterne_g", (-2.0, YR - 0.05, ZR), 0, scale=1.15, hang=True, chain=0.5)
         if state == "intacte":
-            bo.lantern(m, r, "lanterne_d", (2.0, YR - 0.12, ZR), 1, scale=1.15, hang=True, chain=0.82)
+            bo.lantern(m, r, "lanterne_d", (2.0, YR - 0.05, ZR), 1, scale=1.15, hang=True, chain=0.5)
         else:
             bo.lantern(m, r, "lanterne_d", (1.2, 0.0, 1.3), 1, scale=1.0)
         bo.lantern(m, r, "lanterne_appentis", (-5.9, YL - 0.12, -1.2), 2, scale=1.0, hang=True, chain=0.25)
@@ -296,7 +301,7 @@ def build(state):
     # ---------------------------------------------------------- mobilier
     if state != "detruite":
         # etageres du fond
-        for k, (x0, x1) in enumerate(((-3.75, -1.8), (1.8, 3.75))):
+        for k, (x0, x1) in enumerate(((-3.62, -1.8), (1.8, 3.75))):
             if state == "endommagee" and k == 1:
                 fr = bo.Frame((2.75, 0.0, -1.0), bo.rot(x=84.0))
                 bo.box_crate(m, r, "etagere_renversee_caisse", (2.3, 0.0, -0.9), (2.8, 0.4, -0.45), yaw=25)
@@ -312,15 +317,15 @@ def build(state):
                 del fr
                 continue
             bo.shelf(m, r, "etagere_%d" % k, x0, x1, ZB + 0.1, ZB + 0.68)
-            shelf_goods(m, r, "etagere_%d" % k, x0 + 0.08, x1 - 0.08, ZB + 0.39, (0.05, 0.75, 1.45), rng)
+            shelf_goods(m, m.detail, "etagere_%d" % k, x0 + 0.08, x1 - 0.08, ZB + 0.39, (0.05, 0.75, 1.45), rng)
             m.collide((x0, 0.0, ZB + 0.1, x1, 1.95, ZB + 0.68))
         # bureau de l'intendant, registre, encrier, tableau des stocks, tabouret
         bo.table(m, r, "bureau", (DESK[0], DESK[1]), (DESK[2], DESK[3]), h=0.82, stretcher=False, apron=False)
-        m.box(r, "registre", -0.32, 0.82, -1.45, 0.08, 0.88, -1.18, {"all": "leather", "+y": "paper"}, rot=bo.rot(y=8))
-        m.box(r, "encrier", 0.3, 0.82, -1.42, 0.38, 0.92, -1.34, "iron_s")
-        m.box(r, "plume", 0.33, 0.9, -1.39, 0.35, 1.08, -1.37, "linen")
+        m.box(m.detail, "registre", -0.32, 0.82, -1.45, 0.08, 0.88, -1.18, {"all": "leather", "+y": "paper"}, rot=bo.rot(y=8))
+        m.box(m.detail, "encrier", 0.3, 0.82, -1.42, 0.38, 0.92, -1.34, "iron_s")
+        m.box(m.detail, "plume", 0.33, 0.9, -1.39, 0.35, 1.08, -1.37, "linen")
         m.plane_xy(r, "tableau_stocks", -0.6, 1.25, 0.6, 2.15, ZB + 0.05, "tableau")
-        bo.stool(m, r, "tabouret", (0.0, -2.25), h=0.52)
+        bo.stool(m, m.detail, "tabouret", (0.0, -2.25), h=0.52)
         m.collide((DESK[0], 0.0, DESK[1], DESK[2], 0.82, DESK[3]))
         npc.append({"pos": (0.0, 0.0, -2.2), "yaw": 0.0, "role": "intendant"})
         # caisses de provisions (coins avant), tonneaux
@@ -400,8 +405,7 @@ def build(state):
         probes = [("devant", (-1.0, 3.6)), ("devant_boulets", (-1.4, 1.0)), ("cote_boulets", (-2.8, 1.0)),
                   ("devant_fleches", (1.6, 1.2)), ("appentis", (-4.9, 2.4)), ("intendant", (0.0, 1.6))]
     # ---------------------------------------------------------- sol : terre battue, herbes, cailloux
-    m.plane_xz(r, "sol_battu", -XW + 0.04, ZB + 0.05, XW - 0.04, ZF - 0.05, 0.012, "dirt")
-    m.plane_xz(r, "sol_battu_appentis", XL + 0.05, ZB + 0.05, -XW - 0.04, ZF - 0.65, 0.012, "dirt")
+    m.plane_xz(r, "sol_battu", XL + 0.05, ZB + 0.05, XW - 0.04, ZF - 0.05, 0.012, "cut_sol")
     bo.patch(m, r, "sol_seuil", (0.0, ZF + 0.3), 7.0, 1.2, y=0.018, mat="cut_patch_dirt")
     bo.patch(m, r, "sol_seuil_appentis", (-5.5, ZF - 0.4), 2.8, 1.1, y=0.02, mat="cut_patch_dirt")
     for k, (x, z) in enumerate(((-4.3, 3.1), (4.4, 3.0), (-7.3, 2.6), (4.6, -3.1), (-7.3, -3.2), (2.5, 3.3), (-2.8, 3.3),
@@ -418,7 +422,7 @@ REQ = {"intacte": ("wave_0", "wave_1", "wave_2", "wave_3", "wave_4", "sway_0", "
                       "flicker_2"),
        "detruite": ("wave_1", "wave_2", "flicker_0")}
 LIGHT = {"intacte": 12, "endommagee": 10, "detruite": 6}
-SOURCES = {"intacte": ({"p": (-2.0, 3.0, ZR), "r": 3.2, "k": 1.0}, {"p": (2.0, 3.0, ZR), "r": 3.2, "k": 1.0},
+SOURCES = {"intacte": ({"p": (-2.0, 3.35, ZR), "r": 3.4, "k": 1.0}, {"p": (2.0, 3.35, ZR), "r": 3.4, "k": 1.0},
                        {"p": (-5.9, 2.05, -1.2), "r": 2.2, "k": 0.9}),
            "endommagee": ({"p": (-2.0, 3.0, ZR), "r": 3.2, "k": 1.0}, {"p": (1.2, 0.3, 1.3), "r": 1.8, "k": 0.8},
                           {"p": (-5.9, 2.05, -1.2), "r": 2.2, "k": 0.9}),

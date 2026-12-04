@@ -69,8 +69,8 @@ def mannequin(m, r, name, x, z, yaw, dressed=False, frame=None):
     ceinture, heaume modelise."""
     fr = frame or bo.Frame((x, 0.0, z), bo.rot(y=yaw))
     with m.prop(name):
-        m.box(r, name + "_pied_x", x - 0.32, 0.0, z - 0.05, x + 0.32, 0.07, z + 0.05, {"all": "beam_h", "+x": "end", "-x": "end"}, frame=fr)
-        m.box(r, name + "_pied_z", x - 0.05, 0.004, z - 0.32, x + 0.05, 0.074, z + 0.32, {"all": "beam_h", "+z": "end", "-z": "end"}, frame=fr)
+        m.box(r, name + "_pied_x", x - 0.32, 0.0, z - 0.065, x + 0.32, 0.07, z + 0.065, {"all": "beam_h", "+x": "end", "-x": "end"}, frame=fr)
+        m.box(r, name + "_pied_z", x - 0.05, 0.03, z - 0.32, x + 0.05, 0.12, z + 0.32, {"all": "beam_h", "+z": "end", "-z": "end"}, frame=fr)
         m.box(r, name + "_mat", x - 0.04, 0.07, z - 0.04, x + 0.04, 1.55, z + 0.04, {"all": "beam_v", "+y": "end"}, frame=fr)
         m.box(r, name + "_epaules", x - 0.26, 1.42, z - 0.045, x + 0.26, 1.5, z + 0.045, {"all": "beam_h", "+x": "end", "-x": "end"}, frame=fr)
         m.box(r, name + "_hanches", x - 0.17, 0.92, z - 0.04, x + 0.17, 0.98, z + 0.04, {"all": "beam_h", "+x": "end", "-x": "end"}, frame=fr)
@@ -97,6 +97,44 @@ def rifle(m, r, name, base, R):
         m.box(r, name + "_platine", x - 0.05, y + 0.36, z + 0.03, x + 0.05, y + 0.48, z + 0.05, "brass", frame=fr)
         m.box(r, name + "_manometre", x - 0.045, y + 0.5, z + 0.03, x + 0.045, y + 0.59, z + 0.08, {"all": "brass", "+z": "steel_s"}, frame=fr)
         m.box(r, name + "_rouage", x + 0.04, y + 0.38, z - 0.045, x + 0.07, y + 0.48, z + 0.045, "brass", frame=fr)
+
+
+def bow(m, r, name, base, R):
+    """Arc long (decor) : branches courbes en 6 troncons d'if, poignee de cuir, corde tendue ; base = bas de l'arc."""
+    x, y, z = base
+    fr = bo.Frame((x, y, z), R)
+    L = 1.45
+    with m.prop(name):
+        for k in range(6):
+            t0, t1 = k / 6, (k + 1) / 6
+            tc = (t0 + t1) / 2
+            dx = 0.16 * math.sin(math.pi * tc)
+            ang = math.degrees(math.atan2(0.16 * math.pi * math.cos(math.pi * tc) / 6, L / 6))
+            c = (x + dx, y + tc * L, z)
+            fk = bo.Frame(c, bo.rot(z=ang), fr)
+            th = 0.045 if k in (2, 3) else 0.035
+            m.box(r, "%s_branche_%d" % (name, k), c[0] - th / 2, c[1] - L / 12 - 0.012, z - 0.022 - (k % 2) / 128,
+                  c[0] + th / 2, c[1] + L / 12 + 0.012, z + 0.022 + (k % 2) / 128, {"all": "shaft", "+y": "end", "-y": "end"},
+                  frame=fk)
+        m.box(r, name + "_poignee", x + 0.12, y + L * 0.44, z - 0.032, x + 0.2, y + L * 0.56, z + 0.032, "leather", frame=fr)
+        m.box(r, name + "_corde", x - 0.012, y + 0.04, z - 0.008, x + 0.008, y + L - 0.04, z + 0.008, "linen", frame=fr)
+
+
+def crossbow(m, r, name, base, R=None):
+    """Arbalete (decor) couchee : arbrier de noyer, arc d'acier en deux branches, corde, etrier, noix de laiton."""
+    x, y, z = base
+    fr = bo.Frame((x, y, z), R if R is not None else np.eye(3))
+    with m.prop(name):
+        m.box(r, name + "_arbrier", x - 0.36, y + 0.02, z - 0.035, x + 0.3, y + 0.09, z + 0.035, "walnut", frame=fr)
+        m.box(r, name + "_crosse", x - 0.5, y + 0.005, z - 0.045, x - 0.34, y + 0.105, z + 0.045, "walnut", frame=fr)
+        for sd in (-1, 1):
+            c = (x + 0.27, y + 0.065, z + sd * 0.17)
+            fk = bo.Frame(c, bo.rot(y=-sd * 18.0), fr)
+            m.box(r, "%s_arc_%d" % (name, sd > 0), c[0] - 0.025, c[1] - 0.022, c[2] - 0.16, c[0] + 0.025, c[1] + 0.022,
+                  c[2] + 0.16, "steel_s", frame=fk)
+        m.box(r, name + "_corde", x + 0.02, y + 0.09, z - 0.3, x + 0.035, y + 0.105, z + 0.3, "linen", frame=fr)
+        m.box(r, name + "_etrier", x + 0.3, y + 0.03, z - 0.065, x + 0.4, y + 0.08, z + 0.065, "iron_s", frame=fr)
+        m.box(r, name + "_noix", x - 0.02, y + 0.09, z - 0.025, x + 0.04, y + 0.13, z + 0.025, "brass", frame=fr)
 
 
 def build(state):
@@ -159,7 +197,7 @@ def build(state):
             bo.post(m, r, "perche_auvent_%d" % k, x, ZP, 2.75, w=0.16, finial="knob")
             m.collide((x - 0.12, 0.0, ZP - 0.12, x + 0.12, 2.75, ZP + 0.12))
             bo.rope_line(m, m.detail, "hauban_auvent_%d" % k, (x, 2.72, ZP), (x * 1.35, 0.2, ZP + 1.0), th=1.4 * P, sag=0.03)
-            bo.stake(m, r, "piquet_auvent_%d" % k, x * 1.35, ZP + 1.0, yaw=20 * k)
+            bo.stake(m, m.detail, "piquet_auvent_%d" % k, x * 1.35, ZP + 1.0, yaw=20 * k)
         m.beam(r, "auvent_barre", -2.2, 2.6, ZP - 0.06, 2.2, 2.7, ZP + 0.06)
         a, b = np.array([0.0, 2.72, ZP + 0.12]), np.array([0.0, YE + 0.1, ZF - 0.1])
         R = bo.basis((1, 0, 0), b - a)
@@ -173,7 +211,7 @@ def build(state):
                 continue
             sx, sz = np.sign(x), np.sign(z - ZC)
             bo.rope_line(m, m.detail, "hauban_%d" % k, (x, YE, z), (x + sx * 0.9, 0.2, z + sz * 0.9), th=1.4 * P, sag=0.04)
-            bo.stake(m, r, "piquet_%d" % k, x + sx * 0.9, z + sz * 0.9, yaw=30 * k)
+            bo.stake(m, m.detail, "piquet_%d" % k, x + sx * 0.9, z + sz * 0.9, yaw=30 * k)
         bo.pennant(m, "fanion", (0.16, YA + 0.36, ZC), 0, length=1.0, h=0.4)
         # lanternes
         bo.lantern(m, r, "lanterne_g", (-2.5, YE - 0.14, ZC), 0, scale=1.1, hang=True, chain=0.45)
@@ -188,11 +226,11 @@ def build(state):
             fallen = state == "endommagee" and k == 0
             if fallen:
                 for j in range(3):
-                    m.box(r, "planche_epees_tombee_%d" % j, x0 + 0.1, 0.0 + j * 0.002, zw + 0.5 + j * 0.42, x1 - 0.2, 0.06 + j * 0.002,
+                    m.box(r, "planche_epees_tombee_%d" % j, x0 + 0.75, 0.0 + j * 0.002, zw + 0.5 + j * 0.42, x1 - 0.2, 0.03 + j * 0.002,
                           zw + 0.9 + j * 0.42, {"all": "planks", "+x": "end", "-x": "end"}, rot=bo.rot(y=6 - 4 * j))
                 item((x0 + 0.7, 0.08, zw + 0.9), (-90.0, 20.0, 45.0), 0.9, "epee")
                 item((x0 + 1.9, 0.08, zw + 1.5), (-90.0, -35.0, 45.0), 0.9, "epee")
-                m.collide((x0 + 0.1, 0.0, zw + 0.45, x1 - 0.2, 0.08, zw + 1.8))
+                m.collide((x0 + 0.75, 0.0, zw + 0.45, x1 - 0.2, 0.08, zw + 1.8))
                 continue
             for j, xx in enumerate((x0, x1 - 0.1)):
                 m.beam(r, "planche_%d_montant_%d" % (k, j), xx, 0.0, zw, xx + 0.1, 2.35, zw + 0.1)
@@ -202,13 +240,15 @@ def build(state):
             n = 4
             for j in range(n):
                 x = x0 + 0.42 + j * (x1 - x0 - 0.84) / (n - 1)
-                m.box(r, "crochet_%d_%d" % (k, j), x - 0.03, 1.9, zw + 0.04, x + 0.03, 1.96, zw + 0.14, "iron_s")
-                m.box(r, "crochet_bas_%d_%d" % (k, j), x - 0.03, 1.2, zw + 0.04, x + 0.03, 1.26, zw + 0.14, "iron_s")
+                m.box(m.detail, "crochet_%d_%d" % (k, j), x - 0.03, 1.9, zw + 0.04, x + 0.03, 1.96, zw + 0.14, "iron_s")
+                m.box(m.detail, "crochet_bas_%d_%d" % (k, j), x - 0.03, 1.2, zw + 0.04, x + 0.03, 1.26, zw + 0.14, "iron_s")
                 if k == 0:
                     item((x, 1.6, zw + 0.2), (0.0, 0.0, 45.0), 0.95, "epee")
                 else:
                     item((x, 1.6, zw + 0.2), (0.0, 0.0, 45.0 if j < 2 else 0.0), 0.95, "arc" if j < 2 else "arbalete")
             m.collide((x0, 0.0, zw, x1, 2.35, zw + 0.2))
+        if state != "detruite":
+            bow(m, r, "arc_deco", (3.36, 0.02, zw + 0.2), bo.rot(z=7.0))
         # coffre a heaume et banc bas sous les planches
         bo.chest(m, r, "coffre_fond", (0.0, ZB + 0.45), w=0.75, h=0.42, d=0.42)
         bo.helmet(m, r, "heaume_coffre", (0.0, 0.52, ZB + 0.45), 0.15, 0.24)
@@ -236,7 +276,7 @@ def build(state):
         nb = 3 if state == "intacte" else 2
         for j in range(3):
             z = ZC + 1.0 + j * 0.8
-            m.box(r, "crochet_bouclier_%d" % j, xb, 1.92, z - 0.03, xb + 0.16, 1.98, z + 0.03, "iron_s")
+            m.box(m.detail, "crochet_bouclier_%d" % j, xb, 1.92, z - 0.03, xb + 0.16, 1.98, z + 0.03, "iron_s")
             if j < nb:
                 item((xb + 0.12, 1.55, z), (0.0, 90.0, 0.0), 0.8, "bouclier")
         # mannequins d'armure (gauche, vers le fond) : vides (items)
@@ -262,7 +302,7 @@ def build(state):
         nf = 4 if state == "intacte" else 3
         for j in range(4):
             z = z0 + 0.4 + j * (z1 - z0 - 0.8) / 3
-            m.box(r, "encoche_fusil_%d" % j, xr - 0.08, 1.4, z - 0.05, xr + 0.08, 1.46, z - 0.03, "brass")
+            m.box(m.detail, "encoche_fusil_%d" % j, xr - 0.08, 1.4, z - 0.05, xr + 0.08, 1.46, z - 0.03, "brass")
             if j < nf:
                 item((xr - 0.12, 0.8, z), (0.0, -90.0, 45.0), 1.3, "fusil")
             elif state == "endommagee":
@@ -277,7 +317,8 @@ def build(state):
             m.box(r, "meule", H - 0.58, 0.86, ZF - 1.85, H - 0.46, 1.34, ZF - 1.37, "stone")
             m.box(r, "meule_x", H - 0.575, 0.96, ZF - 1.95, H - 0.465, 1.24, ZF - 1.27, "stone")
             m.box(r, "meule_axe", H - 0.66, 1.08, ZF - 1.63, H - 0.38, 1.12, ZF - 1.59, "iron_s")
-        bo.sword(m, r, "epee_etabli", (H - 0.5, 0.88, ZF - 1.2), yaw=0.0, lean=(0.0, 88.0), L=1.0)
+        crossbow(m, r, "arbalete_deco", (H - 0.62, 0.85, ZF - 0.95), bo.rot(y=90.0))
+        bo.sword(m, r, "epee_etabli", (H - 0.98, 0.07, ZF - 0.75), yaw=90.0, lean=(-9.0, 0.0), L=1.0)
         fr = bo.Frame((H - 0.12, 0.0, ZF - 0.3), bo.rot(y=-90.0) @ bo.rot(x=-12.0))
         with m.prop("bouclier_deco"):
             bo.shield(m, r, "bouclier_deco", (H - 0.12, 0.03, ZF - 0.3), 0.6, 0.82, frame=fr)
@@ -339,12 +380,13 @@ def build(state):
         mannequin(m, r, "mannequin_couche", -H - 0.3, ZC + 0.4, 30.0, dressed=True, frame=fr)
         bo.chest(m, r, "coffre_fond", (0.3, ZB - 0.4), w=0.75, h=0.42, d=0.42, yaw=25.0)
         m.collide((-0.15, 0.0, ZB - 0.75, 0.75, 0.52, ZB - 0.05))
-        bo.lantern(m, r, "lanterne_tombee", (1.6, 0.0, ZP - 0.3), 0, scale=1.0)
+        bo.lantern(m, r, "lanterne_tombee", (1.0, 0.0, ZP + 0.25), 0, scale=1.0)
         bo.pennant(m, "fanion_dechire", (-DOOR + 0.12, 1.85, ZF), 1, length=0.8, h=0.34)
-        probes = [("devant", (0.0, ZP + 1.0)), ("cote_g", (-H - 1.4, ZC)), ("cote_d", (H + 1.4, ZC)), ("fond", (0.0, ZB - 1.5)),
+        npc.append({"pos": (0.0, 0.0, ZF + 1.6), "yaw": 0.0, "role": "armurier"})
+        probes = [("armurier", (0.0, ZF + 1.6)), ("devant", (0.0, ZP + 1.0)), ("cote_g", (-H - 1.4, ZC)), ("cote_d", (H + 1.4, ZC)), ("fond", (0.0, ZB - 1.5)),
                   ("debris_avant", (0.0, ZF + 1.4))]
     # ---------------------------------------------------------- sol
-    m.plane_xz(r, "sol_battu", -H + 0.04, ZB + 0.04, H - 0.04, ZF - 0.04, 0.012, "dirt")
+    m.plane_xz(r, "sol_battu", -H + 0.04, ZB + 0.04, H - 0.04, ZF - 0.04, 0.012, "cut_sol")
     bo.patch(m, r, "sol_porche", (0.0, ZF + 1.2), 4.2, 2.2, y=0.014, mat="cut_patch_dirt")
     for k, (x, z) in enumerate(((-4.4, ZF + 0.8), (4.3, ZF + 1.2), (-4.5, ZB - 0.5), (4.4, ZB - 0.6), (-2.9, ZP + 0.6),
                                 (2.9, ZP + 0.4), (4.5, ZC + 0.3))):
@@ -360,7 +402,7 @@ REQ = {"intacte": ("wave_0", "wave_1", "wave_2", "sway_0", "sway_1", "flicker_0"
 LIGHT = {"intacte": 12, "endommagee": 10, "detruite": 6}
 SOURCES = {"intacte": ({"p": (-2.5, 2.2, ZC), "r": 3.0, "k": 1.0}, {"p": (2.5, 2.2, ZC), "r": 3.0, "k": 1.0}),
            "endommagee": ({"p": (-2.5, 2.2, ZC), "r": 3.0, "k": 1.0}, {"p": (2.0, 0.3, 1.9), "r": 1.8, "k": 0.8}),
-           "detruite": ({"p": (1.6, 0.3, ZP - 0.3), "r": 1.8, "k": 0.7},)}
+           "detruite": ({"p": (1.0, 0.3, ZP + 0.25), "r": 1.8, "k": 0.7},)}
 
 
 def main(states=("intacte", "endommagee", "detruite"), board=True):
