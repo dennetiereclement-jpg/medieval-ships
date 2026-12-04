@@ -1,0 +1,92 @@
+{
+ "model": "models/entity/bataille_tente_officier_detruite.bbmodel",
+ "texture": "textures/entity/bataille_m_faction.png",
+ "decor": null,
+ "extent": [
+  -5.083,
+  0.0,
+  -5.095,
+  5.477,
+  7.36,
+  6.46
+ ],
+ "colliders": [
+  [
+   -0.12,
+   0.0,
+   -0.12,
+   0.12,
+   2.35,
+   0.12
+  ],
+  [
+   -1.99,
+   0.0,
+   4.06,
+   -1.71,
+   4.1,
+   4.34
+  ],
+  [
+   1.71,
+   0.0,
+   4.06,
+   1.99,
+   0.9,
+   4.34
+  ],
+  [
+   2.5,
+   0.0,
+   -1.7,
+   4.1,
+   0.48,
+   0.5
+  ],
+  [
+   -3.45,
+   0.0,
+   2.55,
+   -2.55,
+   0.56,
+   3.45
+  ],
+  [
+   -4.4,
+   0.0,
+   -2.7,
+   -2.8,
+   0.45,
+   -1.7
+  ]
+ ],
+ "light": 0,
+ "group": "m",
+ "variant": "faction5",
+ "seats": [],
+ "beds": [],
+ "npc": [],
+ "faction": {
+  "mask": "textures/entity/bataille_m_masque.png",
+  "emblems": [
+   [
+    300,
+    71,
+    316,
+    87
+   ],
+   [
+    324,
+    71,
+    340,
+    87
+   ],
+   [
+    692,
+    129,
+    708,
+    145
+   ]
+  ]
+ }
+}
