@@ -1,0 +1,41 @@
+{
+ "model": "models/entity/bataille_baliste_endommagee.bbmodel",
+ "texture": "textures/entity/bataille_g_rouge.png",
+ "decor": null,
+ "extent": [
+  -2.079,
+  0.0,
+  -1.929,
+  2.154,
+  2.15,
+  2.194
+ ],
+ "colliders": [
+  [
+   -1.05,
+   0.0,
+   -1.5,
+   1.05,
+   0.82,
+   1.35
+  ],
+  [
+   -0.65,
+   0.82,
+   -1.7,
+   0.65,
+   2.05,
+   1.25
+  ],
+  [
+   -1.75,
+   0.0,
+   1.25,
+   -1.05,
+   0.3,
+   2.0
+  ]
+ ],
+ "light": 0,
+ "group": "g"
+}

@@ -97,7 +97,8 @@ REF_CASES = {"bataille_trebuchet": ("siege_01.png", (0, 0, 295, 212)),
              "bataille_trebuchet_construction": ("siege_03.png", (0, 0, 307, 178)),
              "bataille_grand_boulet": ("siege_02.png", (205, 110, 280, 172)),
              "bataille_bobine_corde": ("siege_03.png", (0, 0, 307, 178)),
-             "bataille_contrepoids": ("siege_01.png", (60, 55, 160, 125))}
+             "bataille_contrepoids": ("siege_01.png", (60, 55, 160, 125)),
+             "bataille_munition_boulet": ("siege_02.png", (205, 110, 280, 172))}     # 1.41.0 : boulet porte / au sol
 
 # ---------------------------------------------------------------- palettes (relevees sur bataille.png)
 # couleurs NATURELLES, identiques pour les 6 couleurs : (base, clair, sombre)
@@ -2875,7 +2876,7 @@ def min_y(m, boxes=None):
 
 
 GENERATORS = ("trebuchet", "trebuchet_endommage", "trebuchet_construction", "grand_boulet", "bobine_corde",
-              "contrepoids")
+              "contrepoids", "munition_boulet")
 
 if __name__ == "__main__":
     import importlib

@@ -99,7 +99,11 @@ REF_CASES = {"bataille_baliste": ("siege_04.png", (0, 20, 307, 178)),
              "bataille_belier": ("siege_07.png", (0, 20, 307, 198)),
              "bataille_roue_engin": ("siege_05.png", (196, 136, 296, 214)),
              "bataille_fleche_baliste": ("siege_04.png", (60, 40, 300, 110)),
-             "bataille_poutre_renforcee": ("siege_07.png", (15, 110, 200, 175))}
+             "bataille_poutre_renforcee": ("siege_07.png", (15, 110, 200, 175)),
+             # 1.41.0 : etats de la baliste et munition portee (pas de case propre : la baliste de la case 04)
+             "bataille_baliste_endommagee": ("siege_04.png", (0, 20, 307, 178)),
+             "bataille_baliste_construction": ("siege_04.png", (0, 20, 307, 178)),
+             "bataille_munition_fleche": ("siege_04.png", (60, 40, 300, 110))}
 
 # ---------------------------------------------------------------- palettes (relevees sur siege.png)
 # couleurs NATURELLES, identiques pour les 6 couleurs : (base, clair, sombre)
@@ -2889,7 +2893,8 @@ def min_y(m, boxes=None):
     return float(min(ys))
 
 
-GENERATORS = ("baliste", "belier", "roue_engin", "fleche_baliste", "poutre_renforcee")
+GENERATORS = ("baliste", "belier", "roue_engin", "fleche_baliste", "poutre_renforcee", "baliste_endommagee",
+              "baliste_construction", "munition_fleche")
 
 if __name__ == "__main__":
     import importlib
