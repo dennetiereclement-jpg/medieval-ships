@@ -147,11 +147,15 @@ public final class SiegeGameTest {
 
 	private static double health(TestServerContext server, String tag) {
 		return server.computeOnServer(srv -> {
+			double found = -2.0; // gone (killed and removed)
 			for (Entity e : srv.getOverworld().getOtherEntities(null, new Box(X - 20, GROUND - 4, Z - 30, X + 70, GROUND + 20, Z + 40),
 					e -> e.getCommandTags().contains(tag))) {
-				return e instanceof LivingEntity l && l.isAlive() ? (double) l.getHealth() : -1.0;
+				if (e instanceof LivingEntity l && l.isAlive()) {
+					return (double) l.getHealth(); // the living one (a killed one lies dying for a second)
+				}
+				found = -1.0; // dying
 			}
-			return -2.0; // gone (killed and removed)
+			return found;
 		});
 	}
 
@@ -192,7 +196,9 @@ public final class SiegeGameTest {
 		server.runCommand(String.format(Locale.ROOT, "bataille place %s %s south", treb.id(), pos(TREB)));
 		server.runCommand(String.format(Locale.ROOT, "bataille place %s %s south", bal.id(), pos(BAL)));
 		server.runCommand(String.format(Locale.ROOT, "bataille place %s %s south", pile.id(), pos(PILE)));
-		context.waitTicks(10);
+		look(server, TREB.getX() + 15.5, Y + 8, TREB.getZ() + 16.5, TREB.getX() + 15.5, Y + 1, TREB.getZ());
+		context.waitTicks(30);
+		world.waitForChunksRender();
 		Object[] t0 = engine(server, TREB), b0 = engine(server, BAL), ct0 = clientEngine(context, TREB);
 		check.accept("charge".equals(t0[0]) && "charge".equals(b0[0]) && "charge".equals(ct0[0]),
 				"siege: new engines are loaded on the server (trebuchet " + t0[0] + ", ballista " + b0[0] + ") and the client (" + ct0[0] + ")");
