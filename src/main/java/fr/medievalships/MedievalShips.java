@@ -191,6 +191,8 @@ public final class MedievalShips implements ModInitializer {
 
 		// the six tents: one block each, their items in the tab "Tentes"
 		fr.medievalships.tent.Tents.register();
+		// the interactive siege (1.41.0): the engines' and stocks' clicks, the players' arms, the ground ammunition, the events
+		fr.medievalships.bataille.Siege.register();
 		// the ten doors (1.31.0): their blocks, items, block entity and tab "Portes"
 		fr.medievalships.door.Doors.register();
 
@@ -214,6 +216,7 @@ public final class MedievalShips implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			ShipCommands.register(dispatcher);
 			fr.medievalships.command.TentCommands.register(dispatcher);
+			fr.medievalships.command.SiegeCommands.register(dispatcher); // 1.41.0: /bataille etat, evenement, stock, munition, engin
 			fr.medievalships.command.DrawbridgeCommands.register(dispatcher);
 			fr.medievalships.command.DoorCommands.register(dispatcher);
 			fr.medievalships.command.ForgeCommands.register(dispatcher);

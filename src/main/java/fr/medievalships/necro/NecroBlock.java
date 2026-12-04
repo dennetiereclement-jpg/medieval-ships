@@ -40,12 +40,19 @@ public class NecroBlock extends TentBlock {
 		return new NecroBlockEntity(pos, state);
 	}
 
-	/** The client's effects only (particles, ambient sounds near the player); no ticker at all on the server. */
+	/**
+	 * The client's effects only (particles, ambient sounds near the player); no ticker at all on the server, but for the
+	 * battlefield's siege engines and ammunition stocks (1.41.0: their state machine, their pilot, their resupply).
+	 */
 	@Override
 	@Nullable
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> blockEntityType) {
 		if (!world.isClient()) {
-			return null;
+			TentType t = tentType();
+			if (fr.medievalships.core.BatailleTypes.engine(t) == null && fr.medievalships.core.BatailleTypes.stocks(t).isEmpty()) {
+				return null;
+			}
+			return validateTicker(blockEntityType, Necro.BLOCK_ENTITY, fr.medievalships.bataille.SiegeEngines::serverTick);
 		}
 		return validateTicker(blockEntityType, Necro.BLOCK_ENTITY, NecroBlockEntity::clientTick);
 	}

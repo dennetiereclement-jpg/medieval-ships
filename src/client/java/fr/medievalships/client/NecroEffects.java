@@ -158,6 +158,8 @@ public final class NecroEffects {
 		if (s instanceof BatailleSettings bs && type.isBataille()) {
 			// 1.40.0: a siege engine's triggered animation, its events (their own settings)
 			siegeEvents(be, mc, world, type, bs);
+			// 1.41.0: an engine turning under its pilot creaks and rolls
+			turnSounds(be, mc, world, bs);
 		}
 		if (!s.particles && !s.sounds) {
 			return;
@@ -563,13 +565,48 @@ public final class NecroEffects {
 			double[] at = e.point() == null ? null : rig.marks.get(e.point());
 			double x = cx, y = cy + Math.min(1.5, type.extent().height() * 0.4), z = cz;
 			if (at != null) {
-				double[] w = TentType.rotate(at[0], at[2], q);
+				// 1.41.0: turned with the engine's yaw, like its model
+				double[] w = fr.medievalships.core.SiegeEngine.toWorld(at[0], at[1], at[2], q, be.engineYaw());
 				x = cx + w[0];
-				y = cy + at[1];
-				z = cz + w[1];
+				y = cy + w[1];
+				z = cz + w[2];
 			}
 			siegeEvent(world, mc, key + " " + anim, e.type(), x, y, z, s);
 		});
+	}
+
+	/** 1.41.0: the sounds of the engines turning, played so far. */
+	public static long siegeTurnSounds;
+
+	/**
+	 * 1.41.0: an engine turning (its synced yaw moving) creaks, its wheels or frame rolling on the ground, every few degrees,
+	 * within the animation distance with {@code siegeSounds} on.
+	 */
+	private static void turnSounds(NecroBlockEntity be, MinecraftClient mc, World world, BatailleSettings s) {
+		if (be.engine() == null) {
+			return;
+		}
+		float yaw = be.engineYaw();
+		if (Float.isNaN(be.soundYaw)) {
+			be.soundYaw = yaw;
+			return;
+		}
+		if (Math.abs(yaw - be.soundYaw) < 4f) {
+			return;
+		}
+		be.soundYaw = yaw;
+		BlockPos pos = be.getPos();
+		double cx = pos.getX() + 0.5, cy = pos.getY() + 0.5, cz = pos.getZ() + 0.5;
+		double far = s.animationDistance;
+		if (!s.siegeSounds || mc.player.squaredDistanceTo(cx, cy, cz) > far * far) {
+			return;
+		}
+		Random r = world.random;
+		SoundEvent sound = r.nextBoolean() ? sound("block.grindstone.use", SoundEvents.BLOCK_WOODEN_TRAPDOOR_OPEN) : SoundEvents.BLOCK_WOODEN_DOOR_OPEN;
+		world.playSoundClient(cx, cy, cz, sound, SoundCategory.BLOCKS, 0.45f, 0.45f + r.nextFloat() * 0.15f, false);
+		sounds++;
+		batailleSounds++;
+		siegeTurnSounds++;
 	}
 
 	/** One event of a siege engine's animation at a world point: its sound (with {@code siegeSounds}) and dust. */

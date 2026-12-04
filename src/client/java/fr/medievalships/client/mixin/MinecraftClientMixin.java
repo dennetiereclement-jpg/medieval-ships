@@ -30,6 +30,13 @@ abstract class MinecraftClientMixin {
 
 	@Inject(method = "doItemUse", at = @At("HEAD"), cancellable = true)
 	private void medievalships$useShip(CallbackInfo ci) {
+		if (player != null && fr.medievalships.client.SiegeClient.use((MinecraftClient) (Object) this)) {
+			// 1.41.0: a siege engine or stock clicked, or the arms full of an ammunition: the siege's, nothing else used
+			itemUseCooldown = 4;
+			player.swingHand(Hand.MAIN_HAND);
+			ci.cancel();
+			return;
+		}
 		if (player != null && fr.medievalships.client.SeatPicker.use(player)) {
 			// a seat of a prop (a tavern stool, a bench, 1.19.0): sit down
 			itemUseCooldown = 4;
@@ -49,6 +56,11 @@ abstract class MinecraftClientMixin {
 
 	@Inject(method = "doAttack", at = @At("HEAD"), cancellable = true)
 	private void medievalships$attackShip(CallbackInfoReturnable<Boolean> cir) {
+		if (fr.medievalships.client.SiegeClient.attack((MinecraftClient) (Object) this)) {
+			// 1.41.0: the arms full of a siege ammunition: no attack (Better Combat's included, refused by the server too)
+			cir.setReturnValue(false);
+			return;
+		}
 		ShipPicker.Target t = ShipPicker.current();
 		if (t == null || player == null) {
 			return;

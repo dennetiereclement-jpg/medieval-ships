@@ -16,5 +16,6 @@ abstract class GameRendererMixin {
 	private void medievalships$pickShips(float tickDelta, CallbackInfo ci) {
 		ShipPicker.update(MinecraftClient.getInstance(), tickDelta);
 		fr.medievalships.client.SeatPicker.update(MinecraftClient.getInstance(), tickDelta); // the props' seats (1.19.0)
+		fr.medievalships.client.SiegeClient.update(MinecraftClient.getInstance(), tickDelta); // the siege engines and stocks (1.41.0)
 	}
 }

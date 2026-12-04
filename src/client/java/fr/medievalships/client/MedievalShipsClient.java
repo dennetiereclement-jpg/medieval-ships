@@ -69,6 +69,17 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		// their placement preview
 		ClientTickEvents.END_CLIENT_TICK.register(BataillePreview::tick);
 		WorldRenderEvents.BEFORE_ENTITIES.register(BataillePreview::render);
+		// the interactive siege (1.41.0): the ground ammunition, the ammunition carried in the players' arms (seen by all),
+		// the game menu letting go of an engine
+		EntityRendererRegistry.register(fr.medievalships.bataille.Siege.AMMO, fr.medievalships.client.render.AmmoEntityRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register(
+				(entityType, entityRenderer, helper, context) -> {
+					if (entityType == net.minecraft.entity.EntityType.PLAYER
+							&& entityRenderer.createRenderState() instanceof net.minecraft.client.render.entity.state.BipedEntityRenderState) {
+						helper.register(carriedAmmoFeature(entityRenderer));
+					}
+				});
+		ClientTickEvents.END_CLIENT_TICK.register(SiegeClient::tick);
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents.BLOCK_ENTITY_LOAD.register((be, world) -> {
 			if (be instanceof fr.medievalships.tent.TentBlockEntity tent && tent.tentType() != null) {
 				fr.medievalships.tent.TentCollisions.add(world, be.getPos(), tent.tentType(), tent.quarter());
@@ -127,5 +138,12 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MedievalShips.id("pilot_panel"), PilotHudOverlay::render);
 		// the frame clock and counters of the in-game benchmark (1.29.0)
 		fr.medievalships.client.render.RenderStats.install();
+	}
+
+	/** 1.41.0: the feature drawing the siege ammunition in a player's arms, for a player renderer. */
+	@SuppressWarnings({"unchecked", "rawtypes"})
+	private static net.minecraft.client.render.entity.feature.FeatureRenderer carriedAmmoFeature(
+			net.minecraft.client.render.entity.LivingEntityRenderer<?, ?, ?> renderer) {
+		return new fr.medievalships.client.render.CarriedAmmoFeature((net.minecraft.client.render.entity.feature.FeatureRendererContext) renderer);
 	}
 }

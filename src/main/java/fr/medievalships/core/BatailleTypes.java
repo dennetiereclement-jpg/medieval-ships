@@ -374,6 +374,10 @@ public final class BatailleTypes {
 	 * its model is not in this version of the mod yet. Null for any other prop.
 	 */
 	public static String unavailableMessage(TentType t) {
+		if (isAmmo(t)) {
+			// 1.41.0: a carried ammunition's model is never placed: it is taken from a stock
+			return "Une munition de siège ne se pose pas : prenez-la sur un stock (clic droit, mains libres) et portez-la jusqu'à l'engin.";
+		}
 		if (!contains(t) || available(t)) {
 			return null;
 		}

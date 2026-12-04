@@ -306,7 +306,9 @@ public final class BatailleGameTest {
 		context.waitTicks(10);
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
 		List<TentType> ready = available();
-		List<String> missing = BatailleTypes.missing();
+		// the 195's (1.41.0: the siege additions' missing descriptors are counted apart, SiegeGameTest)
+		List<String> missing = new ArrayList<>(BatailleTypes.missing());
+		missing.removeIf(m -> BatailleTypes.SIEGE.stream().anyMatch(t -> m.startsWith(t.id() + " ")));
 		log.accept("bataille: " + ready.size() + " of " + BatailleTypes.COUNT + " objects with their descriptor (series 2: "
 				+ ready.stream().filter(t -> series(t) == 2).count() + " of " + BatailleTypes.COUNT_140 + "), " + missing.size() + " without"
 				+ (missing.isEmpty() ? "" : " (" + (missing.size() > 8 ? missing.subList(0, 8) + "..." : missing) + ")"));
@@ -318,18 +320,21 @@ public final class BatailleGameTest {
 			ItemGroups.updateDisplayContext(c.world.getEnabledFeatures(), true, c.world.getRegistryManager());
 			ItemGroup g = Registries.ITEM_GROUP.get(Bataille.GROUP);
 			if (g == null) {
-				return new Object[] {-1, false, ""};
+				return new Object[] {-1, false, "", 0};
 			}
 			int n = 0;
 			boolean ordered = true;
+			// 1.41.0: the 195, then the ballista's two states (the carried ammunitions are not in the tab)
+			List<TentType> expected = fr.medievalships.core.TentTypes.BATAILLE.stream().filter(t -> !BatailleTypes.isAmmo(t)).toList();
 			for (ItemStack s : g.getDisplayStacks()) {
-				ordered &= n < BatailleTypes.COUNT && s.getItem() instanceof TentItem ti && ti.tentType() == BatailleTypes.ALL.get(n);
+				ordered &= n < expected.size() && s.getItem() instanceof TentItem ti && ti.tentType() == expected.get(n);
 				n++;
 			}
-			return new Object[] {n, ordered, g.getDisplayName().getString()};
+			return new Object[] {n, ordered, g.getDisplayName().getString(), expected.size()};
 		});
-		check.accept(Integer.valueOf(BatailleTypes.COUNT).equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
-				"bataille: the tab \"" + tab[2] + "\" holds the 195 items in the order of the list, series 1 then series 2 (" + tab[0] + ")");
+		check.accept(tab[3] != null && tab[3].equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
+				"bataille: the tab \"" + tab[2] + "\" holds the 195 items in the order of the list, series 1 then series 2, then the ballista's two states ("
+						+ tab[0] + ")");
 
 		// ---- the ones without their descriptor: refused by the command (the red message) and by their item, nothing placed
 		int refused = 0;
@@ -631,7 +636,8 @@ public final class BatailleGameTest {
 		Object[] types = command(server, "bataille types");
 		Object[] nearest = command(server, "bataille nearest");
 		server.runCommand("tent list");
-		check.accept(Integer.valueOf(listed).equals(list[0]) && Integer.valueOf(BatailleTypes.COUNT).equals(types[0]) && Integer.valueOf(1).equals(nearest[0]),
+		check.accept(Integer.valueOf(listed).equals(list[0]) && Integer.valueOf(fr.medievalships.core.TentTypes.BATAILLE.size()).equals(types[0])
+				&& Integer.valueOf(1).equals(nearest[0]),
 				"bataille: /bataille list (" + list[0] + "), /bataille types (" + types[0] + "), /bataille nearest (" + nearest[0] + ")");
 		TentType moving = byHand;
 		BlockPos from = slot(moving), to = new BlockPos(MID_X, Y, Z + ROWS * ROW + 2);
