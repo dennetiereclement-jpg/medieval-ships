@@ -347,6 +347,9 @@ public final class SiegeGameTest {
 		check.accept(turned > 0 && turnSounds > 0, "siege: drawn turned (" + turned + " frames) with the sounds of its turning (" + turnSounds + ")");
 		Object[] point = server.computeOnServer(srv -> {
 			NecroBlockEntity be = SiegeEngines.at(srv.getOverworld(), BAL);
+			if (be == null) {
+				return new Object[] {0.0, 0.0};
+			}
 			Vec3d p = SiegeEngines.impactPoint(be, SiegeEngines.spec(bal));
 			return new Object[] {p.x - (BAL.getX() + 0.5), p.z - (BAL.getZ() + 0.5)};
 		});
@@ -379,8 +382,10 @@ public final class SiegeGameTest {
 		server.runOnServer(srv -> {
 			ConfigManager.server().bataille.siegeCombat = "combat";
 			NecroBlockEntity be = SiegeEngines.at(srv.getOverworld(), BAL);
-			be.engine().yaw = 0f;
-			be.siegeChanged(srv.getOverworld());
+			if (be != null && be.engine() != null) {
+				be.engine().yaw = 0f;
+				be.siegeChanged(srv.getOverworld());
+			}
 		});
 		Vec3d impact = server.computeOnServer(srv -> SiegeEngines.impactPoint(SiegeEngines.at(srv.getOverworld(), TREB), SiegeEngines.spec(treb)));
 		server.runCommand(String.format(Locale.ROOT, "summon minecraft:zombie %.2f %d %.2f {NoAI:1b,PersistenceRequired:1b,Silent:1b,Tags:[\"siege_zombie\"]}",
@@ -471,7 +476,7 @@ public final class SiegeGameTest {
 		click(server, BlockPos.ofFloored(groundAt), SiegeInteractPayload.DROP, -1, groundAt);
 		context.waitTicks(10);
 		Object[] ground = server.computeOnServer(srv -> {
-			List<AmmoEntity> list = srv.getOverworld().getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(AmmoEntity.class), e -> !e.isRemoved());
+			List<? extends AmmoEntity> list = srv.getOverworld().getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(AmmoEntity.class), e -> !e.isRemoved());
 			return new Object[] {list.size(), list.isEmpty() ? "" : String.valueOf(list.get(0).ammo())};
 		});
 		long gd0 = context.computeOnClient((MinecraftClient c) -> SiegeAmmoRender.drawnGround);
@@ -483,15 +488,21 @@ public final class SiegeGameTest {
 		shot.accept("siege_5_boulet_au_sol");
 		context.getInput().pressKey(o -> o.useKey);
 		context.waitTicks(6);
-		Object[] pickedUp = server.computeOnServer(srv -> srv.getOverworld().getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(AmmoEntity.class),
+		int pickedUp = server.computeOnServer(srv -> srv.getOverworld().getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(AmmoEntity.class),
 				e -> !e.isRemoved()).size());
-		check.accept("boulet".equals(carried(server)) && Integer.valueOf(0).equals(pickedUp[0]),
-				"siege: a right click on it picks it up again (carried " + carried(server) + ", left on the ground " + pickedUp[0] + ")");
+		check.accept("boulet".equals(carried(server)) && pickedUp == 0,
+				"siege: a right click on it picks it up again (carried " + carried(server) + ", left on the ground " + pickedUp + ")");
 		// anti-duplication: laid down, taken by the player, then a second player tries in the same tick
 		Object[] dupe = server.computeOnServer(srv -> {
 			ServerWorld w = srv.getOverworld();
 			ServerPlayerEntity p = JungleGameTest.player(srv);
+			if (!SiegeCarrying.carrying(p)) {
+				SiegeEngines.give(p, SiegeEngine.Ammo.BOULET);
+			}
 			AmmoEntity e = SiegeCarrying.drop(p, groundAt, "test");
+			if (e == null) {
+				return new Object[] {false, true, true, -1L, false};
+			}
 			ActionResult a = e.interact(p, Hand.MAIN_HAND);
 			ServerPlayerEntity other = net.fabricmc.fabric.api.entity.FakePlayer.get(w);
 			ActionResult b = e.interact(other, Hand.MAIN_HAND);
@@ -507,7 +518,7 @@ public final class SiegeGameTest {
 			ServerPlayerEntity p = JungleGameTest.player(srv);
 			Vec3d at = new Vec3d(p.getX(), p.getY(), p.getZ());
 			net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.invoker().afterDeath(p, srv.getOverworld().getDamageSources().generic());
-			List<AmmoEntity> list = srv.getOverworld().getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(AmmoEntity.class), e -> !e.isRemoved());
+			List<? extends AmmoEntity> list = srv.getOverworld().getEntitiesByType(net.minecraft.util.TypeFilter.instanceOf(AmmoEntity.class), e -> !e.isRemoved());
 			double d = list.isEmpty() ? 99 : Math.sqrt(list.get(0).squaredDistanceTo(at));
 			list.forEach(Entity::discard);
 			return new Object[] {SiegeCarrying.carrying(p), list.size(), d};
@@ -530,7 +541,10 @@ public final class SiegeGameTest {
 		Object[] reset = command(server, "bataille evenement reinitialiser " + EVENT);
 		context.waitTicks(3);
 		Object[] tr = engine(server, TREB);
-		int pileCount = server.computeOnServer(srv -> SiegeEngines.at(srv.getOverworld(), PILE).stocks().get(0).count);
+		int pileCount = server.computeOnServer(srv -> {
+			NecroBlockEntity be = SiegeEngines.at(srv.getOverworld(), PILE);
+			return be == null || be.stocks() == null || be.stocks().isEmpty() ? -1 : be.stocks().get(0).count;
+		});
 		check.accept(Integer.valueOf(1).equals(l1[0]) && Integer.valueOf(1).equals(l2[0]) && playing && ((Integer) list[0]) >= 1,
 				"siege: /bataille evenement lier (the trebuchet, the pile), liste (" + list[0] + ")");
 		check.accept(Integer.valueOf(2).equals(reset[0]) && "charge".equals(tr[0]) && pileCount == 3 && "".equals(carried(server)),
@@ -599,8 +613,10 @@ public final class SiegeGameTest {
 		command(server, "bataille etat " + pos(RESTART_ENGINE) + " decharge");
 		server.runOnServer(srv -> {
 			NecroBlockEntity be = SiegeEngines.at(srv.getOverworld(), RESTART_ENGINE);
-			be.engine().yaw = 17f;
-			be.siegeChanged(srv.getOverworld());
+			if (be != null && be.engine() != null) {
+				be.engine().yaw = 17f;
+				be.siegeChanged(srv.getOverworld());
+			}
 		});
 		command(server, "bataille stock " + pos(RESTART_STOCK) + " limite 2");
 		command(server, "bataille evenement lier " + RESTART_EVENT + " " + pos(RESTART_ENGINE));
