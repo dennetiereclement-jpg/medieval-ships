@@ -125,7 +125,7 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 	}
 
 	/** The bones a siege engine's state or a stock's counts hide (1.41.0): the ammunition of an unloaded engine, the stock taken. */
-	static java.util.List<String> siegeHidden(NecroBlockEntity be) {
+	public static java.util.List<String> siegeHidden(NecroBlockEntity be) {
 		TentType t = be.tentType();
 		fr.medievalships.core.SiegeEngine.Spec spec = fr.medievalships.core.BatailleTypes.engine(t);
 		java.util.List<String> out = null;

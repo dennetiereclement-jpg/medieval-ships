@@ -682,6 +682,8 @@ public final class BatailleGameTest {
 				+ (left.size() > 6 ? left.subList(0, 6) + "..." : left)));
 		server.runCommand("gamemode spectator @a");
 		server.runCommand(String.format(Locale.ROOT, "forceload remove %d %d %d %d", X - 16, Z - 16, FAR_X + 8, FAR_Z + 8));
+		// 1.41.0: the interactive siege engines, ammunition and battle events, on their own platform
+		SiegeGameTest.run(context, server, world, check, log, shot);
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
 	}
 
@@ -891,6 +893,8 @@ public final class BatailleGameTest {
 
 	/** Before the restart: up to four battlefield objects (among the present ones), each facing its own way. */
 	public static void beforeRestart(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check) {
+		// 1.41.0: an engine's state and yaw, a stock's count, an event, across the restart
+		SiegeGameTest.beforeRestart(context, server, check);
 		KEPT.clear();
 		KEPT.addAll(restartChoice());
 		if (KEPT.isEmpty()) {
@@ -934,6 +938,7 @@ public final class BatailleGameTest {
 	/** After the restart: they are there again, same type and facing, block entity and collisions; then removed. */
 	public static void afterRestart(ClientGameTestContext context, TestServerContext server, TestClientWorldContext world, BiConsumer<Boolean, String> check,
 			Consumer<String> shot) {
+		SiegeGameTest.afterRestart(context, server, check);
 		if (KEPT.isEmpty()) {
 			System.out.println("[medievalships-test] bataille: nothing was kept across the restart (no battlefield model in this build)");
 			return;

@@ -537,7 +537,11 @@ public final class SiegeEngines {
 
 	// ------------------------------------------------------------------ the players' clicks
 
+	/** Tests: the last action bar message each player got from the siege. */
+	public static final Map<UUID, String> LAST_TOLD = new java.util.concurrent.ConcurrentHashMap<>();
+
 	private static void tell(ServerPlayerEntity player, String msg, Formatting color) {
+		LAST_TOLD.put(player.getUuid(), msg);
 		player.sendMessage(Text.literal(msg).formatted(color), true);
 	}
 

@@ -7,7 +7,6 @@ import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.hit.BlockHitResult;
@@ -179,9 +178,12 @@ public final class SiegeClient {
 		return client.player != null && SiegeCarrying.carrying(client.player);
 	}
 
-	/** Every client tick: the game menu opened while turning an engine lets go of it. */
+	/**
+	 * Every client tick: a screen opened while turning an engine lets go of it — Esc (the game menu), but also the inventory
+	 * or the chat: the pilot has left his engine.
+	 */
 	public static void tick(MinecraftClient client) {
-		if (client.currentScreen instanceof GameMenuScreen && enabled(client)) {
+		if (client.currentScreen != null && enabled(client)) {
 			BlockPos pilot = controlled(client);
 			if (pilot != null && !released.equals(pilot)) {
 				send(pilot, SiegeInteractPayload.RELEASE, -1, Vec3d.ofCenter(pilot));
