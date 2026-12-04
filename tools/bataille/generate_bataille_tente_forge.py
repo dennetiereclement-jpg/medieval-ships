@@ -134,7 +134,9 @@ def canvas(m, r, state, rng, k0=0):
     bp.panel_x(m, r, "pignon_ar", -X1, X1, YE, YR, Z0, tri, in_mat=tri + "_in", facing=-1)
     wall = "cut_f_wall" + sfx
     bp.panel_x(m, r, "paroi_ar", -X1, X1, 0.03, YE, Z0, wall, in_mat=wall + "_in", facing=-1)
-    bp.panel_x(m, r, "paroi_av_g", -X1, -DW, 0.03, YE, Z1, wall, in_mat=wall + "_in", facing=1, sub=(0.0, 0.0, 0.34, 1.0))
+    # pan avant gauche RELEVE (toile roulee sous le pignon, liens) : la lueur du foyer se voit depuis l'entree
+    bp.rolled(m, m.detail, "paroi_av_g_roulee", (-X1 + 0.06, YE - 0.13, Z1 + 0.1), (-DW - 0.06, YE - 0.13, Z1 + 0.1),
+              r=0.12)
     bp.panel_x(m, r, "paroi_av_d", DW, X1, 0.03, YE, Z1, wall, in_mat=wall + "_in", facing=1, sub=(0.66, 0.0, 1.0, 1.0))
     bp.panel_z(m, r, "paroi_g", Z0, Z1, 0.03, YE, -X1, wall, in_mat=wall + "_in", facing=-1)
     # paroi droite : relevee au milieu (toile roulee) ; endommagee : le pan avant pend sous l'avant-toit affaisse
@@ -423,7 +425,7 @@ def ground(m, r, state, rng):
         y = 0.012 + 0.004 * (i % 2)
         bp.patch(m, m.detail, "sol_terre_%d" % i, (cx, cz), sx, sz, y=y, mat=mat, flip=bool(i % 2))
     if state == "intacte":
-        bp.patch(m, m.detail, "sol_eclaire", (-2.6, -1.5), 3.0, 1.7, y=0.03, mat="cut_patch_lit")
+        bp.patch(m, m.detail, "sol_eclaire", (-1.9, -1.2), 4.6, 3.0, y=0.03, mat="cut_patch_lit")
     else:
         bp.patch(m, m.detail, "sol_cendres", (-2.4, -1.4), 3.2, 2.0, y=0.002, mat="cut_patch_ash")
     bp.scatter_grass(m, m.detail, "herbe", ((-5.3, -2.2), (-5.4, 0.4), (5.3, -0.6), (5.4, 2.1), (-3.6, 4.1),
@@ -491,9 +493,11 @@ REQUIRED = {
     "detruite": (),
 }
 SOURCES = {
-    "intacte": ({"p": (FIRE[0], 1.35, FIRE[2] + 0.2), "r": 3.6, "k": 1.4}, {"p": (-2.3, 2.6, 1.17), "r": 2.2, "k": 0.8},
+    "intacte": ({"p": (FIRE[0], 1.35, FIRE[2] + 0.2), "r": 5.4, "k": 1.55},
+                {"p": (FIRE[0] + 0.6, 0.9, FIRE[2] + 0.9), "r": 3.0, "k": 1.0},
+                {"p": (-2.3, 2.6, 1.17), "r": 2.2, "k": 0.8},
                 {"p": (2.3, 2.6, 1.17), "r": 2.2, "k": 0.8}, {"p": (2.3, 2.6, -1.17), "r": 2.2, "k": 0.8}),
-    "endommagee": ({"p": (FIRE[0], 1.15, FIRE[2] + 0.2), "r": 2.4, "k": 1.0}, {"p": (-2.3, 2.6, 1.17), "r": 2.0, "k": 0.7}),
+    "endommagee": ({"p": (FIRE[0], 1.15, FIRE[2] + 0.2), "r": 3.6, "k": 1.1}, {"p": (-2.3, 2.6, 1.17), "r": 2.0, "k": 0.7}),
     "detruite": (),
 }
 NPC = {"intacte": ({"pos": (ANVIL[0], 0.0, ANVIL[2] - 0.85), "yaw": 0.0, "role": "forgeron"},

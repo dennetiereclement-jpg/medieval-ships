@@ -1383,9 +1383,32 @@ def _canvas(p, seed, inner=False, stripes=0, seams=16, band_top=0, band_bot=0, h
                     d = ((i + 0.5 - ci) / rx) ** 2 + ((j + 0.5 - cj) / ry) ** 2
                     if d <= rr:
                         A[j, i] = False
-    # couleurs (graine de couleur distincte : la meme pour toutes les palettes)
+    # couleurs (graine de couleur distincte : la meme pour toutes les palettes) : TISSU, pas des planches --
+    # trame fine (fils alternes, bruit), grands plis doux (champ lisse de bosses larges, jamais de bandes regulieres),
+    # coutures verticales espacees a points de couture, coins renforces, ourlet replie, suie en taches
     cr = random.Random(seed * 7 + 1)
-    creases = [(cr.uniform(0, w), cr.uniform(-0.6, 0.6)) for _ in range(max(2, w // 18))]
+    jj, ii = np.mgrid[0:h, 0:w].astype(float)
+    fold = 0.22 * np.sin(ii * 0.045 + jj * 0.03 + cr.uniform(0, 6.28))       # drape lent en biais
+    for _ in range(5 + (w * h) // 1400):
+        cu, cv = cr.uniform(-0.1 * w, 1.1 * w), cr.uniform(-0.1 * h, 1.1 * h)
+        ru, rv = cr.uniform(0.12, 0.3) * w, cr.uniform(0.25, 0.6) * h
+        fold += cr.uniform(-0.75, 0.75) * np.exp(-((ii - cu) / ru) ** 2 - ((jj - cv) / rv) ** 2)
+    fold = np.clip(fold, -1.0, 1.0)
+    weave = np.where(((ii.astype(int) + jj.astype(int)) % 2) == 0, 1.0, 0.955)
+    weave *= np.where((jj.astype(int) % 4 == 0) & (ii.astype(int) % 3 == 1), 0.97, 1.0)
+    sootf = np.zeros((h, w))
+    if soot is not None:
+        for _ in range(7):
+            cu, cv = cr.uniform(soot[0], soot[1]), cr.uniform(0, h * 0.7)
+            ru, rv = cr.uniform(3, 9), cr.uniform(3, 12)
+            sootf += cr.uniform(0.35, 0.8) * np.exp(-((ii - cu) / ru) ** 2 - ((jj - cv) / rv) ** 2)
+        sootf = np.clip(sootf, 0, 0.85)
+    mudn = np.clip(0.6 + 0.5 * np.sin(ii * 0.37 + cr.uniform(0, 6)) * np.sin(ii * 0.11 + 1.3), 0.2, 1.0)
+    seam_cols = set()
+    if seams:
+        k0 = cr.randrange(seams // 3, seams)
+        seam_cols = set(range(k0, w - 2, seams))
+    corner = max(5, min(w, h) // 7)
     out = np.zeros((h, w, 3))
     for j in range(h):
         for i in range(w):
@@ -1394,38 +1417,40 @@ def _canvas(p, seed, inner=False, stripes=0, seams=16, band_top=0, band_bot=0, h
                 base, light, dark = (F["base"], F["light"], F["dark"]) if k == 0 else (F["sec"], F["sec_l"], F["sec_d"])
             else:
                 base, light, dark = F["base"], F["light"], F["dark"]
-            f = math.sin(i * 0.33 + 0.9 * math.sin(j * 0.11)) * 0.5 + 0.5
-            c = mix(base, light, 0.38 * f)
-            if f < 0.14:
-                c = mix(base, dark, 0.32)
-            for (cu, sl) in creases:            # plis de tension en biais
-                if abs(i - (cu + sl * j)) < 0.7:
-                    c = mix(c, dark, 0.25)
-                elif abs(i - (cu + sl * j) - 1) < 0.6:
-                    c = mix(c, light, 0.18)
-            if seams and i % seams == 0:
-                c = mix(dark, base, 0.2)         # couture double
-            elif seams and i % seams == 1:
-                c = mix(c, light, 0.3)
-            elif seams and i % seams == seams - 1:
-                c = mix(c, dark, 0.2)
+            fv = fold[j, i]
+            c = mix(base, light, 0.42 * fv) if fv > 0 else mix(base, dark, -0.5 * fv)
+            if i in seam_cols:
+                c = mix(c, dark, 0.45)                       # couture (rabat)
+            elif (i - 1) in seam_cols:
+                c = mix(c, light, 0.12)
+                if j % 3 == 1:
+                    c = mix(c, F["sec_l"], 0.35)             # points de couture
+            elif (i + 1) in seam_cols and j % 3 == 2:
+                c = mix(c, F["sec_l"], 0.25)
             if stripes and i % stripes == 0:
-                c = mix(c, dark, 0.35)
+                c = mix(c, dark, 0.25)
+            # coins renforces (pieces triangulaires cousues ou passent les cordes)
+            for (ci, cj) in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+                dd = abs(i - ci) + abs(j - cj)
+                if dd < corner:
+                    c = mix(F["sec"], F["sec_d"], 0.25)
+                    if dd == corner - 1 or (dd == corner - 3 and (i + j) % 2 == 0):
+                        c = mix(F["sec_d"], F["dd"], 0.3)
             if band_top and j < band_top:
-                c = mix(F["sec"], F["sec_l"], 0.3 * f) if j < band_top - 1 else F["g_d"]
-                if j == band_top - 2:
-                    c = F["g"]
+                c = mix(F["sec"], F["sec_l"], 0.25 + 0.2 * fv)
+                if j == band_top - 1:
+                    c = mix(F["sec_d"], F["dd"], 0.25) if i % 3 else F["g"]
             if band_bot and h - band_bot - 3 <= j < h - 3:
-                c = mix(F["sec"], F["sec_l"], 0.3 * f)
+                c = mix(F["sec"], F["sec_l"], 0.25 + 0.2 * fv)
                 if j == h - band_bot - 3:
-                    c = F["g"]
+                    c = mix(F["sec_d"], F["dd"], 0.25) if i % 3 else F["g"]
             if hem and j >= h - 3:
-                c = (F["g_l"], F["g"], F["g_d"])[j - (h - 3)] if (i % 9) else F["g_d"]
+                c = mix(base, dark, 0.35) if j == h - 3 else ((F["g"] if i % 4 else F["g_l"]) if j == h - 2 else F["g_d"])
             if j > h * (1 - mud):
-                c = mix(c, V["dirt"], 0.32 * (j - h * (1 - mud)) / max(1.0, h * mud))
-            if soot is not None and soot[0] <= i < soot[1]:
-                t = 1.0 - abs(i - (soot[0] + soot[1]) / 2) / max(1.0, (soot[1] - soot[0]) / 2)
-                c = mix(c, V["soot"], 0.55 * t * (1.0 - j / h * 0.6))
+                c = mix(c, V["dirt"], 0.38 * mudn[j, i] * (j - h * (1 - mud)) / max(1.0, h * mud))
+            if sootf[j, i] > 0.02:
+                c = mix(c, V["soot"], float(sootf[j, i]))
+            c = tuple(int(v * weave[j, i]) for v in c)
             out[j, i] = c
     # taches, pieces de renfort (rapieces), salissures
     for _ in range(int(w * h / 70 * wear)):
@@ -1805,9 +1830,9 @@ def _cv(seed, **kw):
 # (nom: largeur, hauteur, peintre) ; largeur 64 = tuile au monde, sinon image etiree ; cut_* = alpha 0 / 255
 # Les tissus de la forge (f) : toile unie de la couleur, renforts secondaires, galon ; ceux de la cuisine (k) : rayures
 # alternees principale / secondaire. dessus / dessous (_in) : meme graine, meme decoupe ; _dmg : trous et brulures.
-_FROOF = dict(seams=16, band_top=5, hem=True, mud=0.08)
-_FWALL = dict(seams=16, band_bot=5, hem=True, mud=0.3)
-_FTRI = dict(seams=14, shape="tri", hem=False, mud=0.0, band_bot=4)
+_FROOF = dict(seams=32, band_top=5, hem=True, mud=0.08)
+_FWALL = dict(seams=32, band_bot=5, hem=True, mud=0.3)
+_FTRI = dict(seams=28, shape="tri", hem=False, mud=0.0, band_bot=4)
 _KROOF = dict(stripes=8, seams=0, band_top=4, hem=True, mud=0.06)
 _KWALL = dict(stripes=8, seams=0, hem=True, mud=0.3, ragged=3)
 MATERIALS = {
@@ -1820,9 +1845,9 @@ MATERIALS = {
     "cut_k_roof_in": (96, 64, _cv(6101, inner=True, **_KROOF)),
     "cut_k_roof_dmg": (96, 64, _cv(6111, holes=4, big=3, burns=2, ragged=5, **_KROOF)),
     "cut_k_roof_dmg_in": (96, 64, _cv(6111, inner=True, holes=4, big=3, burns=2, ragged=5, **_KROOF)),
-    "cut_f_rag": (96, 64, _cv(5121, holes=3, big=2, burns=4, rag=7, soot=(30, 60), seams=16, hem=False, mud=0.4,
+    "cut_f_rag": (96, 64, _cv(5121, holes=3, big=2, burns=4, rag=7, soot=(30, 60), seams=32, hem=False, mud=0.4,
                               wear=2.0)),
-    "cut_f_rag_in": (96, 64, _cv(5121, inner=True, holes=3, big=2, burns=4, rag=7, soot=(30, 60), seams=16, hem=False,
+    "cut_f_rag_in": (96, 64, _cv(5121, inner=True, holes=3, big=2, burns=4, rag=7, soot=(30, 60), seams=32, hem=False,
                                  mud=0.4, wear=2.0)),
     "cut_k_rag": (96, 64, _cv(6121, stripes=8, seams=0, holes=3, big=2, burns=3, rag=7, hem=False, mud=0.4, wear=2.0)),
     "cut_k_rag_in": (96, 64, _cv(6121, inner=True, stripes=8, seams=0, holes=3, big=2, burns=3, rag=7, hem=False,
@@ -3547,7 +3572,7 @@ def bake(m, sources, threshold=0.06, verbose=True):
     for b in m.boxes:
         if b.frame is not None or b.plane is not None or b.name.startswith(("glow", "cut_")) or \
                 any(isinstance(sp, tuple) and sp[0] in A.fabric_mats for sp in b.faces.values() if sp) or \
-                "detail" in [x.name for x in _chain(b.bone)]:
+                any(x.name.startswith(ANIM) for x in _chain(b.bone)):
             continue
         for key in KEYS:
             spec = b.faces[key]
