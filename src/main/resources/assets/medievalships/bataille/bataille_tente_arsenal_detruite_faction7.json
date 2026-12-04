@@ -71,14 +71,25 @@
  "group": "o",
  "texture": "textures/entity/bataille_o_faction.png",
  "variant": "faction7",
+ "npc": [
+  {
+   "pos": [
+    0.0,
+    0.0,
+    4.7
+   ],
+   "yaw": 0.0,
+   "role": "armurier"
+  }
+ ],
  "faction": {
   "slot": 7,
   "mask": "textures/entity/bataille_o_masque.png",
   "emblems": [
    [
-    452,
+    516,
     134,
-    468,
+    532,
     150
    ]
   ],

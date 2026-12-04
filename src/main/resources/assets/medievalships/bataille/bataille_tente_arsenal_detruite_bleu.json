@@ -70,5 +70,16 @@
  "light": 6,
  "group": "o",
  "texture": "textures/entity/bataille_o_bleu.png",
- "variant": "bleu"
+ "variant": "bleu",
+ "npc": [
+  {
+   "pos": [
+    0.0,
+    0.0,
+    4.7
+   ],
+   "yaw": 0.0,
+   "role": "armurier"
+  }
+ ]
 }

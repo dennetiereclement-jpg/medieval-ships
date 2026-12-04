@@ -2,10 +2,10 @@
  "model": "models/entity/bataille_tente_ravitaillement_detruite.bbmodel",
  "decor": null,
  "extent": [
-  -7.558,
+  -7.548,
   0.0,
-  -3.429,
-  4.846,
+  -3.452,
+  4.859,
   2.15,
   3.664
  ],
@@ -163,9 +163,9 @@
   "mask": "textures/entity/bataille_o_masque.png",
   "emblems": [
    [
-    452,
+    516,
     134,
-    468,
+    532,
     150
    ]
   ],

@@ -2306,7 +2306,7 @@ def crate(m, bone, name, lo, hi, frame=None, brace="x", bands=False, lid=True, m
                 continue
             c = ((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2)
             fr = Frame(c, _rz(ang if nm == "av" else -ang), frame)
-            m.box(bone, "%s_croix_%s" % (name, nm), c[0] - Ld / 2, c[1] - t / 2, za, c[0] + Ld / 2, c[1] + t / 2, zb,
+            m.box(m.detail, "%s_croix_%s" % (name, nm), c[0] - Ld / 2, c[1] - t / 2, za, c[0] + Ld / 2, c[1] + t / 2, zb,
                   {"all": "beam_h", "+x": "end", "-x": "end"}, frame=fr)
     if bands:
         for i, xc in enumerate((x0 + (x1 - x0) * 0.25, x0 + (x1 - x0) * 0.75)):
@@ -2471,11 +2471,14 @@ def lantern(m, bone, name, pos, k, scale=1.0, hang=False, chain=0.0):
     s = scale
     w = 0.24 * s
     if hang:
-        par = m.bone("sway_%d" % k, bone, pivot=(x, y, z))
-        m.box(par, "%s_tige" % name, x - P / 2, y - chain, z - P / 2, x + P / 2, y, z + P / 2, "iron")
+        sw = m.bone("sway_%d" % k, bone, pivot=(x, y, z))
+        par = m.bone("detail", sw, pivot=(x, y, z))      # monture de fer : petit detail (la vitre reste visible au loin)
+        with m.prop(name):
+            m.box(par, "%s_tige" % name, x - P * 0.75, y - chain, z - P * 0.75, x + P * 0.75, y, z + P * 0.75, "iron")
         y = y - chain - (2 * P + 0.27 + 6 * P) * s
     else:
-        par = bone
+        sw = bone
+        par = m.detail
     with m.prop(name):
         m.box(par, "%s_socle" % name, x - w / 2 - P, y, z - w / 2 - P, x + w / 2 + P, y + 2 * P * s, z + w / 2 + P, "iron")
         y1 = y + 2 * P * s
@@ -2491,7 +2494,7 @@ def lantern(m, bone, name, pos, k, scale=1.0, hang=False, chain=0.0):
         m.box(par, "%s_chapeau" % name, x - w / 4, y2 + 2 * P * s, z - w / 4, x + w / 4, y2 + 4 * P * s, z + w / 4, "iron")
         m.box(par, "%s_anneau" % name, x - 1.5 * P, y2 + 4 * P * s, z - P / 2, x + 1.5 * P, y2 + 6 * P * s, z + P / 2,
               "iron")
-    fl = m.bone("flicker_%d" % k, par, pivot=(x, y1, z))
+    fl = m.bone("flicker_%d" % k, sw, pivot=(x, y1, z))
     m.box(fl, "glow_vitre_%s" % name, x - w / 2 + P * 0.5, y1 - P * 0.5, z - w / 2 + P * 0.5, x + w / 2 - P * 0.5,
           y2 + P * 0.5, z + w / 2 - P * 0.5, "glow_lantern")
     m.fx("fx_flame_%d" % k, (x, y2 + 6 * P * s + 0.05, z))
@@ -2848,7 +2851,7 @@ def tonneau(m, bone, name, c, r=0.3, h=0.8, lid=True):
         for j, yb in enumerate((y + h * 0.17, y + h * 0.7)):
             for i, (hx, hz) in enumerate(((r, r * 0.5), (r * 0.5, r), (r * 0.84, r * 0.84))):
                 o = P / 2
-                m.box(bone, "%s_cercle_%d_%d" % (name, j, i), x - hx - o, yb + i * P / 4, z - hz - o, x + hx + o,
+                m.box(m.detail, "%s_cercle_%d_%d" % (name, j, i), x - hx - o, yb + i * P / 4, z - hz - o, x + hx + o,
                       yb + 1.5 * P + i * P / 4, z + hz + o, "iron_s")
 
 
@@ -3250,6 +3253,8 @@ MATERIALS.update({
     "ball_3": (8, 8, p_ball(3)), "ball_4": (8, 8, p_ball(4)),
     "cut_plume": (14, 20, p_feather), "jute": (16, 16, p_jute), "jute_top": (8, 8, p_jute_top),
     "walnut": (16, 16, p_walnut), "tableau": (16, 12, p_tableau),
+    # sol battu des tentes : terre opaque en tuile (decor au sol comme les plaques cut_patch_*, hors controle des jours)
+    "cut_sol": (64, 64, p_dirt),
     # ravitaillement : toile creme (versants, parois, pignons), intacte / trouee, dessus / dessous
     "cut_rt_out": (96, 40, p_toile("creme", seed=9101)), "cut_rt_in": (96, 40, p_toile("creme", True, seed=9101)),
     "cut_rt_tout": (96, 40, p_toile("creme", torn=7, seed=9101)),
@@ -4173,7 +4178,7 @@ def shelf(m, bone, name, x0, x1, z0, z1, levels=(0.05, 0.75, 1.45), h=1.95):
     c = ((x0 + x1) / 2, (levels[0] + levels[-1]) / 2 + 0.1, z0 + 0.02)
     fr = Frame(c, _rz(math.degrees(math.atan2(H, W))))
     Ld = math.hypot(W, H) - 0.06
-    m.box(bone, name + "_croix", c[0] - Ld / 2, c[1] - 0.03, z0 - 0.02, c[0] + Ld / 2, c[1] + 0.03, z0 + 0.03,
+    m.box(m.detail, name + "_croix", c[0] - Ld / 2, c[1] - 0.03, z0 - 0.02, c[0] + Ld / 2, c[1] + 0.03, z0 + 0.03,
           {"all": "beam_h", "+x": "end", "-x": "end"}, frame=fr)
 
 
@@ -4495,13 +4500,134 @@ def ground_clamp(m):
     for b in m.boxes:
         y = _wminy(b)
         if y < 0.0:
-            dy = 0.032 + 0.018 * (b.idx % 2) - y        # au-dessus du sol battu (0.012) : jamais coplanaires
+            dy = 0.001 - y
             d = np.array([0.0, dy, 0.0]) if b.frame is None else b.frame.Rw().T @ np.array([0.0, dy, 0.0])
             b.lo = b.lo + d
             b.hi = b.hi + d
             n += 1
     if n:
         print("  ground_clamp: %d boites remontees" % n)
+    return n
+
+
+def _strip_stock(model):
+    """Copie du modele sans les os stock_* (stock vide)."""
+    mo = json.loads(json.dumps(model))
+    drop = set()
+
+    def strip(g):
+        keep = []
+        for ch in g["children"]:
+            if isinstance(ch, dict):
+                if ch["name"].startswith("stock_"):
+                    stack = [ch]
+                    while stack:
+                        q = stack.pop()
+                        for cc in q["children"]:
+                            if isinstance(cc, dict):
+                                stack.append(cc)
+                            else:
+                                drop.add(cc)
+                    continue
+                strip(ch)
+            keep.append(ch)
+        g["children"] = keep
+    for g in mo["outliner"]:
+        strip(g)
+    mo["elements"] = [e for e in mo["elements"] if e["uuid"] not in drop]
+    return mo, bool(drop)
+
+
+def detail_holes(m, passes=12, vmax=0.15, verbose=True):
+    """Derniers jours parasites (poches minuscules entre objets ELOIGNES qui se recouvrent en vue orthographique) :
+    le plus petit objet qui borde la poche (objet entier s'il est deplacable, sinon la boite ; jamais un os anime,
+    une munition, un poteau ou une toile ; volume < vmax bloc^3) passe dans l'os "detail" (cache au-dela de la
+    distance de detail, hors controle des jours, comme les petites pieces des autres groupes). Stock plein ET vide."""
+    A = m.atlas
+    moved = 0
+    for it in range(passes):
+        model = m.to_json(b"")
+        spots = [(model, sp) for sp in hole_spots(model, A.base[REF_VARIANT])]
+        mo, has = _strip_stock(model)
+        if has:
+            spots += [(mo, sp) for sp in hole_spots(mo, A.base[REF_VARIANT])]
+        if not spots:
+            break
+        byname = {}
+        for b in m.boxes:
+            byname.setdefault(b.name, []).append(b)
+        chosen = set()
+        for mod, (view, area, u, vv) in spots:
+            d_, r, up = FA.view_basis(FA.VIEW_DIRS[view])
+            near = set()
+            for f in DA.faces_of(mod):
+                if DA.is_cut(f["el"]) or "detail" in f["chain"]:
+                    continue
+                c = f["corners"]
+                X, Y = c @ r, c @ up
+                if X.min() - 0.03 <= u <= X.max() + 0.03 and Y.min() - 0.03 <= vv <= Y.max() + 0.03:
+                    near.add(f["el"])
+            groups = {}
+            for nm in near:
+                for b in byname.get(nm, ()):
+                    ch = [x.name for x in _chain(b.bone)]
+                    if any(x.startswith(ANIM + ("stock_", "fx_", "detail")) for x in ch):
+                        continue
+                    key = b.prop or ("box", id(b))
+                    groups.setdefault(key, []).append(b)
+            best = None
+            for key, bs in groups.items():
+                allb = [b for b in m.boxes if b.prop == key] if isinstance(key, str) else bs
+                if any(b.name.startswith(("poteau", "mat", "souche", "faitiere", "sabliere", "entrait")) for b in allb):
+                    continue
+                vol = sum(float(np.prod(np.maximum(b.hi - b.lo, 1e-3))) for b in allb)
+                if vol < vmax and (best is None or vol < best[0]):
+                    best = (vol, key, allb)
+            if best is not None and best[1] not in chosen:
+                chosen.add(best[1])
+                for b in best[2]:
+                    if b in b.bone.boxes:
+                        b.bone.boxes.remove(b)
+                    b.bone = m.detail
+                    m.detail.boxes.append(b)
+                    moved += 1
+        if verbose:
+            print("  detail_holes passe %d: %d jours, %d objets mis dans le detail" % (it + 1, len(spots), len(chosen)))
+        if not chosen:
+            break
+    return moved
+
+
+def drop_ground_bottoms(m, ymax=0.07):
+    """Faces du DESSOUS (normale monde vers le bas) d'objets poses au sol, a moins de ymax : jamais vues (cachees par le
+    sol et le sol battu) ; on ne les dessine pas (comme les boites posees au sol du repere monde) -- aucune paire
+    coplanaire avec le plan du sol battu."""
+    n = 0
+    for b in m.boxes:
+        if b.plane is not None:
+            continue
+        for key in KEYS:
+            if b.faces[key] is None:
+                continue
+            k, s_ = fd._axis(key)
+            nv = np.zeros(3)
+            nv[k] = s_
+            if b.frame is not None:
+                nv = b.frame.Rw() @ nv
+            if nv[1] > -0.9:
+                continue
+            pts = []
+            for i in (0, 1):
+                for j in (0, 1):
+                    q = np.array(b.lo, float).copy()
+                    o = [a for a in range(3) if a != k]
+                    q[k] = b.hi[k] if s_ > 0 else b.lo[k]
+                    q[o[0]] = (b.lo, b.hi)[i][o[0]]
+                    q[o[1]] = (b.lo, b.hi)[j][o[1]]
+                    pts.append(b.frame.apply(q) if b.frame is not None else q)
+            if max(p_[1] for p_ in pts) <= ymax:
+                b.faces[key] = None
+                n += 1
     return n
 
 
@@ -4514,6 +4640,8 @@ def finish_state(m, typ, state, light=0, required=(), sources=(), stocks=(), ite
     jiggle_holes(m, passes=jiggle)
     m.resolve_all(verbose=False)
     ground_clamp(m)
+    drop_ground_bottoms(m)
+    detail_holes(m)
     A = m.atlas
     if sources:
         bake(m, list(sources))
