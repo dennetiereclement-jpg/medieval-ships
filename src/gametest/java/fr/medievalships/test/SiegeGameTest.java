@@ -270,7 +270,9 @@ public final class SiegeGameTest {
 				+ attack[1] + " -> " + attack[2] + ")");
 		check.accept(attack.length > 3 && Boolean.FALSE.equals(attack[3]) && Integer.valueOf(1).equals(attack[4]),
 				"siege: carrying, no item is used (a snowball kept: " + (attack.length > 4 ? attack[4] : "?") + ")");
-		// seen in the arms: first person, then third person (everyone sees it)
+		// seen in the arms: first person, then third person (everyone sees it), in the open east of the pile
+		JungleGameTest.tp(server, PILE.getX() + 8.5, Y, PILE.getZ() + 8.5, -90f, 10f);
+		context.waitTicks(5);
 		long fp0 = context.computeOnClient((MinecraftClient c) -> SiegeAmmoRender.drawnFirstPerson);
 		context.waitTicks(5);
 		long fp = context.computeOnClient((MinecraftClient c) -> SiegeAmmoRender.drawnFirstPerson) - fp0;
