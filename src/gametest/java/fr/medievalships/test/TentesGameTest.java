@@ -119,6 +119,23 @@ public final class TentesGameTest {
 		return new BlockPos(X + i * STEP, Y, Z);
 	}
 
+	/**
+	 * The first of the candidate spots (tent-local x, z, facing south) where a standing player (0.6 wide, 1.8 high) touches
+	 * none of the tent's collision boxes he could not step over; the first candidate when none is clear.
+	 */
+	static double[] standSpot(TentType t, double[][] candidates) {
+		for (double[] c : candidates) {
+			boolean free = true;
+			for (TentType.Box b : t.colliders(TentType.SOUTH)) {
+				free &= !(b.y1() > 0.6 && b.y0() < 1.8 && b.x1() > c[0] - 0.3 && b.x0() < c[0] + 0.3 && b.z1() > c[1] - 0.3 && b.z0() < c[1] + 0.3);
+			}
+			if (free) {
+				return c;
+			}
+		}
+		return candidates[0];
+	}
+
 	private static Object[] state(TestServerContext server, TentType type, BlockPos a) {
 		return server.computeOnServer(srv -> {
 			ServerWorld w = srv.getOverworld();
@@ -341,9 +358,12 @@ public final class TentesGameTest {
 			BlockPos a = slot(i);
 			TenteSpec.Bed b = beds.get(0);
 			double bx = a.getX() + 0.5 + b.x(), by = Y + b.y(), bz = a.getZ() + 0.5 + b.z();
-			double[] side = fr.medievalships.core.Seating.facing(b.yaw() + 90);
+			double[] h = fr.medievalships.core.Seating.facing(b.yaw()), sd = fr.medievalships.core.Seating.facing(b.yaw() + 90);
+			// where to stand to click it: at its foot, its sides or its head, the first spot clear of the tent's boxes
+			double[] spot = standSpot(t, new double[][] {{b.x() - h[0] * 2.2, b.z() - h[1] * 2.2}, {b.x() + sd[0] * 1.4, b.z() + sd[1] * 1.4},
+					{b.x() - sd[0] * 1.4, b.z() - sd[1] * 1.4}, {b.x() + h[0] * 2.2, b.z() + h[1] * 2.2}});
 			server.runCommand("gamemode survival @a");
-			Vec3d eye = new Vec3d(bx + side[0] * 1.6, Y + 1.62, bz + side[1] * 1.6);
+			Vec3d eye = new Vec3d(a.getX() + 0.5 + spot[0], Y + 1.62, a.getZ() + 0.5 + spot[1]);
 			JungleGameTest.look(server, eye.x, eye.y, eye.z, bx, by - 0.1, bz);
 			context.waitTicks(15);
 			TentesPicker.Target target = context.computeOnClient((MinecraftClient c) -> TentesPicker.pick(c));
@@ -441,7 +461,9 @@ public final class TentesGameTest {
 			TentType.Box b = anvils.get(0);
 			double cx = a.getX() + 0.5 + (b.x0() + b.x1()) / 2, cz = a.getZ() + 0.5 + (b.z0() + b.z1()) / 2;
 			server.runCommand("gamemode survival @a");
-			JungleGameTest.look(server, cx, Y + 1.62, cz + (b.z1() - b.z0()) / 2 + 1.4, cx, Y + (b.y0() + b.y1()) / 2, cz);
+			double lx = (b.x0() + b.x1()) / 2, lz = (b.z0() + b.z1()) / 2, hx = (b.x1() - b.x0()) / 2 + 1.2, hz = (b.z1() - b.z0()) / 2 + 1.2;
+			double[] spot = standSpot(t, new double[][] {{lx, lz + hz}, {lx + hx, lz}, {lx - hx, lz}, {lx, lz - hz}});
+			JungleGameTest.look(server, a.getX() + 0.5 + spot[0], Y + 1.62, a.getZ() + 0.5 + spot[1], cx, Y + (b.y0() + b.y1()) / 2, cz);
 			context.waitTicks(10);
 			TentesPicker.Target target = context.computeOnClient((MinecraftClient c) -> TentesPicker.pick(c));
 			String saved = server.computeOnServer(srv -> ConfigManager.server().tentes.anvilCommand);
