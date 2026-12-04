@@ -375,7 +375,7 @@ public class BatailleTest {
 		assertEquals("Tente d'officier (blanc sale)", fr.get("block.medievalships.bataille_tente_officier_blanc").getAsString());
 		assertEquals("Military Ladder", en.get("block.medievalships.bataille_echelle_militaire").getAsString());
 		Set<String> dragon = tag("dragon_immune"), wither = tag("wither_immune");
-		for (TentType t : BatailleTypes.ALL) {
+		for (TentType t : TentTypes.BATAILLE) { // 1.41.0: the siege additions too
 			String key = "block.medievalships." + t.id();
 			assertNotNull(fr.get(key), key);
 			assertEquals(Character.toUpperCase(t.frenchName().charAt(0)) + t.frenchName().substring(1), fr.get(key).getAsString(), t.id());

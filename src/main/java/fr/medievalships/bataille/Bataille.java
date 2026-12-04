@@ -65,6 +65,8 @@ public final class Bataille {
 			// 1.40.0, the siege
 			case "tente_officier", "tente_arsenal", "drapeau_victoire", "bobine_corde" -> BlockSoundGroup.WOOL;
 			case "grand_boulet", "tas_boulets", "mur_siege", "porte_forteresse", "forge_campagne" -> BlockSoundGroup.STONE;
+			// 1.41.0: the carried stone ball's model
+			case "munition_boulet" -> BlockSoundGroup.STONE;
 			case "bouclier", "epee_plantee", "casque" -> BlockSoundGroup.METAL;
 			case "tombe_soldat", "fosse_commune" -> BlockSoundGroup.GRAVEL;
 			case "ruine_batiment", "entree_ruine", "mur_effondre", "tas_gravats" -> BlockSoundGroup.STONE;
