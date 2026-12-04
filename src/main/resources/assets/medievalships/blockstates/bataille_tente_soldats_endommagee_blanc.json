@@ -1,0 +1,16 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "medievalships:block/bataille"
+  },
+  "facing=south": {
+   "model": "medievalships:block/bataille"
+  },
+  "facing=west": {
+   "model": "medievalships:block/bataille"
+  },
+  "facing=east": {
+   "model": "medievalships:block/bataille"
+  }
+ }
+}

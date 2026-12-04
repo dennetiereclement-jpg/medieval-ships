@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "medievalships:item/bataille_tente_medicale_endommagee_vert"
+ }
+}

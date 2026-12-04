@@ -57,6 +57,11 @@ public final class TentModels {
 
 	/** The atlas a prop's model is drawn with. */
 	public static Identifier texture(TentType type) {
+		// 1.41.0: a war tent of a faction slot is drawn with its faction's texture, made at the last resource reload
+		Identifier faction = fr.medievalships.client.tentes.FactionTextures.texture(type);
+		if (faction != null) {
+			return faction;
+		}
 		return ATLASES.computeIfAbsent(type.texture(), MedievalShips::id);
 	}
 

@@ -63,6 +63,9 @@ public class TentItem extends BlockItem {
 	@Nullable
 	public static String placementProblem(World world, BlockPos pos, TentType type, int quarter) {
 		String missing = type.isBataille() ? fr.medievalships.core.BatailleTypes.unavailableMessage(type) : null;
+		if (missing == null && type.isBataille()) {
+			missing = fr.medievalships.core.TenteTypes.unavailableMessage(type); // 1.41.0: a war tent without its model yet
+		}
 		return missing != null ? missing : freeAreaProblem(world, pos, type, quarter);
 	}
 

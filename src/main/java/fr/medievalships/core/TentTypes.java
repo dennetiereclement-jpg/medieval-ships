@@ -250,9 +250,11 @@ public final class TentTypes {
 	/**
 	 * The ninety battlefield decorations (1.39.0, {@link BatailleTypes#ALL}: thirty objects, twelve in six cloth colours; tab
 	 * « Décorations — Champ de bataille », commands {@code /bataille} and {@code /tent remove}). Kept out of {@link #PROPS}
-	 * like the other decorations; {@link #REGISTERED} has them, after the wrecks.
+	 * like the other decorations; {@link #REGISTERED} has them, after the wrecks. 1.41.0: the family's list, the decorations
+	 * ({@link BatailleTypes#ALL}) then the 312 functional war tents ({@link TenteTypes#ALL}, their own list): the tab shows the
+	 * tents in a « tentes » section after series 2, {@code /bataille} handles them too.
 	 */
-	public static final List<TentType> BATAILLE = BatailleTypes.ALL;
+	public static final List<TentType> BATAILLE = java.util.stream.Stream.concat(BatailleTypes.ALL.stream(), TenteTypes.ALL.stream()).toList();
 
 	/**
 	 * Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0), then
@@ -322,6 +324,11 @@ public final class TentTypes {
 		TentType bataille = BatailleTypes.byId(s);
 		if (bataille != null) {
 			return bataille;
+		}
+		// 1.41.0: the war tents, "bataille_tente_medicale_intacte_bleu" or "tente_medicale_intacte_bleu"
+		TentType tente = TenteTypes.byId(s);
+		if (tente != null) {
+			return tente;
 		}
 		// the wrecks (1.38.0), last: "epave_galleon_classique" or "galleon_classique"
 		return WreckTypes.byId(s);

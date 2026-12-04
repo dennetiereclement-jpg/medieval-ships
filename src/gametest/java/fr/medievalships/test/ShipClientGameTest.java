@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "bataille");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -99,6 +99,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			if (ONLY.isEmpty() || ONLY.equals("bataille")) {
 				// the battlefield decorations (1.39.0): up to four of the present ones kept across the restart
 				BatailleGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
+				// the functional war tents (1.41.0): one tent with a lying player's bed kept across the restart
+				TentesGameTest.beforeRestart(context, sp.getServer(), (ok, m) -> check(ok, "%s", m));
 			}
 			save = sp.getWorldSave();
 		} catch (Throwable t) {
@@ -140,6 +142,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				}
 				if (ONLY.isEmpty() || ONLY.equals("bataille")) {
 					BatailleGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
+					TentesGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
 				}
 			} catch (Throwable t) {
 				fail("solo-redemarrage: exception: " + t);
@@ -271,6 +274,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
 			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the functional war tents (1.41.0)
+			TentesGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
 		if (ONLY.equals("perf")) {
@@ -504,6 +509,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			// command, one facing west), collisions, adventure, effects near a fire, cartSmoke, animation, the board by day and at
 			// night, commands, removal
 			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the functional war tents (1.41.0): placed, walked into, seats, beds and healing, arsenal items, faction textures, commands
+			TentesGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}

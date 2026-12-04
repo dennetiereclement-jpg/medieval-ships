@@ -61,6 +61,12 @@ public final class ServerSettings {
 	 */
 	public Map<String, String> workshopCommands = new LinkedHashMap<>();
 	/**
+	 * The functional war tents (1.41.0, {@link TentesSettings}): {@code "tentes": {"bedHealing": true, "bedHealPerSecond": 1.0,
+	 * "bedCombatCooldownSeconds": 10, "anvilCommand": "", "arsenalItems": {...}}}: the beds' healing, the forge anvil's command,
+	 * the items drawn in the arsenal (sent to the clients).
+	 */
+	public TentesSettings tentes = new TentesSettings();
+	/**
 	 * The defensive stakes (1.25.0): {@code "stake": {"damage": 4.0, "knockback": 0.4, "cooldownTicks": 20,
 	 * "damagePlayers": false}} ({@link StakeSettings}), applied to every stake of the server.
 	 */
@@ -104,6 +110,7 @@ public final class ServerSettings {
 		placeAdminOnly = canonicalVessels(clean(placeAdminOnly));
 		placeAllowedPlayers = clean(placeAllowedPlayers);
 		workshopCommands = cleanCommands(workshopCommands);
+		tentes = (tentes == null ? new TentesSettings() : tentes).sanitize();
 		tentDecorDistance = Double.isNaN(tentDecorDistance) ? 32.0 : Math.max(0, Math.min(256, tentDecorDistance));
 		tentRenderDistance = Double.isNaN(tentRenderDistance) ? 64.0 : Math.max(8, Math.min(512, tentRenderDistance));
 		doorDetailDistance = Double.isNaN(doorDetailDistance) ? 32.0 : Math.max(0, Math.min(256, doorDetailDistance));

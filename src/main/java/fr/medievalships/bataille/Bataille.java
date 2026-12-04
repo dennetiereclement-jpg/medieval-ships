@@ -53,6 +53,9 @@ public final class Bataille {
 	 * gate and the field forge, wood for the engines, towers, palisades, scaffolding and the rest.
 	 */
 	public static BlockSoundGroup sounds(TentType type) {
+		if (fr.medievalships.core.TenteTypes.contains(type)) {
+			return BlockSoundGroup.WOOL; // 1.41.0: the war tents, cloth
+		}
 		BatailleTypes.Name n = BatailleTypes.nameOf(type);
 		if (n == null) {
 			return BlockSoundGroup.WOOD;

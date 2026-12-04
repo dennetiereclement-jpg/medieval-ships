@@ -95,7 +95,8 @@ public class BatailleTest {
 		assertEquals(105, BatailleTypes.ofSeries(2).size());
 		assertEquals(BatailleTypes.ALL.subList(0, 90), BatailleTypes.ofSeries(1), "series 1 first, in its place");
 		assertTrue(BatailleTypes.names(3).isEmpty() && BatailleTypes.firstLooks(0).isEmpty());
-		assertSame(BatailleTypes.ALL, TentTypes.BATAILLE);
+		// 1.41.0: the family's list is the decorations, then the war tents (their own list, TentesTest)
+		assertEquals(BatailleTypes.ALL, TentTypes.BATAILLE.subList(0, BatailleTypes.COUNT));
 		List<String> ids = expectedIds();
 		assertEquals(195, ids.size());
 		Set<String> seen = new HashSet<>();
@@ -146,7 +147,7 @@ public class BatailleTest {
 		}
 		// registered after the wrecks, last
 		int start = TentTypes.PROPS.size() + NecroTypes.COUNT + JungleTypes.COUNT + WreckTypes.COUNT;
-		assertEquals(start + 195, TentTypes.REGISTERED.size());
+		assertEquals(start + 195 + TenteTypes.COUNT, TentTypes.REGISTERED.size());
 		assertEquals(TentTypes.BATAILLE, TentTypes.REGISTERED.subList(start, TentTypes.REGISTERED.size()));
 		// the jungle's overturned cart keeps its short name; the battlefield's has its prefix
 		assertSame(JungleTypes.get("charrette_renversee"), TentTypes.byId("charrette_renversee"));

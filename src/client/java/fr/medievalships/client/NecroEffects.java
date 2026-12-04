@@ -165,8 +165,11 @@ public final class NecroEffects {
 		if (type.isBataille()) {
 			// 1.39.0: the battlefield decorations have their own effects
 			BatailleTypes.Name bn = BatailleTypes.nameOf(type);
-			if (bn != null && s instanceof BatailleSettings bs) {
-				batailleTick(be, mc, world, type, bn.key(), bs);
+			// 1.41.0: the war tents, their effects keyed by their type ("tente_forge", "tente_cuisine"...)
+			fr.medievalships.core.TenteTypes.Look tl = bn == null ? fr.medievalships.core.TenteTypes.lookOf(type) : null;
+			String bkey = bn != null ? bn.key() : tl != null ? "tente_" + tl.kind().key() : null;
+			if (bkey != null && s instanceof BatailleSettings bs) {
+				batailleTick(be, mc, world, type, bkey, bs);
 			}
 			return;
 		}
@@ -403,6 +406,10 @@ public final class NecroEffects {
 						false);
 				batailleSounds++;
 				batailleCrackles++;
+				if ("tente_cuisine".equals(key) && r.nextInt(2) == 0) {
+					// 1.41.0: the kitchen tent's pot simmering
+					play(world, "bataille_tente_cuisine_marmite", SoundEvents.BLOCK_BREWING_STAND_BREW, fx, fy + 0.3, fz, 0.25f, 0.6f + r.nextFloat() * 0.2f, false);
+				}
 				be.nextSound = now + CRACKLE_MIN_TICKS + r.nextInt(CRACKLE_MAX_TICKS - CRACKLE_MIN_TICKS + 1);
 			}
 			if (promptSounds && be.nextSound - now > 80) {

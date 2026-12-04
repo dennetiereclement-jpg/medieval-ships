@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.medievalships.mixin.tentes",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["TentesPlayerPoseMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

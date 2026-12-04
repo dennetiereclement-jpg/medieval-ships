@@ -1,0 +1,54 @@
+{
+ "_comment": "Palette GÉNÉRIQUE des 7 emplacements de faction des tentes de guerre (Medieval Ships 1.41.0). Remplacez ce fichier, les blasons textures/faction/faction<n>.png (32x32) et les noms (clés medievalships.faction.faction<n> de votre langue) dans un pack de ressources : voir docs/TENTES.md.",
+ "factions": {
+  "faction1": {
+   "name": "medievalships.faction.faction1",
+   "main": "#8b1a1a",
+   "secondary": "#e8d9a8",
+   "trim": "#d4a017",
+   "emblem": "medievalships:textures/faction/faction1.png"
+  },
+  "faction2": {
+   "name": "medievalships.faction.faction2",
+   "main": "#1d3b6e",
+   "secondary": "#c9ced6",
+   "trim": "#c0c0c0",
+   "emblem": "medievalships:textures/faction/faction2.png"
+  },
+  "faction3": {
+   "name": "medievalships.faction.faction3",
+   "main": "#2f5d2a",
+   "secondary": "#e0d7b5",
+   "trim": "#b8860b",
+   "emblem": "medievalships:textures/faction/faction3.png"
+  },
+  "faction4": {
+   "name": "medievalships.faction.faction4",
+   "main": "#4a2a5e",
+   "secondary": "#d8c8e0",
+   "trim": "#d4a017",
+   "emblem": "medievalships:textures/faction/faction4.png"
+  },
+  "faction5": {
+   "name": "medievalships.faction.faction5",
+   "main": "#6b4a1e",
+   "secondary": "#e9d8a6",
+   "trim": "#8b0000",
+   "emblem": "medievalships:textures/faction/faction5.png"
+  },
+  "faction6": {
+   "name": "medievalships.faction.faction6",
+   "main": "#0f4c5c",
+   "secondary": "#e6e1cf",
+   "trim": "#d4a017",
+   "emblem": "medievalships:textures/faction/faction6.png"
+  },
+  "faction7": {
+   "name": "medievalships.faction.faction7",
+   "main": "#2b2b2b",
+   "secondary": "#b33a3a",
+   "trim": "#d4a017",
+   "emblem": "medievalships:textures/faction/faction7.png"
+  }
+ }
+}

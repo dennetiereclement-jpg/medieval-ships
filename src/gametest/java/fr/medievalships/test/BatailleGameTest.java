@@ -323,13 +323,16 @@ public final class BatailleGameTest {
 			int n = 0;
 			boolean ordered = true;
 			for (ItemStack s : g.getDisplayStacks()) {
-				ordered &= n < BatailleTypes.COUNT && s.getItem() instanceof TentItem ti && ti.tentType() == BatailleTypes.ALL.get(n);
+				// 1.41.0: the decorations, then the war tents' section (the family's list)
+				ordered &= n < fr.medievalships.core.TentTypes.BATAILLE.size() && s.getItem() instanceof TentItem ti
+						&& ti.tentType() == fr.medievalships.core.TentTypes.BATAILLE.get(n);
 				n++;
 			}
 			return new Object[] {n, ordered, g.getDisplayName().getString()};
 		});
-		check.accept(Integer.valueOf(BatailleTypes.COUNT).equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
-				"bataille: the tab \"" + tab[2] + "\" holds the 195 items in the order of the list, series 1 then series 2 (" + tab[0] + ")");
+		check.accept(Integer.valueOf(fr.medievalships.core.TentTypes.BATAILLE.size()).equals(tab[0]) && Boolean.TRUE.equals(tab[1]),
+				"bataille: the tab \"" + tab[2] + "\" holds the 195 items in the order of the list, series 1 then series 2, then the war tents ("
+						+ tab[0] + ")");
 
 		// ---- the ones without their descriptor: refused by the command (the red message) and by their item, nothing placed
 		int refused = 0;
@@ -631,7 +634,8 @@ public final class BatailleGameTest {
 		Object[] types = command(server, "bataille types");
 		Object[] nearest = command(server, "bataille nearest");
 		server.runCommand("tent list");
-		check.accept(Integer.valueOf(listed).equals(list[0]) && Integer.valueOf(BatailleTypes.COUNT).equals(types[0]) && Integer.valueOf(1).equals(nearest[0]),
+		check.accept(Integer.valueOf(listed).equals(list[0]) && Integer.valueOf(fr.medievalships.core.TentTypes.BATAILLE.size()).equals(types[0])
+				&& Integer.valueOf(1).equals(nearest[0]),
 				"bataille: /bataille list (" + list[0] + "), /bataille types (" + types[0] + "), /bataille nearest (" + nearest[0] + ")");
 		TentType moving = byHand;
 		BlockPos from = slot(moving), to = new BlockPos(MID_X, Y, Z + ROWS * ROW + 2);
