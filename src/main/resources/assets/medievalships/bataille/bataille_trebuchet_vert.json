@@ -136,6 +136,78 @@
      "fx_impact_1"
     ]
    ]
+  },
+  "rechargement": {
+   "length": 8.0,
+   "events": [
+    [
+     0.0,
+     "creak"
+    ],
+    [
+     1.15,
+     "chain"
+    ],
+    [
+     1.3,
+     "creak"
+    ],
+    [
+     1.77,
+     "wheel"
+    ],
+    [
+     2.71,
+     "wheel"
+    ],
+    [
+     3.6,
+     "creak"
+    ],
+    [
+     3.65,
+     "wheel"
+    ],
+    [
+     4.59,
+     "wheel"
+    ],
+    [
+     5.53,
+     "wheel"
+    ],
+    [
+     6.0,
+     "chain"
+    ],
+    [
+     6.15,
+     "wheel"
+    ],
+    [
+     6.5,
+     "dust",
+     "fx_impact_1"
+    ],
+    [
+     7.0,
+     "creak"
+    ]
+   ]
   }
+ },
+ "engine": {
+  "kind": "trebuchet",
+  "ammo": "boulet",
+  "ammo_bone": "projectile",
+  "fire": "tir",
+  "reload": "rechargement",
+  "loaded_pose": "repos",
+  "unloaded_pose": "tir",
+  "impact": "fx_impact_0",
+  "yaw_limit": 30,
+  "turn_speed": 15,
+  "damaged": "bataille_trebuchet_endommage",
+  "construction": "bataille_trebuchet_construction"
  }
 }

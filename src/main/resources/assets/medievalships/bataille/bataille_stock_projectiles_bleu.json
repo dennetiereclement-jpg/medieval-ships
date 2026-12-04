@@ -86,5 +86,60 @@
  ],
  "light": 0,
  "group": "k",
- "variant": "bleu"
+ "variant": "bleu",
+ "stocks": [
+  {
+   "ammo": "boulet",
+   "box": [
+    -1.747,
+    0.0,
+    0.126,
+    -0.193,
+    0.937,
+    1.201
+   ],
+   "bones": [
+    "stock_boulet_0",
+    "stock_boulet_1",
+    "stock_boulet_2",
+    "stock_boulet_3",
+    "stock_boulet_4",
+    "stock_boulet_5"
+   ]
+  },
+  {
+   "ammo": "fleche",
+   "box": [
+    1.01,
+    0.0,
+    -0.388,
+    2.924,
+    1.649,
+    1.008
+   ],
+   "bones": [
+    "stock_fleche_0",
+    "stock_fleche_1",
+    "stock_fleche_2",
+    "stock_fleche_3",
+    "stock_fleche_4"
+   ]
+  },
+  {
+   "ammo": "fleche",
+   "box": [
+    0.411,
+    0.0,
+    -1.475,
+    1.463,
+    2.673,
+    -0.319
+   ],
+   "bones": [
+    "stock_fleche_5",
+    "stock_fleche_6",
+    "stock_fleche_7"
+   ]
+  }
+ ]
 }
