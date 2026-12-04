@@ -5,6 +5,9 @@ villages. **Chaque tente est UN seul bloc** : on pose le bloc, la tente entière
 rambardes, lanternes et meubles) est dessinée à partir de lui, comme les navires sont dessinés à partir de leur
 entité. Rien n'est posé autour, rien ne « tick », rien ne tourne côté serveur une fois la tente posée.
 
+> **1.41.0 : [tentes de guerre fonctionnelles](#tentes-de-guerre-fonctionnelles-1410)** — 312 tentes du champ de bataille
+> où l'on entre, s'assoit, s'allonge et se soigne, avec arsenal, forge, PNJ et factions configurables par pack de ressources.
+
 ![Les six tentes](preview_tentes.png)
 
 | id | nom | emprise (l × h × p, blocs) | cubes | générateur |
@@ -1150,3 +1153,254 @@ les boîtes de collision se reconstruisent au chargement du chunk.
    les noms dans `lang/fr_fr.json` et `lang/en_us.json` (`block.medievalships.<id>`), un blockstate
    `blockstates/<id>.json` (copie des existants), `items/<id>.json` et `models/item/<id>.json` (idem). Bloc, objet,
    entité de bloc, commandes, collisions et rendu sont génériques : rien d'autre à enregistrer.
+
+## Tentes de guerre fonctionnelles (1.41.0)
+
+**312 nouvelles tentes**, fonctionnelles : on y entre à plusieurs, on s'assoit sur les chaises et les bancs, on s'allonge
+dans les lits (et on récupère hors combat), l'arsenal montre de **vrais objets** (ceux des mods du serveur si la config le
+dit), l'enclume de la forge appelle le système de réparation du serveur, et chaque tente indique où placer ses PNJ.
+**8 types × 3 états × 13 variantes** : id `medievalships:bataille_tente_<type>_<etat>_<variante>`. Les anciennes tentes
+(celles de ce document et `bataille_tente_officier_*`, `bataille_tente_arsenal_*` de la série 2) **ne changent pas**.
+
+Elles sont de la famille des décorations de champ de bataille ([BATAILLE.md](BATAILLE.md)) : même bloc d'ancrage, même rendu
+animé (toiles et drapeaux `wave_`, lanternes `sway_` + `glow`, foyers, étincelles `fx_spark`, fumée, vapeur `fx_steam`),
+mêmes collisions, même persistance, même commande `/bataille`, même onglet **« Décorations — Champ de bataille »** : une
+section **tentes** vient après la série 2 (chaque type, ses trois états, chacun dans ses 13 variantes). Côté Java, leur
+liste est **à part** (`core/TenteTypes.java`, `TentTypes.BATAILLE` = décorations puis tentes).
+
+**Modèles** : ils viennent des quatre branches de modèles (groupes `m` commandement + officier, `n` médicale + soldats,
+`o` ravitaillement + arsenal, `p` forge + cuisine). **Tant que le descripteur d'une tente manque, elle est enregistrée
+(objet, bloc, nom) mais refusée à la pose** avec un message rouge (« Impossible de poser « … » : son modèle n'est pas encore
+disponible… »), par l'objet comme par `/bataille place` ; rien ne plante. Une enveloppe de secours (taille prévue, sans
+collision) tient lieu de descripteur.
+
+### Les huit types
+
+| Type | Nom (FR / EN) | Groupe | Fonction |
+|---|---|---|---|
+| `commandement` | Tente de commandement / Command Tent | m | chaises utilisables (`seats`), place des officiers PNJ |
+| `medicale` | Tente médicale / Medical Tent | n | plusieurs lits utilisables (`beds`), place du médecin PNJ |
+| `ravitaillement` | Tente de ravitaillement / Supply Tent | o | stocks de munitions (`stocks`, voir [SIEGE.md](SIEGE.md)) |
+| `forge` | Tente de forge / Forge Tent | p | grande enclume (`anvil`), place du forgeron PNJ |
+| `soldats` | Tente des soldats / Soldiers' Tent | n | lits de camp (`beds`), bancs (`seats`) |
+| `arsenal` | Grande tente d'arsenal / Great Armoury Tent | o | râteliers : emplacements d'objets réels (`items`) |
+| `cuisine` | Tente de cuisine / Kitchen Tent | p | marmite, foyer, vapeur, bruits de cuisson, place du cuisinier PNJ |
+| `officier` | Grande tente d'officier / Great Officer's Tent | m | lit, bureau, bibliothèque (`beds`, `seats`) |
+
+**États** : `intacte` (camp opérationnel), `endommagee` (toile trouée, mobilier renversé), `detruite` (tente effondrée). Les
+trois états d'un type ont la même emprise : la commande générique `/bataille etat <x y z> <état>` (branche siège,
+[SIEGE.md](SIEGE.md)) remplace la tente par la même dans un autre état, à la même place et dans la même orientation, ainsi
+que `/bataille evenement …` (lier, réinitialiser). Cette branche ne les réimplémente pas : elle fournit le branchement
+(`TentesApi.stateOf(type)`, `TentesApi.inState(type, "detruite")` / `TenteTypes.inState`), que la commande générique
+appelle pour trouver l'id de remplacement.
+
+**Variantes** : les six couleurs de la série (`rouge`, `bleu`, `vert`, `beige`, `noir`, `blanc` : atlas fixes
+`bataille_<g>_<couleur>.png`, blason générique peint dans l'atlas) et **sept emplacements de faction** `faction1` …
+`faction7` (texture fabriquée par le jeu, voir [Factions](#factions--pack-de-ressources)).
+
+### Ce que fait le joueur (aucune commande, aucune interface, mode Aventure compris)
+
+- **Entrer** : la toile ne bloque pas ; seuls les poteaux, tables, coffres, lits et meubles ont des collisions. Le test en
+  jeu vérifie sur chaque tente présente qu'un joueur venu de dehors atteint **chaque lit, chaque siège, chaque place de PNJ
+  et l'enclume**, et que l'intérieur est praticable (simulation de marche `TenteWalk`), puis fait réellement entrer un
+  joueur en survie.
+- **S'asseoir** : clic droit sur une chaise ou un banc (`seats`), comme dans la taverne ; **Maj** pour se lever. Une place
+  par joueur, le serveur vérifie tout (distance, place libre).
+- **S'allonger** : clic droit sur un lit (`beds`) : le joueur s'allonge le long du lit (vu allongé par tous, caméra sur
+  l'oreiller). **Maj** pour se lever, à côté du lit. Ce n'est pas le sommeil vanilla : pas de point de réapparition, pas de
+  nuit sautée, pas de réveil à l'aube. **Soins** : hors combat (aucun dégât reçu ni infligé depuis
+  `bedCombatCooldownSeconds`, 10 s par défaut), le joueur allongé récupère `bedHealPerSecond` PV par seconde (1 = un
+  demi-cœur) jusqu'au maximum. Blessé pendant qu'il est allongé, il se relève. Un message de barre d'action dit s'il
+  récupère, si le combat est trop récent ou si les soins sont suspendus.
+- **Arsenal** : les râteliers montrent de vrais objets (épées, lances, arcs, arbalètes, fusils, boucliers, armures),
+  dessinés par le jeu comme dans un cadre, avec la lumière du lieu ; les identifiants viennent de la config du serveur.
+- **Enclume** (tente de forge) : clic droit sur l'enclume → rappel Java `TentesApi.ANVIL_USED` (votre mod de réparation
+  ouvre son interface), sinon la commande configurée `anvilCommand` exécutée en tant que le joueur, sinon un court
+  message « Enclume de la forge — aucun système de réparation n'est relié. ». Au plus deux clics par seconde et par joueur.
+- **Toujours** : le clic sur un lit ou l'enclume est choisi par le client (rayon de visée contre les boîtes du descripteur,
+  jusqu'à 4,5 blocs) puis **revérifié par le serveur** (tente toujours là, partie existante, distance ≤ 5 blocs, lit libre).
+
+### Commandes (admin, mêmes permissions que `/ship`)
+
+Les tentes ont toutes les commandes de `/bataille` ([BATAILLE.md](BATAILLE.md)) : `give`, `place <id> [x y z]
+[orientation]`, `remove`, `list`, `types`, `nearest`, `deplacer`. En plus :
+
+- `/bataille tentes soins` — dit si les lits soignent (et pourquoi : config ou forçage).
+- `/bataille tentes soins activer|desactiver` (ou `on|off`) — force les soins des lits pour tout le serveur, **jusqu'à
+  `/bataille tentes soins config`** (retour au réglage `bedHealing`) ou un redémarrage. À mettre dans les blocs de commande
+  ou les scripts de votre mod d'événements : `desactiver` au début d'une vague, `config` à la fin.
+- `/bataille tentes pnj [rayon]` — liste les emplacements de PNJ des tentes chargées autour de vous (64 blocs par défaut) :
+  rôle, tente, position exacte des pieds, direction du regard. Pour placer vos PNJ au bon endroit.
+- `/bataille tentes factions` — les sept emplacements de faction, avec leur nom **tel que votre pack de ressources le
+  donne** (texte traduit côté client).
+
+### Configuration (`config/medievalships.json`, section `server.tentes`)
+
+```json
+"tentes": {
+  "bedHealing": true,
+  "bedHealPerSecond": 1.0,
+  "bedCombatCooldownSeconds": 10,
+  "anvilCommand": "",
+  "arsenalItems": {
+    "epee": ["minecraft:iron_sword", "minecraft:stone_sword", "minecraft:diamond_sword"],
+    "lance": ["minecraft:iron_spear", "minecraft:trident"],
+    "arc": ["minecraft:bow"],
+    "arbalete": ["minecraft:crossbow"],
+    "fusil": ["minecraft:crossbow"],
+    "bouclier": ["minecraft:shield"],
+    "armure": ["minecraft:iron_chestplate"],
+    "armure_casque": ["minecraft:iron_helmet"],
+    "armure_plastron": ["minecraft:iron_chestplate"],
+    "armure_jambieres": ["minecraft:iron_leggings"],
+    "armure_bottes": ["minecraft:iron_boots"]
+  }
+}
+```
+
+- `bedHealing` : les lits soignent (le réglage global ; la commande et l'API le forcent temporairement).
+- `bedHealPerSecond` : PV par seconde (0 à 20). `bedCombatCooldownSeconds` : délai sans dégât reçu ni infligé (0 à 3600).
+- `anvilCommand` : commande lancée en tant que le joueur qui clique l'enclume (niveau de permission 2, silencieuse, à sa
+  position), par exemple `"trigger reparation"` ou `"function monserveur:ouvrir_forge"`. Vide : un message seulement. Seul
+  l'administrateur choisit la commande ; le joueur ne fait que la déclencher.
+- `arsenalItems` : par catégorie, la liste des objets à montrer ; les emplacements d'une catégorie les prennent **à tour
+  de rôle**. Mettez-y les objets de vos mods (`"fusil": ["monmod:fusil_a_meche", "monmod:tromblon"]`). Une catégorie
+  absente garde les objets vanilla ; une pièce d'armure `armure_<x>` sans liste prend celle de `armure`. Un identifiant
+  inconnu d'un client (mod absent) est sauté ; une catégorie sans aucun objet connu retombe sur un objet vanilla.
+  **La liste est envoyée aux clients** à la connexion et à chaque rechargement de la config (`/ship reload`) : rien à
+  installer côté joueur, sauf les mods des objets eux-mêmes.
+
+### API Java (`fr.medievalships.api.TentesApi`, côté serveur)
+
+À part de `BatailleApi` (moteurs de siège et événements, branche siège) pour éviter les conflits ; `BatailleApi` peut
+simplement renvoyer vers ces méthodes.
+
+```java
+// soins des lits : coupés pendant un événement, rétablis après
+TentesApi.setBedHealing(false);   // ... TentesApi.resetBedHealing();
+boolean actifs = TentesApi.bedHealingActive();
+TentesApi.markInCombat(joueur);   // vos dégâts qui ne passent pas par les dégâts vanilla
+
+// rappels
+TentesApi.BED_USED.register((joueur, monde, ancre, type, lit) -> { /* un joueur s'est allongé */ });
+TentesApi.ANVIL_USED.register((joueur, monde, ancre, type) -> {
+    MonSystemeDeReparation.ouvrir(joueur);
+    return ActionResult.SUCCESS;   // PASS : laisser la commande configurée s'exécuter
+});
+
+// emplacements de PNJ (position des pieds, regard, rôle) des tentes chargées autour d'un point
+for (TentesApi.NpcSpot s : TentesApi.npcSpots(monde, centre, 64)) { /* s.pos(), s.yaw(), s.role(), s.type() */ }
+
+// états (pour /bataille etat) et joueur allongé
+TentType detruite = TentesApi.inState(type, "detruite");
+boolean allonge = TentesApi.isLying(joueur);  TentesApi.standUp(joueur);
+```
+
+### Factions : pack de ressources
+
+Les sept emplacements `faction1` … `faction7` ont des valeurs **génériques** dans le mod (« Faction 1 » … « Faction 7 »,
+couleurs et blasons provisoires ci-dessous). Les vrais noms, couleurs et blasons de votre serveur viennent **de votre pack
+de ressources**, sans recompiler : remplacez ces fichiers dans le pack, puis rechargez les ressources (F3 + T) ou
+relancez ; le serveur peut l'imposer (`resource-pack` de `server.properties`).
+
+| Emplacement | Principale | Secondaire | Galon | Blason provisoire |
+|---|---|---|---|---|
+| faction1 | `#8b1a1a` | `#e8d9a8` | `#d4a017` | croix |
+| faction2 | `#1d3b6e` | `#c9ced6` | `#c0c0c0` | chevron |
+| faction3 | `#2f5d2a` | `#e0d7b5` | `#b8860b` | étoile |
+| faction4 | `#4a2a5e` | `#d8c8e0` | `#d4a017` | tour |
+| faction5 | `#6b4a1e` | `#e9d8a6` | `#8b0000` | soleil |
+| faction6 | `#0f4c5c` | `#e6e1cf` | `#d4a017` | vague |
+| faction7 | `#2b2b2b` | `#b33a3a` | `#d4a017` | couronne |
+
+Structure du pack (seuls les fichiers à changer sont nécessaires) :
+
+```
+monpack/
+  pack.mcmeta                                   (le format de pack de la 1.21.11)
+  assets/medievalships/bataille/factions.json   couleurs, clé du nom et blason de chaque emplacement
+  assets/medievalships/textures/faction/faction1.png … faction7.png   blasons 32 × 32 (fond transparent)
+  assets/medievalships/lang/fr_fr.json          les noms : "medievalships.faction.faction1": "…"
+  assets/medievalships/lang/en_us.json          (idem pour les joueurs en anglais)
+```
+
+`factions.json` (un emplacement ou un champ absent garde la valeur du mod) :
+
+```json
+{
+  "factions": {
+    "faction1": {"name": "medievalships.faction.faction1", "main": "#8b1a1a", "secondary": "#e8d9a8",
+                 "trim": "#d4a017", "emblem": "medievalships:textures/faction/faction1.png"},
+    "faction2": {"main": "#1d3b6e"}
+  }
+}
+```
+
+- `main` / `secondary` / `trim` : couleurs `#rrggbb` (principale, secondaire, galon / or). `name` : la clé de traduction du
+  nom (par défaut `medievalships.faction.faction<n>` ; vous pouvez pointer vers une clé de votre propre pack). `emblem` :
+  l'identifiant du blason (n'importe quel PNG du pack, idéalement 32 × 32, transparence permise).
+- Les **noms** suivent la langue du pack : l'objet d'une tente de faction s'affiche « Tente médicale intacte (<nom de la
+  faction>) » (motif `block.medievalships.bataille_tente_<type>_<etat>_faction`, `%s` = le nom), et
+  `/bataille tentes factions` montre les noms traduits.
+
+**Comment le jeu fabrique la texture** (à chaque rechargement des ressources, côté client) : pour chaque groupe, l'atlas
+`textures/entity/bataille_<g>_faction.png` (tissus en **niveaux de gris**) et son masque `bataille_<g>_masque.png` (même
+taille) : **rouge pur** = couleur principale, **vert pur** = secondaire, **bleu pur** = galon, **jaune pur** = emplacement
+de blason ; toute autre couleur du masque (noir, transparent) garde le pixel de l'atlas tel quel (bois, métal, cordes).
+Chaque pixel de tissu prend la couleur multipliée par son gris divisé par **le gris moyen** de tous les pixels de tissu de
+l'atlas : le tissu moyen sort exactement dans la couleur de la palette, les plis plus sombres, les reflets plus clairs,
+quel que soit le gris choisi par le peintre. Chaque zone jaune connexe (ou chaque rectangle `faction.emblems` du
+descripteur) reçoit le blason, mis à l'échelle sans déformation et centré, sur la couleur principale. Les textures
+s'appellent `medievalships:dynamic/tentes/bataille_<g>_faction_<n>` ; si l'atlas ou le masque manque, la tente garde
+l'atlas gris (et un avertissement dans le journal).
+
+### Descripteurs (pour les générateurs de modèles)
+
+En plus des champs de toute décoration (`model`, `texture`, `extent`, `colliders`, `light`, `variant`), en blocs locaux
+(y = 0 le sol, +z l'avant, l'ancrage au centre), orientation sud (le jeu les tourne avec la tente) :
+
+| Champ | Forme | Sens |
+|---|---|---|
+| `seats` | `[{"pos": [x, y, z], "yaw": deg}]` | centre du dessus de l'assise, direction du regard de l'assis (yaw Minecraft : 0 = +z, 90 = -x) |
+| `beds` | `[{"pos": [x, y, z], "yaw": deg}]` | centre du **dessus du matelas**, direction **des pieds vers la tête** |
+| `npc` | `[{"pos": [x, y, z], "yaw": deg, "role": "medecin"}]` | où se tiennent les pieds du PNJ, son regard, son rôle |
+| `items` | `[{"pos": [x, y, z], "rot": [rx, ry, rz] ou ry, "scale": s ou [sx, sy, sz], "category": "epee"}]` | centre de l'objet ; rotations en degrés appliquées lacet (`ry`) puis tangage (`rx`) puis roulis (`rz`) ; l'objet est dessiné comme dans un cadre (≈ 1 bloc à l'échelle 1) |
+| `anvil` | `[x0, y0, z0, x1, y1, z1]` ou liste de boîtes | la zone cliquable de l'enclume |
+| `faction` | `{"mask": "textures/entity/bataille_<g>_masque.png", "emblems": [[u0, v0, u1, v1]]}` | facultatif : masque d'un autre nom, rectangles de blason (pixels de l'atlas) au lieu des zones jaunes |
+| `stocks` | voir [SIEGE.md](SIEGE.md) | stocks de munitions (tente de ravitaillement) |
+
+Catégories d'`items` : `epee`, `lance`, `arc`, `arbalete`, `fusil`, `bouclier`, `armure`, `armure_casque`,
+`armure_plastron`, `armure_jambieres`, `armure_bottes` (toute autre catégorie est permise si la config la liste).
+
+### Fichiers
+
+- Java : `core/TenteTypes.java` (liste, chargement, enveloppes de secours), `core/TenteSpec.java` (lits, PNJ, objets,
+  enclume, faction), `core/FactionPalette.java`, `core/FactionComposer.java`, `core/TenteWalk.java`,
+  `core/TentesSettings.java` ; `bataille/TentesInit.java` (point d'entrée serveur), `TentBeds.java`, `TentBedEntity.java`
+  (`medievalships:tente_lit`, jamais sauvegardée), `TentAnvil.java`, `TentesCommands.java`, `TenteItem.java` ;
+  `api/TentesApi.java` ; client `client/tentes/` (`TentesClientInit`, `FactionTextures`, `ArsenalRenderer`,
+  `TentesPicker`) et les mixins `mixin/tentes/`, `client/mixin/tentes/` (configs `medievalships.tentes*.mixins.json`).
+- Registre : `tools/bataille/write_bataille_tentes_registry.py` (extension de `write_bataille_registry.py`) écrit les
+  blockstates, objets, modèles d'objet, noms FR/EN (génériques pour les factions), tags d'immunité, `factions.json` et les
+  7 blasons génériques.
+
+### Tests
+
+- JUnit `TentesTest` : les 312 ids dans l'ordre, la famille, les noms et fichiers de registre, le refus d'un descripteur
+  absent, la lecture et la rotation des lits / PNJ / objets / enclume, la palette (le `factions.json` livré = les valeurs
+  génériques, un pack partiel, un fichier cassé), la composition d'une texture de faction (couleur exacte du tissu moyen,
+  galon, blason ajusté, alpha, masque d'une autre taille), la simulation de marche, la config.
+- Test en jeu `TentesGameTest` (scénario `bataille`, solo et serveur dédié, **passe avec n'importe quel sous-ensemble des
+  modèles**, aucun compris) : chaîne des textures de faction sur le vrai client (palette lue, 7 blasons lus, composés,
+  enregistrés ; la vraie texture d'une tente de faction quand son atlas et son masque sont là), refus d'une tente sans
+  modèle, listes de l'arsenal reçues du serveur, commandes `soins` et `factions` ; pour les tentes présentes : pose,
+  collisions, simulation de marche et entrée réelle d'un joueur, siège, lit par le vrai clic (pose allongée serveur et
+  client, soins hors combat, soins coupés par commande, relevé si blessé), vrais objets de l'arsenal dessinés, enclume
+  (rappel API et commande configurée), `/bataille tentes pnj`, retrait ; une tente gardée au redémarrage, son lit encore
+  utilisable.
+
+**Non testé à ce jour** : tout ce qui dépend d'un modèle précis tant que les quatre branches de modèles ne sont pas
+fusionnées (disposition réelle des lits, sièges, râteliers, enclume ; rendu visuel des objets et des textures de faction
+sur les vrais modèles) ; un vrai pack de ressources de serveur (le chemin est le même que celui des ressources du mod,
+vérifié en jeu avec les fichiers livrés) ; la compatibilité avec les mods de combat (Better Combat) pour le « hors combat »
+(seuls les dégâts passant par le chemin vanilla comptent, d'où `TentesApi.markInCombat`).

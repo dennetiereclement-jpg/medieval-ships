@@ -58,11 +58,11 @@ public final class TentBeds {
 
 	// ------------------------------------------------------------------ the switch
 
-	static void setOverride(boolean on) {
+	public static void setOverride(boolean on) {
 		override = on;
 	}
 
-	static void clearOverride() {
+	public static void clearOverride() {
 		override = null;
 	}
 
