@@ -1,0 +1,59 @@
+{
+ "model": "models/entity/bataille_tente_cuisine_detruite.bbmodel",
+ "texture": "textures/entity/bataille_p_blanc.png",
+ "decor": null,
+ "extent": [
+  -5.902,
+  0.0,
+  -4.441,
+  5.895,
+  5.249,
+  4.865
+ ],
+ "colliders": [
+  [
+   -0.85,
+   0.0,
+   -1.15,
+   0.85,
+   0.22,
+   0.25
+  ],
+  [
+   -1.6,
+   0.0,
+   0.6,
+   -0.6,
+   0.75,
+   1.6
+  ],
+  [
+   3.2,
+   0.0,
+   -1.7,
+   4.0,
+   0.6,
+   -0.9
+  ],
+  [
+   1.6,
+   0.0,
+   -3.2,
+   4.0,
+   0.7,
+   -2.4
+  ],
+  [
+   -4.25,
+   0.0,
+   2.25,
+   -3.25,
+   0.42,
+   2.95
+  ]
+ ],
+ "light": 0,
+ "group": "p",
+ "variant": "blanc",
+ "npc": []
+}
