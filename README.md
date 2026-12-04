@@ -148,6 +148,14 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.41.0 rend les **engins de siège interactifs** (`medieval-ships-1.41.0.jar`) : le **trébuchet** et la
+**baliste** tirent d'un clic droit (mains libres, mode Aventure compris), se rechargent avec un **boulet** ou une **grande
+flèche** que le joueur prend sur un stock et **porte dans ses bras** (vu de tous, −25 % de vitesse, ni sprint ni attaque ni
+objet), et **pivotent** sous la main d'un pilote (Maj + clic droit, ±30° / ±60°). Stocks illimités ou limités (os qui
+disparaissent), munitions posées au sol, mode **combat** optionnel (PvE seulement, jamais un joueur), **événements de
+bataille** (`/bataille evenement lier|delier|reinitialiser|etat|liste`, `/bataille etat <x y z> <état>`) et API Java
+`fr.medievalships.api.BatailleApi`. Aucun bloc modifié, aucune entité projectile. Voir [docs/SIEGE.md](docs/SIEGE.md).
+
 La version 1.40.1 affine **toutes les pointes** du champ de bataille (`medieval-ships-1.40.1.jar`) : pieux, palissades,
 barricades et obstacles taillés en vraies pointes à facettes (4 ou 8 pans, bois fraîchement taillé, fil convergent, coups
 de hache, pointe durcie au feu) au lieu de pyramides en escalier ; fers de lance, de flèche et de carreau en feuille de
@@ -740,7 +748,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.40.1.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.41.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -782,6 +790,7 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [La végétation nécromantique (1.37.0) : 40 plantes et 4 terres, ids, patterns Axiom/WorldEdit, sols, réglages](docs/VEGETATION.md)
 * [Les épaves de navires (1.38.0) : 82 objets, variantes, pose, exploration, commandes, réglages, limites](docs/EPAVES.md)
 * [Les décorations « Champ de bataille » (1.39.0, 1.40.0) : 195 objets en deux séries (60 dont 27 en six couleurs), pose, commandes, animations déclenchées des engins de siège, effets, réglages, limites](docs/BATAILLE.md)
+* [Les engins de siège interactifs (1.41.0) : tir, rechargement, munitions portées, stocks, visée, mode combat, événements de bataille, API](docs/SIEGE.md)
 
 ## Configuration
 

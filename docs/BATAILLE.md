@@ -4,7 +4,9 @@
 (`medievalships:bataille`) : la série 1 (1.39.0, 90 objets, le champ de bataille après le combat) puis la **série 2
 (1.40.0, 105 objets, le siège)** : trébuchets, baliste, tours de siège, bélier, grandes tentes, forge de campagne… dont
 **des engins animés à la commande** (le trébuchet tire, la baliste se tend et tire, le bélier frappe, les tours roulent,
-la passerelle s'abaisse) pour les scènes de quête et les blocs de commande. Voir [Série 2 : le siège](#série-2--le-siège-1400)
+la passerelle s'abaisse) pour les scènes de quête et les blocs de commande. **1.41.0** : le trébuchet et la baliste sont
+**utilisables par les joueurs** (tir, rechargement avec des munitions portées, visée) et pilotables par des événements de
+bataille : voir [SIEGE.md](SIEGE.md). Voir [Série 2 : le siège](#série-2--le-siège-1400)
 et [Animations déclenchées](#animations-déclenchées-1400).
 
 Série 1 : trente objets sur le thème d'un **champ de bataille après le combat** : charrettes détruites et renversée, camps abandonnés,
