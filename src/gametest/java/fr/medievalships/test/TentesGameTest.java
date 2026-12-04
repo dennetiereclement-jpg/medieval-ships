@@ -493,7 +493,16 @@ public final class TentesGameTest {
 		}
 		JungleGameTest.tp(server, X + (chosen.size() - 1) * STEP / 2.0, Y, Z + 2, 180, 30);
 		context.waitTicks(5);
-		Object[] npc = command(server, "bataille tentes pnj 256");
+		// the command runs from the server's source: placed at the middle of the tents (not at the world's spawn)
+		final double npcX = X + (chosen.size() - 1) * STEP / 2.0;
+		Object[] npc = server.computeOnServer(srv -> {
+			try {
+				return new Object[] {srv.getCommandManager().getDispatcher().execute("bataille tentes pnj 256",
+						srv.getCommandSource().withPosition(new Vec3d(npcX, Y, Z))), ""};
+			} catch (CommandSyntaxException e) {
+				return new Object[] {-1, e.getRawMessage().getString()};
+			}
+		});
 		check.accept(spots == 0 ? Integer.valueOf(-1).equals(npc[0]) : Integer.valueOf(spots).equals(npc[0]),
 				"tentes: /bataille tentes pnj lists the " + spots + " NPC spot(s) of the tents (" + npc[0] + ")");
 		int api = server.computeOnServer(srv -> TentesApi.npcSpots(srv.getOverworld(), new Vec3d(X + (chosen.size() - 1) * STEP / 2.0, Y, Z), 256).size());
