@@ -188,9 +188,10 @@ Les réglages d'affichage existants (`siegeAnimations`, `siegeSounds`, distances
 ## Limites connues
 
 * Les collisions d'un engin tourné restent celles de son orientation de pose.
-* Les modèles `rechargement` / `rechargement_arme`, les états de la baliste, les zones et os des stocks et les modèles des
-  munitions viennent de la branche des modèles du siège : avant leur arrivée, les animations et modèles de secours
-  ci-dessus sont utilisés (les os de stock ne disparaissent pas tant que les modèles n'en ont pas).
+* Les modèles `rechargement` (trébuchet, 8 s, treuil) / `rechargement_arme` (baliste, 5 s), les états de la baliste, les
+  zones et os des stocks (tas de boulets : une zone de 9 boulets ; stock de projectiles : boulets 6, râtelier de flèches 5,
+  caisse de flèches 3 — chaque zone a son propre compte) et les modèles des munitions viennent de la branche des modèles du
+  siège (fusionnée). Sans eux, les animations et modèles de secours ci-dessus sont utilisés.
 * La munition portée n'est pas sauvegardée avec le joueur : elle est posée au sol à la déconnexion (un arrêt brutal du
   serveur la perd ; le stock a déjà été décompté).
 * Un pilote qui change de dimension lâche l'engin (trop loin) ; une munition portée le suit.

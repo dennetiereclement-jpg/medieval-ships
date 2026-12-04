@@ -46,8 +46,8 @@ public class AmmoEntityRenderer extends EntityRenderer<AmmoEntity, AmmoEntityRen
 		boolean bolt = state.ammo == SiegeEngine.Ammo.FLECHE;
 		matrices.push();
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-state.yaw));
-		matrices.translate(0f, bolt ? 0.18f : 0.3f, 0f);
-		if (SiegeAmmoRender.render(matrices, queue, state.ammo, state.light, bolt ? 2.0f : 0.6f)) {
+		matrices.translate(0f, bolt ? 0.13f : 0.47f, 0f);
+		if (SiegeAmmoRender.render(matrices, queue, state.ammo, state.light, bolt ? 1.4f : 0.95f)) {
 			SiegeAmmoRender.drawnGround++;
 		}
 		matrices.pop();

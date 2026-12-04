@@ -38,7 +38,7 @@ public class CarriedAmmoFeature<S extends BipedEntityRenderState, M extends Enti
 		if (bolt) {
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(4f));
 		}
-		if (SiegeAmmoRender.render(matrices, queue, ammo, light, bolt ? 2.0f : 0.6f)) {
+		if (SiegeAmmoRender.render(matrices, queue, ammo, light, bolt ? 1.4f : 0.7f)) {
 			SiegeAmmoRender.drawnArms++;
 		}
 		matrices.pop();

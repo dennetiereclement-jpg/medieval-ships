@@ -46,6 +46,10 @@ public final class SiegeAmmoRender {
 		double largest = Math.max(e.width(), Math.max(e.height(), e.depth()));
 		float scale = (float) (largest > 0.01 ? size / largest : 1.0);
 		matrices.push();
+		if (ammo == SiegeEngine.Ammo.FLECHE && e.depth() > e.width()) {
+			// a bolt modelled along z (its own model) lies across like one modelled along x (the ballista bolt's)
+			matrices.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(90f));
+		}
 		matrices.scale(scale, scale, scale);
 		matrices.translate(-(e.x0() + e.x1()) / 2, -(e.y0() + e.y1()) / 2, -(e.z0() + e.z1()) / 2);
 		int glow = LightmapTextureManager.MAX_LIGHT_COORDINATE;
