@@ -1,0 +1,15 @@
+{
+ "model": "models/entity/bataille_munition_fleche.bbmodel",
+ "texture": "textures/entity/bataille_g_rouge.png",
+ "extent": [
+  -0.131,
+  -0.123,
+  -0.704,
+  0.131,
+  0.123,
+  0.704
+ ],
+ "colliders": [],
+ "light": 0,
+ "group": "g"
+}

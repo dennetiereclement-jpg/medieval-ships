@@ -21,6 +21,11 @@ Animations (contrat 1.40.0 C, cles lineaires, rotation en degres autour des axes
   plante a ~16 blocs (fx_impact_0) puis disparait (echelle 0) ; la griffe reste en arriere ;
 - `rechargement` (hold, 2.5 s) : la griffe revient (le treuil se deroule), un nouveau carreau apparait au-dessus du
   nez, descend dans la gorge et glisse en place ; pose finale = repos.
+- `rechargement_arme` (1.41.0, hold, 5.0 s) : part de la pose FINALE de `tir` (bras droits, griffe en arriere, sans
+  carreau) : le treuil se deroule et la griffe revient saisir la corde (0-1.2 s), un nouveau carreau apparait au-dessus
+  du nez, descend dans la gorge et glisse en place (1.25-2.3 s, ~2 s), puis le treuil retend la corde (2.4-4.4 s :
+  bras recourbes, corde en V, carreau recule avec la griffe) ; pose finale = EXACTEMENT la pose finale de `tension`
+  (etat `charge`). Descripteur : bloc "engine" (1.41.0).
 ~4 x 2.2 x 3.5 blocs.
     python3 tools/bataille/generate_bataille_baliste.py
 """
@@ -346,15 +351,82 @@ def animations(m):
     a.rot("carreau", 2.5, (0, 0, 0))
     for t in (0.0, 0.6, 1.3, 2.3):
         a.event(t, "creak")
-    m.chain = (("tension", "tir"), ("tir", "rechargement"))
+    # rechargement_arme (1.41.0) : fin de tir -> griffe revient, nouveau carreau, retension -> pose finale de tension
+    RA = 5.0
+    TA0, TA1 = 2.4, 4.4                       # retension
+    a = m.anim("rechargement_arme", RA, "hold")
+    for i in range(9):                        # la griffe revient saisir la corde (treuil deroule)
+        u = i / 8
+        t = 1.2 * u
+        e = bg.ease_io(u)
+        d = DRAW * (1 - e)
+        a.pos("griffe", t, (0, 0, -d))
+        a.scale("cable", t, (1, 1, (Lc - d) / Lc))
+        a.rot("treuil", t, (-720.0 * (1 - e), 0, 0))
+    for t in (1.2, TA0):
+        a.pos("griffe", t, (0, 0, 0))
+        a.scale("cable", t, (1, 1, 1))
+        a.rot("treuil", t, (0, 0, 0))
+        put_arms(a, t, 0.0)
+        put_string(a, t, 0.0, ZS)
+    put_arms(a, 0.0, 0.0)
+    put_string(a, 0.0, 0.0, ZS)
+    # nouveau carreau : cache (pose finale de tir) puis au-dessus du nez, descend dans la gorge, glisse en place
+    a.pos("carreau", 0.0, (0, dy_end, ZFLY))
+    a.rot("carreau", 0.0, (PITCH, 0, 0))
+    a.scale("carreau", 0.0, (0, 0, 0))
+    a.pos("carreau", 1.24, (0, dy_end, ZFLY))
+    a.rot("carreau", 1.24, (PITCH, 0, 0))
+    a.pos("carreau", 1.25, (0, 0.32, 0.65))
+    a.rot("carreau", 1.25, (0, 0, 0))
+    a.scale("carreau", 1.25, (0, 0, 0))
+    a.scale("carreau", 1.32, (1, 1, 1))
+    a.scale("carreau", RA, (1, 1, 1))
+    for i in range(1, 5):
+        u = i / 4
+        a.pos("carreau", 1.32 + 0.38 * u, (0, 0.32 * (1 - bg.ease_io(u)), 0.65))
+    for i in range(1, 7):
+        u = i / 6
+        a.pos("carreau", 1.7 + 0.6 * u, (0, 0, 0.65 * (1 - bg.ease_io(u))))
+    a.pos("carreau", TA0, (0, 0, 0))
+    a.rot("carreau", RA, (0, 0, 0))
+    # retension : memes cles que `tension` (u = ease_io), etiree sur TA0 .. TA1 ; fin = pose finale de tension
+    for i in range(16):
+        t = TA0 + (TA1 - TA0) * i / 15
+        u = bg.ease_io(i / 15)
+        d = DRAW * u
+        th = ARM_T * u
+        put_arms(a, t, th)
+        put_string(a, t, th, ZS - d)
+        a.pos("griffe", t, (0, 0, -d))
+        a.pos("carreau", t, (0, 0, -d))
+        a.scale("cable", t, (1, 1, (Lc - d) / Lc))
+        a.rot("treuil", t, (-720.0 * u, 0, 0))
+    put_arms(a, RA, ARM_T)
+    put_string(a, RA, ARM_T, ZS - DRAW)
+    a.pos("griffe", RA, (0, 0, -DRAW))
+    a.pos("carreau", RA, (0, 0, -DRAW))
+    a.scale("cable", RA, (1, 1, (Lc - DRAW) / Lc))
+    a.rot("treuil", RA, (-720.0, 0, 0))
+    for t in (0.0, 0.6, 1.2):
+        a.event(t, "creak")
+    a.event(0.3, "chain")
+    a.event(0.9, "chain")
+    a.event(1.3, "creak")
+    a.event(2.3, "release")
+    for k in range(4):
+        a.event(TA0 + 0.5 * k, "creak")
+        a.event(TA0 + 0.25 + 0.5 * k, "chain")
+    a.event(TA1, "creak")
+    m.chain = (("tension", "tir"), ("tir", "rechargement"), ("tir", "rechargement_arme"), ("rechargement_arme", "tir"))
     m.rest_start = ("tension",)
     m.rest_end = ("rechargement",)
     # liens controles : brins joints au sommet, corde retenue par la griffe et poussant le carreau pendant la tension,
     # cable accroche a la griffe
     v = (0.0, YA, ZS)
     m.link("brins", "corde_d", v, "corde_g", v)
-    m.link("corde_griffe", "corde_d", v, "griffe", v, anims=("tension",))
-    m.link("corde_carreau", "corde_d", v, "carreau", v, anims=("tension",))
+    m.link("corde_griffe", "corde_d", v, "griffe", v, anims=("tension", ("rechargement_arme", TA0, RA)))
+    m.link("corde_carreau", "corde_d", v, "carreau", v, anims=("tension", ("rechargement_arme", TA0, RA)))
     m.link("cable_griffe", "cable", (0.0, YC, CLAW[0] + 0.03), "griffe", (0.0, YC, CLAW[0] + 0.03))
 
 
@@ -376,11 +448,15 @@ def build():
     m.collide((-1.05, 0.0, -1.5, 1.05, 0.82, 1.35))
     m.collide((-0.65, 0.82, -1.7, 0.65, 2.05, 1.25))
     m.collide((-1.75, 0.0, 0.2, -1.05, 0.42, 1.4))
+    # 1.41.0 : engin de siege utilisable (contrat 1.41.0, lu par le Java)
+    m.engine = {"kind": "baliste", "ammo": "fleche", "ammo_bone": "carreau", "fire": "tir", "reload": "rechargement_arme",
+                "loaded_pose": "tension", "unloaded_pose": "tir", "impact": "fx_impact_0", "yaw_limit": 60,
+                "turn_speed": 45, "damaged": "bataille_baliste_endommagee", "construction": "bataille_baliste_construction"}
     return m
 
 
 FRAMES = {"tension": (0.0, 0.5, 1.0, 1.5), "tir": (0.05, 0.08, 0.12, 0.25, 0.6),
-          "rechargement": (0.6, 1.3, 1.6, 2.0, 2.5)}
+          "rechargement": (0.6, 1.3, 1.6, 2.0, 2.5), "rechargement_arme": (0.6, 1.3, 2.0, 3.0, 3.8, 5.0)}
 
 
 def trail(model):

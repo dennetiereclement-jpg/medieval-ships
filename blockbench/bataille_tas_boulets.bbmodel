@@ -5170,42 +5170,204 @@
     "b3f0ac2b-4ae9-50fb-b1d9-f6bbce019d94",
     "8b83ada1-e524-55d5-8d0d-84ac1bef2ba2",
     "afc831d7-2683-5505-92d2-74612db0b5a1",
-    "58d6ced2-12e2-5fd3-9500-b04482bdb0db",
-    "bbae40d8-6c5c-50a7-b392-bd599cf713de",
-    "2caec567-6ed0-55e0-9a64-93b9ba8717b1",
-    "d953df9b-eb84-5d33-94be-5af95fdac1da",
-    "2b70acb7-e443-52d8-9d93-8171e6d3b8ed",
-    "07ea9bee-a417-54bf-bb66-34adbd6687a8",
-    "38639ce4-4cc5-5927-8139-a4391a0d9750",
-    "591dd7fe-0dc4-5a6c-948e-72dc81caaff2",
-    "4dfb5649-2570-5098-9de0-9c1bd39369ba",
-    "372e9d60-ed51-5e07-9c78-2304c6179fea",
-    "973e3ec8-2b64-58a3-ab8a-dcc608df36db",
-    "1b1c3ef2-3155-58f2-9b7f-e4fd4956670c",
-    "33f289dd-c78a-5584-9b5b-50a8b4deb351",
-    "1f41be79-549d-5046-af05-8be167d3af55",
-    "82c8e8d7-3b3b-5a22-87a5-1baeadb04f1b",
-    "7f27c4ba-f266-5d45-8ce9-5d3aa493cd18",
-    "c1ca4c44-aa66-575f-9f03-20b240a8a870",
-    "4863404d-66d5-5f58-815f-53eaabd140d9",
-    "468df539-3e82-5e6d-88f8-86dae12e481a",
-    "f0e7542b-b350-5483-820c-3363e6b548d4",
-    "59f0a90e-948f-530b-852f-2c8e97274eea",
-    "8693274e-2fe2-5895-bbb0-09516d7d2522",
-    "0fb90139-b95c-51c0-bcfc-abfea0efdfe1",
-    "2c69e093-803e-5e3f-87d0-7e6c0b973c78",
-    "4fc419b7-5c2f-52dc-a8bd-b1096427ba21",
-    "e7087688-5f0d-55cb-8453-69da59590e76",
-    "9b90f633-9977-5781-9060-4c4381be725e",
-    "009a2299-be18-5a96-8d68-8562cbd8f97c",
-    "c1805bb8-c4d2-54bc-a27f-f50538eec1aa",
-    "e9983e9e-027e-5aec-8888-5886b16a8918",
-    "3f0ae4d9-501f-5920-be36-76a995059f21",
-    "1c52c360-12f6-52a5-997f-6a10a7e76c0e",
-    "4d80f625-c921-5ac7-b3c8-565481b2eacb",
-    "b26c2dd1-9539-5b7d-801f-1929dfd06106",
-    "142cebb8-5510-5f4c-a017-acda8b4fdf89",
-    "423f8c08-3fb1-500f-80b7-6dfbcb4ad8ee",
+    {
+     "name": "stock_boulet_8",
+     "origin": [
+      9.2246,
+      6.2342,
+      4.5317
+     ],
+     "color": 0,
+     "uuid": "feecead9-cb89-59d2-9771-ede1a3450556",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "58d6ced2-12e2-5fd3-9500-b04482bdb0db",
+      "bbae40d8-6c5c-50a7-b392-bd599cf713de",
+      "2caec567-6ed0-55e0-9a64-93b9ba8717b1",
+      "d953df9b-eb84-5d33-94be-5af95fdac1da"
+     ]
+    },
+    {
+     "name": "stock_boulet_5",
+     "origin": [
+      9.5328,
+      6.0311,
+      -4.662
+     ],
+     "color": 0,
+     "uuid": "ec9e7f71-efaf-5d30-b2fa-ff3413d722a9",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "2b70acb7-e443-52d8-9d93-8171e6d3b8ed",
+      "07ea9bee-a417-54bf-bb66-34adbd6687a8",
+      "38639ce4-4cc5-5927-8139-a4391a0d9750",
+      "591dd7fe-0dc4-5a6c-948e-72dc81caaff2"
+     ]
+    },
+    {
+     "name": "stock_boulet_7",
+     "origin": [
+      -0.0671,
+      5.9024,
+      4.7466
+     ],
+     "color": 0,
+     "uuid": "7d8624d1-a1f4-50df-a525-e33929dd3831",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "4dfb5649-2570-5098-9de0-9c1bd39369ba",
+      "372e9d60-ed51-5e07-9c78-2304c6179fea",
+      "973e3ec8-2b64-58a3-ab8a-dcc608df36db",
+      "1b1c3ef2-3155-58f2-9b7f-e4fd4956670c"
+     ]
+    },
+    {
+     "name": "stock_boulet_4",
+     "origin": [
+      -0.1928,
+      6.107,
+      -4.5308
+     ],
+     "color": 0,
+     "uuid": "7bfdb8d6-793f-507e-9d88-8b5c3a40a3da",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "33f289dd-c78a-5584-9b5b-50a8b4deb351",
+      "1f41be79-549d-5046-af05-8be167d3af55",
+      "82c8e8d7-3b3b-5a22-87a5-1baeadb04f1b",
+      "7f27c4ba-f266-5d45-8ce9-5d3aa493cd18"
+     ]
+    },
+    {
+     "name": "stock_boulet_6",
+     "origin": [
+      -9.4461,
+      6.0239,
+      4.6076
+     ],
+     "color": 0,
+     "uuid": "3eea340b-a0a5-5ad9-94da-00ca7bc110fb",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "c1ca4c44-aa66-575f-9f03-20b240a8a870",
+      "4863404d-66d5-5f58-815f-53eaabd140d9",
+      "468df539-3e82-5e6d-88f8-86dae12e481a",
+      "f0e7542b-b350-5483-820c-3363e6b548d4"
+     ]
+    },
+    {
+     "name": "stock_boulet_3",
+     "origin": [
+      -9.2987,
+      6.1699,
+      -4.4969
+     ],
+     "color": 0,
+     "uuid": "82b70866-a9bd-5451-9915-7ca4af9b1f78",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "59f0a90e-948f-530b-852f-2c8e97274eea",
+      "8693274e-2fe2-5895-bbb0-09516d7d2522",
+      "0fb90139-b95c-51c0-bcfc-abfea0efdfe1",
+      "2c69e093-803e-5e3f-87d0-7e6c0b973c78"
+     ]
+    },
+    {
+     "name": "stock_boulet_2",
+     "origin": [
+      4.6619,
+      12.0696,
+      -0.3299
+     ],
+     "color": 0,
+     "uuid": "729bc521-a1c9-56ca-8050-4b97974be1e4",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "4fc419b7-5c2f-52dc-a8bd-b1096427ba21",
+      "e7087688-5f0d-55cb-8453-69da59590e76",
+      "9b90f633-9977-5781-9060-4c4381be725e",
+      "009a2299-be18-5a96-8d68-8562cbd8f97c"
+     ]
+    },
+    {
+     "name": "stock_boulet_1",
+     "origin": [
+      -5.1374,
+      12.3848,
+      -0.2249
+     ],
+     "color": 0,
+     "uuid": "b0cb7f61-ede2-5a9d-b4e1-a3890a424704",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "c1805bb8-c4d2-54bc-a27f-f50538eec1aa",
+      "e9983e9e-027e-5aec-8888-5886b16a8918",
+      "3f0ae4d9-501f-5920-be36-76a995059f21",
+      "1c52c360-12f6-52a5-997f-6a10a7e76c0e"
+     ]
+    },
+    {
+     "name": "stock_boulet_0",
+     "origin": [
+      -11.84,
+      4.176,
+      -13.76
+     ],
+     "color": 0,
+     "uuid": "607b6633-6ab4-5960-815c-321e939c8572",
+     "export": true,
+     "mirror_uv": false,
+     "isOpen": false,
+     "locked": false,
+     "visibility": true,
+     "autouv": 0,
+     "children": [
+      "4d80f625-c921-5ac7-b3c8-565481b2eacb",
+      "b26c2dd1-9539-5b7d-801f-1929dfd06106",
+      "142cebb8-5510-5f4c-a017-acda8b4fdf89",
+      "423f8c08-3fb1-500f-80b7-6dfbcb4ad8ee"
+     ]
+    },
     "e319eeec-53eb-57b9-bbf0-7ba27c4820a8",
     "50ea81be-e725-5b9a-bf5d-bf13c4c09c8b",
     "2a97f4bd-b3e9-5c4b-80e0-121f91b858bd",
