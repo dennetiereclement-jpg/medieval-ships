@@ -24,4 +24,20 @@ abstract class ClientPlayerEntityMixin {
 			cir.setReturnValue(1f);
 		}
 	}
+
+	/** 1.41.0: no sprint with a siege ammunition in the arms (the server stops it too). */
+	@Inject(method = "canStartSprinting", at = @At("HEAD"), cancellable = true)
+	private void medievalships$noSprintWhileCarrying(CallbackInfoReturnable<Boolean> cir) {
+		if (fr.medievalships.bataille.SiegeCarrying.carrying((ClientPlayerEntity) (Object) this)) {
+			cir.setReturnValue(false);
+		}
+	}
+
+	/** 1.41.0: a sprint under way stops when an ammunition is taken up. */
+	@Inject(method = "shouldStopSprinting", at = @At("HEAD"), cancellable = true)
+	private void medievalships$stopSprintWhileCarrying(CallbackInfoReturnable<Boolean> cir) {
+		if (fr.medievalships.bataille.SiegeCarrying.carrying((ClientPlayerEntity) (Object) this)) {
+			cir.setReturnValue(true);
+		}
+	}
 }

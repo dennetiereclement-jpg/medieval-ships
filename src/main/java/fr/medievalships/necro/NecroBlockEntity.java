@@ -19,6 +19,8 @@ import net.minecraft.world.World;
 
 import fr.medievalships.core.NecroAnimation;
 import fr.medievalships.core.SiegeAnimation;
+import fr.medievalships.core.SiegeEngine;
+import fr.medievalships.core.SiegeStock;
 import fr.medievalships.tent.TentBlockEntity;
 
 /**
@@ -32,6 +34,13 @@ import fr.medievalships.tent.TentBlockEntity;
  * or held goes on after a restart, its start being game time) and sent to the clients that see it (the block entity update
  * packet), which sample it and play its events. A decoration without animation saves and sends nothing more than before.
  * The server never ticks it: an animation that is over (a "once" one) simply draws the rest pose until the next command.
+ *
+ * <p>1.41.0, the interactive siege: a siege engine's state machine ({@link SiegeEngine.Machine}: its state, the tick it
+ * entered it, the firing or reload under way, its yaw offset), its pilot (synced, never relied on after a restart), a stock's
+ * counters (one per zone, {@link SiegeStock.Counter}) and the operational type a decorative state came from
+ * ({@link #original}): saved with the block as one JSON string ({@value #KEY_SIEGE}) and sent to the clients with the block
+ * entity update packet. Only the engines and stocks have them (and a server ticker, {@code NecroBlock}); every other
+ * decoration saves and sends nothing more than before.
  */
 public class NecroBlockEntity extends TentBlockEntity {
 	/** The client's effects (particles, sounds), set by the client initializer; null on a dedicated server. */
@@ -48,6 +57,36 @@ public class NecroBlockEntity extends TentBlockEntity {
 	 * explicit empty animation (the clients skip an empty update).
 	 */
 	private boolean everAnimated;
+
+	// ---- 1.41.0: the interactive siege (saved and synced as one JSON string; null: none)
+	/** The saved key of the siege data. */
+	public static final String KEY_SIEGE = "siege";
+	private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
+
+	/** What is saved and synced of an engine or a stock. */
+	static final class SiegeSaved {
+		SiegeEngine.Machine engine;
+		java.util.List<SiegeStock.Counter> stocks;
+		String pilot;
+		String original;
+	}
+
+	@Nullable
+	private SiegeEngine.Machine engine;
+	@Nullable
+	private java.util.List<SiegeStock.Counter> stocks;
+	@Nullable
+	private String pilot;
+	@Nullable
+	private String original;
+	/** Client side: the yaw drawn before the last update and the game tick of that update (the turn drawn smoothly). */
+	private float lastYaw;
+	private long yawTick = Long.MIN_VALUE;
+	/** Server side, never saved: the player whose shot is on its way (its impact's damage is his), or null. */
+	@Nullable
+	public java.util.UUID shooter;
+	/** Client side: the yaw at the last turning sound (NaN: none yet). */
+	public float soundYaw = Float.NaN;
 
 	// ---- client side only, never saved
 	/** Game time of the next ambient sound (0: not chosen yet). */
@@ -111,6 +150,17 @@ public class NecroBlockEntity extends TentBlockEntity {
 		changed(world);
 	}
 
+	/**
+	 * Sets the animation without sending it (1.41.0: a siege engine's pose, sent with its state by {@link #siegeChanged}):
+	 * {@code name} null for rest, {@code start} the game tick it started at (in the past for a pose held at once).
+	 */
+	public void setAnimationQuietly(@Nullable String name, long start) {
+		animation = name;
+		animationStart = name == null ? 0 : start;
+		animationLoop = false;
+		everAnimated = true;
+	}
+
 	/** Back to rest (server side: {@code /bataille anim <pos> stop}); false when it was at rest already. */
 	public boolean stopAnimation(ServerWorld world) {
 		if (animation == null) {
@@ -123,6 +173,113 @@ public class NecroBlockEntity extends TentBlockEntity {
 		everAnimated = true;
 		changed(world);
 		return true;
+	}
+
+	// ------------------------------------------------------------------ 1.41.0: the interactive siege
+
+	/** The engine's state machine, or null (not an engine, or not initialised yet). */
+	@Nullable
+	public SiegeEngine.Machine engine() {
+		return engine;
+	}
+
+	/** Sets the engine's state machine (server side; {@link #siegeChanged} sends and saves it). */
+	public void setEngine(@Nullable SiegeEngine.Machine m) {
+		engine = m;
+	}
+
+	/** The yaw offset drawn (degrees; 0 for anything that is not an engine). */
+	public float engineYaw() {
+		return engine == null ? 0f : engine.yaw;
+	}
+
+	/** Client side: the yaw drawn at a smoothed game time (ticks), the last update's turn spread over one tick. */
+	public float renderYaw(double nowTicks) {
+		float target = engineYaw();
+		if (yawTick == Long.MIN_VALUE) {
+			return target;
+		}
+		double f = Math.max(0, Math.min(1, nowTicks - yawTick));
+		return (float) (lastYaw + (target - lastYaw) * f);
+	}
+
+	/** A stock's counters (one per zone), or null. */
+	@Nullable
+	public java.util.List<SiegeStock.Counter> stocks() {
+		return stocks;
+	}
+
+	public void setStocks(@Nullable java.util.List<SiegeStock.Counter> counters) {
+		stocks = counters;
+	}
+
+	/** The UUID of the player turning the engine (synced), or null. */
+	@Nullable
+	public String pilot() {
+		return pilot;
+	}
+
+	public void setPilot(@Nullable String uuid) {
+		pilot = uuid;
+	}
+
+	/** The operational type a decorative state came from (its id), or null. */
+	@Nullable
+	public String original() {
+		return original;
+	}
+
+	public void setOriginal(@Nullable String id) {
+		original = id;
+	}
+
+	/** Does it have siege data (an engine or a stock initialised)? */
+	public boolean hasSiege() {
+		return engine != null || stocks != null || original != null;
+	}
+
+	/** Saved, and sent to the clients that see it (1.41.0: a siege change). */
+	public void siegeChanged(ServerWorld world) {
+		changed(world);
+	}
+
+	private void readSiege(String json) {
+		SiegeEngine.Machine before = engine;
+		float drawn = before == null ? 0f : renderYaw(world == null ? 0 : world.getTime());
+		engine = null;
+		stocks = null;
+		pilot = null;
+		original = null;
+		if (json == null || json.isEmpty()) {
+			return;
+		}
+		try {
+			SiegeSaved s = GSON.fromJson(json, SiegeSaved.class);
+			if (s != null) {
+				engine = s.engine;
+				if (engine != null && engine.state == null) {
+					engine.state = SiegeEngine.State.CHARGE;
+				}
+				stocks = s.stocks;
+				pilot = s.pilot;
+				original = s.original;
+			}
+		} catch (RuntimeException e) {
+			// unreadable siege data: the engine starts again from its initial state
+		}
+		if (world != null && world.isClient() && engine != null) {
+			lastYaw = before == null ? engine.yaw : drawn;
+			yawTick = world.getTime();
+		}
+	}
+
+	private String writeSiege() {
+		SiegeSaved s = new SiegeSaved();
+		s.engine = engine;
+		s.stocks = stocks;
+		s.pilot = pilot;
+		s.original = original;
+		return GSON.toJson(s);
 	}
 
 	/** Saved, and sent to the clients that see the decoration (the block entity update packet). */
@@ -141,6 +298,8 @@ public class NecroBlockEntity extends TentBlockEntity {
 		animation = a.isEmpty() ? null : a;
 		animationStart = view.getLong(SiegeAnimation.KEY_START, 0L);
 		animationLoop = view.getBoolean(SiegeAnimation.KEY_LOOP, false);
+		// 1.41.0: an engine's or a stock's state
+		readSiege(view.getString(KEY_SIEGE, ""));
 	}
 
 	@Override
@@ -153,6 +312,9 @@ public class NecroBlockEntity extends TentBlockEntity {
 			if (animationLoop) {
 				view.putBoolean(SiegeAnimation.KEY_LOOP, true);
 			}
+		}
+		if (hasSiege()) {
+			view.putString(KEY_SIEGE, writeSiege());
 		}
 	}
 

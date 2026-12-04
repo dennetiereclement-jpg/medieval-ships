@@ -36,13 +36,16 @@ public final class Bataille {
 	private Bataille() {
 	}
 
-	/** The tab « Décorations — Champ de bataille »: the 195 items, the red battle banner as its icon. */
+	/**
+	 * The tab « Décorations — Champ de bataille »: the 195 items, the red battle banner as its icon; 1.41.0: then the
+	 * ballista's damaged and under-construction states (the carried ammunitions' models are not in it: never placed).
+	 */
 	public static void registerGroup(Map<TentType, Item> items) {
 		TentType icon = BatailleTypes.get("banniere_bataille");
 		Registry.register(Registries.ITEM_GROUP, GROUP, FabricItemGroup.builder()
 				.icon(() -> new ItemStack(items.get(icon == null ? TentTypes.BATAILLE.get(0) : icon)))
 				.displayName(Text.translatable("itemGroup.medievalships.bataille"))
-				.entries((context, entries) -> TentTypes.BATAILLE.forEach(t -> entries.add(items.get(t))))
+				.entries((context, entries) -> TentTypes.BATAILLE.stream().filter(t -> !BatailleTypes.isAmmo(t)).forEach(t -> entries.add(items.get(t))))
 				.build());
 	}
 
@@ -65,6 +68,8 @@ public final class Bataille {
 			// 1.40.0, the siege
 			case "tente_officier", "tente_arsenal", "drapeau_victoire", "bobine_corde" -> BlockSoundGroup.WOOL;
 			case "grand_boulet", "tas_boulets", "mur_siege", "porte_forteresse", "forge_campagne" -> BlockSoundGroup.STONE;
+			// 1.41.0: the carried stone ball's model
+			case "munition_boulet" -> BlockSoundGroup.STONE;
 			case "bouclier", "epee_plantee", "casque" -> BlockSoundGroup.METAL;
 			case "tombe_soldat", "fosse_commune" -> BlockSoundGroup.GRAVEL;
 			case "ruine_batiment", "entree_ruine", "mur_effondre", "tas_gravats" -> BlockSoundGroup.STONE;

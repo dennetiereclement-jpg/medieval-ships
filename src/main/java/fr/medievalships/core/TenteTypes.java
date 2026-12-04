@@ -413,6 +413,12 @@ public final class TenteTypes {
 						} catch (RuntimeException ex) {
 							spec = TenteSpec.EMPTY; // a malformed functional part never refuses the tent itself
 						}
+						try {
+							// 1.41.0: the supply tent's ammunition stocks ("stocks" zones), interactive like the siege stocks
+							BatailleTypes.readSiege(type, "tente", root);
+						} catch (RuntimeException ex) {
+							// a malformed stock never refuses the tent itself
+						}
 					}
 				}
 			}

@@ -142,17 +142,20 @@ public final class BatailleTypes {
 
 		/** Is it one of the ten modular elements of its series (21 to 30) rather than one of its twenty decorations? */
 		public boolean element() {
-			return NAMES.indexOf(this) % PER_SERIES >= DECORATIONS;
+			int i = NAMES.indexOf(this);
+			return i >= 0 && i % PER_SERIES >= DECORATIONS;
 		}
 
 		/** Its series: 1 (1.39.0) or 2 (1.40.0, the siege). */
 		public int series() {
-			return NAMES.indexOf(this) / PER_SERIES + 1;
+			int i = NAMES.indexOf(this);
+			return i < 0 ? 0 : i / PER_SERIES + 1;
 		}
 
 		/** Its number on its series' reference sheet (1 to 30). */
 		public int number() {
-			return NAMES.indexOf(this) % PER_SERIES + 1;
+			int i = NAMES.indexOf(this);
+			return i < 0 ? 0 : i % PER_SERIES + 1;
 		}
 	}
 
@@ -225,6 +228,26 @@ public final class BatailleTypes {
 			new Name("panneau_palissade", "panneau de palissade", "Palisade Panel", true, false, 'k', false, 2, 2.6, 0.6, 0),
 			new Name("pieu_defense", "pieu de défense", "Defensive Stake", true, false, 'k', false, 0.6, 2, 1, 0));
 
+	/**
+	 * 1.41.0, the interactive siege: the ballista's two decorative states (the models the engine takes when an event or
+	 * {@code /bataille etat} damages it or puts it back under construction; it never fires in them) and the two carried
+	 * ammunitions' models (drawn in the arms of the player who carries one and on the ground when he drops it; they are not
+	 * placed as decorations). Their ids are registered with the family (block, item, tab after series 2), their models come
+	 * from the siege models' branch: while a descriptor is missing the object cannot be placed (the ammunition is drawn with
+	 * the large stone ball's or the ballista bolt's model, {@link SiegeEngine.Ammo#fallbackKey}).
+	 */
+	public static final List<Name> SIEGE_NAMES = List.of(
+			new Name("baliste_endommagee", "baliste endommagée", "Damaged Ballista", false, false, 'g', false, 4, 1.8, 3.5, 0),
+			new Name("baliste_construction", "baliste en construction", "Ballista Under Construction", false, false, 'g', false, 4, 2.0, 3.5, 0),
+			new Name("munition_boulet", "boulet de trébuchet (munition portée)", "Trebuchet Stone Ball (carried)", true, false, 'f', false, 0.8, 0.8, 0.8, 0),
+			new Name("munition_fleche", "grande flèche de baliste (munition portée)", "Large Ballista Bolt (carried)", false, false, 'g', false, 2.4, 0.5, 0.5, 0));
+
+	/** The keys of {@link #SIEGE_NAMES} that are carried ammunitions, never placed as decorations nor shown in the tab. */
+	public static final Set<String> AMMO_KEYS = Set.of("munition_boulet", "munition_fleche");
+
+	/** How many siege additions (1.41.0): the ballista's two states and the two ammunitions. */
+	public static final int COUNT_141 = 4;
+
 	/** How many names a series has on its reference sheet (twenty decorations, ten modular elements). */
 	public static final int PER_SERIES = 30;
 
@@ -280,12 +303,24 @@ public final class BatailleTypes {
 	private static final Map<TentType, Map<String, SiegeAnimation.Spec>> ANIMS = new IdentityHashMap<>();
 	/** The animations of each model file (read once, on first demand: {@link #clips}). */
 	private static final Map<String, List<SiegeAnimation.Clip>> CLIPS = new java.util.concurrent.ConcurrentHashMap<>();
+	/** 1.41.0: the siege engines' descriptions (the descriptor's {@code "engine"}, or the defaults of the trebuchet and ballista). */
+	private static final Map<TentType, SiegeEngine.Spec> ENGINES = new IdentityHashMap<>();
+	/** 1.41.0: the stocks' zones (the descriptor's {@code "stocks"}, or the defaults of the pile and stockpile). */
+	private static final Map<TentType, List<SiegeStock.Zone>> STOCKS = new IdentityHashMap<>();
+	/** 1.41.0: the pivots of the named bones of each model file (read once, on the server too: {@link #bone}). */
+	private static final Map<String, Map<String, double[]>> BONES = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/**
 	 * The 195, in the order of the tab: series 1 then series 2, each name in turn, a coloured one in its six colours (red,
 	 * blue, green, beige, black, white). The first ninety are series 1's, as in 1.39.0.
 	 */
 	public static final List<TentType> ALL;
+
+	/**
+	 * 1.41.0, the siege additions ({@link #SIEGE_NAMES}): registered with the family after the 195 ({@code TentTypes.BATAILLE}),
+	 * in this order: the damaged ballista, the ballista under construction, the two ammunitions.
+	 */
+	public static final List<TentType> SIEGE;
 
 	static {
 		List<TentType> all = new ArrayList<>();
@@ -300,7 +335,16 @@ public final class BatailleTypes {
 			}
 		}
 		ALL = List.copyOf(all);
+		List<TentType> siege = new ArrayList<>();
+		for (Name n : SIEGE_NAMES) {
+			TentType t = load(n, Color.ROUGE);
+			NAME_OF.put(t, n);
+			siege.add(t);
+		}
+		SIEGE = List.copyOf(siege);
 	}
+
+
 
 	private BatailleTypes() {
 	}
@@ -330,6 +374,10 @@ public final class BatailleTypes {
 	 * its model is not in this version of the mod yet. Null for any other prop.
 	 */
 	public static String unavailableMessage(TentType t) {
+		if (isAmmo(t)) {
+			// 1.41.0: a carried ammunition's model is never placed: it is taken from a stock
+			return "Une munition de siège ne se pose pas : prenez-la sur un stock (clic droit, mains libres) et portez-la jusqu'à l'engin.";
+		}
 		if (!contains(t) || available(t)) {
 			return null;
 		}
@@ -348,14 +396,26 @@ public final class BatailleTypes {
 		return t == null ? null : COLOR_OF.get(t);
 	}
 
-	/** The name of a key ({@code "tente_dechiree"}), or null. */
+	/** The name of a key ({@code "tente_dechiree"}; 1.41.0: also the siege additions'), or null. */
 	public static Name name(String key) {
 		for (Name n : NAMES) {
 			if (n.key().equals(key)) {
 				return n;
 			}
 		}
+		for (Name n : SIEGE_NAMES) {
+			if (n.key().equals(key)) {
+				return n;
+			}
+		}
 		return null;
+	}
+
+	/** Every object of the family: the 195, then the siege additions (1.41.0). */
+	public static List<TentType> every() {
+		List<TentType> out = new ArrayList<>(ALL);
+		out.addAll(SIEGE);
+		return List.copyOf(out);
 	}
 
 	/** The object of a key in a colour ({@code "tente_dechiree", BLEU}; the colour is ignored for an object of one look), or null. */
@@ -366,6 +426,11 @@ public final class BatailleTypes {
 		}
 		for (TentType t : ALL) {
 			if (NAME_OF.get(t) == n && (!n.colored() || COLOR_OF.get(t) == c)) {
+				return t;
+			}
+		}
+		for (TentType t : SIEGE) {
+			if (NAME_OF.get(t) == n) {
 				return t;
 			}
 		}
@@ -381,7 +446,7 @@ public final class BatailleTypes {
 	public static List<TentType> ofKey(String key) {
 		List<TentType> out = new ArrayList<>();
 		Name n = name(key);
-		for (TentType t : ALL) {
+		for (TentType t : every()) {
 			if (n != null && NAME_OF.get(t) == n) {
 				out.add(t);
 			}
@@ -497,6 +562,106 @@ public final class BatailleTypes {
 		return null;
 	}
 
+	// ------------------------------------------------------------------ 1.41.0: the interactive siege
+
+	/**
+	 * Reads the siege parts of a battlefield object's descriptor (its {@code "engine"} and {@code "stocks"}, the defaults of
+	 * its key when absent: the trebuchets and ballista are engines, the pile of stone balls and the stockpile are stocks).
+	 * Called for every object this class loads; another list of the family (the war tents' own) calls it with its
+	 * descriptors so that their {@code "stocks"} work the same way. {@code descriptor} may be null (the defaults only).
+	 */
+	public static void readSiege(TentType type, String key, JsonObject descriptor) {
+		if (type == null) {
+			return;
+		}
+		SiegeEngine.Spec engine = SiegeEngine.parse(descriptor, SiegeEngine.defaults(key));
+		if (engine != null) {
+			ENGINES.put(type, engine);
+		} else {
+			ENGINES.remove(type);
+		}
+		List<SiegeStock.Zone> zones = SiegeStock.parse(descriptor);
+		if (zones.isEmpty()) {
+			zones = SiegeStock.defaults(key, type.extent());
+		}
+		if (zones.isEmpty()) {
+			STOCKS.remove(type);
+		} else {
+			STOCKS.put(type, List.copyOf(zones));
+		}
+	}
+
+	/**
+	 * The siege engine description of an object (a trebuchet, the ballista, or any object whose descriptor has an
+	 * {@code "engine"}), or null.
+	 */
+	public static SiegeEngine.Spec engine(TentType t) {
+		return t == null ? null : ENGINES.get(t);
+	}
+
+	/** The stock zones of an object (empty for one that is no stock). */
+	public static List<SiegeStock.Zone> stocks(TentType t) {
+		List<SiegeStock.Zone> z = t == null ? null : STOCKS.get(t);
+		return z == null ? List.of() : z;
+	}
+
+	/** Is it one of the carried ammunitions' models (never placed, not in the tab)? */
+	public static boolean isAmmo(TentType t) {
+		Name n = nameOf(t);
+		return n != null && AMMO_KEYS.contains(n.key());
+	}
+
+	/**
+	 * The model of an ammunition: its own when its descriptor is there, else the fallback's (the large stone ball, the
+	 * ballista bolt).
+	 */
+	public static TentType ammoModel(SiegeEngine.Ammo a) {
+		TentType own = get(a.modelKey());
+		return available(own) ? own : get(a.fallbackKey());
+	}
+
+	/**
+	 * The operational engine a decorative state belongs to: the operational type of a damaged or under-construction model
+	 * (the trebuchet's: its red look), or null when {@code t} is no such state.
+	 */
+	public static TentType operationalOf(TentType t) {
+		if (t == null) {
+			return null;
+		}
+		for (TentType o : ALL) {
+			SiegeEngine.Spec spec = ENGINES.get(o);
+			if (spec != null && (t.id().equals(spec.damaged()) || t.id().equals(spec.construction()))) {
+				Name n = nameOf(o);
+				return n == null ? o : get(n.key());
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The pivot of a named bone of an object's model (model-local blocks), or null: read once from the mod's model file, on
+	 * the server as on the client (the impact point, the ammunition bone).
+	 */
+	public static double[] bone(TentType t, String name) {
+		if (t == null || name == null) {
+			return null;
+		}
+		Map<String, double[]> bones = BONES.computeIfAbsent(t.model(), path -> {
+			try (InputStream in = TentType.class.getResourceAsStream("/assets/medievalships/" + path)) {
+				if (in == null) {
+					return Map.of();
+				}
+				try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+					return Map.copyOf(SiegeEngine.boneOrigins(JsonParser.parseReader(reader).getAsJsonObject()));
+				}
+			} catch (Exception e) {
+				return Map.of();
+			}
+		});
+		double[] o = bones.get(name);
+		return o == null ? null : o.clone();
+	}
+
 	/**
 	 * The object of an id ({@code "medievalships:"} optional, any case), or of the id without its {@code bataille_} prefix,
 	 * or null.
@@ -509,7 +674,7 @@ public final class BatailleTypes {
 		if (s.startsWith("medievalships:")) {
 			s = s.substring("medievalships:".length());
 		}
-		for (TentType t : ALL) {
+		for (TentType t : every()) {
 			if (t.id().equals(s) || t.id().equals("bataille_" + s)) {
 				return t;
 			}
@@ -572,6 +737,17 @@ public final class BatailleTypes {
 				}
 			} catch (Exception e) {
 				// a malformed "anims" field is no reason to refuse the decoration: it simply plays its animations silently
+			}
+			// 1.41.0: its engine and stocks, when it has any
+			try (InputStream in = TentType.class.getResourceAsStream(resource)) {
+				if (in != null) {
+					try (Reader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+						readSiege(type, n.key(), JsonParser.parseReader(reader).getAsJsonObject());
+					}
+				}
+			} catch (Exception e) {
+				// a malformed "engine" or "stocks" field: the defaults of the key (if any)
+				readSiege(type, n.key(), null);
 			}
 		}
 		if (!read) {

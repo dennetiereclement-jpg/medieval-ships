@@ -81,8 +81,8 @@ public class TentesTest {
 			assertEquals("e", t.agreement());
 		}
 		// the family: the decorations, then the tents, registered last
-		assertEquals(BatailleTypes.COUNT + TenteTypes.COUNT, TentTypes.BATAILLE.size());
-		assertEquals(TenteTypes.ALL, TentTypes.BATAILLE.subList(BatailleTypes.COUNT, TentTypes.BATAILLE.size()));
+		assertEquals(BatailleTypes.COUNT + BatailleTypes.COUNT_141 + TenteTypes.COUNT, TentTypes.BATAILLE.size());
+		assertEquals(TenteTypes.ALL, TentTypes.BATAILLE.subList(BatailleTypes.COUNT + BatailleTypes.COUNT_141, TentTypes.BATAILLE.size()));
 		assertEquals(TenteTypes.ALL, TentTypes.REGISTERED.subList(TentTypes.REGISTERED.size() - TenteTypes.COUNT, TentTypes.REGISTERED.size()));
 		// the older tents of the series keep their ids and lookups
 		assertSame(BatailleTypes.get("tente_arsenal", BatailleTypes.Color.ROUGE), TentTypes.byId("bataille_tente_arsenal_rouge"));

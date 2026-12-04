@@ -64,7 +64,13 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		String animation;
 		double animationElapsed;
 		boolean animationLoop;
+		/** 1.41.0: a siege engine's yaw offset (degrees) and the bones hidden by its state or a stock's count. */
+		float yaw;
+		java.util.List<String> hidden = java.util.List.of();
 	}
+
+	/** 1.41.0: frames that drew a siege engine turned away from its placed facing, and bones hidden by the siege state. */
+	public static long siegeTurnedFrames, siegeHiddenBones;
 
 	/** Frames that drew the animated bones (tests: the animation runs near, not far). */
 	public static long animatedFrames, stillFrames;
@@ -113,6 +119,37 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 		state.animation = be.animation();
 		state.animationLoop = be.animationLoop();
 		state.animationElapsed = state.animation == null ? 0 : Math.max(0, state.seconds - be.animationStart() / 20.0);
+		// 1.41.0: an engine's yaw (the last turn drawn smoothly), its ammunition hidden when unloaded, a stock's bones gone
+		state.yaw = be.renderYaw(state.seconds * 20.0);
+		state.hidden = siegeHidden(be);
+	}
+
+	/** The bones a siege engine's state or a stock's counts hide (1.41.0): the ammunition of an unloaded engine, the stock taken. */
+	public static java.util.List<String> siegeHidden(NecroBlockEntity be) {
+		TentType t = be.tentType();
+		fr.medievalships.core.SiegeEngine.Spec spec = fr.medievalships.core.BatailleTypes.engine(t);
+		java.util.List<String> out = null;
+		if (spec != null && be.engine() != null) {
+			fr.medievalships.core.SiegeEngine.State st = be.engine().state;
+			if (st == fr.medievalships.core.SiegeEngine.State.DECHARGE || st.decorative()) {
+				out = new java.util.ArrayList<>();
+				out.add(spec.ammoBone());
+			}
+		}
+		java.util.List<fr.medievalships.core.SiegeStock.Counter> counters = be.stocks();
+		java.util.List<fr.medievalships.core.SiegeStock.Zone> zones = fr.medievalships.core.BatailleTypes.stocks(t);
+		if (counters != null && counters.size() == zones.size()) {
+			for (int i = 0; i < zones.size(); i++) {
+				java.util.List<String> gone = counters.get(i).hiddenBones(zones.get(i));
+				if (!gone.isEmpty()) {
+					if (out == null) {
+						out = new java.util.ArrayList<>();
+					}
+					out.addAll(gone);
+				}
+			}
+		}
+		return out == null ? java.util.List.of() : out;
 	}
 
 	@Override
@@ -183,6 +220,14 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 			extent = TentType.rotate(new TentType.Box(e.x0() + r[0], e.y0() + r[1], e.z0() + r[2], e.x1() + r[3], e.y1() + r[4], e.z1() + r[5]),
 					state.quarter);
 		}
+		if (state.yaw != 0f) {
+			// 1.41.0: turned away from its facing: the box round every way it may point
+			double r = Math.max(Math.max(Math.abs(extent.x0()), Math.abs(extent.x1())), Math.max(Math.abs(extent.z0()), Math.abs(extent.z1())));
+			extent = new TentType.Box(-r, extent.y0(), -r, r, extent.y1(), r);
+			siegeTurnedFrames++;
+		}
+		final java.util.List<String> hiddenNames = state.hidden;
+		siegeHiddenBones += hiddenNames.size();
 		float grow = (float) rig.margin();
 		RenderStats.cells++;
 		if (!RenderCulling.visible(matrices.peek().getPositionMatrix(), (float) extent.x0() - grow, (float) extent.y0() - grow, (float) extent.z0() - grow,
@@ -191,7 +236,7 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 			matrices.pop();
 			return;
 		}
-		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90f * state.quarter));
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-90f * state.quarter - state.yaw));
 		RenderLayer layer = RenderLayers.entityCutoutNoCull(TentModels.texture(type));
 		int light = state.lightmapCoordinates;
 		int glow = LightmapTextureManager.MAX_LIGHT_COORDINATE;
@@ -204,6 +249,9 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 				model.apply(pose, clipName, clipAt, 1f);
 			}
 			hideCommon(model, pose, rig, others, shown, detailed);
+			for (String n : hiddenNames) {
+				model.hide(pose, n);
+			}
 			if (animate) {
 				for (BbModel.Bone b : rig.roots) {
 					model.hide(pose, b);
@@ -257,6 +305,9 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 					model.apply(pose, clipName, clipAt, 1f);
 				}
 				hideCommon(model, pose, rig, others, shown, detailed);
+				for (String n : hiddenNames) {
+					model.hide(pose, n);
+				}
 				for (int d : p.descendants) {
 					model.hide(pose, rig.parts.get(d).bone);
 				}
