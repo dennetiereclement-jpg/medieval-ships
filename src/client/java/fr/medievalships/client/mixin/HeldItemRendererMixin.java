@@ -57,11 +57,11 @@ abstract class HeldItemRendererMixin {
 		if (ammo != null) {
 			matrices.push();
 			boolean bolt = ammo == SiegeEngine.Ammo.FLECHE;
-			matrices.translate(0f, bolt ? -0.42f : -0.48f, bolt ? -0.9f : -0.8f);
+			matrices.translate(0f, bolt ? -0.3f : -0.28f, bolt ? -0.9f : -0.75f);
 			if (bolt) {
 				matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(8f));
 			}
-			if (SiegeAmmoRender.render(matrices, queue, ammo, light, bolt ? 1.4f : 0.5f)) {
+			if (SiegeAmmoRender.render(matrices, queue, ammo, light, bolt ? 1.3f : 0.42f)) {
 				SiegeAmmoRender.drawnFirstPerson++;
 			}
 			matrices.pop();
