@@ -74,7 +74,7 @@ import preview as PV  # noqa: E402  (semantique de reference des animations : bo
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
-OUT = os.path.join(SCRATCH, "out140")
+OUT = os.environ.get("BATAILLE_OUT") or os.path.join(SCRATCH, "out140")
 REF_DIR = os.path.join(SCRATCH, "ref140")
 VARIANTS = ("rouge", "bleu", "vert", "beige", "noir", "blanc")
 PLAIN = ("rouge",)              # objets sans variante : atlas rouge seulement
@@ -2651,6 +2651,19 @@ def _pose_diff(pa, pb):
     return worst
 
 
+def _link_on(only, name, t):
+    """Lien actif pour l'animation `name` a l'instant t : only = None (toutes), ou noms d'animations, ou (1.41.0)
+    triplets (nom, t0, t1) = seulement dans cette fenetre de temps."""
+    if only is None:
+        return True
+    for o in only:
+        if o == name:
+            return True
+        if isinstance(o, tuple) and o[0] == name and o[1] - 1e-9 <= t <= o[2] + 1e-9:
+            return True
+    return False
+
+
 def anim_check(model, m, verbose=True):
     """Echantillonne chaque animation tous les 1/50 s (preview.bone_pose) : liens m.links (ecart max), aucune piece
     sous le sol (preview.build_mesh, tous les 1/10 s), evenements (types, instants, points fx_ existants), enchainements
@@ -2665,7 +2678,7 @@ def anim_check(model, m, verbose=True):
         for t in list(np.arange(0.0, L, 0.02)) + [L]:
             pose = _pose_at(model, a.name, float(t))
             for label, na, pa, nb, pb, tol, only in m.links:
-                if only is not None and a.name not in only:
+                if not _link_on(only, a.name, float(t)):
                     continue
                 d = float(np.linalg.norm(posed_point(model, pose, na, pa, gp) - posed_point(model, pose, nb, pb, gp)))
                 if d > worst.get(label, (0, 0))[0]:
@@ -2842,6 +2855,8 @@ def finish(m, light=0, required=(), variants=PLAIN, yaw=-24.0, pitch=24.0, icon_
                 data["variant"] = v
             if m.anims:
                 data["anims"] = {a.name: a.descriptor() for a in m.anims}
+            if getattr(m, "engine", None):
+                data["engine"] = dict(m.engine)         # 1.41.0 : engin de siege utilisable (lu par le Java)
             stem = m.name if plain else "%s_%s" % (m.name, v)
             p = os.path.join(ASSETS, "%s/%s.json" % (FAMILY, stem))
             os.makedirs(os.path.dirname(p), exist_ok=True)

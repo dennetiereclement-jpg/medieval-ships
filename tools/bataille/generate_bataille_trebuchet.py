@@ -20,8 +20,15 @@ Animations (brief 1.40.0 C) :
       (scale 0) a 3.3 s. Chaines du contrepoids, fronde et chaine de detente suivent.
   retour (hold, 4.0 s) : le bras redescend lentement, le contrepoids remonte, la detente se raccroche, un nouveau
       boulet reapparait dans la fronde (scale 0 -> 1) ; pose finale = repos.
-Os mobiles : bras > (contrepoids, fronde, chaine_detente), projectile (racine). Points : fx_impact_0 (impact),
-fx_impact_1 (poussiere au depart du boulet). light 0.
+  rechargement (1.41.0, hold, 8.0 s) : part de la pose FINALE de tir (bras leve, fronde vide) ; la corde du TREUIL
+      (os `corde_treuil`, cachee dans le tambour au repos) monte et s'accroche a l'anneau sous le bras (0.15-1.15 s,
+      le tambour se deroule), puis le treuil (os `treuil` : tambour garni de corde, flasques, deux croisillons de
+      manoeuvre) l'enroule par a-coups : le bras redescend (1.3-6.0 s), le contrepoids remonte, la fronde pend ; la
+      detente se raccroche (6.0 s) ; la corde est decrochee et rembobinee (6.05-6.55 s) ; un boulet apparait dans la
+      fronde vers 6.5 s ; pose finale = repos (la munition est en place : etat `charge`).
+Os mobiles : bras > (contrepoids, fronde, chaine_detente), projectile (racine), treuil, corde_treuil (1.41.0).
+Points : fx_impact_0 (impact), fx_impact_1 (poussiere au depart du boulet). light 0.
+Descripteur : bloc "engine" (1.41.0, engin utilisable : munition boulet, os projectile, tir / rechargement).
     python3 tools/bataille/generate_bataille_trebuchet.py
 """
 import math
@@ -36,7 +43,8 @@ import batlib_f as bf  # noqa: E402
 
 P = bf.P
 NAME = "bataille_trebuchet"
-REQUIRED = ("wavez_0", "bras", "contrepoids", "fronde", "projectile", "chaine_detente", "fx_impact_0", "fx_impact_1")
+REQUIRED = ("wavez_0", "bras", "contrepoids", "fronde", "projectile", "chaine_detente", "fx_impact_0", "fx_impact_1",
+            "treuil", "corde_treuil")
 XF = 1.2                        # chevalets a x = +-XF
 RW = 0.22                       # demi-largeur des longerons (bois massifs)
 PH = 0.27                       # demi-section des poteaux
@@ -60,6 +68,19 @@ CW_DROP = 0.85                  # chaines du contrepoids (broche -> dessus de la
 ANCHOR_Y = 1.42                 # dessus de la caisse d'ancrage
 IMPACT = np.array([SX, 0.0, 14.0])
 BANNER = (2.15, -2.75)          # perche de la banniere (x, z)
+# treuil du rechargement (1.41.0) : tambour d'axe x pose sur le plancher a l'arriere, corde vers l'anneau sous le bras
+YD, ZD = 1.62, -1.4             # axe du tambour
+RD = 0.2                        # demi-cote du tambour (deux prismes carres croises)
+XJ = 0.88                       # montants (joues) a x = +-XJ
+XC = 0.65                       # croisillons de manoeuvre a x = +-XC
+BARL = 0.5                      # demi-longueur des barres de manoeuvre
+NRM = np.array([0.0, -math.cos(math.radians(ALPHA)), math.sin(math.radians(ALPHA))])   # dessous du bras (repos)
+S_HOOK = 2.0                    # anneau du treuil : a 2 blocs de l'axe sur le grand bras, sous le bras
+HK = A + S_HOOK * UL + 0.36 * NRM
+PIVR = np.array([0.0, YD, ZD])  # pivot de la corde (centre du tambour)
+ROPE0 = 0.45                    # longueur de la corde au repos (cachee dans le tambour, le long de -x)
+ROPE_HID = 0.3                  # echelle a laquelle la corde, orientee vers l'anneau, reste dans le tambour
+WIND = 1080.0                   # tours du tambour pour toute la corde (3 tours : rayon effectif ~0.32)
 
 
 # ---------------------------------------------------------------- cinematique (degres ; angles du MONDE autour de +x)
@@ -251,6 +272,11 @@ def arm(m, bras):
     bf.band(m, bras, "bras_ligature", bm, L - 0.62, 0.08, 0.75 * P, "rope_h")
     # anneau de detente (cote gauche)
     bf.rbox(m, bras, "anneau_detente", np.array([-0.38, KD[1], KD[2]]), (0.14, 0.12, 0.36), "iron", R)
+    # 1.41.0 : anneau du treuil sous le bras (la corde de rechargement s'y accroche) et sa platine
+    Rh = np.column_stack([np.array([1.0, 0, 0]), -NRM, -UL])
+    bf.rbox(m, bras, "anneau_treuil", A + S_HOOK * UL + 0.385 * NRM, (0.13, 0.11, 0.2), "iron", Rh)
+    bf.rbox(m, bras, "anneau_treuil_platine", A + S_HOOK * UL + 0.32 * NRM, (0.3, 0.06, 0.34),
+            {"all": "iron", "-y": "plate"}, Rh)
     return bm
 
 
@@ -292,6 +318,45 @@ def trigger(m, bras, r):
           ground=False)
     bf.moss_cap(m, "ancre_mousse", _find(m, "ancre_caisse"), 0.7, rng=random.Random(4))
     return ch
+
+
+def windlass(m, r):
+    """Treuil de rechargement (1.41.0) : deux joues (montant, semelle, jambes de force, chapeau de fer) posees sur le
+    plancher a l'arriere ; os mobile `treuil` (tambour garni de corde, flasques de planches, axe de fer, deux
+    croisillons de manoeuvre) ; os mobile `corde_treuil` : la corde (image etiree) cachee dans le tambour au repos,
+    le long de -x depuis l'axe ; pendant le rechargement elle est orientee vers l'anneau sous le bras et allongee."""
+    yf = 0.95                                   # pieds noyes dans le plancher (dessus a 0.98 / 1.0)
+    for s, nm in ((-1, "g"), (1, "d")):
+        x0, x1 = sorted((s * (XJ - 0.07), s * (XJ + 0.07)))
+        m.box(r, "treuil_montant_" + nm, x0, yf, ZD - 0.1, x1, YD + 0.17, ZD + 0.1, {"all": "beam_v", "+y": "end"})
+        x0, x1 = sorted((s * (XJ - 0.09), s * (XJ + 0.09)))
+        m.box(r, "treuil_semelle_" + nm, x0, yf, ZD - 0.38, x1, 1.12, ZD + 0.38, {"all": "beam", "+z": "end", "-z": "end"})
+        m.box(r, "treuil_chapeau_" + nm, x0 - 0.005, YD + 0.15, ZD - 0.12, x1 + 0.005, YD + 0.23, ZD + 0.12, "iron")
+        bf.beam(m, r, "treuil_jambe_" + nm, (s * XJ, 1.1, ZD - 0.34), (s * XJ, YD - 0.16, ZD - 0.08), 0.08, 0.07, mat="beam")
+        bf.beam(m, r, "treuil_jambe2_" + nm, (s * XJ, 1.1, ZD + 0.34), (s * XJ, YD - 0.16, ZD + 0.08), 0.08, 0.07, mat="beam")
+        key = "+x" if s > 0 else "-x"
+        bf.plate(m, r, "treuil_palier_" + nm, (s * (XJ + 0.075), YD, ZD), key, (0.22, 0.22), 0.05, cross=False)
+    t = m.bone("treuil", pivot=tuple(PIVR), moving=True)
+    c = PIVR
+    bf.rbox(m, t, "treuil_tambour", c, (1.1, 2 * RD, 2 * RD), {"all": "rope", "+x": "end", "-x": "end"}, bf.rx(22.5))
+    bf.rbox(m, t, "treuil_tambour_b", c, (1.06, 2 * RD, 2 * RD), {"all": "rope_h", "+x": "end", "-x": "end"}, bf.rx(67.5))
+    for k, s in enumerate((-1, 1)):
+        xc = s * XC
+        cc = c + np.array([xc, 0, 0])
+        # roue de manoeuvre : deux plaques carrees croisees (octogone) traversees par les barres (croisillon)
+        bf.rbox(m, t, "treuil_roue%d" % k, cc, (0.16, 0.6, 0.6), {"all": "wood_l", "+x": "wood_lv", "-x": "wood_lv"},
+                bf.rx(10.0))
+        bf.rbox(m, t, "treuil_roue%db" % k, cc, (0.12, 0.6, 0.6), {"all": "wood_l", "+x": "wood_lv", "-x": "wood_lv"},
+                bf.rx(55.0))
+        m.box(t, "treuil_barre_a%d" % k, xc - 0.04, YD - BARL, ZD - 0.04, xc + 0.04, YD + BARL, ZD + 0.04,
+              {"all": "beam_l", "+y": "end", "-y": "end"}, ground=False)
+        m.box(t, "treuil_barre_b%d" % k, xc - 0.02, YD - 0.03, ZD - BARL + 0.04, xc + 0.02, YD + 0.03, ZD + BARL - 0.04,
+              {"all": "beam_l", "+z": "end", "-z": "end"}, ground=False)
+    m.box(t, "treuil_axe", -XJ - 0.13, YD - 0.05, ZD - 0.05, XJ + 0.13, YD + 0.05, ZD + 0.05, "iron", ground=False)
+    k = m.bone("corde_treuil", pivot=tuple(PIVR), moving=True)
+    m.box(k, "corde_treuil", -ROPE0, YD - 0.035, ZD - 0.035, 0.0, YD + 0.035, ZD + 0.035,
+          {"all": "rope_long", "+x": None, "-x": "iron"}, ground=False)
+    return t, k
 
 
 def _find(m, name):
@@ -356,6 +421,7 @@ def build():
     counterweight(m, bras)
     sling(m, bras)
     trigger(m, bras, r)
+    windlass(m, r)
     pr = m.bone("projectile", pivot=tuple(BC), moving=True)
     bf.stone_ball(m, pr, "boulet", BC, BD)
     banner(m, r)
@@ -363,7 +429,8 @@ def build():
     m.fx("fx_impact_0", tuple(IMPACT))
     m.fx("fx_impact_1", (SX, 0.05, BC[2]))
     # articulations (contacts permis pendant les animations) et paires mobiles controlees
-    m.joints = [("bras", "axe"), ("bras", "palier"), ("chaine_detente", "ancre")]
+    m.joints = [("bras", "axe"), ("bras", "palier"), ("chaine_detente", "ancre"), ("treuil", "treuil_montant"),
+                ("treuil", "treuil_chapeau")]
     m.pairs = [("fronde", "bras", ("bras_traverse",)), ("projectile", "bras", ()), ("contrepoids", "bras", ("broche",)),
                ("chaine_detente", "contrepoids", ()), ("fronde", "contrepoids", ()), ("chaine_detente", "bras", ("anneau",)),
                ("projectile", "contrepoids", ())]
@@ -376,6 +443,11 @@ def build():
         m.collide((s * XF - 0.3, 3.2, -1.0, s * XF + 0.3, YA + 0.6, 1.0))
     m.collide((BANNER[0] - 0.1, 0.0, BANNER[1] - 0.1, BANNER[0] + 0.1, 4.35, BANNER[1] + 0.1))
     m.collide((SX - 0.45, 0.0, BC[2] - 0.45, SX + 0.45, BD + 0.06, BC[2] + 0.45))
+    # 1.41.0 : engin de siege utilisable (contrat 1.41.0, lu par le Java)
+    m.engine = {"kind": "trebuchet", "ammo": "boulet", "ammo_bone": "projectile", "fire": "tir", "reload": "rechargement",
+                "loaded_pose": "repos", "unloaded_pose": "tir", "impact": "fx_impact_0", "yaw_limit": 30,
+                "turn_speed": 15, "damaged": "bataille_trebuchet_endommage",
+                "construction": "bataille_trebuchet_construction"}
     return m
 
 
@@ -431,9 +503,138 @@ def animations(m):
         ret.key("projectile", "scale", t, (sc, sc, sc))
     ret.key("projectile", "position", 0.0, (0, 0, 0))
     ret.key("projectile", "position", 4.0, (0, 0, 0))
+    reload_anim(m)
 
 
-FRAMES = {"tir": [0.0, 0.55, 0.75, 0.85, 1.05, 1.6, 3.5], "retour": [0.0, 0.9, 1.8, 2.7, 3.5, 4.0]}
+# ---------------------------------------------------------------- rechargement (1.41.0)
+RL = 8.0                                        # duree
+T_HOOK0, T_HOOK1 = 0.15, 1.15                   # la corde monte jusqu'a l'anneau
+T_DN0, T_DN1 = 1.3, 6.0                         # le treuil enroule : le bras redescend
+T_UNHOOK0, T_UNHOOK1 = 6.05, 6.55               # corde decrochee et rembobinee
+T_BALL = 6.5                                    # le boulet apparait dans la fronde
+STROKES = 5                                     # a-coups du treuil (poussees sur les barres)
+
+
+def hook_pt(theta):
+    return rotx_pt(HK, A, theta)
+
+
+def rope_len(theta):
+    return float(np.linalg.norm(hook_pt(theta) - PIVR))
+
+
+L_MAX, L_REST = rope_len(TH_FINAL), rope_len(0.0)
+L_HID = ROPE0 * ROPE_HID
+
+
+def rope_aim(theta):
+    """Angle b (degres) de la cle Blockbench (0, b, 90) qui oriente la corde (cube le long de +x Blockbench = -x des
+    blocs) vers l'anneau : Rz(90) Ry(b) ex = (0, cos b, -sin b) en Blockbench = (0, cos b, sin b) dans les blocs."""
+    d = hook_pt(theta) - PIVR
+    return math.degrees(math.atan2(d[2], d[1]))
+
+
+def theta_rel(t):
+    """Bras : leve (100 deg) jusqu'a T_DN0 puis descente par a-coups (STROKES poussees) jusqu'au repos a T_DN1."""
+    if t <= T_DN0:
+        return TH_FINAL
+    if t >= T_DN1:
+        return 0.0
+    u = (t - T_DN0) / (T_DN1 - T_DN0)
+    g = u - 0.55 * math.sin(2 * math.pi * STROKES * u) / (2 * math.pi * STROKES)
+    return TH_FINAL * (1.0 - smooth(g))
+
+
+def rope_rel(t):
+    """Longueur de la corde (blocs) : cachee, montee vers l'anneau, suit l'anneau, rembobinee."""
+    if t <= T_HOOK0:
+        return L_HID
+    if t <= T_HOOK1:
+        return L_HID + (L_MAX - L_HID) * smooth((t - T_HOOK0) / (T_HOOK1 - T_HOOK0))
+    if t <= T_UNHOOK0:
+        return rope_len(theta_rel(t))
+    if t <= T_UNHOOK1:
+        return L_REST + (L_HID - L_REST) * smooth((t - T_UNHOOK0) / (T_UNHOOK1 - T_UNHOOK0))
+    return L_HID
+
+
+def drum_rel(t):
+    """Rotation du tambour (deg, autour de x, monde) : liee a la longueur de corde deroulee (0 au debut et a la fin)."""
+    return -WIND * (rope_rel(t) - L_HID) / (L_MAX - L_HID)
+
+
+def psi_rel(t):
+    if T_DN0 < t < T_DN1:
+        u = (t - T_DN0) / (T_DN1 - T_DN0)
+        return 270.0 + 5.0 * math.sin(math.pi * u) * math.sin(2 * math.pi * STROKES * u)
+    return 270.0
+
+
+def gamma_rel(t):
+    if T_DN0 < t < T_DN1:
+        u = (t - T_DN0) / (T_DN1 - T_DN0)
+        return -3.0 * math.sin(math.pi * u) * math.sin(2 * math.pi * STROKES * u)
+    if T_DN1 <= t < RL - 0.4:
+        tau = t - T_DN1
+        return 4.0 * math.exp(-1.8 * tau) * math.sin(2 * math.pi * tau / 1.1) * (1 - tau / (RL - 0.4 - T_DN1))
+    return 0.0
+
+
+def delta_rel(t):
+    if T_DN0 < t < T_DN1 - 0.1:
+        u = (t - T_DN0) / (T_DN1 - 0.1 - T_DN0)
+        return 4.0 * math.sin(math.pi * u)
+    return 0.0
+
+
+def reload_anim(m):
+    a = m.anim("rechargement", "hold", RL, events=[[0.0, "creak"], [T_HOOK1, "chain"], [T_DN0, "creak"]] +
+               [[round(T_DN0 + (T_DN1 - T_DN0) * (k + 0.5) / STROKES, 2), "wheel"] for k in range(STROKES)] +
+               [[3.6, "creak"], [T_DN1, "chain"], [T_UNHOOK0 + 0.1, "wheel"], [T_BALL, "dust", "fx_impact_1"],
+                [7.0, "creak"]])
+    a.events.sort(key=lambda e: e[0])
+    ts = sorted({round(0.1 * i, 3) for i in range(int(RL / 0.1) + 1)} |
+                {round(T_DN0 + (T_DN1 - T_DN0) * k / 40, 4) for k in range(41)} |
+                {T_HOOK0, T_HOOK1, T_UNHOOK0, T_UNHOOK1})
+    for t in ts:
+        th, ps, ga, de = theta_rel(t), psi_rel(t), gamma_rel(t), delta_rel(t)
+        a.key("bras", "rotation", t, bf.kf_rot(th))
+        a.key("fronde", "rotation", t, bf.kf_rot(270.0 - ps - th))
+        a.key("contrepoids", "rotation", t, bf.kf_rot(ga - th))
+        a.key("chaine_detente", "rotation", t, bf.kf_rot(de - th))
+        a.key("treuil", "rotation", t, bf.kf_rot(drum_rel(t)))
+    # corde : repliee dans le tambour (echelle 0.3, le long de -x), tournee vers l'anneau (toujours cachee), allongee,
+    # suit l'anneau, rembobinee, ramenee le long de -x (cachee) puis echelle 1 = repos
+    a.key("corde_treuil", "scale", 0.0, (1, 1, 1))
+    a.key("corde_treuil", "scale", 0.07, (ROPE_HID, 1, 1))
+    a.key("corde_treuil", "rotation", 0.0, (0, 0, 0))
+    a.key("corde_treuil", "rotation", 0.07, (0, 0, 0))
+    for t in [x for x in ts if T_HOOK0 <= x <= T_UNHOOK1]:
+        th = theta_rel(t) if t > T_HOOK1 else TH_FINAL
+        a.key("corde_treuil", "rotation", t, (0.0, rope_aim(th), 90.0))
+        a.key("corde_treuil", "scale", t, (rope_rel(t) / ROPE0, 1, 1))
+    a.key("corde_treuil", "rotation", T_UNHOOK1 + 0.1, (0, 0, 0))
+    a.key("corde_treuil", "scale", T_UNHOOK1 + 0.1, (ROPE_HID, 1, 1))
+    a.key("corde_treuil", "scale", T_UNHOOK1 + 0.2, (1, 1, 1))
+    a.key("corde_treuil", "rotation", RL, (0, 0, 0))
+    a.key("corde_treuil", "scale", RL, (1, 1, 1))
+    # boulet : cache (pose finale de tir) puis pose dans la fronde au repos (echelle 0 -> 1 autour de T_BALL)
+    tir = next(x for x in m.anims if x.name == "tir")
+    p_end = tir.tracks["projectile"]["position"][-1][1]
+    r_end = tir.tracks["projectile"]["rotation"][-1][1]
+    for t in (0.0, T_BALL - 0.12):
+        a.key("projectile", "position", t, p_end)
+        a.key("projectile", "rotation", t, r_end)
+    for t in (T_BALL - 0.11, RL):
+        a.key("projectile", "position", t, (0, 0, 0))
+        a.key("projectile", "rotation", t, (0, 0, 0))
+    for t, sc in ((0.0, 0.0), (T_BALL - 0.1, 0.0), (T_BALL + 0.1, 1.0), (RL, 1.0)):
+        a.key("projectile", "scale", t, (sc, sc, sc))
+    return a
+
+
+FRAMES = {"tir": [0.0, 0.55, 0.75, 0.85, 1.05, 1.6, 3.5], "retour": [0.0, 0.9, 1.8, 2.7, 3.5, 4.0],
+          "rechargement": [0.0, 0.6, 1.2, 2.5, 3.7, 5.0, 6.0, 6.5, 8.0]}
 
 
 def main():

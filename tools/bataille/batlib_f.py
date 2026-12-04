@@ -71,7 +71,7 @@ import preview as PV  # noqa: E402  (semantique de reference des animations : sa
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
-OUT = os.path.join(SCRATCH, "out140")
+OUT = os.environ.get("BATAILLE_OUT") or os.path.join(SCRATCH, "out140")
 REF_DIR = os.path.join(SCRATCH, "ref140")
 VARIANTS = ("rouge", "bleu", "vert", "beige", "noir", "blanc")
 PLAIN = ("rouge",)              # objets sans variante : atlas rouge seulement
@@ -904,6 +904,9 @@ MATERIALS = {
     "ball_dk2": ("tile", 32, 32, p_ball_tile(0.0, 0.64)),
     "ball_t": ("tile", 32, 32, p_ball_tile(0.1)),
     "ball_tm": ("tile", 32, 32, p_ball_tile(0.9, 1.06)),
+    # 1.41.0 : corde de treuil du trebuchet (image ETIREE le long de x : la corde s'allonge par echelle pendant le
+    # rechargement sans que ses torons s'etalent) ; hauteur 2 = rangee placee apres toutes les autres regions
+    "rope_long": ("stretch", 64, 2, p_rope(False)),
 }
 CUT = {n for n, (mode, _w, _h, _p) in MATERIALS.items() if mode == "cut"}
 
@@ -2835,6 +2838,8 @@ def finish(m, light=0, required=(), variants=PLAIN, yaw=-24.0, pitch=24.0, icon_
                 data["variant"] = v
             if m.anims:
                 data["anims"] = {a.name: a.descriptor() for a in m.anims}
+            if getattr(m, "engine", None):
+                data["engine"] = dict(m.engine)         # 1.41.0 : engin de siege utilisable (lu par le Java)
             stem = m.name if plain else "%s_%s" % (m.name, v)
             p = os.path.join(ASSETS, "%s/%s.json" % (FAMILY, stem))
             os.makedirs(os.path.dirname(p), exist_ok=True)

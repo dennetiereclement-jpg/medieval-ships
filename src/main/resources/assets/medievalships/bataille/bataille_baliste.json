@@ -110,6 +110,89 @@
      "creak"
     ]
    ]
+  },
+  "rechargement_arme": {
+   "length": 5.0,
+   "events": [
+    [
+     0.0,
+     "creak"
+    ],
+    [
+     0.3,
+     "chain"
+    ],
+    [
+     0.6,
+     "creak"
+    ],
+    [
+     0.9,
+     "chain"
+    ],
+    [
+     1.2,
+     "creak"
+    ],
+    [
+     1.3,
+     "creak"
+    ],
+    [
+     2.3,
+     "release"
+    ],
+    [
+     2.4,
+     "creak"
+    ],
+    [
+     2.65,
+     "chain"
+    ],
+    [
+     2.9,
+     "creak"
+    ],
+    [
+     3.15,
+     "chain"
+    ],
+    [
+     3.4,
+     "creak"
+    ],
+    [
+     3.65,
+     "chain"
+    ],
+    [
+     3.9,
+     "creak"
+    ],
+    [
+     4.15,
+     "chain"
+    ],
+    [
+     4.4,
+     "creak"
+    ]
+   ]
   }
+ },
+ "engine": {
+  "kind": "baliste",
+  "ammo": "fleche",
+  "ammo_bone": "carreau",
+  "fire": "tir",
+  "reload": "rechargement_arme",
+  "loaded_pose": "tension",
+  "unloaded_pose": "tir",
+  "impact": "fx_impact_0",
+  "yaw_limit": 60,
+  "turn_speed": 45,
+  "damaged": "bataille_baliste_endommagee",
+  "construction": "bataille_baliste_construction"
  }
 }
