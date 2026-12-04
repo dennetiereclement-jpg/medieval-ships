@@ -677,5 +677,9 @@
   "block.medievalships.bataille_contrepoids": "Contrepoids de trébuchet",
   "block.medievalships.bataille_echelle_militaire": "Échelle militaire",
   "block.medievalships.bataille_panneau_palissade": "Panneau de palissade",
-  "block.medievalships.bataille_pieu_defense": "Pieu de défense"
+  "block.medievalships.bataille_pieu_defense": "Pieu de défense",
+  "block.medievalships.bataille_baliste_endommagee": "Baliste endommagée",
+  "block.medievalships.bataille_baliste_construction": "Baliste en construction",
+  "block.medievalships.bataille_munition_boulet": "Boulet de trébuchet (munition portée)",
+  "block.medievalships.bataille_munition_fleche": "Grande flèche de baliste (munition portée)"
 }

@@ -250,9 +250,10 @@ public final class TentTypes {
 	/**
 	 * The ninety battlefield decorations (1.39.0, {@link BatailleTypes#ALL}: thirty objects, twelve in six cloth colours; tab
 	 * « Décorations — Champ de bataille », commands {@code /bataille} and {@code /tent remove}). Kept out of {@link #PROPS}
-	 * like the other decorations; {@link #REGISTERED} has them, after the wrecks.
+	 * like the other decorations; {@link #REGISTERED} has them, after the wrecks. 1.40.0: the 195 of the two series; 1.41.0:
+	 * then the siege additions ({@link BatailleTypes#SIEGE}: the ballista's two states, the two carried ammunitions).
 	 */
-	public static final List<TentType> BATAILLE = BatailleTypes.ALL;
+	public static final List<TentType> BATAILLE = BatailleTypes.every();
 
 	/**
 	 * Every prop that has a block and an item: {@link #PROPS}, then the necromantic decorations ({@link #NECRO}, 1.36.0), then

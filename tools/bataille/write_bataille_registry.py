@@ -3,7 +3,8 @@
 
 The list is the fixed one of src/main/java/fr/medievalships/core/BatailleTypes.java (kept in step by the JUnit test
 BatailleTest), in two series: 1.39.0, 30 names, twelve of them in the six cloth colours (90 ids); 1.40.0, the siege, 30
-more names, fifteen of them in the six colours (105 ids): 195 ids, series 1 first, in its 1.39.0 order. For each id
+more names, fifteen of them in the six colours (105 ids): 195 ids, series 1 first, in its 1.39.0 order; 1.41.0, the four
+siege additions (``SIEGE_NAMES``: the ballista's damaged and under-construction states, the two carried ammunitions). For each id
 ``bataille_<name>`` (one look) or ``bataille_<name>_<colour>`` (rouge, bleu, vert, beige, noir, blanc):
 
 * ``blockstates/<id>.json``: the four facings on the invisible block model ``block/bataille`` (the renderer draws the
@@ -90,6 +91,14 @@ NAMES = [
     ('panneau_palissade', 'panneau de palissade', 'Palisade Panel', False),
     ('pieu_defense', 'pieu de défense', 'Defensive Stake', False),
 ]
+# 1.41.0, the interactive siege: the ballista's two decorative states and the two carried ammunitions, after the 195; the same
+# as BatailleTypes.SIEGE_NAMES (one look each; their models, descriptors and icons come from the siege models' branch)
+SIEGE_NAMES = [
+    ('baliste_endommagee', 'baliste endommagée', 'Damaged Ballista', False),
+    ('baliste_construction', 'baliste en construction', 'Ballista Under Construction', False),
+    ('munition_boulet', 'boulet de trébuchet (munition portée)', 'Trebuchet Stone Ball (carried)', False),
+    ('munition_fleche', 'grande flèche de baliste (munition portée)', 'Large Ballista Bolt (carried)', False),
+]
 # (suffix, French, English) in the order of the tab; the same as BatailleTypes.Color
 COLORS = [
     ('rouge', 'rouge sombre', 'Dark Red'),
@@ -104,8 +113,9 @@ TAGS = ['dragon_immune', 'wither_immune']
 
 
 def ids():
-    """(id, French name, English name) of the 195, in the order of the tab (series 1, then series 2)."""
-    for key, fr, en, colored in NAMES:
+    """(id, French name, English name) of the 195, in the order of the tab (series 1, then series 2), then (1.41.0) the siege
+    additions."""
+    for key, fr, en, colored in NAMES + SIEGE_NAMES:
         fr = fr[0].upper() + fr[1:]
         if colored:
             for suffix, cfr, cen in COLORS:

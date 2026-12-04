@@ -95,7 +95,9 @@ public class BatailleTest {
 		assertEquals(105, BatailleTypes.ofSeries(2).size());
 		assertEquals(BatailleTypes.ALL.subList(0, 90), BatailleTypes.ofSeries(1), "series 1 first, in its place");
 		assertTrue(BatailleTypes.names(3).isEmpty() && BatailleTypes.firstLooks(0).isEmpty());
-		assertSame(BatailleTypes.ALL, TentTypes.BATAILLE);
+		// 1.41.0: the family registers the 195, then the siege additions (the ballista's two states, the two ammunitions)
+		assertEquals(BatailleTypes.ALL, TentTypes.BATAILLE.subList(0, 195));
+		assertEquals(BatailleTypes.SIEGE, TentTypes.BATAILLE.subList(195, TentTypes.BATAILLE.size()));
 		List<String> ids = expectedIds();
 		assertEquals(195, ids.size());
 		Set<String> seen = new HashSet<>();
@@ -146,7 +148,7 @@ public class BatailleTest {
 		}
 		// registered after the wrecks, last
 		int start = TentTypes.PROPS.size() + NecroTypes.COUNT + JungleTypes.COUNT + WreckTypes.COUNT;
-		assertEquals(start + 195, TentTypes.REGISTERED.size());
+		assertEquals(start + 195 + BatailleTypes.COUNT_141, TentTypes.REGISTERED.size());
 		assertEquals(TentTypes.BATAILLE, TentTypes.REGISTERED.subList(start, TentTypes.REGISTERED.size()));
 		// the jungle's overturned cart keeps its short name; the battlefield's has its prefix
 		assertSame(JungleTypes.get("charrette_renversee"), TentTypes.byId("charrette_renversee"));
@@ -323,7 +325,12 @@ public class BatailleTest {
 						&& box.y0() >= -0.01 && box.y1() <= e.y1() + 0.05, t.id() + " no invisible wall: inside the extent " + box);
 			}
 		}
-		assertEquals(195 - present, missing.size(), "every missing one listed once: " + missing);
+		// 1.41.0: and the siege additions whose descriptor is not there yet
+		int siegeMissing = 0;
+		for (TentType t : BatailleTypes.SIEGE) {
+			siegeMissing += BatailleTypes.available(t) ? 0 : 1;
+		}
+		assertEquals(195 - present + siegeMissing, missing.size(), "every missing one listed once: " + missing);
 		// what is not a battlefield object is never refused this way
 		assertNull(BatailleTypes.unavailableMessage(TentTypes.ADVENTURER));
 		assertFalse(BatailleTypes.available(TentTypes.ADVENTURER));

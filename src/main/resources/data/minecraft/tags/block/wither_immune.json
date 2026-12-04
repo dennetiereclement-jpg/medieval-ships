@@ -460,6 +460,10 @@
     "medievalships:bataille_contrepoids",
     "medievalships:bataille_echelle_militaire",
     "medievalships:bataille_panneau_palissade",
-    "medievalships:bataille_pieu_defense"
+    "medievalships:bataille_pieu_defense",
+    "medievalships:bataille_baliste_endommagee",
+    "medievalships:bataille_baliste_construction",
+    "medievalships:bataille_munition_boulet",
+    "medievalships:bataille_munition_fleche"
   ]
 }
