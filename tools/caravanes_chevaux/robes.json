@@ -1,0 +1,27 @@
+{
+  "_doc": "Robe du cheval par caravane. externe : nom de la texture de robe du mod de chevaux externe (textures/entity/horse/coats/<nom>.png, lue à l'exécution, jamais copiée). secours : robe du cheval de secours (textures/entity/caravane_cheval_<robe>.png, à nous).",
+  "externe": {
+    "royale": "5_v_brown",
+    "guerrier": "5_v_brown",
+    "druide": "1_v_white",
+    "arcanique": "3_v_black",
+    "ingenieur": "4_v_chestnut",
+    "industrielle": "2_v_gray",
+    "ruines": "7_v_buckskin",
+    "corsaire": "3_v_black",
+    "archimage": "3_v_black",
+    "chasseur_dragons": "6_v_roan"
+  },
+  "secours": {
+    "royale": "bai",
+    "guerrier": "bai_fonce",
+    "druide": "blanc",
+    "arcanique": "noir",
+    "ingenieur": "alezan",
+    "industrielle": "gris",
+    "ruines": "isabelle",
+    "corsaire": "noir",
+    "archimage": "noir",
+    "chasseur_dragons": "rouan"
+  }
+}
