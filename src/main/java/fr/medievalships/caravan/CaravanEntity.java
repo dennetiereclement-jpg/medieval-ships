@@ -482,11 +482,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 
 	/** The body's boxes and the horse, in one world box (picking, culling). */
 	@Override
-	protected Box calculateBoundingBox() {
+	protected Box calculateDefaultBoundingBox(Vec3d at) {
 		if (spec == null || dataTracker == null) {
-			return super.calculateBoundingBox(); // during the entity's construction
+			return super.calculateDefaultBoundingBox(at); // during the entity's construction
 		}
-		ShipPose p = pose();
+		ShipPose p = new ShipPose(at.x, at.y, at.z, getYaw());
 		double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
 		double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
 		for (double[] b : spec.boxes()) {
@@ -511,7 +511,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		minY = Math.min(minY, p.y());
 		maxY = Math.max(maxY, p.y() + CaravanMotion.HEAD_TOP);
 		if (minX > maxX) {
-			return super.calculateBoundingBox();
+			return super.calculateDefaultBoundingBox(at);
 		}
 		return new Box(minX, minY, minZ, maxX, maxY, maxZ);
 	}

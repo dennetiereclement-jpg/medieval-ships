@@ -74,7 +74,7 @@ public final class CaravanMotion {
 
 	/** Half sizes of the horse's collision: body (width, back, front, top) and head (front, bottom, top), from its origin. */
 	static final double HORSE_HALF_WIDTH = 0.45, HORSE_BACK = 1.05, HORSE_FRONT = 1.15, HORSE_TOP = 1.95;
-	static final double HEAD_FRONT = 1.9, HEAD_BOTTOM = 1.45, HEAD_TOP = 2.7;
+	public static final double HEAD_FRONT = 1.9, HEAD_BOTTOM = 1.45, HEAD_TOP = 2.7;
 	/** The front hooves, ahead of the horse's origin. */
 	static final double HOOVES_FRONT = 0.9;
 	/** Side of the cells an oriented box is checked in once its whole bounding box touches something. */
