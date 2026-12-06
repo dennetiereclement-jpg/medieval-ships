@@ -75,7 +75,7 @@
    3.25,
    -2.925,
    1.55,
-   4.912,
+   4.588,
    3.025
   ],
   [
@@ -88,13 +88,13 @@
   ]
  ],
  "dimensions": [
-  9.288,
-  4.56,
-  5.312
+  9.325,
+  4.291,
+  5.006
  ],
  "camera_focus": [
   0.0,
-  2.625,
+  2.438,
   0.5
  ],
  "sound_anchors": {
@@ -120,27 +120,27 @@
   ],
   "roof": [
    0.0,
-   4.1,
+   3.775,
    -0.375
   ],
   "lanterns": [
    0.0,
-   2.812,
-   2.875
+   2.419,
+   3.0
   ],
   "luggage": [
    0.0,
-   4.7,
+   4.288,
    0.356
   ],
   "fabric": [
    1.475,
-   3.062,
+   3.175,
    -0.375
   ],
   "chimney": [
    -0.4,
-   5.312,
+   4.942,
    -1.938
   ],
   "engine": [
@@ -162,35 +162,237 @@
  "lights": [
   [
    0.0,
-   3.4,
+   2.951,
    -1.062
   ],
   [
-   1.35,
-   2.519,
-   2.875
+   1.75,
+   2.419,
+   3.0
   ],
   [
-   -1.35,
-   2.519,
-   2.875
+   -1.75,
+   2.419,
+   3.0
   ],
   [
-   2.025,
-   2.744,
-   -2.544
+   1.238,
+   2.369,
+   -2.962
   ],
   [
-   -2.025,
-   2.744,
-   -2.544
+   -1.238,
+   2.369,
+   -2.962
+  ],
+  [
+   0.0,
+   2.598,
+   -2.875
   ]
+ ],
+ "attachments": [
+  {
+   "bone": "lanterne_int",
+   "item": "minecraft:copper_lantern",
+   "fallback": "minecraft:lantern",
+   "block": true,
+   "pos": [
+    0.0,
+    61.0,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.625,
+   "light": "cuivre",
+   "hang": true,
+   "chain": 6.6,
+   "state": {
+    "hanging": "true"
+   }
+  },
+  {
+   "bone": "lanterne_avg",
+   "item": "minecraft:copper_lantern",
+   "fallback": "minecraft:lantern",
+   "block": true,
+   "pos": [
+    -28.0,
+    51.6,
+    -48.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 1.0,
+   "light": "cuivre",
+   "hang": true,
+   "chain": 1.4,
+   "state": {
+    "hanging": "true"
+   }
+  },
+  {
+   "bone": "lanterne_avd",
+   "item": "minecraft:copper_lantern",
+   "fallback": "minecraft:lantern",
+   "block": true,
+   "pos": [
+    28.0,
+    51.6,
+    -48.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 1.0,
+   "light": "cuivre",
+   "hang": true,
+   "chain": 1.4,
+   "state": {
+    "hanging": "true"
+   }
+  },
+  {
+   "bone": "lanterne_arg",
+   "item": "minecraft:copper_lantern",
+   "fallback": "minecraft:lantern",
+   "block": true,
+   "pos": [
+    -19.8,
+    50.8,
+    47.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 1.0,
+   "light": "cuivre",
+   "hang": true,
+   "chain": 1.4,
+   "state": {
+    "hanging": "true"
+   }
+  },
+  {
+   "bone": "lanterne_ard",
+   "item": "minecraft:copper_lantern",
+   "fallback": "minecraft:lantern",
+   "block": true,
+   "pos": [
+    19.8,
+    50.8,
+    47.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 1.0,
+   "light": "cuivre",
+   "hang": true,
+   "chain": 1.4,
+   "state": {
+    "hanging": "true"
+   }
+  },
+  {
+   "bone": "lanterne_porte",
+   "item": "minecraft:copper_lantern",
+   "fallback": "minecraft:lantern",
+   "block": true,
+   "pos": [
+    0.0,
+    51.6,
+    46.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.75,
+   "light": "cuivre",
+   "hang": true,
+   "chain": 1.4,
+   "state": {
+    "hanging": "true"
+   }
+  },
+  {
+   "bone": "caisse",
+   "item": "farmersdelight:potato_crate",
+   "fallback": "minecraft:barrel",
+   "block": true,
+   "pos": [
+    -13.7,
+    21.3,
+    -34.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.375,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:barrel",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    13.7,
+    21.3,
+    -34.8
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.375,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:lightning_rod",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    14.0,
+    64.7,
+    -30.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.525,
+   "light": "aucune",
+   "hang": false
+  }
  ],
  "particles": [
   {
    "pos": [
     -0.4,
-    5.412,
+    5.042,
     -1.938
    ],
    "kind": "fumee",
