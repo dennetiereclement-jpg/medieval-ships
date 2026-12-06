@@ -300,8 +300,11 @@ public final class CaravanManager {
 	/** A player took a seat. */
 	static void mounted(CaravanEntity c, ServerPlayerEntity player, int seat) {
 		if (seat == CaravanSpec.DRIVER) {
-			player.sendMessage(net.minecraft.text.Text.literal("Vous tenez les rênes : avancer, reculer et tourner avec vos touches de déplacement ; "
-					+ "Maj pour descendre.").formatted(net.minecraft.util.Formatting.GOLD), true);
+			// Short enough to fit the action bar on a small window (the long version was cut off on both sides).
+			boolean paliers = ConfigManager.server().caravanes.gearMode() == fr.medievalships.core.caravan.CaravanGears.Mode.PALIERS;
+			player.sendMessage(net.minecraft.text.Text.literal(paliers
+					? "Avancer : plus vite · Reculer : moins vite · Maj : descendre"
+					: "Avancer, reculer, tourner · Maj : descendre").formatted(net.minecraft.util.Formatting.GOLD), true);
 		}
 		try {
 			CaravanApi.MOUNTED.invoker().onMounted(c, player, seat);

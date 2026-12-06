@@ -249,7 +249,13 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				state.bubbleScale = (float) (age < 0.12 ? 0.6 + 0.45 * age / 0.12 : age < 0.2 ? 1.05 - 0.05 * (age - 0.12) / 0.08 : 1.0);
 				CaravanSpec.Seat seat = spec.seat(CaravanSpec.DRIVER);
 				state.bubblePos[0] = seat.x();
-				state.bubblePos[1] = seat.y() + 1.75 + 0.1 * age / BUBBLE_SECONDS;
+				// over the driver's head, but never lower than just above the roof: the pilot camera looks from behind and
+				// above, and the body (luggage, crystals) would hide a bubble at head height
+				double roof = 0;
+				for (double[] b : spec.boxes()) {
+					roof = Math.max(roof, b[4]);
+				}
+				state.bubblePos[1] = Math.max(seat.y() + 1.75, roof + 0.45) + 0.1 * age / BUBBLE_SECONDS;
 				state.bubblePos[2] = seat.z();
 				lastBubble = key;
 			}
