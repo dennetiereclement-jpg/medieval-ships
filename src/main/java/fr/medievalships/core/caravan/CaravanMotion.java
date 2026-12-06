@@ -230,6 +230,28 @@ public final class CaravanMotion {
 		vertical(terrain);
 	}
 
+	/**
+	 * Summoning: puts the team on the ground under its wheels (searched from 2.5 blocks above {@link #y} down to 4 below)
+	 * and tells whether it can stand there: ground under it, no deep water, no step higher than a block under a wheel or a
+	 * hoof, nothing in the body's or the horse's boxes. False leaves {@link #y} where the ground was found (or unchanged).
+	 */
+	public boolean settle(Terrain t) {
+		Candidate here = new Candidate(x, z, yaw, horseYaw, 0);
+		double top = wheelTop(here, t);
+		if (top == Double.NEGATIVE_INFINITY) {
+			return false;
+		}
+		y = top;
+		vy = 0;
+		speed = 0;
+		if (!fits(here, t, top)) {
+			return false;
+		}
+		double[] hw = horseWorld();
+		horseGround = t.ground(hw[0], hw[1], y - 3, y + params.step + 0.6);
+		return !Double.isNaN(horseGround) && horseGround <= y + params.step && horseGround >= y - params.step;
+	}
+
 	/** The pose after moving the hitch by {@code v} along the horse's new heading, the body dragged after it. */
 	private Candidate candidate(double v, float newHorse) {
 		double[] hl = spec.hitch();

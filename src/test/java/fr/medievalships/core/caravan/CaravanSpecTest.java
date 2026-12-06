@@ -198,6 +198,25 @@ class CaravanSpecTest {
 		assertTrue(extra);
 	}
 
+	@Test
+	void descriptorsOfTheModFiles() {
+		// whichever descriptors the models' teams have delivered: never a failure, the provisional values for the missing ones
+		CaravanSpecs.clear();
+		List<String> problems = CaravanSpecs.loadAll();
+		for (CaravanType t : CaravanType.ALL) {
+			CaravanSpec s = CaravanSpecs.get(t);
+			assertSame(s, CaravanSpecs.get(t), "read once");
+			assertEquals(CaravanSpec.SEATS, s.seats().size());
+			assertFalse(s.boxes().isEmpty());
+			assertTrue(s.horseDistance() >= 0.5);
+			if (s.provisional()) {
+				assertTrue(problems.stream().anyMatch(p -> p.startsWith(t.entityId() + " ")), "the missing one is told: " + t.id());
+			}
+		}
+		assertTrue(CaravanSpecs.parse(CaravanType.ROYALE, null).provisional());
+		assertEquals(2.5, CaravanSpecs.parse(CaravanType.ROYALE, "{\"shaft_length\": 2.5}").shaftLength(), 1e-9);
+	}
+
 	private static void run(HorseGait g, double speed, double turn, double seconds) {
 		for (int i = 0; i < seconds * 20; i++) {
 			g.update(speed, turn, 0.05);

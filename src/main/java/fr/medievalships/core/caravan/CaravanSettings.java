@@ -23,6 +23,11 @@ public final class CaravanSettings {
 	public double detailDistance = 40.0;
 	/** ...and the particles (smoke, steam, magic, embers) within this one, 0-128. */
 	public double effectsDistance = 32.0;
+	/**
+	 * May every player use {@code /caravane autoriser|retirer} for his own caravan? False (default): admins only, like the
+	 * other commands (the players are let in by team, by the API or by an admin's list).
+	 */
+	public boolean playersMayAuthorize = false;
 	/** Client: the themed particles at all. */
 	public boolean particles = true;
 	/** Client: multiplies the particles' rate, 0-2. */

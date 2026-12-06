@@ -279,6 +279,35 @@ class CaravanMotionTest {
 	}
 
 	@Test
+	void settlesWhereThereIsRoomOnly() {
+		// summoned a block above flat ground: it lands on it
+		CaravanMotion m = team(0.5, 1, 0.5, 0);
+		assertTrue(m.settle(flat()));
+		assertEquals(0, m.y, 1e-9);
+		// a wall through the body: no room
+		Grid wall = flat();
+		for (int y = 0; y < 3; y++) {
+			wall.walls.add("0," + y + ",0");
+		}
+		assertFalse(team(0.5, 1, 0.5, 0).settle(wall));
+		// a tree in front of the horse: no room either
+		Grid tree = flat();
+		for (int y = 0; y < 4; y++) {
+			tree.walls.add("0," + y + ",5");
+		}
+		assertFalse(team(0.5, 1, 0.5, 0).settle(tree));
+		// deep water, a void
+		Grid lake = flat();
+		lake.water = (x, z) -> true;
+		assertFalse(team(0.5, 1, 0.5, 0).settle(lake));
+		assertFalse(team(0.5, 1, 0.5, 0).settle(new Grid((x, z) -> -20)));
+		// on a gentle slope it stands on the highest wheel's ground
+		CaravanMotion s = team(0.5, 3, 0.5, 0);
+		assertTrue(s.settle(new Grid((x, z) -> z >= 1 ? 1 : 0)));
+		assertEquals(1, s.y, 1e-9);
+	}
+
+	@Test
 	void geometry() {
 		assertEquals(0, CaravanMotion.fx(0), 1e-12);
 		assertEquals(1, CaravanMotion.fz(0), 1e-12);

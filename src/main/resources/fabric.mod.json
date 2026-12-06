@@ -9,8 +9,8 @@
   "icon": "assets/medievalships/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["fr.medievalships.MedievalShips", "fr.medievalships.bataille.TentesInit"],
-    "client": ["fr.medievalships.client.MedievalShipsClient", "fr.medievalships.client.tentes.TentesClientInit"]
+    "main": ["fr.medievalships.MedievalShips", "fr.medievalships.bataille.TentesInit", "fr.medievalships.caravan.Caravans"],
+    "client": ["fr.medievalships.client.MedievalShipsClient", "fr.medievalships.client.tentes.TentesClientInit", "fr.medievalships.client.caravan.CaravansClientInit"]
   },
   "mixins": [
     "medievalships.mixins.json",
@@ -19,7 +19,8 @@
     { "config": "medievalships.client.mixins.json", "environment": "client" },
     { "config": "medievalships.sync.client.mixins.json", "environment": "client" },
     "medievalships.tentes.mixins.json",
-    { "config": "medievalships.tentes.client.mixins.json", "environment": "client" }
+    { "config": "medievalships.tentes.client.mixins.json", "environment": "client" },
+    { "config": "medievalships.caravanes.client.mixins.json", "environment": "client" }
   ],
   "depends": {
     "fabricloader": ">=0.18.0",
