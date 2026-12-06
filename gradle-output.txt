@@ -1,0 +1,400 @@
+[23:38:37] [Server thread/INFO]: No blocks were filled
+[23:38:37] [Server thread/INFO]: Successfully filled 3480 block(s)
+[23:38:37] [Server thread/INFO]: No blocks were filled
+[23:38:37] [Server thread/INFO]: Successfully filled 3480 block(s)
+[23:38:37] [Server thread/INFO]: No blocks were filled
+[23:38:37] [Server thread/INFO]: Successfully filled 3480 block(s)
+[23:38:37] [Server thread/INFO]: No blocks were filled
+[23:38:37] [Server thread/INFO]: Successfully filled 1508 block(s)
+[23:38:37] [Server thread/INFO]: No blocks were filled
+[23:38:37] [Server thread/INFO]: No entity was found
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes: 312 of 312 war tents with their descriptor, 0 without
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: every one of the 312 is either read or listed as missing
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: the shipped factions.json is read, the generic palette (true, true)
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: the 7 generic blasons read, 7 faction textures composed and registered on the client (7, 7, colours true)
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_commandement_intacte_faction1 drawn with its generated faction texture medievalships:dynamic/tentes/bataille_m_faction_1 (atlas true, mask true, 28 made)
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: the server's arsenal items reach the client (golden sword; an unknown id skipped)
+[23:38:37] [Server thread/INFO]: Soins des lits suspendus pour tout le serveur (jusqu'à « soins config » ou un redémarrage).
+[23:38:37] [Server thread/INFO]: Soins des lits : retour au réglage de la config (actifs).
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: /bataille tentes soins desactiver / config (0, 1)
+[23:38:37] [Server thread/INFO]: faction1 : Faction 1 — blason par défaut : croix
+[23:38:37] [Server thread/INFO]: faction2 : Faction 2 — blason par défaut : chevron
+[23:38:37] [Server thread/INFO]: faction3 : Faction 3 — blason par défaut : étoile
+[23:38:37] [Server thread/INFO]: faction4 : Faction 4 — blason par défaut : tour
+[23:38:37] [Server thread/INFO]: faction5 : Faction 5 — blason par défaut : soleil
+[23:38:37] [Server thread/INFO]: faction6 : Faction 6 — blason par défaut : vague
+[23:38:37] [Server thread/INFO]: faction7 : Faction 7 — blason par défaut : couronne
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: /bataille tentes factions lists the 7 slots (7)
+[23:38:37] [Server thread/INFO]: Tente de commandement intacte (rouge sombre) posée en 19000, -59, 0, avant vers south.
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_commandement_intacte_rouge placed, block entity and collisions ()
+[23:38:37] [Server thread/INFO]: Tente médicale intacte (rouge sombre) posée en 19018, -59, 0, avant vers south.
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_medicale_intacte_rouge placed, block entity and collisions ()
+[23:38:37] [Server thread/INFO]: Tente de ravitaillement intacte (rouge sombre) posée en 19036, -59, 0, avant vers south.
+[23:38:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_ravitaillement_intacte_rouge placed, block entity and collisions ()
+[23:38:37] [Server thread/INFO]: Tente de forge intacte (rouge sombre) posée en 19054, -59, 0, avant vers south.
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_forge_intacte_rouge placed, block entity and collisions ()
+[23:38:38] [Server thread/INFO]: Tente des soldats intacte (rouge sombre) posée en 19072, -59, 0, avant vers south.
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_soldats_intacte_rouge placed, block entity and collisions ()
+[23:38:38] [Server thread/INFO]: Grande tente d'arsenal intacte (rouge sombre) posée en 19090, -59, 0, avant vers south.
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_arsenal_intacte_rouge placed, block entity and collisions ()
+[23:38:38] [Server thread/INFO]: Tente de cuisine intacte (rouge sombre) posée en 19108, -59, 0, avant vers south.
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_cuisine_intacte_rouge placed, block entity and collisions ()
+[23:38:38] [Server thread/INFO]: Grande tente d'officier intacte (rouge sombre) posée en 19126, -59, 0, avant vers south.
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_officier_intacte_rouge placed, block entity and collisions ()
+[23:38:38] [Server thread/INFO]: Tente de commandement intacte (Faction 1) posée en 19144, -59, 0, avant vers south.
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: bataille_tente_commandement_intacte_faction1 placed, block entity and collisions ()
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes: 9 war tent(s) placed: [bataille_tente_commandement_intacte_rouge, bataille_tente_medicale_intacte_rouge, bataille_tente_ravitaillement_intacte_rouge, bataille_tente_forge_intacte_rouge, bataille_tente_soldats_intacte_rouge, bataille_tente_arsenal_intacte_rouge, bataille_tente_cuisine_intacte_rouge, bataille_tente_officier_intacte_rouge, bataille_tente_commandement_intacte_faction1]
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_commandement_intacte_rouge: 100% of the inside reached, unreached [], straight way in x 2.19 depth 13.24
+[23:38:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_commandement_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:38] [Server thread/INFO]: Set Player38's game mode to Survival Mode
+[23:38:38] [Server thread/INFO]: Teleported Player38 to 19002.690000, -59.000000, 7.937000
+[23:38:38] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes: walked into bataille_tente_commandement_intacte_rouge along x 19002.69: z 7.94 -> 2.98, 3.75 inside (way in 13.24)
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: a survival player walks into bataille_tente_commandement_intacte_rouge (3.75 blocks inside, way in 13.24)
+[23:38:40] [Server thread/INFO]: Set Player38's game mode to Creative Mode
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_medicale_intacte_rouge: 100% of the inside reached, unreached [], straight way in x -3.72 depth 14.54
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_medicale_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_ravitaillement_intacte_rouge: 100% of the inside reached, unreached [], straight way in x -1.34 depth 9.44
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_ravitaillement_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_forge_intacte_rouge: 100% of the inside reached, unreached [], straight way in x -1.23 depth 11.93
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_forge_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_soldats_intacte_rouge: 100% of the inside reached, unreached [], straight way in x -2.10 depth 14.75
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_soldats_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_arsenal_intacte_rouge: 100% of the inside reached, unreached [], straight way in x 4.21 depth 13.04
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_arsenal_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_cuisine_intacte_rouge: 100% of the inside reached, unreached [], straight way in x -5.05 depth 10.76
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_cuisine_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_officier_intacte_rouge: 100% of the inside reached, unreached [], straight way in x -0.43 depth 13.00
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_officier_intacte_rouge every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] tentes walk bataille_tente_commandement_intacte_faction1: 100% of the inside reached, unreached [], straight way in x 2.19 depth 13.24
+[23:38:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: in bataille_tente_commandement_intacte_faction1 every bed, seat, NPC spot and anvil is reached on foot from outside, the inside walkable (100%, unreached [])
+[23:38:40] [Server thread/INFO]: Teleported Player38 to 19000.000000, -51.000000, 20.000000
+[23:38:40] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:38:41] [Server thread/INFO]: Teleported Player38 to 19000.500000, -59.000000, 0.500000
+[23:38:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: a player sits on a seat of bataille_tente_commandement_intacte_rouge (SEATED, client true)
+[23:38:42] [Server thread/INFO]: Player38 stopped riding Seat
+[23:38:42] [Server thread/INFO]: Set Player38's game mode to Survival Mode
+[23:38:42] [Server thread/INFO]: Teleported Player38 to 19018.500000, -59.000000, -0.600000
+[23:38:42] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:38:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: the crosshair picks a bed of bataille_tente_medicale_intacte_rouge (Target[anchor=class_2338{x=19018, y=-59, z=0}, kind=0, index=0, distance=1.7854186873433529])
+[23:38:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: a right click on the bed lays the player down
+[23:38:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: lying in the bed, sleeping pose on the server and the client (SLEEPING, SLEEPING)
+[23:38:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: lying out of combat heals (8 -> 11.0)
+[23:38:47] [Server thread/INFO]: Soins des lits suspendus pour tout le serveur (jusqu'à « soins config » ou un redémarrage).
+[23:38:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: no healing while switched off by /bataille tentes soins (8.0)
+[23:38:49] [Server thread/INFO]: Soins des lits : retour au réglage de la config (actifs).
+[23:38:49] [Server thread/INFO]: Applied 1.0 damage to Player38
+[23:38:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: hurt while lying, the player gets up
+[23:38:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: no bed entity left once nobody lies (0)
+[23:38:50] [Server thread/INFO]: Player38 is not riding any vehicle
+[23:38:50] [Server thread/INFO]: Set Player38's game mode to Creative Mode
+[23:38:50] [Server thread/INFO]: Set Player38's game mode to Spectator Mode
+[23:38:50] [Server thread/INFO]: Teleported Player38 to 19090.500000, -57.620000, 9.743000
+[23:38:50] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:38:50] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:38:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: the 27 item slots of bataille_tente_arsenal_intacte_rouge drawn with real items (27 last frame)
+[23:38:51] [Server thread/INFO]: Set Player38's game mode to Creative Mode
+[23:38:51] [Server thread/INFO]: Set Player38's game mode to Survival Mode
+[23:38:51] [Server thread/INFO]: Teleported Player38 to 19054.425000, -59.000000, 1.900000
+[23:38:51] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:38:51] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:38:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: a right click on the anvil of bataille_tente_forge_intacte_rouge fires the API callback (Target[anchor=class_2338{x=19054, y=-59, z=0}, kind=1, index=0, distance=1.4013846608115597])
+[23:38:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: the anvil runs the configured command as the player (tag true)
+[23:38:52] [Server thread/INFO]: Removed tag 'tentes_enclume' from Player38
+[23:38:52] [Server thread/INFO]: Set Player38's game mode to Creative Mode
+[23:38:52] [Server thread/INFO]: Teleported Player38 to 19072.000000, -59.000000, 2.000000
+[23:38:52] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:38:52] [Server thread/INFO]: 25 emplacement(s) de PNJ :
+[23:38:52] [Server thread/INFO]: - soldat (tente en 19072, -59, 0) : Tente des soldats intacte (rouge sombre) en 19072.50 -59.00 -2.70, regard 180°
+[23:38:52] [Server thread/INFO]: - soldat (tente en 19072, -59, 0) : Tente des soldats intacte (rouge sombre) en 19071.15 -59.00 1.85, regard 315°
+[23:38:52] [Server thread/INFO]: - forgeron (tente en 19054, -59, 0) : Tente de forge intacte (rouge sombre) en 19054.60 -59.00 -0.60, regard 0°
+[23:38:52] [Server thread/INFO]: - apprenti (tente en 19054, -59, 0) : Tente de forge intacte (rouge sombre) en 19051.50 -59.00 0.25, regard 90°
+[23:38:52] [Server thread/INFO]: - armurier (tente en 19090, -59, 0) : Grande tente d'arsenal intacte (rouge sombre) en 19092.70 -59.00 2.30, regard 270°
+[23:38:52] [Server thread/INFO]: - intendant (tente en 19036, -59, 0) : Tente de ravitaillement intacte (rouge sombre) en 19036.50 -59.00 -1.70, regard 0°
+[23:38:52] [Server thread/INFO]: - cuisinier (tente en 19108, -59, 0) : Tente de cuisine intacte (rouge sombre) en 19108.50 -59.00 1.25, regard 180°
+[23:38:52] [Server thread/INFO]: - aide (tente en 19108, -59, 0) : Tente de cuisine intacte (rouge sombre) en 19105.60 -59.00 0.00, regard 90°
+[23:38:52] [Server thread/INFO]: - medecin (tente en 19018, -59, 0) : Tente médicale intacte (rouge sombre) en 19018.05 -59.00 -2.35, regard 0°
+[23:38:52] [Server thread/INFO]: - officier (tente en 19126, -59, 0) : Grande tente d'officier intacte (rouge sombre) en 19124.76 -59.00 1.67, regard 56°
+[23:38:52] [Server thread/INFO]: - aide_de_camp (tente en 19126, -59, 0) : Grande tente d'officier intacte (rouge sombre) en 19127.25 -59.00 -0.97, regard 207°
+[23:38:52] [Server thread/INFO]: - garde (tente en 19126, -59, 0) : Grande tente d'officier intacte (rouge sombre) en 19125.50 -59.00 5.15, regard 0°
+[23:38:52] [Server thread/INFO]: - garde (tente en 19126, -59, 0) : Grande tente d'officier intacte (rouge sombre) en 19127.50 -59.00 5.15, regard 0°
+[23:38:52] [Server thread/INFO]: - general (tente en 19000, -59, 0) : Tente de commandement intacte (rouge sombre) en 19000.50 -59.00 -1.55, regard 0°
+[23:38:52] [Server thread/INFO]: - officier (tente en 19000, -59, 0) : Tente de commandement intacte (rouge sombre) en 18998.65 -59.00 0.50, regard 270°
+[23:38:52] [Server thread/INFO]: - officier (tente en 19000, -59, 0) : Tente de commandement intacte (rouge sombre) en 19002.35 -59.00 0.50, regard 90°
+[23:38:52] [Server thread/INFO]: - cartographe (tente en 19000, -59, 0) : Tente de commandement intacte (rouge sombre) en 18997.05 -59.00 -1.05, regard 90°
+[23:38:52] [Server thread/INFO]: - garde (tente en 19000, -59, 0) : Tente de commandement intacte (rouge sombre) en 19002.80 -59.00 4.15, regard 0°
+[23:38:52] [Server thread/INFO]: - garde (tente en 19000, -59, 0) : Tente de commandement intacte (rouge sombre) en 18998.10 -59.00 5.50, regard 0°
+[23:38:52] [Server thread/INFO]: - general (tente en 19144, -59, 0) : Tente de commandement intacte (Faction 1) en 19144.50 -59.00 -1.55, regard 0°
+[23:38:52] [Server thread/INFO]: - officier (tente en 19144, -59, 0) : Tente de commandement intacte (Faction 1) en 19142.65 -59.00 0.50, regard 270°
+[23:38:52] [Server thread/INFO]: - officier (tente en 19144, -59, 0) : Tente de commandement intacte (Faction 1) en 19146.35 -59.00 0.50, regard 90°
+[23:38:52] [Server thread/INFO]: - cartographe (tente en 19144, -59, 0) : Tente de commandement intacte (Faction 1) en 19141.05 -59.00 -1.05, regard 90°
+[23:38:52] [Server thread/INFO]: - garde (tente en 19144, -59, 0) : Tente de commandement intacte (Faction 1) en 19146.80 -59.00 4.15, regard 0°
+[23:38:52] [Server thread/INFO]: - garde (tente en 19144, -59, 0) : Tente de commandement intacte (Faction 1) en 19142.10 -59.00 5.50, regard 0°
+[23:38:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: /bataille tentes pnj lists the 25 NPC spot(s) of the tents (25)
+[23:38:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: TentesApi.npcSpots finds them too (25)
+[23:38:52] [Server thread/INFO]: Tente de commandement intacte (rouge sombre) retirée en 19000, -59, 0.
+[23:38:52] [Server thread/INFO]: Tente médicale intacte (rouge sombre) retirée en 19018, -59, 0.
+[23:38:52] [Server thread/INFO]: Tente de ravitaillement intacte (rouge sombre) retirée en 19036, -59, 0.
+[23:38:52] [Server thread/INFO]: Tente de forge intacte (rouge sombre) retirée en 19054, -59, 0.
+[23:38:52] [Server thread/INFO]: Tente des soldats intacte (rouge sombre) retirée en 19072, -59, 0.
+[23:38:52] [Server thread/INFO]: Grande tente d'arsenal intacte (rouge sombre) retirée en 19090, -59, 0.
+[23:38:52] [Server thread/INFO]: Tente de cuisine intacte (rouge sombre) retirée en 19108, -59, 0.
+[23:38:52] [Server thread/INFO]: Grande tente d'officier intacte (rouge sombre) retirée en 19126, -59, 0.
+[23:38:52] [Server thread/INFO]: Tente de commandement intacte (Faction 1) retirée en 19144, -59, 0.
+[23:38:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] tentes: removed by /bataille remove, nothing left
+[23:38:52] [Server thread/INFO]: Unmarked 39 chunks in minecraft:overworld from [1186, -1] to [1198, 1] for force loading
+[23:38:52] [Server thread/INFO]: Player38 is not riding any vehicle
+[23:38:52] [Server thread/INFO]: Set Player38's game mode to Spectator Mode
+[23:38:52] [Server thread/INFO]: Teleported Player38 to 6000.500000, -48.000000, -59.500000
+[23:38:52] [Server thread/INFO]: Marked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] to be force loaded
+[23:38:53] [Server thread/INFO]: Marked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] to be force loaded
+[23:38:53] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2328ms or 46 ticks behind
+[23:38:53] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:38:55] [Server thread/INFO]: No entity was found
+[23:38:55] [Server thread/INFO]: Successfully filled 31347 block(s)
+[23:38:55] [Server thread/INFO]: No blocks were filled
+[23:38:55] [Server thread/INFO]: No blocks were filled
+[23:38:55] [Server thread/INFO]: No blocks were filled
+[23:38:55] [Server thread/INFO]: No blocks were filled
+[23:38:55] [Server thread/INFO]: No blocks were filled
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 2436 block(s)
+[23:38:55] [Server thread/INFO]: Successfully filled 1827 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:56] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 31262 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 19894 block(s)
+[23:38:57] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:58] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:58] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:58] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:58] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:58] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:59] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:59] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:59] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:59] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:59] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:38:59] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:39:00] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:39:00] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:39:00] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:39:00] [Server thread/INFO]: Successfully filled 30954 block(s)
+[23:39:00] [Server thread/INFO]: Successfully filled 14070 block(s)
+[23:39:01] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[23:39:01] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[23:39:01] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[23:39:01] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[23:39:01] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[23:39:01] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[23:39:01] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[23:39:01] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[23:39:01] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[23:39:01] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[23:39:01] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[23:39:01] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[23:39:01] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[23:39:01] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[23:39:01] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[23:39:02] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[23:39:02] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[23:39:02] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[23:39:02] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[23:39:02] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[23:39:02] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[23:39:02] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[23:39:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[23:39:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[23:39:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[23:39:06] [Server thread/INFO]: Teleported Player38 to 6000.000000, -58.120000, -46.000000
+[23:39:13] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5695ms or 113 ticks behind
+[23:39:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 201 + 202 frames, frame 26.3 ms with the mod's renderers vs 14.6 ms without (11.8 ms attributable), mod vertex emission 1.03 ms/frame, 12857 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.23 MB/frame allocated on the render thread
+[23:39:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.15 MB/frame allocated
+[23:39:16] [Server thread/INFO]: Teleported Player38 to 6040.000000, -42.620000, -70.000000
+[23:39:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 200 + 201 frames, frame 17.1 ms with the mod's renderers vs 15.1 ms without (2.1 ms attributable), mod vertex emission 0.20 ms/frame, 2535 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.09 MB/frame allocated on the render thread
+[23:39:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.08 MB/frame allocated
+[23:39:24] [Server thread/INFO]: Teleported Player38 to 6090.500000, -44.831000, -5.500000
+[23:39:26] [Server thread/INFO]: Villager class_1646['Villager'/1766, l='ServerLevel[New World]', x=5996.70, y=-59.00, z=-1.50] died, message: 'Villager was slain by Zombie'
+[23:39:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 115 + 201 frames, frame 52.0 ms with the mod's renderers vs 17.6 ms without (34.4 ms attributable), mod vertex emission 4.03 ms/frame, 42369 quads + 0 furniture blocks per frame, 1193 mesh cells (528 culled), 0.35 MB/frame allocated on the render thread
+[23:39:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.16 MB/frame allocated
+[23:39:35] [Server thread/INFO]: Teleported Player38 to 6040.000000, -42.620000, -70.000000
+[23:39:41] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[23:39:41] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[23:39:41] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[23:39:41] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[23:39:41] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[23:39:46] [Server thread/INFO]: Villager class_1646['Villager'/1764, l='ServerLevel[New World]', x=5975.52, y=-59.00, z=-2.26] died, message: 'Villager was slain by Zombie'
+[23:39:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[23:39:47] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[23:39:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 3.88 ms (24 mobs, 7 vessels at rest) vs 3.98 ms with the royal lion ship under way; collision hook 53 calls/tick, 0.121 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 63/tick; 464 KB/tick allocated on the server thread (478 KB/tick under way)
+[23:39:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 52 calls/tick, 0.114 ms/tick, 16 hull queries/tick, 186 boxes/tick
+[23:39:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 15 garbage collections in 55 s of wall time
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1754, l='ServerLevel[New World]', x=5940.06, y=-60.00, z=-104.54] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1756, l='ServerLevel[New World]', x=5965.71, y=-59.00, z=-37.55] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1758, l='ServerLevel[New World]', x=5988.53, y=-59.00, z=-29.54] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1760, l='ServerLevel[New World]', x=6038.38, y=-59.00, z=-27.55] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1762, l='ServerLevel[New World]', x=5948.50, y=-60.00, z=-61.18] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1768, l='ServerLevel[New World]', x=6029.35, y=-59.00, z=-35.50] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1770, l='ServerLevel[New World]', x=5970.80, y=-59.00, z=-24.50] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1772, l='ServerLevel[New World]', x=5969.42, y=-60.00, z=54.66] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1774, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=-4.37] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1775, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=0.63] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1776, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=5.63] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Villager class_1646['Villager'/1777, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[23:39:47] [Server thread/INFO]: Killed 22 entities
+[23:39:47] [Render thread/INFO]: Villager class_1646['Villager'/1758, l='ClientLevel', x=5988.57, y=-59.00, z=-29.95] died, message: 'Villager died'
+[23:39:47] [Render thread/INFO]: Villager class_1646['Villager'/1760, l='ClientLevel', x=6038.38, y=-59.00, z=-27.44] died, message: 'Villager died'
+[23:39:47] [Render thread/INFO]: Villager class_1646['Villager'/1768, l='ClientLevel', x=6029.35, y=-59.00, z=-35.50] died, message: 'Villager died'
+[23:39:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 280 times in 40 ticks and no hull was queried (0)
+[23:39:51] [Server thread/INFO]: Villager class_1646['Villager'/1824, l='ServerLevel[New World]', x=5940.00, y=-59.00, z=-40.00] died, message: 'Villager was killed'
+[23:39:51] [Server thread/INFO]: Killed Villager
+[23:39:51] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[23:39:51] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[23:39:51] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[23:39:51] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[23:39:51] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[23:39:51] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[23:39:51] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[23:39:51] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[23:39:51] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[23:39:51] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[23:39:51] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[23:39:51] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[23:39:51] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[23:39:51] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[23:39:51] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[23:39:51] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[23:39:51] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[23:39:51] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[23:39:51] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[23:39:51] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[23:39:51] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[23:39:51] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[23:39:51] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[23:39:51] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[23:39:51] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[23:39:51] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[23:39:51] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[23:39:51] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[23:39:51] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[23:39:51] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[23:39:51] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[23:39:51] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[23:39:51] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[23:39:51] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[23:39:51] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[23:39:51] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[23:39:51] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[23:39:51] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[23:39:51] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[23:39:51] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[23:39:52] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[23:39:52] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[23:39:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[23:39:52] [Render thread/INFO]: Stopping worker threads
+[23:39:52] [Server thread/INFO]: Stopping server
+[23:39:52] [Server thread/INFO]: Saving players
+[23:39:52] [Server thread/INFO]: Player38 lost connection: Disconnected
+[23:39:52] [Server thread/INFO]: Player38 left the game
+[23:39:52] [Server thread/INFO]: Saving worlds
+[23:39:52] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[23:39:52] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[23:39:52] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[23:39:52] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:39:52] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:39:52] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:39:52] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23:39:52] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796594262026.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1h 42m 19s
+13 actionable tasks: 13 executed
