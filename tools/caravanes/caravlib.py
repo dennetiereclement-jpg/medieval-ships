@@ -99,7 +99,7 @@ _THEMES = {
     "royale": dict(
         wood=("94602c", "bc8440", "50300f"), dwood=("6a4220", "8e5c30", "33200c"),
         paint=("24427e", "3a62aa", "142650", "0a1430"), trim="gold",
-        canvas=("d8c8a0", "efe3c2", "a8936a"), canvas2=None,
+        canvas=("dec597", "f5e3b6", "a68155"), canvas2=None,
         curtain=("9a9254", "bab070", "5e5830"), cloth=("2a4c8e", "4068b0", "16285a"),
         roll=("c8a878", "e2c898", "8c6c44"),
         banner=("22408a", "3458a8", "13224e"), emb=("e2b040", "fbe08a", "8a5c18"), emblem="lion",
@@ -108,7 +108,7 @@ _THEMES = {
     "guerrier": dict(
         wood=("8a5228", "b2743c", "4a2a10"), dwood=("5e381c", "80502a", "2e1a0a"),
         paint=("7e2218", "a8362a", "4e120c", "2a0806"), trim="gold",
-        canvas=("d8c8a0", "efe3c2", "a8936a"), canvas2=None,
+        canvas=("dec597", "f5e3b6", "a68155"), canvas2=None,
         curtain=("8e2018", "b4342a", "520e0a"), cloth=("8e2018", "b4342a", "520e0a"),
         roll=("a0302a", "c4483a", "5e1610"),
         banner=("8e1c1c", "b02c28", "520c0c"), emb=("e8e4dc", "fffaf0", "8e8a84"), emblem="epees",
@@ -117,7 +117,7 @@ _THEMES = {
     "druide": dict(
         wood=("a2763e", "c89a5c", "5c3e1c"), dwood=("74522a", "98703c", "3c2810"),
         paint=("4a6a2a", "6a8e3c", "2c4216", "16240a"), trim="brass",
-        canvas=("d6c89e", "ece2c0", "a6946a"), canvas2=None,
+        canvas=("dcc496", "f3e1b4", "a48054"), canvas2=None,
         curtain=("4e7a2a", "6e9c3c", "2c4a14"), cloth=("4e7a2a", "6e9c3c", "2c4a14"),
         roll=("e4dcc6", "f6f0e0", "aea486"),
         banner=("3a5a26", "4e7434", "1e3212"), emb=("ece4c8", "fffaee", "a49c80"), emblem="arbre",
@@ -126,7 +126,7 @@ _THEMES = {
     "arcanique": dict(
         wood=("7a4c28", "a06a3a", "40240c"), dwood=("54341a", "74502a", "2a180a"),
         paint=("56287e", "7840aa", "321450", "1a0a2c"), trim="gold",
-        canvas=("d6c8a2", "ece2c4", "a6946c"), canvas2=("5e2a8a", "7e44b0", "36165a"),
+        canvas=("dcc598", "f3e2b6", "a48156"), canvas2=("5e2a8a", "7e44b0", "36165a"),
         curtain=("8a8a58", "aaa874", "54522e"), cloth=("6a2e9a", "8c4cc4", "3c1660"),
         roll=("6a2e9a", "8c4cc4", "3c1660"),
         banner=("5a2888", "7438a8", "331454"), emb=("f0a090", "ffd0b8", "a85a50"), emblem="roue",
@@ -686,14 +686,15 @@ def p_metal(p):
             elif pi == 1:
                 c = mix(c, l, 0.4)
             p.put(i, j, p.jit(c, 4))
+    # rivets : tete claire, ombre douce dessous (pas de trou noir une fois la texture etiree sur la voute)
     for j in range(2, p.h, 16):
-        for i in range(3, p.w, 5):
-            p.put(i, j, V["iron_l"])
-            p.put(i, j + 1, V["iron_d"])
+        for i in range(3, p.w, 6):
+            p.put(i, j, mix(V["iron_l"], l, 0.3))
+            p.put(i, j + 1, mix(b, d, 0.45))
     for i in range(0, p.w, 20):
-        for j in range(5, p.h, 5):
-            p.put(i + 3, j, V["iron_l"])
-            p.put(i + 3, j + 1, V["iron_d"])
+        for j in range(6, p.h, 6):
+            p.put(i + 3, j, mix(V["iron_l"], l, 0.3))
+            p.put(i + 3, j + 1, mix(b, d, 0.45))
     for _ in range(18):
         i, j = rng.randrange(p.w), rng.randrange(p.h)
         for k in range(rng.randint(2, 7)):

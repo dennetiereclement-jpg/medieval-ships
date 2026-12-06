@@ -18,6 +18,8 @@ OPTS = dict(panel="paint_v", strap="iron", arch="dbeam_h", arch_face="trim", met
             valance_x=1.14, valance_z=(1.45, 2.14))
 
 CHIMNEY = (-0.32, 4.25, -1.55)      # sommet de la cheminee (pivot de l'os cheminee)
+EVENT = (0.20, -1.85)                     # event secondaire (x, z)
+Z2, Z_BAR = 0.62, 1.14                    # caisse + coffre ; tonneaux de tete
 GEAR = (1.14, 2.22, -0.21)
 PISTON = (1.13, 1.70, 1.18)         # haut du cylindre (pivot de l'os piston_0)
 
@@ -31,7 +33,7 @@ def chimney(m, cs):
     m.box(b, "cheminee_bague", x - 0.125, 3.70, z - 0.125, x + 0.125, 3.76, z + 0.125, "brass")
     m.box(b, "cheminee_chapeau", x - 0.14, 4.14, z - 0.14, x + 0.14, ytop, z + 0.14, {"all": "iron", "+y": "soot"})
     # event secondaire
-    xe, ze = 0.32, -1.80
+    xe, ze = EVENT
     m.box(cs, "event_embase", xe - 0.1, roof_y(xe + 0.1) - 0.03, ze - 0.1, xe + 0.1, 3.40, ze + 0.1, "iron")
     D.octo_tube(m, cs, "event_fut", (xe, 3.34, ze), (xe, 3.86, ze), 0.07, mat="copper", ends="soot")
     m.box(cs, "event_chapeau", xe - 0.095, 3.80, ze - 0.095, xe + 0.095, 3.89, ze + 0.095, {"all": "iron", "+y": "soot"})
@@ -60,18 +62,18 @@ def mechanism(m, cs):
 def decor(m, cs, opts):
     D.galerie(m, cs, z0=-1.05, z1=1.62)
     # chaudiere de cuivre couchee ; caisses a outils empilees ; caisse et coffre ; tonneaux en tete
-    D.rouleaux(m, cs, 0, -0.92, 0.05, (-0.24,), 0.21, mat="copper", strap="iron")
-    b1 = D.bag(m, cs, 1, (0.34, D.GAL_SEAT, -0.48))
-    cl.chest(m, b1, "caisse_1", (0.34, D.GAL_SEAT, -0.48), (0.46, 0.42, 0.80), mat="planks", band="dbeam_v",
+    D.rouleaux(m, cs, 0, -0.92, 0.05, (-0.32,), 0.24, mat="copper", strap="iron")
+    b1 = D.bag(m, cs, 1, (0.40, D.GAL_SEAT, -0.48))
+    cl.chest(m, b1, "caisse_1", (0.40, D.GAL_SEAT, -0.48), (0.56, 0.44, 0.80), mat="planks", band="dbeam_v",
              lid=False, lock=False)
-    cl.chest(m, b1, "coffre_1", (0.34, D.GAL_SEAT + 0.36, -0.48), (0.36, 0.30, 0.56), mat="chest", band="iron")
-    b2 = D.bag(m, cs, 2, (0.0, D.GAL_SEAT, 0.55))
-    cl.chest(m, b2, "caisse_2", (0.0, D.GAL_SEAT, 0.55), (0.94, 0.40, 0.52), mat="planks", band="iron",
+    cl.chest(m, b1, "coffre_1", (0.40, D.GAL_SEAT + 0.38, -0.48), (0.44, 0.30, 0.56), mat="chest", band="iron")
+    b2 = D.bag(m, cs, 2, (0.0, D.GAL_SEAT, Z2))
+    cl.chest(m, b2, "caisse_2", (0.0, D.GAL_SEAT, Z2), (1.24, 0.42, 0.52), mat="planks", band="iron",
              lid=False, lock=False)
-    cl.chest(m, b2, "coffre_2", (0.0, D.GAL_SEAT + 0.34, 0.55), (0.70, 0.30, 0.38), mat="chest", band="iron")
-    b3 = D.bag(m, cs, 3, (0.0, D.GAL_SEAT, 1.25))
-    for e, x in enumerate((-0.36, 0.36)):
-        D.tonneau(m, b3, "tonneau_%d" % e, x, 1.25, 0.17, 0.62, mat="dplanks")
+    cl.chest(m, b2, "coffre_2", (0.0, D.GAL_SEAT + 0.36, Z2), (0.90, 0.30, 0.38), mat="chest", band="iron")
+    b3 = D.bag(m, cs, 3, (0.0, D.GAL_SEAT, Z_BAR))
+    for e, x in enumerate((-0.44, 0.44)):
+        D.tonneau(m, b3, "tonneau_%d" % e, x, Z_BAR, 0.19, 0.64, mat="dplanks")
     D.etal(m, cs, opts)
     D.lambrequins(m, cs, opts)
     chimney(m, cs)

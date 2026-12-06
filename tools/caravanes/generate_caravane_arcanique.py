@@ -22,8 +22,8 @@ Z3 = 0.30
 
 def crystal_base():
     """Pied de la grande grappe (dessus du coffre de tete de la pile, cf. caravane_decor.pile)."""
-    lt, bt = cl.chest_tops((0.70, 0.34, 0.46))
-    return (0.0, D.GAL_SEAT + 0.44 - 0.06 + bt, 0.30)
+    lt, bt = cl.chest_tops((0.92, 0.36, 0.46))
+    return (0.0, D.GAL_SEAT + 0.46 - 0.06 + bt, 0.30)
 
 
 def decor(m, cs, opts):

@@ -150,6 +150,9 @@ def chassis(m, cs):
         m.box(cs, "traverse_%d" % k, -0.92, Y_SILL0 + 0.03, z - 0.06, 0.92, Y_SLAB0, z + 0.06,
               {"all": "dbeam_h", "+x": "end", "-x": "end"})
     m.box(cs, "plancher", -HW, Y_SLAB0, Z_REAR - 0.05, HW, Y_FLOOR, Z_PORCH, "dplanks")
+    # coffre a outils sous la caisse, cote escalier, entre deux traverses (masque le jour sous le plancher)
+    m.box(cs, "coffre_sous_caisse", 0.70, 0.36, -1.10, HW - 0.06, Y_SLAB0 + 0.025, -0.32,
+          {"all": "chest", "-y": "dplanks"})
     # lisoir de caisse au-dessus du plateau tournant
     m.box(cs, "lisoir_caisse", -0.7, 0.77, ZF - 0.1, 0.7, Y_SILL0 + 0.05, ZF + 0.1, {"all": "dbeam_h", "+x": "end", "-x": "end"})
     # bordure du plancher (ceinture basse) : x de HW - 0.04 a HW + 0.02

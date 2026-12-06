@@ -16,10 +16,11 @@ cl = B.cl
 
 GAL_Y = 3.46            # dessus du plancher de la galerie
 GAL_SEAT = GAL_Y - 0.02  # dessous des bagages (enfonces de 0.02)
+GAL_HW = 0.84            # demi-largeur de la galerie (axe des lisses) : la pile couvre presque toute la toile
 
 
 # ---------------------------------------------------------------- galerie de toit et bagages
-def galerie(m, cs, z0=-1.95, z1=0.75, hw=0.66):
+def galerie(m, cs, z0=-1.95, z1=0.75, hw=GAL_HW):
     """Galerie de toit : deux lisses hautes sur plots (elles masquent la faitiere de profil) et plancher de lattes."""
     yl0, yl1 = 3.34, 3.49
     for s in (1, -1):
@@ -32,7 +33,7 @@ def galerie(m, cs, z0=-1.95, z1=0.75, hw=0.66):
     m.box(cs, "galerie_plancher", -hw + 0.055, 3.395, z0 + 0.03, hw - 0.055, GAL_Y, z1 - 0.03,
           {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
     # jupes avant / arriere sous le plancher : marches qui suivent l'arc de la toile (pas de jour sous la galerie)
-    xs = (0.0, 0.12, 0.24, 0.36, 0.48, hw - 0.015)
+    xs = tuple(0.12 * i for i in range(int((hw - 0.05) / 0.12) + 1)) + (hw - 0.015,)
     for e, (za, zb) in enumerate(((z1 - 0.08, z1 - 0.05), (z0 + 0.05, z0 + 0.08))):
         for s in (1, -1):
             for i in range(len(xs) - 1):
@@ -93,35 +94,38 @@ def pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", roll="roll"
     # arriere
     z0 = -1.50
     b0 = bag(m, cs, 0, (0.0, GAL_SEAT, z0))
-    s0 = (1.12, 0.46, 0.70)
+    s0 = (1.44, 0.50, 0.70)
     cl.chest(m, b0, "malle_0", (0.0, GAL_SEAT, z0), s0, mat=chest, band=band, lid=False)
     y = GAL_SEAT + s0[1] - 0.06
-    s0h = (0.84, 0.40, 0.52)
+    s0h = (1.06, 0.42, 0.52)
     cl.chest(m, b0, "malle_0h", (0.0, y, z0), s0h, mat=chest_top, band=band)
     tops["arriere"] = (b0, y + cl.chest_tops(s0h)[1], z0, s0h)
     # milieu
-    b1, _ = rouleaux(m, cs, 1, -1.05, -0.25, (-0.29, 0.29), 0.19, mat=roll, strap=strap)
-    rouleau_x(m, cs, 2, -0.65, -0.52, 0.52, 0.12, 3.75, mat=roll, strap=strap)
+    b1, _ = rouleaux(m, cs, 1, -1.05, -0.25, (-0.38, 0.38), 0.23, mat=roll, strap=strap)
+    rouleau_x(m, cs, 2, -0.65, -0.66, 0.66, 0.14, 3.82, mat=roll, strap=strap)
     # sac de toile couche dans le creux des deux rouleaux, col noue
     R = cl._ry(25.0) @ cl._rx(5.0)
-    m.rbox(b1, "sac_1", (0.0, 3.87, -0.37), (0.38, 0.24, 0.27), sack, R)
-    m.rbox(b1, "sac_1_col", (0.0, 4.0, -0.37), (0.13, 0.1, 0.13), sack, R)
-    m.rbox(b1, "sac_1_lien", (0.0, 3.99, -0.37), (0.18, 0.035, 0.18), "rope_h", R)
+    m.rbox(b1, "sac_1", (0.0, 3.92, -0.37), (0.46, 0.28, 0.32), sack, R)
+    m.rbox(b1, "sac_1_col", (0.0, 4.07, -0.37), (0.15, 0.11, 0.15), sack, R)
+    m.rbox(b1, "sac_1_lien", (0.0, 4.06, -0.37), (0.21, 0.04, 0.21), "rope_h", R)
     # avant
     z3 = 0.30
     b3 = bag(m, cs, 3, (0.0, GAL_SEAT, z3))
-    s3 = (1.0, 0.44, 0.62)
+    s3 = (1.30, 0.46, 0.62)
     cl.chest(m, b3, "caisse_3", (0.0, GAL_SEAT, z3), s3, mat="planks", band="dbeam_v", lid=False, lock=False)
     y = GAL_SEAT + s3[1] - 0.06
-    s3h = (0.70, 0.34, 0.46)
+    s3h = (0.92, 0.36, 0.46)
     cl.chest(m, b3, "malle_3h", (0.0, y, z3), s3h, mat=chest_top, band=band)
     tops["avant"] = (b3, y + cl.chest_tops(s3h)[1], z3, s3h)
     # tonneaux de tete
-    b4 = bag(m, cs, 4, (0.0, GAL_SEAT, 0.93))
+    b4 = bag(m, cs, 4, (0.0, GAL_SEAT, 0.95))
     yt = 0.0
-    for e, x in enumerate((-0.36, 0.36)):
-        yt = tonneau(m, b4, "tonneau_%d" % e, x, 0.93, 0.17, 0.66, mat=barrel)
-    tops["tonneaux"] = (b4, yt, 0.93, (-0.36, 0.36))
+    for e, x in enumerate((-0.44, 0.44)):
+        yt = tonneau(m, b4, "tonneau_%d" % e, x, 0.95, 0.19, 0.70, mat=barrel)
+    tops["tonneaux"] = (b4, yt, 0.95, (-0.44, 0.44))
+    # petit coffre de tete devant les tonneaux (comble le vide avant de la galerie)
+    b5 = bag(m, cs, 5, (0.0, GAL_SEAT, 1.40))
+    cl.chest(m, b5, "malle_5", (0.0, GAL_SEAT, 1.40), (1.10, 0.32, 0.30), mat=chest_top, band=band)
     m.info["luggage"] = [0.0, GAL_Y + 0.4, -0.3]
     return tops
 
@@ -158,13 +162,13 @@ def lambrequins(m, cs, opts):
         b = m.bone("tissu_lambrequin_%s" % sd, cs, pivot=(x, ROOF_EY - 0.02, (za + zb) / 2))
         L = zb - za
         # pend sous l'ourlet festonne (visible de profil, couvre le haut des fenetres comme sur les references)
-        m.plane_zy(b, "lambrequin_%s" % sd, za, ROOF_EY - 0.48, zb, ROOF_EY - 0.06, x, "cut_valance",
+        m.plane_zy(b, "lambrequin_%s" % sd, za, ROOF_EY - 0.38, zb, ROOF_EY - 0.06, x, "cut_valance",
                    sub=(0, 0, L * 16 / 64, 1), flip=(s < 0))
     if opts.get("valance_front", True):
         # lambrequin du fronton : sous l'arc avant, entre les lanternes
         z = Z_ROOF1 - 0.05
         b = m.bone("tissu_lambrequin_av", cs, pivot=(0.0, ROOF_EY - 0.02, z))
-        m.plane_xy(b, "lambrequin_av", -0.9, ROOF_EY - 0.4, 0.9, ROOF_EY - 0.02, z, "cut_valance",
+        m.plane_xy(b, "lambrequin_av", -0.9, ROOF_EY - 0.33, 0.9, ROOF_EY - 0.02, z, "cut_valance",
                    sub=(0, 0, 1.8 * 16 / 64, 1))
 
 
