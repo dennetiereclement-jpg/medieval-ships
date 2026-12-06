@@ -206,7 +206,7 @@ class AirshipTest {
 		Route route = new Route("air", "minecraft:overworld");
 		route.air = true;
 		route.mode = Route.Mode.ONCE;
-		Waypoint a = new Waypoint(0, 70, 0, 5, "Capitale");
+		Waypoint a = new Waypoint(0, 70, 0, 5, "Citadelle");
 		Waypoint b = new Waypoint(0, 75, 180, 30, "Ville marchande");
 		b.yaw = 90.0;
 		route.points.add(a);

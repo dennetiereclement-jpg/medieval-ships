@@ -148,6 +148,20 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.42.0 ajoute une **caméra de pilotage** et une **ambiance sonore** à tous les véhicules, et **10 caravanes
+de voyage** pilotables (`medieval-ships-1.42.0.jar`). À la barre de n'importe quel navire (ou sur la banquette d'une
+caravane), la caméra passe derrière et au-dessus du véhicule, à une distance calculée sur sa taille ; **clic gauche
+maintenu** = tour libre à 360° sans changer de cap, retour progressif au relâché, **molette** = zoom, collisions avec le
+décor, sortie qui rend la vue d'origine ; les passagers gardent leur caméra. Chaque navire et chaque caravane joue des sons
+spatialisés selon sa taille, son matériau et sa propulsion (clapotis, craquements, cordages, voiles, machines à vapeur,
+souffles fantômes, sabots, roues…), qui suivent la vitesse, les virages et la mer. Les caravanes (royale, guerrier,
+druide, arcanique, ingénieur, industrielle, ruines, corsaire, archimage, chasseur de dragons) sont des montures
+invoquées par un objet, tirées par un cheval armé (modèle et animations du mod de chevaux installé s'il est présent,
+sinon un cheval de secours), à cinq places (cocher + quatre passagers), avec attelage articulé, accélération et
+freinage progressifs ; commandes `/caravane …` et API `fr.medievalships.api.CaravanApi`. Voir
+[docs/CAMERA_ET_SONS.md](docs/CAMERA_ET_SONS.md), [docs/CARAVANES.md](docs/CARAVANES.md),
+[docs/CARAVANES_CHEVAUX.md](docs/CARAVANES_CHEVAUX.md) et [docs/SONS_VEHICULES.md](docs/SONS_VEHICULES.md).
+
 La version 1.41.0 rend les **engins de siège interactifs** (`medieval-ships-1.41.0.jar`) : le **trébuchet** et la
 **baliste** tirent d'un clic droit (mains libres, mode Aventure compris), se rechargent avec un **boulet** ou une **grande
 flèche** que le joueur prend sur un stock et **porte dans ses bras** (vu de tous, −25 % de vitesse, ni sprint ni attaque ni
@@ -748,7 +762,7 @@ la galère est identique, au millième de bloc, à celle de la version 1.1.1).
 
 ## Installation
 
-Serveur **et** clients : `medieval-ships-1.41.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
+Serveur **et** clients : `medieval-ships-1.42.0.jar` + [Fabric API](https://modrinth.com/mod/fabric-api)
 0.141.6+1.21.11 (ou plus récent pour 1.21.11), Fabric Loader ≥ 0.18, Java 21.
 
 ## Compilation
@@ -791,6 +805,10 @@ pour 1.21.11 sur <https://fabricmc.net/develop>.
 * [Les épaves de navires (1.38.0) : 82 objets, variantes, pose, exploration, commandes, réglages, limites](docs/EPAVES.md)
 * [Les décorations « Champ de bataille » (1.39.0, 1.40.0) : 195 objets en deux séries (60 dont 27 en six couleurs), pose, commandes, animations déclenchées des engins de siège, effets, réglages, limites](docs/BATAILLE.md)
 * [Les engins de siège interactifs (1.41.0) : tir, rechargement, munitions portées, stocks, visée, mode combat, événements de bataille, API](docs/SIEGE.md)
+* [La caméra de pilotage et les sons des véhicules (1.42.0) : commandes, réglages, distances par navire, profils sonores](docs/CAMERA_ET_SONS.md)
+* [Les caravanes de voyage (1.42.0) : invocation, pilotage, passagers, commandes, API, réglages](docs/CARAVANES.md)
+* [Les chevaux et armures des caravanes (1.42.0) : cheval externe ou de secours, robes, contrat des armures](docs/CARAVANES_CHEVAUX.md)
+* [Les sons des véhicules (1.42.0) : événements, profils, synthèse](docs/SONS_VEHICULES.md)
 
 ## Configuration
 

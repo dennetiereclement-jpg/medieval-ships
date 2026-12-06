@@ -202,7 +202,7 @@ le quai du port aérien) avant `addpoint` / `addstop`.
 
 | Commande | Effet |
 |---|---|
-| `/ship route create <nom> air` ou `/ship route create <nom> <mode> air` | Crée un itinéraire aérien. Ex. `/ship route create capitale_ville loop air` |
+| `/ship route create <nom> air` ou `/ship route create <nom> <mode> air` | Crée un itinéraire aérien. Ex. `/ship route create citadelle_ville loop air` |
 | `/ship route addpoint <nom>` / `addstop <nom> [secondes] [nom]` | Comme sur l'eau, mais la **hauteur** compte ; une escale retient aussi votre **orientation** : le dirigeable s'y tourne pendant l'attente. |
 | `/ship route edit <nom> <n°> yaw <degrés>` ou `yaw here` | Cap à prendre pendant l'escale n°. |
 | `/ship route edit <nom> <n°> speed <blocs/s>` | Vitesse sur le tronçon qui mène au point n°. |
@@ -219,19 +219,19 @@ monter assez) ; il **anticipe les virages**, **ralentit** à l'approche d'une es
 le cap de l'escale, puis repart. Il ne traverse jamais rien : s'il n'y a pas de passage sûr
 (relief plus haut que le plafond `maxAltitude`), il s'arrête et prévient les administrateurs.
 
-Exemple (Capitale → Tour de surveillance → Ville marchande → retour) :
+Exemple (Citadelle → Tour de surveillance → Ville marchande → retour) :
 
 ```
-/ship route create aerien_capitale loop air
-# sur le quai du port aérien de la Capitale, tourné vers le large :
-/ship route addstop aerien_capitale 120 Port aérien de la Capitale
+/ship route create aerien_citadelle loop air
+# sur le quai du port aérien de la Citadelle, tourné vers le large :
+/ship route addstop aerien_citadelle 120 Port aérien de la Citadelle
 # en vol au-dessus de la tour, à la hauteur voulue :
-/ship route addpoint aerien_capitale
+/ship route addpoint aerien_citadelle
 # sur la plate-forme de la ville marchande :
-/ship route addstop aerien_capitale 120 Ville marchande
-/ship route edit aerien_capitale 2 speed 6
+/ship route addstop aerien_citadelle 120 Ville marchande
+/ship route edit aerien_citadelle 2 speed 6
 # près du dirigeable :
-/ship route assign aerien_capitale
+/ship route assign aerien_citadelle
 ```
 
 ## Scénarios de quêtes / PNJ

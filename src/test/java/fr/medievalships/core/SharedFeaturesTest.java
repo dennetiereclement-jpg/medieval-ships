@@ -317,7 +317,7 @@ class SharedFeaturesTest {
 		String name = GotoRoutes.routeName("1a2b3c4d-5e6f-7081-92a3-b4c5d6e7f809");
 		assertEquals("goto-1a2b3c4d", name);
 		assertTrue(GotoRoutes.isGoto(name));
-		assertFalse(GotoRoutes.isGoto("ferry_capitale"));
+		assertFalse(GotoRoutes.isGoto("ferry_citadelle"));
 		assertFalse(GotoRoutes.isGoto(null));
 		Route r = GotoRoutes.build(name, "minecraft:overworld", true, "Port", 100.04, 80.0, -300.06);
 		assertEquals(Route.Mode.ONCE, r.mode);
@@ -335,18 +335,18 @@ class SharedFeaturesTest {
 	@Test
 	void whoMayGiveADestination() {
 		// admins always may
-		assertEquals(null, GotoRoutes.vesselRefusal(true, true, "ferry_capitale", true));
+		assertEquals(null, GotoRoutes.vesselRefusal(true, true, "ferry_citadelle", true));
 		// a free vessel, or one already on a destination (the player redirects it)
 		assertEquals(null, GotoRoutes.vesselRefusal(false, false, null, false));
 		assertEquals(null, GotoRoutes.vesselRefusal(false, true, "goto-1a2b3c4d", false));
 		assertEquals(null, GotoRoutes.vesselRefusal(false, false, "goto-1a2b3c4d", false), "a paused destination");
 		// a ferry: running, paused (its assignment would be lost), or an admin's autopilot without a route
-		assertEquals(GotoRoutes.Refusal.FERRY, GotoRoutes.vesselRefusal(false, true, "ferry_capitale", false));
-		assertEquals(GotoRoutes.Refusal.PAUSED_FERRY, GotoRoutes.vesselRefusal(false, false, "ferry_capitale", false));
+		assertEquals(GotoRoutes.Refusal.FERRY, GotoRoutes.vesselRefusal(false, true, "ferry_citadelle", false));
+		assertEquals(GotoRoutes.Refusal.PAUSED_FERRY, GotoRoutes.vesselRefusal(false, false, "ferry_citadelle", false));
 		assertEquals(GotoRoutes.Refusal.FERRY, GotoRoutes.vesselRefusal(false, true, null, false));
 		// someone else at the helm
 		assertEquals(GotoRoutes.Refusal.HELM_TAKEN, GotoRoutes.vesselRefusal(false, false, null, true));
-		assertEquals(GotoRoutes.Refusal.FERRY, GotoRoutes.vesselRefusal(false, true, "ferry_capitale", true), "the ferry first");
+		assertEquals(GotoRoutes.Refusal.FERRY, GotoRoutes.vesselRefusal(false, true, "ferry_citadelle", true), "the ferry first");
 		// the destination itself
 		assertEquals(null, GotoRoutes.destinationRefusal(false, 999, 1000, false));
 		assertEquals(GotoRoutes.Refusal.TOO_FAR, GotoRoutes.destinationRefusal(false, 1001, 1000, false));
