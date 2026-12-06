@@ -1,5 +1,9 @@
 package fr.medievalships.test;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -9,11 +13,14 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+
+import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
@@ -36,21 +43,32 @@ import fr.medievalships.caravan.CaravanData;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.caravan.CaravanManager;
 import fr.medievalships.caravan.Caravans;
+import fr.medievalships.client.caravan.CaravanGearHud;
+import fr.medievalships.client.caravan.CaravanSoundsOnce;
+import fr.medievalships.client.render.CaravanAnim;
+import fr.medievalships.client.render.CaravanAttachments;
 import fr.medievalships.client.render.CaravanModels;
+import fr.medievalships.client.render.CaravanRenderer;
 import fr.medievalships.core.ShipPose;
+import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanMotion;
 import fr.medievalships.core.caravan.CaravanSpec;
 import fr.medievalships.core.caravan.CaravanType;
+import fr.medievalships.data.ConfigManager;
 
 /**
  * In-game checks of the travelling caravans (1.42.0), scenario {@code caravanes}, solo and dedicated server, on a stone
  * platform at x {@value #X}: the client's models (whatever the other teams' files present: provisional ones otherwise);
  * {@code /caravane test} (the ten in a row, settled, drawn by the client) and {@code /caravane renvoyer}; the summoning item
  * by the real right click (not spent); boarding by the real right click (the driver's bench), a passenger inside; Shift
- * to step down; driving with the real keys on flat ground (forward, a turn to the left, braking) and up a hill path; stopped
- * by a wall (nothing broken, the horse outside it); dismissal with passengers aboard (put beside, nothing left, nothing
- * dropped); a new summoning replacing the old; Shift + right click with the item; invulnerability and {@code /kill}; the
- * owner's disconnection (simulated through the server's hook); the API's list. Called from {@link ShipClientGameTest}.
+ * to step down; driving with the real keys on flat ground by steps (taps up to the medium step, the driver's words in their
+ * bubble, the horse's reaction, the sounds of the change, the horseshoes on the HUD, the hooves' steps, a turn to the left,
+ * taps down to a stop, Back held to back up, the setting {@code maintenir}) and up a hill path (three taps: straight to the
+ * gallop); stopped by a wall (nothing broken, the horse outside it); dismissal with passengers aboard (put beside, nothing
+ * left, nothing dropped); a new summoning replacing the old; Shift + right click with the item; invulnerability and
+ * {@code /kill}; the owner's disconnection (simulated through the server's hook); the API's list; the attachments drawn from
+ * the registries (the gametest's descriptor: a vanilla lantern, a missing mod's piece and its fallback, a piece with neither)
+ * and a lantern at night. Called from {@link ShipClientGameTest}.
  */
 public final class CaravanGameTest {
 	/** Away from every other scenario (the war tents are at 19000 to 19200). */
@@ -189,6 +207,62 @@ public final class CaravanGameTest {
 
 	private static String f(double v) {
 		return String.format(Locale.ROOT, "%.2f", v);
+	}
+
+	/** The player's caravan's step on the server ({@link CaravanGears}), -9 when he has none. */
+	private static int gear(TestServerContext server) {
+		return server.computeOnServer(srv -> {
+			CaravanEntity c = active(srv);
+			return c == null ? -9 : c.gear();
+		});
+	}
+
+	/** The reaction to the last change of step of the player's caravan, on the server. */
+	private static String reaction(TestServerContext server) {
+		return server.computeOnServer(srv -> {
+			CaravanEntity c = active(srv);
+			return c == null ? "-" : c.reaction().name();
+		});
+	}
+
+	/** {step, reactions seen, the horse's last reaction ("-" none)} of the caravan the player rides, as the client sees it. */
+	private static Object[] clientGear(ClientGameTestContext context) {
+		return context.computeOnClient((MinecraftClient c) -> {
+			if (c.player != null && c.player.getVehicle() instanceof CaravanEntity ce) {
+				String last = ce.renderData instanceof CaravanAnim a && a.lastReaction != null ? a.lastReaction : "-";
+				return new Object[] {ce.gear(), ce.reactionSerial(), last};
+			}
+			return new Object[] {-9, 0, "-"};
+		});
+	}
+
+	/** Taps on Forward (the real key, pressed one tick then released), {@code gap} ticks apart. */
+	private static void tapForward(ClientGameTestContext context, int taps, int gap) {
+		for (int i = 0; i < taps; i++) {
+			context.getInput().pressKey(o -> o.forwardKey);
+			context.waitTicks(gap);
+		}
+	}
+
+	private static void tapBack(ClientGameTestContext context, int taps, int gap) {
+		for (int i = 0; i < taps; i++) {
+			context.getInput().pressKey(o -> o.backKey);
+			context.waitTicks(gap);
+		}
+	}
+
+	/** The gametest's own attachments (its resources' descriptor), and what reading them said. */
+	private static List<CaravanSpec.Attachment> testPieces(List<String> warnings) {
+		try (InputStream in = CaravanGameTest.class.getResourceAsStream("/medievalships_test/caravane_pieces_test.json")) {
+			if (in == null) {
+				warnings.add("descripteur absent");
+				return List.of();
+			}
+			return CaravanSpec.attachments(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject(), warnings);
+		} catch (IOException | RuntimeException e) {
+			warnings.add(String.valueOf(e));
+			return List.of();
+		}
 	}
 
 	// ------------------------------------------------------------------ the scenario
@@ -348,17 +422,51 @@ public final class CaravanGameTest {
 		s = state(server);
 		check.accept(s[8] == CaravanSpec.DRIVER, "caravanes: clicked again, back on the bench (seat " + (int) s[8] + ")");
 
-		// ---- driving on flat ground with the real keys: forward, a turn to the left, braking
+		// ---- driving on flat ground with the real keys, by steps: a tap goes up a step, the team keeps its pace alone
 		double[] s0 = state(server);
-		context.getInput().holdKey(o -> o.forwardKey);
-		context.waitTicks(80);
+		int g0 = gear(server);
+		Object[] cg0 = clientGear(context);
+		int[] before = context.computeOnClient((MinecraftClient c) -> new int[] {CaravanAnim.stepsPlayed, CaravanRenderer.bubblesDrawn,
+				CaravanGearHud.framesDrawn, CaravanAnim.reactionSounds});
+		check.accept(g0 == CaravanGears.STOP, "caravanes: at a standstill when boarded (step " + g0 + ")");
+		tapForward(context, 1, 6);
+		int g1 = gear(server);
+		Object[] cg1 = clientGear(context);
+		check.accept(g1 == CaravanGears.SLOW, "caravanes: a tap on Forward goes up to the slow step (step " + g1 + ", " + reaction(server) + ")");
+		check.accept(Integer.valueOf(CaravanGears.SLOW).equals(cg1[0]) && (Integer) cg1[1] > (Integer) cg0[1],
+				"caravanes: the client sees the change of step (step " + cg1[0] + ", changes seen " + cg0[1] + " -> " + cg1[1] + ")");
+		tapForward(context, 1, 2);
+		int g2 = gear(server);
+		check.accept(g2 == CaravanGears.MEDIUM, "caravanes: a second tap goes up to the medium step (step " + g2 + ")");
+		// the driver's words over his head, the horse's answer, the sounds of the change
+		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_BACK));
+		context.waitTicks(4);
+		shot.accept("caravanes_6_bulle");
+		Object[] talk = context.computeOnClient((MinecraftClient c) -> new Object[] {CaravanRenderer.bubblesDrawn, String.valueOf(CaravanRenderer.lastBubble),
+				String.join(" ", CaravanSoundsOnce.RECENT), CaravanSoundsOnce.missing, CaravanAnim.reactionSounds});
+		Object[] cg2 = clientGear(context);
+		log.accept("caravanes: sounds heard: " + talk[2] + " (missing events " + talk[3] + ")");
+		check.accept((Integer) talk[0] > before[1] && ((String) talk[1]).startsWith("medievalships.caravane.cocher.vers2"),
+				"caravanes: the driver's words in a bubble over his head (" + talk[1] + ")");
+		check.accept(!"-".equals(cg2[2]), "caravanes: the horse reacts to the change of step (" + cg2[2] + ")");
+		check.accept((Integer) talk[4] >= before[3] + 2 && ((String) talk[2]).contains("vehicle.driver."),
+				"caravanes: the driver's click and reins heard at each change (" + talk[4] + " changes heard)");
+		// the steps' horseshoes on the driver's HUD
+		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
+		context.waitTicks(4);
+		shot.accept("caravanes_7_hud");
+		int[] hud = context.computeOnClient((MinecraftClient c) -> new int[] {CaravanGearHud.framesDrawn, CaravanGearHud.lastShown});
+		check.accept(hud[0] > before[2] && hud[1] == CaravanGears.MEDIUM, "caravanes: the step's horseshoes on the driver's HUD (" + hud[1] + ")");
+		context.waitTicks(66);
 		double[] s1 = state(server);
 		double fx = -Math.sin(Math.toRadians(s0[4])), fz = Math.cos(Math.toRadians(s0[4]));
 		double along = (s1[1] - s0[1]) * fx + (s1[3] - s0[3]) * fz, across = Math.abs((s1[1] - s0[1]) * fz - (s1[3] - s0[3]) * fx);
-		check.accept(along > 6 && across < 1.5, "caravanes: forward under the driver's key (" + f(along) + " blocks ahead, " + f(across) + " aside)");
+		check.accept(along > 6 && across < 1.5, "caravanes: forward at the driver's taps (" + f(along) + " blocks ahead, " + f(across) + " aside)");
 		check.accept(Math.abs(s1[2] - Y) < 0.01, "caravanes: it stays on the flat ground (y " + f(s1[2]) + ")");
-		check.accept(s1[6] > 0.1 && s1[6] <= 0.27, "caravanes: under way at a believable speed (" + f(s1[6]) + " b/t)");
+		check.accept(s1[6] > 0.12 && s1[6] <= 0.2, "caravanes: keeps the medium step without the key held (" + f(s1[6]) + " b/t)");
 		check.accept(s1[11] >= 1 && s1[8] == CaravanSpec.DRIVER, "caravanes: driver and passenger aboard under way");
+		int steps = context.computeOnClient((MinecraftClient c) -> CaravanAnim.stepsPlayed);
+		check.accept(steps > before[0] + 8, "caravanes: each hoof's landing plays its step (" + (steps - before[0]) + " steps)");
 		cr = clientRide(context);
 		double lag = Math.hypot((Double) cr[2] - s1[1], (Double) cr[3] - s1[3]);
 		check.accept(lag < 1.5, "caravanes: the client follows the server's caravan (" + f(lag) + " blocks apart)");
@@ -375,17 +483,52 @@ public final class CaravanGameTest {
 		double[] s2 = state(server);
 		shot.accept("caravanes_3_virage");
 		context.getInput().releaseKey(o -> o.leftKey);
-		context.getInput().releaseKey(o -> o.forwardKey);
 		double turned = ShipPose.wrapDegrees(s2[4] - s1[4]);
 		check.accept(turned < -20, "caravanes: the left key turns it left (" + f(turned) + " degrees)");
 		check.accept(maxArt <= 35.5, "caravanes: the hitch's angle stays within 35 degrees (" + f(maxArt) + ")");
-		context.getInput().holdKey(o -> o.backKey);
-		context.waitTicks(50);
-		context.getInput().releaseKey(o -> o.backKey);
-		context.waitTicks(5);
+		// two taps on Back: down a step, then stopped
+		tapBack(context, 1, 4);
+		int gDown = gear(server);
+		String rDown = reaction(server);
+		tapBack(context, 1, 50);
 		double[] s3 = state(server);
-		check.accept(Math.abs(s3[6]) < 0.08, "caravanes: the back key brakes it (" + f(s3[6]) + " b/t)");
+		int gStop = gear(server);
+		check.accept(gDown == CaravanGears.SLOW && "DOWN".equals(rDown), "caravanes: a tap on Back goes down a step (step " + gDown + ", " + rDown + ")");
+		check.accept(gStop == CaravanGears.STOP && Math.abs(s3[6]) < 0.08, "caravanes: a second tap stops it (step " + gStop + ", " + f(s3[6]) + " b/t)");
 		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
+		// Back held at a standstill backs up as long as it is held
+		context.getInput().holdKey(o -> o.backKey);
+		context.waitTicks(30);
+		int gBack = gear(server);
+		double backing = state(server)[6];
+		context.getInput().releaseKey(o -> o.backKey);
+		context.waitTicks(8);
+		int gReleased = gear(server);
+		check.accept(gBack == CaravanGears.REVERSE && backing < -0.005, "caravanes: Back held at a standstill backs it up (step " + gBack + ", "
+				+ f(backing) + " b/t)");
+		check.accept(gReleased == CaravanGears.STOP, "caravanes: Back released, it stops backing up (step " + gReleased + ")");
+		// the setting "maintenir": the former driving, the key held (the step shown follows the speed)
+		server.computeOnServer(srv -> {
+			ConfigManager.server().caravanes.gearMode = CaravanGears.Mode.MAINTENIR.id;
+			return null;
+		});
+		context.getInput().holdKey(o -> o.forwardKey);
+		context.waitTicks(40);
+		double held = state(server)[6];
+		int gHeld = gear(server);
+		context.getInput().releaseKey(o -> o.forwardKey);
+		context.getInput().holdKey(o -> o.backKey);
+		context.waitTicks(30);
+		context.getInput().releaseKey(o -> o.backKey);
+		context.waitTicks(10);
+		double after = state(server)[6];
+		server.computeOnServer(srv -> {
+			ConfigManager.server().caravanes.gearMode = CaravanGears.Mode.PALIERS.id;
+			return null;
+		});
+		check.accept(held > 0.05 && gHeld >= CaravanGears.SLOW && Math.abs(after) < 0.06, "caravanes: mode \"maintenir\": Forward held drives, Back held brakes ("
+				+ f(held) + " b/t at step " + gHeld + ", then " + f(after) + ")");
+		context.waitTicks(20);
 
 		// ---- dismissed with its driver and passenger aboard: both put beside, nothing left, nothing dropped
 		REASONS.clear();
@@ -415,7 +558,15 @@ public final class CaravanGameTest {
 		context.waitTicks(5);
 		double climb = new CaravanMotion.Params().climbRate;
 		double last = state(server)[2], maxStep = 0;
-		context.getInput().holdKey(o -> o.forwardKey);
+		// three quick taps: straight to the gallop from a standstill, the horse rears a little (there is room above it)
+		String[] fast = context.computeOnClient((MinecraftClient c) -> new String[] {String.valueOf(CaravanAnim.reactionsSeen)});
+		tapForward(context, 3, 2);
+		String rear = reaction(server);
+		int gFast = gear(server);
+		Object[] cgFast = clientGear(context);
+		log.accept("caravanes: straight to the gallop: reaction " + rear + ", the horse played " + cgFast[2] + " (reactions seen before: " + fast[0] + ")");
+		check.accept(gFast == CaravanGears.FAST && ("REAR".equals(rear) || "UP".equals(rear)), "caravanes: three taps up to the fast step (step "
+				+ gFast + ", " + rear + ")");
 		for (int t = 0; t < 200; t++) {
 			context.waitTick();
 			double y = state(server)[2];
@@ -428,14 +579,12 @@ public final class CaravanGameTest {
 				shot.accept("caravanes_4_cote");
 			}
 		}
-		context.getInput().releaseKey(o -> o.forwardKey);
 		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
 		double[] h1 = state(server);
 		check.accept(h1[2] >= Y + 4 - 0.01 && h1[3] > Z + 11, "caravanes: up the hill path onto the top (y " + f(h1[2]) + ", z " + f(h1[3]) + ")");
 		check.accept(maxStep <= climb + 0.02, "caravanes: climbing without a jump (largest rise " + f(maxStep) + " per tick)");
-		context.getInput().holdKey(o -> o.backKey);
+		tapBack(context, 3, 3);
 		context.waitTicks(40);
-		context.getInput().releaseKey(o -> o.backKey);
 
 		// ---- stopped by a wall: a new summoning replaces the old one, the horse stays out of the wall, nothing broken
 		server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d stone", WALL_X - 7, Y, WALL_Z, WALL_X + 7, Y + 3, WALL_Z));
@@ -450,12 +599,12 @@ public final class CaravanGameTest {
 		check.accept(Boolean.TRUE.equals(wall[2]) && Integer.valueOf(1).equals(wall[3]) && REASONS.contains("remplacee"),
 				"caravanes: a new summoning dismisses the previous one (" + wall[2] + ", " + wall[3] + " active, " + REASONS + ")");
 		context.waitTicks(5);
-		context.getInput().holdKey(o -> o.forwardKey);
-		context.waitTicks(150);
+		tapForward(context, 3, 2);
+		context.waitTicks(144);
 		double[] w0 = state(server);
 		context.waitTicks(10);
 		double[] w1 = state(server);
-		context.getInput().releaseKey(o -> o.forwardKey);
+		tapBack(context, 3, 2);
 		boolean intact = server.computeOnServer(srv -> {
 			ServerWorld w = srv.getOverworld();
 			for (int x = WALL_X - 7; x <= WALL_X + 7; x++) {
@@ -542,6 +691,62 @@ public final class CaravanGameTest {
 		});
 		check.accept(Boolean.TRUE.equals(auth[0]) && Boolean.TRUE.equals(auth[1]) && Boolean.TRUE.equals(auth[2]) && Boolean.TRUE.equals(auth[3]),
 				"caravanes: CaravanApi.authorize / revoke keep the owner's list (" + auth[0] + ", " + auth[1] + ", " + auth[2] + ", " + auth[3] + ")");
+
+		// ---- the attachments, drawn from the game's registries (the gametest's descriptor), and a lantern at night
+		Object[] ids = context.computeOnClient((MinecraftClient c) -> {
+			List<String> missing = new ArrayList<>();
+			for (String id : CaravanAttachments.VANILLA_IDS) {
+				if (!CaravanAttachments.exists(id)) {
+					missing.add(id);
+				}
+			}
+			net.minecraft.util.Identifier chain = net.minecraft.util.Identifier.of("minecraft", "chain");
+			return new Object[] {missing, net.minecraft.registry.Registries.BLOCK.containsId(chain), CaravanAttachments.exists("minecraft:chain")};
+		});
+		log.accept("caravanes: minecraft:chain in this game's registry: " + ids[1] + " (followed to minecraft:iron_chain: " + ids[2] + ")");
+		check.accept(((List<?>) ids[0]).isEmpty(), "caravanes: every vanilla piece of the documentation exists by its 1.21.11 id (missing " + ids[0] + ")");
+		check.accept(Boolean.TRUE.equals(ids[2]), "caravanes: the former id minecraft:chain still finds the chain");
+		List<String> warnings = new ArrayList<>();
+		List<CaravanSpec.Attachment> pieces = testPieces(warnings);
+		check.accept(pieces.size() == 5 && warnings.isEmpty(), "caravanes: the gametest's attachments are read (" + pieces.size() + ", " + warnings + ")");
+		boolean farmers = FabricLoader.getInstance().isModLoaded("farmersdelight");
+		int[] drawnBefore = context.computeOnClient((MinecraftClient c) -> {
+			CaravanAttachments.testOverride = pieces;
+			CaravanAttachments.clear();
+			c.options.hudHidden = true;
+			return new int[] {CaravanAttachments.drawn, CaravanAttachments.halos};
+		});
+		server.runCommand("gamemode creative @a");
+		server.runCommand("time set 18000");
+		double[] eye = server.computeOnServer(srv -> {
+			CaravanEntity c = CaravanApi.summon(player(srv), CaravanType.ROYALE, srv.getOverworld(), new Vec3d(X + 0.5, Y, Z + 40.5), 0f);
+			if (c == null) {
+				return null;
+			}
+			ShipPose p = c.pose();
+			double[] e = p.toWorld(4.5, 0, 6.5), t = p.toWorld(1.3, 2.4, 2.9);
+			return new double[] {e[0], c.getY() + 1.62, e[2], t[0], c.getY() + 2.4, t[2]};
+		});
+		check.accept(eye != null, "caravanes: a royal caravan for the attachments");
+		if (eye != null) {
+			JungleGameTest.look(server, eye[0], eye[1], eye[2], eye[3], eye[4], eye[5]);
+		}
+		context.waitTicks(40);
+		shot.accept("caravanes_8_lanterne_nuit");
+		Object[] att = context.computeOnClient((MinecraftClient c) -> new Object[] {CaravanAttachments.resolvedCount, CaravanAttachments.fallbackCount,
+				CaravanAttachments.noneCount, CaravanAttachments.drawn, CaravanAttachments.halos});
+		int wantMod = 2 + (farmers ? 1 : 0), wantFallback = farmers ? 1 : 2;
+		check.accept(Integer.valueOf(wantMod).equals(att[0]) && Integer.valueOf(wantFallback).equals(att[1]) && Integer.valueOf(1).equals(att[2]),
+				"caravanes: attachments as this game has them: " + att[0] + " themselves, " + att[1] + " by their fallback, " + att[2]
+						+ " not at all (Farmer's Delight " + (farmers ? "present" : "absent") + ")");
+		check.accept((Integer) att[3] > drawnBefore[0] && (Integer) att[4] > drawnBefore[1], "caravanes: the attachments and their lights' halos are drawn ("
+				+ ((Integer) att[3] - drawnBefore[0]) + " pieces, " + ((Integer) att[4] - drawnBefore[1]) + " halos)");
+		context.runOnClient((MinecraftClient c) -> {
+			CaravanAttachments.testOverride = null;
+			CaravanAttachments.clear();
+			c.options.hudHidden = false;
+		});
+		server.runCommand("time set 6000");
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

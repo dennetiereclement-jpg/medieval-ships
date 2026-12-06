@@ -12,13 +12,24 @@ import net.minecraft.entity.LivingEntity;
 
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.client.caravan.CaravanDriverState;
+import fr.medievalships.core.caravan.CaravanDriverGesture;
 
-/** 1.42.0: marks the driver of a caravan in his render state (his arms then hold the reins, {@link CaravanDriverArmsMixin}). */
+/**
+ * 1.42.0: marks the driver of a caravan in his render state (his arms then hold the reins, {@link CaravanDriverArmsMixin}),
+ * with his gesture at the last change of step (synced: every player near by sees it).
+ */
 @Mixin(BipedEntityRenderer.class)
 abstract class CaravanDriverPoseMixin {
 	@Inject(method = "updateBipedRenderState", at = @At("TAIL"))
 	private static void medievalships$caravanDriver(LivingEntity entity, BipedEntityRenderState state, float tickProgress, ItemModelManager itemModelResolver,
 			CallbackInfo ci) {
-		((CaravanDriverState) state).medievalships$setHoldsReins(entity.getVehicle() instanceof CaravanEntity c && c.isDriver(entity));
+		CaravanDriverState s = (CaravanDriverState) state;
+		if (entity.getVehicle() instanceof CaravanEntity c && c.isDriver(entity)) {
+			s.medievalships$setHoldsReins(true);
+			s.medievalships$setGesture(CaravanDriverGesture.at(c.reaction(), c.reactionAge(tickProgress) / 20.0, c.gear()));
+		} else {
+			s.medievalships$setHoldsReins(false);
+			s.medievalships$setGesture(CaravanDriverGesture.Pose.REST);
+		}
 	}
 }

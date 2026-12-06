@@ -441,9 +441,14 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		if (driven) {
 			PlayerInput in = ((ServerPlayerEntity) driver).getPlayerInput();
 			int steer = (in.right() ? 1 : 0) - (in.left() ? 1 : 0);
+			boolean forwardPress = false, backPress = false;
+			if (driver instanceof CaravanInputLatch latch) {
+				forwardPress = latch.medievalships$takeForwardPress();
+				backPress = latch.medievalships$takeBackPress();
+			}
 			if (mode == CaravanGears.Mode.PALIERS) {
 				// a press goes up or down a step; the team keeps its pace without the key held
-				gears.tick(in.forward(), in.backward(), m.speed);
+				gears.tick(in.forward(), in.backward(), forwardPress, backPress, m.speed);
 				input = CaravanMotion.Input.toward(cs.stepSpeed(gears.gear()), steer);
 			} else {
 				int throttle = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
@@ -699,6 +704,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		super.addPassenger(passenger);
 		if (getEntityWorld().isClient()) {
 			return;
+		}
+		if (passenger instanceof CaravanInputLatch latch) {
+			// the presses made on foot before boarding do not set off the team
+			latch.medievalships$takeForwardPress();
+			latch.medievalships$takeBackPress();
 		}
 		int seat = pendingSeat;
 		if (seat < 0 || seatEntity[seat] >= 0) {

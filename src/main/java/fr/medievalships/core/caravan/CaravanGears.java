@@ -86,12 +86,16 @@ public final class CaravanGears {
 	/**
 	 * One tick of the driver's real keys (mode {@link Mode#PALIERS}).
 	 *
-	 * @param forward the Forward key is down
-	 * @param back    the Back key is down
-	 * @param speed   the team's signed speed now (blocks per tick)
+	 * @param forward        the Forward key is down
+	 * @param back           the Back key is down
+	 * @param forwardPressed Forward was pressed since the last tick (a press latched between two ticks: a quick tap whose
+	 *                       release came in the same tick of the server is not lost)
+	 * @param backPressed    the same for Back
+	 * @param speed          the team's signed speed now (blocks per tick)
 	 */
-	public void tick(boolean forward, boolean back, double speed) {
-		boolean forwardPress = forward && !lastForward, backPress = back && !lastBack;
+	public void tick(boolean forward, boolean back, boolean forwardPressed, boolean backPressed, double speed) {
+		// a press: seen held now and not before, or latched between two ticks (pressed and released in between)
+		boolean forwardPress = forwardPressed || forward && !lastForward, backPress = backPressed || back && !lastBack;
 		lastForward = forward;
 		lastBack = back;
 		int g = gear;
@@ -156,9 +160,12 @@ public final class CaravanGears {
 		set(g);
 	}
 
-	/** No driver: the team stops (step 0). */
+	/**
+	 * No driver: the team stops (step 0). A key still held when a driver takes the reins counts once released and pressed
+	 * again (walking up to the caravan with Forward down does not set it off).
+	 */
 	public void reset() {
-		lastForward = lastBack = false;
+		lastForward = lastBack = true;
 		backFromStop = false;
 		backHeld = 0;
 		set(STOP);
@@ -215,6 +222,26 @@ public final class CaravanGears {
 			case REVERSE -> "recul";
 			default -> "";
 		};
+	}
+
+	/** How many phrases a group has in the language files (keys {@code .1} to {@code .n}), 0 for none. */
+	public static int phraseCount(String group) {
+		return switch (group) {
+			case "vers1", "vers3" -> 4;
+			case "vers2", "ralentir", "arret" -> 3;
+			case "recul" -> 2;
+			default -> 0;
+		};
+	}
+
+	/**
+	 * The lang key of the driver's words for a change of step, picked among its group's phrases the same way on every
+	 * client (from the caravan, the tick of the change and the new step), or null when he says nothing.
+	 */
+	public static String phrase(Reaction r, int to, int entityId, long changeTick) {
+		String group = phraseGroup(r, to);
+		int count = phraseCount(group);
+		return count == 0 ? null : phraseKey(group, 1 + phraseIndex(entityId, changeTick, to, count));
 	}
 
 	/** The lang key of the {@code n}-th phrase (1-based) of a group. */

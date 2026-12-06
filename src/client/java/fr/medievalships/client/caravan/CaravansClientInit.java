@@ -1,7 +1,11 @@
 package fr.medievalships.client.caravan;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
 
 import net.minecraft.resource.ResourceType;
@@ -10,14 +14,18 @@ import net.minecraft.resource.SynchronousResourceReloader;
 import fr.medievalships.MedievalShips;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.caravan.Caravans;
+import fr.medievalships.client.render.CaravanAnim;
+import fr.medievalships.client.render.CaravanAttachments;
 import fr.medievalships.client.render.CaravanModels;
 import fr.medievalships.client.render.CaravanRenderer;
 import fr.medievalships.core.caravan.CaravanType;
 
 /**
  * The client side of the travelling caravans (1.42.0), its own entry point ({@code fabric.mod.json}): the renderer of the ten
- * caravans (body, horse, armour, reins), their models read at each resource reload ({@link CaravanModels}), the themed
- * particles ({@link CaravanEffects}). The driver's pose holding the reins comes from the caravans' client mixins.
+ * caravans (body, horse, armour, reins, attachments, the driver's words), their models read at each resource reload
+ * ({@link CaravanModels}, the attachments resolved again), each caravan's client tick (its themed particles
+ * {@link CaravanEffects}, its sounds and dust {@link CaravanAnim}), the steps' horseshoes on the driver's HUD
+ * ({@link CaravanGearHud}). The driver's pose holding the reins comes from the caravans' client mixins.
  */
 public final class CaravansClientInit implements ClientModInitializer {
 	@Override
@@ -25,8 +33,19 @@ public final class CaravansClientInit implements ClientModInitializer {
 		for (CaravanType t : CaravanType.ALL) {
 			EntityRendererRegistry.register(Caravans.entityType(t), CaravanRenderer::new);
 		}
-		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("caravan_models"),
-				(SynchronousResourceReloader) CaravanModels::reload);
-		CaravanEntity.clientTicker = CaravanEffects::tick;
+		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("caravan_models"), (SynchronousResourceReloader) manager -> {
+			CaravanModels.reload(manager);
+			CaravanAttachments.clear();
+		});
+		CaravanEntity.clientTicker = c -> {
+			CaravanEffects.tick(c);
+			CaravanAnim.tick(c);
+		};
+		ClientTickEvents.END_CLIENT_TICK.register(client -> CaravanSoundsOnce.tick());
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			CaravanSoundsOnce.clear();
+			CaravanAttachments.clear();
+		});
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MedievalShips.id("caravan_gears"), CaravanGearHud::render);
 	}
 }
