@@ -15,11 +15,13 @@ import java.util.function.ToDoubleFunction;
  * <p>The moving gaits share one phase (the fraction of the stride done), so that a cross-fade from the walk to the trot
  * keeps the legs together. Animations the horse model lacks are skipped (their weight goes to the nearest gait it has).
  *
- * <p>The driver's changes of step (1.42.0, {@link #react}): a reaction mixed into the gait, the head and the neck only
- * ({@link #MIX_NECK}): {@code HeadToss} or {@code SpeedUp} speeding up, {@code SlowDown} slowing down or backing up,
- * {@code HeadShake} at a stop; a short {@code Rear} at 30 % of its amplitude on the whole body ({@link #MIX_BLEND}) when it
+ * <p>The driver's changes of step (1.42.0, {@link #react}): a reaction mixed into the gait by weight (gait x (1 - w) +
+ * reaction x w, w fading in and out), on the neck, the head, the ears and the tail only ({@link #MIX_NECK}: in harness, the
+ * reactions' body and legs are never taken): {@code HeadToss} or {@code SpeedUp} speeding up, {@code SlowDown} slowing
+ * down or backing up (at most 0.6 at the gallop), {@code HeadShake} at a stop; a short {@code Rear} at 30 % at most when it
  * sets off at a gallop from a standstill. A model without those animations gets a head raised ({@link #RAISE}) or tossed
- * ({@link #TOSS}), drawn by {@code HorseRig} itself. A long wait at rest brings {@code Pawning} now and then.
+ * ({@link #TOSS}), drawn by {@code HorseRig} itself. A long wait at rest brings {@code Pawning} now and then, on the neck,
+ * the head and the left foreleg ({@link #MIX_PAW}: the horse stands, its gait is the idle).
  */
 public final class HorseGait {
 	public static final String IDLE = "StandIdle", WALK = "Walk", TROT = "Trot", CANTER = "Canter", GALLOP = "Gallop",
@@ -87,10 +89,13 @@ public final class HorseGait {
 	public static final String RAISE = "~raise", TOSS = "~toss";
 	/**
 	 * How a layer is mixed: {@link #MIX_ADD} added (the gaits, cross-faded, their weights summing to 1); {@link #MIX_NECK}
-	 * replaces, by its weight, what the layers before gave to the bones of the neck and the head it moves (a reaction mixed
-	 * into the gait); {@link #MIX_BLEND} the same for every bone it moves (an idle extra, the short rear).
+	 * replaces, by its weight, what the layers before gave to the bones of the neck, the head, the ears and the tail it moves
+	 * (a reaction or an idle extra mixed into the gait); {@link #MIX_BLEND} the same for every bone it moves; {@link #MIX_PAW}
+	 * the neck's bones and the left foreleg's (pawing the ground at rest).
 	 */
-	public static final int MIX_ADD = 0, MIX_NECK = 1, MIX_BLEND = 2;
+	public static final int MIX_ADD = 0, MIX_NECK = 1, MIX_BLEND = 2, MIX_PAW = 3;
+	/** The largest weight of a short rear, and of {@code SlowDown} at a full gallop (the neck's plates touch the shoulders beyond). */
+	public static final double REAR_PEAK = 0.3, SLOW_DOWN_GALLOP_PEAK = 0.6;
 
 	/** An animation to apply this frame: name, time (seconds), weight, how it is mixed. */
 	public record Layer(String animation, float time, float weight, int mix) {
@@ -293,7 +298,7 @@ public final class HorseGait {
 			if (w > 0.01) {
 				// mixed into the idle: the extras move the head, the tail or a leg, the idle keeps the rest breathing
 				double t = extra.equals(PAWING) ? extraTime % length(PAWING) : extraTime;
-				layers.add(new Layer(extra, (float) t, (float) w, MIX_BLEND));
+				layers.add(new Layer(extra, (float) t, (float) w, extra.equals(PAWING) ? MIX_PAW : MIX_NECK));
 			}
 		}
 		if (reaction != null) {
@@ -331,11 +336,10 @@ public final class HorseGait {
 		switch (r == null ? CaravanGears.Reaction.NONE : r) {
 			case REAR -> {
 				if (has(REAR)) {
-					// a short rear: played faster, at 30 % of its amplitude, the whole body
+					// a short rear: played faster, at 30 % at most, the neck and the head only (in harness)
 					anim = REAR;
-					mix = MIX_BLEND;
 					rate = 1.5;
-					peak = 0.3;
+					peak = REAR_PEAK;
 					length = Math.min(1.7, length(REAR) / rate);
 				} else {
 					return react(CaravanGears.Reaction.UP, gear);
@@ -357,6 +361,9 @@ public final class HorseGait {
 				if (has(SLOW_DOWN)) {
 					anim = SLOW_DOWN;
 					length = Math.min(1.3, length(SLOW_DOWN));
+					// at the gallop, held lower: the neck's plates would touch the shoulders
+					double galloping = Math.min(1, weight(GALLOP) + weight(CANTER));
+					peak = 1 - (1 - SLOW_DOWN_GALLOP_PEAK) * galloping;
 				} else {
 					anim = RAISE;
 					length = 1.0;

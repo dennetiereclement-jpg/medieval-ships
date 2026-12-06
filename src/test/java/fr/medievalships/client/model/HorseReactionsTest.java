@@ -159,7 +159,7 @@ class HorseReactionsTest {
 		full.update(0, 0, 0.2);
 		full.update(0, 0, 0.2);
 		HorseGait.Layer rear = full.layers().get(full.layers().size() - 1);
-		assertEquals(HorseGait.MIX_BLEND, rear.mix());
+		assertEquals(HorseGait.MIX_NECK, rear.mix(), "the rear in harness: the neck and the head only");
 		assertTrue(rear.weight() <= 0.3 + 1e-6 && rear.weight() > 0.2, "a short rear at 30 %: " + rear.weight());
 		assertEquals(0.6, rear.time(), 1e-4, "played faster");
 		assertNull(full.react(CaravanGears.Reaction.NONE, CaravanGears.STOP));
@@ -208,5 +208,76 @@ class HorseReactionsTest {
 		assertTrue(pawed, "two minutes at rest: it paws the ground");
 		assertTrue(!early, "never before a long wait");
 		assertNotEquals(0, g.restTime());
+	}
+
+	@Test
+	void inHarnessTheReactionsTakeTheNeckTheHeadAndTheTailOnly() {
+		BbModel h = modsHorse();
+		HorseRig rig = new HorseRig(h, 1.0, false);
+		boolean[] neck = rig.neckMask(), paw = rig.pawMask();
+		for (String n : List.of("Neck", "NeckJoint1", "MainNeck1", "Head", "Skull", "Ears", "Tail", "Bone11")) {
+			assertTrue(neck[h.bonesByName.get(n).index], n + " in the reactions' mask");
+		}
+		for (String n : List.of("Main", "Body", "FrontLeft", "FrontRight", "HoofFrontLeft", "BackLeft", "Bone4")) {
+			assertTrue(!neck[h.bonesByName.get(n).index], n + " never taken from a reaction");
+		}
+		for (String n : List.of("FrontLeft", "FrontLeftLeg", "FrontLeftShin", "HoofFrontLeft", "Skull")) {
+			assertTrue(paw[h.bonesByName.get(n).index], n + " pawing");
+		}
+		assertTrue(!paw[h.bonesByName.get("FrontRight").index] && !paw[h.bonesByName.get("Body").index], "pawing: the left foreleg only");
+		// every reaction of the fallback horse, at its strongest: nothing but the mask moves (the body, the legs keep the gait)
+		HorseGait.Speeds speeds = speeds(rig);
+		for (CaravanGears.Reaction r : List.of(CaravanGears.Reaction.UP, CaravanGears.Reaction.REAR, CaravanGears.Reaction.DOWN,
+				CaravanGears.Reaction.STOP)) {
+			HorseGait gait = new HorseGait(speeds, n -> h.animations.containsKey(n) ? h.animations.get(n).length : 0, 3L);
+			double v = r == CaravanGears.Reaction.STOP ? 0 : 0.12;
+			for (int i = 0; i < 120; i++) {
+				gait.update(v, 0, 1 / 60.0);
+			}
+			String anim = gait.react(r, r == CaravanGears.Reaction.UP ? CaravanGears.MEDIUM : r == CaravanGears.Reaction.REAR ? CaravanGears.FAST
+					: r == CaravanGears.Reaction.DOWN ? CaravanGears.SLOW : CaravanGears.STOP);
+			assertNotNull(anim, r.name());
+			double peak = 0;
+			for (int i = 0; i < 150; i++) {
+				gait.update(v, 0, 1 / 60.0);
+				List<HorseGait.Layer> layers = List.copyOf(gait.layers());
+				HorseGait.Layer last = layers.get(layers.size() - 1);
+				if (!anim.equals(last.animation())) {
+					continue;
+				}
+				assertEquals(HorseGait.MIX_NECK, last.mix(), anim);
+				peak = Math.max(peak, last.weight());
+				BbModel.Pose with = h.newPose(), without = h.newPose();
+				rig.pose(with, layers);
+				rig.pose(without, layers.subList(0, layers.size() - 1));
+				for (BbModel.Bone b : h.bones) {
+					for (int a = 0; a < 3; a++) {
+						if (Math.abs(with.rot[b.index][a] - without.rot[b.index][a]) > 1e-4) {
+							assertTrue(neck[b.index], anim + " moves " + b.name);
+						}
+					}
+				}
+			}
+			assertTrue(peak > 0.2, anim + " played (" + peak + ")");
+			if (r == CaravanGears.Reaction.REAR) {
+				assertTrue(peak <= HorseGait.REAR_PEAK + 1e-6, "the rear at 30 % at most: " + peak);
+			}
+		}
+		// SlowDown at a full gallop: held at 0.6 at most
+		HorseGait gallop = new HorseGait(speeds, n -> h.animations.containsKey(n) ? h.animations.get(n).length : 0, 4L);
+		for (int i = 0; i < 300; i++) {
+			gallop.update(0.4, 0, 1 / 60.0);
+		}
+		assertEquals("SlowDown", gallop.react(CaravanGears.Reaction.DOWN, CaravanGears.MEDIUM));
+		double top = 0;
+		for (int i = 0; i < 90; i++) {
+			gallop.update(0.4, 0, 1 / 60.0);
+			for (HorseGait.Layer l : gallop.layers()) {
+				if (l.animation().equals("SlowDown")) {
+					top = Math.max(top, l.weight());
+				}
+			}
+		}
+		assertTrue(top > 0.3 && top <= HorseGait.SLOW_DOWN_GALLOP_PEAK + 0.02, "SlowDown at the gallop: " + top);
 	}
 }

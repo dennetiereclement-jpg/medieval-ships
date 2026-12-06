@@ -29,9 +29,10 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
 - **Monter** : clic droit sur la caravane (ou sur le cheval). Le propriétaire prend la banquette du conducteur si elle est
   libre ; les autres joueurs autorisés prennent la première place libre à l'intérieur (4 places). Maj = descendre (vanilla).
 - **Conduire** : seul le conducteur (banquette, place 0) dirige, avec ses touches de déplacement configurées (avant /
-  arrière / gauche / droite : AZERTY comme QWERTY). Le cheval mène, la caravane suit à l'attelage (articulation bornée à
-  ±35°, train avant braqué). Accélération et freinage progressifs ; allures pas / trot / petit galop / galop selon la
-  vitesse (0,26 bloc/tick au plus par défaut), recul lent. Monte les marches d'un bloc, les dalles et les pentes
+  arrière / gauche / droite : AZERTY comme QWERTY), **par paliers** (voir « Paliers de vitesse » ci-dessous). Le cheval
+  mène, la caravane suit à l'attelage (articulation bornée à ±35°, train avant braqué). Accélération et freinage
+  progressifs ; allures pas / trot / petit galop / galop selon la vitesse (0,26 bloc/tick au plus par défaut), recul
+  lent. Monte les marches d'un bloc, les dalles et les pentes
   raisonnables ; ne saute pas, ne vole pas, ne casse rien, s'arrête au bord de l'eau profonde et de la lave, et contre les
   murs (la caisse ET le cheval). Sans conducteur, elle freine jusqu'à l'arrêt.
 - **Renvoi** : les passagers sont posés à côté proprement, puis le cheval et la caravane disparaissent ensemble (petit
@@ -44,6 +45,69 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   propriétaire déconnecté = caravane renvoyée (ses passagers descendent d'abord) ; tronçon déchargé, arrêt ou redémarrage du
   serveur = caravane supprimée. L'objet d'invocation la refait apparaître.
 - Une seule caravane par joueur (hors `/caravane test`).
+
+### Paliers de vitesse (1.42.0)
+
+| Palier | Vitesse par défaut | Allure du cheval |
+|---|---|---|
+| 0 arrêt | 0 | à l'arrêt (après une longue attente, il gratte le sol) |
+| 1 lente | `slowSpeed` 0,09 bloc/tick | pas |
+| 2 moyenne | `mediumSpeed` 0,17 | trot |
+| 3 rapide | `maxSpeed` 0,26 | galop |
+| recul | `reverseSpeed` 0,06 | recul lent |
+
+- **Un appui** sur Avancer = palier suivant ; **un appui** sur Reculer = palier précédent. L'attelage garde son allure
+  sans touche enfoncée. À l'arrêt, **maintenir** Reculer (6 ticks) fait reculer tant que la touche est tenue ; la
+  relâcher (ou appuyer sur Avancer) arrête. Gauche / droite dirigent comme avant.
+- Ce sont les vraies touches du joueur : chaque appui est verrouillé côté serveur dès que l'entrée arrive (mixin de
+  `ServerPlayerEntity.setPlayerInput`), même un appui très bref relâché avant le tick suivant. Une touche déjà enfoncée
+  en montant sur la banquette ne compte qu'une fois relâchée.
+- Inertie : la vitesse va progressivement vers celle du palier (accélération et freinage du chariot chargé).
+- Réglage `caravanes.gearMode` : `"paliers"` (défaut) ou `"maintenir"` (l'ancien comportement : Avancer tenu accélère,
+  Reculer tenu freine puis recule ; le palier affiché suit alors la vitesse).
+- **HUD** : trois fers à cheval discrets à droite de la barre d'action (conducteur seulement), allumés un à un du palier
+  lent au rapide ; celui qui vient de s'allumer luit un instant ; une flèche en recul. Masqués avec F1 ou
+  `gearHud: false`.
+- Synchronisé : le palier, l'instant du dernier changement et sa réaction sont envoyés à tous les clients proches, qui
+  voient et entendent la même chose.
+
+### Réactions au changement de palier
+
+- **Cocher** (vu par tous) : en accélérant, il relève les rênes puis les claque sur le dos du cheval (bras qui montent puis
+  descendent, rênes qui ondulent), 0,8 s ; en ralentissant ou à l'arrêt, il tire les rênes vers lui, buste en arrière,
+  0,75 s (plus fort pour l'arrêt) ; en recul, il tire et maintient tant que l'attelage recule. Les bras du joueur et les
+  rênes dessinées suivent le même geste (`CaravanDriverGesture`).
+- **Bulle de parole** au-dessus de sa tête, en texte du monde (style parchemin), visible des joueurs proches pendant 1,6 s
+  (apparition, puis fondu) : une phrase tirée au hasard selon la transition, la même sur tous les clients, dans la langue
+  de chacun (`medievalships.caravane.cocher.<vers1|vers2|vers3|ralentir|arret|recul>.<n>` des fichiers de langue). Le
+  cocher lui-même ne la voit pas en vue à la première personne. `speechBubbles: false` la coupe.
+- **Sons du cocher** (équipe des sons, `docs/SONS_VEHICULES.md`) joués par le code des caravanes, depuis sa bouche :
+  vers le pas, claquement de langue ou bisou puis claquement des rênes ; vers le trot, rênes (parfois un claquement) ;
+  vers le galop, rênes et sifflement ; ralentir, « hooo » ; arrêt, « hooo » et ébrouement ; recul, « hooo » ou claquement.
+  Le claquement de langue, court et discret, est joué plus fort (×1,6).
+- **Cheval** : réaction de l'encolure, de la tête, des oreilles et de la queue seulement, mêlée à l'allure par poids
+  (allure × (1 − w) + réaction × w, w qui monte puis redescend en fondu) ; en attelage, jamais le corps ni les membres de
+  l'animation de réaction : accélérer → `HeadToss` (vers le pas) ou `SpeedUp` ; de l'arrêt au galop → petit cabrage
+  `Rear` à 30 % au plus, joué plus vite, si la place au-dessus de lui le permet (sinon comme une accélération) ;
+  ralentir → `SlowDown` (poids 0,6 au plus au galop) ; arrêt → `HeadShake` ; attente prolongée à l'arrêt (8 s) →
+  `Pawning` de temps en temps (encolure, tête et antérieur gauche). Un cheval sans ces animations relève ou secoue la
+  tête (procédural, flexion de la tête sur l'encolure limitée à 5°). Sons : hennissement court au départ, ébrouement à
+  l'arrêt, hennissement fâché au cabrage (`entity.horse.ambient`, `breathe`, `angry`, référencés).
+- **Caravane** : à-coup amorti d'environ 0,8 s (caisse en arrière à l'accélération, en avant au freinage), brancards qui
+  se tendent, bagages qui sursautent, lanternes lancées.
+
+### Mouvement selon l'allure
+
+- Suspension : douce au pas, rebond à chaque temps du trot, roulis et tangage au galop, en phase avec la foulée du cheval.
+- Lanternes (os `lanterne_*` et pièces suspendues) : pendules amortis, laissés en arrière quand l'attelage accélère,
+  lancés en avant au freinage, vers l'extérieur dans les virages, secoués par la route.
+- Bagages qui tressautent au rythme de l'allure ; bannières et tissus qui battent plus vite avec la vitesse.
+- Particules du bloc au sol (poussière, gravier, herbe, sable…) derrière les roues et sous les sabots aux paliers 2 et 3,
+  éclaboussures dans une flaque peu profonde ; limitées (`particleChance`), coupées au-delà de `effectsDistance` ou avec
+  `gaitParticles: false`.
+- Pas des sabots : chaque pose de sabot de l'animation joue le son de pas du bloc sous **ce** sabot, à sa position (plus
+  ferme au galop) ; ce sont les seuls pas (les profils de sons n'ont plus de couche de sabots). Grondement des roues et
+  souffle du cheval selon l'allure : profils de l'équipe des sons.
 
 ## Commandes
 
@@ -93,7 +157,15 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
       "particles": true,
       "particleChance": 1.0,
       "reins": true,
-      "externalHorse": true
+      "externalHorse": true,
+      "gearMode": "paliers",
+      "slowSpeed": 0.09,
+      "mediumSpeed": 0.17,
+      "speechBubbles": true,
+      "gearHud": true,
+      "attachments": true,
+      "lanternHalos": true,
+      "gaitParticles": true
     }
   }
 }
@@ -112,6 +184,13 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
 | `particles`, `particleChance` | client | Particules oui/non, multiplicateur (0–2). |
 | `reins` | client | Rênes dessinées des mains du conducteur au mors. |
 | `externalHorse` | client | Utiliser le cheval du mod de chevaux s'il est installé ; `false` = toujours le cheval de secours. |
+| `gearMode` | serveur | `"paliers"` (défaut) ou `"maintenir"` (touche tenue, ancien comportement). |
+| `slowSpeed`, `mediumSpeed` | serveur | Vitesses des paliers lent et moyen (0,02–`maxSpeed`, croissantes) ; le rapide est `maxSpeed`. |
+| `speechBubbles` | client | Bulle de parole du cocher. |
+| `gearHud` | client | Les trois fers à cheval des paliers près de la barre d'action. |
+| `attachments` | client | Pièces rapportées des descripteurs (lanternes, caisses…). |
+| `lanternHalos` | client | Halo et scintillement des lumières des pièces. |
+| `gaitParticles` | client | Poussière, gravier et éclaboussures sous les roues et les sabots aux paliers 2 et 3. |
 
 Les sons suivent aussi la distance de rendu (moteur de sons des véhicules, profil `sound_profile` du descripteur).
 
@@ -141,7 +220,7 @@ parcourue et le rayon du descripteur), `train_avant` (braquage = lacet cheval �
 cahots selon le sol : gravier, pavés, bois, sable), `brancards` (suivent le cheval), `lanterne_*` (balancement),
 `banniere_*`, `tissu_*`, `rideau_*` (ondulation), `bagage_*` (tressautement), `engrenage_x_*`/`_y_`/`_z_` (rotation sur
 l'axe), `piston_*` (va-et-vient sur Y), `cristal_*` (pulsation), `cheminee`, `aube_*`. Éléments `glow*` en pleine
-lumière, `lit*` éclairés par les lanternes.
+lumière, `lit*` éclairés par les lanternes, avec leur scintillement (lumière de bloc 12 à 15).
 
 ### Armures
 
@@ -265,10 +344,68 @@ banquette du conducteur), `hitch`, `shaft_length`, `horse_offset`, `reins`, `whe
 `particles` (`fumee|vapeur|magie|turquoise|braises|lucioles`, `rate` par seconde), `sound_profile`, `theme`. Une valeur
 absente ou fausse prend la valeur du gabarit et le problème est écrit une fois dans le journal.
 
+### Pièces rapportées (`attachments`, 1.42.0)
+
+Blocs et objets vanilla ou des mods installés, dessinés sur la caravane **à l'exécution depuis les registres du jeu**
+(aucun fichier de mod n'est copié dans le dépôt). Les équipes de modèles remplissent les pièces de chaque caravane.
+
+```json
+"attachments": [
+  {"bone": "caisse", "item": "minecraft:lantern", "fallback": null, "block": true, "state": {"hanging": "true"},
+   "pos": [-20.8, 52, -46.4], "rot": [0, 45, 0], "scale": 1.0, "light": "chaude", "hang": true, "chain": 6},
+  {"bone": "caisse", "item": "farmersdelight:cabbage_crate", "fallback": "minecraft:barrel", "pos": [9.6, 78.5, 32], "scale": 0.5}
+]
+```
+
+| Clé | Sens |
+|---|---|
+| `bone` | Os du `.bbmodel` que la pièce suit (suspension, balancement, cahots) ; vide ou inconnu : le repère du modèle. |
+| `item` | Id du bloc ou de l'objet (`minecraft:` par défaut). |
+| `fallback` | Id dessiné quand `item` n'existe pas dans le jeu (mod absent) ; ni l'un ni l'autre : rien, sans erreur. |
+| `block` | `true` (défaut) : dessiné comme son bloc (modèle de bloc) ; un bloc dessiné par une entité de bloc (coffre, cloche, pot décoré…) l'est comme son objet ; `false` : comme objet. |
+| `state` | Propriétés de l'état du bloc (`"hanging": "true"`, `"facing": "east"`…) ; une pièce `hang` prend `hanging=true` d'elle-même. |
+| `pos` | Pixels du `.bbmodel` (repère de ses éléments) : centre de la base d'un bloc, centre d'un objet, ou crochet d'une pièce suspendue. |
+| `rot` | Degrés autour de X, Y, Z du `.bbmodel` (appliqués Z puis Y puis X, comme Blockbench). |
+| `scale` | 1 = taille réelle du bloc ou de l'objet (0,01–4). |
+| `light` | `chaude`, `ame` (ou `âme`), `violette`, `cuivre`, `aucune` (défaut) : halo additif face caméra autour de la flamme, avec scintillement, plus fort la nuit ; petites étincelles la nuit ; les éléments `lit*` de la caisse suivent le scintillement. |
+| `hang` | Suspendue à son crochet en `pos` : pendule amorti et chaîne vanilla jusqu'au crochet (chaîne de cuivre pour une pièce en cuivre). Sur un os `lanterne_*`, c'est l'os qui balance. |
+| `chain` | Longueur de la chaîne entre le crochet et le haut du bloc, en pixels (défaut 4, au plus 48). |
+
+64 pièces au plus par caravane. Ids **exacts en 1.21.11** (tous vérifiés en jeu par le gametest) :
+
+- **Attention** : la chaîne s'appelle `minecraft:iron_chain` depuis 1.21.9 ; `minecraft:chain` n'existe plus. Un
+  descripteur qui écrit encore `minecraft:chain` est suivi vers `minecraft:iron_chain`, mais écrivez le nouvel id.
+- Lanternes : `lantern`, `soul_lantern`, `copper_lantern`, `exposed_copper_lantern`, `weathered_copper_lantern`,
+  `oxidized_copper_lantern`, et leurs versions `waxed_` (`waxed_copper_lantern`, `waxed_exposed_copper_lantern`…).
+- Chaînes : `iron_chain`, `copper_chain`, `exposed_copper_chain`, `weathered_copper_chain`, `oxidized_copper_chain`, et
+  leurs versions `waxed_`.
+- Paratonnerres : `lightning_rod`, `exposed_lightning_rod`, `weathered_lightning_rod`, `oxidized_lightning_rod`, et
+  leurs versions `waxed_`.
+- Lumières : `torch`, `soul_torch`, `copper_torch`, `sea_lantern`, `jack_o_lantern`, `end_rod`, `candle`.
+- Décor : `bell`, `barrel`, `chest`, `decorated_pot`, `flower_pot`, `potted_*` (`potted_fern`…), `amethyst_cluster`,
+  `bookshelf`, `chiseled_bookshelf`, étagères `*_shelf` (`oak_shelf`, `spruce_shelf`…), `spore_blossom`, `vine`,
+  `cave_vines`, `hay_block` ; objet `glow_berries` (avec `"block": false`).
+- Mods : leurs ids tels quels (par exemple `farmersdelight:cabbage_crate`), toujours avec un `fallback` vanilla.
+
 ## Tests
 
 - JUnit : `CaravanMotionTest` (cinématique, attelage, pentes, murs, eau, place libre), `CaravanSpecTest` (descripteurs),
   `BedrockGeoTest` / `CaravanModelTest` (chargeur Bedrock sur un petit cheval de test écrit pour le dépôt, os animés de la
   caisse, armures). `ExternalHorseLocalTest` lit le vrai fichier du mod de chevaux en local seulement
   (`-Dmedievalships.test.swem=<dossier assets/autonomous_colored_horses>`), sauté sinon.
-- En jeu : `CaravanGameTest` (scénario `caravanes` de `ShipClientGameTest`).
+- JUnit 1.42.0 : `CaravanGearsTest` (appuis, recul tenu, appui verrouillé, mode « maintenir », vitesses des paliers,
+  réactions et phrases, phrases dans les deux langues, à-coup, pendule, geste du cocher, lecture des pièces),
+  `HorseReactionsTest` (contact de chaque sabot une fois par foulée au pas, au trot et au galop ; réactions sur
+  l'encolure, la tête et la queue seulement, cabrage à 30 % au plus, `SlowDown` plafonné au galop ; grattage après une
+  longue attente).
+- En jeu : `CaravanGameTest` (scénario `caravanes` de `ShipClientGameTest`) : montée et descente de palier par de vrais
+  appuis, recul tenu, mode « maintenir », bulle au-dessus du cocher, réaction du cheval déclenchée, sons du cocher
+  demandés, pas des sabots joués, fers à cheval du HUD, trois appuis jusqu'au galop (cabrage), pièces du descripteur de
+  test (`src/gametest/resources/medievalships_test/caravane_pieces_test.json` : lanternes vanilla, un objet de mod
+  absent et son repli, un objet sans rien ; la caisse de Farmer's Delight est dessinée par le mod dans la variante
+  `decor`, par son repli ailleurs) et ids vanilla. Captures : `caravanes_6_bulle`, `caravanes_7_hud`,
+  `caravanes_8_lanterne_nuit`.
+- Non testé automatiquement : la bulle vue par un **autre** client (le gametest n'a qu'un client ; elle est dessinée
+  par le renderer de l'entité, donc pour tout joueur proche), l'écoute réelle des sons (seule leur demande est
+  vérifiée), les réactions sur le cheval externe (mod sous licence fermée, absent de la CI), ces effets sur serveur
+  dédié (tous côté client, à partir de données synchronisées).

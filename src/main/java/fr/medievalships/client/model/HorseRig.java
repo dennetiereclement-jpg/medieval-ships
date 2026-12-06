@@ -33,6 +33,11 @@ public final class HorseRig {
 	static final List<String> BIT_BONES = List.of("Mouth", "Nose", "DownLip", "Muzzle", "Skull", "Head", "head", "tete");
 	/** Bones looked for, in order, as the root of the neck (the reactions move its subtree only). */
 	static final List<String> NECK_BONES = List.of("Neck", "neck", "Encolure", "encolure", "NeckJoint1");
+	/** The tail's root (the reactions move it with the neck) and the left foreleg's (pawing the ground). */
+	static final List<String> TAIL_BONES = List.of("Tail", "tail", "Queue", "queue");
+	static final List<String> PAW_BONES = List.of("FrontLeft", "FrontLeftLeg", "AnterieurGauche");
+	/** The most the procedural reactions bend the head on the neck, over the gait (degrees). */
+	static final float HEAD_FLEX = 5f;
 
 	public final BbModel model;
 	/** Local blocks of the model -> the horse's frame (+Z forward, hooves at y 0): turn, scale and height (3x4). */
@@ -48,8 +53,11 @@ public final class HorseRig {
 	private final BbModel.Bone[] hidden;
 	/** Read from a Bedrock file (x mirrored): the armours are mirrored too. */
 	private final boolean bedrock;
-	/** The neck and the head (the reactions' mask), the neck's and the head's bones (the procedural reactions). */
-	private final boolean[] neckMask;
+	/**
+	 * The neck with the head and the ears, and the tail (the reactions' mask: in harness they never take the body nor the
+	 * legs); the same with the left foreleg (pawing at rest); the neck's and the head's bones (the procedural reactions).
+	 */
+	private final boolean[] neckMask, pawMask;
 	private final BbModel.Bone neckBone, headBone;
 	/** The hooves found ({@link #HOOF_BONES}) and their centres at rest (model local blocks). */
 	private final List<BbModel.Bone> hooves = new ArrayList<>();
@@ -105,6 +113,15 @@ public final class HorseRig {
 		headBone = head;
 		boolean[] mask = neckBone != null ? model.subtreeMask(neckBone.name) : head != null ? model.subtreeMask(head.name) : null;
 		neckMask = mask != null ? mask : new boolean[model.bones.size()];
+		BbModel.Bone tail = find(model, TAIL_BONES);
+		if (tail != null) {
+			or(neckMask, model.subtreeMask(tail.name));
+		}
+		pawMask = neckMask.clone();
+		BbModel.Bone paw = find(model, PAW_BONES);
+		if (paw != null) {
+			or(pawMask, model.subtreeMask(paw.name));
+		}
 		for (String h : HOOF_BONES) {
 			BbModel.Bone hb = model.bonesByName.get(h);
 			double[] hc = hb == null ? null : centre(model, rest, h);
@@ -218,7 +235,8 @@ public final class HorseRig {
 				} else if (HorseGait.RAISE.equals(l.animation()) || HorseGait.TOSS.equals(l.animation())) {
 					procedural(pose, l);
 				} else {
-					model.blend(pose, l.animation(), l.time(), l.weight(), l.mix() == HorseGait.MIX_NECK ? neckMask : null);
+					boolean[] m = l.mix() == HorseGait.MIX_NECK ? neckMask : l.mix() == HorseGait.MIX_PAW ? pawMask : null;
+					model.blend(pose, l.animation(), l.time(), l.weight(), m);
 				}
 			}
 		}
@@ -237,11 +255,11 @@ public final class HorseRig {
 		float neck, head;
 		if (HorseGait.RAISE.equals(l.animation())) {
 			neck = -14f;
-			head = 6f;
+			head = HEAD_FLEX;
 		} else {
 			float s = t < 0.45f ? -(float) Math.sin(Math.PI * t / 0.45f) : 0.5f * (float) Math.sin(Math.PI * Math.min(1f, (t - 0.45f) / 0.45f));
 			neck = 16f * s;
-			head = 9f * s;
+			head = HEAD_FLEX * s;
 		}
 		model.addRotation(pose, neckBone, 0, 0, sign * neck * w);
 		if (headBone != null && headBone != neckBone) {
@@ -249,9 +267,20 @@ public final class HorseRig {
 		}
 	}
 
-	/** The bones of the neck and the head (the reactions' mask, by bone index). */
+	/** The bones of the neck, the head, the ears and the tail (the reactions' mask, by bone index). */
 	public boolean[] neckMask() {
 		return neckMask.clone();
+	}
+
+	/** The reactions' mask and the left foreleg (pawing the ground at rest). */
+	public boolean[] pawMask() {
+		return pawMask.clone();
+	}
+
+	private static void or(boolean[] into, boolean[] more) {
+		for (int i = 0; i < into.length && i < more.length; i++) {
+			into[i] |= more[i];
+		}
 	}
 
 	/** The number of hooves found on the model (0 to 4). */
