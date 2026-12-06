@@ -39,6 +39,8 @@ public final class VehicleCameraGameTest {
 	/** Open water of its own, far from every other scenario. */
 	private static final int X = -2600;
 	private static final double WATER = -58.0;
+	/** The basin (the warship is 71 blocks long), kept loaded while the player goes out of range. */
+	private static final int Z0 = -50, Z1 = 60;
 	private static final int LEFT = 0;
 
 	private VehicleCameraGameTest() {
@@ -90,9 +92,11 @@ public final class VehicleCameraGameTest {
 		server.runCommand("ride @p dismount");
 		server.runCommand("gamemode creative @a");
 		server.runCommand(f("tp @p %d -40 -30 0 30", X));
-		context.waitTicks(30);
-		// one basin for the three ships, one after the other (the warship is 71 blocks long)
-		server.runCommand(f("fill %d -63 -60 %d -59 80 water", X - 20, X + 20));
+		context.waitTicks(20);
+		// one basin for the three ships, one after the other, its chunks loaded whatever the view distance
+		server.runCommand(f("forceload add %d %d %d %d", X - 20, Z0, X + 20, Z1));
+		context.waitTicks(20);
+		server.runCommand(f("fill %d -63 %d %d -59 %d water", X - 20, Z0, X + 20, Z1));
 		context.runOnClient((MinecraftClient c) -> {
 			c.options.setPerspective(Perspective.FIRST_PERSON);
 			c.options.hudHidden = true;
@@ -109,6 +113,7 @@ public final class VehicleCameraGameTest {
 				c.options.setPerspective(Perspective.FIRST_PERSON);
 			});
 			server.runCommand("ride @p dismount");
+			server.runCommand(f("forceload remove %d %d %d %d", X - 20, Z0, X + 20, Z1));
 		}
 	}
 
