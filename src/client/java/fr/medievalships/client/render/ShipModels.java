@@ -195,6 +195,40 @@ public final class ShipModels {
 	}
 
 	private static final Map<Visual, BbModel> LOADED = new LinkedHashMap<>();
+	/** 1.42.0: the box of each drawn model (the pilot camera frames the whole ship, masts and sails included). */
+	private static final Map<ShipType, double[]> BOUNDS = new java.util.HashMap<>();
+
+	/**
+	 * 1.42.0: the box of a ship type's drawn model, ship-local blocks {@code {minX, minY, minZ, maxX, maxY, maxZ}} (every
+	 * element of its rest pose: hull, masts, yards, sails, flags), or null while its model is not loaded. The source of
+	 * {@link fr.medievalships.core.ShipVehicleInfo} on the client.
+	 */
+	@Nullable
+	public static double[] bounds(ShipType type) {
+		double[] cached = BOUNDS.get(type);
+		if (cached != null) {
+			return cached;
+		}
+		Visual visual = of(type);
+		BbModel model = visual == null ? null : LOADED.get(visual);
+		if (model == null) {
+			return null;
+		}
+		double[] b = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		model.render(model.newPose(), (p, uv, normal, glow) -> {
+			for (int i = 0; i < 4; i++) {
+				for (int k = 0; k < 3; k++) {
+					b[k] = Math.min(b[k], p[i * 3 + k]);
+					b[k + 3] = Math.max(b[k + 3], p[i * 3 + k]);
+				}
+			}
+		});
+		if (b[3] <= b[0]) {
+			return null;
+		}
+		BOUNDS.put(type, b);
+		return b;
+	}
 
 	private ShipModels() {
 	}
@@ -298,6 +332,8 @@ public final class ShipModels {
 			}
 		}
 		LOADED.clear();
+		BOUNDS.clear();
+		fr.medievalships.core.ShipVehicleInfo.clearCache(); // the pilot camera's framing follows the resource packs' models
 		GLOW_MODELS.clear();
 		GANGPLANK_TEXTURES.clear();
 		for (Visual v : ALL) {

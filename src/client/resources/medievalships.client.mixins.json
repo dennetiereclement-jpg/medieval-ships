@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "fr.medievalships.client.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["BipedEntityModelMixin", "BipedEntityRendererMixin", "BipedEntityRenderStateMixin", "HeldItemRendererMixin","CameraMixin", "ClientPlayerEntityMixin", "FluidRendererMixin", "FogRendererMixin", "WaterFluidMixin", "WaterFogModifierMixin", "GameRendererMixin", "MinecraftClientMixin", "WorldRendererMixin"],
+  "client": ["BipedEntityModelMixin", "BipedEntityRendererMixin", "BipedEntityRenderStateMixin", "HeldItemRendererMixin","CameraMixin", "ClientPlayerEntityMixin", "FluidRendererMixin", "FogRendererMixin", "WaterFluidMixin", "WaterFogModifierMixin", "GameRendererMixin", "MinecraftClientMixin", "WorldRendererMixin", "PilotCameraMixin", "PilotLookMixin", "PilotMouseMixin"],
   "injectors": { "defaultRequire": 1 }
 }

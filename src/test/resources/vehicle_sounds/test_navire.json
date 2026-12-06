@@ -1,0 +1,9 @@
+{
+  "include": ["test_base", "test_absent"],
+  "layers": [
+    {"id": "vent", "kind": "loop", "sound": "minecraft:item.elytra.flying", "anchor": "sail",
+     "volume": {"base": 0.4, "speed": [[0, 0], [0.3, 0.2], [1, 1]]},
+     "when": {"moving": true}},
+    {"id": "craquement", "kind": "random", "sound": "minecraft:block.wood.place", "interval": [20, 40]}
+  ]
+}

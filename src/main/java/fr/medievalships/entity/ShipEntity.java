@@ -71,7 +71,7 @@ import fr.medievalships.data.ShipData;
  * along with the hull (server side for mobs/items, client side for the local player).</li>
  * </ul>
  */
-public abstract class ShipEntity extends Entity {
+public abstract class ShipEntity extends Entity implements fr.medievalships.vehicle.PilotedVehicle {
 	private static final TrackedData<Float> SHIP_YAW = DataTracker.registerData(ShipEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Float> SPEED = DataTracker.registerData(ShipEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Float> HELM = DataTracker.registerData(ShipEntity.class, TrackedDataHandlerRegistry.FLOAT);
@@ -159,6 +159,12 @@ public abstract class ShipEntity extends Entity {
 	/** Yaw change during the last tick, applied to passengers so they turn with the ship. */
 	private float yawDelta;
 	private float lastTickYaw;
+	/** 1.42.0: the yaw rate smoothed over a few ticks, degrees per tick, positive to port ({@link #turnRate()}). */
+	private float smoothTurn;
+	/** 1.42.0: the synced speed of the previous tick and the last collision seen from it ({@link #lastImpact()}). */
+	private float lastSpeedSeen = Float.NaN;
+	private float impactStrength;
+	private float impactTime = -1f;
 	@Nullable
 	private ShipPose lastCarryPose;
 	private final Map<Integer, Integer> clientSeats = new HashMap<>();
@@ -573,6 +579,112 @@ public abstract class ShipEntity extends Entity {
 			}
 		}
 		yawDelta = (float) ShipPose.wrapDegrees(getYaw() - lastTickYaw);
+		vehicleTick();
+	}
+
+	// ------------------------------------------------------------------ 1.42.0: PilotedVehicle (pilot camera, sounds)
+
+	/** The turn rate and the collisions as the shared camera and sound engine see them (synced state only). */
+	private void vehicleTick() {
+		smoothTurn += (-yawDelta - smoothTurn) * 0.3f;
+		if (Math.abs(smoothTurn) < 1e-4f) {
+			smoothTurn = 0f;
+		}
+		// a collision throws the ship back (ShipPhysics: the speed reverses at a fraction of what it was); the helm and the
+		// sails only ever change the speed by a fraction of a block per second per tick, so a sudden reversal is a hit
+		float speed = syncedSpeed();
+		if (!Float.isNaN(lastSpeedSeen) && Math.abs(lastSpeedSeen) > 0.4f && Math.signum(speed) == -Math.signum(lastSpeedSeen)
+				&& Math.abs(speed) > 0.01f) {
+			impactStrength = (float) Math.min(1.0, Math.abs(lastSpeedSeen) / Math.max(1.0, config().fastSpeed));
+			impactTime = getEntityWorld().getTime();
+		}
+		lastSpeedSeen = speed;
+	}
+
+	@Override
+	public fr.medievalships.vehicle.VehicleDimensions vehicleDimensions() {
+		fr.medievalships.core.ShipVehicleInfo.Info i = fr.medievalships.core.ShipVehicleInfo.info(shipType());
+		return new fr.medievalships.vehicle.VehicleDimensions(i.length(), i.width(), i.height());
+	}
+
+	/** The pose drawn at this frame (the renderer's interpolation: position and yaw). */
+	private ShipPose framePose(float tickDelta) {
+		Vec3d p = getLerpedPos(tickDelta);
+		return new ShipPose(p.x, p.y, p.z, headingYaw(tickDelta));
+	}
+
+	@Override
+	public Vec3d cameraFocus(float tickDelta) {
+		fr.medievalships.core.ShipVehicleInfo.Info i = fr.medievalships.core.ShipVehicleInfo.info(shipType());
+		double[] w = framePose(tickDelta).toWorld(i.centerX(), i.focusY(), i.centerZ());
+		return new Vec3d(w[0], w[1], w[2]);
+	}
+
+	@Override
+	public float headingYaw(float tickDelta) {
+		return net.minecraft.util.math.MathHelper.lerpAngleDegrees(tickDelta, lastTickYaw, getYaw());
+	}
+
+	/** The player at the helm (seat {@link ShipGeometry#PILOT_SEAT}); every other seat is a passenger. */
+	@Override
+	public boolean isDriver(Entity entity) {
+		if (entity == null || entity.getVehicle() != this) {
+			return false;
+		}
+		if (getEntityWorld().isClient()) {
+			parseSeats();
+		}
+		return seatOf(entity) == ShipGeometry.PILOT_SEAT;
+	}
+
+	@Override
+	public double forwardSpeed() {
+		return syncedSpeed() * DT;
+	}
+
+	@Override
+	public double topSpeed() {
+		return Math.max(0.2, config().fastSpeed) * DT;
+	}
+
+	@Override
+	public float turnRate() {
+		return smoothTurn;
+	}
+
+	@Override
+	@Nullable
+	public String soundProfile() {
+		return fr.medievalships.core.ShipVehicleInfo.soundProfile(shipType());
+	}
+
+	@Override
+	@Nullable
+	public Vec3d soundAnchor(String name) {
+		double[] a = fr.medievalships.core.ShipVehicleInfo.anchor(shipType(), name);
+		return a == null ? null : new Vec3d(a[0], a[1], a[2]);
+	}
+
+	@Override
+	public Vec3d localToWorld(Vec3d local, float tickDelta) {
+		double[] w = framePose(tickDelta).toWorld(local.x, local.y, local.z);
+		return new Vec3d(w[0], w[1], w[2]);
+	}
+
+	/** Rain over the ship, more with a thunderstorm (a submarine under the surface hears none of it). */
+	@Override
+	public float roughness() {
+		World world = getEntityWorld();
+		BlockPos above = BlockPos.ofFloored(getX(), getY() + geometry().topY() + 1, getZ());
+		if (!world.hasRain(above)) {
+			return 0f;
+		}
+		return Math.max(0f, Math.min(1f, world.getRainGradient(1f) * 0.55f + world.getThunderGradient(1f) * 0.45f));
+	}
+
+	@Override
+	public float[] lastImpact() {
+		return new float[] {impactStrength, impactTime};
 	}
 
 	/** Yaw at the start of the current tick (render interpolation). */

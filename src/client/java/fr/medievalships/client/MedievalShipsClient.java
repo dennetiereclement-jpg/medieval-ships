@@ -138,6 +138,26 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, MedievalShips.id("pilot_panel"), PilotHudOverlay::render);
 		// the frame clock and counters of the in-game benchmark (1.29.0)
 		fr.medievalships.client.render.RenderStats.install();
+		// the pilot camera and the vehicles' sounds (1.42.0), shared by every PilotedVehicle (ships, caravans): 100 % client
+		installVehicles();
+	}
+
+	/** 1.42.0: the pilot camera ({@code VehicleCamera} + its mixins) and the vehicles' sound engine ({@code VehicleSounds}). */
+	private static void installVehicles() {
+		// the camera frames the drawn model (masts and sails included), the geometry until the models are loaded
+		fr.medievalships.core.ShipVehicleInfo.setModelBounds(ShipModels::bounds);
+		ClientTickEvents.END_CLIENT_TICK.register(fr.medievalships.client.vehicle.VehicleCamera::tick);
+		ClientTickEvents.END_CLIENT_TICK.register(fr.medievalships.client.vehicle.VehicleSounds::tick);
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_LOAD
+				.register((entity, world) -> fr.medievalships.client.vehicle.VehicleSounds.loaded(entity));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_UNLOAD
+				.register((entity, world) -> fr.medievalships.client.vehicle.VehicleSounds.unloaded(entity));
+		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("vehicle_sounds"),
+				(SynchronousResourceReloader) fr.medievalships.client.vehicle.VehicleSounds::reload);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+			fr.medievalships.client.vehicle.VehicleCamera.disconnected(client);
+			fr.medievalships.client.vehicle.VehicleSounds.clear();
+		});
 	}
 
 	/** 1.41.0: the feature drawing the siege ammunition in a player's arms, for a player renderer. */

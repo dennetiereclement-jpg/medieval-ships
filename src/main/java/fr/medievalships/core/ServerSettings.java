@@ -97,9 +97,22 @@ public final class ServerSettings {
 	 * each client from its own file.
 	 */
 	public BatailleSettings bataille = new BatailleSettings();
+	/**
+	 * The pilot camera (1.42.0, client display): {@code "pilotCamera": {"enabled": true, "distanceScale": 1.0, "heightScale": 1.0,
+	 * "returnDelaySeconds": 1.5, "orbitSensitivity": 1.0, "zoomMin": 0.45, "zoomMax": 2.2, "collisions": true, "turnLag": 1.0,
+	 * "enterSeconds": 0.8, "exitSeconds": 0.6}} ({@link VehicleCameraSettings}), read by each client from its own file.
+	 */
+	public VehicleCameraSettings pilotCamera = new VehicleCameraSettings();
+	/**
+	 * The vehicles' sounds (1.42.0, client): {@code "vehicleSounds": {"enabled": true, "volume": 1.0, "maxDistance": 96.0,
+	 * "driverHearsFromSeat": true}} ({@link VehicleSoundSettings}), read by each client from its own file.
+	 */
+	public VehicleSoundSettings vehicleSounds = new VehicleSoundSettings();
 
 	public void sanitize() {
 		bataille = (bataille == null ? new BatailleSettings() : bataille).sanitize();
+		pilotCamera = (pilotCamera == null ? new VehicleCameraSettings() : pilotCamera).sanitize();
+		vehicleSounds = (vehicleSounds == null ? new VehicleSoundSettings() : vehicleSounds).sanitize();
 		wrecks = (wrecks == null ? new WreckSettings() : wrecks).sanitize();
 		stake = (stake == null ? new StakeSettings() : stake).sanitize();
 		necro = (necro == null ? new NecroSettings() : necro).sanitize();
