@@ -14,33 +14,32 @@ TID = "arcanique"
 OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="trim",
             bays=((Z_ROOF0, -1.0, "canvas2", "canvas2_in"), (-1.0, 0.55, "canvas", "canvas_in"),
                   (0.55, Z_ROOF1, "canvas2", "canvas2_in")),
-            straps=(1.45, 0.55, -1.0, -1.60))
+            straps=(1.70, 0.55, -1.0, -1.68))
 
 S3 = (0.96, 0.38, 0.52)
-Z3 = 0.40
+Z3 = 0.30
 
 
 def crystal_base():
-    lt, bt = cl.chest_tops(S3)
-    return (0.0, D.GAL_SEAT + bt, Z3)
+    """Pied de la grande grappe (dessus du coffre de tete de la pile, cf. caravane_decor.pile)."""
+    lt, bt = cl.chest_tops((0.70, 0.34, 0.46))
+    return (0.0, D.GAL_SEAT + 0.44 - 0.06 + bt, 0.30)
 
 
 def decor(m, cs, opts):
-    D.galerie(m, cs)
-    D.malle(m, cs, 0, -1.50, (1.14, 0.44, 0.64), mat="chest_paint")
-    D.rouleaux(m, cs, 1, -1.06, -0.30, (-0.27, 0.27), 0.17)
-    D.rouleau_x(m, cs, 2, -0.68, -0.52, 0.52, 0.12, 3.71)
-    b3, _ = D.malle(m, cs, 3, Z3, S3)
-    # grappe de cristaux sur la malle de tete (os cristal_0, enfant du bagage)
-    D.cristaux(m, b3, 0, crystal_base(), (
-        (0.0, 0.0, 0.58, 0.16, 4.0, -3.0), (0.13, 0.0, 0.36, 0.12, 0.0, -28.0), (-0.13, 0.0, 0.4, 0.12, 0.0, 26.0),
-        (0.0, 0.12, 0.3, 0.1, 26.0, 0.0), (0.0, -0.12, 0.26, 0.1, -28.0, 0.0)))
+    D.galerie(m, cs, z0=-2.0, z1=1.62)
+    tops = D.pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", sack="cloth")
+    # grande grappe de cristaux sur le coffre de tete (os cristal_0, enfant du bagage), petite a l'arriere
+    b3, yt, z3, _ = tops["avant"]
+    D.cristaux(m, b3, 0, (0.0, yt, z3), (
+        (0.0, 0.0, 0.82, 0.22, 4.0, -3.0), (0.14, 0.0, 0.5, 0.16, 0.0, -28.0), (-0.14, 0.0, 0.56, 0.16, 0.0, 26.0)))
+    b0, yt0, z0, _ = tops["arriere"]
+    D.cristaux(m, b0, 1, (0.0, yt0, z0), (
+        (0.0, 0.0, 0.42, 0.13, 4.0, -3.0), (0.12, 0.0, 0.28, 0.1, 0.0, -28.0), (-0.12, 0.0, 0.3, 0.1, 0.0, 26.0)))
     y, z0, z1, zc, ylid = D.etal(m, cs, opts, chest_mat="chest_paint")
     # fioles lumineuses sur la tablette, devant le coffre
     D.fioles(m, cs, y, ((1.20, 0.215, "v", 0.13), (1.31, 0.205, "r", 0.09), (1.42, 0.22, "b", 0.11)))
-    # petite grappe plantee dans la toile, devant la galerie
-    D.cristaux(m, cs, 1, (0.0, B.roof_y(0.0), 1.0), (
-        (0.0, 0.0, 0.3, 0.1, 4.0, -3.0), (0.09, 0.0, 0.2, 0.08, 0.0, -28.0), (-0.09, 0.0, 0.22, 0.08, 0.0, 26.0)))
+    D.lambrequins(m, cs, opts)
 
 
 def make():

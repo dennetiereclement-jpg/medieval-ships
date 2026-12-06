@@ -74,14 +74,66 @@ def rouleau_x(m, cs, k, z, x0, x1, r, y, mat="roll", strap="leather"):
     return b, yc + r
 
 
+def tonneau(m, b, name, x, z, r, h, y0=3.34, mat="planks_v", hoop="iron"):
+    """Tonneau debout (prisme octogonal, douves verticales) cercle de deux frettes de fer. Le pied descend sous le
+    plancher de la galerie (y0 < dessous du plancher) : aucun fond n'est coplanaire au plancher."""
+    cl.octo(m, b, name, (x, y0, z), (x, y0 + h, z), r, mat, "end")
+    for k, t in enumerate((0.35, 0.82)):
+        yc = y0 + h * t
+        cl.octo(m, b, "%s_frette%d" % (name, k), (x, yc - 0.05, z), (x, yc + 0.05, z), r + 0.025, hoop, hoop)
+    return y0 + h
+
+
+def pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", roll="roll", strap="leather",
+         barrel="planks_v", sack="canvas"):
+    """Pile de bagages dense sur la galerie allongee (z -2.0 .. 1.55) : malle plate + coffre bombe par-dessus a
+    l'arriere (bagage_0), deux couvertures roulees (bagage_1) et une en travers (bagage_2), malle plate + coffre a
+    l'avant (bagage_3), deux tonneaux en tete (bagage_4). Renvoie les dessus utiles (fleurs, cristaux)."""
+    tops = {}
+    # arriere
+    z0 = -1.50
+    b0 = bag(m, cs, 0, (0.0, GAL_SEAT, z0))
+    s0 = (1.12, 0.46, 0.70)
+    cl.chest(m, b0, "malle_0", (0.0, GAL_SEAT, z0), s0, mat=chest, band=band, lid=False)
+    y = GAL_SEAT + s0[1] - 0.06
+    s0h = (0.84, 0.40, 0.52)
+    cl.chest(m, b0, "malle_0h", (0.0, y, z0), s0h, mat=chest_top, band=band)
+    tops["arriere"] = (b0, y + cl.chest_tops(s0h)[1], z0, s0h)
+    # milieu
+    b1, _ = rouleaux(m, cs, 1, -1.05, -0.25, (-0.29, 0.29), 0.19, mat=roll, strap=strap)
+    rouleau_x(m, cs, 2, -0.65, -0.52, 0.52, 0.12, 3.75, mat=roll, strap=strap)
+    # sac de toile couche dans le creux des deux rouleaux, col noue
+    R = cl._ry(25.0) @ cl._rx(5.0)
+    m.rbox(b1, "sac_1", (0.0, 3.87, -0.37), (0.38, 0.24, 0.27), sack, R)
+    m.rbox(b1, "sac_1_col", (0.0, 4.0, -0.37), (0.13, 0.1, 0.13), sack, R)
+    m.rbox(b1, "sac_1_lien", (0.0, 3.99, -0.37), (0.18, 0.035, 0.18), "rope_h", R)
+    # avant
+    z3 = 0.30
+    b3 = bag(m, cs, 3, (0.0, GAL_SEAT, z3))
+    s3 = (1.0, 0.44, 0.62)
+    cl.chest(m, b3, "caisse_3", (0.0, GAL_SEAT, z3), s3, mat="planks", band="dbeam_v", lid=False, lock=False)
+    y = GAL_SEAT + s3[1] - 0.06
+    s3h = (0.70, 0.34, 0.46)
+    cl.chest(m, b3, "malle_3h", (0.0, y, z3), s3h, mat=chest_top, band=band)
+    tops["avant"] = (b3, y + cl.chest_tops(s3h)[1], z3, s3h)
+    # tonneaux de tete
+    b4 = bag(m, cs, 4, (0.0, GAL_SEAT, 0.93))
+    yt = 0.0
+    for e, x in enumerate((-0.36, 0.36)):
+        yt = tonneau(m, b4, "tonneau_%d" % e, x, 0.93, 0.17, 0.66, mat=barrel)
+    tops["tonneaux"] = (b4, yt, 0.93, (-0.36, 0.36))
+    m.info["luggage"] = [0.0, GAL_Y + 0.4, -0.3]
+    return tops
+
+
 # ---------------------------------------------------------------- etal lateral garni
 def etal(m, cs, opts, roll_mat=None, chest_mat="chest"):
     """Etal sous la fenetre du flanc +x (tablette sur consoles), coffre pose dessus (face vers l'exterieur),
     couverture roulee sur le coffre. Renvoie (y du dessus de la tablette, z0, z1, z du coffre, y du couvercle)."""
     z0, z1 = opts.get("ledge_z", (-0.5, 0.3))
     y = 1.36
-    m.box(cs, "tablette_g", HW - 0.02, y - 0.06, z0, HW + 0.52, y, z1, {"all": "planks", "+z": "beam_h", "-z": "beam_h"})
-    for k, z in enumerate((z0 + 0.13, z1 - 0.08)):
+    m.box(cs, "tablette_g", HW - 0.04, y - 0.06, z0, HW + 0.52, y, z1, {"all": "planks", "+z": "beam_h", "-z": "beam_h"})
+    for k, z in enumerate((z0 + 0.16, z1 - 0.08)):
         m.seg(cs, "console_g%d" % k, (HW + 0.02, y - 0.32, z), (HW + 0.4, y - 0.06, z), 0.05, 0.05, "beam", up=(0, 0, 1))
     zc = opts.get("ledge_chest_z", -0.14)
     size = (0.5, 0.3, 0.24)
@@ -100,13 +152,20 @@ def etal(m, cs, opts, roll_mat=None, chest_mat="chest"):
 # ---------------------------------------------------------------- tissus
 def lambrequins(m, cs, opts):
     """Lambrequins (draperies festonnees) sous les rives du toit, flancs (os tissu_lambrequin_g / _d)."""
-    za, zb = opts.get("valance_z", (Z_ROOF0 + 0.1, Z_ROOF1 - 0.22))
+    za, zb = opts.get("valance_z", (Z_ROOF0 + 0.1, Z_ROOF1 - 0.26))
     for s, sd in ((1, "g"), (-1, "d")):
         x = s * opts.get("valance_x", ROOF_EX + 0.025)
         b = m.bone("tissu_lambrequin_%s" % sd, cs, pivot=(x, ROOF_EY - 0.02, (za + zb) / 2))
         L = zb - za
-        m.plane_zy(b, "lambrequin_%s" % sd, za, ROOF_EY - 0.26, zb, ROOF_EY - 0.02, x, "cut_valance",
+        # pend sous l'ourlet festonne (visible de profil, couvre le haut des fenetres comme sur les references)
+        m.plane_zy(b, "lambrequin_%s" % sd, za, ROOF_EY - 0.48, zb, ROOF_EY - 0.06, x, "cut_valance",
                    sub=(0, 0, L * 16 / 64, 1), flip=(s < 0))
+    if opts.get("valance_front", True):
+        # lambrequin du fronton : sous l'arc avant, entre les lanternes
+        z = Z_ROOF1 - 0.05
+        b = m.bone("tissu_lambrequin_av", cs, pivot=(0.0, ROOF_EY - 0.02, z))
+        m.plane_xy(b, "lambrequin_av", -0.9, ROOF_EY - 0.4, 0.9, ROOF_EY - 0.02, z, "cut_valance",
+                   sub=(0, 0, 1.8 * 16 / 64, 1))
 
 
 def lianes(m, cs, opts):
@@ -202,29 +261,32 @@ def descriptor(m, model, profile, particles, anchors=None):
     pts = np.vstack([f["corners"] for f in fs])
     lo, hi = pts.min(0), pts.max(0)
     r3 = lambda v: [round(float(x), 3) for x in v]  # noqa: E731
+    S = B.S
+    sc = lambda v: [float(x) * S for x in v]  # noqa: E731  (repere de construction -> repere final)
     seats = [m.info["seat0"]] + list(m.info["seats_in"])
-    head = B.HORSE[2] + 1.95                        # bout du nez du cheval au repos
-    top = float(hi[1])
-    sa = {"horse": [0.0, 1.6, B.HORSE[2]], "hooves": [0.0, 0.1, B.HORSE[2]],
-          "wheels_front": [0.0, B.HUB_F, B.ZF], "wheels_rear": [0.0, B.HUB_R, B.ZR], "axle": [0.0, 0.62, -0.25],
+    head = B.HORSE[2] + 1.95                        # bout du nez du cheval au repos (repere final)
+    top = float(hi[1])                              # model est deja a l'echelle finale
+    sa = {"wheels_front": [0.0, B.HUB_F, B.ZF], "wheels_rear": [0.0, B.HUB_R, B.ZR], "axle": [0.0, 0.62, -0.25],
           "body": [0.0, 1.9, -0.3], "roof": [0.0, ROOF_RIDGE - 0.1, -0.3], "lanterns": [0.0, 2.25, 2.3],
           "luggage": m.info.get("luggage", [0.0, 3.7, -0.6]), "fabric": [ROOF_EX, 2.45, -0.3]}
     sa.update(anchors or {})
+    sa = {k: sc(v) for k, v in sa.items()}
+    sa.update({"horse": [0.0, 1.6, B.HORSE[2]], "hooves": [0.0, 0.1, B.HORSE[2]]})
     return {
-        "seats": [{"pos": r3(s["pos"]), "yaw": s["yaw"]} for s in seats],
-        "hitch": r3(m.info["hitch"]),
-        "shaft_length": m.info["shaft_length"],
+        "seats": [{"pos": r3(sc(s["pos"])), "yaw": s["yaw"]} for s in seats],
+        "hitch": r3(sc(m.info["hitch"])),
+        "shaft_length": round(m.info["shaft_length"] * S, 3),
         "horse_offset": r3(B.HORSE),
-        "reins": r3(m.info["reins"]),
-        "wheels": {k: round(float(v), 3) for k, v in m.info["wheels"].items()},
-        "boxes": [r3((-1.05, 0.55, -2.12, 1.05, 2.8, 1.52)),
-                  r3((-1.24, 2.6, -2.34, 1.24, min(top, ROOF_RIDGE + 0.55), 2.42)),
-                  r3((-1.0, 0.95, 1.52, 1.0, 1.75, 2.28))],
+        "reins": r3(sc(m.info["reins"])),
+        "wheels": {k: round(float(v) * S, 3) for k, v in m.info["wheels"].items()},
+        "boxes": [r3(sc((-1.05, 0.55, -2.12, 1.05, 2.8, 1.52))),
+                  r3(sc((-1.24, 2.6, -2.34, 1.24, min(top / S, ROOF_RIDGE + 0.55), 2.42))),
+                  r3(sc((-1.0, 0.95, 1.52, 1.0, 1.75, 2.28)))],
         "dimensions": r3((head - lo[2], hi[0] - lo[0], top)),
-        "camera_focus": [0.0, 2.1, 0.4],
+        "camera_focus": r3(sc((0.0, 2.1, 0.4))),
         "sound_anchors": {k: r3(v) for k, v in sa.items()},
-        "lights": [r3(p) for p in m.info.get("lights", [])],
-        "particles": [{"pos": r3(p["pos"]), "kind": p["kind"], "rate": p["rate"]} for p in particles],
+        "lights": [r3(sc(p)) for p in m.info.get("lights", [])],
+        "particles": [{"pos": r3(sc(p["pos"])), "kind": p["kind"], "rate": p["rate"]} for p in particles],
         "sound_profile": profile,
         "theme": m.tid,
     }

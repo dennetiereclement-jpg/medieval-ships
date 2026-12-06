@@ -375,6 +375,59 @@ def p_paint_v(p):
         _moss(p, 6)
 
 
+def p_panel(p):
+    """Panneau encadre (image etiree sur un caisson) : cadre de bois sculpte (biseau clair en haut / a gauche,
+    sombre en bas / a droite), filet dore interieur, clous dores aux coins et au milieu des cotes, champ de la
+    couleur du theme en lames verticales ombrees, losange dore au centre."""
+    w, h = p.w, p.h
+    b, l, d, dd = TH["paint"]
+    wb, wl, wd = TH["wood"]
+    tr = TH["tr"]
+    fr = 2 if min(w, h) < 16 else 3
+    for j in range(h):
+        for i in range(w):
+            e = min(i, j, w - 1 - i, h - 1 - j)
+            if e < fr:                                   # cadre sculpte
+                if e == 0:
+                    c = shade(wd, 0.8)
+                elif i - j < w - h and (j <= e or i <= e) and not (j >= h - 1 - e or i >= w - 1 - e):
+                    c = wl
+                elif j >= h - 1 - e or i >= w - 1 - e:
+                    c = wd
+                else:
+                    c = wb
+            elif e == fr:                                # filet dore
+                c = tr[1] if (i + j) % 3 == 0 else tr[0]
+            elif e == fr + 1:                            # ombre portee du cadre dans le champ
+                c = dd if (j == fr + 1 or i == fr + 1) else d
+            else:                                        # champ : lames verticales
+                c = mix(b, l, 0.25 + 0.25 * math.sin(i * 0.9))
+                if (i - fr) % 5 == 0:
+                    c = mix(c, d, 0.6)
+                if j > h - fr - 4:
+                    c = mix(c, dd, 0.25)
+            p.put(i, j, p.jit(c, 3))
+    studs = [(fr // 2 + 0, fr // 2 + 0), (w - 1 - fr // 2, fr // 2), (fr // 2, h - 1 - fr // 2),
+             (w - 1 - fr // 2, h - 1 - fr // 2), (w // 2, fr // 2), (w // 2, h - 1 - fr // 2)]
+    if h >= 16:
+        studs += [(fr // 2, h // 2), (w - 1 - fr // 2, h // 2)]
+    for i, j in studs:
+        p.put(i, j, tr[1])
+        if i + 1 < w:
+            p.put(i + 1, j, tr[0])
+        if j + 1 < h:
+            p.put(i, j + 1, tr[2])
+    if h >= 16:                                          # losange central
+        ci, cj, R = w // 2, h // 2, max(2, min(w, h) // 8)
+        for j in range(-R, R + 1):
+            for i in range(-R, R + 1):
+                if abs(i) + abs(j) <= R:
+                    c = tr[1] if abs(i) + abs(j) < R - 1 else (tr[0] if j < 0 else tr[2])
+                    p.put(ci + i, cj + j, c)
+    if TH["moss"]:
+        _moss(p, 3)
+
+
 def p_paint_h(p):
     b, l, d, dd = TH["paint"]
     _boards(p, b, l, d, True, bh=(5, 6), knots=False, chips=TH["wood"][0])
@@ -573,11 +626,11 @@ def _canvas_px(p, base, light, dark, seed, inner=False, seams=20, wear=1.0, rune
     for j in range(h):
         for i in range(w):
             fv = fold[j, i]
-            c = mix(base, light, 0.4 * fv) if fv > 0 else mix(base, dark, -0.45 * fv)
+            c = mix(base, light, 0.65 * fv) if fv > 0 else mix(base, dark, -0.75 * fv)
             if (i + j) % 2 == 0:
                 c = shade(c, 0.965)
             if j in seam_rows:
-                c = mix(c, dark, 0.45)
+                c = mix(c, dark, 0.65)
             elif (j - 1) in seam_rows and i % 3 == 1:
                 c = mix(c, light, 0.3)
             if inner:
@@ -706,7 +759,7 @@ def p_hem_metal(p):
 def p_valance(p):
     """Lambrequin a festons (guerrier : tissu rouge drape entre les points d'accroche, galon dore) -- decoupe."""
     w, h = p.w, p.h
-    b, l, d = TH["curtain"]
+    b, l, d = TH["cloth"]
     tr = TH["tr"]
     per = 16
     for i in range(w):
@@ -1203,6 +1256,7 @@ MATERIALS = {
     "glow_vial_b": (6, 8, p_glow_vial("5ab0ff")), "glow_flame": (4, 6, p_glow_flame),
     "glass": (6, 6, p_glass), "cork": (4, 4, p_cork), "candle": (4, 8, p_candle), "steel": (3, 16, p_steel),
     "shadow": (8, 8, p_shadow), "medallion": (14, 14, p_medallion), "soot": (16, 16, p_soot),
+    "panel_up": (24, 28, p_panel), "panel_low": (28, 12, p_panel),
     "moss": (16, 16, p_moss_tile), "glow_rune": (12, 12, p_glow_rune),
     # decoupes (alpha 0 / 255 : cubes cut_*)
     "cut_hem": (80, 10, p_hem), "hem_metal": (40, 6, p_hem_metal), "cut_valance": (64, 14, p_valance),
@@ -1210,6 +1264,28 @@ MATERIALS = {
     "cut_vine": (12, 48, p_vine), "cut_leaves": (16, 16, p_leaves), "cut_flowers": (16, 12, p_flowers),
 }
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
+
+
+PUNCH = {"canvas": (1.35, 1.0), "canvas_in": (1.2, 1.0), "canvas2": (1.3, 1.1), "trim": (1.4, 1.12),
+         "gold": (1.4, 1.12), "brass": (1.4, 1.12), "metal": (1.3, 1.0), "iron": (1.3, 1.0)}
+
+
+def _punch(a, u0, v0, w, h, ks):
+    """Contraste local (autour de la moyenne de la region) et saturation releves : rendu plus riche et plus chaud,
+    sans toucher a la transparence des decoupes."""
+    kc, ks_ = ks
+    reg = a[v0:v0 + h, u0:u0 + w]
+    op = reg[..., 3] > 0
+    if not op.any():
+        return
+    c = reg[..., :3].astype(float)
+    mean = c[op].mean(0)
+    c = mean + (c - mean) * kc
+    g = c.mean(-1, keepdims=True)
+    c = g + (c - g) * ks_
+    c[..., 0] *= 1.03                                 # chaleur
+    c[..., 2] *= 0.97
+    reg[..., :3] = np.where(op[..., None], np.clip(c, 0, 255), reg[..., :3]).astype(np.uint8)
 
 
 class Atlas:
@@ -1235,6 +1311,8 @@ class Atlas:
         for i, (name, (w, h, painter)) in enumerate(MATERIALS.items()):
             u0, v0 = self.regions[name][:2]
             painter(Painter(a, u0, v0, w, h, 3900 + i * 41))
+            if not name.startswith("glow"):
+                _punch(a, u0, v0, w, h, PUNCH.get(name, (1.22, 1.14)))
         self.arr = a
         self.base = a.copy()
 
@@ -1326,6 +1404,8 @@ def _agroup(bone):
 
 class Model(fd.Model):
     """Modele d'une caravane : boites alignees (dans le monde ou dans un repere tourne) + plans, atlas du theme."""
+
+    scale = 1.0     # echelle appliquee a l'export (to_json) : geometrie, origines et pivots
 
     def __init__(self, tid):
         self.tid = tid
@@ -1720,20 +1800,22 @@ class Model(fd.Model):
     def to_json(self, png):
         elements = []
 
+        K = 16.0 * self.scale             # echelle d'export (les UV restent celles du modele a l'echelle 1)
+
         def bb(p):
-            return [round(-p[0] * 16, 4), round(p[1] * 16, 4), round(-p[2] * 16, 4)]
+            return [round(-p[0] * K, 4), round(p[1] * K, 4), round(-p[2] * K, 4)]
 
         def group(bone):
             children = []
             for b in bone.boxes:
-                frm = [round(-b.hi[0] * 16, 4), round(b.lo[1] * 16, 4), round(-b.hi[2] * 16, 4)]
-                to = [round(-b.lo[0] * 16, 4), round(b.hi[1] * 16, 4), round(-b.lo[2] * 16, 4)]
+                frm = [round(-b.hi[0] * K, 4), round(b.lo[1] * K, 4), round(-b.hi[2] * K, 4)]
+                to = [round(-b.lo[0] * K, 4), round(b.hi[1] * K, 4), round(-b.lo[2] * K, 4)]
                 c = (b.lo + b.hi) / 2
                 euler = None
                 if b.frame is not None:
                     cw = b.frame.apply(c)
                     ob = bb(cw)
-                    half = (b.hi - b.lo) * 8.0
+                    half = (b.hi - b.lo) * K / 2
                     frm = [round(ob[0] - half[0], 4), round(ob[1] - half[1], 4), round(ob[2] - half[2], 4)]
                     to = [round(ob[0] + half[0], 4), round(ob[1] + half[1], 4), round(ob[2] + half[2], 4)]
                     euler = [round(float(x), 4) for x in GG.matrix_to_euler_zyx(GG.to_bb_rot(b.frame.Rw()))]
@@ -1933,7 +2015,7 @@ def lantern(m, parent, bname, hook, drop=0.12, w=0.22, gh=0.27, metal="trim", gl
     m.box(b, bname + "_tige", x - 0.02, yt - 0.02, z - 0.02, x + 0.02, y + 0.02, z + 0.02, "iron")
     m.cbox(b, bname + "_anneau", (x, yt - 0.035, z), (0.13, 0.07, 0.13), "iron")
     yc = yt - 0.05
-    m.cbox(b, bname + "_pointe", (x, yc - 0.03, z), (w * 0.4, 0.06, w * 0.4), metal)
+    m.cbox(b, bname + "_pointe", (x, yc - 0.03, z), (w * 0.3, 0.06, w * 0.3), metal)
     m.cbox(b, bname + "_chapeau", (x, yc - 0.085, z), (w * 0.8, 0.05, w * 0.8), metal)
     m.cbox(b, bname + "_toit", (x, yc - 0.135, z), (w + 0.05, 0.05, w + 0.05), metal)
     yg1 = yc - 0.16
@@ -2041,7 +2123,7 @@ def views_sheet(model, tex, path, title):
     return sheet
 
 
-def compare_render(model, tex, W=610, H=410, yaw=58.0, pitch=14.0, zoom=0.7, horse=True):
+def compare_render(model, tex, W=610, H=410, yaw=58.0, pitch=14.0, zoom=0.6, horse=False):
     """Rendu dans l'angle des images de reference (3/4 avant, flanc +x, avant a gauche)."""
     fs = DA.faces_of(model)
     pts = np.vstack([f["corners"] for f in fs])
@@ -2148,7 +2230,7 @@ def contract_problems(model, pivots):
     return probs, names
 
 
-def audit(model, tex, pivots=None, verbose=True, max_cubes=900):
+def audit(model, tex, pivots=None, verbose=True, max_cubes=1600):
     tex = np.asarray(tex)
     rep = {}
     faces = DA.faces_of(model)

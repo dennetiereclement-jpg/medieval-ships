@@ -17,9 +17,9 @@ OPTS = dict(panel="paint_v", strap="iron", arch="dbeam_h", arch_face="trim", met
             bays=((Z_ROOF0, Z_ROOF1, "metal", "metal_in"),),
             valance_x=1.14, valance_z=(1.45, 2.14))
 
-CHIMNEY = (-0.32, 4.01, -1.55)      # sommet de la cheminee (pivot de l'os cheminee)
+CHIMNEY = (-0.32, 4.25, -1.55)      # sommet de la cheminee (pivot de l'os cheminee)
 GEAR = (1.14, 2.22, -0.21)
-PISTON = (1.11, 1.70, 1.18)         # haut du cylindre (pivot de l'os piston_0)
+PISTON = (1.13, 1.70, 1.18)         # haut du cylindre (pivot de l'os piston_0)
 
 
 def chimney(m, cs):
@@ -27,38 +27,51 @@ def chimney(m, cs):
     x, ytop, z = CHIMNEY
     b = m.bone("cheminee", cs, pivot=CHIMNEY)
     m.box(b, "cheminee_embase", x - 0.14, roof_y(abs(x) + 0.14) - 0.03, z - 0.14, x + 0.14, 3.42, z + 0.14, "iron")
-    D.octo_tube(m, b, "cheminee_fut", (x, 3.37, z), (x, 3.98, z), 0.08, mat="copper", ends="soot")
-    m.box(b, "cheminee_bague", x - 0.105, 3.62, z - 0.105, x + 0.105, 3.68, z + 0.105, "brass")
-    m.box(b, "cheminee_chapeau", x - 0.12, 3.92, z - 0.12, x + 0.12, ytop, z + 0.12, {"all": "iron", "+y": "soot"})
+    D.octo_tube(m, b, "cheminee_fut", (x, 3.37, z), (x, 4.22, z), 0.1, mat="copper", ends="soot")
+    m.box(b, "cheminee_bague", x - 0.125, 3.70, z - 0.125, x + 0.125, 3.76, z + 0.125, "brass")
+    m.box(b, "cheminee_chapeau", x - 0.14, 4.14, z - 0.14, x + 0.14, ytop, z + 0.14, {"all": "iron", "+y": "soot"})
     # event secondaire
     xe, ze = 0.32, -1.80
     m.box(cs, "event_embase", xe - 0.1, roof_y(xe + 0.1) - 0.03, ze - 0.1, xe + 0.1, 3.40, ze + 0.1, "iron")
-    D.octo_tube(m, cs, "event_fut", (xe, 3.34, ze), (xe, 3.70, ze), 0.055, mat="copper", ends="soot")
-    m.box(cs, "event_chapeau", xe - 0.085, 3.64, ze - 0.085, xe + 0.085, 3.73, ze + 0.085, {"all": "iron", "+y": "soot"})
+    D.octo_tube(m, cs, "event_fut", (xe, 3.34, ze), (xe, 3.86, ze), 0.07, mat="copper", ends="soot")
+    m.box(cs, "event_chapeau", xe - 0.095, 3.80, ze - 0.095, xe + 0.095, 3.89, ze + 0.095, {"all": "iron", "+y": "soot"})
 
 
 def mechanism(m, cs):
     """Engrenage de laiton sur le flanc +x (axe dans la paroi) et piston a vapeur vertical pres du porche."""
     gx, gy, gz = GEAR
-    m.box(cs, "engrenage_axe", 0.98, gy - 0.02, gz - 0.02, 1.14, gy + 0.02, gz + 0.02, "iron")
+    m.box(cs, "engrenage_axe", 0.96, gy - 0.02, gz - 0.02, 1.14, gy + 0.02, gz + 0.02, "iron")
     D.engrenage(m, cs, "engrenage_x_0", GEAR, "x", 0.16, 0.12, teeth=8)
     px, py, pz = PISTON
-    D.octo_tube(m, cs, "piston_cylindre", (px, 1.30, pz), (px, py, pz), 0.065, mat="copper", ends="copper")
-    m.box(cs, "piston_culot", px - 0.08, 1.26, pz - 0.08, px + 0.08, 1.355, pz + 0.08, "brass")
-    m.box(cs, "piston_chapeau", px - 0.08, 1.645, pz - 0.08, px + 0.08, 1.725, pz + 0.08, "brass")
-    m.box(cs, "piston_support", 0.98, 1.40, pz - 0.03, px - 0.04, 1.46, pz + 0.03, "iron")
+    D.octo_tube(m, cs, "piston_cylindre", (px, 1.30, pz), (px, py, pz), 0.075, mat="copper", ends="copper")
+    m.box(cs, "piston_culot", px - 0.09, 1.26, pz - 0.09, px + 0.09, 1.355, pz + 0.09, "brass")
+    m.box(cs, "piston_chapeau", px - 0.09, 1.645, pz - 0.09, px + 0.09, 1.725, pz + 0.09, "brass")
+    m.box(cs, "piston_support", 0.96, 1.40, pz - 0.03, px - 0.04, 1.46, pz + 0.03, "iron")
     b = m.bone("piston_0", cs, pivot=PISTON)
-    m.box(b, "piston_tige", px - 0.035, 1.62, pz - 0.035, px + 0.035, 2.30, pz + 0.035, "steel")
-    m.box(b, "piston_tete", px - 0.06, 2.30, pz - 0.06, px + 0.06, 2.38, pz + 0.06, "brass")
-    m.box(b, "piston_bielle", 0.98, 2.32, pz - 0.02, px - 0.02, 2.36, pz + 0.02, "iron")
+    m.box(b, "piston_tige", px - 0.05, 1.62, pz - 0.05, px + 0.05, 2.30, pz + 0.05, "steel")
+    m.box(b, "piston_tete", px - 0.075, 2.30, pz - 0.075, px + 0.075, 2.38, pz + 0.075, "brass")
+    m.box(b, "piston_bielle", 0.96, 2.32, pz - 0.02, px - 0.02, 2.36, pz + 0.02, "iron")
+    # conduite de vapeur en cuivre le long du flanc, sous la corniche, sur deux colliers
+    D.octo_tube(m, cs, "tuyau_vapeur", (1.14, 2.30, 0.0), (1.14, 2.30, 1.05), 0.04, mat="copper", ends="brass")
+    for k, z in enumerate((0.08, 0.98)):
+        m.box(cs, "collier_tuyau_%d" % k, 0.96, 2.284, z - 0.02, 1.13, 2.316, z + 0.02, "iron")
 
 
 def decor(m, cs, opts):
-    D.galerie(m, cs, z0=-1.05, z1=0.95)
-    # chaudiere de cuivre couchee, caisse a outils, coffre
-    D.rouleaux(m, cs, 0, -0.92, -0.08, (-0.24,), 0.19, mat="copper", strap="iron")
-    D.malle(m, cs, 1, -0.5, (0.46, 0.34, 0.72), x=0.34, band="iron")
-    D.malle(m, cs, 2, 0.5, (0.94, 0.38, 0.52), band="iron")
+    D.galerie(m, cs, z0=-1.05, z1=1.62)
+    # chaudiere de cuivre couchee ; caisses a outils empilees ; caisse et coffre ; tonneaux en tete
+    D.rouleaux(m, cs, 0, -0.92, 0.05, (-0.24,), 0.21, mat="copper", strap="iron")
+    b1 = D.bag(m, cs, 1, (0.34, D.GAL_SEAT, -0.48))
+    cl.chest(m, b1, "caisse_1", (0.34, D.GAL_SEAT, -0.48), (0.46, 0.42, 0.80), mat="planks", band="dbeam_v",
+             lid=False, lock=False)
+    cl.chest(m, b1, "coffre_1", (0.34, D.GAL_SEAT + 0.36, -0.48), (0.36, 0.30, 0.56), mat="chest", band="iron")
+    b2 = D.bag(m, cs, 2, (0.0, D.GAL_SEAT, 0.55))
+    cl.chest(m, b2, "caisse_2", (0.0, D.GAL_SEAT, 0.55), (0.94, 0.40, 0.52), mat="planks", band="iron",
+             lid=False, lock=False)
+    cl.chest(m, b2, "coffre_2", (0.0, D.GAL_SEAT + 0.34, 0.55), (0.70, 0.30, 0.38), mat="chest", band="iron")
+    b3 = D.bag(m, cs, 3, (0.0, D.GAL_SEAT, 1.25))
+    for e, x in enumerate((-0.36, 0.36)):
+        D.tonneau(m, b3, "tonneau_%d" % e, x, 1.25, 0.17, 0.62, mat="dplanks")
     D.etal(m, cs, opts)
     D.lambrequins(m, cs, opts)
     chimney(m, cs)

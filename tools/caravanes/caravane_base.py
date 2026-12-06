@@ -42,8 +42,10 @@ R_RIM_F, N_RIM_F, PH_F = 0.482, 12, 0.0
 HUB_R = cl.wheel_reach(R_RIM_R, 0.11, N_RIM_R, PH_R) + 0.002
 HUB_F = cl.wheel_reach(R_RIM_F, 0.11, N_RIM_F, PH_F) + 0.002
 HITCH = (0.0, 0.66, 1.55)
-SHAFT_LEN = 3.0
-HORSE = (0.0, 0.0, 4.0)
+SHAFT_LEN = 2.2                           # (echelle de construction ; x S a l'export)
+STRINGER = ((1.76, 0.23), 0.28)    # pied des limons de l'escalier lateral (x, y) et hauteur du limon
+S = 1.25                                  # echelle d'export : caisse ~2.5 x 4.4, roues ~1.7 / 1.35 de diametre
+HORSE = (0.0, 0.0, 4.2)                   # position du cheval dans le repere FINAL (le cheval n'est pas mis a l'echelle)
 KINGPIN = (0.0, 0.76, ZF)
 CAISSE_PIVOT = (0.0, 1.0, -0.3)
 ROOF_TOP = ROOF_RIDGE                     # dessus de la toile au faite
@@ -57,13 +59,14 @@ def roof_y(x, inner=False):
 
 
 def pivots():
-    """Pivots attendus des os du contrat (audit)."""
-    return {
+    """Pivots attendus des os du contrat (audit), dans le repere final (x S)."""
+    p = {
         "train_avant": KINGPIN,
         "roue_av_g": (XW_F, HUB_F, ZF), "roue_av_d": (-XW_F, HUB_F, ZF),
         "roue_ar_g": (XW, HUB_R, ZR), "roue_ar_d": (-XW, HUB_R, ZR),
         "brancards": HITCH, "caisse": CAISSE_PIVOT,
     }
+    return {k: tuple(c * S for c in v) for k, v in p.items()}
 
 
 # ---------------------------------------------------------------- train de roulement
@@ -80,7 +83,7 @@ def running_gear(m):
     # plateau tournant : deux carres de fer (0 et 45 deg) a des hauteurs decalees
     m.rbox(tr, "sellette", (0, 0.71, ZF), (0.5, 0.06, 0.5), "iron", cl._ry(45.0))
     for s, nm in ((1, "roue_av_g"), (-1, "roue_av_d")):
-        cl.wheel(m, tr, nm, (s * XW_F, HUB_F, ZF), R_RIM_F, rim=0.11, th=0.19, n_rim=N_RIM_F, spokes=8, hub_r=0.165,
+        cl.wheel(m, tr, nm, (s * XW_F, HUB_F, ZF), R_RIM_F, rim=0.11, th=0.19, n_rim=N_RIM_F, spokes=10, hub_r=0.19, spoke_w=0.08,
                  hub_len=0.26, phase=PH_F, outward=s)
     # essieu arriere et ressorts a lames (fixes)
     ess = m.bone("essieu_ar", root, pivot=(0, HUB_R, ZR))
@@ -95,7 +98,7 @@ def running_gear(m):
             m.box(ess, "jumelle_%d_%d" % (s > 0, e > 0), x - 0.03, HUB_R + 0.0, ZR + e * 0.475 - 0.03, x + 0.03,
                   Y_SILL0 + 0.02, ZR + e * 0.475 + 0.03, "iron")
     for s, nm in ((1, "roue_ar_g"), (-1, "roue_ar_d")):
-        cl.wheel(m, root, nm, (s * XW, HUB_R, ZR), R_RIM_R, rim=0.11, th=0.19, n_rim=N_RIM_R, spokes=10, hub_r=0.2,
+        cl.wheel(m, root, nm, (s * XW, HUB_R, ZR), R_RIM_R, rim=0.11, th=0.19, n_rim=N_RIM_R, spokes=12, hub_r=0.23, spoke_w=0.08,
                  hub_len=0.3, phase=PH_R, outward=s)
     m.info["wheels"] = {"front_radius": round(HUB_F, 3), "rear_radius": round(HUB_R, 3)}
 
@@ -107,11 +110,11 @@ def shafts(m):
     tips = []
     for s in (1, -1):
         a = np.array([s * 0.42, hy, hz + 0.05])
-        tip = np.array([s * 0.62, 1.24, hz + SHAFT_LEN])
+        tip = np.array([s * (0.42 + 0.2 * SHAFT_LEN / 3.0), hy + 0.193 * SHAFT_LEN, hz + SHAFT_LEN])
         tips.append(tip)
         m.seg(b, "limon_%d" % (s > 0), a, tip, 0.13, 0.12, "beam", up=(0, 1, 0))
         d = (tip - a) / np.linalg.norm(tip - a)
-        for k, t in enumerate((0.12, 0.55, 0.97)):
+        for k, t in enumerate((0.36 / SHAFT_LEN, 0.55, 0.9)):
             p = a + (tip - a) * t
             m.seg(b, "limon_fer_%d_%d" % (s > 0, k), p - d * 0.03, p + d * 0.03, 0.165, 0.155, "iron", up=(0, 1, 0))
         # crochet de trait et anneau de bout (attaches avant)
@@ -121,8 +124,8 @@ def shafts(m):
     # palonnier (traverse entre les limons) et charniere au point d'attelage
     z1 = hz + 0.42
     t = (z1 - hz - 0.05) / SHAFT_LEN
-    y1 = hy + (1.24 - hy) * t
-    x1 = 0.42 + 0.2 * t
+    y1 = hy + 0.193 * SHAFT_LEN * t
+    x1 = 0.42 + 0.2 * SHAFT_LEN / 3.0 * t
     m.box(b, "palonnier", -x1 + 0.02, y1 - 0.055, z1 - 0.055, x1 - 0.02, y1 + 0.055, z1 + 0.055,
           {"all": "beam_h", "+x": "end", "-x": "end"})
     m.box(b, "palonnier_fer", -0.12, y1 - 0.075, z1 - 0.075, 0.12, y1 + 0.075, z1 + 0.075, "iron")
@@ -230,6 +233,23 @@ def side_wall(m, cs, s, opts):
     # lisse mediane entre les poteaux (sous les fenetres)
     xa, xb = out(L_LISSE_M)
     m.box(cs, "lisse_mediane_%s" % sd, xa, 1.56, Z_REAR + 0.1, xb, 1.62, Z_FRONT - 0.1, {"all": "beam_h", "+z": "end", "-z": "end"})
+    # caissons encadres (image etiree panel_*) entre poteaux et lisses : bas partout, haut dans les travees sans
+    # fenetre ; a 0.02 des poteaux / socles / lisses, epaisseur 0.98 .. 1.02 (dans la paroi de 0.02)
+    xa, xb = out((-0.02, 0.02))
+    wins = opts.get("windows", ((0.24, 0.82, 1.72, 2.42), (-1.82, -1.58, 1.92, 2.34)))
+    half = [0.07 if k in (0, len(posts) - 1) else 0.06 for k in range(len(posts))]
+    edges = [(Z_FRONT - 0.13 - 0.02, Z_FRONT + 0.05)] + [(z - w - 0.02, z + w + 0.02) for z, w in
+                                                         zip(posts[1:-1], half[1:-1])] + [(Z_REAR - 0.05, Z_REAR + 0.13 + 0.02)]
+    for k in range(len(posts) - 1):
+        za, zb = edges[k + 1][1] + 0.02, edges[k][0] - 0.02
+        if k == 0:
+            zb = min(zb, Z_FRONT - 0.17)                  # equerres avant
+        if k == len(posts) - 2:
+            za = max(za, Z_REAR + 0.17)                   # equerres arriere
+        face = "+x" if s > 0 else "-x"
+        m.box(cs, "caisson_bas_%s%d" % (sd, k), xa, Y_FLOOR + 0.19, za, xb, 1.54, zb, {"all": pm, face: "panel_low"})
+        if not any(w0 < zb and w1 > za for (w0, w1, _, _) in wins) and k not in opts.get("no_upper_panel", ()):
+            m.box(cs, "caisson_haut_%s%d" % (sd, k), xa, 1.64, za, xb, Y_EAVE - 0.16, zb, {"all": pm, face: "panel_up"})
     # ferrures d'angle (equerres du theme)
     for k, (za, zb) in enumerate(((Z_FRONT - 0.15, Z_FRONT + 0.07), (Z_REAR - 0.03, Z_REAR + 0.15))):
         for e, y in enumerate((Y_FLOOR + 0.32, Y_EAVE - 0.44)):
@@ -425,14 +445,14 @@ def corner_lanterns(m, cs, opts):
     glass = opts.get("lantern_glass", "glow_lantern")
     XL = 1.08
     for s, sd in ((1, "g"), (-1, "d")):
-        b, lp = cl.lantern(m, cs, "lanterne_av%s" % sd, (s * XL, ROOF_EY - 0.14, Z_ROOF1 - 0.06), drop=0.1, w=0.24,
+        b, lp = cl.lantern(m, cs, "lanterne_av%s" % sd, (s * XL, ROOF_EY - 0.14, Z_ROOF1 - 0.06), drop=0.1, w=0.28, gh=0.31,
                            glass=glass)
         lights.append(lp)
-    XP = 1.44
+    XP = 1.62
     for s, sd in ((1, "g"), (-1, "d")):
         xa, xb = (0.92, XP + 0.04) if s > 0 else (-XP - 0.04, -0.92)
-        m.box(cs, "potence_ar_%s" % sd, xa, 2.585, -2.07, xb, 2.645, -1.97, {"all": "iron", "+x": "trim", "-x": "trim"})
-        b, lp = cl.lantern(m, cs, "lanterne_ar%s" % sd, (s * XP, 2.585, -2.02), drop=0.1, w=0.24, glass=glass)
+        m.box(cs, "potence_ar_%s" % sd, xa, 2.66, -2.08, xb, 2.715, -1.99, {"all": "iron", "+x": "trim", "-x": "trim"})
+        b, lp = cl.lantern(m, cs, "lanterne_ar%s" % sd, (s * XP, 2.66, -2.035), drop=0.1, w=0.28, gh=0.31, glass=glass)
         lights.append(lp)
     m.info.setdefault("lights", []).extend(lights)
 
@@ -440,9 +460,9 @@ def corner_lanterns(m, cs, opts):
 def banners(m, cs, opts):
     """Bannieres (os banniere_g / banniere_d, pivot = milieu de la hampe) pendues par-dessus l'ourlet, sur la moitie
     arriere des flancs ; hampe doree a pommeaux, pattes de fer vers la rive du toit."""
-    z0, z1 = opts.get("banner_z", (-1.36, -0.56))
+    z0, z1 = opts.get("banner_z", (-1.45, -0.47))
     ytop = ROOF_EY + 0.1
-    L = opts.get("banner_len", 1.2)
+    L = opts.get("banner_len", 1.28)
     for s, sd in ((1, "g"), (-1, "d")):
         x = s * opts.get("banner_x", ROOF_EX + 0.08)
         b = m.bone("banniere_%s" % sd, cs, pivot=(x, ytop, (z0 + z1) / 2))
@@ -470,11 +490,17 @@ def side_steps(m, cs, opts):
     """Marches d'acces sur le flanc +x, entre les roues, comme sur les references : trois marches encastrees dans
     deux limons (z -0.42 et 0.09), ferrure de seuil."""
     zs = (-0.44, 0.09)
-    treads = ((1.12, 1.30, 0.8), (1.22, 1.45, 0.53), (1.39, 1.63, 0.26))
+    # quatre marches pleines (giron 0.23, contremarches fermees) entre deux limons epais
+    treads = ((1.12, 1.30, 0.86), (1.22, 1.45, 0.66), (1.37, 1.60, 0.46), (1.52, 1.76, 0.26))
     for k, (xa, xb, y) in enumerate(treads):
-        m.box(cs, "marche_%d" % k, xa, y - 0.06, zs[0] - 0.05, xb, y, zs[1], {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
+        m.box(cs, "marche_%d" % k, xa, y - 0.06, zs[0] - 0.05, xb, y, zs[1] + 0.05, {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
+        if k + 1 < len(treads):                          # contremarche sous le nez de la marche k, sur la marche k+1
+            yb = treads[k + 1][2] - 0.03
+            m.box(cs, "contremarche_%d" % k, xb - 0.06, yb, zs[0] - 0.005, xb - 0.02, y - 0.03, zs[1],
+                  {"all": "planks_v", "+y": "end"})
     for e, z in enumerate(zs):
-        m.seg(cs, "limon_marche_%d" % e, (1.0, Y_FLOOR - 0.05, z), (1.66, 0.09, z), 0.05, 0.15, "beam", up=(0, 0, 1))
+        m.seg(cs, "limon_marche_%d" % e, (1.0, Y_FLOOR - 0.02, z), STRINGER[0] + (z,), 0.06, STRINGER[1], "beam",
+              up=(0, 0, 1))
     m.box(cs, "marche_fer", 0.98, 0.86, zs[0] + 0.05, 1.06, 1.0, 0.04, "iron")
 
 
@@ -536,6 +562,7 @@ def rack(m, cs, opts, z0=-1.75, z1=1.45, hw=0.66):
 # ---------------------------------------------------------------- montage
 def build(tid, opts, decor=None):
     m = cl.Model(tid)
+    m.scale = S
     running_gear(m)
     shafts(m)
     cs = m.bone("caisse", m.root, pivot=CAISSE_PIVOT)
