@@ -19,6 +19,12 @@ Checks
   moderation    the loudest a layer can get (base x the largest point of each curve x (1 + jitter)) stays <= 1.0; the
                 pitch stays inside Minecraft's 0.5..2.0; no random layer fires more often than every 3 ticks; the rare
                 sounds (boiler whistle, neigh, whispers, the creature's call) keep long intervals.
+  caravans      (1.42.0 addendum) the driver's events (played by the caravan code at a change of speed) exist with 4 to 6
+                variants, the lantern, gravel and three wheel events exist; no caravan profile has a hoof layer (the
+                caravan code plays @surface_step at each animated hoof contact: a random hoof layer would double the
+                steps); the wheel loops are gated by speed bands that cover the whole range (walk / trot / gallop); the
+                lanterns clink, rattle their chain and flutter (loop) at the "lanterns" anchor; the gravel only plays
+                from the trot up; the horse breathes harder at the gallop.
 """
 import json
 import os
@@ -48,8 +54,21 @@ RARE = {"medievalships:vehicle.steam.whistle": 2400, "medievalships:vehicle.cara
 PROFILE_KEYS = {"include", "cull_distance", "layers", "impact"}
 LAYER_KEYS = {"id", "kind", "sound", "anchor", "spread", "interval", "rate", "volume", "pitch", "fade_ticks", "when"}
 CURVE_KEYS = {"speed", "turn", "accel", "rough"}
-WHEN_KEYS = {"min_speed", "max_speed", "min_turn", "moving", "accelerating"}
+WHEN_KEYS = {"min_speed", "max_speed", "min_turn", "max_turn", "min_rough", "max_rough", "moving", "accelerating"}
 BUDGET = 8 * 1024 * 1024
+# events played by code rather than by a profile (no "used by no profile" warning): the driver's reactions and the
+# horse's gallop (kept for the caravan code)
+PLAYED_BY_CODE = {"vehicle.driver.click", "vehicle.driver.kiss", "vehicle.driver.rein_snap", "vehicle.driver.whistle",
+                  "vehicle.driver.whoa", "vehicle.caravan.horse_gallop"}
+# events the 1.42.0 addendum asks for, with the number of own variants allowed
+REQUIRED_EVENTS = {"vehicle.driver.click": (4, 6), "vehicle.driver.kiss": (4, 6), "vehicle.driver.rein_snap": (4, 6),
+                   "vehicle.driver.whistle": (4, 6), "vehicle.driver.whoa": (4, 6), "vehicle.lantern.clink": (3, 6),
+                   "vehicle.lantern.chain": (3, 6), "vehicle.lantern.flame": (3, 6), "vehicle.caravan.gravel": (3, 6),
+                   "vehicle.caravan.wheels_slow_loop": (3, 6), "vehicle.caravan.wheels_medium_loop": (3, 6),
+                   "vehicle.caravan.wheels_fast_loop": (3, 6)}
+# a caravan profile must not play hooves itself
+HOOF_SOUNDS = {"@surface_step", "minecraft:entity.horse.gallop", "minecraft:entity.horse.step",
+               "minecraft:entity.horse.step_wood", "medievalships:vehicle.caravan.horse_gallop"}
 
 errors = []
 warnings = []
@@ -130,6 +149,41 @@ def check_block(where, name, b, need_base, positive=False):
     return lo, hi
 
 
+def band(layer):
+    w = layer.get("when") or {}
+    lo = w.get("min_speed") if is_num(w.get("min_speed")) else 0.0
+    hi = w.get("max_speed") if is_num(w.get("max_speed")) else 1.0
+    return lo, hi
+
+
+def check_caravan(where, layers):
+    """The 1.42.0 caravan rules (see the module doc)."""
+    def sound(l):
+        return l.get("sound") if isinstance(l.get("sound"), str) else ""
+
+    for l in layers:
+        if l.get("kind") == "random" and (sound(l) in HOOF_SOUNDS or l.get("anchor") == "hooves"):
+            err("%s layer %s: hoof steps are played by the caravan code at each hoof contact, no hoof layer in a profile"
+                % (where, l.get("id")))
+    wheels = [l for l in layers if l.get("kind") == "loop" and sound(l).startswith("medievalships:vehicle.caravan.wheels_")]
+    bands = [band(l) for l in wheels]
+    if len(set(sound(l) for l in wheels)) < 3:
+        err(where + ": the wheels need three loops (walk, trot, gallop)")
+    gaps = [x / 100.0 for x in range(3, 101) if not any(lo <= x / 100.0 <= hi for lo, hi in bands)]
+    if gaps:
+        err("%s: no wheel loop between speed %.2f and %.2f" % (where, gaps[0], gaps[-1]))
+    for snd, kind in (("lantern.clink", "random"), ("lantern.chain", "random"), ("lantern.flame", "loop")):
+        if not any(sound(l) == "medievalships:vehicle." + snd and l.get("kind") == kind and l.get("anchor") == "lanterns"
+                   for l in layers):
+            err("%s: needs a %s layer of vehicle.%s at the lanterns anchor" % (where, kind, snd))
+    for l in layers:
+        if sound(l) == "medievalships:vehicle.caravan.gravel" and band(l)[0] < 0.4:
+            err("%s layer %s: the gravel crunches from the trot up (when.min_speed >= 0.4)" % (where, l.get("id")))
+    if not any(sound(l) in ("medievalships:vehicle.caravan.horse_snort", "medievalships:vehicle.caravan.horse_breath",
+                            "minecraft:entity.horse.breathe") and band(l)[0] >= 0.75 for l in layers):
+        err(where + ": the horse should breathe harder at the gallop (a breath layer with when.min_speed >= 0.75)")
+
+
 def resolve(name, profiles, seen=()):
     if name in seen:
         err("profile %s: include cycle %s" % (name, " > ".join(seen + (name,))))
@@ -152,6 +206,7 @@ def main():
 
     # ---------------------------------------------------------------- sounds.json
     nfiles = 0
+    own_count = {}
     for key, ev in sounds.items():
         if not key.startswith("vehicle."):
             continue
@@ -190,6 +245,7 @@ def main():
                     err("%s: %d Hz" % (os.path.relpath(f, ROOT), info[1]))
         if own and not 3 <= own <= 6:
             warnings.append("sounds.json %s: %d variants (3 to 6 expected)" % (key, own))
+        own_count[key] = own
     total = 0
     for d, _, fs in os.walk(SOUND_DIR):
         for f in fs:
@@ -199,6 +255,11 @@ def main():
                 err("orphan file %s (not in sounds.json)" % os.path.relpath(p, ROOT))
     if total > BUDGET:
         err("sounds/vehicle holds %.2f MB, over the 8 MB budget" % (total / 1048576.0))
+    for key, (lo, hi) in REQUIRED_EVENTS.items():
+        if key not in sounds:
+            err("sounds.json: missing event %s" % key)
+        elif not lo <= own_count.get(key, 0) <= hi:
+            err("sounds.json %s: %d own variants (%d to %d expected)" % (key, own_count.get(key, 0), lo, hi))
 
     # ---------------------------------------------------------------- profiles
     profiles = {}
@@ -314,6 +375,8 @@ def main():
                             err("%s: when.%s must be in 0..1" % (lw, k))
                     if is_num(w.get("min_speed")) and is_num(w.get("max_speed")) and w["min_speed"] > w["max_speed"]:
                         err(lw + ": when.min_speed > max_speed")
+        if caravan:
+            check_caravan(where, [l for _, l in resolved if isinstance(l, dict)])
         imp = p.get("impact")
         if imp is not None:
             if not isinstance(imp, dict) or set(imp) - {"sound", "anchor", "min"}:
@@ -330,7 +393,7 @@ def main():
         else:
             warnings.append(where + ": no impact sound")
     for key in sounds:
-        if key.startswith("vehicle.") and "medievalships:" + key not in used:
+        if key.startswith("vehicle.") and "medievalships:" + key not in used and key not in PLAYED_BY_CODE:
             warnings.append("event vehicle.%s is used by no profile" % key[len("vehicle."):])
 
     nev = sum(1 for k in sounds if k.startswith("vehicle."))

@@ -4,28 +4,46 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
+import net.minecraft.block.BlockState;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.item.ItemModelManager;
 import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.render.state.CameraRenderState;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
+import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.registry.Registries;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.RotationAxis;
 
+import fr.medievalships.MedievalShips;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.CaravanRig;
 import fr.medievalships.client.model.HorseRig;
 import fr.medievalships.core.ShipPose;
+import fr.medievalships.core.caravan.CaravanDriverGesture;
+import fr.medievalships.core.caravan.CaravanGears;
+import fr.medievalships.core.caravan.CaravanPendulum;
 import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.core.caravan.CaravanSpec;
 import fr.medievalships.core.caravan.CaravanType;
@@ -34,28 +52,41 @@ import fr.medievalships.data.ConfigManager;
 
 /**
  * Draws a caravan and its horse (1.42.0), in the body's frame (its model's: +Z forward): the body with its procedural
- * animation ({@link CaravanRig}: wheels, front axle steered by the articulation, shafts, suspension, lanterns, fabrics...),
- * the horse in its place in the shafts with its gaits ({@link HorseGait}, cross-faded, played at the pace of the real speed),
- * its armour following its bones, and the reins from the driver's hands to the bit (slack at rest, taut at speed). Beyond the
- * settings' distances: still (no animation), then no details, then not drawn ({@link CaravanSettings}).
+ * animation ({@link CaravanRig}: wheels, front axle steered by the articulation, shafts, suspension by gait, the jolt of a
+ * change of step, lanterns on their pendulums, fabrics...), the horse in its place in the shafts with its gaits and its
+ * reactions ({@link HorseGait}, played at the pace of the real speed, {@link CaravanAnim}), its armour following its bones,
+ * the reins from the driver's hands to the bit (slack at rest, taut at speed, snapped or pulled with his gesture), the
+ * attachments of the descriptor drawn from the game's registries ({@link CaravanAttachments}: lanterns hanging on their
+ * chains, crates, pots...) with the halo of their lights, and the driver's words in a parchment bubble over his head. Beyond
+ * the settings' distances: still (no animation), then no details, then not drawn ({@link CaravanSettings}).
  */
 public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRenderer.State> {
 	private static final Identifier REINS_TEXTURE = Identifier.ofVanilla("textures/block/white_wool.png");
 	/** The leather of the reins (ARGB, multiplied with the white wool). */
 	private static final int REINS_COLOR = 0xFF4A3322;
-	private static final int LAMPS_BLOCK_LIGHT = 13;
+	/** The driver's speech bubble (parchment) and the lights' halo (white, tinted by the light's kind). */
+	public static final Identifier BUBBLE_TEXTURE = MedievalShips.id("textures/misc/bulle_cocher.png");
+	public static final Identifier HALO_TEXTURE = MedievalShips.id("textures/misc/halo_lanterne.png");
+	/** How long the driver's words stay over his head (seconds), the last part fading. */
+	public static final double BUBBLE_SECONDS = 1.6, BUBBLE_FADE = 0.35;
+	private static final int BUBBLE_TEXT_COLOR = 0x3B2414;
+	/** Speech bubbles drawn (the gametest) and the key of the last one's words. */
+	public static int bubblesDrawn;
+	@Nullable
+	public static String lastBubble;
 
 	private final MeshEmitter emitter = new MeshEmitter();
 	private final HorseRig.TransformSink horseSink = new HorseRig.TransformSink(null);
+	private final TextRenderer font;
+	private final ItemModelManager items;
 
-	/** What a caravan keeps between frames for its horse (client): its gait, the clock, a pose for the bit. */
-	static final class Anim {
-		CaravanModels.Horse horse;
-		HorseGait gait;
-		BbModel.Pose bitPose;
-		long lastNanos;
-		float lastHorseYaw;
-		double turn;
+	/** An attachment ready to draw: its transform in the body's frame, as a block model or an item, its chain's links. */
+	record Piece(Matrix4f matrix, @Nullable BlockState block, @Nullable ItemRenderState item, boolean lit, List<Matrix4f> chain,
+			@Nullable BlockState chainState) {
+	}
+
+	/** A light's halo: where (the body's frame), how wide (blocks), its colour with its intensity (ARGB). */
+	record Halo(float x, float y, float z, float size, int color) {
 	}
 
 	public static class State extends EntityRenderState {
@@ -66,7 +97,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		float bodyYaw;
 		float articulation;
 		final double[] horseLocal = new double[3];
-		final CaravanRig.State rig = new CaravanRig.State();
+		CaravanRig.State rig = new CaravanRig.State();
 		final List<HorseGait.Layer> layers = new ArrayList<>();
 		boolean animate;
 		boolean details;
@@ -74,14 +105,26 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		@Nullable
 		CaravanModels.Horse horse;
 		boolean reins;
-		/** Reins: the two hands and the two ends at the bit, in the body's frame; the sag at the middle. */
+		/** Reins: the two hands and the two ends at the bit, in the body's frame; the sag at the middle; the snap's wave. */
 		final double[][] reinPoints = new double[4][3];
-		double sag;
+		double sag, wave, wavePhase;
+		/** The lamps' block light this frame (13 give or take their flicker). */
+		int lampLevel = 13;
+		final List<Piece> pieces = new ArrayList<>();
+		final List<Halo> halos = new ArrayList<>();
+		/** The driver's words, their fade (0..1) and pop (scale), where the bubble's tip is (the body's frame). */
+		@Nullable
+		OrderedText bubble;
+		int bubbleWidth;
+		float bubbleAlpha, bubbleScale;
+		final double[] bubblePos = new double[3];
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
 		super(context);
 		this.shadowRadius = 0f;
+		this.font = context.getTextRenderer();
+		this.items = context.getItemModelManager();
 	}
 
 	@Override
@@ -89,18 +132,20 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		return new State();
 	}
 
-	/** Culled with the whole team: its box (body and horse) and a margin for the lanterns and the horse's head. */
+	/** Culled with the whole team: its box (body and horse) and a margin for the lanterns, the horse's head and the bubble. */
 	@Override
 	protected Box getBoundingBox(CaravanEntity entity) {
-		return entity.getBoundingBox().expand(1.0);
+		return entity.getBoundingBox().expand(1.0, 2.0, 1.0);
 	}
 
 	@Override
 	public void updateRenderState(CaravanEntity entity, State state, float tickProgress) {
 		super.updateRenderState(entity, state, tickProgress);
 		CaravanSettings s = ConfigManager.server().caravanes;
-		state.type = entity.caravanType();
-		state.spec = entity.spec();
+		CaravanType type = entity.caravanType();
+		CaravanSpec spec = entity.spec();
+		state.type = type;
+		state.spec = spec;
 		state.bodyYaw = entity.getLerpedYaw(tickProgress);
 		state.articulation = entity.articulation(tickProgress);
 		double[] hl = entity.horseLocal(tickProgress);
@@ -108,70 +153,227 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		double d2 = state.squaredDistanceToCamera;
 		state.animate = d2 < s.animationDistance * s.animationDistance;
 		state.details = d2 < s.detailDistance * s.detailDistance;
-		CaravanRig.State r = state.rig;
+		boolean effects = d2 < s.effectsDistance * s.effectsDistance;
+		ShipPose body = entity.pose(tickProgress);
+		double[] hw = body.toWorld(hl[0], hl[1] + 1.0, hl[2]);
+		state.horseLight = WorldRenderer.getLightmapCoordinates(entity.getEntityWorld(), BlockPos.ofFloored(hw[0], hw[1], hw[2]));
+		CaravanModels.Body model = CaravanModels.body(type);
+		List<CaravanAttachments.Resolved> attachments = s.attachments ? CaravanAttachments.of(type, spec) : List.of();
+
+		// what moves with time: the gait and its reactions, the hooves' steps, the pendulums
+		CaravanAnim a = CaravanAnim.of(entity);
+		a.pendulums(model == null ? 0 : model.rig().lanternCount(), attachments.size());
+		a.advance(entity, tickProgress, state.animate, effects);
+
+		double time = (entity.age + tickProgress) / 20.0;
+		CaravanRig.State r = new CaravanRig.State();
 		r.distance = state.animate ? entity.travelled(tickProgress) : 0;
 		r.speed = entity.forwardSpeed();
 		r.accel = entity.acceleration();
 		r.turn = -entity.turnRate();
 		r.articulation = state.articulation;
 		r.rough = entity.roughness();
-		r.time = (entity.age + tickProgress) / 20.0;
+		r.time = time;
 		r.details = state.details;
 		r.seed = (entity.getId() % 97) * 1.37;
-		ShipPose body = entity.pose(tickProgress);
-		double[] hw = body.toWorld(hl[0], hl[1] + 1.0, hl[2]);
-		state.horseLight = WorldRenderer.getLightmapCoordinates(entity.getEntityWorld(), BlockPos.ofFloored(hw[0], hw[1], hw[2]));
-		// the horse's gait (one per caravan, advanced once per frame)
+		double age = entity.reactionAge(tickProgress) / 20.0;
+		CaravanGears.Reaction reaction = entity.reaction();
+		r.joltTime = age;
+		r.joltKick = reaction.up() ? 1 : reaction == CaravanGears.Reaction.NONE ? 0 : -1;
+		r.stride = a.stride();
+		double[] g = a.gaitWeights();
+		r.walk = g[0];
+		r.trot = g[1];
+		r.gallop = g[2];
+		if (a.swingPitch.length > 0) {
+			r.swingPitch = a.swingPitch.clone();
+			r.swingRoll = a.swingRoll.clone();
+		}
+		state.rig = r;
+		double flicker = 0.75 + 0.15 * Math.sin(time * 11.3 + r.seed) + 0.1 * Math.sin(time * 27.1 + r.seed * 2.3);
+		state.lampLevel = (int) Math.round(10 + 5 * flicker);
+
+		// the horse
 		CaravanModels.Horse horse = CaravanModels.horse();
 		state.horse = horse;
 		state.layers.clear();
-		state.reins = false;
-		if (horse == null) {
-			return;
-		}
-		Anim a = entity.renderData instanceof Anim x ? x : null;
-		if (a == null || a.horse != horse) {
-			a = new Anim();
-			a.horse = horse;
-			CaravanModels.Horse h = horse;
-			a.gait = new HorseGait(horse.speeds(), h::length, entity.getUuid().getLeastSignificantBits());
-			a.bitPose = horse.model().newPose();
-			a.lastNanos = System.nanoTime();
-			a.lastHorseYaw = entity.horseYaw(tickProgress);
-			entity.renderData = a;
-		}
-		long now = System.nanoTime();
-		double dt = Math.min(0.25, Math.max(0, (now - a.lastNanos) / 1e9));
-		a.lastNanos = now;
-		float hy = entity.horseYaw(tickProgress);
-		if (dt > 1e-4) {
-			double turn = ShipPose.wrapDegrees(hy - a.lastHorseYaw) / (dt * 20.0);
-			a.turn += (turn - a.turn) * Math.min(1, dt * 8);
-		}
-		a.lastHorseYaw = hy;
-		if (state.animate) {
-			a.gait.update(entity.forwardSpeed(), a.turn, dt);
-			state.layers.addAll(a.gait.layers());
-		}
-		// the reins: from the driver's hands (or the bench, slack, when nobody drives) to the bit
-		state.reins = s.reins && state.details;
+		state.layers.addAll(a.layers);
+
+		// the reins: from the driver's hands (or the bench, slack, when nobody drives) to the bit, moved by his gesture
+		Entity driver = entity.driver();
+		CaravanDriverGesture.Pose gesture = driver == null ? CaravanDriverGesture.Pose.REST : CaravanDriverGesture.at(reaction, age, entity.gear());
+		state.reins = s.reins && state.details && horse != null;
 		if (state.reins) {
-			horse.rig().pose(a.bitPose, state.layers);
-			double[][] bit = horse.rig().bit(a.bitPose);
+			BbModel.Pose bitPose = a.posed && a.horsePose != null ? a.horsePose : horse.model().scratchPose();
+			if (!a.posed) {
+				horse.rig().pose(bitPose, state.layers);
+			}
+			double[][] bit = horse.rig().bit(bitPose);
 			ShipPose horseFrame = new ShipPose(hl[0], hl[1], hl[2], state.articulation);
-			CaravanSpec spec = entity.spec();
 			double[] hands = spec.reins();
-			Entity driver = entity.driver();
-			double handsY = hands[1] - (driver == null ? 0.35 : 0);
+			double handsY = hands[1] - (driver == null ? 0.35 : 0) + gesture.handUp();
+			double handsZ = hands[2] - gesture.handBack();
 			double spread = driver == null ? 0.25 : 0.17;
-			state.reinPoints[0] = new double[] {hands[0] + spread, handsY, hands[2]};
-			state.reinPoints[1] = new double[] {hands[0] - spread, handsY, hands[2]};
+			state.reinPoints[0] = new double[] {hands[0] + spread, handsY, handsZ};
+			state.reinPoints[1] = new double[] {hands[0] - spread, handsY, handsZ};
 			state.reinPoints[2] = horseFrame.toWorld(bit[0][0], bit[0][1], bit[0][2]);
 			state.reinPoints[3] = horseFrame.toWorld(bit[1][0], bit[1][1], bit[1][2]);
 			double tension = driver == null ? 0 : Math.min(1, Math.abs(entity.forwardSpeed()) / 0.1);
+			tension = Math.max(tension, Math.min(1, gesture.handBack() / 0.15));
 			double len = Math.hypot(state.reinPoints[2][0] - state.reinPoints[0][0], state.reinPoints[2][2] - state.reinPoints[0][2]);
 			state.sag = len * (0.16 - 0.14 * tension) + 0.01;
+			state.wave = gesture.wave();
+			state.wavePhase = gesture.phase();
 		}
+
+		// the attachments and their lights
+		state.pieces.clear();
+		state.halos.clear();
+		a.flames.clear();
+		a.flameKinds.clear();
+		if (!attachments.isEmpty()) {
+			double night = entity.getEntityWorld() instanceof ClientWorld cw ? CaravanAnim.night(cw, entity) : 0;
+			pieces(entity, state, model, attachments, a, flicker, night, s.lanternHalos && state.details);
+		}
+
+		// the driver's words over his head, for everybody near by (not for himself, looking through his own eyes)
+		state.bubble = null;
+		if (s.speechBubbles && state.animate && age < BUBBLE_SECONDS && entity.reactionSerial() > 0) {
+			String key = CaravanGears.phrase(reaction, entity.gear(), entity.getId(), entity.gearChangeTick());
+			MinecraftClient mc = MinecraftClient.getInstance();
+			boolean self = driver != null && driver == mc.player && mc.options.getPerspective().isFirstPerson();
+			if (key != null && !self) {
+				state.bubble = Text.translatable(key).asOrderedText();
+				state.bubbleWidth = font.getWidth(state.bubble);
+				state.bubbleAlpha = (float) Math.max(0, Math.min(1, (BUBBLE_SECONDS - age) / BUBBLE_FADE));
+				state.bubbleScale = (float) (age < 0.12 ? 0.6 + 0.45 * age / 0.12 : age < 0.2 ? 1.05 - 0.05 * (age - 0.12) / 0.08 : 1.0);
+				CaravanSpec.Seat seat = spec.seat(CaravanSpec.DRIVER);
+				state.bubblePos[0] = seat.x();
+				state.bubblePos[1] = seat.y() + 1.75 + 0.1 * age / BUBBLE_SECONDS;
+				state.bubblePos[2] = seat.z();
+				lastBubble = key;
+			}
+		}
+	}
+
+	/** Places each attachment: its bone's pose, its point, its pendulum and chain when it hangs, its turn and size. */
+	private void pieces(CaravanEntity entity, State state, @Nullable CaravanModels.Body model, List<CaravanAttachments.Resolved> attachments,
+			CaravanAnim a, double flicker, double night, boolean halos) {
+		BbModel.Pose pose = null;
+		if (model != null) {
+			pose = model.model().scratchPose();
+			if (state.animate) {
+				model.rig().pose(pose, state.rig);
+			}
+		}
+		for (int i = 0; i < attachments.size(); i++) {
+			CaravanAttachments.Resolved res = attachments.get(i);
+			CaravanSpec.Attachment at = res.spec();
+			if (!res.drawn() && !at.lit()) {
+				continue;
+			}
+			BbModel.Bone bone = model == null || at.bone().isEmpty() ? null : model.model().bonesByName.get(at.bone());
+			Matrix4f m = new Matrix4f();
+			float[] d = bone == null || pose == null ? null : model.model().boneDelta(pose, bone);
+			if (d != null) {
+				float[] b = BbModel.toBlocks(d);
+				m.set(b[0], b[4], b[8], 0, b[1], b[5], b[9], 0, b[2], b[6], b[10], 0, b[3], b[7], b[11], 1);
+			}
+			double[] p = at.local();
+			m.translate((float) p[0], (float) p[1], (float) p[2]);
+			List<Matrix4f> chain = List.of();
+			BlockState chainState = null;
+			if (at.hang()) {
+				// its own pendulum, unless the bone it follows already swings (a lanterne_* bone)
+				boolean boneSwings = bone != null && bone.name.toLowerCase(java.util.Locale.ROOT).startsWith("lanterne_");
+				double length = at.chain() / 16.0;
+				CaravanPendulum pendulum = boneSwings ? null : a.hang(i, Math.max(0.25, length + 0.35 * at.scale()));
+				if (pendulum != null) {
+					m.rotateZ((float) Math.toRadians(-pendulum.roll()));
+					m.rotateX((float) Math.toRadians(-pendulum.pitch()));
+				}
+				if (length > 0.01) {
+					chainState = chain(res.used());
+					if (chainState != null) {
+						chain = new ArrayList<>();
+						int n = Math.max(1, (int) Math.round(length));
+						float h = (float) (length / n), w = Math.min(1f, Math.max(0.5f, h));
+						for (int k = 0; k < n; k++) {
+							chain.add(new Matrix4f(m).translate(-0.5f * w, -(k + 1) * h, -0.5f * w).scale(w, h, w));
+						}
+					}
+				}
+				m.translate(0, (float) -length, 0);
+			}
+			double[] rot = at.rot();
+			m.rotateZ((float) Math.toRadians(-rot[2]));
+			m.rotateY((float) Math.toRadians(rot[1]));
+			m.rotateX((float) Math.toRadians(-rot[0]));
+			m.scale((float) at.scale());
+			if (at.lit()) {
+				// the flame: inside the lantern's glass (standing or hanging), at the centre of an item
+				float fy = res.state() != null ? (at.hang() ? -0.62f : 0.32f) : 0f;
+				Vector3f flame = m.transformPosition(new Vector3f(0, fy, 0));
+				a.flames.add(new double[] {flame.x, flame.y, flame.z});
+				a.flameKinds.add(at.light());
+				if (halos) {
+					double k = Math.max(0, Math.min(1, flicker * (0.25 + 0.75 * night)));
+					state.halos.add(new Halo(flame.x, flame.y, flame.z, (float) (0.95 * Math.max(0.5, at.scale())), tint(lightColor(at.light()), k)));
+				}
+			}
+			if (!res.drawn()) {
+				continue;
+			}
+			ItemRenderState item = null;
+			if (res.state() != null) {
+				m.translate(-0.5f, at.hang() ? -1f : 0f, -0.5f);
+			} else {
+				item = new ItemRenderState();
+				items.updateForNonLivingEntity(item, res.stack(), ItemDisplayContext.NONE, entity);
+				if (item.isEmpty()) {
+					continue;
+				}
+				if (at.hang()) {
+					m.translate(0, -0.5f, 0);
+				}
+			}
+			state.pieces.add(new Piece(m, res.state(), item, at.lit(), chain, chainState));
+		}
+	}
+
+	private static BlockState ironChain, copperChain;
+
+	/** The chain a hanging piece hangs on: copper for a copper piece, iron otherwise (null if the game has none). */
+	@Nullable
+	private static BlockState chain(@Nullable String piece) {
+		boolean copper = piece != null && piece.contains("copper");
+		if (copper ? copperChain == null : ironChain == null) {
+			Identifier id = Identifier.tryParse(copper ? CaravanAttachments.COPPER_CHAIN : CaravanAttachments.IRON_CHAIN);
+			BlockState st = id == null ? null : Registries.BLOCK.getOptionalValue(id).map(b -> b.getDefaultState()).filter(b -> !b.isAir()).orElse(null);
+			if (copper) {
+				copperChain = st;
+			} else {
+				ironChain = st;
+			}
+		}
+		return copper ? copperChain : ironChain;
+	}
+
+	/** The colour of a kind of light (RGB). */
+	static int lightColor(String kind) {
+		return switch (kind) {
+			case "ame" -> 0x5AE6F0;
+			case "violette" -> 0xB46CFF;
+			case "cuivre" -> 0x9EE07A;
+			default -> 0xFFB45A;
+		};
+	}
+
+	/** A colour scaled by an intensity, alpha too (an additive halo). */
+	private static int tint(int rgb, double k) {
+		int rr = (int) (((rgb >> 16) & 0xFF) * k), gg = (int) (((rgb >> 8) & 0xFF) * k), bb = (int) ((rgb & 0xFF) * k);
+		int aa = (int) (255 * k);
+		return (aa << 24) | (rr << 16) | (gg << 8) | bb;
 	}
 
 	@Override
@@ -182,8 +384,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		}
 		CaravanModels.Body body = CaravanModels.body(type);
 		int light = state.light;
-		int lit = LightmapTextureManager.pack(Math.max(LAMPS_BLOCK_LIGHT, LightmapTextureManager.getBlockLightCoordinates(light)),
-				LightmapTextureManager.getSkyLightCoordinates(light));
+		int sky = LightmapTextureManager.getSkyLightCoordinates(light);
+		int lit = LightmapTextureManager.pack(Math.max(state.lampLevel, LightmapTextureManager.getBlockLightCoordinates(light)), sky);
 		int glow = LightmapTextureManager.MAX_LIGHT_COORDINATE;
 		matrices.push();
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-state.bodyYaw));
@@ -191,7 +393,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		if (body != null) {
 			BbModel model = body.model();
 			CaravanRig rig = body.rig();
-			CaravanRig.State rs = copy(state.rig); // the commands run after every caravan's state is made
+			CaravanRig.State rs = state.rig.copy(); // the commands run after every caravan's state is made
 			boolean animate = state.animate;
 			int textures = body.textures().size();
 			for (int tex = 0; tex < Math.max(1, Math.min(textures, model.textureCount())); tex++) {
@@ -249,38 +451,115 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			for (int i = 0; i < 4; i++) {
 				pts[i] = state.reinPoints[i].clone();
 			}
-			double sag = state.sag;
+			double sag = state.sag, wave = state.wave, phase = state.wavePhase;
 			RenderLayer layer = RenderLayers.entityCutoutNoCull(REINS_TEXTURE);
 			queue.submitCustom(matrices, layer, (entry, vertices) -> {
 				BbModel.QuadSink sink = emitter.begin(entry, vertices, light, light, light, false, false, false, REINS_COLOR);
-				rein(sink, pts[0], pts[2], sag);
-				rein(sink, pts[1], pts[3], sag);
+				rein(sink, pts[0], pts[2], sag, wave, phase);
+				rein(sink, pts[1], pts[3], sag, wave, phase + 0.4);
 			});
+		}
+		// the attachments: block models, items, their chains
+		for (Piece p : state.pieces) {
+			int pl = p.lit() ? lit : light;
+			for (Matrix4f c : p.chain()) {
+				matrices.push();
+				matrices.multiplyPositionMatrix(c);
+				queue.submitBlock(matrices, p.chainState(), light, OverlayTexture.DEFAULT_UV, 0);
+				matrices.pop();
+			}
+			matrices.push();
+			matrices.multiplyPositionMatrix(p.matrix());
+			if (p.block() != null) {
+				queue.submitBlock(matrices, p.block(), pl, OverlayTexture.DEFAULT_UV, 0);
+			} else if (p.item() != null) {
+				p.item().render(matrices, queue, pl, OverlayTexture.DEFAULT_UV, 0);
+			}
+			matrices.pop();
+			CaravanAttachments.drawn++;
+		}
+		// the lights' halos and the driver's words: turned towards the camera
+		for (Halo h : state.halos) {
+			matrices.push();
+			matrices.translate(h.x(), h.y(), h.z());
+			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.bodyYaw));
+			matrices.multiply(cameraState.orientation);
+			float sz = h.size() / 2;
+			int color = h.color();
+			queue.submitCustom(matrices, RenderLayers.eyes(HALO_TEXTURE), (entry, vertices) -> {
+				// counter-clockwise as the camera sees it (the camera looks down -Z of its own frame)
+				vertex(vertices, entry, sz, -sz, 0, color, 1, 1, glow);
+				vertex(vertices, entry, sz, sz, 0, color, 1, 0, glow);
+				vertex(vertices, entry, -sz, sz, 0, color, 0, 0, glow);
+				vertex(vertices, entry, -sz, -sz, 0, color, 0, 1, glow);
+			});
+			matrices.pop();
+			CaravanAttachments.halos++;
+		}
+		if (state.bubble != null && state.bubbleAlpha > 0.06f) {
+			bubble(state, matrices, queue, cameraState);
 		}
 		matrices.pop();
 		super.render(state, matrices, queue, cameraState);
 	}
 
-	private static CaravanRig.State copy(CaravanRig.State s) {
-		CaravanRig.State c = new CaravanRig.State();
-		c.distance = s.distance;
-		c.speed = s.speed;
-		c.accel = s.accel;
-		c.turn = s.turn;
-		c.articulation = s.articulation;
-		c.rough = s.rough;
-		c.time = s.time;
-		c.details = s.details;
-		c.seed = s.seed;
-		return c;
+	/**
+	 * The parchment bubble and its words, over the driver's head: billboarded like a name tag (text units, y down, the tip
+	 * of its tail at the origin), drawn at full brightness, popping in then fading out.
+	 */
+	private void bubble(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
+		matrices.push();
+		matrices.translate(state.bubblePos[0], state.bubblePos[1], state.bubblePos[2]);
+		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.bodyYaw));
+		matrices.multiply(cameraState.orientation);
+		float k = 0.025f * state.bubbleScale;
+		matrices.scale(k, -k, k);
+		int alpha = Math.max(16, Math.min(255, (int) (state.bubbleAlpha * 255)));
+		float half = state.bubbleWidth / 2f + 6, cap = 7;
+		float bottom = -4, top = bottom - 17;
+		int paper = (Math.min(255, (int) (state.bubbleAlpha * 245)) << 24) | 0xFFFFFF;
+		int glow = LightmapTextureManager.MAX_LIGHT_COORDINATE;
+		queue.submitCustom(matrices, RenderLayers.entityTranslucent(BUBBLE_TEXTURE), (entry, vertices) -> {
+			float z = -0.6f; // just behind the words
+			// the body: left cap, stretched middle, right cap (texture 64x32: caps of 8 px, the body in rows 0-24)
+			panel(vertices, entry, -half, top, -half + cap, bottom, 0f, 0f, 8 / 64f, 24 / 32f, z, paper, glow);
+			panel(vertices, entry, -half + cap, top, half - cap, bottom, 8 / 64f, 0f, 56 / 64f, 24 / 32f, z, paper, glow);
+			panel(vertices, entry, half - cap, top, half, bottom, 56 / 64f, 0f, 1f, 24 / 32f, z, paper, glow);
+			// the tail, pointing down at the driver
+			panel(vertices, entry, -5, bottom - 1, 5, 0, 24 / 64f, 24 / 32f, 40 / 64f, 1f, z, paper, glow);
+		});
+		queue.submitText(matrices, -state.bubbleWidth / 2f, top + 5, state.bubble, false, TextRenderer.TextLayerType.NORMAL, glow,
+				(alpha << 24) | BUBBLE_TEXT_COLOR, 0, 0);
+		matrices.pop();
+		bubblesDrawn++;
+	}
+
+	/** A textured rectangle of the bubble (text units, y down), both windings (seen whatever the culling). */
+	private static void panel(VertexConsumer v, MatrixStack.Entry e, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1,
+			float z, int color, int light) {
+		vertex(v, e, x0, y1, z, color, u0, v1, light);
+		vertex(v, e, x1, y1, z, color, u1, v1, light);
+		vertex(v, e, x1, y0, z, color, u1, v0, light);
+		vertex(v, e, x0, y0, z, color, u0, v0, light);
+		vertex(v, e, x0, y0, z, color, u0, v0, light);
+		vertex(v, e, x1, y0, z, color, u1, v0, light);
+		vertex(v, e, x1, y1, z, color, u1, v1, light);
+		vertex(v, e, x0, y1, z, color, u0, v1, light);
+	}
+
+	private static void vertex(VertexConsumer v, MatrixStack.Entry e, float x, float y, float z, int color, float u, float vv, int light) {
+		v.vertex(e, x, y, z).color(color).texture(u, vv).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(e, 0f, 0f, 1f);
 	}
 
 	private static final int REIN_SEGMENTS = 10;
 	private static final double REIN_WIDTH = 0.035;
 	private final float[] quadPos = new float[12], quadUv = {0, 0, 1, 0, 1, 1, 0, 1}, quadNormal = {0, 1, 0};
 
-	/** A rein: a thin strip (two crossed ribbons) along a sagging curve from the hand to the bit. */
-	private void rein(BbModel.QuadSink sink, double[] a, double[] b, double sag) {
+	/**
+	 * A rein: a thin strip (two crossed ribbons) along a sagging curve from the hand to the bit; the snap of the reins sends a
+	 * wave along it ({@code wave} blocks at the middle, travelling towards the bit with {@code phase}).
+	 */
+	private void rein(BbModel.QuadSink sink, double[] a, double[] b, double sag, double wave, double phase) {
 		double dx = b[0] - a[0], dz = b[2] - a[2];
 		double len = Math.hypot(dx, dz);
 		double sx = len > 1e-6 ? -dz / len : 1, sz = len > 1e-6 ? dx / len : 0;
@@ -288,7 +567,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		double[] prev = null;
 		for (int i = 0; i <= REIN_SEGMENTS; i++) {
 			double t = i / (double) REIN_SEGMENTS;
-			double[] p = {a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t};
+			double lift = wave * Math.sin(Math.PI * t) * Math.cos(phase - t * Math.PI * 3);
+			double[] p = {a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t) + lift, a[2] + (b[2] - a[2]) * t};
 			if (prev != null) {
 				// flat ribbon (seen from above) then upright ribbon (seen from the side)
 				strip(sink, prev, p, sx * h, 0, sz * h);

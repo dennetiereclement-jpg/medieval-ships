@@ -19,8 +19,13 @@ import com.google.gson.JsonObject;
  *  "reins": [x, y, z], "wheels": {"front_radius": r, "rear_radius": r}, "boxes": [[x1, y1, z1, x2, y2, z2], ...],
  *  "dimensions": [length, width, height], "camera_focus": [x, y, z], "sound_anchors": {"wheels_front": [x, y, z], ...},
  *  "lights": [[x, y, z], ...], "particles": [{"pos": [x, y, z], "kind": "fumee", "rate": n}], "sound_profile": "caravane_bois",
- *  "theme": "..."}
+ *  "theme": "...", "attachments": [{"bone": "lanterne_av_g", "item": "minecraft:lantern", "fallback": null, "block": true,
+ *  "state": {"hanging": "true"}, "pos": [x, y, z], "rot": [rx, ry, rz], "scale": 1.0, "light": "chaude", "hang": true,
+ *  "chain": 4}, ...]}
  * }</pre>
+ *
+ * <p>{@code attachments} (1.42.0, {@link Attachment}) are the only positions in model pixels (the frame of the
+ * {@code .bbmodel}'s elements); they are drawn by the clients from the game's registries, vanilla or the installed mods'.
  *
  * <p>Every position is in blocks, in the caravan's local frame, the one its model is drawn in: <b>+Z forward</b> (the
  * horse's side, Blockbench north), <b>+Y up</b> from the ground under the body, <b>+X to the left</b> (x = -x_Blockbench / 16,
@@ -45,6 +50,40 @@ public final class CaravanSpec {
 	public record Particle(double x, double y, double z, String kind, double rate) {
 	}
 
+	/** The lights of the attachments: warm, soul (turquoise), violet, copper (green-gold), none. */
+	public static final List<String> LIGHTS = List.of("chaude", "ame", "violette", "cuivre", "aucune");
+
+	/**
+	 * A vanilla or mod block or item drawn on the caravan (1.42.0, {@code "attachments"}): it follows a bone of the model
+	 * (the lanterns' swing, the suspension, the luggage's jolts), the client draws it from the game's registries, nothing of
+	 * the mods is copied. {@code item} missing (its mod absent): {@code fallback}; neither: nothing, without error.
+	 *
+	 * @param bone     the bone it follows ("" or unknown: the model's frame)
+	 * @param item     its id ({@code minecraft:lantern}, {@code farmersdelight:cabbage_crate}...)
+	 * @param fallback the id drawn when {@code item} is not in the game, or null
+	 * @param block    drawn as its block (default state with {@code state}'s properties), else as its item
+	 * @param state    block state properties ({@code "hanging": "true"}...), empty when none
+	 * @param pos      model pixels (the {@code .bbmodel}'s frame): the centre of its base (a block, sitting on it), its
+	 *                 centre (an item), or the hook it hangs from ({@code hang})
+	 * @param rot      degrees about X, Y, Z of the {@code .bbmodel}'s frame (applied Z, then Y, then X, as Blockbench)
+	 * @param scale    1 = the real size of the block or item
+	 * @param light    {@link #LIGHTS}: the soft halo around its flame and the flicker it casts, "aucune" for none
+	 * @param hang     hangs from its hook at {@code pos} as a pendulum, a vanilla chain drawn up to the hook
+	 * @param chain    the chain's length (model pixels) between the hook and the top of the block, when it hangs
+	 */
+	public record Attachment(String bone, String item, String fallback, boolean block, Map<String, String> state, double[] pos, double[] rot,
+			double scale, String light, boolean hang, double chain) {
+		/** Its position in the caravan's local blocks (x = -px / 16, y = py / 16, z = -pz / 16). */
+		public double[] local() {
+			return new double[] {-pos[0] / 16.0, pos[1] / 16.0, -pos[2] / 16.0};
+		}
+
+		/** Does it shine (a halo, a flicker)? */
+		public boolean lit() {
+			return !"aucune".equals(light);
+		}
+	}
+
 	public static final List<String> PARTICLE_KINDS = List.of("fumee", "vapeur", "magie", "turquoise", "braises", "lucioles");
 
 	private final CaravanType type;
@@ -65,6 +104,8 @@ public final class CaravanSpec {
 	private final String theme;
 	private final boolean provisional;
 	private final List<String> warnings;
+	/** The blocks and items drawn on it (1.42.0), set once by {@link #parse}. */
+	private List<Attachment> attachments = List.of();
 
 	private CaravanSpec(CaravanType type, List<Seat> seats, double[] hitch, double shaftLength, double[] horseOffset, double[] reins,
 			double frontRadius, double rearRadius, List<double[]> boxes, double[] dimensions, double[] cameraFocus,
@@ -248,8 +289,93 @@ public final class CaravanSpec {
 			profile = type.defaultSoundProfile();
 		}
 		String theme = string(o, "theme", type.id());
-		return new CaravanSpec(type, seats, hitch, shaft, horse, reins, front, rear, boxes, dims, focus, anchors, lights, particles,
+		List<Attachment> attachments = attachments(o, w);
+		CaravanSpec spec = new CaravanSpec(type, seats, hitch, shaft, horse, reins, front, rear, boxes, dims, focus, anchors, lights, particles,
 				profile.trim(), theme, false, w);
+		spec.attachments = List.copyOf(attachments);
+		return spec;
+	}
+
+	/** The most attachments a caravan draws (a descriptor's beyond are ignored, with a warning). */
+	public static final int MAX_ATTACHMENTS = 64;
+
+	/**
+	 * Reads the {@code "attachments"} of a descriptor (1.42.0): the wrong entries are skipped and listed in {@code w}
+	 * (French). Public for the gametest's own descriptor.
+	 */
+	public static List<Attachment> attachments(JsonObject o, List<String> w) {
+		List<Attachment> out = new ArrayList<>();
+		if (o == null || !o.has("attachments")) {
+			return out;
+		}
+		if (!o.get("attachments").isJsonArray()) {
+			w.add("attachments n'est pas un tableau");
+			return out;
+		}
+		for (JsonElement e : o.getAsJsonArray("attachments")) {
+			if (!e.isJsonObject()) {
+				w.add("attachments: entrée invalide " + e);
+				continue;
+			}
+			if (out.size() >= MAX_ATTACHMENTS) {
+				w.add("attachments: plus de " + MAX_ATTACHMENTS + " pièces, les suivantes sont ignorées");
+				break;
+			}
+			JsonObject a = e.getAsJsonObject();
+			String item = id(string(a, "item", ""));
+			String fallback = a.has("fallback") && !a.get("fallback").isJsonNull() ? id(string(a, "fallback", "")) : null;
+			if (item == null) {
+				w.add("attachments: \"item\" absent ou invalide " + a);
+				continue;
+			}
+			double[] pos = vec(a, "pos", null, w, "attachments.pos");
+			if (pos == null) {
+				continue;
+			}
+			double[] rot = a.has("rot") ? vec(a, "rot", v(0, 0, 0), w, "attachments.rot") : v(0, 0, 0);
+			double scale = number(a, "scale", 1, w, "attachments.scale");
+			if (!(scale > 0.01 && scale <= 4)) {
+				w.add("attachments.scale hors de 0,01..4 (" + scale + ")");
+				scale = Math.max(0.01, Math.min(4, Double.isFinite(scale) ? scale : 1));
+			}
+			String light = string(a, "light", "aucune").trim().toLowerCase(Locale.ROOT);
+			if (light.equals("âme")) {
+				light = "ame";
+			}
+			if (!LIGHTS.contains(light)) {
+				w.add("attachments.light inconnue \"" + light + "\" (" + String.join("|", LIGHTS) + ")");
+				light = "aucune";
+			}
+			Map<String, String> state = new LinkedHashMap<>();
+			if (a.has("state") && a.get("state").isJsonObject()) {
+				for (Map.Entry<String, JsonElement> p : a.getAsJsonObject("state").entrySet()) {
+					if (p.getValue().isJsonPrimitive()) {
+						state.put(p.getKey(), p.getValue().getAsString());
+					}
+				}
+			}
+			boolean block = !a.has("block") || !a.get("block").isJsonPrimitive() || a.get("block").getAsBoolean();
+			boolean hang = a.has("hang") && a.get("hang").isJsonPrimitive() && a.get("hang").getAsBoolean();
+			double chain = Math.max(0, Math.min(48, number(a, "chain", 4, w, "attachments.chain")));
+			out.add(new Attachment(string(a, "bone", "").trim(), item, fallback, block, Collections.unmodifiableMap(state), pos, rot, scale, light,
+					hang, chain));
+		}
+		return out;
+	}
+
+	/** A namespaced id, {@code minecraft:} when none is given, lower case; null when empty or malformed. */
+	static String id(String s) {
+		if (s == null) {
+			return null;
+		}
+		String t = s.trim().toLowerCase(Locale.ROOT);
+		if (t.isEmpty()) {
+			return null;
+		}
+		if (!t.contains(":")) {
+			t = "minecraft:" + t;
+		}
+		return t.matches("[a-z0-9_.-]+:[a-z0-9_./-]+") ? t : null;
 	}
 
 	private static double[] v(double x, double y, double z) {
@@ -396,6 +522,11 @@ public final class CaravanSpec {
 
 	public List<Particle> particles() {
 		return particles;
+	}
+
+	/** The vanilla and mod blocks and items drawn on it (1.42.0; empty when none). */
+	public List<Attachment> attachments() {
+		return attachments;
 	}
 
 	public String soundProfile() {

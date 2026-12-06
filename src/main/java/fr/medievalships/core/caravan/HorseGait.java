@@ -14,6 +14,14 @@ import java.util.function.ToDoubleFunction;
  *
  * <p>The moving gaits share one phase (the fraction of the stride done), so that a cross-fade from the walk to the trot
  * keeps the legs together. Animations the horse model lacks are skipped (their weight goes to the nearest gait it has).
+ *
+ * <p>The driver's changes of step (1.42.0, {@link #react}): a reaction mixed into the gait by weight (gait x (1 - w) +
+ * reaction x w, w fading in and out), on the neck, the head, the ears and the tail only ({@link #MIX_NECK}: in harness, the
+ * reactions' body and legs are never taken): {@code HeadToss} or {@code SpeedUp} speeding up, {@code SlowDown} slowing
+ * down or backing up (at most 0.6 at the gallop), {@code HeadShake} at a stop; a short {@code Rear} at 30 % at most when it
+ * sets off at a gallop from a standstill. A model without those animations gets a head raised ({@link #RAISE}) or tossed
+ * ({@link #TOSS}), drawn by {@code HorseRig} itself. A long wait at rest brings {@code Pawning} now and then, on the neck,
+ * the head and the left foreleg ({@link #MIX_PAW}: the horse stands, its gait is the idle).
  */
 public final class HorseGait {
 	public static final String IDLE = "StandIdle", WALK = "Walk", TROT = "Trot", CANTER = "Canter", GALLOP = "Gallop",
@@ -74,8 +82,26 @@ public final class HorseGait {
 		}
 	}
 
-	/** An animation to apply this frame: name, time (seconds), weight. */
-	public record Layer(String animation, float time, float weight) {
+	/** The driver's reactions' animations (the external horse's names; the mod's horse has them too, else the procedural ones). */
+	public static final String HEAD_TOSS = "HeadToss", SPEED_UP = "SpeedUp", SLOW_DOWN = "SlowDown", REAR = "Rear", PAWING = "Pawning",
+			HEAD_SHAKE = "HeadShake";
+	/** Procedural reactions drawn by {@code HorseRig} when the model lacks the animations: the head raised, the head tossed. */
+	public static final String RAISE = "~raise", TOSS = "~toss";
+	/**
+	 * How a layer is mixed: {@link #MIX_ADD} added (the gaits, cross-faded, their weights summing to 1); {@link #MIX_NECK}
+	 * replaces, by its weight, what the layers before gave to the bones of the neck, the head, the ears and the tail it moves
+	 * (a reaction or an idle extra mixed into the gait); {@link #MIX_BLEND} the same for every bone it moves; {@link #MIX_PAW}
+	 * the neck's bones and the left foreleg's (pawing the ground at rest).
+	 */
+	public static final int MIX_ADD = 0, MIX_NECK = 1, MIX_BLEND = 2, MIX_PAW = 3;
+	/** The largest weight of a short rear, and of {@code SlowDown} at a full gallop (the neck's plates touch the shoulders beyond). */
+	public static final double REAR_PEAK = 0.3, SLOW_DOWN_GALLOP_PEAK = 0.6;
+
+	/** An animation to apply this frame: name, time (seconds), weight, how it is mixed. */
+	public record Layer(String animation, float time, float weight, int mix) {
+		public Layer(String animation, float time, float weight) {
+			this(animation, time, weight, MIX_ADD);
+		}
 	}
 
 	/** Speeds (blocks per tick) at which a gait has fully replaced the slower one: idle-walk, walk-trot, trot-canter, canter-gallop. */
@@ -94,6 +120,14 @@ public final class HorseGait {
 	private double phase, idleTime, backTime, turnTime;
 	private String extra;
 	private double extraTime, extraLength, nextExtra;
+	/** Seconds at rest (stopped, the idle playing): a long wait brings {@link #PAWING} now and then. */
+	private double restTime;
+	/** The reaction playing (null when none): its animation, how it is mixed, its time (s), its length (s), its pace, its weight. */
+	private String reaction;
+	private int reactionMix;
+	private double reactionTime, reactionLength, reactionRate = 1, reactionPeak = 1;
+	private String lastReaction = "";
+	private int reactionsPlayed;
 	private final List<Layer> layers = new ArrayList<>();
 
 	public HorseGait(Speeds speeds, ToDoubleFunction<String> lengths, long seed) {
@@ -147,8 +181,17 @@ public final class HorseGait {
 		backTime += dt * clamp(v / speeds.back, MIN_RATE, MAX_RATE);
 		turnTime += dt * clamp(Math.abs(turn) / speeds.turn, MIN_RATE, MAX_RATE);
 		idleTime += dt;
-		// the extras at rest, now and then
-		if (extra != null) {
+		restTime = weights[0] > 0.9 && v < 0.004 ? restTime + dt : 0;
+		if (reaction != null) {
+			reactionTime += dt;
+			if (reactionTime >= reactionLength) {
+				reaction = null;
+			}
+		}
+		// the extras at rest, now and then (none during a reaction)
+		if (reaction != null) {
+			extra = null;
+		} else if (extra != null) {
 			extraTime += dt;
 			if (extraTime >= extraLength) {
 				extra = null;
@@ -158,10 +201,14 @@ public final class HorseGait {
 			nextExtra -= dt;
 			if (nextExtra <= 0) {
 				String pick = EXTRAS.get(random.nextInt(EXTRAS.size()));
+				if (restTime > PAWING_AFTER && has(PAWING) && random.nextInt(3) > 0) {
+					pick = PAWING; // a long wait: the horse paws the ground
+				}
 				if (has(pick)) {
 					extra = pick;
 					extraTime = 0;
-					extraLength = length(pick);
+					// pawing: twice its stroke
+					extraLength = pick.equals(PAWING) ? 2 * length(pick) : length(pick);
 				} else {
 					nextExtra = 3 + random.nextDouble() * 6;
 				}
@@ -249,11 +296,126 @@ public final class HorseGait {
 			double env = Math.min(1, Math.min(extraTime / 0.25, (extraLength - extraTime) / 0.25));
 			double w = weights[0] * Math.max(0, env);
 			if (w > 0.01) {
-				// layered on the idle: the extras move the head or the tail, the idle keeps the rest breathing
-				layers.add(new Layer(extra, (float) extraTime, (float) w));
+				// mixed into the idle: the extras move the head, the tail or a leg, the idle keeps the rest breathing
+				double t = extra.equals(PAWING) ? extraTime % length(PAWING) : extraTime;
+				layers.add(new Layer(extra, (float) t, (float) w, extra.equals(PAWING) ? MIX_PAW : MIX_NECK));
+			}
+		}
+		if (reaction != null) {
+			double w = reactionPeak * envelope(reactionTime, reactionLength);
+			if (w > 0.01) {
+				layers.add(new Layer(reaction, (float) (reactionTime * reactionRate), (float) w, reactionMix));
 			}
 		}
 		return layers;
+	}
+
+	/** A long wait at rest (seconds) after which the horse paws the ground now and then. */
+	public static final double PAWING_AFTER = 8.0;
+	/** The reactions' fade in and out (seconds). */
+	static final double REACTION_IN = 0.15, REACTION_OUT = 0.3;
+
+	/** The weight of a reaction {@code t} seconds into it ({@code length} long): a fade in, a fade out. */
+	static double envelope(double t, double length) {
+		if (t < 0 || t > length) {
+			return 0;
+		}
+		return smooth(0, REACTION_IN, t) * smooth(0, Math.min(REACTION_OUT, length / 2), length - t);
+	}
+
+	/**
+	 * The driver changed step (1.42.0): the horse reacts, mixed into its gait. Returns the animation chosen (one of the
+	 * model's, or {@link #RAISE} / {@link #TOSS}), null for no reaction.
+	 *
+	 * @param gear the new step ({@link CaravanGears})
+	 */
+	public String react(CaravanGears.Reaction r, int gear) {
+		String anim;
+		int mix = MIX_NECK;
+		double length, rate = 1, peak = 1;
+		switch (r == null ? CaravanGears.Reaction.NONE : r) {
+			case REAR -> {
+				if (has(REAR)) {
+					// a short rear: played faster, at 30 % at most, the neck and the head only (in harness)
+					anim = REAR;
+					rate = 1.5;
+					peak = REAR_PEAK;
+					length = Math.min(1.7, length(REAR) / rate);
+				} else {
+					return react(CaravanGears.Reaction.UP, gear);
+				}
+			}
+			case UP -> {
+				if (gear <= CaravanGears.SLOW && has(HEAD_TOSS) || !has(SPEED_UP) && has(HEAD_TOSS)) {
+					anim = HEAD_TOSS; // its toss is in its first second
+					length = Math.min(1.2, length(HEAD_TOSS));
+				} else if (has(SPEED_UP)) {
+					anim = SPEED_UP;
+					length = Math.min(1.3, length(SPEED_UP));
+				} else {
+					anim = TOSS;
+					length = 0.9;
+				}
+			}
+			case DOWN, REVERSE -> {
+				if (has(SLOW_DOWN)) {
+					anim = SLOW_DOWN;
+					length = Math.min(1.3, length(SLOW_DOWN));
+					// at the gallop, held lower: the neck's plates would touch the shoulders
+					double galloping = Math.min(1, weight(GALLOP) + weight(CANTER));
+					peak = 1 - (1 - SLOW_DOWN_GALLOP_PEAK) * galloping;
+				} else {
+					anim = RAISE;
+					length = 1.0;
+				}
+			}
+			case STOP -> {
+				if (has(HEAD_SHAKE)) {
+					anim = HEAD_SHAKE; // its shake is in its first second and a half
+					length = Math.min(1.6, length(HEAD_SHAKE));
+				} else {
+					anim = RAISE;
+					length = 0.8;
+				}
+			}
+			default -> {
+				return null;
+			}
+		}
+		reaction = anim;
+		reactionMix = mix;
+		reactionTime = 0;
+		reactionLength = Math.max(0.3, length);
+		reactionRate = rate;
+		reactionPeak = peak;
+		lastReaction = anim;
+		reactionsPlayed++;
+		extra = null;
+		return anim;
+	}
+
+	/** The reaction playing now (null when none). */
+	public String reaction() {
+		return reaction;
+	}
+
+	/** The last reaction played (empty when none yet) and how many were (tests, the gametest's log). */
+	public String lastReaction() {
+		return lastReaction;
+	}
+
+	public int reactionsPlayed() {
+		return reactionsPlayed;
+	}
+
+	/** Seconds at rest (stopped). */
+	public double restTime() {
+		return restTime;
+	}
+
+	/** The idle extra playing now (null when none). */
+	public String extra() {
+		return extra;
 	}
 
 	/** The weight of an animation now (tests, the gametest's log). */

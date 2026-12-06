@@ -8,6 +8,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import fr.medievalships.core.caravan.CaravanGears;
+import fr.medievalships.core.caravan.CaravanPendulum;
+
 /**
  * The procedural animation of a caravan's model (1.42.0), by the names of its bones (the model's contract, §6 of the
  * specification): no key frame, everything follows the caravan's movement.
@@ -18,10 +21,12 @@ import com.google.gson.JsonObject;
  * <li>{@code train_avant}: the front axle steers by (horse yaw - caravan yaw); {@code brancards}: the shafts point to the
  * horse (the same angle, less what a parent already turns);</li>
  * <li>{@code caisse}: the suspension (a small pitch when speeding up or braking, a roll in the turns, a light bounce on
- * rough ground);</li>
- * <li>{@code lanterne_*} swing, {@code banniere_*}, {@code tissu_*}, {@code rideau_*} wave (more with speed),
- * {@code bagage_*} jolt; {@code engrenage_x_* / _y_ / _z_} turn about their axis, {@code piston_*} go up and down,
- * {@code cristal_*} pulse.</li>
+ * rough ground), by gait (1.42.0): soft at the walk, a bounce on each beat of the trot, a rocking pitch and roll at the
+ * gallop, in step with the horse's stride; a damped jolt at each change of step (its top back speeding up, forward
+ * braking, {@link CaravanGears#jolt}) while the shafts tighten;</li>
+ * <li>{@code lanterne_*} swing as pendulums ({@link CaravanPendulum}, the client's), {@code banniere_*}, {@code tissu_*},
+ * {@code rideau_*} wave (faster with speed), {@code bagage_*} jolt on the beats of the gait; {@code engrenage_x_* / _y_ /
+ * _z_} turn about their axis, {@code piston_*} go up and down, {@code cristal_*} pulse.</li>
  * </ul>
  *
  * <p>{@link #prepare} adds to the model's JSON, before it is read, an empty animation naming those bones, so that the
@@ -50,6 +55,35 @@ public final class CaravanRig {
 		public boolean details = true;
 		/** A number of the caravan, so that two caravans side by side do not wave in step. */
 		public double seed;
+		/** 1.42.0: seconds since the last change of step and its kick (+1 speeding up, -1 slowing down, 0 none): the jolt. */
+		public double joltTime = 99, joltKick;
+		/** The horse's stride (0..1, its gait's phase) and how much it walks, trots and gallops (the canter counts as a gallop). */
+		public double stride, walk, trot, gallop;
+		/** The lanterns' pendulums (degrees, one pair per {@code lanterne_*} bone in the model's order), or null: a plain sway. */
+		public double[] swingPitch, swingRoll;
+
+		/** A copy (the render commands run after every caravan's state is made). */
+		public State copy() {
+			State c = new State();
+			c.distance = distance;
+			c.speed = speed;
+			c.accel = accel;
+			c.turn = turn;
+			c.articulation = articulation;
+			c.rough = rough;
+			c.time = time;
+			c.details = details;
+			c.seed = seed;
+			c.joltTime = joltTime;
+			c.joltKick = joltKick;
+			c.stride = stride;
+			c.walk = walk;
+			c.trot = trot;
+			c.gallop = gallop;
+			c.swingPitch = swingPitch == null ? null : swingPitch.clone();
+			c.swingRoll = swingRoll == null ? null : swingRoll.clone();
+			return c;
+		}
 	}
 
 	private final BbModel model;
@@ -98,6 +132,11 @@ public final class CaravanRig {
 				crystals.add(b);
 			}
 		}
+	}
+
+	/** The number of {@code lanterne_*} bones (one pendulum each). */
+	public int lanternCount() {
+		return lanterns.size();
 	}
 
 	/** The number of bones it moves (the gametest logs it). */
@@ -202,6 +241,13 @@ public final class CaravanRig {
 		for (BbModel.Bone b : trains) {
 			set(pose.rot, b, 0, steer, 0);
 		}
+		double seed = s.seed;
+		double t = s.time;
+		double v = Math.min(1, Math.abs(s.speed) / 0.26);
+		// the change of step: a damped spring (the shafts tighten as the horse pulls, slacken as it holds back)
+		double jolt = CaravanGears.jolt(s.joltTime, s.joltKick);
+		double beat = Math.PI * 2 * s.stride;
+		float shaftPitch = (float) (1.4 * jolt + (0.35 * s.trot + 0.5 * s.gallop) * Math.sin(2 * beat));
 		for (BbModel.Bone b : shafts) {
 			float inherited = 0;
 			for (BbModel.Bone a = b.parent(); a != null; a = a.parent()) {
@@ -209,16 +255,18 @@ public final class CaravanRig {
 					inherited += steer;
 				}
 			}
-			set(pose.rot, b, 0, steer - inherited, 0);
+			set(pose.rot, b, shaftPitch, steer - inherited, 0);
 		}
-		double seed = s.seed;
-		double t = s.time;
-		double v = Math.min(1, Math.abs(s.speed) / 0.26);
 		// the body on its springs: its top back when speeding up (+X Blockbench), forward when braking; roll outwards in the
-		// turns (turn > 0 to the right: the top to the left, +Z Blockbench); a bounce
-		double pitch = clamp(s.accel * 220, -2.5, 2.5);
+		// turns (turn > 0 to the right: the top to the left, +Z Blockbench); a bounce; by gait, in step with the stride
+		double gaits = s.walk + s.trot + s.gallop;
+		double pitch = clamp(s.accel * 220, -2.5, 2.5) + 1.8 * jolt;
 		double roll = clamp(s.turn * v * 1.4, -2.5, 2.5);
-		double bounce = (0.25 + s.rough * 1.6) * v * Math.sin(t * (9 + 5 * v) + seed);
+		double bounce = (gaits > 0.01 ? 0.08 : 0.25) * v * Math.sin(t * (9 + 5 * v) + seed) + s.rough * 1.6 * v * Math.sin(t * (9 + 5 * v) + seed);
+		// walk: a soft sway on each of its four beats; trot: a bounce on each of its two; gallop: a rocking pitch and roll
+		bounce += s.walk * 0.12 * Math.sin(4 * beat) + s.trot * 0.55 * (2 * Math.abs(Math.sin(beat)) - 1.2) + s.gallop * 0.45 * Math.sin(beat);
+		pitch += s.gallop * 1.1 * Math.sin(beat + 0.6) + s.trot * 0.25 * Math.sin(2 * beat);
+		roll += s.gallop * 0.5 * Math.sin(beat + 1.7) + s.walk * 0.15 * Math.sin(2 * beat);
 		for (BbModel.Bone b : bodies) {
 			set(pose.rot, b, (float) (pitch + 0.25 * bounce), 0, (float) roll);
 			set(pose.pos, b, 0, (float) (0.35 * bounce), 0);
@@ -228,20 +276,30 @@ public final class CaravanRig {
 		}
 		int i = 0;
 		for (BbModel.Bone b : lanterns) {
-			double ph = seed + i++ * 1.7;
-			double swingX = clamp(-s.accel * 900, -14, 14) + (1.5 + 5 * v + 4 * s.rough) * Math.sin(t * 3.1 + ph);
-			double swingZ = clamp(-s.turn * 3.5, -14, 14) + (1.0 + 3 * v) * Math.sin(t * 2.3 + ph * 1.3);
+			double ph = seed + i * 1.7;
+			double swingX, swingZ;
+			if (s.swingPitch != null && i < s.swingPitch.length) {
+				// the pendulum, and the shiver of the road
+				swingX = s.swingPitch[i] + (0.4 + 1.2 * v * (s.trot + s.gallop)) * Math.sin(t * 7.3 + ph);
+				swingZ = s.swingRoll[i] + 0.3 * Math.sin(t * 2.3 + ph * 1.3);
+			} else {
+				swingX = clamp(-s.accel * 900, -14, 14) + (1.5 + 5 * v + 4 * s.rough) * Math.sin(t * 3.1 + ph);
+				swingZ = clamp(-s.turn * 3.5, -14, 14) + (1.0 + 3 * v) * Math.sin(t * 2.3 + ph * 1.3);
+			}
 			set(pose.rot, b, (float) swingX, 0, (float) swingZ);
+			i++;
 		}
+		// the cloth flutters faster with speed, and faster still at the gallop
+		double flutter = 1 + 0.6 * s.gallop + 0.25 * s.trot;
 		i = 0;
 		for (BbModel.Bone b : banners) {
 			double ph = seed + i++ * 2.1;
-			set(pose.rot, b, 0, (float) ((4 + 12 * v) * Math.sin(t * (2.2 + 3 * v) + ph)), (float) (2 * Math.sin(t * 1.3 + ph)));
+			set(pose.rot, b, 0, (float) ((4 + 12 * v) * Math.sin(t * (2.2 + 3 * v) * flutter + ph)), (float) (2 * Math.sin(t * 1.3 * flutter + ph)));
 		}
 		i = 0;
 		for (BbModel.Bone b : fabrics) {
 			double ph = seed + i++ * 1.3;
-			set(pose.rot, b, (float) ((1.5 + 5 * v) * Math.sin(t * (2.6 + 3 * v) + ph)), 0, 0);
+			set(pose.rot, b, (float) ((1.5 + 5 * v) * Math.sin(t * (2.6 + 3 * v) * flutter + ph)), 0, 0);
 		}
 		i = 0;
 		for (BbModel.Bone b : curtains) {
@@ -252,9 +310,17 @@ public final class CaravanRig {
 		i = 0;
 		for (BbModel.Bone b : luggage) {
 			double ph = seed + i++ * 2.7;
-			double jolt = Math.abs(Math.sin(t * (7 + 4 * v) + ph)) * (0.15 + 0.6 * v + 0.8 * s.rough) * (v > 0.02 ? 1 : 0.15);
-			set(pose.pos, b, 0, (float) jolt, 0);
-			set(pose.rot, b, 0, 0, (float) (0.8 * v * Math.sin(t * 5 + ph)));
+			double hop;
+			if (gaits > 0.01) {
+				// on the beats of the gait: barely at the walk, a hop on each beat of the trot, a toss at each gallop stride
+				double beats = Math.abs(Math.sin(2 * beat + ph * 0.3));
+				hop = beats * (0.1 * s.walk + 0.5 * s.trot + 0.75 * s.gallop) + Math.abs(Math.sin(t * (7 + 4 * v) + ph)) * 0.8 * s.rough * v;
+			} else {
+				hop = Math.abs(Math.sin(t * (7 + 4 * v) + ph)) * (0.15 + 0.6 * v + 0.8 * s.rough) * (v > 0.02 ? 1 : 0.15);
+			}
+			hop += Math.max(0, jolt) * 0.3;
+			set(pose.pos, b, 0, (float) hop, 0);
+			set(pose.rot, b, (float) (0.6 * jolt), 0, (float) (0.8 * v * Math.sin(t * 5 + ph) * (1 + s.gallop)));
 		}
 		double engine = s.distance * 60 + t * 40;
 		for (int g = 0; g < gears.size(); g++) {

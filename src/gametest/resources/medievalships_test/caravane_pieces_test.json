@@ -1,0 +1,10 @@
+{
+  "_doc": "Pièces rapportées du gametest des caravanes (1.42.0), posées sur la caravane royale (positions en pixels du .bbmodel). Une lanterne vanilla suspendue (lumière chaude, chaîne) et une lanterne des âmes ; un objet d'un mod absent avec son repli vanilla (supplementaries n'est installé dans aucune variante de la CI) ; une caisse de Farmer's Delight avec repli vanilla (dessinée par le mod dans la variante decor, par son repli ailleurs) ; un objet d'un mod absent sans repli (rien n'est dessiné, sans erreur).",
+  "attachments": [
+    {"bone": "caisse", "item": "minecraft:lantern", "block": true, "pos": [-20.8, 52, -46.4], "light": "chaude", "hang": true, "chain": 6},
+    {"bone": "caisse", "item": "minecraft:soul_lantern", "block": true, "pos": [20.8, 52, -46.4], "light": "âme", "hang": true, "chain": 6},
+    {"bone": "caisse", "item": "supplementaries:sack", "fallback": "minecraft:barrel", "pos": [-9.6, 78.5, 32], "scale": 0.5},
+    {"bone": "caisse", "item": "farmersdelight:cabbage_crate", "fallback": "minecraft:hay_block", "pos": [9.6, 78.5, 32], "scale": 0.5},
+    {"bone": "caisse", "item": "supplementaries:jar", "pos": [0, 78.5, 16], "scale": 0.5}
+  ]
+}

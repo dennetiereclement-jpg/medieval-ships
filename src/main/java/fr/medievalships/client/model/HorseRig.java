@@ -14,7 +14,10 @@ import fr.medievalships.core.caravan.HorseGait;
  * <li>the {@link #placement() placement}: the turn about Y that makes the horse face +Z (the caravan's forward; measured
  * from its head), its scale, and the height that puts its hooves on the ground;</li>
  * <li>{@link #pose} applies the gait's animations ({@link HorseGait}) and hides the saddle and the wings ({@code Saddle*},
- * {@code Wings*});</li>
+ * {@code Wings*}); the reactions to the driver's steps are mixed into the neck and the head only (the subtree of
+ * {@code Neck}), or drawn here when the model lacks them ({@link HorseGait#RAISE}, {@link HorseGait#TOSS});</li>
+ * <li>the {@link #hoofPositions hooves} where they are in a pose (each hoof's contact with the ground is heard,
+ * {@link HoofContacts});</li>
  * <li>the {@link #bit bit}, where the reins end (both sides of the mouth), following the animated head;</li>
  * <li>the armours ({@link #attach}): each top-level group of an armour model named like a bone of the horse is written like
  * that bone's cubes in the horse's Bedrock file (its frame as written, before the rest rotations) and gets the bone's whole
@@ -28,6 +31,13 @@ public final class HorseRig {
 	/** Bones looked for, in order, to find the head (the way the horse faces) and the bit. */
 	static final List<String> HEAD_BONES = List.of("Head", "Skull", "head", "tete", "Tete");
 	static final List<String> BIT_BONES = List.of("Mouth", "Nose", "DownLip", "Muzzle", "Skull", "Head", "head", "tete");
+	/** Bones looked for, in order, as the root of the neck (the reactions move its subtree only). */
+	static final List<String> NECK_BONES = List.of("Neck", "neck", "Encolure", "encolure", "NeckJoint1");
+	/** The tail's root (the reactions move it with the neck) and the left foreleg's (pawing the ground). */
+	static final List<String> TAIL_BONES = List.of("Tail", "tail", "Queue", "queue");
+	static final List<String> PAW_BONES = List.of("FrontLeft", "FrontLeftLeg", "AnterieurGauche");
+	/** The most the procedural reactions bend the head on the neck, over the gait (degrees). */
+	static final float HEAD_FLEX = 5f;
 
 	public final BbModel model;
 	/** Local blocks of the model -> the horse's frame (+Z forward, hooves at y 0): turn, scale and height (3x4). */
@@ -43,6 +53,15 @@ public final class HorseRig {
 	private final BbModel.Bone[] hidden;
 	/** Read from a Bedrock file (x mirrored): the armours are mirrored too. */
 	private final boolean bedrock;
+	/**
+	 * The neck with the head and the ears, and the tail (the reactions' mask: in harness they never take the body nor the
+	 * legs); the same with the left foreleg (pawing at rest); the neck's and the head's bones (the procedural reactions).
+	 */
+	private final boolean[] neckMask, pawMask;
+	private final BbModel.Bone neckBone, headBone;
+	/** The hooves found ({@link #HOOF_BONES}) and their centres at rest (model local blocks). */
+	private final List<BbModel.Bone> hooves = new ArrayList<>();
+	private final List<double[]> hoofRest = new ArrayList<>();
 
 	public HorseRig(BbModel model, double scale) {
 		this(model, scale, false);
@@ -89,6 +108,28 @@ public final class HorseRig {
 		m[7] = (float) (-minY * this.scale);
 		placement = m;
 		bounds = all == null ? new double[] {-0.5, 0, -1, 0.5, 2, 1} : transformBounds(m, all);
+		BbModel.Bone neck = find(model, NECK_BONES);
+		neckBone = neck != null ? neck : head != null ? head.parent() : null;
+		headBone = head;
+		boolean[] mask = neckBone != null ? model.subtreeMask(neckBone.name) : head != null ? model.subtreeMask(head.name) : null;
+		neckMask = mask != null ? mask : new boolean[model.bones.size()];
+		BbModel.Bone tail = find(model, TAIL_BONES);
+		if (tail != null) {
+			or(neckMask, model.subtreeMask(tail.name));
+		}
+		pawMask = neckMask.clone();
+		BbModel.Bone paw = find(model, PAW_BONES);
+		if (paw != null) {
+			or(pawMask, model.subtreeMask(paw.name));
+		}
+		for (String h : HOOF_BONES) {
+			BbModel.Bone hb = model.bonesByName.get(h);
+			double[] hc = hb == null ? null : centre(model, rest, h);
+			if (hc != null) {
+				hooves.add(hb);
+				hoofRest.add(hc);
+			}
+		}
 		BbModel.Bone bit = find(model, BIT_BONES);
 		bitBone = bit;
 		double[] bb = bit == null ? null : bounds(model, rest, bit.name);
@@ -181,16 +222,93 @@ public final class HorseRig {
 		return bounds[5] - bounds[2];
 	}
 
-	/** Resets a pose and applies the animations (the gait's layers), the saddle and the wings hidden. */
+	/**
+	 * Resets a pose and applies the animations (the gait's layers, each mixed its way: {@link HorseGait.Layer#mix}), the
+	 * saddle and the wings hidden.
+	 */
 	public void pose(BbModel.Pose pose, List<HorseGait.Layer> layers) {
 		pose.reset();
 		if (layers != null) {
 			for (HorseGait.Layer l : layers) {
-				model.apply(pose, l.animation(), l.time(), l.weight());
+				if (l.mix() == HorseGait.MIX_ADD) {
+					model.apply(pose, l.animation(), l.time(), l.weight());
+				} else if (HorseGait.RAISE.equals(l.animation()) || HorseGait.TOSS.equals(l.animation())) {
+					procedural(pose, l);
+				} else {
+					boolean[] m = l.mix() == HorseGait.MIX_NECK ? neckMask : l.mix() == HorseGait.MIX_PAW ? pawMask : null;
+					model.blend(pose, l.animation(), l.time(), l.weight(), m);
+				}
 			}
 		}
 		for (BbModel.Bone b : hidden) {
 			model.hide(pose, b);
+		}
+	}
+
+	/**
+	 * The reactions a model without their animations still shows: the head raised (the neck up, the nose kept in) or tossed
+	 * (up, then down, in 0.9 s). The neck's pitch is its rotation about z, positive head down as Blockbench writes the mod's
+	 * horse; mirrored on a horse read from a Bedrock file.
+	 */
+	private void procedural(BbModel.Pose pose, HorseGait.Layer l) {
+		float sign = bedrock ? -1f : 1f, w = l.weight(), t = l.time();
+		float neck, head;
+		if (HorseGait.RAISE.equals(l.animation())) {
+			neck = -14f;
+			head = HEAD_FLEX;
+		} else {
+			float s = t < 0.45f ? -(float) Math.sin(Math.PI * t / 0.45f) : 0.5f * (float) Math.sin(Math.PI * Math.min(1f, (t - 0.45f) / 0.45f));
+			neck = 16f * s;
+			head = HEAD_FLEX * s;
+		}
+		model.addRotation(pose, neckBone, 0, 0, sign * neck * w);
+		if (headBone != null && headBone != neckBone) {
+			model.addRotation(pose, headBone, 0, 0, sign * head * w);
+		}
+	}
+
+	/** The bones of the neck, the head, the ears and the tail (the reactions' mask, by bone index). */
+	public boolean[] neckMask() {
+		return neckMask.clone();
+	}
+
+	/** The reactions' mask and the left foreleg (pawing the ground at rest). */
+	public boolean[] pawMask() {
+		return pawMask.clone();
+	}
+
+	private static void or(boolean[] into, boolean[] more) {
+		for (int i = 0; i < into.length && i < more.length; i++) {
+			into[i] |= more[i];
+		}
+	}
+
+	/** The number of hooves found on the model (0 to 4). */
+	public int hoofCount() {
+		return hooves.size();
+	}
+
+	/** The name of a hoof's bone. */
+	public String hoofName(int i) {
+		return hooves.get(i).name;
+	}
+
+	/** Each hoof's height at rest in the horse's frame (the centre of its bone: a little above the ground). */
+	public double[] hoofRestHeights() {
+		double[] out = new double[hooves.size()];
+		for (int i = 0; i < out.length; i++) {
+			out[i] = apply(placement, hoofRest.get(i))[1];
+		}
+		return out;
+	}
+
+	/** Where each hoof is in a pose, in the horse's frame (+Z forward, the hooves on the ground at y 0 at rest): {@code out[i]}. */
+	public void hoofPositions(BbModel.Pose pose, double[][] out) {
+		for (int i = 0; i < hooves.size() && i < out.length; i++) {
+			double[] p = apply(boneTransform(pose, hooves.get(i)), hoofRest.get(i));
+			out[i][0] = p[0];
+			out[i][1] = p[1];
+			out[i][2] = p[2];
 		}
 	}
 

@@ -41,9 +41,22 @@ public final class CaravanMotion {
 		boolean deepWater(double x, double groundY, double z);
 	}
 
-	/** The driver's controls this tick: throttle -1 (back) / 0 / 1 (forward), steer -1 (left) / 0 / 1 (right). */
-	public record Input(int throttle, int steer, boolean driver) {
+	/**
+	 * The driver's controls this tick: throttle -1 (back) / 0 / 1 (forward), steer -1 (left) / 0 / 1 (right); or, with the
+	 * speeds by steps ({@link CaravanGears}), a {@code target} speed (blocks per tick, negative backing up; NaN: the
+	 * throttle).
+	 */
+	public record Input(int throttle, int steer, boolean driver, double target) {
 		public static final Input NONE = new Input(0, 0, false);
+
+		public Input(int throttle, int steer, boolean driver) {
+			this(throttle, steer, driver, Double.NaN);
+		}
+
+		/** A step's speed to reach (the steps' mode), steering as given. */
+		public static Input toward(double target, int steer) {
+			return new Input(0, steer, true, target);
+		}
 	}
 
 	/** Tunable values (blocks, ticks, degrees). */
@@ -182,6 +195,8 @@ public final class CaravanMotion {
 		// speed: progressive acceleration and braking, inertia
 		if (!in.driver()) {
 			speed = toward(speed, 0, p.stopDrag);
+		} else if (!Double.isNaN(in.target())) {
+			speed = towardStep(speed, clamp(in.target(), -p.reverseSpeed, p.maxSpeed), p);
 		} else if (in.throttle() > 0) {
 			speed = speed < 0 ? toward(speed, 0, p.brake) : Math.min(p.maxSpeed, speed + p.accel);
 		} else if (in.throttle() < 0) {
@@ -434,6 +449,29 @@ public final class CaravanMotion {
 		}
 		double[] hw = horseWorld();
 		horseGround = t.ground(hw[0], hw[1], y - 3, y + p.step + 0.6);
+	}
+
+	/**
+	 * The speed one tick nearer to a step's (the steps' mode): speeding up as when Forward is held, going down a step a
+	 * little more gently than a full brake (the weight carries the wagon on), stopping with the brake, backing up slowly.
+	 */
+	static double towardStep(double speed, double target, Params p) {
+		if (Math.abs(target - speed) < 1e-9) {
+			return target;
+		}
+		if (target > speed) {
+			if (speed < 0) {
+				// backing up and asked for less (or forward): brake the reverse first
+				return Math.min(Math.min(target, 0), speed + p.brake);
+			}
+			return Math.min(target, speed + p.accel);
+		}
+		if (speed > 0) {
+			// a lower step: the weight carries it on (a gentle braking); a stop or backing up: the brake
+			double rate = target > 0 ? p.drag * 1.6 : p.brake;
+			return Math.max(Math.max(target, 0), speed - rate);
+		}
+		return Math.max(target, speed - p.accel * 0.5);
 	}
 
 	private static double toward(double v, double target, double step) {

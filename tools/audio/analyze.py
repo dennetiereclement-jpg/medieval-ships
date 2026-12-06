@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 ASSETS = os.path.join(ROOT, "src", "main", "resources", "assets", "medievalships")
 
+LOOPS = set()
 LUT_KEYS = [(0.0, (0, 0, 4)), (0.25, (60, 12, 100)), (0.5, (160, 40, 100)), (0.7, (230, 95, 40)), (0.85, (250, 170, 20)),
             (1.0, (252, 255, 164))]
 
@@ -133,6 +134,11 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(ASSETS, "sounds.json"), encoding="utf-8") as f:
         sounds = json.load(f)
+    # which events are loops: the generator's registry says so (a loop is not always named *_loop: lantern.flame)
+    sys.path.insert(0, HERE)
+    from vehicle_sounds import EVENTS
+    global LOOPS
+    LOOPS = {n for n, e in EVENTS.items() if e["loop"]}
     defects = []
     rows = []
     fams = {}
@@ -150,7 +156,7 @@ def main():
                 continue
             ch, sr, codec, nts = probe(path)
             x = decode(path, sr)
-            loop = ev.endswith("_loop")
+            loop = ev[len("vehicle."):] in LOOPS or ev.endswith("_loop")
             peak = float(np.max(np.abs(x)))
             r = float(np.sqrt(np.mean(x * x)))
             st = short_term_max_rms(x, sr)

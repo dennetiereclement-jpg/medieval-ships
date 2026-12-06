@@ -3,6 +3,6 @@
   "minVersion": "0.8",
   "package": "fr.medievalships.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["EntityCollisionMixin", "EntityFluidMixin", "LivingEntityLadderMixin", "PlayerAttackMixin", "ServerPlayNetworkHandlerAccessor"],
+  "mixins": ["EntityCollisionMixin", "EntityFluidMixin", "LivingEntityLadderMixin", "PlayerAttackMixin", "ServerPlayNetworkHandlerAccessor", "ServerPlayerInputMixin"],
   "injectors": { "defaultRequire": 1 }
 }
