@@ -394,10 +394,11 @@ def dragon_skull(m, S, cs, X):
         m.box(cs, "crane_machoire_%s" % cb.sn(side), r0, y0 - 0.02, 1.5, r1, y0 + 0.07, 2.2, "os", frame=fr)
         for i, z in enumerate((1.9, 2.1)):
             t0, t1 = cb.xs(side, 0.11, 0.145)
-            m.box(cs, "crane_dent_%s_%d" % (cb.sn(side), i), t0, y0 + 0.05, z - 0.018, t1, y0 + 0.11 + 0.02 * i,
+            m.box(cs, "crane_dent_%s_%d" % (cb.sn(side), i), t0, y0 + 0.05, z - 0.018, t1, y0 + 0.1,
                   z + 0.018, "bone_s", frame=fr)
     m.box(cs, "crane_machoire_fond", -0.12, y0 - 0.015, 1.62, 0.12, y0 + 0.02, 2.14, "os", frame=fr)
-    m.box(cs, "glow_crane_braises", -0.085, y0 + 0.0, 1.66, 0.085, y0 + 0.05, 2.04, "glow_braise", frame=fr)
+    # gueule emplie de braises (du plancher de la machoire au palais : on ne voit pas au travers)
+    m.box(cs, "glow_crane_braises", -0.075, y0 + 0.0, 1.64, 0.075, y0 + 0.24, 2.24, "glow_braise", frame=fr)
     m.box(cs, "crane_menton", -0.12, y0 - 0.03, 2.12, 0.12, y0 + 0.06, 2.22, "bone_s", frame=fr)
     # grandes cornes recourbees vers l'arriere, petites cornes des joues
     for side in (1, -1):
@@ -405,7 +406,7 @@ def dragon_skull(m, S, cs, X):
         corne(m, cs, "crane_corne_%s" % sn, (side * 0.17, y0 + 0.36, 1.42), (side * 0.32, 0.6, -0.72), 1.05, 0.14,
               segs=4, curl=(0.0, -0.3, 0.02))
         corne(m, cs, "crane_corne_joue_%s" % sn, (side * 0.27, y0 + 0.14, 1.5), (side * 0.62, 0.18, -0.78), 0.4,
-              0.075, segs=2, curl=(0.0, 0.2, 0.0), mats=["bone_s", "horn_s"])
+              0.075, segs=2, curl=(0.0, 0.0, 0.0), mats=["bone_s", "horn_s"])
     X["particles"].append({"pos": [0.0, round(y0 + 0.08, 3), 2.12], "kind": "braises", "rate": 1})
 
 
