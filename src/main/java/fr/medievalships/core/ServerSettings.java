@@ -108,6 +108,7 @@ public final class ServerSettings {
 	 * "driverHearsFromSeat": true}} ({@link VehicleSoundSettings}), read by each client from its own file.
 	 */
 	public VehicleSoundSettings vehicleSounds = new VehicleSoundSettings();
+	/**
 	 * The travelling caravans (1.42.0): who boards a caravan besides its owner, {@code "autorises"} (default: the owner's
 	 * team, the owner's list {@code /caravane autoriser}, those the API lets in) or {@code "tous"} (every player)
 	 * ({@link fr.medievalships.core.caravan.CaravanSeating.Mode}).
