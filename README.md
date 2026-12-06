@@ -158,7 +158,14 @@ souffles fantômes, sabots, roues…), qui suivent la vitesse, les virages et la
 druide, arcanique, ingénieur, industrielle, ruines, corsaire, archimage, chasseur de dragons) sont des montures
 invoquées par un objet, tirées par un cheval armé (modèle et animations du mod de chevaux installé s'il est présent,
 sinon un cheval de secours), à cinq places (cocher + quatre passagers), avec attelage articulé, accélération et
-freinage progressifs ; commandes `/caravane …` et API `fr.medievalships.api.CaravanApi`. Voir
+freinage progressifs. **Trois allures** façon Zelda (pas, trot, galop) : un appui sur Avancer = allure suivante, sur
+Reculer = allure précédente (maintenu à l'arrêt = recul ; réglage `caravanes.gearMode` = `"paliers"` ou `"maintenir"`),
+fers à cheval dans le HUD ; à chaque changement le cocher fait claquer ou tire les rênes et lance une phrase dans une bulle
+(« Hue ! », « Au galop ! », « Hooo ! »…) avec claquement de langue, sifflement ou « ho » grave, le cheval réagit (coup de
+tête, petit cabrage, ébrouement) et la caisse bascule. Suspension, lanternes en pendule, bagages et tissus suivent
+l'allure ; chaque sabot sonne au sol. **Lanternes** vanilla (classiques, d'âme, de cuivre) suspendues à leur chaîne avec
+halo, et déco des mods installés (Farmer's Delight, Furnish) rendue à l'exécution, avec repli vanilla ; commandes
+`/caravane …` et API `fr.medievalships.api.CaravanApi`. Voir
 [docs/CAMERA_ET_SONS.md](docs/CAMERA_ET_SONS.md), [docs/CARAVANES.md](docs/CARAVANES.md),
 [docs/CARAVANES_CHEVAUX.md](docs/CARAVANES_CHEVAUX.md) et [docs/SONS_VEHICULES.md](docs/SONS_VEHICULES.md).
 
