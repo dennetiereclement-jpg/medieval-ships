@@ -10,7 +10,8 @@ Writes, deterministically (fixed seeds derived from the event name and the varia
   src/main/resources/assets/medievalships/sounds.json      the "vehicle.*" events (other entries are kept as they are)
   src/main/resources/assets/medievalships/lang/{fr_fr,en_us}.json   subtitles.medievalships.vehicle.* (added only)
 
-Each event has 3 to 6 variants (one-shots) or 3 seamless loops. A few events also mix in vanilla events ("type":
+Each event has 3 to 6 variants (one-shots) or 3 seamless loops. The "driver.*" events (tongue clicks, kisses, reins,
+whistle, a breathy "hooo") are played by the caravan code when the speed gear changes, not by a profile. A few events also mix in vanilla events ("type":
 "event") where vanilla already has the right sound (horse breathing / neighing / galloping, paddle in water, piston).
 
 Levels: one-shots are normalised on their loudest 100 ms (SHOT_DB), loops on their overall RMS (LOOP_DB), each with a
@@ -893,33 +894,131 @@ def air_wind_gust(rng, sr, v):
 
 # ====================================================================================================== CARAVAN
 
-@event("caravan.wheels_loop", 3, "Les roues roulent", "Wheels roll", loop=True, level=-1.0)
-def caravan_wheels_loop(rng, sr, v):
+def rolling_bed(rng, sr, n, lp, pink_share=0.0, am_fmax=2.0, am_depth=0.15):
+    """The continuous rumble of iron tyres on the ground (periodic): brown noise, plus some pink noise at speed."""
+    rum = filt(brown(n, rng, sr), [LP(lp), HP(30)], sr, circular=True)
+    if pink_share > 0:
+        p = filt(pink(n, rng, sr), [LP(lp * 5), HP(60)], sr, circular=True)
+        rum = rum + loudness_match(p, rum, pink_share)
+    return rum * (1.0 - am_depth + am_depth * periodic_lfo(n, sr, rng, fmax=am_fmax))
+
+
+def grit_bed(rng, sr, n, rate, band, dur=(0.001, 0.003)):
+    """Small stones popping under the tyres: a Poisson cloud of tiny noise grains (periodic), heavy-tailed loudness."""
+    g = np.zeros(n)
+    for tt in poisson_times(rate, n / sr, rng):
+        m = max(4, int(rng.uniform(*dur) * sr))
+        place(g, white(m, rng) * np.hanning(m) * min(4.0, 0.2 + rng.pareto(2.5)), int(tt * sr), circular=True)
+    return filt(g, [HP(band[0]), LP(band[1])], sr, circular=True)
+
+
+def wheel_turns(rng, sr, n, revs, rattle_n=(2, 5), knock_band=(60, 160)):
+    """Every turn of each wheel (revs: turns per second of each wheel, a whole number per loop): the joint of the iron
+    tyre thumps, the hub knocks, the spokes rattle a little."""
+    L = n / sr
+    out = np.zeros(n)
+    for rev in revs:
+        k = max(1, int(round(rev * L)))
+        off = rng.uniform(0.1, 0.9) * L / k
+        for i in range(k):
+            t0 = (off + (i + rng.uniform(-0.03, 0.03)) * L / k) % L
+            place(out, excite(rng, sr, body_modes(rng, knock_band[0], knock_band[1], 3, 0.05, 0.1), soft=8), int(t0 * sr),
+                  circular=True, gain=rng.uniform(0.6, 1.0))
+            if rattle_n:
+                place(out, rattle(rng, sr, int(rng.integers(*rattle_n)), 0.12, 300, 1500, 0.015, 0.05),
+                      int((t0 + 0.01) * sr), circular=True, gain=0.4)
+    return out
+
+
+def wheel_creaks(rng, sr, n, rate, dur, r0, glide, min_gap=0.5, modes=(250, 1800)):
+    """Wooden wheel and axle creaks (stick-slip through a wood body), placed around the loop; each one peaks at 0.6 to
+    1 (sparse events are scaled on the bed's RMS by the caller, not loudness-matched: one creak is not louder because
+    the draw gave few of them)."""
+    out = np.zeros(n)
+    for tt in poisson_times(rate, n / sr, rng, min_gap=min_gap):
+        d = rng.uniform(*dur)
+        a = rng.uniform(*r0)
+        c = creak(rng, sr, d, a, a * rng.uniform(*glide), body_modes(rng, modes[0], modes[1], 9, 0.02, 0.08),
+                  shape=rng.choice(["bump", "rise_fall"]), noise_amt=0.02, jitter=0.1, width=2)
+        place(out, norm(c) * rng.uniform(0.6, 1.0), int(tt * sr), circular=True)
+    return out
+
+
+def jolts(rng, sr, n, rate_hz, rattle_p, lp=120.0, jitter=0.06):
+    """The horse's gait shakes the shafts: a soft low thump at each stride (a whole number per loop), sometimes the
+    body rattles after it."""
+    L = n / sr
+    out = np.zeros(n)
+    k = max(1, int(round(rate_hz * L)))
+    off = rng.uniform(0.1, 0.9) * L / k
+    for i in range(k):
+        t0 = (off + (i + rng.uniform(-jitter, jitter)) * L / k) % L
+        th = noise_burst(rng, sr, 0.15, 0.004, 0.06, [LP(lp), HP(35)], kind="brown")
+        place(out, norm(th), int(t0 * sr), circular=True, gain=rng.uniform(0.6, 1.0))
+        if rng.random() < rattle_p:
+            place(out, rattle(rng, sr, int(rng.integers(2, 5)), 0.1, 250, 1400, 0.015, 0.05), int((t0 + 0.02) * sr),
+                  circular=True, gain=0.35)
+    return out
+
+
+# The three gaits of the caravans (1.42.0 speeds: walk ~0.09, trot ~0.17, gallop ~0.26 blocks per tick; wheels of about
+# 0.6 block radius turn about 0.45, 0.9 and 1.4 times a second). Each loop has its own character, not just its own
+# speed: the profiles cross-fade them with speed bands (when.min_speed / max_speed).
+
+@event("caravan.wheels_slow_loop", 3, "Les roues roulent au pas", "Wheels roll slowly", loop=True, level=-3.0)
+def caravan_wheels_slow_loop(rng, sr, v):
+    """Walk: a quiet low rumble, single pebbles, and the slow wooden wheels creaking at each turn."""
+    n = loop_len(8.0, sr)
+    rum = rolling_bed(rng, sr, n, 110, 0.0, am_fmax=1.0, am_depth=0.2)
+    out = rum.copy()
+    out += loudness_match(grit_bed(rng, sr, n, 22, (700, 1700)), rum, 0.3)
+    out += loudness_match(wheel_turns(rng, sr, n, (rng.uniform(0.42, 0.5), rng.uniform(0.55, 0.65)), rattle_n=(1, 3)), rum, 1.0)
+    out += wheel_creaks(rng, sr, n, 0.45, (0.3, 0.6), (55, 100), (1.4, 2.2), min_gap=1.2) * (5.0 * rms(rum))
+    pops = np.zeros(n)
+    for tt in poisson_times(1.2, n / sr, rng):
+        place(pops, knock(rng, sr, 700, 2500, 4, 0.01, 0.03, click=0.3), int(tt * sr), circular=True, gain=rng.uniform(0.3, 1.0))
+    out += pops * (1.5 * rms(rum))
+    return out
+
+
+@event("caravan.wheels_medium_loop", 3, "Les roues roulent au trot", "Wheels rumble", loop=True, level=-1.0)
+def caravan_wheels_medium_loop(rng, sr, v):
+    """Trot: a steadier rumble with more grit, rhythmic thumps of the turns and of the trot, a few short creaks."""
+    n = loop_len(8.0, sr)
+    rum = rolling_bed(rng, sr, n, 170, 0.25, am_fmax=2.0, am_depth=0.15)
+    out = rum.copy()
+    out += loudness_match(grit_bed(rng, sr, n, 70, (900, 2400)), rum, 0.45)
+    out += loudness_match(wheel_turns(rng, sr, n, (rng.uniform(0.85, 0.95), rng.uniform(1.1, 1.2))), rum, 0.8)
+    out += loudness_match(jolts(rng, sr, n, rng.uniform(1.3, 1.5), 0.5), rum, 0.5)
+    out += wheel_creaks(rng, sr, n, 0.3, (0.2, 0.35), (90, 160), (1.2, 1.8), min_gap=1.0) * (3.0 * rms(rum))
+    return out
+
+
+@event("caravan.wheels_fast_loop", 3, "Les roues grondent au galop", "Wheels rumble fast", loop=True)
+def caravan_wheels_fast_loop(rng, sr, v):
+    """Gallop: a dense rumble swelling with the strides, a spray of gravel, the body clattering, now and then a jolt."""
     n = loop_len(8.0, sr)
     L = n / sr
-    rum = filt(brown(n, rng, sr), [LP(180), HP(30)], sr, circular=True) * (0.85 + 0.15 * periodic_lfo(n, sr, rng, fmax=2.0))
+    rum = rolling_bed(rng, sr, n, 240, 0.45, am_fmax=3.0, am_depth=0.1)
+    k = max(1, int(round(rng.uniform(1.9, 2.1) * L)))
+    phase = k * np.arange(n) / n + rng.uniform(0, 1)
+    rum *= 0.8 + 0.35 * (0.5 + 0.5 * np.cos(TWO_PI * phase)) ** 6
     out = rum.copy()
-    grit = np.zeros(n)
-    for tt in poisson_times(90.0, L, rng):
-        m = int(rng.uniform(0.001, 0.003) * sr)
-        place(grit, white(m, rng) * np.hanning(m) * rng.uniform(0.2, 1.0), int(tt * sr), circular=True)
-    grit = filt(grit, [BP(rng.uniform(1000, 2000), 0.7)], sr, circular=True)
-    out += loudness_match(grit, rum, 0.45)
-    bumps = np.zeros(n)
-    for rev in (rng.uniform(0.9, 1.3), rng.uniform(1.15, 1.6)):
-        k = max(1, int(round(rev * L)))
-        off = rng.uniform(0, L / k)
-        for i in range(k):
-            t0 = off + i * L / k
-            place(bumps, excite(rng, sr, body_modes(rng, 60, 160, 3, 0.05, 0.1), soft=8), int(t0 * sr), circular=True,
-                  gain=rng.uniform(0.6, 1.0))
-            place(bumps, rattle(rng, sr, int(rng.integers(2, 5)), 0.12, 300, 1500, 0.015, 0.05), int((t0 + 0.01) * sr),
-                  circular=True, gain=0.4)
-    out += loudness_match(bumps, rum, 0.8)
-    for tt in poisson_times(0.4, L, rng, min_gap=1.0):
-        c = creak(rng, sr, 0.35, rng.uniform(150, 280), rng.uniform(180, 350), body_modes(rng, 400, 2500, 8, 0.02, 0.07),
-                  shape="bump", noise_amt=0.0)
-        place(out, norm(c) * 0.5 * np.max(np.abs(rum)), int(tt * sr), circular=True)
+    out += loudness_match(grit_bed(rng, sr, n, 170, (900, 4000)), rum, 0.6)
+    out += loudness_match(wheel_turns(rng, sr, n, (rng.uniform(1.3, 1.45), rng.uniform(1.65, 1.85)), rattle_n=(3, 6)), rum, 0.7)
+    clatter = np.zeros(n)
+    for tt in poisson_times(7.0, L, rng):
+        place(clatter, knock(rng, sr, 250, 1600, 5, 0.015, 0.05, click=0.3), int(tt * sr), circular=True,
+              gain=rng.uniform(0.2, 1.0))
+    out += loudness_match(clatter, rum, 0.5)
+    big = np.zeros(n)
+    for tt in poisson_times(0.3, L, rng, min_gap=1.5):
+        th = noise_burst(rng, sr, 0.2, 0.003, 0.08, [LP(160), HP(35)], kind="brown")
+        place(big, norm(th), int(tt * sr), circular=True)
+        place(big, norm(rattle(rng, sr, int(rng.integers(6, 11)), 0.25, 250, 1800, 0.02, 0.06)), int((tt + 0.015) * sr),
+              circular=True, gain=0.6)
+    out += big * (2.5 * rms(rum))
+    out += wheel_creaks(rng, sr, n, 0.2, (0.12, 0.25), (140, 260), (1.1, 1.6), min_gap=1.0) * (1.5 * rms(rum))
     return out
 
 
@@ -948,7 +1047,7 @@ def caravan_harness_jingle(rng, sr, v):
     return out
 
 
-@event("caravan.lantern", 5, "Une lanterne tinte", "Lantern clinks", sr=44100, level=-2.0)
+@event("caravan.lantern", 5, "Une lanterne grince sur son crochet", "Lantern creaks on its hook", sr=44100, level=-2.0)
 def caravan_lantern(rng, sr, v):
     out = np.zeros(int(1.2 * sr))
     if rng.random() < 0.7:
@@ -1013,6 +1112,35 @@ def caravan_body_rattle(rng, sr, v):
     return out
 
 
+@event("caravan.gravel", 6, "Le gravier crisse sous les roues", "Gravel crunches under the wheels", level=-2.0)
+def caravan_gravel(rng, sr, v):
+    """A wheel rolls over a patch of gravel (variants 1-3) or of dry earth (4-6): a dense cloud of grains, split between a
+    bright stony band and a duller soil band, a few bigger stones knocking, the low crush of the weight."""
+    dirt = v > 3
+    dur = rng.uniform(0.3, 0.7)
+    n = int(dur * sr)
+    env = swell(n, rng.uniform(0.25, 0.5), 1.0)
+    m_out = n + int(0.08 * sr)
+    stones = np.zeros(m_out)
+    soil = np.zeros(m_out)
+    for tt in poisson_times(rng.uniform(250, 500), dur, rng):
+        e = env[min(n - 1, int(tt * sr))]
+        if rng.random() > e:
+            continue
+        m = max(4, int(rng.uniform(0.0004, 0.002) * sr))
+        g = min(3.0, 0.2 + rng.pareto(2.5)) * e
+        target = soil if rng.random() < (0.65 if dirt else 0.3) else stones
+        place(target, white(m, rng) * np.hanning(m) * g, int(tt * sr))
+    stones = filt(stones, [BP(rng.uniform(2200, 4200) * (0.8 if dirt else 1.0), 0.8)], sr)[:m_out]
+    soil = filt(soil, [BP(rng.uniform(450, 900), 0.7)], sr)[:m_out]
+    out = norm(stones) * (0.6 if dirt else 1.0) + norm(soil) * (1.0 if dirt else 0.6)
+    for tt in rng.uniform(0, dur * 0.8, int(rng.integers(1, 4 if dirt else 6))):
+        place(out, norm(knock(rng, sr, 900, 3200, 4, 0.008, 0.03, click=0.3)), int(tt * sr), gain=rng.uniform(0.2, 0.5))
+    crush = filt(brown(n, rng, sr), [LP(280), HP(50)], sr)[:n] * env
+    place(out, norm(crush), 0, gain=0.35)
+    return out
+
+
 vanilla_event("caravan.horse_breath", "Le cheval souffle", "Horse breathes", [
     {"name": "minecraft:entity.horse.breathe", "type": "event", "volume": 0.8},
     {"name": "minecraft:entity.horse.breathe", "type": "event", "volume": 0.8, "pitch": 0.85}])
@@ -1020,6 +1148,294 @@ vanilla_event("caravan.horse_neigh", "Le cheval hennit", "Horse neighs", [
     {"name": "minecraft:entity.horse.ambient", "type": "event", "volume": 0.7}])
 vanilla_event("caravan.horse_gallop", "Le cheval galope", "Horse gallops", [
     {"name": "minecraft:entity.horse.gallop", "type": "event", "volume": 0.6}])
+vanilla_event("caravan.horse_snort", "Le cheval s'ébroue", "Horse snorts", [
+    {"name": "minecraft:entity.horse.breathe", "type": "event", "volume": 1.0},
+    {"name": "minecraft:entity.horse.breathe", "type": "event", "volume": 0.9, "pitch": 1.1}])
+
+
+# ====================================================================================================== DRIVER
+# The driver's reactions when the caravan changes speed (played by the caravan code at the change, not by a profile):
+# mouth and leather noises only, no synthetic voice except the breathy "hooo".
+
+def outdoor(x, sr, rng, wet=0.08, rt=0.25):
+    """A touch of open-air space so that dry mouth noises do not sound pasted on."""
+    return add_reverb(x, reverb_ir(rt, sr, rng, predelay=0.006, bright=0.6), wet)
+
+
+def mouth_click(rng, sr, f1, lateral=True):
+    """One tongue click: a sharp release of the tongue ringing in the mouth cavity (two or three short resonances, a
+    weaker throat one), a wet noisy release (longer for the lateral click used on horses), a few saliva ticks and the
+    dull thock of the tongue."""
+    out = np.zeros(int(0.09 * sr))
+    f1 = f1 * rng.uniform(0.96, 1.04)
+    modes = (np.array([f1, f1 * rng.uniform(1.5, 1.9), f1 * rng.uniform(2.4, 3.1), rng.uniform(450, 750)]),
+             np.array([rng.uniform(0.012, 0.025), rng.uniform(0.008, 0.016), rng.uniform(0.005, 0.01), rng.uniform(0.01, 0.02)]),
+             np.array([1.0, rng.uniform(0.4, 0.8), rng.uniform(0.2, 0.4), rng.uniform(0.2, 0.5)]))
+    place(out, norm(excite(rng, sr, modes, click=0.6, click_band=(2500, 9000))))
+    rel = noise_burst(rng, sr, 0.05, 0.0005, rng.uniform(0.008, 0.02) * (1.6 if lateral else 1.0),
+                      [BP(rng.uniform(2500, 4500), 1.2)], curve=4.0)
+    place(out, norm(rel), int(0.0005 * sr), gain=rng.uniform(0.25, 0.5) * (1.3 if lateral else 0.8))
+    for _ in range(int(rng.integers(0, 4))):
+        m = max(8, int(rng.uniform(0.0003, 0.0012) * sr))
+        tick = filt(white(m, rng), [HP(4000)], sr)[:m] * np.hanning(m)
+        place(out, norm(tick), int(rng.uniform(0.004, 0.03) * sr), gain=rng.uniform(0.05, 0.15))
+    thock = noise_burst(rng, sr, 0.03, 0.0005, 0.006, [LP(500), HP(120)], kind="pink")
+    place(out, norm(thock), 0, gain=rng.uniform(0.15, 0.35))
+    return out
+
+
+@event("driver.click", 5, "Le cocher claque de la langue", "Driver clicks tongue", sr=44100, level=-3.0)
+def driver_click(rng, sr, v):
+    """« Clic-clic »: two or three lateral tongue clicks (variant 3: rounder palatal clicks), the same mouth each time."""
+    count = [2, 2, 3, 2, 3][v - 1]
+    lateral = v != 3
+    f1 = rng.uniform(1300, 2100) if lateral else rng.uniform(2200, 3000)
+    gap = rng.uniform(0.13, 0.22)
+    out = np.zeros(int((count * gap + 0.3) * sr))
+    t = rng.uniform(0.005, 0.02)
+    for i in range(count):
+        place(out, mouth_click(rng, sr, f1, lateral), int(t * sr), gain=rng.uniform(0.75, 1.0) * (1.0 if i == 0 else 0.9))
+        t += gap * rng.uniform(0.85, 1.15)
+    return filt(outdoor(out, sr, rng), [HP(150)], sr)[: len(out)]
+
+
+def lip_kiss(rng, sr, f0):
+    """One kiss to urge a horse: air sucked in through pursed lips gives a breathy squeak whose pitch rises as the lips
+    tighten (narrow resonance on noise + a little tone), then the lips part with a wet smack."""
+    d = rng.uniform(0.05, 0.12)
+    n = int(d * sr)
+    t = np.arange(n) / sr
+    fc = f0 * rng.uniform(1.3, 1.9) ** ((t / d) ** 0.7)
+    fc *= 1.0 + 0.02 * smooth_random(n, sr, rng, 60.0)
+    q = rng.uniform(6, 10)
+    sq = tv_filter(white(n, rng), lambda x, ff: peak_gain(ff[None, :], np.interp(x, t, fc)[:, None], q) + 0.015, sr)
+    sq /= np.std(sq) + 1e-12
+    body = (sq + rng.uniform(0.4, 0.9) * sweep_tone(sr, fc, 1.0)) * swell(n, rng.uniform(0.55, 0.8), 0.8)
+    out = np.zeros(n + int(0.06 * sr))
+    place(out, norm(body))
+
+    def smack():
+        modes = (np.array([rng.uniform(700, 1200), rng.uniform(1800, 2800), rng.uniform(3500, 5000)]),
+                 np.array([0.012, 0.008, 0.005]) * rng.uniform(0.8, 1.3), np.array([1.0, 0.6, 0.3]))
+        return norm(excite(rng, sr, modes, click=0.5, click_band=(2000, 9000)))
+
+    place(out, smack(), 0, gain=0.12)
+    place(out, smack(), n - int(0.004 * sr), gain=rng.uniform(0.5, 0.9))
+    return out
+
+
+@event("driver.kiss", 5, "Le cocher encourage le cheval d'un bisou", "Driver kisses to urge the horse", sr=44100, level=-3.0)
+def driver_kiss(rng, sr, v):
+    count = [2, 3, 1, 2, 3][v - 1]
+    f0 = rng.uniform(1200, 2000)
+    gap = rng.uniform(0.14, 0.22)
+    out = np.zeros(int((count * (gap + 0.12) + 0.3) * sr))
+    t = rng.uniform(0.01, 0.03)
+    for i in range(count):
+        place(out, lip_kiss(rng, sr, f0 * rng.uniform(0.95, 1.05)), int(t * sr), gain=rng.uniform(0.8, 1.0))
+        t += gap * rng.uniform(0.85, 1.15)
+    return filt(outdoor(out, sr, rng), [HP(250)], sr)[: len(out)]
+
+
+@event("driver.rein_snap", 5, "Les rênes claquent", "Reins snap", sr=44100)
+def driver_rein_snap(rng, sr, v):
+    """The driver lifts the reins and lets them fall on the horse's back: the straps swish, land a few milliseconds
+    apart (leather on hide: a bright slap over a dull, damped thump of the back), bounce once or twice; the rings of
+    the bit and the buckles tinkle. Variants 3 and 5: two snaps (« hop, hop »)."""
+    snaps = [1, 1, 2, 1, 2][v - 1]
+    out = np.zeros(int((0.8 + 0.35 * (snaps - 1)) * sr))
+    t = 0.0
+    if rng.random() < 0.5:
+        grip = creak(rng, sr, 0.12, rng.uniform(60, 120), rng.uniform(80, 160), body_modes(rng, 300, 1800, 8, 0.01, 0.04),
+                     shape="bump", noise_amt=0.05, jitter=0.15, width=3)
+        place(out, norm(grip), 0, gain=0.12)
+        t = 0.06
+    for k in range(snaps):
+        sw_d = rng.uniform(0.1, 0.18)
+        swn = int(sw_d * sr)
+        tt = np.arange(swn) / sr
+        fc = 350.0 * rng.uniform(3.5, 5.5) ** (tt / sw_d)
+        sw = tv_filter(pink(swn, rng, sr), lambda x, ff: peak_gain(ff[None, :], np.interp(x, tt, fc)[:, None], 1.2) + 0.01, sr)
+        place(out, norm(sw * swell(swn, 0.75, 1.5)), int(t * sr), gain=0.22)
+        hit = t + sw_d * 0.92
+        for j in range(2):
+            dt = 0.0 if j == 0 else rng.uniform(0.004, 0.018)
+            slap = noise_burst(rng, sr, 0.08, 0.0004, rng.uniform(0.008, 0.016),
+                               [HP(250), LP(rng.uniform(5000, 7000)), PEAK(rng.uniform(1200, 2200), 1.0, 5)], curve=4.5)
+            place(out, norm(slap), int((hit + dt) * sr), gain=1.0 if j == 0 else rng.uniform(0.5, 0.8))
+        place(out, norm(excite(rng, sr, body_modes(rng, 90, 320, 5, 0.03, 0.08, tilt=-0.5), soft=3)), int(hit * sr), gain=0.45)
+        place(out, norm(noise_burst(rng, sr, 0.12, 0.001, 0.035, [LP(260)], kind="brown")), int(hit * sr), gain=0.5)
+        for b in range(int(rng.integers(1, 3))):
+            s2 = noise_burst(rng, sr, 0.05, 0.0005, 0.007, [HP(400), LP(4500), PEAK(1600, 1.0, 4)], curve=4.5)
+            place(out, norm(s2), int((hit + rng.uniform(0.04, 0.09) * (b + 1)) * sr), gain=rng.uniform(0.15, 0.3) / (b + 1))
+        for _ in range(int(rng.integers(2, 5))):
+            ring = excite(rng, sr, metal_modes(rng, rng.uniform(2400, 4200), 5, rng.uniform(0.04, 0.1)), click=0.1)
+            place(out, norm(ring), int((hit + rng.uniform(0.0, 0.12)) * sr), gain=rng.uniform(0.04, 0.1))
+        t = hit + rng.uniform(0.22, 0.32)
+    return filt(outdoor(out, sr, rng, 0.1, 0.3), [HP(60)], sr)[: len(out)]
+
+
+def raised(x):
+    return 0.5 - 0.5 * np.cos(np.pi * np.clip(x, 0, 1))
+
+
+@event("driver.whistle", 5, "Le cocher siffle", "Driver whistles", sr=44100, level=-5.0)
+def driver_whistle(rng, sr, v):
+    """A short two-tone whistle through the lips: an almost pure tone with a scoop at the attack, a glide (or a short
+    break) to the second note, a little vibrato and pitch wander, the breath around the tone and some air."""
+    f1 = rng.uniform(1300, 2000)
+    up = v in (1, 3, 5)
+    ratio = rng.uniform(1.25, 1.5)
+    if up:
+        f2 = f1 * ratio
+    else:
+        f1, f2 = f1 * ratio, f1
+    gap = rng.uniform(0.05, 0.09) if v in (3, 4) else 0.0
+    glide = rng.uniform(0.035, 0.07)
+    d1 = rng.uniform(0.12, 0.22)
+    d2 = rng.uniform(0.14, 0.3) * (1.3 if v == 5 else 1.0)
+    lead = 0.03
+    a1s, a1e = lead, lead + d1
+    a2s = a1e + gap
+    a2e = a2s + d2
+    n = int((a2e + 0.1) * sr)
+    t = np.arange(n) / sr
+    f = f1 * (0.94 + 0.06 * raised((t - a1s) / 0.025))
+    if gap:
+        second = f2 * (0.96 + 0.04 * raised((t - a2s) / 0.02))
+        f = np.where(t >= a1e + gap / 2, second, f)
+    else:
+        x = raised((t - (a1e - glide / 2)) / glide)
+        f = f * (1 - x) + f2 * x
+    f *= 1.0 - 0.03 * np.clip((t - (a2e - 0.04)) / 0.06, 0, 1)
+    f *= 1.0 + np.where(t > a2s + 0.06, 0.004 * np.sin(TWO_PI * rng.uniform(5.0, 6.5) * t), 0.0) \
+        + 0.003 * smooth_random(n, sr, rng, 25.0)
+
+    def note(s, e, att=0.02, rel=0.04):
+        return np.sin(0.5 * np.pi * np.clip((t - s) / att, 0, 1)) ** 2 * np.sin(0.5 * np.pi * np.clip((e - t) / rel, 0, 1)) ** 2
+
+    if gap:
+        a = note(a1s, a1e) + note(a2s, a2e) * rng.uniform(0.85, 1.1)
+    else:
+        a = note(a1s, a2e) * (1.0 - 0.25 * np.exp(-((t - a1e) / 0.02) ** 2))
+    a *= 1.0 + 0.05 * smooth_random(n, sr, rng, 15.0)
+    tone = sweep_tone(sr, f, 1.0, harmonics=[1.0, 0.03, 0.01])
+    nb = tv_filter(white(n, rng), lambda x, ff: peak_gain(ff[None, :], np.interp(x, t, f)[:, None], 5.0), sr)
+    nb /= np.std(nb) + 1e-12
+    bb = filt(white(n, rng), [HP(1200), LP(7000)], sr)[:n]
+    bb /= np.std(bb) + 1e-12
+    puff = note(a1s - 0.03, a1s + 0.015, 0.01, 0.02)
+    y = tone * a + 0.1 * nb * a + 0.025 * bb * np.sqrt(a) + 0.05 * bb * puff
+    return filt(outdoor(y, sr, rng, 0.12, 0.35), [HP(400)], sr)[: len(y)]
+
+
+def ho(rng, sr, d, f0a, f0b, voice=1.0, vowel_from=(520, 900, 2500), vowel_to=(340, 720, 2350)):
+    """One breathy « ho »: the h is breath through the vowel's formants, then a low, soft, unsteady voice (harmonics
+    falling 12 dB per octave, pitch jitter and shimmer, breath noise pulsed by the voice) glides from o to ou with a
+    falling pitch, and the breath outlasts the voice. voice=0: a whispered, low exhale on the same vowel."""
+    tail = 0.16
+    n = int((d + tail) * sr)
+    t = np.arange(n) / sr
+    h = rng.uniform(0.05, 0.09)
+    f0 = f0a + (f0b - f0a) * np.clip(t / d, 0, 1) ** 0.8
+    f0 = f0 * (1.0 + 0.012 * smooth_random(n, sr, rng, 30.0) + 0.008 * smooth_random(n, sr, rng, 5.0))
+    ph = np.cumsum(f0) / sr
+    benv = np.interp(t, [0, h * 0.6, h, d * 0.7, d + tail * 0.8, d + tail], [0, 1.0, 0.55, 0.45, 0.0, 0.0])
+    venv = np.interp(t, [0, h - 0.015, h + 0.05, d - 0.12, d - 0.02, d + tail], [0, 0, 1.0, 0.85, 0.0, 0.0])
+    venv *= np.clip(1.0 + 0.12 * smooth_random(n, sr, rng, 40.0), 0, None)
+    pulse = (0.5 + 0.5 * np.cos(TWO_PI * ph)) ** 3
+    asp = filt(pink(n, rng, sr), [HP(150)], sr)[:n]
+    asp *= 1.0 - 0.6 * np.minimum(1.0, venv * voice * 2) * (1.0 - pulse)
+    asp /= np.std(asp) + 1e-12
+    voiced = np.zeros(n)
+    for k in range(1, int(1600 / f0a) + 1):
+        voiced += k ** -2.0 * np.sin(TWO_PI * k * ph)
+    voiced /= np.std(voiced) + 1e-12
+    src = 1.4 * voice * venv * voiced + 0.7 * benv * asp
+    tracks = [lambda x, k=k: np.interp(x, [0, h, d], [vowel_from[k], vowel_from[k], vowel_to[k]]) for k in range(3)]
+    return tv_filter(src, lambda x, ff: formant_gain(x, ff, tracks, widths=(90, 110, 180), gains=(1.0, 0.45, 0.08),
+                                                     floor=0.004), sr)
+
+
+@event("driver.whoa", 5, "Le cocher calme le cheval", "Driver calls whoa", level=-2.0)
+def driver_whoa(rng, sr, v):
+    """« Hooo » / « ho… hooo »: low (90-120 Hz falling), breathy, short. Variant 4 is a whispered low exhale only."""
+    parts = []
+    if v in (2, 5):
+        d0 = rng.uniform(0.16, 0.24) * (1.25 if v == 5 else 1.0)
+        f = rng.uniform(108, 122)
+        parts.append((0.0, ho(rng, sr, d0, f, f * 0.93, 0.9)))
+        parts.append((d0 + rng.uniform(0.12, 0.2), ho(rng, sr, rng.uniform(0.5, 0.7), f * 0.95, f * 0.76, 0.9)))
+    elif v == 4:
+        parts.append((0.0, ho(rng, sr, rng.uniform(0.8, 1.0), 100, 90, 0.0, (560, 950, 2500), (380, 760, 2350))))
+    else:
+        f = rng.uniform(100, 118)
+        parts.append((0.0, ho(rng, sr, rng.uniform(0.55, 0.9), f, f * rng.uniform(0.75, 0.82), 1.0 if v == 1 else 0.8)))
+    out = np.zeros(int((parts[-1][0] + 0.1) * sr) + len(parts[-1][1]))
+    for t0, y in parts:
+        place(out, y, int(t0 * sr))
+    return filt(outdoor(out, sr, rng, 0.1, 0.3), [LP4(2400), HP(70)], sr)[: len(out)]
+
+
+# ====================================================================================================== LANTERN
+
+@event("lantern.clink", 6, "Les vitres de la lanterne tintent", "Lantern glass clinks", sr=44100, level=-3.0)
+def lantern_clink(rng, sr, v):
+    """A swinging lantern knocks: the iron bail against its hook, the thin tin housing answering dull and short, the loose
+    glass panes rattling in the frame a few milliseconds later; one to three knocks, softer each time."""
+    out = np.zeros(int(0.9 * sr))
+    bail = rng.uniform(900, 1900)
+    pane = rng.uniform(2800, 5200)
+    t = rng.uniform(0.0, 0.02)
+    for i in range(int(rng.integers(1, 4))):
+        g = rng.uniform(0.6, 1.0) * 0.7 ** i
+        place(out, norm(excite(rng, sr, metal_modes(rng, bail * rng.uniform(0.98, 1.02), 6, rng.uniform(0.1, 0.25)), click=0.25,
+                               click_band=(3000, 12000))), int(t * sr), gain=g)
+        place(out, norm(excite(rng, sr, metal_modes(rng, rng.uniform(450, 900), 5, rng.uniform(0.03, 0.06), spread=0.08))),
+              int(t * sr), gain=0.35 * g)
+        for _ in range(int(rng.integers(2, 5))):
+            place(out, norm(excite(rng, sr, glass_modes(rng, pane * rng.uniform(0.9, 1.1), rng.uniform(0.04, 0.12)), click=0.3,
+                                   click_band=(5000, 16000))), int((t + rng.uniform(0.003, 0.035)) * sr), gain=rng.uniform(0.15, 0.4) * g)
+        t += rng.uniform(0.09, 0.22)
+    return filt(out, [HP(300)], sr)[: len(out)]
+
+
+@event("lantern.chain", 5, "La chaîne de la lanterne cliquette", "Lantern chain rattles", sr=44100, level=-4.0)
+def lantern_chain(rng, sr, v):
+    """The small chain of a hanging lantern: a few fine links (higher and shorter than a ship's chain), in one or two
+    clusters (the swing out and back)."""
+    out = np.zeros(int(0.9 * sr))
+    pool = logu(rng, 2400, 5200, 3)
+    t = 0.0
+    for s in range(int(rng.integers(1, 3))):
+        span = rng.uniform(0.08, 0.2)
+        for tt in np.sort(span * rng.beta(1.2, 2.0, int(rng.integers(4, 11)))):
+            place(out, link(rng, sr, pool[rng.integers(0, 3)] * rng.uniform(0.97, 1.03), rng.uniform(0.025, 0.07)),
+                  int((t + tt) * sr), gain=rng.uniform(0.3, 1.0) * 0.75 ** s)
+        t += span + rng.uniform(0.12, 0.25)
+    return filt(out, [HP(900)], sr)[: len(out)]
+
+
+@event("lantern.flame", 3, "La flamme de la lanterne frémit", "Lantern flame flutters", loop=True, level=-6.0)
+def lantern_flame(rng, sr, v):
+    """The flame inside the lantern (very quiet): a soft low roar flickering irregularly (4-14 Hz, periodic on the loop),
+    a breath of hiss, a gentle puff now and then and a rare tiny crackle of the wick."""
+    n = loop_len(6.0, sr)
+    L = n / sr
+    am = np.clip(0.55 + 0.3 * periodic_lfo(n, sr, rng, fmax=14.0, fmin=4.0, slope=0.6) + 0.15 * periodic_lfo(n, sr, rng, fmax=0.8),
+                 0.15, None)
+    out = filt(pink(n, rng, sr), [LP(rng.uniform(450, 700)), HP(70), PEAK(rng.uniform(160, 260), 1.0, 4)], sr, circular=True) * am
+    hiss = filt(white(n, rng), [HP(1800), LP(5000)], sr, circular=True) * am ** 2
+    out += loudness_match(hiss, out, 0.12)
+    ref = np.max(np.abs(out))
+    for tt in poisson_times(0.6, L, rng, min_gap=0.8):
+        place(out, norm(noise_burst(rng, sr, 0.25, 0.02, 0.08, [LP(400)], kind="pink")), int(tt * sr), circular=True,
+              gain=0.5 * ref)
+    for tt in poisson_times(0.4, L, rng, min_gap=1.0):
+        m = int(0.002 * sr)
+        c = filt(white(m, rng), [HP(2500)], sr)[:m] * np.hanning(m)
+        place(out, norm(c), int(tt * sr), circular=True, gain=rng.uniform(0.15, 0.35) * ref)
+    return out
 
 
 # ====================================================================================================== MAGIC
@@ -1318,6 +1734,16 @@ def write_lang(lang, key):
                     comma = "," if ln.rstrip().endswith(",") else ""
                     lines[i] = "  %s: %s%s" % (json.dumps(k, ensure_ascii=False), json.dumps(val, ensure_ascii=False), comma)
                     changed = True
+    # subtitles of vehicle events that no longer exist (an event replaced by others): removed, nothing else is touched
+    prefix = '"subtitles.medievalships.vehicle.'
+    stale = [i for i, ln in enumerate(lines) if ln.strip().startswith(prefix)
+             and json.loads("{" + ln.strip().rstrip(",") + "}").popitem()[0] not in wanted]
+    if stale:
+        lines = [ln for i, ln in enumerate(lines) if i not in set(stale)]
+        last = len(lines) - 2
+        lines[last] = lines[last].rstrip().rstrip(",")
+        data = json.loads("\n".join(lines))
+        changed = True
     new = [(k, v) for k, v in wanted.items() if k not in data]
     if new:
         # insert after the last existing subtitle line (keeps the subtitles together), else before the closing brace

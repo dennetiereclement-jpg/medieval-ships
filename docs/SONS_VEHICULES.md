@@ -5,6 +5,11 @@ l'arrêt, sillage et vent quand ils filent, cordages et gouvernail dans les vira
 chocs adaptés à la taille et au matériau. Le moteur sonore commun (`client/vehicle/VehicleSounds`, côté client
 seulement) lit un **profil** par famille de véhicules et joue des **événements** de `sounds.json`.
 
+Les caravanes suivent leurs paliers de vitesse (pas, trot, galop) : roues au caractère différent à chaque allure,
+gravier dès le trot, cheval qui souffle plus fort au galop, lanternes qui tintent et dont la chaîne cliquette quand on
+accélère, freine ou tourne. Le code des caravanes joue lui-même les **pas des sabots** (à chaque pose animée) et les
+**réactions du cocher** au changement de palier (claquement de langue, bisou, rênes, sifflement, « hooo »).
+
 ## Origine et licence
 
 * **Synthèse maison, à 100 %** : chaque fichier `.ogg` sous `assets/medievalships/sounds/vehicle/` est calculé par nos
@@ -13,14 +18,16 @@ seulement) lit un **profil** par famille de véhicules et joue des **événement
 * Quelques événements **vanilla** sont **référencés** (pas copiés) dans `sounds.json` quand le jeu a déjà le bon son :
   souffle, hennissement et galop du cheval (`entity.horse.breathe`, `entity.horse.ambient`, `entity.horse.gallop`), une
   rame dans l'eau (`entity.boat.paddle_water`, mélangée à nos coups de rame), le piston (`block.piston.extend` /
-  `contract`, mélangés à nos cliquetis). Les sabots et les roues utilisent le **bruit de pas du bloc** sous l'ancre
-  (jetons `@surface_step` et `@surface_step_heavy`, résolus par le moteur).
+  `contract`, mélangés à nos cliquetis). Les roues utilisent le **bruit de pas du bloc** sous l'ancre (jeton
+  `@surface_step_heavy`, résolu par le moteur). Le jeton `@surface_step` reste disponible pour les sabots, mais depuis
+  les paliers de vitesse c'est le **code des caravanes** qui joue les pas à chaque pose de sabot animée : aucun profil
+  n'a plus de couche de sabots (sinon les pas seraient doublés ; le validateur le refuse).
 * Licence : celle du mod (licence MIT du dépôt, fichier `LICENSE`). Les scripts, les sons et les profils en font partie.
 
 ## Régénérer, vérifier
 
 ```
-python3 tools/audio/vehicle_sounds.py            # les 271 fichiers OGG + les entrées "vehicle.*" de sounds.json + sous-titres
+python3 tools/audio/vehicle_sounds.py            # les 322 fichiers OGG + les entrées "vehicle.*" de sounds.json + sous-titres
 python3 tools/audio/vehicle_profiles.py          # les 16 profils de assets/medievalships/vehicles/sounds/
 python3 tools/audio/check_profiles.py            # validateur (code de sortie 1 en cas d'erreur)
 python3 tools/audio/analyze.py <dossier>         # planches de spectrogrammes, niveaux, raccords des boucles
@@ -31,18 +38,23 @@ python3 tools/audio/analyze.py <dossier>         # planches de spectrogrammes, n
   et de ffmpeg). `--only water,wood` ne recalcule qu'une partie ; `--wav <dossier>` garde les WAV intermédiaires.
 * `vehicle_sounds.py` **fusionne** : il remplace seulement les clés `vehicle.*` de `sounds.json` (les autres entrées,
   comme les liquides, restent telles quelles) et **ajoute** les clés `subtitles.medievalships.vehicle.*` aux fichiers de
-  langue sans toucher aux autres.
+  langue sans toucher aux autres (et retire celles d'un événement qui n'existe plus : `caravan.wheels_loop`, remplacé
+  en 1.42.0 par les trois boucles d'allure).
 * Test JUnit `VehicleSoundAssetsTest` : chaque fichier OGG nommé par `sounds.json` existe et est un Vorbis **mono** ;
   chaque événement de véhicule a ses sous-titres FR/EN et 3 à 6 variantes ; budget ≤ 8 Mo ; les 16 profils sont du
-  JSON valide avec les champs requis (couches, inclusions résolues sans cycle, sons connus, impact).
+  JSON valide avec les champs requis (couches, inclusions résolues sans cycle, sons connus, impact) ; les événements du
+  cocher (4 à 6 variantes), des lanternes, du gravier et des trois allures existent ; les caravanes n'ont aucune couche
+  de sabots, leurs boucles de roues couvrent toutes les vitesses par bandes, et les lanternes sont à l'ancre `lanterns`.
 
 ## Format des fichiers
 
 * Ogg Vorbis **mono** (sons spatialisés), `-q:a 3`, 22 050 Hz (la plupart) ou 44 100 Hz (métal, verre, cristaux,
-  sifflets, vapeur : ils ont besoin des aigus). 271 fichiers, **3,9 Mo** au total (budget 8 Mo).
+  sifflets, vapeur, bruits de bouche et de cuir du cocher : ils ont besoin des aigus). 322 fichiers, **4,6 Mo** au
+  total (budget 8 Mo).
 * Niveaux homogènes entre familles : un son ponctuel est normalisé sur ses 100 ms les plus fortes (−15 dBFS RMS), une
   boucle sur son RMS global (−21 dBFS), avec un écart par événement pour ce qui doit rester discret (murmures −6 dB,
-  ambiance fantôme −5 dB, tissus −4 dB, harnais et essieux −3 dB…) ou plus marqué (chocs +1 à +2 dB). Un limiteur à
+  ambiance fantôme et flamme de lanterne −5 à −6 dB, tissus et chaîne de lanterne −4 dB, harnais, essieux, sifflement
+  et claquement de langue −3 à −5 dB…) ou plus marqué (chocs +1 à +2 dB). Un limiteur à
   anticipation garde chaque crête sous −1 dBFS, puis la crête **après décodage** de l'OGG est mesurée et ramenée sous
   0,94 si l'encodeur a fait déborder un transitoire : aucun écrêtage (crête maximale décodée −0,6 dBFS).
 * **Boucles sans clic** : elles sont construites périodiques (bruits générés dans le domaine fréquentiel, filtres et
@@ -64,7 +76,9 @@ python3 tools/audio/analyze.py <dossier>         # planches de spectrogrammes, n
 | `steam` | ronronnement (harmoniques d'une fondamentale de 38–55 Hz + halètement), pistons (cycle en deux temps : coup sourd + jet de vapeur), engrenages (dents régulières, motif par tour, sifflement de roue), roue à aubes (pales qui frappent l'eau à cadence fixe), sifflet (accord de trois tuyaux, attaque qui monte de 3 %), changement de régime (frottement métallique + choc) |
 | `ghost` | vieux bois et grincements à glissés lents dans une longue réverbération sombre ; souffles et murmures = bruit filtré par des **formants** de voyelles et de consonnes chuchotées (aucune voix réelle, aucun mot), éloignés (passe-bas, réverbération) ; ambiance = résonances lentes et bourdon battu, très bas |
 | `air` | vent dans le gréement (bruit rose, rafales, cordes qui « chantent » quand la rafale forcit), brûleur (rugissement turbulent + allumage), hélices (passage des pales 14–22 Hz : battement grave + harmoniques), rafales |
-| `caravan` | roulement (grondement brun, gravillons granulaires, bosses du bandage à chaque tour de roue, cliquetis de la caisse), cuir (frottement très amorti), harnais et lanternes (petits modes métalliques et verre), bagages (caisses modales + contenu qui cliquette), toile (bruissement modulé + froissements) |
+| `caravan` | **trois boucles d'allure** : au pas, grondement brun discret, cailloux isolés et longs grincements de bois à chaque tour de roue ; au trot, grondement plus dense, gravillons, coups réguliers des tours de roue et des foulées dans les brancards, grincements courts ; au galop, grondement dense qui enfle à chaque foulée, pluie de gravier, caisse qui claque, à-coups de temps en temps (tours de roue et foulées en nombre entier par boucle, événements rares dosés sur le RMS du fond et non sur leur nombre) ; gravier (nuage de grains : bande pierreuse claire et bande de terre sourde, quelques gros cailloux, écrasement grave) ; cuir (frottement très amorti), harnais et lanterne sur son crochet (petits modes métalliques et verre), bagages (caisses modales + contenu qui cliquette), toile (bruissement modulé + froissements) |
+| `driver` | **bruits de bouche et de cuir, aucune voix de synthèse** : claquement de langue (relâchement bref qui résonne dans la bouche : deux ou trois résonances de 1,3 à 3 kHz très amorties, relâchement mouillé bruité, petits clics de salive, « toc » sourd de la langue ; même bouche pour les deux ou trois clics) ; bisou (lèvres pincées qui aspirent : couinement soufflé dont la hauteur monte, puis claquement des lèvres) ; rênes (sifflement des lanières, deux claques de cuir à quelques ms d'écart sur un dos sourd et amorti, rebonds, anneaux du mors) ; sifflement (son presque pur avec attaque glissée, glissé ou courte coupure vers la 2ᵉ note, vibrato et dérive légers, souffle autour du son) ; « hooo » (souffle par les formants de o → ou, voix grave très douce et instable : harmoniques à −12 dB/octave, gigue et scintillement, souffle pulsé par la voix, hauteur qui descend de 120 à 85 Hz, le souffle dure plus que la voix ; une variante n'est qu'une expiration grave chuchotée) ; un soupçon d'espace en plein air |
+| `lantern` | tintement (anse de fer contre le crochet : modes métalliques ; boîtier de fer-blanc sourd et bref ; vitres qui cliquettent dans le cadre quelques ms après : modes de verre) ; chaînette (maillons fins de 2,4 à 5,2 kHz, en une ou deux grappes : l'aller et le retour du balancement) ; flamme (boucle très basse : léger souffle grave dont le scintillement irrégulier de 4 à 14 Hz est périodique sur la boucle, un peu de sifflement, petites bouffées, rares crépitements de mèche) |
 | `magic` | bourdonnement (quinte et octaves à battements lents, scintillement aigu), tintements de cristal (modes de verre sur une gamme pentatonique), énergie (crépitement + balayage filtré + scintillement modulé), pulsation (sinus grave qui retombe + résonance) |
 | `creature` | souffle grave (formants bas qui descendent, infra-grave, battement des lèvres en fin), plainte lointaine (son harmonique qui glisse d'environ 70 à 115 Hz puis retombe vers 85 Hz, formants, réverbération) |
 | `stone`, `bone` | pierre : frottement rugueux très amorti + grains ; chocs secs ; os : clics creux (tube) et secs en grappes |
@@ -83,18 +97,27 @@ fichiers sont `sounds/vehicle/<famille>/<nom>_<n>.ogg`.
 | `vehicle.bone.rattle` | Des ossements cliquettent | 4 × 0,4 à 0,5 s, 44100 Hz, 28 Ko |
 | `vehicle.caravan.body_rattle` | La caisse bringuebale | 4 × 0,4 à 0,5 s, 22050 Hz, 23 Ko |
 | `vehicle.caravan.fabric` | La toile bruisse | 5 × 0,5 à 1,0 s, 22050 Hz, 38 Ko |
+| `vehicle.caravan.gravel` | Le gravier crisse sous les roues | 6 × 0,4 à 0,7 s, 22050 Hz, 46 Ko |
 | `vehicle.caravan.harness_jingle` | Le harnais tinte | 4 × 0,4 à 0,5 s, 44100 Hz, 24 Ko |
 | `vehicle.caravan.horse_breath` | Le cheval souffle | vanilla seulement ; vanilla : `entity.horse.breathe` |
 | `vehicle.caravan.horse_gallop` | Le cheval galope | vanilla seulement ; vanilla : `entity.horse.gallop` |
 | `vehicle.caravan.horse_neigh` | Le cheval hennit | vanilla seulement ; vanilla : `entity.horse.ambient` |
-| `vehicle.caravan.lantern` | Une lanterne tinte | 5 × 0,4 à 0,7 s, 44100 Hz, 30 Ko |
+| `vehicle.caravan.horse_snort` | Le cheval s'ébroue | vanilla seulement ; vanilla : `entity.horse.breathe` |
+| `vehicle.caravan.lantern` | Une lanterne grince sur son crochet | 5 × 0,4 à 0,7 s, 44100 Hz, 30 Ko |
 | `vehicle.caravan.luggage` | Les bagages s'entrechoquent | 5 × 0,4 à 0,6 s, 22050 Hz, 33 Ko |
 | `vehicle.caravan.strap` | Les sangles de cuir crissent | 6 × 0,3 à 1,0 s, 22050 Hz, 40 Ko |
-| `vehicle.caravan.wheels_loop` | Les roues roulent | 3 × 8,0 s, 22050 Hz, 200 Ko |
+| `vehicle.caravan.wheels_fast_loop` | Les roues grondent au galop | 3 × 8,0 s, 22050 Hz, 203 Ko |
+| `vehicle.caravan.wheels_medium_loop` | Les roues roulent au trot | 3 × 8,0 s, 22050 Hz, 191 Ko |
+| `vehicle.caravan.wheels_slow_loop` | Les roues roulent au pas | 3 × 8,0 s, 22050 Hz, 145 Ko |
 | `vehicle.chain.clank` | Une lourde chaîne cogne | 4 × 0,6 à 1,2 s, 44100 Hz, 36 Ko |
 | `vehicle.chain.rattle` | Des chaînes cliquettent | 5 × 0,6 à 0,9 s, 44100 Hz, 52 Ko |
 | `vehicle.creature.breath` | Souffle grave de la créature | 4 × 3,7 à 4,6 s, 22050 Hz, 69 Ko |
 | `vehicle.creature.groan` | Plainte lointaine de la créature | 4 × 5,0 à 5,9 s, 22050 Hz, 85 Ko |
+| `vehicle.driver.click` | Le cocher claque de la langue | 5 × 0,4 à 0,6 s, 44100 Hz, 36 Ko |
+| `vehicle.driver.kiss` | Le cocher encourage le cheval d'un bisou | 5 × 0,3 à 0,7 s, 44100 Hz, 38 Ko |
+| `vehicle.driver.rein_snap` | Les rênes claquent | 5 × 0,4 à 0,9 s, 44100 Hz, 43 Ko |
+| `vehicle.driver.whistle` | Le cocher siffle | 5 × 0,4 à 0,6 s, 44100 Hz, 39 Ko |
+| `vehicle.driver.whoa` | Le cocher calme le cheval | 5 × 0,9 à 1,3 s, 22050 Hz, 36 Ko |
 | `vehicle.ghost.ambience_loop` | Ambiance spectrale | 3 × 12,0 s, 22050 Hz, 172 Ko |
 | `vehicle.ghost.breath` | Souffle spectral | 5 × 3,4 à 4,4 s, 22050 Hz, 92 Ko |
 | `vehicle.ghost.eerie_creak` | Grincement inquiétant | 4 × 4,0 à 4,6 s, 22050 Hz, 77 Ko |
@@ -104,10 +127,13 @@ fichiers sont `sounds/vehicle/<famille>/<nom>_<n>.ogg`.
 | `vehicle.impact.wood_large` | Choc violent contre la coque | 4 × 1,2 à 1,4 s, 22050 Hz, 40 Ko |
 | `vehicle.impact.wood_light` | Choc de bois | 4 × 0,2 à 0,4 s, 22050 Hz, 19 Ko |
 | `vehicle.impact.wood_medium` | Choc contre la coque | 4 × 0,9 à 1,0 s, 22050 Hz, 33 Ko |
+| `vehicle.lantern.chain` | La chaîne de la lanterne cliquette | 5 × 0,2 à 0,5 s, 44100 Hz, 26 Ko |
+| `vehicle.lantern.clink` | Les vitres de la lanterne tintent | 6 × 0,2 à 0,3 s, 44100 Hz, 30 Ko |
+| `vehicle.lantern.flame` | La flamme de la lanterne frémit | 3 × 6,0 s, 22050 Hz, 94 Ko |
 | `vehicle.magic.chime` | Tintement cristallin | 6 × 1,2 à 1,7 s, 44100 Hz, 71 Ko |
 | `vehicle.magic.energy` | Crépitement d'énergie | 5 × 0,7 à 1,2 s, 44100 Hz, 70 Ko |
 | `vehicle.magic.hum_loop` | Bourdonnement arcanique | 3 × 8,0 s, 22050 Hz, 125 Ko |
-| `vehicle.magic.pulse` | Pulsation magique | 4 × 2,4 s, 22050 Hz, 51 Ko |
+| `vehicle.magic.pulse` | Pulsation magique | 4 × 2,3 à 2,4 s, 22050 Hz, 51 Ko |
 | `vehicle.metal.creak` | Le métal travaille | 4 × 0,2 à 0,7 s, 22050 Hz, 19 Ko |
 | `vehicle.metal.pressure_groan` | La coque gémit sous la pression | 4 × 3,3 à 3,7 s, 22050 Hz, 63 Ko |
 | `vehicle.oar.creak` | Le tolet grince | 4 × 0,5 à 0,6 s, 22050 Hz, 24 Ko |
@@ -143,6 +169,24 @@ fichiers sont `sounds/vehicle/<famille>/<nom>_<n>.ogg`.
 | `vehicle.wood.strain_loop` | La structure vibre | 3 × 10,0 s, 22050 Hz, 138 Ko |
 | `vehicle.wood.wheel_creak` | Une roue grince | 4 × 0,7 à 0,9 s, 22050 Hz, 29 Ko |
 
+### Réactions du cocher (jouées par le code des caravanes, pas par un profil)
+
+Le code des caravanes les joue au changement de palier, à l'ancre `horse` (ou sur le cocher), pour tous les joueurs
+proches. Proposition de répartition (volumes de 0,6 à 0,9, hauteur 0,95 à 1,05 au hasard) :
+
+| Transition | Sons |
+|---|---|
+| vers le pas (1) | `vehicle.driver.click` ou `vehicle.driver.kiss`, puis `vehicle.driver.rein_snap` |
+| vers le trot (2) | `vehicle.driver.rein_snap` (les variantes 3 et 5 font « hop, hop »), parfois `vehicle.driver.click` |
+| vers le galop (3) | `vehicle.driver.rein_snap` + `vehicle.driver.whistle` ; cabrage : `minecraft:entity.horse.angry` (vanilla) |
+| palier inférieur | `vehicle.driver.whoa` (variantes 2 et 5 : « ho… hooo ») |
+| arrêt | `vehicle.driver.whoa` ; ébrouement du cheval : `vehicle.caravan.horse_snort` |
+| recul | `vehicle.driver.whoa` ou `vehicle.driver.click` |
+
+Hennissement court au départ : `vehicle.caravan.horse_neigh` (vanilla `entity.horse.ambient`). Les pas des sabots :
+bruit de pas du bloc sous chaque sabot (`BlockSoundGroup`) au contact animé, ou `vehicle.caravan.horse_gallop` (vanilla)
+si l'on veut le son de galop du jeu.
+
 ## Profils (`assets/medievalships/vehicles/sounds/<id>.json`)
 
 Écrits par `tools/audio/vehicle_profiles.py` au format du moteur (voir plus bas). Affectation proposée (l'équipe du
@@ -160,7 +204,7 @@ moteur la règle dans chaque véhicule, `PilotedVehicle.soundProfile()`) :
 | `montgolfiere` | hot_air_balloon | 48 | vent | **brûleur**, nacelle d'osier, cordages, enveloppe, rafales | bois léger |
 | `leviathan` | sky_leviathan | 112 | vent, structure, engrenages de la tour | craquements profonds, coque, mât, cordages, poulies, chaînes, ailerons, **souffle grave** de la créature, **plainte lointaine** (rare), rafales, gouvernail | bois lourd |
 | `nautilus` | nautilus | 64 | machine, pistons, engrenages, clapotis, sillage | **coque sous pression**, métal qui travaille, bulles, ballasts, cliquetis, vagues, régime, gouvernail | métal |
-| `caravane_base` | (inclus par les autres) | 40 | roues | **sabots** (`@surface_step`, cadence = allure), galop (vanilla), roues sur le sol (`@surface_step_heavy`), respiration et **hennissements** vanilla (rares), essieux, roues qui grincent, sangles, harnais, lanternes, bagages, tissus, caisse, bois, départ (sangles qui se tendent), arrêt (souffle) | bois léger |
+| `caravane_base` | (inclus par les autres) | 40 | **roues au pas / au trot / au galop** (bandes de vitesse 0–0,48, 0,42–0,82, 0,78–1, fondu de 12 ticks), **flamme** des lanternes (très basse) | roues sur le sol (`@surface_step_heavy`), **gravier** (dès le trot), grincement au pas, roues qui grincent (trot, galop), essieux, respiration (jusqu'au trot) et **souffle fort / ébrouement au galop** (vanilla `entity.horse.breathe`, toutes les 3 à 6 s), **hennissements** vanilla (rares), sangles, harnais, **lanternes** : vitres qui tintent, chaînette, crochet (avec la vitesse, les virages et les changements d'allure), bagages, tissus, caisse, bois, départ (sangles qui se tendent), arrêt (souffle) ; **pas de sabots** (joués par le code) | bois léger |
 | `caravane_bois` | royale, guerrier, druide, corsaire… | 40 | = base | = base | bois léger |
 | `caravane_magique` | arcanique, archimage | 40 | base + bourdonnement | base + tintements cristallins, énergie, élan | bois léger |
 | `caravane_vapeur` | ingenieur, industrielle | 40 | base + engrenages, pistons, petite machine | base + échappements, grincements métalliques, métal, vapeur, régime, petit sifflet (très rare) | métal |
@@ -172,18 +216,20 @@ moteur la règle dans chaque véhicule, `PilotedVehicle.soundProfile()`) :
 | Situation | Ce qu'on entend |
 |---|---|
 | Immobile | clapotis (plus fort à l'arrêt), craquements rares (cadences réduites à vitesse nulle) ; caravane : souffle du cheval, hennissement de temps en temps |
-| Lent | grincements légers (`max_speed` 0,6), rames ; caravane : pas, roues lentes |
-| Rapide | sillage, étrave, vent dans le gréement, éclaboussures, craquements forts et plus fréquents ; caravane : trot puis galop, roues, caisse et bagages qui bringuebalent |
-| Virage | cordages, poulies, gouvernail (`min_turn`), voiles qui claquent, structure qui vibre (grands navires, dirigeables, léviathan) |
-| Accélération | couches en boucle qui montent avec la vitesse (volume et hauteur suivis chaque tick) et avec `accel` ; voiles qui se gonflent, changement de régime, échappements plus serrés, brûleur plus fréquent, sangles qui se tendent |
-| Ralentissement | descente progressive des boucles ; bois qui se détend, vapeur relâchée, régime qui baisse, rames qui freinent, souffle du cheval |
+| Lent | grincements légers (`max_speed` 0,6), rames ; caravane au pas : roues lentes qui grincent à chaque tour, cailloux isolés, respiration calme |
+| Rapide | sillage, étrave, vent dans le gréement, éclaboussures, craquements forts et plus fréquents ; caravane au trot : grondement régulier, gravier, coups des foulées ; au galop : grondement dense, pluie de gravier, caisse qui claque, cheval qui souffle fort |
+| Virage | cordages, poulies, gouvernail (`min_turn`), voiles qui claquent, structure qui vibre (grands navires, dirigeables, léviathan) ; caravane : lanternes et chaînette plus fréquentes, essieux, sangles |
+| Accélération | couches en boucle qui montent avec la vitesse (volume et hauteur suivis chaque tick) et avec `accel` ; voiles qui se gonflent, changement de régime, échappements plus serrés, brûleur plus fréquent, sangles qui se tendent ; caravane : changement de boucle de roues par fondu, lanternes qui se balancent |
+| Ralentissement | descente progressive des boucles ; bois qui se détend, vapeur relâchée, régime qui baisse, rames qui freinent, souffle du cheval, lanternes qui se balancent |
 | Collision | `impact` : bois léger, moyen, lourd ou métal selon le profil (seuil `min`) |
 | Mer agitée | `rough` : vagues contre la coque bien plus fréquentes, éclaboussures, craquements, chaînes, rafales, clapotis plus fort |
 
 ### Densité (rien d'agaçant)
 
-Nombre moyen de sons ponctuels par minute que donnent les profils (calcul sur les intervalles et les taux, hors sabots,
-rames et galop qui sont rythmés par l'allure) ; la plupart sont joués à des volumes de 0,2 à 0,5 :
+Nombre moyen de sons ponctuels par minute que donnent les profils (calcul sur les intervalles et les taux, hors rames
+et roues sur le sol, rythmées par l'allure ; les pas des sabots ne sont plus dans les profils). Lent = vitesse 0,3 (le
+pas d'une caravane), Rapide = 1 (le galop) ; au trot (0,65), `caravane_base` donne 74 sons par minute. La plupart
+sont joués à des volumes de 0,2 à 0,5 :
 
 | Profil | Immobile | Lent | Rapide | Virage | Accélération | Ralentissement | Mer agitée |
 |---|---|---|---|---|---|---|---|
@@ -197,11 +243,11 @@ rames et galop qui sont rythmés par l'allure) ; la plupart sont joués à des v
 | `montgolfiere` | 16 | 20 | 28 | 35 | 36 | 25 | 41 |
 | `leviathan` | 14 | 20 | 35 | 68 | 28 | 30 | 44 |
 | `nautilus` | 15 | 21 | 37 | 45 | 37 | 33 | 48 |
-| `caravane_base` / `_bois` | 8 | 42 | 81 | 75 | 65 | 61 | 62 |
-| `caravane_magique` | 13 | 50 | 94 | 84 | 81 | 70 | 73 |
-| `caravane_vapeur` | 19 | 58 | 108 | 98 | 95 | 78 | 82 |
-| `caravane_ruines` | 13 | 57 | 108 | 97 | 82 | 79 | 89 |
-| `caravane_dragon` | 8 | 53 | 101 | 90 | 77 | 74 | 84 |
+| `caravane_base` / `_bois` | 10 | 48 | 85 | 94 | 81 | 77 | 70 |
+| `caravane_magique` | 15 | 55 | 98 | 104 | 97 | 86 | 81 |
+| `caravane_vapeur` | 21 | 64 | 111 | 117 | 112 | 94 | 90 |
+| `caravane_ruines` | 15 | 62 | 111 | 117 | 98 | 95 | 97 |
+| `caravane_dragon` | 10 | 59 | 104 | 110 | 94 | 90 | 92 |
 
 Sons rares : sifflet de chaudière toutes les 2,5 à 6 min (navires à vapeur), 3 à 7 min (dirigeables), 4 à 8 min
 (caravanes à vapeur) ; hennissement toutes les 1,7 à 4 min ; murmures fantômes toutes les 80 à 200 s ; plainte du
@@ -221,11 +267,14 @@ léviathan toutes les 3 à 7,5 min.
   `base`. Les courbes `accel` couvrent **−1 à 1** (négatif = ralentissement) et valent 1 autour de 0 : un moteur qui
   bornerait `accel` à 0..1 perdrait seulement la partie « ralentissement ».
 * `when.accelerating` : `true` = accélère, **`false` = ralentit**, `null` = indifférent ; `moving` : `true` = en
-  mouvement. Les couches « ralentissement » portent `{"moving": true, "accelerating": false}` ; si le moteur lisait
-  `false` comme « n'accélère pas », elles joueraient aussi en croisière, à volume modéré (choix de sons qui le
-  supportent : bois qui se détend, vapeur, souffle).
-* Une boucle peut porter un `when` (les roues de la caravane : `moving: true`) : le moteur la fait alors taire par fondu
-  quand la condition tombe ; sinon son volume suit déjà les courbes (0 à l'arrêt pour le sillage, la roue à aubes…).
+  mouvement. Les couches « ralentissement » portent `{"moving": true, "accelerating": false}`. Le moteur (sur la branche
+  d'intégration, `VehicleSoundProfile`) lit bien `false` comme « ralentit » (`accel` < −0,15) ; il accepte aussi
+  `max_turn`, `min_rough` et `max_rough`, que le validateur connaît.
+* Une boucle peut porter un `when` : le moteur la fait alors taire par fondu quand la condition tombe et la relance par
+  fondu quand elle revient. Les roues des caravanes s'en servent pour les **paliers** : `speed` vaut la vitesse divisée
+  par `topSpeed` (0,26 bloc par tick), donc pas ≈ 0,35, trot ≈ 0,65, galop = 1 ; les bandes `min_speed` / `max_speed`
+  se chevauchent un peu (0,42–0,48 et 0,78–0,82) pour un fondu enchaîné pendant le changement de palier. Sans `when`, le
+  volume d'une boucle suit déjà les courbes (0 à l'arrêt pour le sillage, la roue à aubes…).
 * Aucune courbe `rate` ne vaut 0 (l'intervalle est divisé par le taux) ; aucune couche ponctuelle ne peut se déclencher
   plus souvent que toutes les 3 ticks ; le produit des volumes ne dépasse jamais 1,0 et la hauteur reste entre 0,5 et
   2,0 (bornes de Minecraft) — le validateur le vérifie.
@@ -256,4 +305,13 @@ de sonner faux, par ordre de risque :
 * Les noms d'événements vanilla utilisés existent depuis longtemps (1.9 à 1.21) ; ils n'ont pas pu être vérifiés dans
   le jeu 1.21.11 depuis cet environnement (pas de jeu ni d'index d'assets local). Un nom absent ne ferait que se taire
   (avertissement dans le journal).
-* Aucun test en jeu de ces sons ici : le moteur (équipe A) n'existait pas encore ; à valider en jeu.
+* **« Hooo » du cocher** : voix de synthèse volontairement très soufflée et instable (formants o → ou, 85–120 Hz) ;
+  elle peut rester un peu « artificielle » ; une variante sur cinq n'est qu'une expiration grave. **Bisou** : un
+  couinement soufflé qui peut rappeler un petit oiseau. **Claquement de langue** : plausible, mais très bref (crête à
+  −1,5 dBFS, niveau moyen plus bas que les autres sons) ; à doser par le volume côté code.
+* **Gravier** : il ne dépend pas du bloc sous la roue (il craque aussi sur l'herbe ou le sable) ; il reste discret et
+  n'arrive qu'à partir du trot, et le bruit de pas du bloc (`@surface_step_heavy`) donne la vraie matière du sol.
+* **Flamme des lanternes** : si basse qu'elle ne s'entend qu'à l'arrêt et tout près ; elle joue aussi de jour (le moteur
+  ne sait pas si les lanternes sont allumées).
+* Aucun test en jeu de ces sons ici. Le moteur (équipe A) est maintenant sur la branche d'intégration ; son format a été
+  vérifié en lisant son code (courbes, `when`, fondus des boucles, jetons), pas en jeu.
