@@ -1,0 +1,6 @@
+{
+  "include": ["caravane_base"],
+  "cull_distance": 40,
+  "layers": [],
+  "impact": {"sound": "medievalships:vehicle.impact.wood_light", "anchor": "body", "min": 0.08}
+}

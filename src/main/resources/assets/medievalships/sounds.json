@@ -151,5 +151,1263 @@
         "volume": 0.6
       }
     ]
+  },
+  "vehicle.air.burner": {
+    "subtitle": "subtitles.medievalships.vehicle.air.burner",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/air/burner_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "medievalships:vehicle/air/burner_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "medievalships:vehicle/air/burner_3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "medievalships:vehicle/air/burner_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "vehicle.air.propeller_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.air.propeller_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/air/propeller_loop_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/air/propeller_loop_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/air/propeller_loop_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.air.rigging_wind_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.air.rigging_wind_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/air/rigging_wind_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/air/rigging_wind_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/air/rigging_wind_loop_3"
+      }
+    ]
+  },
+  "vehicle.air.wind_gust": {
+    "subtitle": "subtitles.medievalships.vehicle.air.wind_gust",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/air/wind_gust_1"
+      },
+      {
+        "name": "medievalships:vehicle/air/wind_gust_2"
+      },
+      {
+        "name": "medievalships:vehicle/air/wind_gust_3"
+      },
+      {
+        "name": "medievalships:vehicle/air/wind_gust_4"
+      }
+    ]
+  },
+  "vehicle.bone.rattle": {
+    "subtitle": "subtitles.medievalships.vehicle.bone.rattle",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/bone/rattle_1"
+      },
+      {
+        "name": "medievalships:vehicle/bone/rattle_2"
+      },
+      {
+        "name": "medievalships:vehicle/bone/rattle_3"
+      },
+      {
+        "name": "medievalships:vehicle/bone/rattle_4"
+      }
+    ]
+  },
+  "vehicle.caravan.body_rattle": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.body_rattle",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/body_rattle_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/body_rattle_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/body_rattle_3"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/body_rattle_4"
+      }
+    ]
+  },
+  "vehicle.caravan.fabric": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.fabric",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/fabric_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/fabric_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/fabric_3"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/fabric_4"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/fabric_5"
+      }
+    ]
+  },
+  "vehicle.caravan.harness_jingle": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.harness_jingle",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/harness_jingle_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/harness_jingle_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/harness_jingle_3"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/harness_jingle_4"
+      }
+    ]
+  },
+  "vehicle.caravan.horse_breath": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.horse_breath",
+    "sounds": [
+      {
+        "name": "minecraft:entity.horse.breathe",
+        "type": "event",
+        "volume": 0.8
+      },
+      {
+        "name": "minecraft:entity.horse.breathe",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.85
+      }
+    ]
+  },
+  "vehicle.caravan.horse_gallop": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.horse_gallop",
+    "sounds": [
+      {
+        "name": "minecraft:entity.horse.gallop",
+        "type": "event",
+        "volume": 0.6
+      }
+    ]
+  },
+  "vehicle.caravan.horse_neigh": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.horse_neigh",
+    "sounds": [
+      {
+        "name": "minecraft:entity.horse.ambient",
+        "type": "event",
+        "volume": 0.7
+      }
+    ]
+  },
+  "vehicle.caravan.lantern": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.lantern",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/lantern_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/lantern_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/lantern_3"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/lantern_4"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/lantern_5"
+      }
+    ]
+  },
+  "vehicle.caravan.luggage": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.luggage",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/luggage_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/luggage_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/luggage_3"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/luggage_4"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/luggage_5"
+      }
+    ]
+  },
+  "vehicle.caravan.strap": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.strap",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/strap_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/strap_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/strap_3"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/strap_4"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/strap_5"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/strap_6"
+      }
+    ]
+  },
+  "vehicle.caravan.wheels_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.wheels_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/wheels_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/wheels_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/wheels_loop_3"
+      }
+    ]
+  },
+  "vehicle.chain.clank": {
+    "subtitle": "subtitles.medievalships.vehicle.chain.clank",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/chain/clank_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/chain/clank_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/chain/clank_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/chain/clank_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.chain.rattle": {
+    "subtitle": "subtitles.medievalships.vehicle.chain.rattle",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/chain/rattle_1"
+      },
+      {
+        "name": "medievalships:vehicle/chain/rattle_2"
+      },
+      {
+        "name": "medievalships:vehicle/chain/rattle_3"
+      },
+      {
+        "name": "medievalships:vehicle/chain/rattle_4"
+      },
+      {
+        "name": "medievalships:vehicle/chain/rattle_5"
+      }
+    ]
+  },
+  "vehicle.creature.breath": {
+    "subtitle": "subtitles.medievalships.vehicle.creature.breath",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/creature/breath_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/creature/breath_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/creature/breath_3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/creature/breath_4",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "vehicle.creature.groan": {
+    "subtitle": "subtitles.medievalships.vehicle.creature.groan",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/creature/groan_1",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "medievalships:vehicle/creature/groan_2",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "medievalships:vehicle/creature/groan_3",
+        "attenuation_distance": 64
+      },
+      {
+        "name": "medievalships:vehicle/creature/groan_4",
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "vehicle.ghost.ambience_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.ghost.ambience_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/ghost/ambience_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/ambience_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/ambience_loop_3"
+      }
+    ]
+  },
+  "vehicle.ghost.breath": {
+    "subtitle": "subtitles.medievalships.vehicle.ghost.breath",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/ghost/breath_1"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/breath_2"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/breath_3"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/breath_4"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/breath_5"
+      }
+    ]
+  },
+  "vehicle.ghost.eerie_creak": {
+    "subtitle": "subtitles.medievalships.vehicle.ghost.eerie_creak",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/ghost/eerie_creak_1"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/eerie_creak_2"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/eerie_creak_3"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/eerie_creak_4"
+      }
+    ]
+  },
+  "vehicle.ghost.old_wood": {
+    "subtitle": "subtitles.medievalships.vehicle.ghost.old_wood",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/ghost/old_wood_1"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/old_wood_2"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/old_wood_3"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/old_wood_4"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/old_wood_5"
+      }
+    ]
+  },
+  "vehicle.ghost.whisper": {
+    "subtitle": "subtitles.medievalships.vehicle.ghost.whisper",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/ghost/whisper_1"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/whisper_2"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/whisper_3"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/whisper_4"
+      },
+      {
+        "name": "medievalships:vehicle/ghost/whisper_5"
+      }
+    ]
+  },
+  "vehicle.impact.metal": {
+    "subtitle": "subtitles.medievalships.vehicle.impact.metal",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/impact/metal_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/impact/metal_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/impact/metal_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/impact/metal_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.impact.wood_large": {
+    "subtitle": "subtitles.medievalships.vehicle.impact.wood_large",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/impact/wood_large_1",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_large_2",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_large_3",
+        "attenuation_distance": 32
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_large_4",
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "vehicle.impact.wood_light": {
+    "subtitle": "subtitles.medievalships.vehicle.impact.wood_light",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/impact/wood_light_1"
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_light_2"
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_light_3"
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_light_4"
+      }
+    ]
+  },
+  "vehicle.impact.wood_medium": {
+    "subtitle": "subtitles.medievalships.vehicle.impact.wood_medium",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/impact/wood_medium_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_medium_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_medium_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/impact/wood_medium_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.magic.chime": {
+    "subtitle": "subtitles.medievalships.vehicle.magic.chime",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/magic/chime_1"
+      },
+      {
+        "name": "medievalships:vehicle/magic/chime_2"
+      },
+      {
+        "name": "medievalships:vehicle/magic/chime_3"
+      },
+      {
+        "name": "medievalships:vehicle/magic/chime_4"
+      },
+      {
+        "name": "medievalships:vehicle/magic/chime_5"
+      },
+      {
+        "name": "medievalships:vehicle/magic/chime_6"
+      }
+    ]
+  },
+  "vehicle.magic.energy": {
+    "subtitle": "subtitles.medievalships.vehicle.magic.energy",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/magic/energy_1"
+      },
+      {
+        "name": "medievalships:vehicle/magic/energy_2"
+      },
+      {
+        "name": "medievalships:vehicle/magic/energy_3"
+      },
+      {
+        "name": "medievalships:vehicle/magic/energy_4"
+      },
+      {
+        "name": "medievalships:vehicle/magic/energy_5"
+      }
+    ]
+  },
+  "vehicle.magic.hum_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.magic.hum_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/magic/hum_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/magic/hum_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/magic/hum_loop_3"
+      }
+    ]
+  },
+  "vehicle.magic.pulse": {
+    "subtitle": "subtitles.medievalships.vehicle.magic.pulse",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/magic/pulse_1"
+      },
+      {
+        "name": "medievalships:vehicle/magic/pulse_2"
+      },
+      {
+        "name": "medievalships:vehicle/magic/pulse_3"
+      },
+      {
+        "name": "medievalships:vehicle/magic/pulse_4"
+      }
+    ]
+  },
+  "vehicle.metal.creak": {
+    "subtitle": "subtitles.medievalships.vehicle.metal.creak",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/metal/creak_1"
+      },
+      {
+        "name": "medievalships:vehicle/metal/creak_2"
+      },
+      {
+        "name": "medievalships:vehicle/metal/creak_3"
+      },
+      {
+        "name": "medievalships:vehicle/metal/creak_4"
+      }
+    ]
+  },
+  "vehicle.metal.pressure_groan": {
+    "subtitle": "subtitles.medievalships.vehicle.metal.pressure_groan",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/metal/pressure_groan_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/metal/pressure_groan_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/metal/pressure_groan_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/metal/pressure_groan_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.oar.creak": {
+    "subtitle": "subtitles.medievalships.vehicle.oar.creak",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/oar/creak_1"
+      },
+      {
+        "name": "medievalships:vehicle/oar/creak_2"
+      },
+      {
+        "name": "medievalships:vehicle/oar/creak_3"
+      },
+      {
+        "name": "medievalships:vehicle/oar/creak_4"
+      }
+    ]
+  },
+  "vehicle.oar.stroke": {
+    "subtitle": "subtitles.medievalships.vehicle.oar.stroke",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/oar/stroke_1"
+      },
+      {
+        "name": "medievalships:vehicle/oar/stroke_2"
+      },
+      {
+        "name": "medievalships:vehicle/oar/stroke_3"
+      },
+      {
+        "name": "medievalships:vehicle/oar/stroke_4"
+      },
+      {
+        "name": "medievalships:vehicle/oar/stroke_5"
+      },
+      {
+        "name": "medievalships:vehicle/oar/stroke_6"
+      },
+      {
+        "name": "minecraft:entity.boat.paddle_water",
+        "type": "event",
+        "volume": 0.6,
+        "weight": 2
+      }
+    ]
+  },
+  "vehicle.rope.pulley": {
+    "subtitle": "subtitles.medievalships.vehicle.rope.pulley",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/rope/pulley_1"
+      },
+      {
+        "name": "medievalships:vehicle/rope/pulley_2"
+      },
+      {
+        "name": "medievalships:vehicle/rope/pulley_3"
+      },
+      {
+        "name": "medievalships:vehicle/rope/pulley_4"
+      },
+      {
+        "name": "medievalships:vehicle/rope/pulley_5"
+      }
+    ]
+  },
+  "vehicle.rope.tension": {
+    "subtitle": "subtitles.medievalships.vehicle.rope.tension",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/rope/tension_1"
+      },
+      {
+        "name": "medievalships:vehicle/rope/tension_2"
+      },
+      {
+        "name": "medievalships:vehicle/rope/tension_3"
+      },
+      {
+        "name": "medievalships:vehicle/rope/tension_4"
+      },
+      {
+        "name": "medievalships:vehicle/rope/tension_5"
+      },
+      {
+        "name": "medievalships:vehicle/rope/tension_6"
+      }
+    ]
+  },
+  "vehicle.sail.flap_light": {
+    "subtitle": "subtitles.medievalships.vehicle.sail.flap_light",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/sail/flap_light_1"
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_light_2"
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_light_3"
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_light_4"
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_light_5"
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_light_6"
+      }
+    ]
+  },
+  "vehicle.sail.flap_strong": {
+    "subtitle": "subtitles.medievalships.vehicle.sail.flap_strong",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/sail/flap_strong_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_strong_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_strong_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_strong_4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_strong_5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/sail/flap_strong_6",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.sail.flutter_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.sail.flutter_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/sail/flutter_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/sail/flutter_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/sail/flutter_loop_3"
+      }
+    ]
+  },
+  "vehicle.steam.clank": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.clank",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/clank_1"
+      },
+      {
+        "name": "medievalships:vehicle/steam/clank_2"
+      },
+      {
+        "name": "medievalships:vehicle/steam/clank_3"
+      },
+      {
+        "name": "medievalships:vehicle/steam/clank_4"
+      },
+      {
+        "name": "medievalships:vehicle/steam/clank_5"
+      },
+      {
+        "name": "minecraft:block.piston.extend",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "vehicle.steam.engine_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.engine_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/engine_loop_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/steam/engine_loop_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/steam/engine_loop_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.steam.exhaust": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.exhaust",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/exhaust_1"
+      },
+      {
+        "name": "medievalships:vehicle/steam/exhaust_2"
+      },
+      {
+        "name": "medievalships:vehicle/steam/exhaust_3"
+      },
+      {
+        "name": "medievalships:vehicle/steam/exhaust_4"
+      },
+      {
+        "name": "medievalships:vehicle/steam/exhaust_5"
+      }
+    ]
+  },
+  "vehicle.steam.gears_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.gears_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/gears_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/steam/gears_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/steam/gears_loop_3"
+      }
+    ]
+  },
+  "vehicle.steam.hiss": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.hiss",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/hiss_1"
+      },
+      {
+        "name": "medievalships:vehicle/steam/hiss_2"
+      },
+      {
+        "name": "medievalships:vehicle/steam/hiss_3"
+      },
+      {
+        "name": "medievalships:vehicle/steam/hiss_4"
+      }
+    ]
+  },
+  "vehicle.steam.paddle_wheel_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.paddle_wheel_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/paddle_wheel_loop_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/steam/paddle_wheel_loop_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/steam/paddle_wheel_loop_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.steam.piston_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.piston_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/piston_loop_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/steam/piston_loop_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/steam/piston_loop_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.steam.shift": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.shift",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/shift_1"
+      },
+      {
+        "name": "medievalships:vehicle/steam/shift_2"
+      },
+      {
+        "name": "medievalships:vehicle/steam/shift_3"
+      },
+      {
+        "name": "medievalships:vehicle/steam/shift_4"
+      }
+    ]
+  },
+  "vehicle.steam.whistle": {
+    "subtitle": "subtitles.medievalships.vehicle.steam.whistle",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/steam/whistle_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/steam/whistle_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/steam/whistle_3",
+        "attenuation_distance": 48
+      }
+    ]
+  },
+  "vehicle.stone.grind": {
+    "subtitle": "subtitles.medievalships.vehicle.stone.grind",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/stone/grind_1"
+      },
+      {
+        "name": "medievalships:vehicle/stone/grind_2"
+      },
+      {
+        "name": "medievalships:vehicle/stone/grind_3"
+      },
+      {
+        "name": "medievalships:vehicle/stone/grind_4"
+      }
+    ]
+  },
+  "vehicle.stone.knock": {
+    "subtitle": "subtitles.medievalships.vehicle.stone.knock",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/stone/knock_1"
+      },
+      {
+        "name": "medievalships:vehicle/stone/knock_2"
+      },
+      {
+        "name": "medievalships:vehicle/stone/knock_3"
+      },
+      {
+        "name": "medievalships:vehicle/stone/knock_4"
+      }
+    ]
+  },
+  "vehicle.water.bubbles": {
+    "subtitle": "subtitles.medievalships.vehicle.water.bubbles",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/water/bubbles_1"
+      },
+      {
+        "name": "medievalships:vehicle/water/bubbles_2"
+      },
+      {
+        "name": "medievalships:vehicle/water/bubbles_3"
+      },
+      {
+        "name": "medievalships:vehicle/water/bubbles_4"
+      }
+    ]
+  },
+  "vehicle.water.hull_wave": {
+    "subtitle": "subtitles.medievalships.vehicle.water.hull_wave",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/water/hull_wave_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/water/hull_wave_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/water/hull_wave_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/water/hull_wave_4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/water/hull_wave_5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/water/hull_wave_6",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.water.lap_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.water.lap_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/water/lap_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/water/lap_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/water/lap_loop_3"
+      }
+    ]
+  },
+  "vehicle.water.splash": {
+    "subtitle": "subtitles.medievalships.vehicle.water.splash",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/water/splash_1"
+      },
+      {
+        "name": "medievalships:vehicle/water/splash_2"
+      },
+      {
+        "name": "medievalships:vehicle/water/splash_3"
+      },
+      {
+        "name": "medievalships:vehicle/water/splash_4"
+      },
+      {
+        "name": "medievalships:vehicle/water/splash_5"
+      },
+      {
+        "name": "medievalships:vehicle/water/splash_6"
+      }
+    ]
+  },
+  "vehicle.water.wake_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.water.wake_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/water/wake_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/water/wake_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/water/wake_loop_3"
+      }
+    ]
+  },
+  "vehicle.wood.axle_squeak": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.axle_squeak",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/axle_squeak_1"
+      },
+      {
+        "name": "medievalships:vehicle/wood/axle_squeak_2"
+      },
+      {
+        "name": "medievalships:vehicle/wood/axle_squeak_3"
+      },
+      {
+        "name": "medievalships:vehicle/wood/axle_squeak_4"
+      }
+    ]
+  },
+  "vehicle.wood.creak_deep": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.creak_deep",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/creak_deep_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_deep_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_deep_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_deep_4",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_deep_5",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_deep_6",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.wood.creak_large": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.creak_large",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/creak_large_1"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_large_2"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_large_3"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_large_4"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_large_5"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_large_6"
+      }
+    ]
+  },
+  "vehicle.wood.creak_small": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.creak_small",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/creak_small_1"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_small_2"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_small_3"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_small_4"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_small_5"
+      },
+      {
+        "name": "medievalships:vehicle/wood/creak_small_6"
+      }
+    ]
+  },
+  "vehicle.wood.hull_groan": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.hull_groan",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/hull_groan_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/hull_groan_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/hull_groan_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/hull_groan_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.wood.mast_creak": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.mast_creak",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/mast_creak_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/mast_creak_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/mast_creak_3",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/mast_creak_4",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.wood.rudder": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.rudder",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/rudder_1"
+      },
+      {
+        "name": "medievalships:vehicle/wood/rudder_2"
+      },
+      {
+        "name": "medievalships:vehicle/wood/rudder_3"
+      },
+      {
+        "name": "medievalships:vehicle/wood/rudder_4"
+      }
+    ]
+  },
+  "vehicle.wood.strain_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.strain_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/strain_loop_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/strain_loop_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/wood/strain_loop_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.wood.wheel_creak": {
+    "subtitle": "subtitles.medievalships.vehicle.wood.wheel_creak",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/wood/wheel_creak_1"
+      },
+      {
+        "name": "medievalships:vehicle/wood/wheel_creak_2"
+      },
+      {
+        "name": "medievalships:vehicle/wood/wheel_creak_3"
+      },
+      {
+        "name": "medievalships:vehicle/wood/wheel_creak_4"
+      }
+    ]
   }
 }
