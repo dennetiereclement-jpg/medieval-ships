@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.UUID;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -24,6 +25,8 @@ import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -238,15 +241,23 @@ public final class CaravanGameTest {
 
 	/** Taps on Forward (the real key, pressed one tick then released), {@code gap} ticks apart. */
 	private static void tapForward(ClientGameTestContext context, int taps, int gap) {
-		for (int i = 0; i < taps; i++) {
-			context.getInput().pressKey(o -> o.forwardKey);
-			context.waitTicks(gap);
-		}
+		tap(context, o -> o.forwardKey, taps, gap);
 	}
 
 	private static void tapBack(ClientGameTestContext context, int taps, int gap) {
+		tap(context, o -> o.backKey, taps, gap);
+	}
+
+	/**
+	 * A player's quick tap: the key held two ticks, then released for {@code gap} ticks. (The test input's
+	 * {@code pressKey} presses and releases within the same tick: the movement keys, read once per tick like vanilla's,
+	 * never see it down, so no input packet would carry it.)
+	 */
+	private static void tap(ClientGameTestContext context, Function<GameOptions, KeyBinding> key, int taps, int gap) {
 		for (int i = 0; i < taps; i++) {
-			context.getInput().pressKey(o -> o.backKey);
+			context.getInput().holdKey(key);
+			context.waitTicks(2);
+			context.getInput().releaseKey(key);
 			context.waitTicks(gap);
 		}
 	}
