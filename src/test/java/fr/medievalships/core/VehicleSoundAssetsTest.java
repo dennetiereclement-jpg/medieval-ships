@@ -12,6 +12,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
@@ -29,7 +30,8 @@ import com.google.gson.JsonParser;
  * 1.42.0: the resources of the vehicle sounds (synthesised by {@code tools/audio/vehicle_sounds.py}) and the sound
  * profiles the client sound engine reads ({@code assets/medievalships/vehicles/sounds/<id>.json}, written by
  * {@code tools/audio/vehicle_profiles.py}): every Ogg file sounds.json names exists and is a mono Vorbis stream, every
- * vehicle event has its subtitles, and every profile is valid JSON with the fields of the format. The full validator is
+ * vehicle event has its subtitles, every profile is valid JSON with the fields of the format, and the caravans follow the
+ * 1.42.0 gears (driver and lantern events, wheel loops by speed band, no hoof layer). The full validator is
  * {@code tools/audio/check_profiles.py}.
  */
 public class VehicleSoundAssetsTest {
@@ -161,6 +163,64 @@ public class VehicleSoundAssetsTest {
 			JsonObject impact = profile.getAsJsonObject("impact");
 			assertSoundKnown(sounds, id + "/impact", impact.get("sound").getAsString());
 			assertTrue(impact.has("anchor") && impact.has("min"), id + ": impact anchor and min");
+		}
+	}
+
+	/** The driver's reactions (played by the caravan code at a change of speed), the lanterns, the gravel, the wheels by gait. */
+	@Test
+	void driverLanternAndGaitEventsExist() throws IOException {
+		JsonObject sounds = sounds();
+		for (String key : List.of("vehicle.driver.click", "vehicle.driver.kiss", "vehicle.driver.rein_snap", "vehicle.driver.whistle",
+				"vehicle.driver.whoa")) {
+			assertTrue(sounds.has(key), key);
+			int own = sounds.getAsJsonObject(key).getAsJsonArray("sounds").size();
+			assertTrue(own >= 4 && own <= 6, key + ": 4 to 6 variants (" + own + ")");
+		}
+		for (String key : List.of("vehicle.lantern.clink", "vehicle.lantern.chain", "vehicle.lantern.flame", "vehicle.caravan.gravel",
+				"vehicle.caravan.wheels_slow_loop", "vehicle.caravan.wheels_medium_loop", "vehicle.caravan.wheels_fast_loop",
+				"vehicle.caravan.horse_snort")) {
+			assertTrue(sounds.has(key), key);
+		}
+	}
+
+	/**
+	 * 1.42.0 caravans: no hoof layer (the caravan code plays the steps at each animated hoof contact), wheel loops gated by
+	 * speed bands covering walk, trot and gallop, the lanterns at their anchor.
+	 */
+	@Test
+	void caravanProfilesFollowTheGearsAndLeaveTheHoovesToTheCode() throws IOException {
+		for (String id : PROFILES) {
+			if (!id.startsWith("caravane")) {
+				continue;
+			}
+			JsonArray layers = resolvedLayers(id);
+			List<double[]> bands = new ArrayList<>();
+			Set<String> lanterns = new HashSet<>();
+			for (JsonElement le : layers) {
+				JsonObject l = le.getAsJsonObject();
+				String sound = l.get("sound").getAsString();
+				String kind = l.get("kind").getAsString();
+				String anchor = l.get("anchor").getAsString();
+				if (kind.equals("random")) {
+					assertFalse(sound.equals("@surface_step") || anchor.equals("hooves") || sound.endsWith("horse.gallop")
+							|| sound.endsWith("horse_gallop"), id + "/" + l.get("id").getAsString() + ": no hoof layer in a profile");
+				}
+				if (kind.equals("loop") && sound.startsWith("medievalships:vehicle.caravan.wheels_")) {
+					JsonObject w = l.has("when") ? l.getAsJsonObject("when") : new JsonObject();
+					double lo = w.has("min_speed") && !w.get("min_speed").isJsonNull() ? w.get("min_speed").getAsDouble() : 0;
+					double hi = w.has("max_speed") && !w.get("max_speed").isJsonNull() ? w.get("max_speed").getAsDouble() : 1;
+					bands.add(new double[] {lo, hi});
+				}
+				if (sound.startsWith("medievalships:vehicle.lantern.") && anchor.equals("lanterns")) {
+					lanterns.add(sound.substring("medievalships:vehicle.lantern.".length()));
+				}
+			}
+			assertTrue(bands.size() >= 3, id + ": three wheel loops (walk, trot, gallop)");
+			for (int x = 3; x <= 100; x++) {
+				double s = x / 100.0;
+				assertTrue(bands.stream().anyMatch(b -> b[0] <= s && s <= b[1]), id + ": a wheel loop at speed " + s);
+			}
+			assertEquals(Set.of("clink", "chain", "flame"), lanterns, id + ": lantern layers at the lanterns anchor");
 		}
 	}
 

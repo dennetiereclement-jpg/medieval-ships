@@ -25,6 +25,10 @@ What each situation of the user's table sounds like (every ship profile):
   slowing down     structure settling, steam vented, oars braking ("accelerating": false layers, moving: true)
   collision        "impact" sound by size and material (light / medium / large wood, metal)
   rough sea        waves against the hull, splashes, creaks, chains ("rough" curves)
+
+Caravans (1.42.0 gears: walk / trot / gallop): three wheel loops with their own character, cross-faded by speed bands
+(when.min_speed / max_speed), gravel from the trot up, harder breathing at the gallop, lanterns that clink and rattle with
+speed, turns and changes of speed. No hoof layer: the caravan code plays the steps at each animated hoof contact.
 """
 import json
 import os
@@ -552,54 +556,90 @@ def nautilus():
 # ------------------------------------------------------------------------------------------------ caravans
 
 MOVING = when(min_speed=0.03, moving=True)
+# The gears of the caravans (1.42.0): speed is |forward speed| / topSpeed (0.26 b/t), so walk (~0.09 b/t) ~ 0.35, trot
+# (~0.17) ~ 0.65, gallop (0.26) = 1, slow reverse in the walk band. The bands overlap a little: the loops cross-fade (their
+# fade_ticks) while the caravan changes gear.
+WALK = dict(max_speed=0.48)
+TROT = dict(min_speed=0.42, max_speed=0.82)
+GALLOP = dict(min_speed=0.78)
+# a hanging lantern swings when the caravan speeds up or brakes (and in turns): the pendulum is excited, then damped
+SWING = [[-1, 1.8], [-0.2, 1], [0.2, 1], [1, 1.8]]
 
 
 def caravane_base():
+    """No hoof layer: since 1.42.0 the caravan code plays @surface_step at each animated hoof contact (no doubled steps)."""
     ls = [
-        loop("roues", S("caravan.wheels_loop"), "wheels_rear",
-             curves(0.45, speed=[[0, 0], [0.05, 0.3], [1, 1]], rough=[[0, 1], [1, 1.4]]),
-             curves(1.0, speed=[[0, 0.8], [1, 1.2]]), fade=10, when=when(moving=True)),
-        rnd("sabots", "@surface_step", "hooves", [9, 11],
-            curves(0.55, 0.15, speed=[[0, 0.7], [1, 1.1]]), curves(1.0, 0.08),
-            rate=curves(speed=[[0, 0.8], [0.25, 1.1], [0.5, 1.6], [1, 2.4]]), spread=[0.3, 0.0, 0.6],
-            when=when(min_speed=0.02, moving=True)),
-        rnd("galop", S("caravan.horse_gallop"), "horse", [8, 10],
-            curves(0.35, 0.1, speed=[[0.6, 0.6], [1, 1]]), curves(1.0, 0.05),
-            rate=curves(speed=[[0.6, 1], [1, 1.6]]), when=when(min_speed=0.65, moving=True)),
+        # rolling: three loops with their own character (walk: slow creaking wheels; trot: steady rumble and thumps;
+        # gallop: dense rumble, gravel spray, clattering body), cross-faded by speed bands
+        loop("roues_pas", S("caravan.wheels_slow_loop"), "wheels_rear",
+             curves(0.42, speed=[[0, 0.55], [0.15, 0.8], [0.35, 1], [0.48, 1.05]], rough=[[0, 1], [1, 1.4]]),
+             curves(1.0, speed=[[0, 0.85], [0.35, 1.0], [0.48, 1.08]]), fade=12, when=when(moving=True, **WALK)),
+        loop("roues_trot", S("caravan.wheels_medium_loop"), "wheels_rear",
+             curves(0.5, speed=[[0.42, 0.85], [0.65, 1], [0.82, 1.08]], rough=[[0, 1], [1, 1.4]]),
+             curves(1.0, speed=[[0.42, 0.9], [0.65, 1.0], [0.82, 1.08]]), fade=12, when=when(moving=True, **TROT)),
+        loop("roues_galop", S("caravan.wheels_fast_loop"), "wheels_rear",
+             curves(0.6, speed=[[0.78, 0.85], [1, 1]], rough=[[0, 1], [1, 1.4]]),
+             curves(1.0, speed=[[0.78, 0.94], [1, 1.04]]), fade=12, when=when(moving=True, **GALLOP)),
         rnd("roues_sol", "@surface_step_heavy", "wheels_front", [10, 16],
             curves(0.3, 0.2), curves(1.0, 0.1),
             rate=curves(speed=[[0, 0.6], [1, 2]], rough=[[0, 1], [1, 1.5]]), spread=[1.0, 0.0, 0.3], when=MOVING),
+        rnd("gravier", S("caravan.gravel"), "wheels_front", [90, 200],
+            curves(0.3, 0.2, speed=[[0.42, 0.75], [1, 1.1]], rough=[[0, 1], [1, 1.3]]), curves(1.0, 0.1, speed=[[0.42, 0.95], [1, 1.05]]),
+            rate=curves(speed=[[0.42, 0.9], [1, 1.2]], rough=[[0, 1], [1, 1.5]]), spread=[1.0, 0.0, 1.5],
+            when=when(min_speed=0.42, moving=True)),
+        rnd("grincement_au_pas", S("wood.wheel_creak"), "wheels_rear", [100, 220],
+            curves(0.35, 0.2), curves(0.88, 0.1), rate=curves(speed=[[0, 0.6], [0.35, 1]], turn=[[0, 1], [1, 1.6]]),
+            spread=[1.0, 0.0, 0.5], when=when(moving=True, **WALK)),
+        rnd("roues_grincent", S("wood.wheel_creak"), "wheels_rear", [140, 320],
+            curves(0.3, 0.2), curves(1.0, 0.12, speed=[[0.42, 0.95], [1, 1.12]]),
+            rate=curves(speed=[[0.42, 0.9], [0.65, 1.0], [1, 0.8]], turn=[[0, 1], [1, 1.8]]), spread=[1.0, 0.0, 0.5],
+            when=when(min_speed=0.42, moving=True)),
+        rnd("essieux", S("wood.axle_squeak"), "axle", [120, 280],
+            curves(0.3, 0.2), curves(1.0, 0.12, speed=[[0, 0.9], [1, 1.15]]),
+            rate=curves(speed=[[0, 0.4], [1, 1.1]], turn=[[0, 1], [1, 1.8]], rough=[[0, 1], [1, 1.5]]),
+            spread=[0.8, 0.0, 1.5], when=MOVING),
+        # the horse: calm breathing up to the trot, harder breathing and snorts at the gallop, a neigh now and then
         rnd("respiration", S("caravan.horse_breath"), "horse", [80, 160],
-            curves(0.4, 0.15, speed=[[0, 0.8], [1, 1.2]]), curves(1.0, 0.08),
-            rate=curves(speed=[[0, 0.6], [0.5, 1], [1, 1.6]])),
+            curves(0.4, 0.15, speed=[[0, 0.8], [0.65, 1.0], [0.82, 1.1]]), curves(1.0, 0.08),
+            rate=curves(speed=[[0, 0.6], [0.35, 0.75], [0.65, 1.0], [0.82, 1.1]]), when=when(max_speed=0.82)),
+        rnd("souffle_galop", S("caravan.horse_snort"), "horse", [60, 110],
+            curves(0.5, 0.15, speed=[[0.78, 0.8], [1, 1]]), curves(1.05, 0.08),
+            rate=curves(speed=[[0.78, 0.85], [1, 1.0]], accel=[[-1, 1], [0, 1], [1, 1.3]]), when=when(moving=True, **GALLOP)),
         rnd("hennissement", S("caravan.horse_neigh"), "horse", [2000, 5000],
             curves(0.45, 0.1), curves(1.0, 0.06)),
-        rnd("essieux", S("wood.axle_squeak"), "axle", [120, 280],
-            curves(0.3, 0.2), curves(1.0, 0.12),
-            rate=curves(speed=[[0, 0.4], [1, 1.3]], turn=[[0, 1], [1, 1.8]], rough=[[0, 1], [1, 1.5]]),
-            spread=[0.8, 0.0, 1.5], when=MOVING),
-        rnd("roues_grincent", S("wood.wheel_creak"), "wheels_rear", [140, 320],
-            curves(0.3, 0.2), curves(1.0, 0.12),
-            rate=curves(speed=[[0, 0.4], [1, 1.4]], turn=[[0, 1], [1, 1.8]]), spread=[1.0, 0.0, 0.5], when=MOVING),
         rnd("sangles", S("caravan.strap"), "horse", [110, 240],
             curves(0.35, 0.2), curves(1.0, 0.12),
-            rate=curves(speed=[[0, 0.5], [1, 1.3]], turn=[[0, 1], [1, 1.8]]), spread=[0.5, 0.3, 1.0], when=MOVING),
+            rate=curves(speed=[[0, 0.5], [1, 1.1]], turn=[[0, 1], [1, 1.8]]), spread=[0.5, 0.3, 1.0], when=MOVING),
         rnd("harnais", S("caravan.harness_jingle"), "horse", [110, 260],
-            curves(0.25, 0.2), curves(1.0, 0.1), rate=curves(speed=[[0, 0.4], [1, 1.3]]), spread=[0.4, 0.3, 0.6],
+            curves(0.25, 0.2), curves(1.0, 0.1), rate=curves(speed=[[0, 0.4], [1, 1.1]]), spread=[0.4, 0.3, 0.6],
             when=MOVING),
-        rnd("lanternes", S("caravan.lantern"), "lanterns", [120, 280],
-            curves(0.25, 0.2), curves(1.0, 0.1),
-            rate=curves(speed=[[0, 0.3], [1, 1.3]], turn=[[0, 1], [1, 1.5]], rough=[[0, 1], [1, 2]]),
-            spread=[0.4, 0.2, 0.4], when=MOVING),
+        # lanterns: glass and iron knock, the small chain rattles, more with speed, turns and changes of speed; the
+        # flame flutters very quietly (a little more with the draught of speed)
+        rnd("lanterne_tinte", S("lantern.clink"), "lanterns", [100, 240],
+            curves(0.28, 0.25, speed=[[0, 0.7], [1, 1.1]]), curves(1.0, 0.1),
+            rate=curves(speed=[[0, 0.15], [0.35, 0.6], [0.65, 0.9], [1, 1.1]], turn=[[0, 1], [1, 2.0]], accel=SWING,
+                        rough=[[0, 1], [1, 1.8]]),
+            spread=[0.6, 0.2, 0.8]),
+        rnd("lanterne_chaine", S("lantern.chain"), "lanterns", [120, 280],
+            curves(0.25, 0.25, speed=[[0, 0.7], [1, 1.1]]), curves(1.0, 0.1),
+            rate=curves(speed=[[0, 0.15], [0.35, 0.5], [0.65, 0.8], [1, 1.0]], turn=[[0, 1], [1, 2.2]], accel=SWING,
+                        rough=[[0, 1], [1, 1.8]]),
+            spread=[0.6, 0.2, 0.8]),
+        rnd("lanterne_crochet", S("caravan.lantern"), "lanterns", [240, 520],
+            curves(0.22, 0.2), curves(1.0, 0.1),
+            rate=curves(speed=[[0, 0.2], [1, 0.8]], turn=[[0, 1], [1, 2.0]], accel=SWING), spread=[0.6, 0.2, 0.8],
+            when=MOVING),
+        loop("flamme", S("lantern.flame"), "lanterns",
+             curves(0.16, speed=[[0, 1], [1, 1.5]], turn=[[0, 1], [1, 1.2]]), curves(1.0, speed=[[0, 1], [1, 1.08]]), fade=40),
         rnd("bagages", S("caravan.luggage"), "luggage", [140, 320],
             curves(0.3, 0.2), curves(1.0, 0.12),
-            rate=curves(speed=[[0, 0.4], [1, 1.3]], rough=[[0, 1], [1, 2.2]]), spread=[0.6, 0.2, 0.8], when=MOVING),
+            rate=curves(speed=[[0, 0.4], [0.65, 1.1], [1, 0.9]], rough=[[0, 1], [1, 2.2]]), spread=[0.6, 0.2, 0.8], when=MOVING),
         rnd("tissus", S("caravan.fabric"), "fabric", [160, 360],
             curves(0.3, 0.2), curves(1.0, 0.12),
-            rate=curves(speed=[[0, 0.4], [1, 1.3]], rough=[[0, 1], [1, 1.8]]), spread=[0.8, 0.3, 1.5], when=MOVING),
+            rate=curves(speed=[[0, 0.4], [0.65, 1.0], [1, 1.0]], rough=[[0, 1], [1, 1.8]]), spread=[0.8, 0.3, 1.5], when=MOVING),
         rnd("caisse", S("caravan.body_rattle"), "body", [120, 280],
             curves(0.3, 0.2), curves(1.0, 0.12),
-            rate=curves(speed=[[0, 0.4], [1, 1.3]], rough=[[0, 1], [1, 2.2]]), spread=[0.8, 0.4, 1.5], when=MOVING),
+            rate=curves(speed=[[0, 0.4], [0.65, 1.1], [1, 0.9]], rough=[[0, 1], [1, 2.2]]), spread=[0.8, 0.4, 1.5], when=MOVING),
         rnd("bois", S("wood.creak_small"), "body", [180, 400],
             curves(0.25, 0.2), curves(1.1, 0.12),
             rate=curves(speed=[[0, 0.4], [1, 1]], turn=[[0, 1], [1, 2]], rough=[[0, 1], [1, 1.8]]),
@@ -611,8 +651,6 @@ def caravane_base():
             curves(0.3, 0.15), curves(0.9, 0.08), when=SLOWING),
     ]
     return {"cull_distance": 40, "layers": ls, "impact": {"sound": S("impact.wood_light"), "anchor": "body", "min": 0.08}}
-
-
 def caravan(extra, impact="wood_light"):
     return {"include": ["caravane_base"], "cull_distance": 40, "layers": extra,
             "impact": {"sound": S("impact." + impact), "anchor": "body", "min": 0.08}}
