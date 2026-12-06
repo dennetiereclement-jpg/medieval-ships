@@ -273,6 +273,9 @@ POST = [("BackLeft", "Bone4", "KneeLeft", "HoofBackLeft"),
         ("BackRight", "Bone7", "KneeRight", "HooftBackRight")]
 
 
+BIAIS_AR = 7.0      # degrés
+
+
 def _bosse(ph, centre=0.5, largeur=0.5):
     """Bosse lisse 0..1 centrée sur centre (phase cyclique), nulle hors de la fenêtre."""
     d = ((ph - centre + 0.5) % 1.0) - 0.5
@@ -282,8 +285,10 @@ def _bosse(ph, centre=0.5, largeur=0.5):
 
 def allure(length, phases, amp_av, amp_ar, pli_av, pli_ar, bob=0.0, tangage=0.0, encolure=0.0, n=16, sens=1.0,
            queue=0.0):
-    """Une allure cyclique. phases : (ant. g, ant. d, post. g, post. d), en fraction de cycle. Rotation z positive =
-    membre vers l'arrière (le cheval regarde -X)."""
+    """Une allure cyclique. phases : (ant. g, ant. d, post. g, post. d), en fraction de cycle ; chaque membre est levé
+    (genou plié) autour de la phase 0,5 et revient alors vers l'avant ; posé (autour de la phase 0), il recule sous le
+    corps, ce qui fait avancer le cheval. Rotation z positive = membre vers l'arrière (le cheval regarde -X).
+    sens = -1 : cycle parcouru à l'envers (reculer)."""
     tr = {}
 
     def key(bone, ch, t, val):
@@ -294,7 +299,7 @@ def allure(length, phases, amp_av, amp_ar, pli_av, pli_ar, bob=0.0, tangage=0.0,
         u = (k % n) / n
         for (sh, arm, knee, hoof), ph in zip(ANT, phases[:2]):
             p = (sens * u + ph) % 1.0
-            a = -amp_av * math.sin(2 * math.pi * p)          # avance (négatif) puis recule
+            a = amp_av * math.sin(2 * math.pi * p)           # posé : recule (rotation croissante) ; levé : revient
             pli = pli_av * _bosse(p, 0.5, 0.5)                # genou plié pendant le retour vers l'avant
             key(sh, "rotation", t, (0, 0, a))
             key(arm, "rotation", t, (0, 0, -0.35 * pli))
@@ -302,7 +307,9 @@ def allure(length, phases, amp_av, amp_ar, pli_av, pli_ar, bob=0.0, tangage=0.0,
             key(hoof, "rotation", t, (0, 0, 0.4 * pli))
         for (th, gas, hock, hoof), ph in zip(POST, phases[2:]):
             p = (sens * u + ph) % 1.0
-            a = -amp_ar * math.sin(2 * math.pi * p)
+            # le sabot postérieur est en arrière de la hanche au repos : on centre l'appui sous la hanche (biais vers
+            # l'avant) pour que le sabot reste au sol pendant tout l'appui au lieu de remonter en reculant
+            a = amp_ar * math.sin(2 * math.pi * p) - BIAIS_AR
             pli = pli_ar * _bosse(p, 0.5, 0.5)
             key(th, "rotation", t, (0, 0, a))
             key(gas, "rotation", t, (0, 0, 0.45 * pli))
@@ -321,20 +328,20 @@ def allure(length, phases, amp_av, amp_ar, pli_av, pli_ar, bob=0.0, tangage=0.0,
 
 def animations(m):
     m.add_animation("StandIdle", 4.0, _idle())
-    m.add_animation("Walk", 1.2, allure(1.2, (0.25, 0.75, 0.0, 0.5), 15, 13, 40, 28, bob=0.25, encolure=3, queue=3))
+    m.add_animation("Walk", 1.2, allure(1.2, (0.25, 0.75, 0.5, 0.0), 15, 13, 40, 28, bob=0.25, encolure=3, queue=3))
     m.add_animation("Trot", 0.66, allure(0.66, (0.0, 0.5, 0.5, 0.0), 19, 16, 58, 36, bob=0.6, encolure=2, queue=4))
-    m.add_animation("Canter", 0.6, allure(0.6, (0.55, 0.3, 0.3, 0.0), 22, 19, 66, 40, bob=0.7, tangage=2.5,
+    m.add_animation("Canter", 0.6, allure(0.6, (0.55, 0.8, 0.8, 0.05), 22, 19, 66, 40, bob=0.7, tangage=2.5,
                                           encolure=5, queue=6))
-    m.add_animation("Gallop", 0.46, allure(0.46, (0.55, 0.45, 0.1, 0.0), 22, 21, 78, 44, bob=0.9, tangage=3.5,
+    m.add_animation("Gallop", 0.46, allure(0.46, (0.45, 0.35, 0.2, 0.1), 22, 21, 78, 44, bob=0.9, tangage=3.5,
                                            encolure=6, queue=8, n=20))
-    m.add_animation("WalkingBackwards", 1.4, allure(1.4, (0.25, 0.75, 0.0, 0.5), 12, 11, 32, 24, bob=0.2, sens=-1.0,
+    m.add_animation("WalkingBackwards", 1.4, allure(1.4, (0.25, 0.75, 0.5, 0.0), 12, 11, 32, 24, bob=0.2, sens=-1.0,
                                                     encolure=2))
     m.add_animation("HeadShake", 1.6, _headshake(), loop=False)
     m.add_animation("TailSwish", 1.4, _tailswish(), loop=False)
     # mêmes noms que ceux que le moteur joue sur le cheval externe : flairer, pas en virage
     m.add_animation("Sniff", 2.4, _sniff(), loop=False)
     for name, sg in (("TurnLeftCycle", -1.0), ("TurnRightCycle", 1.0)):
-        tr = allure(1.2, (0.25, 0.75, 0.0, 0.5), 12, 10, 34, 24, bob=0.2, queue=3)
+        tr = allure(1.2, (0.25, 0.75, 0.5, 0.0), 12, 10, 34, 24, bob=0.2, queue=3)
         for k in range(17):
             t = 1.2 * k / 16
             tr.setdefault("Neck", {}).setdefault("rotation", []).append((t, (0, 9.0 * sg, 1.0)))
