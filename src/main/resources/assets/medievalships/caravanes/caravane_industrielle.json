@@ -57,14 +57,14 @@
   "sound_profile": "caravane_vapeur",
   "theme": "industrielle",
   "attachments": [
-    {"bone": "bagage_2", "item": "farmersdelight:potato_crate", "fallback": "minecraft:barrel", "block": true, "pos": [-1.92, 64.816, -22.08], "rot": [0.0, 0.0, 0.0], "scale": 0.38},
-    {"bone": "lanterne_0", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 36.1, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_1", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 36.1, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_2", "item": "minecraft:exposed_copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 36.1, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_3", "item": "minecraft:exposed_copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 36.1, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_4", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-14.72, 44.19, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "cuivre", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_5", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [14.72, 44.19, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "cuivre", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "caisse", "item": "minecraft:lightning_rod", "fallback": null, "block": true, "pos": [-5.76, 71.674, 37.28], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
-    {"bone": "caisse", "item": "minecraft:lightning_rod", "fallback": null, "block": true, "pos": [5.76, 71.674, 37.28], "rot": [0.0, 0.0, 0.0], "scale": 0.4}
+    {"bone": "bagage_2", "item": "farmersdelight:potato_crate", "fallback": "minecraft:barrel", "block": true, "pos": [-1.92, 61.776, -22.08], "rot": [0.0, 0.0, 0.0], "scale": 0.38},
+    {"bone": "lanterne_0", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 44.16, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_1", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 44.16, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_2", "item": "minecraft:exposed_copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 44.16, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_3", "item": "minecraft:exposed_copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 44.16, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_4", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "cuivre", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "lanterne_5", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "cuivre", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "caisse", "item": "minecraft:lightning_rod", "fallback": null, "block": true, "pos": [-5.76, 68.474, 37.28], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
+    {"bone": "caisse", "item": "minecraft:lightning_rod", "fallback": null, "block": true, "pos": [5.76, 68.474, 37.28], "rot": [0.0, 0.0, 0.0], "scale": 0.4}
   ]
 }

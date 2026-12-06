@@ -3323,6 +3323,11 @@ def stand_ins(m, atts, frame_mat=None):
         sc = a.get("scale", 1.0)
         rx, ry, rz = a.get("rot", (0, 0, 0))
         R = _rz(-rz) @ _ry(ry) @ _rx(-rx)
+        # pos (convention de docs/CARAVANES.md) -> centre de l'espace du bloc
+        if a.get("hang") and "chain" in a:
+            c = c - np.array([0.0, a["chain"] / 16.0 + 0.5 * sc, 0.0])
+        elif a.get("block", True):
+            c = c + R @ np.array([0.0, 0.5 * sc, 0.0])
         fr = Frame(tuple(c), R)
         item = a.get("item") or a.get("fallback")
         fmat = frame_mat or ("copper" if "copper" in item else "iron_s")
