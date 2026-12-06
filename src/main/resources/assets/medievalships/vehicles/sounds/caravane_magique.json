@@ -14,7 +14,7 @@
      "sound": "medievalships:vehicle.magic.chime",
      "anchor": "crystals",
      "spread": [0.6, 0.4, 0.8],
-     "interval": [70, 200],
+     "interval": [120, 300],
      "rate": {"speed": [[0, 0.5], [1, 1.6]], "rough": [[0, 1], [1, 2]]},
      "volume": {"base": 0.3, "jitter": 0.2},
      "pitch": {"base": 1.0, "jitter": 0.15}},
@@ -31,7 +31,7 @@
      "kind": "random",
      "sound": "medievalships:vehicle.magic.pulse",
      "anchor": "crystals",
-     "interval": [80, 180],
+     "interval": [120, 260],
      "volume": {"base": 0.25, "jitter": 0.1},
      "pitch": {"base": 1.1, "jitter": 0.1},
      "when": {"moving": true, "accelerating": true}}

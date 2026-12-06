@@ -42,7 +42,7 @@
      "sound": "medievalships:vehicle.stone.knock",
      "anchor": "luggage",
      "spread": [0.6, 0.3, 0.8],
-     "interval": [100, 260],
+     "interval": [140, 320],
      "rate": {"speed": [[0, 0.4], [1, 1.5]], "rough": [[0, 1], [1, 2.5]]},
      "volume": {"base": 0.3, "jitter": 0.2},
      "pitch": {"base": 1.0, "jitter": 0.12},

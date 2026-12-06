@@ -180,6 +180,33 @@ moteur la règle dans chaque véhicule, `PilotedVehicle.soundProfile()`) :
 | Collision | `impact` : bois léger, moyen, lourd ou métal selon le profil (seuil `min`) |
 | Mer agitée | `rough` : vagues contre la coque bien plus fréquentes, éclaboussures, craquements, chaînes, rafales, clapotis plus fort |
 
+### Densité (rien d'agaçant)
+
+Nombre moyen de sons ponctuels par minute que donnent les profils (calcul sur les intervalles et les taux, hors sabots,
+rames et galop qui sont rythmés par l'allure) ; la plupart sont joués à des volumes de 0,2 à 0,5 :
+
+| Profil | Immobile | Lent | Rapide | Virage | Accélération | Ralentissement | Mer agitée |
+|---|---|---|---|---|---|---|---|
+| `navire_petit` | 7 | 23 | 49 | 62 | 30 | 46 | 57 |
+| `navire_moyen` | 13 | 30 | 45 | 73 | 45 | 42 | 72 |
+| `navire_grand` | 17 | 36 | 59 | 90 | 53 | 51 | 88 |
+| `navire_vapeur` | 16 | 27 | 55 | 56 | 49 | 43 | 62 |
+| `navire_fantome` | 13 | 16 | 23 | 42 | 18 | 22 | 45 |
+| `dirigeable_vapeur` | 21 | 29 | 47 | 57 | 48 | 38 | 51 |
+| `dirigeable_cristal` | 16 | 22 | 36 | 69 | 39 | 31 | 43 |
+| `montgolfiere` | 16 | 20 | 28 | 35 | 36 | 25 | 41 |
+| `leviathan` | 14 | 20 | 35 | 68 | 28 | 30 | 44 |
+| `nautilus` | 15 | 21 | 37 | 45 | 37 | 33 | 48 |
+| `caravane_base` / `_bois` | 8 | 42 | 81 | 75 | 65 | 61 | 62 |
+| `caravane_magique` | 13 | 50 | 94 | 84 | 81 | 70 | 73 |
+| `caravane_vapeur` | 19 | 58 | 108 | 98 | 95 | 78 | 82 |
+| `caravane_ruines` | 13 | 57 | 108 | 97 | 82 | 79 | 89 |
+| `caravane_dragon` | 8 | 53 | 101 | 90 | 77 | 74 | 84 |
+
+Sons rares : sifflet de chaudière toutes les 2,5 à 6 min (navires à vapeur), 3 à 7 min (dirigeables), 4 à 8 min
+(caravanes à vapeur) ; hennissement toutes les 1,7 à 4 min ; murmures fantômes toutes les 80 à 200 s ; plainte du
+léviathan toutes les 3 à 7,5 min.
+
 ## Format lu par le moteur et conventions retenues
 
 ```json
