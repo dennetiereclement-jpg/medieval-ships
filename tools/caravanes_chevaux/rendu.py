@@ -10,7 +10,6 @@ secours (models/entity/caravane_cheval.bbmodel, à nous) est utilisé.
 """
 import argparse
 import json
-import math
 import os
 import sys
 
@@ -103,6 +102,10 @@ VIEWS = {
     # vues du cheval tel que posé (os Main compris : il regarde +z des blocs de preview.py)
     "3q": dict(eye=(6.2, 3.4, 6.0), target=(0.0, 1.45, 0.55), fov=34),
     "profil": dict(eye=(9.0, 1.55, 0.6), target=(0.0, 1.55, 0.6), ortho=4.6),
+    # cadrages serrés des planches d'armure (cheval plus grand dans l'image)
+    "3q_g": dict(eye=(5.6, 2.9, 5.0), target=(0.0, 1.35, 0.45), fov=27),
+    "profil_g": dict(eye=(9.0, 1.3, 0.2), target=(0.0, 1.3, 0.2), ortho=4.45),
+    "3q_av": dict(eye=(5.2, 2.6, 6.4), target=(0.0, 1.5, 0.9), fov=25),
     "face": dict(eye=(0.4, 2.0, 9.0), target=(0.0, 1.6, 0.0), ortho=3.6),
     "arriere": dict(eye=(-4.5, 2.6, -6.5), target=(0.0, 1.5, 0.0), fov=34),
     "dessus": dict(eye=(0.01, 9.0, 0.6), target=(0.0, 0.0, 0.6), ortho=5.0),
@@ -266,8 +269,30 @@ def planche_animations(out, horse, armor=None, name="chevaux_secours_animations.
     sheet(ims, 4, (420, 345), titre).save(os.path.join(out, name))
 
 
+def instant(horse, anim, frac):
+    """Instant (en secondes) à la fraction frac du cycle de l'animation."""
+    A = horse.anims.get(anim)
+    return (A.length if A else 1.0) * frac
+
+
+# poses des planches d'armure : repos, trot et galop (jambes écartées)
+POSES = [("repos", None, 0.0), ("trot", "Trot", 0.3), ("galop", "Gallop", 0.35)]
+
+
+def planche_armure(out, aid, h, armor, vues=("3q_g", "profil_g")):
+    """Une armure : repos, trot et galop, en 3/4 et de profil (cadrage serré)."""
+    ims = []
+    for view in vues:
+        for nom, an, fr in POSES:
+            t = instant(h, an, fr) if an else 0.0
+            ims.append(label(draw(h, armor, an, t, view, W=640, H=512), "%s - %s - %s" % (NOMS[aid], nom, view)))
+    sheet(ims, 3, (640, 512), "Armure %s sur le cheval %s : repos, trot, galop" % (NOMS[aid], h.kind)).save(
+        os.path.join(out, "armure_%s_%s.png" % (aid, h.kind)))
+    return ims
+
+
 def planche_comparaison(out, refdir, externe):
-    """Chevaux de référence 1 à 5 à côté de notre rendu (cheval externe en local)."""
+    """Chevaux de référence 1 à 5 à côté de notre rendu à la même échelle (cheval externe en local)."""
     rb = robes()
     ims = []
     for k, aid in enumerate(IDS[:5], 1):
@@ -275,20 +300,20 @@ def planche_comparaison(out, refdir, externe):
         if not cand:
             continue
         ref = Image.open(os.path.join(refdir, cand[0])).convert("RGB")
-        ref.thumbnail((560, 460))
-        cell = Image.new("RGB", (560, 460), BG)
-        cell.paste(ref, ((560 - ref.width) // 2, (460 - ref.height) // 2))
+        ref.thumbnail((640, 512))
+        cell = Image.new("RGB", (640, 512), BG)
+        cell.paste(ref, ((640 - ref.width) // 2, (512 - ref.height) // 2))
         ims.append(label(cell, "Référence %d - %s" % (k, NOMS[aid])))
         armor = load_armor(aid)
         h = load_external(externe, rb["externe"][aid]) if externe else load_fallback(rb["secours"][aid])
-        ims.append(label(draw(h, armor, None, 0, "3q"), "Rendu - %s (repos)" % NOMS[aid]))
-        ims.append(label(draw(h, armor, None, 0, "tete"), "Rendu - %s (tête)" % NOMS[aid]))
-    sheet(ims, 3, (560, 460), "Comparaison avec les chevaux de référence 1 à 5").save(
+        ims.append(label(draw(h, armor, None, 0, "3q_g", W=640, H=512), "Rendu - %s (repos, 3/4)" % NOMS[aid]))
+        ims.append(label(draw(h, armor, None, 0, "profil_g", W=640, H=512), "Rendu - %s (profil)" % NOMS[aid]))
+    sheet(ims, 3, (640, 512), "Comparaison avec les chevaux de référence 1 à 5 (même cadrage)").save(
         os.path.join(out, "chevaux_comparaison_references_1_5.png"))
 
 
 def planche_ensemble(out, ims, kind):
-    sheet(ims, 5, (420, 345), "Les 10 armures sur le cheval %s (repos / trot)" % kind).save(
+    sheet(ims, 4, (560, 448), "Les 10 armures sur le cheval %s (repos / galop, 3/4)" % kind).save(
         os.path.join(out, "chevaux_ensemble_%s.png" % kind))
 
 
@@ -300,7 +325,7 @@ def main():
     ap.add_argument("--planches", action="store_true")
     ap.add_argument("--verif", action="store_true")
     ap.add_argument("--secours", action="store_true")
-    ap.add_argument("--vues", default="3q,profil")
+    ap.add_argument("--vues", default="3q_g,profil_g")
     ap.add_argument("--nu", action="store_true", help="planches du cheval de secours sans armure et de ses animations")
     ap.add_argument("--references", default=None, help="dossier des images ref_<n>_*.png (comparaison 1 à 5)")
     a = ap.parse_args()
@@ -324,15 +349,11 @@ def main():
                                                                                "OK" if not rc else rc[:6], summary(res)))
                 print(report[-1], flush=True)
             if a.planches:
-                ims = []
-                for view in a.vues.split(","):
-                    ims.append(label(draw(h, armor, None, 0, view), "%s - repos - %s" % (NOMS[aid], view)))
-                    ims.append(label(draw(h, armor, "Trot", 0.3, view), "%s - trot - %s" % (NOMS[aid], view)))
-                sheet(ims, 2, (560, 460)).save(os.path.join(a.out, "armure_%s_%s.png" % (aid, h.kind)))
-                ensemble.setdefault(h.kind, []).extend([ims[0], ims[1]])
+                ims = planche_armure(a.out, aid, h, armor, a.vues.split(","))
+                ensemble.setdefault(h.kind, []).extend([ims[0], ims[2]])
     for kind, ims in ensemble.items():
         if len(ims) >= 20:
-            # repos et trot en 3/4 de chaque armure, deux par ligne d'armure
+            # repos et galop en 3/4 de chaque armure, deux armures par ligne
             planche_ensemble(a.out, ims, kind)
     if a.nu:
         planche_secours_nu(a.out)

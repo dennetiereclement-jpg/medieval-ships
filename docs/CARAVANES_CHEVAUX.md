@@ -37,51 +37,77 @@ le cheval externe (modèle Bedrock/GeckoLib lu à l'exécution depuis l'autre mo
    dessine en pleine lumière.
 8. **Faces et transparence.** Une face dont `texture` vaut `null` n'est pas dessinée. Franges, runes, symboles
    lumineux et verres ont un canal alpha : rendu « cutout ».
-9. **Vecteurs de test** (armure royale ; coins au repos après la chaîne de repos de l'os, repère brut) :
+9. **Vecteurs de test** (armure royale ; coins au repos après la chaîne de repos de l'os, repère brut). Ils changent
+   avec la refonte de l'armure : `frontal` n'existe plus et `caparacon_g` a d'autres cotes ; `crinet_g1` est inchangé.
 
    | Élément (os) | from → to | rotation / origin | coins au repos (min → max) |
    |---|---|---|---|
-   | `frontal` (`Skull`) | (−22,764 ; 42,048 ; −3,15) → (−21,964 ; 42,598 ; 3,15) | (0, 0, 28,5) / (−22,364 ; 42,323 ; 0) | (−26,715 ; 38,610 ; −3,15) → (−25,756 ; 39,559 ; 3,15) |
+   | `chanfrein_front` (`Skull`) | (−25,139 ; 41,399 ; −3,2) → (−20,939 ; 42,799 ; 3,2) | (0, 0, 28,5) / (−23,039 ; 42,099 ; 0) | (−28,835 ; 36,740 ; −3,2) → (−24,825 ; 40,646 ; 3,2) |
    | `crinet_g1` (`MainNeck1`) | (−23,335 ; 33,078 ; −3,7) → (−20,436 ; 36,328 ; −3,35) | 0 | (−19,107 ; 32,982 ; −3,7) → (−14,971 ; 37,247 ; −3,35) |
-   | `caparacon_g` (`Middle`) | (−4,6 ; 17,7 ; −9,55) → (7,4 ; 32,85 ; −9,15) | 0 | identiques (os non tourné au repos) |
+   | `collier_oblique_g` (`FrontLeft`) | (−12,46 ; 28,15 ; −10,5) → (−3,64 ; 31,75 ; −9,8) | (0, 0, −127,278) / (−8,05 ; 29,95 ; −10,15) | (−12,153 ; 25,351 ; −10,5) → (−3,947 ; 34,549 ; −9,8) |
+   | `caparacon_g` (`Middle`) | (−2 ; 16,4 ; −9) → (15,9 ; 31,33 ; −8,65) | 0 | identiques (os non tourné au repos) |
 
-   Le `frontal` doit tomber en travers du front, juste devant les oreilles ; `crinet_g1` sur le côté gauche de
-   l'encolure ; `caparacon_g` sur le flanc gauche.
+   La plaque `chanfrein_front` doit couvrir le front, juste devant les oreilles ; `crinet_g1` tombe sur le côté gauche
+   de l'encolure ; `collier_oblique_g` descend du garrot à la pointe de l'épaule gauche (élément tourné sur un os non
+   tourné) ; `caparacon_g` couvre le flanc gauche de la sangle à la croupe.
 
 ## 2. Os porteurs
 
 | Os (nom exact) | Pièces |
 |---|---|
-| `Skull` | têtière (frontal, montants, muserolle, mors, rosettes), chanfrein ou coiffe, lunettes, yeux lumineux, cornes, plumes, cristal du front |
-| `MainNeck1` | crinet (plaques d'encolure), runes lumineuses, ornements et cristaux sur le dessus de l'encolure |
-| `BaseFront` | sellette du collier au garrot |
-| `FrontLeft`, `FrontRight` | bricole (poitrail en deux moitiés, une par épaule), médaillons, bossettes ou rouages, montants du collier, épaulières, pistons, chaîne, lierre |
-| `Middle` | caparaçon des flancs, dessus et tapis, sangle, anneaux de trait, symboles lumineux, tuyaux, crête d'os |
-| `Base` | croupière, médaillon de croupe, évents, runes, mousse, cristaux, crête d'os |
+| `Skull` | plaque de front et chanfrein (couleur du thème, bordure d'or) ou coiffe, coussin, masque de pierre ou d'os ; bandeau, montants, muserolle, mors, rosettes d'or à gemme sur les joues ; crête, lunettes, yeux lumineux, cornes, plumes, cristal du front |
+| `MainNeck1` | crinet (trois plaques imbriquées de chaque côté), runes lumineuses, ornements et cristaux de crinière |
+| `BaseFront` | arc du collier au garrot (deux coussins latéraux, pont central, boucle) |
+| `FrontLeft`, `FrontRight` | une moitié du collier par épaule : bande oblique matelassée du garrot à la pointe de l'épaule, bande du poitrail, plaque de poitrail, grand médaillon octogonal à gemme, attelle d'or et sa boule, grosse bossette hexagonale (ou rouage), jupe festonnée ; pistons, chaîne, lierre, plaques d'os |
+| `Middle` | caparaçon des flancs (partie avant sur les épaules, partie arrière jusqu'à la croupe), lambrequins, dessus, médaillon de flanc ; sellette à clefs (anneaux), sangle et boucle, traits et crochets, avaloire ; runes et symboles lumineux |
+| `Base` | housse de croupe (côtés, dessus, lambrequins), croupière et médaillon ; tuyaux, manomètre, évents, runes, mousse, feuilles, cristaux, crête d'os |
 | `FrontLeftShin`, `FrontRightShin`, `Bone6`, `Bone13` | jambières (canons avant et arrière) |
 | `HoofFrontLeft`, `HoofFrontRight`, `HoofBackLeft`, `HooftBackRight` | cerclage lumineux des sabots (archimage) — `HooftBackRight` est bien orthographié ainsi dans le cheval externe |
 
-Autorisés par le squelette mais inutilisés pour l'instant : `Mane`, `Bone11` (`squelette.PORTEURS`). Le poitrail est
-porté par les épaules et non par `BaseFront` : entre les épaules, la gorge descend quand la tête s'abaisse et les
-épaules pivotent fortement au galop.
+Autorisés par le squelette mais inutilisés : `Mane`, `Bone11` (`squelette.PORTEURS`). Le collier est réparti sur trois
+os : l'arc au garrot suit `BaseFront`, chaque moitié suit son épaule ; le milieu du poitrail reste libre parce que la
+gorge y descend quand la tête s'abaisse et que les épaules pivotent fortement au galop.
+
+**Superposition sans traversée.** Chaque couche est posée hors de l'espace que le corps balaie, pendant les allures,
+dans le repère de l'os qui la porte, et deux couches portées par deux os différents sont écartées d'au moins leur
+mouvement relatif : caparaçon sur `Middle` à |z| 8,95–9,25 sur les épaules et 8,65–9,0 en arrière (les cuisses
+balaient jusqu'à 8,6) ; housse de croupe sur `Base` à 9,36–9,71 par-dessus, avec 2,7 px de recouvrement en hauteur
+pour que rien ne s'ouvre ; moitiés du collier sur les épaules à 9,8–10,5, par-dessus l'avant du caparaçon ; sangle et
+traits par-dessus le caparaçon, sur le même os. Le dessus du caparaçon (`Middle`, de x −3 à 3) passe sous la housse
+(`Base`, à partir de x 2).
 
 ## 3. Les 10 armures
 
-| id | cubes | dont `glow*` | robe externe | robe de secours | Accessoires de thème |
-|---|---|---|---|---|---|
-| `royale` | 80 | 0 | `5_v_brown` (bai) | `bai` | crinet bordé d'or, coiffe bleue à fleuron, lion sur les flancs, fleurs de lys |
-| `guerrier` | 72 | 0 | `5_v_brown` (bai) | `bai_fonce` | frontal matelassé rouge à bossette d'or, épées croisées |
-| `druide` | 84 | 0 | `1_v_white` (blanc) | `blanc` | frontal de lierre fleuri, nasal de bois, fleurs sur la crinière, lierre au collier, franges de feuilles, arbre |
-| `arcanique` | 86 | 13 | `3_v_black` (noir) | `noir` | yeux violets lumineux, runes d'encolure, cristaux sur la crinière, gemme du chanfrein, symbole lumineux sur flancs et croupe |
-| `ingenieur` | 110 | 0 | `4_v_chestnut` (alezan) | `alezan` | lunettes mécaniques de laiton, rouages aux épaules, tuyaux de cuivre et manomètre, jambières de laiton, poitrail de cuir |
-| `industrielle` | 121 | 2 | `2_v_gray` (gris) | `gris` | plaques noires bordées d'or, crinet, rouages dorés, pistons, évents orange lumineux, jambières |
-| `ruines` | 87 | 7 | `7_v_buckskin` (isabelle) | `isabelle` | masque de pierre à rune lumineuse, runes turquoise sur l'encolure et la croupe, plumes, perles, mousse, cristaux turquoise |
-| `corsaire` | 123 | 0 | `3_v_black` (noir) | `noir` | crâne, épaulières noires bordées de rouge, chaîne d'or, jambières rouges et noires |
-| `archimage` | 97 | 17 | `3_v_black` (noir) | `noir` | cristal violet lumineux sur le front, sabots lumineux, étoile lumineuse sur flancs et croupe, crinet or et violet |
-| `chasseur_dragons` | 122 | 2 | `6_v_roan` (rouan) | `rouan` | crinet d'écailles rouges, masque et cornes d'os, crête d'os, jambières d'os, yeux légèrement incandescents |
+Toutes partagent la même silhouette, faite d'après les chevaux de référence :
 
-Toutes partagent la même base (têtière, bricole, collier, caparaçon, croupière) ; les accessoires de thème sont des
-pièces ajoutées (`armures.py`, fonctions `extra_<id>`).
+- **Caparaçon** d'une pièce des épaules à la croupe, continu sur le dos, qui descend jusqu'au-dessus des genoux et des
+  jarrets ; large galon d'or tressé en bas, lambrequins festonnés bordés d'or (ronds, pointus, en feuille ou carrés
+  selon le thème), tissu saturé à plis, motif brodé répété, grand médaillon brodé sur le flanc, housse de croupe
+  par-dessus ;
+- **collier de trait** : bande matelassée et capitonnée autour de la base de l'encolure (arc au garrot, bandes sur les
+  épaules, plaques de poitrail), attelles d'or à boule, grosse bossette hexagonale à gemme à la pointe de l'épaule,
+  grand médaillon octogonal à gemme de chaque côté du poitrail, jupe festonnée ;
+- **tête** : plaque de front et chanfrein bordés d'or (ou coiffe, coussin, masque selon le thème), bandeau, rosettes
+  d'or à gemme sur les joues, crête ;
+- **harnais** : sellette à deux clefs (anneaux), sangle à boucle, traits du collier le long des flancs, avaloire autour
+  des fesses, croupière à médaillon.
+
+| id | cubes | dont `glow*` | robe externe | robe de secours | Particularités du thème |
+|---|---|---|---|---|---|
+| `royale` | 111 | 0 | `5_v_brown` (bai) | `bai` | bleu roi et or, fleurs de lys, lion au médaillon, coiffe à crête d'or, gemmes rubis, crinet noir bordé d'or |
+| `guerrier` | 106 | 0 | `5_v_brown` (bai) | `bai_fonce` | rouge et or, épées croisées, frontal matelassé à bossette |
+| `druide` | 117 | 0 | `1_v_white` (blanc) | `blanc` | vert et or, feuilles, arbre, frontal de lierre fleuri, lierre au collier, feuilles et fleurs sur la croupe |
+| `arcanique` | 122 | 16 | `3_v_black` (noir) | `noir` | violet et or, plaque violette à runes lumineuses, yeux violets, runes d'encolure et de caparaçon, cristaux, symbole lumineux |
+| `ingenieur` | 139 | 0 | `4_v_chestnut` (alezan) | `alezan` | violet, cuir et laiton, grosses lunettes de laiton à verres, rouages aux épaules, tuyaux de cuivre et manomètre, jambières de laiton |
+| `industrielle` | 144 | 2 | `2_v_gray` (gris) | `gris` | plaques mécaniques noires et or, rouages dorés, pistons, évents orange lumineux, jambières |
+| `ruines` | 119 | 7 | `7_v_buckskin` (isabelle) | `isabelle` | tribal turquoise, masque de pierre à rune lumineuse, plumes, perles, mousse, cristaux et runes turquoise |
+| `corsaire` | 154 | 0 | `3_v_black` (noir) | `noir` | bandes noires et rouges, crâne, chaîne d'or, collier rouge, jambières rouges et noires |
+| `archimage` | 129 | 16 | `3_v_black` (noir) | `noir` | violet enchanté et or, grimoire, étoile lumineuse, cristal du front, sabots lumineux |
+| `chasseur_dragons` | 159 | 2 | `6_v_roan` (rouan) | `rouan` | écailles rouges, masque et cornes d'os, plaques et crête d'os, jambières d'os, yeux incandescents |
+
+Les accessoires de thème sont des pièces ajoutées (`armures.py`, fonctions `extra_<id>`). Textures peintes en
+pixel-art (`chevlib.py`) : plis du tissu en trois tons, galons d'or tressés à reflets et liseré sombre, motifs brodés
+cernés, cuir piqué, plaques à rivets, gemmes facettées, `glow*` saturés.
 
 ## 4. Table des robes pour `caravanes/chevaux.json`
 
@@ -135,6 +161,13 @@ Source unique : `tools/caravanes_chevaux/robes.json`. Le mod externe a deux robe
   membre vers l'arrière, le cheval regardant −X). L'aperçu d'animation de Blockbench peut montrer les rotations X/Y avec
   le signe opposé (convention Bedrock) : la référence est `BbModel.java`. Les longueurs de cycle sont à mettre à
   l'échelle de la vitesse réelle par le moteur.
+- **Sens des allures** (corrigé en 1.42.0 après mesure de l'équipe B, qui voyait le cheval reculer) : sabot posé, le
+  membre recule sous le corps ; sabot levé (genou ou jarret plié), il revient vers l'avant. Mesure locale du sabot dans
+  le repère du corps (`x` brut, vers l'arrière positif), vitesse naturelle = vitesse moyenne des sabots posés :
+  `Walk` +0,082, `Trot` +0,110, `Canter` +0,223, `Gallop` +0,367 bloc/tick (en avant), `WalkingBackwards` −0,054
+  (en arrière). Pour chaque membre de chaque allure, le sabot posé recule et le sabot levé avance. Les phases du galop
+  ont aussi été recalées pour que les sabots avant et arrière d'un même côté ne se croisent plus (écart minimal
+  1,9 px), celles du petit galop pour que le postérieur droit revienne lui aussi vers l'avant pendant qu'il est levé.
 
 ## 6. Vérification de non-traversée
 
@@ -149,14 +182,15 @@ Résultats (10 armures × 2 chevaux, détail dans `chevaux_verification.txt` à 
 | Animations | Cheval externe | Cheval de secours |
 |---|---|---|
 | Repos (sans animation) | 0 traversée | 0 traversée |
-| `StandIdle`, `Walk`, `Trot`, `Canter`, `Gallop` (50 cas) | **corps 0**, armure 0 ; crins ≤ 1,0 px | **corps 0**, armure 0, crins 0 |
-| `WalkingBackwards`, `TailSwish`, `Sniff`, `TurnLeftCycle`, `TurnRightCycle` | corps 0, armure 0 ; crins ≤ 1,0 px | corps 0, armure 0 ; crins ≤ 0,22 px (un cas) |
-| `HeadShake` | corps : l'œil lumineux effleure l'encolure au bout du mouvement (arcanique 0,13 px, chasseur de dragons 0,07 px) ; ailleurs 0 | corps 0, armure 0 |
+| `StandIdle`, `Walk`, `Trot`, `Canter`, `Gallop` (50 cas) | **corps 0**, **armure 0** ; crins ≤ 1,4 px (toupet) | **corps 0**, **armure 0** ; crins 0,25 px (toupet) |
+| `WalkingBackwards`, `Sniff` | corps 0, armure 0 ; crins ≤ 1,3 px (toupet) | corps 0, armure 0 ; crins 0,25 px |
+| `TailSwish` | corps 0, armure 0 ; la queue effleure le bord arrière du caparaçon (0,9 px) | corps 0, armure 0 ; crins 0,25 px |
+| `HeadShake` | l'œil lumineux effleure l'encolure au bout du mouvement (arcanique, chasseur de dragons : 0,13 px) ; ailleurs 0 ; armure 0 | corps 0, armure 0 |
+| `TurnLeftCycle`, `TurnRightCycle` | corps 0 ; armure : le dessus de la housse de croupe (`Base`) touche le haut du caparaçon droit (`Middle`) au milieu du virage (0,39 px) | corps 0, armure 0 |
 
-Contacts « crins » restants sur le cheval externe (parties souples) : toupet sous le frontal ou le chanfrein
-(0,4 à 0,7 px), mèches de la crinière contre le crinet droit et les cristaux de crinière au petit galop et en virage
-(≈ 1 px), mèches contre les cornes (≤ 0,6 px), queue contre le galon arrière de croupière pendant `TailSwish`
-(0,25 px).
+Contacts « crins » (parties souples) : le toupet du cheval externe est sous la plaque de front (jusqu'à 1,4 px au trot,
+caché par la plaque), celui du cheval de secours de 0,25 px ; la queue du cheval externe passe sur le bord arrière du
+caparaçon pendant `TailSwish`.
 
 ## 7. Générateurs et commandes
 
@@ -174,16 +208,24 @@ python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --pla
   orientées), `rendu.py` (rendus par `tools/preview.py` et vérification).
 - Sans `--externe`, seul le cheval de secours est utilisé (aucun fichier externe nécessaire). Le cheval externe n'est
   lu qu'en local, depuis le chemin donné : aucun de ses fichiers, morceaux ou conversions n'est dans le dépôt.
-- Planches produites : `armure_<id>_externe.png` / `armure_<id>_secours.png` (repos et trot, 3/4 et profil),
-  `chevaux_ensemble_*.png`, `chevaux_secours_nu.png` (8 robes), `chevaux_secours_animations*.png`,
-  `chevaux_comparaison_*.png` (références 1 à 5), `chevaux_verification.txt`.
+- Planches produites : `armure_<id>_externe.png` / `armure_<id>_secours.png` (repos, trot et galop, en 3/4 et de
+  profil, cadrage serré), `chevaux_ensemble_*.png` (repos et galop des 10 armures), `chevaux_secours_nu.png`
+  (8 robes), `chevaux_secours_animations*.png`, `chevaux_comparaison_references_1_5.png` (références 1 à 5 à côté du
+  rendu, même cadrage), `chevaux_verification.txt`.
 
 ## 8. Ce qui n'est pas testé
 
-- Aucun rendu en jeu : seuls les rendus locaux (`tools/preview.py`) et la mesure géométrique ont été faits ; le
-  branchement (moteur de l'équipe B, retournement de X, pleine lumière des `glow*`) reste à vérifier en jeu.
+- Aucun rendu en jeu de notre côté : seuls les rendus locaux (`tools/preview.py`) et la mesure géométrique ont été
+  faits. L'équipe B a validé le contrat sur la version précédente (trois vecteurs de test à 0,001 px près sur les deux
+  chevaux, `glow*` en pleine lumière) ; cette version (nouvelles pièces, nouveaux vecteurs) reste à revoir dans son
+  moteur et en jeu.
 - Les yeux lumineux sont posés à l'emplacement estimé de l'œil des robes externes (à ±0,3 px près).
 - Les animations du cheval de secours n'ont été vues qu'en planches fixes, pas en mouvement ni avec les fondus.
-- Les contacts « crins » sur le cheval externe (toupet sous le frontal, mèches contre le crinet droit au petit galop,
-  queue contre le galon de croupière pendant `TailSwish`) sont des parties souples qui passent à travers de moins
-  d'un pixel ; non corrigés.
+- Les contacts restants hors allures requises (housse contre caparaçon en virage sur place, œil lumineux contre
+  l'encolure au bout de `HeadShake`, toupet sous la plaque de front, queue sur le caparaçon pendant `TailSwish`) ne
+  sont pas corrigés : ils restent sous 1,4 px et concernent des pièces cachées ou des parties souples.
+- Les nouvelles cotes (caparaçon plein, collier sur trois os, grosses lunettes) n'ont été mesurées que sur le cheval
+  externe et le cheval de secours tels qu'ils sont lus ici ; une autre version du cheval externe peut demander de
+  reprendre les écarts.
+- Le sens des allures du cheval de secours a été mesuré sur les positions des sabots (planches fixes et calcul), pas
+  vu en mouvement en jeu.

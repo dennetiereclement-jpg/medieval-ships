@@ -589,3 +589,263 @@ def rest_matrix(chain):
         Rm[:3, :3] = rot_bb(r)
         M = M @ T1 @ Rm @ T2
     return M
+
+
+# ---------------------------------------------------------------- parures 1.42.0 (caparaçon plein, collier, chanfrein)
+
+
+def _tones(f, k=0.07):
+    """Quantifie un relief en 3 tons (pixel-art) : -1, 0, +1."""
+    return np.clip(np.round(f / k), -1, 1)
+
+
+def _sat(col, k):
+    """Sature une couleur (k > 1 : plus vive) autour de sa luminance."""
+    col = np.asarray(col, float)
+    lum = col.mean(axis=-1, keepdims=True) if col.ndim > 1 else col.mean()
+    return np.clip(lum + (col - lum) * k, 0, 255)
+
+
+def gold_band(a, y0, y1, x0, x1, trim):
+    """Galon d'or brodé : liseré sombre, reflet spéculaire, tresse en chevrons, clous ; sur les lignes y0..y1."""
+    trim = np.asarray(trim, float)
+    hi, lo, mid = mix(trim, [255, 252, 225], 0.55), trim * 0.42, trim
+    h = y1 - y0
+    if h <= 0:
+        return a
+    for y in range(y0, y1):
+        a[y, x0:x1, :3] = mid
+    a[y0, x0:x1, :3] = lo
+    a[y1 - 1, x0:x1, :3] = lo
+    if h >= 3:
+        a[y0 + 1, x0:x1, :3] = hi
+    if h >= 5:
+        for x in range(x0, x1):
+            for y in range(y0 + 2, y1 - 1):
+                t = (x + (y - y0)) % 4
+                if t == 0:
+                    a[y, x, :3] = mix(mid, hi, 0.5)
+                elif t == 2:
+                    a[y, x, :3] = trim * 0.7
+        a[y1 - 2, x0:x1, :3] = trim * 0.78
+    if h >= 7:
+        yc = (y0 + y1) // 2
+        for x in range(x0 + 2, x1 - 1, 5):
+            a[yc, x, :3] = [255, 250, 232]
+            a[yc + 1, x, :3] = trim * 0.5
+            a[yc, x + 1, :3] = trim * 0.6
+    return a
+
+
+def gold_vband(a, x0, x1, y0, y1, trim):
+    """Galon d'or vertical (bords du drap)."""
+    t = np.transpose(a, (1, 0, 2)).copy()
+    gold_band(t, x0, x1, y0, y1, trim)
+    a[:] = np.transpose(t, (1, 0, 2))
+    return a
+
+
+def embroider(a, mask, x0, y0, col, bg):
+    """Motif brodé : fil d'or ombré (reflet en haut à gauche, ombre en bas à droite) cerné de sombre."""
+    col, bg = np.asarray(col, float), np.asarray(bg, float)
+    h, w = a.shape[:2]
+    pts = {(i, j) for j, row in enumerate(mask) for i, ch in enumerate(row) if ch in "#+-"}
+    for (i, j) in pts:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1)):
+            q = (i + dx, j + dy)
+            x, y = x0 + q[0], y0 + q[1]
+            if q not in pts and 0 <= x < w and 0 <= y < h:
+                a[y, x, :3] = mix(a[y, x, :3], bg * 0.45, 0.75)
+    for (i, j) in pts:
+        x, y = x0 + i, y0 + j
+        if not (0 <= x < w and 0 <= y < h):
+            continue
+        c = col
+        if (i - 1, j) not in pts or (i, j - 1) not in pts:
+            c = mix(col, [255, 250, 225], 0.42)
+        if (i + 1, j) not in pts and (i, j + 1) not in pts:
+            c = col * 0.7
+        a[y, x, :3] = c
+    return a
+
+
+def drape(w, h, col, trim, key, motif=None, motif_col=None, emblem=None, emblem_bg=None, step=(12, 11),
+          border=(4, 1, 3, 3), medal=None, folds=9.0, dark=None):
+    """Grand drap de caparaçon : tissu saturé, plis verticaux en 3 tons (reflet sur l'arête, ombre dans le creux, plis
+    plus marqués vers le bas), ombre sous le bord haut, motifs brodés répétés, large galon d'or en bas (border = bas,
+    haut, gauche, droite en texels) et grand médaillon (medal = (cx, cy, rayon) en texels)."""
+    r = _rng("drape", key)
+    col, trim = _sat(col, 1.18), np.asarray(trim, float)
+    dark = col * 0.55 if dark is None else np.asarray(dark, float)
+    a = _base(w, h, col, r, 4)
+    yy, xx = np.mgrid[0:h, 0:w]
+    a[..., :3] *= (1 + 0.035 * (((xx + yy) % 2) - 0.5))[..., None]          # trame
+    ph = r.uniform(0, 6.28)
+    f = 0.09 * np.sin(2 * math.pi * xx / (folds * 2.3) + ph) + 0.035 * np.sin(2 * math.pi * xx / (folds * 0.95) + 2 * ph)
+    f = f * (0.35 + 0.85 * yy / max(1, h - 1))
+    t = _tones(f, 0.045)
+    a[..., :3] *= (1 + 0.13 * t)[..., None]
+    # arête du pli : un texel clair là où le relief passe au ton haut
+    ridge = (t > 0) & (np.roll(t, 1, axis=1) <= 0)
+    a[ridge, :3] = mix(a[ridge, :3], [255, 255, 240], 0.18)
+    a[..., :3] *= np.linspace(1.07, 0.74, h)[:, None, None]
+    deep = (t < 0) & (yy > h * 0.5)
+    a[deep, :3] = mix(a[deep, :3], dark, 0.4)
+    bb, bt, bl, br = border
+    mx0, mx1, my0, my1 = bl + 2, w - br - 2, bt + 3, h - bb - 3
+    if bt:
+        a[bt:bt + 2, :, :3] *= 0.72                                          # ombre sous le bord haut
+    if motif:
+        sx, sy = step
+        mh, mw = len(motif), max(len(m) for m in motif)
+        for j, y in enumerate(range(my0, my1 - mh + 1, sy)):
+            for x in range(mx0 + (sx // 2 if j % 2 else 0), mx1 - mw + 1, sx):
+                if medal is not None:
+                    cx, cy, R = medal
+                    if (x + mw / 2 - cx) ** 2 + (y + mh / 2 - cy) ** 2 < (R + 3 + max(mw, mh) / 2) ** 2:
+                        continue
+                embroider(a, motif, x, y, motif_col if motif_col is not None else trim, col)
+    if bb:
+        gold_band(a, h - bb, h, 0, w, trim)
+        a[h - bb - 2, bl:w - br, :3] = trim * 0.85                              # filet d'or au-dessus du galon
+        a[h - bb - 1, bl:w - br, :3] *= 0.7
+    if bt:
+        gold_band(a, 0, bt, 0, w, trim)
+    if bl:
+        gold_vband(a, 0, bl, 0, h - bb if bb else h, trim)
+    if br:
+        gold_vband(a, w - br, w, 0, h - bb if bb else h, trim)
+    if medal is not None:
+        cx, cy, R = medal
+        d = np.hypot(xx - cx, yy - cy)
+        bg = col * 0.8 if emblem_bg is None else np.asarray(emblem_bg, float)
+        a[d <= R, :3] = bg
+        a[(d > R - 2.2) & (d <= R), :3] = trim
+        a[(d > R - 1.4) & (d <= R - 0.8), :3] = mix(trim, [255, 250, 225], 0.45)
+        a[(d > R) & (d <= R + 0.9), :3] = trim * 0.45
+        if emblem:
+            mh, mw = len(emblem), max(len(s) for s in emblem)
+            embroider(a, emblem, int(round(cx - mw / 2)), int(round(cy - mh / 2)), trim, bg)
+    return a
+
+
+def dags(w, h, col, trim, key, period=6, shape="round", dark=None):
+    """Lambrequins : bande festonnée à canal alpha. Galon d'or en haut, puis languettes (rondes, pointues, feuilles
+    ou carrées) ombrées sur les côtés, cernées d'un liseré d'or à reflet et d'un trait sombre."""
+    r = _rng("dags", key)
+    col, trim = _sat(col, 1.18), np.asarray(trim, float)
+    dark = col * 0.55 if dark is None else np.asarray(dark, float)
+    a = _base(w, h, col, r, 4)
+    a[..., :3] *= np.linspace(1.0, 0.78, h)[:, None, None]
+    top = max(2, h // 4)
+    span = h - top
+    depth = np.zeros(w, int)
+    for x in range(w):
+        p = (x % period + 0.5) / period
+        if shape == "point":
+            d = 1 - abs(p - 0.5) * 2
+        elif shape == "leaf":
+            d = math.sin(math.pi * p) ** 0.6
+        elif shape == "square":
+            d = 1.0 if 0.12 < p < 0.88 else 0.0
+        else:
+            d = math.sqrt(max(0.0, 1 - ((p - 0.5) / 0.5) ** 2)) ** 0.7
+        depth[x] = top + int(round(span * d))
+    yy, xx = np.mgrid[0:h, 0:w]
+    mask = yy < depth[None, :]
+    # ombre sur les flancs de chaque languette, reflet au centre
+    p = ((xx % period) + 0.5) / period
+    side = np.abs(p - 0.5) * 2
+    a[..., :3] *= (1.08 - 0.3 * side ** 2)[..., None]
+    inner = mask.copy()
+    for dx, dy in ((1, 0), (-1, 0), (0, 1)):
+        sh = np.zeros_like(mask)
+        if dx == 1:
+            sh[:, :-1] = mask[:, 1:]
+        elif dx == -1:
+            sh[:, 1:] = mask[:, :-1]
+        else:
+            sh[:-1, :] = mask[1:, :]
+        inner &= sh
+    edge = mask & ~inner & (yy >= top)
+    a[edge, :3] = trim
+    # second anneau : reflet clair en bas, trait sombre vers l'intérieur
+    inner2 = inner.copy()
+    for dx in (1, -1):
+        sh = np.zeros_like(inner)
+        if dx == 1:
+            sh[:, :-1] = inner[:, 1:]
+        else:
+            sh[:, 1:] = inner[:, :-1]
+        inner2 &= sh
+    sh = np.zeros_like(inner)
+    sh[:-1, :] = inner[1:, :]
+    inner2 &= sh
+    ring2 = inner & ~inner2 & (yy >= top)
+    a[ring2, :3] = trim * 0.45
+    low = edge & (yy == depth[None, :] - 1) & (side < 0.5)
+    a[low, :3] = mix(trim, [255, 250, 228], 0.5)
+    a[~mask, 3] = 0
+    gold_band(a, 0, top, 0, w, trim)
+    return a
+
+
+def pad(w, h, col, trim, key, stud=None, stud_step=6, edge=2):
+    """Bande matelassée (collier) : drap bombé capitonné (piqûres et bosses), bords d'or, clous dorés."""
+    r = _rng("pad", key)
+    col, trim = _sat(col, 1.15), np.asarray(trim, float)
+    a = _base(w, h, col, r, 4)
+    yy, xx = np.mgrid[0:h, 0:w]
+    c = (h - 1) / 2
+    a[..., :3] *= (1.2 - 0.42 * np.abs(yy - c) / max(1, c))[..., None]
+    q = (xx % stud_step)
+    a[(q == 0), :3] *= 0.7                                    # piqûres du capitonnage
+    a[(q == 1), :3] = mix(a[(q == 1), :3], [255, 255, 240], 0.1)
+    gold_band(a, 0, edge, 0, w, trim)
+    gold_band(a, h - edge, h, 0, w, trim)
+    if stud is not None:
+        st = np.asarray(stud, float)
+        for x in range(stud_step // 2, w - 1, stud_step):
+            y = int(c)
+            a[y, x, :3] = [255, 250, 230]
+            a[y + 1, x, :3] = st * 0.6
+            a[y, x + 1, :3] = st * 0.85
+            a[y + 1, x + 1, :3] = st * 0.45
+    return a
+
+
+def gem(w, h, col, key):
+    """Gemme taillée : couleur saturée, facettes claires / sombres, reflet blanc net."""
+    r = _rng("gem", key)
+    col = _sat(col, 1.35)
+    a = _base(w, h, col, r, 3)
+    yy, xx = np.mgrid[0:h, 0:w]
+    a[..., :3] *= (1.3 - 0.6 * (xx + yy) / max(1, w + h - 2))[..., None]
+    a[(xx + yy) < max(w, h) * 0.45, :3] = mix(col, [255, 255, 255], 0.35)
+    a[1:max(2, h // 3), 1:max(2, w // 3), :3] = [255, 255, 255]
+    a[0, :, :3] = col * 0.35
+    a[:, 0, :3] = col * 0.45
+    a[-1, :, :3] = col * 0.3
+    a[:, -1, :3] = col * 0.35
+    return a
+
+
+def hexboss(w, col, gemcol, key, dark=None):
+    """Bossette hexagonale vue de face (canal alpha hors de l'hexagone) : or, filet sombre, gemme au centre."""
+    r = _rng("hex", key)
+    col, gemcol = np.asarray(col, float), np.asarray(gemcol, float)
+    dark = col * 0.45 if dark is None else np.asarray(dark, float)
+    a = _base(w, w, col, r, 6)
+    yy, xx = np.mgrid[0:w, 0:w]
+    c = (w - 1) / 2
+    X, Y = (xx - c) / c, (yy - c) / c
+    hexd = np.maximum(np.abs(X) * 0.866 + np.abs(Y) * 0.5, np.abs(Y))
+    a[hexd > 1.0, 3] = 0
+    a[..., :3] *= (1.18 - 0.35 * (X + Y + 2) / 4)[..., None]
+    a[(hexd > 0.82) & (hexd <= 1.0), :3] = mix(col, [255, 250, 225], 0.3)
+    a[(hexd > 0.62) & (hexd <= 0.74), :3] = dark
+    g = hexd <= 0.42
+    a[g, :3] = gemcol
+    a[g & ((X + Y) < -0.25), :3] = mix(gemcol, [255, 255, 255], 0.5)
+    a[g & ((X + Y) > 0.35), :3] = gemcol * 0.55
+    return a
