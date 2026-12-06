@@ -75,7 +75,7 @@
    3.25,
    -2.925,
    1.55,
-   4.912,
+   4.588,
    3.025
   ],
   [
@@ -88,13 +88,13 @@
   ]
  ],
  "dimensions": [
-  9.288,
-  4.56,
-  6.405
+  9.325,
+  4.291,
+  5.937
  ],
  "camera_focus": [
   0.0,
-  2.625,
+  2.438,
   0.5
  ],
  "sound_anchors": {
@@ -120,27 +120,27 @@
   ],
   "roof": [
    0.0,
-   4.1,
+   3.775,
    -0.375
   ],
   "lanterns": [
    0.0,
-   2.812,
-   2.875
+   2.816,
+   3.0
   ],
   "luggage": [
    0.0,
-   4.825,
+   4.288,
    -0.375
   ],
   "fabric": [
    1.475,
-   3.062,
+   3.175,
    -0.375
   ],
   "crystals": [
    0.0,
-   5.635,
+   4.994,
    0.375
   ],
   "horse": [
@@ -157,35 +157,275 @@
  "lights": [
   [
    0.0,
-   3.4,
+   3.478,
    -1.062
   ],
   [
-   1.35,
-   2.519,
-   2.875
+   1.75,
+   2.817,
+   3.0
   ],
   [
-   -1.35,
-   2.519,
-   2.875
+   -1.75,
+   2.817,
+   3.0
   ],
   [
-   2.025,
-   2.744,
-   -2.544
+   1.238,
+   2.767,
+   -2.962
   ],
   [
-   -2.025,
-   2.744,
-   -2.544
+   -1.238,
+   2.767,
+   -2.962
+  ],
+  [
+   1.562,
+   4.002,
+   1.9
+  ],
+  [
+   0.0,
+   5.119,
+   0.375
   ]
+ ],
+ "attachments": [
+  {
+   "bone": "lanterne_int",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    0.0,
+    55.64,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.2844,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "lanterne_avg",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -28.0,
+    45.064,
+    -48.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.455,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "lanterne_avd",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    28.0,
+    45.064,
+    -48.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.455,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "lanterne_arg",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -19.8,
+    44.264,
+    47.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.455,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "lanterne_ard",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    19.8,
+    44.264,
+    47.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.455,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "lanterne_galerie",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -25.0,
+    64.036,
+    -30.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.2559,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:amethyst_cluster",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -18.291,
+    57.758,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    27.063
+   ],
+   "scale": 0.45,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:amethyst_cluster",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -18.291,
+    57.758,
+    -18.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    27.063
+   ],
+   "scale": 0.45,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:large_amethyst_bud",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -18.887,
+    57.447,
+    -28.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    28.022
+   ],
+   "scale": 0.375,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:amethyst_cluster",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    18.291,
+    57.758,
+    -4.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -27.063
+   ],
+   "scale": 0.45,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:amethyst_cluster",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    18.291,
+    57.758,
+    -18.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -27.063
+   ],
+   "scale": 0.45,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:large_amethyst_bud",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    18.887,
+    57.447,
+    -28.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -28.022
+   ],
+   "scale": 0.375,
+   "light": "aucune",
+   "hang": false
+  }
  ],
  "particles": [
   {
    "pos": [
     0.0,
-    5.885,
+    5.306,
     0.375
    ],
    "kind": "magie",

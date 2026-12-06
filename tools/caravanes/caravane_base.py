@@ -28,7 +28,7 @@ WT = 0.1
 Z_FRONT = 1.45
 Z_REAR = -2.05
 Z_PORCH = 2.22
-ROOF_RIDGE, ROOF_EX, ROOF_EY = 3.38, 1.18, 2.62
+ROOF_RIDGE, ROOF_EX, ROOF_EY = 3.12, 1.18, 2.74
 RC = (ROOF_EX ** 2 + (ROOF_RIDGE - ROOF_EY) ** 2) / (2 * (ROOF_RIDGE - ROOF_EY))
 YC = ROOF_RIDGE - RC
 A_EDGE = math.degrees(math.asin(ROOF_EX / RC))
@@ -44,6 +44,9 @@ HUB_F = cl.wheel_reach(R_RIM_F, 0.11, N_RIM_F, PH_F) + 0.002
 HITCH = (0.0, 0.66, 1.55)
 SHAFT_LEN = 2.2                           # (echelle de construction ; x S a l'export)
 STRINGER = ((1.76, 0.23), 0.28)    # pied des limons de l'escalier lateral (x, y) et hauteur du limon
+FRONT_POT = (0.30, 0.16)                  # potences des lanternes avant (longueur, hauteur de la jambe)
+LISOIR_FER = (0.60, 0.04)                 # fers du lisoir avant (x, descente sous le moyeu : dans l'essieu)
+COFFRE_SC = (0.70, 0.52, -1.10)           # coffre sous caisse (x0, y0, z0)
 S = 1.25                                  # echelle d'export : caisse ~2.5 x 4.4, roues ~1.7 / 1.35 de diametre
 HORSE = (0.0, 0.0, 4.2)                   # position du cheval dans le repere FINAL (le cheval n'est pas mis a l'echelle)
 KINGPIN = (0.0, 0.76, ZF)
@@ -78,7 +81,8 @@ def running_gear(m):
           {"all": "dbeam_h", "+x": "iron", "-x": "iron"})
     m.box(tr, "lisoir_av", -0.78, HUB_F + 0.035, ZF - 0.08, 0.78, 0.79, ZF + 0.08, {"all": "dbeam_h", "+x": "end", "-x": "end"})
     for s in (1, -1):
-        m.box(tr, "lisoir_fer_%d" % (s > 0), s * 0.62 - 0.04, HUB_F - 0.09, ZF - 0.11, s * 0.62 + 0.04, 0.72,
+        m.box(tr, "lisoir_fer_%d" % (s > 0), s * LISOIR_FER[0] - 0.04, HUB_F - LISOIR_FER[1], ZF - 0.11,
+              s * LISOIR_FER[0] + 0.04, 0.72,
               ZF + 0.11, "iron")
     # plateau tournant : deux carres de fer (0 et 45 deg) a des hauteurs decalees
     m.rbox(tr, "sellette", (0, 0.71, ZF), (0.5, 0.06, 0.5), "iron", cl._ry(45.0))
@@ -151,7 +155,7 @@ def chassis(m, cs):
               {"all": "dbeam_h", "+x": "end", "-x": "end"})
     m.box(cs, "plancher", -HW, Y_SLAB0, Z_REAR - 0.05, HW, Y_FLOOR, Z_PORCH, "dplanks")
     # coffre a outils sous la caisse, cote escalier, entre deux traverses (masque le jour sous le plancher)
-    m.box(cs, "coffre_sous_caisse", 0.70, 0.36, -1.10, HW - 0.06, Y_SLAB0 + 0.025, -0.32,
+    m.box(cs, "coffre_sous_caisse", COFFRE_SC[0], COFFRE_SC[1], COFFRE_SC[2], HW - 0.06, Y_SLAB0 + 0.025, -0.32,
           {"all": "chest", "-y": "dplanks"})
     # lisoir de caisse au-dessus du plateau tournant
     m.box(cs, "lisoir_caisse", -0.7, 0.77, ZF - 0.1, 0.7, Y_SILL0 + 0.05, ZF + 0.1, {"all": "dbeam_h", "+x": "end", "-x": "end"})
@@ -251,6 +255,13 @@ def side_wall(m, cs, s, opts):
             za = max(za, Z_REAR + 0.17)                   # equerres arriere
         face = "+x" if s > 0 else "-x"
         m.box(cs, "caisson_bas_%s%d" % (sd, k), xa, Y_FLOOR + 0.19, za, xb, 1.54, zb, {"all": pm, face: "panel_low"})
+        if opts.get("runes"):
+            # runes lumineuses incrustees en relief sur le caisson (0.025 en saillie)
+            xr0, xr1 = out((-0.04, 0.045))
+            nr = int((zb - za) / 0.22)
+            for e in range(nr):
+                zc = za + (zb - za) * (e + 0.5) / nr
+                m.box(cs, "glow_rune_%s%d%d" % (sd, k, e), xr0, 1.39, zc - 0.045, xr1, 1.48, zc + 0.045, "glow_rune")
         if not any(w0 < zb and w1 > za for (w0, w1, _, _) in wins) and k not in opts.get("no_upper_panel", ()):
             m.box(cs, "caisson_haut_%s%d" % (sd, k), xa, 1.64, za, xb, Y_EAVE - 0.16, zb, {"all": pm, face: "panel_up"})
     # ferrures d'angle (equerres du theme)
@@ -342,15 +353,24 @@ def roof(m, cs, opts):
             m.fbox(cs, "toile_%d_%d" % (i, k), fr, (cx, cy, (za + zb) / 2), (chord, ct, zb - za),
                    {"all": inn, "+y": top, "-y": inn})
         for k, zs in enumerate(straps):
-            m.fbox(cs, "sangle_%d_%d" % (i, k), fr, (cx, cy + ct / 2, zs), (chord + 0.04, 0.05, 0.15 if i % 2 else 0.11),
-                   strap_mat)
+            wz = 0.15 if i % 2 else 0.11
+            m.fbox(cs, "sangle_%d_%d" % (i, k), fr, (cx, cy + ct / 2, zs), (chord + 0.04, 0.05, wz), strap_mat)
+            if not metal and i in (0, n - 1):
+                # embout dore qui coiffe le bout de la sangle et la rive de la toile (repere de la latte)
+                sg = 1 if i == n - 1 else -1
+                m.fbox(cs, "embout_sangle_%d_%d" % (i, k), fr, (cx + sg * (chord / 2 - 0.0075), cy + 0.0175, zs),
+                       (0.105, 0.135, wz + 0.06), "gold")
+        if not metal:
+            for k, zs in enumerate(opts.get("ropes", (0.62, -0.6))):
+                m.fbox(cs, "corde_toile_%d_%d" % (i, k), fr, (cx, cy + 0.0275, zs + 0.02 * (i % 2)), (chord + 0.05, 0.055, 0.045),
+                       "rope_h")
         dz = 0.02 if i % 2 else 0.0
         # arc avant : de r = RC - ct - 0.10 a RC + 0.03 (depasse la toile), z de Z_ROOF1 - 0.15 - dz a ZA + dz
         z0, z1 = Z_ROOF1 - 0.15 - dz, ZA + dz
         yc = cy + (0.03 - 0.10) / 2
         m.fbox(cs, "arc_av%d" % i, fr, (cx, yc, (z0 + z1) / 2), (chord + 0.06, ct + 0.13, z1 - z0), arch_mat)
         # galon : plaques du theme, toutes au meme niveau (elles ne se touchent pas)
-        m.fbox(cs, "arc_galon_%d" % i, fr, (cx, cy - ct / 2 - 0.035, (ZA - 0.025 + ZA + 0.05) / 2),
+        m.fbox(cs, ("glow_arc_galon_%d" if arch_face.startswith("glow") else "arc_galon_%d") % i, fr, (cx, cy - ct / 2 - 0.035, (ZA - 0.025 + ZA + 0.05) / 2),
                (chord - 0.08, 0.05, 0.075), arch_face)
         # arc arriere
         z0, z1 = ZB - dz, Z_ROOF0 + 0.10 + dz
@@ -434,30 +454,28 @@ def interior(m, cs, opts):
     m.box(cs, "table", -0.2, 1.42, -1.35, 0.2, 1.47, -0.35, "planks")
     m.box(cs, "table_pied", -0.04, Y_FLOOR, -0.9, 0.04, 1.42, -0.8, "beam_v")
     m.box(cs, "etagere", -0.85, 2.15, Z_REAR + WT, 0.85, 2.2, Z_REAR + WT + 0.2, "planks")
-    lb, lp = cl.lantern(m, cs, "lanterne_int", (0.0, roof_y(0, inner=True) + 0.02, -0.85), drop=0.3, w=0.18, gh=0.22)
+    cl.hang_lantern(m, cs, "lanterne_int", (0.0, roof_y(0, inner=True) + 0.02, -0.85), size=0.5, chain=0.3)
     m.info["seats_in"] = seats
-    m.info.setdefault("lights", []).append(lp)
 
 
 # ---------------------------------------------------------------- lanternes d'angle, banniere, rideaux
 def corner_lanterns(m, cs, opts):
-    """Quatre lanternes d'angle (os lanterne_avg/avd/arg/ard, pivot = crochet) : a l'avant sous les pieds de l'arc
-    du fronton (au-dessus du porche), a l'arriere au bout d'une potence de fer qui sort du poteau d'angle, bien
-    degagees de la caisse comme sur les references."""
-    lights = []
-    glass = opts.get("lantern_glass", "glow_lantern")
-    XL = 1.08
+    """Lanternes d'angle et de porte sur potences de fer forge a volutes (os lanterne_avg/avd/arg/ard/porte, pivot =
+    crochet) : a l'avant, potences qui sortent des pieds de l'arc du fronton vers l'exterieur (jambe de force au-dessus
+    du bras) ; a l'arriere, potences qui sortent des poteaux d'angle vers l'arriere ; petite lanterne au-dessus de la
+    porte arriere. Lanternes vanilla rapportees (pendule et chaine en jeu) ou lanternes du modele (arcanique)."""
     for s, sd in ((1, "g"), (-1, "d")):
-        b, lp = cl.lantern(m, cs, "lanterne_av%s" % sd, (s * XL, ROOF_EY - 0.14, Z_ROOF1 - 0.06), drop=0.1, w=0.28, gh=0.31,
-                           glass=glass)
-        lights.append(lp)
-    XP = 1.62
+        L, dr = opts.get("front_pot", FRONT_POT)
+        hook = cl.potence(m, cs, "potence_av_%s" % sd, (s * 1.21, ROOF_EY - 0.08, Z_ROOF1 + 0.04), "x", s, L,
+                          drop=dr, up=True)
+        cl.hang_lantern(m, cs, "lanterne_av%s" % sd, hook, size=0.8)
     for s, sd in ((1, "g"), (-1, "d")):
-        xa, xb = (0.92, XP + 0.04) if s > 0 else (-XP - 0.04, -0.92)
-        m.box(cs, "potence_ar_%s" % sd, xa, 2.66, -2.08, xb, 2.715, -1.99, {"all": "iron", "+x": "trim", "-x": "trim"})
-        b, lp = cl.lantern(m, cs, "lanterne_ar%s" % sd, (s * XP, 2.66, -2.035), drop=0.1, w=0.28, gh=0.31, glass=glass)
-        lights.append(lp)
-    m.info.setdefault("lights", []).extend(lights)
+        hook = cl.potence(m, cs, "potence_ar_%s" % sd, (s * 0.99, ROOF_EY - 0.12, Z_REAR - 0.01), "z", -1, 0.42,
+                          drop=0.26, top=0.09, pw=0.065)
+        cl.hang_lantern(m, cs, "lanterne_ar%s" % sd, hook, size=0.8)
+    if opts.get("door_lantern", True):
+        hook = cl.potence(m, cs, "potence_porte", (0.0, ROOF_EY - 0.08, Z_REAR), "z", -1, 0.36, drop=0.22)
+        cl.hang_lantern(m, cs, "lanterne_porte", hook, size=0.6)
 
 
 def banners(m, cs, opts):
@@ -566,6 +584,7 @@ def rack(m, cs, opts, z0=-1.75, z1=1.45, hw=0.66):
 def build(tid, opts, decor=None):
     m = cl.Model(tid)
     m.scale = S
+    m.info["lantern"] = dict(opts.get("lantern", {}))
     running_gear(m)
     shafts(m)
     cs = m.bone("caisse", m.root, pivot=CAISSE_PIVOT)

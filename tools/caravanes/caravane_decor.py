@@ -14,26 +14,24 @@ from caravane_base import HW, Y_EAVE, Y_FLOOR, ROOF_EX, ROOF_EY, ROOF_RIDGE, Z_R
 
 cl = B.cl
 
-GAL_Y = 3.46            # dessus du plancher de la galerie
-GAL_SEAT = GAL_Y - 0.02  # dessous des bagages (enfonces de 0.02)
-GAL_HW = 0.84            # demi-largeur de la galerie (axe des lisses) : la pile couvre presque toute la toile
+GAL_Y = ROOF_RIDGE + 0.06   # dessus du plancher de la galerie, pose sur le faite de la toile
+GAL_SEAT = GAL_Y - 0.02     # dessous des bagages (enfonces de 0.02)
+GAL_HW = 0.70               # demi-largeur de la galerie (axe des lisses basses)
 
 
 # ---------------------------------------------------------------- galerie de toit et bagages
-def galerie(m, cs, z0=-1.95, z1=0.75, hw=GAL_HW):
-    """Galerie de toit : deux lisses hautes sur plots (elles masquent la faitiere de profil) et plancher de lattes."""
-    yl0, yl1 = 3.34, 3.49
+def galerie(m, cs, z0=-1.95, z1=0.75, hw=GAL_HW, floor_margin=0.06):
+    """Galerie basse posee sur le faite : plancher de lattes sur la toile, deux lisses basses couchees sur la toile
+    (rebord de 0.06), jupes avant / arriere en escalier qui suivent l'arc (pas de jour sous le plancher) ; floor_margin = retrait du plancher sous les lisses."""
+    fm = floor_margin
+    m.box(cs, "galerie_plancher", -hw + fm, ROOF_RIDGE - 0.02, z0 + 0.03, hw - fm, GAL_Y, z1 - 0.03,
+          {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
     for s in (1, -1):
         x = s * hw
-        for k, z in enumerate((z0 + 0.16, (z0 + z1) / 2, z1 - 0.16)):
-            m.box(cs, "galerie_plot_%d%d" % (s > 0, k), x - 0.055, roof_y(hw + 0.055) - 0.03, z - 0.055, x + 0.055,
-                  yl0 + 0.02, z + 0.055, "dbeam_v")
-        m.box(cs, "galerie_lisse_%d" % (s > 0), x - 0.035, yl0, z0, x + 0.035, yl1, z1,
+        m.box(cs, "galerie_lisse_%d" % (s > 0), x - 0.04, roof_y(hw + 0.04) - 0.03, z0 - 0.22, x + 0.04, GAL_Y + 0.06,
+              z1 - 0.02,
               {"all": "beam_h", "+z": "end", "-z": "end"})
-    m.box(cs, "galerie_plancher", -hw + 0.055, 3.395, z0 + 0.03, hw - 0.055, GAL_Y, z1 - 0.03,
-          {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
-    # jupes avant / arriere sous le plancher : marches qui suivent l'arc de la toile (pas de jour sous la galerie)
-    xs = tuple(0.12 * i for i in range(int((hw - 0.05) / 0.12) + 1)) + (hw - 0.015,)
+    xs = tuple(0.12 * i for i in range(int((hw - 0.05) / 0.12) + 1)) + (hw - 0.02,)
     for e, (za, zb) in enumerate(((z1 - 0.08, z1 - 0.05), (z0 + 0.05, z0 + 0.08))):
         for s in (1, -1):
             for i in range(len(xs) - 1):
@@ -41,9 +39,9 @@ def galerie(m, cs, z0=-1.95, z1=0.75, hw=GAL_HW):
                     continue
                 a, b = xs[i], xs[i + 1]
                 xa, xb = (-b, b) if i == 0 else ((a, b) if s > 0 else (-b, -a))
-                m.box(cs, "galerie_jupe_%d%d%d" % (e, s > 0, i), xa, roof_y(b) - 0.03, za, xb, 3.43, zb,
+                m.box(cs, "galerie_jupe_%d%d%d" % (e, s > 0, i), xa, roof_y(b) - 0.03, za, xb, ROOF_RIDGE, zb,
                       {"all": "dbeam_h", "+y": "end"})
-    m.info["luggage"] = [0.0, GAL_Y + 0.3, (z0 + z1) / 2]
+    m.info["luggage"] = [0.0, GAL_Y + 0.25, (z0 + z1) / 2]
     return GAL_Y
 
 
@@ -75,58 +73,109 @@ def rouleau_x(m, cs, k, z, x0, x1, r, y, mat="roll", strap="leather"):
     return b, yc + r
 
 
-def tonneau(m, b, name, x, z, r, h, y0=3.34, mat="planks_v", hoop="iron"):
+def tonneau(m, b, name, x, z, r, h, y0=ROOF_RIDGE - 0.07, mat="planks_v", hoop="iron"):
     """Tonneau debout (prisme octogonal, douves verticales) cercle de deux frettes de fer. Le pied descend sous le
     plancher de la galerie (y0 < dessous du plancher) : aucun fond n'est coplanaire au plancher."""
     cl.octo(m, b, name, (x, y0, z), (x, y0 + h, z), r, mat, "end")
-    for k, t in enumerate((0.35, 0.82)):
+    for k, t in enumerate((0.42, 0.82)):
         yc = y0 + h * t
         cl.octo(m, b, "%s_frette%d" % (name, k), (x, yc - 0.05, z), (x, yc + 0.05, z), r + 0.025, hoop, hoop)
     return y0 + h
 
 
+def on_slope(x, r, sink=0.03):
+    """Centre (x, y) d'un objet de demi-hauteur r couche sur la pente de la toile a l'abscisse x (enfonce de sink),
+    et angle de la pente (degres)."""
+    y = roof_y(x)
+    n = np.array([x, y - B.YC]) / B.RC
+    c = np.array([x, y]) + n * (r - sink)
+    return float(c[0]), float(c[1]), math.degrees(math.atan2(n[0], n[1]))
+
+
+def cordes(m, b, name, size, c, zs, y_base):
+    """Cordes d'arrimage passees par-dessus un coffre a couvercle bombe (taille size, centre du dessous c) et
+    descendant de chaque cote jusqu'a y_base : brins horizontaux aux z de zs, brins verticaux aux bords."""
+    sx, sy, sz = size
+    lt, bt = cl.chest_tops(size)
+    x0, y0, z0 = c
+    for k, dz in enumerate(zs):
+        z = z0 + dz
+        hb = 0.72 * sy
+        yb = y0 + (hb + bt - 0.36 * (sy - hb)) / 2          # entre le dessus de la caisse et le dessous du bombe
+        m.box(b, "%s_%d" % (name, k), x0 - sx / 2 - 0.045, yb, z - 0.025, x0 + sx / 2 + 0.045, y0 + bt + 0.05,
+              z + 0.025, "rope_h")
+        for e, s in enumerate((1, -1)):
+            xa, xb = sorted((x0 + s * (sx / 2 - 0.045), x0 + s * (sx / 2 + 0.075)))
+            m.box(b, "%s_%d%d" % (name, k, e), xa, y_base - 0.03, z - 0.025, xb, y0 + bt + 0.075, z + 0.025, "rope_h")
+
+
 def pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", roll="roll", strap="leather",
-         barrel="planks_v", sack="canvas"):
-    """Pile de bagages dense sur la galerie allongee (z -2.0 .. 1.55) : malle plate + coffre bombe par-dessus a
-    l'arriere (bagage_0), deux couvertures roulees (bagage_1) et une en travers (bagage_2), malle plate + coffre a
-    l'avant (bagage_3), deux tonneaux en tete (bagage_4). Renvoie les dessus utiles (fleurs, cristaux)."""
+         barrel="planks_v", sack="canvas", carpet=None, ropes_front=True, rope_dz=(-0.13, 0.13)):
+    """Pile de bagages basse et dense posee sur la galerie du faite (z -2.0 .. 1.62) : malle plate + coffre bombe
+    arrimes a l'arriere (bagage_0), deux couvertures roulees et un sac (bagage_1), malle plate + coffre arrimes a
+    l'avant (bagage_3), deux tonneaux (bagage_4), petit coffre de tete (bagage_5) ; tapis roule couche sur la pente
+    +x et sac sur la pente -x, qui debordent de la galerie (bagage_2, bagage_6) ; lanterne de galerie a l'avant.
+    Renvoie les dessus utiles (fleurs, cristaux)."""
     tops = {}
     # arriere
     z0 = -1.50
     b0 = bag(m, cs, 0, (0.0, GAL_SEAT, z0))
-    s0 = (1.44, 0.50, 0.70)
+    s0 = (1.20, 0.30, 0.70)
     cl.chest(m, b0, "malle_0", (0.0, GAL_SEAT, z0), s0, mat=chest, band=band, lid=False)
     y = GAL_SEAT + s0[1] - 0.06
-    s0h = (1.06, 0.42, 0.52)
+    s0h = (0.94, 0.24, 0.52)
     cl.chest(m, b0, "malle_0h", (0.0, y, z0), s0h, mat=chest_top, band=band)
+    cordes(m, b0, "corde_0", s0h, (0.0, y, z0), rope_dz, GAL_SEAT + s0[1])
     tops["arriere"] = (b0, y + cl.chest_tops(s0h)[1], z0, s0h)
-    # milieu
-    b1, _ = rouleaux(m, cs, 1, -1.05, -0.25, (-0.38, 0.38), 0.23, mat=roll, strap=strap)
-    rouleau_x(m, cs, 2, -0.65, -0.66, 0.66, 0.14, 3.82, mat=roll, strap=strap)
-    # sac de toile couche dans le creux des deux rouleaux, col noue
+    # milieu : deux couvertures roulees et un sac noue dans leur creux
+    b1, _ = rouleaux(m, cs, 1, -1.05, -0.25, (-0.33, 0.33), 0.17, mat=roll, strap=strap)
     R = cl._ry(25.0) @ cl._rx(5.0)
-    m.rbox(b1, "sac_1", (0.0, 3.92, -0.37), (0.46, 0.28, 0.32), sack, R)
-    m.rbox(b1, "sac_1_col", (0.0, 4.07, -0.37), (0.15, 0.11, 0.15), sack, R)
-    m.rbox(b1, "sac_1_lien", (0.0, 4.06, -0.37), (0.21, 0.04, 0.21), "rope_h", R)
+    yc = GAL_SEAT + 0.34
+    m.rbox(b1, "sac_1", (0.0, yc, -0.37), (0.46, 0.28, 0.32), sack, R)
+    m.rbox(b1, "sac_1_col", (0.0, yc + 0.15, -0.37), (0.15, 0.11, 0.15), sack, R)
+    m.rbox(b1, "sac_1_lien", (0.0, yc + 0.14, -0.37), (0.21, 0.04, 0.21), "rope_h", R)
     # avant
     z3 = 0.30
     b3 = bag(m, cs, 3, (0.0, GAL_SEAT, z3))
-    s3 = (1.30, 0.46, 0.62)
+    s3 = (1.20, 0.30, 0.62)
     cl.chest(m, b3, "caisse_3", (0.0, GAL_SEAT, z3), s3, mat="planks", band="dbeam_v", lid=False, lock=False)
     y = GAL_SEAT + s3[1] - 0.06
-    s3h = (0.92, 0.36, 0.46)
+    s3h = (0.86, 0.24, 0.46)
     cl.chest(m, b3, "malle_3h", (0.0, y, z3), s3h, mat=chest_top, band=band)
+    if ropes_front:
+        cordes(m, b3, "corde_3", s3h, (0.0, y, z3), (-0.11, 0.11), GAL_SEAT + s3[1])
     tops["avant"] = (b3, y + cl.chest_tops(s3h)[1], z3, s3h)
-    # tonneaux de tete
-    b4 = bag(m, cs, 4, (0.0, GAL_SEAT, 0.95))
+    # tonneaux
+    b4 = bag(m, cs, 4, (0.0, GAL_SEAT, 0.88))
     yt = 0.0
-    for e, x in enumerate((-0.44, 0.44)):
-        yt = tonneau(m, b4, "tonneau_%d" % e, x, 0.95, 0.19, 0.70, mat=barrel)
-    tops["tonneaux"] = (b4, yt, 0.95, (-0.44, 0.44))
-    # petit coffre de tete devant les tonneaux (comble le vide avant de la galerie)
+    for e, x in enumerate((-0.38, 0.38)):
+        yt = tonneau(m, b4, "tonneau_%d" % e, x, 0.88, 0.18, 0.55, mat=barrel)
+    tops["tonneaux"] = (b4, yt, 0.88, (-0.38, 0.38))
+    # petit coffre de tete
     b5 = bag(m, cs, 5, (0.0, GAL_SEAT, 1.40))
-    cl.chest(m, b5, "malle_5", (0.0, GAL_SEAT, 1.40), (1.10, 0.32, 0.30), mat=chest_top, band=band)
-    m.info["luggage"] = [0.0, GAL_Y + 0.4, -0.3]
+    cl.chest(m, b5, "malle_5", (0.0, GAL_SEAT, 1.40), (1.0, 0.26, 0.30), mat=chest_top, band=band)
+    # tapis roule couche sur la pente +x (deborde de la galerie)
+    r = 0.13
+    xc, yc, _a = on_slope(0.93, r * math.cos(math.pi / 8))
+    b2 = bag(m, cs, 2, (xc, yc, -0.7))
+    cl.roll(m, b2, "tapis_2", (xc, yc, -1.25), (xc, yc, -0.15), r, mat=carpet or roll, strap=strap,
+            straps=(0.18, 0.82))
+    # sac couche sur la pente -x, col noue vers l'avant
+    xs_, ys_, a = on_slope(-0.85, 0.12)
+    R = cl._rz(29.75)
+    b6 = bag(m, cs, 6, (xs_, ys_, -1.0))
+    m.rbox(b6, "sac_6", (xs_, ys_, -1.0), (0.36, 0.24, 0.52), sack, R)
+    m.rbox(b6, "sac_6_col", (xs_, ys_, -0.70), (0.14, 0.12, 0.14), sack, R)
+    m.rbox(b6, "sac_6_lien", (xs_, ys_, -0.70), (0.18, 0.16, 0.04), "rope_h", R)
+    # lanterne de galerie : col de fer a l'angle avant de la galerie, potence a volutes vers l'exterieur ; la
+    # lanterne pend au-dessus de la rive du toit
+    zl = 1.52
+    xc = GAL_HW + 0.03
+    m.box(cs, "galerie_col_lanterne", xc - 0.03, roof_y(xc + 0.03) - 0.03, zl - 0.03, xc + 0.03, GAL_Y + 0.43,
+          zl + 0.03, "iron")
+    hook = cl.potence(m, cs, "potence_galerie", (xc + 0.03, GAL_Y + 0.36, zl), "x", 1, 0.60, drop=0.2)
+    cl.hang_lantern(m, cs, "lanterne_galerie", hook, size=0.45)
+    m.info["luggage"] = [0.0, GAL_Y + 0.25, -0.3]
     return tops
 
 
@@ -175,8 +224,8 @@ def lambrequins(m, cs, opts):
 def lianes(m, cs, opts):
     """Lianes pendantes (plans decoupes) : devant l'arc du fronton et le long des rives (os tissu_liane_*)."""
     out = []
-    for k, (x, y1, L) in enumerate(opts.get("vines_front", ((-0.78, 3.06, 0.9), (-0.32, 3.28, 0.6), (0.42, 3.24, 0.8),
-                                                             (0.86, 2.98, 1.0)))):
+    for k, (x, L) in enumerate(opts.get("vines_front", ((-0.78, 0.9), (-0.32, 0.6), (0.42, 0.8), (0.86, 1.0)))):
+        y1 = roof_y(x) - 0.065
         z = Z_ROOF1 + 0.13 + 0.025 * (k % 2)
         b = m.bone("tissu_liane_av%d" % k, cs, pivot=(x, y1, z))
         m.plane_xy(b, "liane_av%d" % k, x - 0.1, y1 - L, x + 0.1, y1, z, "cut_vine", sub=(0, 0, 1, L / 1.5),
@@ -258,7 +307,76 @@ def octo_tube(m, bone, name, a, b, r, mat="copper", ends="copper"):
     return cl.octo(m, bone, name, a, b, r, mat, ends)
 
 
+# ---------------------------------------------------------------- pieces rapportees (objets vanilla / des mods)
+def guirlande(m, cs, items, n=3, y_top=None, z=None, x_end=1.10):
+    """Guirlande de fanions (Furnish *_bunting, sans repli : le modele reste complet sans elle) tendue en travers de
+    l'avant, entre les pieds de l'arc du fronton, devant le lambrequin ; corde au ras du dessous des pieds."""
+    y_top = ROOF_EY - 0.14 + 0.005 if y_top is None else y_top
+    z = Z_ROOF1 + 0.04 if z is None else z
+    size = 2 * x_end / n
+    for k in range(n):
+        x = -x_end + size * (k + 0.5)
+        cl.attach(m, "caisse", items[k % len(items)], (x, y_top - 12.0 / 16 * size, z), size, support=False)
+
+
+def plancher_porche(m, cs, s, item, fallback, size, z=1.74, top=None, block=True):
+    """Objet pose sur le plancher du porche, a cote de la banquette du conducteur (cote s) ; top = (item, repli,
+    taille) d'un second objet pose dessus (son support est le premier, toujours present grace au repli)."""
+    x = s * (0.835 - size / 2)
+    cl.attach(m, "caisse", item, (x, B.Y_FLOOR - 0.005, z), size, fallback=fallback, block=block)
+    if top:
+        it, fb, sz = top[:3]
+        cl.attach(m, "caisse", it, (x, B.Y_FLOOR - 0.005 + size - 0.005, z), sz, fallback=fb,
+                  block=top[3] if len(top) > 3 else True, support=False)
+
+
+def sur_pente(m, cs, item, fallback, x, z, size, sink=0.012, bone="caisse", rot_y=0.0):
+    """Objet couche sur la pente de la toile a l'abscisse x (centre du dessous), incline comme elle."""
+    y = roof_y(abs(x))
+    nx, ny = x / B.RC, (y - B.YC) / B.RC
+    pos = (x - nx * sink, y - ny * sink, z)
+    rz = math.degrees(math.atan2(-nx, ny))
+    return cl.attach(m, bone, item, pos, size, fallback=fallback, rot=(0.0, rot_y, rz))
+
+
 # ---------------------------------------------------------------- descripteur et export
+def attachments_json(m):
+    """Champ "attachments" (avenant B, section 4 ; contrat de docs/CARAVANES.md, equipe B) : pos en pixels du
+    .bbmodel (meme repere que ses elements : x et z opposes au repere de construction, 16 px = 1 bloc final) = CENTRE
+    DU DESSOUS du bloc (pixel 8, 0, 8 du modele de bloc), ou, pour une piece pendue (hang), le CROCHET (dans l'anneau
+    de fer de l'os lanterne_*, qui balance autour de son pivot) avec "chain" = longueur de chaine vanilla en pixels du
+    crochet au haut du bloc ; rot en degres dans ce repere (le moteur applique Z, puis Y, puis X) ; scale = arete du
+    bloc en blocs finaux. Lanterne du modele (arcanique) : "minecraft:air" (rien n'est dessine) et halo seul (light)
+    au centre de la flamme, scale = rayon du halo."""
+    K = 16.0 * m.scale
+    out = []
+    for a in m.info.get("attachments", []):
+        x, y, z = a["pos"]
+        rx, ry, rz = a["rot"]
+        chain = None
+        if a["hang"] and a.get("hook") is not None:
+            chain = round((a["hook"][1] - (y + a["size"])) * K, 3)
+            x, y, z = a["hook"]
+        d = {"bone": a["bone"], "item": a["item"] or "minecraft:air", "fallback": a["fallback"], "block": a["block"],
+             "pos": [round(-x * K, 3) + 0.0, round(y * K, 3) + 0.0, round(-z * K, 3) + 0.0],
+             "rot": [round(-rx, 3) + 0.0, round(ry, 3) + 0.0, round(-rz, 3) + 0.0],
+             "scale": round(a["size"] * m.scale, 4), "light": a["light"] or "aucune", "hang": bool(a["hang"])}
+        if chain is not None:
+            d["chain"] = chain
+        if a.get("state"):
+            d["state"] = a["state"]
+        out.append(d)
+    return out
+
+
+def lanterns_anchor(m):
+    """Ancre sonore des lanternes : milieu de la paire avant (flammes), a defaut l'ancienne position."""
+    front = [p for p in m.info.get("lights", []) if p[2] > 2.0 and abs(p[0]) > 0.8]
+    if not front:
+        return [0.0, ROOF_EY - 0.45, 2.3]
+    return [0.0, round(sum(p[1] for p in front) / len(front), 3), round(sum(p[2] for p in front) / len(front), 3)]
+
+
 def descriptor(m, model, profile, particles, anchors=None):
     """Descripteur caravanes/caravane_<id>.json au format du brief (section 6)."""
     fs = cl.DA.faces_of(model)
@@ -271,8 +389,8 @@ def descriptor(m, model, profile, particles, anchors=None):
     head = B.HORSE[2] + 1.95                        # bout du nez du cheval au repos (repere final)
     top = float(hi[1])                              # model est deja a l'echelle finale
     sa = {"wheels_front": [0.0, B.HUB_F, B.ZF], "wheels_rear": [0.0, B.HUB_R, B.ZR], "axle": [0.0, 0.62, -0.25],
-          "body": [0.0, 1.9, -0.3], "roof": [0.0, ROOF_RIDGE - 0.1, -0.3], "lanterns": [0.0, 2.25, 2.3],
-          "luggage": m.info.get("luggage", [0.0, 3.7, -0.6]), "fabric": [ROOF_EX, 2.45, -0.3]}
+          "body": [0.0, 1.9, -0.3], "roof": [0.0, ROOF_RIDGE - 0.1, -0.3], "lanterns": lanterns_anchor(m),
+          "luggage": m.info.get("luggage", [0.0, ROOF_RIDGE + 0.3, -0.6]), "fabric": [ROOF_EX, ROOF_EY - 0.2, -0.3]}
     sa.update(anchors or {})
     sa = {k: sc(v) for k, v in sa.items()}
     sa.update({"horse": [0.0, 1.6, B.HORSE[2]], "hooves": [0.0, 0.1, B.HORSE[2]]})
@@ -287,9 +405,10 @@ def descriptor(m, model, profile, particles, anchors=None):
                   r3(sc((-1.24, 2.6, -2.34, 1.24, min(top / S, ROOF_RIDGE + 0.55), 2.42))),
                   r3(sc((-1.0, 0.95, 1.52, 1.0, 1.75, 2.28)))],
         "dimensions": r3((head - lo[2], hi[0] - lo[0], top)),
-        "camera_focus": r3(sc((0.0, 2.1, 0.4))),
+        "camera_focus": r3(sc((0.0, 1.95, 0.4))),
         "sound_anchors": {k: r3(v) for k, v in sa.items()},
         "lights": [r3(sc(p)) for p in m.info.get("lights", [])],
+        "attachments": attachments_json(m),
         "particles": [{"pos": r3(sc(p["pos"])), "kind": p["kind"], "rate": p["rate"]} for p in particles],
         "sound_profile": profile,
         "theme": m.tid,
@@ -317,8 +436,15 @@ def finish(m, profile, particles=(), anchors=None, write=True, title=None):
             f.write("\n")
         cl.icon_png(model, m.atlas.arr, os.path.join(cl.ASSETS, "textures/item/%s.png" % m.name))
     rep = cl.audit(model, m.atlas.arr, B.pivots(), verbose=True)
-    cl.views_sheet(model, m.atlas.arr, os.path.join(cl.OUT, "%s_vues.png" % m.name),
-                   title or "%s : %d cubes, %d defaut(s)" % (m.name, rep["cubes"], rep["defects"]))
-    im = cl.compare_render(model, m.atlas.arr)
+    atts = m.info.get("attachments", [])
+    rep["attachments"] = cl.attachment_check(m, atts)
+    for p in rep["attachments"]:
+        print("  PIECE RAPPORTEE :", p)
+    extra, tex = cl.standins(atts, m.scale, m.atlas.arr)
+    na = sum(1 for a in atts if a.get("item"))
+    cl.views_sheet(model, tex, os.path.join(cl.OUT, "%s_vues.png" % m.name),
+                   title or "%s : %d cubes, %d defaut(s) ; %d pieces rapportees (apercu approche)"
+                   % (m.name, rep["cubes"], rep["defects"], na), extra=extra)
+    im = cl.compare_render(model, tex, extra=extra)
     im.save(os.path.join(cl.OUT, "%s_rendu.png" % m.name))
     return model, rep

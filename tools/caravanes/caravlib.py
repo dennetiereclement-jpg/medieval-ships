@@ -55,9 +55,10 @@ SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe
 OUT = os.path.join(SCRATCH, "out142")
 REF = os.path.join(SCRATCH, "ref142")
 IDS = ("royale", "guerrier", "druide", "arcanique", "ingenieur")
-TEX = 512
+TEX = 1024
 T = 64
 PPB = 16
+TK = 2                  # facteur de resolution de l'atlas : 32 px par bloc de construction (25.6 px / bloc final)
 P = 1.0 / 16
 MIN_GAP = 1.0 / 64
 MIN_TH = 1.0 / 32
@@ -122,7 +123,7 @@ _THEMES = {
         roll=("e4dcc6", "f6f0e0", "aea486"),
         banner=("3a5a26", "4e7434", "1e3212"), emb=("ece4c8", "fffaee", "a49c80"), emblem="arbre",
         glow=("fff0b8", "ffc860", "e0802a"), win=("fff2c0", "ffc868", "c87a2a"),
-        moss=True, metal=False),
+        moss=True, moss_k=2.2, metal=False),
     "arcanique": dict(
         wood=("7a4c28", "a06a3a", "40240c"), dwood=("54341a", "74502a", "2a180a"),
         paint=("56287e", "7840aa", "321450", "1a0a2c"), trim="gold",
@@ -211,6 +212,7 @@ def _grime(p, n, col=None, top=False, bottom=False):
 
 
 def _moss(p, n):
+    n = int(n * TH.get("moss_k", 1.0))
     """Mousse verte en coussinets (theme druide) : touffes irregulieres plus claires au sommet."""
     rng = p.rng
     mo, ml, md = rgb("5e7e2a"), rgb("8aaa3e"), rgb("34501a")
@@ -1222,6 +1224,68 @@ def p_moss_tile(p):
     p.cells(rgb("5e7e2a"), rgb("8aaa3e"), rgb("34501a"), 2, 2, 12, 0.4, 0.4, True)
 
 
+def p_gauge(p):
+    """Cadran de manometre : fond ivoire, graduations sombres en arc, zone rouge, aiguille rouge, axe laiton."""
+    w, h = p.w, p.h
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    R = min(w, h) / 2
+    for j in range(h):
+        for i in range(w):
+            d = math.hypot(i - cx, j - cy)
+            a = math.degrees(math.atan2(j - cy, i - cx))
+            if d > R - 1:
+                c = rgb("6a4a1c")
+            elif d > R - 2.2 and (int((a + 180) / 30) % 2 == 0) and j < h * 0.75:
+                c = rgb("2a2622")
+            elif d > R - 2.6 and -40 < a < 10:
+                c = rgb("c0302a")
+            else:
+                c = mix(rgb("efe6cc"), rgb("cfc4a4"), d / R)
+            p.put(i, j, c)
+    for t in range(int(R) - 1):                      # aiguille vers le haut-droite
+        p.put(int(round(cx + t * 0.6)), int(round(cy - t * 0.8)), rgb("b8221c"))
+    p.put(int(cx), int(cy), rgb("e8c050"))
+
+
+def p_volute(p):
+    """Volutes de fer forge (decoupe) qui remplissent le triangle bras / jambe de force d'une potence : grande crosse
+    pres du mur, petite crosse en C vers le crochet, rinceau qui les relie (traits epais de fer, arete claire en
+    haut). u = le long du bras (mur a gauche), v vers le bas (bras en haut, jambe de force sur la diagonale)."""
+    w, h = p.w, p.h
+    p.clear_all(rgb("26262c"))
+    dark, mid, hi = rgb("303038"), rgb("55555f"), rgb("8a8a96")
+    pts = []
+
+    def stroke(x, y):
+        pts.append((x, y))
+
+    def spiral(cx, cy, r0, turns, sgn, a0):
+        n = int(160 * turns)
+        for k in range(n + 1):
+            t = k / n
+            a = a0 + sgn * t * turns * 2 * math.pi
+            r = r0 * (1 - 0.78 * t)
+            stroke(cx + r * math.cos(a), cy + r * math.sin(a))
+    spiral(w * 0.24, h * 0.44, h * 0.36, 1.2, 1, -math.pi / 2)
+    spiral(w * 0.56, h * 0.22, h * 0.17, 1.0, -1, -math.pi / 2)
+    for k in range(60):                                 # rinceau entre les deux crosses
+        t = k / 59
+        stroke(w * (0.24 + 0.32 * t), h * (0.08 + 0.04 * t) + math.sin(t * math.pi) * h * 0.05)
+    for k in range(120):                                # jambe de force (diagonale, trait plus epais)
+        t = k / 119
+        stroke(w * t * 0.97 + 0.6, h * (1 - t) - 0.9)
+        stroke(w * t * 0.97 + 0.6, h * (1 - t) - 1.9)
+    rr = 1.05
+    for j in range(h):
+        for i in range(w):
+            if (i + 0.5) / w + (j + 0.5) / h > 1.0:
+                continue
+            d = min(math.hypot(i + 0.5 - x, j + 0.5 - y) for x, y in pts)
+            if d <= rr:
+                dy = min((j + 0.5 - y for x, y in pts if math.hypot(i + 0.5 - x, j + 0.5 - y) <= rr), key=abs)
+                p.put(i, j, hi if dy < -0.35 else (dark if dy > 0.45 else mid))
+
+
 def p_glow_rune(p):
     """Rune lumineuse (arcanique) : cercle et signes roses / dores sur fond violet sombre."""
     w, h = p.w, p.h
@@ -1258,7 +1322,8 @@ MATERIALS = {
     "glass": (6, 6, p_glass), "cork": (4, 4, p_cork), "candle": (4, 8, p_candle), "steel": (3, 16, p_steel),
     "shadow": (8, 8, p_shadow), "medallion": (14, 14, p_medallion), "soot": (16, 16, p_soot),
     "panel_up": (24, 28, p_panel), "panel_low": (28, 12, p_panel),
-    "moss": (16, 16, p_moss_tile), "glow_rune": (12, 12, p_glow_rune),
+    "moss": (16, 16, p_moss_tile), "glow_rune": (12, 12, p_glow_rune), "gauge": (12, 12, p_gauge),
+    "cut_volute": (24, 16, p_volute),
     # decoupes (alpha 0 / 255 : cubes cut_*)
     "cut_hem": (80, 10, p_hem), "hem_metal": (40, 6, p_hem_metal), "cut_valance": (64, 14, p_valance),
     "cut_curtain": (14, 44, p_curtain), "cut_banner": (32, 56, p_banner), "cut_shield": (14, 18, p_shield),
@@ -1269,6 +1334,80 @@ CUT = {n for n in MATERIALS if n.startswith("cut_")}
 
 PUNCH = {"canvas": (1.35, 1.0), "canvas_in": (1.2, 1.0), "canvas2": (1.3, 1.1), "trim": (1.4, 1.12),
          "gold": (1.4, 1.12), "brass": (1.4, 1.12), "metal": (1.3, 1.0), "iron": (1.3, 1.0)}
+
+
+WOOD_H = ("planks", "dplanks", "beam_h", "dbeam_h", "chest", "chest_paint", "paint_h", "end")
+WOOD_V = ("planks_v", "beam_v", "dbeam_v", "paint_v", "door")
+METALS = ("trim", "gold", "brass", "iron", "copper", "steel", "metal", "metal_in", "hem_metal", "medallion")
+WEAVE = ("canvas", "canvas_in", "canvas2", "canvas2_in", "cloth", "cushion", "roll", "roll_end", "cut_curtain",
+         "cut_valance", "cut_hem", "cut_banner", "leather", "strap", "rope_h", "panel_up", "panel_low")
+
+
+def refine(name, nat, seed):
+    """Agrandit x TK une region peinte (nat, h x w) et ajoute le detail que la resolution native ne porte pas :
+    biseaux d'un pixel (arete haute / gauche eclairee, basse / droite assombrie) a chaque saut de ton, fil du bois,
+    trame des tissus, eclats speculaires des metaux, points de broderie dorés (banniere), liseré sombre autour des
+    decoupes. La transparence des decoupes est conservee telle quelle."""
+    k = TK
+    up = nat.repeat(k, 0).repeat(k, 1).astype(float)
+    if name.startswith("glow"):
+        return np.clip(up, 0, 255).astype(np.uint8)
+    rng = np.random.default_rng(seed)
+    h, w = nat.shape[:2]
+    rgbn = nat[..., :3].astype(float)
+    L = rgbn @ np.array([0.3, 0.55, 0.15])
+    op = nat[..., 3] > 0
+    Lp = np.pad(L, 1, mode="edge")
+    opp = np.pad(op, 1, mode="constant", constant_values=False)
+    t = 16.0
+    gain = np.ones((h * k, w * k))
+    rows = lambda m, r: np.repeat(np.repeat(m, k, 0), k, 1) * (np.arange(h * k) % k == r)[:, None]  # noqa: E731
+    cols = lambda m, c: np.repeat(np.repeat(m, k, 0), k, 1) * (np.arange(w * k) % k == c)[None, :]  # noqa: E731
+    metal = name in METALS
+    hi, lo = (0.16, 0.13) if metal else (0.10, 0.08)
+    gain += hi * rows(Lp[:-2, 1:-1] < L - t, 0) + 0.6 * hi * cols(Lp[1:-1, :-2] < L - t, 0)
+    gain -= lo * rows(Lp[2:, 1:-1] < L - t, k - 1) + 0.6 * lo * cols(Lp[1:-1, 2:] < L - t, k - 1)
+    # liseré sombre au bord des decoupes (silhouettes nettes)
+    edge = op & ~(opp[:-2, 1:-1] & opp[2:, 1:-1] & opp[1:-1, :-2] & opp[1:-1, 2:])
+    if name.startswith("cut_"):
+        gain -= 0.14 * np.repeat(np.repeat(edge, k, 0), k, 1)
+    hh, ww = h * k, w * k
+    if name in WOOD_H or name in WOOD_V:
+        # fil du bois : traits sombres fins dans le sens des fibres
+        n = hh * ww // 34
+        vert = name in WOOD_V
+        for _ in range(n):
+            j, i = int(rng.integers(hh)), int(rng.integers(ww))
+            ln = int(rng.integers(3, 10))
+            d = float(rng.uniform(0.07, 0.15))
+            if vert:
+                gain[j:j + ln, i] -= d
+            else:
+                gain[j, i:i + ln] -= d
+        gain *= 1.0 + rng.uniform(-0.03, 0.03, (hh, ww))
+    elif metal:
+        # eclats speculaires : sous-pixel haut-gauche des maxima locaux de luminance
+        mx = (L >= Lp[:-2, 1:-1]) & (L >= Lp[2:, 1:-1]) & (L >= Lp[1:-1, :-2]) & (L >= Lp[1:-1, 2:]) & (L > L.mean() + 12)
+        spec = np.zeros((hh, ww), bool)
+        spec[::k, ::k] = mx
+        up[spec, :3] = up[spec, :3] * 0.45 + np.array([255.0, 246.0, 214.0]) * 0.55
+        gain *= 1.0 + rng.uniform(-0.02, 0.02, (hh, ww))
+    elif name in WEAVE or name.startswith("cut_"):
+        jj, ii = np.mgrid[0:hh, 0:ww]
+        gain *= 1.0 + 0.012 * np.where((jj + 2 * ii) % 4 < 2, 1.0, -1.0) + rng.uniform(-0.025, 0.025, (hh, ww))
+    else:
+        gain *= 1.0 + rng.uniform(-0.025, 0.025, (hh, ww))
+    if name == "cut_banner":
+        # broderie : points en diagonale sur les fils dores (rouge > vert > bleu, clairs et satures)
+        c = up[..., :3]
+        gold = (c[..., 0] > 150) & (c[..., 0] > c[..., 2] + 60) & (c[..., 1] > c[..., 2] + 20) & (up[..., 3] > 0)
+        jj, ii = np.mgrid[0:hh, 0:ww]
+        st = ((jj + ii) % 3 == 0)
+        gain = np.where(gold & st, gain * 1.14, np.where(gold, gain * 0.95, gain))
+    up[..., :3] = up[..., :3] * gain[..., None]
+    out = np.clip(up, 0, 255).astype(np.uint8)
+    out[..., 3] = nat[..., 3].repeat(k, 0).repeat(k, 1)
+    return out
 
 
 def _punch(a, u0, v0, w, h, ks):
@@ -1298,6 +1437,7 @@ class Atlas:
         self.regions = {}
         x = y = row = 0
         for name, (w, h, _pa) in MATERIALS.items():
+            w, h = w * TK, h * TK
             if x + w > TEX:
                 x, y, row = 0, y + row, 0
             self.regions[name] = (x, y, w, h)
@@ -1311,9 +1451,13 @@ class Atlas:
         a[..., 3] = 255
         for i, (name, (w, h, painter)) in enumerate(MATERIALS.items()):
             u0, v0 = self.regions[name][:2]
-            painter(Painter(a, u0, v0, w, h, 3900 + i * 41))
+            tmp = np.zeros((h, w, 4), np.uint8)
+            tmp[..., :3] = V["dirt_d"]
+            tmp[..., 3] = 255
+            painter(Painter(tmp, 0, 0, w, h, 3900 + i * 41))
+            a[v0:v0 + h * TK, u0:u0 + w * TK] = refine(name, tmp, 7100 + i * 13)
             if not name.startswith("glow"):
-                _punch(a, u0, v0, w, h, PUNCH.get(name, (1.22, 1.14)))
+                _punch(a, u0, v0, w * TK, h * TK, PUNCH.get(name, (1.22, 1.14)))
         self.arr = a
         self.base = a.copy()
 
@@ -1787,6 +1931,20 @@ class Model(fd.Model):
 
     def face_uv(self, b, key):
         mat, mode = b.faces[key]
+        if mode != "stretch":
+            U, Vv, rw, rh = self.atlas.regions[mat]
+            ppb = PPB * TK
+            out = []
+            for (ax, sg), R0, RW in ((UVAX[key][0], U, rw), (UVAX[key][1], Vv, rh)):
+                start = b.lo[ax] if sg > 0 else b.hi[ax]
+                w = (b.hi[ax] - b.lo[ax]) * ppb
+                off = (sg * start * ppb) % RW
+                if w >= RW:
+                    off, w = 0, RW
+                elif off + w > RW:
+                    off = RW - w
+                out.append((R0 + off, R0 + off + w))
+            return [round(out[0][0], 4), round(out[1][0], 4), round(out[0][1], 4), round(out[1][1], 4)]
         if mode == "stretch":
             U, Vv, w, h = self.atlas.regions[mat]
             fu0, fv0, fu1, fv1 = b.sub or (0, 0, 1, 1)
@@ -2007,13 +2165,14 @@ def roll(m, bone, name, a, b, r, mat="roll", ends="roll_end", straps=(0.25, 0.75
     return out
 
 
-def lantern(m, parent, bname, hook, drop=0.12, w=0.22, gh=0.27, metal="trim", glass="glow_lantern"):
+def lantern(m, parent, bname, hook, drop=0.12, w=0.22, gh=0.27, metal="trim", glass="glow_lantern", stem=True):
     """Lanterne suspendue : os bname (pivot = crochet), tige, anneau, chapeau en deux gradins, montants, vitre
     lumineuse (glow), socle et pointe. Renvoie (os, centre lumineux)."""
     x, y, z = hook
     b = m.bone(bname, parent, pivot=(x, y, z))
     yt = y - drop
-    m.box(b, bname + "_tige", x - 0.02, yt - 0.02, z - 0.02, x + 0.02, y + 0.02, z + 0.02, "iron")
+    if stem:
+        m.box(b, bname + "_tige", x - 0.02, yt - 0.02, z - 0.02, x + 0.02, y + 0.02, z + 0.02, "iron")
     m.cbox(b, bname + "_anneau", (x, yt - 0.035, z), (0.13, 0.07, 0.13), "iron")
     yc = yt - 0.05
     m.cbox(b, bname + "_pointe", (x, yc - 0.03, z), (w * 0.3, 0.06, w * 0.3), metal)
@@ -2037,6 +2196,76 @@ def lantern(m, parent, bname, hook, drop=0.12, w=0.22, gh=0.27, metal="trim", gl
 def bracket(m, bone, name, a, b, w=0.08):
     """Potence de fer (barre de a a b)."""
     return m.seg(bone, name, a, b, w, w, "iron")
+
+
+def potence(m, bone, name, root, axis, sgn, L, drop=0.26, up=False, mat="iron", top=0.05, pw=0.06):
+    """Potence de fer forge a volutes dans le plan vertical de l'axe `axis` ('x' ou 'z') : sort du mur au point root
+    (root[axe] = face du mur, root[1] = dessus du bras) dans le sens sgn, sur la longueur L. Platine (enfoncee de
+    0.01 dans le mur), bras carre, pommeau en bout ; jambe de force et volutes peintes sur un plan decoupe
+    (cut_volute) dans le triangle sous le bras (au-dessus si up) : aucune enclave de fond entre des pleins.
+    Renvoie le point d'accroche (dessous du bras, a 0.10 du bout) ; l'anneau de la lanterne y mord dans le bras."""
+    a = 0 if axis == "x" else 2
+    o = 2 if a == 0 else 0
+    r = np.asarray(root, float)
+    y = float(r[1])
+
+    def P(al, yy, pp):
+        p = np.zeros(3)
+        p[a] = r[a] + sgn * al
+        p[1] = yy
+        p[o] = r[o] + pp
+        return p
+
+    def B(nm, al0, al1, y0, y1, pp):
+        p0, p1 = P(al0, y0, -pp), P(al1, y1, pp)
+        m.box(bone, nm, p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], mat)
+    ylo, yhi = (y - 0.10, y + drop + 0.04) if up else (y - drop - 0.04, y + top)
+    B(name + "_platine", -0.01, 0.035, ylo, yhi, pw)
+    B(name + "_bras", 0.01, L, y - 0.05, y, 0.035)
+    B(name + "_pommeau", L - 0.02, L + 0.06, y - 0.03, y + 0.025, 0.055)
+    yv0, yv1 = (y - 0.01, y + drop) if up else (y - drop, y - 0.04)
+    v0, v1 = P(0.03, yv0, 0), P(0.62 * L, yv1, 0)
+    fl = (sgn > 0) if a == 0 else (sgn < 0)
+    if a == 0:
+        m.plane_xy(bone, name + "_volute", v0[0], yv0, v1[0], yv1, r[2], "cut_volute", flip=fl, vflip=up)
+    else:
+        m.plane_zy(bone, name + "_volute", v0[2], yv0, v1[2], yv1, r[0], "cut_volute", flip=fl, vflip=up)
+    return tuple(float(v) for v in P(L - 0.11, y - 0.05, 0))
+
+
+def attach(m, bone, item, pos, size, fallback=None, block=True, rot=(0.0, 0.0, 0.0), light=None, hang=False,
+           state=None, hook=None, support=True):
+    """Objet rapporte (vanilla / mod) : os, id, position du CENTRE DU DESSOUS du bloc (repere de construction),
+    taille du bloc entier (arete, repere de construction), rotation (degres, repere de construction, matrice
+    Rz . Ry . Rx comme le moteur) ; hook = crochet d'une piece pendue (debut de la chaine vanilla)."""
+    a = dict(bone=bone, item=item, fallback=fallback, block=block, pos=tuple(float(v) for v in pos), size=float(size),
+             rot=tuple(float(v) for v in rot), light=light, hang=hang, state=state, hook=hook, support=support)
+    m.info.setdefault("attachments", []).append(a)
+    return a
+
+
+def hang_lantern(m, parent, bname, hook, size=0.8, chain=0.04):
+    """Lanterne pendue au crochet hook (os bname, pivot = crochet) selon m.info["lantern"] : lanterne vanilla
+    rapportee (anneau de fer dans l'os, chaine vanilla dessinee en jeu jusqu'au crochet, halo) ou lanterne du
+    modele (arcanique : armature doree, verre lumineux, flamme) avec un halo seul. Renvoie le centre lumineux."""
+    cfg = m.info.get("lantern", {})
+    x, y, z = hook
+    if cfg.get("model"):
+        # l'anneau de la lanterne mord de 0.01 dans le bras (pas de tige : aucune fente entre bras et lanterne)
+        w = 0.28 * size / 0.8
+        b, lp = lantern(m, parent, bname, (x, y + 0.01, z), drop=0.0, w=w, gh=w * 1.12, stem=False,
+                        metal=cfg.get("metal", "gold"), glass=cfg.get("glass", "glow_lantern"))
+        # halo seul (item null ici, "minecraft:air" dans le descripteur) ; la taille regle le rayon du halo
+        attach(m, bname, None, lp, 1.3 * w, light=cfg.get("light", "violette"))
+    else:
+        b = m.bone(bname, parent, pivot=(x, y, z))
+        m.box(b, bname + "_anneau", x - 0.055, y - 0.06, z - 0.055, x + 0.055, y + 0.01, z + 0.055, "iron")
+        pos = (x, y - 0.06 - chain - size, z)
+        attach(m, bname, cfg.get("item", "minecraft:lantern"), pos, size, fallback=cfg.get("fallback"),
+               light=cfg.get("light", "chaude"), hang=True, state={"hanging": "true"}, hook=(x, y - 0.03, z))
+        lp = (x, pos[1] + 4.5 / 16 * size, z)
+    m.info.setdefault("lights", []).append(lp)
+    return lp
 
 
 # ---------------------------------------------------------------- rendu
@@ -2089,7 +2318,7 @@ def label(im, text, xy=(10, 8), size=18, fill=(240, 230, 205)):
     return im
 
 
-def views_sheet(model, tex, path, title):
+def views_sheet(model, tex, path, title, extra=()):
     """Planche d'une caravane : 3/4 avant, profil (+x), arriere, dessus, 3/4 arriere."""
     fs = DA.faces_of(model)
     pts = np.vstack([f["corners"] for f in fs])
@@ -2108,7 +2337,7 @@ def views_sheet(model, tex, path, title):
         ("3/4 arriere", 900, 620, dict(**cam(pts, 220, 20, fov=24, zoom=0.78))),
     ]
     for t, W, H, kw in specs:
-        im = DL.render(quads(model, fs), tex.astype(float), W, H, bg=bg, **kw)
+        im = DL.render(quads(model, fs) + list(extra), tex.astype(float), W, H, bg=bg, **kw)
         label(im, t)
         ims.append(im)
     sheet = Image.new("RGB", (900 + 440 + 440, 620 + 520 + 620), bg)
@@ -2124,14 +2353,236 @@ def views_sheet(model, tex, path, title):
     return sheet
 
 
-def compare_render(model, tex, W=610, H=410, yaw=58.0, pitch=14.0, zoom=0.6, horse=False):
-    """Rendu dans l'angle des images de reference (3/4 avant, flanc +x, avant a gauche)."""
+def compare_render(model, tex, W=610, H=410, yaw=58.0, pitch=14.0, zoom=0.6, horse=False, extra=()):
+    """Rendu dans l'angle des images de reference (3/4 avant, flanc +x, avant a gauche) ; extra = quads approches des
+    objets rapportes (tex doit alors etre l'atlas etendu rendu par standins)."""
     fs = DA.faces_of(model)
     pts = np.vstack([f["corners"] for f in fs])
     if horse:
         pts = np.vstack([pts, [[0, 0, 5.9], [0, 2.8, 5.9]]])
-    return DL.render(quads(model, fs), np.asarray(tex).astype(float), W, H, bg=(58, 66, 60),
+    return DL.render(quads(model, fs) + list(extra), np.asarray(tex).astype(float), W, H, bg=(58, 66, 60),
                      **cam(pts, yaw, pitch, fov=26, zoom=zoom))
+
+# ---------------------------------------------------------------- pieces rapportees : apercu approche
+# Les objets vanilla et des mods du champ "attachments" des descripteurs sont rendus EN JEU depuis les registres (aucun
+# fichier de mod ni texture vanilla copie). Pour juger la composition sur les planches, on dessine ici des silhouettes
+# approchees (petits cubes de couleur unie) aux memes position, orientation et echelle.
+ATT_COL = {
+    "fer": ((52, 52, 60), False), "chaine": ((70, 70, 78), False), "cuivre": ((176, 104, 64), False),
+    "vert_de_gris": ((92, 160, 130), False), "flamme": ((255, 196, 96), True), "flamme_cuivre": ((190, 240, 140), True),
+    "flamme_ame": ((110, 230, 235), True), "bois": ((140, 100, 58), False), "bois_f": ((96, 66, 38), False),
+    "osier": ((196, 160, 96), False), "osier_f": ((150, 118, 64), False), "toile_jute": ((214, 196, 150), False),
+    "terre_cuite": ((176, 92, 58), False), "terre_cuite_f": ((130, 64, 40), False), "corde": ((190, 160, 110), False),
+    "rouge": ((190, 40, 40), False), "jaune": ((236, 196, 60), False), "vert": ((70, 150, 60), False),
+    "violet": ((150, 80, 200), True), "violet_c": ((210, 160, 255), True), "rose": ((236, 130, 190), False),
+    "mauve": ((170, 110, 220), False), "bleu": ((90, 120, 220), False), "feuille": ((70, 120, 40), False),
+    "baie": ((255, 170, 60), True), "chou": ((120, 180, 70), False), "carotte": ((236, 130, 40), False),
+    "pomme_de_terre": ((200, 160, 90), False), "oignon": ((200, 120, 80), False), "tomate": ((210, 50, 40), False),
+    "betterave": ((150, 30, 60), False), "paille": ((220, 190, 90), False), "livre_r": ((150, 40, 40), False),
+    "livre_b": ((50, 70, 140), False), "inconnu": ((255, 0, 255), False),
+}
+
+
+def _lantern_boxes(frame, glass):
+    out = [((5, 1, 5), (11, 2, 11), frame), ((5.4, 2, 5.4), (10.6, 8, 10.6), glass), ((6, 8, 6), (10, 10, 10), frame),
+           ((7.5, 10, 7.5), (8.5, 16, 8.5), frame)]
+    for x in (5, 10):
+        for z in (5, 10):
+            out.append(((x, 2, z), (x + 1, 8, z + 1), frame))
+    return out
+
+
+def att_boxes(item, state=None):
+    """Silhouette approchee (boites en pixels du bloc 0..16, couleur) d'un objet rapporte."""
+    n = (item or "").split(":")[-1]
+    veg = {"cabbage": "chou", "carrot": "carotte", "potato": "pomme_de_terre", "onion": "oignon", "tomato": "tomate",
+           "beetroot": "betterave"}
+    if n == "lantern":
+        return _lantern_boxes("fer", "flamme")
+    if n == "soul_lantern":
+        return _lantern_boxes("fer", "flamme_ame")
+    if n.endswith("copper_lantern"):
+        return _lantern_boxes("vert_de_gris" if "oxidized" in n or "weathered" in n else "cuivre", "flamme_cuivre")
+    if n.endswith("_crate") and n.split("_")[0] in veg:
+        return [((0, 0, 0), (16, 16, 16), "bois"), ((1.5, 16, 1.5), (14.5, 16.4, 14.5), veg[n.split("_")[0]])]
+    if n == "barrel":
+        return [((0, 0, 0), (16, 16, 16), "bois"), ((-0.2, 2.5, -0.2), (16.2, 3.5, 16.2), "fer"),
+                ((-0.2, 12.5, -0.2), (16.2, 13.5, 16.2), "fer"), ((1.5, 16, 1.5), (14.5, 16.3, 14.5), "bois_f")]
+    if n in ("wooden_basket", "bamboo_basket"):
+        return [((0, 0, 0), (16, 12, 16), "osier"), ((-0.3, 11, -0.3), (16.3, 12.5, 16.3), "osier_f"),
+                ((7.4, 12, 1), (8.6, 16, 15), "osier_f")]
+    if n in ("rice_bag", "rice_bale", "straw_bale", "hay_block"):
+        return [((0, 0, 0), (16, 16, 16), "toile_jute" if n == "rice_bag" else "paille")]
+    if n.endswith("amphora"):
+        return [((3, 0, 3), (13, 1, 13), "terre_cuite_f"), ((2, 1, 2), (14, 13, 14), "terre_cuite"),
+                ((5, 13, 5), (11, 15, 11), "terre_cuite"), ((4, 15, 4), (12, 16, 12), "terre_cuite_f"),
+                ((0, 6, 7), (2, 10, 9), "terre_cuite_f"), ((14, 6, 7), (16, 10, 9), "terre_cuite_f")]
+    if n == "decorated_pot":
+        return [((1, 0, 1), (15, 13, 15), "terre_cuite"), ((4, 13, 4), (12, 16, 12), "terre_cuite_f")]
+    if n.endswith("_bunting"):
+        col = {"red": "rouge", "yellow": "jaune", "green": "vert"}.get(n.split("_")[0], "rouge")
+        out = [((0, 11, 7.5), (16, 12, 8.5), "corde")]
+        for k in range(4):
+            x = 4 * k
+            out += [((x + 0.6, 8.5, 7.9), (x + 3.4, 11, 8.1), col), ((x + 1.4, 7, 7.9), (x + 2.6, 8.5, 8.1), col)]
+        return out
+    if n == "lantern_bunting":
+        return [((0, 11, 7.5), (16, 12, 8.5), "corde")] + _lantern_boxes("fer", "flamme")
+    if n in ("amethyst_cluster", "large_amethyst_bud"):
+        hgt = 7 if n == "amethyst_cluster" else 5
+        return [((3, 0, 7), (13, hgt, 9), "violet"), ((7, 0, 3), (9, hgt, 13), "violet"),
+                ((6.5, hgt, 7.4), (9.5, hgt + 1.5, 8.6), "violet_c")]
+    if n.startswith("potted_"):
+        col = {"allium": "mauve", "pink_tulip": "rose", "blue_orchid": "bleu", "red_tulip": "rouge",
+               "azure_bluet": "bleu", "oxeye_daisy": "jaune", "dandelion": "jaune", "fern": "feuille"}.get(n[7:], "rose")
+        return [((5, 0, 5), (11, 6, 11), "terre_cuite"), ((7.5, 6, 7.5), (8.5, 11, 8.5), "feuille"),
+                ((5.5, 9, 7.5), (10.5, 13, 8.5), col), ((7.5, 9, 5.5), (8.5, 13, 10.5), col)]
+    if n == "spore_blossom":
+        return [((1, 15, 1), (15, 16, 15), "rose"), ((3, 12, 7.5), (13, 15, 8.5), "rose"),
+                ((7.5, 12, 3), (8.5, 15, 13), "rose")]
+    if n in ("cave_vines", "cave_vines_plant"):
+        return [((3, 0, 7.6), (13, 16, 8.4), "feuille"), ((7.6, 0, 3), (8.4, 16, 13), "feuille"),
+                ((5, 3, 7), (7, 5, 9), "baie"), ((9, 9, 7), (11, 11, 9), "baie"), ((7, 13, 5), (9, 15, 7), "baie")]
+    if n == "cooking_pot":
+        return [((2, 0, 2), (14, 10, 14), "fer"), ((0, 6, 7), (2, 8, 9), "fer"), ((14, 6, 7), (16, 8, 9), "fer")]
+    if n == "cauldron":
+        return [((0, 0, 0), (16, 16, 16), "fer")]
+    if n == "lightning_rod":
+        return [((7, 0, 7), (9, 12, 9), "cuivre"), ((6, 12, 6), (10, 16, 10), "cuivre")]
+    if n == "book_pile":
+        return [((3, 0, 3), (13, 3, 13), "livre_r"), ((4, 3, 4), (12, 6, 12), "livre_b")]
+    if n in ("rope",):
+        return [((7, 0, 7), (9, 16, 9), "corde")]
+    if n == "tomatoes_on_rope":
+        return [((7.4, 0, 7.4), (8.6, 16, 8.6), "corde"), ((2, 2, 7.8), (14, 15, 8.2), "feuille"),
+                ((7.8, 2, 2), (8.2, 15, 14), "feuille"), ((4, 5, 7), (6, 7, 9), "tomate"), ((10, 9, 7), (12, 11, 9), "tomate")]
+    if n == "chest":
+        return [((1, 0, 1), (15, 14, 15), "bois"), ((7, 7, 0.6), (9, 11, 1), "fer")]
+    return [((2, 0, 2), (14, 12, 14), "inconnu")]
+
+
+def att_rot(rot):
+    """Rotation d'une piece rapportee, comme le moteur (equipe B) : matrice Rz . Ry . Rx (le point tourne d'abord
+    autour de X, puis de Y, puis de Z), en degres dans le repere de construction."""
+    rx, ry, rz = rot
+    return _rz(rz) @ _ry(ry) @ _rx(rx)
+
+
+def att_point(a, q):
+    """Point q (pixels du bloc) d'un objet rapporte -> repere de construction."""
+    q = (np.asarray(q, float) - np.array([8.0, 0.0, 8.0])) / 16.0 * a["size"]
+    return np.asarray(a["pos"], float) + att_rot(a.get("rot", (0, 0, 0))) @ q
+
+
+def _box_quads(P, cell, glow):
+    """6 faces d'une boite (P = 8 coins, indices bits xyz) ; normales sortantes."""
+    u0, v0 = cell
+    uvs = [(u0 + 0.5, v0 + 0.5), (u0 + 3.5, v0 + 0.5), (u0 + 3.5, v0 + 3.5), (u0 + 0.5, v0 + 3.5)]
+    out = []
+    ctr = P.mean(0)
+    for ax in range(3):
+        for sd in (0, 1):
+            idx = [i for i in range(8) if (i >> ax) & 1 == sd]
+            o = [a for a in range(3) if a != ax]
+            # ordre cyclique autour de la face
+            cyc = [idx[k] for k in sorted(range(4), key=lambda k: math.atan2(
+                ((idx[k] >> o[1]) & 1) - 0.5, ((idx[k] >> o[0]) & 1) - 0.5))]
+            c = P[cyc]
+            n = np.cross(c[1] - c[0], c[3] - c[0])
+            if np.dot(n, c.mean(0) - ctr) < 0:
+                c = c[::-1]
+            out.append((c, uvs, glow, 0))
+    return out
+
+
+def standins(atts, S, tex):
+    """Quads approches des objets rapportes (repere final) et atlas etendu d'une bande de couleurs unies."""
+    tex = np.asarray(tex)
+    names = list(ATT_COL)
+    band = np.zeros((16, tex.shape[1], 4), np.uint8)
+    cells = {}
+    for k, nm in enumerate(names):
+        u0 = (k % (tex.shape[1] // 4)) * 4
+        v0 = (k // (tex.shape[1] // 4)) * 4
+        band[v0:v0 + 4, u0:u0 + 4, :3] = ATT_COL[nm][0]
+        band[v0:v0 + 4, u0:u0 + 4, 3] = 255
+        cells[nm] = (u0, tex.shape[0] + v0)
+    ext = np.concatenate([tex, band], 0)
+    quads_ = []
+    for a in atts or ():
+        if not a.get("item"):
+            continue
+        for lo, hi, col in att_boxes(a["item"], a.get("state")):
+            P = np.array([att_point(a, [(lo, hi)[(i >> k) & 1][k] for k in range(3)]) for i in range(8)]) * S
+            quads_ += _box_quads(P, cells[col], ATT_COL[col][1])
+        if a.get("hang") and a.get("hook") is not None:
+            top = att_point(a, (8, 16, 8))
+            hk = np.asarray(a["hook"], float)
+            w = 0.012
+            P = np.array([[(top, hk)[(i >> 1) & 1][0] + (w if i & 1 else -w), (top, hk)[(i >> 1) & 1][1],
+                           (top, hk)[(i >> 1) & 1][2] + (w if i & 4 else -w)] for i in range(8)]) * S
+            quads_ += _box_quads(P, cells["chaine"], False)
+    return quads_, ext
+
+
+def _inv(frame, p):
+    if frame is None:
+        return p
+    p = _inv(frame.parent, p)
+    return frame.R.T @ (p - frame.pivot) + frame.pivot
+
+
+def _inside(m, p, skip=()):
+    for b in m.boxes:
+        if not b.cover or b.name.startswith(skip):
+            continue
+        q = _inv(b.frame, p)
+        if np.all(q > b.lo + 1e-4) and np.all(q < b.hi - 1e-4):
+            return b.name
+    return None
+
+
+def attachment_check(m, atts, sink=0.035, margin=0.02):
+    """Controle des objets rapportes contre les cubes du modele (repere de construction) : un objet pose ne doit
+    rien traverser (points interieurs de sa silhouette, a margin pres) et doit reposer sur un cube (points de sa
+    base, sink plus bas) ; une lanterne pendue ne doit rien traverser. Renvoie la liste des problemes."""
+    probs = []
+    for a in atts:
+        if not a.get("item"):
+            continue
+        boxes = att_boxes(a["item"], a.get("state"))
+        pts = []
+        for lo, hi, _c in boxes:
+            lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+            for i in np.linspace(0.15, 0.85, 4):
+                for j in np.linspace(0.15, 0.85, 4):
+                    for k in np.linspace(0.15, 0.85, 4):
+                        pts.append(lo + (hi - lo) * np.array([i, j, k]))
+        hits = set()
+        for q in pts:
+            p = att_point(a, q)
+            nm = _inside(m, p)
+            if nm:
+                hits.add(nm)
+        if hits:
+            probs.append("%s (%s) traverse %s" % (a["bone"], a["item"], ", ".join(sorted(hits)[:4])))
+        if a.get("hang") or a.get("support") is False:
+            continue
+        y0 = min(lo[1] for lo, hi, _c in boxes)
+        base = [b for b in boxes if b[0][1] <= y0 + 1e-6]
+        ok = 0
+        tot = 0
+        for lo, hi, _c in base:
+            for i in np.linspace(0.2, 0.8, 3):
+                for k in np.linspace(0.2, 0.8, 3):
+                    q = (lo[0] + (hi[0] - lo[0]) * i, y0, lo[2] + (hi[2] - lo[2]) * k)
+                    p = att_point(a, q) - att_rot(a.get("rot", (0, 0, 0))) @ np.array([0, sink, 0])
+                    tot += 1
+                    ok += _inside(m, p) is not None
+        if ok < max(2, tot // 3):
+            probs.append("%s (%s) flotte (%d/%d points de la base portes)" % (a["bone"], a["item"], ok, tot))
+    return probs
+
 
 
 # ---------------------------------------------------------------- audit
