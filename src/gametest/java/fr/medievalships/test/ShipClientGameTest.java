@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "vehicules");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -276,6 +276,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the functional war tents (1.41.0)
 			TentesGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
+		if (ONLY.equals("vehicules")) {
+			// the vehicles' pilot camera and sound engine alone (1.42.0): -PgametestOnly=vehicules
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			VehicleCameraGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
 		if (ONLY.equals("perf")) {
@@ -511,6 +522,9 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the functional war tents (1.41.0): placed, walked into, seats, beds and healing, arsenal items, faction textures, commands
 			TentesGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the vehicles' pilot camera and sound engine (1.42.0): entry, framing, orbit, wheel, short click, F5, exit, passenger,
+			// removal; one controller and one instance per loop, out of range, removed
+			VehicleCameraGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}
