@@ -23,6 +23,26 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: TEMP signatures de l'API (1.42.0, a retirer)
+        if: always()
+        shell: bash
+        run: |
+          JARS=$(find ~/.gradle .gradle -name "*.jar" 2>/dev/null | grep -v -- "-sources" | grep -Ei "minecraft-(common|clientOnly|merged|client)|fabric-client-gametest|fabric-key-binding|fabric-lifecycle|fabric-api-base|fabric-rendering-v1" | tr '\n' ':')
+          echo "$JARS" | tr ':' '\n' | head -40
+          full() { echo "=== $1"; javap -p -cp "$JARS" "$1" 2>&1 | grep -v 'lambda\$' ; }
+          part() { echo "=== $1 (filtre $2)"; javap -p -cp "$JARS" "$1" 2>&1 | grep -Ei "$2" | grep -v 'lambda\$' ; }
+          for c in net.minecraft.client.render.Camera net.minecraft.client.Mouse net.minecraft.client.input.MouseInput net.minecraft.client.gui.Click net.minecraft.client.input.Scroller net.minecraft.client.option.KeyBinding net.minecraft.client.option.Perspective net.minecraft.client.util.Window net.minecraft.client.sound.SoundInstance net.minecraft.client.sound.AbstractSoundInstance net.minecraft.client.sound.MovingSoundInstance net.minecraft.client.sound.TickableSoundInstance net.minecraft.client.sound.PositionedSoundInstance net.minecraft.client.sound.SoundManager 'net.minecraft.client.sound.SoundInstance$AttenuationType' net.minecraft.world.RaycastContext 'net.minecraft.world.RaycastContext$ShapeType' 'net.minecraft.world.RaycastContext$FluidHandling' net.minecraft.sound.BlockSoundGroup net.minecraft.sound.SoundEvent net.minecraft.client.render.RenderTickCounter net.minecraft.client.input.Input net.fabricmc.fabric.api.client.gametest.v1.TestInput net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper net.minecraft.client.util.InputUtil 'net.minecraft.client.util.InputUtil$Key' 'net.minecraft.client.util.InputUtil$Type'; do full "$c"; done
+          part net.minecraft.client.MinecraftClient "handleInputEvents|doAttack|doItemUse|getSoundManager| options|mouse;|getWindow|getCameraEntity|getRenderTickCounter|isPaused|currentScreen|gameRenderer|handleBlockBreaking|world;|player;|inGameHud"
+          part net.minecraft.client.option.GameOptions "erspective|getFov|fov|attackKey|useKey|pickItemKey|togglePerspectiveKey|getSoundVolume|mouseSensitivity|getMouseSensitivity|invertMouse"
+          part net.minecraft.entity.Entity "changeLookDirection|getCameraPosVec|getEyePos|getLerpedPos|isRemoved|getEntityWorld|getVehicle|hasVehicle|getRootVehicle|getYaw|getPitch|lastYaw|lastPitch|getRotationVec|isAlive|getBlockPos|getSteppingPos|getLandingPos|getStandingEyeHeight|getEyeY|lastRenderX|prevX|lastX"
+          part net.minecraft.world.World "isRaining|isThundering|getRainGradient|getThunderGradient|getTime|getRegistryKey|hasRain|isSkyVisible"
+          part net.minecraft.world.BlockView "raycast"
+          part 'net.minecraft.block.AbstractBlock$AbstractBlockState' "getSoundGroup|isAir|isOpaque|blocksMovement"
+          part net.minecraft.client.render.GameRenderer "getCamera|getFov|renderWorld|updateCrosshairTarget|tick\(|render\("
+          part net.minecraft.client.network.ClientPlayerEntity "input|changeLookDirection|tickRiding|isRiding|getPlayerInput"
+          part net.minecraft.entity.player.PlayerInventory "elected|scroll|setSelectedSlot"
+          part net.minecraft.client.world.ClientWorld "playSound|getEntityById|getTime"
+          part net.minecraft.client.render.WorldRenderer "render\("
       - name: Read version
         run: echo "MOD_VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> "$GITHUB_ENV"
       - name: Upload jar
