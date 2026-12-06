@@ -304,7 +304,7 @@ def build():
     # baies lumineuses (lianes vanilla) pendues sous l'auvent avant
     ytop = cb.roof_y(S, 0.6, True)
     for side in (1, -1):
-        B["atts"].append(cb.attachment("caisse", "minecraft:cave_vines_plant", (side * 0.6, ytop - 0.2, 1.7), 0.4,
+        B["atts"].append(cb.attachment("caisse", "minecraft:cave_vines", (side * 0.6, ytop - 0.2, 1.7), 0.4,
                                        state={"berries": "true"}))
     for side in (1, -1):
         X["particles"].append({"pos": [side * (S["XR"] + 0.2), S["YR"] - 0.3, -0.4], "kind": "lucioles", "rate": 2})

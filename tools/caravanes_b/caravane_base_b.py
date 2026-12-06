@@ -43,26 +43,51 @@ LANTERN_FLAME = 4.5 / 16    # centre de la flamme
 LANTERN_BOTTOM = 1.0 / 16   # dessous du corps
 
 
+def att_rot(rot):
+    """Matrice (repere du vehicule) de la rotation rot d'une piece, donnee en degres du .bbmodel (Z, puis Y, puis X)."""
+    rx, ry, rz = rot
+    return cl._rz(-rz) @ cl._ry(ry) @ cl._rx(-rx)
+
+
 def attachment(bone, item, c, scale=1.0, fallback=None, block=True, rot=(0.0, 0.0, 0.0), light=None, hang=False,
-               state=None):
-    """Entree du champ attachments : objet item (repli fallback) dont le centre du bloc est au point c (repere du
-    vehicule, en blocs), attache a l'os bone."""
+               state=None, hook=None):
+    """Entree du champ attachments (convention de docs/CARAVANES.md) pour un objet item (repli fallback) dont le
+    centre de l'espace du bloc est au point c (repere du vehicule, en blocs), attache a l'os bone. pos (px du
+    .bbmodel) : centre de la base du bloc (block), centre de l'objet (sinon), ou crochet hook d'une piece suspendue
+    (hang), avec chain = longueur (px) entre le crochet et le haut du bloc."""
+    c = np.array(c, float)
+    chain = None
+    if hang and hook is not None:
+        p = np.array(hook, float)
+        chain = max(0.0, (p[1] - (c[1] + 0.5 * scale)) * 16)
+    elif block:
+        p = c + att_rot(rot) @ np.array([0.0, -0.5 * scale, 0.0])
+    else:
+        p = c
     d = {"bone": bone, "item": item, "fallback": fallback, "block": bool(block),
-         "pos": [round(-float(c[0]) * 16, 3), round(float(c[1]) * 16, 3), round(-float(c[2]) * 16, 3)],
+         "pos": [round(-float(p[0]) * 16, 3), round(float(p[1]) * 16, 3), round(-float(p[2]) * 16, 3)],
          "rot": [round(float(r), 3) for r in rot], "scale": round(float(scale), 4)}
     if light:
         d["light"] = light
     if hang:
         d["hang"] = True
+        if chain is not None:
+            d["chain"] = round(chain, 3)
     if state:
         d["state"] = dict(state)
     return d
 
 
 def att_world(a):
-    """Centre (repere du vehicule, blocs) d'une piece rapportee."""
+    """Centre de l'espace du bloc (repere du vehicule, blocs) d'une piece rapportee (inverse de attachment)."""
     p = a["pos"]
-    return np.array([-p[0] / 16.0, p[1] / 16.0, -p[2] / 16.0])
+    q = np.array([-p[0] / 16.0, p[1] / 16.0, -p[2] / 16.0])
+    s = a.get("scale", 1.0)
+    if a.get("hang") and "chain" in a:
+        return q - np.array([0.0, a["chain"] / 16.0 + 0.5 * s, 0.0])
+    if a.get("block", True):
+        return q + att_rot(a.get("rot", (0.0, 0.0, 0.0))) @ np.array([0.0, 0.5 * s, 0.0])
+    return q
 
 
 def spec(**kw):
@@ -1124,7 +1149,8 @@ def _att_lantern(m, cs, k, hook, chain, scale, la, atts, lights):
     c = (x, top - (LANTERN_TOP - 0.5) * scale, z)
     item = la.get("items", {}).get(k, la["item"])
     atts.append(attachment("lanterne_%d" % k, item, c, scale, la.get("fallback"), light=la.get("light", "chaude"),
-                           hang=True, state={"hanging": "true"}, rot=(0.0, la.get("yaw", {}).get(k, 0.0), 0.0)))
+                           hang=True, state={"hanging": "true"}, rot=(0.0, la.get("yaw", {}).get(k, 0.0), 0.0),
+                           hook=hook))
     lights.append((x, c[1] - (0.5 - LANTERN_FLAME) * scale, z))
 
 
