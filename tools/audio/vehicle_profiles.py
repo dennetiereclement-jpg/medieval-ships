@@ -161,7 +161,7 @@ def navire_petit():
     return ship(32, ls, "wood_light", minimum=0.08)
 
 
-def sail_rig_layers(pitch, wind, flutter, creak_vol, rope_vol, pulley_vol, flap_strong_vol, flap_light_vol, spread):
+def sail_rig_layers(pitch, wind, flutter, rope_vol, pulley_vol, flap_strong_vol, flap_light_vol, spread):
     sx, sy, sz = spread
     return [
         loop("vent", S("air.rigging_wind_loop"), "mast",
@@ -191,7 +191,7 @@ def sail_rig_layers(pitch, wind, flutter, creak_vol, rope_vol, pulley_vol, flap_
 
 def navire_moyen():
     ls = water_layers(1.0, 0.45, 0.5, 0.4, 0.35)
-    ls += sail_rig_layers(1.0, 0.3, 0.22, 0.5, 0.4, 0.35, 0.4, 0.3, [2.0, 3.0, 4.0])
+    ls += sail_rig_layers(1.0, 0.3, 0.22, 0.4, 0.35, 0.4, 0.3, [2.0, 3.0, 4.0])
     ls += [
         rnd("bois", S("wood.creak_large"), "hull", [80, 240],
             curves(0.5, 0.15, turn=[[0, 1], [1, 1.2]]), curves(1.0, 0.1),
@@ -215,7 +215,7 @@ def navire_moyen():
 
 def navire_grand():
     ls = water_layers(0.85, 0.5, 0.55, 0.5, 0.4, bow_wake=0.35)
-    ls += sail_rig_layers(0.88, 0.35, 0.25, 0.45, 0.45, 0.35, 0.5, 0.3, [3.0, 4.0, 6.0])
+    ls += sail_rig_layers(0.88, 0.35, 0.25, 0.45, 0.35, 0.5, 0.3, [3.0, 4.0, 6.0])
     ls += [
         loop("structure", S("wood.strain_loop"), "hull",
              curves(0.5, speed=[[0, 0.6], [1, 1]], turn=[[0, 0.15], [0.2, 0.4], [1, 1]], rough=[[0, 1], [1, 1.6]]),
