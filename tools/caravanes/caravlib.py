@@ -1881,25 +1881,36 @@ def octo(m, bone, name, a, b, r, side, ends, inset=1.0 / 32, extra_rot=0.0):
 
 
 def chest(m, bone, name, c, size, yaw=0.0, mat="chest", band="trim", lock=True, lid=True):
-    """Coffre pose (c = centre du dessous) : caisse, couvercle bombe, deux bandes de ferrure, serrure ; yaw en
-    degres autour de y (0 : face avant vers +z)."""
+    """Coffre pose (c = centre du dessous) : caisse, couvercle debordant, dessus bombe, deux bandes de ferrure,
+    serrure ; yaw en degres autour de y (0 : face avant vers +z). Ecarts entre faces paralleles >= 0.02 (audit).
+    Renvoie le repere ; chest_tops(size) donne les hauteurs du couvercle et du bombe."""
     c = np.asarray(c, float)
     sx, sy, sz = size
     R = _ry(yaw)
     fr = Frame(c, R)
     hb = sy * (0.72 if lid else 1.0)
     m.fbox(bone, name, fr, c + np.array([0, hb / 2, 0]), (sx, hb, sz), {"all": mat, "+y": mat})
+    top = hb
     if lid:
-        m.fbox(bone, name + "_couvercle", fr, c + np.array([0, hb + (sy - hb) * 0.4, 0]),
-               (sx + 0.02, (sy - hb) * 0.8, sz + 0.02), mat)
-        m.fbox(bone, name + "_bombe", fr, c + np.array([0, sy - (sy - hb) * 0.1, 0]),
-               (sx - 0.04, (sy - hb) * 0.36, sz - 0.08), mat)
+        lt, bt = chest_tops(size)
+        m.fbox(bone, name + "_couvercle", fr, c + np.array([0, (hb + lt) / 2, 0]), (sx + 0.04, lt - hb, sz + 0.04), mat)
+        hbb = 0.36 * (sy - hb)
+        m.fbox(bone, name + "_bombe", fr, c + np.array([0, bt - hbb / 2, 0]), (sx - 0.04, hbb, sz - 0.08), mat)
+        top = bt
     for k, fx in enumerate((-0.3, 0.3)):
-        m.fbox(bone, "%s_bande%d" % (name, k), fr, c + np.array([fx * sx, sy / 2 - 0.004, 0]),
-               (0.05, sy + 0.04, sz + 0.05), band)
+        y0, y1 = 0.04, top + 0.025
+        m.fbox(bone, "%s_bande%d" % (name, k), fr, c + np.array([fx * sx, (y0 + y1) / 2, 0]),
+               (0.05, y1 - y0, sz + 0.09), band)
     if lock:
-        m.fbox(bone, name + "_serrure", fr, c + np.array([0, hb, sz / 2 + 0.03]), (0.08, 0.1, 0.04), band)
+        m.fbox(bone, name + "_serrure", fr, c + np.array([0, hb, sz / 2 + 0.0125]), (0.08, 0.1, 0.065), band)
     return fr
+
+
+def chest_tops(size):
+    """(dessus du couvercle, dessus du bombe) d'un coffre de taille size, relatifs au dessous."""
+    sx, sy, sz = size
+    hb = 0.72 * sy
+    return hb + 0.8 * (sy - hb), sy + 0.08 * (sy - hb)
 
 
 def roll(m, bone, name, a, b, r, mat="roll", ends="roll_end", straps=(0.25, 0.75), strap="leather"):
@@ -2197,3 +2208,75 @@ def hole_report(m, model=None):
                 near.add(f["el"])
         print("  trou %s aire=%.4f (%.2f, %.2f): %s" % (view, area, u, vv, sorted(near)[:14]))
     return spots
+
+
+# ---------------------------------------------------------------- icone d'objet et planche de comparaison
+def icon_png(model, tex, path, yaw=56.0, pitch=22.0, S=32, zoom=0.74):
+    """Icone d'objet S x S (rendu 3/4 avant sur-echantillonne x4, fond transparent, contraste releve, lisere
+    sombre)."""
+    k = 4
+    key = (255, 0, 255)
+    fs = DA.faces_of(model)
+    pts = np.vstack([f["corners"] for f in fs])
+    im = np.asarray(DL.render(quads(model, fs), np.asarray(tex).astype(float), S * k, S * k, bg=key,
+                              **cam(pts, yaw, pitch, fov=24, zoom=zoom))).astype(int)
+    out = np.zeros((S, S, 4), np.uint8)
+    for j in range(S):
+        for i in range(S):
+            blk = im[j * k:j * k + k, i * k:i * k + k].reshape(-1, 3)
+            cov = ~np.all(blk == key, axis=1)
+            if cov.sum() >= k * k * 0.4:
+                c = blk[cov].mean(0)
+                out[j, i, :3] = np.clip((c - 70) * 1.15 + 78, 0, 255).astype(np.uint8)
+                out[j, i, 3] = 255
+    a = out[..., 3] > 0
+    edge = np.zeros_like(a)
+    edge[1:, :] |= a[:-1, :]
+    edge[:-1, :] |= a[1:, :]
+    edge[:, 1:] |= a[:, :-1]
+    edge[:, :-1] |= a[:, 1:]
+    out[edge & ~a] = (30, 22, 14, 255)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    Image.fromarray(out, "RGBA").save(path)
+    return out
+
+
+def compare_sheet(path=None):
+    """Planche « reference vs rendu » des cinq caravanes (lit out142/caravane_<id>_rendu.png, ecrits par finish)."""
+    rows = []
+    H = 410
+    for i, tid in enumerate(IDS):
+        ref = Image.open(os.path.join(REF, "ref_%d_%s.png" % (i + 1, tid))).convert("RGB")
+        ref = ref.resize((int(ref.width * H / ref.height), H))
+        ren = Image.open(os.path.join(OUT, "caravane_%s_rendu.png" % tid)).convert("RGB")
+        ren = ren.resize((int(ren.width * H / ren.height), H))
+        row = Image.new("RGB", (ref.width + ren.width + 30, H + 34), (24, 26, 30))
+        row.paste(ref, (0, 34))
+        row.paste(ren, (ref.width + 30, 34))
+        label(row, "%d. %s : reference" % (i + 1, tid), (8, 6))
+        label(row, "rendu du modele (meme angle, sans cheval)", (ref.width + 38, 6))
+        rows.append(row)
+    W = max(r.width for r in rows)
+    sheet = Image.new("RGB", (W, sum(r.height for r in rows)), (24, 26, 30))
+    y = 0
+    for r in rows:
+        sheet.paste(r, (0, y))
+        y += r.height
+    p = path or os.path.join(OUT, "caravanes_reference_vs_rendu.png")
+    sheet.save(p)
+    print("planche:", p)
+    return p
+
+
+if __name__ == "__main__":
+    import importlib
+    which = sys.argv[1:] or ["all"]
+    ids = IDS if "all" in which else [w for w in which if w in IDS]
+    total = 0
+    for tid in ids:
+        mod = importlib.import_module("generate_caravane_%s" % tid)
+        model, rep = mod.main()
+        total += rep["defects"]
+    if "all" in which:
+        compare_sheet()
+    print("DEFAUTS TOTAL = %d" % total)

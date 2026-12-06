@@ -140,20 +140,23 @@ def chassis(m, cs):
     for s in (1, -1):
         m.box(cs, "longeron_%d" % (s > 0), s * 0.58 - 0.07, Y_SILL0, Z_REAR - 0.06, s * 0.58 + 0.07, Y_SLAB0 + 0.02,
               Z_PORCH - 0.06, {"all": "dbeam_h", "+z": "end", "-z": "end"})
+        # butee des brancards sous le bout du longeron (ferme le coin entre limon et longeron)
+        m.box(cs, "butee_brancard_%d" % (s > 0), s * 0.58 - 0.045, 0.76, 1.90, s * 0.58 + 0.045, 0.88, Z_PORCH - 0.08,
+              {"all": "dbeam_v", "-y": "end"})
     for k, z in enumerate((-1.9, -1.0, -0.2, 0.55, 1.35, 2.05)):
         m.box(cs, "traverse_%d" % k, -0.92, Y_SILL0 + 0.03, z - 0.06, 0.92, Y_SLAB0, z + 0.06,
               {"all": "dbeam_h", "+x": "end", "-x": "end"})
     m.box(cs, "plancher", -HW, Y_SLAB0, Z_REAR - 0.05, HW, Y_FLOOR, Z_PORCH, "dplanks")
     # lisoir de caisse au-dessus du plateau tournant
-    m.box(cs, "lisoir_caisse", -0.7, 0.77, ZF - 0.1, 0.7, Y_SILL0 + 0.02, ZF + 0.1, {"all": "dbeam_h", "+x": "end", "-x": "end"})
+    m.box(cs, "lisoir_caisse", -0.7, 0.77, ZF - 0.1, 0.7, Y_SILL0 + 0.05, ZF + 0.1, {"all": "dbeam_h", "+x": "end", "-x": "end"})
     # bordure du plancher (ceinture basse) : x de HW - 0.04 a HW + 0.02
     for s in (1, -1):
         xa, xb = (HW - 0.04, HW + 0.02) if s > 0 else (-HW - 0.02, -HW + 0.04)
         m.box(cs, "ceinture_%d" % (s > 0), xa, Y_SLAB0 - 0.04, Z_REAR - 0.075, xb, Y_FLOOR + 0.04, Z_PORCH + 0.03,
               {"all": "beam_h", "+z": "end", "-z": "end"})
-    m.box(cs, "ceinture_av", -HW - 0.08, Y_SLAB0 - 0.06, Z_PORCH - 0.02, HW + 0.08, Y_FLOOR + 0.02, Z_PORCH + 0.05,
+    m.box(cs, "ceinture_av", -HW - 0.115, Y_SLAB0 - 0.06, Z_PORCH - 0.02, HW + 0.115, Y_FLOOR + 0.02, Z_PORCH + 0.05,
           {"all": "beam_h", "+x": "end", "-x": "end"})
-    m.box(cs, "ceinture_ar", -HW - 0.08, Y_SLAB0 - 0.06, Z_REAR - 0.10, HW + 0.08, Y_FLOOR + 0.02, Z_REAR - 0.03,
+    m.box(cs, "ceinture_ar", -HW - 0.115, Y_SLAB0 - 0.06, Z_REAR - 0.10, HW + 0.115, Y_FLOOR + 0.02, Z_REAR - 0.03,
           {"all": "beam_h", "+x": "end", "-x": "end"})
 
 
@@ -335,8 +338,9 @@ def roof(m, cs, opts):
     for s, sd in ((1, "g"), (-1, "d")):
         x = s * XH
         if metal:
-            for k, (za, zb) in enumerate(((Z_ROOF0 + 0.22, -0.2), (-0.2, Z_ROOF1 - 0.22))):
-                m.box(cs, "larmier_%s%d" % (sd, k), x - 0.02, ROOF_EY - 0.12, za + 0.02 * k, x + 0.02, ROOF_EY + 0.01,
+            for k, (za, zb) in enumerate(((Z_ROOF0 + 0.16, -0.2), (-0.2, Z_ROOF1 - 0.22))):
+                xl = s * ROOF_EX                # larmier plaque contre le bord de la tole (pas de jour)
+                m.box(cs, "larmier_%s%d" % (sd, k), xl - 0.02, ROOF_EY - 0.12, za + 0.02 * k, xl + 0.02, ROOF_EY,
                       zb, {"all": "iron", ("+x" if s > 0 else "-x"): "hem_metal"})
         else:
             tb = m.bone("tissu_%s" % sd, cs, pivot=(x, ROOF_EY, 0.0))
@@ -372,10 +376,10 @@ def porch(m, cs, opts):
           {"all": "beam_h", "+x": "end", "-x": "end"})
     for s in (1, -1):
         x = s * 0.8825
-        m.box(cs, "pilier_porche_%d" % (s > 0), x - 0.0575, Y_FLOOR, Z_PORCH - 0.14, x + 0.0575, 1.58, Z_PORCH - 0.04,
+        m.box(cs, "pilier_porche_%d" % (s > 0), x - 0.0575, Y_FLOOR, Z_PORCH - 0.14, x + 0.0575, 1.54, Z_PORCH - 0.04,
               {"all": "beam_v", "+y": "end"})
-        m.box(cs, "pilier_pommeau_%d" % (s > 0), x - 0.095, 1.56, Z_PORCH - 0.16, x + 0.095, 1.66, Z_PORCH - 0.02, "trim")
-        m.box(cs, "pilier_boule_%d" % (s > 0), x - 0.035, 1.64, Z_PORCH - 0.125, x + 0.035, 1.72, Z_PORCH - 0.055, "trim")
+        m.box(cs, "pilier_pommeau_%d" % (s > 0), x - 0.095, 1.48, Z_PORCH - 0.16, x + 0.095, 1.58, Z_PORCH - 0.02, "trim")
+        m.box(cs, "pilier_boule_%d" % (s > 0), x - 0.035, 1.56, Z_PORCH - 0.125, x + 0.035, 1.64, Z_PORCH - 0.055, "trim")
         m.box(cs, "garde_corps_plein_%d" % (s > 0), s * 0.88 - 0.015, Y_FLOOR, Z_FRONT - 0.03, s * 0.88 + 0.015, 1.28,
               Z_PORCH - 0.10, {"all": "planks_v", "+y": "end"})
         m.box(cs, "garde_corps_%d" % (s > 0), s * 0.88 - 0.035, 1.24, Z_FRONT - 0.02, s * 0.88 + 0.035, 1.31,
@@ -440,10 +444,10 @@ def banners(m, cs, opts):
     ytop = ROOF_EY + 0.1
     L = opts.get("banner_len", 1.2)
     for s, sd in ((1, "g"), (-1, "d")):
-        x = s * (ROOF_EX + 0.08)
+        x = s * opts.get("banner_x", ROOF_EX + 0.08)
         b = m.bone("banniere_%s" % sd, cs, pivot=(x, ytop, (z0 + z1) / 2))
         m.plane_zy(b, "banniere_%s" % sd, z0, ytop - L, z1, ytop, x, "cut_banner", flip=(s < 0))
-        xr = s * 1.2325
+        xr = x - s * 0.0275
         m.box(cs, "hampe_%s" % sd, xr - 0.0475, ytop - 0.015, z0 - 0.06, xr + 0.0475, ytop + 0.035, z1 + 0.06, "trim")
         for e, zz in ((0, z0 - 0.07), (1, z1 + 0.07)):
             m.box(cs, "hampe_pommeau_%s%d" % (sd, e), xr - 0.065, ytop - 0.04, zz - 0.03, xr + 0.065, ytop + 0.06, zz + 0.03, "trim")
@@ -468,7 +472,7 @@ def side_steps(m, cs, opts):
     zs = (-0.44, 0.09)
     treads = ((1.12, 1.30, 0.8), (1.22, 1.45, 0.53), (1.39, 1.63, 0.26))
     for k, (xa, xb, y) in enumerate(treads):
-        m.box(cs, "marche_%d" % k, xa, y - 0.06, zs[0], xb, y, zs[1], {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
+        m.box(cs, "marche_%d" % k, xa, y - 0.06, zs[0] - 0.05, xb, y, zs[1], {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
     for e, z in enumerate(zs):
         m.seg(cs, "limon_marche_%d" % e, (1.0, Y_FLOOR - 0.05, z), (1.66, 0.09, z), 0.05, 0.15, "beam", up=(0, 0, 1))
     m.box(cs, "marche_fer", 0.98, 0.86, zs[0] + 0.05, 1.06, 1.0, 0.04, "iron")
@@ -488,12 +492,12 @@ def belly(m, cs, opts):
     """Coffres de caisse sous le plancher entre les roues, des deux cotes."""
     for s, sd in ((1, "g"), (-1, "d")):
         xa, xb = (0.6, HW + 0.04) if s > 0 else (-HW - 0.04, -0.6)
-        m.box(cs, "coffre_caisse_%s" % sd, xa, 0.6, -0.58, xb, 0.95, 0.24,
+        m.box(cs, "coffre_caisse_%s" % sd, xa, 0.5, -0.58, xb, 0.95, 0.24,
               {"all": "chest", ("+x" if s > 0 else "-x"): "chest"})
         xo = s * (HW + 0.04)
         xa2, xb2 = (xo, xo + 0.06) if s > 0 else (xo - 0.06, xo)
         for k, z in enumerate((-0.53, 0.18)):
-            m.box(cs, "coffre_caisse_coin_%s%d" % (sd, k), xa2, 0.62, z - 0.04, xb2, 0.925, z + 0.04, "trim")
+            m.box(cs, "coffre_caisse_coin_%s%d" % (sd, k), xa2, 0.52, z - 0.04, xb2, 0.925, z + 0.04, "trim")
         m.box(cs, "coffre_caisse_serrure_%s" % sd, xa2, 0.72, -0.2, xb2, 0.82, -0.11, "trim")
 
 
