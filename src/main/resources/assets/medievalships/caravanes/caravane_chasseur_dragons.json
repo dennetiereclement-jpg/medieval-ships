@@ -40,28 +40,28 @@
     [-1.5, 2.099, -2.8],
     [0.92, 2.598, 1.7],
     [-0.92, 2.598, 1.7],
-    [0.0, 2.77, -2.92]
+    [0.04, 2.77, -2.92]
   ],
   "particles": [
     {"pos": [0.0, 3.92, 2.12], "kind": "braises", "rate": 1},
-    {"pos": [0.0, 2.82, -2.92], "kind": "braises", "rate": 3}
+    {"pos": [0.04, 2.82, -2.92], "kind": "braises", "rate": 3}
   ],
   "sound_profile": "caravane_dragon",
   "theme": "chasseur_dragons",
   "attachments": [
-    {"bone": "bagage_0", "item": "farmersdelight:cooking_pot", "fallback": "minecraft:cauldron", "block": true, "pos": [-2.24, 66.256, 34.944], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
-    {"bone": "bagage_2", "item": "minecraft:dragon_head", "fallback": "minecraft:skeleton_skull", "block": true, "pos": [-6.785, 63.817, 5.92], "rot": [0.0, 270.0, 8.753], "scale": 0.4},
-    {"bone": "bagage_3", "item": "farmersdelight:straw_bale", "fallback": "minecraft:hay_block", "block": true, "pos": [6.736, 63.5, 5.92], "rot": [0.0, 0.0, -8.753], "scale": 0.36},
-    {"bone": "bagage_4", "item": "minecraft:bone_block", "fallback": null, "block": true, "pos": [-0.0, 63.216, -2.08], "rot": [0.0, 0.0, 0.0], "scale": 0.26},
-    {"bone": "lanterne_0", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-24.0, 36.74, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_1", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [24.0, 36.74, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_2", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-24.0, 36.74, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_3", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [24.0, 36.74, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_4", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-14.72, 44.19, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "chaude", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_5", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [14.72, 44.19, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "chaude", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "caisse", "item": "farmersdelight:rope", "fallback": "minecraft:iron_chain", "block": true, "pos": [-18.8, 43.2, 30.8], "rot": [0.0, 0.0, 0.0], "scale": 0.25},
-    {"bone": "caisse", "item": "minecraft:iron_chain", "fallback": null, "block": true, "pos": [18.8, 43.2, 30.8], "rot": [0.0, 0.0, 0.0], "scale": 0.25},
-    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [-16.32, 35.616, -36.08], "rot": [0.0, 180.0, 0.0], "scale": 0.34},
-    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [16.32, 35.616, -36.08], "rot": [0.0, 180.0, 0.0], "scale": 0.34}
+    {"bone": "bagage_0", "item": "farmersdelight:cooking_pot", "fallback": "minecraft:cauldron", "block": true, "pos": [-2.24, 63.056, 34.944], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
+    {"bone": "bagage_2", "item": "minecraft:dragon_head", "fallback": "minecraft:skeleton_skull", "block": true, "pos": [-6.298, 60.654, 5.92], "rot": [0.0, 270.0, 8.753], "scale": 0.4},
+    {"bone": "bagage_3", "item": "farmersdelight:straw_bale", "fallback": "minecraft:hay_block", "block": true, "pos": [6.298, 60.654, 5.92], "rot": [0.0, 0.0, -8.753], "scale": 0.36},
+    {"bone": "bagage_4", "item": "minecraft:bone_block", "fallback": null, "block": true, "pos": [-0.0, 61.136, -3.04], "rot": [0.0, 0.0, 0.0], "scale": 0.26},
+    {"bone": "lanterne_0", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-24.0, 44.8, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_1", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [24.0, 44.8, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_2", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-24.0, 44.8, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_3", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [24.0, 44.8, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_4", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "chaude", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "lanterne_5", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "chaude", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "caisse", "item": "farmersdelight:rope", "fallback": "minecraft:iron_chain", "block": true, "pos": [-18.8, 41.2, 30.8], "rot": [0.0, 0.0, 0.0], "scale": 0.25},
+    {"bone": "caisse", "item": "minecraft:iron_chain", "fallback": null, "block": true, "pos": [18.8, 41.2, 30.8], "rot": [0.0, 0.0, 0.0], "scale": 0.25},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [-16.32, 32.896, -36.08], "rot": [0.0, 180.0, 0.0], "scale": 0.34},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [16.32, 32.896, -36.08], "rot": [0.0, 180.0, 0.0], "scale": 0.34}
   ]
 }

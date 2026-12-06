@@ -309,6 +309,7 @@ EXTRA = {
     "horn_s": (8, 8, cl.p_metal_s("horn", "horn_l", "horn_d")),
     "orbite": (8, 8, cl.p_flat("emb_d", "emb", "emb_d")),
     "glow_braise": (16, 16, p_glow_braise), "cut_flamme": (8, 16, p_cut_flamme),
+    "hampe": (16, 8, cl.p_flat("crate_l", "wood_h", "crate")),
 }
 
 
@@ -324,7 +325,7 @@ def corne(m, bone, name, base, direction, L, w0, segs=4, curl=(0.0, -0.25, 0.0),
     for i in range(segs):
         w = w0 * (1.0 - taper * i)
         q = p + d * (L / segs)
-        cl.rod(m, bone, "%s_%d" % (name, i), p - d * (0.035 if i else 0.0), q, w=w, mat=mats[i], end=mats[i])
+        cl.rod(m, bone, "%s_%d" % (name, i), p - d * (max(0.065, 0.9 * w) if i else 0.0), q, w=w, mat=mats[i], end=mats[i])
         p = q
         d = d + cu
         d /= np.linalg.norm(d)
@@ -360,7 +361,7 @@ def dragon_skull(m, S, cs, X):
     # boite cranienne, dome, crete
     m.box(cs, "crane", -0.25, y0, 1.32, 0.25, y0 + 0.4, 1.8, "os")
     m.box(cs, "crane_dome", -0.19, y0 + 0.37, 1.37, 0.19, y0 + 0.47, 1.74, "os")
-    for i, z in enumerate((1.42, 1.55, 1.68)):
+    for i, z in enumerate((1.46, 1.64)):
         dk.shard(m, cs, "crane_crete_%d" % i, (0.0, y0 + 0.45, z), 0.13 - 0.02 * i, 0.05, ax=-35.0, mat="bone_s",
                  sink=0.04)
     # arcades, orbites aux braises, pommettes
@@ -382,7 +383,7 @@ def dragon_skull(m, S, cs, X):
         m.box(cs, "crane_naseau_%s" % cb.sn(side), n0, y0 + 0.15, 2.28, n1, y0 + 0.21, 2.325, "orbite")
     # crocs du haut (le plus long a l'avant)
     for side in (1, -1):
-        for i, (z, L) in enumerate(((1.9, 0.07), (2.03, 0.08), (2.24, 0.15))):
+        for i, (z, L) in enumerate(((1.95, 0.08), (2.24, 0.15))):
             t0, t1 = cb.xs(side, 0.095, 0.135)
             m.box(cs, "crane_croc_%s_%d" % (cb.sn(side), i), t0, y0 + 0.11 - L, z - 0.02, t1, y0 + 0.11, z + 0.02,
                   "bone_s")
@@ -391,9 +392,9 @@ def dragon_skull(m, S, cs, X):
     for side in (1, -1):
         r0, r1 = cb.xs(side, 0.095, 0.165)
         m.box(cs, "crane_machoire_%s" % cb.sn(side), r0, y0 - 0.02, 1.5, r1, y0 + 0.07, 2.2, "os", frame=fr)
-        for i, z in enumerate((1.86, 2.0, 2.12)):
+        for i, z in enumerate((1.9, 2.1)):
             t0, t1 = cb.xs(side, 0.11, 0.145)
-            m.box(cs, "crane_dent_%s_%d" % (cb.sn(side), i), t0, y0 + 0.05, z - 0.018, t1, y0 + 0.11 + 0.02 * (i == 2),
+            m.box(cs, "crane_dent_%s_%d" % (cb.sn(side), i), t0, y0 + 0.05, z - 0.018, t1, y0 + 0.11 + 0.02 * i,
                   z + 0.018, "bone_s", frame=fr)
     m.box(cs, "crane_machoire_fond", -0.12, y0 - 0.015, 1.62, 0.12, y0 + 0.02, 2.14, "os", frame=fr)
     m.box(cs, "glow_crane_braises", -0.085, y0 + 0.0, 1.66, 0.085, y0 + 0.05, 2.04, "glow_braise", frame=fr)
@@ -401,10 +402,10 @@ def dragon_skull(m, S, cs, X):
     # grandes cornes recourbees vers l'arriere, petites cornes des joues
     for side in (1, -1):
         sn = cb.sn(side)
-        corne(m, cs, "crane_corne_%s" % sn, (side * 0.17, y0 + 0.36, 1.42), (side * 0.32, 0.6, -0.72), 1.05, 0.12,
+        corne(m, cs, "crane_corne_%s" % sn, (side * 0.17, y0 + 0.36, 1.42), (side * 0.32, 0.6, -0.72), 1.05, 0.14,
               segs=4, curl=(0.0, -0.3, 0.02))
-        corne(m, cs, "crane_corne_joue_%s" % sn, (side * 0.27, y0 + 0.14, 1.5), (side * 0.62, 0.18, -0.78), 0.42,
-              0.07, segs=3, curl=(0.0, 0.12, 0.0), mats=["bone_s", "bone_s", "horn_s"])
+        corne(m, cs, "crane_corne_joue_%s" % sn, (side * 0.27, y0 + 0.14, 1.5), (side * 0.62, 0.18, -0.78), 0.4,
+              0.075, segs=2, curl=(0.0, 0.2, 0.0), mats=["bone_s", "horn_s"])
     X["particles"].append({"pos": [0.0, round(y0 + 0.08, 3), 2.12], "kind": "braises", "rate": 1})
 
 
@@ -444,44 +445,48 @@ def trophies(m, S, cs, B):
     # flanc droit : cage thoracique (colonne et quatre paires de cotes) sur l'ecu
     side = -1
     xf = plaque(m, cs, "trophee_d", side, S, zc, 1.98, 2.62, 0.56)
-    xr = xf - 0.018
-    cl.rod(m, cs, "trophee_d_colonne", (xr, 2.08, zc), (xr, 2.56, zc), w=0.05, mat="bone_s", end="bone_s")
-    for i, y in enumerate((2.48, 2.38, 2.28, 2.18)):
+    m.box(cs, "trophee_d_colonne", xf - 0.04, 2.07, zc - 0.03, xf + 0.05, 2.53, zc + 0.03, "bone_s")
+    for i, y in enumerate((2.47, 2.37, 2.27, 2.17)):
         for s in (1, -1):
             L = 0.24 - 0.025 * i
-            a = (xr + 0.004 * s, y, zc)
-            b = (xr + 0.004 * s, y - 0.1, zc + s * L)
-            cl.rod(m, cs, "trophee_d_cote_%d_%s" % (i, "a" if s > 0 else "b"), a, b, w=0.032, mat="bone_s",
-                   end="bone_s")
+            a = (xf, y, zc + s * 0.012)
+            b = (xf, y - 0.1, zc + s * L)
+            cl.rod(m, cs, "trophee_d_cote_%d_%s" % (i, "a" if s > 0 else "b"), a, b, w=0.04, mat="bone_s",
+                   end="bone_s", d=0.04)
     hx = side * (XW + 0.075)
     m.box(cs, "trophee_d_crochet", hx - 0.03, 2.74, zc - 0.03, hx + 0.03, 2.8, zc + 0.03, "iron_s")
     B["atts"].append(cb.attachment("caisse", "minecraft:iron_chain", (hx, 2.7, zc), 0.25))
 
 
 def harpoon(m, S, cs):
-    """Long harpon de chasse range sur le flanc droit, sous les fenetres : hampe, fer barbele, douille, corde enroulee,
-    trois crochets de fer."""
+    """Long harpon de chasse range sur le flanc droit, sous les fenetres : hampe claire, douille, fer en losange,
+    deux barbes, corde enroulee ; pose sur trois crochets de fer (repere a peine incline : aucune face parallele aux
+    parois)."""
     XW = S["XW"]
-    x = -(XW + 0.16)
-    y = S["YF"] + 0.24
+    x = -(XW + 0.165)
+    y = S["YF"] + 0.255
     z0, z1 = -2.05, 1.05
-    cl.rod(m, cs, "harpon_hampe", (x, y, z0), (x, y, z1), w=0.055, mat="beam_h", end="end")
-    m.box(cs, "harpon_douille", x - 0.04, y - 0.04, z1 - 0.02, x + 0.04, y + 0.04, z1 + 0.12, "iron_s")
+    zc = (z0 + z1) / 2
+    hf = cl.Frame((x, y, zc), cl.rot(x=-0.9, y=0.7))
+    w = 0.0275
+    m.box(cs, "harpon_hampe", x - w, y - w, z0, x + w, y + w, z1, {"all": "hampe", "+z": "end", "-z": "end"},
+          frame=hf)
+    m.box(cs, "harpon_douille", x - 0.04, y - 0.04, z1 - 0.02, x + 0.04, y + 0.04, z1 + 0.12, "iron_s", frame=hf)
     zf = z1 + 0.2
-    fr = cl.Frame((x, y, zf), cl._rx(45.0))
+    fr = cl.Frame((x, y, zf), cl._rx(45.0), parent=hf)
     m.box(cs, "harpon_fer", x - 0.018, y - 0.075, zf - 0.075, x + 0.018, y + 0.075, zf + 0.075, "steel_s", frame=fr)
-    for s in (1, -1):
-        b = cl.rot(x=s * 35.0)
-        c = np.array([x, y + s * 0.07, z1 + 0.16])
-        m.box(cs, "harpon_barbe_%s" % ("h" if s > 0 else "b"), c[0] - 0.014, c[1] - 0.022, c[2] - 0.08,
-              c[0] + 0.014, c[1] + 0.022, c[2] + 0.08, "steel_s", rot=b)
-    for i, zz in enumerate((-1.6, -1.42)):
-        m.box(cs, "harpon_corde_%d" % i, x - 0.05, y - 0.05, zz, x + 0.05, y + 0.05, zz + 0.12, "rope_h")
+    for k, sg in enumerate((1, -1)):
+        bf = cl.Frame((x, y + sg * 0.07, z1 + 0.15), cl._rx(sg * 35.0), parent=hf)
+        m.box(cs, "harpon_barbe_%d" % k, x - 0.014, y + sg * 0.07 - 0.022, z1 + 0.07, x + 0.014, y + sg * 0.07 + 0.022,
+              z1 + 0.23, "steel_s", frame=bf)
+    for i, zz in enumerate((-1.55,)):
+        m.box(cs, "harpon_corde_%d" % i, x - 0.05, y - 0.05, zz, x + 0.05, y + 0.05, zz + 0.2, "rope_h", frame=hf)
     for i, zz in enumerate((-1.85, -0.35, 0.75)):
-        a0, a1 = cb.xs(-1, XW - 0.02, XW + 0.21)
-        m.box(cs, "harpon_crochet_%d" % i, a0, y - 0.06, zz - 0.03, a1, y - 0.02, zz + 0.03, "iron_s")
-        b0, b1 = cb.xs(-1, XW + 0.2, XW + 0.235)
-        m.box(cs, "harpon_crochet_%d_bec" % i, b0, y - 0.06, zz - 0.03, b1, y + 0.04, zz + 0.03, "iron_s")
+        q = hf.apply((x, y - w, zz))
+        a0, a1 = cb.xs(-1, XW - 0.02, -q[0] + 0.06)
+        m.box(cs, "harpon_crochet_%d" % i, a0, q[1] - 0.045, zz - 0.03, a1, q[1] + 0.008, zz + 0.03, "iron_s")
+        b0, b1 = cb.xs(-1, -q[0] + 0.045, -q[0] + 0.08)
+        m.box(cs, "harpon_crochet_%d_bec" % i, b0, q[1] - 0.045, zz - 0.03, b1, q[1] + 0.07, zz + 0.03, "iron_s")
 
 
 # ---------------------------------------------------------------- chargement du toit
@@ -516,13 +521,20 @@ def _os_pile(pl, it, o, base):
     """Fagot d'os longs lies d'une laniere, couche le long de z sur la pente."""
     x0 = pl.P[0] + it.get("dx", 0.0)
     z0, z1 = it["z"]
-    for i, (dx, dy) in enumerate(((-0.05, 0.035), (0.05, 0.03), (0.0, 0.1))):
-        os_long(pl.m, pl.bone, "%s_os_%d" % (pl.name, i), (x0 + dx, base + dy, z0 + 0.03 * i),
-                (x0 + dx, base + dy, z1 - 0.04 * i), w=0.055, frame=pl.fr)
+    for i, (dx, dy, w) in enumerate(((-0.045, 0.0, 0.055), (0.05, 0.035, 0.063))):
+        za, zb = z0 + 0.03 * i, z1 - 0.05 * i
+        yy = base + dy
+        pl.box("os_%d" % i, x0 + dx - w / 2, yy, za + 0.04, x0 + dx + w / 2, yy + w, zb - 0.04,
+               {"all": "os", "+z": "bone_s", "-z": "bone_s"})
+        for k, ze in enumerate((za, zb)):
+            pl.box("os_%d_bout_%d_a" % (i, k), x0 + dx - w * 0.62, yy - 0.006, ze - 0.045, x0 + dx + w * 0.62,
+                   yy + w * 0.6, ze + 0.045, "bone_s")
+            pl.box("os_%d_bout_%d_b" % (i, k), x0 + dx - w * 0.5, yy + w * 0.45, ze - 0.035 + (0.012 if k else -0.012),
+                   x0 + dx + w * 0.5, yy + w * 1.12, ze + 0.035 + (0.012 if k else -0.012), "bone_s")
     zm = (z0 + z1) / 2
-    pl.box("laniere", x0 - 0.115, base - 0.01, zm - 0.04, x0 + 0.115, base + 0.15, zm + 0.04, "leather")
-    pl.items.append((x0 - 0.11, x0 + 0.11, z0, z1, base + 0.14))
-    return base + 0.14
+    pl.box("laniere", x0 - 0.1, base - 0.01, zm - 0.04, x0 + 0.115, base + 0.12, zm + 0.04, "leather")
+    pl.items.append((x0 - 0.1, x0 + 0.11, z0, z1, base + 0.11))
+    return base + 0.11
 
 
 cb.ITEMS["arbalete"] = _arbalete
@@ -552,7 +564,7 @@ def brazier(m, S, cs, B, X, k=6):
     chaine, couronne a pointes, quatre barreaux, coupe, lit de braises et flammes lumineuses."""
     y = S["YE"] + 0.04
     wall = (0.0, y, S["ZB"] - 0.02)
-    hook = (0.0, y, S["ZB"] - 0.52)
+    hook = (0.04, y, S["ZB"] - 0.52)
     cb.scroll_bracket(m, cs, "potence_brasero", wall, hook, {"bracket_mat": "iron_s", "finial_mat": "bone_s"})
     hx, hy, hz = hook
     b = m.bone("lanterne_%d" % k, cs, pivot=hook)
@@ -571,10 +583,9 @@ def brazier(m, S, cs, B, X, k=6):
         cl.rope_line(m, b, "brasero_suspente_%d" % i, (hx, yt - 0.01, hz), (px, yc + 0.0, pz), th=0.02, mat="chain")
     yb = yc - 0.22                         # coupe
     cl.cylinder_y(m, b, "brasero_coupe", (hx, yb, hz), R + 0.02, 0.1, "iron", end="iron")
-    m.box(b, "brasero_pied", hx - 0.07, yb - 0.07, hz - 0.07, hx + 0.07, yb + 0.01, hz + 0.07, "iron_s")
     m.box(b, "glow_brasero_braises", hx - R + 0.03, yb + 0.07, hz - R + 0.03, hx + R - 0.03, yb + 0.14,
           hz + R - 0.03, "glow_braise")
-    for i, (dx, dz, h, a) in enumerate(((0.0, 0.0, 0.19, 30.0), (0.06, -0.05, 0.13, 70.0), (-0.06, 0.05, 0.12, 0.0))):
+    for i, (dx, dz, h, a) in enumerate(((0.0, 0.0, 0.2, 30.0), (0.05, -0.04, 0.14, 105.0))):
         ar = math.radians(a)
         m.sprite(b, "glow_brasero_flamme_%d" % i, (hx + dx, yb + 0.12 + h / 2, hz + dz), 0.12, h,
                  cl.basis((math.cos(ar), 0, -math.sin(ar)), (0, 1, 0)), "cut_flamme")
@@ -605,7 +616,7 @@ def porch_skulls(S, B):
 
 
 def build():
-    S = cb.spec()
+    S = cb.spec(RIBS=(-1.6, -0.45, 0.7))
     m = cl.begin(NAME, PALETTE, EXTRA, emblem_dragon)
     o = dict(
         panel="planches_ferrees", panneau="ecailles", panneau_l="ecailles", gable_mat="ecailles",
@@ -615,7 +626,7 @@ def build():
         stud_mat="iron_s", banner_mat="cut_banniere_dragon",
         banner_kw=dict(z_center=-0.95, width=0.8, length=1.2),
         lantern_att=dict(item="minecraft:lantern", fallback=None, light="chaude"),
-        wheel_kw=dict(cap_mat="iron_s", tyre_mat="iron"),
+        wheel_kw=dict(cap_mat="iron_s", tyre_mat="iron"), side_chest=False,
     )
     B = cb.build(m, S, o)
     cs = B["caisse"]
