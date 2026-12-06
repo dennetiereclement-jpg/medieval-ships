@@ -161,6 +161,25 @@ Source unique : `tools/caravanes_chevaux/robes.json`. Le mod externe a deux robe
   membre vers l'arrière, le cheval regardant −X). L'aperçu d'animation de Blockbench peut montrer les rotations X/Y avec
   le signe opposé (convention Bedrock) : la référence est `BbModel.java`. Les longueurs de cycle sont à mettre à
   l'échelle de la vitesse réelle par le moteur.
+- **Réactions aux changements d'allure** (1.42.0 ; mêmes noms que sur le cheval externe, jouées une fois, superposées
+  à l'allure par le moteur) :
+  - `HeadToss` (1 s) : l'encolure se relève d'un coup, la tête est lancée en l'air puis rabattue, oreilles en arrière,
+    petit coup de queue ;
+  - `SpeedUp` (1,04 s) : élan vers l'avant : le corps se porte en avant sur ses membres (sabots en place), l'encolure
+    s'allonge, le nez se tend, la queue se relève ;
+  - `SlowDown` (1,2 s) : encolure et tête qui se relèvent, poids reporté vers l'arrière, antérieurs arc-boutés ;
+  - `Rear` (2,5 s) : cabrage (corps relevé jusqu'à 39°), les antérieurs battent l'air en alternance, retour au sol
+    amorti. Le moteur le joue à 30 % d'amplitude (les antérieurs quittent alors le sol de quelques pixels) ;
+  - `Pawning` (1,125 s) : l'antérieur gauche gratte le sol (levé, frappe vers l'avant, raclement vers l'arrière),
+    encolure basse.
+
+  Le corps tourne autour de l'appui des postérieurs, qui restent au sol (écart ≤ 0,26 px) ; aucun sabot posé ne
+  s'enfonce de plus de 0,25 px et les membres ne se touchent pas. La tête ne fléchit pas de plus de 5° sur l'encolure
+  (avec les 3° du galop, on reste sous les 8,5° au-delà desquels le crinet des armures entre dans la tête) : elle se
+  rabat surtout par l'encolure. Au cabrage, les épaules ne passent pas 22° vers l'avant (au-delà, le médaillon
+  d'épaule touche le crinet). Le minutage et l'esprit
+  s'inspirent des animations du cheval externe, regardées en local ; les poses et les clés sont les nôtres
+  (`cheval_secours.py`, fonctions `_headtoss` … `_pawning`).
 - **Sens des allures** (corrigé en 1.42.0 après mesure de l'équipe B, qui voyait le cheval reculer) : sabot posé, le
   membre recule sous le corps ; sabot levé (genou ou jarret plié), il revient vers l'avant. Mesure locale du sabot dans
   le repère du corps (`x` brut, vers l'arrière positif), vitesse naturelle = vitesse moyenne des sabots posés :
@@ -187,6 +206,16 @@ Résultats (10 armures × 2 chevaux, détail dans `chevaux_verification.txt` à 
 | `TailSwish` | corps 0, armure 0 ; la queue effleure le bord arrière du caparaçon (0,9 px) | corps 0, armure 0 ; crins 0,25 px |
 | `HeadShake` | l'œil lumineux effleure l'encolure au bout du mouvement (arcanique, chasseur de dragons : 0,13 px) ; ailleurs 0 ; armure 0 | corps 0, armure 0 |
 | `TurnLeftCycle`, `TurnRightCycle` | corps 0 ; armure : le dessus de la housse de croupe (`Base`) touche le haut du caparaçon droit (`Middle`) au milieu du virage (0,39 px) | corps 0, armure 0 |
+| `HeadToss`, `SpeedUp`, `Pawning` | corps 0, armure 0 ; crins ≤ 1,3 px (toupet) | **corps 0**, **armure 0** ; crins 0,25 px |
+| `SlowDown` | animation entière : le dos se plie, la housse de croupe (`Base`) entre dans le caparaçon (`Middle`) : ≤ 0,94 px contre le corps, ≤ 1,06 px entre pièces ; encolure et tête seules : 0 | **corps 0**, **armure 0** |
+| `Rear` entier | animation entière : dos plié (caparaçon contre la croupe ≤ 1,40 px, entre pièces ≤ 0,82 px) ; encolure et tête seules : le crinet touche les joues (0,65 px, 5 armures) | **corps 0**, **armure 0** |
+| `Rear` à 30 % (comme le moteur) | corps 0, armure 0 ; crins ≤ 1,1 px | **corps 0**, **armure 0** |
+
+Réactions : `rendu.py --verif` les mesure aussi ; `Rear@0.3` est `Rear` à 30 % d'amplitude (rotations, translations et
+écart d'échelle de chaque os multipliés par 0,3). Le moteur ne superposant que l'encolure et la tête (mélangées à
+l'allure), deux mesures locales de plus ont été faites (scripts hors dépôt, même méthode) : réactions limitées au
+sous-arbre de l'encolure, et chaque allure requise + chaque réaction (encolure et tête, ajoutées, deux calages de
+phase), soit 50 combinaisons par armure. Cheval de secours : 0 traversée partout.
 
 Contacts « crins » (parties souples) : le toupet du cheval externe est sous la plaque de front (jusqu'à 1,4 px au trot,
 caché par la plaque), celui du cheval de secours de 0,25 px ; la queue du cheval externe passe sur le bord arrière du
@@ -198,7 +227,7 @@ Tout est reproductible depuis `tools/caravanes_chevaux/` (Python 3, numpy, Pillo
 
 ```sh
 python3 tools/caravanes_chevaux/armures.py [id ...]      # armures + textures (+ copies blockbench/)
-python3 tools/caravanes_chevaux/cheval_secours.py        # cheval de secours, 8 robes, 11 animations
+python3 tools/caravanes_chevaux/cheval_secours.py        # cheval de secours, 8 robes, 16 animations
 python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --planches --nu \
         [--externe <dossier assets/autonomous_colored_horses>] [--references <dossier ref_<n>_*.png>]
 ```
@@ -210,8 +239,9 @@ python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --pla
   lu qu'en local, depuis le chemin donné : aucun de ses fichiers, morceaux ou conversions n'est dans le dépôt.
 - Planches produites : `armure_<id>_externe.png` / `armure_<id>_secours.png` (repos, trot et galop, en 3/4 et de
   profil, cadrage serré), `chevaux_ensemble_*.png` (repos et galop des 10 armures), `chevaux_secours_nu.png`
-  (8 robes), `chevaux_secours_animations*.png`, `chevaux_comparaison_references_1_5.png` (références 1 à 5 à côté du
-  rendu, même cadrage), `chevaux_verification.txt`.
+  (8 robes), `chevaux_secours_animations*.png`, `chevaux_secours_reactions*.png` (réactions, nu et en armure royale),
+  `chevaux_comparaison_references_1_5.png` (références 1 à 5 à côté du rendu, même cadrage),
+  `chevaux_verification.txt`.
 
 ## 8. Ce qui n'est pas testé
 
@@ -221,6 +251,15 @@ python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --pla
   moteur et en jeu.
 - Les yeux lumineux sont posés à l'emplacement estimé de l'œil des robes externes (à ±0,3 px près).
 - Les animations du cheval de secours n'ont été vues qu'en planches fixes, pas en mouvement ni avec les fondus.
+- Réactions (`HeadToss`, `SpeedUp`, `SlowDown`, `Rear`, `Pawning`) : la superposition par le moteur (os retenus, poids
+  du mélange, `Rear` raccourci) n'a pas été vue ; la somme allure + réaction n'a été mesurée qu'en ajoutant les
+  rotations de l'encolure et de la tête. Joués en entier sur le cheval externe, `SlowDown` et `Rear` plient le dos et
+  font entrer la housse de croupe dans le caparaçon (≤ 1,4 px) : à ne pas jouer en entier sur ce cheval (encolure et
+  tête seules, ou `Rear` à 30 %, sont propres sauf `Rear` entier, crinet contre les joues 0,65 px). Sur ce cheval,
+  ajouter les rotations de l'encolure et de la tête de la réaction à celles de l'allure fait passer les oreilles (qui
+  bougent dans les deux animations) dans la plaque de front (≤ 1,4 px), et `SlowDown` au galop pousse le crinet contre
+  le médaillon d'épaule (0,43 px) : mieux vaut y remplacer les oreilles par celles de la réaction, ou mélanger par
+  poids plutôt qu'additionner. Le cheval de secours n'a pas ce défaut (0 traversée en addition).
 - Les contacts restants hors allures requises (housse contre caparaçon en virage sur place, œil lumineux contre
   l'encolure au bout de `HeadShake`, toupet sous la plaque de front, queue sur le caparaçon pendant `TailSwish`) ne
   sont pas corrigés : ils restent sous 1,4 px et concernent des pièces cachées ou des parties souples.

@@ -347,6 +347,12 @@ def animations(m):
             tr.setdefault("Neck", {}).setdefault("rotation", []).append((t, (0, 9.0 * sg, 1.0)))
             tr.setdefault("Head", {}).setdefault("rotation", []).append((t, (0, 5.0 * sg, 0)))
         m.add_animation(name, 1.2, tr)
+    # réactions aux changements d'allure (mêmes noms que sur le cheval externe)
+    m.add_animation("HeadToss", 1.0, _headtoss(), loop=False)
+    m.add_animation("SpeedUp", 1.04, _speedup(), loop=False)
+    m.add_animation("SlowDown", 1.2, _slowdown(), loop=False)
+    m.add_animation("Rear", 2.5, _rear(), loop=False)
+    m.add_animation("Pawning", 1.125, _pawning(), loop=False)
 
 
 def _sniff():
@@ -397,6 +403,156 @@ def _tailswish():
     tr["Tail"] = {"rotation": [(t, (0, a, 4.0 if 0 < t < 1.4 else 0)) for t, a in keys]}
     tr["Bone11"] = {"rotation": [(t, (0, 0.5 * a, 0)) for t, a in keys]}
     return tr
+
+
+# ---------------------------------------------------------------- réactions aux changements d'allure (1.42.0)
+# Mêmes noms que sur le cheval externe ; mouvements et durées dessinés ici. Conventions (repère brut, rotations
+# ajoutées) : Neck / Head rz > 0 = encolure / nez vers le bas ; Body rz < 0 = avant qui se lève ; membres rz > 0 =
+# vers l'arrière ; genou antérieur rz > 0 = plié ; Tail rz > 0 = queue relevée.
+# Limites tirées de la vérification avec les 10 armures : la tête ne fléchit pas de plus de 5° sur l'encolure (avec
+# les 3° du galop, au-delà de 8,5° le crinet entre dans la tête) ; au cabrage, épaules ≤ 22° vers l'avant (médaillon
+# d'épaule contre le crinet).
+
+SABOT_AR = (14.5, 0.0)          # appui des postérieurs au repos (x, y en px)
+PIVOT_CORPS = (0.0, 12.0)       # pivot de l'os Body
+
+
+def _lisse(keys, t):
+    """Interpolation douce (smoothstep) entre des clés (t, valeur)."""
+    if t <= keys[0][0]:
+        return keys[0][1]
+    for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
+        if t <= t1:
+            u = (t - t0) / (t1 - t0) if t1 > t0 else 1.0
+            u = u * u * (3 - 2 * u)
+            return v0 + (v1 - v0) * u
+    return keys[-1][1]
+
+
+def _appui_ar(phi):
+    """Translation du corps qui garde l'appui des postérieurs immobile quand le corps tourne de phi (rz, degrés)."""
+    a = math.radians(phi)
+    dx, dy = SABOT_AR[0] - PIVOT_CORPS[0], SABOT_AR[1] - PIVOT_CORPS[1]
+    return (dx - (dx * math.cos(a) - dy * math.sin(a)), dy - (dx * math.sin(a) + dy * math.cos(a)), 0.0)
+
+
+def _reaction(length, pistes, n, tangage=None):
+    """pistes : {(os, canal): (clés x, clés y, clés z)}, chaque composante une liste de (t, valeur) ou None ;
+    tangage : clés de la rotation du corps autour de l'appui des postérieurs (rz, degrés), qui s'ajoute à une
+    éventuelle piste de position du corps."""
+    tr = {}
+    for k in range(n + 1):
+        t = length * k / n
+        vals = {}
+        for (bone, ch), comps in pistes.items():
+            vals[(bone, ch)] = tuple(_lisse(c, t) if c else 0.0 for c in comps)
+        if tangage:
+            phi = _lisse(tangage, t)
+            r = vals.get(("Body", "rotation"), (0.0, 0.0, 0.0))
+            p = vals.get(("Body", "position"), (0.0, 0.0, 0.0))
+            vals[("Body", "rotation")] = (r[0], r[1], r[2] + phi)
+            vals[("Body", "position")] = tuple(a + b for a, b in zip(p, _appui_ar(phi)))
+        for (bone, ch), v in vals.items():
+            tr.setdefault(bone, {}).setdefault(ch, []).append((t, v))
+    return tr
+
+
+def _jambe_av(cote, cles):
+    """Pistes d'un antérieur : cles = [(t, épaule, avant-bras, genou, sabot)] (rz, degrés)."""
+    sh, arm, knee, hoof = ANT[0 if cote == "g" else 1]
+    out = {}
+    for i, bone in enumerate((sh, arm, knee, hoof)):
+        out[(bone, "rotation")] = (None, None, [(c[0], c[1 + i]) for c in cles])
+    return out
+
+
+def _headtoss():
+    """Encolure qui se relève d'un coup, tête lancée en l'air puis rabattue (environ 1 s)."""
+    return _reaction(1.0, {
+        ("Neck", "rotation"): (None, [(0, 0), (0.25, 5), (0.55, -3), (0.8, 1), (1.0, 0)],
+                               [(0, 0), (0.22, -14), (0.5, 11), (0.72, -2), (1.0, 0)]),
+        ("Head", "rotation"): ([(0, 0), (0.3, 6), (0.55, -4), (0.8, 1), (1.0, 0)], None,
+                               [(0, 0), (0.25, -16), (0.5, 5), (0.72, -3), (1.0, 0)]),
+        ("Ears", "rotation"): ([(0, 0), (0.2, 6), (0.6, 0), (1.0, 0)], None, None),
+        ("Tail", "rotation"): (None, None, [(0, 0), (0.3, 6), (0.7, 2), (1.0, 0)]),
+    }, 24)
+
+
+def _speedup():
+    """Élan vers l'avant : le corps se porte en avant sur ses membres (sabots en place), l'encolure s'allonge, le nez
+    se tend, la queue se relève."""
+    jambes = {}
+    for cote in ("g", "d"):
+        jambes.update(_jambe_av(cote, [(0, 0, 0, 0, 0), (0.3, 2.2, 0, 0, 0), (0.7, 0.9, 0, 0, 0), (1.04, 0, 0, 0, 0)]))
+    pistes = {
+        ("Neck", "rotation"): (None, None, [(0, 0), (0.25, 9), (0.6, -4), (0.85, 1), (1.04, 0)]),
+        ("Head", "rotation"): (None, None, [(0, 0), (0.3, -10), (0.6, -4), (1.04, 0)]),
+        ("Tail", "rotation"): (None, None, [(0, 0), (0.35, 22), (0.7, 12), (1.04, 0)]),
+        ("Bone11", "rotation"): (None, None, [(0, 0), (0.4, 10), (0.75, 4), (1.04, 0)]),
+        ("Ears", "rotation"): ([(0, 0), (0.25, -5), (0.8, -3), (1.04, 0)], None, None),
+        ("BackLeft", "rotation"): (None, None, [(0, 0), (0.3, 2.6), (0.7, 1.0), (1.04, 0)]),
+        ("BackRight", "rotation"): (None, None, [(0, 0), (0.3, 2.6), (0.7, 1.0), (1.04, 0)]),
+        ("Body", "position"): ([(0, 0), (0.3, -1.1), (0.7, -0.45), (1.04, 0)], None, None),
+    }
+    pistes.update(jambes)
+    return _reaction(1.04, pistes, 24)
+
+
+def _slowdown():
+    """Freinage : tête qui se relève (nez ramené), poids reporté sur l'arrière, postérieurs engagés sous le corps."""
+    jambes = {}
+    for cote in ("g", "d"):
+        jambes.update(_jambe_av(cote, [(0, 0, 0, 0, 0), (0.35, -3.5, 0, 0, 0), (0.85, -2.5, 0, 0, 0), (1.2, 0, 0, 0, 0)]))
+    pistes = {
+        ("Neck", "rotation"): (None, None, [(0, 0), (0.35, -12), (0.8, -9), (1.2, 0)]),
+        ("Head", "rotation"): (None, None, [(0, 0), (0.4, 5), (0.85, 4), (1.2, 0)]),
+        ("Ears", "rotation"): ([(0, 0), (0.3, 5), (0.9, 3), (1.2, 0)], None, None),
+        ("Tail", "rotation"): (None, None, [(0, 0), (0.4, 4), (1.2, 0)]),
+        ("BackLeft", "rotation"): (None, None, [(0, 0), (0.4, -2), (0.9, -1.5), (1.2, 0)]),
+        ("BackRight", "rotation"): (None, None, [(0, 0), (0.4, -2), (0.9, -1.5), (1.2, 0)]),
+        ("Body", "position"): ([(0, 0), (0.35, 0.9), (0.85, 0.6), (1.2, 0)], None, None),
+    }
+    pistes.update(jambes)
+    tr = _reaction(1.2, pistes, 24, tangage=[(0, 0), (0.35, -0.6), (0.85, -0.45), (1.2, 0)])
+    return tr
+
+
+def _rear():
+    """Cabrage (environ 2,5 s) : le corps pivote sur les postérieurs, antérieurs repliés qui battent l'air, encolure
+    et tête ramenées ; le moteur le joue raccourci, à 30 % d'amplitude."""
+    # épaules modérées (au-delà de 22°, le médaillon d'épaule des armures touche le crinet)
+    g = [(0, 0, 0, 0, 0), (0.45, -14, -6, 60, 18), (0.75, -20, -10, 88, 26), (1.0, -17, -8, 62, 18),
+         (1.25, -22, -10, 90, 26), (1.5, -17, -8, 64, 18), (1.75, -19, -10, 84, 24), (2.1, -7, -4, 22, 6),
+         (2.35, 0, 0, 4, 1), (2.5, 0, 0, 0, 0)]
+    d = [(0, 0, 0, 0, 0), (0.45, -10, -4, 48, 14), (0.75, -17, -8, 70, 20), (1.0, -22, -10, 90, 26),
+         (1.25, -17, -8, 62, 18), (1.5, -22, -10, 88, 26), (1.75, -15, -8, 60, 18), (2.1, -5, -3, 16, 4),
+         (2.35, 0, 0, 3, 1), (2.5, 0, 0, 0, 0)]
+    pistes = {
+        ("Neck", "rotation"): (None, None, [(0, 0), (0.6, 11), (1.7, 9), (2.2, -3), (2.5, 0)]),
+        ("Head", "rotation"): (None, None, [(0, 0), (0.6, 5), (1.7, 4.5), (2.2, -2), (2.5, 0)]),
+        ("Ears", "rotation"): ([(0, 0), (0.5, 8), (1.9, 8), (2.5, 0)], None, None),
+        ("Tail", "rotation"): (None, [(0, 0), (0.9, 6), (1.5, -6), (2.5, 0)], [(0, 0), (0.6, 14), (1.8, 12), (2.5, 0)]),
+        ("KneeLeft", "rotation"): (None, None, [(0, 0), (0.7, -8), (1.8, -8), (2.5, 0)]),
+        ("KneeRight", "rotation"): (None, None, [(0, 0), (0.7, -8), (1.8, -8), (2.5, 0)]),
+        ("Bone4", "rotation"): (None, None, [(0, 0), (0.7, 5.5), (1.8, 5.5), (2.5, 0)]),
+        ("Bone7", "rotation"): (None, None, [(0, 0), (0.7, 5.5), (1.8, 5.5), (2.5, 0)]),
+    }
+    pistes.update(_jambe_av("g", g))
+    pistes.update(_jambe_av("d", d))
+    return _reaction(2.5, pistes, 50, tangage=[(0, 0), (0.75, -38), (1.0, -35), (1.3, -39), (1.75, -36),
+                                                (2.2, -4), (2.38, 0.3), (2.5, 0)])
+
+
+def _pawning():
+    """Un antérieur gratte le sol : il se lève, se tend vers l'avant, frappe puis racle vers l'arrière (environ 1,1 s)."""
+    pistes = {
+        ("Neck", "rotation"): (None, None, [(0, 0), (0.25, 10), (0.9, 10), (1.125, 0)]),
+        ("Head", "rotation"): (None, None, [(0, 0), (0.3, 4), (0.9, 3.5), (1.125, 0)]),
+        ("FrontRight", "rotation"): (None, None, [(0, 0), (0.3, 2), (0.9, 2), (1.125, 0)]),
+    }
+    pistes.update(_jambe_av("g", [(0, 0, 0, 0, 0), (0.25, -10, -12, 68, 18), (0.48, -22, -16, 22, -8),
+                                  (0.7, -9, -4, 8, -6), (0.9, 4, 0, 8, 6), (1.125, 0, 0, 0, 0)]))
+    return _reaction(1.125, pistes, 27)
 
 
 # ---------------------------------------------------------------- écriture
