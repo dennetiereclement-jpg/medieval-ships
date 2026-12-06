@@ -8,6 +8,7 @@ package fr.medievalships.core.caravan;
  */
 public final class CaravanSettings {
 	public static final double DEFAULT_MAX_SPEED = 0.26, DEFAULT_REVERSE_SPEED = 0.06;
+	public static final double DEFAULT_SLOW_SPEED = 0.09, DEFAULT_MEDIUM_SPEED = 0.17;
 
 	/** Top speed at a gallop (blocks per tick: 0.26 = 5.2 blocks per second), 0.05-0.6. */
 	public double maxSpeed = DEFAULT_MAX_SPEED;
@@ -15,6 +16,16 @@ public final class CaravanSettings {
 	public double reverseSpeed = DEFAULT_REVERSE_SPEED;
 	/** Multiplies the acceleration and the braking (1 = the weight of a loaded wagon), 0.2-4. */
 	public double acceleration = 1.0;
+	/**
+	 * How the driver's keys set the speed: {@code "paliers"} (default: a press on Forward goes up a step, slow / medium /
+	 * fast, a press on Back goes down one, Back held at a standstill backs up) or {@code "maintenir"} (Forward held
+	 * accelerates, Back held brakes: the former behaviour). See {@link CaravanGears}.
+	 */
+	public String gearMode = CaravanGears.Mode.PALIERS.id;
+	/** The slow step's speed (a walk, blocks per tick), 0.02 up to {@link #maxSpeed}; the fast step is {@link #maxSpeed}. */
+	public double slowSpeed = DEFAULT_SLOW_SPEED;
+	/** The medium step's speed (a trot), between the slow one and {@link #maxSpeed}. */
+	public double mediumSpeed = DEFAULT_MEDIUM_SPEED;
 	/** Client: the caravan and its horse are drawn within this distance (blocks), 16-512... */
 	public double renderDistance = 128.0;
 	/** ...the horse's animations and the wheels' turning within this one (beyond, a still team), 0-256... */
@@ -39,6 +50,16 @@ public final class CaravanSettings {
 	 * always draws the mod's own horse ({@code "secours"}).
 	 */
 	public boolean externalHorse = true;
+	/** Client: the driver's words in a bubble above his head when he changes step. */
+	public boolean speechBubbles = true;
+	/** Client: the three horseshoes of the steps beside the hotbar, for the driver. */
+	public boolean gearHud = true;
+	/** Client: the vanilla and mods' blocks and items of the descriptors ({@code "attachments"}: lanterns, crates...). */
+	public boolean attachments = true;
+	/** Client: the soft halo of light around the lanterns' flames, and their flicker. */
+	public boolean lanternHalos = true;
+	/** Client: dust, gravel and splashes from the ground under the wheels and the hooves at the medium and fast steps. */
+	public boolean gaitParticles = true;
 
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
@@ -50,7 +71,19 @@ public final class CaravanSettings {
 		detailDistance = clamp(detailDistance, 0, 256, 40);
 		effectsDistance = clamp(effectsDistance, 0, 128, 32);
 		particleChance = clamp(particleChance, 0, 2, 1);
+		gearMode = CaravanGears.Mode.of(gearMode).id;
+		slowSpeed = clamp(slowSpeed, 0.02, maxSpeed, Math.min(DEFAULT_SLOW_SPEED, maxSpeed));
+		mediumSpeed = clamp(mediumSpeed, slowSpeed, maxSpeed, Math.max(slowSpeed, Math.min(DEFAULT_MEDIUM_SPEED, maxSpeed)));
 		return this;
+	}
+
+	public CaravanGears.Mode gearMode() {
+		return CaravanGears.Mode.of(gearMode);
+	}
+
+	/** The speed of a step (blocks per tick, negative backing up). */
+	public double stepSpeed(int gear) {
+		return CaravanGears.target(gear, slowSpeed, mediumSpeed, maxSpeed, Math.min(reverseSpeed, maxSpeed));
 	}
 
 	/** The movement values of these settings. */

@@ -1083,6 +1083,75 @@ public final class BbModel {
 		}
 	}
 
+	/**
+	 * Mixes an animation into a pose by replacing, by its weight, what the pose holds for each bone it moves (1.42.0: the
+	 * caravan horse's reactions into its gait): {@code value = value * (1 - weight) + animation * weight}. With a mask, only
+	 * the bones of the mask ({@link #subtreeMask}); the bones the animation does not move keep their values.
+	 */
+	public void blend(Pose pose, String animation, float time, float weight, boolean[] mask) {
+		Animation anim = animations.get(animation);
+		if (anim == null || weight <= 0) {
+			return;
+		}
+		float w = Math.min(1f, weight), k = 1f - w;
+		float t = anim.wrapTime(time);
+		float[] v = pose.tmp;
+		for (Map.Entry<String, Channel[]> e : anim.tracks.entrySet()) {
+			Bone bone = bonesByName.get(e.getKey());
+			if (bone == null || bone.index >= pose.rot.length || mask != null && (bone.index >= mask.length || !mask[bone.index])) {
+				continue;
+			}
+			Channel[] ch = e.getValue();
+			int b = bone.index;
+			if (ch[0] != null) {
+				ch[0].sample(t, v);
+				for (int a = 0; a < 3; a++) {
+					pose.rot[b][a] = pose.rot[b][a] * k + v[a] * w;
+				}
+			}
+			if (ch[1] != null) {
+				ch[1].sample(t, v);
+				for (int a = 0; a < 3; a++) {
+					pose.pos[b][a] = pose.pos[b][a] * k + v[a] * w;
+				}
+			}
+			if (ch[2] != null) {
+				ch[2].sample(t, v);
+				for (int a = 0; a < 3; a++) {
+					pose.scale[b][a] = pose.scale[b][a] * k + v[a] * w;
+				}
+			}
+		}
+	}
+
+	/** The bones of a bone's subtree (itself and its children, by index; 1.42.0), or null when the model has no such bone. */
+	public boolean[] subtreeMask(String bone) {
+		Bone root = bonesByName.get(bone);
+		if (root == null) {
+			return null;
+		}
+		boolean[] mask = new boolean[bones.size()];
+		java.util.ArrayDeque<Bone> todo = new java.util.ArrayDeque<>();
+		todo.push(root);
+		while (!todo.isEmpty()) {
+			Bone x = todo.pop();
+			mask[x.index] = true;
+			for (Bone c : x.children) {
+				todo.push(c);
+			}
+		}
+		return mask;
+	}
+
+	/** Adds Euler angles (degrees) to a bone of a pose (1.42.0: the caravan horse's procedural reactions). */
+	public void addRotation(Pose pose, Bone bone, float x, float y, float z) {
+		if (bone != null && bone.index < pose.rot.length) {
+			pose.rot[bone.index][0] += x;
+			pose.rot[bone.index][1] += y;
+			pose.rot[bone.index][2] += z;
+		}
+	}
+
 	/** Emits every quad of the model in ship-local block coordinates for the given pose. */
 	public void render(Pose pose, QuadSink sink) {
 		render(pose, -1, sink);

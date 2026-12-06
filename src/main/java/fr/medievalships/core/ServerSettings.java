@@ -117,7 +117,9 @@ public final class ServerSettings {
 	/**
 	 * The travelling caravans (1.42.0): {@code "caravanes": {"maxSpeed": 0.26, "reverseSpeed": 0.06, "acceleration": 1.0,
 	 * "renderDistance": 128.0, "animationDistance": 64.0, "detailDistance": 40.0, "effectsDistance": 32.0, "particles": true,
-	 * "particleChance": 1.0, "reins": true, "externalHorse": true}} ({@link fr.medievalships.core.caravan.CaravanSettings}):
+	 * "particleChance": 1.0, "reins": true, "externalHorse": true, "gearMode": "paliers", "slowSpeed": 0.09,
+	 * "mediumSpeed": 0.17, "speechBubbles": true, "gearHud": true, "attachments": true, "lanternHalos": true,
+	 * "gaitParticles": true}} ({@link fr.medievalships.core.caravan.CaravanSettings}):
 	 * the movement (server) and the drawing and effects (each client from its own file).
 	 */
 	public fr.medievalships.core.caravan.CaravanSettings caravanes = new fr.medievalships.core.caravan.CaravanSettings();

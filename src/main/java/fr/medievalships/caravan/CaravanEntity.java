@@ -40,8 +40,10 @@ import net.minecraft.world.explosion.Explosion;
 
 import fr.medievalships.core.ServerSettings;
 import fr.medievalships.core.ShipPose;
+import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanMotion;
 import fr.medievalships.core.caravan.CaravanSeating;
+import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.core.caravan.CaravanSpec;
 import fr.medievalships.core.caravan.CaravanSpecs;
 import fr.medievalships.core.caravan.CaravanType;
@@ -73,6 +75,12 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	private static final TrackedData<Float> IMPACT = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Long> IMPACT_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	private static final TrackedData<Float> ROUGH = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	/** The step (-1 backing up, 0 stop, 1 slow, 2 medium, 3 fast), the world tick of its last change and the reaction to it. */
+	private static final TrackedData<Integer> GEAR = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Long> GEAR_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	private static final TrackedData<Integer> REACTION = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
+	private static final int FRESH_REACTION = 10;
 
 	/** Client: the themed particles of a caravan, set by the client's entry point (null on a dedicated server). */
 	@Nullable
@@ -97,6 +105,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	private final Map<Integer, Integer> lastSeat = new HashMap<>();
 	private float rough;
 	private double lastY;
+	/** The driver's steps ({@link CaravanGears}). */
+	private final CaravanGears gears = new CaravanGears();
+	/** Changes of step made, with their reaction (server, tests). */
+	private int gearChanges;
 	/** Why it was removed by the mod (the API's DISMISSED event), null for anything else. */
 	@Nullable
 	String dismissReason;
@@ -115,6 +127,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	private double accelClient;
 	private float lastSpeedClient;
 	private boolean clientStarted;
+	/** Client: the change of step last seen, and how many fresh ones were seen (each played once). */
+	private long seenGearTime = Long.MIN_VALUE;
+	private int reactionSerial;
+	/** Client: the last reaction serial the client's effects played (their bookkeeping). */
+	public int heardSerial;
 	/** The renderer's data for this caravan (the horse's gait, the animation clock): client only. */
 	@Nullable
 	public Object renderData;
@@ -150,6 +167,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		builder.add(IMPACT, 0f);
 		builder.add(IMPACT_TIME, -1L);
 		builder.add(ROUGH, 0f);
+		builder.add(GEAR, CaravanGears.STOP);
+		builder.add(GEAR_TIME, -1L);
+		builder.add(REACTION, CaravanGears.Reaction.NONE.ordinal());
 	}
 
 	@Override
@@ -414,14 +434,38 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 			m.horseYaw = getYaw() + art;
 		}
 		CaravanMotion.Input input = CaravanMotion.Input.NONE;
+		CaravanSettings cs = settings.caravanes;
+		CaravanGears.Mode mode = cs.gearMode();
 		Entity driver = seatEntity[CaravanSpec.DRIVER] >= 0 ? world.getEntityById(seatEntity[CaravanSpec.DRIVER]) : null;
-		if (driver instanceof ServerPlayerEntity player && player.getVehicle() == this) {
-			PlayerInput in = player.getPlayerInput();
-			int throttle = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
+		boolean driven = driver instanceof ServerPlayerEntity player && player.getVehicle() == this;
+		if (driven) {
+			PlayerInput in = ((ServerPlayerEntity) driver).getPlayerInput();
 			int steer = (in.right() ? 1 : 0) - (in.left() ? 1 : 0);
-			input = new CaravanMotion.Input(throttle, steer, true);
+			if (mode == CaravanGears.Mode.PALIERS) {
+				// a press goes up or down a step; the team keeps its pace without the key held
+				gears.tick(in.forward(), in.backward(), m.speed);
+				input = CaravanMotion.Input.toward(cs.stepSpeed(gears.gear()), steer);
+			} else {
+				int throttle = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
+				input = new CaravanMotion.Input(throttle, steer, true);
+			}
 		}
-		m.tick(input, new CaravanTerrain(world, this));
+		CaravanTerrain terrain = new CaravanTerrain(world, this);
+		m.tick(input, terrain);
+		if (!driven) {
+			gears.reset();
+		} else if (mode == CaravanGears.Mode.MAINTENIR) {
+			gears.follow(m.speed, cs.slowSpeed, cs.mediumSpeed, m.params().maxSpeed);
+		}
+		if (gears.changed()) {
+			CaravanGears.Reaction r = driven
+					? CaravanGears.reaction(gears.previous(), gears.gear(), m.speed, cs.slowSpeed, roomToRear(terrain, m))
+					: CaravanGears.Reaction.NONE;
+			dataTracker.set(GEAR, gears.gear());
+			dataTracker.set(GEAR_TIME, world.getTime());
+			dataTracker.set(REACTION, r.ordinal());
+			gearChanges++;
+		}
 		setPosition(m.x, m.y, m.z);
 		setYaw(m.yaw);
 		dataTracker.set(BODY_YAW, m.yaw);
@@ -448,9 +492,27 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		setBoundingBox(calculateBoundingBox());
 	}
 
+	/** Is there room above the horse's forehand for a short rear (a block and a half over its head)? */
+	private static boolean roomToRear(CaravanTerrain terrain, CaravanMotion m) {
+		double[] hw = m.horseWorld();
+		double y = Double.isNaN(m.horseGround) ? m.y : m.horseGround;
+		double fx = CaravanMotion.fx(m.horseYaw), fz = CaravanMotion.fz(m.horseYaw);
+		double cx = hw[0] + fx * 0.6, cz = hw[1] + fz * 0.6;
+		return !terrain.solid(cx - 0.6, y + CaravanMotion.HEAD_TOP - 0.2, cz - 0.6, cx + 0.6, y + CaravanMotion.HEAD_TOP + 1.3, cz + 0.6);
+	}
+
 	private void clientTick() {
 		interpolator.tick();
 		parseSeats();
+		long gt = dataTracker.get(GEAR_TIME);
+		if (gt != seenGearTime) {
+			// a change of step: played once on this client, unless it is old news (the caravan just came in sight)
+			boolean fresh = gt >= 0 && getEntityWorld().getTime() - gt <= FRESH_REACTION;
+			seenGearTime = gt;
+			if (fresh && reaction() != CaravanGears.Reaction.NONE) {
+				reactionSerial++;
+			}
+		}
 		float target = dataTracker.get(BODY_YAW);
 		float horse = dataTracker.get(HORSE_YAW);
 		if (!clientStarted) {
@@ -479,6 +541,39 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		if (fx != null) {
 			fx.accept(this);
 		}
+	}
+
+	// ------------------------------------------------------------------ steps (gears) and reactions
+
+	/** The step now (synced): -1 backing up, 0 stop, 1 slow, 2 medium, 3 fast. */
+	public int gear() {
+		return dataTracker.get(GEAR);
+	}
+
+	/** The world tick of the last change of step (synced), -1 when none yet. */
+	public long gearChangeTick() {
+		return dataTracker.get(GEAR_TIME);
+	}
+
+	/** The reaction to the last change of step (synced). */
+	public CaravanGears.Reaction reaction() {
+		return CaravanGears.Reaction.of(dataTracker.get(REACTION));
+	}
+
+	/** Ticks since the last change of step (with the frame's fraction); very large when none. */
+	public double reactionAge(float tickDelta) {
+		long t = dataTracker.get(GEAR_TIME);
+		return t < 0 ? 1e9 : Math.max(0, getEntityWorld().getTime() - t + tickDelta);
+	}
+
+	/** Client: how many fresh changes of step this client has seen (each one reacted to once). */
+	public int reactionSerial() {
+		return reactionSerial;
+	}
+
+	/** Server: how many changes of step were made (tests). */
+	public int gearChanges() {
+		return gearChanges;
 	}
 
 	// ------------------------------------------------------------------ bounding box
