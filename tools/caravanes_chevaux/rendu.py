@@ -30,6 +30,8 @@ NOMS = {"royale": "Royale", "guerrier": "Guerrier", "druide": "Druide", "arcaniq
         "archimage": "Archimage", "chasseur_dragons": "Chasseur de dragons"}
 ALLURES = ["StandIdle", "Walk", "Trot", "Canter", "Gallop"]
 AUTRES = ["WalkingBackwards", "HeadShake", "TailSwish", "Sniff", "TurnLeftCycle", "TurnRightCycle"]
+# réactions aux changements d'allure ; « nom@a » = animation jouée à l'amplitude a (le moteur joue Rear à 30 %)
+REACTIONS = ["HeadToss", "SpeedUp", "SlowDown", "Rear", "Rear@0.3", "Pawning"]
 HAIR_PREFIX = ("Lock", "Mane", "Forelock", "Bang", "TailHair", "Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "Tail6",
                "Tail7", "Tail8", "Crin")
 HIDDEN_PREFIX = ("Saddle", "Wings")
@@ -53,8 +55,10 @@ class Horse:
     def is_hair(self, c):
         return any(x.startswith(HAIR_PREFIX) for x in self.rig.chain(c.bone)) or c.name.startswith("crin")
 
-    def mats(self, anim=None, t=0.0, pre_main=False):
+    def mats(self, anim=None, t=0.0, pre_main=False, amp=1.0):
         ch = dict(self.anims[anim].channels(t)) if anim else {}
+        if amp != 1.0:
+            ch = {b: (r * amp, p * amp, 1.0 + (s - 1.0) * amp) for b, (r, p, s) in ch.items()}
         if pre_main:
             r, p, s = ch.get("Main", (np.zeros(3), np.zeros(3), np.ones(3)))
             ch["Main"] = (r + np.array([0, 90.0, 0]) if self.kind == "externe" else r, p, s)
@@ -102,6 +106,8 @@ VIEWS = {
     # vues du cheval tel que posé (os Main compris : il regarde +z des blocs de preview.py)
     "3q": dict(eye=(6.2, 3.4, 6.0), target=(0.0, 1.45, 0.55), fov=34),
     "profil": dict(eye=(9.0, 1.55, 0.6), target=(0.0, 1.55, 0.6), ortho=4.6),
+    # profil plus large pour le cheval cabré (tête haute, croupe reculée)
+    "profil_cabre": dict(eye=(9.0, 2.0, -0.2), target=(0.0, 2.0, -0.2), ortho=5.9),
     # cadrages serrés des planches d'armure (cheval plus grand dans l'image)
     "3q_g": dict(eye=(5.6, 2.9, 5.0), target=(0.0, 1.35, 0.45), fov=27),
     "profil_g": dict(eye=(9.0, 1.3, 0.2), target=(0.0, 1.3, 0.2), ortho=4.45),
@@ -114,7 +120,8 @@ VIEWS = {
 
 
 def draw(horse, armor, anim, t, view, W=560, H=460):
-    mats = horse.mats(anim, t)
+    nom, _, amp = (anim or "").partition("@")
+    mats = horse.mats(nom or None, t, amp=float(amp) if amp else 1.0)
     q = quads(horse, mats, armor)
     kw = dict(VIEWS[view])
     return preview.render(q, textures(horse, armor), W, H, bg=BG, **kw)
@@ -163,12 +170,14 @@ def check(horse, armor, anims, tol=0.05, hair=True, armor_self=True):
     hairs = [c for c in horse.body if horse.is_hair(c)]
     res = {}
     for an in anims:
-        if an not in horse.anims:
+        nom, _, amp = an.partition("@")
+        amp = float(amp) if amp else 1.0
+        if nom not in horse.anims:
             continue
-        A = horse.anims[an]
+        A = horse.anims[nom]
         out = {"corps": {}, "crins": {}, "armure": {}}
         for t in sample_times(A):
-            mats = horse.mats(an, t)
+            mats = horse.mats(nom, t, amp=amp)
             ao = [rig.posed_obb(c, mats) for c in cubes]
             alo, ahi = _aabbs(ao)
             for kind, group in (("corps", body), ("crins", hairs if hair else [])):
@@ -269,6 +278,30 @@ def planche_animations(out, horse, armor=None, name="chevaux_secours_animations.
     sheet(ims, 4, (420, 345), titre).save(os.path.join(out, name))
 
 
+# instants parlants de chaque réaction (en secondes)
+INSTANTS_REACTIONS = {
+    "HeadToss": (0.0, 0.25, 0.5, 0.72),
+    "SpeedUp": (0.0, 0.3, 0.6, 0.85),
+    "SlowDown": (0.0, 0.35, 0.85, 1.1),
+    "Rear": (0.0, 0.45, 0.75, 1.25),
+    "Rear@0.3": (0.0, 0.45, 0.75, 1.25),
+    "Pawning": (0.0, 0.25, 0.48, 0.7),
+}
+
+
+def planche_reactions(out, horse, armor=None, name="chevaux_secours_reactions.png",
+                      titre="Cheval de secours : réactions aux changements d'allure"):
+    """Les réactions (HeadToss, SpeedUp, SlowDown, Rear entier et à 30 %, Pawning), de profil et de 3/4."""
+    ims = []
+    for an in REACTIONS:
+        if an.partition("@")[0] not in horse.anims:
+            continue
+        for k, t in enumerate(INSTANTS_REACTIONS[an]):
+            view = "3q_g" if k == 2 and an == "HeadToss" else "profil_cabre" if an == "Rear" else "profil"
+            ims.append(label(draw(horse, armor, an, t, view), "%s  t=%.2f s" % (an.replace("@0.3", " à 30 %"), t)))
+    sheet(ims, 4, (420, 345), titre).save(os.path.join(out, name))
+
+
 def instant(horse, anim, frac):
     """Instant (en secondes) à la fraction frac du cycle de l'animation."""
     A = horse.anims.get(anim)
@@ -344,7 +377,7 @@ def main():
         for h in horses:
             if a.verif:
                 rc = rest_check(h, armor)
-                res = check(h, armor, ALLURES + AUTRES)
+                res = check(h, armor, ALLURES + AUTRES + REACTIONS)
                 report.append("%s sur cheval %s : %d pièces, repos %s\n%s" % (aid, h.kind, len(armor[0]),
                                                                                "OK" if not rc else rc[:6], summary(res)))
                 print(report[-1], flush=True)
@@ -360,6 +393,9 @@ def main():
         planche_animations(a.out, load_fallback("bai"))
         planche_animations(a.out, load_fallback("bai"), load_armor("royale"), "chevaux_secours_animations_royale.png",
                            "Cheval de secours en armure royale : animations")
+        planche_reactions(a.out, load_fallback("bai"))
+        planche_reactions(a.out, load_fallback("bai"), load_armor("royale"), "chevaux_secours_reactions_royale.png",
+                          "Cheval de secours en armure royale : réactions aux changements d'allure")
     if a.references:
         planche_comparaison(a.out, a.references, a.externe)
     if report:
