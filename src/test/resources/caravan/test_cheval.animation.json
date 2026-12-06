@@ -1,0 +1,45 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"Walk": {
+			"loop": true,
+			"animation_length": 1.0,
+			"bones": {
+				"Leg": {
+					"rotation": {
+						"0.0": [0, 0, 20],
+						"0.5": {"vector": [0, 0, -20], "easing": "easeInOutSine"},
+						"1.0": {"vector": [0, 0, 20]}
+					},
+					"position": [1, 2, 3]
+				},
+				"Body": {
+					"position": {
+						"0.0": {"post": [0, 0, 0], "lerp_mode": "catmullrom"},
+						"0.25": {"post": [0, 1, 0], "lerp_mode": "catmullrom"},
+						"0.5": {"pre": [0, 0.5, 0], "post": {"vector": [0, -1, 0]}, "lerp_mode": "catmullrom"}
+					},
+					"scale": 1.5
+				}
+			}
+		},
+		"StandIdle": {
+			"loop": "hold_on_last_frame",
+			"bones": {
+				"Head": {"rotation": {"0.0": [0, 0, 0], "2.0": [10, 0, 0]}}
+			}
+		},
+		"HeadShake": {
+			"animation_length": 0.8,
+			"bones": {
+				"Head": {"rotation": {"0.0": [0, 0, 0], "0.4": ["math.sin(query.anim_time * 90) * 10", 5, "3"]}}
+			}
+		},
+		"Gallop": {
+			"loop": false,
+			"bones": {
+				"Leg": {"rotation": 45}
+			}
+		}
+	}
+}

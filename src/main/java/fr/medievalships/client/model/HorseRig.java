@@ -1,0 +1,329 @@
+package fr.medievalships.client.model;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import fr.medievalships.core.caravan.HorseGait;
+
+/**
+ * The caravan's horse, ready to draw (1.42.0): a horse model (the external horse mod's, read by {@link BedrockGeo}, or the
+ * mod's own) with what the renderer needs on top of it, all measured on the model itself so that any horse with the usual
+ * bone names works:
+ *
+ * <ul>
+ * <li>the {@link #placement() placement}: the turn about Y that makes the horse face +Z (the caravan's forward; measured
+ * from its head), its scale, and the height that puts its hooves on the ground;</li>
+ * <li>{@link #pose} applies the gait's animations ({@link HorseGait}) and hides the saddle and the wings ({@code Saddle*},
+ * {@code Wings*});</li>
+ * <li>the {@link #bit bit}, where the reins end (both sides of the mouth), following the animated head;</li>
+ * <li>the armours ({@link #attach}): each top-level group of an armour model named like a bone of the horse follows that
+ * bone's animated transform ({@link BbModel#boneDelta}). An armour may be modelled around the horse as it is shown
+ * (its root bone's turn applied) or as the file stands before that turn (the horse along -X): {@link #attach} measures
+ * which fits the horse and uses it.</li>
+ * </ul>
+ */
+public final class HorseRig {
+	/** Bones never drawn: the external horse's saddle and wings. */
+	public static final List<String> HIDDEN_PREFIXES = List.of("Saddle", "Wings");
+	/** Bones looked for, in order, to find the head (the way the horse faces) and the bit. */
+	static final List<String> HEAD_BONES = List.of("Head", "Skull", "head", "tete", "Tete");
+	static final List<String> BIT_BONES = List.of("Mouth", "Nose", "DownLip", "Muzzle", "Skull", "Head", "head", "tete");
+
+	public final BbModel model;
+	/** Local blocks of the model -> the horse's frame (+Z forward, hooves at y 0): turn, scale and height (3x4). */
+	private final float[] placement;
+	private final double facingDegrees;
+	private final double scale;
+	/** Extent of the placed horse at rest: minX, minY, minZ, maxX, maxY, maxZ. */
+	private final double[] bounds;
+	private final BbModel.Bone bitBone;
+	/** The bit's centre at rest (model local blocks) and half the width of the mouth. */
+	private final double[] bitRest;
+	private final double bitHalfWidth;
+	private final BbModel.Bone[] hidden;
+
+	public HorseRig(BbModel model, double scale) {
+		this.model = model;
+		this.scale = scale > 0.05 && scale < 20 ? scale : 1.0;
+		BbModel.Pose rest = model.newPose();
+		List<BbModel.Bone> hide = new ArrayList<>();
+		for (BbModel.Bone b : model.bones) {
+			for (String p : HIDDEN_PREFIXES) {
+				if (b.name.startsWith(p)) {
+					hide.add(b);
+					rest.hidden[b.index] = true;
+				}
+			}
+		}
+		hidden = hide.toArray(new BbModel.Bone[0]);
+		double[] all = bounds(model, rest, null);
+		// the way it faces: from the middle of the horse to its head, snapped to a quarter turn
+		double facing = 0;
+		BbModel.Bone head = find(model, HEAD_BONES);
+		if (head != null && all != null) {
+			double[] hb = bounds(model, rest, head.name);
+			if (hb != null) {
+				double dx = (hb[0] + hb[3]) / 2 - (all[0] + all[3]) / 2, dz = (hb[2] + hb[5]) / 2 - (all[2] + all[5]) / 2;
+				// the yaw (about +Y, counter-clockwise seen from above as in the model frame) that brings (dx, dz) onto +Z
+				double ang = Math.toDegrees(Math.atan2(dx, dz));
+				facing = Math.round(ang / 90.0) * 90.0;
+			}
+		}
+		facingDegrees = facing;
+		// rotation about Y by -facing (brings the head onto +Z), then scale; the hooves on the ground
+		double r = Math.toRadians(-facing), c = Math.cos(r), s = Math.sin(r);
+		float[] m = {(float) (c * this.scale), 0, (float) (s * this.scale), 0, 0, (float) this.scale, 0, 0, (float) (-s * this.scale), 0,
+				(float) (c * this.scale), 0};
+		double minY = all == null ? 0 : all[1];
+		m[7] = (float) (-minY * this.scale);
+		placement = m;
+		bounds = all == null ? new double[] {-0.5, 0, -1, 0.5, 2, 1} : transformBounds(m, all);
+		BbModel.Bone bit = find(model, BIT_BONES);
+		bitBone = bit;
+		double[] bb = bit == null ? null : bounds(model, rest, bit.name);
+		if (bb != null) {
+			bitRest = new double[] {(bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, (bb[2] + bb[5]) / 2};
+			bitHalfWidth = Math.max(0.08, Math.min(0.4, Math.max(bb[3] - bb[0], bb[5] - bb[2]) / 4));
+		} else {
+			// no head bone: in front of the placed horse, at two thirds of its height (back to the model's frame)
+			float[] inv = BbModel.inverse(m);
+			double[] front = {0, bounds[4] * 0.75, bounds[5] - 0.2};
+			bitRest = inv == null ? front : apply(inv, front);
+			bitHalfWidth = 0.15;
+		}
+	}
+
+	/** The first bone of the model with one of these names, or null. */
+	static BbModel.Bone find(BbModel model, List<String> names) {
+		for (String n : names) {
+			BbModel.Bone b = model.bonesByName.get(n);
+			if (b != null) {
+				return b;
+			}
+		}
+		return null;
+	}
+
+	/** The rest extent (model local blocks) of a bone's subtree (null name: the whole model), or null when it draws nothing. */
+	static double[] bounds(BbModel model, BbModel.Pose pose, String bone) {
+		double[] b = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		BbModel.QuadSink sink = (p, uv, n, glow) -> {
+			for (int k = 0; k < 4; k++) {
+				for (int a = 0; a < 3; a++) {
+					b[a] = Math.min(b[a], p[k * 3 + a]);
+					b[a + 3] = Math.max(b[a + 3], p[k * 3 + a]);
+				}
+			}
+		};
+		if (bone == null) {
+			model.render(pose, sink);
+		} else {
+			model.renderSubtree(pose, bone, sink);
+		}
+		return b[0] > b[3] ? null : b;
+	}
+
+	/** The centre of the rest extent of a bone's subtree, or null. */
+	static double[] centre(BbModel model, BbModel.Pose pose, String bone) {
+		double[] b = bounds(model, pose, bone);
+		return b == null ? null : new double[] {(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2};
+	}
+
+	static double[] apply(float[] m, double[] p) {
+		return new double[] {m[0] * p[0] + m[1] * p[1] + m[2] * p[2] + m[3], m[4] * p[0] + m[5] * p[1] + m[6] * p[2] + m[7],
+				m[8] * p[0] + m[9] * p[1] + m[10] * p[2] + m[11]};
+	}
+
+	private static double[] transformBounds(float[] m, double[] b) {
+		double[] out = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		for (int i = 0; i < 8; i++) {
+			double[] p = apply(m, new double[] {(i & 1) == 0 ? b[0] : b[3], (i & 2) == 0 ? b[1] : b[4], (i & 4) == 0 ? b[2] : b[5]});
+			for (int a = 0; a < 3; a++) {
+				out[a] = Math.min(out[a], p[a]);
+				out[a + 3] = Math.max(out[a + 3], p[a]);
+			}
+		}
+		return out;
+	}
+
+	/** Local blocks of the model to the horse's frame (+Z forward, hooves on the ground), 3x4. */
+	public float[] placement() {
+		return placement;
+	}
+
+	/** The turn (degrees) found to make the model face +Z (0 for a horse modelled facing +Z, -90 / 90 / 180 otherwise). */
+	public double facingDegrees() {
+		return facingDegrees;
+	}
+
+	public double scale() {
+		return scale;
+	}
+
+	/** Extent of the horse at rest in its frame: minX, minY, minZ, maxX, maxY, maxZ. */
+	public double[] bounds() {
+		return bounds.clone();
+	}
+
+	/** Its length nose to tail (blocks). */
+	public double length() {
+		return bounds[5] - bounds[2];
+	}
+
+	/** Resets a pose and applies the animations (the gait's layers), the saddle and the wings hidden. */
+	public void pose(BbModel.Pose pose, List<HorseGait.Layer> layers) {
+		pose.reset();
+		if (layers != null) {
+			for (HorseGait.Layer l : layers) {
+				model.apply(pose, l.animation(), l.time(), l.weight());
+			}
+		}
+		for (BbModel.Bone b : hidden) {
+			model.hide(pose, b);
+		}
+	}
+
+	/** The transform of a bone in a pose, from the model's rest to the horse's frame (3x4: placement times the bone's delta). */
+	public float[] boneTransform(BbModel.Pose pose, BbModel.Bone bone) {
+		float[] d = model.boneDelta(pose, bone);
+		return d == null ? placement : BbModel.multiply(placement, BbModel.toBlocks(d));
+	}
+
+	/** The two ends of the reins at the bit (left then right), in the horse's frame, for a pose. */
+	public double[][] bit(BbModel.Pose pose) {
+		float[] m = bitBone == null ? placement : boneTransform(pose, bitBone);
+		double w = bitHalfWidth;
+		// the mouth's sides along the model's own x (the horse's left / right once placed); the facing turn is in m
+		double[] side = facingSide();
+		double[] l = {bitRest[0] + side[0] * w, bitRest[1], bitRest[2] + side[2] * w};
+		double[] r = {bitRest[0] - side[0] * w, bitRest[1], bitRest[2] - side[2] * w};
+		return new double[][] {apply(m, l), apply(m, r)};
+	}
+
+	/** The horse's left in the model's frame (before the placement's turn). */
+	private double[] facingSide() {
+		double a = Math.toRadians(facingDegrees);
+		// the placement turns by -facing; the horse's left (+X once placed) is +X turned back by +facing
+		return new double[] {Math.cos(a), 0, -Math.sin(a)};
+	}
+
+	// ------------------------------------------------------------------ armours
+
+	/** An armour fitted on this horse: its parts (a top-level group and the horse bone it follows) and its frame. */
+	public static final class Armor {
+		public final BbModel model;
+		public final List<BbModel.Bone> parts = new ArrayList<>();
+		public final List<BbModel.Bone> bones = new ArrayList<>();
+		/** Groups named like no bone of the horse: drawn with the horse's root (they do not move with the legs). */
+		public final List<String> unmatched = new ArrayList<>();
+		/** Armour local blocks -> horse model local blocks (identity, or the horse's root turn). */
+		float[] frame;
+		/** "affiché" (modelled around the horse as shown) or "fichier" (before the root bone's turn). */
+		public String frameName = "affiché";
+
+		Armor(BbModel model) {
+			this.model = model;
+		}
+	}
+
+	/** Fits an armour model on this horse (see the class comment), measuring which of its two possible frames fits. */
+	public Armor attach(BbModel armor) {
+		Armor a = new Armor(armor);
+		BbModel.Pose horseRest = model.newPose();
+		BbModel.Pose armorRest = armor.newPose();
+		List<double[]> armorCentres = new ArrayList<>(), horseCentres = new ArrayList<>();
+		BbModel.Bone root = model.roots().isEmpty() ? null : model.roots().get(0);
+		for (BbModel.Bone g : armor.roots()) {
+			BbModel.Bone hb = model.bonesByName.get(g.name);
+			if (hb == null) {
+				hb = root;
+				a.unmatched.add(g.name);
+			}
+			if (hb == null) {
+				continue;
+			}
+			a.parts.add(g);
+			a.bones.add(hb);
+			if (hb != root || model.roots().size() > 1) {
+				double[] ac = centre(armor, armorRest, g.name), hc = centre(model, horseRest, hb.name);
+				if (ac != null && hc != null) {
+					armorCentres.add(ac);
+					horseCentres.add(hc);
+				}
+			}
+		}
+		float[] identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+		float[] rootTurn = root == null ? identity : BbModel.toBlocks(model.restTransform(root));
+		double eShown = error(identity, armorCentres, horseCentres), eFile = error(rootTurn, armorCentres, horseCentres);
+		if (eFile + 1e-6 < eShown) {
+			a.frame = rootTurn;
+			a.frameName = "fichier";
+		} else {
+			a.frame = identity;
+		}
+		return a;
+	}
+
+	private static double error(float[] m, List<double[]> from, List<double[]> to) {
+		double e = 0;
+		for (int i = 0; i < from.size(); i++) {
+			double[] p = apply(m, from.get(i));
+			double[] q = to.get(i);
+			e += Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]));
+		}
+		return e;
+	}
+
+	/** The transform of an armour part in a pose of the horse: armour local blocks to the horse's frame (3x4). */
+	public float[] armorTransform(BbModel.Pose horsePose, Armor armor, int part) {
+		return BbModel.multiply(boneTransform(horsePose, armor.bones.get(part)), armor.frame);
+	}
+
+	// ------------------------------------------------------------------ drawing through a transform
+
+	/**
+	 * A sink that moves the quads by a 3x4 transform (local blocks) before passing them on: the horse placed, an armour part
+	 * following its bone. Set {@link #matrix} before each use; one per renderer (render thread).
+	 */
+	public static final class TransformSink implements BbModel.QuadSink {
+		public float[] matrix = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+		public BbModel.QuadSink target;
+		private final float[] p = new float[12], n = new float[3];
+
+		public TransformSink(BbModel.QuadSink target) {
+			this.target = target;
+		}
+
+		@Override
+		public void quad(float[] pos, float[] uv, float[] normal, boolean glow) {
+			quad(pos, uv, normal, glow, false, false);
+		}
+
+		@Override
+		public void quad(float[] pos, float[] uv, float[] normal, boolean glow, boolean lit) {
+			quad(pos, uv, normal, glow, lit, false);
+		}
+
+		@Override
+		public void quad(float[] pos, float[] uv, float[] normal, boolean glow, boolean lit, boolean twoSided) {
+			float[] m = matrix;
+			for (int k = 0; k < 4; k++) {
+				float x = pos[k * 3], y = pos[k * 3 + 1], z = pos[k * 3 + 2];
+				p[k * 3] = m[0] * x + m[1] * y + m[2] * z + m[3];
+				p[k * 3 + 1] = m[4] * x + m[5] * y + m[6] * z + m[7];
+				p[k * 3 + 2] = m[8] * x + m[9] * y + m[10] * z + m[11];
+			}
+			float nx = m[0] * normal[0] + m[1] * normal[1] + m[2] * normal[2];
+			float ny = m[4] * normal[0] + m[5] * normal[1] + m[6] * normal[2];
+			float nz = m[8] * normal[0] + m[9] * normal[1] + m[10] * normal[2];
+			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+			if (len < 1e-6f) {
+				return;
+			}
+			n[0] = nx / len;
+			n[1] = ny / len;
+			n[2] = nz / len;
+			target.quad(p, uv, n, glow, lit, twoSided);
+		}
+	}
+}

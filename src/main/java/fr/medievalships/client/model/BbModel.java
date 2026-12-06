@@ -549,6 +549,93 @@ public final class BbModel {
 		return inv == null ? null : compose(posed, inv);
 	}
 
+	/**
+	 * How the animations of a pose move a bone itself (1.42.0: the caravan horse's armour, modelled at rest around the horse,
+	 * follows the animated bones): the bone's transform in the pose (its parents' and its own) times the inverse of its
+	 * transform at rest (3x4 affine, Blockbench pixels); null when no animation moves it (nothing to move).
+	 */
+	public float[] boneDelta(Pose pose, Bone b) {
+		if (b == null || !b.animated) {
+			return null;
+		}
+		java.util.ArrayDeque<Bone> chain = new java.util.ArrayDeque<>();
+		for (Bone a = b; a != null; a = a.parent) {
+			chain.push(a);
+		}
+		float[] posed = IDENTITY.clone(), rest = IDENTITY.clone();
+		float[] euler = new float[3], rot = new float[9], local = new float[12];
+		for (Bone a : chain) {
+			float[] r = restMatrix(a);
+			rest = compose(rest, r);
+			if (!a.animated || a.index >= pose.rot.length) {
+				posed = compose(posed, r);
+				continue;
+			}
+			int i0 = a.index;
+			euler[0] = a.rotation[0] + pose.rot[i0][0];
+			euler[1] = a.rotation[1] + pose.rot[i0][1];
+			euler[2] = a.rotation[2] + pose.rot[i0][2];
+			float[] R = rotationMatrix(euler, rot);
+			float[] sc = pose.scale[i0], o = a.origin, t = pose.pos[i0];
+			for (int i = 0; i < 3; i++) {
+				float off = o[i] + t[i];
+				for (int j = 0; j < 3; j++) {
+					float v = R[i * 3 + j] * sc[j];
+					local[i * 4 + j] = v;
+					off -= v * o[j];
+				}
+				local[i * 4 + 3] = off;
+			}
+			posed = compose(posed, local);
+		}
+		float[] inv = invertAffine(rest);
+		return inv == null ? null : compose(posed, inv);
+	}
+
+	/** A bone's transform at rest, its parents' and its own composed (3x4 affine, Blockbench pixels; 1.42.0). */
+	public float[] restTransform(Bone b) {
+		java.util.ArrayDeque<Bone> chain = new java.util.ArrayDeque<>();
+		for (Bone a = b; a != null; a = a.parent) {
+			chain.push(a);
+		}
+		float[] m = IDENTITY.clone();
+		for (Bone a : chain) {
+			m = compose(m, restMatrix(a));
+		}
+		return m;
+	}
+
+	/** The root bones of the model (the top-level groups of the outliner), in the file's order. */
+	public List<Bone> roots() {
+		return java.util.Collections.unmodifiableList(roots);
+	}
+
+	/**
+	 * A 3x4 affine transform of Blockbench pixels as the same transform of model-local blocks (x = -bbX/16, y = bbY/16,
+	 * z = -bbZ/16), the frame {@link #render} emits in (1.42.0).
+	 */
+	public static float[] toBlocks(float[] m) {
+		float[] s = {-1, 1, -1};
+		float[] r = new float[12];
+		for (int i = 0; i < 3; i++) {
+			for (int j = 0; j < 3; j++) {
+				r[i * 4 + j] = s[i] * m[i * 4 + j] * s[j];
+			}
+			r[i * 4 + 3] = s[i] * m[i * 4 + 3] / 16f;
+		}
+		return r;
+	}
+
+	/** {@code a * b} of two 3x4 affine transforms (1.42.0: the caravan's horse and its armour). */
+	public static float[] multiply(float[] a, float[] b) {
+		return compose(a, b);
+	}
+
+	/** The inverse of a 3x4 affine transform, or null when it is singular (1.42.0). */
+	public static float[] inverse(float[] m) {
+		return invertAffine(m);
+	}
+
 	/** The inverse of a 3x4 affine transform, or null when it is singular. */
 	static float[] invertAffine(float[] m) {
 		float det = det3(m);
