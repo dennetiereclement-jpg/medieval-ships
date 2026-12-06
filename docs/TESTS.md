@@ -18,6 +18,24 @@ toutes réussies** (version 1.6.0, avec et sans Lithium, en solo et sur serveur 
 Le test (`src/gametest/.../ShipClientGameTest.java`) crée un monde, des bassins, met les navires
 à l'eau puis vérifie (résultats et captures publiés sur les branches `test-results-<variante>`) :
 
+### Caméra de pilotage et moteur sonore des véhicules — 1.42.0
+
+`VehicleCameraGameTest` (seul avec `-PgametestOnly=vehicules`, et dans le scénario complet), en solo et sur serveur
+dédié, sur la barque, la galère et le navire de guerre : à la barre la caméra passe en 3e personne derrière et au-dessus
+(cos 1,000 avec l'arrière, élévation 26,6°) à la distance de la table de `docs/CAMERA_ET_SONS.md` (7,5 / 28,2 / 75,9
+blocs, écart nul), la 1re personne mémorisée ; sur la galère, avec les **vraies entrées** du client de test (bouton
+gauche maintenu, curseur déplacé, molette) : orbite de 81° sans tourner le joueur ni le navire, qui avance toujours aux
+touches ; relâché, la caméra attend (81° après 0,8 s), revient progressivement (65° après 1,8 s) puis se recale (0,01°) ;
+un clic court est rendu au jeu (le bras frappe) ; la molette zoome jusqu'aux bornes (12,7 et 62,0) sans changer d'objet ;
+F5 rend la vue de Minecraft puis la caméra de pilotage ; en quittant la barre, transition puis 1re personne rendue
+(caméra aux yeux) ; un passager garde sa vue et sa molette change l'objet. Sons : un contrôleur par navire, une seule
+instance par boucle (2, 4, 6 boucles), aucune relance en 100 ticks, contrôleur fermé à 150 blocs et recréé au retour ;
+navire supprimé sous le pilote : caméra coupée aussitôt (perspective rendue), sons arrêtés. 112 vérifications, toutes
+réussies dans les quatre variantes (commit `22c6436a5`, branche `feat/vehicules-142-commun`) ; captures
+`vehicules_*`. JUnit : `VehicleFramingTest`, `PilotCameraRigTest`, `ShipVehicleInfoTest`, `VehicleSoundProfileTest`,
+`VehicleSoundMixerTest`, `VehicleSoundEngineProfilesTest`. **Non vérifié** : l'écoute réelle (pas de sortie audio sur
+les machines de test, OpenAL absent : seuls les instances, volumes et positions sont contrôlés).
+
 ### Champ de bataille, série 2 : le siège (105 objets) et animations déclenchées — 1.40.0
 
 Le même `BatailleGameTest`, étendu : la série 2 sur sa propre planche (z 17270, plus espacée) et ses autres couleurs, posées,
