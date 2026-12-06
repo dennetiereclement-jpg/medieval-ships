@@ -153,7 +153,8 @@ vers −X avant le lacet de `Main`, gauche en −Z), avant les rotations de repo
 la chaîne complète de son os (parents, pivots, rotations de repos, puis l'animation) ; sur le cheval externe, lu avec le
 retournement de X de l'import Blockbench/GeckoLib, l'armure est retournée de même (normales comprises, dessin sans
 élimination des faces arrière) ; le cheval de secours, écrit dans le même repère que les armures, les porte telles
-quelles. Vérifié par les trois vecteurs de test du contrat (armure royale) sur les deux chevaux. Un groupe au nom inconnu
+quelles. Vérifié par les quatre vecteurs de test du contrat (§1.9, armure royale : `chanfrein_front`, `crinet_g1`,
+`collier_oblique_g`, `caparacon_g`) sur les deux chevaux. Un groupe au nom inconnu
 suit la racine (une ligne de journal). Éléments `glow*` en pleine lumière.
 
 ## Chevaux : externe et de secours
@@ -187,8 +188,11 @@ suit la racine (une ligne de journal). Éléments `glow*` en pleine lumière.
   `Sniff`), `Walk`, `Trot`, `Canter`, `Gallop`, `WalkingBackwards`, `TurnLeftCycle`/`TurnRightCycle` en virage à
   l'arrêt. Fondus entre allures ; vitesse de lecture proportionnelle à la vitesse réelle (`allures` = blocs/tick
   parcourus à la vitesse de lecture normale de chaque allure : pas de patinage). Une allure que `chevaux.json` ne donne pas
-  est **mesurée sur le modèle** au chargement (vitesse des sabots au sol) ; un cycle dessiné à l'envers (sabots qui
-  glissent vers l'avant au sol) est joué à rebours, une ligne de journal le signale. Os `Saddle*` et `Wings*` masqués.
+  est **mesurée sur le modèle** au chargement : vitesse moyenne d'un sabot pendant qu'il est au sol, ce qui annule son
+  glissement net sur l'appui (cheval de secours de la révision 1.42.0 : marche 0,050, trot 0,084, petit galop 0,139,
+  galop 0,230, recul 0,033 bloc/tick, tous dans le bon sens ; glissement net mesuré sous 4 % à chaque allure). Par
+  sécurité, un cycle dessiné à l'envers (sabots qui glissent vers l'avant au sol) serait joué à rebours, avec une ligne
+  de journal ; aucun sens n'est imposé en dur. Os `Saddle*` et `Wings*` masqués.
 - **Rênes** : deux lanières fines des mains du conducteur (`reins` du descripteur) au mors du cheval (os `Head`/`Skull`),
   plus tendues avec la vitesse. Le conducteur a les bras tendus (mixin du modèle du joueur).
 - Sons du cheval : événements vanilla `entity.horse.*`, référencés par les profils de sons.

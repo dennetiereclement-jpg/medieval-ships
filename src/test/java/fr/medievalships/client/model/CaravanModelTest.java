@@ -309,11 +309,16 @@ class CaravanModelTest {
 		return b;
 	}
 
-	/** The three test vectors of the armours' contract (royal armour), in the raw frame, pixels: min then max corner. */
+	/**
+	 * The four test vectors of the armours' contract (royal armour, {@code docs/CARAVANES_CHEVAUX.md} §1.9), in the raw
+	 * frame, pixels: min then max corner. A rotated element on a rotated bone (the chamfron plate on the skull), an element
+	 * on the neck turned at rest, a rotated element on a bone not turned (the collar's oblique), a plain one (the flank).
+	 */
 	static final Object[][] VECTORS = {
-			{"frontal", new double[] {-26.715, 38.610, -3.15, -25.756, 39.559, 3.15}},
+			{"chanfrein_front", new double[] {-28.835, 36.740, -3.2, -24.825, 40.646, 3.2}},
 			{"crinet_g1", new double[] {-19.107, 32.982, -3.7, -14.971, 37.247, -3.35}},
-			{"caparacon_g", new double[] {-4.6, 17.7, -9.55, 7.4, 32.85, -9.15}}};
+			{"collier_oblique_g", new double[] {-12.153, 25.351, -10.5, -3.947, 34.549, -9.8}},
+			{"caparacon_g", new double[] {-2, 16.4, -9, 15.9, 31.33, -8.65}}};
 
 	@Test
 	void theRoyalArmourSitsOnTheModsHorseAsTheContractSays() {
@@ -338,12 +343,21 @@ class CaravanModelTest {
 				"TurnLeftCycle", "TurnRightCycle")) {
 			assertTrue(h.animations.containsKey(anim), anim);
 		}
-		// placed: the head in front, the frontal piece high on the head, the left pieces on one side, the right ones on the other
+		// placed: the head in front, the chamfron plate high on the head, the left pieces on the side of the left foreleg
+		// (the mod's horse is drawn as written, in the raw frame, like its armours: its "left" is wherever its FrontLeft is)
 		assertEquals(0, rig.facingDegrees(), 1e-9);
 		BbModel.Pose rest = h.newPose();
 		rig.pose(rest, List.of());
-		double[] frontal = partExtent(rig, rig.attach(single(royal, "frontal")), 0, rest);
-		assertTrue(frontal[2] > 1.0 && frontal[1] > 2.0, "the frontal piece on the head, in front and high");
+		double[] front = partExtent(rig, rig.attach(single(royal, "chanfrein_front")), 0, rest);
+		assertTrue(front[2] > 1.0 && front[1] > 2.0, "the chamfron plate on the head, in front and high: " + java.util.Arrays.toString(front));
+		double[] leg = horseExtent(rig, rest, "FrontLeft");
+		double side = Math.signum(leg[0] + leg[3]);
+		assertTrue(side != 0, "the left foreleg is on one side");
+		for (String left : List.of("collier_oblique_g", "caparacon_g", "crinet_g1")) {
+			double[] e = partExtent(rig, rig.attach(single(royal, left)), 0, rest);
+			assertTrue(side > 0 ? e[0] > 0.1 : e[3] < -0.1,
+					left + " on the left foreleg's side: " + java.util.Arrays.toString(e));
+		}
 	}
 
 	@Test
@@ -357,6 +371,69 @@ class CaravanModelTest {
 			assertEquals(ExternalHorseLocalTest.naturalSpeed(h, rig, gait), v, 0.01, gait + ": the engine measures like the test");
 			System.out.printf(java.util.Locale.ROOT, "[cheval de secours] %s : %.2f s, vitesse naturelle %.4f bloc/tick%n", gait, h.animations.get(gait).length, v);
 			assertTrue(Math.abs(v) > 0.005 && Math.abs(v) < 0.8, gait + ": " + v);
+			// drawn the right way round (horses' team, 1.42.0 revision): forward on the ground, backward for the back gait
+			assertTrue(gait.equals(HorseGait.BACK) ? v < 0 : v > 0, gait + " drawn the right way round: " + v);
+		}
+	}
+
+	@Test
+	void theModsHorseKeepsItsHoovesOnTheGround() {
+		// the speeds the client measures on the mod's horse (CaravanModels, no "allures" for it in chevaux.json): none played
+		// backwards, and at each gait's speed the hooves on the ground do not slide (net slip over their stance)
+		JsonObject horse = resource("/assets/medievalships/models/entity/caravane_cheval.bbmodel");
+		org.junit.jupiter.api.Assumptions.assumeTrue(horse != null, "the horses' team's file is not there");
+		BbModel h = new BbModel(horse, null, null);
+		HorseRig rig = new HorseRig(h, 1.0, false);
+		HorseGait.Speeds speeds = new HorseGait.Speeds();
+		for (String g : List.of("Walk", "Trot", "Canter", "Gallop", "WalkingBackwards")) {
+			double v = rig.naturalSpeed(g);
+			speeds.set(g, g.equals(HorseGait.BACK) ? -v : v);
+		}
+		assertEquals(java.util.Set.of(), speeds.reversed, "no cycle played backwards");
+		List<BbModel.Bone> hooves = new java.util.ArrayList<>();
+		List<double[]> centres = new java.util.ArrayList<>();
+		for (String name : HorseRig.HOOF_BONES) {
+			double[] c = h.bonesByName.containsKey(name) ? HorseRig.centre(h, h.newPose(), name) : null;
+			if (c != null) {
+				hooves.add(h.bonesByName.get(name));
+				centres.add(c);
+			}
+		}
+		assertEquals(4, hooves.size(), "four hooves");
+		// body speeds (blocks per tick) inside each gait's own band
+		for (double speed : new double[] {0.045, 0.11, 0.2, 0.26, -0.03}) {
+			HorseGait gait = new HorseGait(speeds, n -> h.animations.containsKey(n) ? h.animations.get(n).length : 0, 3L);
+			BbModel.Pose pose = h.newPose();
+			// a fifth of a tick per step, like a frame: the stance is followed finely
+			int steps = 2000;
+			double dt = 0.01, move = speed * dt * 20;
+			double[][] y = new double[4][steps], z = new double[4][steps];
+			for (int i = 0; i < steps; i++) {
+				gait.update(speed, 0, dt);
+				rig.pose(pose, gait.layers());
+				for (int k = 0; k < 4; k++) {
+					double[] q = HorseRig.apply(rig.boneTransform(pose, hooves.get(k)), centres.get(k));
+					y[k][i] = q[1];
+					z[k][i] = q[2];
+				}
+			}
+			double slip = 0, travel = 0;
+			for (int k = 0; k < 4; k++) {
+				double low = Double.MAX_VALUE;
+				for (int i = 500; i < steps; i++) {
+					low = Math.min(low, y[k][i]);
+				}
+				for (int i = 500; i < steps - 1; i++) {
+					if (y[k][i] < low + 0.04 && y[k][i + 1] < low + 0.04) {
+						// the body goes forward by move each step: a hoof on the ground goes as much back under it
+						slip += z[k][i + 1] - z[k][i] + move;
+						travel += Math.abs(move);
+					}
+				}
+			}
+			System.out.printf(java.util.Locale.ROOT, "[cheval de secours] %.3f bloc/tick (%s) : glissement net %.1f %% de la course%n", speed,
+					gait.dominant(), 100 * slip / travel);
+			assertTrue(travel > 0 && Math.abs(slip) < 0.15 * travel, speed + " (" + gait.dominant() + "): net slip " + slip + " over " + travel);
 		}
 	}
 
