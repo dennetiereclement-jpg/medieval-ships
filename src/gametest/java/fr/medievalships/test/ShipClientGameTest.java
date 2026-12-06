@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "caravanes");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -276,6 +276,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the functional war tents (1.41.0)
 			TentesGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
+		if (ONLY.equals("caravanes")) {
+			// the travelling caravans alone (1.42.0): -PgametestOnly=caravanes
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			CaravanGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
 		if (ONLY.equals("perf")) {
@@ -511,6 +522,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			BatailleGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the functional war tents (1.41.0): placed, walked into, seats, beds and healing, arsenal items, faction textures, commands
 			TentesGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the travelling caravans (1.42.0): /caravane test, item, boarding, driving (flat, hill, wall), dismissal, disconnection
+			CaravanGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}

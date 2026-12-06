@@ -145,12 +145,16 @@ lumière, `lit*` éclairés par les lanternes.
 
 ### Armures
 
-Chaque **groupe de premier niveau** porte le nom exact de l'os du cheval qu'il suit (`Head`, `Skull`, `MainNeck1`,
-`BaseFront`, `Middle`, `Belly`, `Base`, `FrontLeftLeg`, `FrontRightLeg`, `BackLeft`, `BackRight`, `Tail`…), modélisé
-dans le repère du fichier du cheval (pixels ; cheval tel qu'affiché, ou tourné vers −X avant le lacet de l'os `Main` : les deux repères sont reconnus). Le groupe reçoit la même chaîne
-de transformations animées que l'os ; ses sous-groupes et éléments sont dessinés tels quels. Un groupe au nom inconnu
-suit le corps (`Main`/racine). La même armure va sur le cheval externe et sur le cheval de secours. Éléments `glow*`
-émissifs.
+Contrat complet dans `docs/CARAVANES_CHEVAUX.md` (§1). Chaque **groupe de premier niveau** porte le nom exact de l'os
+du cheval qu'il suit (`Skull`, `MainNeck1`, `BaseFront`, `FrontLeft`, `FrontRight`, `Middle`, `Base`, `FrontLeftShin`,
+`FrontRightShin`, `Bone6`, `Bone13`, `HoofFrontLeft`, `HoofFrontRight`, `HoofBackLeft`, `HooftBackRight`…). Les éléments
+sont écrits comme les cubes du fichier geo du cheval externe, dans son repère **tel qu'écrit** (pixels, cheval tourné
+vers −X avant le lacet de `Main`, gauche en −Z), avant les rotations de repos des os. Le moteur applique à chaque groupe
+la chaîne complète de son os (parents, pivots, rotations de repos, puis l'animation) ; sur le cheval externe, lu avec le
+retournement de X de l'import Blockbench/GeckoLib, l'armure est retournée de même (normales comprises, dessin sans
+élimination des faces arrière) ; le cheval de secours, écrit dans le même repère que les armures, les porte telles
+quelles. Vérifié par les trois vecteurs de test du contrat (armure royale) sur les deux chevaux. Un groupe au nom inconnu
+suit la racine (une ligne de journal). Éléments `glow*` en pleine lumière.
 
 ## Chevaux : externe et de secours
 
@@ -166,7 +170,7 @@ suit le corps (`Main`/racine). La même armure va sur le cheval externe et sur l
   },
   "secours": {"modele": "medievalships:models/entity/caravane_cheval.bbmodel", "echelle": 1.0},
   "robes": {"royale": "autonomous_colored_horses:textures/entity/horse/coats/5_v_brown.png", "...": "..."},
-  "robes_secours": {"royale": "medievalships:textures/entity/caravane_cheval_royale.png"}
+  "robes_secours": {"royale": "medievalships:textures/entity/caravane_cheval_bai.png", "...": "..."}
 }
 ```
 
@@ -182,7 +186,9 @@ suit le corps (`Main`/racine). La même armure va sur le cheval externe et sur l
 - **Animations** (mêmes noms pour les deux chevaux) : `StandIdle` (+ de temps en temps `HeadShake`, `TailSwish`,
   `Sniff`), `Walk`, `Trot`, `Canter`, `Gallop`, `WalkingBackwards`, `TurnLeftCycle`/`TurnRightCycle` en virage à
   l'arrêt. Fondus entre allures ; vitesse de lecture proportionnelle à la vitesse réelle (`allures` = blocs/tick
-  parcourus à la vitesse de lecture normale de chaque allure : pas de patinage). Os `Saddle*` et `Wings*` masqués.
+  parcourus à la vitesse de lecture normale de chaque allure : pas de patinage). Une allure que `chevaux.json` ne donne pas
+  est **mesurée sur le modèle** au chargement (vitesse des sabots au sol) ; un cycle dessiné à l'envers (sabots qui
+  glissent vers l'avant au sol) est joué à rebours, une ligne de journal le signale. Os `Saddle*` et `Wings*` masqués.
 - **Rênes** : deux lanières fines des mains du conducteur (`reins` du descripteur) au mors du cheval (os `Head`/`Skull`),
   plus tendues avec la vitesse. Le conducteur a les bras tendus (mixin du modèle du joueur).
 - Sons du cheval : événements vanilla `entity.horse.*`, référencés par les profils de sons.

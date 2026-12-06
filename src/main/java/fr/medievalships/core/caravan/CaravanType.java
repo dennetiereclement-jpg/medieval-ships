@@ -13,15 +13,15 @@ import java.util.Locale;
  */
 public enum CaravanType {
 	ROYALE("royale", "Caravane royale", "Royal Caravan", "caravane_bois", "5_v_brown"),
-	GUERRIER("guerrier", "Caravane du guerrier", "Warrior's Caravan", "caravane_bois", "4_v_chestnut"),
+	GUERRIER("guerrier", "Caravane du guerrier", "Warrior's Caravan", "caravane_bois", "5_v_brown"),
 	DRUIDE("druide", "Caravane du druide", "Druid's Caravan", "caravane_bois", "1_v_white"),
 	ARCANIQUE("arcanique", "Caravane arcanique", "Arcane Caravan", "caravane_magique", "3_v_black"),
-	INGENIEUR("ingenieur", "Caravane de l'ingénieur", "Engineer's Caravan", "caravane_vapeur", "7_v_buckskin"),
+	INGENIEUR("ingenieur", "Caravane de l'ingénieur", "Engineer's Caravan", "caravane_vapeur", "4_v_chestnut"),
 	INDUSTRIELLE("industrielle", "Caravane industrielle", "Industrial Caravan", "caravane_vapeur", "2_v_gray"),
-	RUINES("ruines", "Caravane des ruines", "Ruins Caravan", "caravane_ruines", "6_v_roan"),
+	RUINES("ruines", "Caravane des ruines", "Ruins Caravan", "caravane_ruines", "7_v_buckskin"),
 	CORSAIRE("corsaire", "Caravane du corsaire", "Corsair's Caravan", "caravane_bois", "3_v_black"),
 	ARCHIMAGE("archimage", "Caravane de l'archimage", "Archmage's Caravan", "caravane_magique", "3_v_black"),
-	CHASSEUR_DRAGONS("chasseur_dragons", "Caravane du chasseur de dragons", "Dragon Hunter's Caravan", "caravane_dragon", "4_v_chestnut");
+	CHASSEUR_DRAGONS("chasseur_dragons", "Caravane du chasseur de dragons", "Dragon Hunter's Caravan", "caravane_dragon", "6_v_roan");
 
 	/** Every caravan, in the order of the creative tab, of {@code /caravane test} and of the docs. */
 	public static final List<CaravanType> ALL = List.of(values());

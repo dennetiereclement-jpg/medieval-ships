@@ -223,9 +223,10 @@ public final class CaravanModels {
 			BedrockGeo.Report report = new BedrockGeo.Report();
 			try {
 				BbModel m = BedrockGeo.load(geoJson, animJson, report);
-				HorseRig rig = new HorseRig(m, number(ext, "echelle", 1.0));
+				HorseRig rig = new HorseRig(m, number(ext, "echelle", 1.0), true);
 				HorseGait.Speeds speeds = new HorseGait.Speeds();
 				speeds(object(ext, "allures"), speeds);
+				measure(rig, speeds, object(ext, "allures"), "external");
 				external = new Horse(m, rig, speeds, "externe (" + geo + ")", true, null);
 				externalReport = report;
 				String line = "Caravans: external horse read: " + report.bones + " bones, " + report.cubes + " cubes, " + report.animations + " animations"
@@ -262,6 +263,7 @@ public final class CaravanModels {
 				HorseRig rig = new HorseRig(m, number(sec, "echelle", 1.0));
 				HorseGait.Speeds speeds = new HorseGait.Speeds();
 				speeds(object(sec, "allures"), speeds);
+				measure(rig, speeds, object(sec, "allures"), "mod's");
 				List<Identifier> tex = textures(manager, fbJson, "caravane_cheval", fbPath.toString());
 				Identifier explicit = id(string(sec, "texture"));
 				fallback = new Horse(m, rig, speeds, "secours (" + fbPath + ")", false, explicit != null ? explicit : tex.get(0));
@@ -281,10 +283,34 @@ public final class CaravanModels {
 			speeds.canter = 0.2;
 			speeds.gallop = 0.32;
 			speeds.back = 0.04;
-			fallback = new Horse(m, new HorseRig(m, 1.0), speeds, "provisoire (intégré)", false, null);
+			fallback = new Horse(m, new HorseRig(m, 1.0, true), speeds, "provisoire (intégré)", false, null);
 			for (CaravanType t : CaravanType.ALL) {
 				COATS_FALLBACK.putIfAbsent(t, Identifier.of(CaravanFallbacks.horseTexture(t.defaultCoat())));
 			}
+		}
+	}
+
+	/**
+	 * The natural speed of each gait {@code chevaux.json} does not give, measured on the model's own strides (no sliding
+	 * hooves whatever horse is drawn); a cycle made the other way round is played backwards. One log line.
+	 */
+	private static void measure(HorseRig rig, HorseGait.Speeds speeds, @Nullable JsonObject given, String which) {
+		StringBuilder sb = new StringBuilder();
+		for (String g : List.of(HorseGait.WALK, HorseGait.TROT, HorseGait.CANTER, HorseGait.GALLOP, HorseGait.BACK)) {
+			if (given != null && given.has(g)) {
+				continue;
+			}
+			double v = rig.naturalSpeed(g);
+			if (!Double.isFinite(v)) {
+				continue;
+			}
+			// the backing-up cycle's own way is backward: its hooves move forward under the body
+			double own = g.equals(HorseGait.BACK) ? -v : v;
+			speeds.set(g, own);
+			sb.append(String.format(java.util.Locale.ROOT, " %s %.3f%s", g, Math.abs(own), own < 0 ? " (joué à rebours)" : ""));
+		}
+		if (sb.length() > 0) {
+			MedievalShips.LOGGER.info("Caravans: gaits of the {} horse measured on its strides (blocks/tick):{}", which, sb);
 		}
 	}
 

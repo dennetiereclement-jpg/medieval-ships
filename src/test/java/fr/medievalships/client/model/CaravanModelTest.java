@@ -22,7 +22,7 @@ import fr.medievalships.core.caravan.HorseGait;
 
 /**
  * The caravans' models (1.42.0): the provisional wagon and horse, the procedural animation of a caravan's bones, the horse
- * placed facing forward, the armour following the horse's bones (in either of its two frames), {@link BbModel#boneDelta}.
+ * placed facing forward, the armours fitted as their contract says (docs/CARAVANES_CHEVAUX.md), {@link BbModel#boneDelta}.
  */
 class CaravanModelTest {
 	static BbModel wagon() {
@@ -137,27 +137,35 @@ class CaravanModelTest {
 		assertTrue(bit[0][2] > 0.5, "the head in front once turned: " + bit[0][2]);
 	}
 
-	/** An armour of two parts: a head piece around the provisional horse's skull, a blanket around its middle. */
-	static BbModel armor(boolean fileFrame, BbModel horse) {
-		// measured on the horse as shown (local blocks), then written in Blockbench pixels, or in the file's frame
-		double[] head = HorseRig.centre(horse, horse.newPose(), "Skull"), mid = HorseRig.centre(horse, horse.newPose(), "Middle");
+	/** A small Bedrock horse: the root turned like the external horse's, a neck turned at rest, a skull, a left leg. */
+	static final String GEO = """
+			{"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.t", "texture_width": 64, "texture_height": 64},
+			 "bones": [
+			  {"name": "Main", "pivot": [0, 0, 0], "rotation": [0, -90, 0]},
+			  {"name": "Body", "parent": "Main", "pivot": [0, 12, 0], "cubes": [{"origin": [-8, 12, -5], "size": [16, 10, 10], "uv": [0, 0]}]},
+			  {"name": "NeckJoint1", "parent": "Body", "pivot": [-8, 20, 0], "rotation": [0, 0, -15]},
+			  {"name": "Skull", "parent": "NeckJoint1", "pivot": [-12, 26, 0], "rotation": [10, 5, 0],
+			   "cubes": [{"origin": [-16, 24, -3], "size": [6, 4, 5], "uv": [0, 20]}]},
+			  {"name": "FrontLeft", "parent": "Body", "pivot": [-6, 12, -3], "cubes": [{"origin": [-7, 0, -5], "size": [2, 12, 2], "uv": [0, 40]}]}]}]}""";
+	static final String ANIM = """
+			{"animations": {"HeadShake": {"loop": true, "animation_length": 1, "bones": {
+			  "Skull": {"rotation": {"0": [0, 0, 0], "0.5": [0, 30, 10], "1": [0, 0, 0]}},
+			  "NeckJoint1": {"rotation": {"0": [0, 0, 0], "0.5": [0, 0, -20], "1": [0, 0, 0]}},
+			  "FrontLeft": {"rotation": {"0": [0, 0, 0], "0.5": [0, 0, 25], "1": [0, 0, 0]}, "position": {"0.5": [0, 1, 0]}}}}}}""";
+
+	/** An armour whose elements are boxes written in the raw frame of a horse file ({name, bone, x1, y1, z1, x2, y2, z2}). */
+	static BbModel armorOf(Object[][] boxes) {
 		JsonArray elements = new JsonArray(), outliner = new JsonArray();
-		float[] toFile = fileFrame ? BbModel.inverse(BbModel.toBlocks(horse.restTransform(horse.roots().get(0)))) : null;
 		int i = 0;
-		for (Object[] part : new Object[][] {{"Head", head}, {"Middle", mid}, {"Ornement", mid}}) {
-			double[] c = (double[]) part[1];
-			if (toFile != null) {
-				c = HorseRig.apply(toFile, c);
-			}
-			double bx = -c[0] * 16, by = c[1] * 16, bz = -c[2] * 16;
+		for (Object[] b : boxes) {
 			JsonObject el = JsonParser.parseString(String.format(java.util.Locale.ROOT,
-					"{\"uuid\": \"a%d\", \"name\": \"%s\", \"from\": [%f, %f, %f], \"to\": [%f, %f, %f], \"origin\": [0, 0, 0], \"faces\": {"
+					"{\"uuid\": \"a%d\", \"name\": \"%s\", \"from\": [%s, %s, %s], \"to\": [%s, %s, %s], \"origin\": [0, 0, 0], \"faces\": {"
 							+ "\"north\": {\"uv\": [0, 0, 1, 1], \"texture\": 0}, \"south\": {\"uv\": [0, 0, 1, 1], \"texture\": 0}}}",
-					i, i == 0 ? "glow_oeil" : "piece", bx - 1, by - 1, bz - 1, bx + 1, by + 1, bz + 1)).getAsJsonObject();
+					i, b[0], b[2], b[3], b[4], b[5], b[6], b[7])).getAsJsonObject();
 			elements.add(el);
 			JsonObject g = new JsonObject();
-			g.addProperty("name", (String) part[0]);
-			g.add("origin", JsonParser.parseString(String.format(java.util.Locale.ROOT, "[%f, %f, %f]", bx, by, bz)));
+			g.addProperty("name", (String) b[1]);
+			g.add("origin", JsonParser.parseString("[0, 0, 0]"));
 			JsonArray ch = new JsonArray();
 			ch.add("a" + i);
 			g.add("children", ch);
@@ -171,29 +179,234 @@ class CaravanModelTest {
 		return new BbModel(root, null, null);
 	}
 
+	/** The extent (placed horse frame) of what a sink receives. */
+	static double[] extent(java.util.function.Consumer<BbModel.QuadSink> draw) {
+		double[] b = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		draw.accept((p, uv, n, g) -> {
+			for (int k = 0; k < 4; k++) {
+				for (int a = 0; a < 3; a++) {
+					b[a] = Math.min(b[a], p[k * 3 + a]);
+					b[a + 3] = Math.max(b[a + 3], p[k * 3 + a]);
+				}
+			}
+		});
+		return b;
+	}
+
+	static double[] horseExtent(HorseRig rig, BbModel.Pose pose, String bone) {
+		HorseRig.TransformSink[] s = new HorseRig.TransformSink[1];
+		return extent(sink -> {
+			s[0] = new HorseRig.TransformSink(sink);
+			s[0].matrix = rig.boneTransform(pose, rig.model.bonesByName.get(bone));
+			rig.model.renderSubtree(rig.model.newPose(), bone, s[0]);
+		});
+	}
+
+	static double[] partExtent(HorseRig rig, HorseRig.Armor fit, int part, BbModel.Pose pose) {
+		return extent(sink -> {
+			HorseRig.TransformSink s = new HorseRig.TransformSink(sink);
+			s.matrix = rig.armorTransform(pose, fit, part);
+			fit.model.renderPart(fit.model.newPose(), fit.parts.get(part), s);
+		});
+	}
+
 	@Test
-	void armoursFollowTheBonesInEitherFrame() {
-		BbModel h = horse();
-		HorseRig rig = new HorseRig(h, 1.0);
-		for (boolean fileFrame : new boolean[] {false, true}) {
-			BbModel a = armor(fileFrame, h);
-			HorseRig.Armor fit = rig.attach(a);
-			assertEquals(fileFrame ? "fichier" : "affiché", fit.frameName);
-			assertEquals(List.of("Ornement"), fit.unmatched, "a group named like no bone goes with the root");
-			assertEquals(3, fit.parts.size());
-			// at rest, the head piece sits on the skull; once the head shakes, it follows it
-			BbModel.Pose rest = h.newPose();
-			rig.pose(rest, List.of());
-			double[] skull = HorseRig.apply(rig.placement(), HorseRig.centre(h, h.newPose(), "Skull"));
-			double[] piece = centre(a, fit, 0, rig, rest);
-			assertArrayEquals(skull, piece, 1e-3);
-			BbModel.Pose shake = h.newPose();
-			rig.pose(shake, List.of(new HorseGait.Layer("HeadShake", 0.25f, 1)));
-			double[] moved = centre(a, fit, 0, rig, shake);
-			BbModel.Bone skullBone = h.bonesByName.get("Skull");
-			double[] skullMoved = HorseRig.apply(rig.boneTransform(shake, skullBone), HorseRig.centre(h, h.newPose(), "Skull"));
-			assertArrayEquals(skullMoved, moved, 1e-3);
-			assertNotEquals(piece[0], moved[0], 1e-3);
+	void armoursFitABedrockHorseLikeItsOwnCubes() {
+		// the armour's boxes are the horse's cubes, written as in the file: once fitted they must cover them exactly, at rest
+		// and animated (the rest rotations of the neck and the skull, the root's turn, the mirror of the Bedrock import)
+		BbModel h = BedrockGeo.load(JsonParser.parseString(GEO).getAsJsonObject(), JsonParser.parseString(ANIM).getAsJsonObject(), null);
+		HorseRig rig = new HorseRig(h, 1.0, true);
+		BbModel a = armorOf(new Object[][] {{"glow_oeil", "Skull", -16, 24, -3, -10, 28, 2}, {"jambiere", "FrontLeft", -7, 0, -5, -5, 12, -3},
+				{"ornement", "Inconnu", -1, 15, -1, 1, 17, 1}});
+		HorseRig.Armor fit = rig.attach(a);
+		assertEquals("brut, miroir X", fit.frameName);
+		assertEquals(List.of("Inconnu"), fit.unmatched, "a group named like no bone goes with the root");
+		assertEquals(3, fit.parts.size());
+		BbModel.Pose rest = h.newPose(), shake = h.newPose();
+		rig.pose(rest, List.of());
+		rig.pose(shake, List.of(new HorseGait.Layer("HeadShake", 0.5f, 1)));
+		for (BbModel.Pose pose : List.of(rest, shake)) {
+			assertArrayEquals(horseExtent(rig, pose, "Skull"), partExtent(rig, fit, 0, pose), 1e-4, "the skull piece on the skull");
+			assertArrayEquals(horseExtent(rig, pose, "FrontLeft"), partExtent(rig, fit, 1, pose), 1e-4, "the leg piece on the left leg");
+		}
+		assertNotEquals(partExtent(rig, fit, 0, rest)[1], partExtent(rig, fit, 0, shake)[1], 1e-3, "it moved with the head");
+		// without the mirror (a horse that is not a Bedrock file) the same armour would be wrong: the mirror is needed
+		HorseRig.Armor plain = new HorseRig(h, 1.0, false).attach(a);
+		assertEquals("brut", plain.frameName);
+		double[] wrong = partExtent(rig, plain, 1, rest), right = horseExtent(rig, rest, "FrontLeft");
+		assertTrue(Math.abs(wrong[2] - right[2]) + Math.abs(wrong[0] - right[0]) > 0.1, "the mirror matters");
+	}
+
+	/** The Blockbench model of the mod's resources at a path, or null when it is not there (another team's file). */
+	static JsonObject resource(String path) {
+		try (java.io.InputStream in = CaravanModelTest.class.getResourceAsStream(path)) {
+			return in == null ? null : JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+		} catch (java.io.IOException e) {
+			return null;
+		}
+	}
+
+	/** One element of a Blockbench model (by name) with the top-level group that holds it, as an armour of its own. */
+	static BbModel single(JsonObject model, String element) {
+		JsonObject el = null;
+		for (com.google.gson.JsonElement e : model.getAsJsonArray("elements")) {
+			if (e.getAsJsonObject().get("name").getAsString().equals(element)) {
+				el = e.getAsJsonObject();
+			}
+		}
+		assertNotNull(el, element);
+		String uuid = el.get("uuid").getAsString(), group = null;
+		for (com.google.gson.JsonElement g : model.getAsJsonArray("outliner")) {
+			if (g.isJsonObject() && g.toString().contains("\"" + uuid + "\"")) {
+				group = g.getAsJsonObject().get("name").getAsString();
+			}
+		}
+		assertNotNull(group, element + "'s group");
+		JsonObject root = new JsonObject();
+		root.add("resolution", model.get("resolution"));
+		JsonArray els = new JsonArray();
+		els.add(el);
+		root.add("elements", els);
+		JsonObject g = new JsonObject();
+		g.addProperty("name", group);
+		g.add("origin", JsonParser.parseString("[0, 0, 0]"));
+		JsonArray ch = new JsonArray();
+		ch.add(uuid);
+		g.add("children", ch);
+		JsonArray outliner = new JsonArray();
+		outliner.add(g);
+		root.add("outliner", outliner);
+		return new BbModel(root, null, null);
+	}
+
+	/**
+	 * The corners at rest of a single-element armour fitted on a horse, back in the horse file's raw frame (Blockbench
+	 * pixels, before the root bone's turn), as {@code docs/CARAVANES_CHEVAUX.md} gives its test vectors.
+	 */
+	static double[] rawCorners(HorseRig rig, BbModel armor) {
+		HorseRig.Armor fit = rig.attach(armor);
+		BbModel.Pose rest = rig.model.newPose();
+		rig.pose(rest, List.of());
+		float[] unplace = BbModel.inverse(rig.placement());
+		BbModel.Bone main = rig.model.bonesByName.get("Main");
+		float[] unroot = BbModel.inverse(main == null ? new float[] {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0} : rig.model.restTransform(main));
+		double[] b = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		HorseRig.TransformSink s = new HorseRig.TransformSink((p, uv, n, g) -> {
+			for (int k = 0; k < 4; k++) {
+				double[] m = HorseRig.apply(unplace, new double[] {p[k * 3], p[k * 3 + 1], p[k * 3 + 2]});
+				double[] px = HorseRig.apply(unroot, new double[] {-m[0] * 16, m[1] * 16, -m[2] * 16});
+				if (rig.mirrorsArmours()) {
+					px[0] = -px[0];
+				}
+				for (int a = 0; a < 3; a++) {
+					b[a] = Math.min(b[a], px[a]);
+					b[a + 3] = Math.max(b[a + 3], px[a]);
+				}
+			}
+		});
+		s.matrix = rig.armorTransform(rest, fit, 0);
+		armor.renderPart(armor.newPose(), fit.parts.get(0), s);
+		return b;
+	}
+
+	/** The three test vectors of the armours' contract (royal armour), in the raw frame, pixels: min then max corner. */
+	static final Object[][] VECTORS = {
+			{"frontal", new double[] {-26.715, 38.610, -3.15, -25.756, 39.559, 3.15}},
+			{"crinet_g1", new double[] {-19.107, 32.982, -3.7, -14.971, 37.247, -3.35}},
+			{"caparacon_g", new double[] {-4.6, 17.7, -9.55, 7.4, 32.85, -9.15}}};
+
+	@Test
+	void theRoyalArmourSitsOnTheModsHorseAsTheContractSays() {
+		JsonObject horse = resource("/assets/medievalships/models/entity/caravane_cheval.bbmodel");
+		JsonObject royal = resource("/assets/medievalships/models/entity/caravane_armure_royale.bbmodel");
+		org.junit.jupiter.api.Assumptions.assumeTrue(horse != null && royal != null, "the horses' team's files are not there");
+		BbModel h = new BbModel(horse, null, null);
+		HorseRig rig = new HorseRig(h, 1.0, false);
+		for (Object[] v : VECTORS) {
+			assertArrayEquals((double[]) v[1], rawCorners(rig, single(royal, (String) v[0])), 0.02, (String) v[0]);
+		}
+		// every armour of the ten fits every group on a bone of the mod's horse, and its animations exist
+		for (CaravanType t : CaravanType.ALL) {
+			JsonObject a = resource("/assets/medievalships/models/entity/caravane_armure_" + t.id() + ".bbmodel");
+			if (a != null) {
+				HorseRig.Armor fit = rig.attach(new BbModel(a, null, null));
+				assertEquals(List.of(), fit.unmatched, t.id());
+				assertTrue(fit.parts.size() >= 5, t.id() + ": " + fit.parts.size());
+			}
+		}
+		for (String anim : List.of("StandIdle", "Walk", "Trot", "Canter", "Gallop", "WalkingBackwards", "HeadShake", "TailSwish", "Sniff",
+				"TurnLeftCycle", "TurnRightCycle")) {
+			assertTrue(h.animations.containsKey(anim), anim);
+		}
+		// placed: the head in front, the frontal piece high on the head, the left pieces on one side, the right ones on the other
+		assertEquals(0, rig.facingDegrees(), 1e-9);
+		BbModel.Pose rest = h.newPose();
+		rig.pose(rest, List.of());
+		double[] frontal = partExtent(rig, rig.attach(single(royal, "frontal")), 0, rest);
+		assertTrue(frontal[2] > 1.0 && frontal[1] > 2.0, "the frontal piece on the head, in front and high");
+	}
+
+	@Test
+	void theModsHorseWalksWithTheGaitSpeedsOfItsFile() {
+		JsonObject horse = resource("/assets/medievalships/models/entity/caravane_cheval.bbmodel");
+		org.junit.jupiter.api.Assumptions.assumeTrue(horse != null, "the horses' team's file is not there");
+		BbModel h = new BbModel(horse, null, null);
+		HorseRig rig = new HorseRig(h, 1.0, false);
+		for (String gait : List.of("Walk", "Trot", "Canter", "Gallop", "WalkingBackwards")) {
+			double v = rig.naturalSpeed(gait);
+			assertEquals(ExternalHorseLocalTest.naturalSpeed(h, rig, gait), v, 0.01, gait + ": the engine measures like the test");
+			System.out.printf(java.util.Locale.ROOT, "[cheval de secours] %s : %.2f s, vitesse naturelle %.4f bloc/tick%n", gait, h.animations.get(gait).length, v);
+			assertTrue(Math.abs(v) > 0.005 && Math.abs(v) < 0.8, gait + ": " + v);
+		}
+	}
+
+	@Test
+	void aCycleMadeTheOtherWayRoundIsPlayedBackwards() {
+		// a walk whose leg swings back while lifted (its hoof slides forward on the ground as drawn): measured negative, then
+		// played backwards it walks forward
+		JsonObject geo = JsonParser.parseString("""
+				{"minecraft:geometry": [{"description": {"identifier": "geometry.w", "texture_width": 16, "texture_height": 16},
+				 "bones": [{"name": "Main", "pivot": [0, 0, 0], "rotation": [0, -90, 0]},
+				  {"name": "Body", "parent": "Main", "pivot": [0, 12, 0], "cubes": [{"origin": [-8, 12, -4], "size": [16, 8, 8], "uv": [0, 0]}]},
+				  {"name": "Head", "parent": "Body", "pivot": [-8, 20, 0], "cubes": [{"origin": [-14, 18, -2], "size": [6, 5, 4], "uv": [0, 0]}]},
+				  {"name": "Leg", "parent": "Body", "pivot": [-6, 12, -3], "cubes": [{"origin": [-7, 2, -4], "size": [2, 10, 2], "uv": [0, 0]}]},
+				  {"name": "HoofFrontLeft", "parent": "Leg", "pivot": [-6, 2, -3], "cubes": [{"origin": [-7, 0, -4], "size": [2, 2, 2], "uv": [0, 0]}]}]}]}""")
+				.getAsJsonObject();
+		// the leg goes forward on the ground (low), then back while lifted (it rises along y)
+		String walk = """
+				{"animations": {"%s": {"loop": true, "animation_length": 1, "bones": {
+				  "Leg": {"rotation": {"0": [0, 0, %s], "0.5": [0, 0, %s], "1": [0, 0, %s]},
+				          "position": {"0": [0, 0, 0], "0.5": [0, 0, 0], "0.75": [0, 2, 0], "1": [0, 0, 0]}}}}}}""";
+		for (boolean backwards : new boolean[] {false, true}) {
+			String a = backwards ? String.format(walk, "Walk", -25, 25, -25) : String.format(walk, "Walk", 25, -25, 25);
+			BbModel m = BedrockGeo.load(geo, JsonParser.parseString(a).getAsJsonObject(), null);
+			HorseRig rig = new HorseRig(m, 1.0, true);
+			double v = rig.naturalSpeed("Walk");
+			HorseGait.Speeds s = new HorseGait.Speeds();
+			s.set("Walk", v);
+			assertEquals(v < 0, s.reversed.contains("Walk"), "reversed when negative (" + v + ")");
+			assertEquals(Math.abs(v), s.walk, 1e-9);
+			// the layers the gait gives play the cycle so that the hoof goes back while it is low
+			HorseGait gait = new HorseGait(s, n -> m.animations.containsKey(n) ? m.animations.get(n).length : 0, 1L);
+			double low = 0, high = 0;
+			BbModel.Pose pose = m.newPose();
+			BbModel.Bone hoof = m.bonesByName.get("HoofFrontLeft");
+			double[] c = HorseRig.centre(m, m.newPose(), "HoofFrontLeft");
+			double[] last = null;
+			for (int i = 0; i < 200; i++) {
+				gait.update(0.05, 0, 0.05);
+				rig.pose(pose, gait.layers());
+				double[] p = HorseRig.apply(rig.boneTransform(pose, hoof), c);
+				if (last != null && i > 60) {
+					if (p[1] < 0.07) {
+						low += p[2] - last[2];
+					} else {
+						high += p[2] - last[2];
+					}
+				}
+				last = p;
+			}
+			assertTrue(low < 0 && high > 0, (backwards ? "drawn backwards" : "drawn right") + ": back on the ground (" + low + "), forward lifted (" + high + ")");
 		}
 	}
 

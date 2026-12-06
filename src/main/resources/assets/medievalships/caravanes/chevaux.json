@@ -12,15 +12,26 @@
   },
   "robes": {
     "royale": "autonomous_colored_horses:textures/entity/horse/coats/5_v_brown.png",
-    "guerrier": "autonomous_colored_horses:textures/entity/horse/coats/4_v_chestnut.png",
+    "guerrier": "autonomous_colored_horses:textures/entity/horse/coats/5_v_brown.png",
     "druide": "autonomous_colored_horses:textures/entity/horse/coats/1_v_white.png",
     "arcanique": "autonomous_colored_horses:textures/entity/horse/coats/3_v_black.png",
-    "ingenieur": "autonomous_colored_horses:textures/entity/horse/coats/7_v_buckskin.png",
+    "ingenieur": "autonomous_colored_horses:textures/entity/horse/coats/4_v_chestnut.png",
     "industrielle": "autonomous_colored_horses:textures/entity/horse/coats/2_v_gray.png",
-    "ruines": "autonomous_colored_horses:textures/entity/horse/coats/6_v_roan.png",
+    "ruines": "autonomous_colored_horses:textures/entity/horse/coats/7_v_buckskin.png",
     "corsaire": "autonomous_colored_horses:textures/entity/horse/coats/3_v_black.png",
     "archimage": "autonomous_colored_horses:textures/entity/horse/coats/3_v_black.png",
-    "chasseur_dragons": "autonomous_colored_horses:textures/entity/horse/coats/4_v_chestnut.png"
+    "chasseur_dragons": "autonomous_colored_horses:textures/entity/horse/coats/6_v_roan.png"
   },
-  "robes_secours": {}
+  "robes_secours": {
+    "royale": "medievalships:textures/entity/caravane_cheval_bai.png",
+    "guerrier": "medievalships:textures/entity/caravane_cheval_bai_fonce.png",
+    "druide": "medievalships:textures/entity/caravane_cheval_blanc.png",
+    "arcanique": "medievalships:textures/entity/caravane_cheval_noir.png",
+    "ingenieur": "medievalships:textures/entity/caravane_cheval_alezan.png",
+    "industrielle": "medievalships:textures/entity/caravane_cheval_gris.png",
+    "ruines": "medievalships:textures/entity/caravane_cheval_isabelle.png",
+    "corsaire": "medievalships:textures/entity/caravane_cheval_noir.png",
+    "archimage": "medievalships:textures/entity/caravane_cheval_noir.png",
+    "chasseur_dragons": "medievalships:textures/entity/caravane_cheval_rouan.png"
+  }
 }

@@ -32,6 +32,8 @@ public final class HorseGait {
 	 */
 	public static final class Speeds {
 		public double walk = 0.038, trot = 0.148, canter = 0.209, gallop = 0.43, back = 0.035, turn = 3.0;
+		/** The cycles made the other way round (their hooves slide forward on the ground as drawn): played backwards. */
+		public final java.util.Set<String> reversed = new java.util.HashSet<>();
 
 		public double of(String gait) {
 			return switch (gait) {
@@ -44,10 +46,21 @@ public final class HorseGait {
 			};
 		}
 
+		/**
+		 * Sets a natural speed (blocks per tick, the gait's own way: forward for the forward gaits, backward for
+		 * {@code WalkingBackwards}); a negative one is a cycle made the other way round (its hooves slide on the ground as
+		 * drawn): its size is kept and the cycle is played backwards.
+		 */
 		public void set(String gait, double v) {
-			if (!(v > 0.001) || v > 2) {
+			if (!(Math.abs(v) > 0.001) || Math.abs(v) > 2 || gait.startsWith("Turn") && v < 0) {
 				return;
 			}
+			if (v < 0) {
+				reversed.add(gait);
+			} else {
+				reversed.remove(gait);
+			}
+			v = Math.abs(v);
 			switch (gait) {
 				case WALK -> walk = v;
 				case TROT -> trot = v;
@@ -223,10 +236,11 @@ public final class HorseGait {
 			if (w < 0.01 || !has(ALL[i])) {
 				continue;
 			}
+			boolean backwards = speeds.reversed.contains(ALL[i]);
 			double t = switch (i) {
 				case 0 -> idleTime;
-				case 1, 2, 3, 4 -> phase * length(ALL[i]);
-				case 5 -> backTime;
+				case 1, 2, 3, 4 -> (backwards ? 1 - phase : phase) * length(ALL[i]);
+				case 5 -> backwards ? length(BACK) - backTime % length(BACK) : backTime;
 				default -> turnTime;
 			};
 			layers.add(new Layer(ALL[i], (float) t, (float) w));

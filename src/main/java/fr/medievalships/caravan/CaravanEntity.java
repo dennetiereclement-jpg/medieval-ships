@@ -119,6 +119,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	@Nullable
 	public Object renderData;
 
+	/** The provisional descriptors, for the sound anchors a descriptor leaves out. */
+	private static final java.util.Map<CaravanType, CaravanSpec> PROVISIONAL = new java.util.concurrent.ConcurrentHashMap<>();
+
 	public CaravanEntity(EntityType<? extends CaravanEntity> type, World world, CaravanType caravanType) {
 		super(type, world);
 		this.caravanType = caravanType;
@@ -812,17 +815,24 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 				return new Vec3d(h[0], h[1] + y, h[2]);
 			}
 			case "hull" -> {
-				double[] a = spec.soundAnchors().get("body");
+				double[] a = spec.soundAnchors().get("hull");
 				if (a == null) {
-					a = spec.soundAnchors().get("hull");
+					a = anchor("body");
 				}
 				return a == null ? null : new Vec3d(a[0], a[1], a[2]);
 			}
 			default -> {
-				double[] a = spec.soundAnchors().get(name);
+				double[] a = anchor(name);
 				return a == null ? null : new Vec3d(a[0], a[1], a[2]);
 			}
 		}
+	}
+
+	/** A sound anchor of the descriptor, else the provisional descriptor's (wheels, body, roof, luggage...), else null. */
+	@Nullable
+	private double[] anchor(String name) {
+		double[] a = spec.soundAnchors().get(name);
+		return a != null ? a : PROVISIONAL.computeIfAbsent(caravanType, CaravanSpec::fallback).soundAnchors().get(name);
 	}
 
 	@Override

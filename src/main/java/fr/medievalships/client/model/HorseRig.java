@@ -16,10 +16,10 @@ import fr.medievalships.core.caravan.HorseGait;
  * <li>{@link #pose} applies the gait's animations ({@link HorseGait}) and hides the saddle and the wings ({@code Saddle*},
  * {@code Wings*});</li>
  * <li>the {@link #bit bit}, where the reins end (both sides of the mouth), following the animated head;</li>
- * <li>the armours ({@link #attach}): each top-level group of an armour model named like a bone of the horse follows that
- * bone's animated transform ({@link BbModel#boneDelta}). An armour may be modelled around the horse as it is shown
- * (its root bone's turn applied) or as the file stands before that turn (the horse along -X): {@link #attach} measures
- * which fits the horse and uses it.</li>
+ * <li>the armours ({@link #attach}): each top-level group of an armour model named like a bone of the horse is written like
+ * that bone's cubes in the horse's Bedrock file (its frame as written, before the rest rotations) and gets the bone's whole
+ * chain, at rest and animated ({@link BbModel#restTransform}, {@link BbModel#boneDelta}); mirrored in x on a horse read
+ * from a Bedrock file (the contract of {@code docs/CARAVANES_CHEVAUX.md}).</li>
  * </ul>
  */
 public final class HorseRig {
@@ -41,9 +41,20 @@ public final class HorseRig {
 	private final double[] bitRest;
 	private final double bitHalfWidth;
 	private final BbModel.Bone[] hidden;
+	/** Read from a Bedrock file (x mirrored): the armours are mirrored too. */
+	private final boolean bedrock;
 
 	public HorseRig(BbModel model, double scale) {
+		this(model, scale, false);
+	}
+
+	/**
+	 * @param bedrock the model was read from a Bedrock / GeckoLib file ({@link BedrockGeo}: x mirrored as Blockbench imports
+	 *                it): the armours, written in the file's own frame, are mirrored the same way
+	 */
+	public HorseRig(BbModel model, double scale, boolean bedrock) {
 		this.model = model;
+		this.bedrock = bedrock;
 		this.scale = scale > 0.05 && scale < 20 ? scale : 1.0;
 		BbModel.Pose rest = model.newPose();
 		List<BbModel.Bone> hide = new ArrayList<>();
@@ -189,6 +200,58 @@ public final class HorseRig {
 		return d == null ? placement : BbModel.multiply(placement, BbModel.toBlocks(d));
 	}
 
+	/** The hoof bones looked for to measure the gaits (the external horse spells one of them "Hooft"). */
+	static final List<String> HOOF_BONES = List.of("HoofFrontLeft", "HoofFrontRight", "HoofBackLeft", "HooftBackRight", "HoofBackRight");
+
+	/**
+	 * The natural speed of a cycle (blocks per tick, signed): how fast the hooves move back under the body while they are on
+	 * the ground (at their lowest), the animation played at its own pace. Positive for a gait that goes forward as drawn,
+	 * negative when its hooves slide forward on the ground (an animation made the other way round: it is then played
+	 * backwards, see {@link HorseGait.Speeds#set}). NaN when the model has no such animation or no hooves.
+	 */
+	public double naturalSpeed(String anim) {
+		BbModel.Animation a = model.animations.get(anim);
+		List<BbModel.Bone> hooves = new ArrayList<>();
+		List<double[]> centres = new ArrayList<>();
+		for (String h : HOOF_BONES) {
+			BbModel.Bone b = model.bonesByName.get(h);
+			double[] c = b == null ? null : centre(model, model.newPose(), h);
+			if (c != null) {
+				hooves.add(b);
+				centres.add(c);
+			}
+		}
+		if (a == null || a.length <= 0 || hooves.isEmpty()) {
+			return Double.NaN;
+		}
+		int n = 96;
+		double[][] y = new double[hooves.size()][n + 1], z = new double[hooves.size()][n + 1];
+		BbModel.Pose pose = model.newPose();
+		for (int i = 0; i <= n; i++) {
+			pose(pose, List.of(new HorseGait.Layer(anim, a.length * i / n, 1f)));
+			for (int k = 0; k < hooves.size(); k++) {
+				double[] p = apply(boneTransform(pose, hooves.get(k)), centres.get(k));
+				y[k][i] = p[1];
+				z[k][i] = p[2];
+			}
+		}
+		double sum = 0;
+		int count = 0;
+		for (int k = 0; k < hooves.size(); k++) {
+			double minY = Double.MAX_VALUE;
+			for (int i = 0; i <= n; i++) {
+				minY = Math.min(minY, y[k][i]);
+			}
+			for (int i = 0; i < n; i++) {
+				if (y[k][i] < minY + 0.04 && y[k][i + 1] < minY + 0.04) {
+					sum += -(z[k][i + 1] - z[k][i]) / (a.length / n);
+					count++;
+				}
+			}
+		}
+		return count == 0 ? Double.NaN : sum / count / 20.0;
+	}
+
 	/** The two ends of the reins at the bit (left then right), in the horse's frame, for a pose. */
 	public double[][] bit(BbModel.Pose pose) {
 		float[] m = bitBone == null ? placement : boneTransform(pose, bitBone);
@@ -209,29 +272,41 @@ public final class HorseRig {
 
 	// ------------------------------------------------------------------ armours
 
-	/** An armour fitted on this horse: its parts (a top-level group and the horse bone it follows) and its frame. */
+	/** An armour fitted on this horse: its parts (a top-level group and the horse bone it follows) and their frames. */
 	public static final class Armor {
 		public final BbModel model;
 		public final List<BbModel.Bone> parts = new ArrayList<>();
 		public final List<BbModel.Bone> bones = new ArrayList<>();
 		/** Groups named like no bone of the horse: drawn with the horse's root (they do not move with the legs). */
 		public final List<String> unmatched = new ArrayList<>();
-		/** Armour local blocks -> horse model local blocks (identity, or the horse's root turn). */
-		float[] frame;
-		/** "affiché" (modelled around the horse as shown) or "fichier" (before the root bone's turn). */
-		public String frameName = "affiché";
+		/** Per part: armour local blocks -> horse model local blocks at rest (the bone's whole rest chain, the mirror). */
+		final List<float[]> frames = new ArrayList<>();
+		/** "brut" (drawn as written, on a Blockbench horse) or "brut, miroir X" (on a horse read from a Bedrock file). */
+		public String frameName = "brut";
 
 		Armor(BbModel model) {
 			this.model = model;
 		}
+
+		/** A part's frame (armour local blocks -> horse model local blocks at rest), for the tests. */
+		public float[] frame(int part) {
+			return frames.get(part).clone();
+		}
 	}
 
-	/** Fits an armour model on this horse (see the class comment), measuring which of its two possible frames fits. */
+	/** x -> -x (Blockbench's import of a Bedrock file mirrors x; the armours are written in the file's own frame). */
+	static final float[] MIRROR_X = {-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
+
+	/**
+	 * Fits an armour model on this horse, following the armours' contract ({@code docs/CARAVANES_CHEVAUX.md}): each element is
+	 * written like the cubes of the horse's Bedrock file (absolute coordinates, in the frame of the file AS WRITTEN, before
+	 * the bones' rest rotations), so each part gets its bone's whole chain at rest (parents, pivots, rest rotations) and then
+	 * the bone's animation; on a horse read from a Bedrock file ({@link BedrockGeo}, which mirrors x as Blockbench does) the
+	 * part is mirrored the same way first (its normals follow; the renderer draws without face culling).
+	 */
 	public Armor attach(BbModel armor) {
 		Armor a = new Armor(armor);
-		BbModel.Pose horseRest = model.newPose();
-		BbModel.Pose armorRest = armor.newPose();
-		List<double[]> armorCentres = new ArrayList<>(), horseCentres = new ArrayList<>();
+		a.frameName = bedrock ? "brut, miroir X" : "brut";
 		BbModel.Bone root = model.roots().isEmpty() ? null : model.roots().get(0);
 		for (BbModel.Bone g : armor.roots()) {
 			BbModel.Bone hb = model.bonesByName.get(g.name);
@@ -244,39 +319,20 @@ public final class HorseRig {
 			}
 			a.parts.add(g);
 			a.bones.add(hb);
-			if (hb != root || model.roots().size() > 1) {
-				double[] ac = centre(armor, armorRest, g.name), hc = centre(model, horseRest, hb.name);
-				if (ac != null && hc != null) {
-					armorCentres.add(ac);
-					horseCentres.add(hc);
-				}
-			}
-		}
-		float[] identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0};
-		float[] rootTurn = root == null ? identity : BbModel.toBlocks(model.restTransform(root));
-		double eShown = error(identity, armorCentres, horseCentres), eFile = error(rootTurn, armorCentres, horseCentres);
-		if (eFile + 1e-6 < eShown) {
-			a.frame = rootTurn;
-			a.frameName = "fichier";
-		} else {
-			a.frame = identity;
+			float[] rest = BbModel.toBlocks(model.restTransform(hb));
+			a.frames.add(bedrock ? BbModel.multiply(rest, MIRROR_X) : rest);
 		}
 		return a;
 	}
 
-	private static double error(float[] m, List<double[]> from, List<double[]> to) {
-		double e = 0;
-		for (int i = 0; i < from.size(); i++) {
-			double[] p = apply(m, from.get(i));
-			double[] q = to.get(i);
-			e += Math.sqrt((p[0] - q[0]) * (p[0] - q[0]) + (p[1] - q[1]) * (p[1] - q[1]) + (p[2] - q[2]) * (p[2] - q[2]));
-		}
-		return e;
+	/** Does this horse mirror the armours (read from a Bedrock file)? */
+	public boolean mirrorsArmours() {
+		return bedrock;
 	}
 
 	/** The transform of an armour part in a pose of the horse: armour local blocks to the horse's frame (3x4). */
 	public float[] armorTransform(BbModel.Pose horsePose, Armor armor, int part) {
-		return BbModel.multiply(boneTransform(horsePose, armor.bones.get(part)), armor.frame);
+		return BbModel.multiply(boneTransform(horsePose, armor.bones.get(part)), armor.frames.get(part));
 	}
 
 	// ------------------------------------------------------------------ drawing through a transform
