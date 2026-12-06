@@ -52,14 +52,14 @@
   "sound_profile": "caravane_ruines",
   "theme": "ruines",
   "attachments": [
-    {"bone": "bagage_0", "item": "furnish:amphora", "fallback": "minecraft:decorated_pot", "block": true, "pos": [-2.88, 66.576, 26.88], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
-    {"bone": "lanterne_0", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 36.74, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_1", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 36.74, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_2", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 36.74, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_3", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 36.74, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_4", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-14.72, 44.19, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "ame", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "lanterne_5", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [14.72, 44.19, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "ame", "hang": true, "state": {"hanging": "true"}},
-    {"bone": "caisse", "item": "minecraft:cave_vines_plant", "fallback": null, "block": true, "pos": [-9.6, 52.003, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.4, "state": {"berries": "true"}},
-    {"bone": "caisse", "item": "minecraft:cave_vines_plant", "fallback": null, "block": true, "pos": [9.6, 52.003, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.4, "state": {"berries": "true"}}
+    {"bone": "bagage_0", "item": "furnish:amphora", "fallback": "minecraft:decorated_pot", "block": true, "pos": [-2.88, 63.376, 26.88], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
+    {"bone": "lanterne_0", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 44.8, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_1", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 44.8, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_2", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 44.8, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_3", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 44.8, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
+    {"bone": "lanterne_4", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "ame", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "lanterne_5", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "ame", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "caisse", "item": "minecraft:cave_vines", "fallback": null, "block": true, "pos": [-9.6, 48.803, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.4, "state": {"berries": "true"}},
+    {"bone": "caisse", "item": "minecraft:cave_vines", "fallback": null, "block": true, "pos": [9.6, 48.803, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.4, "state": {"berries": "true"}}
   ]
 }
