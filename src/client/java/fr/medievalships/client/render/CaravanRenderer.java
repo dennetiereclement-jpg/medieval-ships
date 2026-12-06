@@ -318,7 +318,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			m.scale((float) at.scale());
 			if (at.lit()) {
 				// the flame: inside the lantern's glass (standing or hanging), at the centre of an item
-				float fy = res.state() != null ? (at.hang() ? -0.62f : 0.32f) : 0f;
+				float fy = res.state() != null ? (at.hang() ? -0.62f : 0.32f) : at.block() && !at.hang() ? 0.5f : 0f;
 				Vector3f flame = m.transformPosition(new Vector3f(0, fy, 0));
 				a.flames.add(new double[] {flame.x, flame.y, flame.z});
 				a.flameKinds.add(at.light());
@@ -341,6 +341,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				}
 				if (at.hang()) {
 					m.translate(0, -0.5f, 0);
+				} else if (at.block()) {
+					// a block drawn as its item (it has a block entity: barrel, basket, pot...): the item is centred on its
+					// origin, while a block's pos is the centre of its base, so lift it by half a block or it sinks into the floor
+					m.translate(0, 0.5f, 0);
 				}
 			}
 			state.pieces.add(new Piece(m, res.state(), item, at.lit(), chain, chainState));
