@@ -292,6 +292,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			VehicleCameraGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
+		if (ONLY.equals("caravanes")) {
+			// the travelling caravans alone (1.42.0): -PgametestOnly=caravanes
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			CaravanGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			return;
+		}
 		if (ONLY.equals("perf")) {
 			// the performance benchmark alone (1.29.0): -PgametestOnly=perf
 			var server = sp.getServer();
@@ -528,6 +539,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			// the vehicles' pilot camera and sound engine (1.42.0): entry, framing, orbit, wheel, short click, F5, exit, passenger,
 			// removal; one controller and one instance per loop, out of range, removed
 			VehicleCameraGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// the travelling caravans (1.42.0): /caravane test, item, boarding, driving (flat, hill, wall), dismissal, disconnection
+			CaravanGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 		}

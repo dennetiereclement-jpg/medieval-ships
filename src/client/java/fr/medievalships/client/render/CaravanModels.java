@@ -1,0 +1,414 @@
+package fr.medievalships.client.render;
+
+import java.io.Reader;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.jetbrains.annotations.Nullable;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import net.minecraft.resource.Resource;
+import net.minecraft.resource.ResourceManager;
+import net.minecraft.util.Identifier;
+
+import fr.medievalships.MedievalShips;
+import fr.medievalships.client.model.BbModel;
+import fr.medievalships.client.model.BedrockGeo;
+import fr.medievalships.client.model.CaravanFallbacks;
+import fr.medievalships.client.model.CaravanRig;
+import fr.medievalships.client.model.HorseRig;
+import fr.medievalships.core.caravan.CaravanSpecs;
+import fr.medievalships.core.caravan.CaravanType;
+import fr.medievalships.core.caravan.HorseGait;
+import fr.medievalships.data.ConfigManager;
+
+/**
+ * The caravans' models (1.42.0), read at each resource reload:
+ * <ul>
+ * <li>the body of each caravan, {@code models/entity/caravane_<id>.bbmodel} (its textures: {@code textures/entity/<name>.png}
+ * after the names of the model's textures, else {@code caravane_<id>.png}); missing: the provisional wagon
+ * ({@link CaravanFallbacks}, vanilla textures);</li>
+ * <li>the horse, after {@code caravanes/chevaux.json}: the external horse mod's model and animations (Bedrock / GeckoLib,
+ * read by {@link BedrockGeo}) when that mod is installed, else the mod's own horse {@code models/entity/caravane_cheval.bbmodel},
+ * else a provisional horse built in (vanilla horse coats);</li>
+ * <li>the horse's armour of each caravan, {@code models/entity/caravane_armure_<id>.bbmodel}, fitted on whichever horse is
+ * drawn ({@link HorseRig#attach}).</li>
+ * </ul>
+ * Each missing or unreadable file is told in one line of the log; nothing is ever fatal.
+ */
+public final class CaravanModels {
+	public static final Identifier CONFIG = MedievalShips.id("caravanes/chevaux.json");
+	public static final Identifier FALLBACK_HORSE = MedievalShips.id("models/entity/caravane_cheval.bbmodel");
+
+	/** A caravan's body: its model, its procedural animation, its texture per texture index. */
+	public record Body(BbModel model, CaravanRig rig, List<Identifier> textures, boolean provisional) {
+	}
+
+	/** A horse: its model and rig, its natural speeds, where it comes from. */
+	public record Horse(BbModel model, HorseRig rig, HorseGait.Speeds speeds, String source, boolean external, @Nullable Identifier texture) {
+		public double length(String animation) {
+			BbModel.Animation a = model.animations.get(animation);
+			return a == null ? 0 : a.length;
+		}
+	}
+
+	/** An armour fitted on a horse, and its textures. */
+	public record Armor(HorseRig.Armor fit, List<Identifier> textures) {
+	}
+
+	private static final Map<CaravanType, Body> BODIES = new EnumMap<>(CaravanType.class);
+	private static final Map<CaravanType, BbModel> ARMOR_MODELS = new EnumMap<>(CaravanType.class);
+	private static final Map<CaravanType, List<Identifier>> ARMOR_TEXTURES = new EnumMap<>(CaravanType.class);
+	private static final Map<CaravanType, Armor> ARMORS_EXTERNAL = new EnumMap<>(CaravanType.class);
+	private static final Map<CaravanType, Armor> ARMORS_FALLBACK = new EnumMap<>(CaravanType.class);
+	private static final Map<CaravanType, Identifier> COATS = new EnumMap<>(CaravanType.class);
+	private static final Map<CaravanType, Identifier> COATS_FALLBACK = new EnumMap<>(CaravanType.class);
+	@Nullable
+	private static Horse external;
+	@Nullable
+	private static Horse fallback;
+	/** What the last reload found (the in-game test's log). */
+	private static final List<String> SUMMARY = new ArrayList<>();
+	@Nullable
+	private static BedrockGeo.Report externalReport;
+
+	private CaravanModels() {
+	}
+
+	@Nullable
+	public static Body body(CaravanType type) {
+		return BODIES.get(type);
+	}
+
+	/** The horse drawn now: the external one when it is there and allowed, else the fallback. */
+	@Nullable
+	public static Horse horse() {
+		if (external != null && ConfigManager.server().caravanes.externalHorse) {
+			return external;
+		}
+		return fallback;
+	}
+
+	/** The coat of a caravan's horse for a horse. */
+	@Nullable
+	public static Identifier coat(CaravanType type, Horse horse) {
+		if (horse.external()) {
+			return COATS.get(type);
+		}
+		Identifier c = COATS_FALLBACK.get(type);
+		return c != null ? c : horse.texture();
+	}
+
+	/** A caravan's armour fitted on a horse, or null. */
+	@Nullable
+	public static Armor armor(CaravanType type, Horse horse) {
+		return horse.external() ? ARMORS_EXTERNAL.get(type) : ARMORS_FALLBACK.get(type);
+	}
+
+	public static List<String> summary() {
+		return List.copyOf(SUMMARY);
+	}
+
+	@Nullable
+	public static BedrockGeo.Report externalReport() {
+		return externalReport;
+	}
+
+	// ------------------------------------------------------------------ reload
+
+	public static void reload(ResourceManager manager) {
+		BODIES.clear();
+		ARMOR_MODELS.clear();
+		ARMOR_TEXTURES.clear();
+		ARMORS_EXTERNAL.clear();
+		ARMORS_FALLBACK.clear();
+		COATS.clear();
+		COATS_FALLBACK.clear();
+		SUMMARY.clear();
+		external = null;
+		fallback = null;
+		externalReport = null;
+		try {
+			reloadHorses(manager);
+		} catch (RuntimeException e) {
+			MedievalShips.LOGGER.error("Caravans: the horses could not be read", e);
+		}
+		for (CaravanType t : CaravanType.ALL) {
+			try {
+				loadBody(manager, t);
+			} catch (RuntimeException e) {
+				MedievalShips.LOGGER.error("Caravans: the model of {} could not be read", t.entityId(), e);
+			}
+			try {
+				loadArmor(manager, t);
+			} catch (RuntimeException e) {
+				MedievalShips.LOGGER.error("Caravans: the horse armour of {} could not be read", t.entityId(), e);
+			}
+		}
+		long real = BODIES.values().stream().filter(b -> !b.provisional()).count();
+		String line = String.format("Caravans: %d of %d models, %d armours, horse: %s", real, CaravanType.ALL.size(), ARMOR_MODELS.size(),
+				horse() == null ? "none" : horse().source());
+		SUMMARY.add(0, line);
+		MedievalShips.LOGGER.info(line);
+	}
+
+	@Nullable
+	private static JsonObject json(ResourceManager manager, Identifier id) {
+		Optional<Resource> r = manager.getResource(id);
+		if (r.isEmpty()) {
+			return null;
+		}
+		try (Reader reader = r.get().getReader()) {
+			JsonElement e = JsonParser.parseReader(reader);
+			return e.isJsonObject() ? e.getAsJsonObject() : null;
+		} catch (Exception e) {
+			MedievalShips.LOGGER.warn("Caravans: {} unreadable: {}", id, e.toString());
+			return null;
+		}
+	}
+
+	private static boolean exists(ResourceManager manager, Identifier id) {
+		return id != null && manager.getResource(id).isPresent();
+	}
+
+	@Nullable
+	private static Identifier id(String s) {
+		if (s == null || s.isBlank()) {
+			return null;
+		}
+		return Identifier.tryParse(s.trim());
+	}
+
+	private static String string(JsonObject o, String key) {
+		return o != null && o.has(key) && o.get(key).isJsonPrimitive() ? o.get(key).getAsString() : null;
+	}
+
+	private static double number(JsonObject o, String key, double def) {
+		try {
+			return o != null && o.has(key) && o.get(key).isJsonPrimitive() ? o.get(key).getAsDouble() : def;
+		} catch (RuntimeException e) {
+			return def;
+		}
+	}
+
+	private static JsonObject object(JsonObject o, String key) {
+		return o != null && o.has(key) && o.get(key).isJsonObject() ? o.getAsJsonObject(key) : null;
+	}
+
+	private static void reloadHorses(ResourceManager manager) {
+		JsonObject cfg = json(manager, CONFIG);
+		if (cfg == null) {
+			MedievalShips.LOGGER.warn("Caravans: no {}: the external horse mod's default paths and the provisional coats are used", CONFIG);
+			cfg = new JsonObject();
+		}
+		JsonObject ext = object(cfg, "externe"), sec = object(cfg, "secours");
+		// the external horse (read from the installed horse mod's resources, never shipped with this mod)
+		Identifier geo = id(ext != null && string(ext, "modele") != null ? string(ext, "modele")
+				: "autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json");
+		Identifier anim = id(ext != null && string(ext, "animations") != null ? string(ext, "animations")
+				: "autonomous_colored_horses:geckolib/animations/entity/swem_horse.animation.json");
+		JsonObject geoJson = geo == null ? null : json(manager, geo);
+		if (geoJson == null) {
+			String line = "Caravans: external horse " + geo + " absent (horse mod not installed): the mod's own horse is drawn";
+			MedievalShips.LOGGER.info(line);
+			SUMMARY.add(line);
+		} else {
+			JsonObject animJson = anim == null ? null : json(manager, anim);
+			BedrockGeo.Report report = new BedrockGeo.Report();
+			try {
+				BbModel m = BedrockGeo.load(geoJson, animJson, report);
+				HorseRig rig = new HorseRig(m, number(ext, "echelle", 1.0), true);
+				HorseGait.Speeds speeds = new HorseGait.Speeds();
+				speeds(object(ext, "allures"), speeds);
+				measure(rig, speeds, object(ext, "allures"), "external");
+				external = new Horse(m, rig, speeds, "externe (" + geo + ")", true, null);
+				externalReport = report;
+				String line = "Caravans: external horse read: " + report.bones + " bones, " + report.cubes + " cubes, " + report.animations + " animations"
+						+ (animJson == null ? " (no animation file: a still horse)" : "") + (report.warnings.isEmpty() ? "" : ", " + report.warnings.size()
+						+ " warning(s): " + report.warnings.get(0));
+				MedievalShips.LOGGER.info(line);
+				SUMMARY.add(line);
+			} catch (RuntimeException e) {
+				MedievalShips.LOGGER.warn("Caravans: external horse {} unreadable ({}): the mod's own horse is drawn", geo, e.toString());
+			}
+		}
+		// the coats of the external horse
+		JsonObject coats = object(cfg, "robes"), coatsFb = object(cfg, "robes_secours");
+		for (CaravanType t : CaravanType.ALL) {
+			Identifier c = id(string(coats, t.id()));
+			if (c == null) {
+				c = Identifier.of("autonomous_colored_horses", "textures/entity/horse/coats/" + t.defaultCoat() + ".png");
+			}
+			if (external != null && !exists(manager, c)) {
+				MedievalShips.LOGGER.warn("Caravans: coat {} of {} absent", c, t.entityId());
+			}
+			COATS.put(t, c);
+			Identifier f = id(string(coatsFb, t.id()));
+			if (f != null) {
+				COATS_FALLBACK.put(t, f);
+			}
+		}
+		// the mod's own horse (team of the armours), else the provisional one built in
+		Identifier fbPath = id(sec != null && string(sec, "modele") != null ? string(sec, "modele") : FALLBACK_HORSE.toString());
+		JsonObject fbJson = fbPath == null ? null : json(manager, fbPath);
+		if (fbJson != null) {
+			try {
+				BbModel m = new BbModel(fbJson, null, null);
+				HorseRig rig = new HorseRig(m, number(sec, "echelle", 1.0));
+				HorseGait.Speeds speeds = new HorseGait.Speeds();
+				speeds(object(sec, "allures"), speeds);
+				measure(rig, speeds, object(sec, "allures"), "mod's");
+				List<Identifier> tex = textures(manager, fbJson, "caravane_cheval", fbPath.toString());
+				Identifier explicit = id(string(sec, "texture"));
+				fallback = new Horse(m, rig, speeds, "secours (" + fbPath + ")", false, explicit != null ? explicit : tex.get(0));
+				MedievalShips.LOGGER.info("Caravans: the mod's horse {} read: {} bones, {} animations", fbPath, m.bones.size(), m.animations.size());
+			} catch (RuntimeException e) {
+				MedievalShips.LOGGER.warn("Caravans: the mod's horse {} unreadable ({}): the provisional horse is drawn", fbPath, e.toString());
+			}
+		} else {
+			MedievalShips.LOGGER.info("Caravans: no {} yet: the provisional horse (built in) is drawn when the external one is absent", fbPath);
+		}
+		if (fallback == null) {
+			BedrockGeo.Report report = new BedrockGeo.Report();
+			BbModel m = BedrockGeo.load(CaravanFallbacks.horseGeometry(), CaravanFallbacks.horseAnimations(), report);
+			HorseGait.Speeds speeds = new HorseGait.Speeds();
+			speeds.walk = 0.045;
+			speeds.trot = 0.13;
+			speeds.canter = 0.2;
+			speeds.gallop = 0.32;
+			speeds.back = 0.04;
+			fallback = new Horse(m, new HorseRig(m, 1.0, true), speeds, "provisoire (intégré)", false, null);
+			for (CaravanType t : CaravanType.ALL) {
+				COATS_FALLBACK.putIfAbsent(t, Identifier.of(CaravanFallbacks.horseTexture(t.defaultCoat())));
+			}
+		}
+	}
+
+	/**
+	 * The natural speed of each gait {@code chevaux.json} does not give, measured on the model's own strides (no sliding
+	 * hooves whatever horse is drawn); a cycle made the other way round is played backwards. One log line.
+	 */
+	private static void measure(HorseRig rig, HorseGait.Speeds speeds, @Nullable JsonObject given, String which) {
+		StringBuilder sb = new StringBuilder();
+		for (String g : List.of(HorseGait.WALK, HorseGait.TROT, HorseGait.CANTER, HorseGait.GALLOP, HorseGait.BACK)) {
+			if (given != null && given.has(g)) {
+				continue;
+			}
+			double v = rig.naturalSpeed(g);
+			if (!Double.isFinite(v)) {
+				continue;
+			}
+			// the backing-up cycle's own way is backward: its hooves move forward under the body
+			double own = g.equals(HorseGait.BACK) ? -v : v;
+			speeds.set(g, own);
+			sb.append(String.format(java.util.Locale.ROOT, " %s %.3f%s", g, Math.abs(own), own < 0 ? " (joué à rebours)" : ""));
+		}
+		if (sb.length() > 0) {
+			MedievalShips.LOGGER.info("Caravans: gaits of the {} horse measured on its strides (blocks/tick):{}", which, sb);
+		}
+	}
+
+	private static void speeds(JsonObject o, HorseGait.Speeds speeds) {
+		if (o == null) {
+			return;
+		}
+		for (Map.Entry<String, JsonElement> e : o.entrySet()) {
+			try {
+				speeds.set(e.getKey(), e.getValue().getAsDouble());
+			} catch (RuntimeException ignored) {
+				// not a number: the default kept
+			}
+		}
+	}
+
+	/**
+	 * The textures of a model by index: {@code medievalships:textures/entity/<name>.png} after the names of its textures when
+	 * that file exists, else {@code <fallbackName>.png}; one line of log for each missing one.
+	 */
+	private static List<Identifier> textures(ResourceManager manager, JsonObject bbmodel, String fallbackName, String what) {
+		List<Identifier> out = new ArrayList<>();
+		Identifier fb = MedievalShips.id("textures/entity/" + fallbackName + ".png");
+		if (bbmodel.has("textures") && bbmodel.get("textures").isJsonArray()) {
+			for (JsonElement e : bbmodel.getAsJsonArray("textures")) {
+				String name = e.isJsonObject() ? string(e.getAsJsonObject(), "name") : null;
+				Identifier id = null;
+				if (name != null) {
+					String n = name.trim().toLowerCase(java.util.Locale.ROOT);
+					if (n.endsWith(".png")) {
+						n = n.substring(0, n.length() - 4);
+					}
+					id = Identifier.tryParse("medievalships:textures/entity/" + n + ".png");
+				}
+				if (id == null || !exists(manager, id)) {
+					if (!exists(manager, fb)) {
+						MedievalShips.LOGGER.warn("Caravans: texture {} of {} absent (nor {})", id, what, fb);
+					}
+					id = fb;
+				}
+				out.add(id);
+			}
+		}
+		if (out.isEmpty()) {
+			if (!exists(manager, fb)) {
+				MedievalShips.LOGGER.warn("Caravans: texture {} of {} absent", fb, what);
+			}
+			out.add(fb);
+		}
+		return out;
+	}
+
+	private static void loadBody(ResourceManager manager, CaravanType t) {
+		var spec = CaravanSpecs.get(t);
+		Identifier id = MedievalShips.id(t.modelPath());
+		JsonObject json = json(manager, id);
+		boolean provisional = json == null;
+		List<Identifier> tex;
+		if (json == null) {
+			MedievalShips.LOGGER.info("Caravans: no {} yet: the provisional wagon is drawn for {}", id, t.entityId());
+			json = CaravanFallbacks.wagon(spec);
+			tex = new ArrayList<>();
+			for (String s : CaravanFallbacks.WAGON_TEXTURES) {
+				tex.add(Identifier.of(s));
+			}
+		} else {
+			tex = textures(manager, json, t.entityId(), id.toString());
+		}
+		CaravanRig.prepare(json);
+		BbModel m = new BbModel(json, null, null);
+		CaravanRig rig = new CaravanRig(m, spec.frontRadius(), spec.rearRadius());
+		if (!provisional && !rig.missingBones().isEmpty()) {
+			MedievalShips.LOGGER.warn("Caravans: {} has no bone {} (drawn without their movement)", id, rig.missingBones());
+		}
+		BODIES.put(t, new Body(m, rig, tex, provisional));
+	}
+
+	private static void loadArmor(ResourceManager manager, CaravanType t) {
+		Identifier id = MedievalShips.id(t.armorPath());
+		JsonObject json = json(manager, id);
+		if (json == null) {
+			return; // the armours come with the horses' team: the horse is drawn bare meanwhile (told in the summary)
+		}
+		BbModel m = new BbModel(json, null, null);
+		ARMOR_MODELS.put(t, m);
+		List<Identifier> tex = textures(manager, json, "caravane_armure_" + t.id(), id.toString());
+		ARMOR_TEXTURES.put(t, tex);
+		for (int pass = 0; pass < 2; pass++) {
+			Horse h = pass == 0 ? external : fallback;
+			if (h == null) {
+				continue;
+			}
+			HorseRig.Armor fit = h.rig().attach(m);
+			(pass == 0 ? ARMORS_EXTERNAL : ARMORS_FALLBACK).put(t, new Armor(fit, tex));
+			if (!fit.unmatched.isEmpty()) {
+				MedievalShips.LOGGER.warn("Caravans: armour {} on the {} horse: groups named like no bone {} (they follow its body)", id,
+						h.external() ? "external" : "mod's", fit.unmatched);
+			}
+		}
+	}
+}

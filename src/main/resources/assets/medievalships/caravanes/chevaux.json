@@ -1,0 +1,37 @@
+{
+  "_note": "Chevaux des caravanes (1.42.0). « externe » : le modèle et les animations du mod de chevaux installé, lus à l'exécution (jamais copiés dans ce mod) ; absent ou illisible : le cheval « secours ». « allures » : vitesse naturelle (bloc/tick) de chaque animation (pas de patinage des sabots). « robes » : texture du cheval externe par caravane ; « robes_secours » : texture du cheval de secours par caravane (sinon celle nommée dans son modèle).",
+  "externe": {
+    "modele": "autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json",
+    "animations": "autonomous_colored_horses:geckolib/animations/entity/swem_horse.animation.json",
+    "echelle": 1.0,
+    "allures": {"Walk": 0.038, "Trot": 0.148, "Canter": 0.209, "Gallop": 0.43, "WalkingBackwards": 0.035, "Turn": 3.0}
+  },
+  "secours": {
+    "modele": "medievalships:models/entity/caravane_cheval.bbmodel",
+    "echelle": 1.0
+  },
+  "robes": {
+    "royale": "autonomous_colored_horses:textures/entity/horse/coats/5_v_brown.png",
+    "guerrier": "autonomous_colored_horses:textures/entity/horse/coats/5_v_brown.png",
+    "druide": "autonomous_colored_horses:textures/entity/horse/coats/1_v_white.png",
+    "arcanique": "autonomous_colored_horses:textures/entity/horse/coats/3_v_black.png",
+    "ingenieur": "autonomous_colored_horses:textures/entity/horse/coats/4_v_chestnut.png",
+    "industrielle": "autonomous_colored_horses:textures/entity/horse/coats/2_v_gray.png",
+    "ruines": "autonomous_colored_horses:textures/entity/horse/coats/7_v_buckskin.png",
+    "corsaire": "autonomous_colored_horses:textures/entity/horse/coats/3_v_black.png",
+    "archimage": "autonomous_colored_horses:textures/entity/horse/coats/3_v_black.png",
+    "chasseur_dragons": "autonomous_colored_horses:textures/entity/horse/coats/6_v_roan.png"
+  },
+  "robes_secours": {
+    "royale": "medievalships:textures/entity/caravane_cheval_bai.png",
+    "guerrier": "medievalships:textures/entity/caravane_cheval_bai_fonce.png",
+    "druide": "medievalships:textures/entity/caravane_cheval_blanc.png",
+    "arcanique": "medievalships:textures/entity/caravane_cheval_noir.png",
+    "ingenieur": "medievalships:textures/entity/caravane_cheval_alezan.png",
+    "industrielle": "medievalships:textures/entity/caravane_cheval_gris.png",
+    "ruines": "medievalships:textures/entity/caravane_cheval_isabelle.png",
+    "corsaire": "medievalships:textures/entity/caravane_cheval_noir.png",
+    "archimage": "medievalships:textures/entity/caravane_cheval_noir.png",
+    "chasseur_dragons": "medievalships:textures/entity/caravane_cheval_rouan.png"
+  }
+}

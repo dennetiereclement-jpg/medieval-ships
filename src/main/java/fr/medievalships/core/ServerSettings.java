@@ -108,6 +108,18 @@ public final class ServerSettings {
 	 * "driverHearsFromSeat": true}} ({@link VehicleSoundSettings}), read by each client from its own file.
 	 */
 	public VehicleSoundSettings vehicleSounds = new VehicleSoundSettings();
+	 * The travelling caravans (1.42.0): who boards a caravan besides its owner, {@code "autorises"} (default: the owner's
+	 * team, the owner's list {@code /caravane autoriser}, those the API lets in) or {@code "tous"} (every player)
+	 * ({@link fr.medievalships.core.caravan.CaravanSeating.Mode}).
+	 */
+	public String caravanPassengers = "autorises";
+	/**
+	 * The travelling caravans (1.42.0): {@code "caravanes": {"maxSpeed": 0.26, "reverseSpeed": 0.06, "acceleration": 1.0,
+	 * "renderDistance": 128.0, "animationDistance": 64.0, "detailDistance": 40.0, "effectsDistance": 32.0, "particles": true,
+	 * "particleChance": 1.0, "reins": true, "externalHorse": true}} ({@link fr.medievalships.core.caravan.CaravanSettings}):
+	 * the movement (server) and the drawing and effects (each client from its own file).
+	 */
+	public fr.medievalships.core.caravan.CaravanSettings caravanes = new fr.medievalships.core.caravan.CaravanSettings();
 
 	public void sanitize() {
 		bataille = (bataille == null ? new BatailleSettings() : bataille).sanitize();
@@ -131,6 +143,8 @@ public final class ServerSettings {
 		playerDestinationMaxDistance = Double.isNaN(playerDestinationMaxDistance) ? DEFAULT_PLAYER_DESTINATION_MAX_DISTANCE
 				: Math.max(16, Math.min(1_000_000, playerDestinationMaxDistance));
 		vegetation = (vegetation == null ? new VegetationSettings() : vegetation).sanitize();
+		caravanPassengers = fr.medievalships.core.caravan.CaravanSeating.Mode.parse(caravanPassengers).id();
+		caravanes = (caravanes == null ? new fr.medievalships.core.caravan.CaravanSettings() : caravanes).sanitize();
 	}
 
 	/** The vessel ids of a list ({@code "grand_warship"} becomes {@code "warship"}); unknown entries are kept as they are. */

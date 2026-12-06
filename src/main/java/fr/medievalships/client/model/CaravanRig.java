@@ -1,0 +1,289 @@
+package fr.medievalships.client.model;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+/**
+ * The procedural animation of a caravan's model (1.42.0), by the names of its bones (the model's contract, §6 of the
+ * specification): no key frame, everything follows the caravan's movement.
+ *
+ * <ul>
+ * <li>{@code roue_av_g}, {@code roue_av_d}, {@code roue_ar_g}, {@code roue_ar_d}: roll about their X axis with the distance
+ * travelled (front and rear radius from the descriptor); {@code aube_*} (paddle wheels) with the rear wheels;</li>
+ * <li>{@code train_avant}: the front axle steers by (horse yaw - caravan yaw); {@code brancards}: the shafts point to the
+ * horse (the same angle, less what a parent already turns);</li>
+ * <li>{@code caisse}: the suspension (a small pitch when speeding up or braking, a roll in the turns, a light bounce on
+ * rough ground);</li>
+ * <li>{@code lanterne_*} swing, {@code banniere_*}, {@code tissu_*}, {@code rideau_*} wave (more with speed),
+ * {@code bagage_*} jolt; {@code engrenage_x_* / _y_ / _z_} turn about their axis, {@code piston_*} go up and down,
+ * {@code cristal_*} pulse.</li>
+ * </ul>
+ *
+ * <p>{@link #prepare} adds to the model's JSON, before it is read, an empty animation naming those bones, so that the
+ * model moves them every frame (the others stay baked).
+ */
+public final class CaravanRig {
+	/** Name prefixes of the bones moved by {@link #pose}. */
+	public static final List<String> PREFIXES = List.of("roue_", "train_avant", "caisse", "brancards", "lanterne_", "banniere_", "tissu_",
+			"rideau_", "bagage_", "engrenage_", "piston_", "cristal_", "aube_");
+	/** The name of the empty animation {@link #prepare} adds. */
+	public static final String PROCEDURAL = "_procedural";
+
+	/** What moves the bones this frame. */
+	public static final class State {
+		/** Distance travelled by the body (blocks, signed: backing up rolls the wheels back). */
+		public double distance;
+		/** Speed (blocks per tick, signed), its change per tick (positive speeding up), the body's turn (degrees per tick, positive to the right). */
+		public double speed, accel, turn;
+		/** Horse yaw minus caravan yaw (degrees, positive: the horse turned to the right). */
+		public double articulation;
+		/** 0..1, how rough the ground is (the body's height changes). */
+		public double rough;
+		/** Seconds (the world's time, continuous). */
+		public double time;
+		/** Draw the small details' movement (lanterns, fabrics, gears...)? Beyond the detail distance: no. */
+		public boolean details = true;
+		/** A number of the caravan, so that two caravans side by side do not wave in step. */
+		public double seed;
+	}
+
+	private final BbModel model;
+	private final double frontRadius, rearRadius;
+	private final List<BbModel.Bone> frontWheels = new ArrayList<>(), rearWheels = new ArrayList<>(), paddles = new ArrayList<>();
+	private final List<BbModel.Bone> lanterns = new ArrayList<>(), banners = new ArrayList<>(), fabrics = new ArrayList<>(),
+			curtains = new ArrayList<>(), luggage = new ArrayList<>(), gears = new ArrayList<>(), pistons = new ArrayList<>(),
+			crystals = new ArrayList<>(), trains = new ArrayList<>(), shafts = new ArrayList<>(), bodies = new ArrayList<>();
+	/** Gear axis per gear (0 x, 1 y, 2 z). */
+	private final List<Integer> gearAxes = new ArrayList<>();
+
+	public CaravanRig(BbModel model, double frontRadius, double rearRadius) {
+		this.model = model;
+		this.frontRadius = Math.max(0.1, frontRadius);
+		this.rearRadius = Math.max(0.1, rearRadius);
+		for (BbModel.Bone b : model.bones) {
+			String n = b.name.toLowerCase(Locale.ROOT);
+			if (n.startsWith("roue_av")) {
+				frontWheels.add(b);
+			} else if (n.startsWith("roue_")) {
+				rearWheels.add(b);
+			} else if (n.startsWith("aube_")) {
+				paddles.add(b);
+			} else if (n.startsWith("train_avant")) {
+				trains.add(b);
+			} else if (n.startsWith("brancards")) {
+				shafts.add(b);
+			} else if (n.equals("caisse") || n.startsWith("caisse_")) {
+				bodies.add(b);
+			} else if (n.startsWith("lanterne_")) {
+				lanterns.add(b);
+			} else if (n.startsWith("banniere_")) {
+				banners.add(b);
+			} else if (n.startsWith("tissu_")) {
+				fabrics.add(b);
+			} else if (n.startsWith("rideau_")) {
+				curtains.add(b);
+			} else if (n.startsWith("bagage_")) {
+				luggage.add(b);
+			} else if (n.startsWith("engrenage_")) {
+				gears.add(b);
+				gearAxes.add(n.startsWith("engrenage_y") ? 1 : n.startsWith("engrenage_z") ? 2 : 0);
+			} else if (n.startsWith("piston_")) {
+				pistons.add(b);
+			} else if (n.startsWith("cristal_")) {
+				crystals.add(b);
+			}
+		}
+	}
+
+	/** The number of bones it moves (the gametest logs it). */
+	public int movedBones() {
+		return frontWheels.size() + rearWheels.size() + paddles.size() + trains.size() + shafts.size() + bodies.size() + lanterns.size()
+				+ banners.size() + fabrics.size() + curtains.size() + luggage.size() + gears.size() + pistons.size() + crystals.size();
+	}
+
+	/** Has the model a bone of each wheel, the front axle and the shafts (the audit of a team's model)? */
+	public List<String> missingBones() {
+		List<String> out = new ArrayList<>();
+		for (String n : new String[] {"roue_av_g", "roue_av_d", "roue_ar_g", "roue_ar_d", "train_avant", "caisse", "brancards"}) {
+			if (!model.hasBone(n)) {
+				out.add(n);
+			}
+		}
+		return out;
+	}
+
+	/**
+	 * Adds an empty animation {@link #PROCEDURAL} to a model's JSON naming every bone {@link #pose} moves, so that
+	 * {@link BbModel} transforms them every frame instead of baking them. Returns the number of bones named.
+	 */
+	public static int prepare(JsonObject bbmodel) {
+		List<String> names = new ArrayList<>();
+		if (bbmodel.has("outliner") && bbmodel.get("outliner").isJsonArray()) {
+			collect(bbmodel.getAsJsonArray("outliner"), names);
+		}
+		if (names.isEmpty()) {
+			return 0;
+		}
+		JsonObject animators = new JsonObject();
+		for (String n : names) {
+			JsonObject an = new JsonObject();
+			an.addProperty("name", n);
+			an.addProperty("type", "bone");
+			JsonArray kfs = new JsonArray();
+			JsonObject kf = new JsonObject();
+			kf.addProperty("channel", "rotation");
+			kf.addProperty("time", 0);
+			JsonArray dps = new JsonArray();
+			JsonObject dp = new JsonObject();
+			dp.addProperty("x", 0);
+			dp.addProperty("y", 0);
+			dp.addProperty("z", 0);
+			dps.add(dp);
+			kf.add("data_points", dps);
+			kfs.add(kf);
+			an.add("keyframes", kfs);
+			animators.add("proc_" + n, an);
+		}
+		JsonObject anim = new JsonObject();
+		anim.addProperty("name", PROCEDURAL);
+		anim.addProperty("loop", "loop");
+		anim.addProperty("length", 1);
+		anim.add("animators", animators);
+		if (!bbmodel.has("animations") || !bbmodel.get("animations").isJsonArray()) {
+			bbmodel.add("animations", new JsonArray());
+		}
+		bbmodel.getAsJsonArray("animations").add(anim);
+		return names.size();
+	}
+
+	private static void collect(JsonArray children, List<String> out) {
+		for (JsonElement e : children) {
+			if (!e.isJsonObject()) {
+				continue;
+			}
+			JsonObject g = e.getAsJsonObject();
+			String name = g.has("name") ? g.get("name").getAsString() : "";
+			String n = name.toLowerCase(Locale.ROOT);
+			for (String p : PREFIXES) {
+				if (n.startsWith(p)) {
+					if (!out.contains(name)) {
+						out.add(name);
+					}
+					break;
+				}
+			}
+			if (g.has("children") && g.get("children").isJsonArray()) {
+				collect(g.getAsJsonArray("children"), out);
+			}
+		}
+	}
+
+	/** Sets the bones of a pose (reset by the caller) for this frame. */
+	public void pose(BbModel.Pose pose, State s) {
+		// wheels: rolling forward turns them about -X (the top of the wheel goes forward, +Z local, -Z Blockbench)
+		float front = (float) -Math.toDegrees(s.distance / frontRadius);
+		float rear = (float) -Math.toDegrees(s.distance / rearRadius);
+		for (BbModel.Bone b : frontWheels) {
+			set(pose.rot, b, front % 360f, 0, 0);
+		}
+		for (BbModel.Bone b : rearWheels) {
+			set(pose.rot, b, rear % 360f, 0, 0);
+		}
+		for (BbModel.Bone b : paddles) {
+			set(pose.rot, b, rear % 360f, 0, 0);
+		}
+		// the front axle and the shafts: a positive Blockbench yaw turns them to the left, the articulation is positive to the right
+		float steer = (float) -s.articulation;
+		for (BbModel.Bone b : trains) {
+			set(pose.rot, b, 0, steer, 0);
+		}
+		for (BbModel.Bone b : shafts) {
+			float inherited = 0;
+			for (BbModel.Bone a = b.parent(); a != null; a = a.parent()) {
+				if (trains.contains(a)) {
+					inherited += steer;
+				}
+			}
+			set(pose.rot, b, 0, steer - inherited, 0);
+		}
+		double seed = s.seed;
+		double t = s.time;
+		double v = Math.min(1, Math.abs(s.speed) / 0.26);
+		// the body on its springs: its top back when speeding up (+X Blockbench), forward when braking; roll outwards in the
+		// turns (turn > 0 to the right: the top to the left, +Z Blockbench); a bounce
+		double pitch = clamp(s.accel * 220, -2.5, 2.5);
+		double roll = clamp(s.turn * v * 1.4, -2.5, 2.5);
+		double bounce = (0.25 + s.rough * 1.6) * v * Math.sin(t * (9 + 5 * v) + seed);
+		for (BbModel.Bone b : bodies) {
+			set(pose.rot, b, (float) (pitch + 0.25 * bounce), 0, (float) roll);
+			set(pose.pos, b, 0, (float) (0.35 * bounce), 0);
+		}
+		if (!s.details) {
+			return;
+		}
+		int i = 0;
+		for (BbModel.Bone b : lanterns) {
+			double ph = seed + i++ * 1.7;
+			double swingX = clamp(-s.accel * 900, -14, 14) + (1.5 + 5 * v + 4 * s.rough) * Math.sin(t * 3.1 + ph);
+			double swingZ = clamp(-s.turn * 3.5, -14, 14) + (1.0 + 3 * v) * Math.sin(t * 2.3 + ph * 1.3);
+			set(pose.rot, b, (float) swingX, 0, (float) swingZ);
+		}
+		i = 0;
+		for (BbModel.Bone b : banners) {
+			double ph = seed + i++ * 2.1;
+			set(pose.rot, b, 0, (float) ((4 + 12 * v) * Math.sin(t * (2.2 + 3 * v) + ph)), (float) (2 * Math.sin(t * 1.3 + ph)));
+		}
+		i = 0;
+		for (BbModel.Bone b : fabrics) {
+			double ph = seed + i++ * 1.3;
+			set(pose.rot, b, (float) ((1.5 + 5 * v) * Math.sin(t * (2.6 + 3 * v) + ph)), 0, 0);
+		}
+		i = 0;
+		for (BbModel.Bone b : curtains) {
+			double ph = seed + i++ * 0.9;
+			set(pose.rot, b, (float) ((2 + 6 * v) * Math.sin(t * (1.9 + 2.5 * v) + ph) + clamp(-s.accel * 400, -8, 8)), 0,
+					(float) (1.5 * Math.sin(t * 1.1 + ph)));
+		}
+		i = 0;
+		for (BbModel.Bone b : luggage) {
+			double ph = seed + i++ * 2.7;
+			double jolt = Math.abs(Math.sin(t * (7 + 4 * v) + ph)) * (0.15 + 0.6 * v + 0.8 * s.rough) * (v > 0.02 ? 1 : 0.15);
+			set(pose.pos, b, 0, (float) jolt, 0);
+			set(pose.rot, b, 0, 0, (float) (0.8 * v * Math.sin(t * 5 + ph)));
+		}
+		double engine = s.distance * 60 + t * 40;
+		for (int g = 0; g < gears.size(); g++) {
+			float a = (float) ((g % 2 == 0 ? engine : -engine * 1.3) % 360);
+			int axis = gearAxes.get(g);
+			set(pose.rot, gears.get(g), axis == 0 ? a : 0, axis == 1 ? a : 0, axis == 2 ? a : 0);
+		}
+		i = 0;
+		for (BbModel.Bone b : pistons) {
+			set(pose.pos, b, 0, (float) (1.5 * Math.sin(engine * Math.PI / 180 * 2 + i++ * Math.PI / 2)), 0);
+		}
+		i = 0;
+		for (BbModel.Bone b : crystals) {
+			double pulse = 1 + 0.05 * Math.sin(t * 2.4 + seed + i * 1.9);
+			set(pose.scale, b, (float) pulse, (float) pulse, (float) pulse);
+			set(pose.rot, b, 0, (float) (3 * Math.sin(t * 0.8 + i)), 0);
+			i++;
+		}
+	}
+
+	private static void set(float[][] arr, BbModel.Bone b, float x, float y, float z) {
+		if (b.index < arr.length) {
+			arr[b.index][0] = x;
+			arr[b.index][1] = y;
+			arr[b.index][2] = z;
+		}
+	}
+
+	private static double clamp(double v, double lo, double hi) {
+		return Math.max(lo, Math.min(hi, v));
+	}
+}
