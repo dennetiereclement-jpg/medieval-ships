@@ -166,14 +166,6 @@ def _painted_boards(p, horizontal=True, bh=(5, 6), chip=0.05, grime=True):
                     put(i, jj, mix(V["pan_d"], V["dirt_d"], 0.4))
 
 
-def p_panel_old(p):
-    _painted_boards(p, True)
-
-
-def p_panel_v_old(p):
-    _painted_boards(p, False)
-
-
 def p_trim(p):
     """Garniture metallique de la caravane (or, laiton, cuivre ou fer selon la palette) : bandes brossees, reflets."""
     w, h = p.w, p.h
@@ -189,71 +181,6 @@ def p_trim(p):
                 c = V["trim_h"]
             p.put(i, j, p.jit(c, 4))
     _plate_rivets(p, 16, V["trim_d"], V["trim_h"], 3)
-
-
-def p_canvas_old(p, inner=False):
-    """Toile du toit : trame fine, lés cousus (coutures tous les 16 px sur u), taches d'usure et de pluie, pieces."""
-    rng = p.rng
-    base, light, dark = V["can"], V["can_l"], V["can_d"]
-    if inner:
-        base, light, dark = mix(V["can_d"], V["can_dd"], 0.5), V["can_d"], V["can_dd"]
-    for j in range(p.h):
-        for i in range(p.w):
-            c = base
-            if (i + j) % 2 == 0:
-                c = shade(c, 0.97)
-            if j % 3 == 0:
-                c = mix(c, light, 0.18)
-            f = math.sin(i * 0.19 + 0.6 * math.sin(j * 0.11)) * 0.5 + 0.5
-            c = mix(c, light if f > 0.75 else dark, 0.18 * abs(f - 0.5) * 2)
-            if i % 16 == 15:
-                c = mix(base, dark, 0.55)                 # couture
-            elif i % 16 == 0:
-                c = mix(base, light, 0.3)
-            if i % 16 == 14 and j % 3 == 1:
-                c = mix(base, dark, 0.75)                 # points de couture
-            p.put(i, j, p.jit(c, 3))
-    if not inner:
-        for _ in range(5):                                # coulures de pluie / salissures
-            i, j = rng.randrange(p.w), rng.randrange(p.h)
-            for d in range(rng.randint(3, 9)):
-                if rng.random() < 0.8:
-                    p.put((i + rng.choice((-1, 0, 0, 1))) % p.w, (j + d) % p.h,
-                          p.jit(mix(p.get(i % p.w, (j + d) % p.h), V["can_dd"], 0.28), 3))
-        for _ in range(2):                                # pieces rapiecees
-            i0, j0, pw, ph = rng.randrange(p.w), rng.randrange(p.h), rng.randint(5, 8), rng.randint(4, 7)
-            tone = mix(base, dark, 0.22)
-            for dj in range(ph):
-                for di in range(pw):
-                    c = tone if 0 < di < pw - 1 and 0 < dj < ph - 1 else mix(tone, dark, 0.5)
-                    p.put((i0 + di) % p.w, (j0 + dj) % p.h, p.jit(c, 3))
-
-
-def p_canvas_in_old(p):
-    p_canvas_old(p, inner=True)
-
-
-def p_cut_valance_old(p):
-    """Bord de toile qui retombe sur les flancs du toit : ourlet de garniture en haut (galon trim), toile, bas en
-    festons et lanieres effilochees (alpha 0 dessous)."""
-    rng = random.Random(7711)
-    w, h = p.w, p.h
-    p.clear_all(V["can_d"])
-    for i in range(w):
-        sc = 2.2 * abs(math.sin(math.pi * (i + 0.5) / 8.0))
-        L = int(round(h - 1 - sc - rng.choice((0, 0, 0, 1, 2))))
-        L = max(4, min(h, L))
-        for j in range(L):
-            c = V["can"] if (i + j) % 2 else shade(V["can"], 0.96)
-            if j < 2:
-                c = V["trim"] if j == 0 else V["trim_d"]
-                if i % 4 == 1 and j == 0:
-                    c = V["trim_l"]
-            elif j == 2:
-                c = mix(V["can_d"], V["can_dd"], 0.3)
-            elif j >= L - 2:
-                c = mix(c, V["can_d"], 0.5)
-            p.put(i, j, p.jit(c, 3))
 
 
 def p_cut_curtain(p):
@@ -489,37 +416,6 @@ def set_emblem(fn):
     EMBLEM[0] = fn
 
 
-def p_cut_banner_old(p):
-    """Banniere : champ (ban) ombre de plis verticaux, bordure de garniture, embleme au centre, bas en pointe avec
-    franges dorees, ourlet du haut (fourreau de la tringle)."""
-    w, h = p.w, p.h
-    p.clear_all(V["ban_dd"])
-    tip = int(h * 0.80)
-    for j in range(h):
-        for i in range(w):
-            x = abs(i + 0.5 - w / 2) / (w / 2)
-            bottom = tip + (h - 1 - tip) * (1 - x)
-            if j > bottom:
-                continue
-            f = math.sin((i + 0.5) / w * math.pi * 3 + 0.3) * 0.5 + 0.5
-            c = mix(V["ban_d"], V["ban_l"], 0.25 + f * 0.45)
-            edge = i < 2 or i >= w - 2 or j > bottom - 2
-            if edge:
-                c = V["trim"] if (i + j) % 3 else V["trim_l"]
-                if j > bottom - 1:
-                    c = V["trim_d"]
-            if j < 3:
-                c = mix(V["ban_d"], V["ban_dd"], 0.4) if j < 2 else V["trim_d"]
-            p.put(i, j, p.jit(c, 3))
-    for i in range(1, w - 1, 2):                          # franges
-        x = abs(i + 0.5 - w / 2) / (w / 2)
-        b = int(tip + (h - 1 - tip) * (1 - x))
-        for d in range(1, 3):
-            if b + d < h:
-                p.put(i, b + d, V["trim"] if d == 1 else V["trim_d"])
-    EMBLEM[0](p, w / 2, h * 0.43, w * 0.36)
-
-
 def p_cut_flag(p):
     """Petit fanion (sommet du toit) : champ ban, embleme reduit, bout fourchu."""
     w, h = p.w, p.h
@@ -555,7 +451,6 @@ class Painter(fd.Painter):
 
     def alpha(self, i, j):
         return 0 <= i < self.w and 0 <= j < self.h and self.a[self.v0 + j, self.u0 + i, 3] > 0
-
 
 
 # ====== [copie de batlib_o.py 182-343 : BOARDS]
@@ -632,16 +527,6 @@ def _boards(p, base, light, dark, horizontal=True, bh=(4, 5), knots=True, nails=
         j += h
 
 
-def p_planks_old(p):
-    _boards(p, V["wood"], V["wood_l"], V["wood_d"], True)
-    _mud(p, 2)
-
-
-def p_planks_v_old(p):
-    _boards(p, V["wood"], V["wood_l"], V["wood_d"], False)
-    _mud(p, 2)
-
-
 def p_crate(p):
     _boards(p, V["crate"], V["crate_l"], V["crate_d"], True, (4, 4, 5), nails=True)
     _mud(p, 3)
@@ -676,14 +561,6 @@ def _grain(p, base, light, dark, horizontal):
                 p.put((i0 + d) % W, j0, dark)
             else:
                 p.put(j0, (i0 + d) % W, dark)
-
-
-def p_beam_h_old(p):
-    _grain(p, V["wood"], V["wood_l"], V["wood_d"], True)
-
-
-def p_beam_v_old(p):
-    _grain(p, V["wood"], V["wood_l"], V["wood_d"], False)
 
 
 def p_bark(p):
@@ -835,12 +712,6 @@ def p_linen(p):
                     p.put((i + di) % p.w, (j + dj) % p.h, p.jit(V["blood"], 6))
 
 
-
-
-
-
-
-
 # ====== [copie de batlib_o.py 461-475 : PAPER]
 
 def p_paper(p):
@@ -940,9 +811,6 @@ def _flame(p, tongues, bottom=None, clear=True):
 def p_cut_flame(p):
     """Une langue de flamme (bougies, petites flammes du feu)."""
     _flame(p, ((p.w / 2.0, p.w * 0.42, p.h - 0.5, 0.25),))
-
-
-
 
 
 # ====== [copie de batlib_o.py 598-668 : RAGGED]
@@ -1159,7 +1027,6 @@ def p_shaft(p):
 
 def p_leather(p):
     p.cells(V["leather"], V["leather_l"], V["leather_d"], 2, 2, 7, 0.3, 0.3)
-
 
 
 # ====== [copie de batlib_o.py 1700-2239 : MODEL]
@@ -1728,9 +1595,6 @@ def snap(v, q=P):
     return round(v / q) * q
 
 
-
-
-
 # ====== [copie de batlib_o.py 2317-2343 : ROPE]
 
 def rope_line(m, bone, name, a, b, th=1.5 * P, mat="rope_h", sag=0.0, n=None):
@@ -1760,7 +1624,6 @@ def rope_line(m, bone, name, a, b, th=1.5 * P, mat="rope_h", sag=0.0, n=None):
     return out
 
 
-
 # ====== [copie de batlib_o.py 2359-2382 : ROD]
 
 def rod(m, bone, name, a, b, w=0.17, mat="bark", end="end", d=None):
@@ -1785,7 +1648,6 @@ def rod(m, bone, name, a, b, w=0.17, mat="bark", end="end", d=None):
     bx = m.box(bone, name, c[0] + x0, c[1] - w / 2, c[2] - d / 2, c[0] + L / 2, c[1] + w / 2, c[2] + d / 2,
                {"all": mat, "+x": end, "-x": None if a[1] < 0.05 else end}, frame=fr)
     return bx, fr, L
-
 
 
 # ====== [copie de batlib_o.py 2408-2463 : CLOTH]
@@ -1864,10 +1726,6 @@ def barrel(m, bone, name, c, r=0.3, h=0.8):
                   yy + 0.06, z + r * 0.42 + P * 0.6, "iron")
             m.box(bone, "%s_cercle_z_%d" % (name, i), x - r * 0.42 - P * 0.6, yy + 0.01, z - r - P * 0.6,
                   x + r * 0.42 + P * 0.6, yy + 0.07, z + r + P * 0.6, "iron")
-
-
-
-
 
 
 def flame(m, bone, name, base, k, h, w, mat="cut_flame", yaw=45.0):
@@ -2237,8 +2095,6 @@ def jiggle_holes(m, passes=14, verbose=True, budget=150.0):
     if verbose and moved:
         print("  jiggle_holes: %d objets deplaces" % moved)
     return moved
-
-
 
 
 # ================================================================ materiaux et atlas de la caravane
@@ -3227,27 +3083,6 @@ def ortho_for(W, H, span_w, span_h):
     return max(span_w * H / W, span_h) / 1.5
 
 
-def views(model, tex):
-    """Vues de la planche : 3/4 avant gauche (comme les references), face avant, profil gauche, arriere, dessus,
-    3/4 arriere droit. Renvoie [(titre, image)]."""
-    pts = np.vstack([f["corners"] for f in DA.faces_of(model)])
-    lo, hi = pts.min(0), pts.max(0)
-    c = (lo + hi) / 2
-    L, Wd, Hh = hi[2] - lo[2], hi[0] - lo[0], hi[1] - lo[1]
-    out = []
-    out.append(("3/4 avant", render(model, tex, 960, 600, **cam(model, 38.0, 18.0, fov=26, zoom=0.66))))
-    out.append(("face avant", render(model, tex, 420, 600, eye=(c[0], c[1], c[2] + 60), target=tuple(c),
-                                     ortho=ortho_for(420, 600, Wd * 1.12, Hh * 1.12))))
-    out.append(("profil (cote gauche)", render(model, tex, 960, 420, eye=(c[0] + 60, c[1], c[2]), target=tuple(c),
-                                               ortho=ortho_for(960, 420, L * 1.06, Hh * 1.12))))
-    out.append(("arriere", render(model, tex, 420, 420, eye=(c[0], c[1], c[2] - 60), target=tuple(c),
-                                  ortho=ortho_for(420, 420, Wd * 1.12, Hh * 1.12))))
-    out.append(("dessus", render(model, tex, 960, 360, eye=(c[0] + 1e-3, c[1] + 60, c[2]), target=tuple(c),
-                                 ortho=ortho_for(960, 360, L * 1.06, Wd * 1.15))))
-    out.append(("3/4 arriere droit", render(model, tex, 420, 360, **cam(model, -140.0, 22.0, fov=26, zoom=0.72))))
-    return out
-
-
 # ---------------------------------------------------------------- apercu des pieces rapportees (planches seulement)
 # formes approchees des blocs (pixels du bloc 0..16) : (x0, y0, z0, x1, y1, z1, materiau)
 _LANT = [(5, 1, 5, 11, 2, 11, "@f"), (5, 7, 5, 11, 8, 11, "@f"), (5.5, 2, 5.5, 10.5, 7, 10.5, "@g"),
@@ -3376,24 +3211,6 @@ def big_board(model, tex, name, label=""):
     dr.text((8, 6), "%s  %s" % (name, label), fill=(240, 230, 210))
     y1, y2, y3 = 26, 26 + 868, 26 + 868 + 648
     pos = [(8, y1), (1336, y1), (8, y2), (1336, y2), (8, y3), (1336, y3)]
-    for (t, im), (x, y) in zip(vs, pos):
-        sh.paste(im, (x, y))
-        dr.text((x + 6, y + 4), t, fill=(235, 225, 200))
-    os.makedirs(OUT, exist_ok=True)
-    out = os.path.join(OUT, "%s_planche.png" % name)
-    sh.save(out)
-    print("planche:", out)
-    return out
-
-
-def board(model, tex, name, label=""):
-    """Planche d'une caravane : <OUT>/<name>_planche.png (3/4 avant, face, profil, arriere, dessus,
-    3/4 arriere)."""
-    vs = views(model, tex)
-    sh = Image.new("RGB", (960 + 420 + 24, 600 + 420 + 360 + 56), (18, 16, 22))
-    dr = ImageDraw.Draw(sh)
-    dr.text((8, 4), "%s  %s" % (name, label), fill=(240, 230, 210))
-    pos = [(8, 20), (976, 20), (8, 628), (976, 628), (8, 1056), (976, 1056)]
     for (t, im), (x, y) in zip(vs, pos):
         sh.paste(im, (x, y))
         dr.text((x + 6, y + 4), t, fill=(235, 225, 200))

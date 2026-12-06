@@ -6,10 +6,18 @@ cloutes, fenetres a meneaux eclairees avec rideaux drapes, porte laterale gauche
 quatre marches (devant la roue arriere, comme sur les references), porte arriere et son escalier, porte avant en
 arc ouverte sur un interieur eclaire (rideaux mi-ouverts), perron du conducteur (banquette capitonnee a dossier,
 repose-pieds, garde-corps), toit en voute epaisse (toile a plis ou tole) a arceaux et embouts dores, planches de
-rive cintrees ornees, grand auvent avant, lambrequins festonnes sur les flancs ET a l'avant, galerie a bagages,
-grandes lanternes sur potences de fer forge aux coins et de part et d'autre du perron, grandes bannieres a franges,
+rive cintrees ornees, grand auvent avant, lambrequins festonnes sur les flancs ET a l'avant, bagages poses et
+arrimes directement sur la toile (pas de galerie), potences de fer forge (volute, goutte et fleuron dores) aux coins
+et crochets de part et d'autre du perron, avec un os lanterne_k a chaque crochet, grandes bannieres a franges,
 coffre suspendu sur le flanc droit, brancards (deux limons, volee, palonnier). Les generateurs ajoutent le
 chargement du toit et le decor du theme.
+
+Lanternes et pieces rapportees : avec opts["lantern_att"], les lanternes sont des blocs vanilla rapportes (champ
+attachments du descripteur, hang=true, pendus au crochet de l'os lanterne_k) ; sinon ce sont des lanternes du modele
+(cl.lantern ou opts["lantern_fn"]). attachment() suit la convention de docs/CARAVANES.md (equipe B) : pos en px du
+.bbmodel, au centre de la base d'un bloc, au centre d'un objet, ou au crochet d'une piece suspendue (avec chain, en
+px, entre le crochet et le haut du bloc). Aucun fichier de mod n'est copie : les ids sont lus dans les jars et chaque
+id de mod a un repli vanilla.
 
     import caravane_base_b as cb
     S = cb.spec(...)                          # gabarit (cotes en blocs, repere de PilotedVehicle)
