@@ -118,7 +118,10 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				if (ONLY.isEmpty()) {
 					nautilusAfterRestart(context, new Env(sp.getServer(), sp.getClientWorld()));
 				}
-				DrawbridgeGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
+				if (ONLY.isEmpty() || ONLY.equals("drawbridge")) {
+					// the bridge only exists when its scenario was played
+					DrawbridgeGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));
+				}
 				if (ONLY.isEmpty() || ONLY.equals("portes")) {
 					// the doors (1.31.0): the prison door opened before the restart, its settings, its name
 					DoorGameTest.afterRestart(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), n -> shot(context, n));

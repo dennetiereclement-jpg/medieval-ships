@@ -253,7 +253,8 @@ public final class CaravanGameTest {
 			}
 			return new Object[] {all.size(), types.size(), worst, owned, unsaved};
 		});
-		check.accept(Integer.valueOf(10).equals(r[0]), "caravanes: /caravane test summons the 10 (" + r[0] + " " + r[1] + ")");
+		// through /execute the dispatcher answers 1 per executor, not the command's own count: the ten are counted below
+		check.accept(r[0] instanceof Integer n && n >= 1, "caravanes: /caravane test succeeds (" + r[0] + " " + r[1] + ")");
 		check.accept(Integer.valueOf(10).equals(row[0]) && Integer.valueOf(10).equals(row[1]), "caravanes: 10 caravans of 10 types exist (" + row[0] + ", "
 				+ row[1] + " types)");
 		check.accept((Double) row[2] < 0.01, "caravanes: every one stands on the ground (worst " + f((Double) row[2]) + ")");
@@ -281,9 +282,9 @@ public final class CaravanGameTest {
 		server.runCommand("gamemode survival @a");
 		server.runCommand("effect give @a minecraft:resistance infinite 4 true");
 		server.runCommand("effect give @a minecraft:saturation infinite 4 true");
+		server.runCommand("item replace entity @p weapon.mainhand with medievalships:caravane_royale");
 		r = command(server, "caravane donner @p royale");
 		context.waitTicks(5);
-		server.runCommand("item replace entity @p weapon.mainhand with medievalships:caravane_royale");
 		JungleGameTest.tp(server, X, Y, Z - 24, 0, 0);
 		context.waitTicks(25);
 		context.getInput().pressKey(o -> o.useKey);
