@@ -124,7 +124,7 @@ final class CaravanSolidGameTest {
 		check.accept(walked[0] > flank + HALF - 0.08 && walked[0] < flank + HALF + 0.3 && walked[4] < 0.05,
 				"caravanes 1.44: a player walking at the flank stops against it (local x " + f(walked[0]) + ", flank + half width " + f(flank + HALF) + ")");
 		check.accept(Math.abs(srvP[0] - walked[0]) < 0.3, "caravanes 1.44: the server sees him there too (" + f(srvP[0]) + ")");
-		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT));
+		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_BACK));
 		context.waitTicks(5);
 		shot.accept("caravanes_14_flanc");
 		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
@@ -213,7 +213,7 @@ final class CaravanSolidGameTest {
 			context.waitTick();
 			worstDepth = Math.max(worstDepth, clientLocal(context, id)[4]);
 			if (t == 20) {
-				context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_FRONT));
+				context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_BACK));
 			}
 			if (t == 24) {
 				shot.accept("caravanes_16_pousse");
