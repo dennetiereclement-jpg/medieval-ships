@@ -1,7 +1,9 @@
 package fr.medievalships.core.caravan;
 
+import java.util.AbstractList;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.RandomAccess;
 
 import fr.medievalships.core.ShipGeometry;
 import fr.medievalships.core.ShipPose;
@@ -49,6 +51,104 @@ public final class CaravanHull {
 		}
 	}
 
+	/** Pad of a box's footprint in {@link #collect} (blocks). */
+	private static final double COLLECT_PAD = 0.15;
+	/** 1.45.0: {@link #boxes} gives a {@link Solid} (its queries cached); false: a plain list, as 1.44.0 (the in-game measure). */
+	public static volatile boolean cached = true;
+
+	/**
+	 * 1.45.0: the solid boxes of one pose ({@link #boxes}), with what every query of the movement code asked again and again
+	 * computed once, when first needed: each box's world footprint and its cover of small world boxes ({@link #collect}),
+	 * the same numbers in the same order. A moving entity's box far from a box's footprint skips it in {@link #push} and
+	 * {@link #depth} (it cannot overlap it). Not shared between threads (one per caravan entity and pose).
+	 */
+	public static final class Solid extends AbstractList<OBox> implements RandomAccess {
+		private final OBox[] boxes;
+		/** Per box: world min x, min z, max x, max z of its footprint (no pad), or null before the first query. */
+		private double[] footprints;
+		/** Per box: its cover (6 doubles a small box), or null before a query reached it. */
+		private final double[][] cells;
+
+		Solid(List<OBox> boxes) {
+			this.boxes = boxes.toArray(new OBox[0]);
+			this.cells = new double[this.boxes.length][];
+		}
+
+		@Override
+		public OBox get(int i) {
+			return boxes[i];
+		}
+
+		@Override
+		public int size() {
+			return boxes.length;
+		}
+
+		private double[] footprints() {
+			double[] f = footprints;
+			if (f == null) {
+				f = new double[boxes.length * 4];
+				for (int i = 0; i < boxes.length; i++) {
+					double[] fp = boxes[i].footprint(0);
+					f[i * 4] = fp[0];
+					f[i * 4 + 1] = fp[1];
+					f[i * 4 + 2] = fp[2];
+					f[i * 4 + 3] = fp[3];
+				}
+				footprints = f;
+			}
+			return f;
+		}
+
+		private double[] cells(int i) {
+			double[] c = cells[i];
+			if (c == null) {
+				List<double[]> out = new ArrayList<>();
+				OBox o = boxes[i];
+				ShipGeometry.emitLocal(o.pose(), o.x1(), o.y1(), o.z1(), o.x2(), o.y2(), o.z2(), (a, b, cc, d, e, g) -> out.add(new double[] {a, b, cc, d, e, g}));
+				c = new double[out.size() * 6];
+				for (int k = 0; k < out.size(); k++) {
+					System.arraycopy(out.get(k), 0, c, k * 6, 6);
+				}
+				cells[i] = c;
+			}
+			return c;
+		}
+
+		/** May a body centred on {@code (cx, cz)} (world), footprint half width {@code hw}, overlap box {@code i} ({@link #way})? */
+		boolean near(int i, double cx, double cz, double hw) {
+			double[] f = footprints();
+			// the body's square turned into the box's frame stays within its half diagonal of its centre
+			double r = hw * 1.4143 + 1e-3;
+			return cx > f[i * 4] - r && cx < f[i * 4 + 2] + r && cz > f[i * 4 + 1] - r && cz < f[i * 4 + 3] + r;
+		}
+
+		int collect(double qMinX, double qMinY, double qMinZ, double qMaxX, double qMaxY, double qMaxZ, ShipGeometry.BoxSink sink) {
+			double[] f = footprints();
+			int n = 0;
+			for (int i = 0; i < boxes.length; i++) {
+				OBox o = boxes[i];
+				double y1 = o.pose().y() + o.y1(), y2 = o.pose().y() + o.y2();
+				if (y2 <= qMinY || y1 >= qMaxY) {
+					continue;
+				}
+				int k = i * 4;
+				if (f[k + 2] + COLLECT_PAD <= qMinX || f[k] - COLLECT_PAD >= qMaxX || f[k + 3] + COLLECT_PAD <= qMinZ || f[k + 1] - COLLECT_PAD >= qMaxZ) {
+					continue;
+				}
+				double[] c = cells(i);
+				for (int j = 0; j < c.length; j += 6) {
+					double a = c[j], b = c[j + 1], cc = c[j + 2], d = c[j + 3], e = c[j + 4], g = c[j + 5];
+					if (d > qMinX && a < qMaxX && e > qMinY && b < qMaxY && g > qMinZ && cc < qMaxZ) {
+						n++;
+						sink.accept(a, b, cc, d, e, g);
+					}
+				}
+			}
+			return n;
+		}
+	}
+
 	private CaravanHull() {
 	}
 
@@ -66,7 +166,7 @@ public final class CaravanHull {
 		return new ShipPose(w[0], w[1], w[2], body.yaw() + articulation);
 	}
 
-	/** Every solid box of a caravan: its body's, then (if asked) its horse's. */
+	/** Every solid box of a caravan: its body's, then (if asked) its horse's (1.45.0: a {@link Solid}, its queries cached). */
 	public static List<OBox> boxes(CaravanSpec spec, ShipPose body, double articulation, double horseDy, boolean horse) {
 		List<OBox> out = new ArrayList<>(spec.boxes().size() + 2);
 		for (double[] b : spec.boxes()) {
@@ -78,7 +178,7 @@ public final class CaravanHull {
 				out.add(new OBox(hp, b[0], b[1], b[2], b[3], b[4], b[5], false));
 			}
 		}
-		return out;
+		return cached ? new Solid(out) : out;
 	}
 
 	/**
@@ -89,6 +189,9 @@ public final class CaravanHull {
 	 */
 	public static int collect(List<OBox> boxes, double qMinX, double qMinY, double qMinZ, double qMaxX, double qMaxY, double qMaxZ,
 			ShipGeometry.BoxSink sink) {
+		if (boxes instanceof Solid solid) {
+			return solid.collect(qMinX, qMinY, qMinZ, qMaxX, qMaxY, qMaxZ, sink); // 1.45.0: the same, computed once per pose
+		}
 		int[] n = {0};
 		ShipGeometry.BoxSink filter = (a, b, c, d, e, f) -> {
 			if (d > qMinX && a < qMaxX && e > qMinY && b < qMaxY && f > qMinZ && c < qMaxZ) {
@@ -101,7 +204,7 @@ public final class CaravanHull {
 			if (y2 <= qMinY || y1 >= qMaxY) {
 				continue;
 			}
-			double[] fp = o.footprint(0.15);
+			double[] fp = o.footprint(COLLECT_PAD);
 			if (fp[2] <= qMinX || fp[0] >= qMaxX || fp[3] <= qMinZ || fp[1] >= qMaxZ) {
 				continue;
 			}
@@ -123,7 +226,13 @@ public final class CaravanHull {
 	public static double[] push(List<OBox> boxes, double minX, double minY, double minZ, double maxX, double maxY, double maxZ, double vx, double vz) {
 		double[] best = null;
 		double bestCost = Double.MAX_VALUE;
-		for (OBox o : boxes) {
+		Solid solid = boxes instanceof Solid s ? s : null;
+		double cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, hw = Math.max(maxX - minX, maxZ - minZ) / 2;
+		for (int i = 0; i < boxes.size(); i++) {
+			if (solid != null && !solid.near(i, cx, cz, hw)) {
+				continue; // too far to overlap it (1.45.0)
+			}
+			OBox o = boxes.get(i);
 			double[] c = way(o, minX, minY, minZ, maxX, maxY, maxZ, vx, vz);
 			if (c == null) {
 				continue;
@@ -182,7 +291,13 @@ public final class CaravanHull {
 	/** How deep a body is in the boxes: the sum of the smallest way out of each one it overlaps (0: free). */
 	public static double depth(List<OBox> boxes, double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
 		double sum = 0;
-		for (OBox o : boxes) {
+		Solid solid = boxes instanceof Solid s ? s : null;
+		double cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, hw = Math.max(maxX - minX, maxZ - minZ) / 2;
+		for (int i = 0; i < boxes.size(); i++) {
+			if (solid != null && !solid.near(i, cx, cz, hw)) {
+				continue;
+			}
+			OBox o = boxes.get(i);
 			double[] c = way(o, minX, minY, minZ, maxX, maxY, maxZ, 0, 0);
 			if (c != null) {
 				sum += Math.sqrt(c[0] * c[0] + c[1] * c[1] + c[2] * c[2]);

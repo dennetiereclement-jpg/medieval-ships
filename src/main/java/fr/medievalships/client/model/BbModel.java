@@ -71,6 +71,16 @@ public final class BbModel {
 	private StaticMesh mesh;
 	/** A pose reused by a renderer between frames ({@link #scratchPose}). */
 	private Pose scratch;
+	/**
+	 * 1.45.0, opt-in (the caravans): an animated bone and the children it carries without a track of their own move as one
+	 * piece, so their quads are baked once in that bone's frame ({@link RigidGroup}) and a {@link MeshSink} that can take a
+	 * transform ({@link MeshSink#posable}) gets them as runs with the bone's matrix, instead of every quad transformed here
+	 * each frame. The same quads, in the same order; a group whose carried bones were moved by hand this frame (a pose off
+	 * rest), a mirroring or collapsed transform, a solo render or a plain sink falls back to the quad by quad path.
+	 */
+	public volatile boolean rigidGroups;
+	/** Are the rigid groups built (lazily, at the first render that wants them)? */
+	private boolean rigidBuilt;
 
 	public static final class Bone {
 		public final String name;
@@ -90,6 +100,13 @@ public final class BbModel {
 		int cellFrom, cellTo;
 		/** Its parents' transforms at rest, composed ({@link BbModel#renderPart}), computed once. */
 		float[] restParent;
+		/** 1.45.0: named by an animation track itself (not only moved through a parent). */
+		boolean track;
+		/**
+		 * 1.45.0: the bone heads a rigid group ({@link BbModel#rigidGroups}): its quads and those of its children no track
+		 * names, baked once in its own frame; null otherwise, or before the groups are built.
+		 */
+		RigidGroup rigid;
 
 		Bone(String name, int index, float[] origin, float[] rotation) {
 			this.name = name;
@@ -305,6 +322,8 @@ public final class BbModel {
 		final float[] euler = new float[3];
 		final float[] rotation = new float[9];
 		final float[] local = new float[12];
+		/** 1.45.0: a rigid group's matrix in ship-local blocks, per nesting depth ({@link BbModel#rigidGroups}). */
+		private float[][] blocks = new float[16][];
 		private float[][] stack = new float[16][];
 
 		Pose(int bones) {
@@ -337,6 +356,18 @@ public final class BbModel {
 		/** Number of bones this pose was made for. */
 		public int bones() {
 			return rot.length;
+		}
+
+		/** The rigid group matrix scratch of a nesting depth (1.45.0). */
+		float[] blocksMatrix(int depth) {
+			if (depth >= blocks.length) {
+				blocks = Arrays.copyOf(blocks, Math.max(depth + 1, blocks.length * 2));
+			}
+			float[] m = blocks[depth];
+			if (m == null) {
+				m = blocks[depth] = new float[12];
+			}
+			return m;
 		}
 
 		/** The composed matrix scratch of a nesting depth. */
@@ -717,6 +748,27 @@ public final class BbModel {
 		 * {@code twoSided}: faces that may be seen from behind (never to be back-face culled, see {@link Quad#twoSided}).
 		 */
 		void mesh(float[] data, int from, int to, int lightClass, boolean twoSided);
+
+		/**
+		 * 1.45.0: can it take runs in another frame ({@link #pose})? The rigid groups of a model ({@link BbModel#rigidGroups})
+		 * come that way to such a sink, quad by quad to the others.
+		 */
+		default boolean posable() {
+			return false;
+		}
+
+		/**
+		 * 1.45.0: the next runs ({@link #mesh}) are in a bone's frame: {@code a} (3x4 affine, row major) takes their
+		 * positions to ship-local blocks, and their normals (its 3x3 part; they are to be normalised after). Until
+		 * {@link #unpose}, which comes before any other quad or cell.
+		 */
+		default void pose(float[] a) {
+			throw new UnsupportedOperationException();
+		}
+
+		/** 1.45.0: back to ship-local blocks (see {@link #pose}). */
+		default void unpose() {
+		}
 	}
 
 	/**
@@ -807,6 +859,7 @@ public final class BbModel {
 			for (String name : anim.tracks.keySet()) {
 				Bone b = bonesByName.get(name);
 				if (b != null) {
+					b.track = true;
 					markAnimated(b);
 				}
 			}
@@ -1167,6 +1220,9 @@ public final class BbModel {
 	 */
 	public void render(Pose pose, int texture, QuadSink sink) {
 		mesh();
+		if (rigidGroups && !rigidBuilt) {
+			buildRigidGroups();
+		}
 		MeshSink ms = sink instanceof MeshSink m ? m : null;
 		float[] p = pose.partPos, uv = pose.partUv, n = pose.partNormal;
 		for (Bone root : roots) {
@@ -1218,6 +1274,14 @@ public final class BbModel {
 			local[i * 4 + 3] = off;
 		}
 		float[] m = compose(parent, local, pose.matrix(depth));
+		RigidGroup g = bone.rigid;
+		if (g != null && rigidGroups && !dynamic && ms != null && !pose.soloing && ms.posable() && det3(m) > 1e-6f && g.atRest(pose)) {
+			renderRigid(g, m, pose, texture, sink, ms, p, uv, n, depth);
+			if (solo) {
+				pose.soloInside--;
+			}
+			return;
+		}
 		if (bone.fx == pose.fxPass && pose.emits()) {
 			// a mirroring transform (a negative scale) turns the faces inside out: they are emitted the other way round,
 			// so that every quad stays counter-clockwise seen from its normal's side (see readCube)
@@ -1310,6 +1374,227 @@ public final class BbModel {
 		}
 		for (Bone c : bone.children) {
 			renderBone(c, bone.staticMatrix, pose, texture, sink, ms, p, uv, n, false, depth + 1);
+		}
+	}
+
+	// ------------------------------------------------------------------ rigid groups (1.45.0)
+
+	/**
+	 * A bone named by an animation track and the children it carries that no track names (with theirs...): one rigid piece,
+	 * whose quads are baked once in the bone's frame (Blockbench pixels, {@link #QUAD_FLOATS} floats each, the normal unit,
+	 * the corners counter-clockwise as {@link #renderBone} emits them). Its items, in the order {@link #renderBone} walks the
+	 * bones (so the quads come in the same order): a carried bone and its quads (a <i>segment</i>: its runs of one texture
+	 * and one run class, in the file's order), or a child bone with a track of its own (an <i>exit</i>, drawn as before,
+	 * from the matrix of its parent at rest in the group). {@code end[i]}: the item after bone {@code i}'s subtree (a hidden
+	 * bone skips it).
+	 */
+	static final class RigidGroup {
+		final float[] data;
+		final int items;
+		final int[] bone;
+		final int[] end;
+		final boolean[] fx;
+		final int[] run0, run1;
+		final Bone[] exit;
+		final float[][] exitParent;
+		final int[] runFrom, runTo, runTexture, runClass;
+		/** The carried bones (all but the head): drawn this way only while the pose leaves them at rest. */
+		final int[] carried;
+
+		RigidGroup(float[] data, int items, int[] bone, int[] end, boolean[] fx, int[] run0, int[] run1, Bone[] exit, float[][] exitParent,
+				int[] runFrom, int[] runTo, int[] runTexture, int[] runClass, int[] carried) {
+			this.data = data;
+			this.items = items;
+			this.bone = bone;
+			this.end = end;
+			this.fx = fx;
+			this.run0 = run0;
+			this.run1 = run1;
+			this.exit = exit;
+			this.exitParent = exitParent;
+			this.runFrom = runFrom;
+			this.runTo = runTo;
+			this.runTexture = runTexture;
+			this.runClass = runClass;
+			this.carried = carried;
+		}
+
+		/** Does the pose leave every carried bone at rest (no rotation, offset or scale of its own)? */
+		boolean atRest(Pose pose) {
+			for (int b : carried) {
+				float[] r = pose.rot[b], t = pose.pos[b], s = pose.scale[b];
+				if (r[0] != 0 || r[1] != 0 || r[2] != 0 || t[0] != 0 || t[1] != 0 || t[2] != 0 || s[0] != 1 || s[1] != 1 || s[2] != 1) {
+					return false;
+				}
+			}
+			return true;
+		}
+
+		/** Quads baked in the group. */
+		int quads() {
+			return data.length / QUAD_FLOATS;
+		}
+	}
+
+	/** Quads in rigid groups (built when {@link #rigidGroups} is on; the gametest and the tests), 0 before. */
+	public int rigidQuadCount() {
+		int n = 0;
+		for (Bone b : bones) {
+			n += b.rigid == null ? 0 : b.rigid.quads();
+		}
+		return n;
+	}
+
+	/** Builds a rigid group for every bone a track names (render thread, once). */
+	private void buildRigidGroups() {
+		rigidBuilt = true;
+		for (Bone b : bones) {
+			if (b.track && b.animated) {
+				b.rigid = buildRigid(b);
+			}
+		}
+	}
+
+	private static RigidGroup buildRigid(Bone head) {
+		FloatBuf data = new FloatBuf();
+		List<Integer> bone = new ArrayList<>(), end = new ArrayList<>(), run0 = new ArrayList<>(), run1 = new ArrayList<>(), carried = new ArrayList<>();
+		List<Boolean> fx = new ArrayList<>();
+		List<Bone> exit = new ArrayList<>();
+		List<float[]> exitParent = new ArrayList<>();
+		List<int[]> runs = new ArrayList<>();
+		collectRigid(head, IDENTITY, true, data, bone, end, fx, run0, run1, exit, exitParent, runs, carried);
+		int items = bone.size();
+		int[] rf = new int[runs.size()], rt = new int[runs.size()], rx = new int[runs.size()], rc = new int[runs.size()];
+		for (int i = 0; i < runs.size(); i++) {
+			rf[i] = runs.get(i)[0];
+			rt[i] = runs.get(i)[1];
+			rx[i] = runs.get(i)[2];
+			rc[i] = runs.get(i)[3];
+		}
+		boolean[] f = new boolean[items];
+		for (int i = 0; i < items; i++) {
+			f[i] = fx.get(i);
+		}
+		return new RigidGroup(Arrays.copyOf(data.a, data.n), items, ints(bone), ints(end), f, ints(run0), ints(run1), exit.toArray(new Bone[0]),
+				exitParent.toArray(new float[0][]), rf, rt, rx, rc, ints(carried));
+	}
+
+	private static int[] ints(List<Integer> l) {
+		int[] a = new int[l.size()];
+		for (int i = 0; i < a.length; i++) {
+			a[i] = l.get(i);
+		}
+		return a;
+	}
+
+	/** A segment for bone {@code x} (its transform from the head at rest: {@code rel}), then its children, in order. */
+	private static void collectRigid(Bone x, float[] rel, boolean head, FloatBuf data, List<Integer> bone, List<Integer> end, List<Boolean> fx,
+			List<Integer> run0, List<Integer> run1, List<Bone> exit, List<float[]> exitParent, List<int[]> runs, List<Integer> carried) {
+		int item = bone.size();
+		bone.add(x.index);
+		end.add(item + 1);
+		fx.add(x.fx);
+		exit.add(null);
+		exitParent.add(null);
+		run0.add(runs.size());
+		if (!head) {
+			carried.add(x.index);
+		}
+		boolean mirrored = det3(rel) < 0;
+		int[] run = null;
+		for (Quad q : x.quads) {
+			float nx = rel[0] * q.normal[0] + rel[1] * q.normal[1] + rel[2] * q.normal[2];
+			float ny = rel[4] * q.normal[0] + rel[5] * q.normal[1] + rel[6] * q.normal[2];
+			float nz = rel[8] * q.normal[0] + rel[9] * q.normal[1] + rel[10] * q.normal[2];
+			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+			if (len < 1e-6f) {
+				continue; // as renderBone: a collapsed face is not drawn
+			}
+			int at = data.n / QUAD_FLOATS;
+			int cls = q.runClass();
+			if (run == null || run[2] != q.texture || run[3] != cls) {
+				run = new int[] {at, at, q.texture, cls};
+				runs.add(run);
+			}
+			// corner d of the quad, as renderBone emits them (reversed under a mirroring transform)
+			for (int d = 0; d < 4; d++) {
+				int k = mirrored ? (4 - d) & 3 : d;
+				float px = q.pos[k * 3], py = q.pos[k * 3 + 1], pz = q.pos[k * 3 + 2];
+				data.add(rel[0] * px + rel[1] * py + rel[2] * pz + rel[3]);
+				data.add(rel[4] * px + rel[5] * py + rel[6] * pz + rel[7]);
+				data.add(rel[8] * px + rel[9] * py + rel[10] * pz + rel[11]);
+				data.add(q.uv[k * 2]);
+				data.add(q.uv[k * 2 + 1]);
+			}
+			data.add(nx / len);
+			data.add(ny / len);
+			data.add(nz / len);
+			run[1] = at + 1;
+		}
+		run1.add(runs.size());
+		for (Bone c : x.children) {
+			if (c.track) {
+				int e = bone.size();
+				bone.add(c.index);
+				end.add(e + 1);
+				fx.add(c.fx);
+				exit.add(c);
+				exitParent.add(rel);
+				run0.add(runs.size());
+				run1.add(runs.size());
+			} else {
+				collectRigid(c, compose(rel, restMatrix(c)), false, data, bone, end, fx, run0, run1, exit, exitParent, runs, carried);
+			}
+		}
+		end.set(item, bone.size());
+	}
+
+	/**
+	 * Draws a rigid group from its head's matrix {@code m} (Blockbench pixels): its runs through the sink's transform,
+	 * ship-local blocks = (-x, y, -z) / 16 of {@code m} applied; its exits as {@link #renderBone} draws a bone.
+	 */
+	private void renderRigid(RigidGroup g, float[] m, Pose pose, int texture, QuadSink sink, MeshSink ms, float[] p, float[] uv, float[] n, int depth) {
+		float[] a = pose.blocksMatrix(depth);
+		for (int j = 0; j < 4; j++) {
+			a[j] = -m[j] / 16f;
+			a[4 + j] = m[4 + j] / 16f;
+			a[8 + j] = -m[8 + j] / 16f;
+		}
+		boolean posed = false;
+		boolean[] hidden = pose.hidden;
+		boolean fxPass = pose.fxPass;
+		for (int i = 0; i < g.items; ) {
+			if (i > 0 && hidden[g.bone[i]]) {
+				i = g.end[i];
+				continue;
+			}
+			Bone x = g.exit[i];
+			if (x != null) {
+				if (posed) {
+					ms.unpose();
+					posed = false;
+				}
+				renderBone(x, compose(m, g.exitParent[i], pose.matrix(depth + 1)), pose, texture, sink, ms, p, uv, n, false, depth + 2);
+				i++;
+				continue;
+			}
+			if (g.fx[i] == fxPass) {
+				for (int r = g.run0[i]; r < g.run1[i]; r++) {
+					if (texture >= 0 && g.runTexture[r] != texture) {
+						continue;
+					}
+					if (!posed) {
+						ms.pose(a);
+						posed = true;
+					}
+					int c = g.runClass[r];
+					ms.mesh(g.data, g.runFrom[r], g.runTo[r], c % 3, c >= 3);
+				}
+			}
+			i++;
+		}
+		if (posed) {
+			ms.unpose();
 		}
 	}
 

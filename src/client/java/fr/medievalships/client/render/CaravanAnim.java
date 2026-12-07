@@ -70,6 +70,8 @@ public final class CaravanAnim {
 	final List<HorseGait.Layer> layers = new ArrayList<>();
 	/** Is {@link #horsePose} this frame's? */
 	boolean posed;
+	/** 1.45.0: drawn with its level of detail last frame (kept in a band about {@code caravanes.lodDistance}). */
+	boolean lod;
 	private CaravanPendulum[] lanterns = new CaravanPendulum[0];
 	private CaravanPendulum[] hangs = new CaravanPendulum[0];
 	final double[] noSwing = new double[0];

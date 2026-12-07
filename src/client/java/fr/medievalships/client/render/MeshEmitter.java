@@ -31,6 +31,11 @@ final class MeshEmitter implements BbModel.MeshSink {
 	private Matrix4f position;
 	private float m00, m01, m02, m10, m11, m12, m20, m21, m22, m30, m31, m32;
 	private float n00, n01, n02, n10, n11, n12, n20, n21, n22;
+	/**
+	 * 1.45.0: the command's own matrices (position 3x4 and normal 3x3, row major: output row, input column), from which
+	 * {@link #pose} combines a bone's and to which {@link #unpose} comes back.
+	 */
+	private final float[] baseM = new float[12], baseN = new float[9];
 	private float shineX, shineY, shineZ;
 	private int lightWorld, lightLamps, lightGlow;
 	private boolean shine, cull, backCull;
@@ -93,6 +98,27 @@ final class MeshEmitter implements BbModel.MeshSink {
 		n20 = n.m20();
 		n21 = n.m21();
 		n22 = n.m22();
+		baseM[0] = m00;
+		baseM[1] = m10;
+		baseM[2] = m20;
+		baseM[3] = m30;
+		baseM[4] = m01;
+		baseM[5] = m11;
+		baseM[6] = m21;
+		baseM[7] = m31;
+		baseM[8] = m02;
+		baseM[9] = m12;
+		baseM[10] = m22;
+		baseM[11] = m32;
+		baseN[0] = n00;
+		baseN[1] = n10;
+		baseN[2] = n20;
+		baseN[3] = n01;
+		baseN[4] = n11;
+		baseN[5] = n21;
+		baseN[6] = n02;
+		baseN[7] = n12;
+		baseN[8] = n22;
 		// the up normal of the shining faces, in view space
 		float sx = n10, sy = n11, sz = n12;
 		float sl = (float) Math.sqrt(sx * sx + sy * sy + sz * sz);
@@ -120,6 +146,77 @@ final class MeshEmitter implements BbModel.MeshSink {
 			RenderStats.cellsCulled++;
 		}
 		return visible;
+	}
+
+	@Override
+	public boolean posable() {
+		return true;
+	}
+
+	/**
+	 * 1.45.0: the runs that follow are in a bone's frame ({@link BbModel#rigidGroups}): the command's matrices times
+	 * {@code a}, so a quad costs what a quad of the static mesh costs. The shining faces keep the command's up normal.
+	 */
+	@Override
+	public void pose(float[] a) {
+		float[] b = baseM;
+		float e00 = b[0] * a[0] + b[1] * a[4] + b[2] * a[8], e01 = b[0] * a[1] + b[1] * a[5] + b[2] * a[9];
+		float e02 = b[0] * a[2] + b[1] * a[6] + b[2] * a[10], e03 = b[0] * a[3] + b[1] * a[7] + b[2] * a[11] + b[3];
+		float e10 = b[4] * a[0] + b[5] * a[4] + b[6] * a[8], e11 = b[4] * a[1] + b[5] * a[5] + b[6] * a[9];
+		float e12 = b[4] * a[2] + b[5] * a[6] + b[6] * a[10], e13 = b[4] * a[3] + b[5] * a[7] + b[6] * a[11] + b[7];
+		float e20 = b[8] * a[0] + b[9] * a[4] + b[10] * a[8], e21 = b[8] * a[1] + b[9] * a[5] + b[10] * a[9];
+		float e22 = b[8] * a[2] + b[9] * a[6] + b[10] * a[10], e23 = b[8] * a[3] + b[9] * a[7] + b[10] * a[11] + b[11];
+		m00 = e00;
+		m10 = e01;
+		m20 = e02;
+		m30 = e03;
+		m01 = e10;
+		m11 = e11;
+		m21 = e12;
+		m31 = e13;
+		m02 = e20;
+		m12 = e21;
+		m22 = e22;
+		m32 = e23;
+		float[] c = baseN;
+		float f00 = c[0] * a[0] + c[1] * a[4] + c[2] * a[8], f01 = c[0] * a[1] + c[1] * a[5] + c[2] * a[9], f02 = c[0] * a[2] + c[1] * a[6] + c[2] * a[10];
+		float f10 = c[3] * a[0] + c[4] * a[4] + c[5] * a[8], f11 = c[3] * a[1] + c[4] * a[5] + c[5] * a[9], f12 = c[3] * a[2] + c[4] * a[6] + c[5] * a[10];
+		float f20 = c[6] * a[0] + c[7] * a[4] + c[8] * a[8], f21 = c[6] * a[1] + c[7] * a[5] + c[8] * a[9], f22 = c[6] * a[2] + c[7] * a[6] + c[8] * a[10];
+		n00 = f00;
+		n10 = f01;
+		n20 = f02;
+		n01 = f10;
+		n11 = f11;
+		n21 = f12;
+		n02 = f20;
+		n12 = f21;
+		n22 = f22;
+	}
+
+	@Override
+	public void unpose() {
+		float[] b = baseM, c = baseN;
+		m00 = b[0];
+		m10 = b[1];
+		m20 = b[2];
+		m30 = b[3];
+		m01 = b[4];
+		m11 = b[5];
+		m21 = b[6];
+		m31 = b[7];
+		m02 = b[8];
+		m12 = b[9];
+		m22 = b[10];
+		m32 = b[11];
+		n00 = c[0];
+		n10 = c[1];
+		n20 = c[2];
+		n01 = c[3];
+		n11 = c[4];
+		n21 = c[5];
+		n02 = c[6];
+		n12 = c[7];
+		n22 = c[8];
 	}
 
 	@Override

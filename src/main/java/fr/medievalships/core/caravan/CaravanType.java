@@ -78,6 +78,14 @@ public enum CaravanType {
 		return "models/entity/caravane_" + id + ".bbmodel";
 	}
 
+	/**
+	 * 1.45.0: the caravan's level of detail (drawn beyond {@code caravanes.lodDistance}, when the file is there), path in
+	 * the {@code medievalships} namespace.
+	 */
+	public String lodModelPath() {
+		return "models/entity/caravane_" + id + "_lod.bbmodel";
+	}
+
 	/** The horse's armour model, path in the {@code medievalships} namespace. */
 	public String armorPath() {
 		return "models/entity/caravane_armure_" + id + ".bbmodel";

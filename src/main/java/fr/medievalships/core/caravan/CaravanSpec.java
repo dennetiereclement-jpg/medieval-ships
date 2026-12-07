@@ -74,9 +74,17 @@ public final class CaravanSpec {
 	 * @param light    {@link #LIGHTS}: the soft halo around its flame and the flicker it casts, "aucune" for none
 	 * @param hang     hangs from its hook at {@code pos} as a pendulum, a vanilla chain drawn up to the hook
 	 * @param chain    the chain's length (model pixels) between the hook and the top of the block, when it hangs
+	 * @param interior 1.45.0 ({@code "interior": true}): inside the body, not drawn while its door is closed and the camera
+	 *                 outside it ({@code caravanes.interiorCulling}), like the model's group {@code interieur}
 	 */
 	public record Attachment(String bone, String item, String fallback, boolean block, Map<String, String> state, double[] pos, double[] rot,
-			double scale, String light, boolean hang, double chain) {
+			double scale, String light, boolean hang, double chain, boolean interior) {
+		/** Not inside the body (the descriptors before 1.45.0). */
+		public Attachment(String bone, String item, String fallback, boolean block, Map<String, String> state, double[] pos, double[] rot,
+				double scale, String light, boolean hang, double chain) {
+			this(bone, item, fallback, block, state, pos, rot, scale, light, hang, chain, false);
+		}
+
 		/** Its position in the caravan's local blocks (x = -px / 16, y = py / 16, z = -pz / 16). */
 		public double[] local() {
 			return new double[] {-pos[0] / 16.0, pos[1] / 16.0, -pos[2] / 16.0};
@@ -452,8 +460,10 @@ public final class CaravanSpec {
 			boolean block = !a.has("block") || !a.get("block").isJsonPrimitive() || a.get("block").getAsBoolean();
 			boolean hang = a.has("hang") && a.get("hang").isJsonPrimitive() && a.get("hang").getAsBoolean();
 			double chain = Math.max(0, Math.min(48, number(a, "chain", 4, w, "attachments.chain")));
+			// 1.45.0: inside the body, not drawn while the door is closed and the camera outside (caravanes.interiorCulling)
+			boolean interior = a.has("interior") && a.get("interior").isJsonPrimitive() && a.get("interior").getAsBoolean();
 			out.add(new Attachment(string(a, "bone", "").trim(), item, fallback, block, Collections.unmodifiableMap(state), pos, rot, scale, light,
-					hang, chain));
+					hang, chain, interior));
 		}
 		return out;
 	}

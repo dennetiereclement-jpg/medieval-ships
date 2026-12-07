@@ -493,17 +493,23 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			testRollTicks--;
 			motion.speed = testRollSpeed;
 		}
+		int side = getEntityWorld().isClient() ? 1 : 0;
+		long t1 = System.nanoTime();
 		super.tick();
+		long t2 = System.nanoTime();
+		CaravanCollisions.VANILLA_NANOS[side] += t2 - t1;
 		if (getEntityWorld() instanceof ServerWorld sw) {
 			serverTick(sw);
+			long t3 = System.nanoTime();
+			CaravanCollisions.MOTION_NANOS[side] += t3 - t2;
 			if (!isRemoved()) {
 				CaravanCollisions.afterServerTick(sw, this, solidBefore, pose());
 			}
+			CaravanCollisions.SHOVE_NANOS[side] += System.nanoTime() - t3;
 		} else {
 			clientTick();
 		}
 		yawDelta = (float) ShipPose.wrapDegrees(getYaw() - startYaw);
-		int side = getEntityWorld().isClient() ? 1 : 0;
 		CaravanCollisions.TICK_NANOS[side] += System.nanoTime() - tickStart;
 		CaravanCollisions.TICKS[side]++;
 	}
@@ -1611,7 +1617,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		double art = articulation(1f), dy = horseDy(1f);
 		double[] k = solidKey;
 		List<fr.medievalships.core.caravan.CaravanHull.OBox> c = solidCache;
-		if (c == null || k[0] != getX() || k[1] != getY() || k[2] != getZ() || k[3] != getYaw() || k[4] != art || k[5] != dy) {
+		boolean kind = c instanceof fr.medievalships.core.caravan.CaravanHull.Solid; // 1.45.0: the measure switches the cache
+		if (c == null || kind != fr.medievalships.core.caravan.CaravanHull.cached || k[0] != getX() || k[1] != getY() || k[2] != getZ() || k[3] != getYaw()
+				|| k[4] != art || k[5] != dy) {
 			k[0] = getX();
 			k[1] = getY();
 			k[2] = getZ();

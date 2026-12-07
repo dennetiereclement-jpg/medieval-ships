@@ -47,8 +47,35 @@ public final class CaravanModels {
 	public static final Identifier CONFIG = MedievalShips.id("caravanes/chevaux.json");
 	public static final Identifier FALLBACK_HORSE = MedievalShips.id("models/entity/caravane_cheval.bbmodel");
 
-	/** A caravan's body: its model, its procedural animation, its texture per texture index. */
-	public record Body(BbModel model, CaravanRig rig, List<Identifier> textures, boolean provisional) {
+	/**
+	 * A caravan's body: its model, its procedural animation, its texture per texture index; 1.45.0: its level of detail
+	 * ({@code caravane_<id>_lod.bbmodel} and its rig, null when it has none) and the bones of the inside of each model (the
+	 * groups {@code interieur}, empty when none).
+	 */
+	public record Body(BbModel model, CaravanRig rig, List<Identifier> textures, boolean provisional, @Nullable BbModel lod, @Nullable CaravanRig lodRig,
+			int[] interior, int[] lodInterior) {
+		public Body(BbModel model, CaravanRig rig, List<Identifier> textures, boolean provisional) {
+			this(model, rig, textures, provisional, null, null, interiorBones(model), new int[0]);
+		}
+	}
+
+	/**
+	 * 1.45.0: the bones of a model's inside: the groups named {@code interieur} or {@code interieur_...} (any case), hidden
+	 * with their children while the door is closed and the camera outside ({@code caravanes.interiorCulling}).
+	 */
+	public static int[] interiorBones(BbModel m) {
+		List<Integer> out = new ArrayList<>();
+		for (BbModel.Bone b : m.bones) {
+			String n = b.name.toLowerCase(java.util.Locale.ROOT);
+			if (n.equals("interieur") || n.startsWith("interieur_")) {
+				out.add(b.index);
+			}
+		}
+		int[] a = new int[out.size()];
+		for (int i = 0; i < a.length; i++) {
+			a[i] = out.get(i);
+		}
+		return a;
 	}
 
 	/** A horse: its model and rig, its natural speeds, where it comes from. */
@@ -392,7 +419,29 @@ public final class CaravanModels {
 			// 1.43.0: a door the descriptor declares but the model lacks: nothing swings there
 			MedievalShips.LOGGER.warn("Caravans: {} has no door bone {} declared by its descriptor (no door swings there)", id, rig.missingDoors());
 		}
-		BODIES.put(t, new Body(m, rig, tex, provisional));
+		// 1.45.0: its level of detail, when there is one (the same frame, textures and moving bones; drawn far away)
+		BbModel lod = null;
+		CaravanRig lodRig = null;
+		Identifier lodId = MedievalShips.id(t.lodModelPath());
+		JsonObject lodJson = provisional ? null : json(manager, lodId);
+		if (lodJson != null) {
+			CaravanRig.prepare(lodJson);
+			BbModel l = new BbModel(lodJson, null, null);
+			CaravanRig lr = new CaravanRig(l, spec.frontRadius(), spec.rearRadius(), spec.doors());
+			List<String> lacks = new ArrayList<>(lr.missingBones());
+			lacks.removeAll(rig.missingBones());
+			if (!lacks.isEmpty() || lr.doorCount() != rig.doorCount()) {
+				MedievalShips.LOGGER.warn("Caravans: {} ignored: it lacks the moving bones {} or the doors ({} of {}) of {}", lodId, lacks, lr.doorCount(),
+						rig.doorCount(), id);
+			} else {
+				lod = l;
+				lodRig = lr;
+				l.rigidGroups = true;
+				MedievalShips.LOGGER.info("Caravans: level of detail {} ({} quads, {} for the full model)", lodId, l.quadCount(), m.quadCount());
+			}
+		}
+		m.rigidGroups = true; // 1.45.0: the body and what it carries baked in its frame (CaravanPerf.legacy draws as 1.44.0)
+		BODIES.put(t, new Body(m, rig, tex, provisional, lod, lodRig, interiorBones(m), lod == null ? new int[0] : interiorBones(lod)));
 	}
 
 	private static void loadArmor(ResourceManager manager, CaravanType t) {

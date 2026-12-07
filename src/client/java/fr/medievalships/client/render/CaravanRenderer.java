@@ -34,6 +34,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec3d;
 
 import fr.medievalships.MedievalShips;
 import fr.medievalships.caravan.CaravanEntity;
@@ -71,6 +72,13 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 	/** How long the driver's words stay over his head (seconds), the last part fading. */
 	public static final double BUBBLE_SECONDS = 1.6, BUBBLE_FADE = 0.35;
 	private static final int BUBBLE_TEXT_COLOR = 0x3B2414;
+	/** 1.45.0: the door's opening under which the inside is not drawn (seen from outside), the margin about the body (blocks). */
+	static final double INTERIOR_DOOR = 0.02, INSIDE_MARGIN = 0.5;
+	/** 1.45.0: half the band about {@code caravanes.lodDistance} where a caravan keeps the model it has (blocks). */
+	static final double LOD_HYSTERESIS = 1.0;
+	/** 1.45.0: beyond {@code caravanes.lodDistance}, the attachments at most this big and without light are not drawn. */
+	static final double SMALL_PIECE = 0.5;
+	private static final int[] NONE = new int[0];
 	/** Speech bubbles drawn (the gametest) and the key of the last one's words. */
 	public static int bubblesDrawn;
 	@Nullable
@@ -122,6 +130,12 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		/** 1.44.0: the coat its owner chose and its markings (null: the caravan's own coat, no markings). */
 		@Nullable
 		Identifier coatTexture, marksTexture;
+		/**
+		 * 1.45.0: drawn with its level of detail; its inside not drawn (the door closed, the camera outside: the groups
+		 * {@code interieur}, the attachments {@code "interior"}), and was there something inside left out, or drawn; beyond
+		 * {@code caravanes.lodDistance} (its small attachments not drawn).
+		 */
+		boolean lod, hideInterior, interiorLeftOut, interiorShown, far;
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -208,6 +222,23 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		r.door = entity.doorOpenness(tickProgress); // 1.43.0: the rear door's leaves (porte*)
 		r.sway = s.swayScale; // 1.44.0: the body sways more at each gait (caravanes.swayScale)
 		state.rig = r;
+		// 1.45.0: the level of detail beyond caravanes.lodDistance (kept in a band about it), the inside seen from outside
+		boolean legacy = CaravanPerf.legacy;
+		double dist = Math.sqrt(d2);
+		boolean lod = false;
+		if (!legacy && model != null && model.lod() != null && s.lodDistance > 0) {
+			lod = a.lod ? dist > s.lodDistance - LOD_HYSTERESIS : dist > s.lodDistance + LOD_HYSTERESIS;
+		}
+		a.lod = lod;
+		state.lod = lod;
+		state.far = !legacy && s.lodDistance > 0 && dist > s.lodDistance;
+		state.hideInterior = !legacy && s.interiorCulling && r.door < INTERIOR_DOOR && !cameraInside(spec, body);
+		boolean hasInside = model != null && (lod ? model.lodInterior() : model.interior()).length > 0;
+		for (int i = 0; i < attachments.size() && !hasInside; i++) {
+			hasInside = attachments.get(i).spec().interior();
+		}
+		state.interiorLeftOut = state.hideInterior && hasInside;
+		state.interiorShown = !state.hideInterior && hasInside;
 		double flicker = 0.75 + 0.15 * Math.sin(time * 11.3 + r.seed) + 0.1 * Math.sin(time * 27.1 + r.seed * 2.3);
 		state.lampLevel = (int) Math.round(10 + 5 * flicker);
 
@@ -285,6 +316,31 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		}
 	}
 
+	/**
+	 * 1.45.0: is the camera inside the body (its boxes, a margin about them; the body's frame, its sway left aside)? Always
+	 * true without boxes: the inside is then drawn.
+	 */
+	public static boolean cameraInside(CaravanSpec spec, ShipPose body) {
+		List<double[]> boxes = spec == null ? List.of() : spec.boxes();
+		if (boxes.isEmpty()) {
+			return true;
+		}
+		Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+		double[] l = body.toLocal(cam.x, cam.y, cam.z);
+		double minX = Double.MAX_VALUE, minY = Double.MAX_VALUE, minZ = Double.MAX_VALUE;
+		double maxX = -Double.MAX_VALUE, maxY = -Double.MAX_VALUE, maxZ = -Double.MAX_VALUE;
+		for (double[] b : boxes) {
+			minX = Math.min(minX, Math.min(b[0], b[3]));
+			minY = Math.min(minY, Math.min(b[1], b[4]));
+			minZ = Math.min(minZ, Math.min(b[2], b[5]));
+			maxX = Math.max(maxX, Math.max(b[0], b[3]));
+			maxY = Math.max(maxY, Math.max(b[1], b[4]));
+			maxZ = Math.max(maxZ, Math.max(b[2], b[5]));
+		}
+		double m = INSIDE_MARGIN;
+		return l[0] > minX - m && l[0] < maxX + m && l[1] > minY - m && l[1] < maxY + m && l[2] > minZ - m && l[2] < maxZ + m;
+	}
+
 	/** Places each attachment: its bone's pose, its point, its pendulum and chain when it hangs, its turn and size. */
 	private void pieces(CaravanEntity entity, State state, @Nullable CaravanModels.Body model, List<CaravanAttachments.Resolved> attachments,
 			CaravanAnim a, double flicker, double night, boolean halos) {
@@ -351,6 +407,13 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				}
 			}
 			if (!res.drawn()) {
+				continue;
+			}
+			// 1.45.0: inside the closed body, seen from outside; small and far away (their light and halo stay)
+			if (state.hideInterior && at.interior()) {
+				continue;
+			}
+			if (state.far && !at.lit() && at.scale() <= SMALL_PIECE) {
 				continue;
 			}
 			ItemRenderState item = null;
@@ -428,7 +491,6 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			return;
 		}
 		CaravanRenderStats.caravans++;
-		CaravanRenderStats.pieces += state.pieces.size();
 		CaravanModels.Body body = CaravanModels.body(type);
 		int light = state.light;
 		int sky = LightmapTextureManager.getSkyLightCoordinates(light);
@@ -438,8 +500,21 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-state.bodyYaw));
 		// the body
 		if (body != null) {
-			BbModel model = body.model();
-			CaravanRig rig = body.rig();
+			// 1.45.0: its level of detail far away, its inside left out seen from outside, the rigid groups (1.44.0's way: legacy)
+			boolean lod = state.lod && body.lod() != null && body.lodRig() != null;
+			BbModel model = lod ? body.lod() : body.model();
+			CaravanRig rig = lod ? body.lodRig() : body.rig();
+			int[] inside = state.hideInterior ? (lod ? body.lodInterior() : body.interior()) : NONE;
+			boolean rigid = !CaravanPerf.legacy;
+			if (lod) {
+				CaravanRenderStats.lod++;
+			}
+			if (state.interiorLeftOut) {
+				CaravanRenderStats.noInterior++;
+			}
+			if (state.interiorShown) {
+				CaravanRenderStats.withInterior++;
+			}
 			CaravanRig.State rs = state.rig.copy(); // the commands run after every caravan's state is made
 			boolean animate = state.animate;
 			int textures = body.textures().size();
@@ -451,6 +526,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					if (animate) {
 						rig.pose(pose, rs);
 					}
+					for (int b : inside) {
+						pose.hidden[b] = true;
+					}
+					model.rigidGroups = rigid;
 					model.render(pose, texture, emitter.begin(entry, vertices, light, lit, glow, true, RenderCulling.active(), true));
 					count(t0, q0);
 				});
@@ -527,17 +606,26 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				count(t0, q0);
 			});
 		}
-		// the attachments: block models, items, their chains
+		// the attachments: block models, items, their chains (1.45.0: those out of the frame's view left out)
+		boolean cullPieces = !CaravanPerf.legacy && RenderCulling.active();
 		for (Piece p : state.pieces) {
 			int pl = p.lit() ? lit : light;
 			for (Matrix4f c : p.chain()) {
 				matrices.push();
 				matrices.multiplyPositionMatrix(c);
-				queue.submitBlock(matrices, p.chainState(), light, OverlayTexture.DEFAULT_UV, 0);
+				if (!cullPieces || RenderCulling.visible(matrices.peek().getPositionMatrix(), 0, 0, 0, 1, 1, 1)) {
+					queue.submitBlock(matrices, p.chainState(), light, OverlayTexture.DEFAULT_UV, 0);
+				}
 				matrices.pop();
 			}
 			matrices.push();
 			matrices.multiplyPositionMatrix(p.matrix());
+			// a block from its corner (0..1), an item about its centre: a box of both, the culling's margin besides
+			if (cullPieces && !RenderCulling.visible(matrices.peek().getPositionMatrix(), -0.5f, -0.5f, -0.5f, 1, 1, 1)) {
+				matrices.pop();
+				continue;
+			}
+			CaravanRenderStats.pieces++;
 			if (p.block() != null) {
 				queue.submitBlock(matrices, p.block(), pl, OverlayTexture.DEFAULT_UV, 0);
 			} else if (p.item() != null) {

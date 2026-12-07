@@ -65,6 +65,10 @@ public final class CaravanCollisions {
 	public static final long[] NANOS = new long[2];
 	public static final long[] TICK_NANOS = new long[2];
 	public static final long[] TICKS = new long[2];
+	/** 1.45.0: the parts of those ticks: the entity's vanilla tick, the motion (ground, roads, whistle...), shoving and carrying. */
+	public static final long[] VANILLA_NANOS = new long[2];
+	public static final long[] MOTION_NANOS = new long[2];
+	public static final long[] SHOVE_NANOS = new long[2];
 
 	private CaravanCollisions() {
 	}
@@ -229,7 +233,11 @@ public final class CaravanCollisions {
 	 * roof, turned with it. True when carried.
 	 */
 	public static boolean carry(Entity e, CaravanEntity caravan, ShipPose before, ShipPose after, double above) {
-		List<CaravanHull.OBox> was = CaravanHull.boxes(caravan.spec(), before, 0, 0, false);
+		return carry(e, CaravanHull.boxes(caravan.spec(), before, 0, 0, false), before, after, above);
+	}
+
+	/** The same with the body's boxes at {@code before} (1.45.0: made once for every entity about a caravan). */
+	public static boolean carry(Entity e, List<CaravanHull.OBox> was, ShipPose before, ShipPose after, double above) {
 		double top = CaravanHull.standsOn(was, e.getX(), e.getY(), e.getZ(), e.getWidth() / 2, 0.08, above);
 		if (Double.isNaN(top)) {
 			return false;
@@ -261,9 +269,10 @@ public final class CaravanCollisions {
 			return;
 		}
 		List<CaravanHull.OBox> boxes = caravan.solidBoxes();
+		List<CaravanHull.OBox> was = moved ? CaravanHull.boxes(caravan.spec(), before, 0, 0, false) : null;
 		double vx = after.x() - before.x(), vz = after.z() - before.z();
 		for (Entity e : list) {
-			if (moved && carry(e, caravan, before, after, 0.6)) {
+			if (moved && carry(e, was, before, after, 0.6)) {
 				continue;
 			}
 			shove(e, boxes, vx, vz);
@@ -286,9 +295,12 @@ public final class CaravanCollisions {
 		return false;
 	}
 
-	/** {queries, boxes, shoves, carried, collision nanoseconds, caravan tick nanoseconds, caravan ticks} of a side ({@code client}: the client's world). */
+	/**
+	 * {queries, boxes, shoves, carried, collision nanoseconds, caravan tick nanoseconds, caravan ticks, their vanilla part,
+	 * motion part, shoving and carrying part} of a side ({@code client}: the client's world).
+	 */
 	public static long[] stats(boolean client) {
 		int i = client ? 1 : 0;
-		return new long[] {QUERIES[i], BOXES[i], SHOVES[i], CARRIED[i], NANOS[i], TICK_NANOS[i], TICKS[i]};
+		return new long[] {QUERIES[i], BOXES[i], SHOVES[i], CARRIED[i], NANOS[i], TICK_NANOS[i], TICKS[i], VANILLA_NANOS[i], MOTION_NANOS[i], SHOVE_NANOS[i]};
 	}
 }

@@ -121,6 +121,19 @@ public final class CaravanSettings {
 	/** 1.44.0: the time between two of the driver's tunes or words on a trip (seconds, drawn between the two), 10-900. */
 	public double chatterMinSeconds = CaravanChatter.DEFAULT_MIN_SECONDS, chatterMaxSeconds = CaravanChatter.DEFAULT_MAX_SECONDS;
 
+	// ---- 1.45.0: what drawing them costs
+	/**
+	 * Client (1.45.0): beyond this distance (blocks) a caravan is drawn with its level of detail
+	 * ({@code caravane_<id>_lod.bbmodel}, when the model has one) and without its small attachments; 0: never, 0-256.
+	 */
+	public double lodDistance = DEFAULT_LOD_DISTANCE;
+	/**
+	 * Client (1.45.0): the inside of the body (the model's group {@code interieur}, the attachments {@code "interior": true})
+	 * is not drawn while its door is closed and the camera outside it.
+	 */
+	public boolean interiorCulling = true;
+	public static final double DEFAULT_LOD_DISTANCE = 28.0;
+
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
 		maxSpeed = clamp(maxSpeed, 0.05, 0.6, DEFAULT_MAX_SPEED);
@@ -147,6 +160,7 @@ public final class CaravanSettings {
 		spurRecharge = clamp(spurRecharge, 1.0, 60.0, CaravanSpurs.DEFAULT_RECHARGE);
 		swayScale = clamp(swayScale, 0, 3, DEFAULT_SWAY); // 1.44.0
 		cameraRecenterSeconds = clamp(cameraRecenterSeconds, 0, 60, DEFAULT_RECENTER);
+		lodDistance = clamp(lodDistance, 0, 256, DEFAULT_LOD_DISTANCE); // 1.45.0
 		return this;
 	}
 
