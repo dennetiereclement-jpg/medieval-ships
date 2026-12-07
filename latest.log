@@ -1,0 +1,1015 @@
+[20:46:02] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.19.5
+[20:46:02] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[20:46:03] [main/INFO]: Loading 54 mods:
+	- fabric-api 0.141.6+1.21.11
+	   |-- fabric-api-base 1.0.5+4ebb5c083e
+	   |-- fabric-api-lookup-api-v1 1.6.114+20dc27073e
+	   |-- fabric-biome-api-v1 17.1.1+4fc5413f3e
+	   |-- fabric-block-api-v1 1.1.10+4ebb5c083e
+	   |-- fabric-block-view-api-v2 1.0.39+4ebb5c083e
+	   |-- fabric-command-api-v2 2.4.7+6b42a6003e
+	   |-- fabric-content-registries-v0 10.2.14+4fc5413f3e
+	   |-- fabric-convention-tags-v1 2.1.55+7f945d5b3e
+	   |-- fabric-convention-tags-v2 2.17.3+8ef948ba3e
+	   |-- fabric-crash-report-info-v1 0.3.23+4ebb5c083e
+	   |-- fabric-data-attachment-api-v1 1.8.48+eed0806f3e
+	   |-- fabric-data-generation-api-v1 23.5.0+88d7da613e
+	   |-- fabric-dimensions-v1 4.0.28+4fc5413f3e
+	   |-- fabric-entity-events-v1 3.1.1+1d0ab4303e
+	   |-- fabric-events-interaction-v0 4.1.1+3b89ecf63e
+	   |-- fabric-game-rule-api-v1 2.0.3+4fc5413f3e
+	   |-- fabric-item-api-v1 11.6.0+67f17bb43e
+	   |-- fabric-item-group-api-v1 4.2.36+4fc5413f3e
+	   |-- fabric-key-binding-api-v1 1.1.7+4fc5413f3e
+	   |-- fabric-lifecycle-events-v1 2.6.15+4ebb5c083e
+	   |-- fabric-loot-api-v2 3.0.73+3f89f5a53e
+	   |-- fabric-loot-api-v3 2.0.20+78c8b4663e
+	   |-- fabric-message-api-v1 6.1.12+4ebb5c083e
+	   |-- fabric-model-loading-api-v1 6.0.15+4fc5413f3e
+	   |-- fabric-networking-api-v1 5.1.6+6b6d71a53e
+	   |-- fabric-object-builder-api-v1 21.1.40+4fc5413f3e
+	   |-- fabric-particles-v1 4.2.12+4fc5413f3e
+	   |-- fabric-recipe-api-v1 8.2.4+4ebb5c083e
+	   |-- fabric-registry-sync-v0 6.2.6+1718722b3e
+	   |-- fabric-renderer-api-v1 8.0.3+f4ffd2e53e
+	   |-- fabric-renderer-indigo 5.0.3+f4ffd2e53e
+	   |-- fabric-rendering-fluids-v1 3.1.43+4ebb5c083e
+	   |-- fabric-rendering-v1 16.2.10+0290ad933e
+	   |-- fabric-resource-conditions-api-v1 5.0.35+4fc5413f3e
+	   |-- fabric-resource-loader-v0 3.3.4+4fc5413f3e
+	   |-- fabric-resource-loader-v1 1.0.10+78c8b4663e
+	   |-- fabric-screen-api-v1 3.1.7+4ebb5c083e
+	   |-- fabric-screen-handler-api-v1 1.3.162+4fc5413f3e
+	   |-- fabric-serialization-api-v1 1.0.5+4ebb5c083e
+	   |-- fabric-sound-api-v1 1.0.51+4fc5413f3e
+	   |-- fabric-tag-api-v1 1.3.0+88d7da613e
+	   |-- fabric-transfer-api-v1 6.0.25+4fc5413f3e
+	   \-- fabric-transitive-access-wideners-v1 7.1.0+014c8cec3e
+	- fabric-client-gametest-api-v1 4.3.5+bfe9fcf43e
+	- fabricloader 0.19.5
+	   \-- mixinextras 0.5.5
+	- farmersdelight 1.21.11-3.6.16+refabricated
+	- farmhouse_decorations 26.9
+	- furnish 31
+	- java 21
+	- medievalships 1.42.0
+	- medievalships-test 1.0.0
+	- minecraft 1.21.11
+[20:46:03] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[20:46:03] [main/WARN]: Error loading class: net/caffeinemc/mods/lithium/common/entity/LithiumEntityCollisions (java.lang.ClassNotFoundException: net/caffeinemc/mods/lithium/common/entity/LithiumEntityCollisions)
+[20:46:03] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[20:46:04] [Datafixer Bootstrap/INFO]: 287 Datafixer optimizations took 438 milliseconds
+[20:46:08] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[20:46:08] [Render thread/INFO]: Setting user: Player580
+[20:46:08] [Render thread/INFO]: Loaded config farmersdelight-common.json
+[20:46:08] [Render thread/INFO]: Loaded config farmersdelight-client.json
+[20:46:09] [Download-2/ERROR]: Failed to fetch user properties
+com.mojang.authlib.exceptions.InvalidCredentialsException: Status: 401
+	at knot//com.mojang.authlib.exceptions.MinecraftClientHttpException.toAuthenticationException(MinecraftClientHttpException.java:59)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:150)
+	at knot//net.minecraft.class_310.method_55608(class_310.java:457)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+Caused by: com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:103)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:56)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.fetchProperties(YggdrasilUserApiService.java:121)
+	... 5 more
+[20:46:09] [Render thread/INFO]: Hello Fabric world!
+[20:46:10] [Render thread/INFO]: Medieval ships loaded
+[20:46:10] [Render thread/INFO]: [Indigo] Registering Indigo renderer!
+[20:46:10] [Render thread/ERROR]: Illegal option value 0 for Anisotropic Filtering
+[20:46:10] [Render thread/INFO]: Backend library: LWJGL version 3.3.3-snapshot
+[20:46:12] [Render thread/INFO]: Using optional rendering extensions: GL_ARB_buffer_storage, GL_KHR_debug, GL_ARB_vertex_attrib_binding, GL_ARB_direct_state_access, GL_EXT_texture_filter_anisotropic
+[20:46:12] [Render thread/ERROR]: Error while loading the narrator
+com.mojang.text2speech.Narrator$InitializeException: Failed to load library flite
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:81)
+	at knot//com.mojang.text2speech.NarratorLinux.<init>(NarratorLinux.java:18)
+	at knot//com.mojang.text2speech.Narrator.getNarrator(Narrator.java:41)
+	at knot//net.minecraft.class_333.<init>(class_333.java:20)
+	at knot//net.minecraft.class_310.<init>(class_310.java:702)
+	at knot//net.minecraft.client.main.Main.main(Main.java:234)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+Caused by: java.lang.UnsatisfiedLinkError: Unable to load library 'flite':
+libflite.so: cannot open shared object file: No such file or directory
+libflite.so: cannot open shared object file: No such file or directory
+Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.gradle/caches/fabric-loom/1.21.11/minecraft-client.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.19.5/ff9e65cffca4a67f31523e1807fe0855940fcbfa/fabric-loader-0.19.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/intermediary/1.21.11/f1e2033afc8b637150c223b2bfd352d37544bc96/intermediary-1.21.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.5/d1055b99c0ab08a8403fe2da3d79ca28e6340a76/mixinextras-fabric-0.5.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.8.1/1f30a180ee04ccd53339a716aec13cae60a013b5/lz4-java-1.8.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.13.2/48b8230771e573b54ce6e867a9001e75977fe78e/gson-2.13.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.5.0-jre/8699de25f2f979108d6c1b804a7ba38cda1116bc/guava-33.5.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/77.1/38693cf0b1d7362a8b726af74dc06026a7c23809/icu4j-77.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.23.1/6c722b514873b24a4e1ce9c22dca36ea3c22bdbe/msal4j-1.23.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/7.0.61/efee1e6b54e863108576eb3b3ae71144626aaefc/authlib-7.0.61.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/9.0.19/4e91f9712fa1e83231d1501625381b0210a977da/datafixerupper-9.0.19.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.6.11/fd147240733010c158249d986323f9ef98977fe/logging-1.6.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.18.11/e853a12cdd6ba4f4836e8f4bf3b37844a13482b6/text2speech-1.18.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.19.0/8c0dbe3ae883fceda9b50a6c76e745e548073388/commons-codec-1.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.7.Final/5555ff561643bf2f8430fb57c24403c0efe15994/netty-buffer-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.7.Final/915e381ebabcf115f1c7ff7032d55c48afb50210/netty-codec-base-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.7.Final/572341bc1ca90fd9d6e47f1d2694aab5258566e9/netty-codec-compression-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.7.Final/b734c108854099c421fd94d92d9f865e4d4da853/netty-codec-http-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.7.Final/11aa30df26af4fca3239ac1917f303a280f301e1/netty-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.7.Final/7ad8a1f851e2e6fe93cdd091871fda2b81c03b5b/netty-handler-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.7.Final/5f3e5ef8de03992cd4fb46960dc0085ec1a12a12/netty-resolver-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.7.Final/1075c09f48a78eef9d819fbfd9096b903fdd362a/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.7.Final/bdec7c23c75caabd848426d073c09568e8d5f94e/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/98d02251c98c8f07a23ac5ea27657d9e0ef57614/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/e83998bfc10b5289d9bcbe807c4079ef0eed8e6f/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.7.Final/89953f04259ea7502cffb313630dd51e00e60669/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.7.Final/83ea548981d0d8c4a98027cc1a6f9624f902e142/netty-transport-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.19.0/d6524b169a6574cd253760c472d419b47bfd37e6/commons-lang3-3.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.25.2/292c1a2b1702f1e1e3adb13e1c57e5bff60335ff/log4j-api-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.25.2/d4d0ad2e51e03e531f784891fbfff1bae1e13a12/log4j-core-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.25.2/5eec0c392661dee8a366baec17e8896900dd978f/log4j-slf4j2-impl-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar)
+	at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:325)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:481)
+	at knot//com.sun.jna.NativeLibrary.getInstance(NativeLibrary.java:423)
+	at knot//com.mojang.text2speech.NarratorLinux$FliteLibrary.loadNative(NarratorLinux.java:79)
+	... 8 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:213)
+		... 11 more
+	Suppressed: java.lang.UnsatisfiedLinkError: libflite.so: cannot open shared object file: No such file or directory
+		at knot//com.sun.jna.Native.open(Native Method)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:226)
+		... 11 more
+	Suppressed: java.io.IOException: Native library (linux-x86-64/libflite.so) not found in resource path (/home/runner/.gradle/caches/fabric-loom/1.21.11/minecraft-client.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/fabric-loader/0.19.5/ff9e65cffca4a67f31523e1807fe0855940fcbfa/fabric-loader-0.19.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/intermediary/1.21.11/f1e2033afc8b637150c223b2bfd352d37544bc96/intermediary-1.21.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm/9.10.1/ada2141c0cc52ee8f5c48cd5fa4ce0e794f22236/asm-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-analysis/9.10.1/8d49f14d51f632cb1d87c88d1ceaf50db0d8af1b/asm-analysis-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-commons/9.10.1/4229e4c55fd8e01c23f9fe9884075cc628aacc50/asm-commons-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-tree/9.10.1/e244332a17564c1d1572449399a842de35881be2/asm-tree-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.ow2.asm/asm-util/9.10.1/7bb9d450e8d4cbf9f9e04096c44bbfe7fba80b15/asm-util-9.10.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.4+mixin.0.8.7/5f66cc9f59b8efaa942155a3d5a30599bf6640dd/sponge-mixin-0.17.4+mixin.0.8.7.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.github.llamalad7/mixinextras-fabric/0.5.5/d1055b99c0ab08a8403fe2da3d79ca28e6340a76/mixinextras-fabric-0.5.5.jar:/home/runner/.gradle/caches/modules-2/files-2.1/at.yawk.lz4/lz4-java/1.8.1/1f30a180ee04ccd53339a716aec13cae60a013b5/lz4-java-1.8.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.azure/azure-json/1.4.0/fcc1d354dbc3e0300e5276b1bf124d0247799cd8/azure-json-1.4.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.github.oshi/oshi-core/6.9.0/3224870731860cfcd7744581a05b559e94291e7/oshi-core-6.9.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.code.gson/gson/2.13.2/48b8230771e573b54ce6e867a9001e75977fe78e/gson-2.13.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/failureaccess/1.0.3/aeaffd00d57023a2c947393ed251f0354f0985fc/failureaccess-1.0.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.google.guava/guava/33.5.0-jre/8699de25f2f979108d6c1b804a7ba38cda1116bc/guava-33.5.0-jre.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.ibm.icu/icu4j/77.1/38693cf0b1d7362a8b726af74dc06026a7c23809/icu4j-77.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.microsoft.azure/msal4j/1.23.1/6c722b514873b24a4e1ce9c22dca36ea3c22bdbe/msal4j-1.23.1.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/authlib/7.0.61/efee1e6b54e863108576eb3b3ae71144626aaefc/authlib-7.0.61.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/blocklist/1.0.10/5c685c5ffa94c4cd39496c7184c1d122e515ecef/blocklist-1.0.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/brigadier/1.3.10/d15b53a14cf20fdcaa98f731af5dda654452c010/brigadier-1.3.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/datafixerupper/9.0.19/4e91f9712fa1e83231d1501625381b0210a977da/datafixerupper-9.0.19.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/a3fb649b2e2b2288d2978f0b0bc3d83f62809d1e/jtracy-1.0.37.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/jtracy/1.0.37/e1b4395227af41195da9e2ead13c48ee0b7d31cd/jtracy-1.0.37-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/logging/1.6.11/fd147240733010c158249d986323f9ef98977fe/logging-1.6.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/patchy/2.2.10/da05971b07cbb379d002cf7eaec6a2048211fefc/patchy-2.2.10.jar:/home/runner/.gradle/caches/modules-2/files-2.1/com.mojang/text2speech/1.18.11/e853a12cdd6ba4f4836e8f4bf3b37844a13482b6/text2speech-1.18.11.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-codec/commons-codec/1.19.0/8c0dbe3ae883fceda9b50a6c76e745e548073388/commons-codec-1.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/commons-io/commons-io/2.20.0/36f3474daec2849c149e877614e7f979b2082cd2/commons-io-2.20.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-buffer/4.2.7.Final/5555ff561643bf2f8430fb57c24403c0efe15994/netty-buffer-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-base/4.2.7.Final/915e381ebabcf115f1c7ff7032d55c48afb50210/netty-codec-base-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-compression/4.2.7.Final/572341bc1ca90fd9d6e47f1d2694aab5258566e9/netty-codec-compression-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-codec-http/4.2.7.Final/b734c108854099c421fd94d92d9f865e4d4da853/netty-codec-http-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-common/4.2.7.Final/11aa30df26af4fca3239ac1917f303a280f301e1/netty-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-handler/4.2.7.Final/7ad8a1f851e2e6fe93cdd091871fda2b81c03b5b/netty-handler-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-resolver/4.2.7.Final/5f3e5ef8de03992cd4fb46960dc0085ec1a12a12/netty-resolver-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-epoll/4.2.7.Final/1075c09f48a78eef9d819fbfd9096b903fdd362a/netty-transport-classes-epoll-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-classes-kqueue/4.2.7.Final/bdec7c23c75caabd848426d073c09568e8d5f94e/netty-transport-classes-kqueue-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/98d02251c98c8f07a23ac5ea27657d9e0ef57614/netty-transport-native-epoll-4.2.7.Final-linux-aarch_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-epoll/4.2.7.Final/e83998bfc10b5289d9bcbe807c4079ef0eed8e6f/netty-transport-native-epoll-4.2.7.Final-linux-x86_64.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport-native-unix-common/4.2.7.Final/89953f04259ea7502cffb313630dd51e00e60669/netty-transport-native-unix-common-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/io.netty/netty-transport/4.2.7.Final/83ea548981d0d8c4a98027cc1a6f9624f902e142/netty-transport-4.2.7.Final.jar:/home/runner/.gradle/caches/modules-2/files-2.1/it.unimi.dsi/fastutil/8.5.18/a6cff377eecc19c2037bf31568a6d7106b50ba1f/fastutil-8.5.18.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna-platform/5.17.0/a4934c44d25a9d8c2ddf4203affd20330cb3426f/jna-platform-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.17.0/33d12735bef894440780fce64f9758d420c7bae2/jna-5.17.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.sf.jopt-simple/jopt-simple/5.0.4/4fdac2fbe92dfad86aa6e9301736f6b4342a3f5c/jopt-simple-5.0.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-compress/1.28.0/e482f2c7a88dac3c497e96aa420b6a769f59c8d7/commons-compress-1.28.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.commons/commons-lang3/3.19.0/d6524b169a6574cd253760c472d419b47bfd37e6/commons-lang3-3.19.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-api/2.25.2/292c1a2b1702f1e1e3adb13e1c57e5bff60335ff/log4j-api-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-core/2.25.2/d4d0ad2e51e03e531f784891fbfff1bae1e13a12/log4j-core-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.apache.logging.log4j/log4j-slf4j2-impl/2.25.2/5eec0c392661dee8a366baec17e8896900dd978f/log4j-slf4j2-impl-2.25.2.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jcraft/jorbis/0.0.17/8872d22b293e8f5d7d56ff92be966e6dc28ebdc6/jorbis-0.0.17.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.jspecify/jspecify/1.0.0/7425a601c1c7ec76645a78d22b8c6a627edee507/jspecify-1.0.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/a0db6c84a8becc8ca05f9dbfa985edc348a824c7/lwjgl-freetype-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-freetype/3.3.3/149070a5480900347071b7074779531f25a6e3dc/lwjgl-freetype-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/efa1eb78c5ccd840e9f329717109b5e892d72f8e/lwjgl-glfw-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-glfw/3.3.3/a03684c5e4b1b1dbbe0d29dbbdc27b985b6840f2/lwjgl-glfw-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/b543467b7ff3c6920539a88ee602d34098628be5/lwjgl-jemalloc-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-jemalloc/3.3.3/4f86728bf449b1dd61251c4e0ac01df1389cb51e/lwjgl-jemalloc-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/daada81ceb5fc0c291fbfdd4433cb8d9423577f2/lwjgl-openal-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-openal/3.3.3/3037360cc4595079bea240af250b6d1a527e0905/lwjgl-openal-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/2f6b0147078396a58979125a4c947664e98293a/lwjgl-opengl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-opengl/3.3.3/62c70a4b00ca5391882b0f4b787c1588d24f1c86/lwjgl-opengl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/25dd6161988d7e65f71d5065c99902402ee32746/lwjgl-stb-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-stb/3.3.3/fd1271ccd9d85eff2fa31f3fd543e02ccfaf5041/lwjgl-stb-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/82d755ca94b102e9ca77283b9e2dc46d1b15fbe5/lwjgl-tinyfd-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl-tinyfd/3.3.3/d8d58daa0c3e5fd906fee96f5fddbcbc07cc308b/lwjgl-tinyfd-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/29589b5f87ed335a6c7e7ee6a5775f81f97ecb84/lwjgl-3.3.3.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.lwjgl/lwjgl/3.3.3/1713758e3660ba66e1e954396fd18126038b33c0/lwjgl-3.3.3-natives-linux.jar:/home/runner/.gradle/caches/modules-2/files-2.1/org.slf4j/slf4j-api/2.0.17/d9e58ac9c7779ba3bf8142aff6c830617a7fe60f/slf4j-api-2.0.17.jar)
+		at knot//com.sun.jna.Native.extractFromResourcePath(Native.java:1141)
+		at knot//com.sun.jna.NativeLibrary.loadLibrary(NativeLibrary.java:297)
+		... 11 more
+[20:46:12] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-client-gametest-api-v1, fabric-command-api-v2, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-resource-loader-v1, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-serialization-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, farmersdelight, farmhouse_decorations, furnish, medievalships
+[20:46:12] [Download-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[20:46:12] [Download-1/ERROR]: Failed to fetch Realms feature flags
+net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
+	at knot//net.minecraft.class_4341.method_68466(class_4341.java:186)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[20:46:13] [Worker-Main-3/INFO]: Found unifont_all_no_pua-17.0.01.hex, loading
+[20:46:13] [Worker-Main-2/INFO]: Found unifont_pua-17.0.01.hex, loading
+[20:46:13] [Worker-Main-3/INFO]: Found unifont_jp_patch-17.0.01.hex, loading
+[20:46:15] [Worker-Main-2/WARN]: Missing textures in model medievalships:item/bataille_munition_boulet:
+    minecraft:block_or_item:medievalships:item/bataille_munition_boulet
+[20:46:15] [Worker-Main-2/WARN]: Missing textures in model medievalships:item/bataille_munition_fleche:
+    minecraft:block_or_item:medievalships:item/bataille_munition_fleche
+[20:46:15] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot//net.minecraft.class_4225.method_38501(class_4225.java:292)
+	at knot//net.minecraft.class_4225.method_19661(class_4225.java:150)
+	at knot//net.minecraft.class_1140.method_4846(class_1140.java:119)
+	at knot//net.minecraft.class_1140.method_4837(class_1140.java:109)
+	at knot//net.minecraft.class_1144.method_18182(class_1144.java:122)
+	at knot//net.minecraft.class_1144.method_18788(class_1144.java:41)
+	at knot//net.minecraft.class_4080.method_18790(class_4080.java:15)
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:718)
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:482)
+	at knot//net.minecraft.class_4014.method_67574(class_4014.java:59)
+	at knot//net.minecraft.class_1255.method_18859(class_1255.java:169)
+	at knot//net.minecraft.class_4093.method_18859(class_4093.java:23)
+	at knot//net.minecraft.class_1255.method_16075(class_1255.java:143)
+	at knot//net.minecraft.class_1255.method_5383(class_1255.java:124)
+	at knot//net.minecraft.class_310.method_1523(class_310.java:1339)
+	at knot//net.minecraft.class_310.method_1514$mixinextras$wrapped$287(class_310.java:966)
+	at knot//net.minecraft.class_310.mixinextras$bridge$method_1514$mixinextras$wrapped$287$288(class_310.java)
+	at knot//net.minecraft.class_310.wrapMethod$zbf000$fabric-client-gametest-api-v1$onRun(class_310.java:4164)
+	at knot//net.minecraft.class_310.method_1514(class_310.java)
+	at knot//net.minecraft.client.main.Main.main(Main.java:250)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+[20:46:15] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[20:46:15] [Render thread/INFO]: Created: 128x128x0 minecraft:textures/atlas/decorated_pot.png-atlas
+[20:46:15] [Render thread/INFO]: Created: 2048x1024x0 minecraft:textures/atlas/armor_trims.png-atlas
+[20:46:15] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[20:46:15] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/shield_patterns.png-atlas
+[20:46:15] [Render thread/INFO]: Created: 4096x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/chest.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/celestials.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/banner_patterns.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/beds.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/items.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 1024x1024x0 minecraft:textures/atlas/gui.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 128x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/signs.png-atlas
+[20:46:16] [Render thread/INFO]: Created: 512x512x0 minecraft:textures/atlas/shulker_boxes.png-atlas
+[20:46:16] [Render thread/INFO]: Caravans: external horse autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json absent (horse mod not installed): the mod's own horse is drawn
+[20:46:16] [Render thread/INFO]: Caravans: gaits of the mod's horse measured on its strides (blocks/tick): Walk 0.050 Trot 0.084 Canter 0.139 Gallop 0.230 WalkingBackwards 0.033
+[20:46:16] [Render thread/INFO]: Caravans: the mod's horse medievalships:models/entity/caravane_cheval.bbmodel read: 38 bones, 16 animations
+[20:46:16] [Render thread/INFO]: Caravans: 10 of 10 models, 10 armours, horse: secours (medievalships:models/entity/caravane_cheval.bbmodel)
+[20:46:16] [Render thread/INFO]: Loaded door model porte_chene: 5 bones, 254 faces, 3 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_prison: 6 bones, 344 faces, 4 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_vapeur: 7 bones, 510 faces, 5 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_grange: 6 bones, 651 faces, 4 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_forteresse: 7 bones, 2090 faces, 4 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_industrielle: 12 bones, 874 faces, 10 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_marchande: 6 bones, 1149 faces, 4 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_chateau: 11 bones, 1789 faces, 6 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_vapeur_grande: 18 bones, 910 faces, 15 moving parts
+[20:46:16] [Render thread/INFO]: Loaded door model porte_entrepot: 7 bones, 720 faces, 4 moving parts
+[20:46:17] [Render thread/INFO]: Faction tents: 28 textures made from 4 atlas(es), palette of the resources
+[20:46:17] [Render thread/INFO]: Loaded ship model galley: 37 bones, 7531 faces, 6 animations
+[20:46:17] [Render thread/INFO]: Loaded ship model galleon: 67 bones, 35388 faces, 4 animations
+[20:46:17] [Render thread/INFO]: Loaded ship model warship: 106 bones, 52702 faces, 4 animations
+[20:46:17] [Render thread/INFO]: Loaded ship model medieval_galley: 43 bones, 12936 faces, 5 animations
+[20:46:17] [Render thread/INFO]: Loaded ship model steam_paddleboat: 16 bones, 15954 faces, 3 animations
+[20:46:17] [Render thread/INFO]: Loaded ship model elven_sailboat: 23 bones, 10810 faces, 5 animations
+[20:46:17] [Render thread/INFO]: Loaded ship model steampunk_airship: 14 bones, 40026 faces, 3 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model nautilus: 260 bones, 121863 faces, 22 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model old_corsair: 256 bones, 30418 faces, 11 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model sky_leviathan: 300 bones, 71578 faces, 17 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model crystal_airship: 278 bones, 80346 faces, 12 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model rustic_skiff: 140 bones, 29098 faces, 8 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model dragon_junk: 144 bones, 24115 faces, 10 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model hot_air_balloon: 17 bones, 15872 faces, 5 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model blue_frigate: 143 bones, 26482 faces, 7 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model rowboat: 8 bones, 1640 faces, 1 animations
+[20:46:18] [Render thread/INFO]: Loaded ship model trade_sloop: 19 bones, 8058 faces, 5 animations
+[20:46:19] [Render thread/INFO]: Loaded ship model royal_lion_ship: 217 bones, 37257 faces, 10 animations
+[20:46:19] [Render thread/INFO]: Loaded ship model fortress_ship: 228 bones, 29489 faces, 11 animations
+[20:46:19] [Render thread/INFO]: Loaded ship model gear_steamship: 171 bones, 34742 faces, 9 animations
+[20:46:19] [Render thread/INFO]: Ghost ship ghost_viking: emissive pass of 3056 faces out of 12936 (2887 texels of the mask lit)
+[20:46:19] [Render thread/INFO]: Ghost ship ghost_sloop: emissive pass of 2379 faces out of 8058 (6201 texels of the mask lit)
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tent_command.bbmodel (first used by tent_command): 17 bones, 1878 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tent_adventurer.bbmodel (first used by tent_adventurer): 12 bones, 580 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tent_market.bbmodel (first used by tent_market): 38 bones, 1300 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tent_camp.bbmodel (first used by tent_camp): 14 bones, 634 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tent_dwelling.bbmodel (first used by tent_dwelling): 36 bones, 1866 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tent_chief.bbmodel (first used by tent_chief): 22 bones, 2182 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_armurier.bbmodel (first used by tente_armurier): 10 bones, 2679 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_alchimiste.bbmodel (first used by tente_alchimiste): 8 bones, 3429 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_herboriste.bbmodel (first used by tente_herboriste): 9 bones, 3031 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_forgeron.bbmodel (first used by tente_forgeron): 9 bones, 2833 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_nourriture.bbmodel (first used by tente_nourriture): 10 bones, 3007 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_tissus.bbmodel (first used by tente_tissus): 14 bones, 2617 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_barde.bbmodel (first used by tente_barde): 13 bones, 2381 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_fusils.bbmodel (first used by tente_fusils): 11 bones, 2824 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_archer.bbmodel (first used by tente_archer): 8 bones, 2083 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_mage.bbmodel (first used by tente_mage): 8 bones, 2895 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_armures.bbmodel (first used by tente_armures): 10 bones, 2657 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_poison.bbmodel (first used by tente_poison): 9 bones, 3052 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_boucher.bbmodel (first used by tente_boucher): 8 bones, 2556 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_boulanger.bbmodel (first used by tente_boulanger): 12 bones, 2516 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_poissonnier.bbmodel (first used by tente_poissonnier): 10 bones, 3070 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_joaillier.bbmodel (first used by tente_joaillier): 8 bones, 2245 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_militaire.bbmodel (first used by tente_militaire): 5 bones, 1607 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_commandement.bbmodel (first used by tente_commandement): 16 bones, 2275 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_marchande.bbmodel (first used by tente_marchande): 6 bones, 3119 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_lion_pavillon.bbmodel (first used by tente_lion_pavillon): 6 bones, 2625 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_lion_longue.bbmodel (first used by tente_lion_longue): 6 bones, 3699 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_imperiale.bbmodel (first used by tente_imperiale): 5 bones, 3057 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_lion_drapee.bbmodel (first used by tente_lion_drapee): 8 bones, 4055 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_lion_chapiteau.bbmodel (first used by tente_lion_chapiteau): 7 bones, 3023 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_balance_bleue.bbmodel (first used by tente_balance_bleue): 7 bones, 2047 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_balance_chapiteau.bbmodel (first used by tente_balance_chapiteau): 7 bones, 3367 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_balance_fer.bbmodel (first used by tente_balance_fer): 6 bones, 3039 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_balance_bourse.bbmodel (first used by tente_balance_bourse): 7 bones, 2763 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_balance_auvent.bbmodel (first used by tente_balance_auvent): 8 bones, 3335 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_balance_pignon.bbmodel (first used by tente_balance_pignon): 11 bones, 3607 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_draperie.bbmodel (first used by tente_draperie): 7 bones, 3687 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_fleur_de_lys.bbmodel (first used by tente_fleur_de_lys): 10 bones, 2483 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_cordages.bbmodel (first used by tente_cordages): 6 bones, 3441 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_frontiere.bbmodel (first used by tente_frontiere): 7 bones, 2851 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_sylvestre.bbmodel (first used by tente_sylvestre): 8 bones, 2431 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/tente_arsenal.bbmodel (first used by tente_arsenal): 9 bones, 2785 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_covered_white.bbmodel (first used by cart_covered_white): 5 bones, 2074 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_hay.bbmodel (first used by cart_hay): 5 bones, 1656 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_merchant_wagon.bbmodel (first used by cart_merchant_wagon): 5 bones, 1874 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_market.bbmodel (first used by cart_market): 5 bones, 1526 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_logs.bbmodel (first used by cart_logs): 5 bones, 1434 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_open.bbmodel (first used by cart_open): 4 bones, 660 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_covered_teal.bbmodel (first used by cart_covered_teal): 5 bones, 1778 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/cart_barrels.bbmodel (first used by cart_barrels): 5 bones, 1680 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/taverne_nomade.bbmodel (first used by taverne_nomade): 36 bones, 6748 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/barque_deco.bbmodel (first used by barque_deco): 8 bones, 1640 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_blacksmith.bbmodel (first used by workshop_blacksmith): 9 bones, 2026 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_leatherworker.bbmodel (first used by workshop_leatherworker): 9 bones, 1720 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_tailor.bbmodel (first used by workshop_tailor): 9 bones, 1364 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_engineer.bbmodel (first used by workshop_engineer): 7 bones, 1990 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_cook.bbmodel (first used by workshop_cook): 8 bones, 1914 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_alchemist.bbmodel (first used by workshop_alchemist): 7 bones, 1626 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_enchanter.bbmodel (first used by workshop_enchanter): 11 bones, 3201 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/workshop_jeweler.bbmodel (first used by workshop_jeweler): 6 bones, 1003 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/training_area_dummy.bbmodel (first used by training_area_dummy): 19 bones, 1687 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/training_area_tatami.bbmodel (first used by training_area_tatami): 6 bones, 2263 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/training_area_shield.bbmodel (first used by training_area_shield): 22 bones, 2429 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_guirlande.bbmodel (first used by deco_guirlande): 2 bones, 312 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_etendoir.bbmodel (first used by deco_etendoir): 2 bones, 258 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_draperie.bbmodel (first used by deco_draperie): 2 bones, 176 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_filet.bbmodel (first used by deco_filet): 2 bones, 294 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_sechoir.bbmodel (first used by deco_sechoir): 2 bones, 228 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_lanterne.bbmodel (first used by deco_lanterne): 2 bones, 314 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_banniere.bbmodel (first used by deco_banniere): 2 bones, 168 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/deco_ombrage.bbmodel (first used by deco_ombrage): 2 bones, 534 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/pieu_defensif.bbmodel (first used by pieu_defensif): 2 bones, 402 faces
+[20:46:19] [Render thread/INFO]: Loaded extra model models/entity/forge_divine_deco.bbmodel (first used by forge_divine): 19 bones, 2478 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/forge_divine.bbmodel (first used by forge_divine): 37 bones, 2410 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/canon_medieval.bbmodel (first used by canon_medieval): 7 bones, 2592 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_cristal_geant.bbmodel (first used by necro_cristal_geant_necrotique): 8 bones, 342 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_amas_cristaux.bbmodel (first used by necro_amas_cristaux_necrotique): 7 bones, 336 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_cristaux_flottants.bbmodel (first used by necro_cristaux_flottants_necrotique): 11 bones, 334 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_obelisque.bbmodel (first used by necro_obelisque_necrotique): 8 bones, 510 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_fissure.bbmodel (first used by necro_fissure_necrotique): 10 bones, 331 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_racines.bbmodel (first used by necro_racines_necrotique): 11 bones, 917 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_crane_geant.bbmodel (first used by necro_crane_geant_necrotique): 14 bones, 636 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_crane_dragon.bbmodel (first used by necro_crane_dragon_necrotique): 13 bones, 784 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_cage_thoracique.bbmodel (first used by necro_cage_thoracique_necrotique): 11 bones, 1098 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_main_squelettique.bbmodel (first used by necro_main_squelettique_necrotique): 11 bones, 546 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_monticule_ossements.bbmodel (first used by necro_monticule_ossements_necrotique): 10 bones, 680 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_colonne_vertebrale.bbmodel (first used by necro_colonne_vertebrale_necrotique): 9 bones, 717 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_arbre_mort.bbmodel (first used by necro_arbre_mort_necrotique): 12 bones, 2022 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_champignons.bbmodel (first used by necro_champignons_necrotique): 8 bones, 492 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_plante.bbmodel (first used by necro_plante_necrotique): 8 bones, 625 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_oeufs.bbmodel (first used by necro_oeufs_necrotique): 8 bones, 533 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_statue.bbmodel (first used by necro_statue_necrotique): 8 bones, 950 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_sarcophage.bbmodel (first used by necro_sarcophage_necrotique): 11 bones, 764 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_puits.bbmodel (first used by necro_puits_necrotique): 9 bones, 921 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_arche.bbmodel (first used by necro_arche_necrotique): 7 bones, 1460 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_charrette_brisee.bbmodel (first used by necro_charrette_brisee_necrotique): 11 bones, 1012 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_camp_abandonne.bbmodel (first used by necro_camp_abandonne_necrotique): 17 bones, 483 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_statue_gardien.bbmodel (first used by necro_statue_gardien_necrotique): 8 bones, 612 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_autel_sacrificiel.bbmodel (first used by necro_autel_sacrificiel_necrotique): 14 bones, 695 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_ensemble_tombes.bbmodel (first used by necro_ensemble_tombes_necrotique): 12 bones, 846 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_panneau_funeraire.bbmodel (first used by necro_panneau_funeraire_necrotique): 7 bones, 464 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_caisses_eventrees.bbmodel (first used by necro_caisses_eventrees_necrotique): 10 bones, 886 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_petit_mausolee.bbmodel (first used by necro_petit_mausolee_necrotique): 9 bones, 627 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_stele_necromancienne.bbmodel (first used by necro_stele_necromancienne_necrotique): 13 bones, 756 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_groupement_tombes.bbmodel (first used by necro_groupement_tombes_necrotique): 12 bones, 857 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_groupement_bougies.bbmodel (first used by necro_groupement_bougies_necrotique): 17 bones, 736 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_potence.bbmodel (first used by necro_potence_necrotique): 9 bones, 594 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_sarcophage_entrouvert.bbmodel (first used by necro_sarcophage_entrouvert_necrotique): 7 bones, 554 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_table_necromantique.bbmodel (first used by necro_table_necromantique_necrotique): 12 bones, 553 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_trone_ruine.bbmodel (first used by necro_trone_ruine_necrotique): 5 bones, 481 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_cercle_rituel.bbmodel (first used by necro_cercle_rituel_necrotique): 10 bones, 488 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_tombe_effondree.bbmodel (first used by necro_tombe_effondree_necrotique): 9 bones, 688 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_ensemble_steles.bbmodel (first used by necro_ensemble_steles_necrotique): 17 bones, 960 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_tombes_niche.bbmodel (first used by necro_tombes_niche_necrotique): 13 bones, 1110 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/necro_tombe_monumentale.bbmodel (first used by necro_tombe_monumentale_necrotique): 14 bones, 877 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_charrette_renversee.bbmodel (first used by jungle_charrette_renversee): 9 bones, 560 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_camp_abandonne.bbmodel (first used by jungle_camp_abandonne): 10 bones, 600 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_statue_moussue.bbmodel (first used by jungle_statue_moussue): 6 bones, 764 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_totem_casse.bbmodel (first used by jungle_totem_casse): 6 bones, 340 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_pont_corde.bbmodel (first used by jungle_pont_corde): 8 bones, 1396 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_piege_pointes.bbmodel (first used by jungle_piege_pointes): 4 bones, 482 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_cage_prisonnier.bbmodel (first used by jungle_cage_prisonnier): 9 bones, 402 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_caisses_exploration.bbmodel (first used by jungle_caisses_exploration): 4 bones, 592 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_arche_ruinee.bbmodel (first used by jungle_arche_ruinee): 10 bones, 602 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_colonne_brisee.bbmodel (first used by jungle_colonne_brisee): 8 bones, 421 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_autel_sacrificiel.bbmodel (first used by jungle_autel_sacrificiel): 8 bones, 855 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_disque_ancien.bbmodel (first used by jungle_disque_ancien): 7 bones, 1035 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_bannieres_rituelles.bbmodel (first used by jungle_bannieres_rituelles): 5 bones, 306 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_lanternes_suspendues.bbmodel (first used by jungle_lanternes_suspendues): 16 bones, 348 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_paniers_tresses.bbmodel (first used by jungle_paniers_tresses): 8 bones, 1145 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_plateforme_observation.bbmodel (first used by jungle_plateforme_observation): 11 bones, 510 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_statue_serpent.bbmodel (first used by jungle_statue_serpent): 6 bones, 913 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_arche_naturelle.bbmodel (first used by jungle_arche_naturelle): 8 bones, 1126 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_epave_tente.bbmodel (first used by jungle_epave_tente): 7 bones, 278 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/jungle_bassin_ancien.bbmodel (first used by jungle_bassin_ancien): 3 bones, 549 faces
+[20:46:19] [Render thread/INFO]: Loaded model models/entity/bataille_charrette_detruite.bbmodel (first used by bataille_charrette_detruite_rouge): 22 bones, 1044 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_charrette_renversee.bbmodel (first used by bataille_charrette_renversee): 14 bones, 971 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_camp_abandonne.bbmodel (first used by bataille_camp_abandonne_rouge): 13 bones, 829 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_dechiree.bbmodel (first used by bataille_tente_dechiree_rouge): 12 bones, 874 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_camp_soins.bbmodel (first used by bataille_camp_soins_rouge): 12 bones, 865 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_piquets_brises.bbmodel (first used by bataille_piquets_brises_rouge): 7 bones, 497 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tour_guet.bbmodel (first used by bataille_tour_guet): 2 bones, 736 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_ruine_batiment.bbmodel (first used by bataille_ruine_batiment): 5 bones, 688 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_entree_ruine.bbmodel (first used by bataille_entree_ruine_rouge): 3 bones, 802 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_mur_effondre.bbmodel (first used by bataille_mur_effondre): 2 bones, 549 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_stock_ravitaillement.bbmodel (first used by bataille_stock_ravitaillement_rouge): 3 bones, 513 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_feu_camp.bbmodel (first used by bataille_feu_camp): 14 bones, 805 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_poste_commandement.bbmodel (first used by bataille_poste_commandement_rouge): 7 bones, 777 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_obstacle_anticavalerie.bbmodel (first used by bataille_obstacle_anticavalerie): 2 bones, 279 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_ratelier_armes.bbmodel (first used by bataille_ratelier_armes_rouge): 3 bones, 470 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_banniere_bataille.bbmodel (first used by bataille_banniere_bataille_rouge): 3 bones, 252 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tombe_soldat.bbmodel (first used by bataille_tombe_soldat): 2 bones, 502 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_fosse_commune.bbmodel (first used by bataille_fosse_commune): 2 bones, 641 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_epave_feu.bbmodel (first used by bataille_epave_feu): 28 bones, 1692 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_engin_siege.bbmodel (first used by bataille_engin_siege): 14 bones, 1160 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_roue_cassee.bbmodel (first used by bataille_roue_cassee): 3 bones, 204 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_incline.bbmodel (first used by bataille_pieu_incline): 2 bones, 58 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_brise.bbmodel (first used by bataille_pieu_brise): 2 bones, 109 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_poutre_carbonisee.bbmodel (first used by bataille_poutre_carbonisee): 3 bones, 116 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tas_gravats.bbmodel (first used by bataille_tas_gravats): 2 bones, 145 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_toile_dechiree.bbmodel (first used by bataille_toile_dechiree_rouge): 3 bones, 115 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_bouclier.bbmodel (first used by bataille_bouclier_rouge): 2 bones, 111 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_epee_plantee.bbmodel (first used by bataille_epee_plantee): 2 bones, 111 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_casque.bbmodel (first used by bataille_casque): 2 bones, 77 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_caisses_detruites.bbmodel (first used by bataille_caisses_detruites): 6 bones, 420 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet.bbmodel (first used by bataille_trebuchet_rouge): 20 bones, 2021 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet_endommage.bbmodel (first used by bataille_trebuchet_endommage): 6 bones, 975 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet_construction.bbmodel (first used by bataille_trebuchet_construction): 4 bones, 635 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_baliste.bbmodel (first used by bataille_baliste): 23 bones, 1529 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tour_roulante.bbmodel (first used by bataille_tour_roulante_rouge): 11 bones, 1873 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tour_mobile.bbmodel (first used by bataille_tour_mobile_rouge): 17 bones, 2148 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_belier.bbmodel (first used by bataille_belier_rouge): 13 bones, 1082 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_grand_camp.bbmodel (first used by bataille_grand_camp_rouge): 19 bones, 1364 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier.bbmodel (first used by bataille_tente_officier_rouge): 11 bones, 1089 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal.bbmodel (first used by bataille_tente_arsenal_rouge): 7 bones, 968 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_forge_campagne.bbmodel (first used by bataille_forge_campagne_rouge): 19 bones, 1111 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_atelier_reparation.bbmodel (first used by bataille_atelier_reparation_rouge): 16 bones, 842 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_stock_projectiles.bbmodel (first used by bataille_stock_projectiles_rouge): 16 bones, 966 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_obstacles_siege.bbmodel (first used by bataille_obstacles_siege): 2 bones, 258 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_palissade_camp.bbmodel (first used by bataille_palissade_camp_rouge): 4 bones, 604 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_echafaudage_ruine.bbmodel (first used by bataille_echafaudage_ruine): 2 bones, 1144 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_mur_siege.bbmodel (first used by bataille_mur_siege_rouge): 3 bones, 974 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_porte_forteresse.bbmodel (first used by bataille_porte_forteresse_rouge): 4 bones, 1264 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_drapeau_victoire.bbmodel (first used by bataille_drapeau_victoire_rouge): 6 bones, 317 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_campement_avance.bbmodel (first used by bataille_campement_avance_rouge): 16 bones, 976 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_roue_engin.bbmodel (first used by bataille_roue_engin): 5 bones, 222 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_grand_boulet.bbmodel (first used by bataille_grand_boulet): 3 bones, 126 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tas_boulets.bbmodel (first used by bataille_tas_boulets): 11 bones, 261 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_fleche_baliste.bbmodel (first used by bataille_fleche_baliste): 2 bones, 140 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_poutre_renforcee.bbmodel (first used by bataille_poutre_renforcee): 2 bones, 115 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_bobine_corde.bbmodel (first used by bataille_bobine_corde): 2 bones, 120 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_contrepoids.bbmodel (first used by bataille_contrepoids): 2 bones, 272 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_echelle_militaire.bbmodel (first used by bataille_echelle_militaire): 2 bones, 203 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_panneau_palissade.bbmodel (first used by bataille_panneau_palissade): 2 bones, 172 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_defense.bbmodel (first used by bataille_pieu_defense): 2 bones, 65 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_baliste_endommagee.bbmodel (first used by bataille_baliste_endommagee): 10 bones, 1344 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_baliste_construction.bbmodel (first used by bataille_baliste_construction): 7 bones, 1600 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_munition_boulet.bbmodel (first used by bataille_munition_boulet): 3 bones, 76 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_munition_fleche.bbmodel (first used by bataille_munition_fleche): 2 bones, 66 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_intacte.bbmodel (first used by bataille_tente_commandement_intacte_rouge): 27 bones, 2772 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_endommagee.bbmodel (first used by bataille_tente_commandement_endommagee_rouge): 19 bones, 2227 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_detruite.bbmodel (first used by bataille_tente_commandement_detruite_rouge): 2 bones, 811 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_intacte.bbmodel (first used by bataille_tente_medicale_intacte_rouge): 19 bones, 2507 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_endommagee.bbmodel (first used by bataille_tente_medicale_endommagee_rouge): 15 bones, 2411 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_detruite.bbmodel (first used by bataille_tente_medicale_detruite_rouge): 5 bones, 971 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_intacte.bbmodel (first used by bataille_tente_ravitaillement_intacte_rouge): 40 bones, 2897 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_endommagee.bbmodel (first used by bataille_tente_ravitaillement_endommagee_rouge): 34 bones, 2509 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_detruite.bbmodel (first used by bataille_tente_ravitaillement_detruite_rouge): 15 bones, 707 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_intacte.bbmodel (first used by bataille_tente_forge_intacte_rouge): 31 bones, 3691 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_endommagee.bbmodel (first used by bataille_tente_forge_endommagee_rouge): 23 bones, 3308 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_detruite.bbmodel (first used by bataille_tente_forge_detruite_rouge): 2 bones, 1378 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_intacte.bbmodel (first used by bataille_tente_soldats_intacte_rouge): 18 bones, 2425 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_endommagee.bbmodel (first used by bataille_tente_soldats_endommagee_rouge): 13 bones, 2035 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_detruite.bbmodel (first used by bataille_tente_soldats_detruite_rouge): 5 bones, 829 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_intacte.bbmodel (first used by bataille_tente_arsenal_intacte_rouge): 14 bones, 1967 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_endommagee.bbmodel (first used by bataille_tente_arsenal_endommagee_rouge): 12 bones, 1824 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_detruite.bbmodel (first used by bataille_tente_arsenal_detruite_rouge): 7 bones, 654 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_intacte.bbmodel (first used by bataille_tente_cuisine_intacte_rouge): 29 bones, 2516 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_endommagee.bbmodel (first used by bataille_tente_cuisine_endommagee_rouge): 22 bones, 1979 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_detruite.bbmodel (first used by bataille_tente_cuisine_detruite_rouge): 2 bones, 746 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_intacte.bbmodel (first used by bataille_tente_officier_intacte_rouge): 20 bones, 1871 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_endommagee.bbmodel (first used by bataille_tente_officier_endommagee_rouge): 15 bones, 1601 faces
+[20:46:20] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_detruite.bbmodel (first used by bataille_tente_officier_detruite_rouge): 2 bones, 558 faces
+[20:46:20] [Render thread/INFO]: Prop models: 223 files read for 765 props
+[20:46:20] [IO-Worker-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[20:46:20] [IO-Worker-1/ERROR]: Couldn't connect to realms
+net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
+	at knot//net.minecraft.class_4341.method_21027(class_4341.java:307)
+	at knot//net.minecraft.class_8647.method_52627(class_8647.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[20:46:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] lithium installed: false
+[20:46:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] only the scenario 'caravanes' is played
+[20:46:23] [Render thread/INFO]: Loaded 2170 recipes
+[20:46:23] [Render thread/ERROR]: Failed to load function farmhouse_decorations:cleanup_legacy_seats
+java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:315)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:320)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1770)
+	at knot//net.minecraft.class_4014.method_67576(class_4014.java:51)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Caused by: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at knot//net.minecraft.class_2158.method_9195(class_2158.java:80)
+	at knot//net.minecraft.class_5349.method_29451(class_5349.java:85)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	... 7 more
+[20:46:23] [Render thread/ERROR]: Couldn't load tag minecraft:load as it is missing following references: farmhouse_decorations:cleanup_legacy_seats (from farmhouse_decorations)
+[20:46:23] [Render thread/INFO]: Loaded 2115 advancements
+[20:46:23] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@123b94d5
+[20:46:23] [Render thread/INFO]: Applied 81 biome modifications to 44 of 65 new biomes in 5.473 ms
+[20:46:23] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[20:46:23] [Server thread/INFO]: Generating keypair
+[20:46:24] [Server thread/INFO]: Selecting global world spawn...
+[20:46:24] [Server thread/INFO]: Loading 0 persistent chunks...
+[20:46:24] [Server thread/INFO]: Preparing spawn area: 16%
+[20:46:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:24] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Server thread/INFO]: Loading 47 chunks for player spawn...
+[20:46:25] [Server thread/INFO]: Preparing spawn area: 16%
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Server thread/INFO]: Preparing spawn area: 16%
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Server thread/INFO]: Time elapsed: 1407 ms
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Server thread/INFO]: Player580[local:E:e50b4fad] logged in with entity id 1 at (-9.5, -60.0, 9.5)
+[20:46:25] [Server thread/INFO]: Player580 joined the game
+[20:46:25] [Server thread/INFO]: Changing view distance to 5, from 10
+[20:46:25] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[20:46:25] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@40823e4c
+[20:46:25] [Render thread/INFO]: Loaded 2 advancements
+[20:46:25] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:26] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:27] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:27] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@40823e4c
+[20:46:27] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[20:46:27] [Server thread/INFO]: Incorrect argument for command
+[20:46:27] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[20:46:27] [Server thread/INFO]: Incorrect argument for command
+[20:46:27] [Server thread/INFO]: gamerule doWeatherCycle false<--[HERE]
+[20:46:27] [Server thread/INFO]: Incorrect argument for command
+[20:46:27] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
+[20:46:27] [Server thread/INFO]: Set the time to 6000
+[20:46:27] [Server thread/INFO]: Set the weather to clear
+[20:46:27] [Server thread/INFO]: Player580 is not riding any vehicle
+[20:46:27] [Server thread/INFO]: Set Player580's game mode to Creative Mode
+[20:46:27] [Server thread/INFO]: Set the time to 6000
+[20:46:27] [Server thread/INFO]: Target has no effects to remove
+[20:46:27] [Server thread/INFO]: No items were found on player Player580
+[20:46:27] [Server thread/INFO]: Marked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] to be force loaded
+[20:46:27] [Server thread/INFO]: Teleported Player580 to 21000.000000, -49.000000, -24.000000
+[20:46:27] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[20:46:27] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:46:28] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[20:46:28] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[20:46:28] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:46:28] [Server thread/INFO]: No blocks were filled
+[20:46:28] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:46:28] [Server thread/INFO]: No blocks were filled
+[20:46:28] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:46:28] [Server thread/INFO]: No blocks were filled
+[20:46:28] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:46:28] [Server thread/INFO]: No blocks were filled
+[20:46:28] [Server thread/INFO]: Successfully filled 2020 block(s)
+[20:46:28] [Server thread/INFO]: No blocks were filled
+[20:46:29] [Server thread/INFO]: No entity was found
+[20:46:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes: client models: Caravans: 10 of 10 models, 10 armours, horse: secours (medievalships:models/entity/caravane_cheval.bbmodel) | Caravans: external horse autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json absent (horse mod not installed): the mod's own horse is drawn
+[20:46:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a body model (or its provisional one) for each of the 10 (10, 0 provisional)
+[20:46:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a horse is ready to draw (secours (medievalships:models/entity/caravane_cheval.bbmodel))
+[20:46:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the client's effects are hooked (client entrypoint ran)
+[20:46:29] [Server thread/INFO]: Teleported Player580 to 21000.000000, -59.000000, -24.000000
+[20:46:29] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2006ms or 40 ticks behind
+[20:46:29] [Server thread/INFO]: 10 caravane(s) de test invoquée(s). « /caravane renvoyer » les renvoie toutes.
+[20:46:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: /caravane test succeeds (1 )
+[20:46:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: 10 caravans of 10 types exist (10, 10 types)
+[20:46:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: every one stands on the ground (worst 0.00)
+[20:46:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: they belong to the player and are never saved
+[20:46:31] [Server thread/INFO]: 10 caravane(s) :
+[20:46:31] [Server thread/INFO]: - Caravane royale de Player580 : minecraft:overworld 21020 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane du guerrier de Player580 : minecraft:overworld 21016 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane du druide de Player580 : minecraft:overworld 21011 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane arcanique de Player580 : minecraft:overworld 21007 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane de l'ingénieur de Player580 : minecraft:overworld 21002 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane industrielle de Player580 : minecraft:overworld 20998 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane des ruines de Player580 : minecraft:overworld 20993 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane du corsaire de Player580 : minecraft:overworld 20989 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane de l'archimage de Player580 : minecraft:overworld 20984 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Server thread/INFO]: - Caravane du chasseur de dragons de Player580 : minecraft:overworld 20980 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:46:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: /caravane liste counts them (10)
+[20:46:31] [Server thread/INFO]: Teleported Player580 to 21000.000000, -50.000000, -34.000000
+[20:46:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the client has the 10 (10)
+[20:46:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the renderer draws them (10 drawn)
+[20:46:33] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[20:46:33] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[20:46:33] [Server thread/INFO]: Teleported Player580 to 21000.000000, -59.000000, -24.000000
+[20:46:33] [Server thread/INFO]: Caravane de Player580 renvoyée.
+[20:46:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: /caravane renvoyer removes the 10 (server 0, client 0)
+[20:46:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: nothing dropped (0 items)
+[20:46:34] [Server thread/INFO]: Set Player580's game mode to Survival Mode
+[20:46:34] [Server thread/INFO]: Applied effect Resistance to Player580
+[20:46:34] [Server thread/INFO]: Applied effect Saturation to Player580
+[20:46:34] [Server thread/INFO]: Player580 has made the advancement [Carpet Everything]
+[20:46:34] [Server thread/INFO]: Replaced a slot on Player580 with [Royal Caravan]
+[20:46:34] [Server thread/INFO]: Objet d'invocation « Caravane royale » donné à Player580.
+[20:46:34] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[20:46:34] [Render thread/INFO]: [System] [CHAT] Player580 has made the advancement [Carpet Everything]
+[20:46:34] [Render thread/INFO]: Loaded 18 advancements
+[20:46:35] [Server thread/INFO]: Teleported Player580 to 21000.000000, -59.000000, -24.000000
+[20:46:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: /caravane donner gives the summoning item (1 )
+[20:46:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a right click with the item summons the royal caravan in front (true, distance 4.43)
+[20:46:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the summoning item is not spent
+[20:46:37] [Server thread/INFO]: Teleported Player580 to 21003.550000, -59.000000, -19.525000
+[20:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a right click on the caravan seats its owner on the driver's bench (seat 0)
+[20:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the client sees him driving (true, true)
+[20:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a passenger takes a seat inside (true, seat 1)
+[20:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the passenger sits where the descriptor puts the seat (off by 0.00)
+[20:46:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: Shift steps the driver down, standing free beside it (true)
+[20:46:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the passenger stays aboard (seat 1)
+[20:46:39] [Server thread/INFO]: Teleported Player580 to 21003.550000, -59.000000, -19.525000
+[20:46:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: clicked again, back on the bench (seat 0)
+[20:46:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: at a standstill when boarded (step 0)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a tap on Forward goes up to the slow step (step 1, UP)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the client sees the change of step (step 1, changes seen 0 -> 1)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a second tap goes up to the medium step (step 2)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes: sounds heard: medievalships:vehicle.driver.click medievalships:vehicle.driver.rein_snap medievalships:vehicle.driver.rein_snap medievalships:vehicle.caravan.horse_neigh (missing events 0)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the driver's words in a bubble over his head (medievalships.caravane.cocher.vers2.1)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the horse reacts to the change of step (SpeedUp)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the driver's click and reins heard at each change (2 changes heard)
+[20:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the step's horseshoes on the driver's HUD (2)
+[20:46:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: forward at the driver's taps (11.66 blocks ahead, 0.00 aside)
+[20:46:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: it stays on the flat ground (y -59.00)
+[20:46:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: keeps the medium step without the key held (0.17 b/t)
+[20:46:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: driver and passenger aboard under way
+[20:46:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: each hoof's landing plays its step (28 steps)
+[20:46:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the client follows the server's caravan (0.68 blocks apart)
+[20:46:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the left key turns it left (-59.11 degrees)
+[20:46:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the hitch's angle stays within 35 degrees (33.41)
+[20:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a tap on Back goes down a step (step 1, DOWN)
+[20:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a second tap stops it (step 0, 0.00 b/t)
+[20:46:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: Back held at a standstill backs it up (step -1, -0.05 b/t)
+[20:46:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: Back released, it stops backing up (step 0)
+[20:46:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: mode "maintenir": Forward held drives, Back held brakes (0.18 b/t at step 2, then 0.00)
+[20:46:57] [Server thread/INFO]: Caravane de Player580 renvoyée.
+[20:46:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: /caravane renvoyer for oneself (1 )
+[20:46:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: dismissed, the driver and the passenger stand free beside it (true, true)
+[20:46:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: horse and caravan gone together, nothing dropped (server 0, client 0, items 0)
+[20:46:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: CaravanApi.DISMISSED heard it ([renvoi])
+[20:46:58] [Server thread/INFO]: Villager class_1646['Villager'/25, l='ServerLevel[New World]', x=21008.76, y=-59.00, z=-2.11] died, message: 'Villager was killed'
+[20:46:58] [Server thread/INFO]: Killed Villager
+[20:46:58] [Server thread/INFO]: Successfully filled 549 block(s)
+[20:46:58] [Server thread/INFO]: Successfully filled 522 block(s)
+[20:46:58] [Server thread/INFO]: Successfully filled 495 block(s)
+[20:46:58] [Server thread/INFO]: Successfully filled 468 block(s)
+[20:46:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: CaravanApi.summon at a place and CaravanApi.board (true, true)
+[20:46:58] [Render thread/INFO]: Villager class_1646['Villager'/25, l='ClientLevel', x=21008.76, y=-59.00, z=-2.11] died, message: 'Villager died'
+[20:46:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes: straight to the gallop: reaction REAR, the horse played Rear (reactions seen before: 12)
+[20:46:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: three taps up to the fast step (step 3, REAR)
+[20:47:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: up the hill path onto the top (y -55.00, z 33.24)
+[20:47:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: climbing without a jump (largest rise 0.50 per tick)
+[20:47:12] [Server thread/INFO]: Successfully filled 60 block(s)
+[20:47:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: summoned in front of the wall and boarded
+[20:47:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a new summoning dismisses the previous one (true, 1 active, [remplacee])
+[20:47:12] [Render thread/WARN]: Received passengers for unknown entity
+[20:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: driven into the wall it stops against it (z -0.06 -> -0.06)
+[20:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the horse's head stays out of the wall (front at z 6.04, wall at 6)
+[20:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the wall is intact (no block broken)
+[20:47:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: Shift + right click with the item dismisses it (0 left)
+[20:47:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: invulnerable to blows (true, true)
+[20:47:22] [Server thread/INFO]: Killed Dragon Hunter's Caravan
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: /kill removes it, nothing dropped (0, 0 items, [kill])
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the owner's disconnection dismisses his caravan (true, true, [deconnexion])
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: its passenger is put down, nothing left (true, 0)
+[20:47:23] [Server thread/INFO]: Villager class_1646['Villager'/34, l='ServerLevel[New World]', x=20998.19, y=-59.00, z=29.70] died, message: 'Villager was killed'
+[20:47:23] [Server thread/INFO]: Killed Villager
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: CaravanApi.authorize / revoke keep the owner's list (true, true, true, true)
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes: minecraft:chain in this game's registry: false (followed to minecraft:iron_chain: true)
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: every vanilla piece of the documentation exists by its 1.21.11 id (missing [])
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the former id minecraft:chain still finds the chain
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the gametest's attachments are read (5, [])
+[20:47:23] [Server thread/INFO]: Set Player580's game mode to Creative Mode
+[20:47:23] [Server thread/INFO]: Set the time to 18000
+[20:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: a royal caravan for the attachments
+[20:47:23] [Server thread/INFO]: Teleported Player580 to 21005.000000, -59.000000, 47.000000
+[20:47:23] [Render thread/INFO]: Villager class_1646['Villager'/34, l='ClientLevel', x=20998.19, y=-59.00, z=29.70] died, message: 'Villager died'
+[20:47:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:47:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: attachments as this game has them: 3 themselves, 1 by their fallback, 1 not at all (Farmer's Delight present)
+[20:47:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes: the attachments and their lights' halos are drawn (520 pieces, 260 halos)
+[20:47:25] [Server thread/INFO]: Set the time to 6000
+[20:47:25] [Server thread/INFO]: Player580 is not riding any vehicle
+[20:47:25] [Server thread/INFO]: Removed 2 item(s) from player Player580
+[20:47:25] [Server thread/INFO]: Removed every effect from Player580
+[20:47:25] [Server thread/INFO]: No entity was found
+[20:47:25] [Server thread/INFO]: Unmarked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] for force loading
+[20:47:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes: done
+[20:47:25] [Server thread/INFO]: Player580 lost connection: Disconnected
+[20:47:25] [Server thread/INFO]: Player580 left the game
+[20:47:25] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[20:47:25] [Server thread/INFO]: Stopping server
+[20:47:25] [Server thread/INFO]: Saving players
+[20:47:25] [Server thread/INFO]: Saving worlds
+[20:47:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[20:47:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[20:47:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[20:47:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[20:47:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:47:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:47:26] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[20:47:27] [Render thread/INFO]: Loaded 2170 recipes
+[20:47:27] [Render thread/ERROR]: Failed to load function farmhouse_decorations:cleanup_legacy_seats
+java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:315)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:320)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1770)
+	at knot//net.minecraft.class_4014.method_67576(class_4014.java:51)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Caused by: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at knot//net.minecraft.class_2158.method_9195(class_2158.java:80)
+	at knot//net.minecraft.class_5349.method_29451(class_5349.java:85)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	... 7 more
+[20:47:27] [Render thread/ERROR]: Couldn't load tag minecraft:load as it is missing following references: farmhouse_decorations:cleanup_legacy_seats (from farmhouse_decorations)
+[20:47:27] [Render thread/INFO]: Loaded 2115 advancements
+[20:47:27] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@34fff323
+[20:47:27] [Render thread/INFO]: Applied 81 biome modifications to 44 of 65 new biomes in 1.464 ms
+[20:47:27] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[20:47:27] [Server thread/INFO]: Generating keypair
+[20:47:27] [Server thread/INFO]: Loading 0 persistent chunks...
+[20:47:27] [Server thread/INFO]: Preparing spawn area: 16%
+[20:47:27] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:27] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:27] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:27] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:27] [Server thread/INFO]: Loading 49 chunks for player spawn...
+[20:47:27] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Server thread/INFO]: Preparing spawn area: 16%
+[20:47:28] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Server thread/INFO]: Time elapsed: 606 ms
+[20:47:28] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Server thread/INFO]: Player580[local:E:ca27d5bf] logged in with entity id 39 at (21005.0, -59.0, 47.0)
+[20:47:28] [Server thread/INFO]: Player580 joined the game
+[20:47:28] [Server thread/INFO]: Changing view distance to 5, from 10
+[20:47:28] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[20:47:28] [Render thread/INFO]: Loaded 18 advancements
+[20:47:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@18100dc
+[20:47:28] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[20:47:28] [Server thread/INFO]: Player580 lost connection: Disconnected
+[20:47:28] [Server thread/INFO]: Player580 left the game
+[20:47:28] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[20:47:28] [Server thread/INFO]: Stopping server
+[20:47:28] [Server thread/INFO]: Saving players
+[20:47:28] [Server thread/INFO]: Saving worlds
+[20:47:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[20:47:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[20:47:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[20:47:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[20:47:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:47:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:47:28] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[20:47:29] [Render thread/INFO]: Loaded 2170 recipes
+[20:47:29] [Render thread/ERROR]: Failed to load function farmhouse_decorations:cleanup_legacy_seats
+java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:315)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:320)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1770)
+	at knot//net.minecraft.class_4014.method_67576(class_4014.java:51)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Caused by: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at knot//net.minecraft.class_2158.method_9195(class_2158.java:80)
+	at knot//net.minecraft.class_5349.method_29451(class_5349.java:85)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	... 7 more
+[20:47:29] [Render thread/ERROR]: Couldn't load tag minecraft:load as it is missing following references: farmhouse_decorations:cleanup_legacy_seats (from farmhouse_decorations)
+[20:47:29] [Render thread/INFO]: Loaded 2115 advancements
+[20:47:29] [Thread-13/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[20:47:29] [Thread-13/INFO]: Loaded 2170 recipes
+[20:47:29] [Thread-13/ERROR]: Failed to load function farmhouse_decorations:cleanup_legacy_seats
+java.util.concurrent.CompletionException: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at java.base/java.util.concurrent.CompletableFuture.encodeThrowable(CompletableFuture.java:315)
+	at java.base/java.util.concurrent.CompletableFuture.completeThrowable(CompletableFuture.java:320)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1770)
+	at knot//net.minecraft.class_4014.method_67576(class_4014.java:51)
+	at java.base/java.util.concurrent.ForkJoinTask$RunnableExecuteAction.exec(ForkJoinTask.java:1423)
+	at java.base/java.util.concurrent.ForkJoinTask.doExec(ForkJoinTask.java:387)
+	at java.base/java.util.concurrent.ForkJoinPool$WorkQueue.topLevelExec(ForkJoinPool.java:1312)
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Caused by: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at knot//net.minecraft.class_2158.method_9195(class_2158.java:80)
+	at knot//net.minecraft.class_5349.method_29451(class_5349.java:85)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	... 7 more
+[20:47:29] [Thread-13/ERROR]: Couldn't load tag minecraft:load as it is missing following references: farmhouse_decorations:cleanup_legacy_seats (from farmhouse_decorations)
+[20:47:29] [Thread-13/INFO]: Loaded 2115 advancements
+[20:47:29] [Thread-13/INFO]: Applied 81 biome modifications to 44 of 65 new biomes in 1.764 ms
+[20:47:29] [Server thread/INFO]: Starting minecraft server version 1.21.11
+[20:47:29] [Server thread/INFO]: Loading properties
+[20:47:29] [Server thread/INFO]: Default game type: SURVIVAL
+[20:47:29] [Server thread/INFO]: Generating keypair
+[20:47:29] [Server thread/INFO]: Starting Minecraft server on *:25565
+[20:47:29] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:47:29] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[20:47:29] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:47:29] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:47:29] [Server thread/INFO]: Preparing level "world"
+[20:47:29] [Server thread/INFO]: Selecting global world spawn...
+[20:47:29] [Server thread/INFO]: Loading 0 persistent chunks...
+[20:47:29] [Server thread/INFO]: Preparing spawn area: 100%
+[20:47:29] [Server thread/INFO]: Time elapsed: 54 ms
+[20:47:29] [Server thread/INFO]: Done (0.056s)! For help, type "help"
+[20:47:30] [Render thread/ERROR]: ########## GL ERROR ##########
+[20:47:30] [Render thread/ERROR]: @ Render
+[20:47:30] [Render thread/ERROR]: 65547: X11: Standard cursor shape unavailable
+[20:47:30] [Render thread/INFO]: Connecting to localhost, 25565
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Download-3/ERROR]: Failed to retrieve profile key pair
+com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:103)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:64)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:61)
+	at knot//net.minecraft.class_7434.method_43605(class_7434.java:128)
+	at knot//net.minecraft.class_7434.method_44291(class_7434.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:30] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@6dc26acd
+[20:47:31] [Server thread/INFO]: Player580[/127.0.0.1:34400] logged in with entity id 41 at (-5.5, -60.0, 0.5)
+[20:47:31] [Server thread/INFO]: Player580 joined the game
+[20:47:31] [Render thread/INFO]: Loaded 2 advancements
+[20:47:31] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3eed0e2d
+[20:47:31] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3eed0e2d
+[20:47:31] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3eed0e2d
+[20:47:31] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3eed0e2d
+[20:47:31] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[20:47:31] [Server thread/INFO]: Incorrect argument for command
+[20:47:31] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[20:47:31] [Server thread/INFO]: Incorrect argument for command
+[20:47:31] [Server thread/INFO]: gamerule doWeatherCycle false<--[HERE]
+[20:47:31] [Server thread/INFO]: Incorrect argument for command
+[20:47:31] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
+[20:47:31] [Server thread/INFO]: Set the time to 6000
+[20:47:31] [Server thread/INFO]: Set the weather to clear
+[20:47:31] [Server thread/INFO]: Player580 is not riding any vehicle
+[20:47:31] [Server thread/INFO]: Set Player580's game mode to Creative Mode
+[20:47:31] [Server thread/INFO]: Set the time to 6000
+[20:47:31] [Server thread/INFO]: Target has no effects to remove
+[20:47:31] [Server thread/INFO]: No items were found on player Player580
+[20:47:31] [Server thread/INFO]: Marked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] to be force loaded
+[20:47:31] [Server thread/INFO]: Teleported Player580 to 21000.000000, -49.000000, -24.000000
+[20:47:31] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:47:32] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:47:32] [Server thread/INFO]: No blocks were filled
+[20:47:32] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:47:32] [Server thread/INFO]: No blocks were filled
+[20:47:32] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:47:33] [Server thread/INFO]: No blocks were filled
+[20:47:33] [Server thread/INFO]: Successfully filled 11716 block(s)
+[20:47:33] [Server thread/INFO]: No blocks were filled
+[20:47:33] [Server thread/INFO]: Successfully filled 2020 block(s)
+[20:47:33] [Server thread/INFO]: No blocks were filled
+[20:47:33] [Server thread/INFO]: No entity was found
+[20:47:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: client models: Caravans: 10 of 10 models, 10 armours, horse: secours (medievalships:models/entity/caravane_cheval.bbmodel) | Caravans: external horse autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json absent (horse mod not installed): the mod's own horse is drawn
+[20:47:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a body model (or its provisional one) for each of the 10 (10, 0 provisional)
+[20:47:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a horse is ready to draw (secours (medievalships:models/entity/caravane_cheval.bbmodel))
+[20:47:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client's effects are hooked (client entrypoint ran)
+[20:47:33] [Server thread/INFO]: Teleported Player580 to 21000.000000, -59.000000, -24.000000
+[20:47:33] [Server thread/INFO]: 10 caravane(s) de test invoquée(s). « /caravane renvoyer » les renvoie toutes.
+[20:47:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane test succeeds (1 )
+[20:47:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: 10 caravans of 10 types exist (10, 10 types)
+[20:47:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: every one stands on the ground (worst 0.00)
+[20:47:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: they belong to the player and are never saved
+[20:47:35] [Server thread/INFO]: 10 caravane(s) :
+[20:47:35] [Server thread/INFO]: - Caravane royale de Player580 : minecraft:overworld 21020 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane du guerrier de Player580 : minecraft:overworld 21016 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane du druide de Player580 : minecraft:overworld 21011 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane arcanique de Player580 : minecraft:overworld 21007 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane de l'ingénieur de Player580 : minecraft:overworld 21002 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane industrielle de Player580 : minecraft:overworld 20998 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane des ruines de Player580 : minecraft:overworld 20993 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane du corsaire de Player580 : minecraft:overworld 20989 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane de l'archimage de Player580 : minecraft:overworld 20984 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Server thread/INFO]: - Caravane du chasseur de dragons de Player580 : minecraft:overworld 20980 -59 -20, 0 passager(s), 0.00 bloc/tick
+[20:47:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane liste counts them (10)
+[20:47:35] [Server thread/INFO]: Teleported Player580 to 21000.000000, -50.000000, -34.000000
+[20:47:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client has the 10 (10)
+[20:47:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the renderer draws them (10 drawn)
+[20:47:36] [Server thread/INFO]: Teleported Player580 to 21000.000000, -59.000000, -24.000000
+[20:47:36] [Server thread/INFO]: Caravane de Player580 renvoyée.
+[20:47:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane renvoyer removes the 10 (server 0, client 0)
+[20:47:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: nothing dropped (0 items)
+[20:47:37] [Server thread/INFO]: Set Player580's game mode to Survival Mode
+[20:47:37] [Server thread/INFO]: Applied effect Resistance to Player580
+[20:47:37] [Server thread/INFO]: Applied effect Saturation to Player580
+[20:47:37] [Server thread/INFO]: Player580 has made the advancement [Carpet Everything]
+[20:47:37] [Server thread/INFO]: Replaced a slot on Player580 with [Royal Caravan]
+[20:47:37] [Server thread/INFO]: Objet d'invocation « Caravane royale » donné à Player580.
+[20:47:37] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[20:47:37] [Render thread/INFO]: [System] [CHAT] Player580 has made the advancement [Carpet Everything]
+[20:47:37] [Render thread/INFO]: Loaded 18 advancements
+[20:47:37] [Server thread/INFO]: Teleported Player580 to 21000.000000, -59.000000, -24.000000
+[20:47:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane donner gives the summoning item (1 )
+[20:47:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a right click with the item summons the royal caravan in front (true, distance 4.43)
+[20:47:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the summoning item is not spent
+[20:47:40] [Server thread/INFO]: Teleported Player580 to 21003.550000, -59.000000, -19.525000
+[20:47:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a right click on the caravan seats its owner on the driver's bench (seat 0)
+[20:47:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client sees him driving (true, true)
+[20:47:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a passenger takes a seat inside (true, seat 1)
+[20:47:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the passenger sits where the descriptor puts the seat (off by 0.00)
+[20:47:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Shift steps the driver down, standing free beside it (true)
+[20:47:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the passenger stays aboard (seat 1)
+[20:47:42] [Server thread/INFO]: Teleported Player580 to 21003.550000, -59.000000, -19.525000
+[20:47:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: clicked again, back on the bench (seat 0)
+[20:47:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: at a standstill when boarded (step 0)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a tap on Forward goes up to the slow step (step 1, UP)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client sees the change of step (step 1, changes seen 0 -> 1)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a second tap goes up to the medium step (step 2)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: sounds heard: @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot medievalships:vehicle.driver.whoa @sabot medievalships:vehicle.driver.whoa medievalships:vehicle.driver.whoa medievalships:vehicle.caravan.horse_snort medievalships:vehicle.caravan.horse_snort medievalships:vehicle.caravan.horse_snort medievalships:vehicle.driver.click medievalships:vehicle.driver.rein_snap medievalships:vehicle.driver.rein_snap (missing events 0)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the driver's words in a bubble over his head (medievalships.caravane.cocher.vers2.2)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the horse reacts to the change of step (SpeedUp)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the driver's click and reins heard at each change (26 changes heard)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the step's horseshoes on the driver's HUD (2)
+[20:47:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: forward at the driver's taps (11.66 blocks ahead, 0.00 aside)
+[20:47:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: it stays on the flat ground (y -59.00)
+[20:47:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: keeps the medium step without the key held (0.17 b/t)
+[20:47:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: driver and passenger aboard under way
+[20:47:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: each hoof's landing plays its step (28 steps)
+[20:47:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client follows the server's caravan (0.68 blocks apart)
+[20:47:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the left key turns it left (-59.11 degrees)
+[20:47:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the hitch's angle stays within 35 degrees (33.41)
+[20:47:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a tap on Back goes down a step (step 1, DOWN)
+[20:47:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a second tap stops it (step 0, 0.00 b/t)
+[20:47:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Back held at a standstill backs it up (step -1, -0.05 b/t)
+[20:47:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Back released, it stops backing up (step 0)
+[20:47:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: mode "maintenir": Forward held drives, Back held brakes (0.18 b/t at step 2, then 0.00)
+[20:48:00] [Server thread/INFO]: Caravane de Player580 renvoyée.
+[20:48:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane renvoyer for oneself (1 )
+[20:48:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: dismissed, the driver and the passenger stand free beside it (true, true)
+[20:48:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: horse and caravan gone together, nothing dropped (server 0, client 0, items 0)
+[20:48:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: CaravanApi.DISMISSED heard it ([renvoi])
+[20:48:01] [Server thread/INFO]: Villager class_1646['Villager'/65, l='ServerLevel[New World]', x=21008.76, y=-59.00, z=-2.11] died, message: 'Villager was killed'
+[20:48:01] [Server thread/INFO]: Killed Villager
+[20:48:01] [Server thread/INFO]: Successfully filled 549 block(s)
+[20:48:01] [Server thread/INFO]: Successfully filled 522 block(s)
+[20:48:01] [Server thread/INFO]: Successfully filled 495 block(s)
+[20:48:01] [Server thread/INFO]: Successfully filled 468 block(s)
+[20:48:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: CaravanApi.summon at a place and CaravanApi.board (true, true)
+[20:48:01] [Render thread/INFO]: Villager class_1646['Villager'/65, l='ClientLevel', x=21008.76, y=-59.00, z=-2.11] died, message: 'Villager died'
+[20:48:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: straight to the gallop: reaction REAR, the horse played Rear (reactions seen before: 36)
+[20:48:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: three taps up to the fast step (step 3, REAR)
+[20:48:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: up the hill path onto the top (y -55.00, z 33.24)
+[20:48:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: climbing without a jump (largest rise 0.50 per tick)
+[20:48:15] [Server thread/INFO]: Successfully filled 60 block(s)
+[20:48:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: summoned in front of the wall and boarded
+[20:48:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a new summoning dismisses the previous one (true, 1 active, [remplacee])
+[20:48:15] [Render thread/WARN]: Received passengers for unknown entity
+[20:48:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: driven into the wall it stops against it (z -0.06 -> -0.06)
+[20:48:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the horse's head stays out of the wall (front at z 6.04, wall at 6)
+[20:48:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the wall is intact (no block broken)
+[20:48:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Shift + right click with the item dismisses it (0 left)
+[20:48:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: invulnerable to blows (true, true)
+[20:48:25] [Server thread/INFO]: Killed Dragon Hunter's Caravan
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /kill removes it, nothing dropped (0, 0 items, [kill])
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the owner's disconnection dismisses his caravan (true, true, [deconnexion])
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: its passenger is put down, nothing left (true, 0)
+[20:48:26] [Server thread/INFO]: Villager class_1646['Villager'/74, l='ServerLevel[New World]', x=20998.19, y=-59.00, z=29.70] died, message: 'Villager was killed'
+[20:48:26] [Server thread/INFO]: Killed Villager
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: CaravanApi.authorize / revoke keep the owner's list (true, true, true, true)
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: minecraft:chain in this game's registry: false (followed to minecraft:iron_chain: true)
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: every vanilla piece of the documentation exists by its 1.21.11 id (missing [])
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the former id minecraft:chain still finds the chain
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the gametest's attachments are read (5, [])
+[20:48:26] [Server thread/INFO]: Set Player580's game mode to Creative Mode
+[20:48:26] [Server thread/INFO]: Set the time to 18000
+[20:48:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a royal caravan for the attachments
+[20:48:26] [Server thread/INFO]: Teleported Player580 to 21005.000000, -59.000000, 47.000000
+[20:48:26] [Render thread/INFO]: Villager class_1646['Villager'/74, l='ClientLevel', x=20998.19, y=-59.00, z=29.70] died, message: 'Villager died'
+[20:48:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:48:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: attachments as this game has them: 3 themselves, 1 by their fallback, 1 not at all (Farmer's Delight present)
+[20:48:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the attachments and their lights' halos are drawn (552 pieces, 276 halos)
+[20:48:28] [Server thread/INFO]: Set the time to 6000
+[20:48:28] [Server thread/INFO]: Player580 is not riding any vehicle
+[20:48:28] [Server thread/INFO]: Removed 2 item(s) from player Player580
+[20:48:28] [Server thread/INFO]: Removed every effect from Player580
+[20:48:28] [Server thread/INFO]: No entity was found
+[20:48:28] [Server thread/INFO]: Unmarked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] for force loading
+[20:48:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: done
+[20:48:28] [Server thread/INFO]: Stopping server
+[20:48:28] [Server thread/INFO]: Saving players
+[20:48:28] [Server thread/INFO]: Player580 lost connection: Disconnected
+[20:48:28] [Server thread/INFO]: Player580 left the game
+[20:48:28] [Server thread/INFO]: Saving worlds
+[20:48:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[20:48:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[20:48:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[20:48:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:48:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:48:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:48:29] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[20:48:29] [Render thread/INFO]: Stopping!
