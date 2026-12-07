@@ -21,8 +21,12 @@ import com.google.gson.JsonObject;
  *  "lights": [[x, y, z], ...], "particles": [{"pos": [x, y, z], "kind": "fumee", "rate": n}], "sound_profile": "caravane_bois",
  *  "theme": "...", "attachments": [{"bone": "lanterne_av_g", "item": "minecraft:lantern", "fallback": null, "block": true,
  *  "state": {"hanging": "true"}, "pos": [x, y, z], "rot": [rx, ry, rz], "scale": 1.0, "light": "chaude", "hang": true,
- *  "chain": 4}, ...]}
+ *  "chain": 4}, ...], "doors": [{"bone": "porte", "axis": "y", "angle": -100}, ...]}
  * }</pre>
+ *
+ * <p>{@code doors} (1.43.0, {@link Door}): the leaves of the rear door, groups {@code porte} / {@code porte_<suffixe>} of the
+ * model turned by {@code angle} degrees (the value typed in Blockbench's rotation field for that axis to show it open) times
+ * the door's opening (0..1); no {@code doors}: no animated door, no warning.
  *
  * <p>{@code attachments} (1.42.0, {@link Attachment}) are the only positions in model pixels (the frame of the
  * {@code .bbmodel}'s elements); they are drawn by the clients from the game's registries, vanilla or the installed mods'.
@@ -86,6 +90,28 @@ public final class CaravanSpec {
 
 	public static final List<String> PARTICLE_KINDS = List.of("fumee", "vapeur", "magie", "turquoise", "braises", "lucioles");
 
+	/**
+	 * An animated door leaf (1.43.0, {@code "doors"}): a group of the model named {@code porte} or {@code porte_<suffixe>}
+	 * (child of {@code caisse}, its pivot on the hinges, closed at rest) turned about one of its axes by {@code angle}
+	 * degrees times the door's opening (0 closed, 1 open), in the {@code .bbmodel}'s own convention (the value typed in
+	 * Blockbench's rotation field to show it open).
+	 *
+	 * @param bone  the group's name ({@code porte}, {@code porte_g}, {@code porte_d}...)
+	 * @param axis  0 = X, 1 = Y, 2 = Z (Blockbench's axes)
+	 * @param angle degrees when fully open (-180..180)
+	 */
+	public record Door(String bone, int axis, double angle) {
+		/** {@code "x"}, {@code "y"} or {@code "z"}. */
+		public String axisName() {
+			return "xyz".substring(axis, axis + 1);
+		}
+	}
+
+	/** The most door leaves a caravan animates (a descriptor's beyond are ignored, with a warning). */
+	public static final int MAX_DOORS = 4;
+	/** The opening angle a door without one takes (with a warning). */
+	public static final double DEFAULT_DOOR_ANGLE = -100;
+
 	private final CaravanType type;
 	private final List<Seat> seats;
 	private final double[] hitch;
@@ -106,6 +132,8 @@ public final class CaravanSpec {
 	private final List<String> warnings;
 	/** The blocks and items drawn on it (1.42.0), set once by {@link #parse}. */
 	private List<Attachment> attachments = List.of();
+	/** Its animated door leaves (1.43.0), set once by {@link #parse}. */
+	private List<Door> doors = List.of();
 
 	private CaravanSpec(CaravanType type, List<Seat> seats, double[] hitch, double shaftLength, double[] horseOffset, double[] reins,
 			double frontRadius, double rearRadius, List<double[]> boxes, double[] dimensions, double[] cameraFocus,
@@ -290,10 +318,77 @@ public final class CaravanSpec {
 		}
 		String theme = string(o, "theme", type.id());
 		List<Attachment> attachments = attachments(o, w);
+		List<Door> doors = doors(o, w);
 		CaravanSpec spec = new CaravanSpec(type, seats, hitch, shaft, horse, reins, front, rear, boxes, dims, focus, anchors, lights, particles,
 				profile.trim(), theme, false, w);
 		spec.attachments = List.copyOf(attachments);
+		spec.doors = List.copyOf(doors);
 		return spec;
+	}
+
+	/**
+	 * Reads the {@code "doors"} of a descriptor (1.43.0): absent gives none, without a warning; a wrong entry is skipped
+	 * (or its wrong value replaced by the default) and listed in {@code w} (French). Public for the gametest and tools.
+	 */
+	public static List<Door> doors(JsonObject o, List<String> w) {
+		List<Door> out = new ArrayList<>();
+		if (o == null || !o.has("doors") || o.get("doors").isJsonNull()) {
+			return out;
+		}
+		if (!o.get("doors").isJsonArray()) {
+			w.add("doors n'est pas un tableau");
+			return out;
+		}
+		for (JsonElement e : o.getAsJsonArray("doors")) {
+			if (!e.isJsonObject()) {
+				w.add("doors: entrée invalide " + e);
+				continue;
+			}
+			if (out.size() >= MAX_DOORS) {
+				w.add("doors: plus de " + MAX_DOORS + " battants, les suivants sont ignorés");
+				break;
+			}
+			JsonObject d = e.getAsJsonObject();
+			String bone = string(d, "bone", "").trim();
+			String low = bone.toLowerCase(Locale.ROOT);
+			if (!low.equals("porte") && !low.startsWith("porte_")) {
+				w.add("doors: os \"" + bone + "\" refusé (un battant s'appelle porte ou porte_<suffixe>)");
+				continue;
+			}
+			boolean twice = false;
+			for (Door x : out) {
+				twice |= x.bone().equalsIgnoreCase(bone);
+			}
+			if (twice) {
+				w.add("doors: os \"" + bone + "\" déclaré deux fois (le second est ignoré)");
+				continue;
+			}
+			int axis = 1;
+			if (d.has("axis")) {
+				String a = string(d, "axis", "").trim().toLowerCase(Locale.ROOT);
+				axis = a.equals("x") ? 0 : a.equals("y") ? 1 : a.equals("z") ? 2 : -1;
+				if (axis < 0) {
+					w.add("doors." + bone + ".axis inconnu \"" + a + "\" (x, y ou z) : y");
+					axis = 1;
+				}
+			}
+			double angle;
+			if (!d.has("angle")) {
+				w.add("doors." + bone + ".angle absent : " + (int) DEFAULT_DOOR_ANGLE);
+				angle = DEFAULT_DOOR_ANGLE;
+			} else {
+				angle = number(d, "angle", DEFAULT_DOOR_ANGLE, w, "doors." + bone + ".angle");
+			}
+			if (Math.abs(angle) > 180) {
+				w.add("doors." + bone + ".angle hors de -180..180 (" + angle + ")");
+				angle = Math.max(-180, Math.min(180, angle));
+			}
+			if (Math.abs(angle) < 1) {
+				w.add("doors." + bone + ".angle nul : le battant ne s'ouvrira pas");
+			}
+			out.add(new Door(bone, axis, angle));
+		}
+		return out;
 	}
 
 	/** The most attachments a caravan draws (a descriptor's beyond are ignored, with a warning). */
@@ -527,6 +622,11 @@ public final class CaravanSpec {
 	/** The vanilla and mod blocks and items drawn on it (1.42.0; empty when none). */
 	public List<Attachment> attachments() {
 		return attachments;
+	}
+
+	/** Its animated door leaves (1.43.0; empty when the descriptor has no {@code doors}). */
+	public List<Door> doors() {
+		return doors;
 	}
 
 	public String soundProfile() {

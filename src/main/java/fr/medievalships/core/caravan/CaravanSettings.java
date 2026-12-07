@@ -60,6 +60,21 @@ public final class CaravanSettings {
 	public boolean lanternHalos = true;
 	/** Client: dust, gravel and splashes from the ground under the wheels and the hooves at the medium and fast steps. */
 	public boolean gaitParticles = true;
+	/**
+	 * 1.43.0: each owner's travelling trunk, shared by his caravans and saved with the world (Shift + right click on the
+	 * caravan, or the inventory key seated in it). False: it cannot be opened (its contents stay saved).
+	 */
+	public boolean trunk = true;
+	/** 1.43.0: rows of nine slots of the trunk, 1-6 (a trunk holding more shows as many rows as it needs). */
+	public int trunkRows = 3;
+	/** 1.43.0: the rear door opens by itself when the caravan is stopped and its owner stands near its rear. */
+	public boolean autoDoor = true;
+	/** 1.43.0: multiplies the step's speed on the tag {@code medievalships:caravan_routes} (paths, cobbles, planks...), 0.5-2. */
+	public double roadSpeed = CaravanRoads.DEFAULT_ROAD;
+	/** 1.43.0: multiplies it on the tag {@code medievalships:caravan_lent} (sand, deep snow, mud...), 0.2-1.5. */
+	public double roughSpeed = CaravanRoads.DEFAULT_ROUGH;
+	/** Client (1.43.0): the road or slow-ground sign beside the steps' horseshoes. */
+	public boolean terrainHud = true;
 
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
@@ -74,6 +89,9 @@ public final class CaravanSettings {
 		gearMode = CaravanGears.Mode.of(gearMode).id;
 		slowSpeed = clamp(slowSpeed, 0.02, maxSpeed, Math.min(DEFAULT_SLOW_SPEED, maxSpeed));
 		mediumSpeed = clamp(mediumSpeed, slowSpeed, maxSpeed, Math.max(slowSpeed, Math.min(DEFAULT_MEDIUM_SPEED, maxSpeed)));
+		trunkRows = Math.max(1, Math.min(6, trunkRows));
+		roadSpeed = clamp(roadSpeed, 0.5, 2.0, CaravanRoads.DEFAULT_ROAD);
+		roughSpeed = clamp(roughSpeed, 0.2, 1.5, CaravanRoads.DEFAULT_ROUGH);
 		return this;
 	}
 

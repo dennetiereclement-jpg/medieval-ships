@@ -111,6 +111,11 @@ public final class CaravanMotion {
 	public double travelled;
 	/** The horse's ground height at its origin after the tick (NaN: none found, the body's y is used). */
 	public double horseGround = Double.NaN;
+	/**
+	 * 1.43.0: the ground's multiplier of the speeds this tick ({@link CaravanRoads}: above 1 on a road, below on sand or
+	 * deep snow): the top and backing speeds are scaled by it (the steps' targets come already scaled by the caller).
+	 */
+	public double terrainFactor = 1.0;
 
 	public CaravanMotion(CaravanSpec spec, Params params) {
 		this.spec = spec;
@@ -175,6 +180,17 @@ public final class CaravanMotion {
 		return new double[] {h[0] - l * Math.sin(a), h[2] + l * Math.cos(a)};
 	}
 
+	/** 1.43.0: the four wheels' contact points for the current pose, world (x, z) pairs (front left, front right, rear...). */
+	public double[][] wheelPoints() {
+		return wheels(new Candidate(x, z, yaw, horseYaw, 0));
+	}
+
+	/** 1.43.0: the horse's hind hooves (its origin) and front hooves for the current pose, world (x, z) pairs. */
+	public double[][] hoofPoints() {
+		double[] h = horseWorld();
+		return new double[][] {h, {h[0] + HOOVES_FRONT * fx(horseYaw), h[1] + HOOVES_FRONT * fz(horseYaw)}};
+	}
+
 	/** Horse yaw minus body yaw, in (-180, 180]. */
 	public double articulation() {
 		return ShipPose.wrapDegrees(horseYaw - yaw);
@@ -192,15 +208,18 @@ public final class CaravanMotion {
 		impact = 0f;
 		travelled = 0;
 		Params p = params;
+		// the ground's multiplier (1.43.0): a road lets the team go faster, sand or deep snow holds it back
+		double f = Double.isFinite(terrainFactor) ? clamp(terrainFactor, 0.1, 3.0) : 1.0;
+		double top = p.maxSpeed * f, back = p.reverseSpeed * f;
 		// speed: progressive acceleration and braking, inertia
 		if (!in.driver()) {
 			speed = toward(speed, 0, p.stopDrag);
 		} else if (!Double.isNaN(in.target())) {
-			speed = towardStep(speed, clamp(in.target(), -p.reverseSpeed, p.maxSpeed), p);
+			speed = towardStep(speed, clamp(in.target(), -back, top), p);
 		} else if (in.throttle() > 0) {
-			speed = speed < 0 ? toward(speed, 0, p.brake) : Math.min(p.maxSpeed, speed + p.accel);
+			speed = speed < 0 ? toward(speed, 0, p.brake) : speed > top ? toward(speed, top, p.drag * 1.6) : Math.min(top, speed + p.accel);
 		} else if (in.throttle() < 0) {
-			speed = speed > 0 ? toward(speed, 0, p.brake) : Math.max(-p.reverseSpeed, speed - p.accel * 0.5);
+			speed = speed > 0 ? toward(speed, 0, p.brake) : speed < -back ? toward(speed, -back, p.drag) : Math.max(-back, speed - p.accel * 0.5);
 		} else {
 			speed = toward(speed, 0, p.drag);
 		}

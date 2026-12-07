@@ -84,6 +84,9 @@ public final class VehicleCamera {
 	private static boolean orbiting;
 	// ---- framing cache
 	private static double fLength = -1, fWidth, fHeight, fFov, fAspect, fDs, fHs, fZMin, fZMax;
+	/** The kind of vehicle framed (1.43.0: two caravans of the same size may frame differently). */
+	@Nullable
+	private static Object fKind;
 	@Nullable
 	private static VehicleFraming.Framing framing;
 	// ---- read-outs (tests, debug)
@@ -361,8 +364,10 @@ public final class VehicleCamera {
 		Window window = client.getWindow();
 		double aspect = window != null && window.getFramebufferHeight() > 0
 				? (double) window.getFramebufferWidth() / window.getFramebufferHeight() : VehicleFraming.DEFAULT_ASPECT;
+		Object kind = v.asEntity().getType();
 		if (framing == null || d.length() != fLength || d.width() != fWidth || d.height() != fHeight || fov != fFov || aspect != fAspect
-				|| s.distanceScale != fDs || s.heightScale != fHs || s.zoomMin != fZMin || s.zoomMax != fZMax) {
+				|| s.distanceScale != fDs || s.heightScale != fHs || s.zoomMin != fZMin || s.zoomMax != fZMax || kind != fKind) {
+			fKind = kind;
 			fLength = d.length();
 			fWidth = d.width();
 			fHeight = d.height();
@@ -372,7 +377,9 @@ public final class VehicleCamera {
 			fHs = s.heightScale;
 			fZMin = s.zoomMin;
 			fZMax = s.zoomMax;
-			framing = VehicleFraming.compute(d.length(), d.width(), d.height(), fov, aspect, s.distanceScale, s.heightScale)
+			// 1.43.0: a vehicle may place its own camera (the caravans: the horse over the roof); else from its size alone
+			VehicleFraming.Framing own = v.cameraFraming(fov, aspect, s.distanceScale, s.heightScale);
+			framing = (own != null ? own : VehicleFraming.compute(d.length(), d.width(), d.height(), fov, aspect, s.distanceScale, s.heightScale))
 					.withZoom(s.zoomMin, s.zoomMax);
 		}
 		return framing;

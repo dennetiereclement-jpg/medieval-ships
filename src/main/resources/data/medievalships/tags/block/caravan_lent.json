@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:sand",
+    "minecraft:snow",
+    "minecraft:snow_block",
+    "minecraft:powder_snow",
+    "minecraft:mud",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:clay"
+  ]
+}

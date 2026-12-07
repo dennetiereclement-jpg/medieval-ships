@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 
 import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanPendulum;
+import fr.medievalships.core.caravan.CaravanSpec;
 
 /**
  * The procedural animation of a caravan's model (1.42.0), by the names of its bones (the model's contract, §6 of the
@@ -26,7 +27,11 @@ import fr.medievalships.core.caravan.CaravanPendulum;
  * braking, {@link CaravanGears#jolt}) while the shafts tighten;</li>
  * <li>{@code lanterne_*} swing as pendulums ({@link CaravanPendulum}, the client's), {@code banniere_*}, {@code tissu_*},
  * {@code rideau_*} wave (faster with speed), {@code bagage_*} jolt on the beats of the gait; {@code engrenage_x_* / _y_ /
- * _z_} turn about their axis, {@code piston_*} go up and down, {@code cristal_*} pulse.</li>
+ * _z_} turn about their axis, {@code piston_*} go up and down, {@code cristal_*} pulse;</li>
+ * <li>1.43.0: {@code porte} / {@code porte_*}, the door leaves the descriptor declares ({@code doors},
+ * {@link CaravanSpec.Door}), turn by their opening angle times the door's opening ({@link State#door}, its swing:
+ * {@link fr.medievalships.core.caravan.CaravanDoor}); a declared leaf the model lacks is skipped
+ * ({@link #missingDoors()}), a model without them draws no door.</li>
  * </ul>
  *
  * <p>{@link #prepare} adds to the model's JSON, before it is read, an empty animation naming those bones, so that the
@@ -35,7 +40,7 @@ import fr.medievalships.core.caravan.CaravanPendulum;
 public final class CaravanRig {
 	/** Name prefixes of the bones moved by {@link #pose}. */
 	public static final List<String> PREFIXES = List.of("roue_", "train_avant", "caisse", "brancards", "lanterne_", "banniere_", "tissu_",
-			"rideau_", "bagage_", "engrenage_", "piston_", "cristal_", "aube_");
+			"rideau_", "bagage_", "engrenage_", "piston_", "cristal_", "aube_", "porte");
 	/** The name of the empty animation {@link #prepare} adds. */
 	public static final String PROCEDURAL = "_procedural";
 
@@ -61,6 +66,8 @@ public final class CaravanRig {
 		public double stride, walk, trot, gallop;
 		/** The lanterns' pendulums (degrees, one pair per {@code lanterne_*} bone in the model's order), or null: a plain sway. */
 		public double[] swingPitch, swingRoll;
+		/** 1.43.0: the rear door's opening, 0 closed .. 1 open (its swing, rebound included). */
+		public double door;
 
 		/** A copy (the render commands run after every caravan's state is made). */
 		public State copy() {
@@ -82,6 +89,7 @@ public final class CaravanRig {
 			c.gallop = gallop;
 			c.swingPitch = swingPitch == null ? null : swingPitch.clone();
 			c.swingRoll = swingRoll == null ? null : swingRoll.clone();
+			c.door = door;
 			return c;
 		}
 	}
@@ -94,9 +102,35 @@ public final class CaravanRig {
 			crystals = new ArrayList<>(), trains = new ArrayList<>(), shafts = new ArrayList<>(), bodies = new ArrayList<>();
 	/** Gear axis per gear (0 x, 1 y, 2 z). */
 	private final List<Integer> gearAxes = new ArrayList<>();
+	/** 1.43.0: the door leaves found in the model, their axis and opening angle; the declared ones it lacks. */
+	private final List<BbModel.Bone> doorBones = new ArrayList<>();
+	private final List<CaravanSpec.Door> doorSpecs = new ArrayList<>();
+	private final List<String> missingDoors = new ArrayList<>();
 
 	public CaravanRig(BbModel model, double frontRadius, double rearRadius) {
+		this(model, frontRadius, rearRadius, List.of());
+	}
+
+	/** 1.43.0: with the door leaves of the descriptor ({@link CaravanSpec#doors()}). */
+	public CaravanRig(BbModel model, double frontRadius, double rearRadius, List<CaravanSpec.Door> doors) {
 		this.model = model;
+		for (CaravanSpec.Door d : doors == null ? List.<CaravanSpec.Door>of() : doors) {
+			BbModel.Bone b = model.bonesByName.get(d.bone());
+			if (b == null) {
+				for (BbModel.Bone x : model.bones) {
+					if (x.name.equalsIgnoreCase(d.bone())) {
+						b = x;
+						break;
+					}
+				}
+			}
+			if (b == null) {
+				missingDoors.add(d.bone());
+			} else {
+				doorBones.add(b);
+				doorSpecs.add(d);
+			}
+		}
 		this.frontRadius = Math.max(0.1, frontRadius);
 		this.rearRadius = Math.max(0.1, rearRadius);
 		for (BbModel.Bone b : model.bones) {
@@ -139,10 +173,31 @@ public final class CaravanRig {
 		return lanterns.size();
 	}
 
+	/** 1.43.0: the number of door leaves it turns (declared by the descriptor and present in the model). */
+	public int doorCount() {
+		return doorBones.size();
+	}
+
+	/** 1.43.0: the leaves the descriptor declares but the model does not have (logged once by the client). */
+	public List<String> missingDoors() {
+		return List.copyOf(missingDoors);
+	}
+
+	/** 1.43.0: the angle a pose gives a door leaf on its axis (degrees, added to its rest rotation; the gametest). */
+	public float doorAngle(BbModel.Pose pose, int i) {
+		BbModel.Bone b = doorBones.get(i);
+		return b.index < pose.rot.length ? pose.rot[b.index][doorSpecs.get(i).axis()] : 0f;
+	}
+
+	/** 1.43.0: the angle a door leaf has when fully open (degrees). */
+	public double doorOpenAngle(int i) {
+		return doorSpecs.get(i).angle();
+	}
+
 	/** The number of bones it moves (the gametest logs it). */
 	public int movedBones() {
 		return frontWheels.size() + rearWheels.size() + paddles.size() + trains.size() + shafts.size() + bodies.size() + lanterns.size()
-				+ banners.size() + fabrics.size() + curtains.size() + luggage.size() + gears.size() + pistons.size() + crystals.size();
+				+ banners.size() + fabrics.size() + curtains.size() + luggage.size() + gears.size() + pistons.size() + crystals.size() + doorBones.size();
 	}
 
 	/** Has the model a bone of each wheel, the front axle and the shafts (the audit of a team's model)? */
@@ -270,6 +325,13 @@ public final class CaravanRig {
 		for (BbModel.Bone b : bodies) {
 			set(pose.rot, b, (float) (pitch + 0.25 * bounce), 0, (float) roll);
 			set(pose.pos, b, 0, (float) (0.35 * bounce), 0);
+		}
+		// 1.43.0: the door leaves (even far away: an open door shows), by their angle times the opening
+		double open = Double.isFinite(s.door) ? clamp(s.door, 0, 1) : 0;
+		for (int k = 0; k < doorBones.size(); k++) {
+			CaravanSpec.Door d = doorSpecs.get(k);
+			float a = (float) (d.angle() * open);
+			set(pose.rot, doorBones.get(k), d.axis() == 0 ? a : 0, d.axis() == 1 ? a : 0, d.axis() == 2 ? a : 0);
 		}
 		if (!s.details) {
 			return;

@@ -102,21 +102,60 @@ public final class VehicleFraming {
 	}
 
 	/**
+	 * 1.43.0: the same placement for a box anywhere around the focus and a chosen elevation (the caravans, whose camera
+	 * must see the horse over the roof: {@code core.caravan.CaravanCamera}). The box's extents are given relative to the
+	 * focus (blocks, vehicle-local: +Z forward, +Y up, +X to the left).
+	 */
+	public static Framing computeBox(double x0, double x1, double y0, double y1, double z0, double z1, double elevationDeg, double fovDeg,
+			double aspect, double distanceScale, double heightScale) {
+		double fov = Math.toRadians(clamp(Double.isNaN(fovDeg) ? DEFAULT_FOV : fovDeg, 30, 110));
+		double a = clamp(Double.isNaN(aspect) ? DEFAULT_ASPECT : aspect, 0.5, 4);
+		double tanY = Math.tan(fov / 2) * MARGIN;
+		double tanX = Math.tan(fov / 2) * a * MARGIN;
+		double e = Math.toRadians(clamp(Double.isNaN(elevationDeg) ? ELEVATION_DEG : elevationDeg, 5, 80));
+		double lo = 0.1, hi = 4000;
+		if (!fitsBox(x0, x1, y0, y1, z0, z1, lo, e, tanX, tanY)) {
+			for (int i = 0; i < 60; i++) {
+				double mid = 0.5 * (lo + hi);
+				if (fitsBox(x0, x1, y0, y1, z0, z1, mid, e, tanX, tanY)) {
+					hi = mid;
+				} else {
+					lo = mid;
+				}
+			}
+		} else {
+			hi = lo;
+		}
+		double r = Math.max(MIN_RADIUS, hi + BASE);
+		double ds = clamp(Double.isNaN(distanceScale) ? 1 : distanceScale, 0.1, 5);
+		double hs = clamp(Double.isNaN(heightScale) ? 1 : heightScale, 0, 5);
+		double dist = r * Math.cos(e) * ds, up = r * Math.sin(e) * hs;
+		double radius = Math.hypot(dist, up);
+		double min = Math.max(ZOOM_CLOSEST, radius * ZOOM_MIN);
+		double max = Math.max(min + 1, radius * ZOOM_MAX);
+		return new Framing(dist, up, radius, min, max);
+	}
+
+	/**
 	 * Do the eight corners of the box fall inside the view of a camera {@code r} blocks from the focus, behind it,
 	 * {@code e} radians above the horizon, looking at the focus?
 	 */
 	static boolean fits(double l, double w, double h, double r, double e, double tanX, double tanY) {
+		return fitsBox(-w / 2, w / 2, -FOCUS_SHARE * h, (1 - FOCUS_SHARE) * h, -l / 2, l / 2, r, e, tanX, tanY);
+	}
+
+	/** {@link #fits} for a box given by its extents relative to the focus. */
+	static boolean fitsBox(double x0, double x1, double y0, double y1, double z0, double z1, double r, double e, double tanX, double tanY) {
 		// camera frame: the focus at the origin, +Z forward (the vehicle's heading), +Y up, +X to the left
 		double cy = r * Math.sin(e), cz = -r * Math.cos(e);
 		// looking at the origin: forward f = -c / r, right = f x up (horizontal), up' = right x f
 		double fy = -cy / r, fz = -cz / r;
 		// right vector (pointing to -X, the vehicle's starboard): f x Y = (fy*0 - fz*1, ..) -> (-fz, 0, 0) normalised
 		double ux = 0, uy = fz, uz = -fy; // up' = right x f with right = (-1, 0, 0): (0*fz - 0*fy, 0*0 - (-1)*fz, (-1)*fy - 0)
-		double y0 = -FOCUS_SHARE * h, y1 = (1 - FOCUS_SHARE) * h;
 		for (int i = 0; i < 8; i++) {
-			double x = (i & 1) == 0 ? -w / 2 : w / 2;
+			double x = (i & 1) == 0 ? x0 : x1;
 			double y = (i & 2) == 0 ? y0 : y1;
-			double z = (i & 4) == 0 ? -l / 2 : l / 2;
+			double z = (i & 4) == 0 ? z0 : z1;
 			double vx = x, vy = y - cy, vz = z - cz;
 			double depth = vy * fy + vz * fz;
 			if (depth < 0.3) {

@@ -5,6 +5,8 @@ import org.jetbrains.annotations.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.Vec3d;
 
+import fr.medievalships.core.VehicleFraming;
+
 /**
  * 1.42.0: what the shared systems of the mod need from a vehicle that a player drives — every ship ({@code ShipEntity})
  * and every caravan ({@code CaravanEntity}). One pilot camera ({@code client.vehicle.VehicleCamera}) and one sound engine
@@ -30,6 +32,21 @@ public interface PilotedVehicle {
 
 	/** World point the camera orbits (the visual centre of the vehicle, a little above the deck / roof line), interpolated. */
 	Vec3d cameraFocus(float tickDelta);
+
+	/**
+	 * 1.43.0: the camera's own placement behind this vehicle for the player's view (distance, height, zoom limits around
+	 * {@link #cameraFocus}), or null (the default) for the one computed from {@link #vehicleDimensions} alone
+	 * ({@link VehicleFraming#compute}). The caravans give theirs, steeper, so that the horse shows over the roof.
+	 *
+	 * @param fovDeg        the player's vertical field of view (degrees)
+	 * @param aspect        width / height of the window
+	 * @param distanceScale the player's setting: multiplies the distance behind
+	 * @param heightScale   the player's setting: multiplies the height above
+	 */
+	@Nullable
+	default VehicleFraming.Framing cameraFraming(double fovDeg, double aspect, double distanceScale, double heightScale) {
+		return null;
+	}
 
 	/** Heading (yaw, degrees) of the vehicle's travel direction, interpolated; the camera returns behind it. */
 	float headingYaw(float tickDelta);
