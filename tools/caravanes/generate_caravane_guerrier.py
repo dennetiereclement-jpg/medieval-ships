@@ -8,12 +8,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import caravane_base as B  # noqa: E402
 import caravane_decor as D  # noqa: E402
+import caravane_mobilier as M  # noqa: E402
 
 TID = "guerrier"
 OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="trim")
 
 
 def decor(m, cs, opts):
+    M.guerrier(m, cs, opts)  # 1.43 : amenagement interieur du theme
     D.galerie(m, cs, z0=-2.0, z1=1.62)
     D.pile(m, cs, chest_top="chest", band="iron")
     D.etal(m, cs, opts)

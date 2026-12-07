@@ -506,6 +506,61 @@ Blocs et objets vanilla ou des mods installés, dessinés sur la caravane **à l
   `cave_vines`, `hay_block` ; objet `glow_berries` (avec `"block": false`).
 - Mods : leurs ids tels quels (par exemple `farmersdelight:cabbage_crate`), toujours avec un `fallback` vanilla.
 
+### Modèles 1.43 : portes et intérieurs (caravanes 1–5)
+
+Caravanes `royale`, `guerrier`, `druide`, `arcanique`, `ingenieur` (générateurs `tools/caravanes/`, ne pas retoucher les
+fichiers produits à la main).
+
+**Porte arrière animée.** Groupe `porte`, enfant de `caisse`, pivot sur l'axe des gonds (`[-6.0, 34.1, 43.2]` en pixels du
+`.bbmodel` : bord gauche de l'embrasure, juste derrière la paroi), **fermée au repos**. Le groupe contient le battant (planches
+peintes dehors, emboîture à trois traverses dedans), les pentures et leurs nœuds, la poignée, le médaillon et la tirette ;
+les chambranles, le linteau, le seuil, les marches et les gonds fixes (mamelons et pattes scellés) restent dans `caisse`.
+Le descripteur porte :
+
+```json
+"doors": [{"bone": "porte", "axis": "y", "angle": -100.0}]
+```
+
+Même valeur pour les cinq (l'`arcanique` n'a pas de lanterne de porte ; chez les autres, elle est côté gâche, hors du
+débattement). Rotation autour de Y du pivot, en degrés : le battant s'ouvre vers l'extérieur (vers l'arrière, côté +X) sans rien
+traverser de 0 à −100° (contrôlé à chaque génération, voir plus bas).
+
+**Intérieurs.** Socle commun (`caravane_base.interior`) : tenture du thème sur lambris (texture `lambris`), tapis, banquettes
+à façade et coussins, traversins, table, cimaises, corniches, montants et arceaux sous la toile, panne faîtière et lanterne
+au faîte, fenêtres vues de l'intérieur (vitre claire, encadrement, tringle et rideaux, lambrequin), étagère au-dessus de la
+porte arrière, revers de la porte avant. Aménagement par thème (`tools/caravanes/caravane_mobilier.py`, appelé par la
+fonction `decor` de chaque générateur) :
+
+| Caravane | Aménagement |
+|---|---|
+| `royale` | lambrequins de velours, coffre d'or au coussin et au globe, commode laquée et coffret, pot décoré, chandelier d'or sur la table, armoire peinte, torchère, livres et gobelets |
+| `guerrier` | râtelier (épées, hache), mannequin en armure au tabard, panoplies (bouclier, lances) sur les montants, coffre ferré, faisceau de lances, carte et dague, rouleaux et pierre à aiguiser |
+| `druide` | herbes séchées sur perches, racines pendues au faîte, armoire à simples (mortier, bocaux), bahut à marmite et fougère, étagère à plantes, azalée en pot, planche à découper |
+| `arcanique` | boule de cristal lumineuse, pupitre au grimoire et chandelles, table d'alchimie (fioles lumineuses, grimoires), bibliothèque, cristal lumineux sur piédestal, grappes d'améthyste |
+| `ingenieur` | établi (étau, plan, marteau, engrenages, lampe de cuivre), table à dessin, panneau à outils, armoire de tôles, tonnelet, engrenage tournant (`engrenage_x_2`), plans épinglés |
+
+Les pièces rapportées de l'intérieur sont vanilla, ou de mods avec un repli vanilla (`farmersdelight:cooking_pot` →
+`minecraft:cauldron`, `farmersdelight:cutting_board` → `minecraft:oak_pressure_plate`) ; sans elles, le mobilier du modèle
+suffit. Les volumes des quatre passagers assis restent vides (aucun meuble ni objet dedans).
+
+**Finitions extérieures.** Potences arrière sur une large semelle de fer qui enveloppe le dos du poteau d'angle, bras sous
+le chapiteau ; platines avant enfoncées de 0,02 ; corniche prolongée sous l'arc de la toile ; paroi arrière en trois pans
+autour de l'embrasure. Aucune face coplanaire et aucun jour vus de la caméra de pilotage (arrière-haut).
+
+| Caravane | Éléments 1.42 | Éléments 1.43 | Pièces rapportées |
+|---|---|---|---|
+| `royale` | 684 | 849 | 17 |
+| `guerrier` | 686 | 852 | 13 |
+| `druide` | 809 | 976 | 22 |
+| `arcanique` | 808 | 973 | 17 |
+| `ingenieur` | 665 | 817 | 11 |
+
+**Contrôles.** `python3 tools/caravanes/generate_caravane_<id>.py` audite le modèle (zéro défaut) et les pièces rapportées ;
+`python3 tools/caravanes/planches_143.py <id>` contrôle la porte (le battant balayé de 0 à l'angle ne traverse rien) et
+les places (volumes des passagers vides), puis rend la planche (extérieur, caméra de pilotage, porte ouverte, vues depuis
+les places, coupe de dessus) ; `--avant <dossier>` rend la même planche pour les modèles 1.42 d'un dossier
+(`caravane_<id>.bbmodel`, `.png`, `.json`), pour comparer.
+
 ## Tests
 
 - JUnit : `CaravanMotionTest` (cinématique, attelage, pentes, murs, eau, place libre), `CaravanSpecTest` (descripteurs),

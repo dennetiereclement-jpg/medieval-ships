@@ -10,6 +10,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import caravane_base as B  # noqa: E402
 import caravane_decor as D  # noqa: E402
+import caravane_mobilier as M  # noqa: E402
 import caravlib as cl  # noqa: E402
 from caravane_base import Z_ROOF0, Z_ROOF1, roof_y  # noqa: E402
 
@@ -80,6 +81,7 @@ def mechanism(m, cs):
 
 
 def decor(m, cs, opts):
+    M.ingenieur(m, cs, opts)  # 1.43 : amenagement interieur du theme
     D.galerie(m, cs, z0=-1.05, z1=1.62, floor_margin=0.03)
     # chaudiere de cuivre couchee ; caisses a outils empilees ; caisse et coffre ; tonneaux en tete
     D.rouleaux(m, cs, 0, -0.92, 0.05, (-0.30,), 0.20, mat="copper", strap="iron")
