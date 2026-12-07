@@ -500,8 +500,10 @@ public final class VehicleCamera {
 			if (entity != client.player || !inputActive(client) || !freeLook(vehicle, settings())) {
 				return false;
 			}
-			RIG.orbit(dx, dy);
-			freeLookMoves++;
+			if (Math.abs(dx) + Math.abs(dy) > PilotCameraRig.STILL_MOUSE) {
+				RIG.orbit(dx, dy); // vanilla calls this every frame: (0, 0) with the mouse still is no movement
+				freeLookMoves++;
+			}
 			return true;
 		}
 		MinecraftClient client = MinecraftClient.getInstance();

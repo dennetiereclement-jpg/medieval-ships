@@ -286,12 +286,16 @@ final class CaravanSolidGameTest {
 		context.getInput().releaseKey(o2 -> o2.forwardKey);
 		context.waitTicks((int) Math.round(delay * 20) - 30);
 		double early = context.computeOnClient((MinecraftClient c) -> VehicleCamera.snapshot().orbitYaw());
+		double[] rollingNow = context.computeOnClient((MinecraftClient c) -> {
+			Entity e = c.world == null ? null : c.world.getEntityById(id);
+			return new double[] {e instanceof CaravanEntity ce ? ce.forwardSpeed() : -1, VehicleCamera.snapshot().idleRolling()};
+		});
 		context.waitTicks(70);
 		double returning = context.computeOnClient((MinecraftClient c) -> VehicleCamera.snapshot().orbitYaw());
 		context.waitTicks(120);
 		double back = context.computeOnClient((MinecraftClient c) -> VehicleCamera.snapshot().orbitYaw());
-		log.accept("caravanes 1.44: rolling without the mouse: " + f(early) + "° before the " + f(delay) + " s, " + f(returning) + "° after, " + f(back)
-				+ "° 6 s later");
+		log.accept("caravanes 1.44: rolling without the mouse: " + f(early) + "° before the " + f(delay) + " s (speed " + f(rollingNow[0]) + ", rolled untouched "
+				+ f(rollingNow[1]) + " s), " + f(returning) + "° after, " + f(back) + "° 6 s later");
 		check.accept(Math.abs(early - held) < 2 && Math.abs(returning) < Math.abs(early) - 3 && Math.abs(back) < 8,
 				"caravanes 1.44: rolling, it swings back behind progressively after the delay (" + f(early) + " -> " + f(returning) + " -> " + f(back) + "°)");
 

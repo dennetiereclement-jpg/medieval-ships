@@ -95,6 +95,8 @@ public final class PilotCameraRig {
 	public static final double RECENTER_RATE = 1.2;
 	/** 1.44.0: seconds the vehicle has rolled since the mouse last moved (free look). */
 	private double idleRolling;
+	/** 1.44.0: look deltas (both axes together) under which the mouse is still (free look; a smoothed camera's tail). */
+	public static final double STILL_MOUSE = 0.01;
 
 	// ---- state
 	private boolean started;
@@ -147,6 +149,9 @@ public final class PilotCameraRig {
 
 	/** Mouse movement while the button is held (vanilla look deltas: right and down are positive). */
 	public void orbit(double mouseDx, double mouseDy) {
+		if (freeLook && !(Math.abs(mouseDx) + Math.abs(mouseDy) > STILL_MOUSE)) {
+			return; // 1.44.0: vanilla gives the look deltas every frame, (0, 0) when the mouse is still: not a movement
+		}
 		double k = DEG_PER_MOUSE * Math.max(0.05, orbitSensitivity);
 		orbitYaw.x += mouseDx * k;
 		orbitYaw.v = 0;

@@ -27,6 +27,9 @@ class PilotCameraFreeLookTest {
 
 	private static void run(PilotCameraRig rig, double seconds, double heading) {
 		for (int i = 0; i < Math.round(seconds * 60); i++) {
+			if (rig.freeLook) {
+				rig.orbit(0, 0); // vanilla gives the look deltas every frame, (0, 0) with the mouse still (ships: only button held)
+			}
 			rig.update(DT, 0, 64, 0, heading, CARAVAN, null);
 		}
 	}
