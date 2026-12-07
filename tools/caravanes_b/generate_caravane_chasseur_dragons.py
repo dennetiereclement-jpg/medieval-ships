@@ -5,9 +5,8 @@ NOIRCI (planches cerclees de bandes rivetees), panneaux et frontons tendus de PE
 TOILE ROUGE PROFOND a arceaux de fer, lambrequins rouges a DENTS d'os, rideaux et coussins rouges, fenetres rougeoyant
 comme des braises. A l'avant du toit, sur un socle cercle de fer, un grand CRANE DE DRAGON : machoire entrouverte et
 crocs, braises dans la gueule, orbites ou luisent deux braises, arcades, pommettes, crete et deux grandes CORNES
-recourbees vers l'arriere. Grandes BANNIERES ROUGES AU DRAGON NOIR frangees d'ocre, fanion au dragon au sommet d'un mat
-arriere (os banniere_2), medaillons au crane de dragon. Trophees : os longs croises et griffes sur le flanc gauche,
-cage thoracique sur le flanc droit, long HARPON de chasse range sur le flanc droit, ARBALETE LOURDE sur son affut au
+recourbees vers l'arriere. Medaillons au crane de dragon (1.44 : plus de bannieres ni de mat a fanion). Trophees :
+os longs croises et griffes sur le flanc gauche, cage thoracique sur le flanc droit, long HARPON de chasse range sur le flanc droit, ARBALETE LOURDE sur son affut au
 milieu du toit, os longs arrimes le long des rives. BRASERO suspendu a l'arriere (os lanterne_6, braises et flammes
 lumineuses, particules de braises), braises aussi dans la gueule du crane. Lanternes : six LANTERNES vanilla (pieces
 rapportees, lumiere chaude) aux potences de fer forge a fleurons d'os. Pieces rapportees avec repli vanilla : tete de
@@ -207,45 +206,6 @@ def emblem_dragon(p, cx, cy, s, small=False):
                 drawn.add(q)
 
 
-def p_cut_banniere_dragon(p):
-    """Grande banniere rouge au dragon noir : champ a plis ombres, bordure et franges OCRE a glands, coutures,
-    fourreau du haut, bas en pointes, salissure de suie en bas."""
-    w, h = p.w, p.h
-    s = p.s
-    p.clear_all(V["ban_dd"])
-    tip = int(h * 0.82)
-    for j in range(h):
-        for i in range(w):
-            x = abs(i + 0.5 - w / 2) / (w / 2)
-            bottom = tip + (h - 3 - tip) * abs(math.cos(x * math.pi * 1.5))
-            if j > bottom:
-                continue
-            f = math.sin((i + 0.5) / w * math.pi * 4 + 0.3) * 0.5 + 0.5
-            c = mix(V["ban_d"], V["ban_l"], 0.18 + f * 0.55)
-            if j > h * 0.66:
-                c = mix(c, V["emb"], (j - h * 0.66) / (h * 0.34) * 0.4)
-            if i < 2 * s or i >= w - 2 * s or j > bottom - 2 * s:
-                c = V["fr"] if (i // s + j // s) % 3 else V["fr_l"]
-                if i < s or i >= w - s or j > bottom - s:
-                    c = V["fr_d"]
-            elif (3 * s <= i < 4 * s or w - 4 * s <= i < w - 3 * s) and j > 4 * s:
-                c = mix(c, V["ban_dd"], 0.45)
-            if j < 4 * s:
-                c = V["iron_d"] if j < 2 * s else (V["fr_d"] if j >= 3 * s else V["fr"])
-            p.put(i, j, p.jit(c, 3))
-    for i in range(s, w - s, 2 * s):
-        x = abs(i + 0.5 - w / 2) / (w / 2)
-        bt = int(tip + (h - 3 * s - tip) * abs(math.cos(x * math.pi * 1.5)))
-        for dd in range(1, 3 * s + 1):
-            if bt + dd < h:
-                for a in range(s):
-                    p.put(i + a, bt + dd, V["fr"] if dd < 2 * s else V["fr_d"])
-    emblem_dragon(p, w / 2, h * 0.43, w * 0.36)
-
-
-p_cut_banniere_dragon.hires = True
-
-
 def p_os(p):
     """Os : ivoire patine, fissures fines, ombre sur les bords, taches brunes."""
     w, h = p.w, p.h
@@ -304,7 +264,7 @@ def p_cut_flamme(p):
 
 EXTRA = {
     "planches_ferrees": (64, 64, p_planches_ferrees), "ecailles": (64, 64, p_ecailles),
-    "cut_lambrequin_dents": (32, 10, p_cut_lambrequin_dents), "cut_banniere_dragon": (32, 52, p_cut_banniere_dragon),
+    "cut_lambrequin_dents": (32, 10, p_cut_lambrequin_dents),
     "os": (16, 16, p_os), "bone_s": (8, 8, cl.p_metal_s("bone", "bone_l", "bone_d")),
     "horn_s": (8, 8, cl.p_metal_s("horn", "horn_l", "horn_d")),
     "orbite": (8, 8, cl.p_flat("emb_d", "emb", "emb_d")),
@@ -542,7 +502,7 @@ cb.ITEMS["arbalete"] = _arbalete
 cb.ITEMS["os_pile"] = _os_pile
 
 LUGGAGE = [
-    dict(kind="malle", x=0.0, z=(-2.62, -2.02), w=0.92, h=0.42, lash=(-2.52,),
+    dict(kind="caisse", x=0.0, z=(-2.62, -2.02), w=0.92, h=0.42, lash=(-2.52,),
          top=[dict(kind="att", item="farmersdelight:cooking_pot", fallback="minecraft:cauldron", scale=0.4,
                    zc=-2.26, dx=0.14, h=0.94)]),
     dict(kind="arbalete", x=0.0, z=(-1.82, -0.8)),
@@ -593,18 +553,6 @@ def brazier(m, S, cs, B, X, k=6):
                  cl.basis((math.cos(ar), 0, -math.sin(ar)), (0, 1, 0)), "cut_flamme")
     B["lights"].append((hx, yb + 0.2, hz))
     X["particles"].append({"pos": [hx, round(yb + 0.25, 3), hz], "kind": "braises", "rate": 3})
-
-
-def mast(m, S, cs):
-    """Mat a l'arriere gauche du toit, pique de fer, fanion rouge au crane de dragon (os banniere_2)."""
-    x, zm = 0.7, -2.45
-    yb = cb.roof_y(S, x) - 0.05
-    top = 4.72
-    m.box(cs, "mat", x - 0.035, yb, zm - 0.035, x + 0.035, top + 0.04, zm + 0.035, "beam_v")
-    m.box(cs, "mat_pique", x - 0.025, top + 0.02, zm - 0.025, x + 0.025, top + 0.17, zm + 0.025, "steel_s")
-    m.box(cs, "mat_bague", x - 0.05, yb + 0.1, zm - 0.05, x + 0.05, yb + 0.18, zm + 0.05, "iron_s")
-    mb = m.bone("banniere_2", cs, pivot=(x, top, zm))
-    cl.hang(m, mb, "cut_fanion", (x, top, zm - 0.31), 0.56, 0.38, (1, 0, 0), "cut_flag")
 
 
 def porch_skulls(S, B):
@@ -676,21 +624,26 @@ def trophee_crane(m, cs):
 
 
 def interieur(m, S, cs, B):
-    """Salle des trophees : arbalete de chasse accrochee au flanc gauche au-dessus d'un coffre a carreaux, crane de
+    """Salle des trophees : arbalete de chasse accrochee au flanc gauche au-dessus d'un tonnelet de carreaux, crane de
     dragon sur son ecu au-dessus d'une caisse d'ecailles cerclee de fer (bloc d'os vanilla dessus) dans l'angle arriere
     gauche ; peau d'ecailles tendue sur son cadre au flanc droit au-dessus d'un tonneau (crane de squelette vanilla),
     tonneau de lances dans l'angle arriere droit, collier de crocs cloue au mur ; tete de dragon vanilla, ecailles
-    eparses et bougies rouges sur les bahuts avant."""
+    eparses et bougies rouges sur les etageres avant (1.44 : plus de coffre)."""
     YF = S["YF"]
     atts = B["atts"]
-    # --- flanc gauche : arbalete au mur, coffre a carreaux dessous
+    # --- flanc gauche : arbalete au mur, tonnelet de carreaux dessous (1.44 : a la place du coffre) ; carreaux
+    # debout dans le tonnelet, pointe en bas, empennages alternes (jamais deux faces paralleles voisines)
     arbalete_murale(m, cs)
-    cb.chest(m, cs, "coffre_chasse", (0.6, YF - 0.02, -1.28), (0.9, 1.84, -0.82), "-x", band="iron_s",
-             lock="bone_s")
-    for k, xc in enumerate((0.69, 0.79)):
-        m.box(cs, "carreau_%d" % k, xc - 0.016, 1.84, -1.13, xc + 0.016, 1.872, -0.97, "hampe")
-        m.box(cs, "carreau_%d_fer" % k, xc - 0.036, 1.84, -0.99, xc + 0.036, 1.892, -0.96, "steel_s")
-        m.box(cs, "carreau_%d_empennage" % k, xc - 0.036, 1.84, -1.14, xc + 0.036, 1.892, -1.11, "fabric")
+    cb.barrel(m, cs, "tonnelet_carreaux", (0.75, YF - 0.02, -1.05), 0.15, 0.42)
+    yt = YF - 0.02 + 0.42
+    for k, (xc, zc, top) in enumerate(((0.7, -1.1, 2.06), (0.8, -1.085, 2.0), (0.72, -0.995, 2.03),
+                                       (0.795, -1.0, 2.09))):
+        m.box(cs, "carreau_%d" % k, xc - 0.016, yt - 0.12, zc - 0.016, xc + 0.016, top, zc + 0.016, "hampe")
+        if k % 2:
+            lo, hi = (xc - 0.006, top - 0.11, zc - 0.04), (xc + 0.006, top - 0.01, zc + 0.04)
+        else:
+            lo, hi = (xc - 0.04, top - 0.11, zc - 0.006), (xc + 0.04, top - 0.01, zc + 0.006)
+        m.box(cs, "carreau_%d_empennage" % k, *lo, *hi, "fabric")
     # angle arriere gauche : caisse d'ecailles cerclee de fer, bloc d'os vanilla dessus ; crane de dragon au mur
     m.box(cs, "caisse_ecailles", 0.54, YF - 0.02, -2.18, 0.9, 1.84, -1.82,
           {"all": "planches_ferrees", "+y": "ecailles"})
@@ -728,11 +681,11 @@ def interieur(m, S, cs, B):
     for k, (zc, L, w, dz) in enumerate(crocs):
         corne(m, cs, "collier_croc_%d" % k, (-0.995, 2.5, zc), (0.2 + 0.01 * k, -1.0, dz), L, w, segs=2,
               curl=(0.5, 0.1, 0.0), mats=["bone_s", "horn_s" if k == 2 else "bone_s"], taper=0.3)
-    # --- bahuts avant : tete de dragon vanilla (gauche) ; ecailles eparses et bougies rouges (droite)
+    # --- dessus des etageres avant : tete de dragon vanilla (gauche) ; ecailles eparses et bougies rouges (droite)
     atts.append(cb.attachment("caisse", "minecraft:dragon_head", (0.74, 2.42 + 0.5 * 0.26, 1.16), 0.26,
                               rot=(0.0, 90.0, 0.0)))
-    m.box(cs, "bahut_ecaille_0", -0.9, 2.42, 1.1, -0.72, 2.452, 1.22, {"all": "leather", "+y": "ecailles"})
-    m.box(cs, "bahut_ecaille_1", -0.86, 2.452, 1.12, -0.74, 2.484, 1.2, {"all": "leather", "+y": "ecailles"})
+    m.box(cs, "etagere_dessus_ecaille_0", -0.9, 2.42, 1.1, -0.72, 2.452, 1.22, {"all": "leather", "+y": "ecailles"})
+    m.box(cs, "etagere_dessus_ecaille_1", -0.86, 2.452, 1.12, -0.74, 2.484, 1.2, {"all": "leather", "+y": "ecailles"})
     atts.append(cb.attachment("caisse", "minecraft:red_candle", (-0.62, 2.42 + 0.25, 1.16), 0.5,
                               "minecraft:candle", state={"candles": "2", "lit": "true"}, light="chaude"))
 
@@ -745,14 +698,13 @@ def build():
         frieze_mat="ecailles", roof_mat={"all": "canvas_in", "+y": "canvas", "-y": "canvas_in"},
         rib_mat={"all": "iron_s", "+y": "iron_s"}, valance_mat="cut_lambrequin_dents", luggage=LUGGAGE,
         lash_mat="chain", lug_band="iron_s", lug_lock="iron_s", bracket_mat="iron_s", finial_mat="bone_s",
-        stud_mat="iron_s", banner_mat="cut_banniere_dragon",
-        banner_kw=dict(z_center=-0.95, width=0.8, length=1.2),
+        stud_mat="iron_s",
         lantern_att=dict(item="minecraft:lantern", fallback=None, light="chaude"),
-        wheel_kw=dict(cap_mat="iron_s", tyre_mat="iron"), side_chest=False,
+        wheel_kw=dict(cap_mat="iron_s", tyre_mat="iron"), side_barrel=False,
         # 1.43 : porte arriere et interieur (lanterne du plafond : os lanterne_7, le brasero occupe lanterne_6)
         door_deco=porte_deco, interior_fn=interieur, interior_lantern_k=7, interior_lantern_z=-1.8,
         hinge_mat="iron_s", handle_mat="bone_s",
-        rose_mat="iron_s", cupboard_front="planches_ferrees",
+        rose_mat="iron_s", shelf_back="planches_ferrees",
     )
     B = cb.build(m, S, o)
     cs = B["caisse"]
@@ -761,15 +713,15 @@ def build():
     trophies(m, S, cs, B)
     harpoon(m, S, cs)
     brazier(m, S, cs, B, X)
-    mast(m, S, cs)
     porch_skulls(S, B)
     return m, S, B, X
 
 
 def main():
     m, S, B, X = build()
+    # deck_top : haut 1.43 de la boite du chargement (mat a fanion compris) : vue de pilotage inchangee
     cl.finish(m, lambda mod: cb.descriptor(S, B, mod, "caravane_dragon", "chasseur_dragons", X["particles"],
-                                           anchors_extra=X["anchors"]), pivots=B["pivots"])
+                                           anchors_extra=X["anchors"], deck_top=4.89), pivots=B["pivots"])
 
 
 if __name__ == "__main__":

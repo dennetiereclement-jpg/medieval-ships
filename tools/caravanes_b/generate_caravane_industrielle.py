@@ -6,8 +6,8 @@ vapeur, soupape a contrepoids, sifflet) avec sa boite a fumee et une haute CHEMI
 emetteur de fumee au sommet), son FOYER a porte rougeoyante a l'arriere, deux ECHAPPEMENTS de cuivre aux coins
 arriere (vapeur) et quatre tuyaux de cuivre vers des boites a vannes posees sur la toile (vapeur) ; sous le plancher
 du flanc droit un BLOC MOTEUR (deux cylindres, tiges de piston animees piston_0/1, grand engrenage engrenage_x_0 et
-pignon engrenage_x_1). Chargement a l'avant : caisse de charbon, coffre a outils de tole, malle surmontee d'une
-caisse de pommes de terre de Farmer's Delight (repli : tonneau), couvertures roulees cerclees de fer.
+pignon engrenage_x_1). Chargement a l'avant : caisse de charbon, ballot de toile, caisse surmontee d'une caisse
+de pommes de terre de Farmer's Delight (repli : tonneau), couvertures roulees cerclees de fer.
 Lanternes : six vraies LANTERNES DE CUIVRE vanilla (pieces rapportees, lumiere cuivre) pendues aux potences de fer
 forge ; deux paratonnerres vanilla sur le foyer.
 
@@ -437,8 +437,8 @@ def engine(m, S, cs, X):
 
 LUGGAGE = [
     dict(kind="caisse", x=0.3, z=(0.62, 1.04), w=0.48, h=0.38, top_mat="charbon", lash=(0.83,)),
-    dict(kind="malle", x=-0.3, z=(0.6, 1.08), w=0.46, h=0.4, mat="tole", front="tole", lash=(0.84,)),
-    dict(kind="malle", x=0.0, z=(1.22, 1.72), w=0.76, h=0.34, lash=(1.64,),
+    dict(kind="ballot", x=-0.3, z=(0.6, 1.08), w=0.46, h=0.4, lash=(0.84,)),
+    dict(kind="caisse", x=0.0, z=(1.22, 1.72), w=0.76, h=0.34, lash=(1.64,),
          top=[dict(kind="att", item="farmersdelight:potato_crate", fallback="minecraft:barrel", scale=0.38, zc=1.38,
                    dx=0.12)]),
     dict(kind="rouleau", x=0.9, z=(-2.42, -1.55), r=0.14, strap="iron_s"),
@@ -460,7 +460,7 @@ def porte_deco(m, pb, d):
 def interieur(m, S, cs, B):
     """Atelier roulant : etabli a etau, engrenages et outils, panneau a outils au mur (flanc gauche) ; reservoir de
     cuivre cercle de laiton, tuyauterie, vannes a volant et panneau de manometres (flanc droit) ; caisses empilees et
-    caisse de charbon ; lampe de cuivre (piece vanilla) et caisse de pieces sur les bahuts avant."""
+    caisse de charbon ; lampe de cuivre (piece vanilla) et caisse de pieces sur les etageres avant."""
     YF = S["YF"]
     # --- flanc gauche : etabli
     z0, z1 = -1.8, -0.66
@@ -509,11 +509,12 @@ def interieur(m, S, cs, B):
     gauge(m, cs, "mano_int_0", (-0.935, 2.55, -1.22), (1, 0, 0), r=0.075)
     gauge(m, cs, "mano_int_1", (-0.935, 2.36, -1.05), (1, 0, 0), r=0.065)
     m.box(cs, "caisse_charbon_int", -0.92, YF - 0.02, -1.64, -0.56, 1.68, -1.3, {"all": "crate_side", "+y": "charbon"})
-    # --- bahuts avant : lampe de cuivre vanilla (repli lanterne) et caisse de pieces
+    # --- dessus des etageres avant : lampe de cuivre vanilla (repli lanterne) et caisse de pieces
     B["atts"].append(cb.attachment("caisse", "minecraft:copper_lantern", (0.75, 2.42 + 0.25, 1.17), 0.5,
                                    "minecraft:lantern", light="cuivre"))
-    m.box(cs, "bahut_caisse_pieces", -0.88, 2.42, 1.1, -0.66, 2.6, 1.24, {"all": "crate_side", "+y": "crate_top"})
-    cl.cylinder_y(m, cs, "bahut_engrenage", (-0.58, 2.4, 1.17), 0.06, 0.06, "brass_s", end="brass_s")
+    m.box(cs, "etagere_dessus_caisse_pieces", -0.88, 2.42, 1.1, -0.66, 2.6, 1.24,
+          {"all": "crate_side", "+y": "crate_top"})
+    cl.cylinder_y(m, cs, "etagere_dessus_engrenage", (-0.58, 2.4, 1.17), 0.06, 0.06, "brass_s", end="brass_s")
 
 
 def build():
@@ -522,12 +523,12 @@ def build():
     o = dict(
         panel="tole", roof_mat={"all": "iron_s", "+y": "tole_toit", "-y": "iron"},
         rib_mat={"all": "iron_s", "+y": "brass_s"}, cap_mat="brass_s", finial_mat="brass_s",
-        luggage=LUGGAGE, side_chest=False, lantern_y=S["YE"] - 0.24, lug_band="brass_s", lug_lock="brass_s",
+        luggage=LUGGAGE, side_barrel=False, lantern_y=S["YE"] - 0.24, lug_band="brass_s", lug_lock="brass_s",
         lantern_att=dict(item="minecraft:copper_lantern", fallback="minecraft:lantern", light="cuivre",
                          items={2: "minecraft:exposed_copper_lantern", 3: "minecraft:exposed_copper_lantern"}),
         wheel_kw=dict(spoke_mat="iron", hub_mat={"all": "iron", "+x": "iron_s", "-x": "iron_s"}, cap_mat="brass_s"),
         # 1.43 : porte arriere et interieur
-        door_deco=porte_deco, interior_fn=interieur, cupboard_front="tole", rose_mat="brass_s", hinge_mat="iron_s",
+        door_deco=porte_deco, interior_fn=interieur, shelf_back="tole", rose_mat="brass_s", hinge_mat="iron_s",
         handle_mat="brass_s",
     )
     B = cb.build(m, S, o)

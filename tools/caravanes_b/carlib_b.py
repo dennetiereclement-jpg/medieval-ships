@@ -86,6 +86,7 @@ BASE_PAL = dict(
     iron="4a4744", iron_l="7a7670", iron_d="262422", iron_h="a8a298", rust="8a5226", rust_l="b06a30",
     rope="b8955a", rope_l="dcc08a", rope_d="7a5c32",
     linen="d8d2c2", linen_l="f0ece2", linen_d="a49c8a", blood="7e1812", blood_l="a8261c",
+    jute="9e8658", jute_l="c0a674", jute_d="6a5634",
     steel="aeb2b6", steel_l="e2e6e8", steel_d="62666a", steel_h="f2f4f4", steel_dd="3a3c40",
     gl="ffe08a", g="ffb43c", gd="d0741a", gw="fff6d0",
     paper="e2d4b0", paper_d="b09a70", ink="5a3e22",
@@ -710,6 +711,23 @@ def p_linen(p):
             for dj in range(-1, 2):
                 if rng.random() < 0.55:
                     p.put((i + di) % p.w, (j + dj) % p.h, p.jit(V["blood"], 6))
+
+
+def p_toile_ballot(p):
+    """Toile de jute des ballots (1.44) : trame grossiere, couture claire, quelques fibres sombres (ni taches ni motif)."""
+    rng = p.rng
+    for j in range(p.h):
+        for i in range(p.w):
+            c = V["jute"] if (i + j) % 2 else mix(V["jute"], V["jute_d"], 0.3)
+            if j % 5 == 2:
+                c = mix(c, V["jute_l"], 0.3)
+            p.put(i, j, p.jit(c, 5))
+    for i in range(p.w):
+        p.put(i, 11, p.jit(V["jute_d"], 3) if i % 3 else p.jit(V["jute_l"], 3))
+    for _ in range(6):
+        i, j = rng.randrange(p.w), rng.randrange(p.h)
+        for d in range(3):
+            p.put((i + d) % p.w, j, p.jit(mix(V["jute_d"], V["dirt_d"], 0.4), 4))
 
 
 # ====== [copie de batlib_o.py 461-475 : PAPER]
@@ -2756,6 +2774,7 @@ BASE_MATERIALS = {
     "cut_banner": (32, 52, p_cut_banner), "cut_flag": (16, 10, p_cut_flag), "paper": (8, 10, p_paper),
     "glow_core": (8, 8, p_glow_core), "steel_s": (8, 8, p_metal_s("steel", "steel_l", "steel_d")),
     "glow_crystal": (8, 16, p_crystal), "linen": (64, 64, p_linen),
+    "toile_ballot": (16, 16, p_toile_ballot),
     "panneau": (16, 24, p_panneau), "panneau_l": (24, 16, p_panneau), "panneau_nu": (16, 16, p_panneau_nu),
     "glow_interieur": (16, 24, p_glow_interieur), "cut_drape": (10, 26, p_cut_drape),
     # 1.43 : interieur et porte arriere (les themes les remplacent dans leurs materiaux EXTRA)
@@ -3239,7 +3258,7 @@ def audit(model, tex, required=(), verbose=True, max_cubes=MAX_CUBES, pivots=Non
     for n in ("roue_av_g", "roue_av_d"):
         if n in chains and "train_avant" not in chains[n]:
             probs.append("roue avant hors du train_avant: " + n)
-    for pref in ("lanterne_", "banniere_", "bagage_"):
+    for pref in ("lanterne_", "bagage_"):        # 1.44 : plus de bannieres (os banniere_* facultatifs)
         if not any(n.startswith(pref) for n in names):
             probs.append("aucun os " + pref + "*")
     if pivots:

@@ -3,9 +3,9 @@
 Une roulotte de mage sur la structure commune massive (caravane_base_b), VIOLET et OR (plus d'or que l'arcanique) :
 parois de planches violettes semees de RUNES dorees, toit de toile indigo a ETOILES et croissant d'or, arceaux,
 chapiteaux, corniches et lambrequins dores, rideaux et coussins de velours violet, fenetres et interieur violets,
-grandes BANNIERES au GRIMOIRE ouvert surmonte d'une etoile, CERCLES DE RUNES lumineux sur les flancs arriere. Sur le
-toit : malle cerclee d'or portant une pile de livres (Furnish ; repli : bibliotheque vanilla), ETAGERE DE LIVRES a
-corniche doree, GLOBE terrestre sur pied dore, casier a PARCHEMINS, malle portant des bougies violettes allumees
+CERCLES DE RUNES lumineux sur les flancs arriere. Sur le
+toit : ballot d'etoffe portant une pile de livres (Furnish ; repli : bibliotheque vanilla), ETAGERE DE LIVRES a
+corniche doree, GLOBE terrestre sur pied dore, casier a PARCHEMINS, caisse portant des bougies violettes allumees
 (vanilla), caisse portant une grappe d'amethyste (vanilla), couvertures violettes roulees, trois grappes de CRISTAUX
 violets lumineux (os cristal_*, particules magie). Lanternes : six LANTERNES VIOLETTES du modele (verre violet
 lumineux a resille doree, flamme, armature et chapeaux dores) aux potences de fer forge, lumiere violette.
@@ -304,13 +304,14 @@ cb.ITEMS["globe"] = _globe
 cb.ITEMS["parchemins"] = _parchemins
 
 LUGGAGE = [
-    dict(kind="malle", x=0.0, z=(-2.55, -1.95), w=0.95, h=0.46, lash=(-2.47,),
-         top=[dict(kind="att", item="furnish:book_pile", fallback="minecraft:bookshelf", scale=0.4, zc=-2.2,
+    # ballot d'etoffe sangle par le milieu (une chaine au bord le ferait lire comme un coffre cercle d'or)
+    dict(kind="ballot", x=0.0, z=(-2.55, -1.95), w=0.95, h=0.46, lash=(-2.3,), mat="fabric",
+         top=[dict(kind="att", item="furnish:book_pile", fallback="minecraft:bookshelf", scale=0.4, zc=-2.07,
                    dx=0.1, h=0.5)]),
     dict(kind="etagere", x=0.0, z=(-1.82, -1.04), w=0.7, h=0.42),
     dict(kind="globe", x=0.0, z=(-0.9, -0.4)),
     dict(kind="parchemins", x=0.0, z=(-0.24, 0.3)),
-    dict(kind="malle", x=0.0, z=(0.45, 1.0), w=0.85, h=0.38, lash=(0.53,),
+    dict(kind="caisse", x=0.0, z=(0.45, 1.0), w=0.85, h=0.38, lash=(0.53,),
          top=[dict(kind="att", item="minecraft:purple_candle", fallback=None, scale=0.5, zc=0.8, dx=0.12, h=0.4,
                    state={"candles": "3", "lit": "true"})]),
     dict(kind="caisse", x=0.0, z=(1.14, 1.6), w=0.5, h=0.3,
@@ -402,7 +403,7 @@ def interieur(m, S, cs, B):
     """Cabinet de l'archimage : grande bibliotheque a corniche doree (flanc gauche, rangs de livres, chandelle et
     amethyste vanilla) ; pupitre incline portant un grimoire ouvert, candelabre a bougies violettes vanilla, etagere
     de fioles lumineuses, cercle de runes au mur et globe terrestre sur pied dans l'angle arriere (flanc droit) ;
-    pile de livres (Furnish, repli bibliotheque vanilla) au pied du pupitre ; livres et bougies sur les bahuts avant.
+    pile de livres (Furnish, repli bibliotheque vanilla) au pied du pupitre ; livres et bougies sur les etageres avant.
     Plafond etoile (face interieure du toit)."""
     YF = S["YF"]
     atts = B["atts"]
@@ -465,8 +466,9 @@ def interieur(m, S, cs, B):
     m.box(cs, "globe_int_pivot", gx - 0.02, 1.94, gz - 0.02, gx + 0.02, 2.02, gz + 0.02, "trim_s")
     atts.append(cb.attachment("caisse", "furnish:book_pile", (-0.62, YF + 0.5 * 0.36, -0.62), 0.36,
                               "minecraft:bookshelf"))
-    # --- bahuts avant : livres (gauche), bougies et amethyste (droite)
-    m.box(cs, "bahut_livres", 0.62, 2.42, 1.1, 0.9, 2.62, 1.22, {"all": "leather", "-z": "livres", "+y": "paper"})
+    # --- dessus des etageres avant : livres (gauche), bougies et amethyste (droite)
+    m.box(cs, "etagere_dessus_livres", 0.62, 2.42, 1.1, 0.9, 2.62, 1.22,
+          {"all": "leather", "-z": "livres", "+y": "paper"})
     atts.append(cb.attachment("caisse", "minecraft:purple_candle", (-0.66, 2.42 + 0.25, 1.16), 0.5,
                               "minecraft:candle", state={"candles": "3", "lit": "true"}, light="violette"))
     atts.append(cb.attachment("caisse", "minecraft:amethyst_cluster", (-0.85, 2.42 + 0.5 * 0.3, 1.16), 0.3,
@@ -481,7 +483,7 @@ def build():
         roof_mat={"all": "canvas_in", "+y": "toit_etoiles", "-y": "toit_etoiles"},
         rib_mat={"all": "trim_s"}, valance_mat="cut_lambrequin_or", luggage=LUGGAGE,
         lash_mat="trim_s", lug_band="trim_s", lug_lock="trim_s", bracket_mat="iron_s",
-        lantern_fn=lanterne_violette, lantern_kw=dict(chain=0.34), banner_kw=dict(z_center=-0.95, width=0.8, length=1.2),
+        lantern_fn=lanterne_violette, lantern_kw=dict(chain=0.34),
         wheel_kw=dict(cap_mat="trim_s"),
         # 1.43 : porte arriere et interieur (plafond etoile : face -y du toit)
         door_deco=porte_deco, interior_fn=interieur, hinge_mat="trim_s", handle_mat="trim_s", rose_mat="trim_s",
