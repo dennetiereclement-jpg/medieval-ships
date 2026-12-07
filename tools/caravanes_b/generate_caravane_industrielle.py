@@ -526,7 +526,7 @@ def build():
         luggage=LUGGAGE, side_barrel=False, lantern_y=S["YE"] - 0.24, lug_band="brass_s", lug_lock="brass_s",
         lantern_att=dict(item="minecraft:copper_lantern", fallback="minecraft:lantern", light="cuivre",
                          items={2: "minecraft:exposed_copper_lantern", 3: "minecraft:exposed_copper_lantern"}),
-        wheel_kw=dict(spoke_mat="iron", hub_mat={"all": "iron", "+x": "iron_s", "-x": "iron_s"}, cap_mat="brass_s"),
+        wheel_kw=dict(spoke_mat="rai_fer", hub_mat={"all": "iron", "+x": "iron_s", "-x": "iron_s"}, cap_mat="brass_s"),
         # 1.43 : porte arriere et interieur
         door_deco=porte_deco, interior_fn=interieur, shelf_back="tole", rose_mat="brass_s", hinge_mat="iron_s",
         handle_mat="brass_s",

@@ -428,7 +428,7 @@ def build():
         rib_mat={"all": "iron_s", "+y": "trim_s"}, valance_mat="cut_lambrequin_rouge", luggage=LUGGAGE,
         lash_mat="chain", lug_band="trim_s", lug_lock="trim_s", bracket_mat="iron_s",
         lantern_att=dict(item="minecraft:lantern", fallback=None, light="chaude"),
-        wheel_kw=dict(cap_mat="trim_s", tyre_mat="iron"), shaft_rise=0.51, lantern_y=2.78,
+        wheel_kw=dict(cap_mat="trim_s"), shaft_rise=0.51, lantern_y=2.78,
         # 1.43 : porte arriere et interieur
         door_deco=porte_deco, interior_fn=interieur, hinge_mat="iron_s", handle_mat="trim_s", rose_mat="trim_s",
     )

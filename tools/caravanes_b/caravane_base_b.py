@@ -153,14 +153,17 @@ def big_wheel(m, bone, name, c, R, side, n, ns, w, fel, hub, hub_len, cap_r, o):
     kw = o.get("wheel_kw", {})
     Rf = R - 0.035
     Lf = 2 * Rf * math.tan(math.pi / n) + 0.004
-    rim = kw.get("rim_mat", {"all": "beam_h", "+z": "end", "-z": "end"})
+    # 1.45 : flancs de jante peints (ombre du bandage, joints, cheville), bandage boulonne a bande de roulement polie,
+    # rais biseautes, moyeu a cercles de fer peints (images etirees, voir carlib_b)
+    rim = kw.get("rim_mat", {"all": "beam_h", "+x": "jante", "-x": "jante", "+z": "end", "-z": "end"})
     for k in range(n):
         cl.ring_seg(m, bone, "%s_jante_%d" % (name, k), c, Rf, 180 + (k + 0.5) * 360.0 / n, Lf, w, fel, rim,
                     off=D * (k % 2) - D / 2)
     Lt = 2 * R * math.tan(math.pi / n) + 0.004
     for k in range(n):
         cl.ring_seg(m, bone, "%s_bandage_%d" % (name, k), c, R, 180 + k * 360.0 / n, Lt, w - 0.1, 0.06,
-                    kw.get("tyre_mat", "iron"), off=D * (k % 2) - D / 2)
+                    kw.get("tyre_mat", {"all": "iron", "+x": "bandage", "-x": "bandage", "+y": "bande_roul"}),
+                    off=D * (k % 2) - D / 2)
     cl.OPENWORK.append((np.array(c, float), Rf - fel + 0.005))
     sw, sd = kw.get("spoke", (0.085, 0.1))
     for j in range(ns):
@@ -168,9 +171,9 @@ def big_wheel(m, bone, name, c, R, side, n, ns, w, fel, hub, hub_len, cap_r, o):
         fr = cl.Frame(c, cl._rx(a))
         of = D * (j % 2) - D / 2
         m.box(bone, "%s_rai_%d" % (name, j), cx - sw / 2 + of, cy + hub * 0.6, cz - sd / 2, cx + sw / 2 + of,
-              cy + Rf - fel + 0.035, cz + sd / 2, {"all": kw.get("spoke_mat", "beam_h"), "+y": "end", "-y": "end"},
+              cy + Rf - fel + 0.035, cz + sd / 2, {"all": kw.get("spoke_mat", "rai"), "+y": "end", "-y": "end"},
               frame=fr)
-    hm = kw.get("hub_mat", {"all": "beam_h", "+x": "end", "-x": "end"})
+    hm = kw.get("hub_mat", {"all": "moyeu", "+x": "end", "-x": "end"})
     m.box(bone, name + "_moyeu", cx - hub_len / 2, cy - hub, cz - hub, cx + hub_len / 2, cy + hub, cz + hub, hm)
     m.box(bone, name + "_moyeu_b", cx - hub_len / 2 + 0.03, cy - hub, cz - hub, cx + hub_len / 2 - 0.03, cy + hub,
           cz + hub, {"all": "iron_s"}, frame=cl.Frame(c, cl._rx(45)))
@@ -208,6 +211,21 @@ def leaf_spring(m, bone, name, x, z, y0, y1, half, mat="iron", brides=True, top=
               y1 + 0.05 if top is None else top, z + s * half + 0.05, "iron_s")
 
 
+def brake(m, S, bone, hy):
+    """1.45 : patin de frein devant chaque roue arriere, a hauteur du moyeu (bois a semelle de fer, desserre : a 6 cm
+    des coins du bandage, qui ne le touchent jamais en tournant), levier de fer en biais jusque sous le bas de caisse."""
+    R = S["RR"] * 1.0155 + 0.003            # coins des segments de bandage
+    z0 = S["ZRA"] + R + 0.06
+    for side in (1, -1):
+        t = S["TR"]
+        x0, x1 = xs(side, t - 0.06, t + 0.06)
+        m.box(bone, "frein_patin_%s" % sn(side), x0, hy - 0.14, z0, x1, hy + 0.14, z0 + 0.07,
+              {"all": "beam_h", "-z": "iron_s", "+y": "end", "-y": "end"})
+        zc = z0 + 0.035
+        cl.rod(m, bone, "frein_levier_%s" % sn(side), (side * (t - 0.02), hy + 0.08, zc),
+               (side * (S["XW"] + 0.05), S["YF0"] - 0.1, zc), w=0.05, d=0.05, mat="iron_s", end="iron_s")
+
+
 # ---------------------------------------------------------------- roues, essieux, train avant, brancards
 def running_gear(m, S, o):
     root = m.root
@@ -227,6 +245,8 @@ def running_gear(m, S, o):
     for side in (1, -1):
         leaf_spring(m, root, "ressort_ar_%s" % sn(side), side * 0.8, S["ZRA"], hy + 0.085, S["YF0"] - 0.16, 0.5,
                     top=S["YF0"] + 0.03)
+    if o.get("frein", True):
+        brake(m, S, root, hy)
     # train avant (pivot = cheville ouvriere)
     yt = S["YF0"] - 0.12
     ta = m.bone("train_avant", root, pivot=(0.0, yt, S["ZFA"]))
@@ -264,6 +284,12 @@ def running_gear(m, S, o):
         cl.rod(m, br, "limon_%s_0" % sn(side), a, mid + (mid - a) / np.linalg.norm(mid - a) * 0.05, w=0.16, d=0.12,
                mat="beam_h", end="end")
         cl.rod(m, br, "limon_%s_1" % sn(side), mid, tip, w=0.14, d=0.105, mat="beam_h", end="iron_s")
+        # 1.45 : deux frettes de fer sur le limon (porte-traits et bout de la dossiere)
+        u = (tip - mid) / np.linalg.norm(tip - mid)
+        for q, f in enumerate((0.38, 0.72)):
+            pc = mid + (tip - mid) * f
+            cl.rod(m, br, "limon_%s_frette_%d" % (sn(side), q), pc - u * 0.035, pc + u * 0.035, w=0.18, d=0.145,
+                   mat="iron_s", end="iron_s")
         m.box(br, "attache_%s" % sn(side), sx - 0.09, S["HY"] - 0.1, z - 0.24, sx + 0.09, S["HY"] + 0.1, z + 0.02,
               "iron_s")
     yv = S["HY"] + o.get("volee_dy", 0.24)
@@ -1473,13 +1499,33 @@ def build(m, S, o=None):
     # ferment le dessous des portes ; un tonneau d'eau prend la place du coffre (o["side_barrel"])
     if o.get("side_barrel", True):
         side_barrel(m, S, cs, o)
-    B["cabin_seats"] = cabin(m, S, cs, o)
+    # 1.45 : tout ce qui ne se voit que de l'interieur (banquettes, tapis, mobilier, rideaux interieurs, lanterne du
+    # plafond, pieces rapportees interieures) dans le groupe interieur (enfant de caisse, sans rotation) : le moteur ne
+    # le dessine pas quand la camera est dehors et la porte fermee ; ses pieces rapportees portent "interior": true et
+    # ses elements (hors glow_ et cut_) sont nommes lit_* (eclaires par la lanterne interieure)
+    ib = m.bone("interieur", cs, pivot=tuple(cs.pivot))
+    B["interieur"] = ib
+    B["cabin_seats"] = cabin(m, S, ib, o)
     B["lights"] = lanterns(m, S, cs, o, B["atts"])
+    n_ext = len(B["atts"])
     if o.get("amenagement", True):
-        interior(m, S, cs, o, B)
+        interior(m, S, ib, o, B)
+    for a in B["atts"][n_ext:]:
+        a["interior"] = True
+    light_interior(ib)
     B["pivots"] = {"roue_ar_g": B["roue_ar_g"], "roue_ar_d": B["roue_ar_d"], "roue_av_g": B["roue_av_g"],
                    "roue_av_d": B["roue_av_d"], "train_avant": B["train_avant"], "brancards": B["hitch"]}
     return B
+
+
+def light_interior(bone):
+    """1.45 : les elements du groupe interieur (et de ses os : lanterne du plafond) sont nommes lit_* (le moteur les
+    eclaire par la lanterne interieure, lumiere chaude qui scintille), sauf les glow_ (deja lumineux) et les cut_."""
+    for b in bone.boxes:
+        if not b.name.startswith(("glow", "cut_", "lit")):
+            b.name = "lit_" + b.name
+    for ch in bone.children:
+        light_interior(ch)
 
 
 # ---------------------------------------------------------------- descripteur
