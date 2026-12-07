@@ -10,7 +10,8 @@ monde ou dans un repere tourne, resolveur des faces paralleles, export .bbmodel,
     banniere, rideaux, ourlets festonnes, coffres, malles, rouleaux, tonneaux, marches, banquettes ;
   * le contrat d'animation du brief 1.42 (section 6) : os roue_av_g / roue_av_d / roue_ar_g / roue_ar_d (pivot =
     moyeu, axe X), train_avant (pivot = cheville ouvriere), caisse (tout ce qui est suspendu), brancards (pivot =
-    point d'attelage), lanterne_* (pivot = crochet), banniere_* / tissu_* / rideau_* (pivot = bord fixe), bagage_*,
+    point d'attelage), lanterne_* (pivot = crochet), tissu_* / rideau_* (pivot = bord fixe ; 1.44.0 : plus de
+    banniere_*), bagage_*,
     engrenage_x_* / _y_ / _z_, piston_*, cristal_* (elements glow*), cheminee (pivot = sommet, emetteur) ;
   * le descripteur caravanes/caravane_<id>.json (places, attelage, brancards, cheval, rênes, roues, collisions,
     dimensions avec le cheval, foyer camera, ancres sonores, lumieres, particules, profil sonore, theme).
@@ -52,7 +53,7 @@ import generate_galley as GG  # noqa: E402  (conversions de rotation Blockbench)
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
-OUT = os.path.join(SCRATCH, "out143")
+OUT = os.path.join(SCRATCH, "out144")
 REF = os.path.join(SCRATCH, "ref142")
 IDS = ("royale", "guerrier", "druide", "arcanique", "ingenieur")
 TEX = 1024
@@ -1429,11 +1430,11 @@ def p_carpet(p):
 
 
 def p_bench_front(p):
-    """Devant des banquettes-coffres (image etiree, 2 blocs de long) : trois panneaux encadres, poignees du theme."""
+    """Devant des banquettes (image etiree, 2 blocs de long) : trois panneaux encadres (1.44.0 : sans poignees, la
+    banquette ne doit pas passer pour un coffre)."""
     w, h = p.w, p.h
     wb, wl, wd = TH["dwood"]
     lb, ll, ld = TH["wood"]
-    tr = TH["tr"]
     n = 3
     for j in range(h):
         for i in range(w):
@@ -1448,11 +1449,6 @@ def p_bench_front(p):
             else:
                 c = mix(lb, ll, 0.2 + 0.1 * math.sin(i * 1.3))
             p.put(i, j, p.jit(c, 3))
-    for k in range(n):
-        ci = k * (w // n) + (w // n) // 2
-        for di in (-1, 0, 1):
-            p.put(ci + di, h // 2 - 1, tr[1] if di == 0 else tr[0])
-        p.put(ci, h // 2, tr[2])
 
 
 def p_herbs(p):
@@ -2477,6 +2473,26 @@ def chest(m, bone, name, c, size, yaw=0.0, mat="chest", band="trim", lock=True, 
     return fr
 
 
+def bale(m, bone, name, c, size, mat="canvas", rope="rope_h", sink=0.04, ropes=(-0.28, 0.28)):
+    """Ballot de toile (1.44.0, remplace les malles et coffres) : c = (x, dessus du support, z), enfonce de sink ;
+    corps, dessus bombe, renflement au milieu de la hauteur et cordes en travers (x, aux z c + f * size[2] pour f de
+    ropes), qui partent a 0.05 au-dessus du support (au-dessus des bandes d'une caisse dessous). Ecarts entre faces
+    paralleles >= 0.02 (audit) si size[1] >= sink + 0.17 et size[2] >= 0.36. Renvoie le y du dessus du bombe."""
+    x, y, z = c
+    sx, sy, sz = size
+    y0 = y - sink
+    yt = y0 + sy + 0.035
+    m.box(bone, name, x - sx / 2, y0, z - sz / 2, x + sx / 2, y0 + sy, z + sz / 2, mat)
+    m.box(bone, name + "_bombe", x - sx / 2 + 0.03, y0 + sy - 0.01, z - sz / 2 + 0.03, x + sx / 2 - 0.03, yt,
+          z + sz / 2 - 0.03, mat)
+    m.box(bone, name + "_renfle", x - sx / 2 - 0.02, y + 0.07, z - sz / 2 - 0.02, x + sx / 2 + 0.02, y0 + sy - 0.05,
+          z + sz / 2 + 0.02, mat)
+    for k, dz in enumerate(f * sz for f in ropes):
+        m.box(bone, "%s_corde%d" % (name, k), x - sx / 2 - 0.04, y + 0.05, z + dz - 0.025, x + sx / 2 + 0.04, yt + 0.02,
+              z + dz + 0.025, rope)
+    return yt
+
+
 def chest_tops(size):
     """(dessus du couvercle, dessus du bombe) d'un coffre de taille size, relatifs au dessous."""
     sx, sy, sz = size
@@ -3016,9 +3032,11 @@ def contract_problems(model, pivots):
     for n in ANIM_EXACT[:7]:
         if n not in names:
             probs.append("os requis absent: " + n)
-    for pre in ("lanterne_", "banniere_", "rideau_", "tissu_", "bagage_"):
+    for pre in ("lanterne_", "rideau_", "tissu_", "bagage_"):
         if not any(x.startswith(pre) for x in names):
             probs.append("aucun os %s*" % pre)
+    # 1.44.0 : plus de bannieres ni de fanions sur les caravanes 1 a 5
+    probs += ["os de banniere interdit (1.44.0): " + x for x in names if x.startswith("banniere_")]
     for n in set(names):
         if names.count(n) > 1:
             probs.append("nom d'os en double: " + n)

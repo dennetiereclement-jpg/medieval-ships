@@ -1,7 +1,7 @@
 """Caravane 4 -- ARCANIQUE (1.42.0, equipe C) : toile en trois travees (violet runique / beige / violet), panneaux
-violets et or, runes lumineuses incrustees (panneaux et galon de l'arc), banniere violette a la roue runique, lanternes
-du modele a armature doree et verre violet lumineux (halo violet en jeu), grande grappe de cristaux lumineux sur la
-malle de tete de la galerie, fioles lumineuses sur l'etal ; grappes d'amethyste vanilla rapportees sur les pentes.
+violets et or, runes lumineuses incrustees (panneaux et galon de l'arc), medaillons de flanc a la roue runique,
+lanternes du modele a armature doree et verre violet lumineux (halo violet en jeu), grande grappe de cristaux lumineux sur le
+ballot avant de la galerie, fioles lumineuses sur l'etal ; grappes d'amethyste vanilla rapportees sur les pentes.
 Usage : python3 tools/caravanes/generate_caravane_arcanique.py"""
 import os
 import sys
@@ -24,19 +24,18 @@ OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="glow_run
 def decor(m, cs, opts):
     M.arcanique(m, cs, opts)  # 1.43 : amenagement interieur du theme
     D.galerie(m, cs, z0=-2.0, z1=1.62)
-    tops = D.pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", sack="cloth", ropes_front=False,
-                  rope_dz=(-0.21, 0.21))
-    # grande grappe de cristaux sur le coffre de tete (os cristal_0, enfant du bagage), petite a l'arriere
+    tops = D.pile(m, cs, sack="cloth")
+    # grande grappe de cristaux sur le ballot avant (os cristal_0, enfant du bagage), petite a l'arriere
     b3, yt, z3, _ = tops["avant"]
     D.cristaux(m, b3, 0, (0.0, yt, z3), (
         (0.0, 0.0, 0.98, 0.26, 4.0, -3.0), (0.15, 0.0, 0.6, 0.19, 0.0, -28.0), (-0.15, 0.0, 0.67, 0.19, 0.0, 26.0)))
     m.info["crystal_base"] = (0.0, yt, z3)
     m.info.setdefault("lights", []).append((0.0, yt + 0.45, z3))
     b0, yt0, z0, _ = tops["arriere"]
-    D.cristaux(m, b0, 1, (0.0, yt0, z0), (
+    D.cristaux(m, b0, 1, (0.0, yt0 - 0.02, z0), (
         (0.0, 0.0, 0.42, 0.13, 4.0, -3.0), (0.12, 0.0, 0.28, 0.1, 0.0, -28.0), (-0.12, 0.0, 0.3, 0.1, 0.0, 26.0)))
-    y, z0, z1, zc, ylid = D.etal(m, cs, opts, chest_mat="chest_paint")
-    # fioles lumineuses sur la tablette, devant le coffre
+    y, z0, z1, zc, ylid = D.etal(m, cs, opts, bale_mat="cloth")
+    # fioles lumineuses sur la tablette, devant le ballot
     D.fioles(m, cs, y, ((1.20, 0.215, "v", 0.13), (1.31, 0.205, "r", 0.09), (1.42, 0.22, "b", 0.11)))
     D.lambrequins(m, cs, opts)
     # pieces rapportees : vraies grappes d'amethyste couchees sur les pentes de la toile, bourgeons a l'avant

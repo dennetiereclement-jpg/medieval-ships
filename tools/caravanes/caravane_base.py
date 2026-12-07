@@ -1,6 +1,7 @@
 """Architecture commune des caravanes 1 a 5 (1.42.0, equipe C) : train de roulement, chassis, caisse a panneaux, toit
-arrondi, fronton, porche et banquette du conducteur, habitacle a quatre places, lanternes, banniere, rideaux,
-marches, coffres lateraux, galerie de toit, brancards. Chaque generateur (generate_caravane_<id>.py) appelle
+arrondi, fronton, porche et banquette du conducteur, habitacle a quatre places, lanternes, medaillons de
+flanc, rideaux, caissons de bas de caisse, galerie de toit, brancards (1.44.0 : ni marches, ni escaliers, ni coffres,
+ni bannieres ou fanions). Chaque generateur (generate_caravane_<id>.py) appelle
 build(tid, opts, decor) puis ajoute son decor de theme (bagages du toit, vegetation, cristaux, mecanique...).
 
 Mesures (blocs, repere du brief : +z avant, +x flanc gauche = flanc montre par les references, y = 0 au sol) :
@@ -43,10 +44,9 @@ HUB_R = cl.wheel_reach(R_RIM_R, 0.11, N_RIM_R, PH_R) + 0.002
 HUB_F = cl.wheel_reach(R_RIM_F, 0.11, N_RIM_F, PH_F) + 0.002
 HITCH = (0.0, 0.66, 1.55)
 SHAFT_LEN = 2.2                           # (echelle de construction ; x S a l'export)
-STRINGER = ((1.76, 0.23), 0.28)    # pied des limons de l'escalier lateral (x, y) et hauteur du limon
 FRONT_POT = (0.30, 0.16)                  # potences des lanternes avant (longueur, hauteur de la jambe)
 LISOIR_FER = (0.60, 0.04)                 # fers du lisoir avant (x, descente sous le moyeu : dans l'essieu)
-COFFRE_SC = (0.70, 0.52, -1.10)           # coffre sous caisse (x0, y0, z0)
+CAISSON_SC = (0.70, 0.52, -1.10)          # caisson sous la caisse (x0, y0, z0)
 S = 1.25                                  # echelle d'export : caisse ~2.5 x 4.4, roues ~1.7 / 1.35 de diametre
 HORSE = (0.0, 0.0, 4.2)                   # position du cheval dans le repere FINAL (le cheval n'est pas mis a l'echelle)
 KINGPIN = (0.0, 0.76, ZF)
@@ -162,9 +162,9 @@ def chassis(m, cs):
         m.box(cs, "traverse_%d" % k, -0.92, Y_SILL0 + 0.03, z - 0.06, 0.92, Y_SLAB0, z + 0.06,
               {"all": "dbeam_h", "+x": "end", "-x": "end"})
     m.box(cs, "plancher", -HW, Y_SLAB0, Z_REAR - 0.05, HW, Y_FLOOR, Z_PORCH, "dplanks")
-    # coffre a outils sous la caisse, cote escalier, entre deux traverses (masque le jour sous le plancher)
-    m.box(cs, "coffre_sous_caisse", COFFRE_SC[0], COFFRE_SC[1], COFFRE_SC[2], HW - 0.06, Y_SLAB0 + 0.025, -0.32,
-          {"all": "chest", "-y": "dplanks"})
+    # caisson de planches sous la caisse, entre deux traverses (masque le jour sous le plancher)
+    m.box(cs, "caisson_sous_caisse", CAISSON_SC[0], CAISSON_SC[1], CAISSON_SC[2], HW - 0.06, Y_SLAB0 + 0.025, -0.32,
+          "dplanks")
     # lisoir de caisse au-dessus du plateau tournant
     m.box(cs, "lisoir_caisse", -0.7, 0.77, ZF - 0.1, 0.7, Y_SILL0 + 0.05, ZF + 0.1, {"all": "dbeam_h", "+x": "end", "-x": "end"})
     # bordure du plancher (ceinture basse) : x de HW - 0.04 a HW + 0.02
@@ -478,11 +478,6 @@ def porch(m, cs, opts):
         m.box(cs, "garde_corps_%d" % (s > 0), s * 0.88 - 0.035, 1.24, Z_FRONT - 0.02, s * 0.88 + 0.035, 1.31,
               Z_PORCH - 0.12,
               {"all": "beam_h", "+z": "end", "-z": "end"})
-    # marchepied sous le porche (cote +x)
-    m.box(cs, "marchepied_av", 0.42, 0.47, Z_PORCH - 0.3, 0.92, 0.58, Z_PORCH + 0.04, "planks")
-    for e in (0.47, 0.87):
-        m.box(cs, "marchepied_fer_%d" % int(e * 100), e - 0.02, 0.58, Z_PORCH - 0.09, e + 0.02, Y_SLAB0 + 0.02,
-              Z_PORCH - 0.05, "iron")
     m.info["seat0"] = {"pos": [0.0, 1.53, round((zb0 + zb1) / 2, 3)], "yaw": 0}
     m.info["reins"] = [0.0, 1.92, round(zb1 + 0.36, 3)]
 
@@ -614,7 +609,7 @@ def interior(m, cs, opts):
     m.info["seats_in"] = seats
 
 
-# ---------------------------------------------------------------- lanternes d'angle, banniere, rideaux
+# ---------------------------------------------------------------- lanternes d'angle, medaillons de flanc, rideaux
 def corner_lanterns(m, cs, opts):
     """Lanternes d'angle et de porte sur potences de fer forge a volutes (os lanterne_avg/avd/arg/ard/porte, pivot =
     crochet) : a l'avant, potences qui sortent des pieds de l'arc du fronton vers l'exterieur (jambe de force au-dessus
@@ -648,22 +643,23 @@ def corner_lanterns(m, cs, opts):
         cl.hang_lantern(m, cs, "lanterne_porte", mord(hook), size=0.6)
 
 
-def banners(m, cs, opts):
-    """Bannieres (os banniere_g / banniere_d, pivot = milieu de la hampe) pendues par-dessus l'ourlet, sur la moitie
-    arriere des flancs ; hampe doree a pommeaux, pattes de fer vers la rive du toit."""
-    z0, z1 = opts.get("banner_z", (-1.45, -0.47))
-    ytop = ROOF_EY + 0.1
-    L = opts.get("banner_len", 1.28)
+def medallions(m, cs, opts):
+    """Medaillons de flanc (1.44.0 : a la place des bannieres, retirees avec leurs hampes) : au centre du caisson
+    haut de la travee entre les poteaux z -1.42 et -0.5, rosace du theme (carre et carre a 45 deg) et medaillon peint
+    au symbole du theme. Couches (vers l'exterieur depuis la face de la paroi) : -0.04/+0.04, -0.06/+0.06, -0.08/+0.08
+    (le caisson est a -0.02/+0.02, le doublage interieur a -0.10)."""
+    zc, yc = opts.get("medallion_zy", (-0.96, 2.12))
     for s, sd in ((1, "g"), (-1, "d")):
-        x = s * opts.get("banner_x", ROOF_EX + 0.08)
-        b = m.bone("banniere_%s" % sd, cs, pivot=(x, ytop, (z0 + z1) / 2))
-        m.plane_zy(b, "banniere_%s" % sd, z0, ytop - L, z1, ytop, x, "cut_banner", flip=(s < 0))
-        xr = x - s * 0.0275
-        m.box(cs, "hampe_%s" % sd, xr - 0.0475, ytop - 0.015, z0 - 0.06, xr + 0.0475, ytop + 0.035, z1 + 0.06, "trim")
-        for e, zz in ((0, z0 - 0.07), (1, z1 + 0.07)):
-            m.box(cs, "hampe_pommeau_%s%d" % (sd, e), xr - 0.065, ytop - 0.04, zz - 0.03, xr + 0.065, ytop + 0.06, zz + 0.03, "trim")
-            m.box(cs, "hampe_patte_%s%d" % (sd, e), min(x, s * ROOF_EX) - 0.045, ytop - 0.06, zz + (0.05 if e == 0 else -0.08),
-                  max(x, s * ROOF_EX) + 0.045, ytop + 0.055, zz + (0.08 if e == 0 else -0.05), "iron")
+        def lay(a, b):
+            return ((s * HW + s * a, s * HW + s * b) if s > 0 else (s * HW + s * b, s * HW + s * a))
+        face = "+x" if s > 0 else "-x"
+        xa, xb = lay(-0.04, 0.04)
+        m.box(cs, "medaillon_flanc_fond_%s0" % sd, xa, yc - 0.18, zc - 0.18, xb, yc + 0.18, zc + 0.18, "trim")
+        xa, xb = lay(-0.06, 0.06)
+        m.rbox(cs, "medaillon_flanc_fond_%s1" % sd, ((xa + xb) / 2, yc, zc), (xb - xa, 0.32, 0.32), "trim", cl._rx(45))
+        xa, xb = lay(-0.08, 0.08)
+        m.box(cs, "medaillon_flanc_%s" % sd, xa, yc - 0.14, zc - 0.14, xb, yc + 0.14, zc + 0.14,
+              {"all": "trim", face: "medallion"})
 
 
 def curtains(m, cs, opts):
@@ -676,51 +672,24 @@ def curtains(m, cs, opts):
         m.box(cs, "tringle_%s" % sd, xa - 0.03, Y_EAVE - 0.08, z - 0.02, xb + 0.03, Y_EAVE - 0.04, z + 0.02, "iron")
 
 
-# ---------------------------------------------------------------- marches, coffres lateraux, galerie
-def side_steps(m, cs, opts):
-    """Marches d'acces sur le flanc +x, entre les roues, comme sur les references : trois marches encastrees dans
-    deux limons (z -0.42 et 0.09), ferrure de seuil."""
-    zs = (-0.44, 0.09)
-    # quatre marches pleines (giron 0.23, contremarches fermees) entre deux limons epais
-    treads = ((1.12, 1.30, 0.86), (1.22, 1.45, 0.66), (1.37, 1.60, 0.46), (1.52, 1.76, 0.26))
-    for k, (xa, xb, y) in enumerate(treads):
-        m.box(cs, "marche_%d" % k, xa, y - 0.06, zs[0] - 0.05, xb, y, zs[1] + 0.05, {"all": "planks", "+x": "beam_h", "-x": "beam_h"})
-        if k + 1 < len(treads):                          # contremarche sous le nez de la marche k, sur la marche k+1
-            yb = treads[k + 1][2] - 0.03
-            m.box(cs, "contremarche_%d" % k, xb - 0.06, yb, zs[0] - 0.005, xb - 0.02, y - 0.03, zs[1],
-                  {"all": "planks_v", "+y": "end"})
-    for e, z in enumerate(zs):
-        m.seg(cs, "limon_marche_%d" % e, (1.0, Y_FLOOR - 0.02, z), STRINGER[0] + (z,), 0.06, STRINGER[1], "beam",
-              up=(0, 0, 1))
-    m.box(cs, "marche_fer", 0.98, 0.86, zs[0] + 0.05, 1.06, 1.0, 0.04, "iron")
-
-
-def rear_steps(m, cs, opts):
-    """Marchepied arriere repliable sous la porte arriere (deux marches sur pattes de fer)."""
-    for k, (y, z0, z1) in enumerate(((0.7, Z_REAR - 0.3, Z_REAR - 0.08), (0.4, Z_REAR - 0.46, Z_REAR - 0.24))):
-        m.box(cs, "marche_ar_%d" % k, -0.34, y - 0.05, z0, 0.34, y, z1, {"all": "planks", "+z": "beam_h", "-z": "beam_h"})
-    for s in (1, -1):
-        m.seg(cs, "patte_marche_ar_%d" % (s > 0), (s * 0.295, Y_SLAB0, Z_REAR - 0.1), (s * 0.295, 0.33, Z_REAR - 0.44), 0.05,
-              0.04, "iron", up=(1, 0, 0))
-        m.box(cs, "sabot_marche_ar_%d" % (s > 0), s * 0.295 - 0.045, 0.40, -2.49, s * 0.295 + 0.045, 0.47, -2.40, "iron")
-
-
+# ---------------------------------------------------------------- bas de caisse, galerie
 def belly(m, cs, opts):
-    """Coffres de caisse sous le plancher entre les roues, des deux cotes."""
+    """Caissons de bas de caisse sous le plancher entre les roues, des deux cotes (1.44.0 : planches de bas de caisse
+    entre deux montants, ni serrure ni ferrures : rien qui ressemble a un coffre ; plus de marches sur le flanc)."""
     for s, sd in ((1, "g"), (-1, "d")):
         xa, xb = (0.6, HW + 0.04) if s > 0 else (-HW - 0.04, -0.6)
-        m.box(cs, "coffre_caisse_%s" % sd, xa, 0.5, -0.58, xb, 0.95, 0.24,
-              {"all": "chest", ("+x" if s > 0 else "-x"): "chest"})
+        m.box(cs, "caisson_caisse_%s" % sd, xa, 0.5, -0.58, xb, 0.95, 0.24,
+              {"all": "dplanks", ("+x" if s > 0 else "-x"): "planks"})
         xo = s * (HW + 0.04)
         xa2, xb2 = (xo, xo + 0.06) if s > 0 else (xo - 0.06, xo)
         for k, z in enumerate((-0.53, 0.18)):
-            m.box(cs, "coffre_caisse_coin_%s%d" % (sd, k), xa2, 0.52, z - 0.04, xb2, 0.925, z + 0.04, "trim")
-        m.box(cs, "coffre_caisse_serrure_%s" % sd, xa2, 0.72, -0.2, xb2, 0.82, -0.11, "trim")
+            m.box(cs, "caisson_caisse_montant_%s%d" % (sd, k), xa2, 0.52, z - 0.04, xb2, 0.925, z + 0.04,
+                  {"all": "dbeam_v", "+y": "end", "-y": "end"})
 
 
 def ledge(m, cs, opts, s=1):
     """Etal / tablette laterale (flanc s) sous la fenetre : planche sur consoles ; renvoie (x de la face, y du dessus,
-    z0, z1) pour y poser des coffres."""
+    z0, z1) pour y poser des bagages."""
     sd = "g" if s > 0 else "d"
     z0, z1 = opts.get("ledge_z", (-0.62, 0.3))
     xa, xb = (HW, HW + 0.3) if s > 0 else (-HW - 0.3, -HW)
@@ -768,10 +737,8 @@ def build(tid, opts, decor=None):
     porch(m, cs, opts)
     interior(m, cs, opts)
     corner_lanterns(m, cs, opts)
-    banners(m, cs, opts)
+    medallions(m, cs, opts)
     curtains(m, cs, opts)
-    side_steps(m, cs, opts)
-    rear_steps(m, cs, opts)
     belly(m, cs, opts)
     if decor is not None:
         decor(m, cs, opts)

@@ -1,8 +1,9 @@
-"""Planches et controles 1.43.0 (equipe M1, caravanes 1 a 5 : royale, guerrier, druide, arcanique, ingenieur).
+"""Planches et controles 1.43.0 / 1.44.0 (equipe M1, caravanes 1 a 5 : royale, guerrier, druide, arcanique,
+ingenieur).
 
 Lit ce que le jeu dessine (les .bbmodel et descripteurs ecrits par les generateurs) et produit, dans le dossier de
 travail (caravlib.OUT) :
-  * caravane_<id>_143.png : exterieur 3/4 avant et 3/4 arriere-haut (vue de la camera de pilotage), porte fermee et
+  * caravane_<id>_<VER>.png : exterieur 3/4 avant et 3/4 arriere-haut (vue de la camera de pilotage), porte fermee et
     ouverte (vue de l'arriere et de dessus), interieur vu par la porte ouverte, depuis les places assises (yeux au
     niveau du siege + 1,02 bloc : regard vers l'allee, vers l'avant, vers l'arriere) et coupe de dessus ;
   * les controles (affiches, et renvoyes par check()) :
@@ -27,6 +28,7 @@ import caravlib as cl  # noqa: E402
 
 DA = cl.DA
 ASSETS = cl.ASSETS
+VER, VER_AVANT = "1.44.0", "1.43.0"      # version des planches et de la version precedente (--avant)
 
 
 # ---------------------------------------------------------------- chargement
@@ -371,8 +373,8 @@ def sheet(tid, path=None, title=None):
             out.paste(i, (x, y))
             x += i.width
         y += max(i.height for i in r)
-    cl.label(out, title or "caravane_%s (1.43.0) : %d elements" % (tid, len(model["elements"])), (10, 8), 22)
-    p = path or os.path.join(cl.OUT, "caravane_%s_143.png" % tid)
+    cl.label(out, title or "caravane_%s (%s) : %d elements" % (tid, VER, len(model["elements"])), (10, 8), 22)
+    p = path or os.path.join(cl.OUT, "caravane_%s_%s.png" % (tid, VER.replace(".", "")[:3]))
     os.makedirs(os.path.dirname(p), exist_ok=True)
     out.save(p)
     return p
@@ -402,8 +404,9 @@ if __name__ == "__main__":
     for tid in ids:
         if SRC:
             os.makedirs(os.path.join(cl.OUT, "avant"), exist_ok=True)
-            print("planche :", sheet(tid, os.path.join(cl.OUT, "avant", "caravane_%s_142.png" % tid),
-                                     "caravane_%s (1.42.0, avant)" % tid))
+            print("planche :", sheet(tid, os.path.join(cl.OUT, "avant", "caravane_%s_%s.png"
+                                                    % (tid, VER_AVANT.replace(".", "")[:3])),
+                                     "caravane_%s (%s, avant)" % (tid, VER_AVANT)))
         else:
             check(tid)
             print("planche :", sheet(tid))

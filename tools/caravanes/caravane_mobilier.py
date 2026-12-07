@@ -61,6 +61,27 @@ def commode(m, cs, name, s, z0=SIDE_Z[0], z1=SIDE_Z[1], top=1.56, body="planks",
     return top
 
 
+def console(m, cs, name, s, z0=SIDE_Z[0], z1=SIDE_Z[1], top=1.44, wood="planks", leg="dbeam_v", apron="beam_h",
+            shelf=YF + 0.08):
+    """Console sur quatre pieds adossee a la paroi (1.44.0 : a la place des coffres et du bahut) : plateau debordant,
+    ceinture cote allee, tablette basse. Renvoie le y du dessus du plateau."""
+    xa, xb = X(s, 0.535, 0.88)
+    m.box(cs, name + "_plateau", xa, top - 0.05, z0 - 0.02, xb, top, z1 + 0.02,
+          {"all": wood, "+z": "beam_h", "-z": "beam_h", aisle(s): "beam_h"})
+    for i, (a, b) in enumerate(((0.56, 0.62), (0.80, 0.86))):
+        for k, (za, zb) in enumerate(((z0, z0 + 0.06), (z1 - 0.06, z1))):
+            xa, xb = X(s, a, b)
+            m.box(cs, "%s_pied%d%d" % (name, i, k), xa, YF - 0.02, za, xb, top - 0.045, zb,
+                  {"all": leg, "+y": "end", "-y": "end"})
+    # ceinture : faces a 0.02 des faces des pieds, dessus contre le plateau (face cachee retiree)
+    xa, xb = X(s, 0.54, 0.58)
+    m.box(cs, name + "_ceinture", xa, top - 0.13, z0 + 0.02, xb, top - 0.05, z1 - 0.02, apron)
+    xa, xb = X(s, 0.58, 0.84)
+    m.box(cs, name + "_tablette", xa, shelf - 0.03, z0 + 0.03, xb, shelf, z1 - 0.03,
+          {"all": wood, aisle(s): "beam_h"})
+    return top
+
+
 def armoire(m, cs, name, s, h=2.56, body="paint_v", crown="beam_h", knob="trim", panels=("panel_low", "panel_up")):
     """Armoire haute dans le coin avant : caisse, corniche, deux panneaux de porte encadres, bouton."""
     z0, z1 = CORNER_Z
@@ -194,19 +215,18 @@ def pot_fleuri(m, item, pos, size=0.42, bone="caisse"):
 
 # ---------------------------------------------------------------- amenagements par theme
 def royale(m, cs, opts):
-    """Velours (lambrequins festonnes), coffre d'or garni d'un coussin et d'un globe, commode laquee et coffret,
-    chandelier d'or sur la table, armoire peinte et torchere aux coins avant, gobelets et livres sur l'etagere."""
-    # coffre d'or sous la fenetre +x (facade vers l'allee), coussin de velours et globe d'or dessus
-    size = (0.62, 0.40, 0.30)
-    cl.chest(m, cs, "coffre_or", (0.68, YF - 0.02, 0.55), size, yaw=-90.0, mat="chest_paint", band="gold")
-    yt = YF - 0.02 + cl.chest_tops(size)[1]
-    m.box(cs, "coffre_or_coussin", 0.59, yt - 0.02, 0.36, 0.77, yt + 0.06, 0.74, {"all": "cloth", "+y": "cushion"})
+    """Velours (lambrequins festonnes), console peinte a ceinture d'or garnie d'un coussin et d'un globe (tapis
+    roule dessous), commode laquee, livres couches et pot decore, chandelier d'or sur la table, armoire peinte et
+    torchere aux coins avant, gobelets et livres sur l'etagere. 1.44.0 : ni coffre ni coffret."""
+    # console sous la fenetre +x : coussin de velours et globe d'or dessus, tapis de velours roule sur la tablette
+    yt = console(m, cs, "console", 1, top=1.44, leg="paint_v", apron="trim")
+    m.box(cs, "console_coussin", 0.59, yt - 0.02, 0.36, 0.77, yt + 0.06, 0.74, {"all": "cloth", "+y": "cushion"})
     m.rbox(cs, "globe_or_0", (0.68, yt + 0.09, 0.55), (0.10, 0.10, 0.10), "gold", cl._ry(45))
     m.rbox(cs, "globe_or_1", (0.68, yt + 0.09, 0.55), (0.10, 0.13, 0.07), "gold", cl._rx(45))
-    # commode laquee sous la fenetre -x : coffret a bijoux et pot decore (vanilla)
+    tapis_roule(m, cs, "console_tapis", 1, "cloth")
+    # commode laquee sous la fenetre -x : deux livres couches et pot decore (vanilla)
     top = commode(m, cs, "commode", -1, front="chest_paint", knob="gold")
-    cl.chest(m, cs, "coffret", (-0.71, top - 0.02, 0.39), (0.32, 0.16, 0.16), yaw=90.0, mat="chest_paint", band="gold",
-             lock=False)
+    livres_couches(m, cs, "livres_commode", -0.71, 0.39, top)
     pot_fleuri(m, "minecraft:decorated_pot", (-0.70, top, 0.72), 0.30)
     # table : chandelier d'or
     candelabre(m, cs, "chandelier", (0.0, TABLE_Y - 0.01, -0.85))
@@ -220,6 +240,21 @@ def royale(m, cs, opts):
     livres(m, cs, "livres_etagere_1", -0.78, -0.56, SHELF_Y, mat="cloth")
     for k, x in enumerate((-0.12, 0.12)):
         gobelet(m, cs, "gobelet_%d" % k, x, -1.86)
+
+
+def tapis_roule(m, cs, name, s, mat, r=0.055):
+    """Tapis roule couche dans le long sur la tablette basse d'une console (entre ses pieds)."""
+    yc = YF + 0.08 - 0.01 + r * np.cos(np.pi / 8)
+    x = s * 0.71
+    cl.roll(m, cs, name, (x, yc, SIDE_Z[0] + 0.12), (x, yc, SIDE_Z[1] - 0.12), r, mat=mat, straps=(0.3, 0.7))
+
+
+def livres_couches(m, cs, name, x, z, y):
+    """Deux livres couches l'un sur l'autre (le second tourne de 12 degres), poses en y."""
+    m.box(cs, name + "_0", x - 0.09, y - 0.01, z - 0.11, x + 0.09, y + 0.05, z + 0.11,
+          {"all": "page", "+y": "leather", "-y": "leather", "-x": "leather"})
+    m.rbox(cs, name + "_1", (x + 0.01, y + 0.055, z), (0.15, 0.05, 0.19),
+           {"all": "page", "+y": "cloth", "-y": "cloth", "-x": "cloth"}, cl._ry(12.0))
 
 
 def panoplie(m, cs, s, z=-0.85, yc=2.37):
@@ -238,7 +273,8 @@ def panoplie(m, cs, s, z=-0.85, yc=2.37):
 
 def guerrier(m, cs, opts):
     """Ratelier d'armes sous la fenetre +x (epees et hache), mannequin en armure au coin avant -x (tabard aux armes),
-    panoplies (bouclier et lances) sur les montants d'arceau, coffre ferre sous la fenetre -x, faisceau de lances au
+    panoplies (bouclier et lances) sur les montants d'arceau, table d'armes (casque, masse d'armes, cape roulee) sous
+    la fenetre -x (1.44.0 : a la place du coffre ferre), faisceau de lances au
     coin avant +x, carte et dague sur la table, rouleaux et pierre a aiguiser sur l'etagere."""
     # ratelier : socle, deux montants, lisse haute ; armes debout appuyees a la lisse
     m.box(cs, "ratelier_socle", 0.58, YF - 0.02, 0.24, 0.88, YF + 0.08, 0.86, {"all": "dbeam_h", "+y": "planks"})
@@ -253,7 +289,8 @@ def guerrier(m, cs, opts):
     m.cbox(cs, "mannequin_socle", (x0, YF + 0.01, z0), (0.24, 0.06, 0.22), "dbeam_h")
     m.box(cs, "mannequin_poteau", x0 - 0.02, YF + 0.04, z0 - 0.02, x0 + 0.02, 1.64, z0 + 0.02, "dbeam_v")
     m.box(cs, "mannequin_cuirasse", x0 - 0.14, 1.62, z0 - 0.08, x0 + 0.14, 2.02, z0 + 0.08, "iron")
-    m.plane_xy(cs, "mannequin_tabard", x0 - 0.12, 1.40, x0 + 0.12, 1.90, z0 - 0.10, "cut_banner", flip=True)
+    # tabard de drap (1.44.0 : plus de plan a la texture de banniere, qui passait pour un drapeau)
+    m.box(cs, "mannequin_tabard", x0 - 0.12, 1.44, z0 - 0.135, x0 + 0.12, 1.90, z0 - 0.10, "cloth")
     for k, (xa, xb) in enumerate(((x0 - 0.18, x0 - 0.10), (x0 + 0.10, x0 + 0.18))):
         m.box(cs, "mannequin_epauliere_%d" % k, xa, 1.92, z0 - 0.10, xb, 2.04, z0 + 0.10, "iron")
     m.box(cs, "mannequin_casque", x0 - 0.07, 2.02, z0 - 0.07, x0 + 0.07, 2.20, z0 + 0.07, "iron")
@@ -261,8 +298,15 @@ def guerrier(m, cs, opts):
     m.box(cs, "mannequin_cimier", x0 - 0.015, 2.20, z0 - 0.06, x0 + 0.015, 2.29, z0 + 0.06, "trim")
     for s in (1, -1):
         panoplie(m, cs, s)
-    # coffre ferre sous la fenetre -x
-    cl.chest(m, cs, "coffre_arme", (-0.68, YF - 0.02, 0.55), (0.62, 0.38, 0.30), yaw=90.0, mat="chest", band="iron")
+    # table d'armes sous la fenetre -x : casque a visiere et cimier, masse d'armes couchee, cape roulee dessous
+    yt = console(m, cs, "table_armes", -1, top=1.44, wood="dplanks", leg="dbeam_v", apron="dbeam_h")
+    xc, zc = -0.72, 0.40
+    m.box(cs, "table_casque", xc - 0.07, yt - 0.01, zc - 0.07, xc + 0.07, yt + 0.16, zc + 0.07, "iron")
+    m.box(cs, "table_casque_visiere", xc + 0.06, yt + 0.07, zc - 0.04, xc + 0.09, yt + 0.10, zc + 0.04, "soot")
+    m.box(cs, "table_casque_cimier", xc - 0.015, yt + 0.14, zc - 0.05, xc + 0.015, yt + 0.23, zc + 0.05, "trim")
+    m.box(cs, "table_masse_manche", -0.725, yt - 0.005, 0.56, -0.695, yt + 0.025, 0.84, "dbeam_h")
+    m.box(cs, "table_masse_tete", -0.75, yt - 0.005, 0.78, -0.67, yt + 0.075, 0.86, "iron")
+    tapis_roule(m, cs, "table_cape", -1, "cloth")
     # faisceau de lances au coin avant +x : socle, collier, trois lances
     zc = 1.195
     m.cbox(cs, "faisceau_socle", (0.72, YF + 0.02, zc), (0.24, 0.08, 0.20), "dbeam_h")
@@ -290,8 +334,9 @@ def guerrier(m, cs, opts):
 def druide(m, cs, opts):
     """Herbes sechees pendues a deux perches sous les arceaux, racines pendues au faite (pieces rapportees),
     armoire a simples (tiroirs) garnie d'un mortier et de bocaux, marmite (Farmer's Delight, repli chaudron) et
-    fougere sur un bahut, etagere a plantes et azalee en pot aux coins avant, pots fleuris et bocaux sur l'etagere du
-    fond, planche a decouper (repli : plaque de chene) et botte d'herbes sur la table."""
+    fougere sur une desserte (1.44.0 : a la place du bahut), etagere a plantes et azalee en pot aux coins avant,
+    pots fleuris et bocaux sur l'etagere du fond, planche a decouper (repli : plaque de chene) et botte d'herbes sur
+    la table."""
     for s in (1, -1):
         xa, xb = X(s, 0.64, 0.68)
         m.box(cs, "perche_herbes_%d" % (s > 0), xa, 2.84, -1.75, xb, 2.88, 0.95,
@@ -306,8 +351,10 @@ def druide(m, cs, opts):
     m.rbox(cs, "pilon", (0.70, top + 0.12, 0.36), (0.03, 0.16, 0.03), "planks_v", cl._rz(25.0))
     for k, (z, h) in enumerate(((0.52, 0.12), (0.64, 0.09), (0.76, 0.14))):
         bocal(m, cs, "bocal_%d" % k, 0.72, z, top, h=h)
-    # bahut sous la fenetre -x : marmite (repli chaudron) et fougere en pot
-    top = commode(m, cs, "bahut", -1, top=1.34, front="planks", knob="iron", n=1)
+    # desserte sous la fenetre -x : marmite (repli chaudron) et fougere en pot, bocaux sur la tablette basse
+    top = console(m, cs, "desserte", -1, top=1.34, leg="beam_v")
+    for k, (z, h) in enumerate(((0.40, 0.08), (0.55, 0.09), (0.70, 0.07))):
+        bocal(m, cs, "desserte_bocal_%d" % k, -0.71, z, YF + 0.08, h=h)
     cl.attach(m, "caisse", "farmersdelight:cooking_pot", (-0.70, top - 0.005, 0.40), 0.34,
               fallback="minecraft:cauldron")
     pot_fleuri(m, "minecraft:potted_fern", (-0.71, top, 0.74), 0.40)
