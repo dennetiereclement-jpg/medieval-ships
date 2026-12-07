@@ -102,8 +102,14 @@ final class CaravanSolidGameTest {
 		int id = caravanId(server);
 		CaravanSpec spec = server.computeOnServer(srv -> active(srv).spec());
 		double[] bb = spec.bodyBounds();
-		double flank = spec.boxes().get(0)[3]; // the body's box under the roof's overhang
 		double midZ = (spec.boxes().get(0)[2] + spec.boxes().get(0)[5]) / 2;
+		// the flank a walker meets at midZ: the outermost box there within his height (the boxes follow the real geometry)
+		double flank = 0;
+		for (double[] b : spec.boxes()) {
+			if (b[2] <= midZ && midZ <= b[5] && b[1] < 1.8 && b[4] > 0.05) {
+				flank = Math.max(flank, b[3]);
+			}
+		}
 
 		// ---- walking at its flank with the real key: stopped against it
 		double[] eye = at(server, flank + 3.0, 1.62, midZ), target = at(server, 0, 1.62, midZ);
@@ -132,8 +138,14 @@ final class CaravanSolidGameTest {
 		// ---- on its roof (in survival: the dedicated server's anti-flight check is on): stands there, carried along when it rolls
 		server.runCommand("gamemode survival @a");
 		server.runCommand("effect give @a minecraft:resistance infinite 4 true");
-		double roof = bb[4];
-		double[] top = at(server, 0, roof + 0.4, midZ);
+		// the roof under the drop point (x 0, midZ): the highest box under the player's feet there
+		double roof = 0;
+		for (double[] b : spec.boxes()) {
+			if (b[0] < HALF && b[3] > -HALF && b[2] < midZ + HALF && b[5] > midZ - HALF) {
+				roof = Math.max(roof, b[4]);
+			}
+		}
+		double[] top = at(server, 0, bb[4] + 0.4, midZ);
 		JungleGameTest.tp(server, top[0], top[1], top[2], 0, 30);
 		context.waitTicks(25);
 		double[] onRoof = clientLocal(context, id);
