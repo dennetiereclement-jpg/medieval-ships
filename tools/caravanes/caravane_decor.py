@@ -42,6 +42,7 @@ def galerie(m, cs, z0=-1.95, z1=0.75, hw=GAL_HW, floor_margin=0.06):
                 m.box(cs, "galerie_jupe_%d%d%d" % (e, s > 0, i), xa, roof_y(b) - 0.03, za, xb, ROOF_RIDGE, zb,
                       {"all": "dbeam_h", "+y": "end"})
     m.info["luggage"] = [0.0, GAL_Y + 0.25, (z0 + z1) / 2]
+    m.info["galerie"] = (hw - fm, z0 + 0.03, z1 - 0.03)     # plancher (demi-largeur, z0, z1) : boite de collision
     return GAL_Y
 
 
@@ -336,6 +337,205 @@ def lanterns_anchor(m):
     return [0.0, round(sum(p[1] for p in front) / len(front), 3), round(sum(p[2] for p in front) / len(front), 3)]
 
 
+# ---------------------------------------------------------------- boites de collision (1.44.0)
+# La caisse est solide en 1.44 (on marche sur le toit avec les "boxes" du descripteur) : les boites collent a la
+# geometrie visible, ni plus hautes ni plus larges qu'elle (a 5 cm pres). Repere FINAL (blocs). Le toit est un arc :
+# tranches de ROOF_STEP ; les objets du toit (bagages, pieces rapportees solides, cheminee, cristaux) : carte des
+# hauteurs au pas ROOF_CELL regroupee en rectangles de meme hauteur (a ROOF_STEP pres) ; pas de boite de moins de
+# ROOF_MIN_SIDE de cote (tiges, cols, lisses), ni pour les plans decoupes, lanternes, chaines, cordes, paratonnerres,
+# grappes d'amethyste rapportees et pointes des cristaux.
+ROOF_STEP = 0.06
+ROOF_CELL = 0.1
+ROOF_MIN_SIDE = 0.2
+ROOF_MIN_AREA = 0.05        # ni de boite d'un carre de 20 cm (col de sac, pointe de cristal)
+SOFT_ATTACHMENTS = ("cobweb", "candle", "vines", "lantern", "chain", "lightning_rod", "rope", "torch", "roots",
+                    "spore_blossom", "bunting", "amethyst")
+
+
+def _elem_obbs(model):
+    """Boite orientee de chaque element du .bbmodel (repere final, blocs) : [(nom, os, centre, axes (colonnes),
+    demi-cotes)] ; les plans (une cote nulle) sont ignores."""
+    pv = cl.DA.pv
+    elements = {e["uuid"]: e for e in model["elements"]}
+    out = []
+
+    def tf(p, chain, e):
+        o = np.array(e.get("origin", [0, 0, 0]), float)
+        p = pv.rot_zyx(e.get("rotation", [0, 0, 0])) @ (p - o) + o
+        for g in chain:
+            og = np.array(g["origin"], float)
+            p = pv.rot_zyx(np.array(g.get("rotation", [0, 0, 0]), float)) @ (p - og) + og
+        return np.array([-p[0] / 16, p[1] / 16, -p[2] / 16])
+
+    def walk(g, chain):
+        chain = [g] + chain
+        for ch in g["children"]:
+            if isinstance(ch, dict):
+                walk(ch, chain)
+                continue
+            e = elements[ch]
+            f, t = np.array(e["from"], float), np.array(e["to"], float)
+            if np.min(np.abs(t - f)) < 1e-6:
+                continue
+            p0 = tf(f, chain, e)
+            ed = [tf(f + np.eye(3)[k] * (t - f)[k], chain, e) - p0 for k in range(3)]
+            h = np.array([np.linalg.norm(v) for v in ed]) / 2
+            A = np.stack([v / (2 * hk) for v, hk in zip(ed, h)], 1)
+            out.append((e["name"], [x["name"] for x in chain], p0 + sum(ed) / 2, A, h))
+    for g in model["outliner"]:
+        walk(g, [])
+    return out
+
+
+def _att_obbs(m):
+    """Boites approchees des pieces rapportees solides (forme d'apercu de caravlib.att_boxes), repere final."""
+    S = B.S
+    out = []
+    for a in m.info.get("attachments", []):
+        it = (a["item"] or a["fallback"] or "")
+        n = it.split(":")[-1]
+        if not it or a["hang"] or any(k in n for k in SOFT_ATTACHMENTS):
+            continue
+        shape = cl.att_boxes(it, a.get("state"))
+        lo = np.min([np.array(s[0], float) for s in shape], 0)
+        hi = np.max([np.array(s[1], float) for s in shape], 0)
+        if not a["block"]:
+            lo, hi = np.array([4.0, 0.0, 4.0]), np.array([12.0, 8.0, 12.0])
+        sz = a["size"]
+        q0 = np.array([(lo[0] - 8) / 16, lo[1] / 16, (lo[2] - 8) / 16]) * sz
+        q1 = np.array([(hi[0] - 8) / 16, hi[1] / 16, (hi[2] - 8) / 16]) * sz
+        rx, ry, rz = a["rot"]
+        Rm = cl._rz(rz) @ cl._ry(ry) @ cl._rx(rx)
+        c = (np.array(a["pos"], float) + Rm @ ((q0 + q1) / 2)) * S
+        out.append(("piece_" + n, [a["bone"]], c, Rm, np.abs(q1 - q0) / 2 * S))
+    return out
+
+
+def roof_y_final(x):
+    """Dessus de la toile (repere final) a l'abscisse x (repere final)."""
+    S = B.S
+    xx = min(abs(x) / S, B.RC)
+    return S * (B.YC + math.sqrt(B.RC ** 2 - xx ** 2))
+
+
+def roof_object_boxes(m, model):
+    """Boites des objets poses sur le toit (au moins 15 cm au-dessus de la toile, au-dessus de la rive) : carte des
+    hauteurs (haut exact de chaque boite orientee sur la verticale de la case) au pas ROOF_CELL, puis, du plus haut au
+    plus bas, le plus grand rectangle de cases dont le haut est a ROOF_STEP pres du sien : une boite au sommet du
+    rectangle (jamais plus haute que ce qu'elle couvre, a ROOF_STEP pres)."""
+    S = B.S
+    XR, YE = B.ROOF_EX * S, B.ROOF_EY * S
+    cell = ROOF_CELL
+    zr0, zr1 = B.Z_ROOF0 * S, B.Z_ROOF1 * S
+    # pointes des cristaux (on ne se tient pas sur une pointe) : seuls leurs futs comptent
+    found = [o for o in _elem_obbs(model) if not o[0].startswith("cut_") and not o[1][0].startswith("lanterne")
+             and not (o[0].startswith("glow_cristal") and o[0].endswith("p"))]
+    found += _att_obbs(m)
+    xs = np.arange(-XR + cell / 2, XR, cell)
+    zs = np.arange(zr0 + cell / 2, zr1, cell)
+    top = np.full((len(xs), len(zs)), -np.inf)
+    bot = np.full((len(xs), len(zs)), np.inf)
+    for _name, _chain, c, A, h in found:
+        P = np.array([c + A @ (h * np.array([sx, sy, sz])) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+        lo, hi = P.min(0), P.max(0)
+        near = 0.0 if lo[0] < 0.0 < hi[0] else min(abs(lo[0]), abs(hi[0]))
+        if near > XR or hi[0] > XR + 0.05 or lo[0] < -XR - 0.05 or hi[2] < zr0 or lo[2] > zr1:
+            continue
+        if hi[1] <= roof_y_final(near) + 0.15 or lo[1] <= YE - 0.1:
+            continue
+        mi = np.nonzero((xs >= lo[0]) & (xs <= hi[0]))[0]
+        mj = np.nonzero((zs >= lo[2]) & (zs <= hi[2]))[0]
+        if not len(mi) or not len(mj):
+            continue
+        gx, gz = np.meshgrid(xs[mi], zs[mj], indexing="ij")
+        d = np.stack([gx - c[0], -c[1] + 0.0 * gx, gz - c[2]], -1)
+        u = d @ A
+        v = A[1, :]
+        t0 = np.full(gx.shape, -np.inf)
+        t1 = np.full(gx.shape, np.inf)
+        for k in range(3):
+            if abs(v[k]) < 1e-9:
+                out_k = np.abs(u[..., k]) > h[k]
+                t0[out_k], t1[out_k] = np.inf, -np.inf
+                continue
+            a_, b_ = (-h[k] - u[..., k]) / v[k], (h[k] - u[..., k]) / v[k]
+            t0 = np.maximum(t0, np.minimum(a_, b_))
+            t1 = np.minimum(t1, np.maximum(a_, b_))
+        hit = t0 <= t1
+        sub = np.ix_(mi, mj)
+        top[sub] = np.where(hit, np.maximum(top[sub], t1), top[sub])
+        bot[sub] = np.where(hit, np.minimum(bot[sub], t0), bot[sub])
+    covered = np.isfinite(top)
+    done = ~covered
+    out = []
+    while not done.all():
+        i, j = np.unravel_index(np.argmax(np.where(done, -np.inf, top)), top.shape)
+        T = top[i, j]
+        ok = covered & (top >= T - ROOF_STEP)
+        i0 = i1 = i
+        j0 = j1 = j
+        grown = True
+        while grown:
+            grown = False
+            if i0 > 0 and ok[i0 - 1, j0:j1 + 1].all():
+                i0, grown = i0 - 1, True
+            if i1 < len(xs) - 1 and ok[i1 + 1, j0:j1 + 1].all():
+                i1, grown = i1 + 1, True
+            if j0 > 0 and ok[i0:i1 + 1, j0 - 1].all():
+                j0, grown = j0 - 1, True
+            if j1 < len(zs) - 1 and ok[i0:i1 + 1, j1 + 1].all():
+                j1, grown = j1 + 1, True
+        rect = (slice(i0, i1 + 1), slice(j0, j1 + 1))
+        done[rect] |= top[rect] <= T + 1e-9
+        if (min(i1 - i0 + 1, j1 - j0 + 1) * cell < ROOF_MIN_SIDE - 1e-9
+                or (i1 - i0 + 1) * (j1 - j0 + 1) * cell * cell < ROOF_MIN_AREA):
+            continue
+        out.append([xs[i0] - cell / 2, float(bot[rect].min()), zs[j0] - cell / 2, xs[i1] + cell / 2, float(T),
+                    zs[j1] + cell / 2])
+    # une boite entierement contenue dans la reunion des plus hautes (en plan, et leur bas sous le sien) est inutile
+    out.sort(key=lambda b: -b[4])
+    minbot = np.full(top.shape, np.inf)
+    keep = []
+    for b in out:
+        ci = slice(int(round((b[0] - xs[0] + cell / 2) / cell)), int(round((b[3] - xs[0] + cell / 2) / cell)))
+        cj = slice(int(round((b[2] - zs[0] + cell / 2) / cell)), int(round((b[5] - zs[0] + cell / 2) / cell)))
+        if (minbot[ci, cj] <= b[1] + 1e-9).all():
+            continue
+        minbot[ci, cj] = np.minimum(minbot[ci, cj], b[1])
+        keep.append(b)
+    return keep
+
+
+def collision_boxes(m, model):
+    """1.44.0 : boites de collision collees a la geometrie, repere final : dessous de caisse et plancher du porche
+    (jusqu'aux caissons de bas de caisse), roues (boite inscrite dans le haut de chaque paire, jusqu'a la jante, moyeux
+    exclus), parois (poteaux et moulures, jusque sous la rive ; le porche reste ouvert), bord de la rive, tranches de
+    l'arc du toit, plancher de la galerie, objets du toit."""
+    S = B.S
+    YF = B.Y_FLOOR * S
+    YE = B.ROOF_EY * S
+    zr0, zr1 = B.Z_ROOF0 * S, B.Z_ROOF1 * S
+    xu = (B.HW + 0.04) * S                                       # caissons de bas de caisse
+    xb = (B.HW + 0.05) * S                                       # poteaux, cadres et moulures des parois
+    boxes = [[-xu, 0.0, (B.Z_REAR - 0.075) * S, xu, YF, (B.Z_PORCH + 0.05) * S]]
+    for xw, hub, zw in ((B.XW, B.HUB_R, B.ZR), (B.XW_F, B.HUB_F, B.ZF)):
+        xt, R = (xw + 0.105) * S, hub * S                        # jante : demi-epaisseur 0.105 ; rayon = moyeu
+        boxes.append([-xt, 0.0, zw * S - 0.8 * R, xt, min(YF, hub * S + 0.6 * R), zw * S + 0.8 * R])
+    boxes.append([-xb, YF, (B.Z_REAR - 0.05) * S, xb, YE - 0.07, (B.Z_FRONT + 0.05) * S])
+    boxes.append([-B.ROOF_EX * S, YE - 0.07, zr0, B.ROOF_EX * S, YE, zr1])
+    y, yr = YE, B.ROOF_RIDGE * S
+    while y < yr - 0.015:
+        y1 = min(y + ROOF_STEP, yr - 0.01)
+        x1 = S * math.sqrt(max(0.0, B.RC ** 2 - (y1 / S - B.YC) ** 2))
+        boxes.append([-x1, y, zr0, x1, y1, zr1])
+        y = y1
+    if m.info.get("galerie"):
+        hw, z0, z1 = m.info["galerie"]
+        boxes.append([-hw * S, yr - 0.03, z0 * S, hw * S, GAL_Y * S, z1 * S])
+    boxes += roof_object_boxes(m, model)
+    return [[round(float(v), 3) + 0.0 for v in b] for b in boxes]
+
+
 def descriptor(m, model, profile, particles, anchors=None):
     """Descripteur caravanes/caravane_<id>.json au format du brief (section 6)."""
     fs = cl.DA.faces_of(model)
@@ -360,9 +560,7 @@ def descriptor(m, model, profile, particles, anchors=None):
         "horse_offset": r3(B.HORSE),
         "reins": r3(sc(m.info["reins"])),
         "wheels": {k: round(float(v) * S, 3) for k, v in m.info["wheels"].items()},
-        "boxes": [r3(sc((-1.05, 0.55, -2.12, 1.05, 2.8, 1.52))),
-                  r3(sc((-1.24, 2.6, -2.34, 1.24, min(top / S, ROOF_RIDGE + 0.55), 2.42))),
-                  r3(sc((-1.0, 0.95, 1.52, 1.0, 1.75, 2.28)))],
+        "boxes": collision_boxes(m, model),
         "dimensions": r3((head - lo[2], hi[0] - lo[0], top)),
         "camera_focus": r3(sc((0.0, 1.95, 0.4))),
         "sound_anchors": {k: r3(v) for k, v in sa.items()},
