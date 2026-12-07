@@ -47,7 +47,9 @@ import net.minecraft.world.explosion.Explosion;
 import fr.medievalships.core.ServerSettings;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.VehicleFraming;
+import fr.medievalships.core.caravan.CaravanCall;
 import fr.medievalships.core.caravan.CaravanCamera;
+import fr.medievalships.core.caravan.CaravanChatter;
 import fr.medievalships.core.caravan.CaravanDoor;
 import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanMotion;
@@ -57,6 +59,7 @@ import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.core.caravan.CaravanSpec;
 import fr.medievalships.core.caravan.CaravanSpecs;
 import fr.medievalships.core.caravan.CaravanType;
+import fr.medievalships.core.caravan.HorseCoat;
 import fr.medievalships.data.ConfigManager;
 import fr.medievalships.tent.Seats;
 import fr.medievalships.vehicle.PilotedVehicle;
@@ -102,6 +105,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<Boolean> TRUNK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 	/** 1.43.0: the ground's multiplier of the speeds ({@link CaravanRoads}), rounded to 0.05 (the driver's sign). */
 	private static final TrackedData<Float> TERRAIN = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	/** 1.44.0: the coat its owner chose for its horse ({@link HorseCoat.Choice#encode}, "" for its own). */
+	private static final TrackedData<String> COAT = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
+	/** 1.44.0: the driver's tune or words under way ({@link CaravanChatter.Line#encode}, 0: none) and when they started. */
+	private static final TrackedData<Integer> CHATTER = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Long> CHATTER_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -216,6 +224,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(DOOR_TIME, -1L);
 		builder.add(TRUNK, true);
 		builder.add(TERRAIN, 1f);
+		builder.add(COAT, "");
+		builder.add(CHATTER, 0);
+		builder.add(CHATTER_TIME, -1L);
 	}
 
 	@Override
@@ -269,6 +280,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		owner = ownerPlayer.getUuid();
 		ownerName = ownerPlayer.getGameProfile().name();
 		dataTracker.set(OWNER, owner.toString());
+		dataTracker.set(COAT, CaravanData.get(ownerPlayer.getEntityWorld().getServer()).coat(owner).encode()); // 1.44.0
 		motion = new CaravanMotion(spec, ConfigManager.server().caravanes.motionParams());
 		motionSettings = ConfigManager.server();
 		motion.place(x, y, z, yaw);
@@ -507,6 +519,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 				input = new CaravanMotion.Input(throttle, steer, true);
 			}
 		}
+		input = callTick(world, m, cs, driven, input); // 1.44.0: the owner's whistle, the team comes to him
+		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
 		m.tick(input, terrain);
 		if (!driven) {
 			gears.reset();
@@ -1103,6 +1117,197 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		}
 		CaravanManager.mounted(this, sp, seatOf(sp));
 		return ActionResult.SUCCESS;
+	}
+
+	// ------------------------------------------------------------------ the whistle's call and the horse's coat (1.44.0)
+
+	/** Server: the player it is coming to (his whistle), and the call under way; null: none. */
+	@Nullable
+	private UUID caller;
+	@Nullable
+	private CaravanCall call;
+	/** Server: calls that arrived, that were blocked, and the last distance to the caller (the gametest). */
+	private int callArrivals, callBlocks;
+	private double callDistance = Double.NaN;
+	/** The coat last parsed. */
+	@Nullable
+	private String parsedCoat;
+	private HorseCoat.Choice coatChoice = HorseCoat.Choice.DEFAULT;
+
+	/** The horizontal distance from its horse's chest to a player ({@link CaravanCall#distance}). */
+	public double callDistance(Entity player) {
+		double[] h = horseWorldXZ();
+		return CaravanCall.distance(h[0], h[1], horseYaw(1f), player.getX(), player.getZ());
+	}
+
+	/** Its horse's origin in the world (x, z): the motion's on the server, from the synced articulation on a client. */
+	public double[] horseWorldXZ() {
+		if (motion != null && !getEntityWorld().isClient()) {
+			return motion.horseWorld();
+		}
+		double[] hl = horseLocal(1f);
+		double[] w = pose().toWorld(hl[0], 0, hl[2]);
+		return new double[] {w[0], w[2]};
+	}
+
+	/** Server: comes to this player (his whistle, {@link CaravanWhistle}); the next ticks steer it. */
+	void startCall(ServerPlayerEntity player) {
+		caller = player.getUuid();
+		call = new CaravanCall();
+	}
+
+	/** Server: is it coming to its owner's whistle? */
+	public boolean called() {
+		return call != null;
+	}
+
+	/** Server: {calls arrived, calls blocked, last distance from the horse's chest to the caller} (the gametest). */
+	public double[] callCounts() {
+		return new double[] {callArrivals, callBlocks, callDistance};
+	}
+
+	private void endCall() {
+		call = null;
+		caller = null;
+	}
+
+	/**
+	 * Server, each tick: the call's order for the team (a speed and a steering, like a driver's), or the driver's own input
+	 * (a driver takes over: the call is dropped). Arrived: the horse neighs; blocked: its owner is told.
+	 */
+	private CaravanMotion.Input callTick(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven, CaravanMotion.Input input) {
+		CaravanCall c = call;
+		if (c == null) {
+			return input;
+		}
+		if (driven) {
+			endCall();
+			return input;
+		}
+		ServerPlayerEntity p = caller == null ? null : world.getServer().getPlayerManager().getPlayer(caller);
+		if (p == null || p.getEntityWorld() != world || !p.isAlive() || p.isSpectator()) {
+			endCall();
+			return input;
+		}
+		double[] h = m.horseWorld();
+		CaravanCall.Order o = c.tick(h[0], h[1], m.horseYaw, p.getX(), p.getZ(), cs.mediumSpeed * groundFactor, cs.slowSpeed * groundFactor, m.blocked,
+				cs.whistleRange);
+		callDistance = o.distance();
+		switch (o.status()) {
+			case GOING -> {
+				return CaravanMotion.Input.toward(o.target(), o.steer());
+			}
+			case ARRIVED -> {
+				callArrivals++;
+				double hy = Double.isNaN(m.horseGround) ? m.y : m.horseGround;
+				world.playSound(null, h[0] + CaravanMotion.fx(m.horseYaw) * 1.8, hy + 2.2, h[1] + CaravanMotion.fz(m.horseYaw) * 1.8,
+						SoundEvents.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 1.0f, 0.95f + world.random.nextFloat() * 0.1f);
+				endCall();
+			}
+			case BLOCKED -> {
+				callBlocks++;
+				CaravanWhistle.blocked(p);
+				endCall();
+			}
+			case LOST -> {
+				CaravanWhistle.tell(p, CaravanCall.Outcome.TOO_FAR);
+				endCall();
+			}
+		}
+		return input;
+	}
+
+	/** The coat its owner chose (synced; "" for its own). */
+	public String coat() {
+		return dataTracker.get(COAT);
+	}
+
+	/** The coat its owner chose, read (each caravan's own when none). */
+	public HorseCoat.Choice coatChoice() {
+		String s = dataTracker.get(COAT);
+		if (!s.equals(parsedCoat)) {
+			parsedCoat = s;
+			coatChoice = HorseCoat.Choice.decode(s);
+		}
+		return coatChoice;
+	}
+
+	/** Server: shows another coat (its owner chose it, {@link CaravanCoats}). */
+	void setCoat(HorseCoat.Choice choice) {
+		dataTracker.set(COAT, choice == null ? "" : choice.encode());
+	}
+
+	// ------------------------------------------------------------------ the driver's tunes and words on the way (1.44.0)
+
+	/** Server: when the driver whistles or talks ({@link CaravanChatter}), the changes of step last seen, a quiet time. */
+	private final CaravanChatter chatter = new CaravanChatter();
+	private int chatterGearSeen = -1;
+	private int chatterQuiet;
+	private int chatterLines;
+
+	/**
+	 * Server, each tick: a tune or words now and then on a trip; quiet a moment (and the line under way cut short) when
+	 * he changes step, when his caravan answers a whistle, when he whistles himself.
+	 */
+	private void chatterTick(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven, @Nullable Entity driver) {
+		boolean busy = gearChanges != chatterGearSeen || call != null
+				|| driver instanceof ServerPlayerEntity p && CaravanWhistle.whistledWithin(p, CaravanChatter.QUIET_TICKS);
+		chatterGearSeen = gearChanges;
+		if (busy) {
+			hushChatter(CaravanChatter.QUIET_TICKS);
+		}
+		if (chatterQuiet > 0) {
+			chatterQuiet--;
+		}
+		CaravanChatter.Line l = chatter.tick(driven, m.speed, chatterQuiet > 0, cs.driverWhistles, cs.driverTalks, cs.chatterMinSeconds,
+				cs.chatterMaxSeconds, world.random::nextDouble);
+		if (l != null) {
+			sayLine(world, l);
+		}
+	}
+
+	private void sayLine(ServerWorld world, CaravanChatter.Line l) {
+		dataTracker.set(CHATTER, l.encode());
+		dataTracker.set(CHATTER_TIME, world.getTime());
+		chatterLines++;
+	}
+
+	/**
+	 * Server: the driver is busy (a change of step, a spur, a whistle): no tune nor words for {@code ticks}, and the one
+	 * under way stops at once for everybody.
+	 */
+	public void hushChatter(int ticks) {
+		chatterQuiet = Math.max(chatterQuiet, ticks);
+		if (chatter.hush() && getEntityWorld() instanceof ServerWorld world) {
+			dataTracker.set(CHATTER, 0);
+			dataTracker.set(CHATTER_TIME, world.getTime());
+		}
+	}
+
+	/** Server: the driver whistles a tune or talks now ({@link CaravanChatter#TUNE} or {@link CaravanChatter#TALK}, index -1: drawn). */
+	public CaravanChatter.Line forceChatter(int kind, int index) {
+		CaravanSettings cs = ConfigManager.server().caravanes;
+		CaravanChatter.Line l = chatter.force(kind, index, cs.chatterMinSeconds, cs.chatterMaxSeconds, getEntityWorld().random::nextDouble);
+		chatterQuiet = 0;
+		if (getEntityWorld() instanceof ServerWorld world) {
+			sayLine(world, l);
+		}
+		return l;
+	}
+
+	/** Server: tunes and words said so far (the gametest). */
+	public int chatterLines() {
+		return chatterLines;
+	}
+
+	/** The tune or words under way (synced; silence when none). */
+	public CaravanChatter.Line chatterLine() {
+		return CaravanChatter.Line.decode(dataTracker.get(CHATTER));
+	}
+
+	/** The world tick they started (synced), -1: never. */
+	public long chatterStart() {
+		return dataTracker.get(CHATTER_TIME);
 	}
 
 	// ------------------------------------------------------------------ PilotedVehicle

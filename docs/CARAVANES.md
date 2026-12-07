@@ -118,7 +118,7 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   un renvoi, une nouvelle invocation (même d'une autre caravane), une déconnexion ou un redémarrage.
 - **Ouvrir** : **Maj + clic droit** sur la caravane ou sur son cheval, à pied ; **touche Inventaire (E)** une fois assis
   dans la caravane (banquette ou place intérieure, comme le coffre d'un âne). Écran de coffre vanilla, titré
-  « Malle — <nom de la caravane> » (« Trunk — … » en anglais), de `trunkRows` rangées (3 par défaut, soit 27 cases ;
+  « Malle — <nom de la caravane> » (en français dans toutes les langues depuis la 1.44.0), de `trunkRows` rangées (3 par défaut, soit 27 cases ;
   54 cases au plus). Avec l'objet d'invocation en main, Maj + clic droit renvoie la caravane comme avant.
 - **Qui** : le propriétaire et les joueurs autorisés à monter (mêmes règles que pour monter : `caravanPassengers`, équipe,
   liste `/caravane autoriser`, `CaravanApi.PASSENGER_CHECK`). Les autres reçoivent « Vous n'êtes pas autorisé à ouvrir la
@@ -195,6 +195,120 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   La molette, l'orbite et les réglages `pilotCamera` (`distanceScale`, `heightScale`, `zoomMin`, `zoomMax`)
   s'appliquent comme avant. La caméra des navires ne change pas.
 - `camera_focus` du descripteur ne sert plus qu'à son décalage latéral (x) ; y et z sont calculés.
+
+## Sifflet, robe du cheval et pluie (1.44.0)
+
+### Sifflet : appeler sa caravane
+
+- **Touche « Appeler ma caravane »** (catégorie « Medieval Ships » des Contrôles, **H** par défaut, modifiable). Le
+  joueur siffle : un sifflement court et clair (synthèse maison, cinq variantes), entendu des joueurs proches (jusqu'à
+  ~48 blocs) ; tous entendent la même variante.
+- Si sa caravane est **invoquée**, **sans conducteur**, à **64 blocs au plus** (`whistleRange`, mesurés depuis le
+  poitrail du cheval) et **dans la même dimension**, elle vient à lui **au trot, en ligne droite** (elle ne contourne
+  rien), ralentit dans les 6 derniers blocs et **s'arrête à environ 4 blocs**. Le cheval hennit à l'arrivée.
+- Bloquée par un mur ou par l'eau profonde en chemin : elle s'arrête, le joueur lit « Votre caravane est bloquée. » dans
+  sa barre d'action. S'il s'éloigne au-delà de la portée pendant qu'elle vient : « Votre caravane est trop loin. ».
+- Sinon, barre d'action : « Votre caravane est trop loin. », « Vous n'avez pas de caravane invoquée. », « Votre caravane
+  est déjà là. », « Vous êtes déjà à bord de votre caravane. ». **Jamais d'invocation** par le sifflet : seul l'objet
+  invoque.
+- Trois secondes entre deux sifflets (plus tôt : ignoré). Le paquet client → serveur ne contient rien : le serveur
+  vérifie tout (joueur vivant, pas spectateur, délai, propriétaire, distance, dimension). Un conducteur qui prend les
+  rênes interrompt l'appel.
+- `whistle: false` : la touche ne fait que siffler (la caravane ne vient plus).
+
+### Robe du cheval
+
+Chaque propriétaire choisit la robe de son cheval : **`/caravane robe <robe> [marques]`** (tout joueur, pour lui-même,
+avec autocomplétion ; `/caravane robe` seul affiche son choix ; `defaut` = la robe propre à chaque caravane). Le choix est
+sauvegardé avec le monde (`data/medievalships_caravanes.dat`), appliqué tout de suite à sa caravane sortie (synchronisé
+à tous les clients proches) et à toutes celles qu'il invoquera.
+
+| Robe | Cheval externe (lu à l'exécution, jamais copié) | Cheval de secours du mod | Cheval provisoire intégré (vanilla) |
+|---|---|---|---|
+| `bai` | `5_v_brown` | `caravane_cheval_bai.png` | `horse_brown` |
+| `bai_fonce` | `5_v_brown` | `caravane_cheval_bai_fonce.png` | `horse_darkbrown` |
+| `blanc` | `1_v_white` | `caravane_cheval_blanc.png` | `horse_white` |
+| `noir` | `3_v_black` | `caravane_cheval_noir.png` | `horse_black` |
+| `alezan` | `4_v_chestnut` | `caravane_cheval_alezan.png` | `horse_chestnut` |
+| `gris` (gris pommelé) | `2_v_gray` | `caravane_cheval_gris.png` | `horse_gray` |
+| `isabelle` | `7_v_buckskin` | `caravane_cheval_isabelle.png` | `horse_creamy` |
+| `rouan` | `6_v_roan` | `caravane_cheval_rouan.png` | `horse_darkbrown` |
+| `pie` | `8_v_paint` | `caravane_cheval_pie.png` (1.44.0) | `horse_brown` + plages blanches |
+| `palomino` | `9_v_palomino` | `caravane_cheval_palomino.png` (1.44.0) | `horse_creamy` |
+
+Marques (par-dessus la robe) : `aucune`, `balzanes` (balzanes et liste), `plages` (plages blanches), `neige` (taches
+blanches), `mouchete` (taches sombres). Sur le cheval de secours : nos calques `caravane_cheval_marques_<marques>.png`
+(générés par `tools/caravanes_chevaux/robes_144.py`, dans le patron UV du cheval) ; sur le cheval provisoire : les
+calques vanilla `horse_markings_*` référencés ; **le cheval externe n'a pas de marques** (ses robes ont les leurs
+peintes). Les chemins sont dans `caravanes/chevaux.json` → `robes_au_choix` (`externe`, `secours`, `marques_secours`) ;
+une robe absente laisse la robe propre de la caravane. API : `CaravanApi.coat`, `setCoat`, `coats`, `markings`.
+
+### Pluie sur la bâche, gouttes au bord du toit
+
+- Un passager **assis à l'intérieur** (places 1 à 4) entend, quand il pleut sur la caravane (pas sous la neige ni sous
+  un toit), une **boucle douce de pluie qui tambourine sur la bâche** (synthèse maison), plus forte par orage, qui monte
+  et s'éteint en douceur (catégorie « Météo » du son).
+- Les joueurs proches (dans `effectsDistance`) voient **quelques gouttes tomber du bord du toit** (les avant-toits sont
+  trouvés dans les boîtes du descripteur : la boîte la plus large au-dessus de 1,5 bloc), discrètes, selon
+  `particleChance`.
+- **À signaler** : aucun des dix modèles n'a d'élément `lit*` (ni os `lit*`) ; la lanterne intérieure n'allume donc
+  rien la nuit (les halos des pièces rapportées allumées, eux, marchent). À ajouter côté modèles si voulu.
+
+### Sifflotements et paroles du cocher
+
+- Pendant un trajet (conducteur à bord, attelage en mouvement depuis **20 s** au moins), de temps en temps (tous les
+  `chatterMinSeconds`–`chatterMaxSeconds`, 40–120 s par défaut, tiré au hasard), le cocher :
+  - **sifflote un air** : six airs originaux composés pour le mod (gigue et petite danse en ré dorien, marche en
+    mixolydien, air lent en éolien, air insouciant sur la gamme pentatonique, valse), 6 à 9 s chacun, chacun sifflé de
+    trois façons ; sifflement humain synthétisé (léger vibrato sur les notes longues, souffle, attaques à la langue,
+    liaisons glissées, petite inspiration dans les silences), joué depuis sa bouche et qui suit la caravane, entendu
+    jusqu'à ~24 blocs ; quelques **notes ♪** (particules) montent de lui ;
+  - ou **parle à son cheval** : un petit claquement de langue ou un bisou, puis sa phrase dans la **bulle** (la même
+    que celles des paliers), tirée parmi **18 phrases** (« Tout doux, mon beau… », « On arrive bientôt. »,
+    « Brave bête ! », « Regarde-moi cette route… », « Ce soir, avoine pour toi. »…). Le cheval **répond parfois** :
+    oreilles qui pivotent vers lui, ébrouement (tête secouée), hennissement doux (tête relevée).
+- Jamais deux à la fois ; jamais pendant un changement de palier (l'air s'arrête net, le cocher annonce son palier), un
+  appel au sifflet ou juste après un sifflet du joueur. Le serveur tire l'air ou la phrase : **tous les joueurs voient
+  et entendent la même chose**. Pour une pointe d'éperon (autre équipe), il suffit d'appeler
+  `CaravanEntity.hushChatter(ticks)`.
+- API : `CaravanApi.driverChatter(caravane, air, index)` déclenche un air ou une phrase tout de suite.
+
+### Dialogues en français dans toutes les langues
+
+Les **dialogues des caravanes sont en français quelle que soit la langue du jeu** : phrases du cocher (paliers et
+paroles au cheval), messages du sifflet et de la robe, messages de la malle et son titre (« Malle — Caravane royale »),
+nom de la touche et sous-titres des sons des caravanes et du cocher. Les clés de traduction ne changent pas ; dans
+`en_us.json`, leurs valeurs sont le texte français (un pack de ressources peut toujours les traduire). Les noms des
+objets et des caravanes dans l'inventaire restent traduits.
+
+### Réglages 1.44.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `whistle` | serveur | `true` | La touche « Appeler ma caravane » fait venir la caravane (`false` : il ne fait que siffler). |
+| `whistleRange` | serveur | `64` | Portée de l'appel, en blocs depuis le cheval (8–128). |
+| `rainCanvas` | client | `true` | Pluie sur la bâche entendue de l'intérieur. |
+| `roofDrips` | client | `true` | Gouttes au bord du toit sous la pluie. |
+| `driverWhistles` | serveur | `true` | Le cocher sifflote des airs en route. |
+| `driverTalks` | serveur | `true` | Le cocher parle à son cheval en route. |
+| `chatterMinSeconds`, `chatterMaxSeconds` | serveur | `40`, `120` | Temps entre deux airs ou phrases (10–600 ; le maximum jamais sous le minimum, 900 au plus). |
+
+| Commande | Effet |
+|---|---|
+| `/caravane robe` | Affiche la robe choisie pour votre cheval (tout joueur). |
+| `/caravane robe <robe> [marques]` | Choisit la robe et les marques de votre cheval (`defaut` : celle de chaque caravane). |
+
+| API (`CaravanApi`) | Effet |
+|---|---|
+| `whistle(joueur)` | Le joueur siffle comme avec la touche (délai, message) ; `null` s'il ne peut pas encore. |
+| `call(joueur)` | La réponse de sa caravane sans sifflet ni message : `COMING`, `TOO_FAR`, `NONE`, `ABOARD`, `ALREADY_HERE`, `DISABLED`. |
+| `coat(serveur, propriétaire)` / `setCoat(serveur, propriétaire, robe, marques)` | Lit / change la robe (`"noir/balzanes"`, `""` : par défaut). |
+| `coats()`, `markings()` | Les mots acceptés. |
+| `driverChatter(caravane, air, index)` | Le cocher sifflote ou parle tout de suite. |
+
+Sons créés (synthèse maison, `tools/audio/vehicle_sounds.py`, docs/SONS_VEHICULES.md) : `vehicle.caravan.whistle_call`
+(5 variantes), `vehicle.caravan.rain_canvas_loop` (3 boucles), `vehicle.driver.tune_1` à `tune_6` (3 variantes chacun).
+Le hennissement d'arrivée et les réponses du cheval sont les sons vanilla référencés.
 
 ## Commandes
 

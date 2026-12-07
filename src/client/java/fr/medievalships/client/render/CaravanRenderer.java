@@ -118,6 +118,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		int bubbleWidth;
 		float bubbleAlpha, bubbleScale;
 		final double[] bubblePos = new double[3];
+		/** 1.44.0: the coat its owner chose and its markings (null: the caravan's own coat, no markings). */
+		@Nullable
+		Identifier coatTexture, marksTexture;
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -197,6 +200,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		// the horse
 		CaravanModels.Horse horse = CaravanModels.horse();
 		state.horse = horse;
+		state.coatTexture = horse == null ? null : CaravanModels.coat(type, horse, entity.coatChoice()); // 1.44.0
+		state.marksTexture = horse == null ? null : CaravanModels.marks(type, horse, entity.coatChoice());
 		state.layers.clear();
 		state.layers.addAll(a.layers);
 
@@ -260,6 +265,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				state.bubblePos[2] = seat.z();
 				lastBubble = key;
 			}
+		}
+		if (state.bubble == null) {
+			CaravanChatterView.bubble(entity, state, font, tickProgress); // 1.44.0: the driver talks to his horse
 		}
 	}
 
@@ -426,7 +434,18 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			matrices.push();
 			matrices.translate(state.horseLocal[0], state.horseLocal[1], state.horseLocal[2]);
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-state.articulation));
-			Identifier coat = CaravanModels.coat(type, horse);
+			Identifier coat = state.coatTexture != null ? state.coatTexture : CaravanModels.coat(type, horse);
+			Identifier marks = state.marksTexture;
+			if (coat != null && marks != null) {
+				// 1.44.0: the markings over the coat (white socks, patches, spots), the same horse drawn again
+				queue.submitCustom(matrices, RenderLayers.entityTranslucent(marks), (entry, vertices) -> {
+					BbModel.Pose pose = horse.model().scratchPose();
+					horse.rig().pose(pose, layers);
+					horseSink.matrix = horse.rig().placement();
+					horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
+					horse.model().render(pose, horseSink);
+				});
+			}
 			if (coat != null) {
 				queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(coat), (entry, vertices) -> {
 					BbModel.Pose pose = horse.model().scratchPose();

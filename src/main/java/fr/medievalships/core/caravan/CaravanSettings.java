@@ -85,6 +85,12 @@ public final class CaravanSettings {
 	public boolean rainCanvas = true;
 	/** Client (1.44.0): drops dripping off the eaves when it rains (particles, within {@link #effectsDistance}). */
 	public boolean roofDrips = true;
+	/** 1.44.0: on a trip, now and then, the driver whistles a tune ({@link CaravanChatter}). */
+	public boolean driverWhistles = true;
+	/** 1.44.0: on a trip, now and then, the driver talks to his horse (a bubble, the horse sometimes answering). */
+	public boolean driverTalks = true;
+	/** 1.44.0: the time between two of the driver's tunes or words on a trip (seconds, drawn between the two), 10-900. */
+	public double chatterMinSeconds = CaravanChatter.DEFAULT_MIN_SECONDS, chatterMaxSeconds = CaravanChatter.DEFAULT_MAX_SECONDS;
 
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
@@ -101,6 +107,8 @@ public final class CaravanSettings {
 		mediumSpeed = clamp(mediumSpeed, slowSpeed, maxSpeed, Math.max(slowSpeed, Math.min(DEFAULT_MEDIUM_SPEED, maxSpeed)));
 		trunkRows = Math.max(1, Math.min(6, trunkRows));
 		whistleRange = clamp(whistleRange, 8, 128, CaravanCall.DEFAULT_RANGE);
+		chatterMinSeconds = clamp(chatterMinSeconds, 10, 600, CaravanChatter.DEFAULT_MIN_SECONDS);
+		chatterMaxSeconds = clamp(chatterMaxSeconds, chatterMinSeconds, 900, CaravanChatter.DEFAULT_MAX_SECONDS);
 		roadSpeed = clamp(roadSpeed, 0.5, 2.0, CaravanRoads.DEFAULT_ROAD);
 		roughSpeed = clamp(roughSpeed, 0.2, 1.5, CaravanRoads.DEFAULT_ROUGH);
 		return this;

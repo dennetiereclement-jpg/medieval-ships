@@ -109,7 +109,8 @@ public final class CaravanTrunk {
 		}
 		SimpleInventory store = of(player.getEntityWorld().getServer(), owner);
 		int rows = rows(store);
-		Text title = Text.translatableWithFallback("container.medievalships.malle", "Malle — %s", caravanName(c.caravanType()));
+		// 1.44.0: in French in every language (the caravans' words are French whatever the game's language)
+		Text title = Text.translatableWithFallback("container.medievalships.malle", "Malle — %s", Text.literal(c.caravanType().nameFr()));
 		OptionalInt id = player.openHandledScreen(new SimpleNamedScreenHandlerFactory(
 				(syncId, inventory, p) -> new Handler(type(rows), syncId, inventory, new View(c, store, rows * 9), rows), title));
 		return id.isPresent();

@@ -394,6 +394,58 @@ public final class HorseGait {
 		return anim;
 	}
 
+	// ---- 1.44.0: the horse answers its driver (team Z2)
+	/** 1.44.0: the ears turned back towards the driver (procedural, drawn by {@code HorseRig}). */
+	public static final String EARS = "~ears";
+	private int answers;
+
+	/**
+	 * 1.44.0: the horse answers its driver's words or tune ({@link CaravanChatter}): an ear turned back to him, a snort
+	 * (its head shaken), a soft neigh (its head lightly tossed); mixed like a reaction, on the neck only. A change of step's
+	 * reaction under way goes first. Returns the animation chosen, null for none.
+	 */
+	public String answer(int kind) {
+		if (reaction != null && reactionTime < reactionLength) {
+			return null;
+		}
+		String anim;
+		double length, peak;
+		switch (kind) {
+			case CaravanChatter.ANSWER_EARS -> {
+				anim = EARS;
+				length = 1.5;
+				peak = 1;
+			}
+			case CaravanChatter.ANSWER_SNORT -> {
+				anim = has(HEAD_SHAKE) ? HEAD_SHAKE : TOSS;
+				length = has(HEAD_SHAKE) ? Math.min(1.6, length(HEAD_SHAKE)) : 0.9;
+				peak = 0.6;
+			}
+			case CaravanChatter.ANSWER_NEIGH -> {
+				anim = has(HEAD_TOSS) ? HEAD_TOSS : RAISE;
+				length = has(HEAD_TOSS) ? Math.min(1.2, length(HEAD_TOSS)) : 1.0;
+				peak = 0.55;
+			}
+			default -> {
+				return null;
+			}
+		}
+		reaction = anim;
+		reactionMix = MIX_NECK;
+		reactionTime = 0;
+		reactionLength = Math.max(0.3, length);
+		reactionRate = 1;
+		reactionPeak = peak;
+		answers++;
+		extra = null;
+		return anim;
+	}
+
+	/** 1.44.0: how many answers it gave (the gametest). */
+	public int answers() {
+		return answers;
+	}
+
 	/** The reaction playing now (null when none). */
 	public String reaction() {
 		return reaction;

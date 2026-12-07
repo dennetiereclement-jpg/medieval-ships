@@ -79,6 +79,7 @@ public final class Caravans implements ModInitializer {
 				.entries((context, entries) -> CaravanType.ALL.forEach(t -> entries.add(ITEMS.get(t))))
 				.build());
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> CaravanCommands.register(dispatcher));
+		CaravanWhistle.register(); // 1.44.0: the key "Appeler ma caravane"
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CaravanManager.onDisconnect(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CaravanManager.dismissAll("arret"));
 		List<String> problems = CaravanSpecs.loadAll();

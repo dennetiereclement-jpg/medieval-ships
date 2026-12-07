@@ -762,6 +762,9 @@ public final class CaravanGameTest {
 		// ---- 1.43.0: the trunk, the rear door, the camera, the roads
 		CaravanTrunkGameTest.run(context, server, check, log, shot, X, Z);
 
+		// ---- 1.44.0: the whistle, the coat, the rain, the driver's tunes and words (team Z2)
+		CaravanAmbianceGameTest.run(context, server, check, log, shot, X, Z);
+
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {
 			CaravanManager.dismiss(player(srv).getUuid(), "renvoi");
