@@ -205,7 +205,9 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   ~48 blocs) ; tous entendent la même variante.
 - Si sa caravane est **invoquée**, **sans conducteur**, à **64 blocs au plus** (`whistleRange`, mesurés depuis le
   poitrail du cheval) et **dans la même dimension**, elle vient à lui **au trot, en ligne droite** (elle ne contourne
-  rien), ralentit dans les 6 derniers blocs et **s'arrête à environ 4 blocs**. Le cheval hennit à l'arrivée.
+  rien), ralentit dans les 6 derniers blocs et **s'arrête à environ 4 blocs**. Le cheval hennit à l'arrivée. Mesuré en
+  jeu (test) : appelée à 20 blocs, elle arrive en 6,8 s (136 ticks, trot à 0,17 bloc/tick, aucun écart latéral) et
+  s'arrête à 3,9 blocs du joueur.
 - Bloquée par un mur ou par l'eau profonde en chemin : elle s'arrête, le joueur lit « Votre caravane est bloquée. » dans
   sa barre d'action. S'il s'éloigne au-delà de la portée pendant qu'elle vient : « Votre caravane est trop loin. ».
 - Sinon, barre d'action : « Votre caravane est trop loin. », « Vous n'avez pas de caravane invoquée. », « Votre caravane
