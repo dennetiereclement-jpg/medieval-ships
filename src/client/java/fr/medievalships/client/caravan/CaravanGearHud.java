@@ -10,6 +10,7 @@ import net.minecraft.util.Identifier;
 import fr.medievalships.MedievalShips;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.core.caravan.CaravanGears;
+import fr.medievalships.core.caravan.CaravanRoads;
 import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.data.ConfigManager;
 
@@ -17,6 +18,10 @@ import fr.medievalships.data.ConfigManager;
  * The caravan's step on the driver's screen (1.42.0), discreet: three horseshoes to the right of the hotbar, lit one by
  * one from the slow step to the fast one, the ones just lit glowing for a moment at each change; an arrow while backing up.
  * Only for the driver, hidden with the HUD (F1) and by the setting {@code caravanes.gearHud}.
+ *
+ * <p>1.43.0: beside them, the ground's sign while it changes the pace ({@link CaravanRoads}): a paving stone on a road
+ * (faster), ripples of sand on slow ground (sand, deep snow, mud...); nothing on ordinary ground. Setting
+ * {@code caravanes.terrainHud}.
  */
 public final class CaravanGearHud {
 	public static final Identifier TEXTURE = MedievalShips.id("textures/gui/fers_caravane.png");
@@ -27,6 +32,11 @@ public final class CaravanGearHud {
 	/** Frames drawn and the step shown last (the gametest). */
 	public static int framesDrawn;
 	public static int lastShown = Integer.MIN_VALUE;
+	/** The ground's sign: two 10 x 10 cells (a road, slow ground), from tools/hud/terrain_caravane.py. */
+	public static final Identifier TERRAIN = MedievalShips.id("textures/gui/terrain_caravane.png");
+	/** The ground's sign shown last (1 road, -1 slow ground, 0 none) and the frames it was drawn (the gametest). */
+	public static int lastTerrain;
+	public static int terrainFrames;
 
 	private CaravanGearHud() {
 	}
@@ -61,6 +71,14 @@ public final class CaravanGearHud {
 			}
 			context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, cx, y, 3 * CELL, 0, CELL, CELL, TEX_W, TEX_H, 0xFFFFFFFF);
 		}
+		// the ground's sign, after the arrow's place
+		int sign = s.terrainHud ? CaravanRoads.indicator(c.groundSpeedFactor()) : 0;
+		if (sign != 0) {
+			int cx = x + 4 * (CELL + 1) + 2;
+			context.drawTexture(RenderPipelines.GUI_TEXTURED, TERRAIN, cx, y, sign > 0 ? 0 : CELL, 0, CELL, CELL, 2 * CELL, TEX_H, 0xE0FFFFFF);
+			terrainFrames++;
+		}
+		lastTerrain = sign;
 		framesDrawn++;
 		lastShown = gear;
 	}

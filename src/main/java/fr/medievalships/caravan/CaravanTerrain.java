@@ -5,16 +5,24 @@ import java.util.List;
 
 import org.jetbrains.annotations.Nullable;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.SnowBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.fluid.FluidState;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
 
+import fr.medievalships.MedievalShips;
 import fr.medievalships.core.caravan.CaravanMotion;
+import fr.medievalships.core.caravan.CaravanRoads;
 import fr.medievalships.tent.TentCollisions;
 
 /**
@@ -22,8 +30,16 @@ import fr.medievalships.tent.TentCollisions;
  * (slabs, stairs, paths, the drawbridges' blocks, the doors' blocks), the props' collision boxes (tents, decorations), the
  * collidable entities (boats...), water two blocks deep and lava. An unloaded chunk counts as a wall: a caravan never drives
  * into the unknown.
+ *
+ * <p>1.43.0: what each wheel and hoof rolls on ({@link #surface}), for the roads' and rough ground's speeds
+ * ({@link CaravanRoads}), by the block tags {@link #ROADS} and {@link #SLOW} (a datapack may change them).
  */
 public final class CaravanTerrain implements CaravanMotion.Terrain {
+	/** {@code medievalships:caravan_routes}: paths, cobbles, bricks, planks (bridges)...: faster. */
+	public static final TagKey<Block> ROADS = TagKey.of(RegistryKeys.BLOCK, MedievalShips.id(CaravanRoads.ROUTES_TAG));
+	/** {@code medievalships:caravan_lent}: sand, deep snow, mud, soul sand, clay...: slower. */
+	public static final TagKey<Block> SLOW = TagKey.of(RegistryKeys.BLOCK, MedievalShips.id(CaravanRoads.SLOW_TAG));
+
 	private final World world;
 	@Nullable
 	private final Entity self;
@@ -108,6 +124,38 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 			return false;
 		}
 		return world.getFluidState(mutable.set(bx, by + 1, bz)).isIn(FluidTags.WATER);
+	}
+
+	/**
+	 * What a wheel or a hoof standing on the ground at {@code groundY} rolls on: the powder snow or the deep snow it sinks
+	 * in, else the block whose top it stands on (a thin snow cover, under {@value CaravanRoads#SNOW_LAYERS_SLOW} layers, lets
+	 * the ground under it decide); normal ground when nothing is known.
+	 */
+	public CaravanRoads.Surface surface(double x, double groundY, double z) {
+		if (Double.isNaN(groundY)) {
+			return CaravanRoads.Surface.NORMAL;
+		}
+		int bx = MathHelper.floor(x), bz = MathHelper.floor(z);
+		if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
+			return CaravanRoads.Surface.NORMAL;
+		}
+		// what the wheel sinks in, just above the ground (powder snow, a snow cover without collision)
+		BlockState in = world.getBlockState(mutable.set(bx, MathHelper.floor(groundY + 0.05), bz));
+		if (in.isOf(Blocks.POWDER_SNOW) || (in.isOf(Blocks.SNOW) && in.get(SnowBlock.LAYERS) >= CaravanRoads.SNOW_LAYERS_SLOW)) {
+			return CaravanRoads.Surface.LENT;
+		}
+		int y = MathHelper.floor(groundY - 0.05);
+		for (int k = 0; k < 3; k++, y--) {
+			BlockState s = world.getBlockState(mutable.set(bx, y, bz));
+			if (s.isAir() || (s.isOf(Blocks.SNOW) && s.get(SnowBlock.LAYERS) < CaravanRoads.SNOW_LAYERS_SLOW)) {
+				continue; // a wheel on a lower step, a thin snow cover: the block under it
+			}
+			if (s.isIn(ROADS)) {
+				return CaravanRoads.Surface.ROUTE;
+			}
+			return s.isIn(SLOW) ? CaravanRoads.Surface.LENT : CaravanRoads.Surface.NORMAL;
+		}
+		return CaravanRoads.Surface.NORMAL;
 	}
 
 	private boolean loaded(Box b) {

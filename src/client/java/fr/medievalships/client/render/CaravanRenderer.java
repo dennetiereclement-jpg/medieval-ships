@@ -189,6 +189,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			r.swingPitch = a.swingPitch.clone();
 			r.swingRoll = a.swingRoll.clone();
 		}
+		r.door = entity.doorOpenness(tickProgress); // 1.43.0: the rear door's leaves (porte*)
 		state.rig = r;
 		double flicker = 0.75 + 0.15 * Math.sin(time * 11.3 + r.seed) + 0.1 * Math.sin(time * 27.1 + r.seed * 2.3);
 		state.lampLevel = (int) Math.round(10 + 5 * flicker);

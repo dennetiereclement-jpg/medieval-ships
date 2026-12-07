@@ -1,8 +1,10 @@
 package fr.medievalships.caravan;
 
 import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -15,6 +17,7 @@ import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PositionInterpolator;
+import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
@@ -24,6 +27,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
@@ -40,8 +46,12 @@ import net.minecraft.world.explosion.Explosion;
 
 import fr.medievalships.core.ServerSettings;
 import fr.medievalships.core.ShipPose;
+import fr.medievalships.core.VehicleFraming;
+import fr.medievalships.core.caravan.CaravanCamera;
+import fr.medievalships.core.caravan.CaravanDoor;
 import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanMotion;
+import fr.medievalships.core.caravan.CaravanRoads;
 import fr.medievalships.core.caravan.CaravanSeating;
 import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.core.caravan.CaravanSpec;
@@ -61,8 +71,14 @@ import fr.medievalships.vehicle.VehicleDimensions;
  * <p>A caravan belongs to the player who summoned it ({@link CaravanManager}) and lives only while it is his active caravan
  * and he is online: never saved (a chunk unloaded or a restart takes it away, the summoning item brings it back), never
  * damaged (only {@code /kill} removes it), it drops nothing.
+ *
+ * <p>1.43.0: its owner's travelling trunk ({@link CaravanTrunk}: Shift + right click, the inventory key aboard, as
+ * {@link RideableInventory}); its rear door ({@link CaravanDoor}: open while the trunk is, for a moment when a passenger
+ * takes or leaves a seat inside, and at a standstill when its owner comes near its rear on foot), synced, swung by the
+ * clients; the ground's speed ({@link CaravanRoads}: roads faster, sand and deep snow slower); its own pilot camera
+ * ({@link CaravanCamera}: the horse and the road over the roof).
  */
-public class CaravanEntity extends Entity implements PilotedVehicle {
+public class CaravanEntity extends Entity implements PilotedVehicle, RideableInventory {
 	private static final TrackedData<Float> HORSE_YAW = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Float> BODY_YAW = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Float> SPEED = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
@@ -79,8 +95,17 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	private static final TrackedData<Integer> GEAR = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Long> GEAR_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	private static final TrackedData<Integer> REACTION = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	/** 1.43.0: the rear door open (decided by the server) and the world tick it last changed. */
+	private static final TrackedData<Boolean> DOOR = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+	private static final TrackedData<Long> DOOR_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	/** 1.43.0: the trunk usable on this server (the setting {@code caravanes.trunk}: the inventory key opens it aboard). */
+	private static final TrackedData<Boolean> TRUNK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+	/** 1.43.0: the ground's multiplier of the speeds ({@link CaravanRoads}), rounded to 0.05 (the driver's sign). */
+	private static final TrackedData<Float> TERRAIN = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
+	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
+	private static final int FRESH_DOOR = 20;
 
 	/** Client: the themed particles of a caravan, set by the client's entry point (null on a dedicated server). */
 	@Nullable
@@ -114,6 +139,16 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	String dismissReason;
 	/** The API's DISMISSED event was sent for it (once). */
 	boolean dismissHeard;
+	/** 1.43.0: the players with its trunk open (the door stays open meanwhile). */
+	private final Set<UUID> trunkViewers = new LinkedHashSet<>();
+	/** 1.43.0: the world tick a passenger last took or left a seat inside (the door opens a moment), MIN_VALUE: never. */
+	private long boardingTick = Long.MIN_VALUE;
+	/** 1.43.0: when the closing door knocks its frame (world tick), -1: not closing. */
+	private long doorCloseSoundAt = -1;
+	/** 1.43.0: the ground's multiplier this tick (server). */
+	private double groundFactor = 1.0;
+	/** 1.43.0: the trunk's openings and the door's swings (server, the gametest). */
+	private int trunkOpenings, doorSwings;
 
 	// ---- shared / client
 	private final PositionInterpolator interpolator = new YawKeepingInterpolator(this);
@@ -135,6 +170,13 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	/** The renderer's data for this caravan (the horse's gait, the animation clock): client only. */
 	@Nullable
 	public Object renderData;
+	/** Client: the rear door's swing, and the door's change last seen. */
+	private final CaravanDoor.Swing doorSwing = new CaravanDoor.Swing();
+	private long seenDoorTime = Long.MIN_VALUE;
+	private boolean seenDoor;
+	/** Its pilot camera's placement (from its descriptor). */
+	@Nullable
+	private CaravanCamera.Placement cameraPlacement;
 
 	/** The provisional descriptors, for the sound anchors a descriptor leaves out. */
 	private static final java.util.Map<CaravanType, CaravanSpec> PROVISIONAL = new java.util.concurrent.ConcurrentHashMap<>();
@@ -170,6 +212,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		builder.add(GEAR, CaravanGears.STOP);
 		builder.add(GEAR_TIME, -1L);
 		builder.add(REACTION, CaravanGears.Reaction.NONE.ordinal());
+		builder.add(DOOR, false);
+		builder.add(DOOR_TIME, -1L);
+		builder.add(TRUNK, true);
+		builder.add(TERRAIN, 1f);
 	}
 
 	@Override
@@ -318,6 +364,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 	@Override
 	public void remove(RemovalReason reason) {
 		if (!getEntityWorld().isClient() && !isRemoved()) {
+			// its trunk's screens close first (the trunk stays its owner's, nothing dropped)
+			closeTrunkScreens();
 			// the passengers step down beside it while it is still there (updatePassengerForDismount)
 			for (Entity p : List.copyOf(getPassengerList())) {
 				p.stopRiding();
@@ -436,6 +484,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		CaravanMotion.Input input = CaravanMotion.Input.NONE;
 		CaravanSettings cs = settings.caravanes;
 		CaravanGears.Mode mode = cs.gearMode();
+		CaravanTerrain terrain = new CaravanTerrain(world, this);
+		// the ground under the wheels and the hooves: a road speeds the team up, sand and deep snow slow it down
+		groundFactor = groundFactor(terrain, m, cs);
+		m.terrainFactor = groundFactor;
 		Entity driver = seatEntity[CaravanSpec.DRIVER] >= 0 ? world.getEntityById(seatEntity[CaravanSpec.DRIVER]) : null;
 		boolean driven = driver instanceof ServerPlayerEntity player && player.getVehicle() == this;
 		if (driven) {
@@ -449,18 +501,18 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 			if (mode == CaravanGears.Mode.PALIERS) {
 				// a press goes up or down a step; the team keeps its pace without the key held
 				gears.tick(in.forward(), in.backward(), forwardPress, backPress, m.speed);
-				input = CaravanMotion.Input.toward(cs.stepSpeed(gears.gear()), steer);
+				input = CaravanMotion.Input.toward(cs.stepSpeed(gears.gear()) * groundFactor, steer);
 			} else {
 				int throttle = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
 				input = new CaravanMotion.Input(throttle, steer, true);
 			}
 		}
-		CaravanTerrain terrain = new CaravanTerrain(world, this);
 		m.tick(input, terrain);
 		if (!driven) {
 			gears.reset();
 		} else if (mode == CaravanGears.Mode.MAINTENIR) {
-			gears.follow(m.speed, cs.slowSpeed, cs.mediumSpeed, m.params().maxSpeed);
+			// the step shown follows the pace asked for, whatever the ground
+			gears.follow(m.speed / Math.max(0.1, groundFactor), cs.slowSpeed, cs.mediumSpeed, m.params().maxSpeed);
 		}
 		if (gears.changed()) {
 			CaravanGears.Reaction r = driven
@@ -494,7 +546,163 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		if (Math.abs(rough - dataTracker.get(ROUGH)) > 0.04f) {
 			dataTracker.set(ROUGH, rough);
 		}
+		dataTracker.set(TERRAIN, Math.round(groundFactor * 20) / 20f);
+		dataTracker.set(TRUNK, cs.trunk);
 		setBoundingBox(calculateBoundingBox());
+		trunkTick(world);
+		doorTick(world, m, cs);
+	}
+
+	/** The ground's multiplier of the speeds: the surfaces under the four wheels and under the horse ({@link CaravanRoads}). */
+	private static double groundFactor(CaravanTerrain terrain, CaravanMotion m, CaravanSettings cs) {
+		double[][] w = m.wheelPoints(), h = m.hoofPoints();
+		CaravanRoads.Surface[] ws = new CaravanRoads.Surface[w.length], hs = new CaravanRoads.Surface[h.length];
+		for (int i = 0; i < w.length; i++) {
+			ws[i] = terrain.surface(w[i][0], m.y, w[i][1]);
+		}
+		double hy = Double.isNaN(m.horseGround) ? m.y : m.horseGround;
+		for (int i = 0; i < h.length; i++) {
+			hs[i] = terrain.surface(h[i][0], hy, h[i][1]);
+		}
+		return CaravanRoads.factor(ws, hs, cs.roadSpeed, cs.roughSpeed);
+	}
+
+	// ------------------------------------------------------------------ trunk and rear door (1.43.0)
+
+	/** The rear of the body, at mid-height (the trunk's and the door's sounds; where the owner opens it from). */
+	private double[] rear(double up) {
+		double[] b = spec.bodyBounds();
+		return pose().toWorld((b[0] + b[3]) / 2, up, b[2]);
+	}
+
+	private void playAtRear(ServerWorld world, SoundEvent sound, float volume, float pitch) {
+		double[] r = rear(1.1);
+		world.playSound(null, r[0], r[1], r[2], sound, SoundCategory.BLOCKS, volume, pitch);
+	}
+
+	/** Server: a player opened its trunk ({@link CaravanTrunk.View}). */
+	void trunkOpened(ServerPlayerEntity player) {
+		boolean first = trunkViewers.isEmpty();
+		if (trunkViewers.add(player.getUuid())) {
+			trunkOpenings++;
+		}
+		if (first && getEntityWorld() instanceof ServerWorld w) {
+			playAtRear(w, SoundEvents.BLOCK_BARREL_OPEN, 0.7f, 0.95f + w.random.nextFloat() * 0.1f);
+		}
+	}
+
+	/** Server: a player closed its trunk. */
+	void trunkClosed(ServerPlayerEntity player) {
+		if (trunkViewers.remove(player.getUuid()) && trunkViewers.isEmpty() && getEntityWorld() instanceof ServerWorld w) {
+			playAtRear(w, SoundEvents.BLOCK_BARREL_CLOSE, 0.7f, 0.95f + w.random.nextFloat() * 0.1f);
+		}
+	}
+
+	/** Server: the players who still have its trunk open (any other screen, gone: forgotten). */
+	private void trunkTick(ServerWorld world) {
+		if (trunkViewers.isEmpty()) {
+			return;
+		}
+		boolean any = false;
+		for (UUID id : List.copyOf(trunkViewers)) {
+			ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(id);
+			if (p != null && p.currentScreenHandler instanceof CaravanTrunk.Handler h && h.caravan() == this) {
+				any = true;
+			} else {
+				trunkViewers.remove(id);
+			}
+		}
+		if (!any) {
+			playAtRear(world, SoundEvents.BLOCK_BARREL_CLOSE, 0.7f, 1f);
+		}
+	}
+
+	/** Server: closes the trunk's screens of everyone who has it open (it is going away). */
+	private void closeTrunkScreens() {
+		if (trunkViewers.isEmpty() || !(getEntityWorld() instanceof ServerWorld world)) {
+			return;
+		}
+		for (UUID id : List.copyOf(trunkViewers)) {
+			ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(id);
+			if (p != null && p.currentScreenHandler instanceof CaravanTrunk.Handler h && h.caravan() == this) {
+				p.closeHandledScreen();
+			}
+		}
+		trunkViewers.clear();
+	}
+
+	/** The inventory key aboard ({@link RideableInventory}, like a horse's): its owner's trunk. */
+	@Override
+	public void openInventory(PlayerEntity player) {
+		if (player instanceof ServerPlayerEntity sp && sp.getVehicle() == this) {
+			CaravanTrunk.open(this, sp);
+		}
+	}
+
+	/** Server: the rear door, open or closed ({@link CaravanDoor#shouldOpen}), with the wooden door's sounds. */
+	private void doorTick(ServerWorld world, CaravanMotion m, CaravanSettings cs) {
+		long now = world.getTime();
+		double ownerToRear = Double.NaN;
+		ServerPlayerEntity op = owner == null ? null : world.getServer().getPlayerManager().getPlayer(owner);
+		if (op != null && !op.hasVehicle() && op.isAlive() && !op.isSpectator() && op.getEntityWorld() == world && Math.abs(op.getY() - getY()) < 2.5) {
+			double[] r = rear(0);
+			ownerToRear = Math.hypot(op.getX() - r[0], op.getZ() - r[2]);
+		}
+		long since = boardingTick == Long.MIN_VALUE ? -1 : now - boardingTick;
+		boolean open = CaravanDoor.shouldOpen(!trunkViewers.isEmpty(), since, cs.autoDoor, m.speed, ownerToRear);
+		boolean leaves = !spec.doors().isEmpty();
+		if (open != dataTracker.get(DOOR)) {
+			dataTracker.set(DOOR, open);
+			dataTracker.set(DOOR_TIME, now);
+			doorSwings++;
+			doorCloseSoundAt = -1;
+			if (leaves) {
+				if (open) {
+					playAtRear(world, SoundEvents.BLOCK_WOODEN_DOOR_OPEN, 0.8f, 0.9f + world.random.nextFloat() * 0.1f);
+				} else {
+					doorCloseSoundAt = now + CaravanDoor.CLOSE_SOUND_TICKS;
+				}
+			}
+		}
+		if (doorCloseSoundAt >= 0 && now >= doorCloseSoundAt) {
+			doorCloseSoundAt = -1;
+			if (!dataTracker.get(DOOR)) {
+				playAtRear(world, SoundEvents.BLOCK_WOODEN_DOOR_CLOSE, 0.8f, 0.9f + world.random.nextFloat() * 0.1f);
+			}
+		}
+	}
+
+	/** Is its rear door open (synced; the server's decision, before the clients' swing)? */
+	public boolean doorOpen() {
+		return dataTracker.get(DOOR);
+	}
+
+	/** How open its rear door is at a frame, 0..1 (client: with the swing's knock and rebound; server: 0 or 1). */
+	public double doorOpenness(float tickDelta) {
+		if (!getEntityWorld().isClient()) {
+			return doorOpen() ? 1 : 0;
+		}
+		return doorSwing.openness((getEntityWorld().getTime() + tickDelta) / 20.0);
+	}
+
+	/** The trunk usable on this server (synced). */
+	public boolean trunkEnabled() {
+		return dataTracker.get(TRUNK);
+	}
+
+	/** The ground's multiplier of the speeds (synced, rounded to 0.05): above 1 on a road, below on slow ground. */
+	public float groundSpeedFactor() {
+		return dataTracker.get(TERRAIN);
+	}
+
+	/** Server: the players with its trunk open now. */
+	public int trunkViewers() {
+		return trunkViewers.size();
+	}
+
+	/** Server: how many times its trunk was opened and its door swung (the gametest). */
+	public int[] trunkAndDoorCounts() {
+		return new int[] {trunkOpenings, doorSwings};
 	}
 
 	/** Is there room above the horse's forehand for a short rear (a block and a half over its head)? */
@@ -541,6 +749,19 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		lastSpeedClient = speed;
 		float turn = -(float) ShipPose.wrapDegrees(getYaw() - lastYaw);
 		turnClient += (turn - turnClient) * 0.25f;
+		// the rear door: it swings from where it is at each change; shown as it is when the caravan just came in sight
+		long dt = dataTracker.get(DOOR_TIME);
+		boolean door = dataTracker.get(DOOR);
+		if (dt != seenDoorTime || door != seenDoor) {
+			long now = getEntityWorld().getTime();
+			if (seenDoorTime == Long.MIN_VALUE || dt < 0 || now - dt > FRESH_DOOR) {
+				doorSwing.snap(door);
+			} else {
+				doorSwing.set(door, now / 20.0);
+			}
+			seenDoorTime = dt;
+			seenDoor = door;
+		}
 		setBoundingBox(calculateBoundingBox());
 		Consumer<CaravanEntity> fx = clientTicker;
 		if (fx != null) {
@@ -643,6 +864,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		return -1;
 	}
 
+	/** Server: is this seat taken? */
+	boolean seatTaken(int seat) {
+		return seat >= 0 && seat < seatEntity.length && seatEntity[seat] >= 0;
+	}
+
 	/** Server: the seat a player would take now (-1: full). */
 	int seatForBoarding(PlayerEntity player) {
 		return CaravanSeating.seatFor(isOwner(player), occupied());
@@ -725,6 +951,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 			seatEntity[seat] = passenger.getId();
 			lastSeat.put(passenger.getId(), seat);
 			syncSeats();
+			if (seat != CaravanSpec.DRIVER) {
+				boardingTick = getEntityWorld().getTime(); // the rear door opens a moment for him
+			}
 			float yaw = getYaw() + spec.seat(seat).yaw();
 			passenger.setYaw(yaw);
 			passenger.setHeadYaw(yaw);
@@ -746,6 +975,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 				seatEntity[i] = -1;
 				lastSeat.put(passenger.getId(), i);
 				changed = true;
+				if (i != CaravanSpec.DRIVER) {
+					boardingTick = getEntityWorld().getTime();
+				}
 			}
 		}
 		if (changed) {
@@ -831,8 +1063,21 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 
 	@Override
 	public ActionResult interact(PlayerEntity player, Hand hand) {
-		if (player.isSneaking() || player.getVehicle() == this) {
+		if (player.getVehicle() == this) {
 			return ActionResult.PASS;
+		}
+		if (player.isSneaking()) {
+			// Shift + right click: the trunk (with a summoning item in hand, the item dismisses the caravan as before)
+			if (player.getStackInHand(hand).getItem() instanceof CaravanItem || hand != Hand.MAIN_HAND || player.hasVehicle()) {
+				return ActionResult.PASS;
+			}
+			if (getEntityWorld().isClient()) {
+				return trunkEnabled() ? ActionResult.SUCCESS : ActionResult.PASS;
+			}
+			if (!(player instanceof ServerPlayerEntity sp) || !CaravanTrunk.enabled()) {
+				return ActionResult.PASS;
+			}
+			return CaravanTrunk.open(this, sp) ? ActionResult.SUCCESS : ActionResult.FAIL;
 		}
 		if (getEntityWorld().isClient()) {
 			return ActionResult.SUCCESS;
@@ -868,10 +1113,25 @@ public class CaravanEntity extends Entity implements PilotedVehicle {
 		return new VehicleDimensions(d[0], d[1], d[2]);
 	}
 
+	/** Its pilot camera: from behind and above, the horse's head and the road ahead over the roof ({@link CaravanCamera}). */
+	private CaravanCamera.Placement cameraPlacement() {
+		CaravanCamera.Placement p = cameraPlacement;
+		if (p == null) {
+			p = cameraPlacement = CaravanCamera.of(spec);
+		}
+		return p;
+	}
+
 	@Override
 	public Vec3d cameraFocus(float tickDelta) {
-		double[] f = spec.cameraFocus();
-		return localToWorld(new Vec3d(f[0], f[1], f[2]), tickDelta);
+		CaravanCamera.Placement p = cameraPlacement();
+		return localToWorld(new Vec3d(p.focusX(), p.focusY(), p.focusZ()), tickDelta);
+	}
+
+	@Override
+	@Nullable
+	public VehicleFraming.Framing cameraFraming(double fovDeg, double aspect, double distanceScale, double heightScale) {
+		return CaravanCamera.framing(cameraPlacement(), fovDeg, aspect, distanceScale, heightScale);
 	}
 
 	@Override

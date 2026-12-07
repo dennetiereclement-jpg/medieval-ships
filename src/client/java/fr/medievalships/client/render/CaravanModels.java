@@ -152,8 +152,9 @@ public final class CaravanModels {
 			}
 		}
 		long real = BODIES.values().stream().filter(b -> !b.provisional()).count();
-		String line = String.format("Caravans: %d of %d models, %d armours, horse: %s", real, CaravanType.ALL.size(), ARMOR_MODELS.size(),
-				horse() == null ? "none" : horse().source());
+		long doors = BODIES.values().stream().filter(b -> b.rig().doorCount() > 0).count();
+		String line = String.format("Caravans: %d of %d models, %d armours, %d with a swinging door, horse: %s", real, CaravanType.ALL.size(),
+				ARMOR_MODELS.size(), doors, horse() == null ? "none" : horse().source());
 		SUMMARY.add(0, line);
 		MedievalShips.LOGGER.info(line);
 	}
@@ -381,9 +382,13 @@ public final class CaravanModels {
 		}
 		CaravanRig.prepare(json);
 		BbModel m = new BbModel(json, null, null);
-		CaravanRig rig = new CaravanRig(m, spec.frontRadius(), spec.rearRadius());
+		CaravanRig rig = new CaravanRig(m, spec.frontRadius(), spec.rearRadius(), spec.doors());
 		if (!provisional && !rig.missingBones().isEmpty()) {
 			MedievalShips.LOGGER.warn("Caravans: {} has no bone {} (drawn without their movement)", id, rig.missingBones());
+		}
+		if (!rig.missingDoors().isEmpty()) {
+			// 1.43.0: a door the descriptor declares but the model lacks: nothing swings there
+			MedievalShips.LOGGER.warn("Caravans: {} has no door bone {} declared by its descriptor (no door swings there)", id, rig.missingDoors());
 		}
 		BODIES.put(t, new Body(m, rig, tex, provisional));
 	}

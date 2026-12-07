@@ -1,15 +1,29 @@
 package fr.medievalships.caravan;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+
+import org.jetbrains.annotations.Nullable;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.serialization.Codec;
 
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.nbt.visitor.StringNbtWriter;
+import net.minecraft.registry.RegistryOps;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
@@ -17,42 +31,196 @@ import net.minecraft.world.PersistentStateType;
 import fr.medievalships.MedievalShips;
 
 /**
- * The players each owner lets into his caravan ({@code /caravane autoriser <joueur>}, 1.42.0), kept in the overworld's
- * {@code data/medievalships_caravanes.dat} (plain JSON inside, like {@code ShipData}). The caravans themselves are never
- * saved (see {@link CaravanEntity}).
+ * The players each owner lets into his caravan ({@code /caravane autoriser <joueur>}, 1.42.0) and, since 1.43.0, each
+ * owner's travelling trunk ({@link CaravanTrunk}, shared by his ten caravans), kept in the overworld's
+ * {@code data/medievalships_caravanes.dat} (plain JSON inside, like {@code ShipData}; each item of a trunk as its SNBT,
+ * with its data components). The caravans themselves are never saved (see {@link CaravanEntity}).
+ *
+ * <p>A trunk is read once ({@link #trunk}) and lives here while the server runs: every screen and the API work on that same
+ * inventory (two players see the same trunk at once); each change marks the data to be saved, and it is written back when
+ * the world is saved. An item that cannot be read back (its mod removed) is kept aside as it was saved, never lost, and
+ * comes back into the trunk once it can be read again.
  */
 public final class CaravanData extends PersistentState {
 	private static final Gson GSON = new GsonBuilder().create();
 
-	/** Serialised form: owner UUID -> (authorised player UUID -> his name when added). */
+	/** Serialised form. */
 	static final class Contents {
+		/** Owner UUID -> (authorised player UUID -> his name when added). */
 		Map<String, Map<String, String>> authorized = new LinkedHashMap<>();
+		/** 1.43.0: owner UUID -> (slot -> the item stack in SNBT). */
+		Map<String, Map<String, String>> trunks = new LinkedHashMap<>();
+		/** 1.43.0: owner UUID -> the SNBT of the items of his trunk that could not be read back (kept, retried at each start). */
+		Map<String, List<String>> unreadable = new LinkedHashMap<>();
 	}
 
 	private static final Codec<CaravanData> CODEC = Codec.STRING.fieldOf("json").codec().xmap(json -> {
 		CaravanData d = new CaravanData();
 		try {
 			Contents c = GSON.fromJson(json, Contents.class);
-			if (c != null && c.authorized != null) {
+			if (c != null) {
+				if (c.authorized == null) {
+					c.authorized = new LinkedHashMap<>();
+				}
+				if (c.trunks == null) {
+					c.trunks = new LinkedHashMap<>();
+				}
+				if (c.unreadable == null) {
+					c.unreadable = new LinkedHashMap<>();
+				}
 				d.contents = c;
 			}
 		} catch (Exception e) {
 			MedievalShips.LOGGER.error("Could not read the caravans' data", e);
 		}
 		return d;
-	}, d -> GSON.toJson(d.contents));
+	}, d -> {
+		d.flushTrunks();
+		return GSON.toJson(d.contents);
+	});
 
 	public static final PersistentStateType<CaravanData> TYPE = new PersistentStateType<>(MedievalShips.MOD_ID + "_caravanes", CaravanData::new, CODEC,
 			null);
 
 	private Contents contents = new Contents();
+	/** The trunks read so far, by owner: the live inventories (written back into {@link #contents} when saved). */
+	private final Map<UUID, SimpleInventory> trunks = new HashMap<>();
+	/** The game's registries (the items' data components), from the server. */
+	@Nullable
+	private RegistryWrapper.WrapperLookup registries;
 
 	public CaravanData() {
 	}
 
 	public static CaravanData get(MinecraftServer server) {
-		return server.getOverworld().getPersistentStateManager().getOrCreate(TYPE);
+		CaravanData d = server.getOverworld().getPersistentStateManager().getOrCreate(TYPE);
+		d.registries = server.getRegistryManager();
+		return d;
 	}
+
+	/** The same data read back from its saved form (the gametest: what a restart reads), with the server's registries. */
+	public static CaravanData copyOf(MinecraftServer server, CaravanData d) {
+		d.registries = server.getRegistryManager();
+		RegistryOps<NbtElement> ops = server.getRegistryManager().getOps(NbtOps.INSTANCE);
+		NbtElement saved = TYPE.codec().encodeStart(ops, d).getOrThrow();
+		CaravanData back = TYPE.codec().parse(ops, saved).getOrThrow();
+		back.registries = server.getRegistryManager();
+		return back;
+	}
+
+	// ------------------------------------------------------------------ trunks (1.43.0)
+
+	/**
+	 * An owner's trunk, live ({@value CaravanTrunk#SIZE} slots; the screen shows {@code caravanes.trunkRows} rows of them,
+	 * more when items lie further): read from the saved data the first time.
+	 */
+	public SimpleInventory trunk(UUID owner) {
+		return trunks.computeIfAbsent(owner, this::readTrunk);
+	}
+
+	/** Items of an owner's trunk kept aside because they could not be read back (their SNBT), usually none. */
+	public List<String> unreadable(UUID owner) {
+		trunk(owner);
+		return List.copyOf(contents.unreadable.getOrDefault(owner.toString(), List.of()));
+	}
+
+	private SimpleInventory readTrunk(UUID owner) {
+		SimpleInventory inv = new SimpleInventory(CaravanTrunk.SIZE);
+		String key = owner.toString();
+		Map<String, String> saved = contents.trunks.get(key);
+		List<String> aside = new ArrayList<>(contents.unreadable.getOrDefault(key, List.of()));
+		if (saved != null) {
+			for (Map.Entry<String, String> e : saved.entrySet()) {
+				int slot = -1;
+				try {
+					slot = Integer.parseInt(e.getKey());
+				} catch (NumberFormatException ignored) {
+					// kept aside below
+				}
+				ItemStack stack = readStack(e.getValue());
+				if (stack == null || slot < 0 || slot >= inv.size() || !inv.getStack(slot).isEmpty()) {
+					MedievalShips.LOGGER.warn("Caravan trunk of {}: slot {} could not be read back, kept aside: {}", key, e.getKey(), e.getValue());
+					aside.add(e.getValue());
+					continue;
+				}
+				inv.setStack(slot, stack);
+			}
+		}
+		// the items kept aside: back into the trunk once they can be read again (their mod back) and there is room
+		int before = aside.size();
+		for (Iterator<String> it = aside.iterator(); it.hasNext();) {
+			ItemStack stack = readStack(it.next());
+			if (stack != null && inv.canInsert(stack)) {
+				ItemStack rest = inv.addStack(stack);
+				if (rest.isEmpty()) {
+					it.remove();
+				}
+			}
+		}
+		if (aside.isEmpty()) {
+			contents.unreadable.remove(key);
+		} else {
+			contents.unreadable.put(key, aside);
+		}
+		if (aside.size() != before || !aside.equals(contents.unreadable.getOrDefault(key, List.of()))) {
+			markDirty();
+		}
+		inv.addListener(changed -> markDirty());
+		return inv;
+	}
+
+	@Nullable
+	private ItemStack readStack(String snbt) {
+		if (registries == null || snbt == null) {
+			return null;
+		}
+		try {
+			NbtCompound nbt = StringNbtReader.readCompound(snbt);
+			Optional<ItemStack> s = ItemStack.CODEC.parse(registries.getOps(NbtOps.INSTANCE), nbt).result();
+			return s.filter(st -> !st.isEmpty()).orElse(null);
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	/** Writes the live trunks back into the saved form (before each save). */
+	private void flushTrunks() {
+		if (registries == null) {
+			return;
+		}
+		RegistryOps<NbtElement> ops = registries.getOps(NbtOps.INSTANCE);
+		for (Map.Entry<UUID, SimpleInventory> e : trunks.entrySet()) {
+			String key = e.getKey().toString();
+			Map<String, String> before = contents.trunks.getOrDefault(key, Map.of());
+			Map<String, String> out = new LinkedHashMap<>();
+			SimpleInventory inv = e.getValue();
+			for (int i = 0; i < inv.size(); i++) {
+				ItemStack s = inv.getStack(i);
+				if (s.isEmpty()) {
+					continue;
+				}
+				Optional<NbtElement> nbt = ItemStack.CODEC.encodeStart(ops, s).result();
+				String slot = String.valueOf(i);
+				if (nbt.isPresent()) {
+					StringNbtWriter w = new StringNbtWriter();
+					nbt.get().accept(w);
+					out.put(slot, w.getString());
+				} else if (before.containsKey(slot)) {
+					out.put(slot, before.get(slot)); // never lost: its last saved form stays
+					MedievalShips.LOGGER.error("Caravan trunk of {}: slot {} could not be written, its last saved form is kept", key, i);
+				} else {
+					MedievalShips.LOGGER.error("Caravan trunk of {}: slot {} ({}) could not be written", key, i, s);
+				}
+			}
+			if (out.isEmpty()) {
+				contents.trunks.remove(key);
+			} else {
+				contents.trunks.put(key, out);
+			}
+		}
+	}
+
+	// ------------------------------------------------------------------ the owners' lists (1.42.0)
 
 	public boolean isAuthorized(UUID owner, UUID player) {
 		Map<String, String> m = contents.authorized.get(owner.toString());

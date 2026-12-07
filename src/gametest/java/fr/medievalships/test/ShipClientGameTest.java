@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "caravanes");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -117,6 +117,10 @@ public class ShipClientGameTest implements FabricClientGameTest {
 				}
 				if (ONLY.isEmpty()) {
 					nautilusAfterRestart(context, new Env(sp.getServer(), sp.getClientWorld()));
+				}
+				if (ONLY.isEmpty() || ONLY.equals("caravanes")) {
+					// the caravans' trunks (1.43.0): what the owner left in his trunk, found again
+					CaravanTrunkGameTest.afterRestart(sp.getServer(), (ok, m) -> check(ok, "%s", m));
 				}
 				if (ONLY.isEmpty() || ONLY.equals("drawbridge")) {
 					// (another scenario played alone builds no bridge: nothing to find again)

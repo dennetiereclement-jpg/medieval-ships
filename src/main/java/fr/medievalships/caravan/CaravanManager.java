@@ -325,4 +325,22 @@ public final class CaravanManager {
 		mounted(c, player, c.seatOf(player));
 		return true;
 	}
+
+	/**
+	 * Server: puts a player on a given seat (1.43.0: the API, the tests): 1 to 4 inside, 0 the driver's bench (its owner
+	 * only); false when that seat is taken or not his.
+	 */
+	public static boolean board(CaravanEntity c, ServerPlayerEntity player, int seat) {
+		if (seat < 0 || seat >= CaravanSpec.SEATS || (seat == CaravanSpec.DRIVER && !c.isOwner(player)) || c.seatTaken(seat)) {
+			return false;
+		}
+		if (player.hasVehicle()) {
+			player.stopRiding();
+		}
+		if (!c.board(player, seat) || c.seatOf(player) != seat) {
+			return false;
+		}
+		mounted(c, player, seat);
+		return true;
+	}
 }

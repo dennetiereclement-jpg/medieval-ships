@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -16,6 +17,7 @@ import net.minecraft.util.math.Vec3d;
 import fr.medievalships.caravan.CaravanData;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.caravan.CaravanManager;
+import fr.medievalships.caravan.CaravanTrunk;
 import fr.medievalships.core.caravan.CaravanType;
 
 /**
@@ -100,6 +102,49 @@ public final class CaravanApi {
 	/** Removes a player from an owner's list ({@code /caravane retirer}); false when he was not in it. */
 	public static boolean revoke(MinecraftServer server, UUID owner, UUID player) {
 		return CaravanData.get(server).revoke(owner, player);
+	}
+
+	/**
+	 * Puts a player on a given seat (1.43.0): 1 to 4 inside, 0 the driver's bench (its owner only); false when that seat is
+	 * taken or not his. Like {@link #board(CaravanEntity, ServerPlayerEntity)}, whoever he is.
+	 */
+	public static boolean board(CaravanEntity caravan, ServerPlayerEntity player, int seat) {
+		return CaravanManager.board(caravan, player, seat);
+	}
+
+	// ------------------------------------------------------------------ the travelling trunk (1.43.0)
+
+	/**
+	 * An owner's travelling trunk, live, to read or change (online or not; shared by his ten caravans; saved with the world):
+	 * {@value CaravanTrunk#SIZE} slots, of which the screen shows the first {@link #trunkSize()} (and any further slot that
+	 * holds something). Every change is seen at once by the players who have it open and is saved. Mind not to duplicate
+	 * items: take them out ({@code removeStack}) before giving them elsewhere.
+	 *
+	 * <pre>{@code
+	 * SimpleInventory trunk = CaravanApi.trunk(server, owner);
+	 * ItemStack rest = trunk.addStack(new ItemStack(Items.BREAD, 16)); // what did not fit
+	 * }</pre>
+	 */
+	public static SimpleInventory trunk(MinecraftServer server, UUID owner) {
+		return CaravanTrunk.of(server, owner);
+	}
+
+	/** The slots a trunk's screen shows (the setting {@code caravanes.trunkRows} times nine). */
+	public static int trunkSize() {
+		return CaravanTrunk.size();
+	}
+
+	/**
+	 * Opens a caravan's trunk for a player as Shift + right click does (the setting {@code caravanes.trunk}, near enough or
+	 * aboard, allowed to board); false (and he is told why) when not.
+	 */
+	public static boolean openTrunk(CaravanEntity caravan, ServerPlayerEntity player) {
+		return CaravanTrunk.open(caravan, player);
+	}
+
+	/** May this player use this caravan's trunk now (the checks of {@link #openTrunk}, made each tick while it is open)? */
+	public static boolean mayUseTrunk(CaravanEntity caravan, ServerPlayerEntity player) {
+		return CaravanTrunk.mayUse(caravan, player);
 	}
 
 	// ------------------------------------------------------------------ events
