@@ -1,7 +1,9 @@
 package fr.medievalships.caravan;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -22,6 +24,7 @@ import net.minecraft.world.World;
 
 import fr.medievalships.MedievalShips;
 import fr.medievalships.core.caravan.CaravanMotion;
+import fr.medievalships.core.caravan.CaravanRoadFollow;
 import fr.medievalships.core.caravan.CaravanRoads;
 import fr.medievalships.tent.TentCollisions;
 
@@ -156,6 +159,34 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 			return s.isIn(SLOW) ? CaravanRoads.Surface.LENT : CaravanRoads.Surface.NORMAL;
 		}
 		return CaravanRoads.Surface.NORMAL;
+	}
+
+	/**
+	 * 1.44.0: the roads around a horse whose hooves stand at {@code hoofGround} ({@link CaravanRoadFollow}): a column is a road
+	 * when a block of the tag {@link #ROADS} lies at the height of the hooves, one block up or down, with nothing solid over
+	 * it (a stone brick wall beside the road is not one); an unloaded column is none. Each column is read once per map.
+	 */
+	public CaravanRoadFollow.RoadMap roads(double hoofGround) {
+		int hy = MathHelper.floor(hoofGround - 0.05);
+		Map<Long, Boolean> seen = new HashMap<>();
+		BlockPos.Mutable pos = new BlockPos.Mutable();
+		return (x, z) -> {
+			int bx = MathHelper.floor(x), bz = MathHelper.floor(z);
+			return seen.computeIfAbsent(BlockPos.asLong(bx, 0, bz), k -> {
+				if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
+					return false;
+				}
+				for (int y : new int[] {hy, hy + 1, hy - 1}) {
+					if (world.getBlockState(pos.set(bx, y, bz)).isIn(ROADS)) {
+						pos.set(bx, y + 1, bz);
+						if (!world.getBlockState(pos).isSolidBlock(world, pos)) {
+							return true;
+						}
+					}
+				}
+				return false;
+			});
+		};
 	}
 
 	private boolean loaded(Box b) {

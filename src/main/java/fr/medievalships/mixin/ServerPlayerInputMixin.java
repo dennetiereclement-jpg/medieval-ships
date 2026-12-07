@@ -14,7 +14,8 @@ import fr.medievalships.caravan.CaravanInputLatch;
 
 /**
  * 1.42.0: latches each press of Forward and Back as the player's inputs arrive, for the caravans' steps (a press goes up or
- * down a step): a tap pressed and released between two ticks of the server would otherwise be missed.
+ * down a step): a tap pressed and released between two ticks of the server would otherwise be missed. 1.44.0: and each press
+ * of Sprint (a touch of the spurs at the gallop).
  */
 @Mixin(ServerPlayerEntity.class)
 abstract class ServerPlayerInputMixin implements CaravanInputLatch {
@@ -22,6 +23,9 @@ abstract class ServerPlayerInputMixin implements CaravanInputLatch {
 	private PlayerInput playerInput;
 	@Unique
 	private boolean medievalships$forwardPress, medievalships$backPress;
+	/** 1.44.0: Sprint (the caravans' spurs). */
+	@Unique
+	private boolean medievalships$sprintPress;
 
 	@Inject(method = "setPlayerInput", at = @At("HEAD"))
 	private void medievalships$latch(PlayerInput input, CallbackInfo ci) {
@@ -29,6 +33,7 @@ abstract class ServerPlayerInputMixin implements CaravanInputLatch {
 		if (input != null) {
 			medievalships$forwardPress |= input.forward() && (old == null || !old.forward());
 			medievalships$backPress |= input.backward() && (old == null || !old.backward());
+			medievalships$sprintPress |= input.sprint() && (old == null || !old.sprint());
 		}
 	}
 
@@ -43,6 +48,13 @@ abstract class ServerPlayerInputMixin implements CaravanInputLatch {
 	public boolean medievalships$takeBackPress() {
 		boolean p = medievalships$backPress;
 		medievalships$backPress = false;
+		return p;
+	}
+
+	@Override
+	public boolean medievalships$takeSprintPress() {
+		boolean p = medievalships$sprintPress;
+		medievalships$sprintPress = false;
 		return p;
 	}
 }

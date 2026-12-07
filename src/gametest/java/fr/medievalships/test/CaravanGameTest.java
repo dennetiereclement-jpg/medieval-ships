@@ -762,6 +762,9 @@ public final class CaravanGameTest {
 		// ---- 1.43.0: the trunk, the rear door, the camera, the roads
 		CaravanTrunkGameTest.run(context, server, check, log, shot, X, Z);
 
+		// ---- 1.44.0: the spurs, the roads followed
+		CaravanDriveGameTest.run(context, server, check, log, shot, X, Z);
+
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {
 			CaravanManager.dismiss(player(srv).getUuid(), "renvoi");

@@ -44,18 +44,33 @@ public final class CaravanMotion {
 	/**
 	 * The driver's controls this tick: throttle -1 (back) / 0 / 1 (forward), steer -1 (left) / 0 / 1 (right); or, with the
 	 * speeds by steps ({@link CaravanGears}), a {@code target} speed (blocks per tick, negative backing up; NaN: the
-	 * throttle).
+	 * throttle). 1.44.0: {@code fine}, a gentler steering -1..1 (the horse following a road by itself,
+	 * {@link CaravanRoadFollow}), NaN: {@code steer}.
 	 */
-	public record Input(int throttle, int steer, boolean driver, double target) {
+	public record Input(int throttle, int steer, boolean driver, double target, double fine) {
 		public static final Input NONE = new Input(0, 0, false);
 
 		public Input(int throttle, int steer, boolean driver) {
 			this(throttle, steer, driver, Double.NaN);
 		}
 
+		public Input(int throttle, int steer, boolean driver, double target) {
+			this(throttle, steer, driver, target, Double.NaN);
+		}
+
 		/** A step's speed to reach (the steps' mode), steering as given. */
 		public static Input toward(double target, int steer) {
 			return new Input(0, steer, true, target);
+		}
+
+		/** 1.44.0: the same input steering by {@code amount} (-1..1 of the turning rate) instead of the keys' -1 / 0 / 1. */
+		public Input steering(double amount) {
+			return new Input(throttle, steer, driver, target, amount);
+		}
+
+		/** The steering this tick, -1..1. */
+		public double steering() {
+			return Double.isNaN(fine) ? steer : Math.max(-1, Math.min(1, fine));
 		}
 	}
 
@@ -116,6 +131,11 @@ public final class CaravanMotion {
 	 * deep snow): the top and backing speeds are scaled by it (the steps' targets come already scaled by the caller).
 	 */
 	public double terrainFactor = 1.0;
+	/**
+	 * 1.44.0: the spurs' multiplier of the top speed this tick ({@link CaravanSpurs}: above 1 during a burst, below just
+	 * after the horse refused); above 1, the team also speeds up {@link CaravanSpurs#SPUR_ACCEL} times faster.
+	 */
+	public double spurFactor = 1.0;
 
 	public CaravanMotion(CaravanSpec spec, Params params) {
 		this.spec = spec;
@@ -191,6 +211,11 @@ public final class CaravanMotion {
 		return new double[][] {h, {h[0] + HOOVES_FRONT * fx(horseYaw), h[1] + HOOVES_FRONT * fz(horseYaw)}};
 	}
 
+	/** 1.44.0: how fast the horse turns at full steering at the current speed (degrees per tick): faster at a walk. */
+	public double steerRate() {
+		return params.steerSlow + (params.steerFast - params.steerSlow) * Math.min(1, Math.abs(speed) / params.maxSpeed);
+	}
+
 	/** Horse yaw minus body yaw, in (-180, 180]. */
 	public double articulation() {
 		return ShipPose.wrapDegrees(horseYaw - yaw);
@@ -210,14 +235,17 @@ public final class CaravanMotion {
 		Params p = params;
 		// the ground's multiplier (1.43.0): a road lets the team go faster, sand or deep snow holds it back
 		double f = Double.isFinite(terrainFactor) ? clamp(terrainFactor, 0.1, 3.0) : 1.0;
-		double top = p.maxSpeed * f, back = p.reverseSpeed * f;
+		// the spurs (1.44.0): a burst lifts the top speed and the horse leaps forward; a refusal holds it back a little
+		double spur = Double.isFinite(spurFactor) ? clamp(spurFactor, 0.5, 2.0) : 1.0;
+		double kick = spur > 1 ? CaravanSpurs.SPUR_ACCEL : 1;
+		double top = p.maxSpeed * f * spur, back = p.reverseSpeed * f;
 		// speed: progressive acceleration and braking, inertia
 		if (!in.driver()) {
 			speed = toward(speed, 0, p.stopDrag);
 		} else if (!Double.isNaN(in.target())) {
-			speed = towardStep(speed, clamp(in.target(), -back, top), p);
+			speed = towardStep(speed, clamp(in.target(), -back, top), p, kick);
 		} else if (in.throttle() > 0) {
-			speed = speed < 0 ? toward(speed, 0, p.brake) : speed > top ? toward(speed, top, p.drag * 1.6) : Math.min(top, speed + p.accel);
+			speed = speed < 0 ? toward(speed, 0, p.brake) : speed > top ? toward(speed, top, p.drag * 1.6) : Math.min(top, speed + p.accel * kick);
 		} else if (in.throttle() < 0) {
 			speed = speed > 0 ? toward(speed, 0, p.brake) : speed < -back ? toward(speed, -back, p.drag) : Math.max(-back, speed - p.accel * 0.5);
 		} else {
@@ -225,9 +253,10 @@ public final class CaravanMotion {
 		}
 		// steering: the horse turns about the hitch, faster at a walk
 		float newHorse = horseYaw;
-		if (in.driver() && in.steer() != 0) {
+		double steering = in.steering();
+		if (in.driver() && steering != 0) {
 			double rate = p.steerSlow + (p.steerFast - p.steerSlow) * Math.min(1, Math.abs(speed) / p.maxSpeed);
-			newHorse += (float) (in.steer() * rate);
+			newHorse += (float) (steering * rate);
 		} else if (speed < -1e-3) {
 			// reversing without steering: the horse lines up behind the body again (pushing a trailer is unstable)
 			newHorse -= (float) clamp(ShipPose.wrapDegrees(horseYaw - yaw), -1.0, 1.0);
@@ -475,6 +504,11 @@ public final class CaravanMotion {
 	 * little more gently than a full brake (the weight carries the wagon on), stopping with the brake, backing up slowly.
 	 */
 	static double towardStep(double speed, double target, Params p) {
+		return towardStep(speed, target, p, 1);
+	}
+
+	/** The same, speeding up {@code kick} times faster (1.44.0: a touch of the spurs). */
+	static double towardStep(double speed, double target, Params p, double kick) {
 		if (Math.abs(target - speed) < 1e-9) {
 			return target;
 		}
@@ -483,7 +517,7 @@ public final class CaravanMotion {
 				// backing up and asked for less (or forward): brake the reverse first
 				return Math.min(Math.min(target, 0), speed + p.brake);
 			}
-			return Math.min(target, speed + p.accel);
+			return Math.min(target, speed + p.accel * kick);
 		}
 		if (speed > 0) {
 			// a lower step: the weight carries it on (a gentle braking); a stop or backing up: the brake

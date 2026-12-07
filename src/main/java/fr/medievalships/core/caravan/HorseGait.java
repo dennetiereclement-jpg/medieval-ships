@@ -394,6 +394,36 @@ public final class HorseGait {
 		return anim;
 	}
 
+	/**
+	 * 1.44.0: a touch of the spurs ({@link CaravanSpurs}): the horse answers harder than to a change of step, {@code SpeedUp}
+	 * (else {@code HeadToss}, else the procedural toss) at full weight and played faster; refused (no spur left), it shakes
+	 * its head ({@code HeadShake}, else the toss), faster still. The neck, the head, the ears and the tail only, as the other
+	 * reactions. Returns the animation chosen.
+	 */
+	public String spurred(boolean refused) {
+		String anim;
+		double length, rate;
+		if (refused) {
+			anim = has(HEAD_SHAKE) ? HEAD_SHAKE : has(HEAD_TOSS) ? HEAD_TOSS : TOSS;
+			rate = 1.4;
+			length = (anim.equals(TOSS) ? 0.9 : Math.min(1.6, length(anim))) / rate;
+		} else {
+			anim = has(SPEED_UP) ? SPEED_UP : has(HEAD_TOSS) ? HEAD_TOSS : TOSS;
+			rate = 1.35;
+			length = (anim.equals(TOSS) ? 0.9 : Math.min(1.3, length(anim))) / rate;
+		}
+		reaction = anim;
+		reactionMix = MIX_NECK;
+		reactionTime = 0;
+		reactionLength = Math.max(0.3, length);
+		reactionRate = rate;
+		reactionPeak = 1;
+		lastReaction = anim;
+		reactionsPlayed++;
+		extra = null;
+		return anim;
+	}
+
 	/** The reaction playing now (null when none). */
 	public String reaction() {
 		return reaction;

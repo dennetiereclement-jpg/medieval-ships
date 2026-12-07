@@ -196,6 +196,50 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   s'appliquent comme avant. La caméra des navires ne change pas.
 - `camera_focus` du descripteur ne sert plus qu'à son décalage latéral (x) ; y et z sont calculés.
 
+## Suivi des routes et éperons (1.44.0)
+
+### Suivi des routes
+
+- Sur une **route** (tag `medievalships:caravan_routes`, voir « Routes et terrains »), sans gauche ni droite tenue, le
+  cheval **suit la route tout seul**, comme un cheval de selle sur un chemin : il suffit de régler l'allure.
+- À chaque tick, le serveur balaie un éventail de directions (±75° autour du cap du cheval, tous les 2,5°) et compte, de
+  3 à 10 blocs devant les sabots avant, les points (tous les 0,5 bloc) qui tombent sur la route, à la hauteur des sabots
+  ±1 (bloc de route sous un bloc non plein) ; un point de chaque côté (±1 bloc) compte pour un quart, pour viser le milieu
+  d'une route large. La direction retenue garde le plus de route sous le cheval (à 12 % près) en restant **la plus
+  proche du cap actuel** : tout droit aux carrefours, la branche la plus douce dans un virage ; à égalité, celle déjà
+  suivie, sinon la droite (le bout d'un T).
+- Le cheval tourne vers ce point par une **poursuite douce** (visée à 8 blocs), avec **le même braquage borné que le
+  joueur** (pas plus de tours par tick que la direction à la main) ; un virage trop serré pour l'allure fait ralentir
+  l'attelage (jusqu'à 60 % de la vitesse visée) le temps de le prendre, puis il repart.
+- **Gauche ou droite** reprend la main aussitôt ; le suivi revient **0,5 s** (10 ticks) après les avoir relâchées.
+- Hors route : rien ne change. Le suivi ne commence que sur la route (sabots avant, ou un peu derrière) et continue
+  tant que la route est à moins de 2 blocs (pour ne pas lâcher dans un virage) ; au bout de la route (moins de 4 points
+  devant), le cheval va tout droit.
+- HUD : sur le signe « route » à côté des fers, deux chevrons clairs **montent le long du pavé** tant que le cheval suit
+  la route (synchronisé, donc aussi sur serveur dédié). Réglage serveur `followRoads` (vrai par défaut).
+- Limite : en plein élan d'un éperon (≈ 0,42 bloc/tick), un virage à angle droit sur une route de 1 à 3 blocs est pris
+  large (l'attelage ne tourne pas plus vite qu'à la main) ; au galop ordinaire, il est tenu sur une route de 3 blocs.
+
+### Éperons
+
+- Au **palier 3** (galop), la vraie touche **Sprint** (Ctrl gauche par défaut) donne un coup d'éperons : **+35 % de
+  vitesse pendant 2,5 s** (`spurBoost`, `spurSeconds`), atteints vite (accélération triplée pendant l'élan), puis retour
+  au galop par l'inertie de l'attelage. Sous le galop, Sprint ne fait rien. Même chose en mode `paliers` et en mode
+  `maintenir` (avancer tenu au galop).
+- **4 éperons** (`spurs`, 0–8 ; 0 coupe la fonction), qui reviennent **un par un** (≈ 6 s chacun, `spurRecharge`),
+  jamais pendant un élan. Deux coups à moins de 8 ticks ne comptent qu'une fois.
+- Plus d'éperon : le cheval **refuse** — il secoue la tête, hennit de colère et perd un peu de vitesse (85 % pendant
+  1 s).
+- Vu par tous les clients proches (données synchronisées) : le cocher donne deux coups de talons (jambes) en se
+  penchant, avec un coup de rênes ; le cheval réagit plus fort qu'à un changement de palier (`SpeedUp` ou `HeadToss`,
+  secousse de la caisse, poussière sous les sabots) ; sons vanilla : rênes, `entity.horse.gallop`, souffle
+  (`entity.horse.breathe`) ; au refus, `HeadShake`, `entity.horse.angry` puis un ébrouement.
+- HUD : sous les fers, une rangée de **molettes** (7 × 7 px) : pleines quand elles sont prêtes, en creux quand elles
+  sont dépensées, celle qui revient se remplit par le bas ; celle qu'on vient de dépenser jette un éclat, les creuses
+  clignotent en rouge au refus ; atténuées sous le galop. Cachées avec F1 (et avec `gearHud`).
+- Avec le Sprint « bascule » (option d'accessibilité), un coup d'éperons demande deux appuis (l'appui qui relâche la
+  bascule ne compte pas).
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -258,7 +302,12 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
       "autoDoor": true,
       "roadSpeed": 1.2,
       "roughSpeed": 0.7,
-      "terrainHud": true
+      "terrainHud": true,
+      "followRoads": true,
+      "spurs": 4,
+      "spurBoost": 0.35,
+      "spurSeconds": 2.5,
+      "spurRecharge": 6.0
     }
   }
 }
@@ -290,6 +339,11 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
 | `roadSpeed` | serveur | 1.43.0 : multiplicateur de vitesse sur une route, tag `caravan_routes` (0,5–2). |
 | `roughSpeed` | serveur | 1.43.0 : multiplicateur de vitesse sur un sol lent, tag `caravan_lent` (0,2–1,5). |
 | `terrainHud` | client | 1.43.0 : signe du terrain (route / sol lent) à côté des fers. |
+| `followRoads` | serveur | 1.44.0 : sur une route, sans gauche ni droite, le cheval suit la route tout seul. |
+| `spurs` | serveur | 1.44.0 : éperons disponibles (0–8 ; 0 coupe les éperons). |
+| `spurBoost` | serveur | 1.44.0 : vitesse en plus pendant un coup d'éperons (0,05–1 ; 0,35 = +35 %). |
+| `spurSeconds` | serveur | 1.44.0 : durée d'un coup d'éperons, en secondes (0,5–10). |
+| `spurRecharge` | serveur | 1.44.0 : secondes pour qu'un éperon revienne (1–60), un par un, jamais pendant un élan. |
 
 Les sons suivent aussi la distance de rendu (moteur de sons des véhicules, profil `sound_profile` du descripteur).
 
@@ -702,6 +756,18 @@ aperçus 1.42.
   passager qui s'assoit à l'intérieur, vitesse mesurée sur chemin > herbe > sable et signe du HUD ; en solo, la malle est
   aussi retrouvée après le redémarrage du monde. Captures : `caravanes_9_camera_cheval`, `caravanes_10_porte_arriere`,
   `caravanes_11_interieur_avant`, `caravanes_11_interieur_arriere`, `caravanes_12_malle`, `caravanes_13_route_hud`.
+- JUnit 1.44.0 : `CaravanRoadFollowTest` (choix sur grilles : tout droit, carrefour, T ; ligne droite de largeur 1 et 3 ;
+  virage à 90° de largeur 1, 3 et 5 dans les deux sens ; les dix caravanes aux trois paliers ; ralentissement dans un
+  virage serré au galop ; courbe douce de rayon 30 ; tout droit à travers un carrefour ; barre d'un T ; bout de route ;
+  pas de départ à côté d'une route ; gauche/droite reprennent la main et le suivi revient après 10 ticks ; braquage
+  borné), `CaravanSpursTest` (élan, rien sous le galop, 4 éperons puis refus, coups trop rapprochés, retour un par un,
+  vitesses réelles de l'attelage dans les deux modes, bornes des réglages, geste du cocher, réaction du cheval).
+- En jeu 1.44.0 (`CaravanDriveGameTest`, dans le scénario `caravanes`, solo et serveur dédié) : Sprint sous le galop
+  sans effet ; au galop, un coup d'éperons dépasse le galop (pic > 1,3 ×, moyenne > 1,25 ×) ; molettes du HUD,
+  réactions et sons côté client ; quatre éperons puis refus (vitesse 75–95 % d'avant) ; un éperon revient à l'arrêt ;
+  mode « maintenir » ; route de `dirt_path` en L lancée sans direction : le cheval prend le virage et reste sur la route
+  (part sur le chemin > 85 %, cap final ≈ 90°), la touche droite reprend la main puis le suivi revient ; route en T :
+  il tourne sur la barre. Captures : `caravanes_14_eperons_hud`, `caravanes_15_suivi_virage`, `caravanes_16_suivi_hud`.
 - Non testé automatiquement : la bulle vue par un **autre** client (le gametest n'a qu'un client ; elle est dessinée
   par le renderer de l'entité, donc pour tout joueur proche), l'écoute réelle des sons (seule leur demande est
   vérifiée), les réactions sur le cheval externe (mod sous licence fermée, absent de la CI), ces effets sur serveur

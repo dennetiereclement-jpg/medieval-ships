@@ -76,6 +76,21 @@ public final class CaravanSettings {
 	/** Client (1.43.0): the road or slow-ground sign beside the steps' horseshoes. */
 	public boolean terrainHud = true;
 
+	// ---- 1.44.0: driving (the roads followed, the spurs)
+	/**
+	 * 1.44.0: on a road, while the driver touches neither left nor right, the horse follows it by itself
+	 * ({@link CaravanRoadFollow}).
+	 */
+	public boolean followRoads = true;
+	/** 1.44.0: the spurs at the gallop (the Sprint key, {@link CaravanSpurs}), 0-8 (0: none). */
+	public int spurs = CaravanSpurs.DEFAULT_SPURS;
+	/** 1.44.0: a touch of the spurs adds this share of the speed (0.35 = +35 %), 0.05-1. */
+	public double spurBoost = CaravanSpurs.DEFAULT_BOOST;
+	/** 1.44.0: how long a burst lasts (seconds), 0.5-10. */
+	public double spurSeconds = CaravanSpurs.DEFAULT_SECONDS;
+	/** 1.44.0: how long one spur takes to come back (seconds), 1-60. */
+	public double spurRecharge = CaravanSpurs.DEFAULT_RECHARGE;
+
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
 		maxSpeed = clamp(maxSpeed, 0.05, 0.6, DEFAULT_MAX_SPEED);
@@ -92,6 +107,11 @@ public final class CaravanSettings {
 		trunkRows = Math.max(1, Math.min(6, trunkRows));
 		roadSpeed = clamp(roadSpeed, 0.5, 2.0, CaravanRoads.DEFAULT_ROAD);
 		roughSpeed = clamp(roughSpeed, 0.2, 1.5, CaravanRoads.DEFAULT_ROUGH);
+		// 1.44.0: the spurs
+		spurs = Math.max(0, Math.min(CaravanSpurs.MAX_SPURS, spurs));
+		spurBoost = clamp(spurBoost, 0.05, 1.0, CaravanSpurs.DEFAULT_BOOST);
+		spurSeconds = clamp(spurSeconds, 0.5, 10.0, CaravanSpurs.DEFAULT_SECONDS);
+		spurRecharge = clamp(spurRecharge, 1.0, 60.0, CaravanSpurs.DEFAULT_RECHARGE);
 		return this;
 	}
 

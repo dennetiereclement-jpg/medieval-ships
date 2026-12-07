@@ -3,6 +3,7 @@ package fr.medievalships.client.caravan;
 import net.minecraft.util.math.Vec3d;
 
 import fr.medievalships.core.caravan.CaravanGears;
+import fr.medievalships.core.caravan.CaravanSpurs;
 
 /**
  * What every nearby player hears at a change of step (1.42.0, client; the sounds' team's table, {@code docs/SONS_VEHICULES.md}):
@@ -19,8 +20,33 @@ public final class CaravanReactions {
 			ANGRY = "minecraft:entity.horse.angry";
 	/** The tongue's click is short and quiet in its file: played louder. */
 	static final float CLICK_VOLUME = 1.6f;
+	/** 1.44.0: the horse's gallop and strong breath at a touch of the spurs (vanilla events, referenced). */
+	public static final String GALLOP = "minecraft:entity.horse.gallop", BREATHE = "minecraft:entity.horse.breathe";
 
 	private CaravanReactions() {
+	}
+
+	/**
+	 * 1.44.0: a touch of the spurs: the reins' snap, the horse's hooves striking harder and its strong breath; refused (no
+	 * spur left): the snap, then its angry neigh and a snort. Picked the same way on every client.
+	 */
+	public static void playSpur(CaravanSpurs.Event e, int entityId, long tick, Vec3d driver, Vec3d horse) {
+		int h = CaravanGears.phraseIndex(entityId, tick, 7, 1000);
+		float pitch = 0.95f + (h % 11) / 100f;
+		switch (e) {
+			case SPUR -> {
+				CaravanSoundsOnce.play(REINS, driver, 1.0f, pitch * 1.05f, 0);
+				CaravanSoundsOnce.play(GALLOP, horse, 0.9f, 0.9f + (h % 7) / 50f, 2);
+				CaravanSoundsOnce.play(BREATHE, horse, 1.0f, 0.85f, 6);
+			}
+			case REFUSE -> {
+				CaravanSoundsOnce.play(REINS, driver, 0.8f, pitch, 0);
+				CaravanSoundsOnce.play(ANGRY, horse, 0.9f, 1.05f, 4);
+				CaravanSoundsOnce.play(SNORT, horse, 0.6f, 0.9f, 16);
+			}
+			default -> {
+			}
+		}
 	}
 
 	/**

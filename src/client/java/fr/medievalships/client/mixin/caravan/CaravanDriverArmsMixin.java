@@ -19,8 +19,8 @@ import fr.medievalships.core.caravan.CaravanDriverGesture;
  * 1.42.0: the driver of a caravan holds the reins: both arms stretched forward and a little down, the hands close together
  * in front of him (the reins are drawn from there to the horse's bit by the caravan's renderer); a slight sway with the
  * horse's steps. At a change of step, his gesture ({@link CaravanDriverGesture}): the arms raised then snapped down to speed
- * up, drawn in with the body leaning back to slow down or stop, held drawn while backing up. Applied after the vanilla
- * riding pose, seen by everybody.
+ * up, drawn in with the body leaning back to slow down or stop, held drawn while backing up; 1.44.0, the touch of the spurs:
+ * both heels kicked back, leaning forward, the reins snapped. Applied after the vanilla riding pose, seen by everybody.
  */
 @Mixin(BipedEntityModel.class)
 abstract class CaravanDriverArmsMixin {
@@ -36,6 +36,13 @@ abstract class CaravanDriverArmsMixin {
 	@Shadow
 	@Final
 	public ModelPart head;
+	/** 1.44.0: the legs (the heels kicked back for the spurs). */
+	@Shadow
+	@Final
+	public ModelPart rightLeg;
+	@Shadow
+	@Final
+	public ModelPart leftLeg;
 
 	@Inject(method = "setAngles(Lnet/minecraft/client/render/entity/state/BipedEntityRenderState;)V", at = @At("TAIL"))
 	private void medievalships$holdReins(BipedEntityRenderState state, CallbackInfo ci) {
@@ -56,6 +63,14 @@ abstract class CaravanDriverArmsMixin {
 			// leaning back on the pull: the body, and the head a little less
 			body.pitch += (float) g.lean();
 			head.pitch += (float) g.lean() * 0.6f;
+		}
+		if (g.legs() != 0) {
+			// 1.44.0, the spurs: both heels kicked back and a little out
+			float k = (float) g.legs();
+			rightLeg.pitch += k;
+			leftLeg.pitch += k;
+			rightLeg.roll += k * 0.3f;
+			leftLeg.roll -= k * 0.3f;
 		}
 	}
 }

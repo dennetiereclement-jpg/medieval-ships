@@ -12,6 +12,7 @@ import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanRoads;
 import fr.medievalships.core.caravan.CaravanSettings;
+import fr.medievalships.core.caravan.CaravanSpurs;
 import fr.medievalships.data.ConfigManager;
 
 /**
@@ -22,6 +23,11 @@ import fr.medievalships.data.ConfigManager;
  * <p>1.43.0: beside them, the ground's sign while it changes the pace ({@link CaravanRoads}): a paving stone on a road
  * (faster), ripples of sand on slow ground (sand, deep snow, mud...); nothing on ordinary ground. Setting
  * {@code caravanes.terrainHud}.
+ *
+ * <p>1.44.0: when the horse follows the road by itself, two light chevrons climb along the road's sign; under the
+ * horseshoes, the spurs' rowels ({@link #renderSpurs}): full when ready, hollow when spent, the one coming back filling up
+ * from the bottom, a flash when one is given or comes back, the hollow ones blinking red when the horse refuses; dimmed below
+ * the gallop (they only work there).
  */
 public final class CaravanGearHud {
 	public static final Identifier TEXTURE = MedievalShips.id("textures/gui/fers_caravane.png");
@@ -37,6 +43,12 @@ public final class CaravanGearHud {
 	/** The ground's sign shown last (1 road, -1 slow ground, 0 none) and the frames it was drawn (the gametest). */
 	public static int lastTerrain;
 	public static int terrainFrames;
+	/** 1.44.0: the chevrons climbing along the road's sign (three 10 x 10 frames) and the spurs' rowels (three 7 x 7 cells). */
+	public static final Identifier FOLLOW = MedievalShips.id("textures/gui/suivi_route_caravane.png");
+	public static final Identifier SPURS = MedievalShips.id("textures/gui/eperons_caravane.png");
+	/** 1.44.0, the gametest: frames with the road followed shown, with the spurs drawn, and the spurs ready shown last. */
+	public static int followFrames, spurFrames;
+	public static int lastSpursShown = -1;
 
 	private CaravanGearHud() {
 	}
@@ -77,10 +89,58 @@ public final class CaravanGearHud {
 			int cx = x + 4 * (CELL + 1) + 2;
 			context.drawTexture(RenderPipelines.GUI_TEXTURED, TERRAIN, cx, y, sign > 0 ? 0 : CELL, 0, CELL, CELL, 2 * CELL, TEX_H, 0xE0FFFFFF);
 			terrainFrames++;
+			if (sign > 0 && c.followingRoad()) {
+				// 1.44.0: the horse follows the road by itself: the chevrons climb along the paving stone
+				int frame = (int) ((mc.world == null ? 0 : mc.world.getTime()) / 4 % 3);
+				context.drawTexture(RenderPipelines.GUI_TEXTURED, FOLLOW, cx, y, frame * CELL, 0, CELL, CELL, 3 * CELL, TEX_H, 0xFFFFFFFF);
+				followFrames++;
+			}
 		}
 		lastTerrain = sign;
 		framesDrawn++;
 		lastShown = gear;
+		renderSpurs(context, c, x, context.getScaledWindowHeight() - 7, tickCounter.getTickProgress(false));
+	}
+
+	/**
+	 * 1.44.0: the spurs' rowels in a row under the horseshoes (7 x 7, 8 apart): full when ready, hollow when spent, the one
+	 * coming back filling up from the bottom; the one just given (or come back) flashes; the hollow ones blink red when the
+	 * horse refuses; dimmed below the gallop. Nothing when the server has no spurs.
+	 */
+	private static void renderSpurs(DrawContext context, CaravanEntity c, int x, int y, float tickDelta) {
+		int max = c.spursMax(), ready = Math.min(c.spursReady(), max);
+		if (max <= 0) {
+			return;
+		}
+		int spur = 7, texW = 21;
+		boolean gallop = c.gear() == CaravanGears.FAST;
+		int alpha = gallop ? 0xFF : 0x90;
+		double age = c.spurAge(tickDelta) / 20.0;
+		boolean refused = c.spurEvent() == CaravanSpurs.Event.REFUSE && age < 1.0;
+		boolean blink = refused && ((int) (age * 8) & 1) == 0;
+		for (int i = 0; i < max; i++) {
+			int cx = x + i * (spur + 1);
+			if (i < ready) {
+				context.drawTexture(RenderPipelines.GUI_TEXTURED, SPURS, cx, y, spur, 0, spur, spur, texW, spur, alpha << 24 | 0xFFFFFF);
+			} else {
+				int tint = blink ? 0xFFFF5040 : alpha << 24 | 0xFFFFFF;
+				context.drawTexture(RenderPipelines.GUI_TEXTURED, SPURS, cx, y, 0, 0, spur, spur, texW, spur, tint);
+				if (i == ready) {
+					// the one coming back fills up from the bottom
+					int h = Math.round(Math.max(0, Math.min(1, c.spurCharge())) * spur);
+					if (h > 0) {
+						context.drawTexture(RenderPipelines.GUI_TEXTURED, SPURS, cx, y + spur - h, spur, spur - h, spur, h, texW, spur, 0xB0FFFFFF);
+					}
+				}
+			}
+		}
+		if (c.spurEvent() == CaravanSpurs.Event.SPUR && age < 0.6 && ready < max) {
+			// the rowel just spent flashes as it empties
+			int cx = x + ready * (spur + 1);
+			context.drawTexture(RenderPipelines.GUI_TEXTURED, SPURS, cx, y, 2 * spur, 0, spur, spur, texW, spur, argb(1 - age / 0.6));
+		}
+		spurFrames++;
+		lastSpursShown = ready;
 	}
 
 	private static int argb(double alpha) {

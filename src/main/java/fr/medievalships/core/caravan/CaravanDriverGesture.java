@@ -9,7 +9,9 @@ package fr.medievalships.core.caravan;
  * down on the horse's back, the leather waving, {@value #FLICK} s;</li>
  * <li>slowing down or stopping: he pulls the reins towards him, leaning back a little, then lets them go, {@value #PULL} s (a
  * firmer pull to stop);</li>
- * <li>backing up: the same pull, held as long as the team backs up.</li>
+ * <li>backing up: the same pull, held as long as the team backs up;</li>
+ * <li>1.44.0, a touch of the spurs ({@link #spur}): both heels kicked back, leaning forward, and a quick snap of the reins,
+ * {@value #SPUR} s (the same when the horse refuses: he tried).</li>
  * </ul>
  *
  * Angles in radians as the biped model takes them (an arm's pitch: negative forward and up; the body's: negative leaning
@@ -22,6 +24,8 @@ public final class CaravanDriverGesture {
 	public static final double FLICK = 0.8;
 	/** How long a pull lasts (seconds), the hold excepted. */
 	public static final double PULL = 0.75;
+	/** 1.44.0: how long the touch of the spurs lasts (seconds). */
+	public static final double SPUR = 0.7;
 
 	/**
 	 * The gesture at one moment.
@@ -32,13 +36,19 @@ public final class CaravanDriverGesture {
 	 * @param handBack the hands drawn back towards the driver (blocks)
 	 * @param wave     the reins' wave (blocks at the middle of the rein, travelling from the hands to the bit)
 	 * @param phase    the wave's phase (radians)
+	 * @param legs     1.44.0: the heels kicked back (radians added to both legs' pitch, positive: the feet go back and
+	 *                 down; the touch of the spurs)
 	 */
-	public record Pose(double arms, double lean, double handUp, double handBack, double wave, double phase) {
+	public record Pose(double arms, double lean, double handUp, double handBack, double wave, double phase, double legs) {
 		public static final Pose REST = new Pose(REST_ARMS, 0, 0, 0, 0, 0);
+
+		public Pose(double arms, double lean, double handUp, double handBack, double wave, double phase) {
+			this(arms, lean, handUp, handBack, wave, phase, 0);
+		}
 
 		public boolean rest() {
 			return Math.abs(arms - REST_ARMS) < 1e-6 && Math.abs(lean) < 1e-6 && Math.abs(handUp) < 1e-6 && Math.abs(handBack) < 1e-6
-					&& Math.abs(wave) < 1e-4;
+					&& Math.abs(wave) < 1e-4 && Math.abs(legs) < 1e-6;
 		}
 	}
 
@@ -63,6 +73,31 @@ public final class CaravanDriverGesture {
 			case REVERSE -> holding ? pull(smooth(0, 0.35, seconds / PULL), false) : seconds <= PULL ? pullAt(seconds / PULL, false) : Pose.REST;
 			default -> holding ? pull(1, false) : Pose.REST;
 		};
+	}
+
+	/**
+	 * 1.44.0: the touch of the spurs {@code seconds} after it: both heels kicked back twice (the second softer), the body
+	 * leaning forward, the reins snapped quickly on the horse's back (the snap of {@link #at}, twice as fast); rest after
+	 * {@value #SPUR} s.
+	 */
+	public static Pose spur(double seconds) {
+		if (!(seconds >= 0) || seconds > SPUR) {
+			return Pose.REST;
+		}
+		double s = seconds / SPUR;
+		// the heels: out and back at 0.15 and 0.45 of it, the second kick softer
+		double legs = 0.55 * bump(s, 0.0, 0.15, 0.32) + 0.35 * bump(s, 0.3, 0.45, 0.62);
+		double lean = 0.12 * bump(s, 0.0, 0.25, 1.0);
+		Pose flick = flick(Math.min(FLICK, seconds * 2));
+		return new Pose(flick.arms(), lean, flick.handUp(), 0, flick.wave(), flick.phase(), legs);
+	}
+
+	/** 0 before {@code a}, up to 1 at {@code peak}, back to 0 at {@code b} (smooth). */
+	private static double bump(double s, double a, double peak, double b) {
+		if (s <= a || s >= b) {
+			return 0;
+		}
+		return s < peak ? smooth(a, peak, s) : 1 - smooth(peak, b, s);
 	}
 
 	/** Is a gesture under way (not the rest pose)? */

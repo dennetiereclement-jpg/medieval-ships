@@ -49,13 +49,16 @@ import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.VehicleFraming;
 import fr.medievalships.core.caravan.CaravanCamera;
 import fr.medievalships.core.caravan.CaravanDoor;
+import fr.medievalships.core.caravan.CaravanDriverGesture;
 import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanMotion;
+import fr.medievalships.core.caravan.CaravanRoadFollow;
 import fr.medievalships.core.caravan.CaravanRoads;
 import fr.medievalships.core.caravan.CaravanSeating;
 import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.core.caravan.CaravanSpec;
 import fr.medievalships.core.caravan.CaravanSpecs;
+import fr.medievalships.core.caravan.CaravanSpurs;
 import fr.medievalships.core.caravan.CaravanType;
 import fr.medievalships.data.ConfigManager;
 import fr.medievalships.tent.Seats;
@@ -77,6 +80,10 @@ import fr.medievalships.vehicle.VehicleDimensions;
  * takes or leaves a seat inside, and at a standstill when its owner comes near its rear on foot), synced, swung by the
  * clients; the ground's speed ({@link CaravanRoads}: roads faster, sand and deep snow slower); its own pilot camera
  * ({@link CaravanCamera}: the caravan close, the road ahead over its roof).
+ *
+ * <p>1.44.0, driving: on a road, with neither left nor right held, the horse follows it by itself
+ * ({@link CaravanRoadFollow}); at the gallop the driver's Sprint key gives it a touch of the spurs ({@link CaravanSpurs}: a
+ * burst of speed, a few spurs coming back one by one, a refusal when none is left), synced to every client near by.
  */
 public class CaravanEntity extends Entity implements PilotedVehicle, RideableInventory {
 	private static final TrackedData<Float> HORSE_YAW = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
@@ -102,6 +109,15 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<Boolean> TRUNK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 	/** 1.43.0: the ground's multiplier of the speeds ({@link CaravanRoads}), rounded to 0.05 (the driver's sign). */
 	private static final TrackedData<Float> TERRAIN = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	// ---- 1.44.0: driving (the roads followed, the spurs)
+	/** 1.44.0: the horse follows the road by itself this tick (the driver's HUD sign moves). */
+	private static final TrackedData<Boolean> FOLLOWING = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+	/** 1.44.0: the spurs ready and the spurs there are ({@link CaravanSpurs#pack}), and how far the next one has come back (0..1). */
+	private static final TrackedData<Integer> SPURS = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Float> SPUR_CHARGE = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	/** 1.44.0: the last touch of the spurs or refusal ({@link CaravanSpurs.Event}) and its world tick. */
+	private static final TrackedData<Integer> SPUR_EVENT = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Long> SPUR_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -149,6 +165,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private double groundFactor = 1.0;
 	/** 1.43.0: the trunk's openings and the door's swings (server, the gametest). */
 	private int trunkOpenings, doorSwings;
+	/** 1.44.0: the horse following the roads, the spurs (server), and the touches and refusals made (the gametest). */
+	private final CaravanRoadFollow roadFollow = new CaravanRoadFollow();
+	private final CaravanSpurs spurs = new CaravanSpurs();
+	private int spursUsed, spurRefusals, followTicks;
 
 	// ---- shared / client
 	private final PositionInterpolator interpolator = new YawKeepingInterpolator(this);
@@ -177,6 +197,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** Its pilot camera's placement (from its descriptor). */
 	@Nullable
 	private CaravanCamera.Placement cameraPlacement;
+	/** Client (1.44.0): the touch of the spurs last seen, and how many fresh ones were seen (each answered once). */
+	private long seenSpurTime = Long.MIN_VALUE;
+	private int spurSerial;
+	/** Client: the last spur serial the client's effects played (their bookkeeping). */
+	public int heardSpurSerial;
 
 	/** The provisional descriptors, for the sound anchors a descriptor leaves out. */
 	private static final java.util.Map<CaravanType, CaravanSpec> PROVISIONAL = new java.util.concurrent.ConcurrentHashMap<>();
@@ -216,6 +241,12 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(DOOR_TIME, -1L);
 		builder.add(TRUNK, true);
 		builder.add(TERRAIN, 1f);
+		// 1.44.0
+		builder.add(FOLLOWING, false);
+		builder.add(SPURS, CaravanSpurs.pack(CaravanSpurs.DEFAULT_SPURS, CaravanSpurs.DEFAULT_SPURS));
+		builder.add(SPUR_CHARGE, 0f);
+		builder.add(SPUR_EVENT, CaravanSpurs.Event.NONE.ordinal());
+		builder.add(SPUR_TIME, -1L);
 	}
 
 	@Override
@@ -493,10 +524,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (driven) {
 			PlayerInput in = ((ServerPlayerEntity) driver).getPlayerInput();
 			int steer = (in.right() ? 1 : 0) - (in.left() ? 1 : 0);
-			boolean forwardPress = false, backPress = false;
+			boolean forwardPress = false, backPress = false, sprintPress = false;
 			if (driver instanceof CaravanInputLatch latch) {
 				forwardPress = latch.medievalships$takeForwardPress();
 				backPress = latch.medievalships$takeBackPress();
+				sprintPress = latch.medievalships$takeSprintPress();
 			}
 			if (mode == CaravanGears.Mode.PALIERS) {
 				// a press goes up or down a step; the team keeps its pace without the key held
@@ -506,6 +538,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 				int throttle = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
 				input = new CaravanMotion.Input(throttle, steer, true);
 			}
+			// 1.44.0: the horse following the road, the spurs
+			input = followAndSpur(world, terrain, m, cs, input, steer, sprintPress);
+		} else {
+			idleDriving(m, cs);
 		}
 		m.tick(input, terrain);
 		if (!driven) {
@@ -548,6 +584,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		}
 		dataTracker.set(TERRAIN, Math.round(groundFactor * 20) / 20f);
 		dataTracker.set(TRUNK, cs.trunk);
+		syncDriving();
 		setBoundingBox(calculateBoundingBox());
 		trunkTick(world);
 		doorTick(world, m, cs);
@@ -565,6 +602,106 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			hs[i] = terrain.surface(h[i][0], hy, h[i][1]);
 		}
 		return CaravanRoads.factor(ws, hs, cs.roadSpeed, cs.roughSpeed);
+	}
+
+	// ------------------------------------------------------------------ driving (1.44.0): the roads followed, the spurs
+
+	/**
+	 * Server, a driver aboard: the spurs at the gallop (Sprint), then the horse following the road while the driver holds
+	 * neither left nor right; returns this tick's input with the road's steering and the burst's (or the refusal's, or the
+	 * sharp turn's) speed.
+	 */
+	private CaravanMotion.Input followAndSpur(ServerWorld world, CaravanTerrain terrain, CaravanMotion m, CaravanSettings cs, CaravanMotion.Input input,
+			int steer, boolean sprint) {
+		spurs.configure(cs.spurs);
+		CaravanSpurs.Event e = spurs.tick(sprint, gears.gear() == CaravanGears.FAST, CaravanSpurs.ticks(cs.spurSeconds), CaravanSpurs.ticks(cs.spurRecharge));
+		if (e != CaravanSpurs.Event.NONE) {
+			dataTracker.set(SPUR_EVENT, e.ordinal());
+			dataTracker.set(SPUR_TIME, world.getTime());
+			if (e == CaravanSpurs.Event.SPUR) {
+				spursUsed++;
+			} else {
+				spurRefusals++;
+			}
+		}
+		double[] front = m.hoofPoints()[1];
+		double hoofY = Double.isNaN(m.horseGround) ? m.y : m.horseGround;
+		double turn = roadFollow.steer(cs.followRoads, steer, m.speed, m.steerRate(), terrain.roads(hoofY), front[0], front[1], m.horseYaw);
+		if (roadFollow.following()) {
+			followTicks++;
+		}
+		double factor = spurs.speedFactor(cs.spurBoost) * roadFollow.speedFactor();
+		m.spurFactor = factor;
+		CaravanMotion.Input out = Double.isNaN(input.target()) ? input : new CaravanMotion.Input(input.throttle(), input.steer(), true, input.target() * factor);
+		return out.steering(turn);
+	}
+
+	/** Server, nobody driving: the road forgotten, no burst; the spurs keep coming back. */
+	private void idleDriving(CaravanMotion m, CaravanSettings cs) {
+		roadFollow.reset();
+		spurs.configure(cs.spurs);
+		spurs.tick(false, false, CaravanSpurs.ticks(cs.spurSeconds), CaravanSpurs.ticks(cs.spurRecharge));
+		m.spurFactor = 1;
+	}
+
+	/** Server: what the clients show of the driving (the HUD's road sign and spurs). */
+	private void syncDriving() {
+		dataTracker.set(FOLLOWING, roadFollow.following());
+		dataTracker.set(SPURS, spurs.packed());
+		dataTracker.set(SPUR_CHARGE, Math.round(spurs.charge() * 20) / 20f);
+	}
+
+	/** Does the horse follow the road by itself now (synced)? */
+	public boolean followingRoad() {
+		return dataTracker.get(FOLLOWING);
+	}
+
+	/** The spurs ready now (synced). */
+	public int spursReady() {
+		return CaravanSpurs.packedAvailable(dataTracker.get(SPURS));
+	}
+
+	/** The spurs there are (synced; 0: none on this server). */
+	public int spursMax() {
+		return CaravanSpurs.packedMax(dataTracker.get(SPURS));
+	}
+
+	/** How far the next spur has come back, 0..1 (synced, by twentieths). */
+	public float spurCharge() {
+		return dataTracker.get(SPUR_CHARGE);
+	}
+
+	/** The last touch of the spurs or refusal (synced). */
+	public CaravanSpurs.Event spurEvent() {
+		return CaravanSpurs.Event.of(dataTracker.get(SPUR_EVENT));
+	}
+
+	/** Ticks since the last touch of the spurs or refusal (with the frame's fraction); very large when none. */
+	public double spurAge(float tickDelta) {
+		long t = dataTracker.get(SPUR_TIME);
+		return t < 0 ? 1e9 : Math.max(0, getEntityWorld().getTime() - t + tickDelta);
+	}
+
+	/** Client: how many fresh touches of the spurs (or refusals) this client has seen (each answered once). */
+	public int spurSerial() {
+		return spurSerial;
+	}
+
+	/**
+	 * The driver's gesture at a frame (his arms and legs, and the reins drawn): the touch of the spurs while it lasts, if it
+	 * is newer than the last change of step, else the change of step's ({@link CaravanDriverGesture}).
+	 */
+	public CaravanDriverGesture.Pose driverGesture(float tickDelta) {
+		double spur = spurAge(tickDelta), step = reactionAge(tickDelta);
+		if (spur <= step && spur / 20.0 <= CaravanDriverGesture.SPUR) {
+			return CaravanDriverGesture.spur(spur / 20.0);
+		}
+		return CaravanDriverGesture.at(reaction(), step / 20.0, gear());
+	}
+
+	/** Server: {touches of the spurs, refusals, spurs ready, ticks the horse followed a road, burst under way (1/0)} (the gametest). */
+	public int[] drivingCounts() {
+		return new int[] {spursUsed, spurRefusals, spurs.available(), followTicks, spurs.boosting() ? 1 : 0};
 	}
 
 	// ------------------------------------------------------------------ trunk and rear door (1.43.0)
@@ -724,6 +861,15 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			seenGearTime = gt;
 			if (fresh && reaction() != CaravanGears.Reaction.NONE) {
 				reactionSerial++;
+			}
+		}
+		long st = dataTracker.get(SPUR_TIME);
+		if (st != seenSpurTime) {
+			// 1.44.0: a touch of the spurs (or a refusal): answered once on this client, unless it is old news
+			boolean fresh = st >= 0 && getEntityWorld().getTime() - st <= FRESH_REACTION;
+			seenSpurTime = st;
+			if (fresh && spurEvent() != CaravanSpurs.Event.NONE) {
+				spurSerial++;
 			}
 		}
 		float target = dataTracker.get(BODY_YAW);
@@ -935,6 +1081,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			// the presses made on foot before boarding do not set off the team
 			latch.medievalships$takeForwardPress();
 			latch.medievalships$takeBackPress();
+			latch.medievalships$takeSprintPress();
 		}
 		int seat = pendingSeat;
 		if (seat < 0 || seatEntity[seat] >= 0) {

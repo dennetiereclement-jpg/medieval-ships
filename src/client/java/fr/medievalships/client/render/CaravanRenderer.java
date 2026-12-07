@@ -43,6 +43,7 @@ import fr.medievalships.client.model.HorseRig;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.caravan.CaravanDriverGesture;
 import fr.medievalships.core.caravan.CaravanGears;
+import fr.medievalships.core.caravan.CaravanSpurs;
 import fr.medievalships.core.caravan.CaravanPendulum;
 import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.core.caravan.CaravanSpec;
@@ -180,6 +181,12 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		CaravanGears.Reaction reaction = entity.reaction();
 		r.joltTime = age;
 		r.joltKick = reaction.up() ? 1 : reaction == CaravanGears.Reaction.NONE ? 0 : -1;
+		double spurAge = entity.spurAge(tickProgress) / 20.0;
+		if (entity.spurSerial() > 0 && spurAge < age) {
+			// 1.44.0: the touch of the spurs jolts the body harder (back as the horse leaps), a refusal forward
+			r.joltTime = spurAge;
+			r.joltKick = entity.spurEvent() == CaravanSpurs.Event.SPUR ? 1.5 : -0.7;
+		}
 		r.stride = a.stride();
 		double[] g = a.gaitWeights();
 		r.walk = g[0];
@@ -202,7 +209,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 
 		// the reins: from the driver's hands (or the bench, slack, when nobody drives) to the bit, moved by his gesture
 		Entity driver = entity.driver();
-		CaravanDriverGesture.Pose gesture = driver == null ? CaravanDriverGesture.Pose.REST : CaravanDriverGesture.at(reaction, age, entity.gear());
+		CaravanDriverGesture.Pose gesture = driver == null ? CaravanDriverGesture.Pose.REST : entity.driverGesture(tickProgress);
 		state.reins = s.reins && state.details && horse != null;
 		if (state.reins) {
 			BbModel.Pose bitPose = a.posed && a.horsePose != null ? a.horsePose : horse.model().scratchPose();

@@ -27,6 +27,7 @@ import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanPendulum;
 import fr.medievalships.core.caravan.CaravanSettings;
 import fr.medievalships.core.caravan.CaravanSpec;
+import fr.medievalships.core.caravan.CaravanSpurs;
 import fr.medievalships.core.caravan.HorseGait;
 import fr.medievalships.data.ConfigManager;
 
@@ -42,6 +43,8 @@ import fr.medievalships.data.ConfigManager;
 public final class CaravanAnim {
 	/** Stats for the gametest: hoof steps played, reactions seen, dust and splashes raised, reaction sounds played. */
 	public static int stepsPlayed, reactionsSeen, dustRaised, splashes, reactionSounds;
+	/** 1.44.0, the gametest: touches of the spurs (and refusals) the horse answered, and their sounds played. */
+	public static int spursSeen, spurSounds;
 	/** Seconds without a frame after which the client's tick advances it itself. */
 	private static final double STALE = 0.1;
 	/** Faster than this (blocks per tick): the trot and the gallop raise dust behind the wheels and under the hooves. */
@@ -60,6 +63,8 @@ public final class CaravanAnim {
 	private float lastHorseYaw;
 	private double turn;
 	private int reactedSerial;
+	/** 1.44.0: the last touch of the spurs answered. */
+	private int spurredSerial;
 	private int gearTracked = Integer.MIN_VALUE;
 	/** This frame's layers of the horse's animations (a copy: the commands run later). */
 	final List<HorseGait.Layer> layers = new ArrayList<>();
@@ -102,6 +107,7 @@ public final class CaravanAnim {
 		CaravanAnim a = new CaravanAnim(horse, e.getUuid().getLeastSignificantBits());
 		a.lastHorseYaw = e.horseYaw(1f);
 		a.reactedSerial = e.reactionSerial();
+		a.spurredSerial = e.spurSerial();
 		e.renderData = a;
 		return a;
 	}
@@ -156,6 +162,17 @@ public final class CaravanAnim {
 				lastReaction = gait.react(e.reaction(), e.gear());
 			}
 			kick = e.reaction().up() ? -0.5 : e.reaction() == CaravanGears.Reaction.NONE ? 0 : 0.6;
+		}
+		int spurs = e.spurSerial();
+		if (spurs != spurredSerial) {
+			// 1.44.0: a touch of the spurs (the horse answers harder) or a refusal (it shakes its head)
+			spurredSerial = spurs;
+			spursSeen++;
+			boolean refused = e.spurEvent() == CaravanSpurs.Event.REFUSE;
+			if (gait != null) {
+				lastReaction = gait.spurred(refused);
+			}
+			kick = refused ? 0.5 : -0.9;
 		}
 		layers.clear();
 		posed = false;
@@ -298,6 +315,18 @@ public final class CaravanAnim {
 				CaravanReactions.play(e.reaction(), from, gear, e.getId(), e.gearChangeTick(), a.mouth(e, mc), a.muzzle(e));
 			}
 		}
+		if (e.heardSpurSerial != e.spurSerial()) {
+			// 1.44.0: the spurs' snap and the horse's strong breath, or its angry neigh; the dust it kicks up
+			e.heardSpurSerial = e.spurSerial();
+			CaravanSpurs.Event ev = e.spurEvent();
+			if (d2 < 48 * 48) {
+				spurSounds++;
+				CaravanReactions.playSpur(ev, e.getId(), (long) (world.getTime() - e.spurAge(0)), a.mouth(e, mc), a.muzzle(e));
+			}
+			if (effects && s.particles && s.particleChance > 0 && ev == CaravanSpurs.Event.SPUR) {
+				a.spurDust(world, e, s.particleChance);
+			}
+		}
 		if (!effects || !s.particles || s.particleChance <= 0) {
 			return;
 		}
@@ -330,6 +359,23 @@ public final class CaravanAnim {
 				world.addParticleClient(spark, w[0] + (a.random.nextDouble() - 0.5) * 0.12, w[1] + 0.12, w[2] + (a.random.nextDouble() - 0.5) * 0.12,
 						0, 0.006 + a.random.nextDouble() * 0.006, 0);
 			}
+		}
+	}
+
+	/** 1.44.0: a touch of the spurs: a burst of the ground's dust under the horse's hooves and behind the wheels. */
+	private void spurDust(ClientWorld world, CaravanEntity e, double chance) {
+		ShipPose body = e.pose();
+		double[] hl = e.horseLocal(1f);
+		ShipPose horseFrame = new ShipPose(hl[0], hl[1], hl[2], e.articulation(1f));
+		for (double[] at : new double[][] {{0.35, -0.4}, {-0.35, -0.4}, {0.35, 0.8}, {-0.35, 0.8}}) {
+			double[] b = horseFrame.toWorld(at[0], 0.05, at[1]);
+			double[] w = body.toWorld(b[0], b[1], b[2]);
+			kickUp(world, new Vec3d(w[0], w[1], w[2]), 4, 0.14, chance);
+		}
+		CaravanSpec spec = e.spec();
+		for (int side = -1; side <= 1; side += 2) {
+			double[] w = body.toWorld(side * spec.halfTrack(), 0.05, spec.rearAxleZ() - spec.rearRadius() * 0.6);
+			kickUp(world, new Vec3d(w[0], w[1], w[2]), 3, 0.1, chance);
 		}
 	}
 
