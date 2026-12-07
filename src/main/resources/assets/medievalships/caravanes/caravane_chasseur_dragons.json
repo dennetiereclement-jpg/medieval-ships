@@ -27,7 +27,7 @@
     "axle": [0.0, 0.904, -0.075],
     "body": [0.0, 2.21, -0.5],
     "roof": [0.0, 3.6, -0.315],
-    "lanterns": [0.0, 2.338, -0.217],
+    "lanterns": [0.0, 2.405, -0.415],
     "luggage": [0.0, 3.9, -0.87],
     "fabric": [1.27, 2.5, -1.45],
     "horse": [0.0, 1.5, 3.2],
@@ -40,11 +40,12 @@
     [-1.5, 2.099, -2.8],
     [0.92, 2.598, 1.7],
     [-0.92, 2.598, 1.7],
-    [0.04, 2.77, -2.92]
+    [0.0, 2.873, -1.8],
+    [-0.64, 2.77, -2.92]
   ],
   "particles": [
     {"pos": [0.0, 3.92, 2.12], "kind": "braises", "rate": 1},
-    {"pos": [0.04, 2.82, -2.92], "kind": "braises", "rate": 3}
+    {"pos": [-0.64, 2.82, -2.92], "kind": "braises", "rate": 3}
   ],
   "sound_profile": "caravane_dragon",
   "theme": "chasseur_dragons",
@@ -59,9 +60,17 @@
     {"bone": "lanterne_3", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [24.0, 44.8, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "chaude", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
     {"bone": "lanterne_4", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "chaude", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
     {"bone": "lanterne_5", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "chaude", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "lanterne_7", "item": "minecraft:lantern", "fallback": null, "block": true, "pos": [-0.0, 55.68, 28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.62, "light": "chaude", "hang": true, "chain": 2.58, "state": {"hanging": "true"}},
+    {"bone": "caisse", "item": "minecraft:bone_block", "fallback": null, "block": true, "pos": [-11.52, 29.44, 32.0], "rot": [0.0, 0.0, 0.0], "scale": 0.26},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [11.84, 29.76, 15.2], "rot": [0.0, -90.0, 0.0], "scale": 0.34},
+    {"bone": "caisse", "item": "minecraft:dragon_head", "fallback": null, "block": true, "pos": [-11.84, 38.72, -18.56], "rot": [0.0, 90.0, 0.0], "scale": 0.26},
+    {"bone": "caisse", "item": "minecraft:red_candle", "fallback": "minecraft:candle", "block": true, "pos": [9.92, 38.72, -18.56], "rot": [0.0, 0.0, 0.0], "scale": 0.5, "light": "chaude", "state": {"candles": "2", "lit": "true"}},
     {"bone": "caisse", "item": "farmersdelight:rope", "fallback": "minecraft:iron_chain", "block": true, "pos": [-18.8, 41.2, 30.8], "rot": [0.0, 0.0, 0.0], "scale": 0.25},
     {"bone": "caisse", "item": "minecraft:iron_chain", "fallback": null, "block": true, "pos": [18.8, 41.2, 30.8], "rot": [0.0, 0.0, 0.0], "scale": 0.25},
     {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [-16.32, 32.896, -36.08], "rot": [0.0, 180.0, 0.0], "scale": 0.34},
     {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [16.32, 32.896, -36.08], "rot": [0.0, 180.0, 0.0], "scale": 0.34}
+  ],
+  "doors": [
+    {"bone": "porte", "axis": "y", "angle": -100.0}
   ]
 }

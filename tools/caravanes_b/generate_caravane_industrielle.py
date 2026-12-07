@@ -446,6 +446,76 @@ LUGGAGE = [
 ]
 
 
+# ---------------------------------------------------------------- 1.43 : interieur d'atelier et porte arriere
+EXTRA["lambris"] = (64, 64, cl.p_lambris_f(low="wood", up="pan", rail="brass", up_kind="toles"))
+EXTRA["tapis"] = (16, 64, cl.p_tapis_f(field="cur", border="brass", motif="copper", fringe="brass"))
+EXTRA["porte_ar"] = (12, 20, cl.p_porte_ar_f(plank="pan", brace="iron", frame="iron"))
+
+
+def porte_deco(m, pb, d):
+    """Decor de la porte arriere (os porte) : hublot eclaire a bague de laiton dans le haut du vantail."""
+    cb.door_porthole(m, pb, "porte_hublot", d, 2.15, r=0.1)
+
+
+def interieur(m, S, cs, B):
+    """Atelier roulant : etabli a etau, engrenages et outils, panneau a outils au mur (flanc gauche) ; reservoir de
+    cuivre cercle de laiton, tuyauterie, vannes a volant et panneau de manometres (flanc droit) ; caisses empilees et
+    caisse de charbon ; lampe de cuivre (piece vanilla) et caisse de pieces sur les bahuts avant."""
+    YF = S["YF"]
+    # --- flanc gauche : etabli
+    z0, z1 = -1.8, -0.66
+    m.box(cs, "etabli", 0.55, 1.98, z0, 0.94, 2.05, z1, {"all": "beam_h", "+y": "planks"})
+    for i, xx in enumerate((0.58, 0.86)):
+        for j, zz in enumerate((z0 + 0.03, z1 - 0.09)):
+            m.box(cs, "etabli_pied_%d%d" % (i, j), xx, YF - 0.02, zz, xx + 0.06, 1.98, zz + 0.06, "beam_v")
+    m.box(cs, "etabli_tablette", 0.6, 1.6, z0 + 0.06, 0.9, 1.64, z1 - 0.06, {"all": "beam_h", "+y": "planks"})
+    m.box(cs, "etabli_caisse_outils", 0.62, 1.64, -1.6, 0.88, 1.82, -1.2, {"all": "tole", "+y": "iron_s"})
+    m.box(cs, "etabli_caisse_outils_poignee", 0.72, 1.82, -1.48, 0.78, 1.86, -1.32, "brass_s")
+    m.box(cs, "etabli_caisse_pieces", 0.63, 1.64, -1.08, 0.89, 1.9, -0.8, {"all": "crate_side", "+y": "crate_top"})
+    m.box(cs, "etabli_etau", 0.52, 2.03, -1.06, 0.63, 2.16, -0.9, "iron_s")
+    m.box(cs, "etabli_etau_mors", 0.5, 2.07, -1.1, 0.545, 2.19, -0.86, "iron")
+    cl.cylinder_y(m, cs, "etabli_engrenage_0", (0.77, 2.03, -1.45), 0.12, 0.055, "brass_s", end="brass_s")
+    cl.cylinder_y(m, cs, "etabli_engrenage_1", (0.7, 2.03, -1.24), 0.075, 0.07, "brass_s", end="brass_s")
+    m.box(cs, "etabli_marteau_manche", 0.7, 2.05, -0.96, 0.735, 2.085, -0.74, "beam_h")
+    m.box(cs, "etabli_marteau_tete", 0.66, 2.05, -0.78, 0.78, 2.11, -0.735, "iron_s")
+    # panneau a outils et outils suspendus
+    m.box(cs, "panneau_outils", 0.92, 2.15, -1.76, 0.96, 2.86, -0.7, {"all": "beam_v", "-x": "planks_v"})
+    tools = [("cle", "iron_s", (2.3, 2.62, -1.64, -1.6)), ("cle_mors", "iron_s", (2.62, 2.69, -1.665, -1.575)),
+             ("marteau_manche", "beam_v", (2.28, 2.6, -1.43, -1.39)), ("marteau_tete", "iron_s", (2.6, 2.67, -1.48,
+                                                                                                      -1.34)),
+             ("scie_lame", "iron_s", (2.36, 2.62, -1.24, -1.02)), ("scie_poignee", "beam_h", (2.6, 2.74, -1.04,
+                                                                                               -0.94)),
+             ("tenaille_0", "iron_s", (2.32, 2.66, -0.88, -0.845)), ("tenaille_1", "iron_s", (2.32, 2.66, -0.81,
+                                                                                               -0.775))]
+    for nm, mat, (ya, yb, za, zb) in tools:
+        m.box(cs, "outil_" + nm, 0.885, ya, za, 0.92, yb, zb, mat)
+    # angle arriere gauche : caisses empilees
+    m.box(cs, "caisse_angle_0", 0.5, YF - 0.02, -2.27, 0.9, 1.84, -1.86, {"all": "crate_side", "+y": "crate_top"})
+    m.box(cs, "caisse_angle_1", 0.58, 1.84, -2.22, 0.86, 2.04, -1.94, {"all": "crate_side", "+y": "crate_top"})
+    # --- flanc droit : reservoir, tuyauterie, vannes, manometres
+    xt, zt = -0.7, -1.98
+    cl.cylinder_y(m, cs, "reservoir_int", (xt, YF - 0.02, zt), 0.2, 0.6, "copper", end="brass_s")
+    for k, yy in enumerate((1.6, 1.86)):
+        ring_y(m, cs, "reservoir_int_cercle_%d" % k, (xt, yy, zt), 0.205, yy - 0.025, yy + 0.025, "brass_s")
+    m.box(cs, "reservoir_int_soupape", xt - 0.04, 2.0, zt - 0.04, xt + 0.04, 2.08, zt + 0.04, "brass_s")
+    gauge(m, cs, "reservoir_int_mano", (xt + 0.23, 1.73, zt), (1, 0, 0), r=0.07)
+    pipe(m, cs, "tuyau_int_0", [(-0.86, 1.9, -1.86), (-0.86, 2.82, -1.86), (-0.86, 2.82, -0.72), (-0.86, 2.3, -0.72)])
+    pipe(m, cs, "tuyau_int_1", [(-0.88, 2.2, -1.2), (-0.88, 1.75, -1.2), (-0.88, 1.75, -1.8)])
+    m.box(cs, "vanne_int", -0.92, 2.15, -0.8, -0.78, 2.3, -0.64, "iron_s")
+    m.box(cs, "vanne_int_volant", -0.78, 2.18, -0.77, -0.745, 2.28, -0.67, "brass_s")
+    m.box(cs, "vanne_int_volant_b", -0.78, 2.18, -0.77, -0.745, 2.28, -0.67, "brass_s",
+          frame=cl.Frame((-0.7625, 2.23, -0.72), cl._rx(45)))
+    m.box(cs, "panneau_manometres", -0.975, 2.2, -1.32, -0.935, 2.7, -0.95, {"all": "iron_s", "+x": "tole"})
+    gauge(m, cs, "mano_int_0", (-0.935, 2.55, -1.22), (1, 0, 0), r=0.075)
+    gauge(m, cs, "mano_int_1", (-0.935, 2.36, -1.05), (1, 0, 0), r=0.065)
+    m.box(cs, "caisse_charbon_int", -0.92, YF - 0.02, -1.64, -0.56, 1.68, -1.3, {"all": "crate_side", "+y": "charbon"})
+    # --- bahuts avant : lampe de cuivre vanilla (repli lanterne) et caisse de pieces
+    B["atts"].append(cb.attachment("caisse", "minecraft:copper_lantern", (0.75, 2.42 + 0.25, 1.17), 0.5,
+                                   "minecraft:lantern", light="cuivre"))
+    m.box(cs, "bahut_caisse_pieces", -0.88, 2.42, 1.1, -0.66, 2.6, 1.24, {"all": "crate_side", "+y": "crate_top"})
+    cl.cylinder_y(m, cs, "bahut_engrenage", (-0.58, 2.4, 1.17), 0.06, 0.06, "brass_s", end="brass_s")
+
+
 def build():
     S = cb.spec()
     m = cl.begin(NAME, PALETTE, EXTRA, emblem_gear_flame)
@@ -456,6 +526,9 @@ def build():
         lantern_att=dict(item="minecraft:copper_lantern", fallback="minecraft:lantern", light="cuivre",
                          items={2: "minecraft:exposed_copper_lantern", 3: "minecraft:exposed_copper_lantern"}),
         wheel_kw=dict(spoke_mat="iron", hub_mat={"all": "iron", "+x": "iron_s", "-x": "iron_s"}, cap_mat="brass_s"),
+        # 1.43 : porte arriere et interieur
+        door_deco=porte_deco, interior_fn=interieur, cupboard_front="tole", rose_mat="brass_s", hinge_mat="iron_s",
+        handle_mat="brass_s",
     )
     B = cb.build(m, S, o)
     X = {"particles": [], "anchors": {}}

@@ -2521,6 +2521,217 @@ def p_cut_banner(p):
     EMBLEM[0](p, w / 2, h * 0.44, w * 0.36)
 
 
+# ---------------------------------------------------------------- 1.43 : interieur (doublage, tapis, banquettes, porte)
+def lambris_y(j, s=2):
+    """Hauteur (blocs) de la rangee j d'un materiau plaque de 64 px (atlas x2) sur une face verticale : la tuile
+    couvre 4 blocs, la rangee 0 est a y = 0 (mod 4), y decroit vers le bas de l'image."""
+    return (4.0 - j / (16.0 * s)) % 4.0
+
+
+def p_lambris_f(low="wood", up="cur", rail="trim", up_kind="damas", yf=1.42, rail_y=2.0):
+    """Doublage interieur plaque sur les faces interieures des parois (motif cale sur la hauteur reelle) : plinthe,
+    lambris d'appui a panneaux moulures (low) jusqu'a la cimaise (rail, vers rail_y), au-dessus une tenture
+    (up_kind = 'damas' : tissu up a motif de fleurons ; 'planches' : planches verticales up ; 'pierre' : moellons
+    up), bandeau sombre sous la corniche. Periode horizontale 0.5 bloc (panneaux)."""
+    def paint(p):
+        s = p.s
+        w, h = p.w, p.h
+        ldd, ld, lb, ll, lh = _tone5(low)
+        udd, ud, ub, ul, uh = _tone5(up)
+        rdd, rd, rb, rl, rh = _tone5(rail)
+        ppb = 16 * s
+        pw = 8 * s                      # largeur d'un panneau (0.5 bloc)
+        rng = p.rng
+        for j in range(h):
+            y = lambris_y(j, s)
+            for i in range(w):
+                q = i % pw
+                if y < yf + 0.1 or y > 3.06:                     # plinthe / bandeau
+                    c = mix(ld, ldd, 0.35) if (j % (2 * s) == 0) else ld
+                    if abs(y - (yf + 0.1)) < 0.5 / ppb * 2 or abs(y - 3.06) < 0.5 / ppb * 2:
+                        c = rd
+                elif y < rail_y - 0.04:                          # lambris d'appui
+                    t = (y - (yf + 0.1)) / (rail_y - 0.04 - yf - 0.1)
+                    c = mix(lb, ld, 0.25 + 0.2 * (1 - t))
+                    edge_l, edge_r = q < s, q >= pw - s
+                    bot, top = (y - (yf + 0.1)) < 1.5 / 16, (rail_y - 0.04 - y) < 1.5 / 16
+                    inner = 2 * s <= q < pw - 2 * s and 2.5 / 16 < (y - yf - 0.1) and (rail_y - 0.04 - y) > 2.5 / 16
+                    if edge_l or bot:
+                        c = ll
+                    elif edge_r or top:
+                        c = ldd
+                    elif inner:
+                        c = mix(lb, ll, 0.12)
+                        if q == 2 * s or abs((y - yf - 0.1) - 2.5 / 16) < 1.0 / ppb:
+                            c = ld
+                        elif q == pw - 2 * s - 1:
+                            c = mix(ll, lh, 0.3)
+                elif y < rail_y + 0.04:                          # cimaise
+                    k = (y - (rail_y - 0.04)) / 0.08
+                    c = rl if k > 0.66 else (rb if k > 0.33 else rd)
+                    if (i // s) % 6 == 0 and k > 0.33:
+                        c = rh
+                else:                                            # tenture
+                    if up_kind == "planches":
+                        bwp = 5 * s
+                        c = ub if (i % bwp) else udd
+                        if i % bwp == 1:
+                            c = ul
+                        c = shade(c, 1.0 + 0.05 * math.sin(j * 0.21 / s + (i // bwp) * 1.3))
+                    elif up_kind == "pierre":
+                        row = int((y - rail_y) / 0.19)
+                        off = (6 * s) if row % 2 else 0
+                        c = mix(ub, ul, 0.25 * ((i // (12 * s) + row) % 3) / 2)
+                        if ((y - rail_y) / 0.19) % 1 < 0.12 or (i + off) % (12 * s) < s:
+                            c = udd
+                    elif up_kind == "toles":
+                        # plaques de tole de 0.5 x 0.33 rivetees (rivets du rail) a joints sombres, reflet brosse
+                        fy = ((y - rail_y) / 0.333) % 1.0
+                        q2 = i % pw
+                        c = mix(ub, ul, 0.18 + 0.22 * (math.sin((i + j * 0.5) * 0.11 / s) * 0.5 + 0.5))
+                        if q2 < s or fy < 0.06:
+                            c = udd
+                        elif q2 < 2 * s or fy < 0.1:
+                            c = ul
+                        elif (q2 == 3 * s or q2 == pw - 2 * s) and int(fy * 12) % 3 == 1:
+                            c = rl
+                    elif up_kind == "ecailles":
+                        # ecailles imbriquees (rangees decalees de demi-ecaille), bord clair, coeur sombre
+                        sw2 = 4 * s
+                        row = int((y - rail_y) / 0.14)
+                        fy = ((y - rail_y) / 0.14) % 1.0
+                        u2 = ((i + (sw2 // 2 if row % 2 else 0)) % sw2) / sw2 - 0.5
+                        dd2 = u2 * u2 * 4 + (1 - fy) ** 2
+                        c = mix(ub, ud, min(1.0, dd2 * 0.8))
+                        if 0.8 < dd2 < 1.0:
+                            c = ul
+                        elif dd2 >= 1.0:
+                            c = udd
+                    else:
+                        # damas : petits fleurons en quinconce (0.25 bloc), filet clair
+                        pd = 4 * s
+                        row = int((y - rail_y) * 4.0)
+                        u = ((i + (pd // 2 if row % 2 else 0)) % pd) / pd - 0.5
+                        v = ((y - rail_y) * 4.0) % 1.0 - 0.5
+                        c = mix(ub, ud, 0.3 + 0.2 * math.sin(i * 0.7 / s) ** 2)
+                        if abs(u) + abs(v) < 0.2:
+                            c = mix(ul, rb, 0.3)
+                        elif abs(abs(u) + abs(v) - 0.3) < 0.05:
+                            c = mix(ub, rd, 0.45)
+                p.put(i, j, p.jit(c, 3))
+        for _ in range(4 * s):          # usure
+            i0, j0 = rng.randrange(w), rng.randrange(h)
+            p.put(i0, j0, mix(p.get(i0, j0), ldd, 0.3))
+    paint.hires = True
+    return paint
+
+
+def p_tapis_f(field="cur", border="trim", motif="emb", fringe="linen"):
+    """Tapis de l'allee (image etiree, largeur = x, longueur = z) : franges aux bouts, bordure a frise, champ a
+    losanges, medaillons."""
+    def paint(p):
+        w, h = p.w, p.h
+        fdd, fd, fb, fl, fh = _tone5(field)
+        bdd, bd, bb, bl, bh = _tone5(border)
+        mdd, md, mb, ml, mh = _tone5(motif)
+        for j in range(h):
+            for i in range(w):
+                if j < 2 or j >= h - 2:
+                    c = V.get(fringe, fl) if i % 2 == 0 else mix(V.get(fringe, fl), fd, 0.4)
+                    if j in (0, h - 1) and i % 2:
+                        c = fdd
+                    p.put(i, j, p.jit(c, 3))
+                    continue
+                e = min(i, w - 1 - i, j - 2, h - 3 - j)
+                if e == 0:
+                    c = bdd
+                elif e == 1:
+                    c = bb if (i + j) % 3 else bl
+                elif e == 2:
+                    c = fdd if (i + j) % 2 else bd
+                else:
+                    u = (i + 0.5) / w - 0.5
+                    v = ((j - 2) % 10) / 10.0 - 0.5
+                    q = abs(u) * 2.2 + abs(v) * 1.6
+                    c = mix(fb, fd, 0.25 + 0.2 * math.sin(j * 0.8))
+                    if q < 0.35:
+                        c = mb if q < 0.2 else md
+                        if q < 0.08:
+                            c = ml
+                    elif abs(q - 0.55) < 0.07:
+                        c = fl
+                p.put(i, j, p.jit(c, 3))
+    return paint
+
+
+def p_banc_f(wood="wood", trim="trim"):
+    """Devant de banquette (image etiree) : deux panneaux moulures, bouton de tiroir dore au milieu de chacun."""
+    def paint(p):
+        w, h = p.w, p.h
+        dd, d, b, lt, hh = _tone5(wood)
+        tdd, td, tb, tl, th_ = _tone5(trim)
+        for j in range(h):
+            for i in range(w):
+                c = shade(b, 1.0 + 0.05 * math.sin(i * 0.7 + j))
+                half = w // 2
+                q = i % half
+                if j == 0 or j == h - 1:
+                    c = dd if j == h - 1 else lt
+                elif q in (0, half - 1):
+                    c = d if q else lt
+                elif q in (1, half - 2) or j in (1, h - 2):
+                    c = mix(b, d, 0.35)
+                p.put(i, j, p.jit(c, 3))
+        for k in range(2):
+            ci = k * (w // 2) + w // 4
+            p.put(ci, h // 2, tl)
+            p.put(ci - 1, h // 2, tb)
+            if h > 5:
+                p.put(ci, h // 2 + 1, td)
+    return paint
+
+
+def p_porte_ar_f(plank="pan", brace="wood", frame="wood"):
+    """Battant de la porte arriere (image etiree) : planches verticales a joints sombres, traverses haute et basse,
+    echarpe en diagonale (porte a barres et echarpe), cadre sombre ; les pentures sont des pieces du modele."""
+    def paint(p):
+        w, h = p.w, p.h
+        pdd, pd_, pb, pl, ph = _tone5(plank)
+        bdd, bd, bb, bl, bh = _tone5(brace)
+        rng = p.rng
+        x = 0
+        while x < w:
+            sw = 3
+            tone = p.jit(pb, 7)
+            for di in range(sw):
+                for j in range(h):
+                    c = tone if di < sw - 1 else pdd
+                    if di == 0:
+                        c = mix(tone, pl, 0.3)
+                    c = shade(c, 1.0 + 0.04 * math.sin(j * 0.4 + x))
+                    p.put(x + di, j, p.jit(c, 3))
+            x += sw
+        for (j0, j1) in ((2, 4), (h - 5, h - 3)):
+            for j in range(j0, j1):
+                for i in range(1, w - 1):
+                    p.put(i, j, p.jit(bl if j == j0 else (bb if j < j1 - 1 else bdd), 3))
+        for j in range(5, h - 5):
+            t = (j - 5) / max(1, h - 11)
+            ic = int(round(1 + (w - 4) * t))
+            for di in range(3):
+                p.put(ic + di, j, p.jit(bl if di == 0 else (bb if di == 1 else bdd), 3))
+        for i in range(w):
+            p.put(i, 0, V[frame + "_dd"] if frame + "_dd" in V else bdd)
+            p.put(i, h - 1, bdd)
+        for j in range(h):
+            p.put(0, j, bdd)
+            p.put(w - 1, j, bdd)
+        for _ in range(3):
+            i0, j0 = rng.randrange(1, w - 1), rng.randrange(1, h - 1)
+            p.put(i0, j0, mix(p.get(i0, j0), V["wood"], 0.5))
+    return paint
+
+
 for _f in (p_beam_h, p_beam_v, p_planks, p_planks_v, p_panel, p_panel_v, p_panneau, p_panneau_nu, p_canvas,
            p_canvas_in, p_cut_valance, p_cut_banner):
     _f.hires = True
@@ -2547,6 +2758,9 @@ BASE_MATERIALS = {
     "glow_crystal": (8, 16, p_crystal), "linen": (64, 64, p_linen),
     "panneau": (16, 24, p_panneau), "panneau_l": (24, 16, p_panneau), "panneau_nu": (16, 16, p_panneau_nu),
     "glow_interieur": (16, 24, p_glow_interieur), "cut_drape": (10, 26, p_cut_drape),
+    # 1.43 : interieur et porte arriere (les themes les remplacent dans leurs materiaux EXTRA)
+    "lambris": (64, 64, p_lambris_f()), "tapis": (16, 64, p_tapis_f()), "banc": (32, 6, p_banc_f()),
+    "porte_ar": (12, 20, p_porte_ar_f()),
 }
 MATERIALS = dict(BASE_MATERIALS)
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
@@ -2976,7 +3190,7 @@ def gear(m, bone, name, c, r, th, teeth=10, axis="x", mat="trim_s", face="trim_s
 BONE_WHEELS = ("roue_av_g", "roue_av_d", "roue_ar_g", "roue_ar_d")
 REQUIRED = BONE_WHEELS + ("train_avant", "caisse", "brancards")
 ANIM_PREFIX = ("lanterne_", "banniere_", "tissu_", "rideau_", "bagage_", "engrenage_", "piston_", "cristal_",
-               "aube_")
+               "aube_", "porte")
 UNDER_CAISSE = ANIM_PREFIX + ("cheminee",)
 
 
@@ -3119,6 +3333,11 @@ STAND_INS = [
     ("rice_bag", [(1, 0, 1, 15, 12, 15, "linen"), (5, 12, 5, 11, 15, 11, "linen")]),
     ("bell", [(5, 2, 5, 11, 9, 11, "trim_s"), (4, 2, 4, 12, 3, 12, "trim_s"), (7, 9, 7, 9, 12, 9, "iron_s")]),
     ("skull", [(4, 0, 4, 12, 8, 12, "paper")]),
+    # 1.43 (interieurs) ; la toile n'existe que dans l'atlas de la caravane des ruines
+    ("cobweb", [(1, 1, 7.9, 15, 15, 8.1, "cut_toile"), (7.9, 1, 1, 8.1, 15, 15, "cut_toile")]),
+    # tete de dragon : tete (12 px) et museau vers -z (rot y 0), deux cornes
+    ("dragon_head", [(2, 0, 0.5, 14, 12, 12.5, "paper"), (3.5, 1, -5.5, 12.5, 5, 0.5, "paper"),
+                     (3, 12, 6, 5, 15, 10, "paper"), (11, 12, 6, 13, 15, 10, "paper")]),
 ]
 
 
@@ -3223,6 +3442,258 @@ def big_board(model, tex, name, label=""):
 
 def icon(model, tex, path, yaw=38.0, pitch=22.0, zoom=0.62):
     return icon_png(model, tex, path, yaw, pitch, zoom)
+
+
+# ================================================================ 1.43 : porte animee, interieur (vues et controles)
+def render_in(model, tex, W, H, eye, target, fov=70.0, rots=None, keep=None, flats=(), bg=(26, 24, 30), near=0.02,
+              ortho=None):
+    """Rendu qui peut se faire DE L'INTERIEUR de la caisse : chaque face est decoupee contre le plan proche (le
+    rasteriseur commun jette une face des qu'un sommet passe derriere l'oeil). rots = rotations d'os a la Blockbench
+    ({"porte": [0, -100, 0]}) ; keep = filtre des faces (f -> bool) ; flats = [(coins 4 x 3, rgb)] dessines en
+    aplat ombre (mannequins des passagers, gabarits). Meme ombrage que le jeu (dessus 1, z 0.8, x 0.6, dessous 0.5),
+    glow* en pleine lumiere."""
+    eye, target = np.array(eye, float), np.array(target, float)
+    fwd = target - eye
+    fwd /= np.linalg.norm(fwd)
+    up = np.array([0, 1, 0.0])
+    right = np.cross(fwd, up)
+    right /= np.linalg.norm(right)
+    up = np.cross(right, fwd)
+    img = np.zeros((H, W, 3), float)
+    img[:] = bg
+    zbuf = np.full((H, W), np.inf)
+    tex = np.asarray(tex).astype(float)
+    tw, th = tex.shape[1], tex.shape[0]
+    f_ = (H / 2) / math.tan(math.radians(fov) / 2)
+
+    def cam_pt(p):
+        d = p - eye
+        return np.array([d @ right, d @ up, d @ fwd])
+
+    def proj(q):
+        if ortho:
+            s = H / ortho / 1.5
+            return np.array([W / 2 + q[0] * s, H / 2 - q[1] * s, q[2]])
+        return np.array([W / 2 + q[0] * f_ / q[2], H / 2 - q[1] * f_ / q[2], q[2]])
+
+    def clip(poly):
+        """Sutherland-Hodgman contre z = near ; poly = [(q camera, uv)]."""
+        if ortho:
+            return poly
+        out = []
+        n = len(poly)
+        for i in range(n):
+            a, b = poly[i], poly[(i + 1) % n]
+            ina, inb = a[0][2] > near, b[0][2] > near
+            if ina:
+                out.append(a)
+            if ina != inb:
+                t = (near - a[0][2]) / (b[0][2] - a[0][2])
+                out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
+        return out
+
+    def raster(poly, sh, col=None):
+        pts = [(proj(q), uv, q[2]) for q, uv in poly]
+        for i in range(1, len(pts) - 1):
+            (a, ua, za), (b, ub, zb), (c, uc, zc) = pts[0], pts[i], pts[i + 1]
+            xmin, xmax = int(max(0, math.floor(min(a[0], b[0], c[0])))), int(min(W - 1, math.ceil(max(a[0], b[0], c[0]))))
+            ymin, ymax = int(max(0, math.floor(min(a[1], b[1], c[1])))), int(min(H - 1, math.ceil(max(a[1], b[1], c[1]))))
+            if xmin > xmax or ymin > ymax:
+                continue
+            xs_, ys_ = np.meshgrid(np.arange(xmin, xmax + 1) + 0.5, np.arange(ymin, ymax + 1) + 0.5)
+            det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(det) < 1e-9:
+                continue
+            w0 = ((b[1] - c[1]) * (xs_ - c[0]) + (c[0] - b[0]) * (ys_ - c[1])) / det
+            w1 = ((c[1] - a[1]) * (xs_ - c[0]) + (a[0] - c[0]) * (ys_ - c[1])) / det
+            w2 = 1 - w0 - w1
+            mask = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
+            if not mask.any():
+                continue
+            if ortho:
+                z = w0 * za + w1 * zb + w2 * zc
+                uu = w0 * ua[0] + w1 * ub[0] + w2 * uc[0]
+                vv = w0 * ua[1] + w1 * ub[1] + w2 * uc[1]
+            else:
+                iz = w0 / za + w1 / zb + w2 / zc
+                z = 1 / iz
+                uu = (w0 * ua[0] / za + w1 * ub[0] / zb + w2 * uc[0] / zc) * z
+                vv = (w0 * ua[1] / za + w1 * ub[1] / zb + w2 * uc[1] / zc) * z
+            if col is None:
+                tx = np.clip(np.floor(uu).astype(int), 0, tw - 1)
+                ty = np.clip(np.floor(vv).astype(int), 0, th - 1)
+                cc = tex[ty, tx]
+                mask &= cc[..., 3] > 127
+                rgbv = cc[..., :3]
+            else:
+                rgbv = np.broadcast_to(np.array(col, float), mask.shape + (3,))
+            sub = zbuf[ymin:ymax + 1, xmin:xmax + 1]
+            mask &= z < sub - 1e-5
+            if not mask.any():
+                continue
+            sub[mask] = z[mask]
+            img[ymin:ymax + 1, xmin:xmax + 1][mask] = rgbv[mask] * sh
+
+    def shade_of(corners, glow):
+        n = np.cross(corners[1] - corners[0], corners[3] - corners[0])
+        nn = np.linalg.norm(n)
+        if nn < 1e-12:
+            return None
+        n /= nn
+        return 1.0 if glow else (0.6 * n[0] ** 2 + 0.8 * n[2] ** 2 + (1.0 if n[1] > 0 else 0.5) * n[1] ** 2)
+
+    for f in DA.faces_of(model, rots):
+        if keep is not None and not keep(f):
+            continue
+        sh = shade_of(f["corners"], f["glow"])
+        if sh is None:
+            continue
+        poly = clip([(cam_pt(c), np.array(uv, float)) for c, uv in zip(f["corners"], f["uvs"])])
+        if len(poly) >= 3:
+            raster(poly, sh)
+    for corners, col in flats:
+        corners = np.array(corners, float)
+        sh = shade_of(corners, False)
+        if sh is None:
+            continue
+        poly = clip([(cam_pt(c), np.zeros(2)) for c in corners])
+        if len(poly) >= 3:
+            raster(poly, sh, col)
+    return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8))
+
+
+def box_quads(lo, hi, col, R=None, c=None):
+    """Les six faces (aplats) d'une boite lo..hi (repere du vehicule), tournee de R autour de c si donnes."""
+    lo, hi = np.array(lo, float), np.array(hi, float)
+    out = []
+    for k in range(3):
+        o = [j for j in range(3) if j != k]
+        for s in (0, 1):
+            cs = []
+            for ua, va in ((0, 0), (1, 0), (1, 1), (0, 1)):
+                q = np.zeros(3)
+                q[k] = (lo, hi)[s][k]
+                q[o[0]] = (lo, hi)[ua][o[0]]
+                q[o[1]] = (lo, hi)[va][o[1]]
+                cs.append(q if R is None else np.array(c) + R @ (q - np.array(c)))
+            out.append((np.array(cs), col))
+    return out
+
+
+def seat_zones(seat, pad=0.0):
+    """Volume d'un joueur assis a une place interieure (descripteur : pos = dessus de l'assise, lacet 90 = regard
+    vers -x, 270 = vers +x) : [(nom, lo, hi)] en blocs. Pieds a pos.y - 0.6 (point d'attache du joueur) : jambes
+    horizontales a la hanche vers l'allee (0.8 bloc), buste et bras (largeur 1 le long de z), tete (0.5)."""
+    (sx, sy, sz), yaw = seat["pos"], seat["yaw"]
+    s = -1.0 if abs(yaw - 90.0) < 1 else 1.0         # direction du regard le long de x
+    p = pad
+
+    def bx(nm, xa, xb, ya, yb, za, zb):
+        return (nm, (min(xa, xb) - p, ya - p, za - p), (max(xa, xb) + p, yb + p, zb + p))
+    return [bx("jambes", sx, sx + s * 0.8, sy + 0.02, sy + 0.3, sz - 0.27, sz + 0.27),
+            bx("buste", sx - s * 0.13, sx + s * 0.42, sy + 0.15, sy + 0.9, sz - 0.5, sz + 0.5),
+            bx("tete", sx - s * 0.25, sx + s * 0.25, sy + 0.9, sy + 1.4, sz - 0.25, sz + 0.25)]
+
+
+def mannequin_quads(seat, col=(150, 170, 205)):
+    """Aplats d'un joueur assis (gabarit des vues interieures)."""
+    (sx, sy, sz), yaw = seat["pos"], seat["yaw"]
+    s = -1.0 if abs(yaw - 90.0) < 1 else 1.0
+    out = []
+    for dz in (-0.125, 0.125):
+        out += box_quads((min(sx, sx + s * 0.75), sy + 0.03, sz + dz - 0.12),
+                         (max(sx, sx + s * 0.75), sy + 0.27, sz + dz + 0.12), col)
+    out += box_quads((sx - 0.125, sy + 0.15, sz - 0.25), (sx + 0.125, sy + 0.9, sz + 0.25), col)
+    for dz in (-0.375, 0.375):
+        out += box_quads((min(sx - 0.1, sx + s * 0.3), sy + 0.45, sz + dz - 0.12),
+                         (max(sx - 0.1, sx + s * 0.3), sy + 0.75, sz + dz + 0.12), tuple(int(c * 0.9) for c in col))
+    out += box_quads((sx - 0.25, sy + 0.9, sz - 0.25), (sx + 0.25, sy + 1.4, sz + 0.25), (215, 185, 160))
+    return out
+
+
+def elem_obbs(model, rots=None):
+    """Boite orientee de chaque element : [(nom, chaine d'os (du plus proche au plus lointain), centre, axes
+    (colonnes), demi-cotes)], en blocs dans le repere du vehicule (rotations d'os rots a la Blockbench)."""
+    m = DA.with_rot(model, rots) if rots else model
+    elements = {e["uuid"]: e for e in m["elements"]}
+    FL = np.diag([-1.0, 1.0, -1.0])
+    out = []
+
+    def walk(g, chain):
+        chain = [g] + chain
+        for ch in g["children"]:
+            if isinstance(ch, dict):
+                walk(ch, chain)
+                continue
+            e = elements[ch]
+            f, t = np.array(e["from"], float), np.array(e["to"], float)
+            A = GG_ROT(e.get("rotation", [0, 0, 0]))
+            o = np.array(e.get("origin", [0, 0, 0]), float)
+            b = o - A @ o
+            for gg in chain:
+                Rg = GG_ROT(gg.get("rotation", [0, 0, 0]))
+                og = np.array(gg["origin"], float)
+                A, b = Rg @ A, Rg @ b + og - Rg @ og
+            c = A @ ((f + t) / 2) + b
+            out.append((e["name"], [x["name"] for x in chain], FL @ c / 16.0, FL @ A, np.abs(t - f) / 32.0))
+    for g in m["outliner"]:
+        walk(g, [])
+    return out
+
+
+def GG_ROT(deg):
+    a, b, c = [math.radians(float(d)) for d in deg]
+    ca, sa, cb, sb, cc, sc = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c)
+    Rx = np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])
+    Ry = np.array([[cb, 0, sb], [0, 1, 0], [-sb, 0, cb]])
+    Rz = np.array([[cc, -sc, 0], [sc, cc, 0], [0, 0, 1]])
+    return Rz @ Ry @ Rx
+
+
+def obb_overlap(c1, A1, h1, c2, A2, h2, eps=0.0):
+    """Les deux boites orientees se recouvrent-elles de plus de eps (theoreme de l'axe separateur) ?"""
+    d = np.array(c2, float) - np.array(c1, float)
+    axes = [A1[:, i] for i in range(3)] + [A2[:, i] for i in range(3)]
+    for i in range(3):
+        for j in range(3):
+            v = np.cross(A1[:, i], A2[:, j])
+            if np.linalg.norm(v) > 1e-6:
+                axes.append(v / np.linalg.norm(v))
+    for ax in axes:
+        r1 = sum(h1[k] * abs(A1[:, k] @ ax) for k in range(3))
+        r2 = sum(h2[k] * abs(A2[:, k] @ ax) for k in range(3))
+        if abs(d @ ax) >= r1 + r2 - eps:
+            return False
+    return True
+
+
+def att_obbs(atts, model=None):
+    """Boites approchees des pieces rapportees (forme d'apercu, echelle, rotation), repere du vehicule : [(nom,
+    os, centre, axes, demi-cotes)]."""
+    out = []
+    for i, a in enumerate(atts):
+        if not (a.get("item") or a.get("fallback")):
+            continue
+        p = a["pos"]
+        c = np.array([-p[0] / 16.0, p[1] / 16.0, -p[2] / 16.0])
+        sc = a.get("scale", 1.0)
+        rx, ry, rz = a.get("rot", (0, 0, 0))
+        R = _rz(-rz) @ _ry(ry) @ _rx(-rx)
+        if a.get("hang") and "chain" in a:
+            c = c - np.array([0.0, a["chain"] / 16.0 + 0.5 * sc, 0.0])
+        elif a.get("block", True):
+            c = c + R @ np.array([0.0, 0.5 * sc, 0.0])
+        sh = np.array(_stand_in_shape(a.get("item") or a.get("fallback")), dtype=object)
+        lo = np.array([min(float(s[0]) for s in sh), min(float(s[1]) for s in sh), min(float(s[2]) for s in sh)])
+        hi = np.array([max(float(s[3]) for s in sh), max(float(s[4]) for s in sh), max(float(s[5]) for s in sh)])
+        if not a.get("block", True):
+            lo, hi = np.array([4.0, 4.0, 7.5]), np.array([12.0, 12.0, 8.5])     # objet plat de 0.5 bloc
+        q0 = np.array([-(hi[0] - 8), lo[1] - 8, -(hi[2] - 8)]) / 16.0 * sc
+        q1 = np.array([-(lo[0] - 8), hi[1] - 8, -(lo[2] - 8)]) / 16.0 * sc
+        cc = c + R @ ((q0 + q1) / 2)
+        out.append(("piece_%d_%s" % (i, (a.get("item") or "").split(":")[-1]), [a.get("bone", "")], cc, R,
+                    np.abs(q1 - q0) / 2))
+    return out
 
 
 # ================================================================ finition : export, descripteur, icone, audit

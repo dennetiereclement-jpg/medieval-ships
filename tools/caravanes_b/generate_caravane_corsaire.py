@@ -256,6 +256,188 @@ def mast(m, S, cs, X):
     cl.hang(m, mb, "cut_fanion", (x, top, zm - 0.31), 0.56, 0.38, (1, 0, 0), "cut_flag")
 
 
+# ---------------------------------------------------------------- 1.43 : cabine du capitaine et porte arriere
+def p_carte(p):
+    """Carte marine sur parchemin : mer claire, iles cernees d'encre, quadrillage, route en pointilles rouges vers une
+    croix, rose des vents ; bords taches."""
+    import random
+    rng = random.Random(1717)
+    w, h = p.w, p.h
+    blobs = [(rng.uniform(0.15, 0.85) * w, rng.uniform(0.2, 0.8) * h, rng.uniform(0.08, 0.17) * w) for _ in range(5)]
+
+    def land(i, j):
+        return sum(math.exp(-((i - bx) ** 2 + (j - by) ** 2) / (r * r)) for bx, by, r in blobs) > 0.55
+
+    for j in range(h):
+        for i in range(w):
+            e = min(i, j, w - 1 - i, h - 1 - j)
+            c = mix(V["paper"], V["linen_l"], 0.25)
+            if land(i, j):
+                c = mix(V["paper_d"], V["paper"], 0.35)
+                if not (land(i - 1, j) and land(i + 1, j) and land(i, j - 1) and land(i, j + 1)):
+                    c = V["ink"]
+            elif i % 8 == 0 or j % 8 == 0:
+                c = mix(c, V["paper_d"], 0.35)
+            if e < 2:
+                c = mix(c, V["paper_d"], 0.6 - 0.25 * e)
+            p.put(i, j, p.jit(c, 3))
+    pts = [(w * 0.12, h * 0.82), (w * 0.35, h * 0.6), (w * 0.55, h * 0.66), (w * 0.74, h * 0.34)]
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        n = int(max(abs(x1 - x0), abs(y1 - y0)))
+        for t in range(0, n, 2):
+            p.put(int(x0 + (x1 - x0) * t / n), int(y0 + (y1 - y0) * t / n), V["blood"])
+    xx, yy = int(pts[-1][0]), int(pts[-1][1])
+    for d in range(-2, 3):
+        p.put(xx + d, yy + d, V["blood_l"])
+        p.put(xx + d, yy - d, V["blood_l"])
+    cx, cy = w - 6, h - 6
+    for d in range(-4, 5):
+        p.put(cx + d, cy, V["ink"])
+        p.put(cx, cy + d, V["ink"])
+    for d in (-2, 2):
+        p.put(cx + d, cy + d, V["ink"])
+        p.put(cx + d, cy - d, V["ink"])
+    p.put(cx, cy - 5, V["blood"])
+
+
+def p_cut_filet(p):
+    """Filet de peche (decoupe) : mailles en losange de corde, noeuds plus sombres, bas effiloche."""
+    w, h = p.w, p.h
+    p.clear_all(V["rope_d"])
+    for j in range(h):
+        for i in range(w):
+            sag = int(round(1.2 * math.sin(i * math.pi / w)))
+            jj = j - sag
+            a, b = (i + jj) % 6, (i - jj) % 6
+            if a == 0 or b == 0:
+                if j > h - 3 and (i * 7 + j) % 3 == 0:
+                    continue
+                c = V["rope_d"] if (a == 0 and b == 0) else (V["rope"] if a == 0 else V["rope_l"])
+                p.put(i, j, c)
+    for i in range(w):
+        p.put(i, 0, V["rope_d"])
+        p.put(i, 1, V["rope"])
+
+
+def p_pieces(p):
+    """Pieces d'or entassees : disques clairs a liseré sombre, reflets."""
+    import random
+    rng = random.Random(99)
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            p.put(i, j, p.jit(V["gold_d"], 4))
+    for _ in range(int(w * h / 5)):
+        cx, cy = rng.uniform(0, w), rng.uniform(0, h)
+        for j in range(int(cy) - 2, int(cy) + 3):
+            for i in range(int(cx) - 2, int(cx) + 3):
+                r = math.hypot(i + 0.5 - cx, j + 0.5 - cy)
+                if 0 <= i < w and 0 <= j < h and r < 2.2:
+                    c = V["gold_d"] if r > 1.6 else (V["gold_l"] if (i + j) % 3 == 0 else V["gold"])
+                    p.put(i, j, c)
+
+
+PALETTE.update(verre="24482e", verre_l="4e7e54", verre_d="12261a")
+EXTRA["lambris"] = (64, 64, cl.p_lambris_f(low="wood", up="cur", rail="trim", up_kind="damas"))
+EXTRA["tapis"] = (16, 64, cl.p_tapis_f(field="cur", border="trim", motif="ban", fringe="trim"))
+EXTRA["porte_ar"] = (12, 20, cl.p_porte_ar_f(plank="wood", brace="iron", frame="iron"))
+EXTRA["carte"] = (32, 24, p_carte)
+EXTRA["cut_filet"] = (32, 32, p_cut_filet)
+EXTRA["pieces"] = (16, 16, p_pieces)
+EXTRA["bouteille"] = (8, 8, cl.p_flat("verre", "verre_l", "verre_d"))
+
+
+def bouteille(m, cs, name, base, r=0.035, h=0.16):
+    """Bouteille de rhum : panse de verre sombre, col et bouchon."""
+    x, y, z = base
+    cl.cylinder_y(m, cs, name, (x, y, z), r, h, "bouteille", end="bouteille", n=1)
+    m.box(cs, name + "_col", x - 0.016, y + h, z - 0.016, x + 0.016, y + h + 0.07, z + 0.016,
+          {"all": "bouteille", "+y": "crate"})
+
+
+def porte_deco(m, pb, d):
+    """Decor de la porte arriere (os porte) : hublot eclaire a bague doree dans le haut du vantail."""
+    cb.door_porthole(m, pb, "porte_hublot", d, 2.15, r=0.1, ring="trim_s")
+
+
+def interieur(m, S, cs, B):
+    """Cabine du capitaine : table a cartes (carte, boussole, longue-vue, chandelle vanilla) et carte marine encadree
+    au mur (flanc gauche) ; tonneau de rhum debout surmonte d'un tonneau vanilla dans l'angle arriere gauche ;
+    tonneaux de rhum couches a robinet sur leur chantier et etagere a bouteilles (angle arriere droit) ; coffre au
+    tresor ouvert deborde de pieces d'or et filet de peche a flotteurs au mur (flanc droit) ; bouteilles, crane et
+    chandelle sur les bahuts avant."""
+    YF = S["YF"]
+    atts = B["atts"]
+    # --- flanc gauche : table a cartes
+    z0, z1 = -1.8, -0.66
+    m.box(cs, "table_cartes", 0.55, 1.98, z0, 0.94, 2.05, z1, {"all": "beam_h", "+y": "planks"})
+    for i, xx in enumerate((0.58, 0.86)):
+        for j, zz in enumerate((z0 + 0.03, z1 - 0.09)):
+            m.box(cs, "table_cartes_pied_%d%d" % (i, j), xx, YF - 0.02, zz, xx + 0.06, 1.98, zz + 0.06, "beam_v")
+    m.box(cs, "table_cartes_tablette", 0.6, 1.6, z0 + 0.06, 0.9, 1.64, z1 - 0.06, {"all": "beam_h", "+y": "planks"})
+    for k, zz in enumerate((-1.62, -1.42, -1.22)):
+        cl.cylinder_x(m, cs, "carte_roulee_%d" % k, (0.75, 1.63 + 0.92 * 0.045, zz), 0.045, 0.26, "paper", end="paper",
+                      n=1)
+    m.box(cs, "carte_table", 0.6, 2.04, -1.62, 0.9, 2.07, -1.02, {"all": "paper", "+y": "carte"})
+    cl.cylinder_y(m, cs, "boussole", (0.8, 2.07, -1.16), 0.05, 0.035, "brass_s", end="brass_s", n=1)
+    yv = 2.05 + 0.92 * 0.03
+    cl.cylinder_z(m, cs, "longue_vue", (0.66, yv, -0.86), 0.03, 0.24, "brass_s", end="brass_s", n=1)
+    cl.cylinder_z(m, cs, "longue_vue_oculaire", (0.66, 2.05 + 0.92 * 0.02, -0.7), 0.02, 0.08, "leather",
+                  end="brass_s", n=1)
+    atts.append(cb.attachment("caisse", "minecraft:candle", (0.68, 2.05 + 0.25, -1.72), 0.5,
+                              state={"candles": "3", "lit": "true"}, light="chaude"))
+    # carte marine encadree au mur, au-dessus de la table
+    m.box(cs, "carte_murale", 0.99, 2.2, -1.3, 1.04, 2.75, -0.6, {"all": "paper", "-x": "carte"})
+    for nm, (ya, yb, za, zb) in (("h", (2.75, 2.79, -1.34, -0.56)), ("b", (2.16, 2.2, -1.34, -0.56)),
+                                 ("ar", (2.2, 2.75, -1.34, -1.3)), ("av", (2.2, 2.75, -0.6, -0.56))):
+        m.box(cs, "carte_murale_cadre_" + nm, 0.965, ya, za, 1.04, yb, zb, "trim_s")
+    # angle arriere gauche : tonneau de rhum debout, tonneau vanilla dessus
+    cb.barrel(m, cs, "tonneau_angle", (0.72, YF - 0.02, -2.03), 0.16, 0.48)
+    atts.append(cb.attachment("caisse", "minecraft:barrel", (0.72, YF - 0.02 + 0.48 + 0.5 * 0.34, -2.0), 0.34))
+    # --- flanc droit : chantier a tonneaux de rhum couches, robinets vers l'allee
+    for k, (xa, xb) in enumerate(((-0.88, -0.82), (-0.64, -0.58))):
+        m.box(cs, "chantier_%d" % k, xa, YF - 0.02, -2.24, xb, YF + 0.08, -1.34, "beam_h")
+    yc = YF + 0.08 + 0.22
+    for k, zc in enumerate((-2.02, -1.56)):
+        cb.barrel(m, cs, "tonneau_rhum_%d" % k, (-0.73, yc, zc), 0.16, 0.42, axis="x")
+        m.box(cs, "tonneau_rhum_%d_robinet" % k, -0.535, yc - 0.025, zc - 0.035, -0.44, yc + 0.025, zc + 0.035,
+              "brass_s")
+        m.box(cs, "tonneau_rhum_%d_bec" % k, -0.4956, yc - 0.08, zc - 0.0156, -0.4644, yc - 0.01, zc + 0.0156,
+              "brass_s")
+    # etagere a bouteilles au-dessus
+    m.box(cs, "etagere_rhum", -1.04, 2.3, -2.2, -0.8, 2.34, -1.62, {"all": "beam_h", "+y": "planks"})
+    for k, zz in enumerate((-2.12, -1.72)):
+        m.box(cs, "etagere_rhum_console_%d" % k, -1.04, 2.16, zz, -0.86, 2.3, zz + 0.05, "beam_v")
+    for k, (xx, zz) in enumerate(((-0.9, -2.1), (-0.88, -1.98), (-0.91, -1.86), (-0.87, -1.74))):
+        bouteille(m, cs, "bouteille_%d" % k, (xx, 2.34, zz))
+    # coffre au tresor ouvert
+    cz0, cz1 = -1.22, -0.78
+    m.box(cs, "coffre_tresor", -0.89, YF - 0.02, cz0, -0.53, 1.72, cz1, {"all": "crate", "+x": "chest_front",
+                                                                          "+y": "pieces"})
+    for k, zz in enumerate((-1.12, -0.88)):
+        m.box(cs, "coffre_tresor_ferrure_%d" % k, -0.91, YF - 0.02, zz - 0.025, -0.51, 1.74, zz + 0.025, "iron_s")
+    m.box(cs, "coffre_tresor_serrure", -0.545, 1.58, -1.02, -0.49, 1.68, -0.98, "trim_s")
+    m.box(cs, "coffre_tresor_tas", -0.8, 1.7, -1.07, -0.62, 1.77, -0.93, "pieces")
+    m.box(cs, "coffre_tresor_tas_b", -0.76, 1.75, -1.05, -0.66, 1.81, -0.95, "pieces")
+    fr = cl.Frame((-0.89, 1.72, (cz0 + cz1) / 2), cl._rz(80.0))
+    m.box(cs, "coffre_tresor_couvercle", -0.89, 1.72, cz0 - 0.02, -0.51, 1.8, cz1 + 0.02,
+          {"all": "crate", "+y": "chest_top"}, frame=fr)
+    for k, zz in enumerate((-1.12, -0.88)):
+        m.box(cs, "coffre_tresor_couvercle_ferrure_%d" % k, -0.87, 1.79, zz - 0.025, -0.53, 1.82, zz + 0.025, "iron_s",
+              frame=fr)
+    # filet de peche a flotteurs au mur
+    cl.hang(m, cs, "cut_filet", (-0.995, 2.88, -0.95), 0.72, 0.62, (1, 0, 0), "cut_filet")
+    for k, zz in enumerate((-1.24, -0.95, -0.66)):
+        m.box(cs, "filet_flotteur_%d" % k, -1.04, 2.83, zz - 0.035, -0.95, 2.9, zz + 0.035, "crate")
+    # --- bahuts avant : bouteilles (gauche), crane a chandelle (droite)
+    for k, (xx, zz) in enumerate(((0.62, 1.13), (0.72, 1.18), (0.84, 1.14))):
+        bouteille(m, cs, "bahut_bouteille_%d" % k, (xx, 2.42, zz))
+    atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (-0.74, 2.42 + 0.5 * 0.36, 1.16), 0.36,
+                              rot=(0.0, -90.0, 0.0)))
+    atts.append(cb.attachment("caisse", "minecraft:candle", (-0.74, 2.6 + 0.25, 1.16), 0.5,
+                              state={"candles": "1", "lit": "true"}, light="chaude"))
+
+
 def build():
     S = cb.spec()
     m = cl.begin(NAME, PALETTE, EXTRA, emblem_crane)
@@ -266,6 +448,8 @@ def build():
         lash_mat="chain", lug_band="trim_s", lug_lock="trim_s", bracket_mat="iron_s",
         lantern_att=dict(item="minecraft:lantern", fallback=None, light="chaude"),
         wheel_kw=dict(cap_mat="trim_s", tyre_mat="iron"), shaft_rise=0.51, lantern_y=2.78,
+        # 1.43 : porte arriere et interieur
+        door_deco=porte_deco, interior_fn=interieur, hinge_mat="iron_s", handle_mat="trim_s", rose_mat="trim_s",
     )
     B = cb.build(m, S, o)
     cs = B["caisse"]

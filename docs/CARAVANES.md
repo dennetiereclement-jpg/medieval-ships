@@ -561,6 +561,111 @@ les places (volumes des passagers vides), puis rend la planche (extérieur, cam�
 les places, coupe de dessus) ; `--avant <dossier>` rend la même planche pour les modèles 1.42 d'un dossier
 (`caravane_<id>.bbmodel`, `.png`, `.json`), pour comparer.
 
+### Modèles 1.43 : portes et intérieurs (caravanes 6–10)
+
+Générés par `tools/caravanes_b/` (`caravane_base_b.py` pour la structure commune, `generate_caravane_<id>.py` pour le
+thème) : on régénère, on ne retouche jamais les `.bbmodel`, descripteurs ni textures à la main.
+
+**Porte arrière animée** (`rear_door`). Groupe `porte`, enfant de `caisse`, fermé au repos. Le pivot est sur l'axe des
+gonds, du côté gauche (+X, x = 0,32 bloc, `opts["door_hinge"] = -1` pour la droite). L'axe est 4,4 cm en arrière de la
+face extérieure du vantail (pentures coudées), si bien que la porte s'ouvre vers l'extérieur sans toucher les
+chambranles. Le groupe contient le vantail, les pentures et leurs nœuds, la poignée, la platine, la serrure, le loquet
+intérieur et le décor du thème. Les gonds, battées, chambranles et marches restent dans `caisse`. Le descripteur
+déclare la même ouverture pour les cinq caravanes :
+
+```json
+"doors": [{"bone": "porte", "axis": "y", "angle": -100.0}]
+```
+
+Le vantail ouvert se rabat un peu au-delà de l'équerre contre la paroi arrière. `planches_b.py interieur` vérifie le
+débattement de 0 à −100° par pas de 5° : le vantail ne traverse ni la caisse, ni les lanternes, ni les marches, ni les
+pièces rapportées. Le brasero suspendu des chasseurs de dragons a été déplacé à droite de la porte (x = −0,64) pour
+rester hors de ce débattement. Décor du vantail par thème :
+
+- industrielle : hublot à bague de laiton ;
+- ruines : masque de pierre moussu à joyau turquoise ;
+- corsaire : hublot à bague dorée ;
+- archimage : médaillon à cercle de runes lumineux ;
+- chasseur de dragons : écu tendu d'écailles, fasce de fer et umbo d'os.
+
+**Intérieur commun** (`interior`, avec `cabin` pour les banquettes) :
+
+- tapis d'allée de la porte arrière à la porte avant ;
+- doublage (lambris d'appui, cimaise, tenture) sur toutes les faces intérieures des parois ;
+- tableaux de fenêtre dans le plan de la vitre ;
+- banquettes rembourrées sous les quatre places (coussins et dossiers) ;
+- lanterne au plafond au-dessus de l'arrière (os `lanterne_k`). C'est une pièce rapportée comme les lanternes du
+  thème, ou une lanterne du modèle ;
+- rideaux intérieurs des fenêtres arrière sur tringle ;
+- deux bahuts dans les angles avant.
+
+Le thème meuble ensuite l'arrière par `opts["interior_fn"]`. Zones à respecter :
+
+- allée libre : |x| < 0,42 ;
+- volumes des passagers 1 à 4 libres (jambes, buste, tête : `cl.seat_zones`, vérifiés par `planches_b.py interieur`) ;
+- mobilier haut contre les flancs à z < −0,57 seulement ;
+- contre la paroi arrière, rien au-dessus de 1,96 devant les fenêtres.
+
+Options de `cb.build` :
+
+| Option | Défaut | Sens |
+|---|---|---|
+| `door_hinge` | `1` | Côté des gonds : 1 = gauche (+X), −1 = droite. |
+| `door_angle` | `100` | Ouverture en degrés ; `angle` de `doors` = −`door_hinge` × `door_angle`. |
+| `door_deco` | — | `f(m, os, d)` : décor du thème sur le vantail (`d` = cotes du vantail). |
+| `door_mat`, `door_in` | `door`, `porte_ar` | Faces extérieure et intérieure du vantail. |
+| `hinge_mat`, `handle_mat` | `iron_s`, `trim_s` | Pentures et gonds ; poignée et serrure. |
+| `amenagement` | vrai | Intérieur commun (faux : caisse vide comme en 1.42). |
+| `interior_fn` | — | `f(m, S, cs, B)` : mobilier du thème. |
+| `lining`, `carpet`, `carpet_edge` | `lambris`, `tapis`, `beam_h` | Doublage, tapis et chant du tapis. |
+| `glass_in` | `glass` | Face intérieure des vitres. |
+| `reveals` | vrai | Tableaux de fenêtre (ferment les jours entre la vitre et les panneaux). |
+| `front_glow` | faux | Ancien fond peint éclairé derrière la porte avant (1.42). |
+| `interior_lantern_k`, `interior_lantern_z` | `6`, `−1,1` | Numéro de l'os `lanterne_k` et position z de la lanterne du plafond. |
+| `interior_lantern_kw`, `interior_chain`, `rose_mat` | — | Lanterne du modèle, longueur de chaîne, rosace du plafond. |
+| `cupboard_front`, `cupboard_h` | `porte_ar`, `2,38` | Façade et hauteur des bahuts. |
+| `bench_front`, `bench_wood`, `bench_trim`, `cushion_mat` | `banc`, `beam_v`, `trim_s`, `cushion` | Banquettes. |
+| `drape_in` | `cut_drape` | Rideaux intérieurs des fenêtres arrière. |
+
+**Mobilier par caravane**. Les éléments sont ceux du `.bbmodel` (1.42 → 1.43).
+
+| Caravane | Mobilier du modèle | Pièces rapportées (repli) | Éléments |
+|---|---|---|---|
+| industrielle | établi à étau, engrenages, panneau à outils ; réservoir de cuivre, tuyauterie, vannes, manomètres ; caisses empilées | `copper_lantern` (`lantern`) | 904 → 1014 |
+| ruines | sarcophage à gisant, niche à urnes et crânes, jarres, amphore, masque de pierre, console, toiles d'araignée | `soul_lantern` (`lantern`), `skeleton_skull`, `cyan_candle` (`candle`), `cobweb`, `furnish:cyan_amphora` (`decorated_pot`) | 805 → 919 |
+| corsaire | table à cartes (carte, boussole, longue-vue), carte murale, tonneaux de rhum à robinet, étagère à bouteilles, coffre au trésor ouvert, filet à flotteurs | `candle`, `barrel`, `skeleton_skull` | 797 → 919 |
+| archimage | bibliothèque à corniche, pupitre et grimoire, candélabre, fioles lumineuses, cercle de runes, globe ; plafond étoilé | `purple_candle` (`candle`), `amethyst_cluster`, `furnish:book_pile` (`bookshelf`) | 890 → 1007 |
+| chasseur de dragons | arbalète murale, coffre à carreaux, crâne de dragon sur écu, caisse d'écailles ; peau d'écailles tendue, tonneau de lances, collier de crocs | `dragon_head`, `bone_block`, `skeleton_skull`, `red_candle` (`candle`) | 898 → 1038 |
+
+La lanterne du plafond reprend la lanterne du thème : `copper_lantern` pour l'industrielle, `soul_lantern` pour les
+ruines, `lantern` pour le corsaire et les chasseurs de dragons, lanterne violette du modèle pour l'archimage. Pour les
+chasseurs de dragons, c'est l'os `lanterne_7`, car le brasero occupe `lanterne_6`. Chaque caravane reste complète
+sans aucun mod : chaque id de mod a un repli vanilla.
+
+Ces ids sont des ids vanilla de 1.21.11, mais ne sont pas dans la liste vérifiée par le gametest :
+`skeleton_skull`, `dragon_head`, `bone_block`, `cobweb`, `cyan_candle`, `purple_candle`, `red_candle`. Les ids
+Furnish ont été relevés dans le jar du mod ; seul le nom est référencé et aucun fichier du mod n'est dans le dépôt.
+
+Convention des crânes et têtes rapportés : `rot` y = 90 tourne la face vers −X (objet du flanc gauche tourné vers
+l'allée), −90 vers +X, 180 vers +Z.
+
+Planches de contrôle :
+
+```bash
+CARAVANES_B_OUT=<dossier> CARAVANES_B_AVANT=<apercus 1.42> python3 tools/caravanes_b/planches_b.py interieur [id …]
+```
+
+Pour chaque caravane, la planche montre :
+
+- la vue de pilotage, porte fermée puis ouverte ;
+- le 3/4 arrière haut ;
+- l'intérieur par la porte, à hauteur d'homme ;
+- la coupe de dessus avec les quatre passagers ;
+- trois vues depuis les places assises.
+
+Elle donne aussi le résultat du débattement de la porte et des volumes des passagers. `avant_apres` compare avec les
+aperçus 1.42.
+
 ## Tests
 
 - JUnit : `CaravanMotionTest` (cinématique, attelage, pentes, murs, eau, place libre), `CaravanSpecTest` (descripteurs),

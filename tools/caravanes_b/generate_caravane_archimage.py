@@ -345,16 +345,146 @@ def rune_circles(m, S, cs, X):
                                "kind": "magie", "rate": 1})
 
 
+# ---------------------------------------------------------------- 1.43 : cabinet de l'archimage et porte arriere
+def p_grimoire(p):
+    """Grimoire ouvert vu de dessus : deux pages de parchemin, lignes d'encre, cercle de runes violet sur la page de
+    gauche, lettrine doree, tranche doree, reliure sombre."""
+    w, h = p.w, p.h
+    half = w // 2
+    for j in range(h):
+        for i in range(w):
+            q = i % half
+            c = mix(V["paper"], V["paper_d"], 0.15 + 0.35 * abs(q - half / 2) / half)
+            if i in (half - 1, half):
+                c = V["paper_d"]
+            if j in (0, h - 1) or i in (0, w - 1):
+                c = V["leather_d"]
+            elif j in (1, h - 2) or i in (1, w - 2):
+                c = V["trim"]
+            elif i >= half + 2 and i < w - 3 and j % 2 == 0 and 3 <= j < h - 3 and (i * 7 + j * 3) % 11:
+                c = V["ink"]
+            p.put(i, j, p.jit(c, 2))
+    cx, cy, r = half / 2, h / 2, min(half, h) * 0.32
+    for j in range(h):
+        for i in range(half):
+            d = math.hypot(i + 0.5 - cx, j + 0.5 - cy)
+            if abs(d - r) < 0.7 or (d < r * 0.5 and (i + j) % 2 == 0):
+                p.put(i, j, V["crys"] if abs(d - r) < 0.7 else V["crys_l"])
+    p.put(half + 3, 3, V["trim_l"])
+    p.put(half + 4, 3, V["trim"])
+
+
+EXTRA["lambris"] = (64, 64, cl.p_lambris_f(low="wood", up="cur", rail="trim", up_kind="damas"))
+EXTRA["tapis"] = (16, 64, cl.p_tapis_f(field="ban", border="trim", motif="crys", fringe="trim"))
+EXTRA["porte_ar"] = (12, 20, cl.p_porte_ar_f(plank="wood", brace="trim", frame="trim"))
+EXTRA["grimoire"] = (24, 16, p_grimoire)
+
+
+def porte_deco(m, pb, d):
+    """Decor de la porte arriere (os porte) : medaillon a cercle de runes lumineux, couronne doree, joyau."""
+    zo = d["zo"]
+    x = (d["x0"] + d["x1"]) / 2 + 0.02
+    m.box(pb, "glow_porte_medaillon", x - 0.13, 1.95, zo - 0.035, x + 0.13, 2.22, zo + 0.012,
+          {"all": "trim_s", "-z": "glow_cercle"})
+    m.box(pb, "porte_medaillon_couronne", x - 0.155, 2.22, zo - 0.06, x + 0.155, 2.3, zo + 0.012, "trim_s")
+    m.box(pb, "glow_porte_medaillon_joyau", x - 0.03, 2.24, zo - 0.085, x + 0.03, 2.28, zo - 0.04, "glow_crystal")
+
+
+def fiole(m, cs, name, base, mat, r=0.035, h=0.1):
+    """Fiole de potion lumineuse : panse, col et bouchon."""
+    x, y, z = base
+    m.box(cs, name, x - r, y, z - r, x + r, y + h, z + r, mat)
+    m.box(cs, name + "_col", x - 0.016, y + h, z - 0.016, x + 0.016, y + h + 0.05, z + 0.016,
+          {"all": "trim_s", "+y": "crate"})
+
+
+def interieur(m, S, cs, B):
+    """Cabinet de l'archimage : grande bibliotheque a corniche doree (flanc gauche, rangs de livres, chandelle et
+    amethyste vanilla) ; pupitre incline portant un grimoire ouvert, candelabre a bougies violettes vanilla, etagere
+    de fioles lumineuses, cercle de runes au mur et globe terrestre sur pied dans l'angle arriere (flanc droit) ;
+    pile de livres (Furnish, repli bibliotheque vanilla) au pied du pupitre ; livres et bougies sur les bahuts avant.
+    Plafond etoile (face interieure du toit)."""
+    YF = S["YF"]
+    atts = B["atts"]
+    # --- flanc gauche : bibliotheque
+    z0, z1 = -2.12, -0.68
+    ys = cb.shelves(m, cs, "bibliotheque", 1, z0, z1, 1.44, 2.9, 0.3, dict(shelf_wood="beam_v"), n=4, back="planks_v")
+    m.box(cs, "bibliotheque_corniche", 0.64, 2.9, z0 - 0.02, 0.96, 2.95, z1 + 0.02, "trim_s")
+    rows = [
+        [(z0 + 0.065, -1.78, 0.25), (-1.76, -1.38, 0.22), (-1.36, -1.04, 0.26), (-1.02, z1 - 0.065, 0.24)],
+        [(z0 + 0.065, -1.82, 0.23), (-1.8, -1.5, 0.26), None, (-1.14, z1 - 0.065, 0.22)],
+        [(z0 + 0.065, -1.7, 0.26), (-1.68, -1.42, 0.21), (-1.4, -1.1, 0.25), None],
+        [(z0 + 0.065, -1.86, 0.22), None, (-1.5, -1.2, 0.24), (-1.18, z1 - 0.065, 0.25)],
+    ]
+    for i, row in enumerate(rows):
+        for j, seg in enumerate(row):
+            if seg is None:
+                continue
+            za, zb, hh = seg
+            m.box(cs, "bibliotheque_livres_%d_%d" % (i, j), 0.69, ys[i] + 0.04, za, 0.895, ys[i] + 0.04 + hh, zb,
+                  {"all": "leather", "-x": "livres", "+y": "paper"})
+    atts.append(cb.attachment("caisse", "minecraft:purple_candle", (0.78, ys[1] + 0.04 + 0.25, -1.32), 0.5,
+                              "minecraft:candle", state={"candles": "2", "lit": "true"}, light="violette"))
+    atts.append(cb.attachment("caisse", "minecraft:amethyst_cluster", (0.79, ys[2] + 0.04 + 0.5 * 0.34, -0.88), 0.34,
+                              light="violette"))
+    atts.append(cb.attachment("caisse", "furnish:book_pile", (0.79, ys[3] + 0.04 + 0.5 * 0.3, -1.68), 0.3,
+                              "minecraft:bookshelf"))
+    # --- flanc droit : pupitre incline et grimoire
+    m.box(cs, "pupitre_socle", -0.88, YF - 0.02, -1.12, -0.62, 1.46, -0.84, "trim_s")
+    m.box(cs, "pupitre_pied", -0.79, 1.46, -1.02, -0.71, 1.9, -0.94, "beam_v")
+    m.box(cs, "pupitre_caisson", -0.86, 1.88, -1.12, -0.64, 1.94, -0.84, {"all": "beam_h", "+y": "planks"})
+    fr = cl.Frame((-0.75, 2.0, -0.98), cl._rz(-20.0))
+    m.box(cs, "pupitre_plateau", -0.95, 2.0, -1.2, -0.55, 2.04, -0.76, {"all": "beam_h", "+y": "planks"}, frame=fr)
+    m.box(cs, "pupitre_arret", -0.59, 2.04, -1.18, -0.55, 2.08, -0.78, "trim_s", frame=fr)
+    m.box(cs, "pupitre_grimoire", -0.9, 2.03, -1.15, -0.62, 2.07, -0.81, {"all": "paper", "+y": "grimoire"},
+          frame=fr)
+    # candelabre a bougies violettes
+    m.box(cs, "candelabre_socle", -0.8, YF - 0.02, -1.48, -0.64, 1.45, -1.32, "trim_s")
+    m.box(cs, "candelabre_tige", -0.745, 1.45, -1.425, -0.695, 2.1, -1.375, "trim_s")
+    m.box(cs, "candelabre_coupe", -0.79, 2.1, -1.47, -0.65, 2.13, -1.33, "trim_s")
+    atts.append(cb.attachment("caisse", "minecraft:purple_candle", (-0.72, 2.13 + 0.25, -1.4), 0.5,
+                              "minecraft:candle", state={"candles": "3", "lit": "true"}, light="violette"))
+    # etagere de fioles lumineuses au-dessus du pupitre
+    m.box(cs, "etagere_fioles", -1.04, 2.42, -1.3, -0.82, 2.46, -0.6, {"all": "beam_h", "+y": "planks"})
+    for k, zz in enumerate((-1.24, -0.71)):
+        m.box(cs, "etagere_fioles_console_%d" % k, -1.04, 2.28, zz, -0.88, 2.42, zz + 0.05, "trim_s")
+    for k, (zz, mat) in enumerate(((-1.18, "glow_crystal"), (-1.06, "glow_core"), (-0.95, "glow_violette"),
+                                   (-0.84, "glow_crystal"), (-0.72, "glow_core"))):
+        fiole(m, cs, "fiole_%d" % k, (-0.92, 2.46, zz), mat)
+    # cercle de runes lumineux au mur arriere droit
+    m.box(cs, "glow_cercle_mur", -1.04, 2.3, -2.12, -0.97, 2.8, -1.62, {"all": "trim_s", "+x": "glow_cercle"})
+    m.box(cs, "cercle_mur_couronne", -1.04, 2.77, -2.16, -0.945, 2.85, -1.58, "trim_s")
+    m.box(cs, "glow_cercle_mur_joyau", -0.95, 2.79, -1.9, -0.915, 2.83, -1.84, "glow_crystal")
+    # globe terrestre sur pied dans l'angle arriere droit
+    gx, gz = -0.73, -2.03
+    m.box(cs, "globe_int_socle", gx - 0.12, YF - 0.02, gz - 0.12, gx + 0.12, 1.46, gz + 0.12, "trim_s")
+    m.box(cs, "globe_int_tige", gx - 0.035, 1.46, gz - 0.035, gx + 0.035, 1.62, gz + 0.035, "trim_s")
+    cl.cylinder_y(m, cs, "globe_int", (gx, 1.64, gz), 0.16, 0.26, "globe", end="globe")
+    cl.cylinder_y(m, cs, "globe_int_poles", (gx, 1.6, gz), 0.1, 0.34, "globe", end="globe")
+    cl.cylinder_y(m, cs, "globe_int_equateur", (gx, 1.75, gz), 0.18, 0.04, "trim_s", end="trim_s")
+    m.box(cs, "globe_int_pivot", gx - 0.02, 1.94, gz - 0.02, gx + 0.02, 2.02, gz + 0.02, "trim_s")
+    atts.append(cb.attachment("caisse", "furnish:book_pile", (-0.62, YF + 0.5 * 0.36, -0.62), 0.36,
+                              "minecraft:bookshelf"))
+    # --- bahuts avant : livres (gauche), bougies et amethyste (droite)
+    m.box(cs, "bahut_livres", 0.62, 2.42, 1.1, 0.9, 2.62, 1.22, {"all": "leather", "-z": "livres", "+y": "paper"})
+    atts.append(cb.attachment("caisse", "minecraft:purple_candle", (-0.66, 2.42 + 0.25, 1.16), 0.5,
+                              "minecraft:candle", state={"candles": "3", "lit": "true"}, light="violette"))
+    atts.append(cb.attachment("caisse", "minecraft:amethyst_cluster", (-0.85, 2.42 + 0.5 * 0.3, 1.16), 0.3,
+                              light="violette"))
+
+
 def build():
     S = cb.spec()
     m = cl.begin(NAME, PALETTE, EXTRA, emblem_grimoire)
     o = dict(
         panel="runes", gable_mat="runes", frieze_mat="runes", capital_mat="trim_s",
-        roof_mat={"all": "canvas_in", "+y": "toit_etoiles", "-y": "canvas_in"},
+        roof_mat={"all": "canvas_in", "+y": "toit_etoiles", "-y": "toit_etoiles"},
         rib_mat={"all": "trim_s"}, valance_mat="cut_lambrequin_or", luggage=LUGGAGE,
         lash_mat="trim_s", lug_band="trim_s", lug_lock="trim_s", bracket_mat="iron_s",
         lantern_fn=lanterne_violette, lantern_kw=dict(chain=0.34), banner_kw=dict(z_center=-0.95, width=0.8, length=1.2),
         wheel_kw=dict(cap_mat="trim_s"),
+        # 1.43 : porte arriere et interieur (plafond etoile : face -y du toit)
+        door_deco=porte_deco, interior_fn=interieur, hinge_mat="trim_s", handle_mat="trim_s", rose_mat="trim_s",
     )
     B = cb.build(m, S, o)
     cs = B["caisse"]
