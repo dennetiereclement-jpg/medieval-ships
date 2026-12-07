@@ -10,7 +10,7 @@ permissions:
 jobs:
   client-gametest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +85,9 @@ jobs:
         # 1.27.0 integration (17 market tents + the three city ships together): 1.26.0 alone took 66-73 min, each ship
         # branch 62-77 min; the three ships add several minutes each: 110 (job 120)
         # 1.28.1: the sodium variant (Fabric API + Sodium) runs the same scenario on Sodium's chunk meshing pipeline
-        timeout-minutes: 110
+        # 1.42.0 (ten caravans, pilot camera, vehicle sounds): vanilla/sodium ~105 min, lithium/decor cut at 110 while
+        # still passing: 170 (job 180)
+        timeout-minutes: 170
         run: |
           set -o pipefail
           # the decoration mods need a newer Fabric Loader than the one the mod is built against
