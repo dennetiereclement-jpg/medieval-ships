@@ -411,6 +411,35 @@ Sons créés (synthèse maison, `tools/audio/vehicle_sounds.py`, docs/SONS_VEHIC
 (5 variantes), `vehicle.caravan.rain_canvas_loop` (3 boucles), `vehicle.driver.tune_1` à `tune_6` (3 variantes chacun).
 Le hennissement d'arrivée et les réponses du cheval sont les sons vanilla référencés.
 
+## Optimisation (1.45.0)
+
+### Faces retirées (contrat avec les générateurs)
+
+- Le chargeur des modèles (`BbModel`) ne dessine **ni** une face **absente** de `faces`, **ni** une face
+  `"texture": null` : les deux retirent la face.
+- Ce qui les distingue (1.45.0) : la face **opposée** du même cube.
+  - `"texture": null` (ce qu'écrit Blockbench pour une face sans texture) : la face opposée devient **double face**
+    (jamais sautée vue de dos), puisqu'on peut regarder par le trou. C'est voulu pour les plans et les panneaux ouverts.
+  - Face **absente** (la clé n'est pas dans `faces`) : c'est une face **cachée** (coplanaire collée ou enfouie dans un
+    autre élément opaque). La face opposée reste **simple** : elle est sautée quand on la voit de dos, comme toute face
+    dont le cube a la face opposée.
+- Donc, dans les deux modèles (complet et `_lod`) :
+  - **face cachée retirée : supprimer sa clé** de `faces` ;
+  - ouverture voulue : `"texture": null`.
+- Jusqu'en 1.44, `caravlib.py` et `carlib_b.py` écrivent `{"uv": [0, 0, 0, 0], "texture": null}` pour les deux cas (une
+  face `culled` comme une face `None` voulue). Ces faces cachées rendent leur face opposée double face, soit environ
+  700 faces par caravane jamais sautées de dos. Il suffit d'écrire la face absente pour les `culled`.
+- Aucun modèle du dépôt n'avait de face absente : rien ne change pour les navires, tentes et décors.
+
+### Intérieur, niveau de détail (contrat ; code en cours, équipe P)
+
+- **Groupe `interieur`** (enfant de `caisse`) et pièces rapportées `"interior": true` : pas dessinés quand la caméra
+  est hors de la caisse **et** la porte fermée. Dessinés dès que la porte s'entrouvre ou que la caméra est dans la
+  caisse. Réglage `interiorCulling` (vrai par défaut). Sans groupe `interieur` : rien ne change.
+- **Niveau de détail** : `models/entity/caravane_<id>_lod.bbmodel` est lu s'il existe ; sinon, le modèle complet sert à
+  toutes les distances. Il a les mêmes textures, dans le même ordre, que le modèle complet, et les mêmes noms d'os animés.
+  Il est dessiné au-delà de `lodDistance` (28 blocs par défaut, 0 = jamais).
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).

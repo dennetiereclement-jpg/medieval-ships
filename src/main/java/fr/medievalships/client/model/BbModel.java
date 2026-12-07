@@ -148,7 +148,8 @@ public final class BbModel {
 		/**
 		 * Seen from both sides: its cube has no face opposite to it (a deck slab with its top only, an inner window pane),
 		 * so its back may be what the model shows there. A face whose cube has the opposite face is hidden by it when
-		 * seen from behind, and a renderer may skip it then (back-face culling).
+		 * seen from behind, and a renderer may skip it then (back-face culling). 1.45.0: a face whose opposite face is absent
+		 * from the file (not {@code "texture": null}: absent) is not two-sided: that face was removed as hidden.
 		 */
 		boolean twoSided;
 		/** Index in the model's texture list. */
@@ -942,9 +943,12 @@ public final class BbModel {
 			int faceRot = face.has("rotation") ? face.get("rotation").getAsInt() : 0;
 			Quad q = new Quad(glow, Math.max(0, tex));
 			q.lit = lit;
-			// the opposite face of the cube (north/south, west/east, up/down are consecutive in FACE_NAMES)
-			JsonObject back = faces.has(FACE_NAMES[f ^ 1]) ? faces.getAsJsonObject(FACE_NAMES[f ^ 1]) : null;
-			q.twoSided = back == null || !back.has("texture") || back.get("texture").isJsonNull();
+			// the opposite face of the cube (north/south, west/east, up/down are consecutive in FACE_NAMES): without a texture
+			// ("texture": null, a hole one looks through) this face is seen from behind too; 1.45.0: an absent opposite face is a
+			// hidden face the generator removed (glued to or buried in another opaque cube): this one stays one-sided
+			boolean backPresent = faces.has(FACE_NAMES[f ^ 1]);
+			JsonObject back = backPresent ? faces.getAsJsonObject(FACE_NAMES[f ^ 1]) : null;
+			q.twoSided = backPresent && (!back.has("texture") || back.get("texture").isJsonNull());
 			textureSlots = Math.max(textureSlots, q.texture + 1);
 			int[] ax = FACE_AXES[f];
 			float[] cu = {0, 1, 1, 0}, cv = {0, 0, 1, 1};
