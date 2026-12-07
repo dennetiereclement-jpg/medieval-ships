@@ -75,6 +75,20 @@ public final class CaravanSettings {
 	public double roughSpeed = CaravanRoads.DEFAULT_ROUGH;
 	/** Client (1.43.0): the road or slow-ground sign beside the steps' horseshoes. */
 	public boolean terrainHud = true;
+	// ---- 1.44.0: solid, the camera with the mouse, the sway
+	/**
+	 * 1.44.0: the caravans are solid (their body's boxes and their horse): one walks against them, stands on their roof, a
+	 * moving team shoves aside who is in its way. Read by the server (the mobs) and by each client (its player).
+	 */
+	public boolean solid = true;
+	/** Client (1.44.0): multiplies the body's roll, pitch and bounce at each gait (1 = as in 1.43.0), 0-3. */
+	public double swayScale = DEFAULT_SWAY;
+	/**
+	 * Client (1.44.0): seconds without moving the mouse, while the team rolls, after which the pilot camera turned with the
+	 * mouse swings back behind the caravan (0: never), 0-60.
+	 */
+	public double cameraRecenterSeconds = DEFAULT_RECENTER;
+	public static final double DEFAULT_SWAY = 1.8, DEFAULT_RECENTER = 4.0;
 
 	// ---- 1.44.0: driving (the roads followed, the spurs)
 	/**
@@ -112,6 +126,8 @@ public final class CaravanSettings {
 		spurBoost = clamp(spurBoost, 0.05, 1.0, CaravanSpurs.DEFAULT_BOOST);
 		spurSeconds = clamp(spurSeconds, 0.5, 10.0, CaravanSpurs.DEFAULT_SECONDS);
 		spurRecharge = clamp(spurRecharge, 1.0, 60.0, CaravanSpurs.DEFAULT_RECHARGE);
+		swayScale = clamp(swayScale, 0, 3, DEFAULT_SWAY); // 1.44.0
+		cameraRecenterSeconds = clamp(cameraRecenterSeconds, 0, 60, DEFAULT_RECENTER);
 		return this;
 	}
 

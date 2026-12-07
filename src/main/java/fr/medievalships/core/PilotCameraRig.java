@@ -81,6 +81,22 @@ public final class PilotCameraRig {
 	public double turnLag = 1.0;
 	/** Does the camera stop in front of blocks? */
 	public boolean collisions = true;
+	/**
+	 * 1.44.0: the mouse alone orbits (no button held: {@link #orbit} at any time); the offsets stay put while the vehicle
+	 * stands still, and swing back behind it progressively once it has rolled {@link #recenterDelay} seconds without the
+	 * mouse moving ({@link #rolling}).
+	 */
+	public boolean freeLook;
+	/** 1.44.0: seconds of rolling without the mouse before the free look swings back behind (0: never). */
+	public double recenterDelay = 4.0;
+	/** 1.44.0: is the vehicle rolling (set each frame by the caller)? */
+	public boolean rolling;
+	/** 1.44.0: the free look's return rate (1/s): slower than the button's, a progressive swing back. */
+	public static final double RECENTER_RATE = 1.2;
+	/** 1.44.0: seconds the vehicle has rolled since the mouse last moved (free look). */
+	private double idleRolling;
+	/** 1.44.0: look deltas (both axes together) under which the mouse is still (free look; a smoothed camera's tail). */
+	public static final double STILL_MOUSE = 0.01;
 
 	// ---- state
 	private boolean started;
@@ -109,6 +125,7 @@ public final class PilotCameraRig {
 		orbitPitch.reset(0);
 		zoom.reset(1);
 		distance.reset(Double.NaN);
+		idleRolling = 0;
 	}
 
 	/** The left button went down: the mouse now orbits. */
@@ -132,6 +149,9 @@ public final class PilotCameraRig {
 
 	/** Mouse movement while the button is held (vanilla look deltas: right and down are positive). */
 	public void orbit(double mouseDx, double mouseDy) {
+		if (freeLook && !(Math.abs(mouseDx) + Math.abs(mouseDy) > STILL_MOUSE)) {
+			return; // 1.44.0: vanilla gives the look deltas every frame, (0, 0) when the mouse is still: not a movement
+		}
 		double k = DEG_PER_MOUSE * Math.max(0.05, orbitSensitivity);
 		orbitYaw.x += mouseDx * k;
 		orbitYaw.v = 0;
@@ -139,6 +159,15 @@ public final class PilotCameraRig {
 		orbitPitch.x = clamp(orbitPitch.x + mouseDy * k, MIN_ELEVATION - baseElevation, MAX_ELEVATION - baseElevation);
 		orbitPitch.v = 0;
 		sinceRelease = 0;
+		if (freeLook) {
+			orbitYaw.x = wrap(orbitYaw.x); // the swing back goes the short way round
+			idleRolling = 0;
+		}
+	}
+
+	/** 1.44.0: seconds the vehicle has rolled since the mouse last moved (free look). */
+	public double idleRolling() {
+		return idleRolling;
 	}
 
 	/** Wheel: positive = zoom in (closer). Bounded by the framing's limits. */
@@ -188,8 +217,17 @@ public final class PilotCameraRig {
 			double w = wrap(yaw.x);
 			yaw.x = w;
 		}
-		// released: after the delay the orbit swings back behind
-		if (!held) {
+		if (freeLook && !held) {
+			// 1.44.0: the mouse alone orbits; the offsets stay at a standstill, swing back once it rolled a while untouched
+			if (rolling) {
+				idleRolling += dt;
+				if (recenterDelay > 0 && idleRolling >= recenterDelay) {
+					orbitYaw.step(0, RECENTER_RATE, dt);
+					orbitPitch.step(0, RECENTER_RATE, dt);
+				}
+			}
+		} else if (!held) {
+			// released: after the delay the orbit swings back behind
 			if (sinceRelease < Double.MAX_VALUE) {
 				sinceRelease += dt;
 			}

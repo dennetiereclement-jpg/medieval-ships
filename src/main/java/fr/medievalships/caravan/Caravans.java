@@ -81,6 +81,8 @@ public final class Caravans implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> CaravanCommands.register(dispatcher));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CaravanManager.onDisconnect(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CaravanManager.dismissAll("arret"));
+		// 1.44.0: solid caravans (their worlds forgotten on unload, the players standing on a roof are not flying)
+		CaravanCollisions.init();
 		List<String> problems = CaravanSpecs.loadAll();
 		List<CaravanType> provisional = CaravanSpecs.provisional();
 		if (!provisional.isEmpty()) {

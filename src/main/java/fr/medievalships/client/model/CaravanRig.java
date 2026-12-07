@@ -68,6 +68,11 @@ public final class CaravanRig {
 		public double[] swingPitch, swingRoll;
 		/** 1.43.0: the rear door's opening, 0 closed .. 1 open (its swing, rebound included). */
 		public double door;
+		/**
+		 * 1.44.0: multiplies the body's roll, pitch and bounce at each gait ({@code caravanes.swayScale}: 1 = 1.43.0, the
+		 * default 1.8 sways it clearly more, with a little yaw, a roll at the trot, the lanterns and luggage livelier).
+		 */
+		public double sway = 1.0;
 
 		/** A copy (the render commands run after every caravan's state is made). */
 		public State copy() {
@@ -90,6 +95,7 @@ public final class CaravanRig {
 			c.swingPitch = swingPitch == null ? null : swingPitch.clone();
 			c.swingRoll = swingRoll == null ? null : swingRoll.clone();
 			c.door = door;
+			c.sway = sway;
 			return c;
 		}
 	}
@@ -319,11 +325,16 @@ public final class CaravanRig {
 		double roll = clamp(s.turn * v * 1.4, -2.5, 2.5);
 		double bounce = (gaits > 0.01 ? 0.08 : 0.25) * v * Math.sin(t * (9 + 5 * v) + seed) + s.rough * 1.6 * v * Math.sin(t * (9 + 5 * v) + seed);
 		// walk: a soft sway on each of its four beats; trot: a bounce on each of its two; gallop: a rocking pitch and roll
-		bounce += s.walk * 0.12 * Math.sin(4 * beat) + s.trot * 0.55 * (2 * Math.abs(Math.sin(beat)) - 1.2) + s.gallop * 0.45 * Math.sin(beat);
-		pitch += s.gallop * 1.1 * Math.sin(beat + 0.6) + s.trot * 0.25 * Math.sin(2 * beat);
-		roll += s.gallop * 0.5 * Math.sin(beat + 1.7) + s.walk * 0.15 * Math.sin(2 * beat);
+		// 1.44.0: the gait's part times the sway (1 = 1.43.0); past 1, a roll at the trot, more at the walk, and a little yaw
+		double sway = Double.isFinite(s.sway) ? clamp(s.sway, 0, 3) : 1;
+		double extra = Math.max(0, sway - 1) / 0.8;
+		bounce += sway * (s.walk * 0.12 * Math.sin(4 * beat) + s.trot * 0.55 * (2 * Math.abs(Math.sin(beat)) - 1.2) + s.gallop * 0.45 * Math.sin(beat));
+		pitch += sway * (s.gallop * 1.1 * Math.sin(beat + 0.6) + s.trot * 0.25 * Math.sin(2 * beat));
+		roll += sway * (s.gallop * 0.5 * Math.sin(beat + 1.7) + s.walk * 0.15 * Math.sin(2 * beat))
+				+ extra * (s.walk * 0.25 * Math.sin(2 * beat + 0.4) + s.trot * 0.7 * Math.sin(beat + 0.9) + s.gallop * 0.35 * Math.sin(beat + 2.4));
+		double yaw = extra * (s.walk * 0.2 * Math.sin(2 * beat + 1.1) + s.trot * 0.3 * Math.sin(beat + 2.0) + s.gallop * 0.45 * Math.sin(beat + 0.2));
 		for (BbModel.Bone b : bodies) {
-			set(pose.rot, b, (float) (pitch + 0.25 * bounce), 0, (float) roll);
+			set(pose.rot, b, (float) (pitch + 0.25 * bounce), (float) yaw, (float) roll);
 			set(pose.pos, b, 0, (float) (0.35 * bounce), 0);
 		}
 		// 1.43.0: the door leaves (even far away: an open door shows), by their angle times the opening
@@ -342,7 +353,7 @@ public final class CaravanRig {
 			double swingX, swingZ;
 			if (s.swingPitch != null && i < s.swingPitch.length) {
 				// the pendulum, and the shiver of the road
-				swingX = s.swingPitch[i] + (0.4 + 1.2 * v * (s.trot + s.gallop)) * Math.sin(t * 7.3 + ph);
+				swingX = s.swingPitch[i] + (0.4 + 1.2 * v * (s.trot + s.gallop)) * Math.max(1, sway) * Math.sin(t * 7.3 + ph);
 				swingZ = s.swingRoll[i] + 0.3 * Math.sin(t * 2.3 + ph * 1.3);
 			} else {
 				swingX = clamp(-s.accel * 900, -14, 14) + (1.5 + 5 * v + 4 * s.rough) * Math.sin(t * 3.1 + ph);
@@ -380,6 +391,7 @@ public final class CaravanRig {
 			} else {
 				hop = Math.abs(Math.sin(t * (7 + 4 * v) + ph)) * (0.15 + 0.6 * v + 0.8 * s.rough) * (v > 0.02 ? 1 : 0.15);
 			}
+			hop *= Math.sqrt(Math.max(1, sway)); // 1.44.0: the luggage livelier with the sway
 			hop += Math.max(0, jolt) * 0.3;
 			set(pose.pos, b, 0, (float) hop, 0);
 			set(pose.rot, b, (float) (0.6 * jolt), 0, (float) (0.8 * v * Math.sin(t * 5 + ph) * (1 + s.gallop)));

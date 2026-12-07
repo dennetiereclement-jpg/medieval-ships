@@ -261,7 +261,9 @@ public final class CaravanAnim {
 		double gaitShake = gait == null ? vv : 0.25 * gait.weight(HorseGait.WALK) + 0.6 * gait.weight(HorseGait.TROT)
 				+ gait.weight(HorseGait.GALLOP) + 0.9 * gait.weight(HorseGait.CANTER);
 		double road = Math.min(1.2, e.roughness() * 2 + vv * (0.25 + gaitShake));
-		double scale = 0.06 * Math.sqrt(dt * 60) * road;
+		// 1.44.0: the pendulums livelier with the body's sway (caravanes.swayScale, 1 = 1.43.0)
+		double sway = Math.max(1, ConfigManager.server().caravanes.swayScale);
+		double scale = 0.06 * Math.sqrt(dt * 60) * road * sway;
 		for (int i = 0; i < lanterns.length; i++) {
 			lanterns[i].update(dt, forward, right, random.nextGaussian() * scale + kick);
 			swingPitch[i] = lanterns[i].pitch();

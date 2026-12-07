@@ -764,6 +764,8 @@ public final class CaravanGameTest {
 
 		// ---- 1.44.0: the spurs, the roads followed
 		CaravanDriveGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.44.0: solid (flank, roof, stepping down, shoved aside), the camera turned by the mouse, the sway
+		CaravanSolidGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

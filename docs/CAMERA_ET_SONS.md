@@ -102,6 +102,13 @@ défaut.
 | `enterSeconds` | 0,8 | 0 – 3 | durée de la transition d'entrée |
 | `exitSeconds` | 0,6 | 0 – 3 | durée de la transition de sortie (0 : coupure nette) |
 
+1.44.0 (voir `docs/CARAVANES.md`, « Caméra à la souris ») :
+
+| Clé | Défaut | Effet |
+|---|---|---|
+| `mouseOrbitCaravans` | `true` | en conduisant une caravane, la souris seule (sans clic) tourne la caméra ; retour derrière après `caravanes.cameraRecenterSeconds` en roulant |
+| `mouseOrbitShips` | `false` | la même chose à la barre d'un navire ; `false` : clic gauche maintenu, comme ci-dessus |
+
 ### Table de cadrage
 
 Champ de vision 70°, écran 16:9, réglages par défaut. Dimensions L × l × h en blocs (boîte du modèle Blockbench, mâts et

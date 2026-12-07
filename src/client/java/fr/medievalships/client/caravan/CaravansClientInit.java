@@ -46,6 +46,9 @@ public final class CaravansClientInit implements ClientModInitializer {
 			CaravanSoundsOnce.clear();
 			CaravanAttachments.clear();
 		});
+		// 1.44.0: solid caravans: this client's player carried on a roof, shoved out of the way of a moving team
+		ClientTickEvents.END_WORLD_TICK.register(CaravanSolidClient::endWorldTick);
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> CaravanSolidClient.clear());
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MedievalShips.id("caravan_gears"), CaravanGearHud::render);
 	}
 }
