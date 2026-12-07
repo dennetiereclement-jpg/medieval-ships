@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import caravane_base as B  # noqa: E402
 import caravane_decor as D  # noqa: E402
+import caravane_mobilier as M  # noqa: E402
 import caravlib as cl  # noqa: E402
 from caravane_base import Z_ROOF0, Z_ROOF1  # noqa: E402
 
@@ -21,6 +22,7 @@ OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="glow_run
 
 
 def decor(m, cs, opts):
+    M.arcanique(m, cs, opts)  # 1.43 : amenagement interieur du theme
     D.galerie(m, cs, z0=-2.0, z1=1.62)
     tops = D.pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", sack="cloth", ropes_front=False,
                   rope_dz=(-0.21, 0.21))

@@ -125,7 +125,7 @@
   ],
   "lanterns": [
    0.0,
-   2.419,
+   2.431,
    3.0
   ],
   "luggage": [
@@ -152,33 +152,43 @@
  "lights": [
   [
    0.0,
-   2.951,
+   3.171,
    -1.062
   ],
   [
    1.75,
-   2.419,
+   2.431,
    3.0
   ],
   [
    -1.75,
-   2.419,
+   2.431,
    3.0
   ],
   [
-   1.238,
-   2.369,
+   1.25,
+   2.281,
    -2.962
   ],
   [
-   -1.238,
-   2.369,
+   -1.25,
+   2.281,
    -2.962
+  ],
+  [
+   -0.625,
+   2.611,
+   -2.875
   ],
   [
    0.0,
-   2.598,
-   -2.875
+   2.387,
+   -1.062
+  ],
+  [
+   -0.9,
+   2.637,
+   1.494
   ],
   [
    1.562,
@@ -194,7 +204,7 @@
    "block": true,
    "pos": [
     0.0,
-    61.0,
+    58.6,
     17.0
    ],
    "rot": [
@@ -202,10 +212,10 @@
     0.0,
     0.0
    ],
-   "scale": 0.625,
+   "scale": 0.5625,
    "light": "chaude",
    "hang": true,
-   "chain": 6.6,
+   "chain": 1.4,
    "state": {
     "hanging": "true"
    }
@@ -217,7 +227,7 @@
    "block": true,
    "pos": [
     -28.0,
-    51.6,
+    51.8,
     -48.0
    ],
    "rot": [
@@ -240,7 +250,7 @@
    "block": true,
    "pos": [
     28.0,
-    51.6,
+    51.8,
     -48.0
    ],
    "rot": [
@@ -262,8 +272,8 @@
    "fallback": null,
    "block": true,
    "pos": [
-    -19.8,
-    50.8,
+    -20.0,
+    49.4,
     47.4
    ],
    "rot": [
@@ -285,8 +295,8 @@
    "fallback": null,
    "block": true,
    "pos": [
-    19.8,
-    50.8,
+    20.0,
+    49.4,
     47.4
    ],
    "rot": [
@@ -308,8 +318,8 @@
    "fallback": null,
    "block": true,
    "pos": [
-    0.0,
-    51.6,
+    10.0,
+    51.8,
     46.0
    ],
    "rot": [
@@ -324,6 +334,63 @@
    "state": {
     "hanging": "true"
    }
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:decorated_pot",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    14.0,
+    31.1,
+    -14.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.375,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    0.0,
+    38.2,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.6875,
+   "light": "chaude",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    14.4,
+    42.2,
+    -23.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.75,
+   "light": "chaude",
+   "hang": false
   },
   {
    "bone": "lanterne_galerie",
@@ -484,5 +551,12 @@
  ],
  "particles": [],
  "sound_profile": "caravane_bois",
- "theme": "royale"
+ "theme": "royale",
+ "doors": [
+  {
+   "bone": "porte",
+   "axis": "y",
+   "angle": -100.0
+  }
+ ]
 }

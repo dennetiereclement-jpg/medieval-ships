@@ -52,7 +52,7 @@ import generate_galley as GG  # noqa: E402  (conversions de rotation Blockbench)
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
-OUT = os.path.join(SCRATCH, "out142")
+OUT = os.path.join(SCRATCH, "out143")
 REF = os.path.join(SCRATCH, "ref142")
 IDS = ("royale", "guerrier", "druide", "arcanique", "ingenieur")
 TEX = 1024
@@ -72,7 +72,7 @@ rgb, mix, shade = fd.rgb, fd.mix, fd.shade
 # os animes du contrat (section 6 du brief) ; le prefixe suffit pour les familles *
 ANIM_EXACT = ("roue_av_g", "roue_av_d", "roue_ar_g", "roue_ar_d", "train_avant", "caisse", "brancards", "cheminee")
 ANIM_PREFIX = ("lanterne_", "banniere_", "tissu_", "rideau_", "bagage_", "engrenage_x_", "engrenage_y_",
-               "engrenage_z_", "piston_", "cristal_", "aube_")
+               "engrenage_z_", "piston_", "cristal_", "aube_", "porte")
 
 
 def is_anim(name):
@@ -105,7 +105,7 @@ _THEMES = {
         roll=("c8a878", "e2c898", "8c6c44"),
         banner=("22408a", "3458a8", "13224e"), emb=("e2b040", "fbe08a", "8a5c18"), emblem="lion",
         glow=("fff0b8", "ffc860", "e0802a"), win=("fff2c0", "ffc868", "c87a2a"),
-        moss=False, metal=False),
+        rug=("8e1e22", "b83a30", "4e0c10"), upper="damas", moss=False, metal=False),
     "guerrier": dict(
         wood=("8a5228", "b2743c", "4a2a10"), dwood=("5e381c", "80502a", "2e1a0a"),
         paint=("7e2218", "a8362a", "4e120c", "2a0806"), trim="gold",
@@ -114,7 +114,7 @@ _THEMES = {
         roll=("a0302a", "c4483a", "5e1610"),
         banner=("8e1c1c", "b02c28", "520c0c"), emb=("e8e4dc", "fffaf0", "8e8a84"), emblem="epees",
         glow=("fff0b8", "ffc860", "e0802a"), win=("fff2c0", "ffc868", "c87a2a"),
-        moss=False, metal=False),
+        rug=("3e2a1e", "5c4230", "1e140c"), upper="rayures", moss=False, metal=False),
     "druide": dict(
         wood=("a2763e", "c89a5c", "5c3e1c"), dwood=("74522a", "98703c", "3c2810"),
         paint=("4a6a2a", "6a8e3c", "2c4216", "16240a"), trim="brass",
@@ -123,7 +123,7 @@ _THEMES = {
         roll=("e4dcc6", "f6f0e0", "aea486"),
         banner=("3a5a26", "4e7434", "1e3212"), emb=("ece4c8", "fffaee", "a49c80"), emblem="arbre",
         glow=("fff0b8", "ffc860", "e0802a"), win=("fff2c0", "ffc868", "c87a2a"),
-        moss=True, moss_k=2.2, metal=False),
+        rug=("6e7a3a", "929e56", "3c461c"), upper="feuilles", moss=True, moss_k=2.2, metal=False),
     "arcanique": dict(
         wood=("7a4c28", "a06a3a", "40240c"), dwood=("54341a", "74502a", "2a180a"),
         paint=("56287e", "7840aa", "321450", "1a0a2c"), trim="gold",
@@ -132,7 +132,7 @@ _THEMES = {
         roll=("6a2e9a", "8c4cc4", "3c1660"),
         banner=("5a2888", "7438a8", "331454"), emb=("f0a090", "ffd0b8", "a85a50"), emblem="roue",
         glow=("f8e0ff", "d088ff", "8a3ad8"), win=("fff2c0", "ffc868", "c87a2a"),
-        moss=False, metal=False),
+        rug=("34184e", "52287a", "1a0a2a"), upper="etoiles", moss=False, metal=False),
     "ingenieur": dict(
         wood=("80542c", "a6743e", "44280e"), dwood=("5a3a1e", "7c542c", "2c1c0a"),
         paint=("5e4632", "7c5e42", "3a2a1c", "1e160e"), trim="brass",
@@ -141,7 +141,7 @@ _THEMES = {
         roll=("b06a3a", "dc9864", "6a3418"),
         banner=("7a3620", "9a4a2c", "4a1e10"), emb=("e8aa3c", "fcd878", "8a5c18"), emblem="engrenage",
         glow=("fff0b8", "ffb848", "e0702a"), win=("fff0b8", "ffb848", "c8702a"),
-        moss=False, metal=True),
+        rug=("4a3a2c", "6a5440", "261c14"), upper="toles", moss=False, metal=True),
 }
 TH = {}
 THEME = None
@@ -1301,6 +1301,331 @@ def p_glow_rune(p):
             p.put(i, j, c)
 
 
+# ---------------------------------------------------------------- interieur (1.43.0, equipe M1)
+LAMBRIS_RAIL = 31           # ligne de la cimaise peinte (rangee de la tuile au niveau y = 2.0 des parois)
+
+
+def _upper(p, i, j):
+    """Couleur de la tenture du haut des parois (theme : damas, rayures, feuilles, etoiles, toles) au texel (i, j)."""
+    b, l, d, dd = TH["paint"]
+    tr = TH["tr"]
+    st = TH.get("upper", "damas")
+    u, v = i % 16, j % 16
+    if st == "damas":
+        c = mix(d, b, 0.55 + 0.15 * math.sin(i * 0.8))
+        dx, dy = abs(u - 8), abs(v - 8)
+        if dx + dy in (6, 7):
+            c = mix(c, tr[0], 0.55)
+        elif dx + dy <= 2:
+            c = tr[1] if dx + dy == 0 else mix(tr[0], c, 0.3)
+        elif (u, v) in ((0, 0), (8, 0), (0, 8)):
+            c = mix(c, tr[1], 0.5)
+    elif st == "rayures":
+        cb, cl_, cd = TH["cloth"]
+        k = i % 12
+        c = mix(cb, cl_, 0.25) if k < 5 else (cd if k < 10 else mix(cd, V["shadow"], 0.4))
+        if k == 5:
+            c = mix(tr[0], cd, 0.35)
+        c = shade(c, 1.0 + 0.04 * math.sin(j * 0.5))
+    elif st == "feuilles":
+        cb, cl_, cd = TH["cloth"]
+        c = mix(cb, cd, 0.35) if (i + j) % 2 else mix(cb, cl_, 0.12)
+        if (u - 4) ** 2 + (v - 5) ** 2 <= 3 or (u - 12) ** 2 + (v - 13) ** 2 <= 3:
+            c = mix(cl_, rgb("c8dc7a"), 0.4)
+        elif (u, v) in ((5, 7), (13, 15), (6, 8)):
+            c = mix(cd, V["shadow"], 0.3)
+    elif st == "etoiles":
+        c = mix(dd, d, 0.5 + 0.2 * math.sin(i * 0.37 + j * 0.21))
+        h = (i * 7 + j * 13) % 29
+        if (u, v) in ((3, 4), (11, 12)):
+            c = tr[1]
+        elif (u, v) in ((2, 4), (4, 4), (3, 3), (3, 5), (10, 12), (12, 12), (11, 11), (11, 13)):
+            c = mix(tr[0], c, 0.35)
+        elif h == 0:
+            c = mix(c, rgb("e8c8ff"), 0.6)
+    else:                                                    # toles rivetees
+        c = mix(V["iron"], TH["dwood"][0], 0.35)
+        c = shade(c, 1.0 + 0.06 * math.sin(i * 0.3 + j * 0.2))
+        if u == 0 or v == 0:
+            c = V["iron_d"]
+        elif u == 1 or v == 1:
+            c = mix(V["iron_l"], c, 0.5)
+        if u in (3, 13) and v in (3, 13):
+            c = TH["tr"][1]
+        elif u in (3, 13) and v in (4, 14):
+            c = TH["tr"][2]
+    return c
+
+
+def p_lambris(p):
+    """Doublage interieur des parois (tuile plaquee au monde : la rangee LAMBRIS_RAIL tombe a y = 2.0 sur toutes les
+    parois, de 1.07 a 2.76) : tenture du theme en haut, cimaise moulure, lambris a panneaux saillants en bas et
+    plinthe sombre."""
+    w, h = p.w, p.h
+    wb, wl, wd = TH["dwood"]
+    lb, ll, ld = TH["wood"]
+    tr = TH["tr"]
+    R = LAMBRIS_RAIL
+    for j in range(h):
+        for i in range(w):
+            jj = j % 64
+            if R - 1 <= jj <= R + 1:                         # cimaise
+                c = (wl if jj == R - 1 else (wb if jj == R else wd))
+                if jj == R and i % 8 == 0:
+                    c = tr[0]
+            elif R + 2 <= jj <= R + 13 or jj < 4:          # lambris a panneaux (pas de 16)
+                u = i % 16
+                v = (jj - (R + 2)) % 64
+                if u in (0, 1) or v in (0, 11):
+                    c = wd if u == 0 or v == 11 else wb
+                elif u == 2 or v == 1:
+                    c = mix(wl, lb, 0.3)
+                elif u == 15 or v == 10:
+                    c = shade(wb, 0.85)
+                else:
+                    c = mix(lb, ll, 0.18 + 0.12 * math.sin(i * 0.9 + jj * 0.2))
+                    if u in (3, 14) or v in (2, 9):
+                        c = mix(c, ld, 0.35)
+            elif R + 14 <= jj <= R + 16:                     # plinthe
+                c = wd if jj != R + 14 else wb
+            else:
+                c = _upper(p, i, jj)
+                if jj == R - 2:
+                    c = mix(c, V["shadow"], 0.35)
+            p.put(i, j, p.jit(c, 3))
+
+
+def p_carpet(p):
+    """Tapis de l'allee (image etiree sur le dessus, u = travers, v = long) : bordure double, champ a losanges, medaillon
+    central, franges aux deux bouts."""
+    w, h = p.w, p.h
+    b, l, d = TH["rug"]
+    tr = TH["tr"]
+    acc = tr[0] if THEME in ("royale", "arcanique") else mix(TH["cloth"][1], tr[0], 0.3)
+    for j in range(h):
+        for i in range(w):
+            if j < 2 or j >= h - 2:                            # franges
+                c = rgb("e8dcc0") if i % 2 == 0 else rgb("b8a888")
+                p.put(i, j, p.jit(c, 3))
+                continue
+            e = min(i, j - 2, w - 1 - i, h - 3 - j)
+            if e == 0:
+                c = d
+            elif e in (1, 2):
+                c = acc if (i + j) % 4 else mix(acc, d, 0.4)
+            elif e == 3:
+                c = d
+            else:
+                x, y = i - (w - 1) / 2, j - (h - 1) / 2
+                r = abs(x) / 4.5 + abs(y) / 9.0
+                if r < 0.55:
+                    c = mix(acc, l, 0.3) if r > 0.35 else (l if r > 0.18 else acc)
+                elif r < 0.68:
+                    c = d
+                else:
+                    k = (abs(int(x)) + abs(j - h // 2)) % 6
+                    c = b if k > 1 else (mix(b, l, 0.5) if k == 1 else mix(b, d, 0.5))
+            p.put(i, j, p.jit(c, 4))
+
+
+def p_bench_front(p):
+    """Devant des banquettes-coffres (image etiree, 2 blocs de long) : trois panneaux encadres, poignees du theme."""
+    w, h = p.w, p.h
+    wb, wl, wd = TH["dwood"]
+    lb, ll, ld = TH["wood"]
+    tr = TH["tr"]
+    n = 3
+    for j in range(h):
+        for i in range(w):
+            u = i % (w // n)
+            pw = w // n
+            if j in (0, h - 1) or u in (0, pw - 1):
+                c = wd
+            elif j == 1 or u == 1:
+                c = wl
+            elif j == h - 2 or u == pw - 2:
+                c = wb
+            else:
+                c = mix(lb, ll, 0.2 + 0.1 * math.sin(i * 1.3))
+            p.put(i, j, p.jit(c, 3))
+    for k in range(n):
+        ci = k * (w // n) + (w // n) // 2
+        for di in (-1, 0, 1):
+            p.put(ci + di, h // 2 - 1, tr[1] if di == 0 else tr[0])
+        p.put(ci, h // 2, tr[2])
+
+
+def p_herbs(p):
+    """Bouquet d'herbes sechees pendu tete en bas (decoupe) : ficelle, lien, tiges brun-vert, fleurs seches."""
+    w, h = p.w, p.h
+    p.clear_all(rgb("3a3220"))
+    g = random.Random(5101 + sum(map(ord, THEME)) % 7)
+    stem = (rgb("6a6a32"), rgb("8a8a44"), rgb("4a4a22"))
+    flo = (rgb("9a78c0"), rgb("c8a060"), rgb("b05a4a"), rgb("d8c88a"))
+    for j in range(0, 4):
+        p.put(w // 2, j, rgb("c8b890"))
+    for j in range(4, 6):
+        for i in range(w // 2 - 1, w // 2 + 2):
+            p.put(i, j, rgb("8a5a32"))
+    for k in range(9):
+        x0 = w / 2 + g.uniform(-0.8, 0.8)
+        x1 = g.uniform(0.5, w - 1.5)
+        L = g.randint(int(h * 0.65), h - 1)
+        col = g.choice(stem)
+        for j in range(6, L):
+            t = (j - 6) / max(1, L - 6)
+            p.put(int(round(x0 + (x1 - x0) * t)), j, p.jit(col, 8))
+        fc = g.choice(flo)
+        for dj in range(3):
+            p.put(int(round(x1)), L - dj, p.jit(fc, 12))
+            if g.random() < 0.5:
+                p.put(int(round(x1)) + g.choice((-1, 1)), L - dj, p.jit(fc, 12))
+
+
+def p_plan(p):
+    """Plan d'ingenieur : papier bleu, trait blanc (engrenage, cotes, cartouche)."""
+    w, h = p.w, p.h
+    bg, ln = rgb("2a4a7a"), rgb("d8e4f0")
+    for j in range(h):
+        for i in range(w):
+            c = bg if (i + j) % 5 else shade(bg, 1.08)
+            if i in (0, w - 1) or j in (0, h - 1):
+                c = rgb("e8e0c8")
+            p.put(i, j, p.jit(c, 3))
+    cx, cy, r = w * 0.36, h * 0.48, min(w, h) * 0.3
+    for a in range(0, 360, 12):
+        rr = r + (1.0 if (a // 30) % 2 else 0)
+        p.put(int(cx + rr * math.cos(math.radians(a))), int(cy + rr * math.sin(math.radians(a))), ln)
+    p.put(int(cx), int(cy), ln)
+    for i in range(int(w * 0.62), w - 2):
+        p.put(i, 2, ln)
+        p.put(i, h - 3, ln)
+    for j in range(2, h - 2):
+        p.put(int(w * 0.62), j, ln)
+    for i in range(int(w * 0.68), w - 3, 2):
+        p.put(i, h // 2, mix(ln, bg, 0.3))
+
+
+def p_carte(p):
+    """Carte sur parchemin : cotes, rivieres, routes en pointilles, croix rouge."""
+    w, h = p.w, p.h
+    g = random.Random(5203)
+    pa, pd = rgb("dcc898"), rgb("a88c5c")
+    for j in range(h):
+        for i in range(w):
+            e = min(i, j, w - 1 - i, h - 1 - j)
+            c = mix(pa, pd, 0.55) if e == 0 else pa
+            land = math.sin(i * 0.5) + math.cos(j * 0.6 + i * 0.2) > 0.3
+            if land and e > 0:
+                c = mix(c, rgb("8aa05a"), 0.3)
+            p.put(i, j, p.jit(c, 5))
+    for i in range(1, w - 1):
+        j = int(h / 2 + 2 * math.sin(i * 0.7))
+        p.put(i, j, rgb("4a6ab0"))
+    for i in range(2, w - 2, 2):
+        p.put(i, int(h * 0.3), rgb("6a4020"))
+    p.put(int(w * 0.7), int(h * 0.65), rgb("c02020"))
+    p.put(int(w * 0.7) + 1, int(h * 0.65) + 1, rgb("c02020"))
+    p.put(int(w * 0.7) + 1, int(h * 0.65) - 1, rgb("c02020"))
+    p.put(int(w * 0.7) - 1, int(h * 0.65) + 1, rgb("c02020"))
+    p.put(int(w * 0.7) - 1, int(h * 0.65) - 1, rgb("c02020"))
+    _ = g
+
+
+def p_books(p):
+    """Dos de livres alignes (grimoires) : couleurs variees, nervures dorees, hauteurs inegales (fond sombre)."""
+    w, h = p.w, p.h
+    g = random.Random(5307 + sum(map(ord, THEME)) % 5)
+    cols = (rgb("6a1a1a"), rgb("1e3a6a"), rgb("2a5a2a"), rgb("5a2a6a"), rgb("6a4a1a"), rgb("2a2a2a"))
+    for j in range(h):
+        for i in range(w):
+            p.put(i, j, rgb("1a120c"))
+    i = 0
+    while i < w:
+        bw = g.randint(1, 3)
+        top = g.randint(0, max(0, h // 4))
+        c = g.choice(cols)
+        for di in range(bw):
+            for j in range(top, h):
+                cc = mix(c, rgb("ffffff"), 0.12) if di == 0 else c
+                if j in (top + 1, h - 3):
+                    cc = TH["tr"][0]
+                p.put(i + di, j, p.jit(cc, 4))
+        i += bw
+
+
+def p_page(p):
+    """Pages d'un livre ouvert : papier ivoire, lignes d'ecriture, enluminure."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = rgb("f0e6c8")
+            if i == w // 2:
+                c = rgb("b8a078")
+            elif j % 2 == 1 and 1 <= i < w - 1 and i != w // 2 and j < h - 1:
+                c = rgb("6a5a48") if (i * 3 + j) % 5 else rgb("f0e6c8")
+            p.put(i, j, p.jit(c, 3))
+    p.put(1, 1, TH["tr"][0])
+    p.put(w // 2 + 1, 1, rgb("a02020"))
+
+
+def p_glow_orb(p):
+    """Orbe de divination lumineux : volutes violettes et bleues, coeur clair."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            x, y = (i + 0.5) / w - 0.5, (j + 0.5) / h - 0.5
+            r = math.hypot(x, y) * 2
+            a = math.atan2(y, x)
+            s = 0.5 + 0.5 * math.sin(a * 2 + r * 7)
+            c = mix(rgb("b07aff"), rgb("7ad8ff"), s)
+            c = mix(rgb("fbf0ff"), c, min(1, r * 1.4))
+            p.put(i, j, c)
+
+
+def p_tools(p):
+    """Panneau a outils (ingenieur) : planches, silhouettes d'outils accroches (marteau, cle, scie, compas)."""
+    w, h = p.w, p.h
+    _boards(p, *TH["dwood"], horizontal=True, bh=(4, 4), knots=False)
+    st, sd, wd = V["steel"], V["steel_d"], TH["wood"][1]
+
+    def line(x0, y0, x1, y1, c):
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+        for k in range(n):
+            t = k / max(1, n - 1)
+            p.put(int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), c)
+    line(4, 6, 4, 19, wd)                                 # marteau
+    line(2, 5, 7, 5, sd)
+    line(2, 6, 7, 6, st)
+    line(11, 5, 11, 18, st)                               # cle
+    line(10, 4, 12, 4, sd)
+    line(10, 18, 12, 18, sd)
+    for j in range(6, 18):                                # scie
+        line(16, j, 22, j - 2 if j > 7 else j, st if j % 2 else sd)
+    line(16, 18, 16, 21, wd)
+    line(26, 5, 24, 19, TH["tr"][0])                      # compas
+    line(26, 5, 29, 19, TH["tr"][0])
+    p.put(26, 4, TH["tr"][1])
+
+
+
+def p_glow_pane(p):
+    """Vitre vue de l'interieur (glow, jour) : verre clair un peu teinte par le theme, plombs en losanges, reflet."""
+    w, h = p.w, p.h
+    gc = TH["win"][0]
+    top, bot = mix(rgb("d8ecf2"), gc, 0.15), mix(rgb("eee2bc"), gc, 0.3)
+    lead, lead_l = rgb("4a4640"), rgb("7a746a")
+    for j in range(h):
+        for i in range(w):
+            c = mix(top, bot, j / max(1, h - 1))
+            if (i + j) % 6 == 0 or (i - j) % 6 == 0:
+                c = lead if (i + j) % 12 in (0, 6) and (i - j) % 6 == 0 else lead_l
+            elif i in (0, w - 1) or j in (0, h - 1):
+                c = lead
+            elif (i + 2 * j) % 17 == 3 and j < h // 2:
+                c = mix(c, rgb("ffffff"), 0.5)
+            p.put(i, j, p.jit(c, 2))
+
 MATERIALS = {
     # tuiles (largeur >= 64 : plaquees au monde a 16 px par bloc)
     "planks": (64, 64, p_planks), "planks_v": (64, 64, p_planks_v), "dplanks": (64, 64, p_dplanks),
@@ -1328,19 +1653,24 @@ MATERIALS = {
     "cut_hem": (80, 10, p_hem), "hem_metal": (40, 6, p_hem_metal), "cut_valance": (64, 14, p_valance),
     "cut_curtain": (14, 44, p_curtain), "cut_banner": (32, 56, p_banner), "cut_shield": (14, 18, p_shield),
     "cut_vine": (12, 48, p_vine), "cut_leaves": (16, 16, p_leaves), "cut_flowers": (16, 12, p_flowers),
+    # interieur (1.43.0) : ajoutes a la fin (les regions et graines des materiaux precedents ne bougent pas)
+    "lambris": (64, 64, p_lambris), "carpet": (20, 64, p_carpet), "bench_front": (40, 8, p_bench_front),
+    "cut_herbs": (10, 20, p_herbs), "plan": (16, 12, p_plan), "carte": (16, 12, p_carte), "books": (16, 8, p_books),
+    "page": (8, 6, p_page), "glow_orb": (8, 8, p_glow_orb), "tools": (32, 24, p_tools),
+    "glow_pane": (12, 16, p_glow_pane),
 }
-CUT = {n for n in MATERIALS if n.startswith("cut_")}
+CUT ={n for n in MATERIALS if n.startswith("cut_")}
 
 
 PUNCH = {"canvas": (1.35, 1.0), "canvas_in": (1.2, 1.0), "canvas2": (1.3, 1.1), "trim": (1.4, 1.12),
          "gold": (1.4, 1.12), "brass": (1.4, 1.12), "metal": (1.3, 1.0), "iron": (1.3, 1.0)}
 
 
-WOOD_H = ("planks", "dplanks", "beam_h", "dbeam_h", "chest", "chest_paint", "paint_h", "end")
+WOOD_H = ("planks", "dplanks", "beam_h", "dbeam_h", "chest", "chest_paint", "paint_h", "end", "bench_front")
 WOOD_V = ("planks_v", "beam_v", "dbeam_v", "paint_v", "door")
 METALS = ("trim", "gold", "brass", "iron", "copper", "steel", "metal", "metal_in", "hem_metal", "medallion")
 WEAVE = ("canvas", "canvas_in", "canvas2", "canvas2_in", "cloth", "cushion", "roll", "roll_end", "cut_curtain",
-         "cut_valance", "cut_hem", "cut_banner", "leather", "strap", "rope_h", "panel_up", "panel_low")
+         "cut_valance", "cut_hem", "cut_banner", "leather", "strap", "rope_h", "panel_up", "panel_low", "carpet")
 
 
 def refine(name, nat, seed):
@@ -2380,6 +2710,7 @@ ATT_COL = {
     "pomme_de_terre": ((200, 160, 90), False), "oignon": ((200, 120, 80), False), "tomate": ((210, 50, 40), False),
     "betterave": ((150, 30, 60), False), "paille": ((220, 190, 90), False), "livre_r": ((150, 40, 40), False),
     "livre_b": ((50, 70, 140), False), "inconnu": ((255, 0, 255), False),
+    "pierre": ((130, 128, 124), False), "racine": ((120, 84, 52), False),
 }
 
 
@@ -2432,6 +2763,18 @@ def att_boxes(item, state=None):
         hgt = 7 if n == "amethyst_cluster" else 5
         return [((3, 0, 7), (13, hgt, 9), "violet"), ((7, 0, 3), (9, hgt, 13), "violet"),
                 ((6.5, hgt, 7.4), (9.5, hgt + 1.5, 8.6), "violet_c")]
+    if n in ("potted_azalea_bush", "potted_flowering_azalea_bush"):
+        return [((5, 0, 5), (11, 6, 11), "terre_cuite"), ((3, 6, 3), (13, 15, 13), "feuille"),
+                ((5, 15, 5), (11, 16, 11), "rose" if "flowering" in n else "feuille")]
+    if n == "hanging_roots":
+        return [((2, 0, 7.6), (14, 16, 8.4), "racine"), ((7.6, 0, 2), (8.4, 16, 14), "racine")]
+    if n == "grindstone":
+        return [((4, 4, 2), (12, 16, 14), "pierre"), ((0, 0, 6), (4, 12, 10), "bois"), ((12, 0, 6), (16, 12, 10), "bois")]
+    if n == "anvil":
+        return [((2, 0, 2), (14, 4, 14), "fer"), ((4, 4, 3), (12, 5, 13), "fer"), ((6, 5, 4), (10, 10, 12), "fer"),
+                ((3, 10, 0), (13, 16, 16), "fer")]
+    if n in ("cutting_board", "oak_pressure_plate", "spruce_pressure_plate"):
+        return [((1, 0, 1), (15, 1, 15), "bois")]
     if n.startswith("potted_"):
         col = {"allium": "mauve", "pink_tulip": "rose", "blue_orchid": "bleu", "red_tulip": "rouge",
                "azure_bluet": "bleu", "oxeye_daisy": "jaune", "dandelion": "jaune", "fern": "feuille"}.get(n[7:], "rose")

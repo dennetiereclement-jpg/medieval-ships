@@ -394,7 +394,7 @@ def descriptor(m, model, profile, particles, anchors=None):
     sa.update(anchors or {})
     sa = {k: sc(v) for k, v in sa.items()}
     sa.update({"horse": [0.0, 1.6, B.HORSE[2]], "hooves": [0.0, 0.1, B.HORSE[2]]})
-    return {
+    out = {
         "seats": [{"pos": r3(sc(s["pos"])), "yaw": s["yaw"]} for s in seats],
         "hitch": r3(sc(m.info["hitch"])),
         "shaft_length": round(m.info["shaft_length"] * S, 3),
@@ -413,6 +413,11 @@ def descriptor(m, model, profile, particles, anchors=None):
         "sound_profile": profile,
         "theme": m.tid,
     }
+    if m.info.get("doors"):
+        # 1.43.0 : battants animes (os porte*, rotation Blockbench en degres une fois ouverts)
+        out["doors"] = [{"bone": d["bone"], "axis": d["axis"], "angle": round(float(d["angle"]), 1)}
+                        for d in m.info["doors"]]
+    return out
 
 
 def finish(m, profile, particles=(), anchors=None, write=True, title=None):

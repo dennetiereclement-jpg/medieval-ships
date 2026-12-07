@@ -89,7 +89,7 @@
  ],
  "dimensions": [
   9.325,
-  4.291,
+  4.235,
   5.937
  ],
  "camera_focus": [
@@ -125,7 +125,7 @@
   ],
   "lanterns": [
    0.0,
-   2.816,
+   2.829,
    3.0
   ],
   "luggage": [
@@ -157,28 +157,38 @@
  "lights": [
   [
    0.0,
-   3.478,
+   3.34,
    -1.062
   ],
   [
-   1.75,
-   2.817,
+   1.694,
+   2.829,
    3.0
   ],
   [
-   -1.75,
-   2.817,
+   -1.694,
+   2.829,
    3.0
   ],
   [
-   1.238,
-   2.767,
+   1.25,
+   2.679,
    -2.962
   ],
   [
-   -1.238,
-   2.767,
+   -1.25,
+   2.679,
    -2.962
+  ],
+  [
+   0.0,
+   2.062,
+   -1.062
+  ],
+  [
+   -0.887,
+   2.312,
+   1.494
   ],
   [
    1.562,
@@ -199,7 +209,7 @@
    "block": true,
    "pos": [
     0.0,
-    55.64,
+    53.436,
     17.0
    ],
    "rot": [
@@ -207,7 +217,7 @@
     0.0,
     0.0
    ],
-   "scale": 0.2844,
+   "scale": 0.2559,
    "light": "violette",
    "hang": false
   },
@@ -217,8 +227,8 @@
    "fallback": null,
    "block": true,
    "pos": [
-    -28.0,
-    45.064,
+    -27.1,
+    45.264,
     -48.0
    ],
    "rot": [
@@ -236,8 +246,8 @@
    "fallback": null,
    "block": true,
    "pos": [
-    28.0,
-    45.064,
+    27.1,
+    45.264,
     -48.0
    ],
    "rot": [
@@ -255,8 +265,8 @@
    "fallback": null,
    "block": true,
    "pos": [
-    -19.8,
-    44.264,
+    -20.0,
+    42.864,
     47.4
    ],
    "rot": [
@@ -274,8 +284,8 @@
    "fallback": null,
    "block": true,
    "pos": [
-    19.8,
-    44.264,
+    20.0,
+    42.864,
     47.4
    ],
    "rot": [
@@ -285,6 +295,101 @@
    ],
    "scale": 0.455,
    "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    0.0,
+    33.0,
+    17.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.75,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:air",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    14.2,
+    37.0,
+    -23.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.875,
+   "light": "violette",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:amethyst_cluster",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    14.0,
+    50.1,
+    37.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.425,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:amethyst_cluster",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -14.0,
+    50.1,
+    37.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.375,
+   "light": "aucune",
+   "hang": false
+  },
+  {
+   "bone": "caisse",
+   "item": "minecraft:large_amethyst_bud",
+   "fallback": null,
+   "block": true,
+   "pos": [
+    -6.0,
+    50.1,
+    37.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": 0.325,
+   "light": "aucune",
    "hang": false
   },
   {
@@ -442,5 +547,12 @@
   }
  ],
  "sound_profile": "caravane_magique",
- "theme": "arcanique"
+ "theme": "arcanique",
+ "doors": [
+  {
+   "bone": "porte",
+   "axis": "y",
+   "angle": -100.0
+  }
+ ]
 }
