@@ -1,0 +1,400 @@
+[22:09:14] [Server thread/INFO]: Teleported Player509 to 21080.750000, -59.000000, -12.550000
+[22:09:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes 1.44: the team rolled into the player: local x 0.25 -> 1.70, z 7.00 -> 1.52, deepest in its boxes 0.00, shoves 6; the villager at local x -1.59, z 3.13, depth 0.00, server shoves 10
+[22:09:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes 1.44: a team rolling into a player shoves him out of its way, never through him (deepest 0.00, 6 shoves)
+[22:09:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes 1.44: ... aside of its path (local x 1.70)
+[22:09:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes 1.44: and a villager in its way too, unhurt (depth 0.00)
+[22:09:18] [Server thread/INFO]: Villager class_1646['Villager'/54, l='ServerLevel[New World]', x=21078.91, y=-59.00, z=-9.80] died, message: 'Villager was killed'
+[22:09:18] [Server thread/INFO]: Killed Villager
+[22:09:18] [Render thread/INFO]: Villager class_1646['Villager'/54, l='ClientLevel', x=21079.19, y=-59.00, z=-9.87] died, message: 'Villager died'
+[22:09:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes 1.44: the mouse alone (real cursor): orbit 81.00°, free look true, button held false, phase ACTIVE
+[22:09:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes 1.44: driving, the mouse alone turns the camera round the caravan (81.00°, no button)
+[22:09:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes 1.44: ... the player and the caravan not turned (yaw -105.00 -> -105.00)
+[22:09:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes 1.44: at a standstill the camera stays where the mouse left it (81.00 -> 81.00° after 5.5 s)
+[22:09:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes 1.44: rolling without the mouse: 81.00° before the 4.00 s (speed 0.09, rolled untouched 2.28 s), 30.09° after, 0.07° 6 s later
+[22:09:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] caravanes 1.44: rolling, it swings back behind progressively after the delay (81.00 -> 30.09 -> 0.07°)
+[22:09:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes 1.44: the body's sway at the trot drawn with swayScale 1.80
+[22:09:43] [Server thread/INFO]: Player509 stopped riding Royal Caravan
+[22:09:44] [Server thread/INFO]: Player509 is not riding any vehicle
+[22:09:44] [Server thread/INFO]: No items were found on player Player509
+[22:09:44] [Server thread/INFO]: Target has no effects to remove
+[22:09:44] [Server thread/INFO]: No entity was found
+[22:09:44] [Server thread/INFO]: Unmarked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] for force loading
+[22:09:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] caravanes: done
+[22:09:44] [Server thread/INFO]: Player509 lost connection: Disconnected
+[22:09:44] [Server thread/INFO]: Player509 left the game
+[22:09:44] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[22:09:44] [Server thread/INFO]: Stopping server
+[22:09:44] [Server thread/INFO]: Saving players
+[22:09:44] [Server thread/INFO]: Saving worlds
+[22:09:44] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:09:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:09:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:09:45] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[22:09:45] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:09:45] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:09:45] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[22:09:46] [Render thread/INFO]: Loaded 1470 recipes
+[22:09:46] [Render thread/INFO]: Loaded 1584 advancements
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@7189f09b
+[22:09:46] [Render thread/INFO]: Applied 0 biome modifications to 0 of 65 new biomes in 357.4 μs
+[22:09:46] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[22:09:46] [Server thread/INFO]: Generating keypair
+[22:09:46] [Server thread/INFO]: Loading 0 persistent chunks...
+[22:09:46] [Server thread/INFO]: Preparing spawn area: 16%
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:46] [Server thread/INFO]: Loading 49 chunks for player spawn...
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:46] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:46] [Server thread/INFO]: Preparing spawn area: 42%
+[22:09:47] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:47] [Server thread/INFO]: Time elapsed: 622 ms
+[22:09:47] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@340872d6
+[22:09:47] [Server thread/INFO]: Player509[local:E:0fa7aae5] logged in with entity id 56 at (21082.75, -59.0, 18.919499999999996)
+[22:09:47] [Server thread/INFO]: Player509 joined the game
+[22:09:47] [Server thread/INFO]: Changing view distance to 5, from 10
+[22:09:47] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[22:09:47] [Render thread/INFO]: Loaded 22 advancements
+[22:09:47] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@340872d6
+[22:09:47] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@340872d6
+[22:09:47] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@340872d6
+[22:09:47] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@340872d6
+[22:09:47] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[22:09:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo-redemarrage] caravanes 1.43: the trunk is found again after the world's restart (diamondx5 emeraldx7, « Épée de la malle 17 »)
+[22:09:47] [Server thread/INFO]: Player509 lost connection: Disconnected
+[22:09:47] [Server thread/INFO]: Player509 left the game
+[22:09:47] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[22:09:47] [Server thread/INFO]: Stopping server
+[22:09:47] [Server thread/INFO]: Saving players
+[22:09:47] [Server thread/INFO]: Saving worlds
+[22:09:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:09:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:09:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:09:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[22:09:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:09:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:09:47] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[22:09:48] [Render thread/INFO]: Loaded 1470 recipes
+[22:09:48] [Render thread/INFO]: Loaded 1584 advancements
+[22:09:48] [Thread-16/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[22:09:49] [Thread-16/INFO]: Loaded 1470 recipes
+[22:09:49] [Thread-16/INFO]: Loaded 1584 advancements
+[22:09:49] [Thread-16/INFO]: Applied 0 biome modifications to 0 of 65 new biomes in 335.4 μs
+[22:09:49] [Server thread/INFO]: Starting minecraft server version 1.21.11
+[22:09:49] [Server thread/INFO]: Loading properties
+[22:09:49] [Server thread/INFO]: Default game type: SURVIVAL
+[22:09:49] [Server thread/INFO]: Generating keypair
+[22:09:49] [Server thread/INFO]: Starting Minecraft server on *:25565
+[22:09:49] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:09:49] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[22:09:49] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:09:49] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:09:49] [Server thread/INFO]: Preparing level "world"
+[22:09:49] [Server thread/INFO]: Selecting global world spawn...
+[22:09:49] [Server thread/INFO]: Loading 0 persistent chunks...
+[22:09:49] [Server thread/INFO]: Preparing spawn area: 100%
+[22:09:49] [Server thread/INFO]: Time elapsed: 112 ms
+[22:09:49] [Server thread/INFO]: Done (0.117s)! For help, type "help"
+[22:09:49] [Render thread/ERROR]: ########## GL ERROR ##########
+[22:09:49] [Render thread/ERROR]: @ Render
+[22:09:49] [Render thread/ERROR]: 65547: X11: Standard cursor shape unavailable
+[22:09:49] [Render thread/INFO]: Connecting to localhost, 25565
+[22:09:49] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:49] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:49] [Download-3/ERROR]: Failed to retrieve profile key pair
+com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 401
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:103)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.post(MinecraftClient.java:64)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilUserApiService.getKeyPair(YggdrasilUserApiService.java:61)
+	at knot//net.minecraft.class_7434.method_43605(class_7434.java:128)
+	at knot//net.minecraft.class_7434.method_44291(class_7434.java:77)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[22:09:49] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:49] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_412@5ea9ea62
+[22:09:50] [Server thread/INFO]: Player509[/127.0.0.1:43176] logged in with entity id 58 at (4.5, -60.0, 4.5)
+[22:09:50] [Server thread/INFO]: Player509 joined the game
+[22:09:50] [Render thread/INFO]: Loaded 2 advancements
+[22:09:50] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3afebf97
+[22:09:50] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3afebf97
+[22:09:50] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3afebf97
+[22:09:51] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@3afebf97
+[22:09:51] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[22:09:51] [Server thread/INFO]: Incorrect argument for command
+[22:09:51] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[22:09:51] [Server thread/INFO]: Incorrect argument for command
+[22:09:51] [Server thread/INFO]: gamerule doWeatherCycle false<--[HERE]
+[22:09:51] [Server thread/INFO]: Incorrect argument for command
+[22:09:51] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
+[22:09:51] [Server thread/INFO]: Set the time to 6000
+[22:09:51] [Server thread/INFO]: Set the weather to clear
+[22:09:51] [Server thread/INFO]: Player509 is not riding any vehicle
+[22:09:51] [Server thread/INFO]: Set Player509's game mode to Creative Mode
+[22:09:51] [Server thread/INFO]: Set the time to 6000
+[22:09:51] [Server thread/INFO]: Target has no effects to remove
+[22:09:51] [Server thread/INFO]: No items were found on player Player509
+[22:09:51] [Server thread/INFO]: Marked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] to be force loaded
+[22:09:51] [Server thread/INFO]: Teleported Player509 to 21000.000000, -49.000000, -24.000000
+[22:09:51] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[22:09:52] [Server thread/INFO]: Successfully filled 11716 block(s)
+[22:09:52] [Server thread/INFO]: No blocks were filled
+[22:09:52] [Server thread/INFO]: Successfully filled 11716 block(s)
+[22:09:52] [Server thread/INFO]: No blocks were filled
+[22:09:52] [Server thread/INFO]: Successfully filled 11716 block(s)
+[22:09:52] [Server thread/INFO]: No blocks were filled
+[22:09:52] [Server thread/INFO]: Successfully filled 11716 block(s)
+[22:09:52] [Server thread/INFO]: No blocks were filled
+[22:09:52] [Server thread/INFO]: Successfully filled 2020 block(s)
+[22:09:52] [Server thread/INFO]: No blocks were filled
+[22:09:52] [Server thread/INFO]: No entity was found
+[22:09:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: client models: Caravans: 10 of 10 models, 10 armours, 10 with a swinging door, horse: secours (medievalships:models/entity/caravane_cheval.bbmodel) | Caravans: external horse autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json absent (horse mod not installed): the mod's own horse is drawn
+[22:09:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a body model (or its provisional one) for each of the 10 (10, 0 provisional)
+[22:09:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a horse is ready to draw (secours (medievalships:models/entity/caravane_cheval.bbmodel))
+[22:09:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client's effects are hooked (client entrypoint ran)
+[22:09:52] [Server thread/INFO]: Teleported Player509 to 21000.000000, -59.000000, -24.000000
+[22:09:53] [Server thread/INFO]: 10 caravane(s) de test invoquée(s). « /caravane renvoyer » les renvoie toutes.
+[22:09:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane test succeeds (1 )
+[22:09:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: 10 caravans of 10 types exist (10, 10 types)
+[22:09:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: every one stands on the ground (worst 0.00)
+[22:09:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: they belong to the player and are never saved
+[22:09:54] [Server thread/INFO]: 10 caravane(s) :
+[22:09:54] [Server thread/INFO]: - Caravane royale de Player509 : minecraft:overworld 21020 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane du guerrier de Player509 : minecraft:overworld 21016 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane du druide de Player509 : minecraft:overworld 21011 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane arcanique de Player509 : minecraft:overworld 21007 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane de l'ingénieur de Player509 : minecraft:overworld 21002 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane industrielle de Player509 : minecraft:overworld 20998 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane des ruines de Player509 : minecraft:overworld 20993 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane du corsaire de Player509 : minecraft:overworld 20989 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane de l'archimage de Player509 : minecraft:overworld 20984 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Server thread/INFO]: - Caravane du chasseur de dragons de Player509 : minecraft:overworld 20980 -59 -20, 0 passager(s), 0.00 bloc/tick
+[22:09:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane liste counts them (10)
+[22:09:54] [Server thread/INFO]: Teleported Player509 to 21000.000000, -50.000000, -34.000000
+[22:09:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client has the 10 (10)
+[22:09:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the renderer draws them (10 drawn)
+[22:09:56] [Server thread/INFO]: Teleported Player509 to 21000.000000, -59.000000, -24.000000
+[22:09:56] [Server thread/INFO]: Caravane de Player509 renvoyée.
+[22:09:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane renvoyer removes the 10 (server 0, client 0)
+[22:09:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: nothing dropped (0 items)
+[22:09:57] [Server thread/INFO]: Set Player509's game mode to Survival Mode
+[22:09:57] [Server thread/INFO]: Applied effect Resistance to Player509
+[22:09:57] [Server thread/INFO]: Applied effect Saturation to Player509
+[22:09:57] [Server thread/INFO]: Replaced a slot on Player509 with [Royal Caravan]
+[22:09:57] [Server thread/INFO]: Objet d'invocation « Caravane royale » donné à Player509.
+[22:09:57] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[22:09:57] [Server thread/INFO]: Teleported Player509 to 21000.000000, -59.000000, -24.000000
+[22:10:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane donner gives the summoning item (1 )
+[22:10:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a right click with the item summons the royal caravan in front (true, distance 4.43)
+[22:10:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the summoning item is not spent
+[22:10:00] [Server thread/INFO]: Teleported Player509 to 21003.550000, -59.000000, -19.525000
+[22:10:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a right click on the caravan seats its owner on the driver's bench (seat 0)
+[22:10:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client sees him driving (true, true)
+[22:10:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a passenger takes a seat inside (true, seat 1)
+[22:10:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the passenger sits where the descriptor puts the seat (off by 0.00)
+[22:10:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Shift steps the driver down, standing free beside it (true)
+[22:10:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the passenger stays aboard (seat 1)
+[22:10:02] [Server thread/INFO]: Teleported Player509 to 21003.550000, -59.000000, -19.525000
+[22:10:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: clicked again, back on the bench (seat 0)
+[22:10:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: at a standstill when boarded (step 0)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a tap on Forward goes up to the slow step (step 1, UP)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client sees the change of step (step 1, changes seen 0 -> 1)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a second tap goes up to the medium step (step 2)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: sounds heard: @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot @sabot medievalships:vehicle.driver.whoa @sabot @sabot @sabot medievalships:vehicle.driver.whoa @sabot medievalships:vehicle.caravan.horse_snort @sabot @sabot medievalships:vehicle.caravan.horse_snort medievalships:vehicle.driver.click medievalships:vehicle.driver.rein_snap medievalships:vehicle.driver.rein_snap medievalships:vehicle.caravan.horse_neigh medievalships:vehicle.driver.click (missing events 0)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the driver's words in a bubble over his head (medievalships.caravane.cocher.vers2.3)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the horse reacts to the change of step (SpeedUp)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the driver's click and reins heard at each change (36 changes heard)
+[22:10:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the step's horseshoes on the driver's HUD (2)
+[22:10:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: forward at the driver's taps (11.66 blocks ahead, 0.00 aside)
+[22:10:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: it stays on the flat ground (y -59.00)
+[22:10:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: keeps the medium step without the key held (0.17 b/t)
+[22:10:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: driver and passenger aboard under way
+[22:10:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: each hoof's landing plays its step (29 steps)
+[22:10:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the client follows the server's caravan (0.68 blocks apart)
+[22:10:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the left key turns it left (-59.11 degrees)
+[22:10:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the hitch's angle stays within 35 degrees (33.41)
+[22:10:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a tap on Back goes down a step (step 1, DOWN)
+[22:10:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a second tap stops it (step 0, 0.00 b/t)
+[22:10:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Back held at a standstill backs it up (step -1, -0.05 b/t)
+[22:10:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Back released, it stops backing up (step 0)
+[22:10:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: mode "maintenir": Forward held drives, Back held brakes (0.18 b/t at step 2, then 0.00)
+[22:10:20] [Server thread/INFO]: Caravane de Player509 renvoyée.
+[22:10:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /caravane renvoyer for oneself (1 )
+[22:10:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: dismissed, the driver and the passenger stand free beside it (true, true)
+[22:10:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: horse and caravan gone together, nothing dropped (server 0, client 0, items 0)
+[22:10:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: CaravanApi.DISMISSED heard it ([renvoi])
+[22:10:21] [Server thread/INFO]: Villager class_1646['Villager'/82, l='ServerLevel[New World]', x=21008.76, y=-59.00, z=-2.11] died, message: 'Villager was killed'
+[22:10:21] [Server thread/INFO]: Killed Villager
+[22:10:21] [Server thread/INFO]: Successfully filled 549 block(s)
+[22:10:21] [Server thread/INFO]: Successfully filled 522 block(s)
+[22:10:21] [Server thread/INFO]: Successfully filled 495 block(s)
+[22:10:21] [Server thread/INFO]: Successfully filled 468 block(s)
+[22:10:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: CaravanApi.summon at a place and CaravanApi.board (true, true)
+[22:10:21] [Render thread/INFO]: Villager class_1646['Villager'/82, l='ClientLevel', x=21008.76, y=-59.00, z=-2.11] died, message: 'Villager died'
+[22:10:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: straight to the gallop: reaction REAR, the horse played Rear (reactions seen before: 46)
+[22:10:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: three taps up to the fast step (step 3, REAR)
+[22:10:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: up the hill path onto the top (y -55.00, z 33.24)
+[22:10:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: climbing without a jump (largest rise 0.50 per tick)
+[22:10:33] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2001ms or 40 ticks behind
+[22:10:35] [Server thread/INFO]: Successfully filled 60 block(s)
+[22:10:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: summoned in front of the wall and boarded
+[22:10:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a new summoning dismisses the previous one (true, 1 active, [remplacee])
+[22:10:35] [Render thread/WARN]: Received passengers for unknown entity
+[22:10:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: driven into the wall it stops against it (z -0.06 -> -0.06)
+[22:10:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the horse's head stays out of the wall (front at z 6.04, wall at 6)
+[22:10:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the wall is intact (no block broken)
+[22:10:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: Shift + right click with the item dismisses it (0 left)
+[22:10:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: invulnerable to blows (true, true)
+[22:10:46] [Server thread/INFO]: Killed Dragon Hunter's Caravan
+[22:10:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: /kill removes it, nothing dropped (0, 0 items, [kill])
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the owner's disconnection dismisses his caravan (true, true, [deconnexion])
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: its passenger is put down, nothing left (true, 0)
+[22:10:47] [Server thread/INFO]: Villager class_1646['Villager'/91, l='ServerLevel[New World]', x=20998.19, y=-59.00, z=29.70] died, message: 'Villager was killed'
+[22:10:47] [Server thread/INFO]: Killed Villager
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: CaravanApi.authorize / revoke keep the owner's list (true, true, true, true)
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: minecraft:chain in this game's registry: false (followed to minecraft:iron_chain: true)
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: every vanilla piece of the documentation exists by its 1.21.11 id (missing [])
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the former id minecraft:chain still finds the chain
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the gametest's attachments are read (5, [])
+[22:10:47] [Server thread/INFO]: Set Player509's game mode to Creative Mode
+[22:10:47] [Server thread/INFO]: Set the time to 18000
+[22:10:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: a royal caravan for the attachments
+[22:10:47] [Server thread/INFO]: Teleported Player509 to 21005.000000, -59.000000, 47.000000
+[22:10:47] [Render thread/INFO]: Villager class_1646['Villager'/91, l='ClientLevel', x=20998.19, y=-59.00, z=29.70] died, message: 'Villager died'
+[22:10:47] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[22:10:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: attachments as this game has them: 2 themselves, 2 by their fallback, 1 not at all (Farmer's Delight absent)
+[22:10:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes: the attachments and their lights' halos are drawn (400 pieces, 200 halos)
+[22:10:49] [Server thread/INFO]: Set the time to 6000
+[22:10:49] [Server thread/INFO]: Set the time to 6000
+[22:10:49] [Server thread/INFO]: Removed 2 item(s) from player Player509
+[22:10:49] [Server thread/INFO]: No entity was found
+[22:10:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the block tags caravan_routes / caravan_lent are loaded (path true, planks true, sand true, grass in one false)
+[22:10:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: a royal caravan summoned and boarded by its owner
+[22:10:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: pilot camera ACTIVE at local z -7.90 y 9.62, 31.00° above the horizon, 9.28 blocks from its focus, the caravan 18% of the screen's width, the road 8 blocks ahead of the horse at screen height 0.19, 0.10 over the roof
+[22:10:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the pilot camera looks from a driver's angle (ACTIVE, 31.00° ≤ 32°)
+[22:10:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the road 8 blocks ahead of the horse shows over the roof (clear by 0.10, screen height 0.19)
+[22:10:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: E aboard opens the trunk (client true « Trunk — Royal Caravan », server true)
+[22:10:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the trunk has caravanes.trunkRows rows (3)
+[22:10:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: closed, nobody has it open (0)
+[22:10:53] [Server thread/INFO]: Teleported Player509 to 21014.050000, -59.000000, -18.450000
+[22:10:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: Shift + right click on the caravan opens its trunk (client true, server true)
+[22:10:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the screen is titled with the caravan's name (« Trunk — Royal Caravan »)
+[22:10:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the rear door is open while the trunk is (server true)
+[22:10:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the client swings the door open (1.00)
+[22:10:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the door's bone turned to its open angle (-100.00 of -100.00 degrees)
+[22:10:55] [Server thread/INFO]: Player509 has made the advancement [Diamonds!]
+[22:10:55] [Server thread/INFO]: Replaced a slot on Player509 with [Diamond]
+[22:10:55] [Render thread/INFO]: [System] [CHAT] Player509 has made the advancement [Diamonds!]
+[22:10:55] [Render thread/INFO]: Loaded 22 advancements
+[22:10:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: five diamonds moved into the trunk through its screen (diamondx5, 0 left in the inventory)
+[22:10:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the screen shows them at once, and what the API put (diamondx5, emeraldx7)
+[22:10:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: closed, the door closes again (open false, door false)
+[22:10:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: a player not allowed aboard cannot open the trunk (class_9857[])
+[22:10:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: listed by the owner he may, not from 13 blocks away, nor once struck off (true, false, false)
+[22:10:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: CaravanApi.openTrunk opens it (true)
+[22:10:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: dismissed, its trunk's screen closes (server true, client aucun)
+[22:10:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the stack held on the cursor goes back into the inventory, nothing dropped (3 apples, 0 items on the ground)
+[22:10:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the trunk is the owner's: the diamonds are in it after dismissing and summoning another caravan (diamondx5)
+[22:10:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: saved and read back with the world's data, components included (diamondx5 emeraldx7, « Épée de la malle » true)
+[22:10:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: opened at the new caravan, the screen shows them (diamondx5)
+[22:10:58] [Server thread/INFO]: Teleported Player509 to 21011.100000, -59.000000, -23.625000
+[22:10:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the owner behind his stopped caravan: its door opens (caravanes.autoDoor)
+[22:10:59] [Server thread/INFO]: Teleported Player509 to 21011.100000, -59.000000, -31.625000
+[22:11:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: he walks away: it closes
+[22:11:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: CaravanApi.board on a seat inside (seat 1)
+[22:11:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the door opens as a passenger takes a seat inside
+[22:11:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: and closes behind him (1.5 s)
+[22:11:02] [Server thread/INFO]: Player509 stopped riding Royal Caravan
+[22:11:03] [Server thread/INFO]: Successfully filled 639 block(s)
+[22:11:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: on dirt_path (true): 0.20 b/t, sign 1
+[22:11:09] [Server thread/INFO]: Successfully filled 639 block(s)
+[22:11:09] [Server thread/INFO]: Successfully filled 639 block(s)
+[22:11:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: on grass_block (true): 0.17 b/t, sign 0
+[22:11:16] [Server thread/INFO]: Successfully filled 639 block(s)
+[22:11:16] [Server thread/INFO]: Successfully filled 639 block(s)
+[22:11:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: on sand (true): 0.12 b/t, sign -1
+[22:11:23] [Server thread/INFO]: Successfully filled 639 block(s)
+[22:11:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: faster on a path than on grass, slower in sand (0.20 > 0.17 > 0.12 b/t)
+[22:11:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: by roadSpeed 1.2 and roughSpeed 0.7 (1.20, 0.70)
+[22:11:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the ground's sign on the driver's HUD (path 1, grass 0, sand -1)
+[22:11:23] [Server thread/INFO]: Removed 3 item(s) from player Player509
+[22:11:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: done
+[22:11:23] [Server thread/INFO]: Player509 is not riding any vehicle
+[22:11:23] [Server thread/INFO]: Set the time to 6000
+[22:11:23] [Server thread/INFO]: No entity was found
+[22:11:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: solid by default, a royal caravan summoned in its lane (true, true)
+[22:11:24] [Server thread/INFO]: Teleported Player509 to 21084.812000, -59.000000, -24.875000
+[22:11:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: walking at the flank for 2 s: stopped at local x 1.61 (the flank at 1.31, the player's half width 0.3), depth 0.00, the server has him at 1.61
+[22:11:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a player walking at the flank stops against it (local x 1.61, flank + half width 1.61)
+[22:11:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the server sees him there too (1.61)
+[22:11:27] [Server thread/INFO]: Set Player509's game mode to Survival Mode
+[22:11:27] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[22:11:27] [Server thread/INFO]: Teleported Player509 to 21080.500000, -54.012000, -24.875000
+[22:11:27] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[22:11:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a player stands on the roof (feet at local y 4.59, roof 4.59, on ground true)
+[22:11:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: on the roof while it rolled 4.95 blocks: local x 0.00 -> 0.00, z -0.38 -> -0.38, feet off the roof by 0.00 at worst
+[22:11:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: standing on the roof he is carried along (4.95 blocks rolled, moved on the roof by 0.00)
+[22:11:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: over 5 s on the roof in survival, not taken for a flying player (still connected)
+[22:11:32] [Server thread/INFO]: Set Player509's game mode to Creative Mode
+[22:11:32] [Server thread/INFO]: Removed every effect from Player509
+[22:11:32] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[22:11:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: Shift steps the driver down beside it, free of its body and horse (true, local 2.25, 2.96, depth 0.00 / 0.00)
+[22:11:33] [Server thread/INFO]: Teleported Player509 to 21080.750000, -59.000000, -12.550000
+[22:11:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: the team rolled into the player: local x 0.25 -> 1.70, z 7.00 -> 1.52, deepest in its boxes 0.00, shoves 6; the villager at local x -1.59, z 3.13, depth 0.00, server shoves 10
+[22:11:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a team rolling into a player shoves him out of its way, never through him (deepest 0.00, 6 shoves)
+[22:11:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: ... aside of its path (local x 1.70)
+[22:11:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: and a villager in its way too, unhurt (depth 0.00)
+[22:11:36] [Server thread/INFO]: Villager class_1646['Villager'/111, l='ServerLevel[New World]', x=21078.91, y=-59.00, z=-9.80] died, message: 'Villager was killed'
+[22:11:36] [Server thread/INFO]: Killed Villager
+[22:11:36] [Render thread/INFO]: Villager class_1646['Villager'/111, l='ClientLevel', x=21079.19, y=-59.00, z=-9.87] died, message: 'Villager died'
+[22:11:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: the mouse alone (real cursor): orbit 81.00°, free look true, button held false, phase ACTIVE
+[22:11:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: driving, the mouse alone turns the camera round the caravan (81.00°, no button)
+[22:11:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: ... the player and the caravan not turned (yaw -105.00 -> -105.00)
+[22:11:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: at a standstill the camera stays where the mouse left it (81.00 -> 81.00° after 5.5 s)
+[22:11:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: rolling without the mouse: 81.00° before the 4.00 s (speed 0.09, rolled untouched 2.28 s), 29.47° after, 0.07° 6 s later
+[22:11:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: rolling, it swings back behind progressively after the delay (81.00 -> 29.47 -> 0.07°)
+[22:11:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: the body's sway at the trot drawn with swayScale 1.80
+[22:12:02] [Server thread/INFO]: Player509 stopped riding Royal Caravan
+[22:12:02] [Server thread/INFO]: Player509 is not riding any vehicle
+[22:12:02] [Server thread/INFO]: No items were found on player Player509
+[22:12:02] [Server thread/INFO]: Target has no effects to remove
+[22:12:02] [Server thread/INFO]: No entity was found
+[22:12:02] [Server thread/INFO]: Unmarked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] for force loading
+[22:12:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: done
+[22:12:03] [Server thread/INFO]: Stopping server
+[22:12:03] [Server thread/INFO]: Saving players
+[22:12:03] [Server thread/INFO]: Player509 lost connection: Disconnected
+[22:12:03] [Server thread/INFO]: Player509 left the game
+[22:12:03] [Server thread/INFO]: Saving worlds
+[22:12:03] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:12:04] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:12:04] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:12:04] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[22:12:04] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:12:04] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:12:04] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[22:12:04] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796681138714.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 6m 31s
+13 actionable tasks: 13 executed
