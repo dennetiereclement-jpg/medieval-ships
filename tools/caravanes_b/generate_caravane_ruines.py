@@ -5,8 +5,8 @@ de PIERRE SCULPTEE (blocs a glyphes en spirale, joints moussus), poteaux et chap
 a filets turquoise, toit de FEUILLES tressees a arceaux de pierre moussus, LIANES fleuries pendant de l'avant-toit
 (tissu_*), grands MASQUES DE PIERRE a coiffe moussue et joyau turquoise sur les flancs, medaillons a visage sur les
 frontons, GRAPPES DE CRISTAUX TURQUOISE sur le toit (os cristal_0..2, particules turquoise), fenetres et interieur
-eclaires de turquoise, banniere vert sombre au soleil-visage turquoise. Bagages arrimes sur le toit : reliquaire
-surmonte d'une amphore de Furnish (repli : pot decore vanilla), tete d'idole, panier moussu, sacs, nattes roulees,
+eclaires de turquoise (1.44 : plus de banniere). Bagages arrimes sur le toit : ballot de
+toile surmonte d'une amphore de Furnish (repli : pot decore vanilla), tete d'idole, panier moussu, sacs, nattes roulees,
 jarre de terre cuite. Lanternes : six LANTERNES D'AME vanilla (pieces rapportees, lumiere ame) aux potences de fer
 forge ; baies lumineuses vanilla pendues sous l'auvent ; lucioles le long des avant-toits.
 
@@ -244,7 +244,7 @@ def _idole(pl, it, o, base):
 cb.ITEMS["idole"] = _idole
 
 LUGGAGE = [
-    dict(kind="malle", x=0.0, z=(-1.9, -1.2), w=0.9, h=0.44, lash=(-1.33,),
+    dict(kind="ballot", x=0.0, z=(-1.9, -1.2), w=0.9, h=0.44, lash=(-1.33,),
          top=[dict(kind="att", item="furnish:amphora", fallback="minecraft:decorated_pot", scale=0.4, zc=-1.68,
                    dx=0.18)]),
     dict(kind="sac", x=0.3, z=(-0.86, -0.5), w=0.36, h=0.32),
@@ -370,7 +370,7 @@ def interieur(m, S, cs, B):
     """Crypte roulante : sarcophage de pierre sculptee a lanterne d'ame et cranes, niche murale a urnes et cranes
     (flanc gauche) ; jarres de terre cuite, amphore, masque de pierre et console a cranes et chandelles (flanc droit) ;
     grande amphore dans l'angle arriere ; toiles d'araignee dans les angles du plafond ; crane et chandelles sur les
-    bahuts avant. La lanterne du plafond est une lanterne d'ame (lantern_att du theme)."""
+    etageres avant. La lanterne du plafond est une lanterne d'ame (lantern_att du theme)."""
     YF = S["YF"]
     atts = B["atts"]
     # --- flanc gauche : sarcophage
@@ -426,12 +426,12 @@ def interieur(m, S, cs, B):
     for side in (1, -1):
         toile(m, cs, "cut_toile_avant_%s" % cb.sn(side), (side * 0.955, 0.99), (side * 0.64, 1.285), 2.99, 0.36)
         atts.append(cb.attachment("caisse", "minecraft:cobweb", (side * 0.8, 2.98, -2.08), 0.34))
-    # --- bahuts avant : crane, chandelles et petite urne
+    # --- dessus des etageres avant : crane, chandelles et petite urne
     atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (0.74, 2.42 + 0.5 * 0.36, 1.16), 0.36,
                               rot=(0.0, 90.0, 0.0)))
     atts.append(cb.attachment("caisse", "minecraft:cyan_candle", (-0.7, 2.42 + 0.25, 1.16), 0.5, "minecraft:candle",
                               state={"candles": "3", "lit": "true"}, light="ame"))
-    urne(m, cs, "bahut_urne", (-0.87, 2.42, 1.16), 0.06, 0.2, "terre_verte")
+    urne(m, cs, "etagere_dessus_urne", (-0.87, 2.42, 1.16), 0.06, 0.2, "terre_verte")
 
 
 def build():
@@ -442,10 +442,10 @@ def build():
         frieze_mat="pierre_glyphes", roof_mat={"all": "canvas_in", "+y": "toit_feuilles", "-y": "canvas_in"},
         rib_mat={"all": "pierre", "+y": "moss"}, valance_mat="cut_liane", luggage=LUGGAGE, lug_lock="trim_s",
         lantern_att=dict(item="minecraft:soul_lantern", fallback="minecraft:lantern", light="ame"),
-        banner_kw=dict(z_center=-0.95, width=0.8, length=1.2), bracket_mat="iron_s", finial_mat="trim_s",
+        bracket_mat="iron_s", finial_mat="trim_s",
         wheel_kw=dict(cap_mat="trim_s"), shaft_rise=0.51,
         # 1.43 : porte arriere et interieur
-        door_deco=porte_deco, interior_fn=interieur, cupboard_front="pierre_glyphes", hinge_mat="iron_s",
+        door_deco=porte_deco, interior_fn=interieur, shelf_back="pierre_glyphes", hinge_mat="iron_s",
         handle_mat="trim_s",
     )
     B = cb.build(m, S, o)

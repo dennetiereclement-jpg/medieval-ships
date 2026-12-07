@@ -831,16 +831,16 @@ thème) : on régénère, on ne retouche jamais les `.bbmodel`, descripteurs ni 
 gonds, du côté gauche (+X, x = 0,32 bloc, `opts["door_hinge"] = -1` pour la droite). L'axe est 4,4 cm en arrière de la
 face extérieure du vantail (pentures coudées), si bien que la porte s'ouvre vers l'extérieur sans toucher les
 chambranles. Le groupe contient le vantail, les pentures et leurs nœuds, la poignée, la platine, la serrure, le loquet
-intérieur et le décor du thème. Les gonds, battées, chambranles et marches restent dans `caisse`. Le descripteur
-déclare la même ouverture pour les cinq caravanes :
+intérieur et le décor du thème. Les gonds, battées et chambranles restent dans `caisse`. Le descripteur déclare la
+même ouverture pour les cinq caravanes :
 
 ```json
 "doors": [{"bone": "porte", "axis": "y", "angle": -100.0}]
 ```
 
 Le vantail ouvert se rabat un peu au-delà de l'équerre contre la paroi arrière. `planches_b.py interieur` vérifie le
-débattement de 0 à −100° par pas de 5° : le vantail ne traverse ni la caisse, ni les lanternes, ni les marches, ni les
-pièces rapportées. Le brasero suspendu des chasseurs de dragons a été déplacé à droite de la porte (x = −0,64) pour
+débattement de 0 à −100° par pas de 5° : le vantail ne traverse ni la caisse, ni les lanternes, ni les pièces
+rapportées. Le brasero suspendu des chasseurs de dragons a été déplacé à droite de la porte (x = −0,64) pour
 rester hors de ce débattement. Décor du vantail par thème :
 
 - industrielle : hublot à bague de laiton ;
@@ -857,8 +857,10 @@ rester hors de ce débattement. Décor du vantail par thème :
 - banquettes rembourrées sous les quatre places (coussins et dossiers) ;
 - lanterne au plafond au-dessus de l'arrière (os `lanterne_k`). C'est une pièce rapportée comme les lanternes du
   thème, ou une lanterne du modèle ;
-- rideaux intérieurs des fenêtres arrière sur tringle ;
-- deux bahuts dans les angles avant.
+- rideaux intérieurs des fenêtres arrière sur tringle (pattes de fer vissées dans le bandeau) ;
+- deux étagères ouvertes dans les angles avant (1.44, à la place des bahuts ; `corner_shelf`) : fond, joues, socle,
+  deux tablettes et dessus mouluré ; linge plié et coussin, pot couvert et caissette, rouleau d'étoffe. Le thème pose
+  ses objets sur le dessus (y = 2,42).
 
 Le thème meuble ensuite l'arrière par `opts["interior_fn"]`. Zones à respecter :
 
@@ -884,19 +886,22 @@ Options de `cb.build` :
 | `front_glow` | faux | Ancien fond peint éclairé derrière la porte avant (1.42). |
 | `interior_lantern_k`, `interior_lantern_z` | `6`, `−1,1` | Numéro de l'os `lanterne_k` et position z de la lanterne du plafond. |
 | `interior_lantern_kw`, `interior_chain`, `rose_mat` | — | Lanterne du modèle, longueur de chaîne, rosace du plafond. |
-| `cupboard_front`, `cupboard_h` | `porte_ar`, `2,38` | Façade et hauteur des bahuts. |
+| `shelf_back`, `cupboard_h` | `planks_v`, `2,38` | Fond (face visible) et hauteur des étagères d'angle. |
+| `shelf_linen`, `shelf_pot`, `shelf_roll` | `linen`, `barrel_side`, `fabric` | Garniture des étagères d'angle. |
+| `side_barrel` | vrai | Tonneau d'eau sous le plancher du flanc droit (1.44, à la place du coffre suspendu). |
+| `lug_bale` | `toile_ballot` | Étoffe des ballots du toit (bagage `ballot`, 1.44, à la place de la malle) : par défaut une toile de jute neutre (trame, couture), commune aux cinq thèmes. |
 | `bench_front`, `bench_wood`, `bench_trim`, `cushion_mat` | `banc`, `beam_v`, `trim_s`, `cushion` | Banquettes. |
 | `drape_in` | `cut_drape` | Rideaux intérieurs des fenêtres arrière. |
 
-**Mobilier par caravane**. Les éléments sont ceux du `.bbmodel` (1.42 → 1.43).
+**Mobilier par caravane**. Les éléments sont ceux du `.bbmodel` (1.42 → 1.43 → 1.44).
 
 | Caravane | Mobilier du modèle | Pièces rapportées (repli) | Éléments |
 |---|---|---|---|
-| industrielle | établi à étau, engrenages, panneau à outils ; réservoir de cuivre, tuyauterie, vannes, manomètres ; caisses empilées | `copper_lantern` (`lantern`) | 904 → 1014 |
-| ruines | sarcophage à gisant, niche à urnes et crânes, jarres, amphore, masque de pierre, console, toiles d'araignée | `soul_lantern` (`lantern`), `skeleton_skull`, `cyan_candle` (`candle`), `cobweb`, `furnish:cyan_amphora` (`decorated_pot`) | 805 → 919 |
-| corsaire | table à cartes (carte, boussole, longue-vue), carte murale, tonneaux de rhum à robinet, étagère à bouteilles, coffre au trésor ouvert, filet à flotteurs | `candle`, `barrel`, `skeleton_skull` | 797 → 919 |
-| archimage | bibliothèque à corniche, pupitre et grimoire, candélabre, fioles lumineuses, cercle de runes, globe ; plafond étoilé | `purple_candle` (`candle`), `amethyst_cluster`, `furnish:book_pile` (`bookshelf`) | 890 → 1007 |
-| chasseur de dragons | arbalète murale, coffre à carreaux, crâne de dragon sur écu, caisse d'écailles ; peau d'écailles tendue, tonneau de lances, collier de crocs | `dragon_head`, `bone_block`, `skeleton_skull`, `red_candle` (`candle`) | 898 → 1038 |
+| industrielle | établi à étau, engrenages, panneau à outils ; réservoir de cuivre, tuyauterie, vannes, manomètres ; caisses empilées | `copper_lantern` (`lantern`) | 904 → 1014 → 1003 |
+| ruines | sarcophage à gisant, niche à urnes et crânes, jarres, amphore, masque de pierre, console, toiles d'araignée | `soul_lantern` (`lantern`), `skeleton_skull`, `cyan_candle` (`candle`), `cobweb`, `furnish:cyan_amphora` (`decorated_pot`) | 805 → 919 → 908 |
+| corsaire | table à cartes (carte, boussole, longue-vue), carte murale, tonneaux de rhum à robinet, étagère à bouteilles, tonnelet du butin (bourse ouverte pleine de pièces d'or), filet à flotteurs | `candle`, `barrel`, `skeleton_skull` | 797 → 919 → 907 |
+| archimage | bibliothèque à corniche, pupitre et grimoire, candélabre, fioles lumineuses, cercle de runes, globe ; plafond étoilé | `purple_candle` (`candle`), `amethyst_cluster`, `furnish:book_pile` (`bookshelf`) | 890 → 1007 → 999 |
+| chasseur de dragons | arbalète murale, tonnelet de carreaux, crâne de dragon sur écu, caisse d'écailles ; peau d'écailles tendue, tonneau de lances, collier de crocs | `dragon_head`, `bone_block`, `skeleton_skull`, `red_candle` (`candle`) | 898 → 1038 → 1022 |
 
 La lanterne du plafond reprend la lanterne du thème : `copper_lantern` pour l'industrielle, `soul_lantern` pour les
 ruines, `lantern` pour le corsaire et les chasseurs de dragons, lanterne violette du modèle pour l'archimage. Pour les
@@ -909,6 +914,67 @@ Furnish ont été relevés dans le jar du mod ; seul le nom est référencé et 
 
 Convention des crânes et têtes rapportés : `rot` y = 90 tourne la face vers −X (objet du flanc gauche tourné vers
 l'allée), −90 vers +X, 180 vers +Z.
+
+**1.44 : coffres, escaliers et drapeaux retirés** (demande des joueurs). Plus aucun coffre, malle, bahut ni coffre au
+trésor dans les caravanes 6 à 10, ni dans le modèle ni en pièce rapportée (`minecraft:chest`, `trapped_chest`,
+`ender_chest` ou coffre de mod), dedans comme dehors ; plus aucune marche, escalier ni échelle sur la caisse ; plus
+aucun drapeau, bannière, étendard ni fanion. Rien n'a laissé de trou ni d'objet qui flotte :
+
+| Caravane | Toit | Intérieur | Sous la caisse |
+|---|---|---|---|
+| industrielle | ballot de jute (au lieu de la malle de tôle) ; caisse sous la caisse de pommes de terre (au lieu de la malle) | étagères d'angle | bloc moteur (inchangé) |
+| ruines | ballot de jute sous l'amphore (au lieu du reliquaire cerclé) | étagères d'angle | tonneau d'eau (au lieu du coffre) |
+| corsaire | ballot de jute coiffé d'un rouleau de cordage (au lieu de la malle au trésor et du coffre vanilla rapporté) ; caisse sous la marmite | tonnelet du butin (au lieu du coffre au trésor), étagères d'angle | tonneau d'eau (au lieu du coffre) |
+| archimage | ballot d'étoffe sous la pile de livres, caisse sous les bougies (au lieu des malles cerclées d'or) | étagères d'angle | tonneau d'eau (au lieu du coffre) |
+| chasseur de dragons | caisse sous la marmite (au lieu de la malle) | tonnelet de carreaux (au lieu du coffre à carreaux), étagères d'angle | — |
+
+- **Ballots** (bagage `ballot`) : balle de jute cousue (`toile_ballot`), dessus bombé, oreilles nouées aux deux
+  bouts, arrimée par les cordes ou chaînes de la pile (deux liens de corde si elle ne l'est pas). Les sacs, caisses,
+  tonneaux et couvertures roulées du toit restent.
+- **Escaliers** : l'escalier de quatre marches sous la porte latérale gauche et celui sous la porte arrière sont
+  retirés. Le bas de caisse boulonné (flancs) et le bas de caisse arrière, déjà en place derrière eux, ferment le
+  dessous des portes ; la lisse sert de seuil. Les portes restent (la porte arrière s'ouvre toujours de 0 à −100°).
+- **Drapeaux** : les deux grandes bannières des flancs (os `banniere_0` et `banniere_1`, avec leur tringle dorée, ses
+  pommeaux et ses pattes) sont retirées des cinq caravanes, ainsi que le mât du toit et son fanion (os `banniere_2`) du
+  corsaire et des chasseurs de dragons. Les bannières ne couvraient que les panneaux encadrés des flancs : on voit
+  maintenant leur décor peint du thème (bordages filetés d'or, pierre à glyphes, runes, écailles, tôles rivetées),
+  leurs cadres moulurés et leurs clous. Les lambrequins, la bâche et les rideaux restent. Le moteur anime encore les
+  os `banniere_*` d'un modèle qui en aurait ; leur absence ne change rien d'autre.
+- **Tonneau d'eau** (`side_barrel`) : couché entre les roues sous le flanc droit, engagé sous le bas de caisse et dans
+  le caisson, deux étriers de fer, robinet de laiton vers l'arrière.
+- **Cadrage** : les cotes `dimensions` (8,969 × 4,859) et `camera_focus` du descripteur restent celles de la 1.43,
+  escaliers compris (`cb.FRAME_DIMS`) : la largeur cadre la caméra de pilotage (`CaravanCamera`), la longueur la place
+  demandée à l'invocation. Même élévation (31°) ; la distance suit les nouvelles boîtes et raccourcit un peu.
+- **Boîtes de collision collées à la géométrie** (`cb.collision_boxes`) : la caisse est solide en 1.44 (on marche sur
+  le toit avec les `boxes`), donc aucune boîte n'est plus haute ni plus large que ce qu'on voit, à 5 cm près (il n'y a
+  plus de boîte du pont au sommet du chargement, ni de boîte de caisse aussi large que l'avant-toit jusqu'au faîtage) :
+  - dessous de caisse et perron jusqu'au bas de caisse boulonné : ± 1,28, y 0 → 1,42, z −2,66 → 2,35 ;
+  - roues : la boîte inscrite dans le haut de chaque paire (coin sur le bandage), jusqu'à la jante (± 1,61, moyeux
+    exclus) : arrière y 0 → 1,42, z −2,17 → −0,73 ; avant y 0 → 1,09, z 0,76 → 1,84 ;
+  - parois (panneaux et moulures) : ± 1,14, y 1,42 → 3,10, z −2,45 → 1,45 ; le perron reste ouvert sous l'auvent ;
+  - bord de l'avant-toit : ± 1,36, y 3,10 → 3,17 ; puis l'arc du toit en tranches de 6 cm (`ROOF_STEP`), chacune aussi
+    large que l'arc à son sommet (± 1,27 à 3,23 … ± 0,22 à 3,59), de z −2,75 (arrière de l'avant-toit) à 2,12 (bout
+    de l'auvent) : on n'enfonce jamais de plus de 6 cm dans la toile ;
+  - objets du toit (bagages et leurs pièces rapportées solides, chaudière et cheminée, cristaux, crâne de dragon) :
+    carte des hauteurs au pas de 10 cm (haut exact de chaque élément, même tourné, sur la verticale de la case),
+    regroupée du plus haut au plus bas en rectangles de même hauteur à 6 cm près, une boîte au sommet de chacun ; pas
+    de boîte de moins de 20 cm de côté (cornes, crêtes, tiges), ni pour les toiles d'araignée, bougies, lanternes,
+    chaînes, paratonnerres et cordes.
+
+  | Caravane | Boîtes (dont objets du toit) | Plus haute 1.43 → 1.44 | Distance de la caméra 1.43 → 1.44 |
+  |---|---|---|---|
+  | industrielle | 47 (35) | 4,95 → 4,95 (cheminée) | 8,37 → 7,95 |
+  | ruines | 31 (19) | 4,41 → 4,41 (cristal) | 7,68 → 7,22 |
+  | corsaire | 34 (22) | 4,82 → 4,22 (tonnelet rapporté à l'avant du toit) | 8,22 → 7,62 |
+  | archimage | 30 (18) | 4,22 → 4,19 (globe) | 7,50 → 7,40 |
+  | chasseur de dragons | 37 (25) | 4,89 → 4,47 (cornes du crâne) | 8,35 → 7,90 |
+- **Rien ne flotte** : `planches_b.py flottants` (aussi écrit sur la planche `interieur`) cherche les groupes d'éléments
+  et de pièces rapportées qui ne touchent pas la caravane, à 3,5 cm près (le résolveur tient les plans découpés à
+  1/32 de bloc des faces voisines). Une pièce suspendue tient par sa chaîne, une lanterne posée par son socle, une
+  vitre par son encadrement. Il a trouvé, dès la 1.43, les tringles des rideaux de la porte avant et des fenêtres
+  arrière, à quelques centimètres de la paroi : elles ont maintenant des pattes de fer. Il a aussi trouvé, chez
+  l'archimage (lanternes du modèle), les bandes des bouts du lambrequin avant : elles sont accrochées au fleuron de la
+  potence par un crochet doré. Résultat : aucun flottant sur les cinq caravanes.
 
 Planches de contrôle :
 

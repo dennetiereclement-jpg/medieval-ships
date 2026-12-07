@@ -2,9 +2,9 @@
 
 Une roulotte de pirate sur la structure commune massive (caravane_base_b) : bois tres sombre goudronne, parois a
 BORDAGES NOIRS filetes d'OR, toit de toile NOIRE a bandes ROUGES et arceaux dores, lambrequins ROUGES a galon dore,
-rideaux et coussins rouges, grandes BANNIERES NOIRES A TETE DE MORT, medaillons des frontons a tete de mort dores,
-fanion pirate au sommet d'un mat a l'arriere du toit (os banniere_2), fenetres orangees. Bagages arrimes par des
-CHAINES : malle au tresor surmontee d'un vrai coffre vanilla, tonneau de rhum couche, malle portant la marmite de
+rideaux et coussins rouges, medaillons des frontons a tete de mort dores, fenetres orangees (1.44 : plus de
+bannieres ni de mat a fanion). Bagages arrimes par des
+CHAINES : ballot de voile surmonte d'un rouleau de cordage, tonneau de rhum couche, caisse portant la marmite de
 Farmer's Delight (repli : chaudron vanilla), sacs, CARONADE sur son affut a l'avant du toit, caisse surmontee d'un
 tonneau vanilla, couvertures roulees cerclees d'or. Lanternes : six LANTERNES vanilla (pieces rapportees, lumiere
 chaude) aux potences de fer forge.
@@ -227,11 +227,10 @@ def _canon(pl, it, o, base):
 cb.ITEMS["canon"] = _canon
 
 LUGGAGE = [
-    dict(kind="malle", x=0.0, z=(-2.52, -1.88), w=0.95, h=0.48, lash=(-2.42,),
-         top=[dict(kind="att", item="minecraft:chest", fallback=None, scale=0.42, zc=-2.08, dx=0.12, h=0.875,
-                   yaw=180.0)]),
+    dict(kind="ballot", x=0.0, z=(-2.52, -1.88), w=0.95, h=0.48, lash=(-2.42,),
+         top=[dict(kind="corde", dx=0.1, zc=-2.13, r=0.2)]),
     dict(kind="tonneau_x", x=0.0, zc=-1.3, r=0.28, L=0.9),
-    dict(kind="malle", x=-0.05, z=(-0.78, -0.12), w=0.9, h=0.42, lash=(-0.66,),
+    dict(kind="caisse", x=-0.05, z=(-0.78, -0.12), w=0.9, h=0.42, lash=(-0.66,),
          top=[dict(kind="att", item="farmersdelight:cooking_pot", fallback="minecraft:cauldron", scale=0.4,
                    zc=-0.36, dx=0.14, h=0.94)]),
     dict(kind="sac", x=0.3, z=(0.0, 0.32), w=0.34, h=0.32),
@@ -242,18 +241,6 @@ LUGGAGE = [
     dict(kind="rouleau", x=0.88, z=(-1.95, -0.4), r=0.14, strap="trim_s"),
     dict(kind="rouleau", x=-0.88, z=(-1.95, -0.4), r=0.14, strap="trim_s"),
 ]
-
-
-def mast(m, S, cs, X):
-    """Mat a l'arriere gauche du toit, pomme doree, fanion pirate (os banniere_2, pivot au haut du guindant)."""
-    x, zm = 0.7, -2.45
-    yb = cb.roof_y(S, x) - 0.05
-    top = 4.72
-    m.box(cs, "mat", x - 0.035, yb, zm - 0.035, x + 0.035, top + 0.04, zm + 0.035, "beam_v")
-    m.box(cs, "mat_pomme", x - 0.06, top + 0.02, zm - 0.06, x + 0.06, top + 0.1, zm + 0.06, "trim_s")
-    m.box(cs, "mat_bague", x - 0.05, yb + 0.1, zm - 0.05, x + 0.05, yb + 0.18, zm + 0.05, "trim_s")
-    mb = m.bone("banniere_2", cs, pivot=(x, top, zm))
-    cl.hang(m, mb, "cut_fanion", (x, top, zm - 0.31), 0.56, 0.38, (1, 0, 0), "cut_flag")
 
 
 # ---------------------------------------------------------------- 1.43 : cabine du capitaine et porte arriere
@@ -363,9 +350,9 @@ def porte_deco(m, pb, d):
 def interieur(m, S, cs, B):
     """Cabine du capitaine : table a cartes (carte, boussole, longue-vue, chandelle vanilla) et carte marine encadree
     au mur (flanc gauche) ; tonneau de rhum debout surmonte d'un tonneau vanilla dans l'angle arriere gauche ;
-    tonneaux de rhum couches a robinet sur leur chantier et etagere a bouteilles (angle arriere droit) ; coffre au
-    tresor ouvert deborde de pieces d'or et filet de peche a flotteurs au mur (flanc droit) ; bouteilles, crane et
-    chandelle sur les bahuts avant."""
+    tonneaux de rhum couches a robinet sur leur chantier et etagere a bouteilles (angle arriere droit) ; tonnelet
+    du butin portant une bourse ouverte pleine de pieces d'or et filet de peche a flotteurs au mur (flanc droit) ;
+    bouteilles, crane et chandelle sur les etageres avant (1.44 : plus de coffre au tresor)."""
     YF = S["YF"]
     atts = B["atts"]
     # --- flanc gauche : table a cartes
@@ -410,28 +397,22 @@ def interieur(m, S, cs, B):
         m.box(cs, "etagere_rhum_console_%d" % k, -1.04, 2.16, zz, -0.86, 2.3, zz + 0.05, "beam_v")
     for k, (xx, zz) in enumerate(((-0.9, -2.1), (-0.88, -1.98), (-0.91, -1.86), (-0.87, -1.74))):
         bouteille(m, cs, "bouteille_%d" % k, (xx, 2.34, zz))
-    # coffre au tresor ouvert
-    cz0, cz1 = -1.22, -0.78
-    m.box(cs, "coffre_tresor", -0.89, YF - 0.02, cz0, -0.53, 1.72, cz1, {"all": "crate", "+x": "chest_front",
-                                                                          "+y": "pieces"})
-    for k, zz in enumerate((-1.12, -0.88)):
-        m.box(cs, "coffre_tresor_ferrure_%d" % k, -0.91, YF - 0.02, zz - 0.025, -0.51, 1.74, zz + 0.025, "iron_s")
-    m.box(cs, "coffre_tresor_serrure", -0.545, 1.58, -1.02, -0.49, 1.68, -0.98, "trim_s")
-    m.box(cs, "coffre_tresor_tas", -0.8, 1.7, -1.07, -0.62, 1.77, -0.93, "pieces")
-    m.box(cs, "coffre_tresor_tas_b", -0.76, 1.75, -1.05, -0.66, 1.81, -0.95, "pieces")
-    fr = cl.Frame((-0.89, 1.72, (cz0 + cz1) / 2), cl._rz(80.0))
-    m.box(cs, "coffre_tresor_couvercle", -0.89, 1.72, cz0 - 0.02, -0.51, 1.8, cz1 + 0.02,
-          {"all": "crate", "+y": "chest_top"}, frame=fr)
-    for k, zz in enumerate((-1.12, -0.88)):
-        m.box(cs, "coffre_tresor_couvercle_ferrure_%d" % k, -0.87, 1.79, zz - 0.025, -0.53, 1.82, zz + 0.025, "iron_s",
-              frame=fr)
+    # 1.44 : tonnelet du butin (a la place du coffre au tresor) : bourse de toile ouverte pleine de pieces d'or sur
+    # le fond, deux tas de pieces a cote (poses sur le fond, engages de 2 cm)
+    cb.barrel(m, cs, "tonnelet_butin", (-0.71, YF - 0.02, -1.0), 0.17, 0.4, hoops="trim_s")
+    yt = YF - 0.02 + 0.4
+    m.box(cs, "bourse", -0.8, yt - 0.02, -1.1, -0.64, yt + 0.13, -0.95, {"all": "linen", "+y": "pieces"})
+    m.box(cs, "bourse_col", -0.82, yt + 0.1, -1.12, -0.62, yt + 0.16, -0.93, "linen")
+    m.box(cs, "bourse_lien", -0.83, yt + 0.08, -1.13, -0.61, yt + 0.11, -0.92, "rope_h")
+    m.box(cs, "butin_tas", -0.68, yt - 0.02, -0.92, -0.58, yt + 0.03, -0.86, "pieces")
+    m.box(cs, "butin_tas_b", -0.83, yt - 0.02, -0.93, -0.75, yt + 0.04, -0.87, "pieces")
     # filet de peche a flotteurs au mur
     cl.hang(m, cs, "cut_filet", (-0.995, 2.88, -0.95), 0.72, 0.62, (1, 0, 0), "cut_filet")
     for k, zz in enumerate((-1.24, -0.95, -0.66)):
         m.box(cs, "filet_flotteur_%d" % k, -1.04, 2.83, zz - 0.035, -0.95, 2.9, zz + 0.035, "crate")
-    # --- bahuts avant : bouteilles (gauche), crane a chandelle (droite)
+    # --- dessus des etageres avant : bouteilles (gauche), crane a chandelle (droite)
     for k, (xx, zz) in enumerate(((0.62, 1.13), (0.72, 1.18), (0.84, 1.14))):
-        bouteille(m, cs, "bahut_bouteille_%d" % k, (xx, 2.42, zz))
+        bouteille(m, cs, "etagere_dessus_bouteille_%d" % k, (xx, 2.42, zz))
     atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (-0.74, 2.42 + 0.5 * 0.36, 1.16), 0.36,
                               rot=(0.0, -90.0, 0.0)))
     atts.append(cb.attachment("caisse", "minecraft:candle", (-0.74, 2.6 + 0.25, 1.16), 0.5,
@@ -452,9 +433,7 @@ def build():
         door_deco=porte_deco, interior_fn=interieur, hinge_mat="iron_s", handle_mat="trim_s", rose_mat="trim_s",
     )
     B = cb.build(m, S, o)
-    cs = B["caisse"]
     X = {"particles": [], "anchors": {}}
-    mast(m, S, cs, X)
     return m, S, B, X
 
 

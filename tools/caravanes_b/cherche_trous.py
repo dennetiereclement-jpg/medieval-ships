@@ -1,5 +1,5 @@
 """cherche_trous.py <id> [cle=valeur ...] : construit la caravane <id> avec des options de base en plus (valeurs
-litterales python, par ex. shaft_rise=0.51 volee_dy=0.25 stair_foot=0.15 lantern_y=2.78), applique resolve +
+litterales python, par ex. shaft_rise=0.51 volee_dy=0.25 lantern_y=2.78), applique resolve +
 fix_holes + jiggle, puis liste les trous restants (sans export ni planche).
 
 Les trous d'un pixel sont chaotiques : un petit changement de parametre les deplace. Lancer plusieurs variantes en

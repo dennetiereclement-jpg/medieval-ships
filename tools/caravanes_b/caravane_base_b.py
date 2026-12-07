@@ -2,15 +2,15 @@
 massives : grandes roues a douze rais (arriere ~1.8 bloc, avant ~1.35) a bandage de fer et gros moyeu a chapeau,
 essieux et ressorts a lames visibles, chassis lourd (longerons, traverses, bas de caisse boulonne, caisson sous le
 plancher), caisse haute a poteaux epais et poteaux d'angle sculptes, panneaux peints en retrait dans des cadres
-cloutes, fenetres a meneaux eclairees avec rideaux drapes, porte laterale gauche au-dessus d'un vrai escalier de
-quatre marches (devant la roue arriere, comme sur les references), porte arriere et son escalier, porte avant en
+cloutes, fenetres a meneaux eclairees avec rideaux drapes, porte laterale gauche (devant la roue arriere), porte
+arriere animee, sans marches ni escaliers depuis la 1.44 (le bas de caisse ferme le dessous des portes), porte avant en
 arc ouverte sur un interieur eclaire (rideaux mi-ouverts), perron du conducteur (banquette capitonnee a dossier,
 repose-pieds, garde-corps), toit en voute epaisse (toile a plis ou tole) a arceaux et embouts dores, planches de
 rive cintrees ornees, grand auvent avant, lambrequins festonnes sur les flancs ET a l'avant, bagages poses et
 arrimes directement sur la toile (pas de galerie), potences de fer forge (volute, goutte et fleuron dores) aux coins
-et crochets de part et d'autre du perron, avec un os lanterne_k a chaque crochet, grandes bannieres a franges,
-coffre suspendu sur le flanc droit, brancards (deux limons, volee, palonnier). Les generateurs ajoutent le
-chargement du toit et le decor du theme.
+et crochets de part et d'autre du perron, avec un os lanterne_k a chaque crochet (1.44 : plus de bannieres ni de
+drapeaux), tonneau d'eau suspendu sur le flanc droit (1.44 : remplace le coffre), brancards (deux limons, volee, palonnier). Les
+generateurs ajoutent le chargement du toit et le decor du theme.
 
 Lanternes et pieces rapportees : avec opts["lantern_att"], les lanternes sont des blocs vanilla rapportes (champ
 attachments du descripteur, hang=true, pendus au crochet de l'os lanterne_k) ; sinon ce sont des lanternes du modele
@@ -27,7 +27,7 @@ id de mod a un repli vanilla.
     cl.finish(m, cb.descriptor(S, B, ...), pivots=B["pivots"])
 
 Echelle des saillies sur un flanc (x = XW + ...) : panneau 0, cadre 0.045, lisse / sabliere 0.07, clous 0.085,
-poteau 0.11, poteau d'angle 0.12, bas de caisse 0.1, plancher 0.14 ; banniere 0.17. Toutes les pieces collees sont
+poteau 0.11, poteau d'angle 0.12, bas de caisse 0.1, plancher 0.14. Toutes les pieces collees sont
 engagees l'une dans l'autre d'au moins 0.02 et deux faces paralleles voisines sont a 0.02 au moins.
 """
 import math
@@ -115,7 +115,7 @@ def spec(**kw):
         NR=18, NF=16, SR=12, SF=10,      # segments de jante, rais
         HY=None,                # hauteur d'attelage ; None = hauteur du moyeu avant
         SHAFT=2.6,              # longueur des brancards depuis le point d'attelage
-        DOOR=(-0.45, 0.47),     # porte laterale gauche (z arriere, z avant), au-dessus de l'escalier
+        DOOR=(-0.45, 0.47),     # porte laterale gauche (z arriere, z avant), au-dessus du bas de caisse
         DECK=(-2.86, 1.12),     # etendue en z des bagages poses sur la toile
         RIBS=(-1.72, -0.82, 0.08, 0.98),     # arceaux intermediaires du toit
         wheel_w=0.21, felloe=0.15,
@@ -580,6 +580,10 @@ def front_wall(m, S, cs, o):
         cl.hang(m, b, "cut_rideau_%d" % k, (x, top, ZF - 0.13 - D * k), 0.3, top - YF - 0.16, (0, 0, 1), "cut_curtain")
         rideaux.append(b)
     m.box(cs, "tringle_rideaux", -dw - 0.04, top, ZF - 0.18, dw + 0.04, top + 0.04, ZF - 0.145, "trim_s")
+    for side in (1, -1):        # 1.44 : pattes de fer (colliers) qui tiennent la tringle a l'arc (elle flottait)
+        q0, q1 = xs(side, dw - 0.03, dw + 0.01)
+        m.box(cs, "tringle_rideaux_patte_%s" % sn(side), q0, top - 0.02, ZF - 0.2, q1, top + 0.06, ZF - 0.02,
+              "iron_s")
     # lisse et sabliere de la paroi (engagees dans les poteaux d'angle)
     rm = o.get("rail_mat", "beam_h")
     m.box(cs, "avant_lisse", -XW + 0.12, YF - 0.02, ZF - 0.1, XW - 0.12, YF + 0.13, ZF + 0.07,
@@ -750,7 +754,7 @@ def roof(m, S, cs, o):
     # medaillon a la cle de la rive avant
     ytop = yc + Rr + 0.05
     zf = S["ZRF"] - 0.07
-    cl.hang(m, cs, "cut_rive_avant_medaillon", (0.0, ytop + 0.02, zf + 0.155), 0.4, 0.4, (0, 0, 1), "cut_medallion")
+    cl.hang(m, cs, "cut_rive_avant_medaillon", (0.0, ytop + 0.02, zf + 0.14), 0.4, 0.4, (0, 0, 1), "cut_medallion")
     # lambrequins festonnes (tissu_0 / tissu_1 sur les flancs, tissu_2 sous la rive avant)
     tissus = []
     vm = o.get("valance_mat", "cut_valance")
@@ -779,22 +783,34 @@ def roof(m, S, cs, o):
             x, y = (xa + xb) / 2, yc + rin * math.cos(am)
             cl.hang(m, b, "cut_lambrequin_avant_%d" % i, (x, y + 0.03, S["ZRF"] - 0.17), wseg, 0.28,
                     (0, 0, 1), vm)
+            # 1.44 : avec des lanternes du modele (o["lantern_fn"]), les bandes des bouts (au-dela de la voute) sont
+            # accrochees au fleuron de la potence avant par un crochet dore (elles flottaient a quelques centimetres
+            # devant lui) ; une lanterne rapportee (lantern_att) les touche deja
+            side = 1 if x > 0 else -1
+            out = o.get("lantern_out", 0.4)
+            fx, fz = side * (S["XW"] + out + 0.053), S["ZF"] + out + 0.053
+            fy = o.get("lantern_y", S["YE"] - 0.2)
+            zl = S["ZRF"] - 0.17
+            if not o.get("lantern_att") and min(xa, xb) + 0.03 < fx < max(xa, xb) - 0.03 and fz + 0.03 < zl \
+                    and y - 0.25 < fy < y + 0.09:
+                m.box(b, "lambrequin_avant_crochet_%d" % i, fx - 0.016, min(fy - 0.03, y - 0.02), fz - 0.02,
+                      fx + 0.016, fy + 0.03, zl + 0.012, o.get("finial_mat", "trim_s"))
         tissus.append(b)
     return tissus
 
 
 # ---------------------------------------------------------------- bagages poses sur la voute
 LUGGAGE_DEFAULT = [
-    dict(kind="malle", x=0.0, z=(-2.56, -1.82), w=1.0, h=0.52, lash=(-2.47, -2.17),
+    dict(kind="ballot", x=0.0, z=(-2.56, -1.82), w=1.0, h=0.52, lash=(-2.47, -2.17),
          top=[dict(kind="caisse", dx=-0.1, z=(-2.36, -2.0), w=0.6, h=0.34)]),
     dict(kind="tonneau_x", x=0.0, zc=-1.3, r=0.3, L=0.92),
     dict(kind="sac", x=0.3, z=(-0.72, -0.36), w=0.36, h=0.34),
     dict(kind="sac", x=-0.32, z=(-0.7, -0.38), w=0.34, h=0.3),
-    dict(kind="malle", x=-0.05, z=(-0.28, 0.52), w=0.95, h=0.48, lash=(-0.16, 0.38),
+    dict(kind="ballot", x=-0.05, z=(-0.28, 0.52), w=0.95, h=0.48, lash=(-0.16, 0.38),
          top=[dict(kind="corde", dx=0.15, zc=0.12, r=0.17)]),
     dict(kind="caisse", x=-0.28, z=(0.6, 1.1), w=0.55, h=0.45, lash=(0.85,)),
     dict(kind="tonneau", x=0.36, zc=0.84, r=0.24, h=0.55),
-    dict(kind="malle", x=0.0, z=(1.22, 1.7), w=0.7, h=0.36, lash=(1.46,)),
+    dict(kind="caisse", x=0.0, z=(1.22, 1.7), w=0.7, h=0.36, lash=(1.46,)),
     dict(kind="rouleau", x=0.88, z=(-2.5, -0.5), r=0.15),
     dict(kind="rouleau", x=-0.88, z=(-1.9, 0.4), r=0.15),
 ]
@@ -846,30 +862,24 @@ class Pile:
         return self.fr.apply(p) if self.fr is not None else np.array(p, float)
 
 
-def _malle(pl, it, o, base):
+def _ballot(pl, it, o, base):
+    """1.44 : ballot d'etoffe (remplace les malles cerclees, qui ressemblaient a des coffres) : balle de toile cousue,
+    dessus bombe en retrait, oreilles de toile nouees aux deux bouts ; deux liens de corde en travers si la pile n'est
+    pas arrimee (sinon les cordes d'arrimage en tiennent lieu). it : w, h, z, dx, mat (o["lug_bale"], "toile_ballot" : jute)."""
     x0 = pl.P[0] + it.get("dx", 0.0)
     w, h = it["w"], it["h"]
     z0, z1 = it["z"]
     y = base
-    hb = y + h * 0.68
-    body = it.get("mat", o.get("lug_body", "crate"))
-    front = it.get("front", o.get("chest_front", "chest_front"))
-    pl.box("caisse", x0 - w / 2, y, z0, x0 + w / 2, hb, z1, {"all": body, "+x": front, "-x": front})
-    pl.box("couvercle", x0 - w / 2 - 0.045, hb, z0 - 0.03, x0 + w / 2 + 0.045, y + h, z1 + 0.03,
-           {"all": body, "+y": o.get("chest_top", "chest_top")})
-    for i, zz in enumerate(() if it.get("lash") else (z0 + 0.12, z1 - 0.12)):
-        pl.box("ferrure_%d" % i, x0 - w / 2 - 0.045, y + 0.03, zz - 0.035, x0 + w / 2 + 0.045, y + h + 0.035,
-               zz + 0.035, o.get("lug_band", "iron_s"))
-    zm = (z0 + z1) / 2
-    lashes = it.get("lash", ())
-    cands = [zm + d for d in (0.0, 0.12, -0.12, 0.24, -0.24) if z0 + 0.12 < zm + d < z1 - 0.12]
-    zl = next((c for c in cands if all(abs(c - zr) >= 0.14 for zr in lashes)
-               and all(abs(c - zf) >= 0.085 for zf in pl.forb)), None)
-    for i, s in enumerate((1, -1)):
-        if zl is None:
-            break
-        xa, xb = sorted((x0 + s * (w / 2 - 0.02), x0 + s * (w / 2 + 0.07)))
-        pl.box("serrure_%d" % i, xa, hb - 0.12, zl - 0.06, xb, hb + 0.04, zl + 0.06, o.get("lug_lock", "trim_s"))
+    mat = it.get("mat", o.get("lug_bale", "toile_ballot"))
+    hb = y + h * 0.74
+    pl.box("ballot", x0 - w / 2, y, z0, x0 + w / 2, hb, z1, mat)
+    pl.box("ballot_dessus", x0 - w / 2 + 0.05, hb - 0.03, z0 + 0.04, x0 + w / 2 - 0.05, y + h, z1 - 0.04, mat)
+    yo = y + h * 0.42
+    for i, (za, zb) in enumerate(((z0 - 0.05, z0 + 0.03), (z1 - 0.03, z1 + 0.05))):
+        pl.box("oreille_%d" % i, x0 - 0.08, yo - 0.07, za, x0 + 0.08, yo + 0.07, zb, mat)
+    for i, zz in enumerate(() if it.get("lash") else (z0 + 0.14, z1 - 0.14)):
+        pl.box("lien_%d" % i, x0 - w / 2 - 0.025, y + 0.02, zz - 0.025, x0 + w / 2 + 0.025, y + h * 0.74 + 0.025,
+               zz + 0.025, o.get("lash_mat", "rope_h"))
     pl.items.append((x0 - w / 2, x0 + w / 2, z0, z1, y + h))
     return y + h
 
@@ -933,7 +943,7 @@ def _att(pl, it, o, base):
     return yb + it.get("h", 1.0) * s
 
 
-ITEMS = {"malle": _malle, "caisse": _caisse, "sac": _sac, "corde": _corde, "att": _att}
+ITEMS = {"ballot": _ballot, "caisse": _caisse, "sac": _sac, "corde": _corde, "att": _att}
 
 
 def _lash(m, pl, zr, k, o):
@@ -1053,7 +1063,7 @@ def _build_item(m, S, cs, k, it, o, avoid, dz, atts=None):
 
 
 def luggage(m, S, cs, o):
-    """Bagages poses directement sur la toile (pas de galerie) : malles, caisses, sacs, tonneaux, couvertures
+    """Bagages poses directement sur la toile (pas de galerie) : ballots, caisses, sacs, tonneaux, couvertures
     roulees, arrimes par des cordes ; chaque pile dans un os bagage_k. Chaque bagage est decale en z (au plus
     6 cm) pour que ses faces ne tombent jamais a moins de 2 cm d'une face d'arceau, de rive ou d'un bagage voisin.
     Renvoie le haut de la pile la plus haute et les pieces rapportees posees sur les piles."""
@@ -1088,7 +1098,7 @@ def luggage(m, S, cs, o):
 
 
 
-# ---------------------------------------------------------------- perron, escaliers, habitacle
+# ---------------------------------------------------------------- perron, habitacle (1.44 : plus d'escaliers)
 def porch(m, S, cs, o):
     XW, ZF, ZP, yf = S["XW"], S["ZF"], S["ZP"], S["YF"]
     z0, z1 = ZF + 0.3, ZP - 0.2
@@ -1124,58 +1134,8 @@ def porch(m, S, cs, o):
     return dict(seat=(0.0, yf + 0.43, (z0 + z1) / 2), reins=(0.0, yf + 0.78, z1 + 0.16))
 
 
-def stairs(m, S, cs, name, o, along, side, w0, w1, top_y, n=4, run=0.25, start=0.0):
-    """Escalier de bois de n marches descendant vers l'exterieur : along = 'x' (flanc, vers side * x) ou 'z' (arriere,
-    vers -z) ; w0..w1 = etendue en largeur (z pour un escalier de flanc, x pour l'arriere) ; start = coordonnee du
-    pied de la paroi (face du bas de caisse). Limons pleins inclines, marches a nez, contremarches."""
-    rise = top_y / (n + 1)
-    tm = o.get("tread_mat", {"all": "beam_h", "+y": "planks"})
-    rm = o.get("riser_mat", "planks_v" if along == "x" else "planks")
-    lim = o.get("stringer_mat", {"all": "beam_h", "+x": "end", "-x": "end"})
-    nose = o.get("trim_mat", "trim_s")
-
-    def X(u0, u1, v0, v1, y0, y1, nm, mat):
-        # u = profondeur (vers l'exterieur depuis start), v = largeur
-        if along == "x":
-            a0, a1 = xs(side, start + u0, start + u1)
-            return m.box(cs, nm, a0, y0, v0, a1, y1, v1, mat)
-        return m.box(cs, nm, v0, y0, start - u1, v1, y1, start - u0, mat)
-    rise = top_y / n
-    for k in range(n):
-        yt = top_y - rise * k
-        u0, u1 = k * run - (0.06 if k == 0 else 0.04), (k + 1) * run + 0.06
-        X(u0, u1, w0 + 0.04, w1 - 0.04, yt - 0.07, yt, "%s_marche_%d" % (name, k), tm)
-        X(u1 - 0.04, u1 + 0.025, w0 + 0.095, w1 - 0.095, yt - 0.095, yt + 0.02, "%s_nez_%d" % (name, k), nose)
-        ylo = top_y - rise * (k + 1) - 0.02 if k < n - 1 else 0.0
-        X(u1 - 0.12, u1 - 0.08, w0 + 0.02, w1 - 0.02, max(0.0, ylo), yt - 0.05, "%s_contremarche_%d" % (name, k), rm)
-    # contremarche haute : ferme le jour entre la marche du haut et le bas de caisse
-    X(-0.03, 0.02, w0 + 0.02, w1 - 0.02, top_y - 0.03, top_y + rise * 0.0 + 0.07, "%s_contremarche_haute" % name, rm)
-    # limons pleins : planches inclinees de part et d'autre
-    hh = o.get("stair_hh", 0.16)
-    du = n * run + o.get("stair_foot", 0.14) + 0.02
-    yb = 0.05
-    for _i in range(4):
-        # coin bas du pied du limon (b - hh * normale) a y = 0.012 : jamais sous le sol
-        L = math.hypot(du, top_y - rise * 0.6 - yb)
-        yb = 0.012 + hh * du / L
-    for k, vv in enumerate((w0 + 0.035, w1 - 0.035)):
-        if along == "x":
-            a = np.array([side * (start - 0.02), top_y - rise * 0.6, vv])
-            b = np.array([side * (start + n * run + o.get("stair_foot", 0.14)), yb, vv])
-        else:
-            a = np.array([vv, top_y - rise * 0.6, start + 0.02])
-            b = np.array([vv, yb, start - n * run - 0.1])
-        u = b - a
-        L = float(np.linalg.norm(u))
-        side_ax = [0, 0, 1.0] if along == "x" else [1.0, 0, 0]
-        R = cl.basis(u, np.cross(side_ax, u))
-        c = (a + b) / 2
-        m.box(cs, "%s_limon_%d" % (name, k), c[0] - L / 2, c[1] - hh, c[2] - 0.035, c[0] + L / 2, c[1] + hh,
-              c[2] + 0.035, lim, frame=cl.Frame(c, R))
-
-
 def cabin(m, S, cs, o):
-    """Habitacle : deux banquettes face a face (deux places chacune), tout SOUS l'assise ou contre la paroi : coffre a
+    """Habitacle : deux banquettes face a face (deux places chacune), tout SOUS l'assise ou contre la paroi : socle a
     facade moulure (o["bench_front"], "banc"), nez dore, coussins d'assise, coussins de dossier contre la paroi (sous
     les fenetres, derriere le buste), joues d'extremite basses (sous les bras). Le volume des passagers (assise + 0.15
     a + 1.4, voir cl.seat_zones) reste libre."""
@@ -1210,10 +1170,10 @@ def cabin(m, S, cs, o):
 def interior(m, S, cs, o, B):
     """1.43 : amenagement commun de l'interieur : tapis d'allee (o["carpet"], "tapis"), lanterne au plafond (os
     lanterne_k, k = o["interior_lantern_k"] ; piece rapportee ou lanterne du modele comme celles du theme), rideaux
-    interieurs des fenetres arriere sur tringle, deux bahuts dans les angles avant (o["cupboard_front"]). Le theme
-    meuble ensuite l'arriere (o["interior_fn"](m, S, cs, B)). Zones libres : allee |x| < 0.42 ; places assises
-    z > ZF - 1.95 (cl.seat_zones) ; meubles hauts contre les flancs a z < ZF - 2.0, sous 1.96 contre la paroi arriere
-    (fenetres)."""
+    interieurs des fenetres arriere sur tringle, deux etageres ouvertes garnies dans les angles avant (1.44 : elles
+    remplacent les bahuts ; fond o["shelf_back"], voir corner_shelf). Le theme meuble ensuite l'arriere
+    (o["interior_fn"](m, S, cs, B)). Zones libres : allee |x| < 0.42 ; places assises z > ZF - 1.95
+    (cl.seat_zones) ; meubles hauts contre les flancs a z < ZF - 2.0, sous 1.96 contre la paroi arriere (fenetres)."""
     XW, YF, YE, ZB, ZF = S["XW"], S["YF"], S["YE"], S["ZB"], S["ZF"]
     trim = o.get("trim_mat", "trim_s")
     # tapis d'allee, de la porte arriere a la porte avant
@@ -1243,22 +1203,17 @@ def interior(m, S, cs, o, B):
         s = sn(side)
         r0, r1 = xs(side, wx0 - 0.1, wx1 + 0.1)
         m.box(cs, "arriere_tringle_%s" % s, r0, wy1 + 0.065, ZB + 0.125, r1, wy1 + 0.1, ZB + 0.16, trim)
+        for j, xx in enumerate((wx0 - 0.07, wx1 + 0.07)):     # 1.44 : pattes vissees dans le bandeau
+            q0, q1 = xs(side, xx - 0.015, xx + 0.015)
+            m.box(cs, "arriere_tringle_%s_patte_%d" % (s, j), q0, wy1 + 0.07, ZB + 0.06, q1, wy1 + 0.095, ZB + 0.14,
+                  "iron_s")
         for j, xx in enumerate((wx0 - 0.0, wx1 + 0.0)):
             cl.hang(m, cs, "cut_arriere_rideau_in_%s_%d" % (s, j), (side * xx, wy1 + 0.075, ZB + 0.18), 0.13,
                     (wy1 - YF - 0.66) * 0.92, (0, 0, 1), o.get("drape_in", "cut_drape"), flip=(j == 0) == (side > 0))
-    # bahuts des angles avant (entre le bout des banquettes et la paroi avant, sous les fenetres)
+    # etageres ouvertes des angles avant (entre le bout des banquettes et la paroi avant, sous les fenetres) ;
+    # le theme pose ses objets sur le dessus (y = cupboard_h + 0.04)
     for side in (1, -1):
-        s = sn(side)
-        x0, x1 = xs(side, XW - 0.55, XW - 0.15)
-        z0, z1 = ZF - 0.3, ZF - 0.15
-        yt = o.get("cupboard_h", 2.38)
-        m.box(cs, "bahut_%s" % s, x0, YF - 0.02, z0, x1, yt, z1,
-              {"all": o.get("bench_wood", "beam_v"), "-z": o.get("cupboard_front", "porte_ar"), "+y": "planks"})
-        t0, t1 = xs(side, XW - 0.575, XW - 0.15)
-        m.box(cs, "bahut_%s_dessus" % s, t0, yt, z0 - 0.025, t1, yt + 0.04, z1, trim)
-        p0, p1 = xs(side, XW - 0.57, XW - 0.2)
-        m.box(cs, "bahut_%s_socle" % s, p0, YF - 0.02, z0 - 0.02, p1, YF + 0.08, z1 - 0.05,
-              o.get("bench_wood", "beam_v"))
+        corner_shelf(m, S, cs, o, side)
     if o.get("interior_fn"):
         o["interior_fn"](m, S, cs, B)
 
@@ -1315,31 +1270,74 @@ def barrel(m, cs, name, c, r, h, o=None, axis="y", hoops="iron_s"):
                   xx + 0.02, y + r * 0.92 + 0.018, z + r * 0.92 + 0.018, hoops)
 
 
-def chest(m, cs, name, lo, hi, front, o=None, body="crate", lid="chest_top", band="iron_s", lock="trim_s"):
-    """Coffre du modele : caisse (facade chest_front du cote front = '+x', '-x', '+z' ou '-z'), couvercle bombe
-    debordant, deux ferrures, serrure doree."""
-    o = o or {}
-    x0, y0, z0 = lo
-    x1, y1, z1 = hi
-    yl = y0 + (y1 - y0) * 0.68
-    m.box(cs, name, x0, y0, z0, x1, yl, z1, {"all": body, front: o.get("chest_front", "chest_front")})
-    m.box(cs, name + "_couvercle", x0 - 0.02, yl, z0 - 0.02, x1 + 0.02, y1, z1 + 0.02, {"all": body, "+y": lid})
-    ax = 2 if front in ("+x", "-x") else 0          # ferrures perpendiculaires a la facade
-    for k, f in enumerate((0.2, 0.8)):
-        if ax == 2:
-            zz = z0 + (z1 - z0) * f
-            m.box(cs, "%s_ferrure_%d" % (name, k), x0 - 0.04, y0 + 0.02, zz - 0.025, x1 + 0.04, y1 + 0.02, zz + 0.025,
-                  band)
-        else:
-            xx = x0 + (x1 - x0) * f
-            m.box(cs, "%s_ferrure_%d" % (name, k), xx - 0.025, y0 + 0.02, z0 - 0.04, xx + 0.025, y1 + 0.02, z1 + 0.04,
-                  band)
-    k_, s_ = "xyz".index(front[1]), (1 if front[0] == "+" else -1)
-    c = [(x0 + x1) / 2, yl - 0.02, (z0 + z1) / 2]
-    face = (hi if s_ > 0 else lo)[k_]
-    lo2, hi2 = [c[0] - 0.045, c[1] - 0.06, c[2] - 0.045], [c[0] + 0.045, c[1] + 0.05, c[2] + 0.045]
-    lo2[k_], hi2[k_] = min(face - s_ * 0.02, face + s_ * 0.05), max(face - s_ * 0.02, face + s_ * 0.05)
-    m.box(cs, name + "_serrure", *lo2, *hi2, lock)
+def corner_shelf(m, S, cs, o, side):
+    """1.44 : etagere ouverte d'un angle avant (remplace le bahut, meme encombrement : x de XW - 0.55 a XW - 0.15, z de
+    ZF - 0.3 a ZF - 0.15, du plancher a o["cupboard_h"]) : fond (face o["shelf_back"]), deux joues, socle, deux
+    tablettes, dessus moulure ; garniture posee (engagee de 2 cm) : linge plie et coussin sur le socle, pot couvert et
+    caissette sur la tablette du milieu, rouleau d'etoffe sur celle du haut."""
+    XW, YF, ZF = S["XW"], S["YF"], S["ZF"]
+    s = sn(side)
+    wood = o.get("bench_wood", "beam_v")
+    trim = o.get("trim_mat", "trim_s")
+    z0, z1 = ZF - 0.3, ZF - 0.15
+    yt = o.get("cupboard_h", 2.38)
+    nm = "etagere_angle_%s" % s
+    x0, x1 = xs(side, XW - 0.55, XW - 0.15)
+    m.box(cs, nm + "_fond", x0, YF - 0.02, z1 - 0.035, x1, yt, z1, {"all": wood, "-z": o.get("shelf_back", "planks_v")})
+    for j, (a, b) in enumerate(((XW - 0.55, XW - 0.505), (XW - 0.195, XW - 0.15))):
+        j0, j1 = xs(side, a, b)
+        m.box(cs, "%s_joue_%d" % (nm, j), j0, YF - 0.02, z0, j1, yt, z1 - 0.02, wood)
+    p0, p1 = xs(side, XW - 0.57, XW - 0.13)
+    m.box(cs, nm + "_socle", p0, YF - 0.02, z0 - 0.02, p1, YF + 0.08, z1 - 0.01, wood)
+    t0, t1 = xs(side, XW - 0.575, XW - 0.125)
+    m.box(cs, nm + "_dessus", t0, yt, z0 - 0.025, t1, yt + 0.04, z1, trim)
+    ys = (YF + 0.37, YF + 0.66)
+    for i, yy in enumerate(ys):
+        a0, a1 = xs(side, XW - 0.525, XW - 0.175)
+        m.box(cs, "%s_tablette_%d" % (nm, i), a0, yy - 0.035, z0 + 0.005, a1, yy, z1 - 0.025,
+              {"all": wood, "+y": "planks"})
+    zc = (z0 + z1) / 2 - 0.012
+    # en bas (sur le socle) : linge plie, coussin
+    b0, b1 = xs(side, XW - 0.49, XW - 0.21)
+    m.box(cs, nm + "_linge", b0, YF + 0.06, zc - 0.05, b1, YF + 0.15, zc + 0.05, o.get("shelf_linen", "linen"))
+    c0, c1 = xs(side, XW - 0.47, XW - 0.24)
+    m.box(cs, nm + "_coussin", c0, YF + 0.13, zc - 0.045, c1, YF + 0.22, zc + 0.045, o.get("cushion_mat", "cushion"))
+    # au milieu : pot couvert et caissette
+    yb = ys[0] - 0.02
+    cl.cylinder_y(m, cs, nm + "_pot", (side * (XW - 0.42), yb, zc), 0.05, 0.15, o.get("shelf_pot", "barrel_side"),
+                  end=o.get("shelf_pot_top", "barrel_top"))
+    k0, k1 = xs(side, XW - 0.33, XW - 0.2)
+    m.box(cs, nm + "_caissette", k0, yb, zc - 0.045, k1, yb + 0.12, zc + 0.045,
+          {"all": "crate_side", "+y": "crate_top"})
+    # en haut : rouleau d'etoffe couche
+    yb = ys[1] - 0.02
+    cl.cylinder_x(m, cs, nm + "_rouleau", (side * (XW - 0.36), yb + 0.05 * 0.92, zc), 0.05, 0.24,
+                  o.get("shelf_roll", "fabric"), end=o.get("shelf_roll_end", "linen"))
+
+
+def side_barrel(m, S, cs, o, side=-1, z0=None, z1=None):
+    """1.44 : tonneau d'eau couche sous le plancher entre les roues (flanc droit par defaut ; remplace le coffre
+    suspendu) : son dessus engage de 2.5 cm sous le bas de caisse, son flanc interieur dans le caisson ; deux etriers
+    de fer montes dans le bas de caisse, robinet de laiton vers l'arriere."""
+    XW, YF0 = S["XW"], S["YF0"]
+    z0 = S["ZRA"] + S["RR"] + 0.25 if z0 is None else z0
+    z1 = S["ZFA"] - S["RF"] - 0.29 if z1 is None else z1
+    r = 0.2
+    a = r * 0.92
+    xc = side * (XW - 0.1)
+    yc = YF0 - 0.16 + 0.025 - a
+    zc = (z0 + z1) / 2
+    L = z1 - z0
+    barrel(m, cs, "tonneau_flanc", (xc, yc, zc), r, L, o, axis="z")
+    metal = o.get("bracket_mat", "iron_s")
+    for k, f in enumerate((-0.28, 0.28)):
+        zz = zc + L * f
+        e0, e1 = xs(side, XW - 0.1 + a + 0.005, XW - 0.1 + a + 0.045)
+        m.box(cs, "tonneau_flanc_etrier_%d" % k, e0, yc - 0.06, zz - 0.035, e1, YF0 - 0.12, zz + 0.035, metal)
+    m.box(cs, "tonneau_flanc_robinet", xc - 0.03, yc - 0.1, z0 - 0.07, xc + 0.03, yc - 0.04, z0 + 0.02,
+          o.get("handle_mat", "trim_s"))
+    m.box(cs, "tonneau_flanc_bec", xc - 0.016, yc - 0.15, z0 - 0.07, xc + 0.016, yc - 0.09, z0 - 0.038,
+          o.get("handle_mat", "trim_s"))
 
 
 def door_porthole(m, pb, name, d, cy, r=0.12, glass="cut_porthole", ring="brass_s"):
@@ -1356,7 +1354,7 @@ def door_porthole(m, pb, name, d, cy, r=0.12, glass="cut_porthole", ring="brass_
               ring, frame=fr)
 
 
-# ---------------------------------------------------------------- lanternes, bannieres, coffre
+# ---------------------------------------------------------------- lanternes
 def scroll_bracket(m, bone, name, wall, hook, o, hook_box=True):
     """Potence de fer forge : bras epais (0.06), gousset plein sous les deux tiers du bras, volute (anneau) sous le
     bras au bout du gousset terminee par une goutte doree, fleuron dore au bout du bras, crochet."""
@@ -1434,51 +1432,6 @@ def lanterns(m, S, cs, o, atts=None):
     return lights
 
 
-def banners(m, S, cs, o, z_center=None, width=1.05, length=1.3, sides=(1, -1)):
-    """Grandes bannieres sur les flancs (os banniere_k, pivot au bord haut), tringle doree a pommeaux."""
-    out = []
-    zc = S["ZRA"] if z_center is None else z_center
-    for k, side in enumerate(sides):
-        x = side * (S["XW"] + 0.17)
-        top = (x, S["YE"] + 0.02, zc)
-        b = m.bone("banniere_%d" % k, cs, pivot=top)
-        cl.hang(m, b, "cut_banniere_%d" % k, top, width, length, (side, 0, 0), o.get("banner_mat", "cut_banner"))
-        r0, r1 = xs(side, S["XW"] + 0.15, S["XW"] + 0.22)
-        m.box(cs, "tringle_%d" % k, r0, S["YE"] - 0.02, zc - width / 2 - 0.06, r1, S["YE"] + 0.08,
-              zc + width / 2 + 0.06, o.get("trim_mat", "trim_s"))
-        for j, dz in enumerate((-width / 2 - 0.07, width / 2 + 0.07)):
-            q0, q1 = xs(side, S["XW"] + 0.13, S["XW"] + 0.24)
-            m.box(cs, "tringle_%d_pommeau_%d" % (k, j), q0, S["YE"] - 0.045, zc + dz - 0.045, q1, S["YE"] + 0.105,
-                  zc + dz + 0.045, o.get("trim_mat", "trim_s"))
-        for j, dz in enumerate((-width / 2 + 0.05, width / 2 - 0.05)):
-            q0, q1 = xs(side, S["XW"] + 0.05, S["XW"] + 0.18)
-            m.box(cs, "tringle_%d_patte_%d" % (k, j), q0, S["YE"] + 0.02, zc + dz - 0.03, q1, S["YE"] + 0.055,
-                  zc + dz + 0.03, "iron_s")
-        out.append(b)
-    return out
-
-
-def side_chest(m, S, cs, o, side=-1, z0=None, z1=None):
-    """Coffre suspendu sous le plancher entre les roues (flanc droit par defaut) : caisse, couvercle, ferrures,
-    serrure, deux etriers de fer."""
-    XW, YF0 = S["XW"], S["YF0"]
-    z0 = S["ZRA"] + S["RR"] + 0.25 if z0 is None else z0
-    z1 = S["ZFA"] - S["RF"] - 0.29 if z1 is None else z1
-    k_out = "+x" if side > 0 else "-x"
-    a0, a1 = xs(side, XW - 0.3, XW + 0.08)
-    yb, yt = YF0 - 0.58, YF0 - 0.14
-    m.box(cs, "coffre_flanc", a0, yb, z0, a1, yt, z1, {"all": "crate", k_out: o.get("chest_front", "crate"),
-          "+y": "crate"})
-    for k, zz in enumerate((z0 + 0.12, z1 - 0.12)):
-        b0, b1 = xs(side, XW - 0.32, XW + 0.125)
-        m.box(cs, "coffre_flanc_ferrure_%d" % k, b0, yb - 0.02, zz - 0.04, b1, yt + 0.02, zz + 0.04, "iron_s")
-    c0, c1 = xs(side, XW - 0.34, XW + 0.1)
-    m.box(cs, "coffre_flanc_cerclage", c0, yb + 0.1, z0 - 0.02, c1, yb + 0.15, z1 + 0.02, "iron_s")
-    l0, l1 = xs(side, XW + 0.08, XW + 0.13)
-    zm = (z0 + z1) / 2
-    m.box(cs, "coffre_flanc_serrure", l0, yt - 0.2, zm - 0.06, l1, yt - 0.06, zm + 0.06, "trim_s")
-
-
 # ---------------------------------------------------------------- assemblage
 def build(m, S, o=None):
     """Structure commune ; o = options du theme (materiaux, disposition des parois, ...). Renvoie un dict."""
@@ -1516,18 +1469,14 @@ def build(m, S, o=None):
         B["lug_top"] = S["YC"]
     B["deck_y"] = S["YC"]
     B["driver"] = porch(m, S, cs, o)
-    d0, d1 = S["DOOR"]
-    stairs(m, S, cs, "escalier_g", o, "x", 1, d0 + 0.12, d1 - 0.12, S["YF0"] - 0.19, start=S["XW"] + 0.1,
-           run=o.get("stair_run", 0.25))
-    if o.get("rear_stairs", True):
-        stairs(m, S, cs, "escalier_ar", o, "z", -1, -0.42, 0.42, S["YF0"] - 0.23, start=S["ZB"] - 0.23)
-    if o.get("side_chest", True):
-        side_chest(m, S, cs, o)
+    # 1.44 : plus d'escaliers (porte laterale, porte arriere) ni de coffre suspendu : le bas de caisse et la lisse
+    # ferment le dessous des portes ; un tonneau d'eau prend la place du coffre (o["side_barrel"])
+    if o.get("side_barrel", True):
+        side_barrel(m, S, cs, o)
     B["cabin_seats"] = cabin(m, S, cs, o)
     B["lights"] = lanterns(m, S, cs, o, B["atts"])
     if o.get("amenagement", True):
         interior(m, S, cs, o, B)
-    B["bannieres"] = banners(m, S, cs, o, **o.get("banner_kw", {}))
     B["pivots"] = {"roue_ar_g": B["roue_ar_g"], "roue_ar_d": B["roue_ar_d"], "roue_av_g": B["roue_av_g"],
                    "roue_av_d": B["roue_av_d"], "train_avant": B["train_avant"], "brancards": B["hitch"]}
     return B
@@ -1538,7 +1487,149 @@ HORSE_BACK = 2.3        # du point d'attelage a l'origine du cheval (bout des br
 HORSE_NOSE = 1.95       # de l'origine du cheval au bout du nez
 
 
-def descriptor(S, B, model, sound_profile, theme, particles, anchors_extra=None, boxes=None, attachments=None):
+# cotes (longueur, largeur) des caravanes 6 a 10 en 1.43, escaliers compris : la largeur cadre la camera de pilotage
+# (CaravanCamera), la longueur la place demandee a l'invocation ; la 1.44 les garde (vue de pilotage inchangee)
+FRAME_DIMS = (8.969, 4.859)
+
+# 1.44 : la caisse est solide (on marche sur le toit) : les boites de collision collent a la geometrie visible, ni plus
+# hautes ni plus larges qu'elle (a 5 cm pres). Le toit est un arc : on l'approche par des tranches de ROOF_STEP ; les
+# objets du toit (bagages et leurs pieces rapportees, chaudiere, cristaux, trophees) par une carte des hauteurs au pas
+# ROOF_CELL, regroupee en rectangles de meme hauteur (a ROOF_STEP pres) ; un rectangle de moins de ROOF_MIN_SIDE de
+# cote (corne, crete, tige) n'a pas de boite.
+ROOF_STEP = 0.06
+ROOF_CELL = 0.1
+ROOF_MIN_SIDE = 0.2
+SOFT_ATTACHMENTS = ("cobweb", "candle", "vines", "lantern", "chain", "lightning_rod", "rope", "torch")
+
+
+def _obb_corners(o):
+    c, A, h = o[2], o[3], o[4]
+    return np.array([c + A @ (h * np.array([sx, sy, sz])) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+
+
+def arc_x(S, y):
+    """Demi-largeur de la face exterieure du toit a la hauteur y."""
+    d = y - S["yc"]
+    return math.sqrt(max(0.0, S["Rr"] ** 2 - d * d))
+
+
+def roof_object_boxes(S, model, atts):
+    """Boites des objets poses sur le toit ou qui le depassent de plus de 15 cm : carte des hauteurs (haut exact des
+    elements et des pieces rapportees solides sur la verticale de chaque case) au pas ROOF_CELL ; puis, du plus haut
+    au plus bas, le plus grand rectangle de cases dont le haut est a ROOF_STEP pres du sien : une boite au sommet du
+    rectangle, jamais plus haute que ce qu'elle couvre (a ROOF_STEP pres), au plus une demi-case plus large."""
+    XR, cell = S["XR"], ROOF_CELL
+    zr0, zr1 = S["ZRB"] - 0.3, S["ZRF"] + 0.4
+    found = [o for o in cl.elem_obbs(model) if "apercu_pieces" not in o[1] and not o[1][0].startswith("lanterne")]
+    for o, a in zip(cl.att_obbs(atts), [a for a in atts if a.get("item") or a.get("fallback")]):
+        it = (a.get("item") or a.get("fallback") or "").split(":")[-1]
+        if not (a.get("hang") or any(k in it for k in SOFT_ATTACHMENTS)):
+            found.append(o)
+    xs = np.arange(-XR - 0.1 + cell / 2, XR + 0.1, cell)
+    zs = np.arange(zr0 + cell / 2, zr1, cell)
+    top = np.full((len(xs), len(zs)), -np.inf)
+    bot = np.full((len(xs), len(zs)), np.inf)
+    for o in found:
+        P = _obb_corners(o)
+        lo, hi = P.min(0), P.max(0)
+        near = 0.0 if lo[0] < 0.0 < hi[0] else min(abs(lo[0]), abs(hi[0]))
+        if near > XR or hi[0] > XR + 0.05 or lo[0] < -XR - 0.05 or hi[2] < zr0 or lo[2] > zr1:
+            continue
+        if hi[1] <= roof_y(S, near) + 0.15 or lo[1] <= S["YE"] - 0.1:
+            continue
+        mi = np.nonzero((xs >= lo[0]) & (xs <= hi[0]))[0]
+        mj = np.nonzero((zs >= lo[2]) & (zs <= hi[2]))[0]
+        if not len(mi) or not len(mj):
+            continue
+        # haut et bas exacts de la boite orientee sur la verticale de chaque case
+        gx, gz = np.meshgrid(xs[mi], zs[mj], indexing="ij")
+        c, A, h = o[2], o[3], o[4]
+        d = np.stack([gx - c[0], -c[1] + 0.0 * gx, gz - c[2]], -1)
+        u = d @ A
+        v = A[1, :]
+        t0 = np.full(gx.shape, -np.inf)
+        t1 = np.full(gx.shape, np.inf)
+        for k in range(3):
+            if abs(v[k]) < 1e-9:
+                out_k = np.abs(u[..., k]) > h[k]
+                t0[out_k], t1[out_k] = np.inf, -np.inf
+                continue
+            a_, b_ = (-h[k] - u[..., k]) / v[k], (h[k] - u[..., k]) / v[k]
+            t0 = np.maximum(t0, np.minimum(a_, b_))
+            t1 = np.minimum(t1, np.maximum(a_, b_))
+        hit = t0 <= t1
+        sub = np.ix_(mi, mj)
+        top[sub] = np.where(hit, np.maximum(top[sub], t1), top[sub])
+        bot[sub] = np.where(hit, np.minimum(bot[sub], t0), bot[sub])
+    covered = np.isfinite(top)
+    done = ~covered
+    out = []
+    while not done.all():
+        i, j = np.unravel_index(np.argmax(np.where(done, -np.inf, top)), top.shape)
+        T = top[i, j]
+        ok = covered & (top >= T - ROOF_STEP)
+        i0 = i1 = i
+        j0 = j1 = j
+        grown = True
+        while grown:
+            grown = False
+            if i0 > 0 and ok[i0 - 1, j0:j1 + 1].all():
+                i0 -= 1
+                grown = True
+            if i1 < len(xs) - 1 and ok[i1 + 1, j0:j1 + 1].all():
+                i1 += 1
+                grown = True
+            if j0 > 0 and ok[i0:i1 + 1, j0 - 1].all():
+                j0 -= 1
+                grown = True
+            if j1 < len(zs) - 1 and ok[i0:i1 + 1, j1 + 1].all():
+                j1 += 1
+                grown = True
+        rect = (slice(i0, i1 + 1), slice(j0, j1 + 1))
+        done[rect] |= top[rect] <= T + 1e-9
+        if min(i1 - i0 + 1, j1 - j0 + 1) * cell < ROOF_MIN_SIDE - 1e-9:
+            continue
+        out.append([xs[i0] - cell / 2, float(bot[rect].min()), zs[j0] - cell / 2, xs[i1] + cell / 2, float(T),
+                    zs[j1] + cell / 2])
+    # une boite couverte (en plan) par une plus haute est inutile
+    keep = []
+    for k, b in enumerate(out):
+        if not any(c is not b and c[4] >= b[4] - 1e-9 and c[0] <= b[0] + 1e-9 and c[2] <= b[2] + 1e-9
+                   and c[3] >= b[3] - 1e-9 and c[5] >= b[5] - 1e-9 and (c[4] > b[4] + 1e-9 or out.index(c) < k)
+                   for c in out):
+            keep.append(b)
+    return keep
+
+
+def collision_boxes(S, model, atts):
+    """1.44 : boites de collision collees a la geometrie (voir ROOF_STEP) : dessous de caisse et perron (jusqu'au
+    bas de caisse boulonne), roues (jusqu'a la jante, moyeux exclus), parois (panneaux et moulures, jusque sous
+    l'avant-toit ; le perron reste ouvert sous l'auvent), bord de l'avant-toit, tranches du toit, objets du toit."""
+    XR, YR, YC, YF = S["XR"], S["YR"], S["YC"], S["YF"]
+    xb = S["XW"] + 0.04                                          # cadres et moulures des panneaux : 4 a 6 cm
+    xu = S["XW"] + 0.18                                          # bas de caisse boulonne
+    xt = max(S["TR"], S["TF"]) + S["wheel_w"] / 2 + 0.045        # jante des roues
+    boxes = [
+        [-xu, 0.0, S["ZB"] - 0.26, xu, YF, S["ZP"]],
+        # roues : la boite inscrite dans le haut de la roue (coin sur le bandage), jamais plus grande qu'elle
+        [-xt, 0.0, S["ZRA"] - 0.8 * S["RR"], xt, min(YF, S["hubR"] + 0.6 * S["RR"]), S["ZRA"] + 0.8 * S["RR"]],
+        [-xt, 0.0, S["ZFA"] - 0.8 * S["RF"], xt, min(YF, S["hubF"] + 0.6 * S["RF"]), S["ZFA"] + 0.8 * S["RF"]],
+        [-xb, YF, S["ZB"] - 0.05, xb, YR - 0.07, S["ZF"] + 0.05],
+        [-XR, YR - 0.07, S["ZRB"], XR, YR, S["ZRF"]],
+    ]
+    y = YR
+    while y < YC - 0.015:
+        y1 = min(y + ROOF_STEP, YC - 0.01)
+        x1 = arc_x(S, y1)
+        boxes.append([-x1, y, S["ZRB"], x1, y1, S["ZRF"]])
+        y = y1
+    boxes += roof_object_boxes(S, model, atts)
+    return [[round(float(v), 3) for v in b] for b in boxes]
+
+
+def descriptor(S, B, model, sound_profile, theme, particles, anchors_extra=None, boxes=None, attachments=None,
+               frame_dims=FRAME_DIMS):
+    """Descripteur caravanes/caravane_<id>.json. Boites de collision : collision_boxes (1.44)."""
     lo, hi = cl.model_bounds(model)
     hitch = B["hitch"]
     horse_z = hitch[2] + S["SHAFT"] - 0.7
@@ -1546,15 +1637,16 @@ def descriptor(S, B, model, sound_profile, theme, particles, anchors_extra=None,
     rear = float(lo[2])
     length = nose - rear
     width = float(max(hi[0], -lo[0]) * 2)
+    if frame_dims:
+        length, width = max(length, frame_dims[0]), max(width, frame_dims[1])
+        rear = nose - length
     height = float(hi[1])
     seats = [{"pos": list(B["driver"]["seat"]), "yaw": 0.0}]
     for pos, yaw in B["cabin_seats"]:
         seats.append({"pos": list(pos), "yaw": yaw})
     XW = S["XW"]
     if boxes is None:
-        boxes = [[-S["TR"] - 0.15, 0.0, S["ZB"] - 0.25, S["TR"] + 0.15, S["YF"], S["ZP"]],
-                 [-S["XR"], S["YF"], S["ZB"] - 0.05, S["XR"], S["YC"], S["ZRF"]],
-                 [-0.8, S["YC"], S["DECK"][0], 0.8, round(float(hi[1]), 2), S["DECK"][1]]]
+        boxes = collision_boxes(S, model, list(B.get("atts", [])) if attachments is None else attachments)
     lights = [list(p) for p in B["lights"]]
     anchors = {
         "wheels_front": [0.0, S["hubF"], S["ZFA"]],

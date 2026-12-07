@@ -15,9 +15,17 @@ gauche, 3/4 arriere droit. Les caravanes dont l'apercu manque sont sautees.
         assises (yeux a y du siege + 1) vers l'allee, l'avant et l'arriere ; puis les controles : balayage de la
         porte de 0 a l'angle (rien ne la traverse) et volumes des passagers (rien dedans), ecrits sur la planche et
         dans la console.
-    CARAVANES_B_OUT=<dossier> CARAVANES_B_AVANT=<dossier des apercus 1.42> python3 tools/caravanes_b/planches_b.py \
+    CARAVANES_B_OUT=<dossier> CARAVANES_B_AVANT=<dossier des apercus d'avant> python3 tools/caravanes_b/planches_b.py \
         avant_apres [id ...]
-        <OUT>/caravane_<id>_avant_apres.png : memes vues avant (1.42) / apres.
+        <OUT>/caravane_<id>_avant_apres.png : memes vues avant / apres (+ flancs gauche et droit, avant de
+        l'habitacle).
+
+1.44 : controle des objets flottants (dans la planche interieur, ou seul) :
+
+    CARAVANES_B_OUT=<dossier> python3 tools/caravanes_b/planches_b.py flottants [id ...]
+        elements et pieces rapportees qui ne touchent pas la masse de la caravane (composantes connexes du graphe
+        « se touchent a 3,5 cm pres » : le resolveur tient les plans decoupes a 1/32 bloc des faces voisines), hors la
+        plus grande ; zero attendu.
 """
 import base64
 import math
@@ -167,6 +175,60 @@ def checks(model, desc, base_model=None, step=5.0):
     return lines
 
 
+def flottants(model, atts, tol=0.035):
+    """1.44 : groupes d'elements (et de pieces rapportees) qui ne touchent pas la masse principale de la caravane :
+    composantes connexes du graphe « boites orientees a moins de tol l'une de l'autre », hors la plus grande. Renvoie
+    une liste de listes de noms (vide = rien ne flotte). Une piece suspendue (hang) tient a son crochet par la chaine
+    que le jeu dessine (comptee ici comme une tige de 4 cm), une lanterne posee par son socle ; les vitres (glow_*vitre*) sont tenues dans leur
+    encadrement (leur contour est celui du jour du chambranle), on ne les compte pas."""
+    ob = [o for o in cl.elem_obbs(model) if "apercu_pieces" not in o[1]
+          and not (o[0].startswith("glow_") and "vitre" in o[0])] + cl.att_obbs(atts)
+    for i, a in enumerate(atts):
+        it = (a.get("item") or a.get("fallback") or "").split(":")[-1]
+        if it.endswith("lantern") and not a.get("hang") and a.get("block", True):
+            # lanterne posee : son socle est au bas du bloc (l'apercu dessine la lanterne suspendue, 1 px plus haut)
+            p, sc = a["pos"], a.get("scale", 1.0)
+            base = np.array([-p[0] / 16.0, p[1] / 16.0, -p[2] / 16.0])
+            ob.append(("socle_%d" % i, ["socle"], base + np.array([0.0, sc / 32.0, 0.0]), np.eye(3),
+                       np.array([0.18 * sc, sc / 32.0, 0.18 * sc])))
+        if a.get("hang") and a.get("chain"):
+            p = a["pos"]
+            hook = np.array([-p[0] / 16.0, p[1] / 16.0, -p[2] / 16.0])
+            L = a["chain"] / 16.0 + 0.02
+            ob.append(("chaine_%d" % i, ["chaine"], hook - np.array([0.0, L / 2 - 0.01, 0.0]), np.eye(3),
+                       np.array([0.02, L / 2, 0.02])))
+    n = len(ob)
+    C = np.array([o[2] for o in ob], float)
+    R = np.array([np.linalg.norm(o[4]) for o in ob], float)
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i in range(n - 1):
+        d = np.linalg.norm(C[i + 1:] - C[i], axis=1)
+        for j in np.nonzero(d <= R[i + 1:] + R[i] + tol)[0] + i + 1:
+            a, b = find(i), find(int(j))
+            if a == b:
+                continue
+            if cl.obb_overlap(ob[i][2], ob[i][3], ob[i][4], ob[j][2], ob[j][3], ob[j][4], -tol):
+                parent[a] = b
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(ob[i][0])
+    gs = sorted(groups.values(), key=len, reverse=True)
+    return gs[1:]
+
+
+def flottants_lines(model, desc):
+    gs = flottants(model, desc.get("attachments") or [])
+    if not gs:
+        return ["flottants : aucun (tout touche la caravane)"]
+    return ["FLOTTANT : %s" % ", ".join(g[:6]) for g in gs[:12]]
+
+
 def planche_interieur(cid, out_name=None):
     model, tex = load(cid)
     if model is None:
@@ -205,7 +267,7 @@ def planche_interieur(cid, out_name=None):
                       cl.render_in(model, tex, W, H, fov=78, flats=others(2), **seat_eye(seats[2], "avant"))))
         views.append(("place 4 (droite, avant) : vers l'arriere (porte fermee)",
                       cl.render_in(model, tex, W, H, fov=78, flats=others(4), **seat_eye(seats[4], "arriere"))))
-    lines = checks(model, desc, base_model=load_avant(cid)[0])
+    lines = checks(model, desc, base_model=load_avant(cid)[0]) + flottants_lines(model, desc)
     for ln in lines:
         print("  ", cid, ln)
     rows = (len(views) + 1) // 2
@@ -216,7 +278,8 @@ def planche_interieur(cid, out_name=None):
     dr.text((8, 6), "caravane_%s : porte arriere animee et interieur (1.43) ; %d elements ; doors=%s" % (
         cid, n_el, json.dumps(desc.get("doors"))), fill=(240, 230, 210))
     for i, ln in enumerate(lines):
-        dr.text((8, 24 + 16 * i), ln, fill=(255, 140, 120) if ln.isupper() or ln.startswith(("PORTE", "PASSAGER"))
+        dr.text((8, 24 + 16 * i), ln, fill=(255, 140, 120) if ln.isupper() or ln.startswith(("PORTE", "PASSAGER",
+                                                                                             "FLOTTANT"))
                 else (170, 220, 170))
     for i, (t, im) in enumerate(views):
         x, y = 8 + (i % 2) * (W + 8), hdr + (i // 2) * (H + 8)
@@ -260,11 +323,18 @@ def planche_avant_apres(cid):
                 m, x, W, H, fov=78, flats=[q for s in seats[1:4] for q in cl.mannequin_quads(s)],
                 **seat_eye(seats[4], "arriere"))),
             ("arriere a hauteur d'homme", lambda m, x, r: cl.render_in(m, x, W, H, eye=(-0.35, 2.35, -4.6),
-                                                                        target=(0.05, 2.1, 0.5), fov=58, rots=r))):
+                                                                        target=(0.05, 2.1, 0.5), fov=58, rots=r)),
+            ("flanc gauche (porte laterale) a hauteur d'homme", lambda m, x, r: cl.render_in(
+                m, x, W, H, eye=(5.2, 1.7, -0.2), target=(0.0, 1.3, -0.2), fov=50)),
+            ("flanc droit (sous le plancher) a hauteur d'homme", lambda m, x, r: cl.render_in(
+                m, x, W, H, eye=(-5.2, 1.4, 0.1), target=(0.0, 1.1, 0.0), fov=50)),
+            ("place 1 (gauche, arriere) vers l'avant", lambda m, x, r: cl.render_in(
+                m, x, W, H, fov=78, flats=[q for s in seats[2:5] for q in cl.mannequin_quads(s)],
+                **seat_eye(seats[1], "avant")))):
         rows.append((t, fn(a_model, a_tex, {}), fn(b_model, b_tex, door_rots(desc))))
     sh = Image.new("RGB", (8 + 2 * (W + 8), 26 + len(rows) * (H + 8)), (18, 16, 22))
     dr = ImageDraw.Draw(sh)
-    dr.text((8, 6), "caravane_%s : AVANT (1.42, a gauche) / APRES (1.43, porte ouverte quand elle existe)" % cid,
+    dr.text((8, 6), "caravane_%s : AVANT (a gauche) / APRES (porte ouverte quand elle existe)" % cid,
             fill=(240, 230, 210))
     for i, (t, a, b) in enumerate(rows):
         y = 26 + i * (H + 8)
@@ -285,5 +355,13 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["avant_apres"]:
         for c in sys.argv[2:] or IDS:
             planche_avant_apres(c)
+    elif sys.argv[1:2] == ["flottants"]:
+        for c in sys.argv[2:] or IDS:
+            mdl, _tex = load(c)
+            if mdl is None:
+                print("pas d'apercu pour", c)
+                continue
+            for ln in flottants_lines(mdl, load_desc(c)):
+                print("  ", c, ln)
     else:
         main()
