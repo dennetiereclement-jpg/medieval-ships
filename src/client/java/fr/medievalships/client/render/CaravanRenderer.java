@@ -527,7 +527,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 						rig.pose(pose, rs);
 					}
 					for (int b : inside) {
-						pose.hidden[b] = true;
+						model.hide(pose, model.bones.get(b));
 					}
 					model.rigidGroups = rigid;
 					model.render(pose, texture, emitter.begin(entry, vertices, light, lit, glow, true, RenderCulling.active(), true));
