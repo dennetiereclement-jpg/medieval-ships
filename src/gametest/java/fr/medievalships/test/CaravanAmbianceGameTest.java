@@ -290,6 +290,12 @@ final class CaravanAmbianceGameTest {
 
 		// ---- the rain: on the canvas inside (louder in a thunderstorm), the drops off the eaves
 		server.computeOnServer(srv -> CaravanApi.summon(player(srv), CaravanType.ROYALE, srv.getOverworld(), new Vec3d(cx, Y, cz), 0f) != null);
+		// the platform's biome may know no rain: plains around the caravan for the test, its own biome back after
+		String biome = server.computeOnServer(srv -> srv.getOverworld().getBiome(BlockPos.ofFloored(cx, Y + 4, cz)).getKey()
+				.map(k -> k.getValue().toString()).orElse("minecraft:plains"));
+		String biomeBox = (x0 - 4) + " " + (GROUND - 4) + " " + (z0 + 6) + " " + (x0 + 20) + " " + (GROUND + 19) + " " + (z0 + 30);
+		server.runCommand("fillbiome " + biomeBox + " minecraft:plains");
+		context.waitTicks(5);
 		server.runCommand("weather rain");
 		context.waitTicks(5);
 		boolean rains = server.computeOnServer(srv -> {
@@ -297,7 +303,7 @@ final class CaravanAmbianceGameTest {
 			return srv.getOverworld().hasRain(BlockPos.ofFloored(c.getX(), c.getY() + CaravanRain.eaves(c.spec()).top() + 0.6, c.getZ()));
 		});
 		if (!rains) {
-			log.accept("caravanes 1.44: no rain falls on this platform (its biome): the rain's checks are skipped");
+			log.accept("caravanes 1.44: no rain falls on this platform (biome " + biome + ", plains asked for): the rain's checks are skipped");
 		} else {
 			boolean seated = server.computeOnServer(srv -> CaravanApi.board(active(srv), player(srv), 1));
 			int drips0 = context.computeOnClient((MinecraftClient c) -> CaravanAmbianceClient.drips);
@@ -328,6 +334,7 @@ final class CaravanAmbianceGameTest {
 			log.accept("caravanes 1.44: rain on the canvas " + f(rainVol) + ", in the thunderstorm " + f((Float) storm[0]) + ", loops started " + storm[1]);
 		}
 		server.runCommand("weather clear");
+		server.runCommand("fillbiome " + biomeBox + " " + biome);
 
 		// ---- the driver's tunes and words: drawn by the server after 20 s of travel
 		double min = cs.chatterMinSeconds, max = cs.chatterMaxSeconds;
