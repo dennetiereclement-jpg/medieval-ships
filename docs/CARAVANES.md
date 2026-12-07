@@ -206,8 +206,8 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   3 à 10 blocs devant les sabots avant, les points (tous les 0,5 bloc) qui tombent sur la route, à la hauteur des sabots
   ±1 (bloc de route sous un bloc non plein) ; un point de chaque côté (±1 bloc) compte pour un quart, pour viser le milieu
   d'une route large. La direction retenue garde le plus de route sous le cheval (à 12 % près) en restant **la plus
-  proche du cap actuel** : tout droit aux carrefours, la branche la plus douce dans un virage ; à égalité, celle déjà
-  suivie, sinon la droite (le bout d'un T).
+  proche du cap actuel** : tout droit aux carrefours, la branche la plus douce dans un virage ; à égalité (un T), le côté
+  vers lequel il penchait déjà (la droite s'il arrive parfaitement droit).
 - Le cheval tourne vers ce point par une **poursuite douce** (visée à 8 blocs), avec **le même braquage borné que le
   joueur** (pas plus de tours par tick que la direction à la main) ; un virage trop serré pour l'allure fait ralentir
   l'attelage (jusqu'à 60 % de la vitesse visée) le temps de le prendre, puis il repart.
