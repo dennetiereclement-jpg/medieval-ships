@@ -148,6 +148,18 @@ Pour tous :
   Nautilus. Exemple complet dans
   [docs/COMMANDES.md](docs/COMMANDES.md#scénarios-de-quêtes--pnj).
 
+La version 1.43.0 améliore les **caravanes** (`medieval-ships-1.43.0.jar`). Chaque joueur a une **malle de voyage**
+commune à ses dix caravanes et sauvegardée avec le monde : **Maj + clic droit** sur la caravane (ou son cheval), ou la
+touche **Inventaire** une fois assis, ouvre un coffre « Malle — <caravane> » de 3 rangées (réglable de 1 à 6), partagé en
+direct avec les passagers autorisés, fermé dès que la caravane est renvoyée ou que l'on s'éloigne, sans jamais rien lâcher
+au sol (API `CaravanApi.trunk`). La **porte arrière** s'ouvre et se referme avec un battement amorti et les sons de porte
+en bois quand la malle est ouverte, quand un passager monte ou descend, et quand le propriétaire s'approche de l'arrière
+(battants `porte*` déclarés par le champ `doors` du descripteur). Les **routes** accélèrent l'attelage (chemins, pavés,
+briques de pierre, planches des ponts… : × 1,2) et le **sable**, la neige profonde ou la boue le ralentissent (× 0,7),
+selon deux tags de blocs modifiables par datapack, avec un petit signe à côté des fers du HUD. La **caméra de pilotage**
+des caravanes montre maintenant la tête du cheval et la route par-dessus le toit. Voir
+[docs/CARAVANES.md](docs/CARAVANES.md#malle-porte-routes-et-caméra-1430).
+
 La version 1.42.0 ajoute une **caméra de pilotage** et une **ambiance sonore** à tous les véhicules, et **10 caravanes
 de voyage** pilotables (`medieval-ships-1.42.0.jar`). À la barre de n'importe quel navire (ou sur la banquette d'une
 caravane), la caméra passe derrière et au-dessus du véhicule, à une distance calculée sur sa taille ; **clic gauche

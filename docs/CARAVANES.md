@@ -109,6 +109,71 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   ferme au galop) ; ce sont les seuls pas (les profils de sons n'ont plus de couche de sabots). Grondement des roues et
   souffle du cheval selon l'allure : profils de l'équipe des sons.
 
+## Malle, porte, routes et caméra (1.43.0)
+
+### Malle de voyage
+
+- **Une malle par propriétaire**, commune à ses dix caravanes (la caravane n'est jamais sauvegardée : la malle l'est, avec
+  le monde, dans `data/medievalships_caravanes.dat`, chaque objet avec ses composants). Ce qu'on y range se retrouve après
+  un renvoi, une nouvelle invocation (même d'une autre caravane), une déconnexion ou un redémarrage.
+- **Ouvrir** : **Maj + clic droit** sur la caravane ou sur son cheval, à pied ; **touche Inventaire (E)** une fois assis
+  dans la caravane (banquette ou place intérieure, comme le coffre d'un âne). Écran de coffre vanilla, titré
+  « Malle — <nom de la caravane> » (« Trunk — … » en anglais), de `trunkRows` rangées (3 par défaut, soit 27 cases ;
+  54 cases au plus). Avec l'objet d'invocation en main, Maj + clic droit renvoie la caravane comme avant.
+- **Qui** : le propriétaire et les joueurs autorisés à monter (mêmes règles que pour monter : `caravanPassengers`, équipe,
+  liste `/caravane autoriser`, `CaravanApi.PASSENGER_CHECK`). Les autres reçoivent « Vous n'êtes pas autorisé à ouvrir la
+  malle de … ». Deux joueurs qui l'ouvrent en même temps voient **la même** malle, en direct.
+- **Anti-duplication / anti-perte** : l'écran se ferme dès que la caravane est renvoyée ou supprimée, que le joueur
+  s'éloigne à plus de 6 blocs de la caravane (sauf s'il est à bord) ou qu'il n'a plus le droit de monter ; la pile tenue
+  au curseur à la fermeture retourne dans l'inventaire du joueur, sinon dans la malle : **rien n'est lâché au sol**.
+  Chaque changement marque les données à sauvegarder. Si `trunkRows` est réduit, les cases plus loin qui contiennent
+  encore quelque chose restent affichées jusqu'à ce qu'on les vide. Un objet illisible au chargement (mod retiré) est
+  mis de côté tel quel dans le fichier et revient dans la malle quand il redevient lisible.
+- Sons vanilla d'ouverture et de fermeture de tonneau à l'arrière de la caravane ; la porte arrière reste ouverte tant
+  qu'un joueur a la malle ouverte.
+- `caravanes.trunk: false` coupe la malle (la touche E à bord ouvre alors l'inventaire du joueur, comme d'habitude).
+
+### Porte arrière animée
+
+- Le descripteur déclare les battants (`doors`, voir « Descripteur ») ; le modèle les dessine dans des groupes `porte`
+  ou `porte_<suffixe>`, enfants de `caisse`, pivot sur les gonds, fermés au repos (contrat des équipes de modèles). Le
+  moteur ajoute `angle × ouverture` à la rotation de chaque battant. Un descripteur sans `doors`, ou un battant déclaré
+  que le modèle n'a pas, ne fait rien (une ligne de journal pour le second).
+- **Ouverte** (état décidé par le serveur, synchronisé) : tant qu'un joueur a la malle ouverte ; pendant 1,5 s quand un
+  passager prend ou quitte une place intérieure (1 à 4) ; et, réglage `autoDoor` (vrai par défaut), quand la caravane est
+  arrêtée et que son propriétaire, à pied, est à moins de 3 blocs de l'arrière.
+- **Mouvement** : chaque client fait battre la porte en 0,5 s, poussée puis amortie jusqu'à sa butée, qu'elle frappe en
+  0,32 s, petit rebond (8 % de la course) puis repos ; une caravane qui arrive en vue montre sa porte telle qu'elle est.
+  Sons vanilla de porte en bois au début de l'ouverture et quand le battant frappe en se fermant (seulement si le
+  descripteur a des battants).
+
+### Routes et terrains
+
+- La vitesse visée par le palier (et la vitesse maximale en mode « maintenir ») est multipliée selon le bloc sous les
+  **quatre roues** et sous le **cheval** (ses sabots) : moyenne des roues et moyenne du cheval, moyennées. Une route
+  (tag `medievalships:caravan_routes`) compte `roadSpeed` (1,2), un sol lent (tag `medievalships:caravan_lent`) compte
+  `roughSpeed` (0,7), le reste 1. Le changement de vitesse passe par l'inertie de l'attelage (pas d'à-coup).
+- `caravan_routes` (par défaut) : chemin (`dirt_path`), gravier, pavés et pavés moussus, pierre des abîmes taillée,
+  briques de pierre (et moussues, fissurées, sculptées), briques et tuiles d'ardoise des abîmes, briques de tuf, de
+  pierre noire polie, pierre lisse, andésite polie, briques, boue tassée et briques de boue, leurs dalles et escaliers,
+  toutes les planches et dalles de bois (les ponts).
+- `caravan_lent` (par défaut) : sables (`#minecraft:sand`), neige (bloc, neige poudreuse, couches de neige à partir de 3),
+  boue, sable et terre des âmes, argile. Moins de 3 couches de neige : c'est le sol dessous qui compte.
+- Fichiers : `data/medievalships/tags/block/caravan_routes.json` et `caravan_lent.json` (`"replace": false`) ; un
+  datapack peut y ajouter des blocs (ou les remplacer avec son propre fichier `"replace": true`).
+- **Signe discret** dans le HUD du conducteur, juste après les fers : un pavé gris sur une route, des ondulations de sable
+  sur un sol lent, rien sur un sol ordinaire. Caché avec F1, réglage `terrainHud`.
+
+### Caméra de pilotage
+
+- La caméra de pilotage d'une caravane est placée pour montrer, **par-dessus le toit**, la tête du cheval et la route
+  devant lui : elle est calculée à partir des boîtes du descripteur (`boxes`) et de la place du cheval
+  (`horse_offset`), plus haute et plus plongeante que celle des navires (environ 32° à 43° selon la caravane au lieu de
+  26,6°), son centre au-dessus du toit, tout l'attelage dans le cadre. La molette, l'orbite et les réglages
+  `pilotCamera` (`distanceScale`, `heightScale`, `zoomMin`, `zoomMax`) s'appliquent comme avant. La caméra des navires
+  ne change pas.
+- `camera_focus` du descripteur ne sert plus qu'à son décalage latéral (x) ; y et z sont calculés.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -165,7 +230,13 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
       "gearHud": true,
       "attachments": true,
       "lanternHalos": true,
-      "gaitParticles": true
+      "gaitParticles": true,
+      "trunk": true,
+      "trunkRows": 3,
+      "autoDoor": true,
+      "roadSpeed": 1.2,
+      "roughSpeed": 0.7,
+      "terrainHud": true
     }
   }
 }
@@ -191,6 +262,12 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
 | `attachments` | client | Pièces rapportées des descripteurs (lanternes, caisses…). |
 | `lanternHalos` | client | Halo et scintillement des lumières des pièces. |
 | `gaitParticles` | client | Poussière, gravier et éclaboussures sous les roues et les sabots aux paliers 2 et 3. |
+| `trunk` | serveur | 1.43.0 : malle de voyage (Maj + clic droit, E à bord) ; `false` la coupe. |
+| `trunkRows` | serveur | 1.43.0 : rangées de la malle (1–6, 9 cases chacune). |
+| `autoDoor` | serveur | 1.43.0 : la porte arrière s'ouvre quand le propriétaire, à pied, s'approche de l'arrière de sa caravane arrêtée. |
+| `roadSpeed` | serveur | 1.43.0 : multiplicateur de vitesse sur une route, tag `caravan_routes` (0,5–2). |
+| `roughSpeed` | serveur | 1.43.0 : multiplicateur de vitesse sur un sol lent, tag `caravan_lent` (0,2–1,5). |
+| `terrainHud` | client | 1.43.0 : signe du terrain (route / sol lent) à côté des fers. |
 
 Les sons suivent aussi la distance de rendu (moteur de sons des véhicules, profil `sound_profile` du descripteur).
 
@@ -290,6 +367,11 @@ Côté serveur. Méthodes :
 | `board(caravan, player)` | Fait monter un joueur (sans vérifier l'autorisation). |
 | `mayBoard(caravan, player)` | Les règles d'accès ci-dessus. |
 | `authorize(server, owner, player, name)` / `revoke(server, owner, player)` | La liste `/caravane autoriser`. |
+| `board(caravan, player, seat)` | 1.43.0 : sur une place précise (1–4 à l'intérieur, 0 = banquette, propriétaire seulement) ; `false` si elle est prise. |
+| `trunk(server, owner)` | 1.43.0 : la malle d'un propriétaire (`SimpleInventory` de 54 cases, en direct, en ligne ou non) : lire, ajouter (`addStack`), retirer (`removeStack`). Les joueurs qui l'ont ouverte voient le changement aussitôt ; il est sauvegardé. Retirez un objet avant de le donner ailleurs (pas de duplication). |
+| `trunkSize()` | 1.43.0 : cases affichées (`trunkRows` × 9 ; les cases plus loin s'affichent si elles contiennent quelque chose). |
+| `openTrunk(caravan, player)` | 1.43.0 : ouvre la malle comme Maj + clic droit (mêmes contrôles) ; `false` (et le joueur sait pourquoi) sinon. |
+| `mayUseTrunk(caravan, player)` | 1.43.0 : les contrôles de la malle (réglage, distance ou à bord, droit de monter), refaits à chaque tick écran ouvert. |
 
 `CaravanType.byId("royale")` donne le type ; `CaravanEntity#owner()`, `#caravanType()`, `#spec()`, `#driver()`, `#forwardSpeed()`…
 
@@ -343,6 +425,21 @@ banquette du conducteur), `hitch`, `shaft_length`, `horse_offset`, `reins`, `whe
 (collision de la caisse, blocs locaux : +Z avant, +X gauche), `dimensions`, `camera_focus`, `sound_anchors`, `lights`,
 `particles` (`fumee|vapeur|magie|turquoise|braises|lucioles`, `rate` par seconde), `sound_profile`, `theme`. Une valeur
 absente ou fausse prend la valeur du gabarit et le problème est écrit une fois dans le journal.
+
+`doors` (1.43.0, facultatif) : les battants de la porte arrière, au plus 4.
+
+```json
+"doors": [{"bone": "porte_g", "axis": "y", "angle": -100}, {"bone": "porte_d", "axis": "y", "angle": 100}]
+```
+
+- `bone` : le groupe du `.bbmodel`, `porte` ou `porte_<suffixe>` (refusé sinon), une seule fois.
+- `axis` : `x`, `y` ou `z` (défaut `y`, axe des gonds d'une porte verticale).
+- `angle` : en degrés, la valeur qu'on taperait dans le champ de rotation de cet axe du groupe dans Blockbench pour le
+  montrer **ouvert** (même convention et mêmes signes que les rotations du `.bbmodel`) ; défaut −100, borné à −180…180.
+  Le moteur ajoute `angle × ouverture (0…1)` à la rotation de repos du groupe.
+
+Entrée invalide : ignorée, avec un avertissement (`doors: …`) ; `doors` absent : pas de porte animée, sans avertissement.
+`camera_focus` : depuis 1.43.0, seul son x est lu (voir « Caméra de pilotage »).
 
 ### Pièces rapportées (`attachments`, 1.42.0)
 
@@ -405,6 +502,22 @@ Blocs et objets vanilla ou des mods installés, dessinés sur la caravane **à l
   absent et son repli, un objet sans rien ; la caisse de Farmer's Delight est dessinée par le mod dans la variante
   `decor`, par son repli ailleurs) et ids vanilla. Captures : `caravanes_6_bulle`, `caravanes_7_hud`,
   `caravanes_8_lanterne_nuit`.
+- JUnit 1.43.0 : `CaravanDoorTest` (lecture de `doors` : valeurs par défaut, entrées refusées, quatre battants au plus,
+  aucun avertissement sur les dix descripteurs ; battement amorti, butée frappée en mouvement, rebond, jamais au-delà de
+  l'ouverture ; règles d'ouverture), `CaravanRigDoorTest` (le battant tourne de `angle × ouverture` autour de ses gonds
+  avec sa lanterne ; battant absent ignoré ; modèle sans porte), `CaravanRoadsTest` (multiplicateurs, moyenne roues /
+  cheval, signe du HUD, contenu des deux tags, vitesses atteintes : chemin × 1,2, sable × 0,7, bornes des réglages),
+  `CaravanCameraTest` (pour les dix descripteurs et le gabarit, à 50°, 70°, 90° et 110° de champ et à tous les zooms : la
+  tête du cheval et la route passent au-dessus du toit ; l'angle des navires les cachait ; tout l'attelage cadré).
+- En jeu 1.43.0 (`CaravanTrunkGameTest`, dans le scénario `caravanes`, solo et serveur dédié) : caméra de pilotage
+  (dégagement mesuré depuis la vraie caméra), E assis ouvre la malle, Maj + vrai clic droit l'ouvre (titre, rangées),
+  porte ouverte pendant ce temps (état serveur, battement côté client ; angle de l'os si le modèle a des battants),
+  objets rangés par l'écran et par l'API vus aussitôt, joueur non autorisé refusé (et trop loin, et retiré de la liste),
+  fermeture au renvoi avec la pile du curseur rendue et rien au sol, malle retrouvée avec une autre caravane et relue
+  depuis sa forme sauvegardée (composants compris), porte ouverte pour le propriétaire derrière la caravane et pour un
+  passager qui s'assoit à l'intérieur, vitesse mesurée sur chemin > herbe > sable et signe du HUD ; en solo, la malle est
+  aussi retrouvée après le redémarrage du monde. Captures : `caravanes_9_camera_cheval`, `caravanes_10_porte_arriere`,
+  `caravanes_11_interieur_avant`, `caravanes_11_interieur_arriere`, `caravanes_12_malle`, `caravanes_13_route_hud`.
 - Non testé automatiquement : la bulle vue par un **autre** client (le gametest n'a qu'un client ; elle est dessinée
   par le renderer de l'entité, donc pour tout joueur proche), l'écoute réelle des sons (seule leur demande est
   vérifiée), les réactions sur le cheval externe (mod sous licence fermée, absent de la CI), ces effets sur serveur
