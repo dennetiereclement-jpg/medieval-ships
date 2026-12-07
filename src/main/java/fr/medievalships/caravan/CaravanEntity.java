@@ -643,6 +643,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (e != CaravanSpurs.Event.NONE) {
 			dataTracker.set(SPUR_EVENT, e.ordinal());
 			dataTracker.set(SPUR_TIME, world.getTime());
+			hushChatter(CaravanChatter.QUIET_TICKS); // no tune nor words over a touch of the spurs
 			if (e == CaravanSpurs.Event.SPUR) {
 				spursUsed++;
 			} else {
