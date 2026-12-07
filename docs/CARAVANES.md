@@ -166,12 +166,32 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
 
 ### Caméra de pilotage
 
-- La caméra de pilotage d'une caravane est placée pour montrer, **par-dessus le toit**, la tête du cheval et la route
-  devant lui : elle est calculée à partir des boîtes du descripteur (`boxes`) et de la place du cheval
-  (`horse_offset`), plus haute et plus plongeante que celle des navires (environ 32° à 43° selon la caravane au lieu de
-  26,6°), son centre au-dessus du toit, tout l'attelage dans le cadre. La molette, l'orbite et les réglages
-  `pilotCamera` (`distanceScale`, `heightScale`, `zoomMin`, `zoomMax`) s'appliquent comme avant. La caméra des navires
-  ne change pas.
+- La caméra de pilotage d'une caravane regarde **la route devant le cheval** depuis un angle de conducteur et cadre
+  **la caravane de près** (comme les navires, la caravane occupe à peu près le tiers de la largeur de l'écran au zoom par
+  défaut, champ de vision 70°, 16:9). Elle est calculée à partir des boîtes du descripteur (`boxes`), de sa largeur
+  (`dimensions`) et de la place du cheval (`horse_offset`) :
+  - angle de 31° au-dessus de l'horizon (plafond 32°, au lieu de 26,6° pour les navires) ;
+  - la route, un point au sol à 8 blocs devant le museau du cheval, passe au-dessus du bord avant du toit (marge 0,15
+    pour les bagages et faîtages, plus 0,1) au zoom par défaut et à tous les zooms plus éloignés ; en zoomant plus près
+    que le défaut, le toit peut la cacher ;
+  - toute la caisse (roues jusqu'au sol, lanternes comprises) est dans le cadre, depuis la plus courte distance qui
+    respecte aussi la route : le centre visé est au-dessus du milieu de la caisse, à la hauteur qui donne cette distance ;
+  - la tête du cheval est dans le cadre mais, en ligne droite, derrière le toit : voir un cheval par-dessus un toit de
+    4,6 blocs demanderait une caméra presque à la verticale (≈ 58°). On la voit dans les virages et en orbite (clic
+    gauche maintenu).
+
+  | Caravanes | Angle | Distance au centre visé | Largeur à l'écran |
+  |---|---|---|---|
+  | royale, guerrier, druide, arcanique, ingénieur | 31° | 9,3 | 25 % |
+  | industrielle | 31° | 8,4 | 32 % |
+  | ruines | 31° | 7,7 | 38 % |
+  | corsaire | 31° | 8,3 | 34 % |
+  | archimage | 31° | 7,5 | 40 % |
+  | chasseur de dragons | 31° | 8,4 | 33 % |
+
+  La famille royale, haute et longue, est la plus petite à l'écran : son toit et la route fixent ensemble la distance.
+  La molette, l'orbite et les réglages `pilotCamera` (`distanceScale`, `heightScale`, `zoomMin`, `zoomMax`)
+  s'appliquent comme avant. La caméra des navires ne change pas.
 - `camera_focus` du descripteur ne sert plus qu'à son décalage latéral (x) ; y et z sont calculés.
 
 ## Commandes
@@ -507,10 +527,12 @@ Blocs et objets vanilla ou des mods installés, dessinés sur la caravane **à l
   l'ouverture ; règles d'ouverture), `CaravanRigDoorTest` (le battant tourne de `angle × ouverture` autour de ses gonds
   avec sa lanterne ; battant absent ignoré ; modèle sans porte), `CaravanRoadsTest` (multiplicateurs, moyenne roues /
   cheval, signe du HUD, contenu des deux tags, vitesses atteintes : chemin × 1,2, sable × 0,7, bornes des réglages),
-  `CaravanCameraTest` (pour les dix descripteurs et le gabarit, à 50°, 70°, 90° et 110° de champ et à tous les zooms : la
-  tête du cheval et la route passent au-dessus du toit ; l'angle des navires les cachait ; tout l'attelage cadré).
+  `CaravanCameraTest` (pour les dix descripteurs et le gabarit : angle entre 31° et 32° ; à 50°, 70°, 90° et 110° de
+  champ, la route à 8 blocs devant le cheval visible par-dessus le toit au zoom par défaut et plus loin ; caisse entière
+  dans le cadre, de plus près que le cadrage des navires, entre 22 % et 50 % de la largeur de l'écran ; tête du cheval
+  dans le cadre ; la caméra des navires cachait la route).
 - En jeu 1.43.0 (`CaravanTrunkGameTest`, dans le scénario `caravanes`, solo et serveur dédié) : caméra de pilotage
-  (dégagement mesuré depuis la vraie caméra), E assis ouvre la malle, Maj + vrai clic droit l'ouvre (titre, rangées),
+  (mesurée sur la vraie caméra : angle ≤ 32°, route à 8 blocs visible par-dessus le toit, distance et largeur à l'écran journalisées), E assis ouvre la malle, Maj + vrai clic droit l'ouvre (titre, rangées),
   porte ouverte pendant ce temps (état serveur, battement côté client ; angle de l'os si le modèle a des battants),
   objets rangés par l'écran et par l'API vus aussitôt, joueur non autorisé refusé (et trop loin, et retiré de la liste),
   fermeture au renvoi avec la pile du curseur rendue et rien au sol, malle retrouvée avec une autre caravane et relue

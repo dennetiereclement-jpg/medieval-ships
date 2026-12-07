@@ -102,38 +102,61 @@ public final class VehicleFraming {
 	}
 
 	/**
-	 * 1.43.0: the same placement for a box anywhere around the focus and a chosen elevation (the caravans, whose camera
-	 * must see the horse over the roof: {@code core.caravan.CaravanCamera}). The box's extents are given relative to the
-	 * focus (blocks, vehicle-local: +Z forward, +Y up, +X to the left).
+	 * 1.43.0: the same placement for a box anywhere around the focus and a chosen elevation. The box's extents are given
+	 * relative to the focus (blocks, vehicle-local: +Z forward, +Y up, +X to the left). The fitted distance gets
+	 * {@link #BASE} as the ships' does.
 	 */
 	public static Framing computeBox(double x0, double x1, double y0, double y1, double z0, double z1, double elevationDeg, double fovDeg,
 			double aspect, double distanceScale, double heightScale) {
+		double r = fitRadius(x0, x1, y0, y1, z0, z1, elevationDeg, fovDeg, aspect) + BASE;
+		return fromRadius(r, elevationDeg, distanceScale, heightScale);
+	}
+
+	/**
+	 * 1.43.0: the smallest distance (straight line, blocks) from which a camera behind the focus, {@code elevationDeg} above
+	 * the horizon and looking at it, sees the eight corners of the box inside its view with the margin ({@link #MARGIN}),
+	 * without {@link #BASE} (the caravans' close framing: {@code core.caravan.CaravanCamera}).
+	 */
+	public static double fitRadius(double x0, double x1, double y0, double y1, double z0, double z1, double elevationDeg, double fovDeg,
+			double aspect) {
 		double fov = Math.toRadians(clamp(Double.isNaN(fovDeg) ? DEFAULT_FOV : fovDeg, 30, 110));
 		double a = clamp(Double.isNaN(aspect) ? DEFAULT_ASPECT : aspect, 0.5, 4);
 		double tanY = Math.tan(fov / 2) * MARGIN;
 		double tanX = Math.tan(fov / 2) * a * MARGIN;
-		double e = Math.toRadians(clamp(Double.isNaN(elevationDeg) ? ELEVATION_DEG : elevationDeg, 5, 80));
+		double e = Math.toRadians(clampElevation(elevationDeg));
 		double lo = 0.1, hi = 4000;
-		if (!fitsBox(x0, x1, y0, y1, z0, z1, lo, e, tanX, tanY)) {
-			for (int i = 0; i < 60; i++) {
-				double mid = 0.5 * (lo + hi);
-				if (fitsBox(x0, x1, y0, y1, z0, z1, mid, e, tanX, tanY)) {
-					hi = mid;
-				} else {
-					lo = mid;
-				}
-			}
-		} else {
-			hi = lo;
+		if (fitsBox(x0, x1, y0, y1, z0, z1, lo, e, tanX, tanY)) {
+			return lo;
 		}
-		double r = Math.max(MIN_RADIUS, hi + BASE);
+		for (int i = 0; i < 60; i++) {
+			double mid = 0.5 * (lo + hi);
+			if (fitsBox(x0, x1, y0, y1, z0, z1, mid, e, tanX, tanY)) {
+				hi = mid;
+			} else {
+				lo = mid;
+			}
+		}
+		return hi;
+	}
+
+	/**
+	 * 1.43.0: the placement of a camera {@code radius} blocks from the focus (never closer than {@link #MIN_RADIUS}),
+	 * {@code elevationDeg} above the horizon, with the player's scales and the zoom limits.
+	 */
+	public static Framing fromRadius(double radius, double elevationDeg, double distanceScale, double heightScale) {
+		double e = Math.toRadians(clampElevation(elevationDeg));
+		double r = Math.max(MIN_RADIUS, radius);
 		double ds = clamp(Double.isNaN(distanceScale) ? 1 : distanceScale, 0.1, 5);
 		double hs = clamp(Double.isNaN(heightScale) ? 1 : heightScale, 0, 5);
 		double dist = r * Math.cos(e) * ds, up = r * Math.sin(e) * hs;
-		double radius = Math.hypot(dist, up);
-		double min = Math.max(ZOOM_CLOSEST, radius * ZOOM_MIN);
-		double max = Math.max(min + 1, radius * ZOOM_MAX);
-		return new Framing(dist, up, radius, min, max);
+		double rad = Math.hypot(dist, up);
+		double min = Math.max(ZOOM_CLOSEST, rad * ZOOM_MIN);
+		double max = Math.max(min + 1, rad * ZOOM_MAX);
+		return new Framing(dist, up, rad, min, max);
+	}
+
+	private static double clampElevation(double elevationDeg) {
+		return clamp(Double.isNaN(elevationDeg) ? ELEVATION_DEG : elevationDeg, 5, 80);
 	}
 
 	/**

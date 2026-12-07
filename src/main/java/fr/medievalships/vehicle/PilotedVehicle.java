@@ -36,7 +36,7 @@ public interface PilotedVehicle {
 	/**
 	 * 1.43.0: the camera's own placement behind this vehicle for the player's view (distance, height, zoom limits around
 	 * {@link #cameraFocus}), or null (the default) for the one computed from {@link #vehicleDimensions} alone
-	 * ({@link VehicleFraming#compute}). The caravans give theirs, steeper, so that the horse shows over the roof.
+	 * ({@link VehicleFraming#compute}). The caravans give theirs: closer, the road ahead over the roof.
 	 *
 	 * @param fovDeg        the player's vertical field of view (degrees)
 	 * @param aspect        width / height of the window

@@ -377,7 +377,7 @@ public final class VehicleCamera {
 			fHs = s.heightScale;
 			fZMin = s.zoomMin;
 			fZMax = s.zoomMax;
-			// 1.43.0: a vehicle may place its own camera (the caravans: the horse over the roof); else from its size alone
+			// 1.43.0: a vehicle may place its own camera (the caravans: close, the road ahead over the roof); else from its size alone
 			VehicleFraming.Framing own = v.cameraFraming(fov, aspect, s.distanceScale, s.heightScale);
 			framing = (own != null ? own : VehicleFraming.compute(d.length(), d.width(), d.height(), fov, aspect, s.distanceScale, s.heightScale))
 					.withZoom(s.zoomMin, s.zoomMax);

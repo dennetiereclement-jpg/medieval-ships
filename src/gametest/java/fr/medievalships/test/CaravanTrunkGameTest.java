@@ -50,7 +50,7 @@ import fr.medievalships.core.caravan.CaravanType;
 
 /**
  * In-game checks of the caravans' 1.43.0 (part of the scenario {@code caravanes}, solo and dedicated server, on its
- * platform): the pilot camera shows the horse over the roof; the inventory key aboard opens the owner's trunk; Shift + right
+ * platform): the pilot camera looks from a driver's angle with the road ahead over the roof; the inventory key aboard opens the owner's trunk; Shift + right
  * click on foot opens it (the vanilla chest screen, its title); an item put in through the screen and another by the API are
  * seen at once; the rear door is open while it is; a player who may not board cannot open it (nor use it once far or
  * struck off the list); the screen closes when the caravan is dismissed, the stack on the cursor going back to the player,
@@ -130,7 +130,7 @@ final class CaravanTrunkGameTest {
 		check.accept(tags[0] && tags[1] && tags[2] && !tags[3], "caravanes 1.43: the block tags caravan_routes / caravan_lent are loaded (path "
 				+ tags[0] + ", planks " + tags[1] + ", sand " + tags[2] + ", grass in one " + tags[3] + ")");
 
-		// ---- the pilot camera: the horse's head and the road over the roof of the royal caravan (the tallest)
+		// ---- the pilot camera: from a driver's angle, the royal caravan (the tallest) close, the road ahead over its roof
 		boolean boarded = server.computeOnServer(srv -> {
 			CaravanEntity c = CaravanApi.summon(player(srv), CaravanType.ROYALE, srv.getOverworld(), new Vec3d(cx, Y, cz), 0f);
 			return c != null && CaravanApi.board(c, player(srv));
@@ -144,17 +144,28 @@ final class CaravanTrunkGameTest {
 			Entity e = c.world == null ? null : c.world.getEntityById(id);
 			PilotCameraRig.Pose p = sn.pose();
 			if (!(e instanceof CaravanEntity ce) || p == null) {
-				return new Object[] {String.valueOf(sn.phase()), 0.0, 0.0, -99.0};
+				return new Object[] {String.valueOf(sn.phase()), 0.0, 0.0, -99.0, 99.0, 0.0, 9.0, 0.0};
 			}
 			double[] l = ce.pose(1f).toLocal(p.x(), p.y(), p.z());
-			return new Object[] {String.valueOf(sn.phase()), l[2], l[1], CaravanCamera.clearance(ce.spec(), l[2], l[1])};
+			Vec3d focus = ce.cameraFocus(1f);
+			double radius = focus.distanceTo(new Vec3d(p.x(), p.y(), p.z()));
+			double fov = c.options.getFov().getValue();
+			double aspect = c.getWindow().getFramebufferHeight() > 0 ? (double) c.getWindow().getFramebufferWidth() / c.getWindow().getFramebufferHeight()
+					: 16 / 9.0;
+			double roadY = CaravanCamera.screenY(l[2], l[1], p.pitch(), fov, CaravanCamera.road(ce.spec()));
+			double share = CaravanCamera.widthShare(CaravanCamera.of(ce.spec()), radius, fov, aspect);
+			return new Object[] {String.valueOf(sn.phase()), l[2], l[1], CaravanCamera.clearance(ce.spec(), l[2], l[1]), p.pitch(), radius, roadY,
+					share};
 		});
 		shot.accept("caravanes_9_camera_cheval");
-		log.accept("caravanes 1.43: pilot camera " + cam[0] + " at local z " + f((Double) cam[1]) + " y " + f((Double) cam[2]) + ", the horse's head and the road "
-				+ f((Double) cam[3]) + " over the roof");
-		check.accept("ACTIVE".equals(cam[0]) && (Double) cam[1] < -2 && (Double) cam[3] > -0.05,
-				"caravanes 1.43: from the pilot camera the horse's head and the road ahead show over the roof (" + cam[0] + ", clear by "
-						+ f((Double) cam[3]) + ")");
+		double pitch = (Double) cam[4], roadY = (Double) cam[6];
+		log.accept("caravanes 1.43: pilot camera " + cam[0] + " at local z " + f((Double) cam[1]) + " y " + f((Double) cam[2]) + ", " + f(pitch)
+				+ "° above the horizon, " + f((Double) cam[5]) + " blocks from its focus, the caravan " + Math.round(100 * (Double) cam[7])
+				+ "% of the screen's width, the road 8 blocks ahead of the horse at screen height " + f(roadY) + ", " + f((Double) cam[3]) + " over the roof");
+		check.accept("ACTIVE".equals(cam[0]) && (Double) cam[1] < -2 && pitch > 20 && pitch <= CaravanCamera.MAX_ELEVATION_DEG + 0.5,
+				"caravanes 1.43: the pilot camera looks from a driver's angle (" + cam[0] + ", " + f(pitch) + "° ≤ 32°)");
+		check.accept((Double) cam[3] > -0.05 && roadY > -1 && roadY < 1, "caravanes 1.43: the road 8 blocks ahead of the horse shows over the roof (clear by "
+				+ f((Double) cam[3]) + ", screen height " + f(roadY) + ")");
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
 
 		// ---- aboard, the inventory key opens the trunk

@@ -76,7 +76,7 @@ import fr.medievalships.vehicle.VehicleDimensions;
  * {@link RideableInventory}); its rear door ({@link CaravanDoor}: open while the trunk is, for a moment when a passenger
  * takes or leaves a seat inside, and at a standstill when its owner comes near its rear on foot), synced, swung by the
  * clients; the ground's speed ({@link CaravanRoads}: roads faster, sand and deep snow slower); its own pilot camera
- * ({@link CaravanCamera}: the horse and the road over the roof).
+ * ({@link CaravanCamera}: the caravan close, the road ahead over its roof).
  */
 public class CaravanEntity extends Entity implements PilotedVehicle, RideableInventory {
 	private static final TrackedData<Float> HORSE_YAW = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
@@ -1113,7 +1113,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		return new VehicleDimensions(d[0], d[1], d[2]);
 	}
 
-	/** Its pilot camera: from behind and above, the horse's head and the road ahead over the roof ({@link CaravanCamera}). */
+	/** Its pilot camera: from a driver's angle, the caravan close and the road ahead over its roof ({@link CaravanCamera}). */
 	private CaravanCamera.Placement cameraPlacement() {
 		CaravanCamera.Placement p = cameraPlacement;
 		if (p == null) {
