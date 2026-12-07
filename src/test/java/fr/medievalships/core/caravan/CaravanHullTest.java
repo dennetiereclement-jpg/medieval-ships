@@ -136,7 +136,14 @@ class CaravanHullTest {
 		CaravanSpec spec = CaravanSpecs.get(CaravanType.ROYALE);
 		ShipPose pose = new ShipPose(0, 64, 0, 0);
 		List<CaravanHull.OBox> boxes = CaravanHull.boxes(spec, pose, 0, 0, true);
-		double top = 64 + 4.588;
+		// the roof under (0, 0): the highest box under the player's feet there (1.44.0: the boxes follow the real geometry)
+		double roof = 0;
+		for (double[] b : spec.boxes()) {
+			if (b[0] < HALF && b[3] > -HALF && b[2] < HALF && b[5] > -HALF) {
+				roof = Math.max(roof, b[4]);
+			}
+		}
+		double top = 64 + roof;
 		double[] d = CaravanHull.push(boxes, -HALF, top - 0.2, -HALF, HALF, top - 0.2 + HEIGHT, HALF, 0, 0);
 		assertNotNull(d);
 		assertEquals(0.2, d[1], 1e-6);
