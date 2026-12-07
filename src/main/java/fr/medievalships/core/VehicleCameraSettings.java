@@ -30,6 +30,13 @@ public final class VehicleCameraSettings {
 	public double enterSeconds = DEFAULT_ENTER;
 	/** ...and back to it when he leaves (0-3). */
 	public double exitSeconds = DEFAULT_EXIT;
+	/**
+	 * 1.44.0: driving a caravan, the mouse alone turns the camera round it (no button held; the left button keeps its
+	 * action); it swings back behind after {@code caravanes.cameraRecenterSeconds} without the mouse while the team rolls.
+	 */
+	public boolean mouseOrbitCaravans = true;
+	/** 1.44.0: the same at the helm of a ship (false: the left button held orbits, as before). */
+	public boolean mouseOrbitShips = false;
 
 	/** Clamps the values to sane ranges (NaN gives the default). */
 	public VehicleCameraSettings sanitize() {

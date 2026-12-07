@@ -33,6 +33,10 @@ import fr.medievalships.vehicle.VehicleDimensions;
  * player's view to behind and above the vehicle, at the distance that frames the whole of it ({@link VehicleFraming});</li>
  * <li>left button held + mouse: orbit around the vehicle, the player and the vehicle not turned (the movement keys still
  * drive); a short click keeps its usual action (replayed on release); released, the camera waits then swings back;</li>
+ * <li>1.44.0, the free look (a caravan by default, {@code pilotCamera.mouseOrbitCaravans}; a ship with
+ * {@code mouseOrbitShips}): the mouse alone orbits, the left button keeps its own action; the offset follows the vehicle's
+ * heading, stays at a standstill, and swings back behind once it has rolled {@code caravanes.cameraRecenterSeconds}
+ * without the mouse;</li>
  * <li>wheel: zoom (the hotbar slot does not change);</li>
  * <li>leaving the helm brings the camera back to the player's view and restores his perspective; a disconnection, a
  * teleport, a dimension change, death or the vehicle gone end it at once;</li>
@@ -302,6 +306,10 @@ public final class VehicleCamera {
 			RIG.reset(); // back to the pilot view: straight behind the vehicle
 		}
 		applySettings(s);
+		// 1.44.0: the mouse alone turns the camera round a caravan (pilotCamera.mouseOrbitCaravans), back behind it after a while
+		RIG.freeLook = freeLook(v, s);
+		RIG.recenterDelay = v.onLand() ? ConfigManager.server().caravanes.cameraRecenterSeconds : s.returnDelaySeconds;
+		RIG.rolling = Math.abs(v.forwardSpeed()) > ROLLING;
 		Vec3d focus = v.cameraFocus(tickDelta);
 		if (lastFocus != null && focus.squaredDistanceTo(lastFocus) > sq(farLimit(v))) {
 			RIG.reset(); // the vehicle was moved far (a command): behind it at once
@@ -443,8 +451,8 @@ public final class VehicleCamera {
 			return false;
 		}
 		if (action == 1) {
-			if (!inputActive(client)) {
-				return false;
+			if (!inputActive(client) || freeLook(vehicle, settings())) {
+				return false; // 1.44.0: with the free look the mouse orbits anyway: the button keeps its own action
 			}
 			if (!client.mouse.isCursorLocked()) {
 				client.mouse.lockCursor(); // what vanilla does with this click
@@ -487,7 +495,14 @@ public final class VehicleCamera {
 	 */
 	public static boolean look(Entity entity, double dx, double dy) {
 		if (!buttonOurs) {
-			return false;
+			// 1.44.0: the free look (a caravan by default): the mouse alone orbits, no button held
+			MinecraftClient client = MinecraftClient.getInstance();
+			if (entity != client.player || !inputActive(client) || !freeLook(vehicle, settings())) {
+				return false;
+			}
+			RIG.orbit(dx, dy);
+			freeLookMoves++;
+			return true;
 		}
 		MinecraftClient client = MinecraftClient.getInstance();
 		if (entity != client.player || !inputActive(client)) {
@@ -509,12 +524,25 @@ public final class VehicleCamera {
 		return true;
 	}
 
+	// ------------------------------------------------------------------ 1.44.0: the free look
+
+	/** A vehicle slower than this (blocks per tick) stands still for the free look's swing back. */
+	private static final double ROLLING = 0.02;
+	/** Mouse movements turned into the free look's orbit (tests). */
+	private static int freeLookMoves;
+
+	/** Does the mouse alone orbit round this vehicle (a caravan: {@code mouseOrbitCaravans}; a ship: {@code mouseOrbitShips})? */
+	public static boolean freeLook(@Nullable PilotedVehicle v, VehicleCameraSettings s) {
+		return v != null && (v.onLand() ? s.mouseOrbitCaravans : s.mouseOrbitShips);
+	}
+
 	// ------------------------------------------------------------------ read-outs (tests, debug)
 
 	/** The camera's state for the tests. */
 	public record Snapshot(Phase phase, boolean suspended, int vehicleId, double orbitYaw, double orbitPitch, double zoom, double zoomTarget,
 			double distance, double followYaw, @Nullable Pose pose, double radius, double minRadius, double maxRadius, boolean held,
-			boolean orbiting, int enters, int exits, int replayedClicks, String lastExit, @Nullable Perspective saved) {
+			boolean orbiting, int enters, int exits, int replayedClicks, String lastExit, @Nullable Perspective saved, boolean freeLook,
+			int freeLookMoves, double idleRolling) {
 	}
 
 	public static Snapshot snapshot() {
@@ -522,7 +550,7 @@ public final class VehicleCamera {
 		PilotedVehicle v = vehicle;
 		return new Snapshot(phase, suspended, v == null ? -1 : v.asEntity().getId(), RIG.orbitYaw(), RIG.orbitPitch(), RIG.zoom(), RIG.zoomTarget(),
 				RIG.distance(), RIG.followYaw(), lastPose, f == null ? 0 : f.radius(), f == null ? 0 : f.minRadius(), f == null ? 0 : f.maxRadius(),
-				RIG.held(), orbiting, enters, exits, replayedClicks, lastExit, saved);
+				RIG.held(), orbiting, enters, exits, replayedClicks, lastExit, saved, RIG.freeLook, freeLookMoves, RIG.idleRolling());
 	}
 
 	public static Phase phase() {

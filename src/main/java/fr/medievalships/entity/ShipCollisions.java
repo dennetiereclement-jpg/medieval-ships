@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 import fr.medievalships.core.HullContact;
 
 
-/** Adds the hull boxes of nearby ships to the collisions of a moving entity. */
+/** Adds the hull boxes of nearby ships to the collisions of a moving entity (and the tents, the bridges, 1.44.0: the caravans). */
 public final class ShipCollisions {
 	/** Test switch: simulates another mod replacing the collision code (the hulls are then ignored). */
 	private static volatile boolean disabledForTest;
@@ -49,7 +49,8 @@ public final class ShipCollisions {
 		CALLS[side]++;
 		try {
 			boolean hulls = wantsHulls(entity, world);
-			if (!hulls && !fr.medievalships.tent.TentCollisions.any(world) && !fr.medievalships.bridge.DrawbridgeCollisions.any(world)) {
+			if (!hulls && !fr.medievalships.tent.TentCollisions.any(world) && !fr.medievalships.bridge.DrawbridgeCollisions.any(world)
+					&& !fr.medievalships.caravan.CaravanCollisions.any(world)) {
 				return collisions;
 			}
 			// the vanilla list is copied only once something is really added (a mob far from every hull, tent and
@@ -63,6 +64,10 @@ public final class ShipCollisions {
 			fr.medievalships.tent.TentCollisions.append(out, entity, query, world);
 			// the raised or moving leaves of the drawbridges and the barriers across their ends (1.24.0)
 			fr.medievalships.bridge.DrawbridgeCollisions.append(out, entity, query, world);
+			if (!hulls) {
+				// the caravans' bodies and horses (1.44.0; with the hulls, appendHulls already added them)
+				fr.medievalships.caravan.CaravanCollisions.append(out, entity, query, world);
+			}
 			return out.list == null ? collisions : out.list;
 		} finally {
 			NANOS[side] += System.nanoTime() - t0;
@@ -130,6 +135,8 @@ public final class ShipCollisions {
 	public static boolean appendHulls(List<VoxelShape> out, @Nullable Entity entity, Box query, World world) {
 		boolean tents = fr.medievalships.tent.TentCollisions.append(out, entity, query, world);
 		tents |= fr.medievalships.bridge.DrawbridgeCollisions.append(out, entity, query, world);
+		// the caravans' bodies and horses (1.44.0, CaravanCollisions: its own broad phase and counters)
+		tents |= fr.medievalships.caravan.CaravanCollisions.append(out, entity, query, world);
 		if (!wantsHulls(entity, world)) {
 			return tents;
 		}

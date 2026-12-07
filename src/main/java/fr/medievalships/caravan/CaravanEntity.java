@@ -383,6 +383,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (!getEntityWorld().isClient()) {
 			CaravanManager.forget(this);
 		}
+		CaravanCollisions.untrack(this); // 1.44.0: no longer solid
 		super.onRemove(reason);
 	}
 
@@ -441,9 +442,19 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	@Override
 	public void tick() {
 		float startYaw = getYaw();
+		// 1.44.0: solid (CaravanCollisions): known to the movement hook, its pose before this tick (the roof's riders)
+		CaravanCollisions.track(this);
+		ShipPose solidBefore = pose();
+		if (testRollTicks > 0 && motion != null && !getEntityWorld().isClient()) {
+			testRollTicks--;
+			motion.speed = testRollSpeed;
+		}
 		super.tick();
 		if (getEntityWorld() instanceof ServerWorld sw) {
 			serverTick(sw);
+			if (!isRemoved()) {
+				CaravanCollisions.afterServerTick(sw, this, solidBefore, pose());
+			}
 		} else {
 			clientTick();
 		}
@@ -1044,8 +1055,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		for (double[] s : CaravanSeating.dismountSpots(spec, seat)) {
 			double[] w = p.toWorld(s[0], 0, s[1]);
 			Vec3d spot = Seats.standingSpot(world, passenger, w[0], getY() + 1.6, w[2], getYaw(), getY());
-			if (spot != null && Math.abs(spot.y - getY()) < 2.5) {
-				return spot;
+			if (spot != null && Math.abs(spot.y - getY()) < 2.5
+					&& !fr.medievalships.core.caravan.CaravanHull.overlaps(solidBoxes(), spot.x, spot.y, spot.z, passenger.getWidth() / 2 + 0.05,
+							passenger.getHeight())) {
+				return spot; // 1.44.0: never in its body nor against its horse (they are solid)
 			}
 		}
 		return super.updatePassengerForDismount(passenger);
@@ -1220,5 +1233,42 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	@Override
 	public boolean onLand() {
 		return true;
+	}
+
+	// ------------------------------------------------------------------ solid (1.44.0)
+
+	/** Test hook (the gametest): ticks left during which the team rolls at {@link #testRollSpeed} without a driver. */
+	private int testRollTicks;
+	private double testRollSpeed;
+	/** The solid boxes of the last pose asked for, and that pose (body x, y, z, yaw, articulation, horse's ground). */
+	@Nullable
+	private List<fr.medievalships.core.caravan.CaravanHull.OBox> solidCache;
+	private final double[] solidKey = new double[6];
+
+	/**
+	 * 1.44.0: its solid boxes now ({@link fr.medievalships.core.caravan.CaravanHull}): the descriptor's boxes of its body and
+	 * the horse's body and head, at their place this tick (server: the motion's; client: the interpolated entity). Made once
+	 * per pose: every entity moving near it asks for them.
+	 */
+	public List<fr.medievalships.core.caravan.CaravanHull.OBox> solidBoxes() {
+		double art = articulation(1f), dy = horseDy(1f);
+		double[] k = solidKey;
+		List<fr.medievalships.core.caravan.CaravanHull.OBox> c = solidCache;
+		if (c == null || k[0] != getX() || k[1] != getY() || k[2] != getZ() || k[3] != getYaw() || k[4] != art || k[5] != dy) {
+			k[0] = getX();
+			k[1] = getY();
+			k[2] = getZ();
+			k[3] = getYaw();
+			k[4] = art;
+			k[5] = dy;
+			c = solidCache = fr.medievalships.core.caravan.CaravanHull.boxes(spec, pose(), art, dy, true);
+		}
+		return c;
+	}
+
+	/** Test hook (the gametest): the team rolls at this speed (blocks per tick) for so many ticks, without a driver. */
+	public void testRoll(double speed, int ticks) {
+		testRollSpeed = speed;
+		testRollTicks = Math.max(0, ticks);
 	}
 }

@@ -196,6 +196,61 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
   s'appliquent comme avant. La caméra des navires ne change pas.
 - `camera_focus` du descripteur ne sert plus qu'à son décalage latéral (x) ; y et z sont calculés.
 
+## Caisse solide, caméra à la souris, tangage (1.44.0)
+
+### Caisse solide
+
+- La caravane est **solide** : on ne traverse plus ni la caisse ni le cheval. Les collisions passent par le même chemin
+  que les coques des navires (`ShipCollisions`, crochets `Entity.adjustMovementForCollisions` /
+  `findCollisionsForMovement`, et le chemin de Lithium) : `CaravanCollisions` y ajoute les boîtes de la caravane.
+- **Boîtes** : celles du descripteur (`boxes`), tournées avec le cap de la caisse, plus deux pour le cheval : le corps
+  (0,9 de large, 1,75 de haut, de 1,05 derrière à 1,15 devant son centre) et la tête et l'encolure (0,6 de large, de 1,45
+  à 2,7 de haut, jusqu'à 1,9 devant). Celles du cheval suivent l'attelage (virages) et la hauteur du cheval en pente.
+  Comme pour les coques, chaque boîte tournée est couverte de cellules de 0,5 bloc alignées sur le monde.
+- Les collisions restent **à plat**, comme celles des navires : la suspension et le tangage de la caisse sont dessinés
+  seulement (le toit reste à la hauteur du descripteur).
+- **Qui bute** : tout ce qui se déplace par le mouvement de Minecraft (joueurs, animaux et monstres, objets au sol,
+  orbes d'expérience…). Jamais : le conducteur et les passagers de cette caravane (ni rien de ce qu'ils
+  montent), les navires et les autres caravanes, une entité sans collision (spectateur…). Les **flèches et autres
+  projectiles** n'utilisent pas ce chemin : elles traversent toujours la caisse (non traité en 1.44.0).
+- **Sur le toit** : on y marche comme sur le pont d'un navire et on est **emporté** quand elle roule ou tourne (même
+  décalage, même angle). Le client déplace son propre joueur ; le serveur déplace les animaux et les objets. Le serveur
+  ne prend pas pour un vol le joueur debout sur un toit (compteur anti-vol remis à zéro, comme sur un pont).
+- **Poussée** : une caravane qui roule écarte de son chemin qui s'y trouve (joueur à pied, animal, objet) : hors de la
+  boîte, et un peu de côté (0,14 par tick) quand on est droit devant, du côté où l'on se tient ; au plus 0,6 par tick ;
+  un peu enfoncé sous le dessus d'une boîte (0,55 au plus), on est remonté dessus. Jamais à travers : quelqu'un d'arrêté
+  contre le flanc d'une caravane qui passe en est écarté sur le côté, jamais traîné.
+- **Monter et descendre** : le clic droit et Maj marchent comme avant ; une place de descente dans la caisse ou contre
+  le cheval est sautée (place suivante), on est posé **à côté**, jamais dedans.
+- **Joueurs côté serveur** : leur collision est faite par leur client (le serveur ne les arrête pas lui-même, comme
+  sur les navires), pour éviter les retours en arrière « moved wrongly ».
+- **Coût** : rien sans caravane chargée ou avec `solid` à `false` ; sinon une recherche ne regarde que les caravanes du
+  monde dont la boîte (+ 0,2) touche la zone du mouvement (liste par monde, sans parcourir les entités). Compteurs
+  `CaravanCollisions.stats` (recherches, boîtes, poussées, portés), séparés de ceux des navires.
+
+### Caméra à la souris
+
+- En conduisant une caravane, **la souris seule fait tourner la caméra** autour d'elle, à gauche et à droite (tout
+  autour) et en hauteur (de −8° à 85°), **sans tenir le clic** : le clic gauche garde son action (frapper, utiliser…).
+  Ni le joueur ni la caravane ne tournent ; on dirige toujours avec les touches gauche et droite.
+- L'angle choisi est **relatif au cap** : il suit la caravane dans ses virages. À l'arrêt, la caméra reste où on l'a
+  laissée.
+- Quand elle **roule** sans qu'on touche la souris pendant `cameraRecenterSeconds` (4 s par défaut, 0 = jamais), la
+  caméra revient **progressivement** derrière elle, par le plus court ; bouger la souris relance l'attente.
+- La vue par défaut, la molette (zoom), F5 et les autres réglages `pilotCamera` ne changent pas.
+- `pilotCamera.mouseOrbitCaravans` (`true` par défaut) : `false` rend le comportement de 1.43.0 (clic maintenu).
+  `pilotCamera.mouseOrbitShips` (`false` par défaut) : la même caméra à la souris à la barre d'un navire ; à `false`, les
+  navires gardent le clic maintenu et leur retour après `returnDelaySeconds`.
+
+### Tangage
+
+- La caisse (os `caisse`) roule et tangue **environ 1,8 fois plus** à chaque allure (`swayScale`, 1 = comme en 1.43.0) :
+  au pas, un léger balancement ; au trot, rebond et roulis ; au galop, roulis et tangage francs (2 à 4°), avec un peu de
+  lacet au-delà de 1. À l'arrêt, rien ne bouge.
+- Lanternes et bagages plus vivants : frémissement des lanternes × `swayScale`, sautillement des bagages × √`swayScale`,
+  balancement des pièces suspendues × `swayScale` (jamais moins qu'en 1.43.0).
+- La **caméra ne tremble pas** : elle suit la caravane (sa position et son cap), pas la caisse dessinée.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -258,7 +313,10 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
       "autoDoor": true,
       "roadSpeed": 1.2,
       "roughSpeed": 0.7,
-      "terrainHud": true
+      "terrainHud": true,
+      "solid": true,
+      "swayScale": 1.8,
+      "cameraRecenterSeconds": 4.0
     }
   }
 }
@@ -290,6 +348,9 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
 | `roadSpeed` | serveur | 1.43.0 : multiplicateur de vitesse sur une route, tag `caravan_routes` (0,5–2). |
 | `roughSpeed` | serveur | 1.43.0 : multiplicateur de vitesse sur un sol lent, tag `caravan_lent` (0,2–1,5). |
 | `terrainHud` | client | 1.43.0 : signe du terrain (route / sol lent) à côté des fers. |
+| `solid` | serveur et client | 1.44.0 : caravanes solides (caisse et cheval) ; le serveur pour les animaux et objets, chaque client pour son joueur. |
+| `swayScale` | client | 1.44.0 : multiplie roulis, tangage et rebond de la caisse à chaque allure (0–3 ; 1 = comme en 1.43.0). |
+| `cameraRecenterSeconds` | client | 1.44.0 : secondes sans bouger la souris, caravane roulant, avant le retour de la caméra derrière elle (0–60 ; 0 = jamais). |
 
 Les sons suivent aussi la distance de rendu (moteur de sons des véhicules, profil `sound_profile` du descripteur).
 
@@ -702,6 +763,25 @@ aperçus 1.42.
   passager qui s'assoit à l'intérieur, vitesse mesurée sur chemin > herbe > sable et signe du HUD ; en solo, la malle est
   aussi retrouvée après le redémarrage du monde. Captures : `caravanes_9_camera_cheval`, `caravanes_10_porte_arriere`,
   `caravanes_11_interieur_avant`, `caravanes_11_interieur_arriere`, `caravanes_12_malle`, `caravanes_13_route_hud`.
+- JUnit 1.44.0 : `CaravanHullTest` (pour les dix descripteurs, les cellules couvrent les boîtes de la caisse et du
+  cheval et rien à 0,6 du flanc ni au-dessus du toit ; un marcheur s'arrête contre le flanc de la royale ; un attelage
+  qui roule pousse devant et de côté, du bon côté, hors du flanc sans traîner, jamais plus de 0,6 par tick, un mouton
+  sous la tête sort du poitrail ; debout sur le toit, remonté dessus, pas sur le dos du cheval ; aucune place de descente
+  dans la caisse ou contre le cheval, droit ou tourné à ±35°), `PilotCameraFreeLookTest` (la souris seule tourne la
+  caméra, l'angle suit le cap, hauteur bornée ; à l'arrêt elle reste ; en roulant, retour progressif après le délai, sans
+  dépasser, par le plus court ; 0 = jamais ; les navires gardent le clic), `CaravanRigSwayTest` (à 1,8 : tangage et roulis
+  du galop × 1,6 à 2, rebond du trot × 1,6, roulis au trot, léger balancement au pas, un peu de lacet ; à 1 : sans lacet,
+  comme en 1.43.0 ; rien à l'arrêt).
+- En jeu 1.44.0 (`CaravanSolidGameTest`, dans le scénario `caravanes`, solo et serveur dédié, avec la royale) : le
+  joueur qui marche vers le flanc avec la vraie touche s'arrête contre lui (vu aussi par le serveur) ; debout sur le
+  toit, en survie, il y reste pendant qu'elle roule plus de 3 blocs, emporté, sans être déconnecté pour vol ; Maj le fait
+  descendre du banc à côté, hors de la caisse et du cheval ; l'attelage lancé sur lui l'écarte de son chemin (et un
+  villageois aussi, côté serveur) sans le traverser ; en conduisant, la souris seule (sans clic) tourne la caméra, le
+  joueur ne tourne pas, l'angle reste à l'arrêt et revient progressivement derrière après le délai en roulant. Captures :
+  `caravanes_14_flanc`, `caravanes_15_toit`, `caravanes_16_pousse`, `caravanes_17_camera_souris`,
+  `caravanes_18_tangage_trot`.
+- Non testé automatiquement (1.44.0) : un **autre** joueur poussé ou porté vu depuis un autre client (le gametest n'a
+  qu'un client ; chaque client fait son joueur), les flèches (non traitées), le tangage jugé à l'œil seulement (capture).
 - Non testé automatiquement : la bulle vue par un **autre** client (le gametest n'a qu'un client ; elle est dessinée
   par le renderer de l'entité, donc pour tout joueur proche), l'écoute réelle des sons (seule leur demande est
   vérifiée), les réactions sur le cheval externe (mod sous licence fermée, absent de la CI), ces effets sur serveur
