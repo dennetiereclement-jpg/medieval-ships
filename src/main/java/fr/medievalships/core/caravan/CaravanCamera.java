@@ -20,7 +20,8 @@ import fr.medievalships.core.VehicleFraming;
  * <li>the framing: the caravan's body (its collision boxes, the ground under its wheels, its lanterns: the descriptor's
  * width), whole in the picture with the ships' margin ({@link VehicleFraming#MARGIN}), from as close as possible: the
  * focus is over the middle of the body, at the height that gives the smallest distance meeting both (searched once per
- * descriptor, for the default view). At 70° and 16:9 the caravan fills about a third of the screen's width;</li>
+ * descriptor, for the default view). At 70° and 16:9 its body takes 16 to 20 % of the screen's width (≈ 11 % before):
+ * the road over the roof and the whole body in the picture from ≤ 32° bound how close it can be;</li>
  * <li>the horse's head stays in the picture (behind the roof in a straight line, beside it in the turns and when the
  * player orbits).</li>
  * </ul>
@@ -174,23 +175,26 @@ public final class CaravanCamera {
 	}
 
 	/**
-	 * The share of the screen's width the framed body takes from {@code radius} blocks behind the focus (its widest: the
-	 * corners nearest the camera), for a vertical field of view and a window's aspect ratio.
+	 * The share of the screen's width the caravan's body (its collision boxes, without the lanterns) takes from
+	 * {@code radius} blocks behind the focus, at its widest (the corners nearest the camera), for a vertical field of view
+	 * and a window's aspect ratio.
 	 */
-	public static double widthShare(Placement p, double radius, double fovDeg, double aspect) {
+	public static double widthShare(CaravanSpec spec, Placement p, double radius, double fovDeg, double aspect) {
 		double e = Math.toRadians(p.elevationDeg());
 		double cy = p.focusY() + radius * Math.sin(e), cz = p.focusZ() - radius * Math.cos(e);
 		double fy = -Math.sin(e), fz = Math.cos(e);
 		double half = Math.tan(Math.toRadians(fovDeg) / 2) * aspect;
 		double lo = Double.POSITIVE_INFINITY, hi = Double.NEGATIVE_INFINITY;
-		for (int i = 0; i < 8; i++) {
-			double x = ((i & 1) == 0 ? p.minX() : p.maxX()) - p.focusX();
-			double y = (i & 2) == 0 ? p.minY() : p.maxY();
-			double z = (i & 4) == 0 ? p.minZ() : p.maxZ();
-			double depth = (y - cy) * fy + (z - cz) * fz;
-			double sx = x / depth / half;
-			lo = Math.min(lo, sx);
-			hi = Math.max(hi, sx);
+		for (double[] b : spec.boxes()) {
+			for (int i = 0; i < 8; i++) {
+				double x = ((i & 1) == 0 ? b[0] : b[3]) - p.focusX();
+				double y = (i & 2) == 0 ? b[1] : b[4];
+				double z = (i & 4) == 0 ? b[2] : b[5];
+				double depth = (y - cy) * fy + (z - cz) * fz;
+				double sx = x / depth / half;
+				lo = Math.min(lo, sx);
+				hi = Math.max(hi, sx);
+			}
 		}
 		return (hi - lo) / 2;
 	}

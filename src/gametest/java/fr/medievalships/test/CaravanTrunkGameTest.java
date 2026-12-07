@@ -153,7 +153,7 @@ final class CaravanTrunkGameTest {
 			double aspect = c.getWindow().getFramebufferHeight() > 0 ? (double) c.getWindow().getFramebufferWidth() / c.getWindow().getFramebufferHeight()
 					: 16 / 9.0;
 			double roadY = CaravanCamera.screenY(l[2], l[1], p.pitch(), fov, CaravanCamera.road(ce.spec()));
-			double share = CaravanCamera.widthShare(CaravanCamera.of(ce.spec()), radius, fov, aspect);
+			double share = CaravanCamera.widthShare(ce.spec(), CaravanCamera.of(ce.spec()), radius, fov, aspect);
 			return new Object[] {String.valueOf(sn.phase()), l[2], l[1], CaravanCamera.clearance(ce.spec(), l[2], l[1]), p.pitch(), radius, roadY,
 					share};
 		});

@@ -13,8 +13,7 @@ import fr.medievalships.core.VehicleFraming;
 
 /**
  * The caravans' pilot camera (1.43.0): from a driver's angle (≤ 32°) the road 8 blocks ahead of the horse shows over the
- * roof at the default zoom and farther, the caravan fills about a third of the screen's width, whole, the horse's head is
- * in the picture, for each of the ten descriptors; the ships' camera does not change.
+ * roof at the default zoom and farther, the caravan is framed close and whole, the horse's head is in the picture, for each of the ten descriptors; the ships' camera does not change.
  */
 class CaravanCameraTest {
 	/** The camera of a placement at a distance from its focus: local {z, y}. */
@@ -56,14 +55,14 @@ class CaravanCameraTest {
 	}
 
 	@Test
-	void theCaravanFillsAboutAThirdOfTheScreen() {
+	void theCaravanIsFramedClose() {
 		StringBuilder table = new StringBuilder();
 		for (CaravanSpec s : specs()) {
 			CaravanCamera.Placement p = CaravanCamera.of(s);
 			VehicleFraming.Framing f = CaravanCamera.framing(p, 70, 16 / 9.0, 1, 1);
-			double share = CaravanCamera.widthShare(p, f.radius(), 70, 16 / 9.0);
-			// about a third (the royal family, tall and long, the least: its roof and the road bound the distance together)
-			assertTrue(share > 0.22 && share < 0.5, s.type() + ": the caravan takes " + share + " of the screen's width");
+			double share = CaravanCamera.widthShare(s, p, f.radius(), 70, 16 / 9.0);
+			// its body 16 to 20 % of the width (≈ 11 % before): the road over its roof and the whole body from ≤ 32° bound it
+			assertTrue(share > 0.12 && share < 0.5, s.type() + ": the caravan takes " + share + " of the screen's width");
 			assertTrue(f.radius() > 5 && f.radius() < 11, s.type() + ": radius " + f.radius());
 			double[] c = camera(p, f.radius());
 			double head = CaravanCamera.screenY(c[0], c[1], p.elevationDeg(), 70, CaravanCamera.head(s));

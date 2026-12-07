@@ -167,8 +167,8 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
 ### Caméra de pilotage
 
 - La caméra de pilotage d'une caravane regarde **la route devant le cheval** depuis un angle de conducteur et cadre
-  **la caravane de près** (comme les navires, la caravane occupe à peu près le tiers de la largeur de l'écran au zoom par
-  défaut, champ de vision 70°, 16:9). Elle est calculée à partir des boîtes du descripteur (`boxes`), de sa largeur
+  **la caravane de près** (sa caisse prend 16 à 20 % de la largeur de l'écran au zoom par défaut, champ de vision 70°,
+  16:9, contre ≈ 11 % avec la caméra plongeante du début de 1.43.0). Elle est calculée à partir des boîtes du descripteur (`boxes`), de sa largeur
   (`dimensions`) et de la place du cheval (`horse_offset`) :
   - angle de 31° au-dessus de l'horizon (plafond 32°, au lieu de 26,6° pour les navires) ;
   - la route, un point au sol à 8 blocs devant le museau du cheval, passe au-dessus du bord avant du toit (marge 0,15
@@ -180,16 +180,18 @@ un joueur : passez par l'objet, `/caravane` ou l'API).
     4,6 blocs demanderait une caméra presque à la verticale (≈ 58°). On la voit dans les virages et en orbite (clic
     gauche maintenu).
 
-  | Caravanes | Angle | Distance au centre visé | Largeur à l'écran |
+  | Caravanes | Angle | Distance au centre visé | Largeur de la caisse à l'écran |
   |---|---|---|---|
-  | royale, guerrier, druide, arcanique, ingénieur | 31° | 9,3 | 25 % |
-  | industrielle | 31° | 8,4 | 32 % |
-  | ruines | 31° | 7,7 | 38 % |
-  | corsaire | 31° | 8,3 | 34 % |
-  | archimage | 31° | 7,5 | 40 % |
-  | chasseur de dragons | 31° | 8,4 | 33 % |
+  | royale, guerrier, druide, arcanique, ingénieur | 31° | 9,3 | 18 % |
+  | industrielle | 31° | 8,4 | 16 % |
+  | ruines | 31° | 7,7 | 19 % |
+  | corsaire | 31° | 8,3 | 17 % |
+  | archimage | 31° | 7,5 | 20 % |
+  | chasseur de dragons | 31° | 8,4 | 16 % |
 
-  La famille royale, haute et longue, est la plus petite à l'écran : son toit et la route fixent ensemble la distance.
+  Plus près, il faudrait soit couper le bas de la caisse (roues, marchepied) au bord de l'écran, soit renoncer à voir la
+  route par-dessus le toit, soit monter au-delà de 32° : la route par-dessus un toit de 4,6 blocs impose une caméra
+  au moins ≈ 4,5 blocs derrière l'arrière et ≈ 9,6 blocs au-dessus du sol.
   La molette, l'orbite et les réglages `pilotCamera` (`distanceScale`, `heightScale`, `zoomMin`, `zoomMax`)
   s'appliquent comme avant. La caméra des navires ne change pas.
 - `camera_focus` du descripteur ne sert plus qu'à son décalage latéral (x) ; y et z sont calculés.
@@ -529,7 +531,7 @@ Blocs et objets vanilla ou des mods installés, dessinés sur la caravane **à l
   cheval, signe du HUD, contenu des deux tags, vitesses atteintes : chemin × 1,2, sable × 0,7, bornes des réglages),
   `CaravanCameraTest` (pour les dix descripteurs et le gabarit : angle entre 31° et 32° ; à 50°, 70°, 90° et 110° de
   champ, la route à 8 blocs devant le cheval visible par-dessus le toit au zoom par défaut et plus loin ; caisse entière
-  dans le cadre, de plus près que le cadrage des navires, entre 22 % et 50 % de la largeur de l'écran ; tête du cheval
+  dans le cadre, de plus près que le cadrage des navires ; tête du cheval
   dans le cadre ; la caméra des navires cachait la route).
 - En jeu 1.43.0 (`CaravanTrunkGameTest`, dans le scénario `caravanes`, solo et serveur dédié) : caméra de pilotage
   (mesurée sur la vraie caméra : angle ≤ 32°, route à 8 blocs visible par-dessus le toit, distance et largeur à l'écran journalisées), E assis ouvre la malle, Maj + vrai clic droit l'ouvre (titre, rangées),
