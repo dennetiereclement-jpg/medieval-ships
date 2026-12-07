@@ -76,6 +76,16 @@ public final class CaravanSettings {
 	/** Client (1.43.0): the road or slow-ground sign beside the steps' horseshoes. */
 	public boolean terrainHud = true;
 
+	// ---- 1.44.0: the whistle, the rain (team Z2)
+	/** 1.44.0: the key "Appeler ma caravane" makes the owner's caravan come to him (false: he only whistles). */
+	public boolean whistle = true;
+	/** 1.44.0: the farthest his caravan hears the whistle (blocks, from its horse), 8-128. */
+	public double whistleRange = CaravanCall.DEFAULT_RANGE;
+	/** Client (1.44.0): the rain drumming on the canvas, heard by a passenger inside. */
+	public boolean rainCanvas = true;
+	/** Client (1.44.0): drops dripping off the eaves when it rains (particles, within {@link #effectsDistance}). */
+	public boolean roofDrips = true;
+
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
 		maxSpeed = clamp(maxSpeed, 0.05, 0.6, DEFAULT_MAX_SPEED);
@@ -90,6 +100,7 @@ public final class CaravanSettings {
 		slowSpeed = clamp(slowSpeed, 0.02, maxSpeed, Math.min(DEFAULT_SLOW_SPEED, maxSpeed));
 		mediumSpeed = clamp(mediumSpeed, slowSpeed, maxSpeed, Math.max(slowSpeed, Math.min(DEFAULT_MEDIUM_SPEED, maxSpeed)));
 		trunkRows = Math.max(1, Math.min(6, trunkRows));
+		whistleRange = clamp(whistleRange, 8, 128, CaravanCall.DEFAULT_RANGE);
 		roadSpeed = clamp(roadSpeed, 0.5, 2.0, CaravanRoads.DEFAULT_ROAD);
 		roughSpeed = clamp(roughSpeed, 0.2, 1.5, CaravanRoads.DEFAULT_ROUGH);
 		return this;

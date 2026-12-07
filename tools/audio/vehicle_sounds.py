@@ -1377,6 +1377,102 @@ def driver_whoa(rng, sr, v):
     return filt(outdoor(out, sr, rng, 0.1, 0.3), [LP4(2400), HP(70)], sr)[: len(out)]
 
 
+# ====================================================================================================== CARAVAN 1.44.0
+# The owner's whistle that calls his caravan, and the rain drumming on its canvas heard from inside.
+
+def whistle_notes(rng, sr, notes, breath=0.1):
+    """A clear whistle through the lips (or two fingers): `notes` = [(start s, duration s, f_start Hz, f_end Hz)], each
+    note a near-pure tone gliding from f_start to f_end (an S-curve), a scoop up at its attack and a little drop at its
+    release, a light vibrato on the long notes, the breath around the tone and a puff of air at each onset."""
+    end = max(s + d for s, d, _, _ in notes)
+    n = int((end + 0.12) * sr)
+    t = np.arange(n) / sr
+    f = np.full(n, notes[0][2])
+    a = np.zeros(n)
+    for s, d, fa, fb in notes:
+        x = np.clip((t - s) / d, 0, 1)
+        glide = fa + (fb - fa) * raised(x)
+        inside = (t >= s - 0.01) & (t <= s + d + 0.03)
+        scoop = 1.0 - 0.07 * (1.0 - raised((t - s) / 0.03))
+        drop = 1.0 - 0.05 * raised((t - (s + d - 0.03)) / 0.05)
+        f = np.where(inside, glide * scoop * drop, f)
+        att = np.sin(0.5 * np.pi * np.clip((t - s) / 0.018, 0, 1)) ** 2
+        rel = np.sin(0.5 * np.pi * np.clip((s + d - t) / 0.045, 0, 1)) ** 2
+        a = np.maximum(a, att * rel)
+    long_note = np.zeros(n)
+    for s, d, _, _ in notes:
+        if d > 0.22:
+            long_note = np.maximum(long_note, np.clip((t - s - 0.12) / 0.08, 0, 1) * (t < s + d))
+    f *= 1.0 + 0.006 * long_note * np.sin(TWO_PI * rng.uniform(5.2, 6.4) * t) + 0.003 * smooth_random(n, sr, rng, 20.0)
+    a *= 1.0 + 0.04 * smooth_random(n, sr, rng, 14.0)
+    tone = sweep_tone(sr, f, 1.0, harmonics=[1.0, 0.04, 0.012])
+    nb = tv_filter(white(n, rng), lambda x, ff: peak_gain(ff[None, :], np.interp(x, t, f)[:, None], 6.0), sr)
+    nb /= np.std(nb) + 1e-12
+    air = filt(white(n, rng), [HP(1500), LP(8000)], sr)[:n]
+    air /= np.std(air) + 1e-12
+    puff = np.zeros(n)
+    for s, _, _, _ in notes:
+        puff = np.maximum(puff, np.exp(-((t - s + 0.008) / 0.012) ** 2))
+    y = tone * a + breath * nb * a + 0.02 * air * np.sqrt(a) + 0.06 * air * puff
+    return filt(outdoor(y, sr, rng, 0.16, 0.45), [HP(500)], sr)[: len(y)]
+
+
+@event("caravan.whistle_call", 5, "Un joueur siffle sa caravane", "Player whistles for their caravan", sr=44100, level=-1.0,
+       att=48)
+def caravan_whistle_call(rng, sr, v):
+    """The call: louder, longer and higher than the driver's whistle. 1-2: a rising « fuuuit » then a falling « fuiiou »;
+    3: two short rising notes and a long falling one; 4: one long rise and fall; 5: rise, fall, rise (a herder's call)."""
+    lo = rng.uniform(1350, 1650)
+    hi = lo * rng.uniform(1.55, 1.8)
+    gap = rng.uniform(0.06, 0.1)
+    if v in (1, 2):
+        d1, d2 = rng.uniform(0.2, 0.28), rng.uniform(0.34, 0.46)
+        notes = [(0.03, d1, lo, hi), (0.03 + d1 + gap, d2, hi * 1.02, lo * rng.uniform(1.0, 1.1))]
+    elif v == 3:
+        d = rng.uniform(0.09, 0.12)
+        notes = [(0.03, d, lo, hi * 0.92), (0.03 + d + gap * 0.7, d, lo, hi * 0.95),
+                 (0.03 + 2 * d + gap * 1.6, rng.uniform(0.38, 0.48), hi, lo * 1.05)]
+    elif v == 4:
+        d = rng.uniform(0.55, 0.7)
+        notes = [(0.03, d * 0.45, lo, hi), (0.03 + d * 0.45, d * 0.55, hi, lo * 1.1)]
+    else:
+        d = rng.uniform(0.18, 0.24)
+        notes = [(0.03, d, lo, hi), (0.03 + d + gap * 0.5, d * 1.2, hi, lo), (0.03 + 2.2 * d + gap, d * 1.4, lo, hi * 1.04)]
+    return whistle_notes(rng, sr, notes)
+
+
+@event("caravan.rain_canvas_loop", 3, "La pluie tambourine sur la bâche", "Rain drums on the canvas", loop=True, level=-2.0)
+def caravan_rain_canvas_loop(rng, sr, v):
+    """Rain on a taut canvas roof, heard from under it: a dense patter of small drops (each one a soft tap of the cloth,
+    a short hollow resonance), heavier drops that thud lower now and then, rivulets trickling at the edges, a soft hiss
+    of the rain all around, slowly swelling with the gusts. Periodic over its length (seamless loop)."""
+    n = loop_len(rng.uniform(5.5, 7.0), sr)
+    dur = n / sr
+    gust = 1.0 + 0.35 * periodic_lfo(n, sr, rng, fmax=0.6)
+    # small drops: an impulse train shaped by the gusts, through the cloth's short resonances
+    small = np.zeros(n)
+    for tt in poisson_times(rng.uniform(240, 330), dur, rng):
+        i = int(tt * sr) % n
+        small[i] += min(3.0, 0.25 + rng.pareto(3.0)) * gust[i] * (1.0 if rng.random() < 0.5 else -1.0)
+    cloth = modal_ir(logu(rng, 380, 1500, 9), rng.uniform(0.012, 0.03, 9), rng.uniform(0.3, 1.0, 9), 0.06, sr, rng)
+    tick = modal_ir(logu(rng, 2200, 5200, 6), rng.uniform(0.003, 0.008, 6), rng.uniform(0.2, 0.6, 6), 0.02, sr, rng)
+    patter = cconv(small, cloth / (np.max(np.abs(cloth)) + 1e-9)) + 0.35 * cconv(small, tick / (np.max(np.abs(tick)) + 1e-9))
+    # heavier drops: a lower, rounder thud of the whole sheet
+    big = np.zeros(n)
+    for tt in poisson_times(rng.uniform(10, 18), dur, rng):
+        i = int(tt * sr) % n
+        big[i] += rng.uniform(0.5, 1.0) * gust[i]
+    sheet = modal_ir(logu(rng, 130, 360, 5), rng.uniform(0.04, 0.09, 5), rng.uniform(0.4, 1.0, 5), 0.2, sr, rng)
+    thuds = cconv(big, sheet / (np.max(np.abs(sheet)) + 1e-9))
+    # rivulets at the edges: little bubbly trickles
+    trick = np.zeros(n)
+    bubbles(trick, sr, rng, poisson_times(rng.uniform(6, 12), dur, rng), 700, 2400, amp=1.0, circular=True)
+    # the rain all around, outside the canvas: a soft periodic hiss
+    hiss = filt(colored_noise(n, rng, -1.5, sr), [HP(900), LP(6500)], sr, circular=True) * gust
+    out = norm(patter) + 0.45 * norm(thuds) + 0.12 * norm(trick) + 0.18 * norm(hiss)
+    return filt(out, [HP(90), LP(7000)], sr, circular=True)
+
+
 # ====================================================================================================== LANTERN
 
 @event("lantern.clink", 6, "Les vitres de la lanterne tintent", "Lantern glass clinks", sr=44100, level=-3.0)
