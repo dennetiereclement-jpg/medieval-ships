@@ -138,8 +138,25 @@ cernés, cuir piqué, plaques à rivets, gemmes facettées, `glow*` saturés.
 }
 ```
 
-Source unique : `tools/caravanes_chevaux/robes.json`. Le mod externe a deux robes inutilisées (`8_v_paint`,
-`9_v_palomino`). Le cheval de référence 2 est bai foncé : la robe externe la plus proche est `5_v_brown`.
+Source unique : `tools/caravanes_chevaux/robes.json`. Le mod externe a deux robes inutilisées par défaut (`8_v_paint`,
+`9_v_palomino` : proposées au choix depuis la 1.44.0). Le cheval de référence 2 est bai foncé : la robe externe la plus
+proche est `5_v_brown`.
+
+### 4 bis. Robe choisie par le propriétaire (1.44.0)
+
+`/caravane robe <robe> [marques]` (ou `CaravanApi.setCoat`) remplace la robe de la table ci-dessus pour les caravanes de
+ce joueur. Les chemins sont dans `chevaux.json` → `robes_au_choix` :
+
+- `externe` : les dix robes `<n>_v_<robe>` du cheval externe, **référencées** (lues à l'exécution dans le mod de chevaux,
+  jamais copiées ; absentes : la robe propre de la caravane) ;
+- `secours` : nos dix robes du cheval de secours `caravane_cheval_<robe>.png` ; `pie` et `palomino` sont nouvelles
+  (générées par `tools/caravanes_chevaux/robes_144.py`, qui réutilise le peintre de `cheval_secours.py` et vérifie les
+  UV du modèle livré) ;
+- `marques_secours` : nos calques de marques `caravane_cheval_marques_{balzanes,plages,neige,mouchete}.png` (128 × 128,
+  transparents hors des marques, même patron UV), dessinés par-dessus la robe (couche translucide, même pose).
+
+Le cheval provisoire intégré (UV vanilla) prend la robe vanilla la plus proche (`horse_<couleur>`) et les calques
+vanilla `horse_markings_<white|whitefield|whitedots|blackdots>` (référencés). Le cheval externe n'a pas de marques.
 
 ## 5. Cheval de secours
 

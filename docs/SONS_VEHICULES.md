@@ -103,6 +103,8 @@ fichiers sont `sounds/vehicle/<famille>/<nom>_<n>.ogg`.
 | `vehicle.caravan.horse_gallop` | Le cheval galope | vanilla seulement ; vanilla : `entity.horse.gallop` |
 | `vehicle.caravan.horse_neigh` | Le cheval hennit | vanilla seulement ; vanilla : `entity.horse.ambient` |
 | `vehicle.caravan.horse_snort` | Le cheval s'ébroue | vanilla seulement ; vanilla : `entity.horse.breathe` |
+| `vehicle.caravan.rain_canvas_loop` | La pluie tambourine sur la bâche | 3 boucles × 6,7 à 7,0 s, 22050 Hz (1.44.0) |
+| `vehicle.caravan.whistle_call` | Un joueur siffle sa caravane | 5 × 0,7 à 1,1 s, 44100 Hz (1.44.0) |
 | `vehicle.caravan.lantern` | Une lanterne grince sur son crochet | 5 × 0,4 à 0,7 s, 44100 Hz, 30 Ko |
 | `vehicle.caravan.luggage` | Les bagages s'entrechoquent | 5 × 0,4 à 0,6 s, 22050 Hz, 33 Ko |
 | `vehicle.caravan.strap` | Les sangles de cuir crissent | 6 × 0,3 à 1,0 s, 22050 Hz, 40 Ko |
@@ -118,6 +120,7 @@ fichiers sont `sounds/vehicle/<famille>/<nom>_<n>.ogg`.
 | `vehicle.driver.rein_snap` | Les rênes claquent | 5 × 0,4 à 0,9 s, 44100 Hz, 43 Ko |
 | `vehicle.driver.whistle` | Le cocher siffle | 5 × 0,4 à 0,6 s, 44100 Hz, 39 Ko |
 | `vehicle.driver.whoa` | Le cocher calme le cheval | 5 × 0,9 à 1,3 s, 22050 Hz, 36 Ko |
+| `vehicle.driver.tune_1` … `tune_6` | Le cocher sifflote un air | 6 airs × 3 façons, 5,7 à 9,3 s, 44100 Hz, ~1,2 Mo en tout (1.44.0) |
 | `vehicle.ghost.ambience_loop` | Ambiance spectrale | 3 × 12,0 s, 22050 Hz, 172 Ko |
 | `vehicle.ghost.breath` | Souffle spectral | 5 × 3,4 à 4,4 s, 22050 Hz, 92 Ko |
 | `vehicle.ghost.eerie_creak` | Grincement inquiétant | 4 × 4,0 à 4,6 s, 22050 Hz, 77 Ko |
@@ -186,6 +189,29 @@ proches. Proposition de répartition (volumes de 0,6 à 0,9, hauteur 0,95 à 1,0
 Hennissement court au départ : `vehicle.caravan.horse_neigh` (vanilla `entity.horse.ambient`). Les pas des sabots :
 bruit de pas du bloc sous chaque sabot (`BlockSoundGroup`) au contact animé, ou `vehicle.caravan.horse_gallop` (vanilla)
 si l'on veut le son de galop du jeu.
+
+### 1.44.0 : sifflet d'appel, pluie sur la bâche, airs du cocher
+
+- `vehicle.caravan.whistle_call` : le sifflet du joueur qui appelle sa caravane (touche « Appeler ma caravane ») : ton
+  presque pur des lèvres, montée puis descente (« fuuuit… fuiiou »), attaques soufflées ; cinq dessins (deux notes, trois
+  notes, montée-descente, appel de berger). Joué à la bouche du joueur, même variante pour tous (graine envoyée par le
+  serveur), catégorie Joueurs, ~48 blocs.
+- `vehicle.caravan.rain_canvas_loop` : pluie sur une bâche tendue entendue de dessous : trains d'impulsions de Poisson
+  (petites gouttes) à travers les résonances courtes de la toile, grosses gouttes plus sourdes, filets d'eau bulleux aux
+  bords, souffle de la pluie tout autour, rafales lentes ; boucle sans couture. Jouée sans position (autour de l'auditeur)
+  aux passagers assis à l'intérieur, catégorie Météo, plus forte par orage.
+- `vehicle.driver.tune_1` à `tune_6` : six airs **originaux composés pour le mod** (notation dans le script,
+  `DRIVER_TUNES`) : 1 gigue en ré dorien (6/8), 2 marche en mixolydien, 3 air lent en éolien avec appoggiature, 4 air
+  insouciant pentatonique, 5 valse en majeur, 6 petite danse dorienne à notes répétées. Sifflement humain : un ton continu
+  qui suit la mélodie (glissé de 35 ms entre notes liées, attaque à la langue avec petit relevé de hauteur sinon),
+  timing légèrement libre et fins de phrase tenues, vibrato léger arrivant sur les notes longues, hauteur qui erre un peu,
+  souffle autour du ton (plus présent dans l'aigu), petite inspiration dans les silences, une touche d'espace extérieur.
+  Trois façons de chaque air (telle quelle, un peu plus lente et plus aiguë, un peu plus vive et plus grave) ; tous les
+  clients jouent la même (graine = début de la ligne). Joués depuis la bouche du cocher en suivant la caravane, ~24 blocs.
+- Réponses du cheval aux paroles du cocher : `vehicle.caravan.horse_snort` et `vehicle.caravan.horse_neigh` (vanilla
+  référencés) ; bruit de bouche avant la phrase : `vehicle.driver.click` ou `vehicle.driver.kiss`.
+- Sous-titres des familles `caravan` et `driver` : en français dans `fr_fr.json` **et** `en_us.json` (dialogues des
+  caravanes en français dans toutes les langues, `FRENCH_EVERYWHERE` dans le script).
 
 ## Profils (`assets/medievalships/vehicles/sounds/<id>.json`)
 
