@@ -169,6 +169,8 @@ public final class CaravanAmbianceClient {
 		}
 		if (loop != null) {
 			loop.target = target;
+			// faded here, not in the sound's tick (the sound system may be off: the loop then fades all the same)
+			loop.fade();
 			rainVolume = loop.isDone() ? 0 : loop.level();
 			if (loop.isDone()) {
 				rain = null;
@@ -198,13 +200,17 @@ public final class CaravanAmbianceClient {
 			return level;
 		}
 
-		@Override
-		public void tick() {
+		/** Toward its target, once a client tick; done once faded out. */
+		void fade() {
 			level += (target - level) * 0.06f;
-			volume = Math.max(0f, level);
 			if (target <= 0.001f && level < 0.01f) {
 				setDone();
 			}
+		}
+
+		@Override
+		public void tick() {
+			volume = Math.max(0f, level);
 		}
 
 		@Override
