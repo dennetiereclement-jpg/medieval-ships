@@ -822,6 +822,31 @@ de chaque générateur refuse désormais un os `banniere_*`. Porte (0 à −100�
 | `arcanique` | 973 | 936 | 17 |
 | `ingenieur` | 817 | 787 | 11 |
 
+**Boîtes de collision collées à la géométrie** (`caravane_decor.collision_boxes`, même méthode que les caravanes
+6–10) : la caisse est solide en 1.44 (on marche sur le toit avec les `boxes` du descripteur), donc aucune boîte n'est
+plus haute ni plus large que ce qu'on voit, à 5 cm près. Les trois boîtes grossières de la 1.43 (dont celle du toit,
+montée jusqu'au haut des bagages à 4,59 et aussi large que l'avant-toit) sont remplacées par :
+
+- dessous de caisse et perron : ± 1,30, y 0 → 1,34 (plancher), z −2,66 → 2,84 ;
+- roues : la boîte inscrite dans le haut de chaque paire, jusqu'à la jante (moyeux exclus) : arrière ± 1,72,
+  y 0 → 1,34, z −2,33 → −0,92 ; avant ± 1,62, y 0 → 1,11, z 0,51 → 1,62 ;
+- parois : ± 1,31, y 1,34 → 3,36, z −2,63 → 1,88 ; le porche reste ouvert sous l'auvent ;
+- bord de l'avant-toit : ± 1,48, y 3,36 → 3,43 ; puis l'arc du toit en tranches de 6 cm (`ROOF_STEP`), chacune aussi
+  large que l'arc à son sommet (± 1,39 à 3,49 … ± 0,23 à 3,89), de z −2,85 à 2,95 ; la galerie : ± 0,80, jusqu'à 3,98 ;
+- objets du toit (caisses, ballots, rouleaux et leurs pièces rapportées solides, cristaux, chaudière et cheminée) :
+  carte des hauteurs au pas de 10 cm (haut exact de chaque élément, même tourné, sur la verticale de la case),
+  regroupée du plus haut au plus bas en rectangles de même hauteur à 6 cm près, une boîte au sommet de chacun ; pas de
+  boîte de moins de 20 cm de côté (ni d'un carré de 20 cm), ni pour les lanternes, bougies, chaînes, cordes, toiles
+  d'araignée ou pointes de cristal.
+
+| Caravane | Boîtes (dont objets du toit) | Plus haute 1.43 → 1.44 | Distance de la caméra 1.43 → 1.44 |
+|---|---|---|---|
+| `royale` | 37 (23) | 4,59 → 4,62 (ballot arrière) | 9,23 → 8,12 |
+| `guerrier` | 37 (23) | 4,59 → 4,62 (ballot arrière) | 9,23 → 8,12 |
+| `druide` | 35 (21) | 4,59 → 4,62 (ballot arrière) | 9,23 → 8,12 |
+| `arcanique` | 49 (35) | 4,59 → 5,81 (fût du grand cristal avant) | 9,23 → 9,37 |
+| `ingenieur` | 28 (14) | 4,59 → 5,01 (cheminée) | 9,23 → 8,26 |
+
 ### Modèles 1.43 : portes et intérieurs (caravanes 6–10)
 
 Générés par `tools/caravanes_b/` (`caravane_base_b.py` pour la structure commune, `generate_caravane_<id>.py` pour le
