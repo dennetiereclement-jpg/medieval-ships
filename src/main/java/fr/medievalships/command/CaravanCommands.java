@@ -22,6 +22,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 
+import fr.medievalships.caravan.CaravanCoats;
 import fr.medievalships.caravan.CaravanData;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.caravan.CaravanManager;
@@ -29,6 +30,7 @@ import fr.medievalships.caravan.Caravans;
 import fr.medievalships.core.caravan.CaravanMotion;
 import fr.medievalships.core.caravan.CaravanSpecs;
 import fr.medievalships.core.caravan.CaravanType;
+import fr.medievalships.core.caravan.HorseCoat;
 import fr.medievalships.data.ConfigManager;
 import fr.medievalships.entity.ShipPermissions;
 
@@ -42,7 +44,9 @@ import fr.medievalships.entity.ShipPermissions;
  * <li>{@code liste}: the caravans that exist now;</li>
  * <li>{@code test}: the ten caravans in a row in front of the executor (dismissed with his caravan);</li>
  * <li>{@code autoriser [joueur] [proprietaire]}, {@code retirer <joueur> [proprietaire]}: the owner's list of passengers
- * (open to every player for his own caravan with the setting {@code caravanes.playersMayAuthorize}).</li>
+ * (open to every player for his own caravan with the setting {@code caravanes.playersMayAuthorize});</li>
+ * <li>1.44.0: {@code robe [robe] [marques]}: the coat of one's own horse (every player; {@code defaut}: each caravan's
+ * own), saved and shown at once.</li>
  * </ul>
  */
 public final class CaravanCommands {
@@ -94,6 +98,13 @@ public final class CaravanCommands {
 						.executes(ctx -> revoke(ctx, ctx.getSource().getPlayerOrThrow(), StringArgumentType.getString(ctx, "joueur")))
 						.then(CommandManager.argument("proprietaire", EntityArgumentType.player()).requires(ShipPermissions::isAdmin)
 								.executes(ctx -> revoke(ctx, EntityArgumentType.getPlayer(ctx, "proprietaire"), StringArgumentType.getString(ctx, "joueur"))))));
+		// 1.44.0: the coat of one's own horse, for every player (team Z2)
+		root.then(CommandManager.literal("robe")
+				.executes(CaravanCommands::showCoat)
+				.then(CommandManager.argument("robe", StringArgumentType.word()).suggests(ROBES)
+						.executes(ctx -> setCoat(ctx, StringArgumentType.getString(ctx, "robe"), ""))
+						.then(CommandManager.argument("marques", StringArgumentType.word()).suggests(MARKS)
+								.executes(ctx -> setCoat(ctx, StringArgumentType.getString(ctx, "robe"), StringArgumentType.getString(ctx, "marques"))))));
 		dispatcher.register(root);
 	}
 
@@ -216,6 +227,41 @@ public final class CaravanCommands {
 			throw error(name + " n'est pas dans la liste de la caravane de " + owner.getGameProfile().name() + ".");
 		}
 		ok(ctx, name + " ne peut plus monter dans la caravane de " + owner.getGameProfile().name() + " (sauf s'il est de la même équipe).");
+		return 1;
+	}
+
+	// ------------------------------------------------------------------ 1.44.0: the horse's coat (team Z2)
+
+	private static final SuggestionProvider<ServerCommandSource> ROBES = (ctx, builder) -> CommandSource.suggestMatching(HorseCoat.robeWords(), builder);
+	private static final SuggestionProvider<ServerCommandSource> MARKS = (ctx, builder) -> CommandSource.suggestMatching(HorseCoat.marksWords(), builder);
+
+	private static int showCoat(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		HorseCoat.Choice c = CaravanCoats.get(ctx.getSource().getServer(), player.getUuid());
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.robe.actuelle", "Robe de votre cheval : %s.",
+				CaravanCoats.describe(c)), false);
+		return 1;
+	}
+
+	private static int setCoat(CommandContext<ServerCommandSource> ctx, String robe, String marks) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		HorseCoat.Robe r = null;
+		if (!robe.equalsIgnoreCase("defaut") && !robe.equalsIgnoreCase("défaut")) {
+			r = HorseCoat.Robe.byId(robe);
+			if (r == null) {
+				throw new SimpleCommandExceptionType(Text.translatableWithFallback("medievalships.caravane.robe.inconnue", "Robe inconnue : %s. Robes : %s.",
+						robe, String.join(", ", HorseCoat.robeWords()))).create();
+			}
+		}
+		HorseCoat.Marks m = HorseCoat.Marks.byId(marks);
+		if (m == null) {
+			throw new SimpleCommandExceptionType(Text.translatableWithFallback("medievalships.caravane.robe.marques_inconnues",
+					"Marques inconnues : %s. Marques : %s.", marks, String.join(", ", HorseCoat.marksWords()))).create();
+		}
+		HorseCoat.Choice c = new HorseCoat.Choice(r, m);
+		CaravanCoats.set(ctx.getSource().getServer(), player.getUuid(), c);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.robe.choisie", "Nouvelle robe de votre cheval : %s.",
+				CaravanCoats.describe(c)).formatted(Formatting.GREEN), false);
 		return 1;
 	}
 }

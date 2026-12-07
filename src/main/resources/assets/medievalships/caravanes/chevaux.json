@@ -33,5 +33,38 @@
     "corsaire": "medievalships:textures/entity/caravane_cheval_noir.png",
     "archimage": "medievalships:textures/entity/caravane_cheval_noir.png",
     "chasseur_dragons": "medievalships:textures/entity/caravane_cheval_rouan.png"
+  },
+  "robes_au_choix": {
+    "_note": "1.44.0 : robes que chaque propriétaire peut choisir (/caravane robe <robe> [marques], CaravanApi.setCoat). « externe » : robe du cheval du mod de chevaux, lue à l'exécution dans le mod installé (jamais copiée) ; « secours » : robe du cheval du mod ; « marques_secours » : calques des marques du cheval du mod (le cheval externe n'a pas de marques). Le cheval provisoire intégré prend les robes et marques vanilla.",
+    "externe": {
+      "bai": "autonomous_colored_horses:textures/entity/horse/coats/5_v_brown.png",
+      "bai_fonce": "autonomous_colored_horses:textures/entity/horse/coats/5_v_brown.png",
+      "blanc": "autonomous_colored_horses:textures/entity/horse/coats/1_v_white.png",
+      "noir": "autonomous_colored_horses:textures/entity/horse/coats/3_v_black.png",
+      "alezan": "autonomous_colored_horses:textures/entity/horse/coats/4_v_chestnut.png",
+      "gris": "autonomous_colored_horses:textures/entity/horse/coats/2_v_gray.png",
+      "isabelle": "autonomous_colored_horses:textures/entity/horse/coats/7_v_buckskin.png",
+      "rouan": "autonomous_colored_horses:textures/entity/horse/coats/6_v_roan.png",
+      "pie": "autonomous_colored_horses:textures/entity/horse/coats/8_v_paint.png",
+      "palomino": "autonomous_colored_horses:textures/entity/horse/coats/9_v_palomino.png"
+    },
+    "secours": {
+      "bai": "medievalships:textures/entity/caravane_cheval_bai.png",
+      "bai_fonce": "medievalships:textures/entity/caravane_cheval_bai_fonce.png",
+      "blanc": "medievalships:textures/entity/caravane_cheval_blanc.png",
+      "noir": "medievalships:textures/entity/caravane_cheval_noir.png",
+      "alezan": "medievalships:textures/entity/caravane_cheval_alezan.png",
+      "gris": "medievalships:textures/entity/caravane_cheval_gris.png",
+      "isabelle": "medievalships:textures/entity/caravane_cheval_isabelle.png",
+      "rouan": "medievalships:textures/entity/caravane_cheval_rouan.png",
+      "pie": "medievalships:textures/entity/caravane_cheval_pie.png",
+      "palomino": "medievalships:textures/entity/caravane_cheval_palomino.png"
+    },
+    "marques_secours": {
+      "balzanes": "medievalships:textures/entity/caravane_cheval_marques_balzanes.png",
+      "plages": "medievalships:textures/entity/caravane_cheval_marques_plages.png",
+      "neige": "medievalships:textures/entity/caravane_cheval_marques_neige.png",
+      "mouchete": "medievalships:textures/entity/caravane_cheval_marques_mouchete.png"
+    }
   }
 }

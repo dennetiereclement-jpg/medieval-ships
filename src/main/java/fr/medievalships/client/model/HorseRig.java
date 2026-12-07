@@ -234,6 +234,8 @@ public final class HorseRig {
 					model.apply(pose, l.animation(), l.time(), l.weight());
 				} else if (HorseGait.RAISE.equals(l.animation()) || HorseGait.TOSS.equals(l.animation())) {
 					procedural(pose, l);
+				} else if (HorseGait.EARS.equals(l.animation())) {
+					ears(pose, l); // 1.44.0
 				} else {
 					boolean[] m = l.mix() == HorseGait.MIX_NECK ? neckMask : l.mix() == HorseGait.MIX_PAW ? pawMask : null;
 					model.blend(pose, l.animation(), l.time(), l.weight(), m);
@@ -265,6 +267,38 @@ public final class HorseRig {
 		if (headBone != null && headBone != neckBone) {
 			model.addRotation(pose, headBone, 0, 0, sign * head * w);
 		}
+	}
+
+	// ---- 1.44.0: the ears turned back to the driver (team Z2)
+	/** The ears' bones looked for, in order (the mod's horse has one bone for both). */
+	static final List<String> EAR_BONES = List.of("Ears", "ears", "Ear", "Oreilles", "oreilles", "LeftEar", "EarLeft", "EarL");
+	static final List<String> RIGHT_EAR_BONES = List.of("RightEar", "EarRight", "EarR");
+	/** How far the ears turn back (degrees) when it listens to its driver. */
+	static final float EARS_BACK = 28f;
+
+	/**
+	 * 1.44.0: the horse listens to its driver: its ears turn back towards him, flick once, and come forward again
+	 * ({@link HorseGait#EARS}, its time and weight). Nothing on a horse without an ears' bone.
+	 */
+	private void ears(BbModel.Pose pose, HorseGait.Layer l) {
+		BbModel.Bone ear = find(model, EAR_BONES);
+		if (ear == null) {
+			return;
+		}
+		BbModel.Bone right = find(model, RIGHT_EAR_BONES);
+		float t = l.time(), w = l.weight();
+		// back in a quarter of a second, a little flick at 0.7 s, held, then forward again (the layer's own fade)
+		float back = (float) Math.min(1, t / 0.25) - 0.35f * (float) Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.6) / 0.25))));
+		float a = (bedrock ? 1f : -1f) * EARS_BACK * back * w;
+		model.addRotation(pose, ear, 0, 0, a);
+		if (right != null && right != ear) {
+			model.addRotation(pose, right, 0, 0, a);
+		}
+	}
+
+	/** Has it ears to turn ({@link #ears})? */
+	public boolean hasEars() {
+		return find(model, EAR_BONES) != null;
 	}
 
 	/** The bones of the neck, the head, the ears and the tail (the reactions' mask, by bone index). */

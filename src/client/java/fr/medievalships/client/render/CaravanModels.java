@@ -25,6 +25,7 @@ import fr.medievalships.client.model.CaravanRig;
 import fr.medievalships.client.model.HorseRig;
 import fr.medievalships.core.caravan.CaravanSpecs;
 import fr.medievalships.core.caravan.CaravanType;
+import fr.medievalships.core.caravan.HorseCoat;
 import fr.medievalships.core.caravan.HorseGait;
 import fr.medievalships.data.ConfigManager;
 
@@ -203,6 +204,7 @@ public final class CaravanModels {
 	}
 
 	private static void reloadHorses(ResourceManager manager) {
+		reloadChosenCoats(manager); // 1.44.0
 		JsonObject cfg = json(manager, CONFIG);
 		if (cfg == null) {
 			MedievalShips.LOGGER.warn("Caravans: no {}: the external horse mod's default paths and the provisional coats are used", CONFIG);
@@ -415,5 +417,93 @@ public final class CaravanModels {
 						h.external() ? "external" : "mod's", fit.unmatched);
 			}
 		}
+	}
+
+	// ------------------------------------------------------------------ 1.44.0: the coat each owner chose (team Z2)
+
+	/** The chosen coats of the external horse (its mod's, read at run time only) and of the mod's horse, its markings. */
+	private static final Map<HorseCoat.Robe, Identifier> CHOSEN_EXTERNAL = new EnumMap<>(HorseCoat.Robe.class);
+	private static final Map<HorseCoat.Robe, Identifier> CHOSEN_FALLBACK = new EnumMap<>(HorseCoat.Robe.class);
+	private static final Map<HorseCoat.Marks, Identifier> MARKS_FALLBACK = new EnumMap<>(HorseCoat.Marks.class);
+
+	/**
+	 * Reads {@code chevaux.json}'s {@code robes_au_choix} (the defaults of {@link HorseCoat} for what it leaves out): the
+	 * mod's own coats and markings that are there; the external horse's coats are only referenced (its mod's files).
+	 */
+	private static void reloadChosenCoats(ResourceManager manager) {
+		CHOSEN_EXTERNAL.clear();
+		CHOSEN_FALLBACK.clear();
+		MARKS_FALLBACK.clear();
+		JsonObject cfg = json(manager, CONFIG);
+		JsonObject chosen = object(cfg, "robes_au_choix");
+		JsonObject ext = object(chosen, "externe"), fb = object(chosen, "secours"), marks = object(chosen, "marques_secours");
+		int missing = 0;
+		for (HorseCoat.Robe r : HorseCoat.Robe.values()) {
+			Identifier e = id(string(ext, r.id()));
+			CHOSEN_EXTERNAL.put(r, e != null ? e : Identifier.of(r.externalTexture()));
+			Identifier f = id(string(fb, r.id()));
+			f = f != null ? f : Identifier.of(r.fallbackTexture());
+			if (exists(manager, f)) {
+				CHOSEN_FALLBACK.put(r, f);
+			} else {
+				missing++;
+			}
+		}
+		for (HorseCoat.Marks m : HorseCoat.Marks.values()) {
+			if (m.fallbackTexture() == null) {
+				continue;
+			}
+			Identifier f = id(string(marks, m.id()));
+			f = f != null ? f : Identifier.of(m.fallbackTexture());
+			if (exists(manager, f)) {
+				MARKS_FALLBACK.put(m, f);
+			} else {
+				missing++;
+			}
+		}
+		if (missing > 0) {
+			MedievalShips.LOGGER.warn("Caravans: {} chosen coat(s) or marking(s) of the mod's horse absent (the caravan's own coat is drawn)", missing);
+		}
+	}
+
+	/**
+	 * The coat of a caravan's horse with its owner's choice: the external horse's coat of that name (its mod's file), the
+	 * mod's horse's own, the nearest vanilla coat on the provisional horse built in; the caravan's own when nothing is
+	 * chosen or the chosen one is missing.
+	 */
+	@Nullable
+	public static Identifier coat(CaravanType type, Horse horse, @Nullable HorseCoat.Choice choice) {
+		if (choice == null || choice.robe() == null) {
+			return coat(type, horse);
+		}
+		HorseCoat.Robe r = choice.robe();
+		Identifier c;
+		if (horse.external()) {
+			c = CHOSEN_EXTERNAL.get(r);
+		} else if (horse.texture() == null) {
+			c = Identifier.of(r.vanillaTexture()); // the provisional horse: vanilla layout
+		} else {
+			c = CHOSEN_FALLBACK.get(r);
+		}
+		return c != null ? c : coat(type, horse);
+	}
+
+	/**
+	 * The markings over the coat, or null: the mod's horse's own overlays, vanilla's on the provisional horse (the paint
+	 * wears its white patches); none on the external horse (its coats have theirs painted in).
+	 */
+	@Nullable
+	public static Identifier marks(CaravanType type, Horse horse, @Nullable HorseCoat.Choice choice) {
+		if (horse.external() || choice == null) {
+			return null;
+		}
+		HorseCoat.Marks m = choice.marks();
+		if (horse.texture() == null) {
+			if (m == HorseCoat.Marks.AUCUNE && choice.robe() != null) {
+				m = choice.robe().vanillaImplicitMarks();
+			}
+			return m.vanillaTexture() == null ? null : Identifier.of(m.vanillaTexture());
+		}
+		return MARKS_FALLBACK.get(m);
 	}
 }

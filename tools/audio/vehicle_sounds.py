@@ -53,6 +53,8 @@ SHOT_LIMIT = 0.80  # one-shots: transients overshoot a little in Vorbis, the dec
 DECODED_MAX = 0.94
 
 EVENTS = {}
+# Families whose subtitles stay French in every language file (1.44.0)
+FRENCH_EVERYWHERE = ("caravan.", "driver.")
 
 
 def event(name, variants, fr, en, sr=22050, loop=False, level=0.0, att=None, vanilla=None):
@@ -1377,6 +1379,250 @@ def driver_whoa(rng, sr, v):
     return filt(outdoor(out, sr, rng, 0.1, 0.3), [LP4(2400), HP(70)], sr)[: len(out)]
 
 
+# ====================================================================================================== CARAVAN 1.44.0
+# The owner's whistle that calls his caravan, the rain drumming on its canvas heard from inside, the driver's tunes.
+
+def whistle_notes(rng, sr, notes, breath=0.1):
+    """A clear whistle through the lips (or two fingers): `notes` = [(start s, duration s, f_start Hz, f_end Hz)], each
+    note a near-pure tone gliding from f_start to f_end (an S-curve), a scoop up at its attack and a little drop at its
+    release, a light vibrato on the long notes, the breath around the tone and a puff of air at each onset."""
+    end = max(s + d for s, d, _, _ in notes)
+    n = int((end + 0.12) * sr)
+    t = np.arange(n) / sr
+    f = np.full(n, notes[0][2])
+    a = np.zeros(n)
+    for s, d, fa, fb in notes:
+        x = np.clip((t - s) / d, 0, 1)
+        glide = fa + (fb - fa) * raised(x)
+        inside = (t >= s - 0.01) & (t <= s + d + 0.03)
+        scoop = 1.0 - 0.07 * (1.0 - raised((t - s) / 0.03))
+        drop = 1.0 - 0.05 * raised((t - (s + d - 0.03)) / 0.05)
+        f = np.where(inside, glide * scoop * drop, f)
+        att = np.sin(0.5 * np.pi * np.clip((t - s) / 0.018, 0, 1)) ** 2
+        rel = np.sin(0.5 * np.pi * np.clip((s + d - t) / 0.045, 0, 1)) ** 2
+        a = np.maximum(a, att * rel)
+    long_note = np.zeros(n)
+    for s, d, _, _ in notes:
+        if d > 0.22:
+            long_note = np.maximum(long_note, np.clip((t - s - 0.12) / 0.08, 0, 1) * (t < s + d))
+    f *= 1.0 + 0.006 * long_note * np.sin(TWO_PI * rng.uniform(5.2, 6.4) * t) + 0.003 * smooth_random(n, sr, rng, 20.0)
+    a *= 1.0 + 0.04 * smooth_random(n, sr, rng, 14.0)
+    tone = sweep_tone(sr, f, 1.0, harmonics=[1.0, 0.04, 0.012])
+    nb = tv_filter(white(n, rng), lambda x, ff: peak_gain(ff[None, :], np.interp(x, t, f)[:, None], 6.0), sr)
+    nb /= np.std(nb) + 1e-12
+    air = filt(white(n, rng), [HP(1500), LP(8000)], sr)[:n]
+    air /= np.std(air) + 1e-12
+    puff = np.zeros(n)
+    for s, _, _, _ in notes:
+        puff = np.maximum(puff, np.exp(-((t - s + 0.008) / 0.012) ** 2))
+    y = tone * a + breath * nb * a + 0.02 * air * np.sqrt(a) + 0.06 * air * puff
+    return filt(outdoor(y, sr, rng, 0.16, 0.45), [HP(500)], sr)[: len(y)]
+
+
+@event("caravan.whistle_call", 5, "Un joueur siffle sa caravane", "Player whistles for their caravan", sr=44100, level=-1.0,
+       att=48)
+def caravan_whistle_call(rng, sr, v):
+    """The call: louder, longer and higher than the driver's whistle. 1-2: a rising « fuuuit » then a falling « fuiiou »;
+    3: two short rising notes and a long falling one; 4: one long rise and fall; 5: rise, fall, rise (a herder's call)."""
+    lo = rng.uniform(1350, 1650)
+    hi = lo * rng.uniform(1.55, 1.8)
+    gap = rng.uniform(0.06, 0.1)
+    if v in (1, 2):
+        d1, d2 = rng.uniform(0.2, 0.28), rng.uniform(0.34, 0.46)
+        notes = [(0.03, d1, lo, hi), (0.03 + d1 + gap, d2, hi * 1.02, lo * rng.uniform(1.0, 1.1))]
+    elif v == 3:
+        d = rng.uniform(0.09, 0.12)
+        notes = [(0.03, d, lo, hi * 0.92), (0.03 + d + gap * 0.7, d, lo, hi * 0.95),
+                 (0.03 + 2 * d + gap * 1.6, rng.uniform(0.38, 0.48), hi, lo * 1.05)]
+    elif v == 4:
+        d = rng.uniform(0.55, 0.7)
+        notes = [(0.03, d * 0.45, lo, hi), (0.03 + d * 0.45, d * 0.55, hi, lo * 1.1)]
+    else:
+        d = rng.uniform(0.18, 0.24)
+        notes = [(0.03, d, lo, hi), (0.03 + d + gap * 0.5, d * 1.2, hi, lo), (0.03 + 2.2 * d + gap, d * 1.4, lo, hi * 1.04)]
+    return whistle_notes(rng, sr, notes)
+
+
+@event("caravan.rain_canvas_loop", 3, "La pluie tambourine sur la bâche", "Rain drums on the canvas", loop=True, level=-2.0)
+def caravan_rain_canvas_loop(rng, sr, v):
+    """Rain on a taut canvas roof, heard from under it: a dense patter of small drops (each one a soft tap of the cloth,
+    a short hollow resonance), heavier drops that thud lower now and then, rivulets trickling at the edges, a soft hiss
+    of the rain all around, slowly swelling with the gusts. Periodic over its length (seamless loop)."""
+    n = loop_len(rng.uniform(5.5, 7.0), sr)
+    dur = n / sr
+    gust = 1.0 + 0.35 * periodic_lfo(n, sr, rng, fmax=0.6)
+    # small drops: an impulse train shaped by the gusts, through the cloth's short resonances
+    small = np.zeros(n)
+    for tt in poisson_times(rng.uniform(240, 330), dur, rng):
+        i = int(tt * sr) % n
+        small[i] += min(3.0, 0.25 + rng.pareto(3.0)) * gust[i] * (1.0 if rng.random() < 0.5 else -1.0)
+    cloth = modal_ir(logu(rng, 380, 1500, 9), rng.uniform(0.012, 0.03, 9), rng.uniform(0.3, 1.0, 9), 0.06, sr, rng)
+    tick = modal_ir(logu(rng, 2200, 5200, 6), rng.uniform(0.003, 0.008, 6), rng.uniform(0.2, 0.6, 6), 0.02, sr, rng)
+    patter = cconv(small, cloth / (np.max(np.abs(cloth)) + 1e-9)) + 0.35 * cconv(small, tick / (np.max(np.abs(tick)) + 1e-9))
+    # heavier drops: a lower, rounder thud of the whole sheet
+    big = np.zeros(n)
+    for tt in poisson_times(rng.uniform(10, 18), dur, rng):
+        i = int(tt * sr) % n
+        big[i] += rng.uniform(0.5, 1.0) * gust[i]
+    sheet = modal_ir(logu(rng, 130, 360, 5), rng.uniform(0.04, 0.09, 5), rng.uniform(0.4, 1.0, 5), 0.2, sr, rng)
+    thuds = cconv(big, sheet / (np.max(np.abs(sheet)) + 1e-9))
+    # rivulets at the edges: little bubbly trickles
+    trick = np.zeros(n)
+    bubbles(trick, sr, rng, poisson_times(rng.uniform(6, 12), dur, rng), 700, 2400, amp=1.0, circular=True)
+    # the rain all around, outside the canvas: a soft periodic hiss
+    hiss = filt(colored_noise(n, rng, -1.5, sr), [HP(900), LP(6500)], sr, circular=True) * gust
+    out = norm(patter) + 0.45 * norm(thuds) + 0.12 * norm(trick) + 0.18 * norm(hiss)
+    return filt(out, [HP(90), LP(7000)], sr, circular=True)
+
+
+# The driver's tunes on the way (1.44.0, brief C): six short airs whistled through the lips, original melodies composed for
+# the mod in the old modes (dorian, mixolydian, aeolian, a major pentatonic, a waltz in the major), each 5-9 s. A note is
+# (semitones above the tune's root or None for a rest, length in beats, articulation): "t" tongued (the air stops a moment
+# and the note starts again with a little scoop), "s" slurred (the pitch glides from the note before, the air goes on),
+# "g" a grace note (a quick flick of 60 ms slurred into the next).
+DRIVER_TUNES = [
+    # 1. a jig in D dorian (6/8, the eighth for a beat)
+    dict(root=1150, beat=0.2, notes=[
+        (0, 1, "t"), (0, 1, "t"), (2, 1, "s"), (3, 1, "t"), (2, 1, "s"), (0, 1, "s"), (7, 1, "t"), (5, 1, "s"), (3, 1, "s"), (2, 3, "t"),
+        (0, 1, "t"), (0, 1, "t"), (2, 1, "s"), (3, 1, "t"), (5, 1, "s"), (7, 1, "s"), (9, 1, "t"), (7, 1, "s"), (5, 1, "s"), (7, 2, "t"),
+        (None, 1, ""), (10, 1, "t"), (9, 1, "s"), (7, 1, "s"), (5, 1, "t"), (3, 1, "s"), (2, 1, "s"), (3, 1, "t"), (2, 1, "s"),
+        (-2, 1, "s"), (0, 3, "t")]),
+    # 2. a march in the mixolydian (4/4)
+    dict(root=1050, beat=0.28, notes=[
+        (7, 1, "t"), (7, 0.5, "t"), (4, 0.5, "s"), (5, 1, "t"), (7, 1, "t"), (9, 1.5, "t"), (7, 0.5, "s"), (5, 1, "t"), (4, 1, "t"),
+        (2, 1, "t"), (4, 0.5, "s"), (5, 0.5, "s"), (4, 1, "t"), (2, 1, "t"), (0, 2, "t"), (None, 1, ""), (-2, 1, "t"),
+        (0, 1, "t"), (2, 0.5, "s"), (4, 0.5, "s"), (5, 1, "t"), (7, 1, "t"), (10, 1.5, "t"), (9, 0.5, "s"), (7, 1, "t"), (5, 1, "t"),
+        (4, 1, "t"), (2, 0.5, "t"), (4, 0.5, "s"), (-2, 1, "t"), (2, 1, "t"), (0, 3, "t")]),
+    # 3. a slow air in the aeolian, long notes with their vibrato, a grace note
+    dict(root=1250, beat=0.52, notes=[
+        (0, 1.5, "t"), (3, 0.5, "s"), (5, 1, "t"), (8, 0, "g"), (7, 2, "s"), (8, 1, "t"), (7, 0.5, "s"), (5, 0.5, "s"), (3, 1, "t"),
+        (2, 1, "s"), (3, 0.5, "t"), (2, 0.5, "s"), (0, 1, "s"), (-2, 1, "t"), (0, 2.5, "t")]),
+    # 4. a carefree tune on the major pentatonic
+    dict(root=1100, beat=0.42, notes=[
+        (0, 0.5, "t"), (2, 0.5, "s"), (4, 1, "t"), (7, 0.5, "t"), (4, 0.5, "s"), (9, 1, "t"), (7, 0.5, "t"), (4, 0.5, "s"), (2, 1, "t"),
+        (0, 0.5, "t"), (2, 0.5, "s"), (4, 0.5, "t"), (2, 0.5, "s"), (0, 1.5, "t"), (None, 0.5, ""), (7, 0.5, "t"), (9, 0.5, "s"),
+        (12, 1, "t"), (9, 0.5, "t"), (7, 0.5, "s"), (4, 1, "t"), (2, 0.5, "t"), (4, 0.5, "s"), (0, 2, "t")]),
+    # 5. a waltz in the major (3/4), a grace note before the top
+    dict(root=1000, beat=0.3, notes=[
+        (7, 1, "t"), (4, 1, "t"), (5, 1, "t"), (7, 2, "t"), (14, 0, "g"), (12, 1, "s"), (11, 1, "t"), (9, 1, "s"), (7, 1, "s"),
+        (9, 3, "t"), (5, 1, "t"), (4, 1, "t"), (2, 1, "t"), (4, 2, "t"), (7, 1, "t"), (5, 1, "t"), (2, 1, "t"), (-1, 1, "t"),
+        (0, 3, "t")]),
+    # 6. a little dance in the dorian, repeated notes and ornaments
+    dict(root=1200, beat=0.34, notes=[
+        (0, 0.5, "t"), (0, 0.25, "t"), (2, 0.25, "s"), (3, 0.5, "t"), (5, 0.5, "t"), (7, 1, "t"), (5, 0.5, "s"), (3, 0.5, "s"),
+        (2, 0.5, "t"), (3, 0.25, "s"), (2, 0.25, "s"), (0, 0.5, "t"), (-2, 0.5, "t"), (0, 1.5, "t"), (None, 0.5, ""),
+        (7, 0.5, "t"), (7, 0.25, "t"), (9, 0.25, "s"), (10, 0.5, "t"), (9, 0.5, "s"), (7, 0.5, "t"), (5, 0.5, "s"), (3, 0.5, "t"),
+        (5, 0.5, "s"), (3, 0, "g"), (2, 1, "s"), (-2, 0.5, "t"), (2, 0.5, "s"), (0, 2, "t")]),
+]
+
+
+def whistle_melody(rng, sr, notes, beat, root, breath=0.14):
+    """A tune whistled through the lips: one continuous tone following the melody (a quick glide between slurred notes,
+    the air stopping a moment and a scoop up at each tongued note), the timing a little loose and the last note of each
+    phrase held, a light vibrato coming in on the long notes, the pitch wandering a little, the higher notes a little
+    louder and breathier, the breath around the tone and a soft intake of air in the rests."""
+    # the notes' times, loosened
+    evs = []
+    t = 0.05
+    for i, (semi, beats, art) in enumerate(notes):
+        if art == "g":
+            d = 0.06
+        else:
+            d = beats * beat * (1.0 + 0.035 * rng.standard_normal())
+            nxt = notes[i + 1] if i + 1 < len(notes) else None
+            if semi is not None and beats >= 1.5 and (nxt is None or nxt[0] is None or nxt[1] >= 1):
+                d *= 1.06  # a phrase's end, held a little
+        evs.append((t, d, semi, art))
+        t += d
+    end = t + 0.25
+    n = int(end * sr)
+    tt = np.arange(n) / sr
+    f = np.zeros(n)
+    a = np.zeros(n)
+    vib_w = np.zeros(n)
+    puff = np.zeros(n)
+    inhale = np.zeros(n)
+    prev_f = None
+    for k, (s, d, semi, art) in enumerate(evs):
+        i0, i1 = int(s * sr), min(n, int((s + d) * sr))
+        if semi is None:
+            if d >= 0.2:
+                # a soft breath in through the lips during the rest
+                x = np.clip((tt[i0:i1] - s) / d, 0, 1)
+                inhale[i0:i1] = np.sin(np.pi * x) ** 2
+            continue
+        fn = root * 2 ** (semi / 12.0)
+        seg = tt[i0:i1] - s
+        tongued = art in ("t", "g") or prev_f is None
+        if prev_f is None:
+            prev_f = fn
+        if tongued:
+            # a scoop up from a little flat at the attack
+            ff = fn * 2 ** (-0.6 / 12.0 * (1.0 - raised(seg / 0.045)))
+        else:
+            ff = prev_f + (fn - prev_f) * raised(seg / 0.035)
+        f[i0:i1] = ff
+        loud = 0.8 + 0.25 * np.clip((semi + 2) / 14.0, 0, 1)
+        if tongued:
+            att = np.sin(0.5 * np.pi * np.clip(seg / 0.02, 0, 1)) ** 2
+            puff[i0:i1] = np.maximum(puff[i0:i1], np.exp(-((seg - 0.006) / 0.01) ** 2))
+        else:
+            att = np.ones_like(seg)
+        nxt = evs[k + 1] if k + 1 < len(evs) else None
+        stops = nxt is None or nxt[2] is None or nxt[3] in ("t", "g")
+        rel = np.sin(0.5 * np.pi * np.clip((d - seg) / (0.035 if stops else 0.001), 0, 1)) ** 2 if stops else np.ones_like(seg)
+        # a long note swells a little then eases
+        swell = 1.0 + (0.08 * np.sin(np.pi * np.clip(seg / d, 0, 1)) if d > 0.4 else 0.0)
+        a[i0:i1] = np.maximum(a[i0:i1], att * rel * loud * swell)
+        if d > 0.32:
+            vib_w[i0:i1] = np.clip((seg - 0.16) / 0.12, 0, 1)
+        prev_f = fn
+    # rests: hold the last pitch (silent) so the oscillator never jumps
+    last = root
+    for i in range(n):
+        if f[i] <= 0:
+            f[i] = last
+        else:
+            last = f[i]
+    vr = rng.uniform(5.0, 6.0)
+    f *= 1.0 + rng.uniform(0.004, 0.006) * vib_w * np.sin(TWO_PI * vr * tt) + 0.0025 * smooth_random(n, sr, rng, 6.0)
+    # the phrase: a gentle rise and fall of the whole tune, a little unsteady
+    a *= (0.92 + 0.08 * np.sin(np.pi * np.clip(tt / end, 0, 1))) * (1.0 + 0.05 * smooth_random(n, sr, rng, 9.0))
+    tone = sweep_tone(sr, f, 1.0, harmonics=[1.0, 0.035, 0.01])
+    nb = tv_filter(white(n, rng), lambda x, fq: peak_gain(fq[None, :], np.interp(x, tt, f)[:, None], 5.0), sr)[:n]
+    nb /= np.std(nb) + 1e-12
+    air = filt(white(n, rng), [HP(1500), LP(8000)], sr)[:n]
+    air /= np.std(air) + 1e-12
+    breathy = breath * (1.0 + 0.6 * np.clip((f - root) / root, 0, 1))
+    y = tone * a + breathy * nb * a + 0.02 * air * np.sqrt(a) + 0.05 * air * puff
+    soft = filt(white(n, rng), [HP(500), LP(3200)], sr)[:n]
+    soft /= np.std(soft) + 1e-12
+    y += 0.018 * soft * inhale
+    return filt(outdoor(y, sr, rng, 0.12, 0.35), [HP(450)], sr)[: len(y)]
+
+
+# each tune whistled three ways (the variants): as written, a little slower and higher, a little quicker and lower; the
+# clients all pick the same one (the caravan's code seeds the choice with the line's start)
+TUNE_WAYS = {1: (1.0, 1.0), 2: (0.96, 1.05), 3: (1.04, 0.94)}
+
+
+def driver_tune(rng, sr, k, v):
+    tune = DRIVER_TUNES[k]
+    pace, pitch = TUNE_WAYS[v]
+    return whistle_melody(rng, sr, tune["notes"], tune["beat"] / pace, tune["root"] * pitch * rng.uniform(0.98, 1.02))
+
+
+def _driver_tune_event(k):
+    @event("driver.tune_%d" % (k + 1), 3, "Le cocher sifflote un air", "Driver whistles a tune", sr=44100, level=-5.0, att=24)
+    def gen(rng, sr, v):
+        return driver_tune(rng, sr, k, v)
+    return gen
+
+
+for _k in range(len(DRIVER_TUNES)):
+    _driver_tune_event(_k)
+
+
 # ====================================================================================================== LANTERN
 
 @event("lantern.clink", 6, "Les vitres de la lanterne tintent", "Lantern glass clinks", sr=44100, level=-3.0)
@@ -1724,7 +1970,10 @@ def write_lang(lang, key):
     data = json.loads(text)
     lines = text.rstrip().split("\n")
     assert lines[-1].strip() == "}"
-    wanted = {"subtitles.medievalships.vehicle." + n: EVENTS[n][key] for n in sorted(EVENTS)}
+    # 1.44.0: the caravans' and their drivers' subtitles are French in every language (the user's wish: the caravans'
+    # dialogues in French whatever the game's language)
+    wanted = {"subtitles.medievalships.vehicle." + n: EVENTS[n]["fr" if n.startswith(FRENCH_EVERYWHERE) else key]
+              for n in sorted(EVENTS)}
     changed = False
     for k, val in wanted.items():
         if k in data and data[k] != val:

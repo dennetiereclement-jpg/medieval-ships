@@ -407,6 +407,20 @@
       }
     ]
   },
+  "vehicle.caravan.rain_canvas_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.rain_canvas_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/rain_canvas_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/rain_canvas_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/rain_canvas_loop_3"
+      }
+    ]
+  },
   "vehicle.caravan.strap": {
     "subtitle": "subtitles.medievalships.vehicle.caravan.strap",
     "sounds": [
@@ -469,6 +483,31 @@
       },
       {
         "name": "medievalships:vehicle/caravan/wheels_slow_loop_3"
+      }
+    ]
+  },
+  "vehicle.caravan.whistle_call": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.whistle_call",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/whistle_call_1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/caravan/whistle_call_2",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/caravan/whistle_call_3",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/caravan/whistle_call_4",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "medievalships:vehicle/caravan/whistle_call_5",
+        "attenuation_distance": 48
       }
     ]
   },
@@ -612,6 +651,108 @@
       },
       {
         "name": "medievalships:vehicle/driver/rein_snap_5"
+      }
+    ]
+  },
+  "vehicle.driver.tune_1": {
+    "subtitle": "subtitles.medievalships.vehicle.driver.tune_1",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/driver/tune_1_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_1_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_1_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.driver.tune_2": {
+    "subtitle": "subtitles.medievalships.vehicle.driver.tune_2",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/driver/tune_2_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_2_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_2_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.driver.tune_3": {
+    "subtitle": "subtitles.medievalships.vehicle.driver.tune_3",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/driver/tune_3_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_3_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_3_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.driver.tune_4": {
+    "subtitle": "subtitles.medievalships.vehicle.driver.tune_4",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/driver/tune_4_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_4_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_4_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.driver.tune_5": {
+    "subtitle": "subtitles.medievalships.vehicle.driver.tune_5",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/driver/tune_5_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_5_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_5_3",
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "vehicle.driver.tune_6": {
+    "subtitle": "subtitles.medievalships.vehicle.driver.tune_6",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/driver/tune_6_1",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_6_2",
+        "attenuation_distance": 24
+      },
+      {
+        "name": "medievalships:vehicle/driver/tune_6_3",
+        "attenuation_distance": 24
       }
     ]
   },

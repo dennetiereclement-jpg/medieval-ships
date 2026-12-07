@@ -29,10 +29,12 @@ import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
 
 import fr.medievalships.MedievalShips;
+import fr.medievalships.core.caravan.HorseCoat;
 
 /**
  * The players each owner lets into his caravan ({@code /caravane autoriser <joueur>}, 1.42.0) and, since 1.43.0, each
- * owner's travelling trunk ({@link CaravanTrunk}, shared by his ten caravans), kept in the overworld's
+ * owner's travelling trunk ({@link CaravanTrunk}, shared by his ten caravans) and, since 1.44.0, the coat he chose for his
+ * horse ({@link HorseCoat}), kept in the overworld's
  * {@code data/medievalships_caravanes.dat} (plain JSON inside, like {@code ShipData}; each item of a trunk as its SNBT,
  * with its data components). The caravans themselves are never saved (see {@link CaravanEntity}).
  *
@@ -52,6 +54,8 @@ public final class CaravanData extends PersistentState {
 		Map<String, Map<String, String>> trunks = new LinkedHashMap<>();
 		/** 1.43.0: owner UUID -> the SNBT of the items of his trunk that could not be read back (kept, retried at each start). */
 		Map<String, List<String>> unreadable = new LinkedHashMap<>();
+		/** 1.44.0: owner UUID -> the coat he chose for his horse ({@code HorseCoat.Choice#encode}: "bai", "bai/balzanes"...). */
+		Map<String, String> coats = new LinkedHashMap<>();
 	}
 
 	private static final Codec<CaravanData> CODEC = Codec.STRING.fieldOf("json").codec().xmap(json -> {
@@ -67,6 +71,9 @@ public final class CaravanData extends PersistentState {
 				}
 				if (c.unreadable == null) {
 					c.unreadable = new LinkedHashMap<>();
+				}
+				if (c.coats == null) {
+					c.coats = new LinkedHashMap<>();
 				}
 				d.contents = c;
 			}
@@ -217,6 +224,27 @@ public final class CaravanData extends PersistentState {
 			} else {
 				contents.trunks.put(key, out);
 			}
+		}
+	}
+
+	// ------------------------------------------------------------------ the horse's coat (1.44.0)
+
+	/** The coat an owner chose for his horse ({@code ""}: none, each caravan's own). */
+	public HorseCoat.Choice coat(UUID owner) {
+		return HorseCoat.Choice.decode(contents.coats.get(owner.toString()));
+	}
+
+	/** Saves an owner's coat (the default removes his entry). */
+	public void setCoat(UUID owner, HorseCoat.Choice choice) {
+		String key = owner.toString();
+		String before = contents.coats.get(key);
+		if (choice == null || choice.isDefault()) {
+			contents.coats.remove(key);
+		} else {
+			contents.coats.put(key, choice.encode());
+		}
+		if (!java.util.Objects.equals(before, contents.coats.get(key))) {
+			markDirty();
 		}
 	}
 

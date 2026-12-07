@@ -14,11 +14,16 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 
+import fr.medievalships.caravan.CaravanCoats;
 import fr.medievalships.caravan.CaravanData;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.caravan.CaravanManager;
 import fr.medievalships.caravan.CaravanTrunk;
+import fr.medievalships.caravan.CaravanWhistle;
+import fr.medievalships.core.caravan.CaravanCall;
+import fr.medievalships.core.caravan.CaravanChatter;
 import fr.medievalships.core.caravan.CaravanType;
+import fr.medievalships.core.caravan.HorseCoat;
 
 /**
  * The travelling caravans' Java API (1.42.0), for a server's own mods (mounts, groups, quests, shops): every method and
@@ -145,6 +150,69 @@ public final class CaravanApi {
 	/** May this player use this caravan's trunk now (the checks of {@link #openTrunk}, made each tick while it is open)? */
 	public static boolean mayUseTrunk(CaravanEntity caravan, ServerPlayerEntity player) {
 		return CaravanTrunk.mayUse(caravan, player);
+	}
+
+	// ------------------------------------------------------------------ 1.44.0: the whistle, the coat, the driver's chatter
+
+	/**
+	 * The player whistles as with the key "Appeler ma caravane" (heard near by, three seconds between two, told in his
+	 * action bar): his caravan comes when it can. Null when he could not whistle now (too soon, not playing).
+	 */
+	@Nullable
+	public static CaravanCall.Outcome whistle(ServerPlayerEntity player) {
+		return CaravanWhistle.whistle(player);
+	}
+
+	/**
+	 * His caravan's answer to a call, without the whistle nor the message (a quest, a mounts mod): {@code COMING} when it
+	 * sets off towards him; {@code TOO_FAR}, {@code NONE}, {@code ABOARD}, {@code ALREADY_HERE}, {@code DISABLED} otherwise.
+	 * Never a summoning.
+	 */
+	public static CaravanCall.Outcome call(ServerPlayerEntity player) {
+		return CaravanWhistle.call(player);
+	}
+
+	/** The coat an owner chose for his horse ({@code "bai"}, {@code "noir/balzanes"}; {@code ""}: each caravan's own). */
+	public static String coat(MinecraftServer server, UUID owner) {
+		return CaravanCoats.get(server, owner).encode();
+	}
+
+	/**
+	 * Sets the coat of an owner's horse ({@link #coats()}, null or {@code "defaut"}: each caravan's own) and its markings
+	 * ({@link #markings()}, null or empty: none), saved and shown at once on his caravan; false for an unknown word.
+	 */
+	public static boolean setCoat(MinecraftServer server, UUID owner, @Nullable String robe, @Nullable String marks) {
+		HorseCoat.Robe r = null;
+		if (robe != null && !robe.isBlank() && !robe.equalsIgnoreCase("defaut")) {
+			r = HorseCoat.Robe.byId(robe);
+			if (r == null) {
+				return false;
+			}
+		}
+		HorseCoat.Marks m = HorseCoat.Marks.byId(marks == null ? "" : marks);
+		if (m == null) {
+			return false;
+		}
+		CaravanCoats.set(server, owner, new HorseCoat.Choice(r, m));
+		return true;
+	}
+
+	/** The coats one may choose ({@code "defaut"} first). */
+	public static List<String> coats() {
+		return HorseCoat.robeWords();
+	}
+
+	/** The markings one may choose ({@code "aucune"} first). */
+	public static List<String> markings() {
+		return HorseCoat.marksWords();
+	}
+
+	/**
+	 * The driver whistles a tune ({@code tune} true) or says a word to his horse now, for everybody near by (index: the
+	 * tune 0-5 or the words 0-17, -1 drawn); the settings and the trip are not checked. The line started.
+	 */
+	public static CaravanChatter.Line driverChatter(CaravanEntity caravan, boolean tune, int index) {
+		return caravan.forceChatter(tune ? CaravanChatter.TUNE : CaravanChatter.TALK, index);
 	}
 
 	// ------------------------------------------------------------------ events
