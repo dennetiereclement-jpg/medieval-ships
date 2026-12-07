@@ -144,6 +144,12 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 
 	@Override
 	public void updateRenderState(CaravanEntity entity, State state, float tickProgress) {
+		long t0 = System.nanoTime();
+		update(entity, state, tickProgress);
+		CaravanRenderStats.nanos += System.nanoTime() - t0; // 1.45.0: the cost of the caravans per frame
+	}
+
+	private void update(CaravanEntity entity, State state, float tickProgress) {
 		super.updateRenderState(entity, state, tickProgress);
 		CaravanSettings s = ConfigManager.server().caravanes;
 		CaravanType type = entity.caravanType();
@@ -169,7 +175,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		a.pendulums(model == null ? 0 : model.rig().lanternCount(), attachments.size());
 		a.advance(entity, tickProgress, state.animate, effects);
 
-		double time = (entity.age + tickProgress) / 20.0;
+		double time = Double.isNaN(CaravanPerf.testTime) ? (entity.age + tickProgress) / 20.0 : CaravanPerf.testTime;
 		CaravanRig.State r = new CaravanRig.State();
 		r.distance = state.animate ? entity.travelled(tickProgress) : 0;
 		r.speed = entity.forwardSpeed();
@@ -405,10 +411,24 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 
 	@Override
 	public void render(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
+		long t0 = System.nanoTime();
+		draw(state, matrices, queue, cameraState);
+		CaravanRenderStats.nanos += System.nanoTime() - t0; // 1.45.0: the cost of the caravans per frame
+	}
+
+	/** The time and quads of one of the caravans' commands, from its start (1.45.0). */
+	private static void count(long t0, long q0) {
+		CaravanRenderStats.nanos += System.nanoTime() - t0;
+		CaravanRenderStats.quads += RenderStats.quads - q0;
+	}
+
+	private void draw(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
 		CaravanType type = state.type;
 		if (type == null) {
 			return;
 		}
+		CaravanRenderStats.caravans++;
+		CaravanRenderStats.pieces += state.pieces.size();
 		CaravanModels.Body body = CaravanModels.body(type);
 		int light = state.light;
 		int sky = LightmapTextureManager.getSkyLightCoordinates(light);
@@ -426,11 +446,13 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			for (int tex = 0; tex < Math.max(1, Math.min(textures, model.textureCount())); tex++) {
 				int texture = textures > 1 ? tex : -1;
 				queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(body.textures().get(tex)), (entry, vertices) -> {
+					long t0 = System.nanoTime(), q0 = RenderStats.quads;
 					BbModel.Pose pose = model.scratchPose();
 					if (animate) {
 						rig.pose(pose, rs);
 					}
 					model.render(pose, texture, emitter.begin(entry, vertices, light, lit, glow, true, RenderCulling.active(), true));
+					count(t0, q0);
 				});
 			}
 		}
@@ -447,20 +469,24 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			if (coat != null && marks != null) {
 				// 1.44.0: the markings over the coat (white socks, patches, spots), the same horse drawn again
 				queue.submitCustom(matrices, RenderLayers.entityTranslucent(marks), (entry, vertices) -> {
+					long t0 = System.nanoTime(), q0 = RenderStats.quads;
 					BbModel.Pose pose = horse.model().scratchPose();
 					horse.rig().pose(pose, layers);
 					horseSink.matrix = horse.rig().placement();
 					horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
 					horse.model().render(pose, horseSink);
+					count(t0, q0);
 				});
 			}
 			if (coat != null) {
 				queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(coat), (entry, vertices) -> {
+					long t0 = System.nanoTime(), q0 = RenderStats.quads;
 					BbModel.Pose pose = horse.model().scratchPose();
 					horse.rig().pose(pose, layers);
 					horseSink.matrix = horse.rig().placement();
 					horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
 					horse.model().render(pose, horseSink);
+					count(t0, q0);
 				});
 			}
 			CaravanModels.Armor armor = CaravanModels.armor(type, horse);
@@ -470,6 +496,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				for (int tex = 0; tex < Math.max(1, Math.min(textures, fit.model.textureCount())); tex++) {
 					int texture = textures > 1 ? tex : -1;
 					queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(armor.textures().get(tex)), (entry, vertices) -> {
+						long t0 = System.nanoTime(), q0 = RenderStats.quads;
 						BbModel.Pose pose = horse.model().scratchPose();
 						horse.rig().pose(pose, layers);
 						BbModel.Pose armorPose = fit.model.scratchPose();
@@ -478,6 +505,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 							horseSink.matrix = horse.rig().armorTransform(pose, fit, i);
 							fit.model.renderPart(armorPose, fit.parts.get(i), texture, horseSink);
 						}
+						count(t0, q0);
 					});
 				}
 			}
@@ -492,9 +520,11 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			double sag = state.sag, wave = state.wave, phase = state.wavePhase;
 			RenderLayer layer = RenderLayers.entityCutoutNoCull(REINS_TEXTURE);
 			queue.submitCustom(matrices, layer, (entry, vertices) -> {
+				long t0 = System.nanoTime(), q0 = RenderStats.quads;
 				BbModel.QuadSink sink = emitter.begin(entry, vertices, light, light, light, false, false, false, REINS_COLOR);
 				rein(sink, pts[0], pts[2], sag, wave, phase);
 				rein(sink, pts[1], pts[3], sag, wave, phase + 0.4);
+				count(t0, q0);
 			});
 		}
 		// the attachments: block models, items, their chains

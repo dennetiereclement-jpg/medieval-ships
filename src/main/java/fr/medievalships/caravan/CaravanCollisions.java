@@ -58,6 +58,13 @@ public final class CaravanCollisions {
 	/** Shoves given (server: mobs and items; client: its player) and entities carried, for the gametest. */
 	public static final long[] SHOVES = new long[2];
 	public static final long[] CARRIED = new long[2];
+	/**
+	 * 1.45.0: nanoseconds spent giving the caravans' boxes to the movement code (after the cheap checks), and in the
+	 * caravans' own ticks ({@code CaravanEntity.tick}: motion, roads, whistle, shoving and carrying), and those ticks.
+	 */
+	public static final long[] NANOS = new long[2];
+	public static final long[] TICK_NANOS = new long[2];
+	public static final long[] TICKS = new long[2];
 
 	private CaravanCollisions() {
 	}
@@ -156,6 +163,7 @@ public final class CaravanCollisions {
 				continue; // the broad phase: its body and horse in one box
 			}
 			QUERIES[side]++;
+			long t0 = System.nanoTime();
 			if (body == null && entity != null) {
 				// a collider the entity already overlaps by a hair still stops it (as for the hulls, see HullContact)
 				Box own = entity.getBoundingBox();
@@ -171,6 +179,7 @@ public final class CaravanCollisions {
 			});
 			BOXES[side] += out.size() - before;
 			added |= out.size() > before;
+			NANOS[side] += System.nanoTime() - t0;
 		}
 		return added;
 	}
@@ -277,9 +286,9 @@ public final class CaravanCollisions {
 		return false;
 	}
 
-	/** {queries, boxes, shoves, carried} of a side ({@code client}: the client's world). */
+	/** {queries, boxes, shoves, carried, collision nanoseconds, caravan tick nanoseconds, caravan ticks} of a side ({@code client}: the client's world). */
 	public static long[] stats(boolean client) {
 		int i = client ? 1 : 0;
-		return new long[] {QUERIES[i], BOXES[i], SHOVES[i], CARRIED[i]};
+		return new long[] {QUERIES[i], BOXES[i], SHOVES[i], CARRIED[i], NANOS[i], TICK_NANOS[i], TICKS[i]};
 	}
 }

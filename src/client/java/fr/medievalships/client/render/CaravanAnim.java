@@ -145,7 +145,7 @@ public final class CaravanAnim {
 	 */
 	public void advance(CaravanEntity e, float tp, boolean animate, boolean effects) {
 		long now = System.nanoTime();
-		double dt = lastNanos == 0 ? 0 : Math.min(0.25, Math.max(0, (now - lastNanos) / 1e9));
+		double dt = lastNanos == 0 || !Double.isNaN(CaravanPerf.testTime) ? 0 : Math.min(0.25, Math.max(0, (now - lastNanos) / 1e9)); // 1.45.0: frozen for the measure's paired captures
 		lastNanos = now;
 		float hy = e.horseYaw(tp);
 		if (dt > 1e-4) {

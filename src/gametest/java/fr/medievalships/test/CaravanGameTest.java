@@ -768,6 +768,8 @@ public final class CaravanGameTest {
 		CaravanSolidGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.44.0: the whistle, the coat, the rain, the driver's tunes and words (team Z2)
 		CaravanAmbianceGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.45.0: what the caravans cost, drawn as 1.44.0 and as 1.45.0 (team P)
+		CaravanPerfGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

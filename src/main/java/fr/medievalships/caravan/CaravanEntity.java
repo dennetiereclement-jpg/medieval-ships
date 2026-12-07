@@ -484,6 +484,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	public void tick() {
+		long tickStart = System.nanoTime(); // 1.45.0: the server's cost of a caravan (CaravanCollisions.stats)
 		float startYaw = getYaw();
 		// 1.44.0: solid (CaravanCollisions): known to the movement hook, its pose before this tick (the roof's riders)
 		CaravanCollisions.track(this);
@@ -502,6 +503,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			clientTick();
 		}
 		yawDelta = (float) ShipPose.wrapDegrees(getYaw() - startYaw);
+		int side = getEntityWorld().isClient() ? 1 : 0;
+		CaravanCollisions.TICK_NANOS[side] += System.nanoTime() - tickStart;
+		CaravanCollisions.TICKS[side]++;
 	}
 
 	private void serverTick(ServerWorld world) {
