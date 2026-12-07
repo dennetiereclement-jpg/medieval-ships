@@ -367,11 +367,22 @@ public final class PerfGameTest {
 		// the hook is called for its every step and asks no hull for a single box (1.29.0)
 		server.runCommand("kill @e[type=!player,tag=perfmob]");
 		context.waitTicks(40); // the killed mobs fall and twitch for a second, some on a deck: let them go first
+		// their drops and orbs slide on the decks for a while too, and the counters are global: clear them, and measure up to
+		// three windows (one window with no hull query proves the broad phase; a straggler elsewhere may spoil the first one)
+		server.runCommand("kill @e[type=item]");
+		server.runCommand("kill @e[type=experience_orb]");
 		spawn(server, EntityType.VILLAGER, X - 60, GROUND + 1, Z - 40, 0f);
 		context.waitTicks(5);
 		long[] far0 = server.computeOnServer(srv -> ShipCollisions.stats(false));
 		context.waitTicks(40);
 		long[] far1 = server.computeOnServer(srv -> ShipCollisions.stats(false));
+		for (int retry = 0; retry < 2 && far1[1] - far0[1] != 0; retry++) {
+			log.accept(String.format(Locale.ROOT, "perf broad phase: %d hull queries in this window (another entity still moving), measuring again",
+					far1[1] - far0[1]));
+			far0 = far1;
+			context.waitTicks(40);
+			far1 = server.computeOnServer(srv -> ShipCollisions.stats(false));
+		}
 		check.accept(far1[1] - far0[1] == 0, String.format(Locale.ROOT,
 				"perf broad phase: a villager 150 blocks from every vessel went through the collision hook %d times in 40 ticks and no hull was queried (%d)",
 				far1[0] - far0[0], far1[1] - far0[1]));
