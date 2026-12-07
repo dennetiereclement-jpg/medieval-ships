@@ -1,7 +1,7 @@
-"""Caravane 3 -- DRUIDE (1.42.0, equipe C) : bois clair tres moussu, panneaux verts, banniere verte a l'arbre blanc,
+"""Caravane 3 -- DRUIDE (1.42.0, equipe C) : bois clair tres moussu, panneaux verts, medaillons de flanc a l'arbre,
 lianes pendantes tout le long du fronton et des rives, le long des poteaux d'angle, des piliers du porche et sur les
-jantes, touffes de feuillage et de fleurs roses / violettes le long du toit, sur les lisses et sur les malles, rouleau
-blanc sur le coffre de l'etal ; pots fleuris et fleur de spore vanilla rapportes.
+jantes, touffes de feuillage et de fleurs roses / violettes le long du toit, sur les lisses et sur les ballots, rouleau
+blanc sur le ballot de l'etal ; pots fleuris et fleur de spore vanilla rapportes.
 Usage : python3 tools/caravanes/generate_caravane_druide.py"""
 import math
 import os
@@ -24,7 +24,7 @@ OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="trim",
 def decor(m, cs, opts):
     M.druide(m, cs, opts)  # 1.43 : amenagement interieur du theme
     D.galerie(m, cs, z0=-2.0, z1=1.62)
-    tops = D.pile(m, cs, chest_top="chest", band="trim", sack="cloth")
+    tops = D.pile(m, cs, sack="cloth")
     verdure(m, cs)
     D.etal(m, cs, opts, roll_mat="roll")
     D.lianes(m, cs, opts)
@@ -40,9 +40,6 @@ def decor(m, cs, opts):
                   mat="cut_flowers", size=0.26, prefix="fleurs_%d" % i)
     b, yt, z, xs = tops["tonneaux"]
     D.touffes(m, b, [(x, yt - 0.03, z) for x in xs], mat="cut_flowers", size=0.24, prefix="fleurs_t")
-    # feuillage sur la hampe des bannieres
-    D.touffes(m, cs, [(s * 1.2325, B.ROOF_EY + 0.05, zz) for s in (1, -1) for zz in (-1.45, -0.47)],
-              size=0.24, prefix="feuilles_hampe")
     # pieces rapportees : pots fleuris (allium, tulipe rose) sur le porche et sur l'etal, fleur de spore sous le
     # fronton (pendue a la toile)
     for s, it in ((1, "minecraft:potted_allium"), (-1, "minecraft:potted_pink_tulip")):

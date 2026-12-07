@@ -89,8 +89,8 @@
  ],
  "dimensions": [
   9.325,
-  4.291,
-  4.65
+  3.925,
+  4.644
  ],
  "camera_focus": [
   0.0,
@@ -347,63 +347,6 @@
    "state": {
     "hanging": "true"
    }
-  },
-  {
-   "bone": "caisse",
-   "item": "furnish:red_bunting",
-   "fallback": null,
-   "block": true,
-   "pos": [
-    14.667,
-    41.1,
-    -48.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "scale": 0.9167,
-   "light": "aucune",
-   "hang": false
-  },
-  {
-   "bone": "caisse",
-   "item": "furnish:red_bunting",
-   "fallback": null,
-   "block": true,
-   "pos": [
-    0.0,
-    41.1,
-    -48.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "scale": 0.9167,
-   "light": "aucune",
-   "hang": false
-  },
-  {
-   "bone": "caisse",
-   "item": "furnish:red_bunting",
-   "fallback": null,
-   "block": true,
-   "pos": [
-    -14.667,
-    41.1,
-    -48.0
-   ],
-   "rot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "scale": 0.9167,
-   "light": "aucune",
-   "hang": false
   },
   {
    "bone": "caisse",

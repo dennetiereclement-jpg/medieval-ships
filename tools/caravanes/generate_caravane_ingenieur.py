@@ -1,8 +1,8 @@
 """Caravane 5 -- INGENIEUR (1.42.0, equipe C) : toit de tole rivetee (bandes de fer, larmiers), bois sombre et
-laiton, banniere rouille a l'engrenage, grande cheminee de cuivre a bagues de laiton et chapeau (os cheminee, pivot au
-sommet) et event secondaire, chaudiere de cuivre, caisse et coffre sur la galerie, deux engrenages sur le flanc
+laiton, medaillons de flanc a l'engrenage, grande cheminee de cuivre a bagues de laiton et chapeau (os cheminee, pivot
+au sommet) et event secondaire, chaudiere de cuivre, caisses et ballots sur la galerie, deux engrenages sur le flanc
 (engrenage_x_0 / _1), manometre, conduites de cuivre et de laiton, piston a vapeur (piston_0) pres du porche,
-lambrequins courts au-dessus du porche, coffre sur l'etal ; lanternes de cuivre vanilla rapportees (repli : lanterne),
+lambrequins courts au-dessus du porche, ballot sur l'etal ; lanternes de cuivre vanilla rapportees (repli : lanterne),
 caisse, tonnelet et paratonnerre rapportes. Usage : python3 tools/caravanes/generate_caravane_ingenieur.py"""
 import os
 import sys
@@ -23,7 +23,7 @@ OPTS = dict(panel="paint_v", strap="iron", arch="dbeam_h", arch_face="trim", met
 RY = roof_y(0.32)                   # toile au pied de la cheminee
 CHIMNEY = (-0.32, round(RY + 0.86, 4), -1.55)   # sommet de la cheminee (pivot de l'os cheminee)
 EVENT = (0.22, -2.0)                     # event secondaire (x, z)
-Z2, Z_BAR = 0.62, 1.14                    # caisse + coffre ; tonneaux de tete
+Z2, Z_BAR = 0.62, 1.14                    # caisse + ballot ; tonneaux de tete
 GEAR = (1.14, 2.22, -0.21)
 PISTON = (1.13, 1.70, 1.18)         # haut du cylindre (pivot de l'os piston_0)
 
@@ -83,16 +83,16 @@ def mechanism(m, cs):
 def decor(m, cs, opts):
     M.ingenieur(m, cs, opts)  # 1.43 : amenagement interieur du theme
     D.galerie(m, cs, z0=-1.05, z1=1.62, floor_margin=0.03)
-    # chaudiere de cuivre couchee ; caisses a outils empilees ; caisse et coffre ; tonneaux en tete
+    # chaudiere de cuivre couchee ; caisses a outils sous des ballots de toile arrimes ; tonneaux en tete
     D.rouleaux(m, cs, 0, -0.92, 0.05, (-0.30,), 0.20, mat="copper", strap="iron")
     b1 = D.bag(m, cs, 1, (0.425, D.GAL_SEAT, -0.48))
     cl.chest(m, b1, "caisse_1", (0.425, D.GAL_SEAT, -0.48), (0.49, 0.30, 0.80), mat="planks", band="dbeam_v",
              lid=False, lock=False)
-    cl.chest(m, b1, "coffre_1", (0.425, D.GAL_SEAT + 0.26, -0.48), (0.36, 0.24, 0.56), mat="chest", band="iron")
+    cl.bale(m, b1, "ballot_1", (0.425, D.GAL_SEAT + 0.30, -0.48), (0.40, 0.22, 0.56), mat="canvas")
     b2 = D.bag(m, cs, 2, (0.0, D.GAL_SEAT, Z2))
     cl.chest(m, b2, "caisse_2", (0.0, D.GAL_SEAT, Z2), (1.20, 0.30, 0.52), mat="planks", band="iron",
              lid=False, lock=False)
-    cl.chest(m, b2, "coffre_2", (0.0, D.GAL_SEAT + 0.26, Z2), (0.86, 0.24, 0.38), mat="chest", band="iron")
+    cl.bale(m, b2, "ballot_2", (0.0, D.GAL_SEAT + 0.30, Z2), (0.86, 0.22, 0.38), mat="canvas")
     b3 = D.bag(m, cs, 3, (0.0, D.GAL_SEAT, Z_BAR))
     for e, x in enumerate((-0.38, 0.38)):
         D.tonneau(m, b3, "tonneau_%d" % e, x, Z_BAR, 0.18, 0.50, mat="dplanks")

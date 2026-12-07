@@ -317,7 +317,7 @@ armure, le cheval nu.
 Par nom de groupe (pivots du modèle) : `roue_av_g`, `roue_av_d`, `roue_ar_g`, `roue_ar_d` (rotation selon la distance
 parcourue et le rayon du descripteur), `train_avant` (braquage = lacet cheval − lacet caisse), `caisse` (suspension,
 cahots selon le sol : gravier, pavés, bois, sable), `brancards` (suivent le cheval), `lanterne_*` (balancement),
-`banniere_*`, `tissu_*`, `rideau_*` (ondulation), `bagage_*` (tressautement), `engrenage_x_*`/`_y_`/`_z_` (rotation sur
+`banniere_*` (aucune sur les caravanes 1–5 depuis la 1.44.0), `tissu_*`, `rideau_*` (ondulation), `bagage_*` (tressautement), `engrenage_x_*`/`_y_`/`_z_` (rotation sur
 l'axe), `piston_*` (va-et-vient sur Y), `cristal_*` (pulsation), `cheminee`, `aube_*`. Éléments `glow*` en pleine
 lumière, `lit*` éclairés par les lanternes, avec leur scintillement (lumière de bloc 12 à 15).
 
@@ -514,7 +514,7 @@ fichiers produits à la main).
 **Porte arrière animée.** Groupe `porte`, enfant de `caisse`, pivot sur l'axe des gonds (`[-6.0, 34.1, 43.2]` en pixels du
 `.bbmodel` : bord gauche de l'embrasure, juste derrière la paroi), **fermée au repos**. Le groupe contient le battant (planches
 peintes dehors, emboîture à trois traverses dedans), les pentures et leurs nœuds, la poignée, le médaillon et la tirette ;
-les chambranles, le linteau, le seuil, les marches et les gonds fixes (mamelons et pattes scellés) restent dans `caisse`.
+les chambranles, le linteau, le seuil et les gonds fixes (mamelons et pattes scellés) restent dans `caisse`.
 Le descripteur porte :
 
 ```json
@@ -533,9 +533,9 @@ fonction `decor` de chaque générateur) :
 
 | Caravane | Aménagement |
 |---|---|
-| `royale` | lambrequins de velours, coffre d'or au coussin et au globe, commode laquée et coffret, pot décoré, chandelier d'or sur la table, armoire peinte, torchère, livres et gobelets |
-| `guerrier` | râtelier (épées, hache), mannequin en armure au tabard, panoplies (bouclier, lances) sur les montants, coffre ferré, faisceau de lances, carte et dague, rouleaux et pierre à aiguiser |
-| `druide` | herbes séchées sur perches, racines pendues au faîte, armoire à simples (mortier, bocaux), bahut à marmite et fougère, étagère à plantes, azalée en pot, planche à découper |
+| `royale` | lambrequins de velours, console peinte à ceinture d'or (coussin, globe, tapis roulé), commode laquée (livres couchés, pot décoré), chandelier d'or sur la table, armoire peinte, torchère, livres et gobelets |
+| `guerrier` | râtelier (épées, hache), mannequin en armure au tabard, panoplies (bouclier, lances) sur les montants, table d'armes (casque, masse d'armes, cape roulée), faisceau de lances, carte et dague, rouleaux et pierre à aiguiser |
+| `druide` | herbes séchées sur perches, racines pendues au faîte, armoire à simples (mortier, bocaux), desserte à marmite et fougère (bocaux dessous), étagère à plantes, azalée en pot, planche à découper |
 | `arcanique` | boule de cristal lumineuse, pupitre au grimoire et chandelles, table d'alchimie (fioles lumineuses, grimoires), bibliothèque, cristal lumineux sur piédestal, grappes d'améthyste |
 | `ingenieur` | établi (étau, plan, marteau, engrenages, lampe de cuivre), table à dessin, panneau à outils, armoire de tôles, tonnelet, engrenage tournant (`engrenage_x_2`), plans épinglés |
 
@@ -558,8 +558,38 @@ autour de l'embrasure. Aucune face coplanaire et aucun jour vus de la caméra de
 **Contrôles.** `python3 tools/caravanes/generate_caravane_<id>.py` audite le modèle (zéro défaut) et les pièces rapportées ;
 `python3 tools/caravanes/planches_143.py <id>` contrôle la porte (le battant balayé de 0 à l'angle ne traverse rien) et
 les places (volumes des passagers vides), puis rend la planche (extérieur, caméra de pilotage, porte ouverte, vues depuis
-les places, coupe de dessus) ; `--avant <dossier>` rend la même planche pour les modèles 1.42 d'un dossier
-(`caravane_<id>.bbmodel`, `.png`, `.json`), pour comparer.
+les places, coupe de dessus) ; `--avant <dossier>` rend la même planche pour les modèles de la version précédente
+d'un dossier (`caravane_<id>.bbmodel`, `.png`, `.json`), pour comparer.
+
+### Modèles 1.44 : sans coffres, marches ni bannières (caravanes 1–5)
+
+Depuis la 1.44.0, les caravanes `royale`, `guerrier`, `druide`, `arcanique` et `ingenieur` n'ont plus :
+
+- **aucun coffre, malle ou bahut** à l'intérieur : le coffre d'or de la `royale` devient une console peinte (coussin et
+  globe dessus, tapis roulé dessous) et son coffret deux livres couchés ; le coffre ferré du `guerrier` une table d'armes
+  (casque, masse d'armes, cape roulée) ; le bahut du `druide` une desserte sur pieds (marmite, fougère, bocaux). Les
+  façades des banquettes n'ont plus de poignées ;
+- **aucune malle sur le toit ni coffre sur l'étal** : sur la galerie, caisses sans couvercle ni serrure surmontées de
+  ballots de toile arrimés (`caravlib.bale`), couverture roulée en travers à la place du petit coffre de tête ; chez
+  l'`ingenieur`, ballots sur les caisses à outils ; sur l'étal, un ballot (la couverture roulée du `druide` est dessus) ;
+- **aucune marche, aucun escalier, aucune échelle** : marches du flanc +X, marchepied arrière sous la porte et marchepied
+  avant du porche retirés. Sous le plancher, entre les roues, des caissons de bas de caisse en planches entre deux
+  montants (ni serrure, ni ferrures) ferment le dessous ; seuil, longerons et ceinture restent ;
+- **aucun drapeau** : bannières de flanc (os `banniere_g` / `banniere_d`), hampes et leurs pattes retirées, ainsi que
+  les fanions rapportés du fronton (`furnish:*_bunting` de la `royale` et du `guerrier`). Le caisson haut de la travée
+  qu'elles couvraient porte maintenant un **médaillon de flanc** (rosace du thème et médaillon peint au symbole du
+  thème : lion, épées, arbre, roue runique, engrenage). Lambrequins, bâches et rideaux restent.
+
+Aucune pièce rapportée de coffre (`minecraft:chest`, `trapped_chest`, `ender_chest` ou de mod) n'est déclarée. L'audit
+de chaque générateur refuse désormais un os `banniere_*`. Porte (0 à −100°) et places contrôlées comme en 1.43.
+
+| Caravane | Éléments 1.43 | Éléments 1.44 | Pièces rapportées 1.43 → 1.44 |
+|---|---|---|---|
+| `royale` | 849 | 810 | 17 → 14 |
+| `guerrier` | 852 | 821 | 13 → 10 |
+| `druide` | 976 | 930 | 22 |
+| `arcanique` | 973 | 936 | 17 |
+| `ingenieur` | 817 | 787 | 11 |
 
 ### Modèles 1.43 : portes et intérieurs (caravanes 6–10)
 

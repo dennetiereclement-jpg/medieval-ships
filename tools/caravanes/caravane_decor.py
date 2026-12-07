@@ -49,13 +49,6 @@ def bag(m, cs, k, pivot):
     return m.bone("bagage_%d" % k, cs, pivot=pivot)
 
 
-def malle(m, cs, k, z, size, mat="chest", band="trim", x=0.0, y=GAL_SEAT, yaw=0.0):
-    """Coffre / malle de toit (os bagage_k, pivot = centre du dessous)."""
-    b = bag(m, cs, k, (x, y, z))
-    cl.chest(m, b, "malle_%d" % k, (x, y, z), size, yaw=yaw, mat=mat, band=band)
-    return b, y + size[1]
-
-
 def rouleaux(m, cs, k, z0, z1, xs, r, mat="roll", y=GAL_SEAT, strap="leather"):
     """Rouleaux couches dans l'axe z (os bagage_k)."""
     b = bag(m, cs, k, (0.0, y, (z0 + z1) / 2))
@@ -92,41 +85,24 @@ def on_slope(x, r, sink=0.03):
     return float(c[0]), float(c[1]), math.degrees(math.atan2(n[0], n[1]))
 
 
-def cordes(m, b, name, size, c, zs, y_base):
-    """Cordes d'arrimage passees par-dessus un coffre a couvercle bombe (taille size, centre du dessous c) et
-    descendant de chaque cote jusqu'a y_base : brins horizontaux aux z de zs, brins verticaux aux bords."""
-    sx, sy, sz = size
-    lt, bt = cl.chest_tops(size)
-    x0, y0, z0 = c
-    for k, dz in enumerate(zs):
-        z = z0 + dz
-        hb = 0.72 * sy
-        yb = y0 + (hb + bt - 0.36 * (sy - hb)) / 2          # entre le dessus de la caisse et le dessous du bombe
-        m.box(b, "%s_%d" % (name, k), x0 - sx / 2 - 0.045, yb, z - 0.025, x0 + sx / 2 + 0.045, y0 + bt + 0.05,
-              z + 0.025, "rope_h")
-        for e, s in enumerate((1, -1)):
-            xa, xb = sorted((x0 + s * (sx / 2 - 0.045), x0 + s * (sx / 2 + 0.075)))
-            m.box(b, "%s_%d%d" % (name, k, e), xa, y_base - 0.03, z - 0.025, xb, y0 + bt + 0.075, z + 0.025, "rope_h")
-
-
-def pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", roll="roll", strap="leather",
-         barrel="planks_v", sack="canvas", carpet=None, ropes_front=True, rope_dz=(-0.13, 0.13)):
-    """Pile de bagages basse et dense posee sur la galerie du faite (z -2.0 .. 1.62) : malle plate + coffre bombe
-    arrimes a l'arriere (bagage_0), deux couvertures roulees et un sac (bagage_1), malle plate + coffre arrimes a
-    l'avant (bagage_3), deux tonneaux (bagage_4), petit coffre de tete (bagage_5) ; tapis roule couche sur la pente
-    +x et sac sur la pente -x, qui debordent de la galerie (bagage_2, bagage_6) ; lanterne de galerie a l'avant.
+def pile(m, cs, band="dbeam_v", roll="roll", strap="leather", barrel="planks_v", sack="canvas", carpet=None,
+         bales=("canvas", "cloth"), ropes=((-0.28, 0.28), (-0.28, 0.28))):
+    """Pile de bagages basse et dense posee sur la galerie du faite (z -2.0 .. 1.62) : caisse + ballot de toile
+    arrimes a l'arriere (bagage_0), deux couvertures roulees et un sac (bagage_1), caisse + ballot arrimes a l'avant
+    (bagage_3), deux tonneaux (bagage_4), couverture roulee en travers en tete (bagage_5) ; tapis roule couche sur la
+    pente +x et sac sur la pente -x, qui debordent de la galerie (bagage_2, bagage_6) ; lanterne de galerie a l'avant.
+    1.44.0 : plus aucune malle ni aucun coffre (caisses sans couvercle ni serrure, ballots, rouleaux, sacs, tonneaux) ;
+    ropes : cordes des ballots arriere et avant (fractions de leur longueur, () : sans corde).
     Renvoie les dessus utiles (fleurs, cristaux)."""
     tops = {}
     # arriere
     z0 = -1.50
     b0 = bag(m, cs, 0, (0.0, GAL_SEAT, z0))
     s0 = (1.20, 0.30, 0.70)
-    cl.chest(m, b0, "malle_0", (0.0, GAL_SEAT, z0), s0, mat=chest, band=band, lid=False)
-    y = GAL_SEAT + s0[1] - 0.06
+    cl.chest(m, b0, "caisse_0", (0.0, GAL_SEAT, z0), s0, mat="planks", band=band, lid=False, lock=False)
     s0h = (0.94, 0.24, 0.52)
-    cl.chest(m, b0, "malle_0h", (0.0, y, z0), s0h, mat=chest_top, band=band)
-    cordes(m, b0, "corde_0", s0h, (0.0, y, z0), rope_dz, GAL_SEAT + s0[1])
-    tops["arriere"] = (b0, y + cl.chest_tops(s0h)[1], z0, s0h)
+    yt = cl.bale(m, b0, "ballot_0", (0.0, GAL_SEAT + s0[1], z0), s0h, mat=bales[0], ropes=ropes[0])
+    tops["arriere"] = (b0, yt, z0, s0h)
     # milieu : deux couvertures roulees et un sac noue dans leur creux
     b1, _ = rouleaux(m, cs, 1, -1.05, -0.25, (-0.33, 0.33), 0.17, mat=roll, strap=strap)
     R = cl._ry(25.0) @ cl._rx(5.0)
@@ -138,22 +114,18 @@ def pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", roll="roll"
     z3 = 0.30
     b3 = bag(m, cs, 3, (0.0, GAL_SEAT, z3))
     s3 = (1.20, 0.30, 0.62)
-    cl.chest(m, b3, "caisse_3", (0.0, GAL_SEAT, z3), s3, mat="planks", band="dbeam_v", lid=False, lock=False)
-    y = GAL_SEAT + s3[1] - 0.06
+    cl.chest(m, b3, "caisse_3", (0.0, GAL_SEAT, z3), s3, mat="planks", band=band, lid=False, lock=False)
     s3h = (0.86, 0.24, 0.46)
-    cl.chest(m, b3, "malle_3h", (0.0, y, z3), s3h, mat=chest_top, band=band)
-    if ropes_front:
-        cordes(m, b3, "corde_3", s3h, (0.0, y, z3), (-0.11, 0.11), GAL_SEAT + s3[1])
-    tops["avant"] = (b3, y + cl.chest_tops(s3h)[1], z3, s3h)
+    yt = cl.bale(m, b3, "ballot_3", (0.0, GAL_SEAT + s3[1], z3), s3h, mat=bales[1], ropes=ropes[1])
+    tops["avant"] = (b3, yt, z3, s3h)
     # tonneaux
     b4 = bag(m, cs, 4, (0.0, GAL_SEAT, 0.88))
     yt = 0.0
     for e, x in enumerate((-0.38, 0.38)):
         yt = tonneau(m, b4, "tonneau_%d" % e, x, 0.88, 0.18, 0.55, mat=barrel)
     tops["tonneaux"] = (b4, yt, 0.88, (-0.38, 0.38))
-    # petit coffre de tete
-    b5 = bag(m, cs, 5, (0.0, GAL_SEAT, 1.40))
-    cl.chest(m, b5, "malle_5", (0.0, GAL_SEAT, 1.40), (1.0, 0.26, 0.30), mat=chest_top, band=band)
+    # couverture roulee en travers, en tete
+    rouleau_x(m, cs, 5, 1.40, -0.46, 0.46, 0.13, GAL_SEAT, mat=carpet or roll, strap=strap)
     # tapis roule couche sur la pente +x (deborde de la galerie)
     r = 0.13
     xc, yc, _a = on_slope(0.93, r * math.cos(math.pi / 8))
@@ -180,25 +152,23 @@ def pile(m, cs, chest="chest", chest_top="chest_paint", band="trim", roll="roll"
 
 
 # ---------------------------------------------------------------- etal lateral garni
-def etal(m, cs, opts, roll_mat=None, chest_mat="chest"):
-    """Etal sous la fenetre du flanc +x (tablette sur consoles), coffre pose dessus (face vers l'exterieur),
-    couverture roulee sur le coffre. Renvoie (y du dessus de la tablette, z0, z1, z du coffre, y du couvercle)."""
+def etal(m, cs, opts, roll_mat=None, bale_mat="canvas"):
+    """Etal sous la fenetre du flanc +x (tablette sur consoles), ballot de toile arrime pose dessus (1.44.0 : a la
+    place du coffre), couverture roulee sur le ballot. Renvoie (y du dessus de la tablette, z0, z1, z du ballot,
+    y du dessus du ballot)."""
     z0, z1 = opts.get("ledge_z", (-0.5, 0.3))
     y = 1.36
     m.box(cs, "tablette_g", HW - 0.04, y - 0.06, z0, HW + 0.52, y, z1, {"all": "planks", "+z": "beam_h", "-z": "beam_h"})
     for k, z in enumerate((z0 + 0.16, z1 - 0.08)):
         m.seg(cs, "console_g%d" % k, (HW + 0.02, y - 0.32, z), (HW + 0.4, y - 0.06, z), 0.05, 0.05, "beam", up=(0, 0, 1))
     zc = opts.get("ledge_chest_z", -0.14)
-    size = (0.5, 0.3, 0.24)
-    cl.chest(m, cs, "coffre_etal", (1.31, y - 0.02, zc), size, yaw=90.0, mat=chest_mat)
-    lt, bt = cl.chest_tops(size)
-    ylid = y - 0.02 + lt
+    ylid = cl.bale(m, cs, "ballot_etal", (1.31, y, zc), (0.26, 0.22, 0.46), mat=bale_mat, sink=0.02)
     if roll_mat:
-        # couverture roulee couchee dans le long du coffre, posee sur les bandes du couvercle (au-dessus du bombe)
+        # couverture roulee couchee dans le long du ballot, enfoncee de 0.06 (sous ses cordes, qu'elle couvre) ; sans
+        # sangles, plus courte que le bombe : aucune face parallele a moins de 0.02 de celles du ballot
         r = 0.085
-        yc = y - 0.02 + bt + 0.05 + r * math.cos(math.pi / 8)
-        cl.roll(m, cs, "couverture_etal", (1.31, yc, zc - 0.235), (1.31, yc, zc + 0.235), r, mat=roll_mat,
-                straps=(0.372, 0.628))
+        yc = ylid - 0.06 + r * math.cos(math.pi / 8)
+        cl.roll(m, cs, "couverture_etal", (1.31, yc, zc - 0.18), (1.31, yc, zc + 0.18), r, mat=roll_mat, straps=())
     return y, z0, z1, zc, ylid
 
 
@@ -308,17 +278,6 @@ def octo_tube(m, bone, name, a, b, r, mat="copper", ends="copper"):
 
 
 # ---------------------------------------------------------------- pieces rapportees (objets vanilla / des mods)
-def guirlande(m, cs, items, n=3, y_top=None, z=None, x_end=1.10):
-    """Guirlande de fanions (Furnish *_bunting, sans repli : le modele reste complet sans elle) tendue en travers de
-    l'avant, entre les pieds de l'arc du fronton, devant le lambrequin ; corde au ras du dessous des pieds."""
-    y_top = ROOF_EY - 0.14 + 0.005 if y_top is None else y_top
-    z = Z_ROOF1 + 0.04 if z is None else z
-    size = 2 * x_end / n
-    for k in range(n):
-        x = -x_end + size * (k + 0.5)
-        cl.attach(m, "caisse", items[k % len(items)], (x, y_top - 12.0 / 16 * size, z), size, support=False)
-
-
 def plancher_porche(m, cs, s, item, fallback, size, z=1.74, top=None, block=True):
     """Objet pose sur le plancher du porche, a cote de la banquette du conducteur (cote s) ; top = (item, repli,
     taille) d'un second objet pose dessus (son support est le premier, toujours present grace au repli)."""
