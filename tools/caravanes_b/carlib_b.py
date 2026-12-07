@@ -3333,6 +3333,11 @@ STAND_INS = [
     ("rice_bag", [(1, 0, 1, 15, 12, 15, "linen"), (5, 12, 5, 11, 15, 11, "linen")]),
     ("bell", [(5, 2, 5, 11, 9, 11, "trim_s"), (4, 2, 4, 12, 3, 12, "trim_s"), (7, 9, 7, 9, 12, 9, "iron_s")]),
     ("skull", [(4, 0, 4, 12, 8, 12, "paper")]),
+    # 1.43 (interieurs) ; la toile n'existe que dans l'atlas de la caravane des ruines
+    ("cobweb", [(1, 1, 7.9, 15, 15, 8.1, "cut_toile"), (7.9, 1, 1, 8.1, 15, 15, "cut_toile")]),
+    # tete de dragon : tete (12 px) et museau vers -z (rot y 0), deux cornes
+    ("dragon_head", [(2, 0, 0.5, 14, 12, 12.5, "paper"), (3.5, 1, -5.5, 12.5, 5, 0.5, "paper"),
+                     (3, 12, 6, 5, 15, 10, "paper"), (11, 12, 6, 13, 15, 10, "paper")]),
 ]
 
 

@@ -564,8 +564,9 @@ def brazier(m, S, cs, B, X, k=6):
     """Brasero de fer suspendu a une potence au-dessus de la porte arriere (os lanterne_k, pivot au crochet) :
     chaine, couronne a pointes, quatre barreaux, coupe, lit de braises et flammes lumineuses."""
     y = S["YE"] + 0.04
-    wall = (0.0, y, S["ZB"] - 0.02)
-    hook = (0.04, y, S["ZB"] - 0.52)
+    # 1.43 : a droite de la porte arriere animee (hors du debattement du vantail)
+    wall = (-0.68, y, S["ZB"] - 0.02)
+    hook = (-0.64, y, S["ZB"] - 0.52)
     cb.scroll_bracket(m, cs, "potence_brasero", wall, hook, {"bracket_mat": "iron_s", "finial_mat": "bone_s"})
     hx, hy, hz = hook
     b = m.bone("lanterne_%d" % k, cs, pivot=hook)
@@ -616,6 +617,126 @@ def porch_skulls(S, B):
                                        s, rot=(0.0, 180.0, 0.0)))
 
 
+# ---------------------------------------------------------------- 1.43 : salle des trophees et porte arriere
+# tenture de cuir a fleurons au-dessus du lambris (la peau d'ecailles tendue s'en detache)
+EXTRA["lambris"] = (64, 64, cl.p_lambris_f(low="wood", up="leather", rail="fr", up_kind="damas"))
+EXTRA["tapis"] = (16, 64, cl.p_tapis_f(field="cur", border="bone", motif="fr", fringe="bone"))
+EXTRA["porte_ar"] = (12, 20, cl.p_porte_ar_f(plank="wood", brace="iron", frame="iron"))
+
+
+def porte_deco(m, pb, d):
+    """Decor de la porte arriere (os porte) : ecu en pointe tendu de peau d'ecailles, fasce de fer et umbo d'os au
+    milieu du vantail."""
+    zo = d["zo"]
+    x = (d["x0"] + d["x1"]) / 2 + 0.02
+    m.box(pb, "porte_ecu", x - 0.14, 2.0, zo - 0.035, x + 0.14, 2.3, zo + 0.012, {"all": "iron_s", "-z": "ecailles"})
+    m.box(pb, "porte_ecu_bas", x - 0.09, 1.9, zo - 0.03, x + 0.09, 2.0, zo + 0.008, {"all": "iron_s", "-z": "ecailles"})
+    m.box(pb, "porte_ecu_pointe", x - 0.045, 1.84, zo - 0.025, x + 0.045, 1.9, zo + 0.006, "iron_s")
+    m.box(pb, "porte_ecu_fasce", x - 0.165, 2.13, zo - 0.06, x + 0.165, 2.17, zo + 0.012, "iron_s")
+    m.box(pb, "porte_ecu_umbo", x - 0.035, 2.11, zo - 0.085, x + 0.035, 2.19, zo - 0.03, "bone_s")
+
+
+def arbalete_murale(m, cs):
+    """Arbalete de chasse accrochee au flanc gauche (paroi de la section 2), couchee le long de z, dessus vers l'allee :
+    fut et crosse engages dans la paroi, arc de fer a bouts d'os, etrier, noix et corde, deux chevilles de fer."""
+    m.box(cs, "arbalete_m_fut", 0.93, 2.36, -1.22, 1.05, 2.42, -0.72, "beam_h")
+    m.box(cs, "arbalete_m_crosse", 0.91, 2.31, -1.33, 1.06, 2.44, -1.22, {"all": "beam_h", "-z": "end"})
+    m.box(cs, "arbalete_m_arc", 0.95, 2.08, -0.8, 1.05, 2.7, -0.76, "iron_s")
+    for k, (ya, yb) in enumerate(((2.66, 2.72), (2.06, 2.12))):
+        m.box(cs, "arbalete_m_bout_%d" % k, 0.93, ya, -0.82, 1.06, yb, -0.74, "bone_s")
+    m.box(cs, "arbalete_m_etrier", 0.91, 2.33, -0.72, 1.06, 2.45, -0.66, "iron_s")
+    m.box(cs, "arbalete_m_noix", 0.86, 2.365, -1.08, 0.93, 2.415, -0.98, "iron_s")
+    # corde (au-dessus du fut, cote allee) : des bouts de l'arc a la noix
+    cl.rope_line(m, cs, "arbalete_m_corde_h", (0.895, 2.69, -0.78), (0.895, 2.4, -1.0), th=0.032)
+    cl.rope_line(m, cs, "arbalete_m_corde_b", (0.895, 2.09, -0.78), (0.895, 2.38, -1.06), th=0.032)
+    for k, zc in enumerate((-1.1, -0.86)):
+        m.box(cs, "arbalete_m_cheville_%d" % k, 0.95, 2.31, zc - 0.02, 1.04, 2.36, zc + 0.02, "iron_s")
+
+
+def trophee_crane(m, cs):
+    """Crane de dragon (modele) sur un ecu de planches ferrees, flanc gauche (paroi de la section 3) : boite
+    cranienne, dome, museau et arete, yeux de braise, crocs, machoire entrouverte et braises dans la gueule, deux
+    cornes."""
+    m.box(cs, "trophee_ecu", 0.98, 2.22, -2.15, 1.05, 2.8, -1.65, {"all": "beam_v", "-x": "planches_ferrees"})
+    for k, (ya, yb) in enumerate(((2.73, 2.78), (2.24, 2.29))):
+        m.box(cs, "trophee_ecu_cercle_%d" % k, 0.96, ya, -2.17, 1.04, yb, -1.63, "iron_s")
+    m.box(cs, "trophee_crane", 0.8, 2.32, -2.02, 0.99, 2.58, -1.78, "os")
+    m.box(cs, "trophee_crane_dome", 0.84, 2.58, -1.97, 0.99, 2.62, -1.83, "os")
+    m.box(cs, "trophee_crane_museau", 0.62, 2.4, -1.96, 0.8, 2.5, -1.84, "os")
+    m.box(cs, "trophee_crane_arete", 0.64, 2.5, -1.94, 0.8, 2.54, -1.86, "bone_s")
+    for k, (za, zb) in enumerate(((-2.0, -1.96), (-1.84, -1.8))):
+        m.box(cs, "glow_trophee_oeil_%d" % k, 0.78, 2.52, za, 0.82, 2.56, zb, "glow_braise")
+    for k, (za, zb) in enumerate(((-1.955, -1.924), (-1.876, -1.845))):
+        m.box(cs, "trophee_crane_croc_%d" % k, 0.635, 2.32, za, 0.666, 2.4, zb, "bone_s")
+    m.box(cs, "trophee_crane_machoire", 0.69, 2.33, -1.95, 0.8, 2.37, -1.85, "os")
+    m.box(cs, "glow_trophee_gueule", 0.71, 2.37, -1.93, 0.8, 2.4, -1.87, "glow_braise")
+    for k, (zc, s) in enumerate(((-1.97, -1), (-1.83, 1))):
+        corne(m, cs, "trophee_corne_%d" % k, (0.9, 2.58, zc), (0.05, 0.55, s * 0.8), 0.3, 0.06, segs=3,
+              curl=(0.1, -0.35, 0.0))
+
+
+def interieur(m, S, cs, B):
+    """Salle des trophees : arbalete de chasse accrochee au flanc gauche au-dessus d'un coffre a carreaux, crane de
+    dragon sur son ecu au-dessus d'une caisse d'ecailles cerclee de fer (bloc d'os vanilla dessus) dans l'angle arriere
+    gauche ; peau d'ecailles tendue sur son cadre au flanc droit au-dessus d'un tonneau (crane de squelette vanilla),
+    tonneau de lances dans l'angle arriere droit, collier de crocs cloue au mur ; tete de dragon vanilla, ecailles
+    eparses et bougies rouges sur les bahuts avant."""
+    YF = S["YF"]
+    atts = B["atts"]
+    # --- flanc gauche : arbalete au mur, coffre a carreaux dessous
+    arbalete_murale(m, cs)
+    cb.chest(m, cs, "coffre_chasse", (0.6, YF - 0.02, -1.28), (0.9, 1.84, -0.82), "-x", band="iron_s",
+             lock="bone_s")
+    for k, xc in enumerate((0.69, 0.79)):
+        m.box(cs, "carreau_%d" % k, xc - 0.016, 1.84, -1.13, xc + 0.016, 1.872, -0.97, "hampe")
+        m.box(cs, "carreau_%d_fer" % k, xc - 0.036, 1.84, -0.99, xc + 0.036, 1.892, -0.96, "steel_s")
+        m.box(cs, "carreau_%d_empennage" % k, xc - 0.036, 1.84, -1.14, xc + 0.036, 1.892, -1.11, "fabric")
+    # angle arriere gauche : caisse d'ecailles cerclee de fer, bloc d'os vanilla dessus ; crane de dragon au mur
+    m.box(cs, "caisse_ecailles", 0.54, YF - 0.02, -2.18, 0.9, 1.84, -1.82,
+          {"all": "planches_ferrees", "+y": "ecailles"})
+    for k, yy in enumerate((1.5, 1.72)):
+        m.box(cs, "caisse_ecailles_cercle_%d" % k, 0.52, yy, -2.2, 0.92, yy + 0.04, -1.8, "iron_s")
+    atts.append(cb.attachment("caisse", "minecraft:bone_block", (0.72, 1.84 + 0.5 * 0.26, -2.0), 0.26))
+    trophee_crane(m, cs)
+    # --- flanc droit : peau d'ecailles tendue sur son cadre (paroi de la section 2)
+    m.box(cs, "peau_tendue", -1.04, 2.2, -1.25, -0.985, 2.8, -0.65, {"all": "leather", "+x": "ecailles"})
+    for k, (za, zb) in enumerate(((-1.27, -1.23), (-0.67, -0.63))):
+        m.box(cs, "peau_cadre_montant_%d" % k, -0.965, 2.1, za, -0.925, 2.9, zb, "beam_v")
+        for j, (ya, yb) in enumerate(((2.1, 2.14), (2.86, 2.9))):
+            m.box(cs, "peau_cadre_cheville_%d%d" % (k, j), -1.04, ya, za + 0.005, -0.965, yb, zb - 0.005, "iron_s")
+    for k, (ya, yb) in enumerate(((2.16, 2.2), (2.8, 2.84))):
+        m.box(cs, "peau_cadre_traverse_%d" % k, -0.945, ya, -1.33, -0.905, yb, -0.57, "beam_h")
+    # tonneau sous la peau, crane de squelette vanilla dessus (vers l'allee)
+    cb.barrel(m, cs, "tonneau_peau", (-0.74, YF - 0.02, -0.95), 0.16, 0.46)
+    atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (-0.74, YF + 0.44 + 0.5 * 0.34, -0.95), 0.34,
+                              rot=(0.0, -90.0, 0.0)))
+    # angle arriere droit : tonneau de lances
+    cb.barrel(m, cs, "tonneau_lances", (-0.72, YF - 0.02, -2.0), 0.14, 0.44)
+    for k, (xc, zc, top) in enumerate(((-0.68, -2.06, 2.62), (-0.77, -1.98, 2.72), (-0.69, -1.93, 2.5))):
+        m.box(cs, "lance_%d" % k, xc - 0.02, YF + 0.1, zc - 0.02, xc + 0.02, top - 0.05, zc + 0.02, "hampe")
+        m.box(cs, "lance_%d_douille" % k, xc - 0.03, top - 0.05, zc - 0.03, xc + 0.03, top + 0.01, zc + 0.03, "iron_s")
+        m.box(cs, "lance_%d_fer" % k, xc - 0.016, top + 0.01, zc - 0.028, xc + 0.016, top + 0.17, zc + 0.028, "steel_s")
+        m.box(cs, "lance_%d_pointe" % k, xc - 0.0156, top + 0.17, zc - 0.016, xc + 0.0156, top + 0.22, zc + 0.016,
+              "steel_s")
+    # collier de crocs cloue au mur (paroi de la section 3), le croc du milieu a pointe de corne
+    m.box(cs, "collier_crocs", -1.04, 2.49, -2.04, -0.985, 2.57, -1.56, "leather")
+    for k, (za, zb) in enumerate(((-2.02, -1.99), (-1.61, -1.58))):
+        m.box(cs, "collier_crocs_clou_%d" % k, -1.04, 2.51, za, -0.965, 2.55, zb, "iron_s")
+    # crocs en eventail (orientations toutes differentes : aucune face parallele entre deux crocs voisins)
+    crocs = ((-1.96, 0.14, 0.04, -0.17), (-1.88, 0.18, 0.045, -0.08), (-1.8, 0.26, 0.06, 0.0),
+             (-1.72, 0.18, 0.045, 0.09), (-1.64, 0.14, 0.04, 0.18))
+    for k, (zc, L, w, dz) in enumerate(crocs):
+        corne(m, cs, "collier_croc_%d" % k, (-0.995, 2.5, zc), (0.2 + 0.01 * k, -1.0, dz), L, w, segs=2,
+              curl=(0.5, 0.1, 0.0), mats=["bone_s", "horn_s" if k == 2 else "bone_s"], taper=0.3)
+    # --- bahuts avant : tete de dragon vanilla (gauche) ; ecailles eparses et bougies rouges (droite)
+    atts.append(cb.attachment("caisse", "minecraft:dragon_head", (0.74, 2.42 + 0.5 * 0.26, 1.16), 0.26,
+                              rot=(0.0, 90.0, 0.0)))
+    m.box(cs, "bahut_ecaille_0", -0.9, 2.42, 1.1, -0.72, 2.452, 1.22, {"all": "leather", "+y": "ecailles"})
+    m.box(cs, "bahut_ecaille_1", -0.86, 2.452, 1.12, -0.74, 2.484, 1.2, {"all": "leather", "+y": "ecailles"})
+    atts.append(cb.attachment("caisse", "minecraft:red_candle", (-0.62, 2.42 + 0.25, 1.16), 0.5,
+                              "minecraft:candle", state={"candles": "2", "lit": "true"}, light="chaude"))
+
+
 def build():
     S = cb.spec(RIBS=(-1.6, -0.45, 0.7))
     m = cl.begin(NAME, PALETTE, EXTRA, emblem_dragon)
@@ -628,6 +749,10 @@ def build():
         banner_kw=dict(z_center=-0.95, width=0.8, length=1.2),
         lantern_att=dict(item="minecraft:lantern", fallback=None, light="chaude"),
         wheel_kw=dict(cap_mat="iron_s", tyre_mat="iron"), side_chest=False,
+        # 1.43 : porte arriere et interieur (lanterne du plafond : os lanterne_7, le brasero occupe lanterne_6)
+        door_deco=porte_deco, interior_fn=interieur, interior_lantern_k=7, interior_lantern_z=-1.8,
+        hinge_mat="iron_s", handle_mat="bone_s",
+        rose_mat="iron_s", cupboard_front="planches_ferrees",
     )
     B = cb.build(m, S, o)
     cs = B["caisse"]

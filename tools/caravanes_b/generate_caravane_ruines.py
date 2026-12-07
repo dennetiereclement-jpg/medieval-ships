@@ -272,6 +272,168 @@ def masks(m, S, cs):
         m.box(cs, "glow_masque_%s_joyau" % sn, g0, yf + 1.07, zc - 0.05, g1, yf + 1.13, zc + 0.05, "glow_crystal")
 
 
+# ---------------------------------------------------------------- 1.43 : interieur de crypte et porte arriere
+def p_terre_verte(p):
+    """Jarre vernissee : glacure vert-turquoise coulee sur la terre cuite, frise sombre."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = mix(V["trim"], V["moss_d"], 0.35 + 0.4 * j / max(1, h - 1))
+            if j > h * 0.7 and (i * 5 + j * 3) % 7 < 3:
+                c = mix(V["cur_d"], V["cur"], 0.5)
+            if h // 3 <= j <= h // 3 + 1:
+                c = V["mortar"] if (i % 2) else V["trim_l"]
+            p.put(i, j, p.jit(c, 4))
+
+
+def p_cut_toile(p):
+    """Toile d'araignee d'angle (decoupe) : fils rayonnants depuis le haut, spirale affaissee, quelques fils casses ;
+    le bord haut et les cotes s'accrochent au plafond et aux parois."""
+    import random
+    rng = random.Random(77)
+    w, h = p.w, p.h
+    silk = (226, 230, 222)
+    silk_d = (172, 178, 170)
+    p.clear_all(silk_d)
+    cx, cy = (w - 1) / 2.0, h * 0.22
+    ends = [(0, 0), (w * 0.3, 0), (w * 0.7, 0), (w - 1, 0), (w - 1, h * 0.35), (w - 1, h * 0.62),
+            (w * 0.74, h * 0.86), (w * 0.5, h - 1), (w * 0.26, h * 0.86), (0, h * 0.62), (0, h * 0.35)]
+
+    def line(x0, y0, x1, y1, c, gap=0.0):
+        n = int(max(abs(x1 - x0), abs(y1 - y0)) * 1.5) + 1
+        for t in range(n + 1):
+            if gap and rng.random() < gap:
+                continue
+            x = int(round(x0 + (x1 - x0) * t / n))
+            y = int(round(y0 + (y1 - y0) * t / n))
+            if 0 <= x < w and 0 <= y < h:
+                p.put(x, y, c)
+
+    for ex, ey in ends:
+        line(cx, cy, ex, ey, silk)
+    for k in range(1, 6):
+        f = k / 6.0
+        pts = []
+        for ex, ey in ends:
+            pts.append((cx + (ex - cx) * f, cy + (ey - cy) * f + 1.2 * math.sin(f * math.pi)))
+        for a, b in zip(pts, pts[1:]):
+            mx, my = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 0.9 * f
+            line(a[0], a[1], mx, my, silk_d if k % 2 else silk, gap=0.08)
+            line(mx, my, b[0], b[1], silk_d if k % 2 else silk, gap=0.08)
+    for _ in range(3):
+        x, y = rng.randrange(w), rng.randrange(h // 2, h)
+        line(x, y, x + rng.randint(-2, 2), min(h - 1, y + rng.randint(2, 5)), silk_d)
+
+
+EXTRA["lambris"] = (64, 64, cl.p_lambris_f(low="stone", up="pan", rail="trim", up_kind="pierre"))
+EXTRA["tapis"] = (16, 64, cl.p_tapis_f(field="ban", border="trim", motif="crys", fringe="moss"))
+EXTRA["porte_ar"] = (12, 20, cl.p_porte_ar_f(plank="wood", brace="iron", frame="iron"))
+EXTRA["terre_verte"] = (8, 8, p_terre_verte)
+EXTRA["cut_toile"] = (32, 32, p_cut_toile)
+
+
+def urne(m, bone, name, base, r, h, mat="terre"):
+    """Urne de terre cuite (os bone) posee en base : panse, epaule, col et levre, prismes octogonaux empiles (chaque
+    piece commence au sommet de la precedente : sa face du bas est cachee, aucun flanc coplanaire)."""
+    x, y, z = base
+    hb, he = h * 0.62, h * 0.2
+    cl.cylinder_y(m, bone, name, (x, y, z), r, hb, mat, end=mat)
+    cl.cylinder_y(m, bone, name + "_epaule", (x, y + hb, z), r * 0.74, he, mat, end=mat)
+    rc = max(0.025, r * 0.4)
+    yl = max(y + h * 0.9, y + hb + he + 0.035)
+    cl.cylinder_y(m, bone, name + "_col", (x, y + hb + he, z), rc, yl - (y + hb + he), mat, end=mat, n=1)
+    lr = rc * 0.92 + 0.022
+    m.box(bone, name + "_levre", x - lr, yl, z - lr, x + lr, max(y + h, yl + 0.035), z + lr, mat)
+
+
+def toile(m, bone, name, a, b, ytop, length):
+    """Toile d'araignee tendue dans un angle : plan decoupe vertical de a a b (x, z), bord haut a ytop."""
+    (xa, za), (xb, zb) = a, b
+    dx, dz = xb - xa, zb - za
+    L = math.hypot(dx, dz)
+    n = (dz / L, 0.0, -dx / L)
+    cl.hang(m, bone, name, ((xa + xb) / 2, ytop, (za + zb) / 2), L, length, n, "cut_toile")
+
+
+def porte_deco(m, pb, d):
+    """Decor de la porte arriere (os porte) : masque de pierre a coiffe moussue et joyau turquoise au milieu du
+    vantail."""
+    zo = d["zo"]
+    x = (d["x0"] + d["x1"]) / 2 + 0.02
+    m.box(pb, "porte_masque", x - 0.13, 1.95, zo - 0.035, x + 0.13, 2.25, zo + 0.012, {"all": "pierre", "-z": "visage"})
+    m.box(pb, "porte_masque_coiffe", x - 0.155, 2.22, zo - 0.06, x + 0.155, 2.3, zo + 0.012,
+          {"all": "pierre", "+y": "moss"})
+    m.box(pb, "glow_porte_masque_joyau", x - 0.03, 2.24, zo - 0.085, x + 0.03, 2.28, zo - 0.04, "glow_crystal")
+
+
+def interieur(m, S, cs, B):
+    """Crypte roulante : sarcophage de pierre sculptee a lanterne d'ame et cranes, niche murale a urnes et cranes
+    (flanc gauche) ; jarres de terre cuite, amphore, masque de pierre et console a cranes et chandelles (flanc droit) ;
+    grande amphore dans l'angle arriere ; toiles d'araignee dans les angles du plafond ; crane et chandelles sur les
+    bahuts avant. La lanterne du plafond est une lanterne d'ame (lantern_att du theme)."""
+    YF = S["YF"]
+    atts = B["atts"]
+    # --- flanc gauche : sarcophage
+    z0, z1 = -1.76, -0.74
+    m.box(cs, "sarcophage", 0.58, YF - 0.02, z0, 0.94, 1.84, z1, {"all": "pierre", "-x": "pierre_glyphes"})
+    m.box(cs, "sarcophage_socle", 0.555, YF - 0.02, z0 - 0.03, 0.92, 1.48, z1 + 0.03, "pierre")
+    m.box(cs, "sarcophage_couvercle", 0.56, 1.84, z0 - 0.03, 0.96, 1.9, z1 + 0.03, {"all": "pierre", "+y": "moss"})
+    m.box(cs, "sarcophage_gisant", 0.63, 1.88, z0 + 0.1, 0.89, 1.95, z1 - 0.1,
+          {"all": "pierre", "+y": "pierre_glyphes"})
+    m.box(cs, "sarcophage_visage", 0.68, 1.88, z1 - 0.32, 0.84, 2.0, z1 - 0.14, {"all": "pierre", "+y": "visage"})
+    for j, zz in enumerate((-1.5, -1.0)):
+        m.box(cs, "glow_sarcophage_joyau_%d" % j, 0.555, 1.66, zz - 0.03, 0.59, 1.72, zz + 0.03, "glow_crystal")
+    atts.append(cb.attachment("caisse", "minecraft:soul_lantern", (0.76, 1.95 + 0.5 * 0.42, z0 + 0.25), 0.42,
+                              "minecraft:lantern", light="ame"))
+    atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (0.76, 1.95 + 0.5 * 0.36, -1.3), 0.36,
+                              rot=(0.0, 90.0, 0.0)))
+    # niche murale de pierre : cranes en bas, urnes en haut
+    nz0, nz1 = -1.74, -0.76
+    m.box(cs, "niche_fond", 0.92, 2.08, nz0 + 0.03, 0.96, 2.9, nz1 - 0.03, "pierre_glyphes")
+    for j, zz in enumerate((nz0, nz1 - 0.05)):
+        m.box(cs, "niche_pilier_%d" % j, 0.7, 2.06, zz, 0.94, 2.92, zz + 0.05, "pierre")
+    for i, yy in enumerate((2.08, 2.47, 2.86)):
+        m.box(cs, "niche_tablette_%d" % i, 0.68, yy, nz0 - 0.02, 0.9, yy + 0.04, nz1 + 0.02,
+              {"all": "pierre", "+y": "pierre" if i < 2 else "moss"})
+    for k, zz in enumerate((-1.5, -1.0)):
+        atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (0.8, 2.12 + 0.5 * 0.4, zz), 0.4,
+                                  rot=(0.0, 90.0, 0.0)))
+    atts.append(cb.attachment("caisse", "minecraft:cyan_candle", (0.8, 2.12 + 0.25, -1.25), 0.5, "minecraft:candle",
+                              state={"candles": "2", "lit": "true"}, light="ame"))
+    for k, (zz, r, h, mat) in enumerate(((-1.55, 0.07, 0.3, "terre"), (-1.25, 0.09, 0.32, "terre_verte"),
+                                         (-0.95, 0.065, 0.26, "terre"))):
+        urne(m, cs, "niche_urne_%d" % k, (0.8, 2.51, zz), r, h, mat)
+    # angle arriere gauche : grande amphore
+    urne(m, cs, "amphore_angle", (0.73, YF - 0.02, -2.02), 0.17, 0.62)
+    # --- flanc droit : jarres, amphore, masque et console
+    urne(m, cs, "jarre_0", (-0.72, YF - 0.02, -1.98), 0.19, 0.6)
+    urne(m, cs, "jarre_1", (-0.76, YF - 0.02, -1.56), 0.15, 0.46, "terre_verte")
+    urne(m, cs, "jarre_2", (-0.6, YF - 0.02, -1.3), 0.09, 0.3)
+    atts.append(cb.attachment("caisse", "furnish:cyan_amphora", (-0.78, YF + 0.5 * 0.36, -1.04), 0.36,
+                              "minecraft:decorated_pot"))
+    m.box(cs, "masque_int", -1.04, 2.24, -1.17, -0.955, 2.66, -0.75, {"all": "pierre", "+x": "visage"})
+    m.box(cs, "masque_int_coiffe", -1.04, 2.63, -1.21, -0.93, 2.72, -0.71, {"all": "pierre", "+y": "moss"})
+    m.box(cs, "glow_masque_int_joyau", -0.935, 2.65, -0.99, -0.905, 2.7, -0.93, "glow_crystal")
+    m.box(cs, "console", -1.04, 2.06, -1.3, -0.72, 2.11, -0.62, {"all": "pierre", "+y": "moss"})
+    for j, zz in enumerate((-1.24, -0.74)):
+        m.box(cs, "console_corbeau_%d" % j, -1.04, 1.92, zz, -0.86, 2.06, zz + 0.06, "pierre")
+    atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (-0.82, 2.11 + 0.5 * 0.36, -0.96), 0.36,
+                              rot=(0.0, -90.0, 0.0)))
+    for k, zz in enumerate((-1.2, -0.7)):
+        atts.append(cb.attachment("caisse", "minecraft:cyan_candle", (-0.82, 2.11 + 0.25, zz), 0.5,
+                                  "minecraft:candle", state={"candles": str(3 - k), "lit": "true"}, light="ame"))
+    # --- toiles d'araignee : angles avant du plafond (modele), angles arriere (toiles vanilla)
+    for side in (1, -1):
+        toile(m, cs, "cut_toile_avant_%s" % cb.sn(side), (side * 0.955, 0.99), (side * 0.64, 1.285), 2.99, 0.36)
+        atts.append(cb.attachment("caisse", "minecraft:cobweb", (side * 0.8, 2.98, -2.08), 0.34))
+    # --- bahuts avant : crane, chandelles et petite urne
+    atts.append(cb.attachment("caisse", "minecraft:skeleton_skull", (0.74, 2.42 + 0.5 * 0.36, 1.16), 0.36,
+                              rot=(0.0, 90.0, 0.0)))
+    atts.append(cb.attachment("caisse", "minecraft:cyan_candle", (-0.7, 2.42 + 0.25, 1.16), 0.5, "minecraft:candle",
+                              state={"candles": "3", "lit": "true"}, light="ame"))
+    urne(m, cs, "bahut_urne", (-0.87, 2.42, 1.16), 0.06, 0.2, "terre_verte")
+
+
 def build():
     S = cb.spec()
     m = cl.begin(NAME, PALETTE, EXTRA, emblem_soleil)
@@ -282,6 +444,9 @@ def build():
         lantern_att=dict(item="minecraft:soul_lantern", fallback="minecraft:lantern", light="ame"),
         banner_kw=dict(z_center=-0.95, width=0.8, length=1.2), bracket_mat="iron_s", finial_mat="trim_s",
         wheel_kw=dict(cap_mat="trim_s"), shaft_rise=0.51,
+        # 1.43 : porte arriere et interieur
+        door_deco=porte_deco, interior_fn=interieur, cupboard_front="pierre_glyphes", hinge_mat="iron_s",
+        handle_mat="trim_s",
     )
     B = cb.build(m, S, o)
     cs = B["caisse"]

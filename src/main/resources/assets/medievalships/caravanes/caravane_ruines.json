@@ -27,7 +27,7 @@
     "axle": [0.0, 0.904, -0.075],
     "body": [0.0, 2.21, -0.5],
     "roof": [0.0, 3.6, -0.315],
-    "lanterns": [0.0, 2.266, 0.233],
+    "lanterns": [0.0, 2.352, 0.043],
     "luggage": [0.0, 3.9, -0.87],
     "fabric": [1.27, 2.5, -1.45],
     "horse": [0.0, 1.5, 3.2],
@@ -40,7 +40,8 @@
     [1.5, 2.099, -2.8],
     [-1.5, 2.099, -2.8],
     [0.92, 2.598, 1.7],
-    [-0.92, 2.598, 1.7]
+    [-0.92, 2.598, 1.7],
+    [0.0, 2.873, -1.1]
   ],
   "particles": [
     {"pos": [0.0, 4.45, -2.32], "kind": "turquoise", "rate": 3},
@@ -59,7 +60,24 @@
     {"bone": "lanterne_3", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [24.0, 44.8, 44.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},
     {"bone": "lanterne_4", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "ame", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
     {"bone": "lanterne_5", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [14.72, 53.401, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.75, "light": "ame", "hang": true, "chain": 3.211, "state": {"hanging": "true"}},
+    {"bone": "lanterne_6", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-0.0, 55.68, 17.6], "rot": [0.0, 0.0, 0.0], "scale": 0.62, "light": "ame", "hang": true, "chain": 2.58, "state": {"hanging": "true"}},
+    {"bone": "caisse", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-12.16, 31.2, 24.16], "rot": [0.0, 0.0, 0.0], "scale": 0.42, "light": "ame"},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [-12.16, 31.2, 20.8], "rot": [0.0, 90.0, 0.0], "scale": 0.36},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [-12.8, 33.92, 24.0], "rot": [0.0, 90.0, 0.0], "scale": 0.4},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [-12.8, 33.92, 16.0], "rot": [0.0, 90.0, 0.0], "scale": 0.4},
+    {"bone": "caisse", "item": "minecraft:cyan_candle", "fallback": "minecraft:candle", "block": true, "pos": [-12.8, 33.92, 20.0], "rot": [0.0, 0.0, 0.0], "scale": 0.5, "light": "ame", "state": {"candles": "2", "lit": "true"}},
+    {"bone": "caisse", "item": "furnish:cyan_amphora", "fallback": "minecraft:decorated_pot", "block": true, "pos": [12.48, 22.72, 16.64], "rot": [0.0, 0.0, 0.0], "scale": 0.36},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [13.12, 33.76, 15.36], "rot": [0.0, -90.0, 0.0], "scale": 0.36},
+    {"bone": "caisse", "item": "minecraft:cyan_candle", "fallback": "minecraft:candle", "block": true, "pos": [13.12, 33.76, 19.2], "rot": [0.0, 0.0, 0.0], "scale": 0.5, "light": "ame", "state": {"candles": "3", "lit": "true"}},
+    {"bone": "caisse", "item": "minecraft:cyan_candle", "fallback": "minecraft:candle", "block": true, "pos": [13.12, 33.76, 11.2], "rot": [0.0, 0.0, 0.0], "scale": 0.5, "light": "ame", "state": {"candles": "2", "lit": "true"}},
+    {"bone": "caisse", "item": "minecraft:cobweb", "fallback": null, "block": true, "pos": [-12.8, 44.96, 33.28], "rot": [0.0, 0.0, 0.0], "scale": 0.34},
+    {"bone": "caisse", "item": "minecraft:cobweb", "fallback": null, "block": true, "pos": [12.8, 44.96, 33.28], "rot": [0.0, 0.0, 0.0], "scale": 0.34},
+    {"bone": "caisse", "item": "minecraft:skeleton_skull", "fallback": null, "block": true, "pos": [-11.84, 38.72, -18.56], "rot": [0.0, 90.0, 0.0], "scale": 0.36},
+    {"bone": "caisse", "item": "minecraft:cyan_candle", "fallback": "minecraft:candle", "block": true, "pos": [11.2, 38.72, -18.56], "rot": [0.0, 0.0, 0.0], "scale": 0.5, "light": "ame", "state": {"candles": "3", "lit": "true"}},
     {"bone": "caisse", "item": "minecraft:cave_vines", "fallback": null, "block": true, "pos": [-9.6, 48.803, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.4, "state": {"berries": "true"}},
     {"bone": "caisse", "item": "minecraft:cave_vines", "fallback": null, "block": true, "pos": [9.6, 48.803, -27.2], "rot": [0.0, 0.0, 0.0], "scale": 0.4, "state": {"berries": "true"}}
+  ],
+  "doors": [
+    {"bone": "porte", "axis": "y", "angle": -100.0}
   ]
 }

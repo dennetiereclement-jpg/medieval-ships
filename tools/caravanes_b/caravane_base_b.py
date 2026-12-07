@@ -407,6 +407,13 @@ def window(m, S, bone, name, side, z0, z1, o, wz=None, wy=None, curtains=True, s
     s0, s1 = xs(side, XW - 0.1, XW + 0.15)
     m.box(bone, name + "_appui", s0, wy0 - t - 0.07, wz0 - t - 0.05, s1, wy0 - t, wz1 + t + 0.05,
           o.get("sill_mat", "beam_h"))
+    if o.get("reveals", True):
+        # 1.43 : tableaux dans le plan de la vitre (cotes et haut) : ferment les fentes entre la vitre et les
+        # panneaux, par lesquelles on voyait a travers la caisse depuis que l'arche avant est ouverte
+        rv = o.get("frame_mat_v", "beam_v")
+        m.box(bone, name + "_tableau_ar", g0, wy0, wz0 - 0.06, g1, wy1 + 0.06, wz0, rv)
+        m.box(bone, name + "_tableau_av", g0, wy0, wz1, g1, wy1 + 0.06, wz1 + 0.06, rv)
+        m.box(bone, name + "_tableau_h", g0, wy1, wz0, g1, wy1 + 0.06, wz1, fm)
     return dict(sill=(side * (XW + 0.06), wy0 - t, (wz0 + wz1) / 2), wz=(wz0, wz1), wy=(wy0, wy1))
 
 
@@ -671,7 +678,8 @@ def rear_wall(m, S, cs, o):
             m.box(cs, "arriere_trumeau_%s_%d" % (s, k), q0, wy0 - 0.1, za, q1, wy1 + 0.06, zb, pm)
         g0, g1 = xs(side, wx0, wx1)
         m.box(cs, "glow_arriere_vitre_%s" % s, g0, wy0, ZB + 0.088, g1, wy1, ZB + 0.112,
-              {"all": None, "-z": o.get("glass", "glow_window"), "+z": o.get("glass_in", o.get("glass", "glow_window"))})
+              {"all": None, "-z": o.get("glass", "glow_window"),
+               "+z": o.get("glass_in", o.get("glass", "glow_window"))})
         c0, c1 = xs(side, wx0 - 0.08, wx1 + 0.08)
         cm = o.get("casing_mat", o.get("frame_mat", "beam_h"))
         m.box(cs, "arriere_chamb_h_%s" % s, c0, wy1, ZB - 0.065, c1, wy1 + 0.08, ZB + 0.03, cm)
@@ -1264,7 +1272,7 @@ def shelves(m, cs, name, side, z0, z1, y0, y1, depth, o, n=3, back=None, fill=No
     wood = o.get("shelf_wood", "beam_v")
     if back:
         b0, b1 = xs(side, xi - 0.04, xi)
-        m.box(cs, name + "_fond", b0, y0, z0 + 0.03, b1, y1, z1 - 0.03, back)
+        m.box(cs, name + "_fond", b0, y0, z0 + 0.02, b1, y1, z1 - 0.02, back)
     a0, a1 = xs(side, xi - depth, xi - 0.02)
     for j, zz in enumerate((z0, z1 - 0.045)):
         m.box(cs, "%s_montant_%d" % (name, j), a0, y0 - 0.02, zz, a1, y1, zz + 0.045, wood)
@@ -1336,7 +1344,7 @@ def chest(m, cs, name, lo, hi, front, o=None, body="crate", lid="chest_top", ban
 
 def door_porthole(m, pb, name, d, cy, r=0.12, glass="cut_porthole", ring="brass_s"):
     """Hublot rond sur la face exterieure (-z) du vantail de la porte arriere (dans l'os porte) : verre (plan
-    decoupe 1.5/64 devant la face) et bague octogonale (8 barres engagees dans le vantail, diagonales plus saillantes)."""
+    decoupe 3.5 cm devant la face) et bague octogonale (8 barres engagees dans le vantail, diagonales plus saillantes)."""
     x = (d["x0"] + d["x1"]) / 2
     zo = d["zo"]
     cl.hang(m, pb, "glow_cut_" + name, (x, cy + r, zo - 0.035), 2 * r, 2 * r, (0, 0, -1), glass)
