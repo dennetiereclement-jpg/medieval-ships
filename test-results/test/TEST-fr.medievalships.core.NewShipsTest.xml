@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.NewShipsTest" tests="17" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:45.962Z" hostname="runnervm5g69j" time="0.171">
+  <properties/>
+  <testcase name="seatsAndDismountsAreFree()" classname="fr.medievalships.core.NewShipsTest" time="0.005"/>
+  <testcase name="paddleboatHandlesLikeASteamer()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="elvenIsFastAndFluid()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="pickingTheHelmAndTheHull()" classname="fr.medievalships.core.NewShipsTest" time="0.001"/>
+  <testcase name="medievalGalleyIsNimble()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="identifiersAndAliases()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="deckIsWalkableAtAnyHeading()" classname="fr.medievalships.core.NewShipsTest" time="0.102"/>
+  <testcase name="elvenSailsStaySetWhenStopped()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="boardingSpots()" classname="fr.medievalships.core.NewShipsTest" time="0.06"/>
+  <testcase name="medievalGalleyMatchesModelGenerator()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="paddleboatDimensions()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="paddleboatMatchesModelGenerator()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="paddleWheel()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="elvenDimensions()" classname="fr.medievalships.core.NewShipsTest" time="0.001"/>
+  <testcase name="elvenMatchesModelGenerator()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="floatsOnItsWaterline()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <testcase name="medievalGalleyDimensions()" classname="fr.medievalships.core.NewShipsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

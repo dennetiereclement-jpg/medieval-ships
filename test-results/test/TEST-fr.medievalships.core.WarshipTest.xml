@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.WarshipTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:21.385Z" hostname="runnervm5g69j" time="0.421">
+  <properties/>
+  <testcase name="greatCabinIsAccessible()" classname="fr.medievalships.core.WarshipTest" time="0.002"/>
+  <testcase name="hullMatchesModelGenerator()" classname="fr.medievalships.core.WarshipTest" time="0.0"/>
+  <testcase name="wallsHaveNoPlayerSizedGaps()" classname="fr.medievalships.core.WarshipTest" time="0.014"/>
+  <testcase name="twentyFourSeats()" classname="fr.medievalships.core.WarshipTest" time="0.001"/>
+  <testcase name="stairsAreClimbable()" classname="fr.medievalships.core.WarshipTest" time="0.001"/>
+  <testcase name="rescueOntoUpperDecks()" classname="fr.medievalships.core.WarshipTest" time="0.0"/>
+  <testcase name="gunports()" classname="fr.medievalships.core.WarshipTest" time="0.0"/>
+  <testcase name="boardingSpots()" classname="fr.medievalships.core.WarshipTest" time="0.027"/>
+  <testcase name="imperialRoundTrip()" classname="fr.medievalships.core.WarshipTest" time="0.204"/>
+  <testcase name="picking()" classname="fr.medievalships.core.WarshipTest" time="0.0"/>
+  <testcase name="decksAreWalkableAtAnyHeading()" classname="fr.medievalships.core.WarshipTest" time="0.083"/>
+  <testcase name="heaviestOfTheThree()" classname="fr.medievalships.core.WarshipTest" time="0.0"/>
+  <testcase name="routeWithTurnsStopsOnTheQuay()" classname="fr.medievalships.core.WarshipTest" time="0.086"/>
+  <testcase name="dimensions()" classname="fr.medievalships.core.WarshipTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

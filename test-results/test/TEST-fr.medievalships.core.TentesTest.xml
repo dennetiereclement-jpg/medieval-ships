@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.TentesTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:20.615Z" hostname="runnervm5g69j" time="0.087">
+  <properties/>
+  <testcase name="factionTextureComposed()" classname="fr.medievalships.core.TentesTest" time="0.001"/>
+  <testcase name="functionalPartsAndTheirRotation()" classname="fr.medievalships.core.TentesTest" time="0.0"/>
+  <testcase name="idsOfTheirOwnList()" classname="fr.medievalships.core.TentesTest" time="0.039"/>
+  <testcase name="walkSimulation()" classname="fr.medievalships.core.TentesTest" time="0.017"/>
+  <testcase name="paletteAndShippedFiles()" classname="fr.medievalships.core.TentesTest" time="0.003"/>
+  <testcase name="namesAndRegistryFiles()" classname="fr.medievalships.core.TentesTest" time="0.021"/>
+  <testcase name="missingDescriptorsAreRefused()" classname="fr.medievalships.core.TentesTest" time="0.003"/>
+  <testcase name="settings()" classname="fr.medievalships.core.TentesTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

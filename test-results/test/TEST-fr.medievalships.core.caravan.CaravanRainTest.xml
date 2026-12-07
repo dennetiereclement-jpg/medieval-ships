@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanRainTest" tests="4" skipped="0" failures="1" errors="0" timestamp="2026-12-07T22:43:25.491Z" hostname="runnervm5g69j" time="0.006">
+  <properties/>
+  <testcase name="dropsAlongTheEdges()" classname="fr.medievalships.core.caravan.CaravanRainTest" time="0.001"/>
+  <testcase name="theEavesOfTheTenCaravans()" classname="fr.medievalships.core.caravan.CaravanRainTest" time="0.004">
+    <failure message="org.opentest4j.AssertionFailedError: expected: &lt;3.6&gt; but was: &lt;3.17&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: expected: &lt;3.6&gt; but was: &lt;3.17&gt;
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at app//org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at app//org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:86)
+	at app//org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:81)
+	at app//org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:1014)
+	at app//fr.medievalships.core.caravan.CaravanRainTest.theEavesOfTheTenCaravans(CaravanRainTest.java:26)
+	at java.base@21.0.13.1/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base@21.0.13.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base@21.0.13.1/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="theCanvasIsLouderUnderAStorm()" classname="fr.medievalships.core.caravan.CaravanRainTest" time="0.0"/>
+  <testcase name="discreetDrops()" classname="fr.medievalships.core.caravan.CaravanRainTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

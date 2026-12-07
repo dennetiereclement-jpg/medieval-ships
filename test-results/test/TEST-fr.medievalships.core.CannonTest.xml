@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.CannonTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:37.913Z" hostname="runnervm5g69j" time="0.019">
+  <properties/>
+  <testcase name="cannonStateDefaultsClampsAndFires()" classname="fr.medievalships.core.CannonTest" time="0.002"/>
+  <testcase name="filesNamesAndTab()" classname="fr.medievalships.core.CannonTest" time="0.003"/>
+  <testcase name="modelHasTheNamedBonesOfTheFutureAnimation()" classname="fr.medievalships.core.CannonTest" time="0.007"/>
+  <testcase name="muzzleFieldParsedNormalisedOptional()" classname="fr.medievalships.core.CannonTest" time="0.0"/>
+  <testcase name="sizeOfAFieldGunThatFitsOnARampart()" classname="fr.medievalships.core.CannonTest" time="0.0"/>
+  <testcase name="fewTightCollisionBoxesAndRoomToWalkAround()" classname="fr.medievalships.core.CannonTest" time="0.001"/>
+  <testcase name="theCannonIsTheArtilleryTab()" classname="fr.medievalships.core.CannonTest" time="0.0"/>
+  <testcase name="muzzleAtTheMouthPointingAwayFromThePlayer()" classname="fr.medievalships.core.CannonTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

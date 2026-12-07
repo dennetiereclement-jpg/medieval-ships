@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.NoZFightingTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:34.422Z" hostname="runnervm5g69j" time="2.123">
+  <properties/>
+  <testcase name="noCoplanarOverlappingFaces()" classname="fr.medievalships.client.model.NoZFightingTest" time="1.482"/>
+  <testcase name="uniqueIds()" classname="fr.medievalships.client.model.NoZFightingTest" time="0.64"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

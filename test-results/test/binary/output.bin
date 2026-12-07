@@ -1,0 +1,57 @@
+ !O[cheval de secours] 0.045 bloc/tick (Walk) : glissement net 0.3 % de la course
+ !P[cheval de secours] 0.110 bloc/tick (Trot) : glissement net -3.7 % de la course
+ !R[cheval de secours] 0.200 bloc/tick (Canter) : glissement net -1.7 % de la course
+ !R[cheval de secours] 0.260 bloc/tick (Gallop) : glissement net -3.1 % de la course
+ !][cheval de secours] -0.030 bloc/tick (WalkingBackwards) : glissement net -2.7 % de la course
+ (F[cheval de secours] Walk : 1.20 s, vitesse naturelle 0.0503 bloc/tick
+ (F[cheval de secours] Trot : 0.66 s, vitesse naturelle 0.0841 bloc/tick
+ (H[cheval de secours] Canter : 0.60 s, vitesse naturelle 0.1385 bloc/tick
+ (H[cheval de secours] Gallop : 0.46 s, vitesse naturelle 0.2297 bloc/tick
+ (S[cheval de secours] WalkingBackwards : 1.40 s, vitesse naturelle -0.0332 bloc/tick
+:;Q[sabots] 0.05 b/t (Walk) : 8.0 foulees, contacts 8 8 8 8, hauteur 0.091 .. 0.192
+:;V[sabots] 0.12 b/t (Trot) : 21.0 foulees, contacts 22 22 21 22, hauteur 0.087 .. 0.329
+:;X[sabots] 0.26 b/t (Gallop) : 25.0 foulees, contacts 25 25 24 24, hauteur 0.061 .. 0.472
+ÍÏHgalley: inner face <= 0.071 off the side, outer face <= 0.371 out of it
+ÍÏIgalleon: inner face <= 0.057 off the side, outer face <= 0.356 out of it
+ÍÏIwarship: inner face <= 0.106 off the side, outer face <= 0.406 out of it
+ÍÏQmedieval_galley: inner face <= 0.134 off the side, outer face <= 0.434 out of it
+ÍÏRsteam_paddleboat: inner face <= 0.068 off the side, outer face <= 0.368 out of it
+ÍÏPelven_sailboat: inner face <= 0.053 off the side, outer face <= 0.353 out of it
+ÍÏMold_corsair: inner face <= 0.096 off the side, outer face <= 0.396 out of it
+ÍÏNblue_frigate: inner face <= 0.201 off the side, outer face <= 0.497 out of it
+ÍÏQcrystal_airship: inner face <= 0.153 off the side, outer face <= 0.453 out of it
+ÍÏOsky_leviathan: inner face <= 0.154 off the side, outer face <= 0.454 out of it
+ÍÏMdragon_junk: inner face <= 0.070 off the side, outer face <= 0.370 out of it
+ÍÏQroyal_lion_ship: inner face <= 0.061 off the side, outer face <= 0.358 out of it
+ÍÏOfortress_ship: inner face <= 0.105 off the side, outer face <= 0.404 out of it
+ÍÏPgear_steamship: inner face <= 0.138 off the side, outer face <= 0.438 out of it
+ÍÏSsteampunk_airship: inner face <= 0.090 off the side, outer face <= 0.390 out of it
+ÍÑCgalley: 1.11 x 0.76 x 0.34 (1.23.1: 2.14 x 1.32 x 1.27), area 30 %
+ÍÑDgalleon: 1.11 x 0.54 x 0.34 (1.23.1: 2.14 x 1.53 x 1.71), area 18 %
+ÍÑDwarship: 1.31 x 0.79 x 0.34 (1.23.1: 2.54 x 1.66 x 2.51), area 25 %
+ÍÑLmedieval_galley: 1.11 x 0.84 x 0.34 (1.23.1: 2.14 x 1.16 x 1.70), area 38 %
+ÍÑMsteam_paddleboat: 1.11 x 0.59 x 0.34 (1.23.1: 2.14 x 1.53 x 1.71), area 20 %
+ÍÑKelven_sailboat: 1.21 x 0.84 x 0.34 (1.23.1: 2.34 x 1.49 x 1.27), area 29 %
+ÍÑHold_corsair: 1.61 x 0.77 x 0.34 (1.23.1: 3.14 x 1.76 x 2.08), area 23 %
+ÍÑIblue_frigate: 1.61 x 0.80 x 0.35 (1.23.1: 3.14 x 1.59 x 2.89), area 26 %
+ÍÑLcrystal_airship: 1.86 x 0.83 x 0.34 (1.23.1: 3.64 x 1.53 x 1.71), area 28 %
+ÍÑJsky_leviathan: 1.61 x 0.83 x 0.34 (1.23.1: 3.14 x 1.53 x 1.71), area 28 %
+ÍÑHdragon_junk: 1.61 x 0.83 x 0.34 (1.23.1: 3.14 x 1.53 x 1.71), area 28 %
+ÍÑLroyal_lion_ship: 1.61 x 0.63 x 0.35 (1.23.1: 3.14 x 1.59 x 2.89), area 20 %
+ÍÑJfortress_ship: 1.61 x 0.79 x 0.34 (1.23.1: 3.14 x 1.60 x 2.40), area 25 %
+ÍÑKgear_steamship: 1.31 x 0.84 x 0.34 (1.23.1: 2.54 x 1.66 x 2.10), area 26 %
+ÍÑNsteampunk_airship: 1.61 x 0.69 x 0.34 (1.23.1: 3.14 x 1.66 x 1.27), area 21 %
+ø€Lghost_viking: emissive pass 3056 faces out of 12936 (24 %), 2887 texels lit
+ø€Jghost_sloop: emissive pass 2379 faces out of 8058 (30 %), 6201 texels lit
+¾Á´necro models: [cristal_geant 8 bones, 1 animated, 2 fx, 4 variants with bones of their own, amas_cristaux 7 bones, 1 animated, 1 fx, 4 variants with bones of their own, cristaux_flottants 11 bones, 4 animated, 2 fx, 4 variants with bones of their own, obelisque 8 bones, 1 animated, 2 fx, 4 variants with bones of their own, fissure 10 bones, 1 animated, 3 fx, 4 variants with bones of their own, racines 11 bones, 3 animated, 2 fx, 4 variants with bones of their own, crane_geant 14 bones, 3 animated, 4 fx, 4 variants with bones of their own, crane_dragon 13 bones, 2 animated, 4 fx, 4 variants with bones of their own, cage_thoracique 11 bones, 2 animated, 2 fx, 4 variants with bones of their own, main_squelettique 11 bones, 2 animated, 2 fx, 4 variants with bones of their own, monticule_ossements 10 bones, 1 animated, 2 fx, 4 variants with bones of their own, colonne_vertebrale 9 bones, 1 animated, 1 fx, 4 variants with bones of their own, arbre_mort 12 bones, 3 animated, 3 fx, 4 variants with bones of their own, champignons 8 bones, 1 animated, 2 fx, 4 variants with bones of their own, plante 8 bones, 1 animated, 1 fx, 4 variants with bones of their own, oeufs 8 bones, 1 animated, 1 fx, 4 variants with bones of their own, statue 8 bones, 1 animated, 1 fx, 4 variants with bones of their own, sarcophage 11 bones, 2 animated, 3 fx, 4 variants with bones of their own, puits 9 bones, 1 animated, 2 fx, 4 variants with bones of their own, arche 7 bones, 1 animated, 0 fx, 4 variants with bones of their own, charrette_brisee 11 bones, 2 animated, 1 fx, 4 variants with bones of their own, camp_abandonne 17 bones, 9 animated, 2 fx, 4 variants with bones of their own, statue_gardien 8 bones, 4 animated, 2 fx, 0 variants with bones of their own, autel_sacrificiel 14 bones, 4 animated, 6 fx, 0 variants with bones of their own, ensemble_tombes 12 bones, 2 animated, 4 fx, 4 variants with bones of their own, panneau_funeraire 7 bones, 0 animated, 1 fx, 4 variants with bones of their own, caisses_eventrees 10 bones, 2 animated, 1 fx, 4 variants with bones of their own, petit_mausolee 9 bones, 2 animated, 4 fx, 0 variants with bones of their own, stele_necromancienne 13 bones, 3 animated, 4 fx, 4 variants with bones of their own, groupement_tombes 12 bones, 1 animated, 5 fx, 4 variants with bones of their own, groupement_bougies 17 bones, 5 animated, 6 fx, 4 variants with bones of their own, potence 9 bones, 2 animated, 1 fx, 4 variants with bones of their own, sarcophage_entrouvert 7 bones, 2 animated, 3 fx, 0 variants with bones of their own, table_necromantique 12 bones, 4 animated, 2 fx, 4 variants with bones of their own, trone_ruine 5 bones, 2 animated, 1 fx, 0 variants with bones of their own, cercle_rituel 10 bones, 4 animated, 4 fx, 0 variants with bones of their own, tombe_effondree 9 bones, 1 animated, 2 fx, 4 variants with bones of their own, ensemble_steles 17 bones, 5 animated, 6 fx, 4 variants with bones of their own, tombes_niche 13 bones, 4 animated, 3 fx, 4 variants with bones of their own, tombe_monumentale 14 bones, 3 animated, 5 fx, 4 variants with bones of their own]
+«®}royale: 31.0Â° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+«®guerrier: 31.0Â° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+«®}druide: 31.0Â° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+«®€arcanique: 31.0Â° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+«®€ingenieur: 31.0Â° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+«®„industrielle: 31.0Â° radius 8.03 (road from 7.95) focus z -0.20 y 4.24 camera z -7.1 y 8.4 width 17% road 0.21 head 0.11 clear 0.11
+«®~ruines: 31.0Â° radius 7.26 (road from 7.22) focus z -0.20 y 3.36 camera z -6.4 y 7.1 width 21% road 0.28 head 0.21 clear 0.11
+«®€corsaire: 31.0Â° radius 7.66 (road from 7.62) focus z -0.20 y 3.82 camera z -6.8 y 7.8 width 19% road 0.24 head 0.16 clear 0.10
+«®archimage: 31.0Â° radius 7.42 (road from 7.40) focus z -0.20 y 3.54 camera z -6.6 y 7.4 width 20% road 0.26 head 0.19 clear 0.10
+«®ˆchasseur_dragons: 31.0Â° radius 7.90 (road from 7.90) focus z -0.20 y 4.08 camera z -7.0 y 8.1 width 18% road 0.22 head 0.13 clear 0.10
+«®Šroyale (provisoire): 31.0Â° radius 6.11 (road from 6.04) focus z 0.02 y 2.58 camera z -5.2 y 5.7 width 26% road 0.37 head 0.37 clear 0.11

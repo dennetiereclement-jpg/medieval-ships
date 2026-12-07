@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.BbModelSubtreeTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:23.295Z" hostname="runnervm5g69j" time="0.017">
+  <properties/>
+  <testcase name="bonesTurnAboutTheirOrigins()" classname="fr.medievalships.client.model.BbModelSubtreeTest" time="0.012"/>
+  <testcase name="subtreeAtRestIsWhatTheWholeModelDraws()" classname="fr.medievalships.client.model.BbModelSubtreeTest" time="0.004"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

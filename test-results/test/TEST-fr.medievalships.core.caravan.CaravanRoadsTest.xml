@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanRoadsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.887Z" hostname="runnervm5g69j" time="0.005">
+  <properties/>
+  <testcase name="eachSurfaceAndTheTeamsAverage()" classname="fr.medievalships.core.caravan.CaravanRoadsTest" time="0.0"/>
+  <testcase name="faster_on_a_road_slower_in_the_sand()" classname="fr.medievalships.core.caravan.CaravanRoadsTest" time="0.003"/>
+  <testcase name="theDriversSign()" classname="fr.medievalships.core.caravan.CaravanRoadsTest" time="0.0"/>
+  <testcase name="theTagsHoldTheRoadsAndTheSlowGround()" classname="fr.medievalships.core.caravan.CaravanRoadsTest" time="0.002"/>
+  <testcase name="theSettingsAreBounded()" classname="fr.medievalships.core.caravan.CaravanRoadsTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

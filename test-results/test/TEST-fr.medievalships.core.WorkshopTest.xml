@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.WorkshopTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:22.106Z" hostname="runnervm5g69j" time="0.036">
+  <properties/>
+  <testcase name="particlesOfTheShippedFilesAreValid()" classname="fr.medievalships.core.WorkshopTest" time="0.001"/>
+  <testcase name="modelsLoadStatic()" classname="fr.medievalships.core.WorkshopTest" time="0.03"/>
+  <testcase name="namesAndItemFiles()" classname="fr.medievalships.core.WorkshopTest" time="0.003"/>
+  <testcase name="particleFieldParsedAndTurnedWithTheFacing()" classname="fr.medievalships.core.WorkshopTest" time="0.001"/>
+  <testcase name="eightWorkshopsLoadAfterTheTentsAndCarts()" classname="fr.medievalships.core.WorkshopTest" time="0.001"/>
+  <testcase name="geometryToScaleAndCollidersInside()" classname="fr.medievalships.core.WorkshopTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

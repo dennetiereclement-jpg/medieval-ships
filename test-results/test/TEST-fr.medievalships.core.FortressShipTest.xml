@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.FortressShipTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:39.587Z" hostname="runnervm5g69j" time="0.233">
+  <properties/>
+  <testcase name="matchesShapeGenerator()" classname="fr.medievalships.core.FortressShipTest" time="0.0"/>
+  <testcase name="doorsCloseTheRooms()" classname="fr.medievalships.core.FortressShipTest" time="0.001"/>
+  <testcase name="helmAndSeats()" classname="fr.medievalships.core.FortressShipTest" time="0.001"/>
+  <testcase name="furnishedRooms()" classname="fr.medievalships.core.FortressShipTest" time="0.002"/>
+  <testcase name="model()" classname="fr.medievalships.core.FortressShipTest" time="0.103"/>
+  <testcase name="animations()" classname="fr.medievalships.core.FortressShipTest" time="0.118"/>
+  <testcase name="noWayOutThroughTheHull()" classname="fr.medievalships.core.FortressShipTest" time="0.003"/>
+  <testcase name="decksAndRooms()" classname="fr.medievalships.core.FortressShipTest" time="0.002"/>
+  <testcase name="boardingSpotIsOnTheMainDeck()" classname="fr.medievalships.core.FortressShipTest" time="0.001"/>
+  <testcase name="stairsLinkTheLevels()" classname="fr.medievalships.core.FortressShipTest" time="0.0"/>
+  <testcase name="dimensionsAndRegistration()" classname="fr.medievalships.core.FortressShipTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

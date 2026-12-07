@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.BedrockGeoTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:29.036Z" hostname="runnervm5g69j" time="0.021">
+  <properties/>
+  <testcase name="easings()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.003"/>
+  <testcase name="boxUvFollowsTheBlockbenchLayout()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.003"/>
+  <testcase name="loadsIntoTheModAndPlays()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.003"/>
+  <testcase name="perFaceUv()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.001"/>
+  <testcase name="anAnimationRotationAddsToTheBoneRotation()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.002"/>
+  <testcase name="readsTheGeometryLikeBlockbench()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.003"/>
+  <testcase name="aHorseFacingMinusXTurnedByItsMainBoneFacesForward()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.001"/>
+  <testcase name="readsTheAnimations()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.002"/>
+  <testcase name="refusesAFileWithoutGeometry()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.001"/>
+  <testcase name="constantExpressions()" classname="fr.medievalships.client.model.BedrockGeoTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanRoadFollowTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.497Z" hostname="runnervm5g69j" time="0.388">
+  <properties/>
+  <testcase name="theTenCaravansFollowTheTurnAtEachStep()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.306"/>
+  <testcase name="keepsToAStraightRoadOneAndThreeBlocksWide()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.009"/>
+  <testcase name="slowsDownInATurnTooSharpForTheGallop()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.005"/>
+  <testcase name="aRoadThatStopsLetsItGoOnStraight()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.003"/>
+  <testcase name="followsAGentleCurve()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.007"/>
+  <testcase name="theSteeringIsTheDriversBoundedOne()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.007"/>
+  <testcase name="straightOnAtACrossroadsAndASideAtATJunction()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.0"/>
+  <testcase name="neverStartsBesideARoad()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.0"/>
+  <testcase name="straightAheadOnAStraightRoad()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.0"/>
+  <testcase name="straightOnAcrossACrossroads()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.005"/>
+  <testcase name="theKeysTakeTheReinsBackAndTheFollowingComesBack()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.001"/>
+  <testcase name="turnsOntoTheBarOfAT()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.007"/>
+  <testcase name="followsATurnOf90DegreesBothWays()" classname="fr.medievalships.core.caravan.CaravanRoadFollowTest" time="0.036"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

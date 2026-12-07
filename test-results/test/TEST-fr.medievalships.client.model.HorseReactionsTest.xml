@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.HorseReactionsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:29.862Z" hostname="runnervm5g69j" time="0.112">
+  <properties/>
+  <testcase name="eachReactionHasItsAnimation()" classname="fr.medievalships.client.model.HorseReactionsTest" time="0.002"/>
+  <testcase name="eachHoofTouchesDownOncePerStride()" classname="fr.medievalships.client.model.HorseReactionsTest" time="0.037"/>
+  <testcase name="aReactionMovesTheNeckAndTheHeadOnly()" classname="fr.medievalships.client.model.HorseReactionsTest" time="0.017"/>
+  <testcase name="aLongWaitBringsPawingNowAndThen()" classname="fr.medievalships.client.model.HorseReactionsTest" time="0.003"/>
+  <testcase name="inHarnessTheReactionsTakeTheNeckTheHeadAndTheTailOnly()" classname="fr.medievalships.client.model.HorseReactionsTest" time="0.036"/>
+  <testcase name="theProceduralReactionsRaiseAndTossTheHead()" classname="fr.medievalships.client.model.HorseReactionsTest" time="0.013"/>
+  <system-out><![CDATA[[sabots] 0.05 b/t (Walk) : 8.0 foulees, contacts 8 8 8 8, hauteur 0.091 .. 0.192
+[sabots] 0.12 b/t (Trot) : 21.0 foulees, contacts 22 22 21 22, hauteur 0.087 .. 0.329
+[sabots] 0.26 b/t (Gallop) : 25.0 foulees, contacts 25 25 24 24, hauteur 0.061 .. 0.472
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

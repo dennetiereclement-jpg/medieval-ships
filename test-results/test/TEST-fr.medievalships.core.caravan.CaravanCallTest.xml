@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanCallTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.341Z" hostname="runnervm5g69j" time="0.026">
+  <properties/>
+  <testcase name="aWallStopsItAndTheOwnerIsTold()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.005"/>
+  <testcase name="comesStraightAtATrotAndStopsAboutFourBlocksAway()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.004"/>
+  <testcase name="comesFromSixtyBlocks()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.008"/>
+  <testcase name="whatAWhistleDoes()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.001"/>
+  <testcase name="turnsRoundWhenThePlayerIsBehind()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.004"/>
+  <testcase name="slowsDownAsItComes()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.0"/>
+  <testcase name="aPlayerFarAwayIsLost()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.001"/>
+  <testcase name="deepWaterStopsIt()" classname="fr.medievalships.core.caravan.CaravanCallTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

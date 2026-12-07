@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.ShipVehicleInfoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:49.595Z" hostname="runnervm5g69j" time="0.01">
+  <properties/>
+  <testcase name="sizesComeFromTheDrawnModels()" classname="fr.medievalships.core.ShipVehicleInfoTest" time="0.003"/>
+  <testcase name="everyShipIsFramedWholeAndTheFocusIsInsideIt()" classname="fr.medievalships.core.ShipVehicleInfoTest" time="0.004"/>
+  <testcase name="soundProfilesFollowTheBriefTable()" classname="fr.medievalships.core.ShipVehicleInfoTest" time="0.001"/>
+  <testcase name="anchorsLieOnTheShip()" classname="fr.medievalships.core.ShipVehicleInfoTest" time="0.001"/>
+  <testcase name="modelBoundsSourceIsCachedOnlyOnceKnown()" classname="fr.medievalships.core.ShipVehicleInfoTest" time="0.001"/>
+  <testcase name="settingsAreSanitized()" classname="fr.medievalships.core.ShipVehicleInfoTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

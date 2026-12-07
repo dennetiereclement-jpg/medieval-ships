@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.BbModelWindingTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:23.665Z" hostname="runnervm5g69j" time="5.37">
+  <properties/>
+  <testcase name="animatedAndMirroredBonesStayCounterClockwise()" classname="fr.medievalships.client.model.BbModelWindingTest" time="0.005"/>
+  <testcase name="everyModelOfTheModIsCounterClockwise()" classname="fr.medievalships.client.model.BbModelWindingTest" time="5.361"/>
+  <testcase name="rotatedCubesStayCounterClockwise()" classname="fr.medievalships.client.model.BbModelWindingTest" time="0.001"/>
+  <testcase name="upFaceOfAPlainCubeIsUpAndCounterClockwise()" classname="fr.medievalships.client.model.BbModelWindingTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.CaravanRigDoorTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:29.369Z" hostname="runnervm5g69j" time="0.011">
+  <properties/>
+  <testcase name="theLeafSwingsAboutItsHingesWithItsLantern()" classname="fr.medievalships.client.model.CaravanRigDoorTest" time="0.003"/>
+  <testcase name="theLeavesTurnByTheirAngleTimesTheOpening()" classname="fr.medievalships.client.model.CaravanRigDoorTest" time="0.0"/>
+  <testcase name="aModelWithoutDoorsDrawsNone()" classname="fr.medievalships.client.model.CaravanRigDoorTest" time="0.007"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

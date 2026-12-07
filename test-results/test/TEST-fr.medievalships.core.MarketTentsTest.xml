@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.MarketTentsTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:45.148Z" hostname="runnervm5g69j" time="0.006">
+  <properties/>
+  <testcase name="seventeenTentsAppendedToTheTentsTab()" classname="fr.medievalships.core.MarketTentsTest" time="0.001"/>
+  <testcase name="theMerchantsPlaceIsFreeAndTheTentsFitTheTestPlatform()" classname="fr.medievalships.core.MarketTentsTest" time="0.001"/>
+  <testcase name="shortNamesAndTheOlderPropsKeepTheirs()" classname="fr.medievalships.core.MarketTentsTest" time="0.001"/>
+  <testcase name="langBlockstatesItemsAndIcons()" classname="fr.medievalships.core.MarketTentsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

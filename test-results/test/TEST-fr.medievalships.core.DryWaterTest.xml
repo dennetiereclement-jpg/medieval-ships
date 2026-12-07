@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.DryWaterTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:39.518Z" hostname="runnervm5g69j" time="0.068">
+  <properties/>
+  <testcase name="theOldCorsairsHoldAndCompanionway()" classname="fr.medievalships.core.DryWaterTest" time="0.03"/>
+  <testcase name="airlock()" classname="fr.medievalships.core.DryWaterTest" time="0.001"/>
+  <testcase name="theThinShellBesideTheSea()" classname="fr.medievalships.core.DryWaterTest" time="0.005"/>
+  <testcase name="blocksStraddlingTheOuterHull()" classname="fr.medievalships.core.DryWaterTest" time="0.0"/>
+  <testcase name="roomsFloorsAndTheOpenSea()" classname="fr.medievalships.core.DryWaterTest" time="0.0"/>
+  <testcase name="aFloorThinnerThanTheSamples()" classname="fr.medievalships.core.DryWaterTest" time="0.004"/>
+  <testcase name="thinFloorsUnderTurnedHulls()" classname="fr.medievalships.core.DryWaterTest" time="0.026"/>
+  <testcase name="turnedHulls()" classname="fr.medievalships.core.DryWaterTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

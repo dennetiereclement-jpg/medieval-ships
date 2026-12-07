@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanDoorTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.422Z" hostname="runnervm5g69j" time="0.004">
+  <properties/>
+  <testcase name="theSwingOpensClosesAndTurnsBackHalfWay()" classname="fr.medievalships.core.caravan.CaravanDoorTest" time="0.001"/>
+  <testcase name="aSwingKnocksItsStopAndRebounds()" classname="fr.medievalships.core.caravan.CaravanDoorTest" time="0.001"/>
+  <testcase name="wrongEntriesAreSkippedOrMendedWithAWarning()" classname="fr.medievalships.core.caravan.CaravanDoorTest" time="0.001"/>
+  <testcase name="noDoorsIsNoDoorAndNoWarning()" classname="fr.medievalships.core.caravan.CaravanDoorTest" time="0.001"/>
+  <testcase name="theRealDescriptorsReadTheirDoorsWithoutWarnings()" classname="fr.medievalships.core.caravan.CaravanDoorTest" time="0.0"/>
+  <testcase name="readsTheDoorsOfADescriptor()" classname="fr.medievalships.core.caravan.CaravanDoorTest" time="0.0"/>
+  <testcase name="whenTheDoorOpens()" classname="fr.medievalships.core.caravan.CaravanDoorTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

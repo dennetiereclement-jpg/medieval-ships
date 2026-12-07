@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanSpecTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.892Z" hostname="runnervm5g69j" time="0.011">
+  <properties/>
+  <testcase name="whoBoards()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.0"/>
+  <testcase name="tenCaravans()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.0"/>
+  <testcase name="seats()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.0"/>
+  <testcase name="readsADescriptor()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.0"/>
+  <testcase name="horseGaits()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.005"/>
+  <testcase name="aBrokenOrMissingDescriptorKeepsTheProvisionalValues()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.0"/>
+  <testcase name="settings()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.0"/>
+  <testcase name="descriptorsOfTheModFiles()" classname="fr.medievalships.core.caravan.CaravanSpecTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

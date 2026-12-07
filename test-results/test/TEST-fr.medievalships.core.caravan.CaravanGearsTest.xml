@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanGearsTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.427Z" hostname="runnervm5g69j" time="0.01">
+  <properties/>
+  <testcase name="theJoltIsADampedSpring()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.0"/>
+  <testcase name="everyPhraseIsInBothLanguages()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.001"/>
+  <testcase name="pressesGoUpAndDownTheSteps()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.0"/>
+  <testcase name="attachmentsAreReadTolerantly()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.001"/>
+  <testcase name="theHoldModeFollowsTheSpeed()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.0"/>
+  <testcase name="backHeldAtAStandstillBacksUp()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.0"/>
+  <testcase name="eachStepHasItsSpeedAndTheTeamGetsThereGradually()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.0"/>
+  <testcase name="theReactionsAndTheDriversWords()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.001"/>
+  <testcase name="theLanternSwingsBackWhenTheWagonSpeedsUpAndSettles()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.001"/>
+  <testcase name="aPressBetweenTwoTicksIsNotLost()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.0"/>
+  <testcase name="theDriversGestureLastsLessThanASecondAndMovesTheReins()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.004"/>
+  <testcase name="theMotionKeepsTheStepsSpeedWithoutAKeyHeld()" classname="fr.medievalships.core.caravan.CaravanGearsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

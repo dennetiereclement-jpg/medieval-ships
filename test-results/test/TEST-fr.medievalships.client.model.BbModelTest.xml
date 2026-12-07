@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.BbModelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:23.313Z" hostname="runnervm5g69j" time="0.35">
+  <properties/>
+  <testcase name="requiredBonesAndAnimationsExist()" classname="fr.medievalships.client.model.BbModelTest" time="0.054"/>
+  <testcase name="furlCollapsesTheSail()" classname="fr.medievalships.client.model.BbModelTest" time="0.064"/>
+  <testcase name="matchesPythonReference()" classname="fr.medievalships.client.model.BbModelTest" time="0.228"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

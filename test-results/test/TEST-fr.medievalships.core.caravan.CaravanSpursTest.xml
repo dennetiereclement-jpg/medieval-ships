@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanSpursTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.913Z" hostname="runnervm5g69j" time="0.019">
+  <properties/>
+  <testcase name="theSetOfSpursFollowsTheSetting()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.004"/>
+  <testcase name="nothingBelowTheGallopAndTheBurstEndsLeavingIt()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.0"/>
+  <testcase name="aTouchAtTheGallopGivesABurst()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.0"/>
+  <testcase name="theDriversKickAndTheReins()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.001"/>
+  <testcase name="theSettingsAreBounded()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.0"/>
+  <testcase name="fourSpursThenTheHorseRefuses()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.0"/>
+  <testcase name="theTeamGoesFasterWithASpurAndSlowerWhenItIsRefused()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.012"/>
+  <testcase name="twoTouchesTooCloseCountOnce()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.001"/>
+  <testcase name="theyComeBackOneByOneNeverDuringABurst()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.0"/>
+  <testcase name="theHorseAnswersHarder()" classname="fr.medievalships.core.caravan.CaravanSpursTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

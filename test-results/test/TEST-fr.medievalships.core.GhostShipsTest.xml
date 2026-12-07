@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.GhostShipsTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:43.671Z" hostname="runnervm5g69j" time="0.553">
+  <properties/>
+  <testcase name="texelMaskAndFaceFilter()" classname="fr.medievalships.core.GhostShipsTest" time="0.099"/>
+  <testcase name="namesAndItemFiles()" classname="fr.medievalships.core.GhostShipsTest" time="0.002"/>
+  <testcase name="sameGeometryLayoutAndSettingsAsTheirBase()" classname="fr.medievalships.core.GhostShipsTest" time="0.005"/>
+  <testcase name="ownIdsVariantsOfTheirBase()" classname="fr.medievalships.core.GhostShipsTest" time="0.0"/>
+  <testcase name="theOriginalsAreUnchanged()" classname="fr.medievalships.core.GhostShipsTest" time="0.0"/>
+  <testcase name="nightGlowAndEffectRates()" classname="fr.medievalships.core.GhostShipsTest" time="0.002"/>
+  <testcase name="theSailsPassAndTheCutoutPassDrawTheWholeModelOnce()" classname="fr.medievalships.core.GhostShipsTest" time="0.161"/>
+  <testcase name="theGhostTexturesKeepToTheContract()" classname="fr.medievalships.core.GhostShipsTest" time="0.133"/>
+  <testcase name="theEmissivePassDrawsTheFacesItsMaskShinesOn()" classname="fr.medievalships.core.GhostShipsTest" time="0.147"/>
+  <system-out><![CDATA[ghost_viking: emissive pass 3056 faces out of 12936 (24 %), 2887 texels lit
+ghost_sloop: emissive pass 2379 faces out of 8058 (30 %), 6201 texels lit
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanCameraTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.367Z" hostname="runnervm5g69j" time="0.038">
+  <properties/>
+  <testcase name="theShipsCameraWouldHideTheRoad()" classname="fr.medievalships.core.caravan.CaravanCameraTest" time="0.002"/>
+  <testcase name="theRoadAheadShowsOverTheRoofFromADriversAngle()" classname="fr.medievalships.core.caravan.CaravanCameraTest" time="0.016"/>
+  <testcase name="theBoxFitIsTheShipsOneForACentredBox()" classname="fr.medievalships.core.caravan.CaravanCameraTest" time="0.0"/>
+  <testcase name="theCaravanIsFramedClose()" classname="fr.medievalships.core.caravan.CaravanCameraTest" time="0.009"/>
+  <testcase name="screenYReadsThePicture()" classname="fr.medievalships.core.caravan.CaravanCameraTest" time="0.0"/>
+  <testcase name="theWholeBodyIsFramedFromCloserThanTheShipsWay()" classname="fr.medievalships.core.caravan.CaravanCameraTest" time="0.009"/>
+  <system-out><![CDATA[royale: 31.0° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+guerrier: 31.0° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+druide: 31.0° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+arcanique: 31.0° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+ingenieur: 31.0° radius 9.28 (road from 9.23) focus z 0.05 y 4.84 camera z -7.9 y 9.6 width 18% road 0.19 head 0.08 clear 0.10
+industrielle: 31.0° radius 8.03 (road from 7.95) focus z -0.20 y 4.24 camera z -7.1 y 8.4 width 17% road 0.21 head 0.11 clear 0.11
+ruines: 31.0° radius 7.26 (road from 7.22) focus z -0.20 y 3.36 camera z -6.4 y 7.1 width 21% road 0.28 head 0.21 clear 0.11
+corsaire: 31.0° radius 7.66 (road from 7.62) focus z -0.20 y 3.82 camera z -6.8 y 7.8 width 19% road 0.24 head 0.16 clear 0.10
+archimage: 31.0° radius 7.42 (road from 7.40) focus z -0.20 y 3.54 camera z -6.6 y 7.4 width 20% road 0.26 head 0.19 clear 0.10
+chasseur_dragons: 31.0° radius 7.90 (road from 7.90) focus z -0.20 y 4.08 camera z -7.0 y 8.1 width 18% road 0.22 head 0.13 clear 0.10
+royale (provisoire): 31.0° radius 6.11 (road from 6.04) focus z 0.02 y 2.58 camera z -5.2 y 5.7 width 26% road 0.37 head 0.37 clear 0.11
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

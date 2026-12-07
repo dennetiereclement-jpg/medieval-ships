@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.caravan.CaravanChatterTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:25.405Z" hostname="runnervm5g69j" time="0.017">
+  <properties/>
+  <testcase name="nothingBeforeTwentySecondsOfTravel()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.002"/>
+  <testcase name="comesNowAndThenNeverTwoAtOnce()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.003"/>
+  <testcase name="waitsWhileHeIsBusyAndHushes()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.0"/>
+  <testcase name="linesAreSyncedAsOneNumber()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.002"/>
+  <testcase name="intervalStaysBetweenTheSettings()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.002"/>
+  <testcase name="forcedLines()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.0"/>
+  <testcase name="everyPhraseIsTranslated()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.001"/>
+  <testcase name="settingsChooseWhatHeDoes()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.004"/>
+  <testcase name="tunesLastFourToTenSecondsAndExist()" classname="fr.medievalships.core.caravan.CaravanChatterTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

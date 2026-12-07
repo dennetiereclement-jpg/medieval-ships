@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.GangplankSpecsTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:43.073Z" hostname="runnervm5g69j" time="0.202">
+  <properties/>
+  <testcase name="plankClearsTheVesselAtEveryAngle()" classname="fr.medievalships.core.GangplankSpecsTest" time="0.06"/>
+  <testcase name="everyListedVesselHasASpecAndTheExcludedNone()" classname="fr.medievalships.core.GangplankSpecsTest" time="0.003"/>
+  <testcase name="valuesAreSane()" classname="fr.medievalships.core.GangplankSpecsTest" time="0.006"/>
+  <testcase name="hingeIsOnTheHullSideAtTheTopOfItsRail()" classname="fr.medievalships.core.GangplankSpecsTest" time="0.002"/>
+  <testcase name="modelsMatchTheSpecs()" classname="fr.medievalships.core.GangplankSpecsTest" time="0.086"/>
+  <testcase name="stairsClimbFromTheDeckToTheHingeThroughFreeSpace()" classname="fr.medievalships.core.GangplankSpecsTest" time="0.042"/>
+  <testcase name="leverStandsOnTheDeckWithinReach()" classname="fr.medievalships.core.GangplankSpecsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

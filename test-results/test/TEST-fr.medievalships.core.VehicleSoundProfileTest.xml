@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.VehicleSoundProfileTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:21.380Z" hostname="runnervm5g69j" time="0.004">
+  <properties/>
+  <testcase name="cyclesAndDepthAreCut()" classname="fr.medievalships.core.VehicleSoundProfileTest" time="0.001"/>
+  <testcase name="absentOrBrokenProfilesNeverThrow()" classname="fr.medievalships.core.VehicleSoundProfileTest" time="0.0"/>
+  <testcase name="whenConditions()" classname="fr.medievalships.core.VehicleSoundProfileTest" time="0.001"/>
+  <testcase name="includesAreRecursiveAndLaterLayersReplaceEarlierOnes()" classname="fr.medievalships.core.VehicleSoundProfileTest" time="0.0"/>
+  <testcase name="curvesInterpolateLinearlyAndClampAtTheEnds()" classname="fr.medievalships.core.VehicleSoundProfileTest" time="0.001"/>
+  <testcase name="readsTheBriefExample()" classname="fr.medievalships.core.VehicleSoundProfileTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.SiegeTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:20.489Z" hostname="runnervm5g69j" time="0.018">
+  <properties/>
+  <testcase name="carryTransitionsNeverDuplicate()" classname="fr.medievalships.core.SiegeTest" time="0.002"/>
+  <testcase name="hostilityFilter()" classname="fr.medievalships.core.SiegeTest" time="0.0"/>
+  <testcase name="engineDefaultsAndDescriptor()" classname="fr.medievalships.core.SiegeTest" time="0.001"/>
+  <testcase name="yawTowardsTheLookWithinItsRange()" classname="fr.medievalships.core.SiegeTest" time="0.0"/>
+  <testcase name="stocks()" classname="fr.medievalships.core.SiegeTest" time="0.002"/>
+  <testcase name="reloadSequenceAndTimes()" classname="fr.medievalships.core.SiegeTest" time="0.001"/>
+  <testcase name="boneOriginsOfAModel()" classname="fr.medievalships.core.SiegeTest" time="0.0"/>
+  <testcase name="stateMachine()" classname="fr.medievalships.core.SiegeTest" time="0.002"/>
+  <testcase name="eventsLinkResetAndStates()" classname="fr.medievalships.core.SiegeTest" time="0.004"/>
+  <testcase name="settings()" classname="fr.medievalships.core.SiegeTest" time="0.001"/>
+  <testcase name="theRealEnginesAndStocksAreKnown()" classname="fr.medievalships.core.SiegeTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

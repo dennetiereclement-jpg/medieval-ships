@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.MerchantModelsM8Test" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:45.330Z" hostname="runnervm5g69j" time="0.006">
+  <properties/>
+  <testcase name="jsonExtentPostsCounterOvenMerchantPlaceFrontAndDecor()" classname="fr.medievalships.core.MerchantModelsM8Test" time="0.0"/>
+  <testcase name="modelLoadsStaticLightGabledWithTheBakersGoods()" classname="fr.medievalships.core.MerchantModelsM8Test" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

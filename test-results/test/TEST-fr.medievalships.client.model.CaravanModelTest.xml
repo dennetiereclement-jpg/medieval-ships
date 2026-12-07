@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.client.model.CaravanModelTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:29.058Z" hostname="runnervm5g69j" time="0.309">
+  <properties/>
+  <testcase name="aHorseModelledSidewaysIsTurnedToFaceForward()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.005"/>
+  <testcase name="theModsHorseKeepsItsHoovesOnTheGround()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.149"/>
+  <testcase name="boneDeltaIsTheMoveOfTheBoneItself()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.032"/>
+  <testcase name="theRigMovesTheBones()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.006"/>
+  <testcase name="armoursFitABedrockHorseLikeItsOwnCubes()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.006"/>
+  <testcase name="theProvisionalHorseFacesForwardAndWalks()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.012"/>
+  <testcase name="theProvisionalWagonHasTheContractBones()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.002"/>
+  <testcase name="aCycleMadeTheOtherWayRoundIsPlayedBackwards()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.006"/>
+  <testcase name="theModsHorseWalksWithTheGaitSpeedsOfItsFile()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.043"/>
+  <testcase name="shaftsUnderTheFrontAxleDoNotTurnTwice()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.001"/>
+  <testcase name="theRoyalArmourSitsOnTheModsHorseAsTheContractSays()" classname="fr.medievalships.client.model.CaravanModelTest" time="0.041"/>
+  <system-out><![CDATA[[cheval de secours] 0.045 bloc/tick (Walk) : glissement net 0.3 % de la course
+[cheval de secours] 0.110 bloc/tick (Trot) : glissement net -3.7 % de la course
+[cheval de secours] 0.200 bloc/tick (Canter) : glissement net -1.7 % de la course
+[cheval de secours] 0.260 bloc/tick (Gallop) : glissement net -3.1 % de la course
+[cheval de secours] -0.030 bloc/tick (WalkingBackwards) : glissement net -2.7 % de la course
+[cheval de secours] Walk : 1.20 s, vitesse naturelle 0.0503 bloc/tick
+[cheval de secours] Trot : 0.66 s, vitesse naturelle 0.0841 bloc/tick
+[cheval de secours] Canter : 0.60 s, vitesse naturelle 0.1385 bloc/tick
+[cheval de secours] Gallop : 0.46 s, vitesse naturelle 0.2297 bloc/tick
+[cheval de secours] WalkingBackwards : 1.40 s, vitesse naturelle -0.0332 bloc/tick
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

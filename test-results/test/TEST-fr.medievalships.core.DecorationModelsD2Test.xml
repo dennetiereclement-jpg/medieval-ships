@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.DecorationModelsD2Test" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:39.012Z" hostname="runnervm5g69j" time="0.01">
+  <properties/>
+  <testcase name="herbRackPostsOnFootingsBeamFourBundlesFreePassage()" classname="fr.medievalships.core.DecorationModelsD2Test" time="0.003"/>
+  <testcase name="lanternPostArmBraceAndLitLanternOnItsChain()" classname="fr.medievalships.core.DecorationModelsD2Test" time="0.002"/>
+  <testcase name="shadeSailsFourPostsTwoSailsAboveHeadsOpenShelter()" classname="fr.medievalships.core.DecorationModelsD2Test" time="0.002"/>
+  <testcase name="crownBannerHangsFromAGoldRodBesideThePost()" classname="fr.medievalships.core.DecorationModelsD2Test" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.GangplankTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:42:43.276Z" hostname="runnervm5g69j" time="0.103">
+  <properties/>
+  <testcase name="stairsClimbFromTheDeckToTheHinge()" classname="fr.medievalships.core.GangplankTest" time="0.002"/>
+  <testcase name="neverIntoTheVoidNorOutOfRange()" classname="fr.medievalships.core.GangplankTest" time="0.0"/>
+  <testcase name="landingFindsTheQuayAndRestsTheTipOnIt()" classname="fr.medievalships.core.GangplankTest" time="0.002"/>
+  <testcase name="referenceVesselsFitTheirHull()" classname="fr.medievalships.core.GangplankTest" time="0.002"/>
+  <testcase name="clearanceRefusesABlockInTheSwingOrOnTheWalkway()" classname="fr.medievalships.core.GangplankTest" time="0.0"/>
+  <testcase name="animationGoesFromStowedToTargetAndBack()" classname="fr.medievalships.core.GangplankTest" time="0.001"/>
+  <testcase name="frameMapsThePlankOutboardAndDown()" classname="fr.medievalships.core.GangplankTest" time="0.0"/>
+  <testcase name="stepsFollowTheSlopeAndAreWalkableBothWays()" classname="fr.medievalships.core.GangplankTest" time="0.001"/>
+  <testcase name="rendererTransformMatchesTheFormula()" classname="fr.medievalships.core.GangplankTest" time="0.0"/>
+  <testcase name="leverPickAndBoxes()" classname="fr.medievalships.core.GangplankTest" time="0.0"/>
+  <testcase name="everySpecFileLoadsWithItsModels()" classname="fr.medievalships.core.GangplankTest" time="0.093"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

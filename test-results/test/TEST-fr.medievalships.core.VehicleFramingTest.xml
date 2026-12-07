@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="fr.medievalships.core.VehicleFramingTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-07T22:43:21.141Z" hostname="runnervm5g69j" time="0.003">
+  <properties/>
+  <testcase name="matchesTheUserTable()" classname="fr.medievalships.core.VehicleFramingTest" time="0.001"/>
+  <testcase name="caravanFramingIsDocumented()" classname="fr.medievalships.core.VehicleFramingTest" time="0.001"/>
+  <testcase name="fieldOfViewAndWindowShapeMoveTheCamera()" classname="fr.medievalships.core.VehicleFramingTest" time="0.0"/>
+  <testcase name="growsWithTheVehicleAndTheMarginHolds()" classname="fr.medievalships.core.VehicleFramingTest" time="0.001"/>
+  <testcase name="scalesAndZoomBounds()" classname="fr.medievalships.core.VehicleFramingTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
