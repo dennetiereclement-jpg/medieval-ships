@@ -719,9 +719,8 @@ def build():
 
 def main():
     m, S, B, X = build()
-    # deck_top : haut 1.43 de la boite du chargement (mat a fanion compris) : vue de pilotage inchangee
     cl.finish(m, lambda mod: cb.descriptor(S, B, mod, "caravane_dragon", "chasseur_dragons", X["particles"],
-                                           anchors_extra=X["anchors"], deck_top=4.89), pivots=B["pivots"])
+                                           anchors_extra=X["anchors"]), pivots=B["pivots"])
 
 
 if __name__ == "__main__":

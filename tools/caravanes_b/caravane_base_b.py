@@ -1491,11 +1491,145 @@ HORSE_NOSE = 1.95       # de l'origine du cheval au bout du nez
 # (CaravanCamera), la longueur la place demandee a l'invocation ; la 1.44 les garde (vue de pilotage inchangee)
 FRAME_DIMS = (8.969, 4.859)
 
+# 1.44 : la caisse est solide (on marche sur le toit) : les boites de collision collent a la geometrie visible, ni plus
+# hautes ni plus larges qu'elle (a 5 cm pres). Le toit est un arc : on l'approche par des tranches de ROOF_STEP ; les
+# objets du toit (bagages et leurs pieces rapportees, chaudiere, cristaux, trophees) par une carte des hauteurs au pas
+# ROOF_CELL, regroupee en rectangles de meme hauteur (a ROOF_STEP pres) ; un rectangle de moins de ROOF_MIN_SIDE de
+# cote (corne, crete, tige) n'a pas de boite.
+ROOF_STEP = 0.06
+ROOF_CELL = 0.1
+ROOF_MIN_SIDE = 0.2
+SOFT_ATTACHMENTS = ("cobweb", "candle", "vines", "lantern", "chain", "lightning_rod", "rope", "torch")
+
+
+def _obb_corners(o):
+    c, A, h = o[2], o[3], o[4]
+    return np.array([c + A @ (h * np.array([sx, sy, sz])) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)])
+
+
+def arc_x(S, y):
+    """Demi-largeur de la face exterieure du toit a la hauteur y."""
+    d = y - S["yc"]
+    return math.sqrt(max(0.0, S["Rr"] ** 2 - d * d))
+
+
+def roof_object_boxes(S, model, atts):
+    """Boites des objets poses sur le toit ou qui le depassent de plus de 15 cm : carte des hauteurs (haut exact des
+    elements et des pieces rapportees solides sur la verticale de chaque case) au pas ROOF_CELL ; puis, du plus haut
+    au plus bas, le plus grand rectangle de cases dont le haut est a ROOF_STEP pres du sien : une boite au sommet du
+    rectangle, jamais plus haute que ce qu'elle couvre (a ROOF_STEP pres), au plus une demi-case plus large."""
+    XR, cell = S["XR"], ROOF_CELL
+    zr0, zr1 = S["ZRB"] - 0.3, S["ZRF"] + 0.4
+    found = [o for o in cl.elem_obbs(model) if "apercu_pieces" not in o[1] and not o[1][0].startswith("lanterne")]
+    for o, a in zip(cl.att_obbs(atts), [a for a in atts if a.get("item") or a.get("fallback")]):
+        it = (a.get("item") or a.get("fallback") or "").split(":")[-1]
+        if not (a.get("hang") or any(k in it for k in SOFT_ATTACHMENTS)):
+            found.append(o)
+    xs = np.arange(-XR - 0.1 + cell / 2, XR + 0.1, cell)
+    zs = np.arange(zr0 + cell / 2, zr1, cell)
+    top = np.full((len(xs), len(zs)), -np.inf)
+    bot = np.full((len(xs), len(zs)), np.inf)
+    for o in found:
+        P = _obb_corners(o)
+        lo, hi = P.min(0), P.max(0)
+        near = 0.0 if lo[0] < 0.0 < hi[0] else min(abs(lo[0]), abs(hi[0]))
+        if near > XR or hi[0] > XR + 0.05 or lo[0] < -XR - 0.05 or hi[2] < zr0 or lo[2] > zr1:
+            continue
+        if hi[1] <= roof_y(S, near) + 0.15 or lo[1] <= S["YE"] - 0.1:
+            continue
+        mi = np.nonzero((xs >= lo[0]) & (xs <= hi[0]))[0]
+        mj = np.nonzero((zs >= lo[2]) & (zs <= hi[2]))[0]
+        if not len(mi) or not len(mj):
+            continue
+        # haut et bas exacts de la boite orientee sur la verticale de chaque case
+        gx, gz = np.meshgrid(xs[mi], zs[mj], indexing="ij")
+        c, A, h = o[2], o[3], o[4]
+        d = np.stack([gx - c[0], -c[1] + 0.0 * gx, gz - c[2]], -1)
+        u = d @ A
+        v = A[1, :]
+        t0 = np.full(gx.shape, -np.inf)
+        t1 = np.full(gx.shape, np.inf)
+        for k in range(3):
+            if abs(v[k]) < 1e-9:
+                out_k = np.abs(u[..., k]) > h[k]
+                t0[out_k], t1[out_k] = np.inf, -np.inf
+                continue
+            a_, b_ = (-h[k] - u[..., k]) / v[k], (h[k] - u[..., k]) / v[k]
+            t0 = np.maximum(t0, np.minimum(a_, b_))
+            t1 = np.minimum(t1, np.maximum(a_, b_))
+        hit = t0 <= t1
+        sub = np.ix_(mi, mj)
+        top[sub] = np.where(hit, np.maximum(top[sub], t1), top[sub])
+        bot[sub] = np.where(hit, np.minimum(bot[sub], t0), bot[sub])
+    covered = np.isfinite(top)
+    done = ~covered
+    out = []
+    while not done.all():
+        i, j = np.unravel_index(np.argmax(np.where(done, -np.inf, top)), top.shape)
+        T = top[i, j]
+        ok = covered & (top >= T - ROOF_STEP)
+        i0 = i1 = i
+        j0 = j1 = j
+        grown = True
+        while grown:
+            grown = False
+            if i0 > 0 and ok[i0 - 1, j0:j1 + 1].all():
+                i0 -= 1
+                grown = True
+            if i1 < len(xs) - 1 and ok[i1 + 1, j0:j1 + 1].all():
+                i1 += 1
+                grown = True
+            if j0 > 0 and ok[i0:i1 + 1, j0 - 1].all():
+                j0 -= 1
+                grown = True
+            if j1 < len(zs) - 1 and ok[i0:i1 + 1, j1 + 1].all():
+                j1 += 1
+                grown = True
+        rect = (slice(i0, i1 + 1), slice(j0, j1 + 1))
+        done[rect] |= top[rect] <= T + 1e-9
+        if min(i1 - i0 + 1, j1 - j0 + 1) * cell < ROOF_MIN_SIDE - 1e-9:
+            continue
+        out.append([xs[i0] - cell / 2, float(bot[rect].min()), zs[j0] - cell / 2, xs[i1] + cell / 2, float(T),
+                    zs[j1] + cell / 2])
+    # une boite couverte (en plan) par une plus haute est inutile
+    keep = []
+    for k, b in enumerate(out):
+        if not any(c is not b and c[4] >= b[4] - 1e-9 and c[0] <= b[0] + 1e-9 and c[2] <= b[2] + 1e-9
+                   and c[3] >= b[3] - 1e-9 and c[5] >= b[5] - 1e-9 and (c[4] > b[4] + 1e-9 or out.index(c) < k)
+                   for c in out):
+            keep.append(b)
+    return keep
+
+
+def collision_boxes(S, model, atts):
+    """1.44 : boites de collision collees a la geometrie (voir ROOF_STEP) : dessous de caisse et perron (jusqu'au
+    bas de caisse boulonne), roues (jusqu'a la jante, moyeux exclus), parois (panneaux et moulures, jusque sous
+    l'avant-toit ; le perron reste ouvert sous l'auvent), bord de l'avant-toit, tranches du toit, objets du toit."""
+    XR, YR, YC, YF = S["XR"], S["YR"], S["YC"], S["YF"]
+    xb = S["XW"] + 0.04                                          # cadres et moulures des panneaux : 4 a 6 cm
+    xu = S["XW"] + 0.18                                          # bas de caisse boulonne
+    xt = max(S["TR"], S["TF"]) + S["wheel_w"] / 2 + 0.045        # jante des roues
+    boxes = [
+        [-xu, 0.0, S["ZB"] - 0.26, xu, YF, S["ZP"]],
+        # roues : la boite inscrite dans le haut de la roue (coin sur le bandage), jamais plus grande qu'elle
+        [-xt, 0.0, S["ZRA"] - 0.8 * S["RR"], xt, min(YF, S["hubR"] + 0.6 * S["RR"]), S["ZRA"] + 0.8 * S["RR"]],
+        [-xt, 0.0, S["ZFA"] - 0.8 * S["RF"], xt, min(YF, S["hubF"] + 0.6 * S["RF"]), S["ZFA"] + 0.8 * S["RF"]],
+        [-xb, YF, S["ZB"] - 0.05, xb, YR - 0.07, S["ZF"] + 0.05],
+        [-XR, YR - 0.07, S["ZRB"], XR, YR, S["ZRF"]],
+    ]
+    y = YR
+    while y < YC - 0.015:
+        y1 = min(y + ROOF_STEP, YC - 0.01)
+        x1 = arc_x(S, y1)
+        boxes.append([-x1, y, S["ZRB"], x1, y1, S["ZRF"]])
+        y = y1
+    boxes += roof_object_boxes(S, model, atts)
+    return [[round(float(v), 3) for v in b] for b in boxes]
+
 
 def descriptor(S, B, model, sound_profile, theme, particles, anchors_extra=None, boxes=None, attachments=None,
-               frame_dims=FRAME_DIMS, deck_top=None):
-    """Descripteur caravanes/caravane_<id>.json. deck_top : haut minimal de la boite du chargement (1.44 : celui de la
-    1.43 pour une caravane qui a perdu son mat a fanion, la camera de pilotage cadrant les boites)."""
+               frame_dims=FRAME_DIMS):
+    """Descripteur caravanes/caravane_<id>.json. Boites de collision : collision_boxes (1.44)."""
     lo, hi = cl.model_bounds(model)
     hitch = B["hitch"]
     horse_z = hitch[2] + S["SHAFT"] - 0.7
@@ -1512,9 +1646,7 @@ def descriptor(S, B, model, sound_profile, theme, particles, anchors_extra=None,
         seats.append({"pos": list(pos), "yaw": yaw})
     XW = S["XW"]
     if boxes is None:
-        boxes = [[-S["TR"] - 0.15, 0.0, S["ZB"] - 0.25, S["TR"] + 0.15, S["YF"], S["ZP"]],
-                 [-S["XR"], S["YF"], S["ZB"] - 0.05, S["XR"], S["YC"], S["ZRF"]],
-                 [-0.8, S["YC"], S["DECK"][0], 0.8, max(round(float(hi[1]), 2), deck_top or 0.0), S["DECK"][1]]]
+        boxes = collision_boxes(S, model, list(B.get("atts", [])) if attachments is None else attachments)
     lights = [list(p) for p in B["lights"]]
     anchors = {
         "wheels_front": [0.0, S["hubF"], S["ZFA"]],

@@ -681,11 +681,32 @@ aucun drapeau, bannière, étendard ni fanion. Rien n'a laissé de trou ni d'obj
   os `banniere_*` d'un modèle qui en aurait ; leur absence ne change rien d'autre.
 - **Tonneau d'eau** (`side_barrel`) : couché entre les roues sous le flanc droit, engagé sous le bas de caisse et dans
   le caisson, deux étriers de fer, robinet de laiton vers l'arrière.
-- **Cadrage inchangé** : les cotes `dimensions` (8,969 × 4,859) et `camera_focus` du descripteur restent celles de la
-  1.43, escaliers compris (`cb.FRAME_DIMS`) : la largeur cadre la caméra de pilotage (`CaravanCamera`), la longueur la
-  place demandée à l'invocation. Les boîtes de collision (`boxes`) ne changent pas : le haut de la boîte du pont garde
-  sa cote 1.43, mât compris, chez la corsaire (4,82) et le chasseur (4,89) (`deck_top` de `cb.descriptor`), sans quoi
-  la distance de la caméra raccourcirait. Vue par défaut (élévation, distance) identique à la 1.43 pour les cinq.
+- **Cadrage** : les cotes `dimensions` (8,969 × 4,859) et `camera_focus` du descripteur restent celles de la 1.43,
+  escaliers compris (`cb.FRAME_DIMS`) : la largeur cadre la caméra de pilotage (`CaravanCamera`), la longueur la place
+  demandée à l'invocation. Même élévation (31°) ; la distance suit les nouvelles boîtes et raccourcit un peu.
+- **Boîtes de collision collées à la géométrie** (`cb.collision_boxes`) : la caisse est solide en 1.44 (on marche sur
+  le toit avec les `boxes`), donc aucune boîte n'est plus haute ni plus large que ce qu'on voit, à 5 cm près (il n'y a
+  plus de boîte du pont au sommet du chargement, ni de boîte de caisse aussi large que l'avant-toit jusqu'au faîtage) :
+  - dessous de caisse et perron jusqu'au bas de caisse boulonné : ± 1,28, y 0 → 1,42, z −2,66 → 2,35 ;
+  - roues : la boîte inscrite dans le haut de chaque paire (coin sur le bandage), jusqu'à la jante (± 1,61, moyeux
+    exclus) : arrière y 0 → 1,42, z −2,17 → −0,73 ; avant y 0 → 1,09, z 0,76 → 1,84 ;
+  - parois (panneaux et moulures) : ± 1,14, y 1,42 → 3,10, z −2,45 → 1,45 ; le perron reste ouvert sous l'auvent ;
+  - bord de l'avant-toit : ± 1,36, y 3,10 → 3,17 ; puis l'arc du toit en tranches de 6 cm (`ROOF_STEP`), chacune aussi
+    large que l'arc à son sommet (± 1,27 à 3,23 … ± 0,22 à 3,59), de z −2,75 (arrière de l'avant-toit) à 2,12 (bout
+    de l'auvent) : on n'enfonce jamais de plus de 6 cm dans la toile ;
+  - objets du toit (bagages et leurs pièces rapportées solides, chaudière et cheminée, cristaux, crâne de dragon) :
+    carte des hauteurs au pas de 10 cm (haut exact de chaque élément, même tourné, sur la verticale de la case),
+    regroupée du plus haut au plus bas en rectangles de même hauteur à 6 cm près, une boîte au sommet de chacun ; pas
+    de boîte de moins de 20 cm de côté (cornes, crêtes, tiges), ni pour les toiles d'araignée, bougies, lanternes,
+    chaînes, paratonnerres et cordes.
+
+  | Caravane | Boîtes (dont objets du toit) | Plus haute 1.43 → 1.44 | Distance de la caméra 1.43 → 1.44 |
+  |---|---|---|---|
+  | industrielle | 47 (35) | 4,95 → 4,95 (cheminée) | 8,37 → 7,95 |
+  | ruines | 31 (19) | 4,41 → 4,41 (cristal) | 7,68 → 7,22 |
+  | corsaire | 34 (22) | 4,82 → 4,22 (tonnelet rapporté à l'avant du toit) | 8,22 → 7,62 |
+  | archimage | 30 (18) | 4,22 → 4,19 (globe) | 7,50 → 7,40 |
+  | chasseur de dragons | 37 (25) | 4,89 → 4,47 (cornes du crâne) | 8,35 → 7,90 |
 - **Rien ne flotte** : `planches_b.py flottants` (aussi écrit sur la planche `interieur`) cherche les groupes d'éléments
   et de pièces rapportées qui ne touchent pas la caravane, à 3,5 cm près (le résolveur tient les plans découpés à
   1/32 de bloc des faces voisines). Une pièce suspendue tient par sa chaîne, une lanterne posée par son socle, une
