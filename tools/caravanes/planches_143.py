@@ -331,8 +331,6 @@ def sheet(tid, path=None, title=None):
     q0, ext = scene(model, desc, tex, 0.0)
     q1, _ = scene(model, desc, tex, 1.0)
     pts = np.vstack([np.asarray(c) for c, *_ in q0])
-    lo, hi = pts.min(0), pts.max(0)
-    c = (lo + hi) / 2
     bg = (34, 38, 48)
     seats = [s["pos"] for s in desc["seats"][1:]]
     s1 = np.array(seats[0])                         # +x, arriere

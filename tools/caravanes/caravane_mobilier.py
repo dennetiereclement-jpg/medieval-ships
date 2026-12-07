@@ -88,7 +88,8 @@ def bibliotheque(m, cs, name, s, levels=(1.14, 1.56, 1.98), h=2.45, books=(0.24,
     m.box(cs, name + "_dessus", xa, h, z0, xb, h + 0.04, z1, {"all": "beam_h", "+y": wood})
     for k, y in enumerate(levels):
         xa, xb = X(s, 0.60, 0.84)
-        m.box(cs, "%s_tablette%d" % (name, k), xa, y - 0.045, z0 + 0.04, xb, y, z1 - 0.04, {"all": wood, aisle(s): "beam_h"})
+        m.box(cs, "%s_tablette%d" % (name, k), xa, y - 0.045, z0 + 0.04, xb, y, z1 - 0.04,
+              {"all": wood, aisle(s): "beam_h"})
         if k < len(books) and books[k]:
             xa, xb = X(s, 0.63, 0.835)
             m.box(cs, "%s_livres%d" % (name, k), xa, y - 0.01, z0 + 0.06, xb, y + books[k], z1 - 0.06,
@@ -273,12 +274,14 @@ def guerrier(m, cs, opts):
         m.rbox(cs, "faisceau_fer_%d" % k, (xx, yt + 0.04, zc + dz), (0.035, 0.14, 0.05), "steel", cl._ry(45))
     m.box(cs, "faisceau_collier", 0.64, 1.86, zc - 0.095, 0.82, 1.90, zc + 0.095, "iron")
     # table : carte et dague
-    m.box(cs, "carte_table", -0.12, TABLE_Y - 0.01, -1.12, 0.12, TABLE_Y + 0.022, -0.72, {"all": "planks", "+y": "carte"})
+    m.box(cs, "carte_table", -0.12, TABLE_Y - 0.01, -1.12, 0.12, TABLE_Y + 0.022, -0.72,
+          {"all": "planks", "+y": "carte"})
     m.box(cs, "dague_lame", -0.06, TABLE_Y - 0.005, -0.60, 0.06, TABLE_Y + 0.027, -0.565, "steel")
     m.box(cs, "dague_garde", 0.06, TABLE_Y - 0.005, -0.625, 0.08, TABLE_Y + 0.05, -0.54, "iron")
     # etagere : rouleaux, pierre a aiguiser, gobelet d'etain
     for k, xa in enumerate((-0.70, 0.40)):
-        cl.roll(m, cs, "rouleau_etagere_%d" % k, (xa, SHELF_Y + 0.035, -1.86), (xa + 0.26, SHELF_Y + 0.035, -1.86), 0.045,
+        cl.roll(m, cs, "rouleau_etagere_%d" % k, (xa, SHELF_Y + 0.035, -1.86), (xa + 0.26, SHELF_Y + 0.035, -1.86),
+                0.045,
                 straps=())
     m.box(cs, "pierre_aiguiser", -0.12, SHELF_Y - 0.01, -1.90, 0.08, SHELF_Y + 0.05, -1.83, "iron")
     gobelet(m, cs, "gobelet_etain", 0.20, -1.86, metal="iron")
@@ -305,7 +308,8 @@ def druide(m, cs, opts):
         bocal(m, cs, "bocal_%d" % k, 0.72, z, top, h=h)
     # bahut sous la fenetre -x : marmite (repli chaudron) et fougere en pot
     top = commode(m, cs, "bahut", -1, top=1.34, front="planks", knob="iron", n=1)
-    cl.attach(m, "caisse", "farmersdelight:cooking_pot", (-0.70, top - 0.005, 0.40), 0.34, fallback="minecraft:cauldron")
+    cl.attach(m, "caisse", "farmersdelight:cooking_pot", (-0.70, top - 0.005, 0.40), 0.34,
+              fallback="minecraft:cauldron")
     pot_fleuri(m, "minecraft:potted_fern", (-0.71, top, 0.74), 0.40)
     # coin avant +x : etagere a plantes ; coin avant -x : azalee en pot sur un tabouret
     bibliotheque(m, cs, "etagere_plantes", 1, levels=(1.25, 1.65, 2.05), h=2.40, books=())
@@ -415,7 +419,8 @@ def ingenieur(m, cs, opts):
     D.engrenage(m, cs, "engrenage_x_2", (-0.70, 2.36, -0.85), "x", 0.13, 0.12, teeth=6, phase=7.5)
     m.plane_zy(cs, "plan_epingle", -1.04, 2.15, -0.66, 2.55, 0.79, "plan")
     # table : plans
-    m.box(cs, "plans_table", -0.12, TABLE_Y - 0.01, -1.15, 0.12, TABLE_Y + 0.022, -0.70, {"all": "planks", "+y": "plan"})
+    m.box(cs, "plans_table", -0.12, TABLE_Y - 0.01, -1.15, 0.12, TABLE_Y + 0.022, -0.70,
+          {"all": "planks", "+y": "plan"})
     # etagere du fond : engrenages couches, burette, bocal de boulons
     for k, x in enumerate((-0.62, -0.38)):
         engrenage_plat(m, cs, "engrenage_etagere_%d" % k, x, SHELF_Y - 0.01, -1.86)

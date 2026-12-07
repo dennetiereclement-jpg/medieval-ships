@@ -393,7 +393,7 @@ Caravanes `royale`, `guerrier`, `druide`, `arcanique`, `ingenieur` (générateur
 fichiers produits à la main).
 
 **Porte arrière animée.** Groupe `porte`, enfant de `caisse`, pivot sur l'axe des gonds (`[-6.0, 34.1, 43.2]` en pixels du
-`.bbmodel`, soit x = 0,30 côté +X/gauche, juste derrière la paroi), **fermée au repos**. Le groupe contient le battant (planches
+`.bbmodel` : bord gauche de l'embrasure, juste derrière la paroi), **fermée au repos**. Le groupe contient le battant (planches
 peintes dehors, emboîture à trois traverses dedans), les pentures et leurs nœuds, la poignée, le médaillon et la tirette ;
 les chambranles, le linteau, le seuil, les marches et les gonds fixes (mamelons et pattes scellés) restent dans `caisse`.
 Le descripteur porte :
