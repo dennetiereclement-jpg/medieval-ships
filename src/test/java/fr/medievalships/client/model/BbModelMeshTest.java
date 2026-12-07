@@ -237,8 +237,10 @@ class BbModelMeshTest {
 		String faces = "{\"north\": {\"uv\": [0,0,1,1], \"texture\": 0}, \"south\": {\"uv\": [0,0,1,1], \"texture\": 0},"
 				+ " \"east\": {\"uv\": [0,0,1,1], \"texture\": 0}, \"west\": {\"uv\": [0,0,1,1], \"texture\": 0},"
 				+ " \"up\": {\"uv\": [0,0,1,1], \"texture\": 0}, \"down\": {\"uv\": [0,0,1,1], \"texture\": 0}}";
-		String topOnly = "{\"up\": {\"uv\": [0,0,1,1], \"texture\": 0}, \"north\": {\"uv\": [0,0,1,1], \"texture\": 0},"
-				+ " \"south\": {\"uv\": [0,0,1,1], \"texture\": null}}";
+		// 1.45.0: a face without texture is a hole (its opposite is two-sided); an absent face was removed as hidden (its
+		// opposite stays one-sided, BbModelHiddenFaceTest)
+		String topOnly = "{\"up\": {\"uv\": [0,0,1,1], \"texture\": 0}, \"down\": {\"uv\": [0,0,1,1], \"texture\": null},"
+				+ " \"north\": {\"uv\": [0,0,1,1], \"texture\": 0}, \"south\": {\"uv\": [0,0,1,1], \"texture\": null}}";
 		String json = "{\"resolution\": {\"width\": 16, \"height\": 16}, \"elements\": ["
 				+ "{\"uuid\": \"a\", \"name\": \"box\", \"from\": [0, 0, 0], \"to\": [16, 16, 16], \"origin\": [0, 0, 0], \"faces\": " + faces + "},"
 				+ "{\"uuid\": \"b\", \"name\": \"deck\", \"from\": [0, 20, 0], \"to\": [16, 20.2, 16], \"origin\": [0, 0, 0], \"faces\": " + topOnly + "}],"
@@ -255,7 +257,7 @@ class BbModelMeshTest {
 			}
 		}
 		assertEquals(6, oneSided, "the closed cube's faces hide each other");
-		assertEquals(2, twoSided, "the deck's top and its north face (south is missing) are two-sided");
+		assertEquals(2, twoSided, "the deck's top and its north face (down and south without texture) are two-sided");
 		Expanding mesh = new Expanding();
 		m.render(m.newPose(), mesh);
 		assertEquals(8, mesh.quads.size());
