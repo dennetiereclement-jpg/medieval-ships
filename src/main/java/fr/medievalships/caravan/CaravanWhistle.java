@@ -84,7 +84,8 @@ public final class CaravanWhistle {
 		boolean sameWorld = summoned && c.getEntityWorld() == player.getEntityWorld();
 		double d = sameWorld ? c.callDistance(player) : Double.NaN;
 		boolean aboard = summoned && (c.driver() != null || player.getVehicle() == c);
-		CaravanCall.Outcome o = CaravanCall.outcome(cs.whistle, summoned, sameWorld, aboard, d, cs.whistleRange);
+		double range = cs.whistleRange + (summoned ? c.bondWhistleBonus() : 0); // 1.46.0: heard farther with the bond (2 hearts)
+		CaravanCall.Outcome o = CaravanCall.outcome(cs.whistle, summoned, sameWorld, aboard, d, range);
 		if (o == CaravanCall.Outcome.COMING) {
 			c.startCall(player);
 			calls++;

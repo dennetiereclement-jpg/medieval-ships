@@ -134,6 +134,31 @@ public final class CaravanSettings {
 	public boolean interiorCulling = true;
 	public static final double DEFAULT_LOD_DISTANCE = 28.0;
 
+	// ---- 1.46.0: the companion horse (team A, {@link HorseBond}, {@link HorseCare}, {@link HorseFear})
+	/** 1.46.0: the bond's points per block driven together (the owner on the driver's bench), 0-1. */
+	public double bondPerBlock = HorseBond.DEFAULT_PER_BLOCK;
+	/** 1.46.0: the bond's points per stroke on the neck (the key "Flatter le cheval"), 0-50. */
+	public double bondPerPet = HorseBond.DEFAULT_PER_PET;
+	/** 1.46.0: the bond's points per simple meal (an apple, a carrot; a golden one gives more), 0-100. */
+	public double bondPerMeal = HorseBond.DEFAULT_PER_MEAL;
+	/** 1.46.0: the points each of the five hearts needs (cumulative, increasing). */
+	public double[] bondHearts = HorseBond.DEFAULT_HEARTS.clone();
+	/** 1.46.0: the time between two strokes and between two meals (seconds), 0-600. */
+	public double petCooldownSeconds = HorseCare.DEFAULT_PET_COOLDOWN, mealCooldownSeconds = HorseCare.DEFAULT_MEAL_COOLDOWN;
+	/** 1.46.0: the bond's bonuses: the whistle's extra range from 2 hearts (blocks, 0-64), the extra spurs from 3 (0-4). */
+	public double bondWhistleBonus = HorseBond.DEFAULT_WHISTLE_BONUS;
+	public int bondSpurBonus = HorseBond.DEFAULT_SPUR_BONUS;
+	/** 1.46.0: the share of a spur's recharge time saved from 4 hearts (0.2 = 20 %), 0-0.8. */
+	public double bondRechargeCut = HorseBond.DEFAULT_RECHARGE_CUT;
+	/** 1.46.0: from 5 hearts, the horse greets its owner coming near (a neigh, its head turned to him). */
+	public boolean bondGreeting = true;
+	/** 1.46.0: the horse is scared by monsters at night and shies at explosions nearby ({@link HorseFear}). */
+	public boolean horseFear = true;
+	/** 1.46.0: how near a monster or an explosion scares it (blocks), 2-32. */
+	public double fearRange = HorseFear.DEFAULT_RANGE;
+	/** Client (1.46.0): the bond's hearts next to the spurs in the driver's HUD. */
+	public boolean bondHud = true;
+
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
 		maxSpeed = clamp(maxSpeed, 0.05, 0.6, DEFAULT_MAX_SPEED);
@@ -161,6 +186,19 @@ public final class CaravanSettings {
 		swayScale = clamp(swayScale, 0, 3, DEFAULT_SWAY); // 1.44.0
 		cameraRecenterSeconds = clamp(cameraRecenterSeconds, 0, 60, DEFAULT_RECENTER);
 		lodDistance = clamp(lodDistance, 0, 256, DEFAULT_LOD_DISTANCE); // 1.45.0
+		// 1.46.0: the companion horse
+		bondPerBlock = clamp(bondPerBlock, 0, 1, HorseBond.DEFAULT_PER_BLOCK);
+		bondPerPet = clamp(bondPerPet, 0, 50, HorseBond.DEFAULT_PER_PET);
+		bondPerMeal = clamp(bondPerMeal, 0, 100, HorseBond.DEFAULT_PER_MEAL);
+		if (!HorseBond.clean(bondHearts)) {
+			bondHearts = HorseBond.sanitize(bondHearts);
+		}
+		petCooldownSeconds = clamp(petCooldownSeconds, 0, 600, HorseCare.DEFAULT_PET_COOLDOWN);
+		mealCooldownSeconds = clamp(mealCooldownSeconds, 0, 600, HorseCare.DEFAULT_MEAL_COOLDOWN);
+		bondWhistleBonus = clamp(bondWhistleBonus, 0, 64, HorseBond.DEFAULT_WHISTLE_BONUS);
+		bondSpurBonus = Math.max(0, Math.min(CaravanSpurs.MAX_EXTRA, bondSpurBonus));
+		bondRechargeCut = clamp(bondRechargeCut, 0, 0.8, HorseBond.DEFAULT_RECHARGE_CUT);
+		fearRange = clamp(fearRange, 2, 32, HorseFear.DEFAULT_RANGE);
 		return this;
 	}
 

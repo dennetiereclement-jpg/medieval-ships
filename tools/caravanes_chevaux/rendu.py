@@ -32,6 +32,8 @@ ALLURES = ["StandIdle", "Walk", "Trot", "Canter", "Gallop"]
 AUTRES = ["WalkingBackwards", "HeadShake", "TailSwish", "Sniff", "TurnLeftCycle", "TurnRightCycle"]
 # réactions aux changements d'allure ; « nom@a » = animation jouée à l'amplitude a (le moteur joue Rear à 30 %)
 REACTIONS = ["HeadToss", "SpeedUp", "SlowDown", "Rear", "Rear@0.3", "Pawning"]
+# 1.46.0, le cheval compagnon : manger dans la main (le moteur joue EatingHalfHeight à 80 %), être flatté, prendre peur
+COMPAGNON = ["EatingHalfHeight", "EatingHalfHeight@0.8", "Petted", "Spook"]
 HAIR_PREFIX = ("Lock", "Mane", "Forelock", "Bang", "TailHair", "Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "Tail6",
                "Tail7", "Tail8", "Crin")
 HIDDEN_PREFIX = ("Saddle", "Wings")
@@ -286,14 +288,18 @@ INSTANTS_REACTIONS = {
     "Rear": (0.0, 0.45, 0.75, 1.25),
     "Rear@0.3": (0.0, 0.45, 0.75, 1.25),
     "Pawning": (0.0, 0.25, 0.48, 0.7),
+    # 1.46.0
+    "EatingHalfHeight": (0.0, 0.4, 0.8, 1.2),
+    "Petted": (0.0, 0.3, 0.85, 1.4),
+    "Spook": (0.0, 0.15, 0.7, 1.0),
 }
 
 
 def planche_reactions(out, horse, armor=None, name="chevaux_secours_reactions.png",
-                      titre="Cheval de secours : réactions aux changements d'allure"):
+                      titre="Cheval de secours : réactions aux changements d'allure", reactions=REACTIONS):
     """Les réactions (HeadToss, SpeedUp, SlowDown, Rear entier et à 30 %, Pawning), de profil et de 3/4."""
     ims = []
-    for an in REACTIONS:
+    for an in reactions:
         if an.partition("@")[0] not in horse.anims:
             continue
         for k, t in enumerate(INSTANTS_REACTIONS[an]):
@@ -377,7 +383,7 @@ def main():
         for h in horses:
             if a.verif:
                 rc = rest_check(h, armor)
-                res = check(h, armor, ALLURES + AUTRES + REACTIONS)
+                res = check(h, armor, ALLURES + AUTRES + REACTIONS + COMPAGNON)
                 report.append("%s sur cheval %s : %d pièces, repos %s\n%s" % (aid, h.kind, len(armor[0]),
                                                                                "OK" if not rc else rc[:6], summary(res)))
                 print(report[-1], flush=True)
@@ -396,6 +402,10 @@ def main():
         planche_reactions(a.out, load_fallback("bai"))
         planche_reactions(a.out, load_fallback("bai"), load_armor("royale"), "chevaux_secours_reactions_royale.png",
                           "Cheval de secours en armure royale : réactions aux changements d'allure")
+        # 1.46.0 : le cheval compagnon
+        planche_reactions(a.out, load_fallback("bai"), load_armor("royale"), "chevaux_secours_compagnon_royale.png",
+                          "Cheval de secours en armure royale : manger, flatté, peur (1.46.0)",
+                          [x for x in COMPAGNON if "@" not in x])
     if a.references:
         planche_comparaison(a.out, a.references, a.externe)
     if report:

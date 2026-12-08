@@ -17,6 +17,11 @@ package fr.medievalships.core.caravan;
  * </ul>
  *
  * Both modes of the steps use it: {@code paliers} (the fast step) and {@code maintenir} (the speed in the fast step's band).
+ *
+ * <p>1.46.0 (team A, the companion horse, {@link HorseBond}, {@link HorseCare}): a meal brings spurs back at once
+ * ({@link #refill}, {@link #refillAll}); a golden one adds a bonus spur ({@link #addBonus}), spent first, until it is used;
+ * the bond adds spurs ({@link #configure(int, int)}) and shortens their recharge (the caller's {@code rechargeTicks}); a
+ * stroke right after a refusal makes the next spur come back twice as fast ({@link #hasten}).
  */
 public final class CaravanSpurs {
 	public static final int DEFAULT_SPURS = 4, MAX_SPURS = 8;
@@ -47,10 +52,28 @@ public final class CaravanSpurs {
 	private int boostTicks, chargeTicks, gapTicks, refuseTicks;
 	private double charge;
 	private Event last = Event.NONE;
+	/** 1.46.0: the bonus spur of a golden meal (spent first), and the next spur coming back twice as fast (a calming stroke). */
+	private int bonus;
+	private boolean hastened;
+	/** 1.46.0: at most this many bonus spurs at once, and this many spurs added by the bond. */
+	public static final int MAX_BONUS = 1, MAX_EXTRA = 4;
 
 	/** The spurs there are ({@code caravanes.spurs}, 0..{@value #MAX_SPURS}); fewer than before: the spare ones go. */
 	public void configure(int spurs) {
+		configure(spurs, 0);
+	}
+
+	/**
+	 * 1.46.0: the spurs there are, and {@code extra} more given by the bond ({@link HorseBond#spurBonus}, 0..{@value #MAX_EXTRA};
+	 * none when the server has no spurs at all).
+	 */
+	public void configure(int spurs, int extra) {
 		int m = Math.max(0, Math.min(MAX_SPURS, spurs));
+		if (m > 0) {
+			m += Math.max(0, Math.min(MAX_EXTRA, extra));
+		} else {
+			bonus = 0;
+		}
 		if (m != max) {
 			if (m > max) {
 				available += m - max; // a larger set: the new ones come ready
@@ -85,7 +108,12 @@ public final class CaravanSpurs {
 		}
 		if (pressed && galloping && gapTicks == 0) {
 			gapTicks = GAP_TICKS;
-			if (available > 0) {
+			if (bonus > 0) {
+				bonus--; // 1.46.0: the golden meal's spur goes first
+				boostTicks = Math.max(1, burstTicks);
+				refuseTicks = 0;
+				e = Event.SPUR;
+			} else if (available > 0) {
 				available--;
 				boostTicks = Math.max(1, burstTicks);
 				refuseTicks = 0;
@@ -96,18 +124,23 @@ public final class CaravanSpurs {
 			}
 		}
 		// one spur at a time comes back, never during a burst
+		int need = Math.max(1, rechargeTicks);
+		if (hastened) {
+			need = Math.max(1, need / 2); // 1.46.0: calmed by a stroke, the next one comes back twice as fast
+		}
 		if (available < max && boostTicks == 0) {
-			int need = Math.max(1, rechargeTicks);
 			if (++chargeTicks >= need) {
 				chargeTicks = 0;
 				available++;
+				hastened = false;
 			}
-			charge = available < max ? (double) chargeTicks / need : 0;
+			charge = available < max ? Math.min(1, (double) chargeTicks / need) : 0;
 		} else if (available >= max) {
 			chargeTicks = 0;
 			charge = 0;
+			hastened = false;
 		} else {
-			charge = (double) chargeTicks / Math.max(1, rechargeTicks);
+			charge = Math.min(1, (double) chargeTicks / need);
 		}
 		last = e;
 		return e;
@@ -150,9 +183,62 @@ public final class CaravanSpurs {
 		return last;
 	}
 
-	/** Packs the spurs for the clients: ready + 16 x total (0..15 each). */
+	/** Packs the spurs for the clients: ready + 16 x total (0..15 each), and 1.46.0 the bonus spur x 256. */
 	public int packed() {
-		return pack(available, max);
+		return pack(available, max) | (Math.min(15, bonus) & 15) << 8;
+	}
+
+	/** 1.46.0: the bonus spurs in a packed value. */
+	public static int packedBonus(int packed) {
+		return packed >> 8 & 15;
+	}
+
+	// ------------------------------------------------------------------ 1.46.0: meals, the bond, a calming stroke (team A)
+
+	/** Brings back {@code n} spurs at once (a meal), never above those there are. */
+	public void refill(int n) {
+		available = Math.min(max, available + Math.max(0, n));
+		if (available >= max) {
+			chargeTicks = 0;
+			charge = 0;
+			hastened = false;
+		}
+	}
+
+	/** Brings them all back (a hay bale, a golden meal). */
+	public void refillAll() {
+		refill(max);
+	}
+
+	/** One bonus spur more (a golden meal), at most {@value #MAX_BONUS}, spent before the others; none without spurs. */
+	public void addBonus() {
+		if (max > 0) {
+			bonus = Math.min(MAX_BONUS, bonus + 1);
+		}
+	}
+
+	/** Takes {@code n} ready spurs away at once, without a burst (the API, the gametest); returns how many were taken. */
+	public int drain(int n) {
+		int k = Math.max(0, Math.min(n, available));
+		available -= k;
+		return k;
+	}
+
+	/** The bonus spurs now. */
+	public int bonus() {
+		return bonus;
+	}
+
+	/** The next spur comes back twice as fast (a stroke calmed the horse after a refusal); nothing when they are all there. */
+	public void hasten() {
+		if (available < max) {
+			hastened = true;
+		}
+	}
+
+	/** Is the next spur coming back twice as fast? */
+	public boolean hastened() {
+		return hastened;
 	}
 
 	public static int pack(int available, int max) {

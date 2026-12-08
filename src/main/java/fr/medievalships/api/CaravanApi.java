@@ -215,6 +215,36 @@ public final class CaravanApi {
 		return caravan.forceChatter(tune ? CaravanChatter.TUNE : CaravanChatter.TALK, index);
 	}
 
+	// ------------------------------------------------------------------ the companion horse (1.46.0, team A)
+
+	/**
+	 * An owner's bond with his horse, 0 to 5 hearts (online or not; shared by his ten caravans). Its events (a heart gained,
+	 * a meal, a stroke, a fright, a greeting, a name) are {@link fr.medievalships.caravan.CaravanBond}'s.
+	 */
+	public static int horseHearts(MinecraftServer server, UUID owner) {
+		return fr.medievalships.caravan.CaravanBond.hearts(server, owner);
+	}
+
+	/** Adds points to an owner's bond (never down); the hearts gained. */
+	public static int addHorseBond(MinecraftServer server, UUID owner, double points) {
+		return fr.medievalships.caravan.CaravanBond.addPoints(server, owner, points);
+	}
+
+	/** The name an owner gave his horse ("" for none). */
+	public static String horseName(MinecraftServer server, UUID owner) {
+		return fr.medievalships.caravan.CaravanBond.name(server, owner);
+	}
+
+	/** Names an owner's horse ("" clears it); false when unchanged. */
+	public static boolean setHorseName(MinecraftServer server, UUID owner, String name) {
+		return fr.medievalships.caravan.CaravanBond.setName(server, owner, name);
+	}
+
+	/** The driver strokes his horse's neck as the key "Flatter le cheval" does; false when nothing happened. */
+	public static boolean petHorse(ServerPlayerEntity driver) {
+		return fr.medievalships.caravan.CaravanBond.pet(driver);
+	}
+
 	// ------------------------------------------------------------------ events
 
 	@FunctionalInterface
