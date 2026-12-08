@@ -44,8 +44,10 @@ def chimney(m, cs):
     xe, ze = EVENT
     ye = roof_y(xe)
     m.box(cs, "event_embase", xe - 0.1, roof_y(xe + 0.1) - 0.03, ze - 0.1, xe + 0.1, ye + 0.08, ze + 0.1, "iron")
-    D.octo_tube(m, cs, "event_fut", (xe, ye + 0.01, ze), (xe, ye + 0.50, ze), 0.07, mat="copper", ends="soot")
-    m.box(cs, "event_chapeau", xe - 0.095, ye + 0.44, ze - 0.095, xe + 0.095, ye + 0.53, ze + 0.095,
+    D.octo_tube(m, cs, "event_fut", (xe, ye + 0.01, ze), (xe, ye + 0.50, ze), 0.07, mat="copper", ends="soot",
+                lod_full=True)          # (niveau de detail : octogone entier, pas de jour sous le chapeau)
+    cw = 0.105 if cl.LOD else 0.095      # (niveau de detail : chapeau un peu plus large, pas de fissure d'un pixel)
+    m.box(cs, "event_chapeau", xe - cw, ye + 0.44, ze - cw, xe + cw, ye + 0.53, ze + cw,
           {"all": "iron", "+y": "soot"})
 
 
@@ -81,7 +83,7 @@ def mechanism(m, cs):
 
 
 def decor(m, cs, opts):
-    M.ingenieur(m, cs, opts)  # 1.43 : amenagement interieur du theme
+    B.amenagement(m, M.ingenieur, opts)  # amenagement du theme, dans le groupe interieur (1.45.0)
     D.galerie(m, cs, z0=-1.05, z1=1.62, floor_margin=0.03)
     # chaudiere de cuivre couchee ; caisses a outils sous des ballots de toile arrimes ; tonneaux en tete
     D.rouleaux(m, cs, 0, -0.92, 0.05, (-0.30,), 0.20, mat="copper", strap="iron")
@@ -116,7 +118,7 @@ def main(write=True):
     parts = ({"pos": [x, round(y + 0.08, 3), z], "kind": "fumee", "rate": 3},
              {"pos": [PISTON[0], 2.42, PISTON[2]], "kind": "vapeur", "rate": 1})
     anchors = {"chimney": [x, round(y, 3), z], "engine": [GEAR[0], GEAR[1], GEAR[2]]}
-    return D.finish(make(), "caravane_vapeur", particles=parts, anchors=anchors, write=write)
+    return D.finish(make(), "caravane_vapeur", particles=parts, anchors=anchors, write=write, lod=make)
 
 
 if __name__ == "__main__":

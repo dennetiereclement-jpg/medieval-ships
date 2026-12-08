@@ -1,4 +1,4 @@
-"""Planches et controles 1.43.0 / 1.44.0 (equipe M1, caravanes 1 a 5 : royale, guerrier, druide, arcanique,
+"""Planches et controles 1.43.0 a 1.45.0 (equipe M1, caravanes 1 a 5 : royale, guerrier, druide, arcanique,
 ingenieur).
 
 Lit ce que le jeu dessine (les .bbmodel et descripteurs ecrits par les generateurs) et produit, dans le dossier de
@@ -28,7 +28,7 @@ import caravlib as cl  # noqa: E402
 
 DA = cl.DA
 ASSETS = cl.ASSETS
-VER, VER_AVANT = "1.44.0", "1.43.0"      # version des planches et de la version precedente (--avant)
+VER, VER_AVANT = "1.45.0", "1.44.0"      # version des planches et de la version precedente (--avant)
 
 
 # ---------------------------------------------------------------- chargement

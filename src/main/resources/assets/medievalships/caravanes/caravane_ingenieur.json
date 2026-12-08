@@ -418,7 +418,8 @@
    "chain": 1.4,
    "state": {
     "hanging": "true"
-   }
+   },
+   "interior": true
   },
   {
    "bone": "lanterne_avg",
@@ -552,7 +553,8 @@
    ],
    "scale": 0.375,
    "light": "cuivre",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",
@@ -571,7 +573,8 @@
    ],
    "scale": 0.35,
    "light": "aucune",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",

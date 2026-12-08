@@ -55,6 +55,8 @@ ROOF_TOP = ROOF_RIDGE                     # dessus de la toile au faite
 RACK_Y = ROOF_RIDGE + 0.06                # dessus de la galerie de toit
 # 1.43.0 : porte arriere animee et habitacle amenage
 LINING = "lambris"                        # doublage des faces interieures des parois
+LIN = 0.032                               # 1.45.0 : epaisseur du doublage interieur (lit_doublage_*, groupe interieur)
+XL = HW - WT + LIN                        # face interieure (cachee) des parois laterales amincies
 DOOR_OPEN = (0.31, 2.34)                  # embrasure de la porte arriere (demi-largeur, haut)
 DOOR_LEAF = (-0.255, 0.255, 1.13, 2.28, Z_REAR - 0.025, Z_REAR + 0.02)   # battant (x0, x1, y0, y1, z0, z1)
 DOOR_HINGE = (0.30, Z_REAR - 0.11)        # axe des gonds (x, z) : cote +x, hors de la paroi (ouverture vers l'arriere)
@@ -75,7 +77,7 @@ def pivots():
         "train_avant": KINGPIN,
         "roue_av_g": (XW_F, HUB_F, ZF), "roue_av_d": (-XW_F, HUB_F, ZF),
         "roue_ar_g": (XW, HUB_R, ZR), "roue_ar_d": (-XW, HUB_R, ZR),
-        "brancards": HITCH, "caisse": CAISSE_PIVOT,
+        "brancards": HITCH, "caisse": CAISSE_PIVOT, cl.INTERIOR: CAISSE_PIVOT,
     }
     return {k: tuple(c * S for c in v) for k, v in p.items()}
 
@@ -179,6 +181,16 @@ def chassis(m, cs):
 
 
 # ---------------------------------------------------------------- parois
+def lining(m, name, x0, y0, z0, x1, y1, z1, face):
+    """Doublage interieur (1.45.0) : plaque du groupe interieur (element lit_* : eclaire par la lanterne) contre la
+    paroi exterieure amincie d'autant ; seule sa face `face` (tuile lambris, memes UV que l'ancienne face interieure
+    de la paroi : UV alignees sur le monde) se voit ; la face opposee, collee a la paroi, est declaree cachee (comme
+    la face interieure de la paroi). Pas de doublage dans le niveau de detail (paroi pleine)."""
+    b = m.box(m.ci, name, x0, y0, z0, x1, y1, z1, {"all": "planks_v", face: LINING})
+    b.hide = {("+" if face[0] == "-" else "-") + face[1]}
+    return b
+
+
 # Couches en saillie de la face exterieure d'une paroi (recul, saillie) : deux faces paralleles qui se recouvrent
 # sont toujours a 0.02 au moins l'une de l'autre (audit : 1/64).
 L_PANE = (-0.02, 0.02)
@@ -200,8 +212,17 @@ def side_wall(m, cs, s, opts):
     xo = s * HW                           # face exterieure
     sd = "g" if s > 0 else "d"
     pm = opts.get("panel", "paint_v")
-    m.box(cs, "paroi_%s" % sd, x0, Y_FLOOR, Z_REAR + 0.1, x1, Y_EAVE, Z_FRONT - 0.1,
-          {"all": "planks_v", ("+x" if s > 0 else "-x"): pm, ("-x" if s > 0 else "+x"): LINING})
+    inner = "-x" if s > 0 else "+x"
+    mat = {"all": "planks_v", ("+x" if s > 0 else "-x"): pm, inner: LINING}
+    if cl.LOD:
+        m.box(cs, "paroi_%s" % sd, x0, Y_FLOOR, Z_REAR + 0.1, x1, Y_EAVE, Z_FRONT - 0.1, mat)
+    else:
+        # 1.45.0 : paroi amincie cote interieur (sa face interieure, cachee par le doublage, est retiree) et prolongee
+        # jusqu'aux parois avant et arriere amincies elles aussi ; doublage du groupe interieur contre elle
+        xa, xb = (XL, x1) if s > 0 else (x0, -XL)
+        m.box(cs, "paroi_%s" % sd, xa, Y_FLOOR, Z_REAR + 0.1 - LIN, xb, Y_EAVE, Z_FRONT - 0.1 + LIN, mat).hide = {inner}
+        xa, xb = (x0, XL) if s > 0 else (-XL, x1)
+        lining(m, "doublage_%s" % sd, xa, Y_FLOOR, Z_REAR + 0.1, xb, Y_EAVE, Z_FRONT - 0.1, inner)
 
     def out(layer):
         a, b = layer
@@ -221,6 +242,11 @@ def side_wall(m, cs, s, opts):
         xa, xb = out(L_COLLAR)
         m.box(cs, "chapiteau_%s%d" % (sd, k), xa, Y_EAVE - 0.2, za - 0.02, xb, Y_EAVE - 0.08, zb + 0.02, "trim")
         m.box(cs, "socle_%s%d" % (sd, k), xa, Y_FLOOR + 0.08, za - 0.02, xb, Y_FLOOR + 0.2, zb + 0.02, "trim")
+        if 0 < k < len(posts) - 1 and not cl.LOD:
+            # 1.45.0 : corbeau de bois sculpte sous le chapiteau des poteaux intermediaires (silhouette du flanc)
+            xa, xb = out((-0.02, 0.10))
+            m.box(cs, "corbeau_flanc_%s%d" % (sd, k), xa, Y_EAVE - 0.38, z - 0.04, xb, Y_EAVE - 0.2, z + 0.04,
+                  {"all": "beam_v", "+y": "end", "-y": "end"})
     # lisses haute (corniche) et basse : depassent les poteaux d'angle de 0.02 (la corniche file a l'arriere jusque sous
     # l'arc de la toile : pas de jour entre corniche, arc et potence vus de flanc)
     xa, xb = out(L_CORNICHE)
@@ -231,6 +257,18 @@ def side_wall(m, cs, s, opts):
           {"all": "beam_h", "+z": "end", "-z": "end"})
     # fenetres : (z0, z1, y0, y1)
     for k, (z0, z1, y0, y1) in enumerate(opts.get("windows", ((0.24, 0.82, 1.72, 2.42), (-1.82, -1.58, 1.92, 2.34)))):
+        if cl.LOD:
+            # niveau de detail (1.45.0) : vitre (+0.04/+0.08, au nu du cadre du modele complet : meme silhouette)
+            # devant un seul cadre (-0.08/+0.02), appui
+            xa, xb = out((0.04, 0.08))
+            m.box(cs, "glow_fenetre_%s%d" % (sd, k), xa, y0, z0, xb, y1, z1, "glow_window")
+            xa, xb = out((-0.08, 0.02))
+            m.box(cs, "cadre_%s%d" % (sd, k), xa, y0 - 0.06, z0 - 0.06, xb, y1 + 0.07, z1 + 0.06,
+                  {"all": "beam_h", "+z": "end", "-z": "end"})
+            xa, xb = out(L_SILL)
+            m.box(cs, "appui_%s%d" % (sd, k), xa, y0 - 0.12, z0 - 0.08, xb, y0 - 0.04, z1 + 0.08,
+                  {"all": "beam_h", "+z": "end", "-z": "end"})
+            continue
         xa, xb = out(L_PANE)
         m.box(cs, "glow_fenetre_%s%d" % (sd, k), xa, y0, z0, xb, y1, z1, "glow_window")
         xa, xb = out(L_FRAME)
@@ -283,7 +321,12 @@ def side_wall(m, cs, s, opts):
 def front_wall(m, cs, opts):
     z0, z1 = Z_FRONT - WT, Z_FRONT
     pm = opts.get("panel_front", "paint_v")
-    m.box(cs, "paroi_av", -HW, Y_FLOOR, z0, HW, Y_EAVE, z1, {"all": "planks_v", "+z": pm, "-z": LINING})
+    mat = {"all": "planks_v", "+z": pm, "-z": LINING}
+    if cl.LOD:
+        m.box(cs, "paroi_av", -HW, Y_FLOOR, z0, HW, Y_EAVE, z1, mat)
+    else:
+        m.box(cs, "paroi_av", -HW, Y_FLOOR, z0 + LIN, HW, Y_EAVE, z1, mat).hide = {"-z"}   # 1.45.0 : amincie, doublee
+        lining(m, "doublage_av", -XL, Y_FLOOR, z0, XL, Y_EAVE, z0 + LIN, "-z")
     # porte et son cadre (couches : porte -0.02/+0.025, chambranles -0.04/+0.06, linteau -0.06/+0.08)
     m.box(cs, "porte_av", -0.3, Y_FLOOR, z1 - 0.02, 0.3, 2.42, z1 + 0.025, {"all": "planks_v", "+z": "door"})
     for s in (1, -1):
@@ -303,9 +346,16 @@ def rear_wall(m, cs, opts):
     xo, yo = DOOR_OPEN
     # pans lateraux sur toute la hauteur, pan central au-dessus de l'embrasure (son dessous est noye dans le linteau) :
     # les faces internes sont toutes cachees (aucune face coplanaire avec les cadres des fenetres)
-    m.box(cs, "paroi_ar", -xo, yo, z0, xo, Y_EAVE, z1, mat)
-    m.box(cs, "paroi_ar_g", xo, Y_FLOOR, z0, HW, Y_EAVE, z1, mat)
-    m.box(cs, "paroi_ar_d", -HW, Y_FLOOR, z0, -xo, Y_EAVE, z1, mat)
+    zi = z1 if cl.LOD else z1 - LIN       # 1.45.0 : pans amincis cote interieur (doublage du groupe interieur)
+    pans = [m.box(cs, "paroi_ar", -xo, yo, z0, xo, Y_EAVE, zi, mat),
+            m.box(cs, "paroi_ar_g", xo, Y_FLOOR, z0, HW, Y_EAVE, zi, mat),
+            m.box(cs, "paroi_ar_d", -HW, Y_FLOOR, z0, -xo, Y_EAVE, zi, mat)]
+    if not cl.LOD:
+        for b in pans:
+            b.hide = {"+z"}
+        lining(m, "doublage_ar", -xo, yo, zi, xo, Y_EAVE, z1, "+z")
+        lining(m, "doublage_ar_g", xo, Y_FLOOR, zi, XL, Y_EAVE, z1, "+z")
+        lining(m, "doublage_ar_d", -XL, Y_FLOOR, zi, -xo, Y_EAVE, z1, "+z")
     for s in (1, -1):
         m.box(cs, "chambranle_ar_%d" % (s > 0), s * 0.32 - 0.045, Y_FLOOR - 0.02, z0 - 0.06, s * 0.32 + 0.045, 2.38,
               Z_REAR + 0.13, {"all": "beam_v", "+y": "end", "-y": "end"})
@@ -316,6 +366,13 @@ def rear_wall(m, cs, opts):
     # petites fenetres de part et d'autre de la porte (vitre -0.02/+0.02, cadre -0.08/+0.08, meneau -0.04/+0.06)
     for s in (1, -1):
         xc = s * 0.66
+        if cl.LOD:
+            # niveau de detail (1.45.0) : vitre devant un seul cadre
+            m.box(cs, "glow_fenetre_ar_%d" % (s > 0), xc - 0.15, 1.85, z0 - 0.06, xc + 0.15, 2.28, z0 - 0.02,
+                  "glow_window")
+            m.box(cs, "cadre_ar_%d" % (s > 0), xc - 0.2, 1.79, z0 - 0.04, xc + 0.2, 2.34, z0 + 0.08,
+                  {"all": "beam_h", "+x": "end", "-x": "end"})
+            continue
         m.box(cs, "glow_fenetre_ar_%d" % (s > 0), xc - 0.15, 1.85, z0 - 0.02, xc + 0.15, 2.28, z0 + 0.02, "glow_window")
         m.box(cs, "cadre_ar_h_%d" % (s > 0), xc - 0.2, 2.28, z0 - 0.08, xc + 0.2, 2.34, z0 + 0.08, {"all": "beam_h", "+x": "end", "-x": "end"})
         m.box(cs, "cadre_ar_b_%d" % (s > 0), xc - 0.2, 1.79, z0 - 0.08, xc + 0.2, 1.85, z0 + 0.08, {"all": "beam_h", "+x": "end", "-x": "end"})
@@ -361,11 +418,24 @@ def gable(m, cs, z0, z1, tag, pm):
     """Pignon sous la toile : colonnes de planches dont le haut suit l'arc interieur de la toile."""
     n = 16
     face = "+z" if tag == "av" else "-z"
-    for i in range(n):
-        xa = -HW + 2 * HW * i / n
-        xb = -HW + 2 * HW * (i + 1) / n
+    cols = [(-HW + 2 * HW * i / n, -HW + 2 * HW * (i + 1) / n) for i in range(n)]
+    if cl.LOD:
+        # niveau de detail (1.45.0) : colonnes de largeur variable, larges au faite (toile presque plate), etroites
+        # pres des rives ; la toile ne descend pas plus vite sur une colonne que sur celle du bord du modele complet
+        dmax = roof_y(HW - 2 * HW / n, inner=True) - roof_y(HW, inner=True)
+        edges = [0.0]
+        while edges[-1] < HW - 1e-9:
+            x0 = edges[-1]
+            x1 = min(HW, x0 + 0.02)
+            while x1 < HW and roof_y(x0, inner=True) - roof_y(min(HW, x1 + 0.02), inner=True) <= dmax:
+                x1 = min(HW, x1 + 0.02)
+            edges.append(x1)
+        half = [(edges[k], edges[k + 1]) for k in range(len(edges) - 1)]
+        cols = [(-b, -a) for a, b in reversed(half[1:])] + [(-half[0][1], half[0][1])] + list(half[1:])
+    for i, (xa, xb) in enumerate(cols):
         xe = max(abs(xa), abs(xb))
-        top = roof_y(xe, inner=True) + 0.025
+        # (niveau de detail : la toile a larges lattes s'ecarte de l'arc de 0.025 aux joints, le pignon monte plus)
+        top = roof_y(xe, inner=True) + (0.045 if cl.LOD else 0.025)
         if top <= Y_EAVE + 0.02:
             continue
         xa, xb = max(xa, -HW + 0.04), min(xb, HW - 0.04)
@@ -380,6 +450,8 @@ def roof(m, cs, opts):
     dans le repere de leur latte (faces cachees retirees, ecarts geres par le resolveur) ; niveaux z en echelle de
     1/50 de bloc entre troncons voisins (jamais deux faces paralleles a moins de 1/64)."""
     n = opts.get("slats", 12)
+    if cl.LOD:
+        n = max(4, n // 3)          # niveau de detail (1.45.0) : lattes trois fois plus larges (fleche < 1/2 px)
     metal = opts.get("metal", False)
     bays = opts.get("bays", ((Z_ROOF0, Z_ROOF1, "canvas", "canvas_in"),))
     ct = CT + (0.02 if metal else 0.0)
@@ -720,6 +792,16 @@ def rack(m, cs, opts, z0=-1.75, z1=1.45, hw=0.66):
 
 
 # ---------------------------------------------------------------- montage
+def amenagement(m, fn, opts):
+    """Construit fn(m, groupe interieur, opts) : ses boites vont dans le groupe interieur (elements lit_* a l'export)
+    et ses pieces rapportees portent "interior": true dans le descripteur (1.45.0)."""
+    m.in_interior = True
+    try:
+        return fn(m, m.ci, opts)
+    finally:
+        m.in_interior = False
+
+
 def build(tid, opts, decor=None):
     m = cl.Model(tid)
     m.scale = S
@@ -728,6 +810,8 @@ def build(tid, opts, decor=None):
     shafts(m)
     cs = m.bone("caisse", m.root, pivot=CAISSE_PIVOT)
     m.cs = cs
+    # 1.45.0 : groupe interieur (enfant de caisse, meme pivot : neutre) ; habitacle et amenagement du theme
+    m.ci = m.bone(cl.INTERIOR, cs, pivot=CAISSE_PIVOT)
     chassis(m, cs)
     side_wall(m, cs, 1, opts)
     side_wall(m, cs, -1, opts)
@@ -735,7 +819,7 @@ def build(tid, opts, decor=None):
     rear_wall(m, cs, opts)
     roof(m, cs, opts)
     porch(m, cs, opts)
-    interior(m, cs, opts)
+    amenagement(m, interior, opts)
     corner_lanterns(m, cs, opts)
     medallions(m, cs, opts)
     curtains(m, cs, opts)

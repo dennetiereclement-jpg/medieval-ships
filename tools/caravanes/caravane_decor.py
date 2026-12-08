@@ -6,6 +6,7 @@ Regle de conception (audit a zero defaut) : deux faces paralleles qui se recouvr
 l'autre (ou se penetrent de 0.02 au moins) ; les objets poses s'enfoncent de 0.02 dans leur support (pas de jour).
 """
 import math
+import re
 
 import numpy as np
 
@@ -32,6 +33,8 @@ def galerie(m, cs, z0=-1.95, z1=0.75, hw=GAL_HW, floor_margin=0.06):
               z1 - 0.02,
               {"all": "beam_h", "+z": "end", "-z": "end"})
     xs = tuple(0.12 * i for i in range(int((hw - 0.05) / 0.12) + 1)) + (hw - 0.02,)
+    if cl.LOD:
+        xs = (0.0, hw - 0.02)               # niveau de detail (1.45.0) : jupe d'une piece (le bas, sous la toile, est cache)
     for e, (za, zb) in enumerate(((z1 - 0.08, z1 - 0.05), (z0 + 0.05, z0 + 0.08))):
         for s in (1, -1):
             for i in range(len(xs) - 1):
@@ -213,9 +216,9 @@ def lianes(m, cs, opts):
 
 
 def touffes(m, cs, pts, mat="cut_leaves", size=0.34, prefix="feuilles"):
-    """Touffes de feuillage / fleurs : deux plans croises (decoupes) par touffe."""
+    """Touffes de feuillage / fleurs : deux plans croises (decoupes) par touffe (un seul dans le niveau de detail)."""
     for k, (x, y, z) in enumerate(pts):
-        for e, a in enumerate((45.0, -45.0)):
+        for e, a in enumerate((45.0,) if cl.LOD else (45.0, -45.0)):
             R = cl._ry(a + 7 * k)
             m.sprite(cs, "%s_%d%d" % (prefix, k, e), (x, y + size / 2, z), size, size, R, mat)
 
@@ -274,8 +277,8 @@ def engrenage(m, parent, name, c, axis, r, th, teeth=8, mat="brass", phase=0.0):
     return b
 
 
-def octo_tube(m, bone, name, a, b, r, mat="copper", ends="copper"):
-    return cl.octo(m, bone, name, a, b, r, mat, ends)
+def octo_tube(m, bone, name, a, b, r, mat="copper", ends="copper", **kw):
+    return cl.octo(m, bone, name, a, b, r, mat, ends, **kw)
 
 
 # ---------------------------------------------------------------- pieces rapportees (objets vanilla / des mods)
@@ -325,6 +328,8 @@ def attachments_json(m):
             d["chain"] = chain
         if a.get("state"):
             d["state"] = a["state"]
+        if a.get("interior"):
+            d["interior"] = True        # 1.45.0 : piece de l'amenagement (pas dessinee camera dehors, porte fermee)
         out.append(d)
     return out
 
@@ -577,11 +582,127 @@ def descriptor(m, model, profile, particles, anchors=None):
     return out
 
 
-def finish(m, profile, particles=(), anchors=None, write=True, title=None):
-    """resolve + export (.bbmodel dans les assets et copie blockbench/, atlas, descripteur, icone) + audit + planches."""
+# ---------------------------------------------------------------- niveau de detail (1.45.0)
+# caravane_<id>_lod.bbmodel : meme repere, memes os (tous, vides compris : memes noms d'os animes), meme texture ;
+# primitives simplifiees (caravlib.LOD : roues, lattes du toit, pignons...), sans le groupe interieur ni les elements
+# dont le cote moyen fait moins de LOD_MIN_PX pixels du modele final, faces cachees retirees ; au plus LOD_SHARE des
+# elements du modele complet.
+LOD_MIN_PX = 2.0
+LOD_SHARE = 0.35
+# petits accessoires retires du niveau de detail (a 28 blocs et plus : quelques pixels d'ecran chacun) : ressorts,
+# meneaux, anneaux des lanternes, ferrures des brancards, socles et chapiteaux des poteaux, equerres, platines,
+# volutes, embouts et cordes, frettes, sangles des rouleaux, bandes des caisses, fonds des medaillons...
+LOD_DROP = re.compile(r"^(ressort_|meneau_|socle_|chapiteau_|equerre_|butee_brancard|"
+                      r"embout_sangle|pilier_pommeau|pilier_boule|porte_medaillon|medaillon_flanc_fond|"
+                      r"medaillon_fond_|limon_fer|charniere|lisoir_fer|palonnier_fer|cheminee_bague)"
+                      r"|^lanterne_[a-z]+_anneau$|_platine$|_volute$|^sac_\d+_lien|_corde\d*$|_bombe$|"
+                      r"^(rouleau|tapis)_\d+_sangle\d|_frette\d|^caisse_\d+_bande\d|^liane_roue_|"
+                      r"^liane_(g|d|av)\d*[13579]$")
+
+
+# ...mais gardes meme petits : ce qui ferme la coque ou tient une piece (montants des caissons de bas de caisse,
+# jupes de la galerie, supports, bielles)
+LOD_KEEP = re.compile(r"^caisson_caisse_montant|^galerie_jupe|_support$|_bielle$")
+
+
+def lod_drop(name):
+    return LOD_DROP.search(re.sub(r"^(glow_cut_|cut_|glow_)", "", name)) is not None
+
+
+def lod_small(b, S):
+    """Cote moyen (px du modele final) sous LOD_MIN_PX : tiges, cordes, clous, petits boutons (un plan a une
+    epaisseur nulle : son cote moyen est le plus petit de ses deux cotes)."""
+    d = sorted(float(v) for v in (b.hi - b.lo) * S * 16)
+    return d[1] < LOD_MIN_PX
+
+
+def lod_build(make):
+    """Reconstruit la caravane en mode niveau de detail et retire l'interieur et les petits elements."""
+    cl.LOD = True
+    try:
+        ml = make()
+    finally:
+        cl.LOD = False
+    drop = {id(b) for b in ml.boxes
+            if b.interior or ((lod_small(b, ml.scale) or lod_drop(b.name)) and not LOD_KEEP.search(b.name))}
+    ml.boxes = [b for b in ml.boxes if id(b) not in drop]
+    for i, b in enumerate(ml.boxes):
+        b.idx = i
+
+    def prune(bone):
+        bone.boxes = [b for b in bone.boxes if id(b) not in drop]
+        for ch in bone.children:
+            prune(ch)
+    prune(ml.root)
+    ml.resolve_all(verbose=False)
+    ml.cull_more()
+    return ml
+
+
+def without_interior(model):
+    """Copie du .bbmodel sans les elements du groupe interieur (ce que le moteur dessine camera dehors, porte fermee)."""
+    drop = set()
+
+    def collect(g, inside):
+        inside = inside or g["name"] == cl.INTERIOR
+        for c in g["children"]:
+            if isinstance(c, dict):
+                collect(c, inside)
+            elif inside:
+                drop.add(c)
+    for g in model["outliner"]:
+        collect(g, False)
+
+    def prune(g):
+        g = dict(g)
+        g["children"] = [prune(c) if isinstance(c, dict) else c for c in g["children"]
+                         if isinstance(c, dict) or c not in drop]
+        return g
+    out = dict(model)
+    out["elements"] = [e for e in model["elements"] if e["uuid"] not in drop]
+    out["outliner"] = [prune(g) for g in model["outliner"]]
+    return out, len(drop)
+
+
+def face_stats(model):
+    """(elements, faces dessinees, faces cachees retirees = cles absentes, ouvertures "texture": null)."""
+    drawn = hidden = opening = 0
+    for e in model["elements"]:
+        f = e["faces"]
+        drawn += sum(1 for v in f.values() if v.get("texture") is not None)
+        opening += sum(1 for v in f.values() if v.get("texture") is None)
+        hidden += 6 - len(f)
+    return len(model["elements"]), drawn, hidden, opening
+
+
+def lod_sheet(model, model_lod, tex, path, title):
+    """Complet / niveau de detail cote a cote, vus de 3/4 avant et arriere a environ 30 blocs (petite image) et de
+    pres (grande image)."""
+    from PIL import Image as _I
+    ims = []
+    for yaw, pitch in ((52.0, 16.0), (-128.0, 22.0)):
+        row = []
+        for mdl in (model, model_lod):
+            im = cl.compare_render(mdl, tex, W=420, H=300, yaw=yaw, pitch=pitch, zoom=0.62)
+            far = im.resize((105, 75), _I.LANCZOS).resize((420, 300), _I.NEAREST)
+            row += [im, far]
+        ims.append(row)
+    W, H = 420 * 4 + 30, 300 * 2 + 40
+    sheet = _I.new("RGB", (W, H), (26, 24, 30))
+    for j, row in enumerate(ims):
+        for i, im in enumerate(row):
+            sheet.paste(im.convert("RGB"), (i * 430, 34 + j * 304))
+    cl.label(sheet, title, (8, 6), size=16)
+    sheet.save(path)
+
+
+def finish(m, profile, particles=(), anchors=None, write=True, title=None, lod=None):
+    """resolve + faces cachees + export (.bbmodel dans les assets et copie blockbench/, atlas, descripteur, icone) +
+    audit + planches ; lod = fonction qui reconstruit la caravane : modele de niveau de detail (1.45.0)."""
     import json
     import os
     m.resolve_all(verbose=False)
+    extra_culled = m.cull_more()
     png = m.atlas.save() if write else m.atlas.save(os.path.join(cl.OUT, "tmp_%s.png" % m.tid))
     model = m.to_json(png)
     if write:
@@ -602,6 +723,43 @@ def finish(m, profile, particles=(), anchors=None, write=True, title=None):
     rep["attachments"] = cl.attachment_check(m, atts)
     for p in rep["attachments"]:
         print("  PIECE RAPPORTEE :", p)
+    # 1.45.0 : faces cachees, coque sans l'interieur (aucun trou camera dehors, porte fermee), niveau de detail
+    st = face_stats(model)
+    rep["faces"] = st
+    print("  FACES %s: elements=%d dessinees=%d cachees_retirees=%d (dont %d en passe finale) ouvertures=%d"
+          % (m.name, st[0], st[1], st[2], extra_culled, st[3]))
+    shell, n_in = without_interior(model)
+    rep["shell_holes"] = cl.hole_spots(shell, m.atlas.arr)
+    rep["interior_elements"] = n_in
+    print("  COQUE %s (sans les %d elements interieurs): trous=%d" % (m.name, n_in, len(rep["shell_holes"])))
+    for h in rep["shell_holes"][:8]:
+        print("     trou %s aire=%.4f (%.2f, %.2f)" % h)
+    rep["defects"] += len(rep["shell_holes"])
+    if lod is not None:
+        ml = lod_build(lod)
+        model_lod = ml.to_json(png, lod=True)
+        if write:
+            for p in (os.path.join(cl.ASSETS, "models/entity/%s_lod.bbmodel" % m.name),
+                      os.path.join(cl.ROOT, "blockbench/%s_lod.bbmodel" % m.name)):
+                with open(p, "w") as f:
+                    json.dump(model_lod, f, separators=(",", ":"))
+        rl = cl.audit(model_lod, m.atlas.arr, B.pivots(), verbose=True, lod=True)
+        sl = face_stats(model_lod)
+        share = sl[0] / float(st[0])
+        rep["lod"] = dict(elements=sl[0], faces=sl[1], hidden=sl[2], share=share, defects=rl["defects"])
+        bones_full = sorted(n for n in rep["anim"])
+        if sorted(rl["anim"]) != bones_full:
+            print("  LOD : os animes differents", set(bones_full) ^ set(rl["anim"]))
+            rep["defects"] += 1
+        print("  LOD %s: elements=%d (%.1f %% du complet) dessinees=%d cachees_retirees=%d defauts=%d"
+              % (m.name, sl[0], 100 * share, sl[1], sl[2], rl["defects"]))
+        if share > LOD_SHARE:
+            print("  LOD %s: TROP D'ELEMENTS (> %d %%)" % (m.name, round(100 * LOD_SHARE)))
+            rep["defects"] += 1
+        rep["defects"] += rl["defects"]
+        lod_sheet(model, model_lod, m.atlas.arr, os.path.join(cl.OUT, "%s_lod.png" % m.name),
+                  "%s : complet %d elements | niveau de detail %d (%.0f %%) ; de pres et a ~30 blocs"
+                  % (m.name, st[0], sl[0], 100 * share))
     extra, tex = cl.standins(atts, m.scale, m.atlas.arr)
     na = sum(1 for a in atts if a.get("item"))
     cl.views_sheet(model, tex, os.path.join(cl.OUT, "%s_vues.png" % m.name),

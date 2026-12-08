@@ -480,7 +480,8 @@
    "chain": 1.4,
    "state": {
     "hanging": "true"
-   }
+   },
+   "interior": true
   },
   {
    "bone": "lanterne_avg",

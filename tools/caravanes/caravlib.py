@@ -53,7 +53,7 @@ import generate_galley as GG  # noqa: E402  (conversions de rotation Blockbench)
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
-OUT = os.path.join(SCRATCH, "out144")
+OUT = os.path.join(SCRATCH, "out145")
 REF = os.path.join(SCRATCH, "ref142")
 IDS = ("royale", "guerrier", "druide", "arcanique", "ingenieur")
 TEX = 1024
@@ -78,6 +78,23 @@ ANIM_PREFIX = ("lanterne_", "banniere_", "tissu_", "rideau_", "bagage_", "engren
 
 def is_anim(name):
     return name in ANIM_EXACT or name.startswith(ANIM_PREFIX)
+
+
+# 1.45.0 : groupe INTERIEUR (enfant de caisse, pivot neutre) : tout ce qui ne se voit que de l'interieur ; le moteur
+# ne le dessine pas camera dehors et porte fermee. Ses elements (sauf glow* et cut_*) sont exportes "lit_*" : eclaires
+# par la lanterne interieure. Une face exterieure n'est jamais retiree parce qu'un element interieur la cache.
+INTERIOR = "interieur"
+# 1.45.0 : modele de NIVEAU DE DETAIL (caravane_<id>_lod.bbmodel) : primitives simplifiees quand LOD est vrai
+LOD = False
+
+
+def in_interior(bone):
+    b = bone
+    while b is not None:
+        if b.name == INTERIOR:
+            return True
+        b = b.parent
+    return False
 
 
 # ---------------------------------------------------------------- palette neutre
@@ -239,12 +256,17 @@ def _boards(p, base, light, dark, horizontal=True, bh=(4, 5), knots=True, nails=
             p.put(i, j, c)
         else:
             p.put(j, i, c)
+
+    def get(i, j):
+        return p.get(i % p.w, j % p.h) if horizontal else p.get(j % p.w, i % p.h)
+    rows, joints = [], []
     j = 0
     while j < H:
         h = min(rng.choice(bh), H - j)
         if H - j - h < 3:
             h = H - j
         tone = p.jit(base, 9)
+        rows.append((j, h, tone))
         ph = rng.uniform(0, 6.3)
         for dj in range(h):
             for i in range(W):
@@ -263,6 +285,7 @@ def _boards(p, base, light, dark, horizontal=True, bh=(4, 5), knots=True, nails=
                 put((i0 + d) % W, j + dj, mix(tone, dark, 0.4))
         for _ in range(rng.randint(0, 2)):
             x = rng.randrange(W)
+            joints.append((x, j, h))
             for dj in range(h - 1):
                 put(x, j + dj, dark)
             put((x + 1) % W, j + 1, mix(tone, light, 0.5))
@@ -281,6 +304,34 @@ def _boards(p, base, light, dark, horizontal=True, bh=(4, 5), knots=True, nails=
                 for d in range(L):
                     put((i0 + d) % W, j + dj, p.jit(chips, 6))
         j += h
+    # 1.45.0 : details ajoutes apres coup, avec un generateur a part (le dessin des lames ne change pas) : occlusion
+    # peinte au-dessus de chaque joint, usure claire de l'arete, clous de part et d'autre des abouts, noeuds cernes
+    r2 = random.Random(W * 7919 + H * 104729 + base[0] * 31 + base[1] * 7 + base[2])
+    for (j0, h, tone) in rows:
+        if h >= 4:
+            for i in range(W):
+                c = get(i, j0 + h - 2)
+                put(i, j0 + h - 2, shade(c, 0.9))
+        for _ in range(W // 12):
+            i0 = r2.randrange(W)
+            for d in range(r2.randint(1, 3)):
+                put((i0 + d) % W, j0, mix(get(i0 + d, j0), light, 0.45))
+        if knots and h >= 4 and r2.random() < 0.4:
+            i0, jc = r2.randrange(2, W - 3), j0 + 1 + (h - 3) // 2
+            for di in (-2, -1, 0, 1, 2):
+                for dj in (0, 1):
+                    q = abs(di) + (0.5 if dj else 0)
+                    if q <= 2:
+                        put(i0 + di, jc + dj, mix(get(i0 + di, jc + dj), dark, 0.75 if q < 1 else 0.35))
+            put(i0, jc - 1, mix(get(i0, jc - 1), dark, 0.25))
+            if jc + 2 < j0 + h - 1:
+                put(i0, jc + 2, mix(get(i0, jc + 2), light, 0.3))
+    if chips is None:
+        for (x, j0, h) in joints:
+            if h >= 4:
+                for xx, jj in ((x - 2, j0 + 1), (x + 2, j0 + h - 3)):
+                    put(xx % W, jj, V["iron_d"])
+                    put((xx + 1) % W, jj, mix(V["iron_l"], light, 0.4))
 
 
 def _grain(p, base, light, dark, horizontal):
@@ -460,9 +511,12 @@ def p_iron(p):
         i, j = rng.randrange(p.w), rng.randrange(p.h)
         for d in range(rng.randint(1, 3)):
             p.put(i, j + d, p.jit(V["rust"] if d else V["rust_l"], 8))
-    for i in range(4, p.w, 8):
-        for j in range(4, p.h, 8):
-            p.put(i, j, V["iron_l"])
+    for i in range(3, p.w, 8):
+        for j in range(3 + 4 * ((i // 8) % 2), p.h, 8):
+            p.put(i, j, mix(V["iron_l"], V["steel_l"], 0.3))   # 1.45.0 : rivet (tete eclairee, ombre douce)
+            p.put(i + 1, j, V["iron_l"])
+            p.put(i, j + 1, V["iron_l"])
+            p.put(i + 1, j + 1, mix(V["iron"], V["iron_d"], 0.4))
 
 
 def p_trim(p):
@@ -634,8 +688,12 @@ def _canvas_px(p, base, light, dark, seed, inner=False, seams=20, wear=1.0, rune
                 c = shade(c, 0.965)
             if j in seam_rows:
                 c = mix(c, dark, 0.65)
+                if i % 4 == 2:
+                    c = mix(c, light, 0.45)             # 1.45.0 : points de couture
             elif (j - 1) in seam_rows and i % 3 == 1:
                 c = mix(c, light, 0.3)
+            elif (j + 1) in seam_rows:
+                c = shade(c, 0.93)                      # 1.45.0 : ombre du recouvrement des les
             if inner:
                 c = shade(mix(c, dark, 0.3), 0.82)
             p.put(i, j, p.jit(c, 3))
@@ -830,6 +888,13 @@ def p_door(p):
             p.put(i, jb - 1, tr[0])
             p.put(i, jb, tr[2])
         p.put(w // 2, jb - 1, tr[1])
+    for jb in (4, h // 2, h - 6):                     # 1.45.0 : clous des traverses
+        for i in range(2, w - 1, 4):
+            p.put(i, jb, V["iron_l"])
+            p.put(i, jb + 1, V["iron_d"])
+    for j in (h - 3, h - 2):                          # pied de porte salit
+        for i in range(w):
+            p.put(i, j, mix(p.get(i, j), V["dirt_d"], 0.25 if j == h - 3 else 0.4))
     p.put(w - 4, h // 2 + 2, V["iron_l"])
     p.put(w - 4, h // 2 + 3, V["iron_d"])
     p.put(w - 5, h // 2 + 3, V["iron"])
@@ -840,32 +905,59 @@ def p_door(p):
 
 
 def p_glow_window(p):
-    """Fenetre eclairee (glow) : lumiere chaude (centre clair), rideaux de la couleur du theme sur les cotes,
-    silhouettes d'une etagere et de flacons au fond."""
+    """Fenetre eclairee (glow, 1.45.0 : vitrail au plomb) : lumiere chaude (centre clair), silhouettes d'une
+    etagere et de flacons au fond, rideaux de la couleur du theme retenus par une embrasse, puis le vitrail devant :
+    croisillon central de 2 px (dans l'axe des meneaux du modele complet : le niveau de detail, sans meneaux, garde
+    la croisee), resille de losanges au plomb, cadre de plomb et reflets sur quelques losanges."""
     w, h = p.w, p.h
     gc, gm, ge = TH["win"]
     cb, cl, cd = TH["curtain"]
+    tr = TH["tr"]
     for j in range(h):
         for i in range(w):
-            dd = math.hypot((i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h * 0.45) / (h / 2))
+            dd = math.hypot((i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h * 0.42) / (h / 2))
             c = mix(gc, gm, min(1, dd * 1.1))
             if dd > 0.9:
                 c = mix(gm, ge, min(1, (dd - 0.9) * 3))
             p.put(i, j, p.jit(c, 3))
-    for j in range(int(h * 0.62), int(h * 0.62) + 1):
-        for i in range(2, w - 2):
-            p.put(i, j, shade(ge, 0.6))
-    for i in (5, 7, 10):
-        if i < w - 2:
-            p.put(i, int(h * 0.62) - 1, shade(ge, 0.55))
-            p.put(i, int(h * 0.62) - 2, shade(gm, 0.7))
-    for side in (0, 1):
+    ys = int(h * 0.64)                                 # etagere et flacons
+    for i in range(5, w - 5):
+        p.put(i, ys, shade(ge, 0.55))
+        p.put(i, ys + 1, shade(ge, 0.75))
+    for i0, hh in ((8, 4), (11, 3), (19, 5), (23, 3)):
+        for di in (0, 1):
+            for dj in range(1, hh + 1):
+                p.put(i0 + di, ys - dj, shade(ge, 0.5 if dj < hh else 0.62))
+    for side in (0, 1):                                # rideaux : plis verticaux, embrasse
         for j in range(h):
-            cw = 3 if j < h * 0.55 else 2
+            cw = 6 if j < h * 0.5 else (4 if j < h * 0.58 else 5)
             for k in range(cw):
                 i = k if side == 0 else w - 1 - k
-                c = mix(mix(cb, cl, 0.3 if k == cw - 1 else 0.0), gm, 0.35)
+                fold = 0.35 if k % 2 == 0 else 0.0
+                c = mix(mix(cb, cl, fold), gm, 0.32)
+                if k == cw - 1:
+                    c = mix(c, cd, 0.35)
                 p.put(i, j, p.jit(c, 3))
+        jt = int(h * 0.53)
+        for k in range(5):
+            i = k if side == 0 else w - 1 - k
+            p.put(i, jt, tr[1])
+            p.put(i, jt + 1, tr[2])
+    lead = mix(ge, (34, 22, 14), 0.78)
+    lead_l = mix(ge, (34, 22, 14), 0.55)
+    c0, c1 = w // 2 - 1, h // 2 - 1
+    for j in range(h):
+        for i in range(w):
+            cross = i in (c0, c0 + 1) or j in (c1, c1 + 1)
+            edge = i in (0, w - 1) or j in (0, h - 1)
+            lattice = (i + j) % 8 == 3 or (i - j) % 8 == 3
+            if cross or edge:
+                p.put(i, j, lead)
+            elif lattice:
+                p.put(i, j, mix(p.get(i, j), lead_l, 0.8))
+    for (i, j) in ((4, 3), (5, 3), (4, 4), (20, 4), (21, 4), (6, 20), (21, 19), (22, 19)):
+        if 0 < i < w - 1 and 0 < j < h - 1 and p.get(i, j) != lead:
+            p.put(i, j, mix(p.get(i, j), (255, 252, 236), 0.55))
 
 
 def p_glow_lantern(p):
@@ -891,6 +983,17 @@ def p_glow_lantern(p):
     for i in range(w):
         p.put(i, 0, mix(ge, (40, 20, 10), 0.6))
         p.put(i, h - 1, mix(ge, (40, 20, 10), 0.6))
+    # 1.45.0 : suie au haut du verre, reflet en biais, barreaux de la cage
+    for j in (1, 2):
+        for i in range(w):
+            p.put(i, j, mix(p.get(i, j), (52, 30, 18), 0.4 if j == 1 else 0.2))
+    for k in range(4):
+        i, j = 1 + k // 2, 3 + k
+        if i < w and j < h - 1:
+            p.put(i, j, mix(p.get(i, j), (255, 248, 226), 0.5))
+    for i in (0, w - 1):
+        for j in range(h):
+            p.put(i, j, mix(ge, (30, 16, 8), 0.7))
 
 
 def p_glow_crystal(p):
@@ -1605,6 +1708,51 @@ def p_tools(p):
 
 
 
+def p_spoke(p):
+    """Rayon de roue (image etiree le long du rayon, 1.45.0) : fil du bois en long, arete claire, chant fonce
+    (biseau peint), quelques fibres."""
+    w, h = p.w, p.h
+    b, l, d = TH["wood"]
+    for j in range(h):
+        for i in range(w):
+            c = (mix(b, l, 0.55), mix(b, l, 0.2), b, shade(mix(b, d, 0.55), 0.9))[min(3, j * 4 // h)]
+            c = shade(c, 1.0 + 0.05 * math.sin(i * 0.7 + j * 1.9))
+            if (i * 5 + j * 3) % 13 == 0:
+                c = mix(c, d, 0.35)
+            p.put(i, j, p.jit(c, 3))
+
+
+def p_hub_cap(p):
+    """Chapeau de moyeu (face exterieure, 1.45.0) : collerette du metal du theme, six boulons de fer, bossage
+    eclaire en haut a gauche, ecrou d'essieu au centre."""
+    w, h = p.w, p.h
+    b, l, d = TH["tr"]
+    cx, cy = w / 2.0, h / 2.0
+    for j in range(h):
+        for i in range(w):
+            r = math.hypot(i + 0.5 - cx, j + 0.5 - cy) / (w / 2.0)
+            lit = ((cx - i - 0.5) + (cy - j - 0.5)) / w
+            if r > 0.92:
+                c = shade(d, 0.85)
+            elif r > 0.78:
+                c = mix(b, d, 0.35)
+            elif r > 0.42:
+                c = mix(b, l, max(0.0, 0.25 + lit))
+            else:
+                c = mix(b, l, max(0.0, 0.55 + lit))
+            p.put(i, j, p.jit(c, 3))
+    for k in range(6):
+        a = math.radians(30 + 60 * k)
+        i, j = cx + 0.62 * (w / 2) * math.cos(a) - 0.5, cy + 0.62 * (h / 2) * math.sin(a) - 0.5
+        p.put(i, j, mix(V["iron_l"], V["steel_l"], 0.4))
+        p.put(i + 1, j, V["iron_l"])
+        p.put(i, j + 1, V["iron_l"])
+        p.put(i + 1, j + 1, V["iron"])
+    for di in (-1, 0):
+        for dj in (-1, 0):
+            p.put(cx + di, cy + dj, V["iron_l"] if di + dj == -2 else V["iron_d"] if di + dj == 0 else V["iron"])
+
+
 def p_glow_pane(p):
     """Vitre vue de l'interieur (glow, jour) : verre clair un peu teinte par le theme, plombs en losanges, reflet."""
     w, h = p.w, p.h
@@ -1636,7 +1784,7 @@ MATERIALS = {
     # images etirees
     "cushion": (16, 16, p_cushion), "end": (16, 16, p_end), "roll_end": (8, 8, p_roll_end),
     "rope_h": (16, 4, p_rope_h), "strap": (40, 6, p_strap), "gold": (16, 16, p_gold), "brass": (16, 16, p_brass),
-    "door": (16, 28, p_door), "glow_window": (16, 16, p_glow_window), "glow_lantern": (10, 14, p_glow_lantern),
+    "door": (16, 28, p_door), "glow_window": (32, 32, p_glow_window), "glow_lantern": (10, 14, p_glow_lantern),
     "glow_crystal": (8, 16, p_glow_crystal), "glow_vial_r": (6, 8, p_glow_vial("e05aa0")),
     "glow_vial_v": (6, 8, p_glow_vial("b05aff")), "glow_vial_g": (6, 8, p_glow_vial("5ae08a")),
     "glow_vial_b": (6, 8, p_glow_vial("5ab0ff")), "glow_flame": (4, 6, p_glow_flame),
@@ -1654,6 +1802,8 @@ MATERIALS = {
     "cut_herbs": (10, 20, p_herbs), "plan": (16, 12, p_plan), "carte": (16, 12, p_carte), "books": (16, 8, p_books),
     "page": (8, 6, p_page), "glow_orb": (8, 8, p_glow_orb), "tools": (32, 24, p_tools),
     "glow_pane": (12, 16, p_glow_pane),
+    # 1.45.0 : rayons biseautes, chapeaux de moyeu boulonnes
+    "spoke": (16, 4, p_spoke), "hub_cap": (12, 12, p_hub_cap),
 }
 CUT ={n for n in MATERIALS if n.startswith("cut_")}
 
@@ -1662,9 +1812,9 @@ PUNCH = {"canvas": (1.35, 1.0), "canvas_in": (1.2, 1.0), "canvas2": (1.3, 1.1), 
          "gold": (1.4, 1.12), "brass": (1.4, 1.12), "metal": (1.3, 1.0), "iron": (1.3, 1.0)}
 
 
-WOOD_H = ("planks", "dplanks", "beam_h", "dbeam_h", "chest", "chest_paint", "paint_h", "end", "bench_front")
+WOOD_H = ("planks", "dplanks", "beam_h", "dbeam_h", "chest", "chest_paint", "paint_h", "end", "bench_front", "spoke")
 WOOD_V = ("planks_v", "beam_v", "dbeam_v", "paint_v", "door")
-METALS = ("trim", "gold", "brass", "iron", "copper", "steel", "metal", "metal_in", "hem_metal", "medallion")
+METALS = ("trim", "gold", "brass", "iron", "copper", "steel", "metal", "metal_in", "hem_metal", "medallion", "hub_cap")
 WEAVE = ("canvas", "canvas_in", "canvas2", "canvas2_in", "cloth", "cushion", "roll", "roll_end", "cut_curtain",
          "cut_valance", "cut_hem", "cut_banner", "leather", "strap", "rope_h", "panel_up", "panel_low", "carpet")
 
@@ -1713,7 +1863,8 @@ def refine(name, nat, seed):
         gain *= 1.0 + rng.uniform(-0.03, 0.03, (hh, ww))
     elif metal:
         # eclats speculaires : sous-pixel haut-gauche des maxima locaux de luminance
-        mx = (L >= Lp[:-2, 1:-1]) & (L >= Lp[2:, 1:-1]) & (L >= Lp[1:-1, :-2]) & (L >= Lp[1:-1, 2:]) & (L > L.mean() + 12)
+        thr = 20 if name == "iron" else 12             # (1.45.0 : fer moins piquete, eclats sur les rivets)
+        mx = (L >= Lp[:-2, 1:-1]) & (L >= Lp[2:, 1:-1]) & (L >= Lp[1:-1, :-2]) & (L >= Lp[1:-1, 2:]) & (L > L.mean() + thr)
         spec = np.zeros((hh, ww), bool)
         spec[::k, ::k] = mx
         up[spec, :3] = up[spec, :3] * 0.45 + np.array([255.0, 246.0, 214.0]) * 0.55
@@ -1889,6 +2040,7 @@ class Model(fd.Model):
         self._names = {}
         self._prop = None
         self.info = {}
+        self.in_interior = False        # pieces rapportees declarees pendant l'amenagement : "interior": true
 
     def bone(self, name, parent=None, pivot=(0, 0, 0)):
         return Bone(name, pivot, parent or self.root)
@@ -1939,6 +2091,8 @@ class Model(fd.Model):
         b.prop = self._prop
         b.cover = not cut and plane is None
         b.agroup = _agroup(bone)
+        b.interior = in_interior(bone)
+        b.hide = set()                  # 1.45.0 : faces declarees cachees (contact paroi / doublage), jamais exportees
         bone.boxes.append(b)
         self.boxes.append(b)
         return b
@@ -2214,7 +2368,8 @@ class Model(fd.Model):
 
     def _cull(self):
         """Retire les faces cachees : face contenue dans une autre boite pleine du meme repere ET du meme os anime, qui
-        depasse du cote de la normale."""
+        depasse du cote de la normale. Une boite du groupe interieur peut cacher une face exterieure (1.45.0) : elle
+        n'est omise que camera dehors porte fermee, la coque est alors close (audit COQUE sans l'interieur)."""
         n = 0
         groups = {}
         for b in self.boxes:
@@ -2230,10 +2385,10 @@ class Model(fd.Model):
             grids[fk] = g
         e = 1e-7
         for b in self.boxes:
-            b.culled = set()
+            b.culled = {key for key in b.hide if b.faces[key] is not None}
             grid = grids.get((_fkey(b), b.agroup), {})
             for key in KEYS:
-                if b.faces[key] is None:
+                if b.faces[key] is None or key in b.culled:
                     continue
                 k, s = fd._axis(key)
                 p = b.hi[k] if s > 0 else b.lo[k]
@@ -2250,6 +2405,102 @@ class Model(fd.Model):
                         continue
                     beyond = (c.hi[k] > p + 1e-4) if s > 0 else (c.lo[k] < p - 1e-4)
                     if beyond:
+                        b.culled.add(key)
+                        n += 1
+                        break
+        return n
+
+    def cull_more(self):
+        """Faces cachees, passe finale (1.45.0, apres le resolveur) : en plus de _cull, une face est retiree si
+        (a) l'UNION de plusieurs boites pleines du meme repere et du meme os anime, collees ou traversant son plan et
+        depassant du cote de la normale, la recouvre entierement (calcul exact par decoupage en cellules), ou
+        (b) une seule boite pleine d'un AUTRE repere (tournee) du meme os anime contient la face et la tranche de
+        0.002 devant elle (8 points : une boite est convexe). Renvoie le nombre de faces retirees en plus."""
+        e = 1e-7
+        covers = [c for c in self.boxes if c.cover]
+        same = {}
+        for c in covers:
+            same.setdefault((_fkey(c), c.agroup), []).append(c)
+        obbs = {}
+        for c in covers:
+            if c.frame is None:
+                R, ctr = np.eye(3), (c.lo + c.hi) / 2
+            else:
+                R, ctr = c.frame.Rw(), c.frame.apply((c.lo + c.hi) / 2)
+            obbs[id(c)] = (R, np.asarray(ctr, float), (c.hi - c.lo) / 2)
+        by_group = {}
+        for c in covers:
+            by_group.setdefault(c.agroup, []).append(c)
+
+        def union_covers(rect, rects):
+            (a0, a1), (b0, b1) = rect
+            for (x0, x1, y0, y1) in rects:
+                if x0 <= a0 + e and x1 >= a1 - e and y0 <= b0 + e and y1 >= b1 - e:
+                    return True
+            xs = sorted({a0, a1} | {v for r in rects for v in r[:2] if a0 < v < a1})
+            ys = sorted({b0, b1} | {v for r in rects for v in r[2:] if b0 < v < b1})
+            for i in range(len(xs) - 1):
+                xm = (xs[i] + xs[i + 1]) / 2
+                if xs[i + 1] - xs[i] < 1e-6:
+                    continue
+                for j in range(len(ys) - 1):
+                    if ys[j + 1] - ys[j] < 1e-6:
+                        continue
+                    ym = (ys[j] + ys[j + 1]) / 2
+                    if not any(x0 <= xm <= x1 and y0 <= ym <= y1 for (x0, x1, y0, y1) in rects):
+                        return False
+            return True
+
+        n = 0
+        for b in self.boxes:
+            for key in KEYS:
+                if b.faces[key] is None or key in b.culled:
+                    continue
+                k, s = fd._axis(key)
+                o = [j for j in range(3) if j != k]
+                p = b.hi[k] if s > 0 else b.lo[k]
+                rect = ((b.lo[o[0]], b.hi[o[0]]), (b.lo[o[1]], b.hi[o[1]]))
+                rects = []
+                for c in same.get((_fkey(b), b.agroup), ()):
+                    if c is b:
+                        continue
+                    if not (c.lo[k] - e <= p <= c.hi[k] + e):
+                        continue
+                    if not ((c.hi[k] > p + 1e-4) if s > 0 else (c.lo[k] < p - 1e-4)):
+                        continue
+                    x0, x1 = max(c.lo[o[0]], rect[0][0]), min(c.hi[o[0]], rect[0][1])
+                    y0, y1 = max(c.lo[o[1]], rect[1][0]), min(c.hi[o[1]], rect[1][1])
+                    if x1 - x0 > 1e-6 and y1 - y0 > 1e-6:
+                        rects.append((x0, x1, y0, y1))
+                if rects and union_covers(rect, rects):
+                    b.culled.add(key)
+                    n += 1
+                    continue
+                # (b) une boite tournee (autre repere) qui contient la face
+                pts = []
+                for ua in (0, 1):
+                    for va in (0, 1):
+                        q = np.zeros(3)
+                        q[k] = p
+                        q[o[0]] = rect[0][ua]
+                        q[o[1]] = rect[1][va]
+                        pts.append(q)
+                nl = np.zeros(3)
+                nl[k] = s * 0.002
+                pts += [q + nl for q in pts]
+                if b.frame is not None:
+                    pts = [b.frame.apply(q) for q in pts]
+                P = np.array(pts)
+                lo_w, hi_w = P.min(0), P.max(0)
+                for c in by_group.get(b.agroup, ()):
+                    if c is b or _fkey(c) == _fkey(b):
+                        continue
+                    R, ctr, half = obbs[id(c)]
+                    rad = float(np.linalg.norm(half))
+                    if np.any(lo_w > ctr + rad) or np.any(hi_w < ctr - rad):
+                        continue
+                    loc = (P - ctr) @ R
+                    if np.all(np.abs(loc) <= half + 1e-6):
                         b.culled.add(key)
                         n += 1
                         break
@@ -2282,7 +2533,12 @@ class Model(fd.Model):
             return [round(u0, 4), round(v0, 4), round(u1, 4), round(v1, 4)]
         return fd.Model.face_uv(self, b, key)
 
-    def to_json(self, png):
+    def to_json(self, png, lod=False):
+        """Export .bbmodel. 1.45.0 (contrat de docs/CARAVANES.md, « Optimisation (1.45.0) ») : une face CACHEE
+        (b.culled) n'est pas ecrite (cle absente : la face opposee reste simple face) ; une ouverture voulue (face
+        None : plans, panneaux ouverts) garde "texture": null. Un element sans aucune face dessinee n'est pas ecrit.
+        Les elements du groupe interieur (sauf glow* / cut_*) sont nommes lit_*. lod = modele de niveau de detail :
+        nom caravane_<id>_lod, meme texture (meme nom, meme ordre), sans l'image embarquee (le moteur lit le .png)."""
         elements = []
 
         K = 16.0 * self.scale             # echelle d'export (les UV restent celles du modele a l'echelle 1)
@@ -2307,12 +2563,17 @@ class Model(fd.Model):
                     c = cw
                 faces = {}
                 for key in KEYS:
-                    if b.faces[key] is None or key in b.culled:
+                    if b.faces[key] is None:
                         faces[FACE_BB[key]] = {"uv": [0, 0, 0, 0], "texture": None}
-                    else:
+                    elif key not in b.culled:
                         faces[FACE_BB[key]] = {"uv": self.face_uv(b, key), "texture": 0}
+                if not any(f["texture"] is not None for f in faces.values()):
+                    continue
+                name = b.name
+                if b.interior and not name.startswith(("glow", "cut_", "lit")):
+                    name = "lit_" + name
                 u = self._uuid()
-                el = {"name": b.name, "box_uv": False, "rescale": False, "locked": False,
+                el = {"name": name, "box_uv": False, "rescale": False, "locked": False,
                       "render_order": "default", "allow_mirror_modeling": True, "from": frm, "to": to,
                       "autouv": 0, "color": 0, "origin": bb(c), "faces": faces, "type": "cube", "uuid": u}
                 if euler is not None and any(abs(x) > 1e-4 for x in euler):
@@ -2332,11 +2593,14 @@ class Model(fd.Model):
                    "group": "", "width": TEX, "height": TEX, "uv_width": TEX, "uv_height": TEX, "particle": False,
                    "use_as_default": True, "layers_enabled": False, "sync_to_project": "", "render_mode": "default",
                    "render_sides": "auto", "frame_time": 1, "frame_order_type": "loop", "frame_order": "",
-                   "frame_interpolate": False, "visible": True, "internal": True, "saved": True, "uuid": self._uuid(),
-                   "relative_path": "../src/main/resources/assets/medievalships/textures/entity/" + tname,
-                   "source": "data:image/png;base64," + base64.b64encode(png).decode()}
-        return {"meta": {"format_version": "4.10", "model_format": "free", "box_uv": False}, "name": self.name,
-                "model_identifier": self.name, "visible_box": [10, 6, 0], "variable_placeholders": "",
+                   "frame_interpolate": False, "visible": True, "internal": not lod, "saved": True,
+                   "uuid": self._uuid(),
+                   "relative_path": "../src/main/resources/assets/medievalships/textures/entity/" + tname}
+        if not lod:
+            texture["source"] = "data:image/png;base64," + base64.b64encode(png).decode()
+        name = self.name + ("_lod" if lod else "")
+        return {"meta": {"format_version": "4.10", "model_format": "free", "box_uv": False}, "name": name,
+                "model_identifier": name, "visible_box": [10, 6, 0], "variable_placeholders": "",
                 "variable_placeholder_buttons": [], "timeline_setups": [], "unhandled_root_fields": {},
                 "resolution": {"width": TEX, "height": TEX}, "elements": elements, "outliner": outliner,
                 "textures": [texture], "animations": []}
@@ -2373,6 +2637,9 @@ def wheel(m, parent, bname, hub, r, rim=0.11, th=0.19, n_rim=14, spokes=10, hub_
     -0.044 et +0.036 (6 faces distinctes de 0.016), moyeu H / H - 0.05, chapeau H - 0.03 / H + 0.05."""
     assert n_rim % 2 == 0 and n_back % 3 == 0
     hub = np.asarray(hub, float)
+    if LOD:
+        return wheel_lod(m, parent, bname, hub, r, rim, th, n_rim, spokes, hub_r, hub_len, spoke_w, spoke_d, phase,
+                         outward)
     b = m.bone(bname, parent, pivot=tuple(hub))
     R0 = WHEEL_R0
     da = 360.0 / n_rim
@@ -2392,7 +2659,7 @@ def wheel(m, parent, bname, hub, r, rim=0.11, th=0.19, n_rim=14, spokes=10, hub_
         a = math.radians(ang)
         rm = (r0 + r) / 2
         cc = hub + R0 @ np.array([rm * math.cos(a), rm * math.sin(a), 0])
-        m.rbox(b, "%s_rayon%d" % (bname, i), cc, (L, spoke_w, spoke_d), "beam_h", R0 @ _rz(ang))
+        m.rbox(b, "%s_rayon%d" % (bname, i), cc, (L, spoke_w, spoke_d), "spoke", R0 @ _rz(ang))
     # fond sombre : plaques rectangulaires (une par secteur de 360/n_back), trois niveaux en alternance ; deux plaques
     # du meme niveau sont a 120 deg (jamais superposees) ; le moyeu couvre leurs bords interieurs
     ro = r - rim / 2 + 0.027
@@ -2419,14 +2686,60 @@ def wheel(m, parent, bname, hub, r, rim=0.11, th=0.19, n_rim=14, spokes=10, hub_
            R0 @ _rz(phi + 45.0))
     m.rbox(b, "%s_moyeu2" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len - 0.1), {"all": "dbeam_h", "+z": "end", "-z": "end"},
            R0 @ _rz(phi))
-    m.rbox(b, "%s_chapeau" % bname, hub + np.array([outward * (H + 0.01), 0, 0]), (hub_r * 1.1, hub_r * 1.1, 0.08), "trim",
-           R0 @ _rz(phi + 22.5))
+    m.rbox(b, "%s_chapeau" % bname, hub + np.array([outward * (H + 0.01), 0, 0]), (hub_r * 1.1, hub_r * 1.1, 0.08),
+           {"all": "trim", ("+z" if outward > 0 else "-z"): "hub_cap"}, R0 @ _rz(phi + 22.5))
     return b
 
 
-def octo(m, bone, name, a, b, r, side, ends, inset=1.0 / 32, extra_rot=0.0):
+def wheel_lod(m, parent, bname, hub, r, rim, th, n_rim, spokes, hub_r, hub_len, spoke_w, spoke_d, phase, outward):
+    """Roue du niveau de detail (1.45.0) : memes os, pivot, epaisseurs et materiaux que wheel(), mais jante de 12
+    troncons (un troncon a plat en bas, rayon ajuste : meme point bas, donc meme contact au sol), 8 rayons en 4
+    barres diametrales, fond sombre en trois plaques diametrales, un seul cube de moyeu et le chapeau : 21 cubes au
+    lieu de 34 a 38."""
+    b = m.bone(bname, parent, pivot=tuple(hub))
+    R0 = WHEEL_R0
+    n = 12
+    da = 360.0 / n
+    ph = 270.0 % da
+    rl = r + wheel_reach(r, rim, n_rim, phase) - wheel_reach(r, rim, n, ph)
+    seg = 2 * rl * math.tan(math.radians(da / 2)) + rim * 0.9
+    for i in range(n):
+        a = ph + i * da
+        cc = hub + R0 @ np.array([rl * math.cos(math.radians(a)), rl * math.sin(math.radians(a)), 0])
+        t = th + (0.02 if i % 2 else -0.02)
+        m.rbox(b, "%s_jante%d" % (bname, i), cc, (seg, rim, t),
+               {"all": "dbeam_h", "-y": "iron", "+x": "end", "-x": "end"}, R0 @ _rz(a + 90.0))
+    sp = phase + 180.0 / spokes
+    ns = 8
+    for i in range(ns // 2):
+        # deux rayons opposes = une barre qui traverse le moyeu ; barres vrillees de -3 a +3 deg autour de leur axe :
+        # leurs faces avant / arriere, qui se croisent dans le moyeu, ne sont jamais paralleles
+        ang = sp + i * 360.0 / ns
+        m.rbox(b, "%s_rayon%d" % (bname, i), hub, (2 * rl, spoke_w, spoke_d), "spoke",
+               R0 @ _rz(ang) @ _rx(2.0 * i - 3.0))
+    # fond : trois plaques diametrales a 60 deg, dans l'axe des troncons de la jante, sur les trois niveaux du fond
+    # complet (six plans distincts de 0.017) ; leur reunion couvre ro / cos(a) a a deg de l'axe le plus proche, donc
+    # le bord interieur de la jante (polygone de 12 cotes) ; leurs coins (1.155 ro) tombent au milieu des troncons,
+    # dans la jante
+    ri = (rl - rim / 2) / math.cos(math.radians(da / 2))
+    ro = min(ri + 0.006, (rl + rim / 2 - 0.004) / (2 / math.sqrt(3)))
+    assert ro / math.cos(math.radians(da / 2)) > ri and ro > rl - rim / 2, "fond de roue LOD trop petit"
+    hw = ro * math.tan(math.radians(30.0))
+    for j, (z0, z1) in enumerate(((-0.0425, -0.0085), (-0.0255, 0.0255), (0.0085, 0.0425))):
+        zc = (z0 + z1) / 2 * outward
+        m.rbox(b, "%s_fond%d" % (bname, j), hub + R0 @ np.array([0.0, 0.0, zc]), (2 * ro, 2 * hw, z1 - z0), "shadow",
+               R0 @ _rz(ph + 60.0 * j))
+    H = hub_len / 2
+    m.rbox(b, "%s_moyeu" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len), {"all": "dbeam_h", "+z": "end", "-z": "end"},
+           R0 @ _rz(sp + 52.0))
+    m.rbox(b, "%s_chapeau" % bname, hub + np.array([outward * (H + 0.01), 0, 0]), (hub_r * 1.1, hub_r * 1.1, 0.08),
+           {"all": "trim", ("+z" if outward > 0 else "-z"): "hub_cap"}, R0 @ _rz(sp + 29.5))
+    return b
+
+
+def octo(m, bone, name, a, b, r, side, ends, inset=1.0 / 32, extra_rot=0.0, lod_full=False):
     """Prisme octogonal de a a b (rayon r) : deux boites a 45 deg l'une de l'autre, la seconde raccourcie de inset a
-    chaque bout (faces des bouts jamais coplanaires)."""
+    chaque bout (faces des bouts jamais coplanaires). Niveau de detail : une seule boite, sauf lod_full."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     u = b - a
     L = float(np.linalg.norm(u))
@@ -2436,6 +2749,8 @@ def octo(m, bone, name, a, b, r, side, ends, inset=1.0 / 32, extra_rot=0.0):
     s = 2 * r * math.cos(math.pi / 8)
     out = []
     for k, ang in enumerate((extra_rot, extra_rot + 45.0)):
+        if LOD and k == 1 and not lod_full:
+            break                       # niveau de detail : prisme carre (un seul cube)
         v = ref - u * np.dot(ref, u)
         v /= np.linalg.norm(v)
         w = np.cross(u, v)
@@ -2485,8 +2800,9 @@ def bale(m, bone, name, c, size, mat="canvas", rope="rope_h", sink=0.04, ropes=(
     m.box(bone, name, x - sx / 2, y0, z - sz / 2, x + sx / 2, y0 + sy, z + sz / 2, mat)
     m.box(bone, name + "_bombe", x - sx / 2 + 0.03, y0 + sy - 0.01, z - sz / 2 + 0.03, x + sx / 2 - 0.03, yt,
           z + sz / 2 - 0.03, mat)
-    m.box(bone, name + "_renfle", x - sx / 2 - 0.02, y + 0.07, z - sz / 2 - 0.02, x + sx / 2 + 0.02, y0 + sy - 0.05,
-          z + sz / 2 + 0.02, mat)
+    if not LOD:
+        m.box(bone, name + "_renfle", x - sx / 2 - 0.02, y + 0.07, z - sz / 2 - 0.02, x + sx / 2 + 0.02,
+              y0 + sy - 0.05, z + sz / 2 + 0.02, mat)
     for k, dz in enumerate(f * sz for f in ropes):
         m.box(bone, "%s_corde%d" % (name, k), x - sx / 2 - 0.04, y + 0.05, z + dz - 0.025, x + sx / 2 + 0.04, yt + 0.02,
               z + dz + 0.025, rope)
@@ -2585,7 +2901,8 @@ def attach(m, bone, item, pos, size, fallback=None, block=True, rot=(0.0, 0.0, 0
     taille du bloc entier (arete, repere de construction), rotation (degres, repere de construction, matrice
     Rz . Ry . Rx comme le moteur) ; hook = crochet d'une piece pendue (debut de la chaine vanilla)."""
     a = dict(bone=bone, item=item, fallback=fallback, block=block, pos=tuple(float(v) for v in pos), size=float(size),
-             rot=tuple(float(v) for v in rot), light=light, hang=hang, state=state, hook=hook, support=support)
+             rot=tuple(float(v) for v in rot), light=light, hang=hang, state=state, hook=hook, support=support,
+             interior=bool(getattr(m, "in_interior", False)))
     m.info.setdefault("attachments", []).append(a)
     return a
 
@@ -3003,8 +3320,9 @@ def uv_defects(model):
     return bad
 
 
-def contract_problems(model, pivots):
-    """Os du contrat presents, pivots attendus (pivots = {os: (x, y, z) en blocs}), os animes non vides."""
+def contract_problems(model, pivots, lod=False):
+    """Os du contrat presents, pivots attendus (pivots = {os: (x, y, z) en blocs}), os animes non vides (sauf dans le
+    modele de niveau de detail, qui garde tous les os du modele complet), groupe interieur enfant de caisse."""
     probs = []
     elements = {e["uuid"]: e for e in model["elements"]}
     names = []
@@ -3020,8 +3338,10 @@ def contract_problems(model, pivots):
                 else:
                     rec.append(elements[ch])
         walk(g)
-        if is_anim(n) and not rec:
+        if is_anim(n) and not rec and not lod:
             probs.append("os anime vide: " + n)
+        if n == INTERIOR and (parent is None or parent["name"] != "caisse"):
+            probs.append("groupe %s hors de caisse" % INTERIOR)
         if n.startswith("cristal_") and not any(e["name"].startswith("glow") for e in rec):
             probs.append("cristal sans element glow: " + n)
         if n in pivots:
@@ -3029,7 +3349,7 @@ def contract_problems(model, pivots):
             want = np.array([-pivots[n][0] * 16, pivots[n][1] * 16, -pivots[n][2] * 16])
             if np.max(np.abs(o - want)) > 0.01:
                 probs.append("pivot de %s: %s au lieu de %s" % (n, o.tolist(), want.tolist()))
-    for n in ANIM_EXACT[:7]:
+    for n in ANIM_EXACT[:7] + (INTERIOR,):
         if n not in names:
             probs.append("os requis absent: " + n)
     for pre in ("lanterne_", "rideau_", "tissu_", "bagage_"):
@@ -3043,7 +3363,7 @@ def contract_problems(model, pivots):
     return probs, names
 
 
-def audit(model, tex, pivots=None, verbose=True, max_cubes=1600):
+def audit(model, tex, pivots=None, verbose=True, max_cubes=1600, lod=False):
     tex = np.asarray(tex)
     rep = {}
     faces = DA.faces_of(model)
@@ -3056,7 +3376,7 @@ def audit(model, tex, pivots=None, verbose=True, max_cubes=1600):
     rep["thin"] = DA.thin_cubes(model)
     rep["planes"] = plane_defects(model)
     rep["uv"] = uv_defects(model)
-    probs, names = contract_problems(model, pivots or {})
+    probs, names = contract_problems(model, pivots or {}, lod=lod)
     if len(model["elements"]) > max_cubes:
         probs.append("trop de cubes: %d" % len(model["elements"]))
     pts = np.vstack([f["corners"] for f in faces])
