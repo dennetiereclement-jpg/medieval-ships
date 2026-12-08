@@ -26,6 +26,14 @@ gauche, 3/4 arriere droit. Les caravanes dont l'apercu manque sont sautees.
         elements et pieces rapportees qui ne touchent pas la masse de la caravane (composantes connexes du graphe
         « se touchent a 3,5 cm pres » : le resolveur tient les plans decoupes a 1/32 bloc des faces voisines), hors la
         plus grande ; zero attendu.
+
+1.45 : niveau de detail.
+
+    CARAVANES_B_OUT=<dossier> python3 tools/caravanes_b/planches_b.py lod [id ...]
+        <OUT>/caravane_<id>_lod.png : modele complet (apercu, pieces rapportees comprises, sans l'interieur que le
+        moteur ne dessine pas dehors porte fermee) / LOD (<OUT>/caravane_<id>_lod.bbmodel + les pieces rapportees
+        exterieures) / ecart, vus a 30 et 20 blocs a la densite de pixels d'un ecran 1080p (champ vertical 70 degres),
+        agrandis x2 ; ecart moyen et part des pixels qui changent.
 """
 import base64
 import math
@@ -348,6 +356,108 @@ def planche_avant_apres(cid):
     return out
 
 
+# ================================================================ 1.45 : niveau de detail
+def lod_view(full, lod, desc):
+    """Modele LOD + les formes d'apercu des pieces rapportees exterieures (celles du modele d'apercu complet)."""
+    atts = desc.get("attachments") or []
+
+    def exterior(e):
+        parts = e["name"].split("_")
+        if not e["name"].startswith("apercu_") or len(parts) < 2 or not parts[1].isdigit():
+            return False
+        i = int(parts[1])
+        return i < len(atts) and not atts[i].get("interior")
+    extra = [e for e in full["elements"] if exterior(e)]
+    view = dict(lod)
+    view["elements"] = list(lod["elements"]) + extra
+    view["outliner"] = list(lod["outliner"]) + [{"name": "apercu_pieces", "origin": [0, 0, 0], "rotation": [0, 0, 0],
+                                                  "uuid": "apercu-lod", "children": [e["uuid"] for e in extra]}]
+    return view
+
+
+def exterior_view(full, desc):
+    """Modele complet sans l'interieur (os interieur et pieces rapportees "interior") : ce que le moteur dessine
+    quand la camera est dehors et la porte fermee, donc juste avant de basculer sur le LOD."""
+    atts = desc.get("attachments") or []
+    inner = set()
+
+    def walk(g, inside):
+        for c in g.get("children", []):
+            if isinstance(c, dict):
+                walk(c, inside or c["name"] == "interieur")
+            elif inside:
+                inner.add(c)
+    walk({"children": full["outliner"]}, False)
+    for e in full["elements"]:
+        parts = e["name"].split("_")
+        if e["name"].startswith("apercu_") and len(parts) > 1 and parts[1].isdigit() and int(parts[1]) < len(atts) \
+                and atts[int(parts[1])].get("interior"):
+            inner.add(e["uuid"])
+
+    def prune(g):
+        return dict(g, children=[prune(c) if isinstance(c, dict) else c for c in g.get("children", [])
+                                 if isinstance(c, dict) or c not in inner])
+    view = dict(full)
+    view["elements"] = [e for e in full["elements"] if e["uuid"] not in inner]
+    view["outliner"] = [prune(g) if isinstance(g, dict) else g for g in full["outliner"]
+                        if isinstance(g, dict) or g not in inner]
+    return view
+
+
+def planche_lod(cid):
+    full, tex = load(cid)
+    p = os.path.join(cl.OUT, "caravane_%s_lod.bbmodel" % cid)
+    if full is None or not os.path.exists(p):
+        print("apercu ou LOD manquant pour", cid)
+        return None
+    desc = load_desc(cid)
+    lod = json.load(open(p))
+    view = lod_view(full, lod, desc)
+    n_full = len(full["elements"]) - sum(1 for e in full["elements"] if e["name"].startswith("apercu_"))
+    full = exterior_view(full, desc)
+    pts = np.vstack([f["corners"] for f in cl.DA.faces_of(full)])
+    c = (pts.min(0) + pts.max(0)) / 2
+    W, H = 400, 240
+    rows, stats = [], []
+    fov = 2 * math.degrees(math.atan(H * math.tan(math.radians(35)) / 1080))     # densite d'un ecran 1080p a 70 deg
+    for dist in (30.0, 20.0):
+        for t, yaw, pitch in (("3/4 avant gauche", 38.0, 12.0), ("profil droit", -90.0, 6.0),
+                              ("3/4 arriere droit", -140.0, 14.0)):
+            a, e = math.radians(yaw), math.radians(pitch)
+            eye = c + dist * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])
+            ra = np.asarray(cl.render_in(full, tex, W, H, eye=tuple(eye), target=tuple(c), fov=fov)).astype(int)
+            rb = np.asarray(cl.render_in(view, tex, W, H, eye=tuple(eye), target=tuple(c), fov=fov)).astype(int)
+            d = np.abs(ra - rb).max(axis=2)
+            obj = (np.abs(ra - np.array([26, 24, 30])).max(axis=2) > 0) | (np.abs(rb - np.array([26, 24, 30])).max(
+                axis=2) > 0)
+            share = float((d[obj] > 40).mean()) if obj.any() else 0.0
+            mean = float(d[obj].mean()) if obj.any() else 0.0
+            heat = np.zeros_like(ra)
+            heat[..., 0] = np.clip(d * 3, 0, 255)
+            heat[..., 1] = np.where(obj, 40, 0)
+            heat[..., 2] = np.where(obj, 40, 0)
+            label = "%s a %d blocs" % (t, dist)
+            stats.append("%s : ecart moyen %.1f / 255, pixels changes (> 40) %.1f %%" % (label, mean, 100 * share))
+            rows.append((label, [Image.fromarray(x.astype(np.uint8)).resize((W * 2, H * 2), Image.NEAREST)
+                                 for x in (ra, rb, heat)]))
+    sh = Image.new("RGB", (8 + 3 * (2 * W + 8), 26 + len(rows) * (2 * H + 8)), (18, 16, 22))
+    dr = ImageDraw.Draw(sh)
+    dr.text((8, 6), "caravane_%s : COMPLET (%d elements ; sans l'interieur, comme le moteur dehors porte fermee) / LOD "
+            "(%d elements) / ECART (rouge), 1080p, champ 70 deg, x2" % (cid, n_full, len(lod["elements"])),
+            fill=(240, 230, 210))
+    for i, (t, ims) in enumerate(rows):
+        y = 26 + i * (2 * H + 8)
+        for k, im in enumerate(ims):
+            sh.paste(im, (8 + k * (2 * W + 8), y))
+        dr.text((14, y + 4), t + " - " + stats[i].split(" : ", 1)[1], fill=(235, 225, 200))
+    out = os.path.join(cl.OUT, "caravane_%s_lod.png" % cid)
+    sh.save(out)
+    for ln in stats:
+        print("  ", cid, ln)
+    print("planche:", out)
+    return out
+
+
 if __name__ == "__main__":
     if sys.argv[1:2] == ["interieur"]:
         for c in sys.argv[2:] or IDS:
@@ -355,6 +465,9 @@ if __name__ == "__main__":
     elif sys.argv[1:2] == ["avant_apres"]:
         for c in sys.argv[2:] or IDS:
             planche_avant_apres(c)
+    elif sys.argv[1:2] == ["lod"]:
+        for c in sys.argv[2:] or IDS:
+            planche_lod(c)
     elif sys.argv[1:2] == ["flottants"]:
         for c in sys.argv[2:] or IDS:
             mdl, _tex = load(c)

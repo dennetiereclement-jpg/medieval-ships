@@ -1141,6 +1141,71 @@ Pour chaque caravane, la planche montre :
 Elle donne aussi le résultat du débattement de la porte et des volumes des passagers. `avant_apres` compare avec les
 aperçus 1.42.
 
+### Modèles 1.45 : intérieur à part, LOD, faces cachées et finitions (caravanes 6–10)
+
+Les générateurs `tools/caravanes_b/` produisent, pour chaque caravane, le modèle complet et son niveau de détail,
+dans le contrat de la 1.45 (voir « Optimisation (1.45.0) »). Rien de ce qui a été retiré en 1.44 ne revient (ni
+coffres, ni marches, ni drapeaux). La vue de pilotage ne change pas : `dimensions` et `camera_focus` sont les mêmes
+qu'en 1.44.
+
+- **Groupe `interieur`** (`cb.build`) : un os `interieur` (enfant de `caisse`, même pivot, sans rotation) porte tout ce
+  qui ne se voit que de l'intérieur. On y trouve les banquettes, leurs coussins et dossiers, le tapis et la rosace du
+  plafond, la lanterne du plafond (os `lanterne_6`, `lanterne_7` chez les chasseurs), les rideaux arrière, les
+  étagères d'angle et le mobilier du thème. Ses pièces rapportées portent `"interior": true` dans le descripteur
+  (5 chez le corsaire : la lanterne du plafond, deux chandelles, un tonnelet et un crâne).
+- **Éclairage intérieur** : les éléments de ce groupe s'appellent `lit_*` (sauf les `glow_*` et les plans `cut_*`). Le
+  moteur les éclaire à la lumière de la lanterne intérieure, avec son scintillement.
+- **Faces cachées** : une face entièrement recouverte par une autre boîte pleine du même repère, qui la dépasse (collée
+  ou enfouie), n'est plus écrite. Sa clé est absente de `faces`, et la face opposée reste simple. Une ouverture voulue
+  garde `"texture": null`.
+- **LOD** (`models/entity/caravane_<id>_lod.bbmodel`, `cl.lod_json`) : même repère, mêmes os et même atlas (une seule
+  texture, au même rang). Il ne contient ni l'intérieur (l'os `interieur` reste, vide) ni les éléments de moins de
+  2 px de côté. Les faces cachées sont recalculées sur ce seul ensemble : une face que masquait un détail retiré
+  redevient visible.
+  - Le choix se fait sur ce qu'on voit de loin (`cl.visible_pixels`). Le modèle complet est rendu en tampon
+    d'identifiants, alpha de l'atlas compris, depuis 16 points de vue (8 directions, 10° et 32° de haut) à 25 blocs,
+    à la densité de pixels d'un écran 1080p (champ vertical de 70°).
+  - Toutes les vitres et lumières vues sont gardées. Viennent ensuite les éléments les plus vus, jusqu'à 35 % du
+    nombre d'éléments du modèle complet.
+- **Finitions** :
+  - roues : rais biseautés (arête claire, flanc ombré, ombre de la jante et du moyeu), flancs de jante peints (ombre
+    du bandage, joints, cheville), bandage boulonné à arête polie et bande de roulement usée par la route, moyeu à
+    deux cercles de fer peints. Les rais de fer de l'industrielle ont le même biseau, en fer (`rai_fer`) ;
+  - fenêtres éclairées : lumière chaude plus vive en haut (lanterne du plafond), banquette dans l'ombre, rideaux tirés
+    sur les côtés, bandeau de vitrail en losanges, croisillons qui portent leur ombre sur le verre, reflet en biais ;
+  - fer : joints de plaques et rivets bombés (reflet, ombre portée) ;
+  - vitre des lanternes du modèle (aperçus, lanternes `glow_lamp`) : flamme en goutte sur sa mèche, suie sous le
+    chapeau, reflet. Les lanternes violettes de l'archimage ont une cage (deux barreaux par face, de part et d'autre
+    de la flamme, et une ceinture autour des montants) ;
+  - patin de frein devant chaque roue arrière (bois à semelle de fer, desserré, à 6 cm du bandage) et son levier de
+    fer jusque sous le bas de caisse ;
+  - deux frettes de fer sur chaque limon des brancards.
+- **Boîtes de collision** : elles sont recalculées sur la géométrie finale (`cb.collision_boxes`). Les nouveautés sont
+  sous la caisse ou sur les brancards, et ne changent pas les boîtes.
+
+  | Caravane | Éléments 1.44 → 1.45 | LOD | Faces cachées retirées (complet / LOD) | Pixels changés à 30 blocs |
+  |---|---|---|---|---|
+  | industrielle | 1003 → 1011 | 353 (34,9 %) | 542 / 78 | 7,1 – 8,4 % |
+  | ruines | 908 → 916 | 320 (34,9 %) | 546 / 83 | 7,3 – 9,9 % |
+  | corsaire | 907 → 915 | 320 (35,0 %) | 543 / 69 | 4,7 – 6,4 % |
+  | archimage | 999 → 1042 | 364 (34,9 %) | 725 / 124 | 7,4 – 11,1 % |
+  | chasseur de dragons | 1022 → 1030 | 360 (35,0 %) | 560 / 101 | 3,8 – 5,2 % |
+
+  Les pixels changés (écart > 40 sur 255) se trouvent surtout sur les arêtes fines : bas de caisse, galons, petites
+  ferrures et rouages de l'industrielle. La silhouette, les roues, les vitres et leurs rideaux et les garnitures
+  dorées restent en place. Les audits sont à zéro. La porte balaie de 0 à −100° sans rien traverser. Les volumes des
+  passagers restent libres, et rien ne flotte.
+
+Planche du LOD :
+
+```bash
+CARAVANES_B_OUT=<dossier> python3 tools/caravanes_b/planches_b.py lod [id …]
+```
+
+Pour chaque caravane, la planche montre le modèle complet (pièces rapportées comprises), le LOD (pièces rapportées
+extérieures) et l'écart en rouge. Les vues sont faites à 30 et 20 blocs, à la densité d'un écran 1080p, et agrandies
+deux fois.
+
 ## Tests
 
 - JUnit : `CaravanMotionTest` (cinématique, attelage, pentes, murs, eau, place libre), `CaravanSpecTest` (descripteurs),

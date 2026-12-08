@@ -700,7 +700,7 @@ def build():
         lash_mat="chain", lug_band="iron_s", lug_lock="iron_s", bracket_mat="iron_s", finial_mat="bone_s",
         stud_mat="iron_s",
         lantern_att=dict(item="minecraft:lantern", fallback=None, light="chaude"),
-        wheel_kw=dict(cap_mat="iron_s", tyre_mat="iron"), side_barrel=False,
+        wheel_kw=dict(cap_mat="iron_s"), side_barrel=False,
         # 1.43 : porte arriere et interieur (lanterne du plafond : os lanterne_7, le brasero occupe lanterne_6)
         door_deco=porte_deco, interior_fn=interieur, interior_lantern_k=7, interior_lantern_z=-1.8,
         hinge_mat="iron_s", handle_mat="bone_s",

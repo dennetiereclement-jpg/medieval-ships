@@ -213,39 +213,92 @@ def p_cut_curtain(p):
 
 
 def p_glow_window(p):
-    """Fenetre eclairee de l'interieur : lumiere chaude (plus vive au centre), petits carreaux, croisillons sombres."""
+    """Fenetre eclairee de l'interieur (1.45) : lumiere chaude plus vive en haut (lanterne pendue au plafond), plus
+    sourde en bas (banquette en ombre), rideaux tires sur les cotes, bandeau de vitrail en losanges en haut, croisillons
+    sombres avec ombre portee sur le verre, reflet en biais dans chaque carreau."""
     w, h = p.w, p.h
+    cx, cy = w / 2, h * 0.36
     for j in range(h):
         for i in range(w):
-            d = math.hypot((i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h * 0.55) / (h / 2))
-            c = mix(V["win_l"], V["win"], min(1.0, d * 1.2))
-            c = mix(c, V["win_d"], max(0.0, d - 0.7))
-            p.put(i, j, p.jit(c, 4))
+            d = math.hypot((i + 0.5 - cx) / (w / 2), (j + 0.5 - cy) / (h * 0.62))
+            c = mix(V["win_l"], V["win"], min(1.0, d * 1.15))
+            c = mix(c, V["win_d"], max(0.0, min(1.0, d - 0.65)))
+            if j >= h * 0.72:                                   # banquette et bas de la piece, dans l'ombre
+                c = mix(c, V["win_d"], 0.35 + 0.1 * ((i + j) % 2))
+            p.put(i, j, p.jit(c, 3))
+    for i in (1, w - 2):                                          # rideaux tires, eclaires par transparence
+        for j in range(4, h - 1):
+            f = 0.5 + 0.5 * math.sin(j * 1.3 + i)
+            p.put(i, j, p.jit(mix(V["win_d"], V["cur_l"], 0.35 + 0.25 * f), 3))
+    tints = [V["cur_l"], V["emb_l"], V["ban_l"], V["emb_l"]]
+    for j in range(1, 4):                                         # vitrail en losanges (bandeau haut)
+        for i in range(1, w - 1):
+            k = ((i + (j % 2) * 2) // 2) % len(tints)
+            c = mix(V["win_l"], tints[k], 0.55)
+            if (i + j) % 4 == 0:
+                c = mix(V["wood_dd"], V["win_d"], 0.3)            # plomb du vitrail
+            p.put(i, j, p.jit(c, 3))
     dark = mix(V["wood_dd"], V["win_d"], 0.2)
     for i in range(w):
-        p.put(i, h // 2, dark)
         p.put(i, 0, dark)
         p.put(i, h - 1, dark)
+        p.put(i, 4, dark)
+        p.put(i, h // 2 + 2, dark)
+        if 0 < i < w - 1:
+            p.put(i, h // 2 + 3, mix(p.get(i, h // 2 + 3), V["win_d"], 0.45))     # ombre portee du croisillon
+            p.put(i, 5, mix(p.get(i, 5), V["win_d"], 0.4))
     for j in range(h):
-        p.put(w // 2, j, dark)
         p.put(0, j, dark)
         p.put(w - 1, j, dark)
-    for j in (h // 4, 3 * h // 4):
-        for i in range(w):
-            if i % 2 == 0:
-                p.put(i, j, mix(dark, V["win"], 0.4))
+        if j > 4:
+            p.put(w // 2, j, dark)
+            if 0 < j < h - 1:
+                p.put(w // 2 + 1, j, mix(p.get(w // 2 + 1, j), V["win_d"], 0.35))
+    for (i0, j0) in ((2, 6), (w // 2 + 2, 6), (2, h // 2 + 4), (w // 2 + 2, h // 2 + 4)):   # reflets en biais
+        for t in range(2):
+            if 0 < i0 + t < w - 1 and 0 < j0 + 1 - t < h - 1:
+                p.put(i0 + t, j0 + 1 - t, mix(p.get(i0 + t, j0 + 1 - t), (255, 250, 235), 0.4))
 
 
 def p_glow_lamp(p):
-    """Vitre de lanterne allumee, teinte de la caravane (g / gl / gd)."""
+    """Vitre de lanterne allumee, teinte de la caravane (g / gl / gd / gw), 1.45 : flamme en goutte (coeur blanc,
+    corps jaune, pointe orangee) sur sa meche et son bec sombres, halo chaud, suie en haut du verre, montants du cadre
+    en ombre sur les bords, reflet en biais."""
     w, h = p.w, p.h
+    cx, jb, jt = w / 2, h * 0.8, h * 0.28                         # base et pointe de la flamme
     for j in range(h):
         for i in range(w):
-            d = math.hypot((i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h * 0.6) / (h / 2))
-            c = mix(V["gw"], V["gl"], min(1.0, d * 1.6))
-            c = mix(c, V["g"], max(0.0, min(1.0, d * 1.3 - 0.4)))
-            c = mix(c, V["gd"], max(0.0, d - 0.85))
+            d = math.hypot((i + 0.5 - cx) / (w / 2), (j + 0.5 - h * 0.58) / (h / 2))
+            c = mix(V["gl"], V["g"], min(1.0, d * 1.3))
+            c = mix(c, V["gd"], max(0.0, min(1.0, d * 1.2 - 0.55)))
+            if j < 3:                                             # suie sous le chapeau
+                c = mix(c, V["gd"], 0.5 - 0.15 * j)
+            if i in (0, w - 1):
+                c = mix(c, V["gd"], 0.55)
             p.put(i, j, p.jit(c, 3))
+    for j in range(h):                                            # flamme
+        t = (jb - (j + 0.5)) / (jb - jt)
+        if not 0.0 <= t <= 1.0:
+            continue
+        r = 0.2 * w * (1.0 - t) ** 0.75 * min(1.0, 0.45 + 2.2 * t)
+        for i in range(w):
+            dx = abs(i + 0.5 - cx)
+            if dx < r * 0.5 and t < 0.75:
+                p.put(i, j, V["gw"])
+            elif dx < r:
+                p.put(i, j, mix(V["gl"], V["g"], 0.6) if t > 0.7 else V["gl"])
+            elif dx < r + 1.0:
+                p.put(i, j, mix(p.get(i, j), V["gl"], 0.5))
+    jw = int(jb)
+    for i in range(w):                                            # meche et bec du bruleur
+        if abs(i + 0.5 - cx) < 1.0:
+            p.put(i, jw, mix(V["gd"], (40, 24, 12), 0.5))
+        if abs(i + 0.5 - cx) < w * 0.3:
+            for jj in range(jw + 1, min(h - 1, jw + 3)):
+                p.put(i, jj, mix(V["gd"], (40, 24, 12), 0.35 + 0.15 * (jj - jw)))
+    hi = mix(V["gw"], (255, 255, 255), 0.5)
+    for t in range(3):                                            # reflet du verre
+        p.put(1 + t, 5 - t, hi)
     for i in range(w):
         p.put(i, 0, V["gd"])
         p.put(i, h - 1, V["gd"])
@@ -283,17 +336,152 @@ def p_door(p):
 
 
 def p_hubcap(p):
-    """Chapeau de moyeu : disque de garniture, liseré sombre, reflet."""
+    """Chapeau de moyeu : disque de garniture bombe (clair en haut a gauche, sombre en bas a droite), liseré sombre,
+    quatre rivets, reflet (1.45)."""
     w, h = p.w, p.h
     for j in range(h):
         for i in range(w):
             r = math.hypot(i + 0.5 - w / 2, j + 0.5 - h / 2) / (w / 2)
-            c = V["trim"] if r < 0.75 else V["trim_d"]
-            if r < 0.35:
+            t = ((i + 0.5 - w / 2) + (j + 0.5 - h / 2)) / w            # bombe : lumiere en haut a gauche
+            c = mix(V["trim"], V["trim_l"] if t < 0 else V["trim_d"], min(1.0, abs(t) * 1.2))
+            if r >= 0.75:
+                c = V["trim_d"]
+            elif r < 0.3:
                 c = V["trim_l"]
-            if i == 2 and j == 2:
-                c = V["trim_h"]
             p.put(i, j, p.jit(c, 3))
+    for (i, j) in ((1, h // 2), (w - 2, h // 2), (w // 2, 1), (w // 2, h - 2)):
+        p.put(i, j, mix(V["trim_d"], (30, 20, 10), 0.3))
+    p.put(2, 2, V["trim_h"])
+
+
+def p_rai_f(key="wood"):
+    """1.45 : rai de roue biseaute (image etiree ; la hauteur suit le rai : haut = jante, bas = moyeu) : arete claire
+    qui prend la lumiere, face mediane, flanc ombre, fil du bois en long, ombre de la jante en haut et du moyeu en bas."""
+    def paint(p):
+        dd, d, b, lt, hl = _tone5(key)
+        w, h = p.w, p.h
+        cols = [mix(dd, d, 0.5), hl, lt, mix(b, lt, 0.35), b, mix(d, dd, 0.5)]
+        rng = p.rng
+        fib = [rng.randrange(1, w - 1) for _ in range(2)]
+        for j in range(h):
+            occ = 0.0
+            if j < 2:
+                occ = 0.5 - 0.22 * j
+            elif j >= h - 3:
+                occ = 0.2 + 0.18 * (j - (h - 3))
+            for i in range(w):
+                c = cols[min(len(cols) - 1, i * len(cols) // w)]
+                if i in fib and rng.random() < 0.6:
+                    c = mix(c, d, 0.45)
+                if i == 1 and rng.random() < 0.12:
+                    c = hl
+                p.put(i, j, p.jit(mix(c, dd, occ), 3))
+    return paint
+
+
+def p_jante_f(key="wood"):
+    """1.45 : flanc de jante (image etiree ; largeur = le long de la jante, haut = sous le bandage) : ombre du bandage,
+    bois a fil tangent, arete interieure claire, joints sombres aux bouts du segment, cheville de fer."""
+    def paint(p):
+        dd, d, b, lt, hl = _tone5(key)
+        w, h = p.w, p.h
+        rng = p.rng
+        for j in range(h):
+            for i in range(w):
+                if j == 0:
+                    c = mix(dd, d, 0.3)
+                elif j == h - 1:
+                    c = lt
+                else:
+                    c = mix(b, d, 0.35) if j == 1 else b
+                    if rng.random() < 0.18:
+                        c = mix(c, d, 0.5)
+                if i in (0, w - 1):
+                    c = mix(c, dd, 0.6)
+                p.put(i, j, p.jit(c, 3))
+        p.put(w // 2, 1, V["iron_l"])
+        p.put(w // 2, 2, V["iron_d"])
+    return paint
+
+
+def p_jante_lod_f(key="wood"):
+    """1.45 : flanc de jante du LOD, qui porte aussi le bandage : bande de fer en haut (arete polie, ombre dessous),
+    puis le bois de la jante."""
+    jante = p_jante_f(key)
+
+    def paint(p):
+        jante(p)
+        dd, d = _tone5(key)[:2]
+        w = p.w
+        for i in range(w):
+            p.put(i, 0, mix(V["iron_l"], V["iron_h"], 0.4))
+            p.put(i, 1, V["iron_d"] if i in (0, w - 1) else V["iron"])
+            p.put(i, 2, p.jit(mix(dd, d, 0.3), 3))                # ombre du bandage sur la jante
+        p.put(w // 2, 1, V["iron_h"])
+    return paint
+
+
+def p_bandage(p):
+    """1.45 : flanc du bandage de fer : arete haute polie, fer sombre, ombre sous l'arete basse, boulon central
+    (tete claire, ombre), points de rouille."""
+    w, h = p.w, p.h
+    for j in range(h):
+        for i in range(w):
+            c = mix(V["iron_l"], V["iron_h"], 0.5) if j == 0 else (V["iron_d"] if j == h - 1 else V["iron"])
+            if j == 0 and (i * 5) % 7 == 0:
+                c = V["iron_l"]
+            p.put(i, j, p.jit(c, 3))
+    for i in (w // 2,):
+        p.put(i, 1, V["iron_h"])
+        p.put(i + 1, 1, V["iron_d"])
+    for i in range(1, w, 5):
+        if p.rng.random() < 0.6:
+            p.put(i, h - 1, p.jit(V["rust"], 6))
+
+
+def p_bande_roul(p):
+    """1.45 : bande de roulement du bandage (largeur = le long de l'essieu) : milieu poli par la route, bords sombres,
+    boue dans les angles."""
+    w, h = p.w, p.h
+    rng = p.rng
+    for j in range(h):
+        for i in range(w):
+            e = abs(i + 0.5 - w / 2) / (w / 2)
+            c = mix(mix(V["iron_l"], V["iron_h"], 0.4), V["iron"], min(1.0, e * 1.1)) if e < 0.7 else V["iron_d"]
+            if e > 0.6 and rng.random() < 0.2:
+                c = mix(V["dirt_d"], V["iron_d"], 0.4)
+            p.put(i, j, p.jit(c, 3))
+
+
+def p_moyeu_f(key="wood"):
+    """1.45 : flanc du moyeu (image etiree ; largeur = le long de l'essieu) : deux cercles de fer peints (arete claire,
+    ombre portee), bois au fil en long entre eux, ombre aux deux bouts."""
+    def paint(p):
+        dd, d, b, lt, hl = _tone5(key)
+        w, h = p.w, p.h
+        rng = p.rng
+        bands = (2, 3, w - 4, w - 3)
+        for j in range(h):
+            for i in range(w):
+                c = b if (i + j) % 5 else mix(b, lt, 0.4)
+                if rng.random() < 0.15:
+                    c = mix(c, d, 0.5)
+                if i in (0, w - 1):
+                    c = dd
+                elif i in (1, w - 2):
+                    c = mix(c, dd, 0.4)
+                if i in bands:
+                    c = V["iron_l"] if i in (2, w - 4) else V["iron_d"]
+                    if j % 4 == 1:
+                        c = V["iron_h"] if i in (2, w - 4) else V["iron"]
+                elif i in (4, w - 5):
+                    c = mix(c, dd, 0.35)
+                if j == 0:
+                    c = mix(c, lt, 0.3)
+                elif j == h - 1:
+                    c = mix(c, dd, 0.35)
+                p.put(i, j, p.jit(c, 3))
+    return paint
 
 
 def p_cut_medallion(p):
@@ -644,16 +832,28 @@ def p_moss(p):
 
 
 def p_iron(p):
-    """Fer noirci : plaques sombres, rouille en taches et coulures, rivets clairs."""
+    """Fer noirci : plaques sombres, joints de plaques (ombre et levre claire), rouille en taches et coulures, rivets
+    bombes (reflet en haut a gauche, ombre portee en bas a droite), 1.45."""
     p.cells(V["iron"], V["iron_l"], V["iron_d"], 2, 2, 6, 0.3, 0.3)
     rng = p.rng
+    for j in range(p.h):                                          # joints de plaques
+        for i in range(p.w):
+            if j % 32 == 31 or i % 32 == 31:
+                p.put(i, j, mix(V["iron_d"], (10, 8, 6), 0.35))
+            elif j % 32 == 0 or i % 32 == 0:
+                p.put(i, j, mix(p.get(i, j), V["iron_l"], 0.35))
     for _ in range(14):
         i, j = rng.randrange(p.w), rng.randrange(p.h)
         for d in range(rng.randint(1, 4)):
             p.put(i, j + d, p.jit(V["rust"] if d else V["rust_l"], 8))
     for i in range(4, p.w, 8):
         for j in range(4, p.h, 8):
-            p.put(i, j, V["iron_l"])
+            p.put(i, j, V["iron_h"])
+            p.put(i + 1, j, V["iron_l"])
+            p.put(i, j + 1, V["iron_l"])
+            p.put(i + 1, j + 1, V["iron_d"])
+            p.put(i + 2, j + 1, mix(p.get(i + 2, j + 1), V["iron_d"], 0.5))
+            p.put(i + 1, j + 2, mix(p.get(i + 1, j + 2), V["iron_d"], 0.5))
 
 
 def _rope(p, horizontal):
@@ -1572,8 +1772,10 @@ class Model(fd.Model):
                     c = cw
                 faces = {}
                 for key in KEYS:
-                    if b.faces[key] is None or key in b.culled:
-                        faces[FACE_BB[key]] = {"uv": [0, 0, 0, 0], "texture": None}
+                    if b.faces[key] is None:
+                        faces[FACE_BB[key]] = {"uv": [0, 0, 0, 0], "texture": None}     # ouverture voulue
+                    elif key in b.culled:
+                        continue        # 1.45 : face cachee (collee ou enfouie) : cle absente (face opposee simple)
                     else:
                         faces[FACE_BB[key]] = {"uv": self.face_uv(b, key), "texture": 0}
                 u = self._uuid()
@@ -2780,6 +2982,9 @@ BASE_MATERIALS = {
     # 1.43 : interieur et porte arriere (les themes les remplacent dans leurs materiaux EXTRA)
     "lambris": (64, 64, p_lambris_f()), "tapis": (16, 64, p_tapis_f()), "banc": (32, 6, p_banc_f()),
     "porte_ar": (12, 20, p_porte_ar_f()),
+    # 1.45 : roues (rais biseautes, flancs de jante, bandage boulonne, moyeu cercle)
+    "rai": (6, 20, p_rai_f("wood")), "rai_fer": (6, 20, p_rai_f("iron")), "jante": (10, 4, p_jante_f("wood")),
+    "bandage": (12, 3, p_bandage), "jante_lod": (10, 6, p_jante_lod_f("wood")), "bande_roul": (4, 12, p_bande_roul), "moyeu": (16, 8, p_moyeu_f("wood")),
 }
 MATERIALS = dict(BASE_MATERIALS)
 CUT = {n for n in MATERIALS if n.startswith("cut_")}
@@ -2989,6 +3194,17 @@ def lantern(m, parent, k, hook, w=0.3, hg=0.36, chain=0.16, metal="trim_s", glas
           x + w / 2 - 0.75 * P, y3 + 0.5 * P, z + w / 2 - 0.75 * P, glass)
     m.box(b, "lanterne_%d_socle" % k, x - w / 2 - P, y4 - 1.5 * P, z - w / 2 - P, x + w / 2 + P, y4, z + w / 2 + P,
           metal)
+    # 1.45 : cage devant le verre : deux barreaux par face (a un quart de la largeur, la flamme reste au milieu) et
+    # une ceinture autour des montants au tiers bas
+    gb, tb = w / 2 - 0.03, 0.3 * P
+    for s_ in (-1, 1):
+        m.box(b, "lanterne_%d_barreau_x%d" % (k, s_ > 0), x + s_ * w / 4 - tb, y4 - 0.02, z - gb, x + s_ * w / 4 + tb,
+              y3 + 0.02, z + gb, metal)
+        m.box(b, "lanterne_%d_barreau_z%d" % (k, s_ > 0), x - gb, y4 - 0.02, z + s_ * w / 4 - tb, x + gb, y3 + 0.02,
+              z + s_ * w / 4 + tb, metal)
+    yc_ = y4 + hg * 0.3
+    m.box(b, "lanterne_%d_ceinture" % k, x - w / 2 - 0.017, yc_, z - w / 2 - 0.017, x + w / 2 + 0.017, yc_ + 0.6 * P,
+          z + w / 2 + 0.017, metal)
     m.box(b, "lanterne_%d_pointe" % k, x - w * 0.18, y4 - 3.5 * P, z - w * 0.18, x + w * 0.18, y4 - 1.5 * P,
           z + w * 0.18, metal)
     return (x, (y3 + y4) / 2, z)
@@ -3716,6 +3932,204 @@ def att_obbs(atts, model=None):
 
 
 # ================================================================ finition : export, descripteur, icone, audit
+# ================================================================ 1.45 : niveau de detail (LOD)
+LOD_SHARE = 0.35                    # au plus 35 % des elements du modele complet
+LOD_DROP = ("interieur",)           # groupes sans elements dans le LOD (leurs os restent, vides : memes noms d'os)
+LOD_KEEP = ("_jante_", "_rai_", "_moyeu", "_chapeau",     # roues (elles tournent : toujours la meme silhouette)
+            "_rideau_")                                       # rideaux devant les vitres (sinon la vitre nue brille)
+LOD_SKIP = ("_bandage_",)           # le bandage est porte par la jante du LOD (LOD_RIM)
+LOD_RIM = 0.015                     # la jante du LOD s'epaissit vers l'exterieur (2 cm sous le bord du bandage : jamais
+                                    # sous le sol) et porte le bandage peint (jante_lod, bande_roul)
+
+
+def _chain_names(b):
+    out = []
+    x = b.bone
+    while x is not None:
+        out.append(x.name)
+        x = x.parent
+    return out
+
+
+def _face_area_px(b):
+    d = sorted(((b.hi - b.lo) * 16).tolist(), reverse=True)
+    return d[0] * d[1]
+
+
+def _id_buffer(quads, alpha, W, H, eye, target, fov):
+    """Tampon d'identifiants (meme rasteriseur que doorlib_large.render, alpha de l'atlas respecte) : pour chaque
+    pixel, l'indice du quad visible le plus proche (-1 : fond)."""
+    eye, target = np.array(eye, float), np.array(target, float)
+    fwd = target - eye
+    fwd /= np.linalg.norm(fwd)
+    right = np.cross(fwd, np.array([0, 1, 0.0]))
+    right /= np.linalg.norm(right)
+    up = np.cross(right, fwd)
+    ids = np.full((H, W), -1, np.int32)
+    zbuf = np.full((H, W), np.inf)
+    f = (H / 2) / math.tan(math.radians(fov) / 2)
+    th, tw = alpha.shape
+    for qi, (corners, uvs) in enumerate(quads):
+        d = np.asarray(corners) - eye
+        z = d @ fwd
+        if z.min() <= 0.05:
+            continue
+        P = np.stack([W / 2 + (d @ right) * f / z, H / 2 - (d @ up) * f / z, z], 1)
+        for tri in ((0, 1, 2), (0, 2, 3)):
+            a, b, c = P[list(tri)]
+            ua, ub, uc = (np.asarray(uvs[i], float) for i in tri)
+            x0, x1 = int(max(0, math.floor(min(a[0], b[0], c[0])))), int(min(W - 1, math.ceil(max(a[0], b[0], c[0]))))
+            y0, y1 = int(max(0, math.floor(min(a[1], b[1], c[1])))), int(min(H - 1, math.ceil(max(a[1], b[1], c[1]))))
+            if x0 > x1 or y0 > y1:
+                continue
+            det = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+            if abs(det) < 1e-9:
+                continue
+            xs_, ys_ = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+            w0 = ((b[1] - c[1]) * (xs_ - c[0]) + (c[0] - b[0]) * (ys_ - c[1])) / det
+            w1 = ((c[1] - a[1]) * (xs_ - c[0]) + (a[0] - c[0]) * (ys_ - c[1])) / det
+            w2 = 1 - w0 - w1
+            mask = (w0 >= -1e-6) & (w1 >= -1e-6) & (w2 >= -1e-6)
+            if not mask.any():
+                continue
+            iz = w0 / a[2] + w1 / b[2] + w2 / c[2]
+            zz = 1 / iz
+            uu = (w0 * ua[0] / a[2] + w1 * ub[0] / b[2] + w2 * uc[0] / c[2]) * zz
+            vv = (w0 * ua[1] / a[2] + w1 * ub[1] / b[2] + w2 * uc[1] / c[2]) * zz
+            tx = np.clip(np.floor(uu).astype(int), 0, tw - 1)
+            ty = np.clip(np.floor(vv).astype(int), 0, th - 1)
+            mask &= alpha[ty, tx] > 127
+            sub = zbuf[y0:y1 + 1, x0:x1 + 1]
+            mask &= zz < sub - 1e-5
+            if not mask.any():
+                continue
+            sub[mask] = zz[mask]
+            ids[y0:y1 + 1, x0:x1 + 1][mask] = qi
+    return ids
+
+
+LOD_VIEWS = [(yaw, pitch) for pitch in (10.0, 32.0) for yaw in range(0, 360, 45)]
+LOD_DIST = 25.0                     # blocs (le moteur bascule a 28) ; densite de pixels d'un ecran 1080p a 70 degres
+
+
+def visible_pixels(model, tex):
+    """Ce que chaque element (par nom) pese vu de loin : pixels ou il est vu de LOD_VIEWS a LOD_DIST blocs, comme a
+    l'ecran (1080p, champ vertical de 70 degres), chaque pixel compte d'autant plus que sa couleur (texture moyenne de
+    la face) s'ecarte de la luminance moyenne de la caravane (garnitures dorees sur bois sombre, bandes claires...)."""
+    fs = DA.faces_of(model)
+    quads = [(f["corners"], f["uvs"]) for f in fs]
+    names = [f["el"] for f in fs]
+    pts = np.vstack([f["corners"] for f in fs])
+    c = (pts.min(0) + pts.max(0)) / 2
+    W, H = 360, 240
+    fov = 2 * math.degrees(math.atan(H * math.tan(math.radians(35)) / 1080))
+    arr = np.asarray(tex)
+    alpha = arr[..., 3]
+    cnt = np.zeros(len(quads))
+    for yaw, pitch in LOD_VIEWS:
+        a, e = math.radians(yaw), math.radians(pitch)
+        eye = c + LOD_DIST * np.array([math.sin(a) * math.cos(e), math.sin(e), math.cos(a) * math.cos(e)])
+        ids = _id_buffer(quads, alpha, W, H, eye, c, fov)
+        u, n = np.unique(ids[ids >= 0], return_counts=True)
+        cnt[u] += n
+    lum = np.zeros(len(quads))
+    th, tw = alpha.shape
+    for qi in np.nonzero(cnt)[0]:
+        uv = np.asarray(quads[qi][1], float)
+        u0, v0 = np.clip(np.floor(uv.min(0)).astype(int), 0, [tw - 1, th - 1])
+        u1, v1 = np.clip(np.ceil(uv.max(0)).astype(int), [u0 + 1, v0 + 1], [tw, th])
+        reg = arr[v0:v1, u0:u1, :3].reshape(-1, 3).astype(float)
+        lum[qi] = float((reg @ np.array([0.299, 0.587, 0.114])).mean())
+    ref = float((lum * cnt).sum() / max(1.0, cnt.sum()))
+    wgt = 1.0 + np.maximum(0.0, np.abs(lum - ref) - 15.0) / 30.0
+    px = {}
+    for qi in np.nonzero(cnt)[0]:
+        px[names[qi]] = px.get(names[qi], 0.0) + float(cnt[qi] * wgt[qi])
+    return px
+
+
+def lod_select(m, share=LOD_SHARE, px=None):
+    """Boites du LOD : ni l'interieur ni les elements de moins de 2 px de cote ; toutes les vitres et lumieres
+    (glow) vues ; puis les elements les plus vus de loin (px : pixels vus par nom d'element, voir visible_pixels),
+    jusqu'a share du nombre d'elements du modele complet. Sans px : roues (jante, rais, moyeu), plus grand element de
+    chaque os, puis les plus grandes faces."""
+    n_max = int(share * len(m.boxes))
+    cand = [b for b in m.boxes if not set(_chain_names(b)) & set(LOD_DROP)]
+    big = [b for b in cand if float(((b.hi - b.lo) * 16).max()) >= 2.0]
+    if px is not None:
+        same = {}
+        for b in m.boxes:
+            same[b.name] = same.get(b.name, 0) + 1
+        score = {id(b): px.get(b.name, 0) / same[b.name] for b in cand}
+        must = [b for b in cand if (b.name.startswith("glow") and score[id(b)] > 0) or any(k in b.name for k in LOD_KEEP)]
+        ids = {id(b) for b in must}
+        rest = sorted((b for b in big if id(b) not in ids and score[id(b)] > 0 and not any(k in b.name for k in LOD_SKIP)),
+                      key=lambda b: -score[id(b)])
+        return must + rest[:max(0, n_max - len(must))]
+    must = {id(b): b for b in cand if b.name.startswith("glow") or any(k in b.name for k in LOD_KEEP)}
+    by_bone = {}
+    for b in big:
+        by_bone.setdefault(id(b.bone), []).append(b)
+    for bs in by_bone.values():
+        if not any(id(x) in must for x in bs):
+            bb = max(bs, key=_face_area_px)
+            must[id(bb)] = bb
+    rest = sorted((b for b in big if id(b) not in must), key=_face_area_px, reverse=True)
+    return list(must.values()) + rest[:max(0, n_max - len(must))]
+
+
+def lod_json(m, png, share=LOD_SHARE, full=None):
+    """Modele LOD (meme repere, memes os, memes textures dans le meme ordre) : les boites de lod_select (classees aux
+    pixels vus du modele complet exporte full), faces cachees recalculees sur ce seul ensemble (une face que masquait
+    un detail retire redevient visible)."""
+    px = visible_pixels(full, m.atlas.arr) if full is not None else None
+    kept = lod_select(m, share, px)
+    ids = {id(b) for b in kept}
+    saved_boxes, saved = m.boxes, {}
+    saved_culled = {id(b): b.culled for b in saved_boxes}
+
+    def walk(bone):
+        saved[id(bone)] = bone.boxes
+        bone.boxes = [b for b in bone.boxes if id(b) in ids]
+        for ch in bone.children:
+            walk(ch)
+
+    def back(bone):
+        bone.boxes = saved[id(bone)]
+        for ch in bone.children:
+            back(ch)
+    walk(m.root)
+    m.boxes = [b for b in saved_boxes if id(b) in ids]
+    rims = []
+    for b in m.boxes:
+        if "_jante_" in b.name and b.frame is not None and px is not None:
+            rims.append((b, b.hi.copy(), dict(b.faces)))
+            b.hi = b.hi.copy()
+            b.hi[1] += LOD_RIM
+            for k in ("+x", "-x"):
+                if b.faces[k] is not None:
+                    b.faces[k] = ("jante_lod", "stretch")
+            if b.faces["+y"] is not None:
+                b.faces["+y"] = ("bande_roul", "stretch")
+    try:
+        m._cull()
+        model = m.to_json(png)
+    finally:
+        for b, hi, fc in rims:
+            b.hi, b.faces = hi, fc
+        m.boxes = saved_boxes
+        back(m.root)
+        for b in saved_boxes:
+            b.culled = saved_culled[id(b)]
+    model["name"] = m.name + "_lod"
+    return model
+
+
+def hidden_faces(model):
+    """Faces cachees retirees d'un modele exporte (cles absentes de faces)."""
+    return sum(6 - len(e["faces"]) for e in model["elements"])
+
+
 def finish(m, desc, pivots=None, required=(), write=True, label="", verbose=False, fix=True, preview=True):
     """resolve + trous + export (.bbmodel x2, atlas, icone) + descripteur desc + audit + grande planche (avec un
     apercu des pieces rapportees du descripteur, jamais exporte ; modele d'apercu sauve dans OUT pour la planche
@@ -3729,6 +4143,10 @@ def finish(m, desc, pivots=None, required=(), write=True, label="", verbose=Fals
     A = m.atlas
     png = A.save(write)
     model = m.to_json(png)
+    lod = lod_json(m, png, full=model)
+    print("  LOD %s: %d elements sur %d (%.1f %%) ; faces cachees retirees : complet %d, LOD %d" % (
+        m.name, len(lod["elements"]), len(model["elements"]), 100.0 * len(lod["elements"]) / len(model["elements"]),
+        hidden_faces(model), hidden_faces(lod)))
     if callable(desc):
         desc = desc(model)
     if write:
@@ -3737,6 +4155,8 @@ def finish(m, desc, pivots=None, required=(), write=True, label="", verbose=Fals
             os.makedirs(os.path.dirname(p), exist_ok=True)
             with open(p, "w") as f:
                 json.dump(model, f, separators=(",", ":"))
+        with open(os.path.join(ASSETS, "models/entity/%s_lod.bbmodel" % m.name), "w") as f:
+            json.dump(lod, f, separators=(",", ":"))
         p = os.path.join(ASSETS, "caravanes/%s.json" % m.name)
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as f:
@@ -3754,6 +4174,8 @@ def finish(m, desc, pivots=None, required=(), write=True, label="", verbose=Fals
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "%s_apercu.bbmodel" % m.name), "w") as f:
         json.dump(view, f, separators=(",", ":"))
+    with open(os.path.join(OUT, "%s_lod.bbmodel" % m.name), "w") as f:
+        json.dump(lod, f, separators=(",", ":"))
     return model, rep
 
 
