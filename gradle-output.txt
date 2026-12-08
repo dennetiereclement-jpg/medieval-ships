@@ -1,0 +1,400 @@
+[02:30:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: CaravanApi.board on a seat inside (seat 1)
+[02:30:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the door opens as a passenger takes a seat inside
+[02:30:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: and closes behind him (1.5 s)
+[02:30:58] [Server thread/INFO]: Player209 stopped riding Royal Caravan
+[02:30:59] [Server thread/INFO]: Successfully filled 639 block(s)
+[02:31:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: on dirt_path (true): 0.20 b/t, sign 1
+[02:31:05] [Server thread/INFO]: Successfully filled 639 block(s)
+[02:31:05] [Server thread/INFO]: Successfully filled 639 block(s)
+[02:31:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: on grass_block (true): 0.17 b/t, sign 0
+[02:31:12] [Server thread/INFO]: Successfully filled 639 block(s)
+[02:31:12] [Server thread/INFO]: Successfully filled 639 block(s)
+[02:31:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: on sand (true): 0.12 b/t, sign -1
+[02:31:19] [Server thread/INFO]: Successfully filled 639 block(s)
+[02:31:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: faster on a path than on grass, slower in sand (0.20 > 0.17 > 0.12 b/t)
+[02:31:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: by roadSpeed 1.2 and roughSpeed 0.7 (1.20, 0.70)
+[02:31:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.43: the ground's sign on the driver's HUD (path 1, grass 0, sand -1)
+[02:31:19] [Server thread/INFO]: Removed 3 item(s) from player Player209
+[02:31:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.43: done
+[02:31:19] [Server thread/INFO]: Set the time to 6000
+[02:31:19] [Server thread/INFO]: Player209 is not riding any vehicle
+[02:31:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a caravan for the spurs, the player on its bench
+[02:31:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: below the gallop Sprint does nothing (0 touches, 0 refusals, 4 ready)
+[02:31:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: gallop 0.260 b/t (step 3), with a spur: top 0.351, mean 0.351 b/t, 3 spurs left
+[02:31:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: galloping first (0.260 b/t)
+[02:31:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the real Sprint key gives a touch of the spurs (1 touches, 3 left)
+[02:31:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the burst goes beyond the gallop (top 0.351, mean 0.351 against 0.260 b/t; +35 % asked)
+[02:31:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the spurs' rowels on the HUD (2 ready shown)
+[02:31:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the horse answers each touch and its sounds are played (2 answers, 2 sounds)
+[02:31:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: four spurs spent (4 touches, 0 left), burst over 39 ticks after the last; refused: 0.260 -> 0.221 b/t
+[02:31:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: four spurs, spent one per touch (4, 0 left)
+[02:31:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: with none left the horse refuses (1 refusal)
+[02:31:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: and slows down a little (0.260 -> 0.221 b/t)
+[02:31:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: a spur back 64 ticks after the stop began (the burst ended about 60 ticks before), client sees 1 ready, charge 0.0
+[02:31:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a spur comes back after a while, seen by the client (64 ticks, 1)
+[02:31:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: mode "maintenir": Sprint at the gallop spurs too (0.260 -> 0.351 b/t, 1 touch)
+[02:31:44] [Server thread/INFO]: Successfully filled 126 block(s)
+[02:31:44] [Server thread/INFO]: Successfully filled 129 block(s)
+[02:31:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a caravan at the start of the L road
+[02:32:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: L road: horse on the path 98 % of 313 ticks, followed 327 ticks, final yaw -89.825 (body -89.496), at x 30.095 z 11.968, articulation up to 23.813
+[02:32:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: launched with no direction, the horse follows the L road's turn (yaw -89.825, on the second leg)
+[02:32:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: and stays on the road (horse on the path 98 % of the way)
+[02:32:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the HUD's road sign moves while the horse follows (true, 748 frames)
+[02:32:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: right held: yaw -89.825 -> -80.465, following false; released, following again after 12 ticks
+[02:32:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the Right key takes the reins back at once (yaw -89.825 -> -80.465)
+[02:32:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: released, the horse follows the road again after about half a second (12 ticks)
+[02:32:04] [Server thread/INFO]: Successfully filled 255 block(s)
+[02:32:04] [Server thread/INFO]: Successfully filled 156 block(s)
+[02:32:04] [Server thread/INFO]: Successfully filled 162 block(s)
+[02:32:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: T road: horse on the path 98 %, final yaw -89.293 (left), z 21.927
+[02:32:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: at a T the horse turns onto the bar and stays on the road (yaw -89.293, 98 % on the path)
+[02:32:23] [Server thread/INFO]: Successfully filled 318 block(s)
+[02:32:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: done
+[02:32:24] [Server thread/INFO]: Player209 is not riding any vehicle
+[02:32:24] [Server thread/INFO]: Set the time to 6000
+[02:32:24] [Server thread/INFO]: No entity was found
+[02:32:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: solid by default, a royal caravan summoned in its lane (true, true)
+[02:32:24] [Server thread/INFO]: Teleported Player209 to 21084.812000, -59.000000, -24.410000
+[02:32:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: walking at the flank for 2 s: stopped at local x 1.61 (the flank at 1.31, the player's half width 0.3), depth 0.00, the server has him at 1.61
+[02:32:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a player walking at the flank stops against it (local x 1.61, flank + half width 1.61)
+[02:32:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the server sees him there too (1.61)
+[02:32:28] [Server thread/INFO]: Set Player209's game mode to Survival Mode
+[02:32:28] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[02:32:28] [Server thread/INFO]: Teleported Player209 to 21080.500000, -53.981000, -24.410000
+[02:32:28] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[02:32:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a player stands on the roof (feet at local y 4.62, roof 4.62, on ground true)
+[02:32:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: on the roof while it rolled 4.95 blocks: local x 0.00 -> 0.00, z 0.09 -> 0.09, feet off the roof by 0.00 at worst
+[02:32:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: standing on the roof he is carried along (4.95 blocks rolled, moved on the roof by 0.00)
+[02:32:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: over 5 s on the roof in survival, not taken for a flying player (still connected)
+[02:32:33] [Server thread/INFO]: Set Player209's game mode to Creative Mode
+[02:32:33] [Server thread/INFO]: Removed every effect from Player209
+[02:32:33] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[02:32:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: Shift steps the driver down beside it, free of its body and horse (true, local 2.42, 2.96, depth 0.00 / 0.00)
+[02:32:34] [Server thread/INFO]: Teleported Player209 to 21080.750000, -59.000000, -12.550000
+[02:32:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: the team rolled into the player: local x 0.25 -> 1.97, z 7.00 -> 1.56, deepest in its boxes 0.00, shoves 9; the villager at local x -1.60, z 3.12, depth 0.00, server shoves 11
+[02:32:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a team rolling into a player shoves him out of its way, never through him (deepest 0.00, 9 shoves)
+[02:32:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: ... aside of its path (local x 1.97)
+[02:32:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: and a villager in its way too, unhurt (depth 0.00)
+[02:32:38] [Server thread/INFO]: Villager class_1646['Villager'/2026, l='ServerLevel[New World]', x=21078.90, y=-59.00, z=-9.81] died, message: 'Villager was killed'
+[02:32:38] [Server thread/INFO]: Killed Villager
+[02:32:38] [Render thread/INFO]: Villager class_1646['Villager'/2026, l='ClientLevel', x=21079.19, y=-59.00, z=-9.88] died, message: 'Villager died'
+[02:32:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: the mouse alone (real cursor): orbit 81.00°, free look true, button held false, phase ACTIVE
+[02:32:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: driving, the mouse alone turns the camera round the caravan (81.00°, no button)
+[02:32:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: ... the player and the caravan not turned (yaw -105.00 -> -105.00)
+[02:32:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: at a standstill the camera stays where the mouse left it (81.00 -> 81.00° after 5.5 s)
+[02:32:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: rolling without the mouse: 81.00° before the 4.00 s (speed 0.09, rolled untouched 2.29 s), 29.36° after, 0.07° 6 s later
+[02:32:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: rolling, it swings back behind progressively after the delay (81.00 -> 29.36 -> 0.07°)
+[02:33:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: the body's sway at the trot drawn with swayScale 1.80
+[02:33:03] [Server thread/INFO]: Player209 stopped riding Royal Caravan
+[02:33:04] [Server thread/INFO]: Player209 is not riding any vehicle
+[02:33:04] [Server thread/INFO]: Set the time to 6000
+[02:33:04] [Server thread/INFO]: Set the weather to clear
+[02:33:04] [Server thread/INFO]: A player is required to run this command here
+[02:33:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the key "Appeler ma caravane" is registered (H)
+[02:33:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a whistle without a caravan summoned: told, none summoned (NONE)
+[02:33:04] [Server thread/INFO]: Teleported Player209 to 21008.500000, -59.000000, 44.000000
+[02:33:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the key makes the caravan set off towards its owner, 20.00 blocks away (call true)
+[02:33:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the whistle sent and heard (1 sent, 1 heard)
+[02:33:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: called from 20.00 blocks, arrived in 136 ticks at 3.89 blocks from the horse's chest (top speed 0.17 b/t, 0.00 blocks aside at most)
+[02:33:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: it stops a few blocks from him (3.89 blocks, arrivals 1, speed 0.00)
+[02:33:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: it came at a trot, straight (0.17 b/t, 0.00 aside)
+[02:33:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: already there: told; again at once: ignored (ALREADY_HERE, null)
+[02:33:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: beyond caravanes.whistleRange: « trop loin », it stays (TOO_FAR)
+[02:33:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: aboard: told (ABOARD)
+[02:33:13] [Server thread/INFO]: Player209 stopped riding Royal Caravan
+[02:33:14] [Server thread/INFO]: Successfully filled 52 block(s)
+[02:33:14] [Server thread/INFO]: Teleported Player209 to 21008.500000, -59.000000, 36.500000
+[02:33:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a wall on its way: it stops before it, « bloquée » (blocks 1, horse at z 28.14, wall at 30)
+[02:33:18] [Server thread/INFO]: Successfully filled 52 block(s)
+[02:33:18] [Server thread/INFO]: Nouvelle robe de votre cheval : noir.
+[02:33:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: /caravane robe noir: synced to the client, drawn (noir, medievalships:textures/entity/caravane_cheval_noir.png)
+[02:33:18] [Server thread/INFO]: Teleported Player209 to 21013.000000, -58.720000, 22.100000
+[02:33:19] [Server thread/INFO]: Nouvelle robe de votre cheval : palomino, balzanes et liste.
+[02:33:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: /caravane robe palomino balzanes: the coat and its markings drawn (palomino/balzanes, medievalships:textures/entity/caravane_cheval_palomino.png, medievalships:textures/entity/caravane_cheval_marques_balzanes.png)
+[02:33:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the coat is saved, his next caravan wears it (palomino/balzanes / palomino/balzanes)
+[02:33:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: CaravanApi.setCoat sets a coat at once, refuses an unknown one
+[02:33:20] [Server thread/INFO]: Nouvelle robe de votre cheval : celle de chaque caravane.
+[02:33:20] [Server thread/INFO]: Set the weather to rain
+[02:33:28] [Server thread/INFO]: Set the weather to rain & thunder
+[02:33:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: seated inside in the rain, the rain on the canvas is heard (volume 0.55)
+[02:33:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: louder in a thunderstorm (0.55 -> 0.99)
+[02:33:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: drops drip off the eaves (273 in 13 s)
+[02:33:34] [Server thread/INFO]: Player209 stopped riding Royal Caravan
+[02:33:34] [Server thread/INFO]: Teleported Player209 to 21013.475000, -57.795000, 17.050000
+[02:33:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: outside, the canvas' rain fades away (0.00)
+[02:33:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: rain on the canvas 0.55, in the thunderstorm 0.99, loops started 2
+[02:33:38] [Server thread/INFO]: Set the weather to clear
+[02:34:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: on a trip, the driver whistles or talks by himself after 20 s of travel (after 20.50 s: Line[kind=1, index=2, answer=0])
+[02:34:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a tune forced by the API is played on the client (vehicle.driver.tune_3, playing true)
+[02:34:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the same tune for everybody (server Line[kind=1, index=2, answer=0], client Line[kind=1, index=2, answer=0])
+[02:34:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: notes rise from the driver while he whistles (3)
+[02:34:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: a change of step stops the tune at once (Line[kind=0, index=0, answer=0])
+[02:34:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: words to the horse in the driver's bubble (Line[kind=2, index=0, answer=2], « medievalships.caravane.cocher.parole.1 »)
+[02:34:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.44: the horse answers its driver now and then (HeadToss)
+[02:34:07] [Server thread/INFO]: Player209 stopped riding Royal Caravan
+[02:34:07] [Server thread/INFO]: Nouvelle robe de votre cheval : celle de chaque caravane.
+[02:34:07] [Server thread/INFO]: Set the weather to clear
+[02:34:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.44: done (11 coats to choose from)
+[02:34:07] [Server thread/INFO]: Player209 is not riding any vehicle
+[02:34:07] [Server thread/INFO]: No items were found on player Player209
+[02:34:07] [Server thread/INFO]: Target has no effects to remove
+[02:34:07] [Server thread/INFO]: No entity was found
+[02:34:07] [Server thread/INFO]: Unmarked 63 chunks in minecraft:overworld from [1310, -2] to [1318, 4] for force loading
+[02:34:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: done
+[02:34:07] [Server thread/INFO]: Player209 is not riding any vehicle
+[02:34:07] [Server thread/INFO]: Set Player209's game mode to Spectator Mode
+[02:34:07] [Server thread/INFO]: Teleported Player209 to 6000.500000, -48.000000, -59.500000
+[02:34:07] [Server thread/INFO]: Marked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] to be force loaded
+[02:34:08] [Server thread/INFO]: Marked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] to be force loaded
+[02:34:08] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[02:34:10] [Server thread/INFO]: No entity was found
+[02:34:10] [Server thread/INFO]: Successfully filled 31347 block(s)
+[02:34:10] [Server thread/INFO]: No blocks were filled
+[02:34:10] [Server thread/INFO]: No blocks were filled
+[02:34:10] [Server thread/INFO]: No blocks were filled
+[02:34:10] [Server thread/INFO]: No blocks were filled
+[02:34:10] [Server thread/INFO]: No blocks were filled
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 2436 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 1827 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:10] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:11] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 31262 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 19894 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:12] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:13] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:13] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:13] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:13] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:13] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:13] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:14] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:14] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:14] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:14] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:14] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:15] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:15] [Server thread/INFO]: Successfully filled 30954 block(s)
+[02:34:15] [Server thread/INFO]: Successfully filled 14070 block(s)
+[02:34:15] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6692ms or 133 ticks behind
+[02:34:17] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[02:34:17] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[02:34:17] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[02:34:17] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[02:34:17] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[02:34:17] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[02:34:17] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[02:34:17] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[02:34:17] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[02:34:17] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[02:34:17] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[02:34:17] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[02:34:17] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[02:34:17] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[02:34:17] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[02:34:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[02:34:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[02:34:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[02:34:21] [Server thread/INFO]: Teleported Player209 to 6000.000000, -58.120000, -46.000000
+[02:34:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 169 + 202 frames, frame 35.3 ms with the mod's renderers vs 18.9 ms without (16.4 ms attributable), mod vertex emission 1.00 ms/frame, 12131 quads + 88 furniture blocks per frame, 366 mesh cells (21 culled), 0.36 MB/frame allocated on the render thread
+[02:34:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.21 MB/frame allocated
+[02:34:33] [Server thread/INFO]: Teleported Player209 to 6040.000000, -42.620000, -70.000000
+[02:34:35] [Server thread/INFO]: Villager class_1646['Villager'/2049, l='ServerLevel[New World]', x=5948.92, y=-58.45, z=-28.32] died, message: 'Villager was slain by Zombie'
+[02:34:36] [Server thread/INFO]: Villager class_1646['Villager'/2061, l='ServerLevel[New World]', x=6010.13, y=-59.00, z=-0.03] died, message: 'Villager was slain by Zombie'
+[02:34:36] [Render thread/INFO]: Villager class_1646['Villager'/2061, l='ClientLevel', x=6010.13, y=-59.00, z=-0.03] died, message: 'Villager died'
+[02:34:37] [Server thread/INFO]: Villager class_1646['Villager'/2057, l='ServerLevel[New World]', x=5945.72, y=-59.00, z=-2.08] died, message: 'Villager was slain by Zombie'
+[02:34:39] [Server thread/INFO]: Villager class_1646['Villager'/2055, l='ServerLevel[New World]', x=6038.74, y=-59.00, z=-29.25] died, message: 'Villager was slain by Zombie'
+[02:34:39] [Render thread/INFO]: Villager class_1646['Villager'/2055, l='ClientLevel', x=6038.74, y=-58.99, z=-29.25] died, message: 'Villager died'
+[02:34:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 201 + 200 frames, frame 24.8 ms with the mod's renderers vs 22.3 ms without (2.4 ms attributable), mod vertex emission 0.22 ms/frame, 2535 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.17 MB/frame allocated on the render thread
+[02:34:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.15 MB/frame allocated
+[02:34:44] [Server thread/INFO]: Teleported Player209 to 6090.500000, -44.831000, -5.500000
+[02:34:47] [Server thread/INFO]: Villager class_1646['Villager'/2067, l='ServerLevel[New World]', x=5963.50, y=-59.00, z=0.08] died, message: 'Villager was slain by Zombie'
+[02:34:50] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2003ms or 40 ticks behind
+[02:34:51] [Server thread/INFO]: Villager class_1646['Villager'/2059, l='ServerLevel[New World]', x=5951.53, y=-59.00, z=-8.62] died, message: 'Villager was slain by Zombie'
+[02:34:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 86 + 202 frames, frame 69.5 ms with the mod's renderers vs 25.7 ms without (43.8 ms attributable), mod vertex emission 4.14 ms/frame, 41908 quads + 247 furniture blocks per frame, 866 mesh cells (351 culled), 0.55 MB/frame allocated on the render thread
+[02:34:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.30 MB/frame allocated
+[02:34:57] [Server thread/INFO]: Teleported Player209 to 6040.000000, -42.620000, -70.000000
+[02:35:03] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[02:35:03] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[02:35:03] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[02:35:03] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[02:35:03] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[02:35:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[02:35:09] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[02:35:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 4.22 ms (24 mobs, 7 vessels at rest) vs 4.05 ms with the royal lion ship under way; collision hook 40 calls/tick, 0.146 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 53/tick; 384 KB/tick allocated on the server thread (387 KB/tick under way)
+[02:35:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 38 calls/tick, 0.104 ms/tick, 16 hull queries/tick, 193 boxes/tick
+[02:35:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 10 garbage collections in 62 s of wall time
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2051, l='ServerLevel[New World]', x=5981.72, y=-60.00, z=-106.63] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2053, l='ServerLevel[New World]', x=5988.83, y=-59.00, z=-33.13] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2063, l='ServerLevel[New World]', x=6003.55, y=-60.00, z=58.45] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2065, l='ServerLevel[New World]', x=5912.86, y=-60.00, z=-25.12] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2069, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=-4.37] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2070, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=0.63] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2071, l='ServerLevel[New World]', x=6089.29, y=-44.91, z=5.41] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Villager class_1646['Villager'/2072, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[02:35:09] [Server thread/INFO]: Killed 18 entities
+[02:35:09] [Render thread/INFO]: Villager class_1646['Villager'/2051, l='ClientLevel', x=5981.58, y=-60.00, z=-106.69] died, message: 'Villager died'
+[02:35:09] [Render thread/INFO]: Villager class_1646['Villager'/2053, l='ClientLevel', x=5989.13, y=-59.00, z=-32.86] died, message: 'Villager died'
+[02:35:11] [Server thread/INFO]: Killed 10 entities
+[02:35:11] [Server thread/INFO]: No entity was found
+[02:35:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (0)
+[02:35:13] [Server thread/INFO]: Villager class_1646['Villager'/2121, l='ServerLevel[New World]', x=5936.52, y=-60.00, z=-43.48] died, message: 'Villager was killed'
+[02:35:13] [Server thread/INFO]: Killed Villager
+[02:35:13] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[02:35:13] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[02:35:13] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[02:35:13] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[02:35:13] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[02:35:13] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[02:35:13] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[02:35:13] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[02:35:13] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[02:35:13] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[02:35:13] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[02:35:13] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[02:35:13] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[02:35:13] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[02:35:13] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[02:35:13] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[02:35:13] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[02:35:13] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[02:35:13] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[02:35:13] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[02:35:13] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[02:35:13] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[02:35:13] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[02:35:13] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[02:35:13] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[02:35:13] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[02:35:13] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[02:35:13] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[02:35:13] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[02:35:13] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[02:35:13] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[02:35:13] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[02:35:13] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[02:35:13] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[02:35:13] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[02:35:13] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[02:35:13] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[02:35:13] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[02:35:13] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[02:35:13] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[02:35:14] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[02:35:14] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[02:35:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[02:35:14] [Server thread/INFO]: Stopping server
+[02:35:14] [Server thread/INFO]: Saving players
+[02:35:14] [Server thread/INFO]: Player209 lost connection: Disconnected
+[02:35:14] [Server thread/INFO]: Player209 left the game
+[02:35:14] [Server thread/INFO]: Saving worlds
+[02:35:14] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[02:35:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[02:35:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[02:35:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[02:35:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[02:35:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[02:35:15] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[02:35:15] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796690173550.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 1h 59m 10s
+13 actionable tasks: 13 executed
