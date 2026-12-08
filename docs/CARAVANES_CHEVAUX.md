@@ -204,6 +204,31 @@ vanilla `horse_markings_<white|whitefield|whitedots|blackdots>` (référencés).
   (en arrière). Pour chaque membre de chaque allure, le sabot posé recule et le sabot levé avance. Les phases du galop
   ont aussi été recalées pour que les sabots avant et arrière d'un même côté ne se croisent plus (écart minimal
   1,9 px), celles du petit galop pour que le postérieur droit revienne lui aussi vers l'avant pendant qu'il est levé.
+- **Gestes du cheval compagnon** (1.46.0 ; docs/CARAVANES.md, « Le cheval compagnon ») :
+  - `EatingHalfHeight` (1,6 s, en boucle) : il mange dans la main. L'encolure baisse à mi-hauteur (30°, comme
+    `Sniff`), la tête mâche par petits hochements, les oreilles sont détendues, un coup de queue.
+  - `Petted` (1,8 s, une fois) : flatté. Oreilles en avant (12°), deux hochements de tête contents, la queue balance
+    doucement.
+  - `Spook` (1,2 s, une fois) : peur. L'encolure se relève d'un coup (−13°), le nez se lève, les oreilles se couchent
+    en arrière (−26°), la queue se serre, puis tout revient.
+
+  Fonctions `_eating`, `_petted` et `_spook` de `cheval_secours.py`. Seuls l'encolure, la tête, les oreilles et la
+  queue bougent ; la tête ne fléchit pas de plus de 5° sur l'encolure.
+- **Ce que joue le moteur** (`HorseGait.care`, `HorseRig`) :
+  - Le repas : l'animation `EatingHalfHeight` du modèle, tenue à 80 % de son amplitude.
+    - Sur le cheval externe, c'est la sienne : tête à mi-hauteur.
+    - Jamais `EatingLoop` : la tête irait au sol, entre les brancards.
+  - La caresse et la peur : `Petted` et `Spook` si le modèle les a.
+  - Le salut : `HeadToss` à 50 %.
+  - Sans ces animations (le cheval externe n'a ni `Petted` ni `Spook`), des gestes procéduraux :
+    - `~eat` : encolure basse, mâchoire, oreilles un peu en arrière ;
+    - `~pet` : deux hochements, oreilles en avant ;
+    - `~spook` : tête haute, oreilles couchées.
+  - Le regard vers un monstre, une explosion ou le propriétaire (`~look`) se pose par-dessus : encolure ±14°, tête
+    ±5° en lacet.
+  - Les rotations en lacet ne sont pas inversées sur le cheval Bedrock : mesuré, un lacet positif tourne le nez vers
+    la gauche sur les deux chevaux.
+  - Rien n'est copié du cheval externe : ses animations sont lues à l'exécution, s'il est installé.
 
 ## 6. Vérification de non-traversée
 
@@ -227,12 +252,21 @@ Résultats (10 armures × 2 chevaux, détail dans `chevaux_verification.txt` à 
 | `SlowDown` | animation entière : le dos se plie, la housse de croupe (`Base`) entre dans le caparaçon (`Middle`) : ≤ 0,94 px contre le corps, ≤ 1,06 px entre pièces ; encolure et tête seules : 0 | **corps 0**, **armure 0** |
 | `Rear` entier | animation entière : dos plié (caparaçon contre la croupe ≤ 1,40 px, entre pièces ≤ 0,82 px) ; encolure et tête seules : le crinet touche les joues (0,65 px, 5 armures) | **corps 0**, **armure 0** |
 | `Rear` à 30 % (comme le moteur) | corps 0, armure 0 ; crins ≤ 1,1 px | **corps 0**, **armure 0** |
+| `EatingHalfHeight` (1.46.0) | la sienne : corps 0, armure 0 ; crins ≤ 0,62 px (toupet) | la nôtre : **corps 0**, **armure 0** ; crins 0,25 px |
+| `EatingHalfHeight` à 80 % (comme le moteur) | corps 0, armure 0 ; crins ≤ 0,75 px | **corps 0**, **armure 0** ; crins 0,25 px |
+| `Petted`, `Spook` (1.46.0) | absentes (gestes procéduraux) | **corps 0**, **armure 0** ; crins 0,25 px |
 
 Réactions : `rendu.py --verif` les mesure aussi ; `Rear@0.3` est `Rear` à 30 % d'amplitude (rotations, translations et
 écart d'échelle de chaque os multipliés par 0,3). Le moteur ne superposant que l'encolure et la tête (mélangées à
 l'allure), deux mesures locales de plus ont été faites (scripts hors dépôt, même méthode) : réactions limitées au
 sous-arbre de l'encolure, et chaque allure requise + chaque réaction (encolure et tête, ajoutées, deux calages de
 phase), soit 50 combinaisons par armure. Cheval de secours : 0 traversée partout.
+
+Gestes du compagnon (1.46.0) : `rendu.py --verif` mesure `EatingHalfHeight`, `EatingHalfHeight@0.8` (à 80 %, comme le
+moteur), `Petted` et `Spook` sur les 10 armures. Les 60 cas (20 par animation du repas, 10 pour chacune des deux
+autres) donnent **corps 0** et **armure 0**. L'`EatingLoop` du cheval externe n'est pas mesurée : le moteur ne la joue
+jamais. Planche `chevaux_secours_compagnon_royale.png` (avec `--nu`) : repas, repas à 80 %, caresse, peur, en armure
+royale.
 
 Contacts « crins » (parties souples) : le toupet du cheval externe est sous la plaque de front (jusqu'à 1,4 px au trot,
 caché par la plaque), celui du cheval de secours de 0,25 px ; la queue du cheval externe passe sur le bord arrière du
@@ -244,7 +278,7 @@ Tout est reproductible depuis `tools/caravanes_chevaux/` (Python 3, numpy, Pillo
 
 ```sh
 python3 tools/caravanes_chevaux/armures.py [id ...]      # armures + textures (+ copies blockbench/)
-python3 tools/caravanes_chevaux/cheval_secours.py        # cheval de secours, 8 robes, 16 animations
+python3 tools/caravanes_chevaux/cheval_secours.py        # cheval de secours, 8 robes, 19 animations
 python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --planches --nu \
         [--externe <dossier assets/autonomous_colored_horses>] [--references <dossier ref_<n>_*.png>]
 ```
@@ -285,3 +319,8 @@ python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --pla
   reprendre les écarts.
 - Le sens des allures du cheval de secours a été mesuré sur les positions des sabots (planches fixes et calcul), pas
   vu en mouvement en jeu.
+- Gestes du compagnon (1.46.0) :
+  - en jeu, seul le repas du cheval de secours est capturé (`caravanes_146_cheval_mange`) ;
+  - la caresse, la peur et le regard ne sont vérifiés que par les noms joués côté client et par JUnit
+    (`HorseCareAnimTest`) ;
+  - sur le cheval externe, les gestes n'ont été vus qu'en rendu local.

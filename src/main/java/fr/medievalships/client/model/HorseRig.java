@@ -236,6 +236,8 @@ public final class HorseRig {
 					procedural(pose, l);
 				} else if (HorseGait.EARS.equals(l.animation())) {
 					ears(pose, l); // 1.44.0
+				} else if (isCare(l.animation())) {
+					care(pose, l); // 1.46.0
 				} else {
 					boolean[] m = l.mix() == HorseGait.MIX_NECK ? neckMask : l.mix() == HorseGait.MIX_PAW ? pawMask : null;
 					model.blend(pose, l.animation(), l.time(), l.weight(), m);
@@ -294,6 +296,77 @@ public final class HorseRig {
 		if (right != null && right != ear) {
 			model.addRotation(pose, right, 0, 0, a);
 		}
+	}
+
+	// ---- 1.46.0: the companion horse (team A)
+	/** 1.46.0: how far the procedural look turns the neck and the head on it (degrees, each way). */
+	static final float LOOK_NECK = 14f, LOOK_HEAD = 5f;
+	/** 1.46.0: the ears forward when stroked, pinned back when scared (degrees). */
+	static final float EARS_FORWARD = 12f, EARS_PINNED = 26f;
+
+	private static boolean isCare(String a) {
+		return HorseGait.EAT_P.equals(a) || HorseGait.PET_P.equals(a) || HorseGait.SPOOK_P.equals(a) || HorseGait.LOOK.equals(a);
+	}
+
+	/**
+	 * 1.46.0: what a model without the animations {@code EatingHalfHeight}, {@code Petted}, {@code Spook} still shows, on its
+	 * neck, its head and its ears only (in harness): eating, the neck lowered half way (as {@code Sniff}) and the head
+	 * chewing; stroked, the ears forward and two nods; scared, the neck up, the nose up, the ears pinned back; and the head
+	 * turned towards something ({@link HorseGait#LOOK}, the layer's time being the angle, positive to the horse's left).
+	 * The head never bends more than {@link #HEAD_FLEX} on the neck. The pitches mirrored on a horse read from a Bedrock file,
+	 * as the other procedural reactions.
+	 */
+	private void care(BbModel.Pose pose, HorseGait.Layer l) {
+		float sign = bedrock ? -1f : 1f, w = l.weight(), t = l.time();
+		float neckZ = 0, headZ = 0, earsZ = 0, neckY = 0, headY = 0;
+		String a = l.animation();
+		if (HorseGait.EAT_P.equals(a)) {
+			double u = 2 * Math.PI * t / 1.6;
+			neckZ = 24f + 1.5f * (float) Math.sin(u);
+			headZ = 2f + 2f * (float) Math.sin(2 * u);
+			earsZ = -6f;
+		} else if (HorseGait.PET_P.equals(a)) {
+			neckZ = 7f * bump(t, 0f, 0.3f, 0.55f) + 6f * bump(t, 0.55f, 0.85f, 1.15f);
+			headZ = 3f * bump(t, 0f, 0.3f, 0.55f) + 3f * bump(t, 0.55f, 0.85f, 1.15f);
+			earsZ = EARS_FORWARD * Math.min(1f, t / 0.2f);
+		} else if (HorseGait.SPOOK_P.equals(a)) {
+			float k = Math.min(1f, t / 0.15f);
+			neckZ = -13f * k;
+			headZ = -4.5f * k;
+			earsZ = -EARS_PINNED * Math.min(1f, t / 0.12f);
+		} else {
+			// t is the angle, positive to the left; both horses turn their nose left with a positive y rotation (measured on
+			// the bit's position in the horse's frame: HorseCareAnimTest for the mod's, locally for the external one; unlike
+			// the pitch, the yaw is not mirrored)
+			float look = Math.max(-90f, Math.min(90f, t));
+			neckY = Math.max(-LOOK_NECK, Math.min(LOOK_NECK, look * 0.6f));
+			headY = Math.max(-LOOK_HEAD, Math.min(LOOK_HEAD, look * 0.25f));
+		}
+		headZ = Math.max(-HEAD_FLEX, Math.min(HEAD_FLEX, headZ));
+		if (neckZ != 0 || neckY != 0) {
+			model.addRotation(pose, neckBone, 0, neckY * w, sign * neckZ * w);
+		}
+		if (headBone != null && headBone != neckBone && (headZ != 0 || headY != 0)) {
+			model.addRotation(pose, headBone, 0, headY * w, sign * headZ * w);
+		}
+		if (earsZ != 0) {
+			BbModel.Bone ear = find(model, EAR_BONES);
+			if (ear != null) {
+				model.addRotation(pose, ear, 0, 0, sign * earsZ * w);
+				BbModel.Bone right = find(model, RIGHT_EAR_BONES);
+				if (right != null && right != ear) {
+					model.addRotation(pose, right, 0, 0, sign * earsZ * w);
+				}
+			}
+		}
+	}
+
+	/** 0 before {@code a}, 1 at {@code peak}, 0 again at {@code b} (a sine bump). */
+	private static float bump(float t, float a, float peak, float b) {
+		if (t <= a || t >= b) {
+			return 0f;
+		}
+		return t < peak ? (float) Math.sin(Math.PI / 2 * (t - a) / (peak - a)) : (float) Math.cos(Math.PI / 2 * (t - peak) / (b - peak));
 	}
 
 	/** Has it ears to turn ({@link #ears})? */

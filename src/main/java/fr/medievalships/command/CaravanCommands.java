@@ -105,6 +105,12 @@ public final class CaravanCommands {
 						.executes(ctx -> setCoat(ctx, StringArgumentType.getString(ctx, "robe"), ""))
 						.then(CommandManager.argument("marques", StringArgumentType.word()).suggests(MARKS)
 								.executes(ctx -> setCoat(ctx, StringArgumentType.getString(ctx, "robe"), StringArgumentType.getString(ctx, "marques"))))));
+		// 1.46.0: the companion horse (team A): its name, its sheet (name, bond, spurs, coat), for every player
+		root.then(CommandManager.literal("nom")
+				.executes(CaravanCommands::showHorseName)
+				.then(CommandManager.argument("nom", StringArgumentType.greedyString())
+						.executes(ctx -> setHorseName(ctx, StringArgumentType.getString(ctx, "nom")))));
+		root.then(CommandManager.literal("cheval").executes(CaravanCommands::horseSheet));
 		dispatcher.register(root);
 	}
 
@@ -262,6 +268,86 @@ public final class CaravanCommands {
 		CaravanCoats.set(ctx.getSource().getServer(), player.getUuid(), c);
 		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.robe.choisie", "Nouvelle robe de votre cheval : %s.",
 				CaravanCoats.describe(c)).formatted(Formatting.GREEN), false);
+		return 1;
+	}
+
+	// ------------------------------------------------------------------ the companion horse (1.46.0, team A)
+
+	private static int showHorseName(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		String n = fr.medievalships.caravan.CaravanBond.name(ctx.getSource().getServer(), player.getUuid());
+		ctx.getSource().sendFeedback(() -> n.isEmpty()
+				? Text.translatableWithFallback("medievalships.caravane.cheval.sans_nom",
+						"Votre cheval n'a pas encore de nom : /caravane nom <nom>, ou une étiquette renommée sur le cheval.")
+				: Text.translatableWithFallback("medievalships.caravane.cheval.nom", "Votre cheval s'appelle %s.", n), false);
+		return 1;
+	}
+
+	private static int setHorseName(CommandContext<ServerCommandSource> ctx, String raw) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		boolean clear = fr.medievalships.core.caravan.HorseCare.clears(raw);
+		String n = clear ? "" : fr.medievalships.core.caravan.HorseCare.cleanName(raw);
+		if (!clear && n.isEmpty()) {
+			throw new SimpleCommandExceptionType(Text.translatableWithFallback("medievalships.caravane.cheval.nom_invalide",
+					"Ce nom ne convient pas (au plus %s caractères).", fr.medievalships.core.caravan.HorseCare.NAME_MAX)).create();
+		}
+		if (!fr.medievalships.caravan.CaravanBond.setName(ctx.getSource().getServer(), player.getUuid(), n)) {
+			ctx.getSource().sendFeedback(() -> n.isEmpty()
+					? Text.translatableWithFallback("medievalships.caravane.cheval.sans_nom",
+							"Votre cheval n'a pas encore de nom : /caravane nom <nom>, ou une étiquette renommée sur le cheval.")
+					: Text.translatableWithFallback("medievalships.caravane.cheval.nom_deja", "Votre cheval s'appelle déjà %s.", n), false);
+			return 0;
+		}
+		ctx.getSource().sendFeedback(() -> (n.isEmpty()
+				? Text.translatableWithFallback("medievalships.caravane.cheval.nom_efface", "Votre cheval n'a plus de nom.")
+				: Text.translatableWithFallback("medievalships.caravane.cheval.nomme", "Votre cheval s'appelle désormais %s.", n)).formatted(Formatting.GREEN),
+				false);
+		return 1;
+	}
+
+	/** {@code /caravane cheval}: his horse's name, its bond (hearts, points, bonuses), its spurs, its coat. */
+	private static int horseSheet(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		net.minecraft.server.MinecraftServer server = ctx.getSource().getServer();
+		UUID o = player.getUuid();
+		fr.medievalships.core.caravan.CaravanSettings cs = ConfigManager.server().caravanes;
+		String name = fr.medievalships.caravan.CaravanBond.name(server, o);
+		fr.medievalships.core.caravan.HorseBond b = CaravanData.get(server).bond(o);
+		int hearts = b.hearts();
+		String next = hearts >= fr.medievalships.core.caravan.HorseBond.MAX_HEARTS ? "lien au plus haut"
+				: String.format(Locale.ROOT, "%d / %d points pour le cœur suivant", (int) Math.floor(b.points()),
+						(int) Math.ceil(fr.medievalships.core.caravan.HorseBond.threshold(hearts + 1, cs.bondHearts)));
+		CaravanEntity c = CaravanManager.active(o);
+		String spurs;
+		if (c != null && !c.isRemoved()) {
+			spurs = c.spursReady() + " / " + c.spursMax() + (c.spursBonus() > 0 ? " (+1 doré)" : "");
+		} else {
+			int max = cs.spurs > 0 ? cs.spurs + fr.medievalships.core.caravan.HorseBond.spurBonus(hearts, cs.bondSpurBonus) : 0;
+			spurs = max + " (caravane non invoquée)";
+		}
+		List<String> bonus = new ArrayList<>();
+		if (fr.medievalships.core.caravan.HorseBond.whistleBonus(hearts, cs.bondWhistleBonus) > 0) {
+			bonus.add(String.format(Locale.ROOT, "sifflet entendu %d blocs plus loin", (int) Math.round(cs.bondWhistleBonus)));
+		}
+		if (cs.spurs > 0 && fr.medievalships.core.caravan.HorseBond.spurBonus(hearts, cs.bondSpurBonus) > 0) {
+			bonus.add("+" + cs.bondSpurBonus + " éperon");
+		}
+		if (fr.medievalships.core.caravan.HorseBond.rechargeFactor(hearts, cs.bondRechargeCut) < 1) {
+			bonus.add(String.format(Locale.ROOT, "éperons rechargés %d %% plus vite", (int) Math.round(cs.bondRechargeCut * 100)));
+		}
+		if (fr.medievalships.core.caravan.HorseBond.greets(hearts, cs.bondGreeting)) {
+			bonus.add("il vous salue quand vous approchez");
+		}
+		String shown = name.isEmpty() ? "sans nom" : name;
+		String bonuses = bonus.isEmpty() ? "aucun pour l'instant" : String.join(", ", bonus);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_nom", "Votre cheval : %s.", shown)
+				.formatted(Formatting.GOLD), false);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_lien", "Lien : %s (%s).",
+				fr.medievalships.core.caravan.HorseBond.heartsText(hearts), next), false);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_bonus", "Bonus du lien : %s.", bonuses), false);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_eperons", "Éperons : %s.", spurs), false);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_robe", "Robe : %s.",
+				CaravanCoats.describe(CaravanCoats.get(server, o))), false);
 		return 1;
 	}
 }

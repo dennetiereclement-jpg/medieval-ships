@@ -100,6 +100,7 @@ public final class CaravanGearHud {
 		framesDrawn++;
 		lastShown = gear;
 		renderSpurs(context, c, x, context.getScaledWindowHeight() - 7, tickCounter.getTickProgress(false));
+		renderBond(context, c, x, context.getScaledWindowHeight() - 7, tickCounter.getTickProgress(false), s); // 1.46.0
 	}
 
 	/**
@@ -141,6 +142,65 @@ public final class CaravanGearHud {
 		}
 		spurFrames++;
 		lastSpursShown = ready;
+	}
+
+	// ---- 1.46.0: the bond's hearts and the golden meal's bonus spur (team A, the companion horse)
+	/** Four 7 x 7 cells: an empty heart, a full one, the flash of one just filled, the golden rowel (tools/hud/coeurs_caravane.py). */
+	public static final Identifier HEARTS = MedievalShips.id("textures/gui/coeurs_caravane.png");
+	/** How long a heart just filled flashes (seconds). */
+	private static final double HEART_FLASH = 1.4;
+	/** The gametest: frames with the hearts drawn, the hearts shown last, frames with the golden spur, a heart's flash. */
+	public static int heartFrames, bonusSpurFrames, heartFlashFrames;
+	public static int lastHeartsShown = -1;
+
+	/**
+	 * 1.46.0: after the rowels, the golden one of a golden meal (spent first), then the bond's five hearts (setting
+	 * {@code caravanes.bondHud}): full when gained, the next one filling up from the bottom; the one just gained hops and
+	 * flashes. Above the horseshoes when the row would leave the screen.
+	 */
+	private static void renderBond(DrawContext context, CaravanEntity c, int x, int y, float tickDelta, CaravanSettings s) {
+		int cell = 7, texW = 28, n = fr.medievalships.core.caravan.HorseBond.MAX_HEARTS;
+		int max = Math.max(0, c.spursMax());
+		int after = x + max * (cell + 1);
+		if (max > 0 && c.spursBonus() > 0) {
+			int alpha = c.gear() == CaravanGears.FAST ? 0xFF : 0x90;
+			context.drawTexture(RenderPipelines.GUI_TEXTURED, HEARTS, after, y, 3 * cell, 0, cell, cell, texW, cell, alpha << 24 | 0xFFFFFF);
+			after += cell + 1;
+			bonusSpurFrames++;
+		}
+		if (!s.bondHud) {
+			return;
+		}
+		int hx = after + (max > 0 ? 3 : 0), hy = y;
+		if (hx + n * (cell + 1) > context.getScaledWindowWidth() - 2) {
+			hx = x;
+			hy = y - 18;
+		}
+		int hearts = c.bondHearts();
+		double fill = Math.max(0, Math.min(1, c.bondLevel() - hearts));
+		double flash = c.heartAge(tickDelta) / 20.0;
+		for (int i = 0; i < n; i++) {
+			int cx = hx + i * (cell + 1);
+			boolean newest = i == hearts - 1 && flash < HEART_FLASH;
+			if (i < hearts) {
+				int hop = newest ? (int) Math.round(2 * Math.sin(Math.PI * Math.min(1, flash / 0.5))) : 0;
+				context.drawTexture(RenderPipelines.GUI_TEXTURED, HEARTS, cx, hy - hop, cell, 0, cell, cell, texW, cell, 0xFFFFFFFF);
+				if (newest) {
+					context.drawTexture(RenderPipelines.GUI_TEXTURED, HEARTS, cx, hy - hop, 2 * cell, 0, cell, cell, texW, cell, argb(1 - flash / HEART_FLASH));
+					heartFlashFrames++;
+				}
+			} else {
+				context.drawTexture(RenderPipelines.GUI_TEXTURED, HEARTS, cx, hy, 0, 0, cell, cell, texW, cell, 0xE0FFFFFF);
+				if (i == hearts) {
+					int h = (int) Math.round(fill * cell);
+					if (h > 0) {
+						context.drawTexture(RenderPipelines.GUI_TEXTURED, HEARTS, cx, hy + cell - h, cell, cell - h, cell, h, texW, cell, 0xA0FFFFFF);
+					}
+				}
+			}
+		}
+		heartFrames++;
+		lastHeartsShown = hearts;
 	}
 
 	private static int argb(double alpha) {

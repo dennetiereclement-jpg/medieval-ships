@@ -666,6 +666,183 @@ phrases.
 | `mud` | client | `true` | Boue sur les roues et le bas de caisse. |
 | `handGestures` | client | `true` | Main à la bouche au sifflet, gestes du cocher (air, lanternes). |
 
+## Le cheval compagnon (1.46.0)
+
+### Le lien
+
+- **0 à 5 cœurs.** Le lien appartient au propriétaire : ses dix caravanes partagent le même cheval, comme la robe et la
+  malle. Il est sauvegardé avec le monde (`data/medievalships_caravanes.dat`) et synchronisé à tous les clients proches.
+- **Il monte**, et ne baisse jamais :
+  - par la route faite ensemble : le propriétaire sur la banquette, `bondPerBlock` point par bloc ;
+  - par les caresses : `bondPerPet` points ;
+  - par les repas : `bondPerMeal` points × le facteur de l'aliment (tableau plus bas).
+
+  Seuls les gestes du propriétaire comptent : un passager autorisé peut nourrir le cheval (les éperons reviennent), sans
+  effet sur le lien.
+- **Seuils** (`bondHearts`, points cumulés) : 25, 75, 160, 300 et 500. Avec les réglages par défaut, le 5e cœur demande
+  environ 10 000 blocs de route ensemble, ou un mélange de route, de caresses et de repas.
+- **HUD du conducteur**, à droite des molettes des éperons : cinq petits cœurs.
+  - Le cœur suivant se remplit par le bas.
+  - Un cœur qui vient d'être gagné saute et brille pendant 1,4 s. Au même moment, des cœurs montent de la tête du
+    cheval, et le conducteur entend un léger tintement (son vanilla `entity.experience_orb.pickup`).
+  - Les cœurs sont masqués avec F1. Réglage client `bondHud`.
+  - Si la rangée sortait de l'écran, elle passe au-dessus des fers.
+  - Texture `textures/gui/coeurs_caravane.png`, pixel art fait main (`tools/hud/coeurs_caravane.py`) : cœur vide, cœur
+    plein, éclat, molette dorée.
+
+Les bonus du lien (seulement des bonus, tous réglables) :
+
+| Cœurs | Bonus | Réglage |
+|---|---|---|
+| 2 | Le sifflet porte 16 blocs plus loin (appel de 64 à 80 blocs). | `bondWhistleBonus` |
+| 3 | Un éperon de plus (5 au lieu de 4), prêt tout de suite. | `bondSpurBonus` |
+| 4 | Les éperons reviennent 20 % plus vite (6 s → 4,8 s). | `bondRechargeCut` |
+| 5 | Le cheval salue son propriétaire qui s'approche à pied (hennissement, tête tournée vers lui). Il faut que le propriétaire soit d'abord passé à plus de 12 blocs, puis revenu à 6 blocs ou moins. Le cheval doit être à l'arrêt, et ne salue qu'une fois par minute au plus. | `bondGreeting` |
+
+### Flatter le cheval
+
+- **Touche « Flatter le cheval »** (catégorie « Medieval Ships » des Contrôles, **G** par défaut, modifiable).
+- Seul le conducteur sur la banquette peut flatter le cheval.
+- Le cocher tapote l'encolure (bras droit). Le cheval répond :
+  - les oreilles en avant ;
+  - deux hochements de tête ;
+  - un hennissement doux ;
+  - quelques cœurs.
+- Délai entre deux caresses : `petCooldownSeconds` (6 s). Plus tôt, rien ne se passe. Le paquet client → serveur ne
+  contient rien : le serveur vérifie tout.
+- **Après un refus d'éperon** (dans les 10 s qui suivent), une caresse calme le cheval : l'éperon suivant revient deux
+  fois plus vite.
+
+### Nourrir le cheval
+
+À pied, clic droit **sur le cheval** avec un aliment en main. Le cheval baisse la tête et mâche :
+- son vanilla `entity.horse.eat`, joué trois fois ;
+- miettes de l'aliment (particules d'objet).
+
+L'aliment est consommé, sauf en créatif. Délai entre deux repas : `mealCooldownSeconds` (15 s). Plus tôt, le joueur lit
+« Pommeau n'a plus faim pour l'instant. » (ou « Le cheval… » s'il n'a pas de nom) et garde l'aliment.
+
+| Aliment | Éperons | Lien (× `bondPerMeal`) |
+|---|---|---|
+| Pomme, carotte | 1 | × 1 |
+| Sucre, blé | 1 | × 0,75 |
+| Botte de foin | tous | × 1,5 |
+| Carotte dorée | tous + 1 éperon doré | × 2 |
+| Pomme dorée | tous + 1 éperon doré | × 3 |
+
+- **L'éperon doré** :
+  - il est dépensé avant les autres ;
+  - il reste jusqu'à ce qu'il serve ;
+  - il n'y en a qu'un à la fois ;
+  - il apparaît sur le HUD comme une molette dorée après les autres.
+- **Le clic droit d'avant ne change pas.** Un clic sur la caisse fait monter, même avec une carotte en main. Maj + clic
+  ouvre la malle. Un clic sur le cheval avec autre chose en main fait monter.
+- Le serveur décide si le clic touche le cheval. Il lance un rayon depuis les yeux du joueur vers les boîtes du cheval :
+  élargies de 0,2 bloc, jusqu'au sol (pattes comprises), dans les 5 blocs. Si la caisse est touchée avant, le clic est
+  pour elle.
+- Seuls le propriétaire et les joueurs qui peuvent monter peuvent nourrir le cheval. Les autres lisent « Ce cheval
+  n'est pas le vôtre. ».
+
+### Le nom du cheval
+
+- **Étiquette renommée** sur le cheval (clic droit à pied) :
+  - seulement par le propriétaire ;
+  - l'étiquette est consommée, sauf en créatif ;
+  - une étiquette sans nom fait monter, comme avant.
+- **`/caravane nom <nom>`** (tout joueur, pour son cheval) :
+  - `/caravane nom` seul affiche le nom ;
+  - `/caravane nom aucun` (ou `-`, `effacer`) l'efface.
+- Le nom est nettoyé : sans codes de couleur, au plus 24 caractères. Il est sauvegardé avec le lien et synchronisé.
+- **`/caravane cheval`** affiche une fiche :
+  - le nom ;
+  - le lien en cœurs, avec les points jusqu'au cœur suivant ;
+  - les bonus acquis ;
+  - les éperons (prêts / total, « +1 doré ») ;
+  - la robe.
+
+### La peur
+
+Réglage `horseFear` (vrai par défaut) ; distance `fearRange` (8 blocs).
+
+- **La nuit**, un monstre hostile (`Monster`) passe à 8 blocs ou moins de l'attelage en marche. Le cheval :
+  - couche les oreilles ;
+  - s'ébroue ;
+  - le regarde : l'encolure et la tête tournent vers lui et le suivent environ 2 s.
+
+  Une seule fois par monstre (oublié après une minute), et 6 s au moins entre deux frayeurs.
+- **Une explosion** à 8 blocs ou moins : le cheval fait un écart.
+  - Il ralentit brièvement : la vitesse demandée descend jusqu'à 60 % puis revient en 1,1 s.
+  - Jamais d'arrêt, et la direction n'est pas touchée : il ne quitte pas la route.
+  - Hennissement inquiet (son vanilla), regard vers l'explosion.
+  - Les charges de vent ne comptent pas.
+- **Limite connue :** le serveur voit l'explosion par le crochet `isImmuneToExplosion` de l'entité. Vanilla ne
+  l'appelle que pour les entités dans la boîte de l'explosion (2 × sa puissance autour d'elle). Une petite explosion à
+  8 blocs mais hors de cette boîte (puissance < 3) n'effraie donc pas le cheval.
+
+### Animations du cheval
+
+| Geste | Cheval externe (lu à l'exécution, jamais copié) | Cheval de secours du mod | Sans animation |
+|---|---|---|---|
+| Repas | sa `EatingHalfHeight` (tête mi-hauteur, jamais `EatingLoop`, tête au sol), tenue à 80 % | sa `EatingHalfHeight` (nouvelle) | `~eat` (encolure basse, mâchoire, oreilles un peu en arrière) |
+| Caresse | sa `Petted` si elle existe | sa `Petted` (nouvelle) | `~pet` (deux hochements, oreilles en avant) |
+| Frayeur, écart | sa `Spook` si elle existe | sa `Spook` (nouvelle) | `~spook` (tête haute, oreilles couchées) |
+| Salut | `HeadToss` | `HeadToss` | `~raise` |
+| Regard | — | — | `~look` (encolure ±14°, tête ±5°) par-dessus tout le reste |
+
+Les gestes se mêlent à l'allure (entrée 0,35 s, sortie 0,45 s). Le repas s'efface en marchant. Les gestes au repos
+(grattage, queue) attendent la fin du geste. Détail des animations du cheval de secours : docs/CARAVANES_CHEVAUX.md.
+
+### API et événements (`fr.medievalships.caravan.CaravanBond`, côté serveur)
+
+| Méthode | Effet |
+|---|---|
+| `hearts(serveur, propriétaire)`, `points(...)`, `level(...)` | Le lien, en ligne ou non (`level` : 2,4 = deux cœurs et 40 % du 3e). |
+| `hearts(caravane)`, `name(caravane)` | Ce qu'en voient les clients (synchronisé). |
+| `addPoints(serveur, propriétaire, points)` | Ajoute des points (jamais négatifs) ; renvoie les cœurs gagnés. |
+| `name(serveur, propriétaire)` / `setName(serveur, propriétaire, nom)` | Lit / change le nom (`""` l'efface) ; `false` s'il ne change pas. |
+| `pet(joueur)` | Le conducteur flatte son cheval comme avec la touche. |
+| `food(pile)` | L'aliment qu'est une pile (`HorseCare.Food`), ou `null`. |
+| `listen(new CaravanBond.Listener() { ... })` | S'abonne à tous les événements d'un coup (méthodes par défaut vides). |
+
+| Événement | Quand |
+|---|---|
+| `HEART_GAINED (serveur, propriétaire, caravane ou null, cœurs, raison)` | Un cœur se remplit ; raison `ROAD`, `PET`, `MEAL` ou `API`. Une seule fois par gain, même si plusieurs cœurs se remplissent d'un coup (`cœurs` : le total atteint). |
+| `FED (caravane, joueur, aliment, éperons rendus)` | Un repas (l'éperon doré compte dans les éperons rendus). |
+| `PETTED (caravane, conducteur, calmé)` | Une caresse ; `calmé` : juste après un refus d'éperon. |
+| `SPOOKED (caravane, frayeur, cause ou null, x, y, z)` | Frayeur `MONSTER` (la cause : le monstre) ou `EXPLOSION`. |
+| `GREETED (caravane, propriétaire)` | Le salut à 5 cœurs. |
+| `NAMED (serveur, propriétaire, nom)` | Le cheval est nommé (`""` : nom effacé). |
+
+Pour faire parler le cocher : `CaravanBond.listen(...)` dans son initialiseur ; le cocher a ses bulles synchronisées
+(`CaravanApi.driverChatter`). Côté `CaravanApi` : `horseHearts`, `addHorseBond`, `horseName`, `setHorseName`,
+`petHorse`.
+
+### Réglages 1.46.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `bondPerBlock` | serveur | `0.05` | Points de lien par bloc fait ensemble, le propriétaire sur la banquette (0–1). |
+| `bondPerPet` | serveur | `1.5` | Points par caresse (0–50). |
+| `bondPerMeal` | serveur | `4` | Points par repas simple, multipliés par le facteur de l'aliment (0–100). |
+| `bondHearts` | serveur | `[25, 75, 160, 300, 500]` | Points cumulés de chaque cœur (cinq valeurs croissantes ; sinon les valeurs par défaut). |
+| `petCooldownSeconds` | serveur | `6` | Délai entre deux caresses (0–600). |
+| `mealCooldownSeconds` | serveur | `15` | Délai entre deux repas (0–600). |
+| `bondWhistleBonus` | serveur | `16` | Portée du sifflet en plus à 2 cœurs, en blocs (0–64). |
+| `bondSpurBonus` | serveur | `1` | Éperons en plus à 3 cœurs (0–4 ; aucun si `spurs` vaut 0). |
+| `bondRechargeCut` | serveur | `0.2` | Part du temps de recharge gagnée à 4 cœurs (0–0,8). |
+| `bondGreeting` | serveur | `true` | Le salut à 5 cœurs. |
+| `horseFear` | serveur | `true` | Frayeur des monstres la nuit et écart aux explosions. |
+| `fearRange` | serveur | `8` | Distance de la peur, en blocs (2–32). |
+| `bondHud` | client | `true` | Les cœurs du lien dans le HUD du conducteur. |
+
+| Commande | Effet |
+|---|---|
+| `/caravane nom` | Affiche le nom de votre cheval (tout joueur). |
+| `/caravane nom <nom>` | Nomme votre cheval (`aucun` : efface le nom). |
+| `/caravane cheval` | La fiche de votre cheval : nom, lien, bonus, éperons, robe. |
+
+Les messages sont en français dans toutes les langues (comme les autres dialogues des caravanes).
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -1504,6 +1681,40 @@ deux fois.
 - Non testé automatiquement (1.46.0) : les vrais événements du lien (l'API du cheval compagnon n'est pas encore
   branchée) ; les pays, villages, monstres et kilomètres en vrai trajet (couverts par JUnit) ; le geste en première
   personne (pas fait) ; la boue venue d'un vrai sol boueux en jeu (simulée).
+  - `HorseBondTest` : seuils, cœurs, progression, jamais à la baisse, seuils invalides remplacés, bonus à 2, 3, 4 et 5
+    cœurs et leurs réglages.
+  - `HorseCareTest` :
+    - aliments ;
+    - éperons rendus (un, tous, l'éperon doré dépensé d'abord puis perdu à l'usage, aucun sans éperons) ;
+    - éperon de plus et recharge plus rapide avec le lien ;
+    - caresse qui calme après un refus ;
+    - délais ;
+    - noms nettoyés ;
+    - un clic sur le cheval ou sur la caisse (de côté, de face, de derrière, attelage tourné), trop loin.
+  - `HorseFearTest` : la nuit seulement, en marche seulement, une fois par monstre, délai, monstre le plus proche,
+    oubli, écart (60 % au plus bas, jamais d'arrêt, un à la fois), angle du regard.
+  - `HorseCareAnimTest` : animations propres ou procédurales, enveloppe, le repas baisse le mors et ne bouge que les
+    os de l'encolure, oreilles en avant ou couchées, regard à gauche et à droite, geste de la caresse du cocher.
+- En jeu 1.46.0 (`CaravanBondGameTest`, dans le scénario `caravanes`) :
+  - En survie, une carotte donnée par le vrai clic droit sur le cheval : mangée, un éperon revient, le lien monte. Côté
+    client, le cheval mange.
+  - Trop tôt : rien n'est mangé, la carotte reste.
+  - Une carotte sur la caisse : on monte comme avant.
+  - Une botte de foin rend tous les éperons ; une carotte dorée, tous plus l'éperon doré, vu sur le HUD.
+  - Une étiquette renommée nomme le cheval, nom lu côté client ; `/caravane nom`, `/caravane cheval`, l'API.
+  - La touche G sur la banquette : le lien monte, le geste du cocher et la réponse du cheval côté client ; trop tôt,
+    rien.
+  - Trois cœurs : un éperon de plus (serveur et client), cœurs du HUD et éclat du nouveau, sifflet +16.
+  - Un husk près de l'attelage en marche : rien de jour ; la nuit, frayeur et regard vers lui (à gauche).
+  - Une explosion à 4 blocs : écart vu côté client, ralentissement bref sans arrêt.
+  - Cinq cœurs : le cheval salue son propriétaire qui revient.
+  - Les événements de `CaravanBond` sont reçus.
+  - Captures : `caravanes_146_cheval_mange`, `caravanes_146_coeurs_hud`.
+- Non testé automatiquement (1.46.0) :
+  - la caresse qui calme après un vrai refus d'éperon en jeu (couverte par JUnit) ;
+  - le cheval externe (mod sous licence fermée, absent de la CI ; vérifié en local par le rendu de ses animations) ;
+  - le salut et la frayeur vus par un autre client ;
+  - l'écoute réelle des sons.
 - Non testé automatiquement (1.45.0) :
   - un vrai groupe `interieur` et un vrai `_lod` : aucun modèle du dépôt n'en a encore ; le code a été essayé avec une
     pièce `interior` de test et par JUnit ;

@@ -353,6 +353,11 @@ def animations(m):
     m.add_animation("SlowDown", 1.2, _slowdown(), loop=False)
     m.add_animation("Rear", 2.5, _rear(), loop=False)
     m.add_animation("Pawning", 1.125, _pawning(), loop=False)
+    # 1.46.0, le cheval compagnon : manger dans la main, être flatté, prendre peur (noms propres au mod, sauf
+    # EatingHalfHeight, nom que le moteur joue aussi sur le cheval externe)
+    m.add_animation("EatingHalfHeight", 1.6, _eating())
+    m.add_animation("Petted", 1.8, _petted(), loop=False)
+    m.add_animation("Spook", 1.2, _spook(), loop=False)
 
 
 def _sniff():
@@ -553,6 +558,48 @@ def _pawning():
     pistes.update(_jambe_av("g", [(0, 0, 0, 0, 0), (0.25, -10, -12, 68, 18), (0.48, -22, -16, 22, -8),
                                   (0.7, -9, -4, 8, -6), (0.9, 4, 0, 8, 6), (1.125, 0, 0, 0, 0)]))
     return _reaction(1.125, pistes, 27)
+
+
+# ---------------------------------------------------------------- le cheval compagnon (1.46.0)
+# Mêmes conventions et mêmes limites que les réactions : encolure et tête surtout (le moteur ne prend que l'encolure,
+# la tête, les oreilles et la queue, attelage oblige), tête ≤ 5° sur l'encolure ; Ears rz > 0 = oreilles en avant.
+
+
+def _eating():
+    """Mange dans la main (boucle de 1,6 s) : encolure baissée à mi-hauteur (comme Sniff), la tête mâche par petits
+    hochements, oreilles détendues, un coup de queue."""
+    tr = {}
+    n = 16
+    for k in range(n + 1):
+        t = 1.6 * k / n
+        u = (k % n) / n
+        mache = math.sin(4 * math.pi * u)
+        tr.setdefault("Neck", {}).setdefault("rotation", []).append((t, (0, 0, 30.0 + 1.5 * math.sin(2 * math.pi * u))))
+        tr.setdefault("Head", {}).setdefault("rotation", []).append((t, (0, 1.5 * math.sin(2 * math.pi * u), 2.0 + 2.0 * mache)))
+        tr.setdefault("Ears", {}).setdefault("rotation", []).append((t, (0, 0, -6.0 + 2.0 * math.sin(2 * math.pi * u))))
+        tr.setdefault("Tail", {}).setdefault("rotation", []).append((t, (0, 5.0 * math.sin(2 * math.pi * u), 0)))
+    return tr
+
+
+def _petted():
+    """Flatté (1,8 s) : oreilles en avant, deux hochements de tête contents, la queue qui balance doucement."""
+    return _reaction(1.8, {
+        ("Neck", "rotation"): (None, [(0, 0), (0.5, -3), (1.2, 2), (1.8, 0)],
+                               [(0, 0), (0.3, 8), (0.55, 1), (0.85, 7), (1.15, 0), (1.5, 1), (1.8, 0)]),
+        ("Head", "rotation"): (None, None, [(0, 0), (0.3, 3), (0.55, -2), (0.85, 3), (1.15, -1), (1.8, 0)]),
+        ("Ears", "rotation"): (None, None, [(0, 0), (0.2, 12), (1.4, 12), (1.8, 0)]),
+        ("Tail", "rotation"): (None, [(0, 0), (0.45, 10), (0.9, -8), (1.35, 5), (1.8, 0)], None),
+    }, 36)
+
+
+def _spook():
+    """Peur (1,2 s) : encolure relevée d'un coup, nez levé, oreilles plaquées en arrière, queue serrée, puis retour."""
+    return _reaction(1.2, {
+        ("Neck", "rotation"): (None, None, [(0, 0), (0.15, -13), (0.7, -11), (1.2, 0)]),
+        ("Head", "rotation"): (None, None, [(0, 0), (0.15, -4.5), (0.7, -4), (1.2, 0)]),
+        ("Ears", "rotation"): (None, None, [(0, 0), (0.12, -26), (0.8, -24), (1.2, 0)]),
+        ("Tail", "rotation"): (None, None, [(0, 0), (0.2, -5), (0.8, -4), (1.2, 0)]),
+    }, 24)
 
 
 # ---------------------------------------------------------------- écriture

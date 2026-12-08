@@ -188,8 +188,9 @@ public final class HorseGait {
 				reaction = null;
 			}
 		}
-		// the extras at rest, now and then (none during a reaction)
-		if (reaction != null) {
+		careTick(v, dt); // 1.46.0
+		// the extras at rest, now and then (none during a reaction, nor 1.46.0 while it eats, is stroked, is scared)
+		if (reaction != null || care != null) {
 			extra = null;
 		} else if (extra != null) {
 			extraTime += dt;
@@ -307,6 +308,7 @@ public final class HorseGait {
 				layers.add(new Layer(reaction, (float) (reactionTime * reactionRate), (float) w, reactionMix));
 			}
 		}
+		careLayers(); // 1.46.0
 		return layers;
 	}
 
@@ -469,6 +471,147 @@ public final class HorseGait {
 		answers++;
 		extra = null;
 		return anim;
+	}
+
+	// ---- 1.46.0: the companion horse (team A): it eats from the hand, is stroked, takes fright, greets its owner
+	/**
+	 * 1.46.0: the model's animations for them (the mod's horse has the three; the external one only eats so), else the
+	 * procedural ones drawn by {@code HorseRig}: {@link #EAT_P}, {@link #PET_P}, {@link #SPOOK_P}; and {@link #LOOK}, the
+	 * head turned towards something (the layer's time is then the angle, degrees, positive to the horse's left).
+	 */
+	public static final String EATING = "EatingHalfHeight", PETTED = "Petted", SPOOK = "Spook";
+	public static final String EAT_P = "~eat", PET_P = "~pet", SPOOK_P = "~spook", LOOK = "~look";
+	/** 1.46.0: what it does ({@link #care}; synced by the caravan as these numbers). */
+	public static final int CARE_NONE = 0, CARE_EAT = 1, CARE_PET = 2, CARE_SPOOK = 3, CARE_SHY = 4, CARE_GREET = 5;
+	/** 1.46.0: a meal lasts this long (seconds); a model's eating animation is played at {@link #EAT_PEAK} (in harness). */
+	public static final double EAT_SECONDS = 2.8, EAT_PEAK = 0.8;
+	/** 1.46.0: how long it looks at a monster, at its owner (seconds). */
+	public static final double LOOK_SPOOK = 1.8, LOOK_GREET = 2.4;
+	/** 1.46.0: the care's fade in and out (seconds), slower than a reaction's (it lowers its head, it does not jerk it). */
+	static final double CARE_IN = 0.35, CARE_OUT = 0.45;
+	private String care;
+	private int careKind;
+	private double careTime, careLength, carePeak = 1, careSpeed;
+	private boolean careLoop;
+	private double lookYaw, lookTime, lookLength;
+	private int cares;
+
+	/**
+	 * 1.46.0: the horse eats from the hand ({@link #CARE_EAT}), is stroked ({@link #CARE_PET}: ears forward, a nod), takes
+	 * fright at a monster ({@link #CARE_SPOOK}: ears pinned, the head up, looking at it) or shies at an explosion
+	 * ({@link #CARE_SHY}), greets its owner ({@link #CARE_GREET}: a soft neigh, the head turned to him). Mixed after the
+	 * reactions, on the neck, the head, the ears and the tail only (in harness). Returns the animation chosen, null for none.
+	 *
+	 * @param look where to look (degrees, positive to the horse's left; NaN: straight on)
+	 */
+	public String care(int kind, double look) {
+		String anim;
+		double length, peak = 1;
+		boolean loop = false;
+		switch (kind) {
+			case CARE_EAT -> {
+				anim = has(EATING) ? EATING : EAT_P;
+				length = EAT_SECONDS;
+				peak = has(EATING) ? EAT_PEAK : 1;
+				loop = true;
+			}
+			case CARE_PET -> {
+				anim = has(PETTED) ? PETTED : PET_P;
+				length = has(PETTED) ? Math.min(2.2, length(PETTED)) : 1.8;
+			}
+			case CARE_SPOOK, CARE_SHY -> {
+				anim = has(SPOOK) ? SPOOK : SPOOK_P;
+				length = has(SPOOK) ? Math.min(1.6, length(SPOOK)) : 1.2;
+				peak = kind == CARE_SHY ? 1 : 0.85;
+			}
+			case CARE_GREET -> {
+				anim = has(HEAD_TOSS) ? HEAD_TOSS : RAISE;
+				length = has(HEAD_TOSS) ? Math.min(1.2, length(HEAD_TOSS)) : 1.0;
+				peak = 0.5;
+			}
+			default -> {
+				return null;
+			}
+		}
+		care = anim;
+		careKind = kind;
+		careTime = 0;
+		careLength = Math.max(0.3, length);
+		carePeak = peak;
+		careLoop = loop;
+		cares++;
+		extra = null;
+		if (Double.isFinite(look) && (kind == CARE_SPOOK || kind == CARE_SHY || kind == CARE_GREET)) {
+			lookYaw = Math.max(-180, Math.min(180, look));
+			lookTime = 0;
+			lookLength = kind == CARE_GREET ? LOOK_GREET : LOOK_SPOOK;
+		}
+		return anim;
+	}
+
+	/** 1.46.0: turns the head towards a point again (the monster moved, the owner walks by), without starting a care. */
+	public void lookAt(double look) {
+		if (Double.isFinite(look) && lookTime < lookLength) {
+			lookYaw = Math.max(-180, Math.min(180, look));
+		}
+	}
+
+	private void careTick(double speed, double dt) {
+		careSpeed = speed;
+		if (care != null) {
+			careTime += dt;
+			if (careTime >= careLength) {
+				care = null;
+				careKind = CARE_NONE;
+			}
+		}
+		if (lookTime < lookLength) {
+			lookTime += dt;
+		}
+	}
+
+	private void careLayers() {
+		if (care != null) {
+			double w = carePeak * careEnvelope(careTime, careLength);
+			if (careKind == CARE_EAT) {
+				w *= 1 - 0.6 * smooth(0.04, 0.15, careSpeed); // eating on the move: the head barely lowered
+			}
+			if (w > 0.01) {
+				double t = careLoop && has(care) ? careTime % length(care) : careTime;
+				layers.add(new Layer(care, (float) t, (float) w, MIX_NECK));
+			}
+		}
+		if (lookTime < lookLength) {
+			double w = careEnvelope(lookTime, lookLength);
+			if (w > 0.01) {
+				layers.add(new Layer(LOOK, (float) lookYaw, (float) w, MIX_NECK));
+			}
+		}
+	}
+
+	/** 1.46.0: the weight of a care {@code t} seconds into it: a slow fade in, a slow fade out. */
+	static double careEnvelope(double t, double length) {
+		if (t < 0 || t > length) {
+			return 0;
+		}
+		return smooth(0, CARE_IN, t) * smooth(0, Math.min(CARE_OUT, length / 2), length - t);
+	}
+
+	/** 1.46.0: the care playing now (null when none), what it is, how many were played, the angle looked at. */
+	public String care() {
+		return care;
+	}
+
+	public int careKind() {
+		return careKind;
+	}
+
+	public int cares() {
+		return cares;
+	}
+
+	public double lookYaw() {
+		return lookTime < lookLength ? lookYaw : 0;
 	}
 
 	/** 1.44.0: how many answers it gave (the gametest). */

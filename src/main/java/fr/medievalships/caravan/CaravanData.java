@@ -29,12 +29,14 @@ import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
 
 import fr.medievalships.MedievalShips;
+import fr.medievalships.core.caravan.HorseBond;
+import fr.medievalships.core.caravan.HorseCare;
 import fr.medievalships.core.caravan.HorseCoat;
 
 /**
  * The players each owner lets into his caravan ({@code /caravane autoriser <joueur>}, 1.42.0) and, since 1.43.0, each
  * owner's travelling trunk ({@link CaravanTrunk}, shared by his ten caravans) and, since 1.44.0, the coat he chose for his
- * horse ({@link HorseCoat}), kept in the overworld's
+ * horse ({@link HorseCoat}) and, since 1.46.0, his horse as a companion (the bond, its name: {@link HorseBond}), kept in the overworld's
  * {@code data/medievalships_caravanes.dat} (plain JSON inside, like {@code ShipData}; each item of a trunk as its SNBT,
  * with its data components). The caravans themselves are never saved (see {@link CaravanEntity}).
  *
@@ -56,6 +58,15 @@ public final class CaravanData extends PersistentState {
 		Map<String, List<String>> unreadable = new LinkedHashMap<>();
 		/** 1.44.0: owner UUID -> the coat he chose for his horse ({@code HorseCoat.Choice#encode}: "bai", "bai/balzanes"...). */
 		Map<String, String> coats = new LinkedHashMap<>();
+		/** 1.46.0: owner UUID -> his horse, the companion: the bond's points and hearts, its name. */
+		Map<String, Horse> horses = new LinkedHashMap<>();
+	}
+
+	/** 1.46.0: an owner's horse, saved (shared by his ten caravans, like the coat and the trunk). */
+	static final class Horse {
+		double points;
+		int hearts;
+		String name = "";
 	}
 
 	private static final Codec<CaravanData> CODEC = Codec.STRING.fieldOf("json").codec().xmap(json -> {
@@ -74,6 +85,9 @@ public final class CaravanData extends PersistentState {
 				}
 				if (c.coats == null) {
 					c.coats = new LinkedHashMap<>();
+				}
+				if (c.horses == null) {
+					c.horses = new LinkedHashMap<>(); // 1.46.0
 				}
 				d.contents = c;
 			}
@@ -291,6 +305,53 @@ public final class CaravanData extends PersistentState {
 			}
 		}
 		return key != null && revoke(owner, UUID.fromString(key));
+	}
+
+	// ------------------------------------------------------------------ the companion horse (1.46.0, team A)
+
+	/** An owner's bond with his horse (a copy: change it through {@link #addBond}). */
+	public HorseBond bond(UUID owner) {
+		Horse h = contents.horses.get(owner.toString());
+		return h == null ? new HorseBond() : new HorseBond(h.points, h.hearts);
+	}
+
+	/** Adds points to an owner's bond (never down); returns the hearts gained. */
+	public int addBond(UUID owner, double amount, double[] thresholds) {
+		if (!(amount > 0) || !Double.isFinite(amount)) {
+			return 0;
+		}
+		Horse h = contents.horses.computeIfAbsent(owner.toString(), k -> new Horse());
+		HorseBond b = new HorseBond(h.points, h.hearts);
+		int gained = b.add(amount, thresholds);
+		h.points = b.points();
+		h.hearts = b.hearts();
+		markDirty();
+		return gained;
+	}
+
+	/** The name an owner gave his horse ("" for none). */
+	public String horseName(UUID owner) {
+		Horse h = contents.horses.get(owner.toString());
+		return h == null || h.name == null ? "" : h.name;
+	}
+
+	/** Names an owner's horse ({@link HorseCare#cleanName}; "" clears it); false when it did not change. */
+	public boolean setHorseName(UUID owner, String name) {
+		String clean = HorseCare.cleanName(name);
+		Horse h = contents.horses.computeIfAbsent(owner.toString(), k -> new Horse());
+		if (clean.equals(h.name == null ? "" : h.name)) {
+			return false;
+		}
+		h.name = clean;
+		markDirty();
+		return true;
+	}
+
+	/** Test hook (the gametest): forgets an owner's horse (bond and name), the only way down. */
+	public void forgetHorse(UUID owner) {
+		if (contents.horses.remove(owner.toString()) != null) {
+			markDirty();
+		}
 	}
 
 	/** The names (or UUIDs) of the players an owner lets in. */

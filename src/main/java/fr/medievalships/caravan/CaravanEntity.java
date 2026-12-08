@@ -134,6 +134,17 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<Long> LIGHTS_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	/** 1.46.0: the horse's name the driver calls it by ({@link CaravanChatterEvents#horseName}, "" for none). */
 	private static final TrackedData<String> SPOKEN_NAME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
+	/**
+	 * 1.46.0 (team A, the companion horse): the bond's level (hearts and the next one's fill) and when a heart last filled,
+	 * the horse's name, what it did last (a meal, a stroke, a fright, a greeting: {@code HorseGait.CARE_* | (food + 1) << 4}),
+	 * where it looks (degrees, positive to its left; NaN: straight on) and when.
+	 */
+	private static final TrackedData<Float> BOND = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Long> BOND_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	private static final TrackedData<String> HORSE_NAME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
+	private static final TrackedData<Integer> CARE = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Float> CARE_LOOK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Long> CARE_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -271,6 +282,13 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(LIGHTS, fr.medievalships.core.caravan.CaravanLanterns.pack(true, true, fr.medievalships.core.caravan.CaravanLanterns.Cause.NONE));
 		builder.add(LIGHTS_TIME, -1L);
 		builder.add(SPOKEN_NAME, "");
+		// 1.46.0: the companion horse (team A)
+		builder.add(BOND, 0f);
+		builder.add(BOND_TIME, -1L);
+		builder.add(HORSE_NAME, "");
+		builder.add(CARE, 0);
+		builder.add(CARE_LOOK, Float.NaN);
+		builder.add(CARE_TIME, -1L);
 	}
 
 	@Override
@@ -325,6 +343,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		ownerName = ownerPlayer.getGameProfile().name();
 		dataTracker.set(OWNER, owner.toString());
 		dataTracker.set(COAT, CaravanData.get(ownerPlayer.getEntityWorld().getServer()).coat(owner).encode()); // 1.44.0
+		refreshBond(); // 1.46.0: the bond and the horse's name
 		motion = new CaravanMotion(spec, ConfigManager.server().caravanes.motionParams());
 		motionSettings = ConfigManager.server();
 		motion.place(x, y, z, yaw);
@@ -371,6 +390,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	public boolean isImmuneToExplosion(Explosion explosion) {
+		if (getEntityWorld() instanceof ServerWorld sw) {
+			explosionNear(sw, explosion); // 1.46.0: the horse shies at an explosion near by
+		}
 		return true;
 	}
 
@@ -590,6 +612,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			idleDriving(m, cs);
 		}
 		input = callTick(world, m, cs, driven, input); // 1.44.0: the owner's whistle, the team comes to him
+		input = companionTick(world, m, cs, driven, driver, input); // 1.46.0: the companion horse (team A)
 		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
 		life.tick(world, this, m, cs, driven, chatter); // 1.46.0: words in context, the weather on the body, the lanterns
 		m.tick(input, terrain);
@@ -662,8 +685,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	 */
 	private CaravanMotion.Input followAndSpur(ServerWorld world, CaravanTerrain terrain, CaravanMotion m, CaravanSettings cs, CaravanMotion.Input input,
 			int steer, boolean sprint) {
-		spurs.configure(cs.spurs);
-		CaravanSpurs.Event e = spurs.tick(sprint, gears.gear() == CaravanGears.FAST, CaravanSpurs.ticks(cs.spurSeconds), CaravanSpurs.ticks(cs.spurRecharge));
+		spurs.configure(cs.spurs, bondSpurExtra(cs)); // 1.46.0: the bond's extra spur
+		CaravanSpurs.Event e = spurs.tick(sprint, gears.gear() == CaravanGears.FAST, CaravanSpurs.ticks(cs.spurSeconds), bondRechargeTicks(cs));
 		if (e != CaravanSpurs.Event.NONE) {
 			dataTracker.set(SPUR_EVENT, e.ordinal());
 			dataTracker.set(SPUR_TIME, world.getTime());
@@ -689,8 +712,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** Server, nobody driving: the road forgotten, no burst; the spurs keep coming back. */
 	private void idleDriving(CaravanMotion m, CaravanSettings cs) {
 		roadFollow.reset();
-		spurs.configure(cs.spurs);
-		spurs.tick(false, false, CaravanSpurs.ticks(cs.spurSeconds), CaravanSpurs.ticks(cs.spurRecharge));
+		spurs.configure(cs.spurs, bondSpurExtra(cs)); // 1.46.0: the bond's extra spur
+		spurs.tick(false, false, CaravanSpurs.ticks(cs.spurSeconds), bondRechargeTicks(cs));
 		m.spurFactor = 1;
 	}
 
@@ -743,6 +766,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	 */
 	public CaravanDriverGesture.Pose driverGesture(float tickDelta) {
 		double spur = spurAge(tickDelta), step = reactionAge(tickDelta);
+		double pet = petAge(tickDelta); // 1.46.0: the stroke on the neck, when it is the newest
+		if (pet <= spur && pet <= step && pet / 20.0 <= CaravanDriverGesture.PET) {
+			return CaravanDriverGesture.pet(pet / 20.0);
+		}
 		if (spur <= step && spur / 20.0 <= CaravanDriverGesture.SPUR) {
 			return CaravanDriverGesture.spur(spur / 20.0);
 		}
@@ -922,6 +949,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 				spurSerial++;
 			}
 		}
+		careClientTick(); // 1.46.0
 		float target = dataTracker.get(BODY_YAW);
 		float horse = dataTracker.get(HORSE_YAW);
 		if (!clientStarted) {
@@ -1288,6 +1316,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			sp.sendMessage(Text.literal("Descendez d'abord de votre monture ou de votre siège.").formatted(Formatting.YELLOW), true);
 			return ActionResult.FAIL;
 		}
+		ActionResult care = careInteract(sp, hand); // 1.46.0: a meal or a name for the horse
+		if (care != null) {
+			return care;
+		}
 		if (!CaravanManager.mayBoard(this, sp)) {
 			sp.sendMessage(Text.literal("Vous n'êtes pas autorisé à monter dans la caravane de " + ownerName + ".").formatted(Formatting.RED), true);
 			return ActionResult.FAIL;
@@ -1376,7 +1408,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		}
 		double[] h = m.horseWorld();
 		CaravanCall.Order o = c.tick(h[0], h[1], m.horseYaw, p.getX(), p.getZ(), cs.mediumSpeed * groundFactor, cs.slowSpeed * groundFactor, m.blocked,
-				cs.whistleRange);
+				cs.whistleRange + bondWhistleBonus()); // 1.46.0: heard farther with the bond
 		callDistance = o.distance();
 		switch (o.status()) {
 			case GOING -> {
@@ -1746,5 +1778,418 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	public void testRoll(double speed, int ticks) {
 		testRollSpeed = speed;
 		testRollTicks = Math.max(0, ticks);
+	}
+
+	// ------------------------------------------------------------------ the companion horse (1.46.0, team A)
+
+	/** Server: its fears, and the last stroke, meal, refusal of the spurs and greeting (world ticks). */
+	private final fr.medievalships.core.caravan.HorseFear fear = new fr.medievalships.core.caravan.HorseFear();
+	private long lastPet = Long.MIN_VALUE, lastMeal = Long.MIN_VALUE, lastRefusal = -1, lastGreet = Long.MIN_VALUE;
+	/** Server: the road driven together not counted yet (blocks); its owner was near last time (the greeting). */
+	private double bondRoad;
+	private boolean ownerNear = true;
+	/** Server: what the horse looks at (an entity id, -1: none) and for how many more ticks. */
+	private int lookTarget = -1, lookTicks;
+	/** Server: the monsters near it (reused each check). */
+	private final int[] fearIds = new int[16];
+	private final double[] fearDistances = new double[16];
+	/** Server: meals, strokes, frights, shyings, greetings, calming strokes (the gametest). */
+	private int careMeals, carePets, careSpooks, careShies, careGreets, careCalms;
+	/** Client: the care and the heart last seen, and how many fresh ones (each played once). */
+	private long seenCareTime = Long.MIN_VALUE, seenBondTime = Long.MIN_VALUE;
+	private int careSerial, bondSerial;
+	/** Client: the last care and heart serials the client's effects played (their bookkeeping). */
+	public int heardCareSerial, heardBondSerial;
+	/** The greeting: its owner comes nearer than this after being farther than that (blocks), once a minute at most. */
+	private static final int GREET_NEAR = 6, GREET_FAR = 12, GREET_COOLDOWN = 1200;
+	/** How long it keeps looking at a monster, at its owner (ticks). */
+	private static final int LOOK_SPOOK = 36, LOOK_GREET = 48;
+
+	/** Server: the bond's level and the horse's name from its owner's saved data, synced. */
+	void refreshBond() {
+		if (owner == null || !(getEntityWorld() instanceof ServerWorld sw)) {
+			return;
+		}
+		CaravanData d = CaravanData.get(sw.getServer());
+		fr.medievalships.core.caravan.HorseBond b = d.bond(owner);
+		double[] t = ConfigManager.server().caravanes.bondHearts;
+		// the fill kept under a whole heart: the float synced never rounds up to the next one
+		double level = b.hearts() + (b.hearts() >= fr.medievalships.core.caravan.HorseBond.MAX_HEARTS ? 0 : Math.min(0.995, b.progress(t)));
+		dataTracker.set(BOND, (float) level);
+		dataTracker.set(HORSE_NAME, d.horseName(owner));
+	}
+
+	/** Server: a heart filled (the HUD's flash, synced). */
+	void heartGained() {
+		if (getEntityWorld() instanceof ServerWorld sw) {
+			dataTracker.set(BOND_TIME, sw.getTime());
+		}
+	}
+
+	/** The bond's hearts (0..5, synced). */
+	public int bondHearts() {
+		return Math.max(0, Math.min(fr.medievalships.core.caravan.HorseBond.MAX_HEARTS, (int) Math.floor(dataTracker.get(BOND) + 1e-4)));
+	}
+
+	/** The bond's hearts and the next one's fill (2.4: two hearts, the third 40 % full; synced). */
+	public float bondLevel() {
+		return dataTracker.get(BOND);
+	}
+
+	/** The horse's name ("" for none; synced). */
+	public String horseName() {
+		return dataTracker.get(HORSE_NAME);
+	}
+
+	/** Ticks since the last heart filled (with the frame's fraction); very large when none. */
+	public double heartAge(float tickDelta) {
+		long t = dataTracker.get(BOND_TIME);
+		return t < 0 ? 1e9 : Math.max(0, getEntityWorld().getTime() - t + tickDelta);
+	}
+
+	/** What the horse did last ({@link fr.medievalships.core.caravan.HorseGait#CARE_EAT}...; synced). */
+	public int careKind() {
+		return dataTracker.get(CARE) & 15;
+	}
+
+	/** What it ate last (synced), null when its last care was not a meal. */
+	@Nullable
+	public fr.medievalships.core.caravan.HorseCare.Food careFood() {
+		return fr.medievalships.core.caravan.HorseCare.Food.byOrdinal((dataTracker.get(CARE) >> 4) - 1);
+	}
+
+	/** Where it looks (degrees, positive to its left; NaN: straight on; synced). */
+	public float careLook() {
+		return dataTracker.get(CARE_LOOK);
+	}
+
+	/** Ticks since its last care (with the frame's fraction); very large when none. */
+	public double careAge(float tickDelta) {
+		long t = dataTracker.get(CARE_TIME);
+		return t < 0 ? 1e9 : Math.max(0, getEntityWorld().getTime() - t + tickDelta);
+	}
+
+	/** Ticks since the driver's last stroke on the neck (his gesture); very large when none. */
+	public double petAge(float tickDelta) {
+		return careKind() == fr.medievalships.core.caravan.HorseGait.CARE_PET ? careAge(tickDelta) : 1e9;
+	}
+
+	/** Client: how many fresh cares (meals, strokes, frights, greetings) and hearts filled this client has seen. */
+	public int careSerial() {
+		return careSerial;
+	}
+
+	public int bondSerial() {
+		return bondSerial;
+	}
+
+	/** The bonus spur of a golden meal (synced, 0 or 1). */
+	public int spursBonus() {
+		return CaravanSpurs.packedBonus(dataTracker.get(SPURS));
+	}
+
+	/** The spurs the bond adds (3 hearts). */
+	private int bondSpurExtra(CaravanSettings cs) {
+		return fr.medievalships.core.caravan.HorseBond.spurBonus(bondHearts(), cs.bondSpurBonus);
+	}
+
+	/** A spur's recharge (ticks), shorter with the bond (4 hearts). */
+	private int bondRechargeTicks(CaravanSettings cs) {
+		return CaravanSpurs.ticks(cs.spurRecharge * fr.medievalships.core.caravan.HorseBond.rechargeFactor(bondHearts(), cs.bondRechargeCut));
+	}
+
+	/** The whistle's extra range the bond gives (2 hearts), blocks. */
+	public double bondWhistleBonus() {
+		return fr.medievalships.core.caravan.HorseBond.whistleBonus(bondHearts(), ConfigManager.server().caravanes.bondWhistleBonus);
+	}
+
+	/** Server: {meals, strokes, frights by a monster, shyings, greetings, calming strokes} (the gametest). */
+	public int[] companionCounts() {
+		return new int[] {careMeals, carePets, careSpooks, careShies, careGreets, careCalms};
+	}
+
+	/** Server: the horse does something everybody sees (synced: the clients play it once). */
+	private void care(ServerWorld world, int kind, double look, int food) {
+		dataTracker.set(CARE, (kind & 15) | (food + 1) << 4);
+		dataTracker.set(CARE_LOOK, Double.isFinite(look) ? (float) look : Float.NaN);
+		dataTracker.set(CARE_TIME, world.getTime());
+	}
+
+	/** Where a point is seen from the horse (degrees, positive to its left). */
+	private static double lookFrom(CaravanMotion m, double x, double z) {
+		double[] h = m.horseWorld();
+		return fr.medievalships.core.caravan.HorseFear.lookYaw(h[0], h[1], m.horseYaw, x, z);
+	}
+
+	/**
+	 * Server, each tick: the road driven together (the owner on the bench), the monsters at night, the owner coming near
+	 * (five hearts), the head turned to what it looks at, the shying's slowdown (this tick's input, slowed).
+	 */
+	private CaravanMotion.Input companionTick(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven, @Nullable Entity driver,
+			CaravanMotion.Input input) {
+		long now = world.getTime();
+		if (spurs.last() == CaravanSpurs.Event.REFUSE) {
+			lastRefusal = now;
+		}
+		fear.tick();
+		UUID o = owner;
+		if (o != null) {
+			if (driven && driver != null && o.equals(driver.getUuid())) {
+				bondRoad += Math.abs(m.speed);
+			}
+			if (bondRoad >= 1 && (now % 20 == 0 || bondRoad >= 40)) {
+				double road = bondRoad;
+				bondRoad = 0;
+				CaravanBond.gain(world.getServer(), o, road * cs.bondPerBlock, CaravanBond.Reason.ROAD);
+			} else if (now % 100 == 0) {
+				refreshBond(); // the thresholds may have changed
+			}
+			if (now % 10 == 0) {
+				monsters(world, m, cs, now);
+			} else if (now % 10 == 5) {
+				greeting(world, m, cs, now, o);
+			}
+		}
+		if (lookTicks > 0) {
+			lookTicks--;
+			if (lookTicks % 4 == 0 && lookTarget >= 0) {
+				Entity t = world.getEntityById(lookTarget);
+				if (t != null) {
+					dataTracker.set(CARE_LOOK, (float) lookFrom(m, t.getX(), t.getZ()));
+				}
+			}
+		}
+		if (fear.shying()) {
+			// a brief slowdown, never a stop; the steering untouched
+			double k = fear.speedFactor();
+			m.spurFactor *= k;
+			if (Double.isFinite(input.target())) {
+				input = new CaravanMotion.Input(input.throttle(), input.steer(), input.driver(), input.target() * k, input.fine());
+			}
+		}
+		return input;
+	}
+
+	/** Server, twice a second at night: a monster near the moving team scares the horse (once each). */
+	private void monsters(ServerWorld world, CaravanMotion m, CaravanSettings cs, long now) {
+		if (!cs.horseFear || Math.abs(m.speed) < fr.medievalships.core.caravan.HorseFear.MOVING
+				|| fr.medievalships.core.GhostShips.night(world.getTimeOfDay()) <= 0.5) {
+			return;
+		}
+		double r = cs.fearRange;
+		double[] h = m.horseWorld();
+		int n = 0;
+		for (Entity e : world.getOtherEntities(this, getBoundingBox().expand(r, 3, r), e -> e instanceof net.minecraft.entity.mob.Monster && e.isAlive())) {
+			if (n >= fearIds.length) {
+				break;
+			}
+			fearIds[n] = e.getId();
+			fearDistances[n] = Math.min(Math.hypot(e.getX() - h[0], e.getZ() - h[1]), Math.hypot(e.getX() - getX(), e.getZ() - getZ()));
+			n++;
+		}
+		int id = fear.monster(now, true, true, m.speed, fearIds, fearDistances, n, r);
+		Entity mon = id >= 0 ? world.getEntityById(id) : null;
+		if (mon != null) {
+			spook(world, m, CaravanBond.Fright.MONSTER, mon, mon.getX(), mon.getY(), mon.getZ());
+		}
+	}
+
+	/** Server: an explosion near by (its hook {@link #isImmuneToExplosion}): the horse shies. Wind charges do not count. */
+	private void explosionNear(ServerWorld world, Explosion explosion) {
+		CaravanSettings cs = ConfigManager.server().caravanes;
+		CaravanMotion m = motion;
+		if (!cs.horseFear || m == null || isRemoved()) {
+			return;
+		}
+		Entity src = explosion.getEntity();
+		if (src != null && net.minecraft.registry.Registries.ENTITY_TYPE.getId(src.getType()).getPath().contains("wind_charge")) {
+			return;
+		}
+		Vec3d p = explosion.getPosition();
+		double[] h = m.horseWorld();
+		double d = Math.min(Math.hypot(p.x - h[0], p.z - h[1]), Math.hypot(p.x - getX(), p.z - getZ()));
+		if (fear.blast(world.getTime(), true, d, cs.fearRange)) {
+			spook(world, m, CaravanBond.Fright.EXPLOSION, null, p.x, p.y, p.z);
+		}
+	}
+
+	private void spook(ServerWorld world, CaravanMotion m, CaravanBond.Fright fright, @Nullable Entity cause, double x, double y, double z) {
+		boolean monster = fright == CaravanBond.Fright.MONSTER;
+		care(world, monster ? fr.medievalships.core.caravan.HorseGait.CARE_SPOOK : fr.medievalships.core.caravan.HorseGait.CARE_SHY, lookFrom(m, x, z), -1);
+		lookTarget = cause == null ? -1 : cause.getId();
+		lookTicks = cause == null ? 0 : LOOK_SPOOK;
+		if (monster) {
+			careSpooks++;
+		} else {
+			careShies++;
+		}
+		CaravanBond.SPOOKED.invoker().onSpooked(this, fright, cause, x, y, z);
+	}
+
+	/** Server, twice a second: five hearts, its owner comes near on foot after being away: it greets him. */
+	private void greeting(ServerWorld world, CaravanMotion m, CaravanSettings cs, long now, UUID o) {
+		ServerPlayerEntity p = world.getServer().getPlayerManager().getPlayer(o);
+		if (!fr.medievalships.core.caravan.HorseBond.greets(bondHearts(), cs.bondGreeting) || p == null || p.getEntityWorld() != world || p.isSpectator()
+				|| p.getVehicle() == this) {
+			ownerNear = true;
+			return;
+		}
+		double[] h = m.horseWorld();
+		double d = Math.hypot(p.getX() - h[0], p.getZ() - h[1]);
+		if (d > GREET_FAR) {
+			ownerNear = false;
+		} else if (d <= GREET_NEAR && !ownerNear) {
+			ownerNear = true;
+			if (fr.medievalships.core.caravan.HorseCare.ready(now, lastGreet, GREET_COOLDOWN) && Math.abs(m.speed) < 0.05) {
+				lastGreet = now;
+				care(world, fr.medievalships.core.caravan.HorseGait.CARE_GREET, lookFrom(m, p.getX(), p.getZ()), -1);
+				lookTarget = p.getId();
+				lookTicks = LOOK_GREET;
+				careGreets++;
+				CaravanBond.GREETED.invoker().onGreeted(this, p);
+			}
+		}
+	}
+
+	/** Server: the driver strokes its neck ({@link CaravanBond#pet}); false when too soon after the last one. */
+	boolean pet(ServerPlayerEntity player) {
+		if (!(getEntityWorld() instanceof ServerWorld world)) {
+			return false;
+		}
+		CaravanSettings cs = ConfigManager.server().caravanes;
+		long now = world.getTime();
+		if (!fr.medievalships.core.caravan.HorseCare.ready(now, lastPet, fr.medievalships.core.caravan.HorseCare.ticks(cs.petCooldownSeconds))) {
+			return false;
+		}
+		lastPet = now;
+		boolean calmed = fr.medievalships.core.caravan.HorseCare.calms(now, lastRefusal);
+		if (calmed) {
+			// right after a refusal: calmed, the next spur comes back twice as fast
+			spurs.hasten();
+			lastRefusal = -1;
+			careCalms++;
+		}
+		care(world, fr.medievalships.core.caravan.HorseGait.CARE_PET, Double.NaN, -1);
+		carePets++;
+		if (owner != null && owner.equals(player.getUuid())) {
+			CaravanBond.gain(world.getServer(), owner, cs.bondPerPet, CaravanBond.Reason.PET);
+		}
+		CaravanBond.PETTED.invoker().onPetted(this, player, calmed);
+		return true;
+	}
+
+	/** Does this player look at the horse (rather than at the body), within reach? */
+	private boolean looksAtHorse(ServerPlayerEntity sp) {
+		Vec3d eye = sp.getEyePos(), dir = sp.getRotationVector();
+		return fr.medievalships.core.caravan.HorseCare.looksAtHorse(solidBoxes(), eye.x, eye.y, eye.z, dir.x, dir.y, dir.z,
+				fr.medievalships.core.caravan.HorseCare.REACH);
+	}
+
+	/**
+	 * Server, a right click on foot: with one of the horse's foods (a meal) or a name tag (its name) in hand, on the horse;
+	 * null for anything else (boarding as before).
+	 */
+	@Nullable
+	private ActionResult careInteract(ServerPlayerEntity sp, Hand hand) {
+		ItemStack stack = sp.getStackInHand(hand);
+		fr.medievalships.core.caravan.HorseCare.Food food = CaravanBond.food(stack);
+		boolean tag = stack.isOf(net.minecraft.item.Items.NAME_TAG);
+		if (food == null && !tag || !looksAtHorse(sp)) {
+			return null;
+		}
+		ServerWorld world = sp.getEntityWorld();
+		return food != null ? feed(world, sp, stack, food) : nameWith(world, sp, stack);
+	}
+
+	/** The horse's name for a message ("Le cheval" when it has none). */
+	private String horseLabel() {
+		String n = horseName();
+		return n.isEmpty() ? "Le cheval" : n;
+	}
+
+	private ActionResult feed(ServerWorld world, ServerPlayerEntity sp, ItemStack stack, fr.medievalships.core.caravan.HorseCare.Food food) {
+		boolean own = owner != null && owner.equals(sp.getUuid());
+		if (!own && !CaravanManager.mayBoard(this, sp)) {
+			sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.cheval.pas_a_vous", "Ce cheval n'est pas le vôtre.").formatted(Formatting.RED),
+					true);
+			return ActionResult.FAIL;
+		}
+		CaravanSettings cs = ConfigManager.server().caravanes;
+		long now = world.getTime();
+		if (!fr.medievalships.core.caravan.HorseCare.ready(now, lastMeal, fr.medievalships.core.caravan.HorseCare.ticks(cs.mealCooldownSeconds))) {
+			sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.cheval.repu", "%s n'a plus faim pour l'instant.", horseLabel())
+					.formatted(Formatting.YELLOW), true);
+			return ActionResult.FAIL;
+		}
+		lastMeal = now;
+		int back = fr.medievalships.core.caravan.HorseCare.feed(spurs, food);
+		syncDriving();
+		stack.decrementUnlessCreative(1, sp);
+		care(world, fr.medievalships.core.caravan.HorseGait.CARE_EAT, Double.NaN, food.ordinal());
+		careMeals++;
+		CaravanBond.meals++;
+		if (own) {
+			CaravanBond.gain(world.getServer(), owner, cs.bondPerMeal * food.bond, CaravanBond.Reason.MEAL);
+		}
+		CaravanBond.FED.invoker().onFed(this, sp, food, back);
+		return ActionResult.SUCCESS;
+	}
+
+	/** A name tag on the horse: its owner names it (the tag used up); null for a tag without a name (boarding as before). */
+	@Nullable
+	private ActionResult nameWith(ServerWorld world, ServerPlayerEntity sp, ItemStack stack) {
+		Text custom = stack.get(net.minecraft.component.DataComponentTypes.CUSTOM_NAME);
+		String n = custom == null ? "" : fr.medievalships.core.caravan.HorseCare.cleanName(custom.getString());
+		if (n.isEmpty()) {
+			return null;
+		}
+		if (owner == null || !owner.equals(sp.getUuid())) {
+			sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.cheval.nom_proprietaire", "Seul son propriétaire peut nommer ce cheval.")
+					.formatted(Formatting.RED), true);
+			return ActionResult.FAIL;
+		}
+		if (!CaravanBond.setName(world.getServer(), owner, n)) {
+			sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.cheval.nom_deja", "Votre cheval s'appelle déjà %s.", n)
+					.formatted(Formatting.YELLOW), true);
+			return ActionResult.FAIL;
+		}
+		stack.decrementUnlessCreative(1, sp);
+		sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.cheval.nomme", "Votre cheval s'appelle désormais %s.", n)
+				.formatted(Formatting.GREEN), true);
+		return ActionResult.SUCCESS;
+	}
+
+	/** Client, each tick: a fresh care (a meal, a stroke, a fright, a greeting) or a heart filled, each played once. */
+	private void careClientTick() {
+		long now = getEntityWorld().getTime();
+		long ct = dataTracker.get(CARE_TIME);
+		if (ct != seenCareTime) {
+			boolean fresh = ct >= 0 && now - ct <= FRESH_REACTION;
+			seenCareTime = ct;
+			if (fresh && careKind() != fr.medievalships.core.caravan.HorseGait.CARE_NONE) {
+				careSerial++;
+			}
+		}
+		long bt = dataTracker.get(BOND_TIME);
+		if (bt != seenBondTime) {
+			boolean fresh = bt >= 0 && now - bt <= FRESH_REACTION;
+			seenBondTime = bt;
+			if (fresh) {
+				bondSerial++;
+			}
+		}
+	}
+
+	/** Test hook (the gametest): takes {@code n} ready spurs away at once (synced); returns how many. */
+	public int testDrainSpurs(int n) {
+		int k = spurs.drain(n);
+		syncDriving();
+		return k;
+	}
+
+	/** Test hook (the gametest): forgets the last meal and stroke (to give another at once). */
+	public void testCareReady() {
+		lastMeal = Long.MIN_VALUE;
+		lastPet = Long.MIN_VALUE;
 	}
 }

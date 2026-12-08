@@ -20,7 +20,8 @@ import fr.medievalships.core.caravan.CaravanDriverGesture;
  * in front of him (the reins are drawn from there to the horse's bit by the caravan's renderer); a slight sway with the
  * horse's steps. At a change of step, his gesture ({@link CaravanDriverGesture}): the arms raised then snapped down to speed
  * up, drawn in with the body leaning back to slow down or stop, held drawn while backing up; 1.44.0, the touch of the spurs:
- * both heels kicked back, leaning forward, the reins snapped. Applied after the vanilla riding pose, seen by everybody.
+ * both heels kicked back, leaning forward, the reins snapped; 1.46.0, a stroke on the neck: leaning forward, the right
+ * arm patting the horse. Applied after the vanilla riding pose, seen by everybody.
  */
 @Mixin(BipedEntityModel.class)
 abstract class CaravanDriverArmsMixin {
@@ -71,6 +72,11 @@ abstract class CaravanDriverArmsMixin {
 			leftLeg.pitch += k;
 			rightLeg.roll += k * 0.3f;
 			leftLeg.roll -= k * 0.3f;
+		}
+		if (g.pat() != 0) {
+			// 1.46.0, a stroke on the neck: the right arm alone stretched towards the horse, patting it
+			rightArm.pitch += (float) g.pat();
+			rightArm.yaw = -0.06f;
 		}
 	}
 }

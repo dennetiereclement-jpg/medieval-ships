@@ -12,6 +12,8 @@ package fr.medievalships.core.caravan;
  * <li>backing up: the same pull, held as long as the team backs up;</li>
  * <li>1.44.0, a touch of the spurs ({@link #spur}): both heels kicked back, leaning forward, and a quick snap of the reins,
  * {@value #SPUR} s (the same when the horse refuses: he tried).</li>
+ * <li>1.46.0, a stroke on the neck ({@link #pet}): he leans forward and pats the horse's neck with his right hand, three
+ * light taps, the left one keeping the reins, {@value #PET} s.</li>
  * </ul>
  *
  * Angles in radians as the biped model takes them (an arm's pitch: negative forward and up; the body's: negative leaning
@@ -26,6 +28,8 @@ public final class CaravanDriverGesture {
 	public static final double PULL = 0.75;
 	/** 1.44.0: how long the touch of the spurs lasts (seconds). */
 	public static final double SPUR = 0.7;
+	/** 1.46.0: how long the stroke on the neck lasts (seconds). */
+	public static final double PET = 1.6;
 
 	/**
 	 * The gesture at one moment.
@@ -38,17 +42,23 @@ public final class CaravanDriverGesture {
 	 * @param phase    the wave's phase (radians)
 	 * @param legs     1.44.0: the heels kicked back (radians added to both legs' pitch, positive: the feet go back and
 	 *                 down; the touch of the spurs)
+	 * @param pat      1.46.0: the right arm alone stretched further (radians added to its pitch, negative: forward and up;
+	 *                 the stroke on the neck, its taps), the left one keeping the reins
 	 */
-	public record Pose(double arms, double lean, double handUp, double handBack, double wave, double phase, double legs) {
+	public record Pose(double arms, double lean, double handUp, double handBack, double wave, double phase, double legs, double pat) {
 		public static final Pose REST = new Pose(REST_ARMS, 0, 0, 0, 0, 0);
 
 		public Pose(double arms, double lean, double handUp, double handBack, double wave, double phase) {
-			this(arms, lean, handUp, handBack, wave, phase, 0);
+			this(arms, lean, handUp, handBack, wave, phase, 0, 0);
+		}
+
+		public Pose(double arms, double lean, double handUp, double handBack, double wave, double phase, double legs) {
+			this(arms, lean, handUp, handBack, wave, phase, legs, 0);
 		}
 
 		public boolean rest() {
 			return Math.abs(arms - REST_ARMS) < 1e-6 && Math.abs(lean) < 1e-6 && Math.abs(handUp) < 1e-6 && Math.abs(handBack) < 1e-6
-					&& Math.abs(wave) < 1e-4 && Math.abs(legs) < 1e-6;
+					&& Math.abs(wave) < 1e-4 && Math.abs(legs) < 1e-6 && Math.abs(pat) < 1e-6;
 		}
 	}
 
@@ -90,6 +100,24 @@ public final class CaravanDriverGesture {
 		double lean = 0.12 * bump(s, 0.0, 0.25, 1.0);
 		Pose flick = flick(Math.min(FLICK, seconds * 2));
 		return new Pose(flick.arms(), lean, flick.handUp(), 0, flick.wave(), flick.phase(), legs);
+	}
+
+	/**
+	 * 1.46.0: the stroke on the neck {@code seconds} after it: he leans forward (to 0.2 of it), his right arm stretched
+	 * towards the horse's neck pats it three times, then he sits up again; the left hand keeps the reins where they are (no
+	 * pull, no snap). Rest after {@value #PET} s.
+	 */
+	public static Pose pet(double seconds) {
+		if (!(seconds >= 0) || seconds > PET) {
+			return Pose.REST;
+		}
+		double s = seconds / PET;
+		double reach = bump(s, 0.0, 0.2, 1.0);
+		double lean = 0.24 * reach;
+		// three taps while the arm is out (0.2 to 0.8 of it), each a little lift and drop of the hand
+		double taps = s > 0.2 && s < 0.8 ? Math.sin(Math.PI * 3 * (s - 0.2) / 0.6) : 0;
+		double pat = -0.5 * reach + 0.16 * Math.abs(taps) * reach;
+		return new Pose(REST_ARMS, lean, 0, 0, 0, 0, 0, pat);
 	}
 
 	/** 0 before {@code a}, up to 1 at {@code peak}, back to 0 at {@code b} (smooth). */
