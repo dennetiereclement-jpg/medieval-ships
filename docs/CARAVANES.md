@@ -936,12 +936,13 @@ dédié. La royale au galop (`maxSpeed` 0,26), réglages par défaut. Les vitess
 | Même butte, descente | jusqu'à −0,30 | 0,199 à 0,219 (plafond du test 0,239) |
 | Gué, tout l'attelage dans l'eau | — | 0,156 (× 0,6) |
 
-- Côté client dans la même passe : cocher qui freine jusqu'à 0,59, grincement joué 84 ticks ; cheval qui tire jusqu'à
-  0,61, deux souffles ; au gué, environ 680 éclaboussures, 100 particules de sillage, 13 sons d'eau, 56 gouttes dans
-  les 3 s après.
-- **Coût serveur** des pentes et gués : **2,1 à 3,3 µs par tick de caravane** en route, contre 130 à 250 µs pour le
-  mouvement, soit 0,9 à 1,9 % du tick d'une caravane. Les flèches ne coûtent qu'au tick d'un projectile proche d'une
-  caravane.
+- Côté client dans la même passe : cocher qui freine jusqu'à 0,58, grincement joué 84 ticks ; cheval qui tire jusqu'à
+  0,61, deux souffles ; au gué, environ 680 éclaboussures, 100 particules de sillage, 10 à 18 sons d'eau, 67 à 76
+  gouttes dans les 3 s après ; sur le sable et la neige, 66 ornières et 71 à 80 empreintes posées, 62 à 70 marques
+  dessinées dans l'image.
+- **Coût serveur** des pentes et gués (deux CI, seize passes) : **2,0 à 3,4 µs par tick de caravane** en route, contre
+  130 à 330 µs pour le mouvement, soit 0,8 à 2,0 % du tick d'une caravane. Les flèches ne coûtent qu'au tick d'un
+  projectile proche d'une caravane.
 - Le mouvement lui-même n'est pas touché : sa vitesse et son coût sont ceux de 1.45.
 
 ### Ce qui n'est pas fait (1.46.0)
