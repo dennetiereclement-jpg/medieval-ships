@@ -431,14 +431,102 @@ Le hennissement d'arrivée et les réponses du cheval sont les sons vanilla réf
   700 faces par caravane jamais sautées de dos. Il suffit d'écrire la face absente pour les `culled`.
 - Aucun modèle du dépôt n'avait de face absente : rien ne change pour les navires, tentes et décors.
 
-### Intérieur, niveau de détail (contrat ; code en cours, équipe P)
+### Intérieur, niveau de détail (contrat avec les modèles)
 
-- **Groupe `interieur`** (enfant de `caisse`) et pièces rapportées `"interior": true` : pas dessinés quand la caméra
-  est hors de la caisse **et** la porte fermée. Dessinés dès que la porte s'entrouvre ou que la caméra est dans la
-  caisse. Réglage `interiorCulling` (vrai par défaut). Sans groupe `interieur` : rien ne change.
+- **Groupe `interieur`** (enfant de `caisse` ; tout groupe nommé `interieur` ou `interieur_…`, sans tenir compte de la
+  casse) et pièces rapportées `"interior": true` : pas dessinés quand la caméra est hors de la caisse **et** la porte
+  fermée. Dessinés dès que la porte s'entrouvre (ouverture ≥ 0,02) ou que la caméra est dans la caisse (la boîte
+  englobante des `boxes` du descripteur, plus 0,5 bloc tout autour). Réglage `interiorCulling` (vrai par défaut).
+  Sans groupe `interieur` ni pièce `interior` : rien ne change.
+- Ce qui se voit **de dehors porte fermée** (par une fenêtre, une bâche ouverte, l'avant ouvert) ne va **pas** dans
+  `interieur` : il disparaîtrait.
 - **Niveau de détail** : `models/entity/caravane_<id>_lod.bbmodel` est lu s'il existe ; sinon, le modèle complet sert à
-  toutes les distances. Il a les mêmes textures, dans le même ordre, que le modèle complet, et les mêmes noms d'os animés.
-  Il est dessiné au-delà de `lodDistance` (28 blocs par défaut, 0 = jamais).
+  toutes les distances. Même repère, mêmes textures dans le même ordre, mêmes noms d'os animés (roues, `train_avant`,
+  `brancards`, `caisse`, portes…). Un `_lod` à qui manque un os animé ou une porte du modèle complet est ignoré, avec
+  une ligne de journal. Il est dessiné au-delà de `lodDistance` (28 blocs par défaut, 0 = jamais), avec une bande de
+  ±1 bloc où chaque caravane garde le modèle qu'elle a (pas de va-et-vient à la limite).
+- Le passage d'un modèle à l'autre est **net**, pas un fondu : un fondu demanderait de dessiner les deux modèles en
+  transparence. Il ne se voit pas si le `_lod` garde la silhouette du modèle complet (mêmes volumes, mêmes couleurs) et
+  ne retire que les détails fins.
+
+### Ce que fait le code (1.45.0)
+
+- **Caisse cuite une fois** (`BbModel.rigidGroups`, activé pour les caravanes seulement). Le procédé anime `caisse`, donc
+  tout ce qu'elle porte (4 000 à 5 000 faces) était transformé face par face à chaque image. Désormais chaque os animé
+  et les os qu'il porte sans animation propre forment un **groupe rigide** : leurs faces sont calculées une fois dans son
+  repère, puis envoyées en séries avec sa seule matrice, comme les parties fixes des navires. Ce sont les mêmes faces,
+  dans le même ordre (vérifié par un test sur les dix modèles et plusieurs poses).
+  - Repli, face par face comme avant : un os porté qu'un code bouge à la main, une transformation miroir ou écrasée, un
+    rendu « solo ».
+- **Intérieur** : voir le contrat ci-dessus. Les lumières d'une pièce `interior` (halo, scintillement, étincelles)
+  restent ; seul son bloc n'est pas dessiné.
+- **Niveau de détail** : voir le contrat ci-dessus.
+- **Pièces rapportées** : celles qui sortent du champ de la caméra ne sont pas envoyées (la marge d'un bloc de
+  `RenderCulling`, chaque maillon de chaîne testé à part). Au-delà de `lodDistance`, les petites pièces (`scale` ≤ 0,5)
+  sans lumière ne sont plus dessinées.
+- **Serveur** :
+  - Les 30 à 50 boîtes d'une caravane sont faites une fois par pose (`CaravanHull.Solid`). Chaque boîte garde son
+    empreinte au sol et ses petites boîtes de collision, calculées à la première demande au lieu de l'être à chaque
+    mouvement de chaque mob voisin (mêmes boîtes, même ordre : test).
+  - Une boîte trop loin du corps qui bouge est sautée d'emblée dans les poussées.
+  - Les boîtes du toit (pour emporter qui est dessus) sont faites une fois par tick, et non une fois par entité.
+- **Interrupteurs de mesure** (code, pas des réglages) : `CaravanPerf.legacy` (dessin exact de 1.44.0) et
+  `CaravanHull.cached` (boîtes de 1.44.0). Le test en jeu mesure ainsi les deux façons dans la même partie.
+
+### Réglages 1.45.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `lodDistance` | client | `28` | Au-delà, le modèle `_lod` s'il existe, sans les petites pièces sans lumière (0–256 ; 0 = jamais). |
+| `interiorCulling` | client | `true` | Intérieur (`interieur`, pièces `interior`) non dessiné porte fermée vu de dehors. |
+
+### Mesures (1.45.0)
+
+Test en jeu `CaravanPerfGameTest` (scénario `caravanes`), CI de la branche 1.45.0, quatre jobs (vanilla, sodium, lithium,
+décor). Dix caravanes en ligne, animations figées. Le dessin de 1.44.0 (`CaravanPerf.legacy`) et celui de 1.45.0 sont
+mesurés dans la même partie, l'un après l'autre, sur la même vue. Les machines de CI varient d'un job à l'autre : on
+compare les deux colonnes d'un même job, pas les jobs entre eux.
+
+**Client : temps du fil de rendu passé sur les dix caravanes** (ms par image, moyenne puis 95e centile), 1.44.0 → 1.45.0.
+
+| Vue | vanilla | sodium | lithium | décor |
+|---|---|---|---|---|
+| 13 blocs, jour | 5,3 → 3,0 (7,1 → 3,4) | 5,2 → 2,9 (6,3 → 3,1) | 6,5 → 3,7 (8,0 → 4,0) | 6,4 → 3,7 (8,1 → 4,3) |
+| 13 blocs, nuit | 5,3 → 2,9 (6,6 → 3,3) | 5,2 → 3,0 (6,2 → 3,6) | 6,2 → 3,5 (7,4 → 4,1) | 6,1 → 3,7 (6,5 → 4,4) |
+| 40 blocs, jour | 4,9 → 2,6 (6,0 → 2,7) | 5,2 → 2,7 (6,7 → 2,8) | 5,8 → 3,3 (7,1 → 3,9) | 6,0 → 3,3 (7,3 → 3,7) |
+| 40 blocs, nuit | 4,8 → 2,6 (5,0 → 2,7) | 4,9 → 2,7 (5,2 → 2,8) | 5,6 → 3,3 (6,1 → 4,1) | 5,8 → 3,3 (6,1 → 3,5) |
+
+- Soit **40 à 48 % de temps en moins** en moyenne, 32 à 58 % au 95e centile. L'essentiel vient de la caisse cuite une
+  fois.
+- **Faces envoyées** : environ 30 000 à 13 blocs et 29 650 à 40 blocs, **les mêmes** avant et après. Les modèles
+  actuels n'ont ni face absente, ni groupe `interieur`, ni `_lod` : ces gains-là viendront avec les modèles qui les
+  ont.
+- **Pièces rapportées dessinées** : 147 → 146 à 13 blocs (une hors champ), 147 → 83 à 40 blocs (petites pièces sans
+  lumière).
+- **Image** : à 13 blocs, 0,14 à 0,24 % des pixels diffèrent entre les deux dessins. C'est le même ordre que l'écart
+  entre deux captures du même dessin (environ 0,19 %, mesuré sur une passe précédente). Le test exige moins de 0,5 %.
+  Porte ouverte vue de l'arrière et assis dans la caisse porte fermée : **0,000 %**.
+- **Intérieur** : avec une pièce `interior` dans chaque caravane, portes fermées, vues de dehors, les dix intérieurs
+  sont laissés de côté. Ils sont dessinés porte ouverte et caméra dans la caisse.
+
+**Serveur : coût d'une caravane par tick** (µs), 1.44.0 → 1.45.0.
+
+| Cas | vanilla | sodium | lithium | décor |
+|---|---|---|---|---|
+| Arrêtée, tick complet | 61,4 → 62,1 | 60,3 → 60,6 | 48,7 → 40,5 | 77,4 → 74,8 |
+| En route parmi 20 moutons, tick complet | 238,8 → 232,1 | 187,7 → 197,2 | 199,6 → 208,1 | 303,1 → 312,4 |
+| dont mouvement (terrain, `CaravanMotion`) | 191,1 → 173,1 | 150,8 → 150,6 | 174,1 → 175,2 | 236,3 → 238,8 |
+| Boîtes données aux mobs, par requête | 1,73 → 0,92 | 1,42 → 0,85 | 4,23 → 1,59 | 2,60 → 1,09 |
+
+- Les boîtes de la caravane coûtent **40 à 62 % de moins par requête** (mobs, joueurs, flèches qui la heurtent).
+- En route, la deuxième mesure compte 1,7 à 2,8 fois plus de requêtes et de poussées que la première, sans doute parce
+  que les moutons se sont massés contre les caravanes entre les deux. Le tick complet n'est donc pas comparable d'une
+  colonne à l'autre. Le coût par requête, lui, l'est.
+- **Non réduit : le mouvement.** Il pèse 75 à 87 % du tick d'une caravane en route. Ce sont des lectures du monde :
+  formes de collision des blocs, entités, décors, sol sous chaque roue et sabot, pour chaque pose essayée. Dix caravanes
+  en route coûtent 2 à 3 ms par tick serveur, soit 4 à 6 % des 50 ms d'un tick. Le réduire demanderait de changer la
+  façon dont le mouvement teste le terrain (moins de poses essayées, cache de sol entre deux ticks), avec un risque sur
+  le comportement. Ce n'est pas fait en 1.45.0.
 
 ## Commandes
 
@@ -510,7 +598,9 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
       "spurRecharge": 6.0,
       "solid": true,
       "swayScale": 1.8,
-      "cameraRecenterSeconds": 4.0
+      "cameraRecenterSeconds": 4.0,
+      "lodDistance": 28.0,
+      "interiorCulling": true
     }
   }
 }
@@ -550,6 +640,8 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
 | `solid` | serveur et client | 1.44.0 : caravanes solides (caisse et cheval) ; le serveur pour les animaux et objets, chaque client pour son joueur. |
 | `swayScale` | client | 1.44.0 : multiplie roulis, tangage et rebond de la caisse à chaque allure (0–3 ; 1 = comme en 1.43.0). |
 | `cameraRecenterSeconds` | client | 1.44.0 : secondes sans bouger la souris, caravane roulant, avant le retour de la caméra derrière elle (0–60 ; 0 = jamais). |
+| `lodDistance` | client | 1.45.0 : au-delà, modèle `_lod` s'il existe et petites pièces sans lumière coupées (0–256 ; 0 = jamais). |
+| `interiorCulling` | client | 1.45.0 : intérieur (`interieur`, pièces `interior`) non dessiné porte fermée vu de dehors. |
 
 Les sons suivent aussi la distance de rendu (moteur de sons des véhicules, profil `sound_profile` du descripteur).
 
@@ -561,6 +653,7 @@ jamais de plantage. `F3 + T` recharge les modèles.
 | Quoi | Chemin |
 |---|---|
 | Caisse (Blockbench) | `assets/medievalships/models/entity/caravane_<id>.bbmodel` |
+| Niveau de détail (1.45.0, facultatif) | `assets/medievalships/models/entity/caravane_<id>_lod.bbmodel` (absent : le modèle complet à toutes les distances) |
 | Texture de la caisse | celles nommées dans le `.bbmodel` (`textures[i].name` → `assets/medievalships/textures/entity/<name>.png`), sinon `textures/entity/caravane_<id>.png` |
 | Descripteur | `assets/medievalships/caravanes/caravane_<id>.json` (places, attelage, boîtes, ancres de sons, particules…) |
 | Armure du cheval | `assets/medievalships/models/entity/caravane_armure_<id>.bbmodel` (+ ses textures, sinon `textures/entity/caravane_armure_<id>.png`) |
@@ -749,6 +842,7 @@ Blocs et objets vanilla ou des mods installés, dessinés sur la caravane **à l
 | `light` | `chaude`, `ame` (ou `âme`), `violette`, `cuivre`, `aucune` (défaut) : halo additif face caméra autour de la flamme, avec scintillement, plus fort la nuit ; petites étincelles la nuit ; les éléments `lit*` de la caisse suivent le scintillement. |
 | `hang` | Suspendue à son crochet en `pos` : pendule amorti et chaîne vanilla jusqu'au crochet (chaîne de cuivre pour une pièce en cuivre). Sur un os `lanterne_*`, c'est l'os qui balance. |
 | `chain` | Longueur de la chaîne entre le crochet et le haut du bloc, en pixels (défaut 4, au plus 48). |
+| `interior` | 1.45.0 : `true` pour une pièce à l'intérieur de la caisse, non dessinée porte fermée vue de dehors (`interiorCulling`) ; défaut `false`. |
 
 64 pièces au plus par caravane. Ids **exacts en 1.21.11** (tous vérifiés en jeu par le gametest) :
 
@@ -1112,6 +1206,30 @@ aperçus 1.42.
   joueur ne tourne pas, l'angle reste à l'arrêt et revient progressivement derrière après le délai en roulant. Captures :
   `caravanes_14_flanc`, `caravanes_15_toit`, `caravanes_16_pousse`, `caravanes_17_camera_souris`,
   `caravanes_18_tangage_trot`.
+- JUnit 1.45.0 :
+  - `BbModelHiddenFaceTest` : face absente cachée, face sans texture trouée.
+  - `CaravanRigidGroupTest` : pour les dix modèles, à l'arrêt, en roulant, porte ouverte, de loin, avec un os caché,
+    avec un os porté bougé à la main, par texture, caisse en miroir, les groupes rigides donnent les mêmes faces dans le
+    même ordre que le chemin face par face ; un puits ordinaire les reçoit toujours une à une.
+  - `CaravanHullCacheTest` : pour les dix descripteurs tournés, mêmes petites boîtes, mêmes poussées et même
+    profondeur avec et sans cache, pour 1 200 corps tirés au hasard autour de chaque caravane.
+- En jeu 1.45.0 (`CaravanPerfGameTest`, dans le scénario `caravanes`, solo) :
+  - Les dix caravanes en rang, vues de 13 et de 40 blocs, de jour et de nuit. Chaque fois, mesure du dessin de 1.44.0
+    puis de 1.45.0 : temps du fil de rendu par image (moyenne, 95e centile), faces, pièces, caravanes en `_lod`, sans
+    ou avec leur intérieur.
+  - Captures des deux façons, animations figées, comparées pixel par pixel : moins de 0,5 % de pixels différents à
+    13 blocs, porte arrière ouverte, et assis à l'intérieur (avec une pièce `interior` de test).
+  - Portes fermées vues de dehors : intérieurs laissés de côté. Porte ouverte : intérieur dessiné. Assis à l'intérieur,
+    porte refermée : intérieur dessiné.
+  - Serveur : coût d'un tick de caravane (part vanilla, mouvement, poussées) et des collisions, à l'arrêt puis en
+    roulant parmi 20 moutons, boîtes de 1.44.0 puis en cache.
+  - Captures : `caravanes_19_perf_pres_jour_avant/_apres`, `caravanes_19_perf_loin_jour_avant/_apres`,
+    `caravanes_19_perf_porte_ouverte_avant/_apres`, `caravanes_19_perf_siege_avant/_apres`.
+- Non testé automatiquement (1.45.0) :
+  - un vrai groupe `interieur` et un vrai `_lod` : aucun modèle du dépôt n'en a encore ; le code a été essayé avec une
+    pièce `interior` de test et par JUnit ;
+  - le passage au `_lod` vu à l'œil ;
+  - un mod de shaders (Iris coupe déjà le tri par champ de `RenderCulling`).
 - Non testé automatiquement (1.44.0) : un **autre** joueur poussé ou porté vu depuis un autre client (le gametest n'a
   qu'un client ; chaque client fait son joueur), les flèches (non traitées), le tangage jugé à l'œil seulement (capture).
 - Non testé automatiquement : la bulle vue par un **autre** client (le gametest n'a qu'un client ; elle est dessinée
