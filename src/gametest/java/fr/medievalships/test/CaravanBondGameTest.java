@@ -509,7 +509,8 @@ final class CaravanBondGameTest {
 		Object[] sv = null;
 		for (int t = 0; t < 30; t++) {
 			context.waitTick();
-			lowest = Math.min(lowest, server.computeOnServer(srv -> active(srv).forwardSpeed()));
+			double v = server.computeOnServer(srv -> active(srv).forwardSpeed());
+			lowest = Math.min(lowest, v);
 			if (t == 3) {
 				sv = clientView(context, fid);
 			}
@@ -527,8 +528,11 @@ final class CaravanBondGameTest {
 		tap(context, o -> o.backKey, 1, 3);
 		for (int t = 0; t < 80; t++) {
 			context.waitTick();
-			if (t % 10 == 9 && Math.abs(server.computeOnServer(srv -> active(srv).forwardSpeed())) < 0.005) {
-				break;
+			if (t % 10 == 9) {
+				double v = server.computeOnServer(srv -> active(srv).forwardSpeed());
+				if (Math.abs(v) < 0.005) {
+					break;
+				}
 			}
 		}
 
