@@ -847,6 +847,55 @@ montée jusqu'au haut des bagages à 4,59 et aussi large que l'avant-toit) sont 
 | `arcanique` | 49 (35) | 4,59 → 5,81 (fût du grand cristal avant) | 9,23 → 9,37 |
 | `ingenieur` | 28 (14) | 4,59 → 5,01 (cheminée) | 9,23 → 8,26 |
 
+### Modèles 1.45 : intérieur, niveau de détail, faces cachées (caravanes 1–5)
+
+Contrat de la 1.45.0 (ce qu'en fait le moteur : « Optimisation (1.45.0) »), appliqué par les générateurs de
+`tools/caravanes/` à `royale`, `guerrier`, `druide`, `arcanique` et `ingenieur` :
+
+- **Groupe `interieur`** : enfant de `caisse`, même pivot (neutre, jamais animé). L'habitacle et l'aménagement du thème
+  (`caravane_base.amenagement`) y sont construits : doublage des parois, plafond, banquettes, tapis, mobilier,
+  étagères, lanterne intérieure (`lanterne_int`). Ses éléments sont nommés `lit_*` (éclairés par la lanterne ; les
+  `glow*` et `cut_*` gardent leur nom). Les pièces rapportées déclarées pendant l'aménagement portent
+  `"interior": true` (`royale` 4, `guerrier` 1, `druide` 12, `arcanique` 6, `ingenieur` 3).
+- **Doublage éclairé** : les parois extérieures sont amincies de 0,032 (construction) côté intérieur et doublées par six
+  plaques `lit_doublage_*` du groupe `interieur` (deux flancs, avant, trois pans arrière), aux mêmes UV que l'ancienne
+  face intérieure (lambris aligné sur le monde). La face intérieure de la paroi et la face collée du doublage sont
+  déclarées cachées (`Box.hide` : hors du résolveur, jamais écrites). Le niveau de détail garde les parois pleines.
+- **Faces cachées retirées**, dans le modèle complet et dans le niveau de détail : `_cull` (une boîte du même repère et
+  du même os animé contient la face) puis `cull_more` après le résolveur (union exacte de plusieurs boîtes, ou une
+  boîte tournée qui contient la face et la tranche de 0,002 devant elle). Une face cachée n'est pas écrite (clé absente
+  de `faces` : la face opposée reste simple face), une ouverture voulue garde `"texture": null` (en 1.44 les faces
+  cachées étaient écrites ainsi), un élément sans aucune face n'est pas écrit. Une boîte du groupe `interieur` peut
+  cacher une face extérieure : elle n'est omise que caméra dehors porte fermée, la coque est alors close. L'audit
+  `COQUE` le vérifie à chaque génération (modèle sans le groupe `interieur`, 8 vues : 0 trou).
+- **Niveau de détail** `models/entity/caravane_<id>_lod.bbmodel` (et sa copie dans `blockbench/`) : le même générateur
+  reconstruit la caravane avec `caravlib.LOD = True` (prismes octogonaux d'un seul cube ; roues de 21 cubes : jante de
+  12 tronçons au même point bas, rayons en 4 barres diamétrales vrillées, fond, moyeu, chapeau ; toile en lattes trois
+  fois plus larges ; pignons en colonnes de largeur variable ; fenêtres : vitre au nu du cadre complet, un cadre, un
+  appui ; jupes de galerie d'une pièce), puis retire le groupe `interieur`, les éléments de moins de 2 px sur leur
+  deuxième plus petit côté (`LOD_MIN_PX`) et les petits accessoires (`LOD_DROP` : ressorts, meneaux, socles et
+  chapiteaux des poteaux, équerres, platines, volutes, frettes, cordes, sangles des rouleaux, bagues de cheminée, une
+  liane sur deux…), résout et retire ses faces cachées. Mêmes os (tous, vides compris : mêmes noms d'os animés), même
+  texture (même nom, même ordre, sans image embarquée : le moteur lit le `.png`). Le générateur refuse un niveau de
+  détail à plus de 35 % des éléments du complet, troué ou aux os animés différents, et dessine sa planche
+  `<OUT>/caravane_<id>_lod.png` (complet et niveau de détail, de près et à ~30 blocs).
+- **Rendu** : bois (occlusion peinte au-dessus des joints, clous de part et d'autre des abouts, nœuds cernés, usure
+  claire des arêtes), fer (rivets en quinconce), toile (points de couture, recouvrement ombré des lés), porte (clous
+  des traverses, pied sali), fenêtres en vitrail au plomb (croisée de 2 px dans l'axe des meneaux du modèle complet,
+  résille de losanges, rideaux à embrasse, étagère et flacons), lanternes (suie, reflet, barreaux de la cage), rayons
+  biseautés (`spoke`), chapeaux de moyeu boulonnés (`hub_cap`), corbeaux de bois sculpté sous les chapiteaux des
+  poteaux intermédiaires (`corbeau_flanc_*`, 8 par caravane). Toujours ni coffre, ni marche, ni drapeau. Descripteurs
+  inchangés à part `"interior"` : mêmes `dimensions`, boîtes de collision, places et cadrage de la caméra de pilotage.
+  Porte (0 à −100°) et places contrôlées comme en 1.43 (`planches_143.py`, 0 problème).
+
+| Caravane | Éléments 1.44 → 1.45 | LOD (part) | Faces dessinées 1.44 → 1.45 (LOD) | Clés retirées (complet / LOD) |
+|---|---|---|---|---|
+| `royale` | 810 → 822 | 258 (31,4 %) | 4 168 → 4 010 (1 319) | 777 / 194 |
+| `guerrier` | 821 → 833 | 260 (31,2 %) | 4 245 → 4 085 (1 321) | 778 / 194 |
+| `druide` | 930 → 942 | 313 (33,2 %) | 4 253 → 4 097 (1 378) | 785 / 195 |
+| `arcanique` | 936 → 948 | 297 (31,3 %) | 4 786 → 4 621 (1 521) | 957 / 226 |
+| `ingenieur` | 787 → 798 | 276 (34,6 %) | 4 075 → 3 878 (1 412) | 805 / 219 |
+
 ### Modèles 1.43 : portes et intérieurs (caravanes 6–10)
 
 Générés par `tools/caravanes_b/` (`caravane_base_b.py` pour la structure commune, `generate_caravane_<id>.py` pour le

@@ -22,13 +22,15 @@ OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="glow_run
 
 
 def decor(m, cs, opts):
-    M.arcanique(m, cs, opts)  # 1.43 : amenagement interieur du theme
+    B.amenagement(m, M.arcanique, opts)  # amenagement du theme, dans le groupe interieur (1.45.0)
     D.galerie(m, cs, z0=-2.0, z1=1.62)
     tops = D.pile(m, cs, sack="cloth")
-    # grande grappe de cristaux sur le ballot avant (os cristal_0, enfant du bagage), petite a l'arriere
+    # grande grappe de cristaux sur le ballot avant (os cristal_0, enfant du bagage), petite a l'arriere (niveau de
+    # detail : second cristal decale de 0.01, pas de fissure d'un pixel contre le rouleau sans sangle)
     b3, yt, z3, _ = tops["avant"]
     D.cristaux(m, b3, 0, (0.0, yt, z3), (
-        (0.0, 0.0, 0.98, 0.26, 4.0, -3.0), (0.15, 0.0, 0.6, 0.19, 0.0, -28.0), (-0.15, 0.0, 0.67, 0.19, 0.0, 26.0)))
+        (0.0, 0.0, 0.98, 0.26, 4.0, -3.0), (0.16 if cl.LOD else 0.15, 0.0, 0.6, 0.19, 0.0, -28.0),
+        (-0.15, 0.0, 0.67, 0.19, 0.0, 26.0)))
     m.info["crystal_base"] = (0.0, yt, z3)
     m.info.setdefault("lights", []).append((0.0, yt + 0.45, z3))
     b0, yt0, z0, _ = tops["arriere"]
@@ -55,7 +57,7 @@ def main(write=True):
     parts = ({"pos": [0.0, round(cb[1] + 0.6, 3), cb[2]], "kind": "magie", "rate": 3},
              {"pos": [1.1, 1.6, 0.21], "kind": "magie", "rate": 1})
     anchors = {"crystals": [0.0, round(cb[1] + 0.35, 3), cb[2]]}
-    return D.finish(m, "caravane_magique", particles=parts, anchors=anchors, write=write)
+    return D.finish(m, "caravane_magique", particles=parts, anchors=anchors, write=write, lod=make)
 
 
 if __name__ == "__main__":

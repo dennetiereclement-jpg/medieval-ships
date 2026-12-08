@@ -22,7 +22,7 @@ OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="trim",
 
 
 def decor(m, cs, opts):
-    M.druide(m, cs, opts)  # 1.43 : amenagement interieur du theme
+    B.amenagement(m, M.druide, opts)  # amenagement du theme, dans le groupe interieur (1.45.0)
     D.galerie(m, cs, z0=-2.0, z1=1.62)
     tops = D.pile(m, cs, sack="cloth")
     verdure(m, cs)
@@ -96,7 +96,7 @@ def make():
 
 def main(write=True):
     return D.finish(make(), "caravane_bois", particles=({"pos": [0.0, 3.3, -0.3], "kind": "lucioles", "rate": 2},
-                                                           {"pos": [1.2, 2.2, 1.6], "kind": "lucioles", "rate": 1}), write=write)
+                                                           {"pos": [1.2, 2.2, 1.6], "kind": "lucioles", "rate": 1}), write=write, lod=make)
 
 
 if __name__ == "__main__":

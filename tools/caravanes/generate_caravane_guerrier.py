@@ -15,7 +15,7 @@ OPTS = dict(panel="paint_v", strap="leather", arch="beam_h", arch_face="trim")
 
 
 def decor(m, cs, opts):
-    M.guerrier(m, cs, opts)  # 1.43 : amenagement interieur du theme
+    B.amenagement(m, M.guerrier, opts)  # amenagement du theme, dans le groupe interieur (1.45.0)
     D.galerie(m, cs, z0=-2.0, z1=1.62)
     D.pile(m, cs)
     D.etal(m, cs, opts)
@@ -34,7 +34,7 @@ def make():
 
 
 def main(write=True):
-    return D.finish(make(), "caravane_bois", particles=(), write=write)
+    return D.finish(make(), "caravane_bois", particles=(), write=write, lod=make)
 
 
 if __name__ == "__main__":

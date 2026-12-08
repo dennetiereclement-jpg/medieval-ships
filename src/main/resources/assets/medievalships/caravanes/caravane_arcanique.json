@@ -587,7 +587,8 @@
    ],
    "scale": 0.2559,
    "light": "violette",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "lanterne_avg",
@@ -682,7 +683,8 @@
    ],
    "scale": 0.75,
    "light": "violette",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",
@@ -701,7 +703,8 @@
    ],
    "scale": 0.875,
    "light": "violette",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",
@@ -720,7 +723,8 @@
    ],
    "scale": 0.425,
    "light": "aucune",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",
@@ -739,7 +743,8 @@
    ],
    "scale": 0.375,
    "light": "aucune",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",
@@ -758,7 +763,8 @@
    ],
    "scale": 0.325,
    "light": "aucune",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "lanterne_galerie",

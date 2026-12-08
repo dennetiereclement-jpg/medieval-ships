@@ -490,7 +490,8 @@
    "chain": 1.4,
    "state": {
     "hanging": "true"
-   }
+   },
+   "interior": true
   },
   {
    "bone": "lanterne_avg",
@@ -624,7 +625,8 @@
    ],
    "scale": 0.375,
    "light": "aucune",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",
@@ -643,7 +645,8 @@
    ],
    "scale": 0.6875,
    "light": "chaude",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "caisse",
@@ -662,7 +665,8 @@
    ],
    "scale": 0.75,
    "light": "chaude",
-   "hang": false
+   "hang": false,
+   "interior": true
   },
   {
    "bone": "lanterne_galerie",
