@@ -19,6 +19,7 @@ import net.minecraft.util.math.Vec3d;
 import fr.medievalships.api.CaravanApi;
 import fr.medievalships.caravan.CaravanChatterEvents;
 import fr.medievalships.caravan.CaravanEntity;
+import fr.medievalships.caravan.CaravanManager;
 import fr.medievalships.caravan.CaravanWhistle;
 import fr.medievalships.client.caravan.CaravanLifeClient;
 import fr.medievalships.client.render.CaravanChatterView;
@@ -37,8 +38,9 @@ import fr.medievalships.data.ConfigManager;
  * inside one while somebody sits inside at night, always lit with {@code lanternsAuto} off; the rain setting in noticed and
  * the driver's words about it in his bubble; the body wet under the rain; the snow on the roof, the wet and muddy body
  * drawn; the hand to the mouth of the player who whistles; the horse's companion events ({@link CaravanChatterEvents}).
- * Captures: {@code caravanes_18_parole_pluie}, {@code caravanes_19_lanternes_jour}, {@code caravanes_19_lanternes_nuit},
- * {@code caravanes_20_neige_toit}, {@code caravanes_20_mouillee_boueuse}, {@code caravanes_21_geste_sifflet}. Called from
+ * Captures: {@code caravanes_18_parole_pluie}, {@code caravanes_19_lanternes_jour}, {@code caravanes_19_lanternes_nuit} (the
+ * royal caravan's hanging lanterns), {@code caravanes_19_lanternes_verre_jour}, {@code caravanes_19_lanternes_verre_nuit} (the
+ * archmage's, with glass of their own), {@code caravanes_20_neige_toit}, {@code caravanes_20_mouillee_boueuse}, {@code caravanes_21_geste_sifflet}. Called from
  * {@link CaravanGameTest}.
  */
 final class CaravanLifeGameTest {
@@ -74,6 +76,18 @@ final class CaravanLifeGameTest {
 		});
 	}
 
+	/** The same beside a caravan of the world by its id (the side away from the player's own: {@code d} negative). */
+	private static double[] besideOf(TestServerContext server, int id, double d, double up, double targetUp) {
+		return server.computeOnServer(srv -> {
+			if (!(srv.getOverworld().getEntityById(id) instanceof CaravanEntity c)) {
+				return null;
+			}
+			double[] eye = c.pose().toWorld(d, up, -0.8);
+			double[] at = c.pose().toWorld(0, targetUp, 0.3);
+			return new double[] {eye[0], eye[1], eye[2], at[0], at[1], at[2]};
+		});
+	}
+
 	static void run(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check, Consumer<String> log,
 			Consumer<String> shot, int x0, int z0) {
 		final double cx = x0 + 8.5, cz = z0 + 18.5;
@@ -89,6 +103,13 @@ final class CaravanLifeGameTest {
 			CaravanEntity c = CaravanApi.summon(player(srv), CaravanType.ROYALE, srv.getOverworld(), new Vec3d(cx, Y, cz), 0f);
 			return c != null && CaravanApi.board(c, player(srv));
 		});
+		// a caravan whose lanterns have glass of their own (the archmage's), on the other side of the royal one, nobody aboard
+		int glassId = server.computeOnServer(srv -> {
+			double[] at = active(srv).pose().toWorld(-7.5, 0, 0);
+			CaravanManager.Result r = CaravanManager.summonAt(player(srv), CaravanType.ARCHIMAGE, srv.getOverworld(), at[0], Y, at[2], 0f, true);
+			return r.ok() ? r.caravan().getId() : -1;
+		});
+		check.accept(glassId >= 0, "caravanes 1.46: the archmage's caravan beside, for its lanterns' glass");
 		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_BACK));
 		// the driver busy a moment after boarding (QUIET_TICKS), the lanterns looked at (every second)
 		context.waitTicks(80);
@@ -143,8 +164,9 @@ final class CaravanLifeGameTest {
 		});
 		check.accept(inside[0] && inside[1], "caravanes 1.46: at night the inside lantern is lit while somebody sits inside, out otherwise");
 
-		// the night's capture: from beside, on foot
+		// the night's capture: from beside, on foot (the pilot camera gives the perspective back as the client sees him get off)
 		server.runCommand("ride @p dismount");
+		context.waitTicks(10);
 		context.runOnClient((MinecraftClient c) -> {
 			c.options.hudHidden = true;
 			c.options.setPerspective(Perspective.FIRST_PERSON);
@@ -153,6 +175,14 @@ final class CaravanLifeGameTest {
 		JungleGameTest.look(server, side[0], side[1], side[2], side[3], side[4], side[5]);
 		context.waitTicks(30);
 		shot.accept("caravanes_19_lanternes_nuit");
+		double[] glassSide = glassId < 0 ? null : besideOf(server, glassId, -5.5, 2.2, 1.6);
+		if (glassSide != null) {
+			JungleGameTest.look(server, glassSide[0], glassSide[1], glassSide[2], glassSide[3], glassSide[4], glassSide[5]);
+			context.waitTicks(20);
+			shot.accept("caravanes_19_lanternes_verre_nuit");
+			JungleGameTest.look(server, side[0], side[1], side[2], side[3], side[4], side[5]);
+			context.waitTicks(10);
+		}
 
 		// ---- dawn, day: out (the snuffed flames heard), drawn out
 		long[] d0 = context.computeOnClient((MinecraftClient c) -> new long[] {CaravanLifeClient.snuffs, CaravanLifeView.lanternsOut, CaravanLifeView.lightsOut});
@@ -163,6 +193,11 @@ final class CaravanLifeGameTest {
 		check.accept(outAgain && d1[0] > d0[0], "caravanes 1.46: by day they are put out again, a snuffed flame heard at each (" + (d1[0] - d0[0]) + ")");
 		check.accept(d1[1] > d0[1] || d1[2] > d0[2], "caravanes 1.46: drawn out by day (lanterns " + (d1[1] - d0[1]) + ", hanging lights " + (d1[2] - d0[2]) + ")");
 		shot.accept("caravanes_19_lanternes_jour");
+		if (glassSide != null) {
+			JungleGameTest.look(server, glassSide[0], glassSide[1], glassSide[2], glassSide[3], glassSide[4], glassSide[5]);
+			context.waitTicks(20);
+			shot.accept("caravanes_19_lanternes_verre_jour");
+		}
 
 		// lanternsAuto off: always lit, as in 1.45.0
 		server.computeOnServer(srv -> {
@@ -224,29 +259,35 @@ final class CaravanLifeGameTest {
 		}
 		server.runCommand("weather clear");
 
-		// ---- the snow on the roof (its level set), the wet and muddy body: drawn
+		// ---- the snow on the roof (its level set), the wet and muddy body: drawn (the rain stopped: its gradient, 100 ticks)
 		server.runCommand("ride @p dismount");
+		context.waitTicks(110);
 		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
 		server.computeOnServer(srv -> {
 			active(srv).testWeather(1, 0, 0, true);
 			return null;
 		});
 		long s0 = context.computeOnClient((MinecraftClient c) -> CaravanLifeView.snowQuads);
-		double[] above = beside(server, 4.5, 5.2, 2.4);
-		JungleGameTest.look(server, above[0], above[1], above[2], above[3], above[4], above[5]);
+		// from above the roof, standing on a barrier (invisible)
+		double[] above = beside(server, 4.5, 5.6, 2.4);
+		int bx = (int) Math.floor(above[0]), by = (int) Math.floor(above[1] - 1.62) - 1, bz = (int) Math.floor(above[2]);
+		String barrier = bx + " " + by + " " + bz;
+		server.runCommand("setblock " + barrier + " minecraft:barrier");
+		JungleGameTest.look(server, bx + 0.5, by + 1 + 1.62, bz + 0.5, above[3], above[4], above[5]);
 		context.waitTicks(30);
 		Object[] snow = context.computeOnClient((MinecraftClient c) -> {
 			CaravanEntity e = clientCaravan(c, id);
 			return new Object[] {CaravanLifeView.snowQuads, e == null ? -1.0 : CaravanWeather.snow(e.weatherPacked())};
 		});
 		shot.accept("caravanes_20_neige_toit");
+		server.runCommand("setblock " + barrier + " minecraft:air");
 		check.accept((Long) snow[0] > s0 && (Double) snow[1] > 0.99, "caravanes 1.46: the snow lies on the roof and the luggage (" + ((Long) snow[0] - s0)
 				+ " quads, level " + f((Double) snow[1]) + ")");
 		server.computeOnServer(srv -> {
 			active(srv).testWeather(0, 1, 1, true);
 			return null;
 		});
-		double[] low = beside(server, 4.0, 1.0, 0.6);
+		double[] low = beside(server, 4.0, 1.62, 0.6);
 		JungleGameTest.look(server, low[0], low[1], low[2], low[3], low[4], low[5]);
 		context.waitTicks(30);
 		double[] wm = context.computeOnClient((MinecraftClient c) -> {

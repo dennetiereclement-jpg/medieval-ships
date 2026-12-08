@@ -1490,16 +1490,17 @@ deux fois.
   - `CaravanHandGestureTest` : main à la bouche 1,1 s, geste d'allumage, air.
   - `CaravanShadesTest` : pour les dix modèles et leur `_lod`, mêmes faces avec ou sans groupes rigides ; verre des
     lanternes éteint, boue des roues, lanterne intérieure.
-- En jeu 1.46.0 (`CaravanLifeGameTest`, dans le scénario `caravanes`, solo) :
-  - Lanternes éteintes à midi. À 13 000 : allumage (cause crépuscule, bras levé, phrase du crépuscule, sons du briquet).
+- En jeu 1.46.0 (`CaravanLifeGameTest`, dans le scénario `caravanes`, solo et serveur dédié) :
+  - Lanternes éteintes à midi (la royale, et une caravane de l'archimage à côté). À 13 000 : allumage (cause crépuscule, bras levé, phrase du crépuscule, sons du briquet).
     Lanterne intérieure allumée seulement quand quelqu'un est assis dedans. Éteintes à l'aube. Toujours allumées avec
     `lanternsAuto` à `false`.
   - Pluie : phrase de pluie remarquée, bulle de la phrase forcée, texte en français, caisse mouillée.
   - Neige simulée sur le toit (faces de neige envoyées), mouillée et boueuse, puis séchage.
   - Repas (`CaravanChatterEvents.meal`) mis en attente ; nom du cheval synchronisé et dit dans la bulle.
   - Main à la bouche au sifflet (troisième personne).
-  - Captures : `caravanes_19_lanternes_jour`, `caravanes_19_lanternes_nuit`, `caravanes_18_parole_pluie`,
-    `caravanes_20_neige_toit`, `caravanes_20_mouillee_boueuse`, `caravanes_21_geste_sifflet`.
+  - Captures : `caravanes_19_lanternes_jour`, `caravanes_19_lanternes_nuit` (lanternes vanilla accrochées de la royale),
+    `caravanes_19_lanternes_verre_jour`, `caravanes_19_lanternes_verre_nuit` (lanternes à verre de l'archimage),
+    `caravanes_18_parole_pluie`, `caravanes_20_neige_toit`, `caravanes_20_mouillee_boueuse`, `caravanes_21_geste_sifflet`.
 - Non testé automatiquement (1.46.0) : les vrais événements du lien (l'API du cheval compagnon n'est pas encore
   branchée) ; les pays, villages, monstres et kilomètres en vrai trajet (couverts par JUnit) ; le geste en première
   personne (pas fait) ; la boue venue d'un vrai sol boueux en jeu (simulée).
