@@ -9,6 +9,12 @@ import java.util.function.DoubleSupplier;
  * or says one of {@link #PHRASES} words to his horse, who sometimes answers (an ear turned back, a snort, a soft neigh).
  * Never two at once, never while he changes step, spurs or whistles for his caravan ({@code quiet}: the line waits), and
  * a line under way stops at once when one of those comes ({@link #hush}).
+ *
+ * <p>1.46.0 (team C): words in context ({@link Situation}: the rain setting in, the thunder, the snow, dusk and dawn, a
+ * new country, a village in sight, a kilometre behind, the horse's companion events of {@code CaravanChatterEvents}). An
+ * event is queued ({@link #event}) and said at the next free moment, before the lines of the trip, under the same rules
+ * (never two at once, never while he is busy), with a cooldown per situation and a gap between two of them so that he does
+ * not go on and on. A named horse is called by its name now and then ({@link #named}).
  */
 public final class CaravanChatter {
 	/** The tunes ({@code vehicle.driver.tune_1..6}) and the words ({@code medievalships.caravane.cocher.parole.1..18}). */
@@ -26,8 +32,8 @@ public final class CaravanChatter {
 	/** After a change of step, a spur, a whistle: so long before a line (ticks). */
 	public static final int QUIET_TICKS = 60;
 	public static final double DEFAULT_MIN_SECONDS = 40, DEFAULT_MAX_SECONDS = 120;
-	/** What a line is. */
-	public static final int NONE = 0, TUNE = 1, TALK = 2;
+	/** What a line is (1.46.0: {@link #SITUATION}, words in context). */
+	public static final int NONE = 0, TUNE = 1, TALK = 2, SITUATION = 3;
 	/** The horse's answer. */
 	public static final int ANSWER_NONE = 0, ANSWER_EARS = 1, ANSWER_SNORT = 2, ANSWER_NEIGH = 3;
 
@@ -36,12 +42,12 @@ public final class CaravanChatter {
 		public static final Line SILENCE = new Line(NONE, 0, ANSWER_NONE);
 
 		public Line {
-			if (kind != TUNE && kind != TALK) {
+			if (kind != TUNE && kind != TALK && kind != SITUATION) {
 				kind = NONE;
 				index = 0;
 				answer = ANSWER_NONE;
 			} else {
-				index = Math.floorMod(index, kind == TUNE ? TUNES : PHRASES);
+				index = Math.floorMod(index, kind == TUNE ? TUNES : kind == TALK ? PHRASES : SITUATION_PHRASES);
 				answer = answer < ANSWER_NONE || answer > ANSWER_NEIGH ? ANSWER_NONE : answer;
 			}
 		}
@@ -64,7 +70,7 @@ public final class CaravanChatter {
 
 		/** How long it lasts (ticks): the tune's length, or the words' bubble. */
 		public int ticks() {
-			return kind == TUNE ? (int) Math.ceil(TUNE_SECONDS[index] * 20) : kind == TALK ? TALK_TICKS : 0;
+			return kind == TUNE ? (int) Math.ceil(TUNE_SECONDS[index] * 20) : kind == TALK || kind == SITUATION ? TALK_TICKS : 0;
 		}
 
 		/** The tune's sound event (path in the mod's namespace), null for words. */
@@ -74,7 +80,17 @@ public final class CaravanChatter {
 
 		/** The words' translation key, null for a tune. */
 		public String phraseKey() {
-			return kind == TALK ? phraseKey(index) : null;
+			return kind == TALK ? phraseKey(index) : kind == SITUATION ? situationKey(index) : null;
+		}
+
+		/** 1.46.0: words in context: their situation (null for a tune or the words of the trip). */
+		public Situation situation() {
+			return kind == SITUATION ? Situation.ofPhrase(index) : null;
+		}
+
+		/** 1.46.0: are they words in context, or the trip's words to the horse (a bubble either way)? */
+		public boolean words() {
+			return kind == TALK || kind == SITUATION;
 		}
 
 		public static String phraseKey(int index) {
@@ -94,6 +110,25 @@ public final class CaravanChatter {
 	private int playing;
 	private int lastTune = -1, lastPhrase = -1;
 	private int lines;
+	// ---- 1.46.0: words in context (team C)
+	/** Ticks since this driver started (the cooldowns' clock). */
+	private long clock;
+	/** The event waiting to be said, and the ticks it may still wait before it is too old. */
+	private Situation pending;
+	private int pendingLeft;
+	/** When each situation was last said (the clock), and the last phrase of each. */
+	private final long[] lastSaid = new long[Situation.values().length];
+	private final int[] lastOfSituation = new int[Situation.values().length];
+	/** When words in context were last said (the clock); is the line under way words in context? */
+	private long lastSituation = NEVER;
+	private boolean playingSituation;
+	/** Words in context at all ({@code caravanes.situationTalk}), and a named horse (its name now and then). */
+	private boolean situations = true, named;
+
+	{
+		java.util.Arrays.fill(lastSaid, NEVER);
+		java.util.Arrays.fill(lastOfSituation, -1);
+	}
 
 	/**
 	 * One tick of the trip; a line to start now, or null.
@@ -106,13 +141,20 @@ public final class CaravanChatter {
 	 * @param random   numbers in [0, 1)
 	 */
 	public Line tick(boolean driven, double speed, boolean quiet, boolean whistles, boolean talks, double minS, double maxS, DoubleSupplier random) {
+		clock++;
 		if (playing > 0) {
 			playing--;
+		}
+		Line said = situationTick(driven, quiet, minS, maxS, random); // 1.46.0: an event first
+		if (said != null) {
+			return said;
 		}
 		if (!driven) {
 			travel = 0;
 			countdown = -1;
-			playing = 0;
+			if (!playingSituation) {
+				playing = 0;
+			}
 			return null;
 		}
 		if (Math.abs(speed) < MOVING) {
@@ -131,6 +173,9 @@ public final class CaravanChatter {
 		}
 		boolean tune = whistles && (!talks || random.getAsDouble() < 0.45);
 		Line l = pick(tune ? TUNE : TALK, -1, random);
+		if (named && l.kind() == TALK && random.getAsDouble() < NAME_SHARE) {
+			l = situationLine(Situation.NAME, -1, random); // 1.46.0: a named horse is called by its name now and then
+		}
 		start(l, minS, maxS, random);
 		return l;
 	}
@@ -146,6 +191,7 @@ public final class CaravanChatter {
 	public boolean hush() {
 		boolean was = playing > 0;
 		playing = 0;
+		playingSituation = false;
 		return was;
 	}
 
@@ -168,6 +214,7 @@ public final class CaravanChatter {
 		playing = l.ticks();
 		countdown = l.ticks() + interval(minS, maxS, random);
 		lines++;
+		playingSituation = l.kind() == SITUATION;
 	}
 
 	private Line pick(int kind, int index, DoubleSupplier random) {
@@ -202,5 +249,278 @@ public final class CaravanChatter {
 	static int interval(double minS, double maxS, DoubleSupplier random) {
 		double lo = Math.max(1, Math.min(minS, maxS)), hi = Math.max(lo, maxS);
 		return (int) Math.round((lo + (hi - lo) * random.getAsDouble()) * 20);
+	}
+
+	// ------------------------------------------------------------------ 1.46.0: words in context (team C)
+
+	/** The clock's "never" (so far back that every cooldown is over). */
+	private static final long NEVER = Long.MIN_VALUE / 4;
+	/** An event waits at most so long for a free moment (ticks), then it is dropped (old news). */
+	public static final int PENDING_TICKS = 15 * 20;
+	/** Between two words in context (ticks), and between two urgent ones ({@link Situation#urgent}). */
+	public static final int SITUATION_GAP_TICKS = 20 * 20, URGENT_GAP_TICKS = 4 * 20;
+	/** A named horse: the share of the trip's words that call it by its name. */
+	public static final double NAME_SHARE = 0.35;
+
+	/**
+	 * What the driver reacts to (1.46.0), with its phrases ({@code medievalships.caravane.cocher.situation.<key>.<n>}), its
+	 * cooldown (seconds: the same situation is not said again sooner; 0: each time), its priority (a more important event
+	 * replaces a less important one waiting) and whether a driver must be aboard (the others: the horse's companion events,
+	 * said even while the owner is on foot beside it).
+	 */
+	public enum Situation {
+		RAIN("pluie", 4, 300, 5, true),
+		THUNDER("orage", 4, 300, 6, true),
+		SNOW("neige", 3, 300, 5, true),
+		DUSK("crepuscule", 4, 0, 7, true),
+		DAWN("aube", 3, 0, 6, true),
+		DESERT("desert", 3, 240, 4, true),
+		FOREST("foret", 3, 240, 4, true),
+		SNOWY("pays_neige", 3, 240, 4, true),
+		SWAMP("marais", 3, 240, 4, true),
+		JUNGLE("jungle", 3, 240, 4, true),
+		MOUNTAINS("montagnes", 3, 240, 4, true),
+		SEA("mer", 3, 240, 4, true),
+		VILLAGE("village", 3, 600, 4, true),
+		MONSTERS("monstres", 3, 60, 8, true),
+		KILOMETRE("kilometre", 3, 0, 3, true),
+		HEART("coeur", 3, 0, 9, false),
+		MEAL("repas", 3, 20, 9, false),
+		/** Not an event: a named horse called by its name (the phrases take it as {@code %s}). */
+		NAME("nom", 4, 0, 1, true);
+
+		public final String key;
+		public final int phrases, cooldownSeconds, priority;
+		public final boolean needsDriver;
+
+		Situation(String key, int phrases, int cooldownSeconds, int priority, boolean needsDriver) {
+			this.key = key;
+			this.phrases = phrases;
+			this.cooldownSeconds = cooldownSeconds;
+			this.priority = priority;
+			this.needsDriver = needsDriver;
+		}
+
+		/** Its first phrase in the list of all the words in context. */
+		public int first() {
+			int n = 0;
+			for (Situation s : values()) {
+				if (s == this) {
+					return n;
+				}
+				n += s.phrases;
+			}
+			return n;
+		}
+
+		/** The index (among all the words in context) of its phrase {@code n} (from 0). */
+		public int phrase(int n) {
+			return first() + Math.floorMod(n, phrases);
+		}
+
+		/** Is it urgent (said soon after other words in context)? */
+		public boolean urgent() {
+			return priority >= 8;
+		}
+
+		/** The situation of a phrase (an index among all the words in context, wrapped). */
+		public static Situation ofPhrase(int index) {
+			int i = Math.floorMod(index, total());
+			for (Situation s : values()) {
+				if (i < s.phrases) {
+					return s;
+				}
+				i -= s.phrases;
+			}
+			return RAIN;
+		}
+
+		/** All the words in context. */
+		static int total() {
+			int n = 0;
+			for (Situation s : values()) {
+				n += s.phrases;
+			}
+			return n;
+		}
+
+		/** By its key ({@code "pluie"}) or its name ({@code "RAIN"}), any case; null when unknown. */
+		public static Situation of(String name) {
+			if (name == null) {
+				return null;
+			}
+			for (Situation s : values()) {
+				if (s.key.equalsIgnoreCase(name.trim()) || s.name().equalsIgnoreCase(name.trim())) {
+					return s;
+				}
+			}
+			return null;
+		}
+
+		/** The countries announced when the team enters them ({@link CaravanChatter#region}). */
+		public boolean region() {
+			return this == DESERT || this == FOREST || this == SNOWY || this == SWAMP || this == JUNGLE || this == MOUNTAINS || this == SEA;
+		}
+	}
+
+	/** All the words in context (58). */
+	public static final int SITUATION_PHRASES = Situation.total();
+
+	/** The translation key of words in context (an index among all of them, wrapped). */
+	public static String situationKey(int index) {
+		int i = Math.floorMod(index, SITUATION_PHRASES);
+		Situation s = Situation.ofPhrase(i);
+		return "medievalships.caravane.cocher.situation." + s.key + "." + (i - s.first() + 1);
+	}
+
+	/** Words in context at all ({@code caravanes.situationTalk}): false drops the events (the trip's lines go on). */
+	public void situations(boolean on) {
+		situations = on;
+		if (!on) {
+			pending = null;
+		}
+	}
+
+	/** Is the horse named (its name then said now and then, {@link Situation#NAME})? */
+	public void named(boolean named) {
+		this.named = named;
+	}
+
+	/**
+	 * An event: queued to be said at the next free moment (true), unless its cooldown is not over, words in context are off,
+	 * or a more important event already waits (false). {@link Situation#NAME} is not an event.
+	 */
+	public boolean event(Situation s) {
+		if (s == null || s == Situation.NAME || !situations) {
+			return false;
+		}
+		if (clock - lastSaid[s.ordinal()] < s.cooldownSeconds * 20L) {
+			return false;
+		}
+		if (pending != null && pending != s && pending.priority > s.priority) {
+			return false;
+		}
+		pending = s;
+		pendingLeft = PENDING_TICKS;
+		return true;
+	}
+
+	/** The event waiting to be said (tests, the gametest), null when none. */
+	public Situation pending() {
+		return pending;
+	}
+
+	/** Words in context asked for (the API, the tests): phrase {@code n} of the situation (-1: drawn); they start now. */
+	public Line forceSituation(Situation s, int n, double minS, double maxS, DoubleSupplier random) {
+		Situation k = s == null ? Situation.RAIN : s;
+		Line l = situationLine(k, n, random);
+		lastSaid[k.ordinal()] = clock;
+		lastSituation = clock;
+		if (pending == k) {
+			pending = null;
+		}
+		start(l, minS, maxS, random);
+		return l;
+	}
+
+	/** The event waiting, said now if the moment is free; null otherwise (an old one is dropped). */
+	private Line situationTick(boolean driven, boolean quiet, double minS, double maxS, DoubleSupplier random) {
+		Situation s = pending;
+		if (s == null) {
+			return null;
+		}
+		if (--pendingLeft < 0 || !situations) {
+			pending = null;
+			return null;
+		}
+		if (playing > 0 || quiet || (s.needsDriver && !driven)) {
+			return null;
+		}
+		if (clock - lastSituation < (s.urgent() ? URGENT_GAP_TICKS : SITUATION_GAP_TICKS)) {
+			return null;
+		}
+		pending = null;
+		Line l = situationLine(s, -1, random);
+		lastSaid[s.ordinal()] = clock;
+		lastSituation = clock;
+		start(l, minS, maxS, random);
+		return l;
+	}
+
+	/** Words of a situation: phrase {@code n} (-1: another than the last one of that situation), and the horse's answer. */
+	private Line situationLine(Situation s, int n, DoubleSupplier random) {
+		int i = n;
+		int last = lastOfSituation[s.ordinal()];
+		if (i < 0 || i >= s.phrases) {
+			i = (int) (random.getAsDouble() * (s.phrases - 1));
+			if (last >= 0 && i >= last) {
+				i++;
+			}
+			i = Math.min(s.phrases - 1, Math.max(0, i));
+		}
+		lastOfSituation[s.ordinal()] = i;
+		double r = random.getAsDouble();
+		int answer;
+		if (s == Situation.HEART || s == Situation.MEAL || s == Situation.NAME) {
+			// it is about him: he answers most of the time
+			answer = r < 0.3 ? ANSWER_EARS : r < 0.45 ? ANSWER_SNORT : r < 0.8 ? ANSWER_NEIGH : ANSWER_NONE;
+		} else if (s == Situation.MONSTERS || s == Situation.THUNDER) {
+			answer = r < 0.5 ? ANSWER_SNORT : r < 0.7 ? ANSWER_EARS : ANSWER_NONE;
+		} else {
+			answer = r < 0.3 ? ANSWER_EARS : r < 0.4 ? ANSWER_SNORT : ANSWER_NONE;
+		}
+		return new Line(SITUATION, s.phrase(i), answer);
+	}
+
+	/**
+	 * The country of a biome, by its id ({@code minecraft:desert}, a mod's biome by the words of its name): a region the
+	 * driver announces when the team enters it ({@link Situation#region}), or null for the plains, rivers and the rest.
+	 */
+	public static Situation region(String biomeId) {
+		if (biomeId == null || biomeId.isEmpty()) {
+			return null;
+		}
+		String p = biomeId.toLowerCase(java.util.Locale.ROOT);
+		int colon = p.indexOf(':');
+		if (colon >= 0) {
+			p = p.substring(colon + 1);
+		}
+		if (has(p, "end_", "the_end", "nether", "crimson", "warped", "basalt", "soul")) {
+			return null; // another dimension: no country to announce
+		}
+		if (has(p, "beach", "shore", "ocean", "coast")) {
+			return Situation.SEA;
+		}
+		if (has(p, "cherry")) {
+			return Situation.FOREST; // the cherry grove: blossoms, not snow
+		}
+		if (has(p, "swamp", "marsh", "bog", "bayou", "mangrove", "wetland")) {
+			return Situation.SWAMP;
+		}
+		if (has(p, "jungle", "bamboo", "rainforest", "tropical")) {
+			return Situation.JUNGLE;
+		}
+		if (has(p, "desert", "badlands", "mesa", "dune")) {
+			return Situation.DESERT;
+		}
+		if (has(p, "snow", "frozen", "ice", "grove", "glacier", "tundra")) {
+			return Situation.SNOWY;
+		}
+		if (has(p, "peak", "slope", "mountain", "windswept", "cliff", "highland", "crag")) {
+			return Situation.MOUNTAINS;
+		}
+		if (has(p, "forest", "taiga", "wood", "birch", "pine", "spruce", "redwood", "cherry")) {
+			return Situation.FOREST;
+		}
+		return null;
+	}
+
+	private static boolean has(String path, String... words) {
+		for (String w : words) {
+			if (path.contains(w)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

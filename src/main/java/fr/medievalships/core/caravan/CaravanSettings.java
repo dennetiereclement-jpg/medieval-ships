@@ -134,6 +134,23 @@ public final class CaravanSettings {
 	public boolean interiorCulling = true;
 	public static final double DEFAULT_LOD_DISTANCE = 28.0;
 
+	// ---- 1.46.0: life aboard and the weather (team C)
+	/** 1.46.0: the driver's words in context (the rain, dusk, a new country, a village, a kilometre... {@link CaravanChatter.Situation}). */
+	public boolean situationTalk = true;
+	/**
+	 * 1.46.0: the outside lanterns are out by day and lit at dusk (or in the dark), the inside one while somebody sits inside
+	 * at night ({@link CaravanLanterns}); false: always lit, as in 1.45.0.
+	 */
+	public boolean lanternsAuto = true;
+	/** Client (1.46.0): the snow piling up on the roof and the luggage ({@link CaravanRoofSnow}). */
+	public boolean roofSnow = true;
+	/** Client (1.46.0): the body darker and glossy under the rain, drying afterwards. */
+	public boolean wetLook = true;
+	/** Client (1.46.0): mud on the wheels and the bottom of the body after muddy ground, washed by water and rain. */
+	public boolean mud = true;
+	/** Client (1.46.0): the hand to the mouth of a player whistling for his caravan, of the driver whistling a tune or lighting the lanterns. */
+	public boolean handGestures = true;
+
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
 		maxSpeed = clamp(maxSpeed, 0.05, 0.6, DEFAULT_MAX_SPEED);
