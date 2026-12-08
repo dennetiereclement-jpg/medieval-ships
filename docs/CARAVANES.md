@@ -668,7 +668,7 @@ Les gestes se mêlent à l'allure (entrée 0,35 s, sortie 0,45 s). Le repas s'ef
 
 | Événement | Quand |
 |---|---|
-| `HEART_GAINED (serveur, propriétaire, caravane ou null, cœurs, raison)` | Un cœur se remplit ; raison `ROAD`, `PET`, `MEAL` ou `API`. |
+| `HEART_GAINED (serveur, propriétaire, caravane ou null, cœurs, raison)` | Un cœur se remplit ; raison `ROAD`, `PET`, `MEAL` ou `API`. Une seule fois par gain, même si plusieurs cœurs se remplissent d'un coup (`cœurs` : le total atteint). |
 | `FED (caravane, joueur, aliment, éperons rendus)` | Un repas (l'éperon doré compte dans les éperons rendus). |
 | `PETTED (caravane, conducteur, calmé)` | Une caresse ; `calmé` : juste après un refus d'éperon. |
 | `SPOOKED (caravane, frayeur, cause ou null, x, y, z)` | Frayeur `MONSTER` (la cause : le monstre) ou `EXPLOSION`. |

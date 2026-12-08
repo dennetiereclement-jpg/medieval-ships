@@ -59,6 +59,8 @@ final class CaravanBondGameTest {
 	/** What the events told (heart gained, meal, stroke, fright by a monster, shying, greeting, name). */
 	private static final int[] EVENTS = new int[7];
 	private static boolean listening;
+	/** The hearts the last {@code HEART_GAINED} told. */
+	private static int lastHearts;
 
 	private CaravanBondGameTest() {
 	}
@@ -248,6 +250,7 @@ final class CaravanBondGameTest {
 			@Override
 			public void heartGained(MinecraftServer server, UUID owner, @Nullable CaravanEntity caravan, int hearts, CaravanBond.Reason reason) {
 				EVENTS[0]++;
+				lastHearts = hearts;
 			}
 
 			@Override
@@ -454,8 +457,9 @@ final class CaravanBondGameTest {
 				"caravanes 1.46: three hearts: one spur more, on the server and the client (" + max0 + " -> " + (int) h3[1] + ")");
 		check.accept(hud1[2] == 3 && hud1[0] > hud0[0] && hud1[1] > hud0[1], "caravanes 1.46: the hearts on the HUD, the new one flashing, the hearts played ("
 				+ hud1[2] + ", " + (hud1[0] - hud0[0]) + " flash frames)");
-		check.accept(Math.abs(whistle - cs.bondWhistleBonus) < 1e-6 && EVENTS[0] >= ev1[0] + 3, "caravanes 1.46: two hearts and more: the whistle heard "
-				+ f(whistle) + " blocks farther; HEART_GAINED told " + (EVENTS[0] - ev1[0]) + " times");
+		check.accept(Math.abs(whistle - cs.bondWhistleBonus) < 1e-6, "caravanes 1.46: two hearts and more: the whistle heard " + f(whistle) + " blocks farther");
+		check.accept(EVENTS[0] == ev1[0] + 1 && lastHearts == 3, "caravanes 1.46: three hearts at once: HEART_GAINED told once, with 3 hearts ("
+				+ (EVENTS[0] - ev1[0]) + " times, " + lastHearts + ")");
 
 		// ---- the fear: a husk near the moving team, by day (nothing) then at night (it looks at it); an explosion (it shies)
 		server.computeOnServer(srv -> {

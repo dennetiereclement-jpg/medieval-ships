@@ -69,7 +69,8 @@ public final class CaravanBond {
 	public interface HeartGained {
 		/**
 		 * A heart filled (the HUD's little flash): {@code hearts} now (1..5); {@code caravan} the owner's caravan when it is
-		 * summoned (null otherwise: {@link #addPoints} while it is not).
+		 * summoned (null otherwise: {@link #addPoints} while it is not). Once per gain, even when several hearts fill at once
+		 * (a large {@link #addPoints}).
 		 */
 		void onHeartGained(MinecraftServer server, UUID owner, @Nullable CaravanEntity caravan, int hearts, Reason reason);
 	}
