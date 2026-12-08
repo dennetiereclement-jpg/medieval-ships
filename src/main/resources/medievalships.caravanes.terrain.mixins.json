@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.medievalships.mixin.caravan.terrain",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CaravanProjectileMixin", "EntityVelocityAccessor", "PersistentProjectileAccessor", "ProjectileEntityInvoker"],
+  "injectors": { "defaultRequire": 1 }
+}

@@ -134,6 +134,29 @@ public final class CaravanSettings {
 	public boolean interiorCulling = true;
 	public static final double DEFAULT_LOD_DISTANCE = 28.0;
 
+	// ---- 1.46.0 (the ground): slopes, fords, ruts, arrows
+	/** 1.46.0: a marked climb or descent slows the team down (the horse pulls, the driver brakes) ({@link CaravanSlope}). */
+	public boolean slopes = true;
+	/** 1.46.0: how much a steep slope slows the team down, 0-0.6 (0.4: 60 % of the speed). */
+	public double slopeSlowdown = CaravanSlope.DEFAULT_SLOWDOWN;
+	/** 1.46.0: shallow water (one block) is crossed more slowly, with splashes ({@link CaravanFord}); false: as 1.45. */
+	public boolean fords = true;
+	/** 1.46.0: the speed factor in a ford, every wheel and both hooves in the water, 0.2-1. */
+	public double fordSpeed = CaravanFord.DEFAULT_SPEED;
+	/** Client (1.46.0): the wheels and the hooves leave tracks on soft ground ({@link CaravanTracks}). */
+	public boolean wheelTracks = true;
+	/** Client (1.46.0): how long the tracks last (seconds), 5-300. */
+	public double wheelTrackSeconds = CaravanTracks.DEFAULT_SECONDS;
+	/** 1.46.0: arrows and bolts stick in the body (else they fall at its foot); the projectiles never go through it. */
+	public boolean arrowsStick = true;
+
+	/** 1.46.0: clamps the values of the ground's block. */
+	private void sanitizeGround146() {
+		slopeSlowdown = clamp(slopeSlowdown, 0, CaravanSlope.MAX_SLOWDOWN, CaravanSlope.DEFAULT_SLOWDOWN);
+		fordSpeed = clamp(fordSpeed, 0.2, 1.0, CaravanFord.DEFAULT_SPEED);
+		wheelTrackSeconds = clamp(wheelTrackSeconds, 5, 300, CaravanTracks.DEFAULT_SECONDS);
+	}
+
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
 		maxSpeed = clamp(maxSpeed, 0.05, 0.6, DEFAULT_MAX_SPEED);
@@ -161,6 +184,7 @@ public final class CaravanSettings {
 		swayScale = clamp(swayScale, 0, 3, DEFAULT_SWAY); // 1.44.0
 		cameraRecenterSeconds = clamp(cameraRecenterSeconds, 0, 60, DEFAULT_RECENTER);
 		lodDistance = clamp(lodDistance, 0, 256, DEFAULT_LOD_DISTANCE); // 1.45.0
+		sanitizeGround146(); // 1.46.0: slopes, fords, ruts, arrows
 		return this;
 	}
 

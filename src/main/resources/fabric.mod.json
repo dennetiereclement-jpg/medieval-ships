@@ -20,7 +20,9 @@
     { "config": "medievalships.sync.client.mixins.json", "environment": "client" },
     "medievalships.tentes.mixins.json",
     { "config": "medievalships.tentes.client.mixins.json", "environment": "client" },
-    { "config": "medievalships.caravanes.client.mixins.json", "environment": "client" }
+    { "config": "medievalships.caravanes.client.mixins.json", "environment": "client" },
+    "medievalships.caravanes.terrain.mixins.json",
+    { "config": "medievalships.caravanes.terrain.client.mixins.json", "environment": "client" }
   ],
   "depends": {
     "fabricloader": ">=0.18.0",

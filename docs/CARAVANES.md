@@ -528,6 +528,98 @@ compare les deux colonnes d'un même job, pas les jobs entre eux.
   façon dont le mouvement teste le terrain (moins de poses essayées, cache de sol entre deux ticks), avec un risque sur
   le comportement. Ce n'est pas fait en 1.45.0.
 
+## Pentes, gués, ornières et flèches (1.46.0)
+
+Le mouvement de 1.45 (`CaravanMotion`) n'est **pas** modifié : pentes et gués ne font que multiplier la vitesse visée,
+comme les routes (`CaravanGround`, un par caravane). Tout ce que la 1.45 franchissait est toujours franchi, plus
+lentement. Le signe de route du HUD ne montre que le sol (route, sol lent), pas la pente ni l'eau.
+
+### Pentes
+
+- **Pente mesurée en roulant** (`CaravanSlope`) : la montée de la hauteur de l'attelage (milieu entre le sol de la caisse
+  et celui du cheval) par bloc parcouru, dans le sens de la marche. Elle est lissée deux fois de suite sur 4 blocs de
+  route : un escalier de marches d'un bloc se lit comme une pente régulière, une marche seule comme une petite bosse.
+  Reculer en haut d'une côte, c'est la descendre.
+- Sous une pente de 0,1 (un bloc pour dix) : aucun effet. Effet plein à 0,45 (un bloc pour 2,2) et au-delà, progressif
+  entre les deux.
+- **Montée marquée** : l'attelage ralentit, jusqu'à `slopeSlowdown` (0,4 : 60 % de la vitesse) sur une pente raide. Le
+  cheval tire : encolure tendue, tête basse, corps penché dans la pente ; il souffle fort (vanilla
+  `entity.horse.breathe`, toutes les 1,5 à 2 s quand il tire au moins à 35 %).
+- **Descente marquée** : la vitesse est plafonnée de la même façon. Le cocher freine : bras droit tiré sur le levier,
+  léger tremblement, buste penché en arrière ; les rênes passent dans sa main gauche. Les sabots de frein grincent sur
+  les jantes (`vehicle.caravan.brake_loop`, synthèse maison, voir plus bas), aussi fort qu'il freine et que l'attelage
+  roule.
+- La caisse et le cheval s'inclinent avec la pente (un tiers de l'angle, 8° au plus).
+- Une côte de un bloc sur trois au galop : vitesse × 0,7 environ ; un sur deux : × 0,6.
+
+### Gués
+
+- Un bloc d'eau sous une roue ou un sabot, sans eau au-dessus : c'est un **gué**, on le traverse. Deux blocs d'eau
+  arrêtent toujours l'attelage (règle de 1.42).
+- La vitesse est multipliée selon la part de l'attelage dans l'eau (moyenne des quatre roues et des deux sabots
+  avant) : × `fordSpeed` (0,6) quand tout l'attelage y est.
+- Côté client, à portée de `effectsDistance` et si `particles` est vrai : grandes éclaboussures aux roues (plus fortes
+  plus il va vite) et à chaque sabot qui retombe, sillage derrière les roues arrière, sons vanilla (gerbe à l'entrée,
+  `entity.boat.paddle_water` en roulant, `entity.generic.swim` sous les sabots). En sortant, les jantes gouttent pendant
+  5 s, de moins en moins.
+- Le cheval n'a pas peur de l'eau : aucune réaction, il entre au pas qu'on lui demande.
+
+### Ornières
+
+- Sur un sol meuble (tag `medievalships:caravan_ornieres` : terres et herbe `#minecraft:dirt`, sables `#minecraft:sand`,
+  gravier, neige, chemin, terre labourée, argile, sable et terre des âmes), les **roues arrière** laissent leur trace et
+  chaque sabot son empreinte.
+- Décalques plats posés sur le dessus des blocs, **côté client seulement** (rien sur le serveur, rien de sauvegardé).
+- Teintés par la couleur du sol (sa couleur de carte, assombrie). Pleins pendant la moitié de `wheelTrackSeconds`
+  (40 s), puis s'effacent en douceur.
+- 1 024 marques au plus pour toutes les caravanes ensemble : la plus ancienne laisse sa place. Pas dessinées au-delà de
+  `effectsDistance` + 16 blocs (16 au moins). Effacées sous l'eau.
+- Texture `textures/misc/ornieres.png` (64 × 32, gris et transparence, teintée en jeu) dessinée par
+  `tools/caravanes/ornieres_146.py` : à gauche la trace de roue (creux, bourrelets de terre, grain), raccordée bout à
+  bout ; à droite l'empreinte de fer (fer ouvert au talon, fourchette, clous).
+- Réglage `wheelTracks` (vrai par défaut).
+
+### Flèches
+
+- Flèches, carreaux d'arbalète, tridents, boules de neige et œufs **ne traversent plus** la caravane. Ils s'arrêtent
+  sur les vraies boîtes de la caisse et du cheval (`CaravanHull`, celles de la caisse solide), avec un bruit de bois sur
+  la caisse et un bruit sourd sur le cheval.
+- **Flèches et carreaux plantés** dans la caisse (`arrowsStick`, 12 au plus par caravane) :
+  - dessinés comme les flèches vanilla, avec leur texture (normale, spectrale, à effet) ;
+  - ils suivent la caisse quand elle roule, tangue ou penche ;
+  - ramassés comme une flèche au sol, avec la même règle (tout le monde pour la flèche d'un joueur en survie, les
+    joueurs en créatif pour celle d'un créatif, personne pour celle d'un squelette) ;
+  - disparus après la minute vanilla ;
+  - quand la caravane est renvoyée ou tuée, ceux qu'on pouvait ramasser tombent au sol là où ils étaient.
+- Sinon (le cheval, un trident, une caravane déjà pleine, `arrowsStick` faux) : le projectile **tombe au pied** de la
+  caravane, juste à côté de la face touchée. Boules de neige et œufs se brisent (pas de poussin).
+- **Jamais de dégât** à la caravane. Les projectiles du cocher et des passagers **traversent leur propre caravane**.
+- Les autres projectiles (perles de l'Ender, potions, boules de feu, charges de vent, fusées) ne sont pas arrêtés.
+- Le serveur teste, au début de chaque tick du projectile, le trajet qu'il va faire contre les boîtes (rien de calculé
+  si aucune caravane n'est proche). Un mur ou une autre entité devant la caravane est laissé au jeu.
+
+### Réglages 1.46.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `slopes` | serveur | `true` | Pentes : ralentir en montée marquée, plafonner en descente, cheval qui tire, cocher qui freine. |
+| `slopeSlowdown` | serveur | `0.4` | Ralentissement sur une pente raide (0–0,6 ; 0,4 = 60 % de la vitesse ; 0 = l'animation sans ralentir). |
+| `fords` | serveur | `true` | Gués : plus lent dans un bloc d'eau, éclaboussures des roues, sillage, gouttes (`false` : vitesse de 1.45, seules les éclaboussures des sabots restent). |
+| `fordSpeed` | serveur | `0.6` | Vitesse dans un gué, tout l'attelage dans l'eau (0,2–1 ; 1 = pas plus lent). |
+| `wheelTracks` | client | `true` | Ornières et empreintes de sabots sur sol meuble. |
+| `wheelTrackSeconds` | client | `40` | Durée de vie d'une marque, en secondes (5–300). |
+| `arrowsStick` | serveur | `true` | Flèches et carreaux plantés dans la caisse (`false` : ils tombent au pied). |
+
+Son créé (synthèse maison, `tools/audio/vehicle_sounds.py`) : `vehicle.caravan.brake_loop` (3 boucles de 3,5 à 4,5 s :
+frottement des sabots de bois sur les bandages de fer, grincement de broutage qui va et vient, bois qui geint dessous).
+Les autres sons sont vanilla.
+
+### Ce qui n'est pas fait (1.46.0)
+
+- Les flèches ne se plantent pas dans le cheval (elles tombent à ses pieds) : il faudrait les faire suivre sa
+  démarche, os par os.
+- Pas d'ornières sous les roues avant : avant et arrière se superposeraient en ligne droite (scintillement).
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -600,7 +692,14 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
       "swayScale": 1.8,
       "cameraRecenterSeconds": 4.0,
       "lodDistance": 28.0,
-      "interiorCulling": true
+      "interiorCulling": true,
+      "slopes": true,
+      "slopeSlowdown": 0.4,
+      "fords": true,
+      "fordSpeed": 0.6,
+      "wheelTracks": true,
+      "wheelTrackSeconds": 40.0,
+      "arrowsStick": true
     }
   }
 }
@@ -642,6 +741,13 @@ Dans les deux cas, un `FALSE` de l'API refuse (sauf au propriétaire).
 | `cameraRecenterSeconds` | client | 1.44.0 : secondes sans bouger la souris, caravane roulant, avant le retour de la caméra derrière elle (0–60 ; 0 = jamais). |
 | `lodDistance` | client | 1.45.0 : au-delà, modèle `_lod` s'il existe et petites pièces sans lumière coupées (0–256 ; 0 = jamais). |
 | `interiorCulling` | client | 1.45.0 : intérieur (`interieur`, pièces `interior`) non dessiné porte fermée vu de dehors. |
+| `slopes` | serveur | 1.46.0 : pentes (ralentir en montée marquée, plafonner en descente, cheval qui tire, cocher qui freine). |
+| `slopeSlowdown` | serveur | 1.46.0 : ralentissement sur une pente raide (0–0,6 ; 0,4 = 60 % de la vitesse). |
+| `fords` | serveur | 1.46.0 : gués (plus lent dans un bloc d'eau, éclaboussures des roues, sillage, gouttes). |
+| `fordSpeed` | serveur | 1.46.0 : vitesse dans un gué, tout l'attelage dans l'eau (0,2–1). |
+| `wheelTracks` | client | 1.46.0 : ornières et empreintes de sabots sur sol meuble. |
+| `wheelTrackSeconds` | client | 1.46.0 : durée de vie d'une ornière, en secondes (5–300). |
+| `arrowsStick` | serveur | 1.46.0 : flèches et carreaux plantés dans la caisse (`false` : ils tombent au pied). |
 
 Les sons suivent aussi la distance de rendu (moteur de sons des véhicules, profil `sound_profile` du descripteur).
 
@@ -1339,6 +1445,31 @@ deux fois.
     roulant parmi 20 moutons, boîtes de 1.44.0 puis en cache.
   - Captures : `caravanes_19_perf_pres_jour_avant/_apres`, `caravanes_19_perf_loin_jour_avant/_apres`,
     `caravanes_19_perf_porte_ouverte_avant/_apres`, `caravanes_19_perf_siege_avant/_apres`.
+- JUnit 1.46.0 :
+  - `CaravanSlopeTest` : plat, montée et descente régulières, bornes, téléportation ; descente de un sur trois au galop
+    freinée sous le plafond sans à-coup ; côtes de un sur trois, un sur deux et un sur un gravies jusqu'en haut avec et
+    sans pentes (la 1.45 franchit, la 1.46 aussi).
+  - `CaravanFordTest` : profondeur (sec, gué, profond), part de l'attelage dans l'eau, vitesse, gouttes ; un gué de
+    30 blocs traversé plus lentement, l'eau profonde arrête toujours.
+  - `CaravanTracksTest` : file bornée (la plus ancienne remplacée), effacement et nettoyage, segments d'une roue et
+    coupures, orientation des empreintes.
+  - `CaravanArrowsTest` : flèche au flanc arrêtée, boîte la plus proche d'abord, flèche plantée qui suit la pose, texte
+    synchronisé (borné, entrées abîmées sautées).
+- En jeu 1.46.0 (`CaravanTerrainGameTest`, dans le scénario `caravanes`, solo et serveur dédié, sur une bande à part à
+  côté de la plateforme) :
+  - Butte de un sur trois, 6 blocs de haut, prise au galop avec les vraies touches : galop inchangé sur le plat ; montée
+    plus lente, cheval qui tire et souffle ; descente plafonnée, cocher qui freine, grincement joué ; jamais arrêtée.
+  - Gué (fossé d'un bloc d'eau en travers de la piste) : traversé, plus lent, éclaboussures, sillage, sons d'eau, roues
+    qui gouttent après ; ornières et empreintes posées sur le sable et la neige, dessinées.
+  - Flèches : la flèche du cocher traverse sa caravane ; trois flèches au flanc plantées, synchronisées, vues par le
+    client, qui suivent la caisse quand elle roule ; une ramassée ; les deux autres tombent au renvoi ; une boule de neige
+    brisée ; une flèche au cheval tombée à ses pieds.
+  - Coût serveur des pentes et gués par tick de caravane, à côté de celui du mouvement.
+  - Captures : `caravanes_20_descente_frein`, `caravanes_21_gue`, `caravanes_22_fleches`, `caravanes_23_ornieres`,
+    `caravanes_24_montee`.
+- Non testé automatiquement (1.46.0) : la disparition d'une flèche plantée après la minute vanilla (le test ne tient pas
+  une minute) ; tridents, carreaux et œufs (même chemin que flèches et boules de neige) ; l'écoute réelle du grincement
+  (seule sa lecture est vérifiée) ; l'allure du cheval qui tire et du cocher qui freine, jugée sur capture.
 - Non testé automatiquement (1.45.0) :
   - un vrai groupe `interieur` et un vrai `_lod` : aucun modèle du dépôt n'en a encore ; le code a été essayé avec une
     pièce `interior` de test et par JUnit ;

@@ -181,6 +181,7 @@ public final class CaravanAnim {
 		if (gait != null && animate) {
 			gait.update(e.forwardSpeed(), turn, dt);
 			layers.addAll(gait.layers());
+			fr.medievalships.client.caravan.CaravanTerrainClient.horseLayers(e, tp, layers); // 1.46.0: pulling up a slope
 			if (horsePose != null) {
 				horse.rig().pose(horsePose, layers);
 				posed = true;
@@ -222,6 +223,7 @@ public final class CaravanAnim {
 			if (s.gaitParticles && v > DUSTY && s.particleChance > 0) {
 				kickUp(world, at, 2, 0.06, s.particleChance);
 			}
+			fr.medievalships.client.caravan.CaravanTerrainClient.hoof(world, e, at, v); // 1.46.0: a splash in a ford, a print
 		}
 	}
 

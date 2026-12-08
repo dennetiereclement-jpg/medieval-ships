@@ -73,6 +73,8 @@ public final class CaravanRig {
 		 * default 1.8 sways it clearly more, with a little yaw, a roll at the trot, the lanterns and luggage livelier).
 		 */
 		public double sway = 1.0;
+		/** 1.46.0: the body's tilt on a slope (degrees, positive: nose up on a climb), {@code CaravanSlope.tilt}. */
+		public double slope;
 
 		/** A copy (the render commands run after every caravan's state is made). */
 		public State copy() {
@@ -96,6 +98,7 @@ public final class CaravanRig {
 			c.swingRoll = swingRoll == null ? null : swingRoll.clone();
 			c.door = door;
 			c.sway = sway;
+			c.slope = slope; // 1.46.0
 			return c;
 		}
 	}
@@ -322,6 +325,7 @@ public final class CaravanRig {
 		// turns (turn > 0 to the right: the top to the left, +Z Blockbench); a bounce; by gait, in step with the stride
 		double gaits = s.walk + s.trot + s.gallop;
 		double pitch = clamp(s.accel * 220, -2.5, 2.5) + 1.8 * jolt;
+		pitch += Double.isFinite(s.slope) ? clamp(s.slope, -8, 8) : 0; // 1.46.0: nose up on a climb, down on a descent
 		double roll = clamp(s.turn * v * 1.4, -2.5, 2.5);
 		double bounce = (gaits > 0.01 ? 0.08 : 0.25) * v * Math.sin(t * (9 + 5 * v) + seed) + s.rough * 1.6 * v * Math.sin(t * (9 + 5 * v) + seed);
 		// walk: a soft sway on each of its four beats; trot: a bounce on each of its two; gallop: a rocking pitch and roll

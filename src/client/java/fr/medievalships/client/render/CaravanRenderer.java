@@ -136,6 +136,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		 * {@code caravanes.lodDistance} (its small attachments not drawn).
 		 */
 		boolean lod, hideInterior, interiorLeftOut, interiorShown, far;
+		/** 1.46.0: the arrows planted in the body and the body bone's matrix they follow ({@link CaravanArrowsView}). */
+		final List<fr.medievalships.core.caravan.CaravanArrows.Spot> arrows = new ArrayList<>();
+		final Matrix4f arrowMatrix = new Matrix4f();
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -221,7 +224,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		}
 		r.door = entity.doorOpenness(tickProgress); // 1.43.0: the rear door's leaves (porte*)
 		r.sway = s.swayScale; // 1.44.0: the body sways more at each gait (caravanes.swayScale)
+		r.slope = fr.medievalships.core.caravan.CaravanSlope.tilt(entity.ground().slope(tickProgress)); // 1.46.0: tilted on a slope
 		state.rig = r;
+		CaravanArrowsView.update(entity, state, model); // 1.46.0: the arrows planted in it
 		// 1.45.0: the level of detail beyond caravanes.lodDistance (kept in a band about it), the inside seen from outside
 		boolean legacy = CaravanPerf.legacy;
 		double dist = Math.sqrt(d2);
@@ -265,8 +270,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			double handsY = hands[1] - (driver == null ? 0.35 : 0) + gesture.handUp();
 			double handsZ = hands[2] - gesture.handBack();
 			double spread = driver == null ? 0.25 : 0.17;
-			state.reinPoints[0] = new double[] {hands[0] + spread, handsY, handsZ};
-			state.reinPoints[1] = new double[] {hands[0] - spread, handsY, handsZ};
+			// 1.46.0: braking on a descent, his right hand on the lever: the left one holds both reins, drawn in a little
+			double brake = driver == null ? 0 : entity.ground().brake(tickProgress);
+			state.reinPoints[0] = new double[] {hands[0] + spread, handsY, handsZ - 0.06 * brake};
+			state.reinPoints[1] = new double[] {hands[0] - spread + 1.7 * spread * brake, handsY, handsZ - 0.06 * brake};
 			state.reinPoints[2] = horseFrame.toWorld(bit[0][0], bit[0][1], bit[0][2]);
 			state.reinPoints[3] = horseFrame.toWorld(bit[1][0], bit[1][1], bit[1][2]);
 			double tension = driver == null ? 0 : Math.min(1, Math.abs(entity.forwardSpeed()) / 0.1);
@@ -606,6 +613,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				count(t0, q0);
 			});
 		}
+		CaravanArrowsView.draw(state, matrices, queue, light); // 1.46.0: the arrows planted in the body
 		// the attachments: block models, items, their chains (1.45.0: those out of the frame's view left out)
 		boolean cullPieces = !CaravanPerf.legacy && RenderCulling.active();
 		for (Piece p : state.pieces) {

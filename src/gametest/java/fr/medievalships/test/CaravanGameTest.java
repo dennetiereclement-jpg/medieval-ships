@@ -770,6 +770,8 @@ public final class CaravanGameTest {
 		CaravanAmbianceGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.45.0: what the caravans cost, drawn as 1.44.0 and as 1.45.0 (team P)
 		CaravanPerfGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.46.0: slopes, fords, ruts, arrows (team B, the ground; a strip of its own beside the platform)
+		CaravanTerrainGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

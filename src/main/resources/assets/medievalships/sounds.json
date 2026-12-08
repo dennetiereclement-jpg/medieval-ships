@@ -255,6 +255,20 @@
       }
     ]
   },
+  "vehicle.caravan.brake_loop": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.brake_loop",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/brake_loop_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/brake_loop_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/brake_loop_3"
+      }
+    ]
+  },
   "vehicle.caravan.fabric": {
     "subtitle": "subtitles.medievalships.vehicle.caravan.fabric",
     "sounds": [
