@@ -268,6 +268,15 @@ public final class CaravanBond {
 	public static void register() {
 		PayloadTypeRegistry.playC2S().register(CaravanPetPayload.ID, CaravanPetPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(CaravanPetPayload.ID, (payload, context) -> pet(context.player()));
+		// 1.46.0 (integration): the driver's words on the horse's events (CaravanChatterEvents, team C)
+		CaravanChatterEvents.horseName = CaravanBond::name;
+		HEART_GAINED.register((server, owner, caravan, h, reason) -> {
+			if (caravan != null) {
+				CaravanChatterEvents.heartGained(caravan, h);
+			}
+		});
+		FED.register((caravan, player, food, back) -> CaravanChatterEvents.meal(caravan, food.name().toLowerCase(java.util.Locale.ROOT)));
+		SPOOKED.register((caravan, fright, cause, x, y, z) -> CaravanChatterEvents.fright(caravan, fright == Fright.EXPLOSION));
 	}
 
 	/**

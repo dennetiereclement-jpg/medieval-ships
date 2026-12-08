@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "caravanes");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {

@@ -1475,6 +1475,37 @@ def caravan_rain_canvas_loop(rng, sr, v):
     return filt(out, [HP(90), LP(7000)], sr, circular=True)
 
 
+@event("caravan.brake_loop", 3, "Le frein grince sur les jantes", "Brake shoes squeal on the rims", loop=True, level=-3.0)
+def caravan_brake_loop(rng, sr, v):
+    """1.46.0, the brake held on a descent: the wooden shoes pressed on the iron tyres of the rear wheels. A grinding
+    friction (band-passed noise, its grain swelling with each turn of the rim), the squeal of the stick-slip coming and
+    going (a thin wavering tone near 1.5-2.1 kHz through the rim's resonances, its harmonics), and the wood of the shoe
+    groaning low under it. Periodic over its length (seamless loop)."""
+    n = loop_len(rng.uniform(3.5, 4.5), sr)
+    L = n / sr
+    t = np.arange(n) / n
+    # the grind: friction noise roughened by the turning rim
+    k = max(1, int(round(rng.uniform(1.3, 1.7) * L)))
+    turn = 0.75 + 0.25 * np.cos(TWO_PI * (k * t + rng.uniform(0, 1)))
+    grind = filt(pink(n, rng, sr), [HP(500), LP(3800), PEAK(1400, 1.2, 5.0)], sr, circular=True)
+    grind *= turn * (0.85 + 0.15 * periodic_lfo(n, sr, rng, fmax=6.0))
+    # the squeal: stick-slip at a wavering rate, swelling and dying away, through the rim's thin modes
+    f0 = rng.uniform(1500, 2100)
+    wob = 1.0 + 0.012 * periodic_lfo(n, sr, rng, fmax=3.0) + 0.004 * np.sin(TWO_PI * max(1, int(round(5.5 * L))) * t)
+    env = np.clip(0.5 + 0.9 * periodic_lfo(n, sr, rng, fmax=1.2, slope=0.7), 0, 1) ** 1.5
+    exc = stick_slip(n, sr, rng, f0 * wob, env, jitter=0.02, amp_jitter=0.15)
+    freqs = np.concatenate([f0 * np.array([1.0, 2.01, 3.03]), logu(rng, 2600, 5200, 3)])
+    rim = modal_ir(freqs, np.array([0.03, 0.02, 0.012, 0.01, 0.008, 0.006]), np.array([1.0, 0.45, 0.2, 0.15, 0.1, 0.08]), 0.08, sr, rng)
+    squeal = cconv(exc, rim / (np.max(np.abs(rim)) + 1e-9))
+    # the shoe's wood: a low groan
+    rate = rng.uniform(95, 140) * (1 + 0.03 * periodic_lfo(n, sr, rng, fmax=1.5))
+    groan_exc = stick_slip(n, sr, rng, rate, 0.6 + 0.4 * turn, jitter=0.08, amp_jitter=0.3)
+    wood = modal_ir(logu(rng, 180, 900, 6), rng.uniform(0.02, 0.05, 6), rng.uniform(0.4, 1.0, 6), 0.1, sr, rng)
+    groan = cconv(groan_exc, wood / (np.max(np.abs(wood)) + 1e-9))
+    out = norm(grind) + 0.55 * norm(squeal) + 0.35 * norm(groan)
+    return filt(out, [HP(120), LP(7500)], sr, circular=True)
+
+
 # The driver's tunes on the way (1.44.0, brief C): six short airs whistled through the lips, original melodies composed for
 # the mod in the old modes (dorian, mixolydian, aeolian, a major pentatonic, a waltz in the major), each 5-9 s. A note is
 # (semitones above the tune's root or None for a rest, length in beats, articulation): "t" tongued (the air stops a moment

@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "fr.medievalships.client.mixin.caravan.terrain",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["CaravanBrakeArmMixin", "CaravanBrakePoseMixin", "CaravanBrakeRenderStateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

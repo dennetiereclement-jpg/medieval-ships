@@ -23,6 +23,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.World;
 
 import fr.medievalships.MedievalShips;
+import fr.medievalships.core.caravan.CaravanFord;
 import fr.medievalships.core.caravan.CaravanMotion;
 import fr.medievalships.core.caravan.CaravanRoadFollow;
 import fr.medievalships.core.caravan.CaravanRoads;
@@ -127,6 +128,21 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 			return false;
 		}
 		return world.getFluidState(mutable.set(bx, by + 1, bz)).isIn(FluidTags.WATER);
+	}
+
+	/**
+	 * 1.46.0: the water at a wheel or a hoof standing on the ground at {@code groundY} ({@link CaravanFord#depth}: the same
+	 * blocks as {@link #deepWater}); dry in an unloaded chunk.
+	 */
+	public CaravanFord.Depth water(double x, double groundY, double z) {
+		if (Double.isNaN(groundY)) {
+			return CaravanFord.Depth.DRY;
+		}
+		int bx = MathHelper.floor(x), by = MathHelper.floor(groundY + 0.01), bz = MathHelper.floor(z);
+		if (!world.isChunkLoaded(bx >> 4, bz >> 4) || !world.getFluidState(mutable.set(bx, by, bz)).isIn(FluidTags.WATER)) {
+			return CaravanFord.Depth.DRY;
+		}
+		return CaravanFord.depth(true, world.getFluidState(mutable.set(bx, by + 1, bz)).isIn(FluidTags.WATER));
 	}
 
 	/**

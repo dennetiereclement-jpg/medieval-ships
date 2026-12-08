@@ -238,6 +238,8 @@ public final class HorseRig {
 					ears(pose, l); // 1.44.0
 				} else if (isCare(l.animation())) {
 					care(pose, l); // 1.46.0
+				} else if (PULL.equals(l.animation())) {
+					pull(pose, l); // 1.46.0
 				} else {
 					boolean[] m = l.mix() == HorseGait.MIX_NECK ? neckMask : l.mix() == HorseGait.MIX_PAW ? pawMask : null;
 					model.blend(pose, l.animation(), l.time(), l.weight(), m);
@@ -268,6 +270,38 @@ public final class HorseRig {
 		model.addRotation(pose, neckBone, 0, 0, sign * neck * w);
 		if (headBone != null && headBone != neckBone) {
 			model.addRotation(pose, headBone, 0, 0, sign * head * w);
+		}
+	}
+
+	// ---- 1.46.0: pulling up a marked slope
+	/**
+	 * The horse pulling up a marked climb (a layer {@code ~pull}, mixed as {@link HorseGait#MIX_NECK}): its weight is how
+	 * hard (0..1: the neck stretched forward and low, the nose out), its time the tilt of its body with the slope (degrees,
+	 * positive: nose up, at most 6).
+	 */
+	public static final String PULL = "~pull";
+	/** How far the pull lowers the neck and brings the nose out (degrees). */
+	static final float PULL_NECK = 13f, PULL_HEAD = -8f;
+	/** The body's bones looked for (its tilt with the slope), in order. */
+	static final List<String> BODY_BONES = List.of("Body", "body", "Corps", "corps", "Torso", "torso");
+	private BbModel.Bone bodyBone;
+	private boolean bodyLooked;
+
+	private void pull(BbModel.Pose pose, HorseGait.Layer l) {
+		float sign = bedrock ? -1f : 1f, w = Math.max(0f, Math.min(1f, l.weight()));
+		if (w > 0 && neckBone != null) {
+			model.addRotation(pose, neckBone, 0, 0, sign * PULL_NECK * w);
+			if (headBone != null && headBone != neckBone) {
+				model.addRotation(pose, headBone, 0, 0, sign * PULL_HEAD * w);
+			}
+		}
+		if (!bodyLooked) {
+			bodyLooked = true;
+			bodyBone = find(model, BODY_BONES);
+		}
+		float tilt = Float.isFinite(l.time()) ? Math.max(-6f, Math.min(6f, l.time())) : 0f;
+		if (bodyBone != null && tilt != 0f && bodyBone != neckBone && bodyBone != headBone) {
+			model.addRotation(pose, bodyBone, 0, 0, -sign * tilt);
 		}
 	}
 

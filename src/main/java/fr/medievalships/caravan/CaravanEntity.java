@@ -145,6 +145,14 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<Integer> CARE = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Float> CARE_LOOK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Long> CARE_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	// ---- 1.46.0 (the ground): slopes, fords, arrows
+	/** 1.46.0: the slope's grade under the team ({@link CaravanGround}: rise per block, positive uphill), by fiftieths. */
+	private static final TrackedData<Float> SLOPE = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	/** 1.46.0: the share of the team in a ford (0..1, by twentieths) and the world tick it was last in one (the wheels drip). */
+	private static final TrackedData<Float> FORD = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Long> FORD_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	/** 1.46.0: the arrows planted in the body ({@link fr.medievalships.core.caravan.CaravanArrows#encode}). */
+	private static final TrackedData<String> STUCK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -190,6 +198,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private long doorCloseSoundAt = -1;
 	/** 1.43.0: the ground's multiplier this tick (server). */
 	private double groundFactor = 1.0;
+	/** 1.46.0: the slopes, the fords and the planted arrows. */
+	private final CaravanGround ground = new CaravanGround(this);
 	/** 1.43.0: the trunk's openings and the door's swings (server, the gametest). */
 	private int trunkOpenings, doorSwings;
 	/** 1.44.0: the horse following the roads, the spurs (server), and the touches and refusals made (the gametest). */
@@ -289,6 +299,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(CARE, 0);
 		builder.add(CARE_LOOK, Float.NaN);
 		builder.add(CARE_TIME, -1L);
+		builder.add(SLOPE, 0f); // 1.46.0
+		builder.add(FORD, 0f);
+		builder.add(FORD_TIME, Long.MIN_VALUE);
+		builder.add(STUCK, "");
 	}
 
 	@Override
@@ -378,6 +392,15 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		return !isRemoved();
 	}
 
+	/**
+	 * 1.46.0: the projectiles never hit its whole bounding box: their own interception ({@code CaravanProjectiles}) stops
+	 * them on the body's and the horse's real boxes (planted, fallen at its foot, broken), never damaging it.
+	 */
+	@Override
+	public boolean canBeHitByProjectile() {
+		return false;
+	}
+
 	@Override
 	public boolean isCollidable(@Nullable Entity entity) {
 		return false;
@@ -450,6 +473,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			}
 			if (dismissReason == null) {
 				dismissReason = reason == RemovalReason.KILLED ? "kill" : reason.shouldDestroy() ? "supprimee" : "dechargee";
+			}
+			if (reason.shouldDestroy() && getEntityWorld() instanceof ServerWorld sw) {
+				ground.dropArrows(sw); // 1.46.0: the arrows planted in it fall where they were
 			}
 			CaravanManager.removed(this, dismissReason);
 		}
@@ -586,6 +612,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		CaravanTerrain terrain = new CaravanTerrain(world, this);
 		// the ground under the wheels and the hooves: a road speeds the team up, sand and deep snow slow it down
 		groundFactor = groundFactor(terrain, m, cs);
+		float roadFactor = (float) groundFactor; // the driver's road sign: the ground alone
+		groundFactor *= ground.before(terrain, m, cs, world.getTime()); // 1.46.0: slopes and fords
 		m.terrainFactor = groundFactor;
 		Entity driver = seatEntity[CaravanSpec.DRIVER] >= 0 ? world.getEntityById(seatEntity[CaravanSpec.DRIVER]) : null;
 		boolean driven = driver instanceof ServerPlayerEntity player && player.getVehicle() == this;
@@ -616,6 +644,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
 		life.tick(world, this, m, cs, driven, chatter); // 1.46.0: words in context, the weather on the body, the lanterns
 		m.tick(input, terrain);
+		ground.after(m, cs); // 1.46.0: the grade learnt
 		if (!driven) {
 			gears.reset();
 		} else if (mode == CaravanGears.Mode.MAINTENIR) {
@@ -654,7 +683,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (Math.abs(rough - dataTracker.get(ROUGH)) > 0.04f) {
 			dataTracker.set(ROUGH, rough);
 		}
-		dataTracker.set(TERRAIN, Math.round(groundFactor * 20) / 20f);
+		dataTracker.set(TERRAIN, Math.round(roadFactor * 20) / 20f);
+		syncGround(world); // 1.46.0
 		dataTracker.set(TRUNK, cs.trunk);
 		syncDriving();
 		setBoundingBox(calculateBoundingBox());
@@ -907,6 +937,52 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** The ground's multiplier of the speeds (synced, rounded to 0.05): above 1 on a road, below on slow ground. */
 	public float groundSpeedFactor() {
 		return dataTracker.get(TERRAIN);
+	}
+
+	// ------------------------------------------------------------------ 1.46.0: the ground (slopes, fords, arrows)
+
+	/** 1.46.0: its slopes, fords and planted arrows ({@link CaravanGround}). */
+	public CaravanGround ground() {
+		return ground;
+	}
+
+	/** Server: what the clients show of the ground (the grade, the ford, the planted arrows). */
+	private void syncGround(ServerWorld world) {
+		float grade = Math.round(MathHelper.clamp(ground.grade(), -3, 3) * 50) / 50f;
+		if (grade != dataTracker.get(SLOPE)) {
+			dataTracker.set(SLOPE, grade);
+		}
+		float ford = Math.round(ground.fordShare() * 20) / 20f;
+		if (ford != dataTracker.get(FORD)) {
+			dataTracker.set(FORD, ford);
+		}
+		if (ground.fordShare() > 0 && (world.getTime() % 10 == 0 || dataTracker.get(FORD_TIME) < world.getTime() - 20)) {
+			dataTracker.set(FORD_TIME, world.getTime());
+		}
+		String stuck = ground.arrowsTick(world);
+		if (stuck != null) {
+			dataTracker.set(STUCK, stuck);
+		}
+	}
+
+	/** 1.46.0: the slope's grade under the team (synced, by fiftieths; positive uphill in its direction of travel). */
+	public float slopeGrade() {
+		return dataTracker.get(SLOPE);
+	}
+
+	/** 1.46.0: the share of the team in a ford (synced, 0..1). */
+	public float fordShare() {
+		return dataTracker.get(FORD);
+	}
+
+	/** 1.46.0: the world tick the team was last in a ford (synced, every half second in it; Long.MIN_VALUE: never). */
+	public long fordTime() {
+		return dataTracker.get(FORD_TIME);
+	}
+
+	/** 1.46.0: the arrows planted in its body (synced text, {@link fr.medievalships.core.caravan.CaravanArrows#decode}). */
+	public String stuckArrows() {
+		return dataTracker.get(STUCK);
 	}
 
 	/** Server: the players with its trunk open now. */

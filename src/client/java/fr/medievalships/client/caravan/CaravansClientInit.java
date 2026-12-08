@@ -53,6 +53,7 @@ public final class CaravansClientInit implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MedievalShips.id("caravan_gears"), CaravanGearHud::render);
 		CaravanAmbianceClient.init(); // 1.44.0: the whistle's key, the rain on the canvas, the driver's tunes and words
 		CaravanBondClient.init(); // 1.46.0: the key "Flatter le cheval", the companion horse's meals, strokes and frights (team A)
+		CaravanTerrainClient.init(); // 1.46.0: slopes (brake, pull), fords, ruts
 		fr.medievalships.client.render.CaravanRenderStats.install(); // 1.45.0: the cost of the caravans per frame (the in-game measure)
 		CaravanLifeClient.init(); // 1.46.0 (team C): the lanterns heard at dusk and dawn, the arms' gestures
 	}

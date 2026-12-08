@@ -174,6 +174,28 @@ public final class CaravanSettings {
 	public double fearRange = HorseFear.DEFAULT_RANGE;
 	/** Client (1.46.0): the bond's hearts next to the spurs in the driver's HUD. */
 	public boolean bondHud = true;
+	// ---- 1.46.0 (the ground): slopes, fords, ruts, arrows
+	/** 1.46.0: a marked climb or descent slows the team down (the horse pulls, the driver brakes) ({@link CaravanSlope}). */
+	public boolean slopes = true;
+	/** 1.46.0: how much a steep slope slows the team down, 0-0.6 (0.4: 60 % of the speed). */
+	public double slopeSlowdown = CaravanSlope.DEFAULT_SLOWDOWN;
+	/** 1.46.0: shallow water (one block) is crossed more slowly, with splashes ({@link CaravanFord}); false: as 1.45. */
+	public boolean fords = true;
+	/** 1.46.0: the speed factor in a ford, every wheel and both hooves in the water, 0.2-1. */
+	public double fordSpeed = CaravanFord.DEFAULT_SPEED;
+	/** Client (1.46.0): the wheels and the hooves leave tracks on soft ground ({@link CaravanTracks}). */
+	public boolean wheelTracks = true;
+	/** Client (1.46.0): how long the tracks last (seconds), 5-300. */
+	public double wheelTrackSeconds = CaravanTracks.DEFAULT_SECONDS;
+	/** 1.46.0: arrows and bolts stick in the body (else they fall at its foot); the projectiles never go through it. */
+	public boolean arrowsStick = true;
+
+	/** 1.46.0: clamps the values of the ground's block. */
+	private void sanitizeGround146() {
+		slopeSlowdown = clamp(slopeSlowdown, 0, CaravanSlope.MAX_SLOWDOWN, CaravanSlope.DEFAULT_SLOWDOWN);
+		fordSpeed = clamp(fordSpeed, 0.2, 1.0, CaravanFord.DEFAULT_SPEED);
+		wheelTrackSeconds = clamp(wheelTrackSeconds, 5, 300, CaravanTracks.DEFAULT_SECONDS);
+	}
 
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
@@ -215,6 +237,7 @@ public final class CaravanSettings {
 		bondSpurBonus = Math.max(0, Math.min(CaravanSpurs.MAX_EXTRA, bondSpurBonus));
 		bondRechargeCut = clamp(bondRechargeCut, 0, 0.8, HorseBond.DEFAULT_RECHARGE_CUT);
 		fearRange = clamp(fearRange, 2, 32, HorseFear.DEFAULT_RANGE);
+		sanitizeGround146(); // 1.46.0: slopes, fords, ruts, arrows
 		return this;
 	}
 
