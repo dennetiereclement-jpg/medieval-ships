@@ -32,6 +32,7 @@ import fr.medievalships.caravan.CaravanCollisions;
 import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.caravan.CaravanGround;
 import fr.medievalships.client.caravan.CaravanTerrainClient;
+import fr.medievalships.client.vehicle.VehicleCamera;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.caravan.CaravanArrows;
 import fr.medievalships.core.caravan.CaravanFord;
@@ -139,6 +140,28 @@ final class CaravanTerrainGameTest {
 			context.getInput().releaseKey(key);
 			context.waitTicks(gap);
 		}
+	}
+
+	/**
+	 * A capture from the side: the pilot camera turned round the caravan by the free look (the mouse's own entry point,
+	 * as {@code CaravanSolidGameTest} does), then turned back.
+	 */
+	private static void sideShot(ClientGameTestContext context, Consumer<String> shot, String name) {
+		final int steps = 10;
+		context.runOnClient((MinecraftClient c) -> {
+			for (int i = 0; i < steps; i++) {
+				VehicleCamera.look(c.player, 60, 0);
+			}
+			c.options.hudHidden = true;
+		});
+		context.waitTicks(6);
+		shot.accept(name);
+		context.runOnClient((MinecraftClient c) -> {
+			for (int i = 0; i < steps; i++) {
+				VehicleCamera.look(c.player, -60, 0);
+			}
+			c.options.hudHidden = false;
+		});
 	}
 
 	/** {1.46.0's part ns, its ticks, the motion's ns, the caravans' ticks, their whole tick ns} on the server. */
@@ -249,13 +272,21 @@ final class CaravanTerrainGameTest {
 			}
 			maxPull = Math.max(maxPull, k[PULL]);
 			maxBrake = Math.max(maxBrake, k[BRAKE]);
+			boolean captured = false;
 			if (!climbShot && k[PULL] > 0.5) {
-				climbShot = true;
+				climbShot = captured = true;
 				shot.accept("caravanes_24_montee");
+				sideShot(context, shot, "caravanes_24_montee_cote");
 			}
 			if (!brakeShot && k[BRAKE] > 0.5) {
-				brakeShot = true;
+				brakeShot = captured = true;
 				shot.accept("caravanes_20_descente_frein");
+				sideShot(context, shot, "caravanes_20_descente_frein_cote");
+			}
+			if (captured) {
+				// the ticks of a capture are not sampled: the next rise is measured from here
+				double[] q = team(server);
+				lastY = q == null ? lastY : q[TY];
 			}
 		}
 		double[] c1 = client(context);
@@ -321,6 +352,7 @@ final class CaravanTerrainGameTest {
 				if (++full == 8 && !fordShot) {
 					fordShot = true;
 					shot.accept("caravanes_21_gue");
+					sideShot(context, shot, "caravanes_21_gue_cote");
 				}
 			}
 			if (s[FORD] > 0) {

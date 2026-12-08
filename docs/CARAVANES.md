@@ -614,6 +614,26 @@ Son créé (synthèse maison, `tools/audio/vehicle_sounds.py`) : `vehicle.carava
 frottement des sabots de bois sur les bandages de fer, grincement de broutage qui va et vient, bois qui geint dessous).
 Les autres sons sont vanilla.
 
+### Mesures (1.46.0)
+
+Test en jeu `CaravanTerrainGameTest`, CI de la branche, quatre jobs (vanilla, sodium, lithium, décor), solo et serveur
+dédié. La royale au galop (`maxSpeed` 0,26), réglages par défaut. Les vitesses sont les mêmes dans les huit passes.
+
+| Cas | Pente lue | Vitesse (blocs/tick) |
+|---|---|---|
+| Plat, galop | 0 | 0,260 (inchangée) |
+| Butte de un sur trois, montée | jusqu'à 0,32 | 0,192 au plus bas (× 0,74), jamais arrêtée |
+| Même butte, descente | jusqu'à −0,30 | 0,199 à 0,219 (plafond du test 0,239) |
+| Gué, tout l'attelage dans l'eau | — | 0,156 (× 0,6) |
+
+- Côté client dans la même passe : cocher qui freine jusqu'à 0,59, grincement joué 84 ticks ; cheval qui tire jusqu'à
+  0,61, deux souffles ; au gué, environ 680 éclaboussures, 100 particules de sillage, 13 sons d'eau, 56 gouttes dans
+  les 3 s après.
+- **Coût serveur** des pentes et gués : **2,1 à 3,3 µs par tick de caravane** en route, contre 130 à 250 µs pour le
+  mouvement, soit 0,9 à 1,9 % du tick d'une caravane. Les flèches ne coûtent qu'au tick d'un projectile proche d'une
+  caravane.
+- Le mouvement lui-même n'est pas touché : sa vitesse et son coût sont ceux de 1.45.
+
 ### Ce qui n'est pas fait (1.46.0)
 
 - Les flèches ne se plantent pas dans le cheval (elles tombent à ses pieds) : il faudrait les faire suivre sa
@@ -1465,8 +1485,8 @@ deux fois.
     client, qui suivent la caisse quand elle roule ; une ramassée ; les deux autres tombent au renvoi ; une boule de neige
     brisée ; une flèche au cheval tombée à ses pieds.
   - Coût serveur des pentes et gués par tick de caravane, à côté de celui du mouvement.
-  - Captures : `caravanes_20_descente_frein`, `caravanes_21_gue`, `caravanes_22_fleches`, `caravanes_23_ornieres`,
-    `caravanes_24_montee`.
+  - Captures : `caravanes_20_descente_frein` (et `_cote`, la caméra tournée sur le côté), `caravanes_21_gue` (et
+    `_cote`), `caravanes_22_fleches`, `caravanes_23_ornieres`, `caravanes_24_montee` (et `_cote`).
 - Non testé automatiquement (1.46.0) : la disparition d'une flèche plantée après la minute vanilla (le test ne tient pas
   une minute) ; tridents, carreaux et œufs (même chemin que flèches et boules de neige) ; l'écoute réelle du grincement
   (seule sa lecture est vérifiée) ; l'allure du cheval qui tire et du cocher qui freine, jugée sur capture.

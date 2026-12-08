@@ -337,10 +337,13 @@ public final class CaravanTerrainClient {
 		}
 	}
 
-	/** {@code CaravanAnim}: a hoof landing at a world position: a big splash in a ford, a print on soft ground. */
-	public static void hoof(ClientWorld world, CaravanEntity e, Vec3d at, double speed) {
+	/**
+	 * {@code CaravanAnim}: a hoof landing at a world position (its bone's, above the ground), the horse standing on the
+	 * ground at {@code groundY}: a big splash in a ford, a print on soft ground.
+	 */
+	public static void hoof(ClientWorld world, CaravanEntity e, Vec3d at, double groundY, double speed) {
 		CaravanSettings cs = ConfigManager.server().caravanes;
-		int sy = waterSurface(world, at.x, at.y, at.z);
+		int sy = waterSurface(world, at.x, groundY, at.z);
 		Random r = world.getRandom();
 		if (sy != Integer.MIN_VALUE) {
 			if (cs.particles && cs.particleChance > 0) {
@@ -361,7 +364,7 @@ public final class CaravanTerrainClient {
 		if (!cs.wheelTracks) {
 			return;
 		}
-		double top = soft(world, at.x, at.y, at.z, COLOR_LIGHT);
+		double top = soft(world, at.x, groundY, at.z, COLOR_LIGHT);
 		if (Double.isNaN(top)) {
 			return;
 		}

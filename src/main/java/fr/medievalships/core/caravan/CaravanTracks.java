@@ -23,7 +23,7 @@ public final class CaravanTracks {
 	/** The two kinds of marks. */
 	public static final byte WHEEL = 0, HOOF = 1;
 	/** The half width of a wheel's rut and of a hoof print (blocks). */
-	public static final float WHEEL_HALF = 0.09f, HOOF_HALF = 0.11f;
+	public static final float WHEEL_HALF = 0.15f, HOOF_HALF = 0.11f;
 	/** The half length of a hoof print (blocks). */
 	public static final float HOOF_HALF_LENGTH = 0.13f;
 

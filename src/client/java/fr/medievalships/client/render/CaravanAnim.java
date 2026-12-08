@@ -223,7 +223,7 @@ public final class CaravanAnim {
 			if (s.gaitParticles && v > DUSTY && s.particleChance > 0) {
 				kickUp(world, at, 2, 0.06, s.particleChance);
 			}
-			fr.medievalships.client.caravan.CaravanTerrainClient.hoof(world, e, at, v); // 1.46.0: a splash in a ford, a print
+			fr.medievalships.client.caravan.CaravanTerrainClient.hoof(world, e, at, body.y() + hl[1], v); // 1.46.0: a splash in a ford, a print
 		}
 	}
 
