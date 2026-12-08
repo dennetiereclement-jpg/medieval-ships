@@ -126,6 +126,14 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** 1.44.0: the driver's tune or words under way ({@link CaravanChatter.Line#encode}, 0: none) and when they started. */
 	private static final TrackedData<Integer> CHATTER = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<Long> CHATTER_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	// ---- 1.46.0: life aboard and the weather (team C)
+	/** 1.46.0: the weather on the body ({@link fr.medievalships.core.caravan.CaravanWeather#pack}: snow on the roof, wet, mud). */
+	private static final TrackedData<Integer> WEATHER = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	/** 1.46.0: the lanterns lit ({@link fr.medievalships.core.caravan.CaravanLanterns#pack}) and when the outside ones changed (-1: old news). */
+	private static final TrackedData<Integer> LIGHTS = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Long> LIGHTS_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	/** 1.46.0: the horse's name the driver calls it by ({@link CaravanChatterEvents#horseName}, "" for none). */
+	private static final TrackedData<String> SPOKEN_NAME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -258,6 +266,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(COAT, "");
 		builder.add(CHATTER, 0);
 		builder.add(CHATTER_TIME, -1L);
+		// 1.46.0 (team C)
+		builder.add(WEATHER, 0);
+		builder.add(LIGHTS, fr.medievalships.core.caravan.CaravanLanterns.pack(true, true, fr.medievalships.core.caravan.CaravanLanterns.Cause.NONE));
+		builder.add(LIGHTS_TIME, -1L);
+		builder.add(SPOKEN_NAME, "");
 	}
 
 	@Override
@@ -578,6 +591,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		}
 		input = callTick(world, m, cs, driven, input); // 1.44.0: the owner's whistle, the team comes to him
 		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
+		life.tick(world, this, m, cs, driven, chatter); // 1.46.0: words in context, the weather on the body, the lanterns
 		m.tick(input, terrain);
 		if (!driven) {
 			gears.reset();
@@ -1479,6 +1493,103 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** The world tick they started (synced), -1: never. */
 	public long chatterStart() {
 		return dataTracker.get(CHATTER_TIME);
+	}
+
+	// ------------------------------------------------------------------ life aboard and the weather (1.46.0, team C)
+
+	/** Server: words in context, the weather on the body, the lanterns ({@link CaravanLife}). */
+	private final CaravanLife life = new CaravanLife();
+
+	/**
+	 * Server: an event the driver reacts to ({@link CaravanChatter.Situation}): queued, said at the next free moment (false:
+	 * its cooldown is not over, words in context are off, a more important one waits, or this is a client).
+	 */
+	public boolean situationEvent(CaravanChatter.Situation s) {
+		return !getEntityWorld().isClient() && chatter.event(s);
+	}
+
+	/** Server: words in context now (phrase {@code n} of the situation, -1: drawn), as {@link #forceChatter}. */
+	public CaravanChatter.Line forceSituation(CaravanChatter.Situation s, int n) {
+		CaravanSettings cs = ConfigManager.server().caravanes;
+		CaravanChatter.Line l = chatter.forceSituation(s, n, cs.chatterMinSeconds, cs.chatterMaxSeconds, getEntityWorld().random::nextDouble);
+		chatterQuiet = 0;
+		if (getEntityWorld() instanceof ServerWorld world) {
+			sayLine(world, l);
+		}
+		return l;
+	}
+
+	/** Server: the event waiting to be said (the gametest), null when none. */
+	@Nullable
+	public CaravanChatter.Situation pendingSituation() {
+		return chatter.pending();
+	}
+
+	/** The weather on the body (synced, {@link fr.medievalships.core.caravan.CaravanWeather#pack}). */
+	public int weatherPacked() {
+		return dataTracker.get(WEATHER);
+	}
+
+	/** The lanterns (synced, {@link fr.medievalships.core.caravan.CaravanLanterns#pack}) and the world tick the outside ones changed (-1: old news). */
+	public int lightsPacked() {
+		return dataTracker.get(LIGHTS);
+	}
+
+	public long lightsTime() {
+		return dataTracker.get(LIGHTS_TIME);
+	}
+
+	/** The horse's name the driver calls it by (synced, "" for none). */
+	public String spokenName() {
+		return dataTracker.get(SPOKEN_NAME);
+	}
+
+	/** Server: is somebody seated inside (seats 1 to 4)? */
+	boolean seatedInside() {
+		return CaravanLife.inside(occupied());
+	}
+
+	CaravanChatter chatterForLife() {
+		return chatter;
+	}
+
+	void lifeWeather(int packed) {
+		if (dataTracker.get(WEATHER) != packed) {
+			dataTracker.set(WEATHER, packed);
+		}
+	}
+
+	void lifeLights(int packed, long time) {
+		dataTracker.set(LIGHTS, packed);
+		if (time != Long.MIN_VALUE) {
+			dataTracker.set(LIGHTS_TIME, time);
+		}
+	}
+
+	void lifeName(String name) {
+		dataTracker.set(SPOKEN_NAME, name == null ? "" : name);
+	}
+
+	/** Server (gametest): the weather's levels (0..1), synced at once; {@code frozen}: no longer simulated until unfrozen. */
+	public void testWeather(double snow, double wet, double mud, boolean frozen) {
+		life.frozen = frozen;
+		life.set(this, snow, wet, mud);
+	}
+
+	/** Server (gametest): the snow, wet and mud levels now. */
+	public double[] testWeatherLevels() {
+		return new double[] {life.weather.snow, life.weather.wet, life.weather.mud};
+	}
+
+	/**
+	 * Server (gametest): the lanterns looked at again now ({@code fresh}: as if the caravan had just come, no lighting played);
+	 * {@code inside}: somebody counted as seated inside (null: the real seats).
+	 */
+	public void testLights(boolean fresh, @Nullable Boolean inside) {
+		life.testInside = inside;
+		if (getEntityWorld() instanceof ServerWorld world) {
+			life.relight(world, this, ConfigManager.server().caravanes, fresh);
+		}
 	}
 
 	// ------------------------------------------------------------------ PilotedVehicle

@@ -325,6 +325,13 @@ public final class BbModel {
 		/** 1.45.0: a rigid group's matrix in ship-local blocks, per nesting depth ({@link BbModel#rigidGroups}). */
 		private float[][] blocks = new float[16][];
 		private float[][] stack = new float[16][];
+		/**
+		 * 1.46.0: the shade of each bone ({@link BbModel#shade}, 0: none; a bone takes the nearest of its own and its
+		 * parents'), is any set, and the one the sink was last told of during a render.
+		 */
+		final int[] shade;
+		boolean shaded;
+		int shadeNow;
 
 		Pose(int bones) {
 			rot = new float[bones][3];
@@ -332,6 +339,7 @@ public final class BbModel {
 			scale = new float[bones][3];
 			hidden = new boolean[bones];
 			solo = new boolean[bones];
+			shade = new int[bones];
 			reset();
 		}
 
@@ -342,10 +350,13 @@ public final class BbModel {
 				scale[i][0] = scale[i][1] = scale[i][2] = 1;
 				hidden[i] = false;
 				solo[i] = false;
+				shade[i] = 0;
 			}
 			fxPass = false;
 			soloing = false;
 			soloInside = 0;
+			shaded = false;
+			shadeNow = 0;
 		}
 
 		/** Are the quads of the bone being walked through drawn (no solo bone, or inside one)? */
@@ -381,6 +392,56 @@ public final class BbModel {
 			}
 			return m;
 		}
+	}
+
+	/**
+	 * 1.46.0: shades a bone (and its children that have no shade of their own) in a pose: the quads and runs of the shaded
+	 * bones come after {@link QuadSink#shade} told the sink of their shade (0: none), which may light or tint them otherwise
+	 * (a caravan's lanterns out by day, its muddy wheels). The quads and their order do not change; a pose without any shade
+	 * tells the sink nothing (the ships, the caravans before 1.46.0). Unknown bones are ignored.
+	 */
+	public void shade(Pose pose, Bone bone, int shade) {
+		if (bone != null && bone.index < pose.shade.length) {
+			pose.shade[bone.index] = shade;
+			pose.shaded |= shade != 0;
+		}
+	}
+
+	/** {@link #shade(Pose, Bone, int)} by the bone's name. */
+	public void shade(Pose pose, String bone, int shade) {
+		shade(pose, bonesByName.get(bone), shade);
+	}
+
+	/** 1.46.0: the shade of a bone in a pose: its own, or its nearest parent's (0: none). */
+	public static int shadeOf(Pose pose, Bone bone) {
+		for (Bone a = bone; a != null; a = a.parent) {
+			int s = pose.shade[a.index];
+			if (s != 0) {
+				return s;
+			}
+		}
+		return 0;
+	}
+
+	/** 1.46.0: tells the sink of a bone's shade before its quads, when it is not the one it has. */
+	private static void shadeFor(Pose pose, Bone bone, QuadSink sink) {
+		if (!pose.shaded) {
+			return;
+		}
+		int s = shadeOf(pose, bone);
+		if (s != pose.shadeNow) {
+			pose.shadeNow = s;
+			sink.shade(s);
+		}
+	}
+
+	/** 1.46.0: back to no shade at the end of a render (the sink is told when it had one). */
+	private static void shadeEnd(Pose pose, QuadSink sink) {
+		if (pose.shaded && pose.shadeNow != 0) {
+			pose.shadeNow = 0;
+			sink.shade(0);
+		}
+		pose.shadeNow = 0;
 	}
 
 	/** Does the model have translucent effects ("fx_*" bones)? */
@@ -492,7 +553,9 @@ public final class BbModel {
 			m = compose(m, restMatrix(a));
 		}
 		float[] p = new float[12], uv = new float[8], n = new float[3];
+		pose.shadeNow = 0;
 		renderBone(b, m, pose, -1, sink, null, p, uv, n, true, 0);
+		shadeEnd(pose, sink);
 	}
 
 	/**
@@ -535,7 +598,9 @@ public final class BbModel {
 			b.restParent = m;
 		}
 		mesh();
+		pose.shadeNow = 0;
 		renderBone(b, b.restParent, pose, texture, sink, sink instanceof MeshSink ms ? ms : null, pose.partPos, pose.partUv, pose.partNormal, false, 0);
+		shadeEnd(pose, sink);
 	}
 
 	/**
@@ -728,6 +793,13 @@ public final class BbModel {
 		/** {@code twoSided}: a face whose cube has no opposite face (see {@link Quad#twoSided}): never to be back-face culled. */
 		default void quad(float[] p, float[] uv, float[] normal, boolean glow, boolean lit, boolean twoSided) {
 			quad(p, uv, normal, glow, lit);
+		}
+
+		/**
+		 * 1.46.0: the quads and runs that follow are of bones with this shade ({@link BbModel#shade}, 0: none), until the next
+		 * call; told only when a pose has shades, and between runs even while posed ({@link MeshSink#pose}). Ignored by default.
+		 */
+		default void shade(int shade) {
 		}
 	}
 
@@ -1225,9 +1297,11 @@ public final class BbModel {
 		}
 		MeshSink ms = sink instanceof MeshSink m ? m : null;
 		float[] p = pose.partPos, uv = pose.partUv, n = pose.partNormal;
+		pose.shadeNow = 0;
 		for (Bone root : roots) {
 			renderBone(root, IDENTITY, pose, texture, sink, ms, p, uv, n, false, 0);
 		}
+		shadeEnd(pose, sink);
 	}
 
 	/** Number of textures declared by the model (at least 1). */
@@ -1286,6 +1360,9 @@ public final class BbModel {
 			// a mirroring transform (a negative scale) turns the faces inside out: they are emitted the other way round,
 			// so that every quad stays counter-clockwise seen from its normal's side (see readCube)
 			boolean mirrored = det3(m) < 0;
+			if (!bone.quads.isEmpty()) {
+				shadeFor(pose, bone, sink); // 1.46.0
+			}
 			for (Quad q : bone.quads) {
 				if (texture >= 0 && q.texture != texture) {
 					continue;
@@ -1327,6 +1404,7 @@ public final class BbModel {
 	private void renderStatic(Bone bone, Pose pose, int texture, QuadSink sink, MeshSink ms, float[] p, float[] uv, float[] n, int depth) {
 		StaticMesh sm = mesh;
 		if (bone.fx == pose.fxPass && bone.cellFrom < bone.cellTo && texture < textureSlots && pose.emits()) {
+			shadeFor(pose, bone, sink); // 1.46.0
 			int perCell = sm.perCell;
 			int[] ranges = sm.ranges;
 			float[] data = sm.data;
@@ -1579,6 +1657,9 @@ public final class BbModel {
 				continue;
 			}
 			if (g.fx[i] == fxPass) {
+				if (pose.shaded && g.run0[i] < g.run1[i]) {
+					shadeFor(pose, bones.get(g.bone[i]), sink); // 1.46.0
+				}
 				for (int r = g.run0[i]; r < g.run1[i]; r++) {
 					if (texture >= 0 && g.runTexture[r] != texture) {
 						continue;

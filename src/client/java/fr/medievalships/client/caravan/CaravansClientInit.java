@@ -36,6 +36,7 @@ public final class CaravansClientInit implements ClientModInitializer {
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("caravan_models"), (SynchronousResourceReloader) manager -> {
 			CaravanModels.reload(manager);
 			CaravanAttachments.clear();
+			fr.medievalships.client.render.CaravanLifeView.clear(); // 1.46.0 (team C): the lanterns' shades and turns, the roofs' snow
 		});
 		CaravanEntity.clientTicker = c -> {
 			CaravanEffects.tick(c);
@@ -52,5 +53,6 @@ public final class CaravansClientInit implements ClientModInitializer {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MedievalShips.id("caravan_gears"), CaravanGearHud::render);
 		CaravanAmbianceClient.init(); // 1.44.0: the whistle's key, the rain on the canvas, the driver's tunes and words
 		fr.medievalships.client.render.CaravanRenderStats.install(); // 1.45.0: the cost of the caravans per frame (the in-game measure)
+		CaravanLifeClient.init(); // 1.46.0 (team C): the lanterns heard at dusk and dawn, the arms' gestures
 	}
 }

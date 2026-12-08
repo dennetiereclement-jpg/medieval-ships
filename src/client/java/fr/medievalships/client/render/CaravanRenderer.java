@@ -136,6 +136,17 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		 * {@code caravanes.lodDistance} (its small attachments not drawn).
 		 */
 		boolean lod, hideInterior, interiorLeftOut, interiorShown, far;
+		// ---- 1.46.0 (team C): the weather on the body, the lanterns lit at dusk (CaravanLifeView)
+		/** The body wet, muddy, the snow on its roof (0..1; 0 beyond the effects' distance or with its setting off). */
+		float wet, mud, snow;
+		/** The snow's sway with the body (ship-local blocks, 3x4), null: at rest. */
+		@Nullable
+		float[] snowPose;
+		/** How much each light glows (0 out .. 1 lit) in its turn, the lantern inside; the attachments' turns. */
+		float[] lanternGlow = new float[0];
+		float insideGlow = 1;
+		@Nullable
+		CaravanLifeView.Slots lightSlots;
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -222,6 +233,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		r.door = entity.doorOpenness(tickProgress); // 1.43.0: the rear door's leaves (porte*)
 		r.sway = s.swayScale; // 1.44.0: the body sways more at each gait (caravanes.swayScale)
 		state.rig = r;
+		CaravanLifeView.update(entity, state, tickProgress, s, model, attachments, effects); // 1.46.0: the weather, the lanterns
 		// 1.45.0: the level of detail beyond caravanes.lodDistance (kept in a band about it), the inside seen from outside
 		boolean legacy = CaravanPerf.legacy;
 		double dist = Math.sqrt(d2);
@@ -395,14 +407,21 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			m.rotateY((float) Math.toRadians(rot[1]));
 			m.rotateX((float) Math.toRadians(-rot[0]));
 			m.scale((float) at.scale());
-			if (at.lit()) {
+			// 1.46.0: out by day, lit one after the other at dusk (caravanes.lanternsAuto)
+			double on = at.lit() ? CaravanLifeView.glow(state, i) : 0;
+			if (at.lit() && on < 0.5) {
+				CaravanLifeView.lightsOut++;
+			}
+			if (at.lit() && on > 0.05) {
 				// the flame: inside the lantern's glass (standing or hanging), at the centre of an item
 				float fy = res.state() != null ? (at.hang() ? -0.62f : 0.32f) : at.block() && !at.hang() ? 0.5f : 0f;
 				Vector3f flame = m.transformPosition(new Vector3f(0, fy, 0));
-				a.flames.add(new double[] {flame.x, flame.y, flame.z});
-				a.flameKinds.add(at.light());
+				if (on >= 0.5) {
+					a.flames.add(new double[] {flame.x, flame.y, flame.z});
+					a.flameKinds.add(at.light());
+				}
 				if (halos) {
-					double k = Math.max(0, Math.min(1, flicker * (0.25 + 0.75 * night)));
+					double k = Math.max(0, Math.min(1, flicker * (0.25 + 0.75 * night) * on));
 					state.halos.add(new Halo(flame.x, flame.y, flame.z, (float) (0.95 * Math.max(0.5, at.scale())), tint(lightColor(at.light()), k)));
 				}
 			}
@@ -433,7 +452,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					m.translate(0, 0.5f, 0);
 				}
 			}
-			state.pieces.add(new Piece(m, res.state(), item, at.lit(), chain, chainState));
+			boolean lit = at.lit() && on >= 0.5;
+			state.pieces.add(new Piece(m, at.lit() ? CaravanLifeView.lit(res.state(), lit) : res.state(), item, lit, chain, chainState));
 		}
 	}
 
@@ -517,6 +537,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			}
 			CaravanRig.State rs = state.rig.copy(); // the commands run after every caravan's state is made
 			boolean animate = state.animate;
+			// 1.46.0: the lanterns as they glow, the wheels' mud, the body wet and muddy (the same on the level of detail)
+			fr.medievalships.client.model.CaravanShades shades = CaravanLifeView.shades(model);
+			float[] glowNow = state.lanternGlow.clone();
+			float insideGlow = state.insideGlow, wet = state.wet, mud = state.mud;
 			int textures = body.textures().size();
 			for (int tex = 0; tex < Math.max(1, Math.min(textures, model.textureCount())); tex++) {
 				int texture = textures > 1 ? tex : -1;
@@ -530,10 +554,15 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 						model.hide(pose, model.bones.get(b));
 					}
 					model.rigidGroups = rigid;
-					model.render(pose, texture, emitter.begin(entry, vertices, light, lit, glow, true, RenderCulling.active(), true));
+					CaravanLifeView.shade(shades, pose, glowNow, insideGlow, mud);
+					model.render(pose, texture, emitter.begin(entry, vertices, light, lit, glow, true, RenderCulling.active(), true).weather(wet, mud));
 					count(t0, q0);
 				});
 			}
+		}
+		// 1.46.0: the snow on the roof and the luggage
+		if (state.snow > CaravanLifeView.LEAST && state.spec != null) {
+			CaravanLifeView.submitSnow(queue, matrices, emitter, type, state.spec, state.snow, state.snowPose, light);
 		}
 		// the horse and its armour
 		CaravanModels.Horse horse = state.horse;

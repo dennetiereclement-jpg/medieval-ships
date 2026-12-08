@@ -33,7 +33,7 @@ public final class CaravanChatterView {
 		}
 		CaravanChatter.Line line = entity.chatterLine();
 		long start = entity.chatterStart();
-		if (line.kind() != CaravanChatter.TALK || start < 0) {
+		if (!line.words() || start < 0) { // 1.46.0: the words in context too
 			return;
 		}
 		double age = (entity.getEntityWorld().getTime() - start + tickProgress) / 20.0;
@@ -46,7 +46,9 @@ public final class CaravanChatterView {
 			return;
 		}
 		String key = line.phraseKey();
-		state.bubble = Text.translatable(key).asOrderedText();
+		// 1.46.0: a named horse called by its name (« Tout doux, %s… »)
+		Text words = line.situation() == CaravanChatter.Situation.NAME ? Text.translatable(key, horseName(entity)) : Text.translatable(key);
+		state.bubble = words.asOrderedText();
 		state.bubbleWidth = font.getWidth(state.bubble);
 		state.bubbleAlpha = (float) Math.max(0, Math.min(1, (SECONDS - age) / FADE));
 		state.bubbleScale = (float) (age < 0.12 ? 0.6 + 0.45 * age / 0.12 : age < 0.2 ? 1.05 - 0.05 * (age - 0.12) / 0.08 : 1.0);
@@ -61,6 +63,12 @@ public final class CaravanChatterView {
 		state.bubblePos[2] = seat.z();
 		CaravanRenderer.lastBubble = key;
 		wordsShown++;
+	}
+
+	/** 1.46.0: the horse's name the driver calls it by ("mon beau" when it has none). */
+	public static Text horseName(CaravanEntity entity) {
+		String n = entity.spokenName();
+		return n == null || n.isBlank() ? Text.translatable("medievalships.caravane.cocher.situation.nom.defaut") : Text.literal(n);
 	}
 
 	/** The horse answers its driver (an ear turned back, a snort, a soft neigh): the animation chosen, null for none. */

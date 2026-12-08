@@ -132,6 +132,7 @@ public final class CaravanAmbianceClient {
 			return;
 		}
 		whistlesHeard++;
+		CaravanLifeClient.whistled(payload.entityId()); // 1.46.0: his hand to his mouth
 		VehicleSoundSettings s = sounds();
 		if (!s.enabled || s.volume <= 0 || client.getSoundManager().get(WHISTLE) == null) {
 			return;

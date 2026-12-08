@@ -3,11 +3,13 @@ package fr.medievalships.client.render;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 
 import fr.medievalships.client.model.BbModel;
+import fr.medievalships.client.model.CaravanShades;
 
 /**
  * Writes a model's quads to a vertex consumer with the least work per vertex (1.29.0): the runs of the static mesh
@@ -46,6 +48,22 @@ final class MeshEmitter implements BbModel.MeshSink {
 	 * pulsing brightness of a necromantic decoration's {@code pulse_*} bone, its other faces staying white.
 	 */
 	private int glowTint = COLOR;
+	// ---- 1.46.0 (team C): the bones' shades (a caravan's lanterns out, its muddy wheels) and the weather on its body
+	/** The command's own lights, tints and shine, which a shade changes ({@link #shade}) and comes back to. */
+	private int baseLightLamps, baseLightGlow, baseGlowTint = COLOR;
+	private boolean baseShine;
+	/** The wheel's mud of the shade now (0..1: one tint for the whole bone), the body wet (0..1), its mud (0..1, by height). */
+	private float grime, wet, mud;
+	/** The weather tints the plain faces (the slow path: a colour per vertex). */
+	private boolean weathered;
+	/** The ship-local y of a position in the frame of the runs ({@link #pose}: a row of its matrix; at rest y itself), and of a normal. */
+	private float ay0, ay1 = 1, ay2, ay3, ayNormal = 1;
+	/** The glass of a lantern out: dimmed (ARGB, multiplied with its texture). */
+	static final int GLASS_OUT = 0xFFA09A94;
+	/** The mud's colour (multiplied with the texture), how muddy it gets at most; the wet body's darkening on the sides and on top. */
+	static final float MUD_R = 0.50f, MUD_G = 0.39f, MUD_B = 0.27f, MUD_MAX = 0.85f, WET_SIDE = 0.30f, WET_TOP = 0.12f;
+	/** The mud by height (ship-local blocks): full below the first, none above the second. */
+	static final float MUD_LOW = 0.35f, MUD_HIGH = 1.45f;
 
 	/**
 	 * @param lightWorld lightmap of the faces lit by the world, {@code lightLamps} of the {@code lit} faces (a vessel's
@@ -132,7 +150,86 @@ final class MeshEmitter implements BbModel.MeshSink {
 		this.shine = shine;
 		this.cull = cull;
 		this.backCull = backCull && cullBackFaces;
+		// 1.46.0: no shade, no weather until told
+		baseLightLamps = lightLamps;
+		baseLightGlow = lightGlow;
+		baseGlowTint = glowColor;
+		baseShine = shine;
+		grime = wet = mud = 0;
+		weathered = false;
+		ay0 = ay2 = ay3 = 0;
+		ay1 = ayNormal = 1;
 		return this;
+	}
+
+	/**
+	 * 1.46.0: the weather on the body drawn by this command (after {@link #begin}): wet (0..1: the plain faces darker, the
+	 * faces turned up less, a sky's sheen), muddy (0..1: brown towards the ground, {@value #MUD_LOW} to {@value #MUD_HIGH}
+	 * blocks). Nothing changes at 0: the plain path.
+	 */
+	MeshEmitter weather(float wet, float mud) {
+		this.wet = Math.max(0, Math.min(1, wet));
+		this.mud = Math.max(0, Math.min(1, mud));
+		weathered = this.wet > 0.01f || this.mud > 0.01f;
+		return this;
+	}
+
+	/**
+	 * 1.46.0: the shade of the bones that follow ({@link CaravanShades}): a lantern's glass and lamp-lit faces out (lit by
+	 * the world, the glass dimmed, without its shine; half way while its flame grows), the inside's lamp-lit faces out, a
+	 * wheel's mud.
+	 */
+	@Override
+	public void shade(int shade) {
+		int level = CaravanShades.lightLevel(shade);
+		float k = level / (float) CaravanShades.LEVELS;
+		lightLamps = CaravanShades.lampsOff(shade) ? mixLight(lightWorld, baseLightLamps, k) : baseLightLamps;
+		if (CaravanShades.glowOff(shade)) {
+			lightGlow = mixLight(lightWorld, baseLightGlow, k);
+			glowTint = mixColor(GLASS_OUT, baseGlowTint, k);
+			shine = baseShine && level >= 12;
+		} else {
+			lightGlow = baseLightGlow;
+			glowTint = baseGlowTint;
+			shine = baseShine;
+		}
+		grime = (float) CaravanShades.grimeOf(shade);
+	}
+
+	/** A lightmap between two (0: the first, 1: the second), block and sky each. */
+	static int mixLight(int a, int b, float k) {
+		int ba = LightmapTextureManager.getBlockLightCoordinates(a), bb = LightmapTextureManager.getBlockLightCoordinates(b);
+		int sa = LightmapTextureManager.getSkyLightCoordinates(a), sb = LightmapTextureManager.getSkyLightCoordinates(b);
+		return LightmapTextureManager.pack(Math.round(ba + (bb - ba) * k), Math.round(sa + (sb - sa) * k));
+	}
+
+	/** A colour between two (ARGB; 0: the first, 1: the second). */
+	static int mixColor(int a, int b, float k) {
+		int out = 0;
+		for (int sh = 0; sh <= 24; sh += 8) {
+			int ca = (a >>> sh) & 0xFF, cb = (b >>> sh) & 0xFF;
+			out |= Math.round(ca + (cb - ca) * k) << sh;
+		}
+		return out;
+	}
+
+	/** The weather's colour of a plain face's corner (ARGB): the command's tint, wet (by the face turned up or not), muddy (by its height). */
+	private int weatherTint(int base, float shipNormalY, float shipY) {
+		float r = 1, g = 1, b = 1;
+		if (wet > 0) {
+			float w = wet * (shipNormalY > 0.6f ? WET_TOP : WET_SIDE);
+			r -= w;
+			g -= w * 0.93f;
+			b -= w * 0.75f;
+		}
+		float m = grime > 0 ? grime * MUD_MAX : mud > 0 ? mud * MUD_MAX * Math.max(0, Math.min(1, (MUD_HIGH - shipY) / (MUD_HIGH - MUD_LOW))) : 0;
+		if (m > 0) {
+			r *= 1 - m * (1 - MUD_R);
+			g *= 1 - m * (1 - MUD_G);
+			b *= 1 - m * (1 - MUD_B);
+		}
+		int cr = Math.round(((base >> 16) & 0xFF) * r), cg = Math.round(((base >> 8) & 0xFF) * g), cb = Math.round((base & 0xFF) * b);
+		return (base & 0xFF000000) | cr << 16 | cg << 8 | cb;
 	}
 
 	@Override
@@ -159,6 +256,12 @@ final class MeshEmitter implements BbModel.MeshSink {
 	 */
 	@Override
 	public void pose(float[] a) {
+		ay0 = a[4];
+		ay1 = a[5];
+		ay2 = a[6];
+		ay3 = a[7];
+		float rl = (float) Math.sqrt(ay0 * ay0 + ay1 * ay1 + ay2 * ay2);
+		ayNormal = rl > 1e-8f ? 1f / rl : 1f;
 		float[] b = baseM;
 		float e00 = b[0] * a[0] + b[1] * a[4] + b[2] * a[8], e01 = b[0] * a[1] + b[1] * a[5] + b[2] * a[9];
 		float e02 = b[0] * a[2] + b[1] * a[6] + b[2] * a[10], e03 = b[0] * a[3] + b[1] * a[7] + b[2] * a[11] + b[3];
@@ -195,6 +298,8 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void unpose() {
+		ay0 = ay2 = ay3 = 0;
+		ay1 = ayNormal = 1;
 		float[] b = baseM, c = baseN;
 		m00 = b[0];
 		m10 = b[1];
@@ -221,6 +326,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void mesh(float[] d, int from, int to, int lightClass, boolean twoSided) {
+		if ((weathered || grime > 0) && lightClass == BbModel.LIGHT_WORLD) {
+			meshWeathered(d, from, to, twoSided); // 1.46.0: wet, muddy
+			return;
+		}
 		int light = lightClass == BbModel.LIGHT_GLOW ? lightGlow : lightClass == BbModel.LIGHT_LAMPS ? lightLamps : lightWorld;
 		boolean override = lightClass == BbModel.LIGHT_GLOW && shine;
 		boolean skipBack = backCull && !twoSided;
@@ -270,6 +379,48 @@ final class MeshEmitter implements BbModel.MeshSink {
 		RenderStats.quads += drawn;
 	}
 
+	/** 1.46.0: {@link #mesh} of plain faces with the weather's colour per corner ({@link #weatherTint}). */
+	private void meshWeathered(float[] d, int from, int to, boolean twoSided) {
+		int light = lightWorld;
+		boolean skipBack = backCull && !twoSided;
+		VertexConsumer vc = vertices;
+		int overlay = OverlayTexture.DEFAULT_UV;
+		int base = this.tint;
+		int o = from * BbModel.QUAD_FLOATS;
+		long drawn = 0;
+		for (int q = from; q < to; q++, o += BbModel.QUAD_FLOATS) {
+			float lx = d[o + 20], ly = d[o + 21], lz = d[o + 22];
+			float nx = n00 * lx + n10 * ly + n20 * lz;
+			float ny = n01 * lx + n11 * ly + n21 * lz;
+			float nz = n02 * lx + n12 * ly + n22 * lz;
+			float x = d[o], y = d[o + 1], z = d[o + 2];
+			float vx = m00 * x + m10 * y + m20 * z + m30;
+			float vy = m01 * x + m11 * y + m21 * z + m31;
+			float vz = m02 * x + m12 * y + m22 * z + m32;
+			if (skipBack && nx * vx + ny * vy + nz * vz > 0f) {
+				continue;
+			}
+			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+			if (len > 1e-8f) {
+				nx /= len;
+				ny /= len;
+				nz /= len;
+			}
+			float up = (ay0 * lx + ay1 * ly + ay2 * lz) * ayNormal;
+			drawn++;
+			for (int k = 0; k < 4; k++) {
+				int c = o + k * 5;
+				x = d[c];
+				y = d[c + 1];
+				z = d[c + 2];
+				int color = weatherTint(base, up, ay0 * x + ay1 * y + ay2 * z + ay3);
+				vc.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32, color, d[c + 3],
+						d[c + 4], overlay, light, nx, ny, nz);
+			}
+		}
+		RenderStats.quads += drawn;
+	}
+
 	@Override
 	public void quad(float[] p, float[] uv, float[] n, boolean glow) {
 		quad(p, uv, n, glow, false, true);
@@ -312,13 +463,14 @@ final class MeshEmitter implements BbModel.MeshSink {
 		VertexConsumer vc = vertices;
 		int overlay = OverlayTexture.DEFAULT_UV;
 		int tint = glow ? this.glowTint : this.tint;
-		vc.vertex(vx, vy, vz, tint, uv[0], uv[1], overlay, light, nx, ny, nz);
+		boolean weather = (weathered || grime > 0) && !glow && !lit; // 1.46.0: wet, muddy (these quads come ship-local)
+		vc.vertex(vx, vy, vz, weather ? weatherTint(tint, n[1], p[1]) : tint, uv[0], uv[1], overlay, light, nx, ny, nz);
 		for (int k = 1; k < 4; k++) {
 			x = p[k * 3];
 			y = p[k * 3 + 1];
 			z = p[k * 3 + 2];
-			vc.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32, tint, uv[k * 2],
-					uv[k * 2 + 1], overlay, light, nx, ny, nz);
+			vc.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32,
+					weather ? weatherTint(tint, n[1], y) : tint, uv[k * 2], uv[k * 2 + 1], overlay, light, nx, ny, nz);
 		}
 	}
 }

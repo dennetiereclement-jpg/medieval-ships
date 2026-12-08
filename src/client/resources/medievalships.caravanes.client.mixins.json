@@ -3,6 +3,7 @@
   "minVersion": "0.8",
   "package": "fr.medievalships.client.mixin.caravan",
   "compatibilityLevel": "JAVA_21",
-  "client": ["CaravanBipedRenderStateMixin", "CaravanDriverPoseMixin", "CaravanDriverArmsMixin", "CaravanTrunkKeyMixin"],
+  "client": ["CaravanBipedRenderStateMixin", "CaravanDriverPoseMixin", "CaravanDriverArmsMixin", "CaravanTrunkKeyMixin", "CaravanHandRenderStateMixin",
+    "CaravanHandPoseMixin", "CaravanHandArmsMixin"],
   "injectors": { "defaultRequire": 1 }
 }

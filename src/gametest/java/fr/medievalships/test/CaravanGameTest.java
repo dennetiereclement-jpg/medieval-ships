@@ -768,6 +768,8 @@ public final class CaravanGameTest {
 		CaravanSolidGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.44.0: the whistle, the coat, the rain, the driver's tunes and words (team Z2)
 		CaravanAmbianceGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.46.0: life aboard and the weather: words in context, lanterns at dusk, snow, wet, mud, the whistle's hand (team C)
+		CaravanLifeGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.45.0: what the caravans cost, drawn as 1.44.0 and as 1.45.0 (team P)
 		CaravanPerfGameTest.run(context, server, check, log, shot, X, Z);
 

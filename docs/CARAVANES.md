@@ -528,6 +528,144 @@ compare les deux colonnes d'un même job, pas les jobs entre eux.
   façon dont le mouvement teste le terrain (moins de poses essayées, cache de sol entre deux ticks), avec un risque sur
   le comportement. Ce n'est pas fait en 1.45.0.
 
+## Vie à bord et météo (1.46.0)
+
+### Paroles en situation
+
+Le cocher réagit à la route et au temps : **58 nouvelles phrases**, 54 pour 17 situations et 4 avec le nom du cheval. Il
+les dit dans la même bulle que les paliers. Le serveur choisit la phrase : tous les joueurs voient la même.
+
+| Situation (clé) | Quand | Phrases | Délai avant de la redire | Priorité |
+|---|---|---|---|---|
+| Orage (`orage`) | l'orage commence au-dessus de la caravane | 4 | 5 min | 6 |
+| Pluie (`pluie`) | la pluie commence (ciel ouvert, pays où il pleut) | 4 | 5 min | 5 |
+| Neige (`neige`) | la neige commence | 3 | 5 min | 5 |
+| Crépuscule (`crepuscule`) | le soir, il allume les lanternes (« La nuit tombe… allumons les lanternes. ») | 4 | aucun | 7 |
+| Aube (`aube`) | le matin, il les éteint | 3 | aucun | 6 |
+| Désert, forêt, pays de neige, marais, jungle, montagnes, bord de mer (`desert`, `foret`, `pays_neige`, `marais`, `jungle`, `montagnes`, `mer`) | l'attelage entre dans ce pays (biome) | 3 chacun | 4 min | 4 |
+| Village (`village`) | 2 villageois ou plus en vue (48 blocs) | 3 | 10 min | 4 |
+| Monstres (`monstres`) | un monstre à 14 blocs, lanternes allumées ; ou la peur du cheval (`CaravanChatterEvents.fright`) | 3 | 1 min | 8 |
+| Kilomètre (`kilometre`) | chaque kilomètre parcouru en conduisant | 3 | aucun | 3 |
+| Cœur (`coeur`) | un cœur de lien gagné (`CaravanChatterEvents.heartGained`) | 3 | aucun | 9 |
+| Repas (`repas`) | le cheval nourri (`CaravanChatterEvents.meal`) | 3 | 20 s | 9 |
+| Nom (`nom`) | le cheval a un nom : 35 % des phrases au cheval (1.44) l'appellent par son nom (« Tout doux, %s… ») | 4 | — | — |
+
+Clés de langue : `medievalships.caravane.cocher.situation.<clé>.<n>`, en français dans `fr_fr.json` et `en_us.json`.
+
+- **Règles** :
+  - un événement attend au plus 15 s un moment libre, puis il est oublié ;
+  - jamais deux paroles à la fois ; jamais pendant un air ou une phrase, un changement de palier, un coup d'éperons ou
+    juste après un sifflet (même règle qu'en 1.44) ;
+  - un événement plus important remplace un événement moins important qui attend ;
+  - au moins 20 s entre deux paroles en situation, 4 s pour les urgentes (monstres, cœur, repas) ;
+  - jamais deux fois de suite la même phrase d'une situation ;
+  - le cheval répond (oreilles, ébrouement, hennissement), presque toujours quand on parle de lui ;
+  - une parole en situation repousse l'air ou la phrase au hasard suivant (`chatterMinSeconds`–`chatterMaxSeconds`).
+- Le cocher doit être à bord, sauf pour le cœur et le repas : ces deux-là sont dits aussi quand le propriétaire est à
+  pied près du cheval.
+- **Pas de fausse alerte** :
+  - pluie, orage, neige : seulement quand ils **commencent**, pas quand on monte sous la pluie ;
+  - pays : annoncé en roulant, après 3 vérifications de suite dans le même pays (environ 6 s). Le pays où se trouve la
+    caravane à son apparition n'est pas annoncé ;
+  - village : quand il **apparaît**, pas quand on part d'un village ;
+  - monstres : à leur arrivée, et seulement la nuit (lanternes allumées).
+- **Coût serveur** : la météo toutes les 0,5 s, les lanternes et la pluie toutes les secondes, le pays et les monstres
+  toutes les 2 s, les villages et le nom toutes les 5 s.
+
+### Lanternes au crépuscule
+
+- **Le jour, les lanternes extérieures sont éteintes.** Leur verre n'est plus lumineux : il prend la lumière du monde et
+  une teinte de verre froid. Les lanternes vanilla accrochées (pièces rapportées `lit`) sont dessinées éteintes
+  (`lit=false` pour les bougies), sans halo ni étincelles.
+- **Lumière du ciel** à la caravane : la lumière du ciel au-dessus du toit moins l'obscurité ambiante (0–15). De
+  12 900 à 23 100 (heure du jour), elle compte 4 au plus.
+  - 10 ou moins : le cocher **allume** (crépuscule, orage, grotte, sous un toit) ;
+  - 12 ou plus : il **éteint** (aube) ;
+  - entre les deux, rien ne change : pas de clignotement à la limite.
+- **Allumage** : une lanterne après l'autre, de l'avant vers l'arrière puis de gauche à droite. La première s'allume
+  0,35 s après la décision, toutes en environ 1 s ; chaque flamme grandit en 0,2 s. On entend le briquet vanilla
+  `item.flintandsteel.use` à chaque lanterne ; à l'aube, `block.candle.extinguish`. Le cocher lève le bras vers elles
+  pendant ce temps. Les sons portent à 32 blocs. Une caravane qui arrive en vue déjà allumée ne rejoue rien.
+- **Lanterne intérieure** (os `lanterne_int`, `lanterne_6`, `lanterne_7` sous `interieur`) : allumée la nuit quand
+  quelqu'un est assis dans la caisse (places 1 à 4). Les lumières 1.45 restent telles quelles une fois allumées
+  (`lit*`, lumière 12–15).
+- **Synchronisé** : l'état (`LIGHTS`) et l'instant du changement (`LIGHTS_TIME`). Tous les clients voient la même
+  lanterne s'allumer au même moment.
+- `lanternsAuto` à `false` : toujours allumées, comme en 1.45.0.
+- **Rendu** : une lanterne éteinte est un ombrage par os (`BbModel.shade`, `CaravanShades`). Il s'applique au modèle
+  complet comme au `_lod` (mêmes noms d'os) et aux groupes rigides de 1.45 : mêmes faces dans le même ordre, seules leur
+  lumière et leur teinte changent. Les navires et les modèles sans ombrage ne changent pas.
+- **Contrat avec les modèles** : un os `lanterne…` hors de `interieur` est une lanterne extérieure. Son verre est la
+  face lumineuse (`glow`, lumière 12–15) qui s'éteint. Un os `lanterne…` sans verre (un anneau qui porte une lanterne
+  vanilla) prend son tour par la pièce rapportée accrochée. Les pièces `lit` qui ne sont sur aucun os de lanterne
+  passent après celles du modèle.
+
+### Météo sur la caravane
+
+La météo est calculée par le serveur, lentement, sans sauvegarde. Elle est envoyée aux clients en un seul nombre
+(`WEATHER`) ; chaque client la dessine.
+
+| Effet | Monte | Redescend |
+|---|---|---|
+| Neige sur le toit et les bagages | en 2 min sous la neige ou dans un pays froid | fond en 3 min ailleurs, au soleil ou sous la pluie (3 fois plus vite dans le Nether) ; sous un toit, elle ne fait que fondre |
+| Mouillé | en 12 s sous la pluie ou dans l'eau (gué) | sèche en 1 min |
+| Boue (roues, bas de caisse) | en roulant sur la boue, sur la terre mouillée (terre sous la pluie) ou dans un gué boueux : pleine après 48 blocs | lavée en 8 s dans l'eau claire, en 3 min sous la pluie ; tombe seule en 15 min |
+
+- **Neige** : une couche blanche (texture vanilla de la neige) sur le dessus des **boîtes du descripteur** à 1,5 bloc et
+  plus (toit, bagages), jamais sur le modèle.
+  - Les boîtes sont découpées en cellules de 0,25 bloc. Chaque cellule prend le dessus de la plus haute boîte, coupé à
+    ses bords : la neige ne dépasse jamais d'un bord.
+  - Épaisseur de 0,3 à 2 px, irrégulière : un peu de bruit par cellule, des cellules nues au début, plus mince sur les
+    bords.
+  - Elle suit la caisse (roulis, tangage).
+- **Mouillé** : la caisse fonce (jusqu'à 30 % sur les côtés). Le dessus fonce moins (12 %) et tire un peu sur le bleu,
+  comme un reflet du ciel.
+- **Boue** : teinte de terre (jusqu'à 85 %) sur les os `roue_*`, en entier, et sur le bas de la caisse, en dégradé de
+  hauteur (pleine sous 0,35 bloc, nulle au-dessus de 1,45 bloc).
+- **Distance** : neige, mouillé et boue sont dessinés jusqu'à `detailDistance` (40 blocs par défaut). C'est plus loin
+  que `lodDistance` : le `_lod` est teinté lui aussi. Les lanternes éteintes le sont à toute distance.
+- **Coût** : mêmes faces, couleurs seulement, rien d'alloué par face. Les faces ordinaires ne quittent la voie cuite que
+  quand la caravane est mouillée ou boueuse.
+
+### Gestes
+
+- Touche « Appeler ma caravane » (H) : le joueur porte la main droite à la bouche pendant 1,1 s, la tête un peu levée.
+  Vu en troisième personne, par lui et par les joueurs proches qui entendent le sifflet.
+- Le cocher porte discrètement la main à ses lèvres au début d'un air (1,3 s). Il lève le bras vers les lanternes quand il
+  les allume ou les éteint.
+- Les gestes se mêlent à la pose des rênes de 1.42 sans la remplacer (`CaravanHandArmsMixin`, après
+  `CaravanDriverArmsMixin`).
+
+### Brancher le cheval compagnon (`fr.medievalships.caravan.CaravanChatterEvents`)
+
+Les phrases du cœur, du repas, de la peur et du nom dépendent du lien avec le cheval. `CaravanChatterEvents` est la
+petite API que le lien appelle côté serveur. Tant que personne ne l'appelle, le cocher ne dit simplement pas ces
+phrases.
+
+| Point d'accroche | À appeler quand | Situation |
+|---|---|---|
+| `CaravanChatterEvents.heartGained(caravane, cœurs)` | un cœur de lien est gagné | `coeur` |
+| `CaravanChatterEvents.meal(caravane, idNourriture)` | un joueur nourrit le cheval | `repas` |
+| `CaravanChatterEvents.fright(caravane, explosion)` | le cheval a peur (monstres la nuit, explosion) | `monstres` |
+| `CaravanChatterEvents.horseName = caravane -> nom` | une fois, à l'initialisation : le nom du cheval (`""` : aucun) | `nom` |
+
+- Les trois méthodes rendent `true` quand la phrase est mise en attente. Elles rendent `false` si le délai de la situation
+  n'est pas écoulé, si les paroles en situation sont coupées ou si un événement plus important attend.
+- Le nom est lu toutes les 5 s et envoyé aux clients (`SPOKEN_NAME`) pour la bulle. Une fonction qui échoue compte comme
+  « aucun nom ».
+- Côté entité : `CaravanEntity.situationEvent(situation)`, `forceSituation(situation, n)`, `pendingSituation()`.
+
+### Réglages 1.46.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet |
+|---|---|---|---|
+| `situationTalk` | serveur | `true` | Paroles en situation (pluie, crépuscule, pays, village, kilomètre, cœur, repas…). |
+| `lanternsAuto` | serveur et client | `true` | Lanternes éteintes le jour, allumées au crépuscule ou dans le noir, lanterne intérieure la nuit si quelqu'un est assis dedans ; `false` : toujours allumées (1.45.0). |
+| `roofSnow` | client | `true` | Neige sur le toit et les bagages. |
+| `wetLook` | client | `true` | Caisse plus sombre et luisante sous la pluie. |
+| `mud` | client | `true` | Boue sur les roues et le bas de caisse. |
+| `handGestures` | client | `true` | Main à la bouche au sifflet, gestes du cocher (air, lanternes). |
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -1339,6 +1477,32 @@ deux fois.
     roulant parmi 20 moutons, boîtes de 1.44.0 puis en cache.
   - Captures : `caravanes_19_perf_pres_jour_avant/_apres`, `caravanes_19_perf_loin_jour_avant/_apres`,
     `caravanes_19_perf_porte_ouverte_avant/_apres`, `caravanes_19_perf_siege_avant/_apres`.
+- JUnit 1.46.0 :
+  - `CaravanChatterSituationTest` : 45 phrases et plus, dans les deux langues et en français ; choix de la situation
+    par biome ; délais, priorités, attente de 15 s ; jamais pendant un palier, un air ou un sifflet ; cœur et repas sans
+    cocher ; nom du cheval.
+  - `CaravanWeatherTest` : neige qui monte en 2 min et fond en 3 min, séchage en 1 min, boue après 48 blocs, lavée par
+    l'eau et la pluie, sol boueux par bloc.
+  - `CaravanLanternsTest` : seuils de lumière, pas de clignotement, nuit à l'horloge, allumage une par une en 1 s,
+    lanterne intérieure, `lanternsAuto` à `false`.
+  - `CaravanRoofSnowTest` : neige sur le dessus des boîtes hautes seulement, jamais au-delà d'un bord, 0 à 2 px,
+    irrégulière.
+  - `CaravanHandGestureTest` : main à la bouche 1,1 s, geste d'allumage, air.
+  - `CaravanShadesTest` : pour les dix modèles et leur `_lod`, mêmes faces avec ou sans groupes rigides ; verre des
+    lanternes éteint, boue des roues, lanterne intérieure.
+- En jeu 1.46.0 (`CaravanLifeGameTest`, dans le scénario `caravanes`, solo) :
+  - Lanternes éteintes à midi. À 13 000 : allumage (cause crépuscule, bras levé, phrase du crépuscule, sons du briquet).
+    Lanterne intérieure allumée seulement quand quelqu'un est assis dedans. Éteintes à l'aube. Toujours allumées avec
+    `lanternsAuto` à `false`.
+  - Pluie : phrase de pluie remarquée, bulle de la phrase forcée, texte en français, caisse mouillée.
+  - Neige simulée sur le toit (faces de neige envoyées), mouillée et boueuse, puis séchage.
+  - Repas (`CaravanChatterEvents.meal`) mis en attente ; nom du cheval synchronisé et dit dans la bulle.
+  - Main à la bouche au sifflet (troisième personne).
+  - Captures : `caravanes_19_lanternes_jour`, `caravanes_19_lanternes_nuit`, `caravanes_18_parole_pluie`,
+    `caravanes_20_neige_toit`, `caravanes_20_mouillee_boueuse`, `caravanes_21_geste_sifflet`.
+- Non testé automatiquement (1.46.0) : les vrais événements du lien (l'API du cheval compagnon n'est pas encore
+  branchée) ; les pays, villages, monstres et kilomètres en vrai trajet (couverts par JUnit) ; le geste en première
+  personne (pas fait) ; la boue venue d'un vrai sol boueux en jeu (simulée).
 - Non testé automatiquement (1.45.0) :
   - un vrai groupe `interieur` et un vrai `_lod` : aucun modèle du dépôt n'en a encore ; le code a été essayé avec une
     pièce `interior` de test et par JUnit ;
