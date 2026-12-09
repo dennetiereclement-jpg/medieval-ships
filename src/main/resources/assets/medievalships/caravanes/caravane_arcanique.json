@@ -922,7 +922,12 @@
  ],
  "sound_profile": "caravane_magique",
  "theme": "arcanique",
- "dyeable": ["toile_*", "tissu_*", "*rideau*", "!tringle*"],
+ "dyeable": [
+  "toile_*",
+  "tissu_*",
+  "*rideau*",
+  "!tringle*"
+ ],
  "doors": [
   {
    "bone": "porte",
