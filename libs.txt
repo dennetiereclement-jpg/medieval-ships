@@ -1,0 +1,6 @@
+total 7844
+drwxr-xr-x  2 runner runner    4096 Dec  9 16:50 .
+drwxr-xr-x 14 runner runner    4096 Dec  9 16:50 ..
+-rw-r--r--  1 runner runner 3342279 Dec  9 16:50 farmers-delight-refabricated.jar
+-rw-r--r--  1 runner runner 1956398 Dec  9 16:50 farmhouse-decorations.jar
+-rw-r--r--  1 runner runner 2721419 Dec  9 16:50 furnish-furniture.jar
