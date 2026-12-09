@@ -780,6 +780,8 @@ public final class CaravanGameTest {
 		CaravanArmorGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.48.1 (team E): the driver's complete airs: started on a trip, attached to him, stopped at a step, getting down, dismissed, urgent words
 		CaravanAirsGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.48.1 (team D): the roof's borders driven at the walk, the gallop and in a turn; the driver's gaze
+		CaravanToileGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.45.0: what the caravans cost, drawn as 1.44.0 and as 1.45.0 (team P)
 		CaravanPerfGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.46.0: slopes, fords, ruts, arrows (team B, the ground; a strip of its own beside the platform)

@@ -25,9 +25,12 @@ import fr.medievalships.core.caravan.CaravanSpec;
  * rough ground), by gait (1.42.0): soft at the walk, a bounce on each beat of the trot, a rocking pitch and roll at the
  * gallop, in step with the horse's stride; a damped jolt at each change of step (its top back speeding up, forward
  * braking, {@link CaravanGears#jolt}) while the shafts tighten;</li>
- * <li>{@code lanterne_*} swing as pendulums ({@link CaravanPendulum}, the client's), {@code banniere_*}, {@code tissu_*},
- * {@code rideau_*} wave (faster with speed), {@code bagage_*} jolt on the beats of the gait; {@code engrenage_x_* / _y_ /
- * _z_} turn about their axis, {@code piston_*} go up and down, {@code cristal_*} pulse;</li>
+ * <li>{@code lanterne_*} swing as pendulums ({@link CaravanPendulum}, the client's), {@code banniere_*} wave (faster with
+ * speed), {@code bagage_*} jolt on the beats of the gait; {@code engrenage_x_* / _y_ / _z_} turn about their axis,
+ * {@code piston_*} go up and down, {@code cristal_*} pulse;</li>
+ * <li>1.48.1: {@code tissu_*} and {@code rideau_*}, the cloth of the roof and the curtains, turn about their top edge,
+ * outwards only, by their side and the way they hang ({@link CaravanCloth}: read once on the model, posed by the caravan's
+ * swing, {@link State#cloth});</li>
  * <li>1.43.0: {@code porte} / {@code porte_*}, the door leaves the descriptor declares ({@code doors},
  * {@link CaravanSpec.Door}), turn by their opening angle times the door's opening ({@link State#door}, its swing:
  * {@link fr.medievalships.core.caravan.CaravanDoor}); a declared leaf the model lacks is skipped
@@ -75,6 +78,12 @@ public final class CaravanRig {
 		public double sway = 1.0;
 		/** 1.46.0: the body's tilt on a slope (degrees, positive: nose up on a climb), {@code CaravanSlope.tilt}. */
 		public double slope;
+		/**
+		 * 1.48.1 (team D): the roof cloth's swing this frame ({@link CaravanCloth.Swing}: flare, trail, turn, bumps, the wave's
+		 * phase and amplitude, the gait's beat); false: worked out from the speed, the acceleration and the turn alone.
+		 */
+		public boolean cloth;
+		public double clothFlare, clothTrail, clothTurn, clothBump, clothWave, clothWaveAmp, clothBeat;
 
 		/** A copy (the render commands run after every caravan's state is made). */
 		public State copy() {
@@ -99,6 +108,14 @@ public final class CaravanRig {
 			c.door = door;
 			c.sway = sway;
 			c.slope = slope; // 1.46.0
+			c.cloth = cloth; // 1.48.1 (team D)
+			c.clothFlare = clothFlare;
+			c.clothTrail = clothTrail;
+			c.clothTurn = clothTurn;
+			c.clothBump = clothBump;
+			c.clothWave = clothWave;
+			c.clothWaveAmp = clothWaveAmp;
+			c.clothBeat = clothBeat;
 			return c;
 		}
 	}
@@ -115,6 +132,9 @@ public final class CaravanRig {
 	private final List<BbModel.Bone> doorBones = new ArrayList<>();
 	private final List<CaravanSpec.Door> doorSpecs = new ArrayList<>();
 	private final List<String> missingDoors = new ArrayList<>();
+	/** 1.48.1 (team D): the pans of cloth ({@code tissu_*}, {@code rideau_*}): how each hangs, read once; a scratch for their angles. */
+	private final List<CaravanCloth.Pan> cloth;
+	private final double[] clothScratch = new double[3];
 
 	public CaravanRig(BbModel model, double frontRadius, double rearRadius) {
 		this(model, frontRadius, rearRadius, List.of());
@@ -175,6 +195,14 @@ public final class CaravanRig {
 				crystals.add(b);
 			}
 		}
+		List<BbModel.Bone> hanging = new ArrayList<>(fabrics);
+		hanging.addAll(curtains);
+		cloth = List.copyOf(CaravanCloth.pans(model, hanging)); // 1.48.1 (team D)
+	}
+
+	/** 1.48.1 (team D): the pans of cloth it turns, how each hangs (the tests, the pivots' report). */
+	public List<CaravanCloth.Pan> clothPans() {
+		return cloth;
 	}
 
 	/** The number of {@code lanterne_*} bones (one pendulum each). */
@@ -373,16 +401,19 @@ public final class CaravanRig {
 			double ph = seed + i++ * 2.1;
 			set(pose.rot, b, 0, (float) ((4 + 12 * v) * Math.sin(t * (2.2 + 3 * v) * flutter + ph)), (float) (2 * Math.sin(t * 1.3 * flutter + ph)));
 		}
-		i = 0;
-		for (BbModel.Bone b : fabrics) {
-			double ph = seed + i++ * 1.3;
-			set(pose.rot, b, (float) ((1.5 + 5 * v) * Math.sin(t * (2.6 + 3 * v) * flutter + ph)), 0, 0);
-		}
-		i = 0;
-		for (BbModel.Bone b : curtains) {
-			double ph = seed + i++ * 0.9;
-			set(pose.rot, b, (float) ((2 + 6 * v) * Math.sin(t * (1.9 + 2.5 * v) + ph) + clamp(-s.accel * 400, -8, 8)), 0,
-					(float) (1.5 * Math.sin(t * 1.1 + ph)));
+		// 1.48.1 (team D): the roof's cloth and the curtains, each about its top edge, outwards (CaravanCloth); without the
+		// caravan's swing, its values at this speed
+		if (!cloth.isEmpty()) {
+			if (s.cloth) {
+				CaravanCloth.pose(pose, cloth, s.clothFlare, s.clothTrail, s.clothTurn, s.clothBump, s.clothWave, s.clothWaveAmp, s.clothBeat, s.stride,
+						seed, clothScratch);
+			} else {
+				double vv = Math.min(1.2, Math.abs(s.speed) / 0.26);
+				double forward = s.speed >= 0 ? vv : -0.4 * vv;
+				double beatAmp = (1.2 * s.walk + 4.5 * s.trot + 6 * s.gallop) * Math.min(1, vv * 2.5);
+				CaravanCloth.pose(pose, cloth, CaravanCloth.flareFor(vv), CaravanCloth.trailFor(forward, s.accel), CaravanCloth.turnFor(s.speed, s.turn), 0,
+						t * 2 * Math.PI * (0.55 + 2.2 * Math.min(1, vv)) + seed, 0.9 + 7 * Math.min(1, vv), beatAmp, s.stride, seed, clothScratch);
+			}
 		}
 		i = 0;
 		for (BbModel.Bone b : luggage) {
