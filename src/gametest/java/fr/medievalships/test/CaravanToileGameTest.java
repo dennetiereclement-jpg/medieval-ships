@@ -240,8 +240,15 @@ final class CaravanToileGameTest {
 						+ f(gaze[1]) + ")");
 		check.accept(Math.abs(gaze[2] - 90) < 3, "caravanes 1.48.1: ... his aim (the clicks) unchanged, still turned (" + f(gaze[2]) + " deg)");
 		check.accept(Math.abs(gaze[3] - cam) < 2, "caravanes 1.48.1: ... the camera unchanged (" + f(cam) + " -> " + f(gaze[3]) + " deg)");
+		// the captures a little lower (his head under the roof's edge), then the camera's height back
+		context.runOnClient((MinecraftClient c) -> VehicleCamera.look(c.player, 0, -100));
+		context.waitTicks(3);
+		log.accept("caravanes 1.48.1: camera lowered for the driver's captures: orbit pitch " + f(context.computeOnClient((MinecraftClient c) -> VehicleCamera
+				.snapshot().orbitPitch())));
 		shot.accept("caravanes_1481_cocher_cote");
+		sideShot(context, shot, log, id, 135, "caravanes_1481_cocher_trois_quarts");
 		sideShot(context, shot, log, id, 180, "caravanes_1481_cocher_face");
+		context.runOnClient((MinecraftClient c) -> VehicleCamera.look(c.player, 0, 100));
 
 		// ---- clean up
 		context.runOnClient((MinecraftClient c) -> {

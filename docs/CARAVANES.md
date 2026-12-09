@@ -1375,6 +1375,38 @@ foulée, virages, amortis), jusqu'à la distance des détails ; au-delà ils pen
 | `armorChoice` | serveur et client | `true` | Le choix de l'armure est permis ; `false` : `/caravane armure <style>` est refusé et chaque cheval porte celle de sa caravane (les choix restent sauvegardés). |
 | `armorCloth` | client | `true` | Les pans de tissu flottent avec l'allure ; `false` : ils pendent. |
 
+### Bordures du toit et regard du cocher (1.48.1)
+
+**Bordures du toit** (os `tissu_*` et `rideau_*` des 10 caravanes, modèle complet et LOD). Avant, tous les pans
+tournaient autour du même axe avec une sinusoïde symétrique : ceux des côtés basculaient dans leur propre plan, dans un
+sens puis dans l'autre. Désormais (`client/model/CaravanCloth`, pur, lu une fois au chargement) :
+
+- **Lu sur la géométrie** : l'axe le plus mince du pan donne son orientation (côté, avant ou arrière), le côté se lit sur
+  le pivot par rapport au milieu de l'os parent, la charnière est le bord haut (le pivot s'il est plus haut). La place libre
+  vers l'extérieur (et vers l'intérieur pour l'avant et l'arrière) est mesurée contre les faces voisines de la caisse et du
+  toit : un pan ne rentre jamais dedans (au plus 34° dehors, 26° dedans ; les rideaux, plus lourds, 8°).
+- **Mouvement** : chaque pan pivote autour de son bord haut, vers l'extérieur seulement. Il s'évase avec la vitesse
+  (≈ 7° au pas, ≈ 25° au galop), traîne vers l'arrière (devant : rabattu vers l'arrière ; derrière : soulevé vers
+  l'arrière ; côtés : évasement, inclinaison et ondulation), s'ouvre plus du côté extérieur d'un virage, saute aux cahots
+  et aux à-coups (vitesses, éperons). Un ressort amorti par caravane (`CaravanCloth.Swing`, pas fixe 1/120 s) : pas de
+  saccade. À l'arrêt, il pend avec un léger balancement. Les deux côtés sont en miroir. Rien d'alloué par image.
+- **Pivots** : aucun pivot mal placé dans les modèles complets (tous à moins de 1 px du bord haut). Dans les LOD des
+  caravanes 6–10 (industrielle, ruines, corsaire, archimage), `tissu_2` a son pivot 9–10 px au-dessus de sa géométrie (le
+  LOD a retiré la bande haute ; le pivot est celui du modèle complet, gardé comme charnière). Le LOD du druide a
+  `tissu_liane_av1`, `_av3`, `_av5` vides (ignorés).
+
+**Regard du cocher.** En vue caravane, la tête du cocher suivait la caméra. Elle regarde maintenant droit devant, dans
+l'axe du cheval, avec au plus un léger regard (10°) dans les virages, la tête un peu baissée sur la route
+(`core/caravan/CaravanDriverGaze`). Seul l'état de rendu change : tous les joueurs le voient pareil ; la caméra (élévation,
+distance, souris) et ce que vise le joueur pour ses clics ne changent pas. Les gestes 1.44–1.47 (rênes, éperons, sifflet,
+frein) s'ajoutent toujours par-dessus.
+
+Tests : JUnit `CaravanClothTest` (orientation et charnière, extérieur seulement, miroir, virage, arrêt, amorti, rien
+d'alloué, les 10 caravanes complètes et LOD jamais dans la caisse) et `CaravanDriverGazeTest` ; test en jeu
+`CaravanToileGameTest` (scénario `caravanes`) : arrêt, pas, galop, virage à droite lus sur la pose ; captures
+`caravanes_1481_*` (côté gauche, côté droit, avant, virage, cocher de côté, de trois quarts et de face) ; tête du cocher lue sur l'état de
+rendu, caméra tournée de 90°.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -1534,7 +1566,7 @@ armure, le cheval nu.
 Par nom de groupe (pivots du modèle) : `roue_av_g`, `roue_av_d`, `roue_ar_g`, `roue_ar_d` (rotation selon la distance
 parcourue et le rayon du descripteur), `train_avant` (braquage = lacet cheval − lacet caisse), `caisse` (suspension,
 cahots selon le sol : gravier, pavés, bois, sable), `brancards` (suivent le cheval), `lanterne_*` (balancement),
-`banniere_*` (aucune sur les caravanes 1–5 depuis la 1.44.0), `tissu_*`, `rideau_*` (ondulation), `bagage_*` (tressautement), `engrenage_x_*`/`_y_`/`_z_` (rotation sur
+`banniere_*` (aucune sur les caravanes 1–5 depuis la 1.44.0), `tissu_*`, `rideau_*` (bordures : pivot sur le bord haut, vers l'extérieur, 1.48.1), `bagage_*` (tressautement), `engrenage_x_*`/`_y_`/`_z_` (rotation sur
 l'axe), `piston_*` (va-et-vient sur Y), `cristal_*` (pulsation), `cheminee`, `aube_*`. Éléments `glow*` en pleine
 lumière, `lit*` éclairés par les lanternes, avec leur scintillement (lumière de bloc 12 à 15).
 
