@@ -83,6 +83,7 @@
   ],
   "sound_profile": "caravane_dragon",
   "theme": "chasseur_dragons",
+  "dyeable": ["tissu_*", "*rideau*", "!tringle*", "!*crochet*"],
   "attachments": [
     {"bone": "bagage_0", "item": "farmersdelight:cooking_pot", "fallback": "minecraft:cauldron", "block": true, "pos": [-2.24, 63.056, 35.008], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
     {"bone": "bagage_2", "item": "minecraft:dragon_head", "fallback": "minecraft:skeleton_skull", "block": true, "pos": [-6.298, 60.654, 5.92], "rot": [0.0, 270.0, 8.753], "scale": 0.4},

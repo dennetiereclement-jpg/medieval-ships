@@ -76,6 +76,7 @@
   "particles": [],
   "sound_profile": "caravane_bois",
   "theme": "corsaire",
+  "dyeable": ["tissu_*", "*rideau*", "!tringle*", "!*crochet*"],
   "attachments": [
     {"bone": "bagage_2", "item": "farmersdelight:cooking_pot", "fallback": "minecraft:cauldron", "block": true, "pos": [-1.324, 63.094, 4.48], "rot": [0.0, 0.0, -1.211], "scale": 0.4},
     {"bone": "bagage_6", "item": "minecraft:barrel", "fallback": null, "block": true, "pos": [-0.0, 61.776, -24.192], "rot": [0.0, 0.0, 0.0], "scale": 0.36},

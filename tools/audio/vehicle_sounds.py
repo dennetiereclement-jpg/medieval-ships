@@ -1506,6 +1506,22 @@ def caravan_brake_loop(rng, sr, v):
     return filt(out, [HP(120), LP(7500)], sr, circular=True)
 
 
+@event("caravan.grelots", 4, "Les grelots du cheval tintent", "The horse's bells jingle", sr=44100, level=-6.0)
+def caravan_grelots(rng, sr, v):
+    """1.47.0 (team C), the bells of the horse's collar shaken by a step: two to four little round bells (crotal bells:
+    a pellet rattling in a split sphere), each a short bright ring (inharmonic metal modes near 3-6 kHz, quick decay) with
+    the pellet's tick, close together; discreet (it plays at every stride)."""
+    dur = rng.uniform(0.12, 0.25)
+    out = np.zeros(int((dur + 0.35) * sr))
+    pool = logu(rng, 3000, 5800, 4)
+    for tt in np.sort(dur * rng.beta(1.3, 2.2, int(rng.integers(2, 5)))):
+        f0 = pool[rng.integers(0, 4)]
+        ring = excite(rng, sr, metal_modes(rng, f0, 5, rng.uniform(0.05, 0.12), ratios=[1.0, 1.52, 2.31, 2.9, 3.7]),
+                      click=0.35, click_band=(5000, 14000))
+        place(out, norm(ring), int(tt * sr), gain=rng.uniform(0.4, 1.0))
+    return filt(out, [HP(1800), LP(12000)], sr)
+
+
 # The driver's tunes on the way (1.44.0, brief C): six short airs whistled through the lips, original melodies composed for
 # the mod in the old modes (dorian, mixolydian, aeolian, a major pentatonic, a waltz in the major), each 5-9 s. A note is
 # (semitones above the tune's root or None for a rest, length in beats, articulation): "t" tongued (the air stops a moment

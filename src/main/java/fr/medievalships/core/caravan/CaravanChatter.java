@@ -52,16 +52,16 @@ public final class CaravanChatter {
 			}
 		}
 
-		/** Synced as one number: kind x 1000 + answer x 100 + index (0: silence). */
+		/** Synced as one number: kind x 100000 + answer x 10000 + index (0: silence; 1.47.0: room for 10000 phrases). */
 		public int encode() {
-			return kind == NONE ? 0 : kind * 1000 + answer * 100 + index;
+			return kind == NONE ? 0 : kind * 100000 + answer * 10000 + index;
 		}
 
 		public static Line decode(int code) {
 			if (code <= 0) {
 				return SILENCE;
 			}
-			return new Line(code / 1000, code % 100, (code / 100) % 10);
+			return new Line(code / 100000, code % 10000, (code / 10000) % 10);
 		}
 
 		public boolean silent() {
@@ -293,6 +293,11 @@ public final class CaravanChatter {
 		ROUTE_BLOCKED("chemin_barre", 2, 0, 9, true), // 1.47 A
 		FOLLOW_START("suis_moi", 1, 0, 9, false), // 1.47 A
 		FOLLOW_END("suis_moi_fin", 2, 0, 9, false), // 1.47 A
+		TARP_DYED("bache", 3, 0, 9, false), // 1.47 C
+		PLUME("plumet", 2, 0, 9, false), // 1.47 C
+		GARLAND("guirlande", 2, 0, 9, false), // 1.47 C
+		BELLS("grelots", 2, 0, 9, false), // 1.47 C
+		ADVANCEMENT("progres", 3, 0, 9, false), // 1.47 C
 		/** Not an event: a named horse called by its name (the phrases take it as {@code %s}). */
 		NAME("nom", 4, 0, 1, true);
 

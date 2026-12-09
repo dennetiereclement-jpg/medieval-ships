@@ -1,0 +1,31 @@
+{
+  "parent": "medievalships:caravanes/bache_teinte",
+  "display": {
+    "icon": {
+      "count": 1,
+      "id": "medievalships:caravane_ruines"
+    },
+    "title": {
+      "translate": "advancements.medievalships.caravanes.parure_complete.title",
+      "fallback": "Paré pour la fête"
+    },
+    "description": {
+      "translate": "advancements.medievalships.caravanes.parure_complete.description",
+      "fallback": "Parer son cheval d'un plumet, d'une guirlande de trois fleurs et de grelots."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ]
+}

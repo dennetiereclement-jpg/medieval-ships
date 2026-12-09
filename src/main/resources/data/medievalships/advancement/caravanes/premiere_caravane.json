@@ -1,0 +1,31 @@
+{
+  "parent": "medievalships:caravanes/racine",
+  "display": {
+    "icon": {
+      "count": 1,
+      "id": "medievalships:caravane_guerrier"
+    },
+    "title": {
+      "translate": "advancements.medievalships.caravanes.premiere_caravane.title",
+      "fallback": "En route !"
+    },
+    "description": {
+      "translate": "advancements.medievalships.caravanes.premiere_caravane.description",
+      "fallback": "Invoquer sa première caravane."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ]
+}

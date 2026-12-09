@@ -150,6 +150,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		/** 1.46.0: the arrows planted in the body and the body bone's matrix they follow ({@link CaravanArrowsView}). */
 		final List<fr.medievalships.core.caravan.CaravanArrows.Spot> arrows = new ArrayList<>();
 		final Matrix4f arrowMatrix = new Matrix4f();
+		// ---- 1.47.0 (team C): the canvas's dye (CaravanDyeTextures), the horse's finery (CaravanFineryView, near by only)
+		int dye147 = fr.medievalships.core.caravan.CaravanDyes.NONE;
+		@Nullable
+		fr.medievalships.core.caravan.HorseFinery finery147;
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -264,6 +268,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		state.horse = horse;
 		state.coatTexture = horse == null ? null : CaravanModels.coat(type, horse, entity.coatChoice()); // 1.44.0
 		state.marksTexture = horse == null ? null : CaravanModels.marks(type, horse, entity.coatChoice());
+		state.dye147 = entity.tarpDye(); // 1.47.0 (team C): the dyed canvas, the finery within the details' distance
+		state.finery147 = state.details ? entity.finery() : null;
 		state.layers.clear();
 		state.layers.addAll(a.layers);
 
@@ -551,7 +557,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			int textures = body.textures().size();
 			for (int tex = 0; tex < Math.max(1, Math.min(textures, model.textureCount())); tex++) {
 				int texture = textures > 1 ? tex : -1;
-				queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(body.textures().get(tex)), (entry, vertices) -> {
+				Identifier bodyTexture = CaravanDyeTextures.texture(type, tex, body.textures().get(tex), state.dye147); // 1.47.0 (team C)
+				queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(bodyTexture), (entry, vertices) -> {
 					long t0 = System.nanoTime(), q0 = RenderStats.quads;
 					BbModel.Pose pose = model.scratchPose();
 					if (animate) {
@@ -624,6 +631,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					});
 				}
 			}
+			CaravanFineryView.submit(queue, matrices, emitter, horse, layers, state.finery147, hlight, glow); // 1.47.0 (team C): plume, garland, bells
 			matrices.pop();
 		}
 		// the reins

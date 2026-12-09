@@ -80,6 +80,7 @@
   ],
   "sound_profile": "caravane_ruines",
   "theme": "ruines",
+  "dyeable": ["tissu_*", "*rideau*", "!tringle*", "!*crochet*"],
   "attachments": [
     {"bone": "bagage_0", "item": "furnish:amphora", "fallback": "minecraft:decorated_pot", "block": true, "pos": [-2.88, 63.376, 26.88], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
     {"bone": "lanterne_0", "item": "minecraft:soul_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 44.8, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "ame", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},

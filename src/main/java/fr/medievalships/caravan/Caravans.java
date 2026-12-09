@@ -82,6 +82,9 @@ public final class Caravans implements ModInitializer {
 		CaravanWhistle.register(); // 1.44.0: the key "Appeler ma caravane"
 		CaravanBond.register(); // 1.46.0: the key "Flatter le cheval" (team A, the companion horse)
 		CaravanRoute.register(); // 1.47 A: the horse knows the way, "suis-moi"
+		CaravanFinery.register(); // 1.47.0 (team C): dye, finery, travel journal and advancements
+		// 1.47.0 (integration): a place reached goes into the travel journal and its advancement (team A -> team C)
+		CaravanRoute.ARRIVED.register((owner, caravan, travelled) -> CaravanJournalEvents.arrived(owner, travelled));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CaravanManager.onDisconnect(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CaravanManager.dismissAll("arret"));
 		// 1.44.0: solid caravans (their worlds forgotten on unload, the players standing on a roof are not flying)

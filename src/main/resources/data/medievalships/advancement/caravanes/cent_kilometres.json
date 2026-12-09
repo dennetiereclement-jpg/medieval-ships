@@ -1,0 +1,31 @@
+{
+  "parent": "medievalships:caravanes/dix_kilometres",
+  "display": {
+    "icon": {
+      "count": 1,
+      "id": "medievalships:caravane_archimage"
+    },
+    "title": {
+      "translate": "advancements.medievalships.caravanes.cent_kilometres.title",
+      "fallback": "Roulier au long cours"
+    },
+    "description": {
+      "translate": "advancements.medievalships.caravanes.cent_kilometres.description",
+      "fallback": "Parcourir 100 km en caravane."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ]
+}

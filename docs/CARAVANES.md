@@ -1112,6 +1112,145 @@ Sons : vanilla seulement (`block.amethyst_block.chime`, hennissement du cheval, 
 - Le compas de récupération n'est pas testé en jeu (même code que la magnétite).
 - Pas de destination entre dimensions.
 
+## Parure, teinture et carnet de route (1.47.0)
+
+Trois façons de faire sienne sa caravane : teindre ses tissus, parer son cheval, tenir le carnet de ses voyages, avec un
+onglet de progrès « Caravanes ». Tout est enregistré par propriétaire dans `data/medievalships_caravanes.dat` et
+synchronisé aux clients ; rien n'est pris aux mods de l'utilisateur (textures vanilla lues à l'exécution, son
+synthétisé par `tools/audio/`).
+
+### Teinture de la bâche
+
+- **Une teinture en main, clic droit sur la caisse** (le propriétaire, debout, à pied) : la bâche, les rideaux et les
+  tentures prennent la couleur (les 16 teintures vanilla). La teinture est consommée (pas en créatif), poussière colorée,
+  étincelles et son vanilla (`item.dye.use`). La même couleur une seconde fois est refusée (rien n'est consommé).
+- **Un seau d'eau** sur une caisse teinte la lave (le seau reste plein) ; sur une caisse non teinte, le seau fait ce
+  qu'il faisait (rien n'est pris).
+- Enregistrée **par propriétaire et par type de caravane** : la royale peut être rouge et la druide verte ; la couleur
+  revient à chaque invocation (et sur les dix de `/caravane test`).
+- Ce qui se teint est déclaré par le descripteur (`"dyeable"`, voir « Descripteur ») ; les dix caravanes le déclarent
+  (toiles, tissus, rideaux ; jamais les tringles ni les crochets).
+- **Rendu** : la texture de la caisse est recolorée, pour ce type et cette teinture, sur les texels des faces teignables
+  du modèle complet et du modèle de loin (`CaravanDyeTextures`) : luminosité de chaque texel rapportée à la moyenne de la
+  toile, fois la couleur de la teinture (la trame, les plis, les coutures et les motifs restent, plus clairs ou plus
+  sombres ; l'alpha est gardé). Faite une fois, sur un fil à part, la première fois qu'elle est dessinée (la texture non
+  teinte en attendant), puis gardée (au plus `dyedTextures`, la moins récemment dessinée libérée d'abord ; toutes
+  libérées au rechargement des ressources). Comme c'est la texture qui est teinte, le maillage statique, les groupes
+  rigides de 1.45, le modèle de loin et la teinte de la pluie et de la boue (1.46) sont dessinés exactement comme avant.
+- Un texel partagé par une toile et une autre face (un ballot taillé dans la même toile) est teint avec la toile.
+
+### Parure du cheval
+
+Clic droit **sur le cheval** (le propriétaire, debout, à pied), avec :
+
+| En main | Effet |
+|---|---|
+| Plume | Un plumet sur la tête, entre les oreilles (blanc). Un seul. |
+| Teinture | Le plumet prend sa couleur (refusé sans plumet, ou déjà de cette couleur). |
+| Petite fleur (tag `minecraft:small_flowers`) | Une fleur de plus à la guirlande de l'encolure, de chaque côté ; trois au plus. |
+| Cloche | Des grelots au collier, devant les épaules ; ils tintent à chaque foulée. Un seul jeu. |
+| Cisailles | Retirent la **dernière** pièce posée et la rendent (plume, fleur, cloche). Sans parure : la montée comme avant. |
+
+- L'objet est consommé (pas en créatif). Plumet, guirlande de trois fleurs et grelots : « paré de la tête au collier ».
+- Enregistrée **par propriétaire**, partagée par toutes ses caravanes (le même cheval).
+- Les clics du cheval compagnon (pomme, carotte, sucre, blé, foin, étiquette), la montée et le coffre (accroupi) ne sont
+  pas pris : la parure ne répond qu'aux objets ci-dessus, debout ; un autre joueur reçoit un refus (le seau d'eau d'un
+  autre joueur garde son effet vanilla).
+- **Rendu** (`CaravanFineryView`) : `models/entity/caravane_parure.bbmodel` (le nôtre, généré par
+  `tools/caravanes_chevaux/parure.py`) est posé sur le cheval par le mécanisme des armures (groupes `Skull`, `MainNeck1`,
+  `FrontLeft`, `FrontRight` : le cheval de secours comme le cheval externe, rien n'est copié du cheval externe) ; des plans
+  fins vus des deux côtés, chacun avec une **texture vanilla lue à l'exécution** : `item/feather` teintée pour le plumet,
+  la texture de bloc de chaque fleur (celle du coquelicot si une fleur de mod n'en a pas), `item/bell` pour les grelots.
+  Dessinée dans `detailDistance` seulement ; une commande par pièce portée, rien sans parure.
+- **Grelots** (`CaravanFineryClient`) : le son `vehicle.caravan.grelots` (quatre variantes synthétisées, discrètes) joue
+  quand les sabots se posent, au plus une fois toutes les 230 ms, plus fort au trot et au galop, à `bellVolume` × le
+  volume des sons de véhicule ; seulement dans `effectsDistance` (les contacts des sabots n'y sont calculés que là).
+- Le cocher réagit : bâche teinte, plumet, première fleur, grelots (paroles en situation, voir 1.46.0).
+
+### Carnet de route
+
+Tenu pour chaque propriétaire (`CaravanJournal`, serveur) :
+
+- **Distance parcourue** : chaque caravane ajoute son déplacement de chaque tick (un saut de plus de 1,5 bloc est un
+  téléport, non compté) ; écrit dans le carnet toutes les 20 ticks.
+- **Temps de conduite** : les ticks où quelqu'un tient la banquette.
+- **Biomes traversés** (chacun une fois, dans l'ordre ; lu toutes les 20 ticks seulement si la caravane a bougé ; 256 au
+  plus) ; **gués franchis** (la moitié des roues et sabots dans l'eau en roulant).
+- **Lieux atteints** et **bêtes transportées** : donnés par les autres équipes par `CaravanJournalEvents` (ci-dessous).
+- **Record de cœurs** du cheval compagnon, le **nom** donné (événements de `CaravanBond`).
+- `/caravane carnet` : le résumé en français (distance, temps, biomes, gués, lieux, bêtes, record, progrès), puis les
+  derniers biomes traversés dans la langue du joueur.
+
+```text
+Carnet de route de Steve
+  Distance parcourue : 12 km
+  Temps de conduite : 1 h 05 min
+  Biomes traversés : 9
+  Gués franchis : 3
+  Lieux atteints : 2 (1,8 km de route guidée)
+  Bêtes transportées : 3 (2 attachées, 1 à bord)
+  Record de cœurs : 4 ♥
+  Progrès : 7 / 13
+  … Plaines, Forêt, Rivière, Savane
+```
+
+#### Crochets pour l'intégration (`fr.medievalships.caravan.CaravanJournalEvents`, serveur)
+
+```java
+CaravanJournalEvents.arrived(ServerPlayerEntity owner, double distance);           // un lieu atteint (distance en blocs, 0 si inconnue)
+CaravanJournalEvents.arrived(MinecraftServer server, UUID owner, double distance);
+CaravanJournalEvents.animalTied(ServerPlayerEntity owner, EntityType<?> type);     // une bête attachée à la caravane
+CaravanJournalEvents.animalTied(MinecraftServer server, UUID owner, String type);  // type : "minecraft:cow" ("" si inconnu)
+CaravanJournalEvents.mobBoarded(ServerPlayerEntity owner, EntityType<?> type);     // une bête ou un villageois à bord
+CaravanJournalEvents.mobBoarded(MinecraftServer server, UUID owner, String type);
+```
+
+Chaque appel écrit dans le carnet du propriétaire (enregistré) et accorde les progrès qu'il gagne ; propriétaire nul,
+serveur absent ou `journal` désactivé : rien. Les progrès gagnés pendant que le propriétaire est absent lui sont accordés
+à sa connexion.
+
+### Onglet de progrès « Caravanes »
+
+Treize progrès sous la racine (`data/medievalships/advancement/caravanes/`), titres et descriptions en français dans
+les deux langues, icônes = les objets caravane, fond de planches de sapin. Critère unique `minecraft:impossible`
+(« code ») : accordés par le code depuis le carnet (`CaravanMilestones`, `CaravanFinery.grantEarned`).
+
+| Progrès | Titre | Condition |
+|---|---|---|
+| `racine` | Caravanes | Une caravane invoquée (racine de l'onglet). |
+| `premiere_caravane` | En route ! | Une caravane invoquée. |
+| `un_kilometre` | Premier relais | 1 km parcouru. |
+| `dix_kilometres` | Grand chemin | 10 km. |
+| `cent_kilometres` | Roulier au long cours | 100 km (défi). |
+| `premier_gue` | Les pieds dans l'eau | Un gué franchi. |
+| `dix_biomes` | Pays traversés | 10 biomes traversés. |
+| `cheval_nomme` | Un nom pour la route | Le cheval nommé. |
+| `cinq_coeurs` | Inséparables | Cinq cœurs de lien. |
+| `bache_teinte` | Couleurs de voyage | La bâche teinte. |
+| `parure_complete` | Paré pour la fête | Plumet, guirlande de trois fleurs et grelots. |
+| `arrivee` | Arrivée à bon port | Un lieu atteint en conduite guidée (`CaravanJournalEvents.arrived`). |
+| `bete_attachee` | Convoi | Une bête attachée (`animalTied`). |
+| `passager` | Passager à bord | Une bête ou un villageois à bord (`mobBoarded`). |
+
+Un progrès accordé fait dire au cocher une phrase de la situation « progrès ».
+
+### Réglages 1.47.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `dyeing` | serveur et client | `true` | Teinture de la bâche (clic et rendu). |
+| `finery` | serveur et client | `true` | Parure du cheval (clic et rendu). |
+| `bells` | client | `true` | Les grelots tintent à chaque foulée. |
+| `bellVolume` | client | `0.35` | Volume des grelots (0–1), multiplié par celui des sons de véhicule. |
+| `dyedTextures` | client | `12` | Textures teintes gardées au plus (2–64). |
+| `journal` | serveur | `true` | Carnet de route (distance, biomes, gués, crochets) et `/caravane carnet`. |
+| `caravanAdvancements` | serveur | `true` | Progrès de l'onglet « Caravanes » accordés. |
+
+### Ce qui n'est pas fait (1.47.0)
+
+- Le geste du sifflet en première personne et les lanternes de couleur (facultatifs) : non faits.
+- Le cheval porte une seule parure, celle de son propriétaire, quelle que soit la caravane.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -1128,6 +1267,7 @@ Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans
 | `/caravane autoriser <joueur> [propriétaire]` | Ajoute un joueur à la liste du propriétaire (vous par défaut). |
 | `/caravane retirer <joueur> [propriétaire]` | L'en retire. |
 | `/caravane destination [<x> <z> \| maison \| effacer]` | La destination de votre caravane (tout joueur ; voir « Le cheval connaît le chemin (1.47.0) »). |
+| `/caravane carnet` | Votre carnet de route (1.47.0) : distance, temps de conduite, biomes, gués, lieux, bêtes, record de cœurs, progrès. |
 
 `autoriser`/`retirer` sont réservés aux administrateurs, sauf si `playersMayAuthorize` est vrai (chacun gère alors sa
 propre liste ; l'argument `[propriétaire]` reste admin). Les listes sont sauvegardées avec le monde
@@ -1414,6 +1554,16 @@ absente ou fausse prend la valeur du gabarit et le problème est écrit une fois
 
 Entrée invalide : ignorée, avec un avertissement (`doors: …`) ; `doors` absent : pas de porte animée, sans avertissement.
 `camera_focus` : depuis 1.43.0, seul son x est lu (voir « Caméra de pilotage »).
+
+`dyeable` (1.47.0, facultatif) : ce que la teinture colore, une liste de motifs de noms d'éléments ou de groupes du
+`.bbmodel` (`*` : n'importe quels caractères, casse ignorée ; `!motif` exclut, même dans un groupe déclaré) ; un groupe
+qui correspond rend teignables tous ses éléments. Lue sur le modèle complet et sur le modèle de loin. Absente : la
+caravane ne se teint pas (la teinture est refusée). Les générateurs (`tools/caravanes/caravane_decor.py`,
+`tools/caravanes_b/caravane_base_b.py`) l'écrivent.
+
+```json
+"dyeable": ["toile_*", "tissu_*", "*rideau*", "!tringle*"]
+```
 
 ### Pièces rapportées (`attachments`, 1.42.0)
 
@@ -2020,6 +2170,22 @@ deux fois.
   - Coût serveur des pentes et gués par tick de caravane, à côté de celui du mouvement.
   - Captures : `caravanes_20_descente_frein` (et `_cote`, la caméra tournée sur le côté), `caravanes_21_gue` (et
     `_cote`), `caravanes_22_fleches`, `caravanes_23_ornieres`, `caravanes_24_montee` (et `_cote`).
+- JUnit 1.47.0 : `CaravanDyesTest` (les 16 teintures, le mélange qui garde la trame, l'alpha, jamais au-delà du blanc),
+  `HorseFineryTest` (un plumet, trois fleurs, des grelots ; ordre de retrait des cisailles ; forme enregistrée relue),
+  `CaravanJournalTest` (distance pas à pas sans les téléports, biomes une fois chacun, gués, arrivées, bêtes, record,
+  lignes en français, relu du JSON), `CaravanMilestonesTest` (conditions des progrès ; fichiers livrés : parent,
+  critère, icône, titres français dans les deux langues), `CaravanDyeMaskTest` (motifs, groupes, règle du centre du
+  texel ; chacune des dix caravanes trouve ses tissus sur son modèle et son modèle de loin ; la parure posée sur les os
+  du cheval de secours, le plumet au-dessus de la tête).
+- En jeu 1.47.0 (`CaravanFineryGameTest`, dans le scénario `caravanes`), par de vrais clics droits en survie : teinture
+  rouge sur la caisse (rouge côté serveur et lu par le client, texture teinte faite et dessinée, teinture consommée),
+  la même refusée, seau d'eau (lavée, seau gardé) ; plume, teinture bleue, trois fleurs (la quatrième refusée), cloche
+  sur le cheval (parure lue par le client, pièces dessinées) ; grelots qui tintent en roulant, distance et biome du
+  carnet ; cisailles (grelots rendus) ; nom, crochets `CaravanJournalEvents`, progrès accordés ; `/caravane carnet` ;
+  les dix caravanes chacune de sa couleur. Captures : `caravanes_147_parure`, `caravanes_147_teintes`.
+- Non testé automatiquement (1.47.0) : l'écoute réelle des grelots (seule leur lecture est vérifiée), la parure sur le
+  cheval externe (mod sous licence fermée, absent de la CI ; même mécanisme que les armures), le rendu jugé à l'œil sur
+  capture.
 - Non testé automatiquement (1.46.0) : la disparition d'une flèche plantée après la minute vanilla (le test ne tient pas
   une minute) ; tridents, carreaux et œufs (même chemin que flèches et boules de neige) ; l'écoute réelle du grincement
   (seule sa lecture est vérifiée) ; l'allure du cheval qui tire et du cocher qui freine, jugée sur capture.

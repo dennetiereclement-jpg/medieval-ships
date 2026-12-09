@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "count": 1,
+      "id": "medievalships:caravane_royale"
+    },
+    "title": {
+      "translate": "advancements.medievalships.caravanes.racine.title",
+      "fallback": "Caravanes"
+    },
+    "description": {
+      "translate": "advancements.medievalships.caravanes.racine.description",
+      "fallback": "Prendre la route avec sa caravane et son cheval."
+    },
+    "background": "minecraft:block/spruce_planks",
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ]
+}

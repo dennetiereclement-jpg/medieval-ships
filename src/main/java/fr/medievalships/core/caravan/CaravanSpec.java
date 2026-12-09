@@ -28,6 +28,10 @@ import com.google.gson.JsonObject;
  * model turned by {@code angle} degrees (the value typed in Blockbench's rotation field for that axis to show it open) times
  * the door's opening (0..1); no {@code doors}: no animated door, no warning.
  *
+ * <p>{@code dyeable} (1.47.0, team C): the names of the groups and elements of the model that are cloth (canvas, curtains,
+ * hangings), dyed by the owner ({@code "toile_*"}, {@code "tissu_*"}, {@code "*rideau*"}; {@code *} any characters, a leading
+ * {@code !} leaves elements out); absent: nothing to dye.
+ *
  * <p>{@code attachments} (1.42.0, {@link Attachment}) are the only positions in model pixels (the frame of the
  * {@code .bbmodel}'s elements); they are drawn by the clients from the game's registries, vanilla or the installed mods'.
  *
@@ -142,6 +146,8 @@ public final class CaravanSpec {
 	private List<Attachment> attachments = List.of();
 	/** Its animated door leaves (1.43.0), set once by {@link #parse}. */
 	private List<Door> doors = List.of();
+	/** 1.47.0 (team C): the names of its cloth groups and elements ({@code "dyeable"}), set once by {@link #parse}. */
+	private List<String> dyeable = List.of();
 
 	private CaravanSpec(CaravanType type, List<Seat> seats, double[] hitch, double shaftLength, double[] horseOffset, double[] reins,
 			double frontRadius, double rearRadius, List<double[]> boxes, double[] dimensions, double[] cameraFocus,
@@ -327,10 +333,12 @@ public final class CaravanSpec {
 		String theme = string(o, "theme", type.id());
 		List<Attachment> attachments = attachments(o, w);
 		List<Door> doors = doors(o, w);
+		List<String> dyeable = dyeable(o, w); // 1.47.0 (team C)
 		CaravanSpec spec = new CaravanSpec(type, seats, hitch, shaft, horse, reins, front, rear, boxes, dims, focus, anchors, lights, particles,
 				profile.trim(), theme, false, w);
 		spec.attachments = List.copyOf(attachments);
 		spec.doors = List.copyOf(doors);
+		spec.dyeable = dyeable;
 		return spec;
 	}
 
@@ -637,6 +645,31 @@ public final class CaravanSpec {
 	/** Its animated door leaves (1.43.0; empty when the descriptor has no {@code doors}). */
 	public List<Door> doors() {
 		return doors;
+	}
+
+	/** 1.47.0 (team C): the names of its cloth groups and elements, dyed by the owner (empty: nothing to dye). */
+	public List<String> dyeable() {
+		return dyeable;
+	}
+
+	/** Reads the {@code "dyeable"} of a descriptor (1.47.0): strings only, the others skipped and listed in {@code w}. */
+	public static List<String> dyeable(JsonObject o, List<String> w) {
+		List<String> out = new ArrayList<>();
+		if (o == null || !o.has("dyeable") || o.get("dyeable").isJsonNull()) {
+			return List.copyOf(out);
+		}
+		if (!o.get("dyeable").isJsonArray()) {
+			w.add("dyeable n'est pas un tableau");
+			return List.copyOf(out);
+		}
+		for (JsonElement e : o.getAsJsonArray("dyeable")) {
+			if (e.isJsonPrimitive() && e.getAsJsonPrimitive().isString() && !e.getAsString().isBlank()) {
+				out.add(e.getAsString().trim());
+			} else {
+				w.add("dyeable: entrée invalide " + e);
+			}
+		}
+		return List.copyOf(out);
 	}
 
 	public String soundProfile() {

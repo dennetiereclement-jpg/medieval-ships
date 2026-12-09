@@ -682,6 +682,7 @@
  "particles": [],
  "sound_profile": "caravane_bois",
  "theme": "guerrier",
+ "dyeable": ["toile_*", "tissu_*", "*rideau*", "!tringle*"],
  "doors": [
   {
    "bone": "porte",

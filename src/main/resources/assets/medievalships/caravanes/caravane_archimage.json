@@ -79,6 +79,7 @@
   ],
   "sound_profile": "caravane_magique",
   "theme": "archimage",
+  "dyeable": ["tissu_*", "*rideau*", "!tringle*", "!*crochet*"],
   "attachments": [
     {"bone": "bagage_0", "item": "furnish:book_pile", "fallback": "minecraft:bookshelf", "block": true, "pos": [-1.6, 63.696, 32.672], "rot": [0.0, 0.0, 0.0], "scale": 0.4},
     {"bone": "bagage_4", "item": "minecraft:purple_candle", "fallback": null, "block": true, "pos": [-1.92, 62.416, -13.056], "rot": [0.0, 0.0, 0.0], "scale": 0.5, "state": {"candles": "3", "lit": "true"}},
