@@ -688,19 +688,20 @@ final class CaravanCargoGameTest {
 		});
 		check.accept(boarded != null && boarded.isAccepted() && v0 != null && v0[4] == 1 && Boolean.TRUE.equals(after[0]) && (Double) after[1] > Y - 0.2,
 				"caravanes 1.47: a villager aboard, the caravan dismissed: it steps down beside, unhurt (" + boarded + ", y " + f((Double) after[1]) + ")");
-		// aboard again, the owner goes far: set down
+		// aboard again (after the vanilla riding cooldown of 3 s), the owner goes far: set down
+		context.waitTicks(70);
 		summon(server, cx, cz);
 		context.waitTicks(5);
-		server.computeOnServer(srv -> {
+		ActionResult again = server.computeOnServer(srv -> {
 			MobEntity m = mob(srv, vil);
 			if (m != null) {
 				m.refreshPositionAndAngles(cx + 4.5, Y, cz - 1.5, 0, 0);
 			}
 			ServerPlayerEntity p = player(srv);
 			p.setSneaking(true);
-			CaravanCargo.interact(active(srv), p, Hand.MAIN_HAND);
+			ActionResult r = CaravanCargo.interact(active(srv), p, Hand.MAIN_HAND);
 			p.setSneaking(false);
-			return null;
+			return r;
 		});
 		context.waitTicks(3);
 		double[] v1 = where(server, vil);
@@ -709,7 +710,7 @@ final class CaravanCargoGameTest {
 		double[] v2 = where(server, vil);
 		int[] k2 = counts(server);
 		log.accept("caravanes 1.47: the owner " + f(70) + " blocks away (stay range " + f(ConfigManager.server().caravanes.passengersStayRange) + "): riding "
-				+ (v1 == null ? "?" : (int) v1[4]) + " -> " + (v2 == null ? "?" : (int) v2[4]) + ", set down " + k2[6]);
+				+ (v1 == null ? "?" : (int) v1[4]) + " -> " + (v2 == null ? "?" : (int) v2[4]) + ", set down " + k2[6] + " (boarded again: " + again + ")");
 		check.accept(v1 != null && v1[4] == 1 && v2 != null && v2[4] == 0 && k2[6] >= 1,
 				"caravanes 1.47: its owner gone far, the caravan sets its creatures down");
 		JungleGameTest.tp(server, cx + 4, Y, cz, 90, 10);

@@ -340,6 +340,7 @@ public final class CaravanCargo {
 			return ActionResult.FAIL;
 		}
 		if (!boardMob(sp, l.get(0), false)) {
+			sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.passagers.refus", "Personne ne peut monter.").formatted(Formatting.YELLOW), true);
 			return ActionResult.FAIL;
 		}
 		sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.passagers.montes", "%s passager(s) à bord.", 1).formatted(Formatting.GREEN), true);

@@ -961,7 +961,7 @@ bêtes tenues), ou des passagers à bord.
 
 | Geste | Effet |
 |---|---|
-| Laisse en main, des bêtes tenues en laisse, clic droit sur la caravane (à pied) | Les bêtes tenues sont attachées à l'arrière de la caisse (`maxLeashed` au plus, 4 par défaut) ; la laisse reste en main ; la corde vanilla va au seuil de la porte arrière et tourne avec la caisse. |
+| Laisse en main, des bêtes tenues en laisse, clic droit sur la caravane (à pied) | Les bêtes tenues à 9 blocs de l'arrière au plus sont attachées à l'arrière de la caisse (`maxLeashed` au plus, 4 par défaut ; plus loin, la laisse vanilla casserait : elles restent au joueur) ; la laisse reste en main ; la corde vanilla va au seuil de la porte arrière et tourne avec la caisse. |
 | Clic droit sur une bête attachée (main vide ou laisse) | Sa laisse revient dans la main du joueur, comme d'une clôture (le propriétaire ou un joueur qui a le droit de monter). |
 | Laisse en main, des bêtes tenues, Maj + clic droit sur la caravane | Celles qui peuvent monter s'assoient à l'intérieur (places 1 à 4, jamais la banquette du cocher) ; leur laisse est rendue (sauf en créatif). Une bête trop grande reste tenue, le joueur lit « attachez-la derrière ». |
 | Laisse en main, aucune bête tenue, Maj + clic droit | Le villageois le plus proche (4 blocs) monte ; sans villageois, la malle s'ouvre comme avant. |
@@ -1003,6 +1003,7 @@ laisses (inventaire, bêtes en laisse, objets au sol) à chaque étape.
   places sont prises par des bêtes en fait descendre une (elle descend à côté) ; la banquette n'est jamais prise. Pour
   les joueurs, `canAddPassenger`, le choix des places, la malle et les portes ne changent pas.
 - Chiens, chats et perroquets sont assis à bord ; en descendant, ils se relèvent, sauf s'ils étaient assis avant.
+- Une créature qui vient de descendre ne remonte qu'au bout de 3 secondes (règle vanilla de toutes les montures).
 - **Le propriétaire loin** (plus de `passengersStayRange` blocs, 48 par défaut), déconnecté ou dans un autre monde : la
   caravane dépose ses passagers (vérifié chaque seconde). Au renvoi, ils descendent à côté, comme les joueurs.
 
