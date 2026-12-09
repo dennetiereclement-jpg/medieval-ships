@@ -1,0 +1,19 @@
+# La gigue du cocher : gigue en 6/8 (ré dorien), A A B B puis A et B repris, fin tenue.
+titre = La gigue du cocher
+source = Composition originale pour Medieval Ships (1.48.1), à la manière d'une gigue ancienne en ré dorien ; libre de droits.
+mesure = 6
+temps = 0.17
+transposition = 14
+forme = a a b b a b_fin
+
+[a]
+!mf D4:2 F4:1 A4:2 F4:1 | G4:2 E4:1 C4:2 E4:1 | D4:2 F4:1 A4:1 B4:1 C5:1 | D5:3 A4:3 , |
+B4:2 G4:1 A4:2 F4:1 | G4:1 F4:1 E4:1 C4:2 E4:1 | F4:1 E4:1 D4:1 E4:2 C4:1 | D4:3 D4:2 , r:1 |
+
+[b]
+!f A4:2 D5:1 D5:2 E5:1 | F5:2 E5:1 D5:2 C5:1 | A4:2 C5:1 C5:2 D5:1 | E5:2 D5:1 C5:2 A4:1 , |
+!mf G4:2 C5:1 C5:2 A4:1 | B4:1 A4:1 G4:1 A4:2 F4:1 | G4:1 F4:1 E4:1 F4:2 D4:1 | E4:1 C4:1 E4:1 D4:2 , r:1 |
+
+[b_fin]
+!f A4:2 D5:1 D5:2 E5:1 | F5:2 E5:1 D5:2 C5:1 | A4:2 C5:1 C5:2 D5:1 | E5:2 D5:1 C5:2 A4:1 , |
+!mf G4:2 C5:1 C5:2 A4:1 | B4:1 A4:1 G4:1 A4:2 F4:1 | !rit G4:1 F4:1 E4:1 F4:2 D4:1 | E4:1 C4:1 E4:1 D4:3@ |

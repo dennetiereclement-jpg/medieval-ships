@@ -33,6 +33,7 @@ import fr.medievalships.caravan.CaravanEntity;
 import fr.medievalships.client.render.CaravanChatterView;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.VehicleSoundSettings;
+import fr.medievalships.core.caravan.CaravanAirs;
 import fr.medievalships.core.caravan.CaravanChatter;
 import fr.medievalships.core.caravan.CaravanRain;
 import fr.medievalships.core.caravan.CaravanSettings;
@@ -67,6 +68,13 @@ public final class CaravanAmbianceClient {
 	public static float rainVolume;
 	@Nullable
 	public static String lastTune, lastAnswer;
+	/** 1.48.1 (team E): complete airs started and stopped short on this client (the gametest). */
+	public static int airsStarted, airsStopped;
+	/** 1.48.1: the last air started on this client (the gametest reads where it is and whether it fades). */
+	@Nullable
+	private static TuneSound lastAir;
+	/** 1.48.1: the tunes and airs playing (stepped once a client tick, sound system on or off). */
+	private static final java.util.List<TuneSound> LIVE = new java.util.ArrayList<>();
 
 	@Nullable
 	private static RainLoop rain;
@@ -119,6 +127,7 @@ public final class CaravanAmbianceClient {
 			}
 		}
 		rainTick(client);
+		tunesTick(); // 1.48.1: the tunes' fades and positions, whatever the sound system
 	}
 
 	/** Someone whistled for his caravan: the whistle from his mouth (the same variant on every client). */
@@ -283,7 +292,9 @@ public final class CaravanAmbianceClient {
 			chat.seenStart = start;
 			// whatever comes, the tune under way stops (a new line, or the driver busy: the server hushed it); a line
 			// already old when the caravan came in sight is left alone
-			stopTune(chat);
+			if (stopTune(chat)) {
+				chat.answerAt = -1; // 1.48.1: a tune or an air cut short: the horse has nothing to answer
+			}
 			if (!line.silent() && start >= 0 && now - start <= FRESH && near) {
 				startLine(mc, c, line, chat);
 			}
@@ -293,10 +304,11 @@ public final class CaravanAmbianceClient {
 			chat.seenSerial = c.reactionSerial();
 			if (stopTune(chat)) {
 				tunesStopped++;
+				chat.answerAt = -1; // 1.48.1
 			}
 		}
 		TuneSound t = chat.tune;
-		if (t != null && !t.isDone() && effects && cs.particles && cs.particleChance > 0 && chat.age % 9 == 0
+		if (t != null && !t.isDone() && effects && cs.particles && cs.particleChance > 0 && chat.age % (t.air ? 16 : 9) == 0
 				&& world.random.nextDouble() < 0.8 * Math.min(1, cs.particleChance)) {
 			Vec3d m = mouth(c);
 			double side = (world.random.nextDouble() - 0.5) * 0.3;
@@ -313,13 +325,20 @@ public final class CaravanAmbianceClient {
 	private static void startLine(MinecraftClient mc, CaravanEntity c, CaravanChatter.Line line, Chat chat) {
 		VehicleSoundSettings s = sounds();
 		boolean audible = s.enabled && s.volume > 0 && mc.getSoundManager() != null;
-		if (line.kind() == CaravanChatter.TUNE) {
+		if (line.whistled()) { // 1.48.1: a short tune or a complete air
 			Identifier id = MedievalShips.id(line.tuneSound());
-			if (audible && mc.getSoundManager().get(id) != null) {
+			boolean air = line.kind() == CaravanChatter.AIR;
+			float volume = (float) Math.min(1.0, s.volume * (air ? ConfigManager.server().caravanes.fullTuneVolume : 1.0));
+			if (audible && volume > 0 && mc.getSoundManager().get(id) != null) {
 				// the same variant (the tune whistled one of three ways) on every client: seeded with the line's start
-				TuneSound t = new TuneSound(SoundEvent.of(id), c, (float) Math.min(1.0, s.volume), line.ticks(), c.chatterStart() * 31 + line.index());
+				TuneSound t = new TuneSound(SoundEvent.of(id), c, volume, line.ticks(), c.chatterStart() * 31 + line.index(), air);
 				chat.tune = t;
 				mc.getSoundManager().play(t);
+				LIVE.add(t);
+				if (air) {
+					lastAir = t;
+					airsStarted++;
+				}
 			}
 			tunesStarted++;
 			lastTune = line.tuneSound();
@@ -356,22 +375,31 @@ public final class CaravanAmbianceClient {
 		chat.tune = null;
 		if (t != null && !t.isDone()) {
 			t.fadeOut();
+			if (t.air) {
+				airsStopped++;
+			}
 			return true;
 		}
 		return false;
 	}
 
-	/** A tune from the driver's mouth, following the caravan; fades out quickly when stopped. */
+	/**
+	 * A tune from the driver's mouth, following the caravan; fades out quickly when stopped (1.48.1: a complete air fades out
+	 * over {@link CaravanAirs#FADE_TICKS}; the caravan gone, the sound fades where it was heard last instead of being cut).
+	 */
 	static final class TuneSound extends MovingSoundInstance {
 		final CaravanEntity caravan;
 		final int length;
+		final boolean air;
 		int age;
 		boolean fading;
+		float fadeStep;
 
-		TuneSound(SoundEvent event, CaravanEntity caravan, float volume, int length, long seed) {
+		TuneSound(SoundEvent event, CaravanEntity caravan, float volume, int length, long seed, boolean air) {
 			super(event, SoundCategory.NEUTRAL, Random.create(seed));
 			this.caravan = caravan;
 			this.length = length;
+			this.air = air;
 			this.repeat = false;
 			this.attenuationType = AttenuationType.LINEAR;
 			this.relative = false;
@@ -381,31 +409,72 @@ public final class CaravanAmbianceClient {
 		}
 
 		void follow() {
+			Entity driver = caravan.driver();
+			if (driver != null) {
+				// 1.48.1: his eyes, read without allocating (the sound is attached to him and his caravan)
+				this.x = driver.getX();
+				this.y = driver.getEyeY();
+				this.z = driver.getZ();
+				return;
+			}
 			Vec3d m = mouth(caravan);
 			this.x = m.x;
 			this.y = m.y;
 			this.z = m.z;
 		}
 
-		void fadeOut() {
-			fading = true;
+		/** The volume asked for now (the gametest). */
+		float level() {
+			return volume;
 		}
 
-		@Override
-		public void tick() {
+		void fadeOut() {
+			if (!fading) {
+				fading = true;
+				fadeStep = Math.max(0.005f, volume / CaravanAirs.FADE_TICKS);
+			}
+		}
+
+		/**
+		 * Once a client tick (1.48.1: from the client's tick, not the sound system's, which may be off: the fades and the
+		 * gametest's read-outs then go on all the same): its age, its fade, where the driver's mouth is.
+		 */
+		void step() {
+			if (isDone()) {
+				return;
+			}
 			age++;
-			if (caravan.isRemoved() || age > length + 40) {
+			if (age > length + 40) {
 				setDone();
 				return;
 			}
+			if (caravan.isRemoved()) {
+				fadeOut(); // 1.48.1: dismissed or gone out of sight: a short fade, not a cut
+			}
 			if (fading) {
-				volume *= 0.55f;
-				if (volume < 0.03f) {
-					setDone();
-					return;
+				if (air) {
+					volume -= fadeStep;
+					if (volume <= 0.005f) {
+						volume = 0;
+						setDone();
+						return;
+					}
+				} else {
+					volume *= 0.55f;
+					if (volume < 0.03f) {
+						setDone();
+						return;
+					}
 				}
 			}
-			follow();
+			if (!caravan.isRemoved()) {
+				follow();
+			}
+		}
+
+		/** The sound system's tick: the volume and the position are already those of {@link #step}. */
+		@Override
+		public void tick() {
 		}
 
 		@Override
@@ -420,7 +489,57 @@ public final class CaravanAmbianceClient {
 		return chat != null && chat.tune != null && !chat.tune.isDone();
 	}
 
+	// ------------------------------------------------------------------ 1.48.1: complete airs (team E), the gametest's read-outs
+
+	/** Is a complete air playing for this caravan on this client? */
+	public static boolean airPlaying(CaravanEntity c) {
+		Chat chat = CHATS.get(c);
+		return chat != null && chat.tune != null && chat.tune.air && !chat.tune.isDone();
+	}
+
+	/** The last air started on this client: "aucun", "joue", "fondu" (fading out) or "fini". */
+	public static String airState() {
+		TuneSound t = lastAir;
+		return t == null ? "aucun" : t.isDone() ? "fini" : t.fading ? "fondu" : "joue";
+	}
+
+	/** The last air's volume now (0 once done). */
+	public static float airVolume() {
+		TuneSound t = lastAir;
+		return t == null || t.isDone() ? 0f : t.level();
+	}
+
+	/** How far the last air's sound is from its caravan's driver's eyes (blocks; NaN: no air, or nobody driving). */
+	public static double airDistanceToDriver() {
+		TuneSound t = lastAir;
+		Entity d = t == null ? null : t.caravan.driver();
+		if (d == null) {
+			return Double.NaN;
+		}
+		double dx = t.getX() - d.getX(), dy = t.getY() - d.getEyeY(), dz = t.getZ() - d.getZ();
+		return Math.sqrt(dx * dx + dy * dy + dz * dz);
+	}
+
+	/** The id of the caravan whose driver whistles the last air (-1: none). */
+	public static int airCaravanId() {
+		TuneSound t = lastAir;
+		return t == null ? -1 : t.caravan.getId();
+	}
+
+	/** The tunes playing, stepped (no allocation). */
+	private static void tunesTick() {
+		for (int i = LIVE.size() - 1; i >= 0; i--) {
+			TuneSound t = LIVE.get(i);
+			t.step();
+			if (t.isDone()) {
+				LIVE.remove(i);
+			}
+		}
+	}
+
 	private static void clear() {
+		lastAir = null;
+		LIVE.clear();
 		RainLoop loop = rain;
 		rain = null;
 		if (loop != null) {

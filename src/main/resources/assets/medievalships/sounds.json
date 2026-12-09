@@ -1805,5 +1805,95 @@
         "name": "medievalships:vehicle/wood/wheel_creak_4"
       }
     ]
+  },
+  "air.greensleeves": {
+    "subtitle": "subtitles.medievalships.air.greensleeves",
+    "sounds": [
+      {
+        "name": "medievalships:airs/greensleeves",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.scarborough": {
+    "subtitle": "subtitles.medievalships.air.scarborough",
+    "sounds": [
+      {
+        "name": "medievalships:airs/scarborough",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.tempus_adest": {
+    "subtitle": "subtitles.medievalships.air.tempus_adest",
+    "sounds": [
+      {
+        "name": "medievalships:airs/tempus_adest",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.claire_lune": {
+    "subtitle": "subtitles.medievalships.air.claire_lune",
+    "sounds": [
+      {
+        "name": "medievalships:airs/claire_lune",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.vous_dirai_je": {
+    "subtitle": "subtitles.medievalships.air.vous_dirai_je",
+    "sounds": [
+      {
+        "name": "medievalships:airs/vous_dirai_je",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.drunken_sailor": {
+    "subtitle": "subtitles.medievalships.air.drunken_sailor",
+    "sounds": [
+      {
+        "name": "medievalships:airs/drunken_sailor",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.gigue_cocher": {
+    "subtitle": "subtitles.medievalships.air.gigue_cocher",
+    "sounds": [
+      {
+        "name": "medievalships:airs/gigue_cocher",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.complainte_roulier": {
+    "subtitle": "subtitles.medievalships.air.complainte_roulier",
+    "sounds": [
+      {
+        "name": "medievalships:airs/complainte_roulier",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "air.branle_roulottes": {
+    "subtitle": "subtitles.medievalships.air.branle_roulottes",
+    "sounds": [
+      {
+        "name": "medievalships:airs/branle_roulottes",
+        "stream": true,
+        "attenuation_distance": 24
+      }
+    ]
   }
 }

@@ -1,0 +1,19 @@
+# Scarborough Fair : deux couplets (le second orné, plus doux à la fin), point d'orgue final.
+titre = Scarborough Fair
+source = Ballade traditionnelle anglaise (chanson connue depuis le Moyen Âge, air dorien recueilli dans la tradition orale) ; domaine public. Notée d'après la tradition (ré dorien, 3/4), sans reprendre d'arrangement moderne.
+mesure = 3
+temps = 0.50
+transposition = 15
+forme = couplet couplet_fin
+
+[couplet]
+!mp D4:2 D4:1 | A4:2 A4:1 | E4:1.5 F4:.5 E4:1 | D4:3 , |
+r:1 A4:1 C5:1 | D5:2 C5:1 | A4:1 B4:1 G4:1 | A4:2 , D5:1 |
+!mf D5:2 D5:1 | C5:2 A4:1 | A4:1 G4:1 F4:1 | E4:1 C4:2 , |
+!mp D4:2 A4:1 | G4:2 F4:1 | E4:1 D4:1 C4:1 | D4:3 , |
+
+[couplet_fin]
+!mp D4:2 D4:1 | A4:2 A4:1 | E4:1.5 ^G4 F4:.5 E4:1 | D4:3 , |
+r:1 A4:1 C5:1 | D5:2 C5:1 | A4:1 B4:1 G4:1 | A4:2 , D5:1 |
+!mf D5:2 ^E5 D5:1 | C5:2 A4:1 | A4:1 G4:1 F4:1 | E4:1 C4:2 , |
+!p D4:2 A4:1 | G4:2 F4:1 | !rit E4:1 D4:1 C4:1 | D4:3@ |

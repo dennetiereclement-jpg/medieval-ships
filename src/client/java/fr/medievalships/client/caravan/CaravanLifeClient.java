@@ -16,6 +16,7 @@ import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.CaravanShades;
 import fr.medievalships.client.render.CaravanLifeView;
 import fr.medievalships.client.render.CaravanModels;
+import fr.medievalships.core.caravan.CaravanAirs;
 import fr.medievalships.core.caravan.CaravanChatter;
 import fr.medievalships.core.caravan.CaravanHandGesture;
 import fr.medievalships.core.caravan.CaravanLanterns;
@@ -110,9 +111,16 @@ public final class CaravanLifeClient {
 					best = l;
 				}
 			}
-			CaravanChatter.Line line = c.chatterLine();
+			int code = c.chatterCode();
 			long st = c.chatterStart();
-			if (line.kind() == CaravanChatter.TUNE && st >= 0 && !best.active()) {
+			if (CaravanChatter.Line.kindOf(code) == CaravanChatter.AIR) {
+				// 1.48.1: the gesture follows a complete air (its poses made once: nothing allocated here)
+				if (st >= 0 && !best.active()) {
+					int air = CaravanChatter.Line.indexOf(code);
+					best = CaravanHandGesture.air((now - st + tickProgress) / 20.0, CaravanAirs.seconds(air), CaravanAirs.nodSeconds(air));
+				}
+			} else if (CaravanChatter.Line.kindOf(code) == CaravanChatter.TUNE && st >= 0 && !best.active()) {
+				CaravanChatter.Line line = c.chatterLine();
 				best = CaravanHandGesture.tune((now - st + tickProgress) / 20.0, line.ticks() / 20.0);
 			}
 		}

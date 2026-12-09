@@ -288,6 +288,20 @@ public final class CaravanSettings {
 	/** Client (1.48.0): the cloth of the barding (caparison skirts, fringes) floats with the gait, within the details' distance. */
 	public boolean armorCloth = true;
 
+	// ---- 1.48.1 (team E): complete airs ({@link CaravanAirs})
+	/** 1.48.1: on a trip, now and then, the driver whistles a whole air (with {@link #driverWhistles}); false: only the 1.44 short tunes. */
+	public boolean fullTunes = true;
+	/** Client (1.48.1): how loud the airs are, 0-1 (times the vehicles' sound volume). */
+	public double fullTuneVolume = CaravanAirs.DEFAULT_VOLUME;
+	/** 1.48.1: the shortest time from the end of one air to the start of the next (seconds), 30-1800. */
+	public double fullTuneGapSeconds = CaravanAirs.DEFAULT_GAP_SECONDS;
+
+	/** 1.48.1 (team E): clamps the values of the airs' block. */
+	private void sanitizeAirs1481() {
+		fullTuneVolume = clamp(fullTuneVolume, 0, 1, CaravanAirs.DEFAULT_VOLUME);
+		fullTuneGapSeconds = clamp(fullTuneGapSeconds, CaravanAirs.MIN_GAP_SECONDS, CaravanAirs.MAX_GAP_SECONDS, CaravanAirs.DEFAULT_GAP_SECONDS);
+	}
+
 	/** 1.47.0 (team C): clamps the values of the finery's block. */
 	private void sanitizeFinery147() {
 		bellVolume = clamp(bellVolume, 0, 1, DEFAULT_BELL_VOLUME);
@@ -338,6 +352,7 @@ public final class CaravanSettings {
 		sanitizeRoute147(); // 1.47 A: the destination, the following
 		sanitizeFinery147(); // 1.47.0 (team C): finery, dye, journal
 		sanitizeCargo147(); // 1.47.0 B: beasts, passengers, villages
+		sanitizeAirs1481(); // 1.48.1 (team E): complete airs
 		return this;
 	}
 

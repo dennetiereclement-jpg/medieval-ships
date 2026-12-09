@@ -1,0 +1,25 @@
+# Drunken Sailor : couplet et refrain deux fois, le dernier refrain ralenti.
+titre = Drunken Sailor
+source = Chant de marins traditionnel anglais (shanty du début du XIXe siècle) ; domaine public. Noté d'après la tradition (ré dorien, 4/4).
+mesure = 4
+temps = 0.38
+transposition = 17
+forme = couplet refrain couplet refrain_fin
+
+[couplet]
+!mf A4:1 A4:.5 A4:.5 A4:1 A4:.5 A4:.5 | A4:1 D4:1 F4:1 A4:1 , |
+G4:1 G4:.5 G4:.5 G4:1 G4:.5 G4:.5 | G4:1 C4:1 E4:1 G4:1 , |
+A4:1 A4:.5 A4:.5 A4:1 A4:.5 A4:.5 | A4:1 B4:1 C5:1 D5:1 , |
+C5:1 A4:1 G4:1 E4:1 | D4:2 D4:2 , |
+
+[refrain]
+!f A4:2 A4:1.5 A4:.5 | A4:1 D4:1 F4:1 A4:1 , |
+G4:2 G4:1.5 G4:.5 | G4:1 C4:1 E4:1 G4:1 , |
+A4:2 A4:1.5 A4:.5 | A4:1 B4:1 C5:1 D5:1 , |
+C5:1 A4:1 G4:1 E4:1 | D4:2 D4:2 , |
+
+[refrain_fin]
+!f A4:2 A4:1.5 A4:.5 | A4:1 D4:1 F4:1 A4:1 , |
+G4:2 G4:1.5 G4:.5 | G4:1 C4:1 E4:1 G4:1 , |
+A4:2 A4:1.5 A4:.5 | A4:1 B4:1 C5:1 D5:1 , |
+!rit C5:1 A4:1 G4:1 E4:1 | D4:2 D4:2@ |
