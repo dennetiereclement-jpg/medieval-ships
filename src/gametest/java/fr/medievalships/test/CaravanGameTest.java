@@ -786,6 +786,8 @@ public final class CaravanGameTest {
 		CaravanCargoGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.48.0 (team A): the looks of caravans 1 to 5, four captures each under the same angles
 		CaravanLooksAGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.48.0 (team B): the looks of the caravans 6 to 10, five views of each (a strip of its own south of the terrain's)
+		CaravanLooksBGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

@@ -605,6 +605,15 @@ def set_emblem(fn):
     EMBLEM[0] = fn
 
 
+# 1.48 : ornement peint au centre des panneaux encadres (panneau, panneau_l) : f(p, cx, cy, r) a la place du losange
+# commun (cx, cy = centre, r = demi-taille de l'ornement en texels ; p.s = densite). None : le losange.
+PANEL_ORNAMENT = [None]
+
+
+def set_panel_ornament(fn):
+    PANEL_ORNAMENT[0] = fn
+
+
 def p_cut_flag(p):
     """Petit fanion (sommet du toit) : champ ban, embleme reduit, bout fourchu."""
     w, h = p.w, p.h
@@ -2519,6 +2528,9 @@ def _panneau(p, ornament=True):
         p.put(i, j, V["trim_l"])
     cx, cy = w / 2 - 0.5, h / 2 - 0.5
     r = min(w, h) * 0.24
+    if PANEL_ORNAMENT[0] is not None:
+        PANEL_ORNAMENT[0](p, cx + 0.5, cy + 0.5, min(w, h) * 0.3)
+        return
     for j in range(h):
         for i in range(w):
             q = abs(i - cx) / r + abs(j - cy) / (r * 1.3)
@@ -2540,6 +2552,9 @@ def _panneau(p, ornament=True):
 
 def p_panneau(p):
     _panneau(p, True)
+
+
+p_panneau.hires = True          # 1.48 : peint a 32 px / bloc (ornement du theme plus fin)
 
 
 def p_panneau_nu(p):
@@ -2651,6 +2666,83 @@ def p_glow_interieur(p):
     for j in range(int(h * 0.12), int(h * 0.2)):
         p.put(w // 2, j, V["gw"])
         p.put(w // 2 - 1, j, V["gl"])
+
+
+# ---------------------------------------------------------------- 1.48 : plantes et vie (decoupes)
+def p_cut_fougere_f(key="moss"):
+    """Touffe de fougere (decoupe) : frondes arquees qui partent du pied, folioles alternees, pointes claires."""
+    def paint(p):
+        import random
+        rng = random.Random(1480 + len(key))
+        w, h = p.w, p.h
+        p.clear_all(V[key + "_d"])
+        cx = w / 2
+        for f in range(7):
+            a = -1.25 + f * (2.5 / 6) + rng.uniform(-0.12, 0.12)
+            L = h * rng.uniform(0.7, 0.98)
+            for t in range(int(L)):
+                q = t / L
+                x = cx + math.sin(a) * t * (0.55 + 0.45 * q) + math.sin(a) * q * q * 3
+                y = h - 1 - math.cos(a) * t * (1.0 - 0.35 * q * q)
+                c = V[key + "_d"] if t % 2 else V[key]
+                p.put(int(x), int(y), c)
+                if t % 2 == 0 and t > 1:
+                    ln = max(1, int(3 * (1 - q)))
+                    for d in range(1, ln + 1):
+                        p.put(int(x + d), int(y - d * 0.4), V[key] if d < ln else V[key + "_l"])
+                        p.put(int(x - d), int(y - d * 0.4), V[key + "_d"] if d < ln else V[key])
+            p.put(int(cx + math.sin(a) * L), int(h - 1 - math.cos(a) * L * 0.7), V.get(key + "_h", V[key + "_l"]))
+    return paint
+
+
+def p_cut_herbes_f(key="moss", flower="crys_l", flower2=None):
+    """Bouquet d'herbes (decoupe) : tiges fines de hauteurs inegales, feuilles en V, petites fleurs ou baies."""
+    def paint(p):
+        import random
+        rng = random.Random(1481 + len(key) + len(flower))
+        w, h = p.w, p.h
+        p.clear_all(V[key + "_d"])
+        for i in range(1, w - 1, 2):
+            L = rng.randint(h // 2, h - 1)
+            x = float(i)
+            lean = rng.uniform(-0.25, 0.25)
+            for t in range(L):
+                y = h - 1 - t
+                p.put(int(x), y, V[key] if t % 3 else V[key + "_d"])
+                if t % 4 == 2:
+                    p.put(int(x) + (1 if t % 8 == 2 else -1), y - 1, V[key + "_l"])
+                x += lean
+            top = (int(x), h - L)
+            fc = V[flower] if (flower2 is None or rng.random() < 0.5) else V[flower2]
+            p.put(top[0], top[1], fc)
+            p.put(top[0], top[1] + 1, mix(fc, V[key], 0.4))
+            if rng.random() < 0.5:
+                p.put(top[0] + 1, top[1] + 1, fc)
+    return paint
+
+
+def p_cut_lierre_f(key="moss"):
+    """Lierre qui pend (decoupe) : tiges de longueurs inegales depuis le haut, feuilles en coeur alternees."""
+    def paint(p):
+        import random
+        rng = random.Random(1482 + len(key))
+        w, h = p.w, p.h
+        p.clear_all(V[key + "_d"])
+        for i in range(0, w):
+            p.put(i, 0, V[key + "_d"])
+        for i in range(1, w, 4):
+            L = rng.randint(h // 3, h - 1)
+            x = i + rng.uniform(-0.5, 0.5)
+            for j in range(1, L):
+                x += 0.35 * math.sin(j * 0.5 + i)
+                xi = int(min(w - 1, max(0, x)))
+                p.put(xi, j, V["wood_d"] if j % 5 else V[key + "_d"])
+                if j % 3 == 1:
+                    sd = 1 if (j // 3) % 2 else -1
+                    for dx, dy, c in ((sd, 0, V[key]), (2 * sd, 0, V[key + "_l"]), (sd, 1, V[key + "_d"]),
+                                      (2 * sd, -1, V[key]), (sd, -1, V[key + "_l"])):
+                        p.put(xi + dx, j + dy, c)
+    return paint
 
 
 def p_cut_drape(p):
@@ -3071,7 +3163,7 @@ def atlas():
     return _ATLAS[0]
 
 
-def begin(name, palette, extra_materials=None, emblem=None):
+def begin(name, palette, extra_materials=None, emblem=None, panel_ornament=None):
     """Prepare la caravane name : palette, materiaux propres au theme, embleme, atlas peint ; renvoie le modele."""
     set_palette(palette)
     MATERIALS.clear()
@@ -3080,6 +3172,7 @@ def begin(name, palette, extra_materials=None, emblem=None):
     CUT.clear()
     CUT.update(n for n in MATERIALS if n.startswith("cut_"))
     set_emblem(emblem or emblem_default)
+    set_panel_ornament(panel_ornament)
     OPENWORK.clear()
     _ATLAS[:] = [Atlas(name)]
     Frame._n = 0

@@ -434,9 +434,96 @@ def interieur(m, S, cs, B):
     urne(m, cs, "etagere_dessus_urne", (-0.87, 2.42, 1.16), 0.06, 0.2, "terre_verte")
 
 
+# ---------------------------------------------------------------- 1.48 : glyphes, mousse, lierre, jardinieres, pinacles
+def orn_glyphe(p, cx, cy, r):
+    """Ornement des panneaux encadres : glyphe ancien en meandre carre (anneaux carres ouverts tour a tour, comme
+    une spirale) incruste de turquoise dans un cartouche creuse, oeil lumineux au centre, angles ebreches."""
+    s = p.s
+    rng = p.rng
+    hw, hh = r * 0.98, r * 1.2
+    for j in range(int(cy - hh - 1), int(cy + hh + 2)):
+        for i in range(int(cx - hw - 1), int(cx + hw + 2)):
+            dx, dy = i + 0.5 - cx, j + 0.5 - cy
+            if abs(dx) <= hw and abs(dy) <= hh:
+                edge = abs(dx) > hw - s or abs(dy) > hh - s
+                c = mix(V["pan_d"], V["pan"], 0.4) if not edge else (V["pan_dd"] if (dy < 0 or dx < 0) else
+                                                                      V["pan_l"])
+                p.put(i, j, p.jit(c, 4))
+    k = 0
+    q = min(hw, hh) - 2.2 * s
+    while q > 1.6 * s:
+        gap = k % 4
+        for j in range(int(cy - q - s), int(cy + q + s) + 1):
+            for i in range(int(cx - q - s), int(cx + q + s) + 1):
+                dx, dy = i + 0.5 - cx, j + 0.5 - cy
+                m = max(abs(dx), abs(dy))
+                if q - s * 0.5 <= m <= q + s * 0.5:
+                    side = 0 if dy < -abs(dx) + 0.01 else (1 if dx > abs(dy) - 0.01 else (2 if dy > abs(dx) - 0.01
+                                                                                        else 3))
+                    t = dx if side in (0, 2) else dy
+                    if side == gap and -1.6 * s < t < 1.6 * s:
+                        continue
+                    c = V["trim"] if (dx + dy) > 0 else V["trim_l"]
+                    if m > q + s * 0.25:
+                        c = V["trim_d"]
+                    p.put(i, j, c)
+        q -= 2.4 * s
+        k += 1
+    for dj in range(-s, s):
+        for di in range(-s, s):
+            p.put(int(cx) + di, int(cy) + dj, V["emb_l"] if di + dj < 0 else V["emb"])
+    for (u, v) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        if rng.random() < 0.7:
+            for t in range(rng.randint(2, 4) * s):
+                p.put(int(cx + u * (hw - t % (2 * s))), int(cy + v * (hh - t // (2 * s))), V["pan_l"])
+
+
+EXTRA["cut_fougere"] = (16, 16, cl.p_cut_fougere_f("moss"))
+EXTRA["cut_herbes"] = (16, 16, cl.p_cut_herbes_f("moss", "crys_l", "emb"))
+EXTRA["cut_lierre"] = (16, 32, cl.p_cut_lierre_f("moss"))
+
+
+def vie_ruines(m, S, cs, B):
+    """Mousse sur les embouts des arceaux et des rives, pinacles de pierre ebreches moussus aux quatre coins du toit,
+    lierre pendu aux poteaux d'angle, jardinieres de pierre a fougeres et herbes fleuries sous les fenetres."""
+    XW, XR, YR = S["XW"], S["XR"], S["YR"]
+    rives = (S["ZRF"] - 0.07, S["ZRB"] + 0.07)
+    for k, zz in enumerate(S["RIBS"]):
+        for side in (1, -1):
+            x0, x1 = cb.xs(side, XR - 0.05, XR + 0.1)
+            m.box(cs, "mousse_embout_%d_%s" % (k, cb.sn(side)), x0, YR + 0.07, zz - 0.13, x1, YR + 0.14, zz + 0.12,
+                  "moss")
+    for k, zz in enumerate(rives):
+        for side in (1, -1):
+            nm = "pinacle_%d_%s" % (k, cb.sn(side))
+            x = side * (XR + 0.02)
+            m.box(cs, nm, x - 0.09, YR + 0.07, zz - 0.09, x + 0.09, YR + 0.27, zz + 0.09,
+                  {"all": "pierre", "+y": "moss"})
+            m.box(cs, nm + "_fleche", x - 0.055, YR + 0.25, zz - 0.055, x + 0.055, YR + 0.42, zz + 0.055, "pierre",
+                  rot=cl._ry(45.0))
+            m.box(cs, nm + "_mousse", x - 0.105, YR + 0.18, zz - 0.07 * (1 if k else -1) - 0.035, x + 0.105, YR + 0.23,
+                  zz - 0.07 * (1 if k else -1) + 0.035, "moss")
+    for front in (True, False):
+        zo = S["ZF"] if front else S["ZB"]
+        sz = 1 if front else -1
+        for side in (1, -1):
+            nm = "lierre_%s_%s" % ("avant" if front else "arriere", cb.sn(side))
+            cl.hang(m, cs, "cut_%s_x" % nm, (side * (XW + 0.18), S["YE"] + 0.0, zo - sz * 0.0), 0.3, 1.0,
+                    (side, 0, 0), "cut_lierre", flip=side < 0)
+            cl.hang(m, cs, "cut_%s_z" % nm, (side * (XW - 0.0), S["YE"] + 0.0, zo + sz * 0.18), 0.3, 0.8,
+                    (0, 0, sz), "cut_lierre", flip=front)
+    jb = {"all": "pierre", "+y": "terre_verte"}
+    for side, ks in ((1, (0,)), (-1, (0, 1))):
+        for k in ks:
+            w = B["windows"][side].get(k)
+            if w:
+                cb.window_box(m, S, cs, "jardiniere_%s_%d" % (cb.sn(side), k), side, w,
+                              ["cut_fougere", "cut_herbes", "cut_fougere"], box_mat=jb)
+
+
 def build():
     S = cb.spec()
-    m = cl.begin(NAME, PALETTE, EXTRA, emblem_soleil)
+    m = cl.begin(NAME, PALETTE, EXTRA, emblem_soleil, panel_ornament=orn_glyphe)
     o = dict(
         panel="pierre_glyphes", gable_mat="pierre_glyphes", post_mat="pierre", capital_mat="pierre",
         frieze_mat="pierre_glyphes", roof_mat={"all": "canvas_in", "+y": "toit_feuilles", "-y": "canvas_in"},
@@ -452,6 +539,7 @@ def build():
     cs = B["caisse"]
     X = {"particles": [], "anchors": {}}
     masks(m, S, cs)
+    vie_ruines(m, S, cs, B)
     # grappes de cristaux turquoise : une grande sur le faitage arriere, deux petites a l'avant
     _b0, c0 = dk.crystal_cluster(m, cs, 0, (0.0, S["YC"] - 0.02, -2.32), s=1.3, n=5, seed=3)
     X["particles"].append({"pos": [round(c0[0], 3), round(c0[1] + 0.35, 3), round(c0[2], 3)], "kind": "turquoise",

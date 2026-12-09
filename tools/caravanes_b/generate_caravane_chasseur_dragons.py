@@ -450,6 +450,30 @@ def harpoon(m, S, cs):
         m.box(cs, "harpon_crochet_%d_bec" % i, b0, q[1] - 0.045, zz - 0.03, b1, q[1] + 0.07, zz + 0.03, "iron_s")
 
 
+# ---------------------------------------------------------------- 1.48 : epines dorsales et serres sur le toit
+def epines_serres(m, S, cs):
+    """Le toit en dos de dragon (1.48) : une grande epine d'os recourbee vers l'arriere sur les embouts des arceaux
+    (sauf l'arceau avant, sous le crane ; os puis pointe de corne sombre), et aux quatre coins des rives une serre
+    de trois griffes qui agrippe le bord du toit (phalange d'os, griffes recourbees vers le bas par-dessus
+    l'avant-toit)."""
+    XR, YR = S["XR"], S["YR"]
+    for k, zz in enumerate(S["RIBS"][:-1]):       # pas sur l'arceau avant : le crane y regne
+        for side in (1, -1):
+            corne(m, cs, "epine_%d_%s" % (k, cb.sn(side)), (side * (XR + 0.02), YR + 0.08, zz),
+                  (side * 0.3, 1.0, -0.15), 0.46, 0.1, segs=3, curl=(0.0, -0.12, -0.28),
+                  mats=["bone_s", "bone_s", "horn_s"], taper=0.28)
+    for k, zr in enumerate((S["ZRF"] - 0.1, S["ZRB"] + 0.1)):
+        for side in (1, -1):
+            nm = "serre_%d_%s" % (k, cb.sn(side))
+            x0, x1 = cb.xs(side, XR - 0.2, XR - 0.02)
+            m.box(cs, nm + "_phalange", x0, YR + 0.02, zr - 0.09, x1, YR + 0.13, zr + 0.09, "bone_s",
+                  frame=cl.Frame((side * (XR - 0.11), YR + 0.075, zr), cl._rz(side * 14.0)))
+            for i, dz in enumerate((-0.07, 0.0, 0.07)):
+                corne(m, cs, "%s_griffe_%d" % (nm, i), (side * (XR - 0.06), YR + 0.09, zr + dz),
+                      (side * 1.0, 0.15, dz * 2.0), 0.24 if i == 1 else 0.2, 0.05, segs=3,
+                      curl=(0.0, -0.55, 0.0), mats=["bone_s", "horn_s", "horn_s"], taper=0.3)
+
+
 # ---------------------------------------------------------------- chargement du toit
 def _arbalete(pl, it, o, base):
     """Arbalete lourde sur son affut, couchee le long de z (carreau vers l'arriere) : affut, fut, arc de fer, corde,
@@ -700,7 +724,7 @@ def build():
         lash_mat="chain", lug_band="iron_s", lug_lock="iron_s", bracket_mat="iron_s", finial_mat="bone_s",
         stud_mat="iron_s",
         lantern_att=dict(item="minecraft:lantern", fallback=None, light="chaude"),
-        wheel_kw=dict(cap_mat="iron_s"), side_barrel=False,
+        wheel_kw=dict(cap_mat="iron_s", inner_band_mat="bone_s"), side_barrel=False, skirt_mat="ecailles",
         # 1.43 : porte arriere et interieur (lanterne du plafond : os lanterne_7, le brasero occupe lanterne_6)
         door_deco=porte_deco, interior_fn=interieur, interior_lantern_k=7, interior_lantern_z=-1.8,
         hinge_mat="iron_s", handle_mat="bone_s",
@@ -712,6 +736,7 @@ def build():
     dragon_skull(m, S, cs, X)
     trophies(m, S, cs, B)
     harpoon(m, S, cs)
+    epines_serres(m, S, cs)
     brazier(m, S, cs, B, X)
     porch_skulls(S, B)
     return m, S, B, X

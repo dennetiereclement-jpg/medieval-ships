@@ -2130,6 +2130,97 @@ Pour chaque caravane, la planche montre le modèle complet (pièces rapportées 
 extérieures) et l'écart en rouge. Les vues sont faites à 30 et 20 blocs, à la densité d'un écran 1080p, et agrandies
 deux fois.
 
+### Modèles 1.48 : un thème plus affirmé pour chaque caravane (caravanes 6–10)
+
+Les générateurs `tools/caravanes_b/` donnent à chaque caravane des détails de son thème, dans le contrat de la 1.45
+(intérieur à part, LOD, faces cachées). Rien de ce qui a été retiré en 1.44 ne revient : ni coffres, ni marches, ni
+drapeaux. Ne changent pas :
+
+- la vue de pilotage (`dimensions`, `camera_focus`) ;
+- les os, les pivots animés, `doors`, `seats` et `dyeable` ;
+- les lanternes et leurs `lights` ;
+- les boîtes de collision du corps.
+
+**Commun** (`caravane_base_b.py`, `carlib_b.py`) :
+
+- roues : rais galbés (`taper` : un pied plus large sur le premier tiers depuis le moyeu) et frette intérieure du
+  moyeu (`inner_band_mat`) ;
+- dessous (`underside`, option `fleche`) : flèche ferrée de trois frettes entre les deux trains, deux tirants jusqu'à
+  l'essieu arrière, seau à graisse pendu à son crochet. L'industrielle garde son dessous mécanique (`fleche=False`) ;
+- `panel_ornament` (`cl.begin`) : l'ornement des panneaux encadrés est propre au thème et remplace le losange.
+  Il n'agit pas chez le chasseur, dont les panneaux sont en écailles ;
+- `window_box` : jardinière sous une fenêtre de flanc, posée sous l'appui sur deux consoles. Les plantes sont des plans
+  croisés `cut_*`, qui ne cachent que le bas de la vitre ;
+- peintres découpés `p_cut_fougere_f`, `p_cut_herbes_f`, `p_cut_lierre_f`.
+
+**Par caravane** :
+
+- **Industrielle** :
+  - plaques rivetées à engrenage et flamme sur les panneaux ;
+  - cornières de tôle rivetées aux quatre poteaux d'angle ;
+  - conduite de vapeur en cuivre le long du flanc droit : colonne montante, coude et brides de laiton, colliers,
+    volant de vanne, sifflet qui fume (nouvelle particule `vapeur` à sa bouche) ;
+  - râtelier d'outils (pelle à charbon, pioche) sur le panneau arrière gauche ;
+  - bas de caisse en tôle.
+- **Ruines** :
+  - glyphe ancien en méandre, incrusté de turquoise, sur les panneaux ;
+  - mousse sur les embouts des arceaux ;
+  - pinacles de pierre ébréchés et moussus aux quatre coins du toit ;
+  - lierre aux poteaux d'angle ;
+  - jardinières de pierre (fougères, herbes fleuries) sous trois fenêtres.
+- **Corsaire** :
+  - rose des vents dorée à nord rouge sur les panneaux ;
+  - roue de gouvernail (bois clair, poignées et moyeu dorés) sur le panneau arrière gauche ;
+  - ancre dorée (jas de bois cerclé, organeau, corde) sur le panneau arrière droit ;
+  - cloche de poupe en laiton au-dessus de la porte arrière (au-dessus du vantail ouvert) ;
+  - bas de caisse en bordages.
+- **Archimage** :
+  - croissant de lune doré et étoiles sur les panneaux ;
+  - tourelle de mage au milieu du toit, à la place du casier à parchemins (même os `bagage_3`). Elle a une tour à
+    runes percée de quatre fenêtres violettes lumineuses, des pilastres et une corniche dorés, une flèche à gradins de
+    toile étoilée, une aiguille et un cristal lumineux. Son sommet est à 4,125, sous le haut actuel du modèle ;
+  - deux carillons de cristaux lumineux sous l'avant-toit arrière ;
+  - jardinières de lavande et de fougères (consoles dorées) sous les trois fenêtres.
+- **Chasseur de dragons** :
+  - grandes épines d'os, à pointe de corne, recourbées vers l'arrière sur les embouts des deux arceaux arrière (pas
+    sur l'arceau avant, que domine le crâne) ;
+  - serre de trois griffes aux quatre coins des rives ;
+  - bas de caisse en écailles ;
+  - frettes de moyeu en os.
+
+**Mesures** (avant : 0b205342a, 1.47.0) :
+
+| Caravane | Quads du complet | Éléments | Quads du LOD (part du complet) | Éléments du LOD | Atlas |
+|---|---|---|---|---|---|
+| industrielle | 5344 → 5879 (× 1,10) | 1011 → 1103 | 1910 → 2117 (36,0 %) | 353 → 386 | 1024 × 1024 |
+| ruines | 4765 → 5310 (× 1,11) | 916 → 1031 | 1712 → 1920 (36,2 %) | 320 → 360 | 1024 × 1024 |
+| corsaire | 4762 → 5401 (× 1,13) | 915 → 1023 | 1721 → 1956 (36,2 %) | 320 → 358 | 1024 × 1024 |
+| archimage | 5352 → 5910 (× 1,10) | 1042 → 1153 | 1935 → 2182 (36,9 %) | 364 → 403 | 1024 × 1024 |
+| chasseur de dragons | 5433 → 6104 (× 1,12) | 1030 → 1142 | 1904 → 2145 (35,1 %) | 360 → 399 | 1024 × 1024 |
+
+- Budget de la 1.48 tenu : complet ≤ 1,3 × 1.47 et LOD ≤ 45 % du complet. Le LOD garde les mêmes os, portes, lanternes
+  et la même texture.
+- Les audits sont à zéro : aucune face coplanaire, aucun trou, aucune pièce trop fine.
+- Descripteurs :
+  - identiques à la 1.47 sauf deux points ;
+  - les boîtes des objets du toit, recalculées sur la géométrie, changent chez l'archimage (la tourelle remplace le
+    casier : 3 boîtes) et chez les ruines (2 boîtes du rouleau de gauche, un peu plus étroites) ;
+  - l'industrielle a une particule `vapeur` de plus.
+
+**Vues en jeu** : `CaravanLooksBGameTest`, dans le scénario `caravanes`, utilise une bande à part, au sud du terrain.
+Pour chaque caravane, il fait cinq captures à 6–7 blocs :
+
+- `caravanes_148_b_<id>_avant` : trois quarts avant gauche ;
+- `…_profil` : profil gauche ;
+- `…_arriere_basse` : trois quarts arrière droit, vu bas ;
+- `…_neige` : vu d'au-dessus, la neige posée. Le test vérifie que la neige se pose sur le toit ;
+- `…_nuit` : de nuit, quelqu'un à bord. Le test vérifie que les lanternes sont allumées.
+
+Il compte les 25 captures. Les captures « avant » ont été faites avec les modèles de la 1.47 sur la branche
+`feat/caravanes-148-visuel-b` (commit e749e4154). Les captures « après » (commit 8f1c9b097) les ont remplacées sur les
+branches `test-results-<variante>-feat-caravanes-148-visuel-b`. Les quatre variantes (vanilla, lithium, decor,
+sodium) sont vertes, en solo comme en serveur dédié.
+
 ## Tests
 
 - JUnit : `CaravanMotionTest` (cinématique, attelage, pentes, murs, eau, place libre), `CaravanSpecTest` (descripteurs),
