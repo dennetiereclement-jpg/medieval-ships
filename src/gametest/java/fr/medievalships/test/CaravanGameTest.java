@@ -782,6 +782,8 @@ public final class CaravanGameTest {
 		CaravanRouteGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.47.0: beasts tied behind, creatures aboard, village life (team B; a strip of its own beside the platform)
 		CaravanCargoGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.48.0 (team B): the looks of the caravans 6 to 10, five views of each (a strip of its own south of the terrain's)
+		CaravanLooksBGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {
