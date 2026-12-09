@@ -372,11 +372,13 @@ final class CaravanCargoGameTest {
 		double[] side = server.computeOnServer(srv -> {
 			CaravanEntity c = active(srv);
 			double[] b = c.spec().bodyBounds();
-			double[] w = c.pose().toWorld(b[3] + 3.0, 0, (b[2] + b[5]) / 2 + 1.5);
-			return new double[] {w[0], w[2]};
+			double mid = (b[2] + b[5]) / 2;
+			double[] w = c.pose().toWorld(b[3] + 3.0, 0, mid + 2.5), u = c.pose().toWorld(b[3] + 3.0, 0, mid + 4.0),
+					v = c.pose().toWorld(b[3] + 3.5, 0, mid - 2.0);
+			return new double[] {w[0], w[2], u[0], u[2], v[0], v[2]};
 		});
-		// a tamed dog, held on a leash
-		UUID dog = spawn(server, EntityType.WOLF, side[0], side[1], true, false);
+		// a tamed dog, held on a leash (held still beside the flank, off the line of the click)
+		UUID dog = spawn(server, EntityType.WOLF, side[0], side[1], false, false);
 		server.computeOnServer(srv -> {
 			MobEntity m = mob(srv, dog);
 			if (m instanceof TameableEntity t) {
@@ -430,7 +432,7 @@ final class CaravanCargoGameTest {
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
 
 		// a cow held on a leash does not board (too big): told to tie it behind
-		UUID calf = spawn(server, EntityType.COW, side[0], side[1] + 1.5, true, false);
+		UUID calf = spawn(server, EntityType.COW, side[2], side[3], false, false);
 		server.computeOnServer(srv -> {
 			MobEntity m = mob(srv, calf);
 			if (m != null) {
@@ -452,7 +454,7 @@ final class CaravanCargoGameTest {
 		});
 
 		// a villager near the player: Shift + right click with the lead and nobody held
-		UUID vil = spawn(server, EntityType.VILLAGER, side[0] + 1.2, side[1] - 2.0, false, false);
+		UUID vil = spawn(server, EntityType.VILLAGER, side[4], side[5], false, false);
 		context.waitTicks(3);
 		clickBody(context, server, true);
 		context.waitTicks(5);
@@ -511,10 +513,12 @@ final class CaravanCargoGameTest {
 		double[] side = server.computeOnServer(srv -> {
 			CaravanEntity c = active(srv);
 			double[] b = c.spec().bodyBounds();
-			double[] w = c.pose().toWorld(b[3] + 3.0, 0, (b[2] + b[5]) / 2 + 1.5);
-			return new double[] {w[0], w[2]};
+			double[] w = c.pose().toWorld(b[3] + 2.0, 0, b[2] + 1.0);
+			return new double[] {w[0], w[2], b[2]};
 		});
-		UUID cow = spawn(server, EntityType.COW, side[0], side[1], true, false);
+		final double rearZ = side[2];
+		// a cow held on a leash near the rear corner (held still for the click, off its line)
+		UUID cow = spawn(server, EntityType.COW, side[0], side[1], false, false);
 		server.computeOnServer(srv -> {
 			MobEntity m = mob(srv, cow);
 			if (m != null) {
@@ -531,7 +535,13 @@ final class CaravanCargoGameTest {
 		double[] w1 = where(server, cow);
 		int[] l1 = leads(server, strip);
 		int[] k1 = counts(server);
-		boolean ownerTold = server.computeOnServer(srv -> player(srv).getUuid().equals(lastOwner));
+		boolean ownerTold = server.computeOnServer(srv -> {
+			MobEntity m = mob(srv, cow);
+			if (m != null) {
+				m.setAiDisabled(false); // it walks from now on
+			}
+			return player(srv).getUuid().equals(lastOwner);
+		});
 		log.accept("caravanes 1.47: a cow held on a leash, right click on the body: tied " + (w1 == null ? "?" : (int) w1[2]) + "; leads " + str(l0) + " -> " + str(l1));
 		check.accept(summoned && w1 != null && w1[2] == 1 && k1[0] == k0[0] + 1, "caravanes 1.47: the right click on the body, lead in hand, ties the cow held "
 				+ "behind the caravan");
@@ -551,11 +561,11 @@ final class CaravanCargoGameTest {
 		int[] k3 = counts(server);
 		check.accept(w3 != null && w3[3] == 1 && w3[2] == 0 && k3[1] == k1[1] + 1 && total(l3) == total(l0) && l3[2] == 0,
 				"caravanes 1.47: a click on the cow takes its leash back in hand (" + str(l3) + ")");
-		// tied again
-		clickBody(context, server, false);
+		// tied again (the click's entry point, the player beside it; the real click was checked above)
+		ActionResult again = server.computeOnServer(srv -> CaravanCargo.interact(active(srv), player(srv), Hand.MAIN_HAND));
 		context.waitTicks(5);
 		double[] w4 = where(server, cow);
-		check.accept(w4 != null && w4[2] == 1, "caravanes 1.47: tied again");
+		check.accept(again != null && again.isAccepted() && w4 != null && w4[2] == 1, "caravanes 1.47: tied again (" + again + ")");
 
 		// the owner drives: the trot at most
 		server.computeOnServer(srv -> CaravanApi.board(active(srv), player(srv)));
@@ -615,12 +625,16 @@ final class CaravanCargoGameTest {
 		check.accept(w7 != null && w7[3] == 1 && total(l7) == total(l6) && l7[2] == 0, "caravanes 1.47: dismissed with its owner near, the leash goes back to his "
 				+ "hand, nothing lying, nothing doubled (" + str(l7) + ")");
 
-		// dismissed, the owner far: one lead at the cow's feet
-		summon(server, cx, cz);
+		// dismissed, the owner far: one lead at the cow's feet (a new caravan summoned with the cow just behind its rear)
+		double[] at = server.computeOnServer(srv -> {
+			MobEntity m = mob(srv, cow);
+			return m == null ? new double[] {cx, cz} : new double[] {m.getX(), m.getZ() - rearZ + 1.5};
+		});
+		summon(server, at[0], at[1]);
 		context.waitTicks(5);
 		ActionResult tied = server.computeOnServer(srv -> CaravanCargo.interact(active(srv), player(srv), Hand.MAIN_HAND));
 		context.waitTicks(3);
-		JungleGameTest.tp(server, cx + 3, Y, cz + 45, 0, 10);
+		JungleGameTest.tp(server, at[0] + 3, Y, at[1] + 30, 0, 10);
 		context.waitTicks(5);
 		int[] l8 = leads(server, strip);
 		int[] k8 = counts(server);

@@ -371,6 +371,7 @@
   "medievalships.caravane.betes.attachees_allure": "%s bête(s) attachée(s) derrière la caravane : on ira %s.",
   "medievalships.caravane.betes.attachees_plein": "%s bête(s) attachée(s) derrière (pas plus de %s).",
   "medievalships.caravane.betes.plein": "Pas plus de %s bêtes attachées derrière la caravane.",
+  "medievalships.caravane.betes.trop_loin": "Approchez vos bêtes de l'arrière de la caravane pour les attacher.",
   "medievalships.caravane.betes.refus": "Vous n'êtes pas autorisé à charger la caravane de %s.",
   "medievalships.caravane.betes.pas_a_vous": "Cette bête est attachée à la caravane de %s.",
   "medievalships.caravane.betes.plafond": "Des bêtes sont attachées derrière : pas plus vite que le trot.",

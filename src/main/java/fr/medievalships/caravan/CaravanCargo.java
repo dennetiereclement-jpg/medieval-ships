@@ -233,12 +233,18 @@ public final class CaravanCargo {
 	/** Lead in hand, beasts held: they are tied behind (as many as there is room for). */
 	private ActionResult tie(ServerWorld world, ServerPlayerEntity sp, List<MobEntity> held, CaravanSettings cs) {
 		int room = cs.maxLeashed - tied.size();
-		int done = 0;
+		int done = 0, far = 0;
+		double[] hook = rearWorld(1.0);
+		double reach = CaravanCargoRules.FETCH_DISTANCE * CaravanCargoRules.FETCH_DISTANCE;
 		for (MobEntity mob : held) {
 			if (done >= room) {
 				break;
 			}
-			if (mob.hasPassengers() || mob == caravan || tied.contains(mob.getUuid())) {
+			if (mob.hasPassengers() || tied.contains(mob.getUuid())) {
+				continue;
+			}
+			if (mob.squaredDistanceTo(hook[0], hook[1], hook[2]) > reach) {
+				far++; // too far from the rear: the vanilla leash would snap at once; it stays with the player
 				continue;
 			}
 			mob.attachLeash(caravan, true);
@@ -256,12 +262,13 @@ public final class CaravanCargo {
 			}
 		}
 		if (done == 0) {
-			sp.sendMessage(Text.translatableWithFallback("medievalships.caravane.betes.plein", "Pas plus de %s bêtes attachées derrière la caravane.",
-					cs.maxLeashed).formatted(Formatting.YELLOW), true);
+			sp.sendMessage((far > 0 && room > 0 ? Text.translatableWithFallback("medievalships.caravane.betes.trop_loin",
+					"Approchez vos bêtes de l'arrière de la caravane pour les attacher.")
+					: Text.translatableWithFallback("medievalships.caravane.betes.plein", "Pas plus de %s bêtes attachées derrière la caravane.",
+							cs.maxLeashed)).formatted(Formatting.YELLOW), true);
 			return ActionResult.FAIL;
 		}
-		double[] r = rearWorld(1.0);
-		world.playSound(null, r[0], r[1], r[2], SoundEvents.ENTITY_LEASH_KNOT_PLACE, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+		world.playSound(null, hook[0], hook[1], hook[2], SoundEvents.ITEM_LEAD_TIED, SoundCategory.NEUTRAL, 1.0f, 1.0f);
 		int tier = CaravanCargoRules.capTier(cs.leashedMaxTier);
 		String pace = tier == CaravanGears.SLOW ? "au pas" : tier == CaravanGears.MEDIUM ? "au trot" : "";
 		if (done < held.size() && tied.size() >= cs.maxLeashed) {
@@ -285,7 +292,7 @@ public final class CaravanCargo {
 		slotCount = -1;
 		untiedTotal++;
 		mob.getNavigation().stop();
-		sp.getEntityWorld().playSound(null, mob.getX(), mob.getY() + 0.5, mob.getZ(), SoundEvents.ENTITY_LEASH_KNOT_BREAK, SoundCategory.NEUTRAL, 0.8f, 1.0f);
+		sp.getEntityWorld().playSound(null, mob.getX(), mob.getY() + 0.5, mob.getZ(), SoundEvents.ITEM_LEAD_UNTIED, SoundCategory.NEUTRAL, 0.8f, 1.0f);
 	}
 
 	/** Shift + right click, lead in hand, creatures held: those who may ride board (their lead given back). */
