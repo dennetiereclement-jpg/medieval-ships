@@ -84,6 +84,8 @@ public final class CaravanAnim {
 	public String lastReaction;
 	public int steps;
 	private final Random random = Random.create();
+	/** 1.48.0 (team C): the swing of the barding's cloth ({@link fr.medievalships.client.model.ArmorCloth}). */
+	public final fr.medievalships.client.model.ArmorCloth.Swing cloth148 = new fr.medievalships.client.model.ArmorCloth.Swing();
 
 	private CaravanAnim(@Nullable CaravanModels.Horse horse, long seed) {
 		this.horse = horse;
@@ -192,6 +194,13 @@ public final class CaravanAnim {
 		}
 		if (animate && dt > 0) {
 			swing(e, dt, kick);
+			if (gait != null) {
+				// 1.48.0 (team C): the barding's skirts and fringes float with the speed, the turns and the beat of the steps
+				cloth148.update(dt, e.forwardSpeed(), e.acceleration(), -e.turnRate(), gait.weight(HorseGait.WALK), gait.weight(HorseGait.TROT),
+						gait.weight(HorseGait.GALLOP) + gait.weight(HorseGait.CANTER), gait.phase());
+			}
+		} else if (!animate) {
+			cloth148.rest();
 		}
 	}
 

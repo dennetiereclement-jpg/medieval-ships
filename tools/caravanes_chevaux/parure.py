@@ -103,8 +103,8 @@ def build():
 
     # guirlande : trois fleurs le long de l'encolure, de chaque côté (à gauche contre l'encolure, à droite sur les crins)
     for k in range(3):
-        a, b = 5.6 + 2.7 * k, -2.0 - 0.35 * k
-        for suf, z in (("_g", -3.9), ("_d", 5.7)):
+        a, b = 5.0 + 2.2 * k, -2.0 - 0.05 * k             # 1.48.0 : la dernière au-dessus du poitrail des bardes
+        for suf, z in (("_g", -4.0), ("_d", 5.85)):         # 1.48.0 : hors des lames du crinet des bardes
             p = NECK_O + NECK_R @ cl.v3(a, b, 0)
             p[2] = z
             plane(m, "MainNeck1", "fleur%d%s" % (k + 1, suf), p, (3.0, 3.0), "z", (0, 0, NECK_A + 8 * (k - 1)), k + 1)
@@ -112,7 +112,7 @@ def build():
     # grelots : sous la bande du poitrail, devant chaque épaule (deux par épaule, deux plans croisés chacun)
     for bone, sg in (("FrontLeft", -1), ("FrontRight", 1)):
         for k, (z, dy) in enumerate(((5.2, 0.0), (7.7, 0.35))):
-            c = cl.v3(-15.75, 23.25 + dy, sg * z)
+            c = cl.v3(-16.0, 23.0 + dy, sg * z)                 # 1.48.0 : sous la plaque de poitrail des bardes
             suf = "%s%d" % ("_g" if sg < 0 else "_d", k)
             plane(m, bone, "grelot" + suf + "_face", c, (2.1, 2.1), "x", (0, 0, 0), 4)
             plane(m, bone, "grelot" + suf + "_profil", c, (2.1, 2.1), "z", (0, 0, 0), 4)

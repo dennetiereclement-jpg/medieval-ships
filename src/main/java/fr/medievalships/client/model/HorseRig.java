@@ -542,6 +542,8 @@ public final class HorseRig {
 		final List<float[]> frames = new ArrayList<>();
 		/** "brut" (drawn as written, on a Blockbench horse) or "brut, miroir X" (on a horse read from a Bedrock file). */
 		public String frameName = "brut";
+		/** 1.48.0 (team C): its pans of cloth that float with the gait ({@link ArmorCloth}; none when read without them). */
+		public final List<ArmorCloth.Pan> pans = new ArrayList<>();
 
 		Armor(BbModel model) {
 			this.model = model;
@@ -581,6 +583,7 @@ public final class HorseRig {
 			float[] rest = BbModel.toBlocks(model.restTransform(hb));
 			a.frames.add(bedrock ? BbModel.multiply(rest, MIRROR_X) : rest);
 		}
+		a.pans.addAll(ArmorCloth.pans(armor)); // 1.48.0 (team C)
 		return a;
 	}
 

@@ -32,6 +32,7 @@ import fr.medievalships.MedievalShips;
 import fr.medievalships.core.caravan.CaravanDyes;
 import fr.medievalships.core.caravan.CaravanJournal;
 import fr.medievalships.core.caravan.CaravanType;
+import fr.medievalships.core.caravan.HorseArmorStyle;
 import fr.medievalships.core.caravan.HorseBond;
 import fr.medievalships.core.caravan.HorseCare;
 import fr.medievalships.core.caravan.HorseCoat;
@@ -41,7 +42,7 @@ import fr.medievalships.core.caravan.HorseFinery;
  * The players each owner lets into his caravan ({@code /caravane autoriser <joueur>}, 1.42.0) and, since 1.43.0, each
  * owner's travelling trunk ({@link CaravanTrunk}, shared by his ten caravans) and, since 1.44.0, the coat he chose for his
  * horse ({@link HorseCoat}) and, since 1.46.0, his horse as a companion (the bond, its name: {@link HorseBond}) and, since 1.47.0,
- * his caravan's destination ({@link CaravanRoute}), kept in the overworld's
+ * his caravan's destination ({@link CaravanRoute}) and, since 1.48.0, the armour he chose for his horse ({@link HorseArmorStyle}), kept in the overworld's
  * {@code data/medievalships_caravanes.dat} (plain JSON inside, like {@code ShipData}; each item of a trunk as its SNBT,
  * with its data components). The caravans themselves are never saved (see {@link CaravanEntity}).
  *
@@ -73,6 +74,15 @@ public final class CaravanData extends PersistentState {
 		Map<String, String> finery = new LinkedHashMap<>();
 		/** 1.47.0 (team C): owner UUID -> his travel journal. */
 		Map<String, CaravanJournal> journals = new LinkedHashMap<>();
+		/** 1.48.0 (team C): owner UUID -> the armour he chose for his horse ({@code HorseArmorStyle.Choice#encode}: "aucune", "royale"...). */
+		Map<String, String> armors = new LinkedHashMap<>();
+
+		/** 1.48.0 (team C): the map a file of an older version lacks. */
+		void fill148C() {
+			if (armors == null) {
+				armors = new LinkedHashMap<>();
+			}
+		}
 
 		/** 1.47.0 (team C): the maps a file of an older version lacks. */
 		void fill147C() {
@@ -136,6 +146,7 @@ public final class CaravanData extends PersistentState {
 					c.routes = new LinkedHashMap<>(); // 1.47 A
 				}
 				c.fill147C(); // 1.47.0 (team C): dyes, finery, journals
+				c.fill148C(); // 1.48.0 (team C): the armours chosen
 				d.contents = c;
 			}
 		} catch (Exception e) {
@@ -510,6 +521,29 @@ public final class CaravanData extends PersistentState {
 		if (contents.dyes.remove(key) != null | contents.finery.remove(key) != null | contents.journals.remove(key) != null) {
 			markDirty();
 		}
+	}
+
+	// ------------------------------------------------------------------ 1.48.0 (team C): the horse's armour
+
+	/** The armour an owner chose for his horse (automatic when he chose none: each caravan's own barding). */
+	public HorseArmorStyle.Choice armor(UUID owner) {
+		return HorseArmorStyle.Choice.decode(contents.armors.get(owner.toString()));
+	}
+
+	/** Saves an owner's armour (automatic removes his entry); false when it did not change. */
+	public boolean setArmor(UUID owner, HorseArmorStyle.Choice choice) {
+		String key = owner.toString();
+		String now = choice == null ? "" : choice.encode();
+		if (now.equals(contents.armors.getOrDefault(key, ""))) {
+			return false;
+		}
+		if (now.isEmpty()) {
+			contents.armors.remove(key);
+		} else {
+			contents.armors.put(key, now);
+		}
+		markDirty();
+		return true;
 	}
 
 	/** The names (or UUIDs) of the players an owner lets in. */

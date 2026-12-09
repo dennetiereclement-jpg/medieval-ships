@@ -879,6 +879,14 @@ public final class BbModel {
 	/** Applied while reading (see {@link FaceFilter}), or null: every face. */
 	private final FaceFilter faceFilter;
 
+	/**
+	 * 1.48.0 (team C): the prefix of the elements of an armour that float with the gait ({@link #BbModel(JsonObject, Split,
+	 * FaceFilter, boolean)}: the caparison's skirts, the fringes).
+	 */
+	public static final String PAN_PREFIX = "pan_";
+	/** 1.48.0: each {@link #PAN_PREFIX} element read as a bone of its own (see the constructor). */
+	private final boolean pans;
+
 	public BbModel(Reader reader) {
 		this(reader, null);
 	}
@@ -896,8 +904,20 @@ public final class BbModel {
 	 * {@code WreckPatch}); the same reading as from a file.
 	 */
 	public BbModel(JsonObject root, Split split, FaceFilter faces) {
+		this(root, split, faces, false);
+	}
+
+	/**
+	 * 1.48.0 (team C): with {@code pans}, every element whose name starts with {@link #PAN_PREFIX} directly in a group (an
+	 * armour's caparison skirt, a fringe: {@code docs/CARAVANES_CHEVAUX.md}, the armours' contract) is read as a bone of its
+	 * own, named like the element, child of that group, pivoting about the element's {@code origin}, without a rotation of its
+	 * own (the picture at rest does not change) and moved by the frame ({@link Bone#isAnimated}): the renderer turns it
+	 * ({@link #addRotation}) to make the cloth float.
+	 */
+	public BbModel(JsonObject root, Split split, FaceFilter faces, boolean pans) {
 		this.split = split;
 		this.faceFilter = faces;
+		this.pans = pans;
 		JsonObject res = root.has("resolution") ? root.getAsJsonObject("resolution") : null;
 		textureWidth = res != null ? res.get("width").getAsInt() : 16;
 		textureHeight = res != null ? res.get("height").getAsInt() : 16;
@@ -999,6 +1019,18 @@ public final class BbModel {
 				JsonObject el = elements.get(c.getAsString());
 				if (el != null && (!el.has("visibility") || el.get("visibility").getAsBoolean())) {
 					Bone into = bone;
+					if (pans && el.has("name") && el.get("name").getAsString().startsWith(PAN_PREFIX)) {
+						// 1.48.0: a pan of cloth, a bone of its own about its element's origin (moved each frame)
+						Bone pan = new Bone(el.get("name").getAsString(), bones.size(), vec(el, "origin", 0), new float[3]);
+						pan.parent = bone;
+						pan.fx = bone.fx;
+						pan.animated = true;
+						bones.add(pan);
+						bonesByName.putIfAbsent(pan.name, pan);
+						bone.children.add(pan);
+						readCube(el, pan);
+						continue;
+					}
 					if (split != null && split.parent().equals(bone.name) && el.has("name") && split.takes(el.get("name").getAsString())) {
 						if (part == null) {
 							part = new Bone(split.bone(), bones.size(), bone.origin.clone(), new float[3]);

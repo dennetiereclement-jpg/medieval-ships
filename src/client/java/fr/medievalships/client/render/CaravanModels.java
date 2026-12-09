@@ -450,7 +450,7 @@ public final class CaravanModels {
 		if (json == null) {
 			return; // the armours come with the horses' team: the horse is drawn bare meanwhile (told in the summary)
 		}
-		BbModel m = new BbModel(json, null, null);
+		BbModel m = new BbModel(json, null, null, true); // 1.48.0 (team C): its pan_* elements float with the gait (ArmorCloth)
 		ARMOR_MODELS.put(t, m);
 		List<Identifier> tex = textures(manager, json, "caravane_armure_" + t.id(), id.toString());
 		ARMOR_TEXTURES.put(t, tex);
