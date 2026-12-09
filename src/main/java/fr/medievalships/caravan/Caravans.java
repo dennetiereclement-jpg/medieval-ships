@@ -81,6 +81,7 @@ public final class Caravans implements ModInitializer {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> CaravanCommands.register(dispatcher));
 		CaravanWhistle.register(); // 1.44.0: the key "Appeler ma caravane"
 		CaravanBond.register(); // 1.46.0: the key "Flatter le cheval" (team A, the companion horse)
+		CaravanCargo.register(); // 1.47.0 B: a click on a tied beast takes its leash back; creatures set down when their owner goes far
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CaravanManager.onDisconnect(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CaravanManager.dismissAll("arret"));
 		// 1.44.0: solid caravans (their worlds forgotten on unload, the players standing on a roof are not flying)

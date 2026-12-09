@@ -92,6 +92,38 @@ public final class CaravanSeating {
 	}
 
 	/**
+	 * 1.47.0 (team B): the seat a player takes when creatures ride inside: as {@link #seatFor(boolean, boolean[])}; when
+	 * every seat he may take is held, the first seat inside held by a creature ({@code beast}: it steps down for him, the
+	 * players come first); -1 when every seat inside is held by players. A creature never holds the bench.
+	 *
+	 * @param beast one entry per seat: held by a creature (not a player)
+	 */
+	public static int seatFor(boolean owner, boolean[] occupied, boolean[] beast) {
+		int s = seatFor(owner, occupied);
+		if (s >= 0 || beast == null) {
+			return s;
+		}
+		for (int i = CaravanSpec.DRIVER + 1; i < occupied.length && i < beast.length; i++) {
+			if (beast[i]) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
+	 * 1.47.0 (team B): the seat a creature takes inside (the first free one, never the bench); -1 when none is free.
+	 */
+	public static int seatForCreature(boolean[] occupied) {
+		for (int i = CaravanSpec.DRIVER + 1; i < occupied.length; i++) {
+			if (!occupied[i]) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
 	 * Where a passenger of a seat steps down, in the order to try (local (x, z) of the body, +x left, +z forward): beside the
 	 * seat on its side (the driver on the left of the bench), then the other side, then behind the caravan, then in front of
 	 * the horse's shoulders. The caller keeps the first spot that is free and on the ground.

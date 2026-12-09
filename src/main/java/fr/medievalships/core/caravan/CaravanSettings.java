@@ -190,6 +190,30 @@ public final class CaravanSettings {
 	/** 1.46.0: arrows and bolts stick in the body (else they fall at its foot); the projectiles never go through it. */
 	public boolean arrowsStick = true;
 
+	// ---- 1.47.0: beasts, passengers and villages (team B, {@link CaravanCargoRules})
+	/** 1.47.0: beasts held on a leash can be tied behind the caravan (a lead in hand, a right click on it). */
+	public boolean leashBeasts = true;
+	/** 1.47.0: the beasts tied behind at once, 0-8 (0: none). */
+	public int maxLeashed = CaravanCargoRules.DEFAULT_MAX_LEASHED;
+	/** 1.47.0: the fastest step with beasts tied behind: 1 the walk, 2 the trot (default), 3 the gallop (no limit). */
+	public int leashedMaxTier = CaravanCargoRules.DEFAULT_TIER;
+	/** 1.47.0: villagers and small animals ride inside (seats 1 to 4), the players always first. */
+	public boolean mobPassengers = true;
+	/** 1.47.0: farther than this from its owner (blocks, 16-128), a caravan sets its creatures down beside it. */
+	public double passengersStayRange = CaravanCargoRules.DEFAULT_STAY_RANGE;
+	/** 1.47.0: the villagers turn their heads to a caravan rolling through their village, children run beside it, a golem offers a flower. */
+	public boolean villageLife = true;
+	/** Client (1.47.0): the beasts tied behind and the step they allow, next to the horseshoes of the driver's HUD. */
+	public boolean cargoHud = true;
+
+	/** 1.47.0 (team B): clamps the values of the beasts' block. */
+	private void sanitizeCargo147() {
+		maxLeashed = Math.max(0, Math.min(CaravanCargoRules.MAX_LEASHED, maxLeashed));
+		leashedMaxTier = CaravanCargoRules.capTier(leashedMaxTier);
+		passengersStayRange = clamp(passengersStayRange, CaravanCargoRules.MIN_STAY_RANGE, CaravanCargoRules.MAX_STAY_RANGE,
+				CaravanCargoRules.DEFAULT_STAY_RANGE);
+	}
+
 	/** 1.46.0: clamps the values of the ground's block. */
 	private void sanitizeGround146() {
 		slopeSlowdown = clamp(slopeSlowdown, 0, CaravanSlope.MAX_SLOWDOWN, CaravanSlope.DEFAULT_SLOWDOWN);
@@ -238,6 +262,7 @@ public final class CaravanSettings {
 		bondRechargeCut = clamp(bondRechargeCut, 0, 0.8, HorseBond.DEFAULT_RECHARGE_CUT);
 		fearRange = clamp(fearRange, 2, 32, HorseFear.DEFAULT_RANGE);
 		sanitizeGround146(); // 1.46.0: slopes, fords, ruts, arrows
+		sanitizeCargo147(); // 1.47.0 B: beasts, passengers, villages
 		return this;
 	}
 

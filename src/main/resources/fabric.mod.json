@@ -22,6 +22,7 @@
     { "config": "medievalships.tentes.client.mixins.json", "environment": "client" },
     { "config": "medievalships.caravanes.client.mixins.json", "environment": "client" },
     "medievalships.caravanes.terrain.mixins.json",
+    "medievalships.caravanes.betes.mixins.json",
     { "config": "medievalships.caravanes.terrain.client.mixins.json", "environment": "client" }
   ],
   "depends": {
