@@ -46,7 +46,9 @@ import fr.medievalships.entity.ShipPermissions;
  * <li>{@code autoriser [joueur] [proprietaire]}, {@code retirer <joueur> [proprietaire]}: the owner's list of passengers
  * (open to every player for his own caravan with the setting {@code caravanes.playersMayAuthorize});</li>
  * <li>1.44.0: {@code robe [robe] [marques]}: the coat of one's own horse (every player; {@code defaut}: each caravan's
- * own), saved and shown at once.</li>
+ * own), saved and shown at once;</li>
+ * <li>1.48.0: {@code armure [<style> | auto | aucune]}: the barding of one's own horse (every player, with the setting
+ * {@code caravanes.armorChoice}), saved and shown at once; {@code cheval} tells it too.</li>
  * </ul>
  */
 public final class CaravanCommands {
@@ -113,6 +115,11 @@ public final class CaravanCommands {
 		root.then(CommandManager.literal("cheval").executes(CaravanCommands::horseSheet));
 		root.then(fr.medievalships.caravan.CaravanRoute.command()); // 1.47 A: /caravane destination [<x> <z> | maison | effacer]
 		root.then(CommandManager.literal("carnet").executes(CaravanCommands::journal147)); // 1.47.0 (team C): the travel journal
+		// 1.48.0 (team C): the barding of one's own horse, for every player
+		root.then(CommandManager.literal("armure")
+				.executes(CaravanCommands::showArmor148)
+				.then(CommandManager.argument("style", StringArgumentType.greedyString()).suggests(ARMORS)
+						.executes(ctx -> setArmor148(ctx, StringArgumentType.getString(ctx, "style")))));
 		dispatcher.register(root);
 	}
 
@@ -350,6 +357,48 @@ public final class CaravanCommands {
 		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_eperons", "Éperons : %s.", spurs), false);
 		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_robe", "Robe : %s.",
 				CaravanCoats.describe(CaravanCoats.get(server, o))), false);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_armure", "Armure : %s.", // 1.48.0
+				fr.medievalships.caravan.CaravanArmors.describe(fr.medievalships.caravan.CaravanArmors.get(server, o))), false);
+		return 1;
+	}
+
+	// ------------------------------------------------------------------ 1.48.0 (team C): the horse's armour
+
+	private static final SuggestionProvider<ServerCommandSource> ARMORS = (ctx, builder) -> CommandSource
+			.suggestMatching(fr.medievalships.core.caravan.HorseArmorStyle.words(), builder);
+
+	/** {@code /caravane armure}: the barding his horse wears, and the styles to choose from. */
+	private static int showArmor148(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		net.minecraft.server.MinecraftServer server = ctx.getSource().getServer();
+		fr.medievalships.core.caravan.HorseArmorStyle.Choice c = fr.medievalships.caravan.CaravanArmors.get(server, player.getUuid());
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.armure.actuelle", "Armure de votre cheval : %s.",
+				fr.medievalships.caravan.CaravanArmors.describe(c)), false);
+		if (!ConfigManager.server().caravanes.armorChoice) {
+			ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.armure.interdite",
+					"Le choix de l'armure est désactivé sur ce serveur : chaque cheval porte celle de sa caravane.").formatted(Formatting.GRAY), false);
+			return 1;
+		}
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.armure.liste", "Styles : %s.",
+				fr.medievalships.caravan.CaravanArmors.list()).formatted(Formatting.GRAY), false);
+		return 1;
+	}
+
+	/** {@code /caravane armure <style | auto | aucune>}: saved for his ten caravans, shown at once on those out. */
+	private static int setArmor148(CommandContext<ServerCommandSource> ctx, String word) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		if (!ConfigManager.server().caravanes.armorChoice) {
+			throw new SimpleCommandExceptionType(Text.translatableWithFallback("medievalships.caravane.armure.interdite",
+					"Le choix de l'armure est désactivé sur ce serveur : chaque cheval porte celle de sa caravane.")).create();
+		}
+		fr.medievalships.core.caravan.HorseArmorStyle.Choice c = fr.medievalships.core.caravan.HorseArmorStyle.parse(word);
+		if (c == null) {
+			throw new SimpleCommandExceptionType(Text.translatableWithFallback("medievalships.caravane.armure.inconnue", "Armure inconnue : %s. Styles : %s.",
+					word, String.join(", ", fr.medievalships.core.caravan.HorseArmorStyle.words()))).create();
+		}
+		fr.medievalships.caravan.CaravanArmors.set(ctx.getSource().getServer(), player.getUuid(), c);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.armure.choisie", "Nouvelle armure de votre cheval : %s.",
+				fr.medievalships.caravan.CaravanArmors.describe(c)).formatted(Formatting.GREEN), false);
 		return 1;
 	}
 

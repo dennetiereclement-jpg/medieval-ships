@@ -282,6 +282,12 @@ public final class CaravanSettings {
 	public static final double DEFAULT_BELL_VOLUME = 0.35;
 	public static final int DEFAULT_DYED_TEXTURES = 12;
 
+	// ---- 1.48.0 (team C): the horse's armour
+	/** 1.48.0: each owner may choose his horse's barding ({@code /caravane armure}); off: every horse wears its caravan's own. */
+	public boolean armorChoice = true;
+	/** Client (1.48.0): the cloth of the barding (caparison skirts, fringes) floats with the gait, within the details' distance. */
+	public boolean armorCloth = true;
+
 	/** 1.47.0 (team C): clamps the values of the finery's block. */
 	private void sanitizeFinery147() {
 		bellVolume = clamp(bellVolume, 0, 1, DEFAULT_BELL_VOLUME);

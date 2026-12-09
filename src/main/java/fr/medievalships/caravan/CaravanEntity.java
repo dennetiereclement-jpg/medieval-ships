@@ -162,6 +162,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<String> FINERY_147C = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
 	/** 1.47.0 (team B): the beasts tied behind, the step they allow, the creatures aboard ({@link fr.medievalships.core.caravan.CaravanCargoRules#pack}). */
 	private static final TrackedData<Integer> CARGO = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	/** 1.48.0 (team C): the armour its owner chose for its horse ({@link fr.medievalships.core.caravan.HorseArmorStyle.Choice#encode}, "": its own barding). */
+	private static final TrackedData<String> ARMOR_148C = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -318,6 +320,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(DYE_147C, fr.medievalships.core.caravan.CaravanDyes.NONE); // 1.47.0 (team C)
 		builder.add(FINERY_147C, "");
 		builder.add(CARGO, 0); // 1.47.0 B
+		builder.add(ARMOR_148C, ""); // 1.48.0 (team C)
 	}
 
 	@Override
@@ -372,6 +375,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		ownerName = ownerPlayer.getGameProfile().name();
 		dataTracker.set(OWNER, owner.toString());
 		dataTracker.set(COAT, CaravanData.get(ownerPlayer.getEntityWorld().getServer()).coat(owner).encode()); // 1.44.0
+		dataTracker.set(ARMOR_148C, CaravanArmors.get(ownerPlayer.getEntityWorld().getServer(), owner).encode()); // 1.48.0 (team C)
 		refreshBond(); // 1.46.0: the bond and the horse's name
 		motion = new CaravanMotion(spec, ConfigManager.server().caravanes.motionParams());
 		motionSettings = ConfigManager.server();
@@ -2401,6 +2405,28 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	void showFinery147(int dye, fr.medievalships.core.caravan.HorseFinery finery) {
 		dataTracker.set(DYE_147C, fr.medievalships.core.caravan.CaravanDyes.valid(dye) ? dye : fr.medievalships.core.caravan.CaravanDyes.NONE);
 		dataTracker.set(FINERY_147C, finery == null ? "" : finery.encode());
+	}
+
+	// ------------------------------------------------------------------ 1.48.0 (team C): the horse's armour
+
+	/** The armour last parsed (client and server). */
+	@Nullable
+	private String parsedArmor148;
+	private fr.medievalships.core.caravan.HorseArmorStyle.Choice armor148 = fr.medievalships.core.caravan.HorseArmorStyle.Choice.AUTO;
+
+	/** The armour its owner chose for its horse (synced, read once per change): its own barding, another style, or none. */
+	public fr.medievalships.core.caravan.HorseArmorStyle.Choice armorChoice() {
+		String s = dataTracker.get(ARMOR_148C);
+		if (!s.equals(parsedArmor148)) {
+			parsedArmor148 = s;
+			armor148 = fr.medievalships.core.caravan.HorseArmorStyle.Choice.decode(s);
+		}
+		return armor148;
+	}
+
+	/** Server: shows an armour on its horse ({@link CaravanArmors}). */
+	void showArmor148(fr.medievalships.core.caravan.HorseArmorStyle.Choice choice) {
+		dataTracker.set(ARMOR_148C, choice == null ? "" : choice.encode());
 	}
 
 	// ------------------------------------------------------------------ beasts, passengers and villages (1.47.0, team B)

@@ -86,6 +86,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 
 	private final MeshEmitter emitter = new MeshEmitter();
 	private final HorseRig.TransformSink horseSink = new HorseRig.TransformSink(null);
+	/** 1.48.0 (team C): the angles of one pan of cloth (render thread, reused). */
+	private final double[] clothScratch = new double[2];
 	private final TextRenderer font;
 	private final ItemModelManager items;
 
@@ -154,6 +156,11 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		int dye147 = fr.medievalships.core.caravan.CaravanDyes.NONE;
 		@Nullable
 		fr.medievalships.core.caravan.HorseFinery finery147;
+		// ---- 1.48.0 (team C): the barding its owner chose (null: none), its cloth floating with the gait (ArmorCloth)
+		@Nullable
+		CaravanType armorType148;
+		boolean cloth148;
+		double clothFlare148, clothTrail148, clothTurn148, clothBeat148, clothPhase148, clothBeats148 = 1;
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -270,6 +277,17 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		state.marksTexture = horse == null ? null : CaravanModels.marks(type, horse, entity.coatChoice());
 		state.dye147 = entity.tarpDye(); // 1.47.0 (team C): the dyed canvas, the finery within the details' distance
 		state.finery147 = state.details ? entity.finery() : null;
+		// 1.48.0 (team C): the barding chosen by the owner (each caravan's own when the server does not allow choosing); its
+		// skirts and fringes float within the details' distance, hang still beyond
+		state.armorType148 = (s.armorChoice ? entity.armorChoice() : fr.medievalships.core.caravan.HorseArmorStyle.Choice.AUTO).armorFor(type);
+		fr.medievalships.client.model.ArmorCloth.Swing cloth = a.cloth148;
+		state.cloth148 = s.armorCloth && state.details && state.animate && !CaravanPerf.legacy;
+		state.clothFlare148 = cloth.flare();
+		state.clothTrail148 = cloth.trail();
+		state.clothTurn148 = cloth.turnFlare();
+		state.clothBeat148 = cloth.beat();
+		state.clothPhase148 = cloth.phase();
+		state.clothBeats148 = cloth.beats();
 		state.layers.clear();
 		state.layers.addAll(a.layers);
 
@@ -611,10 +629,14 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					count(t0, q0);
 				});
 			}
-			CaravanModels.Armor armor = CaravanModels.armor(type, horse);
+			CaravanModels.Armor armor = state.armorType148 == null ? null : CaravanModels.armor(state.armorType148, horse); // 1.48.0: the chosen barding
 			if (armor != null && !armor.fit().parts.isEmpty()) {
 				HorseRig.Armor fit = armor.fit();
 				int textures = armor.textures().size();
+				// 1.48.0 (team C): the pans of cloth turned by this frame's swing (none: hanging still)
+				boolean cloth = state.cloth148 && !fit.pans.isEmpty();
+				double cf = state.clothFlare148, ct = state.clothTrail148, cr = state.clothTurn148, cb = state.clothBeat148,
+						cp = state.clothPhase148, cn = state.clothBeats148;
 				for (int tex = 0; tex < Math.max(1, Math.min(textures, fit.model.textureCount())); tex++) {
 					int texture = textures > 1 ? tex : -1;
 					queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(armor.textures().get(tex)), (entry, vertices) -> {
@@ -622,6 +644,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 						BbModel.Pose pose = horse.model().scratchPose();
 						horse.rig().pose(pose, layers);
 						BbModel.Pose armorPose = fit.model.scratchPose();
+						if (cloth) {
+							fr.medievalships.client.model.ArmorCloth.pose(fit.model, armorPose, fit.pans, cf, ct, cr, cb, cp, cn, clothScratch);
+						}
 						horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
 						for (int i = 0; i < fit.parts.size(); i++) {
 							horseSink.matrix = horse.rig().armorTransform(pose, fit, i);
