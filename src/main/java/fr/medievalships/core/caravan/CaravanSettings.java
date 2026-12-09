@@ -288,6 +288,20 @@ public final class CaravanSettings {
 	/** Client (1.48.0): the cloth of the barding (caparison skirts, fringes) floats with the gait, within the details' distance. */
 	public boolean armorCloth = true;
 
+	// ---- 1.48.1 (team F): the lanterns really light the ground
+	/**
+	 * 1.48.1: while its outside lanterns are lit, a caravan really lights the ground and the walls about it: invisible light
+	 * blocks set by the server in the air at its lanterns, moved with it, all taken back ({@link CaravanLanternLight}).
+	 */
+	public boolean lanternLight = true;
+	/** 1.48.1: the light level of those blocks, 1-15. */
+	public int lanternLightLevel = CaravanLanternLight.DEFAULT_LEVEL;
+
+	/** 1.48.1 (team F): clamps the values of the lanterns' light. */
+	private void sanitizeLight1481() {
+		lanternLightLevel = CaravanLanternLight.level(lanternLightLevel);
+	}
+
 	/** 1.47.0 (team C): clamps the values of the finery's block. */
 	private void sanitizeFinery147() {
 		bellVolume = clamp(bellVolume, 0, 1, DEFAULT_BELL_VOLUME);
@@ -338,6 +352,7 @@ public final class CaravanSettings {
 		sanitizeRoute147(); // 1.47 A: the destination, the following
 		sanitizeFinery147(); // 1.47.0 (team C): finery, dye, journal
 		sanitizeCargo147(); // 1.47.0 B: beasts, passengers, villages
+		sanitizeLight1481(); // 1.48.1 (team F): the lanterns' light
 		return this;
 	}
 

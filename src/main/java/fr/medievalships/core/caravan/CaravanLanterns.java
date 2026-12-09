@@ -123,4 +123,31 @@ public final class CaravanLanterns {
 	public static boolean slotLit(boolean lit, double age, int slot, int slots) {
 		return glow(lit, age, slot, slots) >= 0.5;
 	}
+
+	// ---- 1.48.1 (team F): lit in every case
+
+	/**
+	 * 1.48.1: a dimension where it is always dark for the lanterns, whatever its clock and its light engine say: the Nether
+	 * (no sky), the End (an endless night). Elsewhere (the overworld, a dimension of a mod) the sky's light decides.
+	 */
+	public static boolean alwaysDark(String dimension) {
+		return "minecraft:the_nether".equals(dimension) || "minecraft:the_end".equals(dimension);
+	}
+
+	/**
+	 * 1.48.1: the light of the sky at the caravan in a dimension ({@link #skyLight(int, int, long)}), 0 where it is always
+	 * dark ({@link #alwaysDark}; a dimension of a mod without a sky reads 0 from its light engine anyway).
+	 */
+	public static int skyLight(String dimension, int skyLightLevel, int ambientDarkness, long timeOfDay) {
+		return alwaysDark(dimension) ? 0 : skyLight(skyLightLevel, ambientDarkness, timeOfDay);
+	}
+
+	/**
+	 * 1.48.1: the windows of the body ({@code glow} panes outside, {@code CaravanShades#windows}): out by day, glowing at night,
+	 * with the outside lanterns (the last of them: when the whole caravan is lit). 1 lit .. 0 out.
+	 */
+	public static double windows(boolean lit, double age, int slots) {
+		int n = Math.max(1, slots);
+		return glow(lit, age, n - 1, n);
+	}
 }

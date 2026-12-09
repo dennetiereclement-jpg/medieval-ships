@@ -78,6 +78,8 @@ final class CaravanLife {
 		if (ticks % LIGHT_TICKS == 0) {
 			lights(world, c, cs, driven, chatter);
 			weatherWords(world, c, driven, chatter);
+		} else if (!lightsKnown) {
+			lights(world, c, cs, driven, chatter); // 1.48.1 (team F): as they are at once when it comes, not a second later
 		}
 		if (ticks % REGION_TICKS == 0) {
 			region(world, c, driven && moving, chatter);
@@ -137,7 +139,9 @@ final class CaravanLife {
 	private void lights(ServerWorld world, CaravanEntity c, CaravanSettings cs, boolean driven, CaravanChatter chatter) {
 		BlockPos roof = roof(c);
 		long timeOfDay = world.getTimeOfDay();
-		int sky = CaravanLanterns.skyLight(world.getLightLevel(LightType.SKY, roof), world.getAmbientDarkness(), timeOfDay);
+		// 1.48.1 (team F): always dark in the Nether and the End, whatever their clock says
+		int sky = CaravanLanterns.skyLight(world.getRegistryKey().getValue().toString(), world.getLightLevel(LightType.SKY, roof),
+				world.getAmbientDarkness(), timeOfDay);
 		boolean out = CaravanLanterns.outside(cs.lanternsAuto, lightsKnown && outsideLit, sky);
 		boolean seated = testInside != null ? testInside : c.seatedInside();
 		boolean in = CaravanLanterns.inside(cs.lanternsAuto, out, seated);

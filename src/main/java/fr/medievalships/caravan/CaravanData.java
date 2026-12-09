@@ -76,6 +76,19 @@ public final class CaravanData extends PersistentState {
 		Map<String, CaravanJournal> journals = new LinkedHashMap<>();
 		/** 1.48.0 (team C): owner UUID -> the armour he chose for his horse ({@code HorseArmorStyle.Choice#encode}: "aucune", "royale"...). */
 		Map<String, String> armors = new LinkedHashMap<>();
+		/**
+		 * 1.48.1 (team F): dimension -> ("x,y,z" -> level) the light blocks set by the caravans' lanterns and not taken back
+		 * yet: those of a former run (a crash) are taken back once their chunk is loaded ({@link CaravanLanternLights}).
+		 */
+		Map<String, Map<String, Integer>> lanternLights = new LinkedHashMap<>();
+
+		/** 1.48.1 (team F): the map a file of an older version lacks. */
+		void fill1481F() {
+			if (lanternLights == null) {
+				lanternLights = new LinkedHashMap<>();
+			}
+			lanternLights.values().removeIf(m -> m == null);
+		}
 
 		/** 1.48.0 (team C): the map a file of an older version lacks. */
 		void fill148C() {
@@ -147,6 +160,7 @@ public final class CaravanData extends PersistentState {
 				}
 				c.fill147C(); // 1.47.0 (team C): dyes, finery, journals
 				c.fill148C(); // 1.48.0 (team C): the armours chosen
+				c.fill1481F(); // 1.48.1 (team F): the lanterns' light blocks not taken back
 				d.contents = c;
 			}
 		} catch (Exception e) {
@@ -556,5 +570,12 @@ public final class CaravanData extends PersistentState {
 			}
 		}
 		return out;
+	}
+
+	// ------------------------------------------------------------------ 1.48.1 (team F): the lanterns' light blocks
+
+	/** The light blocks set by the caravans and not taken back yet (dimension -> "x,y,z" -> level), live: change it, then {@link #markDirty}. */
+	Map<String, Map<String, Integer>> lanternLights() {
+		return contents.lanternLights;
 	}
 }

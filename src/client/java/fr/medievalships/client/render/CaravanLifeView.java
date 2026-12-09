@@ -36,6 +36,8 @@ public final class CaravanLifeView {
 	static final Identifier SNOW_TEXTURE = Identifier.ofVanilla("textures/block/snow.png");
 	/** Gametest: snow quads drawn, outside lanterns drawn out and lit, hanging lights drawn out (all since the start). */
 	public static long snowQuads, lanternsOut, lanternsLit, lightsOut;
+	/** Gametest (1.48.1): bodies drawn with their windows out, and lit (since the start). */
+	public static long windowsOut, windowsLit;
 	/** A level under which nothing is drawn (snow) or tinted (wet, mud). */
 	static final float LEAST = 0.01f;
 
@@ -78,8 +80,8 @@ public final class CaravanLifeView {
 				CaravanSpec.Attachment at = attachments.get(i).spec();
 				if (!at.lit()) {
 					of[i] = -1;
-				} else if (at.interior()) {
-					of[i] = -2;
+				} else if (at.interior() || insideBone(shades, at.bone())) {
+					of[i] = -2; // 1.48.1 (team F): also a piece on a lantern of the inside its descriptor did not say "interior"
 				} else {
 					int slot = -1;
 					for (int k = 0; shades != null && k < lanterns; k++) {
@@ -94,6 +96,19 @@ public final class CaravanLifeView {
 			SLOTS.put(key, s);
 			return s;
 		}
+	}
+
+	/** 1.48.1 (team F): is {@code bone} one of the model's lanterns inside ({@code lanterne*} under {@code interieur})? */
+	static boolean insideBone(@Nullable CaravanShades shades, String bone) {
+		if (shades == null || bone == null || bone.isEmpty()) {
+			return false;
+		}
+		for (fr.medievalships.client.model.BbModel.Bone b : shades.inside()) {
+			if (b.name.equalsIgnoreCase(bone)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Forgets what is kept (a resource reload). */
@@ -142,6 +157,7 @@ public final class CaravanLifeView {
 		if (!s.lanternsAuto) {
 			java.util.Arrays.fill(st.lanternGlow, 1f);
 			st.insideGlow = 1;
+			st.windowGlow = 1;
 			return;
 		}
 		int lights = e.lightsPacked();
@@ -152,6 +168,7 @@ public final class CaravanLifeView {
 			st.lanternGlow[i] = (float) CaravanLanterns.glow(out, age, i, n);
 		}
 		st.insideGlow = CaravanLanterns.insideLit(lights) ? 1 : 0;
+		st.windowGlow = (float) CaravanLanterns.windows(out, age, n); // 1.48.1 (team F): the windows out by day, lit at night
 	}
 
 	/** How many lights of a caravan type take their turn at dusk (6 before one is drawn). */
@@ -175,12 +192,45 @@ public final class CaravanLifeView {
 		return state == null ? null : state.withIfExists(Properties.LIT, on);
 	}
 
+	/** 1.48.1 (team F): the sky light a lantern of the game out is drawn at, at most (its flame and glass dull). */
+	static final int OUT_SKY = 7;
+
+	/**
+	 * 1.48.1 (team F): how much a lit piece is drawn out (0..1): a block without a state "lit" (a vanilla lantern: its flame
+	 * is in its texture) is dimmed as it goes out; a candle (lit or not by its state), an item: 0.
+	 */
+	static float out(@Nullable BlockState state, double on) {
+		if (state == null || lit(state, true) != state || lit(state, false) != state) {
+			return 0f;
+		}
+		return (float) Math.max(0, Math.min(1, 1 - on));
+	}
+
+	/** 1.48.1 (team F): the world's light about a lantern out: towards no block light and a dim sky ({@link #OUT_SKY}), by {@code out}. */
+	static int dim(int light, float out) {
+		int sky = net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(light);
+		int dark = net.minecraft.client.render.LightmapTextureManager.pack(0, Math.min(OUT_SKY, sky));
+		return MeshEmitter.mixLight(light, dark, out);
+	}
+
 	/** Shades the body's pose: the lanterns as they glow, the wheels' mud (counted for the gametest). */
 	static void shade(@Nullable CaravanShades shades, BbModel.Pose pose, float[] glow, float insideGlow, float mud) {
+		shade(shades, pose, glow, insideGlow, 1, mud);
+	}
+
+	/** 1.48.1 (team F): the same, the windows glowing {@code windowGlow} (counted for the gametest: {@link #windowsOut}, {@link #windowsLit}). */
+	static void shade(@Nullable CaravanShades shades, BbModel.Pose pose, float[] glow, float insideGlow, float windowGlow, float mud) {
 		if (shades == null) {
 			return;
 		}
-		shades.apply(pose, glow, insideGlow, mud);
+		shades.apply(pose, glow, insideGlow, windowGlow, mud);
+		if (!shades.windows().isEmpty()) {
+			if (windowGlow < 0.5f) {
+				windowsOut++;
+			} else {
+				windowsLit++;
+			}
+		}
 		for (int i = 0; i < shades.outside().size(); i++) {
 			if (i < glow.length && glow[i] < 0.5f) {
 				lanternsOut++;

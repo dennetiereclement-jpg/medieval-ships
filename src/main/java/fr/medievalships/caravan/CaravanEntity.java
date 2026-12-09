@@ -504,6 +504,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	public void onRemove(RemovalReason reason) {
+		if (getEntityWorld() instanceof ServerWorld lightWorld) {
+			lanternLights1481.clear(lightWorld); // 1.48.1 (team F): its light blocks taken back, whatever removes it
+		}
 		if (!getEntityWorld().isClient()) {
 			cargo.release(dismissReason); // 1.47.0 B: removed with its chunk (remove() not called): never a lost leash
 			CaravanManager.forget(this);
@@ -666,6 +669,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		input = companionTick(world, m, cs, driven, driver, input); // 1.46.0: the companion horse (team A)
 		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
 		life.tick(world, this, m, cs, driven, chatter); // 1.46.0: words in context, the weather on the body, the lanterns
+		lanternLights1481.tick(world, this, cs, life.outsideLit()); // 1.48.1 (team F): the lanterns really light the ground
 		journal147.tick(world, this, driven); // 1.47.0 (team C): the owner's travel journal and advancements
 		m.tick(input, terrain);
 		ground.after(m, cs); // 1.46.0: the grade learnt
@@ -1734,6 +1738,31 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (getEntityWorld() instanceof ServerWorld world) {
 			life.relight(world, this, ConfigManager.server().caravanes, fresh);
 		}
+	}
+
+	// ------------------------------------------------------------------ 1.48.1 (team F): the lanterns really light the ground
+
+	/** Server: its invisible light blocks while its outside lanterns are lit ({@link CaravanLanternLights}). */
+	private final CaravanLanternLights lanternLights1481 = new CaravanLanternLights();
+
+	/** Server (gametest): the cells of its light blocks now, empty when none. */
+	public List<BlockPos> testLanternLightCells() {
+		return lanternLights1481.cellsLit();
+	}
+
+	/** Server (gametest): its light blocks' level, and how many it set and took back since it came. */
+	public int[] testLanternLightCounts() {
+		return new int[] {lanternLights1481.level(), lanternLights1481.placed, lanternLights1481.taken};
+	}
+
+	/** Server (gametest): a light block left at {@code pos} as by a crash (saved, held by no caravan): false if the cell is not air. */
+	public static boolean testOrphanLight(ServerWorld world, BlockPos pos, int level) {
+		return CaravanLanternLights.testOrphan(world, pos, level);
+	}
+
+	/** Server (gametest): the light blocks saved (held or not), and those taken back by the cleanup since the start. */
+	public static int[] testLightLedger(net.minecraft.server.MinecraftServer server) {
+		return new int[] {CaravanLanternLights.saved(server), CaravanLanternLights.cleaned};
 	}
 
 	// ------------------------------------------------------------------ PilotedVehicle

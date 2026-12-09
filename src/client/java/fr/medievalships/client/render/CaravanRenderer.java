@@ -93,7 +93,12 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 
 	/** An attachment ready to draw: its transform in the body's frame, as a block model or an item, its chain's links. */
 	record Piece(Matrix4f matrix, @Nullable BlockState block, @Nullable ItemRenderState item, boolean lit, List<Matrix4f> chain,
-			@Nullable BlockState chainState) {
+			@Nullable BlockState chainState, float out) {
+		/** 1.48.1 (team F): {@code out} how much a lantern of the game without a state "lit" (a lantern) is out (0..1): drawn dimmed. */
+		Piece(Matrix4f matrix, @Nullable BlockState block, @Nullable ItemRenderState item, boolean lit, List<Matrix4f> chain,
+				@Nullable BlockState chainState) {
+			this(matrix, block, item, lit, chain, chainState, 0f);
+		}
 	}
 
 	/** A light's halo: where (the body's frame), how wide (blocks), its colour with its intensity (ARGB). */
@@ -147,6 +152,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		/** How much each light glows (0 out .. 1 lit) in its turn, the lantern inside; the attachments' turns. */
 		float[] lanternGlow = new float[0];
 		float insideGlow = 1;
+		/** 1.48.1 (team F): how much the windows of the body glow (0 out by day .. 1 lit at night). */
+		float windowGlow = 1;
 		@Nullable
 		CaravanLifeView.Slots lightSlots;
 		/** 1.46.0: the arrows planted in the body and the body bone's matrix they follow ({@link CaravanArrowsView}). */
@@ -484,7 +491,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				}
 			}
 			boolean lit = at.lit() && on >= 0.5;
-			state.pieces.add(new Piece(m, at.lit() ? CaravanLifeView.lit(res.state(), lit) : res.state(), item, lit, chain, chainState));
+			state.pieces.add(new Piece(m, at.lit() ? CaravanLifeView.lit(res.state(), lit) : res.state(), item, lit, chain, chainState,
+					at.lit() ? CaravanLifeView.out(res.state(), on) : 0f)); // 1.48.1 (team F): a lantern of the game out by day, dimmed
 		}
 	}
 
@@ -571,7 +579,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			// 1.46.0: the lanterns as they glow, the wheels' mud, the body wet and muddy (the same on the level of detail)
 			fr.medievalships.client.model.CaravanShades shades = CaravanLifeView.shades(model);
 			float[] glowNow = state.lanternGlow.clone();
-			float insideGlow = state.insideGlow, wet = state.wet, mud = state.mud;
+			float insideGlow = state.insideGlow, wet = state.wet, mud = state.mud, windowGlow = state.windowGlow;
 			int textures = body.textures().size();
 			for (int tex = 0; tex < Math.max(1, Math.min(textures, model.textureCount())); tex++) {
 				int texture = textures > 1 ? tex : -1;
@@ -586,7 +594,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 						model.hide(pose, model.bones.get(b));
 					}
 					model.rigidGroups = rigid;
-					CaravanLifeView.shade(shades, pose, glowNow, insideGlow, mud);
+					CaravanLifeView.shade(shades, pose, glowNow, insideGlow, windowGlow, mud);
 					model.render(pose, texture, emitter.begin(entry, vertices, light, lit, glow, true, RenderCulling.active(), true).weather(wet, mud));
 					count(t0, q0);
 				});
@@ -679,7 +687,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		// the attachments: block models, items, their chains (1.45.0: those out of the frame's view left out)
 		boolean cullPieces = !CaravanPerf.legacy && RenderCulling.active();
 		for (Piece p : state.pieces) {
-			int pl = p.lit() ? lit : light;
+			int pl = p.lit() ? lit : p.out() > 0 ? CaravanLifeView.dim(light, p.out()) : light;
 			for (Matrix4f c : p.chain()) {
 				matrices.push();
 				matrices.multiplyPositionMatrix(c);
