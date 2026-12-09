@@ -166,13 +166,23 @@ def big_wheel(m, bone, name, c, R, side, n, ns, w, fel, hub, hub_len, cap_r, o):
                     off=D * (k % 2) - D / 2)
     cl.OPENWORK.append((np.array(c, float), Rf - fel + 0.005))
     sw, sd = kw.get("spoke", (0.085, 0.1))
+    taper = kw.get("taper", 0.34)
     for j in range(ns):
         a = 180 + (j + 0.5) * 360.0 / ns
         fr = cl.Frame(c, cl._rx(a))
         of = D * (j % 2) - D / 2
-        m.box(bone, "%s_rai_%d" % (name, j), cx - sw / 2 + of, cy + hub * 0.6, cz - sd / 2, cx + sw / 2 + of,
-              cy + Rf - fel + 0.035, cz + sd / 2, {"all": kw.get("spoke_mat", "rai"), "+y": "end", "-y": "end"},
-              frame=fr)
+        y0s, y1s = cy + hub * 0.6, cy + Rf - fel + 0.035
+        if taper:
+            # 1.48 : rai effile (plus mince vers la jante) sur un pied epais engage dans le moyeu
+            m.box(bone, "%s_rai_%d" % (name, j), cx - sw * 0.39 + of, y0s, cz - sd * 0.4, cx + sw * 0.39 + of, y1s,
+                  cz + sd * 0.4, {"all": kw.get("spoke_mat", "rai"), "+y": "end", "-y": "end"}, frame=fr)
+            m.box(bone, "%s_rai_%d_pied" % (name, j), cx - sw * 0.62 + of, cy + hub * 0.85, cz - sd * 0.6,
+                  cx + sw * 0.62 + of,
+                  y0s + (y1s - y0s) * taper, cz + sd * 0.6, {"all": kw.get("spoke_mat", "rai"), "+y": "end",
+                                                               "-y": "end"}, frame=fr)
+        else:
+            m.box(bone, "%s_rai_%d" % (name, j), cx - sw / 2 + of, y0s, cz - sd / 2, cx + sw / 2 + of, y1s,
+                  cz + sd / 2, {"all": kw.get("spoke_mat", "rai"), "+y": "end", "-y": "end"}, frame=fr)
     hm = kw.get("hub_mat", {"all": "moyeu", "+x": "end", "-x": "end"})
     m.box(bone, name + "_moyeu", cx - hub_len / 2, cy - hub, cz - hub, cx + hub_len / 2, cy + hub, cz + hub, hm)
     m.box(bone, name + "_moyeu_b", cx - hub_len / 2 + 0.03, cy - hub, cz - hub, cx + hub_len / 2 - 0.03, cy + hub,
@@ -181,6 +191,11 @@ def big_wheel(m, bone, name, c, R, side, n, ns, w, fel, hub, hub_len, cap_r, o):
     x0, x1 = cx + side * (hub_len / 2 - 0.1), cx + side * (hub_len / 2 - 0.05)
     m.box(bone, name + "_frette", min(x0, x1), cy - hub - 0.025, cz - hub - 0.025, max(x0, x1), cy + hub + 0.025,
           cz + hub + 0.025, kw.get("band_mat", "trim_s"))
+    if taper:
+        # 1.48 : frette interieure (cote caisse) et frette de fer au pied des rais : moyeu cercle des deux cotes
+        x0, x1 = cx - side * (hub_len / 2 - 0.1), cx - side * (hub_len / 2 - 0.05)
+        m.box(bone, name + "_frette_int", min(x0, x1), cy - hub - 0.025, cz - hub - 0.025, max(x0, x1),
+              cy + hub + 0.025, cz + hub + 0.025, kw.get("inner_band_mat", "iron_s"))
     xo = cx + side * hub_len / 2
     m.box(bone, name + "_chapeau", min(xo - side * 0.02, xo + side * 0.06), cy - cap_r, cz - cap_r,
           max(xo - side * 0.02, xo + side * 0.06), cy + cap_r, cz + cap_r,
@@ -226,6 +241,30 @@ def brake(m, S, bone, hy):
                (side * (S["XW"] + 0.05), S["YF0"] - 0.1, zc), w=0.05, d=0.05, mat="iron_s", end="iron_s")
 
 
+def underside(m, S, bone, o):
+    """1.48 : dessous vu par la camera basse : fleche (longue piece de chene sous la caisse, de l'arriere de l'essieu
+    arriere jusqu'a la traverse des armons du train avant, frettes de fer), deux epars en biais des bouts de l'essieu
+    arriere vers la fleche, seau a graisse pendu a la fleche par un crochet (anse de fer). Os racine (comme l'essieu
+    arriere) : rien ne suit la suspension de la caisse ; 7 cm sous le caisson."""
+    yb, yt = 0.68, 0.79
+    za, zb = S["ZRA"] - 0.32, S["ZFA"] - 0.6
+    wood = o.get("perch_mat", {"all": "beam_h", "+z": "end", "-z": "end"})
+    m.box(bone, "fleche", -0.065, yb, za, 0.065, yt, zb, wood)
+    for k, zz in enumerate((S["ZRA"] - 0.24, S["ZRA"] + 0.95, zb - 0.32)):
+        m.box(bone, "fleche_frette_%d" % k, -0.085, yb - 0.02, zz - 0.03, 0.085, yt + 0.02, zz + 0.03, "iron_s")
+    for side in (1, -1):
+        cl.rod(m, bone, "epar_%s" % sn(side), (side * 0.72, 0.8, S["ZRA"] + 0.02),
+               (side * 0.07, 0.735, S["ZRA"] + 0.85), w=0.07, d=0.08, mat="beam_h", end="iron_s")
+    zs = S["ZRA"] + 0.55
+    m.box(bone, "seau_crochet", -0.012, yb - 0.09, zs - 0.012, 0.012, yb + 0.01, zs + 0.012, "iron_s")
+    m.box(bone, "seau_anse", -0.1, yb - 0.105, zs - 0.012, 0.1, yb - 0.08, zs + 0.012, "iron_s")
+    for side in (1, -1):
+        m.box(bone, "seau_anse_%s" % sn(side), side * 0.1 - 0.012, yb - 0.24, zs - 0.012, side * 0.1 + 0.012,
+              yb - 0.08, zs + 0.012, "iron_s")
+    cl.cylinder_y(m, bone, "seau", (0.0, yb - 0.4, zs), 0.105, 0.2, o.get("bucket_mat", "barrel_side"),
+                  end="barrel_top")
+
+
 # ---------------------------------------------------------------- roues, essieux, train avant, brancards
 def running_gear(m, S, o):
     root = m.root
@@ -247,6 +286,8 @@ def running_gear(m, S, o):
                     top=S["YF0"] + 0.03)
     if o.get("frein", True):
         brake(m, S, root, hy)
+    if o.get("fleche", True):
+        underside(m, S, root, o)
     # train avant (pivot = cheville ouvriere)
     yt = S["YF0"] - 0.12
     ta = m.bone("train_avant", root, pivot=(0.0, yt, S["ZFA"]))
@@ -1364,6 +1405,33 @@ def side_barrel(m, S, cs, o, side=-1, z0=None, z1=None):
           o.get("handle_mat", "trim_s"))
     m.box(cs, "tonneau_flanc_bec", xc - 0.016, yc - 0.15, z0 - 0.07, xc + 0.016, yc - 0.09, z0 - 0.038,
           o.get("handle_mat", "trim_s"))
+
+
+def window_box(m, S, cs, name, side, w, plants, box_mat=None, bracket_mat="iron_s", h=0.17, out=0.24,
+               plant_h=0.24):
+    """1.48 : jardiniere sous une fenetre laterale (w = cotes de la fenetre rendues par window : appui, wz) : bac pose
+    sur deux consoles de fer engagees dans la paroi, juste sous l'appui ; plants = liste de materiaux cut_ (plantes,
+    herbes) poses dans le bac en plans croises, sans masquer plus que le bas de la vitre."""
+    XW = S["XW"]
+    wz0, wz1 = w["wz"]
+    ys = w["sill"][1] - 0.075 - 0.01         # dessous de l'appui
+    y0 = ys - h
+    za, zb = wz0 - 0.06, wz1 + 0.06
+    x0, x1 = xs(side, XW + 0.075, XW + out)
+    bm = box_mat or {"all": "planks_v", "+y": "dirt", "-y": "beam_h"}
+    m.box(cs, name, x0, y0, za, x1, ys, zb, bm)
+    for k, zz in enumerate((za + 0.07, zb - 0.07)):
+        b0, b1 = xs(side, XW - 0.02, XW + out - 0.05)
+        m.box(cs, "%s_console_%d" % (name, k), b0, y0 - 0.1, zz - 0.02, b1, y0 + 0.02, zz + 0.02, bracket_mat)
+    xc = side * ((XW + 0.075) + (XW + out)) / 2
+    n = len(plants)
+    for i, pm in enumerate(plants):
+        zc = za + (zb - za) * (i + 0.5) / n
+        for j, a in enumerate((35.0, 125.0)):
+            ar = math.radians(a + 17 * i)
+            m.sprite(cs, "cut_%s_plante_%d_%d" % (name, i, j), (xc, ys - 0.02 + plant_h / 2, zc),
+                     min(0.26, (zb - za) / n + 0.06), plant_h, cl.basis((math.cos(ar), 0, -math.sin(ar)), (0, 1, 0)),
+                     pm, flip=bool(j))
 
 
 def door_porthole(m, pb, name, d, cy, r=0.12, glass="cut_porthole", ring="brass_s"):

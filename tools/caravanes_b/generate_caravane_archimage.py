@@ -303,6 +303,49 @@ cb.ITEMS["etagere"] = _etagere
 cb.ITEMS["globe"] = _globe
 cb.ITEMS["parchemins"] = _parchemins
 
+
+def _tourelle(pl, it, o, base):
+    """1.48 : tourelle de mage au milieu du toit (pile centrale) : socle dore, tour carree a runes percee de
+    quatre fenetres violettes lumineuses, pilastres d'angle et corniche dores, fleche a gradins de toile etoilee
+    tournes tour a tour de 45 degres, aiguille doree et cristal lumineux. Niveaux horizontaux espaces d'au moins
+    2 cm (faces paralleles jamais coplanaires) ; haut = base + 0.57 (sous le globe)."""
+    x0 = pl.P[0]
+    z0, z1 = it["z"]
+    zc = (z0 + z1) / 2
+    m, b, nm = pl.m, pl.bone, pl.name
+    pl.box("tourelle_socle", x0 - 0.27, base, zc - 0.27, x0 + 0.27, base + 0.06, zc + 0.27,
+           {"all": "beam_h", "+y": "trim_s"})
+    pl.box("tourelle_tour", x0 - 0.18, base + 0.02, zc - 0.18, x0 + 0.18, base + 0.25, zc + 0.18, "runes")
+    for i, (u, v) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1))):
+        xa, za = x0 + u * 0.18, zc + v * 0.18
+        pl.box("tourelle_pilastre_%d" % i, xa - 0.03, base + 0.04, za - 0.03, xa + 0.03, base + 0.275, za + 0.03,
+               "trim_s")
+    for i, (u, v) in enumerate(((0, 1), (0, -1), (1, 0), (-1, 0))):
+        if u == 0:
+            za, zb = sorted((zc + v * 0.16, zc + v * 0.205))
+            m.box(b, "glow_%s_tourelle_fenetre_%d" % (nm, i), x0 - 0.045, base + 0.09, za, x0 + 0.045, base + 0.2,
+                  zb, {"all": "trim_s", ("+z" if v > 0 else "-z"): "glow_window"}, frame=pl.fr)
+        else:
+            xa, xb = sorted((x0 + u * 0.16, x0 + u * 0.205))
+            m.box(b, "glow_%s_tourelle_fenetre_%d" % (nm, i), xa, base + 0.09, zc - 0.045, xb, base + 0.2,
+                  zc + 0.045, {"all": "trim_s", ("+x" if u > 0 else "-x"): "glow_window"}, frame=pl.fr)
+    pl.box("tourelle_corniche", x0 - 0.24, base + 0.23, zc - 0.24, x0 + 0.24, base + 0.3, zc + 0.24, "trim_s")
+    c = (x0, base, zc)
+    for i, (h, y0) in enumerate(((0.2, 0.28), (0.15, 0.32), (0.105, 0.36), (0.065, 0.4))):
+        fr = cl.Frame((x0, base + y0 + 0.03, zc), cl._ry(45.0)) if i % 2 else None
+        if pl.fr is not None:
+            fr = pl.fr if fr is None else fr
+        m.box(b, "%s_tourelle_fleche_%d" % (nm, i), x0 - h, base + y0, zc - h, x0 + h, base + y0 + 0.06, zc + h,
+              {"all": "toit_etoiles", "-y": "trim_s"}, frame=fr)
+    pl.box("tourelle_aiguille", x0 - 0.018, base + 0.44, zc - 0.018, x0 + 0.018, base + 0.52, zc + 0.018, "trim_s")
+    m.box(b, "glow_%s_tourelle_cristal" % nm, x0 - 0.035, base + 0.5, zc - 0.035, x0 + 0.035, base + 0.57,
+          zc + 0.035, "glow_crystal", frame=cl.Frame((x0, base + 0.535, zc), cl._ry(45.0)))
+    pl.items.append((x0 - 0.27, x0 + 0.27, z0, z1, base + 0.57))
+    return base + 0.57
+
+
+cb.ITEMS["tourelle"] = _tourelle
+
 LUGGAGE = [
     # ballot d'etoffe sangle par le milieu (une chaine au bord le ferait lire comme un coffre cercle d'or)
     dict(kind="ballot", x=0.0, z=(-2.55, -1.95), w=0.95, h=0.46, lash=(-2.3,), mat="fabric",
@@ -310,7 +353,7 @@ LUGGAGE = [
                    dx=0.1, h=0.5)]),
     dict(kind="etagere", x=0.0, z=(-1.82, -1.04), w=0.7, h=0.42),
     dict(kind="globe", x=0.0, z=(-0.9, -0.4)),
-    dict(kind="parchemins", x=0.0, z=(-0.24, 0.3)),
+    dict(kind="tourelle", x=0.0, z=(-0.24, 0.3)),
     dict(kind="caisse", x=0.0, z=(0.45, 1.0), w=0.85, h=0.38, lash=(0.53,),
          top=[dict(kind="att", item="minecraft:purple_candle", fallback=None, scale=0.5, zc=0.8, dx=0.12, h=0.4,
                    state={"candles": "3", "lit": "true"})]),
@@ -389,6 +432,62 @@ def porte_deco(m, pb, d):
           {"all": "trim_s", "-z": "glow_cercle"})
     m.box(pb, "porte_medaillon_couronne", x - 0.155, 2.22, zo - 0.06, x + 0.155, 2.3, zo + 0.012, "trim_s")
     m.box(pb, "glow_porte_medaillon_joyau", x - 0.03, 2.24, zo - 0.085, x + 0.03, 2.28, zo - 0.04, "glow_crystal")
+
+
+# ---------------------------------------------------------------- 1.48 : lune, carillons, jardinieres
+def orn_lune(p, cx, cy, r):
+    """Ornement des panneaux encadres (1.48) : croissant de lune dore (lumiere en haut a gauche, liseré sombre)
+    et trois etoiles a coeur de cristal dans son creux."""
+    s = p.s
+    R = r * 1.05
+    bx, by, br = cx + 0.42 * R, cy - 0.18 * R, 0.8 * R
+    for j in range(int(cy - R - 1), int(cy + R + 2)):
+        for i in range(int(cx - R - 1), int(cx + R + 2)):
+            dx, dy = i + 0.5 - cx, j + 0.5 - cy
+            d = math.hypot(dx, dy)
+            db = math.hypot(i + 0.5 - bx, j + 0.5 - by)
+            if d <= R and db > br:
+                t = (dx + dy) / (2 * R) + 0.5
+                c = mix(V["trim_l"], V["trim_d"], max(0.0, min(1.0, t)))
+                if d > R - s or db < br + s:
+                    c = V["trim_d"] if d > R - s else mix(c, V["trim_h"], 0.5)
+                p.put(i, j, p.jit(c, 3))
+    for (u, v, k) in ((0.62, 0.22, 2), (0.3, -0.62, 1), (0.88, -0.38, 1)):
+        _star(p, int(cx + u * R), int(cy + v * R), k * s + 1, V["trim_l"], V["crys_l"])
+
+
+def carillon(m, cs, name, x, z, yt):
+    """Carillon de cristaux pendu sous l'avant-toit arriere : crochet engage dans le toit, barre doree, quatre fils
+    dores de longueurs inegales portant chacun un prisme de cristal lumineux tourne de 45 degres."""
+    m.box(cs, name + "_crochet", x - 0.015, yt - 0.07, z - 0.015, x + 0.015, yt + 0.04, z + 0.015, "trim_s")
+    m.box(cs, name + "_barre", x - 0.13, yt - 0.09, z - 0.016, x + 0.13, yt - 0.05, z + 0.016, "trim_s")
+    for i, (dx, L) in enumerate(((-0.1, 0.08), (-0.033, 0.14), (0.033, 0.11), (0.1, 0.06))):
+        xa = x + dx
+        yb = yt - 0.09 - L
+        m.box(cs, "%s_fil_%d" % (name, i), xa - 0.009, yb, z - 0.009, xa + 0.009, yt - 0.07, z + 0.009, "trim_s")
+        m.box(cs, "glow_%s_prisme_%d" % (name, i), xa - 0.022, yb - 0.11, z - 0.022, xa + 0.022, yb + 0.025,
+              z + 0.022, "glow_crystal", frame=cl.Frame((xa, yb - 0.04, z), cl._ry(45.0)))
+
+
+def merveilles(m, S, cs, B):
+    """1.48 : carillons de cristaux sous l'avant-toit arriere, jardinieres de lavande et de fougeres sous les
+    fenetres des flancs (consoles dorees)."""
+    z = (S["ZB"] + S["ZRB"]) / 2 - 0.04
+    for side in (1, -1):
+        x = side * 0.62
+        carillon(m, cs, "carillon_%s" % cb.sn(side), x, z, cb.roof_y(S, abs(x), inner=True))
+    jb = {"all": "crate", "+y": "terreau", "-y": "beam_h"}
+    for side, ks in ((1, (0,)), (-1, (0, 1))):
+        for k in ks:
+            w = B["windows"][side].get(k)
+            if w:
+                cb.window_box(m, S, cs, "jardiniere_%s_%d" % (cb.sn(side), k), side, w,
+                              ["cut_lavande", "cut_fougere", "cut_lavande"], box_mat=jb, bracket_mat="trim_s")
+
+
+EXTRA["cut_lavande"] = (16, 16, cl.p_cut_herbes_f("moss", "crys", "crys_l"))
+EXTRA["cut_fougere"] = (16, 16, cl.p_cut_fougere_f("moss"))
+EXTRA["terreau"] = (8, 8, cl.p_dirt)
 
 
 def fiole(m, cs, name, base, mat, r=0.035, h=0.1):
@@ -477,7 +576,7 @@ def interieur(m, S, cs, B):
 
 def build():
     S = cb.spec()
-    m = cl.begin(NAME, PALETTE, EXTRA, emblem_grimoire)
+    m = cl.begin(NAME, PALETTE, EXTRA, emblem_grimoire, panel_ornament=orn_lune)
     o = dict(
         panel="runes", gable_mat="runes", frieze_mat="runes", capital_mat="trim_s",
         roof_mat={"all": "canvas_in", "+y": "toit_etoiles", "-y": "toit_etoiles"},
@@ -497,6 +596,7 @@ def build():
         B["atts"].append(cb.attachment("lanterne_%d" % k, "minecraft:purple_candle", (c[0], c[1] - 0.12 + 0.25, c[2]),
                                        0.5, state={"candles": "1", "lit": "true"}, light="violette"))
     rune_circles(m, S, cs, X)
+    merveilles(m, S, cs, B)
     # grappes de cristaux violets : une grande sur l'auvent avant, deux aux coins arriere du toit
     _b0, c0 = dk.crystal_cluster(m, cs, 0, (0.0, S["YC"] - 0.02, 1.9), s=1.0, n=5, seed=5, rock="trim_s")
     X["particles"].append({"pos": [round(c0[0], 3), round(c0[1] + 0.3, 3), round(c0[2], 3)], "kind": "magie",

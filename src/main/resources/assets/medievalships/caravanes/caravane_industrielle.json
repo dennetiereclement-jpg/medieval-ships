@@ -97,7 +97,8 @@
     {"pos": [1.046, 3.893, -1.32], "kind": "vapeur", "rate": 1},
     {"pos": [-1.046, 3.893, -1.32], "kind": "vapeur", "rate": 1},
     {"pos": [1.046, 3.893, -0.45], "kind": "vapeur", "rate": 1},
-    {"pos": [-1.046, 3.893, -0.45], "kind": "vapeur", "rate": 1}
+    {"pos": [-1.046, 3.893, -0.45], "kind": "vapeur", "rate": 1},
+    {"pos": [-1.26, 3.08, -2.15], "kind": "vapeur", "rate": 1}
   ],
   "sound_profile": "caravane_vapeur",
   "theme": "industrielle",

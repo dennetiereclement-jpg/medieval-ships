@@ -147,6 +147,7 @@ EXTRA = {
     "cut_lambrequin_rouge": (32, 10, p_cut_lambrequin_rouge), "cartouche": (16, 8, p_cartouche),
     "brass_s": (8, 8, cl.p_flat("brass", "brass_l", "brass_d")),
     "cut_porthole": (16, 16, None),
+    "bois_barre": (8, 8, cl.p_flat("crate", "crate_l", "crate_d")),
 }
 
 
@@ -347,6 +348,124 @@ def porte_deco(m, pb, d):
     cb.door_porthole(m, pb, "porte_hublot", d, 2.15, r=0.1, ring="trim_s")
 
 
+# ---------------------------------------------------------------- 1.48 : marine (rose des vents, barre, ancre, cloche)
+def orn_rose(p, cx, cy, r):
+    """Ornement des panneaux encadres (1.48) : rose des vents doree a huit pointes sur un disque sombre cercle d'or,
+    pointes ombrees de deux tons, nord rouge, oeil d'os au centre."""
+    s = p.s
+    R = r * 1.08
+    for j in range(int(cy - R - 2), int(cy + R + 3)):
+        for i in range(int(cx - R - 2), int(cx + R + 3)):
+            d = math.hypot(i + 0.5 - cx, j + 0.5 - cy)
+            if d <= R:
+                c = mix(V["pan_dd"], V["pan_d"], 0.5 + 0.5 * (d / R))
+                if d > R - s:
+                    c = V["trim_d"] if (i - cx) + (j - cy) > 0 else V["trim"]
+                elif abs(d - R * 0.62) < s * 0.5:
+                    c = V["trim_d"]
+                p.put(i, j, p.jit(c, 3))
+    pts = [(k * 45.0, R * (0.62 if k % 2 else 0.98), R * (0.13 if k % 2 else 0.2)) for k in range(8)]
+    for ang, L, wb in sorted(pts, key=lambda t: t[1]):
+        a = math.radians(ang)
+        ux, uy = math.sin(a), -math.cos(a)
+        north = ang == 0.0
+        for j in range(int(cy - R - 1), int(cy + R + 2)):
+            for i in range(int(cx - R - 1), int(cx + R + 2)):
+                dx, dy = i + 0.5 - cx, j + 0.5 - cy
+                u = dx * ux + dy * uy
+                v = -dx * uy + dy * ux
+                if 0 <= u <= L and abs(v) <= wb * (1 - u / L) + 0.35:
+                    if north:
+                        c = V["cur_l"] if v > 0 else V["cur_d"]
+                    else:
+                        c = V["trim_l"] if v > 0 else V["trim_d"]
+                    if u > L - 1.2 * s and abs(v) < 0.8:
+                        c = V["trim_h"] if not north else V["cur_l"]
+                    p.put(i, j, c)
+    for dj in range(-s, s):
+        for di in range(-s, s):
+            p.put(int(cx) + di, int(cy) + dj, V["emb_l"] if di + dj < 0 else V["emb"])
+
+
+def barre_flanc(m, bone, name, side, c, R=0.3, n=8):
+    """Roue de gouvernail accrochee a un flanc (plan YZ) : jante de huit segments, huit rayons tournes qui la
+    traversent en poignees (bouts dores), plus epais qu'elle, moyeu dore sur son axe de fer."""
+    cx, cy, cz = c
+    L = 2 * R * math.tan(math.pi / n) + 0.004
+    for k in range(n):
+        cl.ring_seg(m, bone, "%s_jante_%d" % (name, k), c, R, k * 360.0 / n + 22.5, L, 0.06, 0.06, "bois_barre",
+                    axis="x", off=0.02 * (k % 2))
+    # rayons : faces x a -0.055 / +0.075 (jante : -0.03..+0.05), du moyeu (0.06) au bout de la poignee
+    for k in range(n):
+        fr = cl.Frame(c, cl._rx(k * 360.0 / n))
+        m.box(bone, "%s_rayon_%d" % (name, k), cx - 0.055, cy + 0.06, cz - 0.022, cx + 0.075, cy + R + 0.13,
+              cz + 0.022, {"all": "bois_barre", "+y": "trim_s"}, frame=fr)
+    m.box(bone, name + "_moyeu", cx - 0.08, cy - 0.09, cz - 0.09, cx + 0.1, cy + 0.09, cz + 0.09, "trim_s")
+    a0, a1 = cb.xs(side, 1.1, abs(cx) - 0.05)
+    m.box(bone, name + "_axe", a0, cy - 0.03, cz - 0.03, a1, cy + 0.03, cz + 0.03, "iron_s")
+
+
+def ancre(m, bone, name, side, x, yb, yt, z):
+    """Ancre doree pendue a un flanc par son organeau : verge, jas de bois cercle de fer, bras en arc, pattes en
+    losange, diamant, corde enroulee sur la verge."""
+    m.box(bone, name + "_verge", x - 0.025, yb, z - 0.035, x + 0.025, yt, z + 0.035, "trim_s")
+    rr = 0.075
+    Lr = 2 * rr * math.tan(math.pi / 6) + 0.004
+    for k in range(6):
+        cl.ring_seg(m, bone, "%s_organeau_%d" % (name, k), (x, yt + rr - 0.01, z), rr, k * 60.0 + 30.0, Lr, 0.03,
+                    0.025, "trim_s", axis="x", off=0.004 * (k % 2))
+    ys = yt - 0.07
+    m.box(bone, name + "_jas", x - 0.032, ys - 0.03, z - 0.29, x + 0.032, ys + 0.03, z + 0.29,
+          {"all": "bois_barre", "+z": "end", "-z": "end"})
+    for k, dz in enumerate((-0.22, 0.22)):
+        m.box(bone, "%s_jas_cercle_%d" % (name, k), x - 0.037, ys - 0.035, z + dz - 0.015, x + 0.037, ys + 0.035,
+              z + dz + 0.015, "iron_s")
+    ra = 0.3
+    yc = yb + ra
+    La = 2 * ra * math.tan(math.radians(12.5)) + 0.006
+    for k in range(5):
+        cl.ring_seg(m, bone, "%s_bras_%d" % (name, k), (x, yc, z), ra, 132.0 + 24.0 * k, La, 0.05, 0.055, "trim_s",
+                    axis="x", off=0.006 * (k % 2))
+    m.box(bone, name + "_diamant", x - 0.03, yb - 0.035, z - 0.05, x + 0.03, yb + 0.06, z + 0.05, "trim_s")
+    for k, a in enumerate((120.0, 240.0)):
+        ty, tz = yc + ra * math.cos(math.radians(a)), z + ra * math.sin(math.radians(a))
+        m.box(bone, "%s_patte_%d" % (name, k), x - 0.022, ty - 0.055, tz - 0.055, x + 0.022, ty + 0.055,
+              tz + 0.055, "trim_s", frame=cl.Frame((x, ty, tz), cl._rx(45.0)))
+    for k in range(3):
+        y0 = yb + 0.36 + k * 0.045
+        m.box(bone, "%s_corde_%d" % (name, k), x - 0.034, y0, z - 0.044, x + 0.034, y0 + 0.035, z + 0.044,
+              "rope_h")
+    h0, h1 = cb.xs(side, 1.1, abs(x) + 0.03)
+    m.box(bone, name + "_croc", h0, yt + 0.1, z - 0.02, h1, yt + 0.135, z + 0.02, "iron_s")
+
+
+def cloche(m, bone, name, ZB, y):
+    """Cloche de poupe en laiton au milieu de la paroi arriere, au-dessus de la porte : potence de fer engagee dans
+    l'imposte a bout de laiton, anse, corps, levre evasee, battant et courte ganse de corde (au-dessus du vantail
+    ouvert)."""
+    m.box(bone, name + "_bras", -0.025, y, ZB - 0.33, 0.025, y + 0.05, ZB + 0.04, "iron_s")
+    m.box(bone, name + "_bras_bout", -0.05, y - 0.02, ZB - 0.36, 0.05, y + 0.07, ZB - 0.3, "brass_s")
+    zc = ZB - 0.25
+    # niveaux horizontaux espaces d'au moins 2 cm : anse -0.12..+0.025, corps -0.2..-0.05 (seconde boite
+    # -0.175..-0.075), levre evasee -0.245..-0.14, battant -0.275..-0.225
+    m.box(bone, name + "_anse", -0.018, y - 0.12, zc - 0.018, 0.018, y + 0.025, zc + 0.018, "brass_s")
+    cl.cylinder_y(m, bone, name + "_corps", (0.0, y - 0.2, zc), 0.06, 0.15, "brass_s", end="brass_s")
+    cl.cylinder_y(m, bone, name + "_levre", (0.0, y - 0.245, zc), 0.095, 0.105, "brass_s", end="iron", n=1)
+    m.box(bone, name + "_battant", -0.02, y - 0.275, zc - 0.02, 0.02, y - 0.225, zc + 0.02, "iron_s")
+    cl.rope_line(m, bone, name + "_ganse", (0.0, y - 0.27, zc), (0.015, y - 0.31, zc - 0.02), th=0.022,
+                 mat="rope_h", n=1)
+
+
+def marine(m, S, cs):
+    """Le theme marin (1.48) : roue de gouvernail sur le panneau arriere gauche, ancre sur le panneau arriere droit,
+    cloche de poupe au-dessus de la porte arriere."""
+    XW, ZB, ZRA = S["XW"], S["ZB"], S["ZRA"]
+    zc = (ZRA + ZB) / 2
+    barre_flanc(m, cs, "barre", 1, (XW + 0.115, 2.26, zc))
+    ancre(m, cs, "ancre", -1, -(XW + 0.115), 1.86, 2.64, zc)
+    cloche(m, cs, "cloche", ZB, 2.93)
+
+
 def interieur(m, S, cs, B):
     """Cabine du capitaine : table a cartes (carte, boussole, longue-vue, chandelle vanilla) et carte marine encadree
     au mur (flanc gauche) ; tonneau de rhum debout surmonte d'un tonneau vanilla dans l'angle arriere gauche ;
@@ -421,9 +540,9 @@ def interieur(m, S, cs, B):
 
 def build():
     S = cb.spec()
-    m = cl.begin(NAME, PALETTE, EXTRA, emblem_crane)
+    m = cl.begin(NAME, PALETTE, EXTRA, emblem_crane, panel_ornament=orn_rose)
     o = dict(
-        panel="bordage", gable_mat="bordage", frieze_mat="bordage",
+        panel="bordage", gable_mat="bordage", frieze_mat="bordage", skirt_mat="bordage",
         roof_mat={"all": "canvas_in", "+y": "toile_noire", "-y": "canvas_in"},
         rib_mat={"all": "iron_s", "+y": "trim_s"}, valance_mat="cut_lambrequin_rouge", luggage=LUGGAGE,
         lash_mat="chain", lug_band="trim_s", lug_lock="trim_s", bracket_mat="iron_s",
@@ -433,6 +552,7 @@ def build():
         door_deco=porte_deco, interior_fn=interieur, hinge_mat="iron_s", handle_mat="trim_s", rose_mat="trim_s",
     )
     B = cb.build(m, S, o)
+    marine(m, S, B["caisse"])
     X = {"particles": [], "anchors": {}}
     return m, S, B, X
 
