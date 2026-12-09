@@ -34,6 +34,8 @@ public final class CaravanChatter {
 	public static final double DEFAULT_MIN_SECONDS = 40, DEFAULT_MAX_SECONDS = 120;
 	/** What a line is (1.46.0: {@link #SITUATION}, words in context). */
 	public static final int NONE = 0, TUNE = 1, TALK = 2, SITUATION = 3;
+	/** 1.48.1 (team E): a complete air whistled ({@link CaravanAirs}). */
+	public static final int AIR = 4;
 	/** The horse's answer. */
 	public static final int ANSWER_NONE = 0, ANSWER_EARS = 1, ANSWER_SNORT = 2, ANSWER_NEIGH = 3;
 
@@ -42,12 +44,12 @@ public final class CaravanChatter {
 		public static final Line SILENCE = new Line(NONE, 0, ANSWER_NONE);
 
 		public Line {
-			if (kind != TUNE && kind != TALK && kind != SITUATION) {
+			if (kind != TUNE && kind != TALK && kind != SITUATION && kind != AIR) {
 				kind = NONE;
 				index = 0;
 				answer = ANSWER_NONE;
 			} else {
-				index = Math.floorMod(index, kind == TUNE ? TUNES : kind == TALK ? PHRASES : SITUATION_PHRASES);
+				index = Math.floorMod(index, kind == TUNE ? TUNES : kind == TALK ? PHRASES : kind == AIR ? CaravanAirs.COUNT : SITUATION_PHRASES);
 				answer = answer < ANSWER_NONE || answer > ANSWER_NEIGH ? ANSWER_NONE : answer;
 			}
 		}
@@ -70,12 +72,28 @@ public final class CaravanChatter {
 
 		/** How long it lasts (ticks): the tune's length, or the words' bubble. */
 		public int ticks() {
-			return kind == TUNE ? (int) Math.ceil(TUNE_SECONDS[index] * 20) : kind == TALK || kind == SITUATION ? TALK_TICKS : 0;
+			return kind == TUNE ? (int) Math.ceil(TUNE_SECONDS[index] * 20) : kind == TALK || kind == SITUATION ? TALK_TICKS
+					: kind == AIR ? CaravanAirs.ticks(index) : 0;
 		}
 
-		/** The tune's sound event (path in the mod's namespace), null for words. */
+		/** The tune's sound event (path in the mod's namespace; 1.48.1: an air's {@code air.<id>}), null for words. */
 		public String tuneSound() {
-			return kind == TUNE ? "vehicle.driver.tune_" + (index + 1) : null;
+			return kind == TUNE ? "vehicle.driver.tune_" + (index + 1) : kind == AIR ? CaravanAirs.sound(index) : null;
+		}
+
+		/** 1.48.1: is it whistled (a short tune or a complete air)? */
+		public boolean whistled() {
+			return kind == TUNE || kind == AIR;
+		}
+
+		/** 1.48.1: the kind of a synced line without decoding it (no allocation: the render's gestures). */
+		public static int kindOf(int code) {
+			return code <= 0 ? NONE : code / 100000;
+		}
+
+		/** 1.48.1: the index of a synced line without decoding it. */
+		public static int indexOf(int code) {
+			return code <= 0 ? 0 : code % 10000;
 		}
 
 		/** The words' translation key, null for a tune. */
@@ -97,9 +115,9 @@ public final class CaravanChatter {
 			return "medievalships.caravane.cocher.parole." + (Math.floorMod(index, PHRASES) + 1);
 		}
 
-		/** When the horse answers (ticks after the start): after the words, or near the end of the tune. */
+		/** When the horse answers (ticks after the start): after the words, near the end of the tune, at an air's end. */
 		public int answerDelay() {
-			return kind == TUNE ? Math.max(20, ticks() - 30) : 26;
+			return kind == AIR ? Math.max(20, ticks() - 6) : kind == TUNE ? Math.max(20, ticks() - 30) : 26;
 		}
 	}
 
@@ -144,6 +162,9 @@ public final class CaravanChatter {
 		clock++;
 		if (playing > 0) {
 			playing--;
+			if (playing == 0) {
+				endAir(); // 1.48.1: an air played to its end
+			}
 		}
 		Line said = situationTick(driven, quiet, minS, maxS, random); // 1.46.0: an event first
 		if (said != null) {
@@ -154,6 +175,7 @@ public final class CaravanChatter {
 			countdown = -1;
 			if (!playingSituation) {
 				playing = 0;
+				endAir(); // 1.48.1: the driver gone, the air stops
 			}
 			return null;
 		}
@@ -171,8 +193,9 @@ public final class CaravanChatter {
 		if (countdown > 0 || travel < TRAVEL_TICKS || playing > 0 || quiet || !(whistles || talks)) {
 			return null;
 		}
-		boolean tune = whistles && (!talks || random.getAsDouble() < 0.45);
-		Line l = pick(tune ? TUNE : TALK, -1, random);
+		boolean air = whistles && airReady(); // 1.48.1: a complete air when one may come
+		boolean tune = whistles && (!talks || random.getAsDouble() < (air ? AIR_SHARE : 0.45));
+		Line l = tune && air ? airLine(-1, random) : pick(tune ? TUNE : TALK, -1, random);
 		if (named && l.kind() == TALK && random.getAsDouble() < NAME_SHARE) {
 			l = situationLine(Situation.NAME, -1, random); // 1.46.0: a named horse is called by its name now and then
 		}
@@ -182,7 +205,7 @@ public final class CaravanChatter {
 
 	/** A line asked for (the API, the tests): its kind, its index (-1: drawn); it starts now whatever the trip. */
 	public Line force(int kind, int index, double minS, double maxS, DoubleSupplier random) {
-		Line l = pick(kind == TUNE ? TUNE : TALK, index, random);
+		Line l = kind == AIR ? airLine(index, random) : pick(kind == TUNE ? TUNE : TALK, index, random);
 		start(l, minS, maxS, random);
 		return l;
 	}
@@ -192,6 +215,7 @@ public final class CaravanChatter {
 		boolean was = playing > 0;
 		playing = 0;
 		playingSituation = false;
+		endAir(); // 1.48.1
 		return was;
 	}
 
@@ -211,10 +235,12 @@ public final class CaravanChatter {
 	}
 
 	private void start(Line l, double minS, double maxS, DoubleSupplier random) {
+		endAir(); // 1.48.1: a line replacing an air under way (urgent words, a line asked for) stops it
 		playing = l.ticks();
 		countdown = l.ticks() + interval(minS, maxS, random);
 		lines++;
 		playingSituation = l.kind() == SITUATION;
+		playingKind = l.kind(); // 1.48.1
 	}
 
 	private Line pick(int kind, int index, DoubleSupplier random) {
@@ -450,7 +476,7 @@ public final class CaravanChatter {
 			pending = null;
 			return null;
 		}
-		if (playing > 0 || quiet || (s.needsDriver && !driven)) {
+		if ((playing > 0 && !airGivesWay(s)) || quiet || (s.needsDriver && !driven)) {
 			return null;
 		}
 		if (clock - lastSituation < (s.urgent() ? URGENT_GAP_TICKS : SITUATION_GAP_TICKS)) {
@@ -539,5 +565,67 @@ public final class CaravanChatter {
 			}
 		}
 		return false;
+	}
+
+	// ------------------------------------------------------------------ 1.48.1: complete airs (team E)
+
+	/** When an air may come, the share of the trip's lines that are whistled (instead of 0.45). */
+	public static final double AIR_SHARE = 0.7;
+	/** Complete airs at all ({@code caravanes.fullTunes}), and the gap between two of them (ticks). */
+	private boolean airs;
+	private int airGapTicks = (int) Math.round(CaravanAirs.DEFAULT_GAP_SECONDS * 20);
+	/** When the last air ended or was cut (the clock), and the kind of the line under way. */
+	private long airEnd = NEVER;
+	private int playingKind = NONE;
+	private final CaravanAirs.Deck deck = new CaravanAirs.Deck();
+
+	/** Complete airs on ({@code caravanes.fullTunes}) and the shortest time between two of them (seconds). */
+	public void airs(boolean on, double gapSeconds) {
+		airs = on;
+		double g = Double.isNaN(gapSeconds) ? CaravanAirs.DEFAULT_GAP_SECONDS
+				: Math.max(CaravanAirs.MIN_GAP_SECONDS, Math.min(CaravanAirs.MAX_GAP_SECONDS, gapSeconds));
+		airGapTicks = (int) Math.round(g * 20);
+	}
+
+	/** May an air come now (airs on, none under way, the gap since the last one over)? */
+	public boolean airReady() {
+		return airs && !playingAir() && clock - airEnd >= airGapTicks;
+	}
+
+	/** Is an air under way? */
+	public boolean playingAir() {
+		return playing > 0 && playingKind == AIR;
+	}
+
+	/** Is he whistling (a short tune or an air under way)? */
+	public boolean whistling() {
+		return playing > 0 && (playingKind == AIR || playingKind == TUNE);
+	}
+
+	/** The airs' order (tests). */
+	CaravanAirs.Deck deck() {
+		return deck;
+	}
+
+	/** An urgent event (1.46/1.47: a monster, the arrival, a meal...) cuts an air short; the rest waits as before. */
+	private boolean airGivesWay(Situation s) {
+		return playingKind == AIR && s.urgent();
+	}
+
+	/** The air under way (if any) is over: the gap to the next one starts now. */
+	private void endAir() {
+		if (playingKind == AIR) {
+			airEnd = clock;
+		}
+		playingKind = NONE;
+	}
+
+	/** An air: {@code index} (-1: drawn from the deck), and the horse's answer at its end (an ear turned, now and then). */
+	private Line airLine(int index, DoubleSupplier random) {
+		int i = index >= 0 && index < CaravanAirs.COUNT ? index : deck.draw(random);
+		deck.played(i);
+		double r = random.getAsDouble();
+		int answer = r < 0.4 ? ANSWER_EARS : r < 0.48 ? ANSWER_SNORT : ANSWER_NONE;
+		return new Line(AIR, i, answer);
 	}
 }

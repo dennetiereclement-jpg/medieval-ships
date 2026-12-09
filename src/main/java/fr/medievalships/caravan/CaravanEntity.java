@@ -1579,6 +1579,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	 * he changes step, when his caravan answers a whistle, when he whistles himself.
 	 */
 	private void chatterTick(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven, @Nullable Entity driver) {
+		airsTick1481(cs, driven); // 1.48.1 (team E): complete airs
 		boolean busy = gearChanges != chatterGearSeen || call != null
 				|| driver instanceof ServerPlayerEntity p && CaravanWhistle.whistledWithin(p, CaravanChatter.QUIET_TICKS);
 		chatterGearSeen = gearChanges;
@@ -1637,6 +1638,35 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** The world tick they started (synced), -1: never. */
 	public long chatterStart() {
 		return dataTracker.get(CHATTER_TIME);
+	}
+
+	// ------------------------------------------------------------------ 1.48.1: complete airs (team E)
+
+	/**
+	 * Server, each tick before the driver's lines: the airs' settings ({@code fullTunes}, the gap between two airs); the
+	 * driver gone (he got down, nobody on the bench) or the airs turned off: the tune or the air under way stops for
+	 * everybody (a short fade on the clients).
+	 */
+	private void airsTick1481(CaravanSettings cs, boolean driven) {
+		chatter.airs(cs.fullTunes, cs.fullTuneGapSeconds);
+		if ((!driven && chatter.whistling()) || (!cs.fullTunes && chatter.playingAir())) {
+			hushChatter(0);
+		}
+	}
+
+	/** Server: the driver whistles the complete air {@code index} now ({@link fr.medievalships.core.caravan.CaravanAirs}, -1: drawn). */
+	public CaravanChatter.Line forceAir(int index) {
+		return forceChatter(CaravanChatter.AIR, index);
+	}
+
+	/** Server: is an air under way (the gametest)? */
+	public boolean airPlaying() {
+		return chatter.playingAir();
+	}
+
+	/** The driver's line as synced ({@link CaravanChatter.Line#encode}; read without allocating by the render's gestures). */
+	public int chatterCode() {
+		return dataTracker.get(CHATTER);
 	}
 
 	// ------------------------------------------------------------------ life aboard and the weather (1.46.0, team C)

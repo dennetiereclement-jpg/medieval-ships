@@ -1,0 +1,25 @@
+# La complainte du roulier : air lent en la éolien (3/4), couplet, refrain, refrain repris doucement.
+titre = La complainte du roulier
+source = Composition originale pour Medieval Ships (1.48.1), air lent à la manière d'une complainte ancienne en la éolien ; libre de droits.
+mesure = 3
+temps = 0.50
+transposition = 12
+forme = couplet refrain refrain_fin
+
+[couplet]
+!mp A4:2 C5:1 | E5:2 D5:1 | C5:1.5 B4:.5 A4:1 | B4:3 , |
+C5:2 B4:1 | A4:2 G4:1 | A4:1 B4:1 G4:1 | E4:3 , |
+!mf A4:2 C5:1 | E5:2 G5:1 | F5:1.5 E5:.5 D5:1 | E5:3 , |
+!mp C5:2 D5:1 | B4:1 A4:1 G4:1 | B4:1.5 A4:.5 G#4:1 | A4:3 , |
+
+[refrain]
+!mf E5:2 E5:1 | F5:2 E5:1 | D5:1.5 C5:.5 D5:1 | E5:2 , C5:1 |
+D5:2 C5:1 | B4:1 A4:1 B4:1 | C5:1.5 B4:.5 A4:1 | G#4:3 , |
+!f A4:2 C5:1 | E5:2 A5:1 | G5:1.5 F5:.5 E5:1 | D5:2 , C5:1 |
+!mf B4:2 C5:1 | D5:1 C5:1 B4:1 | A4:1.5 G#4:.5 B4:1 | A4:3 , |
+
+[refrain_fin]
+!p E5:2 E5:1 | F5:2 E5:1 | D5:1.5 C5:.5 D5:1 | E5:2 , C5:1 |
+D5:2 C5:1 | B4:1 A4:1 B4:1 | C5:1.5 B4:.5 A4:1 | G#4:3 , |
+!mf A4:2 C5:1 | E5:2 A5:1 | G5:1.5 ^G5 F5:.5 E5:1 | D5:2 , C5:1 |
+!p B4:2 C5:1 | D5:1 C5:1 B4:1 | !rit A4:1.5 G#4:.5 B4:1 | A4:3@ |

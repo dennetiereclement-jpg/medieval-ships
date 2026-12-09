@@ -776,6 +776,8 @@ public final class CaravanGameTest {
 		CaravanFineryGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.48.0 (team C): the horse's bardings: chosen by /caravane armure, their cloth at full speed, with the finery, the ten in a row
 		CaravanArmorGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.48.1 (team E): the driver's complete airs: started on a trip, attached to him, stopped at a step, getting down, dismissed, urgent words
+		CaravanAirsGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.45.0: what the caravans cost, drawn as 1.44.0 and as 1.45.0 (team P)
 		CaravanPerfGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.46.0: slopes, fords, ruts, arrows (team B, the ground; a strip of its own beside the platform)

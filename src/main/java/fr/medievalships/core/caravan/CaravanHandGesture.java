@@ -110,4 +110,39 @@ public final class CaravanHandGesture {
 		double t = (x - a) / (b - a);
 		return t * t * (3 - 2 * t);
 	}
+
+	// ------------------------------------------------------------------ 1.48.1: the gesture follows a complete air (team E)
+
+	/** The air's gesture, quantised: the hand's weight in {@value #AIR_W} steps, the head's pitch in {@value #AIR_H} steps. */
+	static final int AIR_W = 16, AIR_H = 64;
+	/** The head's pitch range while he whistles an air (radians, negative: up). */
+	static final double AIR_HEAD_MIN = -0.12;
+	/** Every pose of the air's gesture, made once: the render reads them without allocating anything. */
+	private static final Arm[][] AIR_POSES = new Arm[AIR_W + 1][AIR_H + 1];
+
+	static {
+		for (int w = 0; w <= AIR_W; w++) {
+			for (int h = 0; h <= AIR_H; h++) {
+				AIR_POSES[w][h] = new Arm(0.8 * w / AIR_W, true, MOUTH_PITCH + 0.12, MOUTH_YAW, 0, AIR_HEAD_MIN * h / AIR_H);
+			}
+		}
+	}
+
+	/**
+	 * The driver whistling a complete air {@code seconds} after its start, for {@code length} seconds: the hand at his lips
+	 * at the start (as {@link #tune}), then the head lifted a little and nodding on the air's pulse ({@code nod} seconds a
+	 * nod) to its very end, easing at the last note. A pose made once ({@link #AIR_POSES}): nothing allocated per image.
+	 */
+	public static Arm air(double seconds, double length, double nod) {
+		if (!(seconds >= 0) || seconds > length) {
+			return Arm.NONE;
+		}
+		double w = seconds < 0.2 ? smooth(0, 0.2, seconds) : seconds < TUNE_HAND - 0.3 ? 1 : 1 - smooth(TUNE_HAND - 0.3, TUNE_HAND, seconds);
+		double in = smooth(0, 0.4, seconds) * (1 - smooth(length - 0.8, length, seconds));
+		double period = Math.max(0.3, nod);
+		double head = in * (-0.06 + 0.04 * Math.sin(seconds * 2 * Math.PI / period));
+		int wi = (int) Math.round(Math.max(0, Math.min(1, w)) * AIR_W);
+		int hi = (int) Math.round(Math.max(0, Math.min(1, head / AIR_HEAD_MIN)) * AIR_H);
+		return AIR_POSES[wi][hi];
+	}
 }

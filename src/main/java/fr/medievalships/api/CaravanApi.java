@@ -215,6 +215,15 @@ public final class CaravanApi {
 		return caravan.forceChatter(tune ? CaravanChatter.TUNE : CaravanChatter.TALK, index);
 	}
 
+	/**
+	 * 1.48.1: the driver whistles a complete air now, for everybody near by ({@link fr.medievalships.core.caravan.CaravanAirs}:
+	 * index 0-8, -1 drawn among those not heard yet); the settings and the trip are not checked. The line started. It stops
+	 * (a short fade) when he gets down, at a change of step, a spur, a whistle, urgent words, or when the caravan goes.
+	 */
+	public static CaravanChatter.Line driverAir(CaravanEntity caravan, int index) {
+		return caravan.forceAir(index);
+	}
+
 	// ------------------------------------------------------------------ the companion horse (1.46.0, team A)
 
 	/**

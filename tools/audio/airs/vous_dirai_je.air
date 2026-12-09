@@ -1,0 +1,27 @@
+# Ah ! vous dirai-je, maman : le thème, une variation en croches (composée pour le mod), le thème repris doucement.
+titre = Ah ! vous dirai-je, maman
+source = Air populaire français du XVIIIe siècle (publié en 1761) ; domaine public. Thème noté d'après la tradition (do majeur) ; la variation en croches est une composition originale pour le mod.
+mesure = 4
+temps = 0.38
+transposition = 19
+forme = a b a va vb va a_doux b a_fin
+
+[a]
+!mf C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 , | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2 , |
+
+[b]
+G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 , | G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 , |
+
+[va]
+!f C4:.5 E4:.5 G4:.5 E4:.5 C5:.5 G4:.5 E4:.5 G4:.5 | A4:.5 B4:.5 C5:.5 A4:.5 G4:2 , |
+F4:.5 G4:.5 F4:.5 D4:.5 E4:.5 F4:.5 E4:.5 C4:.5 | D4:.5 E4:.5 D4:.5 B3:.5 C4:2 , |
+
+[vb]
+!mf G4:.5 A4:.5 G4:.5 E4:.5 F4:.5 G4:.5 F4:.5 D4:.5 | E4:.5 F4:.5 E4:.5 C4:.5 D4:2 , |
+G4:.5 A4:.5 G4:.5 E4:.5 F4:.5 G4:.5 F4:.5 D4:.5 | E4:.5 F4:.5 E4:.5 C4:.5 D4:2 , |
+
+[a_doux]
+!p C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 , | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2 , |
+
+[a_fin]
+!mp C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 , | !rit F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2@ |
