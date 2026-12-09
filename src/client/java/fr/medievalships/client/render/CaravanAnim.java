@@ -86,6 +86,8 @@ public final class CaravanAnim {
 	private final Random random = Random.create();
 	/** 1.48.0 (team C): the swing of the barding's cloth ({@link fr.medievalships.client.model.ArmorCloth}). */
 	public final fr.medievalships.client.model.ArmorCloth.Swing cloth148 = new fr.medievalships.client.model.ArmorCloth.Swing();
+	/** 1.48.1 (team D): the swing of the roof's borders and curtains ({@link fr.medievalships.client.model.CaravanCloth}). */
+	public final fr.medievalships.client.model.CaravanCloth.Swing roof1481 = new fr.medievalships.client.model.CaravanCloth.Swing();
 
 	private CaravanAnim(@Nullable CaravanModels.Horse horse, long seed) {
 		this.horse = horse;
@@ -201,6 +203,14 @@ public final class CaravanAnim {
 			}
 		} else if (!animate) {
 			cloth148.rest();
+		}
+		if (animate && dt > 0) {
+			// 1.48.1 (team D): the roof's borders flare out with the speed, trail back, open on the outer side of the turns
+			double w = gait == null ? 0 : gait.weight(HorseGait.WALK), t = gait == null ? 0 : gait.weight(HorseGait.TROT);
+			double g = gait == null ? 0 : gait.weight(HorseGait.GALLOP) + gait.weight(HorseGait.CANTER);
+			roof1481.update(dt, e.forwardSpeed(), e.acceleration(), -e.turnRate(), e.roughness(), kick, random.nextGaussian(), w, t, g);
+		} else if (!animate) {
+			roof1481.rest();
 		}
 	}
 

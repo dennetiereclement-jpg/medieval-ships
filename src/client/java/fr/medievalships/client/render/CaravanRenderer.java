@@ -247,6 +247,16 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		r.door = entity.doorOpenness(tickProgress); // 1.43.0: the rear door's leaves (porte*)
 		r.sway = s.swayScale; // 1.44.0: the body sways more at each gait (caravanes.swayScale)
 		r.slope = fr.medievalships.core.caravan.CaravanSlope.tilt(entity.ground().slope(tickProgress)); // 1.46.0: tilted on a slope
+		// 1.48.1 (team D): the roof's borders and curtains, swung by this caravan's own spring (CaravanCloth.Swing)
+		fr.medievalships.client.model.CaravanCloth.Swing roof = a.roof1481;
+		r.cloth = true;
+		r.clothFlare = roof.flare();
+		r.clothTrail = roof.trail();
+		r.clothTurn = roof.turn();
+		r.clothBump = roof.bump();
+		r.clothWave = roof.wave();
+		r.clothWaveAmp = roof.waveAmp();
+		r.clothBeat = roof.beat();
 		state.rig = r;
 		CaravanLifeView.update(entity, state, tickProgress, s, model, attachments, effects); // 1.46.0: the weather, the lanterns
 		CaravanArrowsView.update(entity, state, model); // 1.46.0: the arrows planted in it
