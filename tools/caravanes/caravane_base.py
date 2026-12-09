@@ -173,11 +173,11 @@ def chassis(m, cs):
     for s in (1, -1):
         xa, xb = (HW - 0.04, HW + 0.02) if s > 0 else (-HW - 0.02, -HW + 0.04)
         m.box(cs, "ceinture_%d" % (s > 0), xa, Y_SLAB0 - 0.04, Z_REAR - 0.075, xb, Y_FLOOR + 0.04, Z_PORCH + 0.03,
-              {"all": "beam_h", "+z": "end", "-z": "end"})
+              {"all": "beam_h", "+z": "end", "-z": "end", "+x": "beam_bas", "-x": "beam_bas"})
     m.box(cs, "ceinture_av", -HW - 0.115, Y_SLAB0 - 0.06, Z_PORCH - 0.02, HW + 0.115, Y_FLOOR + 0.02, Z_PORCH + 0.05,
-          {"all": "beam_h", "+x": "end", "-x": "end"})
+          {"all": "beam_h", "+x": "end", "-x": "end", "+z": "beam_bas", "-z": "beam_bas"})
     m.box(cs, "ceinture_ar", -HW - 0.115, Y_SLAB0 - 0.06, Z_REAR - 0.10, HW + 0.115, Y_FLOOR + 0.02, Z_REAR - 0.03,
-          {"all": "beam_h", "+x": "end", "-x": "end"})
+          {"all": "beam_h", "+x": "end", "-x": "end", "+z": "beam_bas", "-z": "beam_bas"})
 
 
 # ---------------------------------------------------------------- parois
@@ -254,7 +254,7 @@ def side_wall(m, cs, s, opts):
           {"all": "beam_h", "+z": "end", "-z": "end"})
     xa, xb = out(L_LISSE_B)
     m.box(cs, "lisse_basse_%s" % sd, xa, Y_FLOOR + 0.06, Z_REAR - 0.09, xb, Y_FLOOR + 0.17, Z_FRONT + 0.09,
-          {"all": "beam_h", "+z": "end", "-z": "end"})
+          {"all": "beam_h", "+z": "end", "-z": "end", "+x": "beam_bas", "-x": "beam_bas"})
     # fenetres : (z0, z1, y0, y1)
     for k, (z0, z1, y0, y1) in enumerate(opts.get("windows", ((0.24, 0.82, 1.72, 2.42), (-1.82, -1.58, 1.92, 2.34)))):
         if cl.LOD:
@@ -751,7 +751,7 @@ def belly(m, cs, opts):
     for s, sd in ((1, "g"), (-1, "d")):
         xa, xb = (0.6, HW + 0.04) if s > 0 else (-HW - 0.04, -0.6)
         m.box(cs, "caisson_caisse_%s" % sd, xa, 0.5, -0.58, xb, 0.95, 0.24,
-              {"all": "dplanks", ("+x" if s > 0 else "-x"): "planks"})
+              {"all": "dplanks", ("+x" if s > 0 else "-x"): "planks_bas"})
         xo = s * (HW + 0.04)
         xa2, xb2 = (xo, xo + 0.06) if s > 0 else (xo - 0.06, xo)
         for k, z in enumerate((-0.53, 0.18)):
@@ -824,6 +824,9 @@ def build(tid, opts, decor=None):
     medallions(m, cs, opts)
     curtains(m, cs, opts)
     belly(m, cs, opts)
+    import caravane_finitions as F                    # 1.48.0 (import ici : le module importe celui-ci)
+    F.communes(m, cs, opts)
     if decor is not None:
         decor(m, cs, opts)
+    F.theme(m, cs, opts)
     return m

@@ -123,7 +123,8 @@ _THEMES = {
         roll=("c8a878", "e2c898", "8c6c44"),
         banner=("22408a", "3458a8", "13224e"), emb=("e2b040", "fbe08a", "8a5c18"), emblem="lion",
         glow=("fff0b8", "ffc860", "e0802a"), win=("fff2c0", "ffc868", "c87a2a"),
-        rug=("8e1e22", "b83a30", "4e0c10"), upper="damas", moss=False, metal=False),
+        rug=("8e1e22", "b83a30", "4e0c10"), upper="damas", moss=False, metal=False,
+        sag=((1.2, 1.0), (0.0, 1.0), (-1.15, 1.0), (0.62, 0.5), (-0.6, 0.5))),
     "guerrier": dict(
         wood=("8a5228", "b2743c", "4a2a10"), dwood=("5e381c", "80502a", "2e1a0a"),
         paint=("7e2218", "a8362a", "4e120c", "2a0806"), trim="gold",
@@ -132,7 +133,8 @@ _THEMES = {
         roll=("a0302a", "c4483a", "5e1610"),
         banner=("8e1c1c", "b02c28", "520c0c"), emb=("e8e4dc", "fffaf0", "8e8a84"), emblem="epees",
         glow=("fff0b8", "ffc860", "e0802a"), win=("fff2c0", "ffc868", "c87a2a"),
-        rug=("3e2a1e", "5c4230", "1e140c"), upper="rayures", moss=False, metal=False),
+        rug=("3e2a1e", "5c4230", "1e140c"), upper="rayures", moss=False, metal=False,
+        sag=((1.2, 1.0), (0.0, 1.0), (-1.15, 1.0), (0.62, 0.5), (-0.6, 0.5))),
     "druide": dict(
         wood=("a2763e", "c89a5c", "5c3e1c"), dwood=("74522a", "98703c", "3c2810"),
         paint=("4a6a2a", "6a8e3c", "2c4216", "16240a"), trim="brass",
@@ -141,7 +143,8 @@ _THEMES = {
         roll=("e4dcc6", "f6f0e0", "aea486"),
         banner=("3a5a26", "4e7434", "1e3212"), emb=("ece4c8", "fffaee", "a49c80"), emblem="arbre",
         glow=("fff0b8", "ffc860", "e0802a"), win=("fff2c0", "ffc868", "c87a2a"),
-        rug=("6e7a3a", "929e56", "3c461c"), upper="feuilles", moss=True, moss_k=2.2, metal=False),
+        rug=("6e7a3a", "929e56", "3c461c"), upper="feuilles", moss=True, moss_k=2.2, metal=False,
+        sag=((1.2, 1.0), (0.0, 1.0), (-1.15, 1.0), (0.62, 0.5), (-0.6, 0.5))),
     "arcanique": dict(
         wood=("7a4c28", "a06a3a", "40240c"), dwood=("54341a", "74502a", "2a180a"),
         paint=("56287e", "7840aa", "321450", "1a0a2c"), trim="gold",
@@ -172,7 +175,7 @@ def set_theme(tid):
     src = _THEMES[tid]
     TH.clear()
     for k, v in src.items():
-        if isinstance(v, tuple):
+        if isinstance(v, tuple) and v and isinstance(v[0], str):
             TH[k] = tuple(rgb(c) for c in v)
         else:
             TH[k] = v
@@ -374,6 +377,7 @@ def p_planks_v(p):
     _grime(p, 2)
     if TH["moss"]:
         _moss(p, 7)
+    _wear_v(p, 0.8)                     # 1.48.0 : poussiere en bas des parois, ombre de l'avant-toit
 
 
 def p_dplanks(p):
@@ -396,6 +400,7 @@ def p_beam_v(p):
     _grain(p, b, l, d, False)
     if TH["moss"]:
         _moss(p, 5)
+    _wear_v(p, 0.8)                     # 1.48.0
 
 
 def p_dbeam_h(p):
@@ -408,6 +413,7 @@ def p_dbeam_v(p):
     b, l, d = TH["dwood"]
     _grain(p, b, l, d, False)
     _grime(p, 4)
+    _wear_v(p, 1.0, eave=False)         # 1.48.0
 
 
 def p_paint_v(p):
@@ -427,6 +433,7 @@ def p_paint_v(p):
             p.put(i, j + 1, tr[2])
     if TH["moss"]:
         _moss(p, 6)
+    _wear_v(p, 0.9)                     # 1.48.0
 
 
 def p_panel(p):
@@ -478,6 +485,33 @@ def p_panel(p):
                 if abs(i) + abs(j) <= R:
                     c = tr[1] if abs(i) + abs(j) < R - 1 else (tr[0] if j < 0 else tr[2])
                     p.put(ci + i, cj + j, c)
+    # 1.48.0 : ornement du theme sur le champ, salissure au pied des panneaux bas
+    x0, y0, x1, y1 = fr + 2, fr + 2, w - fr - 2, h - fr - 2
+    if h >= 16:
+        if THEME == "royale":
+            _filigree(p, x0, y0, x1, y1, tr)
+        elif THEME == "druide":
+            _runes_panel(p, x0, y0, x1, y1, mix(b, wl, 0.6), shade(dd, 0.9))
+        elif THEME == "guerrier":
+            _iron_cross(p, x0, y0, x1, y1)
+        elif THEME == "ingenieur":
+            _plate(p, x0, y0, x1, y1, tr)
+        elif THEME == "arcanique":
+            for (i, j) in ((x0 + 2, y0 + 3), (x1 - 3, y0 + 5), (x0 + 4, y1 - 4), (x1 - 4, y1 - 3)):
+                for di, dj in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+                    p.put(i + di, j + dj, tr[1] if (di, dj) == (0, 0) else tr[0])
+    else:
+        if THEME == "royale":
+            for i in range(x0 + 1, x1 - 1, 3):
+                p.put(i, (y0 + y1) // 2, tr[1])
+        elif THEME == "guerrier":
+            for i in range(x0, x1):
+                p.put(i, (y0 + y1) // 2, V["iron"])
+                if i % 4 == 1:
+                    p.put(i, (y0 + y1) // 2, mix(V["iron_l"], V["steel_l"], 0.4))
+        for j in range(h - fr - 2, h):
+            for i in range(w):
+                p.put(i, j, mix(p.get(i, j), V["dirt"], 0.12 + 0.05 * (j - (h - fr - 2))))
     if TH["moss"]:
         _moss(p, 3)
 
@@ -717,6 +751,10 @@ def _canvas_px(p, base, light, dark, seed, inner=False, seams=20, wear=1.0, rune
 
 def p_canvas(p):
     _canvas_px(p, *TH["canvas"], seed=11)
+    if TH.get("sag"):
+        _sag(p, TH["canvas"][1], TH["canvas"][2], TH["sag"], 2.36, -2.28)        # 1.48.0
+    if TH["moss"]:
+        _moss(p, 9)
 
 
 def p_canvas_in(p):
@@ -726,6 +764,8 @@ def p_canvas_in(p):
 def p_canvas2(p):
     c = TH["canvas2"] or TH["canvas"]
     _canvas_px(p, *c, seed=23, runes=TH["canvas2"] is not None)
+    if THEME == "arcanique":
+        _stars(p, TH["emb"][0], TH["emb"][1])          # 1.48.0 : etoiles et constellations brodees
 
 
 def p_canvas2_in(p):
@@ -895,6 +935,11 @@ def p_door(p):
     for j in (h - 3, h - 2):                          # pied de porte salit
         for i in range(w):
             p.put(i, j, mix(p.get(i, j), V["dirt_d"], 0.25 if j == h - 3 else 0.4))
+    if THEME == "guerrier":                           # 1.48.0 : porte cloutee de fer
+        for j in range(8, h - 7, 3):
+            for i in range(2 + (j // 3) % 2 * 2, w - 1, 4):
+                p.put(i, j, mix(V["iron_l"], V["steel_l"], 0.3))
+                p.put(i, j + 1, V["iron_d"])
     p.put(w - 4, h // 2 + 2, V["iron_l"])
     p.put(w - 4, h // 2 + 3, V["iron_d"])
     p.put(w - 5, h // 2 + 3, V["iron"])
@@ -1719,6 +1764,10 @@ def p_spoke(p):
             c = shade(c, 1.0 + 0.05 * math.sin(i * 0.7 + j * 1.9))
             if (i * 5 + j * 3) % 13 == 0:
                 c = mix(c, d, 0.35)
+            if THEME in ("royale", "arcanique") and j * 4 // h == 1:
+                c = TH["tr"][0] if i % 6 else TH["tr"][1]        # 1.48.0 : filet dore le long du rayon
+            elif THEME == "guerrier" and i in (1, 2):
+                c = V["iron"]                                     # 1.48.0 : sabot de fer au pied du rayon
             p.put(i, j, p.jit(c, 3))
 
 
@@ -1770,6 +1819,336 @@ def p_glow_pane(p):
                 c = mix(c, rgb("ffffff"), 0.5)
             p.put(i, j, p.jit(c, 2))
 
+
+# ---------------------------------------------------------------- 1.48.0 : finitions peintes
+# Les tuiles (largeur >= 64) sont plaquees au monde : sur une face verticale, la ligne native j d'une tuile de 64
+# lignes correspond a la hauteur y = 4 - (j + 0.5) / 16 (repere de construction, periode 4 blocs). Usure, boue et
+# occlusion peintes a la bonne hauteur : bas des parois (plancher a 1.07), dessous de caisse, ombre de l'avant-toit.
+def _row_y(j):
+    return 4.0 - (j + 0.5) / 16.0
+
+
+def _wear_v(p, k=1.0, eave=True):
+    """Salissure selon la hauteur (tuile plaquee au monde) : poussiere qui monte du plancher (y < 1.45), boue
+    franche sous la caisse (y < 1.07) avec eclaboussures, ombre portee de l'avant-toit (2.56 < y < 2.78)."""
+    rng = random.Random(p.w * 131 + p.h * 17 + int(k * 100))
+    dirt, mud = V["dirt"], V["dirt_d"]
+    for j in range(p.h):
+        y = _row_y(j)
+        f = 0.0
+        if y < 1.45:
+            f = min(1.0, (1.45 - y) / 0.42) ** 1.6 * 0.42 * k
+        if y < 1.07:
+            f = min(0.62, 0.42 * k + (1.07 - y) * 0.5)
+        if f > 0:
+            for i in range(p.w):
+                c = p.get(i, j)
+                p.put(i, j, mix(c, dirt if y > 1.0 else mud, f * (0.85 + 0.3 * rng.random())))
+        if eave and 2.56 < y < 2.78:
+            a = 1.0 - 0.16 * (1.0 - abs(y - 2.70) / 0.14)
+            for i in range(p.w):
+                p.put(i, j, shade(p.get(i, j), a))
+    # eclaboussures de boue (projetees par les roues) entre 1.07 et 1.40
+    for _ in range(int(p.w * 0.9 * k)):
+        i = rng.randrange(p.w)
+        y = 1.07 + (rng.random() ** 2) * 0.36
+        j = int((4.0 - y) * 16)
+        if 0 <= j < p.h:
+            p.put(i, j, mix(p.get(i, j), mud, 0.55))
+            if rng.random() < 0.5 and j + 1 < p.h:
+                p.put(i, j + 1, mix(p.get(i, j + 1), mud, 0.4))
+
+
+def p_beam_bas(p):
+    """Poutre horizontale basse (ceintures, lisses basses, 1.48.0) : bois de poutre sali de boue et de poussiere a
+    la hauteur ou il est pose (faces verticales)."""
+    b, l, d = TH["wood"]
+    _grain(p, b, l, d, True)
+    if TH["moss"]:
+        _moss(p, 5)
+    _wear_v(p, 1.1, eave=False)
+
+
+def p_planks_bas(p):
+    """Planches des caissons de bas de caisse (1.48.0) : lames horizontales cloutees, boue."""
+    b, l, d = TH["dwood"]
+    _boards(p, mix(b, TH["wood"][0], 0.35), mix(l, TH["wood"][1], 0.35), d, True, nails=True)
+    if TH["moss"]:
+        _moss(p, 6)
+    _wear_v(p, 1.2, eave=False)
+
+
+def p_rim(p):
+    """Flanc d'une jante (image etiree sur chaque troncon, 1.48.0) : bois de jante du theme (filet peint pour la
+    royale et l'arcanique), bandage de fer au bord exterieur (bas de l'image) avec deux clous a tete ronde, boue
+    sur le bandage."""
+    w, h = p.w, p.h
+    b, l, d = TH["dwood"] if THEME in ("guerrier", "ingenieur") else TH["wood"]
+    tr = TH["tr"]
+    stripe = THEME in ("royale", "arcanique")
+    paint = TH["paint"]
+    for j in range(h):
+        for i in range(w):
+            if j >= h - 1:
+                c = mix(V["iron"], V["dirt_d"], 0.35)          # bandage, boue
+            elif j == h - 2:
+                c = V["iron_l"] if i % 3 else V["iron"]
+            elif j == 0:
+                c = mix(b, l, 0.5)
+            else:
+                c = shade(b, 1.0 + 0.06 * math.sin(i * 0.8))
+                if stripe:
+                    c = tr[0] if j == 1 else shade(paint[0], 1.0 + 0.06 * math.sin(i * 0.8))
+            p.put(i, j, p.jit(c, 3))
+    for i in (w // 4, 3 * w // 4):
+        p.put(i, h - 2, mix(V["steel_l"], V["iron_l"], 0.4))
+        p.put(i + 1, h - 2, V["iron_d"])
+
+
+def p_hub_u(p):
+    """Flanc d'un moyeu, axe de l'essieu le long de u (1.48.0) : bois tourne, deux frettes de fer rivetees pres des
+    bouts, une bague du metal du theme au milieu (cote des rayons)."""
+    _hub(p, True)
+
+
+def p_hub_v(p):
+    _hub(p, False)
+
+
+def _hub(p, along_u):
+    w, h = p.w, p.h
+    b, l, d = TH["dwood"]
+    tr = TH["tr"]
+    n = w if along_u else h
+    for j in range(h):
+        for i in range(w):
+            t = i if along_u else j
+            q = j if along_u else i
+            m_ = q / max(1, (h if along_u else w) - 1)
+            c = mix(b, l, 0.35 * (1 - abs(m_ - 0.35) * 2))
+            if t in (1, 2, n - 3, n - 2):
+                c = V["iron"] if t in (2, n - 3) else V["iron_l"]
+                if q % 4 == 1:
+                    c = mix(V["iron_l"], V["steel_l"], 0.4)
+            elif t in (n // 2 - 1, n // 2):
+                c = tr[0] if t == n // 2 - 1 else tr[2]
+            elif t in (0, n - 1):
+                c = d
+            p.put(i, j, p.jit(c, 3))
+
+
+def p_bark(p):
+    """Ecorce de bois vivant (druide, 1.48.0) : rainures verticales sinueuses, crêtes claires, lichen et mousse."""
+    w, h = p.w, p.h
+    b, l, d = rgb("6a5236"), rgb("94784e"), rgb("34261a")
+    rng = p.rng
+    ph = [rng.uniform(0, 6.3) for _ in range(8)]
+    for j in range(h):
+        for i in range(w):
+            x = i + 1.6 * math.sin(j * 0.21 + ph[(i // 8) % 8])
+            s = (x % 6) / 6.0
+            c = d if s < 0.17 else (mix(b, l, 0.5) if s < 0.34 else shade(b, 1.0 + 0.08 * math.sin(j * 0.5 + i)))
+            p.put(i, j, p.jit(c, 5))
+    _moss(p, 10)
+    _specks(p, [rgb("a4b07a"), rgb("c8c89a")], 30)
+
+
+def p_champignon(p):
+    """Champignon (druide, 1.48.0) : chapeau roux tachete de creme, dessous clair (bas de l'image)."""
+    w, h = p.w, p.h
+    cap, cap_l, cap_d = rgb("b0502a"), rgb("d8764a"), rgb("6e2a14")
+    for j in range(h):
+        for i in range(w):
+            if j >= h - 2:
+                c = rgb("e8d8b4") if j == h - 2 else rgb("b8a07a")
+            else:
+                c = mix(cap, cap_l, 0.5 * (1 - j / max(1, h - 3))) if (i + j) % 5 else cap_d
+                if (i * 3 + j * 5) % 7 == 0 and j < h - 3:
+                    c = rgb("f2e6c8")
+            p.put(i, j, p.jit(c, 5))
+
+
+def p_flowers_r(p):
+    """Bouquet de jardiniere (royale, 1.48.0, decoupe) : fleurs rouges, blanches et or sur feuillage sombre."""
+    w, h = p.w, p.h
+    p.clear_all(rgb("26401a"))
+    g = random.Random(4811)
+    leaf, leaf_d = rgb("4e7a26"), rgb("2a4a14")
+    for i in range(w):
+        top = int(h * 0.42 + g.uniform(-1, 2))
+        for j in range(top, h):
+            if g.random() < 0.9:
+                p.put(i, j, p.jit(leaf if (i + j) % 3 else leaf_d, 8))
+    cols = (rgb("c42a2a"), rgb("e04a3a"), rgb("f2ead6"), rgb("e8b840"))
+    for _ in range(int(w * h / 13)):
+        cx, cy = g.randrange(1, w - 1), g.randrange(1, int(h * 0.62))
+        c = g.choice(cols)
+        for di, dj in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            p.put(cx + di, cy + dj, p.jit(c, 10))
+        p.put(cx, cy, rgb("fff0a0") if c[0] < 200 or c[1] > 150 else rgb("6a1010"))
+        for k in range(1, h - cy):
+            if not p.alpha(cx, cy + k + 1):
+                p.put(cx, cy + k + 1, leaf_d)
+
+
+def p_coil(p):
+    """Corde lovee pendue a une cheville (1.48.0, decoupe) : spires de chanvre, brin qui pend."""
+    w, h = p.w, p.h
+    p.clear_all(V["rope_d"])
+    cx, cy = w / 2.0, h * 0.44
+    for j in range(h):
+        for i in range(w):
+            x, y = (i + 0.5 - cx) / (w * 0.46), (j + 0.5 - cy) / (h * 0.40)
+            r = math.hypot(x, y)
+            if 0.38 < r < 1.0:
+                s = (r * 4.2) % 1.0
+                c = V["rope_l"] if s < 0.35 else (V["rope"] if s < 0.75 else V["rope_d"])
+                if (i + j) % 3 == 0:
+                    c = shade(c, 0.9)
+                p.put(i, j, p.jit(c, 4))
+    for j in range(int(cy + h * 0.38), h):
+        for i in (int(cx) + 2, int(cx) + 3):
+            p.put(i, j, V["rope"] if i == int(cx) + 2 else V["rope_d"])
+
+
+def _sag(p, base_l, base_d, supports, z_front, z_rear):
+    """Toile tendue sur ses arceaux (1.48.0) : la tuile de toile couvre toute la longueur de la travee (v = 0 a
+    l'avant, v = h a l'arriere), donc chaque appui (sangle, corde) tombe sur une ligne connue ; la toile se creuse
+    entre deux appuis (milieu plus sombre, bord eclaire juste derriere l'appui) et des plis de tension partent en
+    biais de chaque appui."""
+    w, h = p.w, p.h
+    rows = sorted(((z_front - z) / (z_front - z_rear) * h, wt) for z, wt in supports)
+    edges = [(0.0, 1.0)] + rows + [(float(h), 1.0)]
+    for j in range(h):
+        for e in range(len(edges) - 1):
+            a, wa = edges[e]
+            b_, wb = edges[e + 1]
+            if a <= j + 0.5 < b_:
+                t = (j + 0.5 - a) / max(1e-6, b_ - a)
+                k = 1.0 - 0.13 * math.sin(math.pi * t) * min(1.0, (b_ - a) / 10.0)
+                if t < 0.18:
+                    k += 0.07 * (1 - t / 0.18) * wa
+                break
+        for i in range(w):
+            p.put(i, j, shade(p.get(i, j), k))
+    rng = random.Random(4877)
+    for r, wt in rows:
+        if wt < 0.9:
+            continue
+        for _ in range(w // 7):
+            i0 = rng.randrange(w)
+            sd = rng.choice((-1, 1))
+            L = rng.randint(3, 6)
+            for d in range(L):
+                for side in (-1, 1):
+                    jj = int(r + side * (d + 1))
+                    ii = (i0 + sd * d * side) % w
+                    if 0 <= jj < h:
+                        p.put(ii, jj, mix(p.get(ii, jj), base_d, 0.28 * (1 - d / L)))
+                        if 0 <= jj - side < h:
+                            p.put((ii + 1) % w, jj, mix(p.get((ii + 1) % w, jj), base_l, 0.18 * (1 - d / L)))
+
+
+def _stars(p, gold, light):
+    """Etoiles et constellations brodees (arcanique, 1.48.0) sur la toile."""
+    rng = random.Random(4909)
+    w, h = p.w, p.h
+    pts = []
+    for _ in range(int(w * h / 90)):
+        i, j = rng.randrange(1, w - 1), rng.randrange(1, h - 1)
+        pts.append((i, j))
+        if rng.random() < 0.35:
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                p.put(i + di, j + dj, mix(p.get(i + di, j + dj), gold, 0.6))
+            p.put(i, j, light)
+        else:
+            p.put(i, j, gold)
+    # traits de constellations (pointilles entre etoiles proches)
+    for k in range(0, len(pts) - 1, 3):
+        (i0, j0), (i1, j1) = pts[k], pts[k + 1]
+        if math.hypot(i1 - i0, j1 - j0) < 16:
+            n = int(max(abs(i1 - i0), abs(j1 - j0)))
+            for s in range(1, n, 2):
+                ii, jj = i0 + (i1 - i0) * s / n, j0 + (j1 - j0) * s / n
+                p.put(ii, jj, mix(p.get(int(ii), int(jj)), gold, 0.45))
+    # croissant de lune
+    cx, cy, R = w * 0.7, h * 0.3, 4.5
+    for j in range(int(cy - R) - 1, int(cy + R) + 2):
+        for i in range(int(cx - R) - 1, int(cx + R) + 2):
+            if (math.hypot(i + 0.5 - cx, j + 0.5 - cy) <= R
+                    and math.hypot(i + 0.5 - cx - 2.2, j + 0.5 - cy + 1.0) > R * 0.85):
+                p.put(i, j, gold)
+
+
+def _filigree(p, x0, y0, x1, y1, tr, k=1):
+    """Rinceaux dores (royale, 1.48.0) : volutes aux quatre coins du champ et fleuron au centre des cotes."""
+    w = x1 - x0
+    h = y1 - y0
+    R = max(2.0, min(w, h) / 4.5)
+    for (cx, cy, sx, sy) in ((x0 + R, y0 + R, 1, 1), (x1 - R, y0 + R, -1, 1), (x0 + R, y1 - R, 1, -1),
+                             (x1 - R, y1 - R, -1, -1)):
+        for s in range(0, 40):
+            a = s * 0.33
+            r = R * (1 - s / 46.0)
+            i = cx + sx * r * math.cos(a) - 0.5
+            j = cy + sy * r * math.sin(a) - 0.5
+            p.put(i, j, tr[1] if s % 4 else tr[0])
+            p.put(i + sx, j, tr[2])
+
+
+def _runes_panel(p, x0, y0, x1, y1, col, col_d):
+    """Cercle de runes grave (druide, 1.48.0) : anneau, huit traits runiques, triskele au centre."""
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    R = min(x1 - x0, y1 - y0) / 2.0 - 1.0
+    if R < 3:
+        return
+    for s in range(int(2 * math.pi * R * 1.6)):
+        a = s / (R * 1.6)
+        p.put(cx + R * math.cos(a) - 0.5, cy + R * math.sin(a) - 0.5, col_d)
+    for k in range(8):
+        a = k * math.pi / 4
+        for d in range(2):
+            p.put(cx + (R - 1.5 - d) * math.cos(a) - 0.5, cy + (R - 1.5 - d) * math.sin(a) - 0.5, col)
+    for k in range(3):
+        a0 = k * 2 * math.pi / 3
+        for s in range(10):
+            a = a0 + s * 0.28
+            r = (R * 0.55) * (s / 10.0)
+            p.put(cx + r * math.cos(a) - 0.5, cy + r * math.sin(a) - 0.5, col)
+
+
+def _plate(p, x0, y0, x1, y1, tr):
+    """Plaque rivetee et engrenage grave (ingenieur, 1.48.0)."""
+    cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
+    R = min(x1 - x0, y1 - y0) / 2.0 - 1.5
+    if R < 3:
+        return
+    for j in range(int(cy - R - 1), int(cy + R + 2)):
+        for i in range(int(cx - R - 1), int(cx + R + 2)):
+            dx, dy = i + 0.5 - cx, j + 0.5 - cy
+            r = math.hypot(dx, dy)
+            a = math.atan2(dy, dx)
+            tooth = R * (0.82 + 0.18 * (1 if math.cos(a * 8) > 0.2 else 0))
+            if r <= tooth:
+                c = tr[0] if r > R * 0.38 else tr[2]
+                if r < R * 0.2:
+                    c = tr[1]
+                p.put(i, j, mix(p.get(i, j), c, 0.85))
+
+
+def _iron_cross(p, x0, y0, x1, y1):
+    """Ferrures en croix de Saint-Andre rivetees (guerrier, 1.48.0) sur le champ du panneau."""
+    w, h = x1 - x0, y1 - y0
+    n = int(max(w, h))
+    for s in range(n + 1):
+        t = s / float(n)
+        for (i, j) in ((x0 + t * w, y0 + t * h), (x1 - t * w, y0 + t * h)):
+            p.put(i - 0.5, j - 0.5, V["iron"])
+            p.put(i + 0.5, j - 0.5, V["iron_d"])
+            if s % 4 == 2:
+                p.put(i - 0.5, j - 0.5, mix(V["iron_l"], V["steel_l"], 0.4))
+
+
 MATERIALS = {
     # tuiles (largeur >= 64 : plaquees au monde a 16 px par bloc)
     "planks": (64, 64, p_planks), "planks_v": (64, 64, p_planks_v), "dplanks": (64, 64, p_dplanks),
@@ -1804,6 +2183,10 @@ MATERIALS = {
     "glow_pane": (12, 16, p_glow_pane),
     # 1.45.0 : rayons biseautes, chapeaux de moyeu boulonnes
     "spoke": (16, 4, p_spoke), "hub_cap": (12, 12, p_hub_cap),
+    # 1.48.0 : bois bas salis, jantes et moyeux cercles, ecorce, champignon, fleurs de jardiniere, corde lovee
+    "beam_bas": (64, 64, p_beam_bas), "planks_bas": (64, 64, p_planks_bas), "bark": (64, 64, p_bark),
+    "rim": (16, 4, p_rim), "hub_u": (12, 8, p_hub_u), "hub_v": (8, 12, p_hub_v), "champignon": (8, 6, p_champignon),
+    "cut_flowers_r": (16, 12, p_flowers_r), "cut_coil": (16, 16, p_coil),
 }
 CUT ={n for n in MATERIALS if n.startswith("cut_")}
 
@@ -1812,8 +2195,9 @@ PUNCH = {"canvas": (1.35, 1.0), "canvas_in": (1.2, 1.0), "canvas2": (1.3, 1.1), 
          "gold": (1.4, 1.12), "brass": (1.4, 1.12), "metal": (1.3, 1.0), "iron": (1.3, 1.0)}
 
 
-WOOD_H = ("planks", "dplanks", "beam_h", "dbeam_h", "chest", "chest_paint", "paint_h", "end", "bench_front", "spoke")
-WOOD_V = ("planks_v", "beam_v", "dbeam_v", "paint_v", "door")
+WOOD_H = ("planks", "dplanks", "beam_h", "dbeam_h", "chest", "chest_paint", "paint_h", "end", "bench_front", "spoke",
+          "beam_bas", "planks_bas")
+WOOD_V = ("planks_v", "beam_v", "dbeam_v", "paint_v", "door", "bark")
 METALS = ("trim", "gold", "brass", "iron", "copper", "steel", "metal", "metal_in", "hem_metal", "medallion", "hub_cap")
 WEAVE = ("canvas", "canvas_in", "canvas2", "canvas2_in", "cloth", "cushion", "roll", "roll_end", "cut_curtain",
          "cut_valance", "cut_hem", "cut_banner", "leather", "strap", "rope_h", "panel_up", "panel_low", "carpet")
@@ -2610,6 +2994,10 @@ class Model(fd.Model):
 WHEEL_R0 = _ry(90.0)          # plan de roue local x-y -> plan monde z-y (axe local z -> axe monde +x)
 
 
+# 1.48.0 : moyeu frette (bandes de fer pres des bouts, bague du theme au milieu) sur ses quatre flancs
+HUB_MATS = {"all": "dbeam_h", "+z": "end", "-z": "end", "+x": "hub_u", "-x": "hub_u", "+y": "hub_v", "-y": "hub_v"}
+
+
 def wheel_reach(r, rim, n_rim, phase):
     """Distance (verticale, vers le bas) du moyeu au point le plus bas de la jante polygonale."""
     da = 360.0 / n_rim
@@ -2649,7 +3037,7 @@ def wheel(m, parent, bname, hub, r, rim=0.11, th=0.19, n_rim=14, spokes=10, hub_
         cc = hub + R0 @ np.array([r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), 0])
         t = th + (0.02 if i % 2 else -0.02)
         m.rbox(b, "%s_jante%d" % (bname, i), cc, (seg, rim, t),
-               {"all": "dbeam_h", "-y": "iron", "+x": "end", "-x": "end"}, R0 @ _rz(a + 90.0))
+               {"all": "dbeam_h", "-y": "iron", "+x": "end", "-x": "end", "+z": "rim", "-z": "rim"}, R0 @ _rz(a + 90.0))
     hh = hub_r * 0.8
     r0 = max(hh - 0.03, spoke_w / 2 / math.tan(math.pi / spokes) + 0.004)
     L = r - r0
@@ -2660,6 +3048,13 @@ def wheel(m, parent, bname, hub, r, rim=0.11, th=0.19, n_rim=14, spokes=10, hub_
         rm = (r0 + r) / 2
         cc = hub + R0 @ np.array([rm * math.cos(a), rm * math.sin(a), 0])
         m.rbox(b, "%s_rayon%d" % (bname, i), cc, (L, spoke_w, spoke_d), "spoke", R0 @ _rz(ang))
+        # 1.48.0 : rayon effile, pied plus fort (0.04 de plus de chaque cote) sur le premier tiers depuis le moyeu
+        Lf = 0.34 * L
+        cf = hub + R0 @ np.array([(r0 + Lf / 2) * math.cos(a), (r0 + Lf / 2) * math.sin(a), 0])
+        # vrille de 2.5 deg autour de son axe : les pieds voisins se chevauchent pres du moyeu, leurs faces avant /
+        # arriere ne sont jamais paralleles (comme les barres du niveau de detail)
+        m.rbox(b, "%s_rayon_pied%d" % (bname, i), cf, (Lf, spoke_w + 0.04, spoke_d + 0.04),
+               {"all": "spoke", "+x": "end", "-x": "end"}, R0 @ _rz(ang) @ _rx(2.5))
     # fond sombre : plaques rectangulaires (une par secteur de 360/n_back), trois niveaux en alternance ; deux plaques
     # du meme niveau sont a 120 deg (jamais superposees) ; le moyeu couvre leurs bords interieurs
     ro = r - rim / 2 + 0.027
@@ -2682,9 +3077,9 @@ def wheel(m, parent, bname, hub, r, rim=0.11, th=0.19, n_rim=14, spokes=10, hub_
            [(phase + i * da + 90.0) % 45.0 for i in range(n_rim)]
     phi = max((k * 0.5 for k in range(90)), key=lambda f: min(min(abs(f - x), 45.0 - abs(f - x)) for x in angs))
     H = hub_len / 2
-    m.rbox(b, "%s_moyeu" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len), {"all": "dbeam_h", "+z": "end", "-z": "end"},
+    m.rbox(b, "%s_moyeu" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len), HUB_MATS,
            R0 @ _rz(phi + 45.0))
-    m.rbox(b, "%s_moyeu2" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len - 0.1), {"all": "dbeam_h", "+z": "end", "-z": "end"},
+    m.rbox(b, "%s_moyeu2" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len - 0.1), HUB_MATS,
            R0 @ _rz(phi))
     m.rbox(b, "%s_chapeau" % bname, hub + np.array([outward * (H + 0.01), 0, 0]), (hub_r * 1.1, hub_r * 1.1, 0.08),
            {"all": "trim", ("+z" if outward > 0 else "-z"): "hub_cap"}, R0 @ _rz(phi + 22.5))
@@ -2708,7 +3103,7 @@ def wheel_lod(m, parent, bname, hub, r, rim, th, n_rim, spokes, hub_r, hub_len, 
         cc = hub + R0 @ np.array([rl * math.cos(math.radians(a)), rl * math.sin(math.radians(a)), 0])
         t = th + (0.02 if i % 2 else -0.02)
         m.rbox(b, "%s_jante%d" % (bname, i), cc, (seg, rim, t),
-               {"all": "dbeam_h", "-y": "iron", "+x": "end", "-x": "end"}, R0 @ _rz(a + 90.0))
+               {"all": "dbeam_h", "-y": "iron", "+x": "end", "-x": "end", "+z": "rim", "-z": "rim"}, R0 @ _rz(a + 90.0))
     sp = phase + 180.0 / spokes
     ns = 8
     for i in range(ns // 2):
@@ -2730,7 +3125,7 @@ def wheel_lod(m, parent, bname, hub, r, rim, th, n_rim, spokes, hub_r, hub_len, 
         m.rbox(b, "%s_fond%d" % (bname, j), hub + R0 @ np.array([0.0, 0.0, zc]), (2 * ro, 2 * hw, z1 - z0), "shadow",
                R0 @ _rz(ph + 60.0 * j))
     H = hub_len / 2
-    m.rbox(b, "%s_moyeu" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len), {"all": "dbeam_h", "+z": "end", "-z": "end"},
+    m.rbox(b, "%s_moyeu" % bname, hub, (hub_r * 1.6, hub_r * 1.6, hub_len), HUB_MATS,
            R0 @ _rz(sp + 52.0))
     m.rbox(b, "%s_chapeau" % bname, hub + np.array([outward * (H + 0.01), 0, 0]), (hub_r * 1.1, hub_r * 1.1, 0.08),
            {"all": "trim", ("+z" if outward > 0 else "-z"): "hub_cap"}, R0 @ _rz(sp + 29.5))
