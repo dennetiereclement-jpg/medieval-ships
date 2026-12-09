@@ -95,16 +95,16 @@ final class CaravanLooksBGameTest {
 			JungleGameTest.tp(server, cx + 8, Y + 3, cz + 6, 120, 15);
 			context.waitTicks(40);
 			// by day: three quarters front left, left profile, three quarters rear right seen low
-			shots += capture(context, server, shot, n + "avant", 7.2, 4.4, 8.6, 0.0, 2.0, 0.6, 30) ? 1 : 0;
-			shots += capture(context, server, shot, n + "profil", 10.5, 2.8, 0.9, 0.0, 2.3, 0.9, 20) ? 1 : 0;
-			shots += capture(context, server, shot, n + "arriere_basse", -5.8, 0.9, -7.2, 0.0, 1.9, -0.4, 20) ? 1 : 0;
+			shots += capture(context, server, shot, n + "avant", 4.3, 3.4, 5.6, 0.0, 2.1, 0.4, 30) ? 1 : 0;
+			shots += capture(context, server, shot, n + "profil", 6.4, 2.5, -0.1, 0.0, 2.2, -0.1, 20) ? 1 : 0;
+			shots += capture(context, server, shot, n + "arriere_basse", -3.6, 0.75, -4.9, 0.0, 1.8, -0.7, 20) ? 1 : 0;
 			// the snow on the roof, seen from above the rear left
 			long s0 = context.computeOnClient((MinecraftClient c) -> CaravanLifeView.snowQuads);
 			server.computeOnServer(srv -> {
 				CaravanApi.active(player(srv)).testWeather(1, 0, 0, true);
 				return null;
 			});
-			shots += capture(context, server, shot, n + "neige", 5.2, 7.6, -6.4, 0.0, 3.4, -0.2, 30) ? 1 : 0;
+			shots += capture(context, server, shot, n + "neige", 3.4, 6.2, -4.3, 0.0, 3.3, -0.4, 30) ? 1 : 0;
 			long s1 = context.computeOnClient((MinecraftClient c) -> CaravanLifeView.snowQuads);
 			check.accept(s1 > s0, "caravanes 1.48 (B): " + type.id() + ": the snow lies on its roof (" + (s1 - s0) + " quads)");
 			server.computeOnServer(srv -> {
@@ -119,7 +119,7 @@ final class CaravanLooksBGameTest {
 				return CaravanLanterns.outsideLit(c.lightsPacked());
 			});
 			check.accept(lit, "caravanes 1.48 (B): " + type.id() + ": its lanterns lit at night");
-			shots += capture(context, server, shot, n + "nuit", -7.0, 3.6, 7.4, 0.0, 2.1, 0.2, 40) ? 1 : 0;
+			shots += capture(context, server, shot, n + "nuit", -4.4, 2.9, 4.8, 0.0, 2.1, 0.0, 40) ? 1 : 0;
 			server.computeOnServer(srv -> {
 				CaravanEntity c = CaravanApi.active(player(srv));
 				c.testLights(true, null);
