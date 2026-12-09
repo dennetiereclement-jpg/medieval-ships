@@ -190,6 +190,49 @@ public final class CaravanSettings {
 	/** 1.46.0: arrows and bolts stick in the body (else they fall at its foot); the projectiles never go through it. */
 	public boolean arrowsStick = true;
 
+	// ---- 1.47.0 (team A): the horse knows the way
+	/** 1.47.0: with a destination, the horse steers by itself while the driver does not ({@link CaravanRouteAssist}). */
+	public boolean routeAssist = true;
+	/** Client (1.47.0): the compass strip at the top of the driver's screen (the destination's direction and distance). */
+	public boolean routeHud = true;
+	/** 1.47.0: two whistles (within 1.5 s) of the owner on foot: his caravan follows him ({@link CaravanFollow}). */
+	public boolean followMe = true;
+	/** 1.47.0: seconds without steering before the horse leads, 0.25-10. */
+	public double routeIdleSeconds = 1.0;
+	/** 1.47.0: within this many blocks of the destination it walks (6-64), within that many it stops (2-32, under the first). */
+	public double routeSlowDistance = CaravanRouteAssist.DEFAULT_SLOW, routeArriveDistance = CaravanRouteAssist.DEFAULT_ARRIVE;
+	/** 1.47.0: seconds blocked before the horse gives the reins back ("Le chemin est barré"), 1-60. */
+	public double routeBlockedSeconds = 5.0;
+	/** 1.47.0: the following stops this near its owner (2-16 blocks) and sets off beyond that far (near + 1 to 32). */
+	public double followNear = CaravanFollow.DEFAULT_NEAR, followFar = CaravanFollow.DEFAULT_FAR;
+	/** 1.47.0: the owner farther than this ends the following (16-128 blocks). */
+	public double followLost = CaravanFollow.DEFAULT_LOST;
+	/** 1.47.0: seconds blocked before the following gives up, 2-60. */
+	public double followBlockedSeconds = 10.0;
+
+	/** 1.47.0 (team A): clamps the values of the destination's and the following's block. */
+	private void sanitizeRoute147() {
+		routeIdleSeconds = clamp(routeIdleSeconds, 0.25, 10, 1.0);
+		routeSlowDistance = clamp(routeSlowDistance, 6, 64, CaravanRouteAssist.DEFAULT_SLOW);
+		routeArriveDistance = clamp(routeArriveDistance, 2, Math.min(32, routeSlowDistance - 1), Math.min(CaravanRouteAssist.DEFAULT_ARRIVE, routeSlowDistance - 1));
+		routeBlockedSeconds = clamp(routeBlockedSeconds, 1, 60, 5.0);
+		followNear = clamp(followNear, 2, 16, CaravanFollow.DEFAULT_NEAR);
+		followFar = clamp(followFar, followNear + 1, 32, Math.max(followNear + 1, CaravanFollow.DEFAULT_FAR));
+		followLost = clamp(followLost, Math.max(16, followFar + 8), 128, Math.max(CaravanFollow.DEFAULT_LOST, followFar + 8));
+		followBlockedSeconds = clamp(followBlockedSeconds, 2, 60, 10.0);
+	}
+
+	/** 1.47.0 (team A): the assistance's settings in ticks and blocks. */
+	public CaravanRouteAssist.Params routeParams() {
+		return new CaravanRouteAssist.Params(routeSlowDistance, routeArriveDistance, (int) Math.round(routeIdleSeconds * 20),
+				(int) Math.round(routeBlockedSeconds * 20));
+	}
+
+	/** 1.47.0 (team A): the following's settings in blocks and ticks. */
+	public CaravanFollow.Params followParams() {
+		return new CaravanFollow.Params(followNear, followFar, followLost, (int) Math.round(followBlockedSeconds * 20));
+	}
+
 	/** 1.46.0: clamps the values of the ground's block. */
 	private void sanitizeGround146() {
 		slopeSlowdown = clamp(slopeSlowdown, 0, CaravanSlope.MAX_SLOWDOWN, CaravanSlope.DEFAULT_SLOWDOWN);
@@ -238,6 +281,7 @@ public final class CaravanSettings {
 		bondRechargeCut = clamp(bondRechargeCut, 0, 0.8, HorseBond.DEFAULT_RECHARGE_CUT);
 		fearRange = clamp(fearRange, 2, 32, HorseFear.DEFAULT_RANGE);
 		sanitizeGround146(); // 1.46.0: slopes, fords, ruts, arrows
+		sanitizeRoute147(); // 1.47 A: the destination, the following
 		return this;
 	}
 

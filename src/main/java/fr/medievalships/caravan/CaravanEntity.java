@@ -153,6 +153,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<Long> FORD_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	/** 1.46.0: the arrows planted in the body ({@link fr.medievalships.core.caravan.CaravanArrows#encode}). */
 	private static final TrackedData<String> STUCK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
+	/** 1.47.0 (team A): its owner's destination (x, z; NaN: none or in another world) and the route's state (CaravanRoute). */
+	private static final TrackedData<Float> ROUTE_X = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Float> ROUTE_Z = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Integer> ROUTE_STATE = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -303,6 +307,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(FORD, 0f);
 		builder.add(FORD_TIME, Long.MIN_VALUE);
 		builder.add(STUCK, "");
+		builder.add(ROUTE_X, Float.NaN); // 1.47 A
+		builder.add(ROUTE_Z, Float.NaN);
+		builder.add(ROUTE_STATE, 0);
 	}
 
 	@Override
@@ -640,6 +647,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			idleDriving(m, cs);
 		}
 		input = callTick(world, m, cs, driven, input); // 1.44.0: the owner's whistle, the team comes to him
+		input = route.tick(world, m, cs, driven, driver, input); // 1.47 A: the horse knows the way, "suis-moi"
 		input = companionTick(world, m, cs, driven, driver, input); // 1.46.0: the companion horse (team A)
 		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
 		life.tick(world, this, m, cs, driven, chatter); // 1.46.0: words in context, the weather on the body, the lanterns
@@ -2267,5 +2275,77 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	public void testCareReady() {
 		lastMeal = Long.MIN_VALUE;
 		lastPet = Long.MIN_VALUE;
+	}
+
+	// ------------------------------------------------------------------ the horse knows the way (1.47.0, team A)
+
+	/** Server: its owner's destination, the horse leading, "suis-moi" ({@link CaravanRoute}). */
+	final CaravanRoute route = new CaravanRoute(this);
+
+	/** Server: its route (the gametest, the API). */
+	public CaravanRoute route() {
+		return route;
+	}
+
+	/** Server: what the clients show of the route (the driver's compass strip). */
+	void routeSync(float x, float z, int state) {
+		dataTracker.set(ROUTE_X, x);
+		dataTracker.set(ROUTE_Z, z);
+		dataTracker.set(ROUTE_STATE, state);
+	}
+
+	/** Its owner's destination, x (synced; NaN: none, or in another world). */
+	public float routeX() {
+		return dataTracker.get(ROUTE_X);
+	}
+
+	/** Its owner's destination, z (synced; NaN: none). */
+	public float routeZ() {
+		return dataTracker.get(ROUTE_Z);
+	}
+
+	/** The route's state (synced): 1 a destination here, 2 the horse leads, 4 it walks near the destination, 8 it follows its owner. */
+	public int routeState() {
+		return dataTracker.get(ROUTE_STATE);
+	}
+
+	/** Server: the team stops (step 0: arrived, or the way barred). */
+	void routeStop() {
+		gears.reset();
+	}
+
+	/** Server: the whistle's call dropped ("suis-moi" takes over). */
+	void routeEndCall() {
+		endCall();
+	}
+
+	/** Server: the road's branch nearest the destination is taken at a fork (world yaw, NaN: as in 1.44). */
+	void routePrefer(double yaw) {
+		roadFollow.prefer(yaw);
+	}
+
+	/** Server: the ground's multiplier of the speeds this tick. */
+	double routeGroundFactor() {
+		return groundFactor;
+	}
+
+	/** Server: does the horse follow a road now? */
+	boolean routeFollowingRoad() {
+		return roadFollow.following();
+	}
+
+	/** Server: the driver's step. */
+	int routeGear() {
+		return gears.gear();
+	}
+
+	/** Server: the horse turns its head to its owner (it stopped behind him): a soft greeting. */
+	void routeLookAt(ServerWorld world, ServerPlayerEntity p) {
+		if (motion == null) {
+			return;
+		}
+		care(world, fr.medievalships.core.caravan.HorseGait.CARE_GREET, lookFrom(motion, p.getX(), p.getZ()), -1);
+		lookTarget = p.getId();
+		lookTicks = LOOK_GREET;
 	}
 }

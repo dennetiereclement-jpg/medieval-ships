@@ -286,6 +286,13 @@ public final class CaravanChatter {
 		KILOMETRE("kilometre", 3, 0, 3, true),
 		HEART("coeur", 3, 0, 9, false),
 		MEAL("repas", 3, 20, 9, false),
+		ROUTE_SET("destination", 2, 0, 7, true), // 1.47 A
+		ROUTE_HALF("mi_chemin", 2, 0, 5, true), // 1.47 A
+		ROUTE_LAST_KM("dernier_km", 2, 0, 5, true), // 1.47 A
+		ROUTE_ARRIVED("arrivee", 3, 0, 9, true), // 1.47 A
+		ROUTE_BLOCKED("chemin_barre", 2, 0, 9, true), // 1.47 A
+		FOLLOW_START("suis_moi", 1, 0, 9, false), // 1.47 A
+		FOLLOW_END("suis_moi_fin", 2, 0, 9, false), // 1.47 A
 		/** Not an event: a named horse called by its name (the phrases take it as {@code %s}). */
 		NAME("nom", 4, 0, 1, true);
 

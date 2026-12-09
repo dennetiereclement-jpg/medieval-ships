@@ -187,8 +187,11 @@ final class CaravanAmbianceGameTest {
 			double[] h = active(srv).horseWorldXZ();
 			p.requestTeleport(h[0], p.getY(), h[1] + CaravanCall.CHEST + 2.5);
 			CaravanWhistle.forgetCooldown(p.getUuid());
+			boolean followMe = ConfigManager.server().caravanes.followMe;
+			ConfigManager.server().caravanes.followMe = false; // 1.47 A: two whistles at once now make a "suis-moi"; the 1.44 rule alone here
 			String here = String.valueOf(CaravanApi.whistle(p));
 			String soon = String.valueOf(CaravanApi.whistle(p));
+			ConfigManager.server().caravanes.followMe = followMe;
 			double range = ConfigManager.server().caravanes.whistleRange;
 			ConfigManager.server().caravanes.whistleRange = 8;
 			p.requestTeleport(p.getX(), p.getY(), p.getZ() + 10);

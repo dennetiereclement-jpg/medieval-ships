@@ -56,5 +56,8 @@ public final class CaravansClientInit implements ClientModInitializer {
 		CaravanTerrainClient.init(); // 1.46.0: slopes (brake, pull), fords, ruts
 		fr.medievalships.client.render.CaravanRenderStats.install(); // 1.45.0: the cost of the caravans per frame (the in-game measure)
 		CaravanLifeClient.init(); // 1.46.0 (team C): the lanterns heard at dusk and dawn, the arms' gestures
+		// 1.47 A: the horse knows the way: the driver's compass strip (the destination's direction and distance)
+		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MedievalShips.id("caravan_route"), CaravanRouteHud::render);
+		ClientTickEvents.END_CLIENT_TICK.register(CaravanRouteHud::tick);
 	}
 }
