@@ -1375,6 +1375,93 @@ foulée, virages, amortis), jusqu'à la distance des détails ; au-delà ils pen
 | `armorChoice` | serveur et client | `true` | Le choix de l'armure est permis ; `false` : `/caravane armure <style>` est refusé et chaque cheval porte celle de sa caravane (les choix restent sauvegardés). |
 | `armorCloth` | client | `true` | Les pans de tissu flottent avec l'allure ; `false` : ils pendent. |
 
+## Airs sifflés complets (1.48.1)
+
+En route, le cocher sifflote de temps en temps **un air entier** (couplet, refrain, reprises et fin, 51 à 77 s), comme
+un vrai siffleur : vibrato qui arrive après l'attaque, glissés entre les notes liées, coups de langue, souffle autour
+du son, respirations entre les phrases, nuances et ralenti final. Les petits motifs de la 1.44 restent (entre deux
+airs, et quand `fullTunes` est à `false`).
+
+### Les airs et leurs sources
+
+Uniquement des mélodies du domaine public ou des compositions originales ; chaque air est **écrit en partition dans
+le dépôt** (`tools/audio/airs/<id>.air`) et synthétisé par notre outil. Aucun enregistrement transcrit, aucun
+arrangement moderne protégé, aucun fichier audio téléchargé.
+
+| Air (`air.<id>`) | Source | Durée | Taille |
+|---|---|---|---|
+| Greensleeves (`greensleeves`) | Air anglais anonyme du XVIe siècle (inscrit au registre des libraires de Londres en 1580) ; domaine public. | 58,9 s | 391 Ko |
+| Scarborough Fair (`scarborough`) | Ballade traditionnelle anglaise (air dorien de tradition orale) ; domaine public. | 52,5 s | 347 Ko |
+| Tempus adest floridum (`tempus_adest`) | Chant de printemps latin du XIIIe siècle publié dans *Piae Cantiones* (1582) ; domaine public. | 63,1 s | 419 Ko |
+| Au clair de la lune (`claire_lune`) | Chanson populaire française du XVIIIe siècle ; domaine public. | 56,4 s | 375 Ko |
+| Ah ! vous dirai-je, maman (`vous_dirai_je`) | Air populaire français du XVIIIe siècle (publié en 1761) ; domaine public. La variation en croches est une composition originale. | 59,6 s | 396 Ko |
+| Drunken Sailor (`drunken_sailor`) | Chant de marins traditionnel anglais (début du XIXe siècle) ; domaine public. | 52,6 s | 351 Ko |
+| La gigue du cocher (`gigue_cocher`) | Composition originale pour Medieval Ships (6/8, ré dorien) ; libre de droits. | 52,1 s | 346 Ko |
+| La complainte du roulier (`complainte_roulier`) | Composition originale pour Medieval Ships (3/4, la éolien) ; libre de droits. | 77,3 s | 513 Ko |
+| Le branle des roulottes (`branle_roulottes`) | Composition originale pour Medieval Ships (4/4, sol mixolydien) ; libre de droits. | 51,5 s | 340 Ko |
+
+Ogg Vorbis mono 32 kHz, ≈ 54 kb/s, 3,4 Mo en tout, `"stream": true` dans `sounds.json` (portée 24 blocs). Sous-titre :
+« Le cocher sifflote : Greensleeves », en français dans `fr_fr.json` et `en_us.json`
+(`subtitles.medievalships.air.<id>`).
+
+### Partitions et outil
+
+`python3 tools/audio/airs_siffles.py` relit les partitions, les vérifie, rend les 9 `.ogg`
+(`assets/medievalships/sounds/airs/`) et ajoute les entrées de `sounds.json` et des langues (rendu déterministe :
+mêmes fichiers à chaque fois). Options : `--only <id>`, `--check` (vérifie seulement), `--wav <dossier>`,
+`--extraits <dossier>` (25 s de chaque air), `--analyse <dossier>` (durée, débit, crête, clics, justesse de chaque note
+mesurée contre la partition, spectrogrammes), `--no-json`.
+
+Format `.air` : un en-tête `clé = valeur` (`titre`, `source`, `mesure`, `temps` en secondes par temps, `transposition`
+en demi-tons, `forme` = ordre des sections, `nom!p` pour changer la nuance d'une reprise), puis des sections `[nom]` de
+jetons : `C5:2` (note et durée en temps), `r:1` (silence), `_` lié, `'` détaché, `^E5` appoggiature, `@` point d'orgue,
+`,` respiration, `!pp` à `!f` nuances, `!rit` ralenti, `|` barre de mesure. Vérifié par l'outil et par JUnit : mesures
+pleines, registre 580–2200 Hz, durée 40–120 s, pas de phrase de plus de 9,5 s sans respiration, source indiquée.
+
+### En jeu
+
+- **Le serveur décide**, tout le monde entend : l'air est une ligne du cocher (genre `AIR`) dans la donnée déjà
+  synchronisée des paroles ; **aucune nouvelle donnée suivie**.
+- Un air seulement de temps en temps : au moins `fullTuneGapSeconds` (150 s) après la fin du précédent, jamais deux à
+  la fois, jamais le même deux fois de suite, et tous entendus avant qu'un air revienne (un paquet mélangé).
+- Le son **suit la bouche du cocher** (il bouge avec la caravane) ; le geste de la 1.46 suit l'air : main aux lèvres au
+  début, tête qui marque la pulsation de l'air (poses précalculées, rien d'alloué par image).
+- À la fin, le cheval répond parfois (oreilles, plus rarement un ébrouement).
+- **Arrêt propre** (fondu court de 12 ticks sur tous les clients), puis un autre air plus tard :
+  - changement de palier, éperon, coup de sifflet (le calme habituel de la 1.44) ;
+  - phrase urgente de la 1.46/1.47 (monstres, chute, etc. : priorité 8 et plus) ; une phrase ordinaire (pluie,
+    village…) attend la fin de l'air ;
+  - le cocher descend ou la banquette est vide ;
+  - la caravane est renvoyée ou disparaît (le son s'éteint en fondu au lieu d'être coupé net) ;
+  - `fullTunes` passé à `false` pendant un air.
+
+| Clé (`server.caravanes`) | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `fullTunes` | serveur | `true` | Le cocher sifflote aussi des airs complets (`false` : les petits motifs seulement). |
+| `fullTuneVolume` | client | `0.8` | Volume des airs complets (0–1), en plus du volume des sons. |
+| `fullTuneGapSeconds` | serveur | `150` | Temps minimal entre la fin d'un air et le début du suivant (30–1800). |
+
+| API (`CaravanApi`) | Effet |
+|---|---|
+| `driverAir(caravane, index)` | Le cocher sifflote tout de suite l'air `index` (`CaravanAirs.IDS`, -1 : tiré au sort). |
+
+### Tests (1.48.1)
+
+- JUnit `CaravanAirsTest` : partitions valides (mesures, registre, respirations, source), fichiers présents, mono,
+  débit et durée égale à la table (entêtes Ogg), 4 Mo au plus, sous-titres, paquet sans répétition, 2 h de route
+  (tous les airs, jamais deux à la fois, délai respecté), interruptions (pluie qui attend, monstres qui coupent,
+  sifflet, cocher descendu), geste sans allocation, réglages.
+- En jeu `CaravanAirsGameTest` (dans le test « caravanes ») : un air qui part tout seul en route, entendu sur le client,
+  geste actif, son attaché au cocher pendant que la caravane avance ; fondu au changement de palier ; arrêt quand le
+  joueur descend, quand la caravane est renvoyée et sur une phrase urgente. Capture `caravanes_1481_air_siffle`.
+
+### Ce qui n'est pas fait (1.48.1)
+
+- Un joueur qui arrive à portée au milieu d'un air ne l'entend pas (un son en flux ne se lit pas à partir du milieu) ;
+  il entendra le suivant.
+- Pas de commande pour choisir un air (l'API `driverAir` le permet).
+- L'écoute a été faite par analyse (spectre, justesse, clics, durées) ; le rendu « humain » reste une synthèse.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
