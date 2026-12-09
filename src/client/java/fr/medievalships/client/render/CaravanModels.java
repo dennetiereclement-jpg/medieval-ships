@@ -410,6 +410,7 @@ public final class CaravanModels {
 			tex = textures(manager, json, t.entityId(), id.toString());
 		}
 		CaravanRig.prepare(json);
+		fr.medievalships.client.model.CaravanShades.prepareWindows(json); // 1.48.1 (team F): its windows out by day, lit at night
 		BbModel m = new BbModel(json, null, null);
 		CaravanRig rig = new CaravanRig(m, spec.frontRadius(), spec.rearRadius(), spec.doors());
 		if (!provisional && !rig.missingBones().isEmpty()) {
@@ -426,6 +427,7 @@ public final class CaravanModels {
 		JsonObject lodJson = provisional ? null : json(manager, lodId);
 		if (lodJson != null) {
 			CaravanRig.prepare(lodJson);
+			fr.medievalships.client.model.CaravanShades.prepareWindows(lodJson); // 1.48.1 (team F)
 			BbModel l = new BbModel(lodJson, null, null);
 			CaravanRig lr = new CaravanRig(l, spec.frontRadius(), spec.rearRadius(), spec.doors());
 			List<String> lacks = new ArrayList<>(lr.missingBones());

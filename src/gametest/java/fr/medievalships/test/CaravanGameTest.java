@@ -770,6 +770,8 @@ public final class CaravanGameTest {
 		CaravanAmbianceGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.46.0: life aboard and the weather: words in context, lanterns at dusk, snow, wet, mud, the whistle's hand (team C)
 		CaravanLifeGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.48.1 (team F): the lanterns lit by themselves in every case, and their light blocks really lighting the ground
+		CaravanLanternLightGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.46.0: the companion horse: its meals, the stroke, its name, the bond's hearts and bonuses, its fears (team A)
 		CaravanBondGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.47.0 (team C): the dyed canvas, the horse's finery, the travel journal and the advancements

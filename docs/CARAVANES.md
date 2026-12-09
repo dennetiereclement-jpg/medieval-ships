@@ -1462,6 +1462,69 @@ pleines, registre 580–2200 Hz, durée 40–120 s, pas de phrase de plus de 9,5
 - Pas de commande pour choisir un air (l'API `driverAir` le permet).
 - L'écoute a été faite par analyse (spectre, justesse, clics, durées) ; le rendu « humain » reste une synthèse.
 
+## Lanternes qui éclairent (1.48.1)
+
+Les lanternes s'allument seules la nuit, dans tous les cas, et éclairent vraiment le sol autour de la caravane.
+
+### Quand elles s'allument
+
+La règle de 1.46.0 ne change pas (lumière du ciel au-dessus du toit, allumées à 10 ou moins, éteintes à 12 ou plus).
+Ce qui a été corrigé ou vérifié en 1.48.1 :
+
+- **Tous les cas** : à l'arrêt sans cocher, avec un conducteur seul, avec des passagers ; orage ; sous un toit ou dans
+  une grotte ; `doDaylightCycle` à `false` (on lit l'heure du monde, pas son écoulement) ; solo et serveur dédié. La
+  décision est prise côté serveur et synchronisée (`LIGHTS`, `LIGHTS_TIME`) : un client qui arrive la nuit voit la
+  caravane déjà allumée.
+- **Invoquée** : la première décision est prise dès son premier tick. Invoquée de jour, elle n'a plus ses lanternes
+  allumées pendant une seconde ; invoquée la nuit, elle est allumée tout de suite.
+- **Nether et End** : toujours allumées (`CaravanLanterns.alwaysDark`), sans dépendre de la lumière du ciel.
+- **Les dix caravanes, toutes leurs lanternes** : os `lanterne_*`, faces `lit*` et `glow*`, lanternes vanilla
+  accrochées.
+- **Lanternes vanilla accrochées** : le bloc `minecraft:lantern` n'a pas d'état allumé ; sa flamme est dans sa texture.
+  De jour, elle restait donc allumée. Elle est maintenant dessinée éteinte : une lumière tirée vers 7 (ciel) et 0
+  (bloc), en suivant l'allumage, lanterne par lanterne. Les bougies gardent `lit=false`.
+- **Fenêtres** : leurs vitres lumineuses (`glow*` dont le nom contient `fenet`, `vitre` ou `hublot`, hors intérieur)
+  sont éteintes le jour et allumées la nuit, en même temps que la dernière lanterne. Au chargement, elles sont rangées
+  dans un groupe enfant `fenetres_<groupe>` de même origine et sans rotation : le modèle est identique, faces comprises.
+  Les générateurs ne changent pas.
+- **Lanterne intérieure** : toujours allumée la nuit quand quelqu'un est assis dedans. La lanterne `lanterne_6` de
+  l'archimage, qui est dans l'intérieur, ne s'allume plus avec celles du dehors.
+
+### La lumière autour de la caravane
+
+- **Trois points de lumière** au plus, des blocs `minecraft:light` invisibles posés côté serveur. Le premier est au
+  centre des lanternes de l'avant, le deuxième au centre de celles de l'arrière, entre 1 et 2,5 blocs de haut. Le
+  troisième est au milieu de la caisse, à 1 bloc. Au niveau 13 (`lanternLightLevel`), le sol le long des flancs
+  reçoit environ 10.
+- **Ils suivent la caravane** : la place est recalculée tous les 4 ticks. Un bloc n'est déplacé que si sa case
+  change : à l'arrêt, rien n'est écrit.
+- **Seulement dans l'air** : jamais à la place d'un bloc, d'eau, d'une couche de neige, d'une plante ou d'une toile
+  d'araignée. Si la case est prise, on essaie un bloc plus haut, un plus bas, puis deux plus haut ; sinon ce point
+  reste éteint et on réessaie toutes les 2 s.
+- **Sans mise à jour des voisins** (`NOTIFY_LISTENERS | FORCE_STATE`) : aucun observateur, aucune redstone, aucun
+  comparateur n'est déclenché. Seule la lumière est recalculée.
+- **Protection** : on ne pose que là où le propriétaire de la caravane pourrait modifier le monde
+  (`World#canEntityModifyAt` : protection du spawn, bordure du monde, et les mods de protection qui y répondent).
+  Les mods qui ne passent pas par ce contrôle ne sont pas consultés.
+- **Un bloc posé par un joueur** dans la case d'une lumière n'est jamais touché : la lumière est oubliée, puis
+  reposée ailleurs.
+- **Tout est retiré** quand les lanternes s'éteignent, au renvoi, à la mort ou à la disparition de la caravane, quand
+  son propriétaire se déconnecte, à l'arrêt du serveur, au déchargement de son chunk et quand `lanternLight` passe à
+  `false`. On ne retire un bloc que si c'est encore notre lumière. Une lumière posée dans de l'eau rend l'eau, et les
+  liquides voisins reprennent leur cours.
+- **Filet de sécurité** : chaque case posée est notée dans les données des caravanes
+  (`data/medievalships_caravanes.dat`, `lanternLights` : dimension → `"x,y,z"` → niveau). Après un plantage, les
+  cases notées sont nettoyées au démarrage, dès que leur chunk est chargé (vérifié toutes les 2 s, 64 au plus à la
+  fois). Une case dont le chunk n'est pas chargé au moment du retrait est gardée de la même façon.
+- **Aucune nouvelle donnée suivie** de l'entité : les clients reçoivent les blocs de lumière comme tout bloc.
+- **Coût** : tous les 4 ticks, trois positions par caravane allumée. Une écriture de bloc seulement quand une case
+  change (au plus 2 × 3 par déplacement d'un bloc). Une vérification toutes les 2 s. Rien de jour.
+
+| Clé (`server.caravanes`) | Lu par | Défaut | Effet |
+|---|---|---|---|
+| `lanternLight` | serveur | `true` | Les lanternes allumées éclairent le sol (blocs de lumière invisibles) ; `false` : aucun bloc posé, ceux qui sont là sont retirés. |
+| `lanternLightLevel` | serveur | `13` | Niveau des blocs de lumière (1–15). |
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -2591,6 +2654,23 @@ sodium) sont vertes, en solo comme en serveur dédié.
   villageois à bord déposé au renvoi et quand le propriétaire s'éloigne ; village (têtes tournées, enfants qui courent,
   aucun blessé, fleur du golem à 5 cœurs, plus personne ne court hors du village). Captures : `caravanes_147_chien_assis`,
   `caravanes_147_vache_attachee`, `caravanes_147_village`.
+- JUnit 1.48.1 : `CaravanLanternLightTest` (trois points de lumière pour chacune des dix caravanes, air seul, ordre des
+  cases essayées, registre des cases posées et nettoyage des cases orphelines, réglages bornés, Nether et End toujours
+  sombres, fenêtres) ; `CaravanShadesTest` (fenêtres des dix caravanes et de leurs `_lod` rangées sans changer l'image,
+  éteintes de jour, allumées la nuit).
+- En jeu 1.48.1 (`CaravanLanternLightGameTest`, dans le scénario `caravanes`, solo et serveur dédié) : caravane royale
+  arrêtée sans cocher, invoquée de jour éteinte tout de suite, fenêtres dessinées éteintes ; à minuit, allumée, avec puis
+  sans les blocs de lumière ; trois blocs de niveau 13, sol des deux flancs à 10 ou plus côté serveur et côté client ;
+  observateurs jamais déclenchés ; verre, toile d'araignée et neige gardés, lumière deux blocs plus haut ; planches
+  posées par un joueur gardées ; lumières qui suivent la caravane sans rien laisser derrière ; corsaire invoqué la nuit
+  allumé tout de suite, vu allumé par le client ; midi : éteinte, plus aucun bloc ; sous un toit à midi : allumée ;
+  orage à midi : allumée ; renvoi la nuit : plus aucun bloc ni case notée ; bloc laissé « par un plantage » repris par
+  le nettoyage. Captures : `caravanes_22_eteintes_jour`, `caravanes_22_lumiere_nuit_avant`,
+  `caravanes_22_lumiere_nuit_apres`, `caravanes_22_lumiere_nuit_corsaire`.
+- Non testé automatiquement (1.48.1) : un vrai plantage du serveur (le test pose une case notée lui-même) ; le Nether
+  et l'End en jeu (JUnit seulement) ; `doDaylightCycle` à `false` en jeu (l'heure est fixée par `time set`, que la règle
+  lit de la même façon) ; un mod de protection réel ; une grotte naturelle (le toit de pierre du test en tient lieu) ;
+  les dix caravanes en jeu (deux en jeu, les dix en JUnit).
 - Non testé automatiquement (1.47.0) : un vrai village (le test force « dans un village », `CaravanCargo.testVillage`) ;
   un autre joueur qui prend la place d'une bête ; plusieurs bêtes ou des chevaux attachés en jeu (JUnit seulement) ; la
   bête qui retrouve sa caravane après un déchargement de chunk.

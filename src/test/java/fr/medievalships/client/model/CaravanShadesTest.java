@@ -291,4 +291,90 @@ class CaravanShadesTest {
 		assertEquals(0, BbModel.shadeOf(pose, inside));
 		m.shade(pose, "inconnu", 3);
 	}
+
+	/** The quads of a render as sorted rows (the order of the bones aside). */
+	private static List<String> sorted(List<float[]> quads) {
+		List<String> out = new ArrayList<>();
+		for (float[] q : quads) {
+			StringBuilder b = new StringBuilder();
+			for (int j = 0; j < 25; j++) {
+				b.append(Math.round(q[j] * 1000)).append(',');
+			}
+			out.add(b.toString());
+		}
+		java.util.Collections.sort(out);
+		return out;
+	}
+
+	@Test
+	void windowNames() {
+		for (String w : new String[] {"glow_fenetre_ar_0", "glow_fenetre_g1", "glow_arriere_vitre_d", "glow_paroi_g_0_vitre", "glow_cut_porte_hublot",
+				"glow_bagage_3_tourelle_fenetre_0"}) {
+			assertTrue(CaravanShades.isWindow(w), w);
+		}
+		for (String n : new String[] {"glow_lanterne_0_vitre", "glow_vitre_int_d0", "glow_rune_d10", "glow_cristal_0_0", "fenetre_cadre", "lit_fenetre",
+				"glow_fiole_0", "glow_crane_oeil_d", "glow_mano_int_0_cadran", "", null}) {
+			assertFalse(CaravanShades.isWindow(n), String.valueOf(n));
+		}
+	}
+
+	/** 1.48.1 (team F): the windows of the ten caravans in groups of their own, the same picture, out alone by day. */
+	@Test
+	void theWindowsOfTheTenCaravansOutByDay() {
+		int models = 0;
+		for (CaravanType t : CaravanType.ALL) {
+			for (String path : new String[] {t.modelPath(), t.lodModelPath()}) {
+				JsonObject plainJson = CaravanRigidGroupTest.resource("/assets/medievalships/" + path);
+				JsonObject json = CaravanRigidGroupTest.resource("/assets/medievalships/" + path);
+				if (json == null) {
+					continue;
+				}
+				models++;
+				CaravanRig.prepare(plainJson);
+				CaravanRig.prepare(json);
+				int moved = CaravanShades.prepareWindows(json);
+				assertTrue(moved > 0, path + ": windows " + moved);
+				BbModel plain = new BbModel(plainJson, null, null), m = new BbModel(json, null, null);
+				CaravanShades shades = new CaravanShades(m);
+				assertFalse(shades.windows().isEmpty(), path);
+				assertEquals(new CaravanShades(plain).outside().size(), shades.outside().size(), path + ": the same lanterns");
+				for (BbModel.Bone b : shades.windows()) {
+					assertTrue(b.parent() != null && !b.parent().name.startsWith("lanterne") && !b.parent().name.startsWith("interieur"), path + ": " + b.name);
+				}
+				for (boolean rigid : new boolean[] {false, true}) {
+					String what = path + (rigid ? " rigid" : " quad by quad");
+					plain.rigidGroups = rigid;
+					m.rigidGroups = rigid;
+					ShadeRecorder before = new ShadeRecorder(), after = new ShadeRecorder();
+					plain.render(plain.newPose(), -1, before);
+					BbModel.Pose pose = m.newPose();
+					m.render(pose, -1, after);
+					assertEquals(sorted(before.quads), sorted(after.quads), what + ": the same picture");
+					// by day: the windows out, alone (the lanterns lit here)
+					float[] lit = new float[shades.outside().size()];
+					java.util.Arrays.fill(lit, 1f);
+					BbModel.Pose day = m.newPose();
+					shades.apply(day, lit, 1, 0, 0);
+					ShadeRecorder r = new ShadeRecorder();
+					m.render(day, -1, r);
+					int out = 0;
+					for (int i = 0; i < r.quads.size(); i++) {
+						if (CaravanShades.glowOff(r.shades.get(i)) && r.quads.get(i)[23] == BbModel.LIGHT_GLOW) {
+							out++;
+						}
+					}
+					int panes = glowQuads(m, shades.windows());
+					assertTrue(panes > 0, what + ": glowing panes");
+					assertEquals(panes, out, what + ": every pane of the windows, and only those, out by day");
+					// at night: nothing told
+					BbModel.Pose night = m.newPose();
+					shades.apply(night, lit, 1, 1, 0);
+					ShadeRecorder n = new ShadeRecorder();
+					m.render(night, -1, n);
+					assertEquals(0, n.told, what + ": lit at night: no shade");
+				}
+			}
+		}
+		assertTrue(models >= 2);
+	}
 }

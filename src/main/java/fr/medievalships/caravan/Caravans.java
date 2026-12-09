@@ -86,6 +86,7 @@ public final class Caravans implements ModInitializer {
 		// 1.47.0 (integration): a place reached goes into the travel journal and its advancement (team A -> team C)
 		CaravanRoute.ARRIVED.register((owner, caravan, travelled) -> CaravanJournalEvents.arrived(owner, travelled));
 		CaravanCargo.register(); // 1.47.0 B: a click on a tied beast takes its leash back; creatures set down when their owner goes far
+		CaravanLanternLights.register(); // 1.48.1 (team F): the lanterns' light blocks left by a crash taken back as their chunks load
 		// 1.47.0 (integration): a beast tied, a creature aboard go into the owner's travel journal and advancements (team B -> team C)
 		CaravanCargo.ANIMAL_TIED.register((caravan, owner, player, animal) -> CaravanJournalEvents.animalTied(
 				player.getEntityWorld().getServer(), owner, Registries.ENTITY_TYPE.getId(animal.getType()).toString()));
