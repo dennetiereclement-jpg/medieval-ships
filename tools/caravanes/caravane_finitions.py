@@ -81,6 +81,9 @@ def dessous(m, cs):
         m.box(ess, "frein_suspente_%d" % (s > 0), s * 0.75 - 0.025, hy + 0.05, Z_REAR - 0.05, s * 0.75 + 0.025,
               Y_SLAB0 + 0.03, Z_REAR - 0.01, "iron")
     # manivelle du frein a l'angle arriere +x (vis verticale derriere la ceinture, bras et poignee)
+    # (pas dans le niveau de detail : la vis y serait retiree, trop fine, et la bielle flotterait)
+    if cl.LOD:
+        return
     zp = (Z_REAR - 0.21, Z_REAR - 0.165)              # 0.065 derriere la ceinture : pas de fente fermee de flanc
     m.box(cs, "frein_vis", 0.93, hy + 0.01, zp[0], 0.97, 1.42, zp[1], "iron")
     m.box(cs, "frein_bielle", 0.93, hy + 0.0, zp[1] - 0.005, 0.97, hy + 0.03, zt - 0.06, "iron")
@@ -143,7 +146,10 @@ def jardinieres(m, cs, flowers, box_mat, band_mat, top_mat="dplanks"):
 
 
 def ustensiles(m, cs, metal):
-    """Batterie de cuisine pendue sous le bord de l'etal (flanc +x) : poele, louche, marmite a sa chaine."""
+    """Batterie de cuisine pendue sous le bord de l'etal (flanc +x) : poele, louche, marmite a sa chaine. Pas dans le
+    niveau de detail (queues et chaine trop fines y seraient retirees : les recipients flotteraient)."""
+    if cl.LOD:
+        return
     x = HW + 0.48                                     # pres du bord de la tablette, hors de l'aplomb des consoles
     zs = (-0.38, -0.13, 0.13)
     # poele : disque (axe x) et queue engagee de 0.02 dans la tablette
@@ -244,7 +250,7 @@ def druide(m, cs, opts):
         base = pts[1]
         tip = base + np.array([s * 0.07, 0.20, 0.0])
         m.seg(cs, "brindille_%s" % sd, base, tip, 0.04, 0.04, "bark", up=(0, 1, 0.05), ext=0.01)
-        for e, a in enumerate((30.0,) if cl.LOD else (30.0, -60.0)):
+        for e, a in enumerate(() if cl.LOD else (30.0, -60.0)):    # brindille retiree du LOD : pas de touffe en l'air
             m.sprite(cs, "rameau_feuilles_%s%d" % (sd, e), (tip[0], tip[1] + 0.06, tip[2]), 0.26, 0.26, cl._ry(a),
                      "cut_leaves")
         for e, a in enumerate((-20.0,) if cl.LOD else (-20.0, 70.0)):
@@ -312,17 +318,19 @@ def ingenieur(m, cs, opts):
     za, zb = -0.365, 0.78                            # entre le poteau -0.5 et l'avant : jamais au-dessus des roues ;
     # face arriere du coude (demi-cote 0.0554) a 0.02 de celle du caisson (-0.40) et du poteau (-0.44)
     cl.octo(m, cs, "conduite", (xp, yp, za), (xp, yp, zb), 0.04, "copper", "brass")
-    for k, z in enumerate((za, zb)):
+    # niveau de detail : la conduite (trop fine) y est retiree, ses coudes et colliers aussi
+    for k, z in enumerate(() if cl.LOD else (za, zb)):
         cl.octo(m, cs, "conduite_coude%d" % k, (-(HW + 0.18), yp, z), (-(HW - 0.04), yp, z), 0.06, "copper", "copper")
-    for k, z in enumerate((0.33, 0.60)):
+    for k, z in enumerate(() if cl.LOD else (0.33, 0.60)):
         m.box(cs, "conduite_collier_%d" % k, -(HW + 0.18), yp - 0.06, z - 0.025, -(HW - 0.04), yp + 0.06, z + 0.025,
               "iron")
     # vanne a volant (axe x, devant la conduite), entre les poteaux 0.08 et -0.5
     zv = -0.21
     m.box(cs, "vanne_corps", -(HW + 0.20), yp - 0.06, zv - 0.06, -(HW + 0.05), yp + 0.08, zv + 0.06, "brass")
-    m.box(cs, "vanne_tige", -(HW + 0.30), yp - 0.015, zv - 0.015, -(HW + 0.18), yp + 0.015, zv + 0.015, "steel")
-    m.rbox(cs, "vanne_volant", (-(HW + 0.265), yp, zv), (0.03, 0.13, 0.13), {"all": "iron", "-x": "hub_cap"},
-           cl._rx(45.0))
+    if not cl.LOD:                                   # tige trop fine pour le LOD : le volant y flotterait
+        m.box(cs, "vanne_tige", -(HW + 0.30), yp - 0.015, zv - 0.015, -(HW + 0.18), yp + 0.015, zv + 0.015, "steel")
+        m.rbox(cs, "vanne_volant", (-(HW + 0.265), yp, zv), (0.03, 0.13, 0.13), {"all": "iron", "-x": "hub_cap"},
+               cl._rx(45.0))
     # manometre sur le corps de la vanne, engage dans la paroi, cadran vers l'exterieur
     m.box(cs, "manometre_d_lunette", -(HW + 0.18), yp + 0.06, zv - 0.085, -(HW - 0.04), 1.60, zv + 0.085, "brass")
     m.box(cs, "manometre_d_cadran", -(HW + 0.22), 1.50, zv - 0.065, -(HW + 0.16), 1.58, zv + 0.065,
