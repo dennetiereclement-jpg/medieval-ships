@@ -16,6 +16,8 @@ import math
 import os
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import carlib_b as cl  # noqa: E402
 import caravane_base_b as cb  # noqa: E402
@@ -469,6 +471,41 @@ def carillon(m, cs, name, x, z, yt):
               z + 0.022, "glow_crystal", frame=cl.Frame((xa, yb - 0.04, z), cl._ry(45.0)))
 
 
+def lunette(m, S, cs, x=0.74, z=0.72, tilt=22.0):
+    """1.48 (deuxieme passe) : piece-signature visible de profil. Lunette d'astronome sur le toit, a l'avant gauche :
+    colonne doree sur semelles croisees posee sur la toile, tube de toile etoilee cercle d'or pointe vers le ciel
+    avant, pare-soleil de fer, oculaire dore, lentille lumineuse. Haut a 4.11 au plus (haut actuel de la caravane :
+    4.22)."""
+    yr = cb.roof_y(S, x)
+    apex = np.array([x, yr + 0.24, z])
+    # pied : colonne doree sur deux semelles croisees qui epousent la toile (aucun jour entre les pieces)
+    for k, (a, b) in enumerate((((x - 0.17, z), (x + 0.17, z)), ((x, z - 0.17), (x, z + 0.17)))):
+        pa = (a[0], cb.roof_y(S, a[0]) + 0.012, a[1])
+        pb = (b[0], cb.roof_y(S, b[0]) + 0.012, b[1])
+        cl.rod(m, cs, "lunette_pied_%d" % k, pa, pb, w=0.04, mat="trim_s", end="trim_s")
+    m.box(cs, "lunette_colonne", x - 0.04, cb.roof_y(S, x + 0.04) - 0.02, z - 0.04, x + 0.04, apex[1], z + 0.04,
+          "trim_s")
+    m.box(cs, "lunette_monture", x - 0.065, apex[1] - 0.02, z - 0.065, x + 0.065, apex[1] + 0.06, z + 0.065,
+          "trim_s")
+    c = (x, apex[1] + 0.11, z)
+    fr = cl.Frame(c, cl._rx(-tilt))
+    r = 0.072
+    m.box(cs, "lunette_tube", x - r, c[1] - r, z - 0.4, x + r, c[1] + r, z + 0.3,
+          {"all": "toit_etoiles", "+z": "trim_s", "-z": "trim_s"}, frame=fr)
+    r2 = 0.094
+    m.box(cs, "lunette_pare_soleil", x - r2, c[1] - r2, z + 0.29, x + r2, c[1] + r2, z + 0.5,
+          {"all": "iron_s", "+z": None}, frame=fr)
+    m.box(cs, "glow_lunette_lentille", x - 0.06, c[1] - 0.06, z + 0.32, x + 0.06, c[1] + 0.06, z + 0.48, "glow_cercle",
+          frame=fr)
+    for k, zz in enumerate((-0.3, -0.02)):
+        m.box(cs, "lunette_bague_%d" % k, x - 0.092, c[1] - 0.092, z + zz - 0.025, x + 0.092, c[1] + 0.092,
+              z + zz + 0.025, "trim_s", frame=fr)
+    m.box(cs, "lunette_oculaire", x - 0.034, c[1] - 0.034, z - 0.53, x + 0.034, c[1] + 0.034, z - 0.38, "trim_s",
+          frame=fr)
+    m.box(cs, "lunette_chercheur", x + 0.07, c[1] + 0.05, z - 0.16, x + 0.12, c[1] + 0.1, z + 0.12, "iron_s",
+          frame=fr)
+
+
 def merveilles(m, S, cs, B):
     """1.48 : carillons de cristaux sous l'avant-toit arriere, jardinieres de lavande et de fougeres sous les
     fenetres des flancs (consoles dorees)."""
@@ -597,6 +634,7 @@ def build():
                                        0.5, state={"candles": "1", "lit": "true"}, light="violette"))
     rune_circles(m, S, cs, X)
     merveilles(m, S, cs, B)
+    lunette(m, S, cs)
     # grappes de cristaux violets : une grande sur l'auvent avant, deux aux coins arriere du toit
     _b0, c0 = dk.crystal_cluster(m, cs, 0, (0.0, S["YC"] - 0.02, 1.9), s=1.0, n=5, seed=5, rock="trim_s")
     X["particles"].append({"pos": [round(c0[0], 3), round(c0[1] + 0.3, 3), round(c0[2], 3)], "kind": "magie",

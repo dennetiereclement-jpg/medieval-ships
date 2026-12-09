@@ -483,6 +483,35 @@ EXTRA["cut_herbes"] = (16, 16, cl.p_cut_herbes_f("moss", "crys_l", "emb"))
 EXTRA["cut_lierre"] = (16, 32, cl.p_cut_lierre_f("moss"))
 
 
+def breche_cristaux(m, S, cs):
+    """1.48 (deuxieme passe) : piece-signature visible de profil. Sur le panneau d0..ZRA de chaque flanc, une breche
+    de pierre brute aux levres ebrechees d'ou jaillit un eventail de six eclats de cristal turquoise lumineux,
+    adosses au flanc (pointes a moins de 0.25 de la paroi, sous le lambrequin)."""
+    XW = S["XW"]
+    zc = (min(S["DOOR"]) + S["ZRA"]) / 2
+    yc = 2.2
+    for side in (1, -1):
+        sn = cb.sn(side)
+        # levres de la breche : quatre blocs de pierre en saillie decroissante, decales en z et en y
+        lips = ((-0.3, -0.14, 0.27, 0.47, XW + 0.105), (0.15, 0.32, 0.18, 0.4, XW + 0.13),
+                (-0.2, 0.22, -0.34, -0.17, XW + 0.085), (-0.12, 0.2, 0.37, 0.49, XW + 0.06))
+        for k, (dz0, dz1, dy0, dy1, xo) in enumerate(lips):
+            a0, a1 = cb.xs(side, XW - 0.04, xo)
+            m.box(cs, "breche_%s_levre_%d" % (sn, k), a0, yc + dy0, zc + dz0, a1, yc + dy1, zc + dz1,
+                  {"all": "block", "+y": "moss"} if k == 0 else "block")
+        f0, f1 = cb.xs(side, XW - 0.04, XW + 0.035)
+        m.box(cs, "breche_%s_fond" % sn, f0, yc - 0.2, zc - 0.17, f1, yc + 0.3, zc + 0.15, "pierre")
+        # eclats en eventail le long de la paroi (ouverture vers l'exterieur faible : ils restent adosses au flanc,
+        # aucun jour dans les vues de face, de dos et de trois quarts)
+        # (dz, dy, hauteur, largeur, inclinaison x, ouverture vers l'exterieur)
+        specs = ((0.0, -0.05, 0.55, 0.16, 0.0, 10.0), (-0.12, -0.08, 0.42, 0.12, -32.0, 12.0),
+                 (0.12, -0.08, 0.44, 0.12, 30.0, 12.0), (-0.2, -0.16, 0.3, 0.095, -58.0, 14.0),
+                 (0.2, -0.16, 0.3, 0.095, 55.0, 14.0), (0.02, -0.2, 0.22, 0.1, 5.0, 40.0))
+        for k, (dz, dy, h, w, ax, op) in enumerate(specs):
+            dk.shard(m, cs, "glow_breche_%s_%d" % (sn, k), (side * (XW + 0.02), yc + dy, zc + dz), h, w,
+                     ax=ax, az=-side * op, sink=0.05)
+
+
 def vie_ruines(m, S, cs, B):
     """Mousse sur les embouts des arceaux et des rives, pinacles de pierre ebreches moussus aux quatre coins du toit,
     lierre pendu aux poteaux d'angle, jardinieres de pierre a fougeres et herbes fleuries sous les fenetres."""
@@ -540,6 +569,7 @@ def build():
     X = {"particles": [], "anchors": {}}
     masks(m, S, cs)
     vie_ruines(m, S, cs, B)
+    breche_cristaux(m, S, cs)
     # grappes de cristaux turquoise : une grande sur le faitage arriere, deux petites a l'avant
     _b0, c0 = dk.crystal_cluster(m, cs, 0, (0.0, S["YC"] - 0.02, -2.32), s=1.3, n=5, seed=3)
     X["particles"].append({"pos": [round(c0[0], 3), round(c0[1] + 0.35, 3), round(c0[2], 3)], "kind": "turquoise",

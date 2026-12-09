@@ -32,7 +32,7 @@ V = cl.V
 rgb, mix, shade = cl.rgb, cl.mix, cl.shade
 
 PALETTE = dict(
-    wood="36261a", wood_l="523c2a", wood_d="20160e", wood_h="6a4e36", wood_dd="100a06", wood_g="2e2a24",
+    wood="402a1a", wood_l="664630", wood_d="24180e", wood_h="8c6640", wood_dd="100a06", wood_g="2e2a24",
     crate="54402a", crate_l="74583a", crate_d="302214",
     # peaux d'ecailles (panneaux encadres), garnitures de fer noirci
     pan="5a1c14", pan_l="8a3420", pan_d="34100a", pan_dd="1a0604",
@@ -419,6 +419,37 @@ def trophies(m, S, cs, B):
     B["atts"].append(cb.attachment("caisse", "minecraft:iron_chain", (hx, 2.7, zc), 0.25))
 
 
+def ecus_ecailles(m, S, cs):
+    """1.48 (deuxieme passe) : piece-signature visible de profil. Sur le panneau d0..ZRA de chaque flanc, un ecu en
+    losange d'ecailles de dragon cercle d'os, une corne d'os en umbo, et deux lances de chasse croisees
+    derriere (hampes claires, fers d'acier plats). Couches en x espacees d'au moins 2 cm (rien de coplanaire)."""
+    XW = S["XW"]
+    zc = (min(S["DOOR"]) + S["ZRA"]) / 2
+    yc = 2.32
+    for side in (1, -1):
+        sn = cb.sn(side)
+        for k, s in enumerate((1, -1)):
+            xl = side * (XW + 0.0875 + 0.0175 * k)
+            a = np.array([xl, 1.84, zc - s * 0.3])
+            b = np.array([xl, 2.72, zc + s * 0.3])
+            u = (b - a) / np.linalg.norm(b - a)
+            cl.rod(m, cs, "lance_%s_%d_hampe" % (sn, k), a, b, w=0.04, mat="hampe", end="end", d=0.035)
+            cl.rod(m, cs, "lance_%s_%d_fer" % (sn, k), b - u * 0.03, b + u * 0.16, w=0.09, mat="steel_s",
+                   end="steel_s", d=0.068)
+        fr = cl.Frame((side * XW, yc, zc), cl._rx(45.0))
+        h = 0.25
+        a0, a1 = cb.xs(side, XW + 0.145, XW + 0.18)
+        m.box(cs, "ecu_%s_cercle" % sn, a0, yc - h, zc - h, a1, yc + h, zc + h, "bone_s", frame=fr)
+        h = 0.215
+        b0, b1 = cb.xs(side, XW + 0.2, XW + 0.24)
+        m.box(cs, "ecu_%s" % sn, b0, yc - h, zc - h, b1, yc + h, zc + h,
+              {"all": "iron_s", ("+x" if side > 0 else "-x"): "ecailles"}, frame=fr)
+        c0, c1 = cb.xs(side, XW + 0.215, XW + 0.27)
+        m.box(cs, "ecu_%s_umbo" % sn, c0, yc - 0.065, zc - 0.065, c1, yc + 0.065, zc + 0.065, "iron_s")
+        corne(m, cs, "ecu_%s_corne" % sn, (side * (XW + 0.255), yc, zc), (side, 0.3, 0.0), 0.22, 0.075, segs=2,
+              curl=(0.0, 0.25, 0.0), mats=["bone_s", "horn_s"], taper=0.3)
+
+
 def harpoon(m, S, cs):
     """Long harpon de chasse range sur le flanc droit, sous les fenetres : hampe claire, douille, fer en losange,
     deux barbes, corde enroulee ; pose sur trois crochets de fer (repere a peine incline : aucune face parallele aux
@@ -737,6 +768,7 @@ def build():
     trophies(m, S, cs, B)
     harpoon(m, S, cs)
     epines_serres(m, S, cs)
+    ecus_ecailles(m, S, cs)
     brazier(m, S, cs, B, X)
     porch_skulls(S, B)
     return m, S, B, X
