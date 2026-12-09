@@ -60,11 +60,12 @@ le cheval externe (modèle Bedrock/GeckoLib lu à l'exécution depuis l'autre mo
     d'attache : le milieu de son bord haut. Le moteur (`BbModel(json, …, true)`, `ArmorCloth.java`) en fait un os
     enfant de l'os du groupe, pivot = `origin`, et lui ajoute à chaque image une rotation (rx, 0, rz) en degrés, dans
     la convention du point 5 :
-    - pan de côté (mince en z, |z| > 2) : côté s = −1 à gauche (z < 0), +1 à droite ; **évasement** rx = −s·f, f de 0 à
+    - pan de côté (plus mince en z qu'en x) : côté s = −1 à gauche (z < 0), +1 à droite ; **évasement** rx = −s·f, f de 0 à
       32° (`MAX_FLARE`), toujours vers l'extérieur ; **traîne** rz de −14° (`MIN_TRAIL`, bas vers l'avant) à +26°
       (`MAX_TRAIL`, bas vers l'arrière) dans son plan ; un pan dont l'`origin` est devant x −5 (`FRONT_X`, sur les
       épaules) s'évase de 0,55 × (`FRONT_FLARE`), soit 17,6° au plus ;
-    - pan de devant ou de derrière (mince en x) : vers l'extérieur autour de Z seulement, jamais vers le cheval.
+    - pan de devant ou de derrière (plus mince en x) : vers l'extérieur autour de Z seulement, jamais vers le cheval
+      (aucune des 10 bardes n'en a).
 
     Une armure doit donc laisser ses pans libres de toute pièce et du corps dans ce cône (`rendu.py --verif --pans`
     les pose à (0, −14), (0, 26), (32, −14), (32, 0), (32, 26) sur toutes les animations). Les pans d'un côté sont
@@ -267,19 +268,20 @@ par la chaîne animée des os, et la profondeur d'interpénétration est mesuré
 animation (tolérance 0,05 px). Trois familles : **corps** (doit être nul), **crins** (crinière, toupet, queue : parties
 souples, indiquées à part), **armure** (pièces de deux os différents entre elles).
 
-Résultats (10 armures × 2 chevaux, détail dans `chevaux_verification.txt` à côté des planches) :
+Résultats des bardes 1.48.0 (10 armures × 2 chevaux, détail dans `chevaux_verification.txt` à côté des planches ;
+les écarts avec la 1.46.0 sont dits dans la cellule) :
 
 | Animations | Cheval externe | Cheval de secours |
 |---|---|---|
 | Repos (sans animation) | 0 traversée | 0 traversée |
-| `StandIdle`, `Walk`, `Trot`, `Canter`, `Gallop` (50 cas) | **corps 0**, **armure 0** ; crins ≤ 1,4 px (toupet) | **corps 0**, **armure 0** ; crins 0,25 px (toupet) |
-| `WalkingBackwards`, `Sniff` | corps 0, armure 0 ; crins ≤ 1,3 px (toupet) | corps 0, armure 0 ; crins 0,25 px |
-| `TailSwish` | corps 0, armure 0 ; la queue effleure le bord arrière du caparaçon (0,9 px) | corps 0, armure 0 ; crins 0,25 px |
+| `StandIdle`, `Walk`, `Trot`, `Canter`, `Gallop` (50 cas) | **corps 0**, **armure 0** ; crins ≤ 1,2 px (toupet) | **corps 0**, **armure 0** ; crins 0,25 px (toupet) |
+| `WalkingBackwards`, `Sniff` | corps 0, armure 0 ; crins ≤ 1,1 px (toupet) | corps 0, armure 0 ; crins 0,25 px |
+| `TailSwish` | corps 0, armure 0 (croupière arrêtée à x 16,2 : le tronçon de queue passe derrière) ; la queue effleure le bord arrière du caparaçon (0,9 px) | corps 0, armure 0 ; crins 0,25 px |
 | `HeadShake` | l'œil lumineux effleure l'encolure au bout du mouvement (arcanique, chasseur de dragons : 0,13 px) ; ailleurs 0 ; armure 0 | corps 0, armure 0 |
-| `TurnLeftCycle`, `TurnRightCycle` | corps 0 ; armure : le dessus de la housse de croupe (`Base`) touche le haut du caparaçon droit (`Middle`) au milieu du virage (0,39 px) | corps 0, armure 0 |
-| `HeadToss`, `SpeedUp`, `Pawning` | corps 0, armure 0 ; crins ≤ 1,3 px (toupet) | **corps 0**, **armure 0** ; crins 0,25 px |
-| `SlowDown` | animation entière : le dos se plie, la housse de croupe (`Base`) entre dans le caparaçon (`Middle`) : ≤ 0,94 px contre le corps, ≤ 1,06 px entre pièces ; encolure et tête seules : 0 | **corps 0**, **armure 0** |
-| `Rear` entier | animation entière : dos plié (caparaçon contre la croupe ≤ 1,40 px, entre pièces ≤ 0,82 px) ; encolure et tête seules : le crinet touche les joues (0,65 px, 5 armures) | **corps 0**, **armure 0** |
+| `TurnLeftCycle`, `TurnRightCycle` | corps 0 ; armure : le biseau de la croupière (`Base`) touche le haut du caparaçon droit (`Middle`) au milieu du virage (0,22 px ; 0,39 px en 1.46.0) | corps 0, armure 0 |
+| `HeadToss`, `SpeedUp`, `Pawning` | corps 0, armure ≤ 0,08 px (biseau de croupière, `SpeedUp`) ; crins ≤ 1,1 px (toupet) | **corps 0**, **armure 0** ; crins 0,25 px |
+| `SlowDown` | animation entière : le dos se plie, la croupière (`Base`) entre dans le caparaçon (`Middle`) : ≤ 0,58 px contre le corps (0,94 en 1.46.0), ≤ 0,82 px entre pièces (1,06) ; encolure et tête seules : 0 | **corps 0**, **armure 0** |
+| `Rear` entier | animation entière : dos plié (caparaçon contre la croupe ≤ 1,40 px, entre pièces ≤ 0,15 px ; 0,82 en 1.46.0) ; encolure et tête seules : les lames basses du crinet touchent les joues (≤ 0,63 px, comme en 1.46.0) | **corps 0**, **armure 0** |
 | `Rear` à 30 % (comme le moteur) | corps 0, armure 0 ; crins ≤ 1,1 px | **corps 0**, **armure 0** |
 | `EatingHalfHeight` (1.46.0) | la sienne : corps 0, armure 0 ; crins ≤ 0,62 px (toupet) | la nôtre : **corps 0**, **armure 0** ; crins 0,25 px |
 | `EatingHalfHeight` à 80 % (comme le moteur) | corps 0, armure 0 ; crins ≤ 0,75 px | **corps 0**, **armure 0** ; crins 0,25 px |
@@ -297,9 +299,15 @@ autres) donnent **corps 0** et **armure 0**. L'`EatingLoop` du cheval externe n'
 jamais. Planche `chevaux_secours_compagnon_royale.png` (avec `--nu`) : repas, repas à 80 %, caresse, peur, en armure
 royale.
 
-Contacts « crins » (parties souples) : le toupet du cheval externe est sous la plaque de front (jusqu'à 1,4 px au trot,
+Contacts « crins » (parties souples) : le toupet du cheval externe est sous la plaque de front (jusqu'à 1,2 px au trot,
 caché par la plaque), celui du cheval de secours de 0,25 px ; la queue du cheval externe passe sur le bord arrière du
 caparaçon pendant `TailSwish`.
+
+Pans de tissu (1.48.0, `--pans`) : chaque pan est posé à ses angles extrêmes (évasement 0 ou 32°, 17,6° pour ceux des
+épaules ; traîne −14°, 0 ou +26°) sur toutes les animations. Cheval de secours : **0** partout (aussi en JUnit,
+`HorseArmorClothTest`, 336 poses × 5 angles). Cheval externe : corps 0 ; armure : en `SlowDown` entier, le premier pan
+de l'épaule évasé et ramené en avant effleure l'aile du poitrail (0,13 px ; le moteur ne joue `SlowDown` qu'à 60 % au
+plus) ; crins : en traîne de +26° pendant `TailSwish`, la queue passe sur le dernier pan (1,7 px, partie souple).
 
 ## 7. Générateurs et commandes
 
@@ -308,11 +316,14 @@ Tout est reproductible depuis `tools/caravanes_chevaux/` (Python 3, numpy, Pillo
 ```sh
 python3 tools/caravanes_chevaux/armures.py [id ...]      # armures + textures (+ copies blockbench/)
 python3 tools/caravanes_chevaux/cheval_secours.py        # cheval de secours, 8 robes, 19 animations
-python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --planches --nu \
-        [--externe <dossier assets/autonomous_colored_horses>] [--references <dossier ref_<n>_*.png>]
+python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --pans --planches --nu \
+        [--externe <dossier assets/autonomous_colored_horses>] [--references <dossier ref_<n>_*.png>] \
+        [--armures royale,guerrier,...] [--vues 3q_g,profil_g,face,arriere]
+python3 tools/caravanes_chevaux/parure.py                # parure 1.47.0 (plumet, fleurs, grelots)
 ```
 
-- `chevlib.py` (atlas, peintres de textures, écriture .bbmodel), `motifs.py` (symboles 16 × 16), `squelette.py`,
+- `chevlib.py` (atlas, peintres de textures, écriture .bbmodel), `bardes.py` (1.48.0 : peintres des bardes, plaques,
+  lames, boucles, pans, sangles), `motifs.py` (symboles 16 × 16), `squelette.py`,
   `armures.py`, `cheval_secours.py`, `robes.json`, `rig.py` (lecture geo/animations Bedrock et .bbmodel, poses, boîtes
   orientées), `rendu.py` (rendus par `tools/preview.py` et vérification).
 - Sans `--externe`, seul le cheval de secours est utilisé (aucun fichier externe nécessaire). Le cheval externe n'est
@@ -334,7 +345,18 @@ pièce avec une texture vanilla lue à l'exécution (`item/feather`, la texture 
 hors de l'espace balayé par l'encolure et les épaules ; aperçu local : le cheval de secours au repos, au galop et
 en train de manger.
 
+1.48.0 : la parure laisse la place aux bardes et inversement. Les fleurs sont à |z| 4,0 (gauche) et 5,85 (droite),
+hors des lames du crinet, rapprochées et remontées sur l'encolure (la dernière au-dessus du poitrail) ; les grelots
+sont sous la plaque de poitrail (y 23,0). Mesuré (scripts hors dépôt, même méthode qu'au §6) : aucun plan de la
+parure n'entre dans une pièce des 10 bardes, au repos et sur les allures, `HeadShake`, `Rear`, le repas et les
+virages, sur les deux chevaux ; contre le corps, la parure fait aussi bien ou mieux qu'en 1.47.0 (fleurs ≤ 0,82 px au
+lieu de 2,49 dans les gestes du cheval externe hors caravane ; plumet planté dans le crâne, exprès).
+
 ## 8. Ce qui n'est pas testé
+
+- 1.48.0 : les bardes n'ont été vues en jeu que sur le cheval de secours (le cheval externe n'est pas dans la CI) ; sur
+  le cheval externe, seulement en rendu local et en mesure. Les pans flottants n'ont été vus en jeu qu'au trot et au
+  galop en ligne droite (une capture) ; virages et freinages ne sont mesurés que par les bornes des angles.
 
 - Aucun rendu en jeu de notre côté : seuls les rendus locaux (`tools/preview.py`) et la mesure géométrique ont été
   faits. L'équipe B a validé le contrat sur la version précédente (trois vecteurs de test à 0,001 px près sur les deux
@@ -364,3 +386,68 @@ en train de manger.
   - la caresse, la peur et le regard ne sont vérifiés que par les noms joués côté client et par JUnit
     (`HorseCareAnimTest`) ;
   - sur le cheval externe, les gestes n'ont été vus qu'en rendu local.
+
+## 9. Bardes, pans de tissu et choix de l'armure (1.48.0)
+
+### Les bardes
+
+Les 10 armures sont refaites en bardes médiévales de thème (§3) : `armures.py` (pièces) et `bardes.py` (peintres :
+plaques bombées à arête, rivets, lames, bords d'une autre matière, usure, boucles, sangles, pans brodés à franges ou
+festons). Le contrat (§1) ne change pas, sauf la taille de texture (au plus 512 × 512) et les pans (§1.10). Rien du
+cheval externe : ni texture ni géométrie ; les bardes se posent sur ses os à l'exécution.
+
+Mesures (avant = 1.47.0, après = 1.48.0 ; quads = faces dessinées, textures non vides) :
+
+| id | éléments avant | après | quads avant | après | pans | `glow*` | texture avant | après |
+|---|---|---|---|---|---|---|---|---|
+| `royale` | 111 | 106 | 608 | 504 | 16 | 0 | 256 × 256 (39 Ko) | 256 × 256 (73 Ko) |
+| `guerrier` | 106 | 109 | 578 | 522 | 16 | 0 | 256 × 256 (38 Ko) | 256 × 256 (84 Ko) |
+| `druide` | 117 | 117 | 644 | 570 | 16 | 0 | 256 × 256 (43 Ko) | 512 × 256 (91 Ko) |
+| `arcanique` | 122 | 118 | 614 | 536 | 16 | 16 | 256 × 256 (42 Ko) | 512 × 256 (75 Ko) |
+| `ingenieur` | 139 | 136 | 772 | 684 | 16 | 0 | 256 × 256 (41 Ko) | 512 × 256 (74 Ko) |
+| `industrielle` | 144 | 141 | 806 | 689 | 16 | 5 | 256 × 256 (34 Ko) | 256 × 256 (75 Ko) |
+| `ruines` | 119 | 116 | 631 | 544 | 16 | 6 | 256 × 256 (43 Ko) | 512 × 256 (87 Ko) |
+| `corsaire` | 154 | 129 | 866 | 634 | 16 | 0 | 256 × 256 (37 Ko) | 512 × 256 (83 Ko) |
+| `archimage` | 129 | 120 | 701 | 578 | 16 | 18 | 256 × 256 (42 Ko) | 512 × 256 (76 Ko) |
+| `chasseur_dragons` | 159 | 146 | 886 | 734 | 16 | 2 | 256 × 256 (48 Ko) | 512 × 256 (96 Ko) |
+| **total** | 1300 | 1238 | 7106 | 5995 | 160 | | 2,5 Mio | 4,25 Mio (RVBA) |
+
+Moins de quads à dessiner (−16 %) ; plus de mémoire de texture (7 textures sur 10 en 512 × 256), sous la limite.
+
+### Les pans de tissu
+
+Convention au §1.10. Moteur : `ArmorCloth.java` (client).
+
+- Lecture : `BbModel(json, null, null, true)` fait de chaque `pan_*` un os enfant de son groupe (pivot = `origin`) ;
+  `HorseRig.Armor.pans` garde la liste (côté, devant ou derrière, rang le long du flanc) une fois pour toutes.
+- Un `ArmorCloth.Swing` par caravane (`CaravanAnim.cloth148`), avancé à chaque image animée : ressort amorti
+  (1,1 oscillation par seconde, amortissement 0,42, pas fixe de 1/120 s) vers l'évasement 20° × v^1,6 (v = vitesse /
+  0,26, au plus 1,2), la traîne 12° × v + l'accélération (bornée), le virage (le côté extérieur s'évase plus, ±10°) et
+  le battement des foulées (3° au pas, 7° au trot, 9° au galop, onde qui court le long du flanc) ; bornes : évasement
+  0–32° (17,6° pour les pans des épaules), traîne −14° à +26°.
+- Rendu : les angles de chaque pan sont ajoutés à la pose de l'armure (pose de travail réutilisée, tableau de 2
+  doubles réutilisé : rien n'est alloué par image). Seulement dans la distance des détails, quand le cheval est animé
+  et hors mode « 1.44 » (`CaravanPerf.legacy`) ; sinon, et avec `armorCloth` à `false`, les pans pendent.
+
+### Le choix de l'armure
+
+`/caravane armure [<style> | auto | aucune]` (tout joueur, docs/CARAVANES.md « Armure du cheval (1.48.0) ») :
+sauvegardé par propriétaire dans `CaravanData` (`armors` : UUID → `royale`… ou `aucune` ; `auto` efface l'entrée),
+appliqué aux 10 caravanes, montré tout de suite sur celles qui sont dehors (`CaravanArmors`) ; synchronisé par une
+donnée suivie de l'entité, `ARMOR_148C` (texte), enregistrée **la dernière**, après `CARGO` (1.47.0 B). Noms des
+styles en français dans `fr_fr` et `en_us` (« Barde royale »…). Réglages `armorChoice` (serveur et client, `true` :
+choix permis ; `false` : chacun la sienne, choix gardés) et `armorCloth` (client).
+
+### Tests
+
+- JUnit : `HorseArmorClothTest` (les 10 bardes : 16 pans conformes à la convention ; un pan s'évase vers
+  l'extérieur et traîne dans son plan ; balancement nul au repos, croissant avec l'allure, borné ; aucune pièce
+  n'entre dans le cheval de secours, pans aux angles extrêmes compris, 21 animations × 16 instants),
+  `HorseArmorStyleTest` (mots tapés, texte sauvegardé et armure portée par chaque caravane, noms dans les deux
+  langues), `CaravanModelTest` (vecteurs du §1.9).
+- En jeu (`CaravanArmorGameTest`, scénario `caravanes`) : les 10 bardes lues avec leurs 16 pans ; `/caravane armure`
+  (liste, mot inconnu refusé, `guerrier` sauvegardé et lu par le client sur la caravane royale, `aucune`, `auto`,
+  réglage coupé) ; la caravane royale à pleine vitesse (évasement et traîne lus côté client, pans posés à chaque
+  image) ; parure 1.47 + barde royale, puis + barde du chasseur de dragons ; les 10 caravanes en rang. Captures :
+  `caravanes_148_choix_guerrier`, `caravanes_148_choix_aucune`, `caravanes_148_galop`, `caravanes_148_parure_royale`,
+  `caravanes_148_parure_armure`, `caravanes_148_<id>_face`, `_profil`, `_arriere` (10 × 3), `caravanes_148_rang`.

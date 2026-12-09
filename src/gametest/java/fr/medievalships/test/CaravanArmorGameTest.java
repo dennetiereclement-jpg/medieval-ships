@@ -121,13 +121,18 @@ final class CaravanArmorGameTest {
 		return p.toWorld((horse.x1() + horse.x2()) / 2, (horse.y1() + horse.y2()) / 2, (horse.z1() + horse.z2()) / 2);
 	}
 
-	/** An eye and its target around a horse: {ex, ey, ez, tx, ty, tz}, {@code fwd}/{@code left}/{@code up} from its middle (blocks). */
-	private static double[] around(CaravanEntity c, double fwd, double left, double up, double tFwd, double tUp) {
+	/**
+	 * An eye and its target around a horse: {ex, ey, ez, tx, ty, tz}; {@code fwd}/{@code left} from its middle, heights
+	 * above the ground (blocks). The eye stays at least 1.66 above the ground: lower, the player's feet would be in the
+	 * ground and he would crawl, his eye 0.4 above it.
+	 */
+	private static double[] around(CaravanEntity c, double fwd, double left, double eyeH, double tFwd, double tH) {
 		double[] mid = horseMiddle(c);
 		double yaw = Math.toRadians(c.horseYaw(1f));
 		double fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = fz, lz = -fx;
-		return new double[] {mid[0] + fx * fwd + lx * left, mid[1] + up, mid[2] + fz * fwd + lz * left, mid[0] + fx * tFwd, mid[1] + tUp,
-				mid[2] + fz * tFwd};
+		double ground = c.getY();
+		return new double[] {mid[0] + fx * fwd + lx * left, ground + Math.max(1.66, eyeH), mid[2] + fz * fwd + lz * left, mid[0] + fx * tFwd,
+				ground + tH, mid[2] + fz * tFwd};
 	}
 
 	private static void view(ClientGameTestContext context, TestServerContext server, double[] e, int wait) {
@@ -215,7 +220,7 @@ final class CaravanArmorGameTest {
 		check.accept("guerrier".equals(seen[0]) && "guerrier".equals(seen[1]),
 				"caravanes 1.48: the client reads the warrior's barding on the royal horse (" + seen[0] + ", " + seen[1] + ")");
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
-		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.4, 2.6, 0.7, 0.2, 0.2)), 15);
+		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.5, 2.2, 1.9, 0.3, 1.05)), 15);
 		shot.accept("caravanes_148_choix_guerrier");
 		// none: the horse bare; then each its own again
 		typed(server, "caravane armure aucune");
@@ -242,7 +247,7 @@ final class CaravanArmorGameTest {
 
 		// ---- at full speed: the cloth flares on the client, the pans posed each frame (a capture in profile)
 		long posed0 = context.computeOnClient((MinecraftClient c) -> ArmorCloth.posed);
-		double[] eye = {cx + 8.0, Y + 2.0, cz + 9.0, cx, Y + 1.1, cz + 9.0};
+		double[] eye = {cx + 5.0, Y + 1.8, cz + 9.0, cx, Y + 1.0, cz + 9.0};
 		JungleGameTest.look(server, eye[0], eye[1], eye[2], eye[3], eye[4], eye[5]);
 		context.waitTicks(4);
 		server.computeOnServer(srv -> {
@@ -293,7 +298,7 @@ final class CaravanArmorGameTest {
 		context.waitTicks(5);
 		int id2 = summonRoyal(server, cx, cz);
 		context.waitTicks(15);
-		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.6, 1.9, 0.9, 0.6, 0.5)), 15);
+		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.4, 1.8, 2.0, 0.6, 1.35)), 15);
 		shot.accept("caravanes_148_parure_royale");
 		typed(server, "caravane armure chasseur_dragons");
 		context.waitTicks(8);
@@ -304,7 +309,7 @@ final class CaravanArmorGameTest {
 		});
 		check.accept("chasseur_dragons".equals(dragon[1]) && HorseFinery.decode(finery).complete(),
 				"caravanes 1.48: the finery worn with the dragon hunters' barding (" + dragon[1] + ", " + finery + ")");
-		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.6, 1.9, 0.9, 0.6, 0.5)), 10);
+		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.4, 1.8, 2.0, 0.6, 1.35)), 10);
 		shot.accept("caravanes_148_parure_armure");
 		typed(server, "caravane armure auto");
 		server.computeOnServer(srv -> {
@@ -323,8 +328,8 @@ final class CaravanArmorGameTest {
 			List<Object[]> out = new ArrayList<>();
 			for (CaravanEntity c : CaravanManager.all()) {
 				if (me(srv).equals(c.owner())) {
-					out.add(new Object[] {c.caravanType().id(), c.getId(), around(c, 2.5, 2.0, 0.6, 0.3, 0.1), around(c, 0.1, 2.9, 0.4, 0.1, 0.0),
-							around(c, -1.6, 2.2, 1.1, -0.5, 0.1)});
+					out.add(new Object[] {c.caravanType().id(), c.getId(), around(c, 2.5, 2.2, 1.9, 0.3, 1.05), around(c, 0.1, 3.0, 1.7, 0.1, 0.95),
+							around(c, -1.3, 2.6, 2.4, -0.5, 1.1)});
 				}
 			}
 			return out;
@@ -346,7 +351,7 @@ final class CaravanArmorGameTest {
 			shot.accept("caravanes_148_" + r[0] + "_arriere");
 		}
 		// the row from the front (they face +z), a little to the side and above
-		JungleGameTest.look(server, x0 + 6.0, Y + 7.0, z0 - 24 + 21.0, x0, Y + 1.2, z0 - 24 + 3.0);
+		JungleGameTest.look(server, x0 + 4.0, Y + 5.0, z0 - 24 + 15.0, x0, Y + 1.2, z0 - 24 + 3.0);
 		context.waitTicks(10);
 		shot.accept("caravanes_148_rang");
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
