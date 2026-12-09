@@ -1894,6 +1894,66 @@ Contrat de la 1.45.0 (ce qu'en fait le moteur : « Optimisation (1.45.0) »), ap
 | `arcanique` | 936 → 948 | 297 (31,3 %) | 4 786 → 4 621 (1 521) | 957 / 226 |
 | `ingenieur` | 787 → 798 | 276 (34,6 %) | 4 075 → 3 878 (1 412) | 805 / 219 |
 
+### Modèles 1.48 : finitions du thème, roues et dessous (caravanes 1–5)
+
+Les générateurs de `tools/caravanes/` ajoutent à `royale`, `guerrier`, `druide`, `arcanique` et `ingenieur` des
+finitions dans leur thème, sans toucher à ce qui fait marcher la caravane : mêmes os (animés ou non) et pivots, même
+porte, mêmes places, mêmes boîtes de collision, même cadrage de la caméra de pilotage, groupe `interieur`, neige sur
+les boîtes du toit, lanternes éteintes le jour et teinture (toile, lambrequins, rideaux) comme en 1.47. Toujours ni
+coffre, ni marche, ni drapeau.
+
+- **Module `caravane_finitions.py`**, appelé par `caravane_base.build` après le décor du thème (`communes` puis
+  `theme`). Règle de conception, la même que le reste des générateurs : faces parallèles à 0,02 au moins, objets posés
+  enfoncés de 0,02 dans leur support, rien qui ne fasse bouger une pièce existante par le résolveur (contrôlé : aucun
+  des éléments 1.47 n'est déplacé ni retiré).
+- **Communes aux cinq** : flèche sous la caisse entre l'essieu arrière et le train avant (os `essieu_ar`, frette de
+  fer) ; frein arrière (deux sabots contre l'arrière des bandages, traverse, suspentes qui montent dans la ceinture
+  arrière) et sa manivelle à l'angle arrière +x (vis, bras, poignée) ; tonnelet d'eau cerclé couché sur deux consoles
+  de fer à l'arrière côté -x (hors du débattement de la porte), robinet de laiton ; corde lovée pendue à une cheville
+  sur le flanc -x.
+- **Roues** (`caravlib.wheel`) : rayons effilés au pied renforcé sur le premier tiers (légèrement vrillés : faces
+  voisines jamais parallèles) avec filet du métal du thème et sabot de fer ; jantes cerclées (flanc peint `rim` : bois
+  du thème, bandage de fer clouté, boue) et moyeux frettés (`hub_u` / `hub_v` : deux frettes de fer rivetées près des
+  bouts, bague du thème au milieu), aussi dans les roues du niveau de détail (`wheel_lod`).
+- **Peinture** (texture peinte par le générateur, aucune image extérieure) : bois bas salis à la hauteur où ils sont
+  posés (ceintures, lisses basses, caissons : poussière qui monte du plancher, boue sous la caisse, éclaboussures ;
+  ombre de l'avant-toit en haut des parois), toile tendue sur ses arceaux et affaissée entre eux (`sag`), panneaux du
+  thème (rinceaux dorés de la `royale`, croix de Saint-André rivetées du `guerrier`, cercle de runes du `druide`, étoiles
+  et constellations brodées sur la toile et croissant de l'`arcanique`, plaque rivetée à engrenage de l'`ingenieur`),
+  porte cloutée de fer du `guerrier`. Nouvelles matières : `beam_bas`, `planks_bas`, `rim`, `hub_u`, `hub_v`, `bark`,
+  `champignon`, `cut_flowers_r`, `cut_coil`.
+- **`royale`** : couronne d'or sur l'arc du fronton (bandeau, cinq fleurons, bonnet, globe et croix) ; jardinières
+  peintes et dorées sous l'étal, fleuries de rouge, blanc et or ; poêle, louche et marmite de cuivre pendues sous la
+  tablette de l'étal.
+- **`guerrier`** : bande de fer rivetée sur les deux flancs ; panoplies (écu clouté sur deux lances croisées) dans la
+  travée haute de chaque flanc ; ustensiles de fer sous l'étal.
+- **`druide`** : rameaux d'écorce qui montent sur les flancs de l'arc du fronton (brindille dressée, touffes de
+  feuilles) ; polypores sur les caissons de bas de caisse ; trois champignons sur la galerie (hors de l'aplomb des
+  bagages : aucune nouvelle boîte de collision) ; bottes d'herbes qui sèchent sous le fronton ; jardinières moussues.
+- **`arcanique`** : croissant de lune et étoile dorés sur une tige au sommet de l'arc du fronton ; runes lumineuses
+  (`glow_rune_moyeu_*`) sur les chapeaux de moyeu ; pas de jardinières (les caissons bas gardent leurs runes).
+- **`ingenieur`** : conduite de cuivre basse sur le flanc -x (coudes dans la paroi, colliers), vanne à volant et son
+  manomètre ; clé, marteau et lime pendus sous la tablette de l'étal.
+- **Niveau de détail** : les nouvelles pièces y suivent les règles de la 1.45 (prismes d'un seul cube, pièces de
+  moins de 2 px retirées) ; ce qui n'y tiendrait plus n'y est pas construit, pour que rien ne flotte (ustensiles
+  pendus à une queue ou une chaîne, manivelle du frein, coudes et colliers de la conduite, volant de la vanne,
+  touffes de la brindille). Y restent : tonnelet, flèche, sabots du frein, jardinières, couronne (bandeau et
+  bonnet), runes de moyeu, champignons, corps de la vanne et manomètre, corde et écus (plaqués devant la
+  paroi, sans leur cheville ni leurs lances).
+- **Contrôles** à chaque génération : audit à 0 défaut (complet, coque sans l'intérieur, niveau de détail), porte et
+  places (`planches_143.py`, 0 problème), descripteurs identiques à ceux de la 1.47 (seule la mise en forme de la
+  liste `dyeable` change, une entrée par ligne). Texture 1024×1024 inchangée : l'atlas utilise 768 lignes au lieu de
+  688. Captures en jeu avant / après (3/4 avant, profil, 3/4 arrière basse, nuit) : test `caravanes`
+  (`CaravanLooksAGameTest`), images `caravanes_148a_*`.
+
+| Caravane | Éléments 1.47 → 1.48 | Faces dessinées 1.47 → 1.48 (rapport) | LOD éléments 1.47 → 1.48 | LOD faces 1.47 → 1.48 (part du complet) |
+|---|---|---|---|---|
+| `royale` | 822 → 922 | 4 010 → 4 493 (×1,12) | 258 → 278 | 1 319 → 1 407 (31,3 %) |
+| `guerrier` | 833 → 921 | 4 085 → 4 536 (×1,11) | 260 → 272 | 1 321 → 1 378 (30,4 %) |
+| `druide` | 942 → 1 056 | 4 097 → 4 588 (×1,12) | 313 → 339 | 1 378 → 1 478 (32,2 %) |
+| `arcanique` | 948 → 1 028 | 4 621 → 5 042 (×1,09) | 297 → 311 | 1 521 → 1 596 (31,7 %) |
+| `ingenieur` | 798 → 882 | 3 878 → 4 312 (×1,11) | 276 → 288 | 1 412 → 1 478 (34,3 %) |
+
 ### Modèles 1.43 : portes et intérieurs (caravanes 6–10)
 
 Générés par `tools/caravanes_b/` (`caravane_base_b.py` pour la structure commune, `generate_caravane_<id>.py` pour le
