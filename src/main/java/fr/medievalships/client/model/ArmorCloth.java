@@ -151,10 +151,8 @@ public final class ArmorCloth {
 		double wave2 = Math.cos(2 * Math.PI * phase * beats - p.along() * 0.32 + p.side() * 0.7);
 		if (p.lateral()) {
 			double f = flare - p.side() * turn + beat * (0.35 + 0.35 * wave);
-			if (p.front()) {
-				f *= FRONT_FLARE;
-			}
-			f = clamp(f, 0, MAX_FLARE);
+			// by the shoulders: less, and never beyond what the armours were checked at (MAX_FLARE x FRONT_FLARE)
+			f = p.front() ? clamp(f * FRONT_FLARE, 0, MAX_FLARE * FRONT_FLARE) : clamp(f, 0, MAX_FLARE);
 			double t = clamp(trail + 0.6 * beat * wave2, MIN_TRAIL, MAX_TRAIL);
 			out[0] = -p.side() * f;
 			out[1] = t;
@@ -166,6 +164,9 @@ public final class ArmorCloth {
 		}
 	}
 
+	/** How many times an armour's pans were posed (render thread; the in-game test). */
+	public static long posed;
+
 	/** Turns the pans of an armour's pose (its scratch pose, reset this frame) by a swing's values; nothing when there is none. */
 	public static void pose(BbModel model, BbModel.Pose pose, List<Pan> pans, double flare, double trail, double turn, double beat, double phase,
 			double beats, double[] scratch) {
@@ -174,6 +175,7 @@ public final class ArmorCloth {
 			angles(p, flare, trail, turn, beat, phase, beats, scratch);
 			model.addRotation(pose, p.bone(), (float) scratch[0], 0f, (float) scratch[1]);
 		}
+		posed++;
 	}
 
 	static double clamp(double v, double lo, double hi) {

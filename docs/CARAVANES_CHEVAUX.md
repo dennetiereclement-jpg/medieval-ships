@@ -7,8 +7,9 @@ le cheval externe (modèle Bedrock/GeckoLib lu à l'exécution depuis l'autre mo
 (`caravane_cheval.bbmodel`).
 
 1. **Fichiers.** `assets/medievalships/models/entity/caravane_armure_<id>.bbmodel` (Blockbench, format « free », une
-   seule texture, embarquée et aussi rangée en `textures/entity/caravane_armure_<id>.png`, 256 × 256). Copies
-   d'édition dans `blockbench/`.
+   seule texture, embarquée et aussi rangée en `textures/entity/caravane_armure_<id>.png`, **au plus 512 × 512** :
+   256 × 256 jusqu'à la 1.47.0, 256 × 256 ou 512 × 256 depuis les bardes de la 1.48.0). Copies d'édition dans
+   `blockbench/`.
 2. **Repère.** Celui du fichier geo du cheval externe, tel qu'il est ÉCRIT dans le fichier (repère « brut ») :
    pixels (1/16 de bloc), le cheval regarde vers **−X** avant la rotation de l'os `Main` (lacet −90°), sa **gauche est
    en −Z**, le haut en +Y, les sabots posés vers y = 0. Les armures sont dessinées dans ce repère, **au repos**.
@@ -37,77 +38,105 @@ le cheval externe (modèle Bedrock/GeckoLib lu à l'exécution depuis l'autre mo
    dessine en pleine lumière.
 8. **Faces et transparence.** Une face dont `texture` vaut `null` n'est pas dessinée. Franges, runes, symboles
    lumineux et verres ont un canal alpha : rendu « cutout ».
-9. **Vecteurs de test** (armure royale ; coins au repos après la chaîne de repos de l'os, repère brut). Ils changent
-   avec la refonte de l'armure : `frontal` n'existe plus et `caparacon_g` a d'autres cotes ; `crinet_g1` est inchangé.
+9. **Vecteurs de test** (barde royale de la 1.48.0 ; coins au repos après la chaîne de repos de l'os, repère brut ;
+   `CaravanModelTest`). `chanfrein_front` est inchangé ; `crinet_g1` est la deuxième des cinq lames ; `bricole_g`
+   remplace `collier_oblique_g` (le collier est devenu poitrail et bricole) ; `caparacon_g` est raccourci (les pans
+   pendent dessous) ; `pan_g3` est le premier pan arrière gauche.
 
    | Élément (os) | from → to | rotation / origin | coins au repos (min → max) |
    |---|---|---|---|
    | `chanfrein_front` (`Skull`) | (−25,139 ; 41,399 ; −3,2) → (−20,939 ; 42,799 ; 3,2) | (0, 0, 28,5) / (−23,039 ; 42,099 ; 0) | (−28,835 ; 36,740 ; −3,2) → (−24,825 ; 40,646 ; 3,2) |
-   | `crinet_g1` (`MainNeck1`) | (−23,335 ; 33,078 ; −3,7) → (−20,436 ; 36,328 ; −3,35) | 0 | (−19,107 ; 32,982 ; −3,7) → (−14,971 ; 37,247 ; −3,35) |
-   | `collier_oblique_g` (`FrontLeft`) | (−12,46 ; 28,15 ; −10,5) → (−3,64 ; 31,75 ; −9,8) | (0, 0, −127,278) / (−8,05 ; 29,95 ; −10,15) | (−12,153 ; 25,351 ; −10,5) → (−3,947 ; 34,549 ; −9,8) |
-   | `caparacon_g` (`Middle`) | (−2 ; 16,4 ; −9) → (15,9 ; 31,33 ; −8,65) | 0 | identiques (os non tourné au repos) |
+   | `crinet_g1` (`MainNeck1`) | (−23,956 ; 34,078 ; −3,66) → (−22,356 ; 36,328 ; −3,31) | 0 | (−19,144 ; 34,808 ; −3,66) → (−16,633 ; 37,557 ; −3,31) |
+   | `bricole_g` (`FrontLeft`) | (−9,360 ; 30,55 ; −10,15) → (−4,640 ; 31,65 ; −9,8) | (0, 0, 53,616) / (−7,0 ; 31,1 ; −9,975) | (−8,843 ; 28,874 ; −10,15) → (−5,157 ; 33,326 ; −9,8) |
+   | `caparacon_g` (`Middle`) | (−2 ; 20,6 ; −9) → (15,9 ; 31,33 ; −8,65) | 0 | identiques (os non tourné au repos) |
+   | `pan_g3` (`Middle`, pan) | (−1,925 ; 14,0 ; −9,27) → (1,505 ; 21,2 ; −9,145) | 0 / (−0,21 ; 21,2 ; −9,208) | identiques au repos (pan pendant) |
 
    La plaque `chanfrein_front` doit couvrir le front, juste devant les oreilles ; `crinet_g1` tombe sur le côté gauche
-   de l'encolure ; `collier_oblique_g` descend du garrot à la pointe de l'épaule gauche (élément tourné sur un os non
-   tourné) ; `caparacon_g` couvre le flanc gauche de la sangle à la croupe.
+   de l'encolure ; `bricole_g` monte de l'aile du poitrail gauche vers le garrot (élément tourné sur un os non
+   tourné) ; `caparacon_g` couvre le flanc gauche de l'épaule à la croupe ; `pan_g3` pend sous lui, sous la sangle.
+10. **Pans de tissu flottants (1.48.0).** Un élément dont le nom commence par `pan_` est un pan de tissu qui flotte avec
+    l'allure. Il est rangé, comme les autres, directement dans le groupe de son os (pas de sous-groupe). Il pend **au
+    repos** (dessiné tel quel quand rien ne bouge) et tourne autour de son **`origin`**, qui est son point
+    d'attache : le milieu de son bord haut. Le moteur (`BbModel(json, …, true)`, `ArmorCloth.java`) en fait un os
+    enfant de l'os du groupe, pivot = `origin`, et lui ajoute à chaque image une rotation (rx, 0, rz) en degrés, dans
+    la convention du point 5 :
+    - pan de côté (mince en z, |z| > 2) : côté s = −1 à gauche (z < 0), +1 à droite ; **évasement** rx = −s·f, f de 0 à
+      32° (`MAX_FLARE`), toujours vers l'extérieur ; **traîne** rz de −14° (`MIN_TRAIL`, bas vers l'avant) à +26°
+      (`MAX_TRAIL`, bas vers l'arrière) dans son plan ; un pan dont l'`origin` est devant x −5 (`FRONT_X`, sur les
+      épaules) s'évase de 0,55 × (`FRONT_FLARE`), soit 17,6° au plus ;
+    - pan de devant ou de derrière (mince en x) : vers l'extérieur autour de Z seulement, jamais vers le cheval.
+
+    Une armure doit donc laisser ses pans libres de toute pièce et du corps dans ce cône (`rendu.py --verif --pans`
+    les pose à (0, −14), (0, 26), (32, −14), (32, 0), (32, 26) sur toutes les animations). Les pans d'un côté sont
+    en deux couches alternées (|z| 9,145–9,27 et 9,02–9,145 en arrière, 9,27–9,395 et 9,395–9,52 sur les épaules),
+    espacés de 0,15 px, pour ne pas se toucher en flottant. Un moteur qui ne connaît pas la convention les dessine pendants : ils
+    restent à leur place.
 
 ## 2. Os porteurs
 
 | Os (nom exact) | Pièces |
 |---|---|
-| `Skull` | plaque de front et chanfrein (couleur du thème, bordure d'or) ou coiffe, coussin, masque de pierre ou d'os ; bandeau, montants, muserolle, mors, rosettes d'or à gemme sur les joues ; crête, lunettes, yeux lumineux, cornes, plumes, cristal du front |
-| `MainNeck1` | crinet (trois plaques imbriquées de chaque côté), runes lumineuses, ornements et cristaux de crinière |
-| `BaseFront` | arc du collier au garrot (deux coussins latéraux, pont central, boucle) |
-| `FrontLeft`, `FrontRight` | une moitié du collier par épaule : bande oblique matelassée du garrot à la pointe de l'épaule, bande du poitrail, plaque de poitrail, grand médaillon octogonal à gemme, attelle d'or et sa boule, grosse bossette hexagonale (ou rouage), jupe festonnée ; pistons, chaîne, lierre, plaques d'os |
-| `Middle` | caparaçon des flancs (partie avant sur les épaules, partie arrière jusqu'à la croupe), lambrequins, dessus, médaillon de flanc ; sellette à clefs (anneaux), sangle et boucle, traits et crochets, avaloire ; runes et symboles lumineux |
-| `Base` | housse de croupe (côtés, dessus, lambrequins), croupière et médaillon ; tuyaux, manomètre, évents, runes, mousse, feuilles, cristaux, crête d'os |
+| `Skull` | chanfrein (plaque de front, plaque du nez à arête, bout du nez, bords rabattus), oeillères (sourcil et garde avant), gardes de joue festonnées ; bride de cuir (montants, muserolle, anneaux de mors) ; ornement frontal du thème (fleuron à gemme, pointe, rameau fleuri, cristal serti, lunettes, évent lumineux, plumes et pierre, crâne, cornes et crête d'os) ; yeux lumineux, runes du chanfrein |
+| `MainNeck1` | crinet : cinq lames articulées de chaque côté (imbriquées, à gauche contre l'encolure, à droite hors des crins) ; ornements et cristaux de crinière |
+| `BaseFront` | courroie de la bricole au garrot et sa boucle |
+| `FrontLeft`, `FrontRight` | une moitié du poitrail par épaule : plaque de poitrail, partie intérieure relevée, lèvre du haut, aile festonnée sur l'épaule ; bricole (courroie de l'aile au garrot) ; bossette d'épaule du thème (rosette, pointe, feuilles, cristal, rouage, pierre, chaîne, étoile, griffe) ; pistons, chaîne, lierre, plaques d'os, rouages du poitrail |
+| `Middle` | caparaçon (partie avant sur les épaules, partie arrière jusqu'à la croupe, dessus) ; **16 pans `pan_*`** (3 + 5 de chaque côté) ; flançois (plaque de flanc à motif repoussé) ; sellette à clefs, traits et crochets, avaloire ; runes et symboles lumineux |
+| `Base` | croupière de plaques : côtés festonnés, biseaux, dessus à arête, ornement de croupe du thème (fleuron, pointes, feuillage, cristaux, tuyaux et manomètre, évents et cheminée, mousse, crâne, cristal, crête d'os) |
 | `FrontLeftShin`, `FrontRightShin`, `Bone6`, `Bone13` | jambières (canons avant et arrière) |
 | `HoofFrontLeft`, `HoofFrontRight`, `HoofBackLeft`, `HooftBackRight` | cerclage lumineux des sabots (archimage) — `HooftBackRight` est bien orthographié ainsi dans le cheval externe |
 
-Autorisés par le squelette mais inutilisés : `Mane`, `Bone11` (`squelette.PORTEURS`). Le collier est réparti sur trois
-os : l'arc au garrot suit `BaseFront`, chaque moitié suit son épaule ; le milieu du poitrail reste libre parce que la
-gorge y descend quand la tête s'abaisse et que les épaules pivotent fortement au galop.
+Autorisés par le squelette mais inutilisés : `Mane`, `Bone11` (`squelette.PORTEURS`). Le poitrail est réparti sur
+trois os : la courroie au garrot suit `BaseFront`, chaque moitié suit son épaule ; le milieu du poitrail reste libre
+parce que la gorge y descend quand la tête s'abaisse et que les épaules pivotent fortement au galop. La croupière
+s'arrête à x 16,2 : l'arrière de la croupe (jusqu'à x 17,06 sur le cheval externe) est balayé par le tronçon de queue
+du cheval externe (`Bone11`, 10 px, presque en travers en fouettant, relevé en cabrant), qu'aucune plaque ne peut
+éviter.
 
 **Superposition sans traversée.** Chaque couche est posée hors de l'espace que le corps balaie, pendant les allures,
 dans le repère de l'os qui la porte, et deux couches portées par deux os différents sont écartées d'au moins leur
 mouvement relatif : caparaçon sur `Middle` à |z| 8,95–9,25 sur les épaules et 8,65–9,0 en arrière (les cuisses
-balaient jusqu'à 8,6) ; housse de croupe sur `Base` à 9,36–9,71 par-dessus, avec 2,7 px de recouvrement en hauteur
-pour que rien ne s'ouvre ; moitiés du collier sur les épaules à 9,8–10,5, par-dessus l'avant du caparaçon ; sangle et
-traits par-dessus le caparaçon, sur le même os. Le dessus du caparaçon (`Middle`, de x −3 à 3) passe sous la housse
-(`Base`, à partir de x 2).
+balaient jusqu'à 8,6), de y 20,6 au dos ; pans sous lui (y 14,0–21,2), à 9,02–9,27 en arrière et 9,27–9,52 sur les
+épaules ; flançois à 9,56–9,88 ; croupière sur `Base` à 9,36–9,71 par-dessus, à partir de x 3,4 (2,4 px derrière le
+flançois, pour le mouvement relatif `Middle`/`Base`) ; poitrail sur les épaules à 9,8–10,5, ses ailes par-dessus
+l'avant du caparaçon et au-dessus des pans de devant (bas des ailes y 23,4) ; traits par-dessus le caparaçon, sur le
+même os. Le dessus du caparaçon (`Middle`, de x −3 à 3) passe sous la croupière.
 
-## 3. Les 10 armures
+## 3. Les 10 bardes (1.48.0)
 
-Toutes partagent la même silhouette, faite d'après les chevaux de référence :
+Depuis la 1.48.0, chaque armure est une barde médiévale de thème, faite des pièces de la barde de guerre
+(générateur `armures.py`, peintres `bardes.py`) :
 
-- **Caparaçon** d'une pièce des épaules à la croupe, continu sur le dos, qui descend jusqu'au-dessus des genoux et des
-  jarrets ; large galon d'or tressé en bas, lambrequins festonnés bordés d'or (ronds, pointus, en feuille ou carrés
-  selon le thème), tissu saturé à plis, motif brodé répété, grand médaillon brodé sur le flanc, housse de croupe
-  par-dessus ;
-- **collier de trait** : bande matelassée et capitonnée autour de la base de l'encolure (arc au garrot, bandes sur les
-  épaules, plaques de poitrail), attelles d'or à boule, grosse bossette hexagonale à gemme à la pointe de l'épaule,
-  grand médaillon octogonal à gemme de chaque côté du poitrail, jupe festonnée ;
-- **tête** : plaque de front et chanfrein bordés d'or (ou coiffe, coussin, masque selon le thème), bandeau, rosettes
-  d'or à gemme sur les joues, crête ;
-- **harnais** : sellette à deux clefs (anneaux), sangle à boucle, traits du collier le long des flancs, avaloire autour
-  des fesses, croupière à médaillon.
+- **chanfrein** de plaque sur la tête : plaque de front et plaque du nez à arête, rivets, bords rabattus, oeillères,
+  gardes de joue festonnées, bride de cuir à anneaux, ornement frontal du thème ;
+- **crinet** : cinq lames articulées de chaque côté de l'encolure, chacune un peu plus en dehors que la précédente ;
+- **poitrail** : plaque devant chaque épaule (le milieu reste libre pour la gorge), aile festonnée sur l'épaule,
+  bricole de cuir jusqu'au garrot, bossette d'épaule du thème ;
+- **flançois** : plaque de flanc à motif repoussé (emblème du thème : jamais un nom de faction, jamais un écusson de
+  bannière) ;
+- **croupière** de plaques : côtés festonnés, biseaux, dessus à arête, ornement de croupe ;
+- **caparaçon** de tissu sous les plaques, galon et liseré, et sous lui **16 pans** (`pan_*`) bordés, à motif brodé,
+  bas découpé selon le thème, doublure, franges ou festons, qui flottent avec l'allure (§1, point 10) ;
+- **harnais** : sellette à clefs, traits et crochets, avaloire, sangles et boucles ; jambières et sabots pour certains
+  thèmes.
 
-| id | cubes | dont `glow*` | robe externe | robe de secours | Particularités du thème |
+Métal (acier, fer noirci, cuir bouilli, émail, laiton, bronze, or, os) et tissu sont peints à part : plaques à
+dégradé bombé, arête, rivets à reflet, bords d'une autre matière, usure ; tissu à plis, galon, motif brodé cerné.
+
+| id | cubes | dont `glow*` | robe externe | robe de secours | Barde |
 |---|---|---|---|---|---|
-| `royale` | 111 | 0 | `5_v_brown` (bai) | `bai` | bleu roi et or, fleurs de lys, lion au médaillon, coiffe à crête d'or, gemmes rubis, crinet noir bordé d'or |
-| `guerrier` | 106 | 0 | `5_v_brown` (bai) | `bai_fonce` | rouge et or, épées croisées, frontal matelassé à bossette |
-| `druide` | 117 | 0 | `1_v_white` (blanc) | `blanc` | vert et or, feuilles, arbre, frontal de lierre fleuri, lierre au collier, feuilles et fleurs sur la croupe |
-| `arcanique` | 122 | 16 | `3_v_black` (noir) | `noir` | violet et or, plaque violette à runes lumineuses, yeux violets, runes d'encolure et de caparaçon, cristaux, symbole lumineux |
-| `ingenieur` | 139 | 0 | `4_v_chestnut` (alezan) | `alezan` | violet, cuir et laiton, grosses lunettes de laiton à verres, rouages aux épaules, tuyaux de cuivre et manomètre, jambières de laiton |
-| `industrielle` | 144 | 2 | `2_v_gray` (gris) | `gris` | plaques mécaniques noires et or, rouages dorés, pistons, évents orange lumineux, jambières |
-| `ruines` | 119 | 7 | `7_v_buckskin` (isabelle) | `isabelle` | tribal turquoise, masque de pierre à rune lumineuse, plumes, perles, mousse, cristaux et runes turquoise |
-| `corsaire` | 154 | 0 | `3_v_black` (noir) | `noir` | bandes noires et rouges, crâne, chaîne d'or, collier rouge, jambières rouges et noires |
-| `archimage` | 129 | 16 | `3_v_black` (noir) | `noir` | violet enchanté et or, grimoire, étoile lumineuse, cristal du front, sabots lumineux |
-| `chasseur_dragons` | 159 | 2 | `6_v_roan` (rouan) | `rouan` | écailles rouges, masque et cornes d'os, plaques et crête d'os, jambières d'os, yeux incandescents |
+| `royale` | 106 | 0 | `5_v_brown` (bai) | `bai` | acier poli bordé d'or, rivets d'or ; pans bleu roi et ivoire à fleurs de lys, bas arrondi, franges d'or ; lion repoussé ; fleuron à gemme rubis au front et sur la croupe, rosettes aux épaules |
+| `guerrier` | 109 | 0 | `5_v_brown` (bai) | `bai_fonce` | fer noirci, gros rivets de laiton ; pans rouge sang et noir à croix, bas pointu ; épées croisées repoussées ; pointes au front, aux épaules et sur la croupe |
+| `druide` | 117 | 0 | `1_v_white` (blanc) | `blanc` | cuir bouilli bordé de bronze ; pans vert mousse et brun en feuille, franges vertes ; arbre repoussé ; rameau fleuri au front, feuilles aux épaules, feuillage et fleur sur la croupe |
+| `arcanique` | 118 | 16 | `3_v_black` (noir) | `noir` | émail violet bordé d'acier ; pans violets à étincelles, bas pointu ; étoile repoussée ; cristal serti au front, yeux, runes du chanfrein, des flançois et de la croupe, cristaux des épaules, de la crinière et de la croupe, lumineux |
+| `ingenieur` | 136 | 0 | `4_v_chestnut` (alezan) | `alezan` | laiton bordé de cuivre ; pans prune et brun à rouages ; engrenage repoussé ; grosses lunettes à verres, rouages aux épaules et au poitrail, tuyaux de cuivre et manomètre sur la croupe, jambières |
+| `industrielle` | 141 | 5 | `2_v_gray` (gris) | `gris` | plaques noires bordées d'or, gros rivets ; pans noirs carrés à bandes d'or ; roue enflammée repoussée ; évent lumineux au front, rouages dorés, pistons, roue enflammée lumineuse des flançois, évents lumineux et cheminée sur la croupe, jambières |
+| `ruines` | 116 | 6 | `7_v_buckskin` (isabelle) | `isabelle` | bronze vert-de-gris bordé de pierre ; pans ocre et turquoise à spirales, franges d'os ; visage repoussé ; plumes et pierre au front, runes turquoise lumineuses des flançois et de la croupe, mousse et cristaux lumineux sur la croupe |
+| `corsaire` | 129 | 0 | `3_v_black` (noir) | `noir` | fer noir bordé d'or ; pans noirs et rouges à losanges, franges d'or ; crâne repoussé ; crâne au front et sur la croupe, chaîne d'or au poitrail, jambières rouges |
+| `archimage` | 120 | 18 | `3_v_black` (noir) | `noir` | or bordé d'émail violet ; pans violets et or à étincelles, bas en vague ; étoile repoussée ; cristal du front, étoiles des épaules, symboles des flançois, cristal de croupe et sabots, lumineux |
+| `chasseur_dragons` | 146 | 2 | `6_v_roan` (rouan) | `rouan` | plaques d'os bordées de cuir rouge ; pans rouges et sombres à écailles, bas en crocs ; dragon repoussé ; cornes et crête d'os au front, griffes aux épaules, plaques d'os sur la bricole, crête d'os sur la croupe, yeux incandescents, jambières d'os |
 
-Les accessoires de thème sont des pièces ajoutées (`armures.py`, fonctions `extra_<id>`). Textures peintes en
-pixel-art (`chevlib.py`) : plis du tissu en trois tons, galons d'or tressés à reflets et liseré sombre, motifs brodés
-cernés, cuir piqué, plaques à rivets, gemmes facettées, `glow*` saturés.
+Les accessoires de thème sont des pièces ajoutées (`armures.py`, fonctions `frontal_*`, `bosse_*`, `epaule_*`,
+`croupe_*`, `extra_*`). Textures peintes par le générateur (pixel-art maison, aucune image téléchargée, rien du cheval externe).
 
 ## 4. Table des robes pour `caravanes/chevaux.json`
 

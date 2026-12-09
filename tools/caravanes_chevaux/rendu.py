@@ -9,6 +9,7 @@ mesurer les traversées : rien de ce fichier n'est copié ni converti dans le d�
 secours (models/entity/caravane_cheval.bbmodel, à nous) est utilisé.
 """
 import argparse
+import copy
 import json
 import os
 import sys
@@ -208,6 +209,53 @@ def check(horse, armor, anims, tol=0.05, hair=True, armor_self=True):
     return res
 
 
+# 1.48.0 : pans de tissu (éléments « pan_* ») à leurs angles extrêmes (ArmorCloth.java : évasement vers l'extérieur
+# jusqu'à MAX_FLARE, x 0,55 pour les pans de devant, traîne de MIN_TRAIL à MAX_TRAIL dans leur plan)
+MAX_FLARE, MAX_TRAIL, MIN_TRAIL, FRONT_X, FRONT_FLARE = 32.0, 26.0, -14.0, -5.0, 0.55
+PAN_POSES = [(0.0, MIN_TRAIL), (0.0, MAX_TRAIL), (MAX_FLARE, MIN_TRAIL), (MAX_FLARE, 0.0), (MAX_FLARE, MAX_TRAIL)]
+
+
+def pan_angles(c, flare, trail):
+    """(rx, 0, rz) d'un pan de côté (mince en z) : rx = -côté x évasement, rz = traîne (comme ArmorCloth.angles)."""
+    lo, hi = c._lo_hi()
+    side = 1.0 if (lo[2] + hi[2]) > 0 else -1.0
+    f = flare * (FRONT_FLARE if c.origin[0] < FRONT_X else 1.0)
+    return (-side * f, 0.0, trail)
+
+
+def posed_pans(armor, flare, trail):
+    """Les pans de l'armure tournés autour de leur origine (copies), pour la vérification."""
+    out = []
+    for c in armor[0]:
+        if c.name.startswith("pan_"):
+            d = copy.copy(c)
+            d.rotation = np.array(pan_angles(c, flare, trail), float)
+            out.append(d)
+    return out
+
+
+def pan_check(horse, armor, anims, tol=0.05):
+    """Traversées des pans aux angles extrêmes : {anim: {"corps": ..., "crins": ..., "armure": ...}} (le pire des
+    poses)."""
+    res = {}
+    for f, t in PAN_POSES:
+        pans = posed_pans(armor, f, t)
+        if not pans:
+            return {}
+        others = [c for c in armor[0] if not c.name.startswith("pan_")]
+        sub = check(horse, (pans + others,) + tuple(armor[1:]), anims, tol, armor_self=True)
+        for an, out in sub.items():
+            dst = res.setdefault(an, {"corps": {}, "crins": {}, "armure": {}})
+            for kind in ("corps", "crins"):
+                for key, v in out[kind].items():
+                    if key[0].split("/")[-1].startswith("pan_") and v[0] > dst[kind].get(key, (0,))[0]:
+                        dst[kind][key] = (v[0], "%s (évasement %g, traîne %g)" % (v[1], f, t))
+            for key, v in out["armure"].items():
+                if any(k.split("/")[-1].startswith("pan_") for k in key) and v[0] > dst["armure"].get(key, (0,))[0]:
+                    dst["armure"][key] = (v[0], "%s (évasement %g, traîne %g)" % (v[1], f, t))
+    return res
+
+
 def rest_check(horse, armor, tol=0.05):
     """Traversées au repos (sans animation) : doit être vide."""
     cubes = armor[0]
@@ -364,6 +412,7 @@ def main():
     ap.add_argument("--planches", action="store_true")
     ap.add_argument("--verif", action="store_true")
     ap.add_argument("--secours", action="store_true")
+    ap.add_argument("--pans", action="store_true", help="avec --verif : aussi les pans de tissu aux angles extrêmes")
     ap.add_argument("--vues", default="3q_g,profil_g")
     ap.add_argument("--nu", action="store_true", help="planches du cheval de secours sans armure et de ses animations")
     ap.add_argument("--references", default=None, help="dossier des images ref_<n>_*.png (comparaison 1 à 5)")
@@ -384,8 +433,11 @@ def main():
             if a.verif:
                 rc = rest_check(h, armor)
                 res = check(h, armor, ALLURES + AUTRES + REACTIONS + COMPAGNON)
+                pres = pan_check(h, armor, ALLURES + AUTRES + REACTIONS + COMPAGNON) if a.pans else {}
                 report.append("%s sur cheval %s : %d pièces, repos %s\n%s" % (aid, h.kind, len(armor[0]),
                                                                                "OK" if not rc else rc[:6], summary(res)))
+                if pres:
+                    report[-1] += "\n  pans aux angles extrêmes :\n" + summary(pres)
                 print(report[-1], flush=True)
             if a.planches:
                 ims = planche_armure(a.out, aid, h, armor, a.vues.split(","))

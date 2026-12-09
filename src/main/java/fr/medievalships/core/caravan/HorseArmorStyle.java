@@ -70,9 +70,15 @@ public final class HorseArmorStyle {
 	 * hyphens and spaces ignored: {@code chasseur-de-dragons}, {@code Barde royale}...); null when it is none of them.
 	 */
 	public static Choice parse(String s) {
-		String k = HorseCoat.key(s);
+		String full = HorseCoat.key(s), k = full;
 		if (k.startsWith("barde_")) {
 			k = k.substring("barde_".length());
+		}
+		for (String article : new String[] {"du_", "de_l'", "de_la_", "des_", "de_"}) {
+			if (k.startsWith(article)) {
+				k = k.substring(article.length());
+				break;
+			}
 		}
 		switch (k) {
 			case "", "auto", "automatique", "defaut", "default", "caravane" -> {
@@ -89,7 +95,7 @@ public final class HorseArmorStyle {
 			return Choice.of(t);
 		}
 		for (CaravanType c : CaravanType.ALL) {
-			if (k.equals(HorseCoat.key(styleFr(c))) || k.equals(HorseCoat.key(styleEn(c))) || k.equals(HorseCoat.key(shortFr(c)))
+			if (full.equals(HorseCoat.key(styleFr(c))) || full.equals(HorseCoat.key(styleEn(c))) || k.equals(HorseCoat.key(shortFr(c)))
 					|| k.equals(HorseCoat.key(c.id().replace("_", "_de_")))) {
 				return Choice.of(c);
 			}

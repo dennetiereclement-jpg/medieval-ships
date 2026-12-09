@@ -909,7 +909,7 @@ lentement. Le signe de route du HUD ne montre que le sol (route, sol lent), pas 
 |---|---|
 | `/caravane nom` | Affiche le nom de votre cheval (tout joueur). |
 | `/caravane nom <nom>` | Nomme votre cheval (`aucun` : efface le nom). |
-| `/caravane cheval` | La fiche de votre cheval : nom, lien, bonus, éperons, robe. |
+| `/caravane cheval` | La fiche de votre cheval : nom, lien, bonus, éperons, robe, armure (1.48.0). |
 
 Les messages sont en français dans toutes les langues (comme les autres dialogues des caravanes).
 | `slopes` | serveur | `true` | Pentes : ralentir en montée marquée, plafonner en descente, cheval qui tire, cocher qui freine. |
@@ -1356,6 +1356,25 @@ dessinée pour le dépôt (`textures/gui/laisse_caravane.png`).
 - Un joueur qui fait descendre une bête pour prendre sa place : vérifié par JUnit seulement (le test en jeu n'a qu'un
   joueur, et le propriétaire prend la banquette).
 
+## Armure du cheval (1.48.0)
+
+Les 10 armures sont des bardes médiévales de thème (chanfrein, crinet, poitrail, flançois, croupière, caparaçon et
+16 pans de tissu), détaillées dans `docs/CARAVANES_CHEVAUX.md` (§3 et §9). Les pans flottent avec l'allure (vitesse,
+foulée, virages, amortis), jusqu'à la distance des détails ; au-delà ils pendent.
+
+- **`/caravane armure`** (tout joueur, pour son cheval) : seul, affiche l'armure portée et la liste des styles.
+- **`/caravane armure <style>`** : `royale`, `guerrier`, `druide`, `arcanique`, `ingenieur`, `industrielle`, `ruines`,
+  `corsaire`, `archimage`, `chasseur_dragons` (autocomplétion ; le nom français, « Barde royale », marche aussi). Vos
+  10 caravanes la portent, celles qui sont dehors tout de suite.
+- **`/caravane armure auto`** : chacune la sienne (par défaut) ; **`/caravane armure aucune`** : cheval sans armure.
+- Sauvegardé par propriétaire avec ses autres données (`data/medievalships_caravanes.dat`, comme la robe), synchronisé
+  à tous les joueurs proches (une donnée suivie de l'entité) ; `/caravane cheval` dit l'armure portée.
+
+| Clé (`server.caravanes`) | Lu par | Défaut | Effet |
+|---|---|---|---|
+| `armorChoice` | serveur et client | `true` | Le choix de l'armure est permis ; `false` : `/caravane armure <style>` est refusé et chaque cheval porte celle de sa caravane (les choix restent sauvegardés). |
+| `armorCloth` | client | `true` | Les pans de tissu flottent avec l'allure ; `false` : ils pendent. |
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -1373,6 +1392,7 @@ Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans
 | `/caravane retirer <joueur> [propriétaire]` | L'en retire. |
 | `/caravane destination [<x> <z> \| maison \| effacer]` | La destination de votre caravane (tout joueur ; voir « Le cheval connaît le chemin (1.47.0) »). |
 | `/caravane carnet` | Votre carnet de route (1.47.0) : distance, temps de conduite, biomes, gués, lieux, bêtes, record de cœurs, progrès. |
+| `/caravane armure [<style> \| auto \| aucune]` | L'armure de votre cheval (1.48.0, tout joueur) : seul, affiche le choix et les styles ; `<style>` (`royale`, `guerrier`… ou « Barde royale ») la met sur vos 10 caravanes ; `auto` : celle de chaque caravane ; `aucune` : cheval nu. Sauvegardé, montré tout de suite. |
 
 `autoriser`/`retirer` sont réservés aux administrateurs, sauf si `playersMayAuthorize` est vrai (chacun gère alors sa
 propre liste ; l'argument `[propriétaire]` reste admin). Les listes sont sauvegardées avec le monde
@@ -1528,8 +1548,9 @@ vers −X avant le lacet de `Main`, gauche en −Z), avant les rotations de repo
 la chaîne complète de son os (parents, pivots, rotations de repos, puis l'animation) ; sur le cheval externe, lu avec le
 retournement de X de l'import Blockbench/GeckoLib, l'armure est retournée de même (normales comprises, dessin sans
 élimination des faces arrière) ; le cheval de secours, écrit dans le même repère que les armures, les porte telles
-quelles. Vérifié par les quatre vecteurs de test du contrat (§1.9, armure royale : `chanfrein_front`, `crinet_g1`,
-`collier_oblique_g`, `caparacon_g`) sur les deux chevaux. Un groupe au nom inconnu
+quelles. Vérifié par les vecteurs de test du contrat (§1.9, barde royale 1.48.0 : `chanfrein_front`, `crinet_g1`,
+`bricole_g`, `caparacon_g`) sur les deux chevaux. Les éléments `pan_*` (1.48.0) sont des pans de tissu qui flottent
+avec l'allure autour de leur `origin` (§1.10). Un groupe au nom inconnu
 suit la racine (une ligne de journal). Éléments `glow*` en pleine lumière.
 
 ## Chevaux : externe et de secours

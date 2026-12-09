@@ -1,0 +1,424 @@
+"""Peintres des bardes de chevaux de caravane (1.48.0, équipe C) : plaques de métal (acier poli, fer noirci, laiton,
+bronze, or, émail), de cuir bouilli, de bois, d'os ou de pierre, avec bords roulés, rivets, cannelures et motifs
+repoussés ; pans de tissu (galon, broderie, découpe et franges à canal alpha) ; lames de crinet ; boucles.
+
+Pixel-art procédural maison (aucune image téléchargée) : chaque peintre renvoie un tableau h x w x 4 (RGBA, 0..255).
+"""
+import math
+
+import numpy as np
+
+import chevlib as cl
+
+hexc, mix, _rng = cl.hexc, cl.mix, cl._rng
+WHITE = np.array([255.0, 255.0, 255.0])
+WARM = np.array([255.0, 244.0, 210.0])
+
+
+def lowfreq(w, h, rng, cells=4):
+    """Bruit basse fréquence (-1..1) : grille aléatoire interpolée."""
+    gw, gh = max(2, int(math.ceil(w / cells)) + 2), max(2, int(math.ceil(h / cells)) + 2)
+    g = rng.uniform(-1, 1, (gh, gw))
+    ys, xs = np.linspace(0, gh - 2.001, h), np.linspace(0, gw - 2.001, w)
+    y0, x0 = ys.astype(int), xs.astype(int)
+    fy, fx = (ys - y0)[:, None], (xs - x0)[None, :]
+    a = g[y0][:, x0] * (1 - fx) + g[y0][:, x0 + 1] * fx
+    b = g[y0 + 1][:, x0] * (1 - fx) + g[y0 + 1][:, x0 + 1] * fx
+    return a * (1 - fy) + b * fy
+
+
+def _rgba(w, h, col):
+    a = np.zeros((h, w, 4))
+    a[..., :3] = col
+    a[..., 3] = 255
+    return a
+
+
+# ---------------------------------------------------------------- surfaces
+
+def surface(w, h, col, key, finish="acier", wear=1.0):
+    """Surface d'une plaque selon sa finition (sans bord ni rivet)."""
+    r = _rng("surface", key, finish)
+    col = np.asarray(col, float)
+    a = _rgba(w, h, col)
+    yy, xx = np.mgrid[0:h, 0:w]
+    v = yy / max(1, h - 1)
+    u = xx / max(1, w - 1)
+    lf = lowfreq(w, h, r, max(3, min(w, h) // 3))
+    if finish in ("acier", "laiton", "or", "bronze", "email"):
+        hi = WHITE if finish in ("acier", "email") else WARM
+        # reflet de ciel en haut, bande spéculaire, ligne d'horizon sombre, reflet du sol en bas
+        g = 1.18 - 0.42 * v
+        spec = np.exp(-((v - 0.24) / 0.09) ** 2)
+        dark = np.exp(-((v - 0.58) / 0.12) ** 2)
+        a[..., :3] *= (g - 0.22 * dark + 0.04 * lf)[..., None]
+        a[..., :3] = mix(a[..., :3], hi, (0.5 if finish != "email" else 0.32) * spec[..., None])
+        # brossage horizontal
+        a[..., :3] *= (1 + r.normal(0, 0.035, (h, 1)))[:, :, None]
+        if finish == "bronze":
+            pat = (lf + r.normal(0, 0.25, (h, w))) > 0.55 * (2 - wear)
+            a[pat, :3] = mix(a[pat, :3], hexc("3fae96"), 0.55)
+    elif finish == "noir":
+        a[..., :3] *= (1.12 - 0.3 * v + 0.07 * lf)[..., None]
+        spec = np.exp(-((v - 0.22) / 0.1) ** 2)
+        a[..., :3] = mix(a[..., :3], hexc("b8c0d0"), 0.16 * spec[..., None])
+        a[..., :3] += r.normal(0, 4.0, (h, w, 1))
+        rust = (lf + r.normal(0, 0.35, (h, w))) > 1.05 - 0.25 * wear
+        a[rust, :3] = mix(a[rust, :3], hexc("6a3a1c"), 0.45)
+    elif finish == "cuir":
+        a[..., :3] *= (1.1 - 0.25 * v + 0.1 * lf)[..., None]
+        a[..., :3] += r.normal(0, 5.0, (h, w, 1))
+        pores = r.uniform(0, 1, (h, w)) < 0.08
+        a[pores, :3] *= 0.86
+    elif finish == "bois":
+        grain = np.sin(2 * math.pi * (yy / 3.2 + 0.9 * lf + 0.15 * np.sin(xx / 5.0)))
+        a[..., :3] *= (1.06 - 0.2 * v + 0.09 * grain)[..., None]
+        a[..., :3] += r.normal(0, 3.0, (h, w, 1))
+        for _ in range(max(1, w * h // 400)):
+            kx, ky = int(r.integers(2, max(3, w - 2))), int(r.integers(2, max(3, h - 2)))
+            d = np.hypot(xx - kx, (yy - ky) * 1.6)
+            a[d < 1.6, :3] *= 0.7
+    elif finish == "os":
+        a[..., :3] *= (1.1 - 0.22 * v + 0.06 * lf)[..., None]
+        a[..., :3] += r.normal(0, 4.0, (h, w, 1))
+        for _ in range(max(2, w * h // 110)):
+            x, y = int(r.integers(0, w)), int(r.integers(0, h))
+            for k in range(int(r.integers(3, 8))):
+                x += int(r.integers(0, 2))
+                y += int(r.integers(-1, 2))
+                if 0 <= x < w and 0 <= y < h:
+                    a[y, x, :3] = mix(a[y, x, :3], hexc("6a5a40"), 0.55)
+    elif finish == "pierre":
+        a[..., :3] *= (1.08 - 0.2 * v + 0.12 * lf)[..., None]
+        a[..., :3] += r.normal(0, 9.0, (h, w, 1))
+        moss = (lowfreq(w, h, r, 5) + r.normal(0, 0.3, (h, w))) > 0.75 * (2 - wear)
+        a[moss & (yy > h * 0.3), :3] = mix(a[moss & (yy > h * 0.3), :3], hexc("4f7a34"), 0.6)
+    else:
+        a[..., :3] *= (1.1 - 0.25 * v)[..., None]
+    # usure : rayures claires et chocs sombres
+    if finish in ("acier", "laiton", "or", "bronze", "noir", "email") and wear > 0:
+        for _ in range(int(w * h // 90 * wear)):
+            x, y = int(r.integers(1, max(2, w - 3))), int(r.integers(1, max(2, h - 2)))
+            for k in range(int(r.integers(2, 5))):
+                if x + k < w:
+                    a[y, x + k, :3] = mix(a[y, x + k, :3], WHITE, 0.22)
+        for _ in range(int(w * h // 160 * wear)):
+            x, y = int(r.integers(0, w)), int(r.integers(0, h))
+            a[y, x, :3] *= 0.72
+    return a
+
+
+def dome(a, cx=0.4, cy=0.35, k=0.22):
+    """Bombé : plus clair autour de (cx, cy) (fractions), plus sombre vers les bords."""
+    h, w = a.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]
+    d = np.hypot((xx / max(1, w - 1) - cx) * 1.2, (yy / max(1, h - 1) - cy))
+    a[..., :3] *= (1 + k * (0.55 - d))[..., None]
+    return a
+
+
+def rivet(a, x, y, col, big=False):
+    """Rivet 2 x 2 (3 x 3 si big) : reflet en haut à gauche, ombre portée en bas à droite."""
+    h, w = a.shape[:2]
+    col = np.asarray(col, float)
+    n = 3 if big else 2
+    for j in range(n):
+        for i in range(n):
+            px, py = x + i, y + j
+            if 0 <= px < w and 0 <= py < h:
+                c = col if i + j else mix(col, WARM, 0.6)
+                if i + j >= n:
+                    c = col * 0.62
+                a[py, px, :3] = c
+    for dx, dy in ((n, 1), (1, n), (n, n)):
+        px, py = x + dx, y + dy
+        if 0 <= px < w and 0 <= py < h:
+            a[py, px, :3] *= 0.6
+
+
+def border(a, b, col, mask=None, roll=True):
+    """Bord roulé de b texels autour de la plaque (ou du masque) : liseré clair dedans, trait sombre dehors."""
+    h, w = a.shape[:2]
+    col = np.asarray(col, float)
+    m = np.ones((h, w), bool) if mask is None else mask
+    dist = _inner_distance(m, b + 1)
+    band = m & (dist < b)
+    a[band, :3] = col * (1 + 0.04 * _rng("bord", h, w).uniform(-1, 1, (int(band.sum()), 1)))
+    if roll and b >= 2:
+        a[m & (dist == 0), :3] = col * 0.5
+        a[m & (dist == 1), :3] = mix(col, WARM, 0.45)
+        a[m & (dist == b - 1), :3] = col * 0.72
+    inner = m & (dist == b)
+    a[inner, :3] *= 0.72                     # ombre du bord sur la plaque
+    return dist
+
+
+def _inner_distance(m, cap):
+    """Distance (en texels, 4-voisins) au bord du masque, plafonnée à cap."""
+    h, w = m.shape
+    dist = np.full((h, w), cap, int)
+    cur = m.copy()
+    for d in range(cap):
+        er = cur.copy()
+        er[1:, :] &= cur[:-1, :]
+        er[:-1, :] &= cur[1:, :]
+        er[:, 1:] &= cur[:, :-1]
+        er[:, :-1] &= cur[:, 1:]
+        er[0, :] = er[-1, :] = False
+        er[:, 0] = er[:, -1] = False
+        edge = cur & ~er
+        dist[edge] = np.minimum(dist[edge], d)
+        cur = er
+    dist[~m] = -1
+    return dist
+
+
+def emboss(a, mask, x0, y0, col=None, k=0.22):
+    """Motif repoussé : relevé (reflet en haut à gauche, ombre en bas à droite), teinte col si donnée."""
+    h, w = a.shape[:2]
+    pts = {(i, j) for j, row in enumerate(mask) for i, ch in enumerate(row) if ch in "#+-"}
+    for (i, j) in pts:
+        x, y = x0 + i, y0 + j
+        if not (0 <= x < w and 0 <= y < h):
+            continue
+        c = a[y, x, :3] * (1 + k * 0.4) if col is None else mix(a[y, x, :3], col, 0.75)
+        if (i - 1, j) not in pts or (i, j - 1) not in pts:
+            c = mix(c, WARM, 0.35)
+        if (i + 1, j) not in pts and (i, j + 1) not in pts:
+            c = c * 0.75
+        a[y, x, :3] = c
+    for (i, j) in pts:
+        for dx, dy in ((1, 1), (1, 0), (0, 1)):
+            q = (i + dx, j + dy)
+            x, y = x0 + q[0], y0 + q[1]
+            if q not in pts and 0 <= x < w and 0 <= y < h:
+                a[y, x, :3] *= 0.68
+    return a
+
+
+def shape_mask(w, h, shape, top, fringe=0):
+    """Masque d'une découpe de bas de pièce : plein jusqu'à la ligne top, puis la forme (round, point, leaf, square,
+    fang, wave) jusqu'à h - fringe. Renvoie (mask, contour[x] = première ligne hors du tissu)."""
+    span = max(1, h - fringe - top)
+    contour = np.zeros(w, int)
+    for x in range(w):
+        p = (x + 0.5) / w
+        if shape == "point":
+            d = 1 - abs(p - 0.5) * 2
+        elif shape == "leaf":
+            d = math.sin(math.pi * p) ** 0.55
+        elif shape == "square":
+            d = 1.0 if 0.1 < p < 0.9 else 0.55
+        elif shape == "fang":                 # deux crocs
+            q = (p * 2) % 1.0
+            d = (1 - abs(q - 0.5) * 2) ** 0.8
+        elif shape == "wave":                 # deux lobes arrondis
+            q = (p * 2) % 1.0
+            d = math.sqrt(max(0.0, 1 - ((q - 0.5) / 0.5) ** 2))
+        elif shape == "flat":
+            d = 1.0
+        else:                                 # round
+            d = math.sqrt(max(0.0, 1 - ((p - 0.5) / 0.5) ** 2)) ** 0.7
+        contour[x] = top + int(round(span * d))
+    yy = np.mgrid[0:h, 0:w][0]
+    return yy < contour[None, :], contour
+
+
+# ---------------------------------------------------------------- plaques
+
+def plate(w, h, col, edge, key, finish="acier", b=2, rivets=None, rivet_step=5, flutes=0, motif=None,
+          motif_col=None, scallop=None, scallop_depth=0.3, wear=1.0, ridge=None, lames=0, dome_k=0.22):
+    """Plaque de barde : surface, bombé, cannelures (flutes > 0 : verticales), lames (bandes horizontales
+    imbriquées), arête (ridge = 'v' ou 'h' : au milieu), motif repoussé centré, bord roulé, rivets sur le bord, bas
+    découpé (scallop = forme) à canal alpha."""
+    a = surface(w, h, col, key, finish, wear)
+    dome(a, k=dome_k)
+    col, edge = np.asarray(col, float), np.asarray(edge, float)
+    yy, xx = np.mgrid[0:h, 0:w]
+    if lames:
+        step = h / (lames + 1)
+        for k in range(1, lames + 1):
+            y = int(round(k * step))
+            if 1 < y < h - 2:
+                a[y, :, :3] *= 0.55
+                a[y + 1, :, :3] = mix(a[y + 1, :, :3], WARM, 0.35)
+                a[max(0, y - 2):y, :, :3] *= 0.9
+    if flutes:
+        for k in range(1, flutes + 1):
+            x = int(round(k * w / (flutes + 1)))
+            a[:, x, :3] = mix(a[:, x, :3], WARM, 0.4)
+            if x + 1 < w:
+                a[:, x + 1, :3] *= 0.62
+    if ridge == "v":
+        c = w // 2
+        a[:, c - 1, :3] = mix(a[:, c - 1, :3], WARM, 0.5)
+        a[:, c, :3] *= 0.6
+    elif ridge == "h":
+        c = h // 2
+        a[c - 1, :, :3] = mix(a[c - 1, :, :3], WARM, 0.5)
+        a[c, :, :3] *= 0.6
+    if motif is not None:
+        mh, mw = len(motif), max(len(r) for r in motif)
+        emboss(a, motif, (w - mw) // 2, (h - mh) // 2 - (1 if scallop else 0), motif_col)
+    mask = None
+    if scallop:
+        mask, contour = shape_mask_row(w, h, scallop, scallop_depth)
+        a[~mask, 3] = 0
+    dist = border(a, b, edge, mask) if b else None
+    if rivets is not None and b:
+        rv = np.asarray(rivets, float)
+        off = max(0, (b - 2) // 2)
+        for x in range(b + 1, w - b - 2, rivet_step):
+            rivet(a, x, off, rv)
+            yb = h - b + off if mask is None else int(contour[min(w - 1, x)]) - b + off
+            if 0 <= yb < h and (mask is None or mask[min(h - 1, yb), x]):
+                rivet(a, x, yb, rv)
+        if h > 3 * rivet_step:
+            for y in range(b + rivet_step // 2, h - 2 * b - 1, rivet_step):
+                rivet(a, off, y, rv)
+                rivet(a, w - b + off, y, rv)
+    return a
+
+
+def shape_mask_row(w, h, shape, depth):
+    """Bas découpé en festons répétés (largeur ~6 texels) : profondeur depth (fraction de h, plafonnée)."""
+    period = max(5, int(round(w / max(1, round(w / 7)))))
+    dep = max(2, min(int(round(h * depth)), 5))
+    contour = np.zeros(w, int)
+    for x in range(w):
+        p = ((x % period) + 0.5) / period
+        if shape == "point":
+            d = 1 - abs(p - 0.5) * 2
+        elif shape == "square":
+            d = 1.0 if 0.18 < p < 0.82 else 0.0
+        else:
+            d = math.sqrt(max(0.0, 1 - ((p - 0.5) / 0.5) ** 2))
+        contour[x] = h - dep + int(round(dep * d))
+    yy = np.mgrid[0:h, 0:w][0]
+    return yy < contour[None, :], contour
+
+
+def lame(w, h, col, edge, key, finish="acier", rivets=None, wear=1.0, trim=True):
+    """Lame de crinet : bombée, bord inférieur roulé (clair puis ombre), deux rivets en haut, liseré du thème."""
+    a = surface(w, h, col, key, finish, wear)
+    yy = np.mgrid[0:h, 0:w][0]
+    a[..., :3] *= (1.2 - 0.45 * np.abs(yy - h * 0.4) / (h * 0.6))[..., None]
+    edge = np.asarray(edge, float)
+    if trim:
+        a[h - 3:h, :, :3] = edge
+        a[h - 3, :, :3] = mix(edge, WARM, 0.5)
+        a[h - 1, :, :3] = edge * 0.45
+        a[:, 0, :3] = edge * 0.8
+        a[:, -1, :3] = edge * 0.55
+    a[0, :, :3] *= 0.6
+    if rivets is not None:
+        rivet(a, 2, 2, rivets)
+        rivet(a, w - 4, 2, rivets)
+    return a
+
+
+def buckle(w, h, col, key):
+    """Boucle : cadre d'or (alpha au centre), ardillon."""
+    a = cl.gold(w, h, col, key)
+    a[2:h - 2, 2:w - 2, 3] = 0
+    a[h // 2 - 1:h // 2 + 1, 1:w - 2, :3] = np.asarray(col, float) * 0.8
+    a[h // 2 - 1:h // 2 + 1, 1:w - 2, 3] = 255
+    return a
+
+
+# ---------------------------------------------------------------- tissus
+
+def pan(w, h, col, trim, key, shape="round", motif=None, motif_col=None, fringe=None, lining=False, band=6,
+        stripes=None, edge_col=None):
+    """Pan de caparaçon (vu de face, haut = bord accroché) : drap saturé à deux plis, galon d'or en haut, liseré sur
+    les côtés, motif brodé au centre, bas découpé (shape) cerné d'un liseré, franges (fringe = couleur) à canal alpha.
+    lining : la doublure (drap uni plus sombre, même découpe)."""
+    r = _rng("pan", key, lining)
+    col, trim = cl._sat(col, 1.15), np.asarray(trim, float)
+    fr = 7 if fringe is not None else 0
+    top = int(h * 0.62)
+    mask, contour = shape_mask(w, h, shape, top, fr)
+    a = _rgba(w, h, col if not lining else col * 0.62)
+    yy, xx = np.mgrid[0:h, 0:w]
+    a[..., :3] += r.normal(0, 4, (h, w, 1))
+    a[..., :3] *= (1 + 0.035 * (((xx + yy) % 2) - 0.5))[..., None]          # trame
+    if stripes is not None:                                                   # bandes verticales (mi-parti)
+        s = np.asarray(stripes, float)
+        sel = (xx * 3 // w) == 1
+        a[sel, :3] = mix(a[sel, :3], s if not lining else s * 0.62, 0.85)
+    fold = np.sin(2 * math.pi * (xx + 0.5) / w * 2 + 0.6)
+    a[..., :3] *= (1 + 0.11 * np.round(fold * 1.4) / 1.4 * (0.3 + 0.7 * yy / h))[..., None]
+    a[..., :3] *= np.linspace(1.04, 0.8, h)[:, None, None]
+    edge_col = trim if edge_col is None else np.asarray(edge_col, float)
+    if not lining:
+        if motif is not None:
+            mh, mw = len(motif), max(len(rw) for rw in motif)
+            y0 = band + max(2, (top - band - mh) // 2)
+            cl.embroider(a, motif, (w - mw) // 2, y0, motif_col if motif_col is not None else trim, col)
+        # liseré sur les côtés
+        for x in (0, w - 1):
+            a[band:, x, :3] = edge_col * (0.85 if x else 1.0)
+        a[band:, 1, :3] = mix(a[band:, 1, :3], edge_col * 0.5, 0.5)
+        a[band:, w - 2, :3] = mix(a[band:, w - 2, :3], edge_col * 0.5, 0.5)
+    # liseré qui suit la découpe
+    dist = _inner_distance(mask, 3)
+    lo = mask & (dist >= 0) & (dist < 2) & (yy >= top - 1)
+    a[lo, :3] = edge_col if not lining else edge_col * 0.6
+    a[mask & (dist == 1) & (yy >= top - 1), :3] = mix(edge_col, WARM, 0.35) if not lining else edge_col * 0.5
+    a[mask & (dist == 2) & (yy >= top - 1), :3] *= 0.7
+    a[~mask, 3] = 0
+    # franges : un fil sur deux, longueur variable, nœud sombre en haut
+    if fringe is not None:
+        fc = np.asarray(fringe, float)
+        for x in range(w):
+            if x % 2:
+                continue
+            c0 = contour[x]
+            ln = fr - int(r.integers(0, 3))
+            for k in range(ln):
+                y = c0 + k
+                if y < h:
+                    t = k / max(1, ln - 1)
+                    a[y, x, :3] = (fc * (1.05 - 0.4 * t)) if not lining else fc * 0.55
+                    a[y, x, 3] = 255
+            if c0 < h:
+                a[c0, x, :3] = fc * 0.55
+    if band and not lining:
+        cl.gold_band(a, 0, band, 0, w, trim)
+    elif band:
+        a[0:band, :, :3] = trim * 0.4
+    return a
+
+
+def lining(w, h, col, key):
+    """Doublure unie (faces intérieures)."""
+    r = _rng("lining", key)
+    a = _rgba(w, h, np.asarray(col, float) * 0.6)
+    a[..., :3] += r.normal(0, 3, (h, w, 1))
+    return a
+
+
+def leather_strap(w, h, col, key, stitch=None, studs=None, stud_step=6):
+    """Courroie de cuir : bords plus sombres, piqûre, clous (studs) optionnels."""
+    a = cl.leather(w, h, col, key, stitch=stitch)
+    a[0, :, :3] *= 0.6
+    a[-1, :, :3] *= 0.55
+    if studs is not None and h >= 4:
+        for x in range(2, w - 2, stud_step):
+            rivet(a, x, h // 2 - 1, studs)
+    return a
+
+
+def chain(w, h, col, key):
+    """Chaîne : maillons alternés (alpha entre les maillons)."""
+    a = cl.gold(w, h, col, key)
+    a[..., 3] = 0
+    col = np.asarray(col, float)
+    for x in range(0, w, 4):
+        if (x // 4) % 2 == 0:
+            a[h // 2 - 2:h // 2 + 2, x:x + 4, 3] = 255
+            a[h // 2 - 1:h // 2 + 1, x + 1:x + 3, 3] = 0
+        else:
+            a[h // 2 - 1:h // 2 + 1, x:x + 4, 3] = 255
+            a[h // 2 - 1:h // 2 + 1, x:x + 4, :3] = col * 0.75
+    return a
