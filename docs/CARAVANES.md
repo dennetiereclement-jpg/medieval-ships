@@ -1972,7 +1972,8 @@ deux fois.
   chien tenu en laisse monté par Maj + clic droit (place intérieure, assis côté serveur et côté client, laisse rendue,
   `MOB_BOARDED`) ; vache refusée (trop grande) ; villageois monté ; descente à la porte arrière ; vache attachée par le
   clic droit (laisse gardée, `ANIMAL_TIED`), à sa place derrière à l'arrêt, reprise par un clic sur elle, rattachée ;
-  conduite : troisième appui refusé (trot), vache derrière l'arrière à sa place, HUD avec un cadenas ; renvoi, le
+  conduite : troisième appui refusé (trot), vache derrière l'arrière à sa place (au trot, 0,17 bloc par tick : à 1,15 bloc
+  de sa place au plus, jamais ramenée, CI des quatre variantes, solo et serveur dédié), HUD avec un cadenas ; renvoi, le
   propriétaire près : laisse rendue ; renvoi, le propriétaire loin : une laisse au sol ; laisses comptées à chaque étape ;
   villageois à bord déposé au renvoi et quand le propriétaire s'éloigne ; village (têtes tournées, enfants qui courent,
   aucun blessé, fleur du golem à 5 cœurs, plus personne ne court hors du village). Captures : `caravanes_147_chien_assis`,
