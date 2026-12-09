@@ -111,6 +111,7 @@ public final class CaravanCommands {
 				.then(CommandManager.argument("nom", StringArgumentType.greedyString())
 						.executes(ctx -> setHorseName(ctx, StringArgumentType.getString(ctx, "nom")))));
 		root.then(CommandManager.literal("cheval").executes(CaravanCommands::horseSheet));
+		root.then(fr.medievalships.caravan.CaravanRoute.command()); // 1.47 A: /caravane destination [<x> <z> | maison | effacer]
 		dispatcher.register(root);
 	}
 

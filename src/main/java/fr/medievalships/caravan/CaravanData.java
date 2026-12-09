@@ -36,7 +36,8 @@ import fr.medievalships.core.caravan.HorseCoat;
 /**
  * The players each owner lets into his caravan ({@code /caravane autoriser <joueur>}, 1.42.0) and, since 1.43.0, each
  * owner's travelling trunk ({@link CaravanTrunk}, shared by his ten caravans) and, since 1.44.0, the coat he chose for his
- * horse ({@link HorseCoat}) and, since 1.46.0, his horse as a companion (the bond, its name: {@link HorseBond}), kept in the overworld's
+ * horse ({@link HorseCoat}) and, since 1.46.0, his horse as a companion (the bond, its name: {@link HorseBond}) and, since 1.47.0,
+ * his caravan's destination ({@link CaravanRoute}), kept in the overworld's
  * {@code data/medievalships_caravanes.dat} (plain JSON inside, like {@code ShipData}; each item of a trunk as its SNBT,
  * with its data components). The caravans themselves are never saved (see {@link CaravanEntity}).
  *
@@ -60,6 +61,23 @@ public final class CaravanData extends PersistentState {
 		Map<String, String> coats = new LinkedHashMap<>();
 		/** 1.46.0: owner UUID -> his horse, the companion: the bond's points and hearts, its name. */
 		Map<String, Horse> horses = new LinkedHashMap<>();
+		/** 1.47.0 (team A): owner UUID -> the destination of his caravan (the horse knows the way). */
+		Map<String, Route> routes = new LinkedHashMap<>();
+	}
+
+	/**
+	 * 1.47.0 (team A): an owner's destination, saved (shared by his ten caravans): its world, its place, the distance at the
+	 * start and the road travelled since, the milestones said (half way, one kilometre left).
+	 */
+	static final class Route {
+		String dim = "";
+		double x, z;
+		double start, travelled;
+		boolean half, km;
+	}
+
+	/** 1.47.0 (team A): a destination as the code reads it (a copy). */
+	public record Destination(String dimension, double x, double z, double start, double travelled, boolean half, boolean km) {
 	}
 
 	/** 1.46.0: an owner's horse, saved (shared by his ten caravans, like the coat and the trunk). */
@@ -88,6 +106,9 @@ public final class CaravanData extends PersistentState {
 				}
 				if (c.horses == null) {
 					c.horses = new LinkedHashMap<>(); // 1.46.0
+				}
+				if (c.routes == null) {
+					c.routes = new LinkedHashMap<>(); // 1.47 A
 				}
 				d.contents = c;
 			}
@@ -350,6 +371,54 @@ public final class CaravanData extends PersistentState {
 	/** Test hook (the gametest): forgets an owner's horse (bond and name), the only way down. */
 	public void forgetHorse(UUID owner) {
 		if (contents.horses.remove(owner.toString()) != null) {
+			markDirty();
+		}
+	}
+
+	// ------------------------------------------------------------------ the destination (1.47.0, team A)
+
+	/** An owner's destination, null when he has none. */
+	@Nullable
+	public Destination destination(UUID owner) {
+		Route r = contents.routes.get(owner.toString());
+		return r == null ? null : new Destination(r.dim == null ? "" : r.dim, r.x, r.z, r.start, r.travelled, r.half, r.km);
+	}
+
+	/** Gives an owner's caravan a destination (its world's id, x, z, the distance at the start); the milestones start afresh. */
+	public void setDestination(UUID owner, String dimension, double x, double z, double start) {
+		Route r = new Route();
+		r.dim = dimension;
+		r.x = x;
+		r.z = z;
+		r.start = Double.isFinite(start) ? Math.max(0, start) : 0;
+		contents.routes.put(owner.toString(), r);
+		markDirty();
+	}
+
+	/** Clears an owner's destination; false when he had none. */
+	public boolean clearDestination(UUID owner) {
+		if (contents.routes.remove(owner.toString()) != null) {
+			markDirty();
+			return true;
+		}
+		return false;
+	}
+
+	/** Adds the road travelled towards an owner's destination (blocks); nothing without one. */
+	public void addRouteTravel(UUID owner, double blocks) {
+		Route r = contents.routes.get(owner.toString());
+		if (r != null && blocks > 0 && Double.isFinite(blocks)) {
+			r.travelled += blocks;
+			markDirty();
+		}
+	}
+
+	/** Notes the milestones said on the way to an owner's destination. */
+	public void markRouteMilestones(UUID owner, boolean half, boolean km) {
+		Route r = contents.routes.get(owner.toString());
+		if (r != null && (half && !r.half || km && !r.km)) {
+			r.half |= half;
+			r.km |= km;
 			markDirty();
 		}
 	}

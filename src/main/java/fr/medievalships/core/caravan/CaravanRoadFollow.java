@@ -78,6 +78,16 @@ public final class CaravanRoadFollow {
 	private boolean engaged;
 	private double lastAngle = Double.NaN;
 	private double speedFactor = 1;
+	/** 1.47.0 (team A): the destination's bearing (world yaw), NaN: none; at a fork, the branch nearest it wins. */
+	private double preferYaw = Double.NaN;
+
+	/**
+	 * 1.47.0 (team A): the horse knows the way: at a fork, the branch nearest this bearing (world yaw) wins instead of the
+	 * straightest one ({@link #bestAngleToward}); NaN: as in 1.44.
+	 */
+	public void prefer(double yaw) {
+		preferYaw = yaw;
+	}
 
 	/** Was the horse following the road at the last {@link #steer}? (synced: the driver's HUD sign moves) */
 	public boolean following() {
@@ -151,7 +161,8 @@ public final class CaravanRoadFollow {
 			lastAngle = Double.NaN;
 			return 0;
 		}
-		double a = bestAngle(map, hx, hz, yaw, lastAngle);
+		double a = Double.isNaN(preferYaw) ? bestAngle(map, hx, hz, yaw, lastAngle)
+				: bestAngleToward(map, hx, hz, yaw, lastAngle, fr.medievalships.core.ShipPose.wrapDegrees(preferYaw - yaw)); // 1.47 A
 		if (Double.isNaN(a)) {
 			lastAngle = Double.NaN;
 			return 0;
@@ -234,6 +245,93 @@ public final class CaravanRoadFollow {
 			}
 			double a = i * FAN_STEP;
 			// the nearest the heading; a tie (a T junction, both ways alike) goes the way it already went, else to the right
+			double cost = Math.abs(a) + (Double.isNaN(previous) ? (a < 0 ? 1e-6 : 0) : 1e-3 * Math.abs(a - previous));
+			if (cost < chosenCost - 1e-9) {
+				chosenCost = cost;
+				chosen = a;
+			}
+		}
+		return chosen;
+	}
+
+	/** 1.47.0 (team A): a fork's branch kept unless another one is nearer the destination by more than this (degrees). */
+	static final double STICK = 20;
+	/** 1.47.0 (team A): knowing where it goes, the horse looks wider (degrees on each side): a side road at a crossroads. */
+	public static final double FAN_TOWARD = 90;
+	/** 1.47.0 (team A): a branch seen ahead counts from this share of the best score (a side road seen across, before the fork). */
+	static final double BRANCH_SHARE = 0.55;
+
+	/**
+	 * 1.47.0 (team A): the direction to follow when the horse knows where it goes ({@code toward}: the destination's
+	 * direction relative to the heading). It looks wider ({@value #FAN_TOWARD} degrees on each side) and sees each branch of
+	 * a fork as a run of directions with road ahead (from {@value #BRANCH_SHARE} of the best score: a side road seen across
+	 * before the crossing); the branch whose middle is nearest the destination wins (the one taken last kept unless another
+	 * is nearer by more than {@value #STICK} degrees); in it, the good directions of 1.44 (within
+	 * {@value #TOLERANCE_PERCENT} % of the best score) nearest the heading, else its best one. Without a fork: exactly
+	 * {@link #bestAngle}.
+	 */
+	public static double bestAngleToward(RoadMap map, double x, double z, double yaw, double previous, double toward) {
+		if (Double.isNaN(toward)) {
+			return bestAngle(map, x, z, yaw, previous);
+		}
+		int n = (int) Math.round(FAN_TOWARD / FAN_STEP);
+		double[] scores = new double[2 * n + 1];
+		double best = 0;
+		for (int i = -n; i <= n; i++) {
+			double s = score(map, x, z, yaw + i * FAN_STEP);
+			scores[i + n] = s;
+			best = Math.max(best, s);
+		}
+		if (best < MIN_SCORE) {
+			return Double.NaN;
+		}
+		double good = best * (1 - TOLERANCE) - 1e-9, seen = Math.max(2 * MIN_SCORE, best * BRANCH_SHARE) - 1e-9;
+		// the runs of directions with road ahead: one per branch
+		int runs = 0, chosenFrom = 0, chosenTo = -1, keptFrom = 0, keptTo = -1;
+		double chosenGap = Double.MAX_VALUE, keptGap = Double.MAX_VALUE;
+		for (int i = -n; i <= n; i++) {
+			if (scores[i + n] < seen) {
+				continue;
+			}
+			int j = i;
+			while (j + 1 <= n && scores[j + 1 + n] >= seen) {
+				j++;
+			}
+			runs++;
+			double middle = (i + j) * FAN_STEP / 2;
+			double gap = Math.abs(fr.medievalships.core.ShipPose.wrapDegrees(middle - toward));
+			if (gap < chosenGap) {
+				chosenGap = gap;
+				chosenFrom = i;
+				chosenTo = j;
+			}
+			if (!Double.isNaN(previous) && previous >= (i - 1) * FAN_STEP - 1e-9 && previous <= (j + 1) * FAN_STEP + 1e-9) {
+				keptGap = gap;
+				keptFrom = i;
+				keptTo = j;
+			}
+			i = j;
+		}
+		if (runs <= 1) {
+			return bestAngle(map, x, z, yaw, previous);
+		}
+		if (keptTo >= keptFrom && keptGap <= chosenGap + STICK) {
+			chosenFrom = keptFrom;
+			chosenTo = keptTo;
+		}
+		boolean anyGood = false;
+		double top = 0;
+		for (int i = chosenFrom; i <= chosenTo; i++) {
+			anyGood |= scores[i + n] >= good;
+			top = Math.max(top, scores[i + n]);
+		}
+		double floor = anyGood ? good : top * (1 - TOLERANCE) - 1e-9;
+		double chosen = Double.NaN, chosenCost = Double.MAX_VALUE;
+		for (int i = chosenFrom; i <= chosenTo; i++) {
+			if (scores[i + n] < floor) {
+				continue;
+			}
+			double a = i * FAN_STEP;
 			double cost = Math.abs(a) + (Double.isNaN(previous) ? (a < 0 ? 1e-6 : 0) : 1e-3 * Math.abs(a - previous));
 			if (cost < chosenCost - 1e-9) {
 				chosenCost = cost;

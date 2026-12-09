@@ -951,6 +951,167 @@ dédié. La royale au galop (`maxSpeed` 0,26), réglages par défaut. Les vitess
   démarche, os par os.
 - Pas d'ornières sous les roues avant : avant et arrière se superposeraient en ligne droite (scintillement).
 
+## Le cheval connaît le chemin (1.47.0)
+
+On donne une destination à sa caravane. Le cocher lâche les rênes et le cheval y va seul, par la route s'il y en a une,
+à travers champs sinon. Il ralentit au pas en approchant et s'arrête devant. À pied, deux coups de sifflet : la caravane
+suit son propriétaire.
+
+### La destination
+
+- **Une par propriétaire** (pas par caravane), avec sa dimension. Elle est sauvegardée avec le monde
+  (`data/medievalships_caravanes.dat`) et envoyée au conducteur (la boussole du HUD).
+- **Commandes** (tout joueur, pour sa propre caravane) :
+
+| Commande | Effet |
+|---|---|
+| `/caravane destination <x> <z>` | La destination est ce point de la dimension où vous êtes. |
+| `/caravane destination maison` | Votre point de réapparition (lit, ancre), sinon le point d'apparition du monde. Refus poli s'il est dans une autre dimension. |
+| `/caravane destination` | Affiche la destination et sa distance. |
+| `/caravane destination effacer` | L'efface. |
+
+- **Compas en main en conduisant** : un compas lié à une magnétite donne la magnétite pour destination ; un compas de
+  récupération donne le lieu de votre dernière mort. Le serveur regarde les deux mains toutes les 10 ticks. Une seule
+  fois par compas : le même compas ne redonne pas sa cible tant qu'un autre ou une commande n'a pas changé la destination.
+  Une cible dans une autre dimension est refusée poliment (« le cheval ne connaît pas ce chemin-là »).
+- Le message dit où et à quelle distance. Le cocher le dit aussi sur la banquette.
+
+### La boussole du HUD
+
+Conducteur seulement, et seulement avec une destination dans la dimension. C'est une bande de boussole en haut de
+l'écran, tournée comme le cheval :
+
+- les points cardinaux (N en rouge), un trait tous les 15° ;
+- une pointe dorée vers la destination (une flèche au bord quand elle est derrière) ;
+- la distance en dessous : « 45 m », « 350 m » (par dizaines dès 100 m), « 1,2 km », « 12 km » ;
+- le pictogramme du cheval qui mène (celui de la route suivie, animé) pendant que le cheval mène ; teinté quand il est
+  au pas avant l'arrivée.
+
+Elle est cachée par F1, réglage `routeHud`. Rien n'est alloué à l'image : le texte n'est refait que quand la distance
+affichée change (au tick).
+
+### La conduite assistée
+
+- Avec une destination, sans toucher gauche ni droite depuis `routeIdleSeconds` (1 s), **le cheval mène**. Le cocher
+  garde les allures (avancer et reculer changent toujours le pas). Gauche ou droite reprend la main tout de suite ; le
+  cheval remène après une nouvelle seconde.
+- **Sur une route** : le suivi de route de 1.44 continue. Aux fourches, il prend la branche la plus proche de la
+  direction de la destination (éventail élargi à ±90° pour voir les branches en T), et ne change pas de branche d'un
+  tick à l'autre.
+- **Hors route** : cap sur la destination. Toutes les 10 ticks, des sondes partent des sabots et du milieu de
+  l'attelage, sur 8 blocs, de 15° en 15° autour de la direction voulue (jusqu'à 135° du cap). Elles arrêtent sur un mur,
+  un tronc, une marche de plus d'un bloc, une chute de plus de deux blocs, l'eau profonde, la lave. Le cheval prend la
+  première direction dégagée, avec une petite marge pour contourner.
+- **Près de la destination** (moins de 24 blocs, et elle à plus de 60° de la route), il quitte la route pour y aller.
+- **Les règles d'arrêt ne sont jamais contournées** : le mouvement, les collisions et les arrêts de 1.44–1.46 restent
+  ceux du jeu ; l'assistance ne fait que tourner le cheval et plafonner son allure.
+- **Chemin barré** : bloqué (ou aucune direction possible) pendant `routeBlockedSeconds` (5 s), ou sans se rapprocher
+  pendant 30 s hors route, le cheval s'arrête. Le cocher dit « Le chemin est barré, à toi de mener. » (aussi dans la
+  barre d'action). L'assistance attend que le cocher reprenne la main.
+- **Jalons** : à mi-chemin (trajets de 300 blocs ou plus) et au dernier kilomètre (1,5 km ou plus), le cocher le dit.
+
+### L'arrivée
+
+- À `routeSlowDistance` (16 blocs) le cheval passe au pas.
+- À `routeArriveDistance` (5 blocs) il s'arrête (allure « arrêt »). On entend un carillon discret (vanilla
+  `block.amethyst_block.chime`) et un hennissement doux. Le cocher dit une phrase d'arrivée une seconde après l'arrêt.
+- La destination est effacée et l'événement `CaravanRoute.ARRIVED` est lancé.
+- L'arrivée compte aussi quand le cocher mène lui-même jusque-là.
+
+### « Suis-moi »
+
+- À pied, **deux coups de sifflet (H) en 1,5 s au plus** : la caravane suit son propriétaire, au pas ou au trot (trot
+  au-delà de 14 blocs). Elle se met en route au-delà de `followFar` (8 blocs) et s'arrête à `followNear` (5 blocs), ou dès
+  qu'il s'arrête. Une fois arrêtée, le cheval le regarde.
+- Un seul coup de sifflet fait toujours ce qu'il faisait (1.44). Le second coup n'est un « suis-moi » que s'il tombe
+  pendant le délai du sifflet, à moins de 1,5 s du premier.
+- **Fin** : il monte (n'importe quelle monture), il siffle encore, il renvoie la caravane, il s'éloigne de plus de
+  `followLost` (48 blocs), ou elle est bloquée `followBlockedSeconds` (10 s). Le cocher le dit.
+- Réglage `followMe`.
+
+### Paroles (1.47.0)
+
+14 phrases nouvelles, en français dans toutes les langues (`cocher.situation.*` dans `fr_fr.json` et `en_us.json`) :
+
+| Situation | Clés | Quand |
+|---|---|---|
+| `ROUTE_SET` | `destination.1–2` | Une destination donnée. |
+| `ROUTE_HALF` | `mi_chemin.1–2` | Mi-chemin. |
+| `ROUTE_LAST_KM` | `dernier_km.1–2` | Dernier kilomètre. |
+| `ROUTE_ARRIVED` | `arrivee.1–3` | Arrivée. |
+| `ROUTE_BLOCKED` | `chemin_barre.1–2` | Chemin barré (la 1 : « Le chemin est barré, à toi de mener. »). |
+| `FOLLOW_START` | `suis_moi.1` | « Suis-moi » commence. |
+| `FOLLOW_END` | `suis_moi_fin.1–2` | Fin (attente ; bloquée). |
+
+Messages au joueur : `medievalships.caravane.destination.*`, `medievalships.caravane.suis_moi.*`.
+
+### API (`fr.medievalships.caravan.CaravanRoute`, côté serveur)
+
+```java
+// Une caravane est arrivée à la destination de son propriétaire (lui au volant) ; une fois, la destination effacée juste après.
+public static final Event<Arrived> ARRIVED;
+@FunctionalInterface
+public interface Arrived {
+    void onArrived(ServerPlayerEntity owner, CaravanEntity caravan, double travelled); // travelled : blocs faits depuis la destination donnée
+}
+
+public static @Nullable CaravanData.Destination destination(MinecraftServer server, UUID owner);
+public static void set(MinecraftServer server, @Nullable ServerPlayerEntity owner, UUID ownerId, RegistryKey<World> world,
+        double x, double z, CaravanRoute.Source source); // Source.API pour un autre mod
+public static boolean clear(MinecraftServer server, UUID owner);
+```
+
+`CaravanData.Destination` est un record `(dimension, x, z, start, travelled, half, km)`. Côté client,
+`CaravanEntity.routeX()`, `routeZ()`, `routeState()` donnent la destination synchronisée du conducteur (bits : 1
+destination, 2 le cheval mène, 4 au pas avant l'arrivée, 8 « suis-moi »).
+
+### Réglages 1.47.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `routeAssist` | serveur | `true` | Le cheval mène vers la destination (`false` : la destination et la boussole restent, sans conduite assistée). |
+| `routeHud` | client | `true` | La boussole du HUD. |
+| `followMe` | serveur | `true` | Deux coups de sifflet : « suis-moi » (`false` : le sifflet de 1.44 seul). |
+| `routeIdleSeconds` | serveur | `1` | Secondes sans gauche ni droite avant que le cheval mène (0,25–10). |
+| `routeSlowDistance` | serveur | `16` | Au pas à cette distance de la destination, en blocs (6–64). |
+| `routeArriveDistance` | serveur | `5` | Arrêt et arrivée à cette distance (2 à `routeSlowDistance` − 1, 32 au plus). |
+| `routeBlockedSeconds` | serveur | `5` | Bloqué ce temps : chemin barré (1–60). |
+| `followNear` | serveur | `5` | « Suis-moi » : s'arrête à cette distance du propriétaire (2–16). |
+| `followFar` | serveur | `8` | Se met en route au-delà (`followNear` + 1 à 32). |
+| `followLost` | serveur | `48` | Plus loin, la caravane cesse de suivre (16 au moins, `followFar` + 8 au moins, 128 au plus). |
+| `followBlockedSeconds` | serveur | `10` | Bloquée ce temps, elle cesse de suivre (2–60). |
+
+Sons : vanilla seulement (`block.amethyst_block.chime`, hennissement du cheval, sifflet de 1.44).
+
+### Coût (1.47.0)
+
+- Serveur : la destination n'est relue qu'à un changement ou toutes les 20 ticks. Les sondes hors route ne tournent que
+  toutes les 10 ticks, bornées (13 directions au plus, 8 blocs chacune). Sur route, c'est le suivi de 1.44 (une
+  préférence de direction en plus). Le compas est regardé toutes les 10 ticks, conducteur seulement. Le « suis-moi »
+  est un calcul de distance par tick.
+- Client : un calcul de cap et de distance par tick ; à l'image, des rectangles et deux textes, rien d'alloué.
+
+### Tests (1.47.0)
+
+- JUnit `CaravanRouteTest` (16 tests) : choix de branche en T, route droite inchangée, cap droit, contournement d'un mur,
+  impasse, sondes (eau, falaise, marche, pente), machine d'arrivée sur le vrai mouvement (au pas puis arrêt), demi-tour,
+  chemin barré, états, jalons, distances en français, double sifflet, distance du « suis-moi », bornes des réglages.
+- En jeu `CaravanRouteGameTest` (scénario `caravanes`) :
+  - une destination à 40 blocs sur le plat : le cheval y va seul, au pas à la fin, s'arrête, l'événement est lancé ;
+  - un T de chemin : la bonne branche ;
+  - « suis-moi » : la caravane suit, s'arrête derrière, un troisième sifflet l'arrête ;
+  - un compas de magnétite : la destination, une fois ;
+  - les commandes `maison`, (rien), `effacer`, `<x> <z>`.
+
+  Captures : `caravanes_47_boussole` (la boussole du HUD), `caravanes_47_suis_moi`.
+
+### Ce qui n'est pas fait (1.47.0)
+
+- Pas de vraie recherche de chemin (A*) : le cheval suit les routes et contourne ce qui est devant lui, mais un
+  labyrinthe ou un fleuve sans gué l'arrêtent (chemin barré).
+- Le compas de récupération n'est pas testé en jeu (même code que la magnétite).
+- Pas de destination entre dimensions.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -966,6 +1127,7 @@ Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans
 | `/caravane autoriser` | Votre liste de joueurs autorisés. |
 | `/caravane autoriser <joueur> [propriétaire]` | Ajoute un joueur à la liste du propriétaire (vous par défaut). |
 | `/caravane retirer <joueur> [propriétaire]` | L'en retire. |
+| `/caravane destination [<x> <z> \| maison \| effacer]` | La destination de votre caravane (tout joueur ; voir « Le cheval connaît le chemin (1.47.0) »). |
 
 `autoriser`/`retirer` sont réservés aux administrateurs, sauf si `playersMayAuthorize` est vrai (chacun gère alors sa
 propre liste ; l'argument `[propriétaire]` reste admin). Les listes sont sauvegardées avec le monde

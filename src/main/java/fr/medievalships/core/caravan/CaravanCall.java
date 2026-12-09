@@ -55,7 +55,11 @@ public final class CaravanCall {
 		/** He (or someone on its bench) is aboard: it does not come by itself. */
 		ABOARD,
 		/** The setting {@code caravanes.whistle} is off: a whistle and nothing else. */
-		DISABLED
+		DISABLED,
+		/** 1.47 A: two whistles: it follows its owner on foot ({@link CaravanFollow}). */
+		FOLLOWING,
+		/** 1.47 A: a whistle while it follows: it stops and waits. */
+		STOPPED
 	}
 
 	private int ticks, blockedTicks, sinceProgress, lastSteer;

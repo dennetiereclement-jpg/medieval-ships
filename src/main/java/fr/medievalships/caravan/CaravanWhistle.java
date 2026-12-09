@@ -60,8 +60,22 @@ public final class CaravanWhistle {
 		int now = world.getServer().getTicks();
 		Integer last = LAST.get(player.getUuid());
 		if (!CaravanCall.cooledDown(now, last == null ? -1 : last)) {
-			return null;
+			return CaravanRoute.secondWhistle(player, now); // 1.47 A: two whistles within 1.5 s: "suis-moi" (else ignored, as before)
 		}
+		heard(player, now);
+		CaravanCall.Outcome stop = CaravanRoute.whistleWhileFollowing(player); // 1.47 A: a whistle while it follows: it stops
+		if (stop != null) {
+			return stop;
+		}
+		CaravanCall.Outcome o = call(player);
+		tell(player, o);
+		CaravanRoute.firstWhistle(player, now); // 1.47 A: maybe the first of two
+		return o;
+	}
+
+	/** The whistle heard near by (his mouth, the same variant for everybody); the three seconds start again. */
+	static void heard(ServerPlayerEntity player, int now) {
+		ServerWorld world = player.getEntityWorld();
 		LAST.put(player.getUuid(), now);
 		whistles++;
 		CaravanWhistledPayload heard = new CaravanWhistledPayload(player.getId(), world.random.nextInt(5));
@@ -71,9 +85,6 @@ public final class CaravanWhistle {
 				ServerPlayNetworking.send(other, heard);
 			}
 		}
-		CaravanCall.Outcome o = call(player);
-		tell(player, o);
-		return o;
 	}
 
 	/** His caravan's answer to his call (no whistle, no message: the API): it sets off when it can. */
@@ -107,6 +118,9 @@ public final class CaravanWhistle {
 			case ABOARD -> Text.translatableWithFallback("medievalships.caravane.appel.a_bord", "Vous êtes déjà à bord de votre caravane.")
 					.formatted(Formatting.YELLOW);
 			case DISABLED -> null;
+			case FOLLOWING -> Text.translatableWithFallback("medievalships.caravane.suis_moi.debut", "Votre caravane vous suit.").formatted(Formatting.GREEN); // 1.47 A
+			case STOPPED -> Text.translatableWithFallback("medievalships.caravane.suis_moi.arret", "Votre caravane s'arrête et vous attend.")
+					.formatted(Formatting.GREEN); // 1.47 A
 		};
 		if (t != null) {
 			player.sendMessage(t, true);
