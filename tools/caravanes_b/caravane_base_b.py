@@ -474,6 +474,20 @@ def window(m, S, bone, name, side, z0, z1, o, wz=None, wy=None, curtains=True, s
     s0, s1 = xs(side, XW - 0.1, XW + 0.15)
     m.box(bone, name + "_appui", s0, wy0 - t - 0.07, wz0 - t - 0.05, s1, wy0 - t, wz1 + t + 0.05,
           o.get("sill_mat", "beam_h"))
+    if o.get("hood", True):
+        # 1.48 : larmier saillant au-dessus du chambranle (corniche, fronton en retrait), porte par deux consoles ;
+        # faces paralleles a plus de 2 cm de celles du chambranle, des panneaux et de la sabliere
+        hm = o.get("hood_mat", o.get("cornice_mat", "trim_s"))
+        yh = wy1 + t
+        za, zb = wz0 - t - 0.07, wz1 + t + 0.07
+        h0, h1 = xs(side, XW - 0.05, XW + 0.16)
+        m.box(bone, name + "_larmier", h0, yh - 0.04, za, h1, yh + 0.08, zb, hm)
+        p0, p1 = xs(side, XW - 0.03, XW + 0.12)
+        m.box(bone, name + "_larmier_fronton", p0, yh + 0.06, za + 0.08, p1, min(yh + 0.14, S["YE"] - 0.02),
+              zb - 0.08, {"all": o.get("hood_mat2", hm), "-y": None})
+        for k, (q0, q1) in enumerate(((wz0 - t - 0.045, wz0 - t + 0.025), (wz1 + t - 0.025, wz1 + t + 0.045))):
+            c0, c1 = xs(side, XW + 0.03, XW + 0.13)
+            m.box(bone, "%s_larmier_console_%d" % (name, k), c0, yh - 0.1, q0, c1, yh + 0.02, q1, hm)
     if o.get("reveals", True):
         # 1.43 : tableaux dans le plan de la vitre (cotes et haut) : ferment les fentes entre la vitre et les
         # panneaux, par lesquelles on voyait a travers la caisse depuis que l'arche avant est ouverte

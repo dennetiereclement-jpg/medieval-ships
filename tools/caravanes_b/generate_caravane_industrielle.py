@@ -29,7 +29,7 @@ V = cl.V
 rgb, mix, shade = cl.rgb, cl.mix, cl.shade
 
 PALETTE = dict(
-    wood="4a3424", wood_l="6e4e34", wood_d="2a1c12", wood_h="8a6440", wood_dd="1a100a", wood_g="3a3028",
+    wood="573a22", wood_l="825a38", wood_d="2e1e12", wood_h="a87c4a", wood_dd="1a100a", wood_g="3a3028",
     crate="5a4028", crate_l="7a5838", crate_d="301e10",
     pan="34343c", pan_l="5a5a66", pan_d="202026", pan_dd="101014",
     trim="d4a640", trim_l="f6d67c", trim_d="7e5a16", trim_h="fff2b8",
@@ -590,6 +590,29 @@ def vapeur_flanc(m, S, cs, X):
     X["particles"].append({"pos": [round(x, 3), 3.08, round(za, 3)], "kind": "vapeur", "rate": 1})
 
 
+def volant_flanc(m, S, cs, side=1, R=0.28, n=12, nm="volant", spokes=6):
+    """1.48 : grand volant dente de laiton sur le panneau d0..ZRA d'un flanc (piece-signature, visible de profil) :
+    jante de n segments, n dents plus epaisses qu'elle (aux joints), rayons de fer, moyeu de cuivre sur
+    son axe. Faces x : jante -0.03..+0.05, rayons -0.055/+0.075, dents +-0.075, moyeu -0.08/+0.1 (autour du centre)."""
+    XW = S["XW"]
+    zc = (min(S["DOOR"]) + S["ZRA"]) / 2
+    cx, cy = side * (XW + 0.12), 2.3
+    c = (cx, cy, zc)
+    L = 2 * R * math.tan(math.pi / n) + 0.004
+    for k in range(n):
+        cl.ring_seg(m, cs, "%s_jante_%d" % (nm, k), c, R, k * 360.0 / n + 180.0 / n, L, 0.06, 0.07, "brass_s",
+                    axis="x", off=0.02 * (k % 2))
+        cl.ring_seg(m, cs, "%s_dent_%d" % (nm, k), c, R + 0.06, k * 360.0 / n, 0.075, 0.15, 0.065, "brass_s",
+                    axis="x")
+    for k in range(spokes):
+        fr = cl.Frame(c, cl._rx(k * 360.0 / spokes))
+        m.box(cs, "%s_rayon_%d" % (nm, k), cx - 0.055, cy + 0.06, zc - 0.025, cx + 0.075, cy + R - 0.035, zc + 0.025,
+              "iron_s", frame=fr)
+    m.box(cs, nm + "_moyeu", cx - 0.08, cy - 0.09, zc - 0.09, cx + 0.1, cy + 0.09, zc + 0.09, "copper_s")
+    a0, a1 = cb.xs(side, XW, abs(cx) - 0.05)
+    m.box(cs, nm + "_axe", a0, cy - 0.03, zc - 0.03, a1, cy + 0.03, zc + 0.03, "iron_s")
+
+
 def outils_flanc(m, S, cs):
     """Rateau a outils sur le panneau arriere du flanc gauche : liteau cheville, pelle a charbon et pic pendus."""
     XW = S["XW"]
@@ -634,6 +657,8 @@ def build():
     corniers(m, S, cs)
     vapeur_flanc(m, S, cs, X)
     outils_flanc(m, S, cs)
+    volant_flanc(m, S, cs)
+    volant_flanc(m, S, cs, side=-1, R=0.25, n=10, nm="volant_d", spokes=5)
     # paratonnerres vanilla sur la couronne du foyer
     for k, side in enumerate((1, -1)):
         B["atts"].append(cb.attachment("caisse", "minecraft:lightning_rod", (side * 0.36, yc + 0.3 + 0.2 - 0.004,

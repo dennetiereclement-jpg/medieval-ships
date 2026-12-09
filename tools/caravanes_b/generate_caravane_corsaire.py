@@ -28,7 +28,7 @@ V = cl.V
 rgb, mix, shade = cl.rgb, cl.mix, cl.shade
 
 PALETTE = dict(
-    wood="2e2018", wood_l="4a3424", wood_d="1a120c", wood_h="5e4430", wood_dd="0e0906", wood_g="2a221c",
+    wood="3a2618", wood_l="5c3e26", wood_d="1e140c", wood_h="80603c", wood_dd="0e0906", wood_g="2a221c",
     crate="5a3e24", crate_l="7a5634", crate_d="34220e",
     pan="1e1a1a", pan_l="3a3230", pan_d="121010", pan_dd="080606",
     trim="d8a838", trim_l="f8d878", trim_d="80580e", trim_h="fff0b0",
@@ -456,14 +456,43 @@ def cloche(m, bone, name, ZB, y):
                  mat="rope_h", n=1)
 
 
+def sabord(m, bone, name, side, XW, zc, y0, y1, hw=0.15):
+    """1.48 : sabord ouvert d'un flanc : cadre dore, fond rouge sombre, mantelet releve (bordage dehors, rouge
+    dedans) sur sa charniere, bouche de caronade qui depasse (fut de fer, bourrelet dore). Faces paralleles a plus de
+    2 cm les unes des autres."""
+    fm = "trim_s"
+    f0, f1 = cb.xs(side, XW - 0.03, XW + 0.08)
+    m.box(bone, name + "_cadre_h", f0, y1 - 0.045, zc - hw - 0.045, f1, y1, zc + hw + 0.045, fm)
+    m.box(bone, name + "_cadre_b", f0, y0, zc - hw - 0.045, f1, y0 + 0.045, zc + hw + 0.045, fm)
+    for k, (za, zb) in enumerate(((zc - hw - 0.045, zc - hw), (zc + hw, zc + hw + 0.045))):
+        m.box(bone, "%s_cadre_%d" % (name, k), f0, y0 + 0.045, za, f1, y1 - 0.045, zb, fm)
+    r0, r1 = cb.xs(side, XW - 0.03, XW + 0.03)
+    m.box(bone, name + "_fond", r0, y0 + 0.045, zc - hw, r1, y1 - 0.045, zc + hw, "sabord")
+    yc = (y0 + y1) / 2
+    cl.cylinder_x(m, bone, name + "_canon", (side * (XW + 0.17), yc, zc), 0.095, 0.34, "iron", end="iron_s")
+    cl.cylinder_x(m, bone, name + "_canon_bourrelet", (side * (XW + 0.295), yc, zc), 0.115, 0.05, "trim_s",
+                  end="trim_s", n=1)
+    hx = side * (XW + 0.06)
+    l0, l1 = cb.xs(side, XW + 0.04, XW + 0.08)
+    m.box(bone, name + "_mantelet", l0, y1, zc - hw - 0.015, l1, y1 + 0.36, zc + hw + 0.015,
+          {"all": "bois_barre", ("+x" if side > 0 else "-x"): "bordage", ("-x" if side > 0 else "+x"): "sabord"},
+          frame=cl.Frame((hx, y1, zc), cl._rz(-side * 58.0)))
+
+
+EXTRA["sabord"] = (8, 8, cl.p_flat("cur_d", "cur", "ban_dd"))
+
+
 def marine(m, S, cs):
     """Le theme marin (1.48) : roue de gouvernail sur le panneau arriere gauche, ancre sur le panneau arriere droit,
-    cloche de poupe au-dessus de la porte arriere."""
+    cloche de poupe au-dessus de la porte arriere, un sabord ouvert et sa caronade sur chaque flanc."""
     XW, ZB, ZRA = S["XW"], S["ZB"], S["ZRA"]
     zc = (ZRA + ZB) / 2
     barre_flanc(m, cs, "barre", 1, (XW + 0.115, 2.26, zc))
     ancre(m, cs, "ancre", -1, -(XW + 0.115), 1.86, 2.64, zc)
     cloche(m, cs, "cloche", ZB, 2.93)
+    d0 = min(S["DOOR"])
+    for side in (1, -1):
+        sabord(m, cs, "sabord_%s" % cb.sn(side), side, XW, (d0 + ZRA) / 2, 1.7, 2.14, hw=0.23)
 
 
 def interieur(m, S, cs, B):

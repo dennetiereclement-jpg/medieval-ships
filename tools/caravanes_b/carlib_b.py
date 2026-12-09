@@ -2358,12 +2358,12 @@ def _heavy_grain(p, key="wood", horizontal=True):
         for i in range(W):
             k = 1.0 + amp * math.sin(i * 0.17 / s + ph) + 0.03 * math.sin(i * 0.61 / s + j)
             put(i, j, p.jit(shade(base, k), 3))
-    for _ in range(W * H // (70 * s)):
+    for _ in range(W * H // (45 * s)):
         i0, j0, L = rng.randrange(W), rng.randrange(H), rng.randint(6, 22) * s
         c = d if rng.random() < 0.75 else dd
         for t in range(L):
             put(i0 + t, j0, mix(c, b, 0.2 * rng.random()))
-    for _ in range(W * H // (140 * s)):
+    for _ in range(W * H // (90 * s)):
         i0, j0, L = rng.randrange(W), rng.randrange(H), rng.randint(4, 12) * s
         for t in range(L):
             put(i0 + t, j0, mix(lt, h, 0.4 * rng.random()))
@@ -2407,7 +2407,7 @@ def _plank_boards(p, key="wood", horizontal=True, bw=4, nails=True, chips=0.0, c
                 if dj == bh - 1:
                     c = dd
                 elif dj == 0:
-                    c = mix(tone, h, 0.32)
+                    c = mix(tone, h, 0.5)
                 elif s > 1 and dj == bh - 2:
                     c = mix(dd, d, 0.5)
                 elif dj == bh - 1 - s:
@@ -2417,10 +2417,15 @@ def _plank_boards(p, key="wood", horizontal=True, bw=4, nails=True, chips=0.0, c
                 else:
                     c = shade(tone, 1.0 + 0.06 * math.sin(i * 0.23 / s + ph + dj / s))
                 put(i, j + dj, p.jit(c, 3))
-        for _ in range(rng.randint(2, 4) * s):
+        # 1.48 : veinage plus marque (veines sombres plus nombreuses, filets clairs)
+        for _ in range(rng.randint(4, 7) * s):
             i0, L, dj = rng.randrange(W), rng.randint(5, 16) * s, rng.randint(s, max(s, bh - 3 * s))
             for t in range(L):
-                put(i0 + t, j + dj, mix(tone, d, 0.55))
+                put(i0 + t, j + dj, mix(tone, dd, 0.5))
+        for _ in range(rng.randint(1, 3) * s):
+            i0, L, dj = rng.randrange(W), rng.randint(4, 10) * s, rng.randint(s, max(s, bh - 3 * s))
+            for t in range(L):
+                put(i0 + t, j + dj, mix(tone, lt, 0.5))
         for e in rng.sample(range(W), 1 if W < 40 * s else 2):
             for dj in range(bh - 1):
                 put(e, j + dj, dd)

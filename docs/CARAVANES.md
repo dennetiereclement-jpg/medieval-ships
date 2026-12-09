@@ -2248,23 +2248,48 @@ drapeaux. Ne changent pas :
   - bas de caisse en écailles ;
   - frettes de moyeu en os.
 
-**Mesures** (avant : 0b205342a, 1.47.0) :
+**Deuxième passe** (plus visible sous les angles de jeu : trois quarts avant, profil, arrière bas) :
+
+- Commun :
+  - larmier saillant au-dessus de chaque fenêtre de flanc (`window()`, option `hood`) : corniche dorée, fronton en
+    retrait, deux consoles ;
+  - bois plus chaud et plus veiné (`_plank_boards`, `_heavy_grain`) : veines sombres plus nombreuses, filets clairs,
+    arête haute des lames éclaircie ;
+  - palettes de bois réchauffées chez l'industrielle, la corsaire et le chasseur.
+- Une pièce-signature par thème, sur le panneau d0..ZRA des flancs ou sur le toit :
+  - industrielle : grand volant denté de laiton (12 dents, 6 rayons) à gauche, un plus petit (10 dents, 5 rayons) à
+    droite ;
+  - ruines : brèche de pierre aux lèvres moussues d'où jaillit un éventail de six cristaux turquoise lumineux, adossés
+    au flanc ;
+  - corsaire : sabord agrandi (0,46 × 0,44), caronade plus grosse à bourrelet doré, mantelet relevé, rouge dedans ;
+  - archimage : lunette d'astronome à l'avant gauche du toit (colonne dorée sur semelles croisées, tube de toile
+    étoilée cerclé d'or, pare-soleil, lentille lumineuse ; sommet à 4,11) ;
+  - chasseur : écu en losange d'écailles cerclé d'os, corne d'os en umbo, deux lances de chasse croisées derrière.
+- Pas faits :
+  - consoles sous l'avant-toit : le lambrequin les cacherait ;
+  - volets : il reste moins de 6 cm de part et d'autre des fenêtres ;
+  - boue au bas des parois : le peintre ne sait pas quelle face est en bas.
+
+**Mesures** (avant : 0b205342a, 1.47.0 ; après : les deux passes) :
 
 | Caravane | Quads du complet | Éléments | Quads du LOD (part du complet) | Éléments du LOD | Atlas |
 |---|---|---|---|---|---|
-| industrielle | 5344 → 5879 (× 1,10) | 1011 → 1103 | 1910 → 2117 (36,0 %) | 353 → 386 | 1024 × 1024 |
-| ruines | 4765 → 5310 (× 1,11) | 916 → 1031 | 1712 → 1920 (36,2 %) | 320 → 360 | 1024 × 1024 |
-| corsaire | 4762 → 5401 (× 1,13) | 915 → 1023 | 1721 → 1956 (36,2 %) | 320 → 358 | 1024 × 1024 |
-| archimage | 5352 → 5910 (× 1,10) | 1042 → 1153 | 1935 → 2182 (36,9 %) | 364 → 403 | 1024 × 1024 |
-| chasseur de dragons | 5433 → 6104 (× 1,12) | 1030 → 1142 | 1904 → 2145 (35,1 %) | 360 → 399 | 1024 × 1024 |
+| industrielle | 5344 → 6287 (× 1,18) | 1011 → 1174 | 1910 → 2264 (36,0 %) | 353 → 410 | 1024 × 1024 |
+| ruines | 4765 → 5487 (× 1,15) | 916 → 1065 | 1712 → 1996 (36,4 %) | 320 → 372 | 1024 × 1024 |
+| corsaire | 4762 → 5538 (× 1,16) | 915 → 1053 | 1721 → 2014 (36,4 %) | 320 → 368 | 1024 × 1024 |
+| archimage | 5352 → 6025 (× 1,13) | 1042 → 1176 | 1935 → 2227 (37,0 %) | 364 → 411 | 1024 × 1024 |
+| chasseur de dragons | 5433 → 6253 (× 1,15) | 1030 → 1172 | 1904 → 2216 (35,4 %) | 360 → 410 | 1024 × 1024 |
+
+La première passe seule donnait × 1,10 à × 1,13.
 
 - Budget de la 1.48 tenu : complet ≤ 1,3 × 1.47 et LOD ≤ 45 % du complet. Le LOD garde les mêmes os, portes, lanternes
   et la même texture.
 - Les audits sont à zéro : aucune face coplanaire, aucun trou, aucune pièce trop fine.
 - Descripteurs :
   - identiques à la 1.47 sauf deux points ;
-  - les boîtes des objets du toit, recalculées sur la géométrie, changent chez l'archimage (la tourelle remplace le
-    casier : 3 boîtes) et chez les ruines (2 boîtes du rouleau de gauche, un peu plus étroites) ;
+  - les boîtes des objets du toit, recalculées sur la géométrie, changent chez l'archimage et chez les ruines.
+    Archimage : la tourelle remplace le casier (3 boîtes), la lunette ajoute une boîte (30 → 31). Ruines : les 2 boîtes
+    du rouleau de gauche sont un peu plus étroites ;
   - l'industrielle a une particule `vapeur` de plus.
 
 **Vues en jeu** : `CaravanLooksBGameTest`, dans le scénario `caravanes`, utilise une bande à part, au sud du terrain.
@@ -2277,8 +2302,9 @@ Pour chaque caravane, il fait cinq captures à 6–7 blocs :
 - `…_nuit` : de nuit, quelqu'un à bord. Le test vérifie que les lanternes sont allumées.
 
 Il compte les 25 captures. Les captures « avant » ont été faites avec les modèles de la 1.47 sur la branche
-`feat/caravanes-148-visuel-b` (commit e749e4154). Les captures « après » (commit 8f1c9b097) les ont remplacées sur les
-branches `test-results-<variante>-feat-caravanes-148-visuel-b`. Les quatre variantes (vanilla, lithium, decor,
+`feat/caravanes-148-visuel-b` (commit e749e4154). Les captures « après » ont été faites après la première passe
+(commit 8f1c9b097), puis après la deuxième (commit 54261a2f8). Elles remplacent les précédentes sur les branches
+`test-results-<variante>-feat-caravanes-148-visuel-b`. Les quatre variantes (vanilla, lithium, decor,
 sodium) sont vertes, en solo comme en serveur dédié.
 
 ## Tests
