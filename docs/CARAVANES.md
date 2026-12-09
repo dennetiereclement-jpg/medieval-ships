@@ -1251,6 +1251,111 @@ Un progrès accordé fait dire au cocher une phrase de la situation « progrès 
 - Le geste du sifflet en première personne et les lanternes de couleur (facultatifs) : non faits.
 - Le cheval porte une seule parure, celle de son propriétaire, quelle que soit la caravane.
 
+## Bêtes, passagers et villages (1.47.0)
+
+Rien ne change pour les joueurs : monter (clic droit), la malle (Maj + clic droit), les portes et les places restent
+ceux de la 1.46. Les nouveautés ne prennent que des gestes qui ne faisaient rien jusqu'ici (une laisse en main, des
+bêtes tenues), ou des passagers à bord.
+
+### Gestes
+
+| Geste | Effet |
+|---|---|
+| Laisse en main, des bêtes tenues en laisse, clic droit sur la caravane (à pied) | Les bêtes tenues à 9 blocs de l'arrière au plus sont attachées à l'arrière de la caisse (`maxLeashed` au plus, 4 par défaut ; plus loin, la laisse vanilla casserait : elles restent au joueur) ; la laisse reste en main ; la corde vanilla va au seuil de la porte arrière et tourne avec la caisse. |
+| Clic droit sur une bête attachée (main vide ou laisse) | Sa laisse revient dans la main du joueur, comme d'une clôture (le propriétaire ou un joueur qui a le droit de monter). |
+| Laisse en main, des bêtes tenues, Maj + clic droit sur la caravane | Celles qui peuvent monter s'assoient à l'intérieur (places 1 à 4, jamais la banquette du cocher) ; leur laisse est rendue (sauf en créatif). Une bête trop grande reste tenue, le joueur lit « attachez-la derrière ». |
+| Laisse en main, aucune bête tenue, Maj + clic droit | Le villageois le plus proche (4 blocs) monte ; sans villageois, la malle s'ouvre comme avant. |
+| Le propriétaire, main vide, Maj + clic droit sur la porte arrière, des passagers à bord | Les passagers descendent à la porte, derrière la caisse. Ailleurs sur la caisse, ou sans passager : la malle, comme avant. |
+
+### Bêtes attachées derrière
+
+- **Places** : une rangée centrée derrière la caisse (0,45 bloc après l'arrière, 0,15 bloc entre deux bêtes) ; deux
+  rangées quand elles ne tiennent pas côte à côte (des chevaux). Toutes restent sous la distance élastique de la laisse
+  vanilla : elle ne les traîne pas.
+- **Marche** : chaque bête va à sa place par sa propre navigation (un peu en avant de la place quand la caravane roule),
+  à la vitesse qu'il faut pour suivre l'allure, chemin redemandé toutes les 5 ticks au plus. Le mixin optionnel
+  `medievalships.caravanes.betes.mixins.json` remplace, pour les seules bêtes attachées à une caravane, la marche
+  vanilla vers le porteur (le milieu de la caravane) ; s'il ne s'applique pas, la laisse vanilla tire comme pour un
+  bateau (repli).
+- **Retard** : à plus de 9 blocs de sa place (la laisse vanilla casse à 12), la bête est ramenée à sa place, sur le sol
+  libre, hors de la caisse.
+- Un chien ou un chat à qui l'on a dit de s'asseoir reste assis (règle vanilla) : si la caravane part, sa laisse casse
+  et tombe en objet, comme d'une clôture.
+- **Allure plafonnée** : une bête attachée au moins, le palier ne dépasse pas `leashedMaxTier` (le trot par défaut) :
+  l'appui de trop est annulé, le cocher le dit et le conducteur le lit dans la barre d'action ; en mode « maintenir »,
+  la vitesse est plafonnée à celle de ce palier. Le HUD montre une laisse et le nombre de bêtes au-dessus des fers à
+  cheval, et un cadenas sur chaque fer interdit (`cargoHud`).
+- **Fin** (renvoi, déconnexion, caravane retirée, réglage coupé en jeu) : chaque laisse revient au propriétaire s'il est
+  là (connecté, même monde, à 10 blocs de la bête, pas spectateur, pas en train de partir), sinon elle tombe en objet
+  laisse aux pieds de la bête. Une bête dont le chunk s'est déchargé retrouve sa caravane à son retour (adoptée), ou
+  lâche sa laisse d'elle-même (règle vanilla).
+
+**Ni perdue ni doublée** : attacher et détacher font passer la laisse d'un porteur à l'autre (aucun objet créé ni
+consommé) ; une bête qui monte rend une laisse au joueur (sauf en créatif, comme vanilla), et si elle ne peut pas monter
+elle reste au joueur ; à la fin, une laisse rendue **ou** tombée par bête, jamais les deux. Le test en jeu compte les
+laisses (inventaire, bêtes en laisse, objets au sol) à chaque étape.
+
+### Passagers qui ne sont pas des joueurs
+
+- **Qui** : les villageois et marchands ambulants, et les animaux de 0,8 bloc de large et 1 bloc de haut au plus
+  (chiens, chats, renards, perroquets, poules, lapins...) ; jamais un monstre, jamais une bête aquatique.
+- **Où** : les places intérieures 1 à 4 seulement. Les joueurs d'abord : un joueur qui monte dans une caravane dont les
+  places sont prises par des bêtes en fait descendre une (elle descend à côté) ; la banquette n'est jamais prise. Pour
+  les joueurs, `canAddPassenger`, le choix des places, la malle et les portes ne changent pas.
+- Chiens, chats et perroquets sont assis à bord ; en descendant, ils se relèvent, sauf s'ils étaient assis avant.
+- Une créature qui vient de descendre ne remonte qu'au bout de 3 secondes (règle vanilla de toutes les montures).
+- **Le propriétaire loin** (plus de `passengersStayRange` blocs, 48 par défaut), déconnecté ou dans un autre monde : la
+  caravane dépose ses passagers (vérifié chaque seconde). Au renvoi, ils descendent à côté, comme les joueurs.
+
+### Villages
+
+- Seulement quand la caravane roule, dans un village (un point d'intérêt de village occupé près d'elle), un balayage
+  par seconde, borné à 16 blocs et 16 villageois.
+- Les villageois tournent la tête vers elle.
+- Deux enfants au plus courent à côté quelques secondes (6 à 8), à 2,5 blocs du flanc, jamais à moins de 1,4 bloc de
+  la caisse ; ils s'arrêtent à la fin de leur course, hors du village ou quand la caravane s'arrête.
+- Lien de 5 cœurs : un golem de fer proche tend sa fleur au cheval quelques secondes (une fois toutes les 3 minutes par
+  caravane au plus).
+- Le cocher en parle : 13 phrases en 5 situations (`TIED` « betes », `CAPPED` « plafond », `BOARDED` « passager »,
+  `CHILDREN` « enfants », `GOLEM` « golem »), en français dans toutes les langues.
+
+### API et événements (`fr.medievalships.caravan.CaravanCargo`, côté serveur)
+
+| Événement | Quand |
+|---|---|
+| `ANIMAL_TIED` : `void onAnimalTied(CaravanEntity caravan, @Nullable UUID owner, ServerPlayerEntity player, MobEntity animal)` | Une bête vient d'être attachée derrière (une fois par bête). |
+| `MOB_BOARDED` : `void onMobBoarded(CaravanEntity caravan, @Nullable UUID owner, ServerPlayerEntity player, MobEntity mob, int seat)` | Une créature vient de monter (`seat` : sa place, 1 à 4). |
+
+| Méthode | Effet |
+|---|---|
+| `caravane.cargo().tiedNow()` | Les bêtes attachées en ce moment. |
+| `caravane.cargo().riders()` | Le nombre de créatures à bord (pas les joueurs). |
+| `CaravanCargo.eligible(entité)` | Cette créature peut-elle s'asseoir à l'intérieur ? |
+| `caravane.cargoPacked()` | Bêtes attachées, palier permis et créatures à bord, synchronisés (`CaravanCargoRules.tied/tier/riders`). |
+
+### Réglages 1.47.0 (`server.caravanes`)
+
+| Clé | Lu par | Défaut | Effet (bornes) |
+|---|---|---|---|
+| `leashBeasts` | serveur | `true` | Bêtes attachées derrière (`false` en jeu : les laisses reviennent ou tombent). |
+| `maxLeashed` | serveur | `4` | Bêtes attachées à la fois (0–8 ; 0 = aucune). |
+| `leashedMaxTier` | serveur | `2` | Palier le plus haut avec des bêtes attachées (1 le pas, 2 le trot, 3 le galop = pas de plafond). |
+| `mobPassengers` | serveur | `true` | Villageois et petites bêtes à bord. |
+| `passengersStayRange` | serveur | `48` | Au-delà, en blocs, la caravane dépose ses passagers (16–128). |
+| `villageLife` | serveur | `true` | Têtes tournées, enfants qui courent, fleur du golem. |
+| `cargoHud` | client | `true` | La laisse, le nombre de bêtes et les cadenas dans le HUD du conducteur. |
+
+Les messages sont en français dans toutes les langues. Sons vanilla (nœud de laisse posé et défait). Icône du HUD
+dessinée pour le dépôt (`textures/gui/laisse_caravane.png`).
+
+### Ce qui n'est pas fait (1.47.0)
+
+- Les flèches plantées dans le cheval (facultatif) : pas faites.
+- La caravane n'est jamais sauvegardée : si le serveur plante avec des créatures à bord, elles sont perdues avec elle.
+  Un arrêt normal déconnecte les joueurs d'abord (renvoi : elles descendent), et le propriétaire loin les fait descendre.
+- Un joueur qui fait descendre une bête pour prendre sa place : vérifié par JUnit seulement (le test en jeu n'a qu'un
+  joueur, et le propriétaire prend la banquette).
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -2186,6 +2291,24 @@ deux fois.
 - Non testé automatiquement (1.47.0) : l'écoute réelle des grelots (seule leur lecture est vérifiée), la parure sur le
   cheval externe (mod sous licence fermée, absent de la CI ; même mécanisme que les armures), le rendu jugé à l'œil sur
   capture.
+- JUnit 1.47.0 : `CaravanCargoRulesTest` (places derrière la caisse pour une à quatre vaches et pour des chevaux sur
+  deux rangées, sur les dix descripteurs, sous la distance élastique ; vitesse qui suit l'allure ; plafond de palier :
+  appui annulé, galop ramené au trot, recul intact ; places : joueurs d'abord, jamais la banquette pour une bête ; qui
+  peut monter ; retour des laisses au propriétaire ; clic sur la porte arrière sur les dix descripteurs et places de
+  descente ; enfants choisis et leur place hors de la caisse ; au moins dix phrases).
+- En jeu 1.47.0 (`CaravanCargoGameTest`, dans le scénario `caravanes`, en survie, vrais clics, sur une bande à part) :
+  chien tenu en laisse monté par Maj + clic droit (place intérieure, assis côté serveur et côté client, laisse rendue,
+  `MOB_BOARDED`) ; vache refusée (trop grande) ; villageois monté ; descente à la porte arrière ; vache attachée par le
+  clic droit (laisse gardée, `ANIMAL_TIED`), à sa place derrière à l'arrêt, reprise par un clic sur elle, rattachée ;
+  conduite : troisième appui refusé (trot), vache derrière l'arrière à sa place (au trot, 0,17 bloc par tick : à 1,15 bloc
+  de sa place au plus, jamais ramenée, CI des quatre variantes, solo et serveur dédié), HUD avec un cadenas ; renvoi, le
+  propriétaire près : laisse rendue ; renvoi, le propriétaire loin : une laisse au sol ; laisses comptées à chaque étape ;
+  villageois à bord déposé au renvoi et quand le propriétaire s'éloigne ; village (têtes tournées, enfants qui courent,
+  aucun blessé, fleur du golem à 5 cœurs, plus personne ne court hors du village). Captures : `caravanes_147_chien_assis`,
+  `caravanes_147_vache_attachee`, `caravanes_147_village`.
+- Non testé automatiquement (1.47.0) : un vrai village (le test force « dans un village », `CaravanCargo.testVillage`) ;
+  un autre joueur qui prend la place d'une bête ; plusieurs bêtes ou des chevaux attachés en jeu (JUnit seulement) ; la
+  bête qui retrouve sa caravane après un déchargement de chunk.
 - Non testé automatiquement (1.46.0) : la disparition d'une flèche plantée après la minute vanilla (le test ne tient pas
   une minute) ; tridents, carreaux et œufs (même chemin que flèches et boules de neige) ; l'écoute réelle du grincement
   (seule sa lecture est vérifiée) ; l'allure du cheval qui tire et du cocher qui freine, jugée sur capture.

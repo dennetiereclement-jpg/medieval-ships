@@ -160,6 +160,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** 1.47.0 (team C): its canvas's dye ({@link fr.medievalships.core.caravan.CaravanDyes}, -1: its own colours) and its horse's finery. */
 	private static final TrackedData<Integer> DYE_147C = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	private static final TrackedData<String> FINERY_147C = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
+	/** 1.47.0 (team B): the beasts tied behind, the step they allow, the creatures aboard ({@link fr.medievalships.core.caravan.CaravanCargoRules#pack}). */
+	private static final TrackedData<Integer> CARGO = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -315,6 +317,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(ROUTE_STATE, 0);
 		builder.add(DYE_147C, fr.medievalships.core.caravan.CaravanDyes.NONE); // 1.47.0 (team C)
 		builder.add(FINERY_147C, "");
+		builder.add(CARGO, 0); // 1.47.0 B
 	}
 
 	@Override
@@ -486,6 +489,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			if (dismissReason == null) {
 				dismissReason = reason == RemovalReason.KILLED ? "kill" : reason.shouldDestroy() ? "supprimee" : "dechargee";
 			}
+			cargo.release(dismissReason); // 1.47.0 B: the leashes back to the owner, or fallen as items
 			if (reason.shouldDestroy() && getEntityWorld() instanceof ServerWorld sw) {
 				ground.dropArrows(sw); // 1.46.0: the arrows planted in it fall where they were
 			}
@@ -497,6 +501,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	@Override
 	public void onRemove(RemovalReason reason) {
 		if (!getEntityWorld().isClient()) {
+			cargo.release(dismissReason); // 1.47.0 B: removed with its chunk (remove() not called): never a lost leash
 			CaravanManager.forget(this);
 		}
 		CaravanCollisions.untrack(this); // 1.44.0: no longer solid
@@ -646,6 +651,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 				int throttle = (in.forward() ? 1 : 0) - (in.backward() ? 1 : 0);
 				input = new CaravanMotion.Input(throttle, steer, true);
 			}
+			input = cargo.capDriving(world, driver, gears, mode, input, cs, groundFactor, steer, m.speed); // 1.47.0 B: beasts tied behind
 			// 1.44.0: the horse following the road, the spurs
 			input = followAndSpur(world, terrain, m, cs, input, steer, sprintPress);
 		} else {
@@ -704,6 +710,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		setBoundingBox(calculateBoundingBox());
 		trunkTick(world);
 		doorTick(world, m, cs);
+		cargo.tick(world, m, cs, driven); // 1.47.0 B: beasts tied behind, creatures aboard, village life
 	}
 
 	/** The ground's multiplier of the speeds: the surfaces under the four wheels and under the horse ({@link CaravanRoads}). */
@@ -1185,7 +1192,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	/** Server: the seat a player would take now (-1: full). */
 	int seatForBoarding(PlayerEntity player) {
-		return CaravanSeating.seatFor(isOwner(player), occupied());
+		return CaravanSeating.seatFor(isOwner(player), occupied(), cargo.beastSeats()); // 1.47.0 B: the players first
 	}
 
 	/** The driver on the bench, or null. */
@@ -1236,7 +1243,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	protected boolean canAddPassenger(Entity passenger) {
-		return getPassengerList().size() < CaravanSpec.SEATS && dismissReason == null;
+		return getPassengerList().size() < CaravanSpec.SEATS && dismissReason == null && cargo.mayCarry(passenger); // 1.47.0 B: creatures inside
 	}
 
 	@Override
@@ -1275,6 +1282,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			if (passenger instanceof LivingEntity living) {
 				living.setBodyYaw(yaw);
 			}
+			cargo.tookSeat(passenger); // 1.47.0 B: a dog, a cat sits
 		}
 	}
 
@@ -1298,6 +1306,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (changed) {
 			syncSeats();
 		}
+		cargo.leftSeat(passenger); // 1.47.0 B: sitting again only if told to sit
 	}
 
 	private CaravanSpec.Seat seatFor(Entity passenger) {
@@ -1317,7 +1326,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	@Override
 	protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
 		CaravanSpec.Seat seat = seatFor(passenger);
-		double[] d = pose().dirToWorld(seat.x(), seat.y(), seat.z());
+		double[] d = pose().dirToWorld(seat.x(), seat.y() + CaravanCargo.seatLift(passenger, this), seat.z()); // 1.47.0 B: creatures sit lower or higher
 		return new Vec3d(d[0], d[1], d[2]);
 	}
 
@@ -1370,6 +1379,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	/** Server: a player takes his seat (see {@link #interact}): true when seated. */
 	boolean board(ServerPlayerEntity player, int seat) {
+		cargo.makeRoom(seat); // 1.47.0 B: a creature on that seat steps down for him
 		pendingSeat = seat;
 		try {
 			return player.startRiding(this);
@@ -1383,6 +1393,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		ActionResult finery147 = CaravanFinery.interact(this, player, hand); // 1.47.0 (team C): dye, finery (null: not handled)
 		if (finery147 != null) {
 			return finery147;
+		}
+		ActionResult cargoClick = CaravanCargo.interact(this, player, hand); // 1.47.0 B: beasts tied, creatures boarding / stepping down
+		if (cargoClick != null) {
+			return cargoClick;
 		}
 		if (player.getVehicle() == this) {
 			return ActionResult.PASS;
@@ -2387,5 +2401,42 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	void showFinery147(int dye, fr.medievalships.core.caravan.HorseFinery finery) {
 		dataTracker.set(DYE_147C, fr.medievalships.core.caravan.CaravanDyes.valid(dye) ? dye : fr.medievalships.core.caravan.CaravanDyes.NONE);
 		dataTracker.set(FINERY_147C, finery == null ? "" : finery.encode());
+	}
+
+	// ------------------------------------------------------------------ beasts, passengers and villages (1.47.0, team B)
+
+	/** Server: the beasts tied behind, the creatures aboard, village life ({@link CaravanCargo}). */
+	final CaravanCargo cargo = new CaravanCargo(this);
+	/** The rear of the body (local z), where the leashes of the beasts tied behind are drawn to; NaN until first asked. */
+	private double leashRearZ = Double.NaN;
+
+	/** Server: its cargo (the API, the gametest). */
+	public CaravanCargo cargo() {
+		return cargo;
+	}
+
+	/** Server: the cargo's word for the clients ({@link fr.medievalships.core.caravan.CaravanCargoRules#pack}). */
+	void cargoSync(int packed) {
+		dataTracker.set(CARGO, packed);
+	}
+
+	/** The beasts tied behind, the step they allow and the creatures aboard (synced, {@link fr.medievalships.core.caravan.CaravanCargoRules#pack}). */
+	public int cargoPacked() {
+		return dataTracker.get(CARGO);
+	}
+
+	/**
+	 * 1.47.0 (team B): the leashes of the beasts tied behind are drawn by the vanilla rope to the rear of the body, under its
+	 * door sill, turning with its yaw (nothing allocated but the answer).
+	 */
+	@Override
+	public Vec3d getLeashPos(float tickDelta) {
+		if (Double.isNaN(leashRearZ)) {
+			leashRearZ = spec.bodyBounds()[2] + 0.05;
+		}
+		double yaw = Math.toRadians(getLerpedYaw(tickDelta));
+		Entity self = this; // its own lastY (the jolts' height) hides the entity's
+		double x = MathHelper.lerp(tickDelta, self.lastX, getX()), y = MathHelper.lerp(tickDelta, self.lastY, getY()), z = MathHelper.lerp(tickDelta, self.lastZ, getZ());
+		return new Vec3d(x - leashRearZ * Math.sin(yaw), y + 0.9, z + leashRearZ * Math.cos(yaw));
 	}
 }

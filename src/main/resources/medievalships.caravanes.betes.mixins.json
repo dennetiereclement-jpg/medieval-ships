@@ -1,0 +1,8 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "fr.medievalships.mixin.caravan.betes",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["CaravanLeashMixin"],
+  "injectors": { "defaultRequire": 0 }
+}

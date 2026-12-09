@@ -780,6 +780,8 @@ public final class CaravanGameTest {
 		CaravanTerrainGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.47.0: the horse knows the way: destination, assisted driving, fork, "suis-moi", compass (team A; a strip west of the platform)
 		CaravanRouteGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.47.0: beasts tied behind, creatures aboard, village life (team B; a strip of its own beside the platform)
+		CaravanCargoGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

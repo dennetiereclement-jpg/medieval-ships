@@ -171,6 +171,26 @@ public final class CaravanGears {
 		set(STOP);
 	}
 
+	/**
+	 * 1.47.0 (team B): the step held at most at {@code max} (beasts tied behind): a press that went over it this tick is
+	 * undone (no change, no reaction); a step already over it (beasts tied while galloping) comes down to it like a press on
+	 * Back. Backing up and the steps under it are left as they are.
+	 *
+	 * @return true when the step was over {@code max}
+	 */
+	public boolean cap(int max) {
+		if (gear <= max) {
+			return false;
+		}
+		if (changed && previous <= max) {
+			gear = previous;
+			changed = false;
+		} else {
+			set(max);
+		}
+		return true;
+	}
+
 	private void set(int g) {
 		changed = g != gear;
 		if (changed) {

@@ -85,6 +85,12 @@ public final class Caravans implements ModInitializer {
 		CaravanFinery.register(); // 1.47.0 (team C): dye, finery, travel journal and advancements
 		// 1.47.0 (integration): a place reached goes into the travel journal and its advancement (team A -> team C)
 		CaravanRoute.ARRIVED.register((owner, caravan, travelled) -> CaravanJournalEvents.arrived(owner, travelled));
+		CaravanCargo.register(); // 1.47.0 B: a click on a tied beast takes its leash back; creatures set down when their owner goes far
+		// 1.47.0 (integration): a beast tied, a creature aboard go into the owner's travel journal and advancements (team B -> team C)
+		CaravanCargo.ANIMAL_TIED.register((caravan, owner, player, animal) -> CaravanJournalEvents.animalTied(
+				player.getEntityWorld().getServer(), owner, Registries.ENTITY_TYPE.getId(animal.getType()).toString()));
+		CaravanCargo.MOB_BOARDED.register((caravan, owner, player, mob, seat) -> CaravanJournalEvents.mobBoarded(
+				player.getEntityWorld().getServer(), owner, Registries.ENTITY_TYPE.getId(mob.getType()).toString()));
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> CaravanManager.onDisconnect(handler.player));
 		ServerLifecycleEvents.SERVER_STOPPING.register(server -> CaravanManager.dismissAll("arret"));
 		// 1.44.0: solid caravans (their worlds forgotten on unload, the players standing on a roof are not flying)

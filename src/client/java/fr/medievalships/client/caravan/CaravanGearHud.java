@@ -9,6 +9,7 @@ import net.minecraft.util.Identifier;
 
 import fr.medievalships.MedievalShips;
 import fr.medievalships.caravan.CaravanEntity;
+import fr.medievalships.core.caravan.CaravanCargoRules;
 import fr.medievalships.core.caravan.CaravanGears;
 import fr.medievalships.core.caravan.CaravanRoads;
 import fr.medievalships.core.caravan.CaravanSettings;
@@ -101,6 +102,7 @@ public final class CaravanGearHud {
 		lastShown = gear;
 		renderSpurs(context, c, x, context.getScaledWindowHeight() - 7, tickCounter.getTickProgress(false));
 		renderBond(context, c, x, context.getScaledWindowHeight() - 7, tickCounter.getTickProgress(false), s); // 1.46.0
+		renderCargo147(context, mc, c, x, y, s); // 1.47.0 B: beasts tied behind
 	}
 
 	/**
@@ -201,6 +203,38 @@ public final class CaravanGearHud {
 		}
 		heartFrames++;
 		lastHeartsShown = hearts;
+	}
+
+	// ---- 1.47.0 (team B): beasts tied behind
+	public static final Identifier CARGO = MedievalShips.id("textures/gui/laisse_caravane.png");
+	/** The counts written next to the lead (never made while drawing). */
+	private static final String[] COUNTS = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"};
+	/** Gametest: frames the beasts' sign was drawn, the beasts it showed last, the padlocks drawn last. */
+	public static int cargoFrames, lastCargoShown, lastLocksShown;
+
+	/**
+	 * 1.47.0: beasts tied behind: a coil of lead and their number above the horseshoes; a padlock on the horseshoes over the
+	 * step they allow ({@code leashedMaxTier}). Nothing without beasts or with {@code cargoHud} off.
+	 */
+	private static void renderCargo147(DrawContext context, MinecraftClient mc, CaravanEntity c, int x, int y, CaravanSettings s) {
+		int packed = c.cargoPacked();
+		int tied = CaravanCargoRules.tied(packed);
+		if (!s.cargoHud || tied == 0) {
+			lastCargoShown = 0;
+			lastLocksShown = 0;
+			return;
+		}
+		int iy = y - CELL - 1;
+		context.drawTexture(RenderPipelines.GUI_TEXTURED, CARGO, x, iy, 0, 0, CELL, CELL, 2 * CELL, TEX_H, 0xF0FFFFFF);
+		context.drawTextWithShadow(mc.textRenderer, COUNTS[Math.min(15, tied)], x + CELL + 2, iy + 1, 0xFFFFFFFF);
+		int tier = CaravanCargoRules.tier(packed), locks = 0;
+		for (int i = Math.max(0, tier); i < 3 && tier > 0; i++) {
+			context.drawTexture(RenderPipelines.GUI_TEXTURED, CARGO, x + i * (CELL + 1), y, CELL, 0, CELL, CELL, 2 * CELL, TEX_H, 0xC8FFFFFF);
+			locks++;
+		}
+		cargoFrames++;
+		lastCargoShown = tied;
+		lastLocksShown = locks;
 	}
 
 	private static int argb(double alpha) {
