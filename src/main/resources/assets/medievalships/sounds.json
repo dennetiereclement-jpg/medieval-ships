@@ -312,6 +312,23 @@
       }
     ]
   },
+  "vehicle.caravan.grelots": {
+    "subtitle": "subtitles.medievalships.vehicle.caravan.grelots",
+    "sounds": [
+      {
+        "name": "medievalships:vehicle/caravan/grelots_1"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/grelots_2"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/grelots_3"
+      },
+      {
+        "name": "medievalships:vehicle/caravan/grelots_4"
+      }
+    ]
+  },
   "vehicle.caravan.harness_jingle": {
     "subtitle": "subtitles.medievalships.vehicle.caravan.harness_jingle",
     "sounds": [

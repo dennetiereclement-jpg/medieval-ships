@@ -294,6 +294,17 @@ python3 tools/caravanes_chevaux/rendu.py --out <dossier> --secours --verif --pla
   `chevaux_comparaison_references_1_5.png` (références 1 à 5 à côté du rendu, même cadrage),
   `chevaux_verification.txt`.
 
+## 7 bis. Parure (1.47.0)
+
+`models/entity/caravane_parure.bbmodel`, généré par `python3 tools/caravanes_chevaux/parure.py`, suit le contrat des
+armures (§1) : groupes `Skull` (plumet, deux plans croisés derrière le haut du front), `MainNeck1` (trois fleurs de
+chaque côté de l'encolure : à gauche contre l'encolure, à droite sur les crins), `FrontLeft` / `FrontRight` (deux
+grelots devant chaque épaule, sous la bande du poitrail). Une texture par pièce (0 plumet, 1 à 3 fleurs, 4 grelots) :
+le fichier n'embarque que des silhouettes dessinées par le générateur (aperçu Blockbench) ; le jeu dessine chaque
+pièce avec une texture vanilla lue à l'exécution (`item/feather`, la texture de la fleur, `item/bell`). Cotes choisies
+hors de l'espace balayé par l'encolure et les épaules ; aperçu local : le cheval de secours au repos, au galop et
+en train de manger.
+
 ## 8. Ce qui n'est pas testé
 
 - Aucun rendu en jeu de notre côté : seuls les rendus locaux (`tools/preview.py`) et la mesure géométrique ont été

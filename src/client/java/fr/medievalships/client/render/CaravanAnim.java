@@ -225,6 +225,7 @@ public final class CaravanAnim {
 			}
 			fr.medievalships.client.caravan.CaravanTerrainClient.hoof(world, e, at, body.y() + hl[1], v); // 1.46.0: a splash in a ford, a print
 		}
+		fr.medievalships.client.caravan.CaravanFineryClient.hooves(world, e, n, v); // 1.47.0 (team C): the collar's bells
 	}
 
 	/** A puff of the ground's own dust (its block: dirt, gravel, sand, grass) at a point, or a splash in a shallow puddle. */

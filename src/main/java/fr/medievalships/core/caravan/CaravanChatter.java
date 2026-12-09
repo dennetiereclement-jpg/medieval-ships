@@ -286,6 +286,11 @@ public final class CaravanChatter {
 		KILOMETRE("kilometre", 3, 0, 3, true),
 		HEART("coeur", 3, 0, 9, false),
 		MEAL("repas", 3, 20, 9, false),
+		TARP_DYED("bache", 3, 0, 9, false), // 1.47 C
+		PLUME("plumet", 2, 0, 9, false), // 1.47 C
+		GARLAND("guirlande", 2, 0, 9, false), // 1.47 C
+		BELLS("grelots", 2, 0, 9, false), // 1.47 C
+		ADVANCEMENT("progres", 3, 0, 9, false), // 1.47 C
 		/** Not an event: a named horse called by its name (the phrases take it as {@code %s}). */
 		NAME("nom", 4, 0, 1, true);
 

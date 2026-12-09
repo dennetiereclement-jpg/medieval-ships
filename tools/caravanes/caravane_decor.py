@@ -574,6 +574,9 @@ def descriptor(m, model, profile, particles, anchors=None):
         "particles": [{"pos": r3(sc(p["pos"])), "kind": p["kind"], "rate": p["rate"]} for p in particles],
         "sound_profile": profile,
         "theme": m.tid,
+        # 1.47.0 (equipe C) : les tissus que le proprietaire teint (bache, rideaux, tentures ; docs/CARAVANES.md)
+        "dyeable": (["toile_*", "tissu_g", "tissu_d", "*rideau*", "!tringle*"] if m.tid == "druide"
+                    else ["toile_*", "tissu_*", "*rideau*", "!tringle*"]),
     }
     if m.info.get("doors"):
         # 1.43.0 : battants animes (os porte*, rotation Blockbench en degres une fois ouverts)

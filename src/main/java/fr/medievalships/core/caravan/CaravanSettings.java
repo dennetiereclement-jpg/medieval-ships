@@ -197,6 +197,30 @@ public final class CaravanSettings {
 		wheelTrackSeconds = clamp(wheelTrackSeconds, 5, 300, CaravanTracks.DEFAULT_SECONDS);
 	}
 
+	// ---- 1.47.0 (team C): finery, dye and travel journal
+	/** 1.47.0: a dye in the owner's hand dyes his caravan's canvas, curtains and hangings (a water bucket washes them). */
+	public boolean dyeing = true;
+	/** 1.47.0: a feather, small flowers and a bell put on the horse by its owner (a plume, a garland, bells; shears take them off). */
+	public boolean finery = true;
+	/** Client (1.47.0): the collar's bells ring with the horse's steps. */
+	public boolean bells = true;
+	/** Client (1.47.0): how loud the bells ring, 0-1. */
+	public double bellVolume = DEFAULT_BELL_VOLUME;
+	/** Client (1.47.0): how many dyed textures are kept at once (each one a caravan type in a colour), 2-64. */
+	public int dyedTextures = DEFAULT_DYED_TEXTURES;
+	/** 1.47.0: the owners' travel journal counts (distance, time, biomes, fords...; {@code /caravane carnet}). */
+	public boolean journal = true;
+	/** 1.47.0: the advancements of the "Caravanes" tab are granted. */
+	public boolean caravanAdvancements = true;
+	public static final double DEFAULT_BELL_VOLUME = 0.35;
+	public static final int DEFAULT_DYED_TEXTURES = 12;
+
+	/** 1.47.0 (team C): clamps the values of the finery's block. */
+	private void sanitizeFinery147() {
+		bellVolume = clamp(bellVolume, 0, 1, DEFAULT_BELL_VOLUME);
+		dyedTextures = Math.max(2, Math.min(64, dyedTextures));
+	}
+
 	/** Clamps the values (NaN gives the default). */
 	public CaravanSettings sanitize() {
 		maxSpeed = clamp(maxSpeed, 0.05, 0.6, DEFAULT_MAX_SPEED);
@@ -238,6 +262,7 @@ public final class CaravanSettings {
 		bondRechargeCut = clamp(bondRechargeCut, 0, 0.8, HorseBond.DEFAULT_RECHARGE_CUT);
 		fearRange = clamp(fearRange, 2, 32, HorseFear.DEFAULT_RANGE);
 		sanitizeGround146(); // 1.46.0: slopes, fords, ruts, arrows
+		sanitizeFinery147(); // 1.47.0 (team C): finery, dye, journal
 		return this;
 	}
 

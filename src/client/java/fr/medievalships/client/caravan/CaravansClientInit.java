@@ -37,6 +37,8 @@ public final class CaravansClientInit implements ClientModInitializer {
 			CaravanModels.reload(manager);
 			CaravanAttachments.clear();
 			fr.medievalships.client.render.CaravanLifeView.clear(); // 1.46.0 (team C): the lanterns' shades and turns, the roofs' snow
+			fr.medievalships.client.render.CaravanDyeTextures.reload(manager); // 1.47.0 (team C): the dyed canvases made again
+			fr.medievalships.client.render.CaravanFineryView.reload(manager); // 1.47.0 (team C): the horse's finery
 		});
 		CaravanEntity.clientTicker = c -> {
 			CaravanEffects.tick(c);

@@ -924,6 +924,7 @@
  ],
  "sound_profile": "caravane_bois",
  "theme": "druide",
+ "dyeable": ["toile_*", "tissu_g", "tissu_d", "*rideau*", "!tringle*"],
  "doors": [
   {
    "bone": "porte",

@@ -1722,6 +1722,8 @@ def descriptor(S, B, model, sound_profile, theme, particles, anchors_extra=None,
         "particles": particles,
         "sound_profile": sound_profile,
         "theme": theme,
+        # 1.47.0 (equipe C) : les tissus que le proprietaire teint (lambrequins, rideaux ; docs/CARAVANES.md)
+        "dyeable": ["tissu_*", "*rideau*", "!tringle*", "!*crochet*"],
         "attachments": list(B.get("atts", [])) if attachments is None else attachments,
         "doors": list(B.get("doors", [])),
     }

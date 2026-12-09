@@ -101,6 +101,7 @@
   ],
   "sound_profile": "caravane_vapeur",
   "theme": "industrielle",
+  "dyeable": ["tissu_*", "*rideau*", "!tringle*", "!*crochet*"],
   "attachments": [
     {"bone": "bagage_2", "item": "farmersdelight:potato_crate", "fallback": "minecraft:barrel", "block": true, "pos": [-1.92, 61.776, -22.08], "rot": [0.0, 0.0, 0.0], "scale": 0.38},
     {"bone": "lanterne_0", "item": "minecraft:copper_lantern", "fallback": "minecraft:lantern", "block": true, "pos": [-24.0, 44.16, -28.8], "rot": [0.0, 0.0, 0.0], "scale": 0.9, "light": "cuivre", "hang": true, "chain": 0.86, "state": {"hanging": "true"}},

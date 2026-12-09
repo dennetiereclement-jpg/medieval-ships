@@ -153,6 +153,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<Long> FORD_TIME = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	/** 1.46.0: the arrows planted in the body ({@link fr.medievalships.core.caravan.CaravanArrows#encode}). */
 	private static final TrackedData<String> STUCK = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
+	/** 1.47.0 (team C): its canvas's dye ({@link fr.medievalships.core.caravan.CaravanDyes}, -1: its own colours) and its horse's finery. */
+	private static final TrackedData<Integer> DYE_147C = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<String> FINERY_147C = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -303,6 +306,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(FORD, 0f);
 		builder.add(FORD_TIME, Long.MIN_VALUE);
 		builder.add(STUCK, "");
+		builder.add(DYE_147C, fr.medievalships.core.caravan.CaravanDyes.NONE); // 1.47.0 (team C)
+		builder.add(FINERY_147C, "");
 	}
 
 	@Override
@@ -643,6 +648,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		input = companionTick(world, m, cs, driven, driver, input); // 1.46.0: the companion horse (team A)
 		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
 		life.tick(world, this, m, cs, driven, chatter); // 1.46.0: words in context, the weather on the body, the lanterns
+		journal147.tick(world, this, driven); // 1.47.0 (team C): the owner's travel journal and advancements
 		m.tick(input, terrain);
 		ground.after(m, cs); // 1.46.0: the grade learnt
 		if (!driven) {
@@ -1366,6 +1372,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	public ActionResult interact(PlayerEntity player, Hand hand) {
+		ActionResult finery147 = CaravanFinery.interact(this, player, hand); // 1.47.0 (team C): dye, finery (null: not handled)
+		if (finery147 != null) {
+			return finery147;
+		}
 		if (player.getVehicle() == this) {
 			return ActionResult.PASS;
 		}
@@ -2267,5 +2277,35 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	public void testCareReady() {
 		lastMeal = Long.MIN_VALUE;
 		lastPet = Long.MIN_VALUE;
+	}
+
+	// ------------------------------------------------------------------ 1.47.0 (team C): the canvas's dye, the finery, the journal
+
+	/** Server: what its owner's journal still has to be told (distance, time, fords, biomes; {@link CaravanFinery.Tracker}). */
+	private final CaravanFinery.Tracker journal147 = new CaravanFinery.Tracker();
+	/** The finery last parsed (client and server). */
+	@Nullable
+	private String parsedFinery147;
+	private fr.medievalships.core.caravan.HorseFinery finery147 = fr.medievalships.core.caravan.HorseFinery.NONE;
+
+	/** Its canvas's dye (synced; {@link fr.medievalships.core.caravan.CaravanDyes#NONE}: its own colours). */
+	public int tarpDye() {
+		return dataTracker.get(DYE_147C);
+	}
+
+	/** Its horse's finery (synced, read once per change; never change it: change a copy). */
+	public fr.medievalships.core.caravan.HorseFinery finery() {
+		String s = dataTracker.get(FINERY_147C);
+		if (!s.equals(parsedFinery147)) {
+			parsedFinery147 = s;
+			finery147 = fr.medievalships.core.caravan.HorseFinery.decode(s);
+		}
+		return finery147;
+	}
+
+	/** Server: shows a dye on its canvas and a finery on its horse ({@link CaravanFinery}). */
+	void showFinery147(int dye, fr.medievalships.core.caravan.HorseFinery finery) {
+		dataTracker.set(DYE_147C, fr.medievalships.core.caravan.CaravanDyes.valid(dye) ? dye : fr.medievalships.core.caravan.CaravanDyes.NONE);
+		dataTracker.set(FINERY_147C, finery == null ? "" : finery.encode());
 	}
 }

@@ -1,0 +1,31 @@
+{
+  "parent": "medievalships:caravanes/cheval_nomme",
+  "display": {
+    "icon": {
+      "count": 1,
+      "id": "medievalships:caravane_royale"
+    },
+    "title": {
+      "translate": "advancements.medievalships.caravanes.cinq_coeurs.title",
+      "fallback": "Inséparables"
+    },
+    "description": {
+      "translate": "advancements.medievalships.caravanes.cinq_coeurs.description",
+      "fallback": "Atteindre cinq cœurs de lien avec son cheval."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ]
+}

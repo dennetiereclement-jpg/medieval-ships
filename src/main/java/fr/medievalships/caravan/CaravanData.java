@@ -29,9 +29,13 @@ import net.minecraft.world.PersistentState;
 import net.minecraft.world.PersistentStateType;
 
 import fr.medievalships.MedievalShips;
+import fr.medievalships.core.caravan.CaravanDyes;
+import fr.medievalships.core.caravan.CaravanJournal;
+import fr.medievalships.core.caravan.CaravanType;
 import fr.medievalships.core.caravan.HorseBond;
 import fr.medievalships.core.caravan.HorseCare;
 import fr.medievalships.core.caravan.HorseCoat;
+import fr.medievalships.core.caravan.HorseFinery;
 
 /**
  * The players each owner lets into his caravan ({@code /caravane autoriser <joueur>}, 1.42.0) and, since 1.43.0, each
@@ -60,6 +64,27 @@ public final class CaravanData extends PersistentState {
 		Map<String, String> coats = new LinkedHashMap<>();
 		/** 1.46.0: owner UUID -> his horse, the companion: the bond's points and hearts, its name. */
 		Map<String, Horse> horses = new LinkedHashMap<>();
+		/** 1.47.0 (team C): owner UUID -> (caravan type id -> the dye id of its canvas). */
+		Map<String, Map<String, String>> dyes = new LinkedHashMap<>();
+		/** 1.47.0 (team C): owner UUID -> his horse's finery ({@link HorseFinery#encode}), shared by his ten caravans. */
+		Map<String, String> finery = new LinkedHashMap<>();
+		/** 1.47.0 (team C): owner UUID -> his travel journal. */
+		Map<String, CaravanJournal> journals = new LinkedHashMap<>();
+
+		/** 1.47.0 (team C): the maps a file of an older version lacks. */
+		void fill147C() {
+			if (dyes == null) {
+				dyes = new LinkedHashMap<>();
+			}
+			if (finery == null) {
+				finery = new LinkedHashMap<>();
+			}
+			if (journals == null) {
+				journals = new LinkedHashMap<>();
+			}
+			journals.values().removeIf(j -> j == null);
+			journals.values().forEach(CaravanJournal::sanitize);
+		}
 	}
 
 	/** 1.46.0: an owner's horse, saved (shared by his ten caravans, like the coat and the trunk). */
@@ -89,6 +114,7 @@ public final class CaravanData extends PersistentState {
 				if (c.horses == null) {
 					c.horses = new LinkedHashMap<>(); // 1.46.0
 				}
+				c.fill147C(); // 1.47.0 (team C): dyes, finery, journals
 				d.contents = c;
 			}
 		} catch (Exception e) {
@@ -350,6 +376,69 @@ public final class CaravanData extends PersistentState {
 	/** Test hook (the gametest): forgets an owner's horse (bond and name), the only way down. */
 	public void forgetHorse(UUID owner) {
 		if (contents.horses.remove(owner.toString()) != null) {
+			markDirty();
+		}
+	}
+
+	// ------------------------------------------------------------------ 1.47.0 (team C): the canvas's dye, the finery, the journal
+
+	/** The dye of an owner's canvas on a caravan type ({@link CaravanDyes#NONE}: its own colours). */
+	public int dye(UUID owner, CaravanType type) {
+		Map<String, String> m = contents.dyes.get(owner.toString());
+		return m == null ? CaravanDyes.NONE : CaravanDyes.byId(m.get(type.id()));
+	}
+
+	/** Dyes an owner's canvas on a caravan type ({@link CaravanDyes#NONE}: washed); false when it did not change. */
+	public boolean setDye(UUID owner, CaravanType type, int dye) {
+		if (dye(owner, type) == (CaravanDyes.valid(dye) ? dye : CaravanDyes.NONE)) {
+			return false;
+		}
+		String key = owner.toString();
+		if (CaravanDyes.valid(dye)) {
+			contents.dyes.computeIfAbsent(key, k -> new LinkedHashMap<>()).put(type.id(), CaravanDyes.id(dye));
+		} else {
+			Map<String, String> m = contents.dyes.get(key);
+			if (m != null) {
+				m.remove(type.id());
+				if (m.isEmpty()) {
+					contents.dyes.remove(key);
+				}
+			}
+		}
+		markDirty();
+		return true;
+	}
+
+	/** An owner's horse's finery (a copy: change it, then {@link #setFinery}). */
+	public HorseFinery finery(UUID owner) {
+		return HorseFinery.decode(contents.finery.get(owner.toString()));
+	}
+
+	/** Saves an owner's horse's finery (bare: his entry removed); false when it did not change. */
+	public boolean setFinery(UUID owner, HorseFinery finery) {
+		String key = owner.toString();
+		String now = finery == null ? "" : finery.encode();
+		if (now.equals(contents.finery.getOrDefault(key, ""))) {
+			return false;
+		}
+		if (now.isEmpty()) {
+			contents.finery.remove(key);
+		} else {
+			contents.finery.put(key, now);
+		}
+		markDirty();
+		return true;
+	}
+
+	/** An owner's travel journal, live (call {@link #markDirty} after changing it). */
+	public CaravanJournal journal(UUID owner) {
+		return contents.journals.computeIfAbsent(owner.toString(), k -> new CaravanJournal());
+	}
+
+	/** Test hook (the gametest): forgets an owner's dyes, finery and journal. */
+	public void forget147C(UUID owner) {
+		String key = owner.toString();
+		if (contents.dyes.remove(key) != null | contents.finery.remove(key) != null | contents.journals.remove(key) != null) {
 			markDirty();
 		}
 	}

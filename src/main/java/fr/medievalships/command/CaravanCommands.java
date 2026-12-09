@@ -111,6 +111,7 @@ public final class CaravanCommands {
 				.then(CommandManager.argument("nom", StringArgumentType.greedyString())
 						.executes(ctx -> setHorseName(ctx, StringArgumentType.getString(ctx, "nom")))));
 		root.then(CommandManager.literal("cheval").executes(CaravanCommands::horseSheet));
+		root.then(CommandManager.literal("carnet").executes(CaravanCommands::journal147)); // 1.47.0 (team C): the travel journal
 		dispatcher.register(root);
 	}
 
@@ -348,6 +349,42 @@ public final class CaravanCommands {
 		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_eperons", "Éperons : %s.", spurs), false);
 		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.cheval.fiche_robe", "Robe : %s.",
 				CaravanCoats.describe(CaravanCoats.get(server, o))), false);
+		return 1;
+	}
+
+	// ------------------------------------------------------------------ 1.47.0 (team C): the travel journal
+
+	/** The most biomes named by {@code /caravane carnet} (the last ones crossed). */
+	private static final int JOURNAL_BIOMES_SHOWN = 8;
+
+	/** {@code /caravane carnet}: his travel journal (distance, time driven, biomes, fords, places, beasts, hearts, progress). */
+	private static int journal147(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+		ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+		if (!ConfigManager.server().caravanes.journal) {
+			throw error("Le carnet de route est désactivé sur ce serveur.");
+		}
+		fr.medievalships.core.caravan.CaravanJournal j = CaravanData.get(ctx.getSource().getServer()).journal(player.getUuid());
+		int done = fr.medievalships.caravan.CaravanFinery.done(player);
+		ctx.getSource().sendFeedback(() -> Text.translatableWithFallback("medievalships.caravane.carnet.titre", "Carnet de route de %s",
+				player.getName().getString()).formatted(Formatting.GOLD), false);
+		for (String line : j.lines(done, fr.medievalships.core.caravan.CaravanMilestones.total())) {
+			ctx.getSource().sendFeedback(() -> Text.literal("  " + line), false);
+		}
+		if (!j.biomes.isEmpty()) {
+			net.minecraft.text.MutableText names = Text.literal("  ");
+			int from = Math.max(0, j.biomes.size() - JOURNAL_BIOMES_SHOWN);
+			if (from > 0) {
+				names.append("… ");
+			}
+			for (int i = from; i < j.biomes.size(); i++) {
+				net.minecraft.util.Identifier id = net.minecraft.util.Identifier.tryParse(j.biomes.get(i));
+				names.append(id == null ? Text.literal(j.biomes.get(i)) : Text.translatable(id.toTranslationKey("biome")));
+				if (i + 1 < j.biomes.size()) {
+					names.append(", ");
+				}
+			}
+			ctx.getSource().sendFeedback(() -> names.formatted(Formatting.GRAY), false);
+		}
 		return 1;
 	}
 }

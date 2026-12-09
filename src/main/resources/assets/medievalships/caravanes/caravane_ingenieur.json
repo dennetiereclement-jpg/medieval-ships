@@ -656,6 +656,7 @@
  ],
  "sound_profile": "caravane_vapeur",
  "theme": "ingenieur",
+ "dyeable": ["toile_*", "tissu_*", "*rideau*", "!tringle*"],
  "doors": [
   {
    "bone": "porte",
