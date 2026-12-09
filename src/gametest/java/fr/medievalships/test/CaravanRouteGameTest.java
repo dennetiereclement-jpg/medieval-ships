@@ -293,7 +293,7 @@ final class CaravanRouteGameTest {
 		context.waitTicks(25);
 		tap(context, o -> o.forwardKey, 2, 3);
 		int on = 0, n = 0, arrivals0 = server.computeOnServer(srv -> CaravanRoute.arrivals);
-		double minX = 999, maxX = -999;
+		double minX = Double.POSITIVE_INFINITY, maxX = Double.NEGATIVE_INFINITY; // world x (about 20900 here)
 		double[] s = team(server, dx, dz);
 		for (int t = 0; t < 900 && s != null; t++) {
 			context.waitTick();
@@ -322,7 +322,7 @@ final class CaravanRouteGameTest {
 		log.accept("caravanes 1.47: T road, destination on the left branch: horse at x " + (s == null ? "-" : f(s[0] - tx)) + ", z " + (s == null ? "-" : f(s[1] - bz))
 				+ " (yaw " + f(yaw) + "), on the bar from x " + f(minX - tx) + " to " + f(maxX - tx) + ", on the path " + Math.round(share * 100) + " %, arrived "
 				+ arrived);
-		check.accept(ok && Integer.valueOf(1).equals(cmd[0]) && s != null && s[0] > tx + 20 && Math.abs(s[1] - (bz + 0.5)) < 3 && minX > tx - 4,
+		check.accept(ok && Integer.valueOf(1).equals(cmd[0]) && s != null && s[0] > tx + 20 && Math.abs(s[1] - (bz + 0.5)) < 3 && Double.isFinite(minX) && minX > tx - 4,
 				"caravanes 1.47: at a T the horse takes the branch of its destination, the left one (x " + (s == null ? "-" : f(s[0] - tx)) + ", never right of "
 						+ f(minX - tx) + ")");
 		check.accept(share > 0.8 && arrived == 1, "caravanes 1.47: on the road all the way (" + Math.round(share * 100) + " %), and it arrives (" + arrived + ")");
