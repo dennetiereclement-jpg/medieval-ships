@@ -107,7 +107,7 @@ public final class CaravanBivouac {
 	private CaravanCamp.State state = CaravanCamp.State.OFF;
 	private double hx, hy, hz, hyaw;
 	private int activity = CaravanCamp.IDLE, stage = HITCHED, stay, fireRetry, lastCooking, airIn = 600;
-	private boolean out, arrived, callAfter;
+	private boolean out, arrived, callAfter, viaDone;
 	@Nullable
 	private CaravanCamp.Target target;
 	private float harnessArt;
@@ -415,6 +415,7 @@ public final class CaravanBivouac {
 		if (stage == FREE || stage == OUT) {
 			stage = RETURN;
 			target = null;
+			viaDone = false;
 		}
 		lastFold = reason;
 		folded++;
@@ -638,11 +639,20 @@ public final class CaravanBivouac {
 			case FREE -> {
 				if (state.phase() == CaravanCamp.FOLDING) {
 					stage = RETURN;
+					viaDone = false;
 					break;
 				}
 				free(world, c, l);
 			}
 			case RETURN -> {
+				if (!viaDone && !CaravanCamp.wayClear(l, hx, hz, clear[0], clear[1])) {
+					double[] via = CaravanCamp.waypoint(l); // the body in the way: round it by the stake first
+					if (step(world, c, via[0], via[1])) {
+						viaDone = true;
+					}
+					break;
+				}
+				viaDone = true;
 				if (step(world, c, clear[0], clear[1])) {
 					stage = TURN;
 				}

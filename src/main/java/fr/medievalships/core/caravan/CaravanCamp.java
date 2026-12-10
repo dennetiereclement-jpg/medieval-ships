@@ -44,6 +44,8 @@ public final class CaravanCamp {
 	public static final double CLEAR = 1.7;
 	/** The stake of the lead: so far out from the body's side, so far back from where the horse leaves the shafts. */
 	static final double STAKE_OUT = 1.4, STAKE_BACK = 2.6;
+	/** The waypoint beside the stake, outward (blocks). */
+	static final double STAKE_VIA = 0.8;
 
 	private CaravanCamp() {
 	}
@@ -344,6 +346,14 @@ public final class CaravanCamp {
 	public static boolean clear(Layout l, double x, double z, double fireX, double fireZ) {
 		return !l.inBody(x, z, 1.2) && !l.underAwning(x, z, 1.0) && !l.inShafts(x, z, 0.6) && Math.hypot(x - fireX, z - fireZ) > 2.6
 				&& Math.hypot(x - l.stakeX(), z - l.stakeZ()) <= LEAD;
+	}
+
+	/**
+	 * The point the horse goes by when the straight way back to the shafts would cross the body: beside its stake, on the
+	 * outer side (from there the way to the shafts' end passes in front of the body).
+	 */
+	public static double[] waypoint(Layout l) {
+		return new double[] {l.stakeX() + l.side() * -STAKE_VIA, l.stakeZ()};
 	}
 
 	/** Does the straight way from one point to another keep out of the body (and of the awning)? */

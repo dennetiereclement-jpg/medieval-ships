@@ -495,6 +495,7 @@ final class CaravanBivouacGameTest {
 					done += it.getStack().getCount();
 				}
 			}
+			done += player(srv).getInventory().count(Items.COOKED_BEEF) + player(srv).getInventory().count(Items.COOKED_COD); // picked up by him
 			int raw = w.getBlockEntity(fire) instanceof CampfireBlockEntity be ? (int) be.getItemsBeingCooked().stream().filter(s -> !s.isEmpty()).count() : -1;
 			return new Object[] {done, raw};
 		});
@@ -516,7 +517,7 @@ final class CaravanBivouacGameTest {
 			CaravanSpec.Seat s = active(srv).spec().seat(CaravanSpec.DRIVER);
 			return new double[] {s.x(), s.y(), s.z()};
 		});
-		click(context, server, b[3] + 1.8, 1.62 + 0.5, bench[2] + 0.4, bench[0], bench[1] + 0.1, bench[2], false);
+		click(context, server, b[3] + 1.8, 1.62, bench[2] + 0.4, bench[0], bench[1] + 0.1, bench[2], false);
 		context.waitTicks(5);
 		Object[] fold = server.computeOnServer(srv -> {
 			CaravanEntity c = active(srv);

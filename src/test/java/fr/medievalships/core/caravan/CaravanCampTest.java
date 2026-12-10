@@ -96,6 +96,13 @@ class CaravanCampTest {
 			assertTrue(Math.hypot(clear[0] - l.stakeX(), clear[1] - l.stakeZ()) <= CaravanCamp.LEAD - 0.4, t.id() + ": its lead reaches the shafts' end ("
 					+ Math.hypot(clear[0] - l.stakeX(), clear[1] - l.stakeZ()) + ")");
 			assertFalse(l.inShafts(l.stakeX(), l.stakeZ(), 0.5), t.id() + ": the stake beside the shafts");
+			// the way back from beside the body goes by the waypoint: from it, the shafts' end is in a straight line
+			double[] via = CaravanCamp.waypoint(l);
+			assertTrue(Math.hypot(via[0] - l.stakeX(), via[1] - l.stakeZ()) < CaravanCamp.LEAD, t.id() + ": the waypoint on the lead");
+			assertTrue(CaravanCamp.wayClear(l, via[0], via[1], clear[0], clear[1]), t.id() + ": from the waypoint to the shafts' end");
+			double sideX = -(l.halfWidth() + 1.9), sideZ = l.zMid();
+			assertTrue(CaravanCamp.wayClear(l, sideX, sideZ, via[0], via[1]), t.id() + ": from beside the body to the waypoint");
+			assertFalse(CaravanCamp.wayClear(l, sideX, l.zMin() + 0.5, clear[0], clear[1]), t.id() + ": straight back from the rear: across the body");
 			// turned: along the harness's line
 			double[] turned = CaravanCamp.clearPoint(l, CaravanMotion.horseLocal(spec, 20), 20);
 			assertTrue(turned[0] < 0, t.id() + ": turned right, clear to the right");
