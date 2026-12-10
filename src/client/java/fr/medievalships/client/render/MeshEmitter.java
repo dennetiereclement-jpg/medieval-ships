@@ -70,6 +70,8 @@ final class MeshEmitter implements BbModel.MeshSink {
 	private boolean quadCull;
 	/** The cell whose runs follow is inside the view by more than the quads' margin: its quads need no test. */
 	private boolean cellInside;
+	/** The rigid group whose runs follow lies wholly out of the view ({@link #runBounds}): none of its quads is written. */
+	private boolean runsOutside;
 
 	/**
 	 * @param lightWorld lightmap of the faces lit by the world, {@code lightLamps} of the {@code lit} faces (a vessel's
@@ -168,6 +170,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 		// 1.49.0 (équipe O2)
 		quadCull = this.cull && RenderCulling.active() && !Rendu149.legacy;
 		cellInside = false;
+		runsOutside = false;
 		return this;
 	}
 
@@ -275,7 +278,8 @@ final class MeshEmitter implements BbModel.MeshSink {
 	 */
 	@Override
 	public void pose(float[] a) {
-		cellInside = false; // 1.49.0 (équipe O2): a rigid group's runs, no cell: every quad tested
+		cellInside = false; // 1.49.0 (équipe O2): a rigid group's runs, no cell: every quad tested (unless runBounds says)
+		runsOutside = false;
 		ay0 = a[4];
 		ay1 = a[5];
 		ay2 = a[6];
@@ -319,6 +323,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 	@Override
 	public void unpose() {
 		cellInside = false; // 1.49.0 (équipe O2)
+		runsOutside = false;
 		ay0 = ay2 = ay3 = 0;
 		ay1 = ayNormal = 1;
 		float[] b = baseM, c = baseN;
@@ -347,6 +352,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void mesh(float[] d, int from, int to, int lightClass, boolean twoSided) {
+		if (runsOutside) {
+			RenderStats.quadsOutside += to - from; // 1.49.0 (équipe O2): a rigid group wholly out of the view
+			return;
+		}
 		if ((weathered || grime > 0) && lightClass == BbModel.LIGHT_WORLD) {
 			meshWeathered(d, from, to, twoSided); // 1.46.0: wet, muddy
 			return;
@@ -508,6 +517,35 @@ final class MeshEmitter implements BbModel.MeshSink {
 	}
 
 	// ---- 1.49.0 (équipe O2): the quads wholly out of the view skipped
+
+	/**
+	 * A rigid group's box after {@link #pose}: its eight corners through this frame's matrix, their box against the view.
+	 * Wholly inside it by more than the margin, its quads need no test; wholly out of it, none can give a pixel (each
+	 * would be skipped by {@link #outside}); otherwise each is tested.
+	 */
+	@Override
+	public void runBounds(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+		if (!quadCull) {
+			return;
+		}
+		float bx0 = Float.POSITIVE_INFINITY, by0 = Float.POSITIVE_INFINITY, bz0 = Float.POSITIVE_INFINITY;
+		float bx1 = Float.NEGATIVE_INFINITY, by1 = Float.NEGATIVE_INFINITY, bz1 = Float.NEGATIVE_INFINITY;
+		for (int k = 0; k < 8; k++) {
+			float x = (k & 1) == 0 ? minX : maxX, y = (k & 2) == 0 ? minY : maxY, z = (k & 4) == 0 ? minZ : maxZ;
+			float vx = m00 * x + m10 * y + m20 * z + m30, vy = m01 * x + m11 * y + m21 * z + m31, vz = m02 * x + m12 * y + m22 * z + m32;
+			bx0 = Math.min(bx0, vx);
+			by0 = Math.min(by0, vy);
+			bz0 = Math.min(bz0, vz);
+			bx1 = Math.max(bx1, vx);
+			by1 = Math.max(by1, vy);
+			bz1 = Math.max(bz1, vz);
+		}
+		if (ViewPlanes.outsideBox(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, bx0, by0, bz0, bx1, by1, bz1)) {
+			runsOutside = true;
+		} else if (ViewPlanes.inside(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, bx0, by0, bz0, bx1, by1, bz1)) {
+			cellInside = true;
+		}
+	}
 
 	/**
 	 * Are the four corners all further than {@link RenderCulling#QUAD_MARGIN} outside one plane of the view (the space of

@@ -194,6 +194,36 @@ class ViewPlanesTest {
 	}
 
 	@Test
+	void aBoxOutsideHoldsOnlyQuadsThatWouldBeSkipped() {
+		Random r = new Random(1490000);
+		int outsideBoxes = 0;
+		for (int cam = 0; cam < 300; cam++) {
+			double[][] m = clip(r);
+			float[] pl = planes(m);
+			for (int i = 0; i < 300; i++) {
+				float[] c = quad(r, 60, 0);
+				float h = 0.5f + r.nextFloat() * 8;
+				float x0 = c[0] - h, y0 = c[1] - h, z0 = c[2] - h, x1 = c[0] + h, y1 = c[1] + h, z1 = c[2] + h;
+				if (!ViewPlanes.outsideBox(pl, MARGIN, x0, y0, z0, x1, y1, z1)) {
+					continue;
+				}
+				outsideBoxes++;
+				for (int j = 0; j < 20; j++) {
+					float[] q = new float[12];
+					for (int v = 0; v < 4; v++) {
+						q[v * 3] = x0 + r.nextFloat() * (x1 - x0);
+						q[v * 3 + 1] = y0 + r.nextFloat() * (y1 - y0);
+						q[v * 3 + 2] = z0 + r.nextFloat() * (z1 - z0);
+					}
+					assertTrue(outside(pl, q), "a quad within a box out of the view is skipped by its own test too");
+					assertTrue(clippedWhole(m, q), "and clipped whole");
+				}
+			}
+		}
+		assertTrue(outsideBoxes > 1000, "boxes out of view seen: " + outsideBoxes);
+	}
+
+	@Test
 	void aDegenerateMatrixCullsNothing() {
 		float[] pl = new float[ViewPlanes.PLANES * ViewPlanes.STRIDE];
 		ViewPlanes.extract(pl, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -202,5 +232,6 @@ class ViewPlanesTest {
 			assertFalse(outside(pl, quad(r, 1000, 10)));
 		}
 		assertTrue(ViewPlanes.inside(pl, MARGIN, -1e6f, -1e6f, -1e6f, 1e6f, 1e6f, 1e6f));
+		assertFalse(ViewPlanes.outsideBox(pl, MARGIN, 1e5f, 1e5f, 1e5f, 1e6f, 1e6f, 1e6f));
 	}
 }

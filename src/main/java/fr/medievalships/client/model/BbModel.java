@@ -904,6 +904,14 @@ public final class BbModel {
 		/** 1.45.0: back to ship-local blocks (see {@link #pose}). */
 		default void unpose() {
 		}
+
+		/**
+		 * 1.49.0 (équipe O2): after {@link #pose}, the box (in the bone's frame, the space of the runs' positions) that holds
+		 * every run of that frame to come before {@link #unpose}: a hint only (a sink that tests its quads one by one against
+		 * the view needs no test when that box lies wholly inside). The runs and their quads do not change.
+		 */
+		default void runBounds(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+		}
 	}
 
 	/**
@@ -1577,6 +1585,8 @@ public final class BbModel {
 		final int[] runFrom, runTo, runTexture, runClass;
 		/** The carried bones (all but the head): drawn this way only while the pose leaves them at rest. */
 		final int[] carried;
+		/** 1.49.0 (équipe O2): the box of all its quads (min x, y, z, max x, y, z in the head's frame), null without quads. */
+		final float[] bounds;
 
 		RigidGroup(float[] data, int items, int[] bone, int[] end, boolean[] fx, int[] run0, int[] run1, Bone[] exit, float[][] exitParent,
 				int[] runFrom, int[] runTo, int[] runTexture, int[] runClass, int[] carried) {
@@ -1594,6 +1604,26 @@ public final class BbModel {
 			this.runTexture = runTexture;
 			this.runClass = runClass;
 			this.carried = carried;
+			this.bounds = box(data); // 1.49.0 (équipe O2)
+		}
+
+		/** 1.49.0 (équipe O2): the box of the corners of quads baked {@link #QUAD_FLOATS} floats each (null: none). */
+		static float[] box(float[] data) {
+			if (data.length < QUAD_FLOATS) {
+				return null;
+			}
+			float[] b = {Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, Float.NEGATIVE_INFINITY,
+					Float.NEGATIVE_INFINITY};
+			for (int o = 0; o + QUAD_FLOATS <= data.length; o += QUAD_FLOATS) {
+				for (int k = 0; k < 4; k++) {
+					for (int i = 0; i < 3; i++) {
+						float v = data[o + k * 5 + i];
+						b[i] = Math.min(b[i], v);
+						b[3 + i] = Math.max(b[3 + i], v);
+					}
+				}
+			}
+			return b;
 		}
 
 		/** Does the pose leave every carried bone at rest (no rotation, offset or scale of its own)? */
@@ -1766,6 +1796,10 @@ public final class BbModel {
 					if (!posed) {
 						ms.pose(a);
 						posed = true;
+						float[] bb = g.bounds;
+						if (bb != null) {
+							ms.runBounds(bb[0], bb[1], bb[2], bb[3], bb[4], bb[5]); // 1.49.0 (équipe O2)
+						}
 					}
 					int c = g.runClass[r];
 					ms.mesh(g.data, g.runFrom[r], g.runTo[r], c % 3, c >= 3);

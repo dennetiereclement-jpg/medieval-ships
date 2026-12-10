@@ -44,7 +44,7 @@ final class LadderRenderer {
 		int quads = mesh.length / SideLadder.QUAD_FLOATS;
 		RenderLayer layer = RenderLayers.entityCutoutNoCull(texture);
 		queue.submitCustom(matrices, layer, (entry, vertices) -> {
-			MeshEmitter sink = EMITTER.begin(entry, vertices, light, light, light, false, RenderCulling.active(), true); // 1.49.0 (équipe O2): its quads out of view skipped
+			MeshEmitter sink = EMITTER.begin(entry, vertices, light, light, light, false, false, true);
 			sink.mesh(mesh, 0, quads, BbModel.LIGHT_WORLD, false);
 		});
 	}

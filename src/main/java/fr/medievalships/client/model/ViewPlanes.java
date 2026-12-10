@@ -57,6 +57,21 @@ public final class ViewPlanes {
 	}
 
 	/**
+	 * Is an axis-aligned box (in the planes' space) further than {@code margin} outside one of the planes at all its
+	 * corners? Then every quad within it would be skipped by {@link #outside}: none needs a test.
+	 */
+	public static boolean outsideBox(float[] pl, float margin, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+		for (int i = 0; i < PLANES * STRIDE; i += STRIDE) {
+			float a = pl[i], b = pl[i + 1], c = pl[i + 2];
+			// the corner of the box furthest towards the inside of this plane
+			if (a * (a < 0 ? minX : maxX) + b * (b < 0 ? minY : maxY) + c * (c < 0 ? minZ : maxZ) + pl[i + 3] + margin < 0f) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Is an axis-aligned box (in the planes' space) inside every plane by more than {@code -margin} at all its corners? Then
 	 * none of the quads within it can be skipped by {@link #outside}: they need no test.
 	 */
