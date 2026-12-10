@@ -453,7 +453,7 @@ final class CaravanBivouacGameTest {
 			context.runOnClient((MinecraftClient c) -> {
 				if (c.player != null) {
 					double dx = fire.getX() + 0.5 - c.player.getX(), dz = fire.getZ() + 0.5 - c.player.getZ();
-					float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+					float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz)) + 30f; // the fire a little aside, not hidden behind him
 					c.player.setYaw(yaw);
 					c.player.setHeadYaw(yaw);
 					c.player.setPitch(28f);
