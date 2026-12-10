@@ -50,8 +50,11 @@ public final class CaravanGears {
 		/** Up to the gallop straight from a standstill: the horse rears a little (when there is room above it). */
 		REAR;
 
+		/** 1.49.0 (équipe O2): read every frame by the renderer, values() copied its array at each call. */
+		private static final Reaction[] ALL = values();
+
 		public static Reaction of(int ordinal) {
-			Reaction[] all = values();
+			Reaction[] all = ALL;
 			return ordinal >= 0 && ordinal < all.length ? all[ordinal] : NONE;
 		}
 

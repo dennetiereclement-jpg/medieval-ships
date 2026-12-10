@@ -10,6 +10,7 @@ import net.minecraft.client.util.math.MatrixStack;
 
 import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.CaravanShades;
+import fr.medievalships.client.model.ViewPlanes;
 
 /**
  * Writes a model's quads to a vertex consumer with the least work per vertex (1.29.0): the runs of the static mesh
@@ -64,6 +65,16 @@ final class MeshEmitter implements BbModel.MeshSink {
 	static final float MUD_R = 0.50f, MUD_G = 0.39f, MUD_B = 0.27f, MUD_MAX = 0.85f, WET_SIDE = 0.30f, WET_TOP = 0.12f;
 	/** The mud by height (ship-local blocks): full below the first, none above the second. */
 	static final float MUD_LOW = 0.35f, MUD_HIGH = 1.45f;
+	// ---- 1.49.0 (équipe O2): the quads wholly out of the view skipped (RenderCulling.PLANES)
+	/** This command tests its quads against the view (a world command with the culling on; not 1.48.1's way). */
+	private boolean quadCull;
+	/**
+	 * The planes of the view that cut the cell or the rigid group whose runs follow ({@link ViewPlanes#cutMask}): its quads
+	 * are tested against these only; 0 when it is inside the view by more than the quads' margin (no test).
+	 */
+	private int cut = ViewPlanes.ALL;
+	/** The rigid group whose runs follow lies wholly out of the view ({@link #runBounds}): none of its quads is written. */
+	private boolean runsOutside;
 
 	/**
 	 * @param lightWorld lightmap of the faces lit by the world, {@code lightLamps} of the {@code lit} faces (a vessel's
@@ -159,6 +170,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 		weathered = false;
 		ay0 = ay2 = ay3 = 0;
 		ay1 = ayNormal = 1;
+		// 1.49.0 (équipe O2)
+		quadCull = this.cull && RenderCulling.active() && !Rendu149.legacy;
+		cut = ViewPlanes.ALL;
+		runsOutside = false;
 		return this;
 	}
 
@@ -238,6 +253,19 @@ final class MeshEmitter implements BbModel.MeshSink {
 		if (!cull) {
 			return true;
 		}
+		// 1.49.0 (équipe O2): the same cells out of view; the quads of the others tested against the planes that cut them only
+		if (quadCull) {
+			int where = RenderCulling.classify(position, minX, minY, minZ, maxX, maxY, maxZ);
+			if (where < 0) {
+				RenderStats.cellsCulled++;
+				return false;
+			}
+			cut = where;
+			if (where == 0) {
+				RenderStats.cellsInside++;
+			}
+			return true;
+		}
 		boolean visible = RenderCulling.visible(position, minX, minY, minZ, maxX, maxY, maxZ);
 		if (!visible) {
 			RenderStats.cellsCulled++;
@@ -256,6 +284,8 @@ final class MeshEmitter implements BbModel.MeshSink {
 	 */
 	@Override
 	public void pose(float[] a) {
+		cut = ViewPlanes.ALL; // 1.49.0 (équipe O2): a rigid group's runs, no cell: every plane (unless runBounds says)
+		runsOutside = false;
 		ay0 = a[4];
 		ay1 = a[5];
 		ay2 = a[6];
@@ -298,6 +328,8 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void unpose() {
+		cut = ViewPlanes.ALL; // 1.49.0 (équipe O2)
+		runsOutside = false;
 		ay0 = ay2 = ay3 = 0;
 		ay1 = ayNormal = 1;
 		float[] b = baseM, c = baseN;
@@ -326,6 +358,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void mesh(float[] d, int from, int to, int lightClass, boolean twoSided) {
+		if (runsOutside) {
+			RenderStats.quadsOutside += to - from; // 1.49.0 (équipe O2): a rigid group wholly out of the view
+			return;
+		}
 		if ((weathered || grime > 0) && lightClass == BbModel.LIGHT_WORLD) {
 			meshWeathered(d, from, to, twoSided); // 1.46.0: wet, muddy
 			return;
@@ -338,6 +374,9 @@ final class MeshEmitter implements BbModel.MeshSink {
 		int tint = lightClass == BbModel.LIGHT_GLOW ? this.glowTint : this.tint;
 		int o = from * BbModel.QUAD_FLOATS;
 		long drawn = 0;
+		// 1.49.0 (équipe O2): the quads of a cell cut by the view tested against the planes that cut it (inside it: none)
+		int planes = quadCull ? cut : 0;
+		long tested = 0, skipped = 0;
 		for (int q = from; q < to; q++, o += BbModel.QUAD_FLOATS) {
 			float lx = d[o + 20], ly = d[o + 21], lz = d[o + 22];
 			float nx = n00 * lx + n10 * ly + n20 * lz;
@@ -350,6 +389,13 @@ final class MeshEmitter implements BbModel.MeshSink {
 			boolean behind = nx * vx + ny * vy + nz * vz > 0f;
 			if (skipBack && behind) {
 				continue; // seen from behind: the opposite face of its cube is in front of it
+			}
+			if (planes != 0) {
+				tested++; // 1.49.0 (équipe O2)
+				if (outside(d, o, planes, vx, vy, vz)) {
+					skipped++;
+					continue;
+				}
 			}
 			if (override) {
 				// seen from behind (a two-sided face), OpenGL lights its back with the normal reversed: the down normal then
@@ -377,6 +423,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 			}
 		}
 		RenderStats.quads += drawn;
+		if (planes != 0) {
+			RenderStats.quadsOutside += skipped; // 1.49.0 (équipe O2)
+			RenderStats.quadsTested += tested;
+		}
 	}
 
 	/** 1.46.0: {@link #mesh} of plain faces with the weather's colour per corner ({@link #weatherTint}). */
@@ -399,6 +449,13 @@ final class MeshEmitter implements BbModel.MeshSink {
 			float vz = m02 * x + m12 * y + m22 * z + m32;
 			if (skipBack && nx * vx + ny * vy + nz * vz > 0f) {
 				continue;
+			}
+			if (quadCull && cut != 0) {
+				RenderStats.quadsTested++; // 1.49.0 (équipe O2)
+				if (outside(d, o, cut, vx, vy, vz)) {
+					RenderStats.quadsOutside++;
+					continue;
+				}
 			}
 			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
 			if (len > 1e-8f) {
@@ -446,6 +503,13 @@ final class MeshEmitter implements BbModel.MeshSink {
 		if (backCull && !twoSided && behind) {
 			return;
 		}
+		if (quadCull) {
+			RenderStats.quadsTested++; // 1.49.0 (équipe O2): every plane (no cell here)
+			if (outside(p, vx, vy, vz)) {
+				RenderStats.quadsOutside++;
+				return;
+			}
+		}
 		if (glow && shine) {
 			float s = behind ? -1f : 1f;
 			nx = shineX * s;
@@ -472,5 +536,93 @@ final class MeshEmitter implements BbModel.MeshSink {
 			vc.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32,
 					weather ? weatherTint(tint, n[1], y) : tint, uv[k * 2], uv[k * 2 + 1], overlay, light, nx, ny, nz);
 		}
+	}
+
+	// ---- 1.49.0 (équipe O2): the quads wholly out of the view skipped
+
+	/**
+	 * A rigid group's box after {@link #pose}: its eight corners through this frame's matrix, their box against the view.
+	 * Wholly inside it by more than the margin, its quads need no test; wholly out of it, none can give a pixel (each
+	 * would be skipped by {@link #outside}); otherwise each is tested against the planes that cut the box.
+	 */
+	@Override
+	public void runBounds(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+		if (!quadCull) {
+			return;
+		}
+		float bx0 = Float.POSITIVE_INFINITY, by0 = Float.POSITIVE_INFINITY, bz0 = Float.POSITIVE_INFINITY;
+		float bx1 = Float.NEGATIVE_INFINITY, by1 = Float.NEGATIVE_INFINITY, bz1 = Float.NEGATIVE_INFINITY;
+		for (int k = 0; k < 8; k++) {
+			float x = (k & 1) == 0 ? minX : maxX, y = (k & 2) == 0 ? minY : maxY, z = (k & 4) == 0 ? minZ : maxZ;
+			float vx = m00 * x + m10 * y + m20 * z + m30, vy = m01 * x + m11 * y + m21 * z + m31, vz = m02 * x + m12 * y + m22 * z + m32;
+			bx0 = Math.min(bx0, vx);
+			by0 = Math.min(by0, vy);
+			bz0 = Math.min(bz0, vz);
+			bx1 = Math.max(bx1, vx);
+			by1 = Math.max(by1, vy);
+			bz1 = Math.max(bz1, vz);
+		}
+		int where = ViewPlanes.classify(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, bx0, by0, bz0, bx1, by1, bz1);
+		RenderStats.groups++;
+		if (where < 0) {
+			runsOutside = true;
+			RenderStats.groupsOutside++;
+		} else {
+			cut = where;
+			if (where == 0) {
+				RenderStats.groupsInside++;
+			}
+		}
+	}
+
+	/**
+	 * Are the four corners all further than {@link RenderCulling#QUAD_MARGIN} outside one plane of the view (the space of
+	 * the render commands), among {@code planes}? Then no pixel can come from the quad.
+	 */
+	private static boolean outside(int planes, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3,
+			float y3, float z3) {
+		return ViewPlanes.outside(RenderCulling.PLANES, planes, RenderCulling.QUAD_MARGIN, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	}
+
+	/**
+	 * {@link #outside} for the quad of a run at {@code o}, against {@code planes}, its first corner already transformed
+	 * by this command's matrix ({@code vx, vy, vz}): only the planes that corner lies outside of can skip it, so the
+	 * others are transformed (the same expressions as {@link #mesh}) only for those few quads.
+	 */
+	private boolean outside(float[] d, int o, int planes, float vx, float vy, float vz) {
+		int out = ViewPlanes.outsidePlanes(RenderCulling.PLANES, planes, RenderCulling.QUAD_MARGIN, vx, vy, vz);
+		if (out == 0) {
+			return false;
+		}
+		float x = d[o + 5], y = d[o + 6], z = d[o + 7];
+		float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
+		x = d[o + 10];
+		y = d[o + 11];
+		z = d[o + 12];
+		float x2 = m00 * x + m10 * y + m20 * z + m30, y2 = m01 * x + m11 * y + m21 * z + m31, z2 = m02 * x + m12 * y + m22 * z + m32;
+		x = d[o + 15];
+		y = d[o + 16];
+		z = d[o + 17];
+		float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
+		return outside(out, vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	}
+
+	/** The same for a quad given by its four corners ({@link #quad}), against every plane. */
+	private boolean outside(float[] p, float vx, float vy, float vz) {
+		int out = ViewPlanes.outsidePlanes(RenderCulling.PLANES, ViewPlanes.ALL, RenderCulling.QUAD_MARGIN, vx, vy, vz);
+		if (out == 0) {
+			return false;
+		}
+		float x = p[3], y = p[4], z = p[5];
+		float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
+		x = p[6];
+		y = p[7];
+		z = p[8];
+		float x2 = m00 * x + m10 * y + m20 * z + m30, y2 = m01 * x + m11 * y + m21 * z + m31, z2 = m02 * x + m12 * y + m22 * z + m32;
+		x = p[9];
+		y = p[10];
+		z = p[11];
+		float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
+		return outside(out, vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 	}
 }

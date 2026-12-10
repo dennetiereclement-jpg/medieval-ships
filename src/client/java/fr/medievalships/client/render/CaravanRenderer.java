@@ -557,6 +557,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 
 	@Override
 	public void render(State state, MatrixStack matrices, OrderedRenderCommandQueue queue, CameraRenderState cameraState) {
+		// 1.49.0 (équipe O2): left out like the mod's other renderers while the bench measures the frames without them
+		if (RenderStats.skip) {
+			return;
+		}
 		long t0 = System.nanoTime();
 		draw(state, matrices, queue, cameraState);
 		CaravanRenderStats.nanos += System.nanoTime() - t0; // 1.45.0: the cost of the caravans per frame

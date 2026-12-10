@@ -188,6 +188,7 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 				BbModel.Pose pose = pose(glowModel, in, false);
 				int full = LightmapTextureManager.MAX_LIGHT_COORDINATE;
 				MeshEmitter sink = emitter.begin(entry, vertices, full, full, full, true, RenderCulling.active(), true, color);
+				glowModel.rigidGroups = !Rendu149.legacy; // 1.49.0 (équipe O2)
 				glowModel.render(pose, -1, sink);
 				RenderStats.emitNanos += System.nanoTime() - t0;
 			});
@@ -329,6 +330,7 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 					// the effects pass keeps both faces of its translucent beams and water
 					MeshEmitter sink = emitter.begin(entry, vertices, light, lit, fx ? LightmapTextureManager.MAX_LIGHT_COORDINATE : glowLight,
 							fx || glowShines, RenderCulling.active(), !fx);
+					model.rigidGroups = !Rendu149.legacy; // 1.49.0 (équipe O2): its animated bones and what they carry baked in their frame (ShipRigidGroupTest)
 					model.render(pose, visual.textures().size() > 1 ? texture : -1, sink);
 					RenderStats.staticQuadsBaked = BbModel.bakedQuads;
 					RenderStats.emitNanos += System.nanoTime() - t0;
@@ -371,6 +373,11 @@ public class ShipRenderer extends EntityRenderer<ShipEntity, ShipRenderState> {
 						matrices.scale(b.scale(), b.scale(), b.scale());
 					}
 					matrices.translate(-0.5, 0, -0.5);
+					// 1.49.0 (équipe O2): a piece of furniture out of the frame's view is not submitted (the same picture)
+					if (Rendu149.blockOutOfView(matrices)) {
+						matrices.pop();
+						continue;
+					}
 					queue.submitBlock(matrices, decor.states[i], b.glow() && lampsOn ? glowLight : lit, OverlayTexture.DEFAULT_UV, 0);
 					RenderStats.decorBlocks++;
 					matrices.pop();

@@ -136,8 +136,11 @@ public final class Gangplank {
 	public enum State {
 		RETRACTED, DEPLOYING, DEPLOYED, RETRACTING;
 
+		/** 1.49.0 (équipe O2): read every frame by the renderer, values() copied its array at each call. */
+		private static final State[] VALUES = values();
+
 		public static State of(int ordinal) {
-			State[] v = values();
+			State[] v = VALUES;
 			return ordinal >= 0 && ordinal < v.length ? v[ordinal] : RETRACTED;
 		}
 
