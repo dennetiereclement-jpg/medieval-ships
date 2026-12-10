@@ -416,6 +416,7 @@ final class CaravanBivouacGameTest {
 		check.accept(Integer.valueOf(2).equals(cook[0]) && Integer.valueOf(0).equals(cook[1]),
 				"caravanes 1.49 (B): the fire cooks the food (" + cook[0] + " cooked, " + cook[1] + " still on it)");
 		server.runCommand("kill @e[type=minecraft:item]");
+		server.runCommand("clear @a"); // what he picked up would fill the hand the fire wants empty
 
 		// ---- the night: the captures, the cocher by the fire, the night in the caravan
 		server.runCommand("time set 18000");
@@ -605,11 +606,16 @@ final class CaravanBivouacGameTest {
 				"caravanes 1.49 (B): the whistle folds the camp (phase " + whistle[0] + ", " + whistle[1] + ")");
 		waitPhase(context, server, CaravanCamp.NONE, 420);
 
-		// ---- far away: it folds by itself
-		pitchByCommand(context, server);
+		// ---- far away: it folds by itself (the whistle's call first brings the caravan: no camp until it stops)
+		boolean again = pitchByCommand(context, server);
+		for (int i = 0; i < 30 && !again; i++) {
+			context.waitTicks(10);
+			again = pitchByCommand(context, server);
+		}
 		waitPhase(context, server, CaravanCamp.UP, 120);
 		context.waitTicks(20);
-		JungleGameTest.tp(server, cx + 30, Y + 2, cz + 45, 0, 0);
+		double[] at = server.computeOnServer(srv -> new double[] {active(srv).getX(), active(srv).getZ()});
+		JungleGameTest.tp(server, at[0] + 20, Y + 2, at[1] + 50, 0, 0);
 		context.waitTicks(10);
 		Object[] far = server.computeOnServer(srv -> {
 			CaravanEntity c = active(srv);
