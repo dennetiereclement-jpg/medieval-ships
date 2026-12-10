@@ -161,6 +161,64 @@ final class CaravanArmorGameTest {
 		});
 	}
 
+	// 1.49.2 (équipe C) : la barde au bivouac. La caravane royale campe (/caravane camp) ; le cheval, dételé, va au bout de sa
+	// longe et broute : deux captures du cheval libre (la tête basse quand il broute). Rien n'est vérifié ici (le bivouac a
+	// son propre test) : seulement journalisé, pour ne pas faire échouer le scénario sur un terrain qu'il n'aime pas.
+	private static void camp(ClientGameTestContext context, TestServerContext server, Consumer<String> log, Consumer<String> shot, double cx, double cz) {
+		int id = summonRoyal(server, cx, cz);
+		context.waitTicks(10);
+		if (id < 0) {
+			log.accept("caravanes 1.49.2: camp: no caravan");
+			return;
+		}
+		server.runCommand("execute as @p run caravane camp");
+		double[] horse = null;
+		for (int t = 0; t < 400 && horse == null; t += 10) {
+			context.waitTicks(10);
+			horse = server.computeOnServer(srv -> {
+				CaravanEntity c = active(srv);
+				if (c == null || c.bivouac149().testStage() != fr.medievalships.caravan.CaravanBivouac.FREE) {
+					return null;
+				}
+				double[] h = c.bivouac149().testHorse();
+				return h == null ? null : c.pose().toWorld(h[0], 0, h[2]);
+			});
+		}
+		log.accept("caravanes 1.49.2: camp: the horse free on its lead " + (horse != null));
+		if (horse != null) {
+			server.runCommand("gamemode spectator @a");
+			for (int k = 0; k < 2; k++) {
+				context.waitTicks(k == 0 ? 40 : 100);
+				double[] e = server.computeOnServer(srv -> {
+					CaravanEntity c = active(srv);
+					double[] h = c == null ? null : c.bivouac149().testHorse();
+					if (h == null) {
+						return null;
+					}
+					double[] w = c.pose().toWorld(h[0], 0, h[2]);
+					// the horse's yaw in the caravan's frame, turned to the world: an eye on its left, a little in front
+					double yaw = Math.toRadians(c.getYaw() + h[3]);
+					double fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = fz, lz = -fx;
+					return new double[] {w[0] + fx * 1.6 + lx * 2.6, c.getY() + 2.1, w[2] + fz * 1.6 + lz * 2.6, w[0], c.getY() + 1.0, w[2], h[4]};
+				});
+				if (e == null) {
+					break;
+				}
+				JungleGameTest.look(server, e[0], e[1], e[2], e[3], e[4], e[5]);
+				context.waitTicks(12);
+				shot.accept("caravanes_1492_bivouac" + (k == 0 ? "" : "_2"));
+				log.accept("caravanes 1.49.2: camp: capture " + k + ", the horse's activity " + (int) e[6]);
+			}
+			server.runCommand("gamemode creative @a");
+		}
+		command(server, "execute as @p run caravane renvoyer");
+		server.computeOnServer(srv -> {
+			CaravanManager.dismiss(me(srv), "renvoi");
+			return null;
+		});
+		context.waitTicks(10);
+	}
+
 	static void run(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check, Consumer<String> log,
 			Consumer<String> shot, int x0, int z0) {
 		final double cx = x0 + 0.5, cz = z0 - 30.0;
@@ -194,9 +252,9 @@ final class CaravanArmorGameTest {
 		log.accept("caravanes 1.48: bardings read: " + models);
 		boolean allPans = true;
 		for (CaravanType t : CaravanType.ALL) {
-			allPans &= models.contains(" " + t.id() + "=38");
+			allPans &= models.contains(" " + t.id() + "=40"); // 1.49.2 (équipe C) : vingt pans par flanc
 		}
-		check.accept(allPans, "caravanes 1.48: the ten bardings read, thirty-eight pans of cloth each (" + models + ")");
+		check.accept(allPans, "caravanes 1.49.2: the ten bardings read, forty pans of cloth each (" + models + ")");
 
 		// ---- /caravane armure: the choice and the list; a word unknown refused
 		Object[] shown = typed(server, "caravane armure");
@@ -244,6 +302,11 @@ final class CaravanArmorGameTest {
 		ConfigManager.server().caravanes.armorChoice = true;
 		typed(server, "caravane armure auto");
 		context.waitTicks(4);
+		// 1.49.2 (équipe C) : la barde royale de la troisième passe, attelée à l'arrêt (trois quarts avant et arrière)
+		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.5, 2.2, 1.9, 0.3, 1.05)), 12);
+		shot.accept("caravanes_1492_arret");
+		view(context, server, server.computeOnServer(srv -> around(active(srv), -1.6, 2.4, 2.3, -0.6, 1.1)), 8);
+		shot.accept("caravanes_1492_arret_arriere");
 
 		// ---- at full speed: the cloth flares on the client, the pans posed each frame (a capture in profile)
 		long posed0 = context.computeOnClient((MinecraftClient c) -> ArmorCloth.posed);
@@ -255,7 +318,7 @@ final class CaravanArmorGameTest {
 			return null;
 		});
 		double maxFlare = 0, maxTrail = 0;
-		boolean shotTaken = false;
+		boolean shotTaken = false, backTaken = false;
 		for (int i = 0; i < 60; i++) {
 			context.waitTicks(1);
 			double[] cloth = context.computeOnClient((MinecraftClient c) -> {
@@ -271,6 +334,10 @@ final class CaravanArmorGameTest {
 			if (!shotTaken && hz >= cz + 9.0) {
 				shot.accept("caravanes_148_galop");
 				shotTaken = true;
+			}
+			if (shotTaken && !backTaken && hz >= cz + 12.0) {
+				shot.accept("caravanes_1492_galop_arriere"); // 1.49.2 (équipe C) : la croupe au galop, de trois quarts arrière
+				backTaken = true;
 			}
 		}
 		long posed1 = context.computeOnClient((MinecraftClient c) -> ArmorCloth.posed);
@@ -359,6 +426,7 @@ final class CaravanArmorGameTest {
 		context.waitTicks(5);
 		command(server, "execute as @p run caravane renvoyer");
 		context.waitTicks(10);
+		camp(context, server, log, shot, cx, cz);
 
 		// ---- clean up: nothing of this test left for the next ones
 		ConfigManager.server().caravanes.armorChoice = choiceSetting;

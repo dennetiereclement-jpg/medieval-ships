@@ -1376,6 +1376,51 @@ foulée, virages, amortis), jusqu'à la distance des détails ; au-delà ils pen
 | `armorChoice` | serveur et client | `true` | Le choix de l'armure est permis ; `false` : `/caravane armure <style>` est refusé et chaque cheval porte celle de sa caravane (les choix restent sauvegardés). |
 | `armorCloth` | client | `true` | Les pans de tissu flottent avec l'allure ; `false` : ils pendent. |
 
+### Armures, troisième passe (1.49.2)
+
+Les 10 armures sont refaites en vraies bardes de tournoi qui habillent tout le cheval (générateur
+`tools/caravanes_chevaux/armures.py`, détails dans `docs/CARAVANES_CHEVAUX.md` §2, §3, §6 et §9) :
+
+- **caparaçon coupé à la selle** : devant, le poitrail (plein sur les côtés, ouvert entre les antérieurs, une bricole
+  en travers) et les épaules ; derrière, un dôme de croupe en marches douces qui descend vers un panneau arrière, fente
+  bordée pour la queue (évasée en haut) ; les flancs tombent en **20 pans** par côté, bas découpé sous une bordure du
+  thème ;
+- **couvre-crinière** profond des deux côtés, avec sa crête (drap, lames d'acier ou écailles) ;
+- **tête** : testière de drap percée pour les yeux, ou chanfrein (acier, cuir, os) à garde-joues ; ornement du thème
+  (fleuron, pointe, bois de cerf, cristal, lunettes, évent, plumes, boussole, cornes), aucun fanion ;
+- **selle de guerre** (arçon, troussequin enveloppant, quartiers, étrivières, étriers, sangle) sur un tapis ;
+- **textures** (256 × 256) : plis, semis de petits motifs, champs partis, hermine, bordures brodées, métal à reflets et
+  rivets, écailles, lamelles, usure.
+
+Une forme par thème :
+
+| Armure | Tête | Encolure | Poitrail, épaules | Croupe | Bas |
+|---|---|---|---|---|---|
+| Royale | testière, fleuron | drap | drap | drap semé de lys | arrondi, hermine, glands |
+| Guerrier | chanfrein d'acier, pointe | lames | acier riveté | acier riveté, flançois | jupe courte en pointes |
+| Druide | testière, bois de cerf | drap | écorce | drap semé de feuilles | feuilles, lierre, glands |
+| Arcanique | testière, cristal, yeux lumineux | drap | drap | drap, runes lumineuses | pointes, runes |
+| Ingénieur | cuir, lunettes | drap | drap, sangles | drap | carré, clous |
+| Caravane industrielle | chanfrein, évent lumineux | lames | acier | lamelles (pans aussi), évents | lames |
+| Ruines | testière, plumes | drap usé | drap usé | drap usé, spirale | déchiré |
+| Corsaire | testière, boussole | drap | drap parti | drap parti noir et rouge | pointes, clous, glands |
+| Archimage | testière, cristal | drap | drap | drap semé d'étoiles et de lunes | vagues, glands |
+| Chasseur de dragons | chanfrein d'os, cornes | écailles | écailles | écailles | crocs |
+
+Commandes, réglages et sauvegarde ne changent pas (`/caravane armure`, `armorChoice`, `armorCloth`, donnée suivie
+`ARMOR_148C`, distance des détails). Un seul changement de comportement : **bardé, le cheval externe ne fouette plus de
+la queue à l'arrêt** (l'extra `TailSwish` cède la place à `Sniff`). Son tronçon de queue (10 px) part presque en
+travers dans `TailSwish` et passerait à travers le panneau arrière (jusqu'à 1,25 px). Le cheval de secours garde ce
+geste : son tronçon, court, passe dans la fente évasée. Sans armure, rien ne change.
+
+Coût (mesuré en local, cheval de secours au galop, pans posés à chaque image) : 489 → 799 quads par cheval et par image
+en moyenne (+63 %), 23 → 32 µs de calcul par cheval et par image, pose du cheval comprise (+35 %). Les textures passent
+de 135 à 286 Ko au total (PNG, toujours 256 × 256). Le code qui dessine les armures n'a pas changé : rien n'est alloué par image.
+
+Pas vu en jeu sur le cheval externe : la CI ne l'a pas. Les captures en jeu (`caravanes_1492_arret`,
+`caravanes_1492_arret_arriere`, `caravanes_1492_galop_arriere`, `caravanes_1492_bivouac`, `caravanes_1492_bivouac_2`)
+montrent le cheval de secours.
+
 ### Bordures du toit et regard du cocher (1.48.1)
 
 **Bordures du toit** (os `tissu_*` et `rideau_*` des 10 caravanes, modèle complet et LOD). Avant, tous les pans

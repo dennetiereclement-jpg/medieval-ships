@@ -120,6 +120,8 @@ public final class HorseGait {
 	private double phase, idleTime, backTime, turnTime;
 	private String extra;
 	private double extraTime, extraLength, nextExtra;
+	// 1.49.2 (équipe C) : false, l'extra TailSwish cède la place à Sniff (voir tailSwish1492)
+	private boolean tailSwish1492 = true;
 	/** Seconds at rest (stopped, the idle playing): a long wait brings {@link #PAWING} now and then. */
 	private double restTime;
 	/** The reaction playing (null when none): its animation, how it is mixed, its time (s), its length (s), its pace, its weight. */
@@ -202,6 +204,9 @@ public final class HorseGait {
 			nextExtra -= dt;
 			if (nextExtra <= 0) {
 				String pick = EXTRAS.get(random.nextInt(EXTRAS.size()));
+				if (!tailSwish1492 && pick.equals("TailSwish")) {
+					pick = "Sniff"; // 1.49.2 (équipe C)
+				}
 				if (restTime > PAWING_AFTER && has(PAWING) && random.nextInt(3) > 0) {
 					pick = PAWING; // a long wait: the horse paws the ground
 				}
@@ -671,6 +676,13 @@ public final class HorseGait {
 	/** The idle extra playing now (null when none). */
 	public String extra() {
 		return extra;
+	}
+
+	// 1.49.2 (équipe C) : bardé, le cheval externe ne fouette plus de la queue à l'arrêt : son tronçon de queue (10 px,
+	// presque en travers dans TailSwish) passerait à travers le panneau arrière de la barde. Les autres extras restent.
+	/** Whether the idle extra {@code TailSwish} may be picked (true by default); false: {@code Sniff} instead. */
+	public void tailSwish1492(boolean allowed) {
+		tailSwish1492 = allowed;
 	}
 
 	/** The weight of an animation now (tests, the gametest's log). */

@@ -312,14 +312,15 @@ class CaravanModelTest {
 	/**
 	 * The four test vectors of the armours' contract (royal armour, {@code docs/CARAVANES_CHEVAUX.md} §1.9), in the raw
 	 * frame, pixels: min then max corner. A rotated element on a rotated bone (the chamfron plate on the skull), an element
-	 * on the neck turned at rest (a slice of the mane's cover), a rotated element on a bone not turned (the breast strap
-	 * round the corner of the chest), a plain one (the caparison's flank); second pass of 1.48.0.
+	 * on the neck turned at rest (a slice of the mane's cover), a rotated element on a bone not turned (the bevel of the
+	 * left shoulder plate), a plain one (the caparison's flank); third pass of 1.49.2 (équipe C), the same values with
+	 * tools/caravanes_chevaux/rig.py.
 	 */
 	static final Object[][] VECTORS = {
-			{"chanfrein_front", new double[] {-28.078, 36.740, -3.05, -24.825, 39.849, 3.05}},
-			{"cou_g1", new double[] {-19.665, 35.816, -3.62, -18.046, 37.960, -3.32}},
-			{"bricole_coin_g", new double[] {-15.767, 25.700, -8.609, -14.951, 26.600, -7.413}},
-			{"caparacon_g", new double[] {-13.6, 19.8, -9.25, 16.0, 28.6, -9.0}}};
+			{"chanfrein_front", new double[] {-30.138, 35.097, -3.35, -25.432, 39.581, 3.35}},
+			{"cou_g1", new double[] {-21.466, 33.447, -5.25, -17.800, 38.796, -4.95}},
+			{"epaule_biseau_g", new double[] {-15.300, 29.509, -8.470, -5.200, 31.400, -7.372}},
+			{"caparacon_g", new double[] {-17.6, 20.2, -9.27, 3.2, 29.9, -9.03}}};
 
 	@Test
 	void theRoyalArmourSitsOnTheModsHorseAsTheContractSays() {
@@ -354,7 +355,7 @@ class CaravanModelTest {
 		double[] leg = horseExtent(rig, rest, "FrontLeft");
 		double side = Math.signum(leg[0] + leg[3]);
 		assertTrue(side != 0, "the left foreleg is on one side");
-		for (String left : List.of("bricole_coin_g", "caparacon_g", "cou_g1", "pan_g3")) {
+		for (String left : List.of("epaule_biseau_g", "caparacon_g", "cou_g1", "pan_g3")) {
 			double[] e = partExtent(rig, rig.attach(single(royal, left)), 0, rest);
 			assertTrue(side > 0 ? e[0] > 0.1 : e[3] < -0.1,
 					left + " on the left foreleg's side: " + java.util.Arrays.toString(e));
