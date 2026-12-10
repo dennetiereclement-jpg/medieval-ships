@@ -1,0 +1,400 @@
+[17:25:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.46: the planted arrows roll with it (caravan 2.100 blocks, arrow 2.100)
+[17:25:07] [Server thread/INFO]: Teleported Player242 to 21130.719000, -59.000000, 80.617000
+[17:25:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.46: a planted arrow is picked up as usual (1 picked, 2 left, arrows in hand 0 -> 1)
+[17:25:07] [Server thread/INFO]: Teleported Player242 to 21133.619000, -58.620000, 72.350000
+[17:25:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.46: dismissed, the arrows left in it fall where they were (2 items)
+[17:25:07] [Server thread/INFO]: Killed 2 entities
+[17:25:07] [Server thread/INFO]: Killed Arrow
+[17:25:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.46: server, driving over the mound: slopes and fords 3.62 µs per caravan tick (444 ticks), the motion 187.5 µs, the whole tick 228.9 µs (1.6 % of it)
+[17:25:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.46: the server's part of the slopes and fords is measured and small (3.62 µs per tick)
+[17:25:08] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:25:08] [Server thread/INFO]: No entity was found
+[17:25:08] [Server thread/INFO]: No entity was found
+[17:25:08] [Server thread/INFO]: No blocks were filled
+[17:25:08] [Server thread/INFO]: Successfully filled 1980 block(s)
+[17:25:08] [Server thread/INFO]: Successfully filled 539 block(s)
+[17:25:08] [Server thread/INFO]: No blocks were filled
+[17:25:08] [Server thread/INFO]: No blocks were filled
+[17:25:08] [Server thread/INFO]: No blocks were filled
+[17:25:08] [Server thread/INFO]: Unmarked 27 chunks in minecraft:overworld from [1319, -2] to [1321, 6] for force loading
+[17:25:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.46: done
+[17:25:08] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:25:08] [Server thread/INFO]: Set the time to 6000
+[17:25:08] [Server thread/INFO]: Marked 28 chunks in minecraft:overworld from [1306, -2] to [1310, 4] to be force loaded
+[17:25:08] [Server thread/INFO]: Teleported Player242 to 20910.500000, -49.000000, -28.000000
+[17:25:09] [Server thread/INFO]: Successfully filled 11716 block(s)
+[17:25:09] [Server thread/INFO]: No blocks were filled
+[17:25:09] [Server thread/INFO]: Successfully filled 11716 block(s)
+[17:25:09] [Server thread/INFO]: No blocks were filled
+[17:25:09] [Server thread/INFO]: Successfully filled 1212 block(s)
+[17:25:09] [Server thread/INFO]: No blocks were filled
+[17:25:10] [Render thread/INFO]: [System] [CHAT] Destination de votre caravane : x, z : 20921, 18, à 40 m. Le cheval connaît le chemin.
+[17:25:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: /caravane destination 40 blocks away, synced to the driver (1 , state 3, x 20920.5)
+[17:25:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: destination 40 blocks away: arrived 1 after 267 ticks, 4.69 blocks from it (closest 4.86), speed near it 0.09, step 0, event 1 (34.89 blocks travelled), said ROUTE_ARRIVED, HUD 40 m/5 m, 2225 frames, 2218 led
+[17:25:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the driver never steering, the horse leads there and stops about five blocks from it (4.69 blocks, speed 0.00)
+[17:25:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: at a walk near the destination (0.09 b/t)
+[17:25:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the HUD's compass strip shows the distance and the horse leading (40 m, 631 frames)
+[17:25:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: arrived: destination cleared, the event with the road travelled (34.89), the driver's words (ROUTE_ARRIVED)
+[17:25:28] [Server thread/INFO]: Player242 stopped riding Royal Caravan
+[17:25:28] [Server thread/INFO]: Successfully filled 111 block(s)
+[17:25:28] [Server thread/INFO]: Successfully filled 162 block(s)
+[17:25:28] [Render thread/INFO]: [System] [CHAT] Destination de votre caravane : x, z : 20951, 7, à 47 m. Le cheval connaît le chemin.
+[17:25:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: T road, destination on the left branch: horse at x 32.35, z 0.98 (yaw -89.87), on the bar from x 2.33 to 32.35, on the path 99 %, arrived 1
+[17:25:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: at a T the horse takes the branch of its destination, the left one (x 32.35, never right of 2.33)
+[17:25:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: on the road all the way (99 %), and it arrives (1)
+[17:25:47] [Server thread/INFO]: Player242 stopped riding Royal Caravan
+[17:25:47] [Server thread/INFO]: Successfully filled 273 block(s)
+[17:25:48] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:25:48] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -14.300000
+[17:25:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: two presses of the whistle key: « suis-moi » (true, 1)
+[17:25:49] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -13.800000
+[17:25:49] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -13.300000
+[17:25:50] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -12.800000
+[17:25:50] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -12.300000
+[17:25:50] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -11.800000
+[17:25:50] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -11.300000
+[17:25:50] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -10.800000
+[17:25:51] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -10.300000
+[17:25:51] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -9.800000
+[17:25:51] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -9.300000
+[17:25:51] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -8.800000
+[17:25:51] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -8.300000
+[17:25:52] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -7.800000
+[17:25:52] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -7.300000
+[17:25:52] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -6.800000
+[17:25:52] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -6.300000
+[17:25:52] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -5.800000
+[17:25:53] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -5.300000
+[17:25:53] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -4.800000
+[17:25:53] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -4.300000
+[17:25:53] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -3.800000
+[17:25:53] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -3.300000
+[17:25:54] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -2.800000
+[17:25:54] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -2.300000
+[17:25:54] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -1.800000
+[17:25:54] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -1.300000
+[17:25:54] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -0.800000
+[17:25:55] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, -0.300000
+[17:25:55] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 0.200000
+[17:25:55] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 0.700000
+[17:25:55] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 1.200000
+[17:25:55] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 1.700000
+[17:25:56] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 2.200000
+[17:25:56] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 2.700000
+[17:25:56] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 3.200000
+[17:25:56] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 3.700000
+[17:25:56] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 4.200000
+[17:25:57] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 4.700000
+[17:25:57] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 5.200000
+[17:25:57] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 5.700000
+[17:25:57] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 6.200000
+[17:25:57] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 6.700000
+[17:25:58] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 7.200000
+[17:25:58] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 7.700000
+[17:25:58] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 8.200000
+[17:25:58] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 8.700000
+[17:25:58] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 9.200000
+[17:25:59] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 9.700000
+[17:25:59] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 10.200000
+[17:25:59] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 10.700000
+[17:25:59] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 11.200000
+[17:26:00] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 11.700000
+[17:26:00] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 12.200000
+[17:26:00] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 12.700000
+[17:26:00] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 13.200000
+[17:26:00] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 13.700000
+[17:26:01] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 14.200000
+[17:26:01] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 14.700000
+[17:26:01] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 15.200000
+[17:26:01] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 15.700000
+[17:26:01] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 16.200000
+[17:26:02] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 16.700000
+[17:26:02] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 17.200000
+[17:26:02] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 17.700000
+[17:26:02] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 18.200000
+[17:26:02] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 18.700000
+[17:26:03] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 19.200000
+[17:26:03] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 19.700000
+[17:26:03] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 20.200000
+[17:26:03] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 20.700000
+[17:26:03] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 21.200000
+[17:26:04] [Server thread/INFO]: Teleported Player242 to 20930.500000, -59.000000, 21.700000
+[17:26:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: suis-moi: the horse 34.97 blocks on, 6.73 blocks behind him when he stopped (at most 14.31 on the way), speed 0.00, following true, state -1/8, said FOLLOW_START
+[17:26:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: it follows him walking (34.97 blocks, at most 14.31 behind)
+[17:26:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: it stops five to eight blocks behind him when he stops (6.73)
+[17:26:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: whistled again, it stops following (false, said FOLLOW_END)
+[17:26:12] [Server thread/INFO]: Changed the block at 20944, -59, 4
+[17:26:12] [Render thread/INFO]: Loaded 96 advancements
+[17:26:12] [Render thread/INFO]: [System] [CHAT] Le compas indique la magnétite (x, z : 20945, 5), à 28 m : le cheval connaît le chemin.
+[17:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: lodestone compass at 20944, -59, 4: destination 20944.50, 4.50, set 1 then 0 more
+[17:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: a lodestone compass in hand while driving: the destination is the lodestone, once (1, 0)
+[17:26:15] [Server thread/INFO]: Player242 stopped riding Royal Caravan
+[17:26:15] [Server thread/INFO]: Changed the block at 20944, -59, 4
+[17:26:15] [Server thread/INFO]: Destination de votre caravane : x, z : 1, 1, à 21 km.
+[17:26:15] [Server thread/INFO]: Destination effacée.
+[17:26:15] [Server thread/INFO]: Destination effacée.
+[17:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: /caravane destination maison 1  -> 0.50, 0.50; shown 1; effacer 1; 120 -340 1
+[17:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: /caravane destination maison, shown, effacer (1, 1, 1)
+[17:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: /caravane destination <x> <z> (1)
+[17:26:15] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:26:15] [Server thread/INFO]: No items were found on player Player242
+[17:26:15] [Server thread/INFO]: No blocks were filled
+[17:26:15] [Server thread/INFO]: No blocks were filled
+[17:26:15] [Server thread/INFO]: No blocks were filled
+[17:26:15] [Server thread/INFO]: No blocks were filled
+[17:26:15] [Server thread/INFO]: No blocks were filled
+[17:26:15] [Server thread/INFO]: No blocks were filled
+[17:26:15] [Render thread/INFO]: [System] [CHAT] Destination de votre caravane : la maison (x, z : 1, 1), à 21 km. Le cheval connaît le chemin.
+[17:26:15] [Render thread/INFO]: [System] [CHAT] Destination de votre caravane : x, z : 120, -340, à 21 km. Le cheval connaît le chemin.
+[17:26:15] [Server thread/INFO]: Unmarked 35 chunks in minecraft:overworld from [1306, -2] to [1310, 4] for force loading
+[17:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47 A: done
+[17:26:15] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:26:15] [Server thread/INFO]: Set the time to 6000
+[17:26:15] [Server thread/INFO]: Set the weather to clear
+[17:26:15] [Server thread/INFO]: Marked 27 chunks in minecraft:overworld from [1322, -2] to [1324, 6] to be force loaded
+[17:26:15] [Server thread/INFO]: Teleported Player242 to 21182.500000, -49.000000, 0.500000
+[17:26:16] [Server thread/INFO]: Successfully filled 11616 block(s)
+[17:26:16] [Server thread/INFO]: No blocks were filled
+[17:26:16] [Server thread/INFO]: Successfully filled 8228 block(s)
+[17:26:16] [Server thread/INFO]: No blocks were filled
+[17:26:16] [Server thread/INFO]: No entity was found
+[17:26:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the settings' defaults (beasts tied, passengers, villages, 4 beasts, the trot)
+[17:26:17] [Server thread/INFO]: No items were found on player Player242
+[17:26:17] [Server thread/INFO]: Set Player242's game mode to Survival Mode
+[17:26:17] [Server thread/INFO]: Applied effect Resistance to Player242
+[17:26:17] [Server thread/INFO]: Applied effect Saturation to Player242
+[17:26:17] [Server thread/INFO]: Replaced a slot on Player242 with [Lead]
+[17:26:17] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[17:26:17] [Server thread/INFO]: Player242 has made the advancement [Best Friends Forever]
+[17:26:17] [Render thread/INFO]: [System] [CHAT] Player242 has made the advancement [Best Friends Forever]
+[17:26:17] [Render thread/INFO]: Loaded 102 advancements
+[17:26:17] [Server thread/INFO]: Teleported Player242 to 21180.219000, -59.000000, 0.550000
+[17:26:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: a dog held on a leash, Shift + right click on the body: riding 1, seat 1, sitting 1; leads 1 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 0 lying; event seat 1
+[17:26:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the dog held on a leash boards by Shift + right click on the body, on a seat inside (1)
+[17:26:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the dog sits on its seat (server)
+[17:26:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: its lead given back, none lost nor doubled (1 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 0 lying)
+[17:26:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: CaravanCargo.MOB_BOARDED told with its seat (1, seat 1)
+[17:26:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the client sees the dog sitting in the caravan (true, true, 1.95 above the floor's origin)
+[17:26:19] [Server thread/INFO]: Teleported Player242 to 21177.100000, -58.520000, -4.950000
+[17:26:20] [Server thread/INFO]: Teleported Player242 to 21180.219000, -59.000000, 0.550000
+[17:26:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: a cow does not board (too big), still held by the player
+[17:26:22] [Server thread/INFO]: Teleported Player242 to 21180.219000, -59.000000, 0.550000
+[17:26:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: a villager boards too (seat 2, 2 creatures aboard)
+[17:26:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the creatures aboard synced (128)
+[17:26:24] [Server thread/INFO]: Teleported Player242 to 21176.500000, -59.000000, -4.550000
+[17:26:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: Shift + right click on the rear door: 0 aboard; dog at local z -3.80, villager -3.80 (rear -2.85)
+[17:26:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the owner's Shift + right click on the rear door sets the creatures down at the door, behind the body, clear of it
+[17:26:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the dog stands up again (it was not told to sit)
+[17:26:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: nobody set down by the guard while the owner is near (0)
+[17:26:27] [Server thread/INFO]: Teleported Player242 to 21180.219000, -59.000000, 0.550000
+[17:26:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: a cow held on a leash, right click on the body: tied 1; leads 2 held, 1 leashed, 0 lying -> 2 held, 1 leashed, 0 lying
+[17:26:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the right click on the body, lead in hand, ties the cow held behind the caravan
+[17:26:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the lead stays in hand, none lost nor doubled (2 held, 1 leashed, 0 lying)
+[17:26:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: CaravanCargo.ANIMAL_TIED told, with the owner (1)
+[17:26:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: standing, the cow walks to its place behind the rear (local 1.36, -3.70, rear -2.85, 1.36 from its place)
+[17:26:33] [Server thread/INFO]: Teleported Player242 to 21180.360000, -59.000000, -3.196000
+[17:26:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: a click on the cow takes its leash back in hand (2 held, 1 leashed, 0 lying)
+[17:26:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: tied again (class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]])
+[17:26:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: with a beast tied, the third press is refused: the trot (step 2, 1 refusals)
+[17:26:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: driving at the trot (0.17 b/t, the trot 0.17): the cow at local 0.00, -4.80, at worst 1.10 from its place; brought back 0 times
+[17:26:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the caravan rolls at the trot (0.17 b/t)
+[17:26:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the cow follows behind the rear, at its place, still tied (at worst 1.10)
+[17:26:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the HUD shows the beast tied and a padlock on the gallop (1, 1 padlock)
+[17:26:42] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2004ms or 40 ticks behind
+[17:26:46] [Server thread/INFO]: Player242 stopped riding Royal Caravan
+[17:26:46] [Server thread/INFO]: Teleported Player242 to 21179.000000, -59.000000, 19.635000
+[17:26:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: dismissed, the owner near: leads 2 held, 1 leashed, 0 lying -> 2 held, 1 leashed, 0 lying, back to the owner 1
+[17:26:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: dismissed with its owner near, the leash goes back to his hand, nothing lying, nothing doubled (2 held, 1 leashed, 0 lying)
+[17:26:47] [Server thread/INFO]: Teleported Player242 to 21179.500000, -59.000000, 53.985000
+[17:26:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: dismissed, the owner far: tied class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]], leads 2 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 1 lying (1 tied so far)
+[17:26:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: dismissed with its owner far, the cow's lead falls at its feet: one lead, never lost nor doubled (2 held, 0 leashed, 1 lying)
+[17:26:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: the cow is still there, unhurt
+[17:26:47] [Server thread/INFO]: Killed Lead
+[17:26:47] [Server thread/INFO]: Teleported Player242 to 21180.500000, -59.000000, 0.500000
+[17:26:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: a villager aboard, the caravan dismissed: it steps down beside, unhurt (class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]], y -59.00)
+[17:26:52] [Server thread/INFO]: Teleported Player242 to 21179.500000, -59.000000, 70.500000
+[17:26:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: the owner 70.00 blocks away (stay range 48.00): riding 1 -> 0, set down 1 (boarded again: class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]])
+[17:26:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: its owner gone far, the caravan sets its creatures down
+[17:26:54] [Server thread/INFO]: Teleported Player242 to 21180.500000, -59.000000, 0.500000
+[17:26:55] [Server thread/INFO]: Set Player242's game mode to Creative Mode
+[17:26:55] [Server thread/INFO]: Player242 has reached the goal [Inséparables]
+[17:26:55] [Server thread/INFO]: Teleported Player242 to 21185.500000, -59.000000, 14.500000
+[17:26:55] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[17:26:55] [Render thread/INFO]: [System] [CHAT] Player242 has reached the goal [Inséparables]
+[17:26:55] [Render thread/INFO]: Loaded 102 advancements
+[17:27:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: through a village (5 hearts): heads turned 40, children's runs 4 (at most 2 at once), golem's flowers 1 (looking 399 ticks), children against the body 0
+[17:27:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: rolling through a village, the villagers turn their heads (40)
+[17:27:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: a few children run beside the caravan (4 runs, 2 at once)
+[17:27:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: no child hurt by the caravan
+[17:27:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: at five hearts, the golem holds its flower out to the horse (1, 399 ticks)
+[17:27:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: out of the village, the children stop running (0)
+[17:27:07] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:27:07] [Server thread/INFO]: No entity was found
+[17:27:07] [Server thread/INFO]: No entity was found
+[17:27:07] [Server thread/INFO]: Removed 2 item(s) from player Player242
+[17:27:07] [Server thread/INFO]: Removed every effect from Player242
+[17:27:07] [Server thread/INFO]: No blocks were filled
+[17:27:07] [Server thread/INFO]: No blocks were filled
+[17:27:07] [Server thread/INFO]: No blocks were filled
+[17:27:07] [Server thread/INFO]: No blocks were filled
+[17:27:07] [Server thread/INFO]: Unmarked 27 chunks in minecraft:overworld from [1322, -2] to [1324, 6] for force loading
+[17:27:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.47: every Shift + right click of the test was taken by the beasts, none opened the trunk (0)
+[17:27:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.47: done (vanilla leash walks replaced 706 times)
+[17:27:07] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:27:07] [Server thread/INFO]: Set the weather to clear
+[17:27:07] [Server thread/INFO]: Set the time to 6000
+[17:27:07] [Server thread/INFO]: Set Player242's game mode to Spectator Mode
+[17:27:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): royale: its model and its far model are loaded (true, true, true)
+[17:27:07] [Server thread/INFO]: Set the time to 6000
+[17:27:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): royale summoned
+[17:27:07] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:07] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[17:27:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): royale is drawn by the client
+[17:27:10] [Server thread/INFO]: Teleported Player242 to 21039.700000, -58.320000, 40.900000
+[17:27:11] [Server thread/INFO]: Teleported Player242 to 21035.700000, -59.920000, 33.300000
+[17:27:12] [Server thread/INFO]: Set the time to 18000
+[17:27:12] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): guerrier: its model and its far model are loaded (true, true, true)
+[17:27:13] [Server thread/INFO]: Set the time to 6000
+[17:27:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): guerrier summoned
+[17:27:13] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): guerrier is drawn by the client
+[17:27:15] [Server thread/INFO]: Teleported Player242 to 21039.700000, -58.320000, 40.900000
+[17:27:16] [Server thread/INFO]: Teleported Player242 to 21035.700000, -59.920000, 33.300000
+[17:27:17] [Server thread/INFO]: Set the time to 18000
+[17:27:17] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): druide: its model and its far model are loaded (true, true, true)
+[17:27:19] [Server thread/INFO]: Set the time to 6000
+[17:27:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): druide summoned
+[17:27:19] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): druide is drawn by the client
+[17:27:21] [Server thread/INFO]: Teleported Player242 to 21039.700000, -58.320000, 40.900000
+[17:27:22] [Server thread/INFO]: Teleported Player242 to 21035.700000, -59.920000, 33.300000
+[17:27:23] [Server thread/INFO]: Set the time to 18000
+[17:27:23] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): arcanique: its model and its far model are loaded (true, true, true)
+[17:27:24] [Server thread/INFO]: Set the time to 6000
+[17:27:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): arcanique summoned
+[17:27:24] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): arcanique is drawn by the client
+[17:27:26] [Server thread/INFO]: Teleported Player242 to 21039.700000, -58.320000, 40.900000
+[17:27:27] [Server thread/INFO]: Teleported Player242 to 21035.700000, -59.920000, 33.300000
+[17:27:28] [Server thread/INFO]: Set the time to 18000
+[17:27:28] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): ingenieur: its model and its far model are loaded (true, true, true)
+[17:27:30] [Server thread/INFO]: Set the time to 6000
+[17:27:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): ingenieur summoned
+[17:27:30] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (A): ingenieur is drawn by the client
+[17:27:32] [Server thread/INFO]: Teleported Player242 to 21039.700000, -58.320000, 40.900000
+[17:27:33] [Server thread/INFO]: Teleported Player242 to 21035.700000, -59.920000, 33.300000
+[17:27:34] [Server thread/INFO]: Set the time to 18000
+[17:27:34] [Server thread/INFO]: Teleported Player242 to 21036.700000, -57.520000, 47.500000
+[17:27:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.48 (A): the five caravans captured under four angles
+[17:27:35] [Server thread/INFO]: Set the time to 6000
+[17:27:35] [Server thread/INFO]: Set Player242's game mode to Creative Mode
+[17:27:35] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[17:27:35] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:27:35] [Server thread/INFO]: Set the time to 6000
+[17:27:35] [Server thread/INFO]: Set the weather to clear
+[17:27:35] [Server thread/INFO]: Marked 9 chunks in minecraft:overworld from [1319, 8] to [1321, 10] to be force loaded
+[17:27:35] [Server thread/INFO]: Teleported Player242 to 21134.500000, -49.000000, 148.500000
+[17:27:36] [Server thread/INFO]: Successfully filled 4920 block(s)
+[17:27:36] [Server thread/INFO]: No blocks were filled
+[17:27:36] [Server thread/INFO]: Successfully filled 1804 block(s)
+[17:27:36] [Server thread/INFO]: No blocks were filled
+[17:27:36] [Server thread/INFO]: Set Player242's game mode to Spectator Mode
+[17:27:36] [Server thread/INFO]: Set the time to 6000
+[17:27:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): industrielle summoned on its strip
+[17:27:36] [Server thread/INFO]: Teleported Player242 to 21136.500000, -56.000000, 154.500000
+[17:27:36] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[17:27:38] [Server thread/INFO]: Teleported Player242 to 21132.800000, -57.220000, 154.100000
+[17:27:40] [Server thread/INFO]: Teleported Player242 to 21134.900000, -58.120000, 148.400000
+[17:27:41] [Server thread/INFO]: Teleported Player242 to 21124.900000, -59.870000, 143.600000
+[17:27:42] [Server thread/INFO]: Teleported Player242 to 21131.900000, -54.420000, 144.200000
+[17:27:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): industrielle: the snow lies on its roof (30222 quads)
+[17:27:44] [Server thread/INFO]: Set the time to 18000
+[17:27:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): industrielle: its lanterns lit at night
+[17:27:44] [Server thread/INFO]: Teleported Player242 to 21124.100000, -57.720000, 153.300000
+[17:27:46] [Server thread/INFO]: Set the time to 6000
+[17:27:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): ruines summoned on its strip
+[17:27:46] [Server thread/INFO]: Teleported Player242 to 21136.500000, -56.000000, 154.500000
+[17:27:48] [Server thread/INFO]: Teleported Player242 to 21132.800000, -57.220000, 154.100000
+[17:27:50] [Server thread/INFO]: Teleported Player242 to 21134.900000, -58.120000, 148.400000
+[17:27:51] [Server thread/INFO]: Teleported Player242 to 21124.900000, -59.870000, 143.600000
+[17:27:52] [Server thread/INFO]: Teleported Player242 to 21131.900000, -54.420000, 144.200000
+[17:27:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): ruines: the snow lies on its roof (29565 quads)
+[17:27:54] [Server thread/INFO]: Set the time to 18000
+[17:27:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): ruines: its lanterns lit at night
+[17:27:54] [Server thread/INFO]: Teleported Player242 to 21124.100000, -57.720000, 153.300000
+[17:27:56] [Server thread/INFO]: Set the time to 6000
+[17:27:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): corsaire summoned on its strip
+[17:27:56] [Server thread/INFO]: Teleported Player242 to 21136.500000, -56.000000, 154.500000
+[17:27:58] [Server thread/INFO]: Teleported Player242 to 21132.800000, -57.220000, 154.100000
+[17:28:00] [Server thread/INFO]: Teleported Player242 to 21134.900000, -58.120000, 148.400000
+[17:28:01] [Server thread/INFO]: Teleported Player242 to 21124.900000, -59.870000, 143.600000
+[17:28:02] [Server thread/INFO]: Teleported Player242 to 21131.900000, -54.420000, 144.200000
+[17:28:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): corsaire: the snow lies on its roof (29565 quads)
+[17:28:04] [Server thread/INFO]: Set the time to 18000
+[17:28:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): corsaire: its lanterns lit at night
+[17:28:04] [Server thread/INFO]: Teleported Player242 to 21124.100000, -57.720000, 153.300000
+[17:28:06] [Server thread/INFO]: Set the time to 6000
+[17:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): archimage summoned on its strip
+[17:28:06] [Server thread/INFO]: Teleported Player242 to 21136.500000, -56.000000, 154.500000
+[17:28:08] [Server thread/INFO]: Teleported Player242 to 21132.800000, -57.220000, 154.100000
+[17:28:10] [Server thread/INFO]: Teleported Player242 to 21134.900000, -58.120000, 148.400000
+[17:28:11] [Server thread/INFO]: Teleported Player242 to 21124.900000, -59.870000, 143.600000
+[17:28:12] [Server thread/INFO]: Teleported Player242 to 21131.900000, -54.420000, 144.200000
+[17:28:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): archimage: the snow lies on its roof (29520 quads)
+[17:28:14] [Server thread/INFO]: Set the time to 18000
+[17:28:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): archimage: its lanterns lit at night
+[17:28:14] [Server thread/INFO]: Teleported Player242 to 21124.100000, -57.720000, 153.300000
+[17:28:16] [Server thread/INFO]: Set the time to 6000
+[17:28:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): chasseur_dragons summoned on its strip
+[17:28:16] [Server thread/INFO]: Teleported Player242 to 21136.500000, -56.000000, 154.500000
+[17:28:18] [Server thread/INFO]: Teleported Player242 to 21132.800000, -57.220000, 154.100000
+[17:28:20] [Server thread/INFO]: Teleported Player242 to 21134.900000, -58.120000, 148.400000
+[17:28:21] [Server thread/INFO]: Teleported Player242 to 21124.900000, -59.870000, 143.600000
+[17:28:22] [Server thread/INFO]: Teleported Player242 to 21131.900000, -54.420000, 144.200000
+[17:28:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): chasseur_dragons: the snow lies on its roof (29835 quads)
+[17:28:24] [Server thread/INFO]: Set the time to 18000
+[17:28:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): chasseur_dragons: its lanterns lit at night
+[17:28:24] [Server thread/INFO]: Teleported Player242 to 21124.100000, -57.720000, 153.300000
+[17:28:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.48 (B): 25 captures of the caravans 6 to 10
+[17:28:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.48 (B): the five views of each of the five caravans captured (25)
+[17:28:26] [Server thread/INFO]: Set the time to 6000
+[17:28:26] [Server thread/INFO]: Set Player242's game mode to Creative Mode
+[17:28:26] [Server thread/INFO]: Teleported Player242 to 21128.500000, -59.000000, 148.500000
+[17:28:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[17:28:26] [Server thread/INFO]: Unmarked 9 chunks in minecraft:overworld from [1319, 8] to [1321, 10] for force loading
+[17:28:26] [Server thread/INFO]: Player242 is not riding any vehicle
+[17:28:26] [Server thread/INFO]: No items were found on player Player242
+[17:28:26] [Server thread/INFO]: Target has no effects to remove
+[17:28:26] [Server thread/INFO]: No entity was found
+[17:28:26] [Server thread/INFO]: Unmarked 56 chunks in minecraft:overworld from [1310, -2] to [1318, 4] for force loading
+[17:28:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: done
+[17:28:27] [Server thread/INFO]: Stopping server
+[17:28:27] [Server thread/INFO]: Saving players
+[17:28:27] [Server thread/INFO]: Player242 lost connection: Disconnected
+[17:28:27] [Server thread/INFO]: Player242 left the game
+[17:28:27] [Server thread/INFO]: Saving worlds
+[17:28:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[17:28:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[17:28:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[17:28:27] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:28:27] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:28:27] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:28:27] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[17:28:27] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796921969687.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 29m 4s
+13 actionable tasks: 13 executed
