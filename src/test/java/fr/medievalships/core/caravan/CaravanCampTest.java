@@ -92,6 +92,10 @@ class CaravanCampTest {
 			double[] clear = CaravanCamp.clearPoint(l, harness, 0);
 			assertEquals(harness[0], clear[0], 1e-9, t.id());
 			assertTrue(clear[1] - CaravanMotion.HORSE_BACK > l.tipsZ() + 0.3, t.id() + ": its rump past the shafts' tips");
+			// out of the shafts, it is already within its lead (tied to its stake), never pulled beyond
+			assertTrue(Math.hypot(clear[0] - l.stakeX(), clear[1] - l.stakeZ()) <= CaravanCamp.LEAD - 0.4, t.id() + ": its lead reaches the shafts' end ("
+					+ Math.hypot(clear[0] - l.stakeX(), clear[1] - l.stakeZ()) + ")");
+			assertFalse(l.inShafts(l.stakeX(), l.stakeZ(), 0.5), t.id() + ": the stake beside the shafts");
 			// turned: along the harness's line
 			double[] turned = CaravanCamp.clearPoint(l, CaravanMotion.horseLocal(spec, 20), 20);
 			assertTrue(turned[0] < 0, t.id() + ": turned right, clear to the right");

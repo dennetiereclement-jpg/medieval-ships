@@ -42,6 +42,8 @@ public final class CaravanCamp {
 	public static final double ARRIVED = 0.12;
 	/** The horse clear of the shafts' tips by so much before it turns away (blocks, its origin from the tips). */
 	public static final double CLEAR = 1.7;
+	/** The stake of the lead: so far out from the body's side, so far back from where the horse leaves the shafts. */
+	static final double STAKE_OUT = 1.4, STAKE_BACK = 2.6;
 
 	private CaravanCamp() {
 	}
@@ -200,7 +202,9 @@ public final class CaravanCamp {
 		double pole = Math.min(POLE_HEIGHT, eave - 0.45);
 		double fireX = s * (half + AWNING_DEPTH + FIRE_BEYOND);
 		double hx = hitch.length > 0 ? hitch[0] : 0, hz = hitch.length > 2 ? hitch[2] : allMaxZ;
-		double stakeX = -s * (half + 2.2), stakeZ = hz + 0.4;
+		// the stake beside the shafts, so far back from where the horse leaves them that its lead reaches it there
+		double tips = hz + Math.max(0.5, shaftLength);
+		double stakeX = -s * (half + STAKE_OUT), stakeZ = Math.max(allMaxZ + 0.6, tips + CLEAR - STAKE_BACK);
 		return new Layout(s, wallX, eave, mid - length / 2, mid + length / 2, frontX, pole, fireX, mid, stakeX, stakeZ, half, allMinZ, allMaxZ,
 				floorY(boxes, mid), hx, hz, hz + Math.max(0.5, shaftLength));
 	}
