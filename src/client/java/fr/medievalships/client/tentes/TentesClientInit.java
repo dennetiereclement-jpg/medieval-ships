@@ -24,8 +24,32 @@ import fr.medievalships.network.TentesConfigPayload;
 public final class TentesClientInit implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		// 1.49.0 (équipe O1) : les textures composées pendant la préparation du rechargement (hors du fil principal), seulement
+		// enregistrées à son application ; chronométré (LoadStats)
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("faction_textures"),
-				(SynchronousResourceReloader) FactionTextures::reload);
+				new net.minecraft.resource.SinglePreparationResourceReloader<FactionTextures.Made>() {
+					@Override
+					protected FactionTextures.Made prepare(net.minecraft.resource.ResourceManager manager, net.minecraft.util.profiler.Profiler profiler) {
+						if (fr.medievalships.client.render.LoadStats.legacy) {
+							return null; // the in-game measure's comparison: all in the apply stage, as in 1.48.1
+						}
+						long t0 = System.nanoTime();
+						FactionTextures.Made made = FactionTextures.prepare(manager);
+						fr.medievalships.client.render.LoadStats.prepare("faction_textures", System.nanoTime() - t0);
+						return made;
+					}
+
+					@Override
+					protected void apply(FactionTextures.Made made, net.minecraft.resource.ResourceManager manager, net.minecraft.util.profiler.Profiler profiler) {
+						long t0 = System.nanoTime();
+						if (made == null) {
+							FactionTextures.reload(manager);
+						} else {
+							FactionTextures.apply(made);
+						}
+						fr.medievalships.client.render.LoadStats.apply("faction_textures", System.nanoTime() - t0);
+					}
+				});
 		WorldRenderEvents.BEFORE_ENTITIES.register(ArsenalRenderer::render);
 		ClientPlayNetworking.registerGlobalReceiver(TentesConfigPayload.ID, (payload, context) -> ArsenalRenderer.receive(payload.arsenal()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ArsenalRenderer.clear());

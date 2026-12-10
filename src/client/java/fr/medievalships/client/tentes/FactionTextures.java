@@ -75,10 +75,26 @@ public final class FactionTextures {
 
 	/** Resource reload (render thread): the palette, then every faction atlas in its seven slots. */
 	public static void reload(ResourceManager manager) {
-		BY_TYPE.clear();
-		made = 0;
-		paletteRead = false;
-		palette = FactionPalette.DEFAULTS;
+		apply(prepare(manager)); // 1.49.0 (équipe O1) : les deux étapes à la suite, comme avant
+	}
+
+	// 1.49.0 (équipe O1) : le rechargement en deux étapes. La préparation (hors du fil principal, pendant celle du jeu) lit la
+	// palette et les images et compose chaque texture dans son image ; l'application (fil principal) ne fait plus que les
+	// enregistrer. Le résultat est le même qu'en 1.48.1, à l'octet près : les mêmes calculs, dans le même ordre.
+
+	/** What a reload made off the main thread: the palette and every faction texture's image, with its tents. */
+	public record Made(List<FactionPalette.Faction> palette, boolean paletteRead, List<Texture> textures, int atlases) {
+	}
+
+	/** A faction texture: its id, its image (registered by {@link #apply}) and the tents drawn with it. */
+	public record Texture(Identifier id, NativeImage image, List<TentType> types) {
+	}
+
+	/** The preparation (any thread): the palette, then every faction atlas in its seven slots, composed into images. */
+	public static Made prepare(ResourceManager manager) {
+		List<FactionPalette.Faction> palette = FactionPalette.DEFAULTS;
+		boolean paletteRead = false;
+		List<Texture> textures = new ArrayList<>();
 		Optional<Resource> pal = manager.getResource(MedievalShips.id(FactionPalette.FILE));
 		if (pal.isPresent()) {
 			try (Reader r = pal.get().getReader()) {
@@ -98,6 +114,7 @@ public final class FactionTextures {
 			}
 		}
 		Map<Integer, int[][]> emblems = new HashMap<>();
+		List<FactionPalette.Faction> pal0 = palette;
 		for (Map.Entry<String, List<TentType>> e : byAtlas.entrySet()) {
 			String atlas = e.getKey();
 			TenteSpec spec = specOf.get(atlas);
@@ -113,7 +130,7 @@ public final class FactionTextures {
 			for (int slot = 1; slot <= TenteTypes.FACTIONS; slot++) {
 				FactionPalette.Faction f = palette.get(slot - 1);
 				int[][] em = emblems.computeIfAbsent(slot, s -> {
-					Identifier id = Identifier.tryParse(palette.get(s - 1).emblem());
+					Identifier id = Identifier.tryParse(pal0.get(s - 1).emblem());
 					int[][] img = id == null ? null : read(manager, id);
 					return img == null ? new int[0][] : img;
 				});
@@ -125,17 +142,33 @@ public final class FactionTextures {
 					MedievalShips.LOGGER.error("Faction tents: could not make {} for faction {}", atlas, slot, ex);
 					continue;
 				}
-				Identifier id = id(atlas, slot);
-				register(id, pixels, w, h);
-				made++;
+				List<TentType> types = new ArrayList<>();
 				for (TentType t : e.getValue()) {
 					if (TenteTypes.factionSlot(t) == slot) {
-						BY_TYPE.put(t, id);
+						types.add(t);
 					}
 				}
+				textures.add(new Texture(id(atlas, slot), image(pixels, w, h), types));
 			}
 		}
-		MedievalShips.LOGGER.info("Faction tents: {} textures made from {} atlas(es), palette {}", made, byAtlas.size(),
+		return new Made(palette, paletteRead, textures, byAtlas.size());
+	}
+
+	/** The application (render thread): every texture prepared registered, the tents told which one they draw. */
+	public static void apply(Made m) {
+		BY_TYPE.clear();
+		made = 0;
+		paletteRead = m.paletteRead();
+		palette = m.palette();
+		for (Texture t : m.textures()) {
+			MinecraftClient.getInstance().getTextureManager().registerTexture(t.id(),
+					new NativeImageBackedTexture(() -> "medievalships faction " + t.id(), t.image()));
+			made++;
+			for (TentType type : t.types()) {
+				BY_TYPE.put(type, t.id());
+			}
+		}
+		MedievalShips.LOGGER.info("Faction tents: {} textures made from {} atlas(es), palette {}", made, m.atlases(),
 				paletteRead ? "of the resources" : "of the mod (defaults)");
 	}
 
@@ -176,13 +209,19 @@ public final class FactionTextures {
 	}
 
 	private static void register(Identifier id, int[] pixels, int w, int h) {
+		NativeImage image = image(pixels, w, h); // 1.49.0 (équipe O1) : l'image faite à part (aussi par la préparation)
+		MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> "medievalships faction " + id, image));
+	}
+
+	/** An image of ARGB pixels (any thread). */
+	private static NativeImage image(int[] pixels, int w, int h) {
 		NativeImage image = new NativeImage(w, h, false);
 		for (int y = 0; y < h; y++) {
 			for (int x = 0; x < w; x++) {
 				image.setColorArgb(x, y, pixels[y * w + x]);
 			}
 		}
-		MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(() -> "medievalships faction " + id, image));
+		return image;
 	}
 
 	/** An image of the resources as {pixels ARGB, {width, height}}, or null when missing or unreadable. */

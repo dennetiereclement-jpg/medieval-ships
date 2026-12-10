@@ -278,6 +278,11 @@ public final class ShipModels {
 
 	@Nullable
 	private static BbModel load(ResourceManager manager, Identifier id) {
+		// 1.49.0 (équipe O1) : le modèle lu d'avance hors du fil principal (ModelPreload), sinon lu ici comme avant
+		BbModel preloaded = ModelPreload.model(manager, id, null);
+		if (preloaded != null) {
+			return preloaded;
+		}
 		Optional<Resource> resource = manager.getResource(id);
 		if (resource.isEmpty()) {
 			return null;
@@ -347,6 +352,14 @@ public final class ShipModels {
 				}
 				continue;
 			}
+			// 1.49.0 (équipe O1) : le modèle lu d'avance hors du fil principal (ModelPreload), sinon lu ici comme avant
+			BbModel preloaded = ModelPreload.model(manager, v.model(), boatSplit(v.type().id()));
+			if (preloaded != null) {
+				LOADED.put(v, preloaded);
+				MedievalShips.LOGGER.info("Loaded ship model {}: {} bones, {} faces, {} animations",
+						v.type().id(), preloaded.bones.size(), preloaded.quadCount(), preloaded.animations.size());
+				continue;
+			}
 			Optional<Resource> resource = manager.getResource(v.model());
 			if (resource.isEmpty()) {
 				MedievalShips.LOGGER.error("Missing ship model {}", v.model());
@@ -359,6 +372,28 @@ public final class ShipModels {
 						v.type().id(), m.bones.size(), m.quadCount(), m.animations.size());
 			} catch (Exception e) {
 				MedievalShips.LOGGER.error("Could not load ship model {}", v.model(), e);
+			}
+		}
+	}
+
+	// 1.49.0 (équipe O1) : ce que reload lit, pour le lire d'avance hors du fil principal (ModelPreload) : les mêmes fichiers,
+	// avec les mêmes arguments (les navires fantômes reprennent le modèle de leur base, leur masque reste lu ici)
+	static void preload(ModelPreload.Jobs jobs) {
+		java.util.Set<String> planks = new java.util.HashSet<>();
+		java.util.Set<String> styles = new java.util.HashSet<>();
+		for (Visual v : ALL) {
+			String shipId = v.type().baseId();
+			fr.medievalships.core.Gangplank.Spec spec = fr.medievalships.core.Gangplank.of(shipId);
+			if (spec != null && planks.add(shipId)) {
+				jobs.model(model("gangplank_" + shipId), null, false);
+				if (styles.add(spec.style())) {
+					jobs.model(model("gangplank_lever_" + spec.style()), null, false);
+				}
+			}
+		}
+		for (Visual v : ALL) {
+			if (!GHOSTS.containsKey(v)) {
+				jobs.model(v.model(), boatSplit(v.type().id()), true);
 			}
 		}
 	}

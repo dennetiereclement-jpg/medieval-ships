@@ -189,6 +189,12 @@ public final class CaravanModels {
 
 	@Nullable
 	private static JsonObject json(ResourceManager manager, Identifier id) {
+		// 1.49.0 (équipe O1) : l'arbre JSON lu d'avance hors du fil principal (ModelPreload), sinon lu ici comme avant ; il est
+		// préparé (CaravanRig.prepare, CaravanShades.prepareWindows) puis lu en modèle ici, sur le fil principal, comme avant
+		JsonObject preloaded = ModelPreload.json(manager, id);
+		if (preloaded != null) {
+			return preloaded;
+		}
 		Optional<Resource> r = manager.getResource(id);
 		if (r.isEmpty()) {
 			return null;
@@ -199,6 +205,16 @@ public final class CaravanModels {
 		} catch (Exception e) {
 			MedievalShips.LOGGER.warn("Caravans: {} unreadable: {}", id, e.toString());
 			return null;
+		}
+	}
+
+	// 1.49.0 (équipe O1) : ce que reload lit, pour le lire d'avance hors du fil principal (ModelPreload) : les arbres JSON des
+	// caisses, de leur niveau de détail et des armures (pas les chevaux, petits, ni la configuration, lue deux fois)
+	static void preload(ModelPreload.Jobs jobs) {
+		for (CaravanType t : CaravanType.ALL) {
+			jobs.json(MedievalShips.id(t.modelPath()));
+			jobs.json(MedievalShips.id(t.lodModelPath()));
+			jobs.json(MedievalShips.id(t.armorPath()));
 		}
 	}
 

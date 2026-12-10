@@ -26,8 +26,9 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		for (ShipModels.Visual visual : ShipModels.ALL) {
 			EntityRendererRegistry.register(MedievalShips.entityType(visual.type()), ctx -> new ShipRenderer(ctx, visual));
 		}
+		// 1.49.0 (équipe O1) : chaque rechargement du mod est chronométré (LoadStats, mesure du chargement en jeu)
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("galley_model"),
-				(SynchronousResourceReloader) ShipModels::reload);
+				fr.medievalships.client.render.LoadStats.timed("ships", ShipModels::reload));
 		// the tents: drawn from their anchor block, their collision boxes known while their chunks are loaded
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fr.medievalships.tent.Tents.BLOCK_ENTITY,
 				ctx -> new fr.medievalships.client.render.TentBlockEntityRenderer());
@@ -36,12 +37,19 @@ public final class MedievalShipsClient implements ClientModInitializer {
 				.<fr.medievalships.tent.TentBlockEntity, fr.medievalships.client.render.TentBlockEntityRenderer.State>register(
 						fr.medievalships.tent.Tents.CANNON_BLOCK_ENTITY, ctx -> new fr.medievalships.client.render.TentBlockEntityRenderer());
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("tent_models"),
-				(SynchronousResourceReloader) fr.medievalships.client.render.TentModels::reload);
+				fr.medievalships.client.render.LoadStats.timed("props", fr.medievalships.client.render.TentModels::reload)); // 1.49.0 (équipe O1)
 		// the doors (1.31.0): drawn from their controller block, their models reloaded with the resource packs
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fr.medievalships.door.Doors.BLOCK_ENTITY,
 				ctx -> new fr.medievalships.client.render.DoorRenderer());
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("door_models"),
-				(SynchronousResourceReloader) fr.medievalships.client.render.DoorModels::reload);
+				fr.medievalships.client.render.LoadStats.timed("doors", fr.medievalships.client.render.DoorModels::reload)); // 1.49.0 (équipe O1)
+		// 1.49.0 (équipe O1) : les modèles des navires, accessoires, portes et caravanes lus d'avance hors du fil principal,
+		// pendant l'étape de préparation du rechargement, puis pris par leurs rechargements (appliqués avant son nettoyage)
+		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(fr.medievalships.client.render.ModelPreload.ID,
+				new fr.medievalships.client.render.ModelPreload());
+		for (String consumer : java.util.List.of("galley_model", "tent_models", "door_models", "caravan_models")) {
+			ResourceLoader.get(ResourceType.CLIENT_RESOURCES).addReloaderOrdering(MedievalShips.id(consumer), fr.medievalships.client.render.ModelPreload.ID);
+		}
 		// the clock the doors are drawn with (1.33.0): the server's time followed smoothly (its time packets never make a
 		// door jump)
 		ClientTickEvents.END_CLIENT_TICK.register(fr.medievalships.client.render.DoorClientClock::tick);
@@ -61,7 +69,7 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(fr.medievalships.wreck.Wrecks.BLOCK_ENTITY,
 				ctx -> new fr.medievalships.client.render.WreckRenderer());
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("wreck_models"),
-				(SynchronousResourceReloader) fr.medievalships.client.render.WreckModels::reload);
+				fr.medievalships.client.render.LoadStats.timed("wrecks", fr.medievalships.client.render.WreckModels::reload)); // 1.49.0 (équipe O1)
 		WreckEffects.install();
 		ClientTickEvents.END_CLIENT_TICK.register(WreckPreview::tick);
 		WorldRenderEvents.BEFORE_ENTITIES.register(WreckPreview::render);
@@ -153,7 +161,7 @@ public final class MedievalShipsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents.ENTITY_UNLOAD
 				.register((entity, world) -> fr.medievalships.client.vehicle.VehicleSounds.unloaded(entity));
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("vehicle_sounds"),
-				(SynchronousResourceReloader) fr.medievalships.client.vehicle.VehicleSounds::reload);
+				fr.medievalships.client.render.LoadStats.timed("vehicle_sounds", fr.medievalships.client.vehicle.VehicleSounds::reload)); // 1.49.0 (équipe O1)
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
 			fr.medievalships.client.vehicle.VehicleCamera.disconnected(client);
 			fr.medievalships.client.vehicle.VehicleSounds.clear();

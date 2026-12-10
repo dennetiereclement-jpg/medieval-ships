@@ -33,13 +33,14 @@ public final class CaravansClientInit implements ClientModInitializer {
 		for (CaravanType t : CaravanType.ALL) {
 			EntityRendererRegistry.register(Caravans.entityType(t), CaravanRenderer::new);
 		}
-		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("caravan_models"), (SynchronousResourceReloader) manager -> {
+		// 1.49.0 (équipe O1) : chronométré (LoadStats)
+		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("caravan_models"), fr.medievalships.client.render.LoadStats.timed("caravans", manager -> {
 			CaravanModels.reload(manager);
 			CaravanAttachments.clear();
 			fr.medievalships.client.render.CaravanLifeView.clear(); // 1.46.0 (team C): the lanterns' shades and turns, the roofs' snow
 			fr.medievalships.client.render.CaravanDyeTextures.reload(manager); // 1.47.0 (team C): the dyed canvases made again
 			fr.medievalships.client.render.CaravanFineryView.reload(manager); // 1.47.0 (team C): the horse's finery
-		});
+		}));
 		CaravanEntity.clientTicker = c -> {
 			CaravanEffects.tick(c);
 			CaravanAnim.tick(c);

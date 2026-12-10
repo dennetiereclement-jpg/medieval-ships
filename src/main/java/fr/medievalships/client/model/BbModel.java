@@ -158,8 +158,10 @@ public final class BbModel {
 	/** A face in bone space (Blockbench pixels), after the element's own rotation. */
 	static final class Quad {
 		final float[] pos = new float[12];
-		final float[] uv = new float[8];
-		final float[] normal = new float[3];
+		// 1.49.0 (équipe O1) : uv et normale partagés entre les faces qui ont les mêmes (BbModel#shared), jamais modifiés après
+		// la lecture
+		float[] uv = new float[8];
+		float[] normal = new float[3];
 		final boolean glow;
 		boolean lit;
 		/**
@@ -942,6 +944,7 @@ public final class BbModel {
 				roots.add(readGroup(e.getAsJsonObject(), null, elements, boneNameByUuid));
 			}
 		}
+		sharedArrays = null; // 1.49.0 (équipe O1) : les faces lues, le registre des tableaux partagés lâché
 		if (root.has("animations")) {
 			for (JsonElement e : root.getAsJsonArray("animations")) {
 				readAnimation(e.getAsJsonObject(), boneNameByUuid);
@@ -1049,6 +1052,17 @@ public final class BbModel {
 		return bone;
 	}
 
+	// 1.49.0 (équipe O1) : pendant la lecture, les tableaux d'uv et de normales déjà vus, par valeur (bit à bit) : une face qui
+	// a les mêmes reçoit le même tableau (environ 50 Mo de moins pour les modèles du jeu). Lâché à la fin de la lecture.
+	private FloatArrayPool sharedArrays = new FloatArrayPool();
+	/** False: no array shared, as until 1.48.1 (the test that the sharing changes nothing). */
+	static boolean shareArrays = true;
+
+	/** The array already read with these very values, or this one (kept for the next ones). */
+	private float[] shared(float[] a) {
+		return sharedArrays == null || !shareArrays ? a : sharedArrays.intern(a);
+	}
+
 	private void readCube(JsonObject el, Bone bone) {
 		if (el.has("type") && !"cube".equals(el.get("type").getAsString())) {
 			return; // meshes, locators...: not supported
@@ -1139,6 +1153,9 @@ public final class BbModel {
 			if (windingDot(q.pos, 0, q.normal) < 0) {
 				reverseWinding(q.pos, q.uv);
 			}
+			// 1.49.0 (équipe O1) : les mêmes uv et la même normale qu'une face déjà lue : son tableau, partagé
+			q.uv = shared(q.uv);
+			q.normal = shared(q.normal);
 			bone.quads.add(q);
 			quadCount++;
 		}

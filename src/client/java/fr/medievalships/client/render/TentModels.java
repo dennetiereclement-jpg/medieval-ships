@@ -98,6 +98,19 @@ public final class TentModels {
 		MedievalShips.LOGGER.info("Prop models: {} files read for {} props", reads, LOADED.size());
 	}
 
+	// 1.49.0 (équipe O1) : ce que reload lit, pour le lire d'avance hors du fil principal (ModelPreload) : chaque chemin une fois
+	static void preload(ModelPreload.Jobs jobs) {
+		for (TentType t : TentTypes.REGISTERED) {
+			if (t.isWreck()) {
+				continue;
+			}
+			for (TentType.ExtraModel extra : t.extraModels()) {
+				jobs.model(MedievalShips.id(extra.model()), null, false);
+			}
+			jobs.model(MedievalShips.id(t.model()), null, false);
+		}
+	}
+
 	/** The model of a path, read the first time it is asked for during a reload (logged once), then shared. */
 	@Nullable
 	private static BbModel model(ResourceManager manager, String path, TentType owner, String what) {
@@ -106,6 +119,14 @@ public final class TentModels {
 		}
 		BbModel m = null;
 		Identifier id = MedievalShips.id(path);
+		// 1.49.0 (équipe O1) : le modèle lu d'avance hors du fil principal (ModelPreload), sinon lu ici comme avant
+		BbModel preloaded = ModelPreload.model(manager, id, null);
+		if (preloaded != null) {
+			reads++;
+			MedievalShips.LOGGER.info("Loaded {} {} (first used by {}): {} bones, {} faces", what, path, owner.id(), preloaded.bones.size(), preloaded.quadCount());
+			BY_PATH.put(path, preloaded);
+			return preloaded;
+		}
 		Optional<Resource> resource = manager.getResource(id);
 		if (resource.isEmpty()) {
 			MedievalShips.LOGGER.warn("No {} for the prop {} ({}): it will not be drawn", what, owner.id(), id);

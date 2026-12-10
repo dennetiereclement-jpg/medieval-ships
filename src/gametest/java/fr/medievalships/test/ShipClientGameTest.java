@@ -315,6 +315,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("gamerule doMobSpawning false");
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
+			// 1.49.0 (équipe O1) : la mesure du chargement (jar, démarrage, F3+T, modèles et tas, cuisson des gros modèles)
+			LoadPerfGameTest.run(context, (ok, m) -> check(ok, "%s", m), m -> log("%s", m));
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// 1.49.0 (équipe O3): the server bench, ten caravans on the road at night, the siege engines and the decorations; numbers only
 			ServerBenchGameTest.run(context, sp.getServer(), tag, (ok, m) -> check(ok, "%s", m), m -> log("%s", m));
@@ -547,6 +549,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			VehicleCameraGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the travelling caravans (1.42.0): /caravane test, item, boarding, driving (flat, hill, wall), dismissal, disconnection
 			CaravanGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// 1.49.0 (équipe O1) : la mesure du chargement, sans la comparaison A/B (les modèles lus d'avance vérifiés aussi ici)
+			LoadPerfGameTest.run(context, (ok, m) -> check(ok, "%s", m), m -> log("%s", m), false);
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// 1.49.0 (équipe O3): the server bench, ten caravans on the road at night, the siege engines and the decorations; numbers only

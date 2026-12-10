@@ -199,3 +199,152 @@ différentes) le confirme : tick d'une caravane 215 µs en 1.48.1, 156 µs en 1.
 - **Chargement** (60 à 320 µs par tick pour les dix) : la navigation vanilla des bêtes attachées vers leur place ; la
   vie, l'itinéraire et le journal coûtent chacun de 4 à 85 µs par tick pour les dix (le plus souvent moins de 30), les engins de siège entre 5 et 50 µs pour
   trois (le plus souvent sous 15), la boucle des joueurs sous 3 µs.
+
+## Chargement et taille (1.49.0)
+
+Le mod lit au démarrage, puis à chaque rechargement des ressources (F3+T, changement de pack), 306 fichiers de modèles :
+navires, passerelles, leviers, accessoires, portes, caravanes et armures. Ils pèsent 142 Mo de JSON décompressé et
+1,1 million de faces. En 1.48.1, toute cette lecture se faisait sur le fil principal du jeu, pendant l'étape
+d'application du rechargement. S'y ajoutaient la composition des textures de faction et un jar de 99,5 Mo.
+
+**Règle de la 1.49.0 :** rien de visible ne change. Le jeu dessine les mêmes modèles, avec les mêmes textures au pixel
+près.
+
+### Le banc de mesure (`LoadPerfGameTest`, lignes `perf load` de `medievalships-test.txt`)
+
+Le banc se joue avec le scénario `perf`, en solo et sur serveur dédié, dans les 4 variantes. Il est aussi joué, sans
+la comparaison A/B, dans la suite complète.
+
+| Ligne | Ce qu'elle mesure |
+|---|---|
+| `jar` | Taille du jar du mod, par type de fichier, stockée et compressée. |
+| `[start-up]` | Au démarrage : temps passé sur le fil principal par chaque rechargeur du mod (`LoadStats.timed`), et ce qui a été fait hors du fil principal. |
+| `[F3+T]` | Un rechargement complet : temps total du rechargement, et temps des rechargeurs du mod sur le fil principal. |
+| `[F3+T A/B]` | La comparaison dans le même passage (voir ci-dessous). |
+| `[memory]` | Modèles distincts gardés, faces, mémoire utilisée après un GC. |
+| `[bake]` | Cuisson à la première trame des 40 plus gros modèles, et mémoire une fois qu'ils sont cuits. |
+| `[same models]` | Vérification de l'identité des modèles (voir ci-dessous). |
+
+**Comparaison A/B (`[F3+T A/B]`).** Elle alterne, dans le même passage, trois F3+T « maintenant » et trois F3+T
+« comme en 1.48.1 », puis donne les médianes. Le mode « comme en 1.48.1 » est la bascule de débogage `LoadStats.legacy` :
+pas de lecture d'avance, textures de faction composées sur le fil principal. La CI partage ses 4 processeurs avec le
+rendu logiciel, et ses temps varient d'un passage à l'autre : seule cette comparaison dans un même passage compte.
+
+**Vérification `[same models]`.** Pour chaque navire, passerelle et porte, le banc compare le modèle lu d'avance à celui
+d'une lecture fraîche de son fichier. Il compare l'empreinte de tout ce qu'il dessine, ses os, ses faces et ses
+animations.
+
+### Avant / après (CI, llvmpipe)
+
+_Avant = branche `perf-149-base-O1` (a1fddbdad : la 1.48.1 plus le banc seul), après = `feat/opti-149-chargement`
+(be77213a6). La CI dessine en rendu logiciel (llvmpipe) : seuls les écarts relatifs comptent._
+
+| Mesure | 1.48.1 (avant) | 1.49.0 (après) |
+|---|---|---|
+| Jar du mod | 99,52 Mo | 82,61 Mo (−17 %) |
+| Modèles `.bbmodel` dans le jar (compressés / décompressés) | 24,64 / 142,28 Mo | 14,22 / 99,50 Mo (−42 % / −30 %) |
+| PNG dans le jar (compressés) | 54,68 Mo | 48,16 Mo (−12 %) |
+| Démarrage : rechargeurs du mod sur le fil principal (solo ; vanilla / Lithium / décor / Sodium) | 3 729 / 4 855 / 4 371 / 4 983 ms | 595 / 454 / 650 / 542 ms (−84 à −91 %) |
+| Mémoire utilisée après GC, modèles chargés (vanilla, solo / dédié) | 506,5 / 547,1 Mo | 455,4 / 498,7 Mo (environ −50 Mo dans les 4 variantes) |
+| Même mesure, une fois les 40 gros modèles cuits (vanilla solo) | 577,3 Mo | 526,3 Mo |
+| Cuisson des 40 gros modèles à la première trame (solo, 4 variantes) | 316 à 634 ms | 349 à 648 ms (mêmes faces, même cuisson : bruit) |
+
+Le F3+T se compare dans un même passage (`[F3+T A/B]`, médianes de 3 rechargements, 1.48.1 → 1.49.0) :
+
+| F3+T | vanilla | Lithium | décor | Sodium |
+|---|---|---|---|---|
+| Temps total, solo | 4 875 → 3 824 ms | 3 779 → 2 423 ms | 5 278 → 3 798 ms | 3 677 → 2 438 ms |
+| Temps total, dédié | 4 587 → 3 326 ms | 3 626 → 2 357 ms | 5 271 → 3 769 ms | 3 717 → 2 546 ms |
+| Rechargeurs du mod sur le fil principal, solo | 3 605 → 1 349 ms | 2 797 → 1 007 ms | 3 630 → 781 ms | 2 835 → 934 ms |
+| Rechargeurs du mod sur le fil principal, dédié | 3 417 → 1 399 ms | 2 742 → 790 ms | 3 634 → 897 ms | 2 786 → 1 157 ms |
+
+Soit −22 à −36 % de temps total et −58 à −78 % sur le fil principal. Le mode « comme en 1.48.1 » lit déjà les fichiers
+allégés et partage déjà les tableaux : l'écart avec la vraie 1.48.1 est un peu plus grand. Sur la base, le F3+T prenait
+4,7 à 7,2 s selon la variante.
+
+Bancs locaux sur les 308 modèles du jar (JVM chaude, médianes de rounds alternés) :
+
+| Mesure | 1.48.1 | 1.49.0 |
+|---|---|---|
+| Lecture des modèles : temps et mémoire allouée | 2 823 ms, 3 293 Mo | 2 438 ms (−14 %), 3 038 Mo (−8 %), fichiers allégés |
+| Coût du partage des tableaux (inclus dans la lecture) | — | +3,5 % au minimum, +12 % en médiane |
+| Mémoire gardée par les modèles lus | 202,4 Mo (183 octets par face) | 149,2 Mo (135 octets par face) |
+| Tableaux d'uv et de normales distincts | 2 216 090 | 869 517 |
+
+### Ce qui a été fait
+
+- **Modèles allégés dans le jar** (`ModelMinifier`, au `processResources`).
+  - Ce qui est retiré :
+    - les champs que seul Blockbench lit (état de l'éditeur, chemins des textures) ;
+    - les uuid de 36 caractères, remplacés par des identifiants courts, le même pour le même uuid partout où il sert ;
+    - les espaces.
+  - Tous les nombres sont gardés tels qu'écrits, donc les mêmes flottants.
+  - Les éléments sont gardés dans le même ordre : un patch d'épave retire des éléments par index.
+  - Les fichiers du dépôt ne changent pas, et un pack de ressources qui remplace un `.bbmodel` est lu comme avant.
+  - `ModelMinifierTest` lit chaque modèle du jar, complet puis allégé, et vérifie qu'ils sont identiques : os, faces,
+    uv, normales, animations, maillage cuit, découpes des navires, pans d'armure, caravanes préparées.
+  - Son garde échoue si une source du mod lit un champ retiré.
+- **Modèles lus d'avance, hors du fil principal** (`ModelPreload`).
+  - Fonctionnement :
+    - Chaque rechargeur liste ce qu'il va lire (`preload(Jobs)`).
+    - Une à trois voies, des tâches de l'exécuteur de préparation du jeu, lisent ces fichiers dès le début du
+      rechargement, pendant que le jeu prépare ses propres textures, modèles de blocs et sons.
+    - Elles lisent depuis la fin de la liste. Les rechargeurs, lancés dans l'ordre de leurs identifiants, partent du
+      début et prennent ce qui est prêt. Ce qu'aucune voie n'a commencé, ils le lisent eux-mêmes, comme avant.
+  - Le fil principal n'attend un fichier que si une voie est déjà en train de le lire : un ou deux fichiers par F3+T
+    dans les mesures, de 20 à 360 ms. Le rechargement lui-même n'attend jamais les voies.
+  - On lit le même fichier, du même gestionnaire de ressources, avec le même constructeur : un pack gagne comme avant.
+  - Au plus deux gros navires sont lus en même temps (un seul sous 3 Go de mémoire).
+  - Démarrer les voies seulement à l'étape d'application a été mesuré par la même comparaison A/B : il ne gagnait
+    presque rien sur la 1.48.1, il a été retiré.
+- **Textures de faction préparées hors du fil principal** (`FactionTextures.prepare` / `apply`).
+  - La lecture de la palette et des images, et la composition des pixels, se font à l'étape de préparation.
+  - L'enregistrement des textures reste sur le fil principal.
+  - Sur le fil principal, ce rechargeur passe de 218 à 672 ms (démarrage et F3+T, 4 variantes) à 17 à 175 ms.
+- **Uv et normales partagés entre faces identiques** (`BbModel`, `FloatArrayPool`).
+  - Pendant la lecture d'un modèle, une face dont le tableau d'uv ou de normale a exactement les mêmes valeurs (bit à
+    bit) qu'une face déjà lue reçoit ce tableau.
+  - Aucun code ne modifie ces tableaux après la lecture.
+  - Le registre est une table à adressage ouvert, sans allocation par recherche, lâchée à la fin de la lecture.
+  - `ModelMinifierTest` lit les 308 modèles sans partage puis avec, et vérifie qu'ils sont identiques.
+- **PNG recompressés sans perte** (`tools/pngopt.py`, oxipng niveau 6).
+  - Toutes les réductions sont désactivées : même type de couleur, même profondeur, même palette, même entrelacement.
+  - Un fichier n'est réécrit que s'il est plus petit et qu'il donne exactement la même image : en-tête IHDR identique
+    octet pour octet, mêmes blocs annexes, mêmes pixels, alpha compris, et même couleur des pixels transparents.
+  - Résultat : 1 414 des 1 452 PNG des ressources sont plus petits, de 57,93 à 50,83 Mo sur disque.
+  - Vérifié deux fois : par `--compare` contre l'arbre d'origine (0 différence), et par une relecture indépendante
+    avec ImageIO (type, taille, échantillons : 0 différence).
+  - Les générateurs écrivent chacun leurs PNG : après une régénération, lancer
+    `python tools/pngopt.py src/main/resources` (avec `pip install pyoxipng`, sinon l'optimisation de Pillow).
+    Un générateur peut aussi appeler `optimize_file(chemin)`.
+
+### Chargé d'avance, chargé à la demande
+
+- **Chargé à chaque rechargement :**
+  - les navires, passerelles et leviers (`ShipModels`) ;
+  - les accessoires (`TentModels`) ;
+  - les portes (`DoorModels`) ;
+  - les caravanes (`CaravanModels`) : caisses, niveaux de détail, armures, chevaux, parure ;
+  - les textures de faction (`FactionTextures`) ;
+  - les sons des véhicules.
+- **Chargé à la demande :**
+  - les épaves (`WreckModels`), au premier dessin, sur un fil à part ;
+  - les toiles teintes des caravanes (`CaravanDyeTextures`), au premier dessin ;
+  - le maillage cuit de chaque modèle, à sa première trame.
+
+### Mesuré et laissé tel quel
+
+- **Retirer les espaces des JSON** (langues, recettes, données, patchs d'épave) : −0,09 Mo compressé sur 7,4. Les
+  patchs d'épave sont déjà compacts et n'ont pas de champ inutile. Pas fait.
+- **Recompresser les PNG de `docs/`** : −4,5 Mo (52,5 → 48,1 Mo). Ils ne sont pas dans le jar, et cela aurait ajouté
+  48 Mo à l'historique git. Pas fait.
+- **Les caravanes sur le fil principal** : 0,28 à 0,75 s par rechargement.
+  - Leur JSON est lu d'avance quand une voie l'atteint. Le modèle est ensuite construit depuis l'arbre sur le fil
+    principal : préparation du gréement et des fenêtres, puis `new BbModel`. En banc local, cela fait 78 ms contre
+    50 ms pour la lecture du JSON.
+  - Premières dans l'ordre d'application, elles sont le plus souvent lues par le fil principal lui-même au F3+T.
+  - Les lire d'avance tout prêtes ne gagnerait qu'au démarrage. C'est une piste pour plus tard.
+- **Pic de mémoire pendant un F3+T** : les modèles lus d'avance coexistent avec les anciens jusqu'à l'application de
+  leur rechargeur, soit environ 150 Mo transitoires. La limite de deux gros navires à la fois borne les arbres JSON en
+  mémoire. La mémoire après le rechargement est celle du tableau ci-dessus.
+- **La cuisson à la première trame** est inchangée : les mêmes faces sont cuites de la même façon.

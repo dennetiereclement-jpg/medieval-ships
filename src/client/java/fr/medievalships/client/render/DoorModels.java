@@ -95,6 +95,19 @@ public final class DoorModels {
 		MISSING.clear();
 		for (DoorType t : DoorTypes.ALL) {
 			Identifier id = MedievalShips.id(t.model());
+			// 1.49.0 (équipe O1) : le modèle lu d'avance hors du fil principal (ModelPreload), sinon lu ici comme avant
+			BbModel preloaded = ModelPreload.model(manager, id, null);
+			if (preloaded != null) {
+				try {
+					Loaded l = new Loaded(preloaded, MedievalShips.id(t.texture()), parts(preloaded, t));
+					LOADED.put(t, l);
+					MedievalShips.LOGGER.info("Loaded door model {}: {} bones, {} faces, {} moving parts", t.id(), preloaded.bones.size(), preloaded.quadCount(), l.parts.size());
+				} catch (Exception e) {
+					MISSING.add(t);
+					MedievalShips.LOGGER.error("Could not load door model {}", id, e);
+				}
+				continue;
+			}
 			Optional<Resource> resource = manager.getResource(id);
 			if (resource.isEmpty()) {
 				MISSING.add(t);
@@ -110,6 +123,13 @@ public final class DoorModels {
 				MISSING.add(t);
 				MedievalShips.LOGGER.error("Could not load door model {}", id, e);
 			}
+		}
+	}
+
+	// 1.49.0 (équipe O1) : ce que reload lit, pour le lire d'avance hors du fil principal (ModelPreload)
+	static void preload(ModelPreload.Jobs jobs) {
+		for (DoorType t : DoorTypes.ALL) {
+			jobs.model(MedievalShips.id(t.model()), null, false);
 		}
 	}
 
