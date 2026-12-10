@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "perf");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -315,6 +315,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("gamerule doMobSpawning false");
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
+			// 1.49.0 (équipe O1) : la mesure du chargement (jar, démarrage, F3+T, modèles et tas, cuisson des gros modèles)
+			LoadPerfGameTest.run(context, (ok, m) -> check(ok, "%s", m), m -> log("%s", m));
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}

@@ -25,7 +25,7 @@ public final class TentesClientInit implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("faction_textures"),
-				(SynchronousResourceReloader) FactionTextures::reload);
+				fr.medievalships.client.render.LoadStats.timed("faction_textures", FactionTextures::reload)); // 1.49.0 (équipe O1)
 		WorldRenderEvents.BEFORE_ENTITIES.register(ArsenalRenderer::render);
 		ClientPlayNetworking.registerGlobalReceiver(TentesConfigPayload.ID, (payload, context) -> ArsenalRenderer.receive(payload.arsenal()));
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ArsenalRenderer.clear());
