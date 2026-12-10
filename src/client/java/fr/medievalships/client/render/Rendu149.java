@@ -8,6 +8,10 @@ package fr.medievalships.client.render;
  * <li>A quad wholly outside one plane of the view is not written ({@link MeshEmitter}, {@link RenderCulling#PLANES}):
  * in the mesh cells cut by the edge of the view, the rigid groups and the animated bones of every model drawn in the
  * world with the culling on (a cell wholly inside the view is not tested). No pixel can come from such a quad.</li>
+ * <li>Furniture blocks out of view are not submitted ({@link #blockOutOfView}).</li>
+ * <li>The animated bones of the vessels and the siege engines (and of the other models with keyframes) go through the
+ * rigid groups of 1.45.0, like the caravans' ({@code BbModel.rigidGroups}).</li>
+ * <li>{@code BbModel.boneDelta} and {@code parentDelta} allocate only their result ({@code BbModel.legacy149}).</li>
  * </ul>
  */
 public final class Rendu149 {
@@ -15,6 +19,12 @@ public final class Rendu149 {
 	public static volatile boolean legacy;
 
 	private Rendu149() {
+	}
+
+	/** Sets the bench's switch, here and in the model's code ({@code BbModel.legacy149}). */
+	public static void legacy(boolean on) {
+		legacy = on;
+		fr.medievalships.client.model.BbModel.legacy149 = on;
 	}
 
 	/**

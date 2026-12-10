@@ -139,7 +139,7 @@ final class RenduPerfGameTest {
 		long thread = context.computeOnClient(c -> Thread.currentThread().threadId());
 		context.runOnClient(c -> {
 			RenderStats.skip = !withMod;
-			Rendu149.legacy = legacy;
+			Rendu149.legacy(legacy);
 			RenderStats.reset();
 		});
 		context.waitTicks(5); // the toggle settles
@@ -159,7 +159,7 @@ final class RenduPerfGameTest {
 		long[] out = context.computeOnClient(c -> new long[] {RenderStats.quadsOutside, RenderStats.blocksOutside});
 		context.runOnClient(c -> {
 			RenderStats.skip = false;
-			Rendu149.legacy = false;
+			Rendu149.legacy(false);
 		});
 		return Measure.of(new long[] {s[0], s[1], s[2], s[3], s[4], s[5], s[6], c0 < 0 || c1 < 0 ? -1 : c1 - c0, a0 < 0 || a1 < 0 ? -1 : a1 - a0, out[0],
 				out[1]}, caravans);
@@ -269,11 +269,11 @@ final class RenduPerfGameTest {
 		context.waitTicks(10);
 		shot.accept("perf149_" + name + "_apres");
 		Path after = DryWaterGameTest.lastScreenshot;
-		context.runOnClient((MinecraftClient c) -> Rendu149.legacy = true);
+		context.runOnClient((MinecraftClient c) -> Rendu149.legacy(true));
 		context.waitTicks(6);
 		shot.accept("perf149_" + name + "_avant");
 		Path before = DryWaterGameTest.lastScreenshot;
-		context.runOnClient((MinecraftClient c) -> Rendu149.legacy = false);
+		context.runOnClient((MinecraftClient c) -> Rendu149.legacy(false));
 		context.waitTicks(6);
 		shot.accept("perf149_" + name + "_bruit");
 		Path again = DryWaterGameTest.lastScreenshot;

@@ -616,7 +616,7 @@ public final class BbModel {
 		if (b == null || b.parent == null || !b.parent.animated) {
 			return null;
 		}
-		return delta(pose, restChain(b.parent)); // 1.49.0 (équipe O2): the chain of its parents, cached
+		return legacy149 ? delta148(pose, b.parent) : delta(pose, restChain(b.parent)); // 1.49.0 (équipe O2): the chain of its parents, cached
 	}
 
 	/**
@@ -628,10 +628,49 @@ public final class BbModel {
 		if (b == null || !b.animated) {
 			return null;
 		}
-		return delta(pose, restChain(b)); // 1.49.0 (équipe O2): its chain, cached
+		return legacy149 ? delta148(pose, b) : delta(pose, restChain(b)); // 1.49.0 (équipe O2): its chain, cached
 	}
 
 	// ---- 1.49.0 (équipe O2): boneDelta and parentDelta without an allocation but their result
+
+	/** The in-game bench's switch (with {@code Rendu149.legacy}): 1.48.1's way, for its before and after; never set elsewhere. */
+	public static volatile boolean legacy149;
+
+	/** 1.48.1's boneDelta (from {@code from}) and parentDelta (from its parent), kept for {@link #legacy149}. */
+	private static float[] delta148(Pose pose, Bone from) {
+		java.util.ArrayDeque<Bone> chain = new java.util.ArrayDeque<>();
+		for (Bone a = from; a != null; a = a.parent) {
+			chain.push(a);
+		}
+		float[] posed = IDENTITY.clone(), rest = IDENTITY.clone();
+		float[] euler = new float[3], rot = new float[9], local = new float[12];
+		for (Bone a : chain) {
+			float[] r = restMatrix(a);
+			rest = compose(rest, r);
+			if (!a.animated || a.index >= pose.rot.length) {
+				posed = compose(posed, r);
+				continue;
+			}
+			int i0 = a.index;
+			euler[0] = a.rotation[0] + pose.rot[i0][0];
+			euler[1] = a.rotation[1] + pose.rot[i0][1];
+			euler[2] = a.rotation[2] + pose.rot[i0][2];
+			float[] R = rotationMatrix(euler, rot);
+			float[] sc = pose.scale[i0], o = a.origin, t = pose.pos[i0];
+			for (int i = 0; i < 3; i++) {
+				float off = o[i] + t[i];
+				for (int j = 0; j < 3; j++) {
+					float v = R[i * 3 + j] * sc[j];
+					local[i * 4 + j] = v;
+					off -= v * o[j];
+				}
+				local[i * 4 + 3] = off;
+			}
+			posed = compose(posed, local);
+		}
+		float[] inv = invertAffine(rest);
+		return inv == null ? null : compose(posed, inv);
+	}
 
 	/**
 	 * A bone's chain from its root, once per bone: the bones, their own transforms at rest ({@link #restMatrix}) and the
