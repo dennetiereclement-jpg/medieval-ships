@@ -1734,7 +1734,12 @@ montage (avec un petit rebond) et rentrent avant que l'auvent ne s'enroule.
 | Marmite, chaudron, broche | Un message selon la pièce et une réplique du cocher. |
 
 - **Le cheval** : de temps en temps, il va manger au foin ou boire à l'abreuvoir posés près de son piquet, quand le
-  chemin est libre (tête baissée, comme quand il broute).
+  chemin est libre (tête baissée, comme quand il broute). Il ne s'arrête jamais sur une pièce du mobilier ni ne passe au
+  travers.
+- **Le cheval reste loin de ses brancards** : ses places sont à 2,4 blocs au moins de la ligne des brancards (de
+  l'attelage à leurs bouts, braqués comme ils le sont), son chemin à 2,3 blocs au moins (ou ne s'en rapproche pas
+  quand il en part) : son corps ne revient jamais devant leurs bouts. En 1.49.0, il pouvait brouter juste devant
+  (à 1,8 bloc de sa place attelée).
 - **La lanterne** pend à un bras du mât avant de l'auvent. La nuit, quand les lanternes de la caravane sont allumées,
   elle éclaire vraiment : un bloc de lumière posé avec les garde-fous de 1.48.1 (dans l'air, là où le propriétaire peut
   modifier le monde, noté dans le registre des lumières, retiré au repli, rattrapé par le nettoyage après un

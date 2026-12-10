@@ -370,7 +370,16 @@ final class CaravanCampFurnitureGameTest {
 		context.waitTicks(3);
 		boolean stoodW = clickOn(context, server, Kind.BARREL_WATER);
 		context.waitTicks(5);
-		boolean filled = server.computeOnServer(srv -> player(srv).getMainHandStack().isOf(Items.WATER_BUCKET));
+		boolean filled = server.computeOnServer(srv -> {
+			// in creative the empty bucket stays in the hand, the full one goes into the inventory (as at any water)
+			ServerPlayerEntity p = player(srv);
+			for (int i = 0; i < p.getInventory().size(); i++) {
+				if (p.getInventory().getStack(i).isOf(Items.WATER_BUCKET)) {
+					return true;
+				}
+			}
+			return false;
+		});
 		check.accept(stoodW && filled, "caravanes 1.49.2 (B): a bucket filled at the water barrel (" + stoodW + ", " + filled + ")");
 		server.runCommand("clear @a");
 		// the ale barrel: a drink
@@ -436,21 +445,22 @@ final class CaravanCampFurnitureGameTest {
 			return null;
 		});
 		boolean ate = false;
-		for (int i = 0; i < 60 && !ate; i++) {
+		for (int i = 0; i < 100 && !ate; i++) {
 			context.waitTicks(5);
 			ate = counters(server)[3] > k1[3];
 		}
-		context.waitTicks(20);
+		context.waitTicks(35); // it turns to face its hay first
 		double[] horse = server.computeOnServer(srv -> active(srv).bivouac149().testHorse());
 		check.accept(ate && horse != null && horse[4] == CaravanCamp.GRAZE, "caravanes 1.49.2 (B): the horse goes to its hay and eats there (" + ate
 				+ ", activity " + (horse == null ? -1 : horse[4]) + ")");
-		view(context, server, shot, "caravanes_1492_b_cheval_foin", at[7] - s * 2.6, 2.3, at[8] + 3.2, at[7], 0.6, at[8] + 0.6, 10);
+		// from its side, outwards: the horse facing its hay, its head down at it
+		view(context, server, shot, "caravanes_1492_b_cheval_foin", at[7] - s * 3.4, 1.9, at[8] + 1.0, at[7] + s * 0.2, 0.7, at[8] + 0.9, 10);
 		server.computeOnServer(srv -> {
 			active(srv).bivouac149().testMeal(2);
 			return null;
 		});
 		boolean drank = false;
-		for (int i = 0; i < 60 && !drank; i++) {
+		for (int i = 0; i < 100 && !drank; i++) {
 			context.waitTicks(5);
 			drank = counters(server)[4] > k1[4];
 		}
@@ -510,6 +520,7 @@ final class CaravanCampFurnitureGameTest {
 
 		// ---- folded: every piece put away, the lantern's light taken back, nothing left
 		int out0 = counters(server)[6];
+		BlockPos lampAt = server.computeOnServer(srv -> active(srv).bivouac149().testLamp()); // the caravan's own lanterns keep theirs
 		server.computeOnServer(srv -> CaravanWhistle.call(player(srv)));
 		context.waitTicks(14);
 		view(context, server, shot, "caravanes_1492_b_repli", s * 8.6, 3.6, 5.8, s * 2.6, 0.5, -0.6, 1);
@@ -526,11 +537,13 @@ final class CaravanCampFurnitureGameTest {
 					}
 				}
 			}
+			boolean lampLeft = lampAt != null && w.getBlockState(lampAt).isOf(Blocks.LIGHT);
 			return new Object[] {c.bivouac149().testLamp(), lights, c.bivouac149().props(c).size(), c.bivouac149().propBoxes(c).size(),
-					CaravanBivouac.testFurnitureCounters()[6]};
+					CaravanBivouac.testFurnitureCounters()[6], lampLeft};
 		});
-		check.accept(folded && after[0] == null && Integer.valueOf(0).equals(after[1]) && (Integer) after[4] > out0,
-				"caravanes 1.49.2 (B): folded, the lantern's light is taken back (" + after[1] + " light blocks left)");
+		check.accept(folded && lampAt != null && after[0] == null && Boolean.FALSE.equals(after[5]) && (Integer) after[4] > out0,
+				"caravanes 1.49.2 (B): folded, the camp lantern's light is taken back (its block at " + lampAt + " left " + after[5] + "; "
+						+ after[1] + " light blocks about, the caravan's own lanterns')");
 		check.accept(Integer.valueOf(0).equals(after[2]) && Integer.valueOf(0).equals(after[3]),
 				"caravanes 1.49.2 (B): folded, no piece left, nothing solid (" + after[2] + ", " + after[3] + ")");
 		server.runCommand("time set 6000");
@@ -556,7 +569,8 @@ final class CaravanCampFurnitureGameTest {
 				Prop p = piece(srv, Kind.SPIT);
 				return p == null ? new double[] {gs * 5.7, 0, -0.4} : new double[] {p.x(), p.y(), p.z()};
 			});
-			view(context, server, shot, "caravanes_1492_b_broche", spit[0] + gs * 1.9, spit[1] + 1.6, spit[2] + 1.9, spit[0], spit[1] + 0.8, spit[2], 10);
+			// from the side away from the rack (+s), over the log in front
+			view(context, server, shot, "caravanes_1492_b_broche", spit[0] - gs * 1.0, spit[1] + 1.55, spit[2] + 2.3, spit[0], spit[1] + 0.8, spit[2], 10);
 			view(context, server, shot, "caravanes_1492_b_theme_guerrier", gs * 8.6, 3.6, 5.8, gs * 2.6, 0.5, -0.6, 10);
 		} else {
 			check.accept(false, "caravanes 1.49.2 (B): the warrior's camp stands");

@@ -131,7 +131,7 @@ public final class CaravanCampPropsView {
 		}
 		World world = entity.getEntityWorld();
 		long now = world.getTime();
-		int color = nearestDye(CaravanCamp.cloth(state.type == null ? "" : state.type.id(), state.dye147));
+		int color = textile(state.type == null ? "" : state.type.id(), state.dye147);
 		if (list != live.props || color != live.color) {
 			boolean fresh = live.props.isEmpty(), hadFire = hasFire(live.props);
 			build(live, entity, list, color);
@@ -285,6 +285,23 @@ public final class CaravanCampPropsView {
 			double[] w = pose.toWorld(pc.x + Math.cos(a) * r, pc.y + 1.12, pc.z + Math.sin(a) * r);
 			world.addParticleClient(world.random.nextInt(3) == 0 ? ParticleTypes.BUBBLE_POP : ParticleTypes.WITCH, w[0], w[1], w[2], 0, 0.03, 0);
 		}
+	}
+
+	/**
+	 * The dye of the camp's cloth (the cot, the rug, the cushions): the caravan's dye when it has one, else its own colours
+	 * where its canvas is pale (the royal blue, the warrior's red, the druid's green, the archmage's purple), else its canvas's.
+	 */
+	private static int textile(String typeId, int dye147) {
+		if (fr.medievalships.core.caravan.CaravanDyes.valid(dye147)) {
+			return nearestDye(fr.medievalships.core.caravan.CaravanDyes.rgb(dye147));
+		}
+		return switch (typeId) {
+			case "royale" -> BLUE;
+			case "guerrier" -> RED;
+			case "druide" -> GREEN;
+			case "archimage" -> PURPLE;
+			default -> nearestDye(CaravanCamp.cloth(typeId));
+		};
 	}
 
 	private static int nearestDye(int rgb) {

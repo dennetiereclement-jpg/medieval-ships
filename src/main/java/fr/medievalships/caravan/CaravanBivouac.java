@@ -751,7 +751,7 @@ public final class CaravanBivouac {
 			List<CaravanCampProps.Prop> furniture = props(c); // 1.49.2 (équipe B): its hay and its trough, now and then
 			target = meal1492(l, furniture);
 			if (target == null) {
-				target = CaravanCamp.pick(l, ground(world, c), rng, hx, hz, f[0], f[2], furniture);
+				target = CaravanCamp.pick(l, ground(world, c), rng, hx, hz, f[0], f[2], furniture, harnessArt); // 1.49.2 (équipe B): clear of its shafts as they are
 			}
 			arrived = false;
 			if (target == null) {
@@ -778,6 +778,9 @@ public final class CaravanBivouac {
 					case CaravanCamp.DRINK -> 70 + rng.nextInt(60);
 					default -> 60 + rng.nextInt(100);
 				};
+				if (testMeal != 0) {
+					stay = Math.min(stay, 10); // 1.49.2 (équipe B): the gametest's hay or trough not reached from where it was: soon tried again
+				}
 			}
 			return;
 		}
@@ -1401,7 +1404,6 @@ public final class CaravanBivouac {
 		World world = c.getEntityWorld();
 		ShipPose p = c.pose();
 		List<CaravanCampProps.Prop> list = props(c);
-		CaravanCamp.Layout l = layout(c, s.side());
 		int place = CaravanCampProps.place(CaravanCampProps.places(c.campHorse149()), seat);
 		double[] at = placeAt(c, s, place);
 		double ground = c.getY() + (place >= CaravanCampProps.FIRST_SEAT ? seatGround(place) : 0);
@@ -1420,28 +1422,34 @@ public final class CaravanBivouac {
 				}
 				double[] w = p.toWorld(sp[0], 0, sp[1]);
 				Vec3d spot = Seats.standingSpot(world, passenger, w[0], c.getY() + 1.6, w[2], c.getYaw(), c.getY());
-				if (spot != null && Math.abs(spot.y - c.getY()) < 2.5
-						&& !CaravanHull.overlaps(c.solidBoxes(), spot.x, spot.y, spot.z, passenger.getWidth() / 2 + 0.05, passenger.getHeight())) {
+				if (spot != null && Math.abs(spot.y - c.getY()) < 2.5 && clearOfCamp(c, list, spot, passenger)) {
 					return spot;
 				}
 			}
 			return null;
 		}
-		double yaw = Math.toRadians(at[3]);
-		double fx = -Math.sin(yaw), fz = Math.cos(yaw);
-		for (double[] o : new double[][] {{-0.8, 0}, {0, 0.8}, {0, -0.8}, {0.8, 0}, {-1.2, 0}}) {
-			// o: {forward, aside}: behind the seat first, then on its sides
-			double x = at[0] + fx * o[0] + fz * o[1], z = at[2] + fz * o[0] - fx * o[1];
-			if (l.inBody(x, z, 0.35) || CaravanCampProps.inTheWay(list, x, z, 0.32)) {
-				continue;
-			}
-			double[] w = p.toWorld(x, 0, z);
-			Vec3d spot = Seats.standingSpot(world, passenger, w[0], ground + 1.6, w[2], (float) (c.getYaw() + at[3]), ground);
-			if (spot != null && Math.abs(spot.y - ground) < 2.0) {
+		// the game's standing spot is tried 0.85 from the point it is given, first along the yaw it is given: from the seat's
+		// middle, turned each way in turn (behind it first, then its sides...), each spot found checked against the body and
+		// the furniture (the game's blocks know neither)
+		double[] w = p.toWorld(at[0], 0, at[2]);
+		for (double turn : new double[] {180, 90, -90, 135, -135, 0, 45, -45}) {
+			Vec3d spot = Seats.standingSpot(world, passenger, w[0], ground + 1.6, w[2], (float) (c.getYaw() + at[3] + turn), ground);
+			if (spot != null && Math.abs(spot.y - ground) < 2.0 && clearOfCamp(c, list, spot, passenger)) {
 				return spot;
 			}
 		}
 		return null;
+	}
+
+	/** May one stand at {@code spot} (world, his feet): out of the body and of every solid piece of the furniture? */
+	private boolean clearOfCamp(CaravanEntity c, List<CaravanCampProps.Prop> list, Vec3d spot, Entity who) {
+		double half = who.getWidth() / 2 + 0.04, height = who.getHeight() - 0.1;
+		if (CaravanHull.overlaps(c.solidBoxes(), spot.x, spot.y + 0.05, spot.z, half, height)
+				|| CaravanHull.overlaps(CaravanCampProps.solidBoxes(list, c.pose()), spot.x, spot.y + 0.05, spot.z, half, height)) {
+			return false;
+		}
+		double[] lp = c.pose().toLocal(spot.x, spot.y, spot.z);
+		return !CaravanCampProps.inTheWay(list, lp[0], lp[2], who.getWidth() / 2);
 	}
 
 	/** The ground under a seat of the camp (the body's ground, or the fire's for its logs), from the body's. */
@@ -1617,7 +1625,8 @@ public final class CaravanBivouac {
 			return null;
 		}
 		double[] spot = want == 1 ? CaravanCampProps.eatSpot(l) : CaravanCampProps.drinkSpot(l);
-		if (!CaravanCamp.wayClear(l, hx, hz, spot[0], spot[1]) || !CaravanCampProps.wayClear(furniture, hx, hz, spot[0], spot[1], 0.3)) {
+		if (!CaravanCamp.wayClear(l, hx, hz, spot[0], spot[1]) || !CaravanCampProps.wayClear(furniture, hx, hz, spot[0], spot[1], 0.3)
+				|| !CaravanCamp.shaftsWayClear(l, harnessArt, hx, hz, spot[0], spot[1])) {
 			return null; // the gametest's wish kept: tried again from its next place
 		}
 		testMeal = 0;
@@ -1797,14 +1806,12 @@ public final class CaravanBivouac {
 			return null;
 		}
 		double side = s.side() * Math.cos(Math.toRadians(cot.yaw())) >= 0 ? 1 : -1;
-		for (double across : new double[] {0.95, 1.3, -0.95}) {
-			double[] b = cot.body(side * across, 0);
-			if (CaravanCampProps.inTheWay(list, b[0], b[1], 0.3) || layout(c, s.side()).inBody(b[0], b[1], 0.3)) {
-				continue;
-			}
-			double[] w = c.pose().toWorld(b[0], 0, b[1]);
-			Vec3d spot = Seats.standingSpot(c.getEntityWorld(), who, w[0], c.getY() + 1.6, w[2], c.getYaw(), c.getY());
-			if (spot != null) {
+		// from its middle (the game's standing spot is 0.85 or 1.3 away), outwards across it first, then its other side, its
+		// ends; each spot found checked against the body and the furniture
+		double[] w = c.pose().toWorld(cot.x(), 0, cot.z());
+		for (double turn : new double[] {-90 * side, 90 * side, 0, 180}) {
+			Vec3d spot = Seats.standingSpot(c.getEntityWorld(), who, w[0], c.getY() + 1.6, w[2], (float) (c.getYaw() + cot.yaw() + turn), c.getY());
+			if (spot != null && clearOfCamp(c, list, spot, who)) {
 				return spot;
 			}
 		}

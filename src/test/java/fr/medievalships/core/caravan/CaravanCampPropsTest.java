@@ -314,4 +314,81 @@ class CaravanCampPropsTest {
 		// the other changes keep it
 		assertTrue(s.withPhase(CaravanCamp.FOLDING, 99).furnished() && s.withFire(false, 0, 0, 0).bed() && s.withCocher(true).bedDz() == 6);
 	}
+
+	/**
+	 * The free horse, step by step as the server walks it (its places, its hay and its trough, the furniture about), never
+	 * comes back by its shafts: its body clear of them, more than 2 blocks from where it is hitched, its harness straight or
+	 * turned. From its stake it nearly always finds a place.
+	 */
+	@Test
+	void theHorseKeepsClearOfItsShafts() throws Exception {
+		CaravanCamp.Ground meadow = new CaravanCamp.Ground() {
+			public double height(double x, double z) {
+				return 0;
+			}
+
+			public boolean grass(double x, double z) {
+				return true;
+			}
+
+			public double water(double x, double z) {
+				return Double.NaN;
+			}
+		};
+		Random r = new Random(1492);
+		for (CaravanType t : CaravanType.ALL) {
+			CaravanSpec spec = CaravanCampTest.spec(t);
+			for (int side : new int[] {1, -1}) {
+				CaravanCamp.Layout l = CaravanCamp.layout(spec.boxes(), spec.hitch(), spec.shaftLength(), side);
+				int[] b = CaravanCampProps.chooseBed(spec, l, t.id(), 100.3, 64, -50.2, 0);
+				CaravanCampProps.Bed bed = b == null ? null : CaravanCampProps.bed(100.3, 64, -50.2, 0, b[0], b[1]);
+				List<Prop> props = CaravanCampProps.props(spec, l, t.id(), bed, true, l.fireX(), 0, l.fireZ(), 0);
+				String n = t.id() + " side " + side;
+				for (double spot[] : new double[][] {CaravanCampProps.eatSpot(l), CaravanCampProps.drinkSpot(l)}) {
+					assertTrue(CaravanCamp.fromShafts(l, 0, spot[0], spot[1]) >= CaravanCamp.SHAFTS_ROOM, n + ": its hay and its trough clear of the shafts");
+				}
+				int none = 0;
+				for (int i = 0; i < 200; i++) {
+					CaravanCamp.Target tg = CaravanCamp.pick(l, meadow, r, l.stakeX(), l.stakeZ(), l.fireX(), l.fireZ(), props, 0);
+					none += tg == null ? 1 : 0;
+				}
+				assertTrue(none <= 12, n + ": from its stake it finds a place (" + none + " times not in 200)");
+				for (double art : new double[] {0, 18, -18}) {
+					double[] h = CaravanMotion.horseLocal(spec, art);
+					double[] clear = CaravanCamp.clearPoint(l, h, art);
+					double x = clear[0], z = clear[1], yaw = art, nearest = 99;
+					for (int k = 0; k < 150; k++) {
+						CaravanCamp.Target tg = null;
+						if (k % 4 == 1) {
+							double[] spot = k % 8 == 1 ? CaravanCampProps.eatSpot(l) : CaravanCampProps.drinkSpot(l);
+							if (CaravanCamp.wayClear(l, x, z, spot[0], spot[1]) && CaravanCampProps.wayClear(props, x, z, spot[0], spot[1], 0.3)
+									&& CaravanCamp.shaftsWayClear(l, art, x, z, spot[0], spot[1])) {
+								tg = new CaravanCamp.Target(spot[0], spot[1], CaravanCamp.GRAZE, spot[2]);
+							}
+						}
+						if (tg == null) {
+							tg = CaravanCamp.pick(l, meadow, r, x, z, l.fireX(), l.fireZ(), props, art);
+						}
+						if (tg == null) {
+							continue;
+						}
+						if (k % 4 != 1) {
+							assertTrue(CaravanCamp.fromShafts(l, art, tg.x(), tg.z()) >= CaravanCamp.SHAFTS_ROOM, n + " art " + art + ": its place clear of the shafts");
+						}
+						for (int s = 0; s < 3000; s++) {
+							double[] w = CaravanCamp.walk(x, z, yaw, tg.x(), tg.z(), CaravanCamp.WALK_SPEED);
+							x = w[0];
+							z = w[1];
+							yaw = w[2];
+							nearest = Math.min(nearest, Math.hypot(x - h[0], z - h[1]));
+							if (w[3] == 0 && Math.hypot(x - tg.x(), z - tg.z()) < 1e-6) {
+								break;
+							}
+						}
+					}
+					assertTrue(nearest > 2.1, n + " art " + art + ": never back by its shafts (" + nearest + " from where it is hitched)");
+				}
+			}
+		}
+	}
 }
