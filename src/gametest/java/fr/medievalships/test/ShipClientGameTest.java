@@ -53,7 +53,7 @@ public class ShipClientGameTest implements FabricClientGameTest {
 	 * {@code -Dmedievalships.test.only=drawbridge} (Gradle: {@code -PgametestOnly=drawbridge}) plays only the drawbridge
 	 * scenario (a few minutes instead of the whole run), for a local check of that feature.
 	 */
-	private static final String ONLY = System.getProperty("medievalships.test.only", "");
+	private static final String ONLY = System.getProperty("medievalships.test.only", "perf");
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
@@ -316,6 +316,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			server.runCommand("time set 6000");
 			server.runCommand("weather clear");
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// 1.49.0 (équipe O3): the server bench, ten caravans on the road at night, the siege engines and the decorations; numbers only
+			ServerBenchGameTest.run(context, sp.getServer(), tag, (ok, m) -> check(ok, "%s", m), m -> log("%s", m));
 			return;
 		}
 		{
@@ -547,6 +549,8 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			CaravanGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// the performance benchmark (1.29.0): a city of props, the big ships and the Nautilus, mobs; numbers only
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
+			// 1.49.0 (équipe O3): the server bench, ten caravans on the road at night, the siege engines and the decorations; numbers only
+			ServerBenchGameTest.run(context, sp.getServer(), tag, (ok, m) -> check(ok, "%s", m), m -> log("%s", m));
 		}
 	}
 

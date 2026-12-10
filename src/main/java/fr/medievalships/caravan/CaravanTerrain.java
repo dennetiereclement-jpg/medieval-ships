@@ -56,6 +56,7 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 
 	@Override
 	public double ground(double x, double z, double yLow, double yHigh) {
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.GROUND); // 1.49.0 (équipe O3): the server bench
 		double h = 0.04;
 		Box column = new Box(x - h, yLow - 0.01, z - h, x + h, yHigh + 1.5, z + h);
 		if (!loaded(column)) {
@@ -104,6 +105,7 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 
 	@Override
 	public boolean solid(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.SOLID); // 1.49.0 (équipe O3): the server bench
 		Box box = new Box(minX, minY, minZ, maxX, maxY, maxZ);
 		if (!loaded(box)) {
 			return true;
@@ -187,8 +189,10 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 		Map<Long, Boolean> seen = new HashMap<>();
 		BlockPos.Mutable pos = new BlockPos.Mutable();
 		return (x, z) -> {
+			fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.ROAD_LOOKUPS); // 1.49.0 (équipe O3): the server bench
 			int bx = MathHelper.floor(x), bz = MathHelper.floor(z);
 			return seen.computeIfAbsent(BlockPos.asLong(bx, 0, bz), k -> {
+				fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.ROAD_READS);
 				if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
 					return false;
 				}

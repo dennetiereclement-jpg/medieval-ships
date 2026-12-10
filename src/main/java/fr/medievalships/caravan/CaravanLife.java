@@ -62,6 +62,13 @@ final class CaravanLife {
 
 	/** Server, each tick, after the driver's lines. */
 	void tick(ServerWorld world, CaravanEntity c, CaravanMotion m, CaravanSettings cs, boolean driven, CaravanChatter chatter) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		tickTimed149(world, c, m, cs, driven, chatter);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.LIFE, perf0);
+	}
+
+	private void tickTimed149(ServerWorld world, CaravanEntity c, CaravanMotion m, CaravanSettings cs, boolean driven, CaravanChatter chatter) {
 		ticks++;
 		boolean moving = Math.abs(m.speed) > CaravanChatter.MOVING;
 		chatter.situations(cs.situationTalk);

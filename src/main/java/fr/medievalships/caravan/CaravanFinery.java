@@ -463,6 +463,13 @@ public final class CaravanFinery {
 		private boolean inFord;
 
 		void tick(ServerWorld world, CaravanEntity c, boolean driven) {
+			// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+			long perf0 = System.nanoTime();
+			tickTimed149(world, c, driven);
+			fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.JOURNAL, perf0);
+		}
+
+		private void tickTimed149(ServerWorld world, CaravanEntity c, boolean driven) {
 			UUID o = c.owner();
 			if (o == null || !ConfigManager.server().caravanes.journal) {
 				lastX = Double.NaN;

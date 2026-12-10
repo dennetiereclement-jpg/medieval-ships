@@ -578,4 +578,11 @@ public final class CaravanData extends PersistentState {
 	Map<String, Map<String, Integer>> lanternLights() {
 		return contents.lanternLights;
 	}
+
+	// 1.49.0 (équipe O3): the server bench counts the saves asked for (fr.medievalships.core.ServerPerf); nothing else changes
+	@Override
+	public void markDirty() {
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.DATA_DIRTY);
+		super.markDirty();
+	}
 }

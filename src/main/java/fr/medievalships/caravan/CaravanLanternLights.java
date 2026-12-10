@@ -154,6 +154,7 @@ final class CaravanLanternLights {
 		}
 		boolean wet = world.getBlockState(pos).get(Properties.WATERLOGGED);
 		world.setBlockState(pos, wet ? Blocks.WATER.getDefaultState() : Blocks.AIR.getDefaultState(), FLAGS);
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.LIGHT_SETS); // 1.49.0 (équipe O3): the server bench
 		if (wet) {
 			world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
 		}
@@ -188,6 +189,13 @@ final class CaravanLanternLights {
 	 * {@code lanternLight} is on, moved when their cells change, all taken back otherwise.
 	 */
 	void tick(ServerWorld world, CaravanEntity c, CaravanSettings cs, boolean lit) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		tickTimed149(world, c, cs, lit);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.LANTERNS, perf0);
+	}
+
+	private void tickTimed149(ServerWorld world, CaravanEntity c, CaravanSettings cs, boolean lit) {
 		if (!lit || !cs.lanternLight) {
 			if (on) {
 				clear(world);
@@ -274,6 +282,7 @@ final class CaravanLanternLights {
 		if (!world.setBlockState(pos(cell), light(level), FLAGS)) {
 			return CaravanLanternLight.NONE;
 		}
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.LIGHT_SETS); // 1.49.0 (équipe O3): the server bench
 		l.placed(dimension, cell, level);
 		placed++;
 		return cell;

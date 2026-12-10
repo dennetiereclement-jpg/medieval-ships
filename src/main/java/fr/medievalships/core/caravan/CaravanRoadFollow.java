@@ -141,6 +141,14 @@ public final class CaravanRoadFollow {
 	 * a walk, and slows down in a turn too sharp for its speed ({@link #speedFactor()}).
 	 */
 	public double steer(boolean enabled, int manual, double speed, double rate, RoadMap map, double hx, double hz, double yaw) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		double perfResult = steerTimed149(enabled, manual, speed, rate, map, hx, hz, yaw);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.ROAD_FOLLOW, perf0);
+		return perfResult;
+	}
+
+	private double steerTimed149(boolean enabled, int manual, double speed, double rate, RoadMap map, double hx, double hz, double yaw) {
 		speedFactor = 1;
 		if (manual != 0) {
 			resume = RESUME_TICKS;

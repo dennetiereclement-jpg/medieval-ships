@@ -229,6 +229,13 @@ public final class CaravanMotion {
 
 	/** One tick. */
 	public void tick(Input in, Terrain terrain) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		tickTimed149(in, terrain);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.MOTION, perf0);
+	}
+
+	private void tickTimed149(Input in, Terrain terrain) {
 		blocked = false;
 		impact = 0f;
 		travelled = 0;

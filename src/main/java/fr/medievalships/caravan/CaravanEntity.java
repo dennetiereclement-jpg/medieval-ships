@@ -2524,4 +2524,59 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		double x = MathHelper.lerp(tickDelta, self.lastX, getX()), y = MathHelper.lerp(tickDelta, self.lastY, getY()), z = MathHelper.lerp(tickDelta, self.lastZ, getZ());
 		return new Vec3d(x - leashRearZ * Math.sin(yaw), y + 0.9, z + leashRearZ * Math.cos(yaw));
 	}
+
+	// ------------------------------------------------------------------ 1.49.0 (équipe O3): the server bench
+
+	/**
+	 * 1.49.0 (équipe O3): what the synced values cost, counted for the server bench ({@link fr.medievalships.core.ServerPerf}):
+	 * on the server the values that changed (one packet entry each, at most one per tick), on the client the entries and
+	 * their bytes (index, type, value; vanilla's encoding); nothing else changes.
+	 */
+	@Override
+	public void onTrackedDataSet(TrackedData<?> data) {
+		super.onTrackedDataSet(data);
+		if (!getEntityWorld().isClient()) {
+			fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.TRACKED_SET);
+			return;
+		}
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.META_ENTRIES);
+		fr.medievalships.core.ServerPerf.add(fr.medievalships.core.ServerPerf.META_BYTES, 2 + syncedBytes149(dataTracker.get(data)));
+	}
+
+	/** 1.49.0 (équipe O3): a packet of synced values received (the client; the server bench). */
+	@Override
+	public void onDataTrackerUpdate(List<DataTracker.SerializedEntry<?>> entries) {
+		super.onDataTrackerUpdate(entries);
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.META_PACKETS);
+	}
+
+	/** 1.49.0 (équipe O3): the bytes of a synced value as vanilla writes it (floats 4, booleans 1, var-ints, strings). */
+	private static int syncedBytes149(Object v) {
+		if (v instanceof Float) {
+			return 4;
+		}
+		if (v instanceof Boolean || v instanceof Byte) {
+			return 1;
+		}
+		if (v instanceof Integer i) {
+			return varSize149(i & 0xffffffffL);
+		}
+		if (v instanceof Long l) {
+			return varSize149(l);
+		}
+		if (v instanceof String str) {
+			int n = str.getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+			return varSize149(n) + n;
+		}
+		return 8;
+	}
+
+	private static int varSize149(long v) {
+		int n = 1;
+		while ((v & ~0x7FL) != 0) {
+			v >>>= 7;
+			n++;
+		}
+		return n;
+	}
 }
