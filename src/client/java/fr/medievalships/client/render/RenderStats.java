@@ -28,6 +28,15 @@ public final class RenderStats {
 	/** 1.49.0 (équipe O2): quads not written because they lie wholly outside the view ({@link Rendu149}), blocks not submitted. */
 	public static long quadsOutside;
 	public static long blocksOutside;
+	/**
+	 * 1.49.0 (équipe O2): quads tested one by one against the view, cells found inside it (their quads untested), rigid
+	 * groups boxed against it and those found inside it or wholly out of it.
+	 */
+	public static long quadsTested;
+	public static long cellsInside;
+	public static long groups;
+	public static long groupsInside;
+	public static long groupsOutside;
 	private static long lastFrame;
 	private static boolean installed;
 
@@ -60,6 +69,11 @@ public final class RenderStats {
 		cellsCulled = 0;
 		quadsOutside = 0; // 1.49.0 (équipe O2)
 		blocksOutside = 0;
+		quadsTested = 0;
+		cellsInside = 0;
+		groups = 0;
+		groupsInside = 0;
+		groupsOutside = 0;
 		lastFrame = 0;
 	}
 

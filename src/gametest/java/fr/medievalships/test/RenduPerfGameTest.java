@@ -62,6 +62,11 @@ final class RenduPerfGameTest {
 	/** Each way drawn this long before a camera's measures (the JIT, the chunks around the camera), not measured. */
 	private static final long WARM_MILLIS = 2500;
 	private static final int PROFILE_TICKS = 100;
+	/**
+	 * The tests against the view of the last measure: {frames, cells, culled cells, quads tested one by one, cells inside,
+	 * rigid groups, groups inside, groups out of view} (render thread counters, {@link RenderStats}).
+	 */
+	private static long[] tests = new long[8];
 
 	private RenduPerfGameTest() {
 	}
@@ -156,7 +161,9 @@ final class RenduPerfGameTest {
 		} while (s[0] < FRAMES && System.currentTimeMillis() - start < millis);
 		long a1 = allocated(thread), c1 = cpu(thread);
 		double[] caravans = context.computeOnClient(c -> CaravanRenderStats.summary());
-		long[] out = context.computeOnClient(c -> new long[] {RenderStats.quadsOutside, RenderStats.blocksOutside});
+		long[] out = context.computeOnClient(c -> new long[] {RenderStats.quadsOutside, RenderStats.blocksOutside, RenderStats.quadsTested,
+				RenderStats.cellsInside, RenderStats.groups, RenderStats.groupsInside, RenderStats.groupsOutside});
+		tests = new long[] {s[0], s[5], s[6], out[2], out[3], out[4], out[5], out[6]};
 		context.runOnClient(c -> {
 			RenderStats.skip = false;
 			Rendu149.legacy(false);
@@ -182,6 +189,12 @@ final class RenduPerfGameTest {
 		Measure with1 = frames(context, true, false), old1 = frames(context, true, true);
 		Measure without = frames(context, false, false);
 		Measure old2 = frames(context, true, true), with2 = frames(context, true, false);
+		long[] t = tests; // with2's (1.49.0)
+		long tn = Math.max(1, t[0]);
+		log.accept(String.format(Locale.ROOT,
+				"perf tests 1.49 [%s]: %d quads tested one by one per frame; %d mesh cells (%d culled, %d inside, %d cut by the view); %d rigid groups "
+						+ "(%d out of view, %d inside, %d cut by the view)",
+				name, t[3] / tn, t[1] / tn, t[2] / tn, t[4] / tn, (t[1] - t[2] - t[4]) / tn, t[5] / tn, t[7] / tn, t[6] / tn, (t[5] - t[6] - t[7]) / tn));
 		Measure with = Measure.mean(with1, with2), old = Measure.mean(old1, old2);
 		check.accept(true, String.format(Locale.ROOT,
 				"perf client 1.49 [%s]: %d + %d frames, frame %.1f ms with the mod's renderers vs %.1f without; render thread CPU %.2f vs %.2f ms/frame "

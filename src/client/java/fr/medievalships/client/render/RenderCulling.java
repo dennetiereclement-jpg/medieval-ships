@@ -71,13 +71,13 @@ public final class RenderCulling {
 	}
 
 	/**
-	 * A box seen as {@link #visible} sees it: -1 out of the view (exactly when {@link #visible} is false), 1 inside every
-	 * plane of the view by more than the quads' margin (none of its quads can be skipped: they need no test), 0 cut by an
-	 * edge of the view (its quads are tested one by one).
+	 * A box seen as {@link #visible} sees it: -1 out of the view (exactly when {@link #visible} is false), else the planes
+	 * of the view that cut it ({@link ViewPlanes#cutMask}, with the quads' margin): its quads are tested one by one against
+	 * these only; 0 when it is inside every plane (none of its quads can be skipped: they need no test).
 	 */
 	static int classify(Matrix4fc m, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
 		if (!active()) {
-			return 1;
+			return 0;
 		}
 		float m00 = m.m00(), m01 = m.m01(), m02 = m.m02();
 		float m10 = m.m10(), m11 = m.m11(), m12 = m.m12();
@@ -102,7 +102,7 @@ public final class RenderCulling {
 		if (!FRUSTUM.testAab(vMinX - MARGIN, vMinY - MARGIN, vMinZ - MARGIN, vMaxX + MARGIN, vMaxY + MARGIN, vMaxZ + MARGIN)) {
 			return -1;
 		}
-		return ViewPlanes.inside(PLANES, QUAD_MARGIN, vMinX, vMinY, vMinZ, vMaxX, vMaxY, vMaxZ) ? 1 : 0;
+		return ViewPlanes.cutMask(PLANES, QUAD_MARGIN, vMinX, vMinY, vMinZ, vMaxX, vMaxY, vMaxZ);
 	}
 
 	/**

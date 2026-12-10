@@ -11,6 +11,8 @@ package fr.medievalships.client.model;
 public final class ViewPlanes {
 	/** Floats per plane, planes. */
 	public static final int STRIDE = 4, PLANES = 5;
+	/** Every plane (bit i: plane i), as {@link #cutMask} gives them for a box that each of them cuts. */
+	public static final int ALL = (1 << PLANES) - 1;
 
 	private ViewPlanes() {
 	}
@@ -46,7 +48,18 @@ public final class ViewPlanes {
 	/** Are the four corners all further than {@code margin} outside one of the planes? Then the quad cannot give a pixel. */
 	public static boolean outside(float[] pl, float margin, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2,
 			float x3, float y3, float z3) {
-		for (int i = 0; i < PLANES * STRIDE; i += STRIDE) {
+		return outside(pl, ALL, margin, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	}
+
+	/**
+	 * {@link #outside} against the planes of {@code planes} only (bit i: plane i): those that cut the box of the quad's
+	 * cell ({@link #cutMask}). The box lies inside the others by more than {@code -margin}, its quads too, so no other plane
+	 * could skip them: the same answer for the quads of that box (the same expressions per plane), fewer products.
+	 */
+	public static boolean outside(float[] pl, int planes, float margin, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2,
+			float z2, float x3, float y3, float z3) {
+		for (int bits = planes; bits != 0; bits &= bits - 1) {
+			int i = Integer.numberOfTrailingZeros(bits) * STRIDE;
 			float a = pl[i], b = pl[i + 1], c = pl[i + 2], e = pl[i + 3] + margin;
 			if (a * x0 + b * y0 + c * z0 + e < 0f && a * x1 + b * y1 + c * z1 + e < 0f && a * x2 + b * y2 + c * z2 + e < 0f
 					&& a * x3 + b * y3 + c * z3 + e < 0f) {
@@ -54,6 +67,23 @@ public final class ViewPlanes {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * The planes of {@code planes} that one corner of a quad lies further than {@code margin} outside (the same expression
+	 * as {@link #outside} for its first corner): only these can skip the quad, which needs no other test when there are
+	 * none (most quads: one corner in place of four).
+	 */
+	public static int outsidePlanes(float[] pl, int planes, float margin, float x, float y, float z) {
+		int out = 0;
+		for (int bits = planes; bits != 0; bits &= bits - 1) {
+			int k = Integer.numberOfTrailingZeros(bits), i = k * STRIDE;
+			float a = pl[i], b = pl[i + 1], c = pl[i + 2], e = pl[i + 3] + margin;
+			if (a * x + b * y + c * z + e < 0f) {
+				out |= 1 << k;
+			}
+		}
+		return out;
 	}
 
 	/**
@@ -76,13 +106,43 @@ public final class ViewPlanes {
 	 * none of the quads within it can be skipped by {@link #outside}: they need no test.
 	 */
 	public static boolean inside(float[] pl, float margin, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-		for (int i = 0; i < PLANES * STRIDE; i += STRIDE) {
+		return cutMask(pl, margin, minX, minY, minZ, maxX, maxY, maxZ) == 0;
+	}
+
+	/**
+	 * The planes that an axis-aligned box (in the planes' space) is not inside by more than {@code -margin} at all its
+	 * corners (bit i: plane i): those its quads are tested against ({@link #outside(float[], int, float, float, float,
+	 * float, float, float, float, float, float, float, float, float, float)}); 0 when it is {@link #inside}.
+	 */
+	public static int cutMask(float[] pl, float margin, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+		int mask = 0;
+		for (int k = 0; k < PLANES; k++) {
+			int i = k * STRIDE;
 			float a = pl[i], b = pl[i + 1], c = pl[i + 2];
 			// the corner of the box furthest towards the outside of this plane
 			if (a * (a < 0 ? maxX : minX) + b * (b < 0 ? maxY : minY) + c * (c < 0 ? maxZ : minZ) + pl[i + 3] + margin < 0f) {
-				return false;
+				mask |= 1 << k;
 			}
 		}
-		return true;
+		return mask;
+	}
+
+	/**
+	 * A box seen at once by {@link #outsideBox} and {@link #cutMask} (the same expressions): -1 when it lies out of the
+	 * view (none of its quads can give a pixel), else the planes its quads are tested against (0: none).
+	 */
+	public static int classify(float[] pl, float margin, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+		int mask = 0;
+		for (int k = 0; k < PLANES; k++) {
+			int i = k * STRIDE;
+			float a = pl[i], b = pl[i + 1], c = pl[i + 2];
+			if (a * (a < 0 ? minX : maxX) + b * (b < 0 ? minY : maxY) + c * (c < 0 ? minZ : maxZ) + pl[i + 3] + margin < 0f) {
+				return -1;
+			}
+			if (a * (a < 0 ? maxX : minX) + b * (b < 0 ? maxY : minY) + c * (c < 0 ? maxZ : minZ) + pl[i + 3] + margin < 0f) {
+				mask |= 1 << k;
+			}
+		}
+		return mask;
 	}
 }

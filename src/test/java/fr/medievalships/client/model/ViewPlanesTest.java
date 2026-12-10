@@ -224,6 +224,43 @@ class ViewPlanesTest {
 	}
 
 	@Test
+	void theQuadsOfABoxNeedOnlyThePlanesThatCutIt() {
+		Random r = new Random(14900000);
+		int skipped = 0, partial = 0;
+		for (int cam = 0; cam < 300; cam++) {
+			double[][] m = clip(r);
+			float[] pl = planes(m);
+			for (int i = 0; i < 300; i++) {
+				float[] c = quad(r, 40, 0);
+				float h = 0.5f + r.nextFloat() * 8;
+				float x0 = c[0] - h, y0 = c[1] - h, z0 = c[2] - h, x1 = c[0] + h, y1 = c[1] + h, z1 = c[2] + h;
+				int mask = ViewPlanes.cutMask(pl, MARGIN, x0, y0, z0, x1, y1, z1);
+				boolean out = ViewPlanes.outsideBox(pl, MARGIN, x0, y0, z0, x1, y1, z1);
+				assertEquals(mask == 0, ViewPlanes.inside(pl, MARGIN, x0, y0, z0, x1, y1, z1));
+				assertEquals(out ? -1 : mask, ViewPlanes.classify(pl, MARGIN, x0, y0, z0, x1, y1, z1), "classify: outsideBox, then cutMask");
+				if (mask != 0 && mask != ViewPlanes.ALL) {
+					partial++;
+				}
+				for (int j = 0; j < 20; j++) {
+					float[] q = new float[12];
+					for (int v = 0; v < 4; v++) {
+						q[v * 3] = x0 + r.nextFloat() * (x1 - x0);
+						q[v * 3 + 1] = y0 + r.nextFloat() * (y1 - y0);
+						q[v * 3 + 2] = z0 + r.nextFloat() * (z1 - z0);
+					}
+					boolean all = outside(pl, q);
+					boolean some = ViewPlanes.outside(pl, mask, MARGIN, q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10], q[11]);
+					assertEquals(all, some, "a quad within the box: the planes that cut it give the same answer as all five (camera " + cam + ")");
+					if (all) {
+						skipped++;
+					}
+				}
+			}
+		}
+		assertTrue(skipped > 10000 && partial > 10000, "quads skipped: " + skipped + ", boxes cut by some planes only: " + partial);
+	}
+
+	@Test
 	void aDegenerateMatrixCullsNothing() {
 		float[] pl = new float[ViewPlanes.PLANES * ViewPlanes.STRIDE];
 		ViewPlanes.extract(pl, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

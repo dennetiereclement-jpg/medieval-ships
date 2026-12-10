@@ -68,8 +68,11 @@ final class MeshEmitter implements BbModel.MeshSink {
 	// ---- 1.49.0 (équipe O2): the quads wholly out of the view skipped (RenderCulling.PLANES)
 	/** This command tests its quads against the view (a world command with the culling on; not 1.48.1's way). */
 	private boolean quadCull;
-	/** The cell whose runs follow is inside the view by more than the quads' margin: its quads need no test. */
-	private boolean cellInside;
+	/**
+	 * The planes of the view that cut the cell or the rigid group whose runs follow ({@link ViewPlanes#cutMask}): its quads
+	 * are tested against these only; 0 when it is inside the view by more than the quads' margin (no test).
+	 */
+	private int cut = ViewPlanes.ALL;
 	/** The rigid group whose runs follow lies wholly out of the view ({@link #runBounds}): none of its quads is written. */
 	private boolean runsOutside;
 
@@ -169,7 +172,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 		ay1 = ayNormal = 1;
 		// 1.49.0 (équipe O2)
 		quadCull = this.cull && RenderCulling.active() && !Rendu149.legacy;
-		cellInside = false;
+		cut = ViewPlanes.ALL;
 		runsOutside = false;
 		return this;
 	}
@@ -250,14 +253,17 @@ final class MeshEmitter implements BbModel.MeshSink {
 		if (!cull) {
 			return true;
 		}
-		// 1.49.0 (équipe O2): the same cells out of view, and those inside it by more than the margin need no test of their quads
+		// 1.49.0 (équipe O2): the same cells out of view; the quads of the others tested against the planes that cut them only
 		if (quadCull) {
 			int where = RenderCulling.classify(position, minX, minY, minZ, maxX, maxY, maxZ);
 			if (where < 0) {
 				RenderStats.cellsCulled++;
 				return false;
 			}
-			cellInside = where > 0;
+			cut = where;
+			if (where == 0) {
+				RenderStats.cellsInside++;
+			}
 			return true;
 		}
 		boolean visible = RenderCulling.visible(position, minX, minY, minZ, maxX, maxY, maxZ);
@@ -278,7 +284,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 	 */
 	@Override
 	public void pose(float[] a) {
-		cellInside = false; // 1.49.0 (équipe O2): a rigid group's runs, no cell: every quad tested (unless runBounds says)
+		cut = ViewPlanes.ALL; // 1.49.0 (équipe O2): a rigid group's runs, no cell: every plane (unless runBounds says)
 		runsOutside = false;
 		ay0 = a[4];
 		ay1 = a[5];
@@ -322,7 +328,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void unpose() {
-		cellInside = false; // 1.49.0 (équipe O2)
+		cut = ViewPlanes.ALL; // 1.49.0 (équipe O2)
 		runsOutside = false;
 		ay0 = ay2 = ay3 = 0;
 		ay1 = ayNormal = 1;
@@ -360,10 +366,6 @@ final class MeshEmitter implements BbModel.MeshSink {
 			meshWeathered(d, from, to, twoSided); // 1.46.0: wet, muddy
 			return;
 		}
-		if (quadCull && !cellInside) {
-			meshInView(d, from, to, lightClass, twoSided); // 1.49.0 (équipe O2)
-			return;
-		}
 		int light = lightClass == BbModel.LIGHT_GLOW ? lightGlow : lightClass == BbModel.LIGHT_LAMPS ? lightLamps : lightWorld;
 		boolean override = lightClass == BbModel.LIGHT_GLOW && shine;
 		boolean skipBack = backCull && !twoSided;
@@ -372,6 +374,9 @@ final class MeshEmitter implements BbModel.MeshSink {
 		int tint = lightClass == BbModel.LIGHT_GLOW ? this.glowTint : this.tint;
 		int o = from * BbModel.QUAD_FLOATS;
 		long drawn = 0;
+		// 1.49.0 (équipe O2): the quads of a cell cut by the view tested against the planes that cut it (inside it: none)
+		int planes = quadCull ? cut : 0;
+		long tested = 0, skipped = 0;
 		for (int q = from; q < to; q++, o += BbModel.QUAD_FLOATS) {
 			float lx = d[o + 20], ly = d[o + 21], lz = d[o + 22];
 			float nx = n00 * lx + n10 * ly + n20 * lz;
@@ -384,6 +389,13 @@ final class MeshEmitter implements BbModel.MeshSink {
 			boolean behind = nx * vx + ny * vy + nz * vz > 0f;
 			if (skipBack && behind) {
 				continue; // seen from behind: the opposite face of its cube is in front of it
+			}
+			if (planes != 0) {
+				tested++; // 1.49.0 (équipe O2)
+				if (outside(d, o, planes, vx, vy, vz)) {
+					skipped++;
+					continue;
+				}
 			}
 			if (override) {
 				// seen from behind (a two-sided face), OpenGL lights its back with the normal reversed: the down normal then
@@ -411,6 +423,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 			}
 		}
 		RenderStats.quads += drawn;
+		if (planes != 0) {
+			RenderStats.quadsOutside += skipped; // 1.49.0 (équipe O2)
+			RenderStats.quadsTested += tested;
+		}
 	}
 
 	/** 1.46.0: {@link #mesh} of plain faces with the weather's colour per corner ({@link #weatherTint}). */
@@ -434,9 +450,12 @@ final class MeshEmitter implements BbModel.MeshSink {
 			if (skipBack && nx * vx + ny * vy + nz * vz > 0f) {
 				continue;
 			}
-			if (quadCull && !cellInside && outside(d, o)) {
-				RenderStats.quadsOutside++; // 1.49.0 (équipe O2)
-				continue;
+			if (quadCull && cut != 0) {
+				RenderStats.quadsTested++; // 1.49.0 (équipe O2)
+				if (outside(d, o, cut, vx, vy, vz)) {
+					RenderStats.quadsOutside++;
+					continue;
+				}
 			}
 			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
 			if (len > 1e-8f) {
@@ -471,10 +490,6 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void quad(float[] p, float[] uv, float[] n, boolean glow, boolean lit, boolean twoSided) {
-		if (quadCull) {
-			quadInView(p, uv, n, glow, lit, twoSided); // 1.49.0 (équipe O2)
-			return;
-		}
 		int light = glow ? lightGlow : lit ? lightLamps : lightWorld;
 		float lx = n[0], ly = n[1], lz = n[2];
 		float nx = n00 * lx + n10 * ly + n20 * lz;
@@ -487,6 +502,13 @@ final class MeshEmitter implements BbModel.MeshSink {
 		boolean behind = nx * vx + ny * vy + nz * vz > 0f;
 		if (backCull && !twoSided && behind) {
 			return;
+		}
+		if (quadCull) {
+			RenderStats.quadsTested++; // 1.49.0 (équipe O2): every plane (no cell here)
+			if (outside(p, vx, vy, vz)) {
+				RenderStats.quadsOutside++;
+				return;
+			}
 		}
 		if (glow && shine) {
 			float s = behind ? -1f : 1f;
@@ -521,7 +543,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 	/**
 	 * A rigid group's box after {@link #pose}: its eight corners through this frame's matrix, their box against the view.
 	 * Wholly inside it by more than the margin, its quads need no test; wholly out of it, none can give a pixel (each
-	 * would be skipped by {@link #outside}); otherwise each is tested.
+	 * would be skipped by {@link #outside}); otherwise each is tested against the planes that cut the box.
 	 */
 	@Override
 	public void runBounds(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
@@ -540,29 +562,39 @@ final class MeshEmitter implements BbModel.MeshSink {
 			by1 = Math.max(by1, vy);
 			bz1 = Math.max(bz1, vz);
 		}
-		if (ViewPlanes.outsideBox(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, bx0, by0, bz0, bx1, by1, bz1)) {
+		int where = ViewPlanes.classify(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, bx0, by0, bz0, bx1, by1, bz1);
+		RenderStats.groups++;
+		if (where < 0) {
 			runsOutside = true;
-		} else if (ViewPlanes.inside(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, bx0, by0, bz0, bx1, by1, bz1)) {
-			cellInside = true;
+			RenderStats.groupsOutside++;
+		} else {
+			cut = where;
+			if (where == 0) {
+				RenderStats.groupsInside++;
+			}
 		}
 	}
 
 	/**
 	 * Are the four corners all further than {@link RenderCulling#QUAD_MARGIN} outside one plane of the view (the space of
-	 * the render commands)? Then no pixel can come from the quad.
+	 * the render commands), among {@code planes}? Then no pixel can come from the quad.
 	 */
-	private static boolean outside(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3,
-			float z3) {
-		return ViewPlanes.outside(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	private static boolean outside(int planes, float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3,
+			float y3, float z3) {
+		return ViewPlanes.outside(RenderCulling.PLANES, planes, RenderCulling.QUAD_MARGIN, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 	}
 
-	/** {@link #outside} for the quad of a run at {@code o} (its corners transformed by this command's matrix). */
-	private boolean outside(float[] d, int o) {
-		float x = d[o], y = d[o + 1], z = d[o + 2];
-		float x0 = m00 * x + m10 * y + m20 * z + m30, y0 = m01 * x + m11 * y + m21 * z + m31, z0 = m02 * x + m12 * y + m22 * z + m32;
-		x = d[o + 5];
-		y = d[o + 6];
-		z = d[o + 7];
+	/**
+	 * {@link #outside} for the quad of a run at {@code o}, against {@code planes}, its first corner already transformed
+	 * by this command's matrix ({@code vx, vy, vz}): only the planes that corner lies outside of can skip it, so the
+	 * others are transformed (the same expressions as {@link #mesh}) only for those few quads.
+	 */
+	private boolean outside(float[] d, int o, int planes, float vx, float vy, float vz) {
+		int out = ViewPlanes.outsidePlanes(RenderCulling.PLANES, planes, RenderCulling.QUAD_MARGIN, vx, vy, vz);
+		if (out == 0) {
+			return false;
+		}
+		float x = d[o + 5], y = d[o + 6], z = d[o + 7];
 		float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
 		x = d[o + 10];
 		y = d[o + 11];
@@ -572,92 +604,16 @@ final class MeshEmitter implements BbModel.MeshSink {
 		y = d[o + 16];
 		z = d[o + 17];
 		float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
-		return outside(x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+		return outside(out, vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 	}
 
-	/**
-	 * {@link #mesh} with the quads wholly out of the view skipped: the four corners transformed first, then the same
-	 * vertices as {@link #mesh} writes (the same expressions: the same floats), for the quads that may give a pixel.
-	 */
-	private void meshInView(float[] d, int from, int to, int lightClass, boolean twoSided) {
-		int light = lightClass == BbModel.LIGHT_GLOW ? lightGlow : lightClass == BbModel.LIGHT_LAMPS ? lightLamps : lightWorld;
-		boolean override = lightClass == BbModel.LIGHT_GLOW && shine;
-		boolean skipBack = backCull && !twoSided;
-		VertexConsumer vc = vertices;
-		int overlay = OverlayTexture.DEFAULT_UV;
-		int tint = lightClass == BbModel.LIGHT_GLOW ? this.glowTint : this.tint;
-		int o = from * BbModel.QUAD_FLOATS;
-		long drawn = 0, skipped = 0;
-		for (int q = from; q < to; q++, o += BbModel.QUAD_FLOATS) {
-			float lx = d[o + 20], ly = d[o + 21], lz = d[o + 22];
-			float nx = n00 * lx + n10 * ly + n20 * lz;
-			float ny = n01 * lx + n11 * ly + n21 * lz;
-			float nz = n02 * lx + n12 * ly + n22 * lz;
-			float x = d[o], y = d[o + 1], z = d[o + 2];
-			float vx = m00 * x + m10 * y + m20 * z + m30;
-			float vy = m01 * x + m11 * y + m21 * z + m31;
-			float vz = m02 * x + m12 * y + m22 * z + m32;
-			boolean behind = nx * vx + ny * vy + nz * vz > 0f;
-			if (skipBack && behind) {
-				continue;
-			}
-			x = d[o + 5];
-			y = d[o + 6];
-			z = d[o + 7];
-			float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
-			x = d[o + 10];
-			y = d[o + 11];
-			z = d[o + 12];
-			float x2 = m00 * x + m10 * y + m20 * z + m30, y2 = m01 * x + m11 * y + m21 * z + m31, z2 = m02 * x + m12 * y + m22 * z + m32;
-			x = d[o + 15];
-			y = d[o + 16];
-			z = d[o + 17];
-			float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
-			if (outside(vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3)) {
-				skipped++;
-				continue;
-			}
-			if (override) {
-				float s = behind ? -1f : 1f;
-				nx = shineX * s;
-				ny = shineY * s;
-				nz = shineZ * s;
-			} else {
-				float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-				if (len > 1e-8f) {
-					nx /= len;
-					ny /= len;
-					nz /= len;
-				}
-			}
-			drawn++;
-			vc.vertex(vx, vy, vz, tint, d[o + 3], d[o + 4], overlay, light, nx, ny, nz);
-			vc.vertex(x1, y1, z1, tint, d[o + 8], d[o + 9], overlay, light, nx, ny, nz);
-			vc.vertex(x2, y2, z2, tint, d[o + 13], d[o + 14], overlay, light, nx, ny, nz);
-			vc.vertex(x3, y3, z3, tint, d[o + 18], d[o + 19], overlay, light, nx, ny, nz);
+	/** The same for a quad given by its four corners ({@link #quad}), against every plane. */
+	private boolean outside(float[] p, float vx, float vy, float vz) {
+		int out = ViewPlanes.outsidePlanes(RenderCulling.PLANES, ViewPlanes.ALL, RenderCulling.QUAD_MARGIN, vx, vy, vz);
+		if (out == 0) {
+			return false;
 		}
-		RenderStats.quads += drawn;
-		RenderStats.quadsOutside += skipped;
-	}
-
-	/** {@link #quad} with the quad skipped when it lies wholly out of the view (the same vertices otherwise). */
-	private void quadInView(float[] p, float[] uv, float[] n, boolean glow, boolean lit, boolean twoSided) {
-		int light = glow ? lightGlow : lit ? lightLamps : lightWorld;
-		float lx = n[0], ly = n[1], lz = n[2];
-		float nx = n00 * lx + n10 * ly + n20 * lz;
-		float ny = n01 * lx + n11 * ly + n21 * lz;
-		float nz = n02 * lx + n12 * ly + n22 * lz;
-		float x = p[0], y = p[1], z = p[2];
-		float vx = m00 * x + m10 * y + m20 * z + m30;
-		float vy = m01 * x + m11 * y + m21 * z + m31;
-		float vz = m02 * x + m12 * y + m22 * z + m32;
-		boolean behind = nx * vx + ny * vy + nz * vz > 0f;
-		if (backCull && !twoSided && behind) {
-			return;
-		}
-		x = p[3];
-		y = p[4];
-		z = p[5];
+		float x = p[3], y = p[4], z = p[5];
 		float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
 		x = p[6];
 		y = p[7];
@@ -667,31 +623,6 @@ final class MeshEmitter implements BbModel.MeshSink {
 		y = p[10];
 		z = p[11];
 		float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
-		if (outside(vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3)) {
-			RenderStats.quadsOutside++;
-			return;
-		}
-		if (glow && shine) {
-			float s = behind ? -1f : 1f;
-			nx = shineX * s;
-			ny = shineY * s;
-			nz = shineZ * s;
-		} else {
-			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-			if (len > 1e-8f) {
-				nx /= len;
-				ny /= len;
-				nz /= len;
-			}
-		}
-		RenderStats.quads++;
-		VertexConsumer vc = vertices;
-		int overlay = OverlayTexture.DEFAULT_UV;
-		int tint = glow ? this.glowTint : this.tint;
-		boolean weather = (weathered || grime > 0) && !glow && !lit; // 1.46.0: wet, muddy (these quads come ship-local)
-		vc.vertex(vx, vy, vz, weather ? weatherTint(tint, n[1], p[1]) : tint, uv[0], uv[1], overlay, light, nx, ny, nz);
-		vc.vertex(x1, y1, z1, weather ? weatherTint(tint, n[1], p[4]) : tint, uv[2], uv[3], overlay, light, nx, ny, nz);
-		vc.vertex(x2, y2, z2, weather ? weatherTint(tint, n[1], p[7]) : tint, uv[4], uv[5], overlay, light, nx, ny, nz);
-		vc.vertex(x3, y3, z3, weather ? weatherTint(tint, n[1], p[10]) : tint, uv[6], uv[7], overlay, light, nx, ny, nz);
+		return outside(out, vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3);
 	}
 }
