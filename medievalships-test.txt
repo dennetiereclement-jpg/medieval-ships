@@ -1,0 +1,78 @@
+lithium installed: true
+only the scenario 'perf' is played
+[solo] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+PASS [solo] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[solo] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+PASS [solo] perf client [market]: 200 + 202 frames, frame 26.8 ms with the mod's renderers vs 14.8 ms without (12.1 ms attributable), mod vertex emission 0.81 ms/frame, 12857 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.33 MB/frame allocated on the render thread
+[solo] perf client [market]: without the mod 0 quads/frame, 0.21 MB/frame allocated
+PASS [solo] perf client [harbour]: 200 + 202 frames, frame 19.2 ms with the mod's renderers vs 16.5 ms without (2.7 ms attributable), mod vertex emission 0.17 ms/frame, 2535 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.16 MB/frame allocated on the render thread
+[solo] perf client [harbour]: without the mod 0 quads/frame, 0.12 MB/frame allocated
+PASS [solo] perf client [deck]: 125 + 200 frames, frame 47.9 ms with the mod's renderers vs 18.4 ms without (29.6 ms attributable), mod vertex emission 2.98 ms/frame, 42339 quads + 0 furniture blocks per frame, 1194 mesh cells (530 culled), 0.46 MB/frame allocated on the render thread
+[solo] perf client [deck]: without the mod 0 quads/frame, 0.22 MB/frame allocated
+[solo] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+PASS [solo] perf server: 100 ticks, MSPT 1.73 ms (24 mobs, 7 vessels at rest) vs 2.43 ms with the royal lion ship under way; collision hook 30 calls/tick, 0.050 ms/tick, 8 hull queries/tick, 93 boxes/tick; dry-room queries 57/tick; 189 KB/tick allocated on the server thread (202 KB/tick under way)
+[solo] perf server under way: collision hook 27 calls/tick, 0.087 ms/tick, 8 hull queries/tick, 97 boxes/tick
+PASS [solo] perf run: 13 garbage collections in 54 s of wall time
+PASS [solo] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 0 times in 40 ticks and no hull was queried (0)
+[solo] perf cleanup: vessels left []
+[solo] banc serveur [solo]: 10 caravans summoned (10 on the lanes), 10 cows tied, 4 villagers aboard, the player driving true, 18 decorations and siege engines placed (20 with a model tried), at night
+PASS [solo] banc serveur [solo]: the ten caravans on their lanes and the player driving (10, true)
+[solo] banc serveur [solo] at rest, as before 1.49.0: MSPT 2.35 ms, 400 KB/tick allocated on the server thread, a caravan's tick 95.8 µs (10.0 caravans ticking), 73.0 packets/tick received by the client
+[solo] banc serveur [solo] at rest, as before 1.49.0: systems per tick (all caravans): motion 436.2 µs (10.0/t), road following 1.9 µs (1.0/t), life 27.2 µs (10.0/t), lantern light 11.8 µs (10.0/t), cargo 169.5 µs (10.0/t), route 17.7 µs (10.0/t), journal 4.8 µs (10.0/t), siege engines 49.9 µs (3.0/t), players 2.9 µs (1.0/t)
+[solo] banc serveur [solo] at rest, as before 1.49.0: world reads per tick: ground read 90.0/t, ground remembered 0.0/t, boxes tested 0.0/t, road lookups 0.0/t, road columns read 0.0/t
+[solo] banc serveur [solo] at rest, as before 1.49.0: synced values: 0.00 changed/tick on the server (0.000 per caravan); the client received 0.00 packets, 0.00 entries, 0.0 bytes of metadata per tick (0.000 packets, 0.0 bytes per caravan); 5 saves asked (data), 0 (blocks), 0 light blocks set in 100 ticks
+[solo] banc serveur [solo] at rest, 1.49.0: MSPT 1.80 ms, 402 KB/tick allocated on the server thread, a caravan's tick 73.6 µs (10.0 caravans ticking), 42.9 packets/tick received by the client
+[solo] banc serveur [solo] at rest, 1.49.0: systems per tick (all caravans): motion 365.2 µs (10.0/t), road following 1.9 µs (1.0/t), life 13.1 µs (10.0/t), lantern light 9.4 µs (10.0/t), cargo 145.6 µs (10.0/t), route 14.8 µs (10.0/t), journal 3.8 µs (10.0/t), siege engines 5.1 µs (3.0/t), players 2.9 µs (1.0/t)
+[solo] banc serveur [solo] at rest, 1.49.0: world reads per tick: ground read 90.0/t, ground remembered 0.0/t, boxes tested 0.0/t, road lookups 0.0/t, road columns read 0.0/t
+[solo] banc serveur [solo] at rest, 1.49.0: synced values: 0.00 changed/tick on the server (0.000 per caravan); the client received 0.00 packets, 0.00 entries, 0.0 bytes of metadata per tick (0.000 packets, 0.0 bytes per caravan); 5 saves asked (data), 0 (blocks), 0 light blocks set in 100 ticks
+[solo] banc serveur [solo] at rest, before 1.49.0 -> 1.49.0: MSPT 2.35 -> 1.80 ms, 400 -> 402 KB/tick, a caravan's tick 95.8 -> 73.6 µs, motion 436.2 -> 365.2 µs/tick, road following 1.9 -> 1.9 µs/tick, boxes tested 0.0 -> 0.0/t, ground read 90.0 -> 90.0/t, road columns read 0.0 -> 0.0/t
+[solo] banc serveur [solo] rolling, as before 1.49.0: MSPT 3.21 ms, 892 KB/tick allocated on the server thread, a caravan's tick 210.1 µs (10.0 caravans ticking), 284.4 packets/tick received by the client
+[solo] banc serveur [solo] rolling, as before 1.49.0: systems per tick (all caravans): motion 1411.0 µs (10.0/t), road following 72.4 µs (1.0/t), life 39.5 µs (10.0/t), lantern light 195.4 µs (10.0/t), cargo 101.2 µs (10.0/t), route 32.4 µs (10.0/t), journal 9.6 µs (10.0/t), siege engines 5.0 µs (3.0/t), players 3.1 µs (1.0/t)
+[solo] banc serveur [solo] rolling, as before 1.49.0: world reads per tick: ground read 150.0/t, ground remembered 0.0/t, boxes tested 386.0/t, road lookups 655.0/t, road columns read 49.4/t
+[solo] banc serveur [solo] rolling, as before 1.49.0: synced values: 0.09 changed/tick on the server (0.009 per caravan); the client received 0.09 packets, 0.09 entries, 0.5 bytes of metadata per tick (0.009 packets, 0.1 bytes per caravan); 891 saves asked (data), 0 (blocks), 836 light blocks set in 100 ticks
+[solo] banc serveur [solo] rolling, 1.49.0: MSPT 3.53 ms, 886 KB/tick allocated on the server thread, a caravan's tick 216.7 µs (10.0 caravans ticking), 382.0 packets/tick received by the client
+[solo] banc serveur [solo] rolling, 1.49.0: systems per tick (all caravans): motion 1512.0 µs (10.0/t), road following 54.8 µs (1.0/t), life 15.3 µs (10.0/t), lantern light 216.5 µs (10.0/t), cargo 143.0 µs (10.0/t), route 10.3 µs (10.0/t), journal 10.8 µs (10.0/t), siege engines 4.7 µs (3.0/t), players 2.5 µs (1.0/t)
+[solo] banc serveur [solo] rolling, 1.49.0: world reads per tick: ground read 150.0/t, ground remembered 0.0/t, boxes tested 386.0/t, road lookups 655.0/t, road columns read 49.4/t
+[solo] banc serveur [solo] rolling, 1.49.0: synced values: 0.09 changed/tick on the server (0.009 per caravan); the client received 0.09 packets, 0.09 entries, 0.5 bytes of metadata per tick (0.009 packets, 0.1 bytes per caravan); 893 saves asked (data), 0 (blocks), 838 light blocks set in 100 ticks
+[solo] banc serveur [solo] rolling, before 1.49.0 -> 1.49.0: MSPT 3.21 -> 3.53 ms, 892 -> 886 KB/tick, a caravan's tick 210.1 -> 216.7 µs, motion 1411.0 -> 1512.0 µs/tick, road following 72.4 -> 54.8 µs/tick, boxes tested 386.0 -> 386.0/t, ground read 150.0 -> 150.0/t, road columns read 49.4 -> 49.4/t
+[solo] banc serveur [solo]: the caravans rolled 34.9 blocks on average, the driven one's horse following the road: true
+PASS [solo] banc serveur [solo]: the caravans rolled and their cost is measured (34.9 blocks, 216.7 µs)
+[solo] banc serveur [solo]: done in 32 s
+[dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+PASS [dedie] perf client [market]: 179 + 179 frames, frame 33.4 ms with the mod's renderers vs 33.4 ms without (0.0 ms attributable), mod vertex emission 0.79 ms/frame, 12865 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.33 MB/frame allocated on the render thread
+[dedie] perf client [market]: without the mod 0 quads/frame, 0.26 MB/frame allocated
+PASS [dedie] perf client [harbour]: 180 + 179 frames, frame 33.4 ms with the mod's renderers vs 33.4 ms without (-0.0 ms attributable), mod vertex emission 0.18 ms/frame, 2537 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.20 MB/frame allocated on the render thread
+[dedie] perf client [harbour]: without the mod 0 quads/frame, 0.19 MB/frame allocated
+PASS [dedie] perf client [deck]: 134 + 179 frames, frame 44.7 ms with the mod's renderers vs 33.4 ms without (11.3 ms attributable), mod vertex emission 2.74 ms/frame, 42316 quads + 0 furniture blocks per frame, 1193 mesh cells (529 culled), 0.43 MB/frame allocated on the render thread
+[dedie] perf client [deck]: without the mod 0 quads/frame, 0.32 MB/frame allocated
+[dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+PASS [dedie] perf server: 100 ticks, MSPT 2.62 ms (24 mobs, 7 vessels at rest) vs 2.52 ms with the royal lion ship under way; collision hook 23 calls/tick, 0.047 ms/tick, 8 hull queries/tick, 93 boxes/tick; dry-room queries 61/tick; 206 KB/tick allocated on the server thread (224 KB/tick under way)
+[dedie] perf server under way: collision hook 25 calls/tick, 0.107 ms/tick, 8 hull queries/tick, 93 boxes/tick
+PASS [dedie] perf run: 8 garbage collections in 63 s of wall time
+PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 0 times in 40 ticks and no hull was queried (0)
+[dedie] perf cleanup: vessels left []
+[dedie] banc serveur [dedie]: 10 caravans summoned (10 on the lanes), 10 cows tied, 4 villagers aboard, the player driving true, 18 decorations and siege engines placed (20 with a model tried), at night
+PASS [dedie] banc serveur [dedie]: the ten caravans on their lanes and the player driving (10, true)
+[dedie] banc serveur [dedie] at rest, as before 1.49.0: MSPT 2.53 ms, 499 KB/tick allocated on the server thread, a caravan's tick 84.7 µs (10.0 caravans ticking), 84.2 packets/tick received by the client
+[dedie] banc serveur [dedie] at rest, as before 1.49.0: systems per tick (all caravans): motion 506.8 µs (10.0/t), road following 0.7 µs (1.0/t), life 8.5 µs (10.0/t), lantern light 26.4 µs (10.0/t), cargo 108.9 µs (10.0/t), route 9.1 µs (10.0/t), journal 5.1 µs (10.0/t), siege engines 7.9 µs (3.0/t), players 2.3 µs (1.0/t)
+[dedie] banc serveur [dedie] at rest, as before 1.49.0: world reads per tick: ground read 90.0/t, ground remembered 0.0/t, boxes tested 0.0/t, road lookups 0.0/t, road columns read 0.0/t
+[dedie] banc serveur [dedie] at rest, as before 1.49.0: synced values: 0.00 changed/tick on the server (0.000 per caravan); the client received 0.00 packets, 0.00 entries, 0.0 bytes of metadata per tick (0.000 packets, 0.0 bytes per caravan); 5 saves asked (data), 0 (blocks), 0 light blocks set in 100 ticks
+[dedie] banc serveur [dedie] at rest, 1.49.0: MSPT 2.63 ms, 516 KB/tick allocated on the server thread, a caravan's tick 79.0 µs (10.0 caravans ticking), 53.1 packets/tick received by the client
+[dedie] banc serveur [dedie] at rest, 1.49.0: systems per tick (all caravans): motion 464.9 µs (10.0/t), road following 0.7 µs (1.0/t), life 8.7 µs (10.0/t), lantern light 10.5 µs (10.0/t), cargo 105.2 µs (10.0/t), route 8.7 µs (10.0/t), journal 3.6 µs (10.0/t), siege engines 7.2 µs (3.0/t), players 2.2 µs (1.0/t)
+[dedie] banc serveur [dedie] at rest, 1.49.0: world reads per tick: ground read 90.0/t, ground remembered 0.0/t, boxes tested 0.0/t, road lookups 0.0/t, road columns read 0.0/t
+[dedie] banc serveur [dedie] at rest, 1.49.0: synced values: 0.00 changed/tick on the server (0.000 per caravan); the client received 0.00 packets, 0.00 entries, 0.0 bytes of metadata per tick (0.000 packets, 0.0 bytes per caravan); 5 saves asked (data), 0 (blocks), 0 light blocks set in 100 ticks
+[dedie] banc serveur [dedie] at rest, before 1.49.0 -> 1.49.0: MSPT 2.53 -> 2.63 ms, 499 -> 516 KB/tick, a caravan's tick 84.7 -> 79.0 µs, motion 506.8 -> 464.9 µs/tick, road following 0.7 -> 0.7 µs/tick, boxes tested 0.0 -> 0.0/t, ground read 90.0 -> 90.0/t, road columns read 0.0 -> 0.0/t
+[dedie] banc serveur [dedie] rolling, as before 1.49.0: MSPT 3.81 ms, 911 KB/tick allocated on the server thread, a caravan's tick 214.0 µs (10.0 caravans ticking), 293.0 packets/tick received by the client
+[dedie] banc serveur [dedie] rolling, as before 1.49.0: systems per tick (all caravans): motion 1611.2 µs (10.0/t), road following 67.2 µs (1.0/t), life 10.0 µs (10.0/t), lantern light 163.5 µs (10.0/t), cargo 82.2 µs (10.0/t), route 8.1 µs (10.0/t), journal 6.1 µs (10.0/t), siege engines 7.1 µs (3.0/t), players 2.3 µs (1.0/t)
+[dedie] banc serveur [dedie] rolling, as before 1.49.0: world reads per tick: ground read 150.0/t, ground remembered 0.0/t, boxes tested 386.0/t, road lookups 655.0/t, road columns read 49.4/t
+[dedie] banc serveur [dedie] rolling, as before 1.49.0: synced values: 0.09 changed/tick on the server (0.009 per caravan); the client received 0.09 packets, 0.09 entries, 0.5 bytes of metadata per tick (0.009 packets, 0.1 bytes per caravan); 891 saves asked (data), 0 (blocks), 836 light blocks set in 100 ticks
+[dedie] banc serveur [dedie] rolling, 1.49.0: MSPT 3.70 ms, 907 KB/tick allocated on the server thread, a caravan's tick 193.8 µs (10.0 caravans ticking), 390.5 packets/tick received by the client
+[dedie] banc serveur [dedie] rolling, 1.49.0: systems per tick (all caravans): motion 1444.9 µs (10.0/t), road following 53.6 µs (1.0/t), life 11.8 µs (10.0/t), lantern light 148.2 µs (10.0/t), cargo 60.1 µs (10.0/t), route 8.1 µs (10.0/t), journal 6.5 µs (10.0/t), siege engines 22.4 µs (3.0/t), players 2.4 µs (1.0/t)
+[dedie] banc serveur [dedie] rolling, 1.49.0: world reads per tick: ground read 150.0/t, ground remembered 0.0/t, boxes tested 386.0/t, road lookups 655.0/t, road columns read 49.4/t
+[dedie] banc serveur [dedie] rolling, 1.49.0: synced values: 0.09 changed/tick on the server (0.009 per caravan); the client received 0.09 packets, 0.09 entries, 0.5 bytes of metadata per tick (0.009 packets, 0.1 bytes per caravan); 893 saves asked (data), 0 (blocks), 838 light blocks set in 100 ticks
+[dedie] banc serveur [dedie] rolling, before 1.49.0 -> 1.49.0: MSPT 3.81 -> 3.70 ms, 911 -> 907 KB/tick, a caravan's tick 214.0 -> 193.8 µs, motion 1611.2 -> 1444.9 µs/tick, road following 67.2 -> 53.6 µs/tick, boxes tested 386.0 -> 386.0/t, ground read 150.0 -> 150.0/t, road columns read 49.4 -> 49.4/t
+[dedie] banc serveur [dedie]: the caravans rolled 34.9 blocks on average, the driven one's horse following the road: true
+PASS [dedie] banc serveur [dedie]: the caravans rolled and their cost is measured (34.9 blocks, 193.8 µs)
+[dedie] banc serveur [dedie]: done in 32 s
