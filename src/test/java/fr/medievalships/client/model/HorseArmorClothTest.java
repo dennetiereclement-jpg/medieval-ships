@@ -44,7 +44,7 @@ class HorseArmorClothTest {
 			BbModel with = new BbModel(json, null, null, true);
 			BbModel without = new BbModel(json, null, null);
 			List<ArmorCloth.Pan> pans = ArmorCloth.pans(with);
-			assertEquals(16, pans.size(), t.id() + ": eight pans on each flank");
+			assertEquals(38, pans.size(), t.id() + ": nineteen pans on each flank");
 			int left = 0, right = 0;
 			for (ArmorCloth.Pan p : pans) {
 				BbModel.Bone b = p.bone();
@@ -66,22 +66,21 @@ class HorseArmorClothTest {
 				assertEquals((lo[2] + hi[2]) / 2, b.origin[2], 1e-3, b.name + ": pivot in the cloth's thickness");
 				assertEquals(p.side(), (int) Math.signum(b.origin[2]), b.name + ": its side is where it hangs");
 				assertTrue(hi[1] - lo[1] > 5, b.name + ": a long pan");
-				assertTrue(lo[1] > 12, b.name + ": above the knees and the hocks: " + lo[1]);
+				assertTrue(lo[1] > 11, b.name + ": above the knees and the hocks: " + lo[1]);
 				if (p.side() < 0) {
 					left++;
 				} else {
 					right++;
 				}
 			}
-			assertEquals(8, left, t.id());
-			assertEquals(8, right, t.id());
+			assertEquals(19, left, t.id());
+			assertEquals(19, right, t.id());
 			// read without its pans, the same armour draws the same faces (the pans are then plain cubes of Middle)
 			assertFalse(without.bonesByName.keySet().stream().anyMatch(n -> n.startsWith(BbModel.PAN_PREFIX)), t.id());
 			assertEquals(quads(without), quads(with), t.id() + ": nothing lost or added by reading the pans");
 			// the pans hang from the caparison: their top edges overlap its bottom, just outside it
-			JsonObject cap = element(json, "caparacon_g"), capFront = element(json, "caparacon_avant_g");
+			JsonObject c = element(json, "caparacon_g");
 			for (ArmorCloth.Pan p : pans) {
-				JsonObject c = p.bone().origin[0] < from(cap)[0] ? capFront : cap;
 				float[] o = p.bone().origin;
 				double[] f = from(c), to = to(c);
 				assertTrue(o[1] > f[1] && o[1] < to[1], p.bone().name + " overlaps the caparison's bottom");

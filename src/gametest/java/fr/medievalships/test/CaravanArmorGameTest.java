@@ -194,9 +194,9 @@ final class CaravanArmorGameTest {
 		log.accept("caravanes 1.48: bardings read: " + models);
 		boolean allPans = true;
 		for (CaravanType t : CaravanType.ALL) {
-			allPans &= models.contains(" " + t.id() + "=16");
+			allPans &= models.contains(" " + t.id() + "=38");
 		}
-		check.accept(allPans, "caravanes 1.48: the ten bardings read, sixteen pans of cloth each (" + models + ")");
+		check.accept(allPans, "caravanes 1.48: the ten bardings read, thirty-eight pans of cloth each (" + models + ")");
 
 		// ---- /caravane armure: the choice and the list; a word unknown refused
 		Object[] shown = typed(server, "caravane armure");
