@@ -162,10 +162,6 @@ public final class ModelPreload implements ResourceReloader {
 
 	/** The files of the reload under way, or null. */
 	private static volatile Prepared current;
-	/** When the lanes start: with the reload (its prepare stage), or with its apply stage. */
-	public static final int START_AT_RELOAD = 0, START_WHEN_PREPARED = 1;
-	/** When the lanes start (the in-game measure compares both; {@link LoadStats#legacy}: no lane, as in 1.48.1). */
-	public static volatile int startWhen = START_AT_RELOAD;
 	/** What each reload read off the main thread, one line each (the in-game measure). */
 	private static final List<String> REPORTS = new ArrayList<>();
 
@@ -198,13 +194,13 @@ public final class ModelPreload implements ResourceReloader {
 	public CompletableFuture<Void> reload(ResourceReloader.Store store, Executor prepareExecutor, ResourceReloader.Synchronizer synchronizer,
 			Executor applyExecutor) {
 		Prepared p = null;
-		int when = LoadStats.legacy ? -1 : startWhen;
 		try {
-			if (when >= 0) {
+			// LoadStats.legacy (the in-game comparison): no lane, the reloaders read everything themselves as in 1.48.1
+			if (!LoadStats.legacy) {
 				p = new Prepared(store.getResourceManager(), jobs(), maxHeavy());
-				if (when == START_AT_RELOAD) {
-					start(p, prepareExecutor);
-				}
+				// started with the reload, during the game's own preparations (measured in game: starting them with the apply
+				// stage instead gained next to nothing on 1.48.1)
+				start(p, prepareExecutor);
 			}
 		} catch (RuntimeException e) {
 			MedievalShips.LOGGER.warn("Models read off the main thread: not started ({}); the reloaders read them themselves", e.toString());
@@ -213,15 +209,7 @@ public final class ModelPreload implements ResourceReloader {
 		current = p;
 		Prepared prepared = p;
 		// nothing to wait for: the lanes go on while the game prepares and applies its resources
-		CompletableFuture<Prepared> prepareDone = synchronizer.whenPrepared(prepared);
-		if (prepared != null && when == START_WHEN_PREPARED) {
-			// the lanes start with the apply stage, when the game's own preparations no longer need the workers
-			prepareDone = prepareDone.thenApply(x -> {
-				start(prepared, prepareExecutor);
-				return x;
-			});
-		}
-		return prepareDone.thenAcceptAsync(x -> {
+		return synchronizer.whenPrepared(prepared).thenAcceptAsync(x -> {
 			// after the reloaders that take the files (ordering in MedievalShipsClient): what none took is dropped
 			if (prepared == null) {
 				return;

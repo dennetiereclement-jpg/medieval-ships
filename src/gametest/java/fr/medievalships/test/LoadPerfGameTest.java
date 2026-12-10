@@ -181,6 +181,11 @@ public final class LoadPerfGameTest {
 	}
 
 	public static void run(ClientGameTestContext context, BiConsumer<Boolean, String> check, Consumer<String> log) {
+		run(context, check, log, true);
+	}
+
+	/** {@code compare}: also the comparison within the run (nine more reloads: the benchmark alone, not the whole suite). */
+	public static void run(ClientGameTestContext context, BiConsumer<Boolean, String> check, Consumer<String> log, boolean compare) {
 		// ---- the jar and the start-up (once: the dedicated server's run shares this client)
 		if (!startupLogged) {
 			startupLogged = true;
@@ -215,36 +220,33 @@ public final class LoadPerfGameTest {
 				ms(times[1] - times[0]), ms(total[0]), line, ms(prepTotal[0]), prep.isEmpty() ? "none" : prep, pre.isEmpty() ? "none" : pre.get(pre.size() - 1)));
 
 		// ---- the comparison within this very run (the CI's timings vary from one run to the next): the same F3+T, in turn as
-		// now (the lanes started with the reload, or with its apply stage) and as in 1.48.1 (LoadStats.legacy), three times
-		// each, and their medians
-		String[] configs = {"now", "lanes from the apply stage", "as in 1.48.1"};
+		// now and as in 1.48.1 (LoadStats.legacy: no lane, the faction textures made on the main thread), three times each, and
+		// their medians (the models read are the jar's minified ones and share their arrays in both)
+		String[] configs = {"now", "as in 1.48.1"};
 		List<List<long[]>> ab = new ArrayList<>();
+		int rounds = compare ? 3 : 0;
 		for (int c = 0; c < configs.length; c++) {
 			ab.add(new ArrayList<>());
 		}
-		for (int round = 0; round < 3; round++) {
+		for (int round = 0; round < rounds; round++) {
 			for (int c = 0; c < configs.length; c++) {
 				int cfg = c;
-				context.runOnClient(cl -> {
-					LoadStats.legacy = cfg == 2;
-					ModelPreload.startWhen = cfg == 1 ? ModelPreload.START_WHEN_PREPARED : ModelPreload.START_AT_RELOAD;
-				});
+				context.runOnClient(cl -> LoadStats.legacy = cfg == 1);
 				ab.get(c).add(reloadOnce(context));
 			}
 		}
-		context.runOnClient(cl -> {
-			LoadStats.legacy = false;
-			ModelPreload.startWhen = ModelPreload.START_AT_RELOAD;
-		});
+		context.runOnClient(cl -> LoadStats.legacy = false);
 		StringBuilder abLine = new StringBuilder();
-		for (int c = 0; c < configs.length; c++) {
+		for (int c = 0; c < configs.length && rounds > 0; c++) {
 			long[] wall = ab.get(c).stream().mapToLong(r -> r[0]).sorted().toArray();
 			long[] main = ab.get(c).stream().mapToLong(r -> r[1]).sorted().toArray();
 			abLine.append(c == 0 ? "" : "; ").append(String.format(Locale.ROOT, "%s %.0f ms (mod on the main thread %.0f ms; runs %s)", configs[c],
 					ms(wall[wall.length / 2]), ms(main[main.length / 2]),
 					ab.get(c).stream().map(r -> String.format(Locale.ROOT, "%.0f/%.0f", ms(r[0]), ms(r[1]))).toList()));
 		}
-		check.accept(true, "perf load [F3+T A/B]: medians of 3 resource reloads, wall time: " + abLine);
+		if (rounds > 0) {
+			check.accept(true, "perf load [F3+T A/B]: medians of 3 resource reloads, wall time: " + abLine);
+		}
 
 		// ---- the models held and the heap
 		Map<BbModel, String> models = context.computeOnClient(c -> models());

@@ -1054,30 +1054,13 @@ public final class BbModel {
 
 	// 1.49.0 (équipe O1) : pendant la lecture, les tableaux d'uv et de normales déjà vus, par valeur (bit à bit) : une face qui
 	// a les mêmes reçoit le même tableau (environ 50 Mo de moins pour les modèles du jeu). Lâché à la fin de la lecture.
-	private Map<SharedKey, float[]> sharedArrays = new HashMap<>();
+	private FloatArrayPool sharedArrays = new FloatArrayPool();
 	/** False: no array shared, as until 1.48.1 (the test that the sharing changes nothing). */
 	static boolean shareArrays = true;
 
-	/** A float array compared bit for bit ({@link Arrays#equals(float[], float[])}). */
-	private record SharedKey(float[] a) {
-		@Override
-		public boolean equals(Object o) {
-			return o instanceof SharedKey k && Arrays.equals(a, k.a);
-		}
-
-		@Override
-		public int hashCode() {
-			return Arrays.hashCode(a);
-		}
-	}
-
 	/** The array already read with these very values, or this one (kept for the next ones). */
 	private float[] shared(float[] a) {
-		if (sharedArrays == null || !shareArrays) {
-			return a;
-		}
-		float[] s = sharedArrays.putIfAbsent(new SharedKey(a), a);
-		return s == null ? a : s;
+		return sharedArrays == null || !shareArrays ? a : sharedArrays.intern(a);
 	}
 
 	private void readCube(JsonObject el, Bone bone) {
