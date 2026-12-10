@@ -28,6 +28,25 @@ Le modèle et ses animations sont lus directement depuis le fichier Blockbench p
 lecteur intégré (`BbModel`), ce qui évite une dépendance supplémentaire à maintenir à chaque
 version de Minecraft tout en gardant le modèle éditable dans Blockbench.
 
+Chargement des modèles (1.49.0, équipe O1) :
+
+* Les `.bbmodel` du dépôt restent complets, ouvrables dans Blockbench. **Ceux du jar sont allégés au
+  `processResources`** (`core/ModelMinifier`, appelé par `build.gradle`) :
+  * les champs que seul l'éditeur lit sont retirés (listes `ELEMENT_DROP`, `GROUP_DROP`, `TEXTURE_DROP`,
+    `KEYFRAME_DROP`) ;
+  * les uuid sont raccourcis, le même identifiant pour le même uuid partout où il sert ;
+  * les espaces sont retirés.
+
+  Lire un nouveau champ du fichier impose de le retirer de ces listes. Le garde de `ModelMinifierTest` échoue si
+  une source du mod nomme un champ retiré. Le même test vérifie, modèle par modèle, que le modèle lu du fichier allégé
+  est identique. Le `.bbmodel` d'un pack de ressources n'est pas allégé et se lit comme avant.
+* Les rechargeurs (`ShipModels`, `TentModels`, `DoorModels`, `CaravanModels`) listent ce qu'ils vont lire dans leur
+  `preload(Jobs)`.
+  * `client/render/ModelPreload` le lit d'avance, hors du fil principal, pendant que le jeu prépare ses propres
+    ressources.
+  * Chaque rechargeur prend le modèle déjà lu (`ModelPreload.model` / `json`), ou le lit lui-même comme avant.
+  * Un modèle oublié dans `preload` est donc lu sur le fil principal, sans rien de faux.
+
 ## Plusieurs navires, un seul code
 
 Chaque navire est décrit par un `ShipType` (`core/Ships.java`) : une forme de coque
