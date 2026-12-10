@@ -8,9 +8,9 @@ Writes src/main/resources/assets/medievalships/textures/misc/patine.png (256 x 2
 ways: the game repeats it over the faces at the model's own pixel size, one texel per model pixel).
 
   alpha  how thick the layer is at each texel, spread evenly from 0 to 1 (its histogram flattened): the game multiplies it
-         by the level of the vertex and drops what falls under 0.1, so a low level shows only the thickest blotches and
-         the freshest specks, a high level covers nearly all; a soft fractal of blotches (mud thrown by the wheels),
-         a grain, scattered droplets;
+         by the vertex alpha and drops what falls under 0.1 (a cutout layer: what stays is opaque), so a low level shows
+         only the thickest blotches and the freshest specks, a high level covers nearly all (90 % at most); a soft
+         fractal of blotches (mud thrown by the wheels), a grain, scattered droplets;
   rgb    a light grey grain (0.78..1), darker where the layer is thick: the game tints it (dark brown mud, beige or ochre
          dust, white snow) by the vertex colour.
 

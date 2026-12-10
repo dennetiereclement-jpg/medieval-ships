@@ -418,9 +418,12 @@ final class CaravanPatinaGameTest {
 		check.accept(c6[9] > c5[9], "caravanes 1.49 (A): the snow lies on the up faces of the caravan (" + (c6[9] - c5[9]) + " quads)");
 
 		// ---- what it costs on the client: muddy, dusty and snowy at once, the same view, a while
+		long[] b0 = context.computeOnClient((MinecraftClient c) -> new long[] {CaravanPatinaView.rebakes(), CaravanPatinaView.bakeNanos()});
 		set(server, 0.8, 0.5, 0.8, true);
 		capture(context, server, s2 -> {
 		}, "-", 5.6, 1.6, 4.4, 0.0, 0.9, 0.3, 20);
+		long[] b1 = context.computeOnClient((MinecraftClient c) -> new long[] {CaravanPatinaView.rebakes(), CaravanPatinaView.bakeNanos()});
+		double bake = (b1[1] - b0[1]) / 1e3 / Math.max(1, b1[0] - b0[0]);
 		long[] m0 = client(context);
 		context.waitTicks(80);
 		long[] m1 = client(context);
@@ -430,8 +433,9 @@ final class CaravanPatinaGameTest {
 		long steps1 = CaravanPatinaServer.steps149, stepNs1 = CaravanPatinaServer.stepNanos;
 		double step = (stepNs1 - stepNs0) / 1e3 / Math.max(1, steps1 - steps0);
 		log.accept(String.format(Locale.ROOT, "caravanes 1.49 (A): cost: the client's patina %.1f µs per caravan and frame (body and horse, %.0f frames, %.0f "
-				+ "quads), the server's step %.2f µs per caravan every half second (%d steps)", perCaravan, passes, quads, step, steps1 - steps0));
-		check.accept(m1[5] - m0[5] >= 20 && perCaravan < 2000, String.format(Locale.ROOT, "caravanes 1.49 (A): the client's patina is measured (%.1f µs per "
+				+ "quads), %.0f µs to make its layer again when a level changes (%d times); the server's step %.2f µs per caravan every half second (%d "
+				+ "steps)", perCaravan, passes, quads, bake, b1[0] - b0[0], step, steps1 - steps0));
+		check.accept(m1[5] - m0[5] >= 20 && perCaravan < 1000, String.format(Locale.ROOT, "caravanes 1.49 (A): the client's patina is measured (%.1f µs per "
 				+ "caravan and frame)", perCaravan));
 		check.accept(steps1 > steps0 && step < 200, String.format(Locale.ROOT, "caravanes 1.49 (A): the server's step is measured and small (%.2f µs)", step));
 

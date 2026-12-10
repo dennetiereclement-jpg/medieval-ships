@@ -1,5 +1,7 @@
 package fr.medievalships.client.render;
 
+import java.util.Arrays;
+
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
@@ -12,13 +14,15 @@ import fr.medievalships.client.model.CaravanPatinaMask;
 
 /**
  * Writes the patina's layer over a caravan's quads (1.49.0, team A): the same faces as the body's own pass, drawn again
- * with the patina's texture ({@code textures/misc/patine.png}, repeated at one texel per model pixel) in a translucent layer,
- * tinted and faded by vertex: the mud and the dust on the lower faces by height (the faces taller than a band cut in strips so
+ * with the patina's texture ({@code textures/misc/patine.png}, repeated at one texel per model pixel) in a cutout layer:
+ * the vertex colour tints it, its alpha says how much of the face is covered ({@link #CUT}: the texture's alpha is how thick
+ * the layer is at each texel, the thickest show first, opaque, in crisp blotches): the mud and the dust on the lower faces by height (the faces taller than a band cut in strips so
  * that the band keeps its height), on the wheels by the distance to their centre, on the horse's legs by bone; the snow on
  * the faces turned up that the sky sees ({@link CaravanPatinaMask}). Each vertex is drawn a hair nearer the camera along its
  * line of sight ({@link #BIAS}: the same pixel on the screen, no flicker against the face under it). Faces seen from behind
- * are skipped, the cells out of view or above the band too; no allocation per frame (scratch arrays; one instance per
- * renderer, render thread only).
+ * are skipped, the cells out of view or above the band too. The layer of the body's runs (static or posed as a group) is
+ * worked out once per caravan and per level of its patina, in the runs' own frames ({@link Bake}), then only placed each
+ * frame. No allocation per frame (scratch arrays; one instance per renderer, render thread only).
  */
 final class PatinaEmitter implements BbModel.MeshSink {
 	/** The vertices scaled towards the camera by this (the depth a hair nearer, the same place on the screen). */
@@ -28,10 +32,27 @@ final class PatinaEmitter implements BbModel.MeshSink {
 	static final int MAX_STRIPS = 6;
 	/** A corner under this alpha shows nothing. */
 	static final float LEAST = 0.004f;
+	/** A quad whose corners all cover less than this (of 255) is not written. */
+	static final int MIN_ALPHA = 5;
+	/**
+	 * The share of a face covered (the colour's alpha, of 255) to the alpha written: the cutout shader drops a texel when the
+	 * texture's alpha times the vertex's falls under 0.1, and the texture's alpha is spread evenly over 0..1, so a vertex alpha
+	 * of 0.1 / (1 - c) shows the thickest share c of the texels (at most 90 %).
+	 */
+	private static final int[] CUT = new int[256];
+
+	static {
+		for (int c = 0; c < 256; c++) {
+			float share = Math.min(0.9f, c / 255f);
+			CUT[c] = c < MIN_ALPHA ? 0 : Math.min(255, Math.round(25.5f / (1 - share)));
+		}
+	}
 	/** Faces turned up at least this much (their normal's y) may take snow. */
 	static final float SNOW_MIN_UP = 0.35f;
 	/** Gametest: quads of mud and dust, quads of snow written (since the start). */
 	static long dirtQuads, snowQuads;
+	/** Gametest: the layers made again (a level changed) and the time spent baking them (nanoseconds). */
+	static long rebakes, bakeNanos;
 
 	private VertexConsumer vc;
 	private Matrix4f position;
@@ -70,6 +91,9 @@ final class PatinaEmitter implements BbModel.MeshSink {
 	private final int[] gc = new int[G * G];
 	private final int[] cc = new int[4];
 	private final float[] wm = new float[4], wd = new float[4];
+	/** The caravan's baked layer (null: each quad worked out as it comes), and whether it is being baked now. */
+	private Bake bake;
+	private boolean baking, twoSidedNow;
 	/** The horse's quads come one by one through this (its placement first). */
 	final BbModel.QuadSink horseSink = new BbModel.QuadSink() {
 		@Override
@@ -148,14 +172,24 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		legW = 0;
 		pre = null;
 		wheels = null;
+		bake = null;
+		baking = false;
 		return this;
 	}
 
-	/** The body's patina: mud, dust (its colour: red or beige), snow (0..1); {@code wheelMemory}: this caravan's wheels. */
-	PatinaEmitter body(CaravanPatinaMask mask, float mud, float dust, boolean red, float snow, float[] wheelMemory) {
+	/**
+	 * The body's patina: mud, dust (its colour: red or beige), snow (0..1); {@code wheelMemory}: this caravan's wheels;
+	 * {@code baked}: its layer worked out already (made again when a level changed).
+	 */
+	PatinaEmitter body(CaravanPatinaMask mask, float mud, float dust, boolean red, float snow, float[] wheelMemory, Bake baked) {
 		levels(mask, mud, dust, red, snow);
 		horse = false;
 		wheels = wheelMemory;
+		bake = baked;
+		if (bake != null && !bake.holds(mud, dust, red, snow)) {
+			bake.reset(mud, dust, red, snow);
+			rebakes++;
+		}
 		if (wheels != null) {
 			// the centres and radii of the last frame's quads, the sums started again
 			for (int w = 0; w < WHEELS; w++) {
@@ -177,6 +211,7 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		levels(mask, mud, dust, red, 0);
 		horse = true;
 		pre = placement;
+		bake = null;
 		return this;
 	}
 
@@ -287,6 +322,29 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		if (lightClass != BbModel.LIGHT_WORLD || horse) {
 			return; // the glowing and lamp-lit faces (windows, the inside's lining) take none
 		}
+		if (bake != null) {
+			int run = bake.find(d, from, to);
+			if (run < 0) {
+				// first seen at these levels: worked out once, in the run's own frame
+				long t0 = System.nanoTime();
+				int start = bake.quads;
+				baking = true;
+				try {
+					work(d, from, to, twoSided);
+				} finally {
+					baking = false;
+				}
+				run = bake.add(d, from, to, start);
+				bakeNanos += System.nanoTime() - t0;
+			}
+			placeBaked(bake.qStart[run], bake.qEnd[run]);
+			return;
+		}
+		work(d, from, to, twoSided);
+	}
+
+	/** The quads of a run, one by one: written now, or into the bake. */
+	private void work(float[] d, int from, int to, boolean twoSided) {
 		wheelInData = false;
 		if (wheel >= 0) {
 			// a wheel's run: its centre and radius in its own frame (it turns about it)
@@ -439,16 +497,25 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		if (!snow && !dirt) {
 			return;
 		}
-		// seen from behind: skipped (its cube's opposite face is in front)
-		float nx = n00 * qnx + n10 * qny + n20 * qnz;
-		float ny = n01 * qnx + n11 * qny + n21 * qnz;
-		float nz = n02 * qnx + n12 * qny + n22 * qnz;
-		float x0 = qp[0], y0 = qp[1], z0 = qp[2];
-		float vx = m00 * x0 + m10 * y0 + m20 * z0 + m30;
-		float vy = m01 * x0 + m11 * y0 + m21 * z0 + m31;
-		float vz = m02 * x0 + m12 * y0 + m22 * z0 + m32;
-		if (!twoSided && MeshEmitter.cullBackFaces && nx * vx + ny * vy + nz * vz > 0f) {
-			return;
+		twoSidedNow = twoSided;
+		float nx, ny, nz;
+		if (baking) {
+			// baked in the run's own frame, seen from anywhere: the normal as it is, placed (and culled) each frame
+			nx = qnx;
+			ny = qny;
+			nz = qnz;
+		} else {
+			// seen from behind: skipped (its cube's opposite face is in front)
+			nx = n00 * qnx + n10 * qny + n20 * qnz;
+			ny = n01 * qnx + n11 * qny + n21 * qnz;
+			nz = n02 * qnx + n12 * qny + n22 * qnz;
+			float x0 = qp[0], y0 = qp[1], z0 = qp[2];
+			float vx = m00 * x0 + m10 * y0 + m20 * z0 + m30;
+			float vy = m01 * x0 + m11 * y0 + m21 * z0 + m31;
+			float vz = m02 * x0 + m12 * y0 + m22 * z0 + m32;
+			if (!twoSided && MeshEmitter.cullBackFaces && nx * vx + ny * vy + nz * vz > 0f) {
+				return;
+			}
 		}
 		float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
 		if (len > 1e-8f) {
@@ -491,7 +558,7 @@ final class PatinaEmitter implements BbModel.MeshSink {
 			wm[k] = w;
 			wd[k] = v;
 			cc[k] = CaravanPatinaMask.dirt(aMud * w, aDust * v, dustColor);
-			anything |= cc[k] != 0;
+			anything |= cc[k] >>> 24 >= MIN_ALPHA;
 		}
 		if (!anything) {
 			return;
@@ -500,10 +567,9 @@ final class PatinaEmitter implements BbModel.MeshSink {
 			strips(nx, ny, nz);
 			return;
 		}
-		dirtQuads++;
-		RenderStats.quads++;
+		quadStart(nx, ny, nz, false);
 		for (int k = 0; k < 4; k++) {
-			vertex(qp[k * 3], qp[k * 3 + 1], qp[k * 3 + 2], cc[k], quv[k * 2] * su, quv[k * 2 + 1] * sv, nx, ny, nz);
+			out(qp[k * 3], qp[k * 3 + 1], qp[k * 3 + 2], cc[k], quv[k * 2] * su, quv[k * 2 + 1] * sv, nx, ny, nz);
 		}
 	}
 
@@ -531,11 +597,10 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		for (int j = 0; j < nt; j++) {
 			for (int i = 0; i < ns; i++) {
 				int g0 = j * G + i, g1 = g0 + 1, g2 = g0 + G + 1, g3 = g0 + G;
-				if (gc[g0] == 0 && gc[g1] == 0 && gc[g2] == 0 && gc[g3] == 0) {
+				if (gc[g0] >>> 24 < MIN_ALPHA && gc[g1] >>> 24 < MIN_ALPHA && gc[g2] >>> 24 < MIN_ALPHA && gc[g3] >>> 24 < MIN_ALPHA) {
 					continue;
 				}
-				dirtQuads++;
-				RenderStats.quads++;
+				quadStart(nx, ny, nz, false);
 				gridVertex(g0, nx, ny, nz);
 				gridVertex(g1, nx, ny, nz);
 				gridVertex(g2, nx, ny, nz);
@@ -545,7 +610,7 @@ final class PatinaEmitter implements BbModel.MeshSink {
 	}
 
 	private void gridVertex(int g, float nx, float ny, float nz) {
-		vertex(gp[g * 3], gp[g * 3 + 1], gp[g * 3 + 2], gc[g], guv[g * 2], guv[g * 2 + 1], nx, ny, nz);
+		out(gp[g * 3], gp[g * 3 + 1], gp[g * 3 + 2], gc[g], guv[g * 2], guv[g * 2 + 1], nx, ny, nz);
 	}
 
 	/** The snow of a quad turned up: at each corner the sky sees (looked at a little inside the face), {@code up} its slope's weight. */
@@ -555,16 +620,75 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		for (int k = 0; k < 4; k++) {
 			float x = ql[k * 3] + (cx - ql[k * 3]) * 0.2f, y = ql[k * 3 + 1] + (cy - ql[k * 3 + 1]) * 0.2f, z = ql[k * 3 + 2] + (cz - ql[k * 3 + 2]) * 0.2f;
 			cc[k] = mask.exposed(x, y, z) ? CaravanPatinaMask.snow(aSnow * up) : 0;
-			anything |= cc[k] != 0;
+			anything |= cc[k] >>> 24 >= MIN_ALPHA;
 		}
 		if (!anything) {
 			return;
 		}
-		snowQuads++;
-		RenderStats.quads++;
+		quadStart(nx, ny, nz, true);
 		for (int k = 0; k < 4; k++) {
 			// the snow's grain twice as large as the mud's, elsewhere in the texture
-			vertex(qp[k * 3], qp[k * 3 + 1], qp[k * 3 + 2], cc[k], quv[k * 2] * su * 0.5f + 0.37f, quv[k * 2 + 1] * sv * 0.5f + 0.61f, nx, ny, nz);
+			out(qp[k * 3], qp[k * 3 + 1], qp[k * 3 + 2], cc[k], quv[k * 2] * su * 0.5f + 0.37f, quv[k * 2 + 1] * sv * 0.5f + 0.61f, nx, ny, nz);
+		}
+	}
+
+	/** A quad begins: counted and written now, or a place for it in the bake (its normal in the run's frame). */
+	private void quadStart(float nx, float ny, float nz, boolean snow) {
+		if (baking) {
+			bake.startQuad(nx, ny, nz, twoSidedNow, snow);
+			return;
+		}
+		if (snow) {
+			snowQuads++;
+		} else {
+			dirtQuads++;
+		}
+		RenderStats.quads++;
+	}
+
+	private void out(float x, float y, float z, int color, float u, float v, float nx, float ny, float nz) {
+		if (baking) {
+			bake.vertex(x, y, z, color, u, v);
+		} else {
+			vertex(x, y, z, color, u, v, nx, ny, nz);
+		}
+	}
+
+	/** The baked quads of a run, placed in this frame (and those seen from behind skipped). */
+	private void placeBaked(int q0, int q1) {
+		float[] f = bake.f;
+		int[] c = bake.c;
+		for (int q = q0; q < q1; q++) {
+			int o = q * Bake.QF, oc = q * 4;
+			float bx = f[o + 20], by = f[o + 21], bz = f[o + 22];
+			int flags = (int) f[o + 23];
+			float nx = n00 * bx + n10 * by + n20 * bz;
+			float ny = n01 * bx + n11 * by + n21 * bz;
+			float nz = n02 * bx + n12 * by + n22 * bz;
+			if ((flags & Bake.TWO_SIDED) == 0 && MeshEmitter.cullBackFaces) {
+				float x0 = f[o], y0 = f[o + 1], z0 = f[o + 2];
+				float vx = m00 * x0 + m10 * y0 + m20 * z0 + m30;
+				float vy = m01 * x0 + m11 * y0 + m21 * z0 + m31;
+				float vz = m02 * x0 + m12 * y0 + m22 * z0 + m32;
+				if (nx * vx + ny * vy + nz * vz > 0f) {
+					continue;
+				}
+			}
+			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+			if (len > 1e-8f) {
+				nx /= len;
+				ny /= len;
+				nz /= len;
+			}
+			if ((flags & Bake.SNOW) != 0) {
+				snowQuads++;
+			} else {
+				dirtQuads++;
+			}
+			RenderStats.quads++;
+			for (int k = 0; k < 4; k++) {
+				vertex(f[o + k * 3], f[o + k * 3 + 1], f[o + k * 3 + 2], c[oc + k], f[o + 12 + k * 2], f[o + 13 + k * 2], nx, ny, nz);
+			}
 		}
 	}
 
@@ -572,6 +696,145 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		float vx = m00 * x + m10 * y + m20 * z + m30;
 		float vy = m01 * x + m11 * y + m21 * z + m31;
 		float vz = m02 * x + m12 * y + m22 * z + m32;
-		vc.vertex(vx * BIAS, vy * BIAS, vz * BIAS, color, u, v, OverlayTexture.DEFAULT_UV, light, nx, ny, nz);
+		vc.vertex(vx * BIAS, vy * BIAS, vz * BIAS, CUT[color >>> 24] << 24 | color & 0xFFFFFF, u, v, OverlayTexture.DEFAULT_UV, light, nx, ny, nz);
+	}
+
+	/**
+	 * A caravan's patina layer worked out once per level (render thread): its quads in their runs' own frames (corners, uvs,
+	 * normal, flags; colours apart), and where each run's quads are (the run told by its data and its range). Grown while
+	 * baking only; made again from nothing when a level changes, or when it holds too many runs (a model reloaded).
+	 */
+	static final class Bake {
+		/** Floats a quad: 4 corners (12), 4 uvs (8), the normal (3), its flags (1). */
+		static final int QF = 24;
+		static final int TWO_SIDED = 1, SNOW = 2;
+		private static final int MAX_RUNS = 8192;
+		float[] f = new float[QF * 512];
+		int[] c = new int[4 * 512];
+		int quads;
+		private int corner;
+		// the runs: open addressing on (data, from, to)
+		private float[][] keyData = new float[256][];
+		private int[] keyFrom = new int[256], keyTo = new int[256];
+		int[] qStart = new int[256], qEnd = new int[256];
+		private int runs;
+		private float mud = -1, dust = -1, snow = -1;
+		private boolean red;
+
+		boolean holds(float mud, float dust, boolean red, float snow) {
+			return this.mud == mud && this.dust == dust && this.red == red && this.snow == snow;
+		}
+
+		void reset(float mud, float dust, boolean red, float snow) {
+			this.mud = mud;
+			this.dust = dust;
+			this.red = red;
+			this.snow = snow;
+			quads = 0;
+			runs = 0;
+			Arrays.fill(keyData, null);
+		}
+
+		private int slot(float[] d, int from, int to) {
+			int h = (System.identityHashCode(d) * 0x9E3779B9 + from * 31 + to) * 0x85EBCA6B;
+			return (h ^ h >>> 15) & (keyData.length - 1);
+		}
+
+		/** The run's place, or -1 when not baked yet. */
+		int find(float[] d, int from, int to) {
+			int mask = keyData.length - 1;
+			for (int i = slot(d, from, to);; i = i + 1 & mask) {
+				float[] k = keyData[i];
+				if (k == null) {
+					return -1;
+				}
+				if (k == d && keyFrom[i] == from && keyTo[i] == to) {
+					return i;
+				}
+			}
+		}
+
+		/** A run baked: its quads from {@code start} to now; its place. */
+		int add(float[] d, int from, int to, int start) {
+			if (runs >= MAX_RUNS) {
+				// a model reloaded, its old runs kept for nothing: everything again from this one
+				int keep = quads - start;
+				System.arraycopy(f, start * QF, f, 0, keep * QF);
+				System.arraycopy(c, start * 4, c, 0, keep * 4);
+				quads = keep;
+				start = 0;
+				runs = 0;
+				Arrays.fill(keyData, null);
+			}
+			if ((runs + 1) * 2 > keyData.length) {
+				grow();
+			}
+			int mask = keyData.length - 1;
+			int i = slot(d, from, to);
+			while (keyData[i] != null) {
+				i = i + 1 & mask;
+			}
+			keyData[i] = d;
+			keyFrom[i] = from;
+			keyTo[i] = to;
+			qStart[i] = start;
+			qEnd[i] = quads;
+			runs++;
+			return i;
+		}
+
+		private void grow() {
+			float[][] od = keyData;
+			int[] of = keyFrom, ot = keyTo, os = qStart, oe = qEnd;
+			int n = od.length * 2;
+			keyData = new float[n][];
+			keyFrom = new int[n];
+			keyTo = new int[n];
+			qStart = new int[n];
+			qEnd = new int[n];
+			int mask = n - 1;
+			for (int j = 0; j < od.length; j++) {
+				if (od[j] == null) {
+					continue;
+				}
+				int i = slot(od[j], of[j], ot[j]);
+				while (keyData[i] != null) {
+					i = i + 1 & mask;
+				}
+				keyData[i] = od[j];
+				keyFrom[i] = of[j];
+				keyTo[i] = ot[j];
+				qStart[i] = os[j];
+				qEnd[i] = oe[j];
+			}
+		}
+
+		void startQuad(float nx, float ny, float nz, boolean twoSided, boolean isSnow) {
+			if ((quads + 1) * QF > f.length) {
+				f = Arrays.copyOf(f, f.length * 2);
+				c = Arrays.copyOf(c, c.length * 2);
+			}
+			int o = quads * QF;
+			f[o + 20] = nx;
+			f[o + 21] = ny;
+			f[o + 22] = nz;
+			f[o + 23] = (twoSided ? TWO_SIDED : 0) | (isSnow ? SNOW : 0);
+			quads++;
+			corner = 0;
+		}
+
+		void vertex(float x, float y, float z, int color, float u, float v) {
+			int q = quads - 1, k = corner++;
+			if (q < 0 || k > 3) {
+				return;
+			}
+			int o = q * QF;
+			f[o + k * 3] = x;
+			f[o + k * 3 + 1] = y;
+			f[o + k * 3 + 2] = z;
+			f[o + 12 + k * 2] = u;
+			f[o + 13 + k * 2] = v;
+			c[q * 4 + k] = color;
+		}
 	}
 }

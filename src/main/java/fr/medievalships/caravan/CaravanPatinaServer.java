@@ -282,14 +282,14 @@ public final class CaravanPatinaServer {
 			w.mud = patina.mud;
 		}
 		double[] b = c.spec().bodyBounds();
-		if ((washTicks & 1) == 0) {
-			// splashes along a side of the body, low (where the mud is), water running down
-			double side = world.random.nextBoolean() ? b[0] - 0.1 : b[3] + 0.1;
+		for (int k = 0; k < 2; k++) {
+			// splashes along both sides of the body, low (where the mud is), water running down
+			double side = k == 0 ? b[0] - 0.1 : b[3] + 0.1;
 			double z = b[2] + world.random.nextDouble() * (b[5] - b[2]);
 			double y = 0.3 + world.random.nextDouble() * Math.max(0.5, Math.min(1.6, b[4]) - 0.3);
 			double[] at = c.pose().toWorld(side, y, z);
-			world.spawnParticles(ParticleTypes.SPLASH, at[0], at[1], at[2], 10, 0.15, 0.25, 0.4, 0.15);
-			world.spawnParticles(ParticleTypes.FALLING_WATER, at[0], at[1] + 0.2, at[2], 3, 0.1, 0.2, 0.3, 0);
+			world.spawnParticles(ParticleTypes.SPLASH, at[0], at[1], at[2], 14, 0.15, 0.3, 0.5, 0.15);
+			world.spawnParticles(ParticleTypes.FALLING_WATER, at[0], at[1] + 0.2, at[2], 4, 0.1, 0.25, 0.4, 0);
 		}
 		if (washTicks % 6 == 3) {
 			// the horse's legs too

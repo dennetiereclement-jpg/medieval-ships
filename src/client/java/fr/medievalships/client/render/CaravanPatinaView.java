@@ -25,7 +25,7 @@ import fr.medievalships.core.caravan.HorseGait;
 /**
  * The patina drawn on a caravan (1.49.0, team A), for {@link CaravanRenderer}: its mud and its dust (the server's levels in
  * the weather's number: {@link CaravanPatina#dust}, {@link CaravanWeather#mud}) on the bottom of its body, its wheels and
- * its horse's legs, its snow ({@link CaravanWeather#snow}) on the faces turned up to the sky; one translucent layer of the
+ * its horse's legs, its snow ({@link CaravanWeather#snow}) on the faces turned up to the sky; one cutout layer of the
  * patina's texture over the same faces ({@link PatinaEmitter}), drawn after the body and the horse (order 1 of the queue).
  * Within {@code caravanes.detailDistance}, behind the client's {@code patina} (and {@code roofSnow} for the snow): its 1.46
  * brown tint of the mud then gives way to it. Per caravan one {@link Live} kept from frame to frame (its two commands, the
@@ -55,6 +55,15 @@ public final class CaravanPatinaView {
 		return PatinaEmitter.snowQuads;
 	}
 
+	/** Gametest: the layers made again (a level changed), and the time spent baking them (nanoseconds). */
+	public static long rebakes() {
+		return PatinaEmitter.rebakes;
+	}
+
+	public static long bakeNanos() {
+		return PatinaEmitter.bakeNanos;
+	}
+
 	/** Forgets the masks (a resource reload). */
 	public static void clear() {
 		synchronized (BODY_MASKS) {
@@ -80,6 +89,8 @@ public final class CaravanPatinaView {
 		float mud, dust, snow;
 		boolean red;
 		final float[] wheels = new float[PatinaEmitter.WHEELS * PatinaEmitter.WHEEL_FLOATS];
+		/** Its layer worked out once per level of its patina. */
+		final PatinaEmitter.Bake bake = new PatinaEmitter.Bake();
 		final BodyPass body = new BodyPass(this);
 		final HorsePass horse = new HorsePass(this);
 	}
@@ -112,7 +123,7 @@ public final class CaravanPatinaView {
 			model.rigidGroups = rigid;
 			mask.shadeWheels(model, pose);
 			Live l = live;
-			model.render(pose, -1, EMITTER.begin(entry, vertices, light, RenderCulling.active()).body(mask, l.mud, l.dust, l.red, l.snow, l.wheels));
+			model.render(pose, -1, EMITTER.begin(entry, vertices, light, RenderCulling.active()).body(mask, l.mud, l.dust, l.red, l.snow, l.wheels, l.bake));
 			bodies++;
 			long dt = System.nanoTime() - t0;
 			nanos += dt;
@@ -192,7 +203,7 @@ public final class CaravanPatinaView {
 		p.animate = animate;
 		p.rigid = !CaravanPerf.legacy;
 		p.light = light;
-		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityTranslucent(TEXTURE), p);
+		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityCutoutNoCull(TEXTURE), p);
 	}
 
 	/** The horse's legs (in the horse's frame, after its coat and markings): nothing on clean legs. */
@@ -206,6 +217,6 @@ public final class CaravanPatinaView {
 		p.horse = horse;
 		p.light = light;
 		p.layers = layers; // the renderer's own copy for this frame's commands
-		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityTranslucent(TEXTURE), p);
+		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityCutoutNoCull(TEXTURE), p);
 	}
 }

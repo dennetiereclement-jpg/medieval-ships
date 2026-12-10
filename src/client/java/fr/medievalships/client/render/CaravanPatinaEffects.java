@@ -103,12 +103,23 @@ public final class CaravanPatinaEffects {
 		}
 	}
 
-	/** The dust effect of a colour, small or large. */
+	/** The last ground's dust (most ticks: the same ground), so that the map is not looked up for each puff. */
+	private static int lastRgb = -1;
+	private static DustParticleEffect[] lastDust;
+
+	/** The dust effect of a ground's colour, small or large: a little lighter than the ground (it shows against it). */
 	private static DustParticleEffect dustEffect(int rgb, boolean large) {
-		synchronized (DUSTS) {
-			DustParticleEffect[] e = DUSTS.computeIfAbsent(rgb, c -> new DustParticleEffect[] {new DustParticleEffect(c, 2.2f), new DustParticleEffect(c, 3.4f)});
-			return e[large ? 1 : 0];
+		if (rgb != lastRgb || lastDust == null) {
+			synchronized (DUSTS) {
+				lastDust = DUSTS.computeIfAbsent(rgb, c -> {
+					int r = c >> 16 & 0xFF, g = c >> 8 & 0xFF, b = c & 0xFF;
+					int light = (r + (255 - r) * 3 / 10) << 16 | (g + (255 - g) * 3 / 10) << 8 | b + (255 - b) * 3 / 10;
+					return new DustParticleEffect[] {new DustParticleEffect(light, 3.0f), new DustParticleEffect(light, 4.0f)};
+				});
+			}
+			lastRgb = rgb;
 		}
+		return lastDust[large ? 1 : 0];
 	}
 
 	/** The colour of a block's dust (0: it raises none). */
@@ -214,13 +225,13 @@ public final class CaravanPatinaEffects {
 		if (rgb == 0) {
 			return;
 		}
-		double n = chance * (gallop ? 1.2 : 0.55) * (isWheel ? 1 : 0.8);
+		double n = chance * (gallop ? 2.2 : 0.9) * (isWheel ? 1 : 0.8);
 		for (int k = 0; k < count(n); k++) {
-			boolean large = gallop && RANDOM.nextDouble() < 0.6;
-			// the dust particles keep a tenth of the speed given: drifting back, rising slowly
-			world.addParticleClient(dustEffect(rgb, large), px + (RANDOM.nextDouble() - 0.5) * 0.5, y + 0.15 + RANDOM.nextDouble() * 0.3,
-					pz + (RANDOM.nextDouble() - 0.5) * 0.5, bx * (0.6 + RANDOM.nextDouble() * 0.6), 0.25 + RANDOM.nextDouble() * 0.35,
-					bz * (0.6 + RANDOM.nextDouble() * 0.6));
+			boolean large = RANDOM.nextDouble() < (gallop ? 0.6 : 0.3);
+			// the dust particles keep a tenth of the speed given: drifting back, rising slowly into a cloud
+			world.addParticleClient(dustEffect(rgb, large), px + (RANDOM.nextDouble() - 0.5) * 0.7, y + 0.1 + RANDOM.nextDouble() * 0.5,
+					pz + (RANDOM.nextDouble() - 0.5) * 0.7, bx * (0.6 + RANDOM.nextDouble() * 0.8), 0.3 + RANDOM.nextDouble() * 0.5,
+					bz * (0.6 + RANDOM.nextDouble() * 0.8));
 			dust++;
 		}
 	}
@@ -249,7 +260,7 @@ public final class CaravanPatinaEffects {
 		double[] m = muzzle(c);
 		// the muzzle: forward of the horse's origin, at the height of its head
 		double mx = hx + fxw * m[1], mz = hz + fzw * m[1], my = y + m[0];
-		int n = gallop ? 5 : 4;
+		int n = gallop ? 7 : 6;
 		for (int k = 0; k < n; k++) {
 			double out = 0.04 + speed * 0.4 + RANDOM.nextDouble() * 0.02;
 			world.addParticleClient(ParticleTypes.WHITE_SMOKE, mx + (RANDOM.nextDouble() - 0.5) * 0.1, my + (RANDOM.nextDouble() - 0.5) * 0.08,

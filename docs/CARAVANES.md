@@ -1600,9 +1600,11 @@ La neige de 1.46.0 (`WEATHER`) est gardée telle quelle : elle monte sous la nei
 
 ### Ce qu'on voit
 
-- **Une seule couche** translucide par-dessus la caisse et par-dessus les jambes du cheval, avec une seule texture
-  (`textures/misc/patine.png`, 256 × 256, sans raccord). La texture donne des taches et un grain ; le niveau décide de
-  ce qui dépasse : peu de boue, seules les grosses taches se voient ; beaucoup, presque tout est couvert.
+- **Une seule couche** découpée (comme la végétation : chaque pixel est plein ou vide) par-dessus la caisse et par-dessus
+  les jambes du cheval, avec une seule texture (`textures/misc/patine.png`, 256 × 256, sans raccord, un pixel de texture
+  par pixel du modèle). Son alpha dit l'épaisseur de la couche à chaque pixel ; le niveau dit la part de la face
+  couverte, les endroits les plus épais d'abord : peu de boue, quelques taches nettes ; beaucoup, de grandes plaques
+  (90 % au plus, jamais une face entièrement couverte).
 - **Boue** (brun foncé) : une bande pleine sous 0,12 bloc, qui monte avec le niveau jusqu'à la hauteur des roues
   (de 35 % à 100 % de leur haut). Sur les roues, plus épaisse vers la jante, plus légère au moyeu. Sur le cheval, les
   sabots et les canons d'abord, puis les jambes jusqu'aux genoux.
@@ -1654,7 +1656,11 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
 - **Aucune nouvelle donnée suivie** de l'entité. La poussière (0–100) et sa couleur sont dans l'octet libre du nombre
   `WEATHER` de 1.46.0 (bits 24 à 31) ; la boue de la patine prend la place de la boue de 1.46.0.
 - **Rien d'alloué par image** : une seule couche par caravane et par image, des tableaux réutilisés, les masques faits
-  une fois par modèle. Les particules : couleurs et effets faits une fois par bloc.
+  une fois par modèle. Les particules : couleurs et effets faits une fois par couleur de sol.
+- **Couche cuite** : la couche de la caisse est calculée une fois par caravane et par niveau de patine, dans le repère de
+  chaque groupe de faces (la boue reste collée à la caisse quand elle tangue, aux roues quand elles tournent). Chaque
+  image, elle est seulement placée. Elle est refaite quand un niveau change (au plus deux fois par seconde, plus souvent
+  pendant un lavage). Les jambes du cheval, qui bougent à chaque image, sont calculées à chaque image.
 - **Coût mesuré** (test en jeu, caravane royale boueuse, poussiéreuse et enneigée vue de près) : COUT_CLIENT ; côté
   serveur, COUT_SERVEUR.
 
