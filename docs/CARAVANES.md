@@ -1600,11 +1600,15 @@ La neige de 1.46.0 (`WEATHER`) est gardée telle quelle : elle monte sous la nei
 
 ### Ce qu'on voit
 
-- **Une seule couche** découpée (comme la végétation : chaque pixel est plein ou vide) par-dessus la caisse et par-dessus
-  les jambes du cheval, avec une seule texture (`textures/misc/patine.png`, 256 × 256, sans raccord, un pixel de texture
-  par pixel du modèle). Son alpha dit l'épaisseur de la couche à chaque pixel ; le niveau dit la part de la face
-  couverte, les endroits les plus épais d'abord : peu de boue, quelques taches nettes ; beaucoup, de grandes plaques.
-  Au plus fort, la boue couvre 72 % d'une face et la poussière 45 % : le bois et la peinture se voient toujours.
+- **Une couche par-dessus** la caisse et les jambes du cheval (boue et poussière), une autre pour la neige, translucides,
+  en taches nettes et pleines. Huit textures (`textures/misc/patine_1.png` à `patine_8.png`, 256 × 256, sans raccord,
+  un pixel de texture par pixel du modèle) taillées dans le même champ d'épaisseur : `patine_k` montre les 12 k % les
+  plus épais (de 12 % à 96 %), chacune contenant la précédente. Le niveau choisit la texture : peu de boue, quelques
+  taches ; beaucoup, de grandes plaques (les mêmes taches, grandies). L'alpha du sommet ne fait qu'estomper les taches
+  en haut de la bande et vers le moyeu des roues : en 1.21.11, les couches d'entité jettent un pixel d'après l'alpha de
+  la texture seule, avant la couleur du sommet, si bien que la part couverte ne peut venir que de la texture.
+  Au plus fort, la boue couvre 72 % d'une face et la poussière 45 % : le bois et la peinture se voient toujours. La
+  neige couvre de la moitié (une trace) à 95 % (épaisse) des faces du haut.
 - **Boue** (brun foncé) : une bande pleine sous 0,12 bloc, qui monte avec le niveau jusqu'à la hauteur des roues
   (de 35 % à 100 % de leur haut). Sur les roues, plus épaisse vers la jante, légère au moyeu et sur la moitié intérieure
   des rayons. Sur le cheval, les
@@ -1658,12 +1662,14 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
 
 - **Aucune nouvelle donnée suivie** de l'entité. La poussière (0–100) et sa couleur sont dans l'octet libre du nombre
   `WEATHER` de 1.46.0 (bits 24 à 31) ; la boue de la patine prend la place de la boue de 1.46.0.
-- **Rien d'alloué par image** : une seule couche par caravane et par image, des tableaux réutilisés, les masques faits
+- **Rien d'alloué par image** : trois commandes au plus par caravane (caisse : boue et poussière, neige ; cheval),
+  gardées d'une image à l'autre, des tableaux réutilisés, les masques faits
   une fois par modèle. Les particules : couleurs et effets faits une fois par couleur de sol.
 - **Couche cuite** : la couche de la caisse est calculée une fois par caravane et par niveau de patine, dans le repère de
   chaque groupe de faces (la boue reste collée à la caisse quand elle tangue, aux roues quand elles tournent). Chaque
-  image, elle est seulement placée. Elle est refaite quand un niveau change (au plus deux fois par seconde, plus souvent
-  pendant un lavage). Les jambes du cheval, qui bougent à chaque image, sont calculées à chaque image.
+  image, elle est seulement placée (chaque passe place ses quads : boue et poussière, ou neige). Elle est refaite quand
+  un niveau change (au plus deux fois par seconde, plus souvent pendant un lavage). Les jambes du cheval, qui bougent à
+  chaque image, sont calculées à chaque image.
 - **Coût mesuré** (test en jeu de la CI, quatre variantes, solo et serveur dédié ; caravane royale boueuse, poussiéreuse
   et enneigée vue de près, environ 1 160 quads de patine) : 105 à 162 µs par caravane et par image côté client (caisse et
   cheval ; 390 à 540 µs avant la couche cuite), 430 à 550 µs pour refaire la couche quand un niveau change ; côté
@@ -1676,8 +1682,8 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
 | `patinaWash` | serveur | `true` | Lavage au seau d'eau ou à l'éponge par le propriétaire. |
 | `patinaParticles` | client | `true` | Nuage de poussière, éclaboussures de pluie, buée du cheval, paquets de neige. |
 
-- **Outil** : `tools/caravanes/patine_149.py` (numpy, PIL) refait `patine.png` (déterministe) ; `--preview fichier.png`
-  montre la texture à cinq niveaux sur un mur uni.
+- **Outil** : `tools/caravanes/patine_149.py` (numpy, PIL) refait `patine_1.png` à `patine_8.png` (déterministe) ;
+  `--preview fichier.png` montre les huit textures en boue sur un mur uni.
 - **Code** : `core/caravan/CaravanPatina` (règles), `caravan/CaravanPatinaServer` (pas de météo, lavage, sauvegarde),
   `client/model/CaravanPatinaMask` (masque), `client/render/CaravanPatinaView` et `PatinaEmitter` (couche),
   `client/render/CaravanPatinaEffects` (traces).

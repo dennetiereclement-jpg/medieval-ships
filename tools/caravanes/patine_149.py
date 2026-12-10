@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Patina of the caravans (1.49.0, team A): the one texture of the mud, the dust and the snow laid over a caravan, drawn
-here (numpy + PIL).
+"""Patina of the caravans (1.49.0, team A): the textures of the mud, the dust and the snow laid over a caravan, drawn here
+(numpy + PIL).
 
 Usage:  python3 tools/caravanes/patine_149.py [--preview out.png]
 
-Writes src/main/resources/assets/medievalships/textures/misc/patine.png (256 x 256, RGBA, deterministic, seamless both
-ways: the game repeats it over the faces at the model's own pixel size, one texel per model pixel).
+Writes src/main/resources/assets/medievalships/textures/misc/patine_1.png .. patine_8.png (256 x 256, RGBA,
+deterministic, seamless both ways: the game repeats them over the faces at the model's own pixel size, one texel per model
+pixel). One field of thickness (a soft fractal of blotches, the mud thrown by the wheels, a grain, scattered droplets) cut
+at eight shares: patine_k shows its thickest 12 k % of texels (12 % to 96 %), each one inside the next (more mud, the same
+blotches grown).
 
-  alpha  how thick the layer is at each texel, spread evenly from 0 to 1 (its histogram flattened): the game multiplies it
-         by the vertex alpha and drops what falls under 0.1 (a cutout layer: what stays is opaque), so a low level shows
-         only the thickest blotches and the freshest specks, a high level covers most (the game: 72 % at most for the
-         mud, 45 % for the dust); a soft fractal of blotches (mud thrown by the wheels), a grain, scattered droplets;
-  rgb    a light grey grain (0.78..1), darker where the layer is thick: the game tints it (dark brown mud, beige or ochre
-         dust, white snow) by the vertex colour.
+  alpha  0 or 255: the game's entity layers drop a texel under 0.1 of the texture's own alpha, before the vertex colour
+         (1.21.11), so the share covered is the texture's; the game picks the texture by the level, and the vertex alpha
+         then fades the blotches (translucent layer) at the top of the band and towards the wheels' hubs;
+  rgb    a light grey grain (0.78..1), darker where the layer is thick (0 where nothing shows): the game tints it (dark
+         brown mud, beige or ochre dust, white snow) by the vertex colour.
 
---preview writes a strip of the texture laid at five levels over a plain wall (to look at it without the game).
+--preview writes the eight textures laid over a plain wall in mud (to look at them without the game).
 """
 import os
 import sys
@@ -24,8 +26,11 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "medievalships", "textures", "misc", "patine.png")
+OUT = os.path.join(ROOT, "src", "main", "resources", "assets", "medievalships", "textures", "misc")
 N = 256
+# the shares of texels shown by patine_1 .. patine_8 (the game's CaravanPatinaMask.COVER_STEP)
+STEP = 0.12
+LEVELS = 8
 SEED = 1490
 
 
@@ -66,46 +71,56 @@ def droplets(rng, n, count):
     return out
 
 
-def texture():
+def thickness():
+    """The layer's thickness at each texel, 0..1: blotches with a grain, the droplets on top."""
     rng = np.random.default_rng(SEED)
     blotch = flatten(periodic_fractal(rng, N, 1.6, 7, 80))
     grain = flatten(periodic_fractal(rng, N, 0.3, 40, 180))
     drops = droplets(rng, N, 520)
-    # the layer's thickness: blotches with a grain, the droplets on top, evenly spread from 0 to 1
     thick = flatten(0.78 * blotch + 0.22 * grain)
     alpha = np.clip(np.maximum(thick ** 1.15, drops * (0.55 + 0.45 * thick)), 0, 1)
-    lum = 0.9 + 0.1 * (grain - 0.5) * 2 - 0.12 * smooth(0.65, 1.0, alpha)
-    lum = np.clip(lum, 0.78, 1.0)
-    img = np.zeros((N, N, 4), dtype=np.uint8)
-    img[..., 0] = np.round(lum * 255)
-    img[..., 1] = np.round(lum * 252)
-    img[..., 2] = np.round(lum * 246)
-    img[..., 3] = np.round(alpha * 255)
-    return img
+    return flatten(alpha), grain
 
 
-def preview(img, path):
-    """The texture over a plain wall at five levels of mud (the game's cut under 0.1 included)."""
-    a = img[..., 3] / 255.0
-    rgb = img[..., :3] / 255.0
+def textures():
+    """The eight textures: the thickest share of the texels shown, opaque, in a grey grain."""
+    thick, grain = thickness()
+    lum = 0.9 + 0.1 * (grain - 0.5) * 2 - 0.12 * smooth(0.65, 1.0, thick)
+    # in steps of 0.02 (the grain's look kept, the files half as large)
+    lum = np.round(np.clip(lum, 0.78, 1.0) * 50) / 50
+    out = []
+    for k in range(1, LEVELS + 1):
+        shown = thick >= 1 - STEP * k
+        img = np.zeros((N, N, 4), dtype=np.uint8)
+        img[..., 0] = np.where(shown, np.round(lum * 255), 0)
+        img[..., 1] = np.where(shown, np.round(lum * 252), 0)
+        img[..., 2] = np.where(shown, np.round(lum * 246), 0)
+        img[..., 3] = np.where(shown, 255, 0)
+        out.append(img)
+    return out
+
+
+def preview(imgs, path):
+    """The eight textures over a plain wall in mud (opaque where shown)."""
     mud = np.array([0.36, 0.27, 0.18])
     wall = np.array([0.62, 0.48, 0.33])
     tiles = []
-    for level in (0.15, 0.3, 0.5, 0.75, 0.9):
-        k = a * level
-        k = np.where(k < 0.1, 0, k)[..., None]
-        tiles.append(wall * (1 - k) + rgb * mud * k)
+    for img in imgs:
+        k = (img[..., 3:4] / 255.0)
+        tiles.append(wall * (1 - k) + img[..., :3] / 255.0 * mud * k)
     strip = np.concatenate(tiles, axis=1)
     Image.fromarray(np.round(np.clip(strip, 0, 1) * 255).astype(np.uint8), "RGB").save(path)
 
 
 def main():
-    img = texture()
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    Image.fromarray(img, "RGBA").save(OUT)
-    print("wrote", OUT)
+    imgs = textures()
+    os.makedirs(OUT, exist_ok=True)
+    for k, img in enumerate(imgs, 1):
+        path = os.path.join(OUT, "patine_%d.png" % k)
+        Image.fromarray(img, "RGBA").save(path, optimize=True)
+        print("wrote", path)
     if len(sys.argv) > 2 and sys.argv[1] == "--preview":
-        preview(img, sys.argv[2])
+        preview(imgs, sys.argv[2])
         print("preview", sys.argv[2])
 
 

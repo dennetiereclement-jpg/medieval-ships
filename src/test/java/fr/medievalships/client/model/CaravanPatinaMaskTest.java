@@ -99,6 +99,19 @@ class CaravanPatinaMaskTest {
 		assertTrue(CaravanPatinaMask.dustAlpha(1) < CaravanPatinaMask.mudAlpha(1));
 		assertEquals(0, CaravanPatinaMask.snowAlpha(0.005f), 1e-6);
 		assertEquals(1, CaravanPatinaMask.snowAlpha(0.9f), 1e-6);
+		// the textures by the share covered: none for nothing, more of them as the level grows, never past the last
+		assertEquals(0, CaravanPatinaMask.cover(0));
+		assertEquals(1, CaravanPatinaMask.cover(0.03f));
+		assertEquals(6, CaravanPatinaMask.cover(CaravanPatinaMask.mudAlpha(1)));
+		assertTrue(CaravanPatinaMask.cover(CaravanPatinaMask.mudAlpha(0.2f)) < CaravanPatinaMask.cover(CaravanPatinaMask.mudAlpha(0.8f)));
+		assertTrue(CaravanPatinaMask.cover(CaravanPatinaMask.dustAlpha(1)) <= 4, "the dust covers less than half");
+		assertEquals(CaravanPatinaMask.COVERS, CaravanPatinaMask.cover(5));
+		assertEquals(0, CaravanPatinaMask.cover(CaravanPatinaMask.snowCover(0)));
+		assertTrue(CaravanPatinaMask.cover(CaravanPatinaMask.snowCover(0.8f)) >= 7, "deep snow covers most of a flat top");
+		// at full weight opaque, fainter under the first texture's share
+		assertEquals(1, 0.6f * CaravanPatinaMask.opacityScale(0.6f), 1e-6);
+		assertEquals(0.5f, 0.06f * CaravanPatinaMask.opacityScale(0.06f), 1e-5);
+		assertEquals(0.75f, CaravanPatinaMask.dirtCover(0.5f, 0.5f), 1e-6);
 	}
 
 	@Test

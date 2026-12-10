@@ -13,12 +13,13 @@ import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.CaravanPatinaMask;
 
 /**
- * Writes the patina's layer over a caravan's quads (1.49.0, team A): the same faces as the body's own pass, drawn again
- * with the patina's texture ({@code textures/misc/patine.png}, repeated at one texel per model pixel) in a cutout layer:
- * the vertex colour tints it, its alpha says how much of the face is covered ({@link #CUT}: the texture's alpha is how thick
- * the layer is at each texel, the thickest show first, opaque, in crisp blotches): the mud and the dust on the lower faces by height (the faces taller than a band cut in strips so
- * that the band keeps its height), on the wheels by the distance to their centre, on the horse's legs by bone; the snow on
- * the faces turned up that the sky sees ({@link CaravanPatinaMask}). Each vertex is drawn a hair nearer the camera along its
+ * Writes the patina's layers over a caravan's quads (1.49.0, team A): the same faces as the body's own pass, drawn again
+ * with one of the patina's textures ({@code textures/misc/patine_k.png}, repeated at one texel per model pixel, picked by
+ * the share covered: {@link CaravanPatinaMask#cover}) in a translucent layer, one pass for the mud and the dust, one for
+ * the snow: the vertex colour tints it, its alpha fades the blotches (opaque at full weight, {@link #opScale}): the mud
+ * and the dust on the lower faces by height (the faces taller than a band cut in strips so that the band keeps its
+ * height), on the wheels by the distance to their centre, on the horse's legs by bone; the snow on the faces turned up
+ * that the sky sees ({@link CaravanPatinaMask}). Each vertex is drawn a hair nearer the camera along its
  * line of sight ({@link #BIAS}: the same pixel on the screen, no flicker against the face under it). Faces seen from behind
  * are skipped, the cells out of view or above the band too. The layer of the body's runs (static or posed as a group) is
  * worked out once per caravan and per level of its patina, in the runs' own frames ({@link Bake}), then only placed each
@@ -34,19 +35,6 @@ final class PatinaEmitter implements BbModel.MeshSink {
 	static final float LEAST = 0.004f;
 	/** A quad whose corners all cover less than this (of 255) is not written. */
 	static final int MIN_ALPHA = 5;
-	/**
-	 * The share of a face covered (the colour's alpha, of 255) to the alpha written: the cutout shader drops a texel when the
-	 * texture's alpha times the vertex's falls under 0.1, and the texture's alpha is spread evenly over 0..1, so a vertex alpha
-	 * of 0.1 / (1 - c) shows the thickest share c of the texels (at most 90 %).
-	 */
-	private static final int[] CUT = new int[256];
-
-	static {
-		for (int c = 0; c < 256; c++) {
-			float share = Math.min(0.9f, c / 255f);
-			CUT[c] = c < MIN_ALPHA ? 0 : Math.min(255, Math.round(25.5f / (1 - share)));
-		}
-	}
 	/** Faces turned up at least this much (their normal's y) may take snow. */
 	static final float SNOW_MIN_UP = 0.35f;
 	/** Gametest: quads of mud and dust, quads of snow written (since the start). */
@@ -67,6 +55,9 @@ final class PatinaEmitter implements BbModel.MeshSink {
 	private float aMud, aDust, aSnow, mudTop, dustTop, full, dirtTop;
 	private int dustColor;
 	private float su = 1, sv = 1;
+	/** The pass: the snow's (else the mud's and the dust's); the colours' alpha to the vertex alpha (the share at full weight opaque). */
+	private boolean snowPass;
+	private float opScale = 1;
 	// the shade now: a wheel (-1: none), a leg's weight
 	private int wheel = -1;
 	private float legW;
@@ -179,10 +170,12 @@ final class PatinaEmitter implements BbModel.MeshSink {
 
 	/**
 	 * The body's patina: mud, dust (its colour: red or beige), snow (0..1); {@code wheelMemory}: this caravan's wheels;
-	 * {@code baked}: its layer worked out already (made again when a level changed).
+	 * {@code baked}: its layer worked out already (made again when a level changed); {@code snowPass}: the snow's pass (else
+	 * the mud's and the dust's).
 	 */
-	PatinaEmitter body(CaravanPatinaMask mask, float mud, float dust, boolean red, float snow, float[] wheelMemory, Bake baked) {
+	PatinaEmitter body(CaravanPatinaMask mask, float mud, float dust, boolean red, float snow, float[] wheelMemory, Bake baked, boolean snowPass) {
 		levels(mask, mud, dust, red, snow);
+		pass(snowPass);
 		horse = false;
 		wheels = wheelMemory;
 		bake = baked;
@@ -209,10 +202,16 @@ final class PatinaEmitter implements BbModel.MeshSink {
 	/** The horse's legs: mud and dust by bone, no snow; {@code placement}: its model's blocks to the horse's frame. */
 	PatinaEmitter horse(CaravanPatinaMask mask, float mud, float dust, boolean red, float[] placement) {
 		levels(mask, mud, dust, red, 0);
+		pass(false);
 		horse = true;
 		pre = placement;
 		bake = null;
 		return this;
+	}
+
+	private void pass(boolean snow) {
+		snowPass = snow;
+		opScale = snow ? 1f / Math.max(aSnow, 0.01f) : CaravanPatinaMask.opacityScale(CaravanPatinaMask.dirtCover(aMud, aDust));
 	}
 
 	private void levels(CaravanPatinaMask mask, float mud, float dust, boolean red, float snow) {
@@ -239,8 +238,8 @@ final class PatinaEmitter implements BbModel.MeshSink {
 
 	@Override
 	public boolean cellVisible(float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
-		if (!snowOn && minY > dirtTop) {
-			return false; // above the band, nothing on it
+		if (snowPass ? !snowOn : minY > dirtTop) {
+			return false; // the mud's pass: above the band, nothing on it
 		}
 		return !cull || RenderCulling.visible(position, minX, minY, minZ, maxX, maxY, maxZ);
 	}
@@ -494,6 +493,14 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		float up = posed ? (a[4] * qnx + a[5] * qny + a[6] * qnz) * aNorm : qny;
 		boolean snow = snowOn && !horse && wheel < 0 && up > SNOW_MIN_UP;
 		boolean dirt = dirtOn && (horse || wheel >= 0 || minY < dirtTop);
+		if (!baking) {
+			// written now: this pass's only (baked: both, each placed by its pass)
+			if (snowPass) {
+				dirt = false;
+			} else {
+				snow = false;
+			}
+		}
 		if (!snow && !dirt) {
 			return;
 		}
@@ -660,8 +667,11 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		int[] c = bake.c;
 		for (int q = q0; q < q1; q++) {
 			int o = q * Bake.QF, oc = q * 4;
-			float bx = f[o + 20], by = f[o + 21], bz = f[o + 22];
 			int flags = (int) f[o + 23];
+			if (((flags & Bake.SNOW) != 0) != snowPass) {
+				continue; // the other pass's
+			}
+			float bx = f[o + 20], by = f[o + 21], bz = f[o + 22];
 			float nx = n00 * bx + n10 * by + n20 * bz;
 			float ny = n01 * bx + n11 * by + n21 * bz;
 			float nz = n02 * bx + n12 * by + n22 * bz;
@@ -696,7 +706,8 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		float vx = m00 * x + m10 * y + m20 * z + m30;
 		float vy = m01 * x + m11 * y + m21 * z + m31;
 		float vz = m02 * x + m12 * y + m22 * z + m32;
-		vc.vertex(vx * BIAS, vy * BIAS, vz * BIAS, CUT[color >>> 24] << 24 | color & 0xFFFFFF, u, v, OverlayTexture.DEFAULT_UV, light, nx, ny, nz);
+		int alpha = Math.min(255, (int) ((color >>> 24) * opScale + 0.5f));
+		vc.vertex(vx * BIAS, vy * BIAS, vz * BIAS, alpha << 24 | color & 0xFFFFFF, u, v, OverlayTexture.DEFAULT_UV, light, nx, ny, nz);
 	}
 
 	/**

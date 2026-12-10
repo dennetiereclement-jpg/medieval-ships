@@ -323,7 +323,10 @@ public final class CaravanPatinaMask {
 		return t * t * (3 - 2 * t);
 	}
 
-	/** The vertex alpha of the mud, the dust, the snow at their levels (0..1): the texture's thickness times it shows. */
+	/**
+	 * The share of a face the mud, the dust cover at their levels at full weight (0..1: the texture is picked by it,
+	 * {@link #cover}); the snow's opacity on a flat top.
+	 */
 	public static float mudAlpha(float level) {
 		return level <= 0 ? 0 : MUD_MOST * (float) Math.pow(clamp01(level), 0.6);
 	}
@@ -334,6 +337,37 @@ public final class CaravanPatinaMask {
 
 	/** The most of a face the mud, the dust cover at their fullest (the wood and the paint always show through). */
 	public static final float MUD_MOST = 0.72f, DUST_MOST = 0.45f;
+
+	/**
+	 * The patina's textures ({@code patine_1} to {@code patine_8}): {@code patine_k} shows the thickest {@code COVER_STEP * k}
+	 * of its texels, opaque (the entity layers drop a texel by the texture's own alpha, before the vertex colour: the share
+	 * covered can only be the texture's).
+	 */
+	public static final float COVER_STEP = 0.12f;
+	public static final int COVERS = 8;
+
+	/** The texture for a share of a face covered (1 to {@link #COVERS}), 0 when nothing shows. */
+	public static int cover(float share) {
+		if (!(share > 0.004f)) {
+			return 0;
+		}
+		return Math.max(1, Math.min(COVERS, Math.round(share / COVER_STEP)));
+	}
+
+	/** The scale of the vertex alpha for a share: at full weight opaque (under the first texture's share, fainter). */
+	public static float opacityScale(float share) {
+		return 1f / Math.max(share, COVER_STEP);
+	}
+
+	/** The mud's and the dust's share laid together at full weight. */
+	public static float dirtCover(float mudShare, float dustShare) {
+		return 1 - (1 - clamp01(mudShare)) * (1 - clamp01(dustShare));
+	}
+
+	/** The snow's share of an up face (its texture): half of it at a trace, most of it when deep. */
+	public static float snowCover(float level) {
+		return level <= 0.01f ? 0 : 0.45f + 0.5f * clamp01(level);
+	}
 
 	public static float snowAlpha(float level) {
 		return level <= 0.01f ? 0 : Math.min(1, 0.25f + level);

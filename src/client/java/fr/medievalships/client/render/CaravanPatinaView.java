@@ -25,14 +25,22 @@ import fr.medievalships.core.caravan.HorseGait;
 /**
  * The patina drawn on a caravan (1.49.0, team A), for {@link CaravanRenderer}: its mud and its dust (the server's levels in
  * the weather's number: {@link CaravanPatina#dust}, {@link CaravanWeather#mud}) on the bottom of its body, its wheels and
- * its horse's legs, its snow ({@link CaravanWeather#snow}) on the faces turned up to the sky; one cutout layer of the
- * patina's texture over the same faces ({@link PatinaEmitter}), drawn after the body and the horse (order 1 of the queue).
- * Within {@code caravanes.detailDistance}, behind the client's {@code patina} (and {@code roofSnow} for the snow): its 1.46
- * brown tint of the mud then gives way to it. Per caravan one {@link Live} kept from frame to frame (its two commands, the
+ * its horse's legs, its snow ({@link CaravanWeather#snow}) on the faces turned up to the sky; translucent layers of the
+ * patina's textures over the same faces ({@link PatinaEmitter}: the mud's and the dust's, the snow's, each texture picked
+ * by the share it covers), drawn after the body and the horse (order 1 of the queue). Within
+ * {@code caravanes.detailDistance}, behind the client's {@code patina} (and {@code roofSnow} for the snow): its 1.46 brown
+ * tint of the mud then gives way to it. Per caravan one {@link Live} kept from frame to frame (its three commands, the
  * wheels' centres, the horse's layers): no allocation per frame.
  */
 public final class CaravanPatinaView {
-	static final Identifier TEXTURE = MedievalShips.id("textures/misc/patine.png");
+	/** {@code patine_k.png}: the thickest {@code 12 k %} of the texels shown ({@link CaravanPatinaMask#cover}; 0 unused). */
+	static final Identifier[] TEXTURES = new Identifier[CaravanPatinaMask.COVERS + 1];
+
+	static {
+		for (int k = 1; k <= CaravanPatinaMask.COVERS; k++) {
+			TEXTURES[k] = MedievalShips.id("textures/misc/patine_" + k + ".png");
+		}
+	}
 	/** A level under which nothing is drawn. */
 	static final float LEAST = 0.01f;
 	/** Gametest: bodies and horses drawn with a patina, and the time spent on them (since the start, nanoseconds). */
@@ -88,16 +96,19 @@ public final class CaravanPatinaView {
 	static final class Live {
 		float mud, dust, snow;
 		boolean red;
+		/** The textures of the mud and the dust, of the snow (0: none drawn). */
+		int dirtCover, snowCover;
 		final float[] wheels = new float[PatinaEmitter.WHEELS * PatinaEmitter.WHEEL_FLOATS];
-		/** Its layer worked out once per level of its patina. */
+		/** Its layers worked out once per level of its patina. */
 		final PatinaEmitter.Bake bake = new PatinaEmitter.Bake();
-		final BodyPass body = new BodyPass(this);
+		final BodyPass body = new BodyPass(this, false), snowBody = new BodyPass(this, true);
 		final HorsePass horse = new HorsePass(this);
 	}
 
-	/** The body's layer: posed as its own pass, its inside hidden, its wheels told. */
+	/** The body's layer (the mud's and the dust's, or the snow's): posed as its own pass, its inside hidden, its wheels told. */
 	static final class BodyPass implements OrderedRenderCommandQueue.Custom {
 		final Live live;
+		final boolean snowPass;
 		BbModel model;
 		CaravanRig rig;
 		CaravanRig.State rs;
@@ -105,8 +116,9 @@ public final class CaravanPatinaView {
 		boolean animate, rigid;
 		int light;
 
-		BodyPass(Live live) {
+		BodyPass(Live live, boolean snowPass) {
 			this.live = live;
+			this.snowPass = snowPass;
 		}
 
 		@Override
@@ -123,8 +135,8 @@ public final class CaravanPatinaView {
 			model.rigidGroups = rigid;
 			mask.shadeWheels(model, pose);
 			Live l = live;
-			model.render(pose, -1, EMITTER.begin(entry, vertices, light, RenderCulling.active()).body(mask, l.mud, l.dust, l.red, l.snow, l.wheels, l.bake));
-			bodies++;
+			model.render(pose, -1, EMITTER.begin(entry, vertices, light, RenderCulling.active()).body(mask, l.mud, l.dust, l.red, l.snow, l.wheels, l.bake,
+					snowPass));
 			long dt = System.nanoTime() - t0;
 			nanos += dt;
 			CaravanRenderStats.nanos += dt;
@@ -185,6 +197,8 @@ public final class CaravanPatinaView {
 		live.dust = dust < LEAST ? 0 : dust;
 		live.snow = snow < LEAST ? 0 : snow;
 		live.red = CaravanPatina.redDust(w);
+		live.dirtCover = CaravanPatinaMask.cover(CaravanPatinaMask.dirtCover(CaravanPatinaMask.mudAlpha(live.mud), CaravanPatinaMask.dustAlpha(live.dust)));
+		live.snowCover = CaravanPatinaMask.cover(CaravanPatinaMask.snowCover(live.snow));
 		st.patina149 = live;
 	}
 
@@ -195,7 +209,19 @@ public final class CaravanPatinaView {
 		if (live == null || model == null || rig == null) {
 			return;
 		}
-		BodyPass p = live.body;
+		if (live.dirtCover > 0) {
+			submitPass(queue, matrices, live.body, live.dirtCover, model, rig, rs, animate, inside, light);
+		}
+		if (live.snowCover > 0) {
+			submitPass(queue, matrices, live.snowBody, live.snowCover, model, rig, rs, animate, inside, light);
+		}
+		if (live.dirtCover > 0 || live.snowCover > 0) {
+			bodies++;
+		}
+	}
+
+	private static void submitPass(OrderedRenderCommandQueue queue, MatrixStack matrices, BodyPass p, int cover, BbModel model, CaravanRig rig,
+			CaravanRig.State rs, boolean animate, int[] inside, int light) {
 		p.model = model;
 		p.rig = rig;
 		p.rs = rs; // the renderer's own copy for this frame's commands
@@ -203,20 +229,20 @@ public final class CaravanPatinaView {
 		p.animate = animate;
 		p.rigid = !CaravanPerf.legacy;
 		p.light = light;
-		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityCutoutNoCull(TEXTURE), p);
+		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityTranslucent(TEXTURES[cover]), p);
 	}
 
 	/** The horse's legs (in the horse's frame, after its coat and markings): nothing on clean legs. */
 	static void submitHorse(OrderedRenderCommandQueue queue, MatrixStack matrices, CaravanRenderer.State st, @Nullable CaravanModels.Horse horse,
 			List<HorseGait.Layer> layers, int light) {
 		Live live = st.patina149;
-		if (live == null || horse == null || live.mud < LEAST && live.dust < LEAST) {
+		if (live == null || horse == null || live.dirtCover == 0) {
 			return;
 		}
 		HorsePass p = live.horse;
 		p.horse = horse;
 		p.light = light;
 		p.layers = layers; // the renderer's own copy for this frame's commands
-		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityCutoutNoCull(TEXTURE), p);
+		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityTranslucent(TEXTURES[live.dirtCover]), p);
 	}
 }
