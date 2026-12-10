@@ -114,7 +114,7 @@ public final class CaravanPatinaEffects {
 				lastDust = DUSTS.computeIfAbsent(rgb, c -> {
 					int r = c >> 16 & 0xFF, g = c >> 8 & 0xFF, b = c & 0xFF;
 					int light = (r + (255 - r) * 3 / 10) << 16 | (g + (255 - g) * 3 / 10) << 8 | b + (255 - b) * 3 / 10;
-					return new DustParticleEffect[] {new DustParticleEffect(light, 1.6f), new DustParticleEffect(light, 2.4f)};
+					return new DustParticleEffect[] {new DustParticleEffect(light, 2.0f), new DustParticleEffect(light, 3.0f)};
 				});
 			}
 			lastRgb = rgb;
@@ -226,22 +226,23 @@ public final class CaravanPatinaEffects {
 			return;
 		}
 		double n = chance * (gallop ? 2.2 : 0.9) * (isWheel ? 1 : 0.8);
-		// 1.49.0 (team A): the cloud's body in the vanilla dust plume (one even dusty beige: the coloured dust's hue jumps from
-		// puff to puff, pink and green on a pale colour), a few grains of the ground's colour in it
-		int plumes = count(n * 1.6);
-		for (int k = 0; k < plumes; k++) {
-			// its speed kept as given: drifting back, rising a little, settling (it falls slowly)
-			world.addParticleClient(ParticleTypes.DUST_PLUME, px + (RANDOM.nextDouble() - 0.5) * 0.8, y + 0.1 + RANDOM.nextDouble() * 0.5,
-					pz + (RANDOM.nextDouble() - 0.5) * 0.8, bx * (0.04 + RANDOM.nextDouble() * 0.06), 0.04 + RANDOM.nextDouble() * 0.06,
-					bz * (0.04 + RANDOM.nextDouble() * 0.06));
+		// the cloud's body: vanilla puffs of smoke, large and of one even light grey, rising slowly as they drift back (the
+		// coloured dust's hue jumps from puff to puff, pink and green on a pale colour; the dust plume is too small); in them,
+		// grains of the ground's colour
+		int puffs = count(n * 0.7);
+		for (int k = 0; k < puffs; k++) {
+			// its speed kept as given
+			world.addParticleClient(ParticleTypes.POOF, px + (RANDOM.nextDouble() - 0.5) * 0.8, y + 0.15 + RANDOM.nextDouble() * 0.4,
+					pz + (RANDOM.nextDouble() - 0.5) * 0.8, bx * (0.03 + RANDOM.nextDouble() * 0.04), RANDOM.nextDouble() * 0.015,
+					bz * (0.03 + RANDOM.nextDouble() * 0.04));
 			dust++;
 		}
-		int grains = count(n * 0.5);
+		int grains = count(n * 1.2);
 		for (int k = 0; k < grains; k++) {
 			boolean large = RANDOM.nextDouble() < (gallop ? 0.5 : 0.25);
 			// the dust particles keep a tenth of the speed given
-			world.addParticleClient(dustEffect(rgb, large), px + (RANDOM.nextDouble() - 0.5) * 0.7, y + 0.1 + RANDOM.nextDouble() * 0.4,
-					pz + (RANDOM.nextDouble() - 0.5) * 0.7, bx * (0.6 + RANDOM.nextDouble() * 0.8), 0.3 + RANDOM.nextDouble() * 0.4,
+			world.addParticleClient(dustEffect(rgb, large), px + (RANDOM.nextDouble() - 0.5) * 0.7, y + 0.1 + RANDOM.nextDouble() * 0.5,
+					pz + (RANDOM.nextDouble() - 0.5) * 0.7, bx * (0.6 + RANDOM.nextDouble() * 0.8), 0.3 + RANDOM.nextDouble() * 0.5,
 					bz * (0.6 + RANDOM.nextDouble() * 0.8));
 			dust++;
 		}

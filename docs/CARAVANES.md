@@ -1629,9 +1629,10 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
 « Réduites », aucune en « Minimales » ; coupées par `patinaParticles` ou `particles`.
 
 - **Nuage de poussière** au trot et au galop sur un sol sec et meuble (sable, sable rouge, terre ou chemin secs,
-  gravier), derrière chaque roue arrière et derrière les sabots : des bouffées de poussière vanilla (« dust plume », un
-  beige poussiéreux égal) qui montent un peu et retombent, avec quelques grains de la couleur du sol. Plus fourni au
-  galop. (La poussière colorée seule changeait de teinte d'une bouffée à l'autre, rose ou verte sur une couleur pâle.)
+  gravier), derrière chaque roue arrière et derrière les sabots : de grosses bouffées vanilla (« poof », un gris clair
+  égal) qui montent lentement en restant derrière, et dedans des grains de poussière de la couleur du sol. Plus fourni
+  au galop. (La poussière colorée seule changeait de teinte d'une bouffée à l'autre, rose ou verte sur une couleur
+  pâle ; les bouffées « dust plume » étaient trop petites.)
 - **Éclaboussures** sous la pluie, aux roues et aux sabots, au trot et au galop. Les éclaboussures d'un gué ou d'une
   flaque d'eau restent celles de 1.42.0 et 1.46.0.
 - **Buée du cheval** : une bouffée aux naseaux toutes les 3 s environ à l'arrêt, plus souvent au trot et au galop.
@@ -1671,9 +1672,9 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
   un niveau change (au plus deux fois par seconde, plus souvent pendant un lavage). Les jambes du cheval, qui bougent à
   chaque image, sont calculées à chaque image.
 - **Coût mesuré** (test en jeu de la CI, quatre variantes, solo et serveur dédié ; caravane royale boueuse, poussiéreuse
-  et enneigée vue de près, environ 1 160 quads de patine) : 105 à 162 µs par caravane et par image côté client (caisse et
-  cheval ; 390 à 540 µs avant la couche cuite), 430 à 550 µs pour refaire la couche quand un niveau change ; côté
-  serveur, 25 à 67 µs par caravane toutes les demi-secondes.
+  et enneigée vue de près, environ 1 130 quads de patine, deux passes sur la caisse) : 128 à 234 µs par caravane et par
+  image côté client (caisse et cheval ; 390 à 540 µs avant la couche cuite), 550 à 970 µs pour refaire la couche quand
+  un niveau change ; côté serveur, 23 à 43 µs par caravane toutes les demi-secondes.
 
 | Clé (`server.caravanes`) | Lu par | Défaut | Effet |
 |---|---|---|---|
