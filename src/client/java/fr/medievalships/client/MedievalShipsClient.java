@@ -43,6 +43,13 @@ public final class MedievalShipsClient implements ClientModInitializer {
 				ctx -> new fr.medievalships.client.render.DoorRenderer());
 		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(MedievalShips.id("door_models"),
 				fr.medievalships.client.render.LoadStats.timed("doors", fr.medievalships.client.render.DoorModels::reload)); // 1.49.0 (équipe O1)
+		// 1.49.0 (équipe O1) : les modèles des navires, accessoires, portes et caravanes lus d'avance hors du fil principal,
+		// pendant l'étape de préparation du rechargement, puis pris par leurs rechargements (appliqués avant son nettoyage)
+		ResourceLoader.get(ResourceType.CLIENT_RESOURCES).registerReloader(fr.medievalships.client.render.ModelPreload.ID,
+				new fr.medievalships.client.render.ModelPreload());
+		for (String consumer : java.util.List.of("galley_model", "tent_models", "door_models", "caravan_models")) {
+			ResourceLoader.get(ResourceType.CLIENT_RESOURCES).addReloaderOrdering(MedievalShips.id(consumer), fr.medievalships.client.render.ModelPreload.ID);
+		}
 		// the clock the doors are drawn with (1.33.0): the server's time followed smoothly (its time packets never make a
 		// door jump)
 		ClientTickEvents.END_CLIENT_TICK.register(fr.medievalships.client.render.DoorClientClock::tick);

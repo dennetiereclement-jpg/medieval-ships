@@ -24,6 +24,7 @@ import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.render.CaravanModels;
 import fr.medievalships.client.render.DoorModels;
 import fr.medievalships.client.render.LoadStats;
+import fr.medievalships.client.render.ModelPreload;
 import fr.medievalships.client.render.ShipModels;
 import fr.medievalships.client.render.TentModels;
 import fr.medievalships.core.DoorType;
@@ -189,9 +190,10 @@ public final class LoadPerfGameTest {
 			String line = perReloader(LoadStats.applies(), 0, total);
 			long[] prepTotal = {0};
 			String prep = perReloader(LoadStats.prepares(), 0, prepTotal);
+			List<String> pre = ModelPreload.reports();
 			check.accept(true, String.format(Locale.ROOT,
-					"perf load [start-up]: JVM up %.1f s at the first test tick; mod reloaders on the main thread %.0f ms (%s); off the main thread %.0f ms (%s)",
-					age, ms(total[0]), line, ms(prepTotal[0]), prep.isEmpty() ? "none" : prep));
+					"perf load [start-up]: JVM up %.1f s at the first test tick; mod reloaders on the main thread %.0f ms (%s); off the main thread %.0f ms (%s); models read beforehand: %s",
+					age, ms(total[0]), line, ms(prepTotal[0]), prep.isEmpty() ? "none" : prep, pre.isEmpty() ? "none" : pre.get(0)));
 		}
 
 		// ---- F3+T: the whole resource reload, timed from the main thread
@@ -207,9 +209,10 @@ public final class LoadPerfGameTest {
 		String line = context.computeOnClient(c -> perReloader(LoadStats.applies(), -1, total));
 		long[] prepTotal = {0};
 		String prep = context.computeOnClient(c -> perReloader(LoadStats.prepares(), -1, prepTotal));
+		List<String> pre = context.computeOnClient(c -> ModelPreload.reports());
 		check.accept(ok, String.format(Locale.ROOT,
-				"perf load [F3+T]: resource reload %.0f ms of wall time; mod reloaders on the main thread %.0f ms (%s); off the main thread %.0f ms (%s)",
-				ms(times[1] - times[0]), ms(total[0]), line, ms(prepTotal[0]), prep.isEmpty() ? "none" : prep));
+				"perf load [F3+T]: resource reload %.0f ms of wall time; mod reloaders on the main thread %.0f ms (%s); off the main thread %.0f ms (%s); models read beforehand: %s",
+				ms(times[1] - times[0]), ms(total[0]), line, ms(prepTotal[0]), prep.isEmpty() ? "none" : prep, pre.isEmpty() ? "none" : pre.get(pre.size() - 1)));
 
 		// ---- the models held and the heap
 		Map<BbModel, String> models = context.computeOnClient(c -> models());
@@ -257,6 +260,94 @@ public final class LoadPerfGameTest {
 		double heapBaked = context.computeOnClient(c -> heapMb());
 		check.accept(true, String.format(Locale.ROOT, "perf load [bake]: %d big models baked in %.0f ms (%s); heap used after GC %.1f MB once they are", bakeCount,
 				ms(bakeTotal), bakes.isEmpty() ? "all baked already" : String.join(", ", bakes), heapBaked));
+		// ---- the models read beforehand (ModelPreload) are the very ones a fresh read gives: every ship, gangplank and door
+		String same = context.computeOnClient(c -> sameAsFreshReads(c.getResourceManager()));
+		check.accept(same.startsWith("all "), "perf load [same models]: " + same);
 		log.accept("perf load: the models held " + models.size());
+	}
+
+	/** A digest of everything a model draws: every face's corners, uv, normal and flags, in order, and its bones and animations. */
+	private static long digest(BbModel m) {
+		long[] h = {1125899906842597L};
+		m.render(m.newPose(), new BbModel.QuadSink() {
+			@Override
+			public void quad(float[] p, float[] uv, float[] normal, boolean glow) {
+				quad(p, uv, normal, glow, false, false);
+			}
+
+			@Override
+			public void quad(float[] p, float[] uv, float[] normal, boolean glow, boolean lit) {
+				quad(p, uv, normal, glow, lit, false);
+			}
+
+			@Override
+			public void quad(float[] p, float[] uv, float[] normal, boolean glow, boolean lit, boolean twoSided) {
+				for (float f : p) {
+					h[0] = 31 * h[0] + Float.floatToIntBits(f);
+				}
+				for (float f : uv) {
+					h[0] = 31 * h[0] + Float.floatToIntBits(f);
+				}
+				for (float f : normal) {
+					h[0] = 31 * h[0] + Float.floatToIntBits(f);
+				}
+				h[0] = 31 * h[0] + (glow ? 1 : 0) + (lit ? 2 : 0) + (twoSided ? 4 : 0);
+			}
+		});
+		return 31 * (31 * (31 * h[0] + m.bones.size()) + m.quadCount()) + m.animations.size();
+	}
+
+	/** A model read again from the resource manager, as its reloader reads it ({@code new BbModel(reader, split)}), or null. */
+	private static BbModel fresh(net.minecraft.resource.ResourceManager manager, net.minecraft.util.Identifier id, BbModel.Split split) {
+		var r = manager.getResource(id);
+		if (r.isEmpty()) {
+			return null;
+		}
+		try (java.io.Reader reader = r.get().getReader()) {
+			return new BbModel(reader, split);
+		} catch (Exception e) {
+			return null;
+		}
+	}
+
+	private static String sameAsFreshReads(net.minecraft.resource.ResourceManager manager) {
+		int compared = 0;
+		List<String> differ = new ArrayList<>();
+		for (ShipModels.Visual v : ShipModels.ALL) {
+			if (ShipModels.ghost(v) != null) {
+				continue; // the very model of its base
+			}
+			BbModel held = ShipModels.get(v);
+			fr.medievalships.core.ShipBoats.Spec boat = fr.medievalships.core.ShipBoats.of(v.type().id());
+			BbModel.Split split = boat == null || boat.splitParent() == null ? null
+					: new BbModel.Split(boat.splitParent(), boat.bone(), fr.medievalships.core.ShipBoats.SPLIT_PREFIX, fr.medievalships.core.ShipBoats.SPLIT_KEEP);
+			BbModel again = fresh(manager, v.model(), split);
+			if (held != null && again != null) {
+				compared++;
+				if (digest(held) != digest(again)) {
+					differ.add("ship " + v.type().id());
+				}
+			}
+			BbModel plank = ShipModels.gangplank(v.type().baseId());
+			BbModel plankAgain = plank == null ? null : fresh(manager, fr.medievalships.MedievalShips.id("models/entity/gangplank_" + v.type().baseId() + ".bbmodel"), null);
+			if (plank != null && plankAgain != null) {
+				compared++;
+				if (digest(plank) != digest(plankAgain)) {
+					differ.add("gangplank " + v.type().baseId());
+				}
+			}
+		}
+		for (DoorType t : DoorTypes.ALL) {
+			DoorModels.Loaded l = DoorModels.get(t);
+			BbModel again = l == null ? null : fresh(manager, fr.medievalships.MedievalShips.id(t.model()), null);
+			if (l != null && again != null) {
+				compared++;
+				if (digest(l.model) != digest(again)) {
+					differ.add("door " + t.id());
+				}
+			}
+		}
+		return differ.isEmpty() ? "all " + compared + " models (ships, gangplanks, doors) draw exactly what a fresh read of their file draws"
+				: differ.size() + " of " + compared + " models differ from a fresh read: " + differ;
 	}
 }
