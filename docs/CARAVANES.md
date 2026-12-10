@@ -1673,7 +1673,7 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
   chaque image, sont calculées à chaque image.
 - **Coût mesuré** (test en jeu de la CI, quatre variantes, solo et serveur dédié ; caravane royale boueuse, poussiéreuse
   et enneigée vue de près, environ 1 130 quads de patine, deux passes sur la caisse) : 128 à 234 µs par caravane et par
-  image côté client (caisse et cheval ; 390 à 540 µs avant la couche cuite), 550 à 970 µs pour refaire la couche quand
+  image côté client (caisse et cheval ; 390 à 540 µs avant la couche cuite), 470 à 970 µs pour refaire la couche quand
   un niveau change ; côté serveur, 23 à 43 µs par caravane toutes les demi-secondes.
 
 | Clé (`server.caravanes`) | Lu par | Défaut | Effet |
