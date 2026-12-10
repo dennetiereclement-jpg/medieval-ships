@@ -44,7 +44,7 @@ import fr.medievalships.data.ConfigManager;
 public final class CaravanPatinaEffects {
 	/** Gametest: dust clouds, rain splashes, breaths, snow clumps raised (since the start). */
 	public static long dust, spray, breaths, clumps, snowBursts;
-	/** The dust's colours (by {@link CaravanPatina.Terrain}): small and large clouds. */
+	/** The dust's colours (by {@link CaravanPatina.Terrain}): small and large grains in the cloud. */
 	private static final Map<Integer, DustParticleEffect[]> DUSTS = new java.util.HashMap<>();
 	/** Block -> the colour of its dust (0: none), learnt once per block. */
 	private static final Map<Block, Integer> DUST_OF = new IdentityHashMap<>();
@@ -114,7 +114,7 @@ public final class CaravanPatinaEffects {
 				lastDust = DUSTS.computeIfAbsent(rgb, c -> {
 					int r = c >> 16 & 0xFF, g = c >> 8 & 0xFF, b = c & 0xFF;
 					int light = (r + (255 - r) * 3 / 10) << 16 | (g + (255 - g) * 3 / 10) << 8 | b + (255 - b) * 3 / 10;
-					return new DustParticleEffect[] {new DustParticleEffect(light, 3.0f), new DustParticleEffect(light, 4.0f)};
+					return new DustParticleEffect[] {new DustParticleEffect(light, 1.6f), new DustParticleEffect(light, 2.4f)};
 				});
 			}
 			lastRgb = rgb;
@@ -226,11 +226,22 @@ public final class CaravanPatinaEffects {
 			return;
 		}
 		double n = chance * (gallop ? 2.2 : 0.9) * (isWheel ? 1 : 0.8);
-		for (int k = 0; k < count(n); k++) {
-			boolean large = RANDOM.nextDouble() < (gallop ? 0.6 : 0.3);
-			// the dust particles keep a tenth of the speed given: drifting back, rising slowly into a cloud
-			world.addParticleClient(dustEffect(rgb, large), px + (RANDOM.nextDouble() - 0.5) * 0.7, y + 0.1 + RANDOM.nextDouble() * 0.5,
-					pz + (RANDOM.nextDouble() - 0.5) * 0.7, bx * (0.6 + RANDOM.nextDouble() * 0.8), 0.3 + RANDOM.nextDouble() * 0.5,
+		// 1.49.0 (team A): the cloud's body in the vanilla dust plume (one even dusty beige: the coloured dust's hue jumps from
+		// puff to puff, pink and green on a pale colour), a few grains of the ground's colour in it
+		int plumes = count(n * 1.6);
+		for (int k = 0; k < plumes; k++) {
+			// its speed kept as given: drifting back, rising a little, settling (it falls slowly)
+			world.addParticleClient(ParticleTypes.DUST_PLUME, px + (RANDOM.nextDouble() - 0.5) * 0.8, y + 0.1 + RANDOM.nextDouble() * 0.5,
+					pz + (RANDOM.nextDouble() - 0.5) * 0.8, bx * (0.04 + RANDOM.nextDouble() * 0.06), 0.04 + RANDOM.nextDouble() * 0.06,
+					bz * (0.04 + RANDOM.nextDouble() * 0.06));
+			dust++;
+		}
+		int grains = count(n * 0.5);
+		for (int k = 0; k < grains; k++) {
+			boolean large = RANDOM.nextDouble() < (gallop ? 0.5 : 0.25);
+			// the dust particles keep a tenth of the speed given
+			world.addParticleClient(dustEffect(rgb, large), px + (RANDOM.nextDouble() - 0.5) * 0.7, y + 0.1 + RANDOM.nextDouble() * 0.4,
+					pz + (RANDOM.nextDouble() - 0.5) * 0.7, bx * (0.6 + RANDOM.nextDouble() * 0.8), 0.3 + RANDOM.nextDouble() * 0.4,
 					bz * (0.6 + RANDOM.nextDouble() * 0.8));
 			dust++;
 		}

@@ -9,8 +9,8 @@ ways: the game repeats it over the faces at the model's own pixel size, one texe
 
   alpha  how thick the layer is at each texel, spread evenly from 0 to 1 (its histogram flattened): the game multiplies it
          by the vertex alpha and drops what falls under 0.1 (a cutout layer: what stays is opaque), so a low level shows
-         only the thickest blotches and the freshest specks, a high level covers nearly all (90 % at most); a soft
-         fractal of blotches (mud thrown by the wheels), a grain, scattered droplets;
+         only the thickest blotches and the freshest specks, a high level covers most (the game: 72 % at most for the
+         mud, 45 % for the dust); a soft fractal of blotches (mud thrown by the wheels), a grain, scattered droplets;
   rgb    a light grey grain (0.78..1), darker where the layer is thick: the game tints it (dark brown mud, beige or ochre
          dust, white snow) by the vertex colour.
 

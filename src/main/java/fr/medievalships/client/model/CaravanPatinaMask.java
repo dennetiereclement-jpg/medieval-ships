@@ -305,13 +305,16 @@ public final class CaravanPatinaMask {
 		return clamp01((top - y) / (top - full));
 	}
 
-	/** A wheel corner's weight by its distance from the wheel's centre over its radius: the rim muddy, the hub less. */
+	/** The weight of the mud and the dust at a wheel's hub (the rim: 1). */
+	public static final float HUB = 0.15f;
+
+	/** A wheel corner's weight by its distance from the wheel's centre over its radius: the rim muddy, the hub and the spokes' inner half less. */
 	public static float wheel(float r, float radius) {
 		if (!(radius > 1e-4f)) {
 			return 1;
 		}
-		float t = clamp01((r / radius - 0.4f) / 0.5f);
-		return 0.3f + 0.7f * t * t * (3 - 2 * t);
+		float t = clamp01((r / radius - 0.5f) / 0.45f);
+		return HUB + (1 - HUB) * t * t * (3 - 2 * t);
 	}
 
 	/** A face's weight for the snow by how much it is turned up (its normal's y): flat tops fully, slopes less, walls none. */
@@ -322,12 +325,15 @@ public final class CaravanPatinaMask {
 
 	/** The vertex alpha of the mud, the dust, the snow at their levels (0..1): the texture's thickness times it shows. */
 	public static float mudAlpha(float level) {
-		return level <= 0 ? 0 : 0.9f * (float) Math.pow(clamp01(level), 0.6);
+		return level <= 0 ? 0 : MUD_MOST * (float) Math.pow(clamp01(level), 0.6);
 	}
 
 	public static float dustAlpha(float level) {
-		return level <= 0 ? 0 : 0.6f * (float) Math.pow(clamp01(level), 0.6);
+		return level <= 0 ? 0 : DUST_MOST * (float) Math.pow(clamp01(level), 0.6);
 	}
+
+	/** The most of a face the mud, the dust cover at their fullest (the wood and the paint always show through). */
+	public static final float MUD_MOST = 0.72f, DUST_MOST = 0.45f;
 
 	public static float snowAlpha(float level) {
 		return level <= 0.01f ? 0 : Math.min(1, 0.25f + level);

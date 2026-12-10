@@ -87,7 +87,8 @@ class CaravanPatinaMaskTest {
 		assertEquals(0.5f, CaravanPatinaMask.band((full + 1.2f) / 2, full, 1.2f), 1e-5);
 		// the wheels: the rims muddy, the hubs a little
 		assertEquals(1, CaravanPatinaMask.wheel(0.95f, 1), 1e-6);
-		assertEquals(0.3f, CaravanPatinaMask.wheel(0.1f, 1), 1e-6);
+		assertEquals(CaravanPatinaMask.HUB, CaravanPatinaMask.wheel(0.1f, 1), 1e-6);
+		assertTrue(CaravanPatinaMask.wheel(0.7f, 1) < 0.6f, "the spokes' inner half lighter");
 		// the snow on the flat tops, a little on the slopes, never on the walls
 		assertEquals(1, CaravanPatinaMask.snowUp(1), 1e-6);
 		assertEquals(0, CaravanPatinaMask.snowUp(0.2f), 1e-6);

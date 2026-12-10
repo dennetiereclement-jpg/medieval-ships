@@ -1603,10 +1603,11 @@ La neige de 1.46.0 (`WEATHER`) est gardée telle quelle : elle monte sous la nei
 - **Une seule couche** découpée (comme la végétation : chaque pixel est plein ou vide) par-dessus la caisse et par-dessus
   les jambes du cheval, avec une seule texture (`textures/misc/patine.png`, 256 × 256, sans raccord, un pixel de texture
   par pixel du modèle). Son alpha dit l'épaisseur de la couche à chaque pixel ; le niveau dit la part de la face
-  couverte, les endroits les plus épais d'abord : peu de boue, quelques taches nettes ; beaucoup, de grandes plaques
-  (90 % au plus, jamais une face entièrement couverte).
+  couverte, les endroits les plus épais d'abord : peu de boue, quelques taches nettes ; beaucoup, de grandes plaques.
+  Au plus fort, la boue couvre 72 % d'une face et la poussière 45 % : le bois et la peinture se voient toujours.
 - **Boue** (brun foncé) : une bande pleine sous 0,12 bloc, qui monte avec le niveau jusqu'à la hauteur des roues
-  (de 35 % à 100 % de leur haut). Sur les roues, plus épaisse vers la jante, plus légère au moyeu. Sur le cheval, les
+  (de 35 % à 100 % de leur haut). Sur les roues, plus épaisse vers la jante, légère au moyeu et sur la moitié intérieure
+  des rayons. Sur le cheval, les
   sabots et les canons d'abord, puis les jambes jusqu'aux genoux.
 - **Poussière** (beige, ou ocre sur sable rouge) : plus légère et plus haute (jusqu'à 1,5 fois le haut des roues).
 - **Neige** (blanc) : sur les faces tournées vers le haut qui ne sont sous rien.
@@ -1624,7 +1625,9 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
 « Réduites », aucune en « Minimales » ; coupées par `patinaParticles` ou `particles`.
 
 - **Nuage de poussière** au trot et au galop sur un sol sec et meuble (sable, sable rouge, terre ou chemin secs,
-  gravier), derrière chaque roue arrière et derrière les sabots, de la couleur du sol. Plus gros au galop.
+  gravier), derrière chaque roue arrière et derrière les sabots : des bouffées de poussière vanilla (« dust plume », un
+  beige poussiéreux égal) qui montent un peu et retombent, avec quelques grains de la couleur du sol. Plus fourni au
+  galop. (La poussière colorée seule changeait de teinte d'une bouffée à l'autre, rose ou verte sur une couleur pâle.)
 - **Éclaboussures** sous la pluie, aux roues et aux sabots, au trot et au galop. Les éclaboussures d'un gué ou d'une
   flaque d'eau restent celles de 1.42.0 et 1.46.0.
 - **Buée du cheval** : une bouffée aux naseaux toutes les 3 s environ à l'arrêt, plus souvent au trot et au galop.
@@ -1661,8 +1664,10 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
   chaque groupe de faces (la boue reste collée à la caisse quand elle tangue, aux roues quand elles tournent). Chaque
   image, elle est seulement placée. Elle est refaite quand un niveau change (au plus deux fois par seconde, plus souvent
   pendant un lavage). Les jambes du cheval, qui bougent à chaque image, sont calculées à chaque image.
-- **Coût mesuré** (test en jeu, caravane royale boueuse, poussiéreuse et enneigée vue de près) : COUT_CLIENT ; côté
-  serveur, COUT_SERVEUR.
+- **Coût mesuré** (test en jeu de la CI, quatre variantes, solo et serveur dédié ; caravane royale boueuse, poussiéreuse
+  et enneigée vue de près, environ 1 160 quads de patine) : 105 à 162 µs par caravane et par image côté client (caisse et
+  cheval ; 390 à 540 µs avant la couche cuite), 430 à 550 µs pour refaire la couche quand un niveau change ; côté
+  serveur, 25 à 67 µs par caravane toutes les demi-secondes.
 
 | Clé (`server.caravanes`) | Lu par | Défaut | Effet |
 |---|---|---|---|
@@ -1700,7 +1705,8 @@ Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance
 - Le refus de l'éponge d'un autre joueur n'est pas testé en jeu (un seul joueur dans le test).
 - Les éclaboussures de pluie aux roues ne sont pas testées en jeu. La boue venue de la terre ou de l'herbe sous une vraie
   pluie, le lavage par la pluie et la poussière rouge ne sont vérifiés que par JUnit.
-- Serveur dédié : rien de propre au dédié (mêmes données que la météo de 1.46.0), pas de test en jeu dédié.
+- Serveur dédié : le scénario en jeu tourne aussi sur le serveur dédié de la CI (`[dedie]`), avec les mêmes résultats ;
+  rien n'y est propre au dédié (mêmes données que la météo de 1.46.0).
 
 ## Commandes
 
