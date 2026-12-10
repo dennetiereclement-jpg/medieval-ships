@@ -1558,6 +1558,144 @@ Ce qui a été corrigé ou vérifié en 1.48.1 :
 | `lanternLight` | serveur | `true` | Les lanternes allumées éclairent le sol (blocs de lumière invisibles) ; `false` : aucun bloc posé, ceux qui sont là sont retirés. |
 | `lanternLightLevel` | serveur | `13` | Niveau des blocs de lumière (1–15). |
 
+## Patine, neige et poussière (1.49.0)
+
+Une caravane qui voyage se salit : boue et poussière selon le terrain, neige sur le toit, traces vivantes derrière elle.
+Tout reste discret : une caravane propre est dessinée exactement comme en 1.48.1.
+
+### Boue et poussière selon le terrain
+
+Le serveur tient deux niveaux (0 à 1) par caravane, toutes les demi-secondes, d'après le sol sous la première roue
+(`CaravanPatina`, logique pure). Le gain est proportionnel aux blocs parcourus ; il ralentit en approchant du plafond.
+
+| Sol sous la roue | Effet | Plafond |
+|---|---|---|
+| Boue, racines boueuses, terre des âmes (et blocs de mods `*mire*`, `*bog*`) | boue : moitié du chemin restant en ~40 blocs (`MUD_BLOCKS` 60) | 1 |
+| Terre, chemin, terre labourée, podzol, mycélium **sous la pluie ou dans un marais** | boue deux fois plus lente | 1 |
+| Herbe ou mousse sous la pluie ou dans un marais | boue trois fois plus lente | 0,45 |
+| Sable sec | poussière beige (`DUST_BLOCKS` 140) | 1 |
+| Sable rouge sec | poussière ocre | 1 |
+| Terre ou chemin secs | poussière, 1,5 fois plus lente | 0,7 |
+| Gravier sec | poussière, deux fois plus lente | 0,4 |
+| Gué sur boue, argile, terre ou herbe | la boue monte (eau brune), la poussière part | 1 |
+| Gué sur sable, gravier ou pierre (eau claire) | lave : la boue part en 6 s, la poussière en 4 s | — |
+| Pierre, route pavée, herbe sèche, neige… | rien ne s'ajoute ; la boue sèche tombe peu à peu (toute en 900 blocs) | — |
+
+- **Pluie** sur la caravane (pas sous un toit) : la boue part en 5 min, la poussière en 1 min 30.
+- **La boue couvre la poussière** : chaque gain de boue retire la moitié de ce gain en poussière.
+- **À l'arrêt, au sec**, rien ne bouge : la patine reste.
+- **Couleur de la poussière** : elle suit le sable foulé en dernier (beige ou ocre), transmise par un bit.
+- **Marais** : un biome dont l'id contient `swamp`, `marsh`, `bog` ou `bayou` compte comme mouillé.
+- `patinaSpeed` multiplie tous les gains (0 : plus rien ne s'ajoute, le lavage marche toujours).
+
+### Neige sur le toit
+
+La neige de 1.46.0 (`WEATHER`) est gardée telle quelle : elle monte sous la neige et fond ailleurs. En plus :
+
+- elle se pose aussi sur **les faces du modèle tournées vers le haut** et à l'air libre (toit, rebords, bagages, haut
+  des roues), plus épaisse sur les faces bien à plat ;
+- **au galop**, elle tombe : une plaque de 0,15 d'un coup quand l'attelage prend le galop, puis le reste en 45 s tant
+  qu'il galope. Les clients voient des paquets de neige glisser des bords du toit (particules de bloc de neige, flocons)
+  et entendent un bruit sourd de neige qui tombe.
+
+### Ce qu'on voit
+
+- **Une seule couche** translucide par-dessus la caisse et par-dessus les jambes du cheval, avec une seule texture
+  (`textures/misc/patine.png`, 256 × 256, sans raccord). La texture donne des taches et un grain ; le niveau décide de
+  ce qui dépasse : peu de boue, seules les grosses taches se voient ; beaucoup, presque tout est couvert.
+- **Boue** (brun foncé) : une bande pleine sous 0,12 bloc, qui monte avec le niveau jusqu'à la hauteur des roues
+  (de 35 % à 100 % de leur haut). Sur les roues, plus épaisse vers la jante, plus légère au moyeu. Sur le cheval, les
+  sabots et les canons d'abord, puis les jambes jusqu'aux genoux.
+- **Poussière** (beige, ou ocre sur sable rouge) : plus légère et plus haute (jusqu'à 1,5 fois le haut des roues).
+- **Neige** (blanc) : sur les faces tournées vers le haut qui ne sont sous rien.
+- **Masque calculé au chargement** de chaque modèle (`CaravanPatinaMask`) : os des roues (`roue_*`) et leur hauteur,
+  échelle des pixels, carte des hauteurs de la caisse (ce qui est à l'air libre), chaînes des jambes du cheval.
+  Rien n'est stocké sur le disque, rien ne change dans les modèles ni dans les générateurs.
+- La teinte brune de la boue de 1.46.0 n'est plus mise quand la patine est dessinée (la boue n'est pas peinte deux
+  fois). Le mouillé de 1.46.0 ne change pas.
+- **Distance** : jusqu'à `detailDistance` (40 blocs par défaut), comme la météo de 1.46.0.
+- Le réglage client `mud` (1.46.0) masque toujours la boue ; `roofSnow` masque aussi la neige de la patine.
+
+### Traces vivantes (client)
+
+Particules vanilla, jusqu'à `effectsDistance`, multipliées par `particleChance`, divisées par deux en particules
+« Réduites », aucune en « Minimales » ; coupées par `patinaParticles` ou `particles`.
+
+- **Nuage de poussière** au trot et au galop sur un sol sec et meuble (sable, sable rouge, terre ou chemin secs,
+  gravier), derrière chaque roue arrière et derrière les sabots, de la couleur du sol. Plus gros au galop.
+- **Éclaboussures** sous la pluie, aux roues et aux sabots, au trot et au galop. Les éclaboussures d'un gué ou d'une
+  flaque d'eau restent celles de 1.42.0 et 1.46.0.
+- **Buée du cheval** : une bouffée aux naseaux toutes les 3 s environ à l'arrêt, plus souvent au trot et au galop.
+  Dans un pays froid ou sous la neige à toute heure ; dans un pays frais (température sous 0,45 : taïga, montagne…) la
+  nuit seulement. Jamais de jour dans un pays doux.
+- **Paquets de neige** qui tombent du toit au galop (voir plus haut).
+
+### Laver sa caravane
+
+- **Clic droit** sur la caisse avec un **seau d'eau** ou une **éponge**, à pied, sans s'accroupir, sur une caravane
+  sale (boue, poussière ou neige) : elle est lavée en 1,5 s. Éclaboussures et filets d'eau le long des flancs et aux
+  jambes du cheval, son du seau ou de l'éponge, plouf. Le mouillé de 1.46.0 monte : la caisse sèche ensuite en 1 min.
+- **Le seau reste plein.** Une **éponge sèche** revient **mouillée** (en survie).
+- **Seul le propriétaire** lave sa caravane. L'éponge d'un autre joueur est refusée avec un message ; son seau fait ce
+  qu'il fait d'habitude.
+- **Caravane propre** : rien n'est intercepté. Le seau lave alors la bâche teinte, comme en 1.47.0 (sur une caravane sale
+  et teinte : premier clic, la patine ; second clic, la bâche).
+
+### Gardée avec la caravane
+
+- La boue, la poussière, sa couleur et la neige sont gardées avec les caravanes du propriétaire, par type
+  (`data/medievalships_caravanes.dat`, `patina149` : joueur → type → `"boue,poussière,rouge,neige"` en millièmes).
+- Écrit au renvoi (et à toute disparition de la caravane : déchargement, arrêt du serveur), à la fin d'un lavage, et
+  toutes les 30 s si un niveau a bougé de 0,02 ou plus. Remis quand le propriétaire invoque à nouveau ce type.
+- Les rangées de `/caravane test` ne sont pas gardées. Avec `patina` à `false`, rien n'est écrit ni remis.
+
+### Données et coût
+
+- **Aucune nouvelle donnée suivie** de l'entité. La poussière (0–100) et sa couleur sont dans l'octet libre du nombre
+  `WEATHER` de 1.46.0 (bits 24 à 31) ; la boue de la patine prend la place de la boue de 1.46.0.
+- **Rien d'alloué par image** : une seule couche par caravane et par image, des tableaux réutilisés, les masques faits
+  une fois par modèle. Les particules : couleurs et effets faits une fois par bloc.
+- **Coût mesuré** (test en jeu, caravane royale boueuse, poussiéreuse et enneigée vue de près) : COUT_CLIENT ; côté
+  serveur, COUT_SERVEUR.
+
+| Clé (`server.caravanes`) | Lu par | Défaut | Effet |
+|---|---|---|---|
+| `patina` | serveur et client | `true` | Boue et poussière selon le terrain, neige sur les faces du haut, traces ; `false` : météo de 1.46.0 telle quelle, rien de gardé. |
+| `patinaSpeed` | serveur | `1.0` | Multiplie la vitesse à laquelle boue et poussière s'accumulent (0–5 ; 0 : plus rien ne s'ajoute). |
+| `patinaWash` | serveur | `true` | Lavage au seau d'eau ou à l'éponge par le propriétaire. |
+| `patinaParticles` | client | `true` | Nuage de poussière, éclaboussures de pluie, buée du cheval, paquets de neige. |
+
+- **Outil** : `tools/caravanes/patine_149.py` (numpy, PIL) refait `patine.png` (déterministe) ; `--preview fichier.png`
+  montre la texture à cinq niveaux sur un mur uni.
+- **Code** : `core/caravan/CaravanPatina` (règles), `caravan/CaravanPatinaServer` (pas de météo, lavage, sauvegarde),
+  `client/model/CaravanPatinaMask` (masque), `client/render/CaravanPatinaView` et `PatinaEmitter` (couche),
+  `client/render/CaravanPatinaEffects` (traces).
+
+### Tests (1.49.0)
+
+- JUnit : `CaravanPatinaTest` (accumulation progressive et plafonnée par sol, terre et herbe mouillées, poussière du
+  sable, du chemin et du gravier, couleur, `patinaSpeed`, boue qui couvre la poussière et tombe sur la route, rien à
+  l'arrêt, lavage par la pluie, le gué et le seau, neige au galop, allures et buée, octet libre, sols par id,
+  sauvegarde, réglages) ; `CaravanPatinaMaskTest` (sur les vrais modèles : quatre roues et leur hauteur, échelle des
+  pixels, toit à l'air libre et plancher couvert, jambes du cheval, bandes et poids, couleurs).
+- En jeu : `CaravanPatinaGameTest` (scénario `caravanes`, une bande à lui au sud de la plateforme). Une vraie course au
+  galop, aux vraies touches : sable, boue, gué clair, neige sur le toit (poussière qui monte, nuage derrière les roues,
+  boue qui monte et couvre la poussière, gué qui lave, neige qui tombe avec sa plaque et ses paquets, pas de buée de
+  jour dans un pays doux). Renvoi puis nouvelle invocation : même patine. Propre, boueuse, poussiéreuse, enneigée
+  (niveaux synchronisés, faces envoyées). Lavage par le vrai clic droit au seau (gardé plein) et à l'éponge (rendue
+  mouillée). Buée la nuit dans une taïga, pas le jour. Coût mesuré. La patine est coupée pour les tests d'avant
+  (leurs captures restent celles de 1.48.1), puis remise.
+- Captures : `caravanes_149_propre`, `caravanes_149_boueuse`, `caravanes_149_boueuse_profil`,
+  `caravanes_149_poussiereuse`, `caravanes_149_enneigee`, `caravanes_149_lavage`, `caravanes_149_poussiere_galop`,
+  `caravanes_149_poussiere_galop_cote`, `caravanes_149_buee_nuit`.
+
+### Ce qui n'est pas fait ou pas testé (1.49.0)
+
+- Le refus de l'éponge d'un autre joueur n'est pas testé en jeu (un seul joueur dans le test).
+- Les éclaboussures de pluie aux roues ne sont pas testées en jeu. La boue venue de la terre ou de l'herbe sous une vraie
+  pluie, le lavage par la pluie et la poussière rouge ne sont vérifiés que par JUnit.
+- Serveur dédié : rien de propre au dédié (mêmes données que la météo de 1.46.0), pas de test en jeu dédié.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).

@@ -50,6 +50,8 @@ public final class CaravanPatinaServer {
 	static final double SAVE_CHANGE = 0.02;
 	/** Gametest: washes begun, refused (another player's sponge), patinas saved and put back, bursts of snow shed at a gallop. */
 	public static long washes, washRefused, saves, restores, snowBursts;
+	/** Gametest: the weather's steps with the patina, and the time spent in them (nanoseconds). */
+	public static long steps149, stepNanos;
 
 	final CaravanPatina patina = new CaravanPatina();
 	/** Saved with its owner's caravans (false: one of a test row, which comes and goes without a trace). */
@@ -93,6 +95,7 @@ public final class CaravanPatinaServer {
 			p.galloping = false;
 			return;
 		}
+		long t0 = System.nanoTime();
 		String biomeId = biome.getKey().map(k -> k.getValue().toString()).orElse("");
 		CaravanPatina.Terrain t = CaravanPatina.terrain(block, inWater, raining || CaravanPatina.marsh(biomeId));
 		p.patina.step(seconds, t, travelled, raining, cs.patinaSpeed);
@@ -108,6 +111,8 @@ public final class CaravanPatinaServer {
 		if (++p.steps % SAVE_STEPS == 0) {
 			p.saveIfChanged(c, weather);
 		}
+		steps149++;
+		stepNanos += System.nanoTime() - t0;
 	}
 
 	/** The weather's number with the patina ({@link CaravanEntity#lifeWeather}): its dust, and its mud in place of the weather's. */
@@ -126,7 +131,8 @@ public final class CaravanPatinaServer {
 			return;
 		}
 		CaravanPatinaServer p = c.patina149;
-		p.persist = CaravanManager.active(owner) == c;
+		// with the patina off, nothing kept nor put back (the 1.46 weather as it was)
+		p.persist = CaravanManager.active(owner) == c && ConfigManager.server().caravanes.patina;
 		if (!p.persist) {
 			return;
 		}
@@ -134,9 +140,7 @@ public final class CaravanPatinaServer {
 		p.patina.set(v[0], v[1], v[2]);
 		CaravanWeather w = c.weather149();
 		w.snow = Math.max(w.snow, v[3]);
-		if (ConfigManager.server().caravanes.patina) {
-			w.mud = p.patina.mud;
-		}
+		w.mud = p.patina.mud;
 		p.savedMud = v[0];
 		p.savedDust = v[1];
 		p.savedSnow = v[3];
@@ -161,8 +165,10 @@ public final class CaravanPatinaServer {
 		if (!persist || !now || owner == null || !(c.getEntityWorld() instanceof ServerWorld world)) {
 			return;
 		}
-		boolean on = ConfigManager.server().caravanes.patina;
-		String s = CaravanPatina.save(on ? patina.mud : 0, on ? patina.dust : 0, patina.red, w.snow);
+		if (!ConfigManager.server().caravanes.patina) {
+			return; // the patina turned off since: its last saved state kept as it was
+		}
+		String s = CaravanPatina.save(patina.mud, patina.dust, patina.red, w.snow);
 		if (CaravanData.get(world.getServer()).setPatina149(owner, c.caravanType(), s)) {
 			saves++;
 		}
@@ -196,7 +202,7 @@ public final class CaravanPatinaServer {
 		}
 		ItemStack stack = player.getStackInHand(hand);
 		CaravanSettings cs = ConfigManager.server().caravanes;
-		if (!washes(stack) || !cs.patinaWash || !dirty(c.weatherPacked())) {
+		if (!washes(stack) || !cs.patina || !cs.patinaWash || !dirty(c.weatherPacked())) {
 			return null;
 		}
 		boolean bucket = stack.isOf(Items.WATER_BUCKET);

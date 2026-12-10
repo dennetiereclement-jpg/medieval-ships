@@ -274,4 +274,17 @@ class CaravanPatinaTest {
 		assertEquals(1, p.dust, 1e-9);
 		assertEquals(0, p.red, 1e-9);
 	}
+
+	@Test
+	void settingsOnByDefaultAndClamped() {
+		CaravanSettings s = new CaravanSettings();
+		assertTrue(s.patina && s.patinaWash && s.patinaParticles);
+		assertEquals(1.0, s.patinaSpeed, 1e-9);
+		s.patinaSpeed = 9;
+		assertEquals(5, s.sanitize().patinaSpeed, 1e-9);
+		s.patinaSpeed = -1;
+		assertEquals(0, s.sanitize().patinaSpeed, 1e-9);
+		s.patinaSpeed = Double.NaN;
+		assertEquals(1.0, s.sanitize().patinaSpeed, 1e-9);
+	}
 }

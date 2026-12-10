@@ -137,7 +137,7 @@ public final class CaravanPatinaEffects {
 	static void tick(CaravanEntity c) {
 		CaravanSettings s = ConfigManager.server().caravanes;
 		MinecraftClient mc = MinecraftClient.getInstance();
-		if (!s.patinaParticles || !s.particles || s.particleChance <= 0 || !(c.getEntityWorld() instanceof ClientWorld world) || mc.gameRenderer == null
+		if (!s.patina || !s.patinaParticles || !s.particles || s.particleChance <= 0 || !(c.getEntityWorld() instanceof ClientWorld world) || mc.gameRenderer == null
 				|| mc.gameRenderer.getCamera() == null || mc.options == null) {
 			return;
 		}

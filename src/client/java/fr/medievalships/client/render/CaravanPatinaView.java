@@ -162,7 +162,8 @@ public final class CaravanPatinaView {
 		}
 		st.mud = 0; // the patina's layer instead of the 1.46 tint
 		int w = e.weatherPacked();
-		float mud = (float) CaravanWeather.mud(w), dust = (float) CaravanPatina.dust(w), snow = s.roofSnow ? (float) CaravanWeather.snow(w) : 0;
+		// the 1.46 client's mud setting still hides the mud
+		float mud = s.mud ? (float) CaravanWeather.mud(w) : 0, dust = (float) CaravanPatina.dust(w), snow = s.roofSnow ? (float) CaravanWeather.snow(w) : 0;
 		if (mud < LEAST && dust < LEAST && snow < LEAST) {
 			return;
 		}
@@ -205,7 +206,9 @@ public final class CaravanPatinaView {
 		p.horse = horse;
 		p.light = light;
 		live.layers.clear();
-		live.layers.addAll(st.layers);
+		for (int i = 0, n = st.layers.size(); i < n; i++) {
+			live.layers.add(st.layers.get(i)); // not addAll: no array copied each frame
+		}
 		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityTranslucent(TEXTURE), p);
 	}
 }
