@@ -132,6 +132,7 @@ final class CaravanLife {
 		CaravanWeather.Ground g = CaravanWeather.ground(id, inWater, raining);
 		double travelled = Math.abs(m.speed) * WEATHER_TICKS;
 		weather.step(WEATHER_TICKS / 20.0, new CaravanWeather.Conditions(snowing, raining, cold, hot, !open, g, travelled));
+		CaravanPatinaServer.step(c, m, weather, biome, id, inWater, raining, travelled, WEATHER_TICKS / 20.0); // 1.49.0 (équipe A): la patine
 		c.lifeWeather(weather.pack());
 	}
 
