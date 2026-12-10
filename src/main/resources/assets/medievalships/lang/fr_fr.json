@@ -391,6 +391,8 @@
   "medievalships.caravane.cocher.situation.progres.3": "On en racontera, des histoires, au coin du feu.",
   "medievalships.caravane.teinture.pas_a_vous": "Seul son propriétaire peut teindre cette caravane.",
   "medievalships.caravane.teinture.lavee": "La bâche est lavée : elle retrouve ses couleurs.",
+  "medievalships.caravane.patine.lavage": "Vous lavez votre caravane : la boue et la poussière s'en vont.",
+  "medievalships.caravane.patine.pas_a_vous": "Seul son propriétaire peut laver cette caravane.",
   "medievalships.caravane.teinture.rien": "Cette caravane n'a pas de tissu à teindre.",
   "medievalships.caravane.teinture.deja": "La bâche est déjà de cette couleur.",
   "medievalships.caravane.teinture.faite": "La bâche est teinte en %s.",

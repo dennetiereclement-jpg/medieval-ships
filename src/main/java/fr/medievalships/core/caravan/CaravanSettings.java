@@ -331,6 +331,24 @@ public final class CaravanSettings {
 	private void sanitizeCamp149B() {
 	}
 
+	// ---- 1.49.0 (équipe A): patina, snow and dust ({@link CaravanPatina})
+	/**
+	 * 1.49.0: the mud and the dust gather on the caravans by the ground they travel on, washed by the rain and the fords (the
+	 * server works the levels out; each client draws them, with its own value).
+	 */
+	public boolean patina = true;
+	/** 1.49.0: multiplies how fast the mud and the dust gather (not the washing), 0-5 (0: they never gather). */
+	public double patinaSpeed = 1.0;
+	/** 1.49.0: the owner washes his caravan with a water bucket (it stays full) or a sponge, a right click on it. */
+	public boolean patinaWash = true;
+	/** Client (1.49.0): the dust behind the wheels, the rain's spray, the horse's breath in the cold, the snow falling at a gallop. */
+	public boolean patinaParticles = true;
+
+	/** 1.49.0 (équipe A): clamps the values of the patina's block. */
+	private void sanitizePatina149() {
+		patinaSpeed = clamp(patinaSpeed, 0, 5, 1.0);
+	}
+
 	/** 1.47.0 (team C): clamps the values of the finery's block. */
 	private void sanitizeFinery147() {
 		bellVolume = clamp(bellVolume, 0, 1, DEFAULT_BELL_VOLUME);
@@ -384,6 +402,7 @@ public final class CaravanSettings {
 		sanitizeAirs1481(); // 1.48.1 (team E): complete airs
 		sanitizeLight1481(); // 1.48.1 (team F): the lanterns' light
 		sanitizeCamp149B(); // 1.49.0 (équipe B): the camp
+		sanitizePatina149(); // 1.49.0 (équipe A): the patina
 		return this;
 	}
 

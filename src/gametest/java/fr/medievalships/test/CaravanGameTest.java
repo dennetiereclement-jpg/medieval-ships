@@ -284,6 +284,8 @@ public final class CaravanGameTest {
 			listening = true;
 			CaravanApi.DISMISSED.register((caravan, owner, reason) -> REASONS.add(reason));
 		}
+		// 1.49.0 (équipe A): the patina off for the tests before it (their captures as in 1.48.1), back on in its own test
+		CaravanPatinaGameTest.off();
 		server.runCommand("ride @p dismount");
 		server.runCommand("gamemode creative @a");
 		server.runCommand("time set 6000");
@@ -796,6 +798,8 @@ public final class CaravanGameTest {
 		CaravanLooksBGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.49.0 (équipe B): the camp (bivouac): the horse on its lead, the awning, the fire and its cooking, the night, all folded
 		CaravanBivouacGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.49.0 (équipe A): the patina: mud, dust, snow, the traces, the wash, the breath (a strip of its own south of the platform)
+		CaravanPatinaGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

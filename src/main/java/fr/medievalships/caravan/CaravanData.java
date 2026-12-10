@@ -95,6 +95,18 @@ public final class CaravanData extends PersistentState {
 			campFires149.values().removeIf(m -> m == null);
 		}
 
+		// 1.49.0 (équipe A): la patine
+		/** 1.49.0 (team A): owner UUID -> (caravan type id -> its patina, {@code CaravanPatina#save}: "mud,dust,red,snow"). */
+		Map<String, Map<String, String>> patina149 = new LinkedHashMap<>();
+
+		/** 1.49.0 (team A): the map a file of an older version lacks. */
+		void fill149A() {
+			if (patina149 == null) {
+				patina149 = new LinkedHashMap<>();
+			}
+			patina149.values().removeIf(m -> m == null);
+		}
+
 		/** 1.48.1 (team F): the map a file of an older version lacks. */
 		void fill1481F() {
 			if (lanternLights == null) {
@@ -175,6 +187,7 @@ public final class CaravanData extends PersistentState {
 				c.fill148C(); // 1.48.0 (team C): the armours chosen
 				c.fill1481F(); // 1.48.1 (team F): the lanterns' light blocks not taken back
 				c.fill149B(); // 1.49.0 (équipe B): the camps' fires not taken back
+				c.fill149A(); // 1.49.0 (équipe A): the patina
 				d.contents = c;
 			}
 		} catch (Exception e) {
@@ -605,5 +618,47 @@ public final class CaravanData extends PersistentState {
 	/** The campfires set by the camps and not taken back yet (dimension -> "x,y,z" -> 1), live: change it, then {@link #markDirty}. */
 	Map<String, Map<String, Integer>> campFires149() {
 		return contents.campFires149;
+	}
+
+	// ------------------------------------------------------------------ 1.49.0 (équipe A): la patine
+
+	/** The patina saved for an owner's caravan type ({@code CaravanPatina#save}: "mud,dust,red,snow"), "" for none. */
+	public String patina149(UUID owner, CaravanType type) {
+		Map<String, String> m = owner == null || type == null ? null : contents.patina149.get(owner.toString());
+		return m == null ? "" : m.getOrDefault(type.id(), "");
+	}
+
+	/** Saves the patina of an owner's caravan type ("" or all zeros: his entry removed); false when it did not change. */
+	public boolean setPatina149(UUID owner, CaravanType type, String saved) {
+		if (owner == null || type == null) {
+			return false;
+		}
+		String now = saved == null || saved.isBlank() || saved.matches("[0,]*") ? "" : saved;
+		if (now.equals(patina149(owner, type))) {
+			return false;
+		}
+		String key = owner.toString();
+		if (now.isEmpty()) {
+			Map<String, String> m = contents.patina149.get(key);
+			if (m != null) {
+				m.remove(type.id());
+				if (m.isEmpty()) {
+					contents.patina149.remove(key);
+				}
+			}
+		} else {
+			contents.patina149.computeIfAbsent(key, k -> new LinkedHashMap<>()).put(type.id(), now);
+		}
+		markDirty();
+		return true;
+	}
+
+	/** Forgets the patina of all an owner's caravans (the gametest's clean up); false when there was none. */
+	public boolean clearPatina149(UUID owner) {
+		if (owner == null || contents.patina149.remove(owner.toString()) == null) {
+			return false;
+		}
+		markDirty();
+		return true;
 	}
 }

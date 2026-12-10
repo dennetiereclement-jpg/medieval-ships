@@ -171,6 +171,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		// ---- 1.49.0 (équipe B): the camp (the awning, the lead, the cocher's log; null: it does not camp)
 		@Nullable
 		CaravanCampView.View camp149;
+		// ---- 1.49.0 (équipe A): la patine (boue, poussière, neige) de cette caravane, null : rien à dessiner (CaravanPatinaView)
+		@Nullable
+		CaravanPatinaView.Live patina149;
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -273,6 +276,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		r.clothBeat = roofSwing.beat();
 		state.rig = r;
 		CaravanLifeView.update(entity, state, tickProgress, s, model, attachments, effects); // 1.46.0: the weather, the lanterns
+		CaravanPatinaView.update(entity, state, s); // 1.49.0 (équipe A): la patine (après la météo : elle remplace sa teinte de boue)
 		CaravanArrowsView.update(entity, state, model); // 1.46.0: the arrows planted in it
 		// 1.45.0: the level of detail beyond caravanes.lodDistance (kept in a band about it), the inside seen from outside
 		boolean legacy = CaravanPerf.legacy;
@@ -619,6 +623,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					count(t0, q0);
 				});
 			}
+			CaravanPatinaView.submitBody(queue, matrices, state, model, rig, rs, animate, inside, light); // 1.49.0 (équipe A): la boue, la poussière, la neige
 		}
 		// 1.46.0: the snow on the roof and the luggage
 		if (state.snow > CaravanLifeView.LEAST && state.spec != null) {
@@ -685,6 +690,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				}
 			}
 			CaravanFineryView.submit(queue, matrices, emitter, horse, layers, state.finery147, hlight, glow); // 1.47.0 (team C): plume, garland, bells
+			CaravanPatinaView.submitHorse(queue, matrices, state, horse, layers, hlight); // 1.49.0 (équipe A): les jambes boueuses
 			matrices.pop();
 		}
 		// the reins

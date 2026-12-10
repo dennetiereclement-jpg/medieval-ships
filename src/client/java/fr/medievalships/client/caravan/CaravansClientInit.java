@@ -40,6 +40,7 @@ public final class CaravansClientInit implements ClientModInitializer {
 			fr.medievalships.client.render.CaravanLifeView.clear(); // 1.46.0 (team C): the lanterns' shades and turns, the roofs' snow
 			fr.medievalships.client.render.CaravanDyeTextures.reload(manager); // 1.47.0 (team C): the dyed canvases made again
 			fr.medievalships.client.render.CaravanFineryView.reload(manager); // 1.47.0 (team C): the horse's finery
+			fr.medievalships.client.render.CaravanPatinaView.clear(); // 1.49.0 (équipe A): les masques de la patine
 		}));
 		CaravanEntity.clientTicker = c -> {
 			CaravanEffects.tick(c);
@@ -62,5 +63,6 @@ public final class CaravansClientInit implements ClientModInitializer {
 		// 1.47 A: the horse knows the way: the driver's compass strip (the destination's direction and distance)
 		HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, MedievalShips.id("caravan_route"), CaravanRouteHud::render);
 		ClientTickEvents.END_CLIENT_TICK.register(CaravanRouteHud::tick);
+		fr.medievalships.client.render.CaravanPatinaEffects.init(); // 1.49.0 (équipe A): poussière, éclaboussures, buée, neige au galop
 	}
 }

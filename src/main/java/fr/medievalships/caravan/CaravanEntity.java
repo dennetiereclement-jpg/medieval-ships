@@ -1438,6 +1438,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	public ActionResult interact(PlayerEntity player, Hand hand) {
+		ActionResult wash149 = CaravanPatinaServer.interact(this, player, hand); // 1.49.0 (équipe A): le lavage (null : pas pour lui)
+		if (wash149 != null) {
+			return wash149;
+		}
 		ActionResult finery147 = CaravanFinery.interact(this, player, hand); // 1.47.0 (team C): dye, finery (null: not handled)
 		if (finery147 != null) {
 			return finery147;
@@ -1791,6 +1795,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	}
 
 	void lifeWeather(int packed) {
+		packed = patina149.pack(packed); // 1.49.0 (équipe A): la poussière dans l'octet libre, la boue de la patine
 		if (dataTracker.get(WEATHER) != packed) {
 			dataTracker.set(WEATHER, packed);
 		}
@@ -1810,12 +1815,23 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	/** Server (gametest): the weather's levels (0..1), synced at once; {@code frozen}: no longer simulated until unfrozen. */
 	public void testWeather(double snow, double wet, double mud, boolean frozen) {
 		life.frozen = frozen;
+		patina149.patina.mud = MathHelper.clamp(mud, 0, 1); // 1.49.0 (équipe A): la boue de la patine avec
 		life.set(this, snow, wet, mud);
 	}
 
 	/** Server (gametest): the snow, wet and mud levels now. */
 	public double[] testWeatherLevels() {
 		return new double[] {life.weather.snow, life.weather.wet, life.weather.mud};
+	}
+
+	// ------------------------------------------------------------------ 1.49.0 (équipe A): la patine, la neige, la poussière
+
+	/** Server: the mud and the dust on it, its owner's wash ({@link CaravanPatinaServer}); synced in {@code WEATHER}. */
+	final CaravanPatinaServer patina149 = new CaravanPatinaServer();
+
+	/** Server: the weather on the body (its snow, saved with the patina). */
+	fr.medievalships.core.caravan.CaravanWeather weather149() {
+		return life.weather;
 	}
 
 	/**
