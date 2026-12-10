@@ -126,3 +126,76 @@ _Chiffres relevés par la CI (variante vanilla, solo) : avant = branche `perf-ba
   de la coque ni avec les particules « Minimales » ; rien côté serveur.
 - Les autres navires sont dessinés comme avant ; la pose de chaque passe est construite par une seule fonction
   (`ShipRenderer.pose`), un petit enregistrement de ses entrées par navire et par trame.
+
+## Serveur (1.49.0)
+
+### Le banc (`ServerBenchGameTest`, joué avec `PerfGameTest` en solo et sur serveur dédié)
+
+Sur un terrain à lui (x 24000), de nuit : dix caravanes (les dix modèles) côte à côte sur dix voies de chemin de terre,
+la première conduite par le joueur (le cheval suit la route), deux vaches attachées derrière cinq d'entre elles, un
+villageois à bord de quatre autres, les lanternes allumées (leur lumière posée au sol) ; à l'ouest, une place de
+décorations du champ de bataille avec les engins de siège (18 posées, celles qui ont un modèle dans la version). Puis
+deux fenêtres de 100 ticks, à l'arrêt et en roulant (0,15 bloc par tick, 35 blocs parcourus), chacune jouée deux fois
+dans la même partie : avec les chemins d'avant 1.49.0 (`ServerPerf.legacy`, même résultat, plus de travail) et avec
+ceux de 1.49.0. Le CI est lent et bruité (llvmpipe, machines partagées) : seules comptent les différences d'une même
+partie et les compteurs du mod.
+
+Les compteurs (`fr.medievalships.core.ServerPerf`, de simples additions, aucun effet sur le jeu) : temps et appels du
+mouvement des caravanes, du suivi de route, de la vie, de la lumière des lanternes, du chargement (bêtes, passagers,
+village), de l'itinéraire, du journal, des engins de siège et de la boucle des joueurs ; lectures du monde (sol sous
+un point, boîtes testées, carte des routes) ; valeurs synchronisées changées côté serveur et paquets, entrées et octets
+de métadonnées reçus par le client pour les caravanes ; `markDirty` des données des caravanes et des blocs (engins,
+blocs nécro) ; blocs de lumière posés ou retirés. S'y ajoutent le MSPT, la mémoire allouée par le fil du serveur par
+tick et le tick d'une caravane (`CaravanCollisions`).
+
+### Avant / après (CI, 4 variantes x solo et dédié : médiane, puis plage des 8 mesures)
+
+| Dix caravanes, la nuit         | À l'arrêt, avant | À l'arrêt, 1.49.0 | En roulant, avant | En roulant, 1.49.0 |
+|--------------------------------|------------------|-------------------|-------------------|--------------------|
+| MSPT (toute la partie)         | 3,77 ms (3,62–4,12) | 3,46 ms (2,85–3,92) | 5,14 ms (4,72–5,72) | **3,96 ms** (3,66–4,65) |
+| Mémoire allouée (fil serveur)  | 800 Ko/tick (403–974) | 620 Ko/tick (290–702) | 1 415 Ko/tick (885–1 474) | **802 Ko/tick** (449–863) |
+| Tick d'une caravane            | 154 µs (124–185) | 109 µs (89–140) | 288 µs (235–370) | **175 µs** (156–191) |
+| Mouvement (les dix)            | 747 µs (608–947) | 417 µs (314–539) | 2 116 µs (1 588–2 323) | **978 µs** (843–1 121) |
+| Suivi de route (la conduite)   | —                | —                 | 91 µs (70–151)    | **38 µs** (27–54)  |
+| Boîtes testées dans le monde   | 0 / tick         | 0 / tick          | 386 / tick        | **30 / tick**      |
+| Sol lu sous un point           | 90 / tick        | 50 / tick         | 150 / tick        | **100 / tick**     |
+
+Gains par mesure : en roulant, MSPT −10 à −31 % (médiane −25 %), mémoire −41 à −49 %, tick d'une caravane −31 à
+−49 %, mouvement −42 à −58 %, suivi de route −31 à −72 % ; à l'arrêt, MSPT −3 à −21 %, mémoire −15 à −30 %, tick
+d'une caravane −15 à −39 %. Les navires du banc 1.29.0 ne changent pas (même code).
+Le banc des caravanes de 1.45 (`CaravanPerfGameTest`, vanilla, solo, en roulant parmi vingt moutons, deux parties
+différentes) le confirme : tick d'une caravane 215 µs en 1.48.1, 156 µs en 1.49.0, dont le mouvement 170 puis 94 µs.
+
+### Ce qui a été optimisé (même résultat, prouvé)
+
+- **Les boîtes de la caisse testées d'un coup** (`CaravanMotion.bodyFree149`) : chaque pose essayée demandait au monde
+  chacune des 28 à 49 boîtes de la caisse (une requête de blocs, d'entités et d'accessoires chacune). Une seule requête
+  sur la boîte qui les contient toutes (un cheveu plus grande) : la réponse du monde ne fait que grandir avec la boîte,
+  donc une union libre veut dire chaque boîte libre ; si l'union touche quelque chose, les boîtes sont testées une à une
+  comme avant. 386 boîtes par tick devenues 30 pour dix caravanes qui roulent ; test JUnit
+  `CaravanMotionServer149Test` : poses, vitesses, arrêts et chocs identiques au bit près, tick après tick, sur les dix
+  caravanes, parmi murs, poteaux et collines (153 628 boîtes demandées contre 11 940 en terrain dégagé).
+- **Le sol déjà demandé dans le tick** (`CaravanTerrain.tickMemo149`) : la pose gardée est celle qui vient d'être
+  essayée, la gravité redemandait donc le sol sous les quatre mêmes roues. Le terrain d'une caravane ne vit que le temps
+  de son tick (rien ne change les blocs qu'il lit entre-temps) : la réponse est redonnée sans relire le monde (90 sols
+  lus par tick devenus 50 à l'arrêt, 150 devenus 100 en roulant). Les deux listes de `ground()` sont gardées d'un appel
+  à l'autre. Jamais pour un terrain gardé d'un tick à l'autre (la sonde de l'itinéraire).
+- **La carte des routes du cheval** : l'éventail du suivi de route pose quelque 650 questions par tick pour une
+  cinquantaine de colonnes ; la mémoire était une `HashMap<Long, Boolean>` (une clé et une valeur en boîte par
+  question), c'est une table de clés primitives (mêmes colonnes lues, même ordre, mêmes réponses).
+
+### Mesuré et laissé tel quel
+
+- **Réseau** : les valeurs synchronisées des caravanes ne partent déjà que quand elles changent (le `DataTracker`
+  vanilla compare) : 0,09 entrée par tick pour dix caravanes qui roulent (0,5 octet de métadonnées par tick), rien à
+  l'arrêt. Les paquets reçus par le client (40 à 70 par tick à l'arrêt, 270 à 400 en roulant) sont ceux du vanilla :
+  positions des caravanes, des vaches attachées, blocs de lumière posés et retirés.
+- **Disque** : en roulant, environ 9 `markDirty` par tick sur les données des caravanes, presque tous par le registre
+  des lumières des lanternes (un par lumière déplacée), un drapeau et rien d'autre : le fichier n'est écrit qu'à la
+  sauvegarde automatique, une fois quelles que soient les demandes ; aucun bloc (engin, bloc nécro) marqué pendant le
+  banc.
+- **Lumière des lanternes** (190 à 390 µs par tick pour dix caravanes en roulant) : 8 à 9 blocs de lumière posés et
+  autant retirés par tick, le coût est celui de `setBlockState` et du moteur de lumière vanilla ; rien à l'arrêt.
+- **Chargement** (60 à 320 µs par tick pour les dix) : la navigation vanilla des bêtes attachées vers leur place ; la
+  vie, l'itinéraire et le journal coûtent chacun de 4 à 85 µs par tick pour les dix (le plus souvent moins de 30), les engins de siège entre 5 et 50 µs pour
+  trois (le plus souvent sous 15), la boucle des joueurs sous 3 µs.
