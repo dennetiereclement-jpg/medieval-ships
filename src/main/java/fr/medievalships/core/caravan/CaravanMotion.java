@@ -229,6 +229,13 @@ public final class CaravanMotion {
 
 	/** One tick. */
 	public void tick(Input in, Terrain terrain) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		tickTimed149(in, terrain);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.MOTION, perf0);
+	}
+
+	private void tickTimed149(Input in, Terrain terrain) {
 		blocked = false;
 		impact = 0f;
 		travelled = 0;
@@ -402,9 +409,11 @@ public final class CaravanMotion {
 		double ny = top > y ? Math.min(top, y + p.climbRate) : y;
 		ShipPose pose = new ShipPose(c.x(), ny, c.z(), c.yaw());
 		double low = p.step + 0.02;
-		for (double[] b : spec.boxes()) {
-			if (!boxFree(t, pose, b[0], Math.max(b[1], low), b[2], b[3], b[4] - 0.02, b[5])) {
-				return false;
+		if (!bodyFree149(t, pose)) { // 1.49.0 (équipe O3): every box at once first, else one by one as before
+			for (double[] b : spec.boxes()) {
+				if (!boxFree(t, pose, b[0], Math.max(b[1], low), b[2], b[3], b[4] - 0.02, b[5])) {
+					return false;
+				}
 			}
 		}
 		// the horse: its ground, its front hooves, its body and head
@@ -436,6 +445,53 @@ public final class CaravanMotion {
 		}
 		return boxFree(t, horse, -0.3, HEAD_BOTTOM, HORSE_FRONT, 0.3, HEAD_TOP, HEAD_FRONT);
 	}
+
+	// ------------------------------------------------------------------ 1.49.0 (équipe O3): the body's boxes at once
+
+	/** The body's boxes as one local rectangle and height range {x1, y1, z1, x2, y2, z2} (none: empty), the step's margin included. */
+	private double[] bodyUnion149;
+
+	/**
+	 * 1.49.0 (équipe O3): are all the body's boxes free at once? One query on the world bounding box of the rectangle that
+	 * holds them all (a hair larger), from the lowest bottom to the highest top. Each box's own first query lies inside it
+	 * and the world's answer only grows with the box, so a free union means every box free, exactly as box by box; false
+	 * (something in the union) says nothing: the boxes are then tested one by one as before. In the open, one query
+	 * instead of thirty to fifty.
+	 */
+	private boolean bodyFree149(Terrain t, ShipPose pose) {
+		if (fr.medievalships.core.ServerPerf.legacy) {
+			return false;
+		}
+		double[] u = bodyUnion149;
+		if (u == null) {
+			double low = params.step + 0.02;
+			double x1 = Double.POSITIVE_INFINITY, y1 = Double.POSITIVE_INFINITY, z1 = Double.POSITIVE_INFINITY;
+			double x2 = Double.NEGATIVE_INFINITY, y2 = Double.NEGATIVE_INFINITY, z2 = Double.NEGATIVE_INFINITY;
+			for (double[] b : spec.boxes()) {
+				double bottom = Math.max(b[1], low), top = b[4] - 0.02;
+				if (top <= bottom) {
+					continue; // boxFree: nothing to test
+				}
+				x1 = Math.min(x1, Math.min(b[0], b[3]));
+				x2 = Math.max(x2, Math.max(b[0], b[3]));
+				z1 = Math.min(z1, Math.min(b[2], b[5]));
+				z2 = Math.max(z2, Math.max(b[2], b[5]));
+				y1 = Math.min(y1, bottom);
+				y2 = Math.max(y2, top);
+			}
+			double e = UNION_MARGIN_149;
+			u = bodyUnion149 = x1 > x2 ? new double[0] : new double[] {x1 - e, y1 - e, z1 - e, x2 + e, y2 + e, z2 + e};
+		}
+		if (u.length == 0) {
+			return true;
+		}
+		double[] bb = rotatedBounds(pose, u[0], u[2], u[3], u[5], 0);
+		double m = UNION_MARGIN_149;
+		return !t.solid(bb[0] - m, pose.y() + u[1], bb[1] - m, bb[2] + m, pose.y() + u[4], bb[3] + m);
+	}
+
+	/** A hair around the union (the rounding of the rotations never leaves a box outside it). */
+	private static final double UNION_MARGIN_149 = 1e-6;
 
 	/**
 	 * Is an oriented box free (local box of a pose)? Its whole world bounding box first (nearly always free in the open);

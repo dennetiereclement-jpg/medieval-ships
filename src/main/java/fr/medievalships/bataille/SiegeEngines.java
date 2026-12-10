@@ -163,6 +163,13 @@ public final class SiegeEngines {
 
 	/** The block entity ticker of an engine or a stock (server only, {@code NecroBlock#getTicker}). */
 	public static void serverTick(World w, BlockPos pos, BlockState state, NecroBlockEntity be) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		serverTickTimed149(w, pos, state, be);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.SIEGE, perf0);
+	}
+
+	private static void serverTickTimed149(World w, BlockPos pos, BlockState state, NecroBlockEntity be) {
 		if (!(w instanceof ServerWorld world)) {
 			return;
 		}

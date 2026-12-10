@@ -280,6 +280,13 @@ public final class MedievalShips implements ModInitializer {
 	}
 
 	private static void serverTick(MinecraftServer server) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		serverTickTimed149(server);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.PLAYERS, perf0);
+	}
+
+	private static void serverTickTimed149(MinecraftServer server) {
 		for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
 			double[] last = PLAYER_POS.getOrDefault(player.getUuid(), new double[] {player.getX(), player.getY(), player.getZ()});
 			PLAYER_POS.put(player.getUuid(), new double[] {player.getX(), player.getY(), player.getZ()});

@@ -149,6 +149,14 @@ public final class CaravanRoute {
 	 * tick's input, steered and slowed), the arrival; without a driver, the following of its owner.
 	 */
 	CaravanMotion.Input tick(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven, @Nullable Entity driver, CaravanMotion.Input input) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		CaravanMotion.Input perfResult = tickTimed149(world, m, cs, driven, driver, input);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.ROUTE, perf0);
+		return perfResult;
+	}
+
+	private CaravanMotion.Input tickTimed149(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven, @Nullable Entity driver, CaravanMotion.Input input) {
 		UUID owner = caravan.owner();
 		if (owner == null) {
 			return input;

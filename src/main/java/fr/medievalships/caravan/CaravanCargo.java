@@ -553,6 +553,13 @@ public final class CaravanCargo {
 
 	/** Server, each tick of its caravan: the tied beasts led to their places, the creatures aboard, village life, the HUD's word. */
 	void tick(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven) {
+		// 1.49.0 (équipe O3): timed for the server bench (fr.medievalships.core.ServerPerf)
+		long perf0 = System.nanoTime();
+		tickTimed149(world, m, cs, driven);
+		fr.medievalships.core.ServerPerf.time(fr.medievalships.core.ServerPerf.CARGO, perf0);
+	}
+
+	private void tickTimed149(ServerWorld world, CaravanMotion m, CaravanSettings cs, boolean driven) {
 		ticks++;
 		resolve(world, cs);
 		if (liveCount > 0) {

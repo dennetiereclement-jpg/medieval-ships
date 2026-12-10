@@ -284,6 +284,7 @@ public class NecroBlockEntity extends TentBlockEntity {
 
 	/** Saved, and sent to the clients that see the decoration (the block entity update packet). */
 	private void changed(ServerWorld world) {
+		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.BE_DIRTY); // 1.49.0 (équipe O3): the server bench
 		markDirty();
 		BlockState s = getCachedState();
 		world.updateListeners(pos, s, s, Block.NOTIFY_LISTENERS);
