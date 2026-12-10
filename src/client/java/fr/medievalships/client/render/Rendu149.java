@@ -7,7 +7,8 @@ package fr.medievalships.client.render;
  * <ul>
  * <li>A quad wholly outside one plane of the view is not written ({@link MeshEmitter}, {@link RenderCulling#PLANES}):
  * in the mesh cells cut by the edge of the view, the rigid groups and the animated bones of every model drawn in the
- * world with the culling on (a cell wholly inside the view is not tested). No pixel can come from such a quad.</li>
+ * world with the culling on (a cell wholly inside the view is not tested; the others against the planes that cut them,
+ * on the quad's first corner first). No pixel can come from such a quad.</li>
  * <li>Furniture blocks out of view are not submitted ({@link #blockOutOfView}).</li>
  * <li>The animated bones of the vessels and the siege engines (and of the other models with keyframes) go through the
  * rigid groups of 1.45.0, like the caravans' ({@code BbModel.rigidGroups}).</li>

@@ -263,9 +263,10 @@ Ce que la vue fait éprouver (compteurs de la dernière mesure de 1.49.0) :
 - Pixel à pixel, aux huit caméras, solo et dédié, quatre variantes : aucune caméra ne dépasse 0,01 % de pixels hors
   arrondi. Les quads hors de la vue, les meubles hors du champ et les allocations ne changent rien (mêmes sommets) ;
   les écarts d'une unité ou deux sur les décorations de nécromancie et les engins sont aussi dans le bruit (deux
-  captures de 1.49.0 l'une après l'autre en montrent autant : textures animées, lueurs). Les groupes rigides des
-  navires font basculer quelques pixels isolés en bord de face sur le pont (de 5 à une trentaine sur 410 000 selon la
-  variante ; un pixel de bord peut passer du ciel à la coque, d'où un plus grand écart élevé).
+  captures de 1.49.0 l'une après l'autre en montrent autant : textures animées, lueurs). Les groupes rigides font
+  basculer quelques pixels isolés en bord de face : sur le pont, de 5 à une trentaine sur 410 000 selon la variante ;
+  aux caméras du siège et des engins, 2 à 6 dans la variante décoration, aucun ailleurs (un pixel de bord peut passer
+  du ciel à la coque, d'où un plus grand écart élevé).
 
 ### Mesuré et laissé tel quel
 
