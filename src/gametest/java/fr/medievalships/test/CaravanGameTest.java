@@ -794,6 +794,8 @@ public final class CaravanGameTest {
 		CaravanLooksAGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.48.0 (team B): the looks of the caravans 6 to 10, five views of each (a strip of its own south of the terrain's)
 		CaravanLooksBGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.49.0 (équipe B): the camp (bivouac): the horse on its lead, the awning, the fire and its cooking, the night, all folded
+		CaravanBivouacGameTest.run(context, server, check, log, shot, X, Z);
 
 		// ---- clean up for the next scenarios
 		server.computeOnServer(srv -> {

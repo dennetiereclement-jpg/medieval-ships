@@ -92,6 +92,9 @@ public final class CaravanWhistle {
 		CaravanSettings cs = ConfigManager.server().caravanes;
 		CaravanEntity c = CaravanManager.active(player.getUuid());
 		boolean summoned = c != null && !c.isRemoved();
+		if (summoned) {
+			c.bivouac149().whistled(c); // 1.49.0 (équipe B): a whistle folds the camp (its call goes on once the horse is hitched)
+		}
 		boolean sameWorld = summoned && c.getEntityWorld() == player.getEntityWorld();
 		double d = sameWorld ? c.callDistance(player) : Double.NaN;
 		boolean aboard = summoned && (c.driver() != null || player.getVehicle() == c);

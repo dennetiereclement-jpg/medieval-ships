@@ -40,6 +40,9 @@ public final class CaravanSolidClient {
 			}
 			ShipPose now = c.pose();
 			ShipPose last = LAST.put(c.getId(), now);
+			if (player != null && player.isSleeping()) {
+				continue; // 1.49.0 (équipe B): lying in a camping caravan for the night, not shoved out of it
+			}
 			if (!on || player == null || player.hasVehicle() || player.isSpectator() || player.noClip || player.getEntityWorld() != world
 					|| !c.getBoundingBox().expand(2.0).intersects(player.getBoundingBox())) {
 				continue;

@@ -329,6 +329,13 @@ public final class CaravanChatter {
 		BOARDED("passager", 3, 20, 7, false), // 1.47 B
 		CHILDREN("enfants", 3, 120, 8, true), // 1.47 B
 		GOLEM("golem", 2, 300, 6, true), // 1.47 B
+		// 1.49.0 (équipe B): the camp's life (said by the cocher by the fire, or at the camp)
+		CAMP_PITCHED("bivouac", 3, 0, 9, false),
+		CAMP_FIRE("feu", 3, 0, 8, false),
+		CAMP_COOKING("cuisine", 3, 60, 7, false),
+		CAMP_EVENING("veillee", 4, 150, 5, false),
+		CAMP_FOLD("repli", 3, 0, 9, false),
+		CAMP_NIGHT("nuit", 2, 30, 8, false),
 		/** Not an event: a named horse called by its name (the phrases take it as {@code %s}). */
 		NAME("nom", 4, 0, 1, true);
 

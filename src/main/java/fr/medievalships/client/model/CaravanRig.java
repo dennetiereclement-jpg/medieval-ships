@@ -84,6 +84,8 @@ public final class CaravanRig {
 		 */
 		public boolean cloth;
 		public double clothFlare, clothTrail, clothTurn, clothBump, clothWave, clothWaveAmp, clothBeat;
+		/** 1.49.0 (équipe B): the shafts lowered to the ground, the horse unhitched at the camp (0 in harness .. 1 down). */
+		public double shaftsDown149;
 
 		/** A copy (the render commands run after every caravan's state is made). */
 		public State copy() {
@@ -116,9 +118,16 @@ public final class CaravanRig {
 			c.clothWave = clothWave;
 			c.clothWaveAmp = clothWaveAmp;
 			c.clothBeat = clothBeat;
+			c.shaftsDown149 = shaftsDown149; // 1.49.0 (équipe B)
 			return c;
 		}
 	}
+
+	/**
+	 * 1.49.0 (équipe B): the shafts' pitch once lowered to the ground (Blockbench degrees about x), their tips resting on it
+	 * (measured on the models: CaravanRigShaftsTest).
+	 */
+	public static final float SHAFTS_DOWN_149 = -25f;
 
 	private final BbModel model;
 	private final double frontRadius, rearRadius;
@@ -340,6 +349,7 @@ public final class CaravanRig {
 		double jolt = CaravanGears.jolt(s.joltTime, s.joltKick);
 		double beat = Math.PI * 2 * s.stride;
 		float shaftPitch = (float) (1.4 * jolt + (0.35 * s.trot + 0.5 * s.gallop) * Math.sin(2 * beat));
+		shaftPitch += (float) (SHAFTS_DOWN_149 * Math.max(0, Math.min(1, s.shaftsDown149))); // 1.49.0 (équipe B): unhitched, on the ground
 		for (BbModel.Bone b : shafts) {
 			float inherited = 0;
 			for (BbModel.Bone a = b.parent(); a != null; a = a.parent()) {

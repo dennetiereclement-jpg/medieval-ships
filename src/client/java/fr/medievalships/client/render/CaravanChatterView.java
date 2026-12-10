@@ -61,6 +61,12 @@ public final class CaravanChatterView {
 		state.bubblePos[0] = seat.x();
 		state.bubblePos[1] = Math.max(seat.y() + 1.75, roof + 0.45) + 0.06 * age / SECONDS;
 		state.bubblePos[2] = seat.z();
+		double[] camp149 = entity.bivouac149().bubbleLocal(entity); // 1.49.0 (équipe B): at the camp, over the cocher by the fire
+		if (camp149 != null) {
+			state.bubblePos[0] = camp149[0];
+			state.bubblePos[1] = camp149[1] + 0.06 * age / SECONDS;
+			state.bubblePos[2] = camp149[2];
+		}
 		CaravanRenderer.lastBubble = key;
 		wordsShown++;
 	}

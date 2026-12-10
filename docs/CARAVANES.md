@@ -1558,6 +1558,152 @@ Ce qui a été corrigé ou vérifié en 1.48.1 :
 | `lanternLight` | serveur | `true` | Les lanternes allumées éclairent le sol (blocs de lumière invisibles) ; `false` : aucun bloc posé, ceux qui sont là sont retirés. |
 | `lanternLightLevel` | serveur | `13` | Niveau des blocs de lumière (1–15). |
 
+## Bivouac (1.49.0)
+
+<!-- 1.49.0 (équipe B) -->
+
+À l'arrêt, la caravane monte le camp : le cheval est dételé et broute au bout de sa longe, un auvent se déroule sur le
+flanc, un vrai feu de camp s'allume devant. On y cuit à manger, le cocher s'assoit près du feu et, la nuit, on dort dans
+la caisse. Quand on repart, tout se replie et rien ne reste dans le monde.
+
+### Monter le camp
+
+- **Le geste** : Maj + clic droit, main vide, sur le cheval, par le propriétaire. Ailleurs sur la caisse, Maj + clic
+  droit ouvre toujours la malle.
+- **La commande** : `/caravane camp` monte le camp, ou le lève s'il est monté (tout joueur, pour sa propre caravane, à
+  moins de 48 blocs).
+- **Conditions** : la caravane est arrêtée, elle ne vient pas à un coup de sifflet, elle n'a pas les roues dans l'eau.
+  Sinon, un message dit pourquoi (« Arrêtez d'abord la caravane. », « Impossible de camper les pieds dans l'eau. »…).
+- **Pendant le camp, la caravane ne bouge plus** : Avancer et Reculer ne font rien, aucun pas n'est pris
+  (« Patience : le cheval n'est pas encore attelé. » pendant le repli). Message au montage : « Le camp est monté : la
+  caravane ne bouge plus. Montez sur le banc pour lever le camp. »
+
+### Le cheval dételé
+
+- Il sort des brancards en marchant tout droit devant lui, puis va et vient au bout d'une longe de 4,5 blocs attachée
+  à un piquet planté de l'autre côté de l'auvent, près de l'avant.
+- **Il broute** là où il y a de l'herbe (bloc d'herbe, mousse, herbe courte ou haute, fougère) : la tête au sol, avec
+  le bruit du cheval qui mange. Le modèle du cheval n'a pas d'animation pour cela : une animation procédurale baisse
+  le cou et la tête (le mors à environ 0,6 bloc du sol), et elle prendrait l'animation `EatingLoop` d'un modèle qui en
+  aurait une.
+- **Il boit** quand de l'eau est à côté d'une place à sa portée (il se tourne vers elle).
+- Il ne passe jamais dans la caisse, les brancards, sous l'auvent, sur le feu ; il ne traverse pas un mur, un trou ou
+  de l'eau (il choisit alors une autre place). Son pas suit sa vraie vitesse.
+- Les brancards se posent au sol pendant qu'il en sort et se relèvent quand il recule dedans ; l'essieu avant reste
+  braqué comme il était ; les rênes ne sont plus dessinées, la longe va du piquet au mors.
+- Près de la caisse, le cheval dételé reste solide là où il est ; plus loin, la boîte de l'entité (inchangée) ne le
+  couvre plus et on le traverse.
+
+### L'auvent
+
+- **Dessiné par le client** à partir des boîtes de la caisse (aucun modèle, aucun bloc) : la hauteur des parois, leur
+  longueur et la largeur de la caisse donnent le bord du toit, la longueur (3,6 blocs au plus), la profondeur
+  (2,6 blocs) et la hauteur des deux mâts (2,1 blocs au plus).
+- **Le côté** : celui dont le sol est le plus dégagé (mâts, toile, feu) ; la gauche quand les deux le sont. Les portes
+  des caravanes sont au bout de la caisse, jamais sur un flanc : l'auvent ne bouche jamais la porte.
+- **La toile** : rayée de la couleur de la bâche de la caravane (la couleur moyenne de sa texture, un peu éclaircie)
+  ou de sa teinture 1.47, et de crème ; elle s'affaisse un peu entre le toit et le bord ; un lambrequin festonné pend
+  au bord ; deux haubans tiennent les mâts.
+- **Animation** : elle se déroule depuis le toit (le rouleau diminue, les mâts avancent avec le bord) en un peu plus de
+  2 s après le dételage, et s'enroule en 2 s au repli.
+
+### Le feu
+
+- **Un vrai feu de camp vanilla.** C'est ce qui donne, sans rien refaire, la cuisson (quatre aliments, toutes les
+  recettes de feu de camp, celles des mods comprises), la lumière, la fumée et le crépitement. Les autres choix
+  (feu dessiné par le client, bloc du mod) auraient demandé de refaire la cuisson et l'inventaire, et de les
+  sauvegarder.
+- **Posé avec les garde-fous des lumières de 1.48.1** : à 1,8 bloc devant le bord de l'auvent (ou sur la case libre la
+  plus proche), seulement dans l'air, sur un bloc plein, là où le propriétaire peut modifier le monde
+  (`World#canEntityModifyAt`), hors de la caisse, de l'auvent et du cheval, sans mise à jour des voisins. Sans place
+  libre, on réessaie toutes les 5 s.
+- **Noté** dans les données des caravanes (`data/medievalships_caravanes.dat`, `campFires149` : dimension →
+  `"x,y,z"`). Après un plantage, il est retiré dès que son chunk est chargé ; ce qui cuisait dessus tombe alors au sol
+  (comme un feu de camp cassé).
+- **Personne ne peut le casser** (« C'est le feu du camp : il s'éteindra quand le camp sera levé. »). Une explosion ou
+  la lave qui l'emporte : il est oublié, jamais touché ensuite ; dans ce cas le jeu peut laisser tomber le charbon de
+  bois d'un feu de camp cassé.
+- **La cuisson** : on pose les aliments à la main comme sur tout feu de camp ; cuits, ils tombent à côté, comme en
+  vanilla. Le cocher a ses répliques quand on y pose quelque chose.
+- **Au repli**, le feu s'éteint tout de suite (bruit d'extinction, fumée) ; ce qui cuisait encore va dans la malle de
+  la caravane, et ce qui ne rentre pas (malle pleine, ou malle désactivée) tombe au sol près du feu. Un message le
+  dit.
+
+### Près du feu
+
+- **Le cocher** : le joueur assis sur le banc au montage s'assoit près du feu, sur une bûche (dessinée par le client)
+  tournée vers le feu. Plus tard, un clic droit main vide sur le feu y assoit le propriétaire ou un joueur autorisé à
+  monter, si la place est libre.
+- **Il ne conduit pas** : pas de vue de pilotage, pas de HUD des pas, pas de bruit de conduite ; il est assis comme un
+  passager. Maj le relève, à côté de sa bûche.
+- **La vie du camp** : six situations de répliques (`bivouac`, `feu`, `cuisine`, `veillee`, `repli`, `nuit`), en
+  français dans `fr_fr` et `en_us`, et le cocher assis près du feu siffle ses airs de temps en temps (toutes les 1 à
+  2,5 min). Sa bulle flotte au-dessus de lui, près du feu.
+
+### Dormir dans la caravane
+
+- **La nuit (ou par orage), dans le monde normal**, un clic droit sur l'intérieur de la caisse (pas sur le banc)
+  allonge le joueur dedans, deux au plus. Il compte pour passer la nuit comme dans un lit ; son point de réapparition
+  ne change pas.
+- **Refus** : des monstres en colère tout près (message du lit vanilla) ; le Nether ou l'End (« On ne dort à la belle
+  étoile que dans le monde normal. ») ; plus de place.
+- Au réveil, il se lève sous l'auvent. Il est réveillé si le camp se replie.
+- **Le jour**, le même clic donne une place assise à l'intérieur, jamais le banc (le propriétaire lèverait le camp).
+- **Fait avec les événements de sommeil de Fabric**, sans mixin : rien n'est posé dans le monde, aucun lit. Côté
+  client, le joueur couché n'est pas poussé hors de la caisse.
+
+### Lever le camp
+
+- **Quand** : le propriétaire (ou un joueur) monte sur le banc ; un coup de sifflet (la caravane vient ensuite, une fois
+  le cheval attelé) ; `/caravane camp` ; le propriétaire à plus de 48 blocs ou dans un autre monde ; la route ou
+  « suis-moi » qui démarre ; `camp` passé à `false`.
+- **Comment** : le feu s'éteint, l'auvent s'enroule, le cheval revient au bout des brancards, se retourne et recule
+  dedans. Au plus 20 s ; ensuite il est remis dans les brancards quoi qu'il arrive. « Le camp est levé : le cheval est
+  attelé. »
+- **Tout de suite**, sans animation : au renvoi, à la disparition de la caravane, au déchargement de son chunk, à la
+  déconnexion du propriétaire, à l'arrêt du serveur.
+- **Rien ne reste** : le feu était le seul bloc ; l'auvent, les mâts, le piquet, la longe et la bûche ne sont que
+  dessinés. Le camp n'est pas sauvegardé avec la caravane (elle ne l'est pas non plus).
+
+### Données suivies et coût
+
+- **Deux données suivies** ajoutées à la fin de l'entité : `CAMP_149B` (long : phase, côté, cocher près du feu, feu et
+  sa case, hauteur du piquet, début de la phase) et `CAMP_HORSE_149B` (long : place, hauteur, cap et activité du
+  cheval dételé). Une seule écriture par tick pendant le camp ; rien hors du camp.
+- **Serveur** : le pas du cheval (quelques lectures de blocs à chaque nouvelle place), le feu (une lecture toutes les
+  2 s), le nettoyage (toutes les 2 s, seulement s'il reste un feu d'avant un plantage).
+- **Client** : une soixantaine de quadrilatères pour l'auvent et les cordes, trois blocs dessinés (mâts, piquet) et
+  une bûche, seulement pendant le camp.
+
+| Clé (`server.caravanes`) | Lu par | Défaut | Effet |
+|---|---|---|---|
+| `camp` | serveur | `true` | Le bivouac (geste, commande) ; `false` : impossible, et un camp monté se replie. |
+| `campFire` | serveur | `true` | Le feu de camp ; `false` : pas de feu (celui qui brûle s'éteint). |
+| `campSleep` | serveur | `true` | Dormir dans la caravane la nuit ; `false` : le clic donne une place assise. |
+
+### Tests (1.49.0)
+
+- **JUnit** : `CaravanCampTest` (états compactés, disposition des dix caravanes des deux côtés, sortie des brancards,
+  déroulé de l'auvent, pas, demi-tour et recul du cheval, choix de l'herbe et de l'eau, banc ou intérieur, couleurs),
+  `HorseGrazeAnimTest` (le mors descend près du sol, seuls le cou et la tête bougent), `CaravanRigShaftsTest` (les
+  brancards des dix caravanes se posent au sol et reviennent).
+- **En jeu** (`CaravanBivouacGameTest`, scénario `caravanes`, solo et serveur dédié, sur une bande d'herbe avec une
+  mare) : montage par le vrai Maj + clic droit sur le cheval (la malle ne s'ouvre pas), cheval hors des brancards à
+  portée de son piquet, broute ou boit, auvent dessiné, feu allumé et éclairant, vu du client, incassable, cuisson,
+  assis près du feu sans conduire, couché la nuit et nuit passée, place assise le jour, caravane immobile, repli par
+  le vrai clic sur le banc (vivres dans la malle, cheval attelé, aucun feu restant), par le sifflet, par la commande,
+  en s'éloignant, au renvoi, réglage coupé, feu d'un plantage retiré. Captures : `caravanes_149_b_montage`,
+  `caravanes_149_b_camp_jour`, `caravanes_149_b_auvent`, `caravanes_149_b_camp_nuit`, `caravanes_149_b_feu_nuit`,
+  `caravanes_149_b_assis_feu`, `caravanes_149_b_couche`, `caravanes_149_b_repli`.
+
+### Ce qui n'est pas fait (1.49.0)
+
+- Pas d'auvent pour les bateaux ou les charrettes ; un seul auvent, d'un seul côté.
+- Pas de son propre pour le feu ou le cheval : ceux du jeu (feu de camp, cheval qui mange, longe).
+- Le cheval dételé ne réagit pas aux monstres (il ne fuit pas) et ne peut pas être monté.
+- Loin de la caisse, le cheval dételé n'est plus solide et ne se clique plus (on ne le nourrit qu'attelé ou tout près).
+- Le camp n'est pas gardé quand la caravane est déchargée : rechargée, elle est attelée.
+
 ## Commandes
 
 Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans argument (chacun pour soi).
@@ -1576,6 +1722,7 @@ Permissions : celles de `/ship` (administrateur), sauf `/caravane renvoyer` sans
 | `/caravane destination [<x> <z> \| maison \| effacer]` | La destination de votre caravane (tout joueur ; voir « Le cheval connaît le chemin (1.47.0) »). |
 | `/caravane carnet` | Votre carnet de route (1.47.0) : distance, temps de conduite, biomes, gués, lieux, bêtes, record de cœurs, progrès. |
 | `/caravane armure [<style> \| auto \| aucune]` | L'armure de votre cheval (1.48.0, tout joueur) : seul, affiche le choix et les styles ; `<style>` (`royale`, `guerrier`… ou « Barde royale ») la met sur vos 10 caravanes ; `auto` : celle de chaque caravane ; `aucune` : cheval nu. Sauvegardé, montré tout de suite. |
+| `/caravane camp` | Monte le camp de votre caravane à l'arrêt, ou le lève s'il est monté (1.49.0, tout joueur ; voir « Bivouac (1.49.0) »). |
 
 `autoriser`/`retirer` sont réservés aux administrateurs, sauf si `playersMayAuthorize` est vrai (chacun gère alors sa
 propre liste ; l'argument `[propriétaire]` reste admin). Les listes sont sauvegardées avec le monde
