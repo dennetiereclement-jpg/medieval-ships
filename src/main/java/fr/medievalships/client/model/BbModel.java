@@ -107,6 +107,8 @@ public final class BbModel {
 		 * names, baked once in its own frame; null otherwise, or before the groups are built.
 		 */
 		RigidGroup rigid;
+		/** 1.49.0 (équipe O2): its chain at rest, once ({@link BbModel#restChain}): boneDelta and parentDelta allocate nothing else. */
+		RestChain restChain;
 
 		Bone(String name, int index, float[] origin, float[] rotation) {
 			this.name = name;
@@ -325,6 +327,8 @@ public final class BbModel {
 		/** 1.45.0: a rigid group's matrix in ship-local blocks, per nesting depth ({@link BbModel#rigidGroups}). */
 		private float[][] blocks = new float[16][];
 		private float[][] stack = new float[16][];
+		/** 1.49.0 (équipe O2): scratch of {@link BbModel#boneDelta} and {@link BbModel#parentDelta} (two matrices, Euler, rotation, local), made at first use. */
+		float[][] delta;
 		/**
 		 * 1.46.0: the shade of each bone ({@link BbModel#shade}, 0: none; a bone takes the nearest of its own and its
 		 * parents'), is any set, and the one the sink was last told of during a render.
@@ -612,38 +616,7 @@ public final class BbModel {
 		if (b == null || b.parent == null || !b.parent.animated) {
 			return null;
 		}
-		java.util.ArrayDeque<Bone> chain = new java.util.ArrayDeque<>();
-		for (Bone a = b.parent; a != null; a = a.parent) {
-			chain.push(a);
-		}
-		float[] posed = IDENTITY.clone(), rest = IDENTITY.clone();
-		float[] euler = new float[3], rot = new float[9], local = new float[12];
-		for (Bone a : chain) {
-			float[] r = restMatrix(a);
-			rest = compose(rest, r);
-			if (!a.animated || a.index >= pose.rot.length) {
-				posed = compose(posed, r);
-				continue;
-			}
-			int i0 = a.index;
-			euler[0] = a.rotation[0] + pose.rot[i0][0];
-			euler[1] = a.rotation[1] + pose.rot[i0][1];
-			euler[2] = a.rotation[2] + pose.rot[i0][2];
-			float[] R = rotationMatrix(euler, rot);
-			float[] sc = pose.scale[i0], o = a.origin, t = pose.pos[i0];
-			for (int i = 0; i < 3; i++) {
-				float off = o[i] + t[i];
-				for (int j = 0; j < 3; j++) {
-					float v = R[i * 3 + j] * sc[j];
-					local[i * 4 + j] = v;
-					off -= v * o[j];
-				}
-				local[i * 4 + 3] = off;
-			}
-			posed = compose(posed, local);
-		}
-		float[] inv = invertAffine(rest);
-		return inv == null ? null : compose(posed, inv);
+		return delta(pose, restChain(b.parent)); // 1.49.0 (équipe O2): the chain of its parents, cached
 	}
 
 	/**
@@ -655,38 +628,89 @@ public final class BbModel {
 		if (b == null || !b.animated) {
 			return null;
 		}
-		java.util.ArrayDeque<Bone> chain = new java.util.ArrayDeque<>();
-		for (Bone a = b; a != null; a = a.parent) {
-			chain.push(a);
+		return delta(pose, restChain(b)); // 1.49.0 (équipe O2): its chain, cached
+	}
+
+	// ---- 1.49.0 (équipe O2): boneDelta and parentDelta without an allocation but their result
+
+	/**
+	 * A bone's chain from its root, once per bone: the bones, their own transforms at rest ({@link #restMatrix}) and the
+	 * inverse of the chain's transform at rest (null when singular), computed as 1.48.1 computed them at every call (the
+	 * same operations in the same order: the same floats).
+	 */
+	static final class RestChain {
+		final Bone[] bones;
+		final float[][] rest;
+		final float[] inverse;
+
+		RestChain(Bone[] bones, float[][] rest, float[] inverse) {
+			this.bones = bones;
+			this.rest = rest;
+			this.inverse = inverse;
 		}
-		float[] posed = IDENTITY.clone(), rest = IDENTITY.clone();
-		float[] euler = new float[3], rot = new float[9], local = new float[12];
-		for (Bone a : chain) {
-			float[] r = restMatrix(a);
-			rest = compose(rest, r);
+	}
+
+	/** {@link Bone#restChain}, made at first use (the bones and their rest transforms never change). */
+	static RestChain restChain(Bone b) {
+		RestChain c = b.restChain;
+		if (c == null) {
+			java.util.ArrayDeque<Bone> chain = new java.util.ArrayDeque<>();
+			for (Bone a = b; a != null; a = a.parent) {
+				chain.push(a);
+			}
+			Bone[] bones = chain.toArray(new Bone[0]);
+			float[][] rests = new float[bones.length][];
+			float[] rest = IDENTITY.clone();
+			for (int i = 0; i < bones.length; i++) {
+				rests[i] = restMatrix(bones[i]);
+				rest = compose(rest, rests[i]);
+			}
+			c = b.restChain = new RestChain(bones, rests, invertAffine(rest));
+		}
+		return c;
+	}
+
+	/**
+	 * The chain posed (its animated bones as {@link #renderBone} places them) times the inverse of its transform at rest:
+	 * 1.48.1's loop of boneDelta and parentDelta, its matrices in the pose's scratch, a new array for the result only.
+	 */
+	private static float[] delta(Pose pose, RestChain c) {
+		if (c.inverse == null) {
+			return null; // as 1.48.1: no inverse, no delta (posing the chain changes nothing then)
+		}
+		float[][] sc = pose.delta;
+		if (sc == null) {
+			sc = pose.delta = new float[][] {new float[12], new float[12], new float[3], new float[9], new float[12]};
+		}
+		float[] posed = sc[0], next = sc[1], euler = sc[2], rot = sc[3], local = sc[4];
+		System.arraycopy(IDENTITY, 0, posed, 0, 12);
+		for (int k = 0; k < c.bones.length; k++) {
+			Bone a = c.bones[k];
 			if (!a.animated || a.index >= pose.rot.length) {
-				posed = compose(posed, r);
-				continue;
-			}
-			int i0 = a.index;
-			euler[0] = a.rotation[0] + pose.rot[i0][0];
-			euler[1] = a.rotation[1] + pose.rot[i0][1];
-			euler[2] = a.rotation[2] + pose.rot[i0][2];
-			float[] R = rotationMatrix(euler, rot);
-			float[] sc = pose.scale[i0], o = a.origin, t = pose.pos[i0];
-			for (int i = 0; i < 3; i++) {
-				float off = o[i] + t[i];
-				for (int j = 0; j < 3; j++) {
-					float v = R[i * 3 + j] * sc[j];
-					local[i * 4 + j] = v;
-					off -= v * o[j];
+				compose(posed, c.rest[k], next);
+			} else {
+				int i0 = a.index;
+				euler[0] = a.rotation[0] + pose.rot[i0][0];
+				euler[1] = a.rotation[1] + pose.rot[i0][1];
+				euler[2] = a.rotation[2] + pose.rot[i0][2];
+				float[] R = rotationMatrix(euler, rot);
+				float[] s = pose.scale[i0], o = a.origin, t = pose.pos[i0];
+				for (int i = 0; i < 3; i++) {
+					float off = o[i] + t[i];
+					for (int j = 0; j < 3; j++) {
+						float v = R[i * 3 + j] * s[j];
+						local[i * 4 + j] = v;
+						off -= v * o[j];
+					}
+					local[i * 4 + 3] = off;
 				}
-				local[i * 4 + 3] = off;
+				compose(posed, local, next);
 			}
-			posed = compose(posed, local);
+			float[] swap = posed;
+			posed = next;
+			next = swap;
 		}
-		float[] inv = invertAffine(rest);
-		return inv == null ? null : compose(posed, inv);
+		return compose(posed, c.inverse);
 	}
 
 	/** A bone's transform at rest, its parents' and its own composed (3x4 affine, Blockbench pixels; 1.42.0). */
@@ -1395,7 +1419,9 @@ public final class BbModel {
 			if (!bone.quads.isEmpty()) {
 				shadeFor(pose, bone, sink); // 1.46.0
 			}
-			for (Quad q : bone.quads) {
+			List<Quad> quads = bone.quads;
+			for (int qi = 0, qn = quads.size(); qi < qn; qi++) { // 1.49.0 (équipe O2): no iterator allocated per bone and frame
+				Quad q = quads.get(qi);
 				if (texture >= 0 && q.texture != texture) {
 					continue;
 				}
@@ -1424,8 +1450,9 @@ public final class BbModel {
 				sink.quad(p, uv, n, q.glow, q.lit, q.twoSided);
 			}
 		}
-		for (Bone c : bone.children) {
-			renderBone(c, m, pose, texture, sink, ms, p, uv, n, dynamic, depth + 1);
+		List<Bone> children = bone.children;
+		for (int ci = 0, cn = children.size(); ci < cn; ci++) { // 1.49.0 (équipe O2): no iterator
+			renderBone(children.get(ci), m, pose, texture, sink, ms, p, uv, n, dynamic, depth + 1);
 		}
 		if (solo) {
 			pose.soloInside--;
@@ -1482,8 +1509,9 @@ public final class BbModel {
 				}
 			}
 		}
-		for (Bone c : bone.children) {
-			renderBone(c, bone.staticMatrix, pose, texture, sink, ms, p, uv, n, false, depth + 1);
+		List<Bone> children = bone.children;
+		for (int ci = 0, cn = children.size(); ci < cn; ci++) { // 1.49.0 (équipe O2): no iterator
+			renderBone(children.get(ci), bone.staticMatrix, pose, texture, sink, ms, p, uv, n, false, depth + 1);
 		}
 	}
 

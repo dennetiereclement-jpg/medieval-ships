@@ -57,8 +57,10 @@ final class RenduPerfGameTest {
 	private static final double ROW_Z = Z + 10.5;
 	private static final int DECOR_Z = Z + 30, DECOR_STEP = 14, COLUMNS = 8, ROWS = 4, WRECK_X = X + 24, WRECK_Z = Z + 104;
 	/** Frames measured per camera (or the wall-clock limit) and the length of a profile (ticks). */
-	private static final int FRAMES = 200;
-	private static final long FRAME_MILLIS = 6000;
+	private static final int FRAMES = 150;
+	private static final long FRAME_MILLIS = 4500;
+	/** Each way drawn this long before a camera's measures (the JIT, the chunks around the camera), not measured. */
+	private static final long WARM_MILLIS = 2500;
 	private static final int PROFILE_TICKS = 100;
 
 	private RenduPerfGameTest() {
@@ -108,6 +110,19 @@ final class RenduPerfGameTest {
 			return new Measure(s[0], s[1] / 1e6 / n, s[7] < 0 ? -1 : s[7] / 1e6 / n, s[2] / 1e6 / n, s[3] / n, s[4] / n, s[5] / n, s[6] / n,
 					s[8] < 0 ? -1 : s[8] / 1048576.0 / n, caravans[1], caravans[3], s[9] / n, s[10] / n);
 		}
+
+		/** Two measures of the same way as one (each value weighted by its frames). */
+		static Measure mean(Measure a, Measure b) {
+			double fa = a.frames, fb = b.frames, n = Math.max(1, fa + fb);
+			java.util.function.ToDoubleBiFunction<Double, Double> w = (x, y) -> (x * fa + y * fb) / n;
+			return new Measure(a.frames + b.frames, w.applyAsDouble(a.frameMs, b.frameMs), a.cpuMs < 0 || b.cpuMs < 0 ? -1 : w.applyAsDouble(a.cpuMs, b.cpuMs),
+					w.applyAsDouble(a.emitMs, b.emitMs), Math.round(w.applyAsDouble((double) a.quads, (double) b.quads)),
+					Math.round(w.applyAsDouble((double) a.furniture, (double) b.furniture)), Math.round(w.applyAsDouble((double) a.cells, (double) b.cells)),
+					Math.round(w.applyAsDouble((double) a.culled, (double) b.culled)),
+					a.allocMb < 0 || b.allocMb < 0 ? -1 : w.applyAsDouble(a.allocMb, b.allocMb), w.applyAsDouble(a.caravanMs, b.caravanMs),
+					w.applyAsDouble(a.caravanQuads, b.caravanQuads), Math.round(w.applyAsDouble((double) a.outside, (double) b.outside)),
+					Math.round(w.applyAsDouble((double) a.blocksOutside, (double) b.blocksOutside)));
+		}
 	}
 
 	/**
@@ -116,6 +131,11 @@ final class RenduPerfGameTest {
 	 * renderers on or off, drawing as 1.49.0 or as 1.48.1 ({@link Rendu149#legacy}).
 	 */
 	static Measure frames(ClientGameTestContext context, boolean withMod, boolean legacy) {
+		return frames(context, withMod, legacy, FRAME_MILLIS);
+	}
+
+	/** Same, for {@code millis} at most. */
+	static Measure frames(ClientGameTestContext context, boolean withMod, boolean legacy, long millis) {
 		long thread = context.computeOnClient(c -> Thread.currentThread().threadId());
 		context.runOnClient(c -> {
 			RenderStats.skip = !withMod;
@@ -133,7 +153,7 @@ final class RenduPerfGameTest {
 		do {
 			context.waitTick();
 			s = context.computeOnClient(c -> RenderStats.snapshot());
-		} while (s[0] < FRAMES && System.currentTimeMillis() - start < FRAME_MILLIS);
+		} while (s[0] < FRAMES && System.currentTimeMillis() - start < millis);
 		long a1 = allocated(thread), c1 = cpu(thread);
 		double[] caravans = context.computeOnClient(c -> CaravanRenderStats.summary());
 		long[] out = context.computeOnClient(c -> new long[] {RenderStats.quadsOutside, RenderStats.blocksOutside});
@@ -155,9 +175,14 @@ final class RenduPerfGameTest {
 	 */
 	static void camera(ClientGameTestContext context, TestServerContext server, boolean solo, String name, BiConsumer<Boolean, String> check,
 			Consumer<String> log, Consumer<String> shot) {
-		Measure with = frames(context, true, false);
-		Measure old = frames(context, true, true);
+		// both ways drawn a while first (the JIT, the chunks around the camera), then measured as 1.49.0, 1.48.1, without,
+		// 1.48.1, 1.49.0: a drift during the camera's measures weighs the same on both ways
+		frames(context, true, false, WARM_MILLIS);
+		frames(context, true, true, WARM_MILLIS);
+		Measure with1 = frames(context, true, false), old1 = frames(context, true, true);
 		Measure without = frames(context, false, false);
+		Measure old2 = frames(context, true, true), with2 = frames(context, true, false);
+		Measure with = Measure.mean(with1, with2), old = Measure.mean(old1, old2);
 		check.accept(true, String.format(Locale.ROOT,
 				"perf client 1.49 [%s]: %d + %d frames, frame %.1f ms with the mod's renderers vs %.1f without; render thread CPU %.2f vs %.2f ms/frame "
 						+ "(%.2f attributable); mod vertex emission %.2f ms/frame; %d quads + %d furniture blocks per frame, %d mesh cells (%d culled); "
