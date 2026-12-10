@@ -18,6 +18,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.MinecraftServer;
@@ -386,6 +387,36 @@ final class CaravanBivouacGameTest {
 		check.accept(grazed || drank, "caravanes 1.49 (B): the horse grazes (or drinks) at the camp (" + grazed + ", " + drank + ")");
 		check.accept(worstLead <= CaravanCamp.LEAD + 0.6, "caravanes 1.49 (B): it never goes beyond its lead (" + f(worstLead) + " blocks)");
 
+		// ---- the cooking done (30 seconds a food), before the night: the cooked food comes off the fire, nobody by it to take it
+		long cooked = server.computeOnServer(srv -> srv.getOverworld().getTime()) - cookStart;
+		if (cooked < 640) {
+			context.waitTicks((int) (640 - cooked));
+		}
+		Object[] cook = fire == null ? new Object[] {0, 0, 0, 0, 0, 0, ""} : server.computeOnServer(srv -> {
+			ServerWorld w = srv.getOverworld();
+			int near = 0, farther = 0;
+			StringBuilder where = new StringBuilder();
+			for (ItemEntity it : w.getEntitiesByClass(ItemEntity.class, new Box(fire).expand(24), e -> true)) {
+				if (it.getStack().isOf(Items.COOKED_BEEF) || it.getStack().isOf(Items.COOKED_COD)) {
+					boolean close = it.getBoundingBox().intersects(new Box(fire).expand(3));
+					near += close ? it.getStack().getCount() : 0;
+					farther += close ? 0 : it.getStack().getCount();
+					where.append(String.format(Locale.ROOT, " %s@%.1f,%.1f,%.1f", it.getStack().getItem(), it.getX() - fire.getX() - 0.5,
+							it.getY() - fire.getY(), it.getZ() - fire.getZ() - 0.5));
+				}
+			}
+			int carried = player(srv).getInventory().count(Items.COOKED_BEEF) + player(srv).getInventory().count(Items.COOKED_COD);
+			SimpleInventory trunk = CaravanTrunk.of(srv, player(srv).getUuid());
+			int stowed = trunk.count(Items.COOKED_BEEF) + trunk.count(Items.COOKED_COD);
+			int raw = w.getBlockEntity(fire) instanceof CampfireBlockEntity be ? (int) be.getItemsBeingCooked().stream().filter(s -> !s.isEmpty()).count() : -1;
+			return new Object[] {near + farther + carried, raw, near, farther, carried, stowed, where.toString()};
+		});
+		log.accept("caravanes 1.49 (B): cooked by the fire " + cook[2] + ", farther " + cook[3] + ", carried " + cook[4] + ", in the trunk " + cook[5] + ","
+				+ cook[6]);
+		check.accept(Integer.valueOf(2).equals(cook[0]) && Integer.valueOf(0).equals(cook[1]),
+				"caravanes 1.49 (B): the fire cooks the food (" + cook[0] + " cooked, " + cook[1] + " still on it)");
+		server.runCommand("kill @e[type=minecraft:item]");
+
 		// ---- the night: the captures, the cocher by the fire, the night in the caravan
 		server.runCommand("time set 18000");
 		context.waitTicks(40);
@@ -417,8 +448,20 @@ final class CaravanBivouacGameTest {
 							+ f((Double) seated[3]) + " from the log)");
 			check.accept(Boolean.FALSE.equals(seated[2]) && Boolean.FALSE.equals(cseated[0]) && Boolean.TRUE.equals(cseated[1]),
 					"caravanes 1.49 (B): sitting by the fire he does not drive (no pilot view: server " + seated[2] + ", client " + cseated[0] + ")");
-			context.waitTicks(20);
+			context.waitTicks(10);
+			context.runOnClient((MinecraftClient c) -> {
+				if (c.player != null) {
+					double dx = fire.getX() + 0.5 - c.player.getX(), dz = fire.getZ() + 0.5 - c.player.getZ();
+					float yaw = (float) Math.toDegrees(Math.atan2(-dx, dz));
+					c.player.setYaw(yaw);
+					c.player.setHeadYaw(yaw);
+					c.player.setPitch(28f);
+				}
+				c.options.setPerspective(Perspective.THIRD_PERSON_BACK);
+			});
+			context.waitTicks(10);
 			shot.accept("caravanes_149_b_assis_feu");
+			context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
 			int stayed = phase(server);
 			check.accept(stayed == CaravanCamp.UP, "caravanes 1.49 (B): the camp stands while he sits by the fire (" + stayed + ")");
 			// Shift: he gets up beside his log
@@ -430,6 +473,7 @@ final class CaravanBivouacGameTest {
 			check.accept(standing, "caravanes 1.49 (B): Shift gets him up from the fire");
 		}
 		// a click on the inside at night: he lies down in it (the day's cycle on meanwhile: the night skipped is seen)
+		server.runCommand("gamerule advance_time true");
 		server.runCommand("gamerule doDaylightCycle true");
 		double[] b = server.computeOnServer(srv -> active(srv).spec().bodyBounds());
 		double midZ = (b[2] + b[5]) / 2;
@@ -441,6 +485,7 @@ final class CaravanBivouacGameTest {
 		check.accept(Boolean.TRUE.equals(sleep[0]) && (Integer) sleep[1] > n0[5] && clientSleeps,
 				"caravanes 1.49 (B): at night a click on the inside lies him down in it (server " + sleep[0] + ", client " + clientSleeps + ")");
 		if (Boolean.TRUE.equals(sleep[0])) {
+			context.runOnClient((MinecraftClient c) -> c.inGameHud.getChatHud().clear(false));
 			context.waitTicks(30);
 			shot.accept("caravanes_149_b_couche");
 			boolean stillLying = server.computeOnServer(srv -> player(srv).isSleeping());
@@ -458,12 +503,13 @@ final class CaravanBivouacGameTest {
 				return new Object[] {srv.getOverworld().getTimeOfDay() % 24000, inside};
 			});
 			log.accept("caravanes 1.49 (B): time of day before " + sleep[2] + ", after " + after[0]);
-			// the day's cycle off (the rule not known), the time stays but the sleepers are woken all the same: the night's end
+			// the day's cycle on: the morning; off (neither rule known), the time stays but the sleepers are woken all the same
 			long t = (Long) after[0];
 			check.accept(woke && (t < 12000 || t == (Long) sleep[2]), "caravanes 1.49 (B): the night is skipped as in a bed (woke " + woke + ", time "
 					+ sleep[2] + " -> " + t + ")");
 			check.accept(Boolean.FALSE.equals(after[1]), "caravanes 1.49 (B): he wakes standing beside the body, not inside it");
 		}
+		server.runCommand("gamerule advance_time false");
 		server.runCommand("gamerule doDaylightCycle false");
 		server.runCommand("time set 6000");
 		context.waitTicks(10);
@@ -482,25 +528,6 @@ final class CaravanBivouacGameTest {
 		context.getInput().releaseKey(o -> o.sneakKey);
 		context.waitTicks(10);
 
-		// ---- the cooking done (30 seconds a food): the cooked food comes off the fire
-		long cooked = server.computeOnServer(srv -> srv.getOverworld().getTime()) - cookStart;
-		if (cooked < 640) {
-			context.waitTicks((int) (640 - cooked));
-		}
-		Object[] cook = fire == null ? new Object[] {0, 0} : server.computeOnServer(srv -> {
-			ServerWorld w = srv.getOverworld();
-			int done = 0;
-			for (ItemEntity it : w.getEntitiesByClass(ItemEntity.class, new Box(fire).expand(3), e -> true)) {
-				if (it.getStack().isOf(Items.COOKED_BEEF) || it.getStack().isOf(Items.COOKED_COD)) {
-					done += it.getStack().getCount();
-				}
-			}
-			done += player(srv).getInventory().count(Items.COOKED_BEEF) + player(srv).getInventory().count(Items.COOKED_COD); // picked up by him
-			int raw = w.getBlockEntity(fire) instanceof CampfireBlockEntity be ? (int) be.getItemsBeingCooked().stream().filter(s -> !s.isEmpty()).count() : -1;
-			return new Object[] {done, raw};
-		});
-		check.accept(Integer.valueOf(2).equals(cook[0]), "caravanes 1.49 (B): the fire cooks the food (" + cook[0] + " cooked, " + cook[1] + " still on it)");
-		server.runCommand("kill @e[type=minecraft:item]");
 		double[] moved = server.computeOnServer(srv -> {
 			CaravanEntity c = active(srv);
 			return new double[] {Math.hypot(c.getX() - start[0], c.getZ() - start[2]), Math.abs(ShipPose.wrapDegrees(c.getYaw() - start[3]))};
@@ -550,10 +577,14 @@ final class CaravanBivouacGameTest {
 				"caravanes 1.49 (B): folded, the horse is back in the shafts (stage " + done[0] + ", " + f((Double) done[2]) + " off)");
 		check.accept((Double) done[3] < 0.01, "caravanes 1.49 (B): it did not move while the horse came back (" + f((Double) done[3]) + " blocks)");
 		check.accept(Integer.valueOf(0).equals(done[4]), "caravanes 1.49 (B): no campfire left about it (" + done[4] + ")");
-		boolean clientOff = context.computeOnClient((MinecraftClient c) -> {
-			Entity e = c.world == null ? null : c.world.getEntityById(id);
-			return e instanceof CaravanEntity ce && !ce.bivouac149().active(ce) && !ce.bivouac149().horseOut(ce);
-		});
+		boolean clientOff = false;
+		for (int i = 0; i < 20 && !clientOff; i++) {
+			context.waitTicks(2);
+			clientOff = context.computeOnClient((MinecraftClient c) -> {
+				Entity e = c.world == null ? null : c.world.getEntityById(id);
+				return e instanceof CaravanEntity ce && !ce.bivouac149().active(ce) && !ce.bivouac149().horseOut(ce);
+			});
+		}
 		check.accept(clientOff, "caravanes 1.49 (B): the client sees the camp folded (no awning, the horse hitched)");
 		// back on the road
 		server.runCommand("ride @p dismount");
