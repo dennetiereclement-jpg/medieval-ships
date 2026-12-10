@@ -111,14 +111,9 @@ class BoneDeltaTest {
 						float[] bone = m.boneDelta(pose, b), parent = m.parentDelta(pose, b);
 						assertBits(b.animated ? reference(pose, b) : null, bone, what + " boneDelta");
 						assertBits(b.parent != null && b.parent.animated ? reference(pose, b.parent) : null, parent, what + " parentDelta");
-						// the bench's switch: 1.48.1's way, the same again
-						BbModel.legacy149 = true;
-						try {
-							assertBits(bone, m.boneDelta(pose, b), what + " boneDelta, 1.48.1's way");
-							assertBits(parent, m.parentDelta(pose, b), what + " parentDelta, 1.48.1's way");
-						} finally {
-							BbModel.legacy149 = false;
-						}
+						// again, from the chains cached at the first call
+						assertBits(bone, m.boneDelta(pose, b), what + " boneDelta again");
+						assertBits(parent, m.parentDelta(pose, b), what + " parentDelta again");
 						checked++;
 					}
 				}

@@ -11,7 +11,8 @@ package fr.medievalships.client.render;
  * <li>Furniture blocks out of view are not submitted ({@link #blockOutOfView}).</li>
  * <li>The animated bones of the vessels and the siege engines (and of the other models with keyframes) go through the
  * rigid groups of 1.45.0, like the caravans' ({@code BbModel.rigidGroups}).</li>
- * <li>{@code BbModel.boneDelta} and {@code parentDelta} allocate only their result ({@code BbModel.legacy149}).</li>
+ * <li>{@code BbModel.boneDelta} and {@code parentDelta} allocate only their result (always: the same floats as 1.48.1's,
+ * {@code BoneDeltaTest}; a switch kept 1.48.1's code out of the callers' inlining and overstated its cost).</li>
  * </ul>
  */
 public final class Rendu149 {
@@ -21,10 +22,9 @@ public final class Rendu149 {
 	private Rendu149() {
 	}
 
-	/** Sets the bench's switch, here and in the model's code ({@code BbModel.legacy149}). */
+	/** Sets the bench's switch. */
 	public static void legacy(boolean on) {
 		legacy = on;
-		fr.medievalships.client.model.BbModel.legacy149 = on;
 	}
 
 	/**
