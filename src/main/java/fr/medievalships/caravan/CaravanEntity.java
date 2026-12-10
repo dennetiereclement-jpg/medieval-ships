@@ -634,6 +634,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		CaravanSettings cs = settings.caravanes;
 		CaravanGears.Mode mode = cs.gearMode();
 		CaravanTerrain terrain = new CaravanTerrain(world, this);
+		terrain.tickMemo149(); // 1.49.0 (équipe O3): made for this tick only, the grounds already asked answered again
 		// the ground under the wheels and the hooves: a road speeds the team up, sand and deep snow slow it down
 		groundFactor = groundFactor(terrain, m, cs);
 		float roadFactor = (float) groundFactor; // the driver's road sign: the ground alone

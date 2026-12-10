@@ -56,17 +56,66 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 
 	@Override
 	public double ground(double x, double z, double yLow, double yHigh) {
+		// 1.49.0 (équipe O3): within one caravan's tick the same column is asked again (the pose kept is the one tried):
+		// the answer given then (the world does not change meanwhile)
+		boolean memo = memo149 && !fr.medievalships.core.ServerPerf.legacy;
+		if (memo) {
+			for (int i = 0; i < memoCount149; i++) {
+				int k = 5 * i;
+				if (memoKeys149[k] == x && memoKeys149[k + 1] == z && memoKeys149[k + 2] == yLow && memoKeys149[k + 3] == yHigh) {
+					fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.GROUND_MEMO);
+					return memoKeys149[k + 4];
+				}
+			}
+		}
+		double g = ground0(x, z, yLow, yHigh);
+		if (memo) {
+			if (5 * memoCount149 + 5 > memoKeys149.length) {
+				memoKeys149 = java.util.Arrays.copyOf(memoKeys149, memoKeys149.length * 2);
+			}
+			int k = 5 * memoCount149++;
+			memoKeys149[k] = x;
+			memoKeys149[k + 1] = z;
+			memoKeys149[k + 2] = yLow;
+			memoKeys149[k + 3] = yHigh;
+			memoKeys149[k + 4] = g;
+		}
+		return g;
+	}
+
+	/** 1.49.0 (équipe O3): the grounds asked this tick, {x, z, yLow, yHigh, answer} each, when {@link #tickMemo149} is on. */
+	private double[] memoKeys149 = new double[5 * 24];
+	private int memoCount149;
+	private boolean memo149;
+	/** 1.49.0 (équipe O3): the lists of {@link #ground}, kept from one call to the next (emptied first). */
+	private final List<Box> boxes149 = new ArrayList<>();
+	private final List<VoxelShape> props149 = new ArrayList<>();
+
+	/**
+	 * 1.49.0 (équipe O3): this terrain lives for one caravan's tick only (made at its start, nothing changes the blocks or
+	 * the props it reads before the end): the grounds already asked are answered again without reading the world. Never
+	 * for a terrain kept from one tick to the next.
+	 */
+	public CaravanTerrain tickMemo149() {
+		memo149 = true;
+		return this;
+	}
+
+	private double ground0(double x, double z, double yLow, double yHigh) {
 		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.GROUND); // 1.49.0 (équipe O3): the server bench
 		double h = 0.04;
 		Box column = new Box(x - h, yLow - 0.01, z - h, x + h, yHigh + 1.5, z + h);
 		if (!loaded(column)) {
 			return Double.NaN;
 		}
-		List<Box> boxes = new ArrayList<>();
+		boolean legacy = fr.medievalships.core.ServerPerf.legacy; // 1.49.0 (équipe O3): the lists kept (the bench: new ones as before)
+		List<Box> boxes = legacy ? new ArrayList<>() : boxes149;
+		boxes.clear();
 		for (VoxelShape s : world.getBlockCollisions(self, column)) {
 			collect(s, column, boxes);
 		}
-		List<VoxelShape> props = new ArrayList<>();
+		List<VoxelShape> props = legacy ? new ArrayList<>() : props149;
+		props.clear();
 		TentCollisions.append(props, self, column, world);
 		for (VoxelShape s : props) {
 			collect(s, column, boxes);
@@ -89,6 +138,8 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 				best = top;
 			}
 		}
+		boxes.clear(); // 1.49.0 (équipe O3): nothing of the world kept between calls
+		props.clear();
 		return best;
 	}
 
@@ -186,6 +237,9 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 	 */
 	public CaravanRoadFollow.RoadMap roads(double hoofGround) {
 		int hy = MathHelper.floor(hoofGround - 0.05);
+		if (!fr.medievalships.core.ServerPerf.legacy) {
+			return new RoadMemo149(hy); // 1.49.0 (équipe O3): the same answers, without a boxed key and value per question
+		}
 		Map<Long, Boolean> seen = new HashMap<>();
 		BlockPos.Mutable pos = new BlockPos.Mutable();
 		return (x, z) -> {
@@ -207,6 +261,53 @@ public final class CaravanTerrain implements CaravanMotion.Terrain {
 				return false;
 			});
 		};
+	}
+
+	/**
+	 * 1.49.0 (équipe O3): the road map of {@link #roads}, its memory a table of primitive keys (the column) and answers: the
+	 * horse's fan asks some two thousand points a tick, a few hundred columns; each column is read once, as before, and
+	 * answered alike (a road block at the hooves' level, a block above or below, with nothing solid on it).
+	 */
+	private final class RoadMemo149 implements CaravanRoadFollow.RoadMap {
+		private final int hy;
+		private final BlockPos.Mutable pos = new BlockPos.Mutable();
+		private final it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap seen = new it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap(512);
+
+		RoadMemo149(int hy) {
+			this.hy = hy;
+			seen.defaultReturnValue((byte) 0);
+		}
+
+		@Override
+		public boolean road(double x, double z) {
+			fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.ROAD_LOOKUPS);
+			int bx = MathHelper.floor(x), bz = MathHelper.floor(z);
+			long key = BlockPos.asLong(bx, 0, bz);
+			byte known = seen.get(key);
+			if (known != 0) {
+				return known == 2;
+			}
+			fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.ROAD_READS);
+			boolean road = read(bx, bz);
+			seen.put(key, road ? (byte) 2 : (byte) 1);
+			return road;
+		}
+
+		private boolean read(int bx, int bz) {
+			if (!world.isChunkLoaded(bx >> 4, bz >> 4)) {
+				return false;
+			}
+			for (int k = 0; k < 3; k++) {
+				int y = k == 0 ? hy : k == 1 ? hy + 1 : hy - 1; // the same order as before
+				if (world.getBlockState(pos.set(bx, y, bz)).isIn(ROADS)) {
+					pos.set(bx, y + 1, bz);
+					if (!world.getBlockState(pos).isSolidBlock(world, pos)) {
+						return true;
+					}
+				}
+			}
+			return false;
+		}
 	}
 
 	private boolean loaded(Box b) {
