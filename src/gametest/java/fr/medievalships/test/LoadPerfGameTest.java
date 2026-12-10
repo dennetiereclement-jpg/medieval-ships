@@ -214,6 +214,38 @@ public final class LoadPerfGameTest {
 				"perf load [F3+T]: resource reload %.0f ms of wall time; mod reloaders on the main thread %.0f ms (%s); off the main thread %.0f ms (%s); models read beforehand: %s",
 				ms(times[1] - times[0]), ms(total[0]), line, ms(prepTotal[0]), prep.isEmpty() ? "none" : prep, pre.isEmpty() ? "none" : pre.get(pre.size() - 1)));
 
+		// ---- the comparison within this very run (the CI's timings vary from one run to the next): the same F3+T, in turn as
+		// now (the lanes started with the reload, or with its apply stage) and as in 1.48.1 (LoadStats.legacy), three times
+		// each, and their medians
+		String[] configs = {"now", "lanes from the apply stage", "as in 1.48.1"};
+		List<List<long[]>> ab = new ArrayList<>();
+		for (int c = 0; c < configs.length; c++) {
+			ab.add(new ArrayList<>());
+		}
+		for (int round = 0; round < 3; round++) {
+			for (int c = 0; c < configs.length; c++) {
+				int cfg = c;
+				context.runOnClient(cl -> {
+					LoadStats.legacy = cfg == 2;
+					ModelPreload.startWhen = cfg == 1 ? ModelPreload.START_WHEN_PREPARED : ModelPreload.START_AT_RELOAD;
+				});
+				ab.get(c).add(reloadOnce(context));
+			}
+		}
+		context.runOnClient(cl -> {
+			LoadStats.legacy = false;
+			ModelPreload.startWhen = ModelPreload.START_AT_RELOAD;
+		});
+		StringBuilder abLine = new StringBuilder();
+		for (int c = 0; c < configs.length; c++) {
+			long[] wall = ab.get(c).stream().mapToLong(r -> r[0]).sorted().toArray();
+			long[] main = ab.get(c).stream().mapToLong(r -> r[1]).sorted().toArray();
+			abLine.append(c == 0 ? "" : "; ").append(String.format(Locale.ROOT, "%s %.0f ms (mod on the main thread %.0f ms; runs %s)", configs[c],
+					ms(wall[wall.length / 2]), ms(main[main.length / 2]),
+					ab.get(c).stream().map(r -> String.format(Locale.ROOT, "%.0f/%.0f", ms(r[0]), ms(r[1]))).toList()));
+		}
+		check.accept(true, "perf load [F3+T A/B]: medians of 3 resource reloads, wall time: " + abLine);
+
 		// ---- the models held and the heap
 		Map<BbModel, String> models = context.computeOnClient(c -> models());
 		long quads = 0;
@@ -264,6 +296,20 @@ public final class LoadPerfGameTest {
 		String same = context.computeOnClient(c -> sameAsFreshReads(c.getResourceManager()));
 		check.accept(same.startsWith("all "), "perf load [same models]: " + same);
 		log.accept("perf load: the models held " + models.size());
+	}
+
+	/** One F3+T: {its wall time, the mod's reloaders on the main thread}, in nanoseconds. */
+	private static long[] reloadOnce(ClientGameTestContext context) {
+		long[] times = new long[2];
+		CompletableFuture<?> reload = context.computeOnClient(c -> {
+			times[0] = System.nanoTime();
+			return c.reloadResources().whenComplete((v, t) -> times[1] = System.nanoTime());
+		});
+		context.waitFor(c -> reload.isDone() && c.getOverlay() == null, 20 * 60 * 20);
+		context.waitTicks(20);
+		long[] total = {0};
+		context.computeOnClient(c -> perReloader(LoadStats.applies(), -1, total));
+		return new long[] {times[1] - times[0], total[0]};
 	}
 
 	/** A digest of everything a model draws: every face's corners, uv, normal and flags, in order, and its bones and animations. */

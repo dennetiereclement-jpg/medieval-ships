@@ -309,6 +309,61 @@ class ModelMinifierTest {
 		assertTrue(after < before * 0.8, "the minified models are lighter: " + before + " -> " + after);
 	}
 
+	/** Every quad's uv and normal arrays, distinct instances counted. */
+	private static long[] arrays(BbModel m) {
+		Set<float[]> distinct = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+		long quads = 0;
+		for (BbModel.Bone b : m.bones) {
+			for (BbModel.Quad q : b.quads) {
+				distinct.add(q.uv);
+				distinct.add(q.normal);
+				quads++;
+			}
+		}
+		return new long[] {quads * 2, distinct.size()};
+	}
+
+	@Test
+	void sharingTheUvAndNormalArraysChangesNothing() throws Exception {
+		// 1.49.0 (team O1): the faces with the same uv or normal share one array; read as until 1.48.1 (nothing shared) and
+		// now, every model of the jar (as the game reads it: split, pans, prepared caravans) is the very same
+		long arraysBefore = 0, arraysAfter = 0;
+		try {
+			for (Path p : models()) {
+				String name = p.getFileName().toString();
+				String jar = ModelMinifier.minify(jarText(p));
+				BbModel.Split split = boatSplit(name);
+				BbModel.shareArrays = false;
+				BbModel plain = new BbModel(new StringReader(jar), split);
+				BbModel.shareArrays = true;
+				BbModel shared = new BbModel(new StringReader(jar), split);
+				sameModel(plain, shared, name + " (arrays shared)");
+				arraysBefore += arrays(plain)[1];
+				arraysAfter += arrays(shared)[1];
+				if (name.startsWith("caravane_armure_")) {
+					BbModel.shareArrays = false;
+					BbModel a = new BbModel(JsonParser.parseString(jar).getAsJsonObject(), null, null, true);
+					BbModel.shareArrays = true;
+					sameModel(a, new BbModel(JsonParser.parseString(jar).getAsJsonObject(), null, null, true), name + " (pans, arrays shared)");
+				} else if (name.startsWith("caravane_")) {
+					JsonObject pa = JsonParser.parseString(jar).getAsJsonObject(), pb = JsonParser.parseString(jar).getAsJsonObject();
+					CaravanRig.prepare(pa);
+					CaravanShades.prepareWindows(pa);
+					CaravanRig.prepare(pb);
+					CaravanShades.prepareWindows(pb);
+					BbModel.shareArrays = false;
+					BbModel a = new BbModel(pa, null, null);
+					BbModel.shareArrays = true;
+					sameModel(a, new BbModel(pb, null, null), name + " (prepared, arrays shared)");
+				}
+			}
+		} finally {
+			BbModel.shareArrays = true;
+		}
+		System.out.printf(java.util.Locale.ROOT, "uv and normal arrays: %d -> %d distinct%n", arraysBefore, arraysAfter);
+		assertTrue(arraysAfter < arraysBefore * 0.5, "the arrays are shared: " + arraysBefore + " -> " + arraysAfter);
+	}
+
 	@Test
 	void theCaravansDyeMasksAreTheSame() throws Exception {
 		for (CaravanType t : CaravanType.ALL) {

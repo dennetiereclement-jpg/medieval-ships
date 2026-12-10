@@ -20,6 +20,12 @@ public final class LoadStats {
 	/** Per job of the prepare stage (worker threads), the nanoseconds of each reload, in order. */
 	private static final Map<String, List<Long>> PREPARE = new LinkedHashMap<>();
 
+	/**
+	 * The in-game measure's comparison in one run: true, the mod's resources are loaded as in 1.48.1, all on the main thread
+	 * (no model read beforehand, the faction textures composed in the apply stage); what is loaded is the same either way.
+	 */
+	public static volatile boolean legacy;
+
 	private LoadStats() {
 	}
 

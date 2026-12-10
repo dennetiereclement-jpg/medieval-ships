@@ -30,6 +30,9 @@ public final class TentesClientInit implements ClientModInitializer {
 				new net.minecraft.resource.SinglePreparationResourceReloader<FactionTextures.Made>() {
 					@Override
 					protected FactionTextures.Made prepare(net.minecraft.resource.ResourceManager manager, net.minecraft.util.profiler.Profiler profiler) {
+						if (fr.medievalships.client.render.LoadStats.legacy) {
+							return null; // the in-game measure's comparison: all in the apply stage, as in 1.48.1
+						}
 						long t0 = System.nanoTime();
 						FactionTextures.Made made = FactionTextures.prepare(manager);
 						fr.medievalships.client.render.LoadStats.prepare("faction_textures", System.nanoTime() - t0);
@@ -39,7 +42,11 @@ public final class TentesClientInit implements ClientModInitializer {
 					@Override
 					protected void apply(FactionTextures.Made made, net.minecraft.resource.ResourceManager manager, net.minecraft.util.profiler.Profiler profiler) {
 						long t0 = System.nanoTime();
-						FactionTextures.apply(made);
+						if (made == null) {
+							FactionTextures.reload(manager);
+						} else {
+							FactionTextures.apply(made);
+						}
 						fr.medievalships.client.render.LoadStats.apply("faction_textures", System.nanoTime() - t0);
 					}
 				});
