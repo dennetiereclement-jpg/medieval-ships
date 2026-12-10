@@ -257,6 +257,7 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 					model.hide(pose, b);
 				}
 			}
+			model.rigidGroups = !Rendu149.legacy; // 1.49.0 (équipe O2): its keyframed bones baked in their frame (ShipRigidGroupTest)
 			model.render(pose, emitter.begin(entry, vertices, light, light, glow, false, RenderCulling.active(), true));
 			RenderStats.emitNanos += System.nanoTime() - t0;
 		});
@@ -311,6 +312,7 @@ public class NecroRenderer implements BlockEntityRenderer<NecroBlockEntity, Necr
 				for (int d : p.descendants) {
 					model.hide(pose, rig.parts.get(d).bone);
 				}
+				model.rigidGroups = !Rendu149.legacy; // 1.49.0 (équipe O2)
 				model.renderPart(pose, p.bone, emitter.begin(entry, vertices, light, light, glow, false, RenderCulling.active(), true, 0xFFFFFFFF, tint));
 			});
 			matrices.pop();
