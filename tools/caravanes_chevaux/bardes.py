@@ -422,3 +422,247 @@ def chain(w, h, col, key):
             a[h // 2 - 1:h // 2 + 1, x:x + 4, 3] = 255
             a[h // 2 - 1:h // 2 + 1, x:x + 4, :3] = col * 0.75
     return a
+
+
+# ---------------------------------------------------------------- caparaçon ajusté (1.48.0, seconde passe)
+# Peu de bruit : des aplats éclairés d'en haut (dégradés doux), des galons nets, de grands motifs lisses (contour, reflet
+# en haut, ombre en bas), des plaques aux reflets peints.
+
+def epx(mask):
+    """Agrandit un motif pixel-art d'un facteur 2 en arrondissant ses diagonales (EPX / Scale2x)."""
+    h, w = len(mask), max(len(r) for r in mask)
+    g = [r.ljust(w, ".") for r in mask]
+
+    def at(y, x):
+        return g[y][x] if 0 <= y < h and 0 <= x < w else "."
+    out = [[" "] * (2 * w) for _ in range(2 * h)]
+    for y in range(h):
+        for x in range(w):
+            p, a, b, c, d = g[y][x], at(y - 1, x), at(y, x + 1), at(y, x - 1), at(y + 1, x)
+            out[2 * y][2 * x] = a if (c == a and c != d and a != b) else p
+            out[2 * y][2 * x + 1] = b if (a == b and a != c and b != d) else p
+            out[2 * y + 1][2 * x] = c if (d == c and d != b and c != a) else p
+            out[2 * y + 1][2 * x + 1] = d if (b == d and b != a and d != c) else p
+    return ["".join(r) for r in out]
+
+
+def big_motif(a, mask, cx, cy, col, outline=None, light=0.32, shadow=0.72, flip=False):
+    """Grand motif brodé centré en (cx, cy) : contour d'un texel (outline), aplat col, reflet sur les bords du haut,
+    ombre sur ceux du bas ; '+' plus clair, '-' plus sombre. Écrit aussi l'alpha (décalque sur fond transparent)."""
+    h, w = a.shape[:2]
+    mh, mw = len(mask), max(len(r) for r in mask)
+    rows = [r.ljust(mw, ".") for r in mask]
+    if flip:
+        rows = [r[::-1] for r in rows]
+    fill = np.array([[ch != "." for ch in r] for r in rows])
+    x0, y0 = int(round(cx - mw / 2)), int(round(cy - mh / 2))
+    col = np.asarray(col, float)
+    pad = np.pad(fill, 1)
+    if outline is not None:
+        dil = pad[1:-1, 1:-1] | pad[:-2, 1:-1] | pad[2:, 1:-1] | pad[1:-1, :-2] | pad[1:-1, 2:]
+        for j, i in zip(*np.nonzero(dil & ~fill)):
+            x, y = x0 + i, y0 + j
+            if 0 <= x < w and 0 <= y < h:
+                a[y, x, :3] = outline
+                a[y, x, 3] = 255
+    up, down = ~pad[:-2, 1:-1], ~pad[2:, 1:-1]
+    for j, i in zip(*np.nonzero(fill)):
+        x, y = x0 + i, y0 + j
+        if not (0 <= x < w and 0 <= y < h):
+            continue
+        c = col.copy()
+        ch = rows[j][i]
+        if ch == "+":
+            c = mix(c, WARM, 0.45)
+        elif ch == "-":
+            c = c * 0.7
+        if up[j, i]:
+            c = mix(c, WARM, light)
+        elif down[j, i]:
+            c = c * shadow
+        a[y, x, :3] = c
+        a[y, x, 3] = 255
+    return a
+
+
+def galon_h(a, y0, y1, x0, x1, col, dots=True):
+    """Galon horizontal net (lignes y0..y1-1, colonnes x0..x1-1) : filets sombres, reflet en haut, points réguliers."""
+    h, w = a.shape[:2]
+    y0, y1, x0, x1 = max(0, y0), min(h, y1), max(0, x0), min(w, x1)
+    if y1 <= y0 or x1 <= x0:
+        return a
+    col = np.asarray(col, float)
+    s = a[y0:y1, x0:x1]
+    s[..., :3] = col
+    s[..., 3] = np.maximum(s[..., 3], 255)
+    n = y1 - y0
+    s[0, :, :3] = col * 0.5
+    if n >= 2:
+        s[-1, :, :3] = col * 0.5
+    if n >= 3:
+        s[1, :, :3] = mix(col, WARM, 0.5)
+    if n >= 4:
+        s[-2, :, :3] = col * 0.8
+    if dots and n >= 5:
+        c = n // 2
+        for i in range((x0 + 2) % 4, x1 - x0, 4):
+            s[c, i, :3] = col * 0.62
+    return a
+
+
+def galon_v(a, x0, x1, y0, y1, col, dots=True):
+    """Galon vertical (colonnes x0..x1-1, lignes y0..y1-1)."""
+    galon_h(a.transpose(1, 0, 2), x0, x1, y0, y1, col, dots)
+    return a
+
+
+def hem_cut(a, cols, depth, shape, rim=None, top=None):
+    """Découpe du bas (canal alpha) : pour chaque bande (c0, c1) de colonnes (flottants), une languette de forme shape
+    (round, point, leaf, square, wave, fang, step) de profondeur depth texels ; liseré rim le long de la découpe."""
+    h, w = a.shape[:2]
+    bottom = h if top is None else top
+    for c0, c1 in cols:
+        for x in range(max(0, int(math.floor(c0))), min(w, int(math.ceil(c1)))):
+            p = min(1.0, max(0.0, (x + 0.5 - c0) / max(1e-6, c1 - c0)))
+            q = abs(p - 0.5) * 2
+            if shape == "point":
+                cut = q
+            elif shape == "leaf":
+                cut = 1 - math.sqrt(max(0.0, 1 - q * q)) ** 0.6
+            elif shape == "square":
+                cut = 0.0 if q < 0.78 else 1.0
+            elif shape == "wave":
+                cut = 0.5 - 0.5 * math.cos(2 * math.pi * p)
+                cut = 1 - cut
+            elif shape == "fang":
+                cut = q ** 0.6
+            elif shape == "step":
+                cut = 0.0 if q < 0.4 else 0.5 if q < 0.8 else 1.0
+            elif shape == "flat":
+                cut = 0.0
+            else:                                    # round
+                cut = 1 - math.sqrt(max(0.0, 1 - q * q))
+            d = int(round(depth * cut))
+            if d > 0:
+                a[bottom - d:bottom, x, 3] = 0
+            if rim is not None and bottom - d - 1 >= 0:
+                a[bottom - d - 1, x, :3] = rim
+    return a
+
+
+def fringe_cut(a, depth, col, period=2, top=None):
+    """Franges : les depth dernières lignes en fils de couleur col, un sur period (le reste transparent)."""
+    h, w = a.shape[:2]
+    bottom = h if top is None else top
+    col = np.asarray(col, float)
+    for x in range(w):
+        on = x % period == 0
+        for k in range(depth):
+            y = bottom - depth + k
+            if on:
+                a[y, x, :3] = col * (1.0 - 0.35 * k / max(1, depth))
+                a[y, x, 3] = 255
+            else:
+                a[y, x, 3] = 0
+    return a
+
+
+def pleats(a, cols, y0, fade=6, k=0.13):
+    """Plis des pans : chaque bande (c0, c1) plus claire au milieu, plus sombre sur ses bords, en fondu sous y0."""
+    h, w = a.shape[:2]
+    ramp = np.clip((np.arange(h) - y0) / max(1, fade), 0, 1)[:, None]
+    for n, (c0, c1) in enumerate(cols):
+        xs = np.arange(max(0, int(math.floor(c0))), min(w, int(math.ceil(c1))))
+        if not len(xs):
+            continue
+        p = np.clip((xs + 0.5 - c0) / (c1 - c0), 0, 1)
+        prof = (1 - k) + 2 * k * np.sin(math.pi * p) ** 1.5 - k * 0.5 + (0.025 if n % 2 else -0.02)
+        f = 1 + (prof[None, :] - 1) * ramp
+        a[:, xs, :3] *= f[..., None]
+    return a
+
+
+def plaque(w, h, col, edge, finish="acier", rims="tblr", rim=2, ridge=None, spec=0.55, curve=0.22, key="pl"):
+    """Plaque aux reflets peints, sans bruit : bombé en travers (v), bande de reflet, arête (ridge 'h' : au milieu des
+    lignes), liseré du bord (edge) sur les côtés demandés (t, b, l, r) avec filet clair."""
+    col, edge = np.asarray(col, float), np.asarray(edge, float)
+    a = _rgba(w, h, col)
+    v = (np.arange(h) + 0.5) / h
+    u = (np.arange(w) + 0.5) / w
+    if finish in ("cuir", "os", "pierre", "bois"):
+        g = 1.08 - 0.22 * np.abs(v - 0.45) * 2
+        a[..., :3] *= g[:, None, None]
+        r = _rng("plaque", key, finish)
+        lf = lowfreq(w, h, r, max(3, min(w, h) // 2))
+        a[..., :3] *= (1 + (0.05 if finish != "pierre" else 0.09) * lf)[..., None]
+    else:
+        hi = WHITE if finish in ("acier", "email", "noir") else WARM
+        g = 1.0 + curve * (0.5 - np.abs(v - 0.5) * 2)
+        a[..., :3] *= g[:, None, None]
+        band = np.exp(-((v - 0.32) / 0.1) ** 2)[:, None] * (0.75 + 0.25 * np.sin(u * math.pi))[None, :]
+        a[..., :3] = mix(a[..., :3], hi, (spec * (0.55 if finish == "noir" else 1.0)) * band[..., None])
+    if ridge == "h":
+        c = h // 2
+        a[c - 1, :, :3] = mix(a[c - 1, :, :3], WARM, 0.45)
+        a[c, :, :3] *= 0.72
+    elif ridge == "v":
+        c = w // 2
+        a[:, c - 1, :3] = mix(a[:, c - 1, :3], WARM, 0.45)
+        a[:, c, :3] *= 0.72
+    for side in rims:
+        for k in range(rim):
+            shade = edge * 0.55 if k == 0 else mix(edge, WARM, 0.4) if k == 1 else edge
+            if side == "t":
+                a[k, :, :3] = shade
+            elif side == "b":
+                a[h - 1 - k, :, :3] = shade
+            elif side == "l":
+                a[:, k, :3] = shade
+            elif side == "r":
+                a[:, w - 1 - k, :3] = shade
+    if finish == "cuir":
+        for side in rims:                            # piqûre le long du bord
+            k = rim + 1
+            if side in "tb":
+                y = k if side == "t" else h - 1 - k
+                if 0 <= y < h:
+                    a[y, ::3, :3] = mix(a[y, ::3, :3], edge, 0.7)
+            else:
+                x = k if side == "l" else w - 1 - k
+                if 0 <= x < w:
+                    a[::3, x, :3] = mix(a[::3, x, :3], edge, 0.7)
+    return a
+
+
+def spirale_mask(n=32, turns=2.4, width=1.25):
+    """Grande spirale (motif des ruines), masque n x n prêt à broder (pas d'agrandissement)."""
+    yy, xx = np.mgrid[0:n, 0:n] + 0.5
+    dx, dy = xx - n / 2, yy - n / 2
+    r, th = np.hypot(dx, dy), np.arctan2(dy, dx)
+    rmax = n / 2 - 1.5
+    b = rmax / (turns * 2 * math.pi)
+    k = np.round((r / b - th) / (2 * math.pi))
+    d = np.abs(r - b * (th + 2 * math.pi * k))
+    m = (d < width) & (r < rmax + 0.6) & (r > 1.2)
+    m |= r < 2.2
+    return ["".join("#" if v else "." for v in row) for row in m]
+
+
+def rose_mask(n=32):
+    """Rose des vents : quatre grandes pointes, quatre petites, demi-pointes claires, cercle (motif du corsaire)."""
+    from PIL import Image, ImageDraw
+    img = Image.new("L", (n, n), 0)
+    d = ImageDraw.Draw(img)
+    c = (n - 1) / 2
+    d.ellipse((c - 10.6, c - 10.6, c + 10.6, c + 10.6), outline=1, width=2)
+    for k in (1, 3, 5, 7, 0, 2, 4, 6):
+        ang = k * math.pi / 4 - math.pi / 2
+        L, w = (15.2, 3.0) if k % 2 == 0 else (9.5, 2.2)
+        tip = (c + L * math.cos(ang), c + L * math.sin(ang))
+        lf = (c + w * math.cos(ang - math.pi / 2), c + w * math.sin(ang - math.pi / 2))
+        rt = (c + w * math.cos(ang + math.pi / 2), c + w * math.sin(ang + math.pi / 2))
+        d.polygon([(c, c), tip, lf], fill=2)
+        d.polygon([(c, c), tip, rt], fill=1)
+    a = np.array(img)
+    sym = ".#+"
+    return ["".join(sym[int(v)] for v in row) for row in a]

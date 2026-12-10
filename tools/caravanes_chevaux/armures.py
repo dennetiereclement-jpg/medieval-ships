@@ -14,11 +14,13 @@ l'espace que le corps balaie pendant les allures dans le repère de l'os qui la 
 externe, voir rendu.py --verif, pans compris à leurs angles extrêmes) ; aucune géométrie du cheval externe n'est
 recopiée.
 
-Une barde médiévale complète : chanfrein travaillé (bloc frontal, plaque jusqu'au nez, arête, bords rabattus,
-oeillères, gardes de joue, ornement frontal du thème), crinet de cinq lames articulées de chaque côté, poitrail de
-plaques (bord roulé, bosses, ailes festonnées) tenu par la bricole, flançois sous la sellette, croupière de plaques
-(côtés festonnés, dessus à arête), caparaçon de tissu brodé dont le bas est découpé en pans (galon, broderie, découpe et
-franges) qui flottent avec l'allure, harnais de cuir (sellette à clefs, traits, avaloire), boucles et rivets.
+Une barde de tournoi (1.48.0, seconde passe) : un caparaçon de drap ajusté qui épouse la silhouette — flancs des
+épaules à la croupe, haut arrondi par des biseaux jusqu'à un dessus bas sous la selle, housse de croupe ouverte pour la
+queue, épaules et poitrail fendus devant pour les antérieurs — dont le bas est fait de fines bandes (pan_*) qui
+ondulent ensemble jusqu'au canon, avec un ourlet découpé sous un galon ; un grand motif brodé par flanc ; un
+couvre-crinière de drap (de lames pour deux thèmes) ; un chanfrein mince et galbé ajusté au visage (étroit au nez, large
+au front, garde-oreilles, reflets peints) ; une selle basse, la bride, la bricole ; un seul ornement du thème. Palette
+de deux ou trois couleurs et un métal par thème, dégradés doux (le haut plus clair), peu de bruit.
 """
 import math
 import os
@@ -54,6 +56,9 @@ class Frame:
     def p(self, a, b, z):
         return self.o + self.R @ v3(self.fa * a, b, z)
 
+    def vec(self, a, b, z):
+        return self.R @ v3(self.fa * a, b, z)
+
     def box(self, m, bone, name, lo, hi, mats, spin=0.0, normal_spin=0.0):
         """Boîte du repère (a, b, z) ; spin tourne autour de z, normal_spin autour de la normale b."""
         lo, hi = np.minimum(lo, hi), np.maximum(lo, hi)
@@ -78,359 +83,111 @@ FACE = Frame(FACE_O, FACE_A, flip_a=True)        # a = s (vers le nez)
 NECK = Frame(NECK_O, NECK_A)
 FLAT = Frame((0, 0, 0), 0.0)                    # plan de profil (x, y) du repère brut
 
-# ---------------------------------------------------------------- couches (|z| en px) et cotes
+# ---------------------------------------------------------------- couches (|z| en px) et cotes du caparaçon
 # Chaque couche est hors de l'espace balayé, dans le repère de son os, par le reste du cheval (allures et autres
-# animations) ; entre deux os, l'écart couvre leur mouvement relatif (Middle/Base : 0,3 px en z en haut, 2 px en x et y).
-Z_DRAP_AV = (8.95, 9.25)        # Middle : caparaçon sur les épaules (les épaules balaient jusqu'à 8,9)
-Z_DRAP = (8.65, 9.0)            # Middle : flanc et croupe (cuisses : 8,6)
-X_DRAP = (-11.1, -2.0, 15.9)    # avant, raccord sous la sellette, arrière
-Y_DRAP = (20.6, 31.33)          # haut du caparaçon (fixe) : du haut des pans au dessus
-Y_DESSUS = (31.03, 31.33)       # Middle : dessus du caparaçon entre garrot et rein
-X_DESSUS = (-3.0, 3.0)
-# pans (pan_*) : accrochés en Y_PAN[1], par-dessus le bas du caparaçon ; deux sous-couches alternées (les voisins ne
-# se touchent pas en flottant) ; ils ne tournent que vers l'extérieur (et dans leur plan)
-Y_PAN = (14.0, 21.2)
-Z_PAN_AV = (9.27, 9.52)
-Z_PAN = (9.02, 9.27)
-N_PAN_AV, N_PAN, PAN_GAP = 3, 5, 0.15
-# flançois (plaque de flanc sous la sellette) : au-dessus du haut des pans (leurs coins montent de 0,8 px en traînant)
-Z_FLANC = (9.56, 9.88)
-X_FLANC = (-4.2, 1.0)
-Y_FLANC = (22.4, 31.0)
-Z_TRAIT_AV, Z_TRAIT = (9.9, 10.18), (9.3, 9.58)
-Y_TRAIT = (25.6, 26.8)
-X_TRAIT = (-5.0, 1.3, 13.4)     # devant (sur le flançois), raccord, arrière (sur le caparaçon)
-# croupière (os Base) : par-dessus le caparaçon ; commence 2,4 px derrière le flançois (mouvement Middle/Base)
-Z_CROUPE = (9.36, 9.71)
-# devant, derrière : la croupière s'arrête à x 16,2 et ne couvre pas l'arrière de la croupe (x 17,06 sur le cheval
-# externe), que balaie le tronçon de queue du cheval externe (Bone11, 10 px, presque en travers du corps en fouettant
-# la queue, relevé en cabrant)
-X_CROUPE = (3.4, 16.2)
-Y_CROUPE = (28.6, 32.5, 32.85)  # bas des côtés, dessus
-Y_CROUPE_COTE, Z_CROUPE_DESSUS = 31.9, 8.3   # haut des côtés, bord du dessus : un biseau les relie
-# poitrail (os des épaules) : plaque devant le poitrail (la gorge, au milieu, reste libre : elle descend quand la tête
-# s'abaisse), ailes sur les épaules par-dessus le caparaçon
-Z_PEYTRAL = (9.8, 10.5)
-X_PEYTRAL = -15.4
-Y_PEYTRAL = (24.6, 28.6)
-X_AILE, Y_AILE_BAS = -9.3, 23.4
-X_GARROT = (-6.4, -5.0)         # BaseFront : courroie de la bricole au garrot
-# crinet : cinq lames par côté (imbriquées, chacune un peu plus en dehors que la précédente)
-LAMES_B0 = (-2.0, -2.6, -3.2, -3.5, -3.3)
+# animations) ; entre deux os, l'écart couvre leur mouvement relatif.
+# flancs (Middle) : drap fixe des épaules à la croupe (les épaules balaient jusqu'à |z| 8,9, les cuisses 8,6)
+X_CAP = (-13.6, 16.0)
+Y_CAP = (19.8, 28.6)
+Z_CAP = (9.0, 9.25)
+# bas du caparaçon : N_PAN bandes (pan_*) par flanc, accrochées en Y_PAN[1] par-dessus le bas du flanc, sur deux
+# sous-couches alternées (deux voisines se recouvrent de PAN_OVER sans se toucher en flottant) ; elles ne tournent que
+# vers l'extérieur (et dans leur plan)
+Y_PAN = (11.8, 20.6)
+Z_PAN = (9.27, 9.52)
+N_PAN, PAN_OVER = 19, 0.08
+HEM_H = 2.5                     # galon de l'ourlet à HEM_H au-dessus du bas (dessous : couleur d'ourlet du thème)
+
+
+def pan_bottom(x):
+    """Bas des pans : au canon au milieu, remonté devant (fendu pour les antérieurs) et un peu derrière."""
+    return (Y_PAN[0] + 3.0 * min(1.0, max(0.0, (-9.5 - x) / 4.1)) ** 1.5 + 2.4 * max(0.0, (x - 9.0) / 7.0) ** 2)
+# dos (Middle) : biseau arrondi du haut du flanc au dessus, dessus bas sous la selle, entre épaules et housse de croupe
+X_DOS = (-3.3, 3.4)
+Y_DOS = (31.1, 31.4)
+Z_DOS = 6.5
+# housse de croupe (Base) : bande de côté par-dessus le flanc, biseau, dessus ; elle s'arrête devant la queue
+X_CRP = (5.4, 16.3)
+Y_CRP = (27.6, 29.2)
+Z_CRP = (9.6, 9.85)
+Y_CRP_TOP, Z_CRP_TOP = (32.1, 32.4), 6.4
+X_CRP_TOP = 14.0                  # le dessus s'arrête avant : le tronçon de queue se relève sous lui quand le moteur
+                                  # mêle la queue d'une réaction (SpeedUp) à l'allure (petit galop)
+# arrière de la croupe : ouvert pour la queue (le tronçon de queue du cheval externe, 10 px, balaie tout l'arrière de la
+# croupe presque en travers en fouettant, et les jambes arrière y reviennent au galop : rien n'y tient)
+# épaules (FrontLeft / FrontRight) : bande d'épaule au-dessus du flanc (près du pivot de l'épaule, qui bouge peu), biseau
+# et dessus ; poitrail devant, fendu au milieu (la gorge descend quand la tête s'abaisse : rien à |z| < 3,45, ni sous
+# y 25,45 à |z| < 5,05 : les pectoraux montent en virant) et ouvert sous y 22,6 pour les antérieurs ; les panneaux
+# intérieurs s'arrêtent à y 27,4 (encolure en V : au galop, le bas du couvre-cou descend devant eux quand la tête
+# secoue ou se relève, comme le moteur mélange les réactions à l'allure)
+X_EP = (-13.6, -7.9)
+Y_EP = (28.1, 30.45)              # le bas passe sous le haut du flanc
+X_COIN = -15.0                    # la bricole tourne le coin du poitrail, loin du flanc (l'épaule tourne en virant)
+Z_EP = (8.15, 8.4)
+Z_EP_TOP, Y_EP_TOP = (6.1, 7.25), (31.35, 31.6)
+X_PT = (-15.5, -15.2)
+Y_PT = (22.6, 28.9)
+Z_PT = (3.45, 5.05, 7.5)
+Y_PT_INT, Y_PT_INT_TOP = 25.45, 27.4
+Y_BRICOLE = (25.7, 26.6)
+# couvre-crinière (MainNeck1, repère NECK) : à gauche contre l'encolure, à droite hors des crins ; peu profond près de la
+# tête (les ganaches)
+Z_COU_G, Z_COU_D = (3.32, 3.62), (4.95, 5.25)
+A_COU = (3.8, 10.4)
+B_COU = ((3.8, -2.3), (6.4, -2.55), (8.6, -3.4), (10.4, -3.8))
+N_COU, B_COU_TOP = 10, -0.3
+# chanfrein (Skull, repère FACE) : plaque de b 0,05 à 0,35 au-dessus de la peau
+CH_A = (0.4, 4.6, 10.0)         # haut du front (devant les oreilles), fin du front, bout de la plaque
+CH_B = (0.05, 0.35)
+CH_Z = (3.05, 1.65)             # demi-largeur au front, au bout
+CH_BIS = 0.15                   # épaisseur du biseau du front (45 deg, hors de l'arête du crâne)
+CH_JOUE = ((0.6, 4.4), (-1.25, -0.35), (3.5, 3.75))
 
 # ---------------------------------------------------------------- thèmes
-# metal / finish : plaques ; edge / edge_finish : bords et arêtes ; rivet ; cloth : caparaçon et pans « a » ; cloth2 :
-# pans « b » ; lining : doublure ; trim : galons ; pan : (forme du bas, motif a, motif b, franges) ; symbol : motif
-# repoussé des flançois ; frontal / bosse / epaule / croupe : ornements ; feston : bas des plaques
+# cloth : drap ; hem : bas de l'ourlet ; trim : galons ; lining : doublure ; leather : selle et bride ; metal / finish /
+# edge : chanfrein (et lames) ; motif / motif_col / motif_out : grand motif des flancs ; glow : décalque lumineux du motif ;
+# dag : découpe de l'ourlet ; fringe : franges ; cou : drap ou lames ; frontal : ornement du front
 THEMES = {
-    "royale": dict(nom="Royale", metal="b9c2cf", finish="acier", edge="dcaa3a", edge_finish="or", rivet="f0d070",
-                   cloth="203f8c", cloth2="e8dfc6", lining="15306a", trim="dcaa3a", leather="3b2617", glow="ffd77a",
-                   gemme="d8283a", motif=mo.FLEUR, pan=("round", mo.FLEUR, mo.FLEUR, "e8b84a"), symbol=mo.LION,
-                   symbol_col="dcaa3a", frontal="fleuron", bosse="rosette", epaule="rosette", croupe="fleuron",
-                   feston="round"),
-    "guerrier": dict(nom="Guerrier", metal="5a5f68", finish="noir", edge="3c3f46", edge_finish="noir", rivet="c8962e",
-                     cloth="8e1c1c", cloth2="1e1e22", lining="4a0e0e", trim="c8962e", leather="2f1d12", glow="ffb050",
-                     gemme="ff8a3a", motif=mo.CROIX, pan=("point", mo.CROIX, mo.CROIX, None), symbol=mo.EPEES,
-                     symbol_col=None, frontal="pointe", bosse="pointe", epaule="pointe", croupe="pointes",
-                     feston="point", big_rivets=True),
-    "druide": dict(nom="Druide", metal="5e4428", finish="cuir", edge="9a7a34", edge_finish="bronze", rivet="c9a440",
-                   cloth="3d6b2a", cloth2="8a6a3a", lining="2c4f1f", trim="c9a440", leather="5a3c22", glow="c8f080",
-                   gemme="f0c040", motif=mo.FEUILLE, pan=("leaf", mo.FEUILLE, mo.FEUILLE, "6f9a3a"), symbol=mo.ARBRE,
-                   symbol_col="c9a440", frontal="rameau", bosse="feuille", epaule="feuille", croupe="feuillage",
-                   feston="round"),
-    "arcanique": dict(nom="Arcanique", metal="4a3a78", finish="email", edge="c0c8d8", edge_finish="acier",
-                      rivet="e0e4f0", cloth="5b2a8c", cloth2="2a1a40", lining="3a1a5e", trim="c99a3a", leather="2a1a30",
-                      glow="c070ff", gemme="d090ff", motif=mo.ETINCELLE, pan=("point", mo.ETINCELLE, mo.ETINCELLE,
-                                                                                "c0c8d8"),
-                      symbol=mo.ETOILE, symbol_col="c0c8d8", frontal="cristal", bosse="cristal", epaule="rosette",
-                      croupe="cristaux", feston="point"),
-    "ingenieur": dict(nom="Ingénieur", metal="b07a3a", finish="laiton", edge="b8683a", edge_finish="laiton",
-                      rivet="f0c070", cloth="4a2a5e", cloth2="6a4a2a", lining="33203f", trim="c08a3c", leather="2e1e16",
-                      glow="ffb060", gemme="ffb040", motif=mo.ROUAGE, pan=("round", mo.ROUAGE, mo.ROUAGE, "c08a3c"),
-                      symbol=mo.ENGRENAGE, symbol_col=None, frontal="lunettes", bosse="rouage", epaule="rouage",
-                      croupe="tuyaux", feston="round", rouage="laiton"),
-    "industrielle": dict(nom="Industrielle", metal="2c2c32", finish="noir", edge="d4a43c", edge_finish="laiton",
-                         rivet="d4a43c", cloth="2a2a30", cloth2="2a2a30", lining="1a1a1e", trim="d4a43c",
-                         leather="1a1614", glow="ff8a20", gemme="ff8a20", motif=mo.ROUAGE,
-                         pan=("square", mo.ROUAGE, None, None), pan_stripes="d4a43c", symbol=mo.FLAMME_ROUE,
-                         symbol_col="d4a43c", frontal="event", bosse="rouage", epaule="rouage", croupe="events",
-                         feston="square", rouage="gold", big_rivets=True),
-    "ruines": dict(nom="Ruines", metal="8a7a4a", finish="bronze", edge="6a6658", edge_finish="pierre", rivet="2fb8a8",
-                   cloth="8a6a44", cloth2="2f8a80", lining="5c4a32", trim="2fb8a8", leather="5a3e24", glow="40f0e0",
-                   gemme="40e0d0", motif=mo.SPIRALE, pan=("point", mo.SPIRALE, mo.SPIRALE, "e8e0c8"), symbol=mo.VISAGE,
-                   symbol_col=None, frontal="plumes", bosse="pierre", epaule="pierre", croupe="mousse", feston="point"),
-    "corsaire": dict(nom="Corsaire", metal="3a3a40", finish="noir", edge="d6a640", edge_finish="or", rivet="d6a640",
-                     cloth="1a1416", cloth2="8a1418", lining="120e10", trim="d6a640", leather="1e1414", glow="ff9040",
-                     gemme="d02030", motif=mo.LOSANGE, pan=("point", mo.LOSANGE, mo.LOSANGE, "d6a640"), symbol=mo.CRANE,
-                     symbol_col="d6a640", frontal="crane", bosse="chaine", epaule="rosette", croupe="crane",
-                     feston="point"),
-    "archimage": dict(nom="Archimage", metal="d9a83e", finish="or", edge="6a3aa0", edge_finish="email", rivet="f4e0a0",
-                      cloth="4b1f7a", cloth2="d2a23c", lining="2a1046", trim="e8b84a", leather="2a1640", glow="b860ff",
-                      gemme="d090ff", motif=mo.ETOILE[2:5], pan=("wave", mo.ETINCELLE, mo.ETINCELLE, "e8b84a"),
-                      symbol=mo.ETOILE, symbol_col="6a3aa0", frontal="cristal", bosse="etoile", epaule="rosette",
-                      croupe="cristal", feston="round"),
-    "chasseur_dragons": dict(nom="Chasseur de dragons", metal="e0d2b0", finish="os", edge="9a2a1a", edge_finish="cuir",
-                             rivet="c88a3a", cloth="7c1a12", cloth2="2a1a12", lining="4a120c", trim="c88a3a",
-                             leather="2a1a12", glow="ff7a2a", gemme="ff5a1a", motif=mo.ECAILLE,
-                             pan=("fang", mo.ECAILLE, mo.ECAILLE, None), symbol=mo.DRAGON, symbol_col="9a2a1a",
-                             frontal="cornes", bosse="griffe", epaule="os", croupe="crete_os", feston="point",
-                             scales=True),
+    "royale": dict(nom="Royale", cloth="20408e", hem="ece2c8", trim="e2b23e", lining="ece2c8", leather="4a2a16",
+                   metal="c8d0dc", finish="acier", edge="e2b23e", motif=mo.FLEUR_LYS, motif_col="e8bc44",
+                   motif_out="6a4a10", dag="round", fringe="e8c050", cou="drap", frontal="fleuron", gemme="d8283a",
+                   selle="8e1c22"),
+    "guerrier": dict(nom="Guerrier", cloth="9c1e1e", hem="1e1e24", trim="b8892c", lining="2a1012", leather="241612",
+                     metal="5c626c", finish="noir", edge="a8b0ba", motif=mo.CROIX_PATTEE, motif_col="222228",
+                     motif_out="b8892c", dag="point", cou="lames", frontal="pointe", gemme="ff8a3a", selle="1e1e24"),
+    "druide": dict(nom="Druide", cloth="3f6e2c", hem="6a4a2a", trim="c9a440", lining="2c4a1e", leather="5a3c22",
+                   metal="6e4e2c", finish="cuir", edge="b08a3c", motif=mo.ARBRE, motif_col="d8b84a",
+                   motif_out="2a4018", dag="leaf", cou="drap", frontal="rameau", gemme="f0c040", selle="6a4a2a"),
+    "arcanique": dict(nom="Arcanique", cloth="4e2a82", hem="22163c", trim="c4ccdc", lining="22163c", leather="2a1a30",
+                      metal="4a3a7c", finish="email", edge="c4ccdc", motif=mo.ROUE, motif_col="b878ff",
+                      motif_out="22163c", glow="c070ff", dag="point", cou="drap", frontal="cristal", gemme="d090ff",
+                      selle="22163c", yeux=0.8),
+    "ingenieur": dict(nom="Ingénieur", cloth="2c5c5a", hem="5a3a22", trim="c8963c", lining="1e3a38", leather="3a2416",
+                      metal="c08a3e", finish="laiton", edge="b8683a", motif=mo.ENGRENAGE, motif_col="d0a048",
+                      motif_out="1a3634", dag="square", cou="drap", frontal="lunettes", gemme="ffb040", selle="5a3a22"),
+    "industrielle": dict(nom="Industrielle", cloth="36363e", hem="1c1c20", trim="d4a43c", lining="1c1c20",
+                         leather="1a1614", metal="2e2e34", finish="noir", edge="d4a43c", motif=mo.FLAMME_ROUE,
+                         motif_col="ff9a30", motif_out="1c1c20", glow="ff8a20", dag="step", cou="drap",
+                         frontal="event", gemme="ff8a20", selle="1c1c20"),
+    "ruines": dict(nom="Ruines", cloth="a8864e", hem="2e8a80", trim="3cc4b4", lining="5c4a32", leather="5a3e24",
+                   metal="8a7a4a", finish="bronze", edge="c8b890", motif=bd.spirale_mask, motif_col="48e0d0",
+                   motif_out="4a3a22", glow="40f0e0", dag="step", cou="drap", frontal="plumes", gemme="40e0d0",
+                   selle="2e8a80"),
+    "corsaire": dict(nom="Corsaire", cloth="1c1a1e", hem="8c1619", trim="d6a640", lining="120e10", leather="1e1414",
+                     metal="3a3a40", finish="noir", edge="d6a640", motif=bd.rose_mask, motif_col="dcae48",
+                     motif_out="5a1010", dag="point", cou="drap", frontal="boussole", gemme="d02030", selle="8c1619"),
+    "archimage": dict(nom="Archimage", cloth="3c1f72", hem="d4a43e", trim="ecc250", lining="22104a", leather="2a1640",
+                      metal="dcae44", finish="or", edge="7a48b8", motif=mo.ETOILE, motif_col="f0c858",
+                      motif_out="22104a", glow="c890ff", dag="wave", cou="drap", frontal="cristal", gemme="d090ff",
+                      selle="22104a", sabots=True),
+    "chasseur_dragons": dict(nom="Chasseur de dragons", cloth="7e2016", hem="2a1a12", trim="e2d4b2", lining="3a120c",
+                             leather="2a1a12", metal="e2d4b2", finish="os", edge="6a3a20", motif=mo.DRAGON,
+                             motif_col="e8dab8", motif_out="2a0e08", dag="fang", cou="lames", frontal="cornes",
+                             gemme="ff5a1a", selle="2a1a12", scales=True, yeux=0.7),
 }
 
-# ---------------------------------------------------------------- atlas d'une armure
-
-ATLAS_SIZES = ((256, 256), (512, 256), (512, 512))
-
-
-def upper_cloth(w, h, th, key):
-    """Haut du caparaçon : drap brodé (semis du thème), galon en haut, ombre en bas (sous le haut des pans)."""
-    C, T = hexc(th["cloth"]), hexc(th["trim"])
-    a = cl.drape(w, h, C, T, key, th["motif"], T, step=(12, 11), border=(0, 4, 0, 0), folds=9)
-    if th.get("pan_stripes"):
-        S = hexc(th["pan_stripes"])
-        for x in range(w):
-            if (x // 9) % 3 == 1:
-                a[4:, x, :3] = mix(a[4:, x, :3], S * 0.8, 0.55)
-    if th.get("scales"):
-        sc = cl.scales(w, h, C * 1.05, key + "sc", edge=hexc("4a100a"))
-        a[4:, :, :3] = mix(a[4:, :, :3], sc[4:, :, :3], 0.7)
-    a[h - 6:, :, :3] *= np.linspace(0.85, 0.45, 6)[:, None, None]
-    return a
-
-
-def pan_tex(th, key, which):
-    """Pan « a », « b » ou doublure (« in ») du thème."""
-    shape, mot_a, mot_b, fringe = th["pan"]
-    C, C2, T = hexc(th["cloth"]), hexc(th["cloth2"]), hexc(th["trim"])
-    F = hexc(fringe) if fringe else None
-    if which == "in":
-        return bd.pan(28, 60, hexc(th["lining"]), T, key, shape, fringe=F, lining=True)
-    col = C if which == "a" else C2
-    mot = mot_a if which == "a" else mot_b
-    # motif : or sur le drap « a » ; sur le drap « b », la couleur du drap « a » (ou l'or s'ils se ressemblent)
-    mcol = T if which == "a" or np.abs(C - C2).sum() < 90 else C
-    mask = cl.scale_mask(mot, 2) if mot and len(mot) <= 6 else mot
-    stripes = hexc(th["pan_stripes"]) if th.get("pan_stripes") and which == "b" else None
-    a = bd.pan(28, 60, col, T, key, shape, motif=mask, motif_col=mcol, fringe=F, stripes=stripes)
-    if th.get("scales"):
-        sc = cl.scales(28, 60, col * 1.05, key + "sc", edge=hexc("4a100a"))
-        body = (a[..., 3] > 0) & (np.mgrid[0:60, 0:28][0] >= 7) & (np.mgrid[0:60, 0:28][0] < 34)
-        a[body, :3] = mix(a[body, :3], sc[body, :3], 0.75)
-    return a
-
-
-def plate_tex(th, key, w, h, b=3, rivet_step=6, **kw):
-    big = th.get("big_rivets", False)
-    return bd.plate(w, h, hexc(th["metal"]), hexc(th["edge"]), key, th["finish"], b=b, rivets=hexc(th["rivet"]),
-                    rivet_step=rivet_step + (1 if big else 0), **kw)
-
-
-def chanfrein_tex(th, key, w, h, front):
-    """Plaque de chanfrein : arête au milieu (le long du visage), cannelures rayonnantes, rivets, bord du thème."""
-    a = plate_tex(th, key, w, h, b=3, rivet_step=6, ridge="h", dome_k=0.18)
-    if not front:
-        yy, xx = np.mgrid[0:h, 0:w]
-        c = (h - 1) / 2
-        for k in (-2, -1, 1, 2):                      # cannelures en éventail vers le nez (u faible)
-            line = np.abs((yy - c) - k * 5.0 * (1 - 0.45 * xx / w)) < 0.5
-            line &= (xx > 4) & (xx < w - 4)
-            a[line, :3] = mix(a[line, :3], bd.WARM, 0.3)
-            a[np.roll(line, 1, axis=0), :3] *= 0.8
-    return a
-
-
-def croupe_top_tex(th, key):
-    """Dessus de la croupière (u le long du dos, v en travers) : arête au milieu, lames en travers, rivets."""
-    return plate_tex(th, key, 64, 84, b=3, rivet_step=7, ridge="h", flutes=5, dome_k=0.12)
-
-
-def boss_tex(th, key, n=16):
-    """Bosse ronde vue de face : métal du bord, bombée, gemme au centre (alpha hors du disque)."""
-    E, GEM = hexc(th["edge"]), hexc(th["gemme"])
-    a = bd.surface(n, n, E, key, th["edge_finish"], 0.3)
-    yy, xx = np.mgrid[0:n, 0:n]
-    c = (n - 1) / 2
-    d = np.hypot(xx - c, yy - c)
-    a[..., :3] *= (1.25 - 0.5 * d / c)[..., None]
-    a[(d > c - 1.4) & (d <= c), :3] = E * 0.55
-    a[(d > c - 2.4) & (d <= c - 1.4), :3] = mix(E, bd.WARM, 0.4)
-    g = d < c * 0.42
-    a[g, :3] = GEM
-    a[g & (xx + yy < 2 * c - 1), :3] = mix(GEM, bd.WHITE, 0.45)
-    a[d > c, 3] = 0
-    return a
-
-
-def ring_tex(T):
-    a = np.zeros((8, 8, 4))
-    yy, xx = np.mgrid[0:8, 0:8]
-    d = np.hypot(xx - 3.5, yy - 3.5)
-    ring = (d > 1.6) & (d < 3.9)
-    a[ring, :3] = T
-    a[ring & (xx + yy < 7), :3] = mix(T, [255, 250, 225], 0.45)
-    a[ring & (xx + yy > 8), :3] = T * 0.6
-    a[ring, 3] = 255
-    return a
-
-
-def glow_symbol(sym, col, k=2, size=32):
-    """Symbole lumineux sur fond transparent (décalque émissif)."""
-    a = np.zeros((size, size, 4))
-    mask = cl.scale_mask(sym, k) if k > 1 else sym
-    mh, mw = len(mask), max(len(r) for r in mask)
-    x0, y0 = (size - mw) // 2, (size - mh) // 2
-    dil = []
-    for j in range(mh):
-        row = ""
-        for i in range(mw):
-            hit = any(0 <= j + dj < mh and 0 <= i + di < len(mask[j + dj]) and mask[j + dj][i + di] in "#+-"
-                      for dj, di in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
-            row += "#" if hit else "."
-        dil.append(row)
-    cl.stamp(a, dil, x0, y0, np.asarray(col, float) * 0.45)
-    cl.stamp(a, mask, x0, y0, mix(col, [255, 255, 255], 0.25))
-    return a
-
-
-def regions(aid, th):
-    """Les régions de l'atlas : (nom, w, h, mode, densité, peintre)."""
-    C, C2, T, L = (hexc(th[k]) for k in ("cloth", "cloth2", "trim", "leather"))
-    M, E = hexc(th["metal"]), hexc(th["edge"])
-    G, GEM = hexc(th["glow"]), hexc(th["gemme"])
-    fe = th["feston"]
-    sym = th["symbol"]
-    symc = hexc(th["symbol_col"]) if th.get("symbol_col") else None
-    regs = [
-        ("drap", 108, 64, "full", 6, lambda: upper_cloth(108, 64, th, aid + "dr")),
-        ("drap_av", 56, 64, "full", 6, lambda: upper_cloth(56, 64, th, aid + "da")),
-        ("croupe_dessus", 64, 84, "full", 5, lambda: croupe_top_tex(th, aid + "cd")),
-        ("croupe_biseau", 102, 14, "full", 8, lambda: plate_tex(th, aid + "cz", 102, 14, b=2, rivet_step=7)),
-        ("croupe", 102, 26, "full", 8, lambda: plate_tex(th, aid + "cp", 102, 26, rivet_step=7, lames=1,
-                                                          scallop=fe, scallop_depth=0.2)),
-        ("flanchard", 42, 68, "full", 8, lambda: plate_tex(th, aid + "fl", 42, 68, rivet_step=6, motif=sym,
-                                                            motif_col=symc, scallop=fe, scallop_depth=0.08)),
-        ("aile", 50, 46, "full", 8, lambda: plate_tex(th, aid + "ai", 50, 46, rivet_step=6, lames=1, scallop=fe,
-                                                       scallop_depth=0.12)),
-        ("peytral", 46, 34, "full", 8, lambda: plate_tex(th, aid + "pe", 46, 34, rivet_step=6, flutes=4)),
-        ("chanfrein_b", 50, 52, "full", 8, lambda: chanfrein_tex(th, aid + "cb", 50, 52, False)),
-        ("chanfrein_h", 36, 52, "full", 8, lambda: chanfrein_tex(th, aid + "ch", 36, 52, True)),
-        ("bord", 80, 12, "full", 8, lambda: plate_tex(th, aid + "bo", 80, 12, b=2, rivet_step=7)),
-        ("joue", 28, 14, "full", 8, lambda: plate_tex(th, aid + "jo", 28, 14, b=2, rivet_step=6, scallop=fe,
-                                                       scallop_depth=0.2)),
-        ("lame", 14, 26, "full", 8, lambda: bd.lame(14, 26, M, E, aid + "la", th["finish"], hexc(th["rivet"]))),
-        ("pan_a", 28, 60, "full", 8, lambda: pan_tex(th, aid + "pa", "a")),
-        ("pan_b", 28, 60, "full", 8, lambda: pan_tex(th, aid + "pb", "b")),
-        ("pan_in", 28, 60, "full", 8, lambda: pan_tex(th, aid + "pi", "in")),
-        ("dessus", 30, 90, "full", 5, lambda: cl.drape(30, 90, C, T, aid + "de", th["motif"], T, step=(10, 11),
-                                                        border=(0, 0, 3, 3), folds=6)),
-        ("metal", 64, 16, "tile", 4, lambda: bd.surface(64, 16, M, aid + "m", th["finish"])),
-        ("edge", 32, 16, "tile", 4, lambda: bd.surface(32, 16, E, aid + "e", th["edge_finish"], 0.4)),
-        ("gold", 16, 16, "tile", 4, lambda: cl.gold(16, 16, T, aid + "g")),
-        ("leather", 64, 8, "tile", 4, lambda: bd.leather_strap(64, 8, L, aid + "l", stitch=mix(T, L, 0.45),
-                                                               studs=T, stud_step=7)),
-        ("lining", 32, 32, "tile", 2, lambda: bd.lining(32, 32, hexc(th["lining"]), aid + "li")),
-        ("cloth", 48, 24, "tile", 4, lambda: cl.cloth(48, 24, cl._sat(C, 1.15), aid + "c", None, T)),
-        ("trim", 64, 8, "tile", 4, lambda: cl.braid(64, 8, T, aid + "t")),
-        ("dark", 8, 8, "tile", 2, lambda: cl.flat(8, 8, L * 0.5, aid + "d")),
-        ("glow", 16, 16, "tile", 4, lambda: cl.glow(16, 16, G, aid + "w")),
-        ("runes", 64, 16, "tile", 4, lambda: cl.runes(64, 16, G, aid + "r")),
-        ("gemme", 8, 8, "full", 4, lambda: cl.gem(8, 8, GEM, aid + "gm")),
-        ("anneau", 8, 8, "full", 4, lambda: ring_tex(T)),
-        ("boucle", 8, 8, "full", 4, lambda: bd.buckle(8, 8, T, aid + "bc")),
-        ("bosse", 16, 16, "full", 4, lambda: boss_tex(th, aid + "bs")),
-    ]
-    extra = ATLAS_EXTRA.get(aid)
-    if extra:
-        regs += extra(th)
-    return regs
-
-
-def build_atlas(aid, th):
-    regs = sorted(regions(aid, th), key=lambda r: (-r[2], -r[1]))
-    for w, h in ATLAS_SIZES:
-        A = cl.Atlas(w, h, density=4)
-        try:
-            for name, rw, rh, mode, dens, _ in regs:
-                A.alloc(name, rw, rh, mode=mode, density=dens)
-        except ValueError:
-            continue
-        for name, rw, rh, mode, dens, paint in regs:
-            A.paint(name, paint())
-        return A
-    raise ValueError("atlas trop petit pour %s" % aid)
-
-
-def _extra_druide(th):
-    return [("feuilles", 32, 32, "tile", 4, lambda: cl.leaves(32, 32, "fd")),
-            ("bois", 32, 16, "tile", 4, lambda: bd.surface(32, 16, hexc("8a6238"), "bois", "bois")),
-            ("fleur", 8, 8, "tile", 2, lambda: cl.flat(8, 8, hexc("e88ab8"), "fl1")),
-            ("fleur2", 8, 8, "tile", 2, lambda: cl.flat(8, 8, hexc("f4f0e0"), "fl2"))]
-
-
-def _extra_ingenieur(th):
-    return [("verre", 16, 16, "full", 4, lambda: cl.lens(16, 16, "lv")),
-            ("cuivre", 32, 8, "tile", 4, lambda: cl.metal(32, 8, hexc("b8683a"), "cu", rivet=None, edge=True)),
-            ("laiton", 32, 16, "tile", 4, lambda: cl.gold(32, 16, hexc("c8963c"), "la"))]
-
-
-def _extra_industrielle(th):
-    def grille():
-        g = cl.glow(16, 16, hexc("ff8a20"), "gr")
-        g[::3, :, :3] = hexc("2a1a10")
-        return g
-    return [("cuivre", 32, 8, "tile", 4, lambda: cl.metal(32, 8, hexc("b8683a"), "cu2", rivet=None)),
-            ("grille", 16, 16, "tile", 4, grille)]
-
-
-def _extra_ruines(th):
-    def plume():
-        pl = cl.cloth(16, 16, hexc("e8e0c8"), "pl", None, None)
-        pl[:, 7:9, :3] = hexc("5a4a3a")
-        pl[10:, :, :3] = hexc("2fb8a8")
-        return pl
-    return [("pierre", 32, 32, "tile", 4, lambda: bd.surface(32, 32, hexc("8a8f84"), "pi", "pierre")),
-            ("mousse", 32, 16, "tile", 4, lambda: cl.leaves(32, 16, "mo", base="3f6a2a", light="6f9a3a",
-                                                             flowers=("4fd8c8",))),
-            ("plume", 16, 16, "tile", 4, plume),
-            ("os_perle", 8, 8, "tile", 2, lambda: cl.flat(8, 8, hexc("e8dcc0"), "op"))]
-
-
-def _extra_corsaire(th):
-    def crane():
-        a = cl.flat(16, 16, hexc("1a1416"), "crn")
-        cl.stamp(a, mo.CRANE, 0, 0, hexc("d6a640"))
-        return a
-    return [("rouge", 32, 16, "tile", 4, lambda: cl.cloth(32, 16, hexc("8a1418"), "ro", mo.POINT, hexc("d6a640"),
-                                                         step=(8, 8))),
-            ("chaine", 32, 8, "full", 4, lambda: bd.chain(32, 8, hexc("d6a640"), "ch")),
-            ("crane", 16, 16, "full", 4, crane)]
-
-
-def _extra_archimage(th):
-    return [("glowsym", 32, 32, "full", 4, lambda: glow_symbol(th["symbol"], hexc(th["glow"]))),
-            ("cristal", 16, 16, "tile", 4, lambda: cl.glow(16, 16, hexc("d090ff"), "cr"))]
-
-
-def _extra_chasseur(th):
-    return [("os", 32, 32, "tile", 4, lambda: cl.bone_tex(32, 32, "os")),
-            ("ecailles", 32, 16, "tile", 4, lambda: cl.scales(32, 16, hexc("9a2a1a"), "ec", edge=hexc("4a100a")))]
-
-
-def _extra_arcanique(th):
-    return [("glowsym", 32, 32, "full", 4, lambda: glow_symbol(mo.ROUE, hexc(th["glow"]))),
-            ("cristal", 16, 16, "tile", 4, lambda: cl.glow(16, 16, hexc("d090ff"), "cr"))]
-
-
-def _extra_guerrier(th):
-    return [("acier", 16, 16, "tile", 4, lambda: bd.surface(16, 16, hexc("9aa0aa"), "pt", "acier"))]
-
-
-ATLAS_EXTRA = {"druide": _extra_druide, "ingenieur": _extra_ingenieur, "industrielle": _extra_industrielle,
-               "ruines": _extra_ruines, "corsaire": _extra_corsaire, "archimage": _extra_archimage,
-               "chasseur_dragons": _extra_chasseur, "arcanique": _extra_arcanique, "guerrier": _extra_guerrier}
-
-
 # ---------------------------------------------------------------- outils de pose
+
 
 def sides(fn):
     """Appelle fn(sg, suffix) pour la gauche (sg = -1, z négatif) puis la droite (sg = +1)."""
@@ -458,11 +215,430 @@ def boxz(m, bone, name, x0, x1, y0, y1, sg, z0, z1, mats, **kw):
     return m.cube(bone, name, (x0, y0, a), (x1, y1, b), mats, **kw)
 
 
-def side_mats(sg, out, inner=None, edge="edge", top=None, bottom="same"):
-    d = {"all": edge, out_face(sg): out, in_face(sg): inner, "up": top if top is not None else edge}
-    if bottom != "same":
-        d["down"] = bottom
-    return d
+def uv(region, u0, v0, u1, v1, flip_u=False, flip_v=False):
+    """Portion (fractions) d'une région de l'atlas ; flip : texture retournée sur la face."""
+    if flip_u:
+        u0, u1 = u1, u0
+    if flip_v:
+        v0, v1 = v1, v0
+    return (region, u0, v0, u1, v1)
+
+
+def slab(m, bone, name, p0, p1, axis, lo, hi, t, out, mats_out, mats_in=None, edge=None, extend=0.0):
+    """Plaque mince dont la face extérieure passe par p0 et p1 (repère brut, au repos), d'épaisseur t vers l'intérieur
+    (à l'opposé de out), étendue de lo à hi le long de axis (unitaire, perpendiculaire à p1 - p0). La face extérieure
+    reçoit mats_out avec u de p0 vers p1 et v le long de axis. Renvoie l'élément."""
+    ax = np.asarray(axis, float)
+    ax = ax / np.linalg.norm(ax)
+    p0 = np.asarray(p0, float) - ax * (np.asarray(p0, float) @ ax)
+    p1 = np.asarray(p1, float) - ax * (np.asarray(p1, float) @ ax)
+    e1 = p1 - p0
+    L = float(np.linalg.norm(e1))
+    e1 = e1 / L
+    e2 = np.cross(ax, e1)
+    flipped = e2 @ np.asarray(out, float) < 0
+    if flipped:
+        e1, e2 = -e1, -e2
+    c = (p0 + p1) / 2 - e2 * t / 2 + ax * (lo + hi) / 2
+    R = np.column_stack([e1, e2, ax])
+    mo_ = mats_out
+    if flipped and isinstance(mats_out, tuple):
+        r, u0, v0, u1, v1 = mats_out
+        mo_ = (r, u1, v0, u0, v1)
+    elif flipped and isinstance(mats_out, str):
+        mo_ = (mats_out, 1, 0, 0, 1)
+    return m.oriented(bone, name, c, R, (L + 2 * extend, t, hi - lo), {"all": edge, "up": mo_, "down": mats_in})
+
+
+class Atlas2(cl.Atlas):
+    """Atlas dont une face peut prendre une portion de région : (nom, u0, v0, u1, v1) en fractions."""
+
+    def region_uv(self, name, fw, fh, key):
+        if isinstance(name, tuple):
+            reg, u0, v0, u1, v1 = name
+            x, y, w, h = self.regions[reg][:4]
+            return (x + u0 * w, y + v0 * h, x + u1 * w, y + v1 * h)
+        return super().region_uv(name, fw, fh, key)
+
+
+# ---------------------------------------------------------------- peinture
+
+D_DRAP = 4.5                    # texels par pixel des draps
+D_PLAQUE = 8                    # texels par pixel du chanfrein
+Y_LO, Y_HI = Y_PAN[0], Y_CRP_TOP[1]
+
+
+def lum(y):
+    """Éclairage d'en haut : 0,80 à l'ourlet, 1,06 sur le dessus de la croupe."""
+    t = (np.asarray(y, float) - Y_LO) / (Y_HI - Y_LO)
+    return 0.80 + 0.26 * np.clip(t, 0, 1)
+
+
+def pan_xs():
+    """Les bandes du bas d'un flanc : [(x0, x1)] (recouvrements compris)."""
+    x0, x1 = X_CAP
+    w = (x1 - x0) / N_PAN
+    out = []
+    for k in range(N_PAN):
+        a = x0 + k * w - (PAN_OVER / 2 if k else 0)
+        b = x0 + (k + 1) * w + (PAN_OVER / 2 if k < N_PAN - 1 else 0)
+        out.append((a, b))
+    return out
+
+
+def neck_slices():
+    """Tranches du couvre-crinière : [(a0, a1, b_bas)]."""
+    a0, a1 = A_COU
+    w = (a1 - a0) / N_COU
+    pa, pb = [p[0] for p in B_COU], [p[1] for p in B_COU]
+    return [(a0 + k * w, a0 + (k + 1) * w, float(np.interp(a0 + (k + 0.5) * w, pa, pb))) for k in range(N_COU)]
+
+
+MOTIF_C = (2.2, 24.3)           # centre du grand motif des flancs (x, y)
+
+
+class Peintre:
+    """Les régions peintes d'une barde (palette du thème)."""
+
+    def __init__(self, aid, th):
+        self.aid, self.th = aid, th
+        self.C, self.HM, self.T = hexc(th["cloth"]), hexc(th["hem"]), hexc(th["trim"])
+        self.L, self.LE = hexc(th["lining"]), hexc(th["leather"])
+        self.M, self.E = hexc(th["metal"]), hexc(th["edge"])
+
+    def drap(self, w, h, ys, col=None, var=0.022):
+        col = self.C if col is None else col
+        a = bd._rgba(w, h, col)
+        ys = np.broadcast_to(np.asarray(ys, float), (h,))
+        a[..., :3] *= lum(ys)[:, None, None]
+        if var:
+            r = cl._rng("drap", self.aid, w, h)
+            lf = bd.lowfreq(w, h, r, max(6, min(w, h) // 2))
+            a[..., :3] *= (1 + var * lf)[..., None]
+        return a
+
+    def ourlet(self, a, ys, cols, bottoms):
+        """Bas d'une pièce : pour chaque bande (c0, c1) de colonnes et son bas (px), couleur d'ourlet sous le galon,
+        plis, découpe (ou franges) du thème ; transparent sous le bas."""
+        h, w = a.shape[:2]
+        ys = np.asarray(ys, float)
+        idx = np.arange(h)
+        rb_s = []
+        for (c0, c1), yb in zip(cols, bottoms):
+            x0, x1 = max(0, int(math.floor(c0 + 0.01))), min(w, int(math.ceil(c1 - 0.01)))
+            rb = int(round(np.interp(-yb, -ys, idx + 0.5)))
+            rh = int(round(np.interp(-(yb + HEM_H), -ys, idx + 0.5)))
+            a[rh:rb, x0:x1, :3] = self.HM * lum(ys[rh:rb])[:, None, None] * 1.05
+            bd.galon_h(a, rh - 3, rh + 1, x0, x1, self.T, dots=False)
+            a[rb:, x0:x1, 3] = 0
+            rb_s.append(rb)
+        bd.pleats(a, cols, int(np.searchsorted(-ys, -Y_PAN[1])), fade=8, k=0.09)
+        dep = int(round(0.95 * D_DRAP))
+        for (c0, c1), rb in zip(cols, rb_s):
+            if self.th.get("fringe"):
+                x0, x1 = max(0, int(math.floor(c0 + 0.01))), min(w, int(math.ceil(c1 - 0.01)))
+                bd.fringe_cut(a[:, x0:x1], 4, hexc(self.th["fringe"]), top=rb)
+            else:
+                bd.hem_cut(a, [(c0, c1)], dep, self.th["dag"], rim=self.HM * 0.55, top=rb)
+        return a
+
+    # -------------------------------------------------------- flancs et pans (une seule texture : un seul tissu)
+    def flanc(self, W, H):
+        x0, x1 = X_CAP
+        yt, yb = Y_CAP[1], Y_PAN[0]
+        ys = yt - (np.arange(H) + 0.5) / H * (yt - yb)
+        a = self.drap(W, H, ys)
+        X = lambda x: (x - x0) / (x1 - x0) * W  # noqa: E731
+        Y = lambda y: (yt - y) / (yt - yb) * H  # noqa: E731
+        xs = x0 + (np.arange(W) + 0.5) / W * (x1 - x0)
+        a[..., :3] *= (1 - 0.13 * ((xs - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2)[None, :, None]
+        cols = [(X(p), X(q)) for p, q in pan_xs()]
+        bottoms = [pan_bottom((p + q) / 2) for p, q in pan_xs()]
+        # galons des bords de devant et de derrière
+        bd.galon_v(a, 0, 3, 0, H, self.T, dots=False)
+        bd.galon_v(a, W - 3, W, 0, H, self.T, dots=False)
+        # grand motif brodé
+        self.motif(a, X(MOTIF_C[0]), Y(MOTIF_C[1]))
+        self.ourlet(a, ys, cols, bottoms)
+        return a
+
+    def motif(self, a, cx, cy, glow=False):
+        th = self.th
+        mask = th["motif"]() if callable(th["motif"]) else bd.epx(th["motif"])
+        col = hexc(th.get("glow") or th["motif_col"]) if glow else hexc(th["motif_col"])
+        out = mix(col, [255, 255, 255], 0.0) * 0.45 if glow else hexc(th["motif_out"])
+        bd.big_motif(a, mask, cx, cy, col, outline=out)
+
+    def motif_glow(self, n):
+        a = np.zeros((n, n, 4))
+        self.motif(a, n / 2, n / 2, glow=True)
+        return a
+
+    def pan_in(self):
+        a = bd._rgba(16, 32, self.L * 0.85)
+        a[..., :3] *= np.linspace(1.0, 0.8, 32)[:, None, None]
+        return a
+
+    # -------------------------------------------------------- dos, croupe
+    def dessus(self, w, h, y, galon=None, scales=False):
+        a = self.drap(w, h, y)
+        if scales:
+            sc = cl.scales(w, h, self.C * lum(y) * 1.04, self.aid + "sc", edge=self.C * 0.55)
+            a[..., :3] = mix(a[..., :3], sc[..., :3], 0.6)
+        for g in galon or ():
+            if g == "t":
+                bd.galon_h(a, 0, 3, 0, w, self.T, dots=False)
+            elif g == "b":
+                bd.galon_h(a, h - 3, h, 0, w, self.T, dots=False)
+            elif g == "l":
+                bd.galon_v(a, 0, 3, 0, h, self.T, dots=False)
+            elif g == "r":
+                bd.galon_v(a, w - 3, w, 0, h, self.T, dots=False)
+        return a
+
+    def biseau(self, w, h, y0, y1):
+        """Biseau : u le long de la pente (de y0 à y1), v le long de l'os."""
+        ys = np.linspace(y0, y1, w)
+        a = bd._rgba(w, h, self.C)
+        a[..., :3] *= lum(ys)[None, :, None]
+        return a
+
+    def croupe_cote(self, w, h):
+        ys = np.linspace(Y_CRP[1], Y_CRP[0], h)
+        a = self.drap(w, h, ys)
+        bd.galon_h(a, h - 3, h, 0, w, self.T, dots=False)
+        bd.galon_v(a, w - 3, w, 0, h, self.T, dots=False)
+        return a
+
+    # -------------------------------------------------------- épaules et poitrail
+    def bande(self, w, h, y0, y1, galon=""):
+        """Bande de drap sans ourlet (le bas passe sous une autre pièce) : dégradé de haut en bas, galons."""
+        ys = y1 - (np.arange(h) + 0.5) / h * (y1 - y0)
+        a = self.drap(w, h, ys)
+        if "l" in galon:
+            bd.galon_v(a, 0, 3, 0, h, self.T, dots=False)
+        if "r" in galon:
+            bd.galon_v(a, w - 3, w, 0, h, self.T, dots=False)
+        return a
+
+    def epaule(self, w, h, y0, y1, galon="", n_dags=4):
+        ys = y1 - (np.arange(h) + 0.5) / h * (y1 - y0)
+        a = self.drap(w, h, ys)
+        if "l" in galon:
+            bd.galon_v(a, 0, 3, 0, h, self.T, dots=False)
+        if "r" in galon:
+            bd.galon_v(a, w - 3, w, 0, h, self.T, dots=False)
+        cols = [(k * w / n_dags, (k + 1) * w / n_dags) for k in range(n_dags)]
+        self.ourlet(a, ys, cols, [y0] * n_dags)
+        return a
+
+    def poitrail_int(self, w, h):
+        ys = np.linspace(Y_PT_INT_TOP, Y_PT_INT, h)
+        a = self.drap(w, h, ys)
+        bd.galon_v(a, w - 3, w, 0, h, self.T, dots=False)
+        bd.galon_h(a, h - 3, h, 0, w, self.T, dots=False)
+        return a
+
+    # -------------------------------------------------------- couvre-crinière
+    def cou(self, w, h):
+        """u de la tête vers le garrot, v du haut (crête) vers le bas ; galon en bas de chaque tranche, en haut, devant."""
+        depth = -min(b for _, _, b in neck_slices()) + B_COU_TOP
+        a = bd._rgba(w, h, self.C)
+        a[..., :3] *= np.linspace(1.04, 0.90, h)[:, None, None]
+        bd.galon_h(a, 0, 3, 0, w, self.T, dots=False)
+        bd.galon_v(a, 0, 3, 0, h, self.T, dots=False)
+        a0, a1 = A_COU
+        for s0, s1, b in neck_slices():
+            c0, c1 = int(round((s0 - a0) / (a1 - a0) * w)), int(round((s1 - a0) / (a1 - a0) * w))
+            yb = int(round((B_COU_TOP - b) / depth * h))
+            bd.galon_h(a, yb - 4, yb, c0, c1, self.T, dots=False)
+            a[yb - 1:yb, c0:c1, :3] = self.T * 0.5
+        return a
+
+    # -------------------------------------------------------- selle
+    def selle(self, w, h):
+        S = hexc(self.th["selle"])
+        a = bd._rgba(w, h, S)
+        a[..., :3] *= np.linspace(1.08, 0.86, h)[:, None, None]
+        bd.galon_h(a, 0, 2, 0, w, self.T, dots=False)
+        bd.galon_h(a, h - 2, h, 0, w, self.T, dots=False)
+        bd.galon_v(a, 0, 2, 0, h, self.T, dots=False)
+        bd.galon_v(a, w - 2, w, 0, h, self.T, dots=False)
+        return a
+
+    # -------------------------------------------------------- chanfrein
+    def plaque(self, w, h, rims, ridge=None):
+        return bd.plaque(w, h, self.M, self.E, self.th["finish"], rims=rims, ridge=ridge, key=self.aid + str(w) + rims)
+
+
+def regions(aid, th):
+    """Les régions de l'atlas : (nom, w, h, mode, densité, peintre)."""
+    P = Peintre(aid, th)
+    T, LE, G = P.T, P.LE, hexc(th.get("glow") or th["trim"])
+    GEM = hexc(th["gemme"])
+    d = D_DRAP
+    FW = int(round((X_CAP[1] - X_CAP[0]) * d))
+    FH = int(round((Y_CAP[1] - Y_PAN[0]) * d))
+    crp_l = int(round((X_CRP[1] - X_CRP[0]) * d))
+    crt_l = int(round((X_CRP_TOP - X_CRP[0]) * d))
+    bis = lambda p, q: int(round(math.hypot(p[0] - q[0], p[1] - q[1]) * d)) + 1  # noqa: E731
+    cou_w = int(round((A_COU[1] - A_COU[0]) * d))
+    cou_h = int(round((-min(b for _, _, b in neck_slices()) + B_COU_TOP) * d))
+    ep_w, ep_h = int(round((X_EP[1] - X_EP[0]) * d)), int(round((Y_EP[1] - Y_EP[0]) * d))
+    pt_w, pt_h = int(round((Z_PT[2] - Z_PT[1]) * d)), int(round((Y_PT[1] - Y_PT[0]) * d))
+    pi_w, pi_h = int(round((Z_PT[1] - Z_PT[0]) * d)), int(round((Y_PT_INT_TOP - Y_PT_INT) * d))
+    dp = D_PLAQUE
+    chf = (int(round((CH_A[1] - CH_A[0]) * dp)), int(round(2 * CH_Z[0] * dp)))
+    chn = (int(round((CH_A[2] - CH_A[1]) * dp)), int(round(2 * CH_Z[1] * dp)))
+    regs = [
+        ("flanc", FW, FH, "full", d, lambda: P.flanc(FW, FH)),
+        ("pan_in", 16, 32, "full", 4, P.pan_in),
+        ("dos", int(round((X_DOS[1] - X_DOS[0]) * d)), int(round(2 * Z_DOS * d)), "full", d,
+         lambda: P.dessus(int(round((X_DOS[1] - X_DOS[0]) * d)), int(round(2 * Z_DOS * d)), Y_DOS[1])),
+        ("dos_biseau", bis((Y_CAP[1], Z_CAP[1]), (Y_DOS[1], Z_DOS)), int(round((X_DOS[1] - X_DOS[0]) * d)), "full", d,
+         lambda: P.biseau(bis((Y_CAP[1], Z_CAP[1]), (Y_DOS[1], Z_DOS)), int(round((X_DOS[1] - X_DOS[0]) * d)),
+                          Y_CAP[1], Y_DOS[1])),
+        ("croupe_cote", crp_l, int(round((Y_CRP[1] - Y_CRP[0]) * d)) + 1, "full", d,
+         lambda: P.croupe_cote(crp_l, int(round((Y_CRP[1] - Y_CRP[0]) * d)) + 1)),
+        ("croupe_biseau", bis((Y_CRP[1], Z_CRP[1]), (Y_CRP_TOP[1], Z_CRP_TOP)), crp_l, "full", d,
+         lambda: P.biseau(bis((Y_CRP[1], Z_CRP[1]), (Y_CRP_TOP[1], Z_CRP_TOP)), crp_l, Y_CRP[1], Y_CRP_TOP[1])),
+        ("croupe_dessus", crt_l, int(round(2 * Z_CRP_TOP * d)), "full", d,
+         lambda: P.dessus(crt_l, int(round(2 * Z_CRP_TOP * d)), Y_CRP_TOP[1], galon="r",
+                          scales=th.get("scales", False))),
+        ("epaule", ep_w, ep_h, "full", d, lambda: P.bande(ep_w, ep_h, Y_EP[0], Y_EP[1], "l")),
+        ("epaule_biseau", bis((Y_EP[1], Z_EP[1]), (Y_EP_TOP[1], Z_EP_TOP[1])), ep_w, "full", d,
+         lambda: P.biseau(bis((Y_EP[1], Z_EP[1]), (Y_EP_TOP[1], Z_EP_TOP[1])), ep_w, Y_EP[1], Y_EP_TOP[1])),
+        ("epaule_dessus", ep_w, int(round((Z_EP_TOP[1] - Z_EP_TOP[0]) * d)) + 1, "full", d,
+         lambda: P.dessus(ep_w, int(round((Z_EP_TOP[1] - Z_EP_TOP[0]) * d)) + 1, Y_EP_TOP[1])),
+        ("poitrail", pt_w, pt_h, "full", d, lambda: P.epaule(pt_w, pt_h, Y_PT[0], Y_PT[1], galon="r", n_dags=2)),
+        ("poitrail_int", pi_w, pi_h, "full", d, lambda: P.poitrail_int(pi_w, pi_h)),
+        ("cou", cou_w, cou_h, "full", d, lambda: P.cou(cou_w, cou_h)),
+        ("cou_crete", cou_w, int(round(3.5 * d)), "full", d,
+         lambda: P.dessus(cou_w, int(round(3.5 * d)), 38.0, galon="b")),
+        ("selle", 28, 28, "full", 4, lambda: P.selle(28, 28)),
+        ("chanfrein_front", chf[0], chf[1], "full", dp, lambda: P.plaque(chf[0], chf[1], "r", ridge="h")),
+        ("chanfrein_nez", chn[0], chn[1], "full", dp, lambda: P.plaque(chn[0], chn[1], "l", ridge="h")),
+        ("chanfrein_aile", 44, 12, "full", dp, lambda: P.plaque(44, 12, "tl")),
+        ("chanfrein_biseau", chf[0], 9, "full", dp, lambda: P.plaque(chf[0], 9, "b")),
+        ("chanfrein_joue", 30, 9, "full", dp, lambda: P.plaque(30, 9, "bl")),
+        ("garde", 12, 14, "full", dp, lambda: P.plaque(12, 14, "tlr")),
+        ("lame", 14, 26, "full", 8, lambda: bd.plaque(14, 26, P.M, P.E, th["finish"], rims="tblr", key=aid + "la")),
+        ("metal", 32, 16, "tile", 4, lambda: bd.plaque(32, 16, P.M, P.E, th["finish"], rims="", key=aid + "m")),
+        ("edge", 32, 16, "tile", 4, lambda: bd.plaque(32, 16, P.E, P.E, "or", rims="", key=aid + "e")),
+        ("gold", 16, 16, "tile", 4, lambda: bd.plaque(16, 16, T, T, "or", rims="", key=aid + "g")),
+        ("leather", 64, 8, "tile", 4, lambda: bd.leather_strap(64, 8, LE, aid + "l", stitch=mix(T, LE, 0.45))),
+        ("bricole", 64, 8, "tile", 4, lambda: bd.leather_strap(64, 8, LE, aid + "b", stitch=mix(T, LE, 0.45),
+                                                               studs=T, stud_step=7)),
+        ("lining", 32, 32, "tile", 2, lambda: P.drap(32, 32, 16.0, mix(P.L, P.C, 0.5) * 0.6, var=0)),
+        ("trim", 32, 8, "tile", 4, lambda: bd.galon_h(bd._rgba(32, 8, T), 0, 8, 0, 32, T, dots=False)),
+        ("glow", 16, 16, "tile", 4, lambda: cl.glow(16, 16, G, aid + "w")),
+        ("gemme", 8, 8, "full", 4, lambda: cl.gem(8, 8, GEM, aid + "gm")),
+        ("anneau", 8, 8, "full", 4, lambda: ring_tex(T)),
+    ]
+    if th.get("glow"):
+        regs.append(("motif_glow", 36, 36, "full", d, lambda: P.motif_glow(36)))
+    extra = ATLAS_EXTRA.get(th["frontal"])
+    if extra:
+        regs += extra(aid, th)
+    return regs
+
+
+def ring_tex(T):
+    a = np.zeros((8, 8, 4))
+    yy, xx = np.mgrid[0:8, 0:8]
+    d = np.hypot(xx - 3.5, yy - 3.5)
+    ring = (d > 1.6) & (d < 3.9)
+    a[ring, :3] = T
+    a[ring & (xx + yy < 7), :3] = mix(T, [255, 250, 225], 0.45)
+    a[ring & (xx + yy > 8), :3] = T * 0.6
+    a[ring, 3] = 255
+    return a
+
+
+def symbol_tex(mask, col, bg=None, n=16):
+    """Petit symbole (fleuron du front...) sur fond transparent ou uni."""
+    a = np.zeros((n, n, 4)) if bg is None else bd._rgba(n, n, bg)
+    bd.big_motif(a, mask, n / 2, n / 2, col, outline=np.asarray(col, float) * 0.45)
+    return a
+
+
+def _ex_fleuron(aid, th):
+    return [("fleuron", 16, 16, "full", 4, lambda: symbol_tex(mo.FLEUR_LYS, hexc(th["trim"])))]
+
+
+def _ex_rameau(aid, th):
+    return [("feuilles", 32, 32, "tile", 4, lambda: cl.leaves(32, 32, "fd")),
+            ("fleur", 8, 8, "tile", 2, lambda: cl.flat(8, 8, hexc("e88ab8"), "fl1")),
+            ("fleur2", 8, 8, "tile", 2, lambda: cl.flat(8, 8, hexc("f4f0e0"), "fl2"))]
+
+
+def _ex_cristal(aid, th):
+    return [("cristal", 16, 16, "tile", 4, lambda: cl.glow(16, 16, hexc(th["glow"]), "cr"))]
+
+
+def _ex_lunettes(aid, th):
+    return [("verre", 16, 16, "full", 4, lambda: cl.lens(16, 16, "lv")),
+            ("laiton", 32, 16, "tile", 4, lambda: bd.plaque(32, 16, hexc("c8963c"), hexc("c8963c"), "laiton", rims="",
+                                                            key="la"))]
+
+
+def _ex_event(aid, th):
+    def grille():
+        g = cl.glow(16, 16, hexc(th["glow"]), "gr")
+        g[::3, :, :3] = hexc("2a1a10")
+        return g
+    return [("grille", 16, 16, "tile", 4, grille)]
+
+
+def _ex_plumes(aid, th):
+    def plume():
+        pl = bd._rgba(16, 16, hexc("ece4cc"))
+        pl[..., :3] *= np.linspace(1.05, 0.85, 16)[:, None, None]
+        pl[:, 7:9, :3] = hexc("5a4a3a")
+        pl[11:, :, :3] = hexc("2fb8a8")
+        return pl
+    return [("plume", 16, 16, "tile", 4, plume),
+            ("pierre", 16, 16, "tile", 4, lambda: bd.plaque(16, 16, hexc("8a8f84"), hexc("6a6658"), "pierre",
+                                                            rims="", key="pi"))]
+
+
+def _ex_boussole(aid, th):
+    return [("boussole", 16, 16, "full", 4, lambda: symbol_tex(mo.ROSE_VENTS, hexc(th["trim"]), bg=hexc("1c1a1e")))]
+
+
+def _ex_cornes(aid, th):
+    return [("os", 16, 16, "tile", 4, lambda: bd.plaque(16, 16, hexc("e2d4b2"), hexc("e2d4b2"), "os", rims="",
+                                                        key="os"))]
+
+
+def _ex_pointe(aid, th):
+    return [("acier", 16, 16, "tile", 4, lambda: bd.plaque(16, 16, hexc("a8b0ba"), hexc("a8b0ba"), "acier", rims="",
+                                                           key="pt"))]
+
+
+ATLAS_EXTRA = {"fleuron": _ex_fleuron, "rameau": _ex_rameau, "cristal": _ex_cristal, "lunettes": _ex_lunettes,
+               "event": _ex_event, "plumes": _ex_plumes, "boussole": _ex_boussole, "cornes": _ex_cornes,
+               "pointe": _ex_pointe}
+
+ATLAS_SIZES = ((256, 256), (512, 256), (512, 512))
+
+
+def build_atlas(aid, th):
+    regs = sorted(regions(aid, th), key=lambda r: (-r[2], -r[1]))
+    for w, h in ATLAS_SIZES:
+        A = Atlas2(w, h, density=4)
+        try:
+            for name, rw, rh, mode, dens, _ in regs:
+                A.alloc(name, rw, rh, mode=mode, density=dens)
+        except ValueError:
+            continue
+        for name, rw, rh, mode, dens, paint in regs:
+            A.paint(name, paint())
+        return A
+    raise ValueError("atlas trop petit pour %s" % aid)
+
+
+# ---------------------------------------------------------------- la barde
 
 
 class Armure:
@@ -473,31 +649,13 @@ class Armure:
         self.m = cl.Model("caravane_armure_" + aid, self.atlas, "caravane_armure_%s.png" % aid,
                           "../src/main/resources/assets/medievalships/textures/entity/caravane_armure_%s.png" % aid)
         self.m.rest = sq.rest_matrices()
-        # groupes de premier niveau (os du cheval) ; origines = pivots approximatifs (indicatifs, sans effet)
-        for bone, o in (("Skull", (-24.0, 35.0, 0)), ("MainNeck1", (-16.5, 26.5, 0)), ("BaseFront", (-8, 25, 0)),
-                        ("FrontLeft", (-9, 30, -4)), ("FrontRight", (-9, 30, 4)), ("Middle", (0, 26, 0)),
-                        ("Base", (7, 26, 0))):
-            self.m.group(bone, o)
+        # groupes de premier niveau (os du cheval) ; origines = pivots (indicatifs, sans effet)
+        for bone in ("Skull", "MainNeck1", "FrontLeft", "FrontRight", "Middle", "Base"):
+            self.m.group(bone, sq.BY[bone][2])
 
     def groupe(self, bone):
         if bone not in self.m.groups:
             self.m.group(bone, sq.BY[bone][2])
-
-    # ------------------------------------------------------------ petites formes
-    def oct_x(self, bone, name, c, r, x0, x1, mats):
-        """Octogone (deux carrés à 0 et 45 deg) dans le plan (y, z), épaisseur x0..x1 : bosse devant le poitrail."""
-        for k, ang in enumerate((0.0, 45.0)):
-            self.m.cube(bone, "%s%d" % (name, k), (x0, c[1] - r * 0.93, c[2] - r * 0.93),
-                        (x1, c[1] + r * 0.93, c[2] + r * 0.93), mats, rotation=(ang, 0, 0),
-                        origin=((x0 + x1) / 2, c[1], c[2]))
-
-    def oct_z(self, bone, name, c, r, sg, z0, z1, mats):
-        """Octogone dans le plan (x, y), de |z| z0 à z1 du côté sg : bosse sur un flanc ou une aile."""
-        za, zb = zr(sg, z0, z1)
-        for k, ang in enumerate((0.0, 45.0)):
-            self.m.cube(bone, "%s%d" % (name, k), (c[0] - r * 0.93, c[1] - r * 0.93, za),
-                        (c[0] + r * 0.93, c[1] + r * 0.93, zb), mats, rotation=(0, 0, ang),
-                        origin=(c[0], c[1], (za + zb) / 2))
 
     def oct_face(self, name, a, b0, b1, r, mats, zc=0.0):
         """Octogone posé sur le chanfrein (normale b)."""
@@ -505,484 +663,280 @@ class Armure:
             FACE.box(self.m, "Skull", "%s%d" % (name, k), (a - r * 0.93, b0, zc - r * 0.93),
                      (a + r * 0.93, b1, zc + r * 0.93), mats, normal_spin=ang)
 
-    def oct_y(self, bone, name, c, r, y0, y1, mats):
-        """Octogone à plat (normale y) : sur le dessus de la croupière."""
-        for k, ang in enumerate((0.0, 45.0)):
-            self.m.cube(bone, "%s%d" % (name, k), (c[0] - r * 0.93, y0, c[2] - r * 0.93),
-                        (c[0] + r * 0.93, y1, c[2] + r * 0.93), mats, rotation=(0, ang, 0),
-                        origin=(c[0], (y0 + y1) / 2, c[2]))
-
     # ------------------------------------------------------------ tête (os Skull) : chanfrein et bride
     def tete(self):
         m, B = self.m, "Skull"
-        lun = self.th["frontal"] == "lunettes"
-        FACE.box(m, B, "chanfrein_front", (0.4, 0.05, -3.2), (4.6, 1.45, 3.2), {"all": "metal", "up": "chanfrein_h"})
-        FACE.box(m, B, "chanfrein", (4.6, 0.05, -3.2), (10.6, 0.55, 3.2), {"all": "metal", "up": "chanfrein_b"})
-        FACE.box(m, B, "chanfrein_nez", (10.2, 0.05, -3.3), (10.75, 0.75, 3.3), "edge")
-        FACE.box(m, B, "chanfrein_arete", (4.6, 0.55, -0.4), (10.2, 0.9, 0.4), "edge")
+        a0, a1, a2 = CH_A
+        b0, b1 = CH_B
+        zf, zn = CH_Z
+        # front : plaque large ; nez : bande étroite et deux ailes qui s'affinent vers le bout
+        FACE.box(m, B, "chanfrein_front", (a0, b0, -zf), (a1, b1, zf), {"all": "edge", "up": "chanfrein_front"})
+        FACE.box(m, B, "chanfrein_nez", (a1, b0, -zn), (a2, b1, zn), {"all": "edge", "up": "chanfrein_nez"})
+        ang = math.degrees(math.atan2(zf - zn, a2 - a1))
+        L = math.hypot(a2 - a1, zf - zn)
+        wid = 1.5
+
+        def aile(sg, suf):
+            # bord extérieur de (a1, zf) à (a2, zn) ; la plaque s'étend de wid vers le milieu, un peu sous la bande
+            pa, pz = (a1 + a2) / 2, sg * (zf + zn) / 2
+            na, nz = -(zf - zn) / L, -sg * (a2 - a1) / L         # normale vers le milieu
+            ca, cz = pa + na * wid / 2, pz + nz * wid / 2
+            FACE.box(m, B, "chanfrein_aile" + suf, (ca - L / 2, b0 - 0.01, cz - wid / 2),
+                     (ca + L / 2, b1 - 0.05, cz + wid / 2),
+                     {"all": "edge", "up": uv("chanfrein_aile", 0, 0, 1, 1, flip_v=sg > 0)},
+                     normal_spin=-sg * ang)
+        sides(aile)
 
         def cote(sg, suf):
             o, i = out_face(sg), in_face(sg)
-            # bord rabattu du chanfrein, au-dessus de l'oeil, jusqu'au nez
+            # biseau du front (45 deg), au-dessus de l'arête du crâne, puis flanc du front jusqu'au-dessus de l'oeil
+            zt = zf
+            p0 = FACE.p(a0, b1, sg * zt)
+            p1 = FACE.p(a0, b1 - 0.7, sg * (zt + 0.7))
+            ax = FACE.vec(1, 0, 0)
+            ea, eb = sorted((float(FACE.p(a0, 0, 0) @ ax), float(FACE.p(a1, 0, 0) @ ax)))
+            slab(m, B, "chanfrein_biseau" + suf, p0, p1, ax, ea, eb, CH_BIS,
+                 FACE.vec(0, 1, 0) + v3(0, 0, sg), uv("chanfrein_biseau", 0, 0, 1, 1), edge="edge", extend=0.05)
+            (ja, jb, jz) = CH_JOUE
+            z0, z1 = zr(sg, *jz)
+            FACE.box(m, B, "chanfrein_joue" + suf, (ja[0], jb[0], z0), (ja[1], jb[1], z1),
+                     {"all": "edge", o: uv("chanfrein_joue", 0, 0, 1, 1, flip_u=sg < 0), i: None})
+            # garde-oreille : plaque dressée devant l'oreille
+            z0, z1 = zr(sg, 1.2, 3.0)
+            FACE.box(m, B, "garde_oreille" + suf, (0.4, b0, z0), (0.75, 0.95, z1),
+                     {"all": "edge", "east": "garde", "west": "garde"})
+            # bride : montant, muserolle (par-dessus la plaque), anneau de mors
+            z0, z1 = zr(sg, 3.77, 3.97)
+            FACE.strap(m, B, "montant" + suf, (4.5, -0.6), (9.0, -2.9), 0.55, z0, z1, "leather", extend=0.2)
             z0, z1 = zr(sg, 3.2, 3.45)
-            FACE.box(m, B, "chanfrein_bord" + suf, (0.4, -0.9, z0), (10.6, 0.6, z1), {"all": "edge", o: "bord", i: None})
-            if not lun:
-                # oeillère : sourcil de plaque et garde en avant de l'oeil
-                z0, z1 = zr(sg, 3.45, 3.95)
-                FACE.box(m, B, "oeillere" + suf, (1.7, -1.55, z0), (3.8, -0.9, z1), {"all": "edge", i: None})
-                z0, z1 = zr(sg, 3.8, 4.25)            # au-dessus des joues du cheval externe (|z| 3,6, bombées)
-                FACE.box(m, B, "oeillere_av" + suf, (3.5, -2.35, z0), (3.95, -1.55, z1), {"all": "edge", i: None})
-            # garde de joue sous le bord, festonnée
-            z0, z1 = zr(sg, 3.22, 3.45)
-            FACE.box(m, B, "garde_joue" + suf, (4.4, -2.6, z0), (7.9, -0.9, z1),
-                     {"all": "edge", o: "joue", i: None, "down": None})
-            # bride : montant de joue par-dessus la garde, muserolle, anneau de mors
-            z0, z1 = zr(sg, 3.45, 3.72)
-            FACE.strap(m, B, "montant" + suf, (4.5, -0.6), (9.0, -2.9), 0.65, z0, z1, "leather", extend=0.2)
-            z0, z1 = zr(sg, 3.45, 3.8)
-            FACE.box(m, B, "muserolle" + suf, (8.0, -4.4, z0), (8.8, 0.4, z1), "leather")
+            FACE.box(m, B, "muserolle" + suf, (8.0, -4.4, z0), (8.7, b1, z1), "leather")
             z0, z1 = zr(sg, 3.45, 4.0)
-            FACE.box(m, B, "mors" + suf, (8.9, -3.55, z0), (10.0, -2.45, z1), "gold")
+            FACE.box(m, B, "mors" + suf, (8.9, -3.55, z0), (10.0, -2.45, z1), {"all": "gold", o: "anneau",
+                                                                                 i: "anneau"})
 
         sides(cote)
+        FACE.box(m, B, "muserolle", (8.0, b1, -3.45), (8.7, b1 + 0.2, 3.45), "leather")
         getattr(self, "frontal_" + self.th["frontal"])()
 
+    # ornements du front (un par thème, posés sur la plaque : b >= CH_B[1])
     def frontal_fleuron(self):
-        """Fleuron d'or à rubis sur le front."""
-        self.oct_face("fleuron", 3.2, 1.45, 1.75, 1.05, "gold")
-        FACE.box(self.m, "Skull", "fleuron_gemme", (2.8, 1.75, -0.42), (3.6, 2.12, 0.42), {"all": "gold", "up": "gemme"})
+        b = CH_B[1]
+        FACE.box(self.m, "Skull", "fleuron", (1.6, b, -1.0), (3.6, b + 0.12, 1.0), {"all": None, "up": "fleuron"})
+        FACE.box(self.m, "Skull", "fleuron_gemme", (2.95, b + 0.02, -0.3), (3.55, b + 0.3, 0.3),
+                 {"all": "gold", "up": "gemme"})
 
     def frontal_pointe(self):
-        """Pointe d'acier dressée sur le front (rondelle rivetée, deux étages)."""
-        m, B = self.m, "Skull"
-        FACE.box(m, B, "pointe_base", (2.4, 1.45, -0.85), (4.0, 1.8, 0.85), "edge")
-        FACE.box(m, B, "pointe", (2.75, 1.8, -0.45), (3.65, 2.6, 0.45), "acier")
-        FACE.box(m, B, "pointe_bout", (3.0, 2.6, -0.2), (3.4, 3.5, 0.2), "acier")
+        m, B, b = self.m, "Skull", CH_B[1]
+        self.oct_face("pointe_base", 2.8, b, b + 0.2, 0.75, "edge")
+        FACE.box(m, B, "pointe", (2.5, b + 0.2, -0.32), (3.1, b + 0.9, 0.32), "acier")
+        FACE.box(m, B, "pointe_bout", (2.67, b + 0.9, -0.13), (2.93, b + 1.6, 0.13), "acier")
 
     def frontal_rameau(self):
-        """Couronne de feuillage sur le front et bosse de bois."""
-        m, B = self.m, "Skull"
-        FACE.box(m, B, "rameau", (1.9, 1.45, -2.6), (4.4, 1.85, 2.6), "feuilles")
-        self.oct_face("rameau_bosse", 3.15, 1.85, 2.15, 0.75, "bois")
-        FACE.box(m, B, "rameau_fleur", (2.85, 2.15, -0.3), (3.45, 2.45, 0.3), "fleur")
+        m, B, b = self.m, "Skull", CH_B[1]
+        FACE.box(m, B, "rameau", (CH_A[0], b, -2.9), (1.1, b + 0.3, 2.9), "feuilles")
+        for k, z in enumerate((-1.9, 0.0, 1.9)):
+            FACE.box(m, B, "rameau_fleur%d" % k, (0.45, b + 0.3, z - 0.3), (1.0, b + 0.5, z + 0.3),
+                     "fleur" if k != 1 else "fleur2")
 
     def frontal_cristal(self):
-        """Cristal lumineux serti sur le front."""
-        self.oct_face("cristal_serti", 3.2, 1.45, 1.75, 0.95, "edge")
-        FACE.box(self.m, "Skull", "glow_cristal_front", (2.75, 1.7, -0.45), (3.65, 2.9, 0.45), "cristal",
+        b = CH_B[1]
+        self.oct_face("cristal_serti", 2.9, b, b + 0.2, 0.7, "edge")
+        FACE.box(self.m, "Skull", "glow_cristal_front", (2.58, b + 0.15, -0.32), (3.22, b + 1.1, 0.32), "cristal",
                  normal_spin=45.0)
 
     def frontal_lunettes(self):
-        """Grosses lunettes de laiton sur les yeux, reliées par une bride sur le front (ingénieur)."""
-        m, B = self.m, "Skull"
+        """Lunettes de laiton relevées sur le front, reliées par une bride (ingénieur)."""
+        m, B, b = self.m, "Skull", CH_B[1]
 
         def lun(sg, suf):
-            ca, cb = 2.6, -0.35
-            for k, (spin, d) in enumerate(((0.0, 1.4), (45.0, 1.0))):
-                z0, z1 = zr(sg, 3.45, 5.0)
-                FACE.box(m, B, "lunette%d%s" % (k, suf), (ca - d, cb - d, z0), (ca + d, cb + d, z1),
-                         {"all": "laiton", out_face(sg): "verre"}, spin=spin)
-            z0, z1 = zr(sg, 4.75, 5.3)
-            FACE.box(m, B, "lunette_cercle" + suf, (ca - 1.7, cb - 1.7, z0), (ca + 1.7, cb + 1.7, z1),
-                     {"all": "laiton", out_face(sg): None, in_face(sg): None})
+            z0, z1 = zr(sg, 0.35, 2.15)
+            FACE.box(m, B, "lunette" + suf, (1.3, b, z0), (3.1, b + 0.45, z1), {"all": "laiton", "up": "verre"})
         sides(lun)
-        FACE.box(m, B, "lunettes_bride", (2.3, 1.45, -3.3), (3.3, 1.75, 3.3), "leather")
-        self.oct_face("lunettes_rivet", 2.8, 1.75, 2.05, 0.5, "laiton")
+        FACE.box(m, B, "lunettes_bride", (1.9, b, -2.95), (2.5, b + 0.15, 2.95), "leather")
 
     def frontal_event(self):
-        """Plaque frontale rivetée à évent lumineux et crête d'or (industrielle)."""
-        m, B = self.m, "Skull"
-        FACE.box(m, B, "frontal_plaque", (2.1, 1.45, -1.6), (4.4, 1.7, 1.6), {"all": "edge", "up": "metal"})
-        FACE.box(m, B, "glow_event_front", (2.5, 1.7, -1.05), (4.0, 1.75, 1.05), {"all": None, "up": "grille"})
-        FACE.box(m, B, "frontal_crete", (1.0, 1.45, -0.18), (4.5, 2.05, 0.18), "edge")
+        m, B, b = self.m, "Skull", CH_B[1]
+        FACE.box(m, B, "frontal_plaque", (1.8, b, -1.25), (3.9, b + 0.15, 1.25), "edge")
+        FACE.box(m, B, "glow_event_front", (2.1, b + 0.15, -0.9), (3.6, b + 0.2, 0.9), {"all": None, "up": "grille"})
 
     def frontal_plumes(self):
-        """Plumes sur les tempes et pierre turquoise sur le front (ruines)."""
-        m, B = self.m, "Skull"
+        m, B, b = self.m, "Skull", CH_B[1]
 
         def plume(sg, suf):
-            z0, z1 = zr(sg, 3.7, 4.0)
-            FACE.box(m, B, "plume" + suf, (0.55, -0.4, z0), (1.45, 3.0, z1), "plume")
+            z0, z1 = zr(sg, 3.8, 4.02)
+            FACE.box(m, B, "plume" + suf, (0.2, -0.3, z0), (1.0, 2.9, z1), "plume", spin=-10.0)
         sides(plume)
-        self.oct_face("pierre_front", 3.2, 1.45, 1.75, 0.95, "pierre")
-        FACE.box(m, B, "pierre_front_gemme", (2.85, 1.75, -0.38), (3.55, 2.05, 0.38), {"all": "pierre", "up": "gemme"})
+        self.oct_face("pierre_front", 2.9, b, b + 0.2, 0.75, "pierre")
+        FACE.box(m, B, "pierre_front_gemme", (2.62, b + 0.2, -0.28), (3.18, b + 0.42, 0.28),
+                 {"all": "pierre", "up": "gemme"})
 
-    def frontal_crane(self):
-        """Plaque frontale au crâne d'or et pointe (corsaire)."""
-        m, B = self.m, "Skull"
-        FACE.box(m, B, "frontal_crane", (2.1, 1.45, -1.15), (4.4, 1.65, 1.15), {"all": "edge", "up": "crane"})
-        FACE.box(m, B, "frontal_pointe", (1.05, 1.45, -0.3), (1.85, 2.05, 0.3), "edge")
+    def frontal_boussole(self):
+        b = CH_B[1]
+        self.oct_face("boussole_cercle", 2.9, b, b + 0.15, 0.95, "gold")
+        FACE.box(self.m, "Skull", "boussole", (2.05, b + 0.15, -0.85), (3.75, b + 0.2, 0.85),
+                 {"all": None, "up": "boussole"})
 
     def frontal_cornes(self):
-        """Cornes d'os vers l'arrière, crête d'os sur le chanfrein (chasseur de dragons)."""
+        """Cornes d'os vers l'arrière depuis les tempes (chasseur de dragons)."""
         m, B = self.m, "Skull"
 
         def corne(sg, suf):
             start = FACE.p(-0.9, -1.7, 4.1 * sg)
-            for k, (deg, ln, w) in enumerate(((50.0, 1.7, 1.0), (30.0, 1.3, 0.7), (15.0, 0.9, 0.45))):
+            for k, (deg, ln, w) in enumerate(((50.0, 1.6, 0.8), (30.0, 1.3, 0.6), (15.0, 1.0, 0.4))):
                 fr = Frame(start, deg)
-                fr.box(m, B, "corne%d%s" % (k, suf), (-0.2 if k else -0.6, -w / 2, -w / 2), (ln, w / 2, w / 2), "os")
+                fr.box(m, B, "corne%d%s" % (k, suf), (-0.15, -w / 2, -w / 2), (ln, w / 2, w / 2), "os")
                 start = fr.p(ln - 0.15, 0.0, 0.0)
         sides(corne)
-        FACE.box(m, B, "crete_os", (1.9, 1.45, -0.25), (4.4, 1.95, 0.25), "os")
-        FACE.box(m, B, "crete_os_haut", (2.5, 1.95, -0.15), (3.8, 2.5, 0.15), "os")
 
-    # ------------------------------------------------------------ encolure (os MainNeck1) : crinet
-    def encolure(self):
-        """Crinet : cinq lames imbriquées de chaque côté (à gauche contre l'encolure, à droite hors des crins)."""
+    # ------------------------------------------------------------ encolure (MainNeck1) : couvre-crinière ou lames
+    def cou(self):
         m, B = self.m, "MainNeck1"
-        for k, b0 in enumerate(LAMES_B0):
-            a0 = 3.8 + 1.38 * k
-            a1 = a0 + 1.6
-            dz = 0.06 * k
-            NECK.box(m, B, "crinet_g%d" % k, (a0, b0, -3.6 - dz), (a1, -0.35, -3.25 - dz),
-                     {"all": "edge", "north": "lame", "south": None})
-            NECK.box(m, B, "crinet_d%d" % k, (a0, b0, 5.0 + dz), (a1, -0.35, 5.35 + dz),
-                     {"all": "edge", "south": "lame", "north": None})
+        a0, a1 = A_COU
+        depth = -min(b for _, _, b in neck_slices()) + B_COU_TOP
+        lames = self.th["cou"] == "lames"
 
-    # ------------------------------------------------------------ poitrail (épaules) et bricole (garrot)
-    def poitrail(self):
+        def cote(sg, suf):
+            o, i = out_face(sg), in_face(sg)
+            z0, z1 = zr(sg, *(Z_COU_G if sg < 0 else Z_COU_D))
+            for k, (s0, s1, b) in enumerate(neck_slices()):
+                if lames:
+                    # lames imbriquées une sur deux (les impaires par-dessus leurs voisines) : à plat sur le
+                    # couvre-cou, les lames du bas ne débordent pas vers le poitrail quand l'épaule monte au galop
+                    dz = 0.04 * (k % 2) * sg
+                    NECK.box(m, B, "crinet%s%d" % (suf, k), (s0 - (0.2 if k else 0.0), b, z0 + dz),
+                             (s1 + 0.04, B_COU_TOP, z1 + dz),
+                             {"all": "edge", o: "lame", i: None})
+                    continue
+                mats = {"all": "lining", o: uv("cou", (s0 - a0) / (a1 - a0), 0, (s1 - a0) / (a1 - a0),
+                                               (B_COU_TOP - b) / depth, flip_u=sg < 0), "up": "trim", "down": "trim"}
+                if k == 0:
+                    mats["west"] = "trim"
+                if k == N_COU - 1:
+                    mats["east"] = "trim"
+                NECK.box(m, B, "cou%s%d" % (suf, k), (s0, b, z0), (s1, B_COU_TOP, z1), mats)
+
+        sides(cote)
+        # crête (à gauche des crins, qui tombent à droite)
+        NECK.box(m, B, "cou_crete", (a0 + 0.4, 0.05, -Z_COU_G[1]), (a1, 0.3, -0.15),
+                 {"all": "trim", "up": "edge" if lames else "cou_crete"})
+
+    # ------------------------------------------------------------ garrot, épaules, poitrail, bricole
+    def epaules(self):
         m = self.m
-        z0, z1 = Z_PEYTRAL
-        y0, y1 = Y_PEYTRAL
-        X = X_PEYTRAL
 
-        def epaule(sg, suf):
+        def cote(sg, suf):
             B = "FrontLeft" if sg < 0 else "FrontRight"
-            # plaque de poitrail ; le coin bas intérieur est relevé (en virage sur place, le sein du cheval externe
-            # monte jusqu'à y 25,3 et |z| 4,7 dans le repère de l'épaule)
-            boxz(m, B, "peytral" + suf, X, X + 0.55, y0, y1, sg, 4.85, z1,
-                 {"all": "edge", "west": "peytral", "east": None})
-            boxz(m, B, "peytral_int" + suf, X, X + 0.55, 25.45, y1, sg, 3.45, 4.85,
-                 {"all": "edge", "west": "metal", "east": None})
-            boxz(m, B, "peytral_levre" + suf, X - 0.2, X, y1 - 0.5, y1, sg, 3.45, z1, "edge")
-            # aile sur l'épaule, bas festonné, par-dessus le caparaçon
-            boxz(m, B, "peytral_aile" + suf, X + 0.55, X_AILE, Y_AILE_BAS, y1, sg, z0, z1,
-                 {"all": "edge", out_face(sg): "aile", in_face(sg): None, "down": None})
-            # bricole : courroie de l'aile au garrot
-            za, zb = zr(sg, z0, z0 + 0.35)
-            FLAT.strap(m, B, "bricole" + suf, (-8.4, 29.2), (-5.6, 33.0), 1.1, za, zb, "leather")
-            # bosse devant le poitrail, bossette d'attelage sur l'aile
-            getattr(self, "bosse_" + self.th["bosse"])(B, sg, suf)
-            getattr(self, "epaule_" + self.th["epaule"])(B, sg, suf)
-
-        sides(epaule)
-        x0, x1 = X_GARROT
-        sides(lambda sg, suf: boxz(m, "BaseFront", "garrot" + suf, x0, x1, 32.6, 33.85, sg, 4.0, 9.2,
-                                   {"all": "leather", in_face(sg): None, "down": None}))
-        m.cube("BaseFront", "garrot", (x0, 33.85, -4.2), (x1, 34.5, 4.2), {"all": "leather", "down": None})
-        m.cube("BaseFront", "garrot_boucle", (x0 + 0.2, 34.5, -0.7), (x1 - 0.2, 34.85, 0.7),
-               {"all": "gold", "up": "boucle"})
-
-    # bosses devant le poitrail (centre |z| 7,2, y 26,6 ; x < X_PEYTRAL)
-    def _bosse_c(self, sg):
-        return (0.0, 26.6, 7.2 * sg)
-
-    def bosse_rosette(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        self.oct_x(B, "bosse" + suf + "_", c, 1.25, X_PEYTRAL - 0.35, X_PEYTRAL, "edge")
-        self.m.cube(B, "bosse_gemme" + suf, (X_PEYTRAL - 0.6, c[1] - 0.5, c[2] - 0.5), (X_PEYTRAL - 0.35, c[1] + 0.5,
-                                                                                         c[2] + 0.5),
-                    {"all": "gold", "west": "gemme"})
-
-    def bosse_pointe(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        m = self.m
-        m.cube(B, "bosse_base" + suf, (X_PEYTRAL - 0.35, c[1] - 0.95, c[2] - 0.95), (X_PEYTRAL, c[1] + 0.95, c[2] + 0.95),
-               "edge")
-        m.cube(B, "bosse_pointe" + suf, (X_PEYTRAL - 1.05, c[1] - 0.45, c[2] - 0.45),
-               (X_PEYTRAL - 0.35, c[1] + 0.45, c[2] + 0.45), "acier")
-        m.cube(B, "bosse_bout" + suf, (X_PEYTRAL - 1.75, c[1] - 0.18, c[2] - 0.18),
-               (X_PEYTRAL - 1.05, c[1] + 0.18, c[2] + 0.18), "acier")
-
-    def bosse_feuille(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        self.oct_x(B, "bosse" + suf + "_", c, 1.2, X_PEYTRAL - 0.35, X_PEYTRAL, "bois")
-        self.m.cube(B, "bosse_feuilles" + suf, (X_PEYTRAL - 0.6, c[1] - 0.8, c[2] - 0.8),
-                    (X_PEYTRAL - 0.35, c[1] + 0.8, c[2] + 0.8), "feuilles")
-
-    def bosse_cristal(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        self.oct_x(B, "bosse" + suf + "_", c, 1.2, X_PEYTRAL - 0.3, X_PEYTRAL, "edge")
-        self.m.cube(B, "glow_bosse_cristal" + suf, (X_PEYTRAL - 0.9, c[1] - 0.45, c[2] - 0.45),
-                    (X_PEYTRAL - 0.3, c[1] + 0.45, c[2] + 0.45), "cristal", rotation=(45, 0, 0),
-                    origin=(X_PEYTRAL - 0.6, c[1], c[2]))
-
-    def bosse_rouage(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        m, mat, r = self.m, self.th.get("rouage", "gold"), 1.3
-        for k, ang in enumerate((0.0, 45.0)):
-            m.cube(B, "rouage_poitrail%d%s" % (k, suf), (X_PEYTRAL - 0.35, c[1] - r * 0.72, c[2] - r * 0.72),
-                   (X_PEYTRAL, c[1] + r * 0.72, c[2] + r * 0.72), mat, rotation=(ang, 0, 0),
-                   origin=(X_PEYTRAL - 0.175, c[1], c[2]))
-        m.cube(B, "rouage_poitrail_axe" + suf, (X_PEYTRAL - 0.65, c[1] - 0.4, c[2] - 0.4),
-               (X_PEYTRAL - 0.35, c[1] + 0.4, c[2] + 0.4), {"all": "gold", "west": "gemme"})
-
-    def bosse_pierre(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        self.oct_x(B, "bosse" + suf + "_", c, 1.2, X_PEYTRAL - 0.35, X_PEYTRAL, "pierre")
-        self.m.cube(B, "bosse_gemme" + suf, (X_PEYTRAL - 0.6, c[1] - 0.5, c[2] - 0.5),
-                    (X_PEYTRAL - 0.35, c[1] + 0.5, c[2] + 0.5), {"all": "pierre", "west": "gemme"})
-
-    def bosse_chaine(self, B, sg, suf):
-        self.bosse_rosette(B, sg, suf)
-        # chaîne d'or en guirlande le long du bas du poitrail
-        boxz(self.m, B, "chaine" + suf, X_PEYTRAL - 0.12, X_PEYTRAL - 0.1, Y_PEYTRAL[0] + 0.05, Y_PEYTRAL[0] + 0.85,
-             sg, 4.9, 10.4, {"all": None, "west": "chaine", "east": "chaine"})
-
-    def bosse_etoile(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        self.oct_x(B, "bosse" + suf + "_", c, 1.25, X_PEYTRAL - 0.35, X_PEYTRAL, "gold")
-        self.m.cube(B, "glow_bosse" + suf, (X_PEYTRAL - 0.6, c[1] - 0.5, c[2] - 0.5),
-                    (X_PEYTRAL - 0.35, c[1] + 0.5, c[2] + 0.5), "cristal")
-
-    def bosse_griffe(self, B, sg, suf):
-        c = self._bosse_c(sg)
-        m = self.m
-        m.cube(B, "griffe_base" + suf, (X_PEYTRAL - 0.35, c[1] - 0.9, c[2] - 1.2), (X_PEYTRAL, c[1] + 0.9, c[2] + 1.2),
-               "os")
-        for k, dz in enumerate((-0.7, 0.0, 0.7)):
-            m.cube(B, "griffe%d%s" % (k, suf), (X_PEYTRAL - 1.2, c[1] - 0.2, c[2] + dz - 0.17),
-                   (X_PEYTRAL - 0.35, c[1] + 0.2, c[2] + dz + 0.17), "os", rotation=(0, 0, 25),
-                   origin=(X_PEYTRAL - 0.35, c[1], c[2] + dz))
-
-    # bossettes d'attelage sur l'aile (centre x -11,4, y 26,0, au-dessus de |z| 10,5)
-    EPAULE_C = (-11.6, 26.1)
-
-    def epaule_rosette(self, B, sg, suf):
-        c = self.EPAULE_C
-        self.oct_z(B, "bossette" + suf + "_", c, 1.2, sg, Z_PEYTRAL[1], Z_PEYTRAL[1] + 0.35, "edge")
-        boxz(self.m, B, "bossette_gemme" + suf, c[0] - 0.5, c[0] + 0.5, c[1] - 0.5, c[1] + 0.5, sg, Z_PEYTRAL[1] + 0.35,
-             Z_PEYTRAL[1] + 0.6, {"all": "gold", out_face(sg): "gemme"})
-
-    def epaule_pointe(self, B, sg, suf):
-        c, z = self.EPAULE_C, Z_PEYTRAL[1]
-        boxz(self.m, B, "bossette_base" + suf, c[0] - 0.9, c[0] + 0.9, c[1] - 0.9, c[1] + 0.9, sg, z, z + 0.35, "edge")
-        boxz(self.m, B, "bossette_pointe" + suf, c[0] - 0.4, c[0] + 0.4, c[1] - 0.4, c[1] + 0.4, sg, z + 0.35, z + 1.05,
-             "acier")
-        boxz(self.m, B, "bossette_bout" + suf, c[0] - 0.16, c[0] + 0.16, c[1] - 0.16, c[1] + 0.16, sg, z + 1.05,
-             z + 1.6, "acier")
-
-    def epaule_feuille(self, B, sg, suf):
-        c, z = self.EPAULE_C, Z_PEYTRAL[1]
-        self.oct_z(B, "bossette" + suf + "_", c, 1.1, sg, z, z + 0.3, "bois")
-        boxz(self.m, B, "bossette_feuilles" + suf, c[0] - 0.75, c[0] + 0.75, c[1] - 0.75, c[1] + 0.75, sg, z + 0.3,
-             z + 0.55, "feuilles")
-
-    def epaule_rouage(self, B, sg, suf):
-        c, z, r = self.EPAULE_C, Z_PEYTRAL[1], 1.5
-        mat = self.th.get("rouage", "gold")
-        za, zb = zr(sg, z, z + 0.4)
-        for k, ang in enumerate((0.0, 45.0)):
-            self.m.cube(B, "rouage%d%s" % (k, suf), (c[0] - r * 0.72, c[1] - r * 0.72, za),
-                        (c[0] + r * 0.72, c[1] + r * 0.72, zb), mat, rotation=(0, 0, ang),
-                        origin=(c[0], c[1], (za + zb) / 2))
-        boxz(self.m, B, "rouage_axe" + suf, c[0] - 0.45, c[0] + 0.45, c[1] - 0.45, c[1] + 0.45, sg, z + 0.4, z + 0.7,
-             {"all": "gold", out_face(sg): "gemme"})
-
-    def epaule_pierre(self, B, sg, suf):
-        c, z = self.EPAULE_C, Z_PEYTRAL[1]
-        self.oct_z(B, "bossette" + suf + "_", c, 1.1, sg, z, z + 0.3, "pierre")
-        boxz(self.m, B, "bossette_gemme" + suf, c[0] - 0.45, c[0] + 0.45, c[1] - 0.45, c[1] + 0.45, sg, z + 0.3,
-             z + 0.5, {"all": "pierre", out_face(sg): "gemme"})
-
-    def epaule_os(self, B, sg, suf):
-        c, z = self.EPAULE_C, Z_PEYTRAL[1]
-        boxz(self.m, B, "bossette_os" + suf, c[0] - 1.1, c[0] + 1.1, c[1] - 0.8, c[1] + 0.8, sg, z, z + 0.35, "os")
-        boxz(self.m, B, "bossette_croc" + suf, c[0] - 0.3, c[0] + 0.3, c[1] - 0.3, c[1] + 0.3, sg, z + 0.35, z + 1.0,
-             "os")
-
-    # ------------------------------------------------------------ caparaçon (Middle) et ses pans
-    def caparacon(self):
-        """Haut du caparaçon (fixe) des épaules à la croupe, dessus fermé entre garrot et rein, et le bas découpé en
-        pans (pan_*) : 3 devant et 5 derrière de chaque côté, accrochés au même bord, couleurs alternées."""
-        m = self.m
-        xa, xm, xr = X_DRAP
-        y0, y1 = Y_DRAP
-
-        def flanc(sg, suf):
             o, i = out_face(sg), in_face(sg)
-            boxz(m, "Middle", "caparacon_avant" + suf, xa, xm, y0, y1, sg, *Z_DRAP_AV,
-                 {"all": "cloth", o: "drap_av", i: "lining", "down": "lining"})
-            boxz(m, "Middle", "caparacon" + suf, xm, xr, y0, y1, sg, *Z_DRAP,
-                 {"all": "cloth", o: "drap", i: "lining", "down": "lining"})
-            k = 0
-            for x0, x1, n, (z0, z1) in ((xa, xm, N_PAN_AV, Z_PAN_AV), (xm, xr, N_PAN, Z_PAN)):
-                w = (x1 - x0) / n
-                half = (z1 - z0) / 2
-                for j in range(n):
-                    px0 = x0 + j * w + PAN_GAP / 2
-                    px1 = px0 + w - PAN_GAP
-                    lz = (z0, z0 + half) if k % 2 == 0 else (z0 + half, z1)
-                    za, zb = zr(sg, *lz)
-                    mats = {"all": None, o: "pan_a" if k % 2 == 0 else "pan_b", i: "pan_in"}
-                    m.cube("Middle", "pan%s%d" % (suf, k), (px0, Y_PAN[0], za), (px1, Y_PAN[1], zb),
-                           mats, origin=((px0 + px1) / 2, Y_PAN[1], (za + zb) / 2))
-                    k += 1
-
-        sides(flanc)
-        z = Z_DRAP[1]
-        m.cube("Middle", "caparacon_dessus", (X_DESSUS[0], Y_DESSUS[0], -z), (X_DESSUS[1], Y_DESSUS[1], z),
-               {"all": "trim", "up": "dessus", "down": "lining"})
-
-    # ------------------------------------------------------------ flançois, harnais (Middle)
-    def flancois(self):
-        """Plaque de flanc sous la sellette, motif repoussé du thème, bas festonné."""
-        m = self.m
-        sides(lambda sg, suf: boxz(m, "Middle", "flancois" + suf, X_FLANC[0], X_FLANC[1], Y_FLANC[0], Y_FLANC[1], sg,
-                                   *Z_FLANC, {"all": "edge", out_face(sg): "flanchard", in_face(sg): None,
-                                              "down": None}))
-
-    def harnais(self):
-        """Sellette à clefs d'or, traits le long des flancs, avaloire autour de la croupe."""
-        m = self.m
-        lea = "leather"
-        m.cube("Middle", "sellette", (-2.9, 32.4, -5.0), (-0.45, 33.4, 5.0), {"all": lea, "up": "cloth"})
-        m.cube("Middle", "sellette_dessous", (-2.9, Y_DESSUS[1], -4.6), (-0.45, 32.4, 4.6), lea)
-        for sg, suf in ((-1, "_g"), (1, "_d")):
-            za, zb = zr(sg, 2.4, 2.8)
-            m.cube("Middle", "clef" + suf, (-2.7, 33.4, za), (-1.2, 34.9, zb),
-                   {"all": None, "north": "anneau", "south": "anneau"})
-        m.cube("Middle", "sellette_bouton", (-2.4, 33.4, -0.7), (-1.5, 34.0, 0.7), "gold")
-
-        def cote(sg, suf):
-            o, i = out_face(sg), in_face(sg)
-            t0, t1 = Y_TRAIT
-            xa, xj, xr = X_TRAIT
-            boxz(m, "Middle", "trait_av" + suf, xa, xj, t0, t1, sg, *Z_TRAIT_AV, {"all": lea, i: None})
-            boxz(m, "Middle", "trait" + suf, X_FLANC[1], xr, t0, t1, sg, *Z_TRAIT, {"all": lea, i: None})
-            boxz(m, "Middle", "trait_crochet" + suf, xa - 0.9, xa + 0.3, t0 - 0.25, t1 + 0.25, sg, Z_TRAIT_AV[0],
-                 Z_TRAIT_AV[1] + 0.15, {"all": "gold", o: "gemme"})
-            boxz(m, "Middle", "avaloire" + suf, 8.0, X_DRAP[2], 22.9, 24.1, sg, 9.02, 9.3, {"all": lea, i: None})
-            boxz(m, "Middle", "avaloire_hanche" + suf, 12.6, 13.6, 24.1, 26.8, sg, 9.02, 9.28, {"all": lea, i: None})
-            boxz(m, "Middle", "avaloire_anneau" + suf, 12.3, 13.9, 22.7, 24.3, sg, 9.3, 9.5,
-                 {"all": None, o: "anneau", i: "anneau"})
+            # panneau d'épaule (sous le flanc du caparaçon)
+            boxz(m, B, "epaule" + suf, X_EP[0], X_EP[1], Y_EP[0], Y_EP[1], sg, *Z_EP,
+                 {"all": "trim", o: uv("epaule", 0, 0, 1, 1, flip_u=sg < 0), i: "lining", "up": None})
+            slab(m, B, "epaule_biseau" + suf, v3(0, Y_EP[1], sg * Z_EP[1]), v3(0, Y_EP_TOP[1], sg * Z_EP_TOP[1]),
+                 v3(1, 0, 0), X_EP[0], X_EP[1], 0.25, v3(0, 1, sg), uv("epaule_biseau", 0, 0, 1, 1), "lining", "trim",
+                 extend=0.1)
+            boxz(m, B, "epaule_dessus" + suf, X_EP[0], X_EP[1], Y_EP_TOP[0], Y_EP_TOP[1], sg, *Z_EP_TOP,
+                 {"all": "trim", "up": "epaule_dessus", "down": "lining"})
+            # poitrail : devant fendu au milieu (pas de coin jusqu'au flanc : l'épaule tourne trop dans les virages)
+            boxz(m, B, "poitrail" + suf, X_PT[0], X_PT[1], Y_PT[0], Y_PT[1], sg, Z_PT[1], Z_PT[2],
+                 {"all": "trim", "west": uv("poitrail", 0, 0, 1, 1, flip_u=sg > 0), "east": "lining"})
+            boxz(m, B, "poitrail_int" + suf, X_PT[0], X_PT[1], Y_PT_INT, Y_PT_INT_TOP, sg, Z_PT[0], Z_PT[1],
+                 {"all": "trim", "west": uv("poitrail_int", 0, 0, 1, 1, flip_u=sg > 0), "east": "lining"})
+            # bricole : bande de cuir devant le poitrail, autour du coin et le long de l'épaule
+            y0, y1 = Y_BRICOLE
+            boxz(m, B, "bricole" + suf, X_PT[0] - 0.25, X_PT[0], y0, y1, sg, Z_PT[0], Z_PT[2],
+                 {"all": "leather", "west": "bricole", "east": None})
+            p0, p1 = np.array([X_PT[0], sg * Z_PT[2]]), np.array([X_COIN, sg * Z_EP[1]])
+            d = p1 - p0
+            n = np.array([-d[1], d[0]]) / np.linalg.norm(d) * 0.25
+            if n[0] > 0:
+                n = -n                                          # vers l'avant et le dehors
+            slab(m, B, "bricole_coin" + suf, v3(p0[0] + n[0], 0, p0[1] + n[1]), v3(p1[0] + n[0], 0, p1[1] + n[1]),
+                 v3(0, 1, 0), y0, y1, 0.25, v3(-1, 0, 2 * sg), "bricole", None, "leather", extend=0.1)
 
         sides(cote)
 
-    # ------------------------------------------------------------ croupière (Base)
-    def croupiere(self):
-        """Croupière de plaques : côtés festonnés par-dessus le caparaçon, dessus à arête, ornement du thème."""
+    # ------------------------------------------------------------ flancs et pans (Middle)
+    def flancs(self):
+        """Flanc fixe des épaules à la croupe et bas en N_PAN bandes (pan_*) par flanc : une seule texture pour le
+        flanc et ses bandes (un seul tissu, le motif et les plis continus), voisines sur deux sous-couches."""
         m = self.m
-        x0, xt = X_CROUPE
-        yb, yt0, yt1 = Y_CROUPE
-        z0, z1 = Z_CROUPE
-        yc, zd = Y_CROUPE_COTE, Z_CROUPE_DESSUS
+        x0, x1 = X_CAP
+        yt, yb = Y_CAP[1], Y_PAN[0]
+        U = lambda x: (x - x0) / (x1 - x0)  # noqa: E731
+        V = lambda y: (yt - y) / (yt - yb)  # noqa: E731
+        half = (Z_PAN[1] - Z_PAN[0]) / 2
 
         def cote(sg, suf):
             o, i = out_face(sg), in_face(sg)
-            boxz(m, "Base", "croupiere" + suf, x0, xt, yb, yc, sg, z0, z1,
-                 {"all": "edge", o: "croupe", i: None, "down": None})
-            # biseau entre le côté et le dessus (la croupe est ronde)
-            p1, p2 = np.array([yt1 - 0.175, zd]), np.array([yc - 0.1, z1 - 0.175])
-            d = p2 - p1
-            L = float(np.linalg.norm(d))
-            n = np.array([d[1], -d[0]]) / L                      # vers le haut et le dehors
-            c = (p1 + p2) / 2 + n * 0.175
-            ang = math.degrees(math.atan2(-d[0], d[1]))
-            m.cube("Base", "croupiere_biseau" + suf, (x0, c[0] - 0.175, sg * c[1] - L / 2 - 0.15),
-                   (xt, c[0] + 0.175, sg * c[1] + L / 2 + 0.15), {"all": "edge", "up": "croupe_biseau", "down": None},
-                   rotation=(ang * sg, 0, 0), origin=((x0 + xt) / 2, c[0], sg * c[1]))
+            fl = sg < 0
+            boxz(m, "Middle", "caparacon" + suf, x0, x1, Y_CAP[0], Y_CAP[1], sg, *Z_CAP,
+                 {"all": "trim", o: uv("flanc", 0, 0, 1, V(Y_CAP[0]), flip_u=fl), i: "lining", "down": "lining"})
+            for k, (px0, px1) in enumerate(pan_xs()):
+                lz = (Z_PAN[0], Z_PAN[0] + half) if k % 2 == 0 else (Z_PAN[0] + half, Z_PAN[1])
+                za, zb = zr(sg, *lz)
+                yb = pan_bottom((px0 + px1) / 2)
+                mats = {"all": None, o: uv("flanc", U(px0), V(Y_PAN[1]), U(px1), V(yb), flip_u=fl), i: "pan_in"}
+                m.cube("Middle", "pan%s%d" % (suf, k), (px0, yb, za), (px1, Y_PAN[1], zb), mats,
+                       origin=((px0 + px1) / 2, Y_PAN[1], (za + zb) / 2))
+            if self.th.get("glow"):
+                r = 18 / D_DRAP
+                cx, cy = MOTIF_C
+                z = Z_CAP[1]
+                boxz(m, "Middle", "glow_motif" + suf, cx - r, cx + r, cy - r, cy + r, sg, z + 0.004, z + 0.012,
+                     {"all": None, o: uv("motif_glow", 0, 0, 1, 1, flip_u=fl)})
 
         sides(cote)
-        m.cube("Base", "croupiere_dessus", (x0, yt0, -zd), (xt, yt1, zd),
-               {"all": "edge", "up": "croupe_dessus", "down": None})
-        m.cube("Base", "croupiere_arete", (x0 + 0.4, yt1, -0.45), (xt, yt1 + 0.3, 0.45), "edge")
-        getattr(self, "croupe_" + self.th["croupe"])()
 
-    Y_ORN = Y_CROUPE[2] + 0.3
-
-    def croupe_fleuron(self):
-        y = self.Y_ORN
-        self.oct_y("Base", "croupe_fleuron", (10.0, 0, 0), 1.35, y, y + 0.3, "gold")
-        self.m.cube("Base", "croupe_fleuron_gemme", (9.55, y + 0.3, -0.45), (10.45, y + 0.6, 0.45),
-                    {"all": "gold", "up": "gemme"})
-
-    def croupe_pointes(self):
-        y = self.Y_ORN
-        for k, x in enumerate((5.2, 9.4, 13.6)):
-            self.m.cube("Base", "croupe_pointe%d" % k, (x - 0.4, y, -0.4), (x + 0.4, y + 0.7, 0.4), "acier")
-            self.m.cube("Base", "croupe_pointe_bout%d" % k, (x - 0.16, y + 0.7, -0.16), (x + 0.16, y + 1.4, 0.16),
-                        "acier")
-
-    def croupe_feuillage(self):
-        y = self.Y_ORN
+    # ------------------------------------------------------------ dos (Middle) et selle
+    def dos(self):
         m = self.m
-        m.cube("Base", "feuilles_croupe", (12.6, y - 0.3, -1.5), (14.8, y + 0.4, 1.5), "feuilles")
-        m.cube("Base", "fleur_croupe", (13.3, y + 0.4, -0.4), (14.1, y + 0.8, 0.4), "fleur")
-        self.oct_y("Base", "croupe_bosse", (6.6, 0, 0), 1.0, y - 0.3, y + 0.05, "bois")
+        xa, xb = X_DOS
+        sides(lambda sg, suf: slab(m, "Middle", "dos_biseau" + suf, v3(0, Y_CAP[1], sg * Z_CAP[1]),
+                                   v3(0, Y_DOS[1], sg * Z_DOS), v3(1, 0, 0), xa, xb, 0.25, v3(0, 1, sg),
+                                   uv("dos_biseau", 0, 0, 1, 1), "lining", "trim", extend=0.12))
+        m.cube("Middle", "dos", (xa, Y_DOS[0], -Z_DOS), (xb, Y_DOS[1], Z_DOS),
+               {"all": "trim", "up": "dos", "down": "lining"})
 
-    def croupe_cristaux(self):
-        y = self.Y_ORN
-        self.oct_y("Base", "croupe_serti", (11.0, 0, 0), 1.2, y - 0.3, y, "edge")
-        self.m.cube("Base", "glow_cristal_croupe", (10.6, y, -0.45), (11.5, y + 1.6, 0.45), "cristal",
-                    rotation=(0, 45, 0))
-        self.m.cube("Base", "glow_cristal_croupe2", (11.6, y, -1.25), (12.2, y + 0.9, -0.65), "cristal",
-                    rotation=(0, 30, 0))
-
-    def croupe_tuyaux(self):
-        """Tuyaux de cuivre en arceau sur la croupière et manomètre (ingénieur)."""
+    def selle(self):
+        """Selle basse de tournoi : siège, pommeau, troussequin, quartiers sur le haut des biseaux."""
         m = self.m
-        h1 = self.Y_ORN - 0.3
-        for sg, suf in ((-1, "_g"), (1, "_d")):
-            z0, z1 = zr(sg, 2.2, 3.0)
-            m.cube("Base", "tuyau" + suf, (4.6, h1, z0), (5.4, h1 + 2.2, z1), "cuivre")
-            z0, z1 = zr(sg, 2.05, 3.15)
-            m.cube("Base", "tuyau_bague" + suf, (4.45, h1 + 1.0, z0), (5.55, h1 + 1.4, z1), "laiton")
-        m.cube("Base", "tuyau_traverse", (4.6, h1 + 2.2, -3.0), (5.4, h1 + 3.0, 3.0), "cuivre")
-        m.cube("Base", "tuyau_vanne", (4.4, h1 + 3.0, -0.9), (5.6, h1 + 3.3, 0.9), "laiton")
-        m.cube("Base", "manometre", (13.0, h1 + 0.3, -1.2), (15.4, h1 + 1.0, 1.2), {"all": "laiton", "up": "verre"})
+        y = Y_DOS[1]
+        m.cube("Middle", "selle", (-2.4, y, -3.3), (1.9, y + 0.45, 3.3), {"all": "leather", "up": "selle"})
+        m.cube("Middle", "selle_pommeau", (-3.2, y, -2.3), (-2.4, y + 1.2, 2.3), {"all": "leather", "west": "selle"},
+               rotation=(0, 0, 8), origin=(-2.8, y, 0))
+        m.cube("Middle", "selle_troussequin", (1.9, y, -3.3), (2.8, y + 1.35, 3.3), {"all": "leather", "east": "selle"},
+               rotation=(0, 0, -8), origin=(2.35, y, 0))
+        sides(lambda sg, suf: boxz(m, "Middle", "selle_quartier" + suf, -2.3, 1.8, y, y + 0.18, sg, 3.3, 5.9,
+                                   {"all": "leather", "up": "selle"}))
 
-    def croupe_events(self):
-        """Évents lumineux sur les côtés de la croupière, cheminée sur le dessus (industrielle)."""
+    # ------------------------------------------------------------ housse de croupe (Base)
+    def croupe(self):
         m = self.m
-        z1 = Z_CROUPE[1]
+        x0, x1 = X_CRP
 
-        def event(sg, suf):
-            boxz(m, "Base", "glow_event" + suf, 9.4, 13.6, 29.9, 31.6, sg, z1, z1 + 0.06,
-                 {"all": None, out_face(sg): "grille"})
-            boxz(m, "Base", "event_cadre" + suf, 9.1, 13.9, 31.6, 31.9, sg, z1, z1 + 0.3, "edge")
-        sides(event)
-        y = self.Y_ORN
-        m.cube("Base", "cheminee", (12.9, y - 0.3, -0.6), (14.1, y + 1.4, 0.6), "metal")
-        m.cube("Base", "cheminee_bague", (12.75, y + 1.0, -0.75), (14.25, y + 1.35, 0.75), "edge")
+        def cote(sg, suf):
+            o, i = out_face(sg), in_face(sg)
+            boxz(m, "Base", "croupe" + suf, x0, x1, Y_CRP[0], Y_CRP[1], sg, *Z_CRP,
+                 {"all": "trim", o: uv("croupe_cote", 0, 0, 1, 1, flip_u=sg < 0), i: "lining", "up": None})
+            slab(m, "Base", "croupe_biseau" + suf, v3(0, Y_CRP[1], sg * Z_CRP[1]), v3(0, Y_CRP_TOP[1], sg * Z_CRP_TOP),
+                 v3(1, 0, 0), x0, x1, 0.25, v3(0, 1, sg), uv("croupe_biseau", 0, 0, 1, 1), "lining", "trim",
+                 extend=0.12)
 
-    def croupe_mousse(self):
-        m = self.m
-        y = self.Y_ORN
-        m.cube("Base", "mousse_croupe", (4.2, y - 0.3, -2.6), (5.6, y + 0.15, 2.6), "mousse")
-        m.cube("Base", "glow_cristal_croupe", (13.6, y - 0.1, -0.45), (14.5, y + 1.4, 0.45), "glow",
-               rotation=(0, 45, 0))
-        m.cube("Base", "glow_cristal_croupe2", (14.6, y - 0.1, -1.6), (15.3, y + 0.9, -0.9), "glow",
-               rotation=(0, 30, 0))
-
-    def croupe_crane(self):
-        y = self.Y_ORN
-        self.m.cube("Base", "croupe_crane", (9.0, y - 0.3, -1.1), (11.3, y - 0.1, 1.1), {"all": "edge", "up": "crane"})
-
-    def croupe_cristal(self):
-        y = self.Y_ORN
-        m = self.m
-        self.oct_y("Base", "croupe_serti", (10.2, 0, 0), 1.3, y - 0.3, y, "gold")
-        m.cube("Base", "glow_croupe_cristal", (9.75, y, -0.45), (10.65, y + 1.3, 0.45), "cristal", rotation=(0, 45, 0))
-
-    def croupe_crete_os(self):
-        y = self.Y_ORN
-        for k, x in enumerate((4.6, 7.4, 11.4, 14.2)):
-            self.m.cube("Base", "crete%d" % k, (x, y, -0.4), (x + 0.8, y + 1.2, 0.4), "os")
-            self.m.cube("Base", "crete_pointe%d" % k, (x + 0.15, y + 1.2, -0.25), (x + 0.65, y + 2.0, 0.25), "os")
+        sides(cote)
+        m.cube("Base", "croupe_dessus", (x0, Y_CRP_TOP[0], -Z_CRP_TOP), (X_CRP_TOP, Y_CRP_TOP[1], Z_CRP_TOP),
+               {"all": "trim", "up": "croupe_dessus", "down": "lining"})
 
     def build(self):
         self.tete()
-        self.encolure()
-        self.poitrail()
-        self.caparacon()
-        self.flancois()
-        self.harnais()
-        self.croupiere()
-        extra = EXTRAS.get(self.aid)
-        if extra:
-            extra(self)
+        self.cou()
+        self.epaules()
+        self.flancs()
+        self.dos()
+        self.selle()
+        self.croupe()
+        if self.th.get("yeux"):
+            self.yeux_glow(self.th["yeux"])
+        if self.th.get("sabots"):
+            self.sabots_glow()
         return self
 
     def save(self):
@@ -998,42 +952,17 @@ class Armure:
     def quads(self):
         return sum(1 for e in self.m.elements for f in e["faces"].values() if f["texture"] is not None)
 
-
-# ---------------------------------------------------------------- accessoires de thème
-
-# canons (os, x0, x1, z0, z1) et sabots : cotes de forme des protections (le jeu est ajouté autour)
-CANONS = {"FrontLeftShin": (-10.0, -7.0, -5.25, -2.25), "FrontRightShin": (-10.0, -7.0, 2.25, 5.25),
-          "Bone6": (12.5, 15.5, -5.0, -2.0), "Bone13": (12.5, 15.5, 2.0, 5.0)}
-SABOTS = {"HoofFrontLeft": (-11.25, -7.75, -5.5, -2.0), "HoofFrontRight": (-11.25, -7.75, 2.0, 5.5),
-          "HoofBackLeft": (11.25, 14.75, -5.25, -1.75), "HooftBackRight": (11.25, 14.75, 1.75, 5.25)}
-NOM_JAMBE = {"FrontLeftShin": "av_g", "FrontRightShin": "av_d", "Bone6": "ar_g", "Bone13": "ar_d",
-             "HoofFrontLeft": "av_g", "HoofFrontRight": "av_d", "HoofBackLeft": "ar_g", "HooftBackRight": "ar_d"}
-
-
-def _armure_methods():
-    def jambieres(self, mat, bord=None, avant=(5.0, 6.9), arriere=(5.2, 7.6), c=0.3, t=0.35):
-        """Protections de canon : quatre plaques autour de chaque canon (avec jeu), bords."""
-        m = self.m
-        for bone, (x0, x1, z0, z1) in CANONS.items():
-            self.groupe(bone)
-            y0, y1 = avant if bone.startswith("Front") else arriere
-            n = NOM_JAMBE[bone]
-            X0, X1, Z0, Z1 = x0 - c, x1 + c, z0 - c, z1 + c
-            m.cube(bone, "jambiere_devant_" + n, (X0 - t, y0, Z0 - t), (X0, y1, Z1 + t), mat)
-            m.cube(bone, "jambiere_derriere_" + n, (X1, y0, Z0 - t), (X1 + t, y1 - 0.8, Z1 + t), mat)
-            m.cube(bone, "jambiere_gauche_" + n, (X0, y0, Z0 - t), (X1, y1, Z0), mat)
-            m.cube(bone, "jambiere_droite_" + n, (X0, y0, Z1), (X1, y1, Z1 + t), mat)
-            if bord:
-                ext = (Z0 - t - 0.2, Z0 - t) if z0 < 0 else (Z1 + t, Z1 + t + 0.2)
-                m.cube(bone, "jambiere_bord_ext_" + n, (X0 - t, y1 - 0.7, ext[0]), (X1 + t, y1, ext[1]), bord)
-                m.cube(bone, "jambiere_bord_av_" + n, (X0 - t - 0.2, y1 - 0.7, Z0 - t), (X0 - t, y1, Z1 + t), bord)
+    # ------------------------------------------------------------ lueurs de thème
+    SABOTS = {"HoofFrontLeft": (-11.25, -7.75, -5.5, -2.0), "HoofFrontRight": (-11.25, -7.75, 2.0, 5.5),
+              "HoofBackLeft": (11.25, 14.75, -5.25, -1.75), "HooftBackRight": (11.25, 14.75, 1.75, 5.25)}
+    NOM_JAMBE = {"HoofFrontLeft": "av_g", "HoofFrontRight": "av_d", "HoofBackLeft": "ar_g", "HooftBackRight": "ar_d"}
 
     def sabots_glow(self, y=(0.05, 0.6), c=0.08, t=0.2):
         """Cerclage lumineux des sabots (devant et côtés : l'arrière du sabot frôle le canon quand il se plie)."""
         m = self.m
-        for bone, (x0, x1, z0, z1) in SABOTS.items():
+        for bone, (x0, x1, z0, z1) in self.SABOTS.items():
             self.groupe(bone)
-            n = NOM_JAMBE[bone]
+            n = self.NOM_JAMBE[bone]
             X0, X1, Z0, Z1 = x0 - c, x1 + c, z0 - c, z1 + c
             m.cube(bone, "glow_sabot_devant_" + n, (X0 - t, y[0], Z0 - t), (X0, y[1], Z1 + t), "glow")
             m.cube(bone, "glow_sabot_gauche_" + n, (X0, y[0], Z0 - t), (X1 - 0.6, y[1], Z0), "glow")
@@ -1049,125 +978,6 @@ def _armure_methods():
             FACE.box(m, "Skull", "glow_oeil" + suf, (2.35 + d, -2.6 + d, z0), (3.15 - d, -1.6 - d, z1),
                      {"all": None, out_face(sg): "glow"})
         sides(oeil)
-
-    def glow_flancois(self, region="runes"):
-        """Décalque lumineux sur chaque flançois (runes ou symbole)."""
-        m = self.m
-        z = Z_FLANC[1]
-        x0, x1 = X_FLANC
-        if region == "runes":
-            sides(lambda sg, suf: boxz(m, "Middle", "glow_runes_flancois" + suf, x0 + 0.5, x1 - 0.5, 23.6, 24.6, sg,
-                                       z, z + 0.03, {"all": None, out_face(sg): "runes"}))
-        else:
-            cx, cy, r = (x0 + x1) / 2, 27.0, 2.0
-            sides(lambda sg, suf: boxz(m, "Middle", "glow_symbole" + suf, cx - r, cx + r, cy - r, cy + r, sg, z,
-                                       z + 0.03, {"all": None, out_face(sg): region}))
-
-    def glow_croupe(self, region="runes"):
-        """Frise lumineuse sur les côtés de la croupière."""
-        m = self.m
-        z = Z_CROUPE[1]
-        sides(lambda sg, suf: boxz(m, "Base", "glow_runes_croupe" + suf, 4.4, 14.9, 30.0, 31.2, sg, z, z + 0.03,
-                                   {"all": None, out_face(sg): region}))
-
-    def glow_chanfrein(self):
-        FACE.box(self.m, "Skull", "glow_runes_chanfrein", (5.0, 0.9, -2.4), (10.0, 0.93, -0.5),
-                 {"all": None, "up": "runes"})
-        FACE.box(self.m, "Skull", "glow_runes_chanfrein2", (5.0, 0.9, 0.5), (10.0, 0.93, 2.4),
-                 {"all": None, "up": "runes"})
-
-    def ornements_crins(self, mats, pas=(2.5, 5.0, 7.5, 10.0), taille=0.8):
-        """Petits ornements (perles, fleurs) sur le dessus gauche de l'encolure (les crins tombent à droite)."""
-        m = self.m
-        for k, a in enumerate(pas):
-            NECK.box(m, "MainNeck1", "ornement_crins%d" % k, (a, 0.05, -2.3), (a + taille, 0.05 + taille, -2.3 + taille),
-                     mats[k % len(mats)])
-
-    for f in (jambieres, sabots_glow, yeux_glow, glow_flancois, glow_croupe, glow_chanfrein, ornements_crins):
-        setattr(Armure, f.__name__, f)
-
-
-_armure_methods()
-
-
-def extra_druide(a):
-    m = a.m
-    a.ornements_crins(["fleur", "fleur2", "trim"], pas=(4.8, 6.8, 8.8, 10.8, 12.6), taille=0.9)
-
-    def lierre(sg, suf):
-        # lierre fleuri le long de la bricole
-        B = "FrontLeft" if sg < 0 else "FrontRight"
-        za, zb = zr(sg, Z_PEYTRAL[0] + 0.35, Z_PEYTRAL[0] + 0.7)
-        FLAT.strap(m, B, "lierre_bricole" + suf, (-8.1, 29.6), (-6.0, 32.4), 1.2, za, zb, "feuilles")
-        za, zb = zr(sg, Z_PEYTRAL[0] + 0.7, Z_PEYTRAL[0] + 0.95)
-        m.cube(B, "fleur_bricole" + suf, (-7.4, 30.4, za), (-6.7, 31.1, zb), "fleur")
-    sides(lierre)
-
-
-def extra_arcanique(a):
-    a.yeux_glow(0.8)
-    a.glow_flancois("runes")
-    a.glow_croupe("runes")
-    a.glow_chanfrein()
-    # cristaux sur le dessus de l'encolure (côté gauche, hors des crins)
-    for k, (a0, hgt) in enumerate(((5.0, 1.6), (7.6, 2.2), (10.2, 1.8))):
-        NECK.box(a.m, "MainNeck1", "glow_cristal_crins%d" % k, (a0, 0.4, -2.2), (a0 + 0.9, hgt + 0.4, -1.3), "cristal",
-                 spin=-18.0)
-
-
-def extra_ingenieur(a):
-    a.jambieres("laiton", bord="cuivre")
-
-
-def extra_industrielle(a):
-    m = a.m
-    z1 = Z_PEYTRAL[1]
-
-    def piston(sg, suf):
-        B = "FrontLeft" if sg < 0 else "FrontRight"
-        za, zb = zr(sg, z1, z1 + 0.9)
-        m.cube(B, "piston_cylindre" + suf, (-14.3, 23.6, za), (-13.1, 26.4, zb), "metal")
-        za, zb = zr(sg, z1, z1 + 1.05)
-        m.cube(B, "piston_bague" + suf, (-14.45, 25.7, za), (-12.95, 26.1, zb), "edge")
-        za, zb = zr(sg, z1 + 0.25, z1 + 0.65)
-        m.cube(B, "piston_tige" + suf, (-13.95, 26.4, za), (-13.45, 27.9, zb), "cuivre")
-    sides(piston)
-    a.glow_flancois("grille")
-    a.jambieres("metal", bord="edge")
-
-
-def extra_ruines(a):
-    a.ornements_crins(["trim", "os_perle", "trim", "os_perle"], pas=(4.8, 7.0, 9.2, 11.4), taille=0.7)
-    a.glow_flancois("runes")
-    a.glow_croupe("runes")
-
-
-def extra_corsaire(a):
-    a.jambieres("metal", bord="rouge")
-
-
-def extra_archimage(a):
-    a.glow_flancois("glowsym")
-    a.sabots_glow()
-
-
-def extra_chasseur(a):
-    m = a.m
-    a.yeux_glow(0.7)
-
-    def plaques(sg, suf):
-        # plaques d'os sur la bricole
-        B = "FrontLeft" if sg < 0 else "FrontRight"
-        za, zb = zr(sg, Z_PEYTRAL[0] + 0.35, Z_PEYTRAL[0] + 0.65)
-        for k, (p0, p1) in enumerate((((-8.0, 29.9), (-7.3, 30.9)), ((-6.9, 31.4), (-6.2, 32.4)))):
-            FLAT.strap(m, B, "plaque_os%d%s" % (k, suf), p0, p1, 1.5, za, zb, "os")
-    sides(plaques)
-    a.jambieres("os", bord="ecailles")
-
-
-EXTRAS = {"druide": extra_druide, "arcanique": extra_arcanique, "ingenieur": extra_ingenieur,
-          "industrielle": extra_industrielle, "ruines": extra_ruines, "corsaire": extra_corsaire,
-          "archimage": extra_archimage, "chasseur_dragons": extra_chasseur}
 
 
 def main():

@@ -312,14 +312,14 @@ class CaravanModelTest {
 	/**
 	 * The four test vectors of the armours' contract (royal armour, {@code docs/CARAVANES_CHEVAUX.md} §1.9), in the raw
 	 * frame, pixels: min then max corner. A rotated element on a rotated bone (the chamfron plate on the skull), an element
-	 * on the neck turned at rest (a lame of the crinet), a rotated element on a bone not turned (the breast strap), a plain
-	 * one (the top of the caparison, 1.48.0).
+	 * on the neck turned at rest (a slice of the mane's cover), a rotated element on a bone not turned (the breast strap
+	 * round the corner of the chest), a plain one (the caparison's flank); second pass of 1.48.0.
 	 */
 	static final Object[][] VECTORS = {
-			{"chanfrein_front", new double[] {-28.835, 36.740, -3.2, -24.825, 40.646, 3.2}},
-			{"crinet_g1", new double[] {-19.144, 34.808, -3.66, -16.633, 37.557, -3.31}},
-			{"bricole_g", new double[] {-8.843, 28.874, -10.15, -5.157, 33.326, -9.8}},
-			{"caparacon_g", new double[] {-2, 20.6, -9, 15.9, 31.33, -8.65}}};
+			{"chanfrein_front", new double[] {-28.078, 36.740, -3.05, -24.825, 39.849, 3.05}},
+			{"cou_g1", new double[] {-19.665, 35.816, -3.62, -18.046, 37.960, -3.32}},
+			{"bricole_coin_g", new double[] {-15.767, 25.700, -8.609, -14.951, 26.600, -7.413}},
+			{"caparacon_g", new double[] {-13.6, 19.8, -9.25, 16.0, 28.6, -9.0}}};
 
 	@Test
 	void theRoyalArmourSitsOnTheModsHorseAsTheContractSays() {
@@ -354,7 +354,7 @@ class CaravanModelTest {
 		double[] leg = horseExtent(rig, rest, "FrontLeft");
 		double side = Math.signum(leg[0] + leg[3]);
 		assertTrue(side != 0, "the left foreleg is on one side");
-		for (String left : List.of("bricole_g", "caparacon_g", "crinet_g1", "pan_g3")) {
+		for (String left : List.of("bricole_coin_g", "caparacon_g", "cou_g1", "pan_g3")) {
 			double[] e = partExtent(rig, rig.attach(single(royal, left)), 0, rest);
 			assertTrue(side > 0 ? e[0] > 0.1 : e[3] < -0.1,
 					left + " on the left foreleg's side: " + java.util.Arrays.toString(e));

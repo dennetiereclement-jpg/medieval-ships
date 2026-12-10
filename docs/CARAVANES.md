@@ -1358,8 +1358,9 @@ dessinée pour le dépôt (`textures/gui/laisse_caravane.png`).
 
 ## Armure du cheval (1.48.0)
 
-Les 10 armures sont des bardes médiévales de thème (chanfrein, crinet, poitrail, flançois, croupière, caparaçon et
-16 pans de tissu), détaillées dans `docs/CARAVANES_CHEVAUX.md` (§3 et §9). Les pans flottent avec l'allure (vitesse,
+Les 10 armures sont des caparaçons de tournoi de thème (drap de tissu qui suit la silhouette et 19 pans fins par
+flanc, un grand motif brodé par flanc, couvre-crinière, poitrail, selle basse, chanfrein fin), détaillées dans
+`docs/CARAVANES_CHEVAUX.md` (§3 et §9). Les pans flottent avec l'allure (vitesse,
 foulée, virages, amortis), jusqu'à la distance des détails ; au-delà ils pendent.
 
 - **`/caravane armure`** (tout joueur, pour son cheval) : seul, affiche l'armure portée et la liste des styles.
@@ -1548,8 +1549,8 @@ vers −X avant le lacet de `Main`, gauche en −Z), avant les rotations de repo
 la chaîne complète de son os (parents, pivots, rotations de repos, puis l'animation) ; sur le cheval externe, lu avec le
 retournement de X de l'import Blockbench/GeckoLib, l'armure est retournée de même (normales comprises, dessin sans
 élimination des faces arrière) ; le cheval de secours, écrit dans le même repère que les armures, les porte telles
-quelles. Vérifié par les vecteurs de test du contrat (§1.9, barde royale 1.48.0 : `chanfrein_front`, `crinet_g1`,
-`bricole_g`, `caparacon_g`) sur les deux chevaux. Les éléments `pan_*` (1.48.0) sont des pans de tissu qui flottent
+quelles. Vérifié par les vecteurs de test du contrat (§1.9, barde royale 1.48.0 : `chanfrein_front`, `cou_g1`,
+`bricole_coin_g`, `caparacon_g`) sur les deux chevaux. Les éléments `pan_*` (1.48.0) sont des pans de tissu qui flottent
 avec l'allure autour de leur `origin` (§1.10). Un groupe au nom inconnu
 suit la racine (une ligne de journal). Éléments `glow*` en pleine lumière.
 
