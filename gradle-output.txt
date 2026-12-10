@@ -1,0 +1,400 @@
+[21:54:39] [Server thread/INFO]: No blocks were filled
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 2436 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 1827 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:39] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:40] [Server thread/INFO]: Successfully filled 31262 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 19894 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:41] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 30954 block(s)
+[21:54:42] [Server thread/INFO]: Successfully filled 14070 block(s)
+[21:54:43] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[21:54:43] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[21:54:43] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[21:54:43] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[21:54:43] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[21:54:43] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[21:54:43] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[21:54:43] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[21:54:43] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[21:54:43] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[21:54:43] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[21:54:43] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[21:54:43] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[21:54:43] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[21:54:43] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[21:54:44] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[21:54:44] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[21:54:44] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[21:54:44] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[21:54:44] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[21:54:44] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[21:54:44] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[21:54:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[21:54:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[21:54:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[21:54:48] [Server thread/INFO]: Teleported Player988 to 6000.000000, -58.120000, -46.000000
+[21:54:55] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3607ms or 72 ticks behind
+[21:55:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 179 + 179 frames, frame 33.4 ms with the mod's renderers vs 33.4 ms without (0.0 ms attributable), mod vertex emission 0.89 ms/frame, 12436 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.37 MB/frame allocated on the render thread
+[21:55:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.31 MB/frame allocated
+[21:55:01] [Server thread/INFO]: Teleported Player988 to 6040.000000, -42.620000, -70.000000
+[21:55:02] [Server thread/INFO]: Villager class_1646['Villager'/2394, l='ServerLevel[New World]', x=5948.40, y=-59.00, z=-0.82] died, message: 'Villager was slain by Zombie'
+[21:55:10] [Server thread/INFO]: Villager class_1646['Villager'/2388, l='ServerLevel[New World]', x=5963.59, y=-59.00, z=-11.20] died, message: 'Villager was slain by Zombie'
+[21:55:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 178 + 177 frames, frame 33.5 ms with the mod's renderers vs 33.7 ms without (-0.2 ms attributable), mod vertex emission 0.17 ms/frame, 1679 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.25 MB/frame allocated on the render thread
+[21:55:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.24 MB/frame allocated
+[21:55:15] [Server thread/INFO]: Teleported Player988 to 6090.500000, -44.831000, -5.500000
+[21:55:18] [Server thread/INFO]: Villager class_1646['Villager'/2392, l='ServerLevel[New World]', x=6022.94, y=-59.00, z=13.20] died, message: 'Villager was slain by Zombie'
+[21:55:18] [Render thread/INFO]: Villager class_1646['Villager'/2392, l='ClientLevel', x=6022.94, y=-59.00, z=13.20] died, message: 'Villager died'
+[21:55:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 137 + 180 frames, frame 43.7 ms with the mod's renderers vs 33.4 ms without (10.3 ms attributable), mod vertex emission 2.33 ms/frame, 31993 quads + 0 furniture blocks per frame, 1193 mesh cells (529 culled), 0.62 MB/frame allocated on the render thread
+[21:55:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.38 MB/frame allocated
+[21:55:29] [Server thread/INFO]: Teleported Player988 to 6000.000000, -58.120000, -46.000000
+[21:55:32] [Server thread/INFO]: Villager class_1646['Villager'/2384, l='ServerLevel[New World]', x=6044.67, y=-59.00, z=-13.48] died, message: 'Villager was slain by Zombie'
+[21:55:32] [Render thread/INFO]: Villager class_1646['Villager'/2384, l='ClientLevel', x=6044.67, y=-59.00, z=-13.48] died, message: 'Villager died'
+[21:55:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [market]: 1897 quads tested one by one per frame; 450 mesh cells (25 culled, 352 inside, 72 cut by the view); 0 rigid groups (0 out of view, 0 inside, 0 cut by the view)
+[21:55:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [market]: 269 + 134 frames, frame 33.4 ms with the mod's renderers vs 33.4 without; render thread CPU 12.86 vs 8.36 ms/frame (4.50 attributable); mod vertex emission 0.87 ms/frame; 12458 quads + 15 furniture blocks per frame, 450 mesh cells (25 culled); 0.319 vs 0.261 MB/frame allocated on the render thread (0.058 attributable); caravans 0.00 ms/frame, 0 quads
+[21:55:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [market]: 1.49.0 vs 1.48.1: render thread CPU attributable 4.50 vs 4.62 ms/frame (-3%); 12458 vs 12889 quads per frame (-3%, 430 out of view skipped); 15 vs 15 furniture blocks (0 out of view); mod vertex emission 0.87 vs 0.86 ms/frame; caravans 0.00 vs 0.00 ms/frame; 0.058 vs 0.049 MB/frame allocated (attributable); frame 33.4 vs 33.4 ms (33.4 without)
+[21:56:01] [Server thread/INFO]: The game is frozen
+[21:56:02] [Server thread/INFO]: The game is running normally
+[21:56:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [market]: 1.48.1 vs 1.49.0, 0.0000 % of the pixels differ (0.0000 % beyond a rounding, the largest by 0); 1.49.0 twice (the noise): 0.0000 % (0.0000 %, 0)
+[21:56:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [market]: the picture does not change (0.0000 % of the pixels beyond a rounding)
+[21:56:02] [Server thread/INFO]: Teleported Player988 to 6040.000000, -42.620000, -70.000000
+[21:56:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [harbour]: 869 quads tested one by one per frame; 63 mesh cells (18 culled, 31 inside, 14 cut by the view); 0 rigid groups (0 out of view, 0 inside, 0 cut by the view)
+[21:56:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [harbour]: 270 + 134 frames, frame 33.4 ms with the mod's renderers vs 33.4 without; render thread CPU 9.65 vs 8.61 ms/frame (1.04 attributable); mod vertex emission 0.18 ms/frame; 1682 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled); 0.232 vs 0.219 MB/frame allocated on the render thread (0.012 attributable); caravans 0.00 ms/frame, 0 quads
+[21:56:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [harbour]: 1.49.0 vs 1.48.1: render thread CPU attributable 1.04 vs 0.81 ms/frame (+28%); 1682 vs 2541 quads per frame (-34%, 859 out of view skipped); 0 vs 0 furniture blocks (0 out of view); mod vertex emission 0.18 vs 0.17 ms/frame; caravans 0.00 vs 0.00 ms/frame; 0.012 vs 0.012 MB/frame allocated (attributable); frame 33.4 vs 33.4 ms (33.4 without)
+[21:56:34] [Server thread/INFO]: The game is frozen
+[21:56:35] [Server thread/INFO]: The game is running normally
+[21:56:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [harbour]: 1.48.1 vs 1.49.0, 0.0000 % of the pixels differ (0.0000 % beyond a rounding, the largest by 0); 1.49.0 twice (the noise): 0.0000 % (0.0000 %, 0)
+[21:56:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [harbour]: the picture does not change (0.0000 % of the pixels beyond a rounding)
+[21:56:35] [Server thread/INFO]: Teleported Player988 to 6090.500000, -44.831000, -5.500000
+[21:57:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [deck]: 13164 quads tested one by one per frame; 1195 mesh cells (530 culled, 515 inside, 149 cut by the view); 134 rigid groups (75 out of view, 40 inside, 18 cut by the view)
+[21:57:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [deck]: 221 + 134 frames, frame 40.7 ms with the mod's renderers vs 33.4 without; render thread CPU 21.74 vs 9.09 ms/frame (12.65 attributable); mod vertex emission 2.21 ms/frame; 31888 quads + 0 furniture blocks per frame, 1195 mesh cells (530 culled); 0.656 vs 0.389 MB/frame allocated on the render thread (0.267 attributable); caravans 0.00 ms/frame, 0 quads
+[21:57:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [deck]: 1.49.0 vs 1.48.1: render thread CPU attributable 12.65 vs 14.24 ms/frame (-11%); 31888 vs 42104 quads per frame (-24%, 14202 out of view skipped); 0 vs 0 furniture blocks (0 out of view); mod vertex emission 2.21 vs 2.64 ms/frame; caravans 0.00 vs 0.00 ms/frame; 0.267 vs 0.290 MB/frame allocated (attributable); frame 40.7 vs 42.3 ms (33.4 without)
+[21:57:07] [Server thread/INFO]: The game is frozen
+[21:57:09] [Server thread/INFO]: The game is running normally
+[21:57:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [deck]: 1.48.1 vs 1.49.0, 0.0015 % of the pixels differ (0.0002 % beyond a rounding, the largest by 123); 1.49.0 twice (the noise): 0.0000 % (0.0000 %, 0)
+[21:57:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [deck]: the picture does not change (0.0002 % of the pixels beyond a rounding)
+[21:57:09] [Server thread/INFO]: Teleported Player988 to 6040.000000, -42.620000, -70.000000
+[21:57:14] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[21:57:14] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[21:57:14] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[21:57:14] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[21:57:14] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[21:57:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[21:57:21] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[21:57:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 2.59 ms (24 mobs, 7 vessels at rest) vs 2.58 ms with the royal lion ship under way; collision hook 40 calls/tick, 0.072 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 53/tick; 444 KB/tick allocated on the server thread (422 KB/tick under way)
+[21:57:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 39 calls/tick, 0.067 ms/tick, 16 hull queries/tick, 186 boxes/tick
+[21:57:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 17 garbage collections in 164 s of wall time
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2380, l='ServerLevel[New World]', x=5930.40, y=-60.00, z=19.43] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2382, l='ServerLevel[New World]', x=5967.57, y=-60.00, z=-46.41] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2386, l='ServerLevel[New World]', x=5900.22, y=-60.00, z=-51.75] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2390, l='ServerLevel[New World]', x=5959.98, y=-59.00, z=38.98] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2396, l='ServerLevel[New World]', x=5962.21, y=-59.00, z=-13.50] died, message: 'Villager was killed while fighting Zombie'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2398, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=-4.37] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2399, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=0.63] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2400, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=5.63] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2401, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Villager class_1646['Villager'/2458, l='ServerLevel[New World]', x=5860.27, y=-60.00, z=5.73] died, message: 'Villager was killed'
+[21:57:21] [Server thread/INFO]: Killed 20 entities
+[21:57:21] [Render thread/INFO]: Villager class_1646['Villager'/2382, l='ClientLevel', x=5967.47, y=-60.00, z=-46.23] died, message: 'Villager died'
+[21:57:23] [Server thread/INFO]: Killed 10 entities
+[21:57:23] [Server thread/INFO]: No entity was found
+[21:57:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (0)
+[21:57:25] [Server thread/INFO]: Villager class_1646['Villager'/2475, l='ServerLevel[New World]', x=5940.01, y=-59.00, z=-39.45] died, message: 'Villager was killed'
+[21:57:25] [Server thread/INFO]: Killed Villager
+[21:57:25] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[21:57:25] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[21:57:25] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[21:57:25] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[21:57:25] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[21:57:25] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[21:57:25] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[21:57:25] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[21:57:25] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[21:57:25] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[21:57:25] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[21:57:25] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[21:57:25] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[21:57:25] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[21:57:25] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[21:57:25] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[21:57:25] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[21:57:25] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[21:57:25] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[21:57:25] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[21:57:25] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[21:57:25] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[21:57:25] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[21:57:25] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[21:57:25] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[21:57:25] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[21:57:25] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[21:57:25] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[21:57:25] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[21:57:25] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[21:57:25] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[21:57:25] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[21:57:25] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[21:57:25] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[21:57:25] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[21:57:25] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[21:57:25] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[21:57:25] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[21:57:25] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[21:57:25] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[21:57:25] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[21:57:25] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[21:57:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[21:57:25] [Server thread/INFO]: Player988 is not riding any vehicle
+[21:57:25] [Server thread/INFO]: Teleported Player988 to 5600.500000, -48.000000, 590.500000
+[21:57:26] [Server thread/INFO]: Marked 100 chunks in minecraft:overworld from [345, 36] to [354, 45] to be force loaded
+[21:57:27] [Server thread/INFO]: No entity was found
+[21:57:27] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:27] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 6384 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:28] [Server thread/INFO]: Successfully filled 3591 block(s)
+[21:57:28] [Server thread/INFO]: No blocks were filled
+[21:57:29] [Server thread/INFO]: Trébuchet opérationnel (rouge sombre) posé en 5551, -59, 630, avant vers south.
+[21:57:29] [Server thread/INFO]: « Trébuchet opérationnel (rouge sombre) » en 5551, -59, 630 : animation « tir » lancée (en boucle, 3,5 s).
+[21:57:29] [Server thread/INFO]: Baliste de siège posée en 5565, -59, 630, avant vers south.
+[21:57:29] [Server thread/INFO]: « Baliste de siège » en 5565, -59, 630 : animation « tension » lancée (en boucle, 1,5 s).
+[21:57:29] [Server thread/INFO]: Tour de siège roulante (rouge sombre) posée en 5579, -59, 630, avant vers south.
+[21:57:29] [Server thread/INFO]: « Tour de siège roulante (rouge sombre) » en 5579, -59, 630 : animation « roues » lancée (en boucle, 2,0 s).
+[21:57:29] [Server thread/INFO]: Grande tour de siège mobile (rouge sombre) posée en 5593, -59, 630, avant vers south.
+[21:57:29] [Server thread/INFO]: « Grande tour de siège mobile (rouge sombre) » en 5593, -59, 630 : animation « roues » lancée (en boucle, 2,0 s).
+[21:57:29] [Server thread/INFO]: Bélier de siège (rouge sombre) posé en 5607, -59, 630, avant vers south.
+[21:57:29] [Server thread/INFO]: « Bélier de siège (rouge sombre) » en 5607, -59, 630 : animation « frappe » lancée (en boucle, 2,2 s).
+[21:57:29] [Server thread/INFO]: Charrette détruite (rouge sombre) posée en 5551, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Charrette renversée posée en 5565, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Camp abandonné (rouge sombre) posé en 5579, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Tente de campagne déchirée (rouge sombre) posée en 5593, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Camp de soins détruit (rouge sombre) posé en 5607, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Piquets brisés (rouge sombre) posés en 5621, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Tour de guet effondrée posée en 5635, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Ruine de bâtiment posée en 5649, -59, 644, avant vers south.
+[21:57:29] [Server thread/INFO]: Cristal géant (nécrotique) posé en 5551, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Amas de cristaux (nécrotique) posé en 5565, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Cristaux flottants (nécrotique) posés en 5579, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Obélisque (nécrotique) posé en 5593, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Fissure lumineuse (nécrotique) posée en 5607, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Racines tordues (nécrotique) posées en 5621, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Crâne géant (nécrotique) posé en 5635, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Crâne de dragon (nécrotique) posé en 5649, -59, 658, avant vers south.
+[21:57:29] [Server thread/INFO]: Cage thoracique (nécrotique) posée en 5551, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Main squelettique (nécrotique) posée en 5565, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Charrette d'explorateur renversée posée en 5579, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Petit camp abandonné posé en 5593, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Statue ancienne moussue posée en 5607, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Totem tribal cassé posé en 5621, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Pont de corde effondré posé en 5635, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Piège à pointes posé en 5649, -59, 672, avant vers south.
+[21:57:29] [Server thread/INFO]: Épave de grand galion (classique) posée en 5624, -59, 704, proue vers east.
+[21:57:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf 1.49 place: 29 decorations placed (5 siege engines, 5 animated), refused []; wreck epave_galleon_classique placed true; 10 caravans
+[21:57:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf 1.49 place: the decorations (29 placed) and the 10 caravans (10) are in place
+[21:57:32] [Server thread/INFO]: Teleported Player988 to 5600.500000, -58.620000, 623.500000
+[21:58:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [caravanes]: 3092 quads tested one by one per frame; 66 mesh cells (28 culled, 38 inside, 0 cut by the view); 320 rigid groups (2 out of view, 302 inside, 16 cut by the view)
+[21:58:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [caravanes]: 265 + 134 frames, frame 33.8 ms with the mod's renderers vs 33.4 without; render thread CPU 17.81 vs 7.16 ms/frame (10.65 attributable); mod vertex emission 0.00 ms/frame; 27332 quads + 0 furniture blocks per frame, 66 mesh cells (28 culled); 0.523 vs 0.355 MB/frame allocated on the render thread (0.168 attributable); caravans 2.28 ms/frame, 27128 quads
+[21:58:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [caravanes]: 1.49.0 vs 1.48.1: render thread CPU attributable 10.65 vs 11.14 ms/frame (-4%); 27332 vs 27637 quads per frame (-1%, 306 out of view skipped); 0 vs 0 furniture blocks (0 out of view); mod vertex emission 0.00 vs 0.00 ms/frame; caravans 2.28 vs 2.34 ms/frame; 0.168 vs 0.174 MB/frame allocated (attributable); frame 33.8 vs 34.7 ms (33.4 without)
+[21:58:04] [Server thread/INFO]: The game is frozen
+[21:58:05] [Server thread/INFO]: The game is running normally
+[21:58:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [caravanes]: 1.48.1 vs 1.49.0, 0.0000 % of the pixels differ (0.0000 % beyond a rounding, the largest by 0); 1.49.0 twice (the noise): 0.0000 % (0.0000 %, 0)
+[21:58:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [caravanes]: the picture does not change (0.0000 % of the pixels beyond a rounding)
+[21:58:05] [Server thread/INFO]: Teleported Player988 to 5600.500000, -51.620000, 622.000000
+[21:58:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [siege]: 2292 quads tested one by one per frame; 533 mesh cells (12 culled, 440 inside, 81 cut by the view); 17 rigid groups (3 out of view, 13 inside, 1 cut by the view)
+[21:58:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [siege]: 268 + 135 frames, frame 33.4 ms with the mod's renderers vs 33.4 without; render thread CPU 12.85 vs 6.28 ms/frame (6.57 attributable); mod vertex emission 1.27 ms/frame; 23603 quads + 0 furniture blocks per frame, 533 mesh cells (12 culled); 0.311 vs 0.252 MB/frame allocated on the render thread (0.059 attributable); caravans 0.00 ms/frame, 0 quads
+[21:58:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [siege]: 1.49.0 vs 1.48.1: render thread CPU attributable 6.57 vs 6.82 ms/frame (-4%); 23603 vs 25063 quads per frame (-6%, 1679 out of view skipped); 0 vs 0 furniture blocks (0 out of view); mod vertex emission 1.27 vs 1.44 ms/frame; caravans 0.00 vs 0.00 ms/frame; 0.059 vs 0.055 MB/frame allocated (attributable); frame 33.4 vs 33.4 ms (33.4 without)
+[21:58:37] [Server thread/INFO]: The game is frozen
+[21:58:38] [Server thread/INFO]: The game is running normally
+[21:58:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [siege]: 1.48.1 vs 1.49.0, 0.1903 % of the pixels differ (0.0000 % beyond a rounding, the largest by 1); 1.49.0 twice (the noise): 0.3301 % (0.0000 %, 1)
+[21:58:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [siege]: the picture does not change (0.0000 % of the pixels beyond a rounding)
+[21:58:38] [Server thread/INFO]: Teleported Player988 to 5579.500000, -48.620000, 612.000000
+[21:59:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [engins]: 1095 quads tested one by one per frame; 510 mesh cells (16 culled, 460 inside, 34 cut by the view); 175 rigid groups (144 out of view, 25 inside, 6 cut by the view)
+[21:59:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [engins]: 268 + 135 frames, frame 33.4 ms with the mod's renderers vs 33.4 without; render thread CPU 14.14 vs 6.95 ms/frame (7.18 attributable); mod vertex emission 1.27 ms/frame; 26048 quads + 0 furniture blocks per frame, 510 mesh cells (16 culled); 0.365 vs 0.278 MB/frame allocated on the render thread (0.087 attributable); caravans 0.48 ms/frame, 1839 quads
+[21:59:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [engins]: 1.49.0 vs 1.48.1: render thread CPU attributable 7.18 vs 8.09 ms/frame (-11%); 26048 vs 33967 quads per frame (-23%, 15719 out of view skipped); 0 vs 0 furniture blocks (0 out of view); mod vertex emission 1.27 vs 1.31 ms/frame; caravans 0.48 vs 0.84 ms/frame; 0.087 vs 0.095 MB/frame allocated (attributable); frame 33.4 vs 33.4 ms (33.4 without)
+[21:59:10] [Server thread/INFO]: The game is frozen
+[21:59:11] [Server thread/INFO]: The game is running normally
+[21:59:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [engins]: 1.48.1 vs 1.49.0, 0.0546 % of the pixels differ (0.0000 % beyond a rounding, the largest by 1); 1.49.0 twice (the noise): 0.0202 % (0.0000 %, 1)
+[21:59:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [engins]: the picture does not change (0.0000 % of the pixels beyond a rounding)
+[21:59:12] [Server thread/INFO]: Teleported Player988 to 5600.500000, -53.620000, 688.000000
+[21:59:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [decorations]: 599 quads tested one by one per frame; 277 mesh cells (18 culled, 228 inside, 30 cut by the view); 275 rigid groups (0 out of view, 275 inside, 0 cut by the view)
+[21:59:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [decorations]: 269 + 134 frames, frame 33.4 ms with the mod's renderers vs 33.4 without; render thread CPU 14.42 vs 6.32 ms/frame (8.11 attributable); mod vertex emission 0.38 ms/frame; 20663 quads + 0 furniture blocks per frame, 277 mesh cells (18 culled); 0.484 vs 0.319 MB/frame allocated on the render thread (0.165 attributable); caravans 1.30 ms/frame, 13484 quads
+[21:59:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [decorations]: 1.49.0 vs 1.48.1: render thread CPU attributable 8.11 vs 8.21 ms/frame (-1%); 20663 vs 20868 quads per frame (-1%, 204 out of view skipped); 0 vs 0 furniture blocks (0 out of view); mod vertex emission 0.38 vs 0.41 ms/frame; caravans 1.30 vs 1.31 ms/frame; 0.165 vs 0.164 MB/frame allocated (attributable); frame 33.4 vs 33.4 ms (33.4 without)
+[21:59:43] [Server thread/INFO]: The game is frozen
+[21:59:45] [Server thread/INFO]: The game is running normally
+[21:59:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [decorations]: 1.48.1 vs 1.49.0, 0.8502 % of the pixels differ (0.0000 % beyond a rounding, the largest by 2); 1.49.0 twice (the noise): 1.3669 % (0.0000 %, 4)
+[21:59:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [decorations]: the picture does not change (0.0000 % of the pixels beyond a rounding)
+[21:59:45] [Server thread/INFO]: Teleported Player988 to 5634.000000, -48.620000, 730.000000
+[22:00:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf tests 1.49 [epave]: 320 quads tested one by one per frame; 266 mesh cells (1 culled, 260 inside, 5 cut by the view); 0 rigid groups (0 out of view, 0 inside, 0 cut by the view)
+[22:00:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client 1.49 [epave]: 268 + 135 frames, frame 33.4 ms with the mod's renderers vs 33.4 without; render thread CPU 11.77 vs 6.21 ms/frame (5.57 attributable); mod vertex emission 1.08 ms/frame; 17622 quads + 0 furniture blocks per frame, 266 mesh cells (1 culled); 0.348 vs 0.250 MB/frame allocated on the render thread (0.098 attributable); caravans 0.00 ms/frame, 0 quads
+[22:00:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf rendu 1.49 [epave]: 1.49.0 vs 1.48.1: render thread CPU attributable 5.57 vs 5.52 ms/frame (+1%); 17622 vs 17739 quads per frame (-1%, 115 out of view skipped); 0 vs 0 furniture blocks (0 out of view); mod vertex emission 1.08 vs 1.08 ms/frame; caravans 0.00 vs 0.00 ms/frame; 0.098 vs 0.098 MB/frame allocated (attributable); frame 33.4 vs 33.6 ms (33.4 without)
+[22:00:20] [Server thread/INFO]: The game is frozen
+[22:00:21] [Server thread/INFO]: The game is running normally
+[22:00:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf image 1.49 [epave]: 1.48.1 vs 1.49.0, 0.0000 % of the pixels differ (0.0000 % beyond a rounding, the largest by 0); 1.49.0 twice (the noise): 0.0000 % (0.0000 %, 0)
+[22:00:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf image 1.49 [epave]: the picture does not change (0.0000 % of the pixels beyond a rounding)
+[22:00:21] [Server thread/INFO]: Trébuchet opérationnel (rouge sombre) retiré en 5551, -59, 630.
+[22:00:21] [Server thread/INFO]: Baliste de siège retirée en 5565, -59, 630.
+[22:00:21] [Server thread/INFO]: Tour de siège roulante (rouge sombre) retirée en 5579, -59, 630.
+[22:00:21] [Server thread/INFO]: Grande tour de siège mobile (rouge sombre) retirée en 5593, -59, 630.
+[22:00:21] [Server thread/INFO]: Bélier de siège (rouge sombre) retiré en 5607, -59, 630.
+[22:00:21] [Server thread/INFO]: Charrette détruite (rouge sombre) retirée en 5551, -59, 644.
+[22:00:21] [Server thread/INFO]: Charrette renversée retirée en 5565, -59, 644.
+[22:00:21] [Server thread/INFO]: Camp abandonné (rouge sombre) retiré en 5579, -59, 644.
+[22:00:21] [Server thread/INFO]: Tente de campagne déchirée (rouge sombre) retirée en 5593, -59, 644.
+[22:00:21] [Server thread/INFO]: Camp de soins détruit (rouge sombre) retiré en 5607, -59, 644.
+[22:00:21] [Server thread/INFO]: Piquets brisés (rouge sombre) retirés en 5621, -59, 644.
+[22:00:21] [Server thread/INFO]: Tour de guet effondrée retirée en 5635, -59, 644.
+[22:00:21] [Server thread/INFO]: Ruine de bâtiment retirée en 5649, -59, 644.
+[22:00:21] [Server thread/INFO]: Cristal géant (nécrotique) retiré en 5551, -59, 658.
+[22:00:21] [Server thread/INFO]: Amas de cristaux (nécrotique) retiré en 5565, -59, 658.
+[22:00:21] [Server thread/INFO]: Cristaux flottants (nécrotique) retirés en 5579, -59, 658.
+[22:00:21] [Server thread/INFO]: Obélisque (nécrotique) retiré en 5593, -59, 658.
+[22:00:21] [Server thread/INFO]: Fissure lumineuse (nécrotique) retirée en 5607, -59, 658.
+[22:00:21] [Server thread/INFO]: Racines tordues (nécrotique) retirées en 5621, -59, 658.
+[22:00:21] [Server thread/INFO]: Crâne géant (nécrotique) retiré en 5635, -59, 658.
+[22:00:21] [Server thread/INFO]: Crâne de dragon (nécrotique) retiré en 5649, -59, 658.
+[22:00:21] [Server thread/INFO]: Cage thoracique (nécrotique) retirée en 5551, -59, 672.
+[22:00:21] [Server thread/INFO]: Main squelettique (nécrotique) retirée en 5565, -59, 672.
+[22:00:21] [Server thread/INFO]: Charrette d'explorateur renversée retirée en 5579, -59, 672.
+[22:00:21] [Server thread/INFO]: Petit camp abandonné retiré en 5593, -59, 672.
+[22:00:21] [Server thread/INFO]: Statue ancienne moussue retirée en 5607, -59, 672.
+[22:00:21] [Server thread/INFO]: Totem tribal cassé retiré en 5621, -59, 672.
+[22:00:21] [Server thread/INFO]: Pont de corde effondré retiré en 5635, -59, 672.
+[22:00:21] [Server thread/INFO]: Piège à pointes retiré en 5649, -59, 672.
+[22:00:21] [Server thread/INFO]: Épave de grand galion (classique) retirée en 5624, -59, 704.
+[22:00:21] [Server thread/INFO]: No entity was found
+[22:00:21] [Server thread/INFO]: Unmarked 100 chunks in minecraft:overworld from [345, 36] to [354, 45] for force loading
+[22:00:21] [Server thread/INFO]: Stopping server
+[22:00:21] [Server thread/INFO]: Saving players
+[22:00:21] [Server thread/INFO]: Player988 lost connection: Disconnected
+[22:00:21] [Server thread/INFO]: Player988 left the game
+[22:00:21] [Server thread/INFO]: Saving worlds
+[22:00:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[22:00:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[22:00:22] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[22:00:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[22:00:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[22:00:22] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[22:00:22] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[22:00:22] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796931569213.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2h 20m 59s
+13 actionable tasks: 13 executed
