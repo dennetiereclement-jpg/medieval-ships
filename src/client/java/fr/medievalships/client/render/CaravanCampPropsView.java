@@ -600,7 +600,7 @@ public final class CaravanCampPropsView {
 	}
 
 	private static BlockState carpet(int dye) {
-		return switch (dye) {
+		return (switch (dye) {
 			case 1 -> Blocks.ORANGE_CARPET;
 			case 2 -> Blocks.MAGENTA_CARPET;
 			case 3 -> Blocks.LIGHT_BLUE_CARPET;
@@ -617,11 +617,11 @@ public final class CaravanCampPropsView {
 			case 14 -> Blocks.RED_CARPET;
 			case 15 -> Blocks.BLACK_CARPET;
 			default -> Blocks.WHITE_CARPET;
-		}.getDefaultState();
+		}).getDefaultState();
 	}
 
 	private static BlockState wool(int dye) {
-		return switch (dye) {
+		return (switch (dye) {
 			case 1 -> Blocks.ORANGE_WOOL;
 			case 2 -> Blocks.MAGENTA_WOOL;
 			case 3 -> Blocks.LIGHT_BLUE_WOOL;
@@ -638,7 +638,7 @@ public final class CaravanCampPropsView {
 			case 14 -> Blocks.RED_WOOL;
 			case 15 -> Blocks.BLACK_WOOL;
 			default -> Blocks.WHITE_WOOL;
-		}.getDefaultState();
+		}).getDefaultState();
 	}
 
 	private static BlockState log(net.minecraft.block.Block block, Direction.Axis axis) {
