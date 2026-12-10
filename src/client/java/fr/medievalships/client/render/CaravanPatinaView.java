@@ -1,6 +1,5 @@
 package fr.medievalships.client.render;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -81,7 +80,6 @@ public final class CaravanPatinaView {
 		float mud, dust, snow;
 		boolean red;
 		final float[] wheels = new float[PatinaEmitter.WHEELS * PatinaEmitter.WHEEL_FLOATS];
-		final List<HorseGait.Layer> layers = new ArrayList<>();
 		final BodyPass body = new BodyPass(this);
 		final HorsePass horse = new HorsePass(this);
 	}
@@ -127,6 +125,7 @@ public final class CaravanPatinaView {
 	static final class HorsePass implements OrderedRenderCommandQueue.Custom {
 		final Live live;
 		CaravanModels.Horse horse;
+		List<HorseGait.Layer> layers = List.of();
 		int light;
 
 		HorsePass(Live live) {
@@ -139,7 +138,7 @@ public final class CaravanPatinaView {
 			BbModel m = horse.model();
 			CaravanPatinaMask mask = horseMask(m);
 			BbModel.Pose pose = m.scratchPose();
-			horse.rig().pose(pose, live.layers);
+			horse.rig().pose(pose, layers);
 			mask.shadeLegs(m, pose);
 			Live l = live;
 			m.render(pose, EMITTER.begin(entry, vertices, light, false).horse(mask, l.mud, l.dust, l.red, horse.rig().placement()).horseSink);
@@ -180,7 +179,7 @@ public final class CaravanPatinaView {
 
 	/** The body's layer (in the body's frame, after its own pass): {@code model}, {@code rig} and {@code inside} those it was drawn with. */
 	static void submitBody(OrderedRenderCommandQueue queue, MatrixStack matrices, CaravanRenderer.State st, @Nullable BbModel model, @Nullable CaravanRig rig,
-			int[] inside, int light) {
+			CaravanRig.State rs, boolean animate, int[] inside, int light) {
 		Live live = st.patina149;
 		if (live == null || model == null || rig == null) {
 			return;
@@ -188,16 +187,17 @@ public final class CaravanPatinaView {
 		BodyPass p = live.body;
 		p.model = model;
 		p.rig = rig;
-		p.rs = st.rig;
+		p.rs = rs; // the renderer's own copy for this frame's commands
 		p.inside = inside;
-		p.animate = st.animate;
+		p.animate = animate;
 		p.rigid = !CaravanPerf.legacy;
 		p.light = light;
 		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityTranslucent(TEXTURE), p);
 	}
 
 	/** The horse's legs (in the horse's frame, after its coat and markings): nothing on clean legs. */
-	static void submitHorse(OrderedRenderCommandQueue queue, MatrixStack matrices, CaravanRenderer.State st, @Nullable CaravanModels.Horse horse, int light) {
+	static void submitHorse(OrderedRenderCommandQueue queue, MatrixStack matrices, CaravanRenderer.State st, @Nullable CaravanModels.Horse horse,
+			List<HorseGait.Layer> layers, int light) {
 		Live live = st.patina149;
 		if (live == null || horse == null || live.mud < LEAST && live.dust < LEAST) {
 			return;
@@ -205,10 +205,7 @@ public final class CaravanPatinaView {
 		HorsePass p = live.horse;
 		p.horse = horse;
 		p.light = light;
-		live.layers.clear();
-		for (int i = 0, n = st.layers.size(); i < n; i++) {
-			live.layers.add(st.layers.get(i)); // not addAll: no array copied each frame
-		}
+		p.layers = layers; // the renderer's own copy for this frame's commands
 		queue.getBatchingQueue(1).submitCustom(matrices, RenderLayers.entityTranslucent(TEXTURE), p);
 	}
 }

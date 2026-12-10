@@ -613,7 +613,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					count(t0, q0);
 				});
 			}
-			CaravanPatinaView.submitBody(queue, matrices, state, model, rig, inside, light); // 1.49.0 (équipe A): la boue, la poussière, la neige
+			CaravanPatinaView.submitBody(queue, matrices, state, model, rig, rs, animate, inside, light); // 1.49.0 (équipe A): la boue, la poussière, la neige
 		}
 		// 1.46.0: the snow on the roof and the luggage
 		if (state.snow > CaravanLifeView.LEAST && state.spec != null) {
@@ -680,7 +680,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				}
 			}
 			CaravanFineryView.submit(queue, matrices, emitter, horse, layers, state.finery147, hlight, glow); // 1.47.0 (team C): plume, garland, bells
-			CaravanPatinaView.submitHorse(queue, matrices, state, horse, hlight); // 1.49.0 (équipe A): les jambes boueuses
+			CaravanPatinaView.submitHorse(queue, matrices, state, horse, layers, hlight); // 1.49.0 (équipe A): les jambes boueuses
 			matrices.pop();
 		}
 		// the reins
