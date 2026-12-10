@@ -1,0 +1,400 @@
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_main_squelettique.bbmodel (first used by necro_main_squelettique_necrotique): 11 bones, 546 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_monticule_ossements.bbmodel (first used by necro_monticule_ossements_necrotique): 10 bones, 680 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_colonne_vertebrale.bbmodel (first used by necro_colonne_vertebrale_necrotique): 9 bones, 717 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_arbre_mort.bbmodel (first used by necro_arbre_mort_necrotique): 12 bones, 2022 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_champignons.bbmodel (first used by necro_champignons_necrotique): 8 bones, 492 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_plante.bbmodel (first used by necro_plante_necrotique): 8 bones, 625 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_oeufs.bbmodel (first used by necro_oeufs_necrotique): 8 bones, 533 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_statue.bbmodel (first used by necro_statue_necrotique): 8 bones, 950 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_sarcophage.bbmodel (first used by necro_sarcophage_necrotique): 11 bones, 764 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_puits.bbmodel (first used by necro_puits_necrotique): 9 bones, 921 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_arche.bbmodel (first used by necro_arche_necrotique): 7 bones, 1460 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_charrette_brisee.bbmodel (first used by necro_charrette_brisee_necrotique): 11 bones, 1012 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_camp_abandonne.bbmodel (first used by necro_camp_abandonne_necrotique): 17 bones, 483 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_statue_gardien.bbmodel (first used by necro_statue_gardien_necrotique): 8 bones, 612 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_autel_sacrificiel.bbmodel (first used by necro_autel_sacrificiel_necrotique): 14 bones, 695 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_ensemble_tombes.bbmodel (first used by necro_ensemble_tombes_necrotique): 12 bones, 846 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_panneau_funeraire.bbmodel (first used by necro_panneau_funeraire_necrotique): 7 bones, 464 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_caisses_eventrees.bbmodel (first used by necro_caisses_eventrees_necrotique): 10 bones, 886 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_petit_mausolee.bbmodel (first used by necro_petit_mausolee_necrotique): 9 bones, 627 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_stele_necromancienne.bbmodel (first used by necro_stele_necromancienne_necrotique): 13 bones, 756 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_groupement_tombes.bbmodel (first used by necro_groupement_tombes_necrotique): 12 bones, 857 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_groupement_bougies.bbmodel (first used by necro_groupement_bougies_necrotique): 17 bones, 736 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_potence.bbmodel (first used by necro_potence_necrotique): 9 bones, 594 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_sarcophage_entrouvert.bbmodel (first used by necro_sarcophage_entrouvert_necrotique): 7 bones, 554 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_table_necromantique.bbmodel (first used by necro_table_necromantique_necrotique): 12 bones, 553 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_trone_ruine.bbmodel (first used by necro_trone_ruine_necrotique): 5 bones, 481 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_cercle_rituel.bbmodel (first used by necro_cercle_rituel_necrotique): 10 bones, 488 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_tombe_effondree.bbmodel (first used by necro_tombe_effondree_necrotique): 9 bones, 688 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_ensemble_steles.bbmodel (first used by necro_ensemble_steles_necrotique): 17 bones, 960 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_tombes_niche.bbmodel (first used by necro_tombes_niche_necrotique): 13 bones, 1110 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/necro_tombe_monumentale.bbmodel (first used by necro_tombe_monumentale_necrotique): 14 bones, 877 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_charrette_renversee.bbmodel (first used by jungle_charrette_renversee): 9 bones, 560 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_camp_abandonne.bbmodel (first used by jungle_camp_abandonne): 10 bones, 600 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_statue_moussue.bbmodel (first used by jungle_statue_moussue): 6 bones, 764 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_totem_casse.bbmodel (first used by jungle_totem_casse): 6 bones, 340 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_pont_corde.bbmodel (first used by jungle_pont_corde): 8 bones, 1396 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_piege_pointes.bbmodel (first used by jungle_piege_pointes): 4 bones, 482 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_cage_prisonnier.bbmodel (first used by jungle_cage_prisonnier): 9 bones, 402 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_caisses_exploration.bbmodel (first used by jungle_caisses_exploration): 4 bones, 592 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_arche_ruinee.bbmodel (first used by jungle_arche_ruinee): 10 bones, 602 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_colonne_brisee.bbmodel (first used by jungle_colonne_brisee): 8 bones, 421 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_autel_sacrificiel.bbmodel (first used by jungle_autel_sacrificiel): 8 bones, 855 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_disque_ancien.bbmodel (first used by jungle_disque_ancien): 7 bones, 1035 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_bannieres_rituelles.bbmodel (first used by jungle_bannieres_rituelles): 5 bones, 306 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_lanternes_suspendues.bbmodel (first used by jungle_lanternes_suspendues): 16 bones, 348 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_paniers_tresses.bbmodel (first used by jungle_paniers_tresses): 8 bones, 1145 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_plateforme_observation.bbmodel (first used by jungle_plateforme_observation): 11 bones, 510 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_statue_serpent.bbmodel (first used by jungle_statue_serpent): 6 bones, 913 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_arche_naturelle.bbmodel (first used by jungle_arche_naturelle): 8 bones, 1126 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_epave_tente.bbmodel (first used by jungle_epave_tente): 7 bones, 278 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/jungle_bassin_ancien.bbmodel (first used by jungle_bassin_ancien): 3 bones, 549 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_charrette_detruite.bbmodel (first used by bataille_charrette_detruite_rouge): 22 bones, 1044 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_charrette_renversee.bbmodel (first used by bataille_charrette_renversee): 14 bones, 971 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_camp_abandonne.bbmodel (first used by bataille_camp_abandonne_rouge): 13 bones, 829 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_dechiree.bbmodel (first used by bataille_tente_dechiree_rouge): 12 bones, 874 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_camp_soins.bbmodel (first used by bataille_camp_soins_rouge): 12 bones, 865 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_piquets_brises.bbmodel (first used by bataille_piquets_brises_rouge): 7 bones, 497 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tour_guet.bbmodel (first used by bataille_tour_guet): 2 bones, 736 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_ruine_batiment.bbmodel (first used by bataille_ruine_batiment): 5 bones, 688 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_entree_ruine.bbmodel (first used by bataille_entree_ruine_rouge): 3 bones, 802 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_mur_effondre.bbmodel (first used by bataille_mur_effondre): 2 bones, 549 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_stock_ravitaillement.bbmodel (first used by bataille_stock_ravitaillement_rouge): 3 bones, 513 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_feu_camp.bbmodel (first used by bataille_feu_camp): 14 bones, 805 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_poste_commandement.bbmodel (first used by bataille_poste_commandement_rouge): 7 bones, 777 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_obstacle_anticavalerie.bbmodel (first used by bataille_obstacle_anticavalerie): 2 bones, 279 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_ratelier_armes.bbmodel (first used by bataille_ratelier_armes_rouge): 3 bones, 470 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_banniere_bataille.bbmodel (first used by bataille_banniere_bataille_rouge): 3 bones, 252 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tombe_soldat.bbmodel (first used by bataille_tombe_soldat): 2 bones, 502 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_fosse_commune.bbmodel (first used by bataille_fosse_commune): 2 bones, 641 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_epave_feu.bbmodel (first used by bataille_epave_feu): 28 bones, 1692 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_engin_siege.bbmodel (first used by bataille_engin_siege): 14 bones, 1160 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_roue_cassee.bbmodel (first used by bataille_roue_cassee): 3 bones, 204 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_incline.bbmodel (first used by bataille_pieu_incline): 2 bones, 58 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_brise.bbmodel (first used by bataille_pieu_brise): 2 bones, 109 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_poutre_carbonisee.bbmodel (first used by bataille_poutre_carbonisee): 3 bones, 116 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tas_gravats.bbmodel (first used by bataille_tas_gravats): 2 bones, 145 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_toile_dechiree.bbmodel (first used by bataille_toile_dechiree_rouge): 3 bones, 115 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_bouclier.bbmodel (first used by bataille_bouclier_rouge): 2 bones, 111 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_epee_plantee.bbmodel (first used by bataille_epee_plantee): 2 bones, 111 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_casque.bbmodel (first used by bataille_casque): 2 bones, 77 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_caisses_detruites.bbmodel (first used by bataille_caisses_detruites): 6 bones, 420 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet.bbmodel (first used by bataille_trebuchet_rouge): 20 bones, 2021 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet_endommage.bbmodel (first used by bataille_trebuchet_endommage): 6 bones, 975 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet_construction.bbmodel (first used by bataille_trebuchet_construction): 4 bones, 635 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_baliste.bbmodel (first used by bataille_baliste): 23 bones, 1529 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tour_roulante.bbmodel (first used by bataille_tour_roulante_rouge): 11 bones, 1873 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tour_mobile.bbmodel (first used by bataille_tour_mobile_rouge): 17 bones, 2148 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_belier.bbmodel (first used by bataille_belier_rouge): 13 bones, 1082 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_grand_camp.bbmodel (first used by bataille_grand_camp_rouge): 19 bones, 1364 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier.bbmodel (first used by bataille_tente_officier_rouge): 11 bones, 1089 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal.bbmodel (first used by bataille_tente_arsenal_rouge): 7 bones, 968 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_forge_campagne.bbmodel (first used by bataille_forge_campagne_rouge): 19 bones, 1111 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_atelier_reparation.bbmodel (first used by bataille_atelier_reparation_rouge): 16 bones, 842 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_stock_projectiles.bbmodel (first used by bataille_stock_projectiles_rouge): 16 bones, 966 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_obstacles_siege.bbmodel (first used by bataille_obstacles_siege): 2 bones, 258 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_palissade_camp.bbmodel (first used by bataille_palissade_camp_rouge): 4 bones, 604 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_echafaudage_ruine.bbmodel (first used by bataille_echafaudage_ruine): 2 bones, 1144 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_mur_siege.bbmodel (first used by bataille_mur_siege_rouge): 3 bones, 974 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_porte_forteresse.bbmodel (first used by bataille_porte_forteresse_rouge): 4 bones, 1264 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_drapeau_victoire.bbmodel (first used by bataille_drapeau_victoire_rouge): 6 bones, 317 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_campement_avance.bbmodel (first used by bataille_campement_avance_rouge): 16 bones, 976 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_roue_engin.bbmodel (first used by bataille_roue_engin): 5 bones, 222 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_grand_boulet.bbmodel (first used by bataille_grand_boulet): 3 bones, 126 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tas_boulets.bbmodel (first used by bataille_tas_boulets): 11 bones, 261 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_fleche_baliste.bbmodel (first used by bataille_fleche_baliste): 2 bones, 140 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_poutre_renforcee.bbmodel (first used by bataille_poutre_renforcee): 2 bones, 115 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_bobine_corde.bbmodel (first used by bataille_bobine_corde): 2 bones, 120 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_contrepoids.bbmodel (first used by bataille_contrepoids): 2 bones, 272 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_echelle_militaire.bbmodel (first used by bataille_echelle_militaire): 2 bones, 203 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_panneau_palissade.bbmodel (first used by bataille_panneau_palissade): 2 bones, 172 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_defense.bbmodel (first used by bataille_pieu_defense): 2 bones, 65 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_baliste_endommagee.bbmodel (first used by bataille_baliste_endommagee): 10 bones, 1344 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_baliste_construction.bbmodel (first used by bataille_baliste_construction): 7 bones, 1600 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_munition_boulet.bbmodel (first used by bataille_munition_boulet): 3 bones, 76 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_munition_fleche.bbmodel (first used by bataille_munition_fleche): 2 bones, 66 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_intacte.bbmodel (first used by bataille_tente_commandement_intacte_rouge): 27 bones, 2772 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_endommagee.bbmodel (first used by bataille_tente_commandement_endommagee_rouge): 19 bones, 2227 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_detruite.bbmodel (first used by bataille_tente_commandement_detruite_rouge): 2 bones, 811 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_intacte.bbmodel (first used by bataille_tente_medicale_intacte_rouge): 19 bones, 2507 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_endommagee.bbmodel (first used by bataille_tente_medicale_endommagee_rouge): 15 bones, 2411 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_detruite.bbmodel (first used by bataille_tente_medicale_detruite_rouge): 5 bones, 971 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_intacte.bbmodel (first used by bataille_tente_ravitaillement_intacte_rouge): 40 bones, 2897 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_endommagee.bbmodel (first used by bataille_tente_ravitaillement_endommagee_rouge): 34 bones, 2509 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_detruite.bbmodel (first used by bataille_tente_ravitaillement_detruite_rouge): 15 bones, 707 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_intacte.bbmodel (first used by bataille_tente_forge_intacte_rouge): 31 bones, 3691 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_endommagee.bbmodel (first used by bataille_tente_forge_endommagee_rouge): 23 bones, 3308 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_detruite.bbmodel (first used by bataille_tente_forge_detruite_rouge): 2 bones, 1378 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_intacte.bbmodel (first used by bataille_tente_soldats_intacte_rouge): 18 bones, 2425 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_endommagee.bbmodel (first used by bataille_tente_soldats_endommagee_rouge): 13 bones, 2035 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_detruite.bbmodel (first used by bataille_tente_soldats_detruite_rouge): 5 bones, 829 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_intacte.bbmodel (first used by bataille_tente_arsenal_intacte_rouge): 14 bones, 1967 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_endommagee.bbmodel (first used by bataille_tente_arsenal_endommagee_rouge): 12 bones, 1824 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_detruite.bbmodel (first used by bataille_tente_arsenal_detruite_rouge): 7 bones, 654 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_intacte.bbmodel (first used by bataille_tente_cuisine_intacte_rouge): 29 bones, 2516 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_endommagee.bbmodel (first used by bataille_tente_cuisine_endommagee_rouge): 22 bones, 1979 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_detruite.bbmodel (first used by bataille_tente_cuisine_detruite_rouge): 2 bones, 746 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_intacte.bbmodel (first used by bataille_tente_officier_intacte_rouge): 20 bones, 1871 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_endommagee.bbmodel (first used by bataille_tente_officier_endommagee_rouge): 15 bones, 1601 faces
+[16:06:29] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_detruite.bbmodel (first used by bataille_tente_officier_detruite_rouge): 2 bones, 558 faces
+[16:06:29] [Render thread/INFO]: Prop models: 223 files read for 765 props
+[16:06:29] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 4536ms or 90 ticks behind
+[16:06:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf load [F3+T]: resource reload 5234 ms of wall time; mod reloaders on the main thread 3353 ms (caravans 364, doors 33, faction_textures 353, ships 1917, props 687, vehicle_sounds 0, wrecks 0); off the main thread 0 ms (none)
+[16:06:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf load [memory]: 301 distinct models held (1112648 faces, 1 baked), heap used after GC 547.1 MB
+[16:06:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf load [bake]: 40 big models baked in 133 ms (ship nautilus 27.3 ms (121863 faces), ship crystal_airship 13.1 ms (80346 faces), ship sky_leviathan 17.0 ms (71578 faces), ship warship 13.7 ms (52702 faces), ship steampunk_airship 8.6 ms (40026 faces), ship royal_lion_ship 6.8 ms (37257 faces), ship galleon 6.2 ms (35388 faces), ship gear_steamship 6.1 ms (34742 faces)); heap used after GC 618.0 MB once they are
+[16:06:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf load: the models held 301
+[16:06:34] [Server thread/INFO]: Player949 is not riding any vehicle
+[16:06:34] [Server thread/INFO]: Set Player949's game mode to Spectator Mode
+[16:06:34] [Server thread/INFO]: Teleported Player949 to 6000.500000, -48.000000, -59.500000
+[16:06:35] [Server thread/INFO]: Marked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] to be force loaded
+[16:06:35] [Server thread/INFO]: Marked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] to be force loaded
+[16:06:35] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[16:06:37] [Server thread/INFO]: No entity was found
+[16:06:37] [Server thread/INFO]: Successfully filled 31347 block(s)
+[16:06:37] [Server thread/INFO]: No blocks were filled
+[16:06:37] [Server thread/INFO]: No blocks were filled
+[16:06:37] [Server thread/INFO]: No blocks were filled
+[16:06:37] [Server thread/INFO]: No blocks were filled
+[16:06:37] [Server thread/INFO]: No blocks were filled
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:37] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 2436 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 1827 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:38] [Server thread/INFO]: Successfully filled 31262 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 19894 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:39] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 30954 block(s)
+[16:06:40] [Server thread/INFO]: Successfully filled 14070 block(s)
+[16:06:42] [Server thread/INFO]: Grande tente de commandement posée en 5944, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Petite tente d'aventurier posée en 5960, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Grand abri de marché posée en 5976, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente triangulaire de campement posée en 5992, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente d'habitation posée en 6008, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Grande tente de chef posée en 6024, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente du marchand d'armes et d'armures posée en 6040, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente du marchand d'alchimie posée en 6056, -59, -28, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente de l'herboriste posée en 5944, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente du forgeron posée en 5960, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente du marchand de nourriture posée en 5976, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente du marchand de tissus posée en 5992, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Pavillon au lion posé en 6008, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Longue tente au lion posée en 6024, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente marchande impériale posée en 6040, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente drapée au lion posée en 6056, -59, -14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Chapiteau royal au lion posé en 5944, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente bleue à la balance posée en 5960, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente aux draperies rouges posée en 5976, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Tente à la fleur de lys posée en 5992, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Charrette couverte blanche posée en 6008, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Charrette de foin posée en 6024, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Roulotte de marchand posée en 6040, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Charrette de marché posée en 6056, -59, 0, entrée vers south.
+[16:06:42] [Server thread/INFO]: Charrette de bûcheron posée en 5944, -59, 14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Charrette à tonneaux posée en 5960, -59, 14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Atelier du forgeron posé en 5976, -59, 14, avant vers south.
+[16:06:42] [Server thread/INFO]: Atelier du tailleur de lin posé en 5992, -59, 14, avant vers south.
+[16:06:42] [Server thread/INFO]: Atelier du cuisinier posé en 6008, -59, 14, avant vers south.
+[16:06:42] [Server thread/INFO]: Atelier de l'alchimiste posé en 6024, -59, 14, avant vers south.
+[16:06:42] [Server thread/INFO]: Taverne nomade posée en 6040, -59, 14, entrée vers south.
+[16:06:42] [Server thread/INFO]: Guirlande festive posée en 6056, -59, 14, avant vers south.
+[16:06:42] [Server thread/INFO]: Étendoir à linge posé en 5944, -59, 28, avant vers south.
+[16:06:42] [Server thread/INFO]: Lanterne suspendue posée en 5960, -59, 28, avant vers south.
+[16:06:42] [Server thread/INFO]: Bannière de la Couronne posée en 5976, -59, 28, avant vers south.
+[16:06:42] [Server thread/INFO]: Filet suspendu posé en 5992, -59, 28, avant vers south.
+[16:06:42] [Server thread/INFO]: Séchoir à herbes posé en 6008, -59, 28, avant vers south.
+[16:06:42] [Server thread/INFO]: Pieu défensif posé en 6024, -59, 28, avant vers south.
+[16:06:42] [Server thread/INFO]: Pieu défensif posé en 6040, -59, 28, avant vers south.
+[16:06:42] [Server thread/INFO]: Pieu défensif posé en 6056, -59, 28, avant vers south.
+[16:06:43] [Server thread/INFO]: Navire mis à l'eau : Navire royal au lion [6090 -49 0]
+[16:06:43] [Server thread/INFO]: Navire mis à l'eau : Navire forteresse [6115 -49 0]
+[16:06:43] [Server thread/INFO]: Navire mis à l'eau : Navire à vapeur à engrenages [6140 -50 0]
+[16:06:43] [Server thread/INFO]: Navire mis à l'eau : Grand galion [6165 -48 0]
+[16:06:43] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [6190 -49 0]
+[16:06:43] [Server thread/INFO]: Navire mis à l'eau : Grand navire aux voiles bleues [6215 -50 0]
+[16:06:43] [Server thread/INFO]: Navire mis à l'eau : Nautilus [6248 -48 0]
+[16:06:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+[16:06:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[16:06:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+[16:06:47] [Server thread/INFO]: Teleported Player949 to 6000.000000, -58.120000, -46.000000
+[16:06:51] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 6638ms or 132 ticks behind
+[16:06:57] [Server thread/INFO]: Villager class_1646['Villager'/105, l='ServerLevel[New World]', x=6020.87, y=-59.00, z=-12.99] died, message: 'Villager was slain by Zombie'
+[16:06:57] [Render thread/INFO]: Villager class_1646['Villager'/105, l='ClientLevel', x=6020.87, y=-58.99, z=-12.99] died, message: 'Villager died'
+[16:07:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [market]: 171 + 179 frames, frame 34.9 ms with the mod's renderers vs 33.4 ms without (1.5 ms attributable), mod vertex emission 0.88 ms/frame, 12868 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.34 MB/frame allocated on the render thread
+[16:07:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [market]: without the mod 0 quads/frame, 0.27 MB/frame allocated
+[16:07:00] [Server thread/INFO]: Teleported Player949 to 6040.000000, -42.620000, -70.000000
+[16:07:02] [Server thread/INFO]: Villager class_1646['Villager'/109, l='ServerLevel[New World]', x=5943.50, y=-59.00, z=-2.08] died, message: 'Villager was slain by Zombie'
+[16:07:03] [Server thread/INFO]: Villager class_1646['Villager'/115, l='ServerLevel[New World]', x=6039.81, y=-59.00, z=10.20] died, message: 'Villager was slain by Zombie'
+[16:07:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [harbour]: 179 + 179 frames, frame 33.4 ms with the mod's renderers vs 33.4 ms without (0.0 ms attributable), mod vertex emission 0.20 ms/frame, 2537 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.22 MB/frame allocated on the render thread
+[16:07:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [harbour]: without the mod 0 quads/frame, 0.20 MB/frame allocated
+[16:07:14] [Server thread/INFO]: Teleported Player949 to 6090.500000, -44.831000, -5.500000
+[16:07:26] [Server thread/INFO]: Villager class_1646['Villager'/103, l='ServerLevel[New World]', x=5963.59, y=-59.00, z=-11.20] died, message: 'Villager was slain by Zombie'
+[16:07:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf client [deck]: 117 + 180 frames, frame 51.2 ms with the mod's renderers vs 33.4 ms without (17.8 ms attributable), mod vertex emission 3.31 ms/frame, 42362 quads + 0 furniture blocks per frame, 1195 mesh cells (530 culled), 0.47 MB/frame allocated on the render thread
+[16:07:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf client [deck]: without the mod 0 quads/frame, 0.36 MB/frame allocated
+[16:07:28] [Server thread/INFO]: Teleported Player949 to 6040.000000, -42.620000, -70.000000
+[16:07:34] [Server thread/INFO]: Itinéraire inconnu : perf_lion
+[16:07:34] [Server thread/INFO]: Itinéraire perf_lion créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint perf_lion
+[16:07:34] [Server thread/INFO]: Point 1 ajouté à perf_lion : 6090.5 0.5 (escale A, 1 s)
+[16:07:34] [Server thread/INFO]: Point 2 ajouté à perf_lion : 6090.5 40.5 (escale B, 1 s)
+[16:07:34] [Server thread/INFO]: Navire royal au lion [6090 -49 0] suit maintenant l'itinéraire perf_lion (DOCKED).
+[16:07:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+[16:07:40] [Server thread/INFO]: Itinéraire perf_lion supprimé.
+[16:07:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf server: 100 ticks, MSPT 3.74 ms (24 mobs, 7 vessels at rest) vs 4.48 ms with the royal lion ship under way; collision hook 48 calls/tick, 0.130 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 57/tick; 466 KB/tick allocated on the server thread (453 KB/tick under way)
+[16:07:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf server under way: collision hook 49 calls/tick, 0.116 ms/tick, 16 hull queries/tick, 186 boxes/tick
+[16:07:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf run: 13 garbage collections in 66 s of wall time
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/101, l='ServerLevel[New World]', x=5948.04, y=-58.45, z=-28.50] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/107, l='ServerLevel[New World]', x=6028.42, y=-59.00, z=-18.34] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/111, l='ServerLevel[New World]', x=6002.27, y=-59.00, z=-21.54] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/113, l='ServerLevel[New World]', x=5937.51, y=-59.00, z=-31.71] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/117, l='ServerLevel[New World]', x=5918.01, y=-60.00, z=16.00] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/119, l='ServerLevel[New World]', x=5973.82, y=-59.00, z=-0.67] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/121, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=-4.37] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/122, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=0.63] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/123, l='ServerLevel[New World]', x=6089.13, y=-44.91, z=5.63] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Villager class_1646['Villager'/124, l='ServerLevel[New World]', x=6092.13, y=-44.91, z=10.63] died, message: 'Villager was killed'
+[16:07:40] [Server thread/INFO]: Killed 20 entities
+[16:07:40] [Render thread/INFO]: Villager class_1646['Villager'/107, l='ClientLevel', x=6028.42, y=-59.00, z=-18.35] died, message: 'Villager died'
+[16:07:40] [Render thread/INFO]: Villager class_1646['Villager'/111, l='ClientLevel', x=6002.27, y=-59.00, z=-21.54] died, message: 'Villager died'
+[16:07:42] [Server thread/INFO]: Killed 10 entities
+[16:07:42] [Server thread/INFO]: No entity was found
+[16:07:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (0)
+[16:07:44] [Server thread/INFO]: Villager class_1646['Villager'/171, l='ServerLevel[New World]', x=5943.97, y=-59.00, z=-36.03] died, message: 'Villager was killed'
+[16:07:44] [Server thread/INFO]: Killed Villager
+[16:07:44] [Server thread/INFO]: Grande tente de commandement retirée en 5944, -59, -28.
+[16:07:44] [Server thread/INFO]: Petite tente d'aventurier retirée en 5960, -59, -28.
+[16:07:44] [Server thread/INFO]: Grand abri de marché retirée en 5976, -59, -28.
+[16:07:44] [Server thread/INFO]: Tente triangulaire de campement retirée en 5992, -59, -28.
+[16:07:44] [Server thread/INFO]: Tente d'habitation retirée en 6008, -59, -28.
+[16:07:44] [Server thread/INFO]: Grande tente de chef retirée en 6024, -59, -28.
+[16:07:44] [Server thread/INFO]: Tente du marchand d'armes et d'armures retirée en 6040, -59, -28.
+[16:07:44] [Server thread/INFO]: Tente du marchand d'alchimie retirée en 6056, -59, -28.
+[16:07:44] [Server thread/INFO]: Tente de l'herboriste retirée en 5944, -59, -14.
+[16:07:44] [Server thread/INFO]: Tente du forgeron retirée en 5960, -59, -14.
+[16:07:44] [Server thread/INFO]: Tente du marchand de nourriture retirée en 5976, -59, -14.
+[16:07:44] [Server thread/INFO]: Tente du marchand de tissus retirée en 5992, -59, -14.
+[16:07:44] [Server thread/INFO]: Pavillon au lion retiré en 6008, -59, -14.
+[16:07:44] [Server thread/INFO]: Longue tente au lion retirée en 6024, -59, -14.
+[16:07:44] [Server thread/INFO]: Tente marchande impériale retirée en 6040, -59, -14.
+[16:07:44] [Server thread/INFO]: Tente drapée au lion retirée en 6056, -59, -14.
+[16:07:44] [Server thread/INFO]: Chapiteau royal au lion retiré en 5944, -59, 0.
+[16:07:44] [Server thread/INFO]: Tente bleue à la balance retirée en 5960, -59, 0.
+[16:07:44] [Server thread/INFO]: Tente aux draperies rouges retirée en 5976, -59, 0.
+[16:07:44] [Server thread/INFO]: Tente à la fleur de lys retirée en 5992, -59, 0.
+[16:07:44] [Server thread/INFO]: Charrette couverte blanche retirée en 6008, -59, 0.
+[16:07:44] [Server thread/INFO]: Charrette de foin retirée en 6024, -59, 0.
+[16:07:44] [Server thread/INFO]: Roulotte de marchand retirée en 6040, -59, 0.
+[16:07:44] [Server thread/INFO]: Charrette de marché retirée en 6056, -59, 0.
+[16:07:44] [Server thread/INFO]: Charrette de bûcheron retirée en 5944, -59, 14.
+[16:07:44] [Server thread/INFO]: Charrette à tonneaux retirée en 5960, -59, 14.
+[16:07:44] [Server thread/INFO]: Atelier du forgeron retiré en 5976, -59, 14.
+[16:07:44] [Server thread/INFO]: Atelier du tailleur de lin retiré en 5992, -59, 14.
+[16:07:44] [Server thread/INFO]: Atelier du cuisinier retiré en 6008, -59, 14.
+[16:07:44] [Server thread/INFO]: Atelier de l'alchimiste retiré en 6024, -59, 14.
+[16:07:44] [Server thread/INFO]: Taverne nomade retirée en 6040, -59, 14.
+[16:07:44] [Server thread/INFO]: Guirlande festive retirée en 6056, -59, 14.
+[16:07:44] [Server thread/INFO]: Étendoir à linge retiré en 5944, -59, 28.
+[16:07:44] [Server thread/INFO]: Lanterne suspendue retirée en 5960, -59, 28.
+[16:07:44] [Server thread/INFO]: Bannière de la Couronne retirée en 5976, -59, 28.
+[16:07:44] [Server thread/INFO]: Filet suspendu retiré en 5992, -59, 28.
+[16:07:44] [Server thread/INFO]: Séchoir à herbes retiré en 6008, -59, 28.
+[16:07:44] [Server thread/INFO]: Pieu défensif retiré en 6024, -59, 28.
+[16:07:44] [Server thread/INFO]: Pieu défensif retiré en 6040, -59, 28.
+[16:07:44] [Server thread/INFO]: Pieu défensif retiré en 6056, -59, 28.
+[16:07:45] [Server thread/INFO]: Unmarked 80 chunks in minecraft:overworld from [370, -4] to [379, 3] for force loading
+[16:07:45] [Server thread/INFO]: Unmarked 174 chunks in minecraft:overworld from [379, -6] to [392, 6] for force loading
+[16:07:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] perf cleanup: vessels left []
+[16:07:45] [Server thread/INFO]: Stopping server
+[16:07:45] [Server thread/INFO]: Saving players
+[16:07:45] [Server thread/INFO]: Player949 lost connection: Disconnected
+[16:07:45] [Server thread/INFO]: Player949 left the game
+[16:07:45] [Server thread/INFO]: Saving worlds
+[16:07:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[16:07:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[16:07:45] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[16:07:45] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:07:45] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:07:45] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:07:45] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[16:07:45] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796918618040.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 4m 12s
+13 actionable tasks: 13 executed

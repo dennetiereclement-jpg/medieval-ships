@@ -1,0 +1,42 @@
+lithium installed: false
+only the scenario 'perf' is played
+PASS [solo] perf load jar: 99.52 MB, 7094 files; bbmodel 308 files 142.28 MB stored, 24.64 MB compressed; png 1452 files 55.24 MB stored, 54.68 MB compressed; json 3989 files 34.60 MB stored, 7.42 MB compressed; ogg 364 files 9.42 MB stored, 9.17 MB compressed; class 867 files 4.61 MB stored, 2.08 MB compressed; other 114 files 0.20 MB stored, 0.03 MB compressed
+PASS [solo] perf load [start-up]: JVM up 27.4 s at the first test tick; mod reloaders on the main thread 3729 ms (caravans 310, doors 30, faction_textures 448, ships 2072, props 869, vehicle_sounds 0, wrecks 0); off the main thread 0 ms (none)
+PASS [solo] perf load [F3+T]: resource reload 4654 ms of wall time; mod reloaders on the main thread 3027 ms (caravans 309, doors 22, faction_textures 257, ships 1730, props 710, vehicle_sounds 0, wrecks 0); off the main thread 0 ms (none)
+PASS [solo] perf load [memory]: 301 distinct models held (1112648 faces, 1 baked), heap used after GC 506.5 MB
+PASS [solo] perf load [bake]: 40 big models baked in 319 ms (ship nautilus 77.9 ms (121863 faces), ship crystal_airship 32.3 ms (80346 faces), ship sky_leviathan 28.7 ms (71578 faces), ship warship 29.1 ms (52702 faces), ship steampunk_airship 13.3 ms (40026 faces), ship royal_lion_ship 19.2 ms (37257 faces), ship galleon 15.6 ms (35388 faces), ship gear_steamship 14.0 ms (34742 faces)); heap used after GC 577.3 MB once they are
+[solo] perf load: the models held 301
+[solo] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+PASS [solo] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[solo] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+PASS [solo] perf client [market]: 201 + 202 frames, frame 27.9 ms with the mod's renderers vs 16.0 ms without (11.9 ms attributable), mod vertex emission 0.92 ms/frame, 12857 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.33 MB/frame allocated on the render thread
+[solo] perf client [market]: without the mod 0 quads/frame, 0.21 MB/frame allocated
+PASS [solo] perf client [harbour]: 201 + 200 frames, frame 22.2 ms with the mod's renderers vs 17.9 ms without (4.4 ms attributable), mod vertex emission 0.18 ms/frame, 2535 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.19 MB/frame allocated on the render thread
+[solo] perf client [harbour]: without the mod 0 quads/frame, 0.15 MB/frame allocated
+PASS [solo] perf client [deck]: 118 + 179 frames, frame 50.7 ms with the mod's renderers vs 33.4 ms without (17.3 ms attributable), mod vertex emission 3.22 ms/frame, 42360 quads + 0 furniture blocks per frame, 1195 mesh cells (530 culled), 0.49 MB/frame allocated on the render thread
+[solo] perf client [deck]: without the mod 0 quads/frame, 0.37 MB/frame allocated
+[solo] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+PASS [solo] perf server: 100 ticks, MSPT 4.08 ms (24 mobs, 7 vessels at rest) vs 4.48 ms with the royal lion ship under way; collision hook 58 calls/tick, 0.130 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 63/tick; 470 KB/tick allocated on the server thread (480 KB/tick under way)
+[solo] perf server under way: collision hook 57 calls/tick, 0.137 ms/tick, 16 hull queries/tick, 186 boxes/tick
+PASS [solo] perf run: 10 garbage collections in 59 s of wall time
+PASS [solo] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (0)
+[solo] perf cleanup: vessels left []
+PASS [dedie] perf load [F3+T]: resource reload 5234 ms of wall time; mod reloaders on the main thread 3353 ms (caravans 364, doors 33, faction_textures 353, ships 1917, props 687, vehicle_sounds 0, wrecks 0); off the main thread 0 ms (none)
+PASS [dedie] perf load [memory]: 301 distinct models held (1112648 faces, 1 baked), heap used after GC 547.1 MB
+PASS [dedie] perf load [bake]: 40 big models baked in 133 ms (ship nautilus 27.3 ms (121863 faces), ship crystal_airship 13.1 ms (80346 faces), ship sky_leviathan 17.0 ms (71578 faces), ship warship 13.7 ms (52702 faces), ship steampunk_airship 8.6 ms (40026 faces), ship royal_lion_ship 6.8 ms (37257 faces), ship galleon 6.2 ms (35388 faces), ship gear_steamship 6.1 ms (34742 faces)); heap used after GC 618.0 MB once they are
+[dedie] perf load: the models held 301
+[dedie] perf scene: 40 of 40 props placed (40 registered), 7 of 7 vessels afloat, 24 of 24 mobs alive
+PASS [dedie] perf scene: the city of 40 props and the 7 vessels are in place (40 props registered, 7 vessels)
+[dedie] perf models (faces): royal_lion_ship=37257 fortress_ship=29489 gear_steamship=34742 galleon=35388 warship=52702 blue_frigate=26482 nautilus=121863
+PASS [dedie] perf client [market]: 171 + 179 frames, frame 34.9 ms with the mod's renderers vs 33.4 ms without (1.5 ms attributable), mod vertex emission 0.88 ms/frame, 12868 quads + 15 furniture blocks per frame, 449 mesh cells (25 culled), 0.34 MB/frame allocated on the render thread
+[dedie] perf client [market]: without the mod 0 quads/frame, 0.27 MB/frame allocated
+PASS [dedie] perf client [harbour]: 179 + 179 frames, frame 33.4 ms with the mod's renderers vs 33.4 ms without (0.0 ms attributable), mod vertex emission 0.20 ms/frame, 2537 quads + 0 furniture blocks per frame, 63 mesh cells (18 culled), 0.22 MB/frame allocated on the render thread
+[dedie] perf client [harbour]: without the mod 0 quads/frame, 0.20 MB/frame allocated
+PASS [dedie] perf client [deck]: 117 + 180 frames, frame 51.2 ms with the mod's renderers vs 33.4 ms without (17.8 ms attributable), mod vertex emission 3.31 ms/frame, 42362 quads + 0 furniture blocks per frame, 1195 mesh cells (530 culled), 0.47 MB/frame allocated on the render thread
+[dedie] perf client [deck]: without the mod 0 quads/frame, 0.36 MB/frame allocated
+[dedie] perf server: the royal lion ship sails at 1.09 blocks/s during the second measure
+PASS [dedie] perf server: 100 ticks, MSPT 3.74 ms (24 mobs, 7 vessels at rest) vs 4.48 ms with the royal lion ship under way; collision hook 48 calls/tick, 0.130 ms/tick, 16 hull queries/tick, 186 boxes/tick; dry-room queries 57/tick; 466 KB/tick allocated on the server thread (453 KB/tick under way)
+[dedie] perf server under way: collision hook 49 calls/tick, 0.116 ms/tick, 16 hull queries/tick, 186 boxes/tick
+PASS [dedie] perf run: 13 garbage collections in 66 s of wall time
+PASS [dedie] perf broad phase: a villager 150 blocks from every vessel went through the collision hook 80 times in 40 ticks and no hull was queried (0)
+[dedie] perf cleanup: vessels left []
