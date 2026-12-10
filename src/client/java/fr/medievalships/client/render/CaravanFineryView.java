@@ -141,7 +141,7 @@ public final class CaravanFineryView {
 			BbModel.Pose pose = horse.model().scratchPose();
 			horse.rig().pose(pose, layers);
 			BbModel.Pose finePose = fit.model.scratchPose();
-			SINK.target = emitter.begin(entry, vertices, light, light, glow, true, false, true, color);
+			SINK.target = emitter.begin(entry, vertices, light, light, glow, true, RenderCulling.active(), true, color); // 1.49.0 (équipe O2): its quads out of view skipped
 			for (int i = 0; i < fit.parts.size(); i++) {
 				SINK.matrix = horse.rig().armorTransform(pose, fit, i);
 				fit.model.renderPart(finePose, fit.parts.get(i), texture, SINK);

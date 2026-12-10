@@ -1,5 +1,6 @@
 package fr.medievalships.test;
 
+import java.awt.image.BufferedImage;
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +16,8 @@ import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
+import javax.imageio.ImageIO;
+
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
@@ -24,8 +27,10 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 
 import fr.medievalships.caravan.CaravanManager;
+import fr.medievalships.client.render.CaravanPerf;
 import fr.medievalships.client.render.CaravanRenderStats;
 import fr.medievalships.client.render.RenderStats;
+import fr.medievalships.client.render.Rendu149;
 import fr.medievalships.core.BatailleTypes;
 import fr.medievalships.core.JungleTypes;
 import fr.medievalships.core.NecroTypes;
@@ -38,11 +43,13 @@ import fr.medievalships.core.caravan.CaravanType;
  * 1.49.0 (team O2): the rendering bench of the whole mod, called from {@link PerfGameTest} (solo and dedicated server). The
  * three cameras of the harbour and the market measured again with every counter, then a place of its own (x 5600, z 600): the
  * ten caravans in a row with their horses and armours, thirty decorations behind them (necromantic, jungle, battlefield, the
- * siege engines in front with their animation looping) and a ship's wreck at the back, seen from four cameras. Each camera:
- * the frame time, the render thread's CPU time per frame and the memory it allocates per frame, with the mod's renderers and
- * without ({@link RenderStats#skip}), the mod's vertex emission, its quads, furniture blocks and cells; in solo, a profile of
- * the render thread (Java Flight Recorder: where its CPU samples and its allocations fall in the mod's code). Numbers only,
- * no threshold (the CI draws with llvmpipe).
+ * siege engines in front with their animation looping) and a ship's wreck at the back, seen from five cameras. Each camera:
+ * the frame time, the render thread's CPU time per frame and the memory it allocates per frame, with the mod's renderers
+ * drawing as 1.49.0, as 1.48.1 ({@link Rendu149#legacy}) and without them ({@link RenderStats#skip}), the mod's vertex
+ * emission, its quads, furniture blocks and cells; the paired captures of the two ways, the world frozen, compared pixel by
+ * pixel (with the noise of two captures of the same way); in solo, a profile of the render thread (Java Flight Recorder:
+ * where its CPU samples and its allocations fall in the mod's code). Numbers only, no threshold but the picture's (the CI
+ * draws with llvmpipe).
  */
 final class RenduPerfGameTest {
 	private static final int X = 5600, Z = 600, GROUND = -60, Y = GROUND + 1;
@@ -95,22 +102,24 @@ final class RenduPerfGameTest {
 
 	/** One way of drawing the current view, measured: the frames, the counters, the render thread's CPU and allocations. */
 	record Measure(long frames, double frameMs, double cpuMs, double emitMs, long quads, long furniture, long cells, long culled, double allocMb,
-			double caravanMs, double caravanQuads) {
+			double caravanMs, double caravanQuads, long outside, long blocksOutside) {
 		static Measure of(long[] s, double[] caravans) {
 			long n = Math.max(1, s[0]);
 			return new Measure(s[0], s[1] / 1e6 / n, s[7] < 0 ? -1 : s[7] / 1e6 / n, s[2] / 1e6 / n, s[3] / n, s[4] / n, s[5] / n, s[6] / n,
-					s[8] < 0 ? -1 : s[8] / 1048576.0 / n, caravans[1], caravans[3]);
+					s[8] < 0 ? -1 : s[8] / 1048576.0 / n, caravans[1], caravans[3], s[9] / n, s[10] / n);
 		}
 	}
 
 	/**
 	 * Measures frames from the current camera: {frames, frameNanos, emitNanos, quads, furniture blocks, cells, culled cells,
-	 * render thread CPU nanoseconds, bytes allocated by the render thread}; the mod's renderers on or off.
+	 * render thread CPU nanoseconds, bytes allocated by the render thread, quads and blocks skipped out of view}; the mod's
+	 * renderers on or off, drawing as 1.49.0 or as 1.48.1 ({@link Rendu149#legacy}).
 	 */
-	static Measure frames(ClientGameTestContext context, boolean withMod) {
+	static Measure frames(ClientGameTestContext context, boolean withMod, boolean legacy) {
 		long thread = context.computeOnClient(c -> Thread.currentThread().threadId());
 		context.runOnClient(c -> {
 			RenderStats.skip = !withMod;
+			Rendu149.legacy = legacy;
 			RenderStats.reset();
 		});
 		context.waitTicks(5); // the toggle settles
@@ -127,15 +136,28 @@ final class RenduPerfGameTest {
 		} while (s[0] < FRAMES && System.currentTimeMillis() - start < FRAME_MILLIS);
 		long a1 = allocated(thread), c1 = cpu(thread);
 		double[] caravans = context.computeOnClient(c -> CaravanRenderStats.summary());
-		context.runOnClient(c -> RenderStats.skip = false);
-		return Measure.of(new long[] {s[0], s[1], s[2], s[3], s[4], s[5], s[6], c0 < 0 || c1 < 0 ? -1 : c1 - c0, a0 < 0 || a1 < 0 ? -1 : a1 - a0},
-				caravans);
+		long[] out = context.computeOnClient(c -> new long[] {RenderStats.quadsOutside, RenderStats.blocksOutside});
+		context.runOnClient(c -> {
+			RenderStats.skip = false;
+			Rendu149.legacy = false;
+		});
+		return Measure.of(new long[] {s[0], s[1], s[2], s[3], s[4], s[5], s[6], c0 < 0 || c1 < 0 ? -1 : c1 - c0, a0 < 0 || a1 < 0 ? -1 : a1 - a0, out[0],
+				out[1]}, caravans);
 	}
 
-	/** One camera: with and without the mod, one PASS line; in solo, a profile of the render thread with the mod. */
-	static void camera(ClientGameTestContext context, boolean solo, String name, BiConsumer<Boolean, String> check, Consumer<String> log) {
-		Measure with = frames(context, true);
-		Measure without = frames(context, false);
+	private static double gain(double now, double before) {
+		return before > 0 ? 100 * (now / before - 1) : 0;
+	}
+
+	/**
+	 * One camera: drawn as 1.49.0, as 1.48.1 and without the mod's renderers, two PASS lines; the paired captures of the
+	 * two ways; in solo, a profile of the render thread as 1.49.0.
+	 */
+	static void camera(ClientGameTestContext context, TestServerContext server, boolean solo, String name, BiConsumer<Boolean, String> check,
+			Consumer<String> log, Consumer<String> shot) {
+		Measure with = frames(context, true, false);
+		Measure old = frames(context, true, true);
+		Measure without = frames(context, false, false);
 		check.accept(true, String.format(Locale.ROOT,
 				"perf client 1.49 [%s]: %d + %d frames, frame %.1f ms with the mod's renderers vs %.1f without; render thread CPU %.2f vs %.2f ms/frame "
 						+ "(%.2f attributable); mod vertex emission %.2f ms/frame; %d quads + %d furniture blocks per frame, %d mesh cells (%d culled); "
@@ -143,6 +165,16 @@ final class RenduPerfGameTest {
 				name, with.frames(), without.frames(), with.frameMs(), without.frameMs(), with.cpuMs(), without.cpuMs(), with.cpuMs() - without.cpuMs(),
 				with.emitMs(), with.quads(), with.furniture(), with.cells(), with.culled(), with.allocMb(), without.allocMb(),
 				with.allocMb() - without.allocMb(), with.caravanMs(), with.caravanQuads()));
+		double cpuNew = with.cpuMs() - without.cpuMs(), cpuOld = old.cpuMs() - without.cpuMs();
+		double allocNew = with.allocMb() - without.allocMb(), allocOld = old.allocMb() - without.allocMb();
+		check.accept(true, String.format(Locale.ROOT,
+				"perf rendu 1.49 [%s]: 1.49.0 vs 1.48.1: render thread CPU attributable %.2f vs %.2f ms/frame (%+.0f%%); %d vs %d quads per frame (%+.0f%%, "
+						+ "%d out of view skipped); %d vs %d furniture blocks (%d out of view); mod vertex emission %.2f vs %.2f ms/frame; caravans %.2f vs "
+						+ "%.2f ms/frame; %.3f vs %.3f MB/frame allocated (attributable); frame %.1f vs %.1f ms (%.1f without)",
+				name, cpuNew, cpuOld, gain(cpuNew, cpuOld), with.quads(), old.quads(), gain(with.quads(), old.quads()), with.outside(), with.furniture(),
+				old.furniture(), with.blocksOutside(), with.emitMs(), old.emitMs(), with.caravanMs(), old.caravanMs(), allocNew, allocOld, with.frameMs(),
+				old.frameMs(), without.frameMs()));
+		paired(context, server, name, check, log, shot);
 		if (solo) {
 			profile(context, name, log);
 		}
@@ -160,7 +192,77 @@ final class RenduPerfGameTest {
 		JungleGameTest.look(server, ex, ey, ez, tx, ty, tz);
 		context.waitTicks(settle);
 		shot.accept("perf149_" + name);
-		camera(context, solo, name, check, log);
+		camera(context, server, solo, name, check, log, shot);
+	}
+
+	// ------------------------------------------------------------------ the paired captures (the same picture)
+
+	/**
+	 * Two captures compared pixel by pixel: {share of the pixels that differ at all, share that differ by more than a rounding
+	 * (a sum of 48 over the three channels), the largest difference (sum over the channels)}; {1, 1, 765} when one is missing.
+	 */
+	static double[] difference(Path a, Path b) {
+		try {
+			BufferedImage x = ImageIO.read(a.toFile()), y = ImageIO.read(b.toFile());
+			if (x == null || y == null || x.getWidth() != y.getWidth() || x.getHeight() != y.getHeight()) {
+				return new double[] {1, 1, 765};
+			}
+			long any = 0, over = 0, n = (long) x.getWidth() * x.getHeight();
+			int max = 0;
+			for (int j = 0; j < x.getHeight(); j++) {
+				for (int i = 0; i < x.getWidth(); i++) {
+					int p = x.getRGB(i, j), q = y.getRGB(i, j);
+					int d = Math.abs((p >> 16 & 255) - (q >> 16 & 255)) + Math.abs((p >> 8 & 255) - (q >> 8 & 255)) + Math.abs((p & 255) - (q & 255));
+					if (d > 0) {
+						any++;
+					}
+					if (d > 48) {
+						over++;
+					}
+					max = Math.max(max, d);
+				}
+			}
+			return new double[] {any / (double) n, over / (double) n, max};
+		} catch (Exception e) {
+			return new double[] {1, 1, 765};
+		}
+	}
+
+	/**
+	 * The same view drawn as 1.49.0, as 1.48.1, then as 1.49.0 again, the world frozen ({@code tick freeze}, the caravans'
+	 * clock {@link CaravanPerf#testTime}, the particles minimal): the share of the pixels that differ between the two ways,
+	 * and between the two captures of 1.49.0 (what changes without any switch: the noise). Logged and checked (no more than
+	 * the 1.45.0 bench's 0.5 % of pixels beyond a rounding).
+	 */
+	static void paired(ClientGameTestContext context, TestServerContext server, String name, BiConsumer<Boolean, String> check, Consumer<String> log,
+			Consumer<String> shot) {
+		Object particles = context.computeOnClient(mc -> mc.options.getParticles().getValue());
+		context.runOnClient(mc -> mc.options.getParticles().setValue(net.minecraft.particle.ParticlesMode.values()[2]));
+		context.waitTicks(30); // the particles already flying die out
+		server.runCommand("tick freeze");
+		context.runOnClient((MinecraftClient c) -> CaravanPerf.testTime = 12.5);
+		context.waitTicks(10);
+		shot.accept("perf149_" + name + "_apres");
+		Path after = DryWaterGameTest.lastScreenshot;
+		context.runOnClient((MinecraftClient c) -> Rendu149.legacy = true);
+		context.waitTicks(6);
+		shot.accept("perf149_" + name + "_avant");
+		Path before = DryWaterGameTest.lastScreenshot;
+		context.runOnClient((MinecraftClient c) -> Rendu149.legacy = false);
+		context.waitTicks(6);
+		shot.accept("perf149_" + name + "_bruit");
+		Path again = DryWaterGameTest.lastScreenshot;
+		context.runOnClient((MinecraftClient c) -> CaravanPerf.testTime = Double.NaN);
+		server.runCommand("tick unfreeze");
+		context.runOnClient(mc -> mc.options.getParticles().setValue((net.minecraft.particle.ParticlesMode) particles));
+		double[] d = before == null || after == null ? new double[] {1, 1, 765} : difference(before, after);
+		double[] noise = after == null || again == null ? new double[] {1, 1, 765} : difference(after, again);
+		log.accept(String.format(Locale.ROOT,
+				"perf image 1.49 [%s]: 1.48.1 vs 1.49.0, %.4f %% of the pixels differ (%.4f %% beyond a rounding, the largest by %.0f); 1.49.0 twice "
+						+ "(the noise): %.4f %% (%.4f %%, %.0f)",
+				name, 100 * d[0], 100 * d[1], d[2], 100 * noise[0], 100 * noise[1], noise[2]));
+		check.accept(d[1] < 0.005, String.format(Locale.ROOT, "perf image 1.49 [%s]: the picture does not change (%.4f %% of the pixels beyond a rounding)",
+				name, 100 * d[1]));
 	}
 
 	// ------------------------------------------------------------------ the profile (Java Flight Recorder)
@@ -189,16 +291,17 @@ final class RenduPerfGameTest {
 
 	/**
 	 * A profile of the render thread from the current camera, the mod's renderers on: the Java Flight Recorder's execution
-	 * samples (every 5 ms) and allocation samples over {@link #PROFILE_TICKS} ticks, summed by the first frame of the mod's code
-	 * in each stack (what of the mod the time or the memory goes to), by every method of the mod in the stack (inclusive), and
-	 * by the leaf (where the time is really spent under the mod's code). Logged, never checked; nothing when the recorder is
-	 * not available.
+	 * samples (every 2 ms, Java code only: the time in the graphics driver is not sampled) and allocation samples over
+	 * {@link #PROFILE_TICKS} ticks, summed by the first frame of the mod's code in each stack (what of the mod the time or
+	 * the memory goes to), by every method of the mod in the stack (inclusive), and by the leaf (where the time is really
+	 * spent under the mod's code). The first allocation sample of the thread is left out (it carries all the thread
+	 * allocated before the recording). Logged, never checked; nothing when the recorder is not available.
 	 */
 	static void profile(ClientGameTestContext context, String name, Consumer<String> log) {
 		try {
 			String threadName = context.computeOnClient(c -> Thread.currentThread().getName());
 			jdk.jfr.Recording rec = new jdk.jfr.Recording();
-			rec.enable("jdk.ExecutionSample").withPeriod(Duration.ofMillis(5));
+			rec.enable("jdk.ExecutionSample").withPeriod(Duration.ofMillis(2));
 			rec.enable("jdk.ObjectAllocationSample").with("throttle", "2000/s");
 			rec.start();
 			context.waitTicks(PROFILE_TICKS);
@@ -211,6 +314,7 @@ final class RenduPerfGameTest {
 			Map<String, long[]> first = new HashMap<>(), inclusive = new HashMap<>(), leaf = new HashMap<>(), alloc = new HashMap<>();
 			Map<String, long[]> allocClass = new HashMap<>();
 			long samples = 0, modSamples = 0, allocTotal = 0, allocMod = 0;
+			List<jdk.jfr.consumer.RecordedEvent> allocations = new ArrayList<>();
 			for (jdk.jfr.consumer.RecordedEvent e : events) {
 				String type = e.getEventType().getName();
 				boolean cpu = "jdk.ExecutionSample".equals(type);
@@ -221,52 +325,36 @@ final class RenduPerfGameTest {
 				if (t == null || !threadName.equals(t.getJavaName())) {
 					continue;
 				}
-				long weight = cpu ? 1 : e.getLong("weight");
-				if (cpu) {
-					samples++;
-				} else {
-					allocTotal += weight;
-				}
-				jdk.jfr.consumer.RecordedStackTrace st = e.getStackTrace();
-				if (st == null) {
+				if (!cpu) {
+					allocations.add(e);
 					continue;
 				}
-				String firstMod = null, leafName = null;
-				Set<String> seen = new LinkedHashSet<>();
-				for (jdk.jfr.consumer.RecordedFrame f : st.getFrames()) {
-					jdk.jfr.consumer.RecordedMethod m = f.getMethod();
-					if (m == null || m.getType() == null) {
-						continue;
-					}
-					String cls = m.getType().getName();
-					if (leafName == null) {
-						leafName = shortName(cls) + "." + m.getName();
-					}
-					if (modFrame(cls)) {
-						String key = shortName(cls) + "." + m.getName();
-						if (firstMod == null) {
-							firstMod = key + ":" + f.getLineNumber();
-						}
-						seen.add(key);
-					}
-				}
-				if (firstMod == null) {
+				samples++;
+				String[] where = where(e.getStackTrace());
+				if (where == null) {
 					continue;
 				}
-				if (cpu) {
-					modSamples++;
-					first.computeIfAbsent(firstMod, k -> new long[1])[0]++;
-					for (String k : seen) {
-						inclusive.computeIfAbsent(k, x -> new long[1])[0]++;
-					}
-					leaf.computeIfAbsent(leafName, k -> new long[1])[0]++;
-				} else {
-					allocMod += weight;
-					alloc.computeIfAbsent(firstMod, k -> new long[1])[0] += weight;
-					jdk.jfr.consumer.RecordedClass oc = e.getClass("objectClass");
-					String what = oc == null ? "?" : shortName(oc.getName());
-					allocClass.computeIfAbsent(firstMod + " " + what, k -> new long[1])[0] += weight;
+				modSamples++;
+				first.computeIfAbsent(where[0], k -> new long[1])[0]++;
+				for (int i = 2; i < where.length; i++) {
+					inclusive.computeIfAbsent(where[i], x -> new long[1])[0]++;
 				}
+				leaf.computeIfAbsent(where[1], k -> new long[1])[0]++;
+			}
+			allocations.sort((a, b) -> a.getStartTime().compareTo(b.getStartTime()));
+			for (int i = 1; i < allocations.size(); i++) {
+				jdk.jfr.consumer.RecordedEvent e = allocations.get(i);
+				long weight = e.getLong("weight");
+				allocTotal += weight;
+				String[] where = where(e.getStackTrace());
+				if (where == null) {
+					continue;
+				}
+				allocMod += weight;
+				alloc.computeIfAbsent(where[0], k -> new long[1])[0] += weight;
+				jdk.jfr.consumer.RecordedClass oc = e.getClass("objectClass");
+				String what = oc == null ? "?" : shortName(oc.getName());
+				allocClass.computeIfAbsent(where[0] + " " + what, k -> new long[1])[0] += weight;
 			}
 			log.accept(String.format(Locale.ROOT, "perf profile [%s]: %d render thread samples, %d (%.1f%%) in the mod's code; by first mod frame: %s", name,
 					samples, modSamples, 100.0 * modSamples / Math.max(1, samples), top(first, samples, 14)));
@@ -274,10 +362,44 @@ final class RenduPerfGameTest {
 			log.accept(String.format(Locale.ROOT, "perf profile [%s] leaves under the mod: %s", name, top(leaf, samples, 12)));
 			log.accept(String.format(Locale.ROOT, "perf profile [%s] allocations: %.1f MB sampled weight on the render thread, %.1f MB (%.1f%%) under the mod; "
 					+ "by first mod frame: %s; by object: %s", name, allocTotal / 1048576.0, allocMod / 1048576.0, 100.0 * allocMod / Math.max(1, allocTotal),
-					top(alloc, allocTotal, 12), top(allocClass, allocTotal, 12)));
+					top(alloc, allocTotal, 14), top(allocClass, allocTotal, 14)));
 		} catch (Throwable t) {
 			log.accept("perf profile [" + name + "]: not available (" + t + ")");
 		}
+	}
+
+	/** A sample's stack: {first frame of the mod with its line, the leaf, every method of the mod...}; null when no mod frame. */
+	private static String[] where(jdk.jfr.consumer.RecordedStackTrace st) {
+		if (st == null) {
+			return null;
+		}
+		String firstMod = null, leafName = null;
+		Set<String> seen = new LinkedHashSet<>();
+		for (jdk.jfr.consumer.RecordedFrame f : st.getFrames()) {
+			jdk.jfr.consumer.RecordedMethod m = f.getMethod();
+			if (m == null || m.getType() == null) {
+				continue;
+			}
+			String cls = m.getType().getName();
+			if (leafName == null) {
+				leafName = shortName(cls) + "." + m.getName();
+			}
+			if (modFrame(cls)) {
+				String key = shortName(cls) + "." + m.getName();
+				if (firstMod == null) {
+					firstMod = key + ":" + f.getLineNumber();
+				}
+				seen.add(key);
+			}
+		}
+		if (firstMod == null) {
+			return null;
+		}
+		List<String> out = new ArrayList<>();
+		out.add(firstMod);
+		out.add(leafName);
+		out.addAll(seen);
+		return out.toArray(new String[0]);
 	}
 
 	// ------------------------------------------------------------------ the place of 1.49.0
@@ -417,6 +539,8 @@ final class RenduPerfGameTest {
 		view(context, server, solo, "caravanes", X + 0.5, Y + 2.0, ROW_Z + 13, X + 0.5, Y + 1.8, ROW_Z, check, log, shot);
 		// the siege engines from above the caravans' horses, their animation looping
 		view(context, server, solo, "siege", X + 0.5, Y + 9, DECOR_Z - 8, X + 0.5, Y + 1.5, DECOR_Z + 3, check, log, shot);
+		// the five siege engines from above the end of the row of caravans, their animation looping
+		view(context, server, solo, "engins", slotX(2) + 0.5, Y + 12, DECOR_Z - 18, slotX(2) + 0.5, Y + 1.5, DECOR_Z + 4, check, log, shot);
 		// the decorations from the south end of the place, over it (the wreck behind the camera)
 		view(context, server, solo, "decorations", X + 0.5, Y + 7, slotZ(COLUMNS * ROWS - 1) + 16, X + 0.5, Y + 1, DECOR_Z + DECOR_STEP, check, log, shot);
 		// the wreck from the east (made when first drawn: a longer wait)

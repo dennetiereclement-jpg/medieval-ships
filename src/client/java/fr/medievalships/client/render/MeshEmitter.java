@@ -10,6 +10,7 @@ import net.minecraft.client.util.math.MatrixStack;
 
 import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.CaravanShades;
+import fr.medievalships.client.model.ViewPlanes;
 
 /**
  * Writes a model's quads to a vertex consumer with the least work per vertex (1.29.0): the runs of the static mesh
@@ -64,6 +65,11 @@ final class MeshEmitter implements BbModel.MeshSink {
 	static final float MUD_R = 0.50f, MUD_G = 0.39f, MUD_B = 0.27f, MUD_MAX = 0.85f, WET_SIDE = 0.30f, WET_TOP = 0.12f;
 	/** The mud by height (ship-local blocks): full below the first, none above the second. */
 	static final float MUD_LOW = 0.35f, MUD_HIGH = 1.45f;
+	// ---- 1.49.0 (équipe O2): the quads wholly out of the view skipped (RenderCulling.PLANES)
+	/** This command tests its quads against the view (a world command with the culling on; not 1.48.1's way). */
+	private boolean quadCull;
+	/** The cell whose runs follow is inside the view by more than the quads' margin: its quads need no test. */
+	private boolean cellInside;
 
 	/**
 	 * @param lightWorld lightmap of the faces lit by the world, {@code lightLamps} of the {@code lit} faces (a vessel's
@@ -159,6 +165,9 @@ final class MeshEmitter implements BbModel.MeshSink {
 		weathered = false;
 		ay0 = ay2 = ay3 = 0;
 		ay1 = ayNormal = 1;
+		// 1.49.0 (équipe O2)
+		quadCull = this.cull && RenderCulling.active() && !Rendu149.legacy;
+		cellInside = false;
 		return this;
 	}
 
@@ -238,6 +247,16 @@ final class MeshEmitter implements BbModel.MeshSink {
 		if (!cull) {
 			return true;
 		}
+		// 1.49.0 (équipe O2): the same cells out of view, and those inside it by more than the margin need no test of their quads
+		if (quadCull) {
+			int where = RenderCulling.classify(position, minX, minY, minZ, maxX, maxY, maxZ);
+			if (where < 0) {
+				RenderStats.cellsCulled++;
+				return false;
+			}
+			cellInside = where > 0;
+			return true;
+		}
 		boolean visible = RenderCulling.visible(position, minX, minY, minZ, maxX, maxY, maxZ);
 		if (!visible) {
 			RenderStats.cellsCulled++;
@@ -256,6 +275,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 	 */
 	@Override
 	public void pose(float[] a) {
+		cellInside = false; // 1.49.0 (équipe O2): a rigid group's runs, no cell: every quad tested
 		ay0 = a[4];
 		ay1 = a[5];
 		ay2 = a[6];
@@ -298,6 +318,7 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void unpose() {
+		cellInside = false; // 1.49.0 (équipe O2)
 		ay0 = ay2 = ay3 = 0;
 		ay1 = ayNormal = 1;
 		float[] b = baseM, c = baseN;
@@ -328,6 +349,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 	public void mesh(float[] d, int from, int to, int lightClass, boolean twoSided) {
 		if ((weathered || grime > 0) && lightClass == BbModel.LIGHT_WORLD) {
 			meshWeathered(d, from, to, twoSided); // 1.46.0: wet, muddy
+			return;
+		}
+		if (quadCull && !cellInside) {
+			meshInView(d, from, to, lightClass, twoSided); // 1.49.0 (équipe O2)
 			return;
 		}
 		int light = lightClass == BbModel.LIGHT_GLOW ? lightGlow : lightClass == BbModel.LIGHT_LAMPS ? lightLamps : lightWorld;
@@ -400,6 +425,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 			if (skipBack && nx * vx + ny * vy + nz * vz > 0f) {
 				continue;
 			}
+			if (quadCull && !cellInside && outside(d, o)) {
+				RenderStats.quadsOutside++; // 1.49.0 (équipe O2)
+				continue;
+			}
 			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
 			if (len > 1e-8f) {
 				nx /= len;
@@ -433,6 +462,10 @@ final class MeshEmitter implements BbModel.MeshSink {
 
 	@Override
 	public void quad(float[] p, float[] uv, float[] n, boolean glow, boolean lit, boolean twoSided) {
+		if (quadCull) {
+			quadInView(p, uv, n, glow, lit, twoSided); // 1.49.0 (équipe O2)
+			return;
+		}
 		int light = glow ? lightGlow : lit ? lightLamps : lightWorld;
 		float lx = n[0], ly = n[1], lz = n[2];
 		float nx = n00 * lx + n10 * ly + n20 * lz;
@@ -472,5 +505,155 @@ final class MeshEmitter implements BbModel.MeshSink {
 			vc.vertex(m00 * x + m10 * y + m20 * z + m30, m01 * x + m11 * y + m21 * z + m31, m02 * x + m12 * y + m22 * z + m32,
 					weather ? weatherTint(tint, n[1], y) : tint, uv[k * 2], uv[k * 2 + 1], overlay, light, nx, ny, nz);
 		}
+	}
+
+	// ---- 1.49.0 (équipe O2): the quads wholly out of the view skipped
+
+	/**
+	 * Are the four corners all further than {@link RenderCulling#QUAD_MARGIN} outside one plane of the view (the space of
+	 * the render commands)? Then no pixel can come from the quad.
+	 */
+	private static boolean outside(float x0, float y0, float z0, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3,
+			float z3) {
+		return ViewPlanes.outside(RenderCulling.PLANES, RenderCulling.QUAD_MARGIN, x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	}
+
+	/** {@link #outside} for the quad of a run at {@code o} (its corners transformed by this command's matrix). */
+	private boolean outside(float[] d, int o) {
+		float x = d[o], y = d[o + 1], z = d[o + 2];
+		float x0 = m00 * x + m10 * y + m20 * z + m30, y0 = m01 * x + m11 * y + m21 * z + m31, z0 = m02 * x + m12 * y + m22 * z + m32;
+		x = d[o + 5];
+		y = d[o + 6];
+		z = d[o + 7];
+		float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
+		x = d[o + 10];
+		y = d[o + 11];
+		z = d[o + 12];
+		float x2 = m00 * x + m10 * y + m20 * z + m30, y2 = m01 * x + m11 * y + m21 * z + m31, z2 = m02 * x + m12 * y + m22 * z + m32;
+		x = d[o + 15];
+		y = d[o + 16];
+		z = d[o + 17];
+		float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
+		return outside(x0, y0, z0, x1, y1, z1, x2, y2, z2, x3, y3, z3);
+	}
+
+	/**
+	 * {@link #mesh} with the quads wholly out of the view skipped: the four corners transformed first, then the same
+	 * vertices as {@link #mesh} writes (the same expressions: the same floats), for the quads that may give a pixel.
+	 */
+	private void meshInView(float[] d, int from, int to, int lightClass, boolean twoSided) {
+		int light = lightClass == BbModel.LIGHT_GLOW ? lightGlow : lightClass == BbModel.LIGHT_LAMPS ? lightLamps : lightWorld;
+		boolean override = lightClass == BbModel.LIGHT_GLOW && shine;
+		boolean skipBack = backCull && !twoSided;
+		VertexConsumer vc = vertices;
+		int overlay = OverlayTexture.DEFAULT_UV;
+		int tint = lightClass == BbModel.LIGHT_GLOW ? this.glowTint : this.tint;
+		int o = from * BbModel.QUAD_FLOATS;
+		long drawn = 0, skipped = 0;
+		for (int q = from; q < to; q++, o += BbModel.QUAD_FLOATS) {
+			float lx = d[o + 20], ly = d[o + 21], lz = d[o + 22];
+			float nx = n00 * lx + n10 * ly + n20 * lz;
+			float ny = n01 * lx + n11 * ly + n21 * lz;
+			float nz = n02 * lx + n12 * ly + n22 * lz;
+			float x = d[o], y = d[o + 1], z = d[o + 2];
+			float vx = m00 * x + m10 * y + m20 * z + m30;
+			float vy = m01 * x + m11 * y + m21 * z + m31;
+			float vz = m02 * x + m12 * y + m22 * z + m32;
+			boolean behind = nx * vx + ny * vy + nz * vz > 0f;
+			if (skipBack && behind) {
+				continue;
+			}
+			x = d[o + 5];
+			y = d[o + 6];
+			z = d[o + 7];
+			float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
+			x = d[o + 10];
+			y = d[o + 11];
+			z = d[o + 12];
+			float x2 = m00 * x + m10 * y + m20 * z + m30, y2 = m01 * x + m11 * y + m21 * z + m31, z2 = m02 * x + m12 * y + m22 * z + m32;
+			x = d[o + 15];
+			y = d[o + 16];
+			z = d[o + 17];
+			float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
+			if (outside(vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3)) {
+				skipped++;
+				continue;
+			}
+			if (override) {
+				float s = behind ? -1f : 1f;
+				nx = shineX * s;
+				ny = shineY * s;
+				nz = shineZ * s;
+			} else {
+				float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+				if (len > 1e-8f) {
+					nx /= len;
+					ny /= len;
+					nz /= len;
+				}
+			}
+			drawn++;
+			vc.vertex(vx, vy, vz, tint, d[o + 3], d[o + 4], overlay, light, nx, ny, nz);
+			vc.vertex(x1, y1, z1, tint, d[o + 8], d[o + 9], overlay, light, nx, ny, nz);
+			vc.vertex(x2, y2, z2, tint, d[o + 13], d[o + 14], overlay, light, nx, ny, nz);
+			vc.vertex(x3, y3, z3, tint, d[o + 18], d[o + 19], overlay, light, nx, ny, nz);
+		}
+		RenderStats.quads += drawn;
+		RenderStats.quadsOutside += skipped;
+	}
+
+	/** {@link #quad} with the quad skipped when it lies wholly out of the view (the same vertices otherwise). */
+	private void quadInView(float[] p, float[] uv, float[] n, boolean glow, boolean lit, boolean twoSided) {
+		int light = glow ? lightGlow : lit ? lightLamps : lightWorld;
+		float lx = n[0], ly = n[1], lz = n[2];
+		float nx = n00 * lx + n10 * ly + n20 * lz;
+		float ny = n01 * lx + n11 * ly + n21 * lz;
+		float nz = n02 * lx + n12 * ly + n22 * lz;
+		float x = p[0], y = p[1], z = p[2];
+		float vx = m00 * x + m10 * y + m20 * z + m30;
+		float vy = m01 * x + m11 * y + m21 * z + m31;
+		float vz = m02 * x + m12 * y + m22 * z + m32;
+		boolean behind = nx * vx + ny * vy + nz * vz > 0f;
+		if (backCull && !twoSided && behind) {
+			return;
+		}
+		x = p[3];
+		y = p[4];
+		z = p[5];
+		float x1 = m00 * x + m10 * y + m20 * z + m30, y1 = m01 * x + m11 * y + m21 * z + m31, z1 = m02 * x + m12 * y + m22 * z + m32;
+		x = p[6];
+		y = p[7];
+		z = p[8];
+		float x2 = m00 * x + m10 * y + m20 * z + m30, y2 = m01 * x + m11 * y + m21 * z + m31, z2 = m02 * x + m12 * y + m22 * z + m32;
+		x = p[9];
+		y = p[10];
+		z = p[11];
+		float x3 = m00 * x + m10 * y + m20 * z + m30, y3 = m01 * x + m11 * y + m21 * z + m31, z3 = m02 * x + m12 * y + m22 * z + m32;
+		if (outside(vx, vy, vz, x1, y1, z1, x2, y2, z2, x3, y3, z3)) {
+			RenderStats.quadsOutside++;
+			return;
+		}
+		if (glow && shine) {
+			float s = behind ? -1f : 1f;
+			nx = shineX * s;
+			ny = shineY * s;
+			nz = shineZ * s;
+		} else {
+			float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+			if (len > 1e-8f) {
+				nx /= len;
+				ny /= len;
+				nz /= len;
+			}
+		}
+		RenderStats.quads++;
+		VertexConsumer vc = vertices;
+		int overlay = OverlayTexture.DEFAULT_UV;
+		int tint = glow ? this.glowTint : this.tint;
+		boolean weather = (weathered || grime > 0) && !glow && !lit; // 1.46.0: wet, muddy (these quads come ship-local)
+		vc.vertex(vx, vy, vz, weather ? weatherTint(tint, n[1], p[1]) : tint, uv[0], uv[1], overlay, light, nx, ny, nz);
+		vc.vertex(x1, y1, z1, weather ? weatherTint(tint, n[1], p[4]) : tint, uv[2], uv[3], overlay, light, nx, ny, nz);
+		vc.vertex(x2, y2, z2, weather ? weatherTint(tint, n[1], p[7]) : tint, uv[4], uv[5], overlay, light, nx, ny, nz);
+		vc.vertex(x3, y3, z3, weather ? weatherTint(tint, n[1], p[10]) : tint, uv[6], uv[7], overlay, light, nx, ny, nz);
 	}
 }

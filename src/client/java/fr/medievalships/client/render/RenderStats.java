@@ -25,6 +25,9 @@ public final class RenderStats {
 	public static long cellsCulled;
 	/** Quads of static bones that were transformed on the CPU this session (0 once every mesh is baked). */
 	public static long staticQuadsBaked;
+	/** 1.49.0 (équipe O2): quads not written because they lie wholly outside the view ({@link Rendu149}), blocks not submitted. */
+	public static long quadsOutside;
+	public static long blocksOutside;
 	private static long lastFrame;
 	private static boolean installed;
 
@@ -55,6 +58,8 @@ public final class RenderStats {
 		decorBlocks = 0;
 		cells = 0;
 		cellsCulled = 0;
+		quadsOutside = 0; // 1.49.0 (équipe O2)
+		blocksOutside = 0;
 		lastFrame = 0;
 	}
 

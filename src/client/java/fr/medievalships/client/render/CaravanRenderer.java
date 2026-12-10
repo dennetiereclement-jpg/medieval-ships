@@ -635,7 +635,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					BbModel.Pose pose = horse.model().scratchPose();
 					horse.rig().pose(pose, layers);
 					horseSink.matrix = horse.rig().placement();
-					horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
+					horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, RenderCulling.active(), true); // 1.49.0 (équipe O2): its quads out of view skipped
 					horse.model().render(pose, horseSink);
 					count(t0, q0);
 				});
@@ -646,7 +646,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					BbModel.Pose pose = horse.model().scratchPose();
 					horse.rig().pose(pose, layers);
 					horseSink.matrix = horse.rig().placement();
-					horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
+					horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, RenderCulling.active(), true); // 1.49.0 (équipe O2): its quads out of view skipped
 					horse.model().render(pose, horseSink);
 					count(t0, q0);
 				});
@@ -669,7 +669,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 						if (cloth) {
 							fr.medievalships.client.model.ArmorCloth.pose(fit.model, armorPose, fit.pans, cf, ct, cr, cb, cp, cn, clothScratch);
 						}
-						horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
+						horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, RenderCulling.active(), true); // 1.49.0 (équipe O2): its quads out of view skipped
 						for (int i = 0; i < fit.parts.size(); i++) {
 							horseSink.matrix = horse.rig().armorTransform(pose, fit, i);
 							fit.model.renderPart(armorPose, fit.parts.get(i), texture, horseSink);

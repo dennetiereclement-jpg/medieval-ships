@@ -6,6 +6,8 @@ import org.joml.Matrix4fc;
 
 import net.fabricmc.loader.api.FabricLoader;
 
+import fr.medievalships.client.model.ViewPlanes;
+
 /**
  * The view frustum of the frame being drawn, in camera-relative world space (the camera at the origin, the world's
  * axes: the space the entity and block entity render commands are submitted in), for the mod's own culling of what
@@ -42,8 +44,65 @@ public final class RenderCulling {
 		if (!ENABLED || projection == null || positionMatrix == null) {
 			return;
 		}
-		FRUSTUM.set(new Matrix4f(projection).mul(positionMatrix), false);
+		Matrix4f clip = new Matrix4f(projection).mul(positionMatrix);
+		FRUSTUM.set(clip, false);
+		planes(clip); // 1.49.0 (équipe O2)
 		ready = true;
+	}
+
+	// ---- 1.49.0 (équipe O2): the planes of the view, for the quads of a cell cut by its edge (MeshEmitter)
+
+	/**
+	 * Margin of a quad (blocks): one is skipped when its four corners are all further than this outside one plane of the
+	 * view. A quad wholly outside one plane of a convex view cannot give a pixel: the picture is the same.
+	 */
+	static final float QUAD_MARGIN = 0.25f;
+	/**
+	 * The left, right, bottom, top and near planes of this frame's view (a, b, c, d each, the normal unit and inwards,
+	 * distances in blocks), in the space of the render commands; no far plane (fewer planes: never more culled). Written
+	 * at the start of each world render, read while its commands run (render thread).
+	 */
+	static final float[] PLANES = new float[20];
+
+	private static void planes(Matrix4f m) {
+		// a row r of the clip matrix (JOML: column, row) is (m0r, m1r, m2r, m3r)
+		ViewPlanes.extract(PLANES, m.m00(), m.m10(), m.m20(), m.m30(), m.m01(), m.m11(), m.m21(), m.m31(), m.m02(), m.m12(), m.m22(), m.m32(), m.m03(),
+				m.m13(), m.m23(), m.m33());
+	}
+
+	/**
+	 * A box seen as {@link #visible} sees it: -1 out of the view (exactly when {@link #visible} is false), 1 inside every
+	 * plane of the view by more than the quads' margin (none of its quads can be skipped: they need no test), 0 cut by an
+	 * edge of the view (its quads are tested one by one).
+	 */
+	static int classify(Matrix4fc m, float minX, float minY, float minZ, float maxX, float maxY, float maxZ) {
+		if (!active()) {
+			return 1;
+		}
+		float m00 = m.m00(), m01 = m.m01(), m02 = m.m02();
+		float m10 = m.m10(), m11 = m.m11(), m12 = m.m12();
+		float m20 = m.m20(), m21 = m.m21(), m22 = m.m22();
+		float m30 = m.m30(), m31 = m.m31(), m32 = m.m32();
+		float vMinX = Float.MAX_VALUE, vMinY = Float.MAX_VALUE, vMinZ = Float.MAX_VALUE;
+		float vMaxX = -Float.MAX_VALUE, vMaxY = -Float.MAX_VALUE, vMaxZ = -Float.MAX_VALUE;
+		for (int i = 0; i < 8; i++) {
+			float x = (i & 1) == 0 ? minX : maxX;
+			float y = (i & 2) == 0 ? minY : maxY;
+			float z = (i & 4) == 0 ? minZ : maxZ;
+			float vx = m00 * x + m10 * y + m20 * z + m30;
+			float vy = m01 * x + m11 * y + m21 * z + m31;
+			float vz = m02 * x + m12 * y + m22 * z + m32;
+			vMinX = Math.min(vMinX, vx);
+			vMinY = Math.min(vMinY, vy);
+			vMinZ = Math.min(vMinZ, vz);
+			vMaxX = Math.max(vMaxX, vx);
+			vMaxY = Math.max(vMaxY, vy);
+			vMaxZ = Math.max(vMaxZ, vz);
+		}
+		if (!FRUSTUM.testAab(vMinX - MARGIN, vMinY - MARGIN, vMinZ - MARGIN, vMaxX + MARGIN, vMaxY + MARGIN, vMaxZ + MARGIN)) {
+			return -1;
+		}
+		return ViewPlanes.inside(PLANES, QUAD_MARGIN, vMinX, vMinY, vMinZ, vMaxX, vMaxY, vMaxZ) ? 1 : 0;
 	}
 
 	/**

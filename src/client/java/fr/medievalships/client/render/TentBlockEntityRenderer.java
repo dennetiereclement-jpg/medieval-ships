@@ -153,6 +153,11 @@ public class TentBlockEntityRenderer implements BlockEntityRenderer<TentBlockEnt
 					matrices.scale(b.scale(), b.scale(), b.scale());
 				}
 				matrices.translate(-0.5, 0, -0.5);
+				// 1.49.0 (équipe O2): a piece of furniture out of the frame's view is not submitted (the same picture)
+				if (Rendu149.blockOutOfView(matrices)) {
+					matrices.pop();
+					continue;
+				}
 				queue.submitBlock(matrices, decor.states[i], b.glow() ? glow : light, OverlayTexture.DEFAULT_UV, 0);
 				RenderStats.decorBlocks++;
 				matrices.pop();
