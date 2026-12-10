@@ -168,6 +168,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		CaravanType armorType148;
 		boolean cloth148;
 		double clothFlare148, clothTrail148, clothTurn148, clothBeat148, clothPhase148, clothBeats148 = 1;
+		// ---- 1.49.0 (équipe B): the camp (the awning, the lead, the cocher's log; null: it does not camp)
+		@Nullable
+		CaravanCampView.View camp149;
 	}
 
 	public CaravanRenderer(EntityRendererFactory.Context context) {
@@ -185,6 +188,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 	/** Culled with the whole team: its box (body and horse) and a margin for the lanterns, the horse's head and the bubble. */
 	@Override
 	protected Box getBoundingBox(CaravanEntity entity) {
+		Box camp149 = CaravanCampView.cullBox(entity); // 1.49.0 (équipe B): the awning, the fire, the horse on its lead
+		if (camp149 != null) {
+			return camp149;
+		}
 		return entity.getBoundingBox().expand(1.0, 2.0, 1.0);
 	}
 
@@ -336,6 +343,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			state.wave = gesture.wave();
 			state.wavePhase = gesture.phase();
 		}
+
+		// 1.49.0 (équipe B): the camp: the harness while the horse is out (no reins), the awning, the lead, the log by the fire
+		CaravanCampView.update(entity, state, a, tickProgress);
 
 		// the attachments and their lights
 		state.pieces.clear();
@@ -693,6 +703,7 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				count(t0, q0);
 			});
 		}
+		CaravanCampView.draw(state, matrices, queue, light); // 1.49.0 (équipe B): the camp
 		CaravanArrowsView.draw(state, matrices, queue, light); // 1.46.0: the arrows planted in the body
 		// the attachments: block models, items, their chains (1.45.0: those out of the frame's view left out)
 		boolean cullPieces = !CaravanPerf.legacy && RenderCulling.active();

@@ -309,7 +309,37 @@ public final class HorseGait {
 			}
 		}
 		careLayers(); // 1.46.0
+		campLayers149(); // 1.49.0 (équipe B)
 		return layers;
+	}
+
+	// ---- 1.49.0 (équipe B): grazing at the camp, out of the shafts (never in harness: the head would go between them)
+	/** The model's head-to-the-ground loop (played only unhitched), else the procedural one. */
+	public static final String GRAZE = "EatingLoop", GRAZE_P = "~graze";
+	/** The head goes down in so long, comes up in so long (seconds). */
+	static final double GRAZE_DOWN = 0.9, GRAZE_UP = 0.6;
+	private double grazeWeight149, grazeTime149;
+
+	/** 1.49.0: grazing (or drinking) now or not; called each frame with the frame's time, before {@link #update}. */
+	public void graze149(boolean on, double dt) {
+		double rate = Math.max(0, dt) / (on ? GRAZE_DOWN : GRAZE_UP);
+		double target = on ? 1 : 0;
+		grazeWeight149 += Math.max(-rate, Math.min(rate, target - grazeWeight149));
+		grazeTime149 = grazeWeight149 > 0 ? grazeTime149 + Math.max(0, dt) : 0;
+	}
+
+	/** 1.49.0: how far down its head is for grazing (0..1). */
+	public double grazeWeight149() {
+		return grazeWeight149;
+	}
+
+	private void campLayers149() {
+		if (grazeWeight149 > 0.01) {
+			double w = smooth(0, 1, grazeWeight149);
+			String a = has(GRAZE) ? GRAZE : GRAZE_P;
+			double t = has(GRAZE) ? grazeTime149 % Math.max(0.05, length(GRAZE)) : grazeTime149;
+			layers.add(new Layer(a, (float) t, (float) w, MIX_NECK));
+		}
 	}
 
 	/** A long wait at rest (seconds) after which the horse paws the ground now and then. */

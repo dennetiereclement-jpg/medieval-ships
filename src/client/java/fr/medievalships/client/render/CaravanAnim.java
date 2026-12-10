@@ -183,7 +183,12 @@ public final class CaravanAnim {
 		layers.clear();
 		posed = false;
 		if (gait != null && animate) {
-			gait.update(e.forwardSpeed(), turn, dt);
+			// 1.49.0 (équipe B): unhitched at the camp, the horse's own pace (backing into the shafts too), its head down to graze
+			fr.medievalships.caravan.CaravanBivouac camp149 = e.bivouac149();
+			boolean out149 = camp149.horseOut(e);
+			int act149 = camp149.horseActivity(e);
+			gait.graze149(out149 && (act149 == fr.medievalships.core.caravan.CaravanCamp.GRAZE || act149 == fr.medievalships.core.caravan.CaravanCamp.DRINK), dt);
+			gait.update(out149 ? camp149.horseSpeed() : e.forwardSpeed(), turn, dt);
 			layers.addAll(gait.layers());
 			fr.medievalships.client.caravan.CaravanTerrainClient.horseLayers(e, tp, layers); // 1.46.0: pulling up a slope
 			if (horsePose != null) {

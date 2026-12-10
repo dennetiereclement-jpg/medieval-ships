@@ -316,6 +316,21 @@ public final class CaravanSettings {
 		lanternLightLevel = CaravanLanternLight.level(lanternLightLevel);
 	}
 
+	// ---- 1.49.0 (équipe B): the camp (bivouac)
+	/**
+	 * 1.49.0: a caravan at a stop may pitch camp (Shift + right click on its horse, {@code /caravane camp}): the horse
+	 * unhitched on its lead, the awning, the fire, the night in it ({@link CaravanCamp}).
+	 */
+	public boolean camp = true;
+	/** 1.49.0: the camp's fire is a real campfire (cooks, lights, smokes), set and taken back by the server; off: no fire. */
+	public boolean campFire = true;
+	/** 1.49.0: at night, a right click on the inside of a camping caravan lies down in it (the night skipped, no spawn set). */
+	public boolean campSleep = true;
+
+	/** 1.49.0 (équipe B): nothing to clamp (three switches); kept for the pattern. */
+	private void sanitizeCamp149B() {
+	}
+
 	/** 1.47.0 (team C): clamps the values of the finery's block. */
 	private void sanitizeFinery147() {
 		bellVolume = clamp(bellVolume, 0, 1, DEFAULT_BELL_VOLUME);
@@ -368,6 +383,7 @@ public final class CaravanSettings {
 		sanitizeCargo147(); // 1.47.0 B: beasts, passengers, villages
 		sanitizeAirs1481(); // 1.48.1 (team E): complete airs
 		sanitizeLight1481(); // 1.48.1 (team F): the lanterns' light
+		sanitizeCamp149B(); // 1.49.0 (équipe B): the camp
 		return this;
 	}
 

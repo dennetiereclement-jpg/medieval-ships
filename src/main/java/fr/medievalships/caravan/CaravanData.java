@@ -81,6 +81,19 @@ public final class CaravanData extends PersistentState {
 		 * yet: those of a former run (a crash) are taken back once their chunk is loaded ({@link CaravanLanternLights}).
 		 */
 		Map<String, Map<String, Integer>> lanternLights = new LinkedHashMap<>();
+		/**
+		 * 1.49.0 (équipe B): dimension -> ("x,y,z" -> 1) the campfires set by the caravans' camps and not taken back yet:
+		 * those of a former run (a crash) are taken back once their chunk is loaded ({@link CaravanBivouac}).
+		 */
+		Map<String, Map<String, Integer>> campFires149 = new LinkedHashMap<>();
+
+		/** 1.49.0 (équipe B): the map a file of an older version lacks. */
+		void fill149B() {
+			if (campFires149 == null) {
+				campFires149 = new LinkedHashMap<>();
+			}
+			campFires149.values().removeIf(m -> m == null);
+		}
 
 		/** 1.48.1 (team F): the map a file of an older version lacks. */
 		void fill1481F() {
@@ -161,6 +174,7 @@ public final class CaravanData extends PersistentState {
 				c.fill147C(); // 1.47.0 (team C): dyes, finery, journals
 				c.fill148C(); // 1.48.0 (team C): the armours chosen
 				c.fill1481F(); // 1.48.1 (team F): the lanterns' light blocks not taken back
+				c.fill149B(); // 1.49.0 (équipe B): the camps' fires not taken back
 				d.contents = c;
 			}
 		} catch (Exception e) {
@@ -584,5 +598,12 @@ public final class CaravanData extends PersistentState {
 	public void markDirty() {
 		fr.medievalships.core.ServerPerf.count(fr.medievalships.core.ServerPerf.DATA_DIRTY);
 		super.markDirty();
+	}
+
+	// ------------------------------------------------------------------ 1.49.0 (équipe B): the camps' fires
+
+	/** The campfires set by the camps and not taken back yet (dimension -> "x,y,z" -> 1), live: change it, then {@link #markDirty}. */
+	Map<String, Map<String, Integer>> campFires149() {
+		return contents.campFires149;
 	}
 }

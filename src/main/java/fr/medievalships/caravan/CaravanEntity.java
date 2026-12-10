@@ -164,6 +164,12 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	private static final TrackedData<Integer> CARGO = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.INTEGER);
 	/** 1.48.0 (team C): the armour its owner chose for its horse ({@link fr.medievalships.core.caravan.HorseArmorStyle.Choice#encode}, "": its own barding). */
 	private static final TrackedData<String> ARMOR_148C = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.STRING);
+	/**
+	 * 1.49.0 (équipe B): its camp ({@link fr.medievalships.core.caravan.CaravanCamp.State#pack}: phase, side, cocher, fire,
+	 * since) and its unhitched horse ({@link fr.medievalships.core.caravan.CaravanCamp.Horse#pack}).
+	 */
+	private static final TrackedData<Long> CAMP_149B = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
+	private static final TrackedData<Long> CAMP_HORSE_149B = DataTracker.registerData(CaravanEntity.class, TrackedDataHandlerRegistry.LONG);
 	/** A change of step older than this (ticks) when a client first sees it is not played (it joined later). */
 	private static final int FRESH_REACTION = 10;
 	/** A door's change older than this (ticks) when a client first sees it is shown at once, without its swing. */
@@ -321,6 +327,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		builder.add(FINERY_147C, "");
 		builder.add(CARGO, 0); // 1.47.0 B
 		builder.add(ARMOR_148C, ""); // 1.48.0 (team C)
+		builder.add(CAMP_149B, fr.medievalships.core.caravan.CaravanCamp.State.OFF.pack()); // 1.49.0 (équipe B)
+		builder.add(CAMP_HORSE_149B, fr.medievalships.core.caravan.CaravanCamp.Horse.IN.pack());
 	}
 
 	@Override
@@ -507,6 +515,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (getEntityWorld() instanceof ServerWorld lightWorld) {
 			lanternLights1481.clear(lightWorld); // 1.48.1 (team F): its light blocks taken back, whatever removes it
 		}
+		if (getEntityWorld() instanceof ServerWorld campWorld) {
+			bivouac149.clear(campWorld, this); // 1.49.0 (équipe B): its camp's fire taken back, whatever removes it
+		}
 		if (!getEntityWorld().isClient()) {
 			cargo.release(dismissReason); // 1.47.0 B: removed with its chunk (remove() not called): never a lost leash
 			CaravanManager.forget(this);
@@ -530,6 +541,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	/** The horse's yaw (server: the motion's; client: smoothed, at a frame). */
 	public float horseYaw(float tickDelta) {
+		// 1.49.0 (équipe B): unhitched at the camp, the horse turns its own way
+		double campYaw149 = bivouac149.horseYawLocal(this, tickDelta);
+		if (!Double.isNaN(campYaw149)) {
+			return (float) (getLerpedYaw(tickDelta) + campYaw149);
+		}
 		if (!getEntityWorld().isClient()) {
 			return motion != null ? motion.horseYaw : getYaw();
 		}
@@ -543,6 +559,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	/** The height of the horse's ground above the body's at a frame (client smoothed). */
 	public float horseDy(float tickDelta) {
+		double[] camp149 = bivouac149.horseLocal(this, tickDelta); // 1.49.0 (équipe B): its ground where it grazes
+		if (camp149 != null) {
+			return (float) camp149[1];
+		}
 		if (!getEntityWorld().isClient()) {
 			return dataTracker.get(HORSE_DY);
 		}
@@ -561,6 +581,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	/** The horse's origin in the body's local frame (x, y, z) at a frame. */
 	public double[] horseLocal(float tickDelta) {
+		double[] camp149 = bivouac149.horseLocal(this, tickDelta); // 1.49.0 (équipe B): unhitched, where the camp puts it
+		if (camp149 != null) {
+			return camp149;
+		}
 		double[] h = CaravanMotion.horseLocal(spec, articulation(tickDelta));
 		return new double[] {h[0], horseDy(tickDelta), h[1]};
 	}
@@ -642,6 +666,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		m.terrainFactor = groundFactor;
 		Entity driver = seatEntity[CaravanSpec.DRIVER] >= 0 ? world.getEntityById(seatEntity[CaravanSpec.DRIVER]) : null;
 		boolean driven = driver instanceof ServerPlayerEntity player && player.getVehicle() == this;
+		driven = driven && !bivouac149.cocherAtFire(this); // 1.49.0 (équipe B): the cocher by the camp's fire does not drive
 		if (driven) {
 			PlayerInput in = ((ServerPlayerEntity) driver).getPlayerInput();
 			int steer = (in.right() ? 1 : 0) - (in.left() ? 1 : 0);
@@ -668,7 +693,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		input = callTick(world, m, cs, driven, input); // 1.44.0: the owner's whistle, the team comes to him
 		input = route.tick(world, m, cs, driven, driver, input); // 1.47 A: the horse knows the way, "suis-moi"
 		input = companionTick(world, m, cs, driven, driver, input); // 1.46.0: the companion horse (team A)
-		chatterTick(world, m, cs, driven, driver); // 1.44.0: the driver whistles a tune or talks to his horse on the way
+		input = bivouac149.tick(world, this, cs, driven, driver, input); // 1.49.0 (équipe B): the camp: the team does not move
+		// 1.44.0: the driver whistles a tune or talks to his horse on the way (1.49.0 B: the cocher by the fire too)
+		chatterTick(world, m, cs, driven || bivouac149.cocherAtFire(this), driver);
 		life.tick(world, this, m, cs, driven, chatter); // 1.46.0: words in context, the weather on the body, the lanterns
 		lanternLights1481.tick(world, this, cs, life.outsideLit()); // 1.48.1 (team F): the lanterns really light the ground
 		journal147.tick(world, this, driven); // 1.47.0 (team C): the owner's travel journal and advancements
@@ -679,6 +706,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		} else if (mode == CaravanGears.Mode.MAINTENIR) {
 			// the step shown follows the pace asked for, whatever the ground
 			gears.follow(m.speed / Math.max(0.1, groundFactor), cs.slowSpeed, cs.mediumSpeed, m.params().maxSpeed);
+		}
+		if (bivouac149.active(this)) {
+			gears.reset(); // 1.49.0 (équipe B): camping, the team keeps still: no step taken meanwhile
 		}
 		if (gears.changed()) {
 			CaravanGears.Reaction r = driven
@@ -1056,6 +1086,7 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			}
 		}
 		careClientTick(); // 1.46.0
+		bivouac149.clientTick(this); // 1.49.0 (équipe B): the unhitched horse, smoothed
 		float target = dataTracker.get(BODY_YAW);
 		float horse = dataTracker.get(HORSE_YAW);
 		if (!clientStarted) {
@@ -1319,6 +1350,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	}
 
 	private CaravanSpec.Seat seatFor(Entity passenger) {
+		CaravanSpec.Seat camp149 = bivouac149.seatFor(this, passenger); // 1.49.0 (équipe B): the cocher's log by the fire
+		if (camp149 != null) {
+			return camp149;
+		}
 		int s = seatOf(passenger);
 		if (s < 0) {
 			s = lastSeat.getOrDefault(passenger.getId(), CaravanSpec.DRIVER);
@@ -1371,6 +1406,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	public Vec3d updatePassengerForDismount(LivingEntity passenger) {
+		Vec3d camp149 = bivouac149.dismountFromFire(this, passenger); // 1.49.0 (équipe B): up from the log by the fire
+		if (camp149 != null) {
+			return camp149;
+		}
 		int seat = lastSeat.getOrDefault(passenger.getId(), Math.max(0, seatOf(passenger)));
 		ShipPose p = pose();
 		World world = getEntityWorld();
@@ -1415,6 +1454,13 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			if (player.getStackInHand(hand).getItem() instanceof CaravanItem || hand != Hand.MAIN_HAND || player.hasVehicle()) {
 				return ActionResult.PASS;
 			}
+			// 1.49.0 (équipe B): Shift + right click on the horse (empty hand), at a stop: the camp (the trunk elsewhere)
+			if (!getEntityWorld().isClient() && player instanceof ServerPlayerEntity sp149 && looksAtHorse(sp149)) {
+				ActionResult camp149 = bivouac149.gesture(this, sp149);
+				if (camp149 != null) {
+					return camp149;
+				}
+			}
 			if (getEntityWorld().isClient()) {
 				return trunkEnabled() ? ActionResult.SUCCESS : ActionResult.PASS;
 			}
@@ -1440,6 +1486,10 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		if (!CaravanManager.mayBoard(this, sp)) {
 			sp.sendMessage(Text.literal("Vous n'êtes pas autorisé à monter dans la caravane de " + ownerName + ".").formatted(Formatting.RED), true);
 			return ActionResult.FAIL;
+		}
+		ActionResult camp149 = bivouac149.interact(this, sp); // 1.49.0 (équipe B): at the camp, at night, lying down inside
+		if (camp149 != null) {
+			return camp149;
 		}
 		int seat = seatForBoarding(sp);
 		if (seat < 0) {
@@ -1476,6 +1526,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	/** Its horse's origin in the world (x, z): the motion's on the server, from the synced articulation on a client. */
 	public double[] horseWorldXZ() {
+		if (bivouac149.horseOut(this)) {
+			double[] hl149 = horseLocal(1f); // 1.49.0 (équipe B): unhitched, where it grazes
+			double[] w149 = pose().toWorld(hl149[0], 0, hl149[2]);
+			return new double[] {w149[0], w149[2]};
+		}
 		if (motion != null && !getEntityWorld().isClient()) {
 			return motion.horseWorld();
 		}
@@ -1486,6 +1541,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	/** Server: comes to this player (his whistle, {@link CaravanWhistle}); the next ticks steer it. */
 	void startCall(ServerPlayerEntity player) {
+		if (bivouac149.deferCall(this)) {
+			return; // 1.49.0 (équipe B): camping: it comes once the camp is folded and the horse hitched
+		}
 		caller = player.getUuid();
 		call = new CaravanCall();
 	}
@@ -1832,7 +1890,8 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 
 	@Override
 	public boolean isDriver(Entity entity) {
-		return entity != null && entity.getVehicle() == this && seatOf(entity) == CaravanSpec.DRIVER;
+		return entity != null && entity.getVehicle() == this && seatOf(entity) == CaravanSpec.DRIVER
+				&& !bivouac149.cocherAtFire(this); // 1.49.0 (équipe B): by the camp's fire he does not drive
 	}
 
 	@Override
@@ -1929,6 +1988,9 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 	 * per pose: every entity moving near it asks for them.
 	 */
 	public List<fr.medievalships.core.caravan.CaravanHull.OBox> solidBoxes() {
+		if (bivouac149.horseOut(this)) {
+			return campBoxes149(); // 1.49.0 (équipe B): unhitched, the horse is solid where it grazes
+		}
 		double art = articulation(1f), dy = horseDy(1f);
 		double[] k = solidKey;
 		List<fr.medievalships.core.caravan.CaravanHull.OBox> c = solidCache;
@@ -2579,5 +2641,74 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 			n++;
 		}
 		return n;
+	}
+
+	// ------------------------------------------------------------------ 1.49.0 (équipe B): the camp (bivouac)
+
+	/** Its camp: the unhitched horse, the awning, the fire, the night in it ({@link CaravanBivouac}), both sides. */
+	final CaravanBivouac bivouac149 = new CaravanBivouac();
+	private final double[] campSolidKey149 = new double[8];
+	@Nullable
+	private List<fr.medievalships.core.caravan.CaravanHull.OBox> campSolid149;
+
+	/** Its camp (the renderer, the gametest). */
+	public CaravanBivouac bivouac149() {
+		return bivouac149;
+	}
+
+	/** The camp's state and its horse as synced. */
+	long campState149() {
+		return dataTracker.get(CAMP_149B);
+	}
+
+	long campHorse149() {
+		return dataTracker.get(CAMP_HORSE_149B);
+	}
+
+	/** Server: the camp's state and its horse told to the clients. */
+	void campSync149(long state, long horse) {
+		dataTracker.set(CAMP_149B, state);
+		dataTracker.set(CAMP_HORSE_149B, horse);
+	}
+
+	/** At the camp: a seat inside for a player (never the bench: taking it folds the camp), -1 when none is free. */
+	int campSeat149() {
+		return CaravanSeating.seatFor(false, occupied(), cargo.beastSeats());
+	}
+
+	/** The articulation of the harness (the shafts, the front axle), whatever the unhitched horse does. */
+	public float harnessArticulation149(float tickDelta) {
+		if (!getEntityWorld().isClient()) {
+			return (float) ShipPose.wrapDegrees((motion != null ? motion.horseYaw : getYaw()) - getYaw());
+		}
+		float h = lastHorseYawClient + (float) ShipPose.wrapDegrees(horseYawClient - lastHorseYawClient) * tickDelta;
+		return (float) ShipPose.wrapDegrees(h - getLerpedYaw(tickDelta));
+	}
+
+	/** Its solid boxes at the camp: the body's, the horse's where it stands (made once per pose of both). */
+	private List<fr.medievalships.core.caravan.CaravanHull.OBox> campBoxes149() {
+		double[] h = bivouac149.horseLocal(this, 1f);
+		double hy = bivouac149.horseYawLocal(this, 1f);
+		if (h == null || Double.isNaN(hy)) {
+			return fr.medievalships.core.caravan.CaravanHull.boxes(spec, pose(), 0, 0, false);
+		}
+		double[] k = campSolidKey149;
+		List<fr.medievalships.core.caravan.CaravanHull.OBox> c = campSolid149;
+		boolean kind = c instanceof fr.medievalships.core.caravan.CaravanHull.Solid;
+		if (c == null || kind != fr.medievalships.core.caravan.CaravanHull.cached || k[0] != getX() || k[1] != getY() || k[2] != getZ()
+				|| k[3] != getYaw() || k[4] != h[0] || k[5] != h[1] || k[6] != h[2] || k[7] != hy) {
+			k[0] = getX();
+			k[1] = getY();
+			k[2] = getZ();
+			k[3] = getYaw();
+			k[4] = h[0];
+			k[5] = h[1];
+			k[6] = h[2];
+			k[7] = hy;
+			ShipPose body = pose();
+			double[] w = body.toWorld(h[0], h[1], h[2]);
+			c = campSolid149 = fr.medievalships.core.caravan.CaravanCamp.solidBoxes(spec, body, new ShipPose(w[0], w[1], w[2], getYaw() + hy));
+		}
+		return c;
 	}
 }

@@ -120,6 +120,13 @@ public final class CaravanCommands {
 				.executes(CaravanCommands::showArmor148)
 				.then(CommandManager.argument("style", StringArgumentType.greedyString()).suggests(ARMORS)
 						.executes(ctx -> setArmor148(ctx, StringArgumentType.getString(ctx, "style")))));
+		// 1.49.0 (équipe B): the camp (bivouac) of one's own caravan: pitched, or folded when it stands
+		root.then(CommandManager.literal("camp").executes(ctx -> {
+			ServerPlayerEntity player = ctx.getSource().getPlayerOrThrow();
+			Text t = fr.medievalships.caravan.CaravanBivouac.campCommand(player);
+			ctx.getSource().sendFeedback(() -> t, false);
+			return 1;
+		}));
 		dispatcher.register(root);
 	}
 

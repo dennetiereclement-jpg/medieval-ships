@@ -240,6 +240,8 @@ public final class HorseRig {
 					care(pose, l); // 1.46.0
 				} else if (PULL.equals(l.animation())) {
 					pull(pose, l); // 1.46.0
+				} else if (HorseGait.GRAZE_P.equals(l.animation())) {
+					graze149(pose, l); // 1.49.0 (équipe B): grazing at the camp
 				} else {
 					boolean[] m = l.mix() == HorseGait.MIX_NECK ? neckMask : l.mix() == HorseGait.MIX_PAW ? pawMask : null;
 					model.blend(pose, l.animation(), l.time(), l.weight(), m);
@@ -394,6 +396,34 @@ public final class HorseRig {
 			}
 		}
 	}
+
+	/**
+	 * 1.49.0 (équipe B): a model without its eating loop grazing at the camp, unhitched: the neck lowered to the grass, the
+	 * nose kept forward, a slow chewing nod, the ears turned back (the pitches mirrored on a Bedrock file).
+	 */
+	private void graze149(BbModel.Pose pose, HorseGait.Layer l) {
+		float sign = bedrock ? -1f : 1f, w = l.weight(), t = l.time();
+		double u = 2 * Math.PI * t / 2.4;
+		float neckZ = GRAZE_NECK + 2.5f * (float) Math.sin(u);
+		float headZ = GRAZE_HEAD + 3f * (float) Math.sin(2 * u); // the nose kept forward, down to the grass
+		if (neckBone != null) {
+			model.addRotation(pose, neckBone, 0, 0, sign * neckZ * w);
+		}
+		if (headBone != null && headBone != neckBone) {
+			model.addRotation(pose, headBone, 0, 0, sign * headZ * w);
+		}
+		BbModel.Bone ear = find(model, EAR_BONES);
+		if (ear != null) {
+			model.addRotation(pose, ear, 0, 0, sign * -8f * w);
+			BbModel.Bone right = find(model, RIGHT_EAR_BONES);
+			if (right != null && right != ear) {
+				model.addRotation(pose, right, 0, 0, sign * -8f * w);
+			}
+		}
+	}
+
+	/** 1.49.0 (équipe B): the neck's and the head's pitch when grazing (degrees, head down), measured on the mod's horse. */
+	static final float GRAZE_NECK = 88f, GRAZE_HEAD = -25f;
 
 	/** 0 before {@code a}, 1 at {@code peak}, 0 again at {@code b} (a sine bump). */
 	private static float bump(float t, float a, float peak, float b) {
