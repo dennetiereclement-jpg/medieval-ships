@@ -329,6 +329,19 @@ public final class PerfGameTest {
 			shot.accept("perf_deck");
 			camera(context, "deck", check, log);
 		}
+		// 1.49.0 (équipe O2): the same three cameras measured again with every counter of 1.49.0 (RenduPerfGameTest), the HUD hidden
+		{
+			boolean solo149 = !server.computeOnServer(srv -> srv.isDedicated());
+			context.runOnClient((net.minecraft.client.MinecraftClient c) -> c.options.hudHidden = true);
+			RenduPerfGameTest.view(context, server, solo149, "market", X, GROUND + 3.5, Z - 46, X, GROUND + 1, Z + 10, check, log, shot);
+			RenduPerfGameTest.view(context, server, solo149, "harbour", X + 40, WATER_TOP + 9, Z - 70, X + 170, WATER_TOP + 1, Z, check, log, shot);
+			if (lion != null) {
+				double[] e149 = lion.toWorld(0, 0, -6);
+				double[] t149 = lion.toWorld(35, 0, 50);
+				RenduPerfGameTest.view(context, server, solo149, "deck", e149[0], lionDeck + 1.7, e149[2], t149[0], lionDeck + 2, t149[2], check, log, shot);
+			}
+			context.runOnClient((net.minecraft.client.MinecraftClient c) -> c.options.hudHidden = false);
+		}
 
 		// ---- server: at rest, then with the royal lion ship under way
 		// from the south-west corner of the harbour, the seven vessels side by side, 85 to 220 blocks away (a row seen
@@ -418,5 +431,7 @@ public final class PerfGameTest {
 			return null;
 		});
 		log.accept("perf cleanup: vessels left " + left);
+		// 1.49.0 (équipe O2): the rendering bench of the whole mod (the caravans, the decorations, the siege engines, a wreck)
+		RenduPerfGameTest.run(context, server, world, check, log, shot);
 	}
 }
