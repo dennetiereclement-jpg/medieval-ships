@@ -1657,8 +1657,8 @@ la caisse. Quand on repart, tout se replie et rien ne reste dans le monde.
 - **Quand** : le propriétaire (ou un joueur) monte sur le banc ; un coup de sifflet (la caravane vient ensuite, une fois
   le cheval attelé) ; `/caravane camp` ; le propriétaire à plus de 48 blocs ou dans un autre monde ; la route ou
   « suis-moi » qui démarre ; `camp` passé à `false`.
-- **Comment** : le feu s'éteint, l'auvent s'enroule, le cheval revient au bout des brancards, se retourne et recule
-  dedans. Au plus 20 s ; ensuite il est remis dans les brancards quoi qu'il arrive. « Le camp est levé : le cheval est
+- **Comment** : le feu s'éteint, l'auvent s'enroule, le cheval revient au bout des brancards (en passant par son
+  piquet quand la caisse est sur son chemin), se retourne et recule dedans. Au plus 20 s ; ensuite il est remis dans les brancards quoi qu'il arrive. « Le camp est levé : le cheval est
   attelé. »
 - **Tout de suite**, sans animation : au renvoi, à la disparition de la caravane, au déchargement de son chunk, à la
   déconnexion du propriétaire, à l'arrêt du serveur.

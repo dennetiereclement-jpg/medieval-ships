@@ -406,8 +406,8 @@ final class CaravanBivouacGameTest {
 				}
 			}
 			int carried = player(srv).getInventory().count(Items.COOKED_BEEF) + player(srv).getInventory().count(Items.COOKED_COD);
-			SimpleInventory trunk = CaravanTrunk.of(srv, player(srv).getUuid());
-			int stowed = trunk.count(Items.COOKED_BEEF) + trunk.count(Items.COOKED_COD);
+			SimpleInventory chest = CaravanTrunk.of(srv, player(srv).getUuid());
+			int stowed = chest.count(Items.COOKED_BEEF) + chest.count(Items.COOKED_COD);
 			int raw = w.getBlockEntity(fire) instanceof CampfireBlockEntity be ? (int) be.getItemsBeingCooked().stream().filter(s -> !s.isEmpty()).count() : -1;
 			return new Object[] {near + farther + carried, raw, near, farther, carried, stowed, where.toString()};
 		});
