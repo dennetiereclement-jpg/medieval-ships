@@ -326,8 +326,17 @@ public final class CaravanSettings {
 	public boolean campFire = true;
 	/** 1.49.0: at night, a right click on the inside of a camping caravan lies down in it (the night skipped, no spawn set). */
 	public boolean campSleep = true;
+	// 1.49.2 (équipe B): the furnished camp
+	/**
+	 * 1.49.2: the camp is furnished ({@link CaravanCampProps}): a rug, barrels (water, beer, the trunk's), a small table and
+	 * its stools, logs about the fire, the pot or the spit, the horse's hay and trough, a lantern lit at night (a light
+	 * block, as the 1.48.1 lights); all drawn by the caravan, nothing left in the world; off: the 1.49.0 camp.
+	 */
+	public boolean campProps = true;
+	/** 1.49.2: the camp's cot under the awning (at night a click lies down on it, the night skipped; by day one sits on it). */
+	public boolean campBed = true;
 
-	/** 1.49.0 (équipe B): nothing to clamp (three switches); kept for the pattern. */
+	/** 1.49.0 (équipe B): nothing to clamp (switches only); kept for the pattern. */
 	private void sanitizeCamp149B() {
 	}
 

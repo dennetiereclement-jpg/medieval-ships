@@ -163,7 +163,8 @@ public final class CaravanCollisions {
 		double[] body = null;
 		boolean added = false;
 		for (CaravanEntity c : all) {
-			if (c.isRemoved() || c == root || !c.getBoundingBox().expand(0.2).intersects(query)) {
+			Box camp1492 = c.isRemoved() ? null : c.bivouac149().broadBox(c); // 1.49.2 (équipe B): at the camp, its furniture and its horse far out
+			if (c.isRemoved() || c == root || !(camp1492 != null ? camp1492 : c.getBoundingBox().expand(0.2)).intersects(query)) {
 				continue; // the broad phase: its body and horse in one box
 			}
 			QUERIES[side]++;
@@ -181,6 +182,16 @@ public final class CaravanCollisions {
 					out.add(VoxelShapes.cuboid(k[0], k[1], k[2], k[3], k[4], k[5]));
 				}
 			});
+			// 1.49.2 (équipe B): the camp's solid furniture (the cot, the barrels, the table, the stools...)
+			List<CaravanHull.OBox> props1492 = c.bivouac149().propBoxes(c);
+			if (!props1492.isEmpty()) {
+				CaravanHull.collect(props1492, query.minX, query.minY, query.minZ, query.maxX, query.maxY, query.maxZ, (x1, y1, z1, x2, y2, z2) -> {
+					double[] k = HullContact.clip(b, new double[] {x1, y1, z1, x2, y2, z2});
+					if (k != null) {
+						out.add(VoxelShapes.cuboid(k[0], k[1], k[2], k[3], k[4], k[5]));
+					}
+				});
+			}
 			BOXES[side] += out.size() - before;
 			added |= out.size() > before;
 			NANOS[side] += System.nanoTime() - t0;
@@ -285,6 +296,12 @@ public final class CaravanCollisions {
 			return false;
 		}
 		for (CaravanEntity c : caravans(e.getEntityWorld())) {
+			// 1.49.2 (équipe B): standing on the camp's barrels, its table, its cot
+			Box camp1492 = c.isRemoved() ? null : c.bivouac149().broadBox(c);
+			if (camp1492 != null && camp1492.intersects(e.getBoundingBox())
+					&& !Double.isNaN(CaravanHull.standsOn(c.bivouac149().propBoxes(c), e.getX(), e.getY(), e.getZ(), e.getWidth() / 2 + 0.06, 0.3, 0.6))) {
+				return true;
+			}
 			if (c.isRemoved() || !c.getBoundingBox().expand(1.0).intersects(e.getBoundingBox())) {
 				continue;
 			}

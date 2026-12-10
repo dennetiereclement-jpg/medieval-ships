@@ -49,7 +49,7 @@ public final class CaravanCampView {
 
 	/** One frame's camp of a caravan (made anew each frame: the commands run after every caravan's state is made). */
 	record View(CaravanCamp.Layout layout, double open, int color, boolean lead, double[] leadFrom, double[] leadTo, double stakeY, boolean log,
-			double[] logAt, float logYaw) {
+			double[] logAt, float logYaw, @Nullable CaravanCampPropsView.Live props) { // 1.49.2 (équipe B): its furniture
 	}
 
 	/** The culling box of a camping caravan: the awning, the fire, the horse on its lead about it; null when it does not camp. */
@@ -71,6 +71,7 @@ public final class CaravanCampView {
 		CaravanSpec spec = state.spec;
 		if (!s.active() && !b.horseOut(entity) || spec == null) {
 			state.camp149 = null;
+			CaravanCampPropsView.update(entity, state, s, tickProgress); // 1.49.2 (équipe B): its furniture forgotten
 			return;
 		}
 		boolean out = b.horseOut(entity);
@@ -114,7 +115,8 @@ public final class CaravanCampView {
 			logAt = new double[] {seat.x(), seat.y() - CaravanBivouac.SEAT_HEIGHT, seat.z()};
 			logYaw = seat.yaw();
 		}
-		state.camp149 = new View(l, open, color, lead, from, to, stakeY, log, logAt, logYaw);
+		CaravanCampPropsView.Live props = CaravanCampPropsView.update(entity, state, s, tickProgress); // 1.49.2 (équipe B): its furniture
+		state.camp149 = new View(l, open, color, lead, from, to, stakeY, log, logAt, logYaw, props);
 	}
 
 	/** Draws the camp (the body's frame). */
@@ -181,6 +183,7 @@ public final class CaravanCampView {
 			queue.submitBlock(matrices, log, light, OverlayTexture.DEFAULT_UV, 0);
 			matrices.pop();
 		}
+		CaravanCampPropsView.draw(v.props(), matrices, queue); // 1.49.2 (équipe B): the furniture
 	}
 
 	/** The striped canvas (sagging), its valance along the edge, the roll it unrolls from (shrinking as it opens). */

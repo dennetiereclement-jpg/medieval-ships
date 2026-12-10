@@ -2692,6 +2692,11 @@ public class CaravanEntity extends Entity implements PilotedVehicle, RideableInv
 		return CaravanSeating.seatFor(false, occupied(), cargo.beastSeats());
 	}
 
+	/** 1.49.2 (équipe B): the seat a passenger just left (he gets up beside his stool, his log, the cot), -1 when none. */
+	int campLastSeat1492(Entity passenger) {
+		return lastSeat.getOrDefault(passenger.getId(), -1);
+	}
+
 	/** The articulation of the harness (the shafts, the front axle), whatever the unhitched horse does. */
 	public float harnessArticulation149(float tickDelta) {
 		if (!getEntityWorld().isClient()) {

@@ -29,7 +29,7 @@ class CaravanCampTest {
 
 	@Test
 	void stateRoundTrips() {
-		CaravanCamp.State s = new CaravanCamp.State(CaravanCamp.UP, -1, true, true, -7, 3, 12, -9, 123456789L);
+		CaravanCamp.State s = new CaravanCamp.State(CaravanCamp.UP, -1, true, true, -7, 3, 12, -9, 1234567L); // 1.49.2 (équipe B): 22 bits of the tick
 		CaravanCamp.State u = CaravanCamp.State.unpack(s.pack());
 		assertEquals(s, u);
 		CaravanCamp.State off = CaravanCamp.State.unpack(CaravanCamp.State.OFF.pack());

@@ -43,6 +43,16 @@ public final class CaravanSolidClient {
 			if (player != null && player.isSleeping()) {
 				continue; // 1.49.0 (équipe B): lying in a camping caravan for the night, not shoved out of it
 			}
+			// 1.49.2 (équipe B): out of the camp's furniture (a barrel, the cot set where he stood)
+			if (on && player != null && !player.hasVehicle() && !player.isSpectator() && !player.noClip && player.getEntityWorld() == world) {
+				net.minecraft.util.math.Box camp1492 = c.bivouac149().broadBox(c);
+				if (camp1492 != null && camp1492.intersects(player.getBoundingBox())) {
+					java.util.List<fr.medievalships.core.caravan.CaravanHull.OBox> props1492 = c.bivouac149().propBoxes(c);
+					if (!props1492.isEmpty()) {
+						CaravanCollisions.shove(player, props1492, 0, 0);
+					}
+				}
+			}
 			if (!on || player == null || player.hasVehicle() || player.isSpectator() || player.noClip || player.getEntityWorld() != world
 					|| !c.getBoundingBox().expand(2.0).intersects(player.getBoundingBox())) {
 				continue;

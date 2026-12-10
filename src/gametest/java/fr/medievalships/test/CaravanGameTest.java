@@ -798,6 +798,8 @@ public final class CaravanGameTest {
 		CaravanLooksBGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.49.0 (équipe B): the camp (bivouac): the horse on its lead, the awning, the fire and its cooking, the night, all folded
 		CaravanBivouacGameTest.run(context, server, check, log, shot, X, Z);
+		// ---- 1.49.2 (équipe B): the furnished camp: its pieces, solid, clicked, the horse's hay and trough, the lantern, the cot, the themes
+		CaravanCampFurnitureGameTest.run(context, server, check, log, shot, X, Z);
 		// ---- 1.49.0 (équipe A): the patina: mud, dust, snow, the traces, the wash, the breath (a strip of its own south of the platform)
 		CaravanPatinaGameTest.run(context, server, check, log, shot, X, Z);
 

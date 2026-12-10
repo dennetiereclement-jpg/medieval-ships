@@ -46,6 +46,8 @@ public final class CaravanCamp {
 	static final double STAKE_OUT = 1.4, STAKE_BACK = 2.6;
 	/** The waypoint beside the stake, outward (blocks). */
 	static final double STAKE_VIA = 0.8;
+	/** 1.49.2 (équipe B): the horse stops no nearer a solid piece of the furniture (its middle, blocks: its half length). */
+	static final double PROP_ROOM = 1.25;
 
 	private CaravanCamp() {
 	}
@@ -55,11 +57,20 @@ public final class CaravanCamp {
 	/**
 	 * The camp's state, one number for the clients: its phase, its side ({@code side} +1: the body's left, -1: its right),
 	 * the cocher sitting by the fire, the fire's block (an offset from the body's block, {@code fire} false: none), the
-	 * height of the stake's ground (eighths of a block from the body's) and the world tick its phase began.
+	 * height of the stake's ground (eighths of a block from the body's) and the world tick its phase began; 1.49.2 (équipe
+	 * B): whether it is furnished ({@link CaravanCampProps}) and has its cot, the cot's head block (an offset from the
+	 * body's block).
 	 */
-	public record State(int phase, int side, boolean cocherAtFire, boolean fire, int fireDx, int fireDy, int fireDz, int stakeDy8, long since) {
+	public record State(int phase, int side, boolean cocherAtFire, boolean fire, int fireDx, int fireDy, int fireDz, int stakeDy8, long since,
+			boolean furnished, boolean bed, int bedDx, int bedDz) {
 		public static final State OFF = new State(NONE, 1, false, false, 0, 0, 0, 0, 0);
-		static final long SINCE_MASK = 0xFFFFFFFFL;
+		/** 1.49.2 (équipe B): 22 bits of the tick (the phases that count it last seconds), the rest for the furniture. */
+		static final long SINCE_MASK = (1L << 22) - 1;
+
+		/** A camp without its furniture (1.49.0). */
+		public State(int phase, int side, boolean cocherAtFire, boolean fire, int fireDx, int fireDy, int fireDz, int stakeDy8, long since) {
+			this(phase, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, since, false, false, 0, 0);
+		}
 
 		public boolean active() {
 			return phase != NONE;
@@ -75,6 +86,10 @@ public final class CaravanCamp {
 			v |= (long) (clampInt(fireDz, -63, 63) + 64) << 18;
 			v |= (long) (clampInt(stakeDy8, -63, 63) + 64) << 25;
 			v |= (since & SINCE_MASK) << 32;
+			v |= (furnished ? 1L : 0L) << 54;
+			v |= (bed ? 1L : 0L) << 55;
+			v |= (long) (clampInt(bedDx, -8, 7) + 8) << 56;
+			v |= (long) (clampInt(bedDz, -8, 7) + 8) << 60;
 			return v;
 		}
 
@@ -85,7 +100,9 @@ public final class CaravanCamp {
 			int dx = (int) ((v >> 5) & 127) - 64, dy = (int) ((v >> 12) & 63) - 32, dz = (int) ((v >> 18) & 127) - 64;
 			int stake = (int) ((v >> 25) & 127) - 64;
 			long since = (v >>> 32) & SINCE_MASK;
-			return new State(phase, side, cocher, fire, dx, dy, dz, stake, since);
+			boolean furnished = ((v >>> 54) & 1) == 1, bed = ((v >>> 55) & 1) == 1;
+			int bx = (int) ((v >>> 56) & 15) - 8, bz = (int) ((v >>> 60) & 15) - 8;
+			return new State(phase, side, cocher, fire, dx, dy, dz, stake, since, furnished, bed, bx, bz);
 		}
 
 		/** The ticks since its phase began, at world tick {@code now}. */
@@ -94,15 +111,20 @@ public final class CaravanCamp {
 		}
 
 		public State withPhase(int p, long now) {
-			return new State(p, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, now & SINCE_MASK);
+			return new State(p, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, now & SINCE_MASK, furnished, bed, bedDx, bedDz);
 		}
 
 		public State withFire(boolean f, int dx, int dy, int dz) {
-			return new State(phase, side, cocherAtFire, f, dx, dy, dz, stakeDy8, since);
+			return new State(phase, side, cocherAtFire, f, dx, dy, dz, stakeDy8, since, furnished, bed, bedDx, bedDz);
 		}
 
 		public State withCocher(boolean c) {
-			return new State(phase, side, c, fire, fireDx, fireDy, fireDz, stakeDy8, since);
+			return new State(phase, side, c, fire, fireDx, fireDy, fireDz, stakeDy8, since, furnished, bed, bedDx, bedDz);
+		}
+
+		/** 1.49.2 (équipe B): furnished or not, with its cot (its head block's offsets) or not. */
+		public State withFurniture(boolean f, boolean b, int dx, int dz) {
+			return new State(phase, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, since, f, f && b, f && b ? dx : 0, f && b ? dz : 0);
 		}
 	}
 
@@ -318,12 +340,24 @@ public final class CaravanCamp {
 	 * found (it stays where it is).
 	 */
 	public static Target pick(Layout l, Ground g, RandomGenerator r, double fromX, double fromZ, double fireX, double fireZ) {
+		return pick(l, g, r, fromX, fromZ, fireX, fireZ, List.of());
+	}
+
+	/**
+	 * 1.49.2 (équipe B): the same about the camp's furniture: never on a solid piece (its hay, its trough) nor through one
+	 * ({@link CaravanCampProps#inTheWay}).
+	 */
+	public static Target pick(Layout l, Ground g, RandomGenerator r, double fromX, double fromZ, double fireX, double fireZ,
+			List<CaravanCampProps.Prop> props) {
 		Target best = null;
 		double bestScore = -1;
 		for (int i = 0; i < 14; i++) {
 			double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * (LEAD - 0.5);
 			double x = l.stakeX() + Math.cos(a) * d, z = l.stakeZ() + Math.sin(a) * d;
 			if (!clear(l, x, z, fireX, fireZ) || !wayClear(l, fromX, fromZ, x, z)) {
+				continue;
+			}
+			if (!props.isEmpty() && (CaravanCampProps.inTheWay(props, x, z, PROP_ROOM) || !CaravanCampProps.wayClear(props, fromX, fromZ, x, z, 0.55))) {
 				continue;
 			}
 			double h = g.height(x, z);
