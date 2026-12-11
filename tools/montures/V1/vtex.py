@@ -48,6 +48,7 @@ PAL = dict(
     burlap=rgb("a88a5c"), burlap_l=rgb("c4a678"), burlap_d=rgb("76603c"),
     soot=rgb("2a2624"), shadow=rgb("1c140e"),
     green=rgb("4e6a34"),
+    mwood=rgb("a85428"), mwood_l=rgb("cc743c"), mwood_d=rgb("78381a"), mwood_dd=rgb("46200e"),
 )
 
 
@@ -163,6 +164,40 @@ def p_dplanks(cv):
 
 def p_dplanks_v(cv):
     _planks(cv, PAL["dwood"], PAL["dwood_l"], PAL["dwood_d"], PAL["dwood_dd"], vertical=True)
+
+
+def p_mplanks(cv):
+    _planks(cv, PAL["mwood"], PAL["mwood_l"], PAL["mwood_d"], PAL["mwood_dd"], nails=False)
+
+
+def p_mplanks_v(cv):
+    _planks(cv, PAL["mwood"], PAL["mwood_l"], PAL["mwood_d"], PAL["mwood_dd"], vertical=True, nails=False)
+
+
+def p_mpanel(cv):
+    """Panneau d'acajou a plate-bande : champ vertical, chanfreins clair (haut, gauche) et sombre, filet d'or."""
+    w, h = cv.w, cv.h
+    _planks(cv, PAL["mwood"], PAL["mwood_l"], PAL["mwood_d"], PAL["mwood_dd"], ph=8, vertical=True, nails=False,
+            joints=False)
+    a = cv.a
+    for k in range(3):
+        t = 0.5 - 0.12 * k
+        a[k, k:w - k, :3] = mix(a[k, k:w - k, :3], PAL["mwood_l"], t)
+        a[k:h - k, k, :3] = mix(a[k:h - k, k, :3], PAL["mwood_l"], t)
+        a[h - 1 - k, k:w - k, :3] = mix(a[h - 1 - k, k:w - k, :3], PAL["mwood_dd"], t + 0.2)
+        a[k:h - k, w - 1 - k, :3] = mix(a[k:h - k, w - 1 - k, :3], PAL["mwood_dd"], t + 0.2)
+    cv.rect(4, 4, w - 4, 5, PAL["gold_l"])
+    cv.rect(4, h - 5, w - 4, h - 4, PAL["gold_d"])
+    cv.rect(4, 4, 5, h - 4, PAL["gold"])
+    cv.rect(w - 5, 4, w - 4, h - 4, PAL["gold_d"])
+
+
+def p_mbeam_h(cv):
+    _beam(cv, PAL["mwood_d"], PAL["mwood_l"], PAL["mwood_dd"], PAL["mwood_dd"])
+
+
+def p_mbeam_v(cv):
+    _beam(cv, PAL["mwood_d"], PAL["mwood_l"], PAL["mwood_dd"], PAL["mwood_dd"], vertical=True)
 
 
 def p_floor(cv):
@@ -1037,6 +1072,8 @@ MATERIALS = {
     "sack": (16, 16, p_sack), "roll": (32, 8, p_roll),
     "gearplate": (24, 24, p_gearplate), "grille": (24, 12, p_grille), "gauge": (10, 10, p_gauge),
     "door": (20, 36, p_door), "panel_red": (32, 32, p_panel_red),
+    "mplanks": (128, 64, p_mplanks), "mplanks_v": (64, 128, p_mplanks_v), "mpanel": (32, 32, p_mpanel),
+    "mbeam_h": (64, 8, p_mbeam_h), "mbeam_v": (8, 64, p_mbeam_v),
 }
 
 # materiaux a grain (poutres) : variante horizontale / verticale, bois de bout
@@ -1045,7 +1082,7 @@ GRAIN = {
     "dbeam": ("dbeam_h", "dbeam_v", "dend"), "strap": ("strap_h", "strap_v", "iron"),
     "trim": ("trim_h", "trim_v", "gold"), "trimriv": ("trimriv_h", "trimriv_v", "gold"),
     "brassb": ("brass_h", "brass_v", "brass"), "dstrap": ("dstrap_h", "dstrap_v", "dend"), "spokeb": ("spoke", "spoke", "end"),
-    "planksb": ("planks", "planks_v", "end"), "dplanksb": ("dplanks", "dplanks_v", "dend"),
+    "mbeam": ("mbeam_h", "mbeam_v", "dend"), "planksb": ("planks", "planks_v", "end"), "dplanksb": ("dplanks", "dplanks_v", "dend"),
 }
 
 

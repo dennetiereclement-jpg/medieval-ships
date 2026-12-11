@@ -1035,7 +1035,7 @@ def lantern(m, parent, idx, hook, w=0.28, gh=0.3, drop=0.06, frame="darkiron", c
     b = m.bone("lantern_%d" % idx, parent, hook)
     y = hook[1]
     if ring:
-        m.cbox(b, "anneau", (hx, y - 0.035, hz), (0.025, 0.07, 0.08), "iron")
+        m.cbox(b, "anneau", (hx, y - 0.035, hz), (0.07, 0.07, 0.07), "iron")
         y -= 0.07
     m.box(b, "tige", (hx - 0.016, y - drop, hz - 0.016), (hx + 0.016, y, hz + 0.016), "iron")
     y -= drop
