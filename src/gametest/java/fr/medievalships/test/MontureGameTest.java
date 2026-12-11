@@ -232,17 +232,31 @@ public final class MontureGameTest {
 		context.waitTicks(2);
 	}
 
-	/** Le joueur est-il debout, libre de tout bloc et de la monture, à pied ? */
-	private static boolean standingFree(TestServerContext server) {
+	/**
+	 * Le joueur est-il debout, libre de tout bloc et des vraies boîtes de la monture (tournées avec elle, pas la boîte du
+	 * monde qui les englobe), à pied ? {libre, détail}.
+	 */
+	private static Object[] standingFree(TestServerContext server) {
 		return server.computeOnServer(srv -> {
 			ServerPlayerEntity p = player(srv);
 			ServerWorld w = srv.getOverworld();
 			boolean outOfMount = true;
+			String where = "";
 			MontureEntity m = active(srv);
-			if (m != null) {
-				outOfMount = !m.getBoundingBox().contract(0.15).intersects(p.getBoundingBox());
+			MontureMotion.Params s = m == null ? null : m.shape();
+			if (s != null) {
+				double[] l = m.pose().toLocal(p.getX(), p.getY(), p.getZ());
+				where = String.format(Locale.ROOT, ", à x %.2f y %.2f z %.2f du centre", l[0], l[1], l[2]);
+				double r = p.getWidth() / 2 - 0.1;
+				for (double[] b : s.boxes) {
+					boolean inside = l[0] > b[0] - r && l[0] < b[3] + r && l[2] > b[2] - r && l[2] < b[5] + r && l[1] < b[4] - 0.1
+							&& l[1] + p.getHeight() > b[1] + 0.1;
+					outOfMount &= !inside;
+				}
 			}
-			return !p.hasVehicle() && w.isSpaceEmpty(p) && outOfMount;
+			boolean free = w.isSpaceEmpty(p);
+			return new Object[] {!p.hasVehicle() && free && outOfMount,
+					"à pied " + !p.hasVehicle() + ", hors des blocs " + free + ", hors de la monture " + outOfMount + where};
 		});
 	}
 
@@ -544,7 +558,8 @@ public final class MontureGameTest {
 		context.waitTicks(6);
 		context.getInput().releaseKey(o -> o.sneakKey);
 		context.waitTicks(8);
-		check.accept(standingFree(server), t + "Maj fait descendre le conducteur, debout et libre à côté");
+		Object[] down = standingFree(server);
+		check.accept(Boolean.TRUE.equals(down[0]), t + "Maj fait descendre le conducteur, debout et libre à côté (" + down[1] + ")");
 		context.waitTicks(25);
 		VehicleCamera.Snapshot after = context.computeOnClient((MinecraftClient c) -> VehicleCamera.snapshot());
 		check.accept(after.phase() != VehicleCamera.Phase.ACTIVE, t + "la caméra normale revient en descendant (" + after.phase() + ")");

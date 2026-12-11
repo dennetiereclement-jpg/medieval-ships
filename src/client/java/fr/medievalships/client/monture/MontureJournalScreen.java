@@ -31,7 +31,7 @@ import fr.medievalships.network.MontureActionPayload;
  * montures » (non attribuée par défaut, réglable dans les commandes du jeu).
  */
 public class MontureJournalScreen extends Screen {
-	private static final int ROW = 46, PER_PAGE_MAX = 6, WIDTH_MAX = 360;
+	private static final int ROW = 54, PER_PAGE_MAX = 6, WIDTH_MAX = 360;
 	private static final int GOLD = 0xFFE8C46A, WHITE = 0xFFFFFFFF, GRAY = 0xFFB8B0A0, BLUE = 0xFF9FC3FF, GREEN = 0xFF8EE08E;
 
 	/** Ce que le serveur a envoyé en dernier (gardé pour rouvrir l'écran sans attendre). */
@@ -94,7 +94,7 @@ public class MontureJournalScreen extends Screen {
 			ButtonWidget b = ButtonWidget.builder(
 					isActive ? Text.translatableWithFallback("screen.medievalships.journal_montures.renvoyer", "Renvoyer")
 							: Text.translatableWithFallback("screen.medievalships.journal_montures.invoquer", "Invoquer"),
-					btn -> act(isActive ? MontureActionPayload.DISMISS : MontureActionPayload.SUMMON, id)).dimensions(left + width2 - 74, y + 12, 70, 20).build();
+					btn -> act(isActive ? MontureActionPayload.DISMISS : MontureActionPayload.SUMMON, id)).dimensions(left + width2 - 74, y + 15, 70, 20).build();
 			b.active = available || isActive;
 			addDrawableChild(b);
 		}
@@ -170,10 +170,10 @@ public class MontureJournalScreen extends Screen {
 				MontureFiche.Vitesse v = ConfigManager.server().montures.vitesse(f);
 				Text stats = Text.translatableWithFallback("screen.medievalships.journal_montures.stats", "%s blocs/s · %s place(s)",
 						String.format(Locale.FRANCE, "%.1f", v.course()), f.places());
-				context.drawTextWithShadow(this.textRenderer, stats, left + 6, y + 30, BLUE);
+				context.drawTextWithShadow(this.textRenderer, stats, left + 6, y + 37, BLUE);
 			} else {
 				context.drawTextWithShadow(this.textRenderer, Text.translatableWithFallback("screen.medievalships.journal_montures.indisponible",
-						"Pas encore disponible sur ce serveur"), left + 6, y + 30, GRAY);
+						"Pas encore disponible sur ce serveur"), left + 6, y + 37, GRAY);
 			}
 		}
 	}
