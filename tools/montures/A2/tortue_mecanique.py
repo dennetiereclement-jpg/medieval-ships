@@ -1,7 +1,7 @@
 """#10 tortue_mecanique : tortue mécanique, deux places, allure rampante (équipe A2, 1.50.0).
 
-D'après la case 10 de la planche : tortue massive, large et basse ; carapace en gradins, verte et moussue, tachée
-d'ocre et de brun : une rangée d'écailles marginales fauves en saillie (relevée à l'avant au-dessus de la tête, basse sur
+D'après la case 10 de la planche : tortue massive, large et basse ; carapace en gradins minces aux coins coupés,
+écailles vert olive et brunes à joints sombres : une rangée d'écailles marginales fauves en saillie (relevée à l'avant au-dessus de la tête, basse sur
 les flancs), un étage moyen vert, un étage supérieur au motif ocre, et dessus un tapis de cuir brun avec un coussin rouge
 sombre et un coffre d'acier gris à moraillon doré ; sur le flanc une chaudière au hublot orange à trois fentes,
 encadrée d'une roue dentée dorée (gear_x_1 / gear_x_2, qui tourne autour du hublot), et derrière elle un caisson
@@ -18,24 +18,23 @@ import montlib
 ID = "tortue_mecanique"
 
 MATS = {
-    "skin": ("shell", dict(base="8a6c48", spots=[("a08058", 0.22, 1, 3), ("6e5434", 0.12, 1, 2), ("7a7a3a", 0.10, 1, 3)])),
-    "skin_moss": ("shell", dict(base="76763a", spots=[("98963e", 0.22, 1, 3), ("8a6c48", 0.16, 1, 3), ("5e5c2a", 0.10, 1, 2)])),
-    "skin_light": ("shell", dict(base="b09468", spots=[("c4aa7c", 0.15, 1, 2), ("94784e", 0.15, 1, 2)])),
-    "skin_dark": ("shell", dict(base="5e4830", spots=[("4a3824", 0.2, 1, 2), ("6a6a30", 0.1, 1, 2)])),
-    "skin_leg": ("shell", dict(base="8e7048", spots=[("a68660", 0.2, 1, 3), ("72743a", 0.16, 1, 3), ("6a5232", 0.10, 1, 2)])),
-    "shell": ("shell", dict(base="5c5a26", spots=[("72742e", 0.18, 1, 3), ("968a30", 0.08, 1, 2), ("484620", 0.14, 1, 3),
-                                                  ("6e5230", 0.10, 1, 2), ("a88e58", 0.04, 1, 2)])),
-    "shell_top": ("shell", dict(base="605e28", spots=[("767a30", 0.18, 1, 3), ("a8862c", 0.09, 1, 2), ("4a4820", 0.12, 1, 3),
-                                                      ("928a32", 0.06, 1, 2), ("6e5230", 0.07, 1, 2)])),
-    "shell_light": ("shell", dict(base="76763a", spots=[("928e40", 0.18, 1, 2), ("a8965e", 0.12, 1, 2), ("5c5c28", 0.12, 1, 2)])),
-    "scute": ("shell", dict(base="b49a6a", spots=[("9c8258", 0.2, 1, 2), ("ccb688", 0.1, 1, 2), ("8a9442", 0.07, 1, 2)])),
+    # peau brun-olive ; écailles vert olive et brunes à joints sombres, sans mouchetis (case 10)
+    "skin": ("shell", dict(base="7a6242", spots=[("6a5438", 0.20, 2, 3), ("706a3c", 0.10, 2, 3)])),
+    "skin_moss": ("shell", dict(base="6a6834", spots=[("5c5a2c", 0.20, 2, 3)])),
+    "skin_light": ("shell", dict(base="9c8460", spots=[("8a7452", 0.18, 2, 3)])),
+    "skin_dark": ("shell", dict(base="52402a", spots=[("463624", 0.18, 2, 3)])),
+    "skin_leg": ("shell", dict(base="7c6242", spots=[("6a5438", 0.20, 2, 3), ("6a6636", 0.10, 2, 3)])),
+    "shell": ("shell", dict(base="5a5a28", spots=[("4e4e22", 0.18, 2, 4)], joints=(6, 4), joint_k=0.6)),
+    "shell_top": ("shell", dict(base="66562a", spots=[("5a4c24", 0.16, 2, 4), ("5e5e2a", 0.12, 2, 4)], joints=(6, 4), joint_k=0.6)),
+    "shell_light": ("shell", dict(base="6e6c34", spots=[("62602e", 0.18, 2, 3)], joints=(4, 3), joint_k=0.62)),
+    "scute": ("shell", dict(base="9a7c4e", spots=[("886c42", 0.18, 2, 3)])),
     "ochre": ("plain", dict(base="b88e2c", noise=5)),
     "pad": ("leather", dict(base="745030", stitch_col="b89064")),
     "cushion": ("leather", dict(base="7a3220", stitch_col="b0704a")),
     "mech": ("leather", dict(base="5e3c22", stitch=False)),
     "mech_dark": ("leather", dict(base="45291a", stitch=False)),
-    "box": ("metal", dict(base="8c9096", spots=[("767b82", 0.10, 1, 3)])),
-    "box_dark": ("metal", dict(base="5e6268", rivets=False)),
+    "box": ("metal", dict(base="6e675e", spots=[("615a52", 0.10, 2, 3)])),
+    "box_dark": ("metal", dict(base="4a443e", rivets=False)),
     "nose_dark": ("plain", dict(base="2e2216", noise=2)),
 }
 
@@ -79,21 +78,30 @@ def build():
         y1 = 13.8 if i % 2 == 0 else 13.4
         m.box(B, "ecaille_ar%d" % i, (x0, 11.2, 15.6), (x0 + 3.5, y1, 17.8), "scute")
     # ------------------------------------------------------------------ étages supérieurs en gradins, motif ocre
-    m.box(B, "dome_bas", (-12.6, 16.6, -13.4), (12.6, 19.4, 14.8), "shell_top")
-    m.box(B, "dome", (-10.8, 19.4, -11.4), (10.8, 22.0, 13.4), "shell_top")
-    m.box(B, "dome_front", (-9.2, 19.4, -12.6), (9.2, 20.8, -11.4), "shell_top")
-    m.box(B, "dome_haut", (-8.6, 22.0, -9.4), (8.6, 23.6, 12.0), "shell_top")
+    # dôme arrondi : gradins minces, coins coupés en plan (un bloc large et court, un bloc étroit et long par gradin)
+    m.box(B, "dome_bas", (-12.6, 16.6, -11.6), (12.6, 18.0, 13.0), "shell_top")
+    m.box(B, "dome_bas_long", (-10.8, 16.6, -13.4), (10.8, 18.0, 14.8), "shell_top")
+    m.box(B, "dome_bas2", (-11.8, 18.0, -10.8), (11.8, 19.4, 12.4), "shell_top")
+    m.box(B, "dome_bas2_long", (-10.0, 18.0, -12.8), (10.0, 19.4, 14.2), "shell_top")
+    m.box(B, "dome", (-10.8, 19.4, -9.8), (10.8, 20.8, 11.8), "shell_top")
+    m.box(B, "dome_long", (-9.0, 19.4, -11.4), (9.0, 20.8, 13.4), "shell_top")
+    m.box(B, "dome_mi", (-10.0, 20.8, -9.0), (10.0, 22.0, 11.2), "shell_top")
+    m.box(B, "dome_mi_long", (-8.4, 20.8, -10.6), (8.4, 22.0, 12.6), "shell_top")
+    m.box(B, "dome_front", (-7.6, 19.4, -12.6), (7.6, 20.8, -11.4), "shell_top")
+    m.box(B, "dome_haut", (-8.6, 22.0, -8.0), (8.6, 23.6, 10.6), "shell_top")
+    m.box(B, "dome_haut_long", (-7.0, 22.0, -9.4), (7.0, 23.6, 12.0), "shell_top")
     # motif ocre sur le devant et le dessus du dôme
     for i, (x0, y0, x1, y1) in enumerate(((-6.0, 19.8, -4.6, 21.6), (-4.6, 19.8, -1.4, 20.6), (-1.4, 20.6, 0.2, 21.6),
                                           (1.6, 19.8, 3.0, 21.6), (3.0, 20.8, 6.2, 21.6))):
-        m.box(B, "motif_av%d" % i, (x0, y0, -11.55), (x1, y1, -11.4), "ochre")
+        m.box(B, "motif_av%d" % i, (x0, 19.6 + (y0 - 19.8) * 0.6, -11.55), (x1, 19.6 + (y1 - 19.8) * 0.6, -11.4), "ochre")
     for i, (x0, y0, x1, y1) in enumerate(((-5.0, 22.3, -2.2, 23.0), (-0.8, 22.3, 0.8, 23.3), (2.2, 22.3, 5.0, 23.0))):
         m.box(B, "motif_haut%d" % i, (x0, y0, -9.55), (x1, y1, -9.4), "ochre")
     for i, (x0, z0, x1, z1) in enumerate(((-6.2, -12.4, -3.4, -11.8), (-1.0, -12.4, 0.8, -11.8), (3.2, -12.4, 6.0, -11.8))):
         m.box(B, "motif_marche%d" % i, (x0, 20.8, z0), (x1, 20.95, z1), "ochre")
-    for i, (x0, z0, x1, z1) in enumerate(((-12.4, -9.0, -10.8, -6.6), (-12.4, -3.6, -10.8, -2.2), (10.8, -9.0, 12.4, -6.6),
-                                          (-10.6, -6.0, -8.6, -4.6), (8.6, 2.0, 10.6, 3.6))):
-        m.box(B, "motif_gradin%d" % i, (x0, 19.4 if abs(x0) > 10 else 22.0, z0), (x1, (19.4 if abs(x0) > 10 else 22.0) + 0.15, z1), "ochre")
+    for i, (x0, z0, x1, z1) in enumerate(((-11.6, -9.0, -10.2, -6.6), (-11.6, -3.6, -10.2, -2.2), (10.2, -9.0, 11.6, -6.6),
+                                          (-9.8, -6.0, -8.0, -4.6), (8.0, 2.0, 9.8, 3.6))):
+        m.box(B, "motif_gradin%d" % i, (x0, 19.4 if abs(x1) > 10.1 or abs(x0) > 10.1 else 22.0, z0),
+              (x1, (19.4 if abs(x1) > 10.1 or abs(x0) > 10.1 else 22.0) + 0.15, z1), "ochre")
     # ------------------------------------------------------------------ cerclage d'acier riveté, plaques d'écaille, caissons
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * 13.8, sx * 14.2

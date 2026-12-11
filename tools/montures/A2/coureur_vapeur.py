@@ -1,31 +1,34 @@
 """#7 coureur_vapeur : grand coureur à vapeur, oiseau coureur qui ne vole jamais (équipe A2, 1.50.0).
 
-D'après la case 07 de la planche : grand oiseau bipède au plumage crème taché de fauve, corps en oeuf, frange de
-plumes en dents de scie sous le ventre ; long cou épais ; tête carrée, gros bec ocre crochu, lunettes de cuir sombre
-(verre noir à reflet blanc), rivet de bronze à la tempe, huppe de plumes rabattue vers l'arrière ; collier de cuir à
+D'après la case 07 de la planche : grand oiseau bipède, corps et ailes brun-beige, cou et poitrail plus clairs, corps en oeuf, frange de
+plumes en dents de scie sous le ventre ; long cou épais ; tête carrée, gros bec jaune-orangé crochu, lunettes d'aviateur de cuir sombre
+(verre noir à reflet blanc), rivet de bronze à la tempe, huppe basse rabattue vers l'arrière ; collier de cuir à
 boucle de laiton prolongé par une sangle jusqu'à la selle ; ailes repliées sur les flancs (wing_l / wing_r, elles ne
 s'ouvrent que pour l'équilibre) ; selle de cuir à pommeau sombre, sac rouge, ballot ocre et boîte d'étain ; grandes
 sacoches de cuir portant chacune un engrenage doré (gear_x_1 / gear_x_2) ; queue en éventail de longues plumes
-claires ; longues pattes brunes à trois doigts et ergot, griffes grises. Aucune lueur sur l'image : aucune ici.
+claires ; pattes épaisses brun-orangé à trois doigts et ergot, griffes grises. Aucune lueur sur l'image : aucune ici.
 """
 import montlib
 
 ID = "coureur_vapeur"
 
 MATS = {
-    "feather": ("feather", dict(base="d8c29a", spots=[("bc945e", 0.28, 1, 3), ("8e6a40", 0.08, 1, 2), ("eadcc0", 0.05, 1, 2)])),
-    "feather_shade": ("feather", dict(base="c8b088", spots=[("aa8858", 0.26, 1, 3), ("84623e", 0.07, 1, 2)])),
-    "feather_wing": ("feather", dict(base="e8dcc2", spots=[("c8ae84", 0.24, 1, 3), ("9e7c56", 0.05, 1, 2), ("f6f0e2", 0.08, 1, 2)])),
-    "feather_head": ("feather", dict(base="dccaa8", spots=[("b08a5e", 0.28, 1, 3), ("7e5e3e", 0.12, 1, 2)])),
-    "feather_leg": ("feather", dict(base="8c6844", spots=[("6e5034", 0.25, 1, 2), ("a8845a", 0.10, 1, 2)])),
-    "plume": ("feather", dict(base="e6dac0", spots=[("cfbe98", 0.18, 1, 2), ("b89e74", 0.06, 1, 2)])),
-    "beak": ("plain", dict(base="c88a30", spots=[("a86e24", 0.14, 1, 2), ("dea24a", 0.10, 1, 2)], noise=5)),
-    "beak_tip": ("plain", dict(base="a8701e", noise=4)),
-    "beak_low": ("plain", dict(base="b47a26", noise=4)),
-    "beak_dark": ("plain", dict(base="8a5a24", noise=4)),
+    # brun-beige au corps et aux ailes, cou et poitrine plus clairs (case 07)
+    "feather": ("feather", dict(base="98784f", spots=[("846642", 0.22, 2, 3), ("a6865a", 0.10, 2, 3)])),
+    "feather_light": ("feather", dict(base="b49870", spots=[("a28660", 0.20, 2, 3)])),
+    "feather_shade": ("feather", dict(base="86664a", spots=[("74563c", 0.20, 2, 3)])),
+    "feather_wing": ("feather", dict(base="7e5e40", spots=[("6a4c32", 0.22, 2, 3), ("927050", 0.10, 2, 3)])),
+    "feather_head": ("feather", dict(base="a08460", spots=[("8c7050", 0.22, 2, 3)])),
+    "feather_leg": ("feather", dict(base="7a5232", spots=[("664228", 0.22, 2, 3)])),
+    "plume": ("feather", dict(base="a88c66", spots=[("967a56", 0.18, 2, 3)])),
+    "plume_dark": ("feather", dict(base="6e5036", spots=[("5c4230", 0.2, 2, 3)])),
+    "beak": ("plain", dict(base="dc9c2c", spots=[("c88424", 0.14, 2, 3)])),
+    "beak_tip": ("plain", dict(base="b8761e")),
+    "beak_low": ("plain", dict(base="c8862a")),
+    "beak_dark": ("plain", dict(base="8a5a22")),
     "nostril": ("plain", dict(base="3a2414", noise=2)),
-    "skin_leg": ("plain", dict(base="a27c4e", spots=[("88663e", 0.20, 1, 2), ("b8925e", 0.12, 1, 2)], noise=6)),
-    "skin_leg_dark": ("plain", dict(base="7c5c38", noise=4)),
+    "skin_leg": ("plain", dict(base="a0663a", spots=[("8a5430", 0.18, 2, 3)])),
+    "skin_leg_dark": ("plain", dict(base="6e4426")),
     "goggle": ("leather", dict(base="3e281a", stitch=False)),
     "goggle_strap": ("leather", dict(base="6a4426", stitch_col="a07850")),
     "saddle": ("leather", dict(base="7a4626", stitch_col="c08a50")),
@@ -60,9 +63,9 @@ def build():
     B = "body"
     # ------------------------------------------------------------------ corps en oeuf, poitrail bombé
     m.box(B, "tronc", (-6, 11, -8), (6, 23, 9), "feather")
-    m.box(B, "poitrine", (-5.6, 11.2, -11.2), (5.6, 22.4, -8), "feather")
-    m.box(B, "poitrine_avant", (-4.8, 11.4, -13.2), (4.8, 20.4, -11.2), "feather")
-    m.box(B, "poitrine_bombee", (-3.8, 12.0, -14.2), (3.8, 18.4, -13.2), "feather_shade")
+    m.box(B, "poitrine", (-5.6, 11.2, -11.2), (5.6, 22.4, -8), "feather_light")
+    m.box(B, "poitrine_avant", (-4.8, 11.4, -13.2), (4.8, 20.4, -11.2), "feather_light")
+    m.box(B, "poitrine_bombee", (-3.8, 12.0, -14.2), (3.8, 18.4, -13.2), "feather_light")
     m.box(B, "dos", (-5, 23, -6.5), (5, 23.8, 7.6), "feather_shade")
     m.box(B, "croupion", (-5.2, 12.6, 9), (5.2, 22, 11.4), "feather")
     m.box(B, "croupion_bas", (-4.2, 12.0, 11.4), (4.2, 18.6, 12.4), "feather_shade")
@@ -134,11 +137,11 @@ def build():
     fwd.__enter__()
     m.bone("neck", (0, 20.5, -8.5), B)
     N = "neck"
-    m.box(N, "cou_base", (-4.2, 17, -13.0), (4.2, 24, -5.4), "feather")
-    m.box(N, "cou_base_avant", (-3.6, 16.4, -14.0), (3.6, 22.6, -13.0), "feather_shade")
-    m.box(N, "cou_mi", (-3.3, 24, -14.4), (3.3, 29.4, -9.6), "feather")
+    m.box(N, "cou_base", (-4.2, 17, -13.0), (4.2, 24, -5.4), "feather_light")
+    m.box(N, "cou_base_avant", (-3.6, 16.4, -14.0), (3.6, 22.6, -13.0), "feather_light")
+    m.box(N, "cou_mi", (-3.3, 24, -14.4), (3.3, 29.4, -9.6), "feather_light")
     m.box(N, "cou_haut", (-3.3, 29.4, -14.8), (3.3, 33, -9.6), "feather_head")
-    m.box(N, "cou_avant", (-2.6, 21, -13.6), (2.6, 28.4, -12.8), "feather_shade")
+    m.box(N, "cou_avant", (-2.6, 21, -13.6), (2.6, 28.4, -12.8), "feather_light")
     m.box(N, "collier", (-4.6, 20.4, -14.2), (4.6, 22.2, -5.0), "goggle_strap")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collier_boucle_" + s, (min(sx * 4.6, sx * 5.1), 19.9, -12.6), (max(sx * 4.6, sx * 5.1), 22.7, -10.4), "brass")
@@ -170,12 +173,12 @@ def build():
         m.box(H, "tempe_rivet_" + s, (min(sx * 4.4, sx * 4.9), 34.2, -12.0), (max(sx * 4.4, sx * 4.9), 36.8, -9.8), "bronze")
         m.box(H, "tempe_rivet_coeur_" + s, (min(sx * 4.9, sx * 5.15), 34.9, -11.4), (max(sx * 4.9, sx * 5.15), 36.1, -10.4), "iron")
     # huppe rabattue vers l'arrière, en couches
-    blade_up(m, H, "huppe_c", (39.6, -10.6), 40, 5.2, -1.0, 1.0, t=1.6)
-    blade_up(m, H, "huppe_l", (39.4, -11.0), 54, 4.6, -3.2, -1.2, t=1.6)
-    blade_up(m, H, "huppe_r", (39.4, -11.0), 54, 4.6, 1.2, 3.2, t=1.6)
-    blade_up(m, H, "huppe_bas_l", (37.4, -9.2), 72, 3.8, -3.0, -0.8, t=1.6)
-    blade_up(m, H, "huppe_bas_r", (37.4, -9.2), 72, 3.8, 0.8, 3.0, t=1.6)
-    blade_up(m, H, "huppe_nuque", (34.6, -8.8), 80, 3.0, -2.0, 2.0, t=1.4)
+    blade_up(m, H, "huppe_c", (40.0, -10.8), 68, 3.6, -1.0, 1.0, t=1.4, mat="plume_dark")
+    blade_up(m, H, "huppe_l", (39.6, -11.0), 74, 3.2, -3.0, -1.2, t=1.4, mat="plume_dark")
+    blade_up(m, H, "huppe_r", (39.6, -11.0), 74, 3.2, 1.2, 3.0, t=1.4, mat="plume_dark")
+    blade_up(m, H, "huppe_bas_l", (37.4, -9.2), 80, 3.0, -3.0, -0.8, t=1.4, mat="plume_dark")
+    blade_up(m, H, "huppe_bas_r", (37.4, -9.2), 80, 3.0, 0.8, 3.0, t=1.4, mat="plume_dark")
+    blade_up(m, H, "huppe_nuque", (34.6, -8.8), 84, 2.6, -2.0, 2.0, t=1.4, mat="plume_dark")
     fwd.__exit__()
     # ------------------------------------------------------------------ queue en éventail de larges plumes
     back = m.offset((0, 0, 1.0))
@@ -203,14 +206,14 @@ def build():
         m.box(L, "cuisse_frange_" + s, (x - 2.3, 7.4, -1.4), (x + 2.3, 8.2, 3.4), "feather_leg")
         Lo = L + "_low"
         m.bone(Lo, (x, 8.6, 1.2), L)
-        m.box(Lo, "tarse_" + s, (x - 1.5, 2.0, 0.0), (x + 1.5, 9.2, 3.0), "skin_leg")
-        m.box(Lo, "tarse_bague_" + s, (x - 1.6, 5.0, -0.1), (x + 1.6, 5.6, 3.1), "skin_leg_dark")
-        m.box(Lo, "cheville_" + s, (x - 1.8, 1.0, -0.8), (x + 1.8, 2.6, 3.2), "skin_leg")
+        m.box(Lo, "tarse_" + s, (x - 1.9, 2.0, -0.3), (x + 1.9, 9.2, 3.2), "skin_leg")
+        m.box(Lo, "tarse_bague_" + s, (x - 2.0, 5.0, -0.4), (x + 2.0, 5.6, 3.3), "skin_leg_dark")
+        m.box(Lo, "cheville_" + s, (x - 2.1, 1.0, -1.0), (x + 2.1, 2.6, 3.4), "skin_leg")
         # trois doigts vers l'avant (les côtés écartés), ergot vers l'arrière, griffes grises
         for i, (dx, yaw) in enumerate(((-1.15, 16 if sx < 0 else 10), (0.0, 0), (1.15, -10 if sx < 0 else -16))):
             tx = x + dx
             o = (tx, 0.7, -0.4)
-            m.box(Lo, "doigt%d_%s" % (i, s), (tx - 0.65, 0, -4.8), (tx + 0.65, 1.4, -0.4), "skin_leg", rot=(0, yaw, 0), origin=o)
+            m.box(Lo, "doigt%d_%s" % (i, s), (tx - 0.8, 0, -4.8), (tx + 0.8, 1.6, -0.4), "skin_leg", rot=(0, yaw, 0), origin=o)
             m.box(Lo, "griffe%d_%s" % (i, s), (tx - 0.5, 0, -5.8), (tx + 0.5, 1.1, -4.8), "claw", rot=(0, yaw, 0), origin=o)
         m.box(Lo, "ergot_" + s, (x - 0.55, 0, 3.0), (x + 0.55, 1.1, 4.6), "skin_leg")
         m.box(Lo, "ergot_griffe_" + s, (x - 0.45, 0, 4.6), (x + 0.45, 0.9, 5.4), "claw")

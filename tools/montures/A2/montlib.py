@@ -75,14 +75,45 @@ def blotches(w, h, rng, density, smin=1, smax=3):
     return m
 
 
-def base(w, h, col, rng, noise=7.0):
+# Palette des cases : aplats propres, deux ou trois tons proches par matière, ombrage doux de haut en bas. Les taches
+# des matériaux sont rapprochées de la couleur de base (SPOT_MIX), moins denses (SPOT_DENSITY) et d'au moins 2 px.
+SPOT_MIX = 0.55
+SPOT_DENSITY = 0.6
+
+
+def base(w, h, col, rng, noise=2.0):
     a = np.empty((h, w, 3))
     a[:] = _c(col)
     a += rng.normal(0, noise, (h, w, 1))
     return a
 
 
-def bevel(a, face, top=1.12, bottom=0.82, sides=0.92, width=1):
+def spots(a, c, rng, mix=SPOT_MIX):
+    """Taches douces : la couleur de la tache mêlée à la base, en paquets de 2 px au moins (pas de neige de pixels)."""
+    h, w = a.shape[:2]
+    b = _c(c["base"])
+    for col, d, smin, smax in c.get("spots", []):
+        lo = 2 if min(w, h) >= 4 else 1
+        m = blotches(w, h, rng, d * SPOT_DENSITY, max(lo, smin), max(lo, smax, smin))
+        a[m] = b * (1 - mix) + _c(col) * mix
+    return a
+
+
+def zone(a, face, top=1.07, bottom=0.82, up=1.06, down=0.74):
+    """Ombrage doux par zones : les faces de côté s'assombrissent de haut en bas, le dessus est éclairé, le dessous sombre."""
+    h = a.shape[0]
+    if face in SIDE:
+        if h >= 2:
+            k = np.linspace(top, bottom, h)[:, None, None]
+            a *= k
+    elif face == "up":
+        a *= up
+    else:
+        a *= down
+    return a
+
+
+def bevel(a, face, top=1.08, bottom=0.88, sides=0.95, width=1):
     """Arêtes : le haut d'une face de côté éclairé, le bas assombri (effet de volume des cubes de la référence)."""
     h, w = a.shape[:2]
     if h >= 3 and w >= 3:
@@ -100,39 +131,31 @@ def bevel(a, face, top=1.12, bottom=0.82, sides=0.92, width=1):
 
 
 def paint_fur(w, h, face, rng, c):
-    a = base(w, h, c["base"], rng, c.get("noise", 7))
-    for col, d, smin, smax in c.get("spots", []):
-        a[blotches(w, h, rng, d, smin, smax)] = _c(col) + rng.normal(0, 5, 3)
-    if face == "down":
-        a *= 0.86
-    return bevel(a, face, 1.08, 0.86, 0.95)
+    a = spots(base(w, h, c["base"], rng, c.get("noise", 2.5)), c, rng)
+    return bevel(zone(a, face), face, 1.05, 0.9, 0.96)
 
 
 def paint_plain(w, h, face, rng, c):
-    a = base(w, h, c["base"], rng, c.get("noise", 6))
-    for col, d, smin, smax in c.get("spots", []):
-        a[blotches(w, h, rng, d, smin, smax)] = _c(col) + rng.normal(0, 4, 3)
-    return bevel(a, face, c.get("top", 1.1), c.get("bottom", 0.84), 0.94)
+    a = spots(base(w, h, c["base"], rng, c.get("noise", 2)), c, rng)
+    return bevel(zone(a, face, 1.05, 0.86), face, c.get("top", 1.06), c.get("bottom", 0.88), 0.95)
 
 
 def paint_metal(w, h, face, rng, c):
-    """Plaque d'acier : bruit fin, rayures, bord sombre, haut éclairé, rivets aux coins des grandes faces."""
-    a = base(w, h, c["base"], rng, c.get("noise", 5))
-    # rayures horizontales douces
-    for _ in range(max(1, (w * h) // 40)):
+    """Plaque d'acier bruni : aplat, quelques rayures douces, bord sombre, haut éclairé, rivets aux coins."""
+    a = base(w, h, c["base"], rng, c.get("noise", 1.5))
+    for _ in range(max(1, (w * h) // 120)):
         y = int(rng.integers(0, h))
         x0 = int(rng.integers(0, w))
         L = int(rng.integers(2, max(3, w // 2 + 2)))
-        a[y, x0:x0 + L] *= rng.choice([0.92, 1.07])
-    for col, d, smin, smax in c.get("spots", []):
-        a[blotches(w, h, rng, d, smin, smax)] = _c(col) + rng.normal(0, 4, 3)
-    a = bevel(a, face, 1.16, 0.78, 0.9)
+        a[y, x0:x0 + L] *= rng.choice([0.95, 1.04])
+    a = spots(a, c, rng)
+    a = bevel(zone(a, face, 1.08, 0.8), face, 1.12, 0.82, 0.92)
     if c.get("rivets", True) and w >= 6 and h >= 5:
-        riv = _c(c.get("rivet", "c9c4b8"))
+        riv = _c(c.get("rivet", "c8a868"))
         for x, y in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)):
             a[y, x] = riv
             if y + 1 < h and x + 1 < w:
-                a[y + 1, x + 1] *= 0.7
+                a[y + 1, x + 1] *= 0.75
         if w >= 14:
             for x in range(4, w - 3, 5):
                 a[1, x] = riv
@@ -141,25 +164,25 @@ def paint_metal(w, h, face, rng, c):
 
 
 def paint_gold(w, h, face, rng, c):
-    a = base(w, h, c["base"], rng, 6)
+    a = base(w, h, c["base"], rng, 2)
     if face in SIDE and h >= 2:
-        a[0] = _c(c.get("light", c["base"])) + rng.normal(0, 4, (w, 1))
-        a[-1] *= 0.72
+        a = zone(a, face, 1.04, 0.8)
+        a[0] = _c(c.get("light", c["base"]))
+        a[-1] *= 0.8
     elif face == "up":
-        a *= 1.12
+        a *= 1.1
     else:
-        a *= 0.8
-    a[blotches(w, h, rng, 0.08, 1, 1)] *= 0.82
+        a *= 0.78
     return a
 
 
 def paint_leather(w, h, face, rng, c):
-    a = base(w, h, c["base"], rng, c.get("noise", 6))
-    a[blotches(w, h, rng, 0.12, 1, 2)] *= 0.88
-    a[blotches(w, h, rng, 0.05, 1, 2)] *= 1.12
-    a = bevel(a, face, 1.12, 0.8, 0.9)
+    a = base(w, h, c["base"], rng, c.get("noise", 2))
+    lo = 2 if min(w, h) >= 4 else 1
+    a[blotches(w, h, rng, 0.05, lo, max(lo, 3))] *= 0.92
+    a = bevel(zone(a, face, 1.07, 0.8), face, 1.1, 0.84, 0.92)
     if c.get("stitch", True) and w >= 7 and h >= 7:
-        st = _c(c.get("stitch_col", "c8a070"))
+        st = _c(c.get("stitch_col", "b08a5a"))
         for x in range(2, w - 2, 2):
             a[2, x] = st
             a[h - 3, x] = st
@@ -170,51 +193,47 @@ def paint_leather(w, h, face, rng, c):
 
 
 def paint_wood(w, h, face, rng, c):
-    """Planches : lignes horizontales (le long de u), veinage, clous."""
-    a = base(w, h, c["base"], rng, 5)
+    """Planches : lignes horizontales (le long de u), veinage léger."""
+    a = base(w, h, c["base"], rng, 2)
     step = c.get("plank", 4)
     off = int(rng.integers(0, step))
     for y in range(h):
         if (y + off) % step == step - 1:
-            a[y] *= 0.68
+            a[y] *= 0.74
         else:
-            a[y] *= 1.0 + 0.06 * math.sin((y + off) * 1.7)
-    for _ in range(max(1, w * h // 18)):
-        y, x = int(rng.integers(0, h)), int(rng.integers(0, w))
-        a[y, x:x + int(rng.integers(1, 4))] *= 0.86
-    return bevel(a, face, 1.1, 0.8, 0.9)
+            a[y] *= 1.0 + 0.04 * math.sin((y + off) * 1.7)
+    return bevel(zone(a, face, 1.05, 0.86), face, 1.08, 0.84, 0.92)
 
 
 def paint_roll(w, h, face, rng, c):
     """Couverture roulée / ballot de toile : plis le long de la longueur."""
-    a = base(w, h, c["base"], rng, 6)
+    a = base(w, h, c["base"], rng, 2)
     horiz = face in ("up", "down") or w >= h
     n = h if horiz else w
     for i in range(n):
-        k = 1.0 + 0.09 * math.sin(i * 2.1 + rng.random())
+        k = 1.0 + 0.07 * math.sin(i * 2.1)
         if horiz:
             a[i] *= k
         else:
             a[:, i] *= k
-    a[blotches(w, h, rng, 0.06, 1, 2)] *= 0.86
-    return bevel(a, face, 1.1, 0.82, 0.92)
+    return bevel(zone(a, face, 1.05, 0.84), face, 1.08, 0.84, 0.93)
 
 
 def paint_glow(w, h, face, rng, c):
-    """Lueur de chaudière : coeur jaune, bords orange, quelques braises."""
+    """Lueur de chaudière : coeur jaune, bords orange."""
     a = np.empty((h, w, 3))
-    hot, warm = _c(c.get("hot", "ffe27a")), _c(c.get("warm", "f28a1c"))
+    hot, warm = _c(c.get("hot", "ffd866")), _c(c.get("warm", "ee7c16"))
     yy, xx = np.mgrid[0:h, 0:w]
     cx, cy = (w - 1) / 2.0, (h - 1) / 2.0
     d = np.maximum(np.abs(xx - cx) / max(1.0, w / 2.0), np.abs(yy - cy) / max(1.0, h / 2.0))
     t = np.clip(d, 0, 1)[..., None]
     a[:] = hot * (1 - t) + warm * t
-    a += rng.normal(0, 6, (h, w, 1))
+    a += rng.normal(0, 2, (h, w, 1))
     return a
 
 
 def paint_eye(w, h, face, rng, c):
-    a = base(w, h, c["base"], rng, 3)
+    a = base(w, h, c["base"], rng, 1.5)
     if c.get("highlight") and face in SIDE:
         hl = _c(c["highlight"])
         if w >= 2 and h >= 2:
@@ -226,26 +245,36 @@ def paint_eye(w, h, face, rng, c):
 
 
 def paint_feather(w, h, face, rng, c):
-    """Plumes : stries le long de la plume (u), extrémités plus claires."""
-    a = base(w, h, c["base"], rng, 5)
+    """Plumes : stries douces le long de la plume (u), ombrage de haut en bas."""
+    a = base(w, h, c["base"], rng, 2)
     for y in range(0, h, 2):
-        a[y] *= 0.94
-    for col, d, smin, smax in c.get("spots", []):
-        a[blotches(w, h, rng, d, smin, smax)] = _c(col) + rng.normal(0, 4, 3)
-    return bevel(a, face, 1.1, 0.84, 0.94)
+        a[y] *= 0.96
+    a = spots(a, c, rng)
+    return bevel(zone(a, face, 1.06, 0.84), face, 1.06, 0.88, 0.95)
 
 
 def paint_shell(w, h, face, rng, c):
-    """Carapace moussue : vert olive, mousse jaune, ombres brunes en taches de 1 à 3 px."""
-    a = base(w, h, c["base"], rng, 7)
-    for col, d, smin, smax in c.get("spots", []):
-        a[blotches(w, h, rng, d, smin, smax)] = _c(col) + rng.normal(0, 5, 3)
-    return bevel(a, face, 1.12, 0.8, 0.92)
+    """Carapace ou peau : aplat, taches douces ; joints sombres en appareil de plaques si c["joints"] = (pas u, pas v)."""
+    a = spots(base(w, h, c["base"], rng, c.get("noise", 2.5)), c, rng)
+    j = c.get("joints")
+    if j and w >= 4 and h >= 3:
+        gu, gv = j
+        dark = c.get("joint_k", 0.68)
+        off = int(rng.integers(0, gu))
+        for y in range(h):
+            if y % gv == gv - 1:
+                a[y] *= dark
+        for y in range(h):
+            row = y // gv
+            for x in range(w):
+                if (x + off + (gu // 2) * (row % 2)) % gu == gu - 1 and y % gv != gv - 1:
+                    a[y, x] *= dark
+    return bevel(zone(a, face, 1.07, 0.82), face, 1.08, 0.84, 0.94)
 
 
 def paint_grille(w, h, face, rng, c):
     """Fond d'une grille (creux sombre)."""
-    a = base(w, h, c["base"], rng, 3)
+    a = base(w, h, c["base"], rng, 1.5)
     return a
 
 
@@ -257,34 +286,34 @@ PAINTERS = {
 
 # matériaux communs (chaque modèle peut en ajouter ou en remplacer)
 COMMON = {
-    "steel": ("metal", dict(base="8a8f96", spots=[("767b82", 0.10, 1, 3)])),
-    "steel_dark": ("metal", dict(base="62666d", rivets=False)),
-    "steel_plain": ("metal", dict(base="8a8f96", rivets=False)),
-    "gold": ("gold", dict(base="d39a35", light="f2c55a")),
-    "brass": ("gold", dict(base="c08a32", light="e2b04e")),
-    "bronze": ("gold", dict(base="9a6430", light="c08440")),
-    "copper": ("gold", dict(base="b0683a", light="d88a56")),
-    "iron": ("plain", dict(base="4a4a4f", noise=4)),
-    "rivet": ("plain", dict(base="cdc6b4", noise=3, top=1.0, bottom=1.0)),
-    "leather": ("leather", dict(base="7a4a2a")),
-    "leather_dark": ("leather", dict(base="56331e", stitch_col="a07850")),
-    "leather_red": ("leather", dict(base="8a3f26", stitch_col="c89060")),
-    "leather_plain": ("leather", dict(base="7a4a2a", stitch=False)),
-    "strap": ("leather", dict(base="5c3820", stitch=False)),
-    "wood": ("wood", dict(base="8a5a32")),
-    "wood_dark": ("wood", dict(base="5e3c22")),
-    "roll_red": ("roll", dict(base="8e4a2c")),
-    "roll_brown": ("roll", dict(base="7a5434")),
-    "roll_tan": ("roll", dict(base="b08a58")),
-    "canvas": ("roll", dict(base="b8a07a")),
+    "steel": ("metal", dict(base="77716a", spots=[("68625c", 0.10, 2, 3)])),
+    "steel_dark": ("metal", dict(base="4e4a45", rivets=False)),
+    "steel_plain": ("metal", dict(base="77716a", rivets=False)),
+    "gold": ("gold", dict(base="c08a2e", light="e2ac4a")),
+    "brass": ("gold", dict(base="a87a2c", light="caa046")),
+    "bronze": ("gold", dict(base="84552a", light="a8703a")),
+    "copper": ("gold", dict(base="9a5a32", light="c07a4c")),
+    "iron": ("plain", dict(base="3e3a37", noise=1.5)),
+    "rivet": ("plain", dict(base="c8b48a", noise=1.5, top=1.0, bottom=1.0)),
+    "leather": ("leather", dict(base="6a3e22")),
+    "leather_dark": ("leather", dict(base="4a2c1a", stitch_col="94704a")),
+    "leather_red": ("leather", dict(base="7a3420", stitch_col="b8845a")),
+    "leather_plain": ("leather", dict(base="6a3e22", stitch=False)),
+    "strap": ("leather", dict(base="4e301c", stitch=False)),
+    "wood": ("wood", dict(base="7a4e2c")),
+    "wood_dark": ("wood", dict(base="54361e")),
+    "roll_red": ("roll", dict(base="7e3e24")),
+    "roll_brown": ("roll", dict(base="6a482c")),
+    "roll_tan": ("roll", dict(base="9e7a4c")),
+    "canvas": ("roll", dict(base="a48e6a")),
     "glow": ("glow", dict()),
     "glow_eye": ("glow", dict(hot="ffd860", warm="ff8a10")),
-    "recess": ("grille", dict(base="2a1e16")),
+    "recess": ("grille", dict(base="261a12")),
     "eye_dark": ("eye", dict(base="1c1a1a", highlight="f4f0e6")),
     "glass": ("eye", dict(base="2a2622", highlight="e8e4d8")),
-    "ivory": ("plain", dict(base="e2d2ac", spots=[("c8b48a", 0.12, 1, 2)], noise=5)),
-    "claw": ("plain", dict(base="8c8a86", noise=4)),
-    "claw_light": ("plain", dict(base="d8ccb0", noise=4)),
+    "ivory": ("plain", dict(base="e6d8b8", spots=[("cdb994", 0.10, 2, 3)], noise=1.5)),
+    "claw": ("plain", dict(base="7c7670", noise=1.5)),
+    "claw_light": ("plain", dict(base="cdbc98", noise=1.5)),
 }
 
 

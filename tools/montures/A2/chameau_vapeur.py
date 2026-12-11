@@ -1,8 +1,8 @@
 """#9 chameau_vapeur : chameau à vapeur, une place, porteur de lanternes (équipe A2, 1.50.0).
 
-D'après la case 09 de la planche : chameau fauve au long cou recourbé en C ; tête carrée, licol de cuir sombre à
+D'après la case 09 de la planche : chameau brun moyen au long cou recourbé en C ; tête carrée, licol de cuir sombre à
 rivets de bronze, oeil sombre à reflet dans un cadre de cuir, petites oreilles ; une lanterne à quatre vitres
-lumineuses pend sous le museau au bout d'une chaînette (lantern_1) ; grand caparaçon d'acier gris taché de rouille,
+lumineuses pend sous le museau au bout d'une chaînette (lantern_1) ; grand caparaçon d'acier bruni gris-brun,
 bordé de bronze, avec un engrenage doré sur chaque flanc et des sangles à boucles ; chaîne dorée drapée sur le
 poitrail ; selle et pile de bagages (rouleaux, sacs) avec un tuyau gris à l'avant gauche (smoke_0) ; sacoches à
 l'arrière ; hautes pattes fauves à bandes sombres, sabots larges ; petite queue. Il tire le chariot bâché : hitch_0
@@ -14,16 +14,17 @@ import montlib
 ID = "chameau_vapeur"
 
 MATS = {
-    "fur": ("fur", dict(base="c49a62", spots=[("a87e4c", 0.24, 1, 3), ("d8b47c", 0.10, 1, 2), ("8a6438", 0.06, 1, 2)])),
-    "fur_shade": ("fur", dict(base="ae8452", spots=[("8e6a40", 0.22, 1, 3), ("c49a64", 0.08, 1, 2)])),
-    "fur_dark": ("fur", dict(base="5c4028", spots=[("4a3220", 0.2, 1, 2)])),
-    "fur_leg": ("fur", dict(base="b89462", spots=[("9a7a4e", 0.24, 1, 3), ("ccaa76", 0.10, 1, 2), ("8a8478", 0.05, 1, 2)])),
-    "hoof": ("plain", dict(base="cdb488", spots=[("b29a70", 0.15, 1, 2)], noise=5)),
+    # pelage brun moyen, deux tons proches ; harnois d'acier bruni et de cuir (case 09)
+    "fur": ("fur", dict(base="a87a4a", spots=[("966a3e", 0.22, 2, 4), ("b48654", 0.10, 2, 3)])),
+    "fur_shade": ("fur", dict(base="8e6640", spots=[("7c5836", 0.20, 2, 3)])),
+    "fur_dark": ("fur", dict(base="503622", spots=[("442e1c", 0.18, 2, 3)])),
+    "fur_leg": ("fur", dict(base="9a7246", spots=[("886440", 0.20, 2, 4)])),
+    "hoof": ("plain", dict(base="5a4434")),
     "nose_dark": ("plain", dict(base="3a2a1c", noise=2)),
-    "halter": ("leather", dict(base="5a3a22", stitch=False)),
-    "caparison": ("metal", dict(base="686c72", spots=[("8e5a32", 0.07, 1, 2), ("585c62", 0.14, 1, 3), ("a8682e", 0.03, 1, 2)])),
-    "caparison_dark": ("metal", dict(base="5e6268", rivets=False, spots=[("8a5028", 0.10, 1, 2)])),
-    "saddle": ("leather", dict(base="7a4626", stitch_col="c08a50")),
+    "halter": ("leather", dict(base="4e301c", stitch=False)),
+    "caparison": ("metal", dict(base="584c40", spots=[("4c4238", 0.14, 2, 3), ("64503c", 0.08, 2, 3)])),
+    "caparison_dark": ("metal", dict(base="3c342c", rivets=False)),
+    "saddle": ("leather", dict(base="7e3a20", stitch_col="c08a50")),
     "pack": ("leather", dict(base="6e4024", stitch_col="b08050")),
     "pack_dark": ("leather", dict(base="4e2e1a", stitch_col="9a7048")),
 }
@@ -60,6 +61,9 @@ def build():
     m.box(B, "poitrail", (-5.6, 12.4, -15), (5.6, 20, -13), "fur")
     m.box(B, "croupe", (-6.0, 13.4, 16), (6.0, 20.6, 18), "fur")
     m.box(B, "bosse", (-5.0, 21, -6), (5.0, 23.4, 8), "fur")
+    # avant de la bosse, bien visible devant la selle (sous les jambes du cavalier)
+    m.box(B, "bosse_avant", (-3.6, 21.8, -10.6), (3.6, 23.6, -4.8), "fur")
+    m.box(B, "bosse_avant_haut", (-2.4, 23.6, -9.4), (2.4, 24.2, -5.6), "fur_shade")
     m.bone("hitch_0", (0, 15, -15.2), B)
     m.box(B, "caparacon_dessus", (-7.2, 21, -11.0), (7.2, 21.8, 17.4), "caparison")
     for s, sx in (("l", -1), ("r", 1)):
@@ -108,6 +112,11 @@ def build():
     m.box(S, "pommeau", (-0.8, 24.6, -5.0), (0.8, 26.8, -3.8), "leather_dark")
     m.box(S, "pommeau_cap", (-1.0, 26.6, -5.2), (1.0, 27.1, -3.6), "brass")
     m.box(S, "troussequin", (-4.4, 24.6, 3.0), (4.4, 26.0, 4.2), "leather_dark")
+    # quartiers de selle tombant sur le caparaçon : la selle se lit nettement sur l'acier
+    for s, sx in (("l", -1), ("r", 1)):
+        m.box(S, "quartier_" + s, (min(sx * 7.3, sx * 7.8), 15.8, 4.4), (max(sx * 7.3, sx * 7.8), 22.4, 10.0), "saddle")
+        m.box(S, "quartier_bord_" + s, (min(sx * 7.3, sx * 7.9), 15.4, 4.3), (max(sx * 7.3, sx * 7.9), 16.0, 10.1), "leather_dark")
+        m.box(S, "quartier_clou_" + s, (min(sx * 7.8, sx * 8.1), 18.6, 6.7), (max(sx * 7.8, sx * 8.1), 19.6, 7.7), "brass")
     m.bone("seat_0", (0, 24.8, 0.0), S)
     m.roll(S, "rouleau_brun", (0, 25.2, 5.8), 12.4, 1.8, axis="x", mat="roll_brown")
     m.box(S, "sac", (-5.6, 23.4, 7.4), (5.6, 27.2, 12.8), "pack")

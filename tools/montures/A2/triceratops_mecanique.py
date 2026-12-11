@@ -15,24 +15,25 @@ import montlib
 ID = "triceratops_mecanique"
 
 MATS = {
-    "skin_hide": ("plain", dict(base="6a5c4e", spots=[("564a3e", 0.24, 1, 3), ("7e7062", 0.10, 1, 2), ("6e5238", 0.12, 1, 3)], noise=6)),
-    "skin_hide_dark": ("plain", dict(base="564e44", spots=[("464038", 0.2, 1, 2)], noise=5)),
-    "skin_head": ("plain", dict(base="85837e", spots=[("6c6a66", 0.22, 1, 3), ("9c9a94", 0.10, 1, 2), ("7a6a58", 0.08, 1, 2)], noise=6)),
-    "skin_beak": ("plain", dict(base="c6c0b4", spots=[("aaa498", 0.16, 1, 2), ("dcd6ca", 0.08, 1, 2)], noise=5)),
-    "skin_frill": ("plain", dict(base="7c7a76", spots=[("666460", 0.22, 1, 3), ("8c7258", 0.12, 1, 3), ("94928c", 0.08, 1, 2)], noise=6)),
-    "skin_frill_rim": ("plain", dict(base="a8a49c", spots=[("8e8a82", 0.15, 1, 2)], noise=5)),
-    "skin_leg": ("plain", dict(base="7a5c40", spots=[("5e4630", 0.22, 1, 3), ("8e6e4e", 0.12, 1, 2), ("6a6050", 0.08, 1, 2)], noise=6)),
-    "skin_leg_dark": ("plain", dict(base="5a4430", noise=5)),
-    "horn": ("plain", dict(base="d2c4a4", spots=[("b6a684", 0.18, 1, 2), ("e4d8bc", 0.08, 1, 2)], noise=5)),
+    # peau gris-brun sombre, aplats propres et dégradé de haut en bas (case 08)
+    "skin_hide": ("plain", dict(base="574a3c", spots=[("4c4032", 0.20, 2, 4), ("62523f", 0.10, 2, 3)])),
+    "skin_hide_dark": ("plain", dict(base="4a4038", spots=[("40362e", 0.18, 2, 3)])),
+    "skin_head": ("plain", dict(base="605346", spots=[("54483c", 0.20, 2, 4), ("6c5e4e", 0.10, 2, 3)])),
+    "skin_beak": ("plain", dict(base="a8977a", spots=[("948468", 0.16, 2, 3)])),
+    "skin_frill": ("plain", dict(base="645646", spots=[("584a3c", 0.20, 2, 4), ("706050", 0.10, 2, 3)])),
+    "skin_frill_rim": ("plain", dict(base="7e705e", spots=[("706250", 0.16, 2, 3)])),
+    "skin_leg": ("plain", dict(base="604630", spots=[("523c28", 0.20, 2, 4)])),
+    "skin_leg_dark": ("plain", dict(base="4c3a2a")),
+    "horn": ("plain", dict(base="cdbb94", spots=[("b8a47c", 0.18, 2, 3)])),
     "socket": ("plain", dict(base="2e2622", noise=3)),
     "bridle": ("leather", dict(base="9a7434", stitch=False)),
     "saddle": ("leather", dict(base="6e3e22", stitch_col="b88450")),
     "pack": ("leather", dict(base="7a3e24", stitch_col="c08a58")),
-    "crate": ("wood", dict(base="b08c5a")),
-    "flap": ("leather", dict(base="6a5c4c", stitch_col="9a8a74")),
+    "crate": ("wood", dict(base="94703e")),
+    "flap": ("leather", dict(base="5a4a3a", stitch_col="8a7660")),
     # acier plus sombre et patiné que la base commune (les plaques de la référence sont gris foncé, un peu rouillées)
-    "steel": ("metal", dict(base="6c7078", spots=[("5a5e66", 0.12, 1, 3), ("7a6450", 0.07, 1, 2)])),
-    "steel_dark": ("metal", dict(base="4e5056", rivets=False, spots=[("5e4c3c", 0.06, 1, 2)])),
+    "steel": ("metal", dict(base="6c645a", spots=[("5e564c", 0.12, 2, 3)])),
+    "steel_dark": ("metal", dict(base="4a443e", rivets=False)),
 }
 
 XB = 9.5  # demi-largeur du tronc
@@ -126,36 +127,37 @@ def build():
     fwd.__enter__()
     m.bone("head", (0, 18, -19.4), N)
     H = "head"
-    m.box(H, "crane", (-6.4, 12, -30), (6.4, 23.4, -19.4), "skin_head")
-    m.box(H, "crane_dessus", (-5.4, 23.4, -29), (5.4, 24.6, -19.8), "skin_head")
+    m.box(H, "crane", (-7.2, 11.6, -30), (7.2, 23.6, -19.4), "skin_head")
+    m.box(H, "crane_dessus", (-6.0, 23.6, -29), (6.0, 24.8, -19.8), "skin_head")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "arcade_" + s, (min(sx * 4.6, sx * 6.9), 21.0, -27.6), (max(sx * 4.6, sx * 6.9), 23.2, -22.2), "skin_head")
-        m.box(H, "joue_" + s, (min(sx * 6.4, sx * 7.2), 11.6, -27.0), (max(sx * 6.4, sx * 7.2), 17.6, -20.0), "skin_head")
-        m.box(H, "orbite_" + s, (min(sx * 6.4, sx * 6.75), 18.2, -27.0), (max(sx * 6.4, sx * 6.75), 21.0, -23.6), "socket")
-        m.bone("glow_eye_" + s, (sx * 6.8, 19.5, -25.3), H)
-        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 6.6, sx * 6.95), 18.7, -26.4), (max(sx * 6.6, sx * 6.95), 20.4, -24.2), "glow_eye")
-    m.box(H, "museau", (-5.0, 10, -36), (5.0, 20, -30), "skin_head")
-    m.box(H, "museau_haut", (-4.0, 20, -35), (4.0, 21.6, -30), "skin_head")
+        m.box(H, "arcade_" + s, (min(sx * 5.0, sx * 7.7), 21.0, -27.8), (max(sx * 5.0, sx * 7.7), 23.4, -22.2), "skin_head")
+        m.box(H, "joue_" + s, (min(sx * 7.2, sx * 8.2), 11.2, -27.4), (max(sx * 7.2, sx * 8.2), 17.8, -19.8), "skin_head")
+        m.box(H, "orbite_" + s, (min(sx * 7.2, sx * 7.55), 18.2, -27.0), (max(sx * 7.2, sx * 7.55), 21.0, -23.6), "socket")
+        m.bone("glow_eye_" + s, (sx * 7.6, 19.5, -25.3), H)
+        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 7.4, sx * 7.75), 18.7, -26.4), (max(sx * 7.4, sx * 7.75), 20.4, -24.2), "glow_eye")
+    m.box(H, "museau", (-5.6, 10, -36), (5.6, 20, -30), "skin_head")
+    m.box(H, "museau_haut", (-4.6, 20, -35), (4.6, 21.6, -30), "skin_head")
     m.box(H, "bec", (-4.2, 8.4, -38.2), (4.2, 15.6, -36), "skin_beak")
     m.box(H, "bec_haut", (-3.6, 15.6, -37.6), (3.6, 18.4, -36), "skin_beak")
     m.box(H, "bec_crochet", (-3.0, 7.4, -39.2), (3.0, 10.2, -37.4), "skin_beak")
-    m.box(H, "bec_cote", (-5.1, 9.8, -35.0), (5.1, 13.0, -31.0), "skin_beak")
-    m.horn(H, "corne_nez", (0, 21.0, -33.6), (0, 0.72, -0.69), 8.4, 2.3, 0.7, mat="horn", segs=4, curve=(0, 0.3, 0.1))
+    m.box(H, "bec_cote", (-5.7, 9.8, -35.0), (5.7, 13.0, -31.0), "skin_beak")
+    m.horn(H, "corne_nez", (0, 21.0, -33.6), (0, 0.72, -0.69), 5.6, 2.2, 0.7, mat="horn", segs=3, curve=(0, 0.3, 0.1))
     for s, sx in (("l", -1), ("r", 1)):
-        m.horn(H, "corne_" + s, (sx * 3.9, 23.6, -24.6), (sx * 0.12, 0.76, -0.64), 17.0, 2.9, 0.7, mat="horn", segs=6,
+        m.horn(H, "corne_" + s, (sx * 3.9, 23.8, -24.6), (sx * 0.12, 0.70, -0.70), 11.0, 2.6, 0.7, mat="horn", segs=5,
                curve=(0, 0.2, -0.1))
     m.bone("jaw", (0, 12, -20.6), H)
     m.box("jaw", "machoire", (-4.6, 7.8, -35.4), (4.6, 12, -23.0), "skin_head")
     m.box("jaw", "machoire_bec", (-3.6, 7.2, -36.6), (3.6, 9.2, -33.4), "skin_beak")
     # bride : muserolle à boucle, montant le long de la joue, grande boucle carrée de laiton
-    m.box(H, "muserolle", (-5.3, 12.0, -32.4), (5.3, 21.0, -30.8), "bridle")
+    m.box(H, "muserolle", (-5.9, 12.0, -32.4), (5.9, 21.0, -30.8), "bridle")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "muserolle_boucle_" + s, (min(sx * 5.3, sx * 5.8), 12.6, -32.2), (max(sx * 5.3, sx * 5.8), 15.2, -31.0), "brass")
-        m.box(H, "montant_" + s, (min(sx * 7.2, sx * 7.6), 13.2, -30.8), (max(sx * 7.2, sx * 7.6), 14.6, -19.6), "bridle")
-        m.box(H, "boucle_joue_" + s, (min(sx * 7.2, sx * 7.9), 11.4, -24.4), (max(sx * 7.2, sx * 7.9), 16.4, -20.4), "brass")
-        m.box(H, "boucle_joue_creux_" + s, (min(sx * 7.9, sx * 8.0), 12.4, -23.4), (max(sx * 7.9, sx * 8.0), 15.4, -21.4), "bronze")
-        m.box(H, "montant_frontal_" + s, (min(sx * 5.4, sx * 6.5), 15.4, -31.2), (max(sx * 5.4, sx * 6.5), 16.6, -29.8), "bridle")
-    m.box(H, "frontal", (-5.5, 23.4, -28.2), (5.5, 24.8, -26.8), "bridle")
+        m.box(H, "muserolle_boucle_" + s, (min(sx * 5.9, sx * 6.4), 12.6, -32.2), (max(sx * 5.9, sx * 6.4), 15.2, -31.0), "brass")
+        m.box(H, "montant_" + s, (min(sx * 7.6, sx * 8.0), 13.2, -30.8), (max(sx * 7.6, sx * 8.0), 14.6, -27.4), "bridle")
+        m.box(H, "montant_joue_" + s, (min(sx * 8.2, sx * 8.6), 13.2, -27.4), (max(sx * 8.2, sx * 8.6), 14.6, -19.6), "bridle")
+        m.box(H, "boucle_joue_" + s, (min(sx * 8.2, sx * 8.9), 11.4, -24.4), (max(sx * 8.2, sx * 8.9), 16.4, -20.4), "brass")
+        m.box(H, "boucle_joue_creux_" + s, (min(sx * 8.9, sx * 9.0), 12.4, -23.4), (max(sx * 8.9, sx * 9.0), 15.4, -21.4), "bronze")
+        m.box(H, "montant_frontal_" + s, (min(sx * 6.0, sx * 7.1), 15.4, -31.2), (max(sx * 6.0, sx * 7.1), 16.6, -29.8), "bridle")
+    m.box(H, "frontal", (-6.1, 23.6, -28.2), (6.1, 25.0, -26.8), "bridle")
     # collerette : grand éventail gris bordé de pointes ivoire, engrenage doré sur la face avant
     F = (-21.0, -19.4)
     for nm, y0, y1, w in (("a", 15.6, 20.0, 6.4), ("b", 20.0, 24.0, 9.6), ("c", 24.0, 33.0, 11.6), ("d", 33.0, 37.0, 10.2),
@@ -170,6 +172,11 @@ def build():
         px, py = cx + r * math.cos(a), cy + r * math.sin(a)
         d = (math.cos(a), math.sin(a), 0)
         m.horn(H, "pointe%d" % i, (px - d[0] * 1.0, py - d[1] * 1.0, (F[0] + F[1]) / 2), d, 3.0, 1.4, 0.7, mat="horn", segs=2)
+    for i, ang in enumerate((78, 102, 54, 126, 31, 149, 10, 170)):
+        a = math.radians(ang)
+        px, py = 12.0 * math.cos(a), 28.6 + 12.0 * math.sin(a)
+        d = (math.cos(a), math.sin(a), 0)
+        m.horn(H, "dent%d" % i, (px - d[0] * 0.8, py - d[1] * 0.8, (F[0] + F[1]) / 2), d, 2.2, 1.2, 0.7, mat="skin_frill_rim", segs=1)
     m.bone("gear_z_1", (0, 30.6, F[0] - 0.45), H)
     m.gear("gear_z_1", "engrenage", (0, 30.6, F[0] - 0.45), "z", 4.4, 0.9, mat="gold", teeth=10, segs=20, ring=1.4,
            tooth=(1.4, 1.3), hub_mat="bronze", hole_mat="steel_dark")
