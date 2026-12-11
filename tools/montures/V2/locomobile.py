@@ -206,7 +206,7 @@ FICHE = {
     "id": ID,
     "sorte": "autonome",
     "modele": "medievalships:montures/" + ID,
-    "taille": [2.4, 3.2],
+    "taille": [2.6, 3.4],
     "echelle": 1.0,
     "allure": "roues",
     "vitesse": {"pas": 3.5, "course": 8.0, "acceleration": 1.2, "virage": 3.5, "recul": 2.0},
@@ -224,7 +224,7 @@ FICHE = {
 }
 
 # vue de la case de référence (œil à eye_h blocs, à dist blocs du centre, visant look_h) et pose de repos
-VUE = dict(az=28, dist=12.4, eye_h=2.8, look_h=1.9, fov=34, mid_h=1.6)
+VUE = dict(az=40, dist=12.0, eye_h=2.9, look_h=1.85, fov=34, mid_h=1.6)
 POSE = {}
 POSES_EXTREMES = [
     ("roues braquées à gauche (30°)", {"steer_fl": (0, 30, 0), "steer_fr": (0, 30, 0)}),

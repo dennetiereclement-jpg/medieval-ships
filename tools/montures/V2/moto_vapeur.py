@@ -27,10 +27,10 @@ def build():
 
     # ------------------------------------------------------------ fourche, roue avant, phare
     FZ = -16.0   # moyeu avant
-    FY = 8.5
+    FY = 8.55
     fork = body.group("fork", (0, 20, FZ))
-    V.wheel(fork, "front", (0, FY, FZ), 8.5, 4.6, rim="tire", spokes="gold", hub="gold", n_seg=10, n_spokes=6,
-            rim_th=2.8, hub_r=2.6, cap="steel")
+    V.wheel(fork, "front", (0, FY, FZ), 8.5, 4.6, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=6,
+            rim_th=3.2, hub_r=3.2, cap="steel", flange="gold")
     # plaques d'or du moyeu (la roue avant a un gros moyeu carré dans l'image)
     for sx in (-1, 1):
         x = sx * 3.4
@@ -59,7 +59,7 @@ def build():
     g0 = fork.group("glow_0", (0, FY2 + 13.7, PZ - 6.0))
     g0.box("phare_verre", (-3.2, FY2 + 10.4, PZ - 6.0), (3.2, FY2 + 17.0, PZ - 0.9), "glow+window", glow=True)
     # ------------------------------------------------------------ guidon (handlebar), frère de la fourche
-    hb = body.group("handlebar", (0, 27, FZ + 4.0))
+    hb = body.group("handlebar", (0, 27, FZ))  # même axe de lacet que la fourche
     HY = FY + 18.8
     hb.box("potence", (-1.0, FY + 20.6, FZ + 3.2), (1.0, HY + 1.6, FZ + 5.2), "iron")
     hb.box("noix", (-2.2, HY - 0.4, FZ + 2.6), (2.2, HY + 2.2, FZ + 5.8), "brass")
@@ -139,15 +139,15 @@ def build():
     body.marker("smoke_0", (3.0, 31.0, 21.2))
 
     # ------------------------------------------------------------ arrière : bras, garde-boue, roue
-    RZ, RY = 17.0, 8.0
+    RZ, RY = 17.0, 8.05
     for sx in (-1, 1):
         body.box("bras", (sx * 4.4 - 0.8, RY - 1.0, 4.0), (sx * 4.4 + 0.8, RY + 1.0, RZ + 1.0), "iron_plain")
         body.box("bras_haut", (sx * 4.4 - 0.7, RY + 1.0, RZ - 1.0), (sx * 4.4 + 0.7, 13.0, RZ + 1.0), "iron_plain")
     for k, a in enumerate((-40, -15, 10, 35, 60, 85)):
         body.box("garde_boue_ar_%d" % k, (-3.6, RY + 9.2, RZ - 2.4), (3.6, RY + 10.6, RZ + 2.4),
                  "iron" if k % 2 else "iron_plain", rot=(a, 0, 0), origin=(0, RY, RZ))
-    V.wheel(body, "back", (0, RY, RZ), 8.0, 5.0, rim="tire", spokes="gold", hub="gold", n_seg=10, n_spokes=8,
-            rim_th=2.4, hub_r=2.2, cap="steel")
+    V.wheel(body, "back", (0, RY, RZ), 8.0, 5.0, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
+            rim_th=3.0, hub_r=3.0, cap="steel", flange="gold")
     body.box("essieu_ar", (-5.4, RY - 0.8, RZ - 0.8), (5.4, RY + 0.8, RZ + 0.8), "iron")
 
     # ------------------------------------------------------------ repère
@@ -176,7 +176,7 @@ FICHE = {
     "fumee": "vapeur",
 }
 
-VUE = dict(az=26, dist=8.3, eye_h=1.7, look_h=0.9, fov=30, mid_h=0.9)
+VUE = dict(az=28, dist=9.2, eye_h=1.75, look_h=0.9, fov=30, mid_h=0.9)
 POSE = {}
 POSES_EXTREMES = [
     ("guidon et fourche braqués (25°)", {"handlebar": (0, 25, 0), "fork": (0, 25, 0)}),

@@ -155,7 +155,7 @@ def build():
     # ------------------------------------------------------------ roues
     for sx, nm in ((-1, "fl"), (1, "fr")):
         cx = sx * 15.0
-        st = root.group("steer_" + nm, (cx, 7.0, -10.0))
+        st = root.group("steer_" + nm, (cx, 7.05, -10.0))
         V.wheel(st, nm, (cx, 7.05, -10.0), 7.0, 3.4, rim="wood_d", spokes="gold", hub="gold", n_seg=10, n_spokes=8,
                 rim_th=2.0, flange="gold")
     root.box("essieu_av", (-13.3, 6.3, -10.7), (13.3, 7.7, -9.3), "iron")
