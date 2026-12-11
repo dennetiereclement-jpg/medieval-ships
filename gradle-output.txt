@@ -1,0 +1,400 @@
+[23:45:58] [Server thread/INFO]: Replaced a slot on Player251 with [Broken Tribal Totem]
+[23:45:58] [Server thread/INFO]: Teleported Player251 to 11730.500000, -59.000000, 2.300000
+[23:45:58] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:45:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_totem_casse placed by the right click of a survival player, facing him (south)
+[23:45:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_totem_casse the survival player's item is spent
+[23:45:59] [Server thread/INFO]: Replaced a slot on Player251 with [Expedition Crates]
+[23:45:59] [Server thread/INFO]: Teleported Player251 to 11770.500000, -59.000000, 2.600000
+[23:46:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_caisses_exploration placed by the right click of a survival player, facing him (south)
+[23:46:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_caisses_exploration the survival player's item is spent
+[23:46:00] [Server thread/INFO]: Replaced a slot on Player251 with [Woven Baskets]
+[23:46:00] [Server thread/INFO]: Teleported Player251 to 11740.500000, -59.000000, 16.649000
+[23:46:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_paniers_tresses placed by the right click of a survival player, facing him (south)
+[23:46:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_paniers_tresses the survival player's item is spent
+[23:46:01] [Server thread/INFO]: Set Player251's game mode to Creative Mode
+[23:46:01] [Server thread/INFO]: Charrette d'explorateur renversée posée en 11700, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Petit camp abandonné posé en 11710, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Statue ancienne moussue posée en 11720, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Pont de corde effondré posé en 11740, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Piège à pointes posé en 11750, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Cage de prisonnier posée en 11760, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Arche ruinée posée en 11780, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Colonne brisée posée en 11790, -59, 0, avant vers south.
+[23:46:01] [Server thread/INFO]: Autel sacrificiel posé en 11700, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Disque ancien posé en 11710, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Bannières rituelles posées en 11720, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Lanternes suspendues posées en 11730, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Plateforme d'observation posée en 11750, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Statue serpent posée en 11760, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Arche naturelle posée en 11770, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Épave de tente posée en 11780, -59, 14, avant vers south.
+[23:46:01] [Server thread/INFO]: Bassin ancien posé en 11790, -59, 14, avant vers south.
+[23:46:01] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_charrette_renversee placed (true, facing south), block entity, collisions, light 0 (6.0 x 2.6 x 4.3)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_camp_abandonne placed (true, facing south), block entity, collisions, light 9 (5.8 x 2.6 x 3.3)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_statue_moussue placed (true, facing south), block entity, collisions, light 0 (4.7 x 4.5 x 3.4)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_totem_casse placed (true, facing south), block entity, collisions, light 0 (4.1 x 3.6 x 2.9)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_pont_corde placed (true, facing south), block entity, collisions, light 0 (8.1 x 3.9 x 4.7)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_piege_pointes placed (true, facing south), block entity, collisions, light 0 (5.5 x 2.3 x 3.2)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_cage_prisonnier placed (true, facing south), block entity, collisions, light 9 (4.7 x 3.7 x 1.6)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_caisses_exploration placed (true, facing south), block entity, collisions, light 0 (5.9 x 2.2 x 3.7)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_arche_ruinee placed (true, facing south), block entity, collisions, light 0 (6.8 x 4.8 x 3.0)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_colonne_brisee placed (true, facing south), block entity, collisions, light 0 (6.7 x 3.8 x 3.4)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_autel_sacrificiel placed (true, facing south), block entity, collisions, light 9 (5.1 x 2.8 x 2.7)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_disque_ancien placed (true, facing south), block entity, collisions, light 5 (5.6 x 3.5 x 2.8)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_bannieres_rituelles placed (true, facing south), block entity, collisions, light 0 (5.5 x 4.1 x 1.9)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_lanternes_suspendues placed (true, facing south), block entity, collisions, light 12 (5.7 x 3.7 x 2.0)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_paniers_tresses placed (true, facing south), block entity, collisions, light 0 (5.3 x 1.9 x 3.2)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_plateforme_observation placed (true, facing south), block entity, collisions, light 8 (6.7 x 4.4 x 4.6)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_statue_serpent placed (true, facing south), block entity, collisions, light 2 (5.3 x 3.5 x 3.8)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_arche_naturelle placed (true, facing south), block entity, collisions, light 0 (6.0 x 3.7 x 4.0)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_epave_tente placed (true, facing south), block entity, collisions, light 0 (5.0 x 3.0 x 4.3)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_bassin_ancien placed (true, facing south), block entity, collisions, light 0 (5.6 x 1.8 x 4.6)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: the twenty jungle decorations are placed (20)
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: the twenty are known to the client (block entities, collisions predicted)
+[23:46:02] [Server thread/INFO]: Set Player251's game mode to Survival Mode
+[23:46:02] [Server thread/INFO]: Teleported Player251 to 11737.536000, -57.930000, 0.500000
+[23:46:02] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:46:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_pont_corde the player stands on its floor (y -57.98, floor -57.98)
+[23:46:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] jungle walk on jungle_pont_corde: 4 walkway box(es), floor -57.98 (lowest plank -58.22), 28 ticks, y -57.98 -> -57.98 (lowest -58.21), moved 6.04 of 5.92
+[23:46:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: walking on jungle_pont_corde the player stays at the height of its floor (lowest y -58.21, lowest plank -58.22, moved 6.04)
+[23:46:04] [Server thread/INFO]: Teleported Player251 to 11750.500000, -57.330000, 14.500000
+[23:46:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: jungle_plateforme_observation the player stands on its floor (y -57.38, floor -57.38)
+[23:46:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] jungle walk on jungle_plateforme_observation: 1 walkway box(es), floor -57.38 (lowest plank -57.38), 6 ticks, y -57.38 -> -57.38 (lowest -57.38), moved 1.29 of 1.20
+[23:46:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: walking on jungle_plateforme_observation the player stays at the height of its floor (lowest y -57.38, lowest plank -57.38, moved 1.29)
+[23:46:05] [Server thread/INFO]: Teleported Player251 to 11750.500000, -57.330000, 14.500000
+[23:46:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: five seconds on the lookout platform, the player is still there and connected (y -57.38, floor -57.38)
+[23:46:10] [Server thread/INFO]: Teleported Player251 to 11780.435000, -59.000000, 3.078000
+[23:46:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] jungle walk under jungle_arche_ruinee at local x -0.07: z 3.08 -> -2.68 (back at -0.95), y -59.00
+[23:46:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: the player walks under jungle_arche_ruinee from its front to its back (z -2.68, back -0.95, y -59.00)
+[23:46:13] [Server thread/INFO]: Teleported Player251 to 11770.294000, -59.000000, 17.621000
+[23:46:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] jungle walk under jungle_arche_naturelle at local x -0.21: z 17.62 -> 10.79 (back at 12.59), y -59.00
+[23:46:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: the player walks under jungle_arche_naturelle from its front to its back (z 10.79, back 12.59, y -59.00)
+[23:46:15] [Server thread/INFO]: Teleported Player251 to 11750.710000, -59.000000, 17.280000
+[23:46:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] jungle ladder: from y -59.00, highest -57.18, at the end -57.38 (floor -57.38), ladder box Box[x0=-0.15, y0=0.0, z0=1.28, x1=0.57, y1=1.82, z1=2.38]
+[23:46:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: holding forward at the foot of the lookout platform's ladder, the player climbs up to its floor (highest y -57.18, floor -57.38)
+[23:46:20] [Server thread/INFO]: Set Player251's game mode to Creative Mode
+[23:46:20] [Server thread/INFO]: Set Player251's game mode to Adventure Mode
+[23:46:20] [Server thread/INFO]: Teleported Player251 to 11700.500000, -59.000000, 3.500000
+[23:46:20] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:46:20] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Adventure Mode
+[23:46:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: an adventure player cannot break a decoration (false, still there: true)
+[23:46:20] [Server thread/INFO]: Set Player251's game mode to Spectator Mode
+[23:46:20] [Server thread/INFO]: Teleported Player251 to 11740.500000, -57.120000, 22.000000
+[23:46:20] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:46:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] jungle effects: 91 particle(s) and 10 sound(s) in 6 s near the baskets, 3532 animated frame(s); sounds: jungle_lanternes_suspendues: minecraft:block.wooden_door.open, jungle_lanternes_suspendues: minecraft:block.wooden_trapdoor.open, jungle_paniers_tresses: minecraft:block.firefly_bush.idle, jungle_plateforme_observation: minecraft:block.wooden_door.open, jungle_plateforme_observation: minecraft:block.wooden_trapdoor.open, jungle_pont_corde: minecraft:block.wooden_door.open, jungle_pont_corde: minecraft:block.wooden_trapdoor.open
+[23:46:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: discreet particles near the decorations (91 in 6 s)
+[23:46:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: ambient sounds near the baskets, lanterns, cage and basin (10)
+[23:46:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: the animated bones move near the decorations (3532 animated frames)
+[23:46:27] [Server thread/INFO]: Teleported Player251 to 11745.000000, -40.620000, 60.000000
+[23:46:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: beyond the animation distance the decorations are drawn still (1070 still frames, 0 animated)
+[23:46:28] [Server thread/INFO]: Teleported Player251 to 11745.000000, -36.620000, 58.000000
+[23:46:30] [Server thread/INFO]: Set the time to 18000
+[23:46:32] [Server thread/INFO]: Set the time to 6000
+[23:46:32] [Server thread/INFO]: Teleported Player251 to 11720.000000, -51.620000, 31.000000
+[23:46:33] [Server thread/INFO]: Teleported Player251 to 11770.000000, -51.620000, 31.000000
+[23:46:34] [Server thread/INFO]: Teleported Player251 to 11736.000000, -54.620000, 11.000000
+[23:46:35] [Server thread/INFO]: Set Player251's game mode to Creative Mode
+[23:46:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: the twenty are known to the collision registry (20)
+[23:46:35] [Server thread/INFO]: Teleported Player251 to 11745.000000, -57.000000, 7.000000
+[23:46:35] [Server thread/INFO]: 20 tente(s) chargée(s) :
+[23:46:35] [Server thread/INFO]: - Charrette d'explorateur renversée [11700, -59, 0] avant vers south, à 11701 m
+[23:46:35] [Server thread/INFO]: - Autel sacrificiel [11700, -59, 14] avant vers south, à 11701 m
+[23:46:35] [Server thread/INFO]: - Petit camp abandonné [11710, -59, 0] avant vers south, à 11711 m
+[23:46:35] [Server thread/INFO]: - Disque ancien [11710, -59, 14] avant vers south, à 11711 m
+[23:46:35] [Server thread/INFO]: - Statue ancienne moussue [11720, -59, 0] avant vers south, à 11721 m
+[23:46:35] [Server thread/INFO]: - Bannières rituelles [11720, -59, 14] avant vers south, à 11721 m
+[23:46:35] [Server thread/INFO]: - Totem tribal cassé [11730, -59, 0] avant vers south, à 11731 m
+[23:46:35] [Server thread/INFO]: - Lanternes suspendues [11730, -59, 14] avant vers south, à 11731 m
+[23:46:35] [Server thread/INFO]: - Pont de corde effondré [11740, -59, 0] avant vers south, à 11741 m
+[23:46:35] [Server thread/INFO]: - Paniers tressés [11740, -59, 14] avant vers south, à 11741 m
+[23:46:35] [Server thread/INFO]: - Piège à pointes [11750, -59, 0] avant vers south, à 11751 m
+[23:46:35] [Server thread/INFO]: - Plateforme d'observation [11750, -59, 14] avant vers south, à 11751 m
+[23:46:35] [Server thread/INFO]: - Cage de prisonnier [11760, -59, 0] avant vers south, à 11761 m
+[23:46:35] [Server thread/INFO]: - Statue serpent [11760, -59, 14] avant vers south, à 11761 m
+[23:46:35] [Server thread/INFO]: - Caisses d'exploration [11770, -59, 0] avant vers south, à 11771 m
+[23:46:35] [Server thread/INFO]: - Arche naturelle [11770, -59, 14] avant vers south, à 11771 m
+[23:46:35] [Server thread/INFO]: - Arche ruinée [11780, -59, 0] avant vers south, à 11781 m
+[23:46:35] [Server thread/INFO]: - Épave de tente [11780, -59, 14] avant vers south, à 11781 m
+[23:46:35] [Server thread/INFO]: - Colonne brisée [11790, -59, 0] avant vers south, à 11791 m
+[23:46:35] [Server thread/INFO]: - Bassin ancien [11790, -59, 14] avant vers south, à 11791 m
+[23:46:35] [Server thread/INFO]: 20 décoration(s) de jungle chargée(s) :
+[23:46:35] [Server thread/INFO]: - Charrette d'explorateur renversée [11700, -59, 0] avant vers south, à 11701 m
+[23:46:35] [Server thread/INFO]: - Autel sacrificiel [11700, -59, 14] avant vers south, à 11701 m
+[23:46:35] [Server thread/INFO]: - Petit camp abandonné [11710, -59, 0] avant vers south, à 11711 m
+[23:46:35] [Server thread/INFO]: - Disque ancien [11710, -59, 14] avant vers south, à 11711 m
+[23:46:35] [Server thread/INFO]: - Statue ancienne moussue [11720, -59, 0] avant vers south, à 11721 m
+[23:46:35] [Server thread/INFO]: - Bannières rituelles [11720, -59, 14] avant vers south, à 11721 m
+[23:46:35] [Server thread/INFO]: - Totem tribal cassé [11730, -59, 0] avant vers south, à 11731 m
+[23:46:35] [Server thread/INFO]: - Lanternes suspendues [11730, -59, 14] avant vers south, à 11731 m
+[23:46:35] [Server thread/INFO]: - Pont de corde effondré [11740, -59, 0] avant vers south, à 11741 m
+[23:46:35] [Server thread/INFO]: - Paniers tressés [11740, -59, 14] avant vers south, à 11741 m
+[23:46:35] [Server thread/INFO]: - Piège à pointes [11750, -59, 0] avant vers south, à 11751 m
+[23:46:35] [Server thread/INFO]: - Plateforme d'observation [11750, -59, 14] avant vers south, à 11751 m
+[23:46:35] [Server thread/INFO]: - Cage de prisonnier [11760, -59, 0] avant vers south, à 11761 m
+[23:46:35] [Server thread/INFO]: - Statue serpent [11760, -59, 14] avant vers south, à 11761 m
+[23:46:35] [Server thread/INFO]: - Caisses d'exploration [11770, -59, 0] avant vers south, à 11771 m
+[23:46:35] [Server thread/INFO]: - Arche naturelle [11770, -59, 14] avant vers south, à 11771 m
+[23:46:35] [Server thread/INFO]: - Arche ruinée [11780, -59, 0] avant vers south, à 11781 m
+[23:46:35] [Server thread/INFO]: - Épave de tente [11780, -59, 14] avant vers south, à 11781 m
+[23:46:35] [Server thread/INFO]: - Colonne brisée [11790, -59, 0] avant vers south, à 11791 m
+[23:46:35] [Server thread/INFO]: - Bassin ancien [11790, -59, 14] avant vers south, à 11791 m
+[23:46:35] [Server thread/INFO]: Caisses d'exploration déplacées de 11770, -59, 0 à 11770, -59, 7, avant vers north.
+[23:46:35] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:46:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: /jungle deplacer moves the decoration (now at 11770, -59, 7 facing north, nothing left where it was)
+[23:46:35] [Server thread/INFO]: Caisses d'exploration retirées en 11770, -59, 7.
+[23:46:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: /jungle remove x y z, nothing left
+[23:46:35] [Server thread/INFO]: Lanterne suspendue posée en 11770, -59, 7, avant vers south.
+[23:46:35] [Server thread/INFO]: Pas de décoration de jungle en 11770, -59, 7.
+[23:46:35] [Server thread/INFO]: Lanterne suspendue retirée en 11770, -59, 7.
+[23:46:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: /jungle remove leaves a street decoration alone (true), /tent remove takes it (true)
+[23:46:36] [Server thread/INFO]: Charrette d'explorateur renversée retirée en 11700, -59, 0.
+[23:46:36] [Server thread/INFO]: Petit camp abandonné retiré en 11710, -59, 0.
+[23:46:36] [Server thread/INFO]: Statue ancienne moussue retirée en 11720, -59, 0.
+[23:46:36] [Server thread/INFO]: Totem tribal cassé retiré en 11730, -59, 0.
+[23:46:36] [Server thread/INFO]: Pont de corde effondré retiré en 11740, -59, 0.
+[23:46:36] [Server thread/INFO]: Piège à pointes retiré en 11750, -59, 0.
+[23:46:36] [Server thread/INFO]: Cage de prisonnier retirée en 11760, -59, 0.
+[23:46:36] [Server thread/INFO]: Arche ruinée retirée en 11780, -59, 0.
+[23:46:36] [Server thread/INFO]: Colonne brisée retirée en 11790, -59, 0.
+[23:46:36] [Server thread/INFO]: Autel sacrificiel retiré en 11700, -59, 14.
+[23:46:36] [Server thread/INFO]: Disque ancien retiré en 11710, -59, 14.
+[23:46:36] [Server thread/INFO]: Bannières rituelles retirées en 11720, -59, 14.
+[23:46:36] [Server thread/INFO]: Lanternes suspendues retirées en 11730, -59, 14.
+[23:46:36] [Server thread/INFO]: Paniers tressés retirés en 11740, -59, 14.
+[23:46:36] [Server thread/INFO]: Plateforme d'observation retirée en 11750, -59, 14.
+[23:46:36] [Server thread/INFO]: Statue serpent retirée en 11760, -59, 14.
+[23:46:36] [Server thread/INFO]: Arche naturelle retirée en 11770, -59, 14.
+[23:46:36] [Server thread/INFO]: Épave de tente retirée en 11780, -59, 14.
+[23:46:36] [Server thread/INFO]: Bassin ancien retiré en 11790, -59, 14.
+[23:46:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: /jungle remove and /tent remove take the twenty away, nothing left (block, collision, block entity, item)
+[23:46:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jungle: removed on the client too
+[23:46:36] [Server thread/INFO]: Set Player251's game mode to Spectator Mode
+[23:46:36] [Server thread/INFO]: Unmarked 36 chunks in minecraft:overworld from [730, -1] to [738, 2] for force loading
+[23:46:36] [Server thread/INFO]: Player251 is not riding any vehicle
+[23:46:36] [Server thread/INFO]: Set Player251's game mode to Creative Mode
+[23:46:36] [Server thread/INFO]: Set the time to 6000
+[23:46:36] [Server thread/INFO]: Target has no effects to remove
+[23:46:36] [Server thread/INFO]: Teleported Player251 to 12240.000000, -40.000000, 20.000000
+[23:46:36] [Server thread/INFO]: Marked 54 chunks in minecraft:overworld from [761, -2] to [769, 3] to be force loaded
+[23:46:36] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:46:36] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:46:38] [Server thread/INFO]: No entity was found
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: drawn by its own render handler with its own textures
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: drawn by its own render handler with its own textures
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: drawn by its own render handler with its own textures
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquids: their fog is in the game's fog modifiers
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquids: the three buckets are in the tab "Tools & Utilities" (3)
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquids: the three buckets are in the tab "Décorations nécromantiques" (3)
+[23:46:38] [Server thread/INFO]: Successfully filled 4324 block(s)
+[23:46:38] [Server thread/INFO]: No blocks were filled
+[23:46:38] [Server thread/INFO]: Successfully filled 147 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 30 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 5 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 5 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12200, -55, -4
+[23:46:38] [Server thread/INFO]: Successfully filled 1496 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 50 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 9 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12206, -56, 22
+[23:46:38] [Server thread/INFO]: Successfully filled 7 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12195, -60, 26
+[23:46:38] [Server thread/INFO]: Changed the block at 12201, -60, 26
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12195, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12195, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12198, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12198, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12201, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12201, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 4324 block(s)
+[23:46:38] [Server thread/INFO]: No blocks were filled
+[23:46:38] [Server thread/INFO]: Successfully filled 147 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 30 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 5 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 5 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12240, -55, -4
+[23:46:38] [Server thread/INFO]: Successfully filled 1496 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 50 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 9 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12246, -56, 22
+[23:46:38] [Server thread/INFO]: Successfully filled 7 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12235, -60, 26
+[23:46:38] [Server thread/INFO]: Changed the block at 12241, -60, 26
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12235, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12235, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12238, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12238, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12241, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12241, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 4324 block(s)
+[23:46:38] [Server thread/INFO]: No blocks were filled
+[23:46:38] [Server thread/INFO]: Successfully filled 147 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 30 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 5 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 5 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12280, -55, -4
+[23:46:38] [Server thread/INFO]: Successfully filled 1496 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 50 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 9 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12286, -56, 22
+[23:46:38] [Server thread/INFO]: Successfully filled 7 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12275, -60, 26
+[23:46:38] [Server thread/INFO]: Changed the block at 12281, -60, 26
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12275, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12275, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12278, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12278, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 36 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 4 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12281, -60, 19
+[23:46:38] [Server thread/INFO]: Changed the block at 12281, -57, 19
+[23:46:38] [Server thread/INFO]: Successfully filled 30 block(s)
+[23:46:38] [Server thread/INFO]: Successfully filled 3 block(s)
+[23:46:38] [Server thread/INFO]: Changed the block at 12199, -60, 34
+[23:46:38] [Server thread/INFO]: Changed the block at 12201, -60, 34
+[23:46:38] [Server thread/INFO]: Set Player251's game mode to Survival Mode
+[23:46:38] [Server thread/INFO]: Applied effect Resistance to Player251
+[23:46:38] [Server thread/INFO]: Teleported Player251 to 12197.500000, -59.000000, 14.500000
+[23:46:38] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: poured from its bucket, a source where the player looked (1)
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the bucket is empty after pouring (minecraft:bucket)
+[23:46:38] [Server thread/INFO]: Teleported Player251 to 12237.500000, -59.000000, 14.500000
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: poured from its bucket, a source where the player looked (1)
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the bucket is empty after pouring (minecraft:bucket)
+[23:46:38] [Server thread/INFO]: Teleported Player251 to 12277.500000, -59.000000, 14.500000
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: poured from its bucket, a source where the player looked (1)
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the bucket is empty after pouring (minecraft:bucket)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid sang basin floor: 1 source(s), 24 flowing
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: does not climb (0 cells above the floor)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: falls down the pillar (state 3, 3 = falling)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the cascade fills the pit below (3, corner 2)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the display cascade falls into its basin (3)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: falling on lava leaves it lava
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: lava falling on it leaves it in place
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: falling on water leaves it water (not replaced)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: side by side with lava in a trench, both stay
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the client has it
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie basin floor: 1 source(s), 24 flowing
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: does not climb (0 cells above the floor)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: falls down the pillar (state 3, 3 = falling)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the cascade fills the pit below (3, corner 2)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the display cascade falls into its basin (3)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: falling on lava leaves it lava
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: lava falling on it leaves it in place
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: falling on water leaves it water (not replaced)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: side by side with lava in a trench, both stay
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the client has it
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid essence_necrotique basin floor: 1 source(s), 24 flowing
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: spreads over the basin's floor (1 source, 24 flowing cells of 24)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: does not climb (0 cells above the floor)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: falls down the pillar (state 3, 3 = falling)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the cascade fills the pit below (3, corner 2)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the display cascade falls into its basin (3)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: no stone, cobblestone, obsidian or basalt made with lava or water (0)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: falling on lava leaves it lava
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: lava falling on it leaves it in place
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: falling on water leaves it water (not replaced)
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: side by side with lava in a trench, both stay
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the client has it
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: two sources make no third one by default (middle 2)
+[23:46:50] [Server thread/INFO]: Changed the block at 12200, -60, 34
+[23:46:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: with infiniteSources, two sources make a third (middle 1)
+[23:46:53] [Server thread/INFO]: Teleported Player251 to 12197.500000, -59.000000, 14.500000
+[23:46:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: an empty bucket picks the source up (medievalships:seau_sang)
+[23:46:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the source is gone (0)
+[23:46:53] [Server thread/INFO]: Teleported Player251 to 12237.500000, -59.000000, 14.500000
+[23:46:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: an empty bucket picks the source up (medievalships:seau_corruption_impie)
+[23:46:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the source is gone (0)
+[23:46:54] [Server thread/INFO]: Teleported Player251 to 12277.500000, -59.000000, 14.500000
+[23:46:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: an empty bucket picks the source up (medievalships:seau_essence_necrotique)
+[23:46:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the source is gone (0)
+[23:47:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: without its source the flow recedes to nothing (0 source, 0 flowing left)
+[23:47:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: without its source the flow recedes to nothing (0 source, 0 flowing left)
+[23:47:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: without its source the flow recedes to nothing (0 source, 0 flowing left)
+[23:47:07] [Server thread/INFO]: Removed every effect from Player251
+[23:47:07] [Server thread/INFO]: Teleported Player251 to 12200.500000, -62.000000, 0.500000
+[23:47:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: no effect by default
+[23:47:08] [Server thread/INFO]: Target has no effects to remove
+[23:47:08] [Server thread/INFO]: Teleported Player251 to 12240.500000, -62.000000, 0.500000
+[23:47:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: poison and slowness on contact
+[23:47:10] [Server thread/INFO]: Removed every effect from Player251
+[23:47:10] [Server thread/INFO]: Teleported Player251 to 12280.500000, -62.000000, 0.500000
+[23:47:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: weakness on contact
+[23:47:11] [Server thread/INFO]: Removed every effect from Player251
+[23:47:11] [Server thread/INFO]: Teleported Player251 to 12240.500000, -62.000000, 0.500000
+[23:47:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: no effect once "effects" is switched off
+[23:47:13] [Server thread/INFO]: Teleported Player251 to 12200.500000, -62.000000, 0.500000
+[23:47:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: hurts once "damage" is switched on (health 16.0)
+[23:47:14] [Server thread/INFO]: Teleported Player251 to 12280.500000, -57.000000, 6.500000
+[23:47:14] [Server thread/INFO]: Teleported Player251 to 12280.500000, -62.000000, 0.500000
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: puts a burning player out
+[23:47:15] [Server thread/INFO]: Applied effect Resistance to Player251
+[23:47:15] [Server thread/INFO]: Teleported Player251 to 12240.500000, -60.200000, 1.500000
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 0: y -60.200 vy 0.0000 ground true age 47931 time 47932 touches 478 | age 47931 essence_necrotique at 12280, -62, 0 s 1.00 vy -0.0784 -> -0.0088
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 1: y -60.200 vy -0.0223 ground false age 47932 time 47933 touches 480 | age 47932 corruption_impie at 12240, -61, 1 s 0.60 vy -0.0784 -> -0.0223
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 2: y -60.222 vy -0.0322 ground false age 47933 time 47934 touches 482 | age 47933 corruption_impie at 12240, -61, 1 s 0.62 vy -0.1003 -> -0.0322
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 3: y -60.255 vy -0.0359 ground false age 47934 time 47935 touches 484 | age 47934 corruption_impie at 12240, -61, 1 s 0.64 vy -0.1100 -> -0.0359
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 4: y -60.290 vy -0.0372 ground false age 47935 time 47936 touches 486 | age 47935 corruption_impie at 12240, -61, 1 s 0.66 vy -0.1136 -> -0.0372
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 5: y -60.328 vy -0.0371 ground false age 47936 time 47937 touches 488 | age 47936 corruption_impie at 12240, -61, 1 s 0.68 vy -0.1148 -> -0.0371
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 6: y -60.365 vy -0.0365 ground false age 47937 time 47938 touches 490 | age 47937 corruption_impie at 12240, -61, 1 s 0.70 vy -0.1148 -> -0.0365
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 7: y -60.401 vy -0.0356 ground false age 47938 time 47939 touches 492 | age 47938 corruption_impie at 12240, -61, 1 s 0.72 vy -0.1142 -> -0.0356
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 8: y -60.437 vy -0.0345 ground false age 47939 time 47940 touches 494 | age 47939 corruption_impie at 12240, -61, 1 s 0.74 vy -0.1133 -> -0.0345
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 9: y -60.471 vy -0.0335 ground false age 47940 time 47941 touches 496 | age 47940 corruption_impie at 12240, -61, 1 s 0.76 vy -0.1122 -> -0.0335
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 10: y -60.505 vy -0.0324 ground false age 47941 time 47942 touches 498 | age 47941 corruption_impie at 12240, -61, 1 s 0.77 vy -0.1112 -> -0.0324
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 11: y -60.537 vy -0.0313 ground false age 47942 time 47943 touches 500 | age 47942 corruption_impie at 12240, -61, 1 s 0.79 vy -0.1101 -> -0.0313
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 12: y -60.568 vy -0.0302 ground false age 47943 time 47944 touches 502 | age 47943 corruption_impie at 12240, -61, 1 s 0.81 vy -0.1091 -> -0.0302
+[23:47:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 13: y -60.599 vy -0.0292 ground false age 47944 time 47945 touches 504 | age 47944 corruption_impie at 12240, -61, 1 s 0.83 vy -0.1080 -> -0.0292
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 14: y -60.628 vy -0.0282 ground false age 47945 time 47946 touches 506 | age 47945 corruption_impie at 12240, -61, 1 s 0.84 vy -0.1070 -> -0.0282
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 15: y -60.656 vy -0.0273 ground false age 47946 time 47947 touches 508 | age 47946 corruption_impie at 12240, -61, 1 s 0.86 vy -0.1061 -> -0.0273
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 16: y -60.683 vy -0.0264 ground false age 47947 time 47948 touches 510 | age 47947 corruption_impie at 12240, -61, 1 s 0.87 vy -0.1051 -> -0.0264
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 17: y -60.710 vy -0.0264 ground false age 47948 time 47949 touches 512 | age 47948 corruption_impie at 12240, -61, 1 s 0.89 vy -0.1042 -> -0.0255
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 18: y -60.736 vy -0.0250 ground false age 47949 time 47950 touches 514 | age 47949 corruption_impie at 12240, -61, 1 s 0.90 vy -0.1042 -> -0.0250
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 19: y -60.761 vy -0.0240 ground false age 47950 time 47951 touches 516 | age 47950 corruption_impie at 12240, -61, 1 s 0.92 vy -0.1029 -> -0.0240
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: 20 ticks after entering at y -60.20 the player is at y -60.76
+[23:47:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: a player sinks slowly (0.56 blocks in 1 s; a fall: to the bottom)
+[23:47:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: swims up with the jump key (-60.76 -> -59.83)
+[23:47:17] [Server thread/INFO]: Teleported Player251 to 12200.500000, -62.000000, 1.500000
+[23:47:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the client knows the camera is in it (fog and veil): SANG
+[23:47:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid sang from inside: 95.1 % of the frame in its colour
+[23:47:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the view from inside is tinted by it (95.1 %)
+[23:47:19] [Server thread/INFO]: Teleported Player251 to 12240.500000, -62.000000, 1.500000
+[23:47:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the client knows the camera is in it (fog and veil): CORRUPTION_IMPIE
+[23:47:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie from inside: 88.9 % of the frame in its colour
+[23:47:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the view from inside is tinted by it (88.9 %)
+[23:47:20] [Server thread/INFO]: Teleported Player251 to 12280.500000, -62.000000, 1.500000
+[23:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the client knows the camera is in it (fog and veil): ESSENCE_NECROTIQUE
+[23:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid essence_necrotique from inside: 92.9 % of the frame in its colour
+[23:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the view from inside is tinted by it (92.9 %)
+[23:47:21] [Server thread/INFO]: Set Player251's game mode to Spectator Mode
+[23:47:21] [Server thread/INFO]: Teleported Player251 to 12207.500000, -55.620000, 8.500000
+[23:47:21] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid sang basin by day: 5.0 % of the frame in its colour
+[23:47:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: its basin is drawn in its own colour (5.0 %)
+[23:47:23] [Server thread/INFO]: Teleported Player251 to 12203.500000, -58.120000, 2.500000
+[23:47:24] [Server thread/INFO]: Teleported Player251 to 12208.500000, -56.620000, 27.500000
