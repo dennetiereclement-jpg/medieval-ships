@@ -1,0 +1,400 @@
+[23:46:25] [Server thread/INFO]: Teleported Player920 to 12237.500000, -59.000000, 14.500000
+[23:46:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: an empty bucket picks the source up (medievalships:seau_corruption_impie)
+[23:46:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the source is gone (0)
+[23:46:25] [Server thread/INFO]: Teleported Player920 to 12277.500000, -59.000000, 14.500000
+[23:46:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: an empty bucket picks the source up (medievalships:seau_essence_necrotique)
+[23:46:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the source is gone (0)
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: without its source the flow recedes to nothing (0 source, 0 flowing left)
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: without its source the flow recedes to nothing (0 source, 0 flowing left)
+[23:46:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: without its source the flow recedes to nothing (0 source, 0 flowing left)
+[23:46:38] [Server thread/INFO]: Removed every effect from Player920
+[23:46:38] [Server thread/INFO]: Teleported Player920 to 12200.500000, -62.000000, 0.500000
+[23:46:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: no effect by default
+[23:46:40] [Server thread/INFO]: Target has no effects to remove
+[23:46:40] [Server thread/INFO]: Teleported Player920 to 12240.500000, -62.000000, 0.500000
+[23:46:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: poison and slowness on contact
+[23:46:41] [Server thread/INFO]: Removed every effect from Player920
+[23:46:41] [Server thread/INFO]: Teleported Player920 to 12280.500000, -62.000000, 0.500000
+[23:46:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: weakness on contact
+[23:46:43] [Server thread/INFO]: Removed every effect from Player920
+[23:46:43] [Server thread/INFO]: Teleported Player920 to 12240.500000, -62.000000, 0.500000
+[23:46:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: no effect once "effects" is switched off
+[23:46:44] [Server thread/INFO]: Teleported Player920 to 12200.500000, -62.000000, 0.500000
+[23:46:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: hurts once "damage" is switched on (health 16.0)
+[23:46:46] [Server thread/INFO]: Teleported Player920 to 12280.500000, -57.000000, 6.500000
+[23:46:46] [Server thread/INFO]: Teleported Player920 to 12280.500000, -62.000000, 0.500000
+[23:46:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: puts a burning player out
+[23:46:46] [Server thread/INFO]: Applied effect Resistance to Player920
+[23:46:46] [Server thread/INFO]: Teleported Player920 to 12240.500000, -60.200000, 1.500000
+[23:46:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 0: y -60.200 vy 0.0000 ground true age 47974 time 47975 touches 490 | age 47974 essence_necrotique at 12280, -62, 0 s 1.00 vy -0.0784 -> -0.0088
+[23:46:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 1: y -60.200 vy -0.0223 ground false age 47975 time 47976 touches 492 | age 47975 corruption_impie at 12240, -61, 1 s 0.60 vy -0.0784 -> -0.0223
+[23:46:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 2: y -60.222 vy -0.0322 ground false age 47976 time 47977 touches 494 | age 47976 corruption_impie at 12240, -61, 1 s 0.62 vy -0.1003 -> -0.0322
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 3: y -60.255 vy -0.0359 ground false age 47977 time 47978 touches 496 | age 47977 corruption_impie at 12240, -61, 1 s 0.64 vy -0.1100 -> -0.0359
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 4: y -60.290 vy -0.0372 ground false age 47978 time 47979 touches 498 | age 47978 corruption_impie at 12240, -61, 1 s 0.66 vy -0.1136 -> -0.0372
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 5: y -60.328 vy -0.0371 ground false age 47979 time 47980 touches 500 | age 47979 corruption_impie at 12240, -61, 1 s 0.68 vy -0.1148 -> -0.0371
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 6: y -60.365 vy -0.0365 ground false age 47980 time 47981 touches 502 | age 47980 corruption_impie at 12240, -61, 1 s 0.70 vy -0.1148 -> -0.0365
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 7: y -60.401 vy -0.0356 ground false age 47981 time 47982 touches 504 | age 47981 corruption_impie at 12240, -61, 1 s 0.72 vy -0.1142 -> -0.0356
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 8: y -60.437 vy -0.0345 ground false age 47982 time 47983 touches 506 | age 47982 corruption_impie at 12240, -61, 1 s 0.74 vy -0.1133 -> -0.0345
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 9: y -60.471 vy -0.0335 ground false age 47983 time 47984 touches 508 | age 47983 corruption_impie at 12240, -61, 1 s 0.76 vy -0.1122 -> -0.0335
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 10: y -60.505 vy -0.0324 ground false age 47984 time 47985 touches 510 | age 47984 corruption_impie at 12240, -61, 1 s 0.77 vy -0.1112 -> -0.0324
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 11: y -60.537 vy -0.0313 ground false age 47985 time 47986 touches 512 | age 47985 corruption_impie at 12240, -61, 1 s 0.79 vy -0.1101 -> -0.0313
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 12: y -60.568 vy -0.0302 ground false age 47986 time 47987 touches 514 | age 47986 corruption_impie at 12240, -61, 1 s 0.81 vy -0.1091 -> -0.0302
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 13: y -60.599 vy -0.0292 ground false age 47987 time 47988 touches 516 | age 47987 corruption_impie at 12240, -61, 1 s 0.83 vy -0.1080 -> -0.0292
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 14: y -60.628 vy -0.0282 ground false age 47988 time 47989 touches 518 | age 47988 corruption_impie at 12240, -61, 1 s 0.84 vy -0.1070 -> -0.0282
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 15: y -60.656 vy -0.0273 ground false age 47989 time 47990 touches 520 | age 47989 corruption_impie at 12240, -61, 1 s 0.86 vy -0.1061 -> -0.0273
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 16: y -60.683 vy -0.0264 ground false age 47990 time 47991 touches 522 | age 47990 corruption_impie at 12240, -61, 1 s 0.87 vy -0.1051 -> -0.0264
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 17: y -60.710 vy -0.0264 ground false age 47991 time 47992 touches 524 | age 47991 corruption_impie at 12240, -61, 1 s 0.89 vy -0.1042 -> -0.0255
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 18: y -60.736 vy -0.0250 ground false age 47992 time 47993 touches 526 | age 47992 corruption_impie at 12240, -61, 1 s 0.90 vy -0.1042 -> -0.0250
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: tick 19: y -60.761 vy -0.0240 ground false age 47993 time 47994 touches 528 | age 47993 corruption_impie at 12240, -61, 1 s 0.92 vy -0.1029 -> -0.0240
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie: 20 ticks after entering at y -60.20 the player is at y -60.76
+[23:46:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: a player sinks slowly (0.56 blocks in 1 s; a fall: to the bottom)
+[23:46:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: swims up with the jump key (-60.76 -> -59.83)
+[23:46:49] [Server thread/INFO]: Teleported Player920 to 12200.500000, -62.000000, 1.500000
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the client knows the camera is in it (fog and veil): SANG
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid sang from inside: 95.1 % of the frame in its colour
+[23:46:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: the view from inside is tinted by it (95.1 %)
+[23:46:50] [Server thread/INFO]: Teleported Player920 to 12240.500000, -62.000000, 1.500000
+[23:46:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the client knows the camera is in it (fog and veil): CORRUPTION_IMPIE
+[23:46:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie from inside: 88.9 % of the frame in its colour
+[23:46:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: the view from inside is tinted by it (88.9 %)
+[23:46:51] [Server thread/INFO]: Teleported Player920 to 12280.500000, -62.000000, 1.500000
+[23:46:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the client knows the camera is in it (fog and veil): ESSENCE_NECROTIQUE
+[23:46:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid essence_necrotique from inside: 92.8 % of the frame in its colour
+[23:46:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: the view from inside is tinted by it (92.8 %)
+[23:46:53] [Server thread/INFO]: Set Player920's game mode to Spectator Mode
+[23:46:53] [Server thread/INFO]: Teleported Player920 to 12207.500000, -55.620000, 8.500000
+[23:46:53] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:46:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid sang basin by day: 5.0 % of the frame in its colour
+[23:46:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid sang: its basin is drawn in its own colour (5.0 %)
+[23:46:54] [Server thread/INFO]: Teleported Player920 to 12203.500000, -58.120000, 2.500000
+[23:46:55] [Server thread/INFO]: Teleported Player920 to 12208.500000, -56.620000, 27.500000
+[23:46:56] [Server thread/INFO]: Teleported Player920 to 12247.500000, -55.620000, 8.500000
+[23:46:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid corruption_impie basin by day: 17.1 % of the frame in its colour
+[23:46:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid corruption_impie: its basin is drawn in its own colour (17.1 %)
+[23:46:58] [Server thread/INFO]: Teleported Player920 to 12243.500000, -58.120000, 2.500000
+[23:46:59] [Server thread/INFO]: Teleported Player920 to 12248.500000, -56.620000, 27.500000
+[23:47:00] [Server thread/INFO]: Teleported Player920 to 12287.500000, -55.620000, 8.500000
+[23:47:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] liquid essence_necrotique basin by day: 4.4 % of the frame in its colour
+[23:47:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] liquid essence_necrotique: its basin is drawn in its own colour (4.4 %)
+[23:47:01] [Server thread/INFO]: Teleported Player920 to 12283.500000, -58.120000, 2.500000
+[23:47:02] [Server thread/INFO]: Teleported Player920 to 12288.500000, -56.620000, 27.500000
+[23:47:03] [Server thread/INFO]: Set Player920's game mode to Creative Mode
+[23:47:03] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23:47:03] [Server thread/INFO]: Applied effect Saturation to Player920
+[23:47:03] [Server thread/INFO]: Applied effect Water Breathing to Player920
+[23:47:03] [Server thread/INFO]: Unmarked 54 chunks in minecraft:overworld from [761, -2] to [769, 3] for force loading
+[23:47:03] [Server thread/INFO]: Player920 is not riding any vehicle
+[23:47:03] [Server thread/INFO]: Set the time to 6000
+[23:47:03] [Server thread/INFO]: Gamerule spawn_mobs is now set to: false
+[23:47:03] [Server thread/INFO]: Incorrect argument for command
+[23:47:03] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
+[23:47:03] [Server thread/INFO]: Teleported Player920 to 15620.000000, -48.000000, 10.000000
+[23:47:03] [Server thread/INFO]: Marked 85 chunks in minecraft:overworld from [974, -1] to [990, 3] to be force loaded
+[23:47:03] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[23:47:05] [Server thread/INFO]: Successfully filled 29920 block(s)
+[23:47:05] [Server thread/INFO]: Successfully filled 24420 block(s)
+[23:47:05] [Server thread/INFO]: No blocks were filled
+[23:47:05] [Server thread/INFO]: No blocks were filled
+[23:47:05] [Server thread/INFO]: No blocks were filled
+[23:47:05] [Server thread/INFO]: No blocks were filled
+[23:47:05] [Server thread/INFO]: No blocks were filled
+[23:47:05] [Server thread/INFO]: No blocks were filled
+[23:47:05] [Server thread/INFO]: No blocks were filled
+[23:47:05] [Server thread/INFO]: No entity was found
+[23:47:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: 44 blocks registered (44)
+[23:47:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: no plant has random ticks (no growth, spreading or withering) 
+[23:47:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the config section "vegetation" with rare particles by default (0.01)
+[23:47:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 44 blocks have their own models and textures on the client (missing: )
+[23:47:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: crossed planes, plus the same planes glowing for the glowing tips (necrotic flowers 8 quads, blood short grass 4)
+[23:47:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 44 items are in the tab "Natural Blocks" (44)
+[23:47:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: each variant's tab holds its ten plants and its soil (44 for 4 tabs)
+[23:47:05] [Server thread/INFO]: Changed the block at 15600, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15602, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15604, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15606, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15608, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15610, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15612, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15614, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15616, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15618, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15620, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15622, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15624, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15626, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15628, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15630, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15632, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15634, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15636, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15638, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15640, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15642, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15644, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15646, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15648, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15650, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15652, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15654, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15656, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15658, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15660, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15662, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15664, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15666, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15668, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15670, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15672, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15674, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15676, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15678, -60, 0
+[23:47:05] [Server thread/INFO]: Changed the block at 15600, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15602, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15604, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15606, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15608, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15610, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15612, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15614, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15616, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15618, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15620, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15622, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15624, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15626, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15628, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15630, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15632, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15634, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15636, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15638, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15640, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15642, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15644, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15646, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15648, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15650, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15652, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15654, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15656, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15658, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15660, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15662, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15664, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15666, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15668, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15670, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15672, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15674, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15676, -60, 3
+[23:47:05] [Server thread/INFO]: Changed the block at 15678, -60, 3
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Could not set the block
+[23:47:05] [Server thread/INFO]: Changed the block at 15600, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15602, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15604, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15606, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15608, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15610, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15612, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15614, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15616, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15618, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15620, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15622, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15624, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15626, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15628, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15630, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15632, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15634, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15636, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15638, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15640, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15642, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15644, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15646, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15648, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15650, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15652, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15654, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15656, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15658, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15660, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15662, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15664, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15666, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15668, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15670, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15672, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15674, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15676, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15678, -60, 9
+[23:47:05] [Server thread/INFO]: Changed the block at 15600, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15602, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15604, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15606, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15608, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15610, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15612, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15614, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15616, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15618, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15620, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15622, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15624, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15626, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15628, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15630, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15632, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15634, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15636, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15638, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15640, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15642, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15644, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15646, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15648, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15650, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15652, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15654, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15656, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15658, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15660, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15662, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15664, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15666, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15668, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15670, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15672, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15674, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15676, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15678, -60, 12
+[23:47:05] [Server thread/INFO]: Changed the block at 15600, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15602, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15604, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15606, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15608, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15610, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15612, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15614, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15616, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15618, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15620, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15622, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15624, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15626, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15628, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15630, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15632, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15634, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15636, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15638, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15640, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15642, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15644, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15646, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15648, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15650, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15652, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15654, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15656, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15658, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15660, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15662, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15664, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15666, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15668, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15670, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15672, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15674, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15676, -60, 15
+[23:47:05] [Server thread/INFO]: Changed the block at 15678, -60, 15
+[23:47:05] [Server thread/INFO]: Set Player920's game mode to Survival Mode
+[23:47:05] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23:47:05] [Server thread/INFO]: Teleported Player920 to 15640.000000, -59.000000, -4.000000
+[23:47:05] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 40 plants placed with the item by a survival player on minecraft:dirt (the item used up): 40/40 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 40 plants placed with the item by a survival player on minecraft:podzol (the item used up): 40/40 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 40 plants placed with the item by a survival player on minecraft:stone (the item used up): 40/40 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 40 plants placed with the item by a survival player on minecraft:coarse_dirt (the item used up): 40/40 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 40 plants placed with the item by a survival player on its variant's soil (the item used up): 40/40 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 40 plants refused on glass (the item kept): 40/40 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: no plant can stand over air 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the 4 soils placed with their items, shovel-mined, never carried by endermen, plants grow on them 
+[23:47:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: no collision for any plant 
+[23:47:06] [Server thread/INFO]: Teleported Player920 to 15598.500000, -59.000000, 24.500000
+[23:47:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] vegetation: walking through the field from x 15598.50 y -59.00 to x 15609.03 y -59.00
+[23:47:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: a survival player walks through a dense field without being stopped nor climbing (10.5 blocks, y -59.00)
+[23:47:09] [Server thread/INFO]: Teleported Player920 to 15625.500000, -59.000000, 21.500000
+[23:47:09] [Server thread/INFO]: No entity was found
+[23:47:09] [Server thread/INFO]: No entity was found
+[23:47:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: breaking the upper half of the tall grass breaks the lower one
+[23:47:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: breaking the lower half of the tall grass breaks the upper one
+[23:47:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the tall grass drops itself once with shears, nothing by hand (0 / 1)
+[23:47:09] [Server thread/INFO]: Killed Tall Grass (Necrotic)
+[23:47:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: a flower broken by hand drops itself (1)
+[23:47:10] [Server thread/INFO]: Killed Small Necromantic Flowers (Blood)
+[23:47:10] [Server thread/INFO]: Changed the block at 15622, -59, 24
+[23:47:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: a lower half of tall grass put alone (/setblock, a pattern) grows its upper half
+[23:47:10] [Server thread/INFO]: Successfully filled 676 block(s)
+[23:47:10] [Server thread/INFO]: Successfully filled 100 block(s)
+[23:47:10] [Server thread/INFO]: Successfully filled 300 block(s)
+[23:47:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: the closed room is completely dark (sky 0, block 0)
+[23:47:11] [Server thread/INFO]: Gamerule random_tick_speed is now set to: 1000
+[23:47:11] [Server thread/INFO]: Incorrect argument for command
+[23:47:11] [Server thread/INFO]: gamerule randomTickSpeed 1000<--[HERE]
+[23:47:21] [Server thread/INFO]: Gamerule random_tick_speed is now set to: 3
+[23:47:21] [Server thread/INFO]: Incorrect argument for command
+[23:47:21] [Server thread/INFO]: gamerule randomTickSpeed 3<--[HERE]
+[23:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: random ticks ran fast in the dark room (the control grass block under stone turned to dirt)
+[23:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: after 10 s of fast random ticks in complete darkness, all 40 plants are still there (0 missing)
+[23:47:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation: and none spread (44 plant blocks before, 44 after)
+[23:47:21] [Server thread/INFO]: Set Player920's game mode to Spectator Mode
+[23:47:21] [Server thread/INFO]: No entity was found
+[23:47:21] [Server thread/INFO]: Set the time to 6000
+[23:47:21] [Server thread/INFO]: Teleported Player920 to 15706.500000, -54.120000, -3.500000
+[23:47:21] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:47:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] vegetation sang jour: 11.03 % of the frame in its own colour
+[23:47:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] vegetation sang: the field is drawn in the variant's colours by day (11.0 %)
+[23:47:22] [Server thread/INFO]: Teleported Player920 to 15716.500000, -59.420000, 3.500000
+[23:47:23] [Server thread/INFO]: Set the time to 6000
+[23:47:23] [Server thread/INFO]: Teleported Player920 to 15736.500000, -54.120000, -3.500000
