@@ -1,0 +1,1167 @@
+lithium installed: false
+only the scenario 'caravanes' is played
+[solo] caravanes: client models: Caravans: 10 of 10 models, 10 armours, 10 with a swinging door, horse: secours (medievalships:models/entity/caravane_cheval.bbmodel) | Caravans: external horse autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json absent (horse mod not installed): the mod's own horse is drawn
+PASS [solo] caravanes: a body model (or its provisional one) for each of the 10 (10, 0 provisional)
+PASS [solo] caravanes: a horse is ready to draw (secours (medievalships:models/entity/caravane_cheval.bbmodel))
+PASS [solo] caravanes: the client's effects are hooked (client entrypoint ran)
+PASS [solo] caravanes: /caravane test succeeds (1 )
+PASS [solo] caravanes: 10 caravans of 10 types exist (10, 10 types)
+PASS [solo] caravanes: every one stands on the ground (worst 0.00)
+PASS [solo] caravanes: they belong to the player and are never saved
+PASS [solo] caravanes: /caravane liste counts them (10)
+PASS [solo] caravanes: the client has the 10 (10)
+PASS [solo] caravanes: the renderer draws them (10 drawn)
+PASS [solo] caravanes: /caravane renvoyer removes the 10 (server 0, client 0)
+PASS [solo] caravanes: nothing dropped (0 items)
+PASS [solo] caravanes: /caravane donner gives the summoning item (1 )
+PASS [solo] caravanes: a right click with the item summons the royal caravan in front (true, distance 4.35)
+PASS [solo] caravanes: the summoning item is not spent
+PASS [solo] caravanes: a right click on the caravan seats its owner on the driver's bench (seat 0)
+PASS [solo] caravanes: the client sees him driving (true, true)
+PASS [solo] caravanes: a passenger takes a seat inside (true, seat 1)
+PASS [solo] caravanes: the passenger sits where the descriptor puts the seat (off by 0.00)
+PASS [solo] caravanes: Shift steps the driver down, standing free beside it (true)
+PASS [solo] caravanes: the passenger stays aboard (seat 1)
+PASS [solo] caravanes: clicked again, back on the bench (seat 0)
+PASS [solo] caravanes: at a standstill when boarded (step 0)
+PASS [solo] caravanes: a tap on Forward goes up to the slow step (step 1, UP)
+PASS [solo] caravanes: the client sees the change of step (step 1, changes seen 0 -> 1)
+PASS [solo] caravanes: a second tap goes up to the medium step (step 2)
+[solo] caravanes: sounds heard: medievalships:vehicle.driver.kiss medievalships:vehicle.driver.rein_snap medievalships:vehicle.driver.rein_snap medievalships:vehicle.caravan.horse_neigh medievalships:vehicle.driver.click (missing events 0)
+PASS [solo] caravanes: the driver's words in a bubble over his head (medievalships.caravane.cocher.vers2.1)
+PASS [solo] caravanes: the horse reacts to the change of step (SpeedUp)
+PASS [solo] caravanes: the driver's click and reins heard at each change (2 changes heard)
+PASS [solo] caravanes: the step's horseshoes on the driver's HUD (2)
+PASS [solo] caravanes: forward at the driver's taps (11.66 blocks ahead, 0.00 aside)
+PASS [solo] caravanes: it stays on the flat ground (y -59.00)
+PASS [solo] caravanes: keeps the medium step without the key held (0.17 b/t)
+PASS [solo] caravanes: driver and passenger aboard under way
+PASS [solo] caravanes: each hoof's landing plays its step (28 steps)
+PASS [solo] caravanes: the client follows the server's caravan (0.68 blocks apart)
+PASS [solo] caravanes: the left key turns it left (-59.61 degrees)
+PASS [solo] caravanes: the hitch's angle stays within 35 degrees (33.39)
+PASS [solo] caravanes: a tap on Back goes down a step (step 1, DOWN)
+PASS [solo] caravanes: a second tap stops it (step 0, 0.00 b/t)
+PASS [solo] caravanes: Back held at a standstill backs it up (step -1, -0.05 b/t)
+PASS [solo] caravanes: Back released, it stops backing up (step 0)
+PASS [solo] caravanes: mode "maintenir": Forward held drives, Back held brakes (0.18 b/t at step 2, then 0.00)
+PASS [solo] caravanes: /caravane renvoyer for oneself (1 )
+PASS [solo] caravanes: dismissed, the driver and the passenger stand free beside it (true, true)
+PASS [solo] caravanes: horse and caravan gone together, nothing dropped (server 0, client 0, items 0)
+PASS [solo] caravanes: CaravanApi.DISMISSED heard it ([renvoi])
+PASS [solo] caravanes: CaravanApi.summon at a place and CaravanApi.board (true, true)
+[solo] caravanes: straight to the gallop: reaction REAR, the horse played Rear (reactions seen before: 12)
+PASS [solo] caravanes: three taps up to the fast step (step 3, REAR)
+PASS [solo] caravanes: up the hill path onto the top (y -55.00, z 31.59)
+PASS [solo] caravanes: climbing without a jump (largest rise 0.50 per tick)
+PASS [solo] caravanes: summoned in front of the wall and boarded
+PASS [solo] caravanes: a new summoning dismisses the previous one (true, 1 active, [remplacee])
+PASS [solo] caravanes: driven into the wall it stops against it (z -0.06 -> -0.06)
+PASS [solo] caravanes: the horse's head stays out of the wall (front at z 6.04, wall at 6)
+PASS [solo] caravanes: the wall is intact (no block broken)
+PASS [solo] caravanes: Shift + right click with the item dismisses it (0 left)
+PASS [solo] caravanes: invulnerable to blows (true, true)
+PASS [solo] caravanes: /kill removes it, nothing dropped (0, 0 items, [kill])
+PASS [solo] caravanes: the owner's disconnection dismisses his caravan (true, true, [deconnexion])
+PASS [solo] caravanes: its passenger is put down, nothing left (true, 0)
+PASS [solo] caravanes: CaravanApi.authorize / revoke keep the owner's list (true, true, true, true)
+[solo] caravanes: minecraft:chain in this game's registry: false (followed to minecraft:iron_chain: true)
+PASS [solo] caravanes: every vanilla piece of the documentation exists by its 1.21.11 id (missing [])
+PASS [solo] caravanes: the former id minecraft:chain still finds the chain
+PASS [solo] caravanes: the gametest's attachments are read (5, [])
+PASS [solo] caravanes: a royal caravan for the attachments
+PASS [solo] caravanes: attachments as this game has them: 2 themselves, 2 by their fallback, 1 not at all (Farmer's Delight absent)
+PASS [solo] caravanes: the attachments and their lights' halos are drawn (608 pieces, 304 halos)
+PASS [solo] caravanes 1.43: the block tags caravan_routes / caravan_lent are loaded (path true, planks true, sand true, grass in one false)
+PASS [solo] caravanes 1.43: a royal caravan summoned and boarded by its owner
+[solo] caravanes 1.43: pilot camera ACTIVE at local z -6.94 y 7.90, 31.00° above the horizon, 8.15 blocks from its focus, the caravan 20% of the screen's width, the road 8 blocks ahead of the horse at screen height 0.26, 0.10 over the roof
+PASS [solo] caravanes 1.43: the pilot camera looks from a driver's angle (ACTIVE, 31.00° ≤ 32°)
+PASS [solo] caravanes 1.43: the road 8 blocks ahead of the horse shows over the roof (clear by 0.10, screen height 0.26)
+PASS [solo] caravanes 1.43: E aboard opens the trunk (client true « Malle — Caravane royale », server true)
+PASS [solo] caravanes 1.43: the trunk has caravanes.trunkRows rows (3)
+PASS [solo] caravanes 1.43: closed, nobody has it open (0)
+PASS [solo] caravanes 1.43: Shift + right click on the caravan opens its trunk (client true, server true)
+PASS [solo] caravanes 1.43: the screen is titled with the caravan's name (« Malle — Caravane royale »)
+PASS [solo] caravanes 1.43: the rear door is open while the trunk is (server true)
+PASS [solo] caravanes 1.43: the client swings the door open (1.00)
+PASS [solo] caravanes 1.43: the door's bone turned to its open angle (-100.00 of -100.00 degrees)
+PASS [solo] caravanes 1.43: five diamonds moved into the trunk through its screen (diamondx5, 0 left in the inventory)
+PASS [solo] caravanes 1.43: the screen shows them at once, and what the API put (diamondx5, emeraldx7)
+PASS [solo] caravanes 1.43: closed, the door closes again (open false, door false)
+PASS [solo] caravanes 1.43: a player not allowed aboard cannot open the trunk (class_9857[])
+PASS [solo] caravanes 1.43: listed by the owner he may, not from 13 blocks away, nor once struck off (true, false, false)
+PASS [solo] caravanes 1.43: CaravanApi.openTrunk opens it (true)
+PASS [solo] caravanes 1.43: dismissed, its trunk's screen closes (server true, client aucun)
+PASS [solo] caravanes 1.43: the stack held on the cursor goes back into the inventory, nothing dropped (3 apples, 0 items on the ground)
+PASS [solo] caravanes 1.43: the trunk is the owner's: the diamonds are in it after dismissing and summoning another caravan (diamondx5)
+PASS [solo] caravanes 1.43: saved and read back with the world's data, components included (diamondx5 emeraldx7, « Épée de la malle » true)
+PASS [solo] caravanes 1.43: opened at the new caravan, the screen shows them (diamondx5)
+PASS [solo] caravanes 1.43: the owner behind his stopped caravan: its door opens (caravanes.autoDoor)
+PASS [solo] caravanes 1.43: he walks away: it closes
+PASS [solo] caravanes 1.43: CaravanApi.board on a seat inside (seat 1)
+PASS [solo] caravanes 1.43: the door opens as a passenger takes a seat inside
+PASS [solo] caravanes 1.43: and closes behind him (1.5 s)
+[solo] caravanes 1.43: on dirt_path (true): 0.20 b/t, sign 1
+[solo] caravanes 1.43: on grass_block (true): 0.17 b/t, sign 0
+[solo] caravanes 1.43: on sand (true): 0.12 b/t, sign -1
+PASS [solo] caravanes 1.43: faster on a path than on grass, slower in sand (0.20 > 0.17 > 0.12 b/t)
+PASS [solo] caravanes 1.43: by roadSpeed 1.2 and roughSpeed 0.7 (1.20, 0.70)
+PASS [solo] caravanes 1.43: the ground's sign on the driver's HUD (path 1, grass 0, sand -1)
+[solo] caravanes 1.43: done
+PASS [solo] caravanes 1.44: a caravan for the spurs, the player on its bench
+PASS [solo] caravanes 1.44: below the gallop Sprint does nothing (0 touches, 0 refusals, 4 ready)
+[solo] caravanes 1.44: gallop 0.260 b/t (step 3), with a spur: top 0.351, mean 0.351 b/t, 3 spurs left
+PASS [solo] caravanes 1.44: galloping first (0.260 b/t)
+PASS [solo] caravanes 1.44: the real Sprint key gives a touch of the spurs (1 touches, 3 left)
+PASS [solo] caravanes 1.44: the burst goes beyond the gallop (top 0.351, mean 0.351 against 0.260 b/t; +35 % asked)
+PASS [solo] caravanes 1.44: the spurs' rowels on the HUD (2 ready shown)
+PASS [solo] caravanes 1.44: the horse answers each touch and its sounds are played (2 answers, 2 sounds)
+[solo] caravanes 1.44: four spurs spent (4 touches, 0 left), burst over 39 ticks after the last; refused: 0.260 -> 0.221 b/t
+PASS [solo] caravanes 1.44: four spurs, spent one per touch (4, 0 left)
+PASS [solo] caravanes 1.44: with none left the horse refuses (1 refusal)
+PASS [solo] caravanes 1.44: and slows down a little (0.260 -> 0.221 b/t)
+[solo] caravanes 1.44: a spur back 64 ticks after the stop began (the burst ended about 60 ticks before), client sees 1 ready, charge 0.0
+PASS [solo] caravanes 1.44: a spur comes back after a while, seen by the client (64 ticks, 1)
+PASS [solo] caravanes 1.44: mode "maintenir": Sprint at the gallop spurs too (0.260 -> 0.351 b/t, 1 touch)
+PASS [solo] caravanes 1.44: a caravan at the start of the L road
+[solo] caravanes 1.44: L road: horse on the path 98 % of 313 ticks, followed 327 ticks, final yaw -89.825 (body -89.496), at x 30.095 z 11.968, articulation up to 23.813
+PASS [solo] caravanes 1.44: launched with no direction, the horse follows the L road's turn (yaw -89.825, on the second leg)
+PASS [solo] caravanes 1.44: and stays on the road (horse on the path 98 % of the way)
+PASS [solo] caravanes 1.44: the HUD's road sign moves while the horse follows (true, 1098 frames)
+[solo] caravanes 1.44: right held: yaw -89.825 -> -80.465, following false; released, following again after 12 ticks
+PASS [solo] caravanes 1.44: the Right key takes the reins back at once (yaw -89.825 -> -80.465)
+PASS [solo] caravanes 1.44: released, the horse follows the road again after about half a second (12 ticks)
+[solo] caravanes 1.44: T road: horse on the path 98 %, final yaw -89.293 (left), z 21.927
+PASS [solo] caravanes 1.44: at a T the horse turns onto the bar and stays on the road (yaw -89.293, 98 % on the path)
+[solo] caravanes 1.44: done
+PASS [solo] caravanes 1.44: solid by default, a royal caravan summoned in its lane (true, true)
+[solo] caravanes 1.44: walking at the flank for 2 s: stopped at local x 1.61 (the flank at 1.31, the player's half width 0.3), depth 0.00, the server has him at 1.61
+PASS [solo] caravanes 1.44: a player walking at the flank stops against it (local x 1.61, flank + half width 1.61)
+PASS [solo] caravanes 1.44: the server sees him there too (1.61)
+PASS [solo] caravanes 1.44: a player stands on the roof (feet at local y 4.62, roof 4.62, on ground true)
+[solo] caravanes 1.44: on the roof while it rolled 4.95 blocks: local x 0.00 -> 0.00, z 0.09 -> 0.09, feet off the roof by 0.00 at worst
+PASS [solo] caravanes 1.44: standing on the roof he is carried along (4.95 blocks rolled, moved on the roof by 0.00)
+PASS [solo] caravanes 1.44: over 5 s on the roof in survival, not taken for a flying player (still connected)
+PASS [solo] caravanes 1.44: Shift steps the driver down beside it, free of its body and horse (true, local 2.42, 2.96, depth 0.00 / 0.00)
+[solo] caravanes 1.44: the team rolled into the player: local x 0.25 -> 1.97, z 7.00 -> 1.56, deepest in its boxes 0.00, shoves 9; the villager at local x -1.60, z 3.12, depth 0.00, server shoves 11
+PASS [solo] caravanes 1.44: a team rolling into a player shoves him out of its way, never through him (deepest 0.00, 9 shoves)
+PASS [solo] caravanes 1.44: ... aside of its path (local x 1.97)
+PASS [solo] caravanes 1.44: and a villager in its way too, unhurt (depth 0.00)
+[solo] caravanes 1.44: the mouse alone (real cursor): orbit 81.00°, free look true, button held false, phase ACTIVE
+PASS [solo] caravanes 1.44: driving, the mouse alone turns the camera round the caravan (81.00°, no button)
+PASS [solo] caravanes 1.44: ... the player and the caravan not turned (yaw -105.00 -> -105.00)
+PASS [solo] caravanes 1.44: at a standstill the camera stays where the mouse left it (81.00 -> 81.00° after 5.5 s)
+[solo] caravanes 1.44: rolling without the mouse: 81.00° before the 4.00 s (speed 0.09, rolled untouched 2.28 s), 29.91° after, 0.07° 6 s later
+PASS [solo] caravanes 1.44: rolling, it swings back behind progressively after the delay (81.00 -> 29.91 -> 0.07°)
+[solo] caravanes 1.44: the body's sway at the trot drawn with swayScale 1.80
+PASS [solo] caravanes 1.44: the key "Appeler ma caravane" is registered (H)
+PASS [solo] caravanes 1.44: a whistle without a caravan summoned: told, none summoned (NONE)
+PASS [solo] caravanes 1.44: the key makes the caravan set off towards its owner, 20.00 blocks away (call true)
+PASS [solo] caravanes 1.44: the whistle sent and heard (1 sent, 1 heard)
+[solo] caravanes 1.44: called from 20.00 blocks, arrived in 136 ticks at 3.89 blocks from the horse's chest (top speed 0.17 b/t, 0.00 blocks aside at most)
+PASS [solo] caravanes 1.44: it stops a few blocks from him (3.89 blocks, arrivals 1, speed 0.00)
+PASS [solo] caravanes 1.44: it came at a trot, straight (0.17 b/t, 0.00 aside)
+PASS [solo] caravanes 1.44: already there: told; again at once: ignored (ALREADY_HERE, null)
+PASS [solo] caravanes 1.44: beyond caravanes.whistleRange: « trop loin », it stays (TOO_FAR)
+PASS [solo] caravanes 1.44: aboard: told (ABOARD)
+PASS [solo] caravanes 1.44: a wall on its way: it stops before it, « bloquée » (blocks 1, horse at z 28.14, wall at 30)
+PASS [solo] caravanes 1.44: /caravane robe noir: synced to the client, drawn (noir, medievalships:textures/entity/caravane_cheval_noir.png)
+PASS [solo] caravanes 1.44: /caravane robe palomino balzanes: the coat and its markings drawn (palomino/balzanes, medievalships:textures/entity/caravane_cheval_palomino.png, medievalships:textures/entity/caravane_cheval_marques_balzanes.png)
+PASS [solo] caravanes 1.44: the coat is saved, his next caravan wears it (palomino/balzanes / palomino/balzanes)
+PASS [solo] caravanes 1.44: CaravanApi.setCoat sets a coat at once, refuses an unknown one
+PASS [solo] caravanes 1.44: seated inside in the rain, the rain on the canvas is heard (volume 0.55)
+PASS [solo] caravanes 1.44: louder in a thunderstorm (0.55 -> 0.99)
+PASS [solo] caravanes 1.44: drops drip off the eaves (273 in 13 s)
+PASS [solo] caravanes 1.44: outside, the canvas' rain fades away (0.00)
+[solo] caravanes 1.44: rain on the canvas 0.55, in the thunderstorm 0.99, loops started 1
+PASS [solo] caravanes 1.44: on a trip, the driver whistles or talks by himself after 20 s of travel (after 20.50 s: Line[kind=4, index=7, answer=1])
+PASS [solo] caravanes 1.44: a tune forced by the API is played on the client (vehicle.driver.tune_3, playing true)
+PASS [solo] caravanes 1.44: the same tune for everybody (server Line[kind=1, index=2, answer=0], client Line[kind=1, index=2, answer=0])
+PASS [solo] caravanes 1.44: notes rise from the driver while he whistles (3)
+PASS [solo] caravanes 1.44: a change of step stops the tune at once (Line[kind=0, index=0, answer=0])
+PASS [solo] caravanes 1.44: words to the horse in the driver's bubble (Line[kind=2, index=0, answer=1], « medievalships.caravane.cocher.parole.1 »)
+PASS [solo] caravanes 1.44: the horse answers its driver now and then (~ears)
+[solo] caravanes 1.44: done (11 coats to choose from)
+PASS [solo] caravanes 1.46: the archmage's caravan beside, for its lanterns' glass
+PASS [solo] caravanes 1.46: by day the outside lanterns are out
+PASS [solo] caravanes 1.46: at dusk the lanterns are lit (DUSK)
+PASS [solo] caravanes 1.46: the driver raises his arm to light them (1.00)
+PASS [solo] caravanes 1.46: the driver says so at dusk (DUSK)
+PASS [solo] caravanes 1.46: the striker is heard at each lantern (12)
+PASS [solo] caravanes 1.46: the lanterns are drawn lit (1072)
+PASS [solo] caravanes 1.46: at night the inside lantern is lit while somebody sits inside, out otherwise
+PASS [solo] caravanes 1.46: by day they are put out again, a snuffed flame heard at each (12)
+PASS [solo] caravanes 1.46: drawn out by day (lanterns 1494, hanging lights 3609)
+PASS [solo] caravanes 1.46: caravanes.lanternsAuto false: always lit
+PASS [solo] caravanes 1.46: the rain setting in is noticed by the driver (RAIN)
+PASS [solo] caravanes 1.46: the rain's words in the driver's bubble (Line[kind=3, index=1, answer=0], « medievalships.caravane.cocher.situation.pluie.2 »)
+PASS [solo] caravanes 1.46: the words in French in every language (« La nuit tombe… allumons les lanternes. »)
+PASS [solo] caravanes 1.46: under the rain the body gets wet (0.92)
+PASS [solo] caravanes 1.46: the snow lies on the roof and the luggage (76718 quads, level 1.00)
+PASS [solo] caravanes 1.46: wet and muddy, synced to the client (1.00, 1.00)
+PASS [solo] caravanes 1.46: it dries in the sun (0.92 after 5 s)
+PASS [solo] caravanes 1.46: the bond's meal: the driver's thanks queued (MEAL)
+PASS [solo] caravanes 1.46: a named horse called by its name (« Tout doux, Tonnerre… »)
+PASS [solo] caravanes 1.46: the player who whistles brings his hand to his mouth (1.00)
+[solo] caravanes 1.46: life aboard and the weather done (115 words in context)
+PASS [solo] caravanes 1.48.1: a royal caravan parked, nobody aboard
+PASS [solo] caravanes 1.48.1: summoned by day, its lanterns are out at once
+PASS [solo] caravanes 1.48.1: by day, out and no light block (0 held, 0 about)
+PASS [solo] caravanes 1.48.1: by day its windows are drawn out (38 frames)
+PASS [solo] caravanes 1.48.1: midnight, parked without a driver: lit (lanternLight off: no light block)
+PASS [solo] caravanes 1.48.1: at night its windows are drawn lit (17 frames)
+PASS [solo] caravanes 1.48.1: three light blocks of level 13 at its lanterns and its middle ([class_2338{x=21009, y=-57, z=21}, class_2338{x=21008, y=-57, z=15}, class_2338{x=21008, y=-58, z=18}], 3 about)
+PASS [solo] caravanes 1.48.1: the ground along its sides lit (block light left, right, front, rear [10, 10, 9, 10], without: [0, 0, 0, 0])
+PASS [solo] caravanes 1.48.1: the client sees the ground lit too [10, 10]
+PASS [solo] caravanes 1.48.1: set and taken back, the lights fire no observer (0)
+PASS [solo] caravanes 1.48.1: never in place of a block, a cobweb, a snow layer: two above (minecraft:glass, minecraft:cobweb, minecraft:snow, minecraft:light)
+PASS [solo] caravanes 1.48.1: the lights taken back, the blocks put there kept (minecraft:oak_planks, minecraft:glass, minecraft:cobweb, minecraft:snow, minecraft:air, 0)
+PASS [solo] caravanes 1.48.1: rolled 6 blocks, its lights follow it, none left behind (3 held, 0 left, 3 about; set 33, taken back 29)
+PASS [solo] caravanes 1.48.1: summoned at night: lit at once, without waiting for the driver (-1, 3 lights)
+PASS [solo] caravanes 1.48.1: the client that sees it come at night sees it lit
+PASS [solo] caravanes 1.48.1: noon: out, no light block left (0)
+PASS [solo] caravanes 1.48.1: under a roof at noon: lit with its lights (3); the roof gone: out
+PASS [solo] caravanes 1.48.1: a thunderstorm at noon lights them, clear weather puts them out (true, true)
+PASS [solo] caravanes 1.48.1: dismissed at night (3 lights): no light block left, none saved (0, 0)
+PASS [solo] caravanes 1.48.1: a light block left by a crash is taken back by the cleanup (minecraft:air, 0 saved)
+[solo] caravanes 1.48.1: the lanterns' light done (ground [10, 10, 9, 10], 33 set, 29 taken back)
+PASS [solo] caravanes 1.46: the key "Flatter le cheval" is registered (G)
+[solo] caravanes 1.46: a carrot by the right click: spurs 1 -> 2 / 4, bond 0.00 -> 4.00, carrots 3 -> 2, client: care 1 (CARROT, EatingHalfHeight)
+PASS [solo] caravanes 1.46: a caravan, three spurs spent, a place beside the horse within reach (true)
+PASS [solo] caravanes 1.46: a carrot given on foot by the real right click: eaten, one spur back, not boarded (2 ready, 2 carrots left)
+PASS [solo] caravanes 1.46: the meal raises the bond (0.00 -> 4.00 points)
+PASS [solo] caravanes 1.46: the horse eats on the client (EatingHalfHeight, CARROT, played 1)
+PASS [solo] caravanes 1.46: the spurs and the bond synced (2 ready, level 0.16)
+PASS [solo] caravanes 1.46: CaravanBond.FED told (1)
+PASS [solo] caravanes 1.46: again at once: not hungry, the carrot kept (2)
+PASS [solo] caravanes 1.46: a carrot in hand, a click on the body still boards it (riding true)
+PASS [solo] caravanes 1.46: a hay bale brings all the spurs back (4 / 4)
+PASS [solo] caravanes 1.46: a golden carrot: all the spurs back and the golden one (4 / 4 + 1, client 1)
+PASS [solo] caravanes 1.46: a renamed name tag on the horse names it, read on the client (Pommeau / Pommeau, tag used true)
+PASS [solo] caravanes 1.46: /caravane nom Brindille, read on the client (1, Brindille)
+PASS [solo] caravanes 1.46: /caravane cheval and /caravane nom answer (1, 1)
+PASS [solo] caravanes 1.46: CaravanApi.setHorseName: the same name changes nothing, a blank one clears it
+PASS [solo] caravanes 1.46: the key G on the bench strokes the horse (1 sent, 1 stroke)
+PASS [solo] caravanes 1.46: the stroke raises the bond (18.00 -> 19.50)
+PASS [solo] caravanes 1.46: the horse answers and the driver pats its neck on the client (Petted, pat -0.44)
+PASS [solo] caravanes 1.46: again at once: nothing (0 stroke)
+PASS [solo] caravanes 1.46: the golden rowel on the HUD (64 frames)
+[solo] caravanes 1.46: three hearts: 3 gained, spurs 4 -> 5 (client 5), level 3.54, HUD 3 hearts, flash frames 21, whistle +16.00
+PASS [solo] caravanes 1.46: three hearts, synced (3 / 3)
+PASS [solo] caravanes 1.46: three hearts: one spur more, on the server and the client (4 -> 5)
+PASS [solo] caravanes 1.46: the hearts on the HUD, the new one flashing, the hearts played (3, 21 flash frames)
+PASS [solo] caravanes 1.46: two hearts and more: the whistle heard 16.00 blocks farther
+PASS [solo] caravanes 1.46: three hearts at once: HEART_GAINED told once, with 3 hearts (1 times, 3)
+[solo] caravanes 1.46: a husk near the moving team (0.09 b/t): by day 0 fright, at night after 8 ticks: care 3 (Spook), looks 71.80 deg, head 71.80
+PASS [solo] caravanes 1.46: by day, a monster near does not scare it (0)
+PASS [solo] caravanes 1.46: at night, a monster near the moving team scares it (after 8 ticks)
+PASS [solo] caravanes 1.46: ears pinned, it looks at the monster on its left (Spook, 71.80 deg)
+[solo] caravanes 1.46: an explosion 4 blocks away: shyings 1, speed 0.09 -> 0.05 -> 0.09 b/t, client care 4 (Spook)
+PASS [solo] caravanes 1.46: an explosion near: the horse shies, seen on the client (1)
+PASS [solo] caravanes 1.46: a brief slowdown, never a stop (0.09 -> 0.05 -> 0.09 b/t)
+PASS [solo] caravanes 1.46: five hearts: the horse greets its owner coming near (5 hearts, after 1 ticks, HeadToss, looks 90.00 deg)
+[solo] caravanes 1.46: done (events: 2 hearts, 3 meals, 1 strokes, 1 frights, 1 shyings, 1 greetings, 4 names)
+PASS [solo] caravanes 1.47: the finery's model is loaded
+PASS [solo] caravanes 1.47: the tab's advancements revoked before the test
+PASS [solo] caravanes 1.47: the royal caravan summoned
+PASS [solo] caravanes 1.47: summoned, the tab "Caravanes" opens (root and "En route !" granted)
+[solo] caravanes 1.47: red dye on the body: canvas 14, saved 14, hand minecraft:red_dye x1
+PASS [solo] caravanes 1.47: a dye on the body dyes the canvas red, saved for the owner (14, 14)
+PASS [solo] caravanes 1.47: the dye used up in survival (1 left)
+PASS [solo] caravanes 1.47: the client reads the canvas red (14)
+PASS [solo] caravanes 1.47: the red canvas's texture is made and drawn (1 made)
+PASS [solo] caravanes 1.47: "Couleurs de voyage" granted
+PASS [solo] caravanes 1.47: the same colour again is refused, the dye kept (1)
+PASS [solo] caravanes 1.47: the water bucket washes the canvas (-1)
+PASS [solo] caravanes 1.47: the bucket kept (minecraft:water_bucket)
+PASS [solo] caravanes 1.47: a feather on the horse gives it a plume, the feather used (p:, hand -)
+PASS [solo] caravanes 1.47: a blue dye colours the plume (p:blue)
+PASS [solo] caravanes 1.47: three flowers make the garland, a fourth is refused (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower, hand x1)
+PASS [solo] caravanes 1.47: a bell gives the collar its bells: the whole finery (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower;g)
+PASS [solo] caravanes 1.47: "Paré pour la fête" granted
+PASS [solo] caravanes 1.47: the client reads the finery (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower;g)
+PASS [solo] caravanes 1.47: the plume, the garland and the bells are drawn (195 pieces in 10 ticks)
+[solo] caravanes 1.47: rolled 7.15 blocks, biomes minecraft:plains, bells rung 13
+PASS [solo] caravanes 1.47: the journal counts the road rolled (7.15 blocks, 7.2 rolled)
+PASS [solo] caravanes 1.47: the journal notes the biome crossed (minecraft:plains)
+PASS [solo] caravanes 1.47: the bells ring with the horse's steps (13)
+PASS [solo] caravanes 1.47: "Premier relais" not yet (a few blocks)
+PASS [solo] caravanes 1.47: the shears take the bells off and give them back (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower, bells 0 -> 1)
+PASS [solo] caravanes 1.47: "Un nom pour la route" granted
+PASS [solo] caravanes 1.47: the hooks of the integration (an arrival, a beast tied, a villager aboard) grant their advancements
+PASS [solo] caravanes 1.47: /caravane carnet answers (1 )
+[solo] caravanes 1.47: advancements of the tab: 7 (the root aside), counters: dyed 1, washed 1, adorned 5, sheared 1, granted 12
+PASS [solo] caravanes 1.47: advancements granted (7)
+PASS [solo] caravanes 1.47: the ten caravans each dyed on the client (10)
+PASS [solo] caravanes 1.47: the ten dyed textures made (10, 10 kept)
+[solo] caravanes 1.47: finery, dye and journal done
+[solo] caravanes 1.48: bardings read: fallback royale=40 guerrier=40 druide=40 arcanique=40 ingenieur=40 industrielle=40 ruines=40 corsaire=40 archimage=40 chasseur_dragons=40
+PASS [solo] caravanes 1.49.2: the ten bardings read, forty pans of cloth each (fallback royale=40 guerrier=40 druide=40 arcanique=40 ingenieur=40 industrielle=40 ruines=40 corsaire=40 archimage=40 chasseur_dragons=40)
+PASS [solo] caravanes 1.48: /caravane armure tells the choice and the styles (1)
+PASS [solo] caravanes 1.48: an unknown barding is refused (Armure inconnue : licorne. Styles : auto, aucune, royale, guerrier, druide, arcanique, ingenieur, industrielle, ruines, corsaire, archimage, chasseur_dragons.)
+PASS [solo] caravanes 1.48: /caravane armure guerrier saved for the owner (1, guerrier)
+PASS [solo] caravanes 1.48: the royal caravan summoned
+[solo] caravanes 1.48: royal caravan, armour on the client: guerrier -> guerrier
+PASS [solo] caravanes 1.48: the client reads the warrior's barding on the royal horse (guerrier, guerrier)
+PASS [solo] caravanes 1.48: /caravane armure aucune: the horse bare on the client (aucune)
+PASS [solo] caravanes 1.48: /caravane armure auto: its own barding again, nothing saved (royale)
+PASS [solo] caravanes 1.48: the setting off refuses the choice, the saved one kept (-1, corsaire)
+[solo] caravanes 1.48: full speed: cloth flare up to 23.07 deg, lean 24.99 deg, pans posed 269 times
+PASS [solo] caravanes 1.48: at full speed the cloth flares (23.07 deg)
+PASS [solo] caravanes 1.48: at full speed the cloth trails behind (24.99 deg)
+PASS [solo] caravanes 1.48: the pans posed frame by frame (269)
+PASS [solo] caravanes 1.48: the horse at full speed photographed in profile
+PASS [solo] caravanes 1.48: the finery worn with the dragon hunters' barding (chasseur_dragons, p:red;f:minecraft:poppy;f:minecraft:cornflower;f:minecraft:oxeye_daisy;g)
+PASS [solo] caravanes 1.48: the ten horses each in its own barding on the client (10/10)
+[solo] caravanes 1.49.2: camp: the horse free on its lead true
+[solo] caravanes 1.49.2: camp: capture 0, the horse's activity 1
+[solo] caravanes 1.49.2: camp: capture 1, the horse's activity 0
+[solo] caravanes 1.48: bardings done
+PASS [solo] caravanes 1.48.1: the 9 airs are known to the client (9)
+PASS [solo] caravanes 1.48.1: on a trip the driver starts a whole air by himself (after 20.25 s: Line[kind=4, index=3, answer=0])
+PASS [solo] caravanes 1.48.1: the air is played on the client (air.claire_lune, Line[kind=4, index=3, answer=0])
+PASS [solo] caravanes 1.48.1: the same air for everybody (server Line[kind=4, index=3, answer=0], client Line[kind=4, index=3, answer=0])
+PASS [solo] caravanes 1.48.1: the driver's gesture follows the air (the head nodding to it)
+PASS [solo] caravanes 1.48.1: the air follows the caravan (moved 3.60 blocks, the sound 0.00 then 0.00 blocks from the driver's eyes)
+PASS [solo] caravanes 1.48.1: a change of step stops the air with a short fade (fondu vol 0.60, then fini)
+PASS [solo] caravanes 1.48.1: the driver gets down, the air stops (joue -> fondu vol 0.67 -> fini)
+PASS [solo] caravanes 1.48.1: the caravan dismissed, its air fades out (joue vol 0.80 -> fondu vol 0.67 -> fini)
+PASS [solo] caravanes 1.48.1: urgent words cut the air short (Line[kind=3, index=42, answer=2], then fini)
+[solo] caravanes 1.48.1: airs started 5, stopped short 3
+[solo] caravanes 1.48.1: airs done
+PASS [solo] caravanes 1.48.1: the royal caravan summoned, the player on its bench
+[solo] caravanes 1.48.1: standstill: left open 0.55, right 0.55, front rx 0.04 (posed 310)
+PASS [solo] caravanes 1.48.1: the roof's borders posed frame by frame (310)
+PASS [solo] caravanes 1.48.1: at a standstill the borders hang, swaying a little (left 0.55, right 0.55 deg)
+PASS [solo] caravanes 1.48.1: each side turns outwards only, in mirror (left rz -0.55, right rz 0.55)
+[solo] caravanes 1.48.1: walk: left open 6.94, right 6.94, front rx -4.05
+PASS [solo] caravanes 1.48.1: at the walk they open out a little (left 6.94, right 6.94 deg)
+[solo] caravanes 1.48.1: capture caravanes_1481_pas_gauche: orbit 90.00 deg, camera at 89.71 deg from the caravan's front
+[solo] caravanes 1.48.1: gallop: left open 23.13, right 23.13, front rx -12.57, left rz -23.13, right rz 23.13
+PASS [solo] caravanes 1.48.1: at the gallop they flare out wider (left 23.13, right 23.13 deg)
+PASS [solo] caravanes 1.48.1: the left one out to the left, the right one out to the right (rz -23.13, 23.13)
+PASS [solo] caravanes 1.48.1: both sides alike going straight (23.13, 23.13)
+PASS [solo] caravanes 1.48.1: the front border swept back (rx -12.57)
+[solo] caravanes 1.48.1: capture caravanes_1481_galop_gauche: orbit 90.00 deg, camera at 90.10 deg from the caravan's front
+[solo] caravanes 1.48.1: capture caravanes_1481_galop_droite: orbit -90.00 deg, camera at -90.10 deg from the caravan's front
+[solo] caravanes 1.48.1: capture caravanes_1481_galop_avant: orbit -180.00 deg, camera at 0.00 deg from the caravan's front
+[solo] caravanes 1.48.1: capture caravanes_1481_virage: orbit -180.00 deg, camera at 9.25 deg from the caravan's front
+[solo] caravanes 1.48.1: right turn: left open 25.96, right 21.12
+PASS [solo] caravanes 1.48.1: in a right turn the outer side opens wider (left 25.96, right 21.12 deg)
+[solo] caravanes 1.48.1: driver: camera orbit 90.00 -> 90.00 deg, aim 90.00 deg from the caravan; head on the render state: yaw 3.13, pitch 3.00 (articulation 6.26)
+PASS [solo] caravanes 1.48.1: the camera turned 90 deg, the driver's head on the render state looks straight ahead (yaw 3.13, pitch 3.00)
+PASS [solo] caravanes 1.48.1: ... his aim (the clicks) unchanged, still turned (90.00 deg)
+PASS [solo] caravanes 1.48.1: ... the camera unchanged (90.00 -> 90.00 deg)
+[solo] caravanes 1.48.1: camera lowered for the driver's captures: orbit pitch -15.00
+[solo] caravanes 1.48.1: capture caravanes_1481_cocher_trois_quarts: orbit 135.00 deg, camera at 44.74 deg from the caravan's front
+[solo] caravanes 1.48.1: capture caravanes_1481_cocher_face: orbit -180.00 deg, camera at 0.00 deg from the caravan's front
+[solo] caravanes 1.48.1: roof borders and driver's gaze done
+PASS [solo] caravanes 1.45: the ten caravans in a row for the measure (10)
+[solo] caravanes 1.45: pres_jour (13 blocks), as 1.44.0: 5.3 ms/frame on average, 6.1 at the 95th percentile, 31607 quads, 147 attachments, 10.0 caravans drawn (0.0 with their level of detail, 0.0 without their interior, 10.0 with it), 138 frames
+[solo] caravanes 1.45: pres_jour (13 blocks), 1.45.0: 2.7 ms/frame on average, 3.0 at the 95th percentile, 28423 quads, 92 attachments, 10.0 caravans drawn (0.0 with their level of detail, 10.0 without their interior, 0.0 with it), 163 frames
+[solo] caravanes 1.45: pres_jour: 49 % less time (51 % at the 95th percentile), 10 % fewer quads
+PASS [solo] caravanes 1.45: pres_jour: the ten caravans are drawn both ways (10.00, 10.00)
+[solo] caravanes 1.45: pres_jour: 0.126 % of the pixels differ between the two ways
+PASS [solo] caravanes 1.45: at 13 blocks, the picture does not change (0.126 % of the pixels)
+[solo] caravanes 1.45: pres_nuit (13 blocks), as 1.44.0: 5.6 ms/frame on average, 7.1 at the 95th percentile, 31610 quads, 147 attachments, 10.0 caravans drawn (0.0 with their level of detail, 0.0 without their interior, 10.0 with it), 132 frames
+[solo] caravanes 1.45: pres_nuit (13 blocks), 1.45.0: 3.0 ms/frame on average, 3.5 at the 95th percentile, 28423 quads, 92 attachments, 10.0 caravans drawn (0.0 with their level of detail, 10.0 without their interior, 0.0 with it), 154 frames
+[solo] caravanes 1.45: pres_nuit: 46 % less time (50 % at the 95th percentile), 10 % fewer quads
+PASS [solo] caravanes 1.45: pres_nuit: the ten caravans are drawn both ways (10.00, 10.00)
+[solo] caravanes 1.45: loin_jour (40 blocks), as 1.44.0: 5.2 ms/frame on average, 5.9 at the 95th percentile, 31238 quads, 147 attachments, 10.0 caravans drawn (0.0 with their level of detail, 0.0 without their interior, 10.0 with it), 175 frames
+[solo] caravanes 1.45: loin_jour (40 blocks), 1.45.0: 2.0 ms/frame on average, 2.2 at the 95th percentile, 14197 quads, 59 attachments, 10.0 caravans drawn (10.0 with their level of detail, 10.0 without their interior, 0.0 with it), 260 frames
+[solo] caravanes 1.45: loin_jour: 61 % less time (63 % at the 95th percentile), 55 % fewer quads
+PASS [solo] caravanes 1.45: loin_jour: the ten caravans are drawn both ways (10.00, 10.00)
+[solo] caravanes 1.45: loin_jour: 0.472 % of the pixels differ between the two ways
+[solo] caravanes 1.45: loin_nuit (40 blocks), as 1.44.0: 5.2 ms/frame on average, 5.3 at the 95th percentile, 31238 quads, 147 attachments, 10.0 caravans drawn (0.0 with their level of detail, 0.0 without their interior, 10.0 with it), 177 frames
+[solo] caravanes 1.45: loin_nuit (40 blocks), 1.45.0: 2.0 ms/frame on average, 2.4 at the 95th percentile, 14199 quads, 59 attachments, 10.0 caravans drawn (10.0 with their level of detail, 10.0 without their interior, 0.0 with it), 215 frames
+[solo] caravanes 1.45: loin_nuit: 61 % less time (56 % at the 95th percentile), 55 % fewer quads
+PASS [solo] caravanes 1.45: loin_nuit: the ten caravans are drawn both ways (10.00, 10.00)
+[solo] caravanes 1.45: a piece "interior" in each, the doors closed, from 13 blocks: 2.8 ms/frame on average, 3.1 at the 95th percentile, 28419 quads, 0 attachments, 10.0 caravans drawn (0.0 with their level of detail, 10.0 without their interior, 0.0 with it), 148 frames
+PASS [solo] caravanes 1.45: the doors closed, seen from outside, the insides are left out (10.00 caravans without, 0.00 with)
+PASS [solo] caravanes 1.45: the royale caravan of the row
+[solo] caravanes 1.45: its owner at the rear of the royale caravan (door 1.00, camera inside false): 1.4 ms/frame on average, 1.5 at the 95th percentile, 12443 quads, 1 attachments, 5.0 caravans drawn (0.0 with their level of detail, 4.0 without their interior, 1.0 with it), 148 frames
+PASS [solo] caravanes 1.45: through the open rear door, the inside is drawn (door 1.00, 1.00 caravans with their inside)
+[solo] caravanes 1.45: porte_ouverte: 0.000 % of the pixels differ between the two ways
+PASS [solo] caravanes 1.45: through the open rear door, the picture does not change (0.000 % of the pixels)
+[solo] caravanes 1.45: seated in the royale caravan (door 0.00, camera inside true): 1.4 ms/frame on average, 1.6 at the 95th percentile, 12565 quads, 1 attachments, 5.0 caravans drawn (0.0 with their level of detail, 4.0 without their interior, 1.0 with it), 149 frames
+PASS [solo] caravanes 1.45: seated inside, the inside is drawn (seated true, door 0.00, camera inside true, 1.00 caravans with their inside)
+[solo] caravanes 1.45: siege: 0.000 % of the pixels differ between the two ways
+PASS [solo] caravanes 1.45: seated inside, the picture does not change (0.000 % of the pixels)
+[solo] caravanes 1.45: server, still, as 1.44.0: a caravan's tick 51.4 µs (vanilla entity 15.8, motion 34.5, shoving and carrying 0.8); the boxes given to the movement code 0.0 µs per tick (0 queries, 0.00 µs each, 0 boxes, 0 shoves in 100 ticks)
+[solo] caravanes 1.45: server, still, 1.45.0: a caravan's tick 49.3 µs (vanilla entity 15.5, motion 32.8, shoving and carrying 0.8); the boxes given to the movement code 0.0 µs per tick (0 queries, 0.00 µs each, 0 boxes, 0 shoves in 100 ticks)
+[solo] caravanes 1.45: server, rolling among 20 sheep, as 1.44.0: a caravan's tick 102.1 µs (vanilla entity 16.3, motion 68.5, shoving and carrying 17.0); the boxes given to the movement code 103.1 µs per tick (6916 queries, 1.49 µs each, 5209 boxes, 439 shoves in 100 ticks)
+[solo] caravanes 1.45: server, rolling among 20 sheep, 1.45.0: a caravan's tick 107.0 µs (vanilla entity 16.3, motion 66.1, shoving and carrying 24.2); the boxes given to the movement code 90.9 µs per tick (11057 queries, 0.82 µs each, 11471 boxes, 939 shoves in 100 ticks)
+PASS [solo] caravanes 1.45: the server's cost of the caravans is measured (6916.00 queries as 1.44.0, 11057.00 cached)
+PASS [solo] caravanes 1.46: a caravan before the mound, the player on its bench
+[solo] caravanes 1.46: mound 1:3, 6 high: gallop on the flat 0.260 b/t (0.260 set); grade up to 0.320, climbing at 0.192 b/t at the least; grade down to -0.300, descending at 0.199 to 0.219 b/t (cap 0.239); slowest on the mound 0.192; pull up to 0.607, brake up to 0.580; 2 breaths, 1 brake loops heard 84 ticks; at z 57.185 y 0.000
+PASS [solo] caravanes 1.46: on the flat the gallop is unchanged (0.260 b/t)
+PASS [solo] caravanes 1.46: up the mound onto its plateau without a jump (top y 6.000, largest rise 0.500 per tick)
+PASS [solo] caravanes 1.46: slower up a marked climb (grade 0.320, 0.192 b/t)
+PASS [solo] caravanes 1.46: the horse pulls and breathes hard up the climb (pull 0.607, 2 breaths)
+PASS [solo] caravanes 1.46: down a marked descent the speed is capped (grade -0.300, at most 0.219 b/t, cap 0.239)
+PASS [solo] caravanes 1.46: the driver brakes, the brake squeals (0.580, 1 loops, 84 ticks)
+PASS [solo] caravanes 1.46: over the mound and down, never stopped on it (slowest 0.192 b/t)
+PASS [solo] caravanes 1.46: the climb and the descent captured (true, true)
+PASS [solo] caravanes 1.46: a caravan before the sand, the ford and the snow
+[solo] caravanes 1.46: ford: down to y -1.000, share up to 1.000, 25 ticks all in it, at 0.156 b/t at the least (cap 0.168); 681 splashes, 101 wake, 17 water sounds, 67 drops in the 3 s after; at z 63.068
+PASS [solo] caravanes 1.46: a ford of one block of water is crossed (down 1.000, share 1.000)
+PASS [solo] caravanes 1.46: slower in the ford (0.156 b/t, cap 0.168)
+PASS [solo] caravanes 1.46: splashes at the wheels and the hooves, a wake, the water's sounds (681, 101, 17)
+PASS [solo] caravanes 1.46: the wheels drip after the ford (67 drops)
+[solo] caravanes 1.46: ruts: 66 wheel tracks and 79 hoof prints laid, 69 marks drawn in the last frame (setting wheelTracks true, 40.000 s)
+PASS [solo] caravanes 1.46: ruts and hoof prints on the sand and the snow (66 tracks, 79 prints, 69 drawn)
+PASS [solo] caravanes 1.46: a caravan for the arrows, the player on its bench
+PASS [solo] caravanes 1.46: the driver's own arrow passes through his caravan (2 passes, 0 planted, local x -4.081)
+[solo] caravanes 1.46: arrows: 3 planted, 1 fallen at its foot, 1 broken; 4 of the 4 gone; the horse's arrow at local x 1.077 from the horse; 3 synced, 3 seen by the client
+PASS [solo] caravanes 1.46: arrows shot at the flank stick in the body, synced (3 planted, client 3)
+PASS [solo] caravanes 1.46: a snowball breaks on it (1, 4 of 4 gone)
+PASS [solo] caravanes 1.46: an arrow at the horse falls at its foot, on its side (1, local x 1.077)
+PASS [solo] caravanes 1.46: never any damage to the caravan
+PASS [solo] caravanes 1.46: the planted arrows roll with it (caravan 2.100 blocks, arrow 2.100)
+PASS [solo] caravanes 1.46: a planted arrow is picked up as usual (1 picked, 2 left, arrows in hand 0 -> 1)
+PASS [solo] caravanes 1.46: dismissed, the arrows left in it fall where they were (2 items)
+[solo] caravanes 1.46: server, driving over the mound: slopes and fords 2.29 µs per caravan tick (444 ticks), the motion 125.4 µs, the whole tick 151.3 µs (1.5 % of it)
+PASS [solo] caravanes 1.46: the server's part of the slopes and fords is measured and small (2.29 µs per tick)
+[solo] caravanes 1.46: done
+PASS [solo] caravanes 1.47: /caravane destination 40 blocks away, synced to the driver (1 , state 3, x 20920.5)
+[solo] caravanes 1.47: destination 40 blocks away: arrived 1 after 267 ticks, 4.69 blocks from it (closest 4.86), speed near it 0.09, step 0, event 1 (34.89 blocks travelled), said ROUTE_ARRIVED, HUD 40 m/5 m, 1012 frames, 1006 led
+PASS [solo] caravanes 1.47: the driver never steering, the horse leads there and stops about five blocks from it (4.69 blocks, speed 0.00)
+PASS [solo] caravanes 1.47: at a walk near the destination (0.09 b/t)
+PASS [solo] caravanes 1.47: the HUD's compass strip shows the distance and the horse leading (40 m, 935 frames)
+PASS [solo] caravanes 1.47: arrived: destination cleared, the event with the road travelled (34.89), the driver's words (ROUTE_ARRIVED)
+[solo] caravanes 1.47: T road, destination on the left branch: horse at x 32.35, z 0.98 (yaw -89.87), on the bar from x 2.33 to 32.35, on the path 99 %, arrived 1
+PASS [solo] caravanes 1.47: at a T the horse takes the branch of its destination, the left one (x 32.35, never right of 2.33)
+PASS [solo] caravanes 1.47: on the road all the way (99 %), and it arrives (1)
+PASS [solo] caravanes 1.47: two presses of the whistle key: « suis-moi » (true, 1)
+[solo] caravanes 1.47: suis-moi: the horse 34.97 blocks on, 6.73 blocks behind him when he stopped (at most 14.31 on the way), speed 0.00, following true, state -1/8, said FOLLOW_START
+PASS [solo] caravanes 1.47: it follows him walking (34.97 blocks, at most 14.31 behind)
+PASS [solo] caravanes 1.47: it stops five to eight blocks behind him when he stops (6.73)
+PASS [solo] caravanes 1.47: whistled again, it stops following (false, said FOLLOW_END)
+[solo] caravanes 1.47: lodestone compass at 20944, -59, 4: destination 20944.50, 4.50, set 1 then 0 more
+PASS [solo] caravanes 1.47: a lodestone compass in hand while driving: the destination is the lodestone, once (1, 0)
+[solo] caravanes 1.47: /caravane destination maison 1  -> 0.50, 0.50; shown 1; effacer 1; 120 -340 1
+PASS [solo] caravanes 1.47: /caravane destination maison, shown, effacer (1, 1, 1)
+PASS [solo] caravanes 1.47: /caravane destination <x> <z> (1)
+[solo] caravanes 1.47 A: done
+PASS [solo] caravanes 1.47: the settings' defaults (beasts tied, passengers, villages, 4 beasts, the trot)
+[solo] caravanes 1.47: a dog held on a leash, Shift + right click on the body: riding 1, seat 1, sitting 1; leads 1 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 0 lying; event seat 1
+PASS [solo] caravanes 1.47: the dog held on a leash boards by Shift + right click on the body, on a seat inside (1)
+PASS [solo] caravanes 1.47: the dog sits on its seat (server)
+PASS [solo] caravanes 1.47: its lead given back, none lost nor doubled (1 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 0 lying)
+PASS [solo] caravanes 1.47: CaravanCargo.MOB_BOARDED told with its seat (1, seat 1)
+PASS [solo] caravanes 1.47: the client sees the dog sitting in the caravan (true, true, 1.95 above the floor's origin)
+PASS [solo] caravanes 1.47: a cow does not board (too big), still held by the player
+PASS [solo] caravanes 1.47: a villager boards too (seat 2, 2 creatures aboard)
+PASS [solo] caravanes 1.47: the creatures aboard synced (128)
+[solo] caravanes 1.47: Shift + right click on the rear door: 0 aboard; dog at local z -3.80, villager -3.80 (rear -2.85)
+PASS [solo] caravanes 1.47: the owner's Shift + right click on the rear door sets the creatures down at the door, behind the body, clear of it
+PASS [solo] caravanes 1.47: the dog stands up again (it was not told to sit)
+PASS [solo] caravanes 1.47: nobody set down by the guard while the owner is near (0)
+[solo] caravanes 1.47: a cow held on a leash, right click on the body: tied 1; leads 2 held, 1 leashed, 0 lying -> 2 held, 1 leashed, 0 lying
+PASS [solo] caravanes 1.47: the right click on the body, lead in hand, ties the cow held behind the caravan
+PASS [solo] caravanes 1.47: the lead stays in hand, none lost nor doubled (2 held, 1 leashed, 0 lying)
+PASS [solo] caravanes 1.47: CaravanCargo.ANIMAL_TIED told, with the owner (1)
+PASS [solo] caravanes 1.47: standing, the cow walks to its place behind the rear (local 1.36, -3.70, rear -2.85, 1.36 from its place)
+PASS [solo] caravanes 1.47: a click on the cow takes its leash back in hand (2 held, 1 leashed, 0 lying)
+PASS [solo] caravanes 1.47: tied again (class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]])
+PASS [solo] caravanes 1.47: with a beast tied, the third press is refused: the trot (step 2, 1 refusals)
+[solo] caravanes 1.47: driving at the trot (0.17 b/t, the trot 0.17): the cow at local 0.00, -4.79, at worst 1.06 from its place; brought back 0 times
+PASS [solo] caravanes 1.47: the caravan rolls at the trot (0.17 b/t)
+PASS [solo] caravanes 1.47: the cow follows behind the rear, at its place, still tied (at worst 1.06)
+PASS [solo] caravanes 1.47: the HUD shows the beast tied and a padlock on the gallop (1, 1 padlock)
+[solo] caravanes 1.47: dismissed, the owner near: leads 2 held, 1 leashed, 0 lying -> 2 held, 1 leashed, 0 lying, back to the owner 1
+PASS [solo] caravanes 1.47: dismissed with its owner near, the leash goes back to his hand, nothing lying, nothing doubled (2 held, 1 leashed, 0 lying)
+[solo] caravanes 1.47: dismissed, the owner far: tied class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]], leads 2 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 1 lying (1 tied so far)
+PASS [solo] caravanes 1.47: dismissed with its owner far, the cow's lead falls at its feet: one lead, never lost nor doubled (2 held, 0 leashed, 1 lying)
+PASS [solo] caravanes 1.47: the cow is still there, unhurt
+PASS [solo] caravanes 1.47: a villager aboard, the caravan dismissed: it steps down beside, unhurt (class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]], y -59.00)
+[solo] caravanes 1.47: the owner 70.00 blocks away (stay range 48.00): riding 1 -> 0, set down 1 (boarded again: class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]])
+PASS [solo] caravanes 1.47: its owner gone far, the caravan sets its creatures down
+[solo] caravanes 1.47: through a village (5 hearts): heads turned 40, children's runs 4 (at most 2 at once), golem's flowers 1 (looking 399 ticks), children against the body 0
+PASS [solo] caravanes 1.47: rolling through a village, the villagers turn their heads (40)
+PASS [solo] caravanes 1.47: a few children run beside the caravan (4 runs, 2 at once)
+PASS [solo] caravanes 1.47: no child hurt by the caravan
+PASS [solo] caravanes 1.47: at five hearts, the golem holds its flower out to the horse (1, 399 ticks)
+PASS [solo] caravanes 1.47: out of the village, the children stop running (0)
+PASS [solo] caravanes 1.47: every Shift + right click of the test was taken by the beasts, none opened the trunk (0)
+[solo] caravanes 1.47: done (vanilla leash walks replaced 353 times)
+PASS [solo] caravanes 1.48 (A): royale: its model and its far model are loaded (true, true, true)
+PASS [solo] caravanes 1.48 (A): royale summoned
+PASS [solo] caravanes 1.48 (A): royale is drawn by the client
+PASS [solo] caravanes 1.48 (A): guerrier: its model and its far model are loaded (true, true, true)
+PASS [solo] caravanes 1.48 (A): guerrier summoned
+PASS [solo] caravanes 1.48 (A): guerrier is drawn by the client
+PASS [solo] caravanes 1.48 (A): druide: its model and its far model are loaded (true, true, true)
+PASS [solo] caravanes 1.48 (A): druide summoned
+PASS [solo] caravanes 1.48 (A): druide is drawn by the client
+PASS [solo] caravanes 1.48 (A): arcanique: its model and its far model are loaded (true, true, true)
+PASS [solo] caravanes 1.48 (A): arcanique summoned
+PASS [solo] caravanes 1.48 (A): arcanique is drawn by the client
+PASS [solo] caravanes 1.48 (A): ingenieur: its model and its far model are loaded (true, true, true)
+PASS [solo] caravanes 1.48 (A): ingenieur summoned
+PASS [solo] caravanes 1.48 (A): ingenieur is drawn by the client
+[solo] caravanes 1.48 (A): the five caravans captured under four angles
+PASS [solo] caravanes 1.48 (B): industrielle summoned on its strip
+PASS [solo] caravanes 1.48 (B): industrielle: the snow lies on its roof (45990 quads)
+PASS [solo] caravanes 1.48 (B): industrielle: its lanterns lit at night
+PASS [solo] caravanes 1.48 (B): ruines summoned on its strip
+PASS [solo] caravanes 1.48 (B): ruines: the snow lies on its roof (30222 quads)
+PASS [solo] caravanes 1.48 (B): ruines: its lanterns lit at night
+PASS [solo] caravanes 1.48 (B): corsaire summoned on its strip
+PASS [solo] caravanes 1.48 (B): corsaire: the snow lies on its roof (30222 quads)
+PASS [solo] caravanes 1.48 (B): corsaire: its lanterns lit at night
+PASS [solo] caravanes 1.48 (B): archimage summoned on its strip
+PASS [solo] caravanes 1.48 (B): archimage: the snow lies on its roof (29520 quads)
+PASS [solo] caravanes 1.48 (B): archimage: its lanterns lit at night
+PASS [solo] caravanes 1.48 (B): chasseur_dragons summoned on its strip
+PASS [solo] caravanes 1.48 (B): chasseur_dragons: the snow lies on its roof (30498 quads)
+PASS [solo] caravanes 1.48 (B): chasseur_dragons: its lanterns lit at night
+[solo] caravanes 1.48 (B): 25 captures of the caravans 6 to 10
+PASS [solo] caravanes 1.48 (B): the five views of each of the five caravans captured (25)
+PASS [solo] caravanes 1.49 (B): the camp's settings on by default (camp, campFire, campSleep)
+PASS [solo] caravanes 1.49 (B): a royal caravan at a stop on the grass
+PASS [solo] caravanes 1.49 (B): a place beside the horse to click it
+PASS [solo] caravanes 1.49 (B): Shift + right click on the horse pitches camp (phase 1)
+PASS [solo] caravanes 1.49 (B): the click on the horse did not open the trunk
+PASS [solo] caravanes 1.49 (B): the camp stands after its pitching (2)
+PASS [solo] caravanes 1.49 (B): the horse is out of the shafts, free on its lead (stage 2, clear of the shafts and the body true)
+PASS [solo] caravanes 1.49 (B): the horse within its lead of the stake (1.22 blocks), away from the shafts (3.95)
+PASS [solo] caravanes 1.49 (B): a real campfire lit in front of the awning (class_2338{x=21236, y=-59, z=138})
+PASS [solo] caravanes 1.49 (B): the fire lights the ground about it (block light 14)
+PASS [solo] caravanes 1.49 (B): the fire is saved in the caravans' data, away from the body and the awning (1 saved)
+PASS [solo] caravanes 1.49 (B): the client sees the camp up and the horse out (true, phase 2)
+PASS [solo] caravanes 1.49 (B): the client draws the awning and the lead (41 frames)
+PASS [solo] caravanes 1.49 (B): the client sees the campfire
+PASS [solo] caravanes 1.49 (B): the camp's fire cannot be broken (false, still there true)
+PASS [solo] caravanes 1.49 (B): food goes on the camp's fire (2 of 2)
+[solo] caravanes 1.49 (B): the horse grazed true, drank false, walked true, at most 3.71 blocks from its stake
+PASS [solo] caravanes 1.49 (B): the horse grazes (or drinks) at the camp (true, false)
+PASS [solo] caravanes 1.49 (B): it never goes beyond its lead (3.71 blocks)
+[solo] caravanes 1.49 (B): cooked by the fire 2, farther 0, carried 0, in the trunk 0, minecraft:cooked_beef@-0.3,0.0,2.2 minecraft:cooked_cod@0.6,0.0,-1.9
+PASS [solo] caravanes 1.49 (B): the fire cooks the food (2 cooked, 0 still on it)
+PASS [solo] caravanes 1.49 (B): a right click on the fire seats the owner by it (aboard true, cocher at the fire true, 0.00 from the log)
+PASS [solo] caravanes 1.49 (B): sitting by the fire he does not drive (no pilot view: server false, client false)
+PASS [solo] caravanes 1.49 (B): the camp stands while he sits by the fire (2)
+PASS [solo] caravanes 1.49 (B): Shift gets him up from the fire
+PASS [solo] caravanes 1.49 (B): at night a click on the inside lies him down in it (server true, client true)
+PASS [solo] caravanes 1.49 (B): he stays lying (not shoved out of the body)
+[solo] caravanes 1.49 (B): time of day before 18031, after 9
+PASS [solo] caravanes 1.49 (B): the night is skipped as in a bed (woke true, time 18031 -> 9)
+PASS [solo] caravanes 1.49 (B): he wakes standing beside the body, not inside it
+PASS [solo] caravanes 1.49 (B): by day a click on the inside gives a seat inside, the camp stands (seat 1, phase 2)
+PASS [solo] caravanes 1.49 (B): the caravan has not moved while it camps (0.00 blocks, 0.00 degrees)
+PASS [solo] caravanes 1.49 (B): a porkchop on the fire before folding
+PASS [solo] caravanes 1.49 (B): the owner on the bench folds the camp (phase 3, banc, seat 0)
+PASS [solo] caravanes 1.49 (B): the fire is out at once, its block plain air, nothing saved (0)
+PASS [solo] caravanes 1.49 (B): the food left on the fire went to the trunk (0 -> 1)
+PASS [solo] caravanes 1.49 (B): folded, the horse is back in the shafts (stage 0, 0.00 off)
+PASS [solo] caravanes 1.49 (B): it did not move while the horse came back (0.00 blocks)
+PASS [solo] caravanes 1.49 (B): no campfire left about it (0)
+PASS [solo] caravanes 1.49 (B): the client sees the camp folded (no awning, the horse hitched)
+PASS [solo] caravanes 1.49 (B): /caravane camp pitches camp
+PASS [solo] caravanes 1.49 (B): the whistle folds the camp (phase 3, sifflet)
+PASS [solo] caravanes 1.49 (B): going farther than 48 blocks folds the camp (phase 3, loin)
+PASS [solo] caravanes 1.49 (B): dismissed while it camps, its fire is taken back at once (0 left, 0 saved)
+PASS [solo] caravanes 1.49 (B): the setting camp off: no camp
+PASS [solo] caravanes 1.49 (B): a camp's fire left by a crash is taken back (true, true)
+[solo] caravanes 1.49 (B): pitched 4, folded 3, fires lit 4, put out 4, cleaned 1, laid down 1, foods kept 1
+[solo] caravanes 1.49 (B): done
+PASS [solo] caravanes 1.49 (A): a royal caravan at the start of the lane, the player on its bench
+[solo] caravanes 1.49 (A): the drive (patinaSpeed 2.5, minecraft:plains 0.8): gallop 0.260 b/t; dust 0.413 after the sand, 0.052 after the mud; mud 0.717 before the ford, 0.207 after it; snow 0.800 -> 0.128; 3 bursts (server), 3 (client), 85 clumps; 625 dust clouds on the sand, 714 in all; 0 breaths; at z 101.091
+PASS [solo] caravanes 1.49 (A): the lane driven to its end, through the ford
+PASS [solo] caravanes 1.49 (A): the dust gathers on the sand (0.413)
+PASS [solo] caravanes 1.49 (A): a cloud of dust behind the wheels on the sand at the gallop (625 puffs)
+PASS [solo] caravanes 1.49 (A): the mud gathers on the mud (0.717)
+PASS [solo] caravanes 1.49 (A): the mud covers some of the dust (0.413 -> 0.052)
+PASS [solo] caravanes 1.49 (A): the clear ford washes the mud (0.717 -> 0.207)
+PASS [solo] caravanes 1.49 (A): the roof's snow falls off at the gallop, a burst first (0.800 -> 0.128, 3 bursts)
+PASS [solo] caravanes 1.49 (A): clumps of snow seen falling off the roof (85)
+PASS [solo] caravanes 1.49 (A): no breath by day in a mild country (0)
+[solo] caravanes 1.49 (A): kept: 0.620 0.350 0.400 saved "620,350,0,400", back 0.620 0.350 0.400 (kept 1)
+PASS [solo] caravanes 1.49 (A): the patina saved when the caravan is dismissed ("620,350,0,400")
+PASS [solo] caravanes 1.49 (A): summoned again, the same mud, dust and snow
+PASS [solo] caravanes 1.49 (A): a clean caravan has no patina drawn (0)
+PASS [solo] caravanes 1.49 (A): the mud synced to the client (0.850)
+PASS [solo] caravanes 1.49 (A): the mud drawn on the wheels, the body and the horse's legs (127343 quads, 139 horses)
+PASS [solo] caravanes 1.49 (A): the dust synced to the client (0.800)
+PASS [solo] caravanes 1.49 (A): the dust drawn (87430 quads)
+PASS [solo] caravanes 1.49 (A): the snow lies on the up faces of the caravan (24442 quads)
+[solo] caravanes 1.49 (A): cost: the client's patina 165.7 µs per caravan and frame (body and horse, 274 frames, 1131 quads), 472 µs to make its layer again when a level changes (1 times); the server's step 39.34 µs per caravan every half second (58 steps)
+PASS [solo] caravanes 1.49 (A): the client's patina is measured (165.7 µs per caravan and frame)
+PASS [solo] caravanes 1.49 (A): the server's step is measured and small (39.34 µs)
+[solo] caravanes 1.49 (A): the bucket: 0.675 0.313 0.112, 27 ticks left -> 0.008 0.000 0.000, 1 washes, hand minecraft:water_bucket
+PASS [solo] caravanes 1.49 (A): the owner's water bucket starts a wash (1)
+PASS [solo] caravanes 1.49 (A): washed clean, its snow too (0.008 0.000 0.000)
+PASS [solo] caravanes 1.49 (A): the bucket kept full (minecraft:water_bucket)
+PASS [solo] caravanes 1.49 (A): a dry sponge washes it too, and comes back wet (0.000 0.000, hand minecraft:wet_sponge)
+[solo] caravanes 1.49 (A): the breath at the spot (minecraft:taiga 0.25): 0 by day, 1 at night
+PASS [solo] caravanes 1.49 (A): no breath by day in a cool country (0)
+PASS [solo] caravanes 1.49 (A): the horse's breath shows at night in a cool country, captured (1)
+PASS [solo] caravanes 1.49 (A): the patina's views captured
+[solo] caravanes 1.49 (A): done
+[solo] caravanes: done
+PASS [solo-redemarrage] caravanes 1.43: the trunk is found again after the world's restart (diamondx5 emeraldx7, « Épée de la malle 17 »)
+[dedie] caravanes: client models: Caravans: 10 of 10 models, 10 armours, 10 with a swinging door, horse: secours (medievalships:models/entity/caravane_cheval.bbmodel) | Caravans: external horse autonomous_colored_horses:geckolib/models/entity/swem_horse.geo.json absent (horse mod not installed): the mod's own horse is drawn
+PASS [dedie] caravanes: a body model (or its provisional one) for each of the 10 (10, 0 provisional)
+PASS [dedie] caravanes: a horse is ready to draw (secours (medievalships:models/entity/caravane_cheval.bbmodel))
+PASS [dedie] caravanes: the client's effects are hooked (client entrypoint ran)
+PASS [dedie] caravanes: /caravane test succeeds (1 )
+PASS [dedie] caravanes: 10 caravans of 10 types exist (10, 10 types)
+PASS [dedie] caravanes: every one stands on the ground (worst 0.00)
+PASS [dedie] caravanes: they belong to the player and are never saved
+PASS [dedie] caravanes: /caravane liste counts them (10)
+PASS [dedie] caravanes: the client has the 10 (10)
+PASS [dedie] caravanes: the renderer draws them (10 drawn)
+PASS [dedie] caravanes: /caravane renvoyer removes the 10 (server 0, client 0)
+PASS [dedie] caravanes: nothing dropped (0 items)
+PASS [dedie] caravanes: /caravane donner gives the summoning item (1 )
+PASS [dedie] caravanes: a right click with the item summons the royal caravan in front (true, distance 4.35)
+PASS [dedie] caravanes: the summoning item is not spent
+PASS [dedie] caravanes: a right click on the caravan seats its owner on the driver's bench (seat 0)
+PASS [dedie] caravanes: the client sees him driving (true, true)
+PASS [dedie] caravanes: a passenger takes a seat inside (true, seat 1)
+PASS [dedie] caravanes: the passenger sits where the descriptor puts the seat (off by 0.00)
+PASS [dedie] caravanes: Shift steps the driver down, standing free beside it (true)
+PASS [dedie] caravanes: the passenger stays aboard (seat 1)
+PASS [dedie] caravanes: clicked again, back on the bench (seat 0)
+PASS [dedie] caravanes: at a standstill when boarded (step 0)
+PASS [dedie] caravanes: a tap on Forward goes up to the slow step (step 1, UP)
+PASS [dedie] caravanes: the client sees the change of step (step 1, changes seen 0 -> 1)
+PASS [dedie] caravanes: a second tap goes up to the medium step (step 2)
+[dedie] caravanes: sounds heard: @sabot medievalships:vehicle.driver.whoa medievalships:vehicle.driver.whoa medievalships:vehicle.caravan.horse_snort @sabot @sabot @sabot medievalships:vehicle.caravan.horse_snort medievalships:vehicle.caravan.horse_snort @sabot @sabot @sabot @sabot @sabot minecraft:item.flintandsteel.use minecraft:item.flintandsteel.use minecraft:item.flintandsteel.use minecraft:item.flintandsteel.use minecraft:item.flintandsteel.use minecraft:item.flintandsteel.use medievalships:vehicle.driver.click medievalships:vehicle.driver.rein_snap medievalships:vehicle.driver.rein_snap medievalships:vehicle.caravan.horse_neigh (missing events 0)
+PASS [dedie] caravanes: the driver's words in a bubble over his head (medievalships.caravane.cocher.vers2.2)
+PASS [dedie] caravanes: the horse reacts to the change of step (SpeedUp)
+PASS [dedie] caravanes: the driver's click and reins heard at each change (97 changes heard)
+PASS [dedie] caravanes: the step's horseshoes on the driver's HUD (2)
+PASS [dedie] caravanes: forward at the driver's taps (11.66 blocks ahead, 0.00 aside)
+PASS [dedie] caravanes: it stays on the flat ground (y -59.00)
+PASS [dedie] caravanes: keeps the medium step without the key held (0.17 b/t)
+PASS [dedie] caravanes: driver and passenger aboard under way
+PASS [dedie] caravanes: each hoof's landing plays its step (29 steps)
+PASS [dedie] caravanes: the client follows the server's caravan (0.68 blocks apart)
+PASS [dedie] caravanes: the left key turns it left (-59.61 degrees)
+PASS [dedie] caravanes: the hitch's angle stays within 35 degrees (33.39)
+PASS [dedie] caravanes: a tap on Back goes down a step (step 1, DOWN)
+PASS [dedie] caravanes: a second tap stops it (step 0, 0.00 b/t)
+PASS [dedie] caravanes: Back held at a standstill backs it up (step -1, -0.05 b/t)
+PASS [dedie] caravanes: Back released, it stops backing up (step 0)
+PASS [dedie] caravanes: mode "maintenir": Forward held drives, Back held brakes (0.18 b/t at step 2, then 0.00)
+PASS [dedie] caravanes: /caravane renvoyer for oneself (1 )
+PASS [dedie] caravanes: dismissed, the driver and the passenger stand free beside it (true, true)
+PASS [dedie] caravanes: horse and caravan gone together, nothing dropped (server 0, client 0, items 0)
+PASS [dedie] caravanes: CaravanApi.DISMISSED heard it ([renvoi])
+PASS [dedie] caravanes: CaravanApi.summon at a place and CaravanApi.board (true, true)
+[dedie] caravanes: straight to the gallop: reaction REAR, the horse played Rear (reactions seen before: 107)
+PASS [dedie] caravanes: three taps up to the fast step (step 3, REAR)
+PASS [dedie] caravanes: up the hill path onto the top (y -55.00, z 31.59)
+PASS [dedie] caravanes: climbing without a jump (largest rise 0.50 per tick)
+PASS [dedie] caravanes: summoned in front of the wall and boarded
+PASS [dedie] caravanes: a new summoning dismisses the previous one (true, 1 active, [remplacee])
+PASS [dedie] caravanes: driven into the wall it stops against it (z -0.06 -> -0.06)
+PASS [dedie] caravanes: the horse's head stays out of the wall (front at z 6.04, wall at 6)
+PASS [dedie] caravanes: the wall is intact (no block broken)
+PASS [dedie] caravanes: Shift + right click with the item dismisses it (0 left)
+PASS [dedie] caravanes: invulnerable to blows (true, true)
+PASS [dedie] caravanes: /kill removes it, nothing dropped (0, 0 items, [kill])
+PASS [dedie] caravanes: the owner's disconnection dismisses his caravan (true, true, [deconnexion])
+PASS [dedie] caravanes: its passenger is put down, nothing left (true, 0)
+PASS [dedie] caravanes: CaravanApi.authorize / revoke keep the owner's list (true, true, true, true)
+[dedie] caravanes: minecraft:chain in this game's registry: false (followed to minecraft:iron_chain: true)
+PASS [dedie] caravanes: every vanilla piece of the documentation exists by its 1.21.11 id (missing [])
+PASS [dedie] caravanes: the former id minecraft:chain still finds the chain
+PASS [dedie] caravanes: the gametest's attachments are read (5, [])
+PASS [dedie] caravanes: a royal caravan for the attachments
+PASS [dedie] caravanes: attachments as this game has them: 2 themselves, 2 by their fallback, 1 not at all (Farmer's Delight absent)
+PASS [dedie] caravanes: the attachments and their lights' halos are drawn (632 pieces, 316 halos)
+PASS [dedie] caravanes 1.43: the block tags caravan_routes / caravan_lent are loaded (path true, planks true, sand true, grass in one false)
+PASS [dedie] caravanes 1.43: a royal caravan summoned and boarded by its owner
+[dedie] caravanes 1.43: pilot camera ACTIVE at local z -6.94 y 7.90, 31.00° above the horizon, 8.15 blocks from its focus, the caravan 20% of the screen's width, the road 8 blocks ahead of the horse at screen height 0.26, 0.10 over the roof
+PASS [dedie] caravanes 1.43: the pilot camera looks from a driver's angle (ACTIVE, 31.00° ≤ 32°)
+PASS [dedie] caravanes 1.43: the road 8 blocks ahead of the horse shows over the roof (clear by 0.10, screen height 0.26)
+PASS [dedie] caravanes 1.43: E aboard opens the trunk (client true « Malle — Caravane royale », server true)
+PASS [dedie] caravanes 1.43: the trunk has caravanes.trunkRows rows (3)
+PASS [dedie] caravanes 1.43: closed, nobody has it open (0)
+PASS [dedie] caravanes 1.43: Shift + right click on the caravan opens its trunk (client true, server true)
+PASS [dedie] caravanes 1.43: the screen is titled with the caravan's name (« Malle — Caravane royale »)
+PASS [dedie] caravanes 1.43: the rear door is open while the trunk is (server true)
+PASS [dedie] caravanes 1.43: the client swings the door open (1.00)
+PASS [dedie] caravanes 1.43: the door's bone turned to its open angle (-100.00 of -100.00 degrees)
+PASS [dedie] caravanes 1.43: five diamonds moved into the trunk through its screen (diamondx5, 0 left in the inventory)
+PASS [dedie] caravanes 1.43: the screen shows them at once, and what the API put (diamondx5, emeraldx7)
+PASS [dedie] caravanes 1.43: closed, the door closes again (open false, door false)
+PASS [dedie] caravanes 1.43: a player not allowed aboard cannot open the trunk (class_9857[])
+PASS [dedie] caravanes 1.43: listed by the owner he may, not from 13 blocks away, nor once struck off (true, false, false)
+PASS [dedie] caravanes 1.43: CaravanApi.openTrunk opens it (true)
+PASS [dedie] caravanes 1.43: dismissed, its trunk's screen closes (server true, client aucun)
+PASS [dedie] caravanes 1.43: the stack held on the cursor goes back into the inventory, nothing dropped (3 apples, 0 items on the ground)
+PASS [dedie] caravanes 1.43: the trunk is the owner's: the diamonds are in it after dismissing and summoning another caravan (diamondx5)
+PASS [dedie] caravanes 1.43: saved and read back with the world's data, components included (diamondx5 emeraldx7, « Épée de la malle » true)
+PASS [dedie] caravanes 1.43: opened at the new caravan, the screen shows them (diamondx5)
+PASS [dedie] caravanes 1.43: the owner behind his stopped caravan: its door opens (caravanes.autoDoor)
+PASS [dedie] caravanes 1.43: he walks away: it closes
+PASS [dedie] caravanes 1.43: CaravanApi.board on a seat inside (seat 1)
+PASS [dedie] caravanes 1.43: the door opens as a passenger takes a seat inside
+PASS [dedie] caravanes 1.43: and closes behind him (1.5 s)
+[dedie] caravanes 1.43: on dirt_path (true): 0.20 b/t, sign 1
+[dedie] caravanes 1.43: on grass_block (true): 0.17 b/t, sign 0
+[dedie] caravanes 1.43: on sand (true): 0.12 b/t, sign -1
+PASS [dedie] caravanes 1.43: faster on a path than on grass, slower in sand (0.20 > 0.17 > 0.12 b/t)
+PASS [dedie] caravanes 1.43: by roadSpeed 1.2 and roughSpeed 0.7 (1.20, 0.70)
+PASS [dedie] caravanes 1.43: the ground's sign on the driver's HUD (path 1, grass 0, sand -1)
+[dedie] caravanes 1.43: done
+PASS [dedie] caravanes 1.44: a caravan for the spurs, the player on its bench
+PASS [dedie] caravanes 1.44: below the gallop Sprint does nothing (0 touches, 0 refusals, 4 ready)
+[dedie] caravanes 1.44: gallop 0.260 b/t (step 3), with a spur: top 0.351, mean 0.351 b/t, 3 spurs left
+PASS [dedie] caravanes 1.44: galloping first (0.260 b/t)
+PASS [dedie] caravanes 1.44: the real Sprint key gives a touch of the spurs (1 touches, 3 left)
+PASS [dedie] caravanes 1.44: the burst goes beyond the gallop (top 0.351, mean 0.351 against 0.260 b/t; +35 % asked)
+PASS [dedie] caravanes 1.44: the spurs' rowels on the HUD (2 ready shown)
+PASS [dedie] caravanes 1.44: the horse answers each touch and its sounds are played (2 answers, 2 sounds)
+[dedie] caravanes 1.44: four spurs spent (4 touches, 0 left), burst over 39 ticks after the last; refused: 0.260 -> 0.221 b/t
+PASS [dedie] caravanes 1.44: four spurs, spent one per touch (4, 0 left)
+PASS [dedie] caravanes 1.44: with none left the horse refuses (1 refusal)
+PASS [dedie] caravanes 1.44: and slows down a little (0.260 -> 0.221 b/t)
+[dedie] caravanes 1.44: a spur back 64 ticks after the stop began (the burst ended about 60 ticks before), client sees 1 ready, charge 0.0
+PASS [dedie] caravanes 1.44: a spur comes back after a while, seen by the client (64 ticks, 1)
+PASS [dedie] caravanes 1.44: mode "maintenir": Sprint at the gallop spurs too (0.260 -> 0.351 b/t, 1 touch)
+PASS [dedie] caravanes 1.44: a caravan at the start of the L road
+[dedie] caravanes 1.44: L road: horse on the path 98 % of 313 ticks, followed 327 ticks, final yaw -89.825 (body -89.496), at x 30.095 z 11.968, articulation up to 23.813
+PASS [dedie] caravanes 1.44: launched with no direction, the horse follows the L road's turn (yaw -89.825, on the second leg)
+PASS [dedie] caravanes 1.44: and stays on the road (horse on the path 98 % of the way)
+PASS [dedie] caravanes 1.44: the HUD's road sign moves while the horse follows (true, 1120 frames)
+[dedie] caravanes 1.44: right held: yaw -89.825 -> -80.465, following false; released, following again after 12 ticks
+PASS [dedie] caravanes 1.44: the Right key takes the reins back at once (yaw -89.825 -> -80.465)
+PASS [dedie] caravanes 1.44: released, the horse follows the road again after about half a second (12 ticks)
+[dedie] caravanes 1.44: T road: horse on the path 98 %, final yaw -89.293 (left), z 21.927
+PASS [dedie] caravanes 1.44: at a T the horse turns onto the bar and stays on the road (yaw -89.293, 98 % on the path)
+[dedie] caravanes 1.44: done
+PASS [dedie] caravanes 1.44: solid by default, a royal caravan summoned in its lane (true, true)
+[dedie] caravanes 1.44: walking at the flank for 2 s: stopped at local x 1.61 (the flank at 1.31, the player's half width 0.3), depth 0.00, the server has him at 1.61
+PASS [dedie] caravanes 1.44: a player walking at the flank stops against it (local x 1.61, flank + half width 1.61)
+PASS [dedie] caravanes 1.44: the server sees him there too (1.61)
+PASS [dedie] caravanes 1.44: a player stands on the roof (feet at local y 4.62, roof 4.62, on ground true)
+[dedie] caravanes 1.44: on the roof while it rolled 4.95 blocks: local x 0.00 -> 0.00, z 0.09 -> 0.09, feet off the roof by 0.00 at worst
+PASS [dedie] caravanes 1.44: standing on the roof he is carried along (4.95 blocks rolled, moved on the roof by 0.00)
+PASS [dedie] caravanes 1.44: over 5 s on the roof in survival, not taken for a flying player (still connected)
+PASS [dedie] caravanes 1.44: Shift steps the driver down beside it, free of its body and horse (true, local 2.42, 2.96, depth 0.00 / 0.00)
+[dedie] caravanes 1.44: the team rolled into the player: local x 0.25 -> 1.97, z 7.00 -> 1.56, deepest in its boxes 0.00, shoves 9; the villager at local x -1.60, z 3.12, depth 0.00, server shoves 11
+PASS [dedie] caravanes 1.44: a team rolling into a player shoves him out of its way, never through him (deepest 0.00, 9 shoves)
+PASS [dedie] caravanes 1.44: ... aside of its path (local x 1.97)
+PASS [dedie] caravanes 1.44: and a villager in its way too, unhurt (depth 0.00)
+[dedie] caravanes 1.44: the mouse alone (real cursor): orbit 81.00°, free look true, button held false, phase ACTIVE
+PASS [dedie] caravanes 1.44: driving, the mouse alone turns the camera round the caravan (81.00°, no button)
+PASS [dedie] caravanes 1.44: ... the player and the caravan not turned (yaw -105.00 -> -105.00)
+PASS [dedie] caravanes 1.44: at a standstill the camera stays where the mouse left it (81.00 -> 81.00° after 5.5 s)
+[dedie] caravanes 1.44: rolling without the mouse: 81.00° before the 4.00 s (speed 0.09, rolled untouched 2.28 s), 29.74° after, 0.07° 6 s later
+PASS [dedie] caravanes 1.44: rolling, it swings back behind progressively after the delay (81.00 -> 29.74 -> 0.07°)
+[dedie] caravanes 1.44: the body's sway at the trot drawn with swayScale 1.80
+PASS [dedie] caravanes 1.44: the key "Appeler ma caravane" is registered (H)
+PASS [dedie] caravanes 1.44: a whistle without a caravan summoned: told, none summoned (NONE)
+PASS [dedie] caravanes 1.44: the key makes the caravan set off towards its owner, 20.00 blocks away (call true)
+PASS [dedie] caravanes 1.44: the whistle sent and heard (1 sent, 1 heard)
+[dedie] caravanes 1.44: called from 20.00 blocks, arrived in 136 ticks at 3.89 blocks from the horse's chest (top speed 0.17 b/t, 0.00 blocks aside at most)
+PASS [dedie] caravanes 1.44: it stops a few blocks from him (3.89 blocks, arrivals 1, speed 0.00)
+PASS [dedie] caravanes 1.44: it came at a trot, straight (0.17 b/t, 0.00 aside)
+PASS [dedie] caravanes 1.44: already there: told; again at once: ignored (ALREADY_HERE, null)
+PASS [dedie] caravanes 1.44: beyond caravanes.whistleRange: « trop loin », it stays (TOO_FAR)
+PASS [dedie] caravanes 1.44: aboard: told (ABOARD)
+PASS [dedie] caravanes 1.44: a wall on its way: it stops before it, « bloquée » (blocks 1, horse at z 28.14, wall at 30)
+PASS [dedie] caravanes 1.44: /caravane robe noir: synced to the client, drawn (noir, medievalships:textures/entity/caravane_cheval_noir.png)
+PASS [dedie] caravanes 1.44: /caravane robe palomino balzanes: the coat and its markings drawn (palomino/balzanes, medievalships:textures/entity/caravane_cheval_palomino.png, medievalships:textures/entity/caravane_cheval_marques_balzanes.png)
+PASS [dedie] caravanes 1.44: the coat is saved, his next caravan wears it (palomino/balzanes / palomino/balzanes)
+PASS [dedie] caravanes 1.44: CaravanApi.setCoat sets a coat at once, refuses an unknown one
+PASS [dedie] caravanes 1.44: seated inside in the rain, the rain on the canvas is heard (volume 0.55)
+PASS [dedie] caravanes 1.44: louder in a thunderstorm (0.55 -> 0.99)
+PASS [dedie] caravanes 1.44: drops drip off the eaves (273 in 13 s)
+PASS [dedie] caravanes 1.44: outside, the canvas' rain fades away (0.00)
+[dedie] caravanes 1.44: rain on the canvas 0.55, in the thunderstorm 0.99, loops started 2
+PASS [dedie] caravanes 1.44: on a trip, the driver whistles or talks by himself after 20 s of travel (after 20.50 s: Line[kind=4, index=2, answer=1])
+PASS [dedie] caravanes 1.44: a tune forced by the API is played on the client (vehicle.driver.tune_3, playing true)
+PASS [dedie] caravanes 1.44: the same tune for everybody (server Line[kind=1, index=2, answer=0], client Line[kind=1, index=2, answer=0])
+PASS [dedie] caravanes 1.44: notes rise from the driver while he whistles (4)
+PASS [dedie] caravanes 1.44: a change of step stops the tune at once (Line[kind=0, index=0, answer=0])
+PASS [dedie] caravanes 1.44: words to the horse in the driver's bubble (Line[kind=2, index=0, answer=3], « medievalships.caravane.cocher.parole.1 »)
+PASS [dedie] caravanes 1.44: the horse answers its driver now and then (HeadToss)
+[dedie] caravanes 1.44: done (11 coats to choose from)
+PASS [dedie] caravanes 1.46: the archmage's caravan beside, for its lanterns' glass
+PASS [dedie] caravanes 1.46: by day the outside lanterns are out
+PASS [dedie] caravanes 1.46: at dusk the lanterns are lit (DUSK)
+PASS [dedie] caravanes 1.46: the driver raises his arm to light them (1.00)
+PASS [dedie] caravanes 1.46: the driver says so at dusk (DUSK)
+PASS [dedie] caravanes 1.46: the striker is heard at each lantern (12)
+PASS [dedie] caravanes 1.46: the lanterns are drawn lit (1144)
+PASS [dedie] caravanes 1.46: at night the inside lantern is lit while somebody sits inside, out otherwise
+PASS [dedie] caravanes 1.46: by day they are put out again, a snuffed flame heard at each (12)
+PASS [dedie] caravanes 1.46: drawn out by day (lanterns 1404, hanging lights 3393)
+PASS [dedie] caravanes 1.46: caravanes.lanternsAuto false: always lit
+PASS [dedie] caravanes 1.46: the rain setting in is noticed by the driver (RAIN)
+PASS [dedie] caravanes 1.46: the rain's words in the driver's bubble (Line[kind=3, index=1, answer=1], « medievalships.caravane.cocher.situation.pluie.2 »)
+PASS [dedie] caravanes 1.46: the words in French in every language (« La nuit tombe… allumons les lanternes. »)
+PASS [dedie] caravanes 1.46: under the rain the body gets wet (0.92)
+PASS [dedie] caravanes 1.46: the snow lies on the roof and the luggage (67236 quads, level 1.00)
+PASS [dedie] caravanes 1.46: wet and muddy, synced to the client (1.00, 1.00)
+PASS [dedie] caravanes 1.46: it dries in the sun (0.92 after 5 s)
+PASS [dedie] caravanes 1.46: the bond's meal: the driver's thanks queued (MEAL)
+PASS [dedie] caravanes 1.46: a named horse called by its name (« Tout doux, Tonnerre… »)
+PASS [dedie] caravanes 1.46: the player who whistles brings his hand to his mouth (1.00)
+[dedie] caravanes 1.46: life aboard and the weather done (115 words in context)
+PASS [dedie] caravanes 1.48.1: a royal caravan parked, nobody aboard
+PASS [dedie] caravanes 1.48.1: summoned by day, its lanterns are out at once
+PASS [dedie] caravanes 1.48.1: by day, out and no light block (0 held, 0 about)
+PASS [dedie] caravanes 1.48.1: by day its windows are drawn out (37 frames)
+PASS [dedie] caravanes 1.48.1: midnight, parked without a driver: lit (lanternLight off: no light block)
+PASS [dedie] caravanes 1.48.1: at night its windows are drawn lit (17 frames)
+PASS [dedie] caravanes 1.48.1: three light blocks of level 13 at its lanterns and its middle ([class_2338{x=21009, y=-57, z=21}, class_2338{x=21008, y=-57, z=15}, class_2338{x=21008, y=-58, z=18}], 3 about)
+PASS [dedie] caravanes 1.48.1: the ground along its sides lit (block light left, right, front, rear [10, 10, 9, 10], without: [0, 0, 0, 0])
+PASS [dedie] caravanes 1.48.1: the client sees the ground lit too [10, 10]
+PASS [dedie] caravanes 1.48.1: set and taken back, the lights fire no observer (0)
+PASS [dedie] caravanes 1.48.1: never in place of a block, a cobweb, a snow layer: two above (minecraft:glass, minecraft:cobweb, minecraft:snow, minecraft:light)
+PASS [dedie] caravanes 1.48.1: the lights taken back, the blocks put there kept (minecraft:oak_planks, minecraft:glass, minecraft:cobweb, minecraft:snow, minecraft:air, 0)
+PASS [dedie] caravanes 1.48.1: rolled 6 blocks, its lights follow it, none left behind (3 held, 0 left, 3 about; set 33, taken back 29)
+PASS [dedie] caravanes 1.48.1: summoned at night: lit at once, without waiting for the driver (-1, 3 lights)
+PASS [dedie] caravanes 1.48.1: the client that sees it come at night sees it lit
+PASS [dedie] caravanes 1.48.1: noon: out, no light block left (0)
+PASS [dedie] caravanes 1.48.1: under a roof at noon: lit with its lights (3); the roof gone: out
+PASS [dedie] caravanes 1.48.1: a thunderstorm at noon lights them, clear weather puts them out (true, true)
+PASS [dedie] caravanes 1.48.1: dismissed at night (3 lights): no light block left, none saved (0, 0)
+PASS [dedie] caravanes 1.48.1: a light block left by a crash is taken back by the cleanup (minecraft:air, 0 saved)
+[dedie] caravanes 1.48.1: the lanterns' light done (ground [10, 10, 9, 10], 33 set, 29 taken back)
+PASS [dedie] caravanes 1.46: the key "Flatter le cheval" is registered (G)
+[dedie] caravanes 1.46: a carrot by the right click: spurs 1 -> 2 / 4, bond 0.00 -> 4.00, carrots 3 -> 2, client: care 1 (CARROT, EatingHalfHeight)
+PASS [dedie] caravanes 1.46: a caravan, three spurs spent, a place beside the horse within reach (true)
+PASS [dedie] caravanes 1.46: a carrot given on foot by the real right click: eaten, one spur back, not boarded (2 ready, 2 carrots left)
+PASS [dedie] caravanes 1.46: the meal raises the bond (0.00 -> 4.00 points)
+PASS [dedie] caravanes 1.46: the horse eats on the client (EatingHalfHeight, CARROT, played 1)
+PASS [dedie] caravanes 1.46: the spurs and the bond synced (2 ready, level 0.16)
+PASS [dedie] caravanes 1.46: CaravanBond.FED told (1)
+PASS [dedie] caravanes 1.46: again at once: not hungry, the carrot kept (2)
+PASS [dedie] caravanes 1.46: a carrot in hand, a click on the body still boards it (riding true)
+PASS [dedie] caravanes 1.46: a hay bale brings all the spurs back (4 / 4)
+PASS [dedie] caravanes 1.46: a golden carrot: all the spurs back and the golden one (4 / 4 + 1, client 1)
+PASS [dedie] caravanes 1.46: a renamed name tag on the horse names it, read on the client (Pommeau / Pommeau, tag used true)
+PASS [dedie] caravanes 1.46: /caravane nom Brindille, read on the client (1, Brindille)
+PASS [dedie] caravanes 1.46: /caravane cheval and /caravane nom answer (1, 1)
+PASS [dedie] caravanes 1.46: CaravanApi.setHorseName: the same name changes nothing, a blank one clears it
+PASS [dedie] caravanes 1.46: the key G on the bench strokes the horse (1 sent, 1 stroke)
+PASS [dedie] caravanes 1.46: the stroke raises the bond (18.00 -> 19.50)
+PASS [dedie] caravanes 1.46: the horse answers and the driver pats its neck on the client (Petted, pat -0.44)
+PASS [dedie] caravanes 1.46: again at once: nothing (0 stroke)
+PASS [dedie] caravanes 1.46: the golden rowel on the HUD (62 frames)
+[dedie] caravanes 1.46: three hearts: 3 gained, spurs 4 -> 5 (client 5), level 3.54, HUD 3 hearts, flash frames 21, whistle +16.00
+PASS [dedie] caravanes 1.46: three hearts, synced (3 / 3)
+PASS [dedie] caravanes 1.46: three hearts: one spur more, on the server and the client (4 -> 5)
+PASS [dedie] caravanes 1.46: the hearts on the HUD, the new one flashing, the hearts played (3, 21 flash frames)
+PASS [dedie] caravanes 1.46: two hearts and more: the whistle heard 16.00 blocks farther
+PASS [dedie] caravanes 1.46: three hearts at once: HEART_GAINED told once, with 3 hearts (1 times, 3)
+[dedie] caravanes 1.46: a husk near the moving team (0.09 b/t): by day 0 fright, at night after 4 ticks: care 3 (Spook), looks 67.28 deg, head 67.28
+PASS [dedie] caravanes 1.46: by day, a monster near does not scare it (0)
+PASS [dedie] caravanes 1.46: at night, a monster near the moving team scares it (after 4 ticks)
+PASS [dedie] caravanes 1.46: ears pinned, it looks at the monster on its left (Spook, 67.28 deg)
+[dedie] caravanes 1.46: an explosion 4 blocks away: shyings 1, speed 0.09 -> 0.05 -> 0.09 b/t, client care 4 (Spook)
+PASS [dedie] caravanes 1.46: an explosion near: the horse shies, seen on the client (1)
+PASS [dedie] caravanes 1.46: a brief slowdown, never a stop (0.09 -> 0.05 -> 0.09 b/t)
+PASS [dedie] caravanes 1.46: five hearts: the horse greets its owner coming near (5 hearts, after 1 ticks, HeadToss, looks 90.00 deg)
+[dedie] caravanes 1.46: done (events: 5 hearts, 6 meals, 2 strokes, 2 frights, 2 shyings, 2 greetings, 9 names)
+PASS [dedie] caravanes 1.47: the finery's model is loaded
+PASS [dedie] caravanes 1.47: the tab's advancements revoked before the test
+PASS [dedie] caravanes 1.47: the royal caravan summoned
+PASS [dedie] caravanes 1.47: summoned, the tab "Caravanes" opens (root and "En route !" granted)
+[dedie] caravanes 1.47: red dye on the body: canvas 14, saved 14, hand minecraft:red_dye x1
+PASS [dedie] caravanes 1.47: a dye on the body dyes the canvas red, saved for the owner (14, 14)
+PASS [dedie] caravanes 1.47: the dye used up in survival (1 left)
+PASS [dedie] caravanes 1.47: the client reads the canvas red (14)
+PASS [dedie] caravanes 1.47: the red canvas's texture is made and drawn (10 made)
+PASS [dedie] caravanes 1.47: "Couleurs de voyage" granted
+PASS [dedie] caravanes 1.47: the same colour again is refused, the dye kept (1)
+PASS [dedie] caravanes 1.47: the water bucket washes the canvas (-1)
+PASS [dedie] caravanes 1.47: the bucket kept (minecraft:water_bucket)
+PASS [dedie] caravanes 1.47: a feather on the horse gives it a plume, the feather used (p:, hand -)
+PASS [dedie] caravanes 1.47: a blue dye colours the plume (p:blue)
+PASS [dedie] caravanes 1.47: three flowers make the garland, a fourth is refused (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower, hand x1)
+PASS [dedie] caravanes 1.47: a bell gives the collar its bells: the whole finery (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower;g)
+PASS [dedie] caravanes 1.47: "Paré pour la fête" granted
+PASS [dedie] caravanes 1.47: the client reads the finery (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower;g)
+PASS [dedie] caravanes 1.47: the plume, the garland and the bells are drawn (195 pieces in 10 ticks)
+[dedie] caravanes 1.47: rolled 7.15 blocks, biomes minecraft:plains, bells rung 13
+PASS [dedie] caravanes 1.47: the journal counts the road rolled (7.15 blocks, 7.2 rolled)
+PASS [dedie] caravanes 1.47: the journal notes the biome crossed (minecraft:plains)
+PASS [dedie] caravanes 1.47: the bells ring with the horse's steps (13)
+PASS [dedie] caravanes 1.47: "Premier relais" not yet (a few blocks)
+PASS [dedie] caravanes 1.47: the shears take the bells off and give them back (p:blue;f:minecraft:poppy;f:minecraft:dandelion;f:minecraft:cornflower, bells 0 -> 1)
+PASS [dedie] caravanes 1.47: "Un nom pour la route" granted
+PASS [dedie] caravanes 1.47: the hooks of the integration (an arrival, a beast tied, a villager aboard) grant their advancements
+PASS [dedie] caravanes 1.47: /caravane carnet answers (1 )
+[dedie] caravanes 1.47: advancements of the tab: 7 (the root aside), counters: dyed 2, washed 2, adorned 10, sheared 2, granted 26
+PASS [dedie] caravanes 1.47: advancements granted (7)
+PASS [dedie] caravanes 1.47: the ten caravans each dyed on the client (10)
+PASS [dedie] caravanes 1.47: the ten dyed textures made (10, 10 kept)
+[dedie] caravanes 1.47: finery, dye and journal done
+[dedie] caravanes 1.48: bardings read: fallback royale=40 guerrier=40 druide=40 arcanique=40 ingenieur=40 industrielle=40 ruines=40 corsaire=40 archimage=40 chasseur_dragons=40
+PASS [dedie] caravanes 1.49.2: the ten bardings read, forty pans of cloth each (fallback royale=40 guerrier=40 druide=40 arcanique=40 ingenieur=40 industrielle=40 ruines=40 corsaire=40 archimage=40 chasseur_dragons=40)
+PASS [dedie] caravanes 1.48: /caravane armure tells the choice and the styles (1)
+PASS [dedie] caravanes 1.48: an unknown barding is refused (Armure inconnue : licorne. Styles : auto, aucune, royale, guerrier, druide, arcanique, ingenieur, industrielle, ruines, corsaire, archimage, chasseur_dragons.)
+PASS [dedie] caravanes 1.48: /caravane armure guerrier saved for the owner (1, guerrier)
+PASS [dedie] caravanes 1.48: the royal caravan summoned
+[dedie] caravanes 1.48: royal caravan, armour on the client: guerrier -> guerrier
+PASS [dedie] caravanes 1.48: the client reads the warrior's barding on the royal horse (guerrier, guerrier)
+PASS [dedie] caravanes 1.48: /caravane armure aucune: the horse bare on the client (aucune)
+PASS [dedie] caravanes 1.48: /caravane armure auto: its own barding again, nothing saved (royale)
+PASS [dedie] caravanes 1.48: the setting off refuses the choice, the saved one kept (-1, corsaire)
+[dedie] caravanes 1.48: full speed: cloth flare up to 23.07 deg, lean 24.96 deg, pans posed 257 times
+PASS [dedie] caravanes 1.48: at full speed the cloth flares (23.07 deg)
+PASS [dedie] caravanes 1.48: at full speed the cloth trails behind (24.96 deg)
+PASS [dedie] caravanes 1.48: the pans posed frame by frame (257)
+PASS [dedie] caravanes 1.48: the horse at full speed photographed in profile
+PASS [dedie] caravanes 1.48: the finery worn with the dragon hunters' barding (chasseur_dragons, p:red;f:minecraft:poppy;f:minecraft:cornflower;f:minecraft:oxeye_daisy;g)
+PASS [dedie] caravanes 1.48: the ten horses each in its own barding on the client (10/10)
+[dedie] caravanes 1.49.2: camp: the horse free on its lead true
+[dedie] caravanes 1.49.2: camp: capture 0, the horse's activity 1
+[dedie] caravanes 1.49.2: camp: capture 1, the horse's activity 0
+[dedie] caravanes 1.48: bardings done
+PASS [dedie] caravanes 1.48.1: the 9 airs are known to the client (9)
+PASS [dedie] caravanes 1.48.1: on a trip the driver starts a whole air by himself (after 20.25 s: Line[kind=4, index=0, answer=0])
+PASS [dedie] caravanes 1.48.1: the air is played on the client (air.greensleeves, Line[kind=4, index=0, answer=0])
+PASS [dedie] caravanes 1.48.1: the same air for everybody (server Line[kind=4, index=0, answer=0], client Line[kind=4, index=0, answer=0])
+PASS [dedie] caravanes 1.48.1: the driver's gesture follows the air (the head nodding to it)
+PASS [dedie] caravanes 1.48.1: the air follows the caravan (moved 3.60 blocks, the sound 0.00 then 0.00 blocks from the driver's eyes)
+PASS [dedie] caravanes 1.48.1: a change of step stops the air with a short fade (fondu vol 0.60, then fini)
+PASS [dedie] caravanes 1.48.1: the driver gets down, the air stops (joue -> fondu vol 0.67 -> fini)
+PASS [dedie] caravanes 1.48.1: the caravan dismissed, its air fades out (joue vol 0.80 -> fondu vol 0.67 -> fini)
+PASS [dedie] caravanes 1.48.1: urgent words cut the air short (Line[kind=3, index=42, answer=1], then fini)
+[dedie] caravanes 1.48.1: airs started 10, stopped short 6
+[dedie] caravanes 1.48.1: airs done
+PASS [dedie] caravanes 1.48.1: the royal caravan summoned, the player on its bench
+[dedie] caravanes 1.48.1: standstill: left open 0.56, right 0.56, front rx 0.06 (posed 302)
+PASS [dedie] caravanes 1.48.1: the roof's borders posed frame by frame (302)
+PASS [dedie] caravanes 1.48.1: at a standstill the borders hang, swaying a little (left 0.56, right 0.56 deg)
+PASS [dedie] caravanes 1.48.1: each side turns outwards only, in mirror (left rz -0.56, right rz 0.56)
+[dedie] caravanes 1.48.1: walk: left open 7.29, right 7.29, front rx -3.79
+PASS [dedie] caravanes 1.48.1: at the walk they open out a little (left 7.29, right 7.29 deg)
+[dedie] caravanes 1.48.1: capture caravanes_1481_pas_gauche: orbit 90.00 deg, camera at 89.68 deg from the caravan's front
+[dedie] caravanes 1.48.1: gallop: left open 22.85, right 22.85, front rx -12.71, left rz -22.85, right rz 22.85
+PASS [dedie] caravanes 1.48.1: at the gallop they flare out wider (left 22.85, right 22.85 deg)
+PASS [dedie] caravanes 1.48.1: the left one out to the left, the right one out to the right (rz -22.85, 22.85)
+PASS [dedie] caravanes 1.48.1: both sides alike going straight (22.85, 22.85)
+PASS [dedie] caravanes 1.48.1: the front border swept back (rx -12.71)
+[dedie] caravanes 1.48.1: capture caravanes_1481_galop_gauche: orbit 90.00 deg, camera at 89.72 deg from the caravan's front
+[dedie] caravanes 1.48.1: capture caravanes_1481_galop_droite: orbit -90.00 deg, camera at -89.80 deg from the caravan's front
+[dedie] caravanes 1.48.1: capture caravanes_1481_galop_avant: orbit -180.00 deg, camera at 0.00 deg from the caravan's front
+[dedie] caravanes 1.48.1: capture caravanes_1481_virage: orbit -180.00 deg, camera at 9.22 deg from the caravan's front
+[dedie] caravanes 1.48.1: right turn: left open 25.66, right 20.87
+PASS [dedie] caravanes 1.48.1: in a right turn the outer side opens wider (left 25.66, right 20.87 deg)
+[dedie] caravanes 1.48.1: driver: camera orbit 90.00 -> 90.00 deg, aim 90.00 deg from the caravan; head on the render state: yaw 3.13, pitch 3.00 (articulation 6.26)
+PASS [dedie] caravanes 1.48.1: the camera turned 90 deg, the driver's head on the render state looks straight ahead (yaw 3.13, pitch 3.00)
+PASS [dedie] caravanes 1.48.1: ... his aim (the clicks) unchanged, still turned (90.00 deg)
+PASS [dedie] caravanes 1.48.1: ... the camera unchanged (90.00 -> 90.00 deg)
+[dedie] caravanes 1.48.1: camera lowered for the driver's captures: orbit pitch -15.00
+[dedie] caravanes 1.48.1: capture caravanes_1481_cocher_trois_quarts: orbit 135.00 deg, camera at 44.74 deg from the caravan's front
+[dedie] caravanes 1.48.1: capture caravanes_1481_cocher_face: orbit -180.00 deg, camera at 0.00 deg from the caravan's front
+[dedie] caravanes 1.48.1: roof borders and driver's gaze done
+PASS [dedie] caravanes 1.46: a caravan before the mound, the player on its bench
+[dedie] caravanes 1.46: mound 1:3, 6 high: gallop on the flat 0.260 b/t (0.260 set); grade up to 0.320, climbing at 0.192 b/t at the least; grade down to -0.300, descending at 0.199 to 0.219 b/t (cap 0.239); slowest on the mound 0.192; pull up to 0.607, brake up to 0.580; 2 breaths, 1 brake loops heard 84 ticks; at z 57.185 y 0.000
+PASS [dedie] caravanes 1.46: on the flat the gallop is unchanged (0.260 b/t)
+PASS [dedie] caravanes 1.46: up the mound onto its plateau without a jump (top y 6.000, largest rise 0.500 per tick)
+PASS [dedie] caravanes 1.46: slower up a marked climb (grade 0.320, 0.192 b/t)
+PASS [dedie] caravanes 1.46: the horse pulls and breathes hard up the climb (pull 0.607, 2 breaths)
+PASS [dedie] caravanes 1.46: down a marked descent the speed is capped (grade -0.300, at most 0.219 b/t, cap 0.239)
+PASS [dedie] caravanes 1.46: the driver brakes, the brake squeals (0.580, 1 loops, 84 ticks)
+PASS [dedie] caravanes 1.46: over the mound and down, never stopped on it (slowest 0.192 b/t)
+PASS [dedie] caravanes 1.46: the climb and the descent captured (true, true)
+PASS [dedie] caravanes 1.46: a caravan before the sand, the ford and the snow
+[dedie] caravanes 1.46: ford: down to y -1.000, share up to 1.000, 25 ticks all in it, at 0.156 b/t at the least (cap 0.168); 671 splashes, 103 wake, 16 water sounds, 62 drops in the 3 s after; at z 63.068
+PASS [dedie] caravanes 1.46: a ford of one block of water is crossed (down 1.000, share 1.000)
+PASS [dedie] caravanes 1.46: slower in the ford (0.156 b/t, cap 0.168)
+PASS [dedie] caravanes 1.46: splashes at the wheels and the hooves, a wake, the water's sounds (671, 103, 16)
+PASS [dedie] caravanes 1.46: the wheels drip after the ford (62 drops)
+[dedie] caravanes 1.46: ruts: 66 wheel tracks and 79 hoof prints laid, 69 marks drawn in the last frame (setting wheelTracks true, 40.000 s)
+PASS [dedie] caravanes 1.46: ruts and hoof prints on the sand and the snow (66 tracks, 79 prints, 69 drawn)
+PASS [dedie] caravanes 1.46: a caravan for the arrows, the player on its bench
+PASS [dedie] caravanes 1.46: the driver's own arrow passes through his caravan (2 passes, 0 planted, local x -4.081)
+[dedie] caravanes 1.46: arrows: 3 planted, 1 fallen at its foot, 1 broken; 4 of the 4 gone; the horse's arrow at local x 1.077 from the horse; 3 synced, 3 seen by the client
+PASS [dedie] caravanes 1.46: arrows shot at the flank stick in the body, synced (3 planted, client 3)
+PASS [dedie] caravanes 1.46: a snowball breaks on it (1, 4 of 4 gone)
+PASS [dedie] caravanes 1.46: an arrow at the horse falls at its foot, on its side (1, local x 1.077)
+PASS [dedie] caravanes 1.46: never any damage to the caravan
+PASS [dedie] caravanes 1.46: the planted arrows roll with it (caravan 2.100 blocks, arrow 2.100)
+PASS [dedie] caravanes 1.46: a planted arrow is picked up as usual (1 picked, 2 left, arrows in hand 0 -> 1)
+PASS [dedie] caravanes 1.46: dismissed, the arrows left in it fall where they were (2 items)
+[dedie] caravanes 1.46: server, driving over the mound: slopes and fords 2.22 µs per caravan tick (444 ticks), the motion 178.9 µs, the whole tick 208.4 µs (1.1 % of it)
+PASS [dedie] caravanes 1.46: the server's part of the slopes and fords is measured and small (2.22 µs per tick)
+[dedie] caravanes 1.46: done
+PASS [dedie] caravanes 1.47: /caravane destination 40 blocks away, synced to the driver (1 , state 3, x 20920.5)
+[dedie] caravanes 1.47: destination 40 blocks away: arrived 1 after 267 ticks, 4.69 blocks from it (closest 4.86), speed near it 0.09, step 0, event 1 (34.89 blocks travelled), said ROUTE_ARRIVED, HUD 40 m/5 m, 3428 frames, 3416 led
+PASS [dedie] caravanes 1.47: the driver never steering, the horse leads there and stops about five blocks from it (4.69 blocks, speed 0.00)
+PASS [dedie] caravanes 1.47: at a walk near the destination (0.09 b/t)
+PASS [dedie] caravanes 1.47: the HUD's compass strip shows the distance and the horse leading (40 m, 950 frames)
+PASS [dedie] caravanes 1.47: arrived: destination cleared, the event with the road travelled (34.89), the driver's words (ROUTE_ARRIVED)
+[dedie] caravanes 1.47: T road, destination on the left branch: horse at x 32.35, z 0.98 (yaw -89.87), on the bar from x 2.33 to 32.35, on the path 99 %, arrived 1
+PASS [dedie] caravanes 1.47: at a T the horse takes the branch of its destination, the left one (x 32.35, never right of 2.33)
+PASS [dedie] caravanes 1.47: on the road all the way (99 %), and it arrives (1)
+PASS [dedie] caravanes 1.47: two presses of the whistle key: « suis-moi » (true, 1)
+[dedie] caravanes 1.47: suis-moi: the horse 34.97 blocks on, 6.73 blocks behind him when he stopped (at most 14.31 on the way), speed 0.00, following true, state -1/8, said FOLLOW_START
+PASS [dedie] caravanes 1.47: it follows him walking (34.97 blocks, at most 14.31 behind)
+PASS [dedie] caravanes 1.47: it stops five to eight blocks behind him when he stops (6.73)
+PASS [dedie] caravanes 1.47: whistled again, it stops following (false, said FOLLOW_END)
+[dedie] caravanes 1.47: lodestone compass at 20944, -59, 4: destination 20944.50, 4.50, set 1 then 0 more
+PASS [dedie] caravanes 1.47: a lodestone compass in hand while driving: the destination is the lodestone, once (1, 0)
+[dedie] caravanes 1.47: /caravane destination maison 1  -> 0.50, 0.50; shown 1; effacer 1; 120 -340 1
+PASS [dedie] caravanes 1.47: /caravane destination maison, shown, effacer (1, 1, 1)
+PASS [dedie] caravanes 1.47: /caravane destination <x> <z> (1)
+[dedie] caravanes 1.47 A: done
+PASS [dedie] caravanes 1.47: the settings' defaults (beasts tied, passengers, villages, 4 beasts, the trot)
+[dedie] caravanes 1.47: a dog held on a leash, Shift + right click on the body: riding 1, seat 1, sitting 1; leads 1 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 0 lying; event seat 1
+PASS [dedie] caravanes 1.47: the dog held on a leash boards by Shift + right click on the body, on a seat inside (1)
+PASS [dedie] caravanes 1.47: the dog sits on its seat (server)
+PASS [dedie] caravanes 1.47: its lead given back, none lost nor doubled (1 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 0 lying)
+PASS [dedie] caravanes 1.47: CaravanCargo.MOB_BOARDED told with its seat (1, seat 1)
+PASS [dedie] caravanes 1.47: the client sees the dog sitting in the caravan (true, true, 1.95 above the floor's origin)
+PASS [dedie] caravanes 1.47: a cow does not board (too big), still held by the player
+PASS [dedie] caravanes 1.47: a villager boards too (seat 2, 2 creatures aboard)
+PASS [dedie] caravanes 1.47: the creatures aboard synced (128)
+[dedie] caravanes 1.47: Shift + right click on the rear door: 0 aboard; dog at local z -3.80, villager -3.80 (rear -2.85)
+PASS [dedie] caravanes 1.47: the owner's Shift + right click on the rear door sets the creatures down at the door, behind the body, clear of it
+PASS [dedie] caravanes 1.47: the dog stands up again (it was not told to sit)
+PASS [dedie] caravanes 1.47: nobody set down by the guard while the owner is near (0)
+[dedie] caravanes 1.47: a cow held on a leash, right click on the body: tied 1; leads 2 held, 1 leashed, 0 lying -> 2 held, 1 leashed, 0 lying
+PASS [dedie] caravanes 1.47: the right click on the body, lead in hand, ties the cow held behind the caravan
+PASS [dedie] caravanes 1.47: the lead stays in hand, none lost nor doubled (2 held, 1 leashed, 0 lying)
+PASS [dedie] caravanes 1.47: CaravanCargo.ANIMAL_TIED told, with the owner (1)
+PASS [dedie] caravanes 1.47: standing, the cow walks to its place behind the rear (local 1.36, -3.70, rear -2.85, 1.36 from its place)
+PASS [dedie] caravanes 1.47: a click on the cow takes its leash back in hand (2 held, 1 leashed, 0 lying)
+PASS [dedie] caravanes 1.47: tied again (class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]])
+PASS [dedie] caravanes 1.47: with a beast tied, the third press is refused: the trot (step 2, 1 refusals)
+[dedie] caravanes 1.47: driving at the trot (0.17 b/t, the trot 0.17): the cow at local 0.24, -4.92, at worst 1.19 from its place; brought back 0 times
+PASS [dedie] caravanes 1.47: the caravan rolls at the trot (0.17 b/t)
+PASS [dedie] caravanes 1.47: the cow follows behind the rear, at its place, still tied (at worst 1.19)
+PASS [dedie] caravanes 1.47: the HUD shows the beast tied and a padlock on the gallop (1, 1 padlock)
+[dedie] caravanes 1.47: dismissed, the owner near: leads 2 held, 1 leashed, 0 lying -> 2 held, 1 leashed, 0 lying, back to the owner 1
+PASS [dedie] caravanes 1.47: dismissed with its owner near, the leash goes back to his hand, nothing lying, nothing doubled (2 held, 1 leashed, 0 lying)
+[dedie] caravanes 1.47: dismissed, the owner far: tied class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]], leads 2 held, 1 leashed, 0 lying -> 2 held, 0 leashed, 1 lying (1 tied so far)
+PASS [dedie] caravanes 1.47: dismissed with its owner far, the cow's lead falls at its feet: one lead, never lost nor doubled (2 held, 0 leashed, 1 lying)
+PASS [dedie] caravanes 1.47: the cow is still there, unhurt
+PASS [dedie] caravanes 1.47: a villager aboard, the caravan dismissed: it steps down beside, unhurt (class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]], y -59.00)
+[dedie] caravanes 1.47: the owner 70.00 blocks away (stay range 48.00): riding 1 -> 0, set down 1 (boarded again: class_9860[swingSource=CLIENT, itemContext=class_9858[wasItemInteraction=true, heldItemTransformedTo=null]])
+PASS [dedie] caravanes 1.47: its owner gone far, the caravan sets its creatures down
+[dedie] caravanes 1.47: through a village (5 hearts): heads turned 40, children's runs 4 (at most 2 at once), golem's flowers 1 (looking 399 ticks), children against the body 0
+PASS [dedie] caravanes 1.47: rolling through a village, the villagers turn their heads (40)
+PASS [dedie] caravanes 1.47: a few children run beside the caravan (4 runs, 2 at once)
+PASS [dedie] caravanes 1.47: no child hurt by the caravan
+PASS [dedie] caravanes 1.47: at five hearts, the golem holds its flower out to the horse (1, 399 ticks)
+PASS [dedie] caravanes 1.47: out of the village, the children stop running (0)
+PASS [dedie] caravanes 1.47: every Shift + right click of the test was taken by the beasts, none opened the trunk (0)
+[dedie] caravanes 1.47: done (vanilla leash walks replaced 706 times)
+PASS [dedie] caravanes 1.48 (A): royale: its model and its far model are loaded (true, true, true)
+PASS [dedie] caravanes 1.48 (A): royale summoned
+PASS [dedie] caravanes 1.48 (A): royale is drawn by the client
+PASS [dedie] caravanes 1.48 (A): guerrier: its model and its far model are loaded (true, true, true)
+PASS [dedie] caravanes 1.48 (A): guerrier summoned
+PASS [dedie] caravanes 1.48 (A): guerrier is drawn by the client
+PASS [dedie] caravanes 1.48 (A): druide: its model and its far model are loaded (true, true, true)
+PASS [dedie] caravanes 1.48 (A): druide summoned
+PASS [dedie] caravanes 1.48 (A): druide is drawn by the client
+PASS [dedie] caravanes 1.48 (A): arcanique: its model and its far model are loaded (true, true, true)
+PASS [dedie] caravanes 1.48 (A): arcanique summoned
+PASS [dedie] caravanes 1.48 (A): arcanique is drawn by the client
+PASS [dedie] caravanes 1.48 (A): ingenieur: its model and its far model are loaded (true, true, true)
+PASS [dedie] caravanes 1.48 (A): ingenieur summoned
+PASS [dedie] caravanes 1.48 (A): ingenieur is drawn by the client
+[dedie] caravanes 1.48 (A): the five caravans captured under four angles
+PASS [dedie] caravanes 1.48 (B): industrielle summoned on its strip
+PASS [dedie] caravanes 1.48 (B): industrielle: the snow lies on its roof (45990 quads)
+PASS [dedie] caravanes 1.48 (B): industrielle: its lanterns lit at night
+PASS [dedie] caravanes 1.48 (B): ruines summoned on its strip
+PASS [dedie] caravanes 1.48 (B): ruines: the snow lies on its roof (30222 quads)
+PASS [dedie] caravanes 1.48 (B): ruines: its lanterns lit at night
+PASS [dedie] caravanes 1.48 (B): corsaire summoned on its strip
+PASS [dedie] caravanes 1.48 (B): corsaire: the snow lies on its roof (30222 quads)
+PASS [dedie] caravanes 1.48 (B): corsaire: its lanterns lit at night
+PASS [dedie] caravanes 1.48 (B): archimage summoned on its strip
+PASS [dedie] caravanes 1.48 (B): archimage: the snow lies on its roof (30176 quads)
+PASS [dedie] caravanes 1.48 (B): archimage: its lanterns lit at night
+PASS [dedie] caravanes 1.48 (B): chasseur_dragons summoned on its strip
+PASS [dedie] caravanes 1.48 (B): chasseur_dragons: the snow lies on its roof (30498 quads)
+PASS [dedie] caravanes 1.48 (B): chasseur_dragons: its lanterns lit at night
+[dedie] caravanes 1.48 (B): 25 captures of the caravans 6 to 10
+PASS [dedie] caravanes 1.48 (B): the five views of each of the five caravans captured (25)
+PASS [dedie] caravanes 1.49 (B): the camp's settings on by default (camp, campFire, campSleep)
+PASS [dedie] caravanes 1.49 (B): a royal caravan at a stop on the grass
+PASS [dedie] caravanes 1.49 (B): a place beside the horse to click it
+PASS [dedie] caravanes 1.49 (B): Shift + right click on the horse pitches camp (phase 1)
+PASS [dedie] caravanes 1.49 (B): the click on the horse did not open the trunk
+PASS [dedie] caravanes 1.49 (B): the camp stands after its pitching (2)
+PASS [dedie] caravanes 1.49 (B): the horse is out of the shafts, free on its lead (stage 2, clear of the shafts and the body true)
+PASS [dedie] caravanes 1.49 (B): the horse within its lead of the stake (2.95 blocks), away from the shafts (5.23)
+PASS [dedie] caravanes 1.49 (B): a real campfire lit in front of the awning (class_2338{x=21236, y=-59, z=138})
+PASS [dedie] caravanes 1.49 (B): the fire lights the ground about it (block light 14)
+PASS [dedie] caravanes 1.49 (B): the fire is saved in the caravans' data, away from the body and the awning (1 saved)
+PASS [dedie] caravanes 1.49 (B): the client sees the camp up and the horse out (true, phase 2)
+PASS [dedie] caravanes 1.49 (B): the client draws the awning and the lead (39 frames)
+PASS [dedie] caravanes 1.49 (B): the client sees the campfire
+PASS [dedie] caravanes 1.49 (B): the camp's fire cannot be broken (false, still there true)
+PASS [dedie] caravanes 1.49 (B): food goes on the camp's fire (2 of 2)
+[dedie] caravanes 1.49 (B): the horse grazed true, drank true, walked true, at most 3.17 blocks from its stake
+PASS [dedie] caravanes 1.49 (B): the horse grazes (or drinks) at the camp (true, true)
+PASS [dedie] caravanes 1.49 (B): it never goes beyond its lead (3.17 blocks)
+[dedie] caravanes 1.49 (B): cooked by the fire 2, farther 0, carried 0, in the trunk 0, minecraft:cooked_beef@-2.4,0.0,-0.1 minecraft:cooked_cod@1.6,0.0,-0.1
+PASS [dedie] caravanes 1.49 (B): the fire cooks the food (2 cooked, 0 still on it)
+PASS [dedie] caravanes 1.49 (B): a right click on the fire seats the owner by it (aboard true, cocher at the fire true, 0.00 from the log)
+PASS [dedie] caravanes 1.49 (B): sitting by the fire he does not drive (no pilot view: server false, client false)
+PASS [dedie] caravanes 1.49 (B): the camp stands while he sits by the fire (2)
+PASS [dedie] caravanes 1.49 (B): Shift gets him up from the fire
+PASS [dedie] caravanes 1.49 (B): at night a click on the inside lies him down in it (server true, client true)
+PASS [dedie] caravanes 1.49 (B): he stays lying (not shoved out of the body)
+[dedie] caravanes 1.49 (B): time of day before 18031, after 9
+PASS [dedie] caravanes 1.49 (B): the night is skipped as in a bed (woke true, time 18031 -> 9)
+PASS [dedie] caravanes 1.49 (B): he wakes standing beside the body, not inside it
+PASS [dedie] caravanes 1.49 (B): by day a click on the inside gives a seat inside, the camp stands (seat 1, phase 2)
+PASS [dedie] caravanes 1.49 (B): the caravan has not moved while it camps (0.00 blocks, 0.00 degrees)
+PASS [dedie] caravanes 1.49 (B): a porkchop on the fire before folding
+PASS [dedie] caravanes 1.49 (B): the owner on the bench folds the camp (phase 3, banc, seat 0)
+PASS [dedie] caravanes 1.49 (B): the fire is out at once, its block plain air, nothing saved (0)
+PASS [dedie] caravanes 1.49 (B): the food left on the fire went to the trunk (0 -> 1)
+PASS [dedie] caravanes 1.49 (B): folded, the horse is back in the shafts (stage 0, 0.00 off)
+PASS [dedie] caravanes 1.49 (B): it did not move while the horse came back (0.00 blocks)
+PASS [dedie] caravanes 1.49 (B): no campfire left about it (0)
+PASS [dedie] caravanes 1.49 (B): the client sees the camp folded (no awning, the horse hitched)
+PASS [dedie] caravanes 1.49 (B): /caravane camp pitches camp
+PASS [dedie] caravanes 1.49 (B): the whistle folds the camp (phase 3, sifflet)
+PASS [dedie] caravanes 1.49 (B): going farther than 48 blocks folds the camp (phase 3, loin)
+PASS [dedie] caravanes 1.49 (B): dismissed while it camps, its fire is taken back at once (0 left, 0 saved)
+PASS [dedie] caravanes 1.49 (B): the setting camp off: no camp
+PASS [dedie] caravanes 1.49 (B): a camp's fire left by a crash is taken back (true, true)
+[dedie] caravanes 1.49 (B): pitched 4, folded 3, fires lit 4, put out 4, cleaned 1, laid down 1, foods kept 1
+[dedie] caravanes 1.49 (B): done
+PASS [dedie] caravanes 1.49 (A): a royal caravan at the start of the lane, the player on its bench
+[dedie] caravanes 1.49 (A): the drive (patinaSpeed 2.5, minecraft:plains 0.8): gallop 0.260 b/t; dust 0.413 after the sand, 0.052 after the mud; mud 0.717 before the ford, 0.207 after it; snow 0.800 -> 0.128; 3 bursts (server), 3 (client), 84 clumps; 647 dust clouds on the sand, 737 in all; 0 breaths; at z 101.091
+PASS [dedie] caravanes 1.49 (A): the lane driven to its end, through the ford
+PASS [dedie] caravanes 1.49 (A): the dust gathers on the sand (0.413)
+PASS [dedie] caravanes 1.49 (A): a cloud of dust behind the wheels on the sand at the gallop (647 puffs)
+PASS [dedie] caravanes 1.49 (A): the mud gathers on the mud (0.717)
+PASS [dedie] caravanes 1.49 (A): the mud covers some of the dust (0.413 -> 0.052)
+PASS [dedie] caravanes 1.49 (A): the clear ford washes the mud (0.717 -> 0.207)
+PASS [dedie] caravanes 1.49 (A): the roof's snow falls off at the gallop, a burst first (0.800 -> 0.128, 3 bursts)
+PASS [dedie] caravanes 1.49 (A): clumps of snow seen falling off the roof (84)
+PASS [dedie] caravanes 1.49 (A): no breath by day in a mild country (0)
+[dedie] caravanes 1.49 (A): kept: 0.620 0.350 0.400 saved "620,350,0,400", back 0.620 0.350 0.400 (kept 1)
+PASS [dedie] caravanes 1.49 (A): the patina saved when the caravan is dismissed ("620,350,0,400")
+PASS [dedie] caravanes 1.49 (A): summoned again, the same mud, dust and snow
+PASS [dedie] caravanes 1.49 (A): a clean caravan has no patina drawn (0)
+PASS [dedie] caravanes 1.49 (A): the mud synced to the client (0.850)
+PASS [dedie] caravanes 1.49 (A): the mud drawn on the wheels, the body and the horse's legs (131035 quads, 143 horses)
+PASS [dedie] caravanes 1.49 (A): the dust synced to the client (0.800)
+PASS [dedie] caravanes 1.49 (A): the dust drawn (91126 quads)
+PASS [dedie] caravanes 1.49 (A): the snow lies on the up faces of the caravan (24442 quads)
+[dedie] caravanes 1.49 (A): cost: the client's patina 171.3 µs per caravan and frame (body and horse, 273 frames, 1131 quads), 445 µs to make its layer again when a level changes (1 times); the server's step 25.41 µs per caravan every half second (58 steps)
+PASS [dedie] caravanes 1.49 (A): the client's patina is measured (171.3 µs per caravan and frame)
+PASS [dedie] caravanes 1.49 (A): the server's step is measured and small (25.41 µs)
+[dedie] caravanes 1.49 (A): the bucket: 0.675 0.313 0.112, 27 ticks left -> 0.008 0.000 0.000, 1 washes, hand minecraft:water_bucket
+PASS [dedie] caravanes 1.49 (A): the owner's water bucket starts a wash (1)
+PASS [dedie] caravanes 1.49 (A): washed clean, its snow too (0.008 0.000 0.000)
+PASS [dedie] caravanes 1.49 (A): the bucket kept full (minecraft:water_bucket)
+PASS [dedie] caravanes 1.49 (A): a dry sponge washes it too, and comes back wet (0.000 0.000, hand minecraft:wet_sponge)
+[dedie] caravanes 1.49 (A): the breath at the spot (minecraft:taiga 0.25): 0 by day, 1 at night
+PASS [dedie] caravanes 1.49 (A): no breath by day in a cool country (0)
+PASS [dedie] caravanes 1.49 (A): the horse's breath shows at night in a cool country, captured (1)
+PASS [dedie] caravanes 1.49 (A): the patina's views captured
+[dedie] caravanes 1.49 (A): done
+[dedie] caravanes: done
