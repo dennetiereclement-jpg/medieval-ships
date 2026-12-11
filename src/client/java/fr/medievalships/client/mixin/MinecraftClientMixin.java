@@ -44,6 +44,13 @@ abstract class MinecraftClientMixin {
 			ci.cancel();
 			return;
 		}
+		if (player != null && fr.medievalships.client.caravan.CampPicker.use((MinecraftClient) (Object) this, player)) {
+			// 1.49.2 (équipe B): a piece of a caravan's camp (the cot, a stool, a barrel, the pot): its use
+			itemUseCooldown = 4;
+			player.swingHand(Hand.MAIN_HAND);
+			ci.cancel();
+			return;
+		}
 		ShipPicker.Target t = ShipPicker.current();
 		if (t == null || player == null || t.pick().kind() == ShipGeometry.PickKind.DECK) {
 			return; // on the deck vanilla behaviour applies (eating, drinking...), never reaching the water below

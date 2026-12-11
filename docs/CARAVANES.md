@@ -1750,6 +1750,81 @@ la caisse. Quand on repart, tout se replie et rien ne reste dans le monde.
 - Loin de la caisse, le cheval dételé n'est plus solide et ne se clique plus (on ne le nourrit qu'attelé ou tout près).
 - Le camp n'est pas gardé quand la caravane est déchargée : rechargée, elle est attelée.
 
+### Campement meublé (1.49.2)
+
+<!-- 1.49.2 (équipe B) -->
+
+Le camp se meuble : un lit de camp, des tonneaux, une petite table, des sièges autour du feu, une marmite ou une broche,
+du foin et un abreuvoir pour le cheval, un tapis, une lanterne, une corde à linge. Tout est **dessiné par le client**
+(blocs et objets du jeu, rien d'un autre mod) ; le feu reste le seul vrai bloc. Les pièces sortent l'une après l'autre au
+montage (avec un petit rebond) et rentrent avant que l'auvent ne s'enroule.
+
+- **La disposition** est calculée de la même façon par le serveur et par le client, à partir de la caisse, du côté de
+  l'auvent, du feu et du piquet (`CaravanCampProps`), avec quelques bits ajoutés à la donnée du camp (meublé, lit, place
+  du lit) : aucune donnée suivie nouvelle.
+- **Jamais en travers** : rien devant la porte (l'arrière de la caisse), dans les brancards, sur le chemin du cheval, sa
+  longe ou son retour aux brancards, ni dans la caisse ; aucune pièce ne se pose sur une autre. Une pièce du feu qui
+  tomberait mal est simplement laissée de côté.
+- **Solides** : le lit, les tonneaux, la table, le foin, l'abreuvoir, le tas de bois, le billot et les pièces du thème
+  (on ne passe pas au travers, on peut monter dessus). Le tapis, la corde à linge, la lanterne, les sièges et la
+  marmite ne le sont pas. Ces boîtes ne comptent pas pour les flèches ni pour viser le cheval.
+- **Le clic droit** (sans Maj, quoi qu'on tienne en main, à 5 blocs, à pied) sur une pièce, pendant que le camp est monté :
+
+| Pièce | Effet |
+|---|---|
+| Lit de camp (aux couleurs de la bâche ou de la teinture) | La nuit (ou par orage), dans le monde normal : on s'y allonge, la nuit passe comme dans un lit, le point de réapparition ne change pas. Le jour (ou `campSleep` à `false`) : on s'y assoit. Un seul dormeur. |
+| Tonneau de la malle | Ouvre la malle de la caravane (avec ses réglages). |
+| Tonneau d'eau | Un seau vide en main : il est rempli. Sinon une gorgée d'eau. |
+| Tonneau de bière (sur son chevalet) | Une chope (message, réplique du cocher). |
+| Tabourets, bûches autour du feu | On s'assoit, comme un passager (pas de vue de pilotage) ; Maj relève à côté du siège. |
+| Marmite, chaudron, broche | Un message selon la pièce et une réplique du cocher. |
+
+- **Le cheval** : de temps en temps, il va manger au foin (derrière son piquet, vers l'extérieur) ou boire à l'abreuvoir
+  (au-delà du piquet, dans la longueur de la caisse), tête baissée comme quand il broute ; quand le chemin direct n'est
+  pas libre, il passe d'abord par le côté extérieur de son piquet. Il ne s'arrête jamais sur une pièce du mobilier ni ne
+  passe au travers.
+- **Le cheval reste loin de ses brancards** : il sort à 2 blocs au-delà de leurs bouts (1,7 en 1.49.0) avant de se
+  détourner ; ses places sont à 2,4 blocs au moins de la ligne des brancards (de l'attelage à leurs bouts, braqués
+  comme ils le sont) et son chemin à 2,3 blocs au moins de sa place attelée (ou ne s'en rapproche pas quand il en
+  part) : son corps ne revient jamais devant leurs bouts. En 1.49.0, il pouvait passer ou brouter juste devant (à
+  1,8 bloc de sa place attelée). Le piquet, lui, n'a pas bougé.
+- **La lanterne** pend à un bras du mât avant de l'auvent. La nuit, quand les lanternes de la caravane sont allumées,
+  elle éclaire vraiment : un bloc de lumière posé avec les garde-fous de 1.48.1 (dans l'air, là où le propriétaire peut
+  modifier le monde, noté dans le registre des lumières, retiré au repli, rattrapé par le nettoyage après un
+  plantage). Elle suit `lanternLight` et `lanternLightLevel`.
+- **La broche tourne** quand quelque chose cuit sur le feu ; le chaudron fait des bulles.
+- **Selon la caravane** :
+  - royale : tapis brodé, lit de chêne noir à tête de lit et couverture dorée, gâteau sur la table, coussins rouges ;
+  - druide : tapis de mousse, lit de mousse fleuri, mousse sur les sièges, fougères séchées sur la corde ;
+  - ingénieur : établi et outils, tonneau d'huile ; industrielle : enclume, tonneau d'huile ;
+  - arcanique : alambic, chaudron vert ; archimage : pupitre et grimoire, chaudron violet ;
+  - corsaire : barils de rhum, broche ;
+  - guerrier : meule, râtelier d'armes, broche ;
+  - chasseur de dragons : râtelier (arbalète), trophée près du feu, broche ;
+  - ruines : tout usé, toiles d'araignée.
+- **Coût** : la disposition est recalculée seulement quand le camp change (pas à chaque image) ; les pièces sont
+  construites une fois, les lumières lues toutes les 10 ticks. Au-delà de la distance des détails des caravanes, seules
+  les grandes pièces sont dessinées (un bloc chacune, pas d'objet) ; chaque pièce est écartée hors du champ de vue.
+- **Répliques** : trois situations nouvelles (`lit`, `tonneau`, `repas_camp`), en français dans `fr_fr` et `en_us`.
+
+| Clé (`server.caravanes`) | Lu par | Défaut | Effet |
+|---|---|---|---|
+| `campProps` | serveur | `true` | Le campement meublé ; `false` : le camp de 1.49.0 (ceux qui étaient assis se relèvent). |
+| `campBed` | serveur | `true` | Le lit de camp ; `false` : pas de lit (son dormeur se réveille), le reste du mobilier reste. |
+
+**Tests (1.49.2)** : `CaravanCampPropsTest` (aucune pièce sur une autre, porte, brancards et cheval dégagés pour les dix
+caravanes, des deux côtés et sous tous les caps, lit sur la grille, boîtes solides et clics, sortie une à une, places
+assises compactées, état gardé, le cheval dételé mené pas à pas comme par le serveur : jamais à moins de 2,1 blocs de
+sa place attelée, au foin quand on le lui demande) ; en jeu `CaravanCampFurnitureGameTest` (scénario `caravanes`) :
+montage meublé, vu du client, lit solide, malle ouverte par le tonneau, seau rempli, bière, assis sur un tabouret puis relevé, assis sur le
+lit le jour, cheval au foin et à l'abreuvoir, lanterne éclairante la nuit, nuit sur le lit, repli sans lumière restante,
+trois thèmes, réglages coupés. Captures `caravanes_1492_b_*`.
+
+**Pas fait (1.49.2)** : le lit suit la grille des blocs (comme un lit vanilla) : sous un cap en biais, il est de
+travers par rapport à la caisse ; pas de selle posée près du cheval ; plusieurs joueurs assis en même temps ne sont pas
+essayés en jeu (seulement en JUnit) ; le coût mesuré est celui de la soumission des pièces, pas celui de la carte
+graphique.
+
 ## Patine, neige et poussière (1.49.0)
 
 Une caravane qui voyage se salit : boue et poussière selon le terrain, neige sur le toit, traces vivantes derrière elle.

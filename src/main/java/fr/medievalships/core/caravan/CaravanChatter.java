@@ -336,6 +336,10 @@ public final class CaravanChatter {
 		CAMP_EVENING("veillee", 4, 150, 5, false),
 		CAMP_FOLD("repli", 3, 0, 9, false),
 		CAMP_NIGHT("nuit", 2, 30, 8, false),
+		// 1.49.2 (équipe B): the furnished camp (the cot, the barrels, the meal)
+		CAMP_BED("lit", 2, 30, 7, false),
+		CAMP_BARREL("tonneau", 3, 40, 6, false),
+		CAMP_MEAL("repas_camp", 3, 60, 6, false),
 		/** Not an event: a named horse called by its name (the phrases take it as {@code %s}). */
 		NAME("nom", 4, 0, 1, true);
 

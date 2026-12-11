@@ -46,6 +46,20 @@ public final class CaravanCamp {
 	static final double STAKE_OUT = 1.4, STAKE_BACK = 2.6;
 	/** The waypoint beside the stake, outward (blocks). */
 	static final double STAKE_VIA = 0.8;
+	/** 1.49.2 (équipe B): the horse stops no nearer a solid piece of the furniture (its middle, blocks: its half length). */
+	static final double PROP_ROOM = 1.25;
+	/**
+	 * 1.49.2 (équipe B): the free horse's places keep so far from the line of its shafts (the hitch to their tips: its body,
+	 * a little longer than a block from its origin either way, clear of them); its ways so far from where it is hitched, or
+	 * at least no nearer than where they start (leaving its shafts, it goes away from them) (blocks).
+	 */
+	public static final double SHAFTS_ROOM = 2.4, HITCH_WAY = 2.3;
+	/**
+	 * 1.49.2 (équipe B): the horse walks out so far beyond the shafts' tips (its origin) before it turns away, and comes back
+	 * there before it backs in ({@link #CLEAR} in 1.49.0, which still places the stake): from there its ways keep
+	 * {@link #HITCH_WAY} from where it is hitched.
+	 */
+	public static final double EXIT = 2.0;
 
 	private CaravanCamp() {
 	}
@@ -55,11 +69,20 @@ public final class CaravanCamp {
 	/**
 	 * The camp's state, one number for the clients: its phase, its side ({@code side} +1: the body's left, -1: its right),
 	 * the cocher sitting by the fire, the fire's block (an offset from the body's block, {@code fire} false: none), the
-	 * height of the stake's ground (eighths of a block from the body's) and the world tick its phase began.
+	 * height of the stake's ground (eighths of a block from the body's) and the world tick its phase began; 1.49.2 (équipe
+	 * B): whether it is furnished ({@link CaravanCampProps}) and has its cot, the cot's head block (an offset from the
+	 * body's block).
 	 */
-	public record State(int phase, int side, boolean cocherAtFire, boolean fire, int fireDx, int fireDy, int fireDz, int stakeDy8, long since) {
+	public record State(int phase, int side, boolean cocherAtFire, boolean fire, int fireDx, int fireDy, int fireDz, int stakeDy8, long since,
+			boolean furnished, boolean bed, int bedDx, int bedDz) {
 		public static final State OFF = new State(NONE, 1, false, false, 0, 0, 0, 0, 0);
-		static final long SINCE_MASK = 0xFFFFFFFFL;
+		/** 1.49.2 (équipe B): 22 bits of the tick (the phases that count it last seconds), the rest for the furniture. */
+		static final long SINCE_MASK = (1L << 22) - 1;
+
+		/** A camp without its furniture (1.49.0). */
+		public State(int phase, int side, boolean cocherAtFire, boolean fire, int fireDx, int fireDy, int fireDz, int stakeDy8, long since) {
+			this(phase, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, since, false, false, 0, 0);
+		}
 
 		public boolean active() {
 			return phase != NONE;
@@ -75,6 +98,10 @@ public final class CaravanCamp {
 			v |= (long) (clampInt(fireDz, -63, 63) + 64) << 18;
 			v |= (long) (clampInt(stakeDy8, -63, 63) + 64) << 25;
 			v |= (since & SINCE_MASK) << 32;
+			v |= (furnished ? 1L : 0L) << 54;
+			v |= (bed ? 1L : 0L) << 55;
+			v |= (long) (clampInt(bedDx, -8, 7) + 8) << 56;
+			v |= (long) (clampInt(bedDz, -8, 7) + 8) << 60;
 			return v;
 		}
 
@@ -85,7 +112,9 @@ public final class CaravanCamp {
 			int dx = (int) ((v >> 5) & 127) - 64, dy = (int) ((v >> 12) & 63) - 32, dz = (int) ((v >> 18) & 127) - 64;
 			int stake = (int) ((v >> 25) & 127) - 64;
 			long since = (v >>> 32) & SINCE_MASK;
-			return new State(phase, side, cocher, fire, dx, dy, dz, stake, since);
+			boolean furnished = ((v >>> 54) & 1) == 1, bed = ((v >>> 55) & 1) == 1;
+			int bx = (int) ((v >>> 56) & 15) - 8, bz = (int) ((v >>> 60) & 15) - 8;
+			return new State(phase, side, cocher, fire, dx, dy, dz, stake, since, furnished, bed, bx, bz);
 		}
 
 		/** The ticks since its phase began, at world tick {@code now}. */
@@ -94,15 +123,20 @@ public final class CaravanCamp {
 		}
 
 		public State withPhase(int p, long now) {
-			return new State(p, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, now & SINCE_MASK);
+			return new State(p, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, now & SINCE_MASK, furnished, bed, bedDx, bedDz);
 		}
 
 		public State withFire(boolean f, int dx, int dy, int dz) {
-			return new State(phase, side, cocherAtFire, f, dx, dy, dz, stakeDy8, since);
+			return new State(phase, side, cocherAtFire, f, dx, dy, dz, stakeDy8, since, furnished, bed, bedDx, bedDz);
 		}
 
 		public State withCocher(boolean c) {
-			return new State(phase, side, c, fire, fireDx, fireDy, fireDz, stakeDy8, since);
+			return new State(phase, side, c, fire, fireDx, fireDy, fireDz, stakeDy8, since, furnished, bed, bedDx, bedDz);
+		}
+
+		/** 1.49.2 (équipe B): furnished or not, with its cot (its head block's offsets) or not. */
+		public State withFurniture(boolean f, boolean b, int dx, int dz) {
+			return new State(phase, side, cocherAtFire, fire, fireDx, fireDy, fireDz, stakeDy8, since, f, f && b, f && b ? dx : 0, f && b ? dz : 0);
 		}
 	}
 
@@ -225,7 +259,7 @@ public final class CaravanCamp {
 	/** The point the horse reaches clear of the shafts (its origin), along its harness's line (articulation {@code art}). */
 	public static double[] clearPoint(Layout l, double[] harness, double art) {
 		double a = Math.toRadians(art);
-		double beyond = Math.max(0.5, l.tipsZ() + CLEAR - harness[1]);
+		double beyond = Math.max(0.5, l.tipsZ() + EXIT - harness[1]);
 		return new double[] {harness[0] - Math.sin(a) * beyond, harness[1] + Math.cos(a) * beyond};
 	}
 
@@ -318,12 +352,34 @@ public final class CaravanCamp {
 	 * found (it stays where it is).
 	 */
 	public static Target pick(Layout l, Ground g, RandomGenerator r, double fromX, double fromZ, double fireX, double fireZ) {
+		return pick(l, g, r, fromX, fromZ, fireX, fireZ, List.of());
+	}
+
+	/**
+	 * 1.49.2 (équipe B): the same about the camp's furniture: never on a solid piece (its hay, its trough) nor through one
+	 * ({@link CaravanCampProps#inTheWay}).
+	 */
+	public static Target pick(Layout l, Ground g, RandomGenerator r, double fromX, double fromZ, double fireX, double fireZ,
+			List<CaravanCampProps.Prop> props) {
+		return pick(l, g, r, fromX, fromZ, fireX, fireZ, props, null);
+	}
+
+	/**
+	 * 1.49.2 (équipe B): the same, its harness where it is ({@code harness}: where it is hitched, {x, z} in the body's frame,
+	 * {@link CaravanMotion#horseLocal}; null: straight, not looked at): the place clear of the shafts ({@link #SHAFTS_ROOM}),
+	 * the way there away from where it is hitched ({@link #HITCH_WAY}).
+	 */
+	public static Target pick(Layout l, Ground g, RandomGenerator r, double fromX, double fromZ, double fireX, double fireZ,
+			List<CaravanCampProps.Prop> props, double[] harness) {
 		Target best = null;
 		double bestScore = -1;
-		for (int i = 0; i < 14; i++) {
+		for (int i = 0; i < 24; i++) { // 1.49.2 (équipe B): 24 tries (14 before), the shafts kept farther
 			double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * (LEAD - 0.5);
 			double x = l.stakeX() + Math.cos(a) * d, z = l.stakeZ() + Math.sin(a) * d;
-			if (!clear(l, x, z, fireX, fireZ) || !wayClear(l, fromX, fromZ, x, z)) {
+			if (!clear(l, x, z, fireX, fireZ, harness) || !wayClear(l, fromX, fromZ, x, z) || !hitchWayClear(harness, fromX, fromZ, x, z)) {
+				continue;
+			}
+			if (!props.isEmpty() && (CaravanCampProps.inTheWay(props, x, z, PROP_ROOM) || !CaravanCampProps.wayClear(props, fromX, fromZ, x, z, 0.55))) {
 				continue;
 			}
 			double h = g.height(x, z);
@@ -344,8 +400,52 @@ public final class CaravanCamp {
 
 	/** May the horse stand at (x, z)? Not in the body nor under the awning nor between the shafts, away from the fire. */
 	public static boolean clear(Layout l, double x, double z, double fireX, double fireZ) {
+		return clear(l, x, z, fireX, fireZ, null);
+	}
+
+	/** 1.49.2 (équipe B): the same, its harness where it is ({@code harness}, null: straight): its body clear of the shafts ({@link #SHAFTS_ROOM}). */
+	public static boolean clear(Layout l, double x, double z, double fireX, double fireZ, double[] harness) {
 		return !l.inBody(x, z, 1.2) && !l.underAwning(x, z, 1.0) && !l.inShafts(x, z, 0.6) && Math.hypot(x - fireX, z - fireZ) > 2.6
-				&& Math.hypot(x - l.stakeX(), z - l.stakeZ()) <= LEAD;
+				&& Math.hypot(x - l.stakeX(), z - l.stakeZ()) <= LEAD && fromShafts(l, harness, x, z) >= SHAFTS_ROOM;
+	}
+
+	/**
+	 * 1.49.2 (équipe B): how far (x, z) is from the line of the shafts: from the hitch to their tips, turned towards where the
+	 * horse is hitched ({@code harness}, null: straight ahead).
+	 */
+	public static double fromShafts(Layout l, double[] harness, double x, double z) {
+		double dx = 0, dz = 1;
+		if (harness != null) {
+			double hx = harness[0] - l.hitchX(), hz = harness[1] - l.hitchZ(), n = Math.hypot(hx, hz);
+			if (n > 1e-6) {
+				dx = hx / n;
+				dz = hz / n;
+			}
+		}
+		double px = x - l.hitchX(), pz = z - l.hitchZ();
+		double t = clamp(px * dx + pz * dz, 0, Math.max(0, l.tipsZ() - l.hitchZ()));
+		return Math.hypot(px - dx * t, pz - dz * t);
+	}
+
+	/**
+	 * 1.49.2 (équipe B): does the straight way from one point to another keep {@link #HITCH_WAY} from where the horse is
+	 * hitched ({@code harness}; null: yes), or at least come no nearer to it than where it starts?
+	 */
+	public static boolean hitchWayClear(double[] harness, double x0, double z0, double x1, double z1) {
+		if (harness == null) {
+			return true;
+		}
+		double from = Math.hypot(x0 - harness[0], z0 - harness[1]);
+		double d = Math.hypot(x1 - x0, z1 - z0);
+		int n = Math.max(1, (int) Math.ceil(d / 0.3));
+		for (int i = 1; i <= n; i++) {
+			double t = i / (double) n;
+			double s = Math.hypot(x0 + (x1 - x0) * t - harness[0], z0 + (z1 - z0) * t - harness[1]);
+			if (s < HITCH_WAY && s < from - 0.02) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
