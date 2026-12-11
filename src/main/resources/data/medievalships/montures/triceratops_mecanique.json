@@ -1,0 +1,31 @@
+{
+  "id": "triceratops_mecanique",
+  "sorte": "animal",
+  "modele": "medievalships:montures/triceratops_mecanique",
+  "taille": [
+    2.2,
+    2.4
+  ],
+  "echelle": 1.0,
+  "allure": "lourd",
+  "vitesse": {
+    "pas": 2.8,
+    "course": 6.0,
+    "acceleration": 1.8,
+    "virage": 4.0,
+    "recul": 1.4
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 9.0,
+    "hauteur": 3.2
+  },
+  "sons": {
+    "pas": "minecraft:entity.ravager.step",
+    "cri": "minecraft:entity.ravager.roar",
+    "souffle": "minecraft:entity.ravager.ambient",
+    "meca": "minecraft:block.piston.extend"
+  },
+  "fumee": "vapeur"
+}

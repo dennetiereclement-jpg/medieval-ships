@@ -1,0 +1,31 @@
+{
+  "id": "tortue_mecanique",
+  "sorte": "animal",
+  "modele": "medievalships:montures/tortue_mecanique",
+  "taille": [
+    2.1,
+    1.7
+  ],
+  "echelle": 1.0,
+  "allure": "rampant",
+  "vitesse": {
+    "pas": 1.5,
+    "course": 3.5,
+    "acceleration": 1.0,
+    "virage": 3.0,
+    "recul": 1.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 8.5,
+    "hauteur": 2.6
+  },
+  "sons": {
+    "pas": "minecraft:entity.turtle.shamble",
+    "cri": "minecraft:entity.turtle.ambient_land",
+    "souffle": "minecraft:entity.turtle.shamble_baby",
+    "meca": "minecraft:block.piston.extend"
+  },
+  "fumee": "vapeur"
+}
