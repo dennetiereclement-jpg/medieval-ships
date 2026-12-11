@@ -1,0 +1,41 @@
+{
+  "id": "chariot_marchand",
+  "sorte": "attele",
+  "modele": "medievalships:montures/chariot_marchand",
+  "taille": [
+    2.2,
+    3.6
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 3.0,
+    "course": 6.0,
+    "acceleration": 2.0,
+    "virage": 4.0,
+    "recul": 1.5
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 8.5,
+    "hauteur": 3.4
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.wood.wheel_creak",
+    "cri": "medievalships:vehicle.caravan.grelots",
+    "souffle": "medievalships:vehicle.caravan.luggage",
+    "meca": "medievalships:vehicle.wood.axle_squeak"
+  },
+  "attelage": {
+    "animal": "sanglier_mecanique",
+    "nombre": 1,
+    "positions": [
+      [
+        0.0,
+        0.0,
+        -3.125
+      ]
+    ]
+  }
+}

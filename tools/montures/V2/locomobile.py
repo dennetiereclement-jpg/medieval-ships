@@ -1,0 +1,246 @@
+"""Locomobile à vapeur (#16, équipe V2, 1.50.0) : chaudière, cheminée, pistons, engrenages, cabine à filigrane d'or.
+
+    python3 tools/montures/V2/locomobile.py
+
+Image de référence : case 16 de la planche des véhicules. Avant vers -Z, gauche vers -X (repère des caravanes).
+De l'avant vers l'arrière : chasse-pierres à barreaux, caisson avant (fenêtre allumée, engrenage d'or au flanc, phare
+au coin), cheminée carrée à collerette et chapeau, chaudière en fer noirci cerclée de laiton, foyer à fenêtre ardente,
+cabine de bois rouge à filigrane d'or, toit cintré orange, sifflet en anse, pistons verticaux au pied de la cabine.
+Petites roues directrices à l'avant (steer_fl / steer_fr), grandes roues motrices à l'arrière.
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import v2lib as V  # noqa: E402
+
+ID = "locomobile"
+
+
+def build():
+    m = V.Model(ID, tex=512, density=2.0)
+    root = m.root
+    body = root.group("body", (0, 14, 0))
+
+    # ------------------------------------------------------------ châssis
+    for sx in (-1, 1):
+        x0, x1 = (-12.0, -9.5) if sx < 0 else (9.5, 12.0)
+        body.box("longeron", (x0, 13, -28.5), (x1, 17, 31.5), "beam_d")
+        body.box("longeron_fer", (x0 - 0.3, 12.4, -10), (x1 + 0.3, 13.0, 31.5), "iron_plain")
+    body.box("traverse_av", (-13.5, 12.5, -31), (13.5, 16.5, -28.5), "iron")
+    body.box("traverse_ar", (-13.5, 12.5, 31.5), (13.5, 16.5, 34), "iron")
+    body.box("plancher", (-9.5, 15.5, -28.5), (9.5, 17, 31.5), "wood_d")
+    body.box("ventre", (-8, 10.5, -14), (8, 15.5, 12), "iron_d")
+    for sx in (-1, 1):
+        body.box("tampon", (sx * 9.5 - 1.6, 13.2, -33), (sx * 9.5 + 1.6, 16.0, -31), "brass")
+
+    # ------------------------------------------------------------ chasse-pierres (barreaux inclinés)
+    cc = body.group("chasse_pierres", (0, 13, -31))
+    cc.box("lisse", (-12.0, 11.4, -32.2), (12.0, 13.0, -30.8), "iron")
+    for i, x in enumerate((-10.5, -7.0, -3.5, 0.0, 3.5, 7.0, 10.5)):
+        cc.box("barreau_%d" % i, (x - 0.55, 11.5, -46.0), (x + 0.55, 12.5, -31.5), "iron_plain",
+               rot=(-50, 0, 0), origin=(x, 12.0, -31.5))
+    cc.box("pied", (-11.6, 0.6, -41.4), (11.6, 1.8, -40.2), "iron")
+    for sx in (-1, 1):
+        cc.box("joue", (sx * 12.0 - 0.6, 11.4, -46.0), (sx * 12.0 + 0.6, 12.8, -31.5), "iron",
+               rot=(-50, 0, 0), origin=(sx * 12.0, 12.1, -31.5))
+
+    # ------------------------------------------------------------ caisson avant
+    body.box("caisson", (-10, 17, -28), (10, 30.5, -15.5), {"*": "iron", "up": "iron_d"})
+    body.box("caisson_socle", (-11, 16.5, -28.6), (11, 18.5, -14.9), "iron_plain")
+    body.box("caisson_corniche", (-11.2, 30.5, -28.6), (11.2, 32.0, -14.9), "iron_plain")
+    for sx in (-1, 1):
+        for sz in (-28.0, -15.5):
+            body.box("caisson_coin", (sx * 10 - 0.9, 18.5, sz - 0.9), (sx * 10 + 0.9, 30.5, sz + 0.9), "gold")
+    # fenêtre allumée de face, à deux carreaux, cadre d'or
+    g0 = body.group("glow_0", (0, 24, -28.6))
+    g0.box("fenetre_av", (-6, 19.6, -29.0), (6, 28.6, -28.1), "glow+window", glow=True, faces=("north",))
+    body.box("fenetre_av_cadre_h", (-7.2, 28.6, -29.6), (7.2, 29.9, -27.9), "gold")
+    body.box("fenetre_av_cadre_b", (-7.2, 18.3, -29.6), (7.2, 19.6, -27.9), "gold")
+    for sx in (-1, 1):
+        body.box("fenetre_av_cadre_v", (sx * 6.6 - 0.7, 19.6, -29.6), (sx * 6.6 + 0.7, 28.6, -27.9), "gold")
+    # engrenages d'or aux flancs du caisson (tournent avec la vitesse)
+    V.gear_x(body, "0", (-10.9, 24.2, -21.9), 4.6, 1.6, "gold", teeth=8)
+    V.gear_x(body, "1", (10.9, 24.2, -21.9), 4.6, 1.6, "gold", teeth=8)
+    # phare au coin avant gauche
+    body.box("phare_corps", (-10, 33.5, -27.5), (-3.5, 40, -21), "iron")
+    body.box("phare_chapeau", (-10.6, 40, -28.1), (-2.9, 41.4, -20.4), "iron_plain")
+    body.box("phare_pied", (-8, 32, -25.5), (-5.5, 33.5, -23), "iron_plain")
+    g1 = body.group("glow_1", (-6.75, 36.7, -27.5))
+    g1.box("phare_verre", (-9.0, 34.4, -28.3), (-4.5, 39.0, -27.4), "glow+window1", glow=True, faces=("north",))
+    g1.box("phare_verre_flanc", (-10.8, 34.6, -26.2), (-9.9, 38.8, -22.3), "glow+window1", glow=True, faces=("west",))
+    body.box("phare_visiere", (-9.8, 39.0, -29.0), (-3.7, 40.0, -27.3), "iron_plain")
+    body.box("phare_bague", (-10.4, 33.7, -27.9), (-3.1, 34.6, -20.6), "brass")
+
+    # ------------------------------------------------------------ cheminée carrée
+    ch = body.group("cheminee", (0, 32, -21.8))
+    ch.box("pied", (-4.2, 32, -26.0), (4.2, 35.0, -17.6), "iron_dr")
+    ch.box("collerette", (-5.2, 35.0, -27.0), (5.2, 37.2, -16.6), "iron_dr")
+    ch.box("fut", (-3.0, 37.2, -24.8), (3.0, 55.0, -18.8), "iron_d")
+    ch.box("bague", (-3.6, 45.0, -25.4), (3.6, 46.2, -18.2), "iron")
+    # couronne évasée : trois marches qui s'élargissent, puis le rebord noir
+    ch.box("evase_0", (-3.6, 55.0, -25.4), (3.6, 56.6, -18.2), "iron_dr")
+    ch.box("evase_1", (-4.4, 56.6, -26.2), (4.4, 58.0, -17.4), "iron_dr")
+    ch.box("evase_2", (-5.3, 58.0, -27.1), (5.3, 59.6, -16.5), "iron_d")
+    ch.box("chapeau_haut", (-6.0, 59.6, -27.8), (6.0, 61.0, -15.8), {"*": "iron_d", "up": "black"})
+    body.marker("smoke_0", (0, 61.5, -21.8))
+
+    # ------------------------------------------------------------ chaudière et foyer
+    V.octo_z(body, "chaudiere", -15.5, 13, 0, 37, 6.8, "iron_dr", n=8)
+    V.octo_z(body, "porte", -16.4, -15.4, 0, 37, 5.2, "iron_d", n=4)
+    body.box("porte_poignee", (-0.7, 36.3, -17.2), (0.7, 37.7, -16.3), "brass")
+    for i, z in enumerate((-12.5, -4.0, 4.5, 11.0)):
+        V.octo_z(body, "cercle_%d" % i, z, z + 1.3, 0, 37, 7.35, "brass", n=8)
+    # conduite de cuivre le long de la chaudière
+    for sx in (-1, 1):
+        body.box("conduite", (sx * 7.6 - 0.7, 31.0, -14.5), (sx * 7.6 + 0.7, 32.4, 12.0), "copper")
+        body.box("conduite_coude", (sx * 7.6 - 0.6, 27.0, 10.8), (sx * 7.6 + 0.6, 31.2, 12.2), "copper")
+    # foyer : caisson sous la chaudière, fenêtres ardentes de part et d'autre
+    body.box("foyer", (-10.5, 17, -15.5), (10.5, 30, 12.5), {"*": "wood_r", "up": "iron_d", "down": "iron_d"})
+    body.box("foyer_bandeau", (-11, 29.5, -15.9), (11, 31, 12.9), "brass")
+    body.box("foyer_socle", (-11.3, 16.6, -15.9), (11.3, 18.2, 12.9), "brass")
+    for sx in (-1, 1):
+        for sz in (-15.5, 12.5):
+            body.box("foyer_coin", (sx * 10.5 - 0.8, 18.2, sz - 0.8), (sx * 10.5 + 0.8, 29.5, sz + 0.8), "gold")
+    for i, sx in enumerate((-1, 1)):
+        x = sx * 10.5
+        face = "west" if sx < 0 else "east"
+        gl = body.group("glow_%d" % (2 + i), (x, 24, -2))
+        gl.box("feu", (x - 0.45 if sx < 0 else x - 0.05, 20.0, -7.5), (x + 0.05 if sx < 0 else x + 0.45, 27.5, 3.5),
+               "fire+window_fire", glow=True, faces=(face,))
+        xa, xb = (x - 1.0, x) if sx < 0 else (x, x + 1.0)
+        body.box("feu_cadre_h", (xa, 27.5, -8.7), (xb, 28.8, 4.7), "gold")
+        body.box("feu_cadre_b", (xa, 18.7, -8.7), (xb, 20.0, 4.7), "gold")
+        for z0 in (-8.7, 3.5):
+            body.box("feu_cadre_v", (xa, 20.0, z0), (xb, 27.5, z0 + 1.2), "gold")
+        body.box("feu_mont", (xa + (0.2 if sx < 0 else -0.2), 20.0, -2.6), (xb + (0.2 if sx < 0 else -0.2), 27.5, -1.4),
+                 "gold")
+        xc, xd = (x - 1.6, x) if sx < 0 else (x, x + 1.6)
+        body.box("feu_loquet", (xc, 22.6, 5.4), (xd, 24.6, 7.0), "brass")
+
+    # ------------------------------------------------------------ pistons verticaux au pied de la cabine
+    for i, sx in enumerate((-1, 1)):
+        x = sx * 4.0
+        body.box("cylindre_%d" % i, (x - 1.8, 43.0, 8.0), (x + 1.8, 46.0, 11.6), "brass")
+        body.box("cylindre_%d_tete" % i, (x - 2.2, 46.0, 7.6), (x + 2.2, 47.0, 12.0), "iron_plain")
+        p = body.group("piston_%d" % i, (x, 47.0, 9.8))
+        p.box("tige", (x - 0.6, 47.0, 9.2), (x + 0.6, 49.2, 10.4), "steel_plain")
+        p.box("crosse", (x - 1.4, 49.2, 8.9), (x + 1.4, 50.2, 10.7), "brass")
+    body.box("pistons_socle", (-6.4, 42.6, 7.6), (6.4, 43.6, 12.2), "iron")
+
+    # ------------------------------------------------------------ cabine
+    cab = body.group("cabine", (0, 17, 22))
+    cab.box("cab_avant", (-15, 17, 11.5), (15, 42, 13.5), {"*": "wood_r", "north": "wood_r+border"})
+    for sx in (-1, 1):
+        face = "west" if sx < 0 else "east"
+        x0, x1 = (-15, -13) if sx < 0 else (13, 15)
+        cab.box("panneau", (x0, 17, 13.5), (x1, 42, 24), {"*": "wood_r", face: "wood_r+filigree"})
+        cab.box("panneau_ar", (x0, 17, 24), (x1, 32, 31), {"*": "wood_r", face: "wood_r+filigree"})
+        cab.box("montant_ar", (x0, 32, 29.5), (x1, 39, 31), "wood_r")
+        cab.box("linteau", (x0, 39, 24), (x1, 42, 31), "wood_r")
+        xo0, xo1 = (x0 - 0.7, x0) if sx < 0 else (x1, x1 + 0.7)
+        # dorures : baguettes des angles, cadre de la fenêtre
+        for z0, z1 in ((12.8, 14.0), (30.4, 31.6)):
+            cab.box("baguette", (xo0, 17, z0), (xo1, 42, z1), "gold")
+        cab.box("appui", (xo0, 31.4, 23.5), (xo1, 32.4, 30.4), "gold")
+        cab.box("fen_cadre", (xo0, 32.4, 23.5), (xo1, 39.0, 24.5), "gold")
+        cab.box("cordon_haut", (xo0, 39.0, 14.0), (xo1, 40.0, 30.4), "gold")
+        cab.box("cordon_bas", (xo0, 17.2, 14.0), (xo1, 18.4, 30.4), "gold")
+    cab.box("cab_sol", (-13, 17, 13.5), (13, 18, 31), "wood_d")
+    # 1.50.0 (passe de fidélité) : le grand engrenage d'or du flanc de la cabine (gear_x_2 à gauche, gear_x_3 à droite)
+    for i, sx in enumerate((-1, 1)):
+        V.gear_x(body, str(2 + i), (sx * 15.95, 31.6, 18.8), 5.6, 1.5, mat="gold", teeth=10)
+    # banquette (deux places) et dossier
+    cab.box("banquette", (-12.5, 18, 21.5), (12.5, 23, 28), {"*": "wood", "up": "leather"})
+    cab.box("dossier", (-12.5, 23, 28), (12.5, 33, 30), {"*": "wood", "north": "leather"})
+    # tableau de bord : manomètres et levier
+    cab.box("manometre_g", (-7, 30, 14.5), (-3, 34, 15.3), {"*": "brass", "south": "brass+dial"})
+    cab.box("manometre_d", (3, 30, 14.5), (7, 34, 15.3), {"*": "brass", "south": "brass+dial"})
+    cab.box("levier_socle", (-1.5, 18, 15.5), (1.5, 21, 18.5), "iron")
+    cab.box("levier", (-0.5, 21, 16.5), (0.5, 29, 17.5), "steel_plain", rot=(-15, 0, 0), origin=(0, 21, 17))
+    cab.box("levier_pommeau", (-1, 28.5, 16.0), (1, 30, 18.0), "brass", rot=(-15, 0, 0), origin=(0, 21, 17))
+    # toit bombé : plaques inclinées sur un arc surbaissé (rayon 28 px), débord et rives d'or, nervures de laiton
+    roof = cab.group("toit", (0, 42, 22))
+    V.arc_z(roof, "toit", 0, 23, 28, 1.6, -36, 36, 12, 9.5, 33.5, {"*": "roof", "down": "wood_d", "north": "roof_s",
+                                                                    "south": "roof_s"})
+    V.arc_z(roof, "rive_av", 0, 23, 28.4, 2.4, -36, 36, 12, 8.9, 9.7, "gold")
+    V.arc_z(roof, "rive_ar", 0, 23, 28.4, 2.4, -36, 36, 12, 33.3, 34.1, "gold")
+    V.arc_z(roof, "nervure", 0, 23, 28.9, 1.4, -36, 36, 12, 21.0, 22.2, "brass")
+    for sx in (-1, 1):
+        roof.box("debord", (-0.9, 48.8, 9.2), (0.9, 51.3, 33.8), "gold", rot=(0, 0, -sx * 42.5), origin=(0, 23, 21.5))
+    # pignons sous la voûte (avant et arrière), en retrait
+    gm = {"*": "wood_d", "north": "wood_r+border", "south": "wood_r"}
+    roof.box("pignon_0", (-15.0, 42.0, 10.6), (15.0, 44.4, 32.4), gm)
+    roof.box("pignon_1", (-12.0, 44.4, 10.6), (12.0, 46.2, 32.4), gm)
+    roof.box("pignon_2", (-8.0, 46.2, 10.6), (8.0, 47.9, 32.4), gm)
+    roof.box("pignon_3", (-4.0, 47.9, 10.6), (4.0, 48.9, 32.4), gm)
+    # sifflet en anse sur l'arrière du toit
+    roof.box("sifflet_pied_av", (-1.2, 50.6, 23.5), (1.2, 54.5, 25.5), "brass")
+    roof.box("sifflet_pied_ar", (-1.2, 50.6, 28.5), (1.2, 54.5, 30.5), "brass")
+    roof.box("sifflet_anse", (-1.4, 54.5, 23.0), (1.4, 57, 31.0), "brass")
+    roof.box("sifflet_cloche", (-1.9, 51.0, 26.0), (1.9, 53.8, 28.0), "copper")
+    body.marker("smoke_1", (0, 57.5, 27))
+
+    # ------------------------------------------------------------ roues
+    # avant : directrices (steer_fl / steer_fr, pivot au moyeu)
+    for sx, nm in ((-1, "fl"), (1, "fr")):
+        cx = sx * 15.0
+        st = root.group("steer_" + nm, (cx, 9.05, -9.5))
+        V.wheel(st, nm, (cx, 9.05, -9.5), 9.0, 3.8, rim="tire", spokes="gold", hub="gold", n_seg=10, n_spokes=8,
+                rim_th=2.0)
+        st.box("fusee", (sx * 12.6 - 0.9, 8.1, -10.4), (sx * 12.6 + 0.9, 9.9, -8.6), "iron_plain")
+    root.box("essieu_av", (-11.7, 8.2, -10.4), (11.7, 9.8, -8.6), "iron")
+    root.box("ressort_av", (-7, 9.8, -12.5), (7, 11.0, -6.5), "iron_plain")
+    # arrière : motrices
+    for sx, nm in ((-1, "bl"), (1, "br")):
+        V.wheel(root, nm, (sx * 18.0, 12.05, 22), 12, 5.0, rim="tire", spokes="gold", hub="gold", n_seg=14, n_spokes=8,
+                rim_th=2.6, flange="iron_plain")
+    root.box("essieu_ar", (-15.5, 11.0, 21), (15.5, 13.0, 23), "iron")
+    # garde-boue des grandes roues
+    for sx in (-1, 1):
+        x0, x1 = sx * 18.0 - 3.2, sx * 18.0 + 3.2
+        for k, a in enumerate((-50, -25, 0, 25, 50)):
+            body.box("garde_boue_%d" % k, (x0, 25.2, 22 - 3.4), (x1, 26.8, 22 + 3.4), "iron_plain" if k % 2 else "iron",
+                     rot=(a, 0, 0), origin=(sx * 18.0, 12, 22))
+        body.box("garde_boue_patte", (15.0 if sx > 0 else -16.0, 21, 21.2), (16.0 if sx > 0 else -15.0, 25.6, 22.8), "gold")
+
+    # ------------------------------------------------------------ repères
+    body.marker("seat_0", (-4.8, 23, 24.5))
+    body.marker("seat_1", (4.8, 23, 24.5))
+    return m
+
+
+FICHE = {
+    "id": ID,
+    "sorte": "autonome",
+    "modele": "medievalships:montures/" + ID,
+    "taille": [2.6, 3.4],
+    "echelle": 1.0,
+    "allure": "roues",
+    "vitesse": {"pas": 3.5, "course": 8.0, "acceleration": 1.2, "virage": 3.5, "recul": 2.0},
+    "pas_hauteur": 1.0,
+    "places": 2,
+    "camera": {"distance": 8.0, "hauteur": 3.2},
+    "sons": {
+        "pas": "medievalships:vehicle.wood.wheel_creak",
+        "cri": "medievalships:vehicle.steam.whistle",
+        "souffle": "medievalships:vehicle.steam.hiss",
+        "meca": "medievalships:vehicle.steam.engine_loop",
+    },
+    "propulsion": "vapeur",
+    "fumee": "fumee",
+}
+
+# vue de la case de référence (œil à eye_h blocs, à dist blocs du centre, visant look_h) et pose de repos
+VUE = dict(az=40, dist=12.0, eye_h=2.9, look_h=1.85, fov=34, mid_h=1.6)
+POSE = {}
+POSES_EXTREMES = [
+    ("roues braquées à gauche (30°)", {"steer_fl": (0, 30, 0), "steer_fr": (0, 30, 0)}),
+    ("roues braquées à droite (30°)", {"steer_fl": (0, -30, 0), "steer_fr": (0, -30, 0)}),
+    ("roulis 6° et tangage 4°", {"body": (4, 0, 6)}),
+]
+
+
+if __name__ == "__main__":
+    mdl = build()
+    print(mdl.write(FICHE))
