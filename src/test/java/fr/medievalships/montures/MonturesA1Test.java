@@ -16,6 +16,7 @@ import java.util.Set;
 
 import javax.imageio.ImageIO;
 
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonArray;
@@ -242,6 +243,41 @@ public class MonturesA1Test {
 				"l'ours est plus grand que le cheval");
 		JsonArray r = raptor.getAsJsonArray("taille");
 		assertTrue(r.get(1).getAsDouble() >= 2 * r.get(0).getAsDouble(), "le raptor est haut et mince");
+	}
+
+	private static String resource(String path, java.nio.charset.Charset cs) throws Exception {
+		try (InputStream in = MonturesA1Test.class.getClassLoader().getResourceAsStream(path)) {
+			return in == null ? null : new String(in.readAllBytes(), cs);
+		}
+	}
+
+	/** Les sons vanilla des fiches existent dans le jeu : cherchés tels quels (constante UTF-8 exacte) dans la table des
+	 * constantes de SoundEvents, ou, pour le loup (variantes de sons en données depuis la 1.21.5), dans la variante classique.
+	 * Le jeu n'est sur le chemin de classes que sous Gradle (Loom) : ailleurs, le test est sauté. */
+	@Test
+	void sonsVanillaExistentDansLeJeu() throws Exception {
+		String pool = resource("net/minecraft/sound/SoundEvents.class", StandardCharsets.ISO_8859_1);
+		Assumptions.assumeTrue(pool != null, "jeu absent du chemin de classes : sons vanilla non vérifiés");
+		String wolf = resource("data/minecraft/wolf_sound_variant/classic.json", StandardCharsets.UTF_8);
+		List<String> missing = new ArrayList<>();
+		int n = 0;
+		for (String id : IDS) {
+			JsonObject s = json("/data/medievalships/montures/" + id + ".json").getAsJsonObject("sons");
+			for (String k : List.of("pas", "cri", "souffle", "meca")) {
+				String e = s.get(k).getAsString();
+				if (!e.startsWith("minecraft:")) {
+					continue;
+				}
+				String path = e.substring("minecraft:".length());
+				String constant = "\u0001" + (char) (path.length() >> 8) + (char) (path.length() & 0xff) + path;
+				n++;
+				if (!pool.contains(constant) && (wolf == null || !wolf.contains("\"" + e + "\""))) {
+					missing.add(id + " " + e);
+				}
+			}
+		}
+		System.out.println("MonturesA1Test : " + n + " sons vanilla cherchés dans le jeu, manquants : " + missing);
+		assertTrue(missing.isEmpty(), "sons vanilla absents du jeu : " + missing);
 	}
 
 	@Test
