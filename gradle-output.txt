@@ -1,0 +1,400 @@
+[01:24:34] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:24:34] [Server thread/INFO]: Teleported Player390 to 21128.500000, -59.000000, 148.500000
+[01:24:34] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:24:34] [Server thread/INFO]: Unmarked 9 chunks in minecraft:overworld from [1319, 8] to [1321, 10] for force loading
+[01:24:34] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:24:34] [Server thread/INFO]: Set the time to 6000
+[01:24:34] [Server thread/INFO]: Set the weather to clear
+[01:24:34] [Server thread/INFO]: Marked 16 chunks in minecraft:overworld from [1325, 7] to [1328, 10] to be force loaded
+[01:24:34] [Server thread/INFO]: Teleported Player390 to 21236.500000, -49.000000, 138.500000
+[01:24:35] [Server thread/INFO]: Successfully filled 4920 block(s)
+[01:24:35] [Server thread/INFO]: No blocks were filled
+[01:24:35] [Server thread/INFO]: Successfully filled 1804 block(s)
+[01:24:35] [Server thread/INFO]: No blocks were filled
+[01:24:35] [Server thread/INFO]: Successfully filled 1369 block(s)
+[01:24:35] [Server thread/INFO]: No entity was found
+[01:24:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the camp's settings on by default (camp, campFire, campSleep)
+[01:24:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): a royal caravan at a stop on the grass
+[01:24:36] [Server thread/INFO]: No items were found on player Player390
+[01:24:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): a place beside the horse to click it
+[01:24:36] [Server thread/INFO]: Teleported Player390 to 21232.200000, -59.000000, 142.750000
+[01:24:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): Shift + right click on the horse pitches camp (phase 1)
+[01:24:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the click on the horse did not open the trunk
+[01:24:38] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:24:38] [Server thread/INFO]: Teleported Player390 to 21239.000000, -57.620000, 146.000000
+[01:24:38] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:24:39] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:24:39] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:24:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the camp stands after its pitching (2)
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the horse is out of the shafts, free on its lead (stage 2, clear of the shafts and the body true)
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the horse within its lead of the stake (3.80 blocks), away from the shafts (3.46)
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): a real campfire lit in front of the awning (class_2338{x=21236, y=-59, z=138})
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the fire lights the ground about it (block light 14)
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the fire is saved in the caravans' data, away from the body and the awning (1 saved)
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the client sees the camp up and the horse out (true, phase 2)
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the client draws the awning and the lead (30 frames)
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the client sees the campfire
+[01:24:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the camp's fire cannot be broken (false, still there true)
+[01:24:43] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:24:43] [Server thread/INFO]: Teleported Player390 to 21240.000000, -57.220000, 146.500000
+[01:24:43] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:24:45] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:24:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:24:45] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:24:45] [Server thread/INFO]: Teleported Player390 to 21238.100000, -58.720000, 134.700000
+[01:24:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:24:46] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:24:46] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:24:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): food goes on the camp's fire (2 of 2)
+[01:25:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (B): the horse grazed true, drank false, walked true, at most 3.94 blocks from its stake
+[01:25:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the horse grazes (or drinks) at the camp (true, false)
+[01:25:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): it never goes beyond its lead (3.94 blocks)
+[01:25:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (B): cooked by the fire 2, farther 0, carried 0, in the trunk 0, minecraft:cooked_beef@0.2,0.0,-2.2 minecraft:cooked_cod@-0.1,0.0,-1.9
+[01:25:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the fire cooks the food (2 cooked, 0 still on it)
+[01:25:18] [Server thread/INFO]: Killed 2 entities
+[01:25:18] [Server thread/INFO]: No items were found on player Player390
+[01:25:18] [Server thread/INFO]: Set the time to 18000
+[01:25:20] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:25:20] [Server thread/INFO]: Teleported Player390 to 21240.500000, -57.620000, 145.000000
+[01:25:20] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:25:22] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:25:22] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:25:22] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:25:22] [Server thread/INFO]: Teleported Player390 to 21239.100000, -58.720000, 141.300000
+[01:25:22] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:25:23] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:25:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:25:23] [Server thread/INFO]: Teleported Player390 to 21238.100000, -59.000000, 140.100000
+[01:25:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): a right click on the fire seats the owner by it (aboard true, cocher at the fire true, 0.00 from the log)
+[01:25:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): sitting by the fire he does not drive (no pilot view: server false, client false)
+[01:25:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the camp stands while he sits by the fire (2)
+[01:25:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): Shift gets him up from the fire
+[01:25:26] [Server thread/INFO]: Gamerule advance_time is now set to: true
+[01:25:26] [Server thread/INFO]: Incorrect argument for command
+[01:25:26] [Server thread/INFO]: gamerule doDaylightCycle true<--[HERE]
+[01:25:26] [Server thread/INFO]: Teleported Player390 to 21234.219000, -59.000000, 137.950000
+[01:25:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): at night a click on the inside lies him down in it (server true, client true)
+[01:25:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): he stays lying (not shoved out of the body)
+[01:25:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (B): time of day before 18031, after 9
+[01:25:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the night is skipped as in a bed (woke true, time 18031 -> 9)
+[01:25:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): he wakes standing beside the body, not inside it
+[01:25:32] [Server thread/INFO]: Gamerule advance_time is now set to: false
+[01:25:32] [Server thread/INFO]: Incorrect argument for command
+[01:25:32] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[01:25:32] [Server thread/INFO]: Set the time to 6000
+[01:25:33] [Server thread/INFO]: Teleported Player390 to 21234.219000, -59.000000, 137.950000
+[01:25:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): by day a click on the inside gives a seat inside, the camp stands (seat 1, phase 2)
+[01:25:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the caravan has not moved while it camps (0.00 blocks, 0.00 degrees)
+[01:25:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): a porkchop on the fire before folding
+[01:25:35] [Server thread/INFO]: Teleported Player390 to 21234.019000, -59.000000, 141.012000
+[01:25:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the owner on the bench folds the camp (phase 3, banc, seat 0)
+[01:25:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the fire is out at once, its block plain air, nothing saved (0)
+[01:25:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the food left on the fire went to the trunk (0 -> 1)
+[01:25:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): folded, the horse is back in the shafts (stage 0, 0.00 off)
+[01:25:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): it did not move while the horse came back (0.00 blocks)
+[01:25:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): no campfire left about it (0)
+[01:25:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the client sees the camp folded (no awning, the horse hitched)
+[01:25:45] [Server thread/INFO]: Player390 stopped riding Royal Caravan
+[01:25:45] [Server thread/INFO]: On monte le camp…
+[01:25:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): /caravane camp pitches camp
+[01:25:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the whistle folds the camp (phase 3, sifflet)
+[01:25:57] [Server thread/INFO]: On monte le camp…
+[01:26:01] [Server thread/INFO]: Teleported Player390 to 21250.500000, -57.000000, 188.500000
+[01:26:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): going farther than 48 blocks folds the camp (phase 3, loin)
+[01:26:07] [Server thread/INFO]: Teleported Player390 to 21236.500000, -59.000000, 138.500000
+[01:26:07] [Server thread/INFO]: On monte le camp…
+[01:26:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): dismissed while it camps, its fire is taken back at once (0 left, 0 saved)
+[01:26:13] [Server thread/INFO]: Le bivouac est désactivé sur ce serveur.
+[01:26:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): the setting camp off: no camp
+[01:26:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (B): a camp's fire left by a crash is taken back (true, true)
+[01:26:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (B): pitched 4, folded 3, fires lit 4, put out 4, cleaned 1, laid down 1, foods kept 1
+[01:26:13] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:26:13] [Server thread/INFO]: No entity was found
+[01:26:13] [Server thread/INFO]: No items were found on player Player390
+[01:26:13] [Server thread/INFO]: Set the time to 6000
+[01:26:13] [Server thread/INFO]: Successfully filled 1036 block(s)
+[01:26:13] [Server thread/INFO]: No blocks were filled
+[01:26:13] [Server thread/INFO]: Successfully filled 333 block(s)
+[01:26:13] [Server thread/INFO]: No blocks were filled
+[01:26:13] [Server thread/INFO]: Unmarked 16 chunks in minecraft:overworld from [1325, 7] to [1328, 10] for force loading
+[01:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (B): done
+[01:26:14] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:26:14] [Server thread/INFO]: Set the time to 6000
+[01:26:14] [Server thread/INFO]: Set the weather to clear
+[01:26:14] [Server thread/INFO]: Gamerule advance_time is now set to: false
+[01:26:14] [Server thread/INFO]: Incorrect argument for command
+[01:26:14] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[01:26:14] [Server thread/INFO]: Marked 16 chunks in minecraft:overworld from [1325, 7] to [1328, 10] to be force loaded
+[01:26:14] [Server thread/INFO]: Teleported Player390 to 21236.500000, -49.000000, 138.500000
+[01:26:15] [Server thread/INFO]: No blocks were filled
+[01:26:15] [Server thread/INFO]: No blocks were filled
+[01:26:15] [Server thread/INFO]: No blocks were filled
+[01:26:15] [Server thread/INFO]: No blocks were filled
+[01:26:15] [Server thread/INFO]: Successfully filled 1369 block(s)
+[01:26:15] [Server thread/INFO]: No items were found on player Player390
+[01:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the camp's furniture and its cot on by default (campProps, campBed)
+[01:26:15] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:26:15] [Server thread/INFO]: Teleported Player390 to 21236.500000, -59.000000, 129.500000
+[01:26:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): a royal caravan at a stop
+[01:26:15] [Server thread/INFO]: On monte le camp…
+[01:26:17] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:17] [Server thread/INFO]: Teleported Player390 to 21238.000000, -57.220000, 145.000000
+[01:26:17] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:17] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:17] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49.2 (B): the royal camp's pieces: RUG BARREL_STORE BARREL_WATER BARREL_ALE COT TABLE STOOL STOOL SACKS LANTERN LINE HAY TROUGH POT LOG_SEAT LOG_SEAT WOODPILE CHOPPING
+[01:26:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the camp is furnished, with its cot (true, true)
+[01:26:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): 18 pieces, 10 of them solid
+[01:26:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): its fire lit (the pieces about it out)
+[01:26:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the client has the same pieces as the server (18 / 18)
+[01:26:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the client draws them (522 pieces drawn, 65 parts a frame)
+[01:26:22] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:22] [Server thread/INFO]: Teleported Player390 to 21239.100000, -57.020000, 144.300000
+[01:26:22] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:23] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:23] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:23] [Server thread/INFO]: Teleported Player390 to 21233.959000, -58.720000, 133.125000
+[01:26:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:24] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:25] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:25] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:25] [Server thread/INFO]: Teleported Player390 to 21235.700000, -58.620000, 139.480000
+[01:26:25] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:26] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:26] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:26] [Server thread/INFO]: Teleported Player390 to 21235.292000, -58.720000, 141.375000
+[01:26:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:27] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:27] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:27] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:27] [Server thread/INFO]: Teleported Player390 to 21238.500000, -58.820000, 140.700000
+[01:26:27] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:28] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:28] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:28] [Server thread/INFO]: Teleported Player390 to 21234.750000, -59.000000, 137.880000
+[01:26:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the cot is solid: walking into it he stops at its side (on it false, height 0.00, walked 0.50)
+[01:26:30] [Server thread/INFO]: No items were found on player Player390
+[01:26:30] [Server thread/INFO]: Teleported Player390 to 21230.922000, -59.000000, 135.006000
+[01:26:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): a right click on the trunk's barrel opens the trunk (true, true)
+[01:26:32] [Server thread/INFO]: Replaced a slot on Player390 with [Bucket]
+[01:26:32] [Server thread/INFO]: Teleported Player390 to 21232.110000, -59.000000, 134.396000
+[01:26:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): a bucket filled at the water barrel (true, true)
+[01:26:33] [Server thread/INFO]: Removed 2 item(s) from player Player390
+[01:26:33] [Server thread/INFO]: Teleported Player390 to 21236.224000, -59.000000, 135.725000
+[01:26:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): a drink at the ale barrel (true)
+[01:26:34] [Server thread/INFO]: Teleported Player390 to 21233.292000, -59.000000, 141.147000
+[01:26:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): a click on a stool seats him on it (aboard true, seat 1, place 2, 0.00 from it, client true)
+[01:26:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): Shift gets him up beside the stool, in nothing (riding false, stuck false)
+[01:26:37] [Server thread/INFO]: Teleported Player390 to 21235.056000, -59.000000, 139.436000
+[01:26:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): by day a click on the cot seats him on it (true, place 1)
+[01:26:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): up from the cot, beside it
+[01:26:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the horse goes to its hay and eats there (true, activity 2.0)
+[01:26:45] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:45] [Server thread/INFO]: Teleported Player390 to 21222.188000, -58.720000, 141.888000
+[01:26:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:45] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the horse goes to its trough and drinks there
+[01:26:48] [Server thread/INFO]: Set the time to 18000
+[01:26:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): at night the lantern lights the camp (a light block class_2338{x=21234, y=-58, z=139}, level 13)
+[01:26:49] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:49] [Server thread/INFO]: Teleported Player390 to 21239.100000, -57.020000, 144.300000
+[01:26:49] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:51] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:51] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:26:51] [Server thread/INFO]: Teleported Player390 to 21235.056000, -59.000000, 139.436000
+[01:26:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): at night a click on the cot lies him down on it (server true at class_2338{x=21233, y=-59, z=138}, on the cot true, client true)
+[01:26:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the night over, he wakes beside the cot, in nothing (woke true, clear true)
+[01:26:58] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:26:58] [Server thread/INFO]: Teleported Player390 to 21239.100000, -57.020000, 144.300000
+[01:26:58] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:26:58] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:26:58] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:27:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): folded, the camp lantern's light is taken back (its block at class_2338{x=21234, y=-58, z=139} left false; 3 light blocks about, the caravan's own lanterns')
+[01:27:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): folded, no piece left, nothing solid (0, 0)
+[01:27:05] [Server thread/INFO]: Set the time to 6000
+[01:27:05] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:27:05] [Server thread/INFO]: No entity was found
+[01:27:05] [Server thread/INFO]: Teleported Player390 to 21236.500000, -59.000000, 129.500000
+[01:27:06] [Server thread/INFO]: On monte le camp…
+[01:27:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the warrior's camp: its spit, its grindstone
+[01:27:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the spit turns while food cooks on the fire (82 frames)
+[01:27:12] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:27:12] [Server thread/INFO]: Teleported Player390 to 21235.500000, -59.070000, 140.800000
+[01:27:12] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:27:13] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:27:13] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:27:13] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:27:13] [Server thread/INFO]: Teleported Player390 to 21239.100000, -57.020000, 144.300000
+[01:27:13] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:27:13] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:27:13] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:27:13] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:27:13] [Server thread/INFO]: No entity was found
+[01:27:14] [Server thread/INFO]: Teleported Player390 to 21236.500000, -59.000000, 129.500000
+[01:27:14] [Server thread/INFO]: On monte le camp…
+[01:27:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the druid's camp: its moss
+[01:27:19] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:27:19] [Server thread/INFO]: Teleported Player390 to 21239.100000, -57.020000, 144.300000
+[01:27:19] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:27:20] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:27:20] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:27:20] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:27:20] [Server thread/INFO]: No entity was found
+[01:27:20] [Server thread/INFO]: Teleported Player390 to 21236.500000, -59.000000, 129.500000
+[01:27:21] [Server thread/INFO]: On monte le camp…
+[01:27:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the archmage's camp: its cauldron, its lectern
+[01:27:25] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:27:25] [Server thread/INFO]: Teleported Player390 to 21239.100000, -57.020000, 144.300000
+[01:27:25] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:27:26] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:27:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:27:26] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:27:26] [Server thread/INFO]: Teleported Player390 to 21238.400000, -58.920000, 140.400000
+[01:27:26] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:27:27] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:27:27] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:27:27] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:27:27] [Server thread/INFO]: No entity was found
+[01:27:27] [Server thread/INFO]: Teleported Player390 to 21236.500000, -59.000000, 129.500000
+[01:27:27] [Server thread/INFO]: On monte le camp…
+[01:27:32] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:27:32] [Server thread/INFO]: No entity was found
+[01:27:33] [Server thread/INFO]: Teleported Player390 to 21236.500000, -59.000000, 129.500000
+[01:27:33] [Server thread/INFO]: On monte le camp…
+[01:27:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the setting campProps off: the camp without furniture (0 pieces)
+[01:27:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49.2 (B): the setting campBed off: furnished, no cot
+[01:27:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49.2 (B): the furniture drawn in 15781 frames, 30.2 µs and 52 parts a frame (submission)
+[01:27:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49.2 (B): pieces clicked 6, seated 2, on the cot 1, at the hay 1, at the trough 2, lights set 1, taken back 1
+[01:27:38] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:27:38] [Server thread/INFO]: No entity was found
+[01:27:38] [Server thread/INFO]: No items were found on player Player390
+[01:27:38] [Server thread/INFO]: Set the time to 6000
+[01:27:38] [Server thread/INFO]: Successfully filled 1036 block(s)
+[01:27:38] [Server thread/INFO]: No blocks were filled
+[01:27:38] [Server thread/INFO]: Successfully filled 333 block(s)
+[01:27:38] [Server thread/INFO]: No blocks were filled
+[01:27:38] [Server thread/INFO]: Unmarked 16 chunks in minecraft:overworld from [1325, 7] to [1328, 10] for force loading
+[01:27:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49.2 (B): done
+[01:27:38] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:27:38] [Server thread/INFO]: Set the time to 6000
+[01:27:38] [Server thread/INFO]: Set the weather to clear
+[01:27:38] [Server thread/INFO]: No items were found on player Player390
+[01:27:38] [Server thread/INFO]: Marked 40 chunks in minecraft:overworld from [1313, 11] to [1316, 20] to be force loaded
+[01:27:38] [Server thread/INFO]: Teleported Player390 to 21032.500000, -49.000000, 192.000000
+[01:27:39] [Server thread/INFO]: Successfully filled 11844 block(s)
+[01:27:39] [Server thread/INFO]: No blocks were filled
+[01:27:39] [Server thread/INFO]: Successfully filled 11844 block(s)
+[01:27:39] [Server thread/INFO]: No blocks were filled
+[01:27:39] [Server thread/INFO]: Successfully filled 5076 block(s)
+[01:27:39] [Server thread/INFO]: No blocks were filled
+[01:27:39] [Server thread/INFO]: Successfully filled 330 block(s)
+[01:27:39] [Server thread/INFO]: Successfully filled 330 block(s)
+[01:27:39] [Server thread/INFO]: Successfully filled 154 block(s)
+[01:27:39] [Server thread/INFO]: Teleported Player390 to 21035.500000, -59.000000, 192.000000
+[01:27:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): a royal caravan at the start of the lane, the player on its bench
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (A): the drive (patinaSpeed 2.5, minecraft:plains 0.8): gallop 0.260 b/t; dust 0.413 after the sand, 0.052 after the mud; mud 0.717 before the ford, 0.207 after it; snow 0.800 -> 0.128; 3 bursts (server), 3 (client), 76 clumps; 644 dust clouds on the sand, 730 in all; 0 breaths; at z 101.091
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the lane driven to its end, through the ford
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the dust gathers on the sand (0.413)
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): a cloud of dust behind the wheels on the sand at the gallop (644 puffs)
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the mud gathers on the mud (0.717)
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the mud covers some of the dust (0.413 -> 0.052)
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the clear ford washes the mud (0.717 -> 0.207)
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the roof's snow falls off at the gallop, a burst first (0.800 -> 0.128, 3 bursts)
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): clumps of snow seen falling off the roof (76)
+[01:28:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): no breath by day in a mild country (0)
+[01:28:09] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:28:09] [Server thread/INFO]: 441 biome entry/entries set between 21044, -64, 204 and 21068, -40, 236
+[01:28:09] [Server thread/INFO]: Teleported Player390 to 21064.500000, -59.000000, 216.000000
+[01:28:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (A): kept: 0.620 0.350 0.400 saved "620,350,0,400", back 0.620 0.350 0.400 (kept 1)
+[01:28:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the patina saved when the caravan is dismissed ("620,350,0,400")
+[01:28:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): summoned again, the same mud, dust and snow
+[01:28:10] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:28:10] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:28:10] [Server thread/INFO]: Teleported Player390 to 21064.100000, -59.020000, 224.900000
+[01:28:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): a clean caravan has no patina drawn (0)
+[01:28:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the mud synced to the client (0.850)
+[01:28:12] [Server thread/INFO]: Teleported Player390 to 21064.100000, -59.020000, 224.900000
+[01:28:13] [Server thread/INFO]: Teleported Player390 to 21064.700000, -59.520000, 220.200000
+[01:28:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the mud drawn on the wheels, the body and the horse's legs (107217 quads, 117 horses)
+[01:28:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the dust synced to the client (0.800)
+[01:28:14] [Server thread/INFO]: Teleported Player390 to 21064.100000, -59.020000, 224.900000
+[01:28:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the dust drawn (73878 quads)
+[01:28:15] [Server thread/INFO]: Teleported Player390 to 21062.100000, -54.620000, 215.900000
+[01:28:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the snow lies on the up faces of the caravan (18876 quads)
+[01:28:17] [Server thread/INFO]: Teleported Player390 to 21064.100000, -59.020000, 224.900000
+[01:28:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (A): cost: the client's patina 199.0 µs per caravan and frame (body and horse, 228 frames, 1131 quads), 1034 µs to make its layer again when a level changes (1 times); the server's step 30.64 µs per caravan every half second (58 steps)
+[01:28:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the client's patina is measured (199.0 µs per caravan and frame)
+[01:28:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the server's step is measured and small (30.64 µs)
+[01:28:22] [Server thread/INFO]: Set Player390's game mode to Survival Mode
+[01:28:22] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[01:28:22] [Server thread/INFO]: Teleported Player390 to 21062.219000, -59.000000, 220.550000
+[01:28:23] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:28:23] [Server thread/INFO]: Teleported Player390 to 21064.100000, -59.020000, 224.900000
+[01:28:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:28:25] [Server thread/INFO]: Set Player390's game mode to Survival Mode
+[01:28:25] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[01:28:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (A): the bucket: 0.675 0.313 0.112, 27 ticks left -> 0.008 0.000 0.000, 1 washes, hand minecraft:water_bucket
+[01:28:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the owner's water bucket starts a wash (1)
+[01:28:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): washed clean, its snow too (0.008 0.000 0.000)
+[01:28:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the bucket kept full (minecraft:water_bucket)
+[01:28:25] [Server thread/INFO]: Teleported Player390 to 21062.219000, -59.000000, 220.550000
+[01:28:26] [Render thread/INFO]: Loaded 77 advancements
+[01:28:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): a dry sponge washes it too, and comes back wet (0.000 0.000, hand minecraft:wet_sponge)
+[01:28:28] [Server thread/INFO]: Removed 1 item(s) from player Player390
+[01:28:28] [Server thread/INFO]: Set Player390's game mode to Spectator Mode
+[01:28:28] [Server thread/INFO]: Teleported Player390 to 21064.500000, -58.000000, 226.000000
+[01:28:28] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[01:28:36] [Server thread/INFO]: Set the time to 18000
+[01:28:36] [Server thread/INFO]: Teleported Player390 to 21061.100000, -58.620000, 227.700000
+[01:28:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (A): the breath at the spot (minecraft:taiga 0.25): 0 by day, 1 at night
+[01:28:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): no breath by day in a cool country (0)
+[01:28:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the horse's breath shows at night in a cool country, captured (1)
+[01:28:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] caravanes 1.49 (A): the patina's views captured
+[01:28:40] [Server thread/INFO]: Set the time to 6000
+[01:28:40] [Server thread/INFO]: 441 biome entry/entries set between 21044, -64, 204 and 21068, -40, 236
+[01:28:40] [Server thread/INFO]: Set Player390's game mode to Creative Mode
+[01:28:40] [Server thread/INFO]: No items were found on player Player390
+[01:28:40] [Server thread/INFO]: Successfully filled 814 block(s)
+[01:28:40] [Server thread/INFO]: No blocks were filled
+[01:28:40] [Server thread/INFO]: No blocks were filled
+[01:28:40] [Server thread/INFO]: No blocks were filled
+[01:28:40] [Server thread/INFO]: No blocks were filled
+[01:28:40] [Server thread/INFO]: No blocks were filled
+[01:28:40] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:28:40] [Server thread/INFO]: Unmarked 40 chunks in minecraft:overworld from [1313, 11] to [1316, 20] for force loading
+[01:28:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes 1.49 (A): done
+[01:28:40] [Server thread/INFO]: Player390 is not riding any vehicle
+[01:28:40] [Server thread/INFO]: No items were found on player Player390
+[01:28:40] [Server thread/INFO]: Target has no effects to remove
+[01:28:40] [Server thread/INFO]: No entity was found
+[01:28:40] [Server thread/INFO]: Unmarked 56 chunks in minecraft:overworld from [1310, -2] to [1318, 4] for force loading
+[01:28:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] caravanes: done
+[01:28:40] [Render thread/INFO]: Stopping worker threads
+[01:28:40] [Server thread/INFO]: Stopping server
+[01:28:40] [Server thread/INFO]: Saving players
+[01:28:40] [Server thread/INFO]: Player390 lost connection: Disconnected
+[01:28:40] [Server thread/INFO]: Player390 left the game
+[01:28:40] [Server thread/INFO]: Saving worlds
+[01:28:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[01:28:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[01:28:40] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[01:28:40] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[01:28:40] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:28:40] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[01:28:40] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[01:28:40] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1796950314165.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 36m 51s
+13 actionable tasks: 13 executed
