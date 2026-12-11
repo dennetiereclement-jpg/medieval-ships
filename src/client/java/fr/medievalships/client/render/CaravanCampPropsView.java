@@ -60,7 +60,7 @@ public final class CaravanCampPropsView {
 			0x3C44AA, 0x835432, 0x5E7C16, 0xB02E26, 0x1D1D21};
 	private static final int WHITE = 0, YELLOW = 4, LIGHT_GRAY = 8, PURPLE = 10, BLUE = 11, BROWN = 12, GREEN = 13, RED = 14, BLACK = 15;
 	/** The height of the spit's rod over the fire's ground. */
-	private static final float SPIT_Y = 0.9f;
+	private static final float SPIT_Y = 1.2f; // over the campfire's flames
 	/** Pieces and parts drawn, frames, their nanoseconds (the gametest's measure of their cost). */
 	public static int drawnPieces, drawnParts, frames, lastParts;
 	/** Frames the spit turned (food on the fire), the gametest. */
@@ -476,8 +476,8 @@ public final class CaravanCampPropsView {
 					case "corsaire" -> Items.COOKED_CHICKEN;
 					default -> Items.COOKED_MUTTON;
 				};
-				b.spin().item(meat, -0.14f, SPIT_Y, 0, null, 0.5f);
-				b.spin().item(Items.COOKED_PORKCHOP, 0.16f, SPIT_Y, 0, new Quaternionf().rotationZ(0.5f), 0.46f);
+				b.spin().item(meat, -0.14f, SPIT_Y, 0, null, 0.6f);
+				b.spin().item(Items.COOKED_PORKCHOP, 0.18f, SPIT_Y, 0, new Quaternionf().rotationZ(0.5f), 0.55f);
 			}
 			case WOODPILE -> {
 				BlockState wood = log(Blocks.OAK_LOG, Direction.Axis.Z);
