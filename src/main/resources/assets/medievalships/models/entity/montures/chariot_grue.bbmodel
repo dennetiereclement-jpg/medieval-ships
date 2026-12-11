@@ -17586,7 +17586,7 @@
    "uuid": "e51d5aa3-a6fe-586b-a87a-0250020323ba"
   },
   {
-   "name": "couronne",
+   "name": "tourelle",
    "box_uv": false,
    "rescale": false,
    "locked": false,
@@ -17669,7 +17669,7 @@
    "uuid": "713a2b97-dc8a-52a4-85f7-3340b585f261"
   },
   {
-   "name": "couronne1",
+   "name": "tourelle1",
    "box_uv": false,
    "rescale": false,
    "locked": false,

@@ -165,8 +165,8 @@ def build():
     # -------------------------------------------------- grue : pied pivotant, bras, caisse pendue
     px, pz = CRANE
     crane = m.bone("crane", body, (px, YP, pz))
-    m.cbox(crane, "couronne", (px, YP + 0.04, pz), (0.56, 0.08, 0.56), "brass")
-    m.cbox(crane, "couronne", (px, YP + 0.04, pz), (0.55, 0.075, 0.55), "brass", rot=(0, 45, 0))
+    m.cbox(crane, "tourelle", (px, YP + 0.04, pz), (0.56, 0.08, 0.56), "brass")
+    m.cbox(crane, "tourelle", (px, YP + 0.04, pz), (0.55, 0.075, 0.55), "brass", rot=(0, 45, 0))
     m.box(crane, "fut", (px - 0.13, YP + 0.08, pz - 0.13), (px + 0.13, YA - 0.12, pz + 0.13), "beam")
     for sx in (-1, 1):
         lo, hi = sorted((sx * 0.11, sx * 0.16))

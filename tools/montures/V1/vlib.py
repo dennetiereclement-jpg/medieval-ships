@@ -29,9 +29,10 @@ import vtex  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 DATA = os.path.join(ROOT, "src/main/resources/data/medievalships")
-SCRATCH = "/tmp/claude-0/-home-user-medieval-ships/2a9b6be4-7c0a-5b40-ad8d-40cfe82b9e67/scratchpad"
-OUT = os.path.join(SCRATCH, "m150", "V1")
-REF = os.path.join(SCRATCH, "ref150")
+# planches de controle (hors depot) : MONTURES_V1_OUT, sinon build/montures_v1 ; references decoupees de la planche
+# (non versionnees) : MONTURES_V1_REF ; sans elles, la planche de comparaison ne montre que le rendu
+OUT = os.environ.get("MONTURES_V1_OUT") or os.path.join(ROOT, "build", "montures_v1")
+REF = os.environ.get("MONTURES_V1_REF") or os.path.join(OUT, "ref150")
 PPB = vtex.PPB
 TEX = vtex.TEX
 EPS = 1.0 / 64
@@ -949,7 +950,8 @@ def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=Non
     tex = [np.array(im.convert("RGBA")).astype(float)]
     quads = build_quads(mj)
     # comparaison
-    ref = Image.open(os.path.join(REF, ref_name)).convert("RGB")
+    rpath = os.path.join(REF, ref_name)
+    ref = Image.open(rpath).convert("RGB") if os.path.exists(rpath) else Image.new("RGB", (800, 1000), (40, 38, 44))
     H = 650
     W = int(ref.width * H / ref.height)
     refr = ref.resize((W, H), Image.LANCZOS)
