@@ -39,7 +39,7 @@ PAL = dict(
     iron=rgb("6e6a64"), iron_l=rgb("9c968c"), iron_ll=rgb("c4bdb0"), iron_d=rgb("46423e"), iron_dd=rgb("2a2826"),
     rust=rgb("8a5a30"),
     steel=rgb("a49a86"), steel_l=rgb("c4bba6"), steel_d=rgb("766c5c"), steel_dd=rgb("4e463c"),
-    canvas=rgb("e2d6ba"), canvas_l=rgb("f2eadA"), canvas_d=rgb("c2ae88"), canvas_s=rgb("b0946a"),
+    canvas=rgb("f0d6a0"), canvas_l=rgb("fcecc4"), canvas_d=rgb("d6b47c"), canvas_s=rgb("b08a56"),
     red=rgb("962418"), red_l=rgb("c03c26"), red_d=rgb("5e140c"), red_dd=rgb("3c0c08"),
     glow=rgb("ffc860"), glow_l=rgb("fff0b8"), glow_d=rgb("e88a2c"), glow_w=rgb("fffbe8"),
     glass=rgb("4a6a7a"), sky=rgb("8ab4d8"),
@@ -390,6 +390,28 @@ def p_brass_h(cv):
 
 def p_brass_v(cv):
     _band(cv, PAL["brass"], PAL["brass_l"], PAL["brass_d"], PAL["gold_dd"], vertical=True)
+
+
+def _dstrap(cv, vertical=False):
+    """Sangle de bois sombre a clous d'or (arceaux de la bache) : bande, clou tous les 8 px."""
+    W, H = (cv.h, cv.w) if vertical else (cv.w, cv.h)
+    t = Cv(W, H, int(cv.rng.integers(1 << 30)))
+    _beam(t, rgb("5a3a1e"), rgb("84582c"), rgb("3a2410"), rgb("24160a"))
+    y = H // 2 - 1
+    for x in range(3, W, 8):
+        t.rivet(x, y, PAL["gold_l"], PAL["gold_ll"], PAL["gold_dd"])
+    a = t.a
+    if vertical:
+        a = a.transpose(1, 0, 2)
+    cv.a[...] = a
+
+
+def p_dstrap_h(cv):
+    _dstrap(cv)
+
+
+def p_dstrap_v(cv):
+    _dstrap(cv, vertical=True)
 
 
 def p_rim(cv):
@@ -998,6 +1020,7 @@ MATERIALS = {
     "trim_h": (64, 6, p_trim_h), "trim_v": (6, 64, p_trim_v),
     "trimriv_h": (64, 8, p_trimriv_h), "trimriv_v": (8, 64, p_trimriv_v),
     "brass_h": (64, 6, p_brass_h), "brass_v": (6, 64, p_brass_v),
+    "dstrap_h": (64, 8, p_dstrap_h), "dstrap_v": (8, 64, p_dstrap_v),
     "rim": (16, 8, p_rim), "rimseg": (16, 8, p_rimseg), "spoke": (6, 32, p_spoke),
     "end": (16, 16, p_end), "dend": (16, 16, p_dend),
     "hubcap": (16, 16, p_hubcap), "hubface": (24, 24, p_hubface),
@@ -1021,7 +1044,7 @@ GRAIN = {
     "beam": ("beam_h", "beam_v", "end"), "lbeam": ("lbeam_h", "lbeam_v", "end"),
     "dbeam": ("dbeam_h", "dbeam_v", "dend"), "strap": ("strap_h", "strap_v", "iron"),
     "trim": ("trim_h", "trim_v", "gold"), "trimriv": ("trimriv_h", "trimriv_v", "gold"),
-    "brassb": ("brass_h", "brass_v", "brass"), "spokeb": ("spoke", "spoke", "end"),
+    "brassb": ("brass_h", "brass_v", "brass"), "dstrap": ("dstrap_h", "dstrap_v", "dend"), "spokeb": ("spoke", "spoke", "end"),
     "planksb": ("planks", "planks_v", "end"), "dplanksb": ("dplanks", "dplanks_v", "dend"),
 }
 

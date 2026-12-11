@@ -1,0 +1,41 @@
+{
+  "id": "chariot_bache",
+  "sorte": "attele",
+  "modele": "medievalships:montures/chariot_bache",
+  "taille": [
+    2.6,
+    3.4
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 2.4,
+    "course": 6.5,
+    "acceleration": 2.2,
+    "virage": 3.6,
+    "recul": 1.2
+  },
+  "pas_hauteur": 1.0,
+  "places": 4,
+  "camera": {
+    "distance": 9.0,
+    "hauteur": 3.4
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.caravan.wheels_slow_loop",
+    "cri": "medievalships:vehicle.caravan.fabric",
+    "souffle": "medievalships:vehicle.caravan.harness_jingle",
+    "meca": "medievalships:vehicle.caravan.luggage"
+  },
+  "attelage": {
+    "animal": "chameau_vapeur",
+    "nombre": 1,
+    "positions": [
+      [
+        0.0,
+        0.0,
+        -4.2
+      ]
+    ]
+  }
+}

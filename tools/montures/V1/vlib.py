@@ -856,8 +856,64 @@ def audit(model_json, required, wheels=(), verbose=True):
     return problems, groups
 
 
+def collisions(model, pose, moving, ignore=(), shrink=0.02, n=4):
+    """Interpenetrations dans une pose : les elements des os de `moving` (et de leurs enfants) qui entrent dans un
+    element fixe (hors prefixes `ignore`). Echantillonne chaque element mobile sur une grille n x n x n ; les boites
+    fixes sont retrecies de `shrink` bloc (le simple contact n'est pas une faute). Renvoie [(mobile, fixe)]."""
+    pose = pose or {}
+    elements = {e["uuid"]: e for e in model["elements"]}
+    placed = []                                       # (element, A, b, mobile?)
+
+    def walk(group, chain, mob):
+        chain = [group] + chain
+        mob = mob or group["name"] in moving
+        for ch in group["children"]:
+            if isinstance(ch, dict):
+                walk(ch, chain, mob)
+            else:
+                e = elements[ch]
+                o = np.array(e.get("origin", [0, 0, 0]), float)
+                Re = rot_zyx(e.get("rotation", [0, 0, 0]))
+
+                def T(p, chain=chain, o=o, Re=Re):
+                    p = Re @ (p - o) + o
+                    for g in chain:
+                        go = np.array(g["origin"], float)
+                        rot = np.array(g.get("rotation", [0, 0, 0]), float) + np.array(pose.get(g["name"], (0, 0, 0)),
+                                                                                       float)
+                        if rot.any():
+                            p = rot_zyx(rot) @ (p - go) + go
+                    return p
+                b = T(np.zeros(3))
+                A = np.stack([T(np.eye(3)[k]) - b for k in range(3)], axis=1)
+                placed.append((e, A, b, mob))
+    for g in model["outliner"]:
+        walk(g, [], False)
+    statics = [(e, A, b) for (e, A, b, mob) in placed if not mob and not e["name"].startswith(tuple(ignore))]
+    sb = []
+    for e, A, b in statics:
+        f, t = np.array(e["from"], float), np.array(e["to"], float)
+        sh = np.minimum(shrink * 16, (t - f) / 2 - 1e-6)
+        sb.append((e["name"], A, b, f + sh, t - sh))
+    hits = []
+    grid = np.linspace(0, 1, n)
+    for (e, A, b, mob) in placed:
+        if not mob:
+            continue
+        f, t = np.array(e["from"], float), np.array(e["to"], float)
+        pts = np.array([f + (t - f) * np.array([i, j, k]) for i in grid for j in grid for k in grid])
+        world = pts @ A.T + b
+        for (sn, SA, Sb, lo, hi) in sb:
+            loc = (world - Sb) @ SA            # A orthonormale : inverse = transposee
+            inside = np.all((loc > lo) & (loc < hi), axis=1)
+            if inside.any():
+                hits.append((e["name"], sn))
+    return sorted(set(hits))
+
+
 # ---------------------------------------------------------------- ecriture et planches
-def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=None):
+def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=None, checks=(),
+              icon_hide=("shaft",)):
     """Ecrit texture, .bbmodel, fiche, icone ; audite ; rend la planche de comparaison et les vues."""
     os.makedirs(os.path.join(ASSETS, "textures/entity/montures"), exist_ok=True)
     os.makedirs(os.path.join(ASSETS, "models/entity/montures"), exist_ok=True)
@@ -883,6 +939,13 @@ def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=Non
         json.dump(fiche, f, indent=2, ensure_ascii=False)
         f.write("\n")
     problems, groups = audit(mj, required, wheels)
+    for title, pose, moving, ignore in checks:
+        hits = collisions(mj, pose, moving, ignore)
+        print("  pose %-40s : %s" % (title, "rien ne traverse" if not hits else "%d contacts" % len(hits)))
+        for h in hits[:12]:
+            print("    x", h[0], "dans", h[1])
+        if hits:
+            problems.append("pose %s : %d interpenetrations" % (title, len(hits)))
     tex = [np.array(im.convert("RGBA")).astype(float)]
     quads = build_quads(mj)
     # comparaison
@@ -917,7 +980,7 @@ def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=Non
     vpath = os.path.join(OUT, "vues_%s.png" % m.id)
     vs.save(vpath)
     # icone 32 x 32
-    ic = icon(quads, tex, icon_cam or cams["ref"])
+    ic = icon(build_quads(strip_groups(mj, icon_hide)), tex, icon_cam or cams["ref"])
     ipath = os.path.join(ASSETS, "textures/item/montures/%s.png" % m.id)
     ic.save(ipath, optimize=True)
     ic.resize((256, 256), Image.NEAREST).save(os.path.join(OUT, "icone_%s_x8.png" % m.id))
@@ -925,8 +988,18 @@ def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=Non
     return mj, problems
 
 
+def strip_groups(model, names):
+    """Copie du modele sans les os nommes (ni leurs enfants) : l'icone se passe des longs brancards."""
+    def keep(g):
+        return {**g, "children": [keep(c) if isinstance(c, dict) else c for c in g["children"]
+                                  if not (isinstance(c, dict) and c["name"] in names)]}
+    return {**model, "outliner": [keep(g) for g in model["outliner"] if g["name"] not in names]}
+
+
 def icon(quads, tex, c):
     """Icone 32 x 32 : rendu de trois-quarts sur fond transparent, recadre, reduit, contour sombre."""
+    c = dict(c)
+    c.setdefault("light", "sun")                     # eclairage d'inventaire : flancs plus clairs qu'en monde
     big = render(quads, tex, 512, 512, bg=(0, 0, 0), shadow=False, bloom=False, transparent=True, **c)
     bbox = big.getbbox()
     big = big.crop(bbox)

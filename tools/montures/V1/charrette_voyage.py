@@ -37,11 +37,11 @@ def build():
     for z in (-1.05, -0.3, 0.95):
         m.box(body, "traverse", (-0.67, FL - 0.2, z - 0.06), (0.67, FL - 0.08, z + 0.06), "dbeam")
     m.box(body, "plancher", (-0.78, FL - 0.08, -1.2), (0.78, FL, 1.1), {"all": "planks", "up": "floor"})
-    m.box(body, "essieu", (-1.1, R - 0.055, AXZ - 0.055), (1.1, R + 0.055, AXZ + 0.055), "darkiron")
+    m.box(root, "essieu", (-0.86, R - 0.055, AXZ - 0.055), (0.86, R + 0.055, AXZ + 0.055), "darkiron")
     for sx in (-1, 1):
         m.box(body, "bride", (sx * 0.6 - 0.09, R - 0.08, AXZ - 0.08), (sx * 0.6 + 0.09, FL - 0.06, AXZ + 0.08),
               "ironriv")
-        m.box(body, "bride_e", (sx * 0.86 - 0.05, R - 0.075, AXZ - 0.075), (sx * 0.86 + 0.05, R + 0.075,
+        m.box(root, "bride_e", (sx * 0.84 - 0.03, R - 0.075, AXZ - 0.075), (sx * 0.84 + 0.03, R + 0.075,
                                                                             AXZ + 0.075), "brass")
 
     # -------------------------------------------------- coffre avant
@@ -124,20 +124,17 @@ def build():
         m.box(body, "embout", (x - 0.06 * (sx < 0), yt + 0.14, z - 0.1),
               (x + 0.06 * (sx > 0), yt + 0.34, z + 0.1), "iron" if abs(z) < 0.5 or abs(z + 1.03) < 0.1 else "gold")
     # lanterne pendue au bout du chevron avant gauche (toit en porte-a-faux)
-    lb, top = L.lantern(m, body, 0, (-1.04, yt + 0.16, -1.62), w=0.38, gh=0.42, drop=0.08)
+    lb, top = L.lantern(m, body, 0, (-1.1, yt + 0.16, -1.62), w=0.38, gh=0.42, drop=0.16)
     m.marker("smoke_0", top + [0, 0.12, 0], body)
 
     # -------------------------------------------------- garde-boue de fer au-dessus des roues
     for sx in (-1, 1):
         for (dz, ang) in ((-0.5, 38), (-0.2, 12), (0.2, -12), (0.5, -38)):
             a = np.radians(ang)
-            yy = R + (R + 0.12) * np.cos(np.radians(abs(ang)))
-            zz = AXZ + (R + 0.12) * np.sin(np.radians(-ang))
+            yy = R + (R + 0.22) * np.cos(np.radians(abs(ang)))
+            zz = AXZ + (R + 0.22) * np.sin(np.radians(-ang))
             m.cbox(body, "garde_boue", (sx * WX, yy, zz), (0.3, 0.06, 0.3), {"all": "iron", "up": "ironriv"},
                    rot=(ang, 0, 0))
-        m.box(body, "patte_gb", (sx * 0.8, 1.0, AXZ - 0.04), (sx * 0.8 + sx * 0.04 + (0 if sx > 0 else 0), 1.4,
-                                                              AXZ + 0.04) if sx > 0 else
-              (sx * 0.8 - 0.04, 1.0, AXZ - 0.04), "iron") if False else None
 
     # -------------------------------------------------- roues
     for sx, nm in ((-1, "wheel_l"), (1, "wheel_r")):
@@ -145,19 +142,25 @@ def build():
                 spoke_w=0.08)
 
     # -------------------------------------------------- brancards (suivent le cheval) et leur bequille
-    shaft = m.bone("shaft", root, (0, 0.66, -1.2))
+    zv = -1.25                                        # volee sous l'avant, pivot sur la cheville
+    m.box(body, "cheville", (-0.04, 0.42, zv - 0.04), (0.04, FL - 0.08, zv + 0.04), "iron")
+    shaft = m.bone("shaft", body, (0, 0.36, zv))
+    m.box(shaft, "volee", (-0.52, 0.3, zv - 0.06), (0.52, 0.42, zv + 0.06), "beam")
     tipz = HITCH[2] - 0.7
     for sx in (-1, 1):
-        a = np.array([sx * 0.6, 0.63, -1.0])
+        a = np.array([sx * 0.44, 0.36, zv])
         b = np.array([sx * 0.76, 0.86, tipz])
         m.beam(shaft, "brancard", a, b, 0.11, 0.12, "lbeam")
+        lo, hi = sorted((sx * 0.52, sx * 0.56))
+        m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
         m.box(shaft, "bout", (b[0] - 0.075, b[1] - 0.075, b[2] - 0.09), (b[0] + 0.075, b[1] + 0.075, b[2] + 0.03),
               "gold")
         m.box(shaft, "bequille", (b[0] - 0.05, 0.08, b[2] + 0.05), (b[0] + 0.05, b[1] - 0.06, b[2] + 0.15), "beam")
         m.box(shaft, "pied", (b[0] - 0.08, 0.0, b[2] + 0.02), (b[0] + 0.08, 0.08, b[2] + 0.18), "dbeam")
         m.box(shaft, "frette", (b[0] - 0.07, 0.48, b[2] + 0.03), (b[0] + 0.07, 0.54, b[2] + 0.17), "iron")
         m.box(shaft, "frette", (b[0] - 0.07, 0.16, b[2] + 0.03), (b[0] + 0.07, 0.22, b[2] + 0.17), "iron")
-    m.box(shaft, "palonnier", (-0.68, 0.53, -1.48), (0.68, 0.64, -1.39), "beam")
+    pal = a + (b - a) * 0.2
+    m.box(shaft, "palonnier", (-0.62, pal[1] - 0.055, pal[2] - 0.05), (0.62, pal[1] + 0.055, pal[2] + 0.05), "beam")
     m.marker("hitch_0", HITCH, root)
 
     # -------------------------------------------------- places
@@ -205,13 +208,29 @@ def poses():
     return [
         ("Roues tournées, lanterne ±25°", {"wheel_l": (40, 0, 0), "wheel_r": (40, 0, 0), "lantern_0": (25, 0, 20)}, c),
         ("Brancards ±12° (virage)", {"shaft": (0, 12, 0), "lantern_0": (-25, 0, -20)}, c),
-        ("Caisse en roulis 6° / tangage 4°", {"body": (4, 0, 6), "shaft": (0, -12, 0)}, c),
+        ("Caisse : tangage 5° / roulis 2,5°", {"body": (5, 0, 2.5), "shaft": (0, -12, 0)}, c),
     ]
+
+
+def checks():
+    """Poses extremes que le socle peut jouer : rien ne doit traverser."""
+    out = []
+    for yaw in (-15, 15):
+        for pitch in (-10, 10):
+            out.append(("brancards lacet %+d tangage %+d" % (yaw, pitch), {"shaft": (pitch, yaw, 0)}, ["shaft"], []))
+    # deux roues : la caisse bascule sur l'essieu (tangage) mais ne roule guere entre les grandes roues
+    for rx, rz in ((5, 2.5), (-5, -2.5), (5, -2.5), (-5, 2.5)):
+        out.append(("caisse %+g / %+g" % (rx, rz), {"body": (rx, 0, rz)}, ["body"], ["essieu", "bride_e"]))
+    for a in (-25, 25):
+        out.append(("lanterne tangage %+d" % a, {"lantern_0": (a, 0, 0)}, ["lantern_0"], []))
+        out.append(("lanterne roulis %+d" % a, {"lantern_0": (0, 0, a)}, ["lantern_0"], []))
+    return out
 
 
 def main():
     m = build()
-    return L.write_all(m, FICHE, cams(), "11_charrette_voyage.png", REQUIRED, ["wheel_l", "wheel_r"], poses())
+    return L.write_all(m, FICHE, cams(), "11_charrette_voyage.png", REQUIRED, ["wheel_l", "wheel_r"], poses(),
+                       checks=checks())
 
 
 if __name__ == "__main__":
