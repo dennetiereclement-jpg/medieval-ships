@@ -31,7 +31,8 @@ def build():
     # ------------------------------------------------------------------ corps, bosse des épaules, soies
     m.box(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", pal="sanglier")
     m.box(body, "corps_bosse", (-HW + 1.0, BACK - 0.4, -11.0), (HW - 1.0, BACK + 2.4, -3.6), "fur", pal="sanglier")
-    m.box(body, "corps_croupe", (-HW + 0.6, BACK - 0.4, 9.0), (HW - 0.6, BACK + 0.9, Z1), "fur", pal="sanglier")
+    m.box(body, "corps_garrot", (-HW + 0.6, BACK - 0.4, -14.6), (HW - 0.6, BACK + 3.4, -11.6), "fur", pal="sanglier")
+    m.box(body, "corps_croupe", (-HW + 0.6, BACK - 0.4, 9.0), (HW - 0.6, BACK + 1.6, Z1), "fur", pal="sanglier")
     for i in range(6):
         z = -10.6 + i * 1.3
         h = 1.4 + 0.5 * (1 - abs(i - 2) / 3)
@@ -74,7 +75,7 @@ def build():
     m.marker(body, "hitch_0", (0, 17.0, Z0 - 1.6))
     # ------------------------------------------------------------------ cou (court, caché par la tête) et collier à clous
     neck = m.bone("neck", body, (0, 18.5, -13.0))
-    m.box(neck, "cou", (-6.8, 16.6, -19.5), (6.8, 26.0, -13.0), "fur", pal="sanglier")
+    m.box(neck, "cou", (-6.8, 16.6, -19.5), (6.8, 27.4, -13.0), "fur", pal="sanglier")
     m.box(neck, "collier", (-7.2, 16.8, -19.0), (7.2, 25.4, -17.4), "cuir")
     for i in range(4):
         y = 18.2 + i * 2.0
@@ -82,17 +83,17 @@ def build():
             m.cbox(neck, "clou_" + k, (s * 6.2, y, -19.15), (0.8, 0.8, 0.4), "laiton")
     # ------------------------------------------------------------------ tête massive : crâne, joues, chanfrein, groin
     head = m.bone("head", neck, (0, 24.0, -17.5))
-    m.box(head, "crane", (-7.0, 17.0, -29.0), (7.0, 27.0, -18.4), "fur", pal="sanglier")
+    m.box(head, "crane", (-7.0, 17.0, -29.0), (7.0, 28.6, -18.4), "fur", pal="sanglier")
     m.box(head, "nuque", (-6.6, 26.0, -20.2), (6.6, 28.0, -18.4), "fur", pal="sanglier")
     m.box(head, "joue", (-7.6, 15.5, -28.4), (7.6, 22.4, -19.0), "fur", pal="sanglier")
-    m.box(head, "chanfrein", (-5.4, 13.4, -35.0), (5.4, 19.4, -28.4), "fur", pal="sanglier")
-    m.box(head, "machoire", (-6.0, 9.6, -34.5), (6.0, 15.6, -23.0), "fur", pal="sanglier", bias=0.2)
-    m.box(head, "levre", (-6.2, 11.4, -34.6), (6.2, 11.8, -23.4), "noir")
-    m.box(head, "groin", (-5.0, 7.8, -39.0), (5.0, 15.2, -34.4), "fur", pal="sanglier_groin", cell=2)
+    m.box(head, "chanfrein", (-5.4, 13.4, -36.6), (5.4, 19.4, -28.4), "fur", pal="sanglier")
+    m.box(head, "machoire", (-6.0, 9.6, -36.0), (6.0, 15.6, -23.0), "fur", pal="sanglier", bias=0.2)
+    m.box(head, "levre", (-6.2, 11.4, -36.1), (6.2, 11.8, -23.4), "noir")
+    m.box(head, "groin", (-5.2, 7.8, -41.4), (5.2, 15.4, -36.0), "fur", pal="sanglier_groin", cell=2)
     for x in (-2.8, 0.0, 2.8):
-        m.box(head, "narine", (x - 0.7, 10.4, -39.25), (x + 0.7, 12.6, -38.9), "noir")
+        m.box(head, "narine", (x - 0.7, 10.4, -41.65), (x + 0.7, 12.6, -41.3), "noir")
     # visière du casque, presque droite, posée devant le crâne
-    m.box(head, "casque_visiere", (-7.5, 18.4, -34.2), (7.5, 23.6, -32.0), "acier_riv", rust=0.18,
+    m.box(head, "casque_visiere", (-7.5, 18.4, -34.2), (7.5, 27.0, -32.0), "acier_riv", rust=0.18,
           border=("acier_sombre", 1), rivet_step=4)
     # ------------------------------------------------------------------ plaque du casque (construite à plat puis basculée)
     TOP, ZR, LONG = 31.4, -18.2, 16.46
@@ -112,14 +113,15 @@ def build():
                    ((-3.5, TOP - 0.2, zc - 3.2), (-2.4, TOP + 0.7, zc + 3.2)), ((2.4, TOP - 0.2, zc - 3.2), (3.5, TOP + 0.7, zc + 3.2))):
         m.box(head, "lucarne_cadre", a, b, "laiton")
     m.box(head, "lucarne_barre", (-0.35, TOP + 0.2, zc - 3.2), (0.35, TOP + 0.6, zc + 3.2), "fer")
-    tilt, about = (-25.9, 0, 0), (0, TOP, ZR)
+    tilt, about = (-13.0, 0, 0), (0, TOP, ZR)
     m.rotate_elems(m.elements[n0:], tilt, about)
     g0.pivot = list(montlib.rot_bb(tilt) @ (np.asarray(g0.pivot) - about) + about)
     # ------------------------------------------------------------------ défenses en L, yeux sous le casque, oreilles
     for s, k in SIDES:
-        m.beam(head, "defense_" + k, (s * 4.4, 10.6, -36.4), (s * 9.0, 10.6, -36.4), (2.8, 2.8), "ivoire")
-        m.beam(head, "defense_" + k, (s * 9.0, 9.3, -36.2), (s * 9.7, 19.8, -37.2), (2.8, 2.8), "ivoire")
-        m.beam(head, "defense_pointe_" + k, (s * 9.7, 19.6, -37.2), (s * 9.3, 23.2, -37.9), (1.7, 1.7), "ivoire")
+        m.beam(head, "defense_" + k, (s * 4.6, 10.4, -37.6), (s * 8.6, 10.0, -38.6), (2.8, 2.8), "ivoire_blanc")
+        m.beam(head, "defense_" + k, (s * 8.8, 9.0, -38.6), (s * 9.8, 16.4, -40.6), (2.7, 2.7), "ivoire_blanc")
+        m.beam(head, "defense_" + k, (s * 9.8, 16.0, -40.6), (s * 9.6, 20.6, -40.0), (2.2, 2.2), "ivoire_blanc")
+        m.beam(head, "defense_pointe_" + k, (s * 9.6, 20.4, -40.0), (s * 9.0, 23.4, -38.4), (1.5, 1.5), "ivoire_blanc")
         eye(m, head, "glow_eye_" + k, (s * 7.6, 19.3, -26.6), s, size=(2.6, 1.6), frame="fer")
         o = (s * 7.2, 29.0, -21.0)
         ear = m.bone("ear_" + k, head, o)
@@ -130,6 +132,7 @@ def build():
         # rangée de clous dorés de la joue
         for i in range(4):
             m.cbox(head, "joue_clou_" + k, (s * 7.75, 18.6 - i * 0.9, -23.6 + i * 1.2), (0.4, 0.8, 0.8), "laiton")
+    m.scale_bone(head, 1.12)
     # ------------------------------------------------------------------ pattes épaisses, sabots fendus
     mats = ("fur", "cuir", "fur", "fer")
     for s, k in SIDES:

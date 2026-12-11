@@ -99,18 +99,18 @@ def build():
     # ------------------------------------------------------------------ deux cheminées à tronçon lumineux
     m.box(body, "cheminee_socle", (-4.4, BACK + 0.4, 10.6), (4.4, BACK + 4.4, 14.2), "fer", rust=0.2)
     m.box(body, "cheminee_socle_bord", (-4.6, BACK + 4.0, 10.4), (4.6, BACK + 4.6, 14.4), "bronze")
-    for n, (x, z, base, sec, hh) in enumerate(((-1.8, 11.4, 2.8, 5.2, 1.5), (2.0, 13.2, 1.6, 4.2, 1.2))):
+    for n, (x, z, base, sec, hh) in enumerate(((-1.8, 11.4, 3.7, 5.2, 1.5), (2.0, 13.2, 2.5, 4.2, 1.2))):
         y0 = BACK + 4.6
-        m.octo(body, "cheminee_pied", (x, y0 + base / 2, z), "y", 1.0, base, "bronze")
+        m.octo(body, "cheminee_pied", (x, y0 + base / 2, z), "y", 1.05, base, "laiton")
         m.octo(body, "cheminee_bague", (x, y0 + base, z), "y", 1.3, 0.6, "laiton")
         g = m.bone("glow_%d" % (3 + n), body, (x, y0 + base + sec / 2, z))
         m.octo(g, "glow_cheminee", (x, y0 + base + 0.3 + sec / 2, z), "y", 0.95, sec, "lueur")
         for yy in (y0 + base + 0.3 + sec * 0.33, y0 + base + 0.3 + sec * 0.66):
-            m.octo(body, "cheminee_barreau", (x, yy, z), "y", 1.05, 0.25, "fer")
+            m.octo(body, "cheminee_barreau", (x, yy, z), "y", 1.05, 0.25, "bronze")
         top = y0 + base + 0.6 + sec
         m.octo(body, "cheminee_bague", (x, top, z), "y", 1.3, 0.6, "laiton")
         m.octo(g, "glow_chapeau", (x, top + 0.3 + hh / 2, z), "y", 0.7, hh, "lueur_turq")
-        m.octo(body, "cheminee_chapeau", (x, top + 0.5 + hh, z), "y", 0.9, 0.4, "fer")
+        m.octo(body, "cheminee_chapeau", (x, top + 0.5 + hh, z), "y", 0.9, 0.4, "laiton")
         m.marker(body, "smoke_%d" % n, (x, top + 1.0 + hh, z))
     # ------------------------------------------------------------------ cou et grande collerette hérissée
     neck = m.bone("neck", body, (0, 19.6, -13.4))
@@ -121,15 +121,19 @@ def build():
     for i, (z, h, d) in enumerate(rows):
         for x, kx in ((-3.6, 0.8), (0.0, 1.0), (3.6, 0.8)):
             hh = h * kx
-            m.cbox(neck, "collerette", (x, 24.6 + hh * 0.35, z), (3.4, hh, d), "fur", rot=(-34, 0, 0), origin=(x, 24.6, z),
+            m.cbox(neck, "collerette", (x, 24.6 + hh * 0.35, z), (3.8, hh, d), "fur", rot=(-34, 0, 0), origin=(x, 24.6, z),
                    **FUR_CLAIR)
             m.cbox(neck, "collerette_pointe", (x, 24.6 + hh * 0.8, z + 0.3), (1.8, 1.8, d * 0.6), "fur",
                    rot=(-34, 0, 0), origin=(x, 24.6, z), **FUR)
     # côtés : mèches dressées vers l'extérieur et l'arrière
     for s, k in SIDES:
-        for i, (y, z) in enumerate(((22.4, -16.6), (19.4, -16.4), (22.0, -13.2), (20.4, -12.4))):
-            m.cbox(neck, "collerette_" + k, (s * 6.4, y, z), (3.0, 3.4, 2.6), "fur", rot=(0, s * -24, s * -30),
+        for i, (y, z) in enumerate(((22.4, -16.6), (19.6, -16.4), (22.0, -13.2), (19.6, -12.6))):
+            m.cbox(neck, "collerette_" + k, (s * 6.8, y, z), (3.8, 4.0, 3.2), "fur", rot=(0, s * -24, s * -30),
                    origin=(s * 5.2, y, z), **FUR_CLAIR)
+        # touffes des épaules, sous le niveau des jambes du cavalier
+        for i, (y, z) in enumerate(((22.6, -10.4), (19.8, -10.8), (22.4, -7.6))):
+            m.cbox(body, "touffe_epaule_" + k, (s * (HW + 1.0), y, z), (3.0, 3.6, 3.0), "fur", rot=(0, s * -20, s * -28),
+                   origin=(s * HW, y, z), **FUR_CLAIR)
     # ------------------------------------------------------------------ tête carrée, museau fauve, yeux turquoise
     head = m.bone("head", neck, (0, 21.0, -16.8))
     fur(m, head, "crane", (-6.0, 16.0, -26.4), (6.0, 26.2, -18.6), clair=True)

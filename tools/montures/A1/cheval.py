@@ -15,14 +15,14 @@ from pieces import SIDES, band, bedroll, chest_box, eye, quad_leg, saddle, stirr
 
 ID = "cheval_mecanique"
 
-BELLY, BACK = 18.6, 28.8   # dessous et dessus du corps
-HW = 6.8                   # demi-largeur du corps
-Z0, Z1 = -17.5, 17.5       # poitrail, croupe
-PB, PT = 17.4, 29.6        # bas et haut des plaques de flanc
-LEG_Z = 14.0               # jambes avant à −LEG_Z, arrière à +LEG_Z
+BELLY, BACK = 17.4, 28.8   # dessous et dessus du corps
+HW = 7.8                   # demi-largeur du corps (poitrail et croupe pleins)
+Z0, Z1 = -18.3, 18.3       # poitrail, croupe
+PB, PT = 16.4, 29.6        # bas et haut des plaques de flanc
+LEG_Z = 14.8               # jambes avant à −LEG_Z, arrière à +LEG_Z
 LEG_Y = 19.8               # pivot des jambes (épaule, hanche)
 KNEE = 10.4
-LEG_X = 4.05
+LEG_X = 4.8
 
 
 def build():
@@ -51,15 +51,16 @@ def build():
                  bars=2, frame="bronze")
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.3, 23.6, 11.6), "x", s, r=4.8, teeth=8, depth=1.0)
         # col doré en V autour de l'encolure (poitrail -> dessus de l'épaule)
-        m.beam(body, "col_dore_" + k, (s * (HW + 1.5), 25.4, -19.0), (s * (HW + 1.5), PT + 0.9, -11.4), (0.5, 1.0), "laiton")
+        m.beam(body, "col_dore_" + k, (s * (HW + 1.5), 25.4, Z0 - 1.5), (s * (HW + 1.5), PT + 0.9, -11.4), (0.5, 1.0), "laiton")
         m.beam(body, "col_dore_haut_" + k, (s * (HW + 0.6), PT + 0.9, -11.4), (s * 3.6, PT + 1.1, -11.2), (1.0, 0.9), "laiton")
     # poitrail d'acier, bord doré, petit blason carré
-    m.box(body, "poitrail", (-HW - 1.0, 20.2, Z0 - 1.6), (HW + 1.0, 26.4, Z0 - 0.4), "acier_riv",
+    ZP = Z0 + 0.8
+    m.box(body, "poitrail", (-HW - 1.0, 20.2, ZP - 1.6), (HW + 1.0, 25.6, ZP - 0.4), "acier_riv",
           border=("acier_sombre", 1), rivet_step=5)
-    m.box(body, "poitrail_bord", (-HW - 1.2, 25.6, Z0 - 1.9), (HW + 1.2, 26.7, Z0 - 0.3), "laiton")
-    m.box(body, "poitrail_bas", (-HW - 1.1, 19.8, Z0 - 1.8), (HW + 1.1, 20.6, Z0 - 0.3), "laiton")
-    m.cbox(body, "poitrail_blason", (0, 23.1, Z0 - 1.75), (3.2, 3.2, 0.3), "bronze")
-    m.cbox(body, "poitrail_blason_c", (0, 23.1, Z0 - 1.95), (1.4, 1.4, 0.3), "laiton")
+    m.box(body, "poitrail_bord", (-HW - 1.2, 24.9, ZP - 1.9), (HW + 1.2, 25.9, ZP - 0.3), "laiton")
+    m.box(body, "poitrail_bas", (-HW - 1.1, 19.8, ZP - 1.8), (HW + 1.1, 20.6, ZP - 0.3), "laiton")
+    m.cbox(body, "poitrail_blason", (0, 22.8, ZP - 1.75), (3.2, 3.2, 0.3), "bronze")
+    m.cbox(body, "poitrail_blason_c", (0, 22.8, ZP - 1.95), (1.4, 1.4, 0.3), "laiton")
     # croupière d'acier sous le coffret
     m.box(body, "croupiere", (-HW - 0.4, BACK - 0.1, 10.0), (HW + 0.4, BACK + 0.8, Z1 + 0.6), "acier_riv")
     # ------------------------------------------------------------------ selle, paquetage, coffret
@@ -75,12 +76,12 @@ def build():
     chest_box(m, sb, (-4.2, PT + 0.8, 12.0), (4.2, PT + 6.0, 17.4))
     stirrups(m, sb, HW + 2.4, PT - 4.4, 1.2, PB + 1.2)
     m.marker(sb, "seat_0", (0, seat_y, seat_z))
-    m.marker(body, "hitch_0", (0, 25.0, Z0 - 2.0))
+    m.marker(body, "hitch_0", (0, 25.0, ZP - 2.0))
     # ------------------------------------------------------------------ encolure, crinière
     neck = m.bone("neck", body, (0, 27.0, -15.6))
     base, top = np.array([0, 25.6, -14.2]), np.array([0, 43.0, -20.4])
-    m.beam(neck, "encolure", base, top, (8.0, 9.0), "fur", pal="cheval_cou", extra=1.0)
-    m.beam(neck, "gorge", base + (0, 4.6, -3.4), top + (0, -4.8, -2.8), (7.0, 3.2), "fur", pal="cheval_cou")
+    m.beam(neck, "encolure", base, top, (9.8, 10.6), "fur", pal="cheval_cou", extra=1.0)
+    m.beam(neck, "gorge", base + (0, 4.6, -3.8), top + (0, -4.8, -3.2), (8.6, 3.6), "fur", pal="cheval_cou")
     # crinière : grandes plaques grises en gradins, de la nuque au garrot
     nb = 8
     for i in range(nb - 1):  # la dernière plaque, au garrot, gênerait les jambes du cavalier
@@ -89,9 +90,9 @@ def build():
         h = 5.8 - 1.8 * t
         dz = 5.6 - 2.0 * t
         r = (-30 + 12 * t, 0, 0)
-        m.cbox(neck, "criniere", p + (0, 0, 2.2 - 0.6 * t), (8.6 - 1.6 * t, h, dz), "fur", pal="crin_gris", rot=r, cell=2,
+        m.cbox(neck, "criniere", p + (0, 0, 2.4 - 0.6 * t), (9.8 - 1.6 * t, h, dz), "fur", pal="crin_gris", rot=r, cell=2,
                grad=1.6)
-        m.cbox(neck, "criniere_meche", p + (0, -h * 0.35, 2.2 - 0.6 * t + dz / 2 - 0.3), (7.0 - 1.4 * t, h * 0.55, 1.4), "fur",
+        m.cbox(neck, "criniere_meche", p + (0, -h * 0.35, 2.4 - 0.6 * t + dz / 2 - 0.3), (8.2 - 1.4 * t, h * 0.55, 1.4), "fur",
                pal="crin_gris", rot=r, bias=0.2)
     # ------------------------------------------------------------------ tête
     head = m.bone("head", neck, (0, 45.4, -20.6))
@@ -119,7 +120,7 @@ def build():
         m.box(head, "lucarne_cadre", a, b, "laiton")
     # yeux orange
     for s, k in SIDES:
-        eye(m, head, "glow_eye_" + k, (s * 4.45, 42.8, -26.2), s, size=(2.4, 2.0))
+        eye(m, head, "glow_eye_" + k, (s * 4.45, 42.6, -26.2), s, size=(3.0, 2.4))
     # bride dorée : muserolle, montants, frontal, anneaux, rênes
     m.box(head, "muserolle", (-4.05, 33.0, -33.6), (4.05, 40.35, -32.5), "laiton")
     m.box(head, "frontal", (-4.55, 44.6, -24.8), (4.55, 45.4, -24.0), "laiton")
@@ -133,26 +134,27 @@ def build():
         # rênes : boucle pendante sous la ganache
         m.beam(head, "rene_" + k, (s * 4.25, 34.0, -32.8), (s * 4.0, 32.6, -30.4), 0.5, "laiton")
         m.beam(head, "rene_" + k, (s * 4.0, 32.6, -30.4), (s * 3.75, 34.6, -26.2), 0.5, "laiton")
-    m.scale_bone(head, 1.2)
+    m.scale_bone(head, 1.3)
     m.rotate_bone(head, (-12, 0, 0))
     # ------------------------------------------------------------------ jambes
     leg_mats = ("acier", "cuir", "acier", "bois")
     n = 3
     for s, k in SIDES:
         for front, nm, z in ((True, "leg_f" + k, -LEG_Z), (False, "leg_b" + k, LEG_Z)):
-            b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (5.2, 5.2), (4.6, 4.6), (5.8, 5.2, 3.0), KNEE, leg_mats,
+            b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (6.8, 6.8), (6.0, 6.0), (7.8, 6.8, 3.4), KNEE, leg_mats,
                              glow_name="glow_%d" % n, side=s, front=front)
             n += 1
-            band(m, b, nm + "_frette", (s * LEG_X, 16.2, z), (5.2, 1.4, 5.2), "cuir", gap=0.2)
-            m.box(lo, nm + "_couronne", (s * LEG_X - 2.65, 2.8, z - 2.5), (s * LEG_X + 2.65, 3.6, z + 1.9), "bois")
+            band(m, b, nm + "_frette", (s * LEG_X, 15.6, z), (6.8, 1.6, 6.8), "cuir", gap=0.2)
+            m.box(lo, nm + "_couronne", (s * LEG_X - 3.4, 3.2, z - 3.2), (s * LEG_X + 3.4, 4.1, z + 2.4), "bois")
     # ------------------------------------------------------------------ queue
-    t1 = m.bone("tail", body, (0, 27.6, Z1 + 0.4))
-    m.beam(t1, "queue_1", (0, 27.8, Z1 + 0.6), (0, 21.8, Z1 + 3.4), (2.6, 3.0), "fur", pal="crin_gris", extra=0.6)
-    t2 = m.bone("tail_2", t1, (0, 22.0, Z1 + 3.2))
-    m.beam(t2, "queue_2", (0, 22.1, Z1 + 3.2), (0, 15.4, Z1 + 4.5), (2.8, 3.2), "fur", pal="crin_gris", extra=0.8)
-    t3 = m.bone("tail_3", t2, (0, 15.6, Z1 + 4.4))
-    m.beam(t3, "queue_3", (0, 15.7, Z1 + 4.4), (0, 9.6, Z1 + 4.8), (2.6, 2.8), "fur", pal="crin_gris", extra=0.6)
-    m.beam(t3, "queue_pointe", (0, 10.0, Z1 + 4.8), (0, 7.8, Z1 + 4.6), (1.8, 1.8), "fur", pal="crin_gris")
+    ZT = Z1 + 1.0
+    t1 = m.bone("tail", body, (0, 27.6, ZT + 0.4))
+    m.beam(t1, "queue_1", (0, 27.8, ZT + 0.6), (0, 22.4, ZT + 5.0), (2.4, 3.0), "fur", pal="crin_gris", extra=0.6)
+    t2 = m.bone("tail_2", t1, (0, 22.6, ZT + 4.8))
+    m.beam(t2, "queue_2", (0, 22.7, ZT + 4.8), (0, 16.4, ZT + 6.8), (2.4, 3.2), "fur", pal="crin_gris", extra=0.8)
+    t3 = m.bone("tail_3", t2, (0, 16.6, ZT + 6.7))
+    m.beam(t3, "queue_3", (0, 16.7, ZT + 6.7), (0, 11.4, ZT + 7.3), (2.2, 2.8), "fur", pal="crin_gris", extra=0.6)
+    m.beam(t3, "queue_pointe", (0, 11.8, ZT + 7.3), (0, 9.6, ZT + 7.1), (1.8, 1.8), "fur", pal="crin_gris")
     return m
 
 

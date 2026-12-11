@@ -20,7 +20,7 @@ HW = 10.0
 Z0, Z1 = -19.0, 19.0
 LEG_Z = 14.6
 LEG_Y = 13.0
-LEG_X = 5.6
+LEG_X = 6.0
 KNEE = 6.4
 DY = -3.6   # le corps est dessiné 3,6 px plus haut puis abaissé
 
@@ -32,25 +32,33 @@ def build():
     m.box(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", pal="ours", bias=-0.24, cell=3)
     m.box(body, "corps_epaules", (-HW + 1.0, BACK - 0.4, -17.0), (HW - 1.0, BACK + 1.0, -6.0), "fur", pal="ours", bias=-0.24, cell=3)
     m.box(body, "corps_ventre", (-HW + 1.0, BELLY - 0.8, -12.0), (HW - 1.0, BELLY + 0.2, 12.0), "fur", pal="ours", bias=0.2)
+    # volumes ronds : poitrail bombé, épaules qui débordent du tapis
+    m.box(body, "corps_poitrail", (-HW + 1.2, BELLY + 2.4, Z0 - 1.4), (HW - 1.2, BACK - 1.6, Z0 + 0.2), "fur", pal="ours",
+          bias=-0.2, cell=3)
+    for s, k in SIDES:
+        m.box(body, "corps_epaule_" + k, (min(s * (HW - 2.2), s * (HW + 0.8)), BACK + 1.6, -12.4), (max(s * (HW - 2.2), s * (HW + 0.8)), BACK + 3.4, -6.6),
+              "fur", pal="ours", bias=-0.24, cell=3)
+        m.box(body, "corps_epaule_haut_" + k, (min(s * (HW - 1.6), s * HW), BACK + 3.4, -11.6), (max(s * (HW - 1.6), s * HW), BACK + 4.2, -7.4),
+              "fur", pal="ours", bias=-0.3, cell=3)
     # ------------------------------------------------------------------ armure de flanc
     for s, k in SIDES:
         xin = s * HW
         # plaque avant en trapèze (coins hauts coupés), chaudière à trois fentes
         m.plate(body, "plaque_av_" + k, s, xin, 1.4, Z0 - 0.6, -1.4, 22.6, BACK + 2.0, mat="acier_riv",
-                chamfer={"av_h": 3.2, "ar_h": 3.2}, trim=["b", "ch"], trim_w=0.8, border=("bronze", 1), rust=0.6, tone=3,
+                chamfer={"av_h": 3.2, "ar_h": 3.2}, trim=["b", "ch"], trim_w=0.8, border=("bronze", 1), rust=0.45, tone=2,
                 rivet_step=5)
         m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin + s * 1.4, 28.8, -10.2), s, w=7.6, h=9.6, depth=1.6,
                  bars=2, frame="bronze")
         # plaque basse à cartouche doré, devant l'épaule
         m.box(body, "plaque_basse_" + k, (min(xin, xin + s * 1.3), 16.6, Z0 - 0.4), (max(xin, xin + s * 1.3), 22.6, -5.0),
-              "acier_riv", rust=0.6, tone=3, border=("acier_sombre", 1), rivet_step=4)
+              "acier_riv", rust=0.45, tone=2, border=("acier_sombre", 1), rivet_step=4)
         m.box(body, "cartouche_" + k, (min(xin + s * 1.3, xin + s * 1.7), 18.4, -14.6), (max(xin + s * 1.3, xin + s * 1.7), 20.8, -9.0),
               "laiton")
         m.box(body, "cartouche_c_" + k, (min(xin + s * 1.7, xin + s * 1.9), 19.1, -13.4), (max(xin + s * 1.7, xin + s * 1.9), 20.1, -10.2),
               "bronze")
         # plaque arrière, grand engrenage doré
         m.plate(body, "plaque_ar_" + k, s, xin, 1.4, 3.0, Z1 + 0.6, 19.6, BACK + 0.6, mat="acier_riv",
-                chamfer={"ar_h": 2.4}, trim=["b"], trim_w=0.8, border=("bronze", 1), rust=0.6, tone=3, rivet_step=5)
+                chamfer={"ar_h": 2.4}, trim=["b"], trim_w=0.8, border=("bronze", 1), rust=0.45, tone=2, rivet_step=5)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.4, 26.8, 11.4), "x", s, r=5.6, teeth=8, depth=1.2)
         # entre les plaques : cuir, deux sangles à boucles
         m.box(body, "flanc_cuir_" + k, (min(xin, xin + s * 0.9), 20.0, -1.6), (max(xin, xin + s * 0.9), BACK + 0.4, 3.2), "cuir")
@@ -82,6 +90,7 @@ def build():
     # ------------------------------------------------------------------ cou court
     neck = m.bone("neck", body, (0, 24.0, -18.6))
     m.box(neck, "cou", (-7.6, 19.8, -25.0), (7.6, 32.0, -17.0), "fur", pal="ours", bias=-0.24, cell=3)
+    m.box(neck, "cou_bosse", (-6.2, 31.8, -23.0), (6.2, 34.6, -18.8), "fur", pal="ours", bias=-0.28, cell=3)
     # ------------------------------------------------------------------ tête carrée, museau fauve, truffe noire
     head = m.bone("head", neck, (0, 25.0, -23.4))
     m.box(head, "crane", (-8.4, 18.2, -36.0), (8.4, 33.0, -23.4), "fur", pal="ours", bias=-0.24, cell=3)
@@ -131,7 +140,7 @@ def build():
     mats = ("fur", "fur", "fur", "fur")
     for s, k in SIDES:
         for nm, z in (("leg_f" + k, -LEG_Z), ("leg_b" + k, LEG_Z)):
-            b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (8.6, 9.0), (7.8, 8.2), (9.2, 9.6, 3.2), KNEE, mats,
+            b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (9.8, 10.2), (9.0, 9.4), (10.6, 10.8, 3.4), KNEE, mats,
                              claws=4, claw_mat="acier_sombre")
             for e in m.elements:
                 if e.bone in (b, lo) and e.mat == "fur" and "pal" not in e.opts:

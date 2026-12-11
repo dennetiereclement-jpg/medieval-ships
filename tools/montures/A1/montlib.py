@@ -51,21 +51,22 @@ def _rng(*keys):
 
 # Palettes (du clair au sombre), relevées sur la planche de référence.
 PAL = {
-    "acier": ["#c2c1bb", "#a3a29c", "#8c8b86", "#75746f", "#5d5c58"],
-    "acier_sombre": ["#8a8984", "#6f6e6a", "#5b5a56", "#484744", "#363533"],
-    "laiton": ["#f2cf6a", "#d9ab45", "#c08f30", "#9a6f22", "#6e4d17"],
+    "acier": ["#a39a8b", "#887e70", "#70675b", "#5b5349", "#463f37"],
+    "acier_sombre": ["#6e655a", "#585047", "#47403a", "#37322d", "#292521"],
+    "laiton": ["#ffdc72", "#efb944", "#d4962b", "#a66e1d", "#704813"],
     "bronze": ["#b9813d", "#9a6530", "#7d5027", "#603c1d", "#462a14"],
     "cuir": ["#9a5c34", "#80492a", "#6a3b22", "#56301b", "#3f2214"],
     "cuir_rouge": ["#a5512f", "#8a4126", "#72351f", "#5c2a19", "#432012"],
     "bois": ["#9a6a40", "#835734", "#6d472a", "#583821", "#422a18"],
-    "fer": ["#5b5a57", "#4a4947", "#3c3b39", "#2f2e2d", "#232221"],
+    "fer": ["#57514a", "#47423c", "#393430", "#2d2926", "#211e1c"],
     "bois_clair": ["#c99c60", "#b2864f", "#997142", "#7e5b35", "#614628"],
     "ivoire": ["#f4ecd6", "#e6dbbe", "#d4c6a2", "#bba985", "#9a8a68"],
+    "ivoire_blanc": ["#fdfbf3", "#f3eddc", "#e6dcc2", "#d0c3a3", "#b1a283"],
     "noir": ["#4a423c", "#3a332e", "#2c2622", "#201b18", "#161210"],
     "toile": ["#d8c39a", "#c4ad84", "#ad966e", "#93805c", "#776849"],
     # fourrures
     "cheval_cou": ["#5e4430", "#4f3826", "#42301f", "#352619", "#291d13"],
-    "crin_gris": ["#a9a8a2", "#8f8e88", "#7a7974", "#65645f", "#4f4e4a"],
+    "crin_gris": ["#9a9287", "#7f786e", "#6a645b", "#56514a", "#433f3a"],
     "museau_bois": ["#a87a4c", "#8f6640", "#7a5535", "#64452b", "#4d3420"],
     "sanglier": ["#8a7a68", "#746555", "#615446", "#4e4339", "#3c332b"],
     "sanglier_patte": ["#806548", "#6c553c", "#5a4631", "#483827", "#372a1e"],
@@ -75,7 +76,7 @@ PAL = {
     "loup_museau": ["#e6d4ae", "#d2bb92", "#b9a17a", "#9d8763", "#7d6b4d"],
     "ours": ["#8e6640", "#7a5534", "#66462a", "#533821", "#3f2a18"],
     "ours_museau": ["#c09a6c", "#a9855a", "#93714b", "#7a5c3c", "#60472e"],
-    "raptor_gris": ["#a3a29d", "#8b8a85", "#76756f", "#62615c", "#4e4d49"],
+    "raptor_gris": ["#8d8579", "#756e63", "#625b51", "#4f4942", "#3d3833"],
     "raptor_brun": ["#8a6640", "#755434", "#62452a", "#503721", "#3d2a19"],
     "peau_oreille": ["#d0a07a", "#bb8a66", "#a37455", "#8a5f45", "#6d4a36"],
 }
@@ -164,11 +165,6 @@ def p_metal(w, h, face, rng, o):
     img = base[None, None, :] * (0.92 + 0.16 * n[..., None])
     if face == "up":
         img = mul(img, 1.06)
-    rust = o.get("rust", 0.1)
-    if rust > 0 and w * h >= 6:
-        rc = hexc("#7a5434")
-        m = (_lowres(rng, w, h, 2) > 1.0 - rust) & (rng.random((h, w)) > 0.3)
-        img[m] = mix(img[m], rc, 0.55)
     if w >= 4 and h >= 4:
         for _ in range((w * h) // 40):
             x, y = int(rng.integers(0, w - 2)), int(rng.integers(0, h))
@@ -182,6 +178,18 @@ def p_metal(w, h, face, rng, o):
         img[:, :k] = bc[1]
         img[:, -k:] = bc[3]
         img[:1, :] = bc[0]
+    rust = o.get("rust", 0.1)
+    if rust > 0 and w * h >= 6:
+        # patine de rouille, plus dense dans les creux : près des arêtes et en bas des faces de côté
+        yy, xx = np.mgrid[0:h, 0:w]
+        de = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+        score = _lowres(rng, w, h, 2) + 0.3 * np.clip(1.0 - de / 2.5, 0, 1)
+        if face in ("north", "south", "west", "east"):
+            score = score + 0.25 * yy / max(h - 1, 1)
+        m = (score > 1.2 - rust) & (rng.random((h, w)) > 0.25)
+        dark = rng.random((h, w)) > 0.5
+        img[m & dark] = mix(img[m & dark], hexc("#6a3a1c"), 0.6)
+        img[m & ~dark] = mix(img[m & ~dark], hexc("#94552a"), 0.55)
     _edges(img, P[0], P[4], w, h)
     if o.get("rivets", False) and w >= 7 and h >= 7:
         k = (bd[1] if bd else 0) + 1
@@ -283,7 +291,7 @@ def p_flat(w, h, face, rng, o):
 
 def p_ivory(w, h, face, rng, o):
     """Ivoire (défenses, griffes, dents) : plus sombre vers la base."""
-    P = pal("ivoire")
+    P = pal(o.get("pal", "ivoire"))
     n = rng.random((h, w))
     grad = np.linspace(0.05, 0.6, h)[:, None] if o.get("base", "bas") == "bas" else np.linspace(0.6, 0.05, h)[:, None]
     idx = _quant(np.clip(grad + 0.25 * n, 0, 0.999), len(P))
@@ -305,9 +313,9 @@ PAINTERS = {"fur": p_fur, "metal": p_metal, "brass": p_brass, "leather": p_leath
 
 # Matières nommées : (peintre, options). Les options d'un cube s'ajoutent par-dessus.
 MATS = {
-    "acier": ("metal", {"pal": "acier", "rust": 0.12}),
-    "acier_riv": ("metal", {"pal": "acier", "rust": 0.12, "rivets": True}),
-    "acier_sombre": ("metal", {"pal": "acier_sombre", "rust": 0.15}),
+    "acier": ("metal", {"pal": "acier", "rust": 0.22}),
+    "acier_riv": ("metal", {"pal": "acier", "rust": 0.22, "rivets": True}),
+    "acier_sombre": ("metal", {"pal": "acier_sombre", "rust": 0.25}),
     "fer": ("metal", {"pal": "fer", "rust": 0.05}),
     "laiton": ("brass", {"pal": "laiton"}),
     "bronze": ("brass", {"pal": "bronze"}),
@@ -319,6 +327,7 @@ MATS = {
     "lueur_grille": ("glow", {"glow": "orange", "bars": True}),
     "lueur_turq": ("glow", {"glow": "turquoise"}),
     "ivoire": ("ivory", {}),
+    "ivoire_blanc": ("ivory", {"pal": "ivoire_blanc"}),
     "noir": ("flat", {"pal": "noir", "tone": 3, "hi": True}),
     "oeil_sombre": ("flat", {"pal": "noir", "tone": 4}),
 }
