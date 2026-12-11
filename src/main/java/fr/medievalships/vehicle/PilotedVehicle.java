@@ -98,4 +98,13 @@ public interface PilotedVehicle {
 	default boolean onLand() {
 		return false;
 	}
+
+	// 1.50.0 (équipe F)
+	/**
+	 * What the pilot camera keys its cached framing on: the entity type by default (every ship, every caravan as before);
+	 * the mounts, which share one entity type, give one key per mount sheet.
+	 */
+	default Object cameraKind() {
+		return asEntity().getType();
+	}
 }

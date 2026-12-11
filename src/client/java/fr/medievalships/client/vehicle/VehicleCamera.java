@@ -372,7 +372,7 @@ public final class VehicleCamera {
 		Window window = client.getWindow();
 		double aspect = window != null && window.getFramebufferHeight() > 0
 				? (double) window.getFramebufferWidth() / window.getFramebufferHeight() : VehicleFraming.DEFAULT_ASPECT;
-		Object kind = v.asEntity().getType();
+		Object kind = v.cameraKind(); // 1.50.0 (équipe F): the entity type, unless the vehicle keys its framing otherwise (the mounts)
 		if (framing == null || d.length() != fLength || d.width() != fWidth || d.height() != fHeight || fov != fFov || aspect != fAspect
 				|| s.distanceScale != fDs || s.heightScale != fHs || s.zoomMin != fZMin || s.zoomMax != fZMax || kind != fKind) {
 			fKind = kind;

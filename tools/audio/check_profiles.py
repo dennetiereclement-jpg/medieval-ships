@@ -291,7 +291,9 @@ def main():
             continue
         resolved = resolve(pname, profiles)
         caravan = pname.startswith("caravane") or any(o.startswith("caravane") for o, _ in resolved)
-        anchors = CARAVAN_ANCHORS if caravan else SHIP_ANCHORS
+        # 1.50.0 (équipe F) : les profils des montures sont terrestres (les ancres des caravanes, sans leurs règles propres)
+        monture = pname.startswith("monture")
+        anchors = CARAVAN_ANCHORS if caravan or monture else SHIP_ANCHORS
         ids = set()
         for owner, layer in resolved:
             lw = "%s layer %s" % (where, layer.get("id", "?") if isinstance(layer, dict) else "?")

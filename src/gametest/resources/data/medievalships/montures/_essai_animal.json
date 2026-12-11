@@ -1,0 +1,31 @@
+{
+  "id": "_essai_animal",
+  "sorte": "animal",
+  "modele": "medievalships:montures/_essai_animal",
+  "taille": [
+    0.9,
+    1.9
+  ],
+  "echelle": 1.0,
+  "allure": "quadrupede",
+  "vitesse": {
+    "pas": 4.0,
+    "course": 10.0,
+    "acceleration": 3.5,
+    "virage": 7.0,
+    "recul": 2.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 6.0,
+    "hauteur": 2.2
+  },
+  "sons": {
+    "pas": "minecraft:entity.horse.step",
+    "cri": "minecraft:entity.horse.ambient",
+    "souffle": "minecraft:entity.horse.breathe",
+    "meca": "medievalships:vehicle.steam.clank"
+  },
+  "fumee": "vapeur"
+}

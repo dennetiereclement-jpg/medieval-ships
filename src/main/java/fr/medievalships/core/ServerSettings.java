@@ -123,6 +123,13 @@ public final class ServerSettings {
 	 * the movement (server) and the drawing and effects (each client from its own file).
 	 */
 	public fr.medievalships.core.caravan.CaravanSettings caravanes = new fr.medievalships.core.caravan.CaravanSettings();
+	// 1.50.0 (équipe F)
+	/**
+	 * Les montures (1.50.0) : {@code "montures": {"actives": true, "vitesseGlobale": 1.0, "vitesseMax": 12.0, "vitesses": {},
+	 * "modeConduite": "caravanes", ...}} ({@link fr.medievalships.core.monture.MontureSettings}) : le mouvement (serveur),
+	 * l'affichage, les sons et les particules (chaque client, de son propre fichier).
+	 */
+	public fr.medievalships.core.monture.MontureSettings montures = new fr.medievalships.core.monture.MontureSettings();
 
 	public void sanitize() {
 		bataille = (bataille == null ? new BatailleSettings() : bataille).sanitize();
@@ -148,6 +155,7 @@ public final class ServerSettings {
 		vegetation = (vegetation == null ? new VegetationSettings() : vegetation).sanitize();
 		caravanPassengers = fr.medievalships.core.caravan.CaravanSeating.Mode.parse(caravanPassengers).id();
 		caravanes = (caravanes == null ? new fr.medievalships.core.caravan.CaravanSettings() : caravanes).sanitize();
+		montures = (montures == null ? new fr.medievalships.core.monture.MontureSettings() : montures).sanitize(); // 1.50.0 (équipe F)
 	}
 
 	/** The vessel ids of a list ({@code "grand_warship"} becomes {@code "warship"}); unknown entries are kept as they are. */

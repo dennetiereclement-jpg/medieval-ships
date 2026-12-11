@@ -1,0 +1,315 @@
+package fr.medievalships.core.monture;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/**
+ * 1.50.0 (équipe F) : ce que le jeu lit du modèle d'une monture ({@code .bbmodel}) hors du dessin : les noms de ses os, ses
+ * repères (les groupes vides {@code seat_<n>}, {@code hitch_<n>}, {@code smoke_<n>} : leur pivot), son encombrement et le
+ * rayon de chacune de ses roues. Le serveur s'en sert pour les places, l'attelage et les collisions, le client pour les
+ * passagers, la fumée et le roulement des roues.
+ *
+ * <p>Repère : celui du jeu, en blocs, l'avant vers +z ({@code x = -bbX/16, y = bbY/16, z = -bbZ/16}, comme
+ * {@code client.model.BbModel}), multiplié par l'échelle de la fiche. Les pivots et les cubes sont lus tels qu'au repos,
+ * sans les rotations des groupes (un repère dans un groupe tourné reste à son pivot).
+ */
+public final class MontureModelInfo {
+	/** Le nombre de places et de repères lus au plus. */
+	public static final int SEATS = MontureFiche.PLACES_MAX, MARKERS = 16;
+
+	private final Set<String> bones;
+	private final double[][] seats;
+	private final Map<Integer, double[]> hitches;
+	private final List<double[]> smokes;
+	private final double[] bounds;
+	private final Map<String, Double> wheelRadii;
+	private final int cubes;
+
+	private MontureModelInfo(Set<String> bones, double[][] seats, Map<Integer, double[]> hitches, List<double[]> smokes, double[] bounds,
+			Map<String, Double> wheelRadii, int cubes) {
+		this.bones = bones;
+		this.seats = seats;
+		this.hitches = hitches;
+		this.smokes = smokes;
+		this.bounds = bounds;
+		this.wheelRadii = wheelRadii;
+		this.cubes = cubes;
+	}
+
+	/** Lit un modèle de son texte ; null s'il est illisible. */
+	public static MontureModelInfo parse(String texte, double echelle) {
+		try {
+			JsonElement e = JsonParser.parseString(texte);
+			return e != null && e.isJsonObject() ? of(e.getAsJsonObject(), echelle) : null;
+		} catch (RuntimeException ex) {
+			return null;
+		}
+	}
+
+	/** Lit un modèle de son JSON (un modèle sans {@code outliner} donne un modèle vide). */
+	public static MontureModelInfo of(JsonObject root, double echelle) {
+		double k = Double.isFinite(echelle) && echelle > 0 ? echelle : 1.0;
+		Map<String, JsonObject> elements = new HashMap<>();
+		if (root.has("elements") && root.get("elements").isJsonArray()) {
+			for (JsonElement e : root.getAsJsonArray("elements")) {
+				if (e.isJsonObject() && e.getAsJsonObject().has("uuid")) {
+					elements.put(e.getAsJsonObject().get("uuid").getAsString(), e.getAsJsonObject());
+				}
+			}
+		}
+		Walk w = new Walk(elements, k);
+		if (root.has("outliner") && root.get("outliner").isJsonArray()) {
+			for (JsonElement e : root.getAsJsonArray("outliner")) {
+				if (e.isJsonObject()) {
+					w.group(e.getAsJsonObject(), null);
+				} else if (e.isJsonPrimitive()) {
+					w.cube(elements.get(e.getAsString()), null);
+				}
+			}
+		}
+		double[][] seats = new double[SEATS][];
+		for (Map.Entry<Integer, double[]> s : w.seats.entrySet()) {
+			if (s.getKey() >= 0 && s.getKey() < SEATS) {
+				seats[s.getKey()] = s.getValue();
+			}
+		}
+		double[] bounds = w.min[0] > w.max[0] ? new double[] {-0.5, 0, -0.5, 0.5, 1, 0.5}
+				: new double[] {w.min[0], w.min[1], w.min[2], w.max[0], w.max[1], w.max[2]};
+		Map<String, Double> radii = new LinkedHashMap<>();
+		for (Map.Entry<String, double[]> r : w.wheelSpan.entrySet()) {
+			double[] s = r.getValue();
+			if (s[0] <= s[1]) {
+				radii.put(r.getKey(), Math.max(0.05, (s[1] - s[0]) / 2));
+			}
+		}
+		return new MontureModelInfo(Collections.unmodifiableSet(w.bones), seats, Collections.unmodifiableMap(new TreeMap<>(w.hitches)),
+				Collections.unmodifiableList(new ArrayList<>(w.smokes.values())), bounds, Collections.unmodifiableMap(radii), w.cubes);
+	}
+
+	/** Le modèle de secours (absent, illisible) : celui de {@link MontureFallbackModel}, à la taille de la fiche. */
+	public static MontureModelInfo fallback(MontureFiche f) {
+		return of(MontureFallbackModel.build(f), f.echelle());
+	}
+
+	// ------------------------------------------------------------------ accès
+
+	/** Les noms des groupes du modèle, en minuscules. */
+	public Set<String> bones() {
+		return bones;
+	}
+
+	public boolean has(String bone) {
+		return bones.contains(bone.toLowerCase(Locale.ROOT));
+	}
+
+	/** A-t-il un os dont le nom commence ainsi ? */
+	public boolean hasPrefix(String prefix) {
+		for (String b : bones) {
+			if (b.startsWith(prefix)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** Le repère {@code seat_<i>} (x, y, z), ou null. */
+	public double[] seat(int i) {
+		return i >= 0 && i < seats.length ? seats[i] : null;
+	}
+
+	/** Le nombre de repères de place {@code seat_0..seat_4} consécutifs depuis 0. */
+	public int seatCount() {
+		int n = 0;
+		while (n < seats.length && seats[n] != null) {
+			n++;
+		}
+		return n;
+	}
+
+	/** Les repères {@code hitch_<n>} par numéro (véhicule : où se tient chaque animal ; animal : son poitrail). */
+	public Map<Integer, double[]> hitches() {
+		return hitches;
+	}
+
+	/** Les repères {@code smoke_<n>} dans l'ordre de leurs numéros. */
+	public List<double[]> smokes() {
+		return smokes;
+	}
+
+	/** L'encombrement des cubes {minX, minY, minZ, maxX, maxY, maxZ}. */
+	public double[] bounds() {
+		return bounds;
+	}
+
+	/** La longueur (z) de l'encombrement. */
+	public double length() {
+		return bounds[5] - bounds[2];
+	}
+
+	/** Le rayon d'une roue (os {@code wheel_*}, la moitié de sa hauteur), ou {@code def}. */
+	public double wheelRadius(String bone, double def) {
+		Double r = wheelRadii.get(bone.toLowerCase(Locale.ROOT));
+		return r == null ? def : r;
+	}
+
+	public Map<String, Double> wheelRadii() {
+		return wheelRadii;
+	}
+
+	public int cubes() {
+		return cubes;
+	}
+
+	/**
+	 * Les os obligatoires du contrat qui manquent : {@code root}, {@code body}, {@code seat_0} ; un animal : {@code neck},
+	 * {@code head} et ses pattes ({@code leg_l/leg_r} pour un bipède, les quatre {@code leg_*} sinon) ; un véhicule : au
+	 * moins une roue {@code wheel_*} ou un patin {@code skid_*}.
+	 */
+	public List<String> missing(MontureFiche f) {
+		List<String> out = new ArrayList<>();
+		for (String b : new String[] {"root", "body", "seat_0"}) {
+			if (!has(b)) {
+				out.add(b);
+			}
+		}
+		if (f.sorte() == MontureFiche.Sorte.ANIMAL) {
+			for (String b : new String[] {"neck", "head"}) {
+				if (!has(b)) {
+					out.add(b);
+				}
+			}
+			String[] legs = f.allure() == MontureFiche.Allure.BIPEDE ? new String[] {"leg_l", "leg_r"} : new String[] {"leg_fl", "leg_fr", "leg_bl", "leg_br"};
+			for (String b : legs) {
+				if (!has(b)) {
+					out.add(b);
+				}
+			}
+		} else if (!hasPrefix("wheel_") && !hasPrefix("skid_")) {
+			out.add("wheel_* ou skid_*");
+		}
+		return out;
+	}
+
+	// ------------------------------------------------------------------ lecture de l'arbre
+
+	private static final class Walk {
+		final Map<String, JsonObject> elements;
+		final double k;
+		final Set<String> bones = new LinkedHashSet<>();
+		final Map<Integer, double[]> seats = new HashMap<>();
+		final Map<Integer, double[]> hitches = new HashMap<>();
+		final Map<Integer, double[]> smokes = new TreeMap<>();
+		final double[] min = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
+		final double[] max = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		/** Par roue : {yMin, yMax} de ses cubes (blocs). */
+		final Map<String, double[]> wheelSpan = new LinkedHashMap<>();
+		int cubes;
+
+		Walk(Map<String, JsonObject> elements, double k) {
+			this.elements = elements;
+			this.k = k;
+		}
+
+		void group(JsonObject g, String wheel) {
+			String name = g.has("name") ? g.get("name").getAsString().trim().toLowerCase(Locale.ROOT) : "";
+			bones.add(name);
+			double[] o = local(vec(g, "origin"));
+			int n = number(name);
+			if (n >= 0) {
+				if (name.startsWith("seat_")) {
+					seats.putIfAbsent(n, o);
+				} else if (name.startsWith("hitch_")) {
+					hitches.putIfAbsent(n, o);
+				} else if (name.startsWith("smoke_") && smokes.size() < MARKERS) {
+					smokes.putIfAbsent(n, o);
+				}
+			}
+			String w = wheel;
+			if (name.startsWith("wheel_")) {
+				w = name;
+				wheelSpan.putIfAbsent(name, new double[] {Double.MAX_VALUE, -Double.MAX_VALUE});
+			}
+			if (g.has("visibility") && g.get("visibility").isJsonPrimitive() && !g.get("visibility").getAsBoolean()) {
+				return;
+			}
+			if (g.has("children") && g.get("children").isJsonArray()) {
+				for (JsonElement c : g.getAsJsonArray("children")) {
+					if (c.isJsonObject()) {
+						group(c.getAsJsonObject(), w);
+					} else if (c.isJsonPrimitive()) {
+						cube(elements.get(c.getAsString()), w);
+					}
+				}
+			}
+		}
+
+		void cube(JsonObject el, String wheel) {
+			if (el == null || (el.has("type") && !"cube".equals(el.get("type").getAsString()))) {
+				return;
+			}
+			if (el.has("visibility") && el.get("visibility").isJsonPrimitive() && !el.get("visibility").getAsBoolean()) {
+				return;
+			}
+			double[] a = local(vec(el, "from")), b = local(vec(el, "to"));
+			for (int i = 0; i < 3; i++) {
+				min[i] = Math.min(min[i], Math.min(a[i], b[i]));
+				max[i] = Math.max(max[i], Math.max(a[i], b[i]));
+			}
+			if (wheel != null) {
+				double[] s = wheelSpan.get(wheel);
+				s[0] = Math.min(s[0], Math.min(a[1], b[1]));
+				s[1] = Math.max(s[1], Math.max(a[1], b[1]));
+			}
+			cubes++;
+		}
+
+		double[] local(double[] bb) {
+			return new double[] {-bb[0] / 16.0 * k, bb[1] / 16.0 * k, -bb[2] / 16.0 * k};
+		}
+
+		static double[] vec(JsonObject o, String key) {
+			double[] v = new double[3];
+			if (o.has(key) && o.get(key).isJsonArray()) {
+				JsonArray a = o.getAsJsonArray(key);
+				for (int i = 0; i < 3 && i < a.size(); i++) {
+					try {
+						v[i] = a.get(i).getAsDouble();
+					} catch (RuntimeException ignored) {
+						v[i] = 0;
+					}
+				}
+			}
+			return v;
+		}
+
+		/** Le numéro d'un repère {@code seat_0}, {@code hitch_12}... ; -1 sinon. */
+		static int number(String name) {
+			int u = name.lastIndexOf('_');
+			if (u < 0 || u == name.length() - 1) {
+				return -1;
+			}
+			String p = name.substring(0, u);
+			if (!p.equals("seat") && !p.equals("hitch") && !p.equals("smoke")) {
+				return -1;
+			}
+			try {
+				return Integer.parseInt(name.substring(u + 1));
+			} catch (NumberFormatException e) {
+				return -1;
+			}
+		}
+	}
+}

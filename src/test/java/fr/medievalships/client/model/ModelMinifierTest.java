@@ -449,7 +449,8 @@ class ModelMinifierTest {
 				"locked", Set.of("DoorAccess.java"), // a door's access keyword
 				"path", Set.of("WreckPatch.java"), // the textures a wreck's patch adds
 				"source", Set.of("WreckPatch.java"), // the patch's own field
-				"id", Set.of("SiegeCommands.java", "DrawbridgeCommands.java", "VehicleSoundProfile.java"), // command arguments, sound layers
+				"id", Set.of("SiegeCommands.java", "DrawbridgeCommands.java", "VehicleSoundProfile.java", // command arguments, sound layers
+						"MontureCommands.java", "MontureFiche.java"), // 1.50.0 (équipe F) : l'argument de /monture, la clé d'une fiche de monture
 				"box_uv", Set.of("BedrockGeo.java")); // written (a Bedrock horse converted), never read
 		Set<String> all = new java.util.TreeSet<>();
 		all.addAll(ModelMinifier.ELEMENT_DROP);

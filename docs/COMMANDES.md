@@ -356,6 +356,25 @@ pas, détection, gabarit, sécurités, configuration, limites) est dans [PONT_LE
 | `/pontlevis <id> demande <clé> [secondes]`, `demande annuler <clé>` | Demande scriptée d'ouverture (quêtes, PNJ, blocs de commande). |
 | `/pontlevis <id> restaurer` | Remet les blocs d'origine et rend la main (seule la zone mobile est touchée). |
 
+## Montures — `/monture` (1.50.0)
+
+Les montures personnelles (animaux et véhicules terrestres) : détail dans [MONTURES.md](MONTURES.md). Une seule monture
+active par joueur, caravanes comprises.
+
+| Commande | Qui | Effet |
+|---|---|---|
+| `/monture` | tous | Ouvre le journal des montures (aussi par la touche « Journal des montures », non attribuée par défaut). |
+| `/monture invoquer <id>` | tous | Invoque devant soi une monture de son journal (renvoie sa monture ou sa caravane d'avant). |
+| `/monture renvoyer` | tous | Renvoie sa monture. |
+| `/monture renvoyer <joueur>` | admin | Renvoie la monture d'un joueur. |
+| `/monture liste` | tous | Ses montures et la monture sortie ; un admin voit aussi les fiches lues, toutes les montures sorties et le nombre de remarques sur les fiches (le détail au journal du serveur). |
+| `/monture donner <joueur> <id>` | admin | Ajoute une monture au journal d'un joueur et lui remet son objet d'invocation (récompense, achat). |
+| `/monture retirer <joueur> <id>` | admin | La retire du journal (et la renvoie si elle était sortie). |
+| `/monture essai <id>` | admin | Invoque n'importe quelle monture sans la posséder (essais, captures). |
+
+Pour un PNJ, une quête ou un bloc de commande : `/monture donner @p loup_vapeur`, puis éventuellement
+`/execute as @p run monture invoquer loup_vapeur`.
+
 ## Commandes de pilotage (joueurs)
 
 | Action | Touche (AZERTY) |

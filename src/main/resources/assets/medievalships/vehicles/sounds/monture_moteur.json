@@ -1,0 +1,264 @@
+{
+  "cull_distance": 40,
+  "layers": [
+    {
+      "id": "moteur",
+      "kind": "loop",
+      "sound": "medievalships:vehicle.steam.engine_loop",
+      "anchor": "engine",
+      "volume": {
+        "base": 0.24,
+        "speed": [
+          [
+            0,
+            0.45
+          ],
+          [
+            0.5,
+            0.8
+          ],
+          [
+            1,
+            1.15
+          ]
+        ],
+        "accel": [
+          [
+            -1,
+            0.9
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1.2
+          ]
+        ]
+      },
+      "pitch": {
+        "base": 1.0,
+        "speed": [
+          [
+            0,
+            0.75
+          ],
+          [
+            0.5,
+            1.15
+          ],
+          [
+            1,
+            1.65
+          ]
+        ],
+        "accel": [
+          [
+            -1,
+            0.95
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1.08
+          ]
+        ]
+      },
+      "fade_ticks": 10
+    },
+    {
+      "id": "pistons",
+      "kind": "loop",
+      "sound": "medievalships:vehicle.steam.piston_loop",
+      "anchor": "engine",
+      "volume": {
+        "base": 0.18,
+        "speed": [
+          [
+            0,
+            0.3
+          ],
+          [
+            1,
+            1
+          ]
+        ]
+      },
+      "pitch": {
+        "base": 1.1,
+        "speed": [
+          [
+            0,
+            0.8
+          ],
+          [
+            1,
+            1.65
+          ]
+        ]
+      },
+      "fade_ticks": 10
+    },
+    {
+      "id": "echappements",
+      "kind": "random",
+      "sound": "medievalships:vehicle.steam.exhaust",
+      "anchor": "engine",
+      "interval": [
+        40,
+        110
+      ],
+      "rate": {
+        "speed": [
+          [
+            0,
+            0.5
+          ],
+          [
+            1,
+            1.8
+          ]
+        ],
+        "accel": [
+          [
+            -1,
+            0.8
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      "volume": {
+        "base": 0.22,
+        "jitter": 0.15
+      },
+      "pitch": {
+        "base": 1.35,
+        "jitter": 0.1
+      }
+    },
+    {
+      "id": "roues_sol",
+      "kind": "random",
+      "sound": "@surface_step",
+      "anchor": "axle",
+      "spread": [
+        0.2,
+        0.0,
+        0.8
+      ],
+      "interval": [
+        10,
+        18
+      ],
+      "rate": {
+        "speed": [
+          [
+            0,
+            0.6
+          ],
+          [
+            1,
+            2.2
+          ]
+        ]
+      },
+      "volume": {
+        "base": 0.16,
+        "jitter": 0.2
+      },
+      "pitch": {
+        "base": 1.1,
+        "jitter": 0.1
+      },
+      "when": {
+        "min_speed": 0.03,
+        "moving": true,
+        "accelerating": null
+      }
+    },
+    {
+      "id": "changement_de_regime",
+      "kind": "random",
+      "sound": "medievalships:vehicle.steam.shift",
+      "anchor": "engine",
+      "interval": [
+        80,
+        180
+      ],
+      "rate": {
+        "accel": [
+          [
+            -1,
+            0.4
+          ],
+          [
+            0,
+            0.4
+          ],
+          [
+            1,
+            1.8
+          ]
+        ]
+      },
+      "volume": {
+        "base": 0.2,
+        "jitter": 0.1
+      },
+      "pitch": {
+        "base": 1.4,
+        "jitter": 0.08
+      },
+      "when": {
+        "moving": true,
+        "accelerating": true
+      }
+    },
+    {
+      "id": "cliquetis",
+      "kind": "random",
+      "sound": "medievalships:vehicle.steam.clank",
+      "anchor": "engine",
+      "interval": [
+        160,
+        360
+      ],
+      "rate": {
+        "speed": [
+          [
+            0,
+            0.4
+          ],
+          [
+            1,
+            1.4
+          ]
+        ]
+      },
+      "volume": {
+        "base": 0.14,
+        "jitter": 0.2
+      },
+      "pitch": {
+        "base": 1.4,
+        "jitter": 0.12
+      }
+    }
+  ],
+  "impact": {
+    "sound": "medievalships:vehicle.impact.metal",
+    "anchor": "body",
+    "min": 0.08
+  }
+}
