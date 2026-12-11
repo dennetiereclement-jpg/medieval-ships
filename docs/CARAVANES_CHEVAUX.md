@@ -113,7 +113,7 @@ moins leur mouvement relatif :
   arrêté en x 16,6 (la queue fouette le coin) ;
 - fente de la queue : |z| < 2,0, évasée à |z| < 2,85 au-dessus de y 29,4 (le tronçon de queue du cheval de secours y
   passe dans `TailSwish`). Le tronçon du cheval externe (`Bone11`, 10 px) part presque en travers dans `TailSwish` et
-  traverserait le panneau arrière (jusqu'à 1,25 px) : bardé, ce cheval ne joue plus `TailSwish` à l'arrêt
+  traverserait le panneau arrière (jusqu'à 1,26 px) : bardé, ce cheval ne joue plus `TailSwish` à l'arrêt
   (`HorseGait.tailSwish1492`, §6). Hors `TailSwish`, ce tronçon reste dans la fente.
 
 ## 3. Les 10 bardes (1.48.0, refaites en 1.49.2)
@@ -326,6 +326,39 @@ Pans de tissu (1.48.0, `--pans`) : chaque pan est posé à ses angles extrêmes 
 l'épaule ne touche plus le poitrail, 0,13 px en première livraison) ; crins : en traîne de +26° pendant `TailSwish`, la
 queue passe sur le dernier pan (1,37 px, partie souple ; 1,7).
 
+**Troisième passe (1.49.2).** `rendu.py --verif --pans` sur les 10 bardes et les deux chevaux (détail dans
+`chevaux_verification.txt`), complété par trois mesures locales (scripts hors dépôt, mêmes boîtes orientées) : les
+poses que le moteur compose (allures × réactions à leur poids, regard ±14° de l'encolure, broutage du bivouac) pour les
+pièces de deux os entre elles et contre les crins ; le volume que chaque os du corps balaie dans le repère de l'os
+porteur (pas de 0,25 px) ; la parure contre les pièces des bardes.
+
+| Animations | Cheval externe | Cheval de secours |
+|---|---|---|
+| Repos, allures (`StandIdle`, `Walk`, `Trot`, `Canter`, `Gallop`), `WalkingBackwards`, virages, `Sniff`, `HeadShake`, `HeadToss`, `SpeedUp`, `Pawning`, repas | **corps 0**, **armure 0** ; crins ≤ 1,26 px (la crinière sous le couvre-crinière au petit galop ; le toupet sous les pièces du front ≤ 0,57 px, cristal arcanique) | **corps 0**, **armure 0**, crins 0 |
+| `Rear` à 30 % (comme le moteur) | corps 0, armure 0 ; crins ≤ 1,04 px | **corps 0**, **armure 0** |
+| `TailSwish` | le tronçon de queue (`Bone11`, 10 px) traverse le panneau arrière jusqu'à 1,26 px, ses crins jusqu'à 1,36 px : **bardé, ce cheval ne joue plus `TailSwish`** (`HorseGait.tailSwish1492`, ci-dessous) | **corps 0**, armure 0 ; le gros crin de queue contre le bord de la fente (≤ 0,71 px) |
+| `SlowDown` entier | le dos se plie : le dôme effleure le flanc (0,07 px) ; le moteur n'en joue que l'encolure, la tête et la queue | **corps 0**, **armure 0** |
+| `Rear` entier | dos plié : panneau arrière contre la cuisse (≤ 0,42 px), troussequin contre le dessus du dôme (≤ 0,81 px) ; jamais joué ainsi | **corps 0**, **armure 0** |
+| Pans aux angles extrêmes | corps 0, armure 0 ; crins : la queue sur le dernier pan pendant `TailSwish` (≤ 1,41 px) | **0** partout |
+
+Poses composées par le moteur (1176 poses du cheval externe, 1428 du cheval de secours, pans à leurs angles extrêmes) :
+**armure 0** sur les 10 bardes. Volume balayé : **corps 0** sur les 10 bardes, hors la queue du cheval externe (crins
+et tronçon, voir `TailSwish`). JUnit (`HorseArmorClothTest`) : aucune pièce n'entre dans le cheval de secours,
+21 animations × 16 instants, pans à 5 angles extrêmes.
+
+Corrections venues de ces mesures : le poitrail recule sur la poitrine (x −15,3) et n'est plein que sur les côtés (le
+couvre-crinière balaie le devant de la poitrine quand la tête baisse) ; la bande d'épaule ôtée (le flanc la cachait et
+l'épaule la poussait dedans dans les virages) ; le bas des colonnes arrière ramené sous les pans ; la fente évasée en
+haut (tronçon du cheval de secours) ; les bossettes rentrées à |z| 7,35 (elles touchaient le caparaçon en virage,
+0,14 px) ; bois de cerf, cornes et yeux sortis de la tête ; grelots de la parure rentrés (|z| ≤ 8,05 : ils touchaient
+les pans en virage, 0,27 px).
+
+Le tronçon de queue du cheval externe part presque en travers dans `TailSwish` : aucun panneau arrière n'y échappe (il
+balaie l'arrière de la croupe jusqu'en y 22 sur toute la largeur). C'est ce qui avait fait laisser l'arrière ouvert en
+1.48.0. En 1.49.2, l'arrière est habillé et, quand ce cheval porte une barde, l'extra `TailSwish` du repos cède la
+place à `Sniff` (`HorseGait.tailSwish1492(false)`, posé par `CaravanRenderer` chaque image). Hors `TailSwish`, le
+tronçon reste dans la fente (|z| < 2). Le cheval de secours garde son geste.
+
 ## 7. Générateurs et commandes
 
 Tout est reproductible depuis `tools/caravanes_chevaux/` (Python 3, numpy, Pillow) :
@@ -382,6 +415,15 @@ poitrine quand la tête baisse). 12 plans au lieu de 16. Mesuré contre le corps
 captures `caravanes_148_parure_*` le montrent en jeu.
 
 ## 8. Ce qui n'est pas testé
+
+- 1.49.2 (troisième passe) : vue en jeu sur le cheval de secours seulement (captures `caravanes_1492_*` et
+  `caravanes_148_*`) ; sur le cheval externe, en rendu local et en mesure seulement. Le geste `TailSwish` coupé quand ce
+  cheval est bardé n'est vérifié qu'en JUnit (`HorseGait`), pas vu en jeu. Restent, sur des parties souples : la
+  crinière du cheval externe sous le couvre-crinière (≤ 1,26 px au petit galop, cachée par le tissu) et le gros crin de
+  queue du cheval de secours contre le bord de la fente pendant `TailSwish` (≤ 0,71 px). Joués en entier (le moteur ne
+  le fait jamais), `Rear` et `SlowDown` plient le dos du cheval externe : le panneau arrière touche la cuisse
+  (≤ 0,42 px), le troussequin le dessus du dôme (≤ 0,81 px). L'écart entre le tapis de selle et le dôme (x 3,2 à 5,8)
+  laisse voir le haut du flanc du caparaçon : `Base` bouge trop par rapport à `Middle` pour le fermer.
 
 - 1.48.0 : les bardes n'ont été vues en jeu que sur le cheval de secours (le cheval externe n'est pas dans la CI) ; sur
   le cheval externe, seulement en rendu local et en mesure. Les pans flottants n'ont été vus en jeu qu'au trot et au

@@ -1410,7 +1410,7 @@ Une forme par thème :
 Commandes, réglages et sauvegarde ne changent pas (`/caravane armure`, `armorChoice`, `armorCloth`, donnée suivie
 `ARMOR_148C`, distance des détails). Un seul changement de comportement : **bardé, le cheval externe ne fouette plus de
 la queue à l'arrêt** (l'extra `TailSwish` cède la place à `Sniff`). Son tronçon de queue (10 px) part presque en
-travers dans `TailSwish` et passerait à travers le panneau arrière (jusqu'à 1,25 px). Le cheval de secours garde ce
+travers dans `TailSwish` et passerait à travers le panneau arrière (jusqu'à 1,26 px). Le cheval de secours garde ce
 geste : son tronçon, court, passe dans la fente évasée. Sans armure, rien ne change.
 
 Coût (mesuré en local, cheval de secours au galop, pans posés à chaque image) : 489 → 799 quads par cheval et par image
@@ -1419,7 +1419,8 @@ de 135 à 286 Ko au total (PNG, toujours 256 × 256). Le code qui dessine les ar
 
 Pas vu en jeu sur le cheval externe : la CI ne l'a pas. Les captures en jeu (`caravanes_1492_arret`,
 `caravanes_1492_arret_arriere`, `caravanes_1492_galop_arriere`, `caravanes_1492_bivouac`, `caravanes_1492_bivouac_2`)
-montrent le cheval de secours.
+montrent le cheval de secours. Le test en jeu ciblé passe sur les quatre variantes (vanilla, lithium, decor, sodium),
+en solo et sur serveur dédié.
 
 ### Bordures du toit et regard du cocher (1.48.1)
 
