@@ -103,11 +103,11 @@ X_COUPE = -0.4                  # coupe du caparaçon (sous le tapis de selle)
 X_EPAULE_FIN = -5.2             # fin des pièces d'épaule (l'épaule recule de 1,04 au galop), avant le tapis
 # tapis de selle (Middle) : dessus, biseau, côté ; profil (|z|, y) du milieu du dos vers le bas
 X_TAPIS = (-4.0, 3.2)
-TAPIS = [(0.0, 32.3), (7.9, 32.3), (9.52, 30.1), (9.52, 24.5)]
+TAPIS = [(0.0, 32.3), (7.9, 32.3), (9.52, 30.1), (9.52, 23.8)]   # 1.49.4 : plus bas, il déborde sous la jupe
 T_TAPIS = 0.18
 # selle de guerre (Middle) : jupe posée sur le tapis (dessus, biseau, quartier), siège, arçon, troussequin
-X_SELLE = (-3.2, 3.0)
-JUPE = [(2.9, 32.45), (8.02, 32.45), (9.64, 30.19), (9.64, 25.6)]
+X_SELLE = (-2.9, 2.7)          # 1.49.4 : la selle plus courte, le tapis déborde devant et derrière
+JUPE = [(2.9, 32.45), (8.02, 32.45), (9.64, 30.19), (9.64, 26.9)]
 T_JUPE = 0.12
 Y_SIEGE = 32.45
 # dôme de croupe (Base) : marches douces du dessus vers le côté ; fente pour la queue derrière X_QUEUE. Derrière
@@ -164,64 +164,77 @@ OEIL = ((2.3, 3.2), (-2.7, -1.5))
 
 # ---------------------------------------------------------------- thèmes
 # cloth / cloth2 (champ parti : devant / derrière) ; trim : galons ; hem : fond de bordure ; lining : doublure ;
-# leather, selle, tapis ; metal / finish / edge : pièces de métal ; bas / leve : bas des pans (et remontée devant,
+# leather, selle, tapis ; metal / finish / edge : pièces de métal ; bas / chute : bas des pans (et descente devant,
 # derrière) ; dag : découpe ; bord : bordure du bas ; semis : (motif, couleur, pas) ; blason : (motif, couleur, contour) ;
 # cou / tete / poitrail / croupe / epaule : forme des pièces ; frontal : ornement de la tête
+# 1.49.4 : bas = bas des pans sous le ventre, chute = (devant, derrière) : la cloche descend au genou et au jarret ;
+# cimier = (forme, couleur, couleur 2) dressé sur la testière ; bride = cuir de la bride (et des rênes : ArmorTrim.java) ;
+# frange = franges au bas des pans ; hanche = armes peintes sur les hanches (sinon le blason ou le semis)
 THEMES = {
     "royale": dict(nom="Royale", cloth="1d3b8c", trim="e2b23e", hem="ece2c8", lining="142a66", leather="4a2a16",
                    metal="c8d0dc", finish="acier", edge="e2b23e", selle="8e1c22", tapis="8e1c22", gemme="d8283a",
-                   bas=11.7, leve=(2.4, 1.6), dag="round", bord="hermine", semis=(mo.LYS, "e8bc44", (13, 11)),
+                   bas=13.6, chute=(1.7, 1.4), dag="round", bord="hermine", semis=(mo.LYS, "e8bc44", (13, 11)),
                    cou="drap", tete="testiere", poitrail="drap", croupe="drap", epaule="drap", frontal="fleuron",
-                   glands="e8c050"),
+                   glands="e8c050",
+                   cimier=("plumes", "f4f0e4", "1d3b8c"), bride="7e1c22", frange="e8c050", hanche=mo.FLEUR_LYS),
     "guerrier": dict(nom="Guerrier", cloth="9a1c1c", trim="c8a040", hem="2a1012", lining="2a1012", leather="241612",
                      metal="a9b1bb", finish="acier", edge="4c525c", selle="1e1e24", tapis="1e1e24", gemme="ff8a3a",
-                     bas=16.2, leve=(1.2, 0.6), dag="point", bord="galon", blason=(mo.CROIX_PATTEE, "ece6d6", "3a0c0c"),
+                     bas=16.2, chute=(1.4, 1.0), dag="point", bord="galon", blason=(mo.CROIX_PATTEE, "ece6d6", "3a0c0c"),
                      cou="lames", tete="chanfrein", poitrail="acier", croupe="acier", epaule="acier", flancois=True,
-                     frontal="pointe", rivets="d8b050"),
+                     frontal="pointe", rivets="d8b050",
+                     cimier=("crins", "b01818", "3a0c0c"), bride="2c1814"),
     "druide": dict(nom="Druide", cloth="3c6a2a", trim="c9a440", hem="22381a", lining="22381a", leather="5a3c22",
                    metal="6e4e2c", finish="bois", edge="3e2a16", selle="6a4a2a", tapis="7a5a32", gemme="f0c040",
-                   bas=12.8, leve=(2.0, 1.4), dag="leaf", bord="lierre", semis=(mo.FEUILLE_CHENE, "78a440", (11, 10)),
+                   bas=14.2, chute=(2.0, 1.5), dag="leaf", bord="lierre", semis=(mo.FEUILLE_CHENE, "78a440", (11, 10)),
                    blason=(mo.ARBRE, "d8b84a", "1e3010"), cou="drap", tete="testiere", poitrail="ecorce",
-                   croupe="drap", epaule="drap", frontal="bois", glands="c9a440"),
+                   croupe="drap", epaule="drap", frontal="bois", glands="c9a440",
+                   cimier=("feuilles", "78a440", "2e5020"), bride="56602a"),
     "arcanique": dict(nom="Arcanique", cloth="4a2a80", trim="c4ccdc", hem="1e1238", lining="1e1238", leather="2a1a30",
                       metal="4a3a7c", finish="email", edge="c4ccdc", selle="22163c", tapis="22163c", gemme="d090ff",
-                      glow="c070ff", bas=11.2, leve=(1.8, 1.2), dag="point", bord="runes",
+                      glow="c070ff", bas=13.4, chute=(2.0, 1.6), dag="point", bord="runes",
                       semis=(mo.ETINCELLE, "9a74dc", (12, 11)), blason=(mo.ROUE, "b878ff", "1e1238"), blason_glow=True,
                       cou="drap", tete="testiere", poitrail="drap", croupe="drap", epaule="drap", frontal="cristal",
-                      yeux=0.8, runes_glow=True),
+                      yeux=0.8, runes_glow=True,
+                      cimier=("cristal", "c070ff", "4a2a80"), bride="462a70"),
     "ingenieur": dict(nom="Ingénieur", cloth="7a4e2c", cloth2="2c5c5a", trim="c8963c", hem="4a2e18", lining="3a2414",
                       leather="3a2416", metal="c08a3e", finish="laiton", edge="8a5a2a", selle="5a3a22", tapis="2c5c5a",
-                      gemme="ffb040", bas=14.0, leve=(1.6, 1.0), dag="square", bord="clous",
+                      gemme="ffb040", bas=14.8, chute=(1.6, 1.2), dag="square", bord="clous",
                       blason=(mo.ENGRENAGE, "d0a048", "3a2414"), cou="drap", tete="cuir", poitrail="drap",
-                      croupe="drap", epaule="drap", frontal="lunettes", sangles=True, rivets="d8a850"),
+                      croupe="drap", epaule="drap", frontal="lunettes", sangles=True, rivets="d8a850",
+                      cimier=("engrenage", "d0a048", "5a3a22"), bride="7a4e28", frange="8a5a30"),
     "industrielle": dict(nom="Industrielle", cloth="34343c", trim="e07a1e", hem="1c1c20", lining="1c1c20",
                          leather="1a1614", metal="44444c", finish="noir", edge="e07a1e", selle="1c1c20", tapis="2a2a30",
-                         gemme="ff8a20", glow="ff8a20", bas=14.5, leve=(1.4, 0.8), dag="flat", bord="lames",
+                         gemme="ff8a20", glow="ff8a20", bas=15.2, chute=(1.4, 1.0), dag="flat", bord="lames",
                          pans="lamelles", blason=(mo.FLAMME_ROUE, "ff9a30", "1c1c20"), cou="lames",
                          tete="chanfrein", poitrail="acier", croupe="lamelles", epaule="acier",
-                         frontal="event", events=True, rivets="9a9aa4"),
+                         frontal="event", events=True, rivets="9a9aa4",
+                         cimier=("cheminee", "44444c", "ff8a20"), bride="3a3632"),
     "ruines": dict(nom="Ruines", cloth="b4945c", cloth2="2e8a80", trim="3cc4b4", hem="5c4a32", lining="5c4a32",
                    leather="5a3e24", metal="8a7a4a", finish="bronze", edge="c8b890", selle="2e8a80", tapis="2e8a80",
-                   gemme="40e0d0", glow="40f0e0", bas=11.2, leve=(1.6, 1.0), dag="torn", bord="bande",
+                   gemme="40e0d0", glow="40f0e0", bas=13.2, chute=(1.8, 1.4), dag="torn", bord="bande",
                    blason=(None, "48e0d0", "4a3a22"), blason_glow=True, usure=1.0, cou="drap", tete="testiere",
-                   poitrail="drap", croupe="drap", epaule="drap", frontal="plumes", medaillons=True),
+                   poitrail="drap", croupe="drap", epaule="drap", frontal="plumes", medaillons=True,
+                   cimier=("plumes", "ece4cc", "2fb8a8"), bride="2e7e76"),
     "corsaire": dict(nom="Corsaire", cloth="1c1a1e", cloth2="8c1619", parti=True, trim="d6a640", hem="8c1619",
                      lining="120e10", leather="1e1414", metal="3a3a40", finish="noir", edge="d6a640", selle="8c1619",
-                     tapis="1c1a1e", gemme="d02030", bas=13.5, leve=(1.8, 1.2), dag="point", bord="clous",
+                     tapis="1c1a1e", gemme="d02030", bas=14.0, chute=(2.0, 1.5), dag="point", bord="clous",
                      dag_col="b81c20", blason=("rose", "dcae48", "5a1010"), cou="drap", tete="testiere",
-                     poitrail="drap", croupe="drap", epaule="drap", frontal="boussole", glands="d6a640"),
+                     poitrail="drap", croupe="drap", epaule="drap", frontal="boussole", glands="d6a640",
+                     cimier=("plumes", "1c1a1e", "b81c20"), bride="8a161a", frange="d6a640"),
     "archimage": dict(nom="Archimage", cloth="2e1a66", trim="ecc250", hem="1a0e40", lining="1a0e40", leather="2a1640",
                       metal="dcae44", finish="or", edge="7a48b8", selle="1a0e40", tapis="5a2a8a", gemme="d090ff",
-                      glow="c890ff", bas=11.6, leve=(2.0, 1.4), dag="wave", bord="vagues",
+                      glow="c890ff", bas=13.4, chute=(2.0, 1.6), dag="wave", bord="vagues",
                       semis=(mo.ETOILE5, "f0c858", (12, 11)), semis2=(mo.CROISSANT, "e8d8a0"), cou="drap",
                       tete="testiere", poitrail="drap", croupe="drap", epaule="drap", frontal="cristal", sabots=True,
-                      glands="ecc250"),
+                      glands="ecc250",
+                      cimier=("etoile", "f0d070", "c890ff"), bride="4e2c90", hanche=bd.epx(mo.ETOILE5)),
     "chasseur_dragons": dict(nom="Chasseur de dragons", cloth="6e1c14", trim="e2d4b2", hem="2a1a12", lining="3a120c",
                              leather="2a1a12", metal="e2d4b2", finish="os", edge="6a3a20", selle="2a1a12",
-                             tapis="2a1a12", gemme="ff5a1a", bas=13.0, leve=(1.6, 1.2), dag="fang", bord="crocs",
+                             tapis="2a1a12", gemme="ff5a1a", bas=14.2, chute=(1.8, 1.4), dag="fang", bord="crocs",
                              blason=(mo.DRAGON, "e8dab8", "2a0e08"), cou="ecailles", tete="chanfrein",
                              poitrail="ecailles", croupe="ecailles", epaule="ecailles", frontal="cornes", yeux=0.7,
-                             ecaille="8a2a18", ecaille_bord="2a0e08"),
+                             ecaille="8a2a18", ecaille_bord="2a0e08",
+                             cimier=("crete_os", "e2d4b2", "6e1c14"), bride="5e1c14"),
 }
 
 # ---------------------------------------------------------------- outils de pose
@@ -374,10 +387,34 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
+FRANGE_L = 0.7                  # 1.49.4 : franges sous les pans (thèmes à frange), px
+A_CIMIER, LEAN_CIMIER = 1.05, 12.0   # 1.49.4 : pied du cimier (a du repère FACE) ; penché en arrière (plus penché, son
+#                                      plan de face touche les oreilles quand la tête se cabre ou se jette en arrière)
+CIMIER = {"plumes": (2.0, 4.0), "crins": (2.4, 3.2), "feuilles": (2.2, 3.0), "cristal": (1.3, 3.0),
+          "engrenage": (2.0, 3.4), "etoile": (2.0, 3.4), "crete_os": (2.6, 2.6)}   # forme : (largeur, hauteur) des plans
+X_CROUPIERE = (5.75, 14.05)     # 1.49.4 : croupière le long de l'épine, sur le dôme (Base) ; la fente de queue à 14,2
+W_CIMIER_FACE = 1.2             # 1.49.4 : largeur du plan de face du cimier (en travers de la tête ; 1,4 touche les
+#                                 oreilles de 0,1 px en Rear à pleine amplitude)
+B_CIMIER = 0.4                  # 1.49.4 : aucun coin des plans du cimier sous cette hauteur au-dessus du chanfrein
+MAGIE = ("arcanique", "archimage", "ruines", "industrielle")   # 1.49.4 : pièces qui luisent la nuit
+
+
+def frange(th):
+    return FRANGE_L if th.get("frange") else 0.0
+
+
 def pan_bottom(th, x):
-    """Bas des pans : au bas du thème au milieu, remonté devant (les antérieurs) et derrière (les jarrets)."""
-    lf, lb = th["leve"]
-    return th["bas"] + lf * smooth((-12.0 - x) / 5.4) + lb * smooth((x - 10.0) / 5.0)
+    """Bas des pans (1.49.4, en cloche) : le plus haut sous le ventre (bas du thème), plus bas devant (au genou) et
+    derrière (au jarret)."""
+    cf, cb = th["chute"]
+    return th["bas"] - cf * smooth((-9.0 - x) / 7.5) - cb * smooth((x - 6.0) / 8.0)
+
+
+def pan_tilt(x):
+    """Évasement de la cloche (1.49.4, degrés, vers l'extérieur autour de X) : 11 sous le ventre, jusqu'à 17 devant et
+    16 derrière, où le drap s'ouvre sur les jambes. Les pans sont écrits ainsi (rotation de l'élément) ; ArmorCloth les
+    fait encore flotter par-dessus."""
+    return 11.0 + 6.0 * smooth((-9.0 - x) / 7.0) + 5.0 * smooth((x - 7.0) / 7.0)
 
 
 def cou_edge(a):
@@ -416,6 +453,26 @@ def blason_mask(th):
     return bd.epx(mk)
 
 
+def hanche_mask(th):
+    """1.49.4 : les armes peintes sur les hanches (vues de dessus) : le motif du thème, ou rien (lamelles)."""
+    if th["croupe"] == "lamelles":
+        return None
+    if th.get("hanche"):
+        return th["hanche"]
+    if th.get("blason"):
+        mk = th["blason"][0]
+        if mk == "rose":
+            return mo.ROSE_VENTS
+        return mk if mk is not None else bd.spirale_mask(16, 2.0, 1.0)
+    return bd.epx(th["semis"][0]) if th.get("semis") else None
+
+
+def hanche_cols(th):
+    if th.get("blason"):
+        return hexc(th["blason"][1]), hexc(th["blason"][2])
+    return hexc(th["trim"]), hexc(th["lining"]) * 0.7
+
+
 class Peintre:
     """Les régions peintes d'une barde (palette du thème)."""
 
@@ -428,7 +485,7 @@ class Peintre:
         self.S, self.TA = hexc(th["selle"]), hexc(th["tapis"])
         self.G = hexc(th.get("glow") or th["trim"])
         self.RV = hexc(th.get("rivets") or th["trim"])
-        self.ybot = min(pan_bottom(th, (p + q) / 2) for p, q in pan_xs()) - 0.05
+        self.ybot = min(pan_bottom(th, (p + q) / 2) for p, q in pan_xs()) - 0.05 - frange(th)
 
     # -------------------------------------------------------- briques
     def drap(self, w, h, ys, col=None, var=0.03):
@@ -597,9 +654,12 @@ class Peintre:
             lm = bd.lamelles(W, H - piv, self.M, self.HM, self.aid + "pl", n=5, finish=th["finish"], rivets=self.RV,
                              trim=self.T)
             a[piv:, :, :3] = lm[..., :3]
-        # plis : chaque pan plus clair au milieu, plus sombre sur ses bords ; plis doux au-dessus
-        bd.pleats(a, cols, piv - 2, fade=6, k=0.11)
-        bd.plis(a[:piv], period=W / 9.0, k=0.05, y0=0, fade=1)
+        # plis : chaque pan plus clair au milieu, plus sombre sur ses bords ; plis doux au-dessus. 1.49.4 : plus
+        # marqués (creux sombres aux jointures, crête claire), et le haut du caparaçon plissé lui aussi
+        bd.pleats(a, cols, piv - 2, fade=6, k=0.15)
+        if th.get("pans") != "lamelles":
+            bd.creases(a, cols, piv - 1, fade=8, y1=max(rbs))
+        bd.plis(a[:piv], period=W / 9.0, k=0.08, y0=0, fade=1)
         # semis (hors bordure)
         reg = np.zeros((H, W), bool)
         reg[int(round(Y(29.4))):, :] = True
@@ -619,8 +679,8 @@ class Peintre:
         bd.galon_v(a, 0, 3, 0, H, self.T, dots=False)
         bd.galon_v(a, W - 3, W, 0, H, self.T, dots=False)
         bd.galon_h(a, 0, 3, 0, int(X(X_EPAULE_FIN)) + 1, self.T, dots=False)
-        bd.galon_v(a, int(xc) - 3, int(xc), 0, piv, self.T, dots=False)
-        bd.galon_v(a, int(xc), int(xc) + 3, 0, piv, self.T, dots=False)
+        # 1.49.4 : la coupe (sous le tapis) en galon brodé deux tons
+        bd.galon2_v(a, int(xc) - 3, int(xc) + 3, 0, piv, self.T, self.HM)
         if th.get("sangles"):
             self.sangles(a, X, Y)
         # bordure et découpe du bas de chaque pan
@@ -631,9 +691,34 @@ class Peintre:
             if th.get("parti") and th["bord"] != "clous":
                 pass
         self.cut(a, cols, rbs)
+        if th.get("frange"):
+            self.franges(a, cols, rbs, int(round(FRANGE_L * D_DRAP)))
         if th.get("usure"):
             bd.usure(a, self.aid + "fl", th["usure"], holes=True)
         return a
+
+    def franges(self, a, cols, rbs, fl):
+        """1.49.4 : franges sous la découpe de chaque pan (un fil sur deux, nœud au départ, plus sombres au bout) ; le
+        pan est allongé de FRANGE_L pour les porter."""
+        h, w = a.shape[:2]
+        F = hexc(self.th["frange"])
+        for (c0, c1), rb in zip(cols, rbs):
+            for x in range(max(0, int(math.floor(c0 + 0.01))), min(w, int(math.ceil(c1 - 0.01)))):
+                col = a[:min(h, rb), x, 3]
+                op = np.nonzero(col > 0)[0]
+                if not len(op):
+                    continue
+                top = int(op.max()) + 1
+                for k in range(fl + 1):
+                    y = top + k
+                    if y >= h:
+                        break
+                    if k == 0:
+                        a[y, x, :3] = F * 0.7
+                        a[y, x, 3] = 255
+                    elif x % 2 == 0:
+                        a[y, x, :3] = F * (1.05 - 0.4 * k / fl)
+                        a[y, x, 3] = 255
 
     def sangles(self, a, X, Y):
         """Sangles de cuir à boucles de laiton en travers du flanc (ingénieur)."""
@@ -677,6 +762,7 @@ class Peintre:
             if th.get("blason"):
                 bd.big_motif(a, bd.epx(mo.CROIX_PATTEE) if th["blason"][0] is mo.CROIX_PATTEE else blason_mask(th),
                              W * 0.5, H * 0.66, hexc(th["blason"][1]), outline=hexc(th["blason"][2]))
+            self.croupe_dessus(a, W, H, prof)
             return a
         if kind == "lamelles":
             a = bd.lamelles(W, H, self.M, self.HM, self.aid + "dl", n=7, finish=th["finish"], rivets=self.RV,
@@ -708,6 +794,10 @@ class Peintre:
             mk = th["blason"][0]
             small = (mo.ROSE_VENTS if mk == "rose" else mk) if mk is not None else bd.spirale_mask(18, 2.0, 1.0)
             bd.big_motif(a, small, W * 0.55, H * 0.70, hexc(th["blason"][1]), outline=hexc(th["blason"][2]))
+        if kind != "ecailles":
+            # 1.49.4 : plis qui tombent sur le côté de la croupe
+            bd.plis(a[int(H * 0.42):], period=W / 7.0, k=0.07, y0=0, fade=max(2, H // 6))
+        self.croupe_dessus(a, W, H, prof)
         hb = self.bord_h()
         B = self.band(W)
         a[H - hb:H] = B
@@ -715,6 +805,28 @@ class Peintre:
         if th.get("usure"):
             bd.usure(a, self.aid + "dm", th["usure"], holes=False)
         return a
+
+    def croupe_dessus(self, a, W, H, prof):
+        """1.49.4 : ce qu'on voit de la croupe depuis la place du pilote : les armes du thème sur chaque hanche (le haut
+        du motif vers la tête) entre les deux branches de la croupière (cuir de la bride, piqûre, anneau au bout)."""
+        th = self.th
+        X = lambda x: (x - X_DOME[0]) / (X_DOME[1] - X_DOME[0]) * W  # noqa: E731
+        Vs = lambda s_: s_ / prof.L * H  # noqa: E731
+        BR = hexc(th["bride"])
+        vb = int(round(Vs(prof.cum[3])))
+        for xb in (7.7, 13.1):
+            c0 = int(round(X(xb))) - 1
+            for c in range(c0, c0 + 3):
+                if 0 <= c < W:
+                    a[0:vb, c, :3] = BR * (1.25 if c == c0 + 1 else 0.85)
+                    a[0:vb, c, 3] = 255
+            for y in range(1, vb, 3):
+                a[y, c0 + 1, :3] = mix(BR, self.T, 0.55)
+            bd.rivet(a, c0, max(0, vb - 3), self.T)
+        mk = hanche_mask(th)
+        if mk is not None:
+            col, out = hanche_cols(th)
+            bd.big_motif(a, bd.rot_left(mk), X(10.4), Vs(5.0), col, outline=out)
 
     # -------------------------------------------------------- panneau arrière (u = |z| depuis la fente puis le côté)
     def arriere(self, W, H):
@@ -928,10 +1040,15 @@ class Peintre:
         else:
             a = bd._rgba(W, H, self.C)
             a[..., :3] *= np.linspace(1.1, 0.96, H)[:, None, None]
-        bd.galon_h(a, 0, 3, 0, W, self.T, dots=False)
+        # 1.49.4 : l'arête (vue de la place du pilote) en galon brodé deux tons, semée du petit motif du thème
+        bd.galon2(a, 0, 6, 0, W, self.T, self.HM)
         r = int(round(prof.cum[1] / prof.L * H))
         bd.galon_h(a, r - 1, r + 1, 0, W, self.T, dots=False)
         bd.galon_h(a, H - 2, H, 0, W, self.T, dots=False)
+        if th.get("semis") and th["cou"] != "ecailles":
+            mk, col, _ = th["semis"]
+            for x in range(4, W - len(mk[0]), 9):
+                bd.stamp_mask(a, mk, x, 7, hexc(col), outline=self.C * 0.5)
         return a
 
     # -------------------------------------------------------- tête (u = a, v = travers / profil)
@@ -1141,6 +1258,17 @@ def regions(aid, th, prof):
         ("etrier", 12, 12, "full", 8, lambda: etrier_tex(T, hexc("b8c0c8"))),
         ("boucle", 8, 8, "full", 4, lambda: bd.buckle(8, 8, T, aid + "bc")),
     ]
+    # 1.49.4 : bride, croupière, médaillons, clochette, cimier
+    BR = hexc(th["bride"])
+    regs += [
+        ("bride", 32, 6, "tile", 4, lambda: bd.leather_strap(32, 6, BR * 1.3, aid + "br", stitch=mix(T, BR, 0.4))),
+        ("croupiere", 40, 6, "full", 4, lambda: bd.leather_strap(40, 6, BR * 1.3, aid + "cr", stitch=mix(T, BR, 0.4),
+                                                                 studs=T, stud_step=5)),
+        ("medaillon_cr", 12, 12, "full", 4, lambda: medaillon_tex(th, 12)),
+        ("medaillon_pt", 12, 16, "full", 4, lambda: medaillon_tex(th, 12, 16)),
+        ("cloche", 8, 8, "tile", 4, lambda: cloche_tex(T)),
+        ("cimier", 16, 32, "full", 4, lambda: cimier_tex(th["cimier"], aid)),
+    ]
     if th.get("flancois"):
         regs.append(("flancois", 40, 18, "full", d, lambda: bd.plate(40, 18, P.M, P.E, aid + "fc", th["finish"], b=2,
                                                                     rivets=P.RV, rivet_step=6, flutes=3, wear=0.6)))
@@ -1156,6 +1284,146 @@ def regions(aid, th, prof):
     if extra:
         regs += extra(aid, th)
     return regs
+
+
+def medaillon_tex(th, w, h=None):
+    """1.49.4 : médaillon d'or (bord perlé, reflet) frappé du motif du thème sur un champ de son drap."""
+    h = h or w
+    T, C = hexc(th["trim"]), hexc(th.get("cloth2", th["cloth"]) if th.get("parti") else th["cloth"])
+    a = np.zeros((h, w, 4))
+    yy, xx = np.mgrid[0:h, 0:w] + 0.5
+    d = np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2))
+    a[d <= 1.0, :3] = T
+    a[d <= 1.0, 3] = 255
+    a[(d <= 1.0) & (xx + yy < (w + h) / 2.6), :3] = mix(T, WARM, 0.5)
+    a[(d > 0.78) & (d <= 1.0) & ((xx.astype(int) + yy.astype(int)) % 2 == 0), :3] = T * 0.62
+    a[d <= 0.74, :3] = C * 0.9
+    mk = hanche_mask(th) or mo.LOSANGE
+    col = hexc(th["blason"][1]) if th.get("blason") else T
+    mk = mk if len(mk) <= 10 else [r[::2] for r in mk[::2]]
+    bd.big_motif(a, mk, w / 2, h / 2, col, outline=col * 0.45)
+    return a
+
+
+def cloche_tex(T):
+    """1.49.4 : clochette de laiton : flancs ombrés, reflet, bord clair."""
+    a = bd._rgba(8, 8, T)
+    a[..., :3] *= np.linspace(1.15, 0.7, 8)[None, :, None]
+    a[:, 2, :3] = mix(T, WARM, 0.6)
+    a[-1, :, :3] = T * 0.5
+    a[0, :, :3] = T * 0.75
+    return a
+
+
+def cimier_tex(cim, aid):
+    """1.49.4 : le cimier (16 x 32, fond transparent, le pied en bas) : forme, couleur, couleur 2."""
+    kind, c1, c2 = cim[0], hexc(cim[1]), hexc(cim[2])
+    W, H = 16, 32
+    a = np.zeros((H, W, 4))
+    yy, xx = np.mgrid[0:H, 0:W] + 0.5
+    r = cl._rng("cimier", aid)
+
+    def put(mask, col):
+        a[mask, :3] = col[mask] if np.ndim(col) == 3 else col
+        a[mask, 3] = 255
+
+    if kind == "plumes":
+        # trois plumes en éventail depuis le pied : barbes, rachis sombre, pointe de la couleur 2
+        for ang, ln, wd, sh in ((-0.33, 0.78, 3.0, 0.82), (0.33, 0.78, 3.0, 0.82), (0.0, 0.97, 3.6, 1.0)):
+            bx, by = W / 2, H - 0.5
+            dx, dy = math.sin(ang), -math.cos(ang)
+            s_ = (xx - bx) * dx + (yy - by) * dy
+            q = (xx - bx) * (-dy) + (yy - by) * dx
+            L = ln * H
+            t = np.clip(s_ / L, 0, 1)
+            hw = wd * np.sin(math.pi * np.clip(t * 0.92 + 0.05, 0, 1)) ** 0.7
+            inside = (s_ > 0) & (s_ < L) & (np.abs(q) < hw)
+            col = np.zeros((H, W, 3)) + c1 * sh
+            col *= (1.0 - 0.22 * (np.abs(q) / np.maximum(hw, 0.5)))[..., None]
+            col *= (1.0 - 0.08 * (((s_ + np.abs(q) * 1.2) % 3) < 1))[..., None]
+            tip = t > 0.72
+            col[tip] = c2 * sh * 1.05
+            col[np.abs(q) < 0.55] = mix(c1, [0, 0, 0], 0.45) * sh
+            put(inside, col)
+    elif kind == "crins":
+        # touffe de crin : s'évase vers le haut, mèches claires et sombres, bord du haut effiloché, ligature d'or
+        t = 1 - yy / H
+        hw = 1.2 + 6.2 * np.clip(t, 0, 1) ** 0.65
+        rag = r.integers(0, 4, W)
+        inside = (np.abs(xx - W / 2) < hw) & (yy > rag[xx.astype(int)])
+        streak = r.uniform(0.75, 1.15, W)
+        col = np.zeros((H, W, 3)) + c1
+        col *= streak[xx.astype(int)][..., None]
+        col[(xx.astype(int) % 3) == 0] = mix(c1, c2, 0.6)[None, :] * 1.0
+        col *= np.linspace(1.12, 0.8, H)[:, None, None]
+        put(inside, col)
+        band = (yy > H - 5) & (yy < H - 2.5) & (np.abs(xx - W / 2) < 2.4)
+        put(band, np.zeros((H, W, 3)) + hexc("e2b23e"))
+    elif kind == "feuilles":
+        # rameau : tige, feuilles alternées (nervure), un gland
+        stem = (np.abs(xx - W / 2 - 0.8 * np.sin(yy / 6)) < 0.75) & (yy > 6)
+        put(stem, np.zeros((H, W, 3)) + hexc("5a3a1e"))
+        for k, (cy, sd) in enumerate(((7, -1), (12, 1), (17, -1), (22, 1), (4, 0))):
+            cx = W / 2 + sd * 3.4
+            ang = -sd * 0.7
+            u_ = (xx - cx) * math.cos(ang) + (yy - cy) * math.sin(ang)
+            v_ = -(xx - cx) * math.sin(ang) + (yy - cy) * math.cos(ang)
+            leaf = (u_ / 4.2) ** 2 + (v_ / 2.2) ** 2 <= 1.0 if sd else (u_ / 2.4) ** 2 + (v_ / 4.0) ** 2 <= 1.0
+            col = np.zeros((H, W, 3)) + c1 * (1.0 if k % 2 else 0.85)
+            col[np.abs(v_ if sd else u_) < 0.5] = c2
+            col *= (1.05 - 0.15 * (yy / H))[..., None]
+            put(leaf, col)
+    elif kind == "cristal":
+        # aiguille de cristal : facettes claire et sombre, cœur blanc (élément lumineux)
+        t = yy / H
+        hw = 6.2 * np.clip(np.where(t < 0.35, t / 0.35, 1 - (t - 0.35) / 0.65 * 0.55), 0, 1)
+        inside = np.abs(xx - W / 2) < hw
+        col = np.zeros((H, W, 3)) + c1
+        col[xx < W / 2] = mix(c1, [255, 255, 255], 0.35)
+        col[np.abs(xx - W / 2) < 1.0] = mix(c1, [255, 255, 255], 0.7)
+        col[np.abs(xx - W / 2) > hw - 1.0] = c2
+        put(inside, col)
+    elif kind == "engrenage":
+        # roue dentée de laiton sur une tige, moyeu percé
+        cx, cy, R0 = W / 2, 7.5, 5.2
+        ang = np.arctan2(yy - cy, xx - cx)
+        rr = np.hypot(xx - cx, yy - cy)
+        teeth = R0 + 1.3 * (np.cos(8 * ang) > 0.2)
+        gear = (rr < teeth) & (rr > 1.6)
+        col = np.zeros((H, W, 3)) + c1
+        col[(xx - cx) + (yy - cy) < -2] = mix(c1, WARM, 0.4)
+        col[rr < 3.0] = c1 * 0.75
+        col[(rr > R0 - 0.6) & (rr < R0 + 0.2)] = c2
+        put(gear, col)
+        stem = (np.abs(xx - W / 2) < 1.1) & (yy > cy + 4)
+        put(stem, np.zeros((H, W, 3)) + c2 * 1.2)
+    elif kind == "etoile":
+        # étoile à cinq branches sur une hampe (élément lumineux)
+        cx, cy = W / 2, 7.5
+        ang = np.arctan2(xx - cx, -(yy - cy))
+        rr = np.hypot(xx - cx, yy - cy)
+        k = np.cos(5 * ang)
+        rad = 3.0 + 4.2 * np.clip(k, 0, 1) ** 2
+        star = rr < rad
+        col = np.zeros((H, W, 3)) + c1
+        col[rr < 2.2] = mix(c1, [255, 255, 255], 0.6)
+        col[rr > rad - 1.0] = c2
+        put(star, col)
+        stem = (np.abs(xx - W / 2) < 0.9) & (yy > cy + 3)
+        put(stem, np.zeros((H, W, 3)) + c2)
+    elif kind == "crete_os":
+        # crête de trois pointes d'os recourbées, base de peau
+        for k, (cx, ht) in enumerate(((4.5, 18), (8.5, 26), (12.0, 15))):
+            t = (H - yy) / ht
+            hw = 2.6 * (1 - np.clip(t, 0, 1))
+            bend = 1.8 * np.clip(t, 0, 1) ** 2
+            spike = (t >= 0) & (t <= 1) & (np.abs(xx - cx - bend) < hw)
+            col = np.zeros((H, W, 3)) + c1 * (0.9 + 0.1 * k)
+            col[xx - cx - bend > hw * 0.3] = c1 * 0.72
+            put(spike, col)
+        base = yy > H - 4
+        put(base, np.zeros((H, W, 3)) + c2)
+    return a
 
 
 def glow_decal(mask, col, n):
@@ -1315,10 +1583,15 @@ class Armure:
                      {"all": "edge", o: uv("flancois", 0, 0, 1, 1, flip_u=fl), i: None})
             for k, (px0, px1) in enumerate(pan_xs()):
                 za, zb = zr(sg, *Z_PAN[k % 2])
-                ybk = pan_bottom(th, (px0 + px1) / 2) - 0.05
+                xm = (px0 + px1) / 2
+                ybk = pan_bottom(th, xm) - 0.05 - frange(th)
+                # 1.49.4 : la cloche. Le pan pend de son pivot évasé de pan_tilt (rotation de l'élément autour de X,
+                # vers le dehors), allongé pour que son bas reste à ybk ; ArmorCloth le fait encore flotter par-dessus
+                tilt = pan_tilt(xm)
+                ln = (Y_PIV - ybk) / math.cos(math.radians(tilt))
                 mats = {"all": None, o: uv("flanc", U(px0), V(Y_PIV), U(px1), V(ybk), flip_u=fl), i: "pan_in"}
-                m.cube("Middle", "pan%s%d" % (suf, k), (px0, ybk, za), (px1, Y_PIV, zb), mats,
-                       origin=((px0 + px1) / 2, Y_PIV, (za + zb) / 2))
+                m.cube("Middle", "pan%s%d" % (suf, k), (px0, Y_PIV - ln, za), (px1, Y_PIV, zb), mats,
+                       origin=(xm, Y_PIV, (za + zb) / 2), rotation=(-sg * tilt, 0, 0))
             if th.get("blason_glow"):
                 r = 17 / D_DRAP
                 cx, cy = -10.6, 25.4
@@ -1364,7 +1637,7 @@ class Armure:
             boxz(m, "Middle", "etriviere" + suf, -0.95, -0.45, 23.4, 30.6, sg, 9.66, 9.78, "leather")
             boxz(m, "Middle", "etrier" + suf, -1.6, 0.2, 21.6, 23.4, sg, 9.7, 9.96,
                  {"all": None, out_face(sg): "etrier", in_face(sg): "etrier"})
-            boxz(m, "Middle", "sangle" + suf, 0.7, 1.4, 21.4, 25.55, sg, 9.53, 9.64, "leather")
+            boxz(m, "Middle", "sangle" + suf, 0.7, 1.4, 21.4, JUPE[-1][1] - 0.05, sg, 9.53, 9.64, "leather")
             boxz(m, "Middle", "sangle_boucle" + suf, 0.55, 1.55, 24.2, 25.1, sg, 9.64, 9.7,
                  {"all": "gold", out_face(sg): "boucle"})
         sides(harnais)
@@ -1434,6 +1707,19 @@ class Armure:
                     boxz(m, "Base", "glow_event%d%s" % (k, suf), xc - 0.9, xc + 0.9, 27.0, 28.6, sg, z, z + 0.08,
                          {"all": "edge", out_face(sg): "grille", in_face(sg): None})
             sides(events)
+        # 1.49.4 : la croupière le long de l'épine (vue de la place du pilote), médaillon, boucle avant la fente de
+        # queue ; ses branches sont peintes sur le dôme. Les thèmes magiques y sertissent une gemme qui luit
+        y = DOME[0][1]
+        x0, x1 = X_CROUPIERE
+        m.cube("Base", "croupiere", (x0, y, -0.55), (x1, y + 0.15, 0.55),
+               {"all": "bride", "up": "croupiere", "down": None})
+        m.cube("Base", "croupiere_medaillon", (9.6, y + 0.15, -0.68), (10.9, y + 0.25, 0.68),
+               {"all": "gold", "up": "medaillon_cr", "down": None})
+        m.cube("Base", "croupiere_boucle", (13.45, y + 0.15, -0.62), (14.0, y + 0.22, 0.62),
+               {"all": "gold", "up": "boucle", "down": None})
+        if self.aid in MAGIE:
+            m.cube("Base", "glow_croupiere_gemme", (10.0, y + 0.25, -0.26), (10.5, y + 0.37, 0.26),
+                   {"all": "gemme", "down": None})
         if th.get("glands"):
             def gl(sg, suf):
                 # aux coins du panneau arrière, sous le drap (hors des jambes : |z| > 7,5)
@@ -1471,6 +1757,18 @@ class Armure:
             if th.get("glands"):
                 boxz(m, B, "gland_poitrail" + suf, X_PT[0] - 0.3, X_PT[0], 19.0, 20.75, sg, 7.75, 8.2,
                      {"all": "gland", "up": "gold", "down": None})
+            if th["poitrail"] != "acier":
+                # 1.49.4 : médaillon du poitrail et sa clochette (|z| >= 6,55 : les antérieurs avancent sous y 25 à
+                # |z| < 6,4 ; au-dessus des grelots de la parure, y < 21,8)
+                x = X_PT[0]
+                boxz(m, B, "medaillon_pt" + suf, x - 0.22, x, 25.5, 27.5, sg, 6.55, 7.85,
+                     {"all": "gold", "west": uv("medaillon_pt", 0, 0, 1, 1, flip_u=sg < 0), "east": None})
+                boxz(m, B, "clochette_attache" + suf, x - 0.12, x, 24.85, 25.55, sg, 7.12, 7.28, "bride")
+                boxz(m, B, "clochette" + suf, x - 0.5, x - 0.02, 23.75, 24.9, sg, 6.95, 7.45,
+                     {"all": "cloche", "up": "gold"})
+                if self.aid in MAGIE:
+                    boxz(m, B, "glow_medaillon_pt" + suf, x - 0.3, x - 0.22, 26.2, 26.8, sg, 6.9, 7.5,
+                         {"all": None, "west": "gemme"})
             if th["poitrail"] == "acier":
                 # bossettes du poitrail
                 # (|z| 7,35 : l'antérieur s'écarte de près d'un pixel en virage, sous le caparaçon)
@@ -1566,16 +1864,80 @@ class Armure:
             FACE.box(m, B, "mors" + suf, (8.9, -3.55, z0), (10.0, -2.45, z1), {"all": "gold", out_face(sg): "anneau",
                                                                               in_face(sg): "anneau"})
         sides(cote)
+        self.bride(testiere)
         getattr(self, "frontal_" + th["frontal"])()
+        self.cimier()
+
+    def bride(self, testiere):
+        """1.49.4 : la bride aux couleurs du thème (comme les rênes, ArmorTrim.java) : montant sur la joue, sous l'oeil,
+        puis le long du nez jusqu'à l'anneau du mors ; muserolle sur le nez de la testière."""
+        m, B = self.m, "Skull"
+        a_end = A_TETE[1] if testiere else 5.6
+        zn = (Z_NEZC[1] + 0.02, Z_NEZC[1] + 0.12) if testiere else (3.86, 3.96)   # le nez nu s'élargit à 3,8
+
+        def montant(sg, suf):
+            z0, z1 = zr(sg, Z_JOUE[1] + 0.01, Z_JOUE[1] + 0.11)
+            FACE.strap(m, B, "bride_joue" + suf, (1.3, -3.25), (a_end - 0.15, -3.6), 0.45, z0, z1, "bride")
+            z0, z1 = zr(sg, *zn)
+            FACE.strap(m, B, "bride_nez" + suf, (a_end + 0.1, -3.55), (8.95, -3.05), 0.4, z0, z1, "bride")
+            if testiere:
+                z0, z1 = zr(sg, zn[1] + 0.01, zn[1] + 0.09)
+                FACE.box(m, B, "muserolle" + suf, (7.7, -3.0, z0), (8.25, B_TOP[1], z1), "bride")
+        sides(montant)
+        if testiere:
+            FACE.box(m, B, "muserolle_dessus", (7.7, B_TOP[1], -(Z_NEZ + 0.1)), (8.25, B_TOP[1] + 0.08, Z_NEZ + 0.1),
+                     {"all": "bride", "down": None})
+
+    def cimier(self):
+        """1.49.4 : le cimier du thème dressé sur la testière (deux plans croisés, une face peinte chacun, vue des deux
+        côtés ; le cristal et l'étoile luisent), ou la cheminée de la caravane industrielle. Au milieu de la tête
+        (|z| <= 1,3) : les oreilles balaient |z| >= 1 derrière le front."""
+        th = self.th
+        if not th.get("cimier"):
+            return
+        kind = th["cimier"][0]
+        m, B = self.m, "Skull"
+        a0 = 0.7 if th["frontal"] == "lunettes" else A_CIMIER
+        b = B_TOP[1]
+        P0 = FACE.p(a0, b + 0.3, 0)
+        if kind != "cheminee":
+            # les plans penchés : le coin arrière du bas plonge vers le front qui monte ; tout le cimier s'écarte du
+            # chanfrein (sa douille s'allonge) jusqu'à ce qu'aucun coin ne descende sous B_CIMIER
+            w, h = CIMIER[kind]
+            R0 = cl.rot_bb([0, 0, -LEAN_CIMIER])
+            c = P0 + R0[:, 1] * (h / 2 - 0.15)
+            nb = FACE.R[:, 1]
+            low = min(float((c + cl.rot_bb([0, yaw, -LEAN_CIMIER]) @ v3(sx * ww / 2, sy * h / 2, 0) - FACE.o) @ nb)
+                      for yaw, ww in ((0.0, w), (90.0, min(w, W_CIMIER_FACE))) for sx in (-1, 1) for sy in (-1, 1))
+            P0 = P0 + nb * max(0.0, B_CIMIER - low)
+        top = float((P0 - FACE.o) @ FACE.R[:, 1])
+        if th["frontal"] != "bois":
+            FACE.box(m, B, "cimier_douille", (a0 - 0.32, b - 0.05, -0.32), (a0 + 0.32, top, 0.32), "gold")
+        if kind == "cheminee":
+            R = cl.rot_bb([0, 0, -10.0])
+            up = R[:, 1]
+            m.oriented(B, "cimier_cheminee", P0 + up * 0.85, R, (0.8, 1.7, 0.8), {"all": "metal", "up": None})
+            m.oriented(B, "cimier_cheminee_col", P0 + up * 1.78, R, (1.05, 0.26, 1.05), {"all": "edge", "up": None})
+            m.oriented(B, "glow_cimier_feu", P0 + up * 1.6, R, (0.64, 0.04, 0.64), {"all": None, "up": "glow"})
+            return
+        w, h = CIMIER[kind]
+        R0 = cl.rot_bb([0, 0, -LEAN_CIMIER])
+        c = P0 + R0[:, 1] * (h / 2 - 0.15)
+        nom = "glow_cimier" if kind in ("cristal", "etoile") else "cimier"
+        # le plan de face (travers la tête) pas plus large que W_CIMIER_FACE : les oreilles balaient |z| > 1
+        for k, (yaw, ww) in enumerate(((0.0, w), (90.0, min(w, W_CIMIER_FACE)))):
+            m.oriented(B, "%s%d" % (nom, k), c, cl.rot_bb([0, yaw, -LEAN_CIMIER]), (ww, h, 0.0),
+                       {"all": None, "south": uv("cimier", 0.5 - 0.5 * ww / w, 0, 0.5 + 0.5 * ww / w, 1)})
 
     # ornements du front (un par thème, posés sur la plaque : b >= B_TOP[1])
     def frontal_fleuron(self):
         m, B, b = self.m, "Skull", B_TOP[1]
         # cimier : fleur de lys d'or dressée au haut du front, gemme au pied
-        FACE.box(m, B, "fleuron", (0.55, b + 0.3, -0.05), (2.35, b + 2.1, 0.05), {"all": None, "south": "fleuron",
-                                                                                  "north": "fleuron"})
-        FACE.box(m, B, "fleuron_pied", (0.95, b, -0.45), (1.45, b + 0.35, 0.45), "gold")
-        FACE.box(m, B, "fleuron_gemme", (3.0, b, -0.35), (3.7, b + 0.25, 0.35), {"all": "gold", "up": "gemme"})
+        # 1.49.4 : avancé sur le chanfrein, le cimier de plumes prend le haut du front
+        FACE.box(m, B, "fleuron", (1.95, b + 0.3, -0.05), (3.55, b + 1.9, 0.05), {"all": None, "south": "fleuron",
+                                                                                 "north": "fleuron"})
+        FACE.box(m, B, "fleuron_pied", (2.5, b, -0.45), (3.0, b + 0.35, 0.45), "gold")
+        FACE.box(m, B, "fleuron_gemme", (3.85, b, -0.35), (4.55, b + 0.25, 0.35), {"all": "gold", "up": "gemme"})
 
     def frontal_pointe(self):
         m, B, b = self.m, "Skull", B_TOP[1]

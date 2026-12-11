@@ -62,6 +62,13 @@ public final class HorseRig {
 	/** The hooves found ({@link #HOOF_BONES}) and their centres at rest (model local blocks). */
 	private final List<BbModel.Bone> hooves = new ArrayList<>();
 	private final List<double[]> hoofRest = new ArrayList<>();
+	// ---- 1.49.4 (équipe C): each leg's top bone, the axis of its swing and which way is forward (ArmorCloth: the pans
+	// by the legs open for them); found once, read each frame without an allocation
+	/** The legs looked for: forelegs left and right, hind legs left and right (top bone, then its hoof). */
+	static final String[][] LEGS_1494 = {{"FrontLeft", "HoofFrontLeft"}, {"FrontRight", "HoofFrontRight"}, {"BackLeft", "HoofBackLeft"},
+			{"BackRight", "HooftBackRight", "HoofBackRight"}};
+	private final int[] legBone1494 = {-1, -1, -1, -1}, legAxis1494 = new int[4];
+	private final float[] legSign1494 = new float[4];
 
 	public HorseRig(BbModel model, double scale) {
 		this(model, scale, false);
@@ -130,6 +137,7 @@ public final class HorseRig {
 				hoofRest.add(hc);
 			}
 		}
+		legs1494(rest);
 		BbModel.Bone bit = find(model, BIT_BONES);
 		bitBone = bit;
 		double[] bb = bit == null ? null : bounds(model, rest, bit.name);
@@ -143,6 +151,47 @@ public final class HorseRig {
 			bitRest = inv == null ? front : apply(inv, front);
 			bitHalfWidth = 0.15;
 		}
+	}
+
+	/**
+	 * 1.49.4 (équipe C): for each leg, the axis (x or z of its top bone's rotation) that swings its hoof forward or back the
+	 * most in the horse's frame, and the sign that brings it forward; a leg whose bones are missing, or whose hoof does not
+	 * follow its top bone, swings nothing.
+	 */
+	private void legs1494(BbModel.Pose rest) {
+		for (int i = 0; i < LEGS_1494.length; i++) {
+			BbModel.Bone top = model.bonesByName.get(LEGS_1494[i][0]);
+			BbModel.Bone hoof = null;
+			for (int k = 1; k < LEGS_1494[i].length && hoof == null; k++) {
+				hoof = model.bonesByName.get(LEGS_1494[i][k]);
+			}
+			double[] at = hoof == null ? null : centre(model, rest, hoof.name);
+			if (top == null || at == null || !top.animated) {
+				continue;
+			}
+			double best = 0;
+			for (int axis = 0; axis < 3; axis += 2) {
+				BbModel.Pose p = model.newPose();
+				p.rot[top.index][axis] = 10f;
+				double dz = apply(boneTransform(p, hoof), at)[2] - apply(placement, at)[2];
+				if (Math.abs(dz) > Math.abs(best)) {
+					best = dz;
+					legAxis1494[i] = axis;
+				}
+			}
+			if (Math.abs(best) > 1e-3) {
+				legBone1494[i] = top.index;
+				legSign1494[i] = best > 0 ? 1f : -1f;
+			}
+		}
+	}
+
+	/** 1.49.4 (équipe C): how far a leg swings forward in a pose (degrees of its top bone's swing; 0 at rest or unknown). */
+	public float legSwing1494(BbModel.Pose pose, int leg) {
+		if (leg < 0 || leg >= legBone1494.length || legBone1494[leg] < 0) {
+			return 0f;
+		}
+		return legSign1494[leg] * pose.rot[legBone1494[leg]][legAxis1494[leg]];
 	}
 
 	/** The first bone of the model with one of these names, or null. */

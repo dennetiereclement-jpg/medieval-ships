@@ -88,6 +88,8 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 	private final HorseRig.TransformSink horseSink = new HorseRig.TransformSink(null);
 	/** 1.48.0 (team C): the angles of one pan of cloth (render thread, reused). */
 	private final double[] clothScratch = new double[2];
+	/** 1.49.4 (équipe C): how far each leg swings forward this frame (render thread, reused; ArmorCloth.LEGS). */
+	private final double[] legs1494 = new double[fr.medievalships.client.model.ArmorCloth.LEGS];
 	private final TextRenderer font;
 	private final ItemModelManager items;
 
@@ -168,6 +170,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		CaravanType armorType148;
 		boolean cloth148;
 		double clothFlare148, clothTrail148, clothTurn148, clothBeat148, clothPhase148, clothBeats148 = 1;
+		// 1.49.4 (équipe C): the cloth's flutter at speed and its clock; the reins in the barding's colours
+		double clothFlutter1494, clothClock1494;
+		int reinColor1494 = REINS_COLOR;
 		// ---- 1.49.0 (équipe B): the camp (the awning, the lead, the cocher's log; null: it does not camp)
 		@Nullable
 		CaravanCampView.View camp149;
@@ -320,6 +325,9 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		state.clothBeat148 = cloth.beat();
 		state.clothPhase148 = cloth.phase();
 		state.clothBeats148 = cloth.beats();
+		state.clothFlutter1494 = cloth.flutter(); // 1.49.4 (équipe C)
+		state.clothClock1494 = cloth.clock();
+		state.reinColor1494 = fr.medievalships.client.model.ArmorTrim.reinColor(state.armorType148 == null ? null : state.armorType148.id(), REINS_COLOR);
 		state.layers.clear();
 		state.layers.addAll(a.layers);
 
@@ -672,12 +680,13 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 			}
 			CaravanModels.Armor armor = state.armorType148 == null ? null : CaravanModels.armor(state.armorType148, horse); // 1.48.0: the chosen barding
 			if (armor != null && !armor.fit().parts.isEmpty()) {
-				HorseRig.Armor fit = armor.fit();
+				HorseRig.Armor fit = armor.at(state.details); // 1.49.4 (équipe C): its level of detail beyond the details' distance
 				int textures = armor.textures().size();
 				// 1.48.0 (team C): the pans of cloth turned by this frame's swing (none: hanging still)
 				boolean cloth = state.cloth148 && !fit.pans.isEmpty();
 				double cf = state.clothFlare148, ct = state.clothTrail148, cr = state.clothTurn148, cb = state.clothBeat148,
 						cp = state.clothPhase148, cn = state.clothBeats148;
+				double cu = state.clothFlutter1494, cc = state.clothClock1494; // 1.49.4 (équipe C)
 				for (int tex = 0; tex < Math.max(1, Math.min(textures, fit.model.textureCount())); tex++) {
 					int texture = textures > 1 ? tex : -1;
 					queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(armor.textures().get(tex)), (entry, vertices) -> {
@@ -686,7 +695,12 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 						horse.rig().pose(pose, layers);
 						BbModel.Pose armorPose = fit.model.scratchPose();
 						if (cloth) {
-							fr.medievalships.client.model.ArmorCloth.pose(fit.model, armorPose, fit.pans, cf, ct, cr, cb, cp, cn, clothScratch);
+							// 1.49.4 (équipe C): the pans by the legs open as each leg comes forward, the cloth flutters at speed
+							for (int l = 0; l < legs1494.length; l++) {
+								legs1494[l] = horse.rig().legSwing1494(pose, l);
+							}
+							fr.medievalships.client.model.ArmorCloth.pose(fit.model, armorPose, fit.pans, cf, ct, cr, cb, cp, cn, cu, cc, legs1494,
+									clothScratch);
 						}
 						horseSink.target = emitter.begin(entry, vertices, hlight, hlight, glow, true, false, true);
 						for (int i = 0; i < fit.parts.size(); i++) {
@@ -697,7 +711,14 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 					});
 				}
 			}
-			CaravanFineryView.submit(queue, matrices, emitter, horse, layers, state.finery147, hlight, glow); // 1.47.0 (team C): plume, garland, bells
+			// 1.47.0 (team C): plume, garland, bells; 1.49.4 (équipe C): no plume under the armour's crest
+			CaravanFineryView.submit(queue, matrices, emitter, horse, layers, state.finery147, hlight, glow, armor != null && armor.crest());
+			// 1.49.4 (équipe C): the armour's mud, dust and snow (the caravan's patina), its skirts swung as drawn above
+			if (armor != null && state.patina149 != null) {
+				CaravanPatinaView.submitArmor(queue, matrices, state, horse, armor.at(state.details), layers, state.cloth148, state.clothFlare148,
+						state.clothTrail148, state.clothTurn148, state.clothBeat148, state.clothPhase148, state.clothBeats148, state.clothFlutter1494,
+						state.clothClock1494, hlight);
+			}
 			CaravanPatinaView.submitHorse(queue, matrices, state, horse, layers, hlight); // 1.49.0 (équipe A): les jambes boueuses
 			matrices.pop();
 		}
@@ -708,10 +729,11 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 				pts[i] = state.reinPoints[i].clone();
 			}
 			double sag = state.sag, wave = state.wave, phase = state.wavePhase;
+			int reinColor = state.reinColor1494; // 1.49.4 (équipe C): in the barding's colours
 			RenderLayer layer = RenderLayers.entityCutoutNoCull(REINS_TEXTURE);
 			queue.submitCustom(matrices, layer, (entry, vertices) -> {
 				long t0 = System.nanoTime(), q0 = RenderStats.quads;
-				BbModel.QuadSink sink = emitter.begin(entry, vertices, light, light, light, false, false, false, REINS_COLOR);
+				BbModel.QuadSink sink = emitter.begin(entry, vertices, light, light, light, false, false, false, reinColor);
 				rein(sink, pts[0], pts[2], sag, wave, phase);
 				rein(sink, pts[1], pts[3], sag, wave, phase + 0.4);
 				count(t0, q0);

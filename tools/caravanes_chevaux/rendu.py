@@ -224,12 +224,16 @@ def pan_angles(c, flare, trail):
 
 
 def posed_pans(armor, flare, trail):
-    """Les pans de l'armure tournés autour de leur origine (copies), pour la vérification."""
+    """Les pans de l'armure tournés autour de leur origine (copies), pour la vérification. 1.49.4 : un pan écrit déjà
+    évasé (rotation (rx, 0, 0) de l'élément : la cloche) le reste ; le jeu compose Rz(traîne) Rx(évasement) Rx(rx),
+    soit les angles (rx + évasement, 0, traîne)."""
     out = []
     for c in armor[0]:
         if c.name.startswith("pan_"):
             d = copy.copy(c)
-            d.rotation = np.array(pan_angles(c, flare, trail), float)
+            r = np.array(pan_angles(c, flare, trail), float)
+            r[0] += float(c.rotation[0])
+            d.rotation = r
             out.append(d)
     return out
 

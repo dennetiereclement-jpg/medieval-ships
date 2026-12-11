@@ -86,9 +86,23 @@ public final class CaravanModels {
 		}
 	}
 
-	/** An armour fitted on a horse, and its textures. */
-	public record Armor(HorseRig.Armor fit, List<Identifier> textures) {
+	/**
+	 * An armour fitted on a horse, and its textures. 1.49.4 (équipe C): {@code lod} the same armour without its small pieces
+	 * and with its skirts baked as written (drawn beyond the details' distance, where they hang still), {@code crest}: it
+	 * wears a crest on its headstall (the finery's plume is then left out).
+	 */
+	public record Armor(HorseRig.Armor fit, List<Identifier> textures, @Nullable HorseRig.Armor lod, boolean crest) {
+		public Armor(HorseRig.Armor fit, List<Identifier> textures) {
+			this(fit, textures, null, false);
+		}
+
+		/** 1.49.4 (équipe C): the armour drawn within the details' distance, or its level of detail beyond. */
+		public HorseRig.Armor at(boolean details) {
+			return details || lod == null ? fit : lod;
+		}
 	}
+
+	// 1.49.4 (équipe C): the armours' level of detail and crest: ArmorTrim.lod, ArmorTrim.crest
 
 	private static final Map<CaravanType, Body> BODIES = new EnumMap<>(CaravanType.class);
 	private static final Map<CaravanType, BbModel> ARMOR_MODELS = new EnumMap<>(CaravanType.class);
@@ -470,6 +484,9 @@ public final class CaravanModels {
 		}
 		BbModel m = new BbModel(json, null, null, true); // 1.48.0 (team C): its pan_* elements float with the gait (ArmorCloth)
 		ARMOR_MODELS.put(t, m);
+		// 1.49.4 (équipe C): its level of detail (the skirts baked as written), its crest
+		BbModel lodModel = new BbModel(fr.medievalships.client.model.ArmorTrim.lod(json), null, null, false);
+		boolean crest = fr.medievalships.client.model.ArmorTrim.crest(json);
 		List<Identifier> tex = textures(manager, json, "caravane_armure_" + t.id(), id.toString());
 		ARMOR_TEXTURES.put(t, tex);
 		for (int pass = 0; pass < 2; pass++) {
@@ -478,7 +495,8 @@ public final class CaravanModels {
 				continue;
 			}
 			HorseRig.Armor fit = h.rig().attach(m);
-			(pass == 0 ? ARMORS_EXTERNAL : ARMORS_FALLBACK).put(t, new Armor(fit, tex));
+			HorseRig.Armor lodFit = h.rig().attach(lodModel); // 1.49.4 (équipe C)
+			(pass == 0 ? ARMORS_EXTERNAL : ARMORS_FALLBACK).put(t, new Armor(fit, tex, lodFit, crest));
 			if (!fit.unmatched.isEmpty()) {
 				MedievalShips.LOGGER.warn("Caravans: armour {} on the {} horse: groups named like no bone {} (they follow its body)", id,
 						h.external() ? "external" : "mod's", fit.unmatched);

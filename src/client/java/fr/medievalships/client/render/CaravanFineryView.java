@@ -117,6 +117,12 @@ public final class CaravanFineryView {
 	 */
 	static void submit(OrderedRenderCommandQueue queue, MatrixStack matrices, MeshEmitter emitter, CaravanModels.Horse horse,
 			List<HorseGait.Layer> layers, @Nullable HorseFinery finery, int light, int glow) {
+		submit(queue, matrices, emitter, horse, layers, finery, light, glow, false);
+	}
+
+	/** 1.49.4 (équipe C): {@code crest}: the horse's armour wears a crest on its headstall, the plume is left out (it would stand in it). */
+	static void submit(OrderedRenderCommandQueue queue, MatrixStack matrices, MeshEmitter emitter, CaravanModels.Horse horse,
+			List<HorseGait.Layer> layers, @Nullable HorseFinery finery, int light, int glow, boolean crest) {
 		if (finery == null || finery.isEmpty() || !ConfigManager.server().caravanes.finery) {
 			return;
 		}
@@ -124,7 +130,7 @@ public final class CaravanFineryView {
 		if (fit == null || fit.parts.isEmpty()) {
 			return;
 		}
-		if (finery.hasPlume()) {
+		if (finery.hasPlume() && !crest) {
 			piece(queue, matrices, emitter, horse, layers, fit, PLUME, FEATHER, plumeColor(finery.plumeDye()), light, glow);
 		}
 		for (int k = 0; k < Math.min(HorseFinery.MAX_FLOWERS, finery.flowers()); k++) {

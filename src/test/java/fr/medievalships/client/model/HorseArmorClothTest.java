@@ -60,10 +60,19 @@ class HorseArmorClothTest {
 						hi[k % 3] = Math.max(hi[k % 3], q.pos[k]);
 					}
 				}
-				// its pivot is the middle of its top edge: it hangs from there
-				assertEquals(hi[1], b.origin[1], 1e-3, b.name + ": pivot on the top edge");
-				assertEquals((lo[0] + hi[0]) / 2, b.origin[0], 1e-3, b.name + ": pivot in the middle of the edge");
-				assertEquals((lo[2] + hi[2]) / 2, b.origin[2], 1e-3, b.name + ": pivot in the cloth's thickness");
+				// its pivot is the middle of its top edge: it hangs from there. 1.49.4 (équipe C): the bell, each pan written
+				// already flared outwards about X from that edge (its element's rotation (rx, 0, 0), ArmorCloth turns it further)
+				JsonObject el = element(json, b.name);
+				double[] ef = from(el), et = to(el);
+				assertEquals(Math.max(ef[1], et[1]), b.origin[1], 1e-3, b.name + ": pivot on the top edge");
+				assertEquals((ef[0] + et[0]) / 2, b.origin[0], 1e-3, b.name + ": pivot in the middle of the edge");
+				assertEquals((ef[2] + et[2]) / 2, b.origin[2], 1e-3, b.name + ": pivot in the cloth's thickness");
+				assertEquals((lo[0] + hi[0]) / 2, b.origin[0], 1e-3, b.name + ": the tilt keeps it in its place along the body");
+				double[] rot = rotation(el);
+				assertEquals(0, rot[1], 1e-6, b.name + ": tilted about X only");
+				assertEquals(0, rot[2], 1e-6, b.name + ": tilted about X only");
+				assertTrue(rot[0] * p.side() <= 0 && Math.abs(rot[0]) <= 20, b.name + ": flared outwards, a bell: " + rot[0]);
+				assertTrue(hi[1] - b.origin[1] < 0.05, b.name + ": nothing of it above its pivot");
 				assertEquals(p.side(), (int) Math.signum(b.origin[2]), b.name + ": its side is where it hangs");
 				// 1.49.2 (équipe C) : chaque thème a son bas ; le guerrier porte une jupe courte sous l'acier (pans de 3,7 à 4,9 px)
 				assertTrue(hi[1] - lo[1] > 3.5, b.name + ": a long pan");
@@ -504,5 +513,10 @@ class HorseArmorClothTest {
 
 	static double[] to(JsonObject e) {
 		return vec(e, "to");
+	}
+
+	/** 1.49.4 (équipe C): an element's rotation (degrees about X, Y, Z; none: zeros). */
+	static double[] rotation(JsonObject e) {
+		return e.has("rotation") ? vec(e, "rotation") : new double[3];
 	}
 }

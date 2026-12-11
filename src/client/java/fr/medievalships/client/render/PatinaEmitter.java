@@ -165,6 +165,7 @@ final class PatinaEmitter implements BbModel.MeshSink {
 		wheels = null;
 		bake = null;
 		baking = false;
+		armorMode = false; // 1.49.4 (équipe C)
 		return this;
 	}
 
@@ -197,6 +198,153 @@ final class PatinaEmitter implements BbModel.MeshSink {
 			}
 		}
 		return this;
+	}
+
+	// ---- 1.49.4 (équipe C): the armour's patina (CaravanPatinaView.ArmorPass)
+	/**
+	 * The armour's bands, in its own frame (the armours' contract: raw pixels, here in blocks): the mud and the dust full under
+	 * {@link #ARMOR_FULL}, gone at their tops (higher with the level: the bottoms of the skirts first, the caparison's lower half
+	 * when deep); the snow on the faces turned up above {@link #ARMOR_SNOW_FROM} (the croup, the saddle, the crest), full from
+	 * {@link #ARMOR_SNOW_FULL}. Heights of the armour as written, its skirts swung: the patina stays on its cloth.
+	 */
+	static final float ARMOR_FULL = 12.5f / 16f, ARMOR_MUD_TOP = 14f / 16f, ARMOR_MUD_RISE = 6f / 16f, ARMOR_DUST_TOP = 15f / 16f,
+			ARMOR_DUST_RISE = 8f / 16f, ARMOR_SNOW_FROM = 27.5f / 16f, ARMOR_SNOW_FULL = 30.5f / 16f;
+	/** The armour's texels per block (its drapery: 4.5 texels a pixel): the patina's grain one texel per armour pixel. */
+	static final float ARMOR_TEXELS_PER_BLOCK = 72f;
+	private boolean armorMode;
+
+	/** The armour's quads come one by one through this (each part's transform first: {@link #armorMatrix}). */
+	final BbModel.QuadSink armorSink = new BbModel.QuadSink() {
+		@Override
+		public void quad(float[] p, float[] uv, float[] n, boolean glow) {
+			quad(p, uv, n, glow, false, false);
+		}
+
+		@Override
+		public void quad(float[] p, float[] uv, float[] n, boolean glow, boolean lit) {
+			quad(p, uv, n, glow, lit, false);
+		}
+
+		@Override
+		public void quad(float[] p, float[] uv, float[] n, boolean glow, boolean lit, boolean twoSided) {
+			armorQuad(p, uv, n, glow || lit, twoSided);
+		}
+	};
+
+	/**
+	 * The armour (1.49.4, team C): mud and dust by height on its skirts, snow on its top; {@code textureSize}: its texture's
+	 * width (the patina's grain); then {@link #armorMatrix} before each part.
+	 */
+	PatinaEmitter armor(float mud, float dust, boolean red, float snow, boolean snowPass, int textureSize) {
+		aMud = CaravanPatinaMask.mudAlpha(mud);
+		aDust = CaravanPatinaMask.dustAlpha(dust);
+		aSnow = CaravanPatinaMask.snowAlpha(snow);
+		dustColor = red ? CaravanPatinaMask.RED_DUST : CaravanPatinaMask.DUST;
+		full = ARMOR_FULL;
+		mudTop = ARMOR_MUD_TOP + ARMOR_MUD_RISE * Math.max(0f, Math.min(1f, mud));
+		dustTop = ARMOR_DUST_TOP + ARMOR_DUST_RISE * Math.max(0f, Math.min(1f, dust));
+		dirtOn = aMud > LEAST || aDust > LEAST;
+		dirtTop = dirtOn ? Math.max(aMud > LEAST ? mudTop : 0, aDust > LEAST ? dustTop : 0) : Float.NEGATIVE_INFINITY;
+		snowOn = aSnow > LEAST;
+		su = sv = CaravanPatinaMask.uvScale(textureSize, ARMOR_TEXELS_PER_BLOCK);
+		mask = null;
+		pass(snowPass);
+		horse = false;
+		armorMode = true;
+		bake = null;
+		return this;
+	}
+
+	/** The part's transform (its armour blocks to the horse's frame), before its quads. */
+	void armorMatrix(float[] m) {
+		pre = m;
+	}
+
+	/** A quad of the armour (its own frame, the cloth swung): weighed by its own heights, drawn in the horse's frame. */
+	private void armorQuad(float[] p, float[] uv, float[] n, boolean skip, boolean twoSided) {
+		if (skip || !armorMode) {
+			return; // the glowing parts take none
+		}
+		float minY = Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+		for (int k = 0; k < 4; k++) {
+			float y = p[k * 3 + 1];
+			minY = Math.min(minY, y);
+			maxY = Math.max(maxY, y);
+		}
+		boolean dirt = !snowPass && dirtOn && minY < dirtTop;
+		boolean snow = snowPass && snowOn && maxY > ARMOR_SNOW_FROM;
+		if (!dirt && !snow) {
+			return;
+		}
+		float[] m = pre;
+		for (int k = 0; k < 4; k++) {
+			float x = p[k * 3], y = p[k * 3 + 1], z = p[k * 3 + 2];
+			ql[k * 3] = x;
+			ql[k * 3 + 1] = y;
+			ql[k * 3 + 2] = z;
+			if (m != null) {
+				qp[k * 3] = m[0] * x + m[1] * y + m[2] * z + m[3];
+				qp[k * 3 + 1] = m[4] * x + m[5] * y + m[6] * z + m[7];
+				qp[k * 3 + 2] = m[8] * x + m[9] * y + m[10] * z + m[11];
+			} else {
+				qp[k * 3] = x;
+				qp[k * 3 + 1] = y;
+				qp[k * 3 + 2] = z;
+			}
+		}
+		float hx = n[0], hy = n[1], hz = n[2];
+		if (m != null) {
+			hx = m[0] * n[0] + m[1] * n[1] + m[2] * n[2];
+			hy = m[4] * n[0] + m[5] * n[1] + m[6] * n[2];
+			hz = m[8] * n[0] + m[9] * n[1] + m[10] * n[2];
+			float len = (float) Math.sqrt(hx * hx + hy * hy + hz * hz);
+			if (len < 1e-6f) {
+				return;
+			}
+			hx /= len;
+			hy /= len;
+			hz /= len;
+		}
+		if (snow && hy <= SNOW_MIN_UP) {
+			return;
+		}
+		System.arraycopy(uv, 0, quv, 0, 8);
+		twoSidedNow = twoSided;
+		// seen from behind: skipped (its cube's opposite face is in front)
+		float nx = n00 * hx + n10 * hy + n20 * hz;
+		float ny = n01 * hx + n11 * hy + n21 * hz;
+		float nz = n02 * hx + n12 * hy + n22 * hz;
+		float x0 = qp[0], y0 = qp[1], z0 = qp[2];
+		float vx = m00 * x0 + m10 * y0 + m20 * z0 + m30;
+		float vy = m01 * x0 + m11 * y0 + m21 * z0 + m31;
+		float vz = m02 * x0 + m12 * y0 + m22 * z0 + m32;
+		if (!twoSided && MeshEmitter.cullBackFaces && nx * vx + ny * vy + nz * vz > 0f) {
+			return;
+		}
+		float len = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+		if (len > 1e-8f) {
+			nx /= len;
+			ny /= len;
+			nz /= len;
+		}
+		if (dirt) {
+			dirt(nx, ny, nz, minY, maxY);
+			return;
+		}
+		float up = CaravanPatinaMask.snowUp(hy);
+		boolean anything = false;
+		for (int k = 0; k < 4; k++) {
+			float h = CaravanPatinaMask.band(-ql[k * 3 + 1], -ARMOR_SNOW_FULL, -ARMOR_SNOW_FROM);
+			cc[k] = CaravanPatinaMask.snow(aSnow * up * h);
+			anything |= cc[k] >>> 24 >= MIN_ALPHA;
+		}
+		if (!anything) {
+			return;
+		}
+		quadStart(nx, ny, nz, true);
+		for (int k = 0; k < 4; k++) {
+			out(qp[k * 3], qp[k * 3 + 1], qp[k * 3 + 2], cc[k], quv[k * 2] * su * 0.5f + 0.37f, quv[k * 2 + 1] * sv * 0.5f + 0.61f, nx, ny, nz);
+		}
 	}
 
 	/** The horse's legs: mud and dust by bone, no snow; {@code placement}: its model's blocks to the horse's frame. */

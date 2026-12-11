@@ -516,6 +516,59 @@ def galon_v(a, x0, x1, y0, y1, col, dots=True):
     return a
 
 
+def galon2(a, y0, y1, x0, x1, col, col2, period=4):
+    """1.49.4 : galon brodé deux tons (lignes y0..y1-1) : lisières de col filetées de sombre, champ col2 brodé d'un
+    chevron de col (fil clair dessus, ombre dessous) ; un galon simple sous 5 lignes."""
+    galon_h(a, y0, y1, x0, x1, col, dots=False)
+    h, w = a.shape[:2]
+    y0, y1, x0, x1 = max(0, y0), min(h, y1), max(0, x0), min(w, x1)
+    n = y1 - y0
+    if n < 5 or x1 <= x0:
+        return a
+    col, col2 = np.asarray(col, float), np.asarray(col2, float)
+    f = a[y0 + 2:y1 - 2, x0:x1]
+    m = f.shape[0]
+    f[..., :3] = col2 * np.linspace(1.08, 0.86, m)[:, None, None]
+    for i in range(x1 - x0):
+        t = ((i + x0) % period) / period
+        y = int(round(abs(t - 0.5) * 2 * (m - 1)))
+        f[y, i, :3] = mix(col, WARM, 0.3)
+        if y + 1 < m:
+            f[y + 1, i, :3] = col * 0.62
+    return a
+
+
+def galon2_v(a, x0, x1, y0, y1, col, col2, period=4):
+    """Galon brodé deux tons vertical (colonnes x0..x1-1)."""
+    galon2(a.transpose(1, 0, 2), x0, x1, y0, y1, col, col2, period)
+    return a
+
+
+def creases(a, cols, y0, fade=8, dark=0.62, light=0.16, y1=None):
+    """1.49.4 : plis peints des pans : creux sombre (un texel, et son voisin à moitié) à chaque jointure, crête claire au
+    milieu de chaque pan ; plus marqués vers le bas (la cloche s'ouvre), en fondu sous y0."""
+    h, w = a.shape[:2]
+    y1 = h if y1 is None else y1
+    rows = np.arange(h)
+    ramp = np.clip((rows - y0) / max(1, fade), 0, 1) * (0.7 + 0.3 * np.clip((rows - y0) / max(1, y1 - y0), 0, 1))
+    ramp[y1:] = 0
+    for c0, c1 in cols:
+        for x, k in ((int(math.floor(c0)), 1.0), (int(math.floor(c0)) + 1, 0.5), (int(math.ceil(c1)) - 1, 0.6)):
+            if 0 <= x < w:
+                a[:, x, :3] *= (1 - (1 - dark) * k * ramp)[:, None]
+        xm = int(round((c0 + c1) / 2 - 0.5))
+        if 0 <= xm < w:
+            a[:, xm, :3] = a[:, xm, :3] + (WARM - a[:, xm, :3]) * (light * ramp)[:, None]
+    return a
+
+
+def rot_left(mask):
+    """Masque tourné d'un quart de tour : le haut du motif passe à gauche."""
+    w = max(len(r) for r in mask)
+    rows = [r.ljust(w, ".") for r in mask]
+    return ["".join(r[i] for r in rows) for i in reversed(range(w))]
+
+
 def hem_cut(a, cols, depth, shape, rim=None, top=None):
     """Découpe du bas (canal alpha) : pour chaque bande (c0, c1) de colonnes (flottants), une languette de forme shape
     (round, point, leaf, square, wave, fang, step) de profondeur depth texels ; liseré rim le long de la découpe."""
