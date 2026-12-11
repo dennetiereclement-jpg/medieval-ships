@@ -356,7 +356,7 @@ public final class CaravanCampProps {
 		// the horse's hay and trough by the stake (its side, out of its ways)
 		double[] hay = hay(l), trough = trough(l);
 		out.add(new Prop(Kind.HAY, hay[0], stakeY, hay[1], 0, 0.45, 0.45, 0.55, 12, theme, -1, false));
-		out.add(new Prop(Kind.TROUGH, trough[0], stakeY, trough[1], 90, 0.3, 0.7, 0.5, 13, theme, -1, false));
+		out.add(new Prop(Kind.TROUGH, trough[0], stakeY, trough[1], 0, 0.3, 0.7, 0.5, 13, theme, -1, false));
 		// about the fire
 		if (fire) {
 			List<Prop> fixed = new ArrayList<>(out);
@@ -440,9 +440,12 @@ public final class CaravanCampProps {
 		return new double[] {l.stakeX() - l.side() * 2.2, l.stakeZ() - 1.4};
 	}
 
-	/** The trough's middle by the stake (the body's frame), its length across the body. */
+	/**
+	 * The trough's middle by the stake (the body's frame), its length along the body: out beyond the stake, not in front of
+	 * it (the horse coming out of its shafts goes by there to its stake).
+	 */
 	public static double[] trough(CaravanCamp.Layout l) {
-		return new double[] {l.stakeX() - l.side() * 0.5, l.stakeZ() + 2.7};
+		return new double[] {l.stakeX() - l.side() * 2.6, l.stakeZ() + 2.2};
 	}
 
 	/** Where the horse eats its hay: its origin, then its yaw facing it {x, z, yaw}. */
@@ -454,7 +457,7 @@ public final class CaravanCampProps {
 	/** Where the horse drinks at its trough: its origin, then its yaw facing it {x, z, yaw}. */
 	public static double[] drinkSpot(CaravanCamp.Layout l) {
 		double[] t = trough(l);
-		return new double[] {t[0], t[1] - EAT_REACH, 0};
+		return new double[] {t[0] + l.side() * EAT_REACH, t[1], 90 * l.side()};
 	}
 
 	/** The seats of the furniture (in their order: {@link Prop#seat}). */

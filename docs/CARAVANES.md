@@ -1733,13 +1733,15 @@ montage (avec un petit rebond) et rentrent avant que l'auvent ne s'enroule.
 | Tabourets, bûches autour du feu | On s'assoit, comme un passager (pas de vue de pilotage) ; Maj relève à côté du siège. |
 | Marmite, chaudron, broche | Un message selon la pièce et une réplique du cocher. |
 
-- **Le cheval** : de temps en temps, il va manger au foin ou boire à l'abreuvoir posés près de son piquet, quand le
-  chemin est libre (tête baissée, comme quand il broute). Il ne s'arrête jamais sur une pièce du mobilier ni ne passe au
-  travers.
-- **Le cheval reste loin de ses brancards** : ses places sont à 2,4 blocs au moins de la ligne des brancards (de
-  l'attelage à leurs bouts, braqués comme ils le sont), son chemin à 2,3 blocs au moins (ou ne s'en rapproche pas
-  quand il en part) : son corps ne revient jamais devant leurs bouts. En 1.49.0, il pouvait brouter juste devant
-  (à 1,8 bloc de sa place attelée).
+- **Le cheval** : de temps en temps, il va manger au foin (derrière son piquet, vers l'extérieur) ou boire à l'abreuvoir
+  (au-delà du piquet, dans la longueur de la caisse), tête baissée comme quand il broute ; quand le chemin direct n'est
+  pas libre, il passe d'abord par le côté extérieur de son piquet. Il ne s'arrête jamais sur une pièce du mobilier ni ne
+  passe au travers.
+- **Le cheval reste loin de ses brancards** : il sort à 2 blocs au-delà de leurs bouts (1,7 en 1.49.0) avant de se
+  détourner ; ses places sont à 2,4 blocs au moins de la ligne des brancards (de l'attelage à leurs bouts, braqués
+  comme ils le sont) et son chemin à 2,3 blocs au moins de sa place attelée (ou ne s'en rapproche pas quand il en
+  part) : son corps ne revient jamais devant leurs bouts. En 1.49.0, il pouvait passer ou brouter juste devant (à
+  1,8 bloc de sa place attelée). Le piquet, lui, n'a pas bougé.
 - **La lanterne** pend à un bras du mât avant de l'auvent. La nuit, quand les lanternes de la caravane sont allumées,
   elle éclaire vraiment : un bloc de lumière posé avec les garde-fous de 1.48.1 (dans l'air, là où le propriétaire peut
   modifier le monde, noté dans le registre des lumières, retiré au repli, rattrapé par le nettoyage après un
@@ -1766,8 +1768,9 @@ montage (avec un petit rebond) et rentrent avant que l'auvent ne s'enroule.
 
 **Tests (1.49.2)** : `CaravanCampPropsTest` (aucune pièce sur une autre, porte, brancards et cheval dégagés pour les dix
 caravanes, des deux côtés et sous tous les caps, lit sur la grille, boîtes solides et clics, sortie une à une, places
-assises compactées, état gardé) ; en jeu `CaravanCampFurnitureGameTest` (scénario `caravanes`) : montage meublé, vu du
-client, lit solide, malle ouverte par le tonneau, seau rempli, bière, assis sur un tabouret puis relevé, assis sur le
+assises compactées, état gardé, le cheval dételé mené pas à pas comme par le serveur : jamais à moins de 2,1 blocs de
+sa place attelée, au foin quand on le lui demande) ; en jeu `CaravanCampFurnitureGameTest` (scénario `caravanes`) :
+montage meublé, vu du client, lit solide, malle ouverte par le tonneau, seau rempli, bière, assis sur un tabouret puis relevé, assis sur le
 lit le jour, cheval au foin et à l'abreuvoir, lanterne éclairante la nuit, nuit sur le lit, repli sans lumière restante,
 trois thèmes, réglages coupés. Captures `caravanes_1492_b_*`.
 

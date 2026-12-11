@@ -49,11 +49,17 @@ public final class CaravanCamp {
 	/** 1.49.2 (équipe B): the horse stops no nearer a solid piece of the furniture (its middle, blocks: its half length). */
 	static final double PROP_ROOM = 1.25;
 	/**
-	 * 1.49.2 (équipe B): the free horse's places keep so far from the line of its shafts (the hitch to their tips, where it
-	 * is hitched: its body, a little longer than a block from its origin either way, clear of them), its ways a little less
-	 * (it walks a little round when it turns) and never nearer than where they start from (blocks).
+	 * 1.49.2 (équipe B): the free horse's places keep so far from the line of its shafts (the hitch to their tips: its body,
+	 * a little longer than a block from its origin either way, clear of them); its ways so far from where it is hitched, or
+	 * at least no nearer than where they start (leaving its shafts, it goes away from them) (blocks).
 	 */
-	public static final double SHAFTS_ROOM = 2.4, SHAFTS_WAY = 2.3;
+	public static final double SHAFTS_ROOM = 2.4, HITCH_WAY = 2.3;
+	/**
+	 * 1.49.2 (équipe B): the horse walks out so far beyond the shafts' tips (its origin) before it turns away, and comes back
+	 * there before it backs in ({@link #CLEAR} in 1.49.0, which still places the stake): from there its ways keep
+	 * {@link #HITCH_WAY} from where it is hitched.
+	 */
+	public static final double EXIT = 2.0;
 
 	private CaravanCamp() {
 	}
@@ -253,7 +259,7 @@ public final class CaravanCamp {
 	/** The point the horse reaches clear of the shafts (its origin), along its harness's line (articulation {@code art}). */
 	public static double[] clearPoint(Layout l, double[] harness, double art) {
 		double a = Math.toRadians(art);
-		double beyond = Math.max(0.5, l.tipsZ() + CLEAR - harness[1]);
+		double beyond = Math.max(0.5, l.tipsZ() + EXIT - harness[1]);
 		return new double[] {harness[0] - Math.sin(a) * beyond, harness[1] + Math.cos(a) * beyond};
 	}
 
@@ -355,21 +361,22 @@ public final class CaravanCamp {
 	 */
 	public static Target pick(Layout l, Ground g, RandomGenerator r, double fromX, double fromZ, double fireX, double fireZ,
 			List<CaravanCampProps.Prop> props) {
-		return pick(l, g, r, fromX, fromZ, fireX, fireZ, props, 0);
+		return pick(l, g, r, fromX, fromZ, fireX, fireZ, props, null);
 	}
 
 	/**
-	 * 1.49.2 (équipe B): the same, its shafts turned by the harness's articulation {@code art} (degrees): the place and the
-	 * way there clear of them ({@link #SHAFTS_ROOM}).
+	 * 1.49.2 (équipe B): the same, its harness where it is ({@code harness}: where it is hitched, {x, z} in the body's frame,
+	 * {@link CaravanMotion#horseLocal}; null: straight, not looked at): the place clear of the shafts ({@link #SHAFTS_ROOM}),
+	 * the way there away from where it is hitched ({@link #HITCH_WAY}).
 	 */
 	public static Target pick(Layout l, Ground g, RandomGenerator r, double fromX, double fromZ, double fireX, double fireZ,
-			List<CaravanCampProps.Prop> props, double art) {
+			List<CaravanCampProps.Prop> props, double[] harness) {
 		Target best = null;
 		double bestScore = -1;
 		for (int i = 0; i < 24; i++) { // 1.49.2 (équipe B): 24 tries (14 before), the shafts kept farther
 			double a = r.nextDouble() * Math.PI * 2, d = Math.sqrt(r.nextDouble()) * (LEAD - 0.5);
 			double x = l.stakeX() + Math.cos(a) * d, z = l.stakeZ() + Math.sin(a) * d;
-			if (!clear(l, x, z, fireX, fireZ, art) || !wayClear(l, fromX, fromZ, x, z) || !shaftsWayClear(l, art, fromX, fromZ, x, z)) {
+			if (!clear(l, x, z, fireX, fireZ, harness) || !wayClear(l, fromX, fromZ, x, z) || !hitchWayClear(harness, fromX, fromZ, x, z)) {
 				continue;
 			}
 			if (!props.isEmpty() && (CaravanCampProps.inTheWay(props, x, z, PROP_ROOM) || !CaravanCampProps.wayClear(props, fromX, fromZ, x, z, 0.55))) {
@@ -393,39 +400,48 @@ public final class CaravanCamp {
 
 	/** May the horse stand at (x, z)? Not in the body nor under the awning nor between the shafts, away from the fire. */
 	public static boolean clear(Layout l, double x, double z, double fireX, double fireZ) {
-		return clear(l, x, z, fireX, fireZ, 0);
+		return clear(l, x, z, fireX, fireZ, null);
 	}
 
-	/** 1.49.2 (équipe B): the same, its shafts turned by {@code art} (degrees): its body clear of them ({@link #SHAFTS_ROOM}). */
-	public static boolean clear(Layout l, double x, double z, double fireX, double fireZ, double art) {
+	/** 1.49.2 (équipe B): the same, its harness where it is ({@code harness}, null: straight): its body clear of the shafts ({@link #SHAFTS_ROOM}). */
+	public static boolean clear(Layout l, double x, double z, double fireX, double fireZ, double[] harness) {
 		return !l.inBody(x, z, 1.2) && !l.underAwning(x, z, 1.0) && !l.inShafts(x, z, 0.6) && Math.hypot(x - fireX, z - fireZ) > 2.6
-				&& Math.hypot(x - l.stakeX(), z - l.stakeZ()) <= LEAD && fromShafts(l, art, x, z) >= SHAFTS_ROOM;
+				&& Math.hypot(x - l.stakeX(), z - l.stakeZ()) <= LEAD && fromShafts(l, harness, x, z) >= SHAFTS_ROOM;
 	}
 
 	/**
-	 * 1.49.2 (équipe B): how far (x, z) is from the line of the shafts: from the hitch to their tips, turned by the harness's
-	 * articulation {@code art} (degrees) as the horse is ({@link CaravanMotion#horseLocal}); where it is hitched lies on it.
+	 * 1.49.2 (équipe B): how far (x, z) is from the line of the shafts: from the hitch to their tips, turned towards where the
+	 * horse is hitched ({@code harness}, null: straight ahead).
 	 */
-	public static double fromShafts(Layout l, double art, double x, double z) {
-		double a = Math.toRadians(art);
-		double dx = -Math.sin(a), dz = Math.cos(a);
+	public static double fromShafts(Layout l, double[] harness, double x, double z) {
+		double dx = 0, dz = 1;
+		if (harness != null) {
+			double hx = harness[0] - l.hitchX(), hz = harness[1] - l.hitchZ(), n = Math.hypot(hx, hz);
+			if (n > 1e-6) {
+				dx = hx / n;
+				dz = hz / n;
+			}
+		}
 		double px = x - l.hitchX(), pz = z - l.hitchZ();
 		double t = clamp(px * dx + pz * dz, 0, Math.max(0, l.tipsZ() - l.hitchZ()));
 		return Math.hypot(px - dx * t, pz - dz * t);
 	}
 
 	/**
-	 * 1.49.2 (équipe B): does the straight way from one point to another keep {@link #SHAFTS_WAY} from the shafts' line,
-	 * or at least come no nearer to it than where it starts (the horse leaving its shafts, or a place by them)?
+	 * 1.49.2 (équipe B): does the straight way from one point to another keep {@link #HITCH_WAY} from where the horse is
+	 * hitched ({@code harness}; null: yes), or at least come no nearer to it than where it starts?
 	 */
-	public static boolean shaftsWayClear(Layout l, double art, double x0, double z0, double x1, double z1) {
-		double from = fromShafts(l, art, x0, z0);
+	public static boolean hitchWayClear(double[] harness, double x0, double z0, double x1, double z1) {
+		if (harness == null) {
+			return true;
+		}
+		double from = Math.hypot(x0 - harness[0], z0 - harness[1]);
 		double d = Math.hypot(x1 - x0, z1 - z0);
 		int n = Math.max(1, (int) Math.ceil(d / 0.3));
 		for (int i = 1; i <= n; i++) {
 			double t = i / (double) n;
-			double s = fromShafts(l, art, x0 + (x1 - x0) * t, z0 + (z1 - z0) * t);
-			if (s < SHAFTS_WAY && s < from - 0.02) {
+			double s = Math.hypot(x0 + (x1 - x0) * t - harness[0], z0 + (z1 - z0) * t - harness[1]);
+			if (s < HITCH_WAY && s < from - 0.02) {
 				return false;
 			}
 		}

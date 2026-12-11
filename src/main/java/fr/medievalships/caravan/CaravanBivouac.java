@@ -154,6 +154,8 @@ public final class CaravanBivouac {
 	private String lampDim = "";
 	/** Gametest: the next place the horse goes to is its hay (1), its trough (2), as it likes (0). */
 	private int testMeal;
+	/** The hay (1) or the trough (2) it goes to next, from the stake's outer side where it walks first (0: none). */
+	private int mealNext;
 	@Nullable
 	private CaravanCamp.Target meal;
 
@@ -749,9 +751,10 @@ public final class CaravanBivouac {
 			}
 			double[] f = fireLocal(c);
 			List<CaravanCampProps.Prop> furniture = props(c); // 1.49.2 (équipe B): its hay and its trough, now and then
-			target = meal1492(l, furniture);
+			double[] hitched = CaravanMotion.horseLocal(c.spec(), harnessArt); // 1.49.2 (équipe B): where it is hitched, its shafts as they are
+			target = meal1492(l, furniture, hitched);
 			if (target == null) {
-				target = CaravanCamp.pick(l, ground(world, c), rng, hx, hz, f[0], f[2], furniture, harnessArt); // 1.49.2 (équipe B): clear of its shafts as they are
+				target = CaravanCamp.pick(l, ground(world, c), rng, hx, hz, f[0], f[2], furniture, hitched);
 			}
 			arrived = false;
 			if (target == null) {
@@ -778,8 +781,8 @@ public final class CaravanBivouac {
 					case CaravanCamp.DRINK -> 70 + rng.nextInt(60);
 					default -> 60 + rng.nextInt(100);
 				};
-				if (testMeal != 0) {
-					stay = Math.min(stay, 10); // 1.49.2 (équipe B): the gametest's hay or trough not reached from where it was: soon tried again
+				if (testMeal != 0 || mealNext != 0) {
+					stay = Math.min(stay, 10); // 1.49.2 (équipe B): on its way to its hay or its trough (the gametest's, or by the stake): soon on
 				}
 			}
 			return;
@@ -1612,11 +1615,12 @@ public final class CaravanBivouac {
 
 	/** Now and then (and when the gametest asks) its hay or its trough, when the way there is clear; null else. */
 	@Nullable
-	private CaravanCamp.Target meal1492(CaravanCamp.Layout l, List<CaravanCampProps.Prop> furniture) {
+	private CaravanCamp.Target meal1492(CaravanCamp.Layout l, List<CaravanCampProps.Prop> furniture, double[] hitched) {
 		if (CaravanCampProps.find(furniture, CaravanCampProps.Kind.HAY) == null) {
 			return null;
 		}
-		int want = testMeal;
+		int want = testMeal != 0 ? testMeal : mealNext;
+		mealNext = 0;
 		if (want == 0) {
 			double r = rng.nextDouble();
 			want = r < 0.4 ? 1 : r < 0.62 ? 2 : 0;
@@ -1625,12 +1629,25 @@ public final class CaravanBivouac {
 			return null;
 		}
 		double[] spot = want == 1 ? CaravanCampProps.eatSpot(l) : CaravanCampProps.drinkSpot(l);
-		if (!CaravanCamp.wayClear(l, hx, hz, spot[0], spot[1]) || !CaravanCampProps.wayClear(furniture, hx, hz, spot[0], spot[1], 0.3)
-				|| !CaravanCamp.shaftsWayClear(l, harnessArt, hx, hz, spot[0], spot[1])) {
+		if (!mealWay(l, furniture, hitched, hx, hz, spot[0], spot[1])) {
+			// by the stake's outer side first (from there the hay and the trough are in a straight line), the wish kept
+			double[] via = CaravanCamp.waypoint(l);
+			if (Math.hypot(hx - via[0], hz - via[1]) > 0.3 && mealWay(l, furniture, hitched, hx, hz, via[0], via[1])
+					&& mealWay(l, furniture, hitched, via[0], via[1], spot[0], spot[1])) {
+				mealNext = testMeal != 0 ? 0 : want;
+				return new CaravanCamp.Target(via[0], via[1], CaravanCamp.IDLE, Double.NaN);
+			}
 			return null; // the gametest's wish kept: tried again from its next place
 		}
 		testMeal = 0;
 		return meal = new CaravanCamp.Target(spot[0], spot[1], want == 1 ? CaravanCamp.GRAZE : CaravanCamp.DRINK, spot[2]);
+	}
+
+	/** May the horse walk straight from one point to another at the camp: out of the body and the awning, the furniture, away from where it is hitched? */
+	private static boolean mealWay(CaravanCamp.Layout l, List<CaravanCampProps.Prop> furniture, double[] hitched, double x0, double z0, double x1,
+			double z1) {
+		return CaravanCamp.wayClear(l, x0, z0, x1, z1) && CaravanCampProps.wayClear(furniture, x0, z0, x1, z1, 0.3)
+				&& CaravanCamp.hitchWayClear(hitched, x0, z0, x1, z1);
 	}
 
 	private void arrivedAt1492(CaravanCamp.Target t) {
