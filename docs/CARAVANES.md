@@ -1750,7 +1750,7 @@ la caisse. Quand on repart, tout se replie et rien ne reste dans le monde.
 - Loin de la caisse, le cheval dételé n'est plus solide et ne se clique plus (on ne le nourrit qu'attelé ou tout près).
 - Le camp n'est pas gardé quand la caravane est déchargée : rechargée, elle est attelée.
 
-### Campement meublé (1.49.2)
+### Campement meublé (1.49.3)
 
 <!-- 1.49.2 (équipe B) -->
 
