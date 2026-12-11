@@ -1,0 +1,31 @@
+{
+  "id": "smilodon_vapeur",
+  "sorte": "animal",
+  "modele": "medievalships:montures/smilodon_vapeur",
+  "taille": [
+    1.3,
+    1.9
+  ],
+  "echelle": 1.0,
+  "allure": "quadrupede",
+  "vitesse": {
+    "pas": 4.0,
+    "course": 10.0,
+    "acceleration": 3.4,
+    "virage": 7.5,
+    "recul": 2.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 6.0,
+    "hauteur": 2.2
+  },
+  "sons": {
+    "pas": "minecraft:entity.wolf.step",
+    "cri": "minecraft:entity.ocelot.ambient",
+    "souffle": "minecraft:entity.cat.purr",
+    "meca": "minecraft:block.piston.extend"
+  },
+  "fumee": "vapeur"
+}
