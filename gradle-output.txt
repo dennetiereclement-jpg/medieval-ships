@@ -1,0 +1,400 @@
+[23:52:43] [Server thread/INFO]: Teleported Player152 to 312.100000, -45.531000, -14.000000
+[23:52:44] [Server thread/INFO]: Set Player152's game mode to Survival Mode
+[23:52:44] [Server thread/INFO]: Teleported Player152 to 315.500000, -45.591000, -17.000000
+[23:52:44] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:52:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair main deck: local 0.00 4.500 -5.50, on ground 1.0, water 0.0/0.0, air 300
+[23:52:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: standing in the main deck (local y 4.500)
+[23:52:45] [Server thread/INFO]: Teleported Player152 to 317.100000, -43.091000, -26.500000
+[23:52:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair quarterdeck: local 1.60 7.000 -15.00, on ground 1.0, water 0.0/0.0, air 300
+[23:52:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: standing in the quarterdeck (local y 7.000)
+[23:52:47] [Server thread/INFO]: Teleported Player152 to 315.500000, -46.091000, -27.500000
+[23:52:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair captain's cabin: local 0.00 4.000 -16.00, on ground 1.0, water 0.0/0.0, air 300
+[23:52:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: standing in the captain's cabin (local y 4.000)
+[23:52:48] [Server thread/INFO]: Teleported Player152 to 316.800000, -49.091000, -6.500000
+[23:52:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair common room: local 1.30 1.000 5.00, on ground 1.0, water 0.0/0.0, air 300
+[23:52:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: standing in the common room (local y 1.000)
+[23:52:50] [Server thread/INFO]: Teleported Player152 to 316.000000, -49.091000, -1.900000
+[23:52:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair kitchen: local 0.50 1.000 9.60, on ground 1.0, water 0.0/0.0, air 300
+[23:52:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: standing in the kitchen (local y 1.000)
+[23:52:51] [Server thread/INFO]: Teleported Player152 to 315.500000, -49.091000, -19.500000
+[23:52:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair coursive: local 0.00 1.000 -8.00, on ground 1.0, water 0.0/0.0, air 300
+[23:52:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: standing in the coursive (local y 1.000)
+[23:52:53] [Server thread/INFO]: Teleported Player152 to 315.500000, -52.091000, -17.500000
+[23:52:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair hold: local 0.00 -2.000 -6.00, on ground 1.0, water 0.0/0.0, air 300
+[23:52:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: standing in the hold (local y -2.000)
+[23:52:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: the hold is dry below the waterline (water 0.0/0.0)
+[23:52:57] [Server thread/INFO]: Set Player152's game mode to Spectator Mode
+[23:52:57] [Server thread/INFO]: Teleported Player152 to 315.500000, -49.111000, -24.300000
+[23:52:57] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair screenshot 0124_solo_old_corsair_cale_niveau_mer.png: 0.00 % blue pixels
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: no sheet of water drawn across the stairwell and the hold on the screenshot (0.00 % blue pixels, limit 4 %)
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair water blocks: 1022 inside the hull (1022 hidden), 21551 in the open sea (0 hidden), 408 straddling the hull (236 hidden)
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: the world's water is not drawn inside the hull (1022 / 1022 blocks hidden)
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: the sea around the hull is drawn (0 / 21551 blocks hidden)
+[23:52:58] [Server thread/INFO]: Teleported Player152 to 315.500000, -51.031000, -26.800000
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair camera in the stairwell of the hold, under the sea level: submersion NONE
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: no underwater fog or overlay in the stairwell of the hold, under the sea level (camera NONE)
+[23:52:58] [Server thread/INFO]: Set Player152's game mode to Survival Mode
+[23:52:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: the kitchen door opens
+[23:52:58] [Server thread/INFO]: Teleported Player152 to 315.500000, -43.090000, -27.600000
+[23:52:58] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:53:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair at the helm: helm -1.00, sails open 1.00, speed 2.14
+[23:53:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: the wheel and the rudder turn with the helm (-1.00)
+[23:53:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: the sails are set under way (open 1.00)
+[23:53:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair moved 9.17 blocks in 8 s at the helm
+[23:53:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair sails under the player's control (moved 9.17)
+[23:53:07] [Server thread/INFO]: Player152 stopped riding The Old Corsair
+[23:53:07] [Server thread/INFO]: Set Player152's game mode to Spectator Mode
+[23:53:07] [Server thread/INFO]: Teleported Player152 to 336.927000, -45.731000, 26.724000
+[23:53:07] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:53:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair under way: speed 2.06, 17 ship sounds (creaks, rigging, canvas, bow wave)
+[23:53:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: still under way, foam at the bow (speed 2.06)
+[23:53:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair: the old ship creaks and the bow wave washes under way (17 sounds)
+[23:53:08] [Server thread/INFO]: Unmarked 24 chunks in minecraft:overworld from [18, -3] to [21, 2] for force loading
+[23:53:08] [Server thread/INFO]: Player152 is not riding any vehicle
+[23:53:08] [Server thread/INFO]: Teleported Player152 to 300.500000, -20.000000, -39.500000
+[23:53:10] [Server thread/INFO]: Aéronef mis en place : Léviathan des Cieux [300 -36 0]
+[23:53:10] [Render thread/INFO]: Interior decor: 0 of 194 furniture blocks drawn from installed mods, the others by their stand-ins
+[23:53:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan at 300.50 -36.35 0.50, ground -49, keel -48.00
+[23:53:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan placed in the air above the ground (keel -48.00, ground -49)
+[23:53:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan placed: inside nothing
+[23:53:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan hovers (-36.346 -> -36.346)
+[23:53:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan parked: the engine is still (phase 0.0 -> 0.0)
+[23:53:15] [Server thread/INFO]: Teleported Player152 to 348.500000, -25.466000, -0.500000
+[23:53:16] [Server thread/INFO]: Teleported Player152 to 300.500000, -24.966000, 60.500000
+[23:53:17] [Server thread/INFO]: Teleported Player152 to 300.500000, -24.966000, -61.500000
+[23:53:18] [Server thread/INFO]: Teleported Player152 to 308.500000, 30.034000, -0.500000
+[23:53:19] [Server thread/INFO]: Teleported Player152 to 344.500000, -13.966000, 40.500000
+[23:53:20] [Server thread/INFO]: Teleported Player152 to 330.500000, -16.966000, 7.500000
+[23:53:21] [Server thread/INFO]: Teleported Player152 to 317.500000, -12.966000, -45.500000
+[23:53:22] [Server thread/INFO]: Teleported Player152 to 329.500000, -36.466000, 5.500000
+[23:53:22] [Server thread/INFO]: Teleported Player152 to 303.200000, -39.346000, 4.800000
+[23:53:23] [Server thread/INFO]: Teleported Player152 to 299.300000, -36.346000, -14.100000
+[23:53:24] [Server thread/INFO]: Teleported Player152 to 301.100000, -36.346000, -8.100000
+[23:53:25] [Server thread/INFO]: Teleported Player152 to 300.500000, -33.346000, -15.300000
+[23:53:25] [Server thread/INFO]: Teleported Player152 to 300.800000, -41.846000, 6.400000
+[23:53:26] [Server thread/INFO]: Teleported Player152 to 300.500000, -39.346000, 0.800000
+[23:53:26] [Server thread/INFO]: Teleported Player152 to 300.600000, -39.346000, -10.400000
+[23:53:28] [Server thread/INFO]: Teleported Player152 to 304.100000, -36.346000, 5.000000
+[23:53:29] [Server thread/INFO]: Teleported Player152 to 298.550000, -41.366000, -13.100000
+[23:53:30] [Server thread/INFO]: Set Player152's game mode to Survival Mode
+[23:53:30] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23:53:30] [Server thread/INFO]: Teleported Player152 to 300.500000, -35.746000, 4.500000
+[23:53:30] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:53:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan stands on the main deck (local y 0.000)
+[23:53:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan walks on the main deck (local 0.00 0.00 0.30)
+[23:53:33] [Server thread/INFO]: Teleported Player152 to 300.500000, -36.346000, 0.800000
+[23:53:34] [Server thread/INFO]: Teleported Player152 to 300.500000, -36.296000, -6.100000
+[23:53:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan walks into the captain's quarters (local z -11.99 y 0.00)
+[23:53:36] [Server thread/INFO]: Teleported Player152 to 300.500000, -36.346000, -11.493000
+[23:53:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan the player takes the helm
+[23:53:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan climbs slowly under command (3.17 blocks in 4 s)
+[23:53:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan climbing: the elevator fins follow (climb 0.99)
+[23:53:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan flies forward under command (2.37 blocks in 4 s)
+[23:53:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan under way: the engine turns (phase 0.00 -> 0.53)
+[23:53:47] [Server thread/INFO]: Summoned new Armor Stand
+[23:53:47] [Server thread/INFO]: Killed Armor Stand
+[23:53:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan fins shot from the camera behind the fins
+[23:53:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan turning and climbing: rudder and elevator fins over (helm -1.00, climb 0.59)
+[23:53:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan flight: inside nothing
+[23:53:47] [Server thread/INFO]: Player152 stopped riding The Sky Leviathan
+[23:53:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag stepped off: speed 1.63 vy 0.72, client hull lags (local 0.00 -0.07 -0.16, yaw 0.26); player local 1.35 2.93 -11.76 (server hull) 1.30 3.00 -11.60 (client hull), server copy 1.30 3.00 -11.60; ground true climbing false spectator false camera true riding false hcoll false vy -0.078
+[23:53:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan the pilot steps off onto the quarterdeck (local 1.35 2.93 -11.76)
+[23:53:47] [Server thread/INFO]: Set Player152's game mode to Spectator Mode
+[23:53:47] [Server thread/INFO]: Teleported Player152 to 297.833000, -35.140000, -6.510000
+[23:53:48] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:53:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan coasting: the engine still turns (phase 1.49 -> 1.58)
+[23:53:48] [Server thread/INFO]: Set Player152's game mode to Survival Mode
+[23:53:48] [Server thread/INFO]: Teleported Player152 to 300.497000, -29.907000, 5.852000
+[23:53:48] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:53:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag at the foot of the ladder: speed 1.43 vy 0.38, client hull lags (local 0.00 -0.04 -0.14, yaw 0.22); player local 0.01 -0.04 -1.64 (server hull) 0.00 0.00 -1.50 (client hull), server copy 0.00 0.00 -1.50; ground true climbing true spectator false camera true riding false hcoll false vy -0.078
+[23:53:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 0: speed 1.31 vy 0.16, client hull lags (local 0.00 -0.02 -0.13, yaw 0.17); player local -0.04 1.46 -2.29 (server hull) -0.04 1.48 -2.15 (client hull), server copy -0.03 1.36 -2.15; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 1: speed 1.20 vy 0.00, client hull lags (local 0.00 0.00 -0.12, yaw 0.13); player local -0.21 2.65 -2.29 (server hull) -0.22 2.65 -2.17 (client hull), server copy -0.20 2.54 -2.17; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 2: speed 1.11 vy 0.00, client hull lags (local 0.00 0.00 -0.11, yaw 0.10); player local -0.23 3.83 -2.29 (server hull) -0.24 3.83 -2.18 (client hull), server copy -0.24 3.71 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 3: speed 1.02 vy 0.00, client hull lags (local 0.00 0.00 -0.10, yaw 0.08); player local -0.24 5.01 -2.28 (server hull) -0.24 5.01 -2.18 (client hull), server copy -0.24 4.89 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 4: speed 0.94 vy 0.00, client hull lags (local 0.00 0.00 -0.09, yaw 0.06); player local -0.24 6.18 -2.27 (server hull) -0.24 6.18 -2.18 (client hull), server copy -0.24 6.06 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 5: speed 0.87 vy 0.00, client hull lags (local -0.00 0.00 -0.09, yaw 0.05); player local -0.24 7.36 -2.26 (server hull) -0.24 7.36 -2.18 (client hull), server copy -0.24 7.24 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 6: speed 0.81 vy 0.00, client hull lags (local -0.00 0.00 -0.08, yaw 0.04); player local -0.24 8.53 -2.26 (server hull) -0.25 8.53 -2.18 (client hull), server copy -0.25 8.42 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 7: speed 0.75 vy 0.00, client hull lags (local -0.00 0.00 -0.08, yaw 0.03); player local -0.25 9.71 -2.25 (server hull) -0.25 9.71 -2.18 (client hull), server copy -0.25 9.59 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 8: speed 0.69 vy 0.00, client hull lags (local -0.00 0.00 -0.07, yaw 0.02); player local -0.25 10.89 -2.25 (server hull) -0.25 10.89 -2.18 (client hull), server copy -0.25 10.77 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 9: speed 0.64 vy 0.00, client hull lags (local 0.00 0.00 -0.06, yaw 0.02); player local -0.25 12.06 -2.24 (server hull) -0.25 12.06 -2.18 (client hull), server copy -0.25 11.94 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 10: speed 0.60 vy 0.00, client hull lags (local 0.00 0.00 -0.06, yaw 0.01); player local -0.25 13.24 -2.24 (server hull) -0.25 13.24 -2.18 (client hull), server copy -0.25 13.12 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 11: speed 0.55 vy 0.00, client hull lags (local -0.00 0.00 -0.06, yaw 0.01); player local -0.25 14.41 -2.23 (server hull) -0.25 14.41 -2.18 (client hull), server copy -0.25 14.30 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 12: speed 0.51 vy 0.00, client hull lags (local -0.00 0.00 -0.05, yaw 0.01); player local -0.25 15.59 -2.23 (server hull) -0.25 15.59 -2.18 (client hull), server copy -0.25 15.47 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 13: speed 0.47 vy 0.00, client hull lags (local 0.00 0.00 -0.05, yaw 0.01); player local -0.25 16.77 -2.22 (server hull) -0.25 16.77 -2.18 (client hull), server copy -0.25 16.65 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 14: speed 0.44 vy 0.00, client hull lags (local 0.00 0.00 -0.04, yaw 0.01); player local -0.25 17.94 -2.22 (server hull) -0.25 17.94 -2.18 (client hull), server copy -0.25 17.82 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 15: speed 0.41 vy 0.00, client hull lags (local -0.00 0.00 -0.04, yaw 0.00); player local -0.25 19.12 -2.22 (server hull) -0.25 19.12 -2.18 (client hull), server copy -0.25 19.00 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 16: speed 0.38 vy 0.00, client hull lags (local 0.00 0.00 -0.04, yaw 0.00); player local -0.25 20.29 -2.22 (server hull) -0.25 20.29 -2.18 (client hull), server copy -0.25 20.18 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 17: speed 0.35 vy 0.00, client hull lags (local 0.00 0.00 -0.04, yaw 0.00); player local -0.25 21.47 -2.21 (server hull) -0.25 21.47 -2.18 (client hull), server copy -0.25 21.35 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 18: speed 0.33 vy 0.00, client hull lags (local -0.00 0.00 -0.03, yaw 0.00); player local -0.25 22.65 -2.21 (server hull) -0.25 22.65 -2.18 (client hull), server copy -0.25 22.53 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 19: speed 0.30 vy 0.00, client hull lags (local -0.00 0.00 -0.03, yaw 0.00); player local -0.25 23.82 -2.21 (server hull) -0.25 23.82 -2.18 (client hull), server copy -0.25 23.70 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 20: speed 0.28 vy 0.00, client hull lags (local -0.00 0.00 -0.03, yaw 0.00); player local -0.25 25.00 -2.21 (server hull) -0.25 25.00 -2.18 (client hull), server copy -0.25 24.88 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:53:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 21: speed 0.26 vy 0.00, client hull lags (local 0.00 0.00 -0.03, yaw 0.00); player local -0.25 26.17 -2.20 (server hull) -0.25 26.17 -2.18 (client hull), server copy -0.25 26.06 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:54:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 22: speed 0.24 vy 0.00, client hull lags (local -0.00 0.00 -0.02, yaw 0.00); player local -0.25 27.35 -2.20 (server hull) -0.25 27.35 -2.18 (client hull), server copy -0.25 27.23 -2.18; ground false climbing true spectator false camera true riding false hcoll true vy 0.118
+[23:54:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan diag ladder 23: speed 0.22 vy 0.00, client hull lags (local -0.00 0.00 -0.02, yaw 0.00); player local -0.25 28.29 -2.46 (server hull) -0.25 28.29 -2.44 (client hull), server copy -0.25 28.33 -2.36; ground false climbing false spectator false camera true riding false hcoll false vy -0.120
+[23:54:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan after the ladder: local -0.25 28.00 -6.69
+[23:54:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan climbs the tower's ladder onto the observation deck (local y 28.00)
+[23:54:02] [Server thread/INFO]: Teleported Player152 to 300.473000, -1.562000, 9.440000
+[23:54:03] [Server thread/INFO]: No items were found on player Player152
+[23:54:03] [Server thread/INFO]: Léviathan des Cieux donné(e) à 1 joueur(s).
+[23:54:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan item: /ship give gives it (1)
+[23:54:03] [Server thread/INFO]: Removed 1 item(s) from player Player152
+[23:54:03] [Server thread/INFO]: Player152 is not riding any vehicle
+[23:54:03] [Server thread/INFO]: Set Player152's game mode to Spectator Mode
+[23:54:03] [Server thread/INFO]: Teleported Player152 to 415.500000, -25.000000, -19.500000
+[23:54:03] [Server thread/INFO]: Marked 16 chunks in minecraft:overworld from [25, -3] to [26, 4] to be force loaded
+[23:54:03] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:54:04] [Server thread/INFO]: Successfully filled 558 block(s)
+[23:54:04] [Server thread/INFO]: Successfully filled 558 block(s)
+[23:54:04] [Server thread/INFO]: Successfully filled 2052 block(s)
+[23:54:04] [Server thread/INFO]: Successfully filled 2052 block(s)
+[23:54:04] [Server thread/INFO]: Successfully filled 12180 block(s)
+[23:54:04] [Server thread/INFO]: No blocks were filled
+[23:54:04] [Server thread/INFO]: Successfully filled 12180 block(s)
+[23:54:04] [Server thread/INFO]: No blocks were filled
+[23:54:04] [Server thread/INFO]: Successfully filled 12180 block(s)
+[23:54:04] [Server thread/INFO]: No blocks were filled
+[23:54:04] [Server thread/INFO]: Successfully filled 9744 block(s)
+[23:54:04] [Server thread/INFO]: No blocks were filled
+[23:54:04] [Server thread/INFO]: Navire mis à l'eau : Vieux Corsaire [415 -50 -4]
+[23:54:07] [Server thread/INFO]: Itinéraire inconnu : nv_corsaire
+[23:54:07] [Server thread/INFO]: Itinéraire nv_corsaire créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint nv_corsaire
+[23:54:07] [Server thread/INFO]: Point 1 ajouté à nv_corsaire : 415.5 -4.5 (escale Depart, 3 s)
+[23:54:07] [Server thread/INFO]: Point 2 ajouté à nv_corsaire : 415.5 31.5 (escale Quai, 8 s)
+[23:54:07] [Server thread/INFO]: Vieux Corsaire [415 -50 -4] suit maintenant l'itinéraire nv_corsaire (DOCKED).
+[23:54:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair route: started at 415.50 -50.11 -4.50, ai true route nv_corsaire phase DOCKED target 0 wait 59 speed 0.00 vy 0.00
+[23:54:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair route: /ship route start puts it on the route, moored at its first stop (ai true route nv_corsaire phase DOCKED target 0 wait 59 speed 0.00 vy 0.00)
+[23:54:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair route t=1s: z -4.50 (quay 31.50) ai true route nv_corsaire phase DOCKED target 0 wait 39 speed 0.00 vy 0.00
+[23:54:10] [Render thread/INFO]: [System] [CHAT] Le navire lève l'ancre !
+[23:54:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair route t=6s: z -3.22 (quay 31.50) ai true route nv_corsaire phase SAILING target 1 wait 0 speed 0.84 vy 0.00
+[23:54:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair route t=11s: z 4.52 (quay 31.50) ai true route nv_corsaire phase SAILING target 1 wait 0 speed 2.24 vy 0.00
+[23:54:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair route t=16s: z 17.58 (quay 31.50) ai true route nv_corsaire phase SAILING target 1 wait 0 speed 2.35 vy 0.00
+[23:54:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair route t=21s: z 26.49 (quay 31.50) ai true route nv_corsaire phase SAILING target 1 wait 0 speed 1.22 vy 0.00
+[23:54:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair route t=24s: z 29.06 (quay 31.50) ai true route nv_corsaire phase DOCKED target 1 wait 148 speed 0.37 vy 0.00
+[23:54:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair route: leaves its first stop after the wait, towards the quay
+[23:54:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair route: sails towards the quay (36.0 -> 2.4 blocks, top speed 2.80)
+[23:54:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair route: stops and moors at the quay (2.44 blocks off, ai true route nv_corsaire phase DOCKED target 1 wait 148 speed 0.37 vy 0.00)
+[23:54:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair route: never inside the basin walls, all along the voyage (0)
+[23:54:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] old_corsair saved and read back: |at 415.50 -50.11 29.06 yaw 0.0, nv_corsaire DOCKED target 1 wait 148, 34 NBT keys
+[23:54:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] old_corsair persistence: position, heading, altitude, speed, route, autopilot state and doors survive the save (|at 415.50 -50.11 29.06 yaw 0.0, nv_corsaire DOCKED target 1 wait 148, 34 NBT keys)
+[23:54:31] [Server thread/INFO]: Unknown or incomplete command. See below for error
+[23:54:31] [Server thread/INFO]: save-all<--[HERE]
+[23:54:31] [Server thread/INFO]: Unmarked 16 chunks in minecraft:overworld from [25, -3] to [26, 4] for force loading
+[23:54:31] [Server thread/INFO]: Player152 is not riding any vehicle
+[23:54:31] [Server thread/INFO]: Marked 75 chunks in minecraft:overworld from [29, -4] to [33, 10] to be force loaded
+[23:54:31] [Server thread/INFO]: Teleported Player152 to 560.500000, -10.000000, 10.500000
+[23:54:33] [Server thread/INFO]: Aéronef mis en place : Léviathan des Cieux [500 -47 0]
+[23:54:36] [Server thread/INFO]: Itinéraire inconnu : nv_ciel
+[23:54:36] [Server thread/INFO]: Itinéraire aérien nv_ciel créé (pingpong). Ajoutez des points avec /ship route addstop|addpoint nv_ciel (à l'endroit et à la hauteur où doit se trouver le pont de la nacelle)
+[23:54:36] [Server thread/INFO]: Point 1 ajouté à nv_ciel : 500.5 -47.3 0.5 (escale Envol, 2 s, cap 0)
+[23:54:36] [Server thread/INFO]: Point 2 ajouté à nv_ciel : 500.5 -34.3 60.5
+[23:54:36] [Server thread/INFO]: Point 3 ajouté à nv_ciel : 500.5 -59.0 115.5 (escale Mouillage, 20 s, cap 0)
+[23:54:36] [Server thread/INFO]: Léviathan des Cieux [500 -47 0] suit maintenant l'itinéraire nv_ciel (DOCKED).
+[23:54:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route: started at 500.50 -47.35 0.50 (ground -60), ai true route nv_ciel phase DOCKED target 0 wait 39 speed 0.00 vy 0.02
+[23:54:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: /ship route start puts it on the air route, at its take-off stop (ai true route nv_ciel phase DOCKED target 0 wait 39 speed 0.00 vy 0.02)
+[23:54:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=1s: z 0.50 (stop 115.50) y -47.09 keel -58.74 ai true route nv_ciel phase DOCKED target 0 wait 19 speed 0.00 vy 0.47
+[23:54:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=6s: z 2.93 (stop 115.50) y -42.77 keel -54.43 ai true route nv_ciel phase SAILING target 1 wait 0 speed 1.20 vy 1.20
+[23:54:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=11s: z 12.72 (stop 115.50) y -36.77 keel -48.43 ai true route nv_ciel phase SAILING target 1 wait 0 speed 2.70 vy 1.20
+[23:54:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=16s: z 30.00 (stop 115.50) y -34.34 keel -45.99 ai true route nv_ciel phase SAILING target 1 wait 0 speed 4.20 vy 0.00
+[23:54:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=21s: z 51.01 (stop 115.50) y -34.83 keel -46.48 ai true route nv_ciel phase SAILING target 2 wait 0 speed 4.20 vy -0.65
+[23:55:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=26s: z 72.00 (stop 115.50) y -39.70 keel -51.36 ai true route nv_ciel phase SAILING target 2 wait 0 speed 4.20 vy -1.00
+[23:55:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=31s: z 91.89 (stop 115.50) y -44.70 keel -56.36 ai true route nv_ciel phase SAILING target 2 wait 0 speed 3.43 vy -1.00
+[23:55:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=36s: z 105.62 (stop 115.50) y -46.31 keel -57.96 ai true route nv_ciel phase SAILING target 2 wait 0 speed 2.08 vy 0.00
+[23:55:14] [Yggdrasil Key Fetcher/ERROR]: Got an error with a html body connecting to https://api.minecraftservices.com/publickeys: <!DOCTYPE html PUBLIC '-//W3C//DTD XHTML 1.0 Transitional//EN' 'http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd'>
+<html xmlns='http://www.w3.org/1999/xhtml'>
+
+<head>
+    <meta content='text/html; charset=utf-8' http-equiv='content-type' />
+    <style type='text/css'>
+        body {
+            font-family: Arial;
+            margin-left: 40px;
+        }
+
+        img {
+            border: 0 none;
+        }
+
+        #content {
+            margin-left: auto;
+            margin-right: auto
+        }
+
+        #message h1 {
+            font-size: 24px;
+            font-weight: normal;
+            color: #000000;
+            margin: 34px 0px 0px 0px
+        }
+
+        #message h2 {
+            font-size: 20px;
+            font-weight: normal;
+            color: #000000;
+            margin: 34px 0px 0px 0px
+        }
+
+        #message p {
+            font-size: 16px;
+            color: #000000;
+            margin: 8px 0px 0px 0px
+        }
+
+        #message hr {
+            margin: 15px 0px
+        }
+
+        #errorref {
+            font-size: 11px;
+            color: #737373;
+            margin-top: 41px
+        }
+    </style>
+    <title>Service unavailable</title>
+</head>
+
+<body>
+    <div id='content'>
+        <div id='message'>
+            <h2>The request is blocked.</h2>
+        </div>
+        <div id='errorref'>
+            <span>20261211T235514Z-168465c7c7fnttkphC1IADhv8n0000000d9000000000fu4p            </span>
+        </div>
+    </div>
+</body>
+</html>
+
+[23:55:14] [Yggdrasil Key Fetcher/ERROR]: Failed to request yggdrasil public key
+com.mojang.authlib.exceptions.MinecraftClientHttpException: Status: 403
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readInputStream(MinecraftClient.java:100)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:56)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo.fetch(YggdrasilServicesKeyInfo.java:114)
+	at knot//com.mojang.authlib.yggdrasil.YggdrasilServicesKeyInfo$1.run(YggdrasilServicesKeyInfo.java:89)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[23:55:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=41s: z 112.58 (stop 115.50) y -46.31 keel -57.96 ai true route nv_ciel phase SAILING target 2 wait 0 speed 0.72 vy 0.00
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan route t=42s: z 113.01 (stop 115.50) y -46.31 keel -57.96 ai true route nv_ciel phase DOCKED target 2 wait 383 speed 0.15 vy 0.00
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: takes off from its first stop after the wait
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: climbs to the waypoint's own altitude, above the clearance one (deck -47.35 -> -34.34, waypoint deck -34.35, clearance deck -40.35)
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: flies towards the stop (115.0 -> 2.5 blocks)
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: comes down and moors at the stop (2.49 blocks off, ai true route nv_ciel phase DOCKED target 2 wait 383 speed 0.15 vy 0.00)
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: moored at its landing clearance over the ground, not on the quay height (keel -57.96, ground -60)
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: never inside the ground (0)
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] sky_leviathan saved and read back: |at 500.50 -46.31 113.01 yaw 0.0, nv_ciel DOCKED target 2 wait 383, 34 NBT keys
+[23:55:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan persistence: position, heading, altitude, speed, route, autopilot state and doors survive the save (|at 500.50 -46.31 113.01 yaw 0.0, nv_ciel DOCKED target 2 wait 383, 34 NBT keys)
+[23:55:18] [Server thread/INFO]: Départ immédiat.
+[23:55:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] sky_leviathan route: leaves the mooring again, climbing (y -46.31 -> -43.14, ai true route nv_ciel phase SAILING target 1 wait 0 speed 0.41 vy 1.20)
+[23:55:22] [Server thread/INFO]: Unmarked 75 chunks in minecraft:overworld from [29, -4] to [33, 10] for force loading
+[23:55:22] [Server thread/INFO]: Player152 is not riding any vehicle
+[23:55:22] [Server thread/INFO]: Teleported Player152 to -259.500000, -20.000000, 20.500000
+[23:55:24] [Server thread/INFO]: Aéronef mis en place : Grand Dirigeable de Cristal [-259 -43 60]
+[23:55:24] [Render thread/INFO]: Interior decor: 0 of 205 furniture blocks drawn from installed mods, the others by their stand-ins
+[23:55:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] crystal_airship at -259.50 -43.90 60.50, ground -60, lowest point -59.00
+[23:55:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship placed in the air above the ground (lowest point -59.00, ground -60)
+[23:55:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship placed: inside nothing
+[23:55:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship hovers (-43.900 -> -43.900)
+[23:55:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship parked: the propellers are still
+[23:55:29] [Server thread/INFO]: Teleported Player152 to -199.500000, -39.520000, 60.500000
+[23:55:30] [Server thread/INFO]: Teleported Player152 to -259.500000, -39.520000, 126.500000
+[23:55:31] [Server thread/INFO]: Teleported Player152 to -259.500000, -39.520000, -5.500000
+[23:55:32] [Server thread/INFO]: Teleported Player152 to -253.500000, 30.480000, 60.500000
+[23:55:33] [Server thread/INFO]: Teleported Player152 to -215.500000, -42.520000, 76.500000
+[23:55:34] [Server thread/INFO]: Teleported Player152 to -229.500000, -23.520000, 74.500000
+[23:55:34] [Server thread/INFO]: Teleported Player152 to -245.500000, -41.520000, 68.500000
+[23:55:35] [Server thread/INFO]: Teleported Player152 to -237.500000, -45.520000, 34.500000
+[23:55:36] [Server thread/INFO]: Teleported Player152 to -277.500000, -37.520000, 28.500000
+[23:55:37] [Server thread/INFO]: Teleported Player152 to -260.800000, -41.020000, 41.600000
+[23:55:38] [Server thread/INFO]: Teleported Player152 to -260.100000, -47.870000, 64.900000
+[23:55:39] [Server thread/INFO]: Teleported Player152 to -260.800000, -49.920000, 49.100000
+[23:55:39] [Server thread/INFO]: Teleported Player152 to -257.200000, -47.920000, 71.600000
+[23:55:40] [Server thread/INFO]: Teleported Player152 to -259.500000, -43.900000, 49.300000
+[23:55:40] [Server thread/INFO]: Teleported Player152 to -259.500000, -51.400000, 55.500000
+[23:55:41] [Server thread/INFO]: Teleported Player152 to -260.500000, -47.900000, 69.300000
+[23:55:42] [Server thread/INFO]: Set Player152's game mode to Survival Mode
+[23:55:42] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23:55:42] [Server thread/INFO]: Teleported Player152 to -259.500000, -43.300000, 65.500000
+[23:55:42] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:55:42] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2006ms or 40 ticks behind
+[23:55:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship stands on the main deck (local y 0.000)
+[23:55:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship walks on the main deck (local 0.00 0.00 1.80)
+[23:55:45] [Server thread/INFO]: Teleported Player152 to -257.100000, -43.900000, 69.300000
+[23:55:46] [Server thread/INFO]: Teleported Player152 to -259.500000, -43.850000, 51.900000
+[23:55:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship walks into the officers' mess (local z -13.99 y 0.00)
+[23:55:48] [Server thread/INFO]: Teleported Player152 to -263.000000, -40.850000, 45.100000
+[23:55:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship walks out of the cockpit onto the terrace (local z -11.09 y 3.00)
+[23:55:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship the player takes the helm
+[23:55:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship climbs slowly under command (2.55 blocks in 4 s)
+[23:55:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship climbing: the flaps follow (climb 0.98)
+[23:55:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship flies forward under command (1.74 blocks in 4 s)
+[23:55:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship under way: the propellers turn (phase 0.00 -> 0.43)
+[23:56:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship turning: the wheel follows the helm (-0.99)
+[23:56:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship turns slowly (-4.40 degrees in 4 s)
+[23:56:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship flight: inside nothing
+[23:56:02] [Server thread/INFO]: Player152 stopped riding The Crystal Airship
+[23:56:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship the pilot steps off in the cockpit (local 0.97 3.00 -17.55)
+[23:56:03] [Server thread/INFO]: No items were found on player Player152
+[23:56:03] [Server thread/INFO]: Grand Dirigeable de Cristal donné(e) à 1 joueur(s).
+[23:56:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] crystal_airship item: /ship give gives it (1)
+[23:56:03] [Server thread/INFO]: Removed 1 item(s) from player Player152
+[23:56:03] [Server thread/INFO]: Player152 is not riding any vehicle
+[23:56:03] [Server thread/INFO]: Set Player152's game mode to Spectator Mode
+[23:56:03] [Server thread/INFO]: Teleported Player152 to 660.500000, -20.000000, -39.500000
+[23:56:03] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:56:05] [Server thread/INFO]: Aéronef mis en place : Navire Volant Rustique [660 -47 0]
+[23:56:05] [Render thread/INFO]: Interior decor: 0 of 70 furniture blocks drawn from installed mods, the others by their stand-ins
+[23:56:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] rustic_skiff at 660.50 -47.75 0.50, ground -60, lowest point -59.00
+[23:56:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff placed in the air above the ground (lowest point -59.00, ground -60)
+[23:56:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff placed: inside nothing
+[23:56:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff hovers (-47.750 -> -47.750)
+[23:56:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff parked: the tubes' fans and the wings are still (0.0 -> 0.0)
+[23:56:08] [Server thread/INFO]: Teleported Player152 to 689.500000, -47.870000, -1.000000
+[23:56:09] [Server thread/INFO]: Teleported Player152 to 660.500000, -47.870000, 40.500000
+[23:56:10] [Server thread/INFO]: Teleported Player152 to 660.500000, -47.870000, -41.500000
+[23:56:10] [Server thread/INFO]: Teleported Player152 to 664.500000, -13.370000, -1.000000
+[23:56:11] [Server thread/INFO]: Teleported Player152 to 682.500000, -39.370000, 17.500000
+[23:56:11] [Server thread/INFO]: Teleported Player152 to 662.300000, -46.770000, 7.000000
+[23:56:13] [Server thread/INFO]: Teleported Player152 to 660.900000, -47.750000, 6.000000
+[23:56:13] [Server thread/INFO]: Teleported Player152 to 660.100000, -47.750000, -3.200000
+[23:56:14] [Server thread/INFO]: Teleported Player152 to 659.900000, -47.750000, -7.800000
+[23:56:14] [Server thread/INFO]: Teleported Player152 to 660.500000, -50.320000, 1.400000
+[23:56:15] [Server thread/INFO]: Teleported Player152 to 661.800000, -44.750000, -11.100000
+[23:56:15] [Server thread/INFO]: Set Player152's game mode to Survival Mode
+[23:56:15] [Server thread/INFO]: No items were found on player Player152
+[23:56:15] [Server thread/INFO]: Teleported Player152 to 665.758000, -60.000000, -12.755000
+[23:56:15] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:56:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff a player on the ground under it (local y -12.25) clicks a wing's tip and boards it (local 0.80 0.00 -1.50)
+[23:56:17] [Server thread/INFO]: Unable to apply this effect (target is either immune to effects, or has something stronger)
+[23:56:17] [Server thread/INFO]: Teleported Player152 to 660.500000, -47.150000, 5.500000
+[23:56:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff stands on the fore deck (local y 0.000)
+[23:56:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff walks on the fore deck (local 0.00 0.00 1.77)
+[23:56:20] [Server thread/INFO]: Teleported Player152 to 660.000000, -47.700000, -1.300000
+[23:56:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff walks into the cabin (local z -4.20 y 0.00)
+[23:56:22] [Server thread/INFO]: Teleported Player152 to 660.000000, -47.750000, -3.700000
+[23:56:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff the player takes the helm
+[23:56:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff climbs quickly under command (3.14 blocks in 2 s)
+[23:56:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff flies forward under command (3.37 blocks in 2.5 s)
+[23:56:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff under way: the fans spin and the wings beat (phase 0.00 -> 0.50)
+[23:56:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff turns tightly (19.0 degrees in 2 s)
+[23:56:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff turning: the wheel and the rear wings follow the helm (-1.00)
+[23:56:29] [Server thread/INFO]: Player152 stopped riding The Rustic Skyskiff
+[23:56:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff the pilot steps off onto the pilot deck (local 1.44 3.00 -5.49)
+[23:56:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff flight: inside nothing
+[23:56:29] [Server thread/INFO]: Set Player152's game mode to Spectator Mode
+[23:56:29] [Server thread/INFO]: Teleported Player152 to 675.656000, -38.570000, -21.847000
+[23:56:29] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:56:30] [Server thread/INFO]: No items were found on player Player152
+[23:56:30] [Server thread/INFO]: Navire Volant Rustique donné(e) à 1 joueur(s).
+[23:56:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] rustic_skiff item: /ship give gives it (1)
+[23:56:30] [Server thread/INFO]: Removed 1 item(s) from player Player152
+[23:56:30] [Server thread/INFO]: Set Player152's game mode to Survival Mode
+[23:56:30] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[23:56:30] [Server thread/INFO]: Player152 is not riding any vehicle
+[23:56:30] [Server thread/INFO]: Set Player152's game mode to Spectator Mode
+[23:56:30] [Server thread/INFO]: Teleported Player152 to -519.500000, -30.000000, -99.500000
+[23:56:30] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[23:56:32] [Server thread/INFO]: Marked 18 chunks in minecraft:overworld from [-34, -6] to [-32, -1] to be force loaded
