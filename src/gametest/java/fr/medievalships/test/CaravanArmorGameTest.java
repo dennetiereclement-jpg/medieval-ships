@@ -279,15 +279,15 @@ final class CaravanArmorGameTest {
 		}
 		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.5, 2.2, 1.9, 0.3, 1.05)), 12);
 		shot.accept("caravanes_1494_arret");
+		// from above, in front and to the left, looking back at the crest, the neck, the saddle and the croup
 		server.runCommand("gamemode spectator @a");
-		view(context, server, server.computeOnServer(srv -> around(active(srv), -2.4, 1.1, 3.4, 0.0, 1.0)), 10);
+		view(context, server, server.computeOnServer(srv -> around(active(srv), 1.3, 1.7, 4.1, -0.5, 1.2)), 10);
 		shot.accept("caravanes_1494_dessus");
 		server.runCommand("gamemode creative @a");
 		context.waitTicks(4);
 
-		// ---- the pilot's view: on the driver's bench, the pilot camera as it is
+		// ---- the pilot's view: on the driver's bench, the pilot camera as it is (it takes the third person itself)
 		boolean boarded = server.computeOnServer(srv -> CaravanApi.board(active(srv), player(srv), fr.medievalships.core.caravan.CaravanSpec.DRIVER));
-		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_BACK));
 		context.waitTicks(40);
 		shot.accept("caravanes_1494_pilote");
 		context.runOnClient((MinecraftClient c) -> {
@@ -322,8 +322,19 @@ final class CaravanArmorGameTest {
 		log.accept("caravanes 1.49.4: on the driver's bench " + boarded + "; at full speed the cloth floats up to " + f(flutter) + " deg");
 		check.accept(boarded && flutter > 0.5 && flutter <= ArmorCloth.MAX_FLUTTER + 1e-6,
 				"caravanes 1.49.4: driven at full speed, the cloth floats behind the strides (" + boarded + ", " + f(flutter) + " deg)");
-		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
+		// in a turn to the left (the driver's key), the horse swings out beside the caravan: seen from the bench
+		server.computeOnServer(srv -> {
+			active(srv).testRoll(0.16, 45);
+			return null;
+		});
+		context.getInput().holdKey(o -> o.leftKey);
+		context.waitTicks(24);
+		shot.accept("caravanes_1494_pilote_virage");
+		context.getInput().releaseKey(o -> o.leftKey);
+		context.waitTicks(25);
 		server.runCommand("ride @p dismount");
+		context.waitTicks(10);
+		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON)); // the camera gives it back first
 		server.computeOnServer(srv -> {
 			CaravanManager.dismiss(me(srv), "renvoi");
 			return null;
@@ -369,7 +380,7 @@ final class CaravanArmorGameTest {
 			});
 			context.waitTicks(20);
 			server.runCommand("gamemode spectator @a");
-			view(context, server, server.computeOnServer(srv -> around(active(srv), -2.2, 1.6, 3.2, 0.1, 1.1)), 10);
+			view(context, server, server.computeOnServer(srv -> around(active(srv), 1.3, 1.7, 4.1, -0.5, 1.2)), 10);
 			shot.accept("caravanes_1494_neige");
 			server.runCommand("gamemode creative @a");
 		}
