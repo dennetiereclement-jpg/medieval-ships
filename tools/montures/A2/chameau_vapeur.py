@@ -30,7 +30,7 @@ MATS = {
 
 
 def lantern(m, bone, name, top, w, h):
-    """Lanterne : coeur lumineux, toit et fond de fer, montants aux coins et croisillon sur chaque face (4 vitres)."""
+    """Lanterne : coeur lumineux, toit et fond de fer, montants aux coins et croix de fer sur chaque face (4 vitres)."""
     cx, cy, cz = top
     hw = w / 2
     m.box(bone, name + "_feu", (cx - hw + 0.25, cy - h + 0.2, cz - hw + 0.25), (cx + hw - 0.25, cy - 0.2, cz + hw - 0.25), "glow")

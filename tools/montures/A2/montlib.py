@@ -381,9 +381,10 @@ class Model:
     # ------------------------------------------------------------------ pièces paramétriques
 
     def gear(self, bone, name, center, axis, radius, thick, mat="gold", teeth=10, hub_mat="bronze", spokes=True,
-             tooth=None, hole_mat=None, segs=None, ring=None):
+             tooth=None, hole_mat=None, segs=None, ring=None, hub=True):
         """Engrenage en volume : jante en anneau de cubes, dents, moyeu et rayons en croix. axis : 'x', 'y' ou 'z'.
-        segs : nombre de segments de la jante (par défaut un par dent) ; ring : largeur de la jante."""
+        segs : nombre de segments de la jante (par défaut un par dent) ; ring : largeur de la jante ; hub=False : jante et
+        dents seules (une roue dentée évidée qui encadre un hublot)."""
         cx, cy, cz = center
         ring_w = ring or max(1.0, radius * 0.28)
         tooth = tooth or (max(1.0, radius * 0.3), max(1.0, radius * 0.32))
@@ -419,6 +420,8 @@ class Model:
             rt = radius + tooth[1] / 2 - 0.15
             place(rt * math.cos(a2), rt * math.sin(a2), tooth[1], tooth[0], thick * 0.9, "%s_dent%d" % (name, i), mat,
                   math.degrees(a2))
+        if not hub:
+            return
         # moyeu et rayons
         hub = max(1.0, radius * 0.34)
         place(0, 0, hub, hub, thick * 1.25, name + "_moyeu", hub_mat, 0)

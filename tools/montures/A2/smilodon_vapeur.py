@@ -2,17 +2,18 @@
 
 D'après la case 06 de la planche : fourrure crème tachée de fauve, très grandes canines ivoire, casque de cuir sur le
 museau et le front, yeux orange lumineux ; épaulières d'acier à bord de bronze portant une chaudière à trois fentes
-lumineuses ; sangles et boucles dorées au milieu ; plaque arrière avec un engrenage de bronze ; selle de cuir,
-couverture roulée, ballot, coffre d'acier et coffret à lucarne lumineuse, sacoches sur les flancs ; longue queue un peu
-tombante, grosses pattes, pattes avant inclinées vers l'avant comme sur l'image.
+lumineuses ; mantelet de cuir sur le garrot (la bosse des épaules, au-dessus de la tête portée basse) ; sangles et
+boucles dorées au milieu ; plaque arrière avec un engrenage de bronze ; selle de cuir, couverture roulée, ballot, coffre
+d'acier et coffret à lucarne lumineuse, sacoches sur les flancs ; longue queue un peu tombante, grosses pattes, pattes
+avant inclinées vers l'avant comme sur l'image.
 """
 import montlib
 
 ID = "smilodon_vapeur"
 
 MATS = {
-    "fur": ("fur", dict(base="e4d6b8", spots=[("c49a62", 0.24, 1, 3), ("8e6438", 0.07, 1, 2), ("f4ecd8", 0.06, 1, 2)])),
-    "fur_shade": ("fur", dict(base="cfbb94", spots=[("a87c4c", 0.26, 1, 3), ("7a5432", 0.08, 1, 2)])),
+    "fur": ("fur", dict(base="e2d6bc", spots=[("c49a62", 0.11, 2, 4), ("8e6438", 0.03, 1, 2), ("f4ecd8", 0.06, 1, 2)])),
+    "fur_shade": ("fur", dict(base="cdbb98", spots=[("a87c4c", 0.13, 2, 3), ("7a5432", 0.04, 1, 2)])),
     "fur_dark": ("fur", dict(base="9c7248", spots=[("74502e", 0.25, 1, 2), ("c49a64", 0.1, 1, 2)])),
     "nose": ("plain", dict(base="3a2a22", noise=3)),
     "mouth": ("plain", dict(base="5c2c26", noise=4)),
@@ -35,9 +36,10 @@ def build():
     B = "body"
     # ------------------------------------------------------------------ tronc (fourrure)
     m.box(B, "poitrail", (-X, 8.4, -16), (X, 24, -3), "fur")
-    m.box(B, "ventre", (-7.1, 8.8, -3), (7.1, 23.4, 4), "fur")
-    m.box(B, "ventre_arriere", (-7.1, 9.6, 4), (7.1, 23.4, 8), "fur")
-    m.box(B, "croupe", (-7.2, 9.4, 8), (7.2, 23.0, 17.6), "fur")
+    # flancs dans l'ombre des harnais (plus sombres que le dos et le poitrail, comme sur la case)
+    m.box(B, "ventre", (-7.1, 8.8, -3), (7.1, 23.4, 4), {"side": "fur_shade", "all": "fur"})
+    m.box(B, "ventre_arriere", (-7.1, 9.6, 4), (7.1, 23.4, 8), {"side": "fur_shade", "all": "fur"})
+    m.box(B, "croupe", (-7.2, 9.4, 8), (7.2, 23.0, 17.6), {"east": "fur_shade", "west": "fur_shade", "all": "fur"})
     m.box(B, "garrot", (-5.4, 24, -15), (5.4, 25, -4.5), "fur_shade")
     m.box(B, "dos_croupe", (-5.4, 23.0, 9), (5.4, 23.8, 17), "fur_shade")
     m.box(B, "ventre_bas", (-5.4, 8.0, -2.5), (5.4, 8.8, 3.5), "fur_shade")
@@ -64,6 +66,10 @@ def build():
         m.box(B, "epauliere_bord_ar_" + s, (min(xo, sx * 9.3), 14.2, -3.9), (max(xo, sx * 9.3), 21.0, -2.9), "bronze")
         m.box(B, "epauliere_bas_" + s, (min(sx * 7.9, sx * 9.3), 13.6, -14.3), (max(sx * 7.9, sx * 9.3), 14.3, -2.9), "bronze")
         m.box(B, "epauliere_bord_h_" + s, (min(sx * 9.5, sx * 9.8), 23.6, -13.4), (max(sx * 9.5, sx * 9.8), 24.4, -3.8), "brass")
+        # mantelet de cuir sur le garrot : la bosse des épaules, plus haute que la tête
+        m.box(B, "mantelet_" + s, (min(sx * 0.2, sx * 7.8), 25.0, -14.6), (max(sx * 0.2, sx * 7.8), 27.0, -11.2), "helmet")
+        m.box(B, "mantelet_bord_" + s, (min(sx * 0.2, sx * 8.2), 25.0, -15.2), (max(sx * 0.2, sx * 8.2), 26.2, -14.6), "bronze")
+        m.box(B, "mantelet_rivet_" + s, (min(sx * 7.8, sx * 8.2), 25.6, -13.4), (max(sx * 7.8, sx * 8.2), 26.6, -12.4), "brass")
         n = "1" if s == "l" else "2"
         m.bone("glow_" + n, (sx * 9.2, 17.6, -8.6), B)
         m.boiler(B, "glow_" + n, "chaudiere_" + s, sx * 8.9, sx, 14.9, 20.6, -11.4, -5.8)
@@ -135,59 +141,69 @@ def build():
     front.__enter__()
     m.bone("neck", (0, 17.2, -14.5), B)
     N = "neck"
-    m.box(N, "cou", (-6.2, 14.6, -19.5), (6.2, 23.6, -14.7), "fur")
-    m.box(N, "cou_dessus", (-4.8, 23.6, -18.6), (4.8, 24.4, -15.4), "fur_shade")
+    m.box(N, "cou", (-6.2, 14.6, -20.2), (6.2, 19.6, -14.7), "fur")
+    m.box(N, "cou_haut", (-6.2, 19.6, -18.6), (6.2, 23.6, -14.7), "fur")
+    m.box(N, "cou_dessus", (-4.8, 23.6, -17.8), (4.8, 24.4, -15.4), "fur_shade")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collerette_" + s, (min(sx * 6.2, sx * 6.9), 14.8, -19.0), (max(sx * 6.2, sx * 6.9), 21.6, -15.6), "fur")
     m.box(N, "collier", (-6.7, 14.6, -18.6), (6.7, 21.0, -16.8), "leather_dark")
-    m.box(N, "collier_haut", (-5.2, 21.0, -18.6), (5.2, 24.4, -16.8), "leather_dark")
+    m.box(N, "collier_haut", (-5.2, 21.0, -18.6), (5.2, 23.8, -16.8), "leather_dark")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collier_rivet_" + s, (min(sx * 6.7, sx * 7.3), 15.0, -18.4), (max(sx * 6.7, sx * 7.3), 17.2, -17.0), "bronze")
         m.box(N, "collier_rivet_coeur_" + s, (min(sx * 7.3, sx * 7.6), 15.6, -18.0), (max(sx * 7.3, sx * 7.6), 16.6, -17.4), "iron")
+    # la tête basse et en avant, sous la bosse des épaules (comme sur la case)
+    hd = m.offset((0, -2.5, -1.5))
+    hd.__enter__()
     m.bone("head", (0, 18.5, -19), N)
     H = "head"
-    m.box(H, "crane", (-6.6, 12.6, -29.4), (6.6, 25.0, -19), "fur")
-    m.box(H, "crane_dessus", (-5.0, 25.0, -28.4), (5.0, 25.8, -20), "fur_shade")
+    # crâne large, museau plus bas et plus étroit (profil de félin), grosses bajoues
+    m.box(H, "crane", (-6.4, 14.0, -27.4), (6.4, 24.0, -19), "fur")
+    m.box(H, "crane_dessus", (-5.0, 24.0, -26.6), (5.0, 24.6, -19.8), "fur_shade")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "joue_" + s, (min(sx * 6.6, sx * 7.5), 12.8, -28.0), (max(sx * 6.6, sx * 7.5), 19.8, -20.4), "fur")
-        m.box(H, "joue_touffe_" + s, (min(sx * 7.5, sx * 8.0), 13.4, -26.6), (max(sx * 7.5, sx * 8.0), 17.6, -22.0), "fur_shade")
-    m.box(H, "museau", (-5.2, 13.2, -35.0), (5.2, 21.2, -29.4), "fur")
+        m.box(H, "joue_" + s, (min(sx * 6.4, sx * 7.6), 13.6, -26.0), (max(sx * 6.4, sx * 7.6), 20.0, -19.8), "fur")
+        m.box(H, "joue_touffe_" + s, (min(sx * 7.6, sx * 8.3), 14.2, -24.8), (max(sx * 7.6, sx * 8.3), 18.4, -20.6), "fur_shade")
+        m.box(H, "arcade_" + s, (min(sx * 1.0, sx * 6.6), 21.2, -28.2), (max(sx * 1.0, sx * 6.6), 22.6, -26.8), "fur_shade")
+    m.box(H, "museau", (-4.4, 13.4, -33.0), (4.4, 19.4, -27.4), "fur")
+    m.box(H, "chanfrein", (-3.2, 19.4, -32.2), (3.2, 20.6, -27.4), "fur_shade")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "babine_" + s, (min(sx * 2.6, sx * 5.6), 12.4, -34.6), (max(sx * 2.6, sx * 5.6), 15.6, -29.4), "fur")
-    m.box(H, "truffe", (-2.0, 19.2, -35.6), (2.0, 20.8, -34.8), "nose")
-    m.box(H, "levre", (-1.2, 14.0, -35.3), (1.2, 18.2, -34.9), "fur_shade")
-    # casque de cuir : chanfrein en visière, frontal, oreillettes
-    m.box(H, "casque_chanfrein", (-5.6, 21.2, -35.8), (5.6, 22.6, -27.6), "helmet")
-    m.box(H, "casque_nez", (-5.6, 20.0, -36.0), (5.6, 21.2, -35.2), "helmet")
-    m.box(H, "casque_front", (-6.0, 24.6, -28.0), (6.0, 26.2, -22.4), "helmet")
-    m.box(H, "casque_bord", (-7.0, 23.0, -23.2), (7.0, 26.4, -21.6), "helmet")
+        m.box(H, "babine_" + s, (min(sx * 1.4, sx * 4.8), 12.8, -32.8), (max(sx * 1.4, sx * 4.8), 15.4, -27.6), "fur")
+    m.box(H, "truffe", (-1.8, 18.0, -33.6), (1.8, 19.6, -32.8), "nose")
+    m.box(H, "levre", (-0.9, 14.0, -33.3), (0.9, 17.8, -32.9), "fur_shade")
+    # casque de cuir : calotte entre les oreilles, bandeau, sangle de nez et oreillettes rivetées
+    m.box(H, "casque_front", (-2.4, 24.0, -27.0), (2.4, 25.0, -21.2), "helmet")
+    m.box(H, "casque_calotte", (-5.0, 24.0, -27.0), (5.0, 24.7, -23.4), "helmet")
+    m.box(H, "casque_bord", (-6.8, 21.6, -22.4), (6.8, 24.4, -20.8), "helmet")
+    m.box(H, "casque_chanfrein", (-3.0, 20.4, -32.6), (3.0, 21.4, -26.8), "helmet")
+    m.box(H, "casque_nez", (-3.6, 20.2, -30.6), (3.6, 21.0, -29.6), "helmet")
+    m.box(H, "casque_front_bas", (-2.2, 22.6, -27.8), (2.2, 24.6, -26.8), "helmet")
     m.box(H, "nuque", (-5.6, 14.0, -21.0), (5.6, 23.6, -19.0), "fur_shade")
-    m.box(H, "casque_rivet", (-0.8, 26.2, -26.0), (0.8, 26.6, -24.4), "brass")
+    m.box(H, "casque_rivet", (-0.8, 25.0, -25.0), (0.8, 25.4, -23.4), "brass")
+    m.box(H, "casque_rivet_nez", (-0.6, 21.4, -30.4), (0.6, 21.7, -29.2), "brass")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "casque_joue_" + s, (min(sx * 6.6, sx * 7.2), 19.0, -27.8), (max(sx * 6.6, sx * 7.2), 23.0, -21.6), "helmet")
-        m.box(H, "casque_rivet_" + s, (min(sx * 7.2, sx * 7.6), 20.2, -25.2), (max(sx * 7.2, sx * 7.6), 21.6, -23.8), "brass")
-        m.box(H, "arcade_" + s, (min(sx * 3.0, sx * 6.9), 22.6, -29.8), (max(sx * 3.0, sx * 6.9), 24.0, -27.2), "fur_shade")
+        m.box(H, "casque_joue_" + s, (min(sx * 6.4, sx * 7.0), 21.0, -26.4), (max(sx * 6.4, sx * 7.0), 24.0, -21.0), "helmet")
+        m.box(H, "casque_rivet_" + s, (min(sx * 7.0, sx * 7.4), 22.0, -24.6), (max(sx * 7.0, sx * 7.4), 23.4, -23.2), "brass")
     for s, sx in (("l", -1), ("r", 1)):
-        m.bone("glow_eye_" + s, (sx * 6.0, 21.4, -28.6), H)
-        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 4.6, sx * 6.75), 20.4, -29.8), (max(sx * 4.6, sx * 6.75), 22.4, -27.3), "glow_eye")
-    # canines en sabre : de très grands crocs ivoire qui descendent bien sous le menton
+        m.bone("glow_eye_" + s, (sx * 5.6, 20.1, -27.0), H)
+        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 3.8, sx * 6.55), 19.2, -27.7), (max(sx * 3.8, sx * 6.55), 21.0, -25.6), "glow_eye")
+    # canines en sabre : de très grands crocs ivoire qui descendent bien sous le menton, devant la mâchoire
     for s, sx in (("l", -1), ("r", 1)):
-        x = sx * 3.5
-        m.box(H, "sabre_racine_" + s, (x - 1.6, 12.0, -34.4), (x + 1.6, 14.2, -31.4), "ivory")
-        m.box(H, "sabre_" + s, (x - 1.4, 8.4, -34.2), (x + 1.4, 12.0, -31.6), "ivory")
-        m.box(H, "sabre_bas_" + s, (x - 1.15, 5.6, -34.0), (x + 1.15, 8.4, -31.9), "ivory")
-        m.box(H, "sabre_pointe_" + s, (x - 0.85, 3.6, -33.9), (x + 0.85, 5.6, -32.3), "ivory")
-        m.box(H, "sabre_bout_" + s, (x - 0.5, 2.4, -33.8), (x + 0.5, 3.6, -32.8), "ivory")
+        x = sx * 3.4
+        m.box(H, "sabre_racine_" + s, (x - 1.6, 12.2, -32.8), (x + 1.6, 14.2, -30.0), "ivory")
+        m.box(H, "sabre_" + s, (x - 1.4, 8.6, -32.6), (x + 1.4, 12.2, -30.2), "ivory")
+        m.box(H, "sabre_bas_" + s, (x - 1.15, 5.8, -32.4), (x + 1.15, 8.6, -30.5), "ivory")
+        m.box(H, "sabre_pointe_" + s, (x - 0.85, 3.8, -32.3), (x + 0.85, 5.8, -30.9), "ivory")
+        m.box(H, "sabre_bout_" + s, (x - 0.5, 2.6, -32.2), (x + 0.5, 3.8, -31.3), "ivory")
     for s, sx in (("l", -1), ("r", 1)):
         e = "ear_" + s
-        m.bone(e, (sx * 4.4, 26.4, -22.4), H)
-        m.box(e, "oreille_" + s, (sx * 4.4 - 1.7, 26.4, -23.1), (sx * 4.4 + 1.7, 28.4, -21.7), "fur_dark")
-        m.box(e, "oreille_pointe_" + s, (sx * 4.4 - 0.85, 28.4, -22.9), (sx * 4.4 + 0.85, 29.8, -21.9), "fur_dark")
-        m.box(e, "oreille_creux_" + s, (sx * 4.4 - 0.9, 26.6, -23.3), (sx * 4.4 + 0.9, 28.0, -23.1), "fur")
-    m.bone("jaw", (0, 14.4, -21.5), H)
-    m.box("jaw", "machoire", (-4.2, 11.4, -33.4), (4.2, 13.4, -23.6), "fur")
-    m.box("jaw", "menton", (-3.0, 10.8, -33.0), (3.0, 11.4, -26), "fur_shade")
-    m.box("jaw", "gueule", (-3.2, 13.4, -32.8), (3.2, 13.8, -23.4), "mouth")
+        m.bone(e, (sx * 4.6, 25.0, -22.0), H)
+        m.box(e, "oreille_" + s, (sx * 4.6 - 1.7, 25.0, -22.7), (sx * 4.6 + 1.7, 27.0, -21.3), "fur_dark")
+        m.box(e, "oreille_pointe_" + s, (sx * 4.6 - 0.85, 27.0, -22.5), (sx * 4.6 + 0.85, 28.4, -21.5), "fur_dark")
+        m.box(e, "oreille_creux_" + s, (sx * 4.6 - 0.9, 25.2, -22.9), (sx * 4.6 + 0.9, 26.6, -22.7), "fur")
+    m.bone("jaw", (0, 14.6, -21.5), H)
+    m.box("jaw", "machoire", (-3.6, 11.6, -30.2), (3.6, 13.6, -23.0), "fur")
+    m.box("jaw", "menton", (-1.6, 11.2, -32.4), (1.6, 13.6, -30.2), "fur_shade")
+    m.box("jaw", "gueule", (-2.8, 13.6, -30.0), (2.8, 14.0, -23.2), "mouth")
+    hd.__exit__()
     front.__exit__()
     # ------------------------------------------------------------------ queue en trois segments, un peu tombante
     rear.__enter__()
@@ -234,7 +250,7 @@ def paw(m, bone, name, x, z):
 SKIN = ("collier", "casque_bord", "nuque", "sangle_")
 
 # angle de la case de référence (rendu.view_3q)
-CAM = dict(az=28, el=9, fov=50, fill=0.95)
+CAM = dict(az=40, el=8, fov=50, fill=0.95)
 
 FICHE = {
     "id": ID,
