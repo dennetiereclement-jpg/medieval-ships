@@ -44,7 +44,7 @@ class HorseArmorClothTest {
 			BbModel with = new BbModel(json, null, null, true);
 			BbModel without = new BbModel(json, null, null);
 			List<ArmorCloth.Pan> pans = ArmorCloth.pans(with);
-			assertEquals(38, pans.size(), t.id() + ": nineteen pans on each flank");
+			assertEquals(40, pans.size(), t.id() + ": twenty pans on each flank (1.49.2)");
 			int left = 0, right = 0;
 			for (ArmorCloth.Pan p : pans) {
 				BbModel.Bone b = p.bone();
@@ -65,7 +65,8 @@ class HorseArmorClothTest {
 				assertEquals((lo[0] + hi[0]) / 2, b.origin[0], 1e-3, b.name + ": pivot in the middle of the edge");
 				assertEquals((lo[2] + hi[2]) / 2, b.origin[2], 1e-3, b.name + ": pivot in the cloth's thickness");
 				assertEquals(p.side(), (int) Math.signum(b.origin[2]), b.name + ": its side is where it hangs");
-				assertTrue(hi[1] - lo[1] > 5, b.name + ": a long pan");
+				// 1.49.2 (équipe C) : chaque thème a son bas ; le guerrier porte une jupe courte sous l'acier (pans de 3,7 à 4,9 px)
+				assertTrue(hi[1] - lo[1] > 3.5, b.name + ": a long pan");
 				assertTrue(lo[1] > 11, b.name + ": above the knees and the hocks: " + lo[1]);
 				if (p.side() < 0) {
 					left++;
@@ -73,8 +74,8 @@ class HorseArmorClothTest {
 					right++;
 				}
 			}
-			assertEquals(19, left, t.id());
-			assertEquals(19, right, t.id());
+			assertEquals(20, left, t.id());
+			assertEquals(20, right, t.id());
 			// read without its pans, the same armour draws the same faces (the pans are then plain cubes of Middle)
 			assertFalse(without.bonesByName.keySet().stream().anyMatch(n -> n.startsWith(BbModel.PAN_PREFIX)), t.id());
 			assertEquals(quads(without), quads(with), t.id() + ": nothing lost or added by reading the pans");
@@ -123,6 +124,32 @@ class HorseArmorClothTest {
 					}
 				}
 			}
+		}
+	}
+
+	// 1.49.2 (équipe C) : bardé, le cheval externe ne fouette plus de la queue à l'arrêt (son tronçon passerait à travers le
+	// panneau arrière) ; les autres extras restent, et sans barde rien ne change
+	@Test
+	void aBardedExternalHorseSniffsInsteadOfSwishingItsTail() {
+		Map<String, Double> lengths = new HashMap<>();
+		for (String n : List.of("StandIdle", "Walk", "HeadShake", "TailSwish", "Sniff")) {
+			lengths.put(n, 1.0);
+		}
+		for (boolean allowed : new boolean[] {true, false}) {
+			HorseGait g = new HorseGait(new HorseGait.Speeds(), n -> lengths.getOrDefault(n, 0.0), 3L);
+			g.tailSwish1492(allowed);
+			Map<String, Integer> seen = new HashMap<>();
+			String last = null;
+			for (int i = 0; i < 20 * 600; i++) {
+				g.update(0, 0, 0.05);
+				String e = g.extra();
+				if (e != null && !e.equals(last)) {
+					seen.merge(e, 1, Integer::sum);
+				}
+				last = e;
+			}
+			assertEquals(allowed, seen.containsKey("TailSwish"), "TailSwish " + (allowed ? "played" : "never played") + ": " + seen);
+			assertTrue(seen.containsKey("HeadShake") && seen.containsKey("Sniff"), "the other extras still: " + seen);
 		}
 	}
 

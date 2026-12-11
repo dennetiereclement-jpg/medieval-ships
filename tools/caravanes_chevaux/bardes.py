@@ -666,3 +666,217 @@ def rose_mask(n=32):
     a = np.array(img)
     sym = ".#+"
     return ["".join(sym[int(v)] for v in row) for row in a]
+
+
+# ---------------------------------------------------------------- bardes de tournoi (1.49.2, troisième passe)
+# Draps plissés, semis de petits motifs, bordures d'hermine, de runes, de lierre ou de clous, champs partis, usure.
+
+def stamp_mask(a, mask, x0, y0, col, outline=None, alpha_only=True):
+    """Petit motif ('#' couleur, '+' reflet, '-' ombre) posé en (x0, y0) ; seulement sur le tissu (alpha > 0) si
+    alpha_only ; contour d'un texel (outline) autour."""
+    h, w = a.shape[:2]
+    col = np.asarray(col, float)
+    pts = [(i, j, ch) for j, row in enumerate(mask) for i, ch in enumerate(row) if ch in "#+-"]
+    if outline is not None:
+        outline = np.asarray(outline, float)
+        S = {(i, j) for i, j, _ in pts}
+        for i, j, _ in pts:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                q = (i + dx, j + dy)
+                x, y = x0 + q[0], y0 + q[1]
+                if q not in S and 0 <= x < w and 0 <= y < h and (not alpha_only or a[y, x, 3] > 0):
+                    a[y, x, :3] = mix(a[y, x, :3], outline, 0.7)
+    for i, j, ch in pts:
+        x, y = x0 + i, y0 + j
+        if 0 <= x < w and 0 <= y < h and (not alpha_only or a[y, x, 3] > 0):
+            c = col if ch == "#" else mix(col, WARM, 0.45) if ch == "+" else col * 0.68
+            a[y, x, :3] = c
+    return a
+
+
+def semis(a, mask, col, step=(12, 10), outline=None, offset=(0, 0), region=None, key="semis", jitter=0):
+    """Semis : le petit motif mask posé en quinconce (pas step), sur le tissu ; region : masque (h, w) des texels où il
+    peut aller (le motif entier doit y tenir)."""
+    h, w = a.shape[:2]
+    mh, mw = len(mask), max(len(r) for r in mask)
+    sx, sy = step
+    r = _rng("semis", key)
+    row = 0
+    for y in range(offset[1] - sy, h, sy):
+        x_start = offset[0] + (sx // 2 if row % 2 else 0) - sx
+        row += 1
+        for x in range(x_start, w, sx):
+            jx = int(r.integers(-jitter, jitter + 1)) if jitter else 0
+            jy = int(r.integers(-jitter, jitter + 1)) if jitter else 0
+            X, Y = x + jx, y + jy
+            if X < 0 or Y < 0 or X + mw > w or Y + mh > h:
+                continue
+            if region is not None and not region[Y:Y + mh, X:X + mw].all():
+                continue
+            if (a[Y:Y + mh, X:X + mw, 3] == 0).any():
+                continue
+            stamp_mask(a, mask, X, Y, col, outline)
+    return a
+
+
+def plis(a, period=8.0, k=0.16, phase=0.0, y0=0, fade=6, sharp=1.6):
+    """Plis verticaux : creux sombres, crêtes claires (période en texels), en fondu sous la ligne y0."""
+    h, w = a.shape[:2]
+    xs = np.arange(w) + 0.5
+    s = np.sin(2 * math.pi * (xs / period + phase))
+    prof = np.sign(s) * np.abs(s) ** (1 / sharp)
+    ramp = np.clip((np.arange(h) - y0) / max(1, fade), 0, 1)[:, None]
+    f = 1 + k * prof[None, :] * ramp
+    a[..., :3] *= f[..., None]
+    crest = (np.abs(s - 1) < 0.08)[None, :] & (ramp > 0.5)
+    a[..., :3] = np.where(crest[..., None], mix(a[..., :3], WARM, 0.12), a[..., :3])
+    return a
+
+
+ERMINE = [".#.", "#+#", ".#.", "###", "#.#"]
+
+
+def hermine(a, y0, y1, x0=0, x1=None, key="hermine"):
+    """Bordure d'hermine : fourrure blanche (mèches douces) semée de mouchetures noires, de y0 à y1."""
+    h, w = a.shape[:2]
+    x1 = w if x1 is None else x1
+    y0, y1 = max(0, y0), min(h, y1)
+    r = _rng("hermine", key)
+    s = a[y0:y1, x0:x1]
+    hh, ww = s.shape[:2]
+    if hh <= 0 or ww <= 0:
+        return a
+    base = np.array([244.0, 240.0, 230.0])
+    s[..., :3] = base * (1 + r.normal(0, 0.025, (hh, ww, 1)))
+    yy, xx = np.mgrid[0:hh, 0:ww]
+    s[..., :3] *= (1.02 - 0.12 * yy / max(1, hh - 1))[..., None]
+    streak = r.uniform(0, 1, (hh, ww)) < 0.12
+    s[streak, :3] *= 0.9
+    s[0, :, :3] = base * 0.72
+    s[-1, :, :3] = base * 0.7
+    sx = 7
+    for j, yy0 in enumerate(range(1, hh - 4, 6)):
+        for xx0 in range(1 + (3 if j % 2 else 0), ww - 2, sx):
+            stamp_mask(s, ERMINE, xx0, yy0, (24, 22, 26), alpha_only=False)
+    return a
+
+
+def bande_motifs(a, y0, y1, mask, col, bg, x0=0, x1=None, gap=3, trim=None, outline=None):
+    """Bande brodée : fond bg entre deux filets trim, petits motifs répétés au milieu."""
+    h, w = a.shape[:2]
+    x1 = w if x1 is None else x1
+    y0, y1 = max(0, y0), min(h, y1)
+    if y1 - y0 < 3:
+        return a
+    a[y0:y1, x0:x1, :3] = np.asarray(bg, float) * np.linspace(1.04, 0.9, y1 - y0)[:, None, None]
+    if trim is not None:
+        t = np.asarray(trim, float)
+        a[y0, x0:x1, :3] = t * 0.6
+        a[y0 + 1, x0:x1, :3] = mix(t, WARM, 0.4)
+        a[y1 - 1, x0:x1, :3] = t * 0.55
+        a[y1 - 2, x0:x1, :3] = t
+    mh, mw = len(mask), max(len(r) for r in mask)
+    yy = y0 + (y1 - y0 - mh) // 2
+    for x in range(x0 + gap // 2 + 1, x1 - mw, mw + gap):
+        stamp_mask(a, mask, x, yy, col, outline, alpha_only=False)
+    return a
+
+
+def clous(a, y, col, x0=0, x1=None, step=5, big=False):
+    """Rangée de clous (rivets) sur la ligne y."""
+    h, w = a.shape[:2]
+    x1 = w if x1 is None else x1
+    for x in range(x0 + 1, x1 - 2, step):
+        if 0 <= y < h and a[y, x, 3] > 0:
+            rivet(a, x, y, col, big)
+    return a
+
+
+def usure(a, key, amount=1.0, holes=True, sand=None):
+    """Usure : délavé par plaques, taches, accrocs (alpha) et fils tirés près des bords."""
+    h, w = a.shape[:2]
+    r = _rng("usure", key)
+    lf = lowfreq(w, h, r, max(5, min(w, h) // 3))
+    sand = np.array([196.0, 178.0, 134.0]) if sand is None else np.asarray(sand, float)
+    fade = np.clip(0.25 * amount * (lf + 0.6), 0, 0.45)[..., None]
+    a[..., :3] = mix(a[..., :3], sand, fade)
+    for _ in range(int(w * h // 260 * amount)):
+        x, y = int(r.integers(0, w)), int(r.integers(0, h))
+        rr = r.uniform(1.0, 2.6)
+        yy, xx = np.ogrid[0:h, 0:w]
+        m = (xx - x) ** 2 + (yy - y) ** 2 < rr * rr
+        a[m, :3] *= r.uniform(0.78, 0.9)
+    if holes:
+        for _ in range(int(w * h // 1500 * amount)):
+            x, y = int(r.integers(2, max(3, w - 2))), int(r.integers(h // 3, max(h // 3 + 1, h - 2)))
+            for k in range(int(r.integers(2, 5))):
+                xx, yy = x + int(r.integers(-1, 2)), y + k
+                if 0 <= xx < w and 0 <= yy < h:
+                    a[yy, xx, 3] = 0
+                    if yy - 1 >= 0 and a[yy - 1, xx, 3] > 0:
+                        a[yy - 1, xx, :3] *= 0.6
+    return a
+
+
+def ecailles(w, h, col, edge, key, sx=6, sy=4, light=None):
+    """Grandes écailles imbriquées (bord du bas arrondi, reflet en haut, ombre portée sur la rangée du dessous)."""
+    r = _rng("ecailles", key)
+    col, edge = np.asarray(col, float), np.asarray(edge, float)
+    light = mix(col, WARM, 0.45) if light is None else np.asarray(light, float)
+    a = _rgba(w, h, col)
+    yy, xx = np.mgrid[0:h, 0:w]
+    for j in range(-1, h // sy + 2):
+        off = (sx // 2) if j % 2 else 0
+        for i in range(-1, w // sx + 2):
+            cx, cy = i * sx + off + sx / 2, j * sy
+            d = ((xx + 0.5 - cx) / (sx / 2)) ** 2 + ((yy + 0.5 - cy) / sy) ** 2
+            m = (d <= 1.0) & (yy + 0.5 >= cy)
+            t = np.clip((yy + 0.5 - cy) / sy, 0, 1)
+            shade = (1.08 - 0.3 * t) * (1 + 0.04 * r.uniform(-1, 1))
+            a[m, :3] = col * shade[m, None]
+            rim = m & (d > 0.62)
+            a[rim, :3] = edge
+            top = m & (t < 0.3) & (d < 0.55)
+            a[top, :3] = mix(a[top, :3], light, 0.5)
+    return a
+
+
+def lamelles(w, h, col, edge, key, n=4, finish="noir", rivets=None, trim=None):
+    """Plaque de lamelles horizontales imbriquées (la lame du dessous passe sous celle du dessus), rivets."""
+    a = surface(w, h, col, key, finish, 0.6)
+    edge = np.asarray(edge, float)
+    step = h / n
+    for k in range(n):
+        y0 = int(round(k * step))
+        y1 = int(round((k + 1) * step))
+        seg = a[y0:y1]
+        seg[..., :3] *= np.linspace(1.16, 0.78, y1 - y0)[:, None, None]
+        a[y0, :, :3] = mix(a[y0, :, :3], WARM, 0.35)
+        if y1 - 1 < h:
+            a[y1 - 1, :, :3] = edge * 0.5
+        if trim is not None and y1 - 2 >= y0:
+            a[y1 - 2, :, :3] = np.asarray(trim, float)
+        if rivets is not None:
+            for x in range(2, w - 2, 6):
+                rivet(a, x, y0 + 1, rivets)
+    return a
+
+
+def gland(w, h, col, cap, key):
+    """Gland (houppe) : tête ronde d'or, franges de fils (alpha entre les fils)."""
+    a = np.zeros((h, w, 4))
+    col, cap = np.asarray(col, float), np.asarray(cap, float)
+    ch = max(2, h // 3)
+    for y in range(ch):
+        for x in range(w):
+            q = abs((x + 0.5) / w - 0.5) * 2
+            if q <= math.sqrt(max(0.0, 1 - ((y + 0.5) / ch - 0.6) ** 2)) + 0.15:
+                a[y, x, :3] = mix(cap, WARM, 0.4) if y < ch / 2 and x < w / 2 else cap * (0.9 if x < w / 2 else 0.7)
+                a[y, x, 3] = 255
+    for x in range(w):
+        if x % 2 == 0 or w <= 3:
+            for y in range(ch, h):
+                t = (y - ch) / max(1, h - ch - 1)
+                a[y, x, :3] = col * (1.05 - 0.35 * t)
+                a[y, x, 3] = 255
+    return a

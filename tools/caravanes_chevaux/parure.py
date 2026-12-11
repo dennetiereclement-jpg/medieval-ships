@@ -105,18 +105,22 @@ def build():
     for k in range(3):
         a, b = 5.0 + 2.2 * k, (-2.0, -2.05, -1.7)[k]      # 1.48.0 : la dernière au-dessus du poitrail des bardes
         #                                                    (seconde passe : remontée de 0,4 au-dessus du poitrail de tissu)
-        for suf, z in (("_g", -4.0), ("_d", 5.85)):         # 1.48.0 : hors des lames du crinet des bardes
+        for suf, z in (("_g", -5.85), ("_d", 5.85)):        # 1.48.0 : hors des lames du crinet des bardes
+            #                                                    1.49.2 (équipe C) : à gauche aussi, hors du couvre-crinière
             p = NECK_O + NECK_R @ cl.v3(a, b, 0)
             p[2] = z
             plane(m, "MainNeck1", "fleur%d%s" % (k + 1, suf), p, (3.0, 3.0), "z", (0, 0, NECK_A + 8 * (k - 1)), k + 1)
 
-    # grelots : sous la bande du poitrail, devant chaque épaule (deux par épaule, deux plans croisés chacun)
+    # grelots : devant le bas de chaque épaule (deux plans croisés chacun). 1.49.2 (équipe C) : un par épaule, sur le
+    # côté plein du poitrail des bardes (les antérieurs avancent sous y 25 à |z| < 6,4 ; le couvre-crinière balaie le
+    # devant de la poitrine quand la tête baisse) ; |z| <= 8,05 : l'épaule s'écarte de près d'un pixel vers le caparaçon
+    # (9,03) et ses pans dans les virages
     for bone, sg in (("FrontLeft", -1), ("FrontRight", 1)):
-        for k, (z, dy) in enumerate(((5.2, 0.0), (7.7, 0.35))):
-            c = cl.v3(-16.9, 23.0 + dy, sg * z)                 # 1.48.0 : devant le poitrail des bardes (seconde passe)
+        for k, (z, dy) in enumerate(((7.25, 0.0),)):
+            c = cl.v3(-16.2, 21.0 + dy, sg * z)
             suf = "%s%d" % ("_g" if sg < 0 else "_d", k)
-            plane(m, bone, "grelot" + suf + "_face", c, (2.1, 2.1), "x", (0, 0, 0), 4)
-            plane(m, bone, "grelot" + suf + "_profil", c, (2.1, 2.1), "z", (0, 0, 0), 4)
+            plane(m, bone, "grelot" + suf + "_face", c, (1.6, 1.6), "x", (0, 0, 0), 4)
+            plane(m, bone, "grelot" + suf + "_profil", c, (1.6, 1.6), "z", (0, 0, 0), 4)
 
     j = m.to_json(embed=False)
     j["textures"] = [{

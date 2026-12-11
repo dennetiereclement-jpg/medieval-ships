@@ -38,23 +38,24 @@ le cheval externe (modèle Bedrock/GeckoLib lu à l'exécution depuis l'autre mo
    dessine en pleine lumière.
 8. **Faces et transparence.** Une face dont `texture` vaut `null` n'est pas dessinée. Franges, runes, symboles
    lumineux et verres ont un canal alpha : rendu « cutout ».
-9. **Vecteurs de test** (barde royale de la 1.48.0, seconde passe ; coins au repos après la chaîne de repos de l'os,
-   repère brut ; `CaravanModelTest`) : un élément tourné sur un os tourné (`chanfrein_front`), un élément de l'encolure
-   tournée au repos (`cou_g1`, deuxième tranche gauche du couvre-crinière), un élément tourné sur un os non tourné
-   (`bricole_coin_g`, la bricole autour du coin gauche du poitrail), un élément simple (`caparacon_g`) ; `pan_g3` est
-   le quatrième pan gauche.
+9. **Vecteurs de test** (barde royale de la 1.49.2, troisième passe ; coins au repos après la chaîne de repos de l'os,
+   repère brut ; `CaravanModelTest`, mêmes valeurs à 0,001 px près avec `tools/caravanes_chevaux/rig.py`) : un élément
+   tourné sur un os tourné (`chanfrein_front`), un élément de l'encolure tournée au repos (`cou_g1`, deuxième tranche
+   gauche du couvre-crinière), un élément tourné sur un os non tourné (`epaule_biseau_g`, le biseau de l'épaule
+   gauche), un élément simple (`caparacon_g`) ; `pan_g3` est le quatrième pan gauche.
 
    | Élément (os) | from → to | rotation / origin | coins au repos (min → max) |
    |---|---|---|---|
-   | `chanfrein_front` (`Skull`) | (−24,877 ; 41,465 ; −3,05) → (−20,677 ; 41,766 ; 3,05) | (0, 0, 28,5) / (−22,777 ; 41,615 ; 0) | (−28,078 ; 36,740 ; −3,05) → (−24,825 ; 39,849 ; 3,05) |
-   | `cou_g1` (`MainNeck1`) | (−24,675 ; 34,282 ; −3,62) → (−24,015 ; 36,377 ; −3,32) | 0 | (−19,665 ; 35,816 ; −3,62) → (−18,046 ; 37,960 ; −3,32) |
-   | `bricole_coin_g` (`FrontLeft`) | (−15,974 ; 26,025 ; −8,461) → (−14,745 ; 26,275 ; −7,561) | (−90, 60,945, 0) / (−15,359 ; 26,15 ; −8,011) | (−15,767 ; 25,7 ; −8,609) → (−14,951 ; 26,6 ; −7,413) |
-   | `caparacon_g` (`Middle`) | (−13,6 ; 19,8 ; −9,25) → (16 ; 28,6 ; −9) | 0 | identiques (os non tourné au repos) |
-   | `pan_g3` (`Middle`, pan) | (−8,966 ; 11,8 ; −9,52) → (−7,328 ; 20,6 ; −9,395) | 0 / (−8,147 ; 20,6 ; −9,457) | identiques au repos (pan pendant) |
+   | `chanfrein_front` (`Skull`) | (−27,437 ; 40,913 ; −3,35) → (−21,187 ; 41,163 ; 3,35) | (0, 0, 28,5) / (−24,312 ; 41,038 ; 0) | (−30,138 ; 35,097 ; −3,35) → (−25,432 ; 39,581 ; 3,35) |
+   | `cou_g1` (`MainNeck1`) | (−25,136 ; 31,478 ; −5,25) → (−24,136 ; 37,078 ; −4,95) | 0 | (−21,466 ; 33,447 ; −5,25) → (−17,8 ; 38,796 ; −4,95) |
+   | `epaule_biseau_g` (`FrontLeft`) | (−15,3 ; 30,355 ; −8,932) → (−5,2 ; 30,555 ; −6,91) | (−117,072, 0, −180) / (−10,25 ; 30,455 ; −7,921) | (−15,3 ; 29,509 ; −8,47) → (−5,2 ; 31,4 ; −7,372) |
+   | `caparacon_g` (`Middle`) | (−17,6 ; 20,2 ; −9,27) → (3,2 ; 29,9 ; −9,03) | 0 | identiques (os non tourné au repos) |
+   | `pan_g3` (`Middle`, pan) | (−12,72 ; 11,65 ; −9,59) → (−11 ; 21 ; −9,47) | 0 / (−11,86 ; 21 ; −9,53) | identiques au repos (pan pendant) |
 
-   La plaque `chanfrein_front` couvre le front, juste devant les oreilles ; `cou_g1` tombe sur le côté gauche de
-   l'encolure ; `bricole_coin_g` tourne autour du coin gauche du poitrail (élément tourné sur un os non tourné) ;
-   `caparacon_g` couvre le flanc gauche de l'épaule à la croupe ; `pan_g3` pend sous lui, sur l'épaule.
+   La plaque `chanfrein_front` couvre le front de la testière, juste devant les oreilles ; `cou_g1` tombe sur le côté
+   gauche de l'encolure ; `epaule_biseau_g` descend en biais du dessus de l'épaule gauche vers le haut du flanc
+   (élément tourné sur un os non tourné) ; `caparacon_g` couvre le flanc gauche du poitrail à la selle ; `pan_g3` pend
+   sous lui, devant l'épaule.
 10. **Pans de tissu flottants (1.48.0).** Un élément dont le nom commence par `pan_` est un pan de tissu qui flotte avec
     l'allure. Il est rangé, comme les autres, directement dans le groupe de son os (pas de sous-groupe). Il pend **au
     repos** (dessiné tel quel quand rien ne bouge) et tourne autour de son **`origin`**, qui est son point
@@ -69,76 +70,83 @@ le cheval externe (modèle Bedrock/GeckoLib lu à l'exécution depuis l'autre mo
       (aucune des 10 bardes n'en a).
 
     Une armure doit donc laisser ses pans libres de toute pièce et du corps dans ce cône (`rendu.py --verif --pans`
-    les pose à (0, −14), (0, 26), (32, −14), (32, 0), (32, 26) sur toutes les animations). Les 19 pans d'un flanc
-    (x −13,6 à 16) sont en deux couches alternées (|z| 9,27–9,395 et 9,395–9,52), deux voisins se recouvrant de
-    0,08 px, pour ne pas se toucher en flottant. Un moteur qui ne connaît pas la convention les dessine pendants : ils
+    les pose à (0, −14), (0, 26), (32, −14), (32, 0), (32, 26) sur toutes les animations). Les 20 pans d'un flanc
+    (1.49.2 : x −17,6 à 15,2, accrochés en y 21) sont en deux couches alternées (|z| 9,33–9,45 et 9,47–9,59), deux
+    voisins se recouvrant de 0,08 px, pour ne pas se toucher en flottant. Un moteur qui ne connaît pas la convention les dessine pendants : ils
     restent à leur place.
 
 ## 2. Os porteurs
 
+Troisième passe (1.49.2) :
+
 | Os (nom exact) | Pièces |
 |---|---|
-| `Skull` | chanfrein : une plaque fine galbée (front, nez, ailes rabattues, biseau du front, joues), garde-oreilles ; bride de cuir (montants, muserolle, mors) ; ornement frontal du thème (fleuron à gemme, pointe, rameau fleuri, cristal, lunettes, évent lumineux, plumes, boussole, cornes) ; yeux lumineux |
-| `MainNeck1` | couvre-crinière de tissu : 10 tranches de chaque côté (à gauche contre l'encolure, à droite hors des crins) et crête ; ou crinet de lames (guerrier, chasseur de dragons) |
-| `FrontLeft`, `FrontRight` | une moitié du devant par épaule : bande d'épaule au-dessus du flanc, biseau et dessus ; poitrail de tissu (partie intérieure plus courte, en V sous l'encolure) ; bricole de cuir clouté devant le poitrail et autour de son coin |
-| `Middle` | caparaçon : un drap par flanc, des épaules à la croupe, et **19 pans `pan_*`** par flanc ; dos arrondi (biseaux et dessus bas) ; selle basse (siège, pommeau, troussequin, quartiers) ; décalque lumineux du grand motif (thèmes lumineux) |
-| `Base` | housse de croupe : bande de côté par-dessus le flanc, biseaux, dessus |
+| `Skull` | testière de drap (plaque du front et du nez, biseaux, joues percées pour les yeux, côtés du nez) ou chanfrein (acier, os ; cuir pour l'ingénieur : plaque, ailes rabattues, garde-joues), garde-oreilles, mors ; ornement frontal du thème (fleuron à gemme, pointe, bois de cerf, cristal, lunettes, évent lumineux, plumes, boussole, cornes) ; yeux lumineux |
+| `MainNeck1` | couvre-crinière : 13 tranches de chaque côté, de la nuque au garrot, à \|z\| 4,95–5,25, profondes au milieu de l'encolure, et crête (2 plaques par côté) au-dessus des crins ; drap, lames d'acier (guerrier, caravane industrielle) ou écailles (chasseur de dragons) |
+| `FrontLeft`, `FrontRight` | une moitié du devant par épaule : poitrail en 3 colonnes (une bricole en travers au-dessus des antérieurs, puis plein jusqu'en bas sur le côté), coin, dessus et biseau de l'épaule jusqu'à x −5,2 ; glands aux coins (thèmes de drap) ou bossettes (acier) |
+| `Middle` | caparaçon : un drap par flanc du poitrail à la selle (x −17,6 à 3,2), prolongé sous le dôme jusqu'à x 15,2 (`caparacon_arriere`), et **20 pans `pan_*`** par flanc ; flançois (guerrier) ; tapis de selle ; selle de guerre (jupe, siège, arçon et ses ailes, pommeau, troussequin enveloppant, étrivières, étriers, sangle et boucles) ; décalque lumineux du grand motif (thèmes lumineux) |
+| `Base` | dôme de croupe : dessus, fente pour la queue, 4 marches de côté, 2 marches vers l'arrière ; panneau arrière en 5 colonnes de chaque côté de la fente (évasée en haut), côté de la croupe ; glands ; runes ou évents lumineux |
 | `HoofFrontLeft`, `HoofFrontRight`, `HoofBackLeft`, `HooftBackRight` | cerclage lumineux des sabots (archimage) — `HooftBackRight` est bien orthographié ainsi dans le cheval externe |
 
-Autorisés par le squelette mais inutilisés depuis la seconde passe : `Mane`, `BaseFront`, `Bone11`, les canons
-(`squelette.PORTEURS`). Le garrot reste nu : les épaules montent au-dessus au galop et l'encolure y revient, rien n'y
-tient. Le milieu du poitrail reste libre (la gorge y descend quand la tête s'abaisse), et il est ouvert sous y 22,6
-pour les antérieurs. L'arrière de la croupe est ouvert pour la queue : le tronçon de queue du cheval externe (`Bone11`,
-10 px, presque en travers en fouettant) et ses jambes arrière au galop balaient tout ce qui serait derrière x 16,3
-(coins et pans arrière essayés, puis ôtés).
+Autorisés par le squelette mais inutilisés : `Mane`, `BaseFront`, `Bone11`, les canons (`squelette.PORTEURS`). Le
+garrot reste nu sous la selle et son tapis : les épaules montent au galop et l'encolure y revient. Le milieu du
+poitrail reste ouvert (|z| < 5,05 : la gorge y descend quand la tête s'abaisse ; sous y 24 entre les antérieurs, qui
+avancent jusqu'en x −18 à |z| < 6,4). Entre le tapis et le dôme (x 3,2 à 5,8), le haut du flanc passe sous le dôme :
+`Base` bouge par rapport à `Middle` (x −2,4 / +1,6, y −0,85 / +2,2, |z| ±0,3 sur le cheval externe).
 
-**Superposition sans traversée.** Chaque couche est posée hors de l'espace que le corps balaie, pendant les allures,
-dans le repère de l'os qui la porte, et deux couches portées par deux os différents sont écartées d'au moins leur
-mouvement relatif : flanc du caparaçon sur `Middle` à |z| 9,0–9,25 de x −13,6 à 16 et de y 19,8 à 28,6 (les épaules
-balaient jusqu'à |z| 8,9, les cuisses 8,6), pans par-dessus son bas (y 11,8–20,6, |z| 9,27–9,52) ; bande d'épaule
-sur les épaules à |z| 8,15–8,4 sous le haut du flanc (y 28,1–30,45), biseau et dessus jusqu'à |z| 6,1 ; poitrail
-à x −15,5, |z| 3,45–7,5 (rien à |z| < 3,45 : la gorge ; rien sous y 25,45 à |z| < 5,05 : les pectoraux montent en
-virant ; les parties intérieures s'arrêtent à y 27,4, en V sous l'encolure : au galop, le bas du couvre-cou descend
-devant elles quand la tête secoue ou se relève), sans coin jusqu'au flanc (les épaules tournent trop dans les virages ; la bricole tourne le coin jusqu'à x −15,0) ; dos sur `Middle` de x −3,3 à 3,4 (le garrot
-avance au petit galop) ; housse de croupe sur `Base` à |z| 9,6–9,85 par-dessus le flanc, de x 5,4 à 16,3, son dessus jusqu'à x 14,0 seulement
-(le tronçon de queue se relève sous lui quand le moteur mêle la queue d'un `SpeedUp` au petit galop) ;
-couvre-crinière à |z| 3,32–3,62 à gauche, 4,95–5,25 à droite, peu profond près de la tête et au bout (les ganaches,
-le poitrail et les épaules).
+**Superposition sans traversée.** Chaque couche est posée hors de l'espace que le corps balaie, pendant tout ce que le
+moteur joue, dans le repère de l'os qui la porte, et deux couches portées par deux os différents sont écartées d'au
+moins leur mouvement relatif :
 
-## 3. Les 10 bardes (1.48.0)
+- flanc du caparaçon sur `Middle` à |z| 9,03–9,27, de x −17,6 à 15,2 et de y 20,2 à 29,9 (28,6 derrière la selle, sous
+  le dôme) ; les épaules balaient jusqu'à |z| 9,0 devant x 15,2 ; pans par-dessus son bas (accrochés en y 21, |z|
+  9,33–9,59, bas du thème de y 11,2 à 16,2, remonté devant et derrière) ;
+- poitrail à x −15,3..−15,05 : bricole à |z| 5,05–6,4 (y 24–25,5), plein à |z| 6,4–8 jusqu'en y 20,7 (à |z| ≥ 6,4 la
+  jambe ne dépasse pas x −13,75 ; |z| 8 au plus : l'épaule s'écarte de près d'un pixel vers le flanc dans les
+  virages) ; dessus de l'épaule à y 31,4–31,65, |z| 6,6–7,8, en arrière de x −13 (l'encolure descend devant) sauf un
+  coin à |z| ≥ 7 ; biseau de |z| 6,9 à 8,9 ;
+- couvre-crinière sur `MainNeck1`, son bas remonté vers le garrot (l'épaule, puis le poitrail quand la tête baisse au
+  bivouac ou pour regarder) et vers la nuque (les joues de la testière) ;
+- dôme sur `Base` de x 5,8 à 17,65, jusqu'à |z| 10,2 (son côté descend jusqu'en y 26,6) ; marches vers l'arrière au-dessus de la
+  croupe (y 31,5 puis 30,6) ; panneau arrière à x 17,4–17,65, derrière la croupe (x 17,25), son milieu arrêté en y 23,5
+  au-dessus des jarrets, ses coins (|z| 7,5–9,2, hors des jambes) jusqu'en y 17 ; côté de la croupe (|z| 9,85–10,1)
+  arrêté en x 16,6 (la queue fouette le coin) ;
+- fente de la queue : |z| < 2,0, évasée à |z| < 2,85 au-dessus de y 29,4 (le tronçon de queue du cheval de secours y
+  passe dans `TailSwish`). Le tronçon du cheval externe (`Bone11`, 10 px) part presque en travers dans `TailSwish` et
+  traverserait le panneau arrière (jusqu'à 1,26 px) : bardé, ce cheval ne joue plus `TailSwish` à l'arrêt
+  (`HorseGait.tailSwish1492`, §6). Hors `TailSwish`, ce tronçon reste dans la fente.
 
-Depuis la seconde passe de la 1.48.0, chaque armure est un **caparaçon de tournoi** de tissu, peu de métal
-(générateur `armures.py`, peintres `bardes.py`, motifs `motifs.py`) :
+## 3. Les 10 bardes (1.48.0, refaites en 1.49.2)
 
-- **caparaçon** : un drap par flanc, des épaules à la croupe, et dessous **19 pans** fins par flanc (`pan_*`), bandes
-  d'un seul tissu (le motif et les plis passent de l'une à l'autre) qui ondulent avec un déphasage (§1.10) ; bas au
-  canon, remonté devant (fendu pour les antérieurs) et vers le jarret ; galon, ourlet de la couleur du thème, bas
-  découpé (arrondi, pointes, feuilles, carré, crans, vagues, crocs) ou franges ; **un grand motif brodé par flanc** ;
-- **dos** arrondi (biseaux du haut du flanc au dessus), **selle basse** (siège, pommeau, troussequin, quartiers) ;
-  **housse de croupe** (bande de côté, biseaux, dessus), ouverte pour la queue (le dessus échancré au-dessus d'elle) ;
-- **devant** : bande d'épaule au-dessus du flanc ; **poitrail** de tissu devant chaque épaule (fendu au milieu,
-  échancré en V sous l'encolure, ouvert dessous pour les antérieurs) ; bricole de cuir clouté autour de son coin ;
-- **couvre-crinière** de tissu sur l'encolure (10 tranches de chaque côté et crête), ou **crinet** de lames (guerrier,
-  chasseur de dragons) ;
-- **chanfrein** : une plaque fine galbée qui suit le visage (large au front, étroite au nez), à 0,05–0,35 px de la
-  peau, garde-oreilles ; bride de cuir ; ornement frontal du thème.
+Troisième passe (1.49.2) : chaque armure est une **barde de tournoi qui habille tout le cheval** (générateur
+`armures.py`, peintres `bardes.py`, motifs `motifs.py`). Les deux passes de la 1.48.0 avaient été refusées : un
+caparaçon plat posé sur les flancs, l'avant et l'arrière nus.
 
-Textures : 2 ou 3 couleurs par thème et un métal ; dégradé doux (haut plus clair, bas plus sombre), ombre vers les
-bords du flanc, plis du bas, galons ; métal à reflets peints. Aucun nom de faction, aucun écusson de bannière : le
-motif est un emblème de thème.
+- **caparaçon coupé à la selle** : devant, le **poitrail** (plein sur les côtés, ouvert entre les antérieurs, une
+  bricole en travers, glands aux coins) et les **épaules** (dessus, coin, biseau) ; derrière, un **dôme de croupe** en
+  marches douces qui descend en deux marches vers un **panneau arrière**, fente bordée pour la queue ; les flancs
+  tombent en **20 pans** par côté (`pan_*`), bas découpé sous une bordure du thème (§1.10) ;
+- **couvre-crinière** profond des deux côtés avec sa crête : drap, lames d'acier ou écailles ;
+- **tête** : testière de drap percée pour les yeux (avec ses joues et les côtés du nez), ou chanfrein à garde-joues
+  (acier, os ; cuir pour l'ingénieur) ; garde-oreilles ; ornement frontal (plumet permis, aucun fanion) ;
+- **selle de guerre** sur un tapis qui cache la coupe : jupe, siège, arçon haut et ses ailes, pommeau, troussequin
+  enveloppant, étrivières, étriers, sangle et boucles ;
+- **textures** 256 × 256 : plis, semis de petits motifs, champs partis, hermine, bordures brodées, métal à reflets et
+  rivets, écailles, lamelles, usure ; un grand motif de thème par flanc et sur la croupe. Aucun nom de faction, aucun
+  écusson de bannière.
 
 | id | cubes | dont `glow*` | robe externe | robe de secours | Barde |
 |---|---|---|---|---|---|
-| `royale` | 107 | 0 | `5_v_brown` (bai) | `bai` | bleu roi, ourlet ivoire, galon et franges d'or ; fleur de lys d'or ; chanfrein d'acier bordé d'or, fleuron à gemme ; selle rouge |
-| `guerrier` | 109 | 0 | `5_v_brown` (bai) | `bai_fonce` | rouge sang, ourlet noir, galon de laiton ; croix pattée noire ; bas en pointes ; crinet de fer noirci, pointe au front |
-| `druide` | 109 | 0 | `1_v_white` (blanc) | `blanc` | vert mousse, ourlet brun, galon de bronze ; arbre d'or ; bas en feuilles ; chanfrein de cuir, rameau fleuri |
-| `arcanique` | 112 | 5 | `3_v_black` (noir) | `noir` | violet, ourlet nuit, galon d'acier ; roue lumineuse ; bas en pointes ; chanfrein émaillé, cristal, yeux lumineux |
-| `ingenieur` | 108 | 0 | `4_v_chestnut` (alezan) | `alezan` | bleu canard, ourlet brun, galon de laiton ; engrenage ; bas carré ; chanfrein de laiton, lunettes |
-| `industrielle` | 109 | 3 | `2_v_gray` (gris) | `gris` | anthracite, ourlet noir, galon d'or ; roue enflammée lumineuse ; bas à crans ; évent lumineux au front |
-| `ruines` | 112 | 2 | `7_v_buckskin` (isabelle) | `isabelle` | ocre, ourlet turquoise ; spirale lumineuse ; bas à crans ; chanfrein de bronze, plumes et pierre |
-| `corsaire` | 108 | 0 | `3_v_black` (noir) | `noir` | noir, ourlet rouge, galon d'or ; rose des vents d'or ; bas en pointes ; boussole au front |
-| `archimage` | 122 | 15 | `3_v_black` (noir) | `noir` | violet profond, ourlet et galon d'or ; étoile lumineuse ; bas en vagues ; chanfrein d'or, cristal, sabots lumineux |
-| `chasseur_dragons` | 113 | 2 | `6_v_roan` (rouan) | `rouan` | rouge sombre, ourlet brun, galon d'os, écailles sur la croupe ; tête de dragon ; bas en crocs ; crinet d'os, cornes, yeux incandescents |
+| `royale` | 163 | 0 | `5_v_brown` (bai) | `bai` | bleu roi semé de lys d'or, bordure d'hermine, bas arrondi, glands ; testière, fleuron à gemme ; selle et tapis rouges |
+| `guerrier` | 170 | 0 | `5_v_brown` (bai) | `bai_fonce` | rouge sang, grande croix pattée ; poitrail, épaules et croupe d'acier riveté, flançois ; crinet de lames ; chanfrein d'acier, pointe ; jupe courte en pointes |
+| `druide` | 169 | 0 | `1_v_white` (blanc) | `blanc` | vert mousse semé de feuilles de chêne, arbre d'or ; poitrail d'écorce ; testière, bois de cerf ; bas en feuilles, bordure de lierre, glands |
+| `arcanique` | 165 | 7 | `3_v_black` (noir) | `noir` | violet semé d'étincelles, roue lumineuse ; testière, cristal, yeux lumineux ; runes lumineuses sur la croupe ; bas en pointes |
+| `ingenieur` | 160 | 0 | `4_v_chestnut` (alezan) | `alezan` | brun, tapis bleu canard, engrenage ; tête de cuir, lunettes ; sangles et rivets ; bas carré, bordure de clous |
+| `industrielle` | 170 | 5 | `2_v_gray` (gris) | `gris` | anthracite et orange, roue enflammée ; chanfrein et évent lumineux ; crinet de lames ; poitrail et épaules d'acier ; croupe et pans en lamelles, évents lumineux |
+| `ruines` | 163 | 2 | `7_v_buckskin` (isabelle) | `isabelle` | ocre et turquoise, drap usé, spirale lumineuse ; testière, plumes ; bas déchiré |
+| `corsaire` | 163 | 0 | `3_v_black` (noir) | `noir` | parti noir et rouge, rose des vents d'or ; testière, boussole ; bas en pointes, bordure de clous, glands |
+| `archimage` | 175 | 13 | `3_v_black` (noir) | `noir` | violet profond semé d'étoiles et de lunes ; testière, cristal, sabots lumineux ; bas en vagues, glands |
+| `chasseur_dragons` | 164 | 2 | `6_v_roan` (rouan) | `rouan` | rouge sombre, tête de dragon ; écailles (encolure, poitrail, épaules, croupe) ; chanfrein d'os, cornes, yeux incandescents ; bas en crocs |
 
 Les ornements de thème sont des pièces ajoutées (`armures.py`, fonctions `frontal_*`, `yeux_glow`, `sabots_glow`).
 Textures peintes par le générateur (pixel-art maison, aucune image téléchargée, rien du cheval externe).
@@ -318,6 +326,39 @@ Pans de tissu (1.48.0, `--pans`) : chaque pan est posé à ses angles extrêmes 
 l'épaule ne touche plus le poitrail, 0,13 px en première livraison) ; crins : en traîne de +26° pendant `TailSwish`, la
 queue passe sur le dernier pan (1,37 px, partie souple ; 1,7).
 
+**Troisième passe (1.49.2).** `rendu.py --verif --pans` sur les 10 bardes et les deux chevaux (détail dans
+`chevaux_verification.txt`), complété par trois mesures locales (scripts hors dépôt, mêmes boîtes orientées) : les
+poses que le moteur compose (allures × réactions à leur poids, regard ±14° de l'encolure, broutage du bivouac) pour les
+pièces de deux os entre elles et contre les crins ; le volume que chaque os du corps balaie dans le repère de l'os
+porteur (pas de 0,25 px) ; la parure contre les pièces des bardes.
+
+| Animations | Cheval externe | Cheval de secours |
+|---|---|---|
+| Repos, allures (`StandIdle`, `Walk`, `Trot`, `Canter`, `Gallop`), `WalkingBackwards`, virages, `Sniff`, `HeadShake`, `HeadToss`, `SpeedUp`, `Pawning`, repas | **corps 0**, **armure 0** ; crins ≤ 1,26 px (la crinière sous le couvre-crinière au petit galop ; le toupet sous les pièces du front ≤ 0,57 px, cristal arcanique) | **corps 0**, **armure 0**, crins 0 |
+| `Rear` à 30 % (comme le moteur) | corps 0, armure 0 ; crins ≤ 1,04 px | **corps 0**, **armure 0** |
+| `TailSwish` | le tronçon de queue (`Bone11`, 10 px) traverse le panneau arrière jusqu'à 1,26 px, ses crins jusqu'à 1,36 px : **bardé, ce cheval ne joue plus `TailSwish`** (`HorseGait.tailSwish1492`, ci-dessous) | **corps 0**, armure 0 ; le gros crin de queue contre le bord de la fente (≤ 0,71 px) |
+| `SlowDown` entier | le dos se plie : le dôme effleure le flanc (0,07 px) ; le moteur n'en joue que l'encolure, la tête et la queue | **corps 0**, **armure 0** |
+| `Rear` entier | dos plié : panneau arrière contre la cuisse (≤ 0,42 px), troussequin contre le dessus du dôme (≤ 0,81 px) ; jamais joué ainsi | **corps 0**, **armure 0** |
+| Pans aux angles extrêmes | corps 0, armure 0 ; crins : la queue sur le dernier pan pendant `TailSwish` (≤ 1,41 px) | **0** partout |
+
+Poses composées par le moteur (1176 poses du cheval externe, 1428 du cheval de secours, pans à leurs angles extrêmes) :
+**armure 0** sur les 10 bardes. Volume balayé : **corps 0** sur les 10 bardes, hors la queue du cheval externe (crins
+et tronçon, voir `TailSwish`). JUnit (`HorseArmorClothTest`) : aucune pièce n'entre dans le cheval de secours,
+21 animations × 16 instants, pans à 5 angles extrêmes.
+
+Corrections venues de ces mesures : le poitrail recule sur la poitrine (x −15,3) et n'est plein que sur les côtés (le
+couvre-crinière balaie le devant de la poitrine quand la tête baisse) ; la bande d'épaule ôtée (le flanc la cachait et
+l'épaule la poussait dedans dans les virages) ; le bas des colonnes arrière ramené sous les pans ; la fente évasée en
+haut (tronçon du cheval de secours) ; les bossettes rentrées à |z| 7,35 (elles touchaient le caparaçon en virage,
+0,14 px) ; bois de cerf, cornes et yeux sortis de la tête ; grelots de la parure rentrés (|z| ≤ 8,05 : ils touchaient
+les pans en virage, 0,27 px).
+
+Le tronçon de queue du cheval externe part presque en travers dans `TailSwish` : aucun panneau arrière n'y échappe (il
+balaie l'arrière de la croupe jusqu'en y 22 sur toute la largeur). C'est ce qui avait fait laisser l'arrière ouvert en
+1.48.0. En 1.49.2, l'arrière est habillé et, quand ce cheval porte une barde, l'extra `TailSwish` du repos cède la
+place à `Sniff` (`HorseGait.tailSwish1492(false)`, posé par `CaravanRenderer` chaque image). Hors `TailSwish`, le
+tronçon reste dans la fente (|z| < 2). Le cheval de secours garde son geste.
+
 ## 7. Générateurs et commandes
 
 Tout est reproductible depuis `tools/caravanes_chevaux/` (Python 3, numpy, Pillow) :
@@ -367,7 +408,22 @@ haut du poitrail de tissu au galop du cheval externe, 0,22 px). Contre le corps,
 première livraison : fleurs ≤ 0,62 px au lieu de 0,82 ; grelots ≤ 0,25 px au lieu de 0,30 contre le garrot aux allures
 du cheval de secours, ≤ 2,45 px au lieu de 2,93 sur le cheval externe, dans le coucher qu'une caravane ne joue pas.
 
+1.49.2 (troisième passe des bardes) : les fleurs de gauche passent à |z| 5,85, hors du couvre-crinière profond (comme
+celles de droite) ; un seul grelot par épaule (au lieu de deux), plus petit (1,6 px), devant le côté plein du poitrail
+(x −16,2, y 21, |z| 7,8 : les antérieurs avancent sous y 25 à |z| < 6,4 et le couvre-crinière balaie le devant de la
+poitrine quand la tête baisse). 12 plans au lieu de 16. Mesuré contre le corps et le balayage du couvre-crinière ; les
+captures `caravanes_148_parure_*` le montrent en jeu.
+
 ## 8. Ce qui n'est pas testé
+
+- 1.49.2 (troisième passe) : vue en jeu sur le cheval de secours seulement (captures `caravanes_1492_*` et
+  `caravanes_148_*`) ; sur le cheval externe, en rendu local et en mesure seulement. Le geste `TailSwish` coupé quand ce
+  cheval est bardé n'est vérifié qu'en JUnit (`HorseGait`), pas vu en jeu. Restent, sur des parties souples : la
+  crinière du cheval externe sous le couvre-crinière (≤ 1,26 px au petit galop, cachée par le tissu) et le gros crin de
+  queue du cheval de secours contre le bord de la fente pendant `TailSwish` (≤ 0,71 px). Joués en entier (le moteur ne
+  le fait jamais), `Rear` et `SlowDown` plient le dos du cheval externe : le panneau arrière touche la cuisse
+  (≤ 0,42 px), le troussequin le dessus du dôme (≤ 0,81 px). L'écart entre le tapis de selle et le dôme (x 3,2 à 5,8)
+  laisse voir le haut du flanc du caparaçon : `Base` bouge trop par rapport à `Middle` pour le fermer.
 
 - 1.48.0 : les bardes n'ont été vues en jeu que sur le cheval de secours (le cheval externe n'est pas dans la CI) ; sur
   le cheval externe, seulement en rendu local et en mesure. Les pans flottants n'ont été vus en jeu qu'au trot et au
@@ -431,6 +487,35 @@ Mesures (avant = première livraison, après = seconde passe ; quads = faces des
 Moins de quads à dessiner (−18 %) et moins de mémoire de texture (toutes en 256 × 256), plus de pans (38 au lieu
 de 16 : chacun est un os de plus à poser, 2 angles par image).
 
+**Troisième passe (1.49.2).** La seconde passe a été refusée à son tour : un caparaçon plat sur les flancs, l'avant et
+l'arrière du cheval nus. La troisième habille tout le cheval (§2, §3) : poitrail et épaules, dôme de croupe et panneau
+arrière fendu pour la queue, couvre-crinière profond, testière ou chanfrein à garde-joues, selle de guerre, une forme par
+thème. Nouveaux peintres dans `bardes.py` et `armures.py` (semis, champs partis, hermine, bordures brodées, écailles,
+lamelles, usure, panneau arrière, bricole), nouveaux motifs dans `motifs.py`. Contrat (§1) inchangé, vecteurs du §1.9
+renouvelés.
+
+Mesures (avant = 1.49.1, après = 1.49.2 ; PNG après `tools/pngopt.py`) :
+
+| id | éléments avant | après | quads avant | après | pans | `glow*` | PNG avant | après |
+|---|---|---|---|---|---|---|---|---|
+| `royale` | 107 | 163 | 473 | 788 | 40 | 0 | 13 Ko | 32 Ko |
+| `guerrier` | 109 | 170 | 470 | 810 | 40 | 0 | 12 Ko | 25 Ko |
+| `druide` | 109 | 169 | 490 | 828 | 40 | 0 | 15 Ko | 30 Ko |
+| `arcanique` | 112 | 165 | 488 | 778 | 40 | 7 | 14 Ko | 30 Ko |
+| `ingenieur` | 108 | 160 | 484 | 773 | 40 | 0 | 13 Ko | 24 Ko |
+| `industrielle` | 109 | 170 | 475 | 803 | 40 | 5 | 12 Ko | 30 Ko |
+| `ruines` | 112 | 163 | 498 | 773 | 40 | 2 | 15 Ko | 38 Ko |
+| `corsaire` | 108 | 163 | 479 | 787 | 40 | 0 | 10 Ko | 22 Ko |
+| `archimage` | 122 | 175 | 558 | 864 | 40 | 13 | 14 Ko | 29 Ko |
+| `chasseur_dragons` | 113 | 164 | 484 | 792 | 40 | 2 | 17 Ko | 26 Ko |
+| **total** | 1109 | 1662 | 4899 | 7996 | 400 | | 135 Ko | 286 Ko |
+
+Toutes les textures restent en 256 × 256 (même mémoire une fois chargées). Coût mesuré en local (JVM, cheval de
+secours au galop, pans posés, toutes les parties dessinées dans un puits vide ; meilleur de 5 × 6000 images) :
+489 → 799 quads par cheval et par image en moyenne (+63 %), 23,3 → 31,5 µs par cheval et par image, pose du cheval
+comprise (+35 %). Le code qui dessine les armures n'a pas changé : rien de plus n'est alloué par image ; au-delà de la distance des
+détails, les pans pendent comme avant.
+
 ### Les pans de tissu
 
 Convention au §1.10. Moteur : `ArmorCloth.java` (client).
@@ -457,14 +542,18 @@ choix permis ; `false` : chacun la sienne, choix gardés) et `armorCloth` (clien
 
 ### Tests
 
-- JUnit : `HorseArmorClothTest` (les 10 bardes : 38 pans conformes à la convention, 19 par flanc ; un pan s'évase vers
+- JUnit : `HorseArmorClothTest` (les 10 bardes : 40 pans conformes à la convention, 20 par flanc depuis la 1.49.2 ; bardé, le
+  cheval externe ne joue plus `TailSwish` à l'arrêt mais garde ses autres extras ; un pan s'évase vers
   l'extérieur et traîne dans son plan ; balancement nul au repos, croissant avec l'allure, borné ; aucune pièce
   n'entre dans le cheval de secours, pans aux angles extrêmes compris, 21 animations × 16 instants),
   `HorseArmorStyleTest` (mots tapés, texte sauvegardé et armure portée par chaque caravane, noms dans les deux
   langues), `CaravanModelTest` (vecteurs du §1.9).
-- En jeu (`CaravanArmorGameTest`, scénario `caravanes`) : les 10 bardes lues avec leurs 38 pans ; `/caravane armure`
+- En jeu (`CaravanArmorGameTest`, scénario `caravanes`) : les 10 bardes lues avec leurs 40 pans ; `/caravane armure`
   (liste, mot inconnu refusé, `guerrier` sauvegardé et lu par le client sur la caravane royale, `aucune`, `auto`,
   réglage coupé) ; la caravane royale à pleine vitesse (évasement et traîne lus côté client, pans posés à chaque
   image) ; parure 1.47 + barde royale, puis + barde du chasseur de dragons ; les 10 caravanes en rang. Captures :
   `caravanes_148_choix_guerrier`, `caravanes_148_choix_aucune`, `caravanes_148_galop`, `caravanes_148_parure_royale`,
   `caravanes_148_parure_armure`, `caravanes_148_<id>_face`, `_profil`, `_arriere` (10 × 3), `caravanes_148_rang`.
+  1.49.2 : la barde royale attelée à l'arrêt (`caravanes_1492_arret`, `caravanes_1492_arret_arriere`), la croupe au
+  galop de trois quarts arrière (`caravanes_1492_galop_arriere`), le cheval dételé au bivouac au bout de sa longe
+  (`caravanes_1492_bivouac`, `caravanes_1492_bivouac_2` ; seulement journalisé, le bivouac a son propre test).

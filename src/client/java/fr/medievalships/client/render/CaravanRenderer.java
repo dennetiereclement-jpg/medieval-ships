@@ -308,6 +308,10 @@ public class CaravanRenderer extends EntityRenderer<CaravanEntity, CaravanRender
 		// 1.48.0 (team C): the barding chosen by the owner (each caravan's own when the server does not allow choosing); its
 		// skirts and fringes float within the details' distance, hang still beyond
 		state.armorType148 = (s.armorChoice ? entity.armorChoice() : fr.medievalships.core.caravan.HorseArmorStyle.Choice.AUTO).armorFor(type);
+		// 1.49.2 (équipe C) : bardé, le cheval externe ne fouette plus de la queue à l'arrêt (HorseGait.tailSwish1492)
+		if (a.gait != null) {
+			a.gait.tailSwish1492(state.armorType148 == null || horse == null || !horse.external());
+		}
 		fr.medievalships.client.model.ArmorCloth.Swing cloth = a.cloth148;
 		state.cloth148 = s.armorCloth && state.details && state.animate && !CaravanPerf.legacy;
 		state.clothFlare148 = cloth.flare();
