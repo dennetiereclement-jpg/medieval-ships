@@ -1,0 +1,30 @@
+{
+  "id": "raptor_mecanique",
+  "sorte": "animal",
+  "modele": "medievalships:montures/raptor_mecanique",
+  "taille": [
+    1.2,
+    2.6
+  ],
+  "echelle": 1.0,
+  "allure": "bipede",
+  "vitesse": {
+    "pas": 4.0,
+    "course": 11.0,
+    "acceleration": 4.0,
+    "virage": 8.0,
+    "recul": 2.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 7.0,
+    "hauteur": 3.0
+  },
+  "sons": {
+    "pas": "minecraft:entity.sniffer.step",
+    "cri": "minecraft:entity.ravager.ambient",
+    "souffle": "minecraft:entity.sniffer.sniffing",
+    "meca": "medievalships:vehicle.metal.creak"
+  }
+}

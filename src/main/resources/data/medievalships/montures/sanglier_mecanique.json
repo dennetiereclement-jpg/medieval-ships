@@ -1,0 +1,31 @@
+{
+  "id": "sanglier_mecanique",
+  "sorte": "animal",
+  "modele": "medievalships:montures/sanglier_mecanique",
+  "taille": [
+    1.7,
+    1.9
+  ],
+  "echelle": 1.0,
+  "allure": "quadrupede",
+  "vitesse": {
+    "pas": 3.2,
+    "course": 8.0,
+    "acceleration": 2.8,
+    "virage": 6.0,
+    "recul": 1.6
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 6.4,
+    "hauteur": 2.4
+  },
+  "sons": {
+    "pas": "minecraft:entity.hoglin.step",
+    "cri": "minecraft:entity.hoglin.ambient",
+    "souffle": "minecraft:entity.hoglin.angry",
+    "meca": "medievalships:vehicle.steam.exhaust"
+  },
+  "fumee": "vapeur"
+}

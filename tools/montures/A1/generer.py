@@ -101,6 +101,8 @@ def generer(ident, rendus=None, verif=False):
     if verif:
         import verif as V  # noqa: E402
         V.rapport(d, m)
+        cav = V.cavalier(d)
+        print("  %-26s %s" % ("cavalier à seat_0", "ok" if not cav else "%d : %s" % (len(cav), cav[:6])))
     return m
 
 

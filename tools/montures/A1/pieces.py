@@ -28,19 +28,22 @@ def eye(m, head, name, center, side, size=(1.6, 1.6), glow="lueur", tone="orange
     return g
 
 
-def saddle(m, parent, top_y, z0, z1, width, color="cuir", pommel_h=3.0, cantle_h=2.6, seat_dz=0.0):
-    """Selle : tapis, siège, pommeau et troussequin. Rend (seat_y, z du milieu du siège)."""
+def saddle(m, parent, top_y, z0, z1, width, color="cuir", pommel_h=3.0, cantle_h=2.6, seat_dz=0.0, lift=1.0):
+    """Selle : tapis, siège épais (lift), pommeau en corne étroite (il passe entre les jambes du cavalier, que Minecraft
+    tend vers l'avant), troussequin. Rend (os, seat_y, z du milieu du siège)."""
     b = m.bone("saddle", parent, (0, top_y, (z0 + z1) / 2))
     w = width
+    seat = top_y + 1.8 + lift
     m.box(b, "tapis", (-w / 2 - 0.6, top_y - 0.2, z0 - 0.8), (w / 2 + 0.6, top_y + 0.7, z1 + 0.8), "cuir_rouge",
           face_opts={"up": {"stitch": True}})
-    m.box(b, "siege", (-w / 2 + 0.8, top_y + 0.7, z0 + 1.2), (w / 2 - 0.8, top_y + 1.8, z1 - 1.2), color)
-    m.box(b, "pommeau", (-w / 2 + 1.4, top_y + 0.7, z0), (w / 2 - 1.4, top_y + pommel_h, z0 + 2.0), color)
-    m.box(b, "pommeau_tete", (-1.3, top_y + pommel_h, z0 + 0.2), (1.3, top_y + pommel_h + 1.1, z0 + 1.6), "laiton")
-    m.box(b, "troussequin", (-w / 2 + 0.9, top_y + 0.7, z1 - 2.0), (w / 2 - 0.9, top_y + cantle_h, z1), color)
-    m.box(b, "troussequin_bord", (-w / 2 + 0.7, top_y + cantle_h - 0.6, z1 - 2.2), (w / 2 - 0.7, top_y + cantle_h + 0.2, z1 + 0.2),
-          "laiton")
-    return b, top_y + 1.8, (z0 + z1) / 2 + seat_dz
+    m.box(b, "siege", (-w / 2 + 0.8, top_y + 0.7, z0 + 1.2), (w / 2 - 0.8, seat, z1 - 1.2), color)
+    ph = top_y + pommel_h + lift * 0.5
+    m.box(b, "pommeau", (-1.1, top_y + 0.7, z0 + 0.2), (1.1, ph, z0 + 1.6), color)
+    m.box(b, "pommeau_tete", (-1.1, ph, z0 + 0.1), (1.1, ph + 1.0, z0 + 1.7), "laiton")
+    ch = top_y + cantle_h + lift
+    m.box(b, "troussequin", (-w / 2 + 0.9, top_y + 0.7, z1 - 2.0), (w / 2 - 0.9, ch, z1), color)
+    m.box(b, "troussequin_bord", (-w / 2 + 0.7, ch - 0.6, z1 - 2.2), (w / 2 - 0.7, ch + 0.2, z1 + 0.2), "laiton")
+    return b, seat, (z0 + z1) / 2 + seat_dz
 
 
 def stirrups(m, saddle_bone, x_out, top_y, z, low_y, mat_strap="cuir"):
@@ -53,9 +56,10 @@ def stirrups(m, saddle_bone, x_out, top_y, z, low_y, mat_strap="cuir"):
         m.box(saddle_bone, "etrier", (x - 0.4, low_y + 0.5, z + 0.9), (x + 0.4, low_y + 1.8, z + 1.4), "fer")
 
 
-def bedroll(m, bone, center, length, radius, mat="cuir", straps="laiton", axis="x"):
+def bedroll(m, bone, center, length, radius, mat="cuir", straps="laiton", axis="x", **kw):
     """Paquetage roulé (prisme octogonal) avec deux sangles."""
-    m.octo(bone, "rouleau", center, axis, radius, length, mat, stitch=False)
+    kw.setdefault("stitch", False)
+    m.octo(bone, "rouleau", center, axis, radius, length, mat, **kw)
     c = np.asarray(center, float)
     for k in (-1, 1):
         off = np.zeros(3)

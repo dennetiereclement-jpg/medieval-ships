@@ -59,6 +59,7 @@ PAL = {
     "cuir_rouge": ["#a5512f", "#8a4126", "#72351f", "#5c2a19", "#432012"],
     "bois": ["#9a6a40", "#835734", "#6d472a", "#583821", "#422a18"],
     "fer": ["#5b5a57", "#4a4947", "#3c3b39", "#2f2e2d", "#232221"],
+    "bois_clair": ["#c99c60", "#b2864f", "#997142", "#7e5b35", "#614628"],
     "ivoire": ["#f4ecd6", "#e6dbbe", "#d4c6a2", "#bba985", "#9a8a68"],
     "noir": ["#4a423c", "#3a332e", "#2c2622", "#201b18", "#161210"],
     "toile": ["#d8c39a", "#c4ad84", "#ad966e", "#93805c", "#776849"],
@@ -66,10 +67,12 @@ PAL = {
     "cheval_cou": ["#5e4430", "#4f3826", "#42301f", "#352619", "#291d13"],
     "crin_gris": ["#a9a8a2", "#8f8e88", "#7a7974", "#65645f", "#4f4e4a"],
     "museau_bois": ["#a87a4c", "#8f6640", "#7a5535", "#64452b", "#4d3420"],
-    "sanglier": ["#7a6a58", "#665747", "#544739", "#43382d", "#332a22"],
+    "sanglier": ["#8a7a68", "#746555", "#615446", "#4e4339", "#3c332b"],
+    "sanglier_patte": ["#806548", "#6c553c", "#5a4631", "#483827", "#372a1e"],
     "sanglier_groin": ["#c8996a", "#b48558", "#9e7249", "#855e3c", "#6a4a2f"],
     "loup": ["#ecebe6", "#d3d1ca", "#b5b2aa", "#96938b", "#76736c"],
     "loup_sombre": ["#a8a59d", "#8f8c84", "#78756e", "#615e58", "#4b4844"],
+    "loup_museau": ["#e6d4ae", "#d2bb92", "#b9a17a", "#9d8763", "#7d6b4d"],
     "ours": ["#8e6640", "#7a5534", "#66462a", "#533821", "#3f2a18"],
     "ours_museau": ["#c09a6c", "#a9855a", "#93714b", "#7a5c3c", "#60472e"],
     "raptor_gris": ["#a3a29d", "#8b8a85", "#76756f", "#62615c", "#4e4d49"],
@@ -130,7 +133,7 @@ def p_fur(w, h, face, rng, o):
             img[y:y + L, x] = mul(img[y:y + L, x], 0.86)
     if o.get("patch") is not None:  # taches d'une seconde fourrure (loup gris et blanc)
         Q = pal(o["patch"])
-        m = _lowres(rng, w, h, 3) > (1.0 - o.get("patch_amt", 0.35))
+        m = _lowres(rng, w, h, o.get("patch_cell", 3)) > (1.0 - o.get("patch_amt", 0.35))
         j = _quant(np.clip(rng.random((h, w)) * 0.9 + 0.05, 0, 0.999), len(Q))
         img[m] = np.array(Q)[j][m]
     return _rgba(img)
@@ -623,6 +626,34 @@ class Model:
                     ch.origin = list(o2)
                     ch.rot = euler_zyx(Rh @ rot_bb(ch.rot))
         walk(b)
+
+    def translate_bone(self, bone, d):
+        """Déplace un os, ses cubes et ses os enfants de d (pixels)."""
+        b = self.bones[bone] if isinstance(bone, str) else bone
+        d = np.asarray(d, float)
+
+        def walk(x):
+            x.pivot = list(np.asarray(x.pivot) + d)
+            for ch in x.children:
+                if isinstance(ch, Bone):
+                    walk(ch)
+                else:
+                    ch.frm = list(np.asarray(ch.frm) + d)
+                    ch.to = list(np.asarray(ch.to) + d)
+                    ch.origin = list(np.asarray(ch.origin) + d)
+        walk(b)
+
+    def rotate_elems(self, elems, rot, about):
+        """Tourne au repos une liste de cubes (une sous-partie d'un os) autour du point about."""
+        c = np.asarray(about, float)
+        Rh = rot_bb(rot)
+        for ch in elems:
+            o = np.asarray(ch.origin, float)
+            o2 = Rh @ (o - c) + c
+            ch.frm = list(np.asarray(ch.frm) - o + o2)
+            ch.to = list(np.asarray(ch.to) - o + o2)
+            ch.origin = list(o2)
+            ch.rot = euler_zyx(Rh @ rot_bb(ch.rot))
 
     def marker(self, parent, name, pos):
         """Repère : groupe vide dont seul le pivot compte (seat_*, smoke_*, hitch_*)."""

@@ -1,0 +1,31 @@
+{
+  "id": "loup_vapeur",
+  "sorte": "animal",
+  "modele": "medievalships:montures/loup_vapeur",
+  "taille": [
+    1.4,
+    1.8
+  ],
+  "echelle": 1.0,
+  "allure": "quadrupede",
+  "vitesse": {
+    "pas": 3.8,
+    "course": 10.0,
+    "acceleration": 3.6,
+    "virage": 7.5,
+    "recul": 2.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 6.0,
+    "hauteur": 2.4
+  },
+  "sons": {
+    "pas": "minecraft:entity.wolf.step",
+    "cri": "minecraft:entity.wolf.ambient",
+    "souffle": "minecraft:entity.wolf.pant",
+    "meca": "medievalships:vehicle.steam.hiss"
+  },
+  "fumee": "vapeur"
+}

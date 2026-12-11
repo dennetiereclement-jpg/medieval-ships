@@ -205,3 +205,37 @@ if __name__ == "__main__":
     ident = sys.argv[1]
     d, _ = rendu.load(os.path.join(montlib.ASSETS, "models/entity/montures/%s.bbmodel" % ident))
     rapport(d)
+
+
+# ---------------------------------------------------------------------------------------------------------- cavalier
+def _obb_dir(center, direction, half):
+    z = np.asarray(direction, float)
+    z = z / np.linalg.norm(z)
+    up = np.array([0.0, 1.0, 0.0])
+    x = np.cross(up, z)
+    x = x / np.linalg.norm(x)
+    y = np.cross(z, x)
+    return ("cavalier", (), np.asarray(center, float), np.stack([x, y, z], 1), np.asarray(half, float))
+
+
+def cavalier(d, hip_dy=1.0, tol=0.5):
+    """Le joueur assis à seat_0 dans la pose de monte de Minecraft (jambes presque à l'horizontale vers l'avant, écartées
+    de 18°, bras et tête ignorés) : rend les cubes du modèle qu'il traverse de plus de tol pixels, hors siège et tapis de
+    selle (on s'assoit dessus)."""
+    piv, _ = rendu.groups(d)
+    seat = np.array(piv["seat_0"][0], float)
+    hip = seat + (0, hip_dy, 0)
+    parts = [("torse", ("cavalier", (), hip + (0, 6.0, 0), np.eye(3), np.array([4.0, 6.0, 2.0])))]
+    a9, a18 = np.radians(9), np.radians(18)
+    for s, k in ((-1, "g"), (1, "d")):
+        dr = np.array([s * np.sin(a18) * np.cos(a9), -np.sin(a9), -np.cos(a18) * np.cos(a9)])
+        parts.append(("jambe_" + k, _obb_dir(hip + (s * 1.9, 0, 0) + dr * 6.0, dr, (2.0, 2.0, 6.0))))
+    out = []
+    for e in obbs(d, {}):
+        if e[0].startswith(("siege", "tapis")):
+            continue
+        for nm, p in parts:
+            dd = depth(p, e)
+            if dd > tol:
+                out.append((round(float(dd), 2), nm, e[0]))
+    return sorted(out, reverse=True)

@@ -31,7 +31,7 @@ def build():
     body = m.bone("body", root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps (sous l'armure)
     m.box(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", pal="cheval_cou")
-    m.box(body, "corps_garrot", (-HW + 0.6, BACK - 0.2, -16.0), (HW - 0.6, BACK + 1.0, -7.0), "fur", pal="cheval_cou")
+    m.box(body, "corps_garrot", (-HW + 0.6, BACK - 0.2, -16.0), (HW - 0.6, BACK + 0.6, -10.0), "fur", pal="cheval_cou")
     # ------------------------------------------------------------------ armure de flanc
     for s, k in SIDES:
         xin = s * HW
@@ -51,8 +51,8 @@ def build():
                  bars=2, frame="bronze")
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.3, 23.6, 11.6), "x", s, r=4.8, teeth=8, depth=1.0)
         # col doré en V autour de l'encolure (poitrail -> dessus de l'épaule)
-        m.beam(body, "col_dore_" + k, (s * (HW + 1.5), 25.4, -19.0), (s * (HW + 1.5), PT + 0.9, -10.2), (0.5, 1.0), "laiton")
-        m.beam(body, "col_dore_haut_" + k, (s * (HW + 0.6), PT + 0.9, -10.2), (s * 3.6, PT + 1.1, -10.0), (1.0, 0.9), "laiton")
+        m.beam(body, "col_dore_" + k, (s * (HW + 1.5), 25.4, -19.0), (s * (HW + 1.5), PT + 0.9, -11.4), (0.5, 1.0), "laiton")
+        m.beam(body, "col_dore_haut_" + k, (s * (HW + 0.6), PT + 0.9, -11.4), (s * 3.6, PT + 1.1, -11.2), (1.0, 0.9), "laiton")
     # poitrail d'acier, bord doré, petit blason carré
     m.box(body, "poitrail", (-HW - 1.0, 20.2, Z0 - 1.6), (HW + 1.0, 26.4, Z0 - 0.4), "acier_riv",
           border=("acier_sombre", 1), rivet_step=5)
@@ -83,7 +83,7 @@ def build():
     m.beam(neck, "gorge", base + (0, 4.6, -3.4), top + (0, -4.8, -2.8), (7.0, 3.2), "fur", pal="cheval_cou")
     # crinière : grandes plaques grises en gradins, de la nuque au garrot
     nb = 8
-    for i in range(nb):
+    for i in range(nb - 1):  # la dernière plaque, au garrot, gênerait les jambes du cavalier
         t = i / (nb - 1.0)
         p = np.array([0, 49.4 - 14.6 * t, -18.2 + 6.4 * t])
         h = 5.8 - 1.8 * t
