@@ -209,6 +209,30 @@ final class CaravanArmorGameTest {
 				shot.accept("caravanes_1492_bivouac" + (k == 0 ? "" : "_2"));
 				log.accept("caravanes 1.49.2: camp: capture " + k + ", the horse's activity " + (int) e[6]);
 			}
+			// 1.49.4 (équipe C) : le cheval bardé qui broute (au foin) ; la tête et l'encolure suivent, de près à sa gauche
+			double[] graze = null;
+			for (int t = 0; t < 900 && graze == null; t += 10) {
+				context.waitTicks(10);
+				graze = server.computeOnServer(srv -> {
+					CaravanEntity c = active(srv);
+					double[] h = c == null ? null : c.bivouac149().testHorse();
+					if (h == null || (int) h[4] != fr.medievalships.core.caravan.CaravanCamp.GRAZE) {
+						return null;
+					}
+					double[] w = c.pose().toWorld(h[0], 0, h[2]);
+					double yaw = Math.toRadians(c.getYaw() + h[3]);
+					double fx = -Math.sin(yaw), fz = Math.cos(yaw), lx = fz, lz = -fx;
+					return new double[] {w[0] + fx * 1.4 + lx * 2.0, c.getY() + 1.5, w[2] + fz * 1.4 + lz * 2.0, w[0] + fx * 0.6, c.getY() + 0.6,
+							w[2] + fz * 0.6};
+				});
+			}
+			if (graze != null) {
+				context.waitTicks(20);
+				JungleGameTest.look(server, graze[0], graze[1], graze[2], graze[3], graze[4], graze[5]);
+				context.waitTicks(10);
+				shot.accept("caravanes_1494_broute");
+			}
+			log.accept("caravanes 1.49.4: camp: the barded horse grazing " + (graze != null));
 			server.runCommand("gamemode creative @a");
 		}
 		command(server, "execute as @p run caravane renvoyer");
@@ -217,6 +241,152 @@ final class CaravanArmorGameTest {
 			return null;
 		});
 		context.waitTicks(10);
+	}
+
+	// 1.49.4 (équipe C) : la quatrième passe en jeu. Les 10 bardes lues avec leur niveau de détail allégé et leur cimier ; la
+	// caravane royale attelée à l'arrêt (trois quarts avant, de haut par l'arrière : le motif de croupe, la croupière, le
+	// cimier) ; la vraie vue de pilotage (le conducteur sur son banc, la caméra telle qu'elle est, sans rien régler), tournée
+	// par le regard libre puis remise ; au galop vue du banc (le tissu flotte : son flottement lu côté client) ; la barde
+	// archimage de nuit (ses pièces luisent) ; boue et poussière, puis neige posées sur la caravane (la patine de la 1.49.1,
+	// coupée pour les tests d'avant elle, remise le temps des captures) : la couche de la barde dessinée.
+	private static void pass1494(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check, Consumer<String> log,
+			Consumer<String> shot, double cx, double cz) {
+		String lods = context.computeOnClient((MinecraftClient c) -> {
+			CaravanModels.Horse horse = CaravanModels.horse();
+			if (horse == null) {
+				return "no horse";
+			}
+			int both = 0;
+			for (CaravanType t : CaravanType.ALL) {
+				CaravanModels.Armor a = CaravanModels.armor(t, horse);
+				if (a != null && a.lod() != null && a.lod().pans.isEmpty() && a.crest()) {
+					both++;
+				}
+			}
+			return (horse.external() ? "external " : "fallback ") + both;
+		});
+		check.accept(lods.endsWith(" 10"), "caravanes 1.49.4: the ten bardings with a lighter level of detail (pans hanging) and a crest (" + lods + ")");
+		server.computeOnServer(srv -> {
+			CaravanManager.dismiss(me(srv), "renvoi");
+			return null;
+		});
+		context.waitTicks(5);
+		int id = summonRoyal(server, cx, cz);
+		context.waitTicks(12);
+		if (id < 0) {
+			check.accept(false, "caravanes 1.49.4: the royal caravan summoned");
+			return;
+		}
+		view(context, server, server.computeOnServer(srv -> around(active(srv), 2.5, 2.2, 1.9, 0.3, 1.05)), 12);
+		shot.accept("caravanes_1494_arret");
+		server.runCommand("gamemode spectator @a");
+		view(context, server, server.computeOnServer(srv -> around(active(srv), -2.4, 1.1, 3.4, 0.0, 1.0)), 10);
+		shot.accept("caravanes_1494_dessus");
+		server.runCommand("gamemode creative @a");
+		context.waitTicks(4);
+
+		// ---- the pilot's view: on the driver's bench, the pilot camera as it is
+		boolean boarded = server.computeOnServer(srv -> CaravanApi.board(active(srv), player(srv), fr.medievalships.core.caravan.CaravanSpec.DRIVER));
+		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.THIRD_PERSON_BACK));
+		context.waitTicks(40);
+		shot.accept("caravanes_1494_pilote");
+		context.runOnClient((MinecraftClient c) -> {
+			for (int i = 0; i < 6; i++) {
+				fr.medievalships.client.vehicle.VehicleCamera.look(c.player, 60, 0);
+			}
+		});
+		context.waitTicks(4);
+		shot.accept("caravanes_1494_pilote_cote");
+		context.runOnClient((MinecraftClient c) -> {
+			for (int i = 0; i < 6; i++) {
+				fr.medievalships.client.vehicle.VehicleCamera.look(c.player, -60, 0);
+			}
+		});
+		context.waitTicks(4);
+		server.computeOnServer(srv -> {
+			active(srv).testRoll(0.26, 50);
+			return null;
+		});
+		double flutter = 0;
+		for (int t = 0; t < 50; t++) {
+			context.waitTick();
+			double fl = context.computeOnClient((MinecraftClient c) -> {
+				CaravanEntity e = clientCaravan(c, id);
+				return e != null && e.renderData instanceof CaravanAnim a ? a.cloth148.flutter() : 0.0;
+			});
+			flutter = Math.max(flutter, fl);
+			if (t == 34) {
+				shot.accept("caravanes_1494_pilote_galop");
+			}
+		}
+		log.accept("caravanes 1.49.4: on the driver's bench " + boarded + "; at full speed the cloth floats up to " + f(flutter) + " deg");
+		check.accept(boarded && flutter > 0.5 && flutter <= ArmorCloth.MAX_FLUTTER + 1e-6,
+				"caravanes 1.49.4: driven at full speed, the cloth floats behind the strides (" + boarded + ", " + f(flutter) + " deg)");
+		context.runOnClient((MinecraftClient c) -> c.options.setPerspective(Perspective.FIRST_PERSON));
+		server.runCommand("ride @p dismount");
+		server.computeOnServer(srv -> {
+			CaravanManager.dismiss(me(srv), "renvoi");
+			return null;
+		});
+		context.waitTicks(10);
+
+		// ---- at night, the archimage's barding: its gems and its star glow
+		JungleGameTest.tp(server, cx + 6, Y, cz, 90, 0);
+		typed(server, "caravane armure archimage");
+		int night = summonRoyal(server, cx, cz);
+		server.runCommand("time set 18000");
+		context.waitTicks(15);
+		if (night >= 0) {
+			view(context, server, server.computeOnServer(srv -> around(active(srv), 2.5, 2.2, 1.9, 0.3, 1.05)), 12);
+			shot.accept("caravanes_1494_nuit");
+		}
+		server.runCommand("time set 6000");
+		typed(server, "caravane armure auto");
+		server.computeOnServer(srv -> {
+			CaravanManager.dismiss(me(srv), "renvoi");
+			return null;
+		});
+		context.waitTicks(8);
+
+		// ---- the patina on the barding: mud and dust on the bottom of the skirts, then snow on the croup and the saddle
+		fr.medievalships.core.caravan.CaravanSettings cs = ConfigManager.server().caravanes;
+		final boolean patinaBefore = cs.patina;
+		cs.patina = true;
+		int dirty = summonRoyal(server, cx, cz);
+		context.waitTicks(10);
+		long armors0 = context.computeOnClient((MinecraftClient c) -> fr.medievalships.client.render.CaravanPatinaView.armors);
+		if (dirty >= 0) {
+			server.computeOnServer(srv -> {
+				fr.medievalships.caravan.CaravanPatinaServer.test(active(srv), 0.9, 0.6, 0, true);
+				return null;
+			});
+			context.waitTicks(20);
+			view(context, server, server.computeOnServer(srv -> around(active(srv), 1.4, 2.3, 1.7, 0.1, 0.55)), 10);
+			shot.accept("caravanes_1494_boue");
+			server.computeOnServer(srv -> {
+				fr.medievalships.caravan.CaravanPatinaServer.test(active(srv), 0, 0, 0.95, true);
+				return null;
+			});
+			context.waitTicks(20);
+			server.runCommand("gamemode spectator @a");
+			view(context, server, server.computeOnServer(srv -> around(active(srv), -2.2, 1.6, 3.2, 0.1, 1.1)), 10);
+			shot.accept("caravanes_1494_neige");
+			server.runCommand("gamemode creative @a");
+		}
+		long armors1 = context.computeOnClient((MinecraftClient c) -> fr.medievalships.client.render.CaravanPatinaView.armors);
+		log.accept("caravanes 1.49.4: the barding's patina drawn " + (armors1 - armors0) + " times");
+		check.accept(dirty >= 0 && armors1 > armors0, "caravanes 1.49.4: the barding takes the caravan's mud, dust and snow (" + (armors1 - armors0) + " frames)");
+		server.computeOnServer(srv -> {
+			CaravanEntity c = active(srv);
+			if (c != null) {
+				fr.medievalships.caravan.CaravanPatinaServer.test(c, 0, 0, 0, false);
+			}
+			CaravanManager.dismiss(me(srv), "renvoi");
+			fr.medievalships.caravan.CaravanPatinaServer.forget(srv.getOverworld(), me(srv));
+			return null;
+		});
+		cs.patina = patinaBefore;
+		context.waitTicks(8);
 	}
 
 	static void run(ClientGameTestContext context, TestServerContext server, BiConsumer<Boolean, String> check, Consumer<String> log,
@@ -348,6 +518,7 @@ final class CaravanArmorGameTest {
 		check.accept(posed1 - posed0 > 20, "caravanes 1.48: the pans posed frame by frame (" + (posed1 - posed0) + ")");
 		check.accept(shotTaken, "caravanes 1.48: the horse at full speed photographed in profile");
 		context.waitTicks(10);
+		pass1494(context, server, check, log, shot, cx, cz); // 1.49.4 (équipe C)
 
 		// ---- the 1.47 finery worn with a barding: the royal's own, then the dragon hunters' (horns and crest)
 		server.computeOnServer(srv -> {
