@@ -417,23 +417,63 @@ def leg_names(m):
     return [b for b in m.order if b.startswith("leg_") and not b.endswith("_low")]
 
 
+AMP = {"lourd": 0.75, "rampant": 0.6}
+
+
+def allure_of(mid):
+    try:
+        return __import__(mid).FICHE.get("allure", "quadrupede")
+    except Exception:
+        return "quadrupede"
+
+
 def extreme_poses(m):
     """Les poses que le socle jouera (brief §3) : pattes ±35°, genou plié, tête et cou ±25°, queue ±30° par segment,
-    mâchoire, oreilles, ailes, lanternes, engrenages, roulis du corps."""
+    mâchoire, oreilles, ailes, lanternes, engrenages, roulis du corps. Pattes croisées (avant et arrière d'un même côté
+    qui se rapprochent ou s'écartent, comme au galop) : ±35° fois l'échelle d'allure du socle (lourd 0,75, rampant 0,6)."""
     P = []
     legs = leg_names(m)
+    allure = allure_of(m.id)
+    amp = 35 * AMP.get(allure, 1.0)
+    order = ["leg_fl", "leg_fr", "leg_bl", "leg_br"]
     for s in (-1, 1):
         P.append(("pattes %+d°" % (35 * s), {b: (35 * s, 0, 0) for b in legs}))
-        P.append(("pattes croisées %+d°" % (35 * s), {b: ((35 if (i % 2 == 0) else -35) * s, 0, 0) for i, b in enumerate(legs)}))
+        if all(b in legs for b in order):
+            # avant et arrière d'un même côté en sens contraires (les deux côtés à l'opposé l'un de l'autre)
+            sg = {"leg_fl": 1, "leg_br": 1, "leg_fr": -1, "leg_bl": -1}
+            P.append(("pattes croisées %+.0f°" % (amp * s), {b: (amp * s * sg[b], 0, 0) for b in order}))
+        else:
+            P.append(("pattes alternées %+d°" % (35 * s), {b: ((35 if (i % 2 == 0) else -35) * s, 0, 0) for i, b in enumerate(legs)}))
+        if allure == "rampant":
+            # la tortue rame : lacet ±20°, soulèvement ±6° (MontureRig, allure rampante)
+            P.append(("rame lacet %+d°" % (20 * s), {b: (0, 20 * s * (1 if i % 2 == 0 else -1), 0) for i, b in enumerate(order) if b in legs}))
+            P.append(("rame soulevée %+d°" % (6 * s), {b: (0, 0, 6 * s * (-1 if i % 2 == 0 else 1)) for i, b in enumerate(order) if b in legs}))
+        # genou (bornes du socle, MontureRig : de -45° à +5°). Le socle plie le genou au plus fort quand la patte passe
+        # sous le corps (genou = -k.max(0, cos a), patte = A.sin a) : au pire 0,707 x 35° avec 0,707 x 45°
         low = {}
         for b in legs:
-            low[b] = (35 * s, 0, 0)
+            low[b] = (25 * s, 0, 0)
             if b + "_low" in m.groups:
-                low[b + "_low"] = (-40 * s, 0, 0)
-        P.append(("pattes %+d° genou %+d°" % (35 * s, -40 * s), low))
+                low[b + "_low"] = (-32, 0, 0)
+        P.append(("foulée %+d° genou -32°" % (25 * s), low))
         if s < 0:
             # pattes écartées vers l'extérieur (gauche -X : rotation -Z ; droite +X : +Z)
             P.append(("pattes écartées 6° vers l'extérieur", {b: (0, 0, -6 if b.endswith(("l", "fl", "bl")) else 6) for b in legs}))
+    lows = {b + "_low": (-45, 0, 0) for b in legs if b + "_low" in m.groups}
+    if lows:
+        P.append(("genoux -45°", lows))
+        # saut (MontureRig, en l'air) : bipède 15° / -10°, genoux -35° ; quadrupède avant 22°, arrière -18°, genoux -38°
+        jump = {}
+        for i, b in enumerate(legs):
+            if b in ("leg_l", "leg_r"):
+                jump[b] = (15 if b == "leg_l" else -10, 0, 0)
+                k = -35
+            else:
+                jump[b] = (22 if b in ("leg_fl", "leg_fr") else -18, 0, 0)
+                k = -38
+            if b + "_low" in m.groups:
+                jump[b + "_low"] = (k, 0, 0)
+        P.append(("saut", jump))
     # tête ±25° : la tête seule, le cou seul, ou les deux pour 25° au total
     for s in (-1, 1):
         for ax, nm in ((0, "tangage"), (1, "lacet")):
@@ -456,8 +496,9 @@ def extreme_poses(m):
     tails = [b for b in ("tail", "tail_2", "tail_3") if b in m.groups]
     if tails:
         for s in (-1, 1):
+            # lacet : ±30° à chaque segment (cumulé) ; tangage : ±30° à la base, 0,3 x aux segments suivants (MontureRig)
             P.append(("queue lacet %+d°" % (30 * s), {b: (0, 30 * s, 0) for b in tails}))
-            P.append(("queue tangage %+d°" % (30 * s), {b: (30 * s, 0, 0) for b in tails}))
+            P.append(("queue tangage %+d°" % (30 * s), {b: ((30 if b == "tail" else 9) * s, 0, 0) for b in tails}))
     if "jaw" in m.groups:
         P.append(("mâchoire ouverte 25° (-X)", {"jaw": (-25, 0, 0)}))
     for e in ("ear_l", "ear_r"):
@@ -465,16 +506,23 @@ def extreme_poses(m):
             P.append(("oreilles ±20°", {"ear_l": (20, 0, -20), "ear_r": (20, 0, 20)}))
             break
     if "wing_l" in m.groups:
-        for s in (-1, 1):
-            P.append(("ailes battement %+d°" % (25 * s), {"wing_l": (0, 0, 25 * s), "wing_r": (0, 0, -25 * s)}))
-            P.append(("ailes lacet %+d°" % (15 * s), {"wing_l": (0, 15 * s, 0), "wing_r": (0, -15 * s, 0)}))
+        # ailes repliées : le socle ne les ouvre que vers l'extérieur, de 0 à 25° (gauche -Z, droite +Z)
+        for a in (12, 25):
+            P.append(("ailes ouvertes %d°" % a, {"wing_l": (0, 0, -a), "wing_r": (0, 0, a)}))
+    # lanternes et chaînes en pendule (MontureRig) : avant/arrière jusqu'à SWING_MAX = 25°, de côté jusqu'à 15 + 3,3 = 18°
+    # (virage), les deux à la fois, et avec la tête tournée
     lanterns = [b for b in m.order if b.startswith(("lantern_", "chain_"))]
     if lanterns:
         for s in (-1, 1):
-            P.append(("lanternes avant/arrière %+d°" % (35 * s), {b: (35 * s, 0, 0) for b in lanterns}))
-            P.append(("lanternes côté %+d°" % (35 * s), {b: (0, 0, 35 * s) for b in lanterns}))
-            P.append(("lanternes + tête %+d°" % (25 * s), dict({b: (35 * s, 0, 35 * s) for b in lanterns},
-                                                                **{"head": (25 * s, 25 * s, 0)})))
+            P.append(("lanternes avant/arrière %+d°" % (25 * s), {b: (25 * s, 0, 0) for b in lanterns}))
+            P.append(("lanternes côté %+d°" % (18 * s), {b: (0, 0, 18 * s) for b in lanterns}))
+            for s2 in (-1, 1):
+                P.append(("lanternes %+d° / %+d°" % (25 * s, 18 * s2), {b: (25 * s, 0, 18 * s2) for b in lanterns}))
+            # en virage le socle tourne cou et tête (lacet) et pousse la lanterne de côté ; hochement de galop ±6°
+            for s2 in (-1, 1):
+                P.append(("lanternes + tête %+d° / %+d°" % (25 * s, 25 * s2),
+                          dict({b: (25 * s, 0, 18 * s2) for b in lanterns},
+                               **{"head": (6 * s, 12.5 * s2, 0), "neck": (6 * s, 12.5 * s2, 0)})))
     gears = [b for b in m.order if b.startswith("gear_")]
     for ang in (11, 22, 33):
         pose = {}
@@ -572,8 +620,12 @@ def buried(ob, i, j, flesh, pose_moved, n=5):
 
 
 def adjacent(m, a, b):
-    """Deux os qui se touchent à une articulation : parent et enfant, ou le haut d'une patte (dans root) et le corps."""
+    """Deux os qui se touchent à une articulation : parent et enfant, le haut d'une patte (dans root) et le corps, ou deux
+    segments de la queue (une même chair continue : les plumes de l'éventail naissent toutes dans le croupion)."""
     if m.parent.get(a) == b or m.parent.get(b) == a:
+        return True
+    tails = ("tail", "tail_2", "tail_3")
+    if a in tails and b in tails:
         return True
     legs = {x for x in m.order if x.startswith(("leg_", "wing_")) and not x.endswith("_low")}
     return (a in legs and b == "body") or (b in legs and a == "body")

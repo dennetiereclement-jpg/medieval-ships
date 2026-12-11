@@ -1,0 +1,30 @@
+{
+  "id": "coureur_vapeur",
+  "sorte": "animal",
+  "modele": "medievalships:montures/coureur_vapeur",
+  "taille": [
+    1.0,
+    2.6
+  ],
+  "echelle": 1.0,
+  "allure": "bipede",
+  "vitesse": {
+    "pas": 4.5,
+    "course": 10.5,
+    "acceleration": 4.0,
+    "virage": 8.5,
+    "recul": 2.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 6.5,
+    "hauteur": 2.8
+  },
+  "sons": {
+    "pas": "minecraft:entity.chicken.step",
+    "cri": "minecraft:entity.parrot.ambient",
+    "souffle": "minecraft:entity.chicken.ambient",
+    "meca": "minecraft:block.piston.contract"
+  }
+}

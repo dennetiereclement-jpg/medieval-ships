@@ -381,12 +381,14 @@ class Model:
     # ------------------------------------------------------------------ pièces paramétriques
 
     def gear(self, bone, name, center, axis, radius, thick, mat="gold", teeth=10, hub_mat="bronze", spokes=True,
-             tooth=None, hole_mat=None):
-        """Engrenage en volume : jante en anneau de cubes, dents, moyeu et rayons en croix. axis : 'x', 'y' ou 'z'."""
+             tooth=None, hole_mat=None, segs=None, ring=None):
+        """Engrenage en volume : jante en anneau de cubes, dents, moyeu et rayons en croix. axis : 'x', 'y' ou 'z'.
+        segs : nombre de segments de la jante (par défaut un par dent) ; ring : largeur de la jante."""
         cx, cy, cz = center
-        ring_w = max(1.0, radius * 0.28)
+        ring_w = ring or max(1.0, radius * 0.28)
         tooth = tooth or (max(1.0, radius * 0.3), max(1.0, radius * 0.32))
-        n = max(8, teeth)
+        n = segs or max(8, teeth)
+        nt = n if segs is None else teeth
 
         def place(u, v, su, sv, sn, nm, m, ang):
             # u, v dans le plan du disque ; ang : rotation dans ce plan (degrés)
@@ -411,8 +413,9 @@ class Model:
             r = radius - ring_w / 2
             u, v = r * math.cos(a), r * math.sin(a)
             place(u, v, ring_w, seg, thick, "%s_jante%d" % (name, i), mat, math.degrees(a))
+        for i in range(nt):
             # dent
-            a2 = a + math.pi / n
+            a2 = 2 * math.pi * i / nt + math.pi / nt
             rt = radius + tooth[1] / 2 - 0.15
             place(rt * math.cos(a2), rt * math.sin(a2), tooth[1], tooth[0], thick * 0.9, "%s_dent%d" % (name, i), mat,
                   math.degrees(a2))
