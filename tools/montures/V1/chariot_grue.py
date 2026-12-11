@@ -219,21 +219,21 @@ def build():
     zv = -2.2
     m.box(body, "cheville", (-0.04, 0.42, zv - 0.04), (0.04, YL - 0.08, zv + 0.04), "iron")
     shaft = m.bone("shaft", body, (0, 0.36, zv))
-    m.box(shaft, "volee", (-0.56, 0.3, zv - 0.06), (0.56, 0.42, zv + 0.06), "beam")
+    m.box(shaft, "volee", (-0.98, 0.3, zv - 0.06), (0.98, 0.42, zv + 0.06), "beam")
     tipz = HITCH[2] - 0.9
     for sx in (-1, 1):
-        a = np.array([sx * 0.46, 0.36, zv])
-        b = np.array([sx * 0.9, 1.25, tipz])
+        a = np.array([sx * 0.9, 0.36, zv])        # brancards ecartes : l'ours (0,83 de demi-largeur) passe entre
+        b = np.array([sx * 1.0, 1.25, tipz])
         m.beam(shaft, "brancard", a, b, 0.13, 0.14, "lbeam")
         m.box(shaft, "bout", (b[0] - 0.09, b[1] - 0.09, b[2] - 0.11), (b[0] + 0.09, b[1] + 0.09, b[2] + 0.03), "gold")
         for t in (0.35, 0.68):
             p = a + (b - a) * t
             m.box(shaft, "frette", (p[0] - 0.09, p[1] - 0.09, p[2] - 0.04), (p[0] + 0.09, p[1] + 0.09, p[2] + 0.04),
                   "iron")
-        lo, hi = sorted((sx * 0.56, sx * 0.6))
+        lo, hi = sorted((sx * 0.98, sx * 1.02))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
     pal = a + (b - a) * 0.2
-    m.box(shaft, "palonnier", (-0.66, pal[1] - 0.06, pal[2] - 0.06), (0.66, pal[1] + 0.06, pal[2] + 0.06), "beam")
+    m.box(shaft, "palonnier", (-0.84, pal[1] - 0.06, pal[2] - 0.06), (0.84, pal[1] + 0.06, pal[2] + 0.06), "beam")
     m.marker("hitch_0", HITCH, root)
 
     # -------------------------------------------------- places
@@ -309,6 +309,10 @@ def checks():
         out.append(("caisse pendule cote %+d" % a, {"crate": (0, 0, a)}, ["crate"], []))
         out.append(("lanternes tangage %+d" % a, {ln: (a, 0, 0) for ln in LANTERNS}, LANTERNS, []))
         out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
+    for a in (-1, 1):   # virage : roues et brancards tournent dans le meme sens
+        pose = {"steer_fl": (0, 30 * a, 0), "steer_fr": (0, 30 * a, 0)}
+        pose["shaft"] = (0, 15 * a, 0)
+        out.append(("braquage %+d et brancards %+d" % (30 * a, 15 * a), pose, ["shaft"], []))
     return out
 
 

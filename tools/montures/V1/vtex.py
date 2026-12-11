@@ -38,7 +38,7 @@ PAL = dict(
     brass=rgb("c08c34"), brass_l=rgb("e2b45a"), brass_d=rgb("7e561c"),
     iron=rgb("6e6a64"), iron_l=rgb("9c968c"), iron_ll=rgb("c4bdb0"), iron_d=rgb("46423e"), iron_dd=rgb("2a2826"),
     rust=rgb("8a5a30"),
-    steel=rgb("a49a86"), steel_l=rgb("c4bba6"), steel_d=rgb("766c5c"), steel_dd=rgb("4e463c"),
+    steel=rgb("b8ae94"), steel_l=rgb("d6cdb4"), steel_d=rgb("887c66"), steel_dd=rgb("564c40"),
     canvas=rgb("f0d6a0"), canvas_l=rgb("fcecc4"), canvas_d=rgb("d6b47c"), canvas_s=rgb("b08a56"),
     red=rgb("962418"), red_l=rgb("c03c26"), red_d=rgb("5e140c"), red_dd=rgb("3c0c08"),
     glow=rgb("ffc860"), glow_l=rgb("fff0b8"), glow_d=rgb("e88a2c"), glow_w=rgb("fffbe8"),

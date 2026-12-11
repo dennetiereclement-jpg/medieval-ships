@@ -29,7 +29,7 @@ ZC0, ZC1 = -1.48, 1.52      # habitacle
 YE = 2.86                   # haut des parois (dessous de la corniche)
 YK = 3.02                   # haut de la corniche
 XK = 1.12                   # debord de la corniche
-HITCH = [(-0.7, 0.0, -3.85), (0.7, 0.0, -3.85)]
+HITCH = [(-0.7, 0.0, -4.15), (0.7, 0.0, -4.15)]
 WIN = ((-1.14, -0.62), (0.62, 1.14))    # vitres laterales (z)
 YW0, YW1 = 1.86, 2.5                    # vitres (y)
 
@@ -310,6 +310,10 @@ def checks():
         out.append(("lanternes tangage %+d" % a, {ln: (a, 0, 0) for ln in LANTERNS}, LANTERNS, []))
         out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
         out.append(("rideaux %+d" % a, {c: (a, 0, 0) for c in CLOTHS}, CLOTHS, []))
+    for a in (-1, 1):   # virage : roues et timon tournent dans le meme sens
+        pose = {"steer_front": (0, 30 * a, 0)}
+        pose["shaft"] = (0, 15 * a, 0)
+        out.append(("braquage %+d et timon %+d" % (30 * a, 15 * a), pose, ["shaft"], []))
     return out
 
 

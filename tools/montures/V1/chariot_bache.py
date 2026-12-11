@@ -319,6 +319,10 @@ def checks():
         out.append(("lanternes tangage %+d" % a, {ln: (a, 0, 0) for ln in LANTERNS}, LANTERNS, []))
         out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
         out.append(("rabats %+d" % a, {"cloth_0": (a, 0, 0), "cloth_1": (a, 0, 0)}, ["cloth_0", "cloth_1"], []))
+    for a in (-1, 1):   # virage : roues et brancards tournent dans le meme sens
+        pose = {"steer_fl": (0, 30 * a, 0), "steer_fr": (0, 30 * a, 0)}
+        pose["shaft"] = (0, 15 * a, 0)
+        out.append(("braquage %+d et brancards %+d" % (30 * a, 15 * a), pose, ["shaft"], []))
     return out
 
 

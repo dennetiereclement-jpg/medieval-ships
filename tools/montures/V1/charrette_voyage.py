@@ -19,7 +19,7 @@ R = 0.6             # rayon des roues
 AXZ = 0.48          # essieu (vers l'arriere, comme sur l'image)
 WX = 0.98           # plan median des roues
 FL = 0.72           # dessus du plancher
-HITCH = (0.0, 0.0, -2.75)
+HITCH = (0.0, 0.0, -3.0)
 
 
 def build():
@@ -159,7 +159,7 @@ def build():
         m.box(shaft, "pied", (b[0] - 0.08, 0.0, b[2] + 0.02), (b[0] + 0.08, 0.08, b[2] + 0.18), "dbeam")
         m.box(shaft, "frette", (b[0] - 0.07, 0.48, b[2] + 0.03), (b[0] + 0.07, 0.54, b[2] + 0.17), "iron")
         m.box(shaft, "frette", (b[0] - 0.07, 0.16, b[2] + 0.03), (b[0] + 0.07, 0.22, b[2] + 0.17), "iron")
-    pal = a + (b - a) * 0.2
+    pal = a + (b - a) * ((-1.45 - zv) / (tipz - zv))   # palonnier sous le pare-choc, devant la queue du cheval
     m.box(shaft, "palonnier", (-0.62, pal[1] - 0.055, pal[2] - 0.05), (0.62, pal[1] + 0.055, pal[2] + 0.05), "beam")
     m.marker("hitch_0", HITCH, root)
 
