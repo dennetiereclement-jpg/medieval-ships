@@ -1,0 +1,32 @@
+{
+  "id": "locomobile",
+  "sorte": "autonome",
+  "modele": "medievalships:montures/locomobile",
+  "taille": [
+    2.4,
+    3.2
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 3.5,
+    "course": 8.0,
+    "acceleration": 1.2,
+    "virage": 3.5,
+    "recul": 2.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 8.0,
+    "hauteur": 3.2
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.wood.wheel_creak",
+    "cri": "medievalships:vehicle.steam.whistle",
+    "souffle": "medievalships:vehicle.steam.hiss",
+    "meca": "medievalships:vehicle.steam.engine_loop"
+  },
+  "propulsion": "vapeur",
+  "fumee": "fumee"
+}

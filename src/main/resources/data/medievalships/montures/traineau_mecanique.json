@@ -1,0 +1,51 @@
+{
+  "id": "traineau_mecanique",
+  "sorte": "attele",
+  "modele": "medievalships:montures/traineau_mecanique",
+  "taille": [
+    2.0,
+    2.8
+  ],
+  "echelle": 1.0,
+  "allure": "patins",
+  "vitesse": {
+    "pas": 4.0,
+    "course": 9.0,
+    "acceleration": 2.5,
+    "virage": 4.5,
+    "recul": 1.5
+  },
+  "pas_hauteur": 0.6,
+  "places": 2,
+  "camera": {
+    "distance": 8.0,
+    "hauteur": 3.0
+  },
+  "sons": {
+    "pas": "minecraft:block.snow.step",
+    "cri": "medievalships:vehicle.caravan.grelots",
+    "souffle": "medievalships:vehicle.steam.hiss",
+    "meca": "medievalships:vehicle.steam.gears_loop"
+  },
+  "attelage": {
+    "animal": "loup_vapeur",
+    "nombre": 2,
+    "positions": [
+      [
+        -0.625,
+        0.0,
+        -3.75
+      ],
+      [
+        0.625,
+        0.0,
+        -3.75
+      ]
+    ]
+  },
+  "terrain": {
+    "neige": 1.0,
+    "glace": 1.0,
+    "ailleurs": 0.4
+  }
+}

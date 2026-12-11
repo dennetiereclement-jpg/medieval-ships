@@ -1,0 +1,1330 @@
+"""Bibliothèque de l'équipe V2 (1.50.0) : les véhicules 16 à 20 des montures steampunk.
+
+    locomobile, moto_vapeur, chariot_marchand, traineau_mecanique, chariot_voile
+
+Chaque générateur (tools/montures/V2/<id>.py) décrit son véhicule en boîtes et en groupes, en pixels Blockbench ;
+cette bibliothèque fait le reste :
+
+  * l'ATLAS de la texture, peint en pixel art (palettes de 6 tons, bois en planches, fer riveté et rouillé, laiton,
+    cuivre, toile, cuir, verre allumé), 2 texels par pixel du modèle, une tuile par face (les faces identiques
+    partagent la leur), décors peints par face (engrenage, lion héraldique sur écu, filigrane, fenêtres, tiroirs) ;
+  * les FACES CACHÉES retirées (clé absente de "faces", contrat 1.45.0 de BbModel) : une face collée contre une autre
+    boîte opaque du même os, ou enfouie dedans, n'est ni écrite ni peinte ;
+  * l'AUDIT : faces coplanaires qui se recouvrent (scintillement), boîtes sous le sol, UV hors de l'atlas ;
+  * l'EXPORT .bbmodel (Blockbench 4.10, format « free », texture embarquée pour s'ouvrir telle quelle dans
+    Blockbench ; le jar ne garde pas la copie embarquée, voir build.gradle) et la FICHE JSON du contrat 1.50.0 (§1.4).
+
+REPÈRE (celui des caravanes, docs/CARAVANES.md, et de BbModel) : pixels Blockbench, 16 px = 1 bloc, origine au sol au
+centre du véhicule, Y vers le haut, AVANT vers -Z (nord de Blockbench), GAUCHE vers -X (ouest), droite vers +X.
+Les repères seat_*, hitch_*, smoke_* sont des groupes vides : seul leur pivot compte. La fiche donne les positions
+d'attelage en blocs dans ce même repère (pivot / 16).
+"""
+import base64
+import hashlib
+import io
+import json
+import math
+import os
+import sys
+import uuid as _uuid
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
+DATA = os.path.join(ROOT, "src/main/resources/data/medievalships")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+FACES = ("north", "south", "west", "east", "up", "down")
+OPP = {"north": "south", "south": "north", "west": "east", "east": "west", "up": "down", "down": "up"}
+# normale (axe, signe) de chaque face
+NORMAL = {"north": (2, -1), "south": (2, 1), "west": (0, -1), "east": (0, 1), "up": (1, 1), "down": (1, -1)}
+EPS = 1e-4
+NS = _uuid.UUID("6b1f3c2e-9a4d-5e7f-8a1b-150000000016")
+
+
+def _hex(c):
+    c = c.lstrip("#")
+    return (int(c[0:2], 16), int(c[2:4], 16), int(c[4:6], 16))
+
+
+def ramp(*cols):
+    return np.array([_hex(c) for c in cols], float)
+
+
+# ---------------------------------------------------------------- palettes (sombre -> clair), 6 tons
+PAL = {
+    "iron": ramp("2a2622", "3a3530", "4a443d", "5c554c", "716859", "8a8070"),
+    "iron_d": ramp("1e1b18", "2a2622", "37322c", "463f37", "574e44", "6a6052"),
+    "rust": ramp("3e2a14", "5a3e1c", "765426", "8e6a32", "a68242", "bc9a58"),
+    "gold": ramp("4e320c", "7e5416", "aa7624", "d09a34", "ecc256", "fae28e"),
+    "brass": ramp("42300e", "6e4e1c", "9a702c", "bf9040", "dcb262", "f0d48e"),
+    "copper": ramp("441e0c", "70341a", "9c5028", "c0703a", "dc9458", "f0ba86"),
+    "wood": ramp("2a170a", "442810", "603c1a", "7c5226", "986832", "b28042"),
+    "wood_l": ramp("4a2c0e", "744a18", "9a6824", "bc8634", "d4a248", "e8be64"),
+    "wood_d": ramp("1a1006", "2a1a0c", "3c2612", "50341a", "644424", "7a562e"),
+    "wood_r": ramp("3a1408", "5a220e", "7a3414", "96461c", "ae5a26", "c47034"),
+    "roof": ramp("461a06", "70300c", "9a4812", "c0661c", "dc862c", "eeaa48"),
+    "cloth": ramp("320a06", "52120c", "721c14", "90281c", "aa3826", "c24e32"),
+    "canvas": ramp("8a7a5c", "ad9d7e", "c9b994", "ddd0ae", "ece2c6", "f8f2e0"),
+    "leather": ramp("340e08", "541810", "742416", "90321e", "a84228", "be5834"),
+    "steel": ramp("4c4c4a", "6a6a66", "888882", "a6a69e", "c2c2ba", "deded6"),
+    "tire": ramp("121110", "1c1a18", "272421", "34302b", "433e37", "554f46"),
+    "stone": ramp("26221d", "39332c", "4e463c", "64594c", "7c705f", "958874"),
+    "sack": ramp("54402a", "74583a", "947650", "ae9068", "c4a87e", "d8c094"),
+    "rope": ramp("4a3a20", "6a5430", "8a7044", "a88c5a", "c2a674", "d8c090"),
+    "glow": ramp("b05410", "d8781c", "f2a02e", "ffc458", "ffe496", "fff8dc"),
+    "fire": ramp("801c06", "c4420c", "f07218", "ffa230", "ffd262", "fff2b4"),
+    "p_violet": ramp("2e1640", "4a2468", "683c90", "8a58b4", "ac80d4", "d2b4ee"),
+    "p_rose": ramp("50182e", "80264c", "aa3e6c", "cc5e8c", "e888b0", "f8b8d4"),
+    "p_magenta": ramp("440e3a", "721860", "9c2884", "c040a4", "dc6cc2", "f2a4e0"),
+    "p_rouge": ramp("440c0c", "721812", "9e281c", "c4402c", "e2664a", "f69c7a"),
+    "p_ambre": ramp("4a2a08", "7a4610", "a8661a", "cc8a28", "e8ae44", "f8d47c"),
+    "glass": ramp("2a3438", "3e4c50", "56686a", "708484", "8ea2a0", "b0c4c0"),
+    "black": ramp("0c0a08", "121010", "181614", "201d1a", "282420", "302b26"),
+    "grass": ramp("2e4a16", "3a5a1c", "466a22", "527a2a", "5e8832", "6c963a"),
+}
+PAL["glow_b"] = PAL["glow"]
+
+
+def _value_noise(rng, w, h, cu, cv):
+    """Bruit de valeur lissé, cellules de cu x cv texels."""
+    gw, gh = int(math.ceil(w / cu)) + 2, int(math.ceil(h / cv)) + 2
+    g = rng.random((gh, gw))
+    ys = np.arange(h) / cv
+    xs = np.arange(w) / cu
+    y0, x0 = np.floor(ys).astype(int), np.floor(xs).astype(int)
+    fy, fx = ys - y0, xs - x0
+    fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
+    a = g[np.ix_(y0, x0)]
+    b = g[np.ix_(y0, x0 + 1)]
+    c = g[np.ix_(y0 + 1, x0)]
+    d = g[np.ix_(y0 + 1, x0 + 1)]
+    top = a + (b - a) * fx[None, :]
+    bot = c + (d - c) * fx[None, :]
+    return top + (bot - top) * fy[:, None]
+
+
+class Tile:
+    """Une tuile de texture (une face), peinte en champ scalaire puis quantifiée sur une palette."""
+
+    def __init__(self, w, h, face, seed, dims):
+        self.w, self.h, self.face, self.dims = w, h, face, dims
+        self.rng = np.random.default_rng(seed)
+        self.rgb = np.zeros((h, w, 3), float)
+        self.alpha = np.full((h, w), 255, np.uint8)
+        self.v = np.full((h, w), 0.5)
+
+    # -- champ
+    def noise(self, amp, cu=1.0, cv=1.0):
+        if cu <= 1 and cv <= 1:
+            self.v += (self.rng.random((self.h, self.w)) - 0.5) * 2 * amp
+        else:
+            self.v += (_value_noise(self.rng, self.w, self.h, max(cu, 1), max(cv, 1)) - 0.5) * 2 * amp
+
+    def bevel(self, k=0.16, width=1):
+        if self.w < 3 or self.h < 3:
+            return
+        for i in range(min(width, self.w // 3, self.h // 3)):
+            f = k * (1 - i / max(width, 1))
+            self.v[i, i:self.w - i] += f
+            self.v[i:self.h - i, i] += f * 0.6
+            self.v[self.h - 1 - i, i:self.w - i] -= f * 1.2
+            self.v[i:self.h - i, self.w - 1 - i] -= f * 0.8
+
+    def quant(self, pal):
+        p = PAL[pal] if isinstance(pal, str) else pal
+        idx = np.clip(np.round(self.v * (len(p) - 1)), 0, len(p) - 1).astype(int)
+        self.rgb = p[idx]
+        return idx
+
+    # -- dessin direct
+    def px(self, x, y, col):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.rgb[y, x] = col
+
+    def rect(self, x0, y0, x1, y1, col):
+        x0, y0 = max(0, int(x0)), max(0, int(y0))
+        x1, y1 = min(self.w, int(x1)), min(self.h, int(y1))
+        if x1 > x0 and y1 > y0:
+            self.rgb[y0:y1, x0:x1] = col
+
+    def frame(self, x0, y0, x1, y1, col, t=1):
+        self.rect(x0, y0, x1, y0 + t, col)
+        self.rect(x0, y1 - t, x1, y1, col)
+        self.rect(x0, y0, x0 + t, y1, col)
+        self.rect(x1 - t, y0, x1, y1, col)
+
+    def rivet(self, x, y, pal="iron"):
+        p = PAL[pal]
+        self.px(x, y, p[5])
+        self.px(x + 1, y, p[3])
+        self.px(x, y + 1, p[2])
+        self.px(x + 1, y + 1, p[0])
+
+    def mask_paint(self, mask, pal, base=0.6, amp=0.12, bevel=True):
+        """Peint une forme (masque booléen h x w) : palette, léger relief en haut à gauche, ombre en bas à droite."""
+        p = PAL[pal] if isinstance(pal, str) else pal
+        v = np.full((self.h, self.w), base) + (self.rng.random((self.h, self.w)) - 0.5) * amp
+        if bevel:
+            up = np.zeros_like(mask)
+            up[1:, :] = mask[:-1, :]
+            lf = np.zeros_like(mask)
+            lf[:, 1:] = mask[:, :-1]
+            dn = np.zeros_like(mask)
+            dn[:-1, :] = mask[1:, :]
+            rt = np.zeros_like(mask)
+            rt[:, :-1] = mask[:, 1:]
+            v = v + np.where(mask & ~up, 0.22, 0) + np.where(mask & ~lf, 0.1, 0)
+            v = v - np.where(mask & ~dn, 0.25, 0) - np.where(mask & ~rt, 0.12, 0)
+        idx = np.clip(np.round(v * (len(p) - 1)), 0, len(p) - 1).astype(int)
+        self.rgb[mask] = p[idx][mask]
+        # ombre portée d'un texel en bas à droite, hors de la forme
+        sh = np.zeros_like(mask)
+        sh[1:, 1:] = mask[:-1, :-1]
+        sh &= ~mask
+        self.rgb[sh] = self.rgb[sh] * 0.62
+
+    def image(self):
+        out = np.zeros((self.h, self.w, 4), np.uint8)
+        out[..., :3] = np.clip(self.rgb, 0, 255).astype(np.uint8)
+        out[..., 3] = self.alpha
+        return out
+
+
+# ---------------------------------------------------------------- matériaux
+def _grain_axis(t):
+    """Fil du bois : le long de la plus grande dimension de la face (0 = horizontal, 1 = vertical)."""
+    w, h = t.dims
+    return 0 if w >= h else 1
+
+
+def m_planks(t, pal, axis=None, plank=None, knots=True, seams=True):
+    axis = _grain_axis(t) if axis is None else axis
+    w, h = t.w, t.h
+    if axis == 0:
+        t.noise(0.10, cu=max(6, w / 3), cv=1.0)
+        t.noise(0.06)
+        across, n = np.arange(h), h
+    else:
+        t.noise(0.10, cu=1.0, cv=max(6, h / 3))
+        t.noise(0.06)
+        across, n = np.arange(w), w
+    pw = plank or max(5, min(9, n // 2 if n >= 10 else n))
+    # stries du fil
+    streak = t.rng.random(n) < 0.18
+    for i in np.nonzero(streak)[0]:
+        if axis == 0:
+            t.v[i, :] -= 0.07
+        else:
+            t.v[:, i] -= 0.07
+    if seams and n >= 8:
+        off = int(t.rng.integers(0, pw))
+        for i in across:
+            if (i + off) % pw == 0 and 0 < i < n - 1:
+                if axis == 0:
+                    t.v[i, :] -= 0.24
+                    if i + 1 < h:
+                        t.v[i + 1, :] += 0.06
+                else:
+                    t.v[:, i] -= 0.24
+                    if i + 1 < w:
+                        t.v[:, i + 1] += 0.06
+        # joints en bout de planche
+        L = w if axis == 0 else h
+        if L >= 24:
+            for k in range(0, n, pw):
+                cut = int(t.rng.integers(L // 4, 3 * L // 4))
+                if axis == 0:
+                    t.v[k:k + pw, cut] -= 0.28
+                else:
+                    t.v[cut, k:k + pw] -= 0.28
+    if knots and w * h > 200:
+        for _ in range(int(w * h / 500) + (1 if t.rng.random() < 0.5 else 0)):
+            x, y = int(t.rng.integers(1, max(2, w - 2))), int(t.rng.integers(1, max(2, h - 2)))
+            t.v[y, x] -= 0.3
+            if x + 1 < w:
+                t.v[y, x + 1] -= 0.18
+    t.bevel(0.12)
+    t.quant(pal)
+
+
+def m_metal(t, pal="iron", rivets=True, rust=0.10, streaks=True):
+    t.noise(0.07, cu=4, cv=4)
+    t.noise(0.05)
+    if streaks:
+        # coulures verticales
+        for _ in range(max(1, t.w // 6)):
+            x = int(t.rng.integers(0, t.w))
+            y0 = int(t.rng.integers(0, max(1, t.h)))
+            t.v[y0:, x] -= 0.05
+    t.bevel(0.18, width=2 if min(t.w, t.h) >= 10 else 1)
+    idx = t.quant(pal)
+    if rust:
+        # rouille et laiton terni en petites taches (jamais de grandes plaques), plus denses vers le bas et les bords
+        bias = np.linspace(0.0, 1.0, t.h)[:, None] * 0.6 + 0.4
+        edge = np.zeros((t.h, t.w))
+        edge[:2, :] = edge[-2:, :] = edge[:, :2] = edge[:, -2:] = 0.6
+        prob = rust * 0.55 * bias + rust * edge * 0.5
+        m = t.rng.random((t.h, t.w)) < prob
+        # quelques taches de 2 texels
+        m2 = np.zeros_like(m)
+        m2[:, 1:] = m[:, :-1] & (t.rng.random((t.h, t.w - 1)) < 0.4)
+        m |= m2
+        r = PAL["rust"]
+        ri = np.clip(idx[m] - 1 + t.rng.integers(0, 3, size=idx[m].shape), 0, 5)
+        t.rgb[m] = r[ri]
+    if rivets and t.w >= 8 and t.h >= 8:
+        for x, y in ((2, 2), (t.w - 4, 2), (2, t.h - 4), (t.w - 4, t.h - 4)):
+            t.rivet(x, y, pal if pal in ("iron", "iron_d", "steel") else "iron")
+        if t.w >= 28:
+            for x in range(10, t.w - 8, 10):
+                t.rivet(x, 2, "iron")
+                t.rivet(x, t.h - 4, "iron")
+        if t.h >= 28:
+            for y in range(10, t.h - 8, 10):
+                t.rivet(2, y, "iron")
+                t.rivet(t.w - 4, y, "iron")
+
+
+def m_shiny(t, pal="gold", rivets=False):
+    t.noise(0.05, cu=3, cv=3)
+    t.noise(0.04)
+    # reflet diagonal
+    yy, xx = np.mgrid[0:t.h, 0:t.w]
+    d = (xx + yy) / max(1, t.w + t.h)
+    t.v += 0.08 * np.cos(d * 9.0)
+    t.bevel(0.22, width=2 if min(t.w, t.h) >= 8 else 1)
+    t.quant(pal)
+    if t.w * t.h > 60:
+        # quelques taches de patine
+        m = t.rng.random((t.h, t.w)) < 0.04
+        t.rgb[m] = PAL[pal][1]
+    if rivets and t.w >= 8 and t.h >= 8:
+        for x, y in ((2, 2), (t.w - 4, 2), (2, t.h - 4), (t.w - 4, t.h - 4)):
+            t.rivet(x, y, pal)
+
+
+def m_cloth(t, pal="cloth", folds=True):
+    if folds:
+        xx = np.arange(t.w)
+        ph = t.rng.random() * 6
+        t.v += (0.10 * np.sin(xx / 2.6 + ph) + 0.05 * np.sin(xx / 1.3 + ph * 2))[None, :]
+    t.noise(0.06, cu=3, cv=5)
+    t.noise(0.04)
+    t.v += np.linspace(0.06, -0.06, t.h)[:, None]
+    t.quant(pal)
+
+
+def m_canvas(t, pal="canvas"):
+    t.noise(0.05, cu=4, cv=6)
+    t.noise(0.04)
+    # coutures des laizes
+    for x in range(8, t.w, 16):
+        t.v[:, x] -= 0.12
+    # salissure vers le bas
+    t.v += np.linspace(0.06, -0.14, t.h)[:, None]
+    t.quant(pal)
+
+
+def m_leather(t, pal="leather"):
+    t.noise(0.06, cu=3, cv=3)
+    t.noise(0.04)
+    t.bevel(0.2, width=2 if min(t.w, t.h) >= 8 else 1)
+    t.quant(pal)
+    if t.w >= 10 and t.h >= 8:
+        for y in range(4, t.h - 3, 6):
+            for x in range(4 + (y // 6 % 2) * 3, t.w - 3, 6):
+                t.px(x, y, PAL[pal][0])
+                t.px(x - 1, y - 1, PAL[pal][4])
+
+
+def m_tire(t):
+    t.noise(0.06)
+    t.bevel(0.16)
+    t.quant("tire")
+    if t.face in ("up", "down", "north", "south") and t.w >= 6:
+        for x in range(1, t.w, 4):
+            t.rect(x, 0, x + 1, t.h, PAL["tire"][0])
+
+
+def m_stone(t):
+    t.noise(0.12, cu=3, cv=3)
+    t.noise(0.08)
+    t.bevel(0.16, width=2 if min(t.w, t.h) >= 10 else 1)
+    t.quant("stone")
+    m = t.rng.random((t.h, t.w)) < 0.06
+    t.rgb[m] = PAL["rust"][2]
+
+
+def m_sack(t):
+    t.noise(0.08, cu=3, cv=3)
+    yy, xx = np.mgrid[0:t.h, 0:t.w]
+    t.v += 0.05 * ((xx + yy) % 2)
+    t.bevel(0.2, width=2)
+    t.quant("sack")
+
+
+def m_rope(t):
+    yy, xx = np.mgrid[0:t.h, 0:t.w]
+    t.v += 0.14 * (((xx + yy) % 3) == 0) - 0.08 * (((xx + yy) % 3) == 2)
+    t.noise(0.04)
+    t.quant("rope")
+
+
+def m_glow(t, pal="glow"):
+    """Verre allumé : clair au centre, plus orangé vers le bord, croisillon fin si la face est assez grande."""
+    yy, xx = np.mgrid[0:t.h, 0:t.w]
+    cx, cy = (t.w - 1) / 2, (t.h - 1) / 2 + t.h * 0.08
+    r = np.sqrt(((xx - cx) / max(1, t.w / 2)) ** 2 + ((yy - cy) / max(1, t.h / 2)) ** 2)
+    t.v = 0.98 - 0.55 * r
+    t.noise(0.05)
+    t.quant(pal)
+
+
+def m_fire(t):
+    yy, xx = np.mgrid[0:t.h, 0:t.w]
+    fl = np.sin(xx * 1.7 + t.rng.random() * 5) * 0.12
+    t.v = 0.35 + (yy / max(1, t.h - 1)) * 0.6 + fl
+    t.noise(0.10)
+    t.quant("fire")
+
+
+def m_potion(t, pal):
+    """Fiole : verre teinté, liquide plus sombre en bas, reflet clair."""
+    yy, xx = np.mgrid[0:t.h, 0:t.w]
+    t.v = 0.55 + 0.25 * (yy / max(1, t.h - 1)) * 0 - 0.15 * (yy > t.h * 0.35)
+    t.v = np.where(yy > t.h * 0.3, 0.45 + 0.2 * (1 - yy / max(1, t.h)), 0.7)
+    t.noise(0.05)
+    t.quant(pal)
+    if t.w >= 3 and t.h >= 4:
+        t.rect(1, 1, 2, max(2, t.h - 2), PAL[pal][5])
+
+
+def m_flat(t, pal, lvl=0.5, amp=0.08):
+    t.v[:] = lvl
+    t.noise(amp)
+    t.bevel(0.1)
+    t.quant(pal)
+
+
+MATS = {
+    "wood": lambda t: m_planks(t, "wood"),
+    "wood_h": lambda t: m_planks(t, "wood", axis=0),
+    "wood_v": lambda t: m_planks(t, "wood", axis=1),
+    "wood_l": lambda t: m_planks(t, "wood_l"),
+    "wood_lh": lambda t: m_planks(t, "wood_l", axis=0),
+    "wood_lv": lambda t: m_planks(t, "wood_l", axis=1),
+    "wood_d": lambda t: m_planks(t, "wood_d"),
+    "wood_dv": lambda t: m_planks(t, "wood_d", axis=1),
+    "wood_r": lambda t: m_planks(t, "wood_r", seams=False, knots=False),
+    "beam": lambda t: m_planks(t, "wood", seams=False),
+    "beam_d": lambda t: m_planks(t, "wood_d", seams=False),
+    "beam_l": lambda t: m_planks(t, "wood_l", seams=False),
+    "roof": lambda t: m_planks(t, "roof", axis=1, plank=7, knots=False),
+    "roof_s": lambda t: m_planks(t, "roof", seams=False, knots=False),
+    "iron": lambda t: m_metal(t, "iron"),
+    "iron_plain": lambda t: m_metal(t, "iron", rivets=False, rust=0.06),
+    "iron_d": lambda t: m_metal(t, "iron_d", rivets=False, rust=0.08),
+    "iron_dr": lambda t: m_metal(t, "iron_d", rivets=True, rust=0.08),
+    "steel": lambda t: m_metal(t, "steel", rivets=True, rust=0.03, streaks=False),
+    "steel_plain": lambda t: m_metal(t, "steel", rivets=False, rust=0.02, streaks=False),
+    "gold": lambda t: m_shiny(t, "gold"),
+    "gold_r": lambda t: m_shiny(t, "gold", rivets=True),
+    "brass": lambda t: m_shiny(t, "brass"),
+    "copper": lambda t: m_shiny(t, "copper"),
+    "cloth": lambda t: m_cloth(t, "cloth"),
+    "cloth_flat": lambda t: m_cloth(t, "cloth", folds=False),
+    "canvas": lambda t: m_canvas(t),
+    "leather": lambda t: m_leather(t),
+    "tire": m_tire,
+    "stone": m_stone,
+    "sack": m_sack,
+    "rope": m_rope,
+    "glow": lambda t: m_glow(t),
+    "fire": m_fire,
+    "black": lambda t: m_flat(t, "black", 0.4, 0.1),
+    "glass": lambda t: m_flat(t, "glass", 0.55, 0.12),
+    "p_violet": lambda t: m_potion(t, "p_violet"),
+    "p_rose": lambda t: m_potion(t, "p_rose"),
+    "p_magenta": lambda t: m_potion(t, "p_magenta"),
+    "p_rouge": lambda t: m_potion(t, "p_rouge"),
+    "p_ambre": lambda t: m_potion(t, "p_ambre"),
+}
+
+
+# ---------------------------------------------------------------- décors peints (après le matériau)
+def _shape(w, h, fn):
+    yy, xx = np.mgrid[0:h, 0:w]
+    return fn((xx + 0.5) / w, (yy + 0.5) / h)
+
+
+def gear_mask(S, teeth=8):
+    yy, xx = np.mgrid[0:S, 0:S]
+    c = (S - 1) / 2
+    x, y = (xx - c) / (S / 2), (yy - c) / (S / 2)
+    r = np.hypot(x, y)
+    a = np.arctan2(y, x)
+    tooth = (r < 0.98) & (r > 0.6) & (((a / (2 * np.pi / teeth)) % 1.0) < 0.5)
+    ring = (r < 0.72) & (r > 0.38)
+    spokes = (r <= 0.42) & (np.abs(((a / (2 * np.pi / 4)) % 1.0) - 0.5) > 0.36)
+    hub = r < 0.2
+    hole = r < 0.08
+    return (tooth | ring | spokes | hub) & ~hole
+
+
+def d_gear(t, frac=0.78, pal="gold"):
+    S = int(min(t.w, t.h) * frac)
+    if S < 5:
+        return
+    m = gear_mask(S)
+    full = np.zeros((t.h, t.w), bool)
+    x0, y0 = (t.w - S) // 2, (t.h - S) // 2
+    full[y0:y0 + S, x0:x0 + S] = m
+    t.mask_paint(full, pal, base=0.62)
+
+
+_LION = """
+.......##.#.##............
+.....#########............
+....###########...........
+...####o#######.#.........
+..##.###########..........
+.#######..######..........
+##..##...#######......##..
+.##.....########.....#..#.
+........#########....#....
+..###..##########.....#...
+.#...#############....#...
+.......###########...#....
+..###...##########..#.....
+.#...#..##########.#......
+.......###########........
+........##########........
+........###########.......
+.......####...######......
+......####.....#####......
+.....####.......####......
+....####........####......
+..######........#####.....
+.#######.......######.....
+"""
+
+
+def lion_mask(w, h):
+    rows = [r for r in _LION.strip("\n").split("\n")]
+    H0, W0 = len(rows), max(len(r) for r in rows)
+    m = np.zeros((h, w), bool)
+    eye = np.zeros((h, w), bool)
+    for j in range(h):
+        for i in range(w):
+            sj = min(H0 - 1, int((j + 0.5) * H0 / h))
+            si = min(W0 - 1, int((i + 0.5) * W0 / w))
+            ch = rows[sj][si] if si < len(rows[sj]) else "."
+            if ch in "#o":
+                m[j, i] = True
+            if ch == "o":
+                eye[j, i] = True
+    return m, eye
+
+
+def shield_mask(w, h):
+    """Écu : haut droit, flancs droits puis pointe arrondie."""
+    def f(x, y):
+        inside = (np.abs(x - 0.5) < 0.5)
+        lower = y > 0.55
+        rr = np.hypot((x - 0.5) / 0.5, (y - 0.55) / 0.45)
+        return inside & ((~lower) | (rr < 1.0))
+    return _shape(w, h, f)
+
+
+def d_lion_shield(t, frac=0.62, cy=0.5):
+    """Écu rouge cerné d'or, lion d'or rampant (l'emblème de la voile et des plaques)."""
+    sw = max(9, int(t.w * frac))
+    sh = max(11, int(sw * 1.25))
+    if sh > t.h * 0.86:
+        sh = int(t.h * 0.86)
+        sw = int(sh / 1.25)
+    x0, y0 = (t.w - sw) // 2, int(t.h * cy - sh / 2)
+    sm = np.zeros((t.h, t.w), bool)
+    sm[y0:y0 + sh, x0:x0 + sw] = shield_mask(sw, sh)
+    # bordure d'or (2 texels) puis champ rouge
+    inner = np.zeros_like(sm)
+    b = 2 if sw >= 14 else 1
+    inner[y0 + b:y0 + sh - b, x0 + b:x0 + sw - b] = shield_mask(sw - 2 * b, sh - 2 * b)
+    t.mask_paint(sm, "gold", base=0.66)
+    field = np.zeros((t.h, t.w), bool)
+    field[inner] = True
+    t.rgb[field] = PAL["cloth"][2]
+    nz = t.rng.random((t.h, t.w)) < 0.12
+    t.rgb[field & nz] = PAL["cloth"][1]
+    # ornements d'or aux coins de l'écu
+    for (cx, cyy) in ((x0 - 1, y0 + 1), (x0 + sw, y0 + 1)):
+        for dx, dy in ((0, 0), (0, 1), (1, 0)):
+            t.px(cx + dx - (1 if cx > x0 else 0), cyy + dy, PAL["gold"][4])
+    lw, lh = sw - 2 * b - 2, sh - 2 * b - 3
+    if lw >= 6 and lh >= 7:
+        lm, eye = lion_mask(lw, lh)
+        full = np.zeros_like(sm)
+        full[y0 + b + 1:y0 + b + 1 + lh, x0 + b + 1:x0 + b + 1 + lw] = lm
+        full &= inner
+        t.mask_paint(full, "gold", base=0.7, amp=0.1)
+        ys, xs = np.nonzero(eye)
+        for y, x in zip(ys, xs):
+            t.px(x0 + b + 1 + x, y0 + b + 1 + y, PAL["cloth"][1])
+
+
+def d_lion_plate(t):
+    """Plaque peinte : panneau rouge bordé d'or, lion d'or (sans écu)."""
+    t.rect(1, 1, t.w - 1, t.h - 1, PAL["gold"][3])
+    t.rect(2, 2, t.w - 2, t.h - 2, PAL["cloth"][2])
+    nz = t.rng.random((t.h, t.w)) < 0.12
+    inner = np.zeros((t.h, t.w), bool)
+    inner[2:t.h - 2, 2:t.w - 2] = True
+    t.rgb[inner & nz] = PAL["cloth"][1]
+    lw, lh = t.w - 6, min(t.h - 6, int((t.w - 6) * 1.2))
+    if lw >= 6 and lh >= 7:
+        lm, eye = lion_mask(lw, lh)
+        full = np.zeros((t.h, t.w), bool)
+        y0 = (t.h - lh) // 2
+        full[y0:y0 + lh, 3:3 + lw] = lm
+        t.mask_paint(full, "gold", base=0.7, amp=0.1)
+
+
+def d_filigree(t):
+    """Filigrane d'or symétrique (panneaux de la cabine) : médaillon, volutes, crosses."""
+    w, h = t.w, t.h
+    m = np.zeros((h, w), bool)
+    yy, xx = np.mgrid[0:h, 0:w]
+    cx, cy = (w - 1) / 2, h * 0.45
+    s = min(w, h) / 2
+    r = np.hypot((xx - cx) / s, (yy - cy) / s)
+    m |= (np.abs(r - 0.34) < 0.09)
+    m |= (r < 0.14)
+    # volutes de part et d'autre (spirales)
+    for side in (-1, 1):
+        ox, oy = cx + side * s * 0.62, cy - s * 0.25
+        rr = np.hypot((xx - ox) / s, (yy - oy) / s)
+        aa = np.arctan2(yy - oy, (xx - ox) * side)
+        spiral = np.abs(rr - (0.1 + 0.08 * ((aa + np.pi) / (2 * np.pi)))) < 0.06
+        m |= spiral & (rr < 0.26)
+        ox2, oy2 = cx + side * s * 0.55, cy + s * 0.55
+        rr2 = np.hypot((xx - ox2) / s, (yy - oy2) / s)
+        m |= (np.abs(rr2 - 0.18) < 0.07) & ((yy - oy2) * 1 < 0)
+        # tige verticale et crosse
+        m |= (np.abs(xx - (cx + side * s * 0.36)) < max(0.8, s * 0.07)) & (np.abs(yy - cy - s * 0.15) < s * 0.55)
+    m |= (np.abs(yy - (cy + s * 0.75)) < max(0.8, s * 0.07)) & (np.abs(xx - cx) < s * 0.6)
+    m |= (np.abs(xx - cx) < max(0.8, s * 0.07)) & (yy > cy + s * 0.3) & (yy < cy + s * 0.75)
+    # coins
+    k = max(2, int(min(w, h) * 0.12))
+    for (x0, y0, dx, dy) in ((2, 2, 1, 1), (w - 3, 2, -1, 1), (2, h - 3, 1, -1), (w - 3, h - 3, -1, -1)):
+        for i in range(k):
+            for (x, y) in ((x0 + dx * i, y0), (x0, y0 + dy * i)):
+                if 0 <= x < w and 0 <= y < h:
+                    m[y, x] = True
+    t.mask_paint(m, "gold", base=0.66, amp=0.12)
+
+
+def d_window(t, panes=2, frame_pal="gold", glass="glow"):
+    """Fenêtre à petits bois : cadre doré, carreaux allumés (à mettre sur un élément glow*)."""
+    w, h = t.w, t.h
+    b = 2 if min(w, h) >= 10 else 1
+    yy, xx = np.mgrid[0:h, 0:w]
+    gl = np.zeros((h, w), bool)
+    gl[b:h - b, b:w - b] = True
+    cx = (w - 1) / 2
+    r = np.sqrt(((xx - cx) / max(1, w / 2)) ** 2 + ((yy - h * 0.55) / max(1, h / 2)) ** 2)
+    v = 0.98 - 0.5 * r + (t.rng.random((h, w)) - 0.5) * 0.1
+    p = PAL[glass]
+    idx = np.clip(np.round(v * 5), 0, 5).astype(int)
+    t.rgb[gl] = p[idx][gl]
+    fr = ~gl
+    if panes >= 2 and w >= 7:
+        for k in range(1, panes):
+            x = int(round(w * k / panes)) - 1
+            fr[:, x:x + max(1, b - 1) + (1 if w >= 12 else 0)] = True
+    if h >= 12:
+        fr[h // 2 - (0 if h < 16 else 1):h // 2 + 1, :] |= False
+    fv = 0.6 + (t.rng.random((h, w)) - 0.5) * 0.15
+    fv[:b, :] += 0.2
+    fv[h - b:, :] -= 0.2
+    fi = np.clip(np.round(fv * 5), 0, 5).astype(int)
+    t.rgb[fr] = PAL[frame_pal][fi][fr]
+
+
+def d_drawer(t):
+    w, h = t.w, t.h
+    t.frame(1, 1, w - 1, h - 1, PAL["wood_d"][1])
+    t.frame(2, 2, w - 2, h - 2, PAL["gold"][4] if w > 12 else PAL["gold"][3])
+    cx, cy = w // 2, h // 2
+    t.rect(cx - 2, cy - 1, cx + 2, cy + 2, PAL["steel"][4])
+    t.rect(cx - 1, cy, cx + 1, cy + 1, PAL["steel"][1])
+
+
+def d_crate(t, pal="gold"):
+    """Caisse : coins et bandes de métal, serrure au milieu du haut."""
+    w, h = t.w, t.h
+    p = PAL[pal]
+    t.frame(0, 0, w, h, p[2], t=2 if min(w, h) >= 12 else 1)
+    t.rect(0, 0, w, 1, p[4])
+    k = max(3, min(w, h) // 4)
+    for (x0, y0) in ((0, 0), (w - k, 0), (0, h - k), (w - k, h - k)):
+        t.rect(x0, y0, x0 + k, y0 + k, p[3])
+        t.px(x0 + k // 2, y0 + k // 2, PAL["iron"][5])
+    if w >= 10 and h >= 10:
+        cx = w // 2
+        t.rect(cx - 2, 2, cx + 2, 6, p[4])
+        t.rect(cx - 1, 3, cx + 1, 5, PAL["iron"][0])
+
+
+def d_motif(t, pal="gold"):
+    """Motif doré des caisses du traîneau (losange et volutes)."""
+    w, h = t.w, t.h
+    def f(x, y):
+        dia = np.abs(np.abs(x - 0.5) + np.abs(y - 0.5) - 0.28) < 0.06
+        dot = np.hypot(x - 0.5, y - 0.5) < 0.08
+        arms = (np.abs(x - 0.5) < 0.04) & (np.abs(y - 0.5) < 0.42) | (np.abs(y - 0.5) < 0.04) & (np.abs(x - 0.5) < 0.42)
+        return dia | dot | arms
+    m = _shape(w, h, f)
+    t.mask_paint(m, pal, base=0.64)
+
+
+def d_bands(t, pal="iron", n=2):
+    w, h = t.w, t.h
+    for k in range(n):
+        x = int(w * (k + 1) / (n + 1)) - 1
+        t.rect(x, 0, x + 2, h, PAL[pal][3])
+        t.rect(x + 1, 0, x + 2, h, PAL[pal][1])
+        for y in range(2, h - 1, 6):
+            t.px(x, y, PAL[pal][5])
+
+
+def d_grille(t):
+    w, h = t.w, t.h
+    for y in range(3, h - 3, 3):
+        t.rect(3, y, w - 3, y + 1, PAL["iron_d"][0])
+
+
+def d_tarp(t):
+    """Bâche rouge du traîneau : galon d'or et motif floral d'or."""
+    w, h = t.w, t.h
+    t.rect(0, h - 3, w, h - 1, PAL["gold"][3])
+    t.rect(0, h - 1, w, h, PAL["gold"][1])
+    t.rect(1, 1, 2, h - 3, PAL["gold"][3])
+    t.rect(w - 2, 1, w - 1, h - 3, PAL["gold"][3])
+
+    def f(x, y):
+        cx, cy = 0.5, 0.62
+        petal = np.zeros_like(x, bool)
+        for k in range(6):
+            a = k * np.pi / 3
+            petal |= np.hypot(x - cx - 0.12 * np.cos(a), (y - cy - 0.12 * np.sin(a)) * 0.8) < 0.07
+        stem = (np.abs(x - cx) < 0.03) & (y > cy) & (y < 0.9)
+        base = (np.abs(y - 0.9) < 0.04) & (np.abs(x - cx) < 0.3)
+        top = (np.abs(y - 0.32) < 0.03) & (np.abs(x - cx) < 0.12)
+        return petal | stem | base | top
+    t.mask_paint(_shape(w, h, f), "gold", base=0.62)
+
+
+def d_border(t, pal="gold"):
+    t.frame(0, 0, t.w, t.h, PAL[pal][3])
+    t.rect(0, 0, t.w, 1, PAL[pal][5])
+
+
+def d_dark(t):
+    t.rgb *= 0.55
+
+
+def d_light(t):
+    t.rgb = np.minimum(255, t.rgb * 1.12)
+
+
+def d_dirt(t):
+    """Salissure du bas (boue, suie)."""
+    fall = np.clip(np.linspace(-0.4, 1.0, t.h), 0, 1)[:, None]
+    m = t.rng.random((t.h, t.w)) < fall * 0.45
+    t.rgb[m] = t.rgb[m] * 0.7
+
+
+def d_numbers(t):
+    """Cadran (manomètre) : disque clair, aiguille, cerclage laiton."""
+    w, h = t.w, t.h
+    def f(x, y):
+        return np.hypot(x - 0.5, y - 0.5) < 0.42
+    m = _shape(w, h, f)
+    t.rgb[m] = PAL["canvas"][4]
+    yy, xx = np.mgrid[0:h, 0:w]
+    ring = _shape(w, h, lambda x, y: np.abs(np.hypot(x - 0.5, y - 0.5) - 0.44) < 0.07)
+    t.rgb[ring] = PAL["brass"][4]
+    cx, cy = w // 2, h // 2
+    for i in range(max(1, w // 3)):
+        t.px(cx - i, cy - i // 2, PAL["black"][0])
+
+
+DECALS = {
+    "gear": d_gear,
+    "gear_s": lambda t: d_gear(t, 0.62),
+    "gear_iron": lambda t: d_gear(t, 0.8, "iron"),
+    "lion": d_lion_shield,
+    "lion_voile": lambda t: d_lion_shield(t, 0.96, 0.48),
+    "lion_plate": d_lion_plate,
+    "filigree": d_filigree,
+    "window": d_window,
+    "window1": lambda t: d_window(t, panes=1),
+    "window3": lambda t: d_window(t, panes=3),
+    "window_fire": lambda t: d_window(t, panes=2, glass="fire"),
+    "window_iron": lambda t: d_window(t, panes=2, frame_pal="iron"),
+    "drawer": d_drawer,
+    "crate": d_crate,
+    "crate_iron": lambda t: d_crate(t, "iron"),
+    "motif": d_motif,
+    "bands": d_bands,
+    "bands_gold": lambda t: d_bands(t, "gold"),
+    "grille": d_grille,
+    "tarp": d_tarp,
+    "border": d_border,
+    "dark": d_dark,
+    "light": d_light,
+    "dirt": d_dirt,
+    "dial": d_numbers,
+}
+
+
+# ---------------------------------------------------------------- modèle
+def _rotm(deg):
+    a, b, c = [math.radians(d) for d in deg]
+    ca, sa, cb, sb, cc, sc = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c)
+    Rx = np.array([[1, 0, 0], [0, ca, -sa], [0, sa, ca]])
+    Ry = np.array([[cb, 0, sb], [0, 1, 0], [-sb, 0, cb]])
+    Rz = np.array([[cc, -sc, 0], [sc, cc, 0], [0, 0, 1]])
+    return Rz @ Ry @ Rx
+
+
+class Box:
+    def __init__(self, name, frm, to, mat, rot=None, origin=None, faces=None, glow=False, seed=None, keep=False):
+        f = [min(a, b) for a, b in zip(frm, to)]
+        t = [max(a, b) for a, b in zip(frm, to)]
+        self.name = ("glow_" + name) if glow and not name.startswith("glow") else name
+        self.frm, self.to = f, t
+        self.rot = tuple(rot) if rot and any(abs(r) > 1e-9 for r in rot) else None
+        self.origin = tuple(origin) if origin else tuple((a + b) / 2 for a, b in zip(f, t))
+        # matériau par face : chaîne « mat+décor+décor », None = face retirée volontairement (trou)
+        if isinstance(mat, dict):
+            base = mat.get("*", "iron")
+            self.mats = {fc: mat.get(fc, base) for fc in FACES}
+        else:
+            self.mats = {fc: mat for fc in FACES}
+        if faces is not None:
+            for fc in FACES:
+                if fc not in faces:
+                    self.mats[fc] = None
+        self.hidden = set()
+        self.seed = seed
+        self.keep = keep  # jamais retirée par le tri des faces cachées
+
+    def dims(self, face):
+        dx, dy, dz = (self.to[i] - self.frm[i] for i in range(3))
+        return {"north": (dx, dy), "south": (dx, dy), "west": (dz, dy), "east": (dz, dy), "up": (dx, dz),
+                "down": (dx, dz)}[face]
+
+    def is_glow(self):
+        return self.name.startswith("glow")
+
+
+class Group:
+    def __init__(self, name, pivot, rot=None):
+        self.name = name
+        self.pivot = tuple(float(v) for v in pivot)
+        self.rot = tuple(rot) if rot else (0.0, 0.0, 0.0)
+        self.children = []
+
+    def group(self, name, pivot=None, rot=None):
+        g = Group(name, pivot if pivot is not None else self.pivot, rot)
+        self.children.append(g)
+        return g
+
+    def marker(self, name, pos):
+        return self.group(name, pos)
+
+    def box(self, name, frm, to, mat, **kw):
+        b = Box(name, frm, to, mat, **kw)
+        self.children.append(b)
+        return b
+
+    def add(self, b):
+        self.children.append(b)
+        return b
+
+    def boxes(self):
+        return [c for c in self.children if isinstance(c, Box)]
+
+    def walk(self):
+        yield self
+        for c in self.children:
+            if isinstance(c, Group):
+                yield from c.walk()
+
+
+class Model:
+    def __init__(self, mid, tex=512, density=2.0):
+        self.id = mid
+        self.tex = tex
+        self.density = density
+        self.root = Group("root", (0, 0, 0))
+        self.warnings = []
+
+    # ------------------------------------------------------------ requêtes
+    def groups(self):
+        return list(self.root.walk())
+
+    def group_named(self, name):
+        for g in self.root.walk():
+            if g.name == name:
+                return g
+        return None
+
+    def all_boxes(self):
+        out = []
+        for g in self.root.walk():
+            for b in g.boxes():
+                out.append((g, b))
+        return out
+
+    def cube_count(self):
+        return len(self.all_boxes())
+
+    # ------------------------------------------------------------ faces cachées
+    def cull(self):
+        """Retire les faces collées contre une boîte opaque du même os, ou enfouies dedans (rotations exclues)."""
+        n = 0
+        for g in self.root.walk():
+            bs = [b for b in g.boxes() if b.rot is None]
+            solid = [b for b in bs if not b.is_glow() and all(m is not None for m in b.mats.values())
+                     and min(b.to[i] - b.frm[i] for i in range(3)) > 0.6]
+            for b in bs:
+                if b.keep:
+                    continue
+                for fc in FACES:
+                    if b.mats[fc] is None or fc in b.hidden:
+                        continue
+                    ax, sg = NORMAL[fc]
+                    plane = b.to[ax] if sg > 0 else b.frm[ax]
+                    lo = [b.frm[i] for i in range(3)]
+                    hi = [b.to[i] for i in range(3)]
+                    lo[ax] = hi[ax] = plane
+                    for o in solid:
+                        if o is b:
+                            continue
+                        # la face doit être dans le volume fermé de o, et o doit être de l'autre côté
+                        inside = all(o.frm[i] - EPS <= lo[i] and hi[i] <= o.to[i] + EPS for i in range(3))
+                        if not inside:
+                            continue
+                        # o doit s'étendre au-delà du plan, du côté où regarde la face
+                        if sg > 0 and o.to[ax] <= plane + EPS and o.frm[ax] < plane - EPS:
+                            continue  # o est derrière la face (même côté que b) : rien ne la couvre
+                        if sg < 0 and o.frm[ax] >= plane - EPS and o.to[ax] > plane + EPS:
+                            continue
+                        b.hidden.add(fc)
+                        n += 1
+                        break
+        return n
+
+    # ------------------------------------------------------------ audit
+    def audit(self):
+        """Faces coplanaires de même sens qui se recouvrent (même os, sans rotation), rien sous le sol."""
+        probs = []
+        for g in self.root.walk():
+            bs = [b for b in g.boxes() if b.rot is None]
+            for i, a in enumerate(bs):
+                for b in bs[i + 1:]:
+                    for fc in FACES:
+                        if a.mats[fc] is None or b.mats[fc] is None or fc in a.hidden or fc in b.hidden:
+                            continue
+                        ax, sg = NORMAL[fc]
+                        pa = a.to[ax] if sg > 0 else a.frm[ax]
+                        pb = b.to[ax] if sg > 0 else b.frm[ax]
+                        if abs(pa - pb) > 0.05:
+                            continue
+                        ov = True
+                        for k in range(3):
+                            if k == ax:
+                                continue
+                            if min(a.to[k], b.to[k]) - max(a.frm[k], b.frm[k]) <= 0.01:
+                                ov = False
+                        if ov:
+                            probs.append("%s/%s et %s : faces %s coplanaires" % (g.name, a.name, b.name, fc))
+        lo = self.bounds()[0]
+        if lo[1] < -0.01:
+            probs.append("sous le sol : y min %.2f px" % lo[1])
+        return probs
+
+    # ------------------------------------------------------------ géométrie au repos (pour les mesures)
+    def world_corners(self, pose=None):
+        """[(groupe, boîte, 8 coins en px)] au repos (ou posé : {os: (rx, ry, rz)})."""
+        out = []
+        pose = pose or {}
+
+        def rec(g, chain):
+            chain = chain + [g]
+            for c in g.children:
+                if isinstance(c, Group):
+                    rec(c, chain)
+                else:
+                    f, t = np.array(c.frm), np.array(c.to)
+                    pts = np.array([[x, y, z] for x in (f[0], t[0]) for y in (f[1], t[1]) for z in (f[2], t[2])])
+                    if c.rot:
+                        o = np.array(c.origin)
+                        pts = (pts - o) @ _rotm(c.rot).T + o
+                    for gg in reversed(chain):
+                        r = np.array(gg.rot) + np.array(pose.get(gg.name, (0, 0, 0)))
+                        if np.any(np.abs(r) > 1e-9):
+                            o = np.array(gg.pivot)
+                            pts = (pts - o) @ _rotm(r).T + o
+                    out.append((g, c, pts))
+        rec(self.root, [])
+        return out
+
+    def bounds(self):
+        pts = np.concatenate([p for _, _, p in self.world_corners()])
+        return pts.min(axis=0), pts.max(axis=0)
+
+    # ------------------------------------------------------------ texture
+    def build_texture(self):
+        """Peint une tuile par face visible (partagées quand tout est identique), les range dans l'atlas."""
+        D = self.density
+        tiles = {}
+        order = []
+        self._faceuv = {}
+        for g, b in self.all_boxes():
+            for fc in FACES:
+                spec = b.mats[fc]
+                if spec is None or fc in b.hidden:
+                    continue
+                w, h = b.dims(fc)
+                tw, th = max(1, int(round(w * D))), max(1, int(round(h * D)))
+                parts = spec.split("+")
+                unique = len(parts) > 1 and any(p in ("lion", "lion_voile", "lion_plate", "filigree", "tarp") for p in parts[1:])
+                var = (int(hashlib.md5(b.name.encode()).hexdigest(), 16) % 3) if b.seed is None else b.seed
+                key = (spec, tw, th, fc if fc in ("up", "down") else "side", var, b.name if unique else "")
+                if key not in tiles:
+                    tiles[key] = None
+                    order.append((key, (w, h)))
+                self._faceuv[(id(b), fc)] = key
+        # rangement en étagères (hauteur décroissante)
+        W = self.tex
+        place = {}
+        x = y = rowh = 0
+        for key, _ in sorted(order, key=lambda kv: (-kv[0][2], -kv[0][1])):
+            tw, th = key[1], key[2]
+            if x + tw > W:
+                x, y, rowh = 0, y + rowh, 0
+            place[key] = (x, y)
+            x += tw
+            rowh = max(rowh, th)
+        used = y + rowh
+        if used > W:
+            raise RuntimeError("%s : atlas plein (%d px de haut pour %d), baisser la densité" % (self.id, used, W))
+        img = np.zeros((W, W, 4), np.uint8)
+        for key, dims in order:
+            spec, tw, th, fcs, var, _ = key
+            seed = int(hashlib.md5(repr(key).encode()).hexdigest()[:8], 16)
+            parts = spec.split("+")
+            t = Tile(tw, th, "up" if fcs == "up" else fcs, seed, dims)
+            mat = parts[0]
+            if mat not in MATS:
+                raise KeyError("matériau inconnu : " + mat)
+            MATS[mat](t)
+            for d in parts[1:]:
+                DECALS[d](t)
+            px, py = place[key]
+            img[py:py + th, px:px + tw] = t.image()
+        self.atlas = img
+        self.place = place
+        self.atlas_used = used
+        return img
+
+    # ------------------------------------------------------------ export
+    def _uuid(self, *parts):
+        return str(_uuid.uuid5(NS, self.id + "/" + "/".join(str(p) for p in parts)))
+
+    def to_bbmodel(self):
+        elements = []
+        counter = {}
+
+        def uid(kind, name):
+            k = (kind, name)
+            counter[k] = counter.get(k, 0) + 1
+            return self._uuid(kind, name, counter[k])
+
+        def group_json(g):
+            gj = {"name": g.name, "origin": [round(v, 4) for v in g.pivot], "color": 0, "uuid": uid("g", g.name),
+                  "export": True, "mirror_uv": False, "isOpen": False, "locked": False, "visibility": True,
+                  "autouv": 0, "children": []}
+            if any(abs(r) > 1e-9 for r in g.rot):
+                gj["rotation"] = [round(r, 4) for r in g.rot]
+            for c in g.children:
+                if isinstance(c, Group):
+                    gj["children"].append(group_json(c))
+                else:
+                    ej = self._element(c, uid)
+                    elements.append(ej)
+                    gj["children"].append(ej["uuid"])
+            return gj
+
+        outliner = [group_json(self.root)]
+        buf = io.BytesIO()
+        Image.fromarray(self.atlas, "RGBA").save(buf, "PNG", optimize=True)
+        src = "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+        tex = {
+            "path": "", "name": "%s.png" % self.id, "folder": "entity/montures", "namespace": "medievalships",
+            "id": "0", "group": "", "width": self.tex, "height": self.tex, "uv_width": self.tex,
+            "uv_height": self.tex, "particle": False, "use_as_default": True, "layers_enabled": False,
+            "sync_to_project": "", "render_mode": "default", "render_sides": "auto", "frame_time": 1,
+            "frame_order_type": "loop", "frame_order": "", "frame_interpolate": False, "visible": True,
+            "internal": True, "saved": True, "uuid": self._uuid("texture"),
+            "relative_path": "../../../textures/entity/montures/%s.png" % self.id, "source": src,
+        }
+        return {
+            "meta": {"format_version": "4.10", "model_format": "free", "box_uv": False},
+            "name": self.id, "model_identifier": self.id, "visible_box": [4, 4, 1],
+            "variable_placeholders": "", "variable_placeholder_buttons": [], "timeline_setups": [],
+            "unhandled_root_fields": {}, "resolution": {"width": self.tex, "height": self.tex},
+            "elements": elements, "outliner": outliner, "textures": [tex], "animations": [],
+        }
+
+    def _element(self, b, uid):
+        faces = {}
+        for fc in FACES:
+            if fc in b.hidden:
+                continue  # face cachée : clé absente (contrat 1.45.0)
+            spec = b.mats[fc]
+            if spec is None:
+                faces[fc] = {"uv": [0, 0, 0, 0], "texture": None}
+                continue
+            key = self._faceuv[(id(b), fc)]
+            x, y = self.place[key]
+            faces[fc] = {"uv": [x, y, x + key[1], y + key[2]], "texture": 0}
+        ej = {"name": b.name, "box_uv": False, "rescale": False, "locked": False, "render_order": "default",
+              "allow_mirror_modeling": True, "from": [round(v, 4) for v in b.frm], "to": [round(v, 4) for v in b.to],
+              "autouv": 0, "color": 0, "origin": [round(v, 4) for v in b.origin], "faces": faces, "type": "cube",
+              "uuid": uid("e", b.name)}
+        if b.rot:
+            ej["rotation"] = [round(r, 4) for r in b.rot]
+        return ej
+
+    def write(self, fiche=None):
+        """Écrit le .bbmodel, la texture (et la fiche si donnée) dans les ressources du mod."""
+        n = self.cull()
+        self.build_texture()
+        bb = self.to_bbmodel()
+        mp = os.path.join(ASSETS, "models/entity/montures/%s.bbmodel" % self.id)
+        tp = os.path.join(ASSETS, "textures/entity/montures/%s.png" % self.id)
+        os.makedirs(os.path.dirname(mp), exist_ok=True)
+        os.makedirs(os.path.dirname(tp), exist_ok=True)
+        with open(mp, "w", encoding="utf-8") as f:
+            json.dump(bb, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+        save_png(Image.fromarray(self.atlas, "RGBA"), tp)
+        if fiche is not None:
+            write_fiche(self.id, fiche)
+        probs = self.audit()
+        return {"model": mp, "texture": tp, "cubes": self.cube_count(), "culled": n, "atlas": self.atlas_used,
+                "audit": probs}
+
+    # ------------------------------------------------------------ repères
+    def marker_pos(self, name):
+        g = self.group_named(name)
+        return None if g is None else g.pivot
+
+
+def save_png(img, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    img.save(path, "PNG", optimize=True)
+    try:
+        import pngopt  # tools/pngopt.py (1.49.0) : recompression sans perte
+        pngopt.optimize_file(path)
+    except Exception:  # noqa: BLE001  (l'outil est facultatif)
+        pass
+
+
+def write_fiche(mid, fiche):
+    p = os.path.join(DATA, "montures/%s.json" % mid)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(fiche, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+    return p
+
+
+# ---------------------------------------------------------------- primitives
+def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
+          rim_th=None, hub_r=None, cap="iron", tread=True, flange=None):
+    """Roue à rayons tournant autour de l'axe X : groupe wheel_<name>, pivot au moyeu.
+
+    Jante en n_seg tronçons tournés, rayons, moyeu à deux étages et boulon ; flange : bande intérieure (laiton)."""
+    cx, cy, cz = center
+    g = parent.group("wheel_" + name, (cx, cy, cz))
+    rt = rim_th or max(2.0, radius * 0.24)
+    seg_len = 2 * math.pi * radius / n_seg * 1.04
+    hw = width / 2
+    for k in range(n_seg):
+        a = 360.0 * k / n_seg
+        d = 0.0 if k % 2 == 0 else 0.25  # un tronçon sur deux en retrait : pas de faces coplanaires aux joints
+        g.box("jante_%d" % k, (cx - hw + d, cy + radius - rt, cz - seg_len / 2), (cx + hw - d, cy + radius, cz + seg_len / 2),
+              rim, rot=(a, 0, 0), origin=(cx, cy, cz), seed=k % 2)
+    if flange:
+        fr = radius - rt
+        fl = 2 * math.pi * fr / n_seg * 1.04
+        for k in range(n_seg):
+            a = 360.0 * k / n_seg + 180.0 / n_seg
+            d = 0.0 if k % 2 == 0 else 0.25
+            g.box("cercle_%d" % k, (cx - hw * 0.6 + d, cy + fr - 1.0, cz - fl / 2), (cx + hw * 0.6 - d, cy + fr, cz + fl / 2),
+                  flange, rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
+    hr = hub_r or max(1.5, radius * 0.26)
+    sl = radius - rt * 0.6
+    sw = max(1.0, min(2.0, radius * 0.16))
+    for k in range(max(1, n_spokes // 2)):
+        a = 360.0 * k / n_spokes
+        g.box("rayon_%d" % k, (cx - sw * 0.45, cy - sl, cz - sw / 2), (cx + sw * 0.45, cy + sl, cz + sw / 2),
+              spokes, rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
+    g.box("moyeu", (cx - hw - 0.6, cy - hr, cz - hr), (cx + hw + 0.6, cy + hr, cz + hr), hub)
+    g.box("moyeu_45", (cx - hw - 0.3, cy - hr * 0.95, cz - hr * 0.95), (cx + hw + 0.3, cy + hr * 0.95, cz + hr * 0.95),
+          hub, rot=(45, 0, 0), origin=(cx, cy, cz))
+    g.box("boulon", (cx - hw - 1.4, cy - hr * 0.5, cz - hr * 0.5), (cx + hw + 1.4, cy + hr * 0.5, cz + hr * 0.5), cap)
+    return g
+
+
+def round_x(parent, name, x0, x1, cy, cz, r, mat, steps=3, inset=0.3):
+    """Cylindre le long de X en marches (profil de cercle en 2 ou 3 rectangles qui se croisent)."""
+    out = []
+    prof = {2: [(1.0, 0.62), (0.62, 1.0)], 3: [(1.0, 0.55), (0.84, 0.84), (0.55, 1.0)]}[steps]
+    for i, (fy, fz) in enumerate(prof):
+        d = inset * i
+        out.append(parent.box("%s_%d" % (name, i), (x0 + d, cy - r * fy, cz - r * fz), (x1 - d, cy + r * fy, cz + r * fz),
+                              mat))
+    return out
+
+
+def round_z(parent, name, z0, z1, cx, cy, r, mat, steps=3, inset=0.3, end_mats=None):
+    out = []
+    prof = {2: [(1.0, 0.62), (0.62, 1.0)], 3: [(1.0, 0.55), (0.84, 0.84), (0.55, 1.0)]}[steps]
+    for i, (fx, fy) in enumerate(prof):
+        d = inset * i
+        m = mat if end_mats is None else {"*": mat, "north": end_mats, "south": end_mats}
+        out.append(parent.box("%s_%d" % (name, i), (cx - r * fx, cy - r * fy, z0 + d), (cx + r * fx, cy + r * fy, z1 - d),
+                              m))
+    return out
+
+
+def round_y(parent, name, y0, y1, cx, cz, r, mat, steps=3, inset=0.3):
+    out = []
+    prof = {2: [(1.0, 0.62), (0.62, 1.0)], 3: [(1.0, 0.55), (0.84, 0.84), (0.55, 1.0)]}[steps]
+    for i, (fx, fz) in enumerate(prof):
+        d = inset * i
+        out.append(parent.box("%s_%d" % (name, i), (cx - r * fx, y0 + d, cz - r * fz), (cx + r * fx, y1 - d, cz + r * fz),
+                              mat))
+    return out
+
+
+def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", glass="glow", hang=2.0, glow=None):
+    """Lanterne suspendue : groupe lantern_<name>, pivot au crochet ; verre en élément glow (pleine lumière).
+
+    glow="<n>" range le verre dans un os glow_<n> (pièce lumineuse qui pulse), enfant de la lanterne."""
+    hx, hy, hz = hook
+    g = parent.group("lantern_" + name, hook)
+    s = size / 2
+    top = hy - hang
+    bot = top - height
+    g.box("anneau", (hx - 0.6, top, hz - 0.6), (hx + 0.6, hy, hz + 0.6), frame)
+    g.box("chapeau", (hx - s - 0.6, top - 1.6, hz - s - 0.6), (hx + s + 0.6, top, hz + s + 0.6), cap)
+    g.box("chapeau_haut", (hx - s * 0.55, top, hz - s * 0.55), (hx + s * 0.55, top + 0.01 + 0.9, hz + s * 0.55), cap)
+    gv = g.group("glow_" + glow, (hx, (bot + top) / 2, hz)) if glow is not None else g
+    gv.box("verre", (hx - s + 0.4, bot + 1.4, hz - s + 0.4), (hx + s - 0.4, top - 1.6, hz + s - 0.4), glass + "+window",
+           glow=True)
+    for (dx, dz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        g.box("montant", (hx + dx * s - (0.6 if dx > 0 else 0), bot + 1.4, hz + dz * s - (0.6 if dz > 0 else 0)),
+              (hx + dx * s + (0 if dx > 0 else 0.6), top - 1.6, hz + dz * s + (0 if dz > 0 else 0.6)), frame)
+    g.box("socle", (hx - s - 0.4, bot, hz - s - 0.4), (hx + s + 0.4, bot + 1.4, hz + s + 0.4), cap)
+    return g
+
+
+def potion(parent, name, x, y, z, w, h, liquid, cork="wood_d"):
+    """Fiole : panse, col et bouchon."""
+    g = parent
+    g.box(name + "_panse", (x - w / 2, y, z - w / 2), (x + w / 2, y + h * 0.55, z + w / 2), liquid)
+    g.box(name + "_epaule", (x - w * 0.34, y + h * 0.55, z - w * 0.34), (x + w * 0.34, y + h * 0.66, z + w * 0.34), liquid)
+    g.box(name + "_col", (x - w * 0.2, y + h * 0.66, z - w * 0.2), (x + w * 0.2, y + h * 0.9, z + w * 0.2), "glass")
+    g.box(name + "_bouchon", (x - w * 0.24, y + h * 0.9, z - w * 0.24), (x + w * 0.24, y + h, z + w * 0.24), cork)
+
+
+def gear_x(parent, name, center, r, th, mat="gold", teeth=8):
+    """Engrenage tournant autour de X : groupe gear_x_<name> (disque, dents, moyeu)."""
+    cx, cy, cz = center
+    g = parent.group("gear_x_" + name, center)
+    g.box("disque", (cx - th / 2, cy - r * 0.72, cz - r * 0.72), (cx + th / 2, cy + r * 0.72, cz + r * 0.72), mat)
+    g.box("disque_45", (cx - th / 2 + 0.25, cy - r * 0.72, cz - r * 0.72), (cx + th / 2 - 0.25, cy + r * 0.72, cz + r * 0.72),
+          mat, rot=(45, 0, 0), origin=center)
+    tw = max(1.0, r * 0.36)
+    for k in range(teeth // 2):
+        a = 360.0 / teeth * k
+        g.box("dent_%d" % k, (cx - th / 2 + 0.25, cy - r, cz - tw / 2), (cx + th / 2 - 0.25, cy + r, cz + tw / 2), mat,
+              rot=(a, 0, 0), origin=center)
+    g.box("axe", (cx - th / 2 - 0.8, cy - r * 0.22, cz - r * 0.22), (cx + th / 2 + 0.8, cy + r * 0.22, cz + r * 0.22),
+          "iron_plain")
+    return g
+
+
+def gear_z(parent, name, center, r, th, mat="gold", teeth=8):
+    """Engrenage tournant autour de Z : groupe gear_z_<name>."""
+    cx, cy, cz = center
+    g = parent.group("gear_z_" + name, center)
+    g.box("disque", (cx - r * 0.72, cy - r * 0.72, cz - th / 2), (cx + r * 0.72, cy + r * 0.72, cz + th / 2), mat)
+    g.box("disque_45", (cx - r * 0.72, cy - r * 0.72, cz - th / 2 + 0.25), (cx + r * 0.72, cy + r * 0.72, cz + th / 2 - 0.25),
+          mat, rot=(0, 0, 45), origin=center)
+    tw = max(1.0, r * 0.36)
+    for k in range(teeth // 2):
+        a = 360.0 / teeth * k
+        g.box("dent_%d" % k, (cx - tw / 2, cy - r, cz - th / 2 + 0.25), (cx + tw / 2, cy + r, cz + th / 2 - 0.25), mat,
+              rot=(0, 0, a), origin=center)
+    g.box("axe", (cx - r * 0.22, cy - r * 0.22, cz - th / 2 - 0.8), (cx + r * 0.22, cy + r * 0.22, cz + th / 2 + 0.8),
+          "iron_plain")
+    return g
+
+
+def garland(parent, name, p0, p1, sag, n=9, mat="gold", size=1.3, bead="brass"):
+    """Guirlande (chaîne d'or qui pend entre deux points) : groupe chain_<name>, pivot au milieu de la ligne d'attache.
+
+    Maillons alternés (un sur deux plus petit, en retrait), le long d'une parabole de flèche « sag » (px)."""
+    p0, p1 = np.array(p0, float), np.array(p1, float)
+    mid = (p0 + p1) / 2
+    g = parent.group("chain_" + name, tuple(mid))
+    for k in range(n + 1):
+        t = k / n
+        p = p0 + (p1 - p0) * t
+        p[1] -= sag * 4 * t * (1 - t)
+        s = size if k % 2 == 0 else size * 0.7
+        m = mat if k % 2 == 0 else bead
+        g.box("maillon_%d" % k, tuple(p - s / 2), tuple(p + s / 2), m, seed=0)
+    return g
+
+
+def tattered(parent, name, x0, x1, z0, z1, y_top, y_bot, mat, axis="z", step=3.0, th=0.6, seed=0, jag=(0, 2.5, 1.0, 3.5)):
+    """Pan de tissu au bord déchiqueté : bandes verticales de longueurs alternées.
+
+    axis="z" : le pan court le long de Z à l'abscisse x0..x1 (épaisseur) ; axis="x" : le long de X, à z0..z1."""
+    out = []
+    lo, hi = (z0, z1) if axis == "z" else (x0, x1)
+    k = 0
+    a = lo
+    while a < hi - 1e-6:
+        b = min(hi, a + step)
+        yb = y_bot + jag[(k + seed) % len(jag)]
+        if axis == "z":
+            out.append(parent.box("%s_%d" % (name, k), (x0, yb, a), (x1, y_top, b), mat, seed=k % 2))
+        else:
+            out.append(parent.box("%s_%d" % (name, k), (a, yb, z0), (b, y_top, z1), mat, seed=k % 2))
+        a = b
+        k += 1
+    return out

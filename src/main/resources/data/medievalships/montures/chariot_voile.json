@@ -1,0 +1,31 @@
+{
+  "id": "chariot_voile",
+  "sorte": "autonome",
+  "modele": "medievalships:montures/chariot_voile",
+  "taille": [
+    2.4,
+    4.4
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 2.0,
+    "course": 9.0,
+    "acceleration": 1.5,
+    "virage": 3.5,
+    "recul": 1.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 9.0,
+    "hauteur": 3.8
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.wood.wheel_creak",
+    "cri": "medievalships:vehicle.sail.flap_strong",
+    "souffle": "medievalships:vehicle.sail.flutter_loop",
+    "meca": "medievalships:vehicle.wood.mast_creak"
+  },
+  "propulsion": "vent"
+}

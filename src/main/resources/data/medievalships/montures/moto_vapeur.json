@@ -1,0 +1,32 @@
+{
+  "id": "moto_vapeur",
+  "sorte": "autonome",
+  "modele": "medievalships:montures/moto_vapeur",
+  "taille": [
+    1.2,
+    1.9
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 5.0,
+    "course": 12.0,
+    "acceleration": 4.5,
+    "virage": 6.5,
+    "recul": 1.5
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 5.0,
+    "hauteur": 2.0
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.caravan.gravel",
+    "cri": "medievalships:vehicle.steam.whistle",
+    "souffle": "medievalships:vehicle.steam.exhaust",
+    "meca": "medievalships:vehicle.steam.piston_loop"
+  },
+  "propulsion": "moteur",
+  "fumee": "vapeur"
+}
