@@ -12,6 +12,8 @@ l'arrière et retombe en pans déchiquetés (cloth_*), guirlandes d'or (chain_*)
 import os
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v2lib as V  # noqa: E402
 
@@ -132,22 +134,55 @@ def build():
                seed=1, jag=(0, 2.5, 4.0, 1.0))
 
     # ------------------------------------------------------------ guirlandes d'or et lanternes
-    V.garland(body, "0", (-11.5, 51.2, -28.0), (-11.5, 51.2, -10.6), 7.0, n=12)
-    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 3.5), 4.0, n=7)
-    V.garland(body, "2", (11.5, 51.2, -28.0), (11.5, 51.2, -10.6), 7.0, n=12)
-    V.garland(body, "3", (-9.0, 51.6, -27.5), (9.0, 51.6, -27.5), 5.0, n=13)
+    # 1.50.0 (équipe V2, passe de fidélité) : maillons plus gros, festons doubles sous l'avant du toit et pendeloques
+    # d'or, toujours dans les groupes chain_* (aucun os nouveau)
+    def feston(g, nm, p0, p1, sag, n, size=1.3):
+        p0, p1 = np.array(p0, float), np.array(p1, float)
+        for k in range(1, n):
+            t = k / n
+            q = p0 + (p1 - p0) * t
+            q[1] -= sag * 4 * t * (1 - t)
+            sz = size if k % 2 == 0 else size * 0.7
+            g.box("%s_%d" % (nm, k), tuple(q - sz / 2), tuple(q + sz / 2), "gold" if k % 2 == 0 else "brass", seed=0)
+
+    def pendeloque(g, nm, top, n=3):
+        x, y, z = top
+        for k in range(n):
+            sz = 0.8 if k % 2 == 0 else 1.1
+            g.box("%s_%d" % (nm, k), (x - sz / 2, y - 1.1 * (k + 1), z - sz / 2), (x + sz / 2, y - 1.1 * k, z + sz / 2),
+                  "brass" if k % 2 == 0 else "gold", seed=0)
+        g.box(nm + "_goutte", (x - 0.9, y - 1.1 * n - 1.8, z - 0.9), (x + 0.9, y - 1.1 * n, z + 0.9), "gold", seed=0)
+
+    g0 = V.garland(body, "0", (-11.5, 51.2, -28.0), (-11.5, 51.2, -10.6), 8.0, n=12, size=1.7)
+    feston(g0, "feston", (-11.5, 50.6, -28.0), (-11.5, 50.6, -19.3), 3.2, 6, size=1.1)
+    feston(g0, "feston_b", (-11.5, 50.6, -19.3), (-11.5, 50.6, -10.6), 3.2, 6, size=1.1)
+    pendeloque(g0, "pendeloque", (-11.5, 51.2 - 8.0 - 0.6, -19.3))
+    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 3.5), 4.5, n=7, size=1.6)
+    g2 = V.garland(body, "2", (11.5, 51.2, -28.0), (11.5, 51.2, -10.6), 8.0, n=12, size=1.7)
+    feston(g2, "feston", (11.5, 50.6, -28.0), (11.5, 50.6, -19.3), 3.2, 6, size=1.1)
+    feston(g2, "feston_b", (11.5, 50.6, -19.3), (11.5, 50.6, -10.6), 3.2, 6, size=1.1)
+    pendeloque(g2, "pendeloque", (11.5, 51.2 - 8.0 - 0.6, -19.3))
+    g3 = V.garland(body, "3", (-9.0, 51.6, -27.5), (9.0, 51.6, -27.5), 6.5, n=13, size=1.7)
+    for k, (xa, xb) in enumerate(((-9.0, -3.0), (-3.0, 3.0), (3.0, 9.0))):
+        feston(g3, "feston_%d" % k, (xa, 50.9, -29.0), (xb, 50.9, -29.0), 2.6, 4, size=1.1)
+    for k, xp in enumerate((-3.0, 3.0)):
+        pendeloque(g3, "pendeloque_%d" % k, (xp, 50.4, -29.0), n=2)
+    pendeloque(g3, "pendeloque_c", (0.0, 51.6 - 6.5 - 0.85, -27.5), n=3)
     V.lantern(body, "0", (-11.5, 51.4, -30.5), size=7.0, height=10.0, hang=4.0, glow="0")
     V.lantern(body, "1", (-11.5, 52.0, 5.0), size=7.0, height=10.0, hang=4.0, glow="1")
 
     # ------------------------------------------------------------ brancards jusqu'au sanglier
+    # 1.50.0 (équipe V2, passe de fidélité) : les brancards forment un sous-groupe de shaft (même pivot) et s'arrêtent
+    # juste après le repère hitch_0 au lieu de filer loin devant
     sh = body.group("shaft", (0, 12.5, -24.0))
+    br = sh.group("brancards", (0, 12.5, -24.0))
     for sx in (-1, 1):
         x = sx * 12.5
-        sh.box("brancard", (x - 1.0, 11.5, -58.0), (x + 1.0, 13.5, -22.0), "beam", rot=(-3, 0, 0), origin=(x, 12.5, -24))
-        sh.box("brancard_bout", (x - 1.3, 12.6, -60.0), (x + 1.3, 15.6, -57.6), "brass", rot=(-3, 0, 0), origin=(x, 12.5, -24))
-        sh.box("anneau", (x - 0.4 if sx > 0 else x - 1.8, 13.2, -46.0), (x + 1.8 if sx > 0 else x + 0.4, 15.8, -44.0),
+        br.box("brancard", (x - 1.0, 11.5, -53.6), (x + 1.0, 13.5, -22.0), "beam", rot=(-3, 0, 0), origin=(x, 12.5, -24))
+        br.box("brancard_bout", (x - 1.3, 12.6, -55.6), (x + 1.3, 15.6, -53.2), "brass", rot=(-3, 0, 0), origin=(x, 12.5, -24))
+        br.box("anneau", (x - 0.4 if sx > 0 else x - 1.8, 13.2, -46.0), (x + 1.8 if sx > 0 else x + 0.4, 15.8, -44.0),
                "brass", rot=(-3, 0, 0), origin=(x, 12.5, -24))
-        sh.box("chaine_trait", (x - 0.4, 12.0, -44.5), (x + 0.4, 12.8, -25.0), "iron_plain", rot=(-3, 0, 0),
+        br.box("chaine_trait", (x - 0.4, 12.0, -44.5), (x + 0.4, 12.8, -25.0), "iron_plain", rot=(-3, 0, 0),
                origin=(x, 12.5, -24))
     sh.box("palonnier", (-12.0, 11.8, -23.6), (12.0, 13.6, -21.8), "beam_d")
     root.marker("hitch_0", HITCH)

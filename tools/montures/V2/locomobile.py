@@ -36,14 +36,14 @@ def build():
 
     # ------------------------------------------------------------ chasse-pierres (barreaux inclinés)
     cc = body.group("chasse_pierres", (0, 13, -31))
-    cc.box("lisse", (-12.5, 11.0, -32.4), (12.5, 13.6, -30.6), "iron")
-    for i, x in enumerate((-9.6, -4.8, 0.0, 4.8, 9.6)):
-        cc.box("barreau_%d" % i, (x - 0.95, 11.2, -46.0), (x + 0.95, 12.8, -31.5), "iron_plain",
-               rot=(-42, 0, 0), origin=(x, 12.0, -31.5))
-    cc.box("pied", (-12.0, 1.4, -42.6), (12.0, 3.4, -40.6), "iron")
+    cc.box("lisse", (-12.0, 11.4, -32.2), (12.0, 13.0, -30.8), "iron")
+    for i, x in enumerate((-10.5, -7.0, -3.5, 0.0, 3.5, 7.0, 10.5)):
+        cc.box("barreau_%d" % i, (x - 0.55, 11.5, -46.0), (x + 0.55, 12.5, -31.5), "iron_plain",
+               rot=(-50, 0, 0), origin=(x, 12.0, -31.5))
+    cc.box("pied", (-11.6, 0.6, -41.4), (11.6, 1.8, -40.2), "iron")
     for sx in (-1, 1):
-        cc.box("joue", (sx * 12.2 - 1.0, 11.0, -46.0), (sx * 12.2 + 1.0, 13.4, -31.5), "iron",
-               rot=(-42, 0, 0), origin=(sx * 12.2, 12.2, -31.5))
+        cc.box("joue", (sx * 12.0 - 0.6, 11.4, -46.0), (sx * 12.0 + 0.6, 12.8, -31.5), "iron",
+               rot=(-50, 0, 0), origin=(sx * 12.0, 12.1, -31.5))
 
     # ------------------------------------------------------------ caisson avant
     body.box("caisson", (-10, 17, -28), (10, 30.5, -15.5), {"*": "iron", "up": "iron_d"})
@@ -74,18 +74,23 @@ def build():
 
     # ------------------------------------------------------------ cheminée carrée
     ch = body.group("cheminee", (0, 32, -21.8))
-    ch.box("pied", (-4.0, 32, -25.8), (4.0, 37.5, -17.8), "iron_dr")
-    ch.box("collerette", (-5.4, 37.5, -27.2), (5.4, 41.0, -16.4), "iron_dr")
-    ch.box("fut", (-3.3, 41.0, -25.1), (3.3, 57.0, -18.5), "iron_d")
-    ch.box("bague", (-3.9, 48.0, -25.7), (3.9, 49.4, -17.9), "iron")
-    ch.box("chapeau", (-5.4, 57.0, -27.2), (5.4, 59.6, -16.4), "iron_dr")
-    ch.box("chapeau_haut", (-4.2, 59.6, -26.0), (4.2, 60.8, -17.6), {"*": "iron_d", "up": "black"})
+    ch.box("pied", (-4.2, 32, -26.0), (4.2, 35.0, -17.6), "iron_dr")
+    ch.box("collerette", (-5.2, 35.0, -27.0), (5.2, 37.2, -16.6), "iron_dr")
+    ch.box("fut", (-3.0, 37.2, -24.8), (3.0, 55.0, -18.8), "iron_d")
+    ch.box("bague", (-3.6, 45.0, -25.4), (3.6, 46.2, -18.2), "iron")
+    # couronne évasée : trois marches qui s'élargissent, puis le rebord noir
+    ch.box("evase_0", (-3.6, 55.0, -25.4), (3.6, 56.6, -18.2), "iron_dr")
+    ch.box("evase_1", (-4.4, 56.6, -26.2), (4.4, 58.0, -17.4), "iron_dr")
+    ch.box("evase_2", (-5.3, 58.0, -27.1), (5.3, 59.6, -16.5), "iron_d")
+    ch.box("chapeau_haut", (-6.0, 59.6, -27.8), (6.0, 61.0, -15.8), {"*": "iron_d", "up": "black"})
     body.marker("smoke_0", (0, 61.5, -21.8))
 
     # ------------------------------------------------------------ chaudière et foyer
-    V.round_z(body, "chaudiere", -15.5, 13, 0, 37, 6.8, "iron_d", steps=3, end_mats="iron_dr")
-    for i, z in enumerate((-11.5, -2.0, 7.5)):
-        V.round_z(body, "cercle_%d" % i, z, z + 1.4, 0, 37, 7.5, "brass", steps=2, inset=0.3)
+    V.octo_z(body, "chaudiere", -15.5, 13, 0, 37, 6.8, "iron_dr", n=8)
+    V.octo_z(body, "porte", -16.4, -15.4, 0, 37, 5.2, "iron_d", n=4)
+    body.box("porte_poignee", (-0.7, 36.3, -17.2), (0.7, 37.7, -16.3), "brass")
+    for i, z in enumerate((-12.5, -4.0, 4.5, 11.0)):
+        V.octo_z(body, "cercle_%d" % i, z, z + 1.3, 0, 37, 7.35, "brass", n=8)
     # conduite de cuivre le long de la chaudière
     for sx in (-1, 1):
         body.box("conduite", (sx * 7.6 - 0.7, 31.0, -14.5), (sx * 7.6 + 0.7, 32.4, 12.0), "copper")
@@ -142,6 +147,9 @@ def build():
         cab.box("cordon_haut", (xo0, 39.0, 14.0), (xo1, 40.0, 30.4), "gold")
         cab.box("cordon_bas", (xo0, 17.2, 14.0), (xo1, 18.4, 30.4), "gold")
     cab.box("cab_sol", (-13, 17, 13.5), (13, 18, 31), "wood_d")
+    # 1.50.0 (passe de fidélité) : le grand engrenage d'or du flanc de la cabine (gear_x_2 à gauche, gear_x_3 à droite)
+    for i, sx in enumerate((-1, 1)):
+        V.gear_x(body, str(2 + i), (sx * 15.95, 31.6, 18.8), 5.6, 1.5, mat="gold", teeth=10)
     # banquette (deux places) et dossier
     cab.box("banquette", (-12.5, 18, 21.5), (12.5, 23, 28), {"*": "wood", "up": "leather"})
     cab.box("dossier", (-12.5, 23, 28), (12.5, 33, 30), {"*": "wood", "north": "leather"})
@@ -151,26 +159,26 @@ def build():
     cab.box("levier_socle", (-1.5, 18, 15.5), (1.5, 21, 18.5), "iron")
     cab.box("levier", (-0.5, 21, 16.5), (0.5, 29, 17.5), "steel_plain", rot=(-15, 0, 0), origin=(0, 21, 17))
     cab.box("levier_pommeau", (-1, 28.5, 16.0), (1, 30, 18.0), "brass", rot=(-15, 0, 0), origin=(0, 21, 17))
-    # toit cintré : marches de plus en plus étroites, débord, nervures dorées
+    # toit bombé : plaques inclinées sur un arc surbaissé (rayon 28 px), débord et rives d'or, nervures de laiton
     roof = cab.group("toit", (0, 42, 22))
-    rm = {"*": "roof", "north": "roof_s", "south": "roof_s", "west": "roof_s", "east": "roof_s"}
-    roof.box("toit_0", (-17, 42, 9.5), (17, 44.5, 33.5), dict(rm, down="wood_d", west="gold", east="gold", north="gold", south="gold"))
-    roof.box("toit_1", (-14.5, 44.5, 10.0), (14.5, 46.8, 33.0), rm)
-    roof.box("toit_2", (-10.6, 46.8, 10.5), (10.6, 48.6, 32.5), rm)
-    roof.box("toit_3", (-5.4, 48.6, 11.0), (5.4, 50.0, 32.0), rm)
-    for i, z in enumerate((9.1, 20.8, 32.5)):
-        roof.box("nervure_%d_0" % i, (-17.4, 42.6, z), (17.4, 44.9, z + 1.4), "brass")
-        roof.box("nervure_%d_1" % i, (-14.9, 44.9, z + 0.1), (14.9, 47.2, z + 1.3), "brass")
-        roof.box("nervure_%d_2" % i, (-11.0, 47.2, z + 0.2), (11.0, 49.0, z + 1.2), "brass")
-        roof.box("nervure_%d_3" % i, (-5.8, 49.0, z + 0.3), (5.8, 50.4, z + 1.1), "brass")
+    V.arc_z(roof, "toit", 0, 23, 28, 1.6, -36, 36, 12, 9.5, 33.5, {"*": "roof", "down": "wood_d", "north": "roof_s",
+                                                                    "south": "roof_s"})
+    V.arc_z(roof, "rive_av", 0, 23, 28.4, 2.4, -36, 36, 12, 8.9, 9.7, "gold")
+    V.arc_z(roof, "rive_ar", 0, 23, 28.4, 2.4, -36, 36, 12, 33.3, 34.1, "gold")
+    V.arc_z(roof, "nervure", 0, 23, 28.9, 1.4, -36, 36, 12, 21.0, 22.2, "brass")
     for sx in (-1, 1):
-        x0, x1 = (-17.8, -17.0) if sx < 0 else (17.0, 17.8)
-        roof.box("chene", (x0, 41.6, 10.6), (x1, 42.8, 32.4), "brass")
+        roof.box("debord", (-0.9, 48.8, 9.2), (0.9, 51.3, 33.8), "gold", rot=(0, 0, -sx * 42.5), origin=(0, 23, 21.5))
+    # pignons sous la voûte (avant et arrière), en retrait
+    gm = {"*": "wood_d", "north": "wood_r+border", "south": "wood_r"}
+    roof.box("pignon_0", (-15.0, 42.0, 10.6), (15.0, 44.4, 32.4), gm)
+    roof.box("pignon_1", (-12.0, 44.4, 10.6), (12.0, 46.2, 32.4), gm)
+    roof.box("pignon_2", (-8.0, 46.2, 10.6), (8.0, 47.9, 32.4), gm)
+    roof.box("pignon_3", (-4.0, 47.9, 10.6), (4.0, 48.9, 32.4), gm)
     # sifflet en anse sur l'arrière du toit
-    roof.box("sifflet_pied_av", (-1.2, 50.0, 23.5), (1.2, 54.5, 25.5), "brass")
-    roof.box("sifflet_pied_ar", (-1.2, 50.0, 28.5), (1.2, 54.5, 30.5), "brass")
+    roof.box("sifflet_pied_av", (-1.2, 50.6, 23.5), (1.2, 54.5, 25.5), "brass")
+    roof.box("sifflet_pied_ar", (-1.2, 50.6, 28.5), (1.2, 54.5, 30.5), "brass")
     roof.box("sifflet_anse", (-1.4, 54.5, 23.0), (1.4, 57, 31.0), "brass")
-    roof.box("sifflet_cloche", (-1.9, 50.4, 26.0), (1.9, 53.5, 28.0), "copper")
+    roof.box("sifflet_cloche", (-1.9, 51.0, 26.0), (1.9, 53.8, 28.0), "copper")
     body.marker("smoke_1", (0, 57.5, 27))
 
     # ------------------------------------------------------------ roues

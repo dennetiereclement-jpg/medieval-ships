@@ -30,11 +30,12 @@ def skid(root, side):
     face = "west" if sx < 0 else "east"
     g.box("patin", (x0, 0.0, -33.0), (x1, 3.2, 31.0), {"*": "steel", face: "steel_plain+border"})
     g.box("patin_or", (x0 - 0.2, 3.2, -31.0), (x1 + 0.2, 4.6, 29.0), "gold")
-    # pointe avant recourbée : deux segments inclinés puis l'embout
-    g.box("pointe_0", (x0, 0.0, -39.5), (x1, 3.2, -33.0), "steel", rot=(30, 0, 0), origin=(x, 1.6, -33.0))
-    g.box("pointe_1", (x0, 3.25, -43.6), (x1, 6.45, -38.6), "steel", rot=(65, 0, 0), origin=(x, 4.85, -38.6))
-    g.box("pointe_or", (x0 - 0.3, 8.0, -42.6), (x1 + 0.3, 10.6, -39.4), "gold")
-    g.box("pointe_rivet", (x0 - 0.5, 5.2, -40.4), (x1 + 0.5, 6.4, -39.2), "brass")
+    # crosse avant : quatre segments inclinés qui se relèvent puis s'enroulent vers l'arrière, embout d'or
+    end = V.chain_segments(g, "crosse", (x, 1.6, -33.0), ((4.6, 20.0), (4.0, 46.0), (3.4, 76.0), (2.9, 110.0)),
+                           3.4, 3.2, "steel")
+    V.chain_segments(g, "crosse_or", (x, 3.6, -31.0), ((6.4, 21.0), (3.6, 47.0)), 3.8, 1.0, "gold")
+    g.box("crosse_bout", (x0 - 0.4, end[1] - 1.6, end[2] - 1.6), (x1 + 0.4, end[1] + 1.6, end[2] + 1.6), "gold")
+    g.box("crosse_rivet", (x0 - 0.5, 5.6, -39.2), (x1 + 0.5, 6.8, -38.0), "brass")
     # talon arrière relevé
     g.box("talon", (x0, 0.0, 31.0), (x1, 3.2, 35.0), "steel", rot=(-25, 0, 0), origin=(x, 1.6, 31.0))
     g.box("talon_or", (x0 - 0.2, 3.0, 33.4), (x1 + 0.2, 4.6, 35.6), "gold")
@@ -61,6 +62,12 @@ def build():
 
     # ------------------------------------------------------------ châssis et pare-chocs
     body.box("chassis", (-14.5, 12.0, -26.0), (14.5, 17.0, 34.0), {"*": "iron_d", "west": "iron_dr", "east": "iron_dr"})
+    for sx in (-1, 1):
+        xa, xb = (-14.9, -14.5) if sx < 0 else (14.5, 14.9)
+        body.box("chassis_or", (xa, 15.4, -25.6), (xb, 16.4, 33.6), "gold")
+        for k in range(8):
+            z = -22.0 + k * 7.6
+            body.box("chassis_clou_%d" % k, (xa - 0.3 if sx < 0 else xa, 13.2, z), (xb if sx < 0 else xb + 0.3, 14.4, z + 1.2), "brass")
     body.box("pare_chocs", (-15.0, 10.5, -36.0), (15.0, 16.0, -26.0),
              {"*": "iron_d", "north": "wood_d+bands", "west": "wood_d+bands", "east": "wood_d+bands"})
     body.box("pare_chocs_dessus", (-15.4, 16.0, -36.4), (15.4, 17.0, -26.0), "wood_dv")
@@ -114,16 +121,32 @@ def build():
     body.box("caisse_haut_1", (-13.0, 30.0, 18.6), (13.0, 41.0, 34.0),
              {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "north": "wood_l+crate_iron",
               "south": "wood_l+crate_iron"})
-    body.box("coffret", (-6.0, 39.0, 8.0), (4.0, 43.0, 16.0), {"*": "wood_r", "west": "wood_r+crate", "north": "wood_r+crate"})
-    body.box("sangle", (-12.4, 30.0, 12.0), (12.4, 39.4, 13.2), "leather")
+    V.arc_z(body, "couvercle", 0, 23.1, 20.0, 1.5, -30, 30, 15, 6.2, 19.0, {"*": "wood_l", "north": "gold", "south": "gold"})
+    body.box("couvercle_comble_0", (-8.0, 39.0, 6.5), (8.0, 39.6, 18.7), "wood_d")
+    body.box("couvercle_comble_1", (-6.0, 39.6, 6.5), (6.0, 40.4, 18.7), "wood_d")
+    body.box("couvercle_comble_2", (-3.0, 40.4, 6.5), (3.0, 41.3, 18.7), "wood_d")
+    V.arc_z(body, "sangle", 0, 23.1, 20.6, 1.2, -30, 30, 15, 12.0, 13.2, "leather", inset=0.0)
+    for sx in (-1, 1):
+        body.box("sangle_flanc", (sx * 12.0 - (0.4 if sx < 0 else 0), 30.0, 12.0), (sx * 12.0 + (0.4 if sx > 0 else 0), 38.6, 13.2),
+                 "leather")
+        body.box("serrure", (sx * 12.0 - (0.6 if sx < 0 else 0), 34.0, 15.0), (sx * 12.0 + (0.6 if sx > 0 else 0), 36.4, 16.6), "gold")
+    for z in (6.0, 18.4, 33.4):
+        for sx in (-1, 1):
+            xa = sx * 13.0
+            body.box("coin_fer", (xa - 0.5 if sx < 0 else xa - 0.1, 16.8, z - 0.1), (xa + 0.1 if sx < 0 else xa + 0.5, 30.4, z + 0.7),
+                     "iron_plain")
 
     # bâche rouge ajustée sur la caisse du haut (dessus et rabats) et sur les flancs de la caisse du bas
     top = body.group("cloth_0", (0, 41.6, 26.0))
-    top.box("bache_dessus", (-13.6, 41.0, 18.2), (13.6, 42.2, 34.6), {"*": "cloth", "down": "cloth_flat"})
-    top.box("bache_bourrelet", (-12.0, 42.2, 19.0), (12.0, 43.0, 34.0), "cloth")
+    V.arc_z(top, "bache", 0, 8.4, 36.0, 1.2, -20, 20, 10, 18.2, 34.6, {"*": "cloth", "down": "cloth_flat",
+                                                                   "north": "cloth+border", "south": "cloth+border"})
+    top.box("bache_comble_0", (-11.0, 41.0, 18.4), (11.0, 42.0, 34.4), "cloth_flat")
+    top.box("bache_comble_1", (-7.0, 42.0, 18.4), (7.0, 42.7, 34.4), "cloth_flat")
     for sx in (-1, 1):
-        x0, x1 = (-13.6, -13.0) if sx < 0 else (13.0, 13.6)
-        top.box("bache_rabat", (x0, 37.6, 18.2), (x1, 41.0, 34.6), "cloth")
+        x0, x1 = (-15.0, -14.4) if sx < 0 else (14.4, 15.0)
+        top.box("bache_rabat", (x0, 37.4, 18.6), (x1, 41.0, 34.2), {"*": "cloth", "west" if sx < 0 else "east": "cloth+border"})
+        top.box("bache_gland", (x0 - 0.2, 36.0, 19.0), (x1 + 0.2, 37.4, 20.2), "gold")
+        top.box("bache_gland_ar", (x0 - 0.2, 36.0, 32.6), (x1 + 0.2, 37.4, 33.8), "gold")
     top.box("bache_rabat_ar", (-13.0, 37.6, 34.0), (13.0, 41.0, 34.6), "cloth")
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
         x0, x1 = (-13.6, -13.0) if sx < 0 else (13.0, 13.6)
@@ -131,6 +154,14 @@ def build():
         side = body.group(nm, (x0 + 0.3, 30.0, 26.5))
         side.box("bache_flanc", (x0, 18.0, 20.0), (x1, 30.0, 33.0), {"*": "cloth", face: "cloth_flat+tarp"})
         side.box("bache_galon", (x0 - 0.1 if sx < 0 else x0 + 0.05, 29.0, 19.6), (x1 - 0.05 if sx < 0 else x1 + 0.1, 30.4, 33.4), "gold")
+        xe0, xe1 = (x0 - 0.25, x0 + 0.05) if sx < 0 else (x1 - 0.05, x1 + 0.25)
+        for z0 in (19.6, 32.4):
+            side.box("bache_montant", (xe0, 17.8, z0), (xe1, 29.0, z0 + 1.0), "gold")
+        side.box("bache_medaillon", (xe0 - 0.2 if sx < 0 else xe0, 23.0, 24.6), (xe1 if sx < 0 else xe1 + 0.2, 27.4, 28.4),
+                 {"*": "gold", face: "gold+gear_s"})
+        for k in range(8):
+            z = 20.2 + k * 1.62
+            side.box("frange_%d" % k, (x0, 16.4 + 0.5 * (k % 2), z), (x1, 18.0, z + 0.9), "gold")
 
     # ------------------------------------------------------------ frein arrière
     body.box("frein_axe", (6.0, 12.2, 34.0), (8.0, 14.0, 36.0), "iron")

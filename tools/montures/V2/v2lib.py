@@ -1328,3 +1328,53 @@ def tattered(parent, name, x0, x1, z0, z1, y_top, y_bot, mat, axis="z", step=3.0
         a = b
         k += 1
     return out
+
+
+def octo_z(parent, name, z0, z1, cx, cy, r, mat, n=8, stagger=0.03):
+    """Cylindre couché le long de Z en plaques tournées (1.50.0, passe de fidélité) : n = 4 donne un octogone (0°, 45°,
+    90°, 135°), n = 8 un polygone à 16 côtés (pas de 22,5°). r est l'apothème.
+
+    Chaque plaque a la largeur d'un côté et la hauteur du diamètre ; les extrémités sont décalées de quelques
+    centièmes de pixel d'une plaque à l'autre : aucune face coplanaire aux bouts."""
+    out = []
+    w = 2 * r * math.tan(math.pi / (2 * n)) * 1.02
+    for k in range(n):
+        a = 180.0 * k / n
+        dims = (w / 2, r)
+        if a > 45.0 + 1e-6:
+            a -= 90.0
+            dims = (r, w / 2)
+        if a > 45.0 - 1e-6 and k % 2:
+            a -= 90.0
+            dims = (dims[1], dims[0])
+        d = stagger * k
+        out.append(parent.box("%s_%d" % (name, k), (cx - dims[0], cy - dims[1], z0 + d), (cx + dims[0], cy + dims[1], z1 - d),
+                              mat, rot=(0, 0, a) if abs(a) > 1e-6 else None, origin=(cx, cy, (z0 + z1) / 2), seed=k % 2))
+    return out
+
+
+def arc_z(parent, name, cx, cy, R, t, a0, a1, step, z0, z1, mat, inset=0.25):
+    """Voûte le long de Z : plaques d'épaisseur t sur un arc de rayon R (centre cx, cy), de a0 à a1 degrés
+    (0 = en haut, positif vers -X), tournées autour de Z ; une plaque sur deux en retrait de « inset » aux bouts."""
+    out = []
+    n = int(round((a1 - a0) / step)) + 1
+    w = 2 * R * math.tan(math.radians(step / 2)) * 1.06
+    for k in range(n):
+        a = a0 + k * step
+        d = 0.0 if k % 2 == 0 else inset
+        out.append(parent.box("%s_%d" % (name, k), (cx - w / 2, cy + R - t, z0 + d), (cx + w / 2, cy + R, z1 - d), mat,
+                              rot=(0, 0, a) if abs(a) > 1e-6 else None, origin=(cx, cy, (z0 + z1) / 2), seed=k % 2))
+    return out
+
+
+def chain_segments(parent, name, start, segs, wid, th, mat, side_x=None):
+    """Pièce courbée dans le plan YZ en segments inclinés (crosse de patin, pot recourbé, étrave) : depuis « start »
+    (x, y, z), chaque segment (longueur, angle) part vers -Z quand l'angle vaut 0 et se relève quand il croît
+    (rotation X positive). Renvoie le point d'arrivée."""
+    x, y, z = start
+    for k, (L, ang) in enumerate(segs):
+        a = math.radians(ang)
+        parent.box("%s_%d" % (name, k), (x - wid / 2, y - th / 2, z - L), (x + wid / 2, y + th / 2, z + 0.15 * (k > 0)), mat,
+                   rot=(ang, 0, 0) if abs(ang) > 1e-6 else None, origin=(x, y, z), seed=k % 2)
+        y, z = y + L * math.sin(a), z - L * math.cos(a)
+    return (x, y, z)
