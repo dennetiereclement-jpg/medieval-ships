@@ -1422,6 +1422,92 @@ Pas vu en jeu sur le cheval externe : la CI ne l'a pas. Les captures en jeu (`ca
 montrent le cheval de secours. Le test en jeu ciblé passe sur les quatre variantes (vanilla, lithium, decor, sodium),
 en solo et sur serveur dédié.
 
+### Armures, quatrième passe (1.49.4)
+
+Les 10 bardes gardent leur coupe de la 1.49.2. Cette passe change leur tombé, le dessus vu depuis le banc et le
+harnais (générateur `tools/caravanes_chevaux/armures.py`, détails dans `docs/CARAVANES_CHEVAUX.md` §1.10 et §9) :
+
+- **Drap en cloche.** Le caparaçon reste près du corps en haut. Les 20 pans de chaque flanc s'écartent ensuite vers le
+  bas, de 11° sous le ventre à 17° devant le genou et 16° devant le jarret. L'ourlet descend plus bas près des
+  membres que sous le ventre : 1,4 à 2,0 px plus bas devant, 1,0 à 1,6 px derrière, selon le thème. Il n'est plus
+  droit.
+- **En mouvement** (`ArmorCloth`) :
+  - les pans devant chaque membre s'ouvrent et s'inclinent quand ce membre avance (lu sur le squelette du cheval, à
+    chaque image) ;
+  - le drap ondule au pas, avec un léger retard sur la foulée ;
+  - au galop, il flotte (jusqu'à 3,5° de plus, 0,85 oscillation par seconde) ;
+  - les franges, peintes au bas des pans, suivent leur pan.
+- **Vu depuis le banc.**
+  - Sur la croupe : une croupière (courroie le long de l'épine, médaillon et boucle) et ses deux branches de cuir
+    peintes. La royale porte un lys sur chaque hanche, l'archimage une étoile.
+  - Sur la testière, un **cimier** par thème : plumes (royale, ruines, corsaire), crins (guerrier), feuilles
+    (druide), cristal (arcanique), engrenage (ingénieur), étoile (archimage), crête d'os (chasseur de dragons). La
+    caravane industrielle a une petite cheminée à feu.
+  - Le cimier est fait de deux plans croisés. Aucun tissu sur une hampe.
+  - La plume de la parure 1.47 n'est plus posée sous un cimier.
+- **Harnais.**
+  - Bride (montants, muserolle sur les testières) et rênes aux couleurs du thème.
+  - Poitrail à médaillon et clochettes (sauf sur les poitrails d'acier).
+  - Croupière.
+  - Étriers et tapis de selle débordant (depuis la 1.49.2).
+- **Matières.**
+  - Ombres de plis peintes : creux sombres, arêtes claires, plus marquées vers le bas.
+  - Galons brodés en deux tons, en chevrons. Franges sur la royale, l'ingénieur et le corsaire ; glands sur la royale,
+    le druide, le corsaire et l'archimage.
+  - Métal à reflets et rivets, coutures, bords de cuir.
+  - Les textures restent en 256 × 256. Le 512 × 512 n'a pas été essayé : il prendrait 4 fois la mémoire de texture,
+    et la mise en page des faces et les peintres du générateur travaillent au texel près.
+- **La nuit.** Certaines pièces sont `glow*` (pleine lumière, comme les lanternes) et luisent dans le noir :
+  - arcanique et archimage : cimier, médaillons du poitrail, gemme de la croupière ;
+  - ruines : médaillons du poitrail, gemme de la croupière ;
+  - caravane industrielle : feu de la cheminée, gemme de la croupière.
+- **Patine (1.49.1).** La boue et la poussière salissent le bas des pans et du caparaçon. La neige blanchit le
+  dessus de la croupe, la selle et le cimier. C'est une couche de plus dessinée par la patine de la caravane
+  (`CaravanPatinaView`, `PatinaEmitter`), avec les mêmes niveaux. Il n'y a aucune nouvelle donnée suivie.
+- **Au loin.** Au-delà de la distance des détails, chaque barde est dessinée allégée : sans bride, clochettes,
+  médaillons, étriers, glands ni pièces de moins de 0,5 px, avec des pans figés.
+
+Commandes, réglages et sauvegarde ne changent pas : `/caravane armure`, `armorChoice`, `armorCloth`, la donnée
+suivie `ARMOR_148C` et la distance des détails. La vue de pilotage n'a pas été touchée. Le campement (cheval loin
+des brancards, foin et abreuvoir) n'a pas été touché non plus.
+
+Coût, mesuré en local (cheval de secours au galop, pans posés à chaque image, puits vide, meilleur de 5 × 6000
+images, même machine et même séance pour avant et après) :
+
+| | quads par cheval et par image | µs par cheval et par image (pose du cheval comprise) |
+|---|---|---|
+| 1.49.2 | 799 | 38,2 |
+| 1.49.4, dans la distance des détails | 886 (+11 %) | 41,9 (+10 %) |
+| 1.49.4, au loin (allégée, pans figés) | 718 (−10 % sur la 1.49.2) | 28,9 (−24 %) |
+
+Cette machine est plus lente que celle de la 1.49.2 : les bardes 1.49.2 y prennent 38,2 µs, contre 31,5 µs publiés
+alors. À l'échelle de la 1.49.2, la 1.49.4 prend donc environ 35 µs au galop. Mesurée ici, elle dépasse de 2 µs
+le seuil d'environ 40 µs ; l'écart de mesure d'une série à l'autre est de ±1 µs. Le surcoût vient des faces
+(+11 %), pas du calcul du drap : l'ouverture devant les membres et le flottement ne se voient pas dans la mesure.
+Avec boue ou neige, la couche de patine de la barde redessine les mêmes faces, dans la distance des détails
+seulement. Rien n'est alloué par image, sauf les petits tableaux de `HorseRig.armorTransform`, comme pour la passe
+de la barde elle-même. PNG : 286 → 328 Ko au total (après `tools/pngopt.py`).
+
+Captures en jeu, toutes du cheval de secours :
+- `caravanes_1494_arret` (attelé à l'arrêt) et `caravanes_1494_dessus` (de haut, devant et à gauche) ;
+- la vraie vue de pilotage, sans aucun réglage changé : `caravanes_1494_pilote` (à l'arrêt),
+  `caravanes_1494_pilote_cote` (tournée par le regard libre), `caravanes_1494_pilote_galop` (au galop) et
+  `caravanes_1494_pilote_virage` (dans un virage à gauche) ;
+- `caravanes_1494_nuit` (barde archimage) ;
+- `caravanes_1494_boue` et `caravanes_1494_neige` ;
+- `caravanes_1494_broute` (au bivouac).
+
+La CI ne montre que le cheval de secours : le cheval externe n'y est pas. Résultats :
+- Build vert, JUnit compris ;
+- test en jeu ciblé vert sur les quatre variantes (vanilla, lithium, decor, sodium), en solo et sur serveur dédié ;
+- il a été lancé deux fois, la seconde pour reprendre les captures de dessus, de neige, de nuit et de boue.
+
+Depuis la vraie vue de pilotage, la caméra passe par-dessus le toit de la caravane royale. La caravane cache alors
+presque tout le cheval : à l'arrêt, au galop, dans le virage du test, et même tournée de 360 px par le regard libre.
+Le dessus de la barde se voit à pied (`caravanes_1494_dessus`, `caravanes_1494_neige`). Le cheval bardé n'a pas
+brouté pendant les 45 s du test en solo sur decor et sodium : pas de capture `caravanes_1494_broute` pour ces deux
+cas, mais une sur serveur dédié.
+
 ### Bordures du toit et regard du cocher (1.48.1)
 
 **Bordures du toit** (os `tissu_*` et `rideau_*` des 10 caravanes, modèle complet et LOD). Avant, tous les pans
