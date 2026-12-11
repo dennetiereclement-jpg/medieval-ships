@@ -1,0 +1,30 @@
+{
+  "id": "cheval_mecanique",
+  "sorte": "animal",
+  "modele": "medievalships:montures/cheval_mecanique",
+  "taille": [
+    1.6,
+    2.3
+  ],
+  "echelle": 1.0,
+  "allure": "quadrupede",
+  "vitesse": {
+    "pas": 3.6,
+    "course": 9.0,
+    "acceleration": 3.2,
+    "virage": 6.5,
+    "recul": 1.8
+  },
+  "pas_hauteur": 1.0,
+  "places": 1,
+  "camera": {
+    "distance": 7.0,
+    "hauteur": 2.8
+  },
+  "sons": {
+    "pas": "minecraft:entity.horse.step",
+    "cri": "minecraft:entity.horse.ambient",
+    "souffle": "minecraft:entity.horse.breathe",
+    "meca": "medievalships:vehicle.steam.clank"
+  }
+}

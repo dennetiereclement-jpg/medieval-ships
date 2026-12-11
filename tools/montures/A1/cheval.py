@@ -1,0 +1,172 @@
+"""Cheval mécanique impérial (cheval_mecanique, 1.50.0, équipe A1) : planche de référence, case 1.
+
+Armure grise et dorée, chanfrein d'acier, museau de bois, yeux et lucarne frontale orange, crinière de plaques grises en
+gradins, encolure brune presque droite ; flanc avant à chaudière (trois fentes orange), flanc arrière à grand engrenage
+doré ; selle de cuir, paquetage roulé, coffret cerclé de laiton sur la croupe ; jambes d'acier hautes, frettes et
+genouillères brunes, hublots orange, sabots bruns.
+
+Proportions relevées sur la case 1 (hauteur des plaques P = 12,2 px) : jambes 1,45 P, corps 2,9 P de long, dessus de la
+tête 1,3 P au-dessus des plaques, tête 1,1 P de haut.
+"""
+import numpy as np
+
+import montlib
+from pieces import SIDES, band, bedroll, chest_box, eye, quad_leg, saddle, stirrups
+
+ID = "cheval_mecanique"
+
+BELLY, BACK = 18.6, 28.8   # dessous et dessus du corps
+HW = 6.8                   # demi-largeur du corps
+Z0, Z1 = -17.5, 17.5       # poitrail, croupe
+PB, PT = 17.4, 29.6        # bas et haut des plaques de flanc
+LEG_Z = 14.0               # jambes avant à −LEG_Z, arrière à +LEG_Z
+LEG_Y = 19.8               # pivot des jambes (épaule, hanche)
+KNEE = 10.4
+LEG_X = 4.05
+
+
+def build():
+    m = montlib.Model(ID)
+    root = m.root
+    body = m.bone("body", root, (0, 24.0, 0))
+    # ------------------------------------------------------------------ corps (sous l'armure)
+    m.box(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", pal="cheval_cou")
+    m.box(body, "corps_garrot", (-HW + 0.6, BACK - 0.2, -16.0), (HW - 0.6, BACK + 1.0, -7.0), "fur", pal="cheval_cou")
+    # ------------------------------------------------------------------ armure de flanc
+    for s, k in SIDES:
+        xin = s * HW
+        m.plate(body, "plaque_av_" + k, s, xin, 1.3, Z0 - 0.6, -1.0, PB, PT, mat="acier_riv",
+                chamfer={"av_h": 3.6}, trim=["b"], trim_w=0.7, border=("acier_sombre", 1), rivet_step=6)
+        m.plate(body, "plaque_ar_" + k, s, xin, 1.3, 4.4, Z1 + 0.6, PB, PT, mat="acier_riv",
+                chamfer={"ar_h": 3.0}, trim=["b"], trim_w=0.7, border=("acier_sombre", 1), rivet_step=6)
+        # jupe de cuir entre les plaques, sangle et boucle
+        m.box(body, "jupe_" + k, (min(xin, xin + s * 0.8), PB + 0.4, -1.2), (max(xin, xin + s * 0.8), PT + 0.4, 4.6), "cuir",
+              stitch=True)
+        m.box(body, "jupe_sangle_" + k, (min(xin + s * 0.8, xin + s * 1.05), PB + 1.6, 1.1), (max(xin + s * 0.8, xin + s * 1.05), PT + 0.4, 2.3),
+              "cuir_rouge", stitch=False)
+        m.cbox(body, "jupe_boucle_" + k, (xin + s * 1.2, PB + 5.0, 1.7), (0.3, 1.8, 2.0), "laiton")
+        m.cbox(body, "jupe_boucle_c_" + k, (xin + s * 1.35, PB + 5.0, 1.7), (0.2, 0.8, 0.8), "fer")
+        # chaudière du flanc avant, engrenage du flanc arrière
+        m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin + s * 1.3, 23.6, -8.6), s, w=6.8, h=8.4, depth=1.4,
+                 bars=2, frame="bronze")
+        m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.3, 23.6, 11.6), "x", s, r=4.8, teeth=8, depth=1.0)
+        # col doré en V autour de l'encolure (poitrail -> dessus de l'épaule)
+        m.beam(body, "col_dore_" + k, (s * (HW + 1.5), 25.4, -19.0), (s * (HW + 1.5), PT + 0.9, -10.2), (0.5, 1.0), "laiton")
+        m.beam(body, "col_dore_haut_" + k, (s * (HW + 0.6), PT + 0.9, -10.2), (s * 3.6, PT + 1.1, -10.0), (1.0, 0.9), "laiton")
+    # poitrail d'acier, bord doré, petit blason carré
+    m.box(body, "poitrail", (-HW - 1.0, 20.2, Z0 - 1.6), (HW + 1.0, 26.4, Z0 - 0.4), "acier_riv",
+          border=("acier_sombre", 1), rivet_step=5)
+    m.box(body, "poitrail_bord", (-HW - 1.2, 25.6, Z0 - 1.9), (HW + 1.2, 26.7, Z0 - 0.3), "laiton")
+    m.box(body, "poitrail_bas", (-HW - 1.1, 19.8, Z0 - 1.8), (HW + 1.1, 20.6, Z0 - 0.3), "laiton")
+    m.cbox(body, "poitrail_blason", (0, 23.1, Z0 - 1.75), (3.2, 3.2, 0.3), "bronze")
+    m.cbox(body, "poitrail_blason_c", (0, 23.1, Z0 - 1.95), (1.4, 1.4, 0.3), "laiton")
+    # croupière d'acier sous le coffret
+    m.box(body, "croupiere", (-HW - 0.4, BACK - 0.1, 10.0), (HW + 0.4, BACK + 0.8, Z1 + 0.6), "acier_riv")
+    # ------------------------------------------------------------------ selle, paquetage, coffret
+    sb, seat_y, seat_z = saddle(m, body, PT, -4.4, 7.4, 11.4, pommel_h=4.6, cantle_h=4.2)
+    for s, k in SIDES:
+        x0 = s * (HW + 1.35)
+        m.box(sb, "selle_quartier_" + k, (min(x0, x0 + s * 0.7), PT - 4.6, -3.6), (max(x0, x0 + s * 0.7), PT + 0.8, 6.0), "cuir")
+        m.box(sb, "selle_fonte_" + k, (min(x0 + s * 0.7, x0 + s * 2.2), PT - 3.2, -3.0), (max(x0 + s * 0.7, x0 + s * 2.2), PT + 0.2, 0.6),
+              "cuir_rouge")
+        m.cbox(sb, "selle_fonte_boucle_" + k, (x0 + s * 2.3, PT - 1.6, -1.2), (0.3, 1.0, 1.0), "laiton")
+    bedroll(m, sb, (0, PT + 3.6, 9.8), 12.4, 2.5, mat="cuir_rouge", straps="cuir")
+    m.box(sb, "paquetage_plat", (-5.0, PT + 0.6, 7.8), (5.0, PT + 1.8, 11.4), "cuir", stitch=False)
+    chest_box(m, sb, (-4.2, PT + 0.8, 12.0), (4.2, PT + 6.0, 17.4))
+    stirrups(m, sb, HW + 2.4, PT - 4.4, 1.2, PB + 1.2)
+    m.marker(sb, "seat_0", (0, seat_y, seat_z))
+    m.marker(body, "hitch_0", (0, 25.0, Z0 - 2.0))
+    # ------------------------------------------------------------------ encolure, crinière
+    neck = m.bone("neck", body, (0, 27.0, -15.6))
+    base, top = np.array([0, 25.6, -14.2]), np.array([0, 43.0, -20.4])
+    m.beam(neck, "encolure", base, top, (8.0, 9.0), "fur", pal="cheval_cou", extra=1.0)
+    m.beam(neck, "gorge", base + (0, 4.6, -3.4), top + (0, -4.8, -2.8), (7.0, 3.2), "fur", pal="cheval_cou")
+    # crinière : grandes plaques grises en gradins, de la nuque au garrot
+    nb = 8
+    for i in range(nb):
+        t = i / (nb - 1.0)
+        p = np.array([0, 49.4 - 14.6 * t, -18.2 + 6.4 * t])
+        h = 5.8 - 1.8 * t
+        dz = 5.6 - 2.0 * t
+        r = (-30 + 12 * t, 0, 0)
+        m.cbox(neck, "criniere", p + (0, 0, 2.2 - 0.6 * t), (8.6 - 1.6 * t, h, dz), "fur", pal="crin_gris", rot=r, cell=2,
+               grad=1.6)
+        m.cbox(neck, "criniere_meche", p + (0, -h * 0.35, 2.2 - 0.6 * t + dz / 2 - 0.3), (7.0 - 1.4 * t, h * 0.55, 1.4), "fur",
+               pal="crin_gris", rot=r, bias=0.2)
+    # ------------------------------------------------------------------ tête
+    head = m.bone("head", neck, (0, 45.4, -20.6))
+    m.box(head, "chanfrein", (-4.3, 38.8, -31.4), (4.3, 46.8, -20.4), "acier", rust=0.08, border=("acier_sombre", 1))
+    m.box(head, "chanfrein_front", (-3.8, 46.2, -31.8), (3.8, 47.3, -25.0), "acier")
+    m.box(head, "museau", (-3.7, 33.4, -37.4), (3.7, 40.0, -27.4), "fur", pal="museau_bois", cell=2)
+    m.box(head, "levre", (-3.6, 33.2, -37.1), (3.6, 34.7, -29.0), "fur", pal="cheval_cou")
+    m.box(head, "bouche", (-3.65, 34.6, -37.25), (3.65, 35.0, -30.8), "noir")
+    m.box(head, "naseau_l", (-2.8, 37.4, -37.55), (-1.4, 38.6, -37.25), "noir")
+    m.box(head, "naseau_r", (1.4, 37.4, -37.55), (2.8, 38.6, -37.25), "noir")
+    m.box(head, "joue", (-4.1, 35.6, -27.8), (4.1, 40.4, -20.6), "fur", pal="cheval_cou")
+    m.box(head, "ganache", (-3.6, 34.4, -26.6), (3.6, 37.0, -21.4), "fur", pal="cheval_cou")
+    # oreilles
+    for s, k in SIDES:
+        o = (s * 2.7, 46.8, -22.6)
+        ear = m.bone("ear_" + k, head, o)
+        m.box(ear, "oreille_" + k, (s * 1.5, 46.5, -23.9), (s * 3.9, 50.8, -21.5), "acier", rot=(0, 0, s * -8), origin=o)
+        m.box(ear, "oreille_pointe_" + k, (s * 1.9, 50.6, -23.5), (s * 3.5, 51.9, -22.0), "acier", rot=(0, 0, s * -8), origin=o)
+        m.box(ear, "oreille_creux_" + k, (s * 2.0, 47.0, -24.05), (s * 3.4, 49.8, -23.85), "noir", rot=(0, 0, s * -8), origin=o)
+    # lucarne frontale : cadre doré, verre orange
+    g0 = m.bone("glow_0", head, (0, 47.4, -28.4))
+    m.box(g0, "glow_front", (-1.7, 47.25, -30.6), (1.7, 47.65, -26.2), "lueur")
+    for (a, b) in (((-2.6, 47.1, -31.5), (2.6, 47.9, -30.6)), ((-2.6, 47.1, -26.2), (2.6, 47.9, -25.3)),
+                   ((-2.6, 47.1, -30.6), (-1.7, 47.9, -26.2)), ((1.7, 47.1, -30.6), (2.6, 47.9, -26.2))):
+        m.box(head, "lucarne_cadre", a, b, "laiton")
+    # yeux orange
+    for s, k in SIDES:
+        eye(m, head, "glow_eye_" + k, (s * 4.45, 42.8, -26.2), s, size=(2.4, 2.0))
+    # bride dorée : muserolle, montants, frontal, anneaux, rênes
+    m.box(head, "muserolle", (-4.05, 33.0, -33.6), (4.05, 40.35, -32.5), "laiton")
+    m.box(head, "frontal", (-4.55, 44.6, -24.8), (4.55, 45.4, -24.0), "laiton")
+    for s, k in SIDES:
+        x = s * 4.45
+        m.box(head, "montant_" + k, (min(x - s * 0.1, x + s * 0.25), 36.0, -24.7), (max(x - s * 0.1, x + s * 0.25), 44.8, -23.9), "laiton")
+        m.beam(head, "joue_dore_" + k, (s * 4.2, 36.6, -33.0), (s * 4.45, 40.6, -24.4), (0.45, 0.8), "laiton")
+        m.ring(head, "anneau_" + k, (s * 4.7, 42.0, -24.0), "x", 1.9, 0.9, 0.6, "laiton", n=8)
+        m.cbox(head, "anneau_c_" + k, (s * 4.6, 42.0, -24.0), (0.3, 1.5, 1.5), "fer")
+        m.ring(head, "mors_" + k, (s * 4.25, 35.2, -33.0), "x", 1.4, 0.7, 0.5, "laiton", n=8)
+        # rênes : boucle pendante sous la ganache
+        m.beam(head, "rene_" + k, (s * 4.25, 34.0, -32.8), (s * 4.0, 32.6, -30.4), 0.5, "laiton")
+        m.beam(head, "rene_" + k, (s * 4.0, 32.6, -30.4), (s * 3.75, 34.6, -26.2), 0.5, "laiton")
+    m.scale_bone(head, 1.2)
+    m.rotate_bone(head, (-12, 0, 0))
+    # ------------------------------------------------------------------ jambes
+    leg_mats = ("acier", "cuir", "acier", "bois")
+    n = 3
+    for s, k in SIDES:
+        for front, nm, z in ((True, "leg_f" + k, -LEG_Z), (False, "leg_b" + k, LEG_Z)):
+            b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (5.2, 5.2), (4.6, 4.6), (5.8, 5.2, 3.0), KNEE, leg_mats,
+                             glow_name="glow_%d" % n, side=s, front=front)
+            n += 1
+            band(m, b, nm + "_frette", (s * LEG_X, 16.2, z), (5.2, 1.4, 5.2), "cuir", gap=0.2)
+            m.box(lo, nm + "_couronne", (s * LEG_X - 2.65, 2.8, z - 2.5), (s * LEG_X + 2.65, 3.6, z + 1.9), "bois")
+    # ------------------------------------------------------------------ queue
+    t1 = m.bone("tail", body, (0, 27.6, Z1 + 0.4))
+    m.beam(t1, "queue_1", (0, 27.8, Z1 + 0.6), (0, 21.8, Z1 + 3.4), (2.6, 3.0), "fur", pal="crin_gris", extra=0.6)
+    t2 = m.bone("tail_2", t1, (0, 22.0, Z1 + 3.2))
+    m.beam(t2, "queue_2", (0, 22.1, Z1 + 3.2), (0, 15.4, Z1 + 4.5), (2.8, 3.2), "fur", pal="crin_gris", extra=0.8)
+    t3 = m.bone("tail_3", t2, (0, 15.6, Z1 + 4.4))
+    m.beam(t3, "queue_3", (0, 15.7, Z1 + 4.4), (0, 9.6, Z1 + 4.8), (2.6, 2.8), "fur", pal="crin_gris", extra=0.6)
+    m.beam(t3, "queue_pointe", (0, 10.0, Z1 + 4.8), (0, 7.8, Z1 + 4.6), (1.8, 1.8), "fur", pal="crin_gris")
+    return m
+
+
+SPEC = {
+    "id": ID,
+    "sorte": "animal",
+    "modele": "medievalships:montures/" + ID,
+    "taille": [1.6, 2.3],
+    "echelle": 1.0,
+    "allure": "quadrupede",
+    "vitesse": {"pas": 3.6, "course": 9.0, "acceleration": 3.2, "virage": 6.5, "recul": 1.8},
+    "pas_hauteur": 1.0,
+    "places": 1,
+    "camera": {"distance": 7.0, "hauteur": 2.8},
+    "sons": {"pas": "minecraft:entity.horse.step", "cri": "minecraft:entity.horse.ambient",
+             "souffle": "minecraft:entity.horse.breathe", "meca": "medievalships:vehicle.steam.clank"},
+}
