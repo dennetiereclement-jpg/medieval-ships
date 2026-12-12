@@ -225,21 +225,21 @@ def build():
     m.box(body, "cheville", (-0.04, 0.42, zv - 0.04), (0.04, FL - 0.24, zv + 0.04), "iron")
     m.box(body, "plaque_cheville", (-0.1, FL - 0.3, zv - 0.1), (0.1, FL - 0.24, zv + 0.1), "ironriv")
     shaft = m.bone("shaft", body, (0, 0.36, zv))
-    m.box(shaft, "volee", (-0.56, 0.3, zv - 0.06), (0.56, 0.42, zv + 0.06), "beam")
+    m.box(shaft, "volee", (-0.6, 0.3, zv - 0.06), (0.6, 0.42, zv + 0.06), "beam")   # 1.50.1 : brancards ecartes
     tipz = HITCH[2] - 0.8
     for sx in (-1, 1):
-        a = np.array([sx * 0.46, 0.36, zv])
-        b = np.array([sx * 0.8, 1.24, tipz])
+        a = np.array([sx * 0.5, 0.36, zv])
+        b = np.array([sx * 1.0, 1.24, tipz])    # les sacoches du chameau passent au large
         m.beam(shaft, "brancard", a, b, 0.12, 0.13, "lbeam")
         m.box(shaft, "bout", (b[0] - 0.08, b[1] - 0.08, b[2] - 0.1), (b[0] + 0.08, b[1] + 0.08, b[2] + 0.03), "gold")
-        for t in (0.35, 0.68):
+        for t in (0.5, 0.78):              # 1.50.1 : frettes hors de la zone des sacoches
             p = a + (b - a) * t
             m.box(shaft, "frette", (p[0] - 0.08, p[1] - 0.08, p[2] - 0.04), (p[0] + 0.08, p[1] + 0.08, p[2] + 0.04),
                   "iron")
-        lo, hi = sorted((sx * 0.56, sx * 0.6))
+        lo, hi = sorted((sx * 0.6, sx * 0.64))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
-    pal = a + (b - a) * 0.22
-    m.box(shaft, "palonnier", (-0.62, pal[1] - 0.06, pal[2] - 0.06), (0.62, pal[1] + 0.06, pal[2] + 0.06), "beam")
+    pal = a + (b - a) * 0.2                           # 1.50.1 : recule, sous la queue du chameau
+    m.box(shaft, "palonnier", (-0.66, pal[1] - 0.06, pal[2] - 0.06), (0.66, pal[1] + 0.06, pal[2] + 0.06), "beam")
     m.marker("hitch_0", HITCH, root)
 
     # -------------------------------------------------- places
