@@ -36,18 +36,22 @@ PALETTES = {
     "a1_cheval_gorge": ["#ae8058", "#986e4a", "#825c3d", "#6b4b31", "#553b26"],
     "a1_crin": ["#b6b3ad", "#9e9b95", "#87847e", "#716e69", "#5b5955"],
     "a1_museau_bois": ["#bc8c5c", "#a4784e", "#8c6542", "#735237", "#5a402b"],
-    # sanglier : brun plus clair, groin beige rosé
+    # sanglier : fourrure brun moyen, tête brun gris, groin beige rosé
+    "a1_sanglier_brun": ["#a77a52", "#8f6745", "#79573a", "#64472f", "#503825"],
     "a1_sanglier": ["#a48b72", "#8e765f", "#79644f", "#655340", "#514233"],
     "a1_sanglier_patte": ["#987757", "#826449", "#6d533c", "#5a4330", "#463425"],
     "a1_groin": ["#e4b89a", "#d3a588", "#be9175", "#a47b62", "#86634f"],
     "a1_groin_rose": ["#f0c3b2", "#e2af9d", "#ce9988", "#b48372", "#966b5d"],
     "a1_oreille": ["#dcae88", "#c89a74", "#b08462", "#966e51", "#785740"],
+    "a1_oreille_rose": ["#ecc0a8", "#ddab93", "#c8957e", "#ae7e68", "#906654"],
+    "a1_sabot": ["#5c4c40", "#4b3d33", "#3d312a", "#302621", "#241d19"],
     # raptor : peau gris moyen, ventre et gorge beige orangé, tête gris clair, langue rouge sombre
     "a1_raptor_gris": ["#aaa59d", "#938e86", "#7d7871", "#68645e", "#54514c"],
     "a1_raptor_tete": ["#cbc7bf", "#b4afa7", "#9c978f", "#85817a", "#6e6a64"],
     "a1_raptor_brun": ["#9c7a55", "#866848", "#71573c", "#5d4731", "#493726"],
     "a1_raptor_ventre": ["#e6bc8c", "#d5a778", "#c09165", "#a67a53", "#896243"],
     "a1_langue": ["#a03e35", "#8a332c", "#742a24", "#5e211d", "#491a16"],
+    "a1_raptor_bras": ["#a3927f", "#8c7c6a", "#776858", "#625648", "#4f4539"],
 }
 
 # remplacement des palettes de montlib, commun aux trois animaux
