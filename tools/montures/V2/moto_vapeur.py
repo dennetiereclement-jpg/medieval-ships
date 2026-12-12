@@ -35,8 +35,8 @@ def build():
     # fourche fine et longue : deux tubes dorés inclinés du moyeu jusqu'au té, sous la colonne de direction
     for sx in (-1, 1):
         x = sx * 2.6
-        fork.box("tube", (x - 0.55, FY - 1.0, FZ - 0.55), (x + 0.55, FY + 19.2, FZ + 0.55), "gold",
-                 rot=(14, 0, 0), origin=(x, FY, FZ))
+        # 1.50.3 : tubes à section octogonale (un carré et le même roulé de 45° autour de l'axe du tube)
+        V.octo_seg(fork, "tube", (x, FY - 1.0, FZ), 20.2, 0.6, (14, 0, 0), "gold")
         fork.box("fourreau", (x - 0.75, FY - 1.2, FZ - 0.75), (x + 0.75, FY + 4.0, FZ + 0.75), "brass",
                  rot=(14, 0, 0), origin=(x, FY, FZ))
         fork.box("collier", (x - 0.8, FY + 11.0, FZ - 0.8), (x + 0.8, FY + 12.0, FZ + 0.8), "brass",
@@ -124,18 +124,31 @@ def build():
 
     # ------------------------------------------------------------ selle, dossier, malle
     body.box("selle_socle", (-4.0, 13.0, -1.0), (4.0, 14.2, 8.0), "iron_plain")
-    body.box("selle", (-4.5, 14.2, -0.6), (4.5, 16.4, 7.6), {"*": "cloth_flat", "up": "cloth"})
-    body.box("selle_bord", (-4.8, 13.6, 6.6), (4.8, 15.0, 8.4), "gold")
-    body.box("dossier", (-4.2, 15.5, 7.4), (4.2, 25.0, 9.8), {"*": "cloth_flat", "north": "cloth", "south": "wood_d"},
-             rot=(-14, 0, 0), origin=(0, 15.5, 8.6))
-    body.box("dossier_cadre", (-4.8, 24.6, 7.0), (4.8, 26.0, 10.2), "iron", rot=(-14, 0, 0), origin=(0, 15.5, 8.6))
+    # 1.50.3 : selle galbée en trois coussins (bec relevé devant, creux au milieu, troussequin relevé derrière)
+    sm = {"*": "cloth_flat", "up": "cloth"}
+    body.box("selle", (-4.0, 14.2, -0.6), (4.0, 16.4, 2.4), sm, rot=(-12, 0, 0), origin=(0, 14.2, 2.4))
+    body.box("selle_creux", (-4.5, 14.2, 2.2), (4.5, 15.9, 5.4), sm)
+    body.box("selle_troussequin", (-4.3, 14.2, 5.2), (4.3, 16.9, 7.6), sm, rot=(10, 0, 0), origin=(0, 14.2, 5.2))
     for sx in (-1, 1):
-        body.box("dossier_montant", (sx * 4.6 - 0.6, 14.0, 7.6), (sx * 4.6 + 0.6, 25.0, 9.2), "gold",
+        body.box("selle_galbe", (sx * 4.5 - 0.5, 14.4, 2.4), (sx * 4.5 + 0.5, 15.6, 5.2), "cloth_flat", rot=(0, 0, -sx * 30),
+                 origin=(sx * 4.5, 15.0, 3.8))
+    body.box("selle_bord", (-4.8, 13.6, 6.6), (4.8, 15.0, 8.4), "gold")
+    # 1.50.3 : dossier au haut arrondi (trois étages qui se resserrent), liseré d'or
+    dm = {"*": "cloth_flat", "north": "cloth", "south": "wood_d"}
+    body.box("dossier", (-4.2, 15.5, 7.4), (4.2, 22.4, 9.8), dm, rot=(-14, 0, 0), origin=(0, 15.5, 8.6))
+    body.box("dossier_haut", (-3.4, 22.4, 7.45), (3.4, 24.2, 9.75), dm, rot=(-14, 0, 0), origin=(0, 15.5, 8.6))
+    body.box("dossier_sommet", (-2.0, 24.2, 7.5), (2.0, 25.2, 9.7), dm, rot=(-14, 0, 0), origin=(0, 15.5, 8.6))
+    for sx in (-1, 1):
+        body.box("dossier_epaule", (sx * 3.8 - 0.9, 21.5, 7.42), (sx * 3.8 + 0.9, 23.3, 9.78), "gold",
+                 rot=(-14, 0, sx * 45), origin=(sx * 3.8, 22.4, 8.6))
+    for sx in (-1, 1):
+        body.box("dossier_montant", (sx * 4.6 - 0.6, 14.0, 7.6), (sx * 4.6 + 0.6, 21.8, 9.2), "gold",
                  rot=(-14, 0, 0), origin=(0, 15.5, 8.6))
     # 1.50.1 : malle plus étroite, décalée à gauche ; le pot monte à sa droite (silhouette plus fine vue de derrière)
-    body.box("malle", (-4.2, 13.0, 10.4), (1.0, 20.5, 17.5), {"*": "wood_d", "up": "wood_d", "west": "wood_d+crate",
-                                                             "east": "wood_d+crate", "south": "wood_d+crate"})
-    body.box("malle_couvercle", (-4.6, 20.5, 10.0), (1.4, 22.0, 17.9), "iron_plain")
+    V.crate(body, "malle", (-4.2, 13.0, 10.4), (1.0, 20.5, 17.5), {"*": "wood_d", "up": "wood_d", "west": "wood_d+crate",
+                                                             "east": "wood_d+crate", "south": "wood_d+crate"},
+            b=0.8, top=False, edge="brass")
+    V.crate(body, "malle_couvercle", (-4.6, 20.5, 10.0), (1.4, 22.0, 17.9), "iron_plain", b=0.6, edge="iron")
     body.box("malle_anse_pied_av", (-2.4, 22.0, 12.0), (-0.8, 24.0, 13.4), "brass")
     body.box("malle_anse_pied_ar", (-2.4, 22.0, 15.0), (-0.8, 24.0, 16.4), "brass")
     body.box("malle_anse", (-2.6, 24.0, 11.6), (-0.6, 25.2, 16.8), "brass")
@@ -152,15 +165,15 @@ def build():
     my, mz = SMOKE0[1] - 1.4 * math.cos(da), SMOKE0[2] - 1.4 * math.sin(da)
     ty = my - sum(L * math.cos(math.radians(a)) for L, a in COL)
     tz = mz - sum(L * math.sin(math.radians(a)) for L, a in COL)
-    body.box("pot_horiz", (1.8, 17.8, 9.0), (4.2, 20.2, tz + 1.2), "copper")
+    # 1.50.3 : tuyaux à section octogonale
+    V.octo_seg(body, "pot_horiz", (3.0, 19.0, 9.0), tz + 1.2 - 9.0, 1.2, (0, 0, 0), "copper", axis="z")
     body.box("pot_coude", (1.6, 17.6, tz - 1.6), (4.4, 21.4, tz + 1.6), "copper")
-    body.box("pot_vertical", (1.8, 21.4, tz - 1.2), (4.2, ty + 0.2, tz + 1.2), "copper")
+    V.octo_seg(body, "pot_vertical", (3.0, 21.4, tz), ty + 0.2 - 21.4, 1.2, (0, 0, 0), "copper")
     body.box("pot_bague", (1.5, 24.6, tz - 1.5), (4.5, 25.6, tz + 1.5), "brass")
     y, z = ty, tz
     for k, (L, ang) in enumerate(COL):
         e = 0.04 * k
-        body.box("pot_col_%d" % k, (1.8 + e, y, z - 1.2 + e), (4.2 - e, y + L + 0.3, z + 1.2 - e), "copper",
-                 rot=(ang, 0, 0), origin=(3.0, y, z))
+        V.octo_seg(body, "pot_col_%d" % k, (3.0, y, z), L + 0.3, 1.2 - e, (ang, 0, 0), "copper")
         if k == 1:
             body.box("pot_col_bague", (1.5, y + 0.6, z - 1.5), (4.5, y + 1.6, z + 1.5), "brass", rot=(ang, 0, 0),
                      origin=(3.0, y, z))

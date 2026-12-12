@@ -62,9 +62,9 @@ PAL = {
     "gold": ramp("4e320c", "7e5416", "aa7624", "d09a34", "ecc256", "fae28e"),
     "brass": ramp("42300e", "6e4e1c", "9a702c", "bf9040", "dcb262", "f0d48e"),
     "copper": ramp("441e0c", "70341a", "9c5028", "c0703a", "dc9458", "f0ba86"),
-    "wood": ramp("2a170a", "442810", "603c1a", "7c5226", "986832", "b28042"),
-    "wood_l": ramp("4a2c0e", "744a18", "9a6824", "bc8634", "d4a248", "e8be64"),
-    "wood_d": ramp("1a1006", "2a1a0c", "3c2612", "50341a", "644424", "7a562e"),
+    "wood": ramp("2e1608", "4c2a0e", "6a4016", "885822", "a4702e", "c08a3e"),
+    "wood_l": ramp("54300c", "804e16", "a86e22", "c88e32", "e0aa46", "f0c464"),
+    "wood_d": ramp("1e1006", "301a0a", "442810", "5a3818", "704a22", "86602e"),
     "wood_r": ramp("3a1408", "5a220e", "7a3414", "96461c", "ae5a26", "c47034"),
     "roof": ramp("461a06", "70300c", "9a4812", "c0661c", "dc862c", "eeaa48"),
     "cloth": ramp("320a06", "52120c", "721c14", "90281c", "aa3826", "c24e32"),
@@ -302,6 +302,10 @@ def m_shiny(t, pal="gold", rivets=False):
         # quelques taches de patine
         m = t.rng.random((t.h, t.w)) < 0.04
         t.rgb[m] = PAL[pal][1]
+        if pal == "brass":
+            # 1.50.3 : laiton patiné, taches vert-de-gris
+            m2 = (t.rng.random((t.h, t.w)) < 0.05) & ~m
+            t.rgb[m2] = t.rgb[m2] * 0.55 + np.array([86.0, 104.0, 70.0]) * 0.45
     if rivets and t.w >= 8 and t.h >= 8:
         for x, y in ((2, 2), (t.w - 4, 2), (2, t.h - 4), (t.w - 4, t.h - 4)):
             t.rivet(x, y, pal)
@@ -576,6 +580,15 @@ def d_lion_shield(t, frac=0.62, cy=0.5):
             t.px(x0 + b + 1 + x, y0 + b + 1 + y, PAL["cloth"][1])
 
 
+def d_lion_half(t, part):
+    """1.50.3 : moitié haute (part 0) ou basse (part 1) de l'écu de la voile, pour un écu peint sur deux panneaux de
+    même hauteur (la voile gonflée) : l'écu est peint sur une tuile double, puis coupé."""
+    tmp = Tile(t.w, 2 * t.h, t.face, 12345, t.dims)
+    tmp.rgb = np.vstack([t.rgb, t.rgb]).copy()
+    d_lion_shield(tmp, 0.96, 0.5)
+    t.rgb = tmp.rgb[part * t.h:(part + 1) * t.h].copy()
+
+
 def d_lion_plate(t):
     """Plaque peinte : panneau rouge bordé d'or, lion d'or (sans écu)."""
     t.rect(1, 1, t.w - 1, t.h - 1, PAL["gold"][3])
@@ -769,6 +782,8 @@ DECALS = {
     "gear_iron": lambda t: d_gear(t, 0.8, "iron"),
     "lion": d_lion_shield,
     "lion_voile": lambda t: d_lion_shield(t, 0.96, 0.48),
+    "lion_voile_h": lambda t: d_lion_half(t, 0),
+    "lion_voile_b": lambda t: d_lion_half(t, 1),
     "lion_plate": d_lion_plate,
     "filigree": d_filigree,
     "window": d_window,
@@ -1005,7 +1020,8 @@ class Model:
                 w, h = b.dims(fc)
                 tw, th = max(1, int(round(w * D))), max(1, int(round(h * D)))
                 parts = spec.split("+")
-                unique = len(parts) > 1 and any(p in ("lion", "lion_voile", "lion_plate", "filigree", "tarp") for p in parts[1:])
+                unique = len(parts) > 1 and any(p in ("lion", "lion_voile", "lion_voile_h", "lion_voile_b", "lion_plate", "filigree", "tarp")
+                                             for p in parts[1:])
                 var = (int(hashlib.md5(b.name.encode()).hexdigest(), 16) % 3) if b.seed is None else b.seed
                 key = (spec, tw, th, fc if fc in ("up", "down") else "side", var, b.name if unique else "")
                 if key not in tiles:
@@ -1043,7 +1059,8 @@ class Model:
             if fcs == "side" and mat not in ("glow", "fire", "black") and th >= 3:
                 f = np.ones(th)
                 n = max(1, th // 3)
-                f[th - n:] = np.linspace(1.0, 0.82, n)
+                f[th - n:] = np.linspace(1.0, 0.8, n)
+                f[-1] = min(f[-1], 0.7)  # 1.50.3 : ombre de contact sous les volumes
                 f[0] = 1.12
                 tile[..., :3] = np.clip(tile[..., :3].astype(float) * f[:, None, None], 0, 255).astype(np.uint8)
             px, py = place[key]
@@ -1402,6 +1419,19 @@ def octo_y(parent, name, y0, y1, cx, cz, r, mat, stagger=0.04):
     return [a, b]
 
 
+def octo4_y(parent, name, y0, y1, cx, cz, r, mat, stagger=0.06):
+    """Prisme vertical à 8 pans vrais (1.50.3, équipe V2) : quatre plaques de la largeur d'un pan et de la profondeur
+    du diamètre, tournées de 0, 45, 90 et 135° autour de Y (deux carrés tournés de 45° donnent une étoile à huit
+    pointes, pas un octogone). r est l'apothème ; les bouts sont décalés pour qu'aucun dessus ne soit coplanaire."""
+    w = 2.0 * r * math.tan(math.pi / 8.0) * 1.02
+    out = []
+    for k, (a, hx, hz) in enumerate(((0.0, w / 2, r), (45.0, w / 2, r), (0.0, r, w / 2), (-45.0, w / 2, r))):
+        d = stagger * k
+        out.append(parent.box("%s_%d" % (name, k), (cx - hx, y0 + d, cz - hz), (cx + hx, y1 - d, cz + hz), mat,
+                              rot=(0, a, 0) if a else None, origin=(cx, 0.5 * (y0 + y1), cz), seed=k % 2))
+    return out
+
+
 def crate(parent, name, frm, to, mats, b=1.0, top=True, plinth=None, edge="gold"):
     """Caisse biseautée (1.50.2) : arêtes verticales abattues à 45°, dessus en retrait bordé de quatre biseaux, et, si
     plinth est un matériau, un bas de caisse étagé (socle plus large d'un demi-pixel). mats : comme pour box ; les
@@ -1449,5 +1479,53 @@ def frustum_y(parent, name, y0, y1, cx, cz, r0, r1, n, th, mat):
         e = 0.03 * (k % 2)
         out.append(parent.box("%s_%d" % (name, k), (o[0] - w / 2 + e, o[1] - 0.2, o[2] - th), (o[0] + w / 2 - e, o[1] + L, o[2]),
                               mat, rot=(-tilt, th_k, 0), origin=tuple(o), seed=k % 2))
+    return out
+
+
+def euler_zyx(M):
+    """Angles (x, y, z) en degrés tels que M = Rz·Ry·Rx (l'ordre des rotations des éléments)."""
+    b = -math.asin(max(-1.0, min(1.0, M[2, 0])))
+    a = math.atan2(M[2, 1], M[2, 2])
+    c = math.atan2(M[1, 0], M[0, 0])
+    return (math.degrees(a), math.degrees(b), math.degrees(c))
+
+
+def octo_seg(parent, name, start, L, h, rot, mat, axis="y", stagger=0.06):
+    """Tube à section octogonale (1.50.3) : un carré de demi-côté h le long de l'axe local (y ou z) depuis start, et le
+    même roulé de 45° autour de cet axe ; rot (x, y, z) oriente le tout autour de start."""
+    x, y, z = start
+    R = _rotm(rot)
+    if axis == "y":
+        frm, to = (x - h, y, z - h), (x + h, y + L, z + h)
+        frm2, to2 = (x - h, y + stagger, z - h), (x + h, y + L - stagger, z + h)
+        roll = _rotm((0, 45, 0))
+    else:
+        frm, to = (x - h, y - h, z), (x + h, y + h, z + L)
+        frm2, to2 = (x - h, y - h, z + stagger), (x + h, y + h, z + L - stagger)
+        roll = _rotm((0, 0, 45))
+    a = parent.box(name, frm, to, mat, rot=rot if any(abs(r) > 1e-9 for r in rot) else None, origin=start)
+    b = parent.box(name + "_45", frm2, to2, mat, rot=euler_zyx(R @ roll), origin=start)
+    return [a, b]
+
+
+def rounded_bar(parent, name, frm, to, b, mat, edge=None, axis="z"):
+    """Poutre aux quatre arêtes longues arrondies (1.50.3) : deux plaques croisées et quatre baguettes tournées à 45°
+    le long de l'axe (« z » ou « x »)."""
+    (x0, y0, z0), (x1, y1, z1) = frm, to
+    edge = edge or mat
+    d = b / math.sqrt(2.0)
+    out = []
+    if axis == "z":
+        out.append(parent.box(name, (x0, y0 + b, z0), (x1, y1 - b, z1), mat))
+        out.append(parent.box(name + "_y", (x0 + b, y0, z0 + 0.08), (x1 - b, y1, z1 - 0.08), mat))
+        for i, (xc, yc) in enumerate(((x0 + b, y0 + b), (x1 - b, y0 + b), (x0 + b, y1 - b), (x1 - b, y1 - b))):
+            out.append(parent.box("%s_arete_%d" % (name, i), (xc - d, yc - d, z0 + 0.16), (xc + d, yc + d, z1 - 0.16), edge,
+                                  rot=(0, 0, 45), origin=(xc, yc, 0.5 * (z0 + z1)), seed=0))
+    else:
+        out.append(parent.box(name, (x0, y0 + b, z0), (x1, y1 - b, z1), mat))
+        out.append(parent.box(name + "_y", (x0 + 0.08, y0, z0 + b), (x1 - 0.08, y1, z1 - b), mat))
+        for i, (zc, yc) in enumerate(((z0 + b, y0 + b), (z1 - b, y0 + b), (z0 + b, y1 - b), (z1 - b, y1 - b))):
+            out.append(parent.box("%s_arete_%d" % (name, i), (x0 + 0.16, yc - d, zc - d), (x1 - 0.16, yc + d, zc + d), edge,
+                                  rot=(45, 0, 0), origin=(0.5 * (x0 + x1), yc, zc), seed=0))
     return out
 

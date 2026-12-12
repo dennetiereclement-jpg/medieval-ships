@@ -27,39 +27,40 @@ SWEEP = 18.0    # les laizes des côtés reculent vers les bords (rotation Y, de
 FLARE = 7.0     # et s'évasent vers le bas (rotation Z, degrés)
 
 
-def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=None):
-    """Une laize de voile et ses languettes déchirées du bas, toutes tournées ensemble.
+def chaine(rot, origin, belly, y_bot):
+    """Panneaux d'une laize gonflée : pour chacun, la rotation, le pivot, le décalage à appliquer à la boîte, la
+    charnière (y, z) dans le repère de la laize et la hauteur (1.50.2, 1.50.3)."""
+    O = np.array(origin, float)
+    R = V._rotm(rot)
+    L = (SAIL_TOP - y_bot) / len(belly)
+    hy, hz = SAIL_TOP, SZ
+    out = []
+    for e in belly:
+        H = np.array([O[0], hy, hz])
+        Ok = O + R @ (H - O)
+        out.append(dict(rot=(rot[0] + e, rot[1], rot[2]), origin=tuple(Ok), t=Ok - H, hy=hy, hz=hz, L=L))
+        hy, hz = hy - L * math.cos(math.radians(e)), hz - L * math.sin(math.radians(e))
+    return out
 
-    1.50.2 : belly = angles X supplémentaires (degrés) de panneaux de hauteurs égales, du haut vers le bas, pour une
-    toile gonflée en ventre (chaque panneau pivote sur l'arête basse du précédent, puis le tout tourne avec la laize)."""
-    if not belly:
-        g.box(name, (x0, y_bot, SZ - 0.3), (x1, SAIL_TOP, SZ + 0.3), "canvas", rot=rot, origin=origin)
-        last_rot, shift, y_end = rot, np.zeros(3), y_bot
-        last_origin = origin
-    else:
-        O = np.array(origin, float)
-        R = V._rotm(rot)
-        n = len(belly)
-        L = (SAIL_TOP - y_bot) / n
-        hy, hz = SAIL_TOP, SZ
-        for k, e in enumerate(belly):
-            H = np.array([0.0, hy, hz])
-            H[0] = O[0]
-            Ok = O + R @ (H - O)
-            t = Ok - H
-            rk = (rot[0] + e, rot[1], rot[2])
-            g.box("%s_%d" % (name, k), (x0 + t[0], hy - L - 0.2 + t[1], hz - 0.3 + 0.02 * k + t[2]),
-                  (x1 + t[0], hy + 0.1 + t[1], hz + 0.3 - 0.02 * k + t[2]), "canvas", rot=rk, origin=tuple(Ok), seed=k % 2)
-            last_rot, shift, last_origin, y_end = rk, t, tuple(Ok), hy - L
-            hy, hz = hy - L * math.cos(math.radians(e)), hz - L * math.sin(math.radians(e))
+
+def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=(0.0,)):
+    """Une laize de voile gonflée en panneaux (belly : angles X ajoutés, du haut vers le bas) et ses languettes
+    déchirées du bas, qui suivent le dernier panneau. Renvoie la chaîne des panneaux."""
+    ch = chaine(rot, origin, belly, y_bot)
+    for k, c in enumerate(ch):
+        t, hy, hz, L = c["t"], c["hy"], c["hz"], c["L"]
+        nm = name if len(ch) == 1 else "%s_%d" % (name, k)
+        g.box(nm, (x0 + t[0], hy - L - 0.2 + t[1], hz - 0.3 + 0.02 * k + t[2]),
+              (x1 + t[0], hy + 0.1 + t[1], hz + 0.3 - 0.02 * k + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
+    c = ch[-1]
+    t, y_end, zc = c["t"], c["hy"] - c["L"], c["hz"]
     n = len(tabs)
     w = (x1 - x0) / n
-    zc = SZ if not belly else (last_origin[2] - shift[2])
     for k, yb in enumerate(tabs):
         yb2 = y_end - (y_bot - yb)
-        g.box("%s_bas_%d" % (name, k), (x0 + k * w + shift[0], yb2 + shift[1], zc - 0.3 + shift[2]),
-              (x0 + (k + 1) * w + shift[0], y_end + shift[1], zc + 0.3 + shift[2]), "canvas", rot=last_rot,
-              origin=last_origin, seed=k % 2)
+        g.box("%s_bas_%d" % (name, k), (x0 + k * w + t[0], yb2 + t[1], zc - 0.3 + t[2]),
+              (x0 + (k + 1) * w + t[0], y_end + t[1], zc + 0.3 + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
+    return ch
 
 
 def build():
@@ -77,14 +78,30 @@ def build():
         """Abscisse Z de la proue (quart d'ellipse) à la hauteur y."""
         return ZC - AZ * math.sqrt(max(0.0, 1.0 - ((YC - y) / BY) ** 2))
 
-    def demi_largeur(y):
-        return 13.5 if y >= 15.0 else 12.0 if y >= 11.5 else 10.0 if y >= 8.5 else 7.0
+    # 1.50.3 : flancs galbés : chaque rang de bordage est une planche inclinée (8°, 18°, 30°, puis 45° pour la quille),
+    # de plus en plus rentrée vers le bas, posée sur un noyau plus étroit
+    RANGS = (("bordage_0", 15.0, 20.0, 13.5, 35.0, {"*": "wood_h", "up": "wood_v"}, 8.0),
+             ("bordage_1", 11.5, 15.0, 12.0, 34.0, "wood_h", 18.0),
+             ("bordage_2", 8.5, 11.5, 10.0, 32.0, "wood_h", 30.0),
+             ("quille", 6.5, 8.5, 7.0, 29.0, "wood_d", 45.0))
 
-    for k, (nm, y0, y1, hw, zb, mat) in enumerate((("bordage_0", 15.0, 20.0, 13.5, 35.0, {"*": "wood_h", "up": "wood_v"}),
-                                                   ("bordage_1", 11.5, 15.0, 12.0, 34.0, "wood_h"),
-                                                   ("bordage_2", 8.5, 11.5, 10.0, 32.0, "wood_h"),
-                                                   ("quille", 6.5, 8.5, 7.0, 29.0, "wood_d"))):
-        body.box(nm, (-hw, y0, courbe_z(y0) - 0.3), (hw, y1, zb), mat)
+    def demi_largeur(y):
+        for _, y0, y1, hw, _, _, tilt in RANGS:
+            if y >= y0 - 1e-6:
+                return hw - (y1 - min(y, y1)) * math.tan(math.radians(tilt))
+        return 5.0
+
+    for k, (nm, y0, y1, hw, zb, mat, tilt) in enumerate(RANGS):
+        ta = math.tan(math.radians(tilt))
+        hc = max(3.0, hw - (y1 - y0) * ta - 0.1)
+        z0 = courbe_z(y0) - 0.3
+        body.box(nm, (-hc, y0, z0), (hc, y1, zb), mat)
+        hp = (y1 - y0) / math.cos(math.radians(tilt))
+        pm = "wood_d" if nm == "quille" else {"*": "wood_h", "up": "wood_v"}
+        for sx in (-1, 1):
+            xa, xb = (-hw, -hw + 1.4) if sx < 0 else (hw - 1.4, hw)
+            body.box(nm + "_flanc", (xa, y1 - hp, z0 + 0.05 * k), (xb, y1, zb - 0.05 * k), pm, rot=(0, 0, -sx * tilt),
+                     origin=(sx * hw, y1, 0.5 * (z0 + zb)), seed=k % 2)
     pas = 15.0
     for k in range(6):
         fa, fb = math.radians(pas * k), math.radians(pas * (k + 1))
@@ -92,18 +109,20 @@ def build():
         zb_, yb = ZC - AZ * math.cos(fb), YC - BY * math.sin(fb)
         corde = math.hypot(za - zb_, ya - yb)
         theta = math.degrees(math.atan2(ya - yb, zb_ - za))
-        hw = demi_largeur((ya + yb) / 2) - 0.15
+        hw = demi_largeur(min(ya, yb)) - 0.3
         body.box("proue_%d" % k, (-hw, yb, zb_ - corde - 0.5), (hw, yb + 2.6, zb_ + 0.5),
                  {"*": "wood_h", "down": "wood_h", "up": "wood_d"}, rot=(theta, 0, 0), origin=(0, yb, zb_), seed=k % 2)
-    body.box("tableau", (-12.6, 12.0, 35.0), (12.6, 19.8, 36.6), {"*": "wood", "south": "wood_h+bands_gold"})
+    body.box("tableau", (-12.6, 15.4, 35.0), (12.6, 19.8, 36.6), {"*": "wood", "south": "wood_h+bands_gold"})
+    body.box("tableau_bas", (-10.6, 12.0, 34.8), (10.6, 15.4, 36.4), {"*": "wood", "south": "wood_h"})
     for sx in (-1, 1):
-        x0, x1 = (-13.8, -13.4) if sx < 0 else (13.4, 13.8)
+        x0, x1 = (-13.5, -13.0) if sx < 0 else (13.0, 13.5)
         body.box("liston", (x0, 17.0, -31.0), (x1, 18.0, 34.0), "wood_d")
 
     # ------------------------------------------------------------ plat-bord de bois clair, débordant, poutres de proue
     for sx in (-1, 1):
         x0, x1 = (-16.0, -12.5) if sx < 0 else (12.5, 16.0)
-        body.box("plat_bord", (x0, 20.0, -33.0), (x1, 24.0, 37.5), {"*": "beam_l", "up": "wood_lh"})
+        V.rounded_bar(body, "plat_bord", (x0, 20.0, -33.0), (x1, 24.0, 37.5), 0.9, {"*": "beam_l", "up": "wood_lh"},
+                      edge="beam_l", axis="z")
         body.box("cheville", (x0 - 0.3 if sx < 0 else x1 - 0.7, 21.6, -26.0), (x0 + 0.7 if sx < 0 else x1 + 0.3, 22.6, -25.0),
                  "iron_plain")
         body.box("cheville_ar", (x0 - 0.3 if sx < 0 else x1 - 0.7, 21.6, 30.0), (x0 + 0.7 if sx < 0 else x1 + 0.3, 22.6, 31.0),
@@ -116,12 +135,13 @@ def build():
     body.box("plat_bord_ar", (-12.5, 20.0, 34.0), (12.5, 24.0, 37.5), "beam_l")
 
     # ------------------------------------------------------------ cockpit : plancher, banc, tonnelet à la proue
-    body.box("banc", (-12.5, 20.0, 9.0), (12.5, 22.5, 15.0), {"*": "wood", "up": "wood_lh"})
+    V.crate(body, "banc", (-12.4, 20.0, 9.0), (12.4, 22.5, 15.0), {"*": "wood", "up": "wood_lh"}, b=0.7, edge="wood")
     body.box("tonnelet", (-7.0, 20.0, -27.0), (-1.0, 25.0, -21.0), {"*": "wood_d+bands", "up": "wood_d"})
     body.box("rouleau", (1.0, 20.0, -27.5), (8.0, 22.6, -24.5), "rope")
 
     # ------------------------------------------------------------ gaillard arrière et manivelle
-    body.box("gaillard", (-12.5, 20.0, 18.0), (12.5, 27.0, 34.0), {"*": "wood", "north": "wood_h+border"})
+    V.crate(body, "gaillard", (-12.4, 20.0, 18.0), (12.4, 27.0, 34.0), {"*": "wood", "north": "wood_h+border"}, b=0.9,
+            top=False, edge="wood_d")
     body.box("gaillard_dessus", (-12.5, 27.0, 17.5), (12.5, 28.0, 34.0), "wood_lh")
     body.box("carter", (-8.0, 28.0, 21.0), (4.0, 33.0, 30.0),
              {"*": "wood_r", "west": "wood_r+crate", "north": "wood_r+crate", "up": "wood_r"})
@@ -159,17 +179,23 @@ def build():
     for k, x in enumerate((-15.0, -5.5, 5.5, 15.0)):
         boom.box("collier_%d" % k, (x - 0.8, 65.6, SZ - 1.7), (x + 0.8, 69.4, SZ + 1.7), "steel_plain")
     sail = boom.group("sail", (0, SAIL_TOP, SZ))
-    laize(sail, "laize_mil", -7.0, 7.0, 37.0, (BULGE, 0, 0), (0, SAIL_TOP, SZ), (32.6, 31.0, 33.8, 31.8))
+    # 1.50.3 : la laize du milieu est gonflée elle aussi, en deux panneaux à faible angle ; l'écu (rouge bordé d'or,
+    # lion d'or) est peint à cheval sur les deux, moitié haute et moitié basse
+    ch = laize(sail, "laize_mil", -7.0, 7.0, 37.0, (BULGE, 0, 0), (0, SAIL_TOP, SZ), (32.6, 31.0, 33.8, 31.8),
+               belly=(3.0, -3.0))
+    yj = SAIL_TOP - ch[0]["L"]
+    for k, (ya, yb, part) in enumerate(((yj, yj + 11.5, "h"), (yj - 11.5, yj, "b"))):
+        c = ch[k]
+        t, hz = c["t"], c["hz"]
+        sail.box("ecu_%d" % k, (-8.6 + t[0], ya + t[1], hz - 0.95 + t[2]), (8.6 + t[0], yb + t[1], hz - 0.35 + t[2]),
+                 {"*": "canvas", "north": "canvas+lion_voile_" + part, "south": "canvas"}, rot=c["rot"], origin=c["origin"])
+        sail.box("ecu_dos_%d" % k, (-6.9 + t[0], ya + t[1], hz + 0.35 + t[2]), (6.9 + t[0], yb + t[1], hz + 0.95 + t[2]),
+                 {"*": "canvas", "south": "canvas+lion_voile_" + part, "north": "canvas"}, rot=c["rot"], origin=c["origin"])
     # 1.50.2 : laizes des côtés gonflées en trois panneaux (ventre vers l'avant), celle du milieu porte l'écu
     laize(sail, "laize_g", -22.0, -8.0, 38.0, (BULGE, SWEEP, -FLARE), (-7.5, SAIL_TOP, SZ), (34.6, 32.4, 35.4, 33.0),
           belly=(7.0, 0.0, -9.0))
     laize(sail, "laize_d", 8.0, 22.0, 38.0, (BULGE, -SWEEP, FLARE), (7.5, SAIL_TOP, SZ), (33.2, 35.0, 32.0, 34.2),
           belly=(7.0, 0.0, -9.0))
-    # l'emblème peint : écu rouge bordé d'or, lion d'or, à cheval sur la laize du milieu
-    sail.box("ecu", (-8.6, 39.5, SZ - 0.95), (8.6, 63.0, SZ - 0.35), {"*": "canvas", "north": "canvas+lion_voile", "south": "canvas"},
-             rot=(BULGE, 0, 0), origin=(0, SAIL_TOP, SZ))
-    sail.box("ecu_dos", (-6.9, 39.5, SZ + 0.35), (6.9, 63.0, SZ + 0.95), {"*": "canvas", "south": "canvas+lion_voile", "north": "canvas"},
-             rot=(BULGE, 0, 0), origin=(0, SAIL_TOP, SZ))
 
     # ------------------------------------------------------------ roues
     for sx, nm in ((-1, "fl"), (1, "fr")):
