@@ -33,30 +33,25 @@ HITCH = (0.0, 0.0, -4.2)
 CZ0, CZ1 = -2.2, 1.9        # longueur de la bache (elle couvre le pont avant)
 YW0, YW1 = 1.85, 2.72       # flancs droits de la bache
 XC = 1.12                   # face exterieure des flancs de bache
-STEPS = [(XC, YW1), (1.02, 2.92), (0.88, 3.08), (0.66, 3.21), (0.38, 3.31)]
+RISE = 0.6                  # 1.50.2 : voute de la bache en 7 troncons tournes (sommet exterieur a 3,32)
+NARC = 7
 BOWS = (-0.85, 0.35, 1.3)
 TB = 0.07                   # epaisseur des arceaux
 
 
 def bow(m, bone, z):
-    """Arceau de bois sombre cloute : suit les gradins de la bache, pieces jointives (pas de faces confondues)."""
+    """Arceau de bois sombre cloute : montant droit puis voute en NARC troncons tournes, posee sur la bache (sa face
+    interieure entre dans la toile : pas de faces confondues)."""
     z0, z1 = z - 0.1, z + 0.1
     for sx in (-1, 1):
-        def bx(name, xa, xb, y0, y1, mat="dstrap"):
-            lo, hi = sorted((sx * xa, sx * xb))
-            m.box(bone, name, (lo, y0, z0), (hi, y1, z1), mat)
-        bx("arceau_v", XC, XC + TB, YW0, YW1 + TB)
-        for i in range(1, len(STEPS)):
-            x, y = STEPS[i]
-            xp, yp = STEPS[i - 1]
-            bx("arceau_h", x, xp, yp, yp + TB)                   # palier sur le gradin precedent
-            bx("arceau_m", x, x + TB, yp + TB, y + TB)          # contremarche
+        lo, hi = sorted((sx * XC, sx * (XC + TB)))
+        m.box(bone, "arceau_v", (lo, YW0, z0), (hi, YW1, z1), "dstrap")
         for yy in (2.05, 2.45):
             lo, hi = sorted((sx * (XC + TB), sx * (XC + TB + 0.03)))
             m.box(bone, "clou", (lo, yy - 0.04, z - 0.04), (hi, yy + 0.04, z + 0.04), "gold")
-    x4, y4 = STEPS[-1]
-    m.box(bone, "arceau_haut", (-x4, y4, z0), (x4, y4 + TB, z1), "dstrap")
-    m.box(bone, "clou", (-0.04, y4 + TB, z - 0.04), (0.04, y4 + TB + 0.03, z + 0.04), "gold")
+    L.arch(m, bone, "arceau", XC + TB, YW1, RISE + TB, z0, z1, NARC, TB + 0.012, "dstrap", ext=0.03)
+    y4 = YW1 + RISE + TB
+    m.box(bone, "clou", (-0.04, y4, z - 0.04), (0.04, y4 + 0.03, z + 0.04), "gold")
 
 
 def build():
@@ -135,12 +130,11 @@ def build():
 
     # -------------------------------------------------- bache en gradins, arceaux, cadre avant
     sym(body, "bache_flanc", XC - 0.06, XC, YW0, YW1, CZ0, CZ1, {"all": "canvas", "in": "canvas_in"})
-    m.box(body, "bache_plafond", (-XC + 0.06, YW1 - 0.06, CZ0), (XC - 0.06, YW1, CZ1),
-          {"all": "canvas", "down": "canvas_in"})
-    for i in range(1, len(STEPS)):
-        x, y = STEPS[i]
-        m.box(body, "bache", (-x, STEPS[i - 1][1], CZ0), (x, y, CZ1), {"all": "canvas", "down": "canvas_in"})
-    m.box(body, "bache_fond", (-XC + 0.06, YW0, CZ1 - 0.06), (XC - 0.06, YW1 - 0.06, CZ1),
+    # 1.50.2 : voute en NARC laies tournees (plus de gradins), pignons avant et arriere en bandes
+    L.arch(m, body, "bache", XC, YW1, RISE, CZ0 - 0.02, CZ1 + 0.02, NARC, 0.06, {"all": "canvas", "down": "canvas_in"})
+    L.arch_gable(m, body, "bache_pignon", XC, YW1, RISE, CZ0, CZ0 + 0.06, 0.06, {"all": "canvas", "south": "canvas_in"})
+    L.arch_gable(m, body, "bache_pignon", XC, YW1, RISE, CZ1 - 0.06, CZ1, 0.06, {"all": "canvas", "north": "canvas_in"})
+    m.box(body, "bache_fond", (-XC + 0.06, YW0, CZ1 - 0.06), (XC - 0.06, YW1, CZ1),
           {"all": "canvas", "north": "canvas_in"})
     for z in (CZ0 + 0.1,) + BOWS:
         bow(m, body, z)
@@ -172,8 +166,8 @@ def build():
     # -------------------------------------------------- pont avant, banquette du cocher, lanternes
     m.box(body, "pont", (-XB, FL - 0.24, ZD0), (XB, YD, ZWF), {"all": "dplanks", "up": "planks"})
     m.box(body, "pont_lisse", (-XB - 0.04, YD, ZD0 - 0.04), (XB + 0.04, YD + 0.06, ZD0 + 0.1), "beam")
-    m.box(body, "pare_choc", (-1.0, 0.52, ZD0 - 0.2), (1.0, 0.84, ZD0), "beam")
-    m.box(body, "pare_choc_fer", (-0.94, 0.58, ZD0 - 0.225), (0.94, 0.78, ZD0 - 0.2), "strap")
+    m.box(body, "pare_choc", (-1.0, 0.6, ZD0 - 0.2), (1.0, 0.86, ZD0), "beam")   # 1.50.2 : releve, les brancards passent dessous
+    m.box(body, "pare_choc_fer", (-0.94, 0.64, ZD0 - 0.225), (0.94, 0.8, ZD0 - 0.2), "strap")
     sym(body, "embout_pc", 1.0, 1.12, 0.44, 0.88, ZD0 - 0.24, ZD0 + 0.04, "gold")
     sym(body, "coin_pont", XB - 0.05, XB + 0.05, FL - 0.27, YD - 0.03, ZD0 - 0.05, ZD0 + 0.05, "gold")
     m.box(body, "galon_pont", (-0.82, 1.0, ZD0 - 0.02), (0.82, 1.05, ZD0), "trim")
@@ -230,15 +224,15 @@ def build():
     for sx in (-1, 1):
         a = np.array([sx * 0.5, 0.36, zv])
         b = np.array([sx * 1.0, 1.24, tipz])    # les sacoches du chameau passent au large
-        m.beam(shaft, "brancard", a, b, 0.12, 0.13, "lbeam")
+        at = L.bent_beam(m, shaft, "brancard", a, b, (0, -0.14, 0), 0.12, 0.13, "lbeam")  # 1.50.2 : cintres, bas sous le pare-choc
         m.box(shaft, "bout", (b[0] - 0.08, b[1] - 0.08, b[2] - 0.1), (b[0] + 0.08, b[1] + 0.08, b[2] + 0.03), "gold")
         for t in (0.5, 0.78):              # 1.50.1 : frettes hors de la zone des sacoches
-            p = a + (b - a) * t
+            p = at(t)
             m.box(shaft, "frette", (p[0] - 0.08, p[1] - 0.08, p[2] - 0.04), (p[0] + 0.08, p[1] + 0.08, p[2] + 0.04),
                   "iron")
         lo, hi = sorted((sx * 0.6, sx * 0.64))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
-    pal = a + (b - a) * 0.2                           # 1.50.1 : recule, sous la queue du chameau
+    pal = at(0.2)                                     # 1.50.1 : recule, sous la queue du chameau
     m.box(shaft, "palonnier", (-0.66, pal[1] - 0.06, pal[2] - 0.06), (0.66, pal[1] + 0.06, pal[2] + 0.06), "beam")
     m.marker("hitch_0", HITCH, root)
 
@@ -249,6 +243,8 @@ def build():
     s2.rot = (0.0, -90.0, 0.0)
     s3 = m.marker("seat_3", (0.62, 1.35, 0.6), body)
     s3.rot = (0.0, 90.0, 0.0)
+    L.bevel(m, ('poteau_av',), axis="y")                  # 1.50.2 : aretes d'angle biseautees (baguettes a 45 deg)
+    L.bevel(m, ("lisse_basse",), axis="z")
     return m
 
 
