@@ -53,11 +53,11 @@ def build():
     # fauve trapu : épaules hautes et larges, poitrail bas, dos qui descend nettement vers la croupe
     tr = ((-17.4, -16.2, 11.8, 26.8, 6.0), (-16.2, -14.6, 11.0, 28.8, 7.4), (-14.6, -9.6, 11.0, 28.2, 8.0),
           (-9.6, -6.0, 11.8, 28.0, 7.8), (-6.0, 1.0, 12.2, 27.4, 7.4), (1.0, 8.0, 11.6, 26.8, 7.1), (8.0, 13.4, 12.4, 26.0, 7.0),
-          (13.4, 17.0, 13.2, 25.0, 6.8), (17.0, 18.4, 14.0, 24.0, 5.6))
+          (13.4, 18.2, 13.2, 25.0, 6.8), (18.2, 19.9, 14.0, 24.0, 5.6))
     for i, (z0, z1, y0, y1, hw) in enumerate(tr):
         mat = {"north": "fur_light", "bottom": "fur_light", "all": "fur"} if i < 2 else belly
         m.rbox(B, "tronc%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=2.2, cb=1.4, corners="all", ends=i in (0, 1, 7, 8))
-    m.box(B, "fesses", (-5.6, 15.0, 18.4), (5.6, 23.4, 19.4), "fur_shade")
+    m.box(B, "fesses", (-5.6, 15.0, 19.9), (5.6, 23.4, 20.9), "fur_shade")
     m.box(B, "fesses_bas", (-4.4, 16.2, 19.4), (4.4, 22.0, 19.9), "fur_shade")
     # ventre et poitrail beige chaud
     m.box(B, "ventre_bas", (-5.4, 11.0, -3.0), (5.4, 11.8, 6.0), "fur_light")
@@ -178,7 +178,7 @@ def build():
     # ------------------------------------------------------------------ grosse tête de félin, modelée : front, arcades, museau en deux paliers
     m.bone("head", (0, 19.0, -22.0), N)
     H = "head"
-    low = m.offset((0, -0.8, 0), pivots=False)
+    low = m.offset((0, 2.2, 0), pivots=False)
     low.__enter__()
     big = m.scaled(1.1, (0, 19.0, -22.0))
     big.__enter__()
@@ -222,8 +222,8 @@ def build():
     # canines : fines (2 px), sous la babine sur les côtés, deux segments qui s'inclinent vers l'arrière, pointe claire
     for s, sx in (("l", -1), ("r", 1)):
         x = sx * 3.3
-        b0, d0, L0 = np.array([x, 14.8, -33.6]), np.array([0.0, -1.0, 0.0]), 9.8
-        m.horn(H, "sabre_" + s, tuple(b0), tuple(d0), L0, 1.2, 0.95, mat="fang", segs=3, curve=(0, 0, 0.16))
+        b0, d0, L0 = np.array([x, 14.8, -33.6]), np.array([0.0, -1.0, 0.0]), 8.2
+        m.horn(H, "sabre_" + s, tuple(b0), tuple(d0), L0, 1.2, 0.95, mat="fang", segs=3, curve=(0, 0, 0.16), round=0.4)
         m.horn(H, "sabre_pointe_" + s, tuple(horn_end(b0, d0, L0, 3, (0, 0, 0.16))), (0, -1.0, 0.22), 1.8, 0.85, 0.5,
                mat="fang_tip", segs=1)
     for s, sx in (("l", -1), ("r", 1)):
@@ -246,16 +246,21 @@ def build():
     low.__exit__()
     # ------------------------------------------------------------------ queue en trois segments, tombante
     m.bone("tail", (0, 22.4, 18.6), B)
-    m.rbox("tail", "queue1", (-2.3, 20.2, 18.4), (2.3, 24.4, 24.8), "fur", c=1.3, rot=(-6, 0, 0), origin=(0, 22.4, 18.6))
+    tl = m.offset((0, 0, 1.5), pivots=False)
+    tl.__enter__()
+    m.rbox("tail", "queue1", (-2.3, 20.2, 18.4), (2.3, 24.4, 24.8), "fur", c=1.3, rot=(-2, 0, 0), origin=(0, 22.4, 18.6))
     m.bone("tail_2", (0, 21.4, 24.6), "tail")
-    m.rbox("tail_2", "queue2", (-1.9, 19.2, 24.4), (1.9, 23.0, 30.8), "fur", c=1.1, rot=(-16, 0, 0), origin=(0, 21.4, 24.6))
+    m.rbox("tail_2", "queue2", (-1.9, 19.2, 24.4), (1.9, 23.0, 30.8), "fur", c=1.1, rot=(-8, 0, 0), origin=(0, 21.4, 24.6))
     m.bone("tail_3", (0, 19.6, 30.4), "tail_2")
-    m.rbox("tail_3", "queue3", (-1.6, 17.5, 30.2), (1.6, 20.7, 35.6), "fur", c=0.9, rot=(-24, 0, 0), origin=(0, 19.6, 30.4))
-    m.box("tail_3", "queue_bout", (-1.3, 16.7, 35.2), (1.3, 19.5, 38.0), "fur_dark", rot=(-24, 0, 0), origin=(0, 19.6, 30.4))
+    m.rbox("tail_3", "queue3", (-1.6, 17.5, 30.2), (1.6, 20.7, 35.6), "fur", c=0.9, rot=(-14, 0, 0), origin=(0, 19.6, 30.4))
+    m.box("tail_3", "queue_bout", (-1.3, 16.7, 35.2), (1.3, 19.5, 38.0), "fur_dark", rot=(-14, 0, 0), origin=(0, 19.6, 30.4))
+    tl.__exit__()
     # ------------------------------------------------------------------ pattes (dans root : pieds au sol) ; avant puissantes, un peu fléchies
     for s, sx in (("l", -1), ("r", 1)):
         x = sx * 4.4
         fl = "leg_f" + s
+        front = m.offset((0, 0, -2.6))
+        front.__enter__()
         piv = (x, 20.0, -12.5)
         m.bone(fl, piv, "root")
         # coude un peu plié : bras incliné vers l'arrière, avant-bras qui revient vers l'avant
@@ -266,13 +271,17 @@ def build():
                rot=(18, 0, 0), origin=lo)
         m.box(fl + "_low", "avant_bras_tache_" + s, (x - 1.8, 5.6, -15.8), (x + 1.8, 9.0, -15.5), "fur_light_shade", rot=(18, 0, 0), origin=lo)
         paw(m, fl + "_low", "patte_av_" + s, x, -15.2, big=True)
+        front.__exit__()
         bl = "leg_b" + s
+        rear = m.offset((0, 0, 2.5))
+        rear.__enter__()
         m.bone(bl, (x, 19.0, 14.5), "root")
         m.rbox(bl, "cuisse_" + s, (x - 2.6, 9.4, 10.6), (x + 2.6, 20.0, 18.6), "fur", c=1.6, axis="y")
         m.bone(bl + "_low", (x, 10.0, 15.0), bl)
         m.rbox(bl + "_low", "jarret_" + s, (x - 2.6, 2.8, 12.6), (x + 2.6, 10.4, 17.4), "fur_light", c=1.1, axis="y")
         m.box(bl + "_low", "jarret_tache_" + s, (x - 1.2, 5.0, 17.0), (x + 1.2, 9.2, 17.4), "fur_light_shade")
         paw(m, bl + "_low", "patte_ar_" + s, x, 15.0)
+        rear.__exit__()
     return m
 
 

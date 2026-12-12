@@ -1,0 +1,17 @@
+{
+ "coureur_vapeur": {
+  "az": 40,
+  "el": 14,
+  "fov": 32
+ },
+ "smilodon_vapeur": {
+  "az": 40,
+  "el": 2,
+  "fov": 50
+ },
+ "triceratops_mecanique": {
+  "az": 50,
+  "el": 8,
+  "fov": 32
+ }
+}
