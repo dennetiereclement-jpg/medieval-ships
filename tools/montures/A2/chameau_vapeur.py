@@ -54,7 +54,7 @@ def lantern(m, bone, name, top, w, h):
 
 
 def build():
-    m = montlib.Model(ID, MATS, tex_size=256)
+    m = montlib.Model(ID, MATS, tex_size=256, tone=0.9)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 18, 0), "root")
     B = "body"
@@ -62,7 +62,7 @@ def build():
     m.box(B, "tronc", (-6.4, 13, -13), (6.4, 21, 16), "fur")
     m.box(B, "poitrail", (-5.6, 12.4, -15), (5.6, 20, -13), "fur")
     m.box(B, "croupe", (-6.0, 13.4, 16), (6.0, 20.6, 18), "fur")
-    m.box(B, "bosse", (-5.0, 21, -6), (5.0, 23.4, 8), "fur")
+    m.rbox(B, "bosse", (-5.0, 21, -6), (5.0, 23.4, 8), "fur", c=1.6, corners="top")
     # avant de la bosse, bien visible devant la selle (sous les jambes du cavalier)
     m.rbox(B, "bosse_avant", (-3.6, 21.8, -10.6), (3.6, 24.2, -4.8), "fur", c=1.3, corners="top")
     m.bone("hitch_0", (0, 15, -15.2), B)
@@ -184,11 +184,14 @@ def build():
     # ------------------------------------------------------------------ petite queue
     m.bone("tail", (0, 19.0, 18.0), B)
     # queue qui part vers l'arrière et retombe (un tangage positif la ramène à la verticale, pas dans la croupe)
-    m.box("tail", "queue1", (-1.2, 15.4, 17.4), (1.2, 19.4, 19.2), "fur", rot=(-40, 0, 0), origin=(0, 19.0, 18.0))
+    # queue en tronçons octogonaux qui s'affinent
+    m.rbox("tail", "queue1", (-1.2, 15.4, 17.4), (1.2, 19.4, 19.2), "fur", c=0.6, axis="y", rot=(-40, 0, 0), origin=(0, 19.0, 18.0))
     m.bone("tail_2", (0, 16.4, 20.6), "tail")
-    m.box("tail_2", "queue2", (-1.0, 13.2, 19.8), (1.0, 16.8, 21.4), "fur_shade", rot=(-22, 0, 0), origin=(0, 16.4, 20.6))
+    m.rbox("tail_2", "queue2", (-1.0, 13.2, 19.8), (1.0, 16.8, 21.4), "fur_shade", c=0.5, axis="y", rot=(-22, 0, 0),
+           origin=(0, 16.4, 20.6))
     m.bone("tail_3", (0, 13.6, 21.8), "tail_2")
-    m.box("tail_3", "queue3", (-1.2, 10.8, 21.0), (1.2, 14.0, 22.6), "fur_dark", rot=(-10, 0, 0), origin=(0, 13.6, 21.8))
+    m.rbox("tail_3", "queue3", (-1.2, 10.8, 21.0), (1.2, 14.0, 22.6), "fur_dark", c=0.6, axis="y", rot=(-10, 0, 0),
+           origin=(0, 13.6, 21.8))
     # ------------------------------------------------------------------ hautes pattes à bandes sombres
     for s, sx in (("l", -1), ("r", 1)):
         for fb, z in (("f", -9.6), ("b", 12.6)):
@@ -204,7 +207,9 @@ def build():
             m.box(Lo, "genou_%s%s" % (fb, s), (x - 2.3, 6.8, z - 2.4), (x + 2.3, 8.8, z + 2.3), "fur_dark")
             m.rbox(Lo, "canon_%s%s" % (fb, s), (x - 1.7, 3.4, z - 1.8), (x + 1.7, 6.8, z + 1.8), "fur_leg", c=0.7, axis="y")
             m.box(Lo, "bande_%s%s" % (fb, s), (x - 2.2, 2.4, z - 2.3), (x + 2.2, 3.4, z + 2.3), "fur_dark")
-            m.box(Lo, "sabot_%s%s" % (fb, s), (x - 2.8, 0, z - 3.1), (x + 2.8, 2.4, z + 2.7), "hoof")
+            # pied large et rond (section octogonale), sabot double : fente sombre au milieu de l'avant
+            m.rbox(Lo, "sabot_%s%s" % (fb, s), (x - 2.8, 0, z - 3.1), (x + 2.8, 2.4, z + 2.7), "hoof", c=1.4, axis="y")
+            m.box(Lo, "sabot_fente_%s%s" % (fb, s), (x - 0.2, 0.1, z - 3.2), (x + 0.2, 2.2, z - 2.4), "nose_dark")
     return m
 
 

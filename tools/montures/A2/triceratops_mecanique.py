@@ -50,15 +50,16 @@ def rot_x(p, deg, o=(0, 0, 0)):
 
 
 def build():
-    m = montlib.Model(ID, MATS, tex_size=512)
+    m = montlib.Model(ID, MATS, tex_size=512, tone=0.87)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 18, 0), "root")
     B = "body"
     # ------------------------------------------------------------------ tronc massif
     # arêtes du dos, du poitrail et de la croupe coupées à 45° : le tronc se lit rond
-    m.rbox(B, "poitrail", (-8, 11, -17), (8, 23, -12), "skin_hide", c=2.0, corners="top")
-    m.rbox(B, "tronc", (-XB, 11, -12), (XB, 26, 16), "skin_hide", c=2.0, corners="top")
-    m.rbox(B, "croupe", (-9, 11.6, 16), (9, 24, 21), "skin_hide", c=2.2, corners="top")
+    # tronc en ellipse : dos et ventre coupés ; poitrail et croupe plus étroits, en dôme
+    m.rbox(B, "poitrail", (-8, 11, -17), (8, 23, -12), "skin_hide", c=2.0, cb=1.6, corners="all")
+    m.rbox(B, "tronc", (-XB, 11, -12), (XB, 26, 16), "skin_hide", c=2.0, cb=1.8, corners="all")
+    m.rbox(B, "croupe", (-9, 11.6, 16), (9, 24, 21), "skin_hide", c=2.2, cb=1.6, corners="all")
     m.box(B, "ventre", (-2.2, 10.4, -10), (2.2, 11, 14), "skin_hide_dark")
     m.rbox(B, "garrot", (-5.8, 23, -16.4), (5.8, 24.4, -12), "skin_hide_dark", c=1.0, corners="top")
     m.bone("hitch_0", (0, 15, -17.4), B)
@@ -201,7 +202,7 @@ def build():
         px, py = cx + r * math.cos(a), cy + r * math.sin(a)
         d = (math.cos(a), math.sin(a), 0)
         m.horn(H, "pointe%d" % i, rot_x((px - d[0] * 1.0, py - d[1] * 1.0, FO[2]), TILT, FO), rot_x(d, TILT), 3.0, 1.4, 0.7,
-               mat="horn", segs=2)
+               mat="horn", segs=1)
     for i, ang in enumerate((78, 102, 54, 126, 31, 149, 10, 170)):
         a = math.radians(ang)
         px, py = 12.0 * math.cos(a), 28.6 + 12.0 * math.sin(a)
@@ -219,16 +220,17 @@ def build():
     gz = gback - 0.45
     m.box(H, "engrenage_moyeu", (-2.4, gy - 2.4, gback), (2.4, gy + 2.4, face_z(gy) + 0.4), "bronze")
     m.bone("gear_z_1", (0, gy, gz), H)
-    m.gear("gear_z_1", "engrenage", (0, gy, gz), "z", 4.4, 0.9, mat="gold", teeth=10, segs=20, ring=1.4,
+    m.gear("gear_z_1", "engrenage", (0, gy, gz), "z", 4.4, 0.9, mat="gold", teeth=8, segs=16, ring=1.4,
            tooth=(1.4, 1.3), hub_mat="bronze", hole_mat="steel_dark")
     fwd.__exit__()
     # ------------------------------------------------------------------ queue courte et épaisse
     m.bone("tail", (0, 18.4, 20.6), B)
-    m.box("tail", "queue1", (-3.6, 15.2, 20.2), (3.6, 21.0, 26.4), "skin_hide", rot=(-8, 0, 0), origin=(0, 18.4, 20.6))
+    # queue en tronçons octogonaux qui s'affinent et tombent de plus en plus
+    m.rbox("tail", "queue1", (-3.6, 15.2, 20.2), (3.6, 21.0, 26.4), "skin_hide", c=1.4, rot=(-8, 0, 0), origin=(0, 18.4, 20.6))
     m.bone("tail_2", (0, 17.6, 26.0), "tail")
-    m.box("tail_2", "queue2", (-2.8, 15.0, 25.6), (2.8, 19.8, 31.0), "skin_hide", rot=(-14, 0, 0), origin=(0, 17.6, 26.0))
+    m.rbox("tail_2", "queue2", (-2.8, 15.0, 25.6), (2.8, 19.8, 31.0), "skin_hide", c=1.1, rot=(-14, 0, 0), origin=(0, 17.6, 26.0))
     m.bone("tail_3", (0, 16.4, 30.6), "tail_2")
-    m.box("tail_3", "queue3", (-2.0, 14.4, 30.2), (2.0, 18.0, 34.6), "skin_hide_dark", rot=(-20, 0, 0), origin=(0, 16.4, 30.6))
+    m.rbox("tail_3", "queue3", (-1.8, 14.6, 30.2), (1.8, 17.8, 34.6), "skin_hide_dark", c=0.8, rot=(-20, 0, 0), origin=(0, 16.4, 30.6))
     # ------------------------------------------------------------------ pattes en piliers (dans root : pieds au sol)
     for s, sx in (("l", -1), ("r", 1)):
         for fb, z, xc in (("f", -8.5, 5.6), ("b", 14.5, 5.6)):
@@ -242,9 +244,13 @@ def build():
             m.bone(Lo, (x, 8.0, z + 3.5), L)
             m.box(Lo, "genou_%s%s" % (fb, s), (x - 3.1, 6.6, z - 3.6), (x + 3.1, 8.2, z + 3.6), "skin_leg_dark")
             m.rbox(Lo, "jambe_%s%s" % (fb, s), (x - 2.6, 2.4, z - 3.0), (x + 2.6, 6.6, z + 3.0), "skin_leg", c=1.1, axis="y")
-            m.box(Lo, "pied_%s%s" % (fb, s), (x - 3.7, 0, z - 4.4), (x + 3.7, 2.6, z + 3.8), "skin_leg")
+            # pied rond (section octogonale), ongles ivoire devant
+            m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 3.7, 0, z - 4.4), (x + 3.7, 2.6, z + 3.8), "skin_leg", c=1.7, axis="y")
             for i, dx in enumerate((-2.4, 0.0, 2.4)):
-                m.box(Lo, "griffe%d_%s%s" % (i, fb, s), (x + dx - 0.8, 0, z - 5.5), (x + dx + 0.8, 1.8, z - 4.4), "horn")
+                dz = 0.9 if dx else 0.0
+                oc = (x + dx, 0.9, z - 4.4 + dz)
+                m.box(Lo, "griffe%d_%s%s" % (i, fb, s), (x + dx - 0.8, 0, z - 5.5 + dz), (x + dx + 0.8, 1.8, z - 4.4 + dz), "horn",
+                      rot=(0, -20 if dx < 0 else (20 if dx > 0 else 0), 0), origin=oc)
     return m
 
 

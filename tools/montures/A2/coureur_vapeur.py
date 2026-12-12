@@ -66,8 +66,9 @@ def build():
     B = "body"
     # ------------------------------------------------------------------ corps en oeuf, poitrail bombé
     # arêtes du dos coupées à 45° (le ventre carré reste caché par la frange) ; poitrail arrondi vu de dessus
-    m.rbox(B, "tronc", (-5.5, 11.2, -8), (5.5, 23.8, 9), "feather", c=2.2, corners="top")
-    m.rbox(B, "poitrine", (-5.1, 11.4, -11.2), (5.1, 22.4, -8), "feather_light", c=1.8, corners="top")
+    # corps dodu en goutte : section octogonale (ventre arrondi sous la frange), gros poitrail bombé
+    m.rbox(B, "tronc", (-5.5, 11.2, -8), (5.5, 23.8, 9), "feather", c=2.2, cb=1.6, corners="all")
+    m.rbox(B, "poitrine", (-5.4, 11.0, -11.2), (5.4, 22.4, -8), "feather_light", c=1.8, cb=1.8, corners="all")
     m.rbox(B, "poitrine_avant", (-4.4, 11.6, -13.0), (4.4, 20.4, -11.2), "feather_light", c=1.2, axis="y", corners="front")
     m.box(B, "poitrine_bombee", (-3.5, 12.2, -13.8), (3.5, 18.4, -13.0), "feather_light")
     m.rbox(B, "croupion", (-4.8, 12.8, 9), (4.8, 22, 11.4), "feather", c=1.8, corners="top")
@@ -128,7 +129,7 @@ def build():
     m.box(S, "pommeau", (-1.0, 25.8, -5.2), (1.0, 28.6, -3.8), "steel_dark")
     m.box(S, "pommeau_cap", (-1.3, 28.4, -5.4), (1.3, 29.0, -3.6), "brass")
     m.box(S, "troussequin", (-4.6, 25.8, 3.4), (4.6, 27.4, 4.6), "leather_dark")
-    m.box(S, "sac_rouge", (-4.4, 24.4, 4.6), (4.4, 27.6, 8.4), "pack_red")
+    m.rbox(S, "sac_rouge", (-4.4, 24.4, 4.6), (4.4, 27.6, 8.4), "pack_red", c=0.6, axis="x", corners="top")
     m.strap(S, "sac_sangle", -4.4, 4.4, 24.4, 27.6, 6.0, 6.8)
     m.box(S, "ballot_ocre", (-4.2, 27.6, 4.8), (1.6, 30.0, 8.2), "pack_ochre")
     m.box(S, "ballot_ocre_pli", (-4.4, 28.6, 5.0), (1.8, 29.1, 8.0), "pack_ochre")
@@ -147,7 +148,7 @@ def build():
         g = "gear_x_" + ("1" if s == "l" else "2")
         gx = sx * 9.25
         m.bone(g, (gx, 17.3, 6.3), S)
-        m.gear(g, "engrenage_" + s, (gx, 17.3, 6.3), "x", 3.4, 0.9, mat="gold", teeth=8, segs=16, ring=1.25,
+        m.gear(g, "engrenage_" + s, (gx, 17.3, 6.3), "x", 3.4, 0.9, mat="gold", teeth=8, segs=12, ring=1.25,
                tooth=(1.3, 1.25), hub_mat="wood_dark")
         m.box(g, "engrenage_centre_" + s, (min(gx, gx + sx * 0.75), 16.7, 5.7), (max(gx, gx + sx * 0.75), 17.9, 6.9), "brass")
     m.bone("seat_0", (0, 26.0, 1.2), S)
@@ -159,8 +160,11 @@ def build():
     # cou à section octogonale, collier compris
     m.rbox(N, "cou_base", (-4.2, 17, -13.0), (4.2, 24, -5.4), "feather_light", c=1.4, axis="y")
     m.box(N, "cou_base_avant", (-3.6, 16.4, -14.0), (3.6, 22.6, -13.0), "feather_light")
-    m.rbox(N, "cou_mi", (-3.3, 24, -14.4), (3.3, 29.4, -9.6), "feather_light", c=1.1, axis="y")
-    m.rbox(N, "cou_haut", (-3.3, 29.4, -14.8), (3.3, 33, -9.6), "feather_head", c=1.1, axis="y")
+    # cou en S : le tronçon du milieu penche vers l'avant, le haut se redresse vers l'arrière sous la tête
+    m.rbox(N, "cou_mi", (-3.3, 24, -14.4), (3.3, 29.6, -9.6), "feather_light", c=1.1, axis="y", rot=(-10, 0, 0),
+           origin=(0, 24, -12.0))
+    m.rbox(N, "cou_haut", (-3.3, 29.2, -14.8), (3.3, 33, -9.6), "feather_head", c=1.1, axis="y", rot=(8, 0, 0),
+           origin=(0, 29.2, -12.2))
     m.box(N, "cou_avant", (-2.6, 21, -13.6), (2.6, 28.4, -12.8), "feather_light")
     m.rbox(N, "collier", (-4.6, 20.4, -14.2), (4.6, 22.2, -5.0), "goggle_strap", c=1.5, axis="y")
     for s, sx in (("l", -1), ("r", 1)):
@@ -233,7 +237,9 @@ def build():
         for i, (dx, yaw) in enumerate(((-1.15, 16 if sx < 0 else 10), (0.0, 0), (1.15, -10 if sx < 0 else -16))):
             tx = x + dx
             o = (tx, 0.7, -0.4)
-            m.box(Lo, "doigt%d_%s" % (i, s), (tx - 0.8, 0, -4.8), (tx + 0.8, 1.6, -0.4), "skin_leg", rot=(0, yaw, 0), origin=o)
+            # doigt en deux phalanges, la seconde plus fine
+            m.box(Lo, "doigt%d_%s" % (i, s), (tx - 0.8, 0, -2.8), (tx + 0.8, 1.6, -0.4), "skin_leg", rot=(0, yaw, 0), origin=o)
+            m.box(Lo, "doigt%d_bout_%s" % (i, s), (tx - 0.6, 0, -4.8), (tx + 0.6, 1.3, -2.8), "skin_leg_dark", rot=(0, yaw, 0), origin=o)
             m.box(Lo, "griffe%d_%s" % (i, s), (tx - 0.5, 0, -5.8), (tx + 0.5, 1.1, -4.8), "claw", rot=(0, yaw, 0), origin=o)
         m.box(Lo, "ergot_" + s, (x - 0.55, 0, 3.0), (x + 0.55, 1.1, 4.6), "skin_leg")
         m.box(Lo, "ergot_griffe_" + s, (x - 0.45, 0, 4.6), (x + 0.45, 0.9, 5.4), "claw")
