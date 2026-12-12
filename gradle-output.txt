@@ -1,0 +1,400 @@
+[01:15:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures smilodon_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+[01:15:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: la touche gauche la fait tourner à gauche (-141.38 degrés)
+[01:15:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+[01:15:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: elle n'est dans aucun bloc
+[01:15:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: une seule place : pas de passager
+[01:15:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.25 y 0.00 z 0.80 du centre)
+[01:15:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: la caméra normale revient en descendant (OFF)
+[01:15:40] [Server thread/INFO]: Monture de Player65 renvoyée.
+[01:15:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[01:15:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: les passagers descendent quand elle part
+[01:15:41] [Server thread/INFO]: Teleported Player65 to 23066.500000, -59.000000, -5.500000
+[01:15:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.91 blocs parcourus)
+[01:15:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: aucun bloc du mur cassé (105/105)
+[01:15:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: le mur l'a bien bloquée (77 ticks)
+[01:15:49] [Server thread/INFO]: Teleported Player65 to 23006.500000, -59.000000, -5.500000
+[01:15:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: invoquée (Tortue mécanique invoquée.)
+[01:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: c'est la monture active du joueur
+[01:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: posée au sol (y -59.00)
+[01:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[01:15:51] [Server thread/INFO]: Teleported Player65 to 23005.245000, -59.020000, 0.500000
+[01:15:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[01:15:52] [Server thread/INFO]: Teleported Player65 to 23004.059000, -58.090000, 4.059000
+[01:15:52] [Server thread/INFO]: Set the time to 18000
+[01:15:53] [Server thread/INFO]: Set the time to 6000
+[01:15:53] [Server thread/INFO]: Teleported Player65 to 23003.350000, -59.000000, 0.862000
+[01:15:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[01:15:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la caméra de pilotage est active (ACTIVE)
+[01:15:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures tortue_mecanique: caméra à 8.89 blocs (horizontale 8.50, hauteur 2.60)
+[01:15:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+[01:15:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: en troisième personne pendant la conduite
+[01:16:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle avance aux touches (7.09 blocs devant, 0.00 de côté, 3.50 b/s)
+[01:16:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle reste sur le sol plat (y -59.00)
+[01:16:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le client la suit et voit le joueur conduire (0.70 blocs d'écart)
+[01:16:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: les pas de la fiche se font entendre (9 sons)
+[01:16:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures tortue_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+[01:16:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la touche gauche la fait tourner à gauche (-56.55 degrés)
+[01:16:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la touche arrière la fait reculer (-1.00 b/s)
+[01:16:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle n'est dans aucun bloc
+[01:16:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: un passager prend une place passager (place 1)
+[01:16:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le passager est assis à son repère (écart 0.00)
+[01:16:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.65 y 0.00 z 1.16 du centre)
+[01:16:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la caméra normale revient en descendant (OFF)
+[01:16:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le passager reste à bord (1)
+[01:16:09] [Server thread/INFO]: Monture de Player65 renvoyée.
+[01:16:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[01:16:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: les passagers descendent quand elle part
+[01:16:10] [Server thread/INFO]: Teleported Player65 to 23066.500000, -59.000000, -5.500000
+[01:16:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.70 blocs parcourus)
+[01:16:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: aucun bloc du mur cassé (105/105)
+[01:16:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le mur l'a bien bloquée (23 ticks)
+[01:16:19] [Server thread/INFO]: Teleported Player65 to 23006.500000, -59.000000, -5.500000
+[01:16:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: invoquée (Traîneau mécanique invoquée.)
+[01:16:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: c'est la monture active du joueur
+[01:16:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: posée au sol (y -59.00)
+[01:16:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[01:16:20] [Server thread/INFO]: Teleported Player65 to 23010.961000, -58.940000, 0.500000
+[01:16:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[01:16:21] [Server thread/INFO]: Teleported Player65 to 23008.345000, -57.100000, 8.345000
+[01:16:22] [Server thread/INFO]: Set the time to 18000
+[01:16:22] [Server thread/INFO]: Set the time to 6000
+[01:16:22] [Server thread/INFO]: Teleported Player65 to 23003.300000, -59.000000, 1.725000
+[01:16:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[01:16:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la caméra de pilotage est active (ACTIVE)
+[01:16:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures traineau_mecanique: caméra à 8.54 blocs (horizontale 8.00, hauteur 3.00)
+[01:16:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+[01:16:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: en troisième personne pendant la conduite
+[01:16:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle avance aux touches (11.00 blocs devant, 0.00 de côté, 3.60 b/s)
+[01:16:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle reste sur le sol plat (y -59.00)
+[01:16:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le client la suit et voit le joueur conduire (0.72 blocs d'écart)
+[01:16:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: les pas de la fiche se font entendre (6 sons)
+[01:16:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures traineau_mecanique: sons de véhicule : 1 contrôleur(s), 0 boucle(s), 15 sons ponctuels
+[01:16:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la touche gauche la fait tourner à gauche (-117.45 degrés)
+[01:16:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la touche arrière la fait reculer (-0.60 b/s)
+[01:16:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle n'est dans aucun bloc
+[01:16:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: un passager prend une place passager (place 1)
+[01:16:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le passager est assis à son repère (écart 0.00)
+[01:16:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.60 y 0.00 z 0.97 du centre)
+[01:16:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la caméra normale revient en descendant (OFF)
+[01:16:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le passager reste à bord (1)
+[01:16:39] [Server thread/INFO]: Monture de Player65 renvoyée.
+[01:16:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[01:16:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: les passagers descendent quand elle part
+[01:16:39] [Server thread/INFO]: Teleported Player65 to 23066.500000, -59.000000, -5.500000
+[01:16:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.73 blocs parcourus)
+[01:16:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: aucun bloc du mur cassé (105/105)
+[01:16:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le mur l'a bien bloquée (69 ticks)
+[01:16:48] [Server thread/INFO]: Teleported Player65 to 23006.500000, -59.000000, -5.500000
+[01:16:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: invoquée (Tricératops mécanique invoquée.)
+[01:16:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: c'est la monture active du joueur
+[01:16:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: posée au sol (y -59.00)
+[01:16:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[01:16:49] [Server thread/INFO]: Teleported Player65 to 23007.349000, -59.020000, 0.500000
+[01:16:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[01:16:51] [Server thread/INFO]: Teleported Player65 to 23005.637000, -57.460000, 5.637000
+[01:16:51] [Server thread/INFO]: Set the time to 18000
+[01:16:51] [Server thread/INFO]: Set the time to 6000
+[01:16:52] [Server thread/INFO]: Teleported Player65 to 23003.400000, -59.000000, 0.769000
+[01:16:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[01:16:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la caméra de pilotage est active (ACTIVE)
+[01:16:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures triceratops_mecanique: caméra à 9.55 blocs (horizontale 9.00, hauteur 3.20)
+[01:16:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+[01:16:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: en troisième personne pendant la conduite
+[01:16:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle avance aux touches (12.65 blocs devant, 0.00 de côté, 6.00 b/s)
+[01:16:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle reste sur le sol plat (y -59.00)
+[01:16:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le client la suit et voit le joueur conduire (1.20 blocs d'écart)
+[01:16:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: les pas de la fiche se font entendre (6 sons)
+[01:16:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures triceratops_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+[01:17:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la touche gauche la fait tourner à gauche (-75.40 degrés)
+[01:17:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la touche arrière la fait reculer (-1.40 b/s)
+[01:17:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle n'est dans aucun bloc
+[01:17:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: un passager prend une place passager (place 1)
+[01:17:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le passager est assis à son repère (écart 0.00)
+[01:17:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 1.09 du centre)
+[01:17:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la caméra normale revient en descendant (OFF)
+[01:17:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le passager reste à bord (1)
+[01:17:08] [Server thread/INFO]: Monture de Player65 renvoyée.
+[01:17:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[01:17:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: les passagers descendent quand elle part
+[01:17:09] [Server thread/INFO]: Teleported Player65 to 23066.500000, -59.000000, -5.500000
+[01:17:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.84 blocs parcourus)
+[01:17:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: aucun bloc du mur cassé (105/105)
+[01:17:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le mur l'a bien bloquée (59 ticks)
+[01:17:17] [Server thread/INFO]: Teleported Player65 to 22976.500000, -59.000000, -5.500000
+[01:17:22] [Server thread/INFO]: Teleported Player65 to 22992.500000, -59.000000, -5.500000
+[01:17:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures _essai_attele: sur la neige 23.57 blocs (facteur 1.00), sur la pierre 12.64 (facteur 0.40)
+[01:17:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_attele: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+[01:17:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_attele: le traîneau va plus vite sur la neige (23.57 contre 12.64 blocs)
+[01:17:27] [Server thread/INFO]: Set the weather to rain
+[01:17:33] [Server thread/INFO]: Teleported Player65 to 23034.500000, -59.000000, 44.500000
+[01:17:38] [Server thread/INFO]: Teleported Player65 to 23034.500000, -59.000000, 44.500000
+[01:17:43] [Server thread/INFO]: Set the weather to clear
+[01:17:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures _essai_autonome: vent vers 171.63°, force 0.82 (pointe attendue 7.76 b/s vent arrière, 2.00 vent debout) : 14.68 blocs vent arrière, 5.34 vent debout en 4 s, bôme 74.45°
+[01:17:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_autonome: le chariot à voile va plus vite vent arrière que vent debout (14.68 contre 5.34)
+[01:17:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_autonome: vent debout, il avance quand même (moteur d'appoint) (5.34 blocs en 4 s)
+[01:17:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_autonome: la bôme s'oriente au vent (74.45°)
+[01:17:43] [Server thread/INFO]: Set the weather to rain
+[01:17:49] [Server thread/INFO]: Teleported Player65 to 23034.500000, -59.000000, 44.500000
+[01:17:55] [Server thread/INFO]: Teleported Player65 to 23034.500000, -59.000000, 44.500000
+[01:18:00] [Server thread/INFO]: Set the weather to clear
+[01:18:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures chariot_voile: vent vers 168.04°, force 0.69 (pointe attendue 6.83 b/s vent arrière, 2.00 vent debout) : 10.19 blocs vent arrière, 4.40 vent debout en 4 s, bôme 74.12°
+[01:18:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: le chariot à voile va plus vite vent arrière que vent debout (10.19 contre 4.40)
+[01:18:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: vent debout, il avance quand même (moteur d'appoint) (4.40 blocs en 4 s)
+[01:18:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: la bôme s'oriente au vent (74.12°)
+[01:18:00] [Server thread/INFO]: Teleported Player65 to 22976.500000, -59.000000, -5.500000
+[01:18:05] [Server thread/INFO]: Teleported Player65 to 22992.500000, -59.000000, -5.500000
+[01:18:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures traineau_mecanique: sur la neige 20.87 blocs (facteur 1.00), sur la pierre 12.20 (facteur 0.40)
+[01:18:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+[01:18:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le traîneau va plus vite sur la neige (20.87 contre 12.20 blocs)
+[01:18:10] [Server thread/INFO]: Teleported Player65 to 23006.500000, -59.000000, -5.500000
+[01:18:11] [Server thread/INFO]: Player65 has made the advancement [En route !]
+[01:18:11] [Render thread/INFO]: [System] [CHAT] Player65 has made the advancement [En route !]
+[01:18:11] [Render thread/INFO]: Loaded 15 advancements
+[01:18:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: invoquer une caravane renvoie la monture (true, raisons [caravane])
+[01:18:11] [Server thread/INFO]: Teleported Player65 to 23006.500000, -59.000000, 14.500000
+[01:18:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: invoquer une monture renvoie la caravane
+[01:18:12] [Server thread/INFO]: Teleported Player65 to 23016.500000, -59.000000, -5.500000
+[01:18:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: une seule monture active par joueur (1 dans le monde)
+[01:18:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: une monture en double disparaît d'elle-même
+[01:18:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: raisons des renvois vues : [caravane, remplacee, orpheline, renvoi]
+[01:18:13] [Server thread/INFO]: Player65 n'avait pas cette monture.
+[01:18:13] [Server thread/INFO]: Set Player65's game mode to Survival Mode
+[01:18:13] [Server thread/INFO]: Applied effect Resistance to Player65
+[01:18:13] [Server thread/INFO]: Player65 has made the advancement [Carpet Everything]
+[01:18:13] [Server thread/INFO]: Replaced a slot on Player65 with [Monture d'essai (autonome)]
+[01:18:13] [Server thread/INFO]: Teleported Player65 to 23030.500000, -59.000000, -10.500000
+[01:18:13] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[01:18:13] [Render thread/INFO]: [System] [CHAT] Player65 has made the advancement [Carpet Everything]
+[01:18:13] [Render thread/INFO]: Loaded 31 advancements
+[01:18:15] [Render thread/INFO]: [System] [CHAT] _essai_autonome ajoutée à votre journal des montures.
+[01:18:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: le premier usage de l'objet ajoute la monture au journal
+[01:18:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: un clic droit avec l'objet l'invoque devant le joueur (2.20 blocs)
+[01:18:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: l'objet n'est pas dépensé
+[01:18:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: un second clic droit avec l'objet la renvoie
+[01:18:16] [Server thread/INFO]: Set Player65's game mode to Creative Mode
+[01:18:16] [Server thread/INFO]: Removed every effect from Player65
+[01:18:16] [Server thread/INFO]: Removed 1 item(s) from player Player65
+[01:18:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: rien n'est tombé au sol (0)
+[01:18:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: objet true true true
+[01:18:16] [Server thread/INFO]: _essai_animal ajoutée au journal de Player65.
+[01:18:16] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[01:18:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture ouvre le journal des montures (1 )
+[01:18:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: le journal liste les montures acquises ([_essai_autonome, _essai_animal], )
+[01:18:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: journal [_essai_autonome, _essai_animal]
+[01:18:18] [Server thread/INFO]: Teleported Player65 to 23030.500000, -59.000000, -10.500000
+[01:18:19] [Server thread/INFO]: Vos montures (2) : _essai_autonome, _essai_animal.
+[01:18:19] [Server thread/INFO]: Fiches lues (23) : _essai_animal (animal), _essai_attele (attele), _essai_autonome (autonome), chameau_vapeur (animal), chariot_bache (attele), chariot_grue (attele), chariot_marchand (attele), chariot_voile (autonome), charrette_voyage (attele), cheval_mecanique (animal), coureur_vapeur (animal), diligence_imperiale (attele), fourgon_blinde (attele), locomobile (autonome), loup_vapeur (animal), moto_vapeur (autonome), ours_mecanique (animal), raptor_mecanique (animal), sanglier_mecanique (animal), smilodon_vapeur (animal), tortue_mecanique (animal), traineau_mecanique (attele), triceratops_mecanique (animal).
+[01:18:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture liste répond (1 )
+[01:18:19] [Server thread/INFO]: _essai_animal invoquée.
+[01:18:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture invoquer invoque une monture acquise (1 )
+[01:18:19] [Server thread/INFO]: Monture de Player65 renvoyée.
+[01:18:19] [Server thread/INFO]: _essai_animal retirée du journal de Player65.
+[01:18:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture retirer la retire du journal : plus d'invocation
+[01:18:20] [Server thread/INFO]: _essai_attele invoquée.
+[01:18:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture essai invoque sans posséder (administrateur) (1 )
+[01:18:21] [Server thread/INFO]: Teleported Player65 to 23006.500000, -59.000000, -5.500000
+[01:18:22] [Server thread/INFO]: Player65 has made the advancement [We Need to Go Deeper]
+[01:18:22] [Server thread/INFO]: Teleported Player65 to 2875.500000, 128.000000, 0.500000
+[01:18:22] [Render thread/INFO]: [System] [CHAT] Player65 has made the advancement [We Need to Go Deeper]
+[01:18:23] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3017ms or 60 ticks behind
+[01:18:24] [Render thread/INFO]: Loaded 58 advancements
+[01:18:24] [Render thread/INFO]: Loaded 58 advancements
+[01:18:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: changer de dimension renvoie la monture (raisons [dimension])
+[01:18:25] [Server thread/INFO]: Teleported Player65 to 23000.500000, -59.000000, -9.500000
+[01:18:28] [Server thread/INFO]: No entity was found
+[01:18:28] [Server thread/INFO]: Successfully filled 105 block(s)
+[01:18:28] [Server thread/INFO]: Unmarked 99 chunks in minecraft:overworld from [1434, -3] to [1444, 5] for force loading
+[01:18:28] [Server thread/INFO]: Set the time to 6000
+[01:18:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: aucune monture ne reste à la fin (0)
+[01:18:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: dessinées 100051 fois, animaux attelés 49105, sons de fiche 1164, particules 5096, modèles lus 23
+[01:18:28] [Netty Epoll IO #1/INFO]: Montures : 23 fiche(s) lue(s) (mods) : chameau_vapeur, chariot_bache, chariot_grue, chariot_marchand, chariot_voile, charrette_voyage, cheval_mecanique, coureur_vapeur, diligence_imperiale, fourgon_blinde, locomobile, loup_vapeur, moto_vapeur, ours_mecanique, raptor_mecanique, sanglier_mecanique, smilodon_vapeur, tortue_mecanique, traineau_mecanique, triceratops_mecanique, _essai_animal, _essai_attele, _essai_autonome
+[01:18:28] [Server thread/INFO]: Stopping server
+[01:18:28] [Server thread/INFO]: Saving players
+[01:18:29] [Server thread/INFO]: Player65 lost connection: Disconnected
+[01:18:29] [Server thread/INFO]: Player65 left the game
+[01:18:29] [Server thread/INFO]: Saving worlds
+[01:18:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[01:18:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[01:18:29] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[01:18:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[01:18:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[01:18:29] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[01:18:29] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[01:18:29] [Test thread/ERROR]: Client gametests failed with an exception
+java.lang.AssertionError: 8 check(s) failed: [solo] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart) | [solo] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart) | [solo] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés) | [solo] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart) | [dedie] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart) | [dedie] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart) | [dedie] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés) | [dedie] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart)
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2283)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:171)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[01:18:29] [Render thread/ERROR]: Minecraft has crashed!
+net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: 8 check(s) failed: [solo] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart) | [solo] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart) | [solo] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés) | [solo] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart) | [dedie] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart) | [dedie] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart) | [dedie] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés) | [dedie] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart)
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:63)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:519)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+Caused by: java.lang.AssertionError: 8 check(s) failed: [solo] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart) | [solo] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart) | [solo] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés) | [solo] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart) | [dedie] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart) | [dedie] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart) | [dedie] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés) | [dedie] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart)
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2283)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:171)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+> Task :runProductionClientGameTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797036710838.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runProductionClientGameTest'.
+> Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runProductionClientGameTest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)
+	at org.gradle.process.internal.DefaultExecAction.execute(DefaultExecAction.java:49)
+	at org.gradle.process.internal.DefaultExecActionFactory.exec(DefaultExecActionFactory.java:216)
+	at org.gradle.process.internal.DefaultExecOperations.exec(DefaultExecOperations.java:37)
+	at net.fabricmc.loom.task.prod.AbstractProductionRunTask.run(AbstractProductionRunTask.java:148)
+	at net.fabricmc.loom.task.prod.ClientProductionRunTask.run(ClientProductionRunTask.java:120)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:176)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 26m 44s
+13 actionable tasks: 13 executed

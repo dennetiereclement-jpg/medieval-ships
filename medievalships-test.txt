@@ -1,0 +1,1372 @@
+lithium installed: false
+only the scenario 'montures' is played
+[solo] montures: fiches lues : _essai_animal, _essai_attele, _essai_autonome, chameau_vapeur, chariot_bache, chariot_grue, chariot_marchand, chariot_voile, charrette_voyage, cheval_mecanique, coureur_vapeur, diligence_imperiale, fourgon_blinde, locomobile, loup_vapeur, moto_vapeur, ours_mecanique, raptor_mecanique, sanglier_mecanique, smilodon_vapeur, tortue_mecanique, traineau_mecanique, triceratops_mecanique
+PASS [solo] montures: les trois montures d'essai sont lues (23 fiches)
+PASS [solo] montures: un objet d'invocation pour chacun des 20 ids du contrat et pour les essais (23)
+PASS [solo] montures _essai_animal: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures _essai_attele: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures _essai_autonome: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures chameau_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures chariot_bache: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures chariot_grue: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures chariot_marchand: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures chariot_voile: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures charrette_voyage: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures cheval_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures coureur_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures diligence_imperiale: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures fourgon_blinde: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures locomobile: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures loup_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures moto_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures ours_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures raptor_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures sanglier_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures smilodon_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures tortue_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures traineau_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures triceratops_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [solo] montures: le client a un modèle pour chaque fiche, aucun de secours (23, 0 de secours)
+PASS [solo] montures: les effets du client sont branchés (point d'entrée client)
+PASS [solo] montures: la touche du journal existe, non attribuée par défaut
+PASS [solo] montures: le client connaît les mêmes fiches que le serveur (23)
+PASS [solo] montures _essai_animal: invoquée (_essai_animal invoquée.)
+PASS [solo] montures _essai_animal: c'est la monture active du joueur
+PASS [solo] montures _essai_animal: posée au sol (y -59.00)
+PASS [solo] montures _essai_animal: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures _essai_animal: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures _essai_animal: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures _essai_animal: la caméra de pilotage est active (ACTIVE)
+[solo] montures _essai_animal: caméra à 6.39 blocs (horizontale 6.00, hauteur 2.20)
+PASS [solo] montures _essai_animal: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.20)
+PASS [solo] montures _essai_animal: en troisième personne pendant la conduite
+PASS [solo] montures _essai_animal: elle avance aux touches (23.46 blocs devant, 0.00 de côté, 10.00 b/s)
+PASS [solo] montures _essai_animal: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures _essai_animal: le client la suit et voit le joueur conduire (2.00 blocs d'écart)
+PASS [solo] montures _essai_animal: les pas de la fiche se font entendre (12 sons)
+[solo] montures _essai_animal: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [solo] montures _essai_animal: la touche gauche la fait tourner à gauche (-131.95 degrés)
+PASS [solo] montures _essai_animal: la touche arrière la fait reculer (-2.00 b/s)
+PASS [solo] montures _essai_animal: elle n'est dans aucun bloc
+PASS [solo] montures _essai_animal: une seule place : pas de passager
+PASS [solo] montures _essai_animal: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.05 y 0.00 z 0.85 du centre)
+PASS [solo] montures _essai_animal: la caméra normale revient en descendant (OFF)
+PASS [solo] montures _essai_animal: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures _essai_animal: les passagers descendent quand elle part
+PASS [solo] montures _essai_animal: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 14.34 blocs parcourus)
+PASS [solo] montures _essai_animal: aucun bloc du mur cassé (105/105)
+PASS [solo] montures _essai_animal: le mur l'a bien bloquée (76 ticks)
+PASS [solo] montures _essai_attele: invoquée (_essai_attele invoquée.)
+PASS [solo] montures _essai_attele: c'est la monture active du joueur
+PASS [solo] montures _essai_attele: posée au sol (y -59.00)
+PASS [solo] montures _essai_attele: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures _essai_attele: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures _essai_attele: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures _essai_attele: la caméra de pilotage est active (ACTIVE)
+[solo] montures _essai_attele: caméra à 9.49 blocs (horizontale 9.00, hauteur 3.00)
+PASS [solo] montures _essai_attele: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+PASS [solo] montures _essai_attele: en troisième personne pendant la conduite
+PASS [solo] montures _essai_attele: elle avance aux touches (11.43 blocs devant, 0.00 de côté, 3.60 b/s)
+PASS [solo] montures _essai_attele: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures _essai_attele: le client la suit et voit le joueur conduire (0.72 blocs d'écart)
+PASS [solo] montures _essai_attele: les pas de la fiche se font entendre (6 sons)
+[solo] montures _essai_attele: sons de véhicule : 1 contrôleur(s), 0 boucle(s), 16 sons ponctuels
+PASS [solo] montures _essai_attele: la touche gauche la fait tourner à gauche (-130.50 degrés)
+PASS [solo] montures _essai_attele: la touche arrière la fait reculer (-0.60 b/s)
+PASS [solo] montures _essai_attele: elle n'est dans aucun bloc
+PASS [solo] montures _essai_attele: un passager prend une place passager (place 1)
+PASS [solo] montures _essai_attele: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures _essai_attele: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.35 y 0.00 z 0.48 du centre)
+PASS [solo] montures _essai_attele: la caméra normale revient en descendant (OFF)
+PASS [solo] montures _essai_attele: le passager reste à bord (1)
+PASS [solo] montures _essai_attele: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures _essai_attele: les passagers descendent quand elle part
+PASS [solo] montures _essai_attele: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 11.14 blocs parcourus)
+PASS [solo] montures _essai_attele: aucun bloc du mur cassé (105/105)
+PASS [solo] montures _essai_attele: le mur l'a bien bloquée (62 ticks)
+PASS [solo] montures _essai_autonome: invoquée (_essai_autonome invoquée.)
+PASS [solo] montures _essai_autonome: c'est la monture active du joueur
+PASS [solo] montures _essai_autonome: posée au sol (y -59.00)
+PASS [solo] montures _essai_autonome: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures _essai_autonome: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures _essai_autonome: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures _essai_autonome: la caméra de pilotage est active (ACTIVE)
+[solo] montures _essai_autonome: caméra à 7.47 blocs (horizontale 7.00, hauteur 2.60)
+PASS [solo] montures _essai_autonome: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [solo] montures _essai_autonome: en troisième personne pendant la conduite
+PASS [solo] montures _essai_autonome: elle avance aux touches (9.69 blocs devant, 0.00 de côté, 5.06 b/s)
+PASS [solo] montures _essai_autonome: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures _essai_autonome: le client la suit et voit le joueur conduire (0.98 blocs d'écart)
+[solo] montures _essai_autonome: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 2 sons ponctuels
+PASS [solo] montures _essai_autonome: la touche gauche la fait tourner à gauche (-101.50 degrés)
+PASS [solo] montures _essai_autonome: la touche arrière la fait reculer (-0.80 b/s)
+PASS [solo] montures _essai_autonome: elle n'est dans aucun bloc
+PASS [solo] montures _essai_autonome: un passager prend une place passager (place 1)
+PASS [solo] montures _essai_autonome: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures _essai_autonome: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.20 y 0.00 z 0.41 du centre)
+PASS [solo] montures _essai_autonome: la caméra normale revient en descendant (OFF)
+PASS [solo] montures _essai_autonome: le passager reste à bord (1)
+PASS [solo] montures _essai_autonome: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures _essai_autonome: les passagers descendent quand elle part
+PASS [solo] montures _essai_autonome: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 14.57 blocs parcourus)
+PASS [solo] montures _essai_autonome: aucun bloc du mur cassé (105/105)
+PASS [solo] montures _essai_autonome: le mur l'a bien bloquée (37 ticks)
+PASS [solo] montures chameau_vapeur: invoquée (Chameau à vapeur invoquée.)
+PASS [solo] montures chameau_vapeur: c'est la monture active du joueur
+PASS [solo] montures chameau_vapeur: posée au sol (y -59.00)
+PASS [solo] montures chameau_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures chameau_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures chameau_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures chameau_vapeur: la caméra de pilotage est active (ACTIVE)
+[solo] montures chameau_vapeur: caméra à 7.47 blocs (horizontale 7.00, hauteur 2.60)
+PASS [solo] montures chameau_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [solo] montures chameau_vapeur: en troisième personne pendant la conduite
+PASS [solo] montures chameau_vapeur: elle avance aux touches (17.49 blocs devant, 0.00 de côté, 7.50 b/s)
+PASS [solo] montures chameau_vapeur: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures chameau_vapeur: le client la suit et voit le joueur conduire (1.50 blocs d'écart)
+PASS [solo] montures chameau_vapeur: les pas de la fiche se font entendre (6 sons)
+[solo] montures chameau_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [solo] montures chameau_vapeur: la touche gauche la fait tourner à gauche (-113.10 degrés)
+PASS [solo] montures chameau_vapeur: la touche arrière la fait reculer (-1.60 b/s)
+PASS [solo] montures chameau_vapeur: elle n'est dans aucun bloc
+PASS [solo] montures chameau_vapeur: une seule place : pas de passager
+PASS [solo] montures chameau_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.25 y 0.00 z 0.85 du centre)
+PASS [solo] montures chameau_vapeur: la caméra normale revient en descendant (OFF)
+PASS [solo] montures chameau_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures chameau_vapeur: les passagers descendent quand elle part
+PASS [solo] montures chameau_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.69 blocs parcourus)
+PASS [solo] montures chameau_vapeur: aucun bloc du mur cassé (105/105)
+PASS [solo] montures chameau_vapeur: le mur l'a bien bloquée (71 ticks)
+PASS [solo] montures chariot_bache: invoquée (Chariot bâché invoquée.)
+PASS [solo] montures chariot_bache: c'est la monture active du joueur
+PASS [solo] montures chariot_bache: posée au sol (y -59.00)
+PASS [solo] montures chariot_bache: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures chariot_bache: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures chariot_bache: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures chariot_bache: la caméra de pilotage est active (ACTIVE)
+[solo] montures chariot_bache: caméra à 9.62 blocs (horizontale 9.00, hauteur 3.40)
+PASS [solo] montures chariot_bache: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [solo] montures chariot_bache: en troisième personne pendant la conduite
+PASS [solo] montures chariot_bache: elle avance aux touches (14.93 blocs devant, 0.00 de côté, 6.50 b/s)
+PASS [solo] montures chariot_bache: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures chariot_bache: le client la suit et voit le joueur conduire (1.30 blocs d'écart)
+PASS [solo] montures chariot_bache: les pas de la fiche se font entendre (5 sons)
+[solo] montures chariot_bache: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 9 sons ponctuels
+PASS [solo] montures chariot_bache: la touche gauche la fait tourner à gauche (-104.40 degrés)
+PASS [solo] montures chariot_bache: la touche arrière la fait reculer (-1.20 b/s)
+PASS [solo] montures chariot_bache: elle n'est dans aucun bloc
+PASS [solo] montures chariot_bache: un passager prend une place passager (place 1)
+PASS [solo] montures chariot_bache: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures chariot_bache: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z 2.17 du centre)
+PASS [solo] montures chariot_bache: la caméra normale revient en descendant (OFF)
+PASS [solo] montures chariot_bache: le passager reste à bord (1)
+PASS [solo] montures chariot_bache: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures chariot_bache: les passagers descendent quand elle part
+PASS [solo] montures chariot_bache: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.49 blocs parcourus)
+PASS [solo] montures chariot_bache: aucun bloc du mur cassé (105/105)
+PASS [solo] montures chariot_bache: le mur l'a bien bloquée (77 ticks)
+PASS [solo] montures chariot_grue: invoquée (Chariot de manutention invoquée.)
+PASS [solo] montures chariot_grue: c'est la monture active du joueur
+PASS [solo] montures chariot_grue: posée au sol (y -59.00)
+PASS [solo] montures chariot_grue: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures chariot_grue: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures chariot_grue: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures chariot_grue: la caméra de pilotage est active (ACTIVE)
+[solo] montures chariot_grue: caméra à 10.09 blocs (horizontale 9.50, hauteur 3.40)
+PASS [solo] montures chariot_grue: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [solo] montures chariot_grue: en troisième personne pendant la conduite
+PASS [solo] montures chariot_grue: elle avance aux touches (12.36 blocs devant, 0.00 de côté, 5.50 b/s)
+PASS [solo] montures chariot_grue: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures chariot_grue: le client la suit et voit le joueur conduire (1.10 blocs d'écart)
+PASS [solo] montures chariot_grue: les pas de la fiche se font entendre (5 sons)
+[solo] montures chariot_grue: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 9 sons ponctuels
+PASS [solo] montures chariot_grue: la touche gauche la fait tourner à gauche (-87.00 degrés)
+PASS [solo] montures chariot_grue: la touche arrière la fait reculer (-1.00 b/s)
+PASS [solo] montures chariot_grue: elle n'est dans aucun bloc
+PASS [solo] montures chariot_grue: un passager prend une place passager (place 1)
+PASS [solo] montures chariot_grue: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures chariot_grue: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.80 y 0.00 z 1.54 du centre)
+PASS [solo] montures chariot_grue: la caméra normale revient en descendant (OFF)
+PASS [solo] montures chariot_grue: le passager reste à bord (1)
+PASS [solo] montures chariot_grue: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures chariot_grue: les passagers descendent quand elle part
+PASS [solo] montures chariot_grue: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 8.20 blocs parcourus)
+PASS [solo] montures chariot_grue: aucun bloc du mur cassé (105/105)
+PASS [solo] montures chariot_grue: le mur l'a bien bloquée (75 ticks)
+PASS [solo] montures chariot_marchand: invoquée (Chariot marchand invoquée.)
+PASS [solo] montures chariot_marchand: c'est la monture active du joueur
+PASS [solo] montures chariot_marchand: posée au sol (y -59.00)
+PASS [solo] montures chariot_marchand: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures chariot_marchand: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures chariot_marchand: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures chariot_marchand: la caméra de pilotage est active (ACTIVE)
+[solo] montures chariot_marchand: caméra à 9.15 blocs (horizontale 8.50, hauteur 3.40)
+PASS [solo] montures chariot_marchand: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [solo] montures chariot_marchand: en troisième personne pendant la conduite
+PASS [solo] montures chariot_marchand: elle avance aux touches (13.65 blocs devant, 0.00 de côté, 6.00 b/s)
+PASS [solo] montures chariot_marchand: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures chariot_marchand: le client la suit et voit le joueur conduire (1.20 blocs d'écart)
+PASS [solo] montures chariot_marchand: les pas de la fiche se font entendre (6 sons)
+[solo] montures chariot_marchand: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 9 sons ponctuels
+PASS [solo] montures chariot_marchand: la touche gauche la fait tourner à gauche (-116.00 degrés)
+PASS [solo] montures chariot_marchand: la touche arrière la fait reculer (-1.50 b/s)
+PASS [solo] montures chariot_marchand: elle n'est dans aucun bloc
+PASS [solo] montures chariot_marchand: un passager prend une place passager (place 1)
+PASS [solo] montures chariot_marchand: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures chariot_marchand: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 2.01 du centre)
+PASS [solo] montures chariot_marchand: la caméra normale revient en descendant (OFF)
+PASS [solo] montures chariot_marchand: le passager reste à bord (1)
+PASS [solo] montures chariot_marchand: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures chariot_marchand: les passagers descendent quand elle part
+PASS [solo] montures chariot_marchand: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.50 blocs parcourus)
+PASS [solo] montures chariot_marchand: aucun bloc du mur cassé (105/105)
+PASS [solo] montures chariot_marchand: le mur l'a bien bloquée (74 ticks)
+PASS [solo] montures chariot_voile: invoquée (Chariot à voile invoquée.)
+PASS [solo] montures chariot_voile: c'est la monture active du joueur
+PASS [solo] montures chariot_voile: posée au sol (y -59.00)
+PASS [solo] montures chariot_voile: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures chariot_voile: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures chariot_voile: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures chariot_voile: la caméra de pilotage est active (ACTIVE)
+[solo] montures chariot_voile: caméra à 9.77 blocs (horizontale 9.00, hauteur 3.80)
+PASS [solo] montures chariot_voile: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.80)
+PASS [solo] montures chariot_voile: en troisième personne pendant la conduite
+PASS [solo] montures chariot_voile: elle avance aux touches (4.99 blocs devant, 0.00 de côté, 2.63 b/s)
+PASS [solo] montures chariot_voile: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures chariot_voile: le client la suit et voit le joueur conduire (0.51 blocs d'écart)
+[solo] montures chariot_voile: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 2 sons ponctuels
+PASS [solo] montures chariot_voile: la touche gauche la fait tourner à gauche (-101.50 degrés)
+PASS [solo] montures chariot_voile: la touche arrière la fait reculer (-0.71 b/s)
+PASS [solo] montures chariot_voile: elle n'est dans aucun bloc
+PASS [solo] montures chariot_voile: un passager prend une place passager (place 1)
+PASS [solo] montures chariot_voile: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures chariot_voile: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.80 y 0.00 z 0.10 du centre)
+PASS [solo] montures chariot_voile: la caméra normale revient en descendant (OFF)
+PASS [solo] montures chariot_voile: le passager reste à bord (1)
+PASS [solo] montures chariot_voile: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures chariot_voile: les passagers descendent quand elle part
+PASS [solo] montures chariot_voile: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.91 blocs parcourus)
+PASS [solo] montures chariot_voile: aucun bloc du mur cassé (105/105)
+PASS [solo] montures chariot_voile: le mur l'a bien bloquée (18 ticks)
+PASS [solo] montures charrette_voyage: invoquée (Petite charrette de voyage invoquée.)
+PASS [solo] montures charrette_voyage: c'est la monture active du joueur
+PASS [solo] montures charrette_voyage: posée au sol (y -59.00)
+PASS [solo] montures charrette_voyage: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures charrette_voyage: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures charrette_voyage: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures charrette_voyage: la caméra de pilotage est active (ACTIVE)
+[solo] montures charrette_voyage: caméra à 7.47 blocs (horizontale 7.00, hauteur 2.60)
+PASS [solo] montures charrette_voyage: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [solo] montures charrette_voyage: en troisième personne pendant la conduite
+PASS [solo] montures charrette_voyage: elle avance aux touches (20.20 blocs devant, 0.00 de côté, 8.00 b/s)
+PASS [solo] montures charrette_voyage: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures charrette_voyage: le client la suit et voit le joueur conduire (1.60 blocs d'écart)
+PASS [solo] montures charrette_voyage: les pas de la fiche se font entendre (7 sons)
+[solo] montures charrette_voyage: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 7 sons ponctuels
+PASS [solo] montures charrette_voyage: la touche gauche la fait tourner à gauche (-145.00 degrés)
+PASS [solo] montures charrette_voyage: la touche arrière la fait reculer (-1.60 b/s)
+PASS [solo] montures charrette_voyage: elle n'est dans aucun bloc
+PASS [solo] montures charrette_voyage: un passager prend une place passager (place 1)
+PASS [solo] montures charrette_voyage: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures charrette_voyage: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 0.59 du centre)
+PASS [solo] montures charrette_voyage: la caméra normale revient en descendant (OFF)
+PASS [solo] montures charrette_voyage: le passager reste à bord (1)
+PASS [solo] montures charrette_voyage: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures charrette_voyage: les passagers descendent quand elle part
+PASS [solo] montures charrette_voyage: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.72 blocs parcourus)
+PASS [solo] montures charrette_voyage: aucun bloc du mur cassé (105/105)
+PASS [solo] montures charrette_voyage: le mur l'a bien bloquée (88 ticks)
+PASS [solo] montures cheval_mecanique: invoquée (Cheval mécanique impérial invoquée.)
+PASS [solo] montures cheval_mecanique: c'est la monture active du joueur
+PASS [solo] montures cheval_mecanique: posée au sol (y -59.00)
+PASS [solo] montures cheval_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures cheval_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures cheval_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures cheval_mecanique: la caméra de pilotage est active (ACTIVE)
+[solo] montures cheval_mecanique: caméra à 7.54 blocs (horizontale 7.00, hauteur 2.80)
+PASS [solo] montures cheval_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.80)
+PASS [solo] montures cheval_mecanique: en troisième personne pendant la conduite
+PASS [solo] montures cheval_mecanique: elle avance aux touches (21.32 blocs devant, 0.00 de côté, 9.00 b/s)
+PASS [solo] montures cheval_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures cheval_mecanique: le client la suit et voit le joueur conduire (1.80 blocs d'écart)
+PASS [solo] montures cheval_mecanique: les pas de la fiche se font entendre (9 sons)
+[solo] montures cheval_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+PASS [solo] montures cheval_mecanique: la touche gauche la fait tourner à gauche (-122.52 degrés)
+PASS [solo] montures cheval_mecanique: la touche arrière la fait reculer (-1.80 b/s)
+PASS [solo] montures cheval_mecanique: elle n'est dans aucun bloc
+PASS [solo] montures cheval_mecanique: une seule place : pas de passager
+PASS [solo] montures cheval_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.40 y 0.00 z 0.76 du centre)
+PASS [solo] montures cheval_mecanique: la caméra normale revient en descendant (OFF)
+PASS [solo] montures cheval_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures cheval_mecanique: les passagers descendent quand elle part
+PASS [solo] montures cheval_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.12 blocs parcourus)
+PASS [solo] montures cheval_mecanique: aucun bloc du mur cassé (105/105)
+PASS [solo] montures cheval_mecanique: le mur l'a bien bloquée (81 ticks)
+PASS [solo] montures coureur_vapeur: invoquée (Grand coureur à vapeur invoquée.)
+PASS [solo] montures coureur_vapeur: c'est la monture active du joueur
+PASS [solo] montures coureur_vapeur: posée au sol (y -59.00)
+PASS [solo] montures coureur_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures coureur_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures coureur_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures coureur_vapeur: la caméra de pilotage est active (ACTIVE)
+[solo] montures coureur_vapeur: caméra à 7.08 blocs (horizontale 6.50, hauteur 2.80)
+PASS [solo] montures coureur_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.80)
+PASS [solo] montures coureur_vapeur: en troisième personne pendant la conduite
+PASS [solo] montures coureur_vapeur: elle avance aux touches (25.85 blocs devant, 0.00 de côté, 10.50 b/s)
+PASS [solo] montures coureur_vapeur: elle reste sur le sol plat (y -59.00)
+FAIL [solo] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart)
+PASS [solo] montures coureur_vapeur: les pas de la fiche se font entendre (8 sons)
+[solo] montures coureur_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [solo] montures coureur_vapeur: la touche gauche la fait tourner à gauche (-160.22 degrés)
+PASS [solo] montures coureur_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+PASS [solo] montures coureur_vapeur: elle n'est dans aucun bloc
+PASS [solo] montures coureur_vapeur: une seule place : pas de passager
+PASS [solo] montures coureur_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.10 y 0.00 z 0.77 du centre)
+PASS [solo] montures coureur_vapeur: la caméra normale revient en descendant (OFF)
+PASS [solo] montures coureur_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures coureur_vapeur: les passagers descendent quand elle part
+PASS [solo] montures coureur_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 14.29 blocs parcourus)
+PASS [solo] montures coureur_vapeur: aucun bloc du mur cassé (105/105)
+PASS [solo] montures coureur_vapeur: le mur l'a bien bloquée (82 ticks)
+PASS [solo] montures diligence_imperiale: invoquée (Diligence impériale invoquée.)
+PASS [solo] montures diligence_imperiale: c'est la monture active du joueur
+PASS [solo] montures diligence_imperiale: posée au sol (y -59.00)
+PASS [solo] montures diligence_imperiale: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures diligence_imperiale: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures diligence_imperiale: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures diligence_imperiale: la caméra de pilotage est active (ACTIVE)
+[solo] montures diligence_imperiale: caméra à 9.62 blocs (horizontale 9.00, hauteur 3.40)
+PASS [solo] montures diligence_imperiale: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [solo] montures diligence_imperiale: en troisième personne pendant la conduite
+PASS [solo] montures diligence_imperiale: elle avance aux touches (17.49 blocs devant, 0.00 de côté, 7.50 b/s)
+PASS [solo] montures diligence_imperiale: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures diligence_imperiale: le client la suit et voit le joueur conduire (1.50 blocs d'écart)
+PASS [solo] montures diligence_imperiale: les pas de la fiche se font entendre (8 sons)
+[solo] montures diligence_imperiale: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 10 sons ponctuels
+PASS [solo] montures diligence_imperiale: la touche gauche la fait tourner à gauche (-116.00 degrés)
+PASS [solo] montures diligence_imperiale: la touche arrière la fait reculer (-1.40 b/s)
+PASS [solo] montures diligence_imperiale: elle n'est dans aucun bloc
+PASS [solo] montures diligence_imperiale: un passager prend une place passager (place 1)
+PASS [solo] montures diligence_imperiale: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures diligence_imperiale: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.85 y 0.00 z 2.60 du centre)
+PASS [solo] montures diligence_imperiale: la caméra normale revient en descendant (OFF)
+PASS [solo] montures diligence_imperiale: le passager reste à bord (1)
+PASS [solo] montures diligence_imperiale: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures diligence_imperiale: les passagers descendent quand elle part
+PASS [solo] montures diligence_imperiale: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 8.97 blocs parcourus)
+PASS [solo] montures diligence_imperiale: aucun bloc du mur cassé (105/105)
+PASS [solo] montures diligence_imperiale: le mur l'a bien bloquée (86 ticks)
+PASS [solo] montures fourgon_blinde: invoquée (Transport blindé impérial invoquée.)
+PASS [solo] montures fourgon_blinde: c'est la monture active du joueur
+PASS [solo] montures fourgon_blinde: posée au sol (y -59.00)
+PASS [solo] montures fourgon_blinde: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures fourgon_blinde: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures fourgon_blinde: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures fourgon_blinde: la caméra de pilotage est active (ACTIVE)
+[solo] montures fourgon_blinde: caméra à 11.64 blocs (horizontale 11.00, hauteur 3.80)
+PASS [solo] montures fourgon_blinde: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.80)
+PASS [solo] montures fourgon_blinde: en troisième personne pendant la conduite
+PASS [solo] montures fourgon_blinde: elle avance aux touches (9.75 blocs devant, 0.00 de côté, 4.50 b/s)
+PASS [solo] montures fourgon_blinde: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures fourgon_blinde: le client la suit et voit le joueur conduire (0.90 blocs d'écart)
+PASS [solo] montures fourgon_blinde: les pas de la fiche se font entendre (5 sons)
+[solo] montures fourgon_blinde: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 9 sons ponctuels
+PASS [solo] montures fourgon_blinde: la touche gauche la fait tourner à gauche (-75.40 degrés)
+PASS [solo] montures fourgon_blinde: la touche arrière la fait reculer (-0.90 b/s)
+PASS [solo] montures fourgon_blinde: elle n'est dans aucun bloc
+PASS [solo] montures fourgon_blinde: un passager prend une place passager (place 1)
+PASS [solo] montures fourgon_blinde: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures fourgon_blinde: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z 2.71 du centre)
+PASS [solo] montures fourgon_blinde: la caméra normale revient en descendant (OFF)
+PASS [solo] montures fourgon_blinde: le passager reste à bord (1)
+PASS [solo] montures fourgon_blinde: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures fourgon_blinde: les passagers descendent quand elle part
+PASS [solo] montures fourgon_blinde: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 7.74 blocs parcourus)
+PASS [solo] montures fourgon_blinde: aucun bloc du mur cassé (105/105)
+PASS [solo] montures fourgon_blinde: le mur l'a bien bloquée (71 ticks)
+PASS [solo] montures locomobile: invoquée (Locomobile à vapeur invoquée.)
+PASS [solo] montures locomobile: c'est la monture active du joueur
+PASS [solo] montures locomobile: posée au sol (y -59.00)
+PASS [solo] montures locomobile: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures locomobile: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures locomobile: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures locomobile: la caméra de pilotage est active (ACTIVE)
+[solo] montures locomobile: caméra à 8.62 blocs (horizontale 8.00, hauteur 3.20)
+PASS [solo] montures locomobile: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+PASS [solo] montures locomobile: en troisième personne pendant la conduite
+PASS [solo] montures locomobile: elle avance aux touches (13.97 blocs devant, 0.00 de côté, 5.43 b/s)
+PASS [solo] montures locomobile: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures locomobile: le client la suit et voit le joueur conduire (1.06 blocs d'écart)
+[solo] montures locomobile: sons de véhicule : 1 contrôleur(s), 4 boucle(s), 4 sons ponctuels
+PASS [solo] montures locomobile: la touche gauche la fait tourner à gauche (-101.50 degrés)
+PASS [solo] montures locomobile: la touche arrière la fait reculer (-1.22 b/s)
+PASS [solo] montures locomobile: elle n'est dans aucun bloc
+PASS [solo] montures locomobile: un passager prend une place passager (place 1)
+PASS [solo] montures locomobile: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures locomobile: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z -0.68 du centre)
+PASS [solo] montures locomobile: la caméra normale revient en descendant (OFF)
+PASS [solo] montures locomobile: le passager reste à bord (1)
+PASS [solo] montures locomobile: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures locomobile: les passagers descendent quand elle part
+PASS [solo] montures locomobile: poussée sur un mur, elle s'arrête devant (avant à z 16.03, mur à 16, 12.66 blocs parcourus)
+PASS [solo] montures locomobile: aucun bloc du mur cassé (105/105)
+PASS [solo] montures locomobile: le mur l'a bien bloquée (1 ticks)
+PASS [solo] montures loup_vapeur: invoquée (Loup à vapeur invoquée.)
+PASS [solo] montures loup_vapeur: c'est la monture active du joueur
+PASS [solo] montures loup_vapeur: posée au sol (y -59.00)
+PASS [solo] montures loup_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures loup_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures loup_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures loup_vapeur: la caméra de pilotage est active (ACTIVE)
+[solo] montures loup_vapeur: caméra à 6.46 blocs (horizontale 6.00, hauteur 2.40)
+PASS [solo] montures loup_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.40)
+PASS [solo] montures loup_vapeur: en troisième personne pendant la conduite
+PASS [solo] montures loup_vapeur: elle avance aux touches (23.86 blocs devant, 0.00 de côté, 10.00 b/s)
+PASS [solo] montures loup_vapeur: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures loup_vapeur: le client la suit et voit le joueur conduire (2.00 blocs d'écart)
+PASS [solo] montures loup_vapeur: les pas de la fiche se font entendre (13 sons)
+[solo] montures loup_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [solo] montures loup_vapeur: la touche gauche la fait tourner à gauche (-141.38 degrés)
+PASS [solo] montures loup_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+PASS [solo] montures loup_vapeur: elle n'est dans aucun bloc
+PASS [solo] montures loup_vapeur: une seule place : pas de passager
+PASS [solo] montures loup_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.30 y 0.00 z 0.79 du centre)
+PASS [solo] montures loup_vapeur: la caméra normale revient en descendant (OFF)
+PASS [solo] montures loup_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures loup_vapeur: les passagers descendent quand elle part
+PASS [solo] montures loup_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.48 blocs parcourus)
+PASS [solo] montures loup_vapeur: aucun bloc du mur cassé (105/105)
+PASS [solo] montures loup_vapeur: le mur l'a bien bloquée (81 ticks)
+PASS [solo] montures moto_vapeur: invoquée (Moto à vapeur invoquée.)
+PASS [solo] montures moto_vapeur: c'est la monture active du joueur
+PASS [solo] montures moto_vapeur: posée au sol (y -59.00)
+PASS [solo] montures moto_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures moto_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures moto_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures moto_vapeur: la caméra de pilotage est active (ACTIVE)
+[solo] montures moto_vapeur: caméra à 5.39 blocs (horizontale 5.00, hauteur 2.00)
+PASS [solo] montures moto_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.00)
+PASS [solo] montures moto_vapeur: en troisième personne pendant la conduite
+PASS [solo] montures moto_vapeur: elle avance aux touches (29.30 blocs devant, 0.00 de côté, 12.00 b/s)
+PASS [solo] montures moto_vapeur: elle reste sur le sol plat (y -59.00)
+FAIL [solo] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart)
+[solo] montures moto_vapeur: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 12 sons ponctuels
+FAIL [solo] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés)
+PASS [solo] montures moto_vapeur: la touche arrière la fait reculer (-1.50 b/s)
+PASS [solo] montures moto_vapeur: elle n'est dans aucun bloc
+PASS [solo] montures moto_vapeur: une seule place : pas de passager
+PASS [solo] montures moto_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.20 y 0.00 z 0.64 du centre)
+PASS [solo] montures moto_vapeur: la caméra normale revient en descendant (OFF)
+PASS [solo] montures moto_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures moto_vapeur: les passagers descendent quand elle part
+PASS [solo] montures moto_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.84 blocs parcourus)
+PASS [solo] montures moto_vapeur: aucun bloc du mur cassé (105/105)
+PASS [solo] montures moto_vapeur: le mur l'a bien bloquée (87 ticks)
+PASS [solo] montures ours_mecanique: invoquée (Ours mécanique invoquée.)
+PASS [solo] montures ours_mecanique: c'est la monture active du joueur
+PASS [solo] montures ours_mecanique: posée au sol (y -59.00)
+PASS [solo] montures ours_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures ours_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures ours_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures ours_mecanique: la caméra de pilotage est active (ACTIVE)
+[solo] montures ours_mecanique: caméra à 8.62 blocs (horizontale 8.00, hauteur 3.20)
+PASS [solo] montures ours_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+PASS [solo] montures ours_mecanique: en troisième personne pendant la conduite
+PASS [solo] montures ours_mecanique: elle avance aux touches (14.93 blocs devant, 0.00 de côté, 6.50 b/s)
+PASS [solo] montures ours_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures ours_mecanique: le client la suit et voit le joueur conduire (1.30 blocs d'écart)
+PASS [solo] montures ours_mecanique: les pas de la fiche se font entendre (7 sons)
+[solo] montures ours_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 0 sons ponctuels
+PASS [solo] montures ours_mecanique: la touche gauche la fait tourner à gauche (-84.83 degrés)
+PASS [solo] montures ours_mecanique: la touche arrière la fait reculer (-1.40 b/s)
+PASS [solo] montures ours_mecanique: elle n'est dans aucun bloc
+PASS [solo] montures ours_mecanique: une seule place : pas de passager
+PASS [solo] montures ours_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.60 y 0.00 z 0.86 du centre)
+PASS [solo] montures ours_mecanique: la caméra normale revient en descendant (OFF)
+PASS [solo] montures ours_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures ours_mecanique: les passagers descendent quand elle part
+PASS [solo] montures ours_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.50 blocs parcourus)
+PASS [solo] montures ours_mecanique: aucun bloc du mur cassé (105/105)
+PASS [solo] montures ours_mecanique: le mur l'a bien bloquée (71 ticks)
+PASS [solo] montures raptor_mecanique: invoquée (Raptor mécanique invoquée.)
+PASS [solo] montures raptor_mecanique: c'est la monture active du joueur
+PASS [solo] montures raptor_mecanique: posée au sol (y -59.00)
+PASS [solo] montures raptor_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures raptor_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures raptor_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures raptor_mecanique: la caméra de pilotage est active (ACTIVE)
+[solo] montures raptor_mecanique: caméra à 7.62 blocs (horizontale 7.00, hauteur 3.00)
+PASS [solo] montures raptor_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+PASS [solo] montures raptor_mecanique: en troisième personne pendant la conduite
+PASS [solo] montures raptor_mecanique: elle avance aux touches (26.40 blocs devant, 0.00 de côté, 11.00 b/s)
+PASS [solo] montures raptor_mecanique: elle reste sur le sol plat (y -59.00)
+FAIL [solo] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart)
+PASS [solo] montures raptor_mecanique: les pas de la fiche se font entendre (8 sons)
+[solo] montures raptor_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [solo] montures raptor_mecanique: la touche gauche la fait tourner à gauche (-150.80 degrés)
+PASS [solo] montures raptor_mecanique: la touche arrière la fait reculer (-2.00 b/s)
+PASS [solo] montures raptor_mecanique: elle n'est dans aucun bloc
+PASS [solo] montures raptor_mecanique: une seule place : pas de passager
+PASS [solo] montures raptor_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.20 y 0.00 z 0.81 du centre)
+PASS [solo] montures raptor_mecanique: la caméra normale revient en descendant (OFF)
+PASS [solo] montures raptor_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures raptor_mecanique: les passagers descendent quand elle part
+PASS [solo] montures raptor_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.92 blocs parcourus)
+PASS [solo] montures raptor_mecanique: aucun bloc du mur cassé (105/105)
+PASS [solo] montures raptor_mecanique: le mur l'a bien bloquée (82 ticks)
+PASS [solo] montures sanglier_mecanique: invoquée (Sanglier mécanique invoquée.)
+PASS [solo] montures sanglier_mecanique: c'est la monture active du joueur
+PASS [solo] montures sanglier_mecanique: posée au sol (y -59.00)
+PASS [solo] montures sanglier_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures sanglier_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures sanglier_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures sanglier_mecanique: la caméra de pilotage est active (ACTIVE)
+[solo] montures sanglier_mecanique: caméra à 6.84 blocs (horizontale 6.40, hauteur 2.40)
+PASS [solo] montures sanglier_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.40)
+PASS [solo] montures sanglier_mecanique: en troisième personne pendant la conduite
+PASS [solo] montures sanglier_mecanique: elle avance aux touches (18.77 blocs devant, 0.00 de côté, 8.00 b/s)
+PASS [solo] montures sanglier_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures sanglier_mecanique: le client la suit et voit le joueur conduire (1.60 blocs d'écart)
+PASS [solo] montures sanglier_mecanique: les pas de la fiche se font entendre (9 sons)
+[solo] montures sanglier_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 0 sons ponctuels
+PASS [solo] montures sanglier_mecanique: la touche gauche la fait tourner à gauche (-113.10 degrés)
+PASS [solo] montures sanglier_mecanique: la touche arrière la fait reculer (-1.60 b/s)
+PASS [solo] montures sanglier_mecanique: elle n'est dans aucun bloc
+PASS [solo] montures sanglier_mecanique: une seule place : pas de passager
+PASS [solo] montures sanglier_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.45 y 0.00 z 0.80 du centre)
+PASS [solo] montures sanglier_mecanique: la caméra normale revient en descendant (OFF)
+PASS [solo] montures sanglier_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures sanglier_mecanique: les passagers descendent quand elle part
+PASS [solo] montures sanglier_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.63 blocs parcourus)
+PASS [solo] montures sanglier_mecanique: aucun bloc du mur cassé (105/105)
+PASS [solo] montures sanglier_mecanique: le mur l'a bien bloquée (76 ticks)
+PASS [solo] montures smilodon_vapeur: invoquée (Tigre à dents de sabre à vapeur invoquée.)
+PASS [solo] montures smilodon_vapeur: c'est la monture active du joueur
+PASS [solo] montures smilodon_vapeur: posée au sol (y -59.00)
+PASS [solo] montures smilodon_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures smilodon_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures smilodon_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures smilodon_vapeur: la caméra de pilotage est active (ACTIVE)
+[solo] montures smilodon_vapeur: caméra à 6.39 blocs (horizontale 6.00, hauteur 2.20)
+PASS [solo] montures smilodon_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.20)
+PASS [solo] montures smilodon_vapeur: en troisième personne pendant la conduite
+PASS [solo] montures smilodon_vapeur: elle avance aux touches (23.04 blocs devant, 0.00 de côté, 10.00 b/s)
+PASS [solo] montures smilodon_vapeur: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures smilodon_vapeur: le client la suit et voit le joueur conduire (2.00 blocs d'écart)
+PASS [solo] montures smilodon_vapeur: les pas de la fiche se font entendre (12 sons)
+[solo] montures smilodon_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [solo] montures smilodon_vapeur: la touche gauche la fait tourner à gauche (-141.38 degrés)
+PASS [solo] montures smilodon_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+PASS [solo] montures smilodon_vapeur: elle n'est dans aucun bloc
+PASS [solo] montures smilodon_vapeur: une seule place : pas de passager
+PASS [solo] montures smilodon_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.25 y 0.00 z 0.80 du centre)
+PASS [solo] montures smilodon_vapeur: la caméra normale revient en descendant (OFF)
+PASS [solo] montures smilodon_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures smilodon_vapeur: les passagers descendent quand elle part
+PASS [solo] montures smilodon_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.91 blocs parcourus)
+PASS [solo] montures smilodon_vapeur: aucun bloc du mur cassé (105/105)
+PASS [solo] montures smilodon_vapeur: le mur l'a bien bloquée (77 ticks)
+PASS [solo] montures tortue_mecanique: invoquée (Tortue mécanique invoquée.)
+PASS [solo] montures tortue_mecanique: c'est la monture active du joueur
+PASS [solo] montures tortue_mecanique: posée au sol (y -59.00)
+PASS [solo] montures tortue_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures tortue_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures tortue_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures tortue_mecanique: la caméra de pilotage est active (ACTIVE)
+[solo] montures tortue_mecanique: caméra à 8.89 blocs (horizontale 8.50, hauteur 2.60)
+PASS [solo] montures tortue_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [solo] montures tortue_mecanique: en troisième personne pendant la conduite
+PASS [solo] montures tortue_mecanique: elle avance aux touches (7.09 blocs devant, 0.00 de côté, 3.50 b/s)
+PASS [solo] montures tortue_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures tortue_mecanique: le client la suit et voit le joueur conduire (0.70 blocs d'écart)
+PASS [solo] montures tortue_mecanique: les pas de la fiche se font entendre (9 sons)
+[solo] montures tortue_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+PASS [solo] montures tortue_mecanique: la touche gauche la fait tourner à gauche (-56.55 degrés)
+PASS [solo] montures tortue_mecanique: la touche arrière la fait reculer (-1.00 b/s)
+PASS [solo] montures tortue_mecanique: elle n'est dans aucun bloc
+PASS [solo] montures tortue_mecanique: un passager prend une place passager (place 1)
+PASS [solo] montures tortue_mecanique: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures tortue_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.65 y 0.00 z 1.16 du centre)
+PASS [solo] montures tortue_mecanique: la caméra normale revient en descendant (OFF)
+PASS [solo] montures tortue_mecanique: le passager reste à bord (1)
+PASS [solo] montures tortue_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures tortue_mecanique: les passagers descendent quand elle part
+PASS [solo] montures tortue_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.70 blocs parcourus)
+PASS [solo] montures tortue_mecanique: aucun bloc du mur cassé (105/105)
+PASS [solo] montures tortue_mecanique: le mur l'a bien bloquée (23 ticks)
+PASS [solo] montures traineau_mecanique: invoquée (Traîneau mécanique invoquée.)
+PASS [solo] montures traineau_mecanique: c'est la monture active du joueur
+PASS [solo] montures traineau_mecanique: posée au sol (y -59.00)
+PASS [solo] montures traineau_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures traineau_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures traineau_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures traineau_mecanique: la caméra de pilotage est active (ACTIVE)
+[solo] montures traineau_mecanique: caméra à 8.54 blocs (horizontale 8.00, hauteur 3.00)
+PASS [solo] montures traineau_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+PASS [solo] montures traineau_mecanique: en troisième personne pendant la conduite
+PASS [solo] montures traineau_mecanique: elle avance aux touches (11.00 blocs devant, 0.00 de côté, 3.60 b/s)
+PASS [solo] montures traineau_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures traineau_mecanique: le client la suit et voit le joueur conduire (0.72 blocs d'écart)
+PASS [solo] montures traineau_mecanique: les pas de la fiche se font entendre (6 sons)
+[solo] montures traineau_mecanique: sons de véhicule : 1 contrôleur(s), 0 boucle(s), 14 sons ponctuels
+PASS [solo] montures traineau_mecanique: la touche gauche la fait tourner à gauche (-117.45 degrés)
+PASS [solo] montures traineau_mecanique: la touche arrière la fait reculer (-0.60 b/s)
+PASS [solo] montures traineau_mecanique: elle n'est dans aucun bloc
+PASS [solo] montures traineau_mecanique: un passager prend une place passager (place 1)
+PASS [solo] montures traineau_mecanique: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures traineau_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.60 y 0.00 z 0.97 du centre)
+PASS [solo] montures traineau_mecanique: la caméra normale revient en descendant (OFF)
+PASS [solo] montures traineau_mecanique: le passager reste à bord (1)
+PASS [solo] montures traineau_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures traineau_mecanique: les passagers descendent quand elle part
+PASS [solo] montures traineau_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.73 blocs parcourus)
+PASS [solo] montures traineau_mecanique: aucun bloc du mur cassé (105/105)
+PASS [solo] montures traineau_mecanique: le mur l'a bien bloquée (69 ticks)
+PASS [solo] montures triceratops_mecanique: invoquée (Tricératops mécanique invoquée.)
+PASS [solo] montures triceratops_mecanique: c'est la monture active du joueur
+PASS [solo] montures triceratops_mecanique: posée au sol (y -59.00)
+PASS [solo] montures triceratops_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [solo] montures triceratops_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [solo] montures triceratops_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [solo] montures triceratops_mecanique: la caméra de pilotage est active (ACTIVE)
+[solo] montures triceratops_mecanique: caméra à 9.55 blocs (horizontale 9.00, hauteur 3.20)
+PASS [solo] montures triceratops_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+PASS [solo] montures triceratops_mecanique: en troisième personne pendant la conduite
+PASS [solo] montures triceratops_mecanique: elle avance aux touches (12.65 blocs devant, 0.00 de côté, 6.00 b/s)
+PASS [solo] montures triceratops_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [solo] montures triceratops_mecanique: le client la suit et voit le joueur conduire (1.20 blocs d'écart)
+PASS [solo] montures triceratops_mecanique: les pas de la fiche se font entendre (6 sons)
+[solo] montures triceratops_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [solo] montures triceratops_mecanique: la touche gauche la fait tourner à gauche (-75.40 degrés)
+PASS [solo] montures triceratops_mecanique: la touche arrière la fait reculer (-1.40 b/s)
+PASS [solo] montures triceratops_mecanique: elle n'est dans aucun bloc
+PASS [solo] montures triceratops_mecanique: un passager prend une place passager (place 1)
+PASS [solo] montures triceratops_mecanique: le passager est assis à son repère (écart 0.00)
+PASS [solo] montures triceratops_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 1.09 du centre)
+PASS [solo] montures triceratops_mecanique: la caméra normale revient en descendant (OFF)
+PASS [solo] montures triceratops_mecanique: le passager reste à bord (1)
+PASS [solo] montures triceratops_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [solo] montures triceratops_mecanique: les passagers descendent quand elle part
+PASS [solo] montures triceratops_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.84 blocs parcourus)
+PASS [solo] montures triceratops_mecanique: aucun bloc du mur cassé (105/105)
+PASS [solo] montures triceratops_mecanique: le mur l'a bien bloquée (59 ticks)
+[solo] montures _essai_attele: sur la neige 23.57 blocs (facteur 1.00), sur la pierre 12.64 (facteur 0.40)
+PASS [solo] montures _essai_attele: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+PASS [solo] montures _essai_attele: le traîneau va plus vite sur la neige (23.57 contre 12.64 blocs)
+[solo] montures _essai_autonome: vent vers 171.64°, force 0.83 (pointe attendue 7.78 b/s vent arrière, 2.00 vent debout) : 14.71 blocs vent arrière, 5.34 vent debout en 4 s, bôme 74.46°
+PASS [solo] montures _essai_autonome: le chariot à voile va plus vite vent arrière que vent debout (14.71 contre 5.34)
+PASS [solo] montures _essai_autonome: vent debout, il avance quand même (moteur d'appoint) (5.34 blocs en 4 s)
+PASS [solo] montures _essai_autonome: la bôme s'oriente au vent (74.46°)
+[solo] montures chariot_voile: vent vers 168.12°, force 0.69 (pointe attendue 6.82 b/s vent arrière, 2.00 vent debout) : 10.18 blocs vent arrière, 4.40 vent debout en 4 s, bôme 74.11°
+PASS [solo] montures chariot_voile: le chariot à voile va plus vite vent arrière que vent debout (10.18 contre 4.40)
+PASS [solo] montures chariot_voile: vent debout, il avance quand même (moteur d'appoint) (4.40 blocs en 4 s)
+PASS [solo] montures chariot_voile: la bôme s'oriente au vent (74.11°)
+[solo] montures traineau_mecanique: sur la neige 20.87 blocs (facteur 1.00), sur la pierre 12.20 (facteur 0.40)
+PASS [solo] montures traineau_mecanique: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+PASS [solo] montures traineau_mecanique: le traîneau va plus vite sur la neige (20.87 contre 12.20 blocs)
+PASS [solo] montures: invoquer une caravane renvoie la monture (true, raisons [caravane])
+PASS [solo] montures: invoquer une monture renvoie la caravane
+PASS [solo] montures: une seule monture active par joueur (1 dans le monde)
+PASS [solo] montures: une monture en double disparaît d'elle-même
+[solo] montures: raisons des renvois vues : [caravane, remplacee, orpheline, renvoi]
+PASS [solo] montures: le premier usage de l'objet ajoute la monture au journal
+PASS [solo] montures: un clic droit avec l'objet l'invoque devant le joueur (2.20 blocs)
+PASS [solo] montures: l'objet n'est pas dépensé
+PASS [solo] montures: un second clic droit avec l'objet la renvoie
+PASS [solo] montures: rien n'est tombé au sol (0)
+[solo] montures: objet true true true
+PASS [solo] montures: /monture ouvre le journal des montures (1 )
+PASS [solo] montures: le journal liste les montures acquises ([_essai_autonome, _essai_animal], )
+[solo] montures: journal [_essai_autonome, _essai_animal]
+PASS [solo] montures: /monture liste répond (1 )
+PASS [solo] montures: /monture invoquer invoque une monture acquise (1 )
+PASS [solo] montures: /monture retirer la retire du journal : plus d'invocation
+PASS [solo] montures: /monture essai invoque sans posséder (administrateur) (1 )
+PASS [solo] montures: changer de dimension renvoie la monture (raisons [dimension])
+PASS [solo] montures: aucune monture ne reste à la fin (0)
+[solo] montures: dessinées 50022 fois, animaux attelés 24482, sons de fiche 585, particules 2548, modèles lus 23
+[dedie] montures: fiches lues : _essai_animal, _essai_attele, _essai_autonome, chameau_vapeur, chariot_bache, chariot_grue, chariot_marchand, chariot_voile, charrette_voyage, cheval_mecanique, coureur_vapeur, diligence_imperiale, fourgon_blinde, locomobile, loup_vapeur, moto_vapeur, ours_mecanique, raptor_mecanique, sanglier_mecanique, smilodon_vapeur, tortue_mecanique, traineau_mecanique, triceratops_mecanique
+PASS [dedie] montures: les trois montures d'essai sont lues (23 fiches)
+PASS [dedie] montures: un objet d'invocation pour chacun des 20 ids du contrat et pour les essais (23)
+PASS [dedie] montures _essai_animal: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures _essai_attele: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures _essai_autonome: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures chameau_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures chariot_bache: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures chariot_grue: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures chariot_marchand: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures chariot_voile: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures charrette_voyage: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures cheval_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures coureur_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures diligence_imperiale: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures fourgon_blinde: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures locomobile: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures loup_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures moto_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures ours_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures raptor_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures sanglier_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures smilodon_vapeur: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures tortue_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures traineau_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures triceratops_mecanique: modèle trouvé, os obligatoires présents ()
+PASS [dedie] montures: le client a un modèle pour chaque fiche, aucun de secours (23, 0 de secours)
+PASS [dedie] montures: les effets du client sont branchés (point d'entrée client)
+PASS [dedie] montures: la touche du journal existe, non attribuée par défaut
+PASS [dedie] montures: le client connaît les mêmes fiches que le serveur (23)
+PASS [dedie] montures _essai_animal: invoquée (_essai_animal invoquée.)
+PASS [dedie] montures _essai_animal: c'est la monture active du joueur
+PASS [dedie] montures _essai_animal: posée au sol (y -59.00)
+PASS [dedie] montures _essai_animal: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures _essai_animal: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures _essai_animal: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures _essai_animal: la caméra de pilotage est active (ACTIVE)
+[dedie] montures _essai_animal: caméra à 6.39 blocs (horizontale 6.00, hauteur 2.20)
+PASS [dedie] montures _essai_animal: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.20)
+PASS [dedie] montures _essai_animal: en troisième personne pendant la conduite
+PASS [dedie] montures _essai_animal: elle avance aux touches (23.46 blocs devant, 0.00 de côté, 10.00 b/s)
+PASS [dedie] montures _essai_animal: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures _essai_animal: le client la suit et voit le joueur conduire (2.00 blocs d'écart)
+PASS [dedie] montures _essai_animal: les pas de la fiche se font entendre (11 sons)
+[dedie] montures _essai_animal: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 0 sons ponctuels
+PASS [dedie] montures _essai_animal: la touche gauche la fait tourner à gauche (-131.95 degrés)
+PASS [dedie] montures _essai_animal: la touche arrière la fait reculer (-2.00 b/s)
+PASS [dedie] montures _essai_animal: elle n'est dans aucun bloc
+PASS [dedie] montures _essai_animal: une seule place : pas de passager
+PASS [dedie] montures _essai_animal: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.05 y 0.00 z 0.85 du centre)
+PASS [dedie] montures _essai_animal: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures _essai_animal: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures _essai_animal: les passagers descendent quand elle part
+PASS [dedie] montures _essai_animal: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 14.34 blocs parcourus)
+PASS [dedie] montures _essai_animal: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures _essai_animal: le mur l'a bien bloquée (76 ticks)
+PASS [dedie] montures _essai_attele: invoquée (_essai_attele invoquée.)
+PASS [dedie] montures _essai_attele: c'est la monture active du joueur
+PASS [dedie] montures _essai_attele: posée au sol (y -59.00)
+PASS [dedie] montures _essai_attele: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures _essai_attele: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures _essai_attele: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures _essai_attele: la caméra de pilotage est active (ACTIVE)
+[dedie] montures _essai_attele: caméra à 9.49 blocs (horizontale 9.00, hauteur 3.00)
+PASS [dedie] montures _essai_attele: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+PASS [dedie] montures _essai_attele: en troisième personne pendant la conduite
+PASS [dedie] montures _essai_attele: elle avance aux touches (11.43 blocs devant, 0.00 de côté, 3.60 b/s)
+PASS [dedie] montures _essai_attele: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures _essai_attele: le client la suit et voit le joueur conduire (0.72 blocs d'écart)
+PASS [dedie] montures _essai_attele: les pas de la fiche se font entendre (6 sons)
+[dedie] montures _essai_attele: sons de véhicule : 1 contrôleur(s), 0 boucle(s), 13 sons ponctuels
+PASS [dedie] montures _essai_attele: la touche gauche la fait tourner à gauche (-130.50 degrés)
+PASS [dedie] montures _essai_attele: la touche arrière la fait reculer (-0.60 b/s)
+PASS [dedie] montures _essai_attele: elle n'est dans aucun bloc
+PASS [dedie] montures _essai_attele: un passager prend une place passager (place 1)
+PASS [dedie] montures _essai_attele: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures _essai_attele: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.35 y 0.00 z 0.48 du centre)
+PASS [dedie] montures _essai_attele: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures _essai_attele: le passager reste à bord (1)
+PASS [dedie] montures _essai_attele: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures _essai_attele: les passagers descendent quand elle part
+PASS [dedie] montures _essai_attele: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 11.14 blocs parcourus)
+PASS [dedie] montures _essai_attele: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures _essai_attele: le mur l'a bien bloquée (62 ticks)
+PASS [dedie] montures _essai_autonome: invoquée (_essai_autonome invoquée.)
+PASS [dedie] montures _essai_autonome: c'est la monture active du joueur
+PASS [dedie] montures _essai_autonome: posée au sol (y -59.00)
+PASS [dedie] montures _essai_autonome: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures _essai_autonome: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures _essai_autonome: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures _essai_autonome: la caméra de pilotage est active (ACTIVE)
+[dedie] montures _essai_autonome: caméra à 7.47 blocs (horizontale 7.00, hauteur 2.60)
+PASS [dedie] montures _essai_autonome: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [dedie] montures _essai_autonome: en troisième personne pendant la conduite
+PASS [dedie] montures _essai_autonome: elle avance aux touches (9.66 blocs devant, 0.00 de côté, 5.05 b/s)
+PASS [dedie] montures _essai_autonome: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures _essai_autonome: le client la suit et voit le joueur conduire (0.98 blocs d'écart)
+[dedie] montures _essai_autonome: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 3 sons ponctuels
+PASS [dedie] montures _essai_autonome: la touche gauche la fait tourner à gauche (-101.50 degrés)
+PASS [dedie] montures _essai_autonome: la touche arrière la fait reculer (-0.80 b/s)
+PASS [dedie] montures _essai_autonome: elle n'est dans aucun bloc
+PASS [dedie] montures _essai_autonome: un passager prend une place passager (place 1)
+PASS [dedie] montures _essai_autonome: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures _essai_autonome: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.20 y 0.00 z 0.41 du centre)
+PASS [dedie] montures _essai_autonome: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures _essai_autonome: le passager reste à bord (1)
+PASS [dedie] montures _essai_autonome: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures _essai_autonome: les passagers descendent quand elle part
+PASS [dedie] montures _essai_autonome: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 14.57 blocs parcourus)
+PASS [dedie] montures _essai_autonome: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures _essai_autonome: le mur l'a bien bloquée (39 ticks)
+PASS [dedie] montures chameau_vapeur: invoquée (Chameau à vapeur invoquée.)
+PASS [dedie] montures chameau_vapeur: c'est la monture active du joueur
+PASS [dedie] montures chameau_vapeur: posée au sol (y -59.00)
+PASS [dedie] montures chameau_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures chameau_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures chameau_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures chameau_vapeur: la caméra de pilotage est active (ACTIVE)
+[dedie] montures chameau_vapeur: caméra à 7.47 blocs (horizontale 7.00, hauteur 2.60)
+PASS [dedie] montures chameau_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [dedie] montures chameau_vapeur: en troisième personne pendant la conduite
+PASS [dedie] montures chameau_vapeur: elle avance aux touches (17.49 blocs devant, 0.00 de côté, 7.50 b/s)
+PASS [dedie] montures chameau_vapeur: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures chameau_vapeur: le client la suit et voit le joueur conduire (1.50 blocs d'écart)
+PASS [dedie] montures chameau_vapeur: les pas de la fiche se font entendre (6 sons)
+[dedie] montures chameau_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+PASS [dedie] montures chameau_vapeur: la touche gauche la fait tourner à gauche (-113.10 degrés)
+PASS [dedie] montures chameau_vapeur: la touche arrière la fait reculer (-1.60 b/s)
+PASS [dedie] montures chameau_vapeur: elle n'est dans aucun bloc
+PASS [dedie] montures chameau_vapeur: une seule place : pas de passager
+PASS [dedie] montures chameau_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.25 y 0.00 z 0.85 du centre)
+PASS [dedie] montures chameau_vapeur: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures chameau_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures chameau_vapeur: les passagers descendent quand elle part
+PASS [dedie] montures chameau_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.69 blocs parcourus)
+PASS [dedie] montures chameau_vapeur: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures chameau_vapeur: le mur l'a bien bloquée (71 ticks)
+PASS [dedie] montures chariot_bache: invoquée (Chariot bâché invoquée.)
+PASS [dedie] montures chariot_bache: c'est la monture active du joueur
+PASS [dedie] montures chariot_bache: posée au sol (y -59.00)
+PASS [dedie] montures chariot_bache: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures chariot_bache: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures chariot_bache: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures chariot_bache: la caméra de pilotage est active (ACTIVE)
+[dedie] montures chariot_bache: caméra à 9.62 blocs (horizontale 9.00, hauteur 3.40)
+PASS [dedie] montures chariot_bache: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [dedie] montures chariot_bache: en troisième personne pendant la conduite
+PASS [dedie] montures chariot_bache: elle avance aux touches (14.93 blocs devant, 0.00 de côté, 6.50 b/s)
+PASS [dedie] montures chariot_bache: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures chariot_bache: le client la suit et voit le joueur conduire (1.30 blocs d'écart)
+PASS [dedie] montures chariot_bache: les pas de la fiche se font entendre (5 sons)
+[dedie] montures chariot_bache: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 10 sons ponctuels
+PASS [dedie] montures chariot_bache: la touche gauche la fait tourner à gauche (-104.40 degrés)
+PASS [dedie] montures chariot_bache: la touche arrière la fait reculer (-1.20 b/s)
+PASS [dedie] montures chariot_bache: elle n'est dans aucun bloc
+PASS [dedie] montures chariot_bache: un passager prend une place passager (place 1)
+PASS [dedie] montures chariot_bache: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures chariot_bache: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z 2.17 du centre)
+PASS [dedie] montures chariot_bache: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures chariot_bache: le passager reste à bord (1)
+PASS [dedie] montures chariot_bache: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures chariot_bache: les passagers descendent quand elle part
+PASS [dedie] montures chariot_bache: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.49 blocs parcourus)
+PASS [dedie] montures chariot_bache: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures chariot_bache: le mur l'a bien bloquée (77 ticks)
+PASS [dedie] montures chariot_grue: invoquée (Chariot de manutention invoquée.)
+PASS [dedie] montures chariot_grue: c'est la monture active du joueur
+PASS [dedie] montures chariot_grue: posée au sol (y -59.00)
+PASS [dedie] montures chariot_grue: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures chariot_grue: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures chariot_grue: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures chariot_grue: la caméra de pilotage est active (ACTIVE)
+[dedie] montures chariot_grue: caméra à 10.09 blocs (horizontale 9.50, hauteur 3.40)
+PASS [dedie] montures chariot_grue: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [dedie] montures chariot_grue: en troisième personne pendant la conduite
+PASS [dedie] montures chariot_grue: elle avance aux touches (12.36 blocs devant, 0.00 de côté, 5.50 b/s)
+PASS [dedie] montures chariot_grue: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures chariot_grue: le client la suit et voit le joueur conduire (1.10 blocs d'écart)
+PASS [dedie] montures chariot_grue: les pas de la fiche se font entendre (5 sons)
+[dedie] montures chariot_grue: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 8 sons ponctuels
+PASS [dedie] montures chariot_grue: la touche gauche la fait tourner à gauche (-87.00 degrés)
+PASS [dedie] montures chariot_grue: la touche arrière la fait reculer (-1.00 b/s)
+PASS [dedie] montures chariot_grue: elle n'est dans aucun bloc
+PASS [dedie] montures chariot_grue: un passager prend une place passager (place 1)
+PASS [dedie] montures chariot_grue: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures chariot_grue: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.80 y 0.00 z 1.54 du centre)
+PASS [dedie] montures chariot_grue: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures chariot_grue: le passager reste à bord (1)
+PASS [dedie] montures chariot_grue: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures chariot_grue: les passagers descendent quand elle part
+PASS [dedie] montures chariot_grue: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 8.20 blocs parcourus)
+PASS [dedie] montures chariot_grue: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures chariot_grue: le mur l'a bien bloquée (75 ticks)
+PASS [dedie] montures chariot_marchand: invoquée (Chariot marchand invoquée.)
+PASS [dedie] montures chariot_marchand: c'est la monture active du joueur
+PASS [dedie] montures chariot_marchand: posée au sol (y -59.00)
+PASS [dedie] montures chariot_marchand: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures chariot_marchand: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures chariot_marchand: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures chariot_marchand: la caméra de pilotage est active (ACTIVE)
+[dedie] montures chariot_marchand: caméra à 9.15 blocs (horizontale 8.50, hauteur 3.40)
+PASS [dedie] montures chariot_marchand: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [dedie] montures chariot_marchand: en troisième personne pendant la conduite
+PASS [dedie] montures chariot_marchand: elle avance aux touches (13.65 blocs devant, 0.00 de côté, 6.00 b/s)
+PASS [dedie] montures chariot_marchand: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures chariot_marchand: le client la suit et voit le joueur conduire (1.20 blocs d'écart)
+PASS [dedie] montures chariot_marchand: les pas de la fiche se font entendre (6 sons)
+[dedie] montures chariot_marchand: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 9 sons ponctuels
+PASS [dedie] montures chariot_marchand: la touche gauche la fait tourner à gauche (-116.00 degrés)
+PASS [dedie] montures chariot_marchand: la touche arrière la fait reculer (-1.50 b/s)
+PASS [dedie] montures chariot_marchand: elle n'est dans aucun bloc
+PASS [dedie] montures chariot_marchand: un passager prend une place passager (place 1)
+PASS [dedie] montures chariot_marchand: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures chariot_marchand: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 2.01 du centre)
+PASS [dedie] montures chariot_marchand: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures chariot_marchand: le passager reste à bord (1)
+PASS [dedie] montures chariot_marchand: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures chariot_marchand: les passagers descendent quand elle part
+PASS [dedie] montures chariot_marchand: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.50 blocs parcourus)
+PASS [dedie] montures chariot_marchand: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures chariot_marchand: le mur l'a bien bloquée (74 ticks)
+PASS [dedie] montures chariot_voile: invoquée (Chariot à voile invoquée.)
+PASS [dedie] montures chariot_voile: c'est la monture active du joueur
+PASS [dedie] montures chariot_voile: posée au sol (y -59.00)
+PASS [dedie] montures chariot_voile: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures chariot_voile: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures chariot_voile: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures chariot_voile: la caméra de pilotage est active (ACTIVE)
+[dedie] montures chariot_voile: caméra à 9.77 blocs (horizontale 9.00, hauteur 3.80)
+PASS [dedie] montures chariot_voile: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.80)
+PASS [dedie] montures chariot_voile: en troisième personne pendant la conduite
+PASS [dedie] montures chariot_voile: elle avance aux touches (4.99 blocs devant, 0.00 de côté, 2.63 b/s)
+PASS [dedie] montures chariot_voile: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures chariot_voile: le client la suit et voit le joueur conduire (0.51 blocs d'écart)
+[dedie] montures chariot_voile: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 2 sons ponctuels
+PASS [dedie] montures chariot_voile: la touche gauche la fait tourner à gauche (-101.50 degrés)
+PASS [dedie] montures chariot_voile: la touche arrière la fait reculer (-0.71 b/s)
+PASS [dedie] montures chariot_voile: elle n'est dans aucun bloc
+PASS [dedie] montures chariot_voile: un passager prend une place passager (place 1)
+PASS [dedie] montures chariot_voile: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures chariot_voile: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.80 y 0.00 z 0.10 du centre)
+PASS [dedie] montures chariot_voile: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures chariot_voile: le passager reste à bord (1)
+PASS [dedie] montures chariot_voile: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures chariot_voile: les passagers descendent quand elle part
+PASS [dedie] montures chariot_voile: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.91 blocs parcourus)
+PASS [dedie] montures chariot_voile: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures chariot_voile: le mur l'a bien bloquée (19 ticks)
+PASS [dedie] montures charrette_voyage: invoquée (Petite charrette de voyage invoquée.)
+PASS [dedie] montures charrette_voyage: c'est la monture active du joueur
+PASS [dedie] montures charrette_voyage: posée au sol (y -59.00)
+PASS [dedie] montures charrette_voyage: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures charrette_voyage: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures charrette_voyage: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures charrette_voyage: la caméra de pilotage est active (ACTIVE)
+[dedie] montures charrette_voyage: caméra à 7.47 blocs (horizontale 7.00, hauteur 2.60)
+PASS [dedie] montures charrette_voyage: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [dedie] montures charrette_voyage: en troisième personne pendant la conduite
+PASS [dedie] montures charrette_voyage: elle avance aux touches (20.20 blocs devant, 0.00 de côté, 8.00 b/s)
+PASS [dedie] montures charrette_voyage: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures charrette_voyage: le client la suit et voit le joueur conduire (1.60 blocs d'écart)
+PASS [dedie] montures charrette_voyage: les pas de la fiche se font entendre (8 sons)
+[dedie] montures charrette_voyage: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 9 sons ponctuels
+PASS [dedie] montures charrette_voyage: la touche gauche la fait tourner à gauche (-145.00 degrés)
+PASS [dedie] montures charrette_voyage: la touche arrière la fait reculer (-1.60 b/s)
+PASS [dedie] montures charrette_voyage: elle n'est dans aucun bloc
+PASS [dedie] montures charrette_voyage: un passager prend une place passager (place 1)
+PASS [dedie] montures charrette_voyage: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures charrette_voyage: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 0.59 du centre)
+PASS [dedie] montures charrette_voyage: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures charrette_voyage: le passager reste à bord (1)
+PASS [dedie] montures charrette_voyage: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures charrette_voyage: les passagers descendent quand elle part
+PASS [dedie] montures charrette_voyage: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.72 blocs parcourus)
+PASS [dedie] montures charrette_voyage: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures charrette_voyage: le mur l'a bien bloquée (88 ticks)
+PASS [dedie] montures cheval_mecanique: invoquée (Cheval mécanique impérial invoquée.)
+PASS [dedie] montures cheval_mecanique: c'est la monture active du joueur
+PASS [dedie] montures cheval_mecanique: posée au sol (y -59.00)
+PASS [dedie] montures cheval_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures cheval_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures cheval_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures cheval_mecanique: la caméra de pilotage est active (ACTIVE)
+[dedie] montures cheval_mecanique: caméra à 7.54 blocs (horizontale 7.00, hauteur 2.80)
+PASS [dedie] montures cheval_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.80)
+PASS [dedie] montures cheval_mecanique: en troisième personne pendant la conduite
+PASS [dedie] montures cheval_mecanique: elle avance aux touches (21.32 blocs devant, 0.00 de côté, 9.00 b/s)
+PASS [dedie] montures cheval_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures cheval_mecanique: le client la suit et voit le joueur conduire (1.80 blocs d'écart)
+PASS [dedie] montures cheval_mecanique: les pas de la fiche se font entendre (8 sons)
+[dedie] montures cheval_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+PASS [dedie] montures cheval_mecanique: la touche gauche la fait tourner à gauche (-122.52 degrés)
+PASS [dedie] montures cheval_mecanique: la touche arrière la fait reculer (-1.80 b/s)
+PASS [dedie] montures cheval_mecanique: elle n'est dans aucun bloc
+PASS [dedie] montures cheval_mecanique: une seule place : pas de passager
+PASS [dedie] montures cheval_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.40 y 0.00 z 0.76 du centre)
+PASS [dedie] montures cheval_mecanique: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures cheval_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures cheval_mecanique: les passagers descendent quand elle part
+PASS [dedie] montures cheval_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.12 blocs parcourus)
+PASS [dedie] montures cheval_mecanique: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures cheval_mecanique: le mur l'a bien bloquée (81 ticks)
+PASS [dedie] montures coureur_vapeur: invoquée (Grand coureur à vapeur invoquée.)
+PASS [dedie] montures coureur_vapeur: c'est la monture active du joueur
+PASS [dedie] montures coureur_vapeur: posée au sol (y -59.00)
+PASS [dedie] montures coureur_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures coureur_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures coureur_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures coureur_vapeur: la caméra de pilotage est active (ACTIVE)
+[dedie] montures coureur_vapeur: caméra à 7.08 blocs (horizontale 6.50, hauteur 2.80)
+PASS [dedie] montures coureur_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.80)
+PASS [dedie] montures coureur_vapeur: en troisième personne pendant la conduite
+PASS [dedie] montures coureur_vapeur: elle avance aux touches (25.85 blocs devant, 0.00 de côté, 10.50 b/s)
+PASS [dedie] montures coureur_vapeur: elle reste sur le sol plat (y -59.00)
+FAIL [dedie] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart)
+PASS [dedie] montures coureur_vapeur: les pas de la fiche se font entendre (9 sons)
+[dedie] montures coureur_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [dedie] montures coureur_vapeur: la touche gauche la fait tourner à gauche (-160.22 degrés)
+PASS [dedie] montures coureur_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+PASS [dedie] montures coureur_vapeur: elle n'est dans aucun bloc
+PASS [dedie] montures coureur_vapeur: une seule place : pas de passager
+PASS [dedie] montures coureur_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.10 y 0.00 z 0.77 du centre)
+PASS [dedie] montures coureur_vapeur: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures coureur_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures coureur_vapeur: les passagers descendent quand elle part
+PASS [dedie] montures coureur_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 14.29 blocs parcourus)
+PASS [dedie] montures coureur_vapeur: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures coureur_vapeur: le mur l'a bien bloquée (82 ticks)
+PASS [dedie] montures diligence_imperiale: invoquée (Diligence impériale invoquée.)
+PASS [dedie] montures diligence_imperiale: c'est la monture active du joueur
+PASS [dedie] montures diligence_imperiale: posée au sol (y -59.00)
+PASS [dedie] montures diligence_imperiale: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures diligence_imperiale: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures diligence_imperiale: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures diligence_imperiale: la caméra de pilotage est active (ACTIVE)
+[dedie] montures diligence_imperiale: caméra à 9.62 blocs (horizontale 9.00, hauteur 3.40)
+PASS [dedie] montures diligence_imperiale: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+PASS [dedie] montures diligence_imperiale: en troisième personne pendant la conduite
+PASS [dedie] montures diligence_imperiale: elle avance aux touches (17.49 blocs devant, 0.00 de côté, 7.50 b/s)
+PASS [dedie] montures diligence_imperiale: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures diligence_imperiale: le client la suit et voit le joueur conduire (1.50 blocs d'écart)
+PASS [dedie] montures diligence_imperiale: les pas de la fiche se font entendre (7 sons)
+[dedie] montures diligence_imperiale: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 10 sons ponctuels
+PASS [dedie] montures diligence_imperiale: la touche gauche la fait tourner à gauche (-116.00 degrés)
+PASS [dedie] montures diligence_imperiale: la touche arrière la fait reculer (-1.40 b/s)
+PASS [dedie] montures diligence_imperiale: elle n'est dans aucun bloc
+PASS [dedie] montures diligence_imperiale: un passager prend une place passager (place 1)
+PASS [dedie] montures diligence_imperiale: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures diligence_imperiale: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.85 y 0.00 z 2.60 du centre)
+PASS [dedie] montures diligence_imperiale: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures diligence_imperiale: le passager reste à bord (1)
+PASS [dedie] montures diligence_imperiale: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures diligence_imperiale: les passagers descendent quand elle part
+PASS [dedie] montures diligence_imperiale: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 8.97 blocs parcourus)
+PASS [dedie] montures diligence_imperiale: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures diligence_imperiale: le mur l'a bien bloquée (86 ticks)
+PASS [dedie] montures fourgon_blinde: invoquée (Transport blindé impérial invoquée.)
+PASS [dedie] montures fourgon_blinde: c'est la monture active du joueur
+PASS [dedie] montures fourgon_blinde: posée au sol (y -59.00)
+PASS [dedie] montures fourgon_blinde: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures fourgon_blinde: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures fourgon_blinde: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures fourgon_blinde: la caméra de pilotage est active (ACTIVE)
+[dedie] montures fourgon_blinde: caméra à 11.64 blocs (horizontale 11.00, hauteur 3.80)
+PASS [dedie] montures fourgon_blinde: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.80)
+PASS [dedie] montures fourgon_blinde: en troisième personne pendant la conduite
+PASS [dedie] montures fourgon_blinde: elle avance aux touches (9.75 blocs devant, 0.00 de côté, 4.50 b/s)
+PASS [dedie] montures fourgon_blinde: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures fourgon_blinde: le client la suit et voit le joueur conduire (0.90 blocs d'écart)
+PASS [dedie] montures fourgon_blinde: les pas de la fiche se font entendre (5 sons)
+[dedie] montures fourgon_blinde: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 8 sons ponctuels
+PASS [dedie] montures fourgon_blinde: la touche gauche la fait tourner à gauche (-75.40 degrés)
+PASS [dedie] montures fourgon_blinde: la touche arrière la fait reculer (-0.90 b/s)
+PASS [dedie] montures fourgon_blinde: elle n'est dans aucun bloc
+PASS [dedie] montures fourgon_blinde: un passager prend une place passager (place 1)
+PASS [dedie] montures fourgon_blinde: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures fourgon_blinde: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z 2.71 du centre)
+PASS [dedie] montures fourgon_blinde: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures fourgon_blinde: le passager reste à bord (1)
+PASS [dedie] montures fourgon_blinde: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures fourgon_blinde: les passagers descendent quand elle part
+PASS [dedie] montures fourgon_blinde: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 7.74 blocs parcourus)
+PASS [dedie] montures fourgon_blinde: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures fourgon_blinde: le mur l'a bien bloquée (71 ticks)
+PASS [dedie] montures locomobile: invoquée (Locomobile à vapeur invoquée.)
+PASS [dedie] montures locomobile: c'est la monture active du joueur
+PASS [dedie] montures locomobile: posée au sol (y -59.00)
+PASS [dedie] montures locomobile: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures locomobile: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures locomobile: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures locomobile: la caméra de pilotage est active (ACTIVE)
+[dedie] montures locomobile: caméra à 8.62 blocs (horizontale 8.00, hauteur 3.20)
+PASS [dedie] montures locomobile: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+PASS [dedie] montures locomobile: en troisième personne pendant la conduite
+PASS [dedie] montures locomobile: elle avance aux touches (13.97 blocs devant, 0.00 de côté, 5.43 b/s)
+PASS [dedie] montures locomobile: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures locomobile: le client la suit et voit le joueur conduire (1.06 blocs d'écart)
+[dedie] montures locomobile: sons de véhicule : 1 contrôleur(s), 4 boucle(s), 6 sons ponctuels
+PASS [dedie] montures locomobile: la touche gauche la fait tourner à gauche (-101.50 degrés)
+PASS [dedie] montures locomobile: la touche arrière la fait reculer (-1.22 b/s)
+PASS [dedie] montures locomobile: elle n'est dans aucun bloc
+PASS [dedie] montures locomobile: un passager prend une place passager (place 1)
+PASS [dedie] montures locomobile: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures locomobile: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z -0.68 du centre)
+PASS [dedie] montures locomobile: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures locomobile: le passager reste à bord (1)
+PASS [dedie] montures locomobile: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures locomobile: les passagers descendent quand elle part
+PASS [dedie] montures locomobile: poussée sur un mur, elle s'arrête devant (avant à z 16.03, mur à 16, 12.66 blocs parcourus)
+PASS [dedie] montures locomobile: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures locomobile: le mur l'a bien bloquée (1 ticks)
+PASS [dedie] montures loup_vapeur: invoquée (Loup à vapeur invoquée.)
+PASS [dedie] montures loup_vapeur: c'est la monture active du joueur
+PASS [dedie] montures loup_vapeur: posée au sol (y -59.00)
+PASS [dedie] montures loup_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures loup_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures loup_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures loup_vapeur: la caméra de pilotage est active (ACTIVE)
+[dedie] montures loup_vapeur: caméra à 6.46 blocs (horizontale 6.00, hauteur 2.40)
+PASS [dedie] montures loup_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.40)
+PASS [dedie] montures loup_vapeur: en troisième personne pendant la conduite
+PASS [dedie] montures loup_vapeur: elle avance aux touches (23.86 blocs devant, 0.00 de côté, 10.00 b/s)
+PASS [dedie] montures loup_vapeur: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures loup_vapeur: le client la suit et voit le joueur conduire (2.00 blocs d'écart)
+PASS [dedie] montures loup_vapeur: les pas de la fiche se font entendre (13 sons)
+[dedie] montures loup_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+PASS [dedie] montures loup_vapeur: la touche gauche la fait tourner à gauche (-141.38 degrés)
+PASS [dedie] montures loup_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+PASS [dedie] montures loup_vapeur: elle n'est dans aucun bloc
+PASS [dedie] montures loup_vapeur: une seule place : pas de passager
+PASS [dedie] montures loup_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.30 y 0.00 z 0.79 du centre)
+PASS [dedie] montures loup_vapeur: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures loup_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures loup_vapeur: les passagers descendent quand elle part
+PASS [dedie] montures loup_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.48 blocs parcourus)
+PASS [dedie] montures loup_vapeur: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures loup_vapeur: le mur l'a bien bloquée (81 ticks)
+PASS [dedie] montures moto_vapeur: invoquée (Moto à vapeur invoquée.)
+PASS [dedie] montures moto_vapeur: c'est la monture active du joueur
+PASS [dedie] montures moto_vapeur: posée au sol (y -59.00)
+PASS [dedie] montures moto_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures moto_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures moto_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures moto_vapeur: la caméra de pilotage est active (ACTIVE)
+[dedie] montures moto_vapeur: caméra à 5.39 blocs (horizontale 5.00, hauteur 2.00)
+PASS [dedie] montures moto_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.00)
+PASS [dedie] montures moto_vapeur: en troisième personne pendant la conduite
+PASS [dedie] montures moto_vapeur: elle avance aux touches (29.30 blocs devant, 0.00 de côté, 12.00 b/s)
+PASS [dedie] montures moto_vapeur: elle reste sur le sol plat (y -59.00)
+FAIL [dedie] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart)
+[dedie] montures moto_vapeur: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 11 sons ponctuels
+FAIL [dedie] montures moto_vapeur: la touche gauche la fait tourner à gauche (171.50 degrés)
+PASS [dedie] montures moto_vapeur: la touche arrière la fait reculer (-1.50 b/s)
+PASS [dedie] montures moto_vapeur: elle n'est dans aucun bloc
+PASS [dedie] montures moto_vapeur: une seule place : pas de passager
+PASS [dedie] montures moto_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.20 y 0.00 z 0.64 du centre)
+PASS [dedie] montures moto_vapeur: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures moto_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures moto_vapeur: les passagers descendent quand elle part
+PASS [dedie] montures moto_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.84 blocs parcourus)
+PASS [dedie] montures moto_vapeur: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures moto_vapeur: le mur l'a bien bloquée (87 ticks)
+PASS [dedie] montures ours_mecanique: invoquée (Ours mécanique invoquée.)
+PASS [dedie] montures ours_mecanique: c'est la monture active du joueur
+PASS [dedie] montures ours_mecanique: posée au sol (y -59.00)
+PASS [dedie] montures ours_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures ours_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures ours_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures ours_mecanique: la caméra de pilotage est active (ACTIVE)
+[dedie] montures ours_mecanique: caméra à 8.62 blocs (horizontale 8.00, hauteur 3.20)
+PASS [dedie] montures ours_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+PASS [dedie] montures ours_mecanique: en troisième personne pendant la conduite
+PASS [dedie] montures ours_mecanique: elle avance aux touches (14.93 blocs devant, 0.00 de côté, 6.50 b/s)
+PASS [dedie] montures ours_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures ours_mecanique: le client la suit et voit le joueur conduire (1.30 blocs d'écart)
+PASS [dedie] montures ours_mecanique: les pas de la fiche se font entendre (7 sons)
+[dedie] montures ours_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [dedie] montures ours_mecanique: la touche gauche la fait tourner à gauche (-84.83 degrés)
+PASS [dedie] montures ours_mecanique: la touche arrière la fait reculer (-1.40 b/s)
+PASS [dedie] montures ours_mecanique: elle n'est dans aucun bloc
+PASS [dedie] montures ours_mecanique: une seule place : pas de passager
+PASS [dedie] montures ours_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.60 y 0.00 z 0.86 du centre)
+PASS [dedie] montures ours_mecanique: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures ours_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures ours_mecanique: les passagers descendent quand elle part
+PASS [dedie] montures ours_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.50 blocs parcourus)
+PASS [dedie] montures ours_mecanique: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures ours_mecanique: le mur l'a bien bloquée (71 ticks)
+PASS [dedie] montures raptor_mecanique: invoquée (Raptor mécanique invoquée.)
+PASS [dedie] montures raptor_mecanique: c'est la monture active du joueur
+PASS [dedie] montures raptor_mecanique: posée au sol (y -59.00)
+PASS [dedie] montures raptor_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures raptor_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures raptor_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures raptor_mecanique: la caméra de pilotage est active (ACTIVE)
+[dedie] montures raptor_mecanique: caméra à 7.62 blocs (horizontale 7.00, hauteur 3.00)
+PASS [dedie] montures raptor_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+PASS [dedie] montures raptor_mecanique: en troisième personne pendant la conduite
+PASS [dedie] montures raptor_mecanique: elle avance aux touches (26.40 blocs devant, 0.00 de côté, 11.00 b/s)
+PASS [dedie] montures raptor_mecanique: elle reste sur le sol plat (y -59.00)
+FAIL [dedie] montures raptor_mecanique: le client la suit et voit le joueur conduire (2.20 blocs d'écart)
+PASS [dedie] montures raptor_mecanique: les pas de la fiche se font entendre (9 sons)
+[dedie] montures raptor_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 0 sons ponctuels
+PASS [dedie] montures raptor_mecanique: la touche gauche la fait tourner à gauche (-150.80 degrés)
+PASS [dedie] montures raptor_mecanique: la touche arrière la fait reculer (-2.00 b/s)
+PASS [dedie] montures raptor_mecanique: elle n'est dans aucun bloc
+PASS [dedie] montures raptor_mecanique: une seule place : pas de passager
+PASS [dedie] montures raptor_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.20 y 0.00 z 0.81 du centre)
+PASS [dedie] montures raptor_mecanique: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures raptor_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures raptor_mecanique: les passagers descendent quand elle part
+PASS [dedie] montures raptor_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.92 blocs parcourus)
+PASS [dedie] montures raptor_mecanique: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures raptor_mecanique: le mur l'a bien bloquée (82 ticks)
+PASS [dedie] montures sanglier_mecanique: invoquée (Sanglier mécanique invoquée.)
+PASS [dedie] montures sanglier_mecanique: c'est la monture active du joueur
+PASS [dedie] montures sanglier_mecanique: posée au sol (y -59.00)
+PASS [dedie] montures sanglier_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures sanglier_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures sanglier_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures sanglier_mecanique: la caméra de pilotage est active (ACTIVE)
+[dedie] montures sanglier_mecanique: caméra à 6.84 blocs (horizontale 6.40, hauteur 2.40)
+PASS [dedie] montures sanglier_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.40)
+PASS [dedie] montures sanglier_mecanique: en troisième personne pendant la conduite
+PASS [dedie] montures sanglier_mecanique: elle avance aux touches (18.77 blocs devant, 0.00 de côté, 8.00 b/s)
+PASS [dedie] montures sanglier_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures sanglier_mecanique: le client la suit et voit le joueur conduire (1.60 blocs d'écart)
+PASS [dedie] montures sanglier_mecanique: les pas de la fiche se font entendre (10 sons)
+[dedie] montures sanglier_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [dedie] montures sanglier_mecanique: la touche gauche la fait tourner à gauche (-113.10 degrés)
+PASS [dedie] montures sanglier_mecanique: la touche arrière la fait reculer (-1.60 b/s)
+PASS [dedie] montures sanglier_mecanique: elle n'est dans aucun bloc
+PASS [dedie] montures sanglier_mecanique: une seule place : pas de passager
+PASS [dedie] montures sanglier_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.45 y 0.00 z 0.80 du centre)
+PASS [dedie] montures sanglier_mecanique: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures sanglier_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures sanglier_mecanique: les passagers descendent quand elle part
+PASS [dedie] montures sanglier_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.63 blocs parcourus)
+PASS [dedie] montures sanglier_mecanique: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures sanglier_mecanique: le mur l'a bien bloquée (76 ticks)
+PASS [dedie] montures smilodon_vapeur: invoquée (Tigre à dents de sabre à vapeur invoquée.)
+PASS [dedie] montures smilodon_vapeur: c'est la monture active du joueur
+PASS [dedie] montures smilodon_vapeur: posée au sol (y -59.00)
+PASS [dedie] montures smilodon_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures smilodon_vapeur: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures smilodon_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures smilodon_vapeur: la caméra de pilotage est active (ACTIVE)
+[dedie] montures smilodon_vapeur: caméra à 6.39 blocs (horizontale 6.00, hauteur 2.20)
+PASS [dedie] montures smilodon_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.20)
+PASS [dedie] montures smilodon_vapeur: en troisième personne pendant la conduite
+PASS [dedie] montures smilodon_vapeur: elle avance aux touches (23.04 blocs devant, 0.00 de côté, 10.00 b/s)
+PASS [dedie] montures smilodon_vapeur: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures smilodon_vapeur: le client la suit et voit le joueur conduire (2.00 blocs d'écart)
+PASS [dedie] montures smilodon_vapeur: les pas de la fiche se font entendre (12 sons)
+[dedie] montures smilodon_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+PASS [dedie] montures smilodon_vapeur: la touche gauche la fait tourner à gauche (-141.38 degrés)
+PASS [dedie] montures smilodon_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+PASS [dedie] montures smilodon_vapeur: elle n'est dans aucun bloc
+PASS [dedie] montures smilodon_vapeur: une seule place : pas de passager
+PASS [dedie] montures smilodon_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.25 y 0.00 z 0.80 du centre)
+PASS [dedie] montures smilodon_vapeur: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures smilodon_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures smilodon_vapeur: les passagers descendent quand elle part
+PASS [dedie] montures smilodon_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.91 blocs parcourus)
+PASS [dedie] montures smilodon_vapeur: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures smilodon_vapeur: le mur l'a bien bloquée (77 ticks)
+PASS [dedie] montures tortue_mecanique: invoquée (Tortue mécanique invoquée.)
+PASS [dedie] montures tortue_mecanique: c'est la monture active du joueur
+PASS [dedie] montures tortue_mecanique: posée au sol (y -59.00)
+PASS [dedie] montures tortue_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures tortue_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures tortue_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures tortue_mecanique: la caméra de pilotage est active (ACTIVE)
+[dedie] montures tortue_mecanique: caméra à 8.89 blocs (horizontale 8.50, hauteur 2.60)
+PASS [dedie] montures tortue_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+PASS [dedie] montures tortue_mecanique: en troisième personne pendant la conduite
+PASS [dedie] montures tortue_mecanique: elle avance aux touches (7.09 blocs devant, 0.00 de côté, 3.50 b/s)
+PASS [dedie] montures tortue_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures tortue_mecanique: le client la suit et voit le joueur conduire (0.70 blocs d'écart)
+PASS [dedie] montures tortue_mecanique: les pas de la fiche se font entendre (9 sons)
+[dedie] montures tortue_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+PASS [dedie] montures tortue_mecanique: la touche gauche la fait tourner à gauche (-56.55 degrés)
+PASS [dedie] montures tortue_mecanique: la touche arrière la fait reculer (-1.00 b/s)
+PASS [dedie] montures tortue_mecanique: elle n'est dans aucun bloc
+PASS [dedie] montures tortue_mecanique: un passager prend une place passager (place 1)
+PASS [dedie] montures tortue_mecanique: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures tortue_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.65 y 0.00 z 1.16 du centre)
+PASS [dedie] montures tortue_mecanique: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures tortue_mecanique: le passager reste à bord (1)
+PASS [dedie] montures tortue_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures tortue_mecanique: les passagers descendent quand elle part
+PASS [dedie] montures tortue_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.70 blocs parcourus)
+PASS [dedie] montures tortue_mecanique: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures tortue_mecanique: le mur l'a bien bloquée (23 ticks)
+PASS [dedie] montures traineau_mecanique: invoquée (Traîneau mécanique invoquée.)
+PASS [dedie] montures traineau_mecanique: c'est la monture active du joueur
+PASS [dedie] montures traineau_mecanique: posée au sol (y -59.00)
+PASS [dedie] montures traineau_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures traineau_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures traineau_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures traineau_mecanique: la caméra de pilotage est active (ACTIVE)
+[dedie] montures traineau_mecanique: caméra à 8.54 blocs (horizontale 8.00, hauteur 3.00)
+PASS [dedie] montures traineau_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+PASS [dedie] montures traineau_mecanique: en troisième personne pendant la conduite
+PASS [dedie] montures traineau_mecanique: elle avance aux touches (11.00 blocs devant, 0.00 de côté, 3.60 b/s)
+PASS [dedie] montures traineau_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures traineau_mecanique: le client la suit et voit le joueur conduire (0.72 blocs d'écart)
+PASS [dedie] montures traineau_mecanique: les pas de la fiche se font entendre (6 sons)
+[dedie] montures traineau_mecanique: sons de véhicule : 1 contrôleur(s), 0 boucle(s), 15 sons ponctuels
+PASS [dedie] montures traineau_mecanique: la touche gauche la fait tourner à gauche (-117.45 degrés)
+PASS [dedie] montures traineau_mecanique: la touche arrière la fait reculer (-0.60 b/s)
+PASS [dedie] montures traineau_mecanique: elle n'est dans aucun bloc
+PASS [dedie] montures traineau_mecanique: un passager prend une place passager (place 1)
+PASS [dedie] montures traineau_mecanique: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures traineau_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.60 y 0.00 z 0.97 du centre)
+PASS [dedie] montures traineau_mecanique: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures traineau_mecanique: le passager reste à bord (1)
+PASS [dedie] montures traineau_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures traineau_mecanique: les passagers descendent quand elle part
+PASS [dedie] montures traineau_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.73 blocs parcourus)
+PASS [dedie] montures traineau_mecanique: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures traineau_mecanique: le mur l'a bien bloquée (69 ticks)
+PASS [dedie] montures triceratops_mecanique: invoquée (Tricératops mécanique invoquée.)
+PASS [dedie] montures triceratops_mecanique: c'est la monture active du joueur
+PASS [dedie] montures triceratops_mecanique: posée au sol (y -59.00)
+PASS [dedie] montures triceratops_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+PASS [dedie] montures triceratops_mecanique: le client l'a et la dessine (1, 1 dessinée)
+PASS [dedie] montures triceratops_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+PASS [dedie] montures triceratops_mecanique: la caméra de pilotage est active (ACTIVE)
+[dedie] montures triceratops_mecanique: caméra à 9.55 blocs (horizontale 9.00, hauteur 3.20)
+PASS [dedie] montures triceratops_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+PASS [dedie] montures triceratops_mecanique: en troisième personne pendant la conduite
+PASS [dedie] montures triceratops_mecanique: elle avance aux touches (12.65 blocs devant, 0.00 de côté, 6.00 b/s)
+PASS [dedie] montures triceratops_mecanique: elle reste sur le sol plat (y -59.00)
+PASS [dedie] montures triceratops_mecanique: le client la suit et voit le joueur conduire (1.20 blocs d'écart)
+PASS [dedie] montures triceratops_mecanique: les pas de la fiche se font entendre (6 sons)
+[dedie] montures triceratops_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+PASS [dedie] montures triceratops_mecanique: la touche gauche la fait tourner à gauche (-75.40 degrés)
+PASS [dedie] montures triceratops_mecanique: la touche arrière la fait reculer (-1.40 b/s)
+PASS [dedie] montures triceratops_mecanique: elle n'est dans aucun bloc
+PASS [dedie] montures triceratops_mecanique: un passager prend une place passager (place 1)
+PASS [dedie] montures triceratops_mecanique: le passager est assis à son repère (écart 0.00)
+PASS [dedie] montures triceratops_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 1.09 du centre)
+PASS [dedie] montures triceratops_mecanique: la caméra normale revient en descendant (OFF)
+PASS [dedie] montures triceratops_mecanique: le passager reste à bord (1)
+PASS [dedie] montures triceratops_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+PASS [dedie] montures triceratops_mecanique: les passagers descendent quand elle part
+PASS [dedie] montures triceratops_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.84 blocs parcourus)
+PASS [dedie] montures triceratops_mecanique: aucun bloc du mur cassé (105/105)
+PASS [dedie] montures triceratops_mecanique: le mur l'a bien bloquée (59 ticks)
+[dedie] montures _essai_attele: sur la neige 23.57 blocs (facteur 1.00), sur la pierre 12.64 (facteur 0.40)
+PASS [dedie] montures _essai_attele: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+PASS [dedie] montures _essai_attele: le traîneau va plus vite sur la neige (23.57 contre 12.64 blocs)
+[dedie] montures _essai_autonome: vent vers 171.63°, force 0.82 (pointe attendue 7.76 b/s vent arrière, 2.00 vent debout) : 14.68 blocs vent arrière, 5.34 vent debout en 4 s, bôme 74.45°
+PASS [dedie] montures _essai_autonome: le chariot à voile va plus vite vent arrière que vent debout (14.68 contre 5.34)
+PASS [dedie] montures _essai_autonome: vent debout, il avance quand même (moteur d'appoint) (5.34 blocs en 4 s)
+PASS [dedie] montures _essai_autonome: la bôme s'oriente au vent (74.45°)
+[dedie] montures chariot_voile: vent vers 168.04°, force 0.69 (pointe attendue 6.83 b/s vent arrière, 2.00 vent debout) : 10.19 blocs vent arrière, 4.40 vent debout en 4 s, bôme 74.12°
+PASS [dedie] montures chariot_voile: le chariot à voile va plus vite vent arrière que vent debout (10.19 contre 4.40)
+PASS [dedie] montures chariot_voile: vent debout, il avance quand même (moteur d'appoint) (4.40 blocs en 4 s)
+PASS [dedie] montures chariot_voile: la bôme s'oriente au vent (74.12°)
+[dedie] montures traineau_mecanique: sur la neige 20.87 blocs (facteur 1.00), sur la pierre 12.20 (facteur 0.40)
+PASS [dedie] montures traineau_mecanique: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+PASS [dedie] montures traineau_mecanique: le traîneau va plus vite sur la neige (20.87 contre 12.20 blocs)
+PASS [dedie] montures: invoquer une caravane renvoie la monture (true, raisons [caravane])
+PASS [dedie] montures: invoquer une monture renvoie la caravane
+PASS [dedie] montures: une seule monture active par joueur (1 dans le monde)
+PASS [dedie] montures: une monture en double disparaît d'elle-même
+[dedie] montures: raisons des renvois vues : [caravane, remplacee, orpheline, renvoi]
+PASS [dedie] montures: le premier usage de l'objet ajoute la monture au journal
+PASS [dedie] montures: un clic droit avec l'objet l'invoque devant le joueur (2.20 blocs)
+PASS [dedie] montures: l'objet n'est pas dépensé
+PASS [dedie] montures: un second clic droit avec l'objet la renvoie
+PASS [dedie] montures: rien n'est tombé au sol (0)
+[dedie] montures: objet true true true
+PASS [dedie] montures: /monture ouvre le journal des montures (1 )
+PASS [dedie] montures: le journal liste les montures acquises ([_essai_autonome, _essai_animal], )
+[dedie] montures: journal [_essai_autonome, _essai_animal]
+PASS [dedie] montures: /monture liste répond (1 )
+PASS [dedie] montures: /monture invoquer invoque une monture acquise (1 )
+PASS [dedie] montures: /monture retirer la retire du journal : plus d'invocation
+PASS [dedie] montures: /monture essai invoque sans posséder (administrateur) (1 )
+PASS [dedie] montures: changer de dimension renvoie la monture (raisons [dimension])
+PASS [dedie] montures: aucune monture ne reste à la fin (0)
+[dedie] montures: dessinées 100051 fois, animaux attelés 49105, sons de fiche 1164, particules 5096, modèles lus 23
