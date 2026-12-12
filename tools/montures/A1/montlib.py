@@ -66,6 +66,7 @@ PAL = {
     "toile": ["#d8c39a", "#c4ad84", "#ad966e", "#93805c", "#776849"],
     # fourrures
     "cheval_cou": ["#5e4430", "#4f3826", "#42301f", "#352619", "#291d13"],
+    "cheval_gorge": ["#7e5c3f", "#6c4e35", "#5b412c", "#4b3524", "#3b291c"],
     "crin_gris": ["#9a9287", "#7f786e", "#6a645b", "#56514a", "#433f3a"],
     "museau_bois": ["#a87a4c", "#8f6640", "#7a5535", "#64452b", "#4d3420"],
     "sanglier": ["#8a7a68", "#746555", "#615446", "#4e4339", "#3c332b"],
@@ -451,6 +452,34 @@ class Model:
         b = self.cbox(bone, name + "_o", center, size2, mat, rot=rot, **kw)
         return a, b
 
+    def rbox(self, bone, name, frm, to, mat, c=1.0, axis="z", diag=True, **kw):
+        """Cube aux arêtes parallèles à axis abattues de c : un noyau, une tranche plus courte et (diag) quatre coins
+        tournés de 45° qui comblent le chanfrein au ras des faces. Section octogonale, sinon en croix."""
+        frm, to = np.minimum(frm, to).astype(float), np.maximum(frm, to).astype(float)
+        k = {"x": 0, "y": 1, "z": 2}[axis]
+        i, j = [n for n in range(3) if n != k]
+        a0, a1, b0, b1 = frm.copy(), to.copy(), frm.copy(), to.copy()
+        a0[i] += c
+        a1[i] -= c
+        b0[j] += c
+        b1[j] -= c
+        out = [self.box(bone, name, a0, a1, mat, **kw), self.box(bone, name + "_l", b0, b1, mat, **kw)]
+        if diag:
+            d = c * math.sqrt(2)
+            size = np.zeros(3)
+            size[i] = size[j] = d
+            size[k] = to[k] - frm[k] - 0.04
+            rot = [0, 0, 0]
+            rot[k] = 45
+            for u in (frm[i] + c, to[i] - c):
+                for v in (frm[j] + c, to[j] - c):
+                    cc = (frm + to) / 2
+                    cc[i], cc[j] = u, v
+                    kh = dict(kw)
+                    kh.setdefault("hl", 1.12)
+                    out.append(self.cbox(bone, name + "_ch", cc, size, mat, rot=tuple(rot), **kh))
+        return out
+
     def ring(self, bone, name, center, axis, radius, width, depth, mat, n=8, phase=0.0, **kw):
         """Anneau de n segments (rayon au milieu du segment), dans le plan normal à axis."""
         c = np.asarray(center, float)
@@ -557,7 +586,7 @@ class Model:
         return g
 
     def plate(self, parent, name, side, x_in, thick, z0, z1, y0, y1, mat="acier_riv", chamfer=None, trim=None,
-              trim_w=0.8, **opts):
+              trim_w=0.8, bead=True, **opts):
         """Plaque de flanc (normale ±X) de z0 à z1, y0 à y1, coins chanfreinés (chamfer : {"av_h": c, "ar_h": c, ...}),
         bord doré en relief (trim : liste de bords "h", "b", "av", "ar", "ch")."""
         par = self.bones[parent] if isinstance(parent, str) else parent
@@ -577,6 +606,9 @@ class Model:
             self.box(par, name + "_c", (min(xa, xb), y0, z1 - cr), (max(xa, xb), y1 - cr, z1), mat, **opts)
             d = cr * math.sqrt(2)
             self.cbox(par, name + "_ch", (xc, y1 - cr, z1 - cr), (thick - 0.04, d, d), mat, rot=(45, 0, 0), **opts)
+        if bead:  # arête haute biseautée : baguette tournée à 45°
+            self.cbox(par, name + "_biseau", (xb - s * 0.2, y1 - 0.2, (z0 + ca + z1 - cr) / 2), (0.8, 0.8, z1 - cr - z0 - ca - 0.1),
+                      "acier", rot=(0, 0, 45), hl=1.15, rust=0.1)
         if trim:
             tx = xb + s * 0.2
             tt = 0.5
@@ -703,7 +735,16 @@ class Model:
             if f in fo:
                 o.update(fo[f])
             pname = o.pop("painter", painter)
+            hl = o.pop("hl", 1.0)
             arr = PAINTERS[pname](w, h, f, _rng(self.id, e.name, f), o)
+            if pname != "glow":  # ombre vers le bas des flancs, dessous sombre, éclat sur les biseaux
+                k = np.full((h, 1), hl)
+                if f in ("north", "south", "east", "west"):
+                    k = k * np.linspace(1.05, 0.85, h)[:, None] if h > 1 else k * 0.95
+                elif f == "down":
+                    k = k * 0.82
+                arr = arr.copy()
+                arr[..., :3] = arr[..., :3] * k[..., None]
             # marge recopiée
             pad = np.pad(arr, ((1, 1), (1, 1), (0, 0)), mode="edge")
             img[y:y + H, x:x + W] = pad

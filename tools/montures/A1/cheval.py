@@ -8,6 +8,8 @@ genouillères brunes, hublots orange, sabots bruns.
 Proportions relevées sur la case 1 (hauteur des plaques P = 12,2 px) : jambes 1,45 P, corps 2,9 P de long, dessus de la
 tête 1,3 P au-dessus des plaques, tête 1,1 P de haut.
 """
+import math
+
 import numpy as np
 
 import montlib
@@ -31,7 +33,10 @@ def build():
     root = m.root
     body = m.bone("body", root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps (sous l'armure)
-    m.box(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", pal="cheval_cou")
+    m.rbox(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", c=1.6, axis="z", diag=False, pal="cheval_cou")
+    # croupe arrondie : un gradin plus étroit et plus court derrière le corps
+    m.rbox(body, "croupe_arrondi", (-HW + 1.0, 23.6, Z1 - 0.4), (HW - 1.0, 28.2, Z1 + 0.8), "fur", c=1.2, axis="z", diag=False,
+           pal="cheval_cou")
     m.box(body, "corps_garrot", (-HW + 0.6, BACK - 0.2, -16.0), (HW - 0.6, BACK + 0.6, -10.0), "fur", pal="cheval_cou")
     # ------------------------------------------------------------------ armure de flanc
     for s, k in SIDES:
@@ -62,6 +67,11 @@ def build():
     m.box(body, "poitrail_bas", (-HW - 1.1, 19.8, ZP - 1.8), (HW + 1.1, 20.6, ZP - 0.3), "laiton")
     m.cbox(body, "poitrail_blason", (0, 22.3, ZP - 1.75), (3.0, 3.0, 0.3), "bronze")
     m.cbox(body, "poitrail_blason_c", (0, 22.3, ZP - 1.95), (1.3, 1.3, 0.3), "laiton")
+    # poitrail bombé en deux étages entre la plaque et le devant de l'encolure (au-dessus du point d'attelage)
+    m.rbox(body, "poitrail_dome", (-6.4, 25.2, -20.2), (6.4, 28.8, -17.6), "fur", c=1.0, axis="y", diag=False,
+           pal="cheval_cou")
+    m.rbox(body, "poitrail_dome_haut", (-5.0, 27.8, -21.0), (5.0, 30.8, -19.4), "fur", c=0.8, axis="y", diag=False,
+           pal="cheval_gorge")
     # croupière d'acier sous le coffret
     m.box(body, "croupiere", (-HW - 0.4, BACK - 0.1, 10.0), (HW + 0.4, BACK + 0.8, Z1 + 0.6), "acier_riv")
     # ------------------------------------------------------------------ selle, paquetage, coffret
@@ -78,75 +88,113 @@ def build():
     stirrups(m, sb, HW + 2.9, PT - 4.4, 1.2, PB + 1.2)
     m.marker(sb, "seat_0", (0, seat_y, seat_z))
     m.marker(body, "hitch_0", (0, 25.0, ZP - 2.0))
-    # ------------------------------------------------------------------ encolure, crinière
+    # ------------------------------------------------------------------ encolure (l'os ; ses volumes sont posés après la tête)
     neck = m.bone("neck", body, (0, 27.0, -15.6))
-    base, top = np.array([0, 25.6, -14.2]), np.array([0, 43.0, -20.4])
-    mid = base + (top - base) * 0.5
-    m.beam(neck, "encolure", base, mid + (top - base) * 0.05, (9.8, 10.6), "fur", pal="cheval_cou", extra=1.0)
-    m.beam(neck, "encolure_col", mid, top, (7.6, 8.4), "fur", pal="cheval_cou", extra=0.6)
-    m.beam(neck, "gorge", base + (0, 4.6, -3.8), top + (0, -5.6, -2.0), (7.4, 3.0), "fur", pal="cheval_cou")
-    # crinière : grandes plaques grises en gradins, de la nuque au garrot
-    nb = 8
-    for i in range(nb - 1):  # la dernière plaque, au garrot, gênerait les jambes du cavalier
-        t = i / (nb - 1.0)
-        p = np.array([0, 46.6 - 12.4 * t, -17.6 + 5.8 * t])
-        h = 4.8 - 1.2 * t
-        dz = 5.6 - 3.2 * t
-        r = (-30 + 12 * t, 0, 0)
-        m.cbox(neck, "criniere", p + (0, 0, 2.4 - 0.6 * t), (6.4 + 2.0 * t, h, dz), "acier_sombre", rot=r,
-               border=("fer", 1))
-        m.cbox(neck, "criniere_meche", p + (0, -h * 0.35, 2.4 - 0.6 * t + dz / 2 - 0.3), (5.2 + 1.8 * t, h * 0.55, 1.4), "fer",
-               rot=r)
-    # ------------------------------------------------------------------ tête fine (dessinée à l'horizontale, puis inclinée)
-    # Repères : front de 9 px (60 % du corps), chanfrein de 11,6 px, museau de 6 px qui s'affine, ganache arrondie ;
-    # tête à peu près aussi longue que l'encolure est haute.
+    # ------------------------------------------------------------------ tête (dessinée à l'horizontale, puis inclinée)
+    # Profil : front un peu bombé, chanfrein droit qui s'affine, bout du nez arrondi (coins coupés, lèvre inférieure en
+    # retrait), ganache ronde. Section en trapèze : arête centrale du nez, flancs 1 px plus bas, joues plus larges que le nez.
     head = m.bone("head", neck, (0, 45.4, -20.6))
-    m.box(head, "crane", (-4.0, 41.0, -24.4), (4.0, 46.4, -20.4), "fur", pal="cheval_cou")
-    m.box(head, "joue", (-4.3, 37.0, -27.4), (4.3, 42.0, -20.6), "fur", pal="cheval_cou")
-    m.box(head, "ganache", (-4.0, 36.0, -25.8), (4.0, 37.2, -21.2), "fur", pal="cheval_cou", bias=0.1)
-    # chanfrein d'acier bruni : plaque du front, puis du nez, plus étroite ; filet doré peint sur le bord
-    m.box(head, "chanfrein", (-4.5, 42.4, -27.6), (4.5, 47.0, -20.6), "acier", rust=0.06, border=("laiton", 1))
-    m.box(head, "chanfrein_nez", (-3.4, 41.4, -32.2), (3.4, 45.8, -27.4), "acier", rust=0.06, border=("laiton", 1))
-    # museau de cuir brun, plus étroit que le front, qui s'affine vers le bout
-    m.box(head, "museau", (-3.0, 36.4, -35.6), (3.0, 41.6, -27.0), "fur", pal="museau_bois", cell=2)
-    m.box(head, "museau_bout", (-2.75, 36.2, -37.6), (2.75, 40.8, -35.4), "fur", pal="museau_bois", cell=2)
-    m.box(head, "machoire", (-2.6, 35.2, -36.8), (2.6, 36.6, -26.0), "fur", pal="cheval_cou")
-    m.box(head, "bouche", (-2.8, 36.3, -37.7), (2.8, 36.7, -32.0), "noir")
-    m.box(head, "naseau_l", (-2.3, 39.0, -37.75), (-1.3, 40.0, -37.55), "noir")
-    m.box(head, "naseau_r", (1.3, 39.0, -37.75), (2.3, 40.0, -37.55), "noir")
-    # petites oreilles pointues dressées
+    BR = dict(pal="cheval_cou")
+    MU = dict(pal="museau_bois", cell=2)
+    m.box(head, "crane", (-3.8, 41.4, -25.0), (3.8, 46.4, -20.4), "fur", **BR)
+    m.box(head, "joue", (-4.4, 38.4, -26.6), (4.4, 42.6, -21.4), "fur", **BR)
+    m.box(head, "joue_avant", (-3.9, 38.0, -28.4), (3.9, 41.8, -26.4), "fur", **BR)
+    m.box(head, "joue_etage", (-3.9, 36.8, -25.8), (3.9, 38.6, -22.2), "fur", **BR)
+    m.cbox(head, "ganache_coin", (0, 38.0, -22.3), (7.4, 3.0, 3.0), "fur", rot=(45, 0, 0), **BR)
+    m.cbox(head, "nuque_coin", (0, 45.6, -20.9), (7.0, 2.2, 2.2), "fur", rot=(45, 0, 0), **BR)
+    m.box(head, "machoire", (-2.7, 35.8, -34.2), (2.7, 37.2, -24.2), "fur", **BR)
+    # nez : arête centrale et flancs plus bas, le long du chanfrein (du front à 46,4 au bout du nez à 44,8)
+    m.beam(head, "nez", (0, 43.4, -25.6), (0, 41.8, -35.4), (4.0, 6.0), "fur", **MU)
+    for s, k in SIDES:
+        m.beam(head, "nez_flanc_" + k, (s * 2.55, 42.3, -26.0), (s * 2.35, 40.8, -34.8), (1.3, 5.2), "fur", **MU)
+    m.box(head, "museau", (-3.0, 36.8, -35.0), (3.0, 41.0, -27.0), "fur", **MU)
+    # bout du nez arrondi : coins coupés à 45°, lèvre inférieure 1 px en retrait, naseaux évasés
+    m.rbox(head, "museau_bout", (-2.6, 36.8, -37.0), (2.6, 41.0, -34.6), "fur", c=0.9, axis="x", **MU)
+    for s, k in SIDES:
+        m.box(head, "naseau_" + k, (min(s * 1.1, s * 2.1), 38.7, -37.12), (max(s * 1.1, s * 2.1), 39.8, -36.96), "noir")
+        m.box(head, "naseau_aile_" + k, (min(s * 2.5, s * 3.0), 38.9, -36.8), (max(s * 2.5, s * 3.0), 40.8, -35.6), "fur", **MU)
+    m.box(head, "levre_inf", (-2.2, 35.6, -36.2), (2.2, 36.8, -30.0), "fur", **MU)
+    for s, k in SIDES:  # commissure : fine ligne sombre sur les côtés seulement (bouche fermée)
+        m.box(head, "bouche_" + k, (min(s * 2.45, s * 2.7), 36.75, -36.4), (max(s * 2.45, s * 2.7), 37.05, -32.0), "noir")
+    # arcades au-dessus des yeux, petit œil lumineux dans un fin cercle de laiton
+    for s, k in SIDES:
+        m.box(head, "arcade_" + k, (min(s * 3.8, s * 4.85), 44.3, -26.8), (max(s * 3.8, s * 4.85), 45.3, -23.0), "fur", **BR)
+        eye(m, head, "glow_eye_" + k, (s * 4.45, 43.1, -24.9), s, size=(1.85, 1.85), frame=None)
+        m.ring(head, "oeil_cercle_" + k, (s * 4.58, 43.1, -24.9), "x", 1.12, 0.4, 0.3, "laiton", n=8)
+    # chanfrein d'acier : trois segments qui épousent le front puis le nez, de plus en plus étroits, pointe en losange,
+    # liseré de laiton un peu plus bas le long des bords (biseau)
+    segs = (((0, 46.85, -20.8), (0, 47.35, -24.4), 6.0), ((0, 47.35, -24.2), (0, 46.75, -28.0), 5.2),
+            ((0, 46.75, -27.8), (0, 45.9, -31.4), 4.2))
+    for n_, (a, b, w) in enumerate(segs):
+        a, b = np.array(a), np.array(b)
+        m.beam(head, "chanfrein", a, b, (w, 0.8), "acier", rust=0.05)
+        for s, k in SIDES:  # arête biseautée : baguette de laiton tournée à 45° sur le bord
+            e = m.beam(head, "chanfrein_liseret", a + (s * w / 2, -0.05, 0), b + (s * w / 2, -0.05, 0), (0.6, 0.6), "laiton")
+            e.rot = montlib.euler_zyx(montlib.rot_bb(e.rot) @ montlib.rot_bb((0, 0, 45)))  # roulée sur son axe
+    m.cbox(head, "chanfrein_pointe", (0, 45.72, -31.3), (2.3, 0.8, 2.3), "acier", rot=(0, 45, 0), rust=0.05)
+    # lucarne frontale : petit verre orange sur le front, cadre doré fin
+    g0 = m.bone("glow_0", head, (0, 47.7, -24.4))
+    m.box(g0, "glow_front", (-1.2, 47.6, -24.9), (1.2, 47.85, -23.5), "lueur")
+    for (a, b) in (((-1.55, 47.5, -25.25), (1.55, 47.95, -24.9)), ((-1.55, 47.5, -23.5), (1.55, 47.95, -23.15)),
+                   ((-1.55, 47.5, -24.9), (-1.2, 47.95, -23.5)), ((1.2, 47.5, -24.9), (1.55, 47.95, -23.5))):
+        m.box(head, "lucarne_cadre", a, b, "laiton")
+    # oreilles effilées en trois étages, un peu tournées vers l'avant et l'extérieur
     for s, k in SIDES:
         o = (s * 2.6, 46.8, -22.0)
         ear = m.bone("ear_" + k, head, o)
-        m.box(ear, "oreille_" + k, (s * 1.8, 46.6, -22.8), (s * 3.4, 49.8, -21.4), "acier", rot=(0, 0, s * -6), origin=o)
-        m.box(ear, "oreille_pointe_" + k, (s * 2.2, 49.7, -22.5), (s * 3.0, 50.9, -21.7), "acier", rot=(0, 0, s * -6), origin=o)
-        m.box(ear, "oreille_creux_" + k, (s * 2.2, 47.0, -22.95), (s * 3.0, 49.2, -22.75), "noir", rot=(0, 0, s * -6), origin=o)
-    # lucarne frontale : petit verre orange, cadre doré fin
-    g0 = m.bone("glow_0", head, (0, 47.1, -24.6))
-    m.box(g0, "glow_front", (-1.1, 47.0, -26.0), (1.1, 47.3, -23.2), "lueur")
-    for (a, b) in (((-1.6, 46.9, -26.5), (1.6, 47.4, -26.0)), ((-1.6, 46.9, -23.2), (1.6, 47.4, -22.7)),
-                   ((-1.6, 46.9, -26.0), (-1.1, 47.4, -23.2)), ((1.1, 46.9, -26.0), (1.6, 47.4, -23.2))):
-        m.box(head, "lucarne_cadre", a, b, "laiton")
-    # petit œil lumineux (2 × 2 px) dans un fin cercle de laiton
-    for s, k in SIDES:
-        eye(m, head, "glow_eye_" + k, (s * 4.5, 43.8, -25.0), s, size=(2.0, 2.0), frame=None)
-        m.ring(head, "oeil_cercle_" + k, (s * 4.62, 43.8, -25.0), "x", 1.3, 0.55, 0.35, "laiton", n=8)
+        r = (-8, 0, -s * 10)
+        m.box(ear, "oreille_" + k, (s * 1.7, 46.6, -22.8), (s * 3.5, 48.6, -21.2), "fur", rot=r, origin=o, **BR)
+        m.box(ear, "oreille_mi_" + k, (s * 2.0, 48.5, -22.6), (s * 3.2, 50.0, -21.4), "fur", rot=r, origin=o, **BR)
+        m.box(ear, "oreille_pointe_" + k, (s * 2.3, 49.9, -22.4), (s * 2.9, 51.2, -21.6), "fur", rot=r, origin=o, **BR)
+        m.box(ear, "oreille_creux_" + k, (s * 2.1, 47.0, -22.95), (s * 3.1, 49.4, -22.75), "noir", rot=r, origin=o)
     # têtière et mors en lanières d'1 px, petits anneaux
-    m.box(head, "muserolle", (-3.25, 36.0, -32.6), (3.25, 41.85, -31.6), "cuir")
-    m.box(head, "frontal", (-4.75, 42.2, -22.2), (4.75, 47.25, -21.2), "cuir")
+    m.box(head, "muserolle", (-3.15, 36.6, -32.6), (3.15, 41.3, -31.6), "cuir")
+    m.box(head, "frontal", (-4.0, 42.4, -22.2), (4.0, 47.3, -21.3), "cuir")
     for s, k in SIDES:
-        m.beam(head, "montant_" + k, (s * 4.6, 42.4, -21.7), (s * 3.35, 37.4, -32.1), (0.35, 0.9), "cuir")
-        m.ring(head, "anneau_" + k, (s * 4.85, 42.6, -21.7), "x", 0.75, 0.35, 0.35, "laiton", n=8)
-        m.ring(head, "mors_" + k, (s * 3.3, 36.6, -33.4), "x", 0.85, 0.4, 0.35, "laiton", n=8)
-        m.beam(head, "rene_" + k, (s * 3.3, 35.8, -33.4), (s * 3.1, 34.6, -29.6), 0.4, "laiton")
-        m.beam(head, "rene_" + k, (s * 3.1, 34.6, -29.6), (s * 3.0, 35.6, -26.0), 0.4, "laiton")
+        m.beam(head, "montant_" + k, (s * 4.5, 42.6, -21.75), (s * 3.25, 37.6, -32.1), (0.35, 0.9), "cuir")
+        m.ring(head, "anneau_" + k, (s * 4.55, 42.8, -21.75), "x", 0.65, 0.3, 0.3, "laiton", n=8)
+        m.ring(head, "mors_" + k, (s * 3.2, 36.9, -33.4), "x", 0.8, 0.4, 0.35, "laiton", n=8)
+        m.beam(head, "rene_" + k, (s * 3.2, 36.1, -33.4), (s * 3.0, 34.9, -29.6), 0.4, "laiton")
+        m.beam(head, "rene_" + k, (s * 3.0, 34.9, -29.6), (s * 2.95, 35.9, -26.0), 0.4, "laiton")
     m.scale_bone(head, 1.08)
     # port de tête classique : nez 31° sous l'horizontale une fois l'encolure redressée (−44 + 13)
     m.rotate_bone(head, (-44, 0, 0))
     m.rotate_bone(neck, (13, 0, 0), about=(0, 34.0, -11.5))
-    # la tête au bout de l'encolure, qui s'affine en montant (gorge)
     m.translate_bone(head, (0, 2.6, -2.4))
-    m.beam(neck, "encolure_haut", (0, 40.0, -18.0), (0, 47.6, -20.6), (6.8, 7.2), "fur", pal="cheval_cou")
+    # ------------------------------------------------------------------ encolure arquée (repère monde)
+    # quatre tronçons de plus en plus penchés vers l'avant et de plus en plus fins (attache tête-encolure fine),
+    # crinière en plaques d'acier sombre qui suit la courbe
+    pts, leans, ths = [np.array([0, 25.3, -16.0])], (0, 10, 22, 36), ((8.6, 10.0), (7.0, 8.4), (5.8, 7.0), (4.8, 5.8))
+    for lean, L in zip(leans, (7.2, 6.2, 5.0, 4.0)):
+        a_ = math.radians(lean)
+        pts.append(pts[-1] + np.array([0, L * math.cos(a_), -L * math.sin(a_)]))
+    for n_ in range(4):  # section octogonale : un tronçon étroit et profond + un large et plat (coins coupés d'1 px)
+        a, b = pts[n_], pts[n_ + 1] + (pts[n_ + 1] - pts[n_]) * 0.12
+        w, dd = ths[n_]
+        c = (1.6, 1.5, 1.2, 1.0)[n_]
+        m.beam(neck, "encolure", a, b, (w - 2 * c, dd), "fur", **BR)
+        m.beam(neck, "encolure_flanc", a, b, (w, dd - 2 * c), "fur", **BR)
+    # gorge : creux sous l'attache, ligne concave
+    for n_ in range(3):  # devant de la gorge plus clair, en retrait de la ligne du cou (ligne concave)
+        a_ = math.radians(leans[n_])
+        fwd = np.array([0, -math.sin(a_), -math.cos(a_)])
+        off = ths[n_][1] / 2 - 0.5
+        a, b = pts[n_] + fwd * off, pts[n_ + 1] + fwd * (ths[n_ + 1][1] / 2 - 0.5 if n_ < 3 else off)
+        m.beam(neck, "gorge", a, b, (ths[n_][0] - 2 * (1.6, 1.5, 1.2)[n_] - 0.4, 1.4), "fur", pal="cheval_gorge")
+    for n_ in range(4):
+        lean = leans[n_]
+        a_ = math.radians(lean)
+        back = np.array([0, math.sin(a_), math.cos(a_)])  # normale arrière du tronçon
+        for t in (0.25, 0.75):
+            c = pts[n_] + (pts[n_ + 1] - pts[n_]) * t + back * (ths[n_][1] / 2 + 0.9)
+            if c[1] < 33.0:
+                continue  # le bas de la crinière gênerait les jambes du cavalier
+            w = 3.6 + 0.4 * (3 - n_)
+            m.cbox(neck, "criniere", c, (w, 3.6, 2.8), "acier_sombre", rot=(-(lean + 16), 0, 0), border=("fer", 1))
+            m.cbox(neck, "criniere_meche", c + back * 0.9 + (0, -0.8, 0), (w - 1.2, 1.6, 1.2), "fer", rot=(-(lean + 14), 0, 0))
+    # encolure penchée de 10° de plus vers l'avant : la tête passe devant le poitrail ; la tête garde ses 31° nez bas
+    m.rotate_bone(neck, (-10, 0, 0), about=(0, 27.0, -15.6))
+    m.rotate_bone(head, (10, 0, 0))
     # ------------------------------------------------------------------ jambes
     leg_mats = ("acier", "cuir", "acier_sombre", "bois")
     n = 3
@@ -156,8 +204,8 @@ def build():
                              glow_name="glow_%d" % n, side=s, front=front)
             n += 1
             band(m, b, nm + "_frette", (s * LEG_X, 15.6, z), (6.8, 1.6, 6.8), "cuir", gap=0.2)
-            xo = s * (LEG_X + 3.05)
             for yy in (5.0, 8.0):
+                xo = s * (LEG_X + (2.45 if yy < 6.1 else 3.05))  # le bas du canon est plus fin
                 for dz in (-1.8, 1.8):
                     m.cbox(lo, "glow_rivet_" + nm, (xo, yy, z + dz), (0.3, 0.7, 0.7), "lueur")
             m.box(lo, nm + "_couronne", (s * LEG_X - 3.4, 3.2, z - 3.2), (s * LEG_X + 3.4, 4.1, z + 2.4), "bois")

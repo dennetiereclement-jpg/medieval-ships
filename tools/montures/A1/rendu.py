@@ -247,7 +247,8 @@ def render(quads, tex, W, H, cam, scale=None, ss=2, light=(0.45, 0.8, -0.4), blo
         gi = Image.fromarray(np.clip(gmask, 0, 255).astype(np.uint8))
         b1 = np.array(gi.filter(ImageFilter.GaussianBlur(5 * ss)), float)
         b2 = np.array(gi.filter(ImageFilter.GaussianBlur(16 * ss)), float)
-        out = out + 0.9 * b1 + 0.6 * b2
+        k = 1.0 if bloom is True else float(bloom)
+        out = out + k * (0.9 * b1 + 0.6 * b2)
     im = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
     if ss > 1:
         im = im.resize((W, H), Image.LANCZOS)
