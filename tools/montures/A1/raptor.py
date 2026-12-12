@@ -11,6 +11,7 @@ du ventre, tête 19 px de long, queue de 30 px (raccourcie à 22 px pour l'allur
 import numpy as np
 
 import montlib
+import teinte
 from pieces import SIDES, arc_plates, bedroll, saddle
 
 ID = "raptor_mecanique"
@@ -32,8 +33,56 @@ def obeam(m, bone, name, a, b, wd, mat, c, **kw):
 BRUN = {"pal": "raptor_brun", "cell": 3}
 
 
+# teinte (1.50.3) : gains de luminance par hauteur (px, gain), calés par bandes sur la photo ; palettes propres à l'animal
+GAINS = ((7.2, 0.456), (21.5, 0.552), (35.8, 0.766))
+TEINTES = {}
+
+def sous_cubes(b):
+    out = []
+    for ch in b.children:
+        out += sous_cubes(ch) if isinstance(ch, montlib.Bone) else [ch]
+    return out
+
+
+def etirer(m, bone, ax, k, ref):
+    """Étire (k > 1) ou raccourcit tout ce que porte un os le long de l'axe ax autour de ref : centres et pivots, et taille
+    des cubes qui ne tournent pas autour d'un autre axe."""
+    others = [i for i in range(3) if i != ax]
+
+    def walk(b):
+        for ch in b.children:
+            if isinstance(ch, montlib.Bone):
+                ch.pivot[ax] = ref + (ch.pivot[ax] - ref) * k
+                walk(ch)
+            else:
+                c = (ch.frm[ax] + ch.to[ax]) / 2
+                free = all(abs(ch.rot[i]) < 1e-6 for i in others)
+                hl = (ch.to[ax] - ch.frm[ax]) / 2 * (k if free else 1.0)
+                d = (ref + (c - ref) * k) - c
+                ch.frm[ax], ch.to[ax] = c + d - hl, c + d + hl
+                ch.origin[ax] += d
+    walk(bone)
+
+
+def widen_sauf(m, bone, kx, sauf):
+    """Élargit en x (autour de x = 0) ce que porte un os, sauf les os nommés : centres et pivots écartés, largeur des cubes
+    sans rotation autour de y ou de z multipliée."""
+    for ch in bone.children:
+        if isinstance(ch, montlib.Bone):
+            if ch.name in sauf:
+                continue
+            ch.pivot[0] *= kx
+            widen_sauf(m, ch, kx, ())
+        else:
+            cx = (ch.frm[0] + ch.to[0]) / 2
+            hw = (ch.to[0] - ch.frm[0]) / 2 * (kx if abs(ch.rot[1]) < 1e-6 and abs(ch.rot[2]) < 1e-6 else 1.0)
+            d = cx * (kx - 1)
+            ch.frm[0], ch.to[0] = cx + d - hw, cx + d + hw
+            ch.origin[0] += d
+
+
 def build():
-    m = montlib.Model(ID)
+    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES)
     body = m.bone("body", m.root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps en goutte : gros au thorax, fin vers la queue
     m.rbox(body, "corps", (-HW, BELLY, Z0), (HW, BACK, 6.0), "fur", c=1.8, axis="z", diag=False, **GRIS)
@@ -127,6 +176,7 @@ def build():
         hw = 1.9 if z < -22.6 else 2.5
         for s, k in SIDES:
             m.box(jaw, "dent_bas", (s * hw - 0.45, 33.5, z + 0.5), (s * hw + 0.45, 34.6, z + 1.3), "ivoire_blanc")
+    m.box(jaw, "langue", (-1.5, 32.9, -25.6), (1.5, 33.65, -15.2), "flat", pal="a1_langue", tone=1)  # langue rouge sombre
     m.rotate_bone(jaw, (-9, 0, 0))
     # la tête est portée plus haut et plus en avant que son pivot : le cou en S se voit entre elle et le poitrail
     m.shift_cubes(head, (0, 2.6, -2.8))
@@ -134,31 +184,37 @@ def build():
     m.translate_bone(neck, (0, 1.2, 0))
     # tête plus basse que la première version (silhouette de la photo) : le haut du cou en S la rejoint
     m.translate_bone(head, (0, -4.6, 0))
+    # tête plus haute et moins longue (photo) : raccourcie en z, étirée en y autour du pivot ; bloc gris clair
+    etirer(m, head, 2, 0.86, head.pivot[2])
+    etirer(m, head, 1, 1.06, max(e.to[1] for e in sous_cubes(head)))  # le haut du crâne reste en place
+    for e in sous_cubes(head):
+        if e.opts.get("pal") == "raptor_gris":
+            e.opts["pal"] = "a1_raptor_tete"
     m.beam(neck, "cou_haut", (0, 34.2, -14.2), (0, 37.2, -17.0), (5.8, 6.6), "fur", extra=1.2, **GRIS)
-    m.beam(neck, "cou_haut_gorge", (0, 32.4, -16.8), (0, 35.2, -19.0), (4.4, 1.6), "fur", **BRUN)
+    m.beam(neck, "cou_haut_gorge", (0, 32.2, -16.2), (0, 34.8, -18.3), (4.4, 1.6), "fur", **BRUN)
     # ------------------------------------------------------------------ jambes : cuisse galbée, jambe brune, 3 longues griffes
     for s, k in SIDES:
         hx, hy, hz = s * HIP[0], HIP[1], HIP[2]
         leg = m.bone("leg_" + k, body, (hx, hy, hz))
-        m.octo(leg, "cuisse_haut_" + k, (hx - s * 0.3, hy - 1.8, hz + 0.4), "x", 4.4, 4.8, "fur", **BRUN)  # cuisses énormes
-        obeam(m, leg, "cuisse_" + k, (hx, hy - 1.0, hz + 0.6), (hx, KNEE_Y, hz - 2.6), (5.8, 7.6), "fur", 1.2, extra=0.8, **BRUN)
+        m.octo(leg, "cuisse_haut_" + k, (hx - s * 0.3, hy - 1.8, hz + 0.4), "x", 5.2, 5.4, "fur", **BRUN)  # cuisses énormes (trapu)
+        obeam(m, leg, "cuisse_" + k, (hx, hy - 1.0, hz + 0.6), (hx, KNEE_Y, hz - 2.6), (6.8, 8.8), "fur", 1.4, extra=0.8, **BRUN)
         # plaque de hanche grise, rivet doré
         m.octo(leg, "hanche_" + k, (hx + s * 3.25, hy - 1.6, hz - 0.4), "x", 2.8, 0.9, "acier", rust=0.45)
         m.cbox(leg, "hanche_rivet_" + k, (hx + s * 3.8, hy - 1.6, hz - 0.4), (0.3, 1.0, 1.0), "laiton")
         lo = m.bone("leg_%s_low" % k, leg, (hx, KNEE_Y, hz - 2.6))
-        m.octo(lo, "genou_" + k, (hx, KNEE_Y, hz - 2.6), "x", 2.3, 5.0, "bronze")
-        obeam(m, lo, "jambe_" + k, (hx, KNEE_Y, hz - 2.6), (hx, 3.4, hz + 1.2), (4.8, 5.4), "fur", 0.9, extra=0.6, **BRUN)
-        m.octo(lo, "cheville_" + k, (hx, 3.0, hz + 1.0), "x", 1.9, 5.0, "acier", rust=0.3)
-        m.rbox(lo, "pied_" + k, (hx - 3.4, 0.0, hz - 5.0), (hx + 3.4, 2.4, hz + 2.6), "fur", c=0.9, axis="y", diag=False, **BRUN)
-        for dx in (-2.3, 0.0, 2.3):
-            m.beam(lo, "griffe_" + k, (hx + dx, 1.9, hz - 4.6), (hx + dx * 1.15, 1.6, hz - 8.2), (1.6, 1.8), "ivoire_blanc")
-            m.beam(lo, "griffe_pointe_" + k, (hx + dx * 1.15, 1.6, hz - 8.0), (hx + dx * 1.2, 0.2, hz - 10.4), (1.1, 1.2), "ivoire_blanc")
+        m.octo(lo, "genou_" + k, (hx, KNEE_Y, hz - 2.6), "x", 2.8, 6.0, "bronze")
+        obeam(m, lo, "jambe_" + k, (hx, KNEE_Y, hz - 2.6), (hx, 3.4, hz + 1.2), (5.8, 6.6), "fur", 1.1, extra=0.6, **BRUN)
+        m.octo(lo, "cheville_" + k, (hx, 3.0, hz + 1.0), "x", 2.3, 6.0, "acier", rust=0.3)
+        m.rbox(lo, "pied_" + k, (hx - 4.0, 0.0, hz - 5.2), (hx + 4.0, 2.6, hz + 2.8), "fur", c=1.0, axis="y", diag=False, **BRUN)
+        for dx in (-2.7, 0.0, 2.7):  # trois grosses griffes blanches
+            m.beam(lo, "griffe_" + k, (hx + dx, 2.0, hz - 4.8), (hx + dx * 1.12, 1.7, hz - 8.4), (2.0, 2.2), "ivoire_blanc")
+            m.beam(lo, "griffe_pointe_" + k, (hx + dx * 1.12, 1.7, hz - 8.2), (hx + dx * 1.16, 0.2, hz - 10.6), (1.4, 1.5), "ivoire_blanc")
         m.beam(lo, "ergot_" + k, (hx, 1.6, hz + 2.4), (hx, 0.4, hz + 4.2), (1.0, 1.1), "ivoire_blanc")
     # ------------------------------------------------------------------ queue en tronçons qui s'affinent, crête dorsale
     # queue longue et horizontale, qui s'effile (photo)
-    segs = (("tail", (0, 25.6, Z1 + 0.6), (0, 26.2, Z1 + 8.6), ((7.6, 8.0), (6.4, 6.8))),
-            ("tail_2", (0, 26.2, Z1 + 8.4), (0, 26.6, Z1 + 15.8), ((5.4, 5.8), (4.2, 4.6))),
-            ("tail_3", (0, 26.6, Z1 + 15.6), (0, 26.6, Z1 + 22.4), ((3.2, 3.6), (2.0, 2.4))))
+    segs = (("tail", (0, 25.6, Z1 + 0.6), (0, 26.2, Z1 + 8.0), ((7.8, 8.4), (6.6, 7.0))),
+            ("tail_2", (0, 26.2, Z1 + 7.8), (0, 26.6, Z1 + 14.4), ((5.4, 5.8), (4.2, 4.6))),
+            ("tail_3", (0, 26.6, Z1 + 14.2), (0, 26.6, Z1 + 20.2), ((3.2, 3.6), (2.0, 2.4))))
     par = body
     for i, (nm, p0, p1, ths) in enumerate(segs):
         b = m.bone(nm, par, p0)
@@ -173,7 +229,17 @@ def build():
             h = 1.6 - 0.35 * i
             m.cbox(b, "crete", c + (0, th[1] / 2 + h / 2 - 0.2, 0), (1.4, h, 1.8), "bronze", rot=(-20, 0, 0))
         par = b
-    m.beam(par, "queue_pointe", (0, 26.6, Z1 + 22.2), (0, 26.5, Z1 + 24.0), (1.2, 1.4), "fur", **GRIS)
+    m.beam(par, "queue_pointe", (0, 26.6, Z1 + 20.0), (0, 26.5, Z1 + 21.6), (1.2, 1.4), "fur", **GRIS)
+    # corps plus massif : élargi en x (selle, plaques et bras suivent ; jambes, cou et queue gardent leur place)
+    for b in [m.bones["body"]]:
+        widen_sauf(m, b, 1.1, {"leg_l", "leg_r", "neck", "tail"})
+    # ventre, poitrail, dessous de la gorge, lèvres et mâchoire beige orangé
+    for e in m.elements:
+        if e.name.startswith(("corps_ventre", "corps_poitrail", "cou_gorge", "cou_haut_gorge", "machoire", "levre")):
+            e.opts["pal"] = "a1_raptor_ventre"
+    for e in m.elements:  # couleurs franches, hors calage par bandes
+        if e.name.startswith(("griffe", "dent", "ergot", "langue")):
+            e.opts["gain_fixe"] = 1.0
     return m
 
 
