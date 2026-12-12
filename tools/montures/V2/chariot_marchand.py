@@ -134,7 +134,7 @@ def build():
                seed=1, jag=(0, 2.5, 4.0, 1.0))
 
     # ------------------------------------------------------------ guirlandes d'or et lanternes
-    # 1.50.0 (équipe V2, passe de fidélité) : maillons plus gros, festons doubles sous l'avant du toit et pendeloques
+    # 1.50.0 (équipe V2, passe de fidélité ; 1.50.1 : chaînes encore épaissies comme sur la case) : maillons plus gros, festons doubles sous l'avant du toit et pendeloques
     # d'or, toujours dans les groupes chain_* (aucun os nouveau)
     def feston(g, nm, p0, p1, sag, n, size=1.3):
         p0, p1 = np.array(p0, float), np.array(p1, float)
@@ -153,21 +153,21 @@ def build():
                   "brass" if k % 2 == 0 else "gold", seed=0)
         g.box(nm + "_goutte", (x - 0.9, y - 1.1 * n - 1.8, z - 0.9), (x + 0.9, y - 1.1 * n, z + 0.9), "gold", seed=0)
 
-    g0 = V.garland(body, "0", (-11.5, 51.2, -28.0), (-11.5, 51.2, -10.6), 8.0, n=12, size=1.7)
-    feston(g0, "feston", (-11.5, 50.6, -28.0), (-11.5, 50.6, -19.3), 3.2, 6, size=1.1)
-    feston(g0, "feston_b", (-11.5, 50.6, -19.3), (-11.5, 50.6, -10.6), 3.2, 6, size=1.1)
+    g0 = V.garland(body, "0", (-11.5, 51.2, -28.0), (-11.5, 51.2, -10.6), 8.0, n=12, size=2.3)
+    feston(g0, "feston", (-11.9, 50.4, -28.0), (-11.9, 50.4, -19.3), 3.2, 6, size=1.6)
+    feston(g0, "feston_b", (-11.9, 50.4, -19.3), (-11.9, 50.4, -10.6), 3.2, 6, size=1.6)
     pendeloque(g0, "pendeloque", (-11.5, 51.2 - 8.0 - 0.6, -19.3))
-    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 3.5), 4.5, n=7, size=1.6)
-    g2 = V.garland(body, "2", (11.5, 51.2, -28.0), (11.5, 51.2, -10.6), 8.0, n=12, size=1.7)
-    feston(g2, "feston", (11.5, 50.6, -28.0), (11.5, 50.6, -19.3), 3.2, 6, size=1.1)
-    feston(g2, "feston_b", (11.5, 50.6, -19.3), (11.5, 50.6, -10.6), 3.2, 6, size=1.1)
+    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 3.5), 4.5, n=7, size=2.1)
+    g2 = V.garland(body, "2", (11.5, 51.2, -28.0), (11.5, 51.2, -10.6), 8.0, n=12, size=2.3)
+    feston(g2, "feston", (11.9, 50.4, -28.0), (11.9, 50.4, -19.3), 3.2, 6, size=1.6)
+    feston(g2, "feston_b", (11.9, 50.4, -19.3), (11.9, 50.4, -10.6), 3.2, 6, size=1.6)
     pendeloque(g2, "pendeloque", (11.5, 51.2 - 8.0 - 0.6, -19.3))
-    g3 = V.garland(body, "3", (-9.0, 51.6, -27.5), (9.0, 51.6, -27.5), 6.5, n=13, size=1.7)
+    g3 = V.garland(body, "3", (-9.0, 51.6, -27.5), (9.0, 51.6, -27.5), 5.0, n=13, size=2.3)
     for k, (xa, xb) in enumerate(((-9.0, -3.0), (-3.0, 3.0), (3.0, 9.0))):
-        feston(g3, "feston_%d" % k, (xa, 50.9, -29.0), (xb, 50.9, -29.0), 2.6, 4, size=1.1)
+        feston(g3, "feston_%d" % k, (xa, 50.9, -29.8), (xb, 50.9, -29.8), 2.6, 4, size=1.6)
     for k, xp in enumerate((-3.0, 3.0)):
-        pendeloque(g3, "pendeloque_%d" % k, (xp, 50.4, -29.0), n=2)
-    pendeloque(g3, "pendeloque_c", (0.0, 51.6 - 6.5 - 0.85, -27.5), n=3)
+        pendeloque(g3, "pendeloque_%d" % k, (xp, 50.2, -29.8), n=2)
+    pendeloque(g3, "pendeloque_c", (0.2, 51.6 - 5.0 - 0.85, -27.5), n=3)
     V.lantern(body, "0", (-11.5, 51.4, -30.5), size=7.0, height=10.0, hang=4.0, glow="0")
     V.lantern(body, "1", (-11.5, 52.0, 5.0), size=7.0, height=10.0, hang=4.0, glow="1")
 

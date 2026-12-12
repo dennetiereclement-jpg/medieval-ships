@@ -42,60 +42,57 @@ def build():
     body = root.group("body", (0, 12, 0))
 
     # ------------------------------------------------------------ coque : bordages bruns qui se resserrent
-    # partie droite (du maître-couple ZB au tableau arrière), puis proue effilée : chaque bordage se poursuit par deux
-    # planches inclinées qui convergent vers l'étrave, garnies à l'intérieur de marches pleines (plancher de proue)
-    ZB = -16.0
-    body.box("bordage_0", (-13.5, 15.0, ZB), (13.5, 20.0, 35.0), {"*": "wood_h", "up": "wood_v"})
-    body.box("bordage_1", (-12.0, 11.5, ZB), (12.0, 15.0, 34.0), "wood_h")
-    body.box("bordage_2", (-10.0, 8.5, ZB), (10.0, 11.5, 32.0), "wood_h")
-    body.box("quille", (-7.0, 6.5, ZB), (7.0, 8.5, 29.0), "wood_d")
-    for k, (y0, y1, hw, L) in enumerate(((15.0, 20.0, 13.5, 21.0), (11.5, 15.0, 12.0, 17.0), (8.5, 11.5, 10.0, 12.0))):
-        dx = hw - 2.0
-        alpha = math.degrees(math.atan2(dx, L))
-        lp = L / math.cos(math.radians(alpha)) + 0.6
-        for sx in (-1, 1):
-            xo = sx * (hw - 0.8)
-            body.box("proue_%d" % k, (xo - 0.8, y0 + 0.02 * k, ZB - lp), (xo + 0.8, y1 - 0.02 * k, ZB + 0.6),
-                     {"*": "wood_h", "up": "wood"}, rot=(0, sx * alpha, 0), origin=(xo, (y0 + y1) / 2, ZB), seed=k % 2)
-        j = 0
-        while True:
-            zf = ZB - 3.0 * (j + 1)
-            w = hw - 1.6 - dx * (ZB - zf) / L - 0.15
-            if w < 0.7:
-                break
-            body.box("proue_%d_plein_%d" % (k, j), (-w, y0 + 0.05, zf), (w, y1 - (0.05 if k else 0.0), ZB - 3.0 * j),
-                     {"*": "wood_d", "up": "wood_v"})
-            j += 1
-    body.box("brion", (-1.5, 6.5, ZB - 18.0), (1.5, 8.5, ZB), "wood_d", rot=(16, 0, 0), origin=(0, 7.5, ZB))
-    # étrave relevée, penchée vers l'avant, volute d'or au sommet
-    body.box("etrave", (-1.6, 11.0, -36.6), (1.6, 30.0, -33.4), "beam_l", rot=(-12, 0, 0), origin=(0, 11.0, -35.0))
-    body.box("etrave_volute", (-2.0, 28.4, -42.0), (2.0, 31.6, -38.8), "gold", rot=(45, 0, 0), origin=(0, 30.0, -40.4))
+    # 1.50.1 (équipe V2) : proue large et ronde comme sur la case. Les bordages s'arrêtent sur un quart d'ellipse (vu de
+    # flanc) et la proue est fermée par des planches transversales inclinées qui suivent cette courbe, de toute la
+    # largeur de la coque à leur hauteur ; pas d'étrave saillante.
+    ZC, YC, AZ, BY = -16.0, 20.0, 17.0, 13.5
+
+    def courbe_z(y):
+        """Abscisse Z de la proue (quart d'ellipse) à la hauteur y."""
+        return ZC - AZ * math.sqrt(max(0.0, 1.0 - ((YC - y) / BY) ** 2))
+
+    def demi_largeur(y):
+        return 13.5 if y >= 15.0 else 12.0 if y >= 11.5 else 10.0 if y >= 8.5 else 7.0
+
+    for k, (nm, y0, y1, hw, zb, mat) in enumerate((("bordage_0", 15.0, 20.0, 13.5, 35.0, {"*": "wood_h", "up": "wood_v"}),
+                                                   ("bordage_1", 11.5, 15.0, 12.0, 34.0, "wood_h"),
+                                                   ("bordage_2", 8.5, 11.5, 10.0, 32.0, "wood_h"),
+                                                   ("quille", 6.5, 8.5, 7.0, 29.0, "wood_d"))):
+        body.box(nm, (-hw, y0, courbe_z(y0) - 0.3), (hw, y1, zb), mat)
+    pas = 15.0
+    for k in range(6):
+        fa, fb = math.radians(pas * k), math.radians(pas * (k + 1))
+        za, ya = ZC - AZ * math.cos(fa), YC - BY * math.sin(fa)
+        zb_, yb = ZC - AZ * math.cos(fb), YC - BY * math.sin(fb)
+        corde = math.hypot(za - zb_, ya - yb)
+        theta = math.degrees(math.atan2(ya - yb, zb_ - za))
+        hw = demi_largeur((ya + yb) / 2) - 0.15
+        body.box("proue_%d" % k, (-hw, yb, zb_ - corde - 0.5), (hw, yb + 2.6, zb_ + 0.5),
+                 {"*": "wood_h", "down": "wood_h", "up": "wood_d"}, rot=(theta, 0, 0), origin=(0, yb, zb_), seed=k % 2)
     body.box("tableau", (-12.6, 12.0, 35.0), (12.6, 19.8, 36.6), {"*": "wood", "south": "wood_h+bands_gold"})
     for sx in (-1, 1):
         x0, x1 = (-13.8, -13.4) if sx < 0 else (13.4, 13.8)
-        body.box("liston", (x0, 17.0, ZB + 0.3), (x1, 18.0, 34.0), "wood_d")
+        body.box("liston", (x0, 17.0, -31.0), (x1, 18.0, 34.0), "wood_d")
 
-    # ------------------------------------------------------------ plat-bord de bois clair, débordant, relevé à la proue
+    # ------------------------------------------------------------ plat-bord de bois clair, débordant, poutres de proue
     for sx in (-1, 1):
         x0, x1 = (-16.0, -12.5) if sx < 0 else (12.5, 16.0)
-        body.box("plat_bord", (x0, 20.0, ZB), (x1, 24.0, 37.5), {"*": "beam_l", "up": "wood_lh"})
-        body.box("cheville", (x0 - 0.3 if sx < 0 else x1 - 0.7, 21.6, -13.0), (x0 + 0.7 if sx < 0 else x1 + 0.3, 22.6, -12.0),
+        body.box("plat_bord", (x0, 20.0, -33.0), (x1, 24.0, 37.5), {"*": "beam_l", "up": "wood_lh"})
+        body.box("cheville", (x0 - 0.3 if sx < 0 else x1 - 0.7, 21.6, -26.0), (x0 + 0.7 if sx < 0 else x1 + 0.3, 22.6, -25.0),
                  "iron_plain")
         body.box("cheville_ar", (x0 - 0.3 if sx < 0 else x1 - 0.7, 21.6, 30.0), (x0 + 0.7 if sx < 0 else x1 + 0.3, 22.6, 31.0),
                  "iron_plain")
-        # lisse de proue : monte de 12° et rejoint l'étrave
-        xr = sx * 14.2
-        dxr, lr = 12.8, 21.0
-        ar = math.degrees(math.atan2(dxr, lr))
-        body.box("plat_bord_proue", (xr - 1.2, 20.2, ZB - lr / math.cos(math.radians(ar)) - 0.4), (xr + 1.2, 23.8, ZB + 0.8),
-                 {"*": "beam_l", "up": "wood_lh"}, rot=(12, sx * ar, 0), origin=(xr, 22.0, ZB))
-    body.box("traverse_proue", (-18.0, 23.0, ZB - 3.6), (18.0, 25.4, ZB - 0.6), {"*": "beam_l", "up": "wood_lh"})
+    body.box("plat_bord_av", (-12.5, 20.0, -33.0), (12.5, 23.6, -29.5), "beam_l")
+    body.box("poutre_proue", (-18.5, 21.0, -36.5), (18.5, 24.6, -33.0), {"*": "beam_l", "up": "wood_lh"})
+    for sx in (-1, 1):
+        body.box("poutre_bout", (sx * 10.0 - 2.0, 20.4, -40.0), (sx * 10.0 + 2.0, 24.0, -36.5), "beam_l")
+        body.box("poutre_cheville", (sx * 17.0 - 0.5, 24.6, -35.3), (sx * 17.0 + 0.5, 25.2, -34.3), "iron_plain")
     body.box("plat_bord_ar", (-12.5, 20.0, 34.0), (12.5, 24.0, 37.5), "beam_l")
 
     # ------------------------------------------------------------ cockpit : plancher, banc, tonnelet à la proue
     body.box("banc", (-12.5, 20.0, 9.0), (12.5, 22.5, 15.0), {"*": "wood", "up": "wood_lh"})
-    body.box("tonnelet", (-6.5, 20.0, -22.0), (-1.0, 25.0, -16.5), {"*": "wood_d+bands", "up": "wood_d"})
-    body.box("rouleau", (1.0, 20.0, -21.5), (7.0, 22.6, -18.5), "rope")
+    body.box("tonnelet", (-7.0, 20.0, -27.0), (-1.0, 25.0, -21.0), {"*": "wood_d+bands", "up": "wood_d"})
+    body.box("rouleau", (1.0, 20.0, -27.5), (8.0, 22.6, -24.5), "rope")
 
     # ------------------------------------------------------------ gaillard arrière et manivelle
     body.box("gaillard", (-12.5, 20.0, 18.0), (12.5, 27.0, 34.0), {"*": "wood", "north": "wood_h+border"})
