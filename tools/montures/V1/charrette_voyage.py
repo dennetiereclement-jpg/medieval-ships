@@ -166,7 +166,8 @@ def build():
     # -------------------------------------------------- places
     m.marker("seat_0", (-0.34, bench_y + 0.03, 0.26), body)
     m.marker("seat_1", (0.34, bench_y + 0.03, 0.26), body)
-    L.bevel(m, ('coin',), axis="y")                  # 1.50.2 : aretes d'angle biseautees (baguettes a 45 deg)
+    L.round_posts(m, ('coin',))                         # 1.50.3 : montants d'angle en quart de rond
+    L.bevel_long(m, ("galon_av", "galon_fl", "galon_d", "galon_ar"))
     return m
 
 

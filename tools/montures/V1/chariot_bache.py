@@ -113,7 +113,7 @@ def build():
             elif kind == "barrel":
                 L.barrel(m, body, (xc, yc + h / 2, z), w, h)
             else:
-                m.box(body, "sac", (xc - w / 2, yc, z - d / 2), (xc + w / 2, yc + h, z + d / 2), "sack")
+                L.sack(m, body, (xc - w / 2, yc, z - d / 2), (xc + w / 2, yc + h, z + d / 2))
     m.box(body, "arriere", (-XB, FL - 0.24, ZB1), (XB, YB, ZB1 + 0.08), "dplanks")
     m.box(body, "galon_ar", (-0.84, 1.06, ZB1 + 0.08), (0.84, 1.11, ZB1 + 0.1), "trim")
     for x in (-0.5, 0.5):
@@ -126,7 +126,7 @@ def build():
     L.crate(m, body, (-0.42, FL + 0.25, 1.48), (0.6, 0.5, 0.6))
     L.crate(m, body, (0.42, FL + 0.22, 1.5), (0.5, 0.44, 0.5))
     L.barrel(m, body, (0.0, FL + 0.28, 1.56), 0.15, 0.56)
-    m.box(body, "sac", (0.24, FL + 0.44, 1.33), (0.62, FL + 0.66, 1.68), "sack")
+    L.sack(m, body, (0.24, FL + 0.44, 1.33), (0.62, FL + 0.66, 1.68))
 
     # -------------------------------------------------- bache en gradins, arceaux, cadre avant
     sym(body, "bache_flanc", XC - 0.06, XC, YW0, YW1, CZ0, CZ1, {"all": "canvas", "in": "canvas_in"})
@@ -243,7 +243,9 @@ def build():
     s2.rot = (0.0, -90.0, 0.0)
     s3 = m.marker("seat_3", (0.62, 1.35, 0.6), body)
     s3.rot = (0.0, 90.0, 0.0)
-    L.bevel(m, ('poteau_av',), axis="y")                  # 1.50.2 : aretes d'angle biseautees (baguettes a 45 deg)
+    L.round_posts(m, ('poteau_av',))                    # 1.50.3 : montants d'angle en quart de rond
+    for sx in (-1, 1):                                  # bas de caisse galbe
+        L.galbe(m, body, "galbe", XB, FL - 0.3, ZW + 0.02, ZB1 + 0.06, sx, "dplanks", h=0.28, out=0.02, tuck=0.1)
     L.bevel(m, ("lisse_basse",), axis="z")
     return m
 
