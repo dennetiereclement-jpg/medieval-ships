@@ -190,10 +190,11 @@ def troncon(m, bone, name, y0, y1, x, z, r0, r1, mat, n=2, c=0.32, **kw):
                c=c * 2 * min(rx, rz), axis="y", **kw)
 
 
-def tube(m, bone, name, pts, secs, mat, x=0.0, c=0.28, ext=0.3, mats=None, **kw):
+def tube(m, bone, name, pts, secs, mat, x=0.0, c=0.28, ext=0.3, mats=None, ext_debut=None, **kw):
     """Cou ou queue en tube coudé dans le plan (y, z) : pts = points (y, z) de la ligne médiane, secs = sections
     (largeur en x, épaisseur) en chaque point. Un tronçon octogonal (rbox, axe y) par intervalle, tourné sur la
-    tangente et allongé de ext x épaisseur à chaque bout pour fermer le coude : les tronçons se suivent sans marche."""
+    tangente et allongé de ext x épaisseur à chaque bout pour fermer le coude : les tronçons se suivent sans marche.
+    ext_debut : allongement (x épaisseur) du tout premier bout, s'il diffère (0 : le tube s'arrête net sur pts[0])."""
     for i in range(len(pts) - 1):
         (y0, z0), (y1, z1) = pts[i], pts[i + 1]
         dy, dz = y1 - y0, z1 - z0
@@ -201,11 +202,14 @@ def tube(m, bone, name, pts, secs, mat, x=0.0, c=0.28, ext=0.3, mats=None, **kw)
         a = math.degrees(math.asin(dz / L)) * (1 if dy >= 0 else -1)
         w = (secs[i][0] + secs[i + 1][0]) / 2
         dp = (secs[i][1] + secs[i + 1][1]) / 2
-        e = ext * dp
-        cy, cz = (y0 + y1) / 2, (z0 + z1) / 2
-        m.rbox(bone, "%s_%d" % (name, i), (x - w / 2, cy - L / 2 - e, cz - dp / 2), (x + w / 2, cy + L / 2 + e, cz + dp / 2),
+        e1 = ext * dp
+        e0 = (ext_debut if (i == 0 and ext_debut is not None) else ext) * dp
+        uy, uz = dy / L, dz / L
+        cy = (y0 - uy * e0 + y1 + uy * e1) / 2
+        cz = (z0 - uz * e0 + z1 + uz * e1) / 2
+        Lt = L + e0 + e1
+        m.rbox(bone, "%s_%d" % (name, i), (x - w / 2, cy - Lt / 2, cz - dp / 2), (x + w / 2, cy + Lt / 2, cz + dp / 2),
                mats[i] if mats else mat, c=c * min(w, dp), axis="y", rot=(a, 0, 0), origin=(x, cy, cz), ends=False, **kw)
-
 
 def _octo(y, hx, zf, zb, ch, x=0.0):
     """Sommets (x, y, z) d'un octogone horizontal (plan de la carapace), dans l'ordre, en partant du flanc +x."""
