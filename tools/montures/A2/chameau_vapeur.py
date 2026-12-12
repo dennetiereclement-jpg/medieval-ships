@@ -37,6 +37,12 @@ MATS = {
     "pack": ("leather", dict(base="6e4024", stitch_col="b08050")),
     "pack_dark": ("leather", dict(base="4e2e1a", stitch_col="9a7048")),
 }
+# 1.50.3 (V2, passe 4) : cou lissé : un ton par tronçon, du pelage du poitrail (en bas) au ton plus sombre sous la tête
+# (en haut), en huit pas réguliers, peints sans dégradé vertical ni arête sombre (peintre « lisse » de rond_v2.py)
+NC = 8
+MATS.update({"fur_cou%d" % i: ("lisse", dict(base=R.degrade("a87a4a", "926a42", i / (NC - 1)),
+                                             spots=[(R.degrade("9a6e42", "80603a", i / (NC - 1)), 0.20, 2, 4)]))
+             for i in range(NC)})
 
 
 def lantern(m, bone, name, top, w, h):
@@ -169,7 +175,8 @@ def build():
     N = "neck"
     cp, cs = R.courbe([(15.6, -13.8), (20.0, -15.2), (24.6, -16.0), (29.2, -16.5), (33.6, -16.7), (37.8, -16.4)],
                       [(8.2, 11.4), (7.9, 10.8), (7.4, 9.4), (6.8, 7.9), (6.2, 6.7), (5.6, 5.8)], 8)
-    R.tube(m, N, "cou", cp, cs, "fur", mats=["fur"] * 5 + ["fur_shade"] * 3, c=0.3, ext=0.12, ext_debut=0.0)
+    # 1.50.3 (V2, passe 4) : un ton par tronçon, du poitrail à la tête, sans strie (MATS « fur_cou* »)
+    R.tube(m, N, "cou", cp, cs, "fur", mats=["fur_cou%d" % i for i in range(NC)], c=0.3, ext=0.12, ext_debut=0.0)
     m.box(N, "collier", (-3.45, 29.6, -20.8), (3.45, 31.0, -12.9), "halter")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collier_rivet_" + s, (min(sx * 3.45, sx * 3.85), 29.8, -17.4), (max(sx * 3.45, sx * 3.85), 30.8, -16.4), "bronze")

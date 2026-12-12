@@ -271,13 +271,14 @@ def paint_marbre(w, h, face, rng, c):
 def paint_lisse(w, h, face, rng, c):
     """1.50.3 (V2, passe 4) : pelage lisse pour un cou en tronçons (chameau) : aplat peu bruité, taches douces, sans
     dégradé de haut en bas ni arête sombre (pas de biseau) : deux tronçons voisins se raccordent sans strie. Seuls le
-    dessus (un peu éclairé) et le dessous (dans l'ombre) changent de ton."""
+    dessus (à peine éclairé) et le dessous (un peu plus sombre) changent de ton : les bouts des tronçons qui dépassent
+    aux coudes ne font pas de liseré."""
     import montlib
     a = montlib.spots(montlib.base(w, h, c["base"], rng, c.get("noise", 1.4)), c, rng)
     if face == "up":
-        a *= 1.04
+        a *= 1.02
     elif face == "down":
-        a *= 0.78
+        a *= 0.9
     return a
 
 
