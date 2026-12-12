@@ -214,8 +214,8 @@ def build():
     m.box(body, "coussin_cocher", (-0.76, 1.72, -1.92), (0.76, 1.8, ZC0 - 0.02), "cushion")
     m.box(body, "dossier_cocher", (-0.76, 1.8, ZC0 - 0.08), (0.76, 2.0, ZC0 - 0.02), "cushion")
     sym(body, "accoudoir", 0.76, 0.84, 1.72, 1.92, -1.98, ZC0 - 0.02, "mbeam")
-    m.box(body, "marchepied_av", (-0.66, 1.18, -2.42), (0.66, 1.26, zb0), "lbeam")
-    for x in (-0.55, 0.55):
+    m.box(body, "marchepied_av", (-0.52, 1.18, -2.42), (0.52, 1.26, zb0), "lbeam")   # entre les queues des chevaux
+    for x in (-0.42, 0.42):
         m.box(body, "console_av", (x - 0.04, 1.26, -2.38), (x + 0.04, 1.38, zb0), "darkiron")
     # porte-bagages arriere et sa malle
     m.box(body, "porte_bagages", (-0.8, YC + 0.1, ZC1), (0.8, YC + 0.18, ZC1 + 0.46), "lbeam")

@@ -151,7 +151,9 @@ def build():
     # -------------------------------------------------- pont avant : banquette, caisses, fanal, pare-chocs renforce
     m.box(body, "pont", (-1.0, YD - 0.12, ZD0), (1.0, YD, ZC0 - 0.08), {"all": "beam", "up": "floor"})
     sym(body, "ridelle_pont", 0.92, 1.0, YD, YD + 0.14, ZD0 + 0.12, ZC0 - 0.12, "dbeam")
-    m.box(body, "pare_choc", (-1.2, 1.04, ZD0 - 0.16), (1.2, YD + 0.06, ZD0), {"all": "iron", "north": "ironriv"})
+    # pare-chocs en deux moities sous une traverse haute : la queue du triceratops passe dans l'echancrure
+    sym(body, "pare_choc", 0.24, 1.2, 1.04, YD + 0.06, ZD0 - 0.16, ZD0, {"all": "iron", "north": "ironriv"})
+    m.box(body, "traverse_pc", (-0.24, 1.24, ZD0 - 0.03), (0.24, YD + 0.06, ZD0), {"all": "iron", "north": "ironriv"})
     for sx in (-1, 1):
         lo, hi = sorted((sx * 1.2, sx * 1.28))
         m.box(body, "embout_pc", (lo, 1.0, ZD0 - 0.2), (hi, YD + 0.1, ZD0 + 0.02), "gold")

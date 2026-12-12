@@ -19,7 +19,7 @@ R = 0.6             # rayon des roues
 AXZ = 0.48          # essieu (vers l'arriere, comme sur l'image)
 WX = 0.98           # plan median des roues
 FL = 0.72           # dessus du plancher
-HITCH = (0.0, 0.0, -3.0)
+HITCH = (0.0, 0.0, -3.4)
 
 
 def build():
@@ -145,13 +145,13 @@ def build():
     zv = -1.25                                        # volee sous l'avant, pivot sur la cheville
     m.box(body, "cheville", (-0.04, 0.42, zv - 0.04), (0.04, FL - 0.08, zv + 0.04), "iron")
     shaft = m.bone("shaft", body, (0, 0.36, zv))
-    m.box(shaft, "volee", (-0.52, 0.3, zv - 0.06), (0.52, 0.42, zv + 0.06), "beam")
+    m.box(shaft, "volee", (-0.58, 0.3, zv - 0.06), (0.58, 0.42, zv + 0.06), "beam")
     tipz = HITCH[2] - 0.7
     for sx in (-1, 1):
-        a = np.array([sx * 0.44, 0.36, zv])
-        b = np.array([sx * 0.76, 0.86, tipz])
+        a = np.array([sx * 0.5, 0.36, zv])          # evases : les genoux du cheval passent entre les brancards
+        b = np.array([sx * 0.94, 0.86, tipz])
         m.beam(shaft, "brancard", a, b, 0.11, 0.12, "lbeam")
-        lo, hi = sorted((sx * 0.52, sx * 0.56))
+        lo, hi = sorted((sx * 0.58, sx * 0.62))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
         m.box(shaft, "bout", (b[0] - 0.075, b[1] - 0.075, b[2] - 0.09), (b[0] + 0.075, b[1] + 0.075, b[2] + 0.03),
               "gold")
