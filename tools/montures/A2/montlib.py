@@ -156,13 +156,14 @@ def stripes(a, face, c, rng):
 
 
 def paint_fur(w, h, face, rng, c):
-    a = stripes(spots(base(w, h, c["base"], rng, c.get("noise", 2.5)), c, rng), face, c, rng)
-    return bevel(zone(a, face), face, 1.05, 0.9, 0.96)
+    # pelage peu bruité ; ombre plus marquée en bas des flancs et sous le ventre (ombre de contact)
+    a = stripes(spots(base(w, h, c["base"], rng, c.get("noise", 1.6)), c, rng), face, c, rng)
+    return bevel(zone(a, face, 1.07, 0.76, 1.06, 0.64), face, 1.05, 0.9, 0.96)
 
 
 def paint_plain(w, h, face, rng, c):
-    a = spots(base(w, h, c["base"], rng, c.get("noise", 2)), c, rng)
-    return bevel(zone(a, face, 1.05, 0.86), face, c.get("top", 1.06), c.get("bottom", 0.88), 0.95)
+    a = spots(base(w, h, c["base"], rng, c.get("noise", 1.6)), c, rng)
+    return bevel(zone(a, face, 1.05, 0.8, 1.06, 0.66), face, c.get("top", 1.06), c.get("bottom", 0.88), 0.95)
 
 
 def paint_metal(w, h, face, rng, c):
@@ -345,8 +346,10 @@ COMMON = {
 class Model:
     """Un modèle d'animal : os imbriqués (pivot = articulation), cubes absolus au repos, faces peintes une à une."""
 
-    def __init__(self, mid, materials, tex_size=512):
+    def __init__(self, mid, materials, tex_size=512, tone=1.0):
+        """tone : facteur de luminosité de toute la peinture (hors lueurs), pour caler la luminance sur la case."""
         self.id = mid
+        self.tone = float(tone)
         self.mats = dict(COMMON)
         self.mats.update(materials)
         self.tex_size = tex_size
@@ -355,20 +358,24 @@ class Model:
         self.cubes = []
         self._n = 0
         self.off = np.zeros(3)
+        self.poff = np.zeros(3)
 
     # ------------------------------------------------------------------ os et cubes
 
-    def offset(self, d):
-        """Contexte : décale les cubes et pivots écrits dedans de d (px), pour déplacer une partie entière."""
+    def offset(self, d, pivots=True):
+        """Contexte : décale les cubes et pivots écrits dedans de d (px), pour déplacer une partie entière.
+        pivots=False : seuls les cubes bougent, les pivots des os restent où ils sont (contrat des os inchangé)."""
         model = self
 
         class _Ctx:
             def __enter__(self):
-                self.prev = model.off.copy()
+                self.prev = model.off.copy(), model.poff.copy()
                 model.off = model.off + np.asarray(d, float)
+                if pivots:
+                    model.poff = model.poff + np.asarray(d, float)
 
             def __exit__(self, *a):
-                model.off = self.prev
+                model.off, model.poff = self.prev
 
         return _Ctx()
 
@@ -379,7 +386,7 @@ class Model:
     def bone(self, name, pivot, parent=None):
         if name in self.groups:
             raise ValueError("os en double : " + name)
-        pivot = np.asarray(pivot, float) + self.off
+        pivot = np.asarray(pivot, float) + self.poff
         g = dict(name=name, origin=[round(float(x), 4) for x in pivot], children=[], uuid=self.uid("g", name), parent=parent)
         self.groups[name] = g
         if parent is None:
@@ -430,14 +437,15 @@ class Model:
         return self.box(bone, name, center - size / 2, center + size / 2, mat, **kw)
 
     def rbox(self, bone, name, frm, to, mat, c=1.0, axis="z", corners="all", ends=True, hl=1.1, sh=0.86, rot=None,
-             origin=None, skip=(), **kw):
+             origin=None, skip=(), cb=None, **kw):
         """Volume arrondi : boîte dont les arêtes parallèles à axis sont coupées à 45° (largeur c). corners : 'all' (section
         octogonale), 'top' / 'bottom' (deux arêtes du haut / du bas ; pour axis='y' : 'front' / 'back'), ou liste de
         (su, sv) dans le plan de la section (u, v) = (x, y) pour axis z, (z, y) pour x, (x, z) pour y.
         Le cœur est une bande pleine et des bandes plus étroites de c (sans faces superposées) ; chaque biseau est une barre
         carrée de côté c.sqrt(2) tournée de 45° autour de axis, centrée sur le coin intérieur : une seule de ses faces sort,
         pile sur la diagonale du coin coupé (reflet hl pour un biseau du haut, ombre sh pour un biseau du bas). rot/origin
-        tournent tout l'ensemble comme un cube ordinaire. Le volume reste dans la boîte d'origine."""
+        tournent tout l'ensemble comme un cube ordinaire. cb : largeur des biseaux du dessous (coins v-) si elle diffère de c.
+        Le volume reste dans la boîte d'origine."""
         frm, to = np.minimum(np.asarray(frm, float), np.asarray(to, float)), np.maximum(np.asarray(frm, float), np.asarray(to, float))
         A = "xyz".index(axis)
         U, V = {0: (2, 1), 1: (0, 2), 2: (0, 1)}[A]
@@ -450,9 +458,16 @@ class Model:
         else:
             cs = list(corners)
         c = min(c, (to[U] - frm[U]) / 2 - 0.05, (to[V] - frm[V]) / 2 - 0.05)
+        cl = c if cb is None else min(cb, (to[U] - frm[U]) / 2 - 0.05, (to[V] - frm[V]) / 2 - 0.05)
         vlo, vhi = any(sv < 0 for _, sv in cs), any(sv > 0 for _, sv in cs)
         out = []
-        if len({su for su, _ in cs}) == 1 and len(cs) > 1:
+        one_side = len({su for su, _ in cs}) == 1 and len(cs) > 1
+        if one_side:
+            cl = c
+
+        def cs_(sv):
+            return c if sv > 0 else cl
+        if one_side:
             # coins d'un seul côté u : cœur rétréci de c de ce côté, toute la hauteur v, et une bande de côté rétrécie en v
             su0 = cs[0][0]
             a, b = frm.copy(), to.copy()
@@ -472,7 +487,7 @@ class Model:
             vlo = vhi = None
         # bande pleine (toute la largeur u), puis bandes du haut / du bas plus étroites là où il y a des coins coupés
         a, b = frm.copy(), to.copy()
-        a[V] += c if vlo else 0
+        a[V] += cl if vlo else 0
         b[V] -= c if vhi else 0
         if vlo is not None:
             out.append(self.box(bone, name, a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
@@ -483,9 +498,9 @@ class Model:
             if sv > 0:
                 a[V] = to[V] - c
             else:
-                b[V] = frm[V] + c
-            a[U] += c if (-1, sv) in cs else 0
-            b[U] -= c if (1, sv) in cs else 0
+                b[V] = frm[V] + cl
+            a[U] += cs_(sv) if (-1, sv) in cs else 0
+            b[U] -= cs_(sv) if (1, sv) in cs else 0
             out.append(self.box(bone, name + ("_h" if sv > 0 else "_b"), a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
         # barres de biseau : la face qui sort selon le coin (voir la docstring)
         face = {2: {(1, 1): "east", (-1, 1): "up", (-1, -1): "west", (1, -1): "down"},
@@ -496,11 +511,12 @@ class Model:
         Re = rot_bb(rot) if rot is not None else np.eye(3)
         o = np.asarray(origin, float) if origin is not None else (frm + to) / 2
         e = 0.06 if ends else 0.0
-        d = c * math.sqrt(2)
         for su, sv in cs:
+            k = cs_(sv)
+            d = k * math.sqrt(2)
             p = (frm + to) / 2
-            p[U] = (to[U] - c) if su > 0 else (frm[U] + c)
-            p[V] = (to[V] - c) if sv > 0 else (frm[V] + c)
+            p[U] = (to[U] - k) if su > 0 else (frm[U] + k)
+            p[V] = (to[V] - k) if sv > 0 else (frm[V] + k)
             size = np.empty(3)
             size[A] = to[A] - frm[A] - 2 * e
             size[U] = size[V] = d
@@ -731,8 +747,9 @@ class Model:
                 kind, params = self.mats[it["m"]]
                 rng = rng_of(self.id, c["name"], it["f"], it["m"])
                 a = PAINTERS[kind](it["tw"], it["th"], it["f"], rng, params)
-                if c["gain"] != 1.0:
-                    a = a * c["gain"]
+                g = c["gain"] * (1.0 if kind == "glow" else self.tone)
+                if g != 1.0:
+                    a = a * g
                 img[py:py + it["th"], px:px + it["tw"], :3] = a
                 img[py:py + it["th"], px:px + it["tw"], 3] = 255
                 painted.add((px, py))

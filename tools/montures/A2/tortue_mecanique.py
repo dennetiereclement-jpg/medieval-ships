@@ -43,7 +43,7 @@ LEG_Z = {"f": -8.2, "b": 8.4}
 
 
 def build():
-    m = montlib.Model(ID, MATS, tex_size=256)
+    m = montlib.Model(ID, MATS, tex_size=256, tone=0.83)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 12, 0), "root")
     B = "body"
@@ -89,9 +89,11 @@ def build():
         y0, y1 = 16.6 + k * DY, 16.6 + (k + 1) * DY
         c = 2.0 if k < 5 else 1.6
         hw, zf, zb = HW[k], ZF[k], ZB[k]
-        m.box(B, "dome%d" % k, (-hw, y0, zf + c), (hw, y1, zb - c), "shell_top")
-        m.box(B, "dome%d_mi" % k, (-(hw - c / 2), y0, zf + c / 2), (hw - c / 2, y1, zb - c / 2), "shell_top")
-        m.box(B, "dome%d_long" % k, (-(hw - c), y0, zf), (hw - c, y1, zb), "shell_top")
+        # chaque marche a l'arête de côté biseautée ; les trois pièces d'un gradin ont des dessus décalés de 0,03 px
+        # (aucune face superposée dans le même plan, donc pas de scintillement)
+        m.rbox(B, "dome%d" % k, (-hw, y0, zf + c), (hw, y1, zb - c), "shell_top", c=0.35, corners="top")
+        m.box(B, "dome%d_mi" % k, (-(hw - c / 2), y0, zf + c / 2), (hw - c / 2, y1 - 0.03, zb - c / 2), "shell_top")
+        m.box(B, "dome%d_long" % k, (-(hw - c), y0, zf), (hw - c, y1 - 0.06, zb), "shell_top")
     # motif ocre sur le devant (gradin 3), le haut (gradin 7) et les marches du dôme
     for i, (x0, y0, x1, y1) in enumerate(((-6.0, 19.8, -4.6, 21.6), (-4.6, 19.8, -1.4, 20.6), (-1.4, 20.6, 0.2, 21.6),
                                           (1.6, 19.8, 3.0, 21.6), (3.0, 20.8, 6.2, 21.6))):
@@ -100,9 +102,9 @@ def build():
         m.box(B, "motif_haut%d" % i, (x0, 22.8 + (y0 - 22.3) * 0.7, ZF[7] - 0.15), (x1, 22.8 + (y1 - 22.3) * 0.7, ZF[7]), "ochre")
     for i, (x0, x1) in enumerate(((-6.2, -3.4), (-1.0, 0.8), (3.2, 6.0))):
         m.box(B, "motif_marche%d" % i, (x0, 16.6 + 4 * DY, ZF[3] + 0.1), (x1, 16.6 + 4 * DY + 0.15, ZF[4] - 0.1), "ochre")
-    for i, (x0, z0, x1, z1, k) in enumerate(((-10.95, -9.0, -10.35, -6.6, 4), (-10.95, -3.6, -10.35, -2.2, 4),
-                                             (10.35, -9.0, 10.95, -6.6, 4), (-9.45, -6.0, -8.65, -4.6, 6),
-                                             (8.65, 2.0, 9.45, 3.6, 6))):
+    for i, (x0, z0, x1, z1, k) in enumerate(((-10.6, -9.0, -10.35, -6.6, 4), (-10.6, -3.6, -10.35, -2.2, 4),
+                                             (10.35, -9.0, 10.6, -6.6, 4), (-9.1, -6.0, -8.65, -4.6, 6),
+                                             (8.65, 2.0, 9.1, 3.6, 6))):
         yt = 16.6 + (k + 1) * DY
         m.box(B, "motif_gradin%d" % i, (x0, yt, z0), (x1, yt + 0.15, z1), "ochre")
     # ------------------------------------------------------------------ cerclage d'acier riveté, plaques d'écaille, caissons
@@ -139,7 +141,7 @@ def build():
             m.box(B, "chaudiere_barreau_%s%d" % (s, i), (min(sx * 14.0, sx * 14.25), 16.5, z), (max(sx * 14.0, sx * 14.25), 21.1, z + 0.3), "iron")
         g = "gear_x_" + ("1" if s == "l" else "2")
         m.bone(g, gc, B)
-        m.gear(g, "roue_chaudiere_" + s, gc, "x", 4.2, 0.8, mat="gold", teeth=8, segs=16, ring=0.95, tooth=(1.2, 1.0), hub=False)
+        m.gear(g, "roue_chaudiere_" + s, gc, "x", 4.2, 0.8, mat="gold", teeth=8, segs=12, ring=0.95, tooth=(1.2, 1.0), hub=False)
         # évent de laiton au-dessus de la chaudière, sur le gradin (smoke_0 à gauche, smoke_1 à droite)
         vx = sx * 11.8
         m.box(B, "event_pied_" + s, (vx - 0.9, 23.4, 4.1), (vx + 0.9, 24.0, 5.9), "bronze")
@@ -181,7 +183,7 @@ def build():
     m.rbox(N, "cou_pli", (-3.6, 7.2, -14.4), (3.6, 12.0, -13.4), "skin_dark", c=1.3)
     m.bone("head", (0, 10.4, -17.8), N)
     H = "head"
-    m.rbox(H, "crane", (-4.6, 9.4, -28.0), (4.6, 14.3, -17.6), "skin", c=1.6, corners="top")
+    m.rbox(H, "crane", (-4.6, 9.4, -28.0), (4.6, 14.3, -17.6), "skin", c=1.6, cb=1.0, corners="all")
     m.box(H, "crane_dessus", (-2.8, 14.3, -27.2), (2.8, 14.6, -18.0), "skin_moss")
     m.rbox(H, "museau", (-4.0, 9.4, -29.2), (4.0, 13.8, -28.0), "skin", c=1.2, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
@@ -200,9 +202,9 @@ def build():
     m.box("jaw", "machoire_menton", (-3.8, 6.6, -28.8), (3.8, 7.0, -21.2), "skin")
     # ------------------------------------------------------------------ queue minuscule sous le bord arrière
     m.bone("tail", (0, 6.8, 12.6), B)
-    m.box("tail", "queue1", (-1.4, 5.6, 12.6), (1.4, 8.0, 15.0), "skin")
+    m.rbox("tail", "queue1", (-1.4, 5.6, 12.6), (1.4, 8.0, 15.0), "skin", c=0.6)
     m.bone("tail_2", (0, 6.8, 14.8), "tail")
-    m.box("tail_2", "queue2", (-1.0, 5.9, 14.6), (1.0, 7.7, 16.4), "skin")
+    m.rbox("tail_2", "queue2", (-1.0, 5.9, 14.6), (1.0, 7.7, 16.4), "skin", c=0.45)
     m.bone("tail_3", (0, 6.8, 16.2), "tail_2")
     m.box("tail_3", "queue3", (-0.6, 6.2, 16.1), (0.6, 7.4, 17.4), "skin_dark")
     # ------------------------------------------------------------------ pattes en colonnes, griffes pâles
