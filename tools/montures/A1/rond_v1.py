@@ -93,8 +93,11 @@ def prisme(m, bone, name, c, a, b, length, mat, rot=None, sec=8, shrink=0.0, **k
                 ph = phi
                 if sx * sy < 0:
                     ph = -phi
+                # même volume tourné d'un demi-tour (y local vers l'extérieur) : la face vue est « up » sur les plaques
+                # du haut (texturée comme un dessus, claire) et « down » sur celles du bas (comme un dessous, sombre)
+                ph = ph - 180.0 if ph > 90.0 else (ph + 180.0 if ph < -90.0 else ph)
                 out.append(_put(m, bone, name + "_ch", c, R, (sx * mid[0], sy * mid[1], 0), (L + 0.02, th, ln), mat,
-                                Rl=rot_bb((0, 0, ph)), faces=("down" if sy > 0 else "up", "north", "south"), **kh))
+                                Rl=rot_bb((0, 0, ph)), faces=("up" if sy > 0 else "down", "north", "south"), **kh))
     return out
 
 
