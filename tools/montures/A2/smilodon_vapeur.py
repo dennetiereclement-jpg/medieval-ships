@@ -264,10 +264,10 @@ def build():
         piv = (x, 20.0, -12.5)
         m.bone(fl, piv, "root")
         # coude un peu plié : bras incliné vers l'arrière, avant-bras qui revient vers l'avant
-        m.rbox(fl, "epaule_" + s, (x - 3.5, 8.0, -16.8), (x + 3.5, 16.0, -8.4), "fur", c=1.6, axis="y", rot=(-9, 0, 0), origin=piv)
+        m.rbox(fl, "epaule_" + s, (x - 3.0, 8.0, -16.8), (x + 3.0, 16.0, -8.4), "fur", c=1.5, axis="y", rot=(-9, 0, 0), origin=piv)
         lo = (x, 9.6, -12.6)
         m.bone(fl + "_low", lo, fl)
-        m.rbox(fl + "_low", "avant_bras_" + s, (x - 3.4, 2.6, -15.4), (x + 3.4, 9.8, -10.0), "fur_light", c=1.4, axis="y",
+        m.rbox(fl + "_low", "avant_bras_" + s, (x - 2.9, 2.6, -15.4), (x + 2.9, 9.8, -10.0), "fur_light", c=1.3, axis="y",
                rot=(18, 0, 0), origin=lo)
         m.box(fl + "_low", "avant_bras_tache_" + s, (x - 1.8, 5.6, -15.8), (x + 1.8, 9.0, -15.5), "fur_light_shade", rot=(18, 0, 0), origin=lo)
         paw(m, fl + "_low", "patte_av_" + s, x, -15.2, big=True)
@@ -297,7 +297,7 @@ def horn_end(p, d, length, segs, curve):
 
 def paw(m, bone, name, x, z, big=False):
     """Grosse patte de félin : semelle large, quatre doigts devant (plus larges à l'avant)."""
-    k = 1.2 if big else 1.05
+    k = 1.1 if big else 1.05
     # semelle ronde (section octogonale) ; les doigts extérieurs reculent le long du biseau et s'écartent
     m.rbox(bone, name, (x - 3.5 * k, 0, z - 3.4), (x + 3.5 * k, 3.0 * k, z + 2.6), "paw", c=1.5 * k, axis="y")
     for i, dx in enumerate((-2.55, -0.85, 0.85, 2.55)):
