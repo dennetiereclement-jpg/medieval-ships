@@ -14,6 +14,8 @@ longues, plus épaisses et écartées aux coins du caparaçon, cou épais en tub
 bagages avant relevés, croupe sans potence. Passe 2 : cou en U profond en cinq tronçons coniques (base vers l'avant et
 vers le bas, creux sous la tête au niveau de la lanterne), tête plus petite au museau long qui descend, lèvre pendante,
 arcade et licol ; bosse ronde visible entre les sacs ; flancs du caparaçon bombés en trois plaques inclinées.
+Passe 3 : cou épais ancré sur toute la face avant du poitrail, qui monte en s'affinant jusqu'à la tête ; bord avant
+convexe, bord arrière concave (parenthèse vue de profil), huit tronçons sur une ligne médiane lissée.
 """
 import montlib
 import rond_v2 as R
@@ -156,21 +158,24 @@ def build():
     m.bone("lantern_2", (LX2, LY2, LZ2), S)
     m.chain("lantern_2", "chainette_2", (LX2, LY2, LZ2), (LX2, 21.7, LZ2), links=1, mat="iron", size=0.7)
     lantern(m, "lantern_2", "lanterne_2", (LX2, 20.4, LZ2), 2.8, 3.2)
-    # ------------------------------------------------------------------ long cou en U profond (pivot relevé de 2 px)
-    m.bone("neck", (0, 19, -10.5), B)
+    # ------------------------------------------------------------------ long cou épais à la base, en parenthèse
+    # 1.50.3 (V2, passe 3) : comme sur la case, le cou est épais à la base et s'ancre sur toute la face avant du
+    # poitrail, du garrot au bas du poitrail ; il monte en s'affinant jusqu'à la tête. Bord avant convexe (il bombe
+    # de la gorge au bas du poitrail), bord arrière concave (creux sombre devant les paquets) : une parenthèse vue de
+    # profil, la tête en haut et en avant au-dessus d'une base large. Ligne médiane lissée en huit tronçons tournés peu
+    # à peu, de plus en plus fins (base de 11 px d'avant en arrière, 6 px sous la tête), sans coude ni marche ; la base est basse et en avant, hors des
+    # jambes du cavalier, et s'arrête net sous le poitrail. Pivot du cou au centre de la base.
+    m.bone("neck", (0, 18.0, -14.2), B)
     N = "neck"
-    # 1.50.3 (V2, passe 2) : cou en U profond : la base part du poitrail vers l'avant et vers le bas, le creux est sous
-    # la tête au niveau de la lanterne, puis le cou remonte vers la tête ; cinq tronçons coniques, gros à la base,
-    # fins en haut (pivot du cou inchangé)
-    R.tube(m, N, "cou", [(21.0, -10.6), (19.4, -13.2), (19.8, -14.8), (25.4, -16.0), (32.4, -16.2), (38.4, -15.0)],
-           [(7.0, 8.4), (7.0, 8.2), (6.8, 7.8), (6.6, 7.4), (6.2, 6.8), (5.8, 6.2)], "fur",
-           mats=["fur", "fur", "fur_shade", "fur", "fur_shade"], c=0.3)
-    m.box(N, "collier", (-3.15, 29.6, -20.4), (3.15, 31.0, -13.8), "halter", rot=(3, 0, 0), origin=(0, 30.3, -17.1))
+    cp, cs = R.courbe([(15.6, -13.8), (20.0, -15.2), (24.6, -16.0), (29.2, -16.5), (33.6, -16.7), (37.8, -16.4)],
+                      [(8.2, 11.4), (7.9, 10.8), (7.4, 9.4), (6.8, 7.9), (6.2, 6.7), (5.6, 5.8)], 8)
+    R.tube(m, N, "cou", cp, cs, "fur", mats=["fur"] * 5 + ["fur_shade"] * 3, c=0.3, ext=0.12, ext_debut=0.0)
+    m.box(N, "collier", (-3.45, 29.6, -20.8), (3.45, 31.0, -12.9), "halter")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(N, "collier_rivet_" + s, (min(sx * 3.15, sx * 3.55), 29.8, -17.6), (max(sx * 3.15, sx * 3.55), 30.8, -16.6), "bronze")
-    # chaîne dorée drapée en U sur le poitrail, sous le cou (case 09), portée par le cou
-    pts = [(-3.9, 19.4, -12.6), (-3.7, 14.8, -15.4), (-1.4, 13.2, -17.4), (1.4, 13.2, -17.4), (3.7, 14.8, -15.4),
-           (3.9, 19.4, -12.6)]
+        m.box(N, "collier_rivet_" + s, (min(sx * 3.45, sx * 3.85), 29.8, -17.4), (max(sx * 3.45, sx * 3.85), 30.8, -16.4), "bronze")
+    # chaîne dorée en guirlande sous la base du cou, devant le poitrail (case 09), portée par le cou
+    pts = [(-4.5, 18.6, -15.4), (-4.2, 14.4, -18.4), (-1.5, 12.6, -19.8), (1.5, 12.6, -19.8), (4.2, 14.4, -18.4),
+           (4.5, 18.6, -15.4)]
     for i in range(len(pts) - 1):
         m.chain(N, "chaine_poitrail%d" % i, pts[i], pts[i + 1], links=3, mat="gold", size=1.0)
     # ------------------------------------------------------------------ tête plus petite (-15 %), museau long qui descend
@@ -180,7 +185,7 @@ def build():
     # de la lanterne)
     HD = (0.0, -0.4, 3.0)
     with m.offset(HD, pivots=True):
-        m.bone("head", (0, 38.4, -18.8), N)
+        m.bone("head", (0, 37.8, -19.6), N)
         H = "head"
         m.rbox(H, "crane", (-3.3, 38.6, -22.6), (3.3, 45.4, -16.0), "fur", c=1.4, corners="all", cb=0.9)
         m.rbox(H, "nuque", (-2.9, 39.2, -16.2), (2.9, 44.8, -15.0), "fur_shade", c=0.8, axis="x", corners=[(1, 1), (1, -1)])
@@ -209,11 +214,12 @@ def build():
         m.box("jaw", "machoire", (-2.3, 37.8, -28.4), (2.3, 39.4, -22.0), "fur_shade", **JR)
         m.box("jaw", "levre_pendante", (-2.0, 37.2, -27.2), (2.0, 37.9, -24.4), "fur_shade", **JR)
         # lanterne sous le bout du museau, au bout d'une chaînette de trois maillons (case 09)
-        m.box(H, "anneau_tige", (-0.35, 36.6, -29.4), (0.35, 37.6, -28.6), "brass")
-        m.box(H, "anneau", (-0.6, 36.0, -29.5), (0.6, 36.7, -28.5), "brass")
-        m.bone("lantern_1", (0, 36.2, -29.0), H)
-        m.chain("lantern_1", "chainette_1", (0, 36.2, -29.0), (0, 34.8, -29.0), links=2, mat="brass", size=1.0)
-        lantern(m, "lantern_1", "lanterne_1", (0, 33.6, -29.0), 4.0, 3.8)
+        # petite potence de laiton sous le bout du museau, qui porte la lanterne un peu devant
+        m.box(H, "anneau_tige", (-0.35, 37.0, -30.4), (0.35, 37.6, -28.4), "brass")
+        m.box(H, "anneau", (-0.6, 36.2, -30.3), (0.6, 37.0, -29.3), "brass")
+        m.bone("lantern_1", (0, 36.4, -29.8), H)
+        m.chain("lantern_1", "chainette_1", (0, 36.4, -29.8), (0, 34.8, -29.8), links=2, mat="brass", size=1.0)
+        lantern(m, "lantern_1", "lanterne_1", (0, 33.6, -29.8), 4.0, 3.8)
     # ------------------------------------------------------------------ petite queue (pivots inchangés)
     m.bone("tail", (0, 19.0, 18.0), B)
     m.rbox("tail", "queue1", (-1.2, 15.4, 17.4), (1.2, 19.4, 19.2), "fur", c=0.6, axis="y", rot=(-40, 0, 0), origin=(0, 19.0, 18.0))
