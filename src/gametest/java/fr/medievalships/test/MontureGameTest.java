@@ -596,16 +596,20 @@ public final class MontureGameTest {
 		check.accept(villagerOk, t + "les passagers descendent quand elle part");
 
 		// le mur : poussée droit dessus, elle s'arrête sans le traverser ni le casser
+		// 1.50.0 (intégration) : un chariot à voile vent debout n'avance qu'au moteur d'appoint (2 b/s) et n'atteignait pas le
+		// mur en 7 s (12,4 blocs sur 14,6 dans la passe du serveur dédié, selon l'heure du vent) : 16 s pour les voiles
+		MontureFiche wf = server.computeOnServer(srv -> MontureFiches.fiche(id));
+		int wallTicks = wf != null && wf.propulsion() == MontureFiche.Propulsion.VENT ? 320 : 140;
 		r = summonAt(context, server, id, WALL_X + 0.5, Z + 0.5, 0f);
 		if ((Integer) r[0] >= 0) {
 			server.computeOnServer(srv -> {
 				MontureEntity m = active(srv);
 				if (m != null) {
-					m.testDrive(1.0, 0, 140);
+					m.testDrive(1.0, 0, wallTicks);
 				}
 				return null;
 			});
-			context.waitTicks(150);
+			context.waitTicks(wallTicks + 10);
 			Object[] wall = server.computeOnServer(srv -> {
 				MontureEntity m = active(srv);
 				ServerWorld w = srv.getOverworld();
