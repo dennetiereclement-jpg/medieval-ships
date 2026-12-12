@@ -169,7 +169,7 @@ def build():
         m.box(H, "licol_rivet_av_" + s, (min(sx * 3.5, sx * 3.9), 32.5, -23.4), (max(sx * 3.5, sx * 3.9), 33.9, -22.0), "bronze")
         e = "ear_" + s
         m.bone(e, (sx * 3.0, 38.4, -13.4), H)
-        m.box(e, "oreille_" + s, (min(sx * 2.0, sx * 3.8), 38.4, -14.2), (max(sx * 2.0, sx * 3.8), 40.4, -12.8), "fur_shade")
+        m.box(e, "oreille_" + s, (min(sx * 2.0, sx * 3.8), 37.7, -14.2), (max(sx * 2.0, sx * 3.8), 40.4, -12.8), "fur_shade")
         m.box(e, "oreille_creux_" + s, (min(sx * 2.4, sx * 3.4), 38.8, -14.4), (max(sx * 2.4, sx * 3.4), 40.0, -14.2), "fur_dark")
     m.box(H, "muserolle", (-3.5, 32.4, -23.2), (3.5, 33.8, -21.8), "halter")
     m.box(H, "frontal", (-4.0, 36.6, -13.8), (4.0, 37.6, -12.8), "halter")

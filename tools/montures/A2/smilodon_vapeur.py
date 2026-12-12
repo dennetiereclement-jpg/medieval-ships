@@ -116,6 +116,13 @@ def build():
     m.box(S, "tapis", (-7.9, 26.6, -5.0), (7.9, 27.6, 6.4), "saddle")
     m.box(S, "tapis_reins", (-7.7, 25.8, 6.4), (7.7, 26.8, 12.4), "saddle")
     m.box(S, "tapis_croupe", (-7.5, 24.8, 12.4), (7.5, 25.8, 17.6), "saddle")
+    # bords du tapis pliés sur le biseau du dos : ils tombent jusqu'au début du biseau (pas de vide sous le tapis)
+    for k, (z0, z1, yb) in enumerate(((-5.0, 6.4, 26.6), (6.4, 12.4, 25.8), (12.4, 17.6, 24.8))):
+        sl = [t for t in tr if t[0] < z1 and t[1] > z0]
+        hw, ylo = min(t[4] for t in sl), min(t[3] for t in sl) - 2.2
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(S, "tapis_pli_%s%d" % (s, k), (min(sx * (hw - 2.2), sx * hw), ylo, z0), (max(sx * (hw - 2.2), sx * hw), yb + 0.3, z1),
+                  "saddle")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(S, "tapis_pan_" + s, (min(sx * 7.4, sx * 8.0), 22.4, -4.6), (max(sx * 7.4, sx * 8.0), 26.6, 12.0), "saddle")
         m.box(S, "tapis_frange_" + s, (min(sx * 7.4, sx * 8.1), 21.9, -4.8), (max(sx * 7.4, sx * 8.1), 22.5, 12.2), "gold")
