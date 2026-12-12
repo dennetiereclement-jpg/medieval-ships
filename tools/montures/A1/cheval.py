@@ -77,17 +77,19 @@ def jambe(m, body, nm, s, z, front, glow_name):
         m.beam(b, nm + "_jambe", (x, yl(15.4), z + 0.3), (x, yl(10.9), z + 1.6), (5.2, 5.6), "acier")
         kz, bz = z + 1.5, z + 0.6
     lo = m.bone(nm + "_low", b, (x, KNEE, z))
-    m.octo(lo, nm + "_genou", (x, KNEE, kz), "x", 3.3, 5.8, "cuir", stitch=False)
+    # genou d'acier cerclé d'un seul anneau de laiton (photo : segments d'acier gris propres, pas de bandes de cuir)
+    m.octo(lo, nm + "_genou", (x, KNEE, kz), "x", 3.3, 5.8, "acier", rust=0.0)
+    m.octo(lo, nm + "_anneau", (x, KNEE - 0.2, kz), "y", 3.5, 1.0, "laiton")
     if not front:
-        m.cbox(lo, nm + "_jarret_pointe", (x, KNEE + 0.3, kz + 2.4), (4.0, 2.1, 2.1), "cuir", rot=(45, 0, 0), stitch=False)
+        m.cbox(lo, nm + "_jarret_pointe", (x, KNEE + 0.3, kz + 2.4), (4.0, 2.1, 2.1), "acier", rot=(45, 0, 0), rust=0.0)
     jz = (kz + bz) / 2
-    m.beam(lo, nm + "_canon", (x, KNEE - 1.0, kz), (x, yl(4.8), bz), (4.2, 4.6), "acier_sombre")
-    m.octo(lo, nm + "_jambiere", (x, yl(7.2), jz), "y", 3.1, 4.4, "acier_sombre", rust=0.0)  # teinte unie
+    m.beam(lo, nm + "_canon", (x, KNEE - 1.0, kz), (x, yl(4.8), bz), (4.2, 4.6), "acier", rust=0.0)
+    m.octo(lo, nm + "_jambiere", (x, yl(7.2), jz), "y", 3.1, 4.4, "acier", rust=0.0)  # teinte unie
     g = m.bone(glow_name, lo, (x, (KNEE + 3.4) / 2, z - 3.0))
     m.cbox(g, "glow_" + glow_name, (x, yl(7.4), jz - 3.02), (1.5, 1.5, 0.3), "lueur", glow="orange")
     m.cbox(lo, nm + "_hublot", (x, yl(7.4), jz - 2.96), (2.5, 2.5, 0.2), "laiton")
-    m.octo(lo, nm + "_boulet", (x, yl(4.5), bz), "x", 2.6, 4.8, "acier_sombre")
-    m.beam(lo, nm + "_paturon", (x, yl(4.3), bz), (x, 2.6, bz - 1.3), (3.6, 3.2), "acier_sombre")
+    m.octo(lo, nm + "_boulet", (x, yl(4.5), bz), "x", 2.6, 4.8, "acier", rust=0.0)
+    m.beam(lo, nm + "_paturon", (x, yl(4.3), bz), (x, 2.6, bz - 1.3), (3.6, 3.2), "acier", rust=0.0)
     hz = bz - 1.5
     m.octo(lo, nm + "_sabot", (x, 1.0, hz), "y", 3.4, 2.0, "bois")
     m.octo(lo, nm + "_sabot_haut", (x, 2.5, hz), "y", 2.9, 1.2, "bois")
@@ -95,7 +97,7 @@ def jambe(m, body, nm, s, z, front, glow_name):
 
 
 # teinte (1.50.3) : gains de luminance par hauteur (px, gain), calés par bandes sur la photo ; palettes propres à l'animal
-GAINS = ((8.5, 0.703), (25.5, 0.420), (42.5, 1.000))
+GAINS = ((8.5, 0.456), (25.5, 0.391), (42.5, 0.694))
 TEINTES = {}
 
 def build():
@@ -197,7 +199,9 @@ def build():
     m.beam(head, "nez", (0, 43.4, -25.6), (0, 41.8, -35.4), (4.0, 6.0), "fur", **MU)
     for s, k in SIDES:
         m.beam(head, "nez_flanc_" + k, (s * 2.55, 42.3, -26.0), (s * 2.35, 40.8, -34.8), (1.3, 5.2), "fur", **MU)
-    m.rbox(head, "museau", (-3.0, 36.8, -35.0), (3.0, 41.0, -27.0), "fur", c=1.0, axis="z", **MU)
+    # (tête d'acier gris sous le licol de cuir ; seul le bout du museau, devant la muserolle, reste brun)
+    m.rbox(head, "museau", (-3.0, 36.8, -35.0), (3.0, 41.0, -31.8), "fur", c=1.0, axis="z", **MU)
+    m.rbox(head, "museau_acier", (-3.0, 36.8, -31.9), (3.0, 41.0, -27.0), "acier", c=1.0, axis="z", rust=0.0)
     # bout du nez arrondi : coins coupés à 45°, lèvre inférieure 1 px en retrait, naseaux évasés
     m.rbox(head, "museau_bout", (-2.6, 36.8, -37.0), (2.6, 41.0, -34.6), "fur", c=0.9, axis="x", **MU)
     for s, k in SIDES:
@@ -313,6 +317,12 @@ def build():
     m.beam(t3, "queue_3", (0, 20.3 + YT, ZT + 4.2), (0, 17.6 + YT, ZT + 4.4), (2.6, 3.0), "fur", extra=0.4, **CR)
     m.beam(t3, "queue_4", (0, 17.8 + YT, ZT + 4.4), (0, 16.0 + YT, ZT + 4.0), (1.8, 2.2), "fur", extra=0.3, **CR)
     m.beam(t3, "queue_pointe", (0, 16.2 + YT, ZT + 4.0), (0, 15.0 + YT, ZT + 3.5), (1.1, 1.3), "fur", **CR)
+    for e in m.elements:  # tête d'acier gris (chanfrein, crâne, joues, oreilles), bout du museau brun
+        if e.mat == "fur" and e.name.startswith(("crane", "joue", "ganache", "nuque", "nez", "machoire", "oreille", "arcade")):
+            e.mat = "acier"
+            for k_ in ("pal", "cell", "bias"):
+                e.opts.pop(k_, None)
+            e.opts["rust"] = 0.0
     return m
 
 
