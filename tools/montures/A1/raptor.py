@@ -84,8 +84,8 @@ def build():
     m.beam(neck, "cou_gorge", (0, 25.6, -12.6), (0, 32.4, -14.8), (5.2, 2.6), "fur", **BRUN)
     # ------------------------------------------------------------------ tête carrée, mâchoire, dents, œil mécanique
     head = m.bone("head", neck, (0, 36.4, -13.6))
-    m.box(head, "crane", (-4.6, 34.6, -24.0), (4.6, 42.4, -12.4), "fur", **GRIS)
-    m.box(head, "museau", (-4.2, 34.6, -29.6), (4.2, 40.6, -23.6), "fur", **GRIS)
+    m.rbox(head, "crane", (-4.6, 34.6, -24.0), (4.6, 42.4, -12.4), "fur", c=1.2, axis="z", diag=False, **GRIS)
+    m.rbox(head, "museau", (-4.2, 34.6, -29.6), (4.2, 40.6, -23.6), "fur", c=1.0, axis="z", **GRIS)
     m.box(head, "levre_haut", (-4.25, 34.2, -29.4), (4.25, 35.2, -16.0), "fur", pal="raptor_brun", bias=0.1)
     for x in (-2.4, 2.4):
         m.box(head, "narine", (x - 0.6, 38.6, -29.85), (x + 0.6, 39.6, -29.5), "noir")
@@ -103,7 +103,7 @@ def build():
         m.box(head, "dent", (x - 0.55, 32.6, -29.3), (x + 0.55, 34.3, -28.3), "ivoire_blanc")
     # mâchoire articulée
     jaw = m.bone("jaw", head, (0, 33.8, -14.4))
-    m.box(jaw, "machoire", (-3.9, 30.2, -28.6), (3.9, 33.2, -14.4), "fur", **BRUN)
+    m.rbox(jaw, "machoire", (-3.9, 30.2, -28.6), (3.9, 33.2, -14.4), "fur", c=0.8, axis="z", diag=False, **BRUN)
     m.box(jaw, "machoire_menton", (-3.4, 29.6, -28.0), (3.4, 30.3, -18.0), "fur", pal="raptor_brun", bias=0.25)
     for i in range(5):
         z = -27.8 + i * 2.2
@@ -115,6 +115,7 @@ def build():
         g = m.bone("glow_eye_" + k, head, c)
         m.cbox(g, "glow_eye_" + k, c + (s * 0.2, 0, 0), (0.4, 2.8, 2.8), "lueur_turq")
         m.ring(head, "oeil_bague_" + k, c + (s * 0.4, 0, 0), "x", 2.1, 1.1, 0.9, "laiton", n=8)
+        m.box(head, "arcade_" + k, (min(s * 3.6, s * 5.3), 41.0, -20.6), (max(s * 3.6, s * 5.3), 41.9, -15.0), "fur", **GRIS)
         m.box(head, "oeil_tube_" + k, (min(s * 4.6, s * 5.2), 36.2, -16.4), (max(s * 4.6, s * 5.2), 37.2, -12.6), "laiton")
         m.box(head, "casque_montant_" + k, (min(s * 4.55, s * 5.0), 40.4, -18.6), (max(s * 4.55, s * 5.0), 42.9, -16.6), "laiton")
     m.box(head, "casque_bandeau", (-5.0, 42.3, -18.8), (5.0, 43.1, -16.4), "laiton")

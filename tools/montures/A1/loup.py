@@ -138,19 +138,19 @@ def build():
                    origin=(s * HW, y, z), **FUR_CLAIR)
     # ------------------------------------------------------------------ tête carrée, museau fauve, yeux turquoise
     head = m.bone("head", neck, (0, 21.0, -16.8))
-    fur(m, head, "crane", (-6.0, 16.0, -26.4), (6.0, 26.2, -18.6), clair=True)
+    m.rbox(head, "crane", (-6.0, 16.0, -26.4), (6.0, 26.2, -18.6), "fur", c=1.2, axis="z", diag=False, **FUR_CLAIR)
     fur(m, head, "front", (-5.2, 25.6, -25.6), (5.2, 27.0, -19.2))
     for s, k in SIDES:
         fur(m, head, "bajoue_" + k, (min(s * 5.6, s * 6.8), 15.6, -23.4), (max(s * 5.6, s * 6.8), 21.4, -18.0), clair=True,
             rot=(0, s * -8, 0))
-    m.box(head, "museau", (-3.9, 13.6, -33.0), (3.9, 19.8, -25.8), "fur", pal="loup", cell=2, bias=-0.3)
+    m.rbox(head, "museau", (-3.9, 13.6, -33.0), (3.9, 19.8, -25.8), "fur", c=1.0, axis="z", pal="loup", cell=2, bias=-0.3)
     m.box(head, "museau_dessus", (-3.4, 19.8, -31.6), (3.4, 21.0, -25.8), "fur", pal="loup_museau", bias=-0.1)
     m.box(head, "museau_chanfrein", (-2.6, 19.85, -33.1), (2.6, 20.3, -26.0), "fur", pal="loup_museau", bias=0.1)
     m.box(head, "truffe", (-2.4, 18.0, -33.5), (2.4, 20.2, -31.6), "noir")
     m.box(head, "truffe_dessus", (-2.0, 20.2, -33.0), (2.0, 20.8, -31.2), "noir")
     m.box(head, "bouche", (-3.95, 13.9, -33.05), (3.95, 14.3, -27.0), "noir")
     jaw = m.bone("jaw", head, (0, 14.2, -21.0))
-    fur(m, jaw, "machoire", (-3.6, 12.0, -31.6), (3.6, 13.9, -21.0), clair=True)
+    m.rbox(jaw, "machoire", (-3.6, 12.0, -31.6), (3.6, 13.9, -21.0), "fur", c=0.7, axis="z", diag=False, **FUR_CLAIR)
     m.box(jaw, "machoire_menton", (-3.2, 11.4, -30.8), (3.2, 12.1, -22.4), "fur", pal="loup_museau", bias=0.2)
     for x in (-2.6, 2.6):
         m.box(jaw, "croc", (x - 0.5, 13.9, -31.2), (x + 0.5, 15.0, -30.4), "ivoire")

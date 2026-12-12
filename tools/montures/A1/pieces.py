@@ -103,13 +103,21 @@ def quad_leg(m, parent, name, top, upper, lower, foot, knee_y, mats, glow_name=N
     x, ty, z = top
     b = m.bone(name, parent, top)
     uw, ud = upper
-    m.box(b, name + "_haut", (x - uw / 2, knee_y - 0.4, z - ud / 2), (x + uw / 2, ty + 0.6, z + ud / 2), mats[0])
+    # cuisse / avant-bras pleins en haut, plus fins au-dessus du genou (jambe conique)
+    mid_u = knee_y + 0.45 * (ty + 0.6 - knee_y)
+    m.box(b, name + "_haut", (x - uw / 2, mid_u, z - ud / 2), (x + uw / 2, ty + 0.6, z + ud / 2), mats[0])
+    m.box(b, name + "_haut_fin", (x - uw / 2 + 0.6, knee_y - 0.4, z - ud / 2 + 0.5), (x + uw / 2 - 0.6, mid_u + 0.1, z + ud / 2 - 0.5),
+          mats[0])
     lo = m.bone(name + "_low", b, (x, knee_y, z))
     lw, ld = lower
     fw, fd, fh = foot
     m.box(lo, name + "_genou", (x - uw / 2 - 0.25, knee_y - 1.0, z - ud / 2 - 0.25), (x + uw / 2 + 0.25, knee_y + 0.9, z + ud / 2 + 0.25),
           mats[1])
-    m.box(lo, name + "_bas", (x - lw / 2, fh - 0.2, z - ld / 2), (x + lw / 2, knee_y - 0.8, z + ld / 2), mats[2])
+    # canon : plein sous le genou, plus fin vers la cheville
+    mid_l = (knee_y - 0.8) - 0.55 * ((knee_y - 0.8) - (fh - 0.2))
+    m.box(lo, name + "_bas", (x - lw / 2, mid_l, z - ld / 2), (x + lw / 2, knee_y - 0.8, z + ld / 2), mats[2])
+    m.box(lo, name + "_bas_canon", (x - lw / 2 + 0.6, fh - 0.2, z - ld / 2 + 0.5), (x + lw / 2 - 0.6, mid_l + 0.1, z + ld / 2 - 0.5),
+          mats[2])
     m.box(lo, name + "_pied", (x - fw / 2, 0, z - fd / 2 - 0.4), (x + fw / 2, fh, z + fd / 2 - 0.4), mats[3])
     if glow_name:
         g = m.bone(glow_name, lo, (x, (knee_y + fh) / 2, z - ld / 2))

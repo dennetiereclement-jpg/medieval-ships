@@ -86,13 +86,13 @@ def build():
             m.cbox(neck, "clou_" + k, (s * 6.2, y, -19.15), (0.8, 0.8, 0.4), "laiton")
     # ------------------------------------------------------------------ tête massive : crâne, joues, chanfrein, groin
     head = m.bone("head", neck, (0, 24.0, -17.5))
-    m.box(head, "crane", (-7.0, 17.0, -29.0), (7.0, 28.6, -18.4), "fur", pal="sanglier")
+    m.rbox(head, "crane", (-7.0, 17.0, -29.0), (7.0, 28.6, -18.4), "fur", c=1.4, axis="z", diag=False, pal="sanglier")
     m.box(head, "nuque", (-6.6, 26.0, -20.2), (6.6, 28.0, -18.4), "fur", pal="sanglier")
-    m.box(head, "joue", (-7.6, 15.5, -28.4), (7.6, 22.4, -19.0), "fur", pal="sanglier")
-    m.box(head, "chanfrein", (-5.4, 13.4, -36.6), (5.4, 19.4, -28.4), "fur", pal="sanglier")
-    m.box(head, "machoire", (-6.0, 9.6, -36.0), (6.0, 15.6, -23.0), "fur", pal="sanglier", bias=0.2)
+    m.rbox(head, "joue", (-7.6, 15.5, -28.4), (7.6, 22.4, -19.0), "fur", c=1.0, axis="y", diag=False, pal="sanglier")
+    m.rbox(head, "chanfrein", (-5.4, 13.4, -36.6), (5.4, 19.4, -28.4), "fur", c=1.2, axis="z", diag=False, pal="sanglier")
+    m.rbox(head, "machoire", (-6.0, 9.6, -36.0), (6.0, 15.6, -23.0), "fur", c=1.2, axis="z", diag=False, pal="sanglier", bias=0.2)
     m.box(head, "levre", (-6.2, 11.4, -36.1), (6.2, 11.8, -23.4), "noir")
-    m.box(head, "groin", (-5.2, 7.8, -41.4), (5.2, 15.4, -36.0), "fur", pal="sanglier_groin", cell=2)
+    m.rbox(head, "groin", (-5.2, 7.8, -41.4), (5.2, 15.4, -36.0), "fur", c=1.4, axis="z", pal="sanglier_groin", cell=2)  # disque octogonal
     for x in (-2.8, 0.0, 2.8):
         m.box(head, "narine", (x - 0.7, 10.4, -41.65), (x + 0.7, 12.6, -41.3), "noir")
     # visière du casque, presque droite, posée devant le crâne
@@ -101,6 +101,11 @@ def build():
     m.box(head, "glow_visiere", (-5.8, 23.0, -34.5), (5.8, 24.8, -34.1), "lueur_grille")
     m.box(head, "visiere_fente_cadre", (-6.4, 24.8, -34.6), (6.4, 25.4, -34.0), "laiton")
     m.box(head, "visiere_fente_cadre", (-6.4, 22.4, -34.6), (6.4, 23.0, -34.0), "laiton")
+    for s, k in SIDES:  # arêtes verticales de la visière biseautées (baguettes à 45°)
+        m.cbox(head, "visiere_biseau_" + k, (s * 7.3, 22.7, -34.0), (0.8, 8.6, 0.8), "acier", rot=(0, 45, 0), hl=1.15, rust=0.15)
+        # arcade au-dessus de l'œil
+        m.box(head, "arcade_" + k, (min(s * 6.9, s * 8.3), 20.6, -28.2), (max(s * 6.9, s * 8.3), 21.7, -24.6), "fur", pal="sanglier",
+              bias=0.15)
     # ------------------------------------------------------------------ plaque du casque (construite à plat puis basculée)
     TOP, ZR, LONG = 31.4, -18.2, 16.46
     n0 = len(m.elements)
