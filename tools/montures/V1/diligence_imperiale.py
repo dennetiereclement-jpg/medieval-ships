@@ -1,8 +1,10 @@
-"""Monture 13 -- DILIGENCE IMPERIALE (1.50.0, equipe V1) : habitacle ferme d'acajou a panneaux filetes d'or, poteaux
-sombres, corniche debordante a angles dores, vitraux encadres d'or et rideaux rouges (cloth_*), porte vitree au milieu
-de chaque flanc sous un grand medaillon ovale au lion, trois marches dorees sous chaque porte (les seules marches
-permises), galerie de toit a rambardes de laiton et pommeaux dores chargee de bagages, quatre lanternes allumees aux
-angles, coffre avant et banquette du cocher, porte-bagages arriere, avant-train tournant sur sellette (steer_front),
+"""Monture 13 -- DILIGENCE IMPERIALE (1.50.0, equipe V1) : habitacle ferme d'acajou richement dore : montants d'angle
+dores, moulures dorees autour des vitres, des panneaux et de la porte, corniche debordante a angles dores, vitraux et
+rideaux rouges drapes de part et d'autre de chaque vitre (cloth_*), porte vitree au milieu de chaque flanc sous un grand
+medaillon dore au lion en saillie (il deborde sur la corniche), trois marches dorees sous chaque porte (les seules
+marches permises), galerie de toit a balustres et grosses boules dorees aux coins, chargee de bagages, quatre lanternes
+dorees allumees aux angles, bas de caisse galbe qui descend entre les essieux, petites roues cerclees de fer a moyeux
+dores, coffre avant et banquette du cocher, porte-bagages arriere, avant-train tournant sur sellette (steer_front),
 timon entre deux chevaux (shaft) ; aucune banniere pendante.
 
 Attelage : 2 cheval_mecanique de part et d'autre du timon (hitch_0 a gauche, hitch_1 a droite).
@@ -18,7 +20,7 @@ import vlib as L  # noqa: E402
 import vtex  # noqa: E402
 
 MID = "diligence_imperiale"
-R = 0.48                    # rayon des roues
+R = 0.42                    # rayon des roues (petites roues, comme sur la planche)
 ZF, ZR = -1.1, 1.1          # essieux
 WX = 1.06                   # plan median des roues
 WW = 0.24
@@ -60,22 +62,30 @@ def build():
     m.box(body, "plafond", (-XW + 0.08, YE - 0.06, ZC0 + 0.08), (XW - 0.08, YE, ZC1 - 0.08), "dplanks")
     # soubassement sombre, poteaux d'angle et de porte, moulures dorees
     sym(body, "soubassement", XW, XW + 0.05, YC + 0.06, YF + 0.02, ZC0, ZC1, "mbeam")
-    for (z0, z1) in ((ZC0 - 0.06, ZC0 + 0.08), (-0.5, -0.38), (0.38, 0.5), (ZC1 - 0.08, ZC1 + 0.06)):
-        sym(body, "poteau", XW - 0.06, XW + 0.06, YF + 0.02, YE, z0, z1, "mbeam")
+    for k, (z0, z1) in enumerate(((ZC0 - 0.06, ZC0 + 0.08), (-0.5, -0.38), (0.38, 0.5), (ZC1 - 0.08, ZC1 + 0.06))):
+        corner = k in (0, 3)
+        sym(body, "poteau", XW - 0.06, XW + 0.06, YF + 0.02, YE, z0, z1, "trimriv" if corner else "mbeam")
         sym(body, "chapiteau", XW - 0.08, XW + 0.08, YE - 0.1, YE - 0.04, z0 - 0.02, z1 + 0.02, "gold")
-        sym(body, "filet_poteau", XW + 0.06, XW + 0.075, YF + 0.1, YE - 0.14, (z0 + z1) / 2 - 0.02,
-            (z0 + z1) / 2 + 0.02, "gold")
+        sym(body, "base_poteau", XW - 0.08, XW + 0.08, YF, YF + 0.1, z0 - 0.02, z1 + 0.02, "gold")
+        if not corner:
+            sym(body, "filet_poteau", XW + 0.06, XW + 0.08, YF + 0.1, YE - 0.1, (z0 + z1) / 2 - 0.035,
+                (z0 + z1) / 2 + 0.035, "trim")
     for zs in ((ZC0 + 0.08, -0.5), (0.5, ZC1 - 0.08)):
-        sym(body, "moulure_b", XW, XW + 0.03, 1.78, 1.83, zs[0], zs[1], "trim")
-        sym(body, "moulure_h", XW, XW + 0.03, 2.6, 2.65, zs[0], zs[1], "trim")
+        sym(body, "moulure_b", XW, XW + 0.035, 1.78, 1.84, zs[0], zs[1], "trim")
+        sym(body, "moulure_h", XW, XW + 0.035, 2.6, 2.66, zs[0], zs[1], "trim")
     # panneaux d'acajou sous les vitres, vitres encadrees d'or, lambrequins
     for (z0, z1) in WIN:
         sym(body, "panneau", XW, XW + 0.025, YF + 0.06, 1.74, z0, z1, {"all": "mbeam", "out": "mpanel"})
+        sym(body, "cadre_pan", XW, XW + 0.05, YF + 0.02, YF + 0.06, z0 - 0.04, z1 + 0.04, "trim")
+        sym(body, "cadre_pan", XW, XW + 0.05, 1.74, 1.78, z0 - 0.04, z1 + 0.04, "trim")
+        sym(body, "cadre_pan", XW, XW + 0.05, YF + 0.06, 1.74, z0 - 0.04, z0, "trim")
+        sym(body, "cadre_pan", XW, XW + 0.05, YF + 0.06, 1.74, z1, z1 + 0.04, "trim")
         sym(body, "vitre", XW, XW + 0.02, YW0, YW1, z0, z1, {"all": "gold", "out": "window"})
-        sym(body, "cadre_v", XW, XW + 0.05, YW0 - 0.04, YW0, z0 - 0.04, z1 + 0.04, "trim")
-        sym(body, "cadre_v", XW, XW + 0.05, YW1, YW1 + 0.04, z0 - 0.04, z1 + 0.04, "trim")
-        sym(body, "cadre_v", XW, XW + 0.05, YW0, YW1, z0 - 0.04, z0, "trim")
-        sym(body, "cadre_v", XW, XW + 0.05, YW0, YW1, z1, z1 + 0.04, "trim")
+        sym(body, "cadre_v", XW, XW + 0.06, YW0 - 0.05, YW0, z0 - 0.05, z1 + 0.05, "trim")
+        sym(body, "cadre_v", XW, XW + 0.06, YW1, YW1 + 0.05, z0 - 0.05, z1 + 0.05, "trim")
+        sym(body, "cadre_v", XW, XW + 0.06, YW0, YW1, z0 - 0.05, z0, "trim")
+        sym(body, "cadre_v", XW, XW + 0.06, YW0, YW1, z1, z1 + 0.05, "trim")
+        sym(body, "meneau", XW + 0.02, XW + 0.04, YW0, YW1, (z0 + z1) / 2 - 0.015, (z0 + z1) / 2 + 0.015, "gold")
         sym(body, "lambrequin", XW, XW + 0.09, YW1 + 0.04, YW1 + 0.13, z0 - 0.12, z1 + 0.12,
             {"all": "redcloth", "down": "trim_h"})
     # porte vitree au milieu de chaque flanc
@@ -86,20 +96,41 @@ def build():
     sym(body, "cadre_porte", XW + 0.03, XW + 0.07, 1.92, 2.28, -0.24, -0.2, "trim")
     sym(body, "cadre_porte", XW + 0.03, XW + 0.07, 1.92, 2.28, 0.2, 0.24, "trim")
     sym(body, "poignee", XW + 0.03, XW + 0.08, 1.7, 1.78, 0.22, 0.29, "gold")
+    sym(body, "chambranle", XW, XW + 0.05, YF + 0.04, 2.4, -0.38, -0.34, "trim")
+    sym(body, "chambranle", XW, XW + 0.05, YF + 0.04, 2.4, 0.34, 0.38, "trim")
     sym(body, "linteau_porte", XW, XW + 0.06, 2.4, 2.46, -0.38, 0.38, "trim")
-    # grand medaillon ovale au lion au-dessus de chaque porte (debordant sur la corniche)
+    # grand medaillon dore au lion au-dessus de chaque porte, en saillie et debordant sur la corniche :
+    # socle contre la paroi, cartouche dore en gradins (ovale), champ peint au lion, volutes et cimier
     for sx in (-1, 1):
         f = "east" if sx > 0 else "west"
-        m.plane(body, "medaillon", (sx * (XK + 0.045), 2.68, 0.0), (0, 0.72, 0.62), f, "medallion")
+        sym(body, "socle_medaillon", XW, XK + 0.02, 2.47, 2.58, -0.18, 0.18, "gold", side=(sx,))
+        sym(body, "socle_medaillon", XW, XK + 0.02, 2.58, YE, -0.28, 0.28, "gold", side=(sx,))
+        for (y0, y1, hw) in ((2.47, 2.58, 0.2), (2.58, 2.72, 0.3), (2.72, 3.08, 0.42), (3.08, 3.18, 0.32),
+                             (3.18, 3.25, 0.17)):
+            sym(body, "cartouche", XK + 0.02, XK + 0.07, y0, y1, -hw, hw, "gold", side=(sx,))
+        m.box(body, "champ_medaillon", (min(sx * (XK + 0.07), sx * (XK + 0.085)), 2.5, -0.37),
+              (max(sx * (XK + 0.07), sx * (XK + 0.085)), 3.2, 0.37), {"all": "gold", f: "medallion"})
+        for sz in (-1, 1):
+            za, zb = sorted((sz * 0.42, sz * 0.5))
+            sym(body, "volute", XK + 0.02, XK + 0.06, 2.8, 3.0, za, zb, "gold", side=(sx,))
+        sym(body, "cimier", XK + 0.02, XK + 0.06, 3.25, 3.33, -0.07, 0.07, "gold", side=(sx,))
     # rideaux rouges de part et d'autre des vitres (ondulent)
     nc = 0
     for (z0, z1) in WIN:
         for zc in (z0 - 0.02, z1 + 0.02):
             for sx in (-1, 1):
                 cb = m.bone("cloth_%d" % nc, body, (sx * (XW + 0.12), YW1 + 0.13, zc))
-                lo, hi = sorted((sx * (XW + 0.1), sx * (XW + 0.14)))
-                m.box(cb, "rideau", (lo, YW0 - 0.14, zc - 0.1), (hi, YW1 + 0.13, zc + 0.1), "curtain")
-                m.box(cb, "embrasse", (lo - 0.02, 2.0, zc - 0.12), (hi + 0.02, 2.06, zc + 0.12), "gold")
+                # drape : trois plis en relief alterne au-dessus de l'embrasse, chute plus etroite dessous
+                for j in range(3):
+                    za = zc - 0.15 + j * 0.1
+                    d = 0.14 if j % 2 == 0 else 0.125
+                    lo, hi = sorted((sx * (XW + 0.1), sx * (XW + d)))
+                    m.box(cb, "rideau", (lo, 2.06, za), (hi, YW1 + 0.13, za + 0.1), "redcloth")
+                lo, hi = sorted((sx * (XW + 0.1), sx * (XW + 0.135)))
+                m.box(cb, "rideau_bas", (lo, YW0 - 0.16, zc - 0.1), (hi, 2.0, zc + 0.1), "redcloth")
+                lo, hi = sorted((sx * (XW + 0.095), sx * (XW + 0.145)))
+                m.box(cb, "embrasse", (lo, 2.0, zc - 0.13), (hi, 2.06, zc + 0.13), "gold")
+                m.box(cb, "ourlet", (lo, YW0 - 0.2, zc - 0.125), (hi, YW0 - 0.16, zc + 0.125), "gold")
                 nc += 1
     # face avant : petite vitre ; face arriere : embleme peint
     m.box(body, "vitre_av", (-0.4, 2.05, ZC0 - 0.02), (0.4, 2.55, ZC0), {"all": "gold", "north": "window"})
@@ -118,27 +149,46 @@ def build():
     sym(body, "corniche", XW, XK, YE, YK, ZC0 - 0.12, ZC1 + 0.12, "mbeam")
     m.box(body, "corniche_av", (-XW, YE, ZC0 - 0.12), (XW, YK, ZC0), "mbeam")
     m.box(body, "corniche_ar", (-XW, YE, ZC1), (XW, YK, ZC1 + 0.12), "mbeam")
-    sym(body, "frise", XK, XK + 0.02, YE + 0.05, YE + 0.1, ZC0 - 0.08, ZC1 + 0.08, "trim")
+    sym(body, "frise", XK, XK + 0.02, YE + 0.04, YE + 0.11, ZC0 - 0.08, ZC1 + 0.08, "trim")
+    sym(body, "bordure_corniche", XK - 0.05, XK, YK, YK + 0.04, ZC0 - 0.05, ZC1 + 0.05, "trim")
     m.box(body, "toit", (-XK + 0.06, YK, ZC0 - 0.06), (XK - 0.06, YK + 0.08, ZC1 + 0.06), "dplanks")
     corners = [(sx, z) for sx in (-1, 1) for z in (ZC0 - 0.12, ZC1 + 0.12)]
     for sx, z in corners:
         lo, hi = sorted((sx * (XK - 0.08), sx * (XK + 0.06)))
-        m.box(body, "angle_dore", (lo, YE - 0.06, z - 0.07), (hi, YK + 0.05, z + 0.07), "gold")
+        m.box(body, "angle_dore", (lo, YE - 0.06, z - 0.07), (hi, YK + 0.12, z + 0.07), "gold")
     yr = YK + 0.08
     rz = (-1.28, 0.0, 1.32)
+    def balustre(x, z):
+        m.box(body, "balustre", (x - 0.017, yr, z - 0.017), (x + 0.017, yr + 0.2, z + 0.017), "brass")
+        m.box(body, "balustre_galbe", (x - 0.038, yr + 0.07, z - 0.038), (x + 0.038, yr + 0.13, z + 0.038), "gold")
+
     for sx in (-1, 1):
         for z in rz:
+            corner = z != 0.0
             m.box(body, "montant_galerie", (sx * 0.9 - 0.04, yr, z - 0.04), (sx * 0.9 + 0.04, yr + 0.32, z + 0.04),
-                  "mbeam")
-            m.box(body, "pommeau", (sx * 0.9 - 0.07, yr + 0.32, z - 0.07), (sx * 0.9 + 0.07, yr + 0.45, z + 0.07),
-                  "gold")
-            m.box(body, "pommeau_bout", (sx * 0.9 - 0.035, yr + 0.45, z - 0.035),
-                  (sx * 0.9 + 0.035, yr + 0.5, z + 0.035), "gold")
+                  "trim" if corner else "mbeam")
+            if corner:      # grosse boule doree (deux carres croises) sur un collet
+                m.box(body, "collet", (sx * 0.9 - 0.06, yr + 0.32, z - 0.06), (sx * 0.9 + 0.06, yr + 0.36, z + 0.06),
+                      "gold")
+                m.cbox(body, "boule", (sx * 0.9, yr + 0.45, z), (0.18, 0.15, 0.18), "gold")
+                m.cbox(body, "boule", (sx * 0.9, yr + 0.45, z), (0.15, 0.2, 0.15), "gold", rot=(0, 45, 0))
+                m.box(body, "boule_bout", (sx * 0.9 - 0.03, yr + 0.55, z - 0.03), (sx * 0.9 + 0.03, yr + 0.6, z + 0.03),
+                      "gold")
+            else:
+                m.box(body, "pommeau", (sx * 0.9 - 0.07, yr + 0.32, z - 0.07),
+                      (sx * 0.9 + 0.07, yr + 0.45, z + 0.07), "gold")
+                m.box(body, "pommeau_bout", (sx * 0.9 - 0.035, yr + 0.45, z - 0.035),
+                      (sx * 0.9 + 0.035, yr + 0.5, z + 0.035), "gold")
         for z0, z1 in zip(rz[:-1], rz[1:]):
             m.box(body, "rambarde", (sx * 0.9 - 0.03, yr + 0.2, z0 + 0.04), (sx * 0.9 + 0.03, yr + 0.26, z1 - 0.04),
                   "brassb")
+            nb = int(round((z1 - z0) / 0.16))
+            for j in range(1, nb):
+                balustre(sx * 0.9, z0 + (z1 - z0) * j / nb)
     for z in (rz[0], rz[-1]):
         m.box(body, "rambarde_t", (-0.86, yr + 0.2, z - 0.03), (0.86, yr + 0.26, z + 0.03), "brassb")
+        for j in range(1, 11):
+            balustre(-0.9 + 1.8 * j / 11, z)
     L.crate(m, body, (0.0, yr + 0.22, -0.6), (0.9, 0.44, 0.5))
     m.box(body, "rouleau", (-0.66, yr, 0.2), (0.66, yr + 0.26, 0.46), {"all": ("roll", "stretch", {}),
                                                                        "east": "end", "west": "end"})
@@ -173,13 +223,19 @@ def build():
         m.box(body, "console_ar", (x - 0.04, YC - 0.12, ZC1 + 0.38), (x + 0.04, YC + 0.1, ZC1 + 0.44), "darkiron")
     L.crate(m, body, (0.0, YC + 0.18 + 0.25, ZC1 + 0.24), (1.3, 0.5, 0.38))
 
+    # -------------------------------------------------- bas de caisse galbe : trois gradins qui descendent entre les
+    # essieux, hors du balayage des roues avant braquees a 30 deg et a distance des roues arriere ; filets dores
+    for (y0, y1, hx, z0, z1) in ((0.9, YC, 0.98, -0.6, 0.56), (0.72, 0.9, 0.9, -0.12, 0.5), (0.6, 0.72, 0.78, 0.0, 0.4)):
+        m.box(body, "bas_caisse", (-hx, y0, z0), (hx, y1, z1), {"all": "mbeam", "east": "mpanel", "west": "mpanel"})
+        sym(body, "filet_caisse", hx, hx + 0.035, y0, y0 + 0.04, z0, z1, "trim")
+
     # -------------------------------------------------- trois marches sous chaque porte
     for k, (y, xo) in enumerate(((1.0, 0.26), (0.68, 0.46), (0.36, 0.66))):
-        sym(body, "marche", XW, XW + xo, y - 0.08, y, -0.25, 0.25, {"all": "lbeam", "up": "planks"})
+        sym(body, "marche", XW, XW + xo, y - 0.08, y, -0.25, 0.25, {"all": "gold", "up": "brassplate"})
         sym(body, "nez_marche", XW + xo - 0.04, XW + xo + 0.02, y - 0.1, y + 0.02, -0.27, 0.27, "trim")
         for z in (-0.21, 0.21):
             sym(body, "limon", XW + xo - 0.1, XW + xo - 0.06, y, (YC + 0.06) if k == 0 else (y + 0.32 - 0.08),
-                z - 0.025, z + 0.025, "darkiron")
+                z - 0.025, z + 0.025, "brass")
 
     # -------------------------------------------------- quatre lanternes aux angles de la corniche
     nl = 0
@@ -190,7 +246,7 @@ def build():
             m.box(body, "potence_bout", hook + [-0.04, 0.0, -0.04], hook + [0.04, 0.08, 0.04], "gold")
     for i, (sx, sz, z) in enumerate([(sx, sz, z) for sx in (-1, 1) for sz, z in ((-1, ZC0 - 0.12), (1, ZC1 + 0.12))]):
         hook = (sx * (XK + 0.24), YE - 0.03, z + sz * 0.16)
-        lb, top = L.lantern(m, body, i, hook, w=0.3, gh=0.34, drop=0.02)
+        lb, top = L.lantern(m, body, i, hook, w=0.3, gh=0.34, drop=0.02, frame="gold", cap="brass")
         m.marker("smoke_%d" % i, top + [0, 0.04, 0], body)
 
     # -------------------------------------------------- avant-train tournant, train arriere
@@ -203,7 +259,8 @@ def build():
         m.box(steer, "ressort_av", (sx * 0.7 - 0.06, R + 0.06, ZF - 0.36), (sx * 0.7 + 0.06, R + 0.1, ZF + 0.36),
               "iron")
         L.wheel(m, steer, "wheel_f" + ("r" if sx > 0 else "l"), (sx * WX, R, ZF), R, width=WW, n_rim=10, spokes=6,
-                rim_h=0.14, hub_s=0.36, side=sx, spoke_w=0.09)
+                rim_h=0.13, hub_s=0.34, side=sx, spoke_w=0.08,
+                mat_hub="gold")
     m.box(root, "essieu_ar", (-0.92, R - 0.06, ZR - 0.06), (0.92, R + 0.06, ZR + 0.06), "darkiron")
     for sx in (-1, 1):
         # ressorts elliptiques entre l'essieu arriere et le chassis
@@ -214,7 +271,8 @@ def build():
                 side=(sx,))
         sym(body, "jumelle", 0.5, 0.6, R + 0.18, YC - 0.18, ZR - 0.06, ZR + 0.06, "ironriv", side=(sx,))
         L.wheel(m, root, "wheel_b" + ("r" if sx > 0 else "l"), (sx * WX, R, ZR), R, width=WW, n_rim=10, spokes=6,
-                rim_h=0.14, hub_s=0.36, side=sx, spoke_w=0.09)
+                rim_h=0.13, hub_s=0.34, side=sx, spoke_w=0.08,
+                mat_hub="gold")
 
     # -------------------------------------------------- timon entre les deux chevaux
     zp = ZF - 0.25

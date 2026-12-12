@@ -383,7 +383,7 @@ def _covered(r0, rects):
 
 # ---------------------------------------------------------------- primitives communes
 def wheel(m, parent, name, hub, r, width=0.26, n_rim=12, spokes=8, rim_h=0.17, hub_s=0.34, side=-1,
-          spoke_w=0.09, plate=True, gear_teeth=True, mat_rim="iron"):
+          spoke_w=0.09, plate=True, gear_teeth=True, mat_rim="iron", mat_hub="brass"):
     """Roue a rayons dans le plan y-z (axe x), os name (pivot = moyeu). Jante de n_rim troncons de fer epais
     (boulonnes, alternes), rayons de bois dore, moyeu de laiton a platine carree et dents, chapeau de fer.
     side = signe de x de l'exterieur."""
@@ -410,8 +410,8 @@ def wheel(m, parent, name, hub, r, width=0.26, n_rim=12, spokes=8, rim_h=0.17, h
         m.cbox(b, name + "_rayon", c, (spoke_w, L, spoke_w), {"all": ("spoke", "bandv", {}), "up": "end",
                                                                "down": "end"}, rot=(a, 0, 0))
     # moyeu : deux carres a 45 deg + platine + chapeau
-    m.cbox(b, name + "_moyeu", hub, (width + 0.12, hub_s * 0.8, hub_s * 0.8), "brass", rot=(45, 0, 0))
-    m.cbox(b, name + "_moyeu2", hub, (width + 0.06, hub_s * 0.8, hub_s * 0.8), "brass")
+    m.cbox(b, name + "_moyeu", hub, (width + 0.12, hub_s * 0.8, hub_s * 0.8), mat_hub, rot=(45, 0, 0))
+    m.cbox(b, name + "_moyeu2", hub, (width + 0.06, hub_s * 0.8, hub_s * 0.8), mat_hub)
     if plate:
         px = hub + np.array([side * (width / 2 + 0.07), 0, 0])
         m.cbox(b, name + "_platine", px, (0.05, hub_s, hub_s), {"all": "gold", ("east" if side > 0 else "west"):

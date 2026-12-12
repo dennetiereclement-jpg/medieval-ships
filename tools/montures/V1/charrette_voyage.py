@@ -67,7 +67,7 @@ def build():
     # -------------------------------------------------- flancs de l'habitacle, banquette, dossier sculpte
     for sx in (-1, 1):
         m.box(body, "ridelle", (sx * 0.76 - 0.03, FL, -0.46), (sx * 0.76 + 0.03, 1.34, 0.5), "planks")
-        m.box(body, "lisse", (sx * 0.76 - 0.075, 1.34, -0.46), (sx * 0.76 + 0.075, 1.43, 0.5), "lbeam")
+        m.box(body, "lisse", (sx * 0.76 - 0.075, 1.34, -0.46), (sx * 0.76 + 0.075, 1.43, 0.5), "brassb")
         m.box(body, "montant_r", (sx * 0.76 - 0.085, FL - 0.02, 0.0), (sx * 0.76 + 0.085, 1.34, 0.1), "beam")
     bench_y = 1.18
     m.box(body, "caisson_banc", (-0.7, FL, 0.04), (0.7, bench_y - 0.1, 0.48), "planks_v")
@@ -139,7 +139,7 @@ def build():
     # -------------------------------------------------- roues
     for sx, nm in ((-1, "wheel_l"), (1, "wheel_r")):
         L.wheel(m, root, nm, (sx * WX, R, AXZ), R, width=0.22, n_rim=12, spokes=8, rim_h=0.15, hub_s=0.32, side=sx,
-                spoke_w=0.08)
+                spoke_w=0.08, mat_hub="gold")
 
     # -------------------------------------------------- brancards (suivent le cheval) et leur bequille
     zv = -1.25                                        # volee sous l'avant, pivot sur la cheville
