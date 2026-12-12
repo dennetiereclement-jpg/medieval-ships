@@ -72,8 +72,9 @@ def build():
     # corps dodu en goutte : section octogonale (ventre arrondi sous la frange), gros poitrail bombé
     # corps en oeuf : sept tranches à section octogonale ; le poitrail blanc bombe le plus haut (sous le cou) et rentre
     # vers le bas, la croupe se resserre en dôme sous l'éventail
-    egg = ((-15.2, -13.2, 15.6, 20.8, 3.6, 1.5, 1.6, "plume_blanche"), (-13.2, -11.2, 14.2, 21.8, 4.6, 1.8, 2.2, "plume_blanche"),
-           (-11.2, -8.0, 12.0, 22.4, 5.4, 1.8, 2.2, "feather_light"), (-8.0, 5.0, 11.2, 23.8, 5.5, 2.2, 1.6, "feather"),
+    # (passe 4f) poitrail crème plus gros et plus bas, qui bombe devant le cou et s'élargit plus que lui : corps dodu
+    egg = ((-16.4, -14.0, 13.4, 21.0, 4.8, 2.0, 2.6, "plume_blanche"), (-14.0, -11.2, 12.0, 22.2, 5.9, 2.4, 2.8, "plume_blanche"),
+           (-11.2, -8.0, 11.0, 22.6, 5.95, 2.2, 2.4, "feather_light"), (-8.0, 5.0, 11.2, 23.8, 5.5, 2.2, 1.6, "feather"),
            (5.0, 8.4, 11.6, 23.6, 5.4, 2.2, 1.6, "feather"), (8.4, 10.8, 12.4, 22.6, 4.8, 2.0, 1.4, "feather"),
            (10.8, 12.6, 13.6, 21.2, 3.8, 1.5, 1.2, "feather_shade"))
     for i, (z0, z1, y0, y1, hw, c, cb, mt) in enumerate(egg):
@@ -81,7 +82,7 @@ def build():
         m.rbox(B, "tronc%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=c, cb=cb, corners="all", ends=i in (0, 1, 5, 6))
     m.box(B, "ventre", (-4.6, 10.0, -9), (4.6, 11.2, 8), "feather_shade")
     # plumes blanches en écailles sur le poitrail, sous le cou : le bas de chaque plume est soulevé vers l'avant
-    for r, (yt, zf, xs) in enumerate(((17.6, -15.2, (-1.8, 0.0, 1.8)), (16.0, -15.2, (-0.9, 0.9)))):
+    for r, (yt, zf, xs) in enumerate(((17.6, -16.4, (-2.0, 0.0, 2.0)), (15.8, -16.4, (-1.0, 1.0)))):
         for k, xc in enumerate(xs):
             m.box(B, "ecaille%d_%d" % (r, k), (xc - 1.0, yt - 2.0, zf - 0.4), (xc + 1.0, yt, zf),
                   "plume_blanche" if (r + k) % 2 == 0 else "plume_creme", rot=(24, 0, 0), origin=(xc, yt, zf))
@@ -104,7 +105,7 @@ def build():
         nrm = np.array([sx * 0.7071, 0.7071, 0.0])
         ctr = np.array([sx * (5.5 - 1.1), 21.6 + 1.1, -4.5]) + nrm * 0.24
         m.cbox(B, "sangle_flanc_" + s, ctr, (0.45, 1.4, 7.0), "goggle_strap", rot=(0, 0, 45 * sx), origin=ctr)
-        ctr2 = np.array([sx * (5.1 - 0.9), 20.6 + 0.9, -9.45]) + nrm * 0.24
+        ctr2 = np.array([sx * (5.65 - 1.1), 20.4 + 1.1, -9.45]) + nrm * 0.24
         m.cbox(B, "sangle_raccord_" + s, ctr2, (0.45, 1.4, 2.9), "goggle_strap", rot=(0, 0, 45 * sx), origin=ctr2)
         cr = ctr + nrm * 0.37 + np.array([0, 0, -1.4])
         m.cbox(B, "sangle_rivet_" + s, cr, (0.3, 1.0, 1.0), "brass", rot=(0, 0, 45 * sx), origin=cr)
@@ -179,27 +180,28 @@ def build():
     N = "neck"
     # cou épais et plumeux d'un seul tenant avec le poitrail : quatre tronçons octogonaux en S, larges à la base et plus
     # fins sous la tête, crème à stries brunes ; plumes en écailles devant et qui débordent sur les côtés
-    neck = ((16.2, 23.2, -15.6, -5.0, 5.0, 2.0, 0, (0, 19.0, -10.0)),
+    # (passe 4f) base du cou plus épaisse, qui descend dans le poitrail : un seul volume continu jusqu'au ventre
+    neck = ((15.4, 23.2, -15.8, -5.0, 5.4, 2.1, 0, (0, 19.0, -10.0)),
             (22.6, 27.4, -16.0, -8.4, 4.4, 1.9, -9, (0, 22.8, -12.2)),
-            (26.8, 30.8, -16.2, -8.6, 4.2, 1.7, -2, (0, 26.8, -12.4)),
-            (30.2, 33.8, -16.4, -9.0, 3.9, 1.6, 8, (0, 30.2, -12.7)))
+            (26.8, 30.8, -16.2, -8.6, 4.5, 1.8, -2, (0, 26.8, -12.4)),
+            (30.2, 33.8, -16.4, -9.0, 4.2, 1.7, 8, (0, 30.2, -12.7)))
     for i, (y0, y1, z0, z1, hw, cc, ang, o) in enumerate(neck):
         mat = {"north": "plume_blanche", "all": "plume_blanche" if i < 2 else "feather_head"}
         m.rbox(N, "cou%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=cc, axis="y", rot=(ang, 0, 0) if ang else None,
                origin=o if ang else None)
-    for r, (yt, zf, xs, ang) in enumerate(((20.2, -15.6, (-2.4, 0.0, 2.4), 0), (26.4, -16.4, (-1.4, 1.4), -9))):
+    for r, (yt, zf, xs, ang) in enumerate(((22.0, -15.8, (-2.4, 0.0, 2.4), 0), (26.4, -16.4, (-1.4, 1.4), -9))):
         for k, xc in enumerate(xs):
             m.box(N, "cou_ecaille%d_%d" % (r, k), (xc - 1.2, yt - 2.2, zf - 0.4), (xc + 1.2, yt, zf),
                   "plume_creme" if (r + k) % 2 else "plume_blanche", rot=(24 + ang, 0, 0), origin=(xc, yt, zf))
     for s, sx in (("l", -1), ("r", 1)):
         # mèches sur les côtés du cou, le bas soulevé vers l'extérieur
-        for k, (yt, hw, z0, z1) in enumerate(((19.8, 5.0, -14.0, -11.4), (25.6, 4.3, -14.2, -11.2))):
+        for k, (yt, hw, z0, z1) in enumerate(((20.8, 5.4, -14.0, -11.4), (25.6, 4.3, -14.2, -11.2))):
             m.box(N, "cou_meche_%s%d" % (s, k), (min(sx * hw, sx * (hw + 0.4)), yt - 2.4, z0), (max(sx * hw, sx * (hw + 0.4)), yt, z1),
                   "plume_creme" if k % 2 else "plume_blanche", rot=(0, 0, sx * 22), origin=(sx * hw, yt, (z0 + z1) / 2))
-    m.rbox(N, "collier", (-5.4, 21.4, -16.0), (5.4, 23.0, -4.6), "goggle_strap", c=2.1, axis="y")
+    m.rbox(N, "collier", (-5.8, 21.4, -16.2), (5.8, 23.0, -4.6), "goggle_strap", c=2.2, axis="y")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(N, "collier_boucle_" + s, (min(sx * 5.4, sx * 5.9), 20.9, -12.6), (max(sx * 5.4, sx * 5.9), 23.5, -10.4), "brass")
-        m.box(N, "collier_rivet_" + s, (min(sx * 5.9, sx * 6.2), 21.6, -12.0), (max(sx * 5.9, sx * 6.2), 22.8, -11.0), "rivet")
+        m.box(N, "collier_boucle_" + s, (min(sx * 5.8, sx * 6.3), 20.9, -12.6), (max(sx * 5.8, sx * 6.3), 23.5, -10.4), "brass")
+        m.box(N, "collier_rivet_" + s, (min(sx * 6.3, sx * 6.6), 21.6, -12.0), (max(sx * 6.3, sx * 6.6), 22.8, -11.0), "rivet")
     # ------------------------------------------------------------------ grosse tête : bec crochu, lunettes, huppe
     m.bone("head", (0, 32, -12.0), N)
     H = "head"
