@@ -51,12 +51,12 @@ class MonturesV1Test {
 			"charrette_voyage", List.of("wheel_l", "wheel_r", "shaft", "hitch_0", "lantern_0", "glow_0", "seat_1"),
 			"chariot_bache", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_fl", "steer_fr", "shaft", "hitch_0",
 					"cloth_0", "cloth_1", "lantern_0", "glow_0", "seat_1", "seat_2", "seat_3"),
-			"diligence_imperiale", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_front", "shaft", "hitch_0",
+			"diligence_imperiale", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_fl", "steer_fr", "shaft", "hitch_0",
 					"hitch_1", "cloth_0", "cloth_7", "lantern_0", "lantern_3", "glow_0", "seat_1", "seat_2", "seat_3", "seat_4"),
 			"chariot_grue", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_fl", "steer_fr", "shaft", "hitch_0",
 					"crane", "crane_arm", "crate", "gear_x_0", "gear_x_3", "piston_0", "piston_1", "smoke_0", "lantern_0", "glow_0",
 					"seat_1"),
-			"fourgon_blinde", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_front", "shaft", "hitch_0",
+			"fourgon_blinde", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_fl", "steer_fr", "shaft", "hitch_0",
 					"smoke_0", "smoke_1", "lantern_0", "lantern_2", "glow_0", "seat_1", "seat_2", "seat_3", "seat_4"));
 
 	/** Places (conducteur compris), animal, nombre d'animaux et vitesse de course conseillée (§1.4) de chaque véhicule. */

@@ -3,9 +3,9 @@ dores, moulures dorees autour des vitres, des panneaux et de la porte, corniche 
 rideaux rouges drapes de part et d'autre de chaque vitre (cloth_*), porte vitree au milieu de chaque flanc sous un grand
 medaillon dore au lion en saillie (il deborde sur la corniche), trois marches dorees sous chaque porte (les seules
 marches permises), galerie de toit a balustres et grosses boules dorees aux coins, chargee de bagages, quatre lanternes
-dorees allumees aux angles, bas de caisse galbe qui descend entre les essieux, petites roues cerclees de fer a moyeux
-dores, coffre avant et banquette du cocher, porte-bagages arriere, avant-train tournant sur sellette (steer_front),
-timon entre deux chevaux (shaft) ; aucune banniere pendante.
+dorees allumees aux angles ; depuis la 1.50.1 la caisse est basse, posee entre des roues cerclees de fer montees a
+l'exterieur des flancs sur des fusees dorees (les roues avant braquent chacune sur sa fusee : steer_fl, steer_fr),
+coffre avant et banquette du cocher, porte-bagages arriere, timon entre deux chevaux (shaft) ; aucune banniere pendante.
 
 Attelage : 2 cheval_mecanique de part et d'autre du timon (hitch_0 a gauche, hitch_1 a droite).
 Places : 5 (seat_0 cocher sur le coffre avant ; seat_1 a seat_4 dans l'habitacle, deux banquettes face a face).
