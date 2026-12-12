@@ -1,6 +1,6 @@
 """Monture 15 -- FOURGON BLINDE (1.50.0, equipe V1) : caisse d'acier gris clair a plaques rivetees, basse, trapue et
-large, posee juste au-dessus de petites roues ; entre les essieux une jupe d'acier descend en gradins et decoupe les
-passages de roue. Trois fenetres etroites eclairees et deux meurtrieres lumineuses de chaque cote, embleme au lion peint
+large, posee juste au-dessus de petites roues ; des jupes d'acier rivetees descendent jusqu'a mi-hauteur des roues,
+qui braquent sur leurs fusees derriere elles. Trois fenetres etroites eclairees et deux meurtrieres lumineuses de chaque cote, embleme au lion peint
 sur la tole et sur la porte arriere (aucune banniere pendante), toit en dome de plaques dorees barre d'arceaux de fer
 sombre rivetes, deux cheminees de vapeur, chaine pendue a l'angle arriere, porte arriere a deux battants et cadenas dore.
 A l'avant, un pont bas : banquette du conducteur, caisses arrimees, fanal pose, lanternes allumees aux angles et devant
@@ -20,10 +20,11 @@ import vtex  # noqa: E402
 
 MID = "fourgon_blinde"
 R = 0.5
-WX = 1.12                    # plan median des roues (sous le debord des flancs)
+WX = 0.82                    # plan median des roues, sous la caisse, derriere les jupes (fusees directrices)
 WW = 0.3
 ZF, ZR = -1.3, 1.15          # essieux
-YC = 1.12                    # dessous de la caisse, juste au-dessus du haut des roues (l'avant-train tourne dessous)
+YJ = 0.45                    # bas des jupes (a hauteur des moyeux)
+YC = 1.12                    # dessous du caisson, juste au-dessus du haut des roues
 YF = 1.24                    # plancher
 XW = 1.3                     # flancs (caisse large)
 ZC0, ZC1 = -1.55, 1.65       # caisse blindee
@@ -60,12 +61,11 @@ def build():
           {"all": "darkiron", "up": "floor"})
     sym(body, "plinthe", XW - 0.02, XW + 0.05, YC, YF + 0.06, ZC0 + 0.02, ZC1 - 0.02, {"all": "ironriv", "up": "iron"})
 
-    # -------------------------------------------------- jupe d'acier entre les essieux : passages de roue decoupes
-    for (y0, z0, z1) in ((0.66, -0.15, 0.5), (0.9, -0.35, -0.15), (0.9, 0.5, 0.66)):
-        m.box(body, "jupe", (-XW, y0, z0), (XW, YC, z1), {"all": "darkiron", "east": "steelriv", "west": "steelriv"})
-    sym(body, "jupe_bord", XW, XW + 0.04, 0.66, 0.74, -0.15, 0.5, "ironriv")
-    for z in (-0.15, 0.5):
-        sym(body, "jupe_montant", XW, XW + 0.05, 0.74, YC, z - 0.04, z + 0.04, "ironriv")
+    # -------------------------------------------------- jupes d'acier : elles cachent la moitie haute des roues
+    sym(body, "jupe", XW - 0.08, XW, YJ, YC, ZC0, ZC1, {"all": "darkiron", "out": "steelriv"})
+    sym(body, "jupe_bord", XW, XW + 0.04, YJ, YJ + 0.08, ZC0 + 0.02, ZC1 - 0.02, "ironriv")
+    for z in (-1.3, -0.62, 0.0, 0.62, 1.15):
+        sym(body, "jupe_montant", XW, XW + 0.035, YJ + 0.08, YC, z - 0.04, z + 0.04, "ironriv")
 
     # -------------------------------------------------- parois d'acier a plaques rivetees, fenetres, meurtrieres
     sym(body, "paroi", XW - 0.08, XW, YF, YE, ZC0, ZC1, {"all": "steel", "up": None})
@@ -119,7 +119,7 @@ def build():
     for sx in (-1, 1):
         for (z0, z1) in ((ZC0 - 0.08, ZC0 + 0.06), (ZC1 - 0.06, ZC1 + 0.08)):
             lo, hi = sorted((sx * (XW - 0.06), sx * (XW + 0.09)))
-            m.box(body, "angle", (lo, YC + 0.02, z0), (hi, YE, z1), "ironriv")
+            m.box(body, "angle", (lo, YJ + 0.02, z0), (hi, YE, z1), "ironriv")
 
     # -------------------------------------------------- toit en dome de plaques dorees, arceaux sombres rivetes
     m.box(body, "corniche", (-XW - 0.12, YE, ZC0 - 0.12), (XW + 0.12, YE + 0.1, ZC1 + 0.12), "ironriv")
@@ -199,30 +199,29 @@ def build():
     for i, (hk, w, gh) in enumerate(hooks):
         L.lantern(m, body, i, hk, w=w, gh=gh, drop=0.0)
 
-    # -------------------------------------------------- avant-train tournant (sous la caisse), train arriere
-    steer = m.bone("steer_front", root, (0, R, ZF))
-    m.box(steer, "essieu_av", (-0.95, R - 0.07, ZF - 0.07), (0.95, R + 0.07, ZF + 0.07), "darkiron")
-    m.box(steer, "sellette", (-0.66, R + 0.07, ZF - 0.12), (0.66, YC - 0.2, ZF + 0.12), "dbeam")
-    m.cbox(steer, "rond", (0, YC - 0.17, ZF), (0.8, 0.06, 0.8), "brass")
-    m.cbox(steer, "rond", (0, YC - 0.17, ZF), (0.79, 0.055, 0.79), "brass", rot=(0, 45, 0))
+    # -------------------------------------------------- essieux fixes, roues avant sur fusees (sous la caisse)
+    for z, nm in ((ZF, "essieu_av"), (ZR, "essieu_ar")):
+        m.box(root, nm, (-(WX - 0.2), R - 0.07, z - 0.07), (WX - 0.2, R + 0.07, z + 0.07), "darkiron")
     for sx in (-1, 1):
-        m.box(steer, "ressort_av", (sx * 0.76 - 0.06, R + 0.07, ZF - 0.4), (sx * 0.76 + 0.06, R + 0.11, ZF + 0.4),
-              "iron")
-        m.box(steer, "ressort_av", (sx * 0.76 - 0.05, R + 0.11, ZF - 0.26), (sx * 0.76 + 0.05, R + 0.15, ZF + 0.26),
-              "iron")
-        L.wheel(m, steer, "wheel_f" + ("r" if sx > 0 else "l"), (sx * WX, R, ZF), R, width=WW, n_rim=12, spokes=8,
-                rim_h=0.17, hub_s=0.4, side=sx, spoke_w=0.09)
-    m.box(root, "essieu_ar", (-0.95, R - 0.07, ZR - 0.07), (0.95, R + 0.07, ZR + 0.07), "darkiron")
-    for sx in (-1, 1):
+        sd = "r" if sx > 0 else "l"
+        st = m.bone("steer_f" + sd, root, (sx * WX, R, ZF))
+        lo, hi = sorted((sx * (WX - 0.24), sx * (WX - 0.1)))
+        m.box(st, "fusee", (lo, R - 0.09, ZF - 0.09), (hi, R + 0.09, ZF + 0.09), "ironriv")
+        L.wheel(m, st, "wheel_f" + sd, (sx * WX, R, ZF), R, width=WW, n_rim=12, spokes=8, rim_h=0.17, hub_s=0.4,
+                side=sx, spoke_w=0.09)
+        m.box(root, "fusee_ar", (lo, R - 0.09, ZR - 0.09), (hi, R + 0.09, ZR + 0.09), "ironriv")
+        # suspension avant : support et bride entre le chassis et l'essieu
+        sym(body, "support_av", 0.3, 0.42, R + 0.09, YC + 0.02, ZF - 0.08, ZF + 0.08, "darkiron", side=(sx,))
+        sym(body, "bride_av", 0.27, 0.45, R - 0.1, R + 0.09, ZF - 0.1, ZF + 0.1, "ironriv", side=(sx,))
         for k, w in enumerate((0.9, 0.66, 0.42)):
-            sym(body, "lame_ar", 0.46, 0.6, R + 0.07 + 0.04 * k, R + 0.11 + 0.04 * k, ZR - w / 2, ZR + w / 2, "iron",
+            sym(body, "lame_ar", 0.38, 0.52, R + 0.07 + 0.04 * k, R + 0.11 + 0.04 * k, ZR - w / 2, ZR + w / 2, "iron",
                 side=(sx,))
-            sym(body, "lame_ar", 0.46, 0.6, YC - 0.2 - 0.04 * k, YC - 0.16 - 0.04 * k, ZR - w / 2, ZR + w / 2,
+            sym(body, "lame_ar", 0.38, 0.52, YC - 0.2 - 0.04 * k, YC - 0.16 - 0.04 * k, ZR - w / 2, ZR + w / 2,
                 "iron", side=(sx,))
-        sym(body, "jumelle", 0.47, 0.59, R + 0.19, YC - 0.28, ZR - 0.06, ZR + 0.06, "ironriv", side=(sx,))
-        sym(body, "bride_ar", 0.44, 0.62, YC - 0.16, YC - 0.1, ZR - 0.1, ZR + 0.1, "darkiron", side=(sx,))
-        L.wheel(m, root, "wheel_b" + ("r" if sx > 0 else "l"), (sx * WX, R, ZR), R, width=WW, n_rim=12, spokes=8,
-                rim_h=0.17, hub_s=0.4, side=sx, spoke_w=0.09)
+        sym(body, "jumelle", 0.39, 0.51, R + 0.19, YC - 0.28, ZR - 0.06, ZR + 0.06, "ironriv", side=(sx,))
+        sym(body, "bride_ar", 0.36, 0.54, YC - 0.16, YC - 0.1, ZR - 0.1, ZR + 0.1, "darkiron", side=(sx,))
+        L.wheel(m, root, "wheel_b" + sd, (sx * WX, R, ZR), R, width=WW, n_rim=12, spokes=8, rim_h=0.17, hub_s=0.4,
+                side=sx, spoke_w=0.09)
 
     # -------------------------------------------------- lourds brancards vers le triceratops
     zv = ZD0 + 0.18
@@ -276,7 +275,7 @@ FICHE = {
 
 WHEELS = ["wheel_fl", "wheel_fr", "wheel_bl", "wheel_br"]
 LANTERNS = ["lantern_%d" % i for i in range(3)]
-REQUIRED = ["root", "body", "steer_front", "shaft", "hitch_0", "smoke_0", "smoke_1", "glow_0"] + \
+REQUIRED = ["root", "body", "steer_fl", "steer_fr", "shaft", "hitch_0", "smoke_0", "smoke_1", "glow_0"] + \
     ["seat_%d" % i for i in range(5)] + WHEELS + LANTERNS
 
 
@@ -297,7 +296,7 @@ def cams():
 def poses():
     c = L.cam(40, 16, 14, (0, 1.6, -0.6), fov=32)
     return [
-        ("Avant-train +30°, brancards +15°", {"steer_front": (0, 30, 0), "shaft": (0, 15, 0)}, c),
+        ("Fusées +25°, brancards +15°", {"steer_fl": (0, 25, 0), "steer_fr": (0, 25, 0), "shaft": (0, 15, 0)}, c),
         ("Caisse roulis 3° / tangage 2°, lanternes 20°", {"body": (2, 0, 3), "lantern_0": (20, 0, 0),
                                                          "lantern_1": (20, 0, 0), "lantern_2": (0, 0, 20)}, c),
     ]
@@ -305,8 +304,9 @@ def poses():
 
 def checks():
     out = []
-    for a in (-30, 30):
-        out.append(("braquage %+d" % a, {"steer_front": (0, a, 0)}, ["steer_front"], []))
+    for a in (-25, 25):
+        out.append(("braquage %+d" % a, {"steer_fl": (0, a, 0), "steer_fr": (0, a, 0)}, ["steer_fl", "steer_fr"],
+                    ["essieu"]))
     for yaw in (-15, 15):
         for pitch in (-10, 10):
             out.append(("brancards lacet %+d tangage %+d" % (yaw, pitch), {"shaft": (pitch, yaw, 0)}, ["shaft"], []))
@@ -315,9 +315,10 @@ def checks():
     for a in (-25, 25):
         out.append(("lanternes tangage %+d" % a, {ln: (a, 0, 0) for ln in LANTERNS}, LANTERNS, []))
         out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
-    for a in (-1, 1):   # virage : avant-train et brancards tournent dans le meme sens
-        out.append(("braquage %+d et brancards %+d" % (30 * a, 15 * a),
-                    {"steer_front": (0, 30 * a, 0), "shaft": (0, 15 * a, 0)}, ["shaft"], []))
+    for a in (-1, 1):   # virage : fusees et brancards tournent dans le meme sens
+        out.append(("braquage %+d et brancards %+d" % (25 * a, 15 * a),
+                    {"steer_fl": (0, 25 * a, 0), "steer_fr": (0, 25 * a, 0), "shaft": (0, 15 * a, 0)}, ["shaft"],
+                    []))
     return out
 
 

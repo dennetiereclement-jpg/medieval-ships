@@ -31,9 +31,27 @@ ZC0, ZC1 = -1.48, 1.52      # habitacle
 YE = 2.86                   # haut des parois (dessous de la corniche)
 YK = 3.02                   # haut de la corniche
 XK = 1.12                   # debord de la corniche
-HITCH = [(-0.7, 0.0, -4.15), (0.7, 0.0, -4.15)]
+HITCH = [(-0.85, 0.0, -4.15), (0.85, 0.0, -4.15)]    # ecartes : le timon passe entre les harnais
+# repere final (la caisse est dessinee dans l'ancien repere ci-dessus, puis recalee, voir remap)
+YFN = 0.72                  # plancher de l'habitacle, entre les roues
+KX, KY = 0.88, 1.12         # resserrement des flancs, allongement de l'habitacle
+RN = 0.45                   # rayon des roues
+WXN = 1.3                   # plan median des roues, hors des flancs (fusees directrices)
+WWN = 0.24
+ZFN, ZRN = -1.0, 1.05       # essieux, aux angles de la caisse
 WIN = ((-1.14, -0.62), (0.62, 1.14))    # vitres laterales (z)
 YW0, YW1 = 1.86, 2.5                    # vitres (y)
+
+
+def remap(bone, fx, fy):
+    """Recale un os et sa descendance : x -> fx(x), y -> fy(y) (boites, origines, pivots, reperes)."""
+    for b in bone.boxes:
+        b.lo = np.array([fx(b.lo[0]), fy(b.lo[1]), b.lo[2]])
+        b.hi = np.array([fx(b.hi[0]), fy(b.hi[1]), b.hi[2]])
+        b.origin = np.array([fx(b.origin[0]), fy(b.origin[1]), b.origin[2]])
+    bone.pivot = np.array([fx(bone.pivot[0]), fy(bone.pivot[1]), bone.pivot[2]])
+    for c in bone.children:
+        remap(c, fx, fy)
 
 
 def build():
@@ -223,20 +241,6 @@ def build():
         m.box(body, "console_ar", (x - 0.04, YC - 0.12, ZC1 + 0.38), (x + 0.04, YC + 0.1, ZC1 + 0.44), "darkiron")
     L.crate(m, body, (0.0, YC + 0.18 + 0.25, ZC1 + 0.24), (1.3, 0.5, 0.38))
 
-    # -------------------------------------------------- bas de caisse galbe : trois gradins qui descendent entre les
-    # essieux, hors du balayage des roues avant braquees a 30 deg et a distance des roues arriere ; filets dores
-    for (y0, y1, hx, z0, z1) in ((0.9, YC, 0.98, -0.6, 0.56), (0.72, 0.9, 0.9, -0.12, 0.5), (0.6, 0.72, 0.78, 0.0, 0.4)):
-        m.box(body, "bas_caisse", (-hx, y0, z0), (hx, y1, z1), {"all": "mbeam", "east": "mpanel", "west": "mpanel"})
-        sym(body, "filet_caisse", hx, hx + 0.035, y0, y0 + 0.04, z0, z1, "trim")
-
-    # -------------------------------------------------- trois marches sous chaque porte
-    for k, (y, xo) in enumerate(((1.0, 0.26), (0.68, 0.46), (0.36, 0.66))):
-        sym(body, "marche", XW, XW + xo, y - 0.08, y, -0.25, 0.25, {"all": "gold", "up": "brassplate"})
-        sym(body, "nez_marche", XW + xo - 0.04, XW + xo + 0.02, y - 0.1, y + 0.02, -0.27, 0.27, "trim")
-        for z in (-0.21, 0.21):
-            sym(body, "limon", XW + xo - 0.1, XW + xo - 0.06, y, (YC + 0.06) if k == 0 else (y + 0.32 - 0.08),
-                z - 0.025, z + 0.025, "brass")
-
     # -------------------------------------------------- quatre lanternes aux angles de la corniche
     nl = 0
     for sx in (-1, 1):
@@ -248,50 +252,6 @@ def build():
         hook = (sx * (XK + 0.24), YE - 0.03, z + sz * 0.16)
         lb, top = L.lantern(m, body, i, hook, w=0.3, gh=0.34, drop=0.02, frame="gold", cap="brass")
         m.marker("smoke_%d" % i, top + [0, 0.04, 0], body)
-
-    # -------------------------------------------------- avant-train tournant, train arriere
-    steer = m.bone("steer_front", root, (0, R, ZF))
-    m.box(steer, "essieu_av", (-0.92, R - 0.06, ZF - 0.06), (0.92, R + 0.06, ZF + 0.06), "darkiron")
-    m.box(steer, "sellette", (-0.62, R + 0.06, ZF - 0.1), (0.62, 0.92, ZF + 0.1), "mbeam")
-    m.cbox(steer, "rond", (0, 0.95, ZF), (0.7, 0.06, 0.7), "brass")
-    m.cbox(steer, "rond", (0, 0.95, ZF), (0.69, 0.055, 0.69), "brass", rot=(0, 45, 0))
-    for sx in (-1, 1):
-        m.box(steer, "ressort_av", (sx * 0.7 - 0.06, R + 0.06, ZF - 0.36), (sx * 0.7 + 0.06, R + 0.1, ZF + 0.36),
-              "iron")
-        L.wheel(m, steer, "wheel_f" + ("r" if sx > 0 else "l"), (sx * WX, R, ZF), R, width=WW, n_rim=10, spokes=6,
-                rim_h=0.13, hub_s=0.34, side=sx, spoke_w=0.08,
-                mat_hub="gold")
-    m.box(root, "essieu_ar", (-0.92, R - 0.06, ZR - 0.06), (0.92, R + 0.06, ZR + 0.06), "darkiron")
-    for sx in (-1, 1):
-        # ressorts elliptiques entre l'essieu arriere et le chassis
-        for k, w in enumerate((0.8, 0.6, 0.4)):
-            sym(body, "lame_ar", 0.49, 0.61, R + 0.06 + 0.04 * k, R + 0.1 + 0.04 * k, ZR - w / 2, ZR + w / 2, "iron",
-                side=(sx,))
-            sym(body, "lame_ar", 0.49, 0.61, YC - 0.1 - 0.04 * k, YC - 0.06 - 0.04 * k, ZR - w / 2, ZR + w / 2, "iron",
-                side=(sx,))
-        sym(body, "jumelle", 0.5, 0.6, R + 0.18, YC - 0.18, ZR - 0.06, ZR + 0.06, "ironriv", side=(sx,))
-        L.wheel(m, root, "wheel_b" + ("r" if sx > 0 else "l"), (sx * WX, R, ZR), R, width=WW, n_rim=10, spokes=6,
-                rim_h=0.13, hub_s=0.34, side=sx, spoke_w=0.08,
-                mat_hub="gold")
-
-    # -------------------------------------------------- timon entre les deux chevaux
-    zp = ZF - 0.25
-    shaft = m.bone("shaft", body, (0, 0.62, zp))
-    tip = np.array([0.0, 1.28, HITCH[0][2] - 1.0])
-    m.beam(shaft, "timon", (0, 0.62, zp), tip, 0.13, 0.14, "lbeam")
-    m.box(shaft, "pointe", tip + [-0.09, -0.09, -0.12], tip + [0.09, 0.09, 0.02], "gold")
-    for t in (0.2, 0.55, 0.85):
-        p = np.array([0, 0.62, zp]) + (tip - np.array([0, 0.62, zp])) * t
-        m.box(shaft, "frette", p + [-0.09, -0.09, -0.04], p + [0.09, 0.09, 0.04], "iron")
-    pv = np.array([0, 0.62, zp]) + (tip - np.array([0, 0.62, zp])) * ((-2.36 - zp) / (tip[2] - zp))
-    m.box(shaft, "volee", (-1.0, pv[1] - 0.06, pv[2] - 0.06), (1.0, pv[1] + 0.06, pv[2] + 0.06), "beam")
-    for sx in (-1, 1):
-        m.box(shaft, "palonnier", (sx * 0.7 - 0.32, pv[1] - 0.05, pv[2] - 0.17), (sx * 0.7 + 0.32, pv[1] + 0.05,
-                                                                                   pv[2] - 0.07), "lbeam")
-        m.box(shaft, "embout_volee", (sx * 1.0 - 0.05, pv[1] - 0.08, pv[2] - 0.08), (sx * 1.0 + 0.05, pv[1] + 0.08,
-                                                                                    pv[2] + 0.08), "gold")
-    for i, h in enumerate(HITCH):
-        m.marker("hitch_%d" % i, h, root)
 
     # -------------------------------------------------- banquettes interieures et places
     for sz, z0 in ((-1, ZC0 + 0.08), (1, ZC1 - 0.08)):
@@ -305,6 +265,65 @@ def build():
                                     (0.45, ZC1 - 0.36, 0.0))):
         s = m.marker("seat_%d" % (i + 1), (x, 1.68, z), body)
         s.rot = (0.0, ry, 0.0)
+
+    # -------------------------------------------------- recalage : la caisse descend entre les roues
+    # (tout ce qui precede a ete dessine dans l'ancien repere ; on l'abaisse de YF - YFN, on la resserre de KX et on
+    # allonge un peu l'habitacle de KY pour que la caisse ne paraisse pas petite a cote des deux chevaux)
+    def fy(y):
+        if y <= YF:
+            return y - YF + YFN
+        if y <= YE:
+            return YFN + (y - YF) * KY
+        return YFN + (YE - YF) * KY + (y - YE)
+
+    remap(body, lambda x: x * KX, fy)
+    xw, yc = XW * KX, fy(YC)
+
+    # -------------------------------------------------- trains : essieux fixes, roues hors des flancs sur fusees dorees
+    for z, nm in ((ZFN, "essieu_av"), (ZRN, "essieu_ar")):
+        m.box(root, nm, (-(WXN - 0.22), RN - 0.06, z - 0.06), (WXN - 0.22, RN + 0.06, z + 0.06), "darkiron")
+        sym(body, "bride", 0.38, 0.58, RN - 0.09, yc + 0.02, z - 0.09, z + 0.09, "brass")
+    for sx in (-1, 1):
+        sd = "r" if sx > 0 else "l"
+        st = m.bone("steer_f" + sd, root, (sx * WXN, RN, ZFN))       # la roue avant pivote sur son moyeu
+        lo, hi = sorted((sx * (WXN - 0.24), sx * (WXN - 0.1)))
+        m.box(st, "fusee", (lo, RN - 0.08, ZFN - 0.08), (hi, RN + 0.08, ZFN + 0.08), "gold")
+        lo, hi = sorted((sx * (WXN - 0.21), sx * (WXN - 0.15)))
+        m.box(st, "pivot_fusee", (lo, RN - 0.15, ZFN - 0.03), (hi, RN + 0.15, ZFN + 0.03), "brass")
+        L.wheel(m, st, "wheel_f" + sd, (sx * WXN, RN, ZFN), RN, width=WWN, n_rim=10, spokes=6, rim_h=0.13,
+                hub_s=0.34, side=sx, spoke_w=0.08, mat_hub="gold")
+        lo, hi = sorted((sx * (WXN - 0.24), sx * (WXN - 0.1)))
+        m.box(root, "fusee_ar", (lo, RN - 0.08, ZRN - 0.08), (hi, RN + 0.08, ZRN + 0.08), "gold")
+        L.wheel(m, root, "wheel_b" + sd, (sx * WXN, RN, ZRN), RN, width=WWN, n_rim=10, spokes=6, rim_h=0.13,
+                hub_s=0.34, side=sx, spoke_w=0.08, mat_hub="gold")
+
+    # -------------------------------------------------- trois marches dorees sous chaque porte (jusqu'au sol)
+    for k, (y, xo) in enumerate(((0.56, 0.2), (0.38, 0.34), (0.2, 0.48))):
+        sym(body, "marche", xw, xw + xo, y - 0.07, y, -0.25, 0.25, {"all": "gold", "up": "brassplate"})
+        sym(body, "nez_marche", xw + xo - 0.04, xw + xo + 0.02, y - 0.09, y + 0.02, -0.27, 0.27, "trim")
+        for z in (-0.21, 0.21):
+            sym(body, "limon", xw + xo - 0.1, xw + xo - 0.06, y, y + (0.06 if k == 0 else 0.11), z - 0.025,
+                z + 0.025, "brass")
+
+    # -------------------------------------------------- timon entre les deux chevaux, volee sous le coffre avant
+    zp = -1.85
+    m.box(body, "cheville", (-0.04, 0.4, zp - 0.04), (0.04, fy(YC + 0.04), zp + 0.04), "iron")
+    shaft = m.bone("shaft", body, (0, 0.34, zp))
+    p0 = np.array([0.0, 0.34, zp])
+    tip = np.array([0.0, 1.28, HITCH[0][2] - 1.0])
+    m.beam(shaft, "timon", p0, tip, 0.13, 0.14, "lbeam")
+    m.box(shaft, "pointe", tip + [-0.09, -0.09, -0.12], tip + [0.09, 0.09, 0.02], "gold")
+    for t in (0.25, 0.55, 0.85):
+        p = p0 + (tip - p0) * t
+        m.box(shaft, "frette", p + [-0.09, -0.09, -0.04], p + [0.09, 0.09, 0.04], "iron")
+    m.box(shaft, "volee", (-1.0, 0.28, zp - 0.06), (1.0, 0.4, zp + 0.06), "beam")
+    for sx in (-1, 1):
+        hx = abs(HITCH[0][0])
+        m.box(shaft, "palonnier", (sx * hx - 0.3, 0.29, zp - 0.17), (sx * hx + 0.3, 0.39, zp - 0.07), "lbeam")
+        lo, hi = sorted((sx * 1.0, sx * 1.05))
+        m.box(shaft, "embout_volee", (lo, 0.26, zp - 0.08), (hi, 0.42, zp + 0.08), "gold")
+    for i, h in enumerate(HITCH):
+        m.marker("hitch_%d" % i, h, root)
     return m
 
 
@@ -327,7 +346,7 @@ FICHE = {
 WHEELS = ["wheel_fl", "wheel_fr", "wheel_bl", "wheel_br"]
 LANTERNS = ["lantern_%d" % i for i in range(4)]
 CLOTHS = ["cloth_%d" % i for i in range(8)]
-REQUIRED = ["root", "body", "seat_0", "seat_1", "seat_2", "seat_3", "seat_4", "steer_front", "shaft", "hitch_0",
+REQUIRED = ["root", "body", "seat_0", "seat_1", "seat_2", "seat_3", "seat_4", "steer_fl", "steer_fr", "shaft", "hitch_0",
             "hitch_1", "smoke_0", "glow_0"] + WHEELS + LANTERNS + CLOTHS
 
 
@@ -348,17 +367,18 @@ def cams():
 def poses():
     c = L.cam(45, 14, 12, (0, 1.4, -1.0), fov=32)
     return [
-        ("Avant-train braqué 30°, roues tournées", {"steer_front": (0, 30, 0), "wheel_fl": (40, 0, 0),
-                                                   "wheel_bl": (40, 0, 0), "lantern_0": (20, 0, 20)}, c),
-        ("Avant-train -30°, timon -15°", {"steer_front": (0, -30, 0), "shaft": (0, -15, 0)}, c),
+        ("Fusées braquées 25°, roues tournées", {"steer_fl": (0, 25, 0), "steer_fr": (0, 25, 0), "wheel_fl": (40, 0, 0),
+                                                 "wheel_bl": (40, 0, 0), "lantern_0": (20, 0, 20)}, c),
+        ("Fusées -25°, timon -15°", {"steer_fl": (0, -25, 0), "steer_fr": (0, -25, 0), "shaft": (0, -15, 0)}, c),
         ("Caisse roulis 6° / tangage 4°, rideaux", dict({"body": (4, 0, 6)}, **{cl: (15, 0, 0) for cl in CLOTHS}), c),
     ]
 
 
 def checks():
     out = []
-    for a in (-30, 30):
-        out.append(("braquage %+d" % a, {"steer_front": (0, a, 0)}, ["steer_front"], []))
+    for a in (-25, 25):
+        out.append(("braquage %+d" % a, {"steer_fl": (0, a, 0), "steer_fr": (0, a, 0)}, ["steer_fl", "steer_fr"],
+                    ["essieu"]))
     for yaw in (-15, 15):
         for pitch in (-10, 10):
             out.append(("timon lacet %+d tangage %+d" % (yaw, pitch), {"shaft": (pitch, yaw, 0)}, ["shaft"], []))
@@ -369,9 +389,8 @@ def checks():
         out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
         out.append(("rideaux %+d" % a, {c: (a, 0, 0) for c in CLOTHS}, CLOTHS, []))
     for a in (-1, 1):   # virage : roues et timon tournent dans le meme sens
-        pose = {"steer_front": (0, 30 * a, 0)}
-        pose["shaft"] = (0, 15 * a, 0)
-        out.append(("braquage %+d et timon %+d" % (30 * a, 15 * a), pose, ["shaft"], []))
+        pose = {"steer_fl": (0, 25 * a, 0), "steer_fr": (0, 25 * a, 0), "shaft": (0, 15 * a, 0)}
+        out.append(("braquage %+d et timon %+d" % (25 * a, 15 * a), pose, ["shaft"], []))
     return out
 
 
