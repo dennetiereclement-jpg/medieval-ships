@@ -16,24 +16,24 @@ import montlib
 ID = "smilodon_vapeur"
 
 MATS = {
-    # pelage sable taché de brun en taches irrégulières sur le dos et les flancs, dessous plus clair (case 06)
-    "fur": ("fur", dict(base="a6865a", spots=[("6e4a2a", 0.11, 2, 4), ("8e6a40", 0.15, 3, 5), ("b49466", 0.06, 2, 3)])),
-    "fur_shade": ("fur", dict(base="90704a", spots=[("664426", 0.12, 2, 4), ("86643c", 0.10, 3, 4)])),
-    "fur_dark": ("fur", dict(base="5e3e24", spots=[("4e3320", 0.18, 2, 3)])),
-    "fur_light": ("fur", dict(base="b89e74", spots=[("a08660", 0.16, 2, 3), ("8c6640", 0.07, 2, 3)])),
-    "fur_light_shade": ("fur", dict(base="a28862", spots=[("8c7450", 0.14, 2, 3), ("7c5a38", 0.07, 2, 3)])),
+    # pelage blanc crème taché de brun-roux en grandes taches irrégulières, plages beige uni, dessous plus clair (case 06)
+    "fur": ("fur", dict(base="d6c09a", spots=[("74381c", 0.30, 3, 6), ("9a5a2c", 0.16, 3, 5), ("bca680", 0.10, 3, 5)])),
+    "fur_shade": ("fur", dict(base="bcaa88", spots=[("74381c", 0.20, 3, 5), ("a06a3c", 0.10, 3, 4)])),
+    "fur_dark": ("fur", dict(base="6a4026", spots=[("583420", 0.18, 2, 3)])),
+    "fur_light": ("fur", dict(base="e0cfae", spots=[("c8b896", 0.12, 2, 4), ("9a6640", 0.07, 2, 3)])),
+    "fur_light_shade": ("fur", dict(base="cbbd9e", spots=[("b4a27e", 0.14, 2, 3), ("8e5a36", 0.08, 2, 3)])),
     "nose": ("plain", dict(base="2a1c16", noise=2)),
     "mouth": ("plain", dict(base="6a2820", noise=2)),
-    "fang": ("plain", dict(base="e2d4b2", spots=[("cfc09c", 0.14, 2, 3)])),
-    "fang_tip": ("plain", dict(base="f8f2e2")),
+    "fang": ("plain", dict(base="e8d7a0", spots=[("c9a868", 0.16, 2, 3), ("d8c084", 0.12, 2, 3)])),
+    "fang_tip": ("plain", dict(base="f4ead0")),
     "helmet": ("leather", dict(base="6e4022", stitch_col="b88450")),
-    "paw": ("fur", dict(base="ae946c", spots=[("967c58", 0.16, 2, 3)])),
+    "paw": ("fur", dict(base="d0c2a2", spots=[("b4a27e", 0.14, 2, 3), ("8e5a36", 0.06, 2, 3)])),
     "chest_box": ("wood", dict(base="6a4226")),
     "saddle": ("leather", dict(base="70391e", stitch_col="c08a50")),
     "pack": ("leather", dict(base="5e3820", stitch_col="b08050")),
-    # armure brune et rouille, bordée d'or (remplace l'acier commun)
-    "steel": ("metal", dict(base="6a4a32", spots=[("7e4c2a", 0.16, 2, 3), ("5c3f2a", 0.10, 2, 3)])),
-    "steel_dark": ("metal", dict(base="4a3424", rivets=False)),
+    # armure d'acier gris clair, bien détachée du cuir brun, bordée d'or
+    "steel": ("metal", dict(base="a6a59f", spots=[("92918b", 0.14, 2, 3), ("b4b3ad", 0.08, 2, 3)])),
+    "steel_dark": ("metal", dict(base="5e5c58", rivets=False)),
     "rust": ("metal", dict(base="8a4a26", spots=[("783e20", 0.16, 2, 3), ("9a5a30", 0.08, 2, 3)])),
 }
 
@@ -41,7 +41,7 @@ X = 7.6  # demi-largeur du tronc
 
 
 def build():
-    m = montlib.Model(ID, MATS, tex_size=256, tone=0.87)
+    m = montlib.Model(ID, MATS, tex_size=256, tone=0.69)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 19, 0), "root")
     B = "body"
@@ -50,38 +50,44 @@ def build():
     # dos en courbe : quatorze tranches fines, chacune chanfreinée (un chapeau plus étroit de 0,9 px sur les arêtes du dos)
     # tronc en ellipse : huit tranches à section octogonale (dos coupé de 2,2 px, ventre de 1,4 px), plus étroites aux
     # deux bouts (poitrail et croupe en dôme de deux étages)
-    tr = ((-17.4, -16.2, 12.8, 26.2, 5.8), (-16.2, -14.6, 11.8, 27.6, 7.0), (-14.6, -6.0, 11.4, 28.0, X),
-          (-6.0, 1.0, 11.8, 27.4, 7.3), (1.0, 8.0, 12.2, 26.7, 7.1), (8.0, 13.4, 12.8, 26.0, 7.0),
-          (13.4, 17.0, 13.4, 25.2, 6.8), (17.0, 18.4, 14.2, 24.2, 5.6))
+    # fauve trapu : épaules hautes et larges, poitrail bas, dos qui descend nettement vers la croupe
+    tr = ((-17.4, -16.2, 11.8, 26.8, 6.0), (-16.2, -14.6, 11.0, 28.8, 7.4), (-14.6, -9.6, 11.0, 28.2, 8.0),
+          (-9.6, -6.0, 11.8, 28.0, 7.8), (-6.0, 1.0, 12.2, 27.4, 7.4), (1.0, 8.0, 11.6, 26.8, 7.1), (8.0, 13.4, 12.4, 26.0, 7.0),
+          (13.4, 17.0, 13.2, 25.0, 6.8), (17.0, 18.4, 14.0, 24.0, 5.6))
     for i, (z0, z1, y0, y1, hw) in enumerate(tr):
         mat = {"north": "fur_light", "bottom": "fur_light", "all": "fur"} if i < 2 else belly
-        m.rbox(B, "tronc%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=2.2, cb=1.4, corners="all", ends=i in (0, 1, 6, 7))
+        m.rbox(B, "tronc%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=2.2, cb=1.4, corners="all", ends=i in (0, 1, 7, 8))
     m.box(B, "fesses", (-5.6, 15.0, 18.4), (5.6, 23.4, 19.4), "fur_shade")
     m.box(B, "fesses_bas", (-4.4, 16.2, 19.4), (4.4, 22.0, 19.9), "fur_shade")
     # ventre et poitrail beige chaud
-    m.box(B, "ventre_bas", (-5.4, 11.0, -5.0), (5.4, 11.8, 6.0), "fur_light")
+    m.box(B, "ventre_bas", (-5.4, 11.0, -3.0), (5.4, 11.8, 6.0), "fur_light")
+    for i, (z, y) in enumerate(((-17.9, 13.0), (-18.1, 17.2), (-17.8, 21.4))):
+        m.box(B, "touffe_poitrail%d" % i, (-4.0 + (i % 2), y - 1.8, z - 0.6), (4.0 - (i % 2), y + 1.8, z + 0.6), "fur_light")
     for s, sx in (("l", -1), ("r", 1)):
         # fourrure claire du bas des flancs, en dents de scie
-        for i, z in enumerate((-3.6, 3.0, 9.6)):
+        for i, z in enumerate((-3.6, 0.6, 4.8, 9.0, 13.2)):
             x0 = sx * (7.3 if z < 6 else 7.0)
             m.box(B, "frange_%s%d" % (s, i), (min(x0, x0 + sx * 0.6), 11.4 + (i % 2) * 0.6 + (0.8 if z > 6 else 0), z),
                   (max(x0, x0 + sx * 0.6), 13.6 + (0.8 if z > 6 else 0), z + 3.2), "fur_light_shade")
         m.box(B, "flanc_touffe_" + s, (min(sx * X, sx * 8.0), 11.6, -15.0), (max(sx * X, sx * 8.0), 16.4, -6.4), "fur_light_shade")
     # ------------------------------------------------------------------ garrot : bosse des épaules sous une plaque rouille bordée d'or
-    m.box(B, "garrot", (-6.0, 28.0, -17.0), (6.0, 29.0, -12.8), "fur")
-    m.rbox(B, "plaque_garrot", (-6.6, 29.0, -16.6), (6.6, 30.2, -13.0), "rust", c=0.8, corners="top")
-    m.box(B, "plaque_garrot_bord", (-6.8, 28.6, -17.2), (6.8, 29.4, -16.4), "gold")
-    m.box(B, "plaque_garrot_arete", (-1.0, 30.0, -16.4), (1.0, 30.6, -13.2), "gold")
+    # plaque du garrot en arc : une plaque sur le dessus des épaules, deux plaques inclinées de 30° qui descendent sur
+    # leurs flancs ; arête dorée au milieu
+    m.rbox(B, "plaque_garrot", (-3.8, 28.4, -16.6), (3.8, 29.3, -12.8), "steel", c=0.4, axis="x", corners="top")
+    m.box(B, "plaque_garrot_arete", (-0.8, 29.3, -16.4), (0.8, 29.7, -13.0), "gold")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(B, "plaque_garrot_rivet_" + s, (sx * 4.6 - 0.5, 30.0, -15.4), (sx * 4.6 + 0.5, 30.4, -14.4), "brass")
+        cg = np.array([sx * 5.55, 27.85, -14.7])
+        m.cbox(B, "plaque_garrot_" + s, cg, (3.8, 0.9, 3.8), "steel", rot=(0, 0, -30 * sx), origin=cg)
+        cr = cg + np.array([sx * 0.25, 0.43, 0.0]) * 1.2
+        m.cbox(B, "plaque_garrot_rivet_" + s, cr, (0.9, 0.4, 0.9), "brass", rot=(0, 0, -30 * sx), origin=cr)
     # ------------------------------------------------------------------ épaulières d'armure brune à bord d'or + chaudières
     for s, sx in (("l", -1), ("r", 1)):
         xo = sx * 8.9
-        m.box(B, "epauliere_" + s, (min(sx * 8.0, xo), 17.2, -15.5), (max(sx * 8.0, xo), 27.0, -4.7), "steel")
-        m.box(B, "epauliere_dessus_" + s, (min(sx * 5.6, xo), 27.0, -15.1), (max(sx * 5.6, xo), 28.4, -5.1), "steel")
+        m.box(B, "epauliere_" + s, (min(sx * 8.0, xo), 17.2, -15.5), (max(sx * 8.0, xo), 27.6, -4.7), "steel")
+        m.box(B, "epauliere_dessus_" + s, (min(sx * 6.0, xo), 27.6, -15.1), (max(sx * 6.0, xo), 28.3, -8.6), "steel")
         # plaque en arc : une troisième plaque tournée de 45° arrondit le coin entre le flanc et le dessus de l'épaulière
-        ca = np.array([sx * 8.7, 27.5, -10.1])
-        m.cbox(B, "epauliere_arrondi_" + s, ca, (0.9, 2.2, 9.6), "steel", rot=(0, 0, 45 * sx), origin=ca)
+        ca = np.array([sx * 8.75, 27.6, -11.85])
+        m.cbox(B, "epauliere_arrondi_" + s, ca, (0.9, 2.0, 6.5), "steel", rot=(0, 0, 45 * sx), origin=ca)
         m.box(B, "epauliere_bord_av_" + s, (min(xo, sx * 9.3), 17.2, -15.8), (max(xo, sx * 9.3), 24.0, -14.8), "gold")
         m.box(B, "epauliere_bord_ar_" + s, (min(xo, sx * 9.3), 17.2, -5.4), (max(xo, sx * 9.3), 24.0, -4.4), "gold")
         m.box(B, "epauliere_bas_" + s, (min(sx * 7.9, sx * 9.3), 16.6, -15.8), (max(sx * 7.9, sx * 9.3), 17.3, -4.4), "bronze")
@@ -126,9 +132,9 @@ def build():
         m.box(S, "tapis_frange_" + s, (min(sx * 7.4, sx * 8.1), 21.9, -4.8), (max(sx * 7.4, sx * 8.1), 22.5, 12.2), "gold")
     m.box(S, "siege", (-4.8, 27.6, -3.0), (4.8, 29.3, 4.4), "saddle")
     m.box(S, "siege_creux", (-3.8, 29.3, -2.0), (3.8, 29.6, 3.6), "leather_dark")
-    m.box(S, "pommeau", (-1.0, 29.3, -4.8), (1.0, 31.9, -3.2), "leather_dark")
+    m.rbox(S, "pommeau", (-1.0, 29.3, -4.8), (1.0, 31.9, -3.2), "leather_dark", c=0.45, axis="y")
     m.box(S, "pommeau_cap", (-1.3, 31.7, -5.0), (1.3, 32.3, -3.0), "gold")
-    m.box(S, "troussequin", (-5.0, 29.3, 4.2), (5.0, 31.1, 5.6), "leather_dark")
+    m.rbox(S, "troussequin", (-5.0, 29.3, 4.2), (5.0, 31.1, 5.6), "leather_dark", c=0.6, axis="x", corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(S, "troussequin_corne_" + s, (sx * 4.2 - 0.8, 31.1, 4.2), (sx * 4.2 + 0.8, 32.9, 5.6), "leather_dark")
     # rouleau en travers, ballot de cuir, coffre d'acier et rouleau dessus, coffret à lucarne au bout
@@ -139,7 +145,7 @@ def build():
     for s, sx in (("l", -1), ("r", 1)):
         m.box(S, "ballot_boucle_" + s, (min(sx * 6.6, sx * 7.0), 27.6, 9.6), (max(sx * 6.6, sx * 7.0), 28.8, 11.0), "gold")
     m.box(S, "coffre", (-6.0, 30.2, 8.8), (-0.6, 32.6, 13.0), "steel")
-    m.box(S, "coffre_couvercle", (-6.2, 32.6, 8.6), (-0.4, 33.2, 13.2), "steel_dark")
+    m.rbox(S, "coffre_couvercle", (-6.2, 32.6, 8.6), (-0.4, 33.8, 13.2), "steel_dark", c=0.9, axis="x", corners="top")
     m.roll(S, "rouleau_haut", (3.3, 31.2, 10.6), 6.4, 1.4, axis="z", mat="roll_brown", straps=1)
     m.box(S, "coffret", (-3.2, 29.8, 13.6), (3.2, 32.4, 16.6), "chest_box")
     m.box(S, "coffret_bord", (-3.4, 32.0, 13.4), (3.4, 32.8, 16.8), "bronze")
@@ -152,7 +158,7 @@ def build():
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * 8.0, sx * 10.0
         lo, hi = min(xi, xo), max(xi, xo)
-        m.box(S, "sacoche_" + s, (lo, 15.2, -2.2), (hi, 23.0, 5.6), "leather")
+        m.rbox(S, "sacoche_" + s, (lo, 15.2, -2.2), (hi, 23.0, 5.6), "leather", c=0.6, corners=[(sx, 1), (sx, -1)])
         m.box(S, "sacoche_rabat_" + s, (min(xo, xo + sx * 0.4), 19.4, -2.4), (max(xo, xo + sx * 0.4), 23.2, 5.8), "leather_dark")
         m.box(S, "sacoche_boucle_" + s, (min(xo + sx * 0.4, xo + sx * 0.8), 18.6, 0.9), (max(xo + sx * 0.4, xo + sx * 0.8), 20.2, 2.5), "gold")
         m.box(S, "sacoche_laniere_" + s, (lo, 23.0, 0.5), (hi, 26.6, 2.9), "strap")
@@ -172,14 +178,16 @@ def build():
     # ------------------------------------------------------------------ grosse tête de félin, modelée : front, arcades, museau en deux paliers
     m.bone("head", (0, 19.0, -22.0), N)
     H = "head"
-    low = m.offset((0, -1.5, 0), pivots=False)
+    low = m.offset((0, -0.8, 0), pivots=False)
     low.__enter__()
+    big = m.scaled(1.1, (0, 19.0, -22.0))
+    big.__enter__()
     # crâne arrondi par coins coupés : trois étages de plus en plus étroits, front en deux paliers
     m.rbox(H, "crane", (-6.4, 15.0, -29.0), (6.4, 25.0, -22.0), {"bottom": "fur_light", "all": "fur"}, c=2.8, corners="top")
     m.rbox(H, "front", (-5.4, 19.6, -30.6), (5.4, 24.0, -29.0), "fur", c=1.6, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         # arcade au-dessus de l'oeil, joue ronde et touffe de bajoue claire
-        m.box(H, "arcade_" + s, (min(sx * 1.0, sx * 6.0), 22.2, -31.4), (max(sx * 1.0, sx * 6.0), 23.4, -30.4), "fur_shade")
+        m.box(H, "arcade_" + s, (min(sx * 1.0, sx * 6.0), 22.2, -31.4), (max(sx * 1.0, sx * 6.0), 23.4, -30.4), "helmet")
         m.rbox(H, "joue_" + s, (min(sx * 6.4, sx * 7.8), 14.6, -29.2), (max(sx * 6.4, sx * 7.8), 19.4, -23.6), "fur_light", c=0.9,
                corners=[(sx, 1)])
         m.box(H, "joue_haut_" + s, (min(sx * 6.4, sx * 7.0), 19.4, -28.6), (max(sx * 6.4, sx * 7.0), 21.2, -24.2), "fur_light_shade")
@@ -201,6 +209,9 @@ def build():
     m.box(H, "nuque", (-6.0, 15.0, -24.0), (6.0, 24.2, -22.0), "fur_shade")
     # bandeau de cuir sur le front, entre les arcades et les oreilles, rivets dorés
     m.box(H, "casque_bord", (-5.6, 23.8, -28.2), (5.6, 25.4, -26.6), "helmet")
+    m.box(H, "masque_front", (-1.0, 21.2, -31.0), (1.0, 24.4, -30.6), "helmet")
+    m.box(H, "masque_dessus", (-1.0, 24.0, -30.6), (1.0, 24.4, -28.2), "helmet")
+    m.box(H, "masque_chanfrein", (-0.9, 21.2, -34.8), (0.9, 21.5, -30.6), "helmet")
     m.box(H, "casque_rivet", (-0.7, 25.4, -27.8), (0.7, 25.8, -27.0), "gold")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(H, "casque_joue_" + s, (min(sx * 6.4, sx * 7.0), 21.6, -28.2), (max(sx * 6.4, sx * 7.0), 24.6, -26.6), "helmet")
@@ -211,17 +222,17 @@ def build():
     # canines : fines (2 px), sous la babine sur les côtés, deux segments qui s'inclinent vers l'arrière, pointe claire
     for s, sx in (("l", -1), ("r", 1)):
         x = sx * 3.3
-        b0, d0, L0 = np.array([x, 14.8, -33.6]), np.array([0.0, -1.0, 0.10]), 8.8
-        m.horn(H, "sabre_" + s, tuple(b0), tuple(d0), L0, 1.0, 0.8, mat="fang", segs=2, curve=(0, 0, 0.36))
-        m.horn(H, "sabre_pointe_" + s, tuple(horn_end(b0, d0, L0, 2, (0, 0, 0.36))), (0, -1.0, 0.5), 2.6, 0.7, 0.45,
+        b0, d0, L0 = np.array([x, 14.8, -33.6]), np.array([0.0, -1.0, 0.0]), 9.8
+        m.horn(H, "sabre_" + s, tuple(b0), tuple(d0), L0, 1.2, 0.95, mat="fang", segs=3, curve=(0, 0, 0.16))
+        m.horn(H, "sabre_pointe_" + s, tuple(horn_end(b0, d0, L0, 3, (0, 0, 0.16))), (0, -1.0, 0.22), 1.8, 0.85, 0.5,
                mat="fang_tip", segs=1)
     for s, sx in (("l", -1), ("r", 1)):
         e = "ear_" + s
         m.bone(e, (sx * 4.4, 24.2, -25.0), H)
         # oreilles rondes : base large, sommet plus étroit
-        m.box(e, "oreille_" + s, (sx * 4.4 - 1.8, 24.0, -25.6), (sx * 4.4 + 1.8, 26.0, -24.4), "fur_dark")
-        m.box(e, "oreille_haut_" + s, (sx * 4.4 - 1.1, 26.0, -25.5), (sx * 4.4 + 1.1, 26.8, -24.5), "fur_dark")
-        m.box(e, "oreille_creux_" + s, (sx * 4.4 - 1.0, 24.6, -25.8), (sx * 4.4 + 1.0, 26.0, -25.6), "fur_light")
+        m.box(e, "oreille_" + s, (sx * 4.4 - 2.0, 24.0, -25.8), (sx * 4.4 + 2.0, 27.0, -24.2), "fur_dark")
+        m.box(e, "oreille_haut_" + s, (sx * 4.4 - 1.3, 27.0, -25.7), (sx * 4.4 + 1.3, 28.4, -24.3), "fur_dark")
+        m.box(e, "oreille_creux_" + s, (sx * 4.4 - 1.1, 24.8, -26.0), (sx * 4.4 + 1.1, 27.2, -25.8), "fur_light")
     # mâchoire entrouverte (ouverte de 12° au repos, dans les cubes : l'os n'a pas de rotation de repos), étroite
     # à l'avant pour passer entre les canines
     jo = (0, 14.4, -24.4)
@@ -231,14 +242,15 @@ def build():
     m.box("jaw", "menton", (-1.8, 11.2, -34.8), (1.8, 13.8, -33.0), "fur_light_shade", rot=(-12, 0, 0), origin=jo)
     m.box("jaw", "gueule", (-1.8, 13.8, -32.8), (1.8, 14.2, -25.8), "mouth", rot=(-12, 0, 0), origin=jo)
     m.box("jaw", "dents_bas", (-1.2, 13.8, -34.4), (1.2, 14.4, -33.4), "fang", rot=(-12, 0, 0), origin=jo)
+    big.__exit__()
     low.__exit__()
     # ------------------------------------------------------------------ queue en trois segments, tombante
     m.bone("tail", (0, 22.4, 18.6), B)
-    m.box("tail", "queue1", (-2.3, 20.2, 18.4), (2.3, 24.4, 24.8), "fur", rot=(-6, 0, 0), origin=(0, 22.4, 18.6))
+    m.rbox("tail", "queue1", (-2.3, 20.2, 18.4), (2.3, 24.4, 24.8), "fur", c=1.3, rot=(-6, 0, 0), origin=(0, 22.4, 18.6))
     m.bone("tail_2", (0, 21.4, 24.6), "tail")
-    m.box("tail_2", "queue2", (-1.9, 19.2, 24.4), (1.9, 23.0, 30.8), "fur", rot=(-16, 0, 0), origin=(0, 21.4, 24.6))
+    m.rbox("tail_2", "queue2", (-1.9, 19.2, 24.4), (1.9, 23.0, 30.8), "fur", c=1.1, rot=(-16, 0, 0), origin=(0, 21.4, 24.6))
     m.bone("tail_3", (0, 19.6, 30.4), "tail_2")
-    m.box("tail_3", "queue3", (-1.6, 17.5, 30.2), (1.6, 20.7, 35.6), "fur", rot=(-24, 0, 0), origin=(0, 19.6, 30.4))
+    m.rbox("tail_3", "queue3", (-1.6, 17.5, 30.2), (1.6, 20.7, 35.6), "fur", c=0.9, rot=(-24, 0, 0), origin=(0, 19.6, 30.4))
     m.box("tail_3", "queue_bout", (-1.3, 16.7, 35.2), (1.3, 19.5, 38.0), "fur_dark", rot=(-24, 0, 0), origin=(0, 19.6, 30.4))
     # ------------------------------------------------------------------ pattes (dans root : pieds au sol) ; avant puissantes, un peu fléchies
     for s, sx in (("l", -1), ("r", 1)):
@@ -247,18 +259,18 @@ def build():
         piv = (x, 20.0, -12.5)
         m.bone(fl, piv, "root")
         # coude un peu plié : bras incliné vers l'arrière, avant-bras qui revient vers l'avant
-        m.rbox(fl, "epaule_" + s, (x - 3.2, 9.0, -16.0), (x + 3.2, 16.0, -9.0), "fur", c=1.4, axis="y", rot=(-9, 0, 0), origin=piv)
+        m.rbox(fl, "epaule_" + s, (x - 3.5, 8.0, -16.8), (x + 3.5, 16.0, -8.4), "fur", c=1.6, axis="y", rot=(-9, 0, 0), origin=piv)
         lo = (x, 9.6, -12.6)
         m.bone(fl + "_low", lo, fl)
-        m.rbox(fl + "_low", "avant_bras_" + s, (x - 2.6, 3.0, -14.8), (x + 2.6, 9.6, -10.4), "fur_light", c=1.0, axis="y",
-               rot=(14, 0, 0), origin=lo)
-        m.box(fl + "_low", "avant_bras_tache_" + s, (x - 1.5, 6.0, -15.0), (x + 1.5, 9.0, -14.7), "fur_light_shade", rot=(14, 0, 0), origin=lo)
-        paw(m, fl + "_low", "patte_av_" + s, x, -14.6, big=True)
+        m.rbox(fl + "_low", "avant_bras_" + s, (x - 3.4, 2.6, -15.4), (x + 3.4, 9.8, -10.0), "fur_light", c=1.4, axis="y",
+               rot=(18, 0, 0), origin=lo)
+        m.box(fl + "_low", "avant_bras_tache_" + s, (x - 1.8, 5.6, -15.8), (x + 1.8, 9.0, -15.5), "fur_light_shade", rot=(18, 0, 0), origin=lo)
+        paw(m, fl + "_low", "patte_av_" + s, x, -15.2, big=True)
         bl = "leg_b" + s
         m.bone(bl, (x, 19.0, 14.5), "root")
-        m.rbox(bl, "cuisse_" + s, (x - 2.7, 9.6, 10.8), (x + 2.7, 20.4, 18.4), "fur", c=1.5, axis="y")
+        m.rbox(bl, "cuisse_" + s, (x - 2.6, 9.4, 10.6), (x + 2.6, 20.0, 18.6), "fur", c=1.6, axis="y")
         m.bone(bl + "_low", (x, 10.0, 15.0), bl)
-        m.rbox(bl + "_low", "jarret_" + s, (x - 2.3, 2.8, 12.8), (x + 2.3, 10.4, 17.2), "fur_light", c=1.0, axis="y")
+        m.rbox(bl + "_low", "jarret_" + s, (x - 2.6, 2.8, 12.6), (x + 2.6, 10.4, 17.4), "fur_light", c=1.1, axis="y")
         m.box(bl + "_low", "jarret_tache_" + s, (x - 1.2, 5.0, 17.0), (x + 1.2, 9.2, 17.4), "fur_light_shade")
         paw(m, bl + "_low", "patte_ar_" + s, x, 15.0)
     return m
@@ -276,16 +288,16 @@ def horn_end(p, d, length, segs, curve):
 
 def paw(m, bone, name, x, z, big=False):
     """Grosse patte de félin : semelle large, quatre doigts devant (plus larges à l'avant)."""
-    k = 1.1 if big else 1.0
-    # semelle ronde (coins avant coupés) ; les doigts extérieurs reculent le long du biseau et s'écartent
-    m.rbox(bone, name, (x - 3.5 * k, 0, z - 3.4), (x + 3.5 * k, 3.0, z + 2.6), "paw", c=1.4, axis="y", corners="front")
+    k = 1.2 if big else 1.05
+    # semelle ronde (section octogonale) ; les doigts extérieurs reculent le long du biseau et s'écartent
+    m.rbox(bone, name, (x - 3.5 * k, 0, z - 3.4), (x + 3.5 * k, 3.0 * k, z + 2.6), "paw", c=1.5 * k, axis="y")
     for i, dx in enumerate((-2.55, -0.85, 0.85, 2.55)):
         o = abs(dx) > 2
         dz = 0.75 if o else 0.0
         oc = (x + dx * k, 1.0, z - 3.4 + dz)
         m.box(bone, "%s_doigt%d" % (name, i), (x + dx * k - 0.75 * k, 0, z - 4.3 + dz), (x + dx * k + 0.75 * k, 2.0, z - 3.4 + dz), "paw",
               rot=(0, (-22 if dx < 0 else 22) if o else 0, 0), origin=oc)
-    m.box(bone, name + "_poignet", (x - 3.0 * k, 3.0, z - 2.6), (x + 3.0 * k, 3.6, z + 2.0), "fur_light_shade")
+    m.box(bone, name + "_poignet", (x - 2.6 * k, 3.0 * k, z - 2.2), (x + 2.6 * k, 3.0 * k + 0.6, z + 1.6), "fur_light_shade")
 
 
 # pièces portées serrées sur la peau : elles plient avec la jointure comme la fourrure (rendu.flesh_names)

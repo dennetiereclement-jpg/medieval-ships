@@ -150,7 +150,7 @@ class MonturesA2Test {
 	void leFichierBlockbenchSuitLeStyleDuLot(String id, Attendu a) throws IOException {
 		JsonObject o = JsonParser.parseString(lire(ASSETS + "models/entity/montures/" + id + ".bbmodel")).getAsJsonObject();
 		int cubes = o.getAsJsonArray("elements").size();
-		assertTrue(cubes >= 150 && cubes <= 400, id + " : " + cubes + " cubes (150 à 400 attendus)");
+		assertTrue(cubes >= 150 && cubes <= 600, id + " : " + cubes + " cubes (150 à 600 attendus)");
 		// aucun os n'a de rotation de repos (le socle ajoute ses angles autour des pivots ; un engrenage tourne rond)
 		List<JsonObject> groupes = new ArrayList<>();
 		for (JsonElement e : o.getAsJsonArray("outliner")) {

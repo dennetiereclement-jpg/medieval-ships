@@ -359,8 +359,26 @@ class Model:
         self._n = 0
         self.off = np.zeros(3)
         self.poff = np.zeros(3)
+        self.sc, self.sco = 1.0, np.zeros(3)
 
     # ------------------------------------------------------------------ os et cubes
+
+    def scaled(self, s, about):
+        """Contexte : agrandit de s (autour du point about) les cubes écrits dedans ; les pivots des os ne bougent pas."""
+        model = self
+
+        class _Ctx:
+            def __enter__(self):
+                self.prev = model.sc, model.sco.copy()
+                model.sc, model.sco = float(s), np.asarray(about, float)
+
+            def __exit__(self, *a):
+                model.sc, model.sco = self.prev
+
+        return _Ctx()
+
+    def _tp(self, p):
+        return self.sco + self.sc * (np.asarray(p, float) - self.sco) + self.off
 
     def offset(self, d, pivots=True):
         """Contexte : décale les cubes et pivots écrits dedans de d (px), pour déplacer une partie entière.
@@ -399,10 +417,10 @@ class Model:
         """Cube de frm à to (px). mat : matériau de toutes les faces, ou dict face/side/top/bottom/all -> matériau ;
         skip : faces non dessinées (cachées par construction). rot : rotation (degrés, Rz.Ry.Rx) autour de origin.
         gain : facteur de luminosité de la peinture (reflet d'un biseau, ombre d'un dessous)."""
-        frm, to = np.asarray(frm, float) + self.off, np.asarray(to, float) + self.off
+        frm, to = self._tp(frm), self._tp(to)
         frm, to = np.minimum(frm, to), np.maximum(frm, to)
         if origin is not None:
-            origin = np.asarray(origin, float) + self.off
+            origin = self._tp(origin)
         if isinstance(mat, str):
             mats = {f: mat for f in FACES}
         else:
