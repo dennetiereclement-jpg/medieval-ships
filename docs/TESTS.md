@@ -18,6 +18,31 @@ toutes réussies** (version 1.6.0, avec et sans Lithium, en solo et sur serveur 
 Le test (`src/gametest/.../ShipClientGameTest.java`) crée un monde, des bassins, met les navires
 à l'eau puis vérifie (résultats et captures publiés sur les branches `test-results-<variante>`) :
 
+### Montures — 1.50.0
+
+`MontureGameTest` (seul avec la valeur ONLY `"montures"`, et à la fin du scénario complet), en solo puis sur le serveur
+dédié, sur un terrain à part (x 23000), parcourt **toutes les fiches présentes** (sur la branche du socle : les trois
+montures d'essai `_essai_animal`, `_essai_attele`, `_essai_autonome`). Joué sur les quatre variantes (vanilla, lithium,
+decor, sodium) : **212 vérifications, toutes réussies** sur chacune (106 en solo, 106 sur le serveur dédié). Pour chaque
+monture : invoquée au sol (y −59,00), monture active du joueur, jamais sauvegardée, dessinée par le client ; montée par un
+**vrai clic droit** à la place du conducteur ; caméra de pilotage active, derrière (cos 1,00) et au-dessus, à la distance et
+à la hauteur de la fiche (6,39 / 9,49 / 7,47 blocs) ; avancer aux **vraies touches** (23,5 / 11,4 / 9,7 blocs devant,
+0 de côté), resté au sol, le client à moins de 2 blocs du serveur, les pas de la fiche entendus ; la touche gauche la tourne
+à gauche (−132° / −131° / −102°), la touche arrière la fait reculer ; un villageois passager à son repère (écart 0,00),
+refusé sur la monture à une place ; Maj : le conducteur debout, libre, hors des boîtes tournées de la monture, la caméra
+normale revenue, le passager resté à bord ; `/monture renvoyer` : partie du serveur et du client, le passager descendu ;
+poussée sur un mur, elle s'arrête devant (avant à z 16,04 pour un mur à 16) sans casser un bloc (105/105). Puis : le
+traîneau d'essai fait 23,6 blocs sur la neige (facteur 1,00) contre 12,6 sur la pierre (0,40) ; le chariot à voile d'essai,
+sous la pluie (force 0,77), 14,1 blocs vent arrière contre 5,4 vent debout en 4 s (le moteur d'appoint), la bôme orientée
+(−74°) ; invoquer une caravane renvoie la monture (raison `caravane`) et inversement ; une seule monture dans le monde ; une
+monture créée sans être active disparaît (`orpheline`) ; l'objet d'invocation en survie : acquis au premier usage, la
+monture devant le joueur (2,2 blocs), l'objet gardé, un second clic la renvoie ; `/monture` ouvre le journal (les montures
+acquises) ; `/monture liste`, `invoquer`, `retirer`, `essai` ; aller au Nether renvoie la monture (`dimension`). Captures
+`montures_<id>_1_profil`, `_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit` et `montures_journal`. Non joués en
+jeu : la déconnexion et la reconnexion, la mort du propriétaire (codés : ils renvoient la monture). Contre les
+régressions, le test ciblé `"caravanes"` rejoué avec le socle des montures : **1016 vérifications, toutes réussies** sur
+les quatre variantes.
+
 ### Caméra de pilotage et moteur sonore des véhicules — 1.42.0
 
 `VehicleCameraGameTest` (seul avec `-PgametestOnly=vehicules`, et dans le scénario complet), en solo et sur serveur

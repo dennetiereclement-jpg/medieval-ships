@@ -307,6 +307,17 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			CaravanGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			return;
 		}
+		// 1.50.0 (équipe F) : les montures seules (-PgametestOnly=montures), toutes les fiches présentes
+		if (ONLY.equals("montures")) {
+			var server = sp.getServer();
+			server.runCommand("gamerule doDaylightCycle false");
+			server.runCommand("gamerule doWeatherCycle false");
+			server.runCommand("gamerule doMobSpawning false");
+			server.runCommand("time set 6000");
+			server.runCommand("weather clear");
+			MontureGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n), true);
+			return;
+		}
 		if (ONLY.equals("perf")) {
 			// the performance benchmark alone (1.29.0): -PgametestOnly=perf
 			var server = sp.getServer();
@@ -555,6 +566,10 @@ public class ShipClientGameTest implements FabricClientGameTest {
 			PerfGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n));
 			// 1.49.0 (équipe O3): the server bench, ten caravans on the road at night, the siege engines and the decorations; numbers only
 			ServerBenchGameTest.run(context, sp.getServer(), tag, (ok, m) -> check(ok, "%s", m), m -> log("%s", m));
+			// 1.50.0 (équipe F) : les montures, en dernier (le changement de dimension) ; les captures et les essais détaillés
+			// en solo seulement, le serveur dédié invoque, monte, conduit et renvoie chacune (le temps du job)
+			MontureGameTest.run(context, sp.getServer(), sp.getClientWorld(), (ok, m) -> check(ok, "%s", m), m -> log("%s", m), n -> shot(context, n),
+					!tag.equals("dedie"));
 		}
 	}
 

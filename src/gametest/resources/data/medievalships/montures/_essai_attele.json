@@ -1,0 +1,49 @@
+{
+  "id": "_essai_attele",
+  "sorte": "attele",
+  "modele": "medievalships:montures/_essai_attele",
+  "taille": [
+    1.5,
+    1.4
+  ],
+  "echelle": 1.0,
+  "allure": "patins",
+  "vitesse": {
+    "pas": 3.0,
+    "course": 9.0,
+    "acceleration": 3.0,
+    "virage": 4.5,
+    "recul": 1.5
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 9.0,
+    "hauteur": 3.0
+  },
+  "sons": {
+    "pas": "minecraft:block.snow.step",
+    "meca": "medievalships:vehicle.metal.creak"
+  },
+  "attelage": {
+    "animal": "_essai_animal",
+    "nombre": 2,
+    "positions": [
+      [
+        -0.75,
+        0,
+        -3.2
+      ],
+      [
+        0.75,
+        0,
+        -3.2
+      ]
+    ]
+  },
+  "terrain": {
+    "neige": 1.0,
+    "glace": 1.0,
+    "ailleurs": 0.4
+  }
+}

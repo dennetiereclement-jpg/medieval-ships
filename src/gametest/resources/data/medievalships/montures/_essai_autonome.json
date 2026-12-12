@@ -1,0 +1,28 @@
+{
+  "id": "_essai_autonome",
+  "sorte": "autonome",
+  "modele": "medievalships:montures/_essai_autonome",
+  "taille": [
+    1.2,
+    2.6
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 2.0,
+    "course": 9.0,
+    "acceleration": 2.0,
+    "virage": 3.5,
+    "recul": 1.5
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 7.0,
+    "hauteur": 2.6
+  },
+  "sons": {
+    "meca": "medievalships:vehicle.metal.creak"
+  },
+  "propulsion": "vent"
+}

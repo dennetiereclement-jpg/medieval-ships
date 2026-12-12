@@ -9,8 +9,8 @@
   "icon": "assets/medievalships/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["fr.medievalships.MedievalShips", "fr.medievalships.bataille.TentesInit", "fr.medievalships.caravan.Caravans"],
-    "client": ["fr.medievalships.client.MedievalShipsClient", "fr.medievalships.client.tentes.TentesClientInit", "fr.medievalships.client.caravan.CaravansClientInit"]
+    "main": ["fr.medievalships.MedievalShips", "fr.medievalships.bataille.TentesInit", "fr.medievalships.caravan.Caravans", "fr.medievalships.monture.Montures"],
+    "client": ["fr.medievalships.client.MedievalShipsClient", "fr.medievalships.client.tentes.TentesClientInit", "fr.medievalships.client.caravan.CaravansClientInit", "fr.medievalships.client.monture.MonturesClientInit"]
   },
   "mixins": [
     "medievalships.mixins.json",
