@@ -336,6 +336,33 @@ class MonturesV1Test {
 		BbModel dil = model("diligence_imperiale");
 		assertEquals(-bb(dil, "hitch_0")[0], bb(dil, "hitch_1")[0], 1e-6, "chevaux symétriques");
 		assertTrue(bb(dil, "hitch_0")[0] < -0.5, "hitch_0 à gauche");
+		// habitacles fermés : la tête d'un passager assis (1,3 bloc au-dessus du repère) reste sous le toit
+		for (String id : List.of("diligence_imperiale", "fourgon_blinde")) {
+			BbModel m = model(id);
+			JsonObject mj = json(modelPath(id));
+			List<double[]> c = corners(mj, groups(mj, id).get("body"));
+			for (int s = 1; s < count(m, "seat_"); s++) {
+				double[] p = bb(m, "seat_" + s);
+				double head = p[1] + 1.3;
+				for (int k = 0; k < 4; k++) {
+					double hx = p[0] + ((k & 1) == 0 ? -0.25 : 0.25), hz = p[2] + ((k & 2) == 0 ? -0.25 : 0.25);
+					double roof = -1;
+					for (int e = 0; e + 8 <= c.size(); e += 8) {
+						double[] lo = {1e9, 1e9, 1e9}, hi = {-1e9, -1e9, -1e9};
+						for (int j = e; j < e + 8; j++) {
+							for (int a = 0; a < 3; a++) {
+								lo[a] = Math.min(lo[a], c.get(j)[a]);
+								hi[a] = Math.max(hi[a], c.get(j)[a]);
+							}
+						}
+						if (lo[0] <= hx && hx <= hi[0] && lo[2] <= hz && hz <= hi[2] && lo[1] > p[1]) {
+							roof = Math.max(roof, hi[1]);
+						}
+					}
+					assertTrue(roof > head + 0.05, id + " : la tête de seat_" + s + " (" + head + ") passe sous le toit (" + roof + ")");
+				}
+			}
+		}
 	}
 
 	@Test
