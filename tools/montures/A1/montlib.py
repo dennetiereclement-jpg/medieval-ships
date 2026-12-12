@@ -53,6 +53,7 @@ def _rng(*keys):
 PAL = {
     "acier": ["#a39a8b", "#887e70", "#70675b", "#5b5349", "#463f37"],
     "acier_sombre": ["#6e655a", "#585047", "#47403a", "#37322d", "#292521"],
+    "acier_clair": ["#cbc3b4", "#b1a898", "#978e7f", "#7d7568", "#625b50"],
     "laiton": ["#ffdc72", "#efb944", "#d4962b", "#a66e1d", "#704813"],
     "bronze": ["#b9813d", "#9a6530", "#7d5027", "#603c1d", "#462a14"],
     "cuir": ["#9a5c34", "#80492a", "#6a3b22", "#56301b", "#3f2214"],
@@ -67,15 +68,18 @@ PAL = {
     # fourrures
     "cheval_cou": ["#5e4430", "#4f3826", "#42301f", "#352619", "#291d13"],
     "cheval_gorge": ["#7e5c3f", "#6c4e35", "#5b412c", "#4b3524", "#3b291c"],
+    "cheval_encolure": ["#6e5038", "#5d432e", "#4e3826", "#3f2d1e", "#312317"],
     "crin_gris": ["#9a9287", "#7f786e", "#6a645b", "#56514a", "#433f3a"],
     "museau_bois": ["#a87a4c", "#8f6640", "#7a5535", "#64452b", "#4d3420"],
     "sanglier": ["#8a7a68", "#746555", "#615446", "#4e4339", "#3c332b"],
     "sanglier_patte": ["#806548", "#6c553c", "#5a4631", "#483827", "#372a1e"],
     "sanglier_groin": ["#c8996a", "#b48558", "#9e7249", "#855e3c", "#6a4a2f"],
+    "groin_rose": ["#e2a596", "#cf8f81", "#b8796d", "#9d655a", "#7f5148"],
     "loup": ["#ecebe6", "#d3d1ca", "#b5b2aa", "#96938b", "#76736c"],
     "loup_sombre": ["#a8a59d", "#8f8c84", "#78756e", "#615e58", "#4b4844"],
     "loup_museau": ["#e6d4ae", "#d2bb92", "#b9a17a", "#9d8763", "#7d6b4d"],
     "ours": ["#b08352", "#9a7046", "#845e3a", "#6e4d2f", "#573c24"],
+    "ours_dos": ["#8e6640", "#7a5636", "#66472c", "#533a24", "#3f2c1b"],
     "ours_museau": ["#cfab7c", "#ba966a", "#a3815a", "#8a6b4a", "#6d5439"],
     "raptor_gris": ["#8d8579", "#756e63", "#625b51", "#4f4942", "#3d3833"],
     "raptor_brun": ["#8a6640", "#755434", "#62452a", "#503721", "#3d2a19"],
@@ -558,7 +562,7 @@ class Model:
         return b
 
     def boiler(self, parent, glow_name, center, side, w=6.0, h=7.0, depth=1.4, bars=2, frame="bronze",
-               glow="lueur", tone="orange"):
+               glow="lueur", tone="orange", rivets=True):
         """Chaudière de flanc : cadre en relief, fond lumineux (os glow_<n>), barreaux sombres devant.
         center : centre du fond, sur la surface ; side : −1 à gauche (−X), +1 à droite."""
         par = self.bones[parent] if isinstance(parent, str) else parent
@@ -580,7 +584,7 @@ class Model:
             zc = c[2] - inner / 2 + inner * (k + 1) / (bars + 1)
             self.cbox(par, "chaudiere_barreau", (x0 + s * depth * 0.55, c[1], zc), (depth * 0.9, h - 2 * fw, 0.7), "fer")
         # rivets du cadre
-        for zz in (c[2] - w / 2 + fw / 2, c[2] + w / 2 - fw / 2):
+        for zz in ((c[2] - w / 2 + fw / 2, c[2] + w / 2 - fw / 2) if rivets else ()):
             for yy in (c[1] - h / 2 + fw / 2, c[1] + h / 2 - fw / 2):
                 self.cbox(par, "chaudiere_rivet", (x0 + s * (depth + 0.15), yy, zz), (0.3, 0.6, 0.6), "laiton")
         return g
@@ -684,6 +688,20 @@ class Model:
                     ch.origin = list(np.asarray(ch.origin) + d)
         walk(b)
 
+    def shift_cubes(self, bone, d):
+        """Déplace tous les cubes portés par un os (et ses os enfants) sans toucher aux pivots."""
+        d = np.asarray(d, float)
+
+        def walk(x):
+            for ch in x.children:
+                if isinstance(ch, Bone):
+                    walk(ch)
+                else:
+                    ch.frm = list(np.asarray(ch.frm) + d)
+                    ch.to = list(np.asarray(ch.to) + d)
+                    ch.origin = list(np.asarray(ch.origin) + d)
+        walk(self.bones[bone] if isinstance(bone, str) else bone)
+
     def rotate_elems(self, elems, rot, about):
         """Tourne au repos une liste de cubes (une sous-partie d'un os) autour du point about."""
         c = np.asarray(about, float)
@@ -707,7 +725,7 @@ class Model:
 
     def _face_px(self, e, f):
         sx, sy, sz = e.size()
-        d = self.density
+        d = self.density * float(e.opts.get("dens", 1.0))  # dens < 1 : moins de texels (gros volumes cachés)
         dims = {"north": (sx, sy), "south": (sx, sy), "west": (sz, sy), "east": (sz, sy), "up": (sx, sz), "down": (sx, sz)}[f]
         return max(1, int(round(dims[0] * d))), max(1, int(round(dims[1] * d)))
 
@@ -736,6 +754,7 @@ class Model:
                 o.update(fo[f])
             pname = o.pop("painter", painter)
             hl = o.pop("hl", 1.0)
+            o.pop("dens", None)
             arr = PAINTERS[pname](w, h, f, _rng(self.id, e.name, f), o)
             if pname != "glow":  # ombre vers le bas des flancs, dessous sombre, éclat sur les biseaux
                 k = np.full((h, 1), hl)

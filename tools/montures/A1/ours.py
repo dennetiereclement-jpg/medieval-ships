@@ -11,7 +11,7 @@ les pattes, pile de bagages jusqu'à 2,7 fois, tête aussi haute que le corps, m
 import numpy as np
 
 import montlib
-from pieces import SIDES, bedroll, quad_leg, saddle
+from pieces import SIDES, arc_plates, bedroll, quad_leg, saddle
 
 ID = "ours_mecanique"
 
@@ -29,40 +29,45 @@ def build():
     m = montlib.Model(ID)
     body = m.bone("body", m.root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps
-    m.box(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", pal="ours", bias=-0.24, cell=3)
-    m.box(body, "corps_epaules", (-HW + 1.0, BACK - 0.4, -17.0), (HW - 1.0, BACK + 1.0, -6.0), "fur", pal="ours", bias=-0.24, cell=3)
+    # corps en ellipse : arêtes longues abattues en octogone, bouts arrondis par des tranches plus petites ; dos plus sombre
+    m.rbox(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", c=2.8, axis="z", pal="ours", bias=-0.24, cell=2, dens=0.6,
+           face_opts={"up": {"pal": "ours_dos"}})
+    m.rbox(body, "corps_croupe", (-HW + 2.2, BELLY + 2.6, Z1 - 0.4), (HW - 2.2, BACK - 1.6, Z1 + 1.6), "fur", c=2.0, axis="z",
+           diag=False, pal="ours", bias=-0.24, cell=3, face_opts={"up": {"pal": "ours_dos"}})
+    m.rbox(body, "corps_epaules", (-HW + 1.0, BACK - 0.4, -17.0), (HW - 1.0, BACK + 1.0, -6.0), "fur", c=1.4, axis="z", diag=False,
+           pal="ours_dos", bias=-0.2, cell=3)
     m.box(body, "corps_ventre", (-HW + 1.0, BELLY - 0.8, -12.0), (HW - 1.0, BELLY + 0.2, 12.0), "fur", pal="ours", bias=0.2)
     # bosse de garrot : épaules hautes devant le chemin des jambes du cavalier
-    m.box(body, "corps_garrot", (-HW + 1.0, BACK - 0.4, -19.0), (HW - 1.0, BACK + 2.8, -13.6), "fur", pal="ours", bias=-0.24, cell=3)
-    m.box(body, "corps_garrot_haut", (-HW + 3.0, BACK + 2.8, -18.4), (HW - 3.0, BACK + 3.8, -14.6), "fur", pal="ours", bias=-0.3,
-          cell=3)
+    m.rbox(body, "corps_garrot", (-HW + 1.0, BACK - 0.4, -19.0), (HW - 1.0, BACK + 2.8, -13.6), "fur", c=1.8, axis="z", diag=False,
+           pal="ours_dos", bias=-0.2, cell=3)
+    m.rbox(body, "corps_garrot_haut", (-HW + 3.0, BACK + 2.8, -18.4), (HW - 3.0, BACK + 3.8, -14.6), "fur", c=0.8, axis="z", diag=False,
+           pal="ours_dos", bias=-0.2, cell=3)
     # volumes ronds : poitrail bombé, épaules qui débordent du tapis
-    m.box(body, "corps_poitrail", (-HW + 1.2, BELLY + 2.4, Z0 - 1.4), (HW - 1.2, BACK - 1.6, Z0 + 0.2), "fur", pal="ours",
-          bias=-0.2, cell=3)
+    m.rbox(body, "corps_poitrail", (-HW + 1.2, BELLY + 2.4, Z0 - 1.4), (HW - 1.2, BACK - 1.6, Z0 + 0.2), "fur", c=2.2, axis="z",
+           diag=False, pal="ours", bias=-0.2, cell=3)
     for s, k in SIDES:
-        m.box(body, "corps_epaule_" + k, (min(s * (HW - 2.2), s * (HW + 0.8)), BACK + 1.6, -12.4), (max(s * (HW - 2.2), s * (HW + 0.8)), BACK + 3.4, -6.6),
-              "fur", pal="ours", bias=-0.24, cell=3)
+        m.rbox(body, "corps_epaule_" + k, (min(s * (HW - 2.2), s * (HW + 0.8)), BACK + 1.6, -12.4), (max(s * (HW - 2.2), s * (HW + 0.8)), BACK + 3.4, -6.6),
+               "fur", c=0.8, axis="z", diag=False, pal="ours_dos", bias=-0.2, cell=3)
         m.box(body, "corps_epaule_haut_" + k, (min(s * (HW - 1.6), s * HW), BACK + 3.4, -11.6), (max(s * (HW - 1.6), s * HW), BACK + 4.2, -7.4),
               "fur", pal="ours", bias=-0.3, cell=3)
     # ------------------------------------------------------------------ armure de flanc
     for s, k in SIDES:
         xin = s * HW
         # plaque avant en trapèze (coins hauts coupés), chaudière à trois fentes
-        m.plate(body, "plaque_av_" + k, s, xin, 1.4, Z0 - 0.6, -1.4, 22.6, BACK + 2.0, mat="acier_riv",
-                chamfer={"av_h": 3.2, "ar_h": 3.2}, trim=["b", "ch"], trim_w=0.8, border=("bronze", 1), rust=0.45, tone=2,
-                rivet_step=5)
+        arc_plates(m, body, "plaque_av_" + k, s, ((9.6, 36.2), (11.4, 33.8), (11.4, 22.6)), Z0 - 0.6, -1.4, 1.4, "acier_riv",
+                   wrap=(40, 0), end_len=2.6, border=("bronze", 1), rust=0.45, tone=2, rivet_step=5)
         m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin + s * 1.4, 28.8, -10.2), s, w=7.6, h=9.6, depth=1.6,
                  bars=2, frame="bronze")
         # plaque basse à cartouche doré, devant l'épaule
-        m.box(body, "plaque_basse_" + k, (min(xin, xin + s * 1.3), 16.6, Z0 - 0.4), (max(xin, xin + s * 1.3), 22.6, -5.0),
-              "acier_riv", rust=0.45, tone=2, border=("acier_sombre", 1), rivet_step=4)
+        arc_plates(m, body, "plaque_basse_" + k, s, ((11.3, 22.8), (11.3, 18.6), (10.2, 16.4)), Z0 - 0.4, -5.0, 1.3, "acier_riv",
+                   wrap=(40, 0), end_len=2.4, rust=0.45, tone=2, border=("acier_sombre", 1), rivet_step=4)
         m.box(body, "cartouche_" + k, (min(xin + s * 1.3, xin + s * 1.7), 18.4, -14.6), (max(xin + s * 1.3, xin + s * 1.7), 20.8, -9.0),
               "laiton")
         m.box(body, "cartouche_c_" + k, (min(xin + s * 1.7, xin + s * 1.9), 19.1, -13.4), (max(xin + s * 1.7, xin + s * 1.9), 20.1, -10.2),
               "bronze")
         # plaque arrière, grand engrenage doré
-        m.plate(body, "plaque_ar_" + k, s, xin, 1.4, 3.0, Z1 + 0.6, 19.6, BACK + 0.6, mat="acier_riv",
-                chamfer={"ar_h": 2.4}, trim=["b"], trim_w=0.8, border=("bronze", 1), rust=0.45, tone=2, rivet_step=5)
+        arc_plates(m, body, "plaque_ar_" + k, s, ((9.6, 35.0), (11.4, 32.6), (11.4, 21.4), (10.2, 19.4)), 3.0, Z1 + 0.6, 1.4,
+                   "acier_riv", wrap=(0, 40), end_len=2.6, border=("bronze", 1), rust=0.45, tone=2, rivet_step=5)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.4, 26.8, 11.4), "x", s, r=5.6, teeth=8, depth=1.2)
         # entre les plaques : cuir, deux sangles à boucles
         m.box(body, "flanc_cuir_" + k, (min(xin, xin + s * 0.9), 20.0, -1.6), (max(xin, xin + s * 0.9), BACK + 0.4, 3.2), "cuir")
@@ -72,11 +77,11 @@ def build():
             m.cbox(body, "boucle_" + k, (xin + s * 1.35, 24.0, zz + 0.45), (0.3, 1.8, 1.6), "laiton")
     m.box(body, "sangle_ventre", (-HW + 0.6, BELLY - 1.0, -0.8), (HW - 0.6, BELLY - 0.4, 2.5), "cuir", stitch=False)
     # ------------------------------------------------------------------ dos : tapis, selle, planches et rouleaux empilés
-    m.box(body, "tapis", (-HW - 0.4, BACK + 0.6, -17.4), (HW + 0.4, BACK + 1.8, 17.4), "cuir")
+    m.rbox(body, "tapis", (-HW - 0.4, BACK + 0.6, -17.4), (HW + 0.4, BACK + 1.8, 17.4), "cuir", c=1.6, axis="y", diag=False)
     sb, seat_y, seat_z = saddle(m, body, BACK + 1.8, -5.6, 5.4, 12.0, pommel_h=3.8, cantle_h=3.4)
     for s, k in SIDES:
-        m.box(sb, "quartier_" + k, (min(s * (HW + 0.4), s * (HW + 1.2)), BACK - 4.4, -4.6), (max(s * (HW + 0.4), s * (HW + 1.2)), BACK + 1.9, 4.4),
-              "cuir_rouge")
+        m.rbox(sb, "quartier_" + k, (min(s * (HW + 0.4), s * (HW + 1.2)), BACK - 4.4, -4.6), (max(s * (HW + 0.4), s * (HW + 1.2)), BACK + 1.9, 4.4),
+               "cuir_rouge", c=1.3, axis="x", diag=False)
     # pile avant : deux planches, un rouleau
     m.box(sb, "planche", (-10.4, BACK + 3.8, -18.2), (10.4, BACK + 5.6, -12.8), "bois", pal="bois_clair", dir="h")
     m.box(sb, "planche", (-9.4, BACK + 5.6, -17.6), (9.4, BACK + 7.4, -13.4), "bois", dir="h")
@@ -97,11 +102,12 @@ def build():
     m.box(neck, "cou_bosse", (-6.2, 31.8, -23.0), (6.2, 35.8, -19.2), "fur", pal="ours", bias=-0.28, cell=3)
     # ------------------------------------------------------------------ tête carrée, museau fauve, truffe noire
     head = m.bone("head", neck, (0, 25.0, -23.4))
-    m.rbox(head, "crane", (-8.4, 18.2, -36.0), (8.4, 33.0, -23.4), "fur", c=1.6, axis="z", pal="ours", bias=-0.24, cell=3)
+    m.rbox(head, "crane", (-8.4, 18.2, -36.0), (8.4, 33.0, -23.4), "fur", c=2.8, axis="z", pal="ours", bias=-0.24, cell=3,
+           face_opts={"up": {"pal": "ours_dos"}})
     m.box(head, "front", (-7.6, 32.6, -34.6), (7.6, 33.8, -24.4), "fur", pal="ours", bias=-0.3, cell=3)
     for s, k in SIDES:
-        m.box(head, "bajoue_" + k, (min(s * 8.2, s * 9.0), 19.0, -33.0), (max(s * 8.2, s * 9.0), 27.0, -24.6), "fur",
-              pal="ours", bias=0.1)
+        m.rbox(head, "bajoue_" + k, (min(s * 7.8, s * 10.0), 18.6, -33.4), (max(s * 7.8, s * 10.0), 27.4, -24.4), "fur", c=1.2,
+               axis="z", diag=False, pal="ours", bias=0.1)
     m.rbox(head, "museau", (-4.8, 17.0, -43.0), (4.8, 25.4, -35.6), "fur", c=1.2, axis="z", pal="ours_museau", cell=2)
     m.box(head, "truffe", (-3.2, 22.8, -43.4), (3.2, 25.8, -40.4), "noir")
     m.box(head, "truffe_dessus", (-2.6, 25.4, -42.8), (2.6, 26.0, -40.0), "noir")
@@ -124,8 +130,8 @@ def build():
         # oreilles rondes, intérieur sombre
         o = (s * 6.4, 33.0, -25.6)
         ear = m.bone("ear_" + k, head, o)
-        m.box(ear, "oreille_" + k, (s * 4.4, 32.4, -26.8), (s * 8.8, 37.0, -24.4), "fur", pal="ours", bias=-0.24, cell=3)
-        m.box(ear, "oreille_creux_" + k, (s * 5.2, 33.4, -27.0), (s * 8.0, 36.0, -26.75), "fur", pal="noir")
+        m.octo(ear, "oreille_" + k, (s * 6.4, 34.4, -25.6), "z", 1.9, 2.0, "fur", pal="ours_dos", bias=-0.2, cell=3)
+        m.octo(ear, "oreille_creux_" + k, (s * 6.4, 34.3, -26.7), "z", 1.1, 0.3, "fur", pal="noir")
     m.translate_bone(head, (0, 0, -1.2))
     m.scale_bone(head, 1.2)
     # ------------------------------------------------------------------ petite queue
@@ -145,7 +151,7 @@ def build():
     for s, k in SIDES:
         for nm, z in (("leg_f" + k, -LEG_Z), ("leg_b" + k, LEG_Z)):
             b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (9.8, 10.2), (9.0, 9.4), (10.6, 10.8, 3.4), KNEE, mats,
-                             claws=4, claw_mat="acier_sombre")
+                             claws=4, claw_mat="ivoire", slant=(0, 4) if z < 0 else (8, -8))
             for e in m.elements:
                 if e.bone in (b, lo) and e.mat == "fur" and "pal" not in e.opts:
                     e.opts.update(pal="ours", bias=-0.08, cell=3)

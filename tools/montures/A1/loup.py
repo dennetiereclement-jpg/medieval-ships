@@ -11,7 +11,7 @@ Proportions relevées sur la case 3 (longueur du corps L = 30 px modèle) : patt
 import numpy as np
 
 import montlib
-from pieces import SIDES, bedroll, quad_leg, saddle
+from pieces import SIDES, arc_band, arc_plates, bedroll, quad_leg, saddle
 
 ID = "loup_vapeur"
 
@@ -37,8 +37,10 @@ def build():
     m = montlib.Model(ID)
     body = m.bone("body", m.root, (0, 18.6, 0))
     # ------------------------------------------------------------------ corps, poitrail plus profond, ventre clair
-    fur(m, body, "corps", (-HW, BELLY, Z0 + 0.6), (HW, BACK, Z1))
-    fur(m, body, "corps_poitrail", (-HW - 0.3, BELLY - 0.8, Z0), (HW + 0.3, BACK + 0.4, -6.0), clair=True)
+    # corps en ellipse : arêtes abattues, poitrail et croupe en tranches plus petites
+    m.rbox(body, "corps", (-HW, BELLY, Z0 + 0.6), (HW, BACK, Z1), "fur", c=2.0, axis="z", **FUR)
+    m.rbox(body, "corps_poitrail", (-HW - 0.3, BELLY - 0.8, Z0), (HW + 0.3, BACK + 0.4, -6.0), "fur", c=1.8, axis="z", diag=False,
+           **FUR_CLAIR)
     fur(m, body, "corps_ventre", (-HW + 0.8, BELLY - 0.5, -6.0), (HW - 0.8, BELLY + 0.2, 10.0), clair=True)
     # crête hérissée des épaules (suite de la collerette, portée par le corps)
     for i, (z, h) in enumerate(((-9.6, 7.0), (-7.4, 5.6), (-5.4, 3.8))):
@@ -47,7 +49,8 @@ def build():
             m.cbox(body, "crete", (x, BACK - 0.6 + hh * 0.35, z), (1.8, hh, 2.4), "fur", rot=(-40, 0, 0),
                    origin=(x, BACK - 0.6, z), **FUR_CLAIR)
     # touffe de croupe (la queue s'y attache)
-    fur(m, body, "corps_croupe", (-HW + 0.6, BACK - 1.6, Z1 - 0.2), (HW - 0.6, BACK - 0.2, Z1 + 0.8))
+    m.rbox(body, "corps_croupe", (-HW + 1.2, BELLY + 2.0, Z1 - 0.2), (HW - 1.2, BACK - 0.6, Z1 + 1.2), "fur", c=1.4, axis="z",
+           diag=False, **FUR)
     # ------------------------------------------------------------------ harnais : collier, plaques de flanc bordées
     m.box(body, "collier", (-HW - 0.8, BELLY + 1.0, Z0 - 0.3), (HW + 0.8, BACK + 0.9, Z0 + 1.6), "cuir")
     m.box(body, "collier_bord", (-HW - 1.0, BACK + 0.2, Z0 - 0.5), (HW + 1.0, BACK + 1.1, Z0 + 1.8), "laiton")
@@ -56,10 +59,11 @@ def build():
     m.box(body, "plastron_c", (-1.6, BELLY + 3.6, Z0 - 1.1), (1.6, BELLY + 6.4, Z0 - 0.7), "bronze")
     for s, k in SIDES:
         xin = s * HW
-        m.plate(body, "plaque_av_" + k, s, xin, 1.0, -12.4, -0.6, BELLY + 2.6, BACK - 0.2, mat="cuir",
-                trim=["h", "b", "av", "ar"], trim_w=0.7, stitch=True)
-        m.plate(body, "plaque_ar_" + k, s, xin, 1.0, 1.4, Z1 - 0.8, BELLY + 2.6, BACK - 0.6, mat="cuir",
-                trim=["h", "b", "av", "ar"], trim_w=0.7, stitch=True)
+        PROF = ((5.8, 25.6), (7.6, 23.4), (7.6, 15.6), (6.6, 13.8))
+        arc_plates(m, body, "plaque_av_" + k, s, PROF, -12.4, -0.6, 1.0, "cuir", wrap=(40, 0), end_len=2.2, stitch=True)
+        arc_plates(m, body, "plaque_ar_" + k, s, PROF, 1.4, Z1 - 0.8, 1.0, "cuir", wrap=(0, 40), end_len=2.2, stitch=True)
+        for (pa, pb) in (((7.75, 16.4), (7.75, 15.6)), ((6.1, 25.7), (7.75, 23.5))):  # liserés dorés, bas et arête haute
+            arc_band(m, body, "plaque_bord_" + k, s, pa, pb, -12.0, Z1 - 1.2, 0.4, "laiton")
         # coussin sombre derrière l'engrenage
         m.box(body, "coussin_" + k, (min(xin + s * 1.0, xin + s * 1.3), BELLY + 3.6, 3.0), (max(xin + s * 1.0, xin + s * 1.3), BACK - 1.6, 12.0),
               "cuir", pal="noir", stitch=False)
@@ -85,11 +89,12 @@ def build():
     # sangle de ventre
     m.box(body, "sangle_ventre", (-HW + 0.4, BELLY - 0.9, -0.6), (HW - 0.4, BELLY - 0.4, 1.4), "cuir", stitch=False)
     # ------------------------------------------------------------------ selle, réservoir de bois roulé
-    m.box(body, "tapis", (-HW - 0.2, BACK - 0.2, -4.2), (HW + 0.2, BACK + 0.8, 8.0), "cuir", pal="cuir_rouge")
+    m.rbox(body, "tapis", (-HW - 0.2, BACK - 0.2, -4.2), (HW + 0.2, BACK + 0.8, 8.0), "cuir", c=1.2, axis="y", diag=False,
+           pal="cuir_rouge")
     sb, seat_y, seat_z = saddle(m, body, BACK + 0.8, -3.4, 5.2, 9.0, pommel_h=3.4, cantle_h=3.0)
     for s, k in SIDES:
-        m.box(sb, "quartier_" + k, (min(s * HW, s * (HW + 0.7)), BACK - 4.8, -3.0), (max(s * HW, s * (HW + 0.7)), BACK + 0.9, 4.0),
-              "cuir")
+        m.rbox(sb, "quartier_" + k, (min(s * (HW + 1.0), s * (HW + 1.7)), BACK - 4.8, -3.0), (max(s * (HW + 1.0), s * (HW + 1.7)), BACK + 0.9, 4.0),
+               "cuir", c=1.2, axis="x", diag=False)
     # réservoir : deux rouleaux de bois cerclés de laiton
     bedroll(m, sb, (0, BACK + 3.4, 6.6), 12.0, 2.7, mat="bois", pal="bois_clair", straps="laiton")
     bedroll(m, sb, (0, BACK + 6.9, 7.0), 10.0, 2.1, mat="bois", pal="bois_clair", straps="laiton")
@@ -130,7 +135,7 @@ def build():
     # côtés : mèches dressées vers l'extérieur et l'arrière
     for s, k in SIDES:
         for i, (y, z) in enumerate(((22.4, -16.6), (19.6, -16.4), (22.0, -13.2), (19.6, -12.6))):
-            m.cbox(neck, "collerette_" + k, (s * 6.8, y, z), (3.8, 4.0, 3.2), "fur", rot=(0, s * -24, s * -30),
+            m.cbox(neck, "collerette_" + k, (s * 6.8, y, z), (3.6, 4.2, 2.8), "fur", rot=(-10 + 7 * i, s * (-16 - 6 * i), s * (-24 - 6 * i)),
                    origin=(s * 5.2, y, z), **FUR_CLAIR)
         # touffes des épaules, sous le niveau des jambes du cavalier
         for i, (y, z) in enumerate(((22.6, -10.4), (19.8, -10.8), (22.4, -7.6))):
@@ -185,13 +190,12 @@ def build():
     mats = ("fur", "fur", "fur", "fur")
     for s, k in SIDES:
         for nm, z in (("leg_f" + k, -LEG_Z), ("leg_b" + k, LEG_Z)):
-            b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (5.4, 5.6), (4.6, 4.8), (5.4, 6.2, 2.4), KNEE, mats)
+            b, lo = quad_leg(m, body, nm, (s * LEG_X, LEG_Y, z), (5.4, 5.6), (4.6, 4.8), (5.4, 6.2, 2.4), KNEE, mats,
+                             claws=4, claw_mat="ivoire", slant=(0, 4) if z < 0 else (8, -8))
             for e in m.elements:
                 if e.bone in (b, lo) and e.mat == "fur" and "pal" not in e.opts:
                     clair = e.name.startswith(nm + "_pied") or e.name.startswith(nm + "_bas")
                     e.opts.update(FUR_CLAIR if clair else FUR)
-            for dx in (-0.8, 0.8):
-                m.box(lo, nm + "_doigt", (s * LEG_X + dx - 0.2, 0.0, z - 3.62), (s * LEG_X + dx + 0.2, 1.6, z - 3.52), "noir")
     # ------------------------------------------------------------------ queue touffue
     t1 = m.bone("tail", body, (0, 22.6, Z1 + 0.4))
     m.beam(t1, "queue_1", (0, 22.6, Z1 + 0.2), (0, 22.2, Z1 + 4.4), (4.0, 4.2), "fur", extra=0.4, **FUR)
