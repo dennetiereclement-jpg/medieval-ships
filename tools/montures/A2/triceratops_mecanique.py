@@ -1,8 +1,8 @@
 """#8 triceratops_mecanique : tricératops mécanique de trait, deux places (équipe A2, 1.50.0).
 
-D'après la case 08 de la planche : grande bête massive (plus grande qu'un cheval) ; tête grise au bec pâle, bride de
+D'après la case 08 de la planche : grande bête massive (plus grande qu'un cheval) ; tête gris-brun au petit bec sombre, bride de
 cuir doré à boucles de laiton, oeil orange lumineux dans une orbite sombre ; trois cornes ivoire (une courte sur le
-nez, deux longues au-dessus des yeux) ; grande collerette grise bordée de pointes ivoire, portant un engrenage doré
+nez, deux longues au-dessus des yeux) ; grande collerette gris-brun renversée de 10° en arrière, bordée de pointes ivoire, portant un engrenage doré
 (gear_z_1) ; deux chaudières lumineuses de chaque flanc (une sur la plaque d'épaule, une dans un caisson à cadre de
 laiton) ; pile de bagages à l'arrière (rouleaux de cuir rouge, sac, caisse claire) et rabat de cuir sur la croupe ;
 grosses pattes brunes en piliers, griffes ivoire ; queue courte. Il tire le fourgon blindé : hitch_0 au poitrail.
@@ -19,7 +19,7 @@ MATS = {
     "skin_hide": ("plain", dict(base="574a3c", spots=[("4c4032", 0.20, 2, 4), ("62523f", 0.10, 2, 3)])),
     "skin_hide_dark": ("plain", dict(base="4a4038", spots=[("40362e", 0.18, 2, 3)])),
     "skin_head": ("plain", dict(base="605346", spots=[("54483c", 0.20, 2, 4), ("6c5e4e", 0.10, 2, 3)])),
-    "skin_beak": ("plain", dict(base="a8977a", spots=[("948468", 0.16, 2, 3)])),
+    "skin_beak": ("plain", dict(base="7e705c", spots=[("6c604e", 0.16, 2, 3)])),
     "skin_frill": ("plain", dict(base="645646", spots=[("584a3c", 0.20, 2, 4), ("706050", 0.10, 2, 3)])),
     "skin_frill_rim": ("plain", dict(base="7e705e", spots=[("706250", 0.16, 2, 3)])),
     "skin_leg": ("plain", dict(base="604630", spots=[("523c28", 0.20, 2, 4)])),
@@ -37,6 +37,14 @@ MATS = {
 }
 
 XB = 9.5  # demi-largeur du tronc
+
+
+def rot_x(p, deg, o=(0, 0, 0)):
+    """Tourne le point (ou la direction, o = 0) p de deg degrés autour de l'axe X passant par o, comme une rotation de
+    cube Blockbench (+ : le haut part vers l'arrière, +Z)."""
+    a = math.radians(deg)
+    y, z = p[1] - o[1], p[2] - o[2]
+    return (p[0], o[1] + y * math.cos(a) - z * math.sin(a), o[2] + y * math.sin(a) + z * math.cos(a))
 
 
 def build():
@@ -137,17 +145,17 @@ def build():
         m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 7.4, sx * 7.75), 18.7, -26.4), (max(sx * 7.4, sx * 7.75), 20.4, -24.2), "glow_eye")
     m.box(H, "museau", (-5.6, 10, -36), (5.6, 20, -30), "skin_head")
     m.box(H, "museau_haut", (-4.6, 20, -35), (4.6, 21.6, -30), "skin_head")
-    m.box(H, "bec", (-4.2, 8.4, -38.2), (4.2, 15.6, -36), "skin_beak")
-    m.box(H, "bec_haut", (-3.6, 15.6, -37.6), (3.6, 18.4, -36), "skin_beak")
-    m.box(H, "bec_crochet", (-3.0, 7.4, -39.2), (3.0, 10.2, -37.4), "skin_beak")
-    m.box(H, "bec_cote", (-5.7, 9.8, -35.0), (5.7, 13.0, -31.0), "skin_beak")
+    m.box(H, "bec", (-3.6, 9.0, -37.6), (3.6, 15.2, -36), "skin_beak")
+    m.box(H, "bec_haut", (-3.0, 15.2, -37.2), (3.0, 17.6, -36), "skin_beak")
+    m.box(H, "bec_crochet", (-2.4, 8.2, -38.4), (2.4, 10.6, -37.0), "skin_beak")
+    m.box(H, "bec_cote", (-5.2, 10.0, -34.6), (5.2, 12.6, -31.4), "skin_beak")
     m.horn(H, "corne_nez", (0, 21.0, -33.6), (0, 0.72, -0.69), 5.6, 2.2, 0.7, mat="horn", segs=3, curve=(0, 0.3, 0.1))
     for s, sx in (("l", -1), ("r", 1)):
         m.horn(H, "corne_" + s, (sx * 3.9, 23.8, -24.6), (sx * 0.12, 0.70, -0.70), 11.0, 2.6, 0.7, mat="horn", segs=5,
                curve=(0, 0.2, -0.1))
     m.bone("jaw", (0, 12, -20.6), H)
     m.box("jaw", "machoire", (-4.6, 7.8, -35.4), (4.6, 12, -23.0), "skin_head")
-    m.box("jaw", "machoire_bec", (-3.6, 7.2, -36.6), (3.6, 9.2, -33.4), "skin_beak")
+    m.box("jaw", "machoire_bec", (-3.2, 7.4, -36.2), (3.2, 9.2, -33.4), "skin_beak")
     # bride : muserolle à boucle, montant le long de la joue, grande boucle carrée de laiton
     m.box(H, "muserolle", (-5.9, 12.0, -32.4), (5.9, 21.0, -30.8), "bridle")
     for s, sx in (("l", -1), ("r", 1)):
@@ -158,27 +166,43 @@ def build():
         m.box(H, "boucle_joue_creux_" + s, (min(sx * 8.9, sx * 9.0), 12.4, -23.4), (max(sx * 8.9, sx * 9.0), 15.4, -21.4), "bronze")
         m.box(H, "montant_frontal_" + s, (min(sx * 6.0, sx * 7.1), 15.4, -31.2), (max(sx * 6.0, sx * 7.1), 16.6, -29.8), "bridle")
     m.box(H, "frontal", (-6.1, 23.6, -28.2), (6.1, 25.0, -26.8), "bridle")
-    # collerette : grand éventail gris bordé de pointes ivoire, engrenage doré sur la face avant
+    # collerette : grand éventail gris-brun bordé de pointes ivoire, renversé de 10° vers l'arrière autour de sa base ;
+    # l'engrenage reste vertical (son os n'a pas de rotation de repos), monté sur un moyeu devant la face inclinée
     F = (-21.0, -19.4)
+    TILT = 10.0
+    FO = (0, 15.6, (F[0] + F[1]) / 2)
+    fr = dict(rot=(TILT, 0, 0), origin=FO)
     for nm, y0, y1, w in (("a", 15.6, 20.0, 6.4), ("b", 20.0, 24.0, 9.6), ("c", 24.0, 33.0, 11.6), ("d", 33.0, 37.0, 10.2),
                           ("e", 37.0, 39.4, 7.8), ("f", 39.4, 40.8, 4.4)):
-        m.box(H, "collerette_" + nm, (-w, y0, F[0]), (w, y1, F[1]), "skin_frill")
-    m.box(H, "collerette_bas", (-6.8, 15.0, F[0] - 0.4), (6.8, 16.2, F[1] + 0.2), "skin_frill_rim")
-    m.box(H, "collerette_dos", (-8.0, 22.0, F[1]), (8.0, 34.0, F[1] + 0.6), "skin_frill")
+        m.box(H, "collerette_" + nm, (-w, y0, F[0]), (w, y1, F[1]), "skin_frill", **fr)
+    m.box(H, "collerette_bas", (-6.8, 15.0, F[0] - 0.4), (6.8, 16.2, F[1] + 0.2), "skin_frill_rim", **fr)
+    m.box(H, "collerette_dos", (-8.0, 22.0, F[1]), (8.0, 34.0, F[1] + 0.6), "skin_frill", **fr)
     for i, ang in enumerate((90, 66, 114, 42, 138, 20, 160, 0, 180)):
         a = math.radians(ang)
         cx, cy = 0, 28.6
         r = 12.6 if ang not in (90,) else 12.4
         px, py = cx + r * math.cos(a), cy + r * math.sin(a)
         d = (math.cos(a), math.sin(a), 0)
-        m.horn(H, "pointe%d" % i, (px - d[0] * 1.0, py - d[1] * 1.0, (F[0] + F[1]) / 2), d, 3.0, 1.4, 0.7, mat="horn", segs=2)
+        m.horn(H, "pointe%d" % i, rot_x((px - d[0] * 1.0, py - d[1] * 1.0, FO[2]), TILT, FO), rot_x(d, TILT), 3.0, 1.4, 0.7,
+               mat="horn", segs=2)
     for i, ang in enumerate((78, 102, 54, 126, 31, 149, 10, 170)):
         a = math.radians(ang)
         px, py = 12.0 * math.cos(a), 28.6 + 12.0 * math.sin(a)
         d = (math.cos(a), math.sin(a), 0)
-        m.horn(H, "dent%d" % i, (px - d[0] * 0.8, py - d[1] * 0.8, (F[0] + F[1]) / 2), d, 2.2, 1.2, 0.7, mat="skin_frill_rim", segs=1)
-    m.bone("gear_z_1", (0, 30.6, F[0] - 0.45), H)
-    m.gear("gear_z_1", "engrenage", (0, 30.6, F[0] - 0.45), "z", 4.4, 0.9, mat="gold", teeth=10, segs=20, ring=1.4,
+        m.horn(H, "dent%d" % i, rot_x((px - d[0] * 0.8, py - d[1] * 0.8, FO[2]), TILT, FO), rot_x(d, TILT), 2.2, 1.2, 0.7,
+               mat="skin_frill_rim", segs=1)
+
+    def face_z(y):
+        """z de la face avant inclinée de la collerette à la hauteur y."""
+        p0 = rot_x((0, 15.6, F[0]), TILT, FO)
+        return p0[2] + (y - p0[1]) * math.tan(math.radians(TILT))
+
+    gy = 30.4
+    gback = face_z(gy - 5.9) - 0.1  # le bas de la roue dentée affleure la face, le haut s'en écarte un peu
+    gz = gback - 0.45
+    m.box(H, "engrenage_moyeu", (-2.4, gy - 2.4, gback), (2.4, gy + 2.4, face_z(gy) + 0.4), "bronze")
+    m.bone("gear_z_1", (0, gy, gz), H)
+    m.gear("gear_z_1", "engrenage", (0, gy, gz), "z", 4.4, 0.9, mat="gold", teeth=10, segs=20, ring=1.4,
            tooth=(1.4, 1.3), hub_mat="bronze", hole_mat="steel_dark")
     fwd.__exit__()
     # ------------------------------------------------------------------ queue courte et épaisse
