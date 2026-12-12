@@ -359,8 +359,26 @@ class Model:
         self._n = 0
         self.off = np.zeros(3)
         self.poff = np.zeros(3)
+        self.sc, self.sco = 1.0, np.zeros(3)
 
     # ------------------------------------------------------------------ os et cubes
+
+    def scaled(self, s, about):
+        """Contexte : agrandit de s (autour du point about) les cubes écrits dedans ; les pivots des os ne bougent pas."""
+        model = self
+
+        class _Ctx:
+            def __enter__(self):
+                self.prev = model.sc, model.sco.copy()
+                model.sc, model.sco = float(s), np.asarray(about, float)
+
+            def __exit__(self, *a):
+                model.sc, model.sco = self.prev
+
+        return _Ctx()
+
+    def _tp(self, p):
+        return self.sco + self.sc * (np.asarray(p, float) - self.sco) + self.off
 
     def offset(self, d, pivots=True):
         """Contexte : décale les cubes et pivots écrits dedans de d (px), pour déplacer une partie entière.
@@ -399,10 +417,10 @@ class Model:
         """Cube de frm à to (px). mat : matériau de toutes les faces, ou dict face/side/top/bottom/all -> matériau ;
         skip : faces non dessinées (cachées par construction). rot : rotation (degrés, Rz.Ry.Rx) autour de origin.
         gain : facteur de luminosité de la peinture (reflet d'un biseau, ombre d'un dessous)."""
-        frm, to = np.asarray(frm, float) + self.off, np.asarray(to, float) + self.off
+        frm, to = self._tp(frm), self._tp(to)
         frm, to = np.minimum(frm, to), np.maximum(frm, to)
         if origin is not None:
-            origin = np.asarray(origin, float) + self.off
+            origin = self._tp(origin)
         if isinstance(mat, str):
             mats = {f: mat for f in FACES}
         else:
@@ -635,8 +653,9 @@ class Model:
                 z = cz - length / 2 + length * (i + 1) / (straps + 1)
                 self.cbox(bone, "%s_sangle%d" % (name, i), (cx, cy, z), (2 * r + 0.3, 2 * r * 0.72 + 0.3, 0.8), strap_mat)
 
-    def horn(self, bone, name, base_c, direction, length, r0, r1, mat="ivory", segs=4, curve=(0, 0, 0)):
-        """Corne ou croc conique : segments de section décroissante le long de direction (courbée par curve)."""
+    def horn(self, bone, name, base_c, direction, length, r0, r1, mat="ivory", segs=4, curve=(0, 0, 0), round=0.0):
+        """Corne ou croc conique : segments de section décroissante le long de direction (courbée par curve).
+        round > 0 : section octogonale (arêtes coupées de round x rayon), sinon carrée."""
         p = np.asarray(base_c, float)
         d = np.asarray(direction, float)
         d /= np.linalg.norm(d)
@@ -650,7 +669,12 @@ class Model:
             c = p + dd * step / 2
             # orientation : axe local Y le long de dd
             rot = dir_to_rot(dd)
-            self.cbox(bone, "%s_%d" % (name, i), c, (2 * r, step * 1.12, 2 * r), mat, rot=rot, origin=c)
+            if round > 0 and r > 0.45:
+                h = np.array([r, step * 0.56, r])
+                self.rbox(bone, "%s_%d" % (name, i), c - h, c + h, mat, c=round * r, axis="y", corners="all", rot=rot,
+                          origin=c)
+            else:
+                self.cbox(bone, "%s_%d" % (name, i), c, (2 * r, step * 1.12, 2 * r), mat, rot=rot, origin=c)
             p = p + dd * step
 
     def chain(self, bone, name, p0, p1, links=6, mat="gold", size=0.9):
