@@ -55,8 +55,8 @@ def build():
           (16.4, 17.6, 13.9, 24.5, 6.6), (17.6, 18.4, 14.4, 23.8, 6.3))
     for i, (z0, z1, y0, y1, hw) in enumerate(tr):
         mat = {"north": "fur_light", "bottom": "fur_light", "all": "fur"} if i < 2 else belly
-        m.box(B, "tronc%d" % i, (-hw, y0, z0), (hw, y1 - 0.9, z1), mat)
-        m.box(B, "dos%d" % i, (-(hw - 1.4), y1 - 0.9, z0), (hw - 1.4, y1, z1), "fur")
+        # arêtes du dos coupées à 45° (2 px) : le dos se lit rond ; les tranches se touchent, leurs bouts restent pleins
+        m.rbox(B, "tronc%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=2.2, corners="top", ends=i in (0, len(tr) - 1))
     m.box(B, "fesses", (-5.6, 15.0, 18.4), (5.6, 23.4, 19.4), "fur_shade")
     m.box(B, "fesses_bas", (-4.4, 16.2, 19.4), (4.4, 22.0, 19.9), "fur_shade")
     # ventre et poitrail beige chaud
@@ -72,7 +72,7 @@ def build():
         m.box(B, "flanc_touffe_" + s, (min(sx * X, sx * 8.0), 11.6, -15.0), (max(sx * X, sx * 8.0), 16.4, -6.4), "fur_light_shade")
     # ------------------------------------------------------------------ garrot : bosse des épaules sous une plaque rouille bordée d'or
     m.box(B, "garrot", (-6.0, 28.0, -17.0), (6.0, 29.0, -12.8), "fur")
-    m.box(B, "plaque_garrot", (-6.6, 29.0, -16.6), (6.6, 30.0, -13.0), "rust")
+    m.rbox(B, "plaque_garrot", (-6.6, 29.0, -16.6), (6.6, 30.2, -13.0), "rust", c=0.8, corners="top")
     m.box(B, "plaque_garrot_bord", (-6.8, 28.6, -17.2), (6.8, 29.4, -16.4), "gold")
     m.box(B, "plaque_garrot_arete", (-1.0, 30.0, -16.4), (1.0, 30.6, -13.2), "gold")
     for s, sx in (("l", -1), ("r", 1)):
@@ -156,8 +156,7 @@ def build():
     m.bone("neck", (0, 20.2, -16.0), B)
     N = "neck"
     m.box(N, "cou", (-6.2, 17.6, -21.6), (6.2, 22.6, -16.2), {"bottom": "fur_light", "north": "fur_light", "all": "fur"})
-    m.box(N, "cou_haut", (-6.2, 22.6, -20.0), (6.2, 26.4, -16.2), "fur")
-    m.box(N, "cou_dessus", (-4.8, 26.4, -19.2), (4.8, 27.2, -16.9), "fur_shade")
+    m.rbox(N, "cou_haut", (-6.2, 22.6, -20.0), (6.2, 27.0, -16.2), "fur", c=2.0, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collerette_" + s, (min(sx * 6.2, sx * 6.9), 17.8, -20.4), (max(sx * 6.2, sx * 6.9), 24.6, -17.0), "fur_shade")
     m.box(N, "collier", (-6.7, 17.6, -20.0), (6.7, 24.0, -18.2), "leather_dark")
@@ -169,23 +168,19 @@ def build():
     m.bone("head", (0, 19.0, -22.0), N)
     H = "head"
     # crâne arrondi par coins coupés : trois étages de plus en plus étroits, front en deux paliers
-    m.box(H, "crane", (-6.4, 15.0, -29.0), (6.4, 23.0, -22.0), {"bottom": "fur_light", "all": "fur"})
-    m.box(H, "crane_haut", (-5.4, 23.0, -28.6), (5.4, 24.2, -22.4), "fur")
-    m.box(H, "crane_dessus", (-4.0, 24.2, -28.0), (4.0, 25.0, -23.0), "fur")
-    m.box(H, "front", (-5.4, 19.6, -30.6), (5.4, 23.0, -29.0), "fur")
-    m.box(H, "front_haut", (-4.2, 23.0, -30.0), (4.2, 24.0, -28.6), "fur_shade")
+    m.rbox(H, "crane", (-6.4, 15.0, -29.0), (6.4, 25.0, -22.0), {"bottom": "fur_light", "all": "fur"}, c=2.8, corners="top")
+    m.rbox(H, "front", (-5.4, 19.6, -30.6), (5.4, 24.0, -29.0), "fur", c=1.6, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         # arcade au-dessus de l'oeil, joue ronde et touffe de bajoue claire
         m.box(H, "arcade_" + s, (min(sx * 1.0, sx * 6.0), 22.2, -31.4), (max(sx * 1.0, sx * 6.0), 23.4, -30.4), "fur_shade")
-        m.box(H, "joue_" + s, (min(sx * 6.4, sx * 7.8), 14.6, -29.2), (max(sx * 6.4, sx * 7.8), 19.4, -23.6), "fur_light")
+        m.rbox(H, "joue_" + s, (min(sx * 6.4, sx * 7.8), 14.6, -29.2), (max(sx * 6.4, sx * 7.8), 19.4, -23.6), "fur_light", c=0.9,
+               corners=[(sx, 1)])
         m.box(H, "joue_haut_" + s, (min(sx * 6.4, sx * 7.0), 19.4, -28.6), (max(sx * 6.4, sx * 7.0), 21.2, -24.2), "fur_light_shade")
         m.box(H, "joue_touffe_" + s, (min(sx * 7.8, sx * 8.5), 15.2, -27.8), (max(sx * 7.8, sx * 8.5), 18.6, -24.8), "fur_light")
         m.box(H, "joue_touffe_bas_" + s, (min(sx * 6.0, sx * 7.2), 14.0, -28.4), (max(sx * 6.0, sx * 7.2), 14.6, -24.8), "fur_light_shade")
     # museau : un palier large, puis un palier étroit qui avance, nez sombre au bout
-    m.box(H, "museau", (-4.8, 15.2, -33.2), (4.8, 19.6, -30.6), "fur_light")
-    m.box(H, "museau_haut", (-3.8, 19.6, -33.0), (3.8, 20.4, -30.6), "fur_light")
-    m.box(H, "museau_avant", (-3.4, 15.4, -35.4), (3.4, 18.8, -33.2), "fur_light")
-    m.box(H, "museau_avant_haut", (-2.6, 18.8, -35.2), (2.6, 19.4, -33.2), "fur_light")
+    m.rbox(H, "museau", (-4.8, 15.2, -33.2), (4.8, 20.4, -30.6), "fur_light", c=1.5, corners="top")
+    m.rbox(H, "museau_avant", (-3.4, 15.4, -35.4), (3.4, 19.4, -33.2), "fur_light", c=1.2, corners="top")
     m.box(H, "chanfrein", (-2.4, 20.4, -33.4), (2.4, 21.2, -30.6), "fur")
     m.box(H, "chanfrein_avant", (-1.8, 19.4, -35.0), (1.8, 19.9, -33.2), "fur_shade")
     m.box(H, "truffe", (-1.6, 18.2, -36.0), (1.6, 19.8, -35.4), "nose")
@@ -248,15 +243,16 @@ def build():
         m.box(fl, "epaule_haut_" + s, (x - 3.1, 14.6, -13.8), (x + 3.1, 17.4, -9.2), "fur", rot=(-9, 0, 0), origin=piv)
         lo = (x, 9.6, -12.6)
         m.bone(fl + "_low", lo, fl)
-        m.box(fl + "_low", "avant_bras_" + s, (x - 2.9, 3.0, -15.0), (x + 2.9, 9.6, -10.2), "fur_light", rot=(14, 0, 0), origin=lo)
-        m.box(fl + "_low", "avant_bras_tache_" + s, (x - 3.0, 6.0, -15.2), (x + 3.0, 9.0, -14.9), "fur_light_shade", rot=(14, 0, 0), origin=lo)
+        m.rbox(fl + "_low", "avant_bras_" + s, (x - 2.6, 3.0, -14.8), (x + 2.6, 9.6, -10.4), "fur_light", c=1.0, axis="y",
+               rot=(14, 0, 0), origin=lo)
+        m.box(fl + "_low", "avant_bras_tache_" + s, (x - 1.5, 6.0, -15.0), (x + 1.5, 9.0, -14.7), "fur_light_shade", rot=(14, 0, 0), origin=lo)
         paw(m, fl + "_low", "patte_av_" + s, x, -14.6, big=True)
         bl = "leg_b" + s
         m.bone(bl, (x, 19.0, 14.5), "root")
         m.box(bl, "cuisse_" + s, (x - 2.7, 9.6, 10.8), (x + 2.7, 20.4, 18.4), "fur")
         m.bone(bl + "_low", (x, 10.0, 15.0), bl)
-        m.box(bl + "_low", "jarret_" + s, (x - 2.6, 2.8, 12.6), (x + 2.6, 10.4, 17.4), "fur_light")
-        m.box(bl + "_low", "jarret_tache_" + s, (x - 2.7, 5.0, 17.0), (x + 2.7, 9.2, 17.6), "fur_light_shade")
+        m.rbox(bl + "_low", "jarret_" + s, (x - 2.3, 2.8, 12.8), (x + 2.3, 10.4, 17.2), "fur_light", c=1.0, axis="y")
+        m.box(bl + "_low", "jarret_tache_" + s, (x - 1.2, 5.0, 17.0), (x + 1.2, 9.2, 17.4), "fur_light_shade")
         paw(m, bl + "_low", "patte_ar_" + s, x, 15.0)
     return m
 

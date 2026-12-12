@@ -8,6 +8,8 @@ s'ouvrent que pour l'équilibre) ; selle de cuir à pommeau sombre, sac rouge, b
 sacoches de cuir portant chacune un engrenage doré (gear_x_1 / gear_x_2) ; queue en éventail de longues plumes
 claires ; pattes brun-orangé, cuisses fines, tarses épais à trois doigts et ergot, griffes grises. Aucune lueur sur l'image : aucune ici.
 """
+import numpy as np
+
 import montlib
 
 ID = "coureur_vapeur"
@@ -63,12 +65,12 @@ def build():
     m.bone("body", (0, 17, 0), "root")
     B = "body"
     # ------------------------------------------------------------------ corps en oeuf, poitrail bombé
-    m.box(B, "tronc", (-5.5, 11.2, -8), (5.5, 23, 9), "feather")
-    m.box(B, "poitrine", (-5.1, 11.4, -11.2), (5.1, 22.4, -8), "feather_light")
-    m.box(B, "poitrine_avant", (-4.4, 11.6, -13.0), (4.4, 20.4, -11.2), "feather_light")
+    # arêtes du dos coupées à 45° (le ventre carré reste caché par la frange) ; poitrail arrondi vu de dessus
+    m.rbox(B, "tronc", (-5.5, 11.2, -8), (5.5, 23.8, 9), "feather", c=2.2, corners="top")
+    m.rbox(B, "poitrine", (-5.1, 11.4, -11.2), (5.1, 22.4, -8), "feather_light", c=1.8, corners="top")
+    m.rbox(B, "poitrine_avant", (-4.4, 11.6, -13.0), (4.4, 20.4, -11.2), "feather_light", c=1.2, axis="y", corners="front")
     m.box(B, "poitrine_bombee", (-3.5, 12.2, -13.8), (3.5, 18.4, -13.0), "feather_light")
-    m.box(B, "dos", (-4.6, 23, -6.5), (4.6, 23.8, 7.6), "feather_shade")
-    m.box(B, "croupion", (-4.8, 12.8, 9), (4.8, 22, 11.4), "feather")
+    m.rbox(B, "croupion", (-4.8, 12.8, 9), (4.8, 22, 11.4), "feather", c=1.8, corners="top")
     m.box(B, "croupion_bas", (-3.9, 12.2, 11.4), (3.9, 18.6, 12.4), "feather_shade")
     m.box(B, "ventre", (-4.6, 10.0, -9), (4.6, 11.2, 8), "feather_shade")
     # frange de plumes en dents de scie tout autour du bas du corps
@@ -83,7 +85,9 @@ def build():
               "plume_dark" if i % 2 == 0 else "plume")
     # sangle du collier jusqu'à la selle, au-dessus de l'aile
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(B, "sangle_flanc_" + s, (min(sx * 5.5, sx * 5.95), 21.0, -9.6), (max(sx * 5.5, sx * 5.95), 22.4, -1.0), "goggle_strap")
+        # la sangle du flanc est couchée sur le biseau du dos (tournée de 45°)
+        ctr = np.array([sx * (5.5 - 1.1 + 0.17), 21.6 + 1.1 + 0.17, -5.3])
+        m.cbox(B, "sangle_flanc_" + s, ctr, (0.45, 1.4, 8.6), "goggle_strap", rot=(0, 0, 45 * sx), origin=ctr)
         m.box(B, "sangle_raccord_" + s, (min(sx * 4.0, sx * 5.95), 21.0, -10.9), (max(sx * 4.0, sx * 5.95), 22.4, -9.4), "goggle_strap")
         m.box(B, "sangle_rivet_" + s, (min(sx * 5.95, sx * 6.3), 21.2, -6.4), (max(sx * 5.95, sx * 6.3), 22.2, -5.4), "brass")
     # ------------------------------------------------------------------ ailes repliées, épaisses, en gradins
@@ -94,8 +98,9 @@ def build():
         def wb(name, xa, xb, y0, y1, z0, z1, mat, rot=None, origin=None):
             m.box(w, name + "_" + s, (min(sx * xa, sx * xb), y0, z0), (max(sx * xa, sx * xb), y1, z1), mat,
                   rot=rot, origin=origin)
-        wb("aile_epaule", 5.5, 7.9, 17.8, 20.8, -8.8, -4.2, "feather_shade")
-        wb("aile_haut", 5.5, 7.5, 15.4, 20.6, -8.4, -1.2, "feather_wing")
+        for nm, xa, xb, y0, y1, z0, z1, mt, cc in (("aile_epaule", 5.5, 7.9, 17.8, 20.8, -8.8, -4.2, "feather_shade", 1.2),
+                                                   ("aile_haut", 5.5, 7.5, 15.4, 20.6, -8.4, -1.2, "feather_wing", 1.0)):
+            m.rbox(w, nm + "_" + s, (min(sx * xa, sx * xb), y0, z0), (max(sx * xa, sx * xb), y1, z1), mt, c=cc, corners=[(sx, 1)])
         # bordures de l'aile plus sombres que le dessus : mèches contrastées
         wb("aile_marche", 5.5, 7.2, 16.4, 19.6, -1.2, 0.8, "plume_dark")
         wb("aile_bas", 5.5, 7.1, 13.0, 15.6, -7.2, 0.6, "feather_wing")
@@ -146,25 +151,25 @@ def build():
     fwd.__enter__()
     m.bone("neck", (0, 20.5, -8.5), B)
     N = "neck"
-    m.box(N, "cou_base", (-4.2, 17, -13.0), (4.2, 24, -5.4), "feather_light")
+    # cou à section octogonale, collier compris
+    m.rbox(N, "cou_base", (-4.2, 17, -13.0), (4.2, 24, -5.4), "feather_light", c=1.4, axis="y")
     m.box(N, "cou_base_avant", (-3.6, 16.4, -14.0), (3.6, 22.6, -13.0), "feather_light")
-    m.box(N, "cou_mi", (-3.3, 24, -14.4), (3.3, 29.4, -9.6), "feather_light")
-    m.box(N, "cou_haut", (-3.3, 29.4, -14.8), (3.3, 33, -9.6), "feather_head")
+    m.rbox(N, "cou_mi", (-3.3, 24, -14.4), (3.3, 29.4, -9.6), "feather_light", c=1.1, axis="y")
+    m.rbox(N, "cou_haut", (-3.3, 29.4, -14.8), (3.3, 33, -9.6), "feather_head", c=1.1, axis="y")
     m.box(N, "cou_avant", (-2.6, 21, -13.6), (2.6, 28.4, -12.8), "feather_light")
-    m.box(N, "collier", (-4.6, 20.4, -14.2), (4.6, 22.2, -5.0), "goggle_strap")
+    m.rbox(N, "collier", (-4.6, 20.4, -14.2), (4.6, 22.2, -5.0), "goggle_strap", c=1.5, axis="y")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collier_boucle_" + s, (min(sx * 4.6, sx * 5.1), 19.9, -12.6), (max(sx * 4.6, sx * 5.1), 22.7, -10.4), "brass")
         m.box(N, "collier_rivet_" + s, (min(sx * 5.1, sx * 5.4), 20.7, -12.0), (max(sx * 5.1, sx * 5.4), 21.9, -11.0), "rivet")
     # ------------------------------------------------------------------ grosse tête : bec crochu, lunettes, huppe
     m.bone("head", (0, 32, -12.0), N)
     H = "head"
-    m.box(H, "crane", (-4.2, 31, -16.8), (4.2, 40, -8.4), "feather_head")
-    m.box(H, "crane_dessus", (-3.6, 40, -16.0), (3.6, 40.7, -9.0), "feather_head")
+    # crâne en trapèze (arêtes du haut coupées), bec arrondi, crochet au bout biseauté
+    m.rbox(H, "crane", (-4.2, 31, -16.8), (4.2, 40.7, -8.4), "feather_head", c=2.2, corners="top")
     m.box(H, "gorge", (-3.2, 30.0, -16.0), (3.2, 31, -10), "feather_shade")
     m.box(H, "bec_base", (-3.1, 33.0, -17.6), (3.1, 37.8, -16.4), "beak_dark")
-    m.box(H, "bec", (-2.8, 33.4, -22.8), (2.8, 37.4, -17.6), "beak")
-    m.box(H, "bec_arete", (-2.0, 37.4, -21.4), (2.0, 38.2, -17.6), "beak")
-    m.box(H, "bec_crochet", (-2.1, 32.0, -23.8), (2.1, 34.6, -21.8), "beak_tip")
+    m.rbox(H, "bec", (-2.8, 33.4, -22.8), (2.8, 38.0, -17.6), "beak", c=1.6, corners="top")
+    m.rbox(H, "bec_crochet", (-2.1, 32.0, -23.8), (2.1, 34.6, -21.8), "beak_tip", c=1.0, axis="x", corners=[(-1, -1)])
     m.box(H, "bec_bout", (-1.7, 34.6, -23.7), (1.7, 36.6, -22.8), "beak_tip")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(H, "narine_" + s, (min(sx * 2.8, sx * 3.0), 35.8, -21.0), (max(sx * 2.8, sx * 3.0), 36.6, -19.8), "nostril")
@@ -173,7 +178,7 @@ def build():
     m.box("jaw", "bec_bas_base", (-2.8, 31.2, -18.0), (2.8, 33.0, -17.0), "beak_dark")
     # lunettes : bande de cuir autour de la tête, cadres sombres, verres noirs à reflet, rivets de bronze aux tempes
     m.box(H, "sangle_lunettes", (-4.4, 34.4, -16.0), (4.4, 36.6, -8.2), "goggle_strap")
-    m.box(H, "sangle_crane", (-4.4, 36.6, -12.8), (4.4, 40.9, -11.4), "goggle_strap")
+    m.rbox(H, "sangle_crane", (-4.4, 36.6, -12.8), (4.4, 40.9, -11.4), "goggle_strap", c=2.3, corners="top")
     m.box(H, "sangle_front", (-1.2, 37.8, -17.0), (1.2, 40.9, -16.4), "goggle_strap")
     m.box(H, "sangle_front_dessus", (-1.2, 40.7, -16.4), (1.2, 40.9, -12.8), "goggle_strap")
     for s, sx in (("l", -1), ("r", 1)):
@@ -211,13 +216,14 @@ def build():
         legz = m.offset((0, 0, 1.4))
         legz.__enter__()
         m.bone(L, (x, 16.0, 1.0), "root")
-        m.box(L, "cuisse_" + s, (x - 1.7, 8.0, -1.4), (x + 1.7, 16.4, 3.4), "feather_leg")
+        # pattes coniques à section octogonale : cuisse épaisse, tarse fin, cheville en noeud
+        m.rbox(L, "cuisse_" + s, (x - 1.7, 8.0, -1.4), (x + 1.7, 16.4, 3.4), "feather_leg", c=0.8, axis="y")
         m.box(L, "cuisse_frange_" + s, (x - 1.8, 7.4, -1.1), (x + 1.8, 8.2, 3.1), "feather_leg")
         Lo = L + "_low"
         m.bone(Lo, (x, 8.6, 1.2), L)
-        m.box(Lo, "tarse_" + s, (x - 1.9, 2.0, -0.3), (x + 1.9, 9.2, 3.2), "skin_leg")
-        m.box(Lo, "tarse_bague_" + s, (x - 2.0, 5.0, -0.4), (x + 2.0, 5.6, 3.3), "skin_leg_dark")
-        m.box(Lo, "cheville_" + s, (x - 2.1, 1.0, -1.0), (x + 2.1, 2.6, 3.4), "skin_leg")
+        m.rbox(Lo, "tarse_" + s, (x - 1.25, 2.0, 0.2), (x + 1.25, 9.2, 2.7), "skin_leg", c=0.5, axis="y")
+        m.box(Lo, "tarse_bague_" + s, (x - 1.45, 5.0, 0.0), (x + 1.45, 5.6, 2.9), "skin_leg_dark")
+        m.rbox(Lo, "cheville_" + s, (x - 2.1, 1.0, -1.0), (x + 2.1, 2.6, 3.4), "skin_leg", c=0.9, axis="y")
         # trois doigts vers l'avant (les côtés écartés), ergot vers l'arrière, griffes grises
         for i, (dx, yaw) in enumerate(((-1.15, 16 if sx < 0 else 10), (0.0, 0), (1.15, -10 if sx < 0 else -16))):
             tx = x + dx
