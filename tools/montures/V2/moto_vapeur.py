@@ -27,7 +27,7 @@ def build():
     body = root.group("body", (0, 8, 0))
 
     # ------------------------------------------------------------ fourche, roue avant, phare
-    FZ = -16.0   # moyeu avant
+    FZ = -19.0   # moyeu avant (1.50.1 : empattement allongé, la moto fine et longue de la case)
     FY = 8.55
     fork = body.group("fork", (0, 20, FZ))
     V.wheel(fork, "front", (0, FY, FZ), 8.5, 3.0, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
@@ -74,31 +74,32 @@ def build():
     for sx in (-1, 1):
         x0, x1 = (-6.6, -5.0) if sx < 0 else (5.0, 6.6)
         # bras du guidon tirés vers l'arrière, poignées de cuir, embouts de laiton
-        hb.box("bras", (x0, HY + 0.2, FZ + 5.0), (x1, HY + 1.8, FZ + 10.5), "brass")
-        hb.box("poignee", (x0 - 0.3, HY - 0.1, FZ + 10.5), (x1 + 0.3, HY + 2.1, FZ + 14.5), "leather")
-        hb.box("embout", (x0 - 0.5, HY - 0.3, FZ + 14.5), (x1 + 0.5, HY + 2.3, FZ + 15.5), "brass")
+        hb.box("bras", (x0, HY + 0.2, FZ + 5.0), (x1, HY + 1.8, FZ + 13.5), "brass")
+        hb.box("poignee", (x0 - 0.3, HY - 0.1, FZ + 13.5), (x1 + 0.3, HY + 2.1, FZ + 17.5), "leather")
+        hb.box("embout", (x0 - 0.5, HY - 0.3, FZ + 17.5), (x1 + 0.5, HY + 2.3, FZ + 18.5), "brass")
         hb.box("coude", (x0 - 0.4, HY - 0.2, FZ + 3.0), (x1 + 0.4, HY + 2.2, FZ + 5.4), "iron_plain")
-        hb.box("levier", (x0 + (0.2 if sx < 0 else 0.6), HY - 1.2, FZ + 9.0), (x1 - (0.6 if sx < 0 else 0.2), HY + 0.2, FZ + 12.5),
+        hb.box("levier", (x0 + (0.2 if sx < 0 else 0.6), HY - 1.2, FZ + 12.0), (x1 - (0.6 if sx < 0 else 0.2), HY + 0.2, FZ + 15.5),
                "steel_plain")
 
     # ------------------------------------------------------------ cadre, réservoir, engrenages
-    body.box("tete", (-2.4, 16, -12.8), (2.4, 25.5, -9.6), "iron")
-    body.box("tete_bague", (-2.8, 23.5, -13.2), (2.8, 24.5, -9.2), "brass")
+    body.box("tete", (-2.4, 16, FZ + 3.2), (2.4, 25.5, FZ + 6.4), "iron")
+    body.box("tete_bague", (-2.8, 23.5, FZ + 2.8), (2.8, 24.5, FZ + 6.8), "brass")
     body.box("poutre", (-1.4, 17.0, -1.0), (1.4, 18.6, 1.0), "iron_plain")
-    body.box("berceau", (-1.6, 9.5, -12), (1.6, 12, -2), "iron_plain", rot=(35, 0, 0), origin=(0, 18, -11))
-    body.box("reservoir", (-3.9, 13.5, -9.6), (3.9, 17.4, -0.9), "brass")
-    V.octo_z(body, "reservoir_dome", -10.0, -0.5, 0, 17.4, 4.2, "gold", n=4)
-    body.box("reservoir_bouchon", (-1.0, 21.4, -6.0), (1.0, 22.6, -4.0), "brass")
-    body.box("reservoir_bouchon_haut", (-1.4, 22.6, -6.4), (1.4, 23.2, -3.6), "iron_plain")
+    body.box("berceau", (-1.6, 9.5, FZ + 4.0), (1.6, 12, FZ + 15.0), "iron_plain", rot=(35, 0, 0), origin=(0, 18, FZ + 5.0))
+    body.box("reservoir", (-3.9, 13.5, FZ + 6.4), (3.9, 17.4, -0.9), "brass")
+    V.octo_z(body, "reservoir_dome", FZ + 6.0, -0.5, 0, 17.4, 4.2, "gold", n=4)
+    body.box("reservoir_bouchon", (-1.0, 21.4, -8.0), (1.0, 22.6, -6.0), "brass")
+    body.box("reservoir_bouchon_haut", (-1.4, 22.6, -8.4), (1.4, 23.2, -5.6), "iron_plain")
     V.gear_x(body, "0", (-5.2, 16.8, -5.4), 3.8, 1.4, "gold", teeth=8)
     V.gear_x(body, "1", (5.2, 16.8, -5.4), 3.8, 1.4, "gold", teeth=8)
-    body.box("bandeau_or", (-4.7, 13.05, -10.5), (4.7, 13.95, 0.0), "gold")
+    body.box("bandeau_or", (-4.7, 13.05, FZ + 5.5), (4.7, 13.95, 0.0), "gold")
 
     # ------------------------------------------------------------ bloc moteur, pistons, chaudière basse
-    body.box("moteur", (-5.0, 5.5, -6.0), (5.0, 14.0, 7.0), "stone")
-    body.box("moteur_carter", (-4.2, 3.6, -4.0), (4.2, 5.5, 5.0), "iron_d")
+    # 1.50.1 : bloc moteur un peu plus étroit (silhouette plus fine vue de derrière)
+    body.box("moteur", (-4.4, 5.5, -6.0), (4.4, 14.0, 7.0), "stone")
+    body.box("moteur_carter", (-3.8, 3.6, -4.0), (3.8, 5.5, 5.0), "iron_d")
     for sx in (-1, 1):
-        x0, x1 = (-5.8, -5.0) if sx < 0 else (5.0, 5.8)
+        x0, x1 = (-5.2, -4.4) if sx < 0 else (4.4, 5.2)
         body.box("moteur_plaque", (x0, 7.3, -4.6), (x1, 12.6, 5.6), "iron+bands")
     for i, sx in enumerate((-1, 1)):
         x = sx * 3.0
@@ -106,8 +107,8 @@ def build():
         p = body.group("piston_%d" % i, (x, 16.0, 1.1))
         p.box("tige", (x - 0.5, 16.0, 0.6), (x + 0.5, 17.6, 1.6), "steel_plain")
         p.box("tete", (x - 1.1, 17.6, 0.2), (x + 1.1, 18.4, 2.0), "brass")
-    V.round_z(body, "chaudiere", -7.0, 12.0, -3.4, 6.4, 3.6, "stone", steps=3, inset=0.3)
-    body.box("chaudiere_cercle", (-7.3, 2.5, 2.0), (0.5, 10.3, 3.2), "iron_plain")
+    V.round_z(body, "chaudiere", -7.0, 12.0, -3.0, 6.4, 3.4, "stone", steps=3, inset=0.3)
+    body.box("chaudiere_cercle", (-6.7, 2.7, 2.0), (0.7, 10.1, 3.2), "iron_plain")
     # échappement de cuivre le long du flanc gauche
     V.round_z(body, "echappement", -4.0, 17.0, 6.3, 4.4, 1.2, "copper", steps=2, inset=0.25)
     body.box("echappement_coude", (5.3, 3.4, -5.4), (7.3, 6.8, -3.4), "copper")
@@ -116,7 +117,7 @@ def build():
     body.marker("smoke_1", (6.3, 4.4, 20.5))
     # repose-pieds
     for sx in (-1, 1):
-        body.box("repose_pied", (sx * 6.5 - 1.5, 6.0, -1.0), (sx * 6.5 + 1.5, 7.0, 2.0), "iron_plain")
+        body.box("repose_pied", (sx * 6.0 - 1.3, 6.0, -1.0), (sx * 6.0 + 1.3, 7.0, 2.0), "iron_plain")
 
     # ------------------------------------------------------------ selle, dossier, malle
     body.box("selle_socle", (-4.0, 13.0, -1.0), (4.0, 14.2, 8.0), "iron_plain")
@@ -128,37 +129,50 @@ def build():
     for sx in (-1, 1):
         body.box("dossier_montant", (sx * 4.6 - 0.6, 14.0, 7.6), (sx * 4.6 + 0.6, 25.0, 9.2), "gold",
                  rot=(-14, 0, 0), origin=(0, 15.5, 8.6))
-    body.box("malle", (-4.6, 13.0, 10.4), (4.6, 20.5, 17.5), {"*": "wood_d", "up": "wood_d", "west": "wood_d+crate",
+    # 1.50.1 : malle plus étroite, décalée à gauche ; le pot monte à sa droite (silhouette plus fine vue de derrière)
+    body.box("malle", (-4.2, 13.0, 10.4), (1.0, 20.5, 17.5), {"*": "wood_d", "up": "wood_d", "west": "wood_d+crate",
                                                              "east": "wood_d+crate", "south": "wood_d+crate"})
-    body.box("malle_couvercle", (-5.0, 20.5, 10.0), (5.0, 22.0, 17.9), "iron_plain")
-    body.box("malle_anse_pied_av", (-0.8, 22.0, 12.0), (0.8, 24.0, 13.4), "brass")
-    body.box("malle_anse_pied_ar", (-0.8, 22.0, 15.0), (0.8, 24.0, 16.4), "brass")
-    body.box("malle_anse", (-1.0, 24.0, 11.6), (1.0, 25.2, 16.8), "brass")
-    body.box("support_malle", (-4.0, 11.0, 9.0), (4.0, 12.95, 18.2), "iron")
+    body.box("malle_couvercle", (-4.6, 20.5, 10.0), (1.4, 22.0, 17.9), "iron_plain")
+    body.box("malle_anse_pied_av", (-2.4, 22.0, 12.0), (-0.8, 24.0, 13.4), "brass")
+    body.box("malle_anse_pied_ar", (-2.4, 22.0, 15.0), (-0.8, 24.0, 16.4), "brass")
+    body.box("malle_anse", (-2.6, 24.0, 11.6), (-0.6, 25.2, 16.8), "brass")
+    body.box("support_malle", (-3.6, 11.0, 9.0), (3.6, 12.95, 18.2), "iron")
     # feu arrière
     g1 = body.group("glow_1", (0, 17, 18))
-    g1.box("feu_ar", (-1.5, 16.0, 17.5), (1.5, 18.4, 18.3), "fire", glow=True, faces=("south",))
-    # échappement vertical de cuivre, en équerre derrière le dossier
-    body.box("pot_horiz", (1.6, 17.6, 9.0), (4.4, 20.4, 18.2), "copper")
-    body.box("pot_coude", (1.4, 17.4, 15.9), (4.5, 21.6, 19.9), "copper")
-    body.box("pot_vertical", (1.6, 21.6, 16.6), (4.4, 26.8, 19.4), "copper")
-    body.box("pot_bague", (1.3, 23.6, 16.3), (4.7, 24.6, 19.7), "brass")
-    y, z = 26.6, 18.0
-    for k, (L, ang) in enumerate(((2.9, 32.0), (2.5, 62.0))):
-        body.box("pot_crosse_%d" % k, (1.6 + 0.05 * k, y, z - 1.4), (4.4 - 0.05 * k, y + L + 0.3, z + 1.4), "copper",
+    g1.box("feu_ar", (-2.8, 16.0, 17.5), (0.2, 18.4, 18.3), "fire", glow=True, faces=("south",))
+    # échappement vertical de cuivre derrière le dossier, à droite de la malle, recourbé en col de cygne (1.50.1) :
+    # quatre segments inclinés de 15° à 125° qui passent par-dessus puis redescendent, bouche tournée vers l'arrière
+    # sur le repère smoke_0 (inchangé)
+    COL = ((2.6, 15.0), (2.6, 50.0), (2.6, 90.0), (2.2, 125.0))
+    SMOKE0 = (3.0, 31.0, 21.2)
+    da = math.radians(COL[-1][1])
+    my, mz = SMOKE0[1] - 1.4 * math.cos(da), SMOKE0[2] - 1.4 * math.sin(da)
+    ty = my - sum(L * math.cos(math.radians(a)) for L, a in COL)
+    tz = mz - sum(L * math.sin(math.radians(a)) for L, a in COL)
+    body.box("pot_horiz", (1.8, 17.8, 9.0), (4.2, 20.2, tz + 1.2), "copper")
+    body.box("pot_coude", (1.6, 17.6, tz - 1.6), (4.4, 21.4, tz + 1.6), "copper")
+    body.box("pot_vertical", (1.8, 21.4, tz - 1.2), (4.2, ty + 0.2, tz + 1.2), "copper")
+    body.box("pot_bague", (1.5, 24.6, tz - 1.5), (4.5, 25.6, tz + 1.5), "brass")
+    y, z = ty, tz
+    for k, (L, ang) in enumerate(COL):
+        e = 0.04 * k
+        body.box("pot_col_%d" % k, (1.8 + e, y, z - 1.2 + e), (4.2 - e, y + L + 0.3, z + 1.2 - e), "copper",
                  rot=(ang, 0, 0), origin=(3.0, y, z))
+        if k == 1:
+            body.box("pot_col_bague", (1.5, y + 0.6, z - 1.5), (4.5, y + 1.6, z + 1.5), "brass", rot=(ang, 0, 0),
+                     origin=(3.0, y, z))
         y, z = y + L * math.cos(math.radians(ang)), z + L * math.sin(math.radians(ang))
-    body.box("pot_chapeau", (1.2, y, z - 1.8), (4.8, y + 1.4, z + 1.8), {"*": "brass", "up": "black"}, rot=(62.0, 0, 0),
-             origin=(3.0, y, z))
+    body.box("pot_chapeau", (1.4, y, z - 1.6), (4.6, y + 1.4, z + 1.6), {"*": "brass", "up": "black"},
+             rot=(COL[-1][1], 0, 0), origin=(3.0, y, z))
     body.marker("smoke_0", (3.0, 31.0, 21.2))
 
     # ------------------------------------------------------------ arrière : bras, garde-boue, roue
-    RZ, RY = 17.0, 8.05
+    RZ, RY = 19.5, 8.05
     for sx in (-1, 1):
-        body.box("bras", (sx * 4.4 - 0.8, RY - 1.0, 4.0), (sx * 4.4 + 0.8, RY + 1.0, RZ + 1.0), "iron_plain")
+        body.box("bras", (sx * 4.3 - 0.7, RY - 1.0, 4.0), (sx * 4.3 + 0.7, RY + 1.0, RZ + 1.0), "iron_plain")
         body.box("bras_haut", (sx * 4.4 - 0.7, RY + 1.0, RZ - 1.0), (sx * 4.4 + 0.7, 13.0, RZ + 1.0), "iron_plain")
     for k, a in enumerate((-40, -15, 10, 35, 60, 85)):
-        body.box("garde_boue_ar_%d" % k, (-3.6, RY + 9.2, RZ - 2.4), (3.6, RY + 10.6, RZ + 2.4),
+        body.box("garde_boue_ar_%d" % k, (-3.0, RY + 9.2, RZ - 2.4), (3.0, RY + 10.6, RZ + 2.4),
                  "iron" if k % 2 else "iron_plain", rot=(a, 0, 0), origin=(0, RY, RZ))
     V.wheel(body, "back", (0, RY, RZ), 8.0, 3.8, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
             rim_th=2.4, hub_r=2.0, cap="steel")

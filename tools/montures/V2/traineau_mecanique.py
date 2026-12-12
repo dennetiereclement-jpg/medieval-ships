@@ -20,6 +20,9 @@ ID = "traineau_mecanique"
 # les deux loups à vapeur (A1) côte à côte devant le traîneau : places au sol, au milieu de chaque bête
 HITCH = [(-10.0, 0.0, -60.0), (10.0, 0.0, -60.0)]
 SX = 12.0  # demi-écartement des patins
+# 1.50.1 (équipe V2) : arrière du traîneau ramené de z = 34 à 28 px (plus court, comme sur la case) ; le chargement
+# monte plus haut à la place (malles empilées, bâche bombée)
+ZR = 28.0
 
 
 def skid(root, side):
@@ -28,8 +31,8 @@ def skid(root, side):
     g = root.group("skid_" + side, (x, 2.0, 0.0))
     x0, x1 = x - 1.7, x + 1.7
     face = "west" if sx < 0 else "east"
-    g.box("patin", (x0, 0.0, -33.0), (x1, 3.2, 31.0), {"*": "steel", face: "steel_plain+border"})
-    g.box("patin_or", (x0 - 0.2, 3.2, -31.0), (x1 + 0.2, 4.6, 29.0), "gold")
+    g.box("patin", (x0, 0.0, -33.0), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
+    g.box("patin_or", (x0 - 0.2, 3.2, -31.0), (x1 + 0.2, 4.6, ZR - 5.0), "gold")
     # crosse avant : quatre segments inclinés qui se relèvent puis s'enroulent vers l'arrière, embout d'or
     end = V.chain_segments(g, "crosse", (x, 1.6, -33.0), ((4.6, 20.0), (4.0, 46.0), (3.4, 76.0), (2.9, 110.0)),
                            3.4, 3.2, "steel")
@@ -37,8 +40,8 @@ def skid(root, side):
     g.box("crosse_bout", (x0 - 0.4, end[1] - 1.6, end[2] - 1.6), (x1 + 0.4, end[1] + 1.6, end[2] + 1.6), "gold")
     g.box("crosse_rivet", (x0 - 0.5, 5.6, -39.2), (x1 + 0.5, 6.8, -38.0), "brass")
     # talon arrière relevé
-    g.box("talon", (x0, 0.0, 31.0), (x1, 3.2, 35.0), "steel", rot=(-25, 0, 0), origin=(x, 1.6, 31.0))
-    g.box("talon_or", (x0 - 0.2, 3.0, 33.4), (x1 + 0.2, 4.6, 35.6), "gold")
+    g.box("talon", (x0, 0.0, ZR - 3.0), (x1, 3.2, ZR + 1.0), "steel", rot=(-25, 0, 0), origin=(x, 1.6, ZR - 3.0))
+    g.box("talon_or", (x0 - 0.2, 3.0, ZR - 0.6), (x1 + 0.2, 4.6, ZR + 1.6), "gold")
     return g
 
 
@@ -52,7 +55,7 @@ def build():
     skid(root, "r")
 
     # ------------------------------------------------------------ montants et traverses
-    for z in (-22.0, -2.0, 20.0):
+    for z in (-22.0, -2.0, 18.0):
         for sx in (-1, 1):
             x = sx * SX
             body.box("montant", (x - 1.4, 4.6, z - 1.4), (x + 1.4, 12.0, z + 1.4), "beam")
@@ -61,11 +64,14 @@ def build():
         body.box("traverse", (-10.6, 9.0, z - 1.0), (10.6, 11.0, z + 1.0), "iron")
 
     # ------------------------------------------------------------ châssis et pare-chocs
-    body.box("chassis", (-14.5, 12.0, -26.0), (14.5, 17.0, 34.0), {"*": "iron_d", "west": "iron_dr", "east": "iron_dr"})
+    body.box("chassis", (-14.5, 12.0, -26.0), (14.5, 17.0, ZR), {"*": "iron_d", "west": "iron_dr", "east": "iron_dr"})
+    # arrière du châssis relevé en biseau (la caisse du bas n'est plus un bloc droit)
+    body.box("chassis_queue", (-14.0, 12.0, ZR - 2.0), (14.0, 16.0, ZR + 5.0), {"*": "iron_d", "up": "wood_dv"},
+             rot=(-30, 0, 0), origin=(0, 14.0, ZR - 1.0))
     for sx in (-1, 1):
         xa, xb = (-14.9, -14.5) if sx < 0 else (14.5, 14.9)
-        body.box("chassis_or", (xa, 15.4, -25.6), (xb, 16.4, 33.6), "gold")
-        for k in range(8):
+        body.box("chassis_or", (xa, 15.4, -25.6), (xb, 16.4, ZR - 0.4), "gold")
+        for k in range(7):
             z = -22.0 + k * 7.6
             body.box("chassis_clou_%d" % k, (xa - 0.3 if sx < 0 else xa, 13.2, z), (xb if sx < 0 else xb + 0.3, 14.4, z + 1.2), "brass")
     body.box("pare_chocs", (-15.0, 10.5, -36.0), (15.0, 16.0, -26.0),
@@ -111,62 +117,73 @@ def build():
         body.box("joue_bord", (x0 - 0.2, 28.0, -13.2), (x1 + 0.2, 29.2, 6.2), "gold")
 
     # ------------------------------------------------------------ chargement : caisses dorées à coins de fer
-    body.box("caisse_bas_0", (-13.0, 17.0, 6.0), (13.0, 30.0, 19.0),
+    # 1.50.1 : trois caisses de hauteurs et de largeurs différentes en bas (silhouette moins rectangulaire), malle à
+    # couvercle bombé devant, pile haute sous une bâche bombée derrière
+    body.box("caisse_bas_0", (-12.6, 17.0, 6.0), (12.6, 28.6, 14.0),
              {"*": "wood_l", "west": "iron_plain+crate+motif", "east": "iron_plain+crate+motif", "north": "wood_l+crate_iron"})
-    body.box("caisse_bas_1", (-13.0, 17.0, 19.0), (13.0, 30.0, 34.0),
+    body.box("caisse_bas_1", (-13.4, 17.0, 14.0), (13.4, 30.6, 21.6),
+             {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "up": "wood_lh"})
+    body.box("caisse_bas_2", (-12.8, 17.0, 21.6), (12.8, 29.6, ZR),
              {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "south": "wood_l+crate_iron+motif"})
-    body.box("caisse_haut_0", (-12.0, 30.0, 6.6), (12.0, 39.0, 18.6),
+    body.box("caisse_bas_biseau", (-12.4, 26.0, ZR - 3.2), (12.4, 29.4, ZR + 0.6), {"*": "wood_l", "up": "gold"},
+             rot=(-45, 0, 0), origin=(0, 29.6, ZR))
+    body.box("caisse_haut_0", (-12.0, 30.0, 6.6), (12.0, 39.0, 15.8),
              {"*": "wood_l", "west": "wood_l+crate_iron+motif", "east": "wood_l+crate_iron+motif",
               "north": "wood_l+crate_iron", "up": "wood_lh"})
-    body.box("caisse_haut_1", (-13.0, 30.0, 18.6), (13.0, 41.0, 34.0),
+    V.arc_z(body, "couvercle", 0, 23.1, 20.0, 1.5, -30, 30, 15, 6.2, 16.2, {"*": "wood_l", "north": "gold", "south": "gold"})
+    body.box("couvercle_comble_0", (-8.0, 39.0, 6.5), (8.0, 39.6, 15.9), "wood_d")
+    body.box("couvercle_comble_1", (-6.0, 39.6, 6.5), (6.0, 40.4, 15.9), "wood_d")
+    body.box("couvercle_comble_2", (-3.0, 40.4, 6.5), (3.0, 41.3, 15.9), "wood_d")
+    V.arc_z(body, "sangle", 0, 23.1, 20.6, 1.2, -30, 30, 15, 10.6, 11.8, "leather", inset=0.0)
+    for sx in (-1, 1):
+        body.box("sangle_flanc", (sx * 12.0 - (0.4 if sx < 0 else 0), 30.0, 10.6), (sx * 12.0 + (0.4 if sx > 0 else 0), 38.6, 11.8),
+                 "leather")
+        body.box("serrure", (sx * 12.0 - (0.6 if sx < 0 else 0), 34.0, 13.2), (sx * 12.0 + (0.6 if sx > 0 else 0), 36.4, 14.8), "gold")
+    body.box("caisse_haut_1", (-13.0, 30.6, 15.8), (13.0, 42.0, ZR),
              {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "north": "wood_l+crate_iron",
               "south": "wood_l+crate_iron"})
-    V.arc_z(body, "couvercle", 0, 23.1, 20.0, 1.5, -30, 30, 15, 6.2, 19.0, {"*": "wood_l", "north": "gold", "south": "gold"})
-    body.box("couvercle_comble_0", (-8.0, 39.0, 6.5), (8.0, 39.6, 18.7), "wood_d")
-    body.box("couvercle_comble_1", (-6.0, 39.6, 6.5), (6.0, 40.4, 18.7), "wood_d")
-    body.box("couvercle_comble_2", (-3.0, 40.4, 6.5), (3.0, 41.3, 18.7), "wood_d")
-    V.arc_z(body, "sangle", 0, 23.1, 20.6, 1.2, -30, 30, 15, 12.0, 13.2, "leather", inset=0.0)
-    for sx in (-1, 1):
-        body.box("sangle_flanc", (sx * 12.0 - (0.4 if sx < 0 else 0), 30.0, 12.0), (sx * 12.0 + (0.4 if sx > 0 else 0), 38.6, 13.2),
-                 "leather")
-        body.box("serrure", (sx * 12.0 - (0.6 if sx < 0 else 0), 34.0, 15.0), (sx * 12.0 + (0.6 if sx > 0 else 0), 36.4, 16.6), "gold")
-    for z in (6.0, 18.4, 33.4):
+    body.box("malle_sommet", (-8.0, 42.0, 17.4), (8.0, 45.4, 26.6), {"*": "wood_r", "north": "wood_r+crate", "south": "wood_r+crate"})
+    for z in (6.0, 13.7, 21.3, ZR - 0.9):
         for sx in (-1, 1):
-            xa = sx * 13.0
-            body.box("coin_fer", (xa - 0.5 if sx < 0 else xa - 0.1, 16.8, z - 0.1), (xa + 0.1 if sx < 0 else xa + 0.5, 30.4, z + 0.7),
+            xa = sx * (13.4 if 13.0 < z < 22.0 else 13.0)
+            body.box("coin_fer", (xa - 0.5 if sx < 0 else xa - 0.1, 16.8, z - 0.1), (xa + 0.1 if sx < 0 else xa + 0.5, 28.4, z + 0.7),
                      "iron_plain")
 
-    # bâche rouge ajustée sur la caisse du haut (dessus et rabats) et sur les flancs de la caisse du bas
+    # bâche rouge bombée sur la pile du haut (voûte et rabats à glands d'or) et sur les flancs de la caisse du bas
+    # (le pivot de cloth_0 est celui du contrat)
     top = body.group("cloth_0", (0, 41.6, 26.0))
-    V.arc_z(top, "bache", 0, 8.4, 36.0, 1.2, -20, 20, 10, 18.2, 34.6, {"*": "cloth", "down": "cloth_flat",
+    BZ0, BZ1 = 15.4, ZR + 0.6
+    V.arc_z(top, "bache", 0, 29.0, 20.0, 1.5, -36, 36, 12, BZ0, BZ1, {"*": "cloth", "down": "cloth_flat",
                                                                    "north": "cloth+border", "south": "cloth+border"})
-    top.box("bache_comble_0", (-11.0, 41.0, 18.4), (11.0, 42.0, 34.4), "cloth_flat")
-    top.box("bache_comble_1", (-7.0, 42.0, 18.4), (7.0, 42.7, 34.4), "cloth_flat")
+    top.box("bache_comble_0", (-10.0, 42.0, BZ0 + 0.3), (10.0, 44.4, BZ1 - 0.3), "cloth_flat")
+    top.box("bache_comble_1", (-6.5, 44.4, BZ0 + 0.3), (6.5, 46.1, BZ1 - 0.3), "cloth_flat")
+    top.box("bache_comble_2", (-3.0, 46.1, BZ0 + 0.3), (3.0, 47.1, BZ1 - 0.3), "cloth_flat")
     for sx in (-1, 1):
-        x0, x1 = (-15.0, -14.4) if sx < 0 else (14.4, 15.0)
-        top.box("bache_rabat", (x0, 37.4, 18.6), (x1, 41.0, 34.2), {"*": "cloth", "west" if sx < 0 else "east": "cloth+border"})
-        top.box("bache_gland", (x0 - 0.2, 36.0, 19.0), (x1 + 0.2, 37.4, 20.2), "gold")
-        top.box("bache_gland_ar", (x0 - 0.2, 36.0, 32.6), (x1 + 0.2, 37.4, 33.8), "gold")
-    top.box("bache_rabat_ar", (-13.0, 37.6, 34.0), (13.0, 41.0, 34.6), "cloth")
+        x0, x1 = (-14.3, -13.7) if sx < 0 else (13.7, 14.3)
+        top.box("bache_rabat", (x0, 38.6, BZ0 + 0.2), (x1, 44.6, BZ1 - 0.2), {"*": "cloth", "west" if sx < 0 else "east": "cloth+border"})
+        top.box("bache_gland", (x0 - 0.2, 37.2, BZ0 + 0.6), (x1 + 0.2, 38.6, BZ0 + 1.8), "gold")
+        top.box("bache_gland_ar", (x0 - 0.2, 37.2, BZ1 - 1.8), (x1 + 0.2, 38.6, BZ1 - 0.6), "gold")
+    top.box("bache_rabat_ar", (-13.0, 38.8, BZ1 - 0.6), (13.0, 42.0, BZ1), "cloth")
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
-        x0, x1 = (-13.6, -13.0) if sx < 0 else (13.0, 13.6)
+        x0, x1 = (-14.0, -13.4) if sx < 0 else (13.4, 14.0)
         face = "west" if sx < 0 else "east"
         side = body.group(nm, (x0 + 0.3, 30.0, 26.5))
-        side.box("bache_flanc", (x0, 18.0, 20.0), (x1, 30.0, 33.0), {"*": "cloth", face: "cloth_flat+tarp"})
-        side.box("bache_galon", (x0 - 0.1 if sx < 0 else x0 + 0.05, 29.0, 19.6), (x1 - 0.05 if sx < 0 else x1 + 0.1, 30.4, 33.4), "gold")
+        side.box("bache_flanc", (x0, 18.0, 14.6), (x1, 30.0, 21.0), {"*": "cloth", face: "cloth_flat+tarp"})
+        side.box("bache_galon", (x0 - 0.1 if sx < 0 else x0 + 0.05, 29.0, 14.2), (x1 - 0.05 if sx < 0 else x1 + 0.1, 30.4, 21.4), "gold")
         xe0, xe1 = (x0 - 0.25, x0 + 0.05) if sx < 0 else (x1 - 0.05, x1 + 0.25)
-        for z0 in (19.6, 32.4):
+        for z0 in (14.2, 20.4):
             side.box("bache_montant", (xe0, 17.8, z0), (xe1, 29.0, z0 + 1.0), "gold")
-        side.box("bache_medaillon", (xe0 - 0.2 if sx < 0 else xe0, 23.0, 24.6), (xe1 if sx < 0 else xe1 + 0.2, 27.4, 28.4),
+        side.box("bache_medaillon", (xe0 - 0.2 if sx < 0 else xe0, 22.4, 15.9), (xe1 if sx < 0 else xe1 + 0.2, 26.8, 19.7),
                  {"*": "gold", face: "gold+gear_s"})
-        for k in range(8):
-            z = 20.2 + k * 1.62
+        for k in range(4):
+            z = 15.0 + k * 1.5
             side.box("frange_%d" % k, (x0, 16.4 + 0.5 * (k % 2), z), (x1, 18.0, z + 0.9), "gold")
 
     # ------------------------------------------------------------ frein arrière
-    body.box("frein_axe", (6.0, 12.2, 34.0), (8.0, 14.0, 36.0), "iron")
-    body.box("frein_levier", (6.4, 14.0, 34.0), (7.6, 22.0, 35.2), "iron_plain", rot=(-15, 0, 0), origin=(7.0, 14.0, 34.6))
-    body.box("frein_poignee", (5.8, 21.0, 35.4), (8.2, 23.0, 37.4), "brass")
+    body.box("frein_axe", (6.0, 12.2, ZR + 2.6), (8.0, 14.0, ZR + 4.6), "iron")
+    body.box("frein_levier", (6.4, 14.0, ZR + 2.6), (7.6, 22.0, ZR + 3.8), "iron_plain", rot=(-15, 0, 0),
+             origin=(7.0, 14.0, ZR + 3.2))
+    body.box("frein_poignee", (5.8, 21.0, ZR + 4.0), (8.2, 23.0, ZR + 6.0), "brass")
 
     # ------------------------------------------------------------ timon, palonnier, joug et chaînes jusqu'aux loups
     sh = body.group("shaft", (0, 11.0, -36.0))
