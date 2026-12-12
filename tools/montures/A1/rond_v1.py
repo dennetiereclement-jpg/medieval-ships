@@ -43,6 +43,95 @@ def p_uni(w, h, face, rng, o):
 
 montlib.PAINTERS.setdefault("uni", p_uni)   # ajout au registre (montlib inchangé)
 
+
+def _lisse(rng, w, h, cell):
+    """Bruit doux (grille de cell texels, interpolation en S) : grandes taches sans contour franc."""
+    lw, lh = max(2, -(-w // cell) + 1), max(2, -(-h // cell) + 1)
+    n = rng.random((lh, lw))
+    xs = np.linspace(0, lw - 1, w) if w > 1 else np.zeros(1)
+    ys = np.linspace(0, lh - 1, h) if h > 1 else np.zeros(1)
+    x0 = np.clip(np.floor(xs).astype(int), 0, lw - 2)
+    y0 = np.clip(np.floor(ys).astype(int), 0, lh - 2)
+    fx, fy = xs - x0, ys - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = n[y0][:, x0], n[y0][:, x0 + 1]
+    c, d = n[y0 + 1][:, x0], n[y0 + 1][:, x0 + 1]
+    return (a * (1 - fx) + b * fx) * (1 - fy[:, None]) + (c * (1 - fx) + d * fx) * fy[:, None]
+
+
+def p_peint(w, h, face, rng, o):
+    """Peintre « peint » (tête de l'ours, 1.50.9) : pixel art peint à la main, comme la planche. La palette de 5 tons est
+    affinée en 9 demi-tons ; chaque texel prend le demi-ton le plus proche d'une valeur faite de :
+      - tone (ton de base de la face, réel), taches douces (tache, cellule) et grain fin (grain) ;
+      - dégradé des flancs (grad : haut plus clair, bas plus sombre ; dessus un peu plus clair, dessous plus sombre) ;
+      - biseau : liseré clair sur l'arête haute (et l'arête avant du dessus), liseré sombre en bas et sur les côtés ;
+      - poils : petits traits de 2 à 3 texels, verticaux (sur le dessus, couchés vers l'arrière), un demi-ton de part et
+        d'autre ;
+      - marques : zones [(u0, v0, u1, v1, delta)] en fractions de la face (u de gauche à droite vue de dehors, v du haut),
+        bord adouci d'un texel (ombre autour des yeux) ; reflets : zones mises au ton le plus clair (éclat de la truffe).
+    Le dégradé commun de build_texture est compensé : les demi-tons de la palette restent nets."""
+    P = montlib.pal(o.get("pal", "noir"))
+    F = []
+    for i in range(len(P)):
+        F.append(P[i])
+        if i + 1 < len(P):
+            F.append(montlib.mix(P[i], P[i + 1], 0.5))
+    F = np.array(F)
+    cote = face in ("north", "south", "east", "west")
+    v = np.full((h, w), 2.0 * o.get("tone", 2.0))
+    v += 2.0 * o.get("tache", 0.5) * (_lisse(rng, w, h, o.get("cellule", 11)) - 0.5) * 2
+    v += (rng.random((h, w)) - 0.5) * o.get("grain", 0.3)
+    g = o.get("grad", 1.0)
+    if cote and h > 1:
+        v += g * np.linspace(-1.4, 1.8, h)[:, None]
+    elif face == "up":
+        v -= 0.4 * g
+    elif face == "down":
+        v += 0.8 * g
+    ar = o.get("arriere", 0.0)          # plus sombre vers l'arrière (côtés : u croît vers l'arrière à gauche, vers l'avant
+    if ar and w > 1 and face in ("west", "east"):   # à droite ; dessus : v croît vers l'arrière)
+        r = np.linspace(0.0, 1.0, w)
+        v += ar * (r if face == "west" else r[::-1])[None, :]
+    elif ar and h > 1 and face == "up":
+        v += ar * np.linspace(0.0, 1.0, h)[:, None]
+    b = o.get("biseau", 1.0)
+    if b and w >= 4 and h >= 4:
+        if cote:
+            v[0, :] -= 1.8 * b
+            v[1, :] -= 0.6 * b
+            v[-1, :] += 1.0 * b
+            v[:, 0] += 0.5 * b
+            v[:, -1] += 0.5 * b
+        elif face == "up":
+            v[0, :] -= 1.4 * b          # arête avant du dessus (v croît vers l'arrière)
+            v[:, 0] -= 0.7 * b
+            v[:, -1] -= 0.7 * b
+            v[-1, :] += 0.5 * b
+        else:
+            v[0, :] += 0.6 * b
+            v[-1, :] += 0.6 * b
+    for _ in range(int(w * h * o.get("poils", 1 / 45.0))):
+        x, y = int(rng.integers(0, w)), int(rng.integers(0, max(1, h - 1)))
+        L = int(rng.integers(2, 4))
+        v[y:y + L, x] += 1.0 if rng.random() < 0.6 else -1.0
+    for u0, v0, u1, v1, dlt in o.get("marques", ()):
+        c0, c1 = int(round(u0 * w)), max(int(round(u0 * w)) + 1, int(round(u1 * w)))
+        r0, r1 = int(round(v0 * h)), max(int(round(v0 * h)) + 1, int(round(v1 * h)))
+        v[max(0, r0 - 1):r1 + 1, max(0, c0 - 1):c1 + 1] += 2.0 * dlt * 0.5
+        v[r0:r1, c0:c1] += 2.0 * dlt * 0.5
+    idx = np.clip(np.rint(v), 0, len(F) - 1).astype(int)
+    for u0, v0, u1, v1 in o.get("reflets", ()):
+        c0, c1 = int(round(u0 * w)), max(int(round(u0 * w)) + 1, int(round(u1 * w)))
+        r0, r1 = int(round(v0 * h)), max(int(round(v0 * h)) + 1, int(round(v1 * h)))
+        idx[r0:r1, c0:c1] = 0
+    img = F[idx]
+    if cote and h > 1:
+        img = img / np.linspace(1.05, 0.85, h)[:, None, None]
+    return np.concatenate([np.clip(img, 0, 255), np.full((h, w, 1), 255.0)], axis=2)
+
+
+montlib.PAINTERS.setdefault("peint", p_peint)
+
 # ====================================================================== volumes
 
 

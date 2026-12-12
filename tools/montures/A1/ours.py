@@ -28,8 +28,13 @@ beige clair en boîte au bas-milieu de la face, dessus à mi-hauteur ; truffe no
 mâchoire en retrait sous une fente sombre ; yeux sombres à reflet blanc de part et d'autre du haut du museau ; oreilles
 trapues aux coins haut-arrière (coin extérieur coupé, rebord en « C » autour d'un creux sombre tourné vers l'avant,
 ouvertes de 20° vers l'extérieur pour se lire de 3/4) ;
-sangle de laiton en travers du dessus avec sa boucle ; teintes unies (peintre « uni » de rond_v1 : un ton par face,
-dessus clair, côtés plus foncés, sans bruit de fourrure) ; cou brun foncé derrière la tête. Pivot de tête inchangé.
+sangle de laiton en travers du dessus avec sa boucle ; cou brun foncé derrière la tête. Pivot de tête inchangé.
+Texture de la tête (1.50.9, géométrie inchangée) : peinte comme sur la planche (peintre « peint » de rond_v1) à la place
+des aplats. Brun chaud mesuré sur la photo (teinte 27°, saturation 0,64) au lieu du caramel rosé ; par face, un ton de
+base (dessus clair, avant moyen, côtés plus foncés, arrière et dessous sombres) en demi-tons nets, grandes taches douces,
+quelques traits de poil, liseré clair sur les arêtes hautes et sombre en bas ; côtés et dessus plus sombres vers la nuque ;
+ombre autour des yeux ; museau fauve plus clair dessus, poil ras ; truffe brun-noir à reflet clair sur le dessus ; creux
+des oreilles plus sombre en bas ; sangle et boucle en laiton propre (sans taches) à reflet sur l'arête haute.
 Repères : hitch_0 inchangé, seat_0 inchangé.
 """
 import montlib
@@ -64,23 +69,34 @@ BOSSE = 2.4                    # garrot relevé (bosse, plaque avant et pile ava
 montlib.PAL.update({
     "ours_v1": ["#bc8a52", "#b4834d", "#ab7c47", "#a27542", "#986e3c"],
     "ours_v1_sombre": ["#7c5939", "#755435", "#6d4e31", "#66492d", "#5e4329"],
-    "ours_tete": ["#e0995e", "#cc8b56", "#b87d4d", "#9e6c42", "#805736"],      # caramel : dessus, avant, côtés, arrière, dessous
-    "ours_museau": ["#f7ca8f", "#e6bc85", "#d1ab79", "#bd9a6d", "#a3855f"],    # beige clair
-    "ours_creux": ["#804f33", "#6b422b", "#593724", "#472c1d", "#382316"],     # creux des oreilles
+    # tête (1.50.9) : brun chaud mesuré sur la planche (teinte 27°, saturation 0,64), plus foncé et plus franc
+    "ours_tete": ["#d6925a", "#b87844", "#996132", "#7d4d25", "#613b1b"],
+    "ours_museau": ["#ebbd84", "#d4a26c", "#ba8955", "#9e7142", "#825a31"],    # fauve clair (teinte 31°)
+    "ours_creux": ["#6b472b", "#593921", "#4a2e19", "#3b2413", "#2e1c0e"],     # creux des oreilles
+    "ours_truffe": ["#6b5345", "#4f3a2e", "#38281e", "#291d14", "#1c140d"],    # truffe brun-noir à reflet
 })
 CLAIR = dict(pal="ours_v1", bias=-0.06, cell=3, grad=0.5)
 SOMBRE = dict(pal="ours_v1_sombre", bias=-0.04, cell=3, grad=0.5)
 FUR, DOS, PATTE = CLAIR, CLAIR, SOMBRE
-# tête lisse, sans bruit de fourrure : un ton par face (dessus clair, avant moyen, côtés plus foncés, dessous sombre)
-TONS_TETE = {"up": 0, "north": 1, "west": 2, "east": 2, "south": 3, "down": 4}
-TONS_MUSEAU = {"up": 0, "north": 1, "west": 2, "east": 2, "south": 2, "down": 3}
+# tête peinte (peintre « peint » de rond_v1, 1.50.9) : ton de base par face (dessus clair, avant moyen, côtés plus
+# foncés, arrière et dessous sombres), taches douces, traits de poil, liseré clair sur les arêtes hautes
+TONS_TETE = {"up": 0.7, "north": 1.3, "west": 1.7, "east": 1.7, "south": 2.4, "down": 3.0}
+TONS_MUSEAU = {"up": 0.5, "north": 1.2, "west": 1.7, "east": 1.7, "south": 1.7, "down": 2.6}
+TONS_TRUFFE = {"up": 1.0, "north": 2.2, "west": 2.6, "east": 2.6, "south": 2.6, "down": 3.5}
+TONS_LAITON = {"up": 1.6, "north": 1.9, "west": 2.1, "east": 2.1, "south": 2.3, "down": 2.9}
+POIL_TETE = dict(arriere=1.4)                                    # côtés et dessus plus sombres vers la nuque
+POIL_MUSEAU = dict(cellule=5, tache=0.3, poils=1 / 40.0)        # poil ras : taches plus petites, moins de traits
+LAITON_NET = dict(tache=0.25, grain=0.4, poils=0)               # laiton propre, reflet sur l'arête haute
 
 
-def bloc(m, bone, name, frm, to, pal, tons):
-    """Cube de teinte unie (peintre uni de rond_v1) : un ton de la palette pal par face (tons : {face: indice})."""
+def bloc(m, bone, name, frm, to, pal, tons, faces=None, **opts):
+    """Cube peint (peintre « peint » de rond_v1) : ton de base de la palette pal par face (tons : {face: ton réel}) ;
+    opts valent pour toutes les faces, faces : {face: options} en plus (marques, reflets)."""
     t = dict(tons)
-    return m.box(bone, name, frm, to, "uni", pal=pal, tone=t.get("north", 2),
-                 face_opts={f: {"tone": v} for f, v in t.items()})
+    fo = {f: {"tone": v} for f, v in t.items()}
+    for f, x in (faces or {}).items():
+        fo.setdefault(f, {}).update(x)
+    return m.box(bone, name, frm, to, "peint", pal=pal, tone=t.get("north", 2), face_opts=fo, **opts)
 
 
 def fourrure(elems, y_dos, dens=None, bas=SOMBRE, haut=CLAIR):
@@ -199,24 +215,32 @@ def build():
     zf, zb = HEAD_ZF, HEAD_ZF + HEAD_D                           # face avant, face arrière
     X = lambda a, b: (min(a, b), max(a, b))
     # bloc principal : arêtes verticales abattues de 1 px (deux cubes en croix), dessus clair, côtés plus foncés
-    bloc(m, head, "crane", (-hw, hy0, zf + 1.0), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE)
-    bloc(m, head, "crane_l", (-hw + 1.0, hy0 + 0.02, zf), (hw - 1.0, hy1 - 0.02, zb), "ours_tete", TONS_TETE)
+    bloc(m, head, "crane", (-hw, hy0, zf + 1.0), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE, **POIL_TETE)
+    # ombre autour des yeux sur la face avant (fractions de la face : u de gauche à droite, v du haut)
+    fw = HEAD_W - 2.0
+    yeux = []
+    for xa_, xb_ in ((MUZ_W / 2 + 0.3, MUZ_W / 2 + 0.3 + OEIL), (-MUZ_W / 2 - 0.3 - OEIL, -MUZ_W / 2 - 0.3)):
+        u0, u1 = (xa_ - (-fw / 2)) / fw, (xb_ - (-fw / 2)) / fw
+        v0, v1 = (HEAD_H - HEAD_H * ARC_Y + 0.1) / HEAD_H, (HEAD_H - HEAD_H * ARC_Y + OEIL + 0.1) / HEAD_H
+        yeux.append((u0 - 0.03, v0 - 0.02, u1 + 0.03, v1 + 0.04, 0.6))
+    bloc(m, head, "crane_l", (-hw + 1.0, hy0 + 0.02, zf), (hw - 1.0, hy1 - 0.02, zb), "ours_tete", TONS_TETE,
+         faces={"north": {"marques": yeux}}, **POIL_TETE)
     # arcade : le haut de la face avant déborde au-dessus des yeux (dessous sombre : les yeux sont dans l'ombre)
     ya = hy0 + HEAD_H * ARC_Y
     bloc(m, head, "arcade", (-hw + 0.5, ya, zf - ARC), (hw - 0.5, hy1 - 0.04, zf + 0.6), "ours_tete", TONS_TETE)
-    bloc(m, head, "arcade_ombre", (-hw + 1.0, ya - 1.2, zf - 0.06), (hw - 1.0, ya, zf + 0.2), "ours_tete", {"north": 4})
+    bloc(m, head, "arcade_ombre", (-hw + 1.0, ya - 1.2, zf - 0.06), (hw - 1.0, ya, zf + 0.2), "ours_tete", {"north": 3.4}, tache=0.1, biseau=0)
     # museau : boîte qui sort du bas-milieu de la face avant, dessus à 45 % de la hauteur, beige clair uni
     ym1 = hy0 + HEAD_H * MUZ_TOP
     ym0 = ym1 - MUZ_H
     zm = zf - MUZ_D                                               # bout du museau
-    bloc(m, head, "museau", (-MUZ_W / 2, ym0, zm), (MUZ_W / 2, ym1, zf + 0.5), "ours_museau", TONS_MUSEAU)
+    bloc(m, head, "museau", (-MUZ_W / 2, ym0, zm), (MUZ_W / 2, ym1, zf + 0.5), "ours_museau", TONS_MUSEAU, **POIL_MUSEAU)
     # truffe noire à cheval sur l'arête haut-avant du museau (noire dessus et devant), qui déborde un peu
-    bloc(m, head, "truffe", (-NEZ[0] / 2, ym1 - NEZ[1] * 0.62, zm - 0.6), (NEZ[0] / 2, ym1 + NEZ[1] * 0.38, zm + NEZ[2] - 0.6), "noir",
-         {"up": 2, "north": 3, "west": 3, "east": 3, "south": 3, "down": 4})
+    bloc(m, head, "truffe", (-NEZ[0] / 2, ym1 - NEZ[1] * 0.62, zm - 0.6), (NEZ[0] / 2, ym1 + NEZ[1] * 0.38, zm + NEZ[2] - 0.6), "ours_truffe",
+         TONS_TRUFFE, faces={"up": {"reflets": [(0.18, 0.05, 0.42, 0.45)]}}, tache=0.2, poils=0, grain=0.4)
     # bouche : fente sombre entre museau et mâchoire ; mâchoire en retrait de 0,6 px
     m.box(head, "bouche", (-MUZ_W / 2 + 0.6, ym0 - 0.4, zm + 0.3), (MUZ_W / 2 - 0.6, ym0, zf + 0.2), "oeil_sombre")
     bloc(m, head, "machoire", (-MAC[0] / 2, ym0 - 0.4 - MAC[1], zm + 0.6), (MAC[0] / 2, ym0 - 0.4, zf + 0.2), "ours_museau",
-         dict(TONS_MUSEAU, north=2, west=3, east=3))
+         dict(TONS_MUSEAU, north=1.9, west=2.3, east=2.3), **POIL_MUSEAU)
     # yeux sombres à reflet blanc, de part et d'autre du haut du museau, sous l'arcade
     for s, k in SIDES:
         xa, xb = X(s * (MUZ_W / 2 + 0.3), s * (MUZ_W / 2 + 0.3 + OEIL))
@@ -225,11 +249,11 @@ def build():
         m.box(head, "oeil_reflet_" + k, (xa, ya - OEIL * 0.5 - 0.1, zf - 0.25), (xb, ya - 0.1, zf - 0.1), "ivoire_blanc")
     # sangle de laiton en travers du dessus (descend sur les joues), boucle relevée sur le côté gauche
     zs0, zs1 = SANGLE_Z, SANGLE_Z + 2.0
-    m.box(head, "sangle_tete", (-hw - 0.25, hy1, zs0), (hw + 0.25, hy1 + 0.6, zs1), "laiton")
+    bloc(m, head, "sangle_tete", (-hw - 0.25, hy1, zs0), (hw + 0.25, hy1 + 0.6, zs1), "laiton", TONS_LAITON, **LAITON_NET)
     for s, k in SIDES:
         xa, xb = X(s * hw, s * (hw + 0.25))
-        m.box(head, "sangle_tete_" + k, (xa, hy1 - 6.5, zs0), (xb, hy1, zs1), "laiton")
-    m.box(head, "boucle_tete", (-6.0, hy1 + 0.4, zs0 - 0.6), (-2.6, hy1 + 1.3, zs1 + 0.6), "laiton")
+        bloc(m, head, "sangle_tete_" + k, (xa, hy1 - 6.5, zs0), (xb, hy1, zs1), "laiton", TONS_LAITON, **LAITON_NET)
+    bloc(m, head, "boucle_tete", (-6.0, hy1 + 0.4, zs0 - 0.6), (-2.6, hy1 + 1.3, zs1 + 0.6), "laiton", TONS_LAITON, **LAITON_NET)
     m.box(head, "boucle_tete_c", (-5.2, hy1 + 1.25, zs0 + 0.1), (-3.4, hy1 + 1.45, zs1 - 0.1), "fer")
     # oreilles aux coins haut-arrière : bloc trapu au coin extérieur coupé ; devant, rebord en « C » (dessus, côté
     # extérieur épais, côté intérieur mince) autour d'un creux sombre tourné vers l'avant
@@ -249,7 +273,8 @@ def build():
         x0, x1 = X(xi, xi + s * 0.8)
         bloc(m, ear, "oreille_int_" + k, (x0, ey0, ez0), (x1, ey1 - 1.6, ez0 + r), "ours_tete", TONS_TETE)
         c0, c1 = X(xi + s * 0.8, xo - s * 2.0)
-        bloc(m, ear, "oreille_creux_" + k, (c0, ey0, ez0 + r - 0.12), (c1, ey1 - 1.6, ez0 + r), "ours_creux", {"north": 3})
+        bloc(m, ear, "oreille_creux_" + k, (c0, ey0, ez0 + r - 0.12), (c1, ey1 - 1.6, ez0 + r), "ours_creux", {"north": 1.4}, grad=1.8, biseau=0,
+             tache=0.2, poils=0)
         m.rotate_bone(ear, (0, -s * EAR_YAW, 0), about=(xo, ey0, ez0))   # creux tourné vers l'extérieur (visible de 3/4)
     for e in neck.children:  # cubes du cou seuls (la tête a déjà monté)
         if not isinstance(e, montlib.Bone):
