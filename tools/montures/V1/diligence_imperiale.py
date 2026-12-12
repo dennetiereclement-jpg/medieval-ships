@@ -30,6 +30,7 @@ XW = 1.0                    # face exterieure des parois
 ZC0, ZC1 = -1.48, 1.52      # habitacle
 YE = 2.86                   # haut des parois (dessous de la corniche)
 YK = 3.02                   # haut de la corniche
+ROOF_RISE = 0.2             # 1.50.2 : fleche de la voute du toit
 XK = 1.12                   # debord de la corniche
 HITCH = [(-0.85, 0.0, -4.15), (0.85, 0.0, -4.15)]    # ecartes : le timon passe entre les harnais
 # repere final (la caisse est dessinee dans l'ancien repere ci-dessus, puis recalee, voir remap)
@@ -83,7 +84,7 @@ def build():
     for k, (z0, z1) in enumerate(((ZC0 - 0.06, ZC0 + 0.08), (-0.5, -0.38), (0.38, 0.5), (ZC1 - 0.08, ZC1 + 0.06))):
         corner = k in (0, 3)
         sym(body, "poteau", XW - 0.06, XW + 0.06, YF + 0.02, YE, z0, z1, "trimriv" if corner else "mbeam")
-        sym(body, "chapiteau", XW - 0.08, XW + 0.08, YE - 0.1, YE - 0.04, z0 - 0.02, z1 + 0.02, "gold")
+        sym(body, "chapiteau", XW - 0.1, XW + 0.08, YE - 0.1, YE - 0.04, z0 - 0.02, z1 + 0.02, "gold")
         sym(body, "base_poteau", XW - 0.08, XW + 0.08, YF, YF + 0.1, z0 - 0.02, z1 + 0.02, "gold")
         if not corner:
             sym(body, "filet_poteau", XW + 0.06, XW + 0.08, YF + 0.1, YE - 0.1, (z0 + z1) / 2 - 0.035,
@@ -169,12 +170,14 @@ def build():
     m.box(body, "corniche_ar", (-XW, YE, ZC1), (XW, YK, ZC1 + 0.12), "mbeam")
     sym(body, "frise", XK, XK + 0.02, YE + 0.04, YE + 0.11, ZC0 - 0.08, ZC1 + 0.08, "trim")
     sym(body, "bordure_corniche", XK - 0.05, XK, YK, YK + 0.04, ZC0 - 0.05, ZC1 + 0.05, "trim")
-    m.box(body, "toit", (-XK + 0.06, YK, ZC0 - 0.06), (XK - 0.06, YK + 0.08, ZC1 + 0.06), "dplanks")
+    # 1.50.2 : le toit plat devient une voute surbaissee, construite apres la remise a l'echelle (plus bas) ;
+    # un plafond plat ferme l'habitacle sous la voute
+    m.box(body, "plafond", (-XW - 0.01, YK - 0.02, ZC0), (XW + 0.01, YK + 0.02, ZC1), "mplanks")
     corners = [(sx, z) for sx in (-1, 1) for z in (ZC0 - 0.12, ZC1 + 0.12)]
     for sx, z in corners:
         lo, hi = sorted((sx * (XK - 0.08), sx * (XK + 0.06)))
         m.box(body, "angle_dore", (lo, YE - 0.06, z - 0.07), (hi, YK + 0.12, z + 0.07), "gold")
-    yr = YK + 0.08
+    yr = YK + ROOF_RISE                 # la galerie et les bagages posent sur le faite de la voute
     rz = (-1.28, 0.0, 1.32)
     def balustre(x, z):
         m.box(body, "balustre", (x - 0.017, yr, z - 0.017), (x + 0.017, yr + 0.2, z + 0.017), "brass")
@@ -183,8 +186,8 @@ def build():
     for sx in (-1, 1):
         for z in rz:
             corner = z != 0.0
-            m.box(body, "montant_galerie", (sx * 0.9 - 0.04, yr, z - 0.04), (sx * 0.9 + 0.04, yr + 0.32, z + 0.04),
-                  "trim" if corner else "mbeam")
+            m.box(body, "montant_galerie", (sx * 0.9 - 0.04, YK + 0.06, z - 0.04),
+                  (sx * 0.9 + 0.04, yr + 0.32, z + 0.04), "trim" if corner else "mbeam")
             if corner:      # grosse boule doree (deux carres croises) sur un collet
                 m.box(body, "collet", (sx * 0.9 - 0.06, yr + 0.32, z - 0.06), (sx * 0.9 + 0.06, yr + 0.36, z + 0.06),
                       "gold")
@@ -200,11 +203,14 @@ def build():
         for z0, z1 in zip(rz[:-1], rz[1:]):
             m.box(body, "rambarde", (sx * 0.9 - 0.03, yr + 0.2, z0 + 0.04), (sx * 0.9 + 0.03, yr + 0.26, z1 - 0.04),
                   "brassb")
+            m.box(body, "lisse_galerie", (sx * 0.9 - 0.025, yr - 0.04, z0 + 0.04),
+                  (sx * 0.9 + 0.025, yr, z1 - 0.04), "brassb")
             nb = int(round((z1 - z0) / 0.16))
             for j in range(1, nb):
                 balustre(sx * 0.9, z0 + (z1 - z0) * j / nb)
     for z in (rz[0], rz[-1]):
         m.box(body, "rambarde_t", (-0.86, yr + 0.2, z - 0.03), (0.86, yr + 0.26, z + 0.03), "brassb")
+        m.box(body, "lisse_galerie_t", (-0.86, yr - 0.04, z - 0.06), (0.86, yr + 0.03, z + 0.06), "brassb")
         for j in range(1, 11):
             balustre(-0.9 + 1.8 * j / 11, z)
     L.crate(m, body, (0.0, yr + 0.22, -0.6), (0.9, 0.44, 0.5))
@@ -278,6 +284,11 @@ def build():
 
     remap(body, lambda x: x * KX, fy)
     xw, yc = XW * KX, fy(YC)
+    # voute du toit en 7 troncons de planches tournes progressivement, pignons en bandes (1.50.2)
+    xr, yk = (XK - 0.06) * KX, fy(YK)
+    L.arch(m, body, "toit", xr, yk, ROOF_RISE, ZC0 - 0.08, ZC1 + 0.08, 7, 0.07, {"all": "dplanks", "down": "mplanks"})
+    for z0 in (ZC0 - 0.06, ZC1):
+        L.arch_gable(m, body, "toit_pignon", xr, yk, ROOF_RISE, z0, z0 + 0.06, 0.07, "mplanks", n=6)
 
     # -------------------------------------------------- trains : essieux fixes, roues hors des flancs sur fusees dorees
     for z, nm in ((ZFN, "essieu_av"), (ZRN, "essieu_ar")):
@@ -324,6 +335,7 @@ def build():
         m.box(shaft, "embout_volee", (lo, 0.26, zp - 0.08), (hi, 0.42, zp + 0.08), "gold")
     for i, h in enumerate(HITCH):
         m.marker("hitch_%d" % i, h, root)
+    L.bevel(m, ('angle_dore', 'coin_coffre'), axis="y")                  # 1.50.2 : aretes d'angle biseautees (baguettes a 45 deg)
     return m
 
 

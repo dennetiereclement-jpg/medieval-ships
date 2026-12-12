@@ -323,6 +323,15 @@ def p_darkiron(cv):
     _metal(cv, PAL["iron_d"], PAL["iron"], PAL["iron_dd"], pits=0.06)
 
 
+def _edge_shade(cv, top=0.14, bottom=0.2, rows=2):
+    """1.50.2 : reflet sur l'arete haute, ombre sur les rangs du bas (lecture des biseaux et des volumes)."""
+    a = cv.a[..., :3].astype(float)
+    a[0] = a[0] + (255.0 - a[0]) * top
+    for k in range(rows):
+        a[cv.h - 1 - k] *= 1.0 - bottom * (rows - k) / rows
+    cv.a[..., :3] = np.clip(a, 0, 255).astype(cv.a.dtype)
+
+
 def p_steel(cv):
     """Tole d'acier claire du fourgon : poussiere, coulures, quelques taches de rouille."""
     _metal(cv, PAL["steel"], PAL["steel_l"], PAL["steel_d"], k=4.0, pits=0.06, rust=0.015)
@@ -332,6 +341,7 @@ def p_steel(cv):
         y = rng.integers(0, cv.h)
         for k in range(rng.integers(3, 10)):
             cv.blend(x, y + k, PAL["steel_d"], 0.35)
+    _edge_shade(cv)
 
 
 def p_steelriv(cv):
@@ -368,6 +378,7 @@ def p_brassplate(cv):
         cv.a[:, (x + 1) % cv.w, :3] = mix(PAL["gold_d"], PAL["gold"], 0.4)
         for y in range(4, cv.h, 8):
             cv.rivet(x + 3, y, PAL["gold_l"], PAL["gold_ll"], PAL["gold_dd"])
+    _edge_shade(cv, top=0.2, bottom=0.18)
 
 
 def p_copper(cv):
@@ -526,6 +537,8 @@ def p_canvas(cv):
                 if d < 1 and rng.random() < 0.85 - d * 0.5:
                     a[j % h, i % w] = mix(a[j % h, i % w], PAL["canvas_s"], 0.35 * (1 - d) + 0.1)
     a += rng.normal(0, 3.0, a.shape)
+    for j in range(h):                              # 1.50.2 : ombre en bas de chaque laie
+        a[j] *= 1.0 - 0.16 * max(0.0, (j / h - 0.55) / 0.45)
     cv.a[..., :3] = a
 
 

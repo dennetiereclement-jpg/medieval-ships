@@ -383,12 +383,14 @@ def _covered(r0, rects):
 
 # ---------------------------------------------------------------- primitives communes
 def wheel(m, parent, name, hub, r, width=0.26, n_rim=12, spokes=8, rim_h=0.17, hub_s=0.34, side=-1,
-          spoke_w=0.09, plate=True, gear_teeth=True, mat_rim="iron", mat_hub="brass"):
+          spoke_w=0.06, plate=True, gear_teeth=True, mat_rim="iron", mat_hub="brass"):
     """Roue a rayons dans le plan y-z (axe x), os name (pivot = moyeu). Jante de n_rim troncons de fer epais
     (boulonnes, alternes), rayons de bois dore, moyeu de laiton a platine carree et dents, chapeau de fer.
     side = signe de x de l'exterieur."""
     hub = np.array(hub, float)
     b = m.bone(name, parent, hub)
+    n_rim = max(16, n_rim + n_rim % 2)  # 1.50.2 : jante vraiment ronde (16 troncons), toujours un troncon en bas
+    spoke_w = min(spoke_w, 0.06)        # rayons fins
     da = 360.0 / n_rim
     rr = r - rim_h / 2
     seg = 2 * rr * math.tan(math.radians(da / 2)) * 1.04
@@ -409,13 +411,16 @@ def wheel(m, parent, name, hub, r, width=0.26, n_rim=12, spokes=8, rim_h=0.17, h
         c = hub + np.array([0, rm * ca, rm * sa])
         m.cbox(b, name + "_rayon", c, (spoke_w, L, spoke_w), {"all": ("spoke", "bandv", {}), "up": "end",
                                                                "down": "end"}, rot=(a, 0, 0))
-    # moyeu : deux carres a 45 deg + platine + chapeau
+    # moyeu arrondi : quatre carres tournes de 22,5 deg (seize pans) + platine + chapeau
     m.cbox(b, name + "_moyeu", hub, (width + 0.12, hub_s * 0.8, hub_s * 0.8), mat_hub, rot=(45, 0, 0))
     m.cbox(b, name + "_moyeu2", hub, (width + 0.06, hub_s * 0.8, hub_s * 0.8), mat_hub)
+    m.cbox(b, name + "_moyeu3", hub, (width + 0.09, hub_s * 0.8, hub_s * 0.8), mat_hub, rot=(22.5, 0, 0))
+    m.cbox(b, name + "_moyeu4", hub, (width + 0.03, hub_s * 0.8, hub_s * 0.8), mat_hub, rot=(67.5, 0, 0))
     if plate:
         px = hub + np.array([side * (width / 2 + 0.07), 0, 0])
         m.cbox(b, name + "_platine", px, (0.05, hub_s, hub_s), {"all": "gold", ("east" if side > 0 else "west"):
                                                                   "hubface"})
+        m.cbox(b, name + "_platine2", px, (0.04, hub_s * 0.98, hub_s * 0.98), "gold", rot=(45, 0, 0))
         if gear_teeth:
             for k in range(8):
                 a = k * 45.0
@@ -426,6 +431,8 @@ def wheel(m, parent, name, hub, r, width=0.26, n_rim=12, spokes=8, rim_h=0.17, h
     cap = hub + np.array([side * (width / 2 + 0.14), 0, 0])
     m.cbox(b, name + "_chapeau", cap, (0.09, hub_s * 0.42, hub_s * 0.42), {"all": "iron", ("east" if side > 0
                                                                                           else "west"): "hubcap"})
+    m.cbox(b, name + "_chapeau2", cap - np.array([side * 0.01, 0, 0]), (0.07, hub_s * 0.42, hub_s * 0.42), "iron",
+           rot=(45, 0, 0))
     return b
 
 
@@ -1045,22 +1052,104 @@ def lantern(m, parent, idx, hook, w=0.28, gh=0.3, drop=0.06, frame="darkiron", c
     m.box(b, "bouton", (hx - 0.035, y - 0.04, hz - 0.035), (hx + 0.035, y, hz + 0.035), cap)
     y -= 0.04
     m.box(b, "chapeau2", (hx - w * 0.29, y - 0.05, hz - w * 0.29), (hx + w * 0.29, y, hz + w * 0.29), cap)
+    m.cbox(b, "chapeau2", (hx, y - 0.025, hz), (w * 0.5, 0.04, w * 0.5), cap, rot=(0, 45, 0))
     y -= 0.05
     m.box(b, "chapeau", (hx - w * 0.58, y - 0.06, hz - w * 0.58), (hx + w * 0.58, y, hz + w * 0.58), cap)
+    m.cbox(b, "chapeau", (hx, y - 0.03, hz), (w * 0.98, 0.05, w * 0.98), cap, rot=(0, 45, 0))  # 1.50.2 : chapeau rond
     y -= 0.06
     top_glass = y
     g = m.bone("glow_%d" % idx, b, (hx, top_glass - gh / 2, hz))
     m.box(g, "glow_verre", (hx - w * 0.45, top_glass - gh, hz - w * 0.45), (hx + w * 0.45, top_glass, hz + w * 0.45),
           {"all": glass, "up": "glow_flame", "down": "glow_flame"})
+    m.cbox(g, "glow_verre", (hx, top_glass - gh / 2, hz), (w * 0.76, gh - 0.02, w * 0.76), glass, rot=(0, 45, 0))
     for sx in (-1, 1):
         for sz in (-1, 1):
             cx, cz = hx + sx * w * 0.47, hz + sz * w * 0.47
             m.box(b, "montant", (cx - 0.024, top_glass - gh, cz - 0.024), (cx + 0.024, top_glass, cz + 0.024), frame)
     m.box(b, "socle", (hx - w * 0.55, top_glass - gh - 0.06, hz - w * 0.55),
           (hx + w * 0.55, top_glass - gh, hz + w * 0.55), cap)
+    m.cbox(b, "socle", (hx, top_glass - gh - 0.03, hz), (w * 0.94, 0.05, w * 0.94), cap, rot=(0, 45, 0))
     m.box(b, "goutte", (hx - w * 0.2, top_glass - gh - 0.1, hz - w * 0.2),
           (hx + w * 0.2, top_glass - gh - 0.06, hz + w * 0.2), cap)
     return b, np.array([hx, hook[1] - 0.07 - drop, hz])
+
+
+def arch_pts(half, y0, rise, n):
+    """Sommets d'un arc surbaisse (demi-ellipse) de n troncons, de +x vers -x (1.50.2)."""
+    return [np.array([half * math.cos(math.pi * i / n), y0 + rise * math.sin(math.pi * i / n)]) for i in range(n + 1)]
+
+
+def arch(m, bone, name, half, y0, rise, z0, z1, n, t, mat, ext=0.006):
+    """Voute en n troncons plats tournes progressivement autour de z (1.50.2) : la face exterieure de chaque troncon
+    s'appuie sur la corde entre deux sommets de arch_pts, l'epaisseur t va vers l'interieur. Renvoie les boites."""
+    pts = arch_pts(half, y0, rise, n)
+    out = []
+    for p, q in zip(pts[:-1], pts[1:]):
+        d = q - p
+        ln = float(np.linalg.norm(d))
+        mid = (p + q) / 2
+        nrm = np.array([d[1], -d[0]]) / ln
+        if nrm @ (mid - np.array([0.0, y0])) < 0:
+            nrm = -nrm
+        c2 = mid - nrm * t / 2
+        ang = math.degrees(math.atan2(d[1], d[0]))
+        while ang > 90:
+            ang -= 180
+        while ang <= -90:
+            ang += 180
+        c = np.array([c2[0], c2[1], (z0 + z1) / 2])
+        ang = 0.0 if abs(ang) < 1e-6 else ang
+        out.append(m.cbox(bone, name, c, (ln + 2 * ext, t, z1 - z0), mat, rot=(0, 0, ang) if ang else None,
+                          origin=c))
+    return out
+
+
+def arch_gable(m, bone, name, half, y0, rise, z0, z1, t, mat, n=8):
+    """Pignon d'une voute (arch) : bandes horizontales empilees dont les coins restent dans l'epaisseur des
+    troncons (1.50.2)."""
+    am, rm = half - t / 2 - 0.004, rise - t / 2 - 0.004
+    n = max(1, min(n, int(rm / 0.04)))          # bandes d'au moins 0,04 de haut
+    for k in range(n):
+        fa, fb = k / n, (k + 1) / n if k < n - 1 else 1.0 - 0.1 / n
+        w = am * math.sqrt(max(0.0, 1.0 - fb * fb))
+        m.box(bone, name, (-w, y0 + rm * fa, z0), (w, y0 + rm * fb, z1), mat)
+
+
+def bent_beam(m, bone, name, a, b, bend, w, h, mat, n=3):
+    """Piece legerement courbee de a vers b en n troncons (courbe de Bezier quadratique dont le point de controle est
+    le milieu de ab deplace de bend : la fleche au milieu vaut bend / 2) (1.50.2). Renvoie la fonction t -> point."""
+    a, b, bend = np.array(a, float), np.array(b, float), np.array(bend, float)
+    c = (a + b) / 2 + bend
+
+    def at(t):
+        return (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t ** 2 * b
+    pts = [at(i / n) for i in range(n + 1)]
+    e = min(w, h) * 0.35                    # recouvrement aux joints seulement : les bouts restent ou ils etaient
+    for i, (p, q) in enumerate(zip(pts[:-1], pts[1:])):
+        d = (q - p) / np.linalg.norm(q - p)
+        m.beam(bone, name, p - d * e * (i > 0), q + d * e * (i < n - 1), w, h, mat)
+    return at
+
+
+def bevel(m, names, axis="y", k=0.82):
+    """Arrondit les aretes (1.50.2) : chaque boite non tournee dont le nom (sans numero) est dans names devient une
+    baguette de section carree tournee de 45 deg autour de axis, centree au meme endroit (k : cote / plus petit cote)."""
+    ax = "xyz".index(axis)
+    cross = [i for i in range(3) if i != ax]
+    rot = tuple(45.0 if i == ax else 0.0 for i in range(3))
+
+    def walk(bn):
+        for b in bn.boxes:
+            base = b.name.rstrip("0123456789")
+            if base in names and not b.rotated():
+                c, sz = (b.lo + b.hi) / 2, b.hi - b.lo
+                s = min(sz[cross[0]], sz[cross[1]]) * k
+                for i in cross:
+                    sz[i] = s
+                b.lo, b.hi, b.rot, b.origin = c - sz / 2, c + sz / 2, rot, c
+        for ch in bn.children:
+            walk(ch)
+    walk(m.root)
 
 
 def crate(m, bone, c, s, yaw=0.0, mat="crate"):
@@ -1068,27 +1157,23 @@ def crate(m, bone, c, s, yaw=0.0, mat="crate"):
 
 
 def barrel(m, bone, c, r, h, axis="y"):
-    """Tonneau octogonal (deux boites a 45 deg) ; axe y (debout) ou x / z (couche)."""
+    """Tonneau a douze pans (trois boites a 0, 30 et 60 deg, 1.50.2) ; axe y (debout) ou x / z (couche)."""
     c = np.array(c, float)
-    if axis == "y":
-        s = (r * 1.7, h, r * 1.7)
-        mats = {"all": ("barrel", "bandv", {}), "up": "barrel_top", "down": "barrel_top"}
-        m.cbox(bone, "tonneau", c, s, mats)
-        m.cbox(bone, "tonneau", c, (r * 1.7 - 0.01, h - 0.012, r * 1.7 - 0.01), mats, rot=(0, 45, 0))
-    elif axis == "x":
-        s = (h, r * 1.7, r * 1.7)
-        m.cbox(bone, "tonneau", c, s, {"all": ("barrel", "stretch", {"rot": 90}), "east": "barrel_top",
-                                       "west": "barrel_top"})
-        m.cbox(bone, "tonneau", c, (h - 0.012, r * 1.7 - 0.01, r * 1.7 - 0.01),
-               {"all": ("barrel", "stretch", {"rot": 90}), "east": "barrel_top", "west": "barrel_top"},
-               rot=(45, 0, 0))
-    else:
-        s = (r * 1.7, r * 1.7, h)
-        m.cbox(bone, "tonneau", c, s, {"all": ("barrel", "stretch", {"rot": 90}), "north": "barrel_top",
-                                       "south": "barrel_top"})
-        m.cbox(bone, "tonneau", c, (r * 1.7 - 0.01, r * 1.7 - 0.01, h - 0.012),
-               {"all": ("barrel", "stretch", {"rot": 90}), "north": "barrel_top", "south": "barrel_top"},
-               rot=(0, 0, 45))
+    d = r * 1.7
+    for k, a in enumerate((0.0, 30.0, 60.0)):
+        e, eh = 0.01 * k, 0.012 * k
+        if axis == "y":
+            m.cbox(bone, "tonneau", c, (d - e, h - eh, d - e),
+                   {"all": ("barrel", "bandv", {}), "up": "barrel_top", "down": "barrel_top"},
+                   rot=(0, a, 0) if a else None)
+        elif axis == "x":
+            m.cbox(bone, "tonneau", c, (h - eh, d - e, d - e),
+                   {"all": ("barrel", "stretch", {"rot": 90}), "east": "barrel_top", "west": "barrel_top"},
+                   rot=(a, 0, 0) if a else None)
+        else:
+            m.cbox(bone, "tonneau", c, (d - e, d - e, h - eh),
+                   {"all": ("barrel", "stretch", {"rot": 90}), "north": "barrel_top", "south": "barrel_top"},
+                   rot=(0, 0, a) if a else None)
 
 
 def plaque(m, bone, c, w, h, face, mat, thick=1.0 / 16, frame="trim", fw=0.035):
