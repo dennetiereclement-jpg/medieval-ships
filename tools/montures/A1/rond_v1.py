@@ -153,6 +153,24 @@ def troncon(m, bone, name, p0, p1, r0, r1, mat, n=2, sec="octo", ell=1.0, extra=
     return out
 
 
+def touffe_ronde(m, bone, name, base, direction, normal, length, width, thick, mat, **kw):
+    """Touffe de fourrure arrondie (collerette en couches) : galette de largeur width et d'épaisseur thick couchée de base
+    vers direction, longues arêtes abattues (deux cubes en croix), bout en dôme (une tranche plus petite) ; normal donne le
+    côté extérieur (la face large le regarde). Trois cubes."""
+    d = np.asarray(direction, float)
+    d /= np.linalg.norm(d)
+    n = np.asarray(normal, float)
+    n = n - d * (n @ d)
+    n /= np.linalg.norm(n)
+    t = np.cross(n, d)
+    R = np.stack([t, n, d], 1)
+    c = np.asarray(base, float) + d * length / 2
+    ch = min(width, thick) * 0.32
+    return [_put(m, bone, name, c, R, (0, 0, 0), (width - 2 * ch, thick, length), mat, **kw),
+            _put(m, bone, name + "_l", c, R, (0, 0, -0.02), (width, thick - 2 * ch, length - 0.04), mat, **kw),
+            _put(m, bone, name + "_bout", c, R, (0, 0, length / 2 + 0.45), (width * 0.62, thick * 0.7, 0.9), mat, **kw)]
+
+
 def tuft(m, bone, name, base, direction, length, width, mat, roll=0.0, **kw):
     """Mèche de fourrure : cube allongé de base vers direction (unitaire), section width = (largeur, épaisseur)."""
     base, dd = np.asarray(base, float), np.asarray(direction, float)

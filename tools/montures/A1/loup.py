@@ -9,7 +9,9 @@ chapeau turquoise ; museau long et pointu ; queue touffue tombante, pattes blanc
 plus grosse sous une collerette en mèches qui monte au-dessus d'elle, corps en masses elliptiques plus fin vers l'arrière,
 queue qui tombe au lieu de filer à l'horizontale, pattes en tronçons coniques. Poses propres : la collerette s'arrête
 devant les jambes du cavalier, crête étroite entre ses jambes, queue qui se rentre sans traverser les cuisses (pivots de
-tail_2, tail_3 et des hanches déplacés). Repères : seat_0 et hitch_0 inchangés.
+tail_2, tail_3 et des hanches déplacés). Passe 2 : collerette lisse en trois rangs réguliers de touffes arrondies qui se
+recouvrent (touffe_ronde), pelage gris doux peu bruité à dos plus sombre, poitrail et bas blancs, museau crème à truffe
+noire, oreilles pointues dressées. Repères : seat_0 et hitch_0 inchangés.
 """
 import math
 
@@ -17,7 +19,7 @@ import numpy as np
 
 import montlib
 from pieces import SIDES, arc_band, arc_plates, bedroll, saddle
-from rond_v1 import masse, prisme, troncon, tuft
+from rond_v1 import masse, prisme, touffe_ronde, troncon, tuft
 
 ID = "loup_vapeur"
 
@@ -28,16 +30,29 @@ Z0, Z1 = -14.0, 14.4
 LEG_ZF, LEG_ZB = -12.0, 9.8
 KH, PH, DH = 1.2, -5.0, (0.0, -1.0, 2.2)   # tête : agrandie, nez baissé, reculée
 LEG_Y, LEG_X, KNEE = 13.0, 4.0, 6.4
-MD = (0.78, 0.62)      # direction des mèches de la collerette (y, z)
+CC = (0, 24.6)         # axe de la collerette (y)
+BETA = 26.0            # inclinaison des touffes vers l'extérieur (degrés)
+# rangs de la collerette, de l'avant vers l'arrière : (z, demi-largeur, demi-hauteur, longueur, angles depuis le dessus)
+COLLERETTE = ((-19.6, 8.0, 6.2, 5.0, (-100, -66, -33, 0, 33, 66, 100)),
+              (-17.2, 8.6, 7.2, 5.0, (-84, -50, -16, 16, 50, 84)),
+              (-14.8, 8.8, 7.4, 3.8, (-96, -64, -32, 0, 32, 64, 96)))
 TB = (2.4, 2.2)        # demi-section du bout de la queue
 ML = 6.0               # le museau dépasse du front de ML
 FELL = 1.5             # ellipse des pattes avant (profondeur / largeur)
 CRETE = ((-7.0, 5.6), (-5.4, 4.2))   # crête du dos : (z de la base, longueur)
 TAIL = ((0, 23.6, Z1 + 0.2), (0, 23.0, Z1 + 4.6), (0, 18.8, Z1 + 6.6), (0, 15.0, Z1 + 6.8))   # pivots tail, tail_2, tail_3, bout
 
-FUR = {"pal": "loup", "patch": "loup_sombre", "patch_amt": 0.3, "patch_cell": 7, "cell": 3, "bias": -0.16}
-FUR_CLAIR = {"pal": "loup", "patch": "loup_sombre", "patch_amt": 0.12, "patch_cell": 6, "cell": 3, "bias": -0.26}
-FUR_SOMBRE = {"pal": "loup_sombre", "patch": "loup", "patch_amt": 0.18, "patch_cell": 5, "cell": 3, "bias": -0.1}
+# pelage gris doux et peu bruité (paliers serrés, sans taches) : gris moyen, dos plus sombre, poitrail, ventre et bas des
+# pattes blancs, museau crème
+montlib.PAL.update({
+    "loup_v1": ["#cfcdc7", "#c7c5bf", "#bfbdb7", "#b7b5af", "#afada7"],
+    "loup_v1_dos": ["#93908a", "#8b8882", "#83807a", "#7b7873", "#73706b"],
+    "loup_v1_blanc": ["#f3f2ed", "#edece6", "#e6e5df", "#dfddd7", "#d8d6cf"],
+    "loup_v1_creme": ["#f2ebdb", "#ebe3d1", "#e3dac6", "#dbd1bb", "#d2c8b0"],
+})
+FUR = {"pal": "loup_v1", "cell": 3, "bias": -0.04, "grad": 0.5}
+FUR_CLAIR = {"pal": "loup_v1_blanc", "cell": 3, "bias": -0.04, "grad": 0.4}
+FUR_SOMBRE = {"pal": "loup_v1_dos", "cell": 3, "bias": -0.04, "grad": 0.5}
 
 
 def fur(m, bone, name, frm, to, clair=False, **kw):
@@ -162,19 +177,20 @@ def build():
         m.marker(body, "smoke_%d" % n, (x, top + 1.0 + hh, z))
     # ------------------------------------------------------------------ cou et grosse collerette grise
     neck = m.bone("neck", body, (0, 19.6, -13.4))
-    poil(masse(m, neck, "cou", (0, 23.6, -15.4), (6.4, 5.8, 4.2), "fur", sec=8, bouts=(0.0, 0.0)), y_dos=24.0, dens=0.6)
+    poil(masse(m, neck, "cou", (0, 23.6, -15.4), (6.4, 5.8, 4.2), "fur", sec=8, bouts=(0.0, 0.0)), y_dos=24.0, dens=0.6,
+         base=FUR_CLAIR)
     poil(masse(m, neck, "collerette", (0, 25.0, -15.6), (8.6, 7.2, 4.6), "fur", sec=12, bouts=(0.4, 0.45)), y_dos=25.0,
          dens=0.6)
-    # mèches pointues couchées vers l'arrière sur le dessus (elles montent au-dessus de la tête), sur les côtés
-    for i, (z, L) in enumerate(((-18.6, 7.0), (-16.2, 10.0), (-14.0, 8.8))):
-        for x, kx in ((-4.6, 0.75), (-1.6, 1.0), (1.6, 1.0), (4.6, 0.75)):
-            ln = L * kx
-            tuft(m, neck, "collerette_meche", (x, 28.6 + 0.6 * (1 - kx) * -4, z), (x * 0.06, MD[0], MD[1]), ln, (2.8, 2.0), "fur",
-                 **(FUR_CLAIR if (i + int(x > 0)) % 2 else FUR_SOMBRE))
+    # trois rangs réguliers de touffes arrondies qui se recouvrent, couchées vers l'arrière et un peu vers l'extérieur
+    for r, (z, a, b, L, angs) in enumerate(COLLERETTE):
+        for t in angs:
+            n = np.array([math.sin(math.radians(t)), math.cos(math.radians(t)), 0.0])
+            base = np.array([a * n[0], CC[1] + b * n[1], z])
+            d = np.array([0.0, 0.0, 1.0]) * math.cos(math.radians(BETA)) + n * math.sin(math.radians(BETA))
+            o = dict(FUR_SOMBRE if abs(t) < 40 and r == 2 else FUR_CLAIR if abs(t) > 90 else FUR)
+            o["bias"] = o["bias"] + (0.12 if abs(t) < 40 else 0.0) - 0.06 * r
+            touffe_ronde(m, neck, "collerette_touffe", base, d, n, L * (0.8 if abs(t) > 90 else 1.0), 4.4, 1.8, "fur", **o)
     for s, k in SIDES:
-        for i, (y, z) in enumerate(((27.6, -17.4), (24.0, -18.0), (20.4, -17.4), (26.6, -13.4), (22.6, -13.6), (19.4, -16.4))):
-            tuft(m, neck, "collerette_" + k, (s * 7.0, y, z), (s * 0.72, 0.18 + 0.1 * (i % 3 == 0), 0.66), 4.6, (2.8, 2.2), "fur",
-                 **(FUR_CLAIR if i % 2 else FUR))
         # touffes des épaules, sous le niveau des jambes du cavalier
         for i, (y, z) in enumerate(((23.0, -9.2), (19.6, -9.8), (16.4, -10.4))):
             tuft(m, body, "touffe_epaule_" + k, (s * (HW + 0.2), y, z), (s * 0.62, 0.12, 0.78), 4.2, (2.6, 2.0), "fur", **FUR_CLAIR)
@@ -199,12 +215,12 @@ def build():
     zc0 = HC[2] - HA[2] * 0.8
     zn = zc0 - ML
     mh = (zc0 + 1.2 - zn) / 2
-    for e in masse(m, head, "museau", (0, 21.2, zn + mh), (3.7, 3.1, mh), "fur", sec=8, bouts=(0.5, 0.0), sec_bout=(8, 2),
+    for e in masse(m, head, "museau", (0, 21.2, zn + mh), (3.3, 2.9, mh), "fur", sec=8, bouts=(0.5, 0.0), sec_bout=(8, 2),
                    echelons=((0.55, 0.84), (0.45, 0.6))):
-        e.opts.update(pal="loup_museau", cell=2, bias=-0.3)
+        e.opts.update(pal="loup_v1_creme", cell=3, bias=-0.1, grad=0.4)
     for e in prisme(m, head, "museau_dessus", (0, 23.9, zn + mh + 0.6), 2.6, 0.7, 2 * mh - 1.4, "fur", sec=2):
-        e.opts.update(pal="loup_museau", bias=0.05)
-    m.rbox(head, "truffe", (-1.9, 21.4, zn - 0.6), (1.9, 23.4, zn + 1.1), "noir", c=0.5, axis="z", diag=False)
+        e.opts.update(pal="loup_v1_creme", bias=0.05, grad=0.4)
+    m.rbox(head, "truffe", (-2.0, 21.5, zn - 0.7), (2.0, 23.8, zn + 1.3), "noir", c=0.5, axis="z", diag=False)
     m.box(head, "bouche", (-3.1, 18.6, zn + 0.9), (3.1, 19.0, zc0 + 0.6), "noir")
     jaw = m.bone("jaw", head, (0, 18.8, -22.0))
     for e in masse(m, jaw, "machoire", (0, 17.6, (zn + 1.0 + zc0 + 2.0) / 2), (2.9, 1.2, (zc0 + 2.0 - zn - 1.0) / 2), "fur", sec=2,
@@ -217,7 +233,7 @@ def build():
         g = m.bone("glow_eye_" + k, head, (s * 3.6, 25.4, zf))
         m.box(g, "glow_eye_" + k, (min(s * 2.2, s * 4.8), 24.4, zf - 0.35), (max(s * 2.2, s * 4.8), 26.2, zf + 0.6), "lueur_turq")
         m.box(head, "sourcil_" + k, (min(s * 1.8, s * 5.0), 26.2, zf - 0.5), (max(s * 1.8, s * 5.0), 27.0, zf + 1.4), "fur",
-              pal="loup_sombre", bias=0.2)
+              **FUR_SOMBRE)
         m.box(head, "oeil_cadre_" + k, (min(s * 1.7, s * 2.2), 24.2, zf - 0.45), (max(s * 1.7, s * 2.2), 26.3, zf + 0.2), "noir")
     # casque : plaque d'acier bordée de laiton entre les oreilles, frontal de cuir
     m.box(head, "casque", (-3.6, HC[1] + HA[1] - 0.3, -25.4), (3.6, HC[1] + HA[1] + 0.8, -20.4), "acier", rust=0.08, border=("laiton", 1))
@@ -228,15 +244,14 @@ def build():
              "cuir", stitch=False)
     for s, k in SIDES:
         m.cbox(head, "frontal_rivet_" + k, (s * (HA[0] * 0.8 + 0.4), HC[1] + HA[1] * 0.6 + 0.2, -23.0), (0.3, 0.8, 0.8), "laiton")
-        # oreilles dressées, pointues, intérieur sombre
-        o = (s * 3.8, HC[1] + HA[1] - 2.0, -23.6)
+        # oreilles pointues bien dressées (trois étages de plus en plus étroits), intérieur sombre
+        o = (s * 3.8, HC[1] + HA[1] - 2.0, -24.6)
         ear = m.bone("ear_" + k, head, o)
-        m.box(ear, "oreille_" + k, (s * 2.2, o[1] - 0.2, -24.2), (s * 5.4, o[1] + 3.2, -22.2), "fur", rot=(-14, 0, s * -16), origin=o,
-              **FUR_SOMBRE)
-        m.box(ear, "oreille_pointe_" + k, (s * 2.9, o[1] + 3.2, -23.9), (s * 4.7, o[1] + 4.5, -22.4), "fur", rot=(-14, 0, s * -16),
-              origin=o, **FUR_CLAIR)
-        m.box(ear, "oreille_creux_" + k, (s * 2.8, o[1] + 0.4, -24.4), (s * 4.8, o[1] + 2.8, -24.15), "noir", rot=(-14, 0, s * -16),
-              origin=o)
+        er = dict(rot=(-6, 0, s * -7), origin=o)
+        m.box(ear, "oreille_" + k, (s * 2.1, o[1] - 0.2, -25.0), (s * 5.5, o[1] + 3.4, -23.0), "fur", **er, **FUR)
+        m.box(ear, "oreille_" + k, (s * 2.6, o[1] + 3.4, -24.8), (s * 5.0, o[1] + 5.6, -23.2), "fur", **er, **FUR)
+        m.box(ear, "oreille_pointe_" + k, (s * 3.2, o[1] + 5.6, -24.6), (s * 4.4, o[1] + 7.2, -23.4), "fur", **er, **FUR_SOMBRE)
+        m.box(ear, "oreille_creux_" + k, (s * 3.0, o[1] + 0.8, -25.2), (s * 4.6, o[1] + 4.0, -25.0), "noir", **er)
     m.scale_bone(head, KH)
     m.rotate_bone(head, (PH, 0, 0))
     m.translate_bone(head, DH)

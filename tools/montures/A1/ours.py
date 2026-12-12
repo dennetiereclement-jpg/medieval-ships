@@ -10,7 +10,10 @@ fourrure à deux tons, dos plus sombre.
 plus haute et plus grosse, juste au-dessus des pattes avant ; corps en masses elliptiques (tranches étagées, bouts en
 dôme), bosse aux épaules, cuisses rondes ; pattes en tronçons coniques. Poses propres : pivot du cou au cœur de la nuque
 et pivot de la tête plus haut (levées, elles ne reculent plus dans la pile avant), bosse et pile avant arrêtées devant les
-jambes du cavalier, pattes avant en ellipse qui ne se croisent plus. Repères : hitch_0 inchangé, seat_0 inchangé.
+jambes du cavalier, pattes avant en ellipse qui ne se croisent plus. Passe 2 : tête plus grosse et plus ronde (plus large
+et plus haute), grosses oreilles rondes, museau beige proéminent ; fourrure brun chaud à deux tons nets peu bruitée (dos,
+flancs et tête brun moyen, ventre et pattes sombres) ; griffes courtes ivoire sous la patte ; plaques d'acier gris clair.
+Repères : hitch_0 inchangé, seat_0 inchangé.
 """
 import numpy as np
 
@@ -25,23 +28,30 @@ BELLY = 13.0
 HW = 10.0
 Z0, Z1 = -19.2, 19.8
 LEG_X = 6.4
-KH, DYH, DZH = 1.08, 2.24, 0.0   # tête : agrandie autour de son pivot puis montée
+KH, DYH, DZH = (1.26, 1.18, 1.04), 2.24, 0.0   # tête : agrandie (x, y, z) autour de HEAD_ABOUT puis montée
+HEAD_ABOUT = (0, 23.0, -24.6)
 LEG_ZF, LEG_ZB = -15.8, 12.4
 LEG_Y, KNEE = 13.0, 6.4
 NECK = (0, 26.0, -21.0)        # pivot du cou au cœur de la nuque (la tête levée ne recule plus dans la pile avant)
 
-FUR = dict(pal="ours", bias=-0.24, cell=3)
-DOS = dict(pal="ours_dos", bias=-0.2, cell=3)
-PATTE = dict(pal="ours_dos", bias=0.02, cell=3)
+# fourrure à deux tons nets et peu bruitée (paliers serrés) : dos, flancs et tête brun chaud moyen ; ventre et pattes plus
+# sombres ; museau beige clair
+montlib.PAL.update({
+    "ours_v1": ["#bc8a52", "#b4834d", "#ab7c47", "#a27542", "#986e3c"],
+    "ours_v1_sombre": ["#7c5939", "#755435", "#6d4e31", "#66492d", "#5e4329"],
+    "ours_v1_museau": ["#e6ca9d", "#dfc395", "#d8bb8d", "#d0b385", "#c8ab7d"],
+})
+CLAIR = dict(pal="ours_v1", bias=-0.06, cell=3, grad=0.5)
+SOMBRE = dict(pal="ours_v1_sombre", bias=-0.04, cell=3, grad=0.5)
+FUR, DOS, PATTE = CLAIR, CLAIR, SOMBRE
 
 
-def fourrure(elems, y_dos, dens=None, bas=FUR):
-    """Deux tons : les cubes dont le centre est au-dessus de y_dos prennent la fourrure du dos, les autres bas ; dessus
-    toujours sombre."""
+def fourrure(elems, y_dos, dens=None, bas=SOMBRE, haut=CLAIR):
+    """Deux tons : les cubes dont le centre est au-dessus de y_dos prennent haut (brun moyen), les autres bas (sombre)."""
     for e in elems:
         cy = (e.frm[1] + e.to[1]) / 2
-        e.opts.update(DOS if cy > y_dos else bas)
-        e.opts["face_opts"] = {"up": {"pal": "ours_dos"}}
+        e.opts.update(haut if cy > y_dos else bas)
+        e.opts["face_opts"] = {"up": dict(haut if cy > y_dos else bas, bias=0.08)}
         if dens:
             e.opts["dens"] = dens
     return elems
@@ -66,12 +76,12 @@ def patte(m, body, nm, s, z, front):
     # patte : coins abattus vus de dessus et de face, plus sombre
     pz = az - 0.9
     for e in m.rbox(lo, nm + "_pied", (x - 5.7, 0.0, pz - 6.0), (x + 5.7, 3.6, pz + 5.6), "fur", c=1.3, axis="y", diag=False):
-        e.opts.update(pal="ours_dos", bias=-0.05, cell=3, dens=0.8)
+        e.opts.update(pal="ours_v1_sombre", bias=0.02, cell=3, grad=0.5, dens=0.8)
     m.rbox(lo, nm + "_pied_dessus", (x - 5.0, 3.4, pz - 5.2), (x + 5.0, 4.4, pz + 4.8), "fur", c=1.2, axis="y", diag=False,
-           pal="ours_dos", bias=-0.1, cell=3)
+           pal="ours_v1_sombre", bias=-0.04, cell=3, grad=0.5)
     for k in range(4):
         cx = x - 4.2 + 2.8 * k
-        m.box(lo, nm + "_griffe", (cx - 0.6, 0.0, pz - 7.3), (cx + 0.6, 1.2, pz - 5.8), "ivoire")
+        m.box(lo, nm + "_griffe", (cx - 0.5, 0.0, pz - 6.6), (cx + 0.5, 0.8, pz - 5.4), "ivoire_blanc")   # courtes, sous la patte
     return b, lo
 
 
@@ -81,20 +91,20 @@ def build():
     # ------------------------------------------------------------------ corps : masses en ellipse
     cy = (BELLY + TOP) / 2
     fourrure(masse(m, body, "corps", (0, cy, (Z0 + Z1) / 2), (HW, (TOP - BELLY) / 2, (Z1 - Z0) / 2), "fur", sec=12,
-                   bouts=(0.16, 0.26)), cy + 3.0, dens=0.4, bas=PATTE)
+                   bouts=(0.16, 0.26)), BELLY + 4.5, dens=0.4)
     # bosse des épaules, devant la selle ; poitrail bombé ; croupe ronde
-    fourrure(masse(m, body, "corps_bosse", (0, 29.4, -16.2), (8.8, 5.6, 4.8), "fur", sec=12, bouts=(0.35, 0.5)), 28.0, dens=0.6)
+    fourrure(masse(m, body, "corps_bosse", (0, 29.4, -16.2), (8.8, 5.6, 4.8), "fur", sec=12, bouts=(0.35, 0.5)), 0, dens=0.6)
     fourrure(masse(m, body, "corps_poitrail", (0, 21.6, Z0 + 1.4), (8.2, 7.0, 2.6), "fur", sec=8, bouts=(0.5, 0.0),
                    sec_bout=(2,), echelons=((1.0, 0.75),)), 99, dens=0.6)
-    m.box(body, "corps_ventre", (-HW + 2.4, BELLY - 0.8, -12.0), (HW - 2.4, BELLY + 0.4, 12.0), "fur", pal="ours", bias=0.2, cell=3)
+    m.box(body, "corps_ventre", (-HW + 2.4, BELLY - 0.8, -12.0), (HW - 2.4, BELLY + 0.4, 12.0), "fur", **SOMBRE)
     # ------------------------------------------------------------------ armure de flanc (plaques courbées)
     for s, k in SIDES:
         xin = s * (HW + 2.0)
         arc_plates(m, body, "plaque_av_" + k, s, ((10.4, 35.4), (12.0, 33.0), (12.0, 21.2)), Z0 - 0.6, -2.2, 1.4, "acier_riv",
-                   wrap=(40, 0), end_len=2.6, border=("bronze", 1), rust=0.45, tone=2, rivet_step=5)
+                   wrap=(40, 0), end_len=2.6, border=("bronze", 1), pal="acier_clair", rust=0.18, tone=2, rivet_step=5)
         m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin, 27.8, -11.0), s, w=7.6, h=9.6, depth=1.6, bars=2, frame="bronze")
         arc_plates(m, body, "plaque_basse_" + k, s, ((11.9, 21.4), (11.9, 17.0), (10.8, 14.6)), Z0 - 0.4, -5.4, 1.3, "acier_riv",
-                   wrap=(40, 0), end_len=2.4, rust=0.45, tone=2, border=("acier_sombre", 1), rivet_step=4)
+                   wrap=(40, 0), end_len=2.4, pal="acier_clair", rust=0.18, tone=2, border=("acier_sombre", 1), rivet_step=4)
         m.box(body, "cartouche_" + k, (min(xin - s * 0.1, xin + s * 0.3), 17.6, -15.0), (max(xin - s * 0.1, xin + s * 0.3), 20.0, -9.4),
               "laiton")
         m.box(body, "cartouche_c_" + k, (min(xin + s * 0.3, xin + s * 0.5), 18.3, -13.8), (max(xin + s * 0.3, xin + s * 0.5), 19.3, -10.6),
@@ -103,7 +113,7 @@ def build():
         for prof, z1 in ((((10.2, 33.4), (12.0, 31.0)), Z1 - 1.0), (((12.0, 31.0), (12.0, 19.6)), Z1 - 0.2),
                          (((12.0, 19.6), (10.8, 17.4)), Z1 + 0.8)):
             arc_plates(m, body, "plaque_ar_" + k, s, prof, 3.6, z1, 1.4, "acier_riv", wrap=(0, 40), end_len=2.6, border=("bronze", 1),
-                       rust=0.45, tone=2, rivet_step=5)
+                       pal="acier_clair", rust=0.18, tone=2, rivet_step=5)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin, 24.8, 11.4), "x", s, r=5.3, teeth=8, depth=1.2)
         # entre les plaques : cuir, deux sangles à boucles
         m.box(body, "flanc_cuir_" + k, (min(s * (HW + 0.6), s * (HW + 1.4)), 17.0, -2.6), (max(s * (HW + 0.6), s * (HW + 1.4)), 30.2, 4.0),
@@ -144,30 +154,30 @@ def build():
     head = m.bone("head", neck, (0, 26.0, -24.6))   # pivot haut : levée, la tête recule peu
     HC = np.array([0.0, 27.0, -29.2])     # centre du crâne
     HA = (8.6, 7.8, 6.2)                  # demi-dimensions du crâne
-    fourrure(masse(m, head, "crane", HC, HA, "fur", sec=12, bouts=(0.2, 0.32)), HC[1] + 3.6, dens=0.7)
+    fourrure(masse(m, head, "crane", HC, HA, "fur", sec=12, bouts=(0.2, 0.32)), 0, dens=0.7)
     zf = HC[2] - HA[2] * (1 - 0.2) - HA[2] * 0.2 * 0.55   # face avant de la première tranche du dôme
     for s, k in SIDES:
         fourrure(masse(m, head, "bajoue_" + k, (s * 6.6, 22.6, -30.0), (3.8, 4.6, 4.6), "fur", sec=8, bouts=(0.3, 0.3),
-                       sec_bout=(2,), echelons=((1.0, 0.7),)), 99)
+                       sec_bout=(2,), echelons=((1.0, 0.7),)), 0)
     # front bombé au-dessus des yeux
     fourrure(prisme(m, head, "front", (0, 31.4, zf + 0.6), 6.4, 2.6, 1.6, "fur", sec=8), 0)
     # museau : bloc en ellipse plus clair, chanfrein, truffe noire, bouche, mâchoire
-    MC = np.array([0.0, 20.0, -35.6])
-    for e in masse(m, head, "museau", MC, (5.0, 4.3, 3.8), "fur", sec=8, bouts=(0.3, 0.0), sec_bout=(2,), echelons=((1.0, 0.72),)):
-        e.opts.update(pal="ours_museau", cell=2, bias=-0.05)
-    for e in prisme(m, head, "museau_chanfrein", (0, 24.6, -33.8), 3.4, 1.0, 4.0, "fur", sec=2):
-        e.opts.update(pal="ours_museau", bias=-0.15)
-    m.rbox(head, "truffe", (-3.0, 21.4, -39.9), (3.0, 24.4, -37.9), "noir", c=0.7, axis="z", diag=False)
-    m.box(head, "bouche", (-3.8, 17.6, -39.2), (3.8, 18.0, -35.4), "noir")
-    for e in masse(m, head, "machoire", (0, 16.2, -34.2), (4.3, 1.9, 4.2), "fur", sec=2, bouts=(0.3, 0.0), sec_bout=(2,),
+    MC = np.array([0.0, 20.2, -36.2])
+    for e in masse(m, head, "museau", MC, (5.0, 4.4, 4.2), "fur", sec=8, bouts=(0.3, 0.0), sec_bout=(2,), echelons=((1.0, 0.72),)):
+        e.opts.update(pal="ours_v1_museau", cell=3, bias=-0.1, grad=0.4)
+    for e in prisme(m, head, "museau_chanfrein", (0, 24.8, -34.4), 3.4, 1.0, 4.6, "fur", sec=2):
+        e.opts.update(pal="ours_v1_museau", bias=0.0, grad=0.4)
+    m.rbox(head, "truffe", (-3.0, 21.6, -40.9), (3.0, 24.8, -38.7), "noir", c=0.7, axis="z", diag=False)
+    m.box(head, "bouche", (-3.8, 17.6, -40.0), (3.8, 18.0, -36.0), "noir")
+    for e in masse(m, head, "machoire", (0, 16.2, -34.8), (4.3, 1.9, 4.6), "fur", sec=2, bouts=(0.3, 0.0), sec_bout=(2,),
                    echelons=((1.0, 0.7),)):
-        e.opts.update(pal="ours_museau", bias=0.2)
+        e.opts.update(pal="ours_v1_museau", bias=0.2, grad=0.4)
     # yeux sombres à reflet blanc (ne luisent pas), sourcils
     for s, k in SIDES:
-        m.box(head, "oeil_" + k, (min(s * 3.0, s * 5.6), 26.6, zf - 0.3), (max(s * 3.0, s * 5.6), 28.6, zf + 0.2), "oeil_sombre")
+        m.box(head, "oeil_" + k, (min(s * 3.2, s * 5.2), 26.6, zf - 0.3), (max(s * 3.2, s * 5.2), 28.6, zf + 0.2), "oeil_sombre")
         m.box(head, "oeil_reflet_" + k, (min(s * 3.6, s * 4.4), 27.6, zf - 0.45), (max(s * 3.6, s * 4.4), 28.4, zf - 0.25), "ivoire")
         m.box(head, "sourcil_" + k, (min(s * 2.4, s * 6.2), 28.6, zf - 0.6), (max(s * 2.4, s * 6.2), 29.6, zf + 1.4), "fur",
-              pal="ours_dos", bias=0.15)
+              **SOMBRE)
     # sangle de cuir en arc sur le crâne, boucle de laiton
     for s, k in SIDES:
         arc_plates(m, head, "sangle_tete_" + k, s, ((0.1, 35.05), (4.4, 34.2), (7.6, 31.0), (8.85, 27.0), (8.85, 23.0)), -29.4, -27.0,
@@ -175,13 +185,13 @@ def build():
         m.cbox(head, "sangle_rivet_" + k, (s * 9.0, 25.0, -28.2), (0.3, 1.0, 1.0), "laiton")
     m.box(head, "boucle_tete", (-2.0, 34.8, -29.8), (2.0, 35.6, -26.6), "laiton")
     m.box(head, "boucle_tete_c", (-0.9, 35.4, -28.8), (0.9, 35.8, -27.6), "fer")
-    # petites oreilles rondes, intérieur sombre
+    # grosses oreilles rondes bien visibles sur le dessus, intérieur sombre
     for s, k in SIDES:
-        o = (s * 6.8, 32.4, -24.6)
+        o = (s * 6.0, 33.0, -25.4)
         ear = m.bone("ear_" + k, head, o)
-        m.octo(ear, "oreille_" + k, (s * 6.8, 33.4, -24.4), "z", 1.6, 1.6, "fur", pal="ours_dos", bias=-0.2, cell=3)
-        m.octo(ear, "oreille_creux_" + k, (s * 6.8, 33.3, -25.3), "z", 0.9, 0.3, "fur", pal="noir")
-    m.scale_bone(head, KH)
+        m.octo(ear, "oreille_" + k, (s * 6.0, 34.6, -25.4), "z", 2.5, 1.8, "fur", **CLAIR)
+        m.octo(ear, "oreille_creux_" + k, (s * 6.0, 34.4, -26.45), "z", 1.4, 0.3, "fur", **SOMBRE)
+    m.scale_bone(head, np.array(KH), about=HEAD_ABOUT)
     m.translate_bone(head, (0, DYH, DZH))
     for e in neck.children:  # cubes du cou seuls (la tête a déjà monté)
         if not isinstance(e, montlib.Bone):
