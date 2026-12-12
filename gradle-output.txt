@@ -1,0 +1,400 @@
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_caisses_exploration.bbmodel (first used by jungle_caisses_exploration): 4 bones, 592 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_arche_ruinee.bbmodel (first used by jungle_arche_ruinee): 10 bones, 602 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_colonne_brisee.bbmodel (first used by jungle_colonne_brisee): 8 bones, 421 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_autel_sacrificiel.bbmodel (first used by jungle_autel_sacrificiel): 8 bones, 855 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_disque_ancien.bbmodel (first used by jungle_disque_ancien): 7 bones, 1035 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_bannieres_rituelles.bbmodel (first used by jungle_bannieres_rituelles): 5 bones, 306 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_lanternes_suspendues.bbmodel (first used by jungle_lanternes_suspendues): 16 bones, 348 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_paniers_tresses.bbmodel (first used by jungle_paniers_tresses): 8 bones, 1145 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_plateforme_observation.bbmodel (first used by jungle_plateforme_observation): 11 bones, 510 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_statue_serpent.bbmodel (first used by jungle_statue_serpent): 6 bones, 913 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_arche_naturelle.bbmodel (first used by jungle_arche_naturelle): 8 bones, 1126 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_epave_tente.bbmodel (first used by jungle_epave_tente): 7 bones, 278 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/jungle_bassin_ancien.bbmodel (first used by jungle_bassin_ancien): 3 bones, 549 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_charrette_detruite.bbmodel (first used by bataille_charrette_detruite_rouge): 22 bones, 1044 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_charrette_renversee.bbmodel (first used by bataille_charrette_renversee): 14 bones, 971 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_camp_abandonne.bbmodel (first used by bataille_camp_abandonne_rouge): 13 bones, 829 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_dechiree.bbmodel (first used by bataille_tente_dechiree_rouge): 12 bones, 874 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_camp_soins.bbmodel (first used by bataille_camp_soins_rouge): 12 bones, 865 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_piquets_brises.bbmodel (first used by bataille_piquets_brises_rouge): 7 bones, 497 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tour_guet.bbmodel (first used by bataille_tour_guet): 2 bones, 736 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_ruine_batiment.bbmodel (first used by bataille_ruine_batiment): 5 bones, 688 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_entree_ruine.bbmodel (first used by bataille_entree_ruine_rouge): 3 bones, 802 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_mur_effondre.bbmodel (first used by bataille_mur_effondre): 2 bones, 549 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_stock_ravitaillement.bbmodel (first used by bataille_stock_ravitaillement_rouge): 3 bones, 513 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_feu_camp.bbmodel (first used by bataille_feu_camp): 14 bones, 805 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_poste_commandement.bbmodel (first used by bataille_poste_commandement_rouge): 7 bones, 777 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_obstacle_anticavalerie.bbmodel (first used by bataille_obstacle_anticavalerie): 2 bones, 279 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_ratelier_armes.bbmodel (first used by bataille_ratelier_armes_rouge): 3 bones, 470 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_banniere_bataille.bbmodel (first used by bataille_banniere_bataille_rouge): 3 bones, 252 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tombe_soldat.bbmodel (first used by bataille_tombe_soldat): 2 bones, 502 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_fosse_commune.bbmodel (first used by bataille_fosse_commune): 2 bones, 641 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_epave_feu.bbmodel (first used by bataille_epave_feu): 28 bones, 1692 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_engin_siege.bbmodel (first used by bataille_engin_siege): 14 bones, 1160 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_roue_cassee.bbmodel (first used by bataille_roue_cassee): 3 bones, 204 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_incline.bbmodel (first used by bataille_pieu_incline): 2 bones, 58 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_brise.bbmodel (first used by bataille_pieu_brise): 2 bones, 109 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_poutre_carbonisee.bbmodel (first used by bataille_poutre_carbonisee): 3 bones, 116 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tas_gravats.bbmodel (first used by bataille_tas_gravats): 2 bones, 145 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_toile_dechiree.bbmodel (first used by bataille_toile_dechiree_rouge): 3 bones, 115 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_bouclier.bbmodel (first used by bataille_bouclier_rouge): 2 bones, 111 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_epee_plantee.bbmodel (first used by bataille_epee_plantee): 2 bones, 111 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_casque.bbmodel (first used by bataille_casque): 2 bones, 77 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_caisses_detruites.bbmodel (first used by bataille_caisses_detruites): 6 bones, 420 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet.bbmodel (first used by bataille_trebuchet_rouge): 20 bones, 2021 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet_endommage.bbmodel (first used by bataille_trebuchet_endommage): 6 bones, 975 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_trebuchet_construction.bbmodel (first used by bataille_trebuchet_construction): 4 bones, 635 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_baliste.bbmodel (first used by bataille_baliste): 23 bones, 1529 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tour_roulante.bbmodel (first used by bataille_tour_roulante_rouge): 11 bones, 1873 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tour_mobile.bbmodel (first used by bataille_tour_mobile_rouge): 17 bones, 2148 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_belier.bbmodel (first used by bataille_belier_rouge): 13 bones, 1082 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_grand_camp.bbmodel (first used by bataille_grand_camp_rouge): 19 bones, 1364 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier.bbmodel (first used by bataille_tente_officier_rouge): 11 bones, 1089 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal.bbmodel (first used by bataille_tente_arsenal_rouge): 7 bones, 968 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_forge_campagne.bbmodel (first used by bataille_forge_campagne_rouge): 19 bones, 1111 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_atelier_reparation.bbmodel (first used by bataille_atelier_reparation_rouge): 16 bones, 842 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_stock_projectiles.bbmodel (first used by bataille_stock_projectiles_rouge): 16 bones, 966 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_obstacles_siege.bbmodel (first used by bataille_obstacles_siege): 2 bones, 258 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_palissade_camp.bbmodel (first used by bataille_palissade_camp_rouge): 4 bones, 604 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_echafaudage_ruine.bbmodel (first used by bataille_echafaudage_ruine): 2 bones, 1144 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_mur_siege.bbmodel (first used by bataille_mur_siege_rouge): 3 bones, 974 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_porte_forteresse.bbmodel (first used by bataille_porte_forteresse_rouge): 4 bones, 1264 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_drapeau_victoire.bbmodel (first used by bataille_drapeau_victoire_rouge): 6 bones, 317 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_campement_avance.bbmodel (first used by bataille_campement_avance_rouge): 16 bones, 976 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_roue_engin.bbmodel (first used by bataille_roue_engin): 5 bones, 222 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_grand_boulet.bbmodel (first used by bataille_grand_boulet): 3 bones, 126 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tas_boulets.bbmodel (first used by bataille_tas_boulets): 11 bones, 261 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_fleche_baliste.bbmodel (first used by bataille_fleche_baliste): 2 bones, 140 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_poutre_renforcee.bbmodel (first used by bataille_poutre_renforcee): 2 bones, 115 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_bobine_corde.bbmodel (first used by bataille_bobine_corde): 2 bones, 120 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_contrepoids.bbmodel (first used by bataille_contrepoids): 2 bones, 272 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_echelle_militaire.bbmodel (first used by bataille_echelle_militaire): 2 bones, 203 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_panneau_palissade.bbmodel (first used by bataille_panneau_palissade): 2 bones, 172 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_pieu_defense.bbmodel (first used by bataille_pieu_defense): 2 bones, 65 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_baliste_endommagee.bbmodel (first used by bataille_baliste_endommagee): 10 bones, 1344 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_baliste_construction.bbmodel (first used by bataille_baliste_construction): 7 bones, 1600 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_munition_boulet.bbmodel (first used by bataille_munition_boulet): 3 bones, 76 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_munition_fleche.bbmodel (first used by bataille_munition_fleche): 2 bones, 66 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_intacte.bbmodel (first used by bataille_tente_commandement_intacte_rouge): 27 bones, 2772 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_endommagee.bbmodel (first used by bataille_tente_commandement_endommagee_rouge): 19 bones, 2227 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_commandement_detruite.bbmodel (first used by bataille_tente_commandement_detruite_rouge): 2 bones, 811 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_intacte.bbmodel (first used by bataille_tente_medicale_intacte_rouge): 19 bones, 2507 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_endommagee.bbmodel (first used by bataille_tente_medicale_endommagee_rouge): 15 bones, 2411 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_medicale_detruite.bbmodel (first used by bataille_tente_medicale_detruite_rouge): 5 bones, 971 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_intacte.bbmodel (first used by bataille_tente_ravitaillement_intacte_rouge): 40 bones, 2897 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_endommagee.bbmodel (first used by bataille_tente_ravitaillement_endommagee_rouge): 34 bones, 2509 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_ravitaillement_detruite.bbmodel (first used by bataille_tente_ravitaillement_detruite_rouge): 15 bones, 707 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_intacte.bbmodel (first used by bataille_tente_forge_intacte_rouge): 31 bones, 3691 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_endommagee.bbmodel (first used by bataille_tente_forge_endommagee_rouge): 23 bones, 3308 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_forge_detruite.bbmodel (first used by bataille_tente_forge_detruite_rouge): 2 bones, 1378 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_intacte.bbmodel (first used by bataille_tente_soldats_intacte_rouge): 18 bones, 2425 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_endommagee.bbmodel (first used by bataille_tente_soldats_endommagee_rouge): 13 bones, 2035 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_soldats_detruite.bbmodel (first used by bataille_tente_soldats_detruite_rouge): 5 bones, 829 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_intacte.bbmodel (first used by bataille_tente_arsenal_intacte_rouge): 14 bones, 1967 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_endommagee.bbmodel (first used by bataille_tente_arsenal_endommagee_rouge): 12 bones, 1824 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_arsenal_detruite.bbmodel (first used by bataille_tente_arsenal_detruite_rouge): 7 bones, 654 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_intacte.bbmodel (first used by bataille_tente_cuisine_intacte_rouge): 29 bones, 2516 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_endommagee.bbmodel (first used by bataille_tente_cuisine_endommagee_rouge): 22 bones, 1979 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_cuisine_detruite.bbmodel (first used by bataille_tente_cuisine_detruite_rouge): 2 bones, 746 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_intacte.bbmodel (first used by bataille_tente_officier_intacte_rouge): 20 bones, 1871 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_endommagee.bbmodel (first used by bataille_tente_officier_endommagee_rouge): 15 bones, 1601 faces
+[00:23:48] [Render thread/INFO]: Loaded model models/entity/bataille_tente_officier_detruite.bbmodel (first used by bataille_tente_officier_detruite_rouge): 2 bones, 558 faces
+[00:23:48] [Render thread/INFO]: Prop models: 223 files read for 765 props
+[00:23:48] [Render thread/INFO]: Models read off the main thread: 306 files listed, 306 read by 2 lanes (9445 ms of reading, all done 7235 ms after the start), 306 taken ready, 0 waited for (0 ms on the main thread), 0 read by the reloaders themselves, 0 left unused
+[00:23:48] [IO-Worker-1/INFO]: Could not authorize you against Realms server: java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC
+[00:23:48] [IO-Worker-1/ERROR]: Couldn't connect to realms
+net.minecraft.class_4355: Realms authentication error with message 'java.lang.RuntimeException: Failed to parse into SignedJWT: FabricMC'
+	at knot//net.minecraft.class_4341.method_20998(class_4341.java:526)
+	at knot//net.minecraft.class_4341.method_21027(class_4341.java:307)
+	at knot//net.minecraft.class_8647.method_52627(class_8647.java:48)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[00:23:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] lithium installed: false
+[00:23:51] [Render thread/INFO]: Loaded 1470 recipes
+[00:23:52] [Render thread/INFO]: Loaded 1598 advancements
+[00:23:52] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@33e710dc
+[00:23:52] [Render thread/INFO]: Applied 0 biome modifications to 0 of 65 new biomes in 1.409 ms
+[00:23:52] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[00:23:52] [Server thread/INFO]: Generating keypair
+[00:23:52] [Server thread/INFO]: Selecting global world spawn...
+[00:23:52] [Server thread/INFO]: Loading 0 persistent chunks...
+[00:23:52] [Server thread/INFO]: Preparing spawn area: 16%
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:53] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Server thread/INFO]: Loading 47 chunks for player spawn...
+[00:23:54] [Server thread/INFO]: Preparing spawn area: 16%
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Server thread/INFO]: Preparing spawn area: 16%
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Server thread/INFO]: Preparing spawn area: 16%
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Server thread/INFO]: Preparing spawn area: 16%
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Server thread/INFO]: Time elapsed: 2172 ms
+[00:23:54] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@13d56d02
+[00:23:54] [Server thread/INFO]: Player321[local:E:b9db668d] logged in with entity id 1 at (8.5, -60.0, -1.5)
+[00:23:54] [Server thread/INFO]: Player321 joined the game
+[00:23:55] [Server thread/INFO]: Changing view distance to 5, from 10
+[00:23:55] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[00:23:55] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:55] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:23:55] [Render thread/INFO]: Loaded 2 advancements
+[00:23:55] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:55] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:23:55] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:56] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:56] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[00:23:56] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:56] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[00:23:56] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:56] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2020ms or 40 ticks behind
+[00:23:56] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:56] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:56] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:23:56] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@13d56d02
+[00:23:56] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[00:23:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] world loaded
+[00:23:56] [Server thread/INFO]: Incorrect argument for command
+[00:23:56] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[00:23:56] [Server thread/INFO]: Incorrect argument for command
+[00:23:56] [Server thread/INFO]: gamerule doWeatherCycle false<--[HERE]
+[00:23:56] [Server thread/INFO]: Incorrect argument for command
+[00:23:56] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
+[00:23:56] [Server thread/INFO]: Set the time to 6000
+[00:23:56] [Server thread/INFO]: Set the weather to clear
+[00:23:56] [Server thread/INFO]: Successfully filled 4611 block(s)
+[00:23:57] [Server thread/INFO]: Successfully filled 7685 block(s)
+[00:23:57] [Server thread/INFO]: Successfully filled 312 block(s)
+[00:23:57] [Server thread/INFO]: Navire mis à l'eau : Galère [0 -58 0]
+[00:23:57] [Render thread/INFO]: Loaded 12 advancements
+[00:23:58] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[00:23:59] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[00:24:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] ship at 0.50 -58.11 0.50 yaw 0.0
+[00:24:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] expected main deck top -57.661
+[00:24:02] [Server thread/INFO]: Set Player321's game mode to Spectator Mode
+[00:24:02] [Server thread/INFO]: Teleported Player321 to 16.500000, -50.000000, -15.500000
+[00:24:02] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:24:04] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[00:24:04] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[00:24:04] [Server thread/INFO]: Teleported Player321 to -12.500000, -55.000000, 3.500000
+[00:24:05] [Server thread/INFO]: Teleported Player321 to 2.500000, -50.000000, 22.500000
+[00:24:06] [Server thread/INFO]: Set Player321's game mode to Survival Mode
+[00:24:06] [Server thread/INFO]: Applied effect Resistance to Player321
+[00:24:06] [Server thread/INFO]: Applied effect Saturation to Player321
+[00:24:06] [Server thread/INFO]: Applied effect Water Breathing to Player321
+[00:24:06] [Server thread/INFO]: Teleported Player321 to 1.500000, -53.000000, -2.500000
+[00:24:06] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[00:24:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after drop: player y=-57.661 onGround=true
+[00:24:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] falling: player should stand on the deck (y=-57.661, deck=-57.661)
+[00:24:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after jumps: y=-57.661, lowest=-57.661
+[00:24:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jumping: player must land back on the deck (y=-57.661 min=-57.661)
+[00:24:13] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2316ms or 46 ticks behind
+[00:24:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after walking forward: local x=1.00 y=0.95 z=7.56
+[00:24:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] walking: player must still be aboard (local 1.00 0.95 7.56)
+[00:24:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] walking: player should have climbed onto the fore deck (z=7.56)
+[00:24:18] [Server thread/INFO]: Teleported Player321 to 6.500000, -57.000000, 0.500000
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 0: local x=4.168 y=1.531 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 1: local x=3.883 y=1.864 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 2: local x=3.597 y=2.112 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 3: local x=3.312 y=2.277 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 4: local x=3.027 y=2.360 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 5: local x=2.742 y=2.363 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 6: local x=2.457 y=2.288 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 7: local x=2.173 y=2.136 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 8: local x=1.888 y=1.908 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 9: local x=1.604 y=1.606 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 10: local x=1.320 y=1.232 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 11: local x=1.036 y=0.788 ground=false
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 12: local x=0.752 y=0.450 ground=true
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 13: local x=0.366 y=0.450 ground=true
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 14: local x=0.028 y=0.450 ground=true
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 15: local x=-0.157 y=0.450 ground=true
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 16: local x=-0.258 y=0.450 ground=true
+[00:24:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 17: local x=-0.313 y=0.450 ground=true
+[00:24:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 18: local x=-0.343 y=0.450 ground=true
+[00:24:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 19: local x=-0.359 y=0.450 ground=true
+[00:24:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after jumping from the quay: local x=-0.37 y=0.45 z=0.00
+[00:24:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] quay: player should have landed on the deck (local -0.37 0.45 0.00)
+[00:24:22] [Server thread/INFO]: Summoned new Armor Stand
+[00:24:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] zombie at y=-57.661
+[00:24:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] mob: armor stand should stand on the deck
+[00:24:25] [Server thread/INFO]: Teleported Player321 to 1.100000, -61.610000, -1.500000
+[00:24:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] swimming up under the hull: highest head y=-59.276, hull bottom=-59.226
+[00:24:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] under the hull: the swimmer must be stopped by the hull bottom
+[00:24:29] [Server thread/INFO]: Teleported Player321 to 1.500000, -55.000000, -2.500000
+[00:24:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] ship moved 9.00 blocks under player control
+[00:24:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steering: the ship should move forward (moved 9.00)
+[00:24:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] zombie local after sailing: 0.80 0.45 3.00
+[00:24:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] carry: zombie should still be aboard
+[00:24:36] [Server thread/INFO]: Player321 stopped riding Medieval Galley
+[00:24:36] [Server thread/INFO]: Set Player321's game mode to Spectator Mode
+[00:24:36] [Server thread/INFO]: Successfully filled 18315 block(s)
+[00:24:36] [Server thread/INFO]: Teleported Player321 to 46.500000, -40.000000, 20.500000
+[00:24:36] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:24:37] [Server thread/INFO]: Navire mis à l'eau : Grand galion [46 -57 -7]
+[00:24:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon at 46.50 -57.96 -7.50 yaw 0.0
+[00:24:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon: the galley is still there (both ships coexist)
+[00:24:40] [Server thread/INFO]: Teleported Player321 to 72.500000, -43.581000, 16.500000
+[00:24:41] [Server thread/INFO]: Teleported Player321 to 12.500000, -52.581000, -5.500000
+[00:24:42] [Server thread/INFO]: Teleported Player321 to 37.500000, -53.581000, -38.500000
+[00:24:44] [Server thread/INFO]: Teleported Player321 to 56.500000, -50.581000, 26.500000
+[00:24:45] [Server thread/INFO]: Set Player321's game mode to Survival Mode
+[00:24:45] [Server thread/INFO]: Teleported Player321 to 48.000000, -53.961000, -4.500000
+[00:24:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[00:24:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon falling: player on the main deck (y=-56.961, deck=-56.961)
+[00:24:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon jumping: back on the deck (y=-56.961 min=-56.961)
+[00:24:51] [Server thread/INFO]: Teleported Player321 to 46.500000, -56.941000, -13.500000
+[00:24:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon cabin: local 0.00 1.00 -12.08
+[00:24:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon cabin: player walked into the cabin (local z=-12.08 y=1.00)
+[00:24:55] [Server thread/INFO]: Teleported Player321 to 46.500000, -56.941000, -22.500000
+[00:24:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon balcony: local 0.00 1.00 -17.88
+[00:24:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon balcony: player on the balcony, held by the balustrade (local z=-17.88 y=1.00)
+[00:24:58] [Server thread/INFO]: Teleported Player321 to 49.250000, -56.941000, -12.500000
+[00:25:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon quarterdeck: local 2.75 3.60 -13.90
+[00:25:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon stairs: player climbed onto the quarterdeck (local y=3.60 z=-13.90)
+[00:25:03] [Server thread/INFO]: Teleported Player321 to 48.750000, -56.941000, 0.100000
+[00:25:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon forecastle: local 2.25 3.00 13.16
+[00:25:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon stairs: player climbed onto the forecastle (local y=3.00 z=13.16)
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:06] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon seats: 15 crew seated, pilot 1, passengers 16, refusals 17/17
+[00:25:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon seats: 16 passengers seated (15 + 1)
+[00:25:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon seats: a 17th passenger is refused
+[00:25:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon handling: 0.68 blocks in 2 s, 11.13 in 8 s, speed 2.77, 9.35 blocks coasting in 4 s while turning 9.2 deg
+[00:25:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon handling: slow acceleration (0.68 in 2 s, 11.13 in 8 s)
+[00:25:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon handling: inertia, keeps going without power (9.35)
+[00:25:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon handling: turns, but slowly (9.2 deg in 4 s)
+[00:25:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon carry: the 16 passengers are still seated (16)
+[00:25:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon deck mob local after sailing: 2.13 1.00 2.56
+[00:25:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon carry: the mob standing on deck is carried
+[00:25:20] [Server thread/INFO]: Player321 stopped riding Great Galleon
+[00:25:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon dismount: the pilot steps off onto the quarterdeck (local 1.07 3.60 -10.69)
+[00:25:21] [Server thread/INFO]: Player321 stopped riding Great Galleon
+[00:25:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon dismount: a passenger steps off beside his seat (local 2.31 1.00 -1.82, 0.32 from its spot)
+[00:25:22] [Server thread/INFO]: Set Player321's game mode to Spectator Mode
+[00:25:22] [Server thread/INFO]: Teleported Player321 to 63.215000, -46.581000, 41.850000
+[00:25:22] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:25:23] [Server thread/INFO]: Teleported Player321 to 31.641000, -50.581000, 43.611000
+[00:25:24] [Server thread/INFO]: Set Player321's game mode to Survival Mode
+[00:25:24] [Server thread/INFO]: Teleported Player321 to 42.492000, -47.961000, 20.459000
+[00:25:24] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[00:25:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] no collisions, drop 0: local -1.47 1.00 2.30
+[00:25:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] safety net: without collisions the player is still caught by the main deck (local y=1.00)
+[00:25:27] [Server thread/INFO]: Teleported Player321 to 46.040000, -45.361000, 9.457000
+[00:25:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] no collisions, drop 1: local -1.52 3.60 -12.57
+[00:25:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] safety net: without collisions the player is still caught by the quarterdeck (local y=3.60)
+[00:25:30] [Server thread/INFO]: No items were found on player Player321
+[00:25:30] [Server thread/INFO]: Grand galion donné(e) à 1 joueur(s).
+[00:25:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon item: /ship give galleon gives the item (1)
+[00:25:30] [Server thread/INFO]: Player321 is not riding any vehicle
+[00:25:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship: the galley and the galleon are still there before the third ship is launched
+[00:25:30] [Server thread/INFO]: Set Player321's game mode to Spectator Mode
+[00:25:30] [Server thread/INFO]: Teleported Player321 to -89.500000, -30.000000, 10.500000
+[00:25:30] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:25:32] [Server thread/INFO]: Successfully filled 28905 block(s)
+[00:25:32] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [-89 -58 -19]
+[00:25:32] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2125ms or 42 ticks behind
+[00:25:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship at -89.50 -58.01 -19.50 yaw 0.0
+[00:25:34] [Server thread/INFO]: Teleported Player321 to -49.500000, -37.631000, 14.500000
+[00:25:36] [Server thread/INFO]: Teleported Player321 to -139.500000, -49.631000, -15.500000
+[00:25:37] [Server thread/INFO]: Teleported Player321 to -103.500000, -48.631000, -69.500000
+[00:25:38] [Server thread/INFO]: Teleported Player321 to -73.500000, -47.631000, 32.500000
+[00:25:40] [Server thread/INFO]: Set Player321's game mode to Survival Mode
+[00:25:40] [Server thread/INFO]: Teleported Player321 to -87.500000, -48.511000, -14.000000
+[00:25:40] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[00:25:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship falling: player on the main deck (y=-53.511, deck=-53.511)
+[00:25:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship jumping: back on the deck (y=-53.511 min=-53.511)
+[00:25:46] [Server thread/INFO]: Teleported Player321 to -89.500000, -53.491000, -27.500000
+[00:25:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship cabin: local 0.00 4.50 -13.88
+[00:25:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship cabin: player walked into the great cabin (local z=-13.88 y=4.50)
+[00:25:50] [Server thread/INFO]: Teleported Player321 to -86.300000, -53.491000, -26.300000
+[00:25:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship poop deck: local 3.20 9.40 -21.91
+[00:25:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship stairs: player climbed to the quarterdeck then the poop deck (local y=9.40 z=-21.91)
+[00:25:55] [Server thread/INFO]: Teleported Player321 to -86.900000, -53.491000, -5.700000
+[00:25:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship forecastle: local 2.60 6.80 22.43
+[00:25:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship stairs: player climbed onto the forecastle (local y=6.80 z=22.43)
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:58] [Server thread/INFO]: Summoned new Armor Stand
+[00:25:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship seats: 23 crew seated, pilot 1, passengers 24, refusals 1
+[00:25:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship seats: 24 passengers seated (23 + 1)
+[00:25:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship seats: a 25th passenger is refused
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship handling: 0.43 blocks in 2 s, 10.94 in 10 s, 7.84 coasting in 4 s while turning 4.2 deg
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship handling: very slow acceleration (0.43 in 2 s, 10.94 in 10 s)
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship handling: strong inertia (7.84)
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship handling: wide, slow turns (4.2 deg in 4 s)
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship carry: the 24 passengers are still seated (24)
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship deck mob local after sailing: 1.50 4.50 -2.00
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship carry: the mob standing on deck is carried
+[00:26:14] [Server thread/INFO]: Player321 stopped riding Great Warship
+[00:26:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship dismount: the pilot steps off onto the quarterdeck (local 1.30 7.10 -12.34)
+[00:26:14] [Server thread/INFO]: Set Player321's game mode to Spectator Mode
+[00:26:14] [Server thread/INFO]: Teleported Player321 to -51.241000, -39.631000, 39.837000
+[00:26:14] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:26:15] [Server thread/INFO]: Set Player321's game mode to Survival Mode
+[00:26:15] [Server thread/INFO]: Teleported Player321 to -92.024000, -44.511000, 6.642000
+[00:26:15] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[00:26:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship safety net: without collisions the player is still caught by the main deck (local y=4.50)
+[00:26:18] [Server thread/INFO]: Teleported Player321 to -87.591000, -39.611000, -17.936000
+[00:26:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship safety net: without collisions the player is still caught by the poop deck (local y=9.40)
+[00:26:21] [Server thread/INFO]: Removed 1 item(s) from player Player321
+[00:26:21] [Server thread/INFO]: Grand vaisseau de guerre donné(e) à 1 joueur(s).
+[00:26:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship item: /ship give warship gives the item (1)
+[00:26:21] [Server thread/INFO]: Player321 is not riding any vehicle
+[00:26:21] [Server thread/INFO]: No entity was found
+[00:26:21] [Server thread/INFO]: Set Player321's game mode to Spectator Mode
+[00:26:21] [Server thread/INFO]: Teleported Player321 to -41.500000, -40.000000, 112.500000
+[00:26:21] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[00:26:23] [Server thread/INFO]: Successfully filled 22725 block(s)
+[00:26:23] [Server thread/INFO]: Navire mis à l'eau : Galère rouge [-41 -57 125]
