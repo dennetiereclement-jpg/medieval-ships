@@ -1,0 +1,4 @@
+total 888
+drwxr-xr-x  2 runner runner   4096 Dec 12 07:48 .
+drwxr-xr-x 14 runner runner   4096 Dec 12 07:49 ..
+-rw-r--r--  1 runner runner 900462 Dec 12 07:48 lithium.jar
