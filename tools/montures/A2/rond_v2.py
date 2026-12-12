@@ -13,7 +13,8 @@ git dans un dossier à part). On écrit silhouette_<id>.png (case avec son conto
 en vert, zones manquantes en magenta) et l'IoU des deux masques.
 
 Volumes : tranches (masse en ellipse faite de tranches octogonales), troncon (membre conique vertical), tube (cou ou
-queue coudé dans le plan y-z, tronçons alignés sur la tangente, sans marche).
+queue coudé dans le plan y-z, tronçons alignés sur la tangente, sans marche), coupole (dôme d'anneaux octogonaux
+reliés par des plaques inclinées), plaque (plaque inclinée quelconque) et pastille (relief posé sur une facette).
 """
 import argparse
 import math
@@ -204,6 +205,70 @@ def tube(m, bone, name, pts, secs, mat, x=0.0, c=0.28, ext=0.3, mats=None, **kw)
         cy, cz = (y0 + y1) / 2, (z0 + z1) / 2
         m.rbox(bone, "%s_%d" % (name, i), (x - w / 2, cy - L / 2 - e, cz - dp / 2), (x + w / 2, cy + L / 2 + e, cz + dp / 2),
                mats[i] if mats else mat, c=c * min(w, dp), axis="y", rot=(a, 0, 0), origin=(x, cy, cz), ends=False, **kw)
+
+
+def _octo(y, hx, zf, zb, ch, x=0.0):
+    """Sommets (x, y, z) d'un octogone horizontal (plan de la carapace), dans l'ordre, en partant du flanc +x."""
+    return [np.array(v, float) for v in ((x + hx, y, zf + ch), (x + hx, y, zb - ch), (x + hx - ch, y, zb), (x - hx + ch, y, zb),
+                                         (x - hx, y, zb - ch), (x - hx, y, zf + ch), (x - hx + ch, y, zf), (x + hx - ch, y, zf))]
+
+
+def plaque(m, bone, name, c, ex, ey, t, w, h, mat, d=0.0, **kw):
+    """Plaque inclinée : centre c (sur la face extérieure), axes ex (largeur) et ey (hauteur) unitaires et orthogonaux ;
+    épaisseur t vers l'intérieur (la face extérieure reste sur le plan), décalée de d vers l'extérieur."""
+    import montlib
+    ez = np.cross(ex, ey)
+    cc = np.asarray(c, float) + ez * (d - t / 2)
+    Rm = np.stack([ex, ey, ez], axis=1)
+    half = np.array([w / 2, h / 2, t / 2])
+    return m.box(bone, name, cc - half, cc + half, mat, rot=montlib.euler_bb(Rm), origin=cc, **kw)
+
+
+def coupole(m, bone, name, rings, mats, t=1.0, ext=0.35, core=True, cap=True):
+    """Dôme en coupole : rings = anneaux octogonaux (y, demi-largeur x, avant z, arrière z, coin coupé) du bas vers le
+    haut. Entre deux anneaux, huit plaques inclinées dont la face extérieure passe par l'arête du bas et celle du haut
+    (biseaux de plus en plus couchés si les anneaux rentrent de plus en plus vite) : le profil devient un arc continu.
+    mats[k] : matériau de l'étage k (ou fonction (k, j) -> matériau, j = face de 0 à 7). Un cœur en croix par étage
+    bouche les coins ; cap : couvercle octogonal sur le dernier anneau. Renvoie les facettes (centre, ex, ey, n, w, h)."""
+    facettes = []
+    for k in range(len(rings) - 1):
+        lo, hi = _octo(*rings[k]), _octo(*rings[k + 1])
+        cen = np.array([0.0, rings[k][0], (rings[k][2] + rings[k][3]) / 2])
+        for j in range(8):
+            p0, p1, q0, q1 = lo[j], lo[(j + 1) % 8], hi[j], hi[(j + 1) % 8]
+            e = p1 - p0
+            lb, lt = np.linalg.norm(p1 - p0), np.linalg.norm(q1 - q0)
+            e = e / lb
+            m0, m1 = (p0 + p1) / 2, (q0 + q1) / 2
+            sv = m1 - m0
+            sv = sv - (sv @ e) * e
+            hgt = np.linalg.norm(sv)
+            ey = sv / hgt
+            n = np.cross(e, ey)
+            if n @ (m0 - cen) < 0:
+                e, n = -e, -n
+            mat = mats(k, j) if callable(mats) else mats[k]
+            w = (lb + lt) / 2 + ext
+            c = (m0 + m1) / 2
+            plaque(m, bone, "%s%d_%d" % (name, k, j), c, e, ey, t, w, hgt + 0.12, mat)
+            facettes.append((c, e, ey, n, w, hgt))
+        if core:
+            y0, y1 = rings[k][0], rings[k + 1][0]
+            _, hx, zf, zb, ch = rings[k + 1]
+            mat = mats(k, 8) if callable(mats) else mats[k]
+            m.box(bone, "%s%d_coeur_a" % (name, k), (-hx + 0.3, y0, zf + ch), (hx - 0.3, y1 - 0.05, zb - ch), mat)
+            m.box(bone, "%s%d_coeur_b" % (name, k), (-hx + ch, y0, zf + 0.3), (hx - ch, y1 - 0.05, zb - 0.3), mat)
+    if cap:
+        y, hx, zf, zb, ch = rings[-1]
+        mat = mats(len(rings) - 1, 0) if callable(mats) else mats[-1]
+        m.rbox(bone, name + "_dessus", (-hx, y - t, zf), (hx, y, zb), mat, c=ch, axis="y")
+    return facettes
+
+
+def pastille(m, bone, name, fac, u, v, w, h, mat, d=0.12, t=0.3):
+    """Pastille (mousse, écaille en relief) posée sur une facette de coupole, en (u, v) dans [-0,5 ; 0,5]."""
+    c, ex, ey, n, fw, fh = fac
+    return plaque(m, bone, name, c + ex * u * fw + ey * v * fh, ex, ey, t, w, h, mat, d=d)
 
 
 def main():
