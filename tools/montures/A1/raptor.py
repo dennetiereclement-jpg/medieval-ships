@@ -22,6 +22,13 @@ HIP = (5.4, 20.8, 3.0)
 KNEE_Y = 12.6
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
+
+
+def obeam(m, bone, name, a, b, wd, mat, c, **kw):
+    """Poutre à section octogonale (deux poutres croisées, arêtes abattues de c) : membres et queue arrondis."""
+    w, d = wd
+    m.beam(bone, name, a, b, (w - 2 * c, d), mat, **kw)
+    m.beam(bone, name + "_l", a, b, (w, d - 2 * c), mat, **kw)
 BRUN = {"pal": "raptor_brun", "cell": 3}
 
 
@@ -34,7 +41,7 @@ def build():
            **GRIS)
     m.rbox(body, "corps_croupe", (-HW + 1.8, BELLY + 2.6, Z1), (HW - 1.8, BACK - 1.0, Z1 + 2.2), "fur", c=1.4, axis="z", diag=False,
            **GRIS)
-    m.rbox(body, "corps_poitrail", (-HW + 0.6, BELLY - 1.0, Z0 - 1.6), (HW - 0.6, BACK - 1.2, Z0 + 4.0), "fur", c=1.6, axis="y",
+    m.rbox(body, "corps_poitrail", (-HW + 0.6, BELLY - 2.2, Z0 - 2.0), (HW - 0.6, BACK - 1.2, Z0 + 4.0), "fur", c=1.8, axis="y",
            diag=False, **GRIS)
     m.cbox(body, "corps_poitrail_coin", (0, BACK - 1.6, Z0 - 0.6), (HW * 2 - 2.6, 2.4, 2.4), "fur", rot=(45, 0, 0), **GRIS)
     m.box(body, "corps_ventre", (-HW + 1.4, BELLY - 0.6, -7.0), (HW - 1.4, BELLY + 0.2, 8.0), "fur", **BRUN)
@@ -55,35 +62,35 @@ def build():
         m.rbox(sb, "quartier_" + k, (min(s * (HW + 1.0), s * (HW + 1.7)), BACK - 4.6, -3.6), (max(s * (HW + 1.0), s * (HW + 1.7)), BACK + 0.8, 4.6),
                "cuir", c=1.2, axis="x", diag=False)
     bedroll(m, sb, (0, BACK + 2.2, 6.6), 10.0, 1.9, mat="cuir", straps="laiton")
-    bedroll(m, sb, (0, BACK + 4.6, 6.8), 8.0, 1.5, mat="cuir_rouge", straps="laiton")
     m.octo(sb, "bidon", (-(HW + 1.7), 26.4, -5.0), "y", 1.3, 3.6, "acier", rust=0.3)
     m.octo(sb, "bidon_bouchon", (-(HW + 1.7), 28.6, -5.0), "y", 0.7, 0.8, "fer")
     m.box(sb, "bidon_sangle", (-(HW + 1.0), 25.8, -5.5), (-(HW + 0.6), BACK + 0.6, -4.5), "cuir", stitch=False)
     # poignée : deux montants et une barre, en cuir sur armature de bois
-    m.beam(sb, "poignee_montant", (0, BACK + 0.6, -3.4), (0, BACK + 7.6, -3.8), (1.2, 1.2), "bois")
-    m.beam(sb, "poignee_barre", (-2.8, BACK + 7.6, -3.8), (2.8, BACK + 7.6, -3.8), (1.0, 1.0), "cuir", stitch=False)
-    for x in (-2.8, 2.8):
-        m.cbox(sb, "poignee_bout", (x, BACK + 7.6, -3.8), (0.6, 1.3, 1.3), "laiton")
+    PH = BACK + 6.0  # poignée plus basse et plus étroite (silhouette de la photo, jambes du cavalier dégagées)
+    m.beam(sb, "poignee_montant", (0, BACK + 0.6, -3.4), (0, PH, -3.8), (1.2, 1.2), "bois")
+    m.beam(sb, "poignee_barre", (-1.7, PH, -3.8), (1.7, PH, -3.8), (1.0, 1.0), "cuir", stitch=False)
+    for x in (-1.7, 1.7):
+        m.cbox(sb, "poignee_bout", (x, PH, -3.8), (0.6, 1.3, 1.3), "laiton")
     m.marker(sb, "seat_0", (0, seat_y, seat_z))
     # ------------------------------------------------------------------ petits bras griffus, bien visibles devant le poitrail
     for s, k in SIDES:
-        o = (s * 5.8, 24.4, -10.4)
+        o = (s * 6.2, 24.4, -10.4)
         arm = m.bone("arm_" + k, body, o)
-        m.beam(arm, "bras_" + k, (s * 5.8, 24.8, -10.4), (s * 6.5, 21.6, -14.0), (2.6, 2.8), "fur", extra=0.6, **GRIS)
-        m.beam(arm, "avant_bras_" + k, (s * 6.5, 21.8, -14.0), (s * 6.4, 19.2, -16.8), (2.2, 2.2), "fur", extra=0.4, **BRUN)
-        m.cbox(arm, "bracelet_" + k, (s * 6.5, 21.2, -14.6), (2.9, 1.1, 2.9), "laiton", rot=(40, 0, 0))
-        for dx in (-0.75, 0.0, 0.75):
-            m.beam(arm, "griffe_main_" + k, (s * 6.4 + dx, 19.4, -17.0), (s * 6.4 + dx * 1.2, 17.6, -18.6), (0.55, 0.65), "ivoire_blanc")
+        obeam(m, arm, "bras_" + k, (s * 6.2, 24.8, -10.4), (s * 6.7, 20.8, -14.6), (2.8, 3.2), "fur", 0.6, extra=0.6, **GRIS)
+        m.beam(arm, "avant_bras_" + k, (s * 6.6, 21.0, -14.6), (s * 6.5, 17.8, -17.6), (2.4, 2.4), "fur", extra=0.4, **BRUN)
+        m.cbox(arm, "bracelet_" + k, (s * 6.6, 20.4, -15.2), (3.1, 1.1, 3.1), "laiton", rot=(40, 0, 0))
+        for dx in (-0.8, 0.0, 0.8):
+            m.beam(arm, "griffe_main_" + k, (s * 6.5 + dx, 18.0, -17.8), (s * 6.5 + dx * 1.2, 16.0, -19.4), (0.6, 0.7), "ivoire_blanc")
     # ------------------------------------------------------------------ cou en S, de plus en plus fin
     neck = m.bone("neck", body, (0, 26.4, -9.6))
     P = [np.array(p) for p in ((0, 24.6, -9.8), (0, 28.6, -13.6), (0, 32.6, -13.0), (0, 36.6, -14.4))]
-    TH = ((6.4, 7.6), (5.6, 6.6), (5.0, 5.8))
+    TH = ((7.0, 9.2), (7.0, 8.0), (6.2, 7.0))  # cou épais (photo)
     for n_ in range(3):
         a, b = P[n_], P[n_ + 1]
         w, d = TH[n_]
         m.beam(neck, "cou", a, b, (w - 1.6, d), "fur", extra=1.4, **GRIS)
         m.beam(neck, "cou_flanc", a, b, (w, d - 1.6), "fur", extra=1.0, **GRIS)
-    m.beam(neck, "cou_gorge", (0, 25.0, -13.0), (0, 31.6, -16.4), (4.4, 1.8), "fur", **BRUN)
+    m.beam(neck, "cou_gorge", (0, 24.4, -13.4), (0, 31.2, -17.2), (5.2, 1.8), "fur", **BRUN)
     # ------------------------------------------------------------------ tête allongée : crâne qui s'affine vers le museau
     head = m.bone("head", neck, (0, 36.4, -13.6))
     m.rbox(head, "crane", (-3.8, 35.0, -20.2), (3.8, 41.8, -12.6), "fur", c=1.2, axis="z", diag=False, **GRIS)
@@ -123,39 +130,42 @@ def build():
     m.rotate_bone(jaw, (-9, 0, 0))
     # la tête est portée plus haut et plus en avant que son pivot : le cou en S se voit entre elle et le poitrail
     m.shift_cubes(head, (0, 2.6, -2.8))
-    m.scale_bone(head, 1.3)
+    m.scale_bone(head, 1.1)
     m.translate_bone(neck, (0, 1.2, 0))
-    m.beam(neck, "cou_haut", (0, 37.0, -14.6), (0, 41.2, -17.4), (4.6, 5.4), "fur", extra=1.2, **GRIS)
-    m.beam(neck, "cou_haut_gorge", (0, 35.0, -16.6), (0, 39.0, -19.2), (3.8, 1.6), "fur", **BRUN)
+    # tête plus basse que la première version (silhouette de la photo) : le haut du cou en S la rejoint
+    m.translate_bone(head, (0, -4.6, 0))
+    m.beam(neck, "cou_haut", (0, 34.2, -14.2), (0, 37.2, -17.0), (5.8, 6.6), "fur", extra=1.2, **GRIS)
+    m.beam(neck, "cou_haut_gorge", (0, 32.4, -16.8), (0, 35.2, -19.0), (4.4, 1.6), "fur", **BRUN)
     # ------------------------------------------------------------------ jambes : cuisse galbée, jambe brune, 3 longues griffes
     for s, k in SIDES:
         hx, hy, hz = s * HIP[0], HIP[1], HIP[2]
         leg = m.bone("leg_" + k, body, (hx, hy, hz))
-        m.octo(leg, "cuisse_haut_" + k, (hx - s * 0.3, hy - 1.6, hz + 0.2), "x", 3.8, 4.8, "fur", **BRUN)
-        m.beam(leg, "cuisse_" + k, (hx, hy - 1.0, hz + 0.4), (hx, KNEE_Y, hz - 2.6), (5.0, 6.6), "fur", extra=0.8, **BRUN)
+        m.octo(leg, "cuisse_haut_" + k, (hx - s * 0.3, hy - 1.8, hz + 0.4), "x", 4.4, 4.8, "fur", **BRUN)  # cuisses énormes
+        obeam(m, leg, "cuisse_" + k, (hx, hy - 1.0, hz + 0.6), (hx, KNEE_Y, hz - 2.6), (5.8, 7.6), "fur", 1.2, extra=0.8, **BRUN)
         # plaque de hanche grise, rivet doré
         m.octo(leg, "hanche_" + k, (hx + s * 3.25, hy - 1.6, hz - 0.4), "x", 2.8, 0.9, "acier", rust=0.45)
         m.cbox(leg, "hanche_rivet_" + k, (hx + s * 3.8, hy - 1.6, hz - 0.4), (0.3, 1.0, 1.0), "laiton")
         lo = m.bone("leg_%s_low" % k, leg, (hx, KNEE_Y, hz - 2.6))
         m.octo(lo, "genou_" + k, (hx, KNEE_Y, hz - 2.6), "x", 2.3, 5.0, "bronze")
-        m.beam(lo, "jambe_" + k, (hx, KNEE_Y, hz - 2.6), (hx, 3.4, hz + 1.2), (4.2, 4.6), "fur", extra=0.6, **BRUN)
+        obeam(m, lo, "jambe_" + k, (hx, KNEE_Y, hz - 2.6), (hx, 3.4, hz + 1.2), (4.8, 5.4), "fur", 0.9, extra=0.6, **BRUN)
         m.octo(lo, "cheville_" + k, (hx, 3.0, hz + 1.0), "x", 1.9, 5.0, "acier", rust=0.3)
-        m.rbox(lo, "pied_" + k, (hx - 3.2, 0.0, hz - 4.6), (hx + 3.2, 2.2, hz + 2.6), "fur", c=0.8, axis="y", diag=False, **BRUN)
-        for dx in (-2.2, 0.0, 2.2):
-            m.beam(lo, "griffe_" + k, (hx + dx, 1.8, hz - 4.2), (hx + dx * 1.15, 1.6, hz - 7.6), (1.5, 1.7), "ivoire_blanc")
-            m.beam(lo, "griffe_pointe_" + k, (hx + dx * 1.15, 1.6, hz - 7.4), (hx + dx * 1.2, 0.2, hz - 9.6), (1.0, 1.1), "ivoire_blanc")
+        m.rbox(lo, "pied_" + k, (hx - 3.4, 0.0, hz - 5.0), (hx + 3.4, 2.4, hz + 2.6), "fur", c=0.9, axis="y", diag=False, **BRUN)
+        for dx in (-2.3, 0.0, 2.3):
+            m.beam(lo, "griffe_" + k, (hx + dx, 1.9, hz - 4.6), (hx + dx * 1.15, 1.6, hz - 8.2), (1.6, 1.8), "ivoire_blanc")
+            m.beam(lo, "griffe_pointe_" + k, (hx + dx * 1.15, 1.6, hz - 8.0), (hx + dx * 1.2, 0.2, hz - 10.4), (1.1, 1.2), "ivoire_blanc")
         m.beam(lo, "ergot_" + k, (hx, 1.6, hz + 2.4), (hx, 0.4, hz + 4.2), (1.0, 1.1), "ivoire_blanc")
     # ------------------------------------------------------------------ queue en tronçons qui s'affinent, crête dorsale
-    segs = (("tail", (0, 25.4, Z1 + 0.6), (0, 26.6, Z1 + 8.6), ((7.6, 8.0), (6.6, 7.0))),
-            ("tail_2", (0, 26.6, Z1 + 8.4), (0, 27.8, Z1 + 15.8), ((5.6, 6.0), (4.6, 5.0))),
-            ("tail_3", (0, 27.8, Z1 + 15.6), (0, 28.6, Z1 + 22.4), ((3.6, 4.0), (2.4, 2.8))))
+    # queue longue et horizontale, qui s'effile (photo)
+    segs = (("tail", (0, 25.6, Z1 + 0.6), (0, 26.2, Z1 + 8.6), ((7.6, 8.0), (6.4, 6.8))),
+            ("tail_2", (0, 26.2, Z1 + 8.4), (0, 26.6, Z1 + 15.8), ((5.4, 5.8), (4.2, 4.6))),
+            ("tail_3", (0, 26.6, Z1 + 15.6), (0, 26.6, Z1 + 22.4), ((3.2, 3.6), (2.0, 2.4))))
     par = body
     for i, (nm, p0, p1, ths) in enumerate(segs):
         b = m.bone(nm, par, p0)
         p0a, p1a = np.array(p0), np.array(p1)
         mid = (p0a + p1a) / 2
-        m.beam(b, "queue_%d" % (i + 1), p0a, mid, ths[0], "fur", extra=0.4, **GRIS)
-        m.beam(b, "queue_%d_fin" % (i + 1), mid, p1a, ths[1], "fur", extra=0.4, **GRIS)
+        obeam(m, b, "queue_%d" % (i + 1), p0a, mid, ths[0], "fur", (1.4, 1.1, 0.8)[i], extra=0.4, **GRIS)
+        obeam(m, b, "queue_%d_fin" % (i + 1), mid, p1a, ths[1], "fur", (1.2, 0.9, 0.5)[i], extra=0.4, **GRIS)
         for j in range(3):
             t = (j + 0.5) / 3
             c = p0a + (p1a - p0a) * t
@@ -163,7 +173,7 @@ def build():
             h = 1.6 - 0.35 * i
             m.cbox(b, "crete", c + (0, th[1] / 2 + h / 2 - 0.2, 0), (1.4, h, 1.8), "bronze", rot=(-20, 0, 0))
         par = b
-    m.beam(par, "queue_pointe", (0, 28.6, Z1 + 22.2), (0, 28.9, Z1 + 24.0), (1.4, 1.6), "fur", **GRIS)
+    m.beam(par, "queue_pointe", (0, 26.6, Z1 + 22.2), (0, 26.5, Z1 + 24.0), (1.2, 1.4), "fur", **GRIS)
     return m
 
 
