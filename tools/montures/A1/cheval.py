@@ -56,12 +56,12 @@ def build():
         m.beam(body, "col_dore_haut_" + k, (s * (HW + 0.6), PT + 0.9, -11.4), (s * 3.6, PT + 1.1, -11.2), (1.0, 0.9), "laiton")
     # poitrail d'acier, bord doré, petit blason carré
     ZP = Z0 + 0.8
-    m.box(body, "poitrail", (-HW - 1.0, 20.2, ZP - 1.6), (HW + 1.0, 25.6, ZP - 0.4), "acier_riv",
+    m.box(body, "poitrail", (-HW - 1.0, 20.2, ZP - 1.6), (HW + 1.0, 24.6, ZP - 0.4), "acier_riv",
           border=("acier_sombre", 1), rivet_step=5)
-    m.box(body, "poitrail_bord", (-HW - 1.2, 24.9, ZP - 1.9), (HW + 1.2, 25.9, ZP - 0.3), "laiton")
+    m.box(body, "poitrail_bord", (-HW - 1.2, 23.9, ZP - 1.9), (HW + 1.2, 24.9, ZP - 0.3), "laiton")
     m.box(body, "poitrail_bas", (-HW - 1.1, 19.8, ZP - 1.8), (HW + 1.1, 20.6, ZP - 0.3), "laiton")
-    m.cbox(body, "poitrail_blason", (0, 22.8, ZP - 1.75), (3.2, 3.2, 0.3), "bronze")
-    m.cbox(body, "poitrail_blason_c", (0, 22.8, ZP - 1.95), (1.4, 1.4, 0.3), "laiton")
+    m.cbox(body, "poitrail_blason", (0, 22.3, ZP - 1.75), (3.0, 3.0, 0.3), "bronze")
+    m.cbox(body, "poitrail_blason_c", (0, 22.3, ZP - 1.95), (1.3, 1.3, 0.3), "laiton")
     # croupière d'acier sous le coffret
     m.box(body, "croupiere", (-HW - 0.4, BACK - 0.1, 10.0), (HW + 0.4, BACK + 0.8, Z1 + 0.6), "acier_riv")
     # ------------------------------------------------------------------ selle, paquetage, coffret
@@ -97,7 +97,7 @@ def build():
                rot=r)
     # ------------------------------------------------------------------ tête
     head = m.bone("head", neck, (0, 45.4, -20.6))
-    m.box(head, "chanfrein", (-4.3, 38.8, -31.4), (4.3, 46.8, -20.4), "acier", rust=0.08, border=("acier_sombre", 1))
+    m.box(head, "chanfrein", (-4.3, 38.8, -33.4), (4.3, 46.8, -20.4), "acier", rust=0.08, border=("acier_sombre", 1))
     m.box(head, "chanfrein_front", (-3.8, 46.2, -31.8), (3.8, 47.3, -25.0), "acier")
     m.box(head, "museau", (-4.0, 33.0, -38.2), (4.0, 40.6, -27.4), "fur", pal="museau_bois", cell=2)
     m.box(head, "levre", (-3.9, 32.8, -37.9), (3.9, 34.3, -29.0), "fur", pal="cheval_cou")
@@ -136,9 +136,18 @@ def build():
         # rênes : boucle pendante sous la ganache
         m.beam(head, "rene_" + k, (s * 4.55, 33.8, -32.8), (s * 4.3, 32.2, -30.4), 0.5, "laiton")
         m.beam(head, "rene_" + k, (s * 4.3, 32.2, -30.4), (s * 4.05, 34.4, -26.2), 0.5, "laiton")
+    AV = ("museau", "levre", "bouche", "naseau_l", "naseau_r", "muserolle", "mors_", "rene_", "joue_dore_")
+    for e in m.elements:
+        if e.bone is head and e.name.startswith(AV):
+            for v in (e.frm, e.to, e.origin):
+                v[2] -= 2.0
     m.scale_bone(head, 1.42)
-    m.rotate_bone(head, (-10, 0, 0))
+    # port de tête classique : nez 31° sous l'horizontale une fois l'encolure redressée (−44 + 13)
+    m.rotate_bone(head, (-44, 0, 0))
     m.rotate_bone(neck, (13, 0, 0), about=(0, 34.0, -11.5))
+    # tête longue portée haut et en avant (le museau reste loin du poitrail) : l'encolure monte la rejoindre
+    m.translate_bone(head, (0, 4.8, -5.0))
+    m.beam(neck, "encolure_haut", (0, 40.0, -18.4), (0, 50.0, -24.0), (9.0, 9.4), "fur", pal="cheval_cou")
     # ------------------------------------------------------------------ jambes
     leg_mats = ("acier", "cuir", "acier_sombre", "bois")
     n = 3
