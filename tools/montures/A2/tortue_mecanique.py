@@ -25,6 +25,10 @@ collée sous le bord avant ; oeil dans une petite lunette de laiton, bouche ferm
 descend de 1,5 px : les pattes paraissent plus courtes, les places ne bougent pas. Dôme plus haut et plus rond (cinq
 étages depuis un bord plus bas), écaille marbrée sans quadrillage (peintre « marbre » de rond_v2.py), mousse vert-jaune ;
 grosses écailles marginales beige clair, irrégulières, moussues dessus, qui cachent le bord ; cerclage d'acier aminci.
+Passe 4b : tête moins carrée (même taille) : joues aux arêtes coupées et à l'avant arrondi, dessus du crâne bombé en
+trois étages dont chacun part du biseau du précédent, museau et mâchoire arrondis vers l'avant, bouche creusée sous la
+lèvre ; six grandes écailles hexagonales en léger relief à liseré clair sur le dôme (peintre « plaque_hex ») ; deux
+griffes claires de plus sur le côté extérieur des pattes arrière, visibles de trois quarts.
 """
 import montlib
 import rond_v2 as R
@@ -49,6 +53,11 @@ MATS = {
                             mix=0.75, joints=0.45, joint_k=0.82)),
     "dome_haut": ("marbre", dict(base="6e5428", spots=[("8e8836", 0.34, 2, 4), ("584420", 0.20, 2, 3), ("a49a42", 0.14, 2, 3)],
                                  mix=0.75, joints=0.4, joint_k=0.82)),
+    # grandes écailles hexagonales : intérieur marbré, liseré clair, coins hors de l'hexagone couleur du dôme
+    "hex_bas": ("plaque_hex", dict(base="6e5428", spots=[("8a8434", 0.30, 2, 3), ("584420", 0.18, 2, 3)], mix=0.75,
+                                   bord="b0a066", fond="664e26", bout="bas")),
+    "hex_haut": ("plaque_hex", dict(base="6e5428", spots=[("8a8434", 0.30, 2, 3), ("584420", 0.18, 2, 3)], mix=0.75,
+                                    bord="b0a066", fond="664e26", bout="haut")),
     "moss": ("marbre", dict(base="7a7630", spots=[("949038", 0.34, 2, 3), ("625e26", 0.20, 2, 3), ("aaa046", 0.10, 2, 2)], mix=0.7)),
     # écailles marginales beige clair, moussues sur le dessus
     "scute": ("marbre", dict(base="a4845a", spots=[("94764e", 0.22, 2, 3), ("b4966a", 0.14, 2, 3)], mix=0.7, joints=0.3,
@@ -161,12 +170,15 @@ def build():
     # mousse vert-jaune en plaques irrégulières sur les facettes (flancs, coins, devant), plus dense en haut
     for i, (k, j, u, v, w, h) in enumerate(((0, 0, -0.2, 0.1, 5.0, 2.2), (0, 4, 0.25, 0.0, 4.2, 2.4), (0, 7, 0.0, 0.1, 3.0, 2.0),
                                             (0, 5, 0.1, 0.0, 2.6, 2.2), (1, 0, 0.22, 0.0, 5.6, 2.0), (1, 4, -0.18, 0.05, 4.8, 2.2),
-                                            (1, 6, -0.25, 0.0, 3.6, 1.8), (1, 1, 0.0, 0.0, 2.4, 1.8), (2, 0, -0.12, 0.0, 4.6, 1.8),
-                                            (2, 4, 0.2, 0.0, 4.4, 1.6), (2, 7, 0.0, 0.0, 2.6, 1.6), (2, 3, 0.1, 0.0, 2.4, 1.6),
-                                            (3, 0, 0.15, 0.0, 3.8, 1.2), (3, 4, -0.1, 0.0, 3.4, 1.2), (3, 6, 0.2, 0.0, 3.0, 1.2))):
+                                            (2, 0, -0.12, 0.0, 4.6, 1.8), (2, 4, 0.2, 0.0, 4.4, 1.6), (3, 0, 0.15, 0.0, 3.8, 1.2),
+                                            (3, 4, -0.1, 0.0, 3.4, 1.2), (3, 6, 0.2, 0.0, 3.0, 1.2))):
         R.pastille(m, B, "mousse%d" % i, F(k, j), u, v, w, h, "moss")
-    # motif ocre sur le devant du dôme
-    for i, (k, j, u, w, h) in enumerate(((2, 6, 0.22, 2.4, 1.4), (2, 7, -0.25, 1.6, 1.2), (3, 6, -0.2, 2.2, 1.0), (3, 5, 0.15, 1.4, 1.0))):
+    # 1.50.3 (V2, passe 4b) : six grandes écailles hexagonales en léger relief, à liseré clair, à cheval sur les deux
+    # étages moyens (coins, devant, arrière) : les plaques de la case, sans grille sombre
+    for i, (j, w) in enumerate(((5, 5.4), (6, 7.0), (7, 5.4), (3, 5.4), (1, 5.4), (2, 7.0))):
+        R.plaque_hex(m, B, "plaque%d" % i, F(1, j), F(2, j), 0.0, w, ("hex_bas", "hex_haut"))
+    # motif ocre sur le haut du devant du dôme
+    for i, (k, j, u, w, h) in enumerate(((3, 6, -0.2, 2.2, 1.0), (3, 5, 0.15, 1.4, 1.0))):
         R.pastille(m, B, "motif%d" % i, F(k, j), u, 0.05, w, h, "ochre", d=0.2, t=0.3)
     for s, sx in (("l", -1), ("r", 1)):
         # caisson brun à nervures derrière la chaudière (avancé avec elle)
@@ -243,27 +255,36 @@ def build():
         m.rbox(N, "cou_pli", (-4.6, 7.3, -15.6), (4.6, 12.3, -14.6), "skin_dark", c=1.7)
         m.bone("head", (0, 9.9, -18.2), N)
         H = "head"
-        # crâne en voûte (arêtes du haut largement coupées), dessus bombé, museau rond plus clair qui avance
-        m.rbox(H, "crane", (-4.9, 7.5, -27.8), (4.9, 14.5, -17.4), "skin_head", c=2.4, cb=0.5, mat_top="skin_head_top")
+        # 1.50.3 (V2, passe 4b) : tête arrondie en étages (taille inchangée) : joues larges aux arêtes coupées, dessus
+        # du crâne bombé en trois gradins de plus en plus étroits et courts (moussus), museau qui s'arrondit vers l'avant
+        # (deux étages, le bout du nez coupé aux coins), mâchoire en deux étages ; ligne de bouche creusée sous la lèvre
+        # chaque étage commence où finit le biseau de celui du dessous : le profil suit une courbe, sans rebord
+        m.rbox(H, "joues", (-4.9, 7.7, -25.8), (4.9, 12.5, -17.4), "skin_head", c=0.5, cb=0.9)
+        m.rbox(H, "joues_avant", (-4.9, 7.9, -27.0), (4.9, 12.4, -25.6), "skin_head", c=1.4, axis="y", corners="front")
+        m.rbox(H, "crane", (-4.4, 12.3, -27.0), (4.4, 13.5, -17.6), "skin_head", c=1.0, corners="top")
+        m.rbox(H, "crane_haut", (-3.5, 13.3, -26.4), (3.5, 14.2, -18.0), "skin_head", c=0.9, corners="top", mat_top="skin_head_top")
+        m.rbox(H, "crane_dome", (-2.6, 14.0, -25.6), (2.6, 14.6, -18.6), "skin_head_top", c=0.6, corners="top")
         # gorge sous l'arrière du crâne, derrière la mâchoire
         m.rbox(H, "gorge", (-4.3, 5.9, -21.4), (4.3, 7.9, -17.0), "skin_head", c=1.1, corners="bottom")
-        m.rbox(H, "museau", (-4.4, 7.9, -29.0), (4.4, 12.9, -27.2), "skin_head_light", c=1.8, axis="x", corners=[(-1, 1)])
+        m.rbox(H, "museau", (-4.0, 8.1, -28.4), (4.0, 12.1, -26.6), "skin_head_light", c=1.4, axis="x", corners=[(-1, 1)])
+        m.rbox(H, "nez", (-3.4, 8.4, -29.0), (3.4, 10.9, -27.6), "skin_head_light", c=1.1, axis="y", corners="front")
         for s, sx in (("l", -1), ("r", 1)):
-            m.box(H, "narine_" + s, (min(sx * 0.7, sx * 1.6), 10.4, -29.08), (max(sx * 0.7, sx * 1.6), 10.9, -28.96), "nose_dark")
+            m.box(H, "narine_" + s, (min(sx * 0.7, sx * 1.5), 10.1, -29.08), (max(sx * 0.7, sx * 1.5), 10.6, -28.96), "nose_dark")
             # oeil sombre à reflet dans une petite lunette de laiton
-            m.box(H, "lunette_" + s, (min(sx * 4.9, sx * 5.25), 10.1, -25.5), (max(sx * 4.9, sx * 5.25), 12.9, -22.7), "brass")
-            m.box(H, "oeil_" + s, (min(sx * 5.25, sx * 5.4), 10.6, -25.0), (max(sx * 5.25, sx * 5.4), 12.4, -23.2), "eye_dark", dens=2.0)
-            # bouche fermée : fente sombre qui remonte vers l'arrière (léger sourire), coin relevé
-            m.box(H, "bouche_" + s, (min(sx * 4.9, sx * 5.02), 7.95, -27.7), (max(sx * 4.9, sx * 5.02), 8.3, -23.6), "nose_dark")
-            m.box(H, "bouche_coin_" + s, (min(sx * 4.9, sx * 5.02), 7.95, -23.7), (max(sx * 4.9, sx * 5.02), 8.3, -22.5), "nose_dark",
-                  rot=(-30, 0, 0), origin=(sx * 4.96, 8.12, -23.7))
-            # boulon d'acier à la charnière, au coin de la bouche
-            m.box(H, "boulon_" + s, (min(sx * 4.9, sx * 5.15), 8.1, -22.8), (max(sx * 4.9, sx * 5.15), 8.9, -22.0), "iron")
-        m.box(H, "bouche_avant", (-2.8, 7.95, -29.1), (2.8, 8.3, -28.98), "nose_dark")
-        for s, sx in (("l", -1), ("r", 1)):
-            m.box(H, "bouche_avant_coin_" + s, (min(sx * 2.8, sx * 3.6), 8.2, -29.1), (max(sx * 2.8, sx * 3.6), 8.55, -28.98), "nose_dark")
+            m.box(H, "lunette_" + s, (min(sx * 4.9, sx * 5.2), 9.3, -25.4), (max(sx * 4.9, sx * 5.2), 11.9, -22.8), "brass")
+            m.box(H, "oeil_" + s, (min(sx * 5.2, sx * 5.35), 9.8, -24.9), (max(sx * 5.2, sx * 5.35), 11.4, -23.3), "eye_dark", dens=2.0)
+            # bouche fermée, creusée sous la lèvre (le bas des joues avance au-dessus) ; le coin remonte en léger sourire
+            m.box(H, "bouche_av_" + s, (min(sx * 3.95, sx * 4.08), 7.85, -28.2), (max(sx * 3.95, sx * 4.08), 8.25, -26.5), "nose_dark")
+            m.box(H, "bouche_" + s, (min(sx * 4.55, sx * 4.68), 7.85, -26.6), (max(sx * 4.55, sx * 4.68), 8.25, -23.5), "nose_dark")
+            m.box(H, "bouche_coin_" + s, (min(sx * 4.62, sx * 4.78), 8.1, -23.6), (max(sx * 4.62, sx * 4.78), 8.45, -22.9), "nose_dark")
+            m.box(H, "bouche_coin2_" + s, (min(sx * 4.85, sx * 5.0), 8.4, -23.0), (max(sx * 4.85, sx * 5.0), 8.8, -22.4), "nose_dark")
+            # boulon d'acier à la charnière, au bout du sourire
+            m.box(H, "boulon_" + s, (min(sx * 4.9, sx * 5.15), 8.5, -22.4), (max(sx * 4.9, sx * 5.15), 9.3, -21.6), "iron")
+        m.box(H, "bouche_avant", (-3.0, 8.1, -28.5), (3.0, 8.45, -28.42), "nose_dark")
         m.bone("jaw", (0, 7.9, -21.2), H)
-        m.rbox("jaw", "machoire", (-4.6, 5.7, -28.5), (4.6, 7.9, -21.2), "skin_head_light", c=1.3, corners="bottom")
+        m.rbox("jaw", "machoire", (-4.5, 6.5, -26.2), (4.5, 8.1, -21.2), "skin_head_light", c=1.0, corners="bottom")
+        m.rbox("jaw", "machoire_avant", (-4.3, 6.7, -28.2), (4.3, 8.1, -26.0), "skin_head_light", c=1.4, axis="y", corners="front")
+        m.rbox("jaw", "menton", (-3.5, 5.8, -27.6), (3.5, 6.7, -21.6), "skin_head_light", c=0.5, corners="bottom")
         # -------------------------------------------------------------- queue minuscule sous le bord arrière
         m.bone("tail", (0, 6.8, 12.6), B)
         m.rbox("tail", "queue1", (-1.4, 5.6, 11.6), (1.4, 8.0, 14.4), "skin", c=0.6)
@@ -288,6 +309,12 @@ def build():
             for i, dx in enumerate((-2.4, -0.8, 0.8, 2.4)):
                 cx = x + dx
                 m.box(Lo, "griffe_%s%s%d" % (fb, s, i), (cx - 0.55, 0, z - 4.7), (cx + 0.55, 1.7, z - 3.8), "claw")
+            if fb == "b":
+                # 1.50.3 (V2, passe 4b) : pattes arrière : deux griffes claires de plus sur le côté extérieur, vers l'avant,
+                # visibles de trois quarts
+                for i, dz in enumerate((-2.3, -0.7)):
+                    m.box(Lo, "griffe_%s%s_cote%d" % (fb, s, i), (min(x + sx * 3.9, x + sx * 4.8), 0, z + dz - 0.55),
+                          (max(x + sx * 3.9, x + sx * 4.8), 1.7, z + dz + 0.55), "claw")
     return m
 
 

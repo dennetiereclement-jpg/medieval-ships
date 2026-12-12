@@ -17,7 +17,8 @@ queue coudé dans le plan y-z, tronçons alignés sur la tangente, sans marche ;
 médiane), coupole (dôme d'anneaux octogonaux
 reliés par des plaques inclinées), plaque (plaque inclinée quelconque) et pastille (relief posé sur une facette).
 Peintures : « marbre » (écaille marbrée sans quadrillage) et « lisse » (pelage sans strie ni arête sombre, pour un
-cou en tronçons), ajoutées aux peintres de montlib à l'import ; degrade() mêle deux couleurs.
+cou en tronçons), « plaque_hex » (moitié d'écaille hexagonale à liseré clair, posée par plaque_hex() à cheval sur deux
+facettes de coupole), ajoutées aux peintres de montlib à l'import ; degrade() mêle deux couleurs.
 """
 import argparse
 import math
@@ -282,6 +283,43 @@ def paint_lisse(w, h, face, rng, c):
     return a
 
 
+def paint_plaque_hex(w, h, face, rng, c):
+    """1.50.3 (V2, passe 4b) : moitié de grande écaille hexagonale en relief (dôme de la tortue) : intérieur marbré
+    (c["base"], c["spots"], c["mix"]), liseré clair (c["bord"]) sur les bords biais et le bout, hors de l'hexagone la
+    couleur du dôme (c["fond"]) : la plaque rectangulaire se lit comme un hexagone. c["bout"] = "bas" : la moitié du bas
+    (l'hexagone se resserre vers le bas, bord du haut ouvert sur l'autre moitié), "haut" : la moitié du haut."""
+    import montlib
+    if face != "south" or w < 4 or h < 3:
+        return montlib.base(w, h, c["bord"], rng, 1.5) * 0.92
+    a = montlib.spots(montlib.base(w, h, c["base"], rng, c.get("noise", 3.0)), c, rng)
+    bord, fond = montlib._c(c["bord"]), montlib._c(c["fond"])
+    s = c.get("biais", 0.55) * h
+    for y in range(h):
+        t = (y + 0.5) / h if c["bout"] == "bas" else 1.0 - (y + 0.5) / h
+        cut = s * t
+        for x in range(w):
+            d = min(x + 0.5 - cut, w - 0.5 - x - cut)
+            if d < 0:
+                a[y, x] = fond + rng.normal(0, 2.0, 3)
+            elif d < 1.0 or t * h > h - 1.0:
+                a[y, x] = bord + rng.normal(0, 2.0, 3)
+    return montlib.zone(a, face, 1.03, 0.96, 1.04, 0.8)
+
+
+def plaque_hex(m, bone, name, fa, fb, a, w, mats, d=0.18, t=0.5, frac=(0.8, 0.8)):
+    """Grande écaille hexagonale en léger relief, à cheval sur deux facettes voisines d'une coupole (fa en bas, fb en
+    haut, même rang j) : une plaque sur chacune, jointes sur l'arête qui les sépare. a : décalage (px) le long de la
+    largeur des facettes, w : largeur ; frac : part de la hauteur de chaque facette couverte ; mats = (bas, haut),
+    matériaux « plaque_hex » (bout « bas » et « haut »)."""
+    out = []
+    for f, sgn, fr, mt, nm in ((fa, 1, frac[0], mats[0], "_bas"), (fb, -1, frac[1], mats[1], "_haut")):
+        c, ex, ey, n, fw, fh = f
+        hh = fh * fr + 0.1
+        cc = c + ex * a + ey * sgn * (fh / 2 - hh / 2 + 0.1)
+        out.append(plaque(m, bone, name + nm, cc, ex, ey, t, w, hh, mt, d=d, dens=2.0))
+    return out
+
+
 def degrade(c0, c1, t):
     """Couleur hexadécimale entre c0 (t = 0) et c1 (t = 1)."""
     a = [int(c0[i:i + 2], 16) for i in (0, 2, 4)]
@@ -290,10 +328,11 @@ def degrade(c0, c1, t):
 
 
 def _peintres():
-    """Ajoute les peintres « marbre » et « lisse » à ceux de montlib (sans modifier montlib.py)."""
+    """Ajoute les peintres « marbre », « lisse » et « plaque_hex » à ceux de montlib (sans modifier montlib.py)."""
     import montlib
     montlib.PAINTERS.setdefault("marbre", paint_marbre)
     montlib.PAINTERS.setdefault("lisse", paint_lisse)
+    montlib.PAINTERS.setdefault("plaque_hex", paint_plaque_hex)
 
 
 _peintres()
