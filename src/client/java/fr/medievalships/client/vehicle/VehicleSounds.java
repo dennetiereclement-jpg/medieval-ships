@@ -100,8 +100,13 @@ public final class VehicleSounds {
 		}
 	}
 
-	/** Disconnected: every sound stopped, everything forgotten. */
+	/** Disconnected: every sound stopped, everything forgotten (always on the render thread: the disconnect event may come from the network thread). */
 	public static void clear() {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (mc != null && !mc.isOnThread()) {
+			mc.execute(VehicleSounds::clear);
+			return;
+		}
 		closeAll();
 		KNOWN.clear();
 		world = null;
@@ -315,10 +320,12 @@ public final class VehicleSounds {
 			}
 			closed = true;
 			mixer.close(this);
-			for (LoopSound l : loops) {
+			// 1.50.4 : une copie, vidée d'abord (un arrêt ne doit jamais modifier la liste qu'on parcourt)
+			List<LoopSound> stopping = new ArrayList<>(loops);
+			loops.clear();
+			for (LoopSound l : stopping) {
 				l.stop(client);
 			}
-			loops.clear();
 			controllersClosed++;
 		}
 

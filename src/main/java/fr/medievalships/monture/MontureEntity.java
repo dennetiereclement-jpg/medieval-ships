@@ -911,10 +911,12 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		}
 		double[] b = sh.boxes.get(0);
 		double[] seat = seatLocal(Math.max(0, seatIndex(passenger)));
-		double sideL = b[3] + 0.6, sideR = b[0] - 0.6;
 		double z = Math.max(b[2] + 0.3, Math.min(b[5] - 0.3, seat[2]));
-		double[][] spots = {{seat[0] < -0.1 ? sideR : sideL, z}, {seat[0] < -0.1 ? sideL : sideR, z}, {sideL, (b[2] + b[5]) / 2},
-				{sideR, (b[2] + b[5]) / 2}, {0, b[2] - 0.8}, {sideL, b[2] + 0.3}, {sideR, b[2] + 0.3}};
+		double mid = (b[2] + b[5]) / 2, rear = b[2] + 0.3;
+		// 1.50.4 : le côté se prend au bord de toutes les boîtes à cette hauteur (les chevaux attelés en paire débordent la caisse)
+		double sideL = sideAt(sh, z, true), sideR = sideAt(sh, z, false);
+		double[][] spots = {{seat[0] < -0.1 ? sideR : sideL, z}, {seat[0] < -0.1 ? sideL : sideR, z}, {sideAt(sh, mid, true), mid},
+				{sideAt(sh, mid, false), mid}, {0, b[2] - 0.8}, {sideAt(sh, rear, true), rear}, {sideAt(sh, rear, false), rear}};
 		ShipPose p = pose();
 		World world = getEntityWorld();
 		for (double[] s : spots) {
@@ -927,11 +929,23 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		return super.updatePassengerForDismount(passenger);
 	}
 
-	/** Ce point est-il dans une de ses boîtes (au sol, jusqu'en haut) ? */
+	/** Le bord gauche (+x) ou droit (-x) de toutes ses boîtes qui couvrent cette hauteur z (en long), plus 0,6 bloc. */
+	private static double sideAt(MontureMotion.Params sh, double z, boolean left) {
+		double[] b0 = sh.boxes.get(0);
+		double edge = left ? b0[3] : b0[0];
+		for (double[] b : sh.boxes) {
+			if (z > b[2] - 0.5 && z < b[5] + 0.5) {
+				edge = left ? Math.max(edge, b[3]) : Math.min(edge, b[0]);
+			}
+		}
+		return left ? edge + 0.6 : edge - 0.6;
+	}
+
+	/** Ce point est-il dans une de ses boîtes, ou à moins d'une demi-largeur de joueur (au sol, jusqu'en haut) ? */
 	private static boolean inside(MontureMotion.Params sh, ShipPose p, Vec3d at) {
 		double[] l = p.toLocal(at.x, at.y, at.z);
 		for (double[] b : sh.boxes) {
-			if (l[0] > b[0] - 0.2 && l[0] < b[3] + 0.2 && l[2] > b[2] - 0.2 && l[2] < b[5] + 0.2 && l[1] < b[4]) {
+			if (l[0] > b[0] - 0.3 && l[0] < b[3] + 0.3 && l[2] > b[2] - 0.3 && l[2] < b[5] + 0.3 && l[1] < b[4]) {
 				return true;
 			}
 		}
