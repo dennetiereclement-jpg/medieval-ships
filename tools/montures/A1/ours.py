@@ -21,18 +21,20 @@ et pile avant) plus haut que la croupe ; corps plus large, ventre et flancs desc
 pattes très épaisses (avant en ellipse longue, plus écartées), larges pattes plus claires, griffes ivoire ; caisses de
 cuir sanglées et caisse de bois sur le dos à la place des rouleaux. La demi-largeur maximale (chaudière) reste celle de la
 passe 2 pour l'attelage double de la diligence.
-Tête (1.50.5) : face de grizzly large et carrée-ronde, plus haute (crâne en dodécagone aux arêtes biseautées, face avant
-plate, front légèrement bombé, petite arcade au-dessus des yeux), construite à sa taille réelle (plus d'agrandissement
-non uniforme) autour du même pivot ; museau court, large et haut, beige clair, grosse truffe noire en haut à l'avant,
-ligne de bouche et menton rond ; petits yeux noirs à point blanc bien écartés au-dessus du museau ; oreilles rondes plus
-grandes aux deux coins du haut, intérieur sombre ; joues en touffes ; tête caramel, dessus du crâne un peu plus foncé.
+Tête, passe 4 (après la 1.50.7) : refaite en blocs nets comme sur la photo, à la place du dôme à facettes. Bloc principal
+à faces planes de 21,6 × 16,8 × 14,6 px (les 16 × 13 × 12 de la photo à l'échelle de l'animal, un peu moins profond pour
+les poses), arêtes verticales abattues de 1 px ; arcade débordante sur toute la largeur, yeux dans son ombre ; museau
+beige clair en boîte au bas-milieu de la face, dessus à mi-hauteur ; truffe noire à cheval sur l'arête haut-avant ;
+mâchoire en retrait sous une fente sombre ; yeux sombres à reflet blanc de part et d'autre du haut du museau ; oreilles
+trapues aux coins haut-arrière (coin extérieur coupé, rebord en « C » autour d'un creux sombre tourné vers l'avant,
+ouvertes de 20° vers l'extérieur pour se lire de 3/4) ;
+sangle de laiton en travers du dessus avec sa boucle ; teintes unies (peintre « uni » de rond_v1 : un ton par face,
+dessus clair, côtés plus foncés, sans bruit de fourrure) ; cou brun foncé derrière la tête. Pivot de tête inchangé.
 Repères : hitch_0 inchangé, seat_0 inchangé.
 """
-import numpy as np
-
 import montlib
 from pieces import SIDES, arc_plates, saddle
-from rond_v1 import masse, prisme, troncon
+from rond_v1 import masse, troncon
 
 ID = "ours_mecanique"
 
@@ -42,9 +44,14 @@ HW = 10.8            # corps plus large que haut
 Z0, Z1 = -19.2, 19.8
 LEG_X, LEG_XB = 7.6, 7.0     # pattes avant plus écartées ; arrière sous la boîte à roue dentée
 DYH, DZH = 1.2, -0.6           # décalage du pivot de tête (cou montré de DYH × 0,6)
-HEAD_Y, HEAD_HY = 28.2, 10.2    # centre et demi-hauteur du crâne
-MUZ_L = 5.5                    # avancée du museau devant la face
-EAR_TILT = 12.0                # oreilles penchées vers l'extérieur
+HEAD_W, HEAD_H, HEAD_D = 21.6, 16.8, 14.6   # bloc de la tête : 16 × 13 × 12 de la photo, × 1,35 (moins profond : poses)
+HEAD_Y0, HEAD_ZF = 18.2, -37.2             # bas du bloc, face avant
+ARC, ARC_Y = 1.2, 0.65                     # arcade : débord, bas (fraction de la hauteur)
+MUZ_W, MUZ_H, MUZ_D, MUZ_TOP = 10.8, 6.6, 6.6, 0.48   # museau : largeur, hauteur, avancée, dessus (fraction)
+NEZ, MAC, OEIL = (6.6, 3.4, 2.7), (9.4, 2.7), 2.8      # truffe (l, h, p), mâchoire (l, h), côté des yeux
+EAR, EAR_D, EAR_IN, EAR_Z = 7.4, 3.4, 2.4, -28.8       # oreilles : côté, épaisseur, enfoncement, avant
+EAR_YAW = 20.0                                         # oreilles ouvertes vers l'extérieur
+SANGLE_Z = -32.6                                       # sangle de tête (avant)
 LEG_ZF, LEG_ZB = -16.8, 12.4
 LEG_Y, KNEE = 13.0, 6.4
 NECK = (0, 26.0, -21.0)        # pivot du cou au cœur de la nuque (la tête levée ne recule plus dans la pile avant)
@@ -57,14 +64,23 @@ BOSSE = 2.4                    # garrot relevé (bosse, plaque avant et pile ava
 montlib.PAL.update({
     "ours_v1": ["#bc8a52", "#b4834d", "#ab7c47", "#a27542", "#986e3c"],
     "ours_v1_sombre": ["#7c5939", "#755435", "#6d4e31", "#66492d", "#5e4329"],
-    "ours_v1_museau": ["#e6ca9d", "#dfc395", "#d8bb8d", "#d0b385", "#c8ab7d"],
-    "ours_v1_museau_tan": ["#e8c38a", "#e0bb82", "#d8b37a", "#cfaa72", "#c6a16a"],
+    "ours_tete": ["#e0995e", "#cc8b56", "#b87d4d", "#9e6c42", "#805736"],      # caramel : dessus, avant, côtés, arrière, dessous
+    "ours_museau": ["#f7ca8f", "#e6bc85", "#d1ab79", "#bd9a6d", "#a3855f"],    # beige clair
+    "ours_creux": ["#804f33", "#6b422b", "#593724", "#472c1d", "#382316"],     # creux des oreilles
 })
 CLAIR = dict(pal="ours_v1", bias=-0.06, cell=3, grad=0.5)
 SOMBRE = dict(pal="ours_v1_sombre", bias=-0.04, cell=3, grad=0.5)
 FUR, DOS, PATTE = CLAIR, CLAIR, SOMBRE
-TETE = dict(CLAIR, bias=-0.1)   # tête caramel
-MUSEAU = dict(pal="ours_v1_museau_tan", cell=3, bias=-0.16, grad=0.4)   # museau beige clair
+# tête lisse, sans bruit de fourrure : un ton par face (dessus clair, avant moyen, côtés plus foncés, dessous sombre)
+TONS_TETE = {"up": 0, "north": 1, "west": 2, "east": 2, "south": 3, "down": 4}
+TONS_MUSEAU = {"up": 0, "north": 1, "west": 2, "east": 2, "south": 2, "down": 3}
+
+
+def bloc(m, bone, name, frm, to, pal, tons):
+    """Cube de teinte unie (peintre uni de rond_v1) : un ton de la palette pal par face (tons : {face: indice})."""
+    t = dict(tons)
+    return m.box(bone, name, frm, to, "uni", pal=pal, tone=t.get("north", 2),
+                 face_opts={f: {"tone": v} for f, v in t.items()})
 
 
 def fourrure(elems, y_dos, dens=None, bas=SOMBRE, haut=CLAIR):
@@ -176,55 +192,65 @@ def build():
     m.marker(body, "hitch_0", (0, 20.4, -21.0))
     # ------------------------------------------------------------------ cou court et massif
     neck = m.bone("neck", body, NECK)
-    fourrure(masse(m, neck, "cou", (0, 24.0, -21.6), (8.0, 7.0, 3.8), "fur", sec=12, bouts=(0.0, 0.0)), 0, dens=0.6)
-    # ------------------------------------------------------------------ tête de grizzly : face large carrée-ronde
-    head = m.bone("head", neck, (0, 26.0 + DYH, -24.6 + DZH))   # pivot de la passe précédente (27,2 ; −25,2)
-    HC = np.array([0.0, HEAD_Y, -30.0])   # centre du crâne
-    HA = (11.4, HEAD_HY, 6.6)             # demi-dimensions : face large et haute, arêtes biseautées (dodécagone)
-    zf = HC[2] - HA[2]                    # face avant plate : yeux, front, museau
-    top = HC[1] + HA[1]
-    for e in fourrure(masse(m, head, "crane", HC, HA, "fur", sec=12, bouts=(0.0, 0.3)), 0, dens=0.7, haut=TETE):
-        e.opts["face_opts"]["up"]["bias"] = 0.14   # dessus du crâne un peu plus foncé
-    # front large légèrement bombé, petite arcade au-dessus de chaque œil
-    fourrure(prisme(m, head, "front", (0, top - 5.8, zf - 0.3), 7.6, 3.6, 1.4, "fur", sec=8), 0, haut=TETE)
+    fourrure(masse(m, neck, "cou", (0, 24.0, -21.6), (8.0, 7.0, 3.8), "fur", sec=12, bouts=(0.0, 0.0)), 99, dens=0.6)   # brun foncé
+    # ------------------------------------------------------------------ tête : bloc net à faces planes, pièces séparées
+    head = m.bone("head", neck, (0, 26.0 + DYH, -24.6 + DZH))   # pivot inchangé (0 ; 27,2 ; −25,2)
+    hw, hy0, hy1 = HEAD_W / 2, HEAD_Y0, HEAD_Y0 + HEAD_H         # demi-largeur, bas, haut du bloc
+    zf, zb = HEAD_ZF, HEAD_ZF + HEAD_D                           # face avant, face arrière
+    X = lambda a, b: (min(a, b), max(a, b))
+    # bloc principal : arêtes verticales abattues de 1 px (deux cubes en croix), dessus clair, côtés plus foncés
+    bloc(m, head, "crane", (-hw, hy0, zf + 1.0), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE)
+    bloc(m, head, "crane_l", (-hw + 1.0, hy0 + 0.02, zf), (hw - 1.0, hy1 - 0.02, zb), "ours_tete", TONS_TETE)
+    # arcade : le haut de la face avant déborde au-dessus des yeux (dessous sombre : les yeux sont dans l'ombre)
+    ya = hy0 + HEAD_H * ARC_Y
+    bloc(m, head, "arcade", (-hw + 0.5, ya, zf - ARC), (hw - 0.5, hy1 - 0.04, zf + 0.6), "ours_tete", TONS_TETE)
+    bloc(m, head, "arcade_ombre", (-hw + 1.0, ya - 1.2, zf - 0.06), (hw - 1.0, ya, zf + 0.2), "ours_tete", {"north": 4})
+    # museau : boîte qui sort du bas-milieu de la face avant, dessus à 45 % de la hauteur, beige clair uni
+    ym1 = hy0 + HEAD_H * MUZ_TOP
+    ym0 = ym1 - MUZ_H
+    zm = zf - MUZ_D                                               # bout du museau
+    bloc(m, head, "museau", (-MUZ_W / 2, ym0, zm), (MUZ_W / 2, ym1, zf + 0.5), "ours_museau", TONS_MUSEAU)
+    # truffe noire à cheval sur l'arête haut-avant du museau (noire dessus et devant), qui déborde un peu
+    bloc(m, head, "truffe", (-NEZ[0] / 2, ym1 - NEZ[1] * 0.62, zm - 0.6), (NEZ[0] / 2, ym1 + NEZ[1] * 0.38, zm + NEZ[2] - 0.6), "noir",
+         {"up": 2, "north": 3, "west": 3, "east": 3, "south": 3, "down": 4})
+    # bouche : fente sombre entre museau et mâchoire ; mâchoire en retrait de 0,6 px
+    m.box(head, "bouche", (-MUZ_W / 2 + 0.6, ym0 - 0.4, zm + 0.3), (MUZ_W / 2 - 0.6, ym0, zf + 0.2), "oeil_sombre")
+    bloc(m, head, "machoire", (-MAC[0] / 2, ym0 - 0.4 - MAC[1], zm + 0.6), (MAC[0] / 2, ym0 - 0.4, zf + 0.2), "ours_museau",
+         dict(TONS_MUSEAU, north=2, west=3, east=3))
+    # yeux sombres à reflet blanc, de part et d'autre du haut du museau, sous l'arcade
     for s, k in SIDES:
-        m.box(head, "sourcil_" + k, (min(s * 4.4, s * 8.2), 30.4, zf - 0.7), (max(s * 4.4, s * 8.2), 31.4, zf + 0.3), "fur",
-              **dict(CLAIR, bias=0.2))
-    # joues en touffes de fourrure sur les côtés : la tête s'arrondit
+        xa, xb = X(s * (MUZ_W / 2 + 0.3), s * (MUZ_W / 2 + 0.3 + OEIL))
+        m.box(head, "oeil_" + k, (xa, ya - OEIL - 0.1, zf - 0.15), (xb, ya - 0.1, zf + 0.1), "oeil_sombre")
+        xa, xb = X(s * (MUZ_W / 2 + 0.3 + OEIL * 0.5), s * (MUZ_W / 2 + 0.3 + OEIL))
+        m.box(head, "oeil_reflet_" + k, (xa, ya - OEIL * 0.5 - 0.1, zf - 0.25), (xb, ya - 0.1, zf - 0.1), "ivoire_blanc")
+    # sangle de laiton en travers du dessus (descend sur les joues), boucle relevée sur le côté gauche
+    zs0, zs1 = SANGLE_Z, SANGLE_Z + 2.0
+    m.box(head, "sangle_tete", (-hw - 0.25, hy1, zs0), (hw + 0.25, hy1 + 0.6, zs1), "laiton")
     for s, k in SIDES:
-        fourrure(masse(m, head, "bajoue_" + k, (s * 8.6, 23.0, -30.8), (3.0, 5.0, 5.2), "fur", sec=12, bouts=(0.35, 0.35),
-                       sec_bout=(2,), echelons=((1.0, 0.7),)), 0, haut=TETE)
-        fourrure(masse(m, head, "bajoue_touffe_" + k, (s * 10.0, 21.4, -29.0), (2.2, 2.4, 3.4), "fur", sec=8, bouts=(0.4, 0.4),
-                       sec_bout=(2,), echelons=((1.0, 0.65),)), 0, haut=TETE)
-    # museau court, large et haut, beige clair ; grosse truffe noire en haut à l'avant, ligne de bouche, menton rond
-    zm = zf - MUZ_L   # avant du museau
-    for e in m.rbox(head, "museau", (-6.6, 18.6, zm + 0.5), (6.6, 27.6, zf + 0.8), "fur", c=1.8, axis="z", diag=True):
-        e.opts.update(MUSEAU)
-    for e in m.rbox(head, "museau_bout", (-5.4, 19.8, zm), (5.4, 26.4, zm + 0.7), "fur", c=1.2, axis="z", diag=False):
-        e.opts.update(MUSEAU)   # arête avant adoucie
-    m.rbox(head, "truffe", (-3.8, 24.2, zm - 0.3), (3.8, 27.9, zm + 2.1), "noir", c=0.9, axis="z", diag=False)
-    m.box(head, "bouche", (-0.3, 21.4, zm - 0.1), (0.3, 24.2, zm + 0.05), "noir")
-    m.box(head, "bouche_l", (-3.4, 21.0, zm - 0.1), (3.4, 21.5, zm + 0.05), "noir")
-    for e in masse(m, head, "menton", (0, 18.4, (zm + 0.5 + zf + 0.8) / 2), (5.2, 2.0, (zf + 0.3 - zm) / 2), "fur", sec=8, bouts=(0.45, 0.0), sec_bout=(2,),
-                   echelons=((1.0, 0.7),)):
-        e.opts.update(MUSEAU, bias=0.1)
-    # petits yeux noirs à point blanc, sur la face avant au-dessus du museau, bien écartés
+        xa, xb = X(s * hw, s * (hw + 0.25))
+        m.box(head, "sangle_tete_" + k, (xa, hy1 - 6.5, zs0), (xb, hy1, zs1), "laiton")
+    m.box(head, "boucle_tete", (-6.0, hy1 + 0.4, zs0 - 0.6), (-2.6, hy1 + 1.3, zs1 + 0.6), "laiton")
+    m.box(head, "boucle_tete_c", (-5.2, hy1 + 1.25, zs0 + 0.1), (-3.4, hy1 + 1.45, zs1 - 0.1), "fer")
+    # oreilles aux coins haut-arrière : bloc trapu au coin extérieur coupé ; devant, rebord en « C » (dessus, côté
+    # extérieur épais, côté intérieur mince) autour d'un creux sombre tourné vers l'avant
     for s, k in SIDES:
-        m.box(head, "oeil_" + k, (min(s * 5.0, s * 7.2), 28.2, zf - 0.25), (max(s * 5.0, s * 7.2), 30.2, zf + 0.2), "oeil_sombre")
-        m.box(head, "oeil_reflet_" + k, (min(s * 5.4, s * 6.2), 29.2, zf - 0.4), (max(s * 5.4, s * 6.2), 30.0, zf - 0.2), "ivoire")
-    # sangle de cuir et boucle de laiton sur le dessus du crâne
-    m.box(head, "sangle_tete", (-4.2, top - 0.3, -31.4), (4.2, top + 0.3, -29.8), "cuir", stitch=False)
-    m.box(head, "boucle_tete", (-1.8, top - 0.1, -31.8), (1.8, top + 0.6, -29.4), "laiton")
-    m.box(head, "boucle_tete_c", (-0.8, top + 0.4, -31.0), (0.8, top + 0.8, -30.2), "fer")
-    # oreilles rondes aux deux coins du haut, intérieur sombre, penchées sur le biseau du crâne
-    for s, k in SIDES:
-        o = (s * 8.6, top - 3.0, -30.6)
-        ear = m.bone("ear_" + k, head, o)
-        er = dict(rot=(0, 0, -s * EAR_TILT), origin=o)
-        m.rbox(ear, "oreille_" + k, (s * 8.6 - 3.5, top - 4.0, -32.2), (s * 8.6 + 3.5, top + 3.0, -29.0), "fur", c=1.6, axis="z",
-               diag=False, **er, **TETE)
-        m.box(ear, "oreille_creux_" + k, (min(s * 7.0, s * 10.2), top - 2.2, -32.45), (max(s * 7.0, s * 10.2), top + 1.6, -32.2),
-              "fur", **er, **SOMBRE)
+        xo, xi = s * hw, s * (hw - EAR)
+        ey0, ey1 = hy1 - EAR_IN, hy1 - EAR_IN + EAR
+        ez0, ez1 = EAR_Z, EAR_Z + EAR_D
+        r = EAR_D * 0.4                                           # épaisseur du rebord devant le fond
+        ear = m.bone("ear_" + k, head, (s * (hw - EAR / 2), hy1 - 0.5, (ez0 + ez1) / 2))
+        xa, xb = X(xi, xo)
+        bloc(m, ear, "oreille_" + k, (xa, ey0, ez0 + r), (xb, ey1 - 1.0, ez1), "ours_tete", TONS_TETE)
+        x0, x1 = X(xi, xo - s * 1.0)
+        bloc(m, ear, "oreille_l_" + k, (x0, ey0 + 0.02, ez0 + r + 0.02), (x1, ey1, ez1 - 0.02), "ours_tete", TONS_TETE)
+        bloc(m, ear, "oreille_haut_" + k, (x0, ey1 - 1.6, ez0), (x1, ey1, ez0 + r), "ours_tete", TONS_TETE)
+        x0, x1 = X(xo - s * 2.0, xo)
+        bloc(m, ear, "oreille_bord_" + k, (x0, ey0, ez0), (x1, ey1 - 1.0, ez0 + r), "ours_tete", TONS_TETE)
+        x0, x1 = X(xi, xi + s * 0.8)
+        bloc(m, ear, "oreille_int_" + k, (x0, ey0, ez0), (x1, ey1 - 1.6, ez0 + r), "ours_tete", TONS_TETE)
+        c0, c1 = X(xi + s * 0.8, xo - s * 2.0)
+        bloc(m, ear, "oreille_creux_" + k, (c0, ey0, ez0 + r - 0.12), (c1, ey1 - 1.6, ez0 + r), "ours_creux", {"north": 3})
+        m.rotate_bone(ear, (0, -s * EAR_YAW, 0), about=(xo, ey0, ez0))   # creux tourné vers l'extérieur (visible de 3/4)
     for e in neck.children:  # cubes du cou seuls (la tête a déjà monté)
         if not isinstance(e, montlib.Bone):
             for a_ in ("frm", "to", "origin"):

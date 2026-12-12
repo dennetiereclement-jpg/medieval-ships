@@ -25,6 +25,23 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from montlib import euler_zyx, rot_bb  # noqa: E402
+import montlib  # noqa: E402
+
+
+def p_uni(w, h, face, rng, o):
+    """Peintre « uni » (pièces en blocs nets) : un ton de palette par face, grain à peine visible (± 1,5 %), dégradé
+    vertical des flancs compensé (la face reste d'un ton), lisière d'un pixel plus sombre en bas des flancs : deux tons
+    par face au plus. Le dessous garde l'assombrissement commun de build_texture."""
+    c = montlib.pal(o.get("pal", "noir"))[o.get("tone", 2)]
+    img = c[None, None, :] * (0.985 + 0.03 * rng.random((h, w)))[..., None]
+    if face in ("north", "south", "east", "west") and h > 1:
+        img = img / np.linspace(1.05, 0.85, h)[:, None, None]
+        if h >= 4 and o.get("lisiere", True):
+            img[-1] *= 0.88
+    return np.concatenate([img, np.full((h, w, 1), 255.0)], axis=2)
+
+
+montlib.PAINTERS.setdefault("uni", p_uni)   # ajout au registre (montlib inchangé)
 
 # ====================================================================== volumes
 
@@ -314,7 +331,6 @@ def planche(r, out, titre, avant=None):
 
 
 def main():
-    import montlib
     import rendu
     ap = argparse.ArgumentParser()
     ap.add_argument("model")
