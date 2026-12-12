@@ -116,6 +116,8 @@ def build():
     neck = m.bone("neck", body, (0, 19.6, -13.4))
     fur(m, neck, "cou", (-5.6, 16.8, -19.2), (5.6, 25.6, -11.8))
     fur(m, neck, "cou_gorge", (-4.8, 15.0, -19.4), (4.8, 17.0, -16.8), clair=True)
+    for x in (-2.4, 0.0, 2.4):
+        m.cbox(neck, "jabot", (x, 15.2, -19.8), (2.6, 3.4, 2.2), "fur", rot=(22, 0, 0), origin=(x, 16.6, -19.0), **FUR_CLAIR)
     # dessus : rangées de mèches pointues couchées vers l'arrière, juste derrière les oreilles
     rows = ((-15.6, 7.0, 2.2), (-13.6, 8.6, 2.6), (-11.4, 9.0, 2.6))
     for i, (z, h, d) in enumerate(rows):
@@ -174,6 +176,10 @@ def build():
               origin=o, **FUR_CLAIR)
         m.box(ear, "oreille_creux_" + k, (s * 3.0, 26.8, -23.4), (s * 5.2, 30.0, -23.15), "noir", rot=(0, 0, s * -10),
               origin=o)
+    for s_, k_ in SIDES:
+        for (y, z) in ((19.6, -20.4), (16.8, -20.0)):
+            m.cbox(head, "joue_touffe_" + k_, (s_ * 7.2, y, z), (2.6, 3.2, 2.6), "fur", rot=(0, s_ * -26, s_ * -24),
+                   origin=(s_ * 6.4, y, z), **FUR_CLAIR)
     m.scale_bone(head, 1.14)
     # ------------------------------------------------------------------ pattes blanches, doigts
     mats = ("fur", "fur", "fur", "fur")
@@ -190,9 +196,9 @@ def build():
     t1 = m.bone("tail", body, (0, 22.6, Z1 + 0.4))
     m.beam(t1, "queue_1", (0, 22.6, Z1 + 0.2), (0, 22.2, Z1 + 4.4), (4.0, 4.2), "fur", extra=0.4, **FUR)
     t2 = m.bone("tail_2", t1, (0, 22.2, Z1 + 4.2))
-    m.beam(t2, "queue_2", (0, 22.2, Z1 + 4.0), (0, 21.2, Z1 + 9.0), (5.8, 6.0), "fur", extra=0.4, **FUR)
+    m.beam(t2, "queue_2", (0, 22.2, Z1 + 4.0), (0, 21.2, Z1 + 9.0), (6.6, 6.8), "fur", extra=0.4, **FUR)
     t3 = m.bone("tail_3", t2, (0, 21.2, Z1 + 8.8))
-    m.beam(t3, "queue_3", (0, 21.2, Z1 + 8.6), (0, 20.6, Z1 + 12.6), (4.6, 4.8), "fur", extra=0.2, **FUR_CLAIR)
+    m.beam(t3, "queue_3", (0, 21.2, Z1 + 8.6), (0, 20.6, Z1 + 12.6), (5.4, 5.6), "fur", extra=0.2, **FUR_CLAIR)
     m.beam(t3, "queue_pointe", (0, 20.6, Z1 + 12.4), (0, 20.4, Z1 + 14.2), (2.8, 3.0), "fur", pal="loup", bias=-0.2)
     return m
 

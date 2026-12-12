@@ -15,11 +15,11 @@ from pieces import SIDES, bedroll, saddle
 
 ID = "raptor_mecanique"
 
-BELLY, BACK = 16.2, 31.2
+BELLY, BACK = 18.4, 32.0
 HW = 6.8
 Z0, Z1 = -11.0, 10.0
-HIP = (5.4, 20.0, 3.0)
-KNEE_Y = 11.6
+HIP = (5.4, 20.8, 3.0)
+KNEE_Y = 12.6
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
 BRUN = {"pal": "raptor_brun", "cell": 3}
@@ -44,7 +44,7 @@ def build():
         m.box(body, "bande_" + k, (min(xin, xin + s * 1.4), BELLY + 0.6, -0.8), (max(xin, xin + s * 1.4), BACK + 0.4, 1.4), "laiton")
         for y in (BELLY + 3.0, BACK - 3.0):
             m.cbox(body, "bande_rivet_" + k, (xin + s * 1.5, y, 0.3), (0.3, 0.8, 0.8), "fer")
-        m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.0, 26.8, 6.0), "x", s, r=3.8, teeth=8, depth=1.0)
+        m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.0, 28.2, 6.8), "x", s, r=3.5, teeth=8, depth=1.0)
         # petits blocs de piston sous la plaque avant
         m.box(body, "piston_bloc_" + k, (min(xin, xin + s * 1.6), BELLY - 1.0, -8.6), (max(xin, xin + s * 1.6), BELLY + 1.8, -4.4),
               "acier", rust=0.4)
@@ -70,13 +70,13 @@ def build():
     m.marker(sb, "seat_0", (0, seat_y, seat_z))
     # ------------------------------------------------------------------ petits bras griffus
     for s, k in SIDES:
-        o = (s * 5.8, 23.0, -10.4)
+        o = (s * 5.8, 24.4, -10.4)
         arm = m.bone("arm_" + k, body, o)
-        m.beam(arm, "bras_" + k, (s * 5.8, 23.4, -10.2), (s * 6.1, 19.6, -13.2), (2.6, 2.8), "fur", extra=0.6, **GRIS)
-        m.beam(arm, "avant_bras_" + k, (s * 6.1, 19.8, -13.2), (s * 6.0, 16.6, -14.6), (2.3, 2.3), "fur", extra=0.4, **BRUN)
-        m.box(arm, "bracelet_" + k, (s * 6.0 - 1.5, 18.4, -14.6), (s * 6.0 + 1.5, 19.6, -12.8), "laiton")
+        m.beam(arm, "bras_" + k, (s * 5.8, 24.8, -10.2), (s * 6.1, 21.0, -13.2), (2.6, 2.8), "fur", extra=0.6, **GRIS)
+        m.beam(arm, "avant_bras_" + k, (s * 6.1, 21.2, -13.2), (s * 6.0, 18.0, -14.6), (2.3, 2.3), "fur", extra=0.4, **BRUN)
+        m.box(arm, "bracelet_" + k, (s * 6.0 - 1.5, 19.8, -14.6), (s * 6.0 + 1.5, 21.0, -12.8), "laiton")
         for dx in (-0.8, 0.0, 0.8):
-            m.beam(arm, "griffe_main_" + k, (s * 6.0 + dx, 16.8, -14.8), (s * 6.0 + dx, 14.8, -15.9), (0.6, 0.7), "ivoire_blanc")
+            m.beam(arm, "griffe_main_" + k, (s * 6.0 + dx, 18.2, -14.8), (s * 6.0 + dx, 16.2, -15.9), (0.6, 0.7), "ivoire_blanc")
     # ------------------------------------------------------------------ cou en S
     neck = m.bone("neck", body, (0, 26.4, -9.6))
     m.beam(neck, "cou_bas", (0, 25.0, -10.2), (0, 31.4, -12.8), (6.0, 7.4), "fur", extra=1.2, **GRIS)
@@ -121,12 +121,13 @@ def build():
     m.box(head, "casque_calotte", (-3.4, 42.4, -16.4), (3.4, 43.0, -12.8), "bronze")
     for x in (-3.4, 0.0, 3.4):
         m.cbox(head, "casque_rivet", (x, 43.2, -17.6), (0.7, 0.3, 0.7), "fer")
-    m.scale_bone(head, 1.28)
+    m.scale_bone(head, 1.38)
+    m.translate_bone(neck, (0, 1.2, 0))
     # ------------------------------------------------------------------ jambes : cuisse blindée, jambe brune, griffes
     for s, k in SIDES:
         hx, hy, hz = s * HIP[0], HIP[1], HIP[2]
         leg = m.bone("leg_" + k, body, (hx, hy, hz))
-        m.beam(leg, "cuisse_" + k, (hx, hy + 0.8, hz + 0.6), (hx, KNEE_Y, hz - 2.6), (6.2, 8.6), "fur", extra=0.8, **BRUN)
+        m.beam(leg, "cuisse_" + k, (hx, hy + 0.8, hz + 0.6), (hx, KNEE_Y, hz - 2.6), (5.9, 8.6), "fur", extra=0.8, **BRUN)
         # plaque de hanche grise, rivets dorés
         m.box(leg, "hanche_" + k, (min(hx + s * 2.9, hx + s * 3.8), hy - 5.6, hz - 3.8), (max(hx + s * 2.9, hx + s * 3.8), hy + 0.2, hz + 2.8),
               "acier_riv", rust=0.45, border=("acier_sombre", 1), rivet_step=3)
