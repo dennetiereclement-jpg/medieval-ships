@@ -1,0 +1,46 @@
+{
+  "id": "diligence_imperiale",
+  "sorte": "attele",
+  "modele": "medievalships:montures/diligence_imperiale",
+  "taille": [
+    2.5,
+    3.6
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 2.8,
+    "course": 7.5,
+    "acceleration": 2.6,
+    "virage": 4.0,
+    "recul": 1.4
+  },
+  "pas_hauteur": 1.0,
+  "places": 5,
+  "camera": {
+    "distance": 9.0,
+    "hauteur": 3.4
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.caravan.wheels_medium_loop",
+    "cri": "medievalships:vehicle.wood.creak_small",
+    "souffle": "medievalships:vehicle.caravan.grelots",
+    "meca": "medievalships:vehicle.caravan.body_rattle"
+  },
+  "attelage": {
+    "animal": "cheval_mecanique",
+    "nombre": 2,
+    "positions": [
+      [
+        -0.7,
+        0.0,
+        -4.15
+      ],
+      [
+        0.7,
+        0.0,
+        -4.15
+      ]
+    ]
+  }
+}

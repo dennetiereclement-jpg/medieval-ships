@@ -1,0 +1,237 @@
+"""Monture 11 -- PETITE CHARRETTE DE VOYAGE (1.50.0, equipe V1) : deux grandes roues a jante de fer boulonnee et
+moyeu de laiton, caisse de bois dore renforcee de ferrures, coffre avant, banquette rouge, haut dossier sculpte au
+lion, petit toit de poutres sombres sur quatre poteaux, lanterne allumee pendue a l'angle avant gauche, brancards
+de bois clair et leur bequille, embleme au lion PEINT sur le flanc et sur l'arriere (pas de banniere pendante).
+
+Attelage : 1 cheval_mecanique entre les brancards (hitch_0). Places : 2 (seat_0 conducteur, seat_1 a sa droite).
+Usage : python3 tools/montures/V1/charrette_voyage.py"""
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vlib as L  # noqa: E402
+import vtex  # noqa: E402
+
+MID = "charrette_voyage"
+R = 0.6             # rayon des roues
+AXZ = 0.48          # essieu (vers l'arriere, comme sur l'image)
+WX = 0.98           # plan median des roues
+FL = 0.72           # dessus du plancher
+HITCH = (0.0, 0.0, -3.4)
+
+
+def build():
+    m = L.Model(MID, vtex.Atlas(11))
+    root = m.root
+    body = m.bone("body", root, (0, R, AXZ))
+
+    # -------------------------------------------------- chassis et plancher
+    for sx in (-1, 1):
+        m.box(body, "longeron", (sx * 0.6 - 0.07, FL - 0.22, -1.18), (sx * 0.6 + 0.07, FL - 0.08, 1.08), "dbeam")
+        # jupe : planches de flanc sous le plancher (caisse haute, comme sur l'image)
+        m.box(body, "jupe", (sx * 0.78 - 0.04, 0.36, -1.18), (sx * 0.78 + 0.04, FL, 1.08),
+              {"all": "planks", "up": None})
+        m.box(body, "jupe_bas", (sx * 0.78 - 0.06, 0.31, -1.2), (sx * 0.78 + 0.06, 0.38, 1.1), "dbeam")
+    for z in (-1.05, -0.3, 0.95):
+        m.box(body, "traverse", (-0.67, FL - 0.2, z - 0.06), (0.67, FL - 0.08, z + 0.06), "dbeam")
+    m.box(body, "plancher", (-0.78, FL - 0.08, -1.2), (0.78, FL, 1.1), {"all": "planks", "up": "floor"})
+    m.box(root, "essieu", (-0.86, R - 0.055, AXZ - 0.055), (0.86, R + 0.055, AXZ + 0.055), "darkiron")
+    for sx in (-1, 1):
+        m.box(body, "bride", (sx * 0.6 - 0.09, R - 0.08, AXZ - 0.08), (sx * 0.6 + 0.09, FL - 0.06, AXZ + 0.08),
+              "ironriv")
+        m.box(root, "bride_e", (sx * 0.84 - 0.03, R - 0.075, AXZ - 0.075), (sx * 0.84 + 0.03, R + 0.075,
+                                                                            AXZ + 0.075), "brass")
+
+    # -------------------------------------------------- coffre avant
+    y1 = 1.4
+    m.box(body, "coffre_av", (-0.76, FL, -1.18), (0.76, y1, -0.46), {"all": "planks", "north": "planks_v"})
+    m.box(body, "coffre_couv", (-0.8, y1, -1.22), (0.8, y1 + 0.06, -0.42), "lbeam")
+    m.box(body, "pare_choc", (-0.84, 0.5, -1.32), (0.84, 0.74, -1.18), "beam")
+    m.box(body, "pare_choc_fer", (-0.8, 0.55, -1.345), (0.8, 0.69, -1.32), "strap")
+    for sx in (-1, 1):
+        m.box(body, "embout_pc", (sx * 0.86 - 0.1 * (sx > 0), 0.48, -1.375), (sx * 0.86 + 0.1 * (sx < 0), 0.76,
+                                                                               -1.16), "gold")
+        for z in (-1.18, -0.46):
+            m.box(body, "coin", (sx * 0.76 - 0.05, FL, z - 0.05), (sx * 0.76 + 0.05, y1, z + 0.05), "gold")
+    for y in (0.92, 1.18):
+        m.box(body, "galon_av", (-0.72, y - 0.025, -1.2), (0.72, y + 0.025, -1.18), "trim")
+        for sx in (-1, 1):
+            m.box(body, "galon_fl", (sx * 0.76 - 0.01, y - 0.025, -1.14), (sx * 0.76 + 0.01, y + 0.025, -0.5),
+                  "trim")
+    for x in (-0.4, 0.4):
+        m.box(body, "penture", (x - 0.05, 0.8, -1.225), (x + 0.05, 1.36, -1.18), "strap")
+    m.box(body, "serrure", (-0.08, 1.0, -1.23), (0.08, 1.12, -1.18), "gold")
+
+    # -------------------------------------------------- flancs de l'habitacle, banquette, dossier sculpte
+    for sx in (-1, 1):
+        m.box(body, "ridelle", (sx * 0.76 - 0.03, FL, -0.46), (sx * 0.76 + 0.03, 1.34, 0.5), "planks")
+        m.box(body, "lisse", (sx * 0.76 - 0.075, 1.34, -0.46), (sx * 0.76 + 0.075, 1.43, 0.5), "brassb")
+        m.box(body, "montant_r", (sx * 0.76 - 0.085, FL - 0.02, 0.0), (sx * 0.76 + 0.085, 1.34, 0.1), "beam")
+    bench_y = 1.18
+    m.box(body, "caisson_banc", (-0.7, FL, 0.04), (0.7, bench_y - 0.1, 0.48), "planks_v")
+    m.box(body, "banc", (-0.72, bench_y - 0.1, 0.02), (0.72, bench_y - 0.04, 0.5), "lbeam")
+    m.box(body, "coussin", (-0.66, bench_y - 0.04, 0.05), (0.66, bench_y + 0.03, 0.47), "cushion")
+    y2 = 1.98
+    m.box(body, "dossier", (-0.76, FL, 0.5), (0.76, y2, 1.08), {"all": "planks_v", "up": "planks"})
+    m.box(body, "dossier_couv", (-0.8, y2, 0.46), (0.8, y2 + 0.06, 1.12), "lbeam")
+    m.box(body, "dossier_coussin", (-0.62, bench_y + 0.06, 0.44), (0.62, 1.62, 0.5), "cushion")
+    for sx in (-1, 1):
+        m.box(body, "panneau_lion", (sx * 0.76 - 0.025, 1.12, 0.56), (sx * 0.76 + 0.025, 1.86, 1.02),
+              {"all": "lbeam", ("east" if sx > 0 else "west"): "lion_carved"})
+        for z in (0.5, 1.08):
+            m.box(body, "coin", (sx * 0.76 - 0.05, FL, z - 0.05), (sx * 0.76 + 0.05, y2, z + 0.05), "gold")
+        m.box(body, "galon_d", (sx * 0.76 - 0.01, 0.9, 0.54), (sx * 0.76 + 0.01, 0.95, 1.04), "trim")
+    m.box(body, "galon_ar", (-0.72, 1.6, 1.08), (0.72, 1.65, 1.1), "trim")
+    m.box(body, "galon_ar", (-0.72, 0.9, 1.08), (0.72, 0.95, 1.1), "trim")
+    for x in (-0.45, 0.0):
+        m.box(body, "penture_ar", (x - 0.05, 1.0, 1.08), (x + 0.05, 1.55, 1.1), "strap")
+    # emblemes peints (a la place des bannieres de l'image)
+    L.plaque(m, body, (0.42, 1.22, 1.08 + 1.0 / 32 + 0.02), 0.36, 0.56, "south", "emblem_wood")
+    for sx in (-1, 1):
+        L.plaque(m, body, (sx * (0.82 + 1.0 / 32), 0.86, -0.42), 0.48, 0.88, "east" if sx > 0 else "west",
+                 "emblem_wood")
+
+    # -------------------------------------------------- toit sur quatre poteaux
+    yt = 2.32
+    for (x, z) in [(-0.74, -0.44), (0.74, -0.44), (-0.74, 1.0), (0.74, 1.0)]:
+        L.post(m, body, x, z, (y1 + 0.06) if z < 0 else (y2 + 0.06), yt, s=0.13, mat="lbeam")
+    for sx in (-1, 1):
+        m.box(body, "sabliere", (sx * 0.74 - 0.08, yt, -1.72), (sx * 0.74 + 0.08, yt + 0.16, 1.18), "dbeam")
+    for z in (-1.62, -0.44, 0.28, 1.0):
+        x0 = -1.14 if z == -1.62 else -0.98
+        x1 = 0.98
+        m.box(body, "chevron", (x0, yt + 0.16, z - 0.08), (x1, yt + 0.32, z + 0.08), "dbeam")
+    m.box(body, "chevron_m", (-0.98, yt + 0.16, -1.11), (0.98, yt + 0.32, -0.95), "dbeam")
+    m.box(body, "toit", (-0.9, yt + 0.32, -1.76), (0.9, yt + 0.38, 1.22), "dplanks")
+    m.box(body, "faitage", (-0.09, yt + 0.38, -1.78), (0.09, yt + 0.5, 1.24), "dbeam")
+    for x in (-0.5, 0.5):
+        m.box(body, "latte", (x - 0.06, yt + 0.38, -1.72), (x + 0.06, yt + 0.43, 1.18), "dbeam")
+    # jambes de force des sablieres en porte-a-faux
+    for sx in (-1, 1):
+        m.beam(body, "jambe", (sx * 0.74, yt - 0.42, -0.46), (sx * 0.74, yt + 0.02, -1.05), 0.08, 0.08, "dbeam")
+    for sx in (-1, 1):
+        for z in (-1.62, 1.0):
+            m.box(body, "equerre", (sx * 0.74 - 0.105, yt - 0.03, z - 0.105),
+                  (sx * 0.74 + 0.105, yt + 0.19, z + 0.105), "ironriv")
+        for z in (-0.44, 0.28):
+            m.box(body, "equerre", (sx * 0.74 - 0.105, yt + 0.02, z - 0.105), (sx * 0.74 + 0.105, yt + 0.12,
+                                                                               z + 0.105), "ironriv")
+    for (x, z) in ((-1.14, -1.62), (0.98, -1.62), (-0.98, 1.0), (0.98, 1.0), (-0.98, -0.44), (0.98, -0.44),
+                   (-0.98, 0.28), (0.98, 0.28), (-0.98, -1.03), (0.98, -1.03)):
+        sx = 1 if x > 0 else -1
+        m.box(body, "embout", (x - 0.06 * (sx < 0), yt + 0.14, z - 0.1),
+              (x + 0.06 * (sx > 0), yt + 0.34, z + 0.1), "iron" if abs(z) < 0.5 or abs(z + 1.03) < 0.1 else "gold")
+    # lanterne pendue au bout du chevron avant gauche (toit en porte-a-faux)
+    lb, top = L.lantern(m, body, 0, (-1.1, yt + 0.16, -1.62), w=0.38, gh=0.42, drop=0.16)
+    m.marker("smoke_0", top + [0, 0.12, 0], body)
+
+    # -------------------------------------------------- garde-boue de fer au-dessus des roues
+    for sx in (-1, 1):
+        for (dz, ang) in ((-0.5, 38), (-0.2, 12), (0.2, -12), (0.5, -38)):
+            a = np.radians(ang)
+            yy = R + (R + 0.22) * np.cos(np.radians(abs(ang)))
+            zz = AXZ + (R + 0.22) * np.sin(np.radians(-ang))
+            m.cbox(body, "garde_boue", (sx * WX, yy, zz), (0.3, 0.06, 0.3), {"all": "iron", "up": "ironriv"},
+                   rot=(ang, 0, 0))
+
+    # -------------------------------------------------- roues
+    for sx, nm in ((-1, "wheel_l"), (1, "wheel_r")):
+        L.wheel(m, root, nm, (sx * WX, R, AXZ), R, width=0.22, n_rim=12, spokes=8, rim_h=0.15, hub_s=0.32, side=sx,
+                spoke_w=0.08, mat_hub="gold")
+
+    # -------------------------------------------------- brancards (suivent le cheval) et leur bequille
+    zv = -1.25                                        # volee sous l'avant, pivot sur la cheville
+    m.box(body, "cheville", (-0.04, 0.42, zv - 0.04), (0.04, FL - 0.08, zv + 0.04), "iron")
+    shaft = m.bone("shaft", body, (0, 0.36, zv))
+    m.box(shaft, "volee", (-0.58, 0.3, zv - 0.06), (0.58, 0.42, zv + 0.06), "beam")
+    tipz = HITCH[2] - 0.7
+    for sx in (-1, 1):
+        a = np.array([sx * 0.5, 0.36, zv])          # evases : les genoux du cheval passent entre les brancards
+        b = np.array([sx * 0.94, 0.86, tipz])
+        m.beam(shaft, "brancard", a, b, 0.11, 0.12, "lbeam")
+        lo, hi = sorted((sx * 0.58, sx * 0.62))
+        m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
+        m.box(shaft, "bout", (b[0] - 0.075, b[1] - 0.075, b[2] - 0.09), (b[0] + 0.075, b[1] + 0.075, b[2] + 0.03),
+              "gold")
+        m.box(shaft, "bequille", (b[0] - 0.05, 0.08, b[2] + 0.05), (b[0] + 0.05, b[1] - 0.06, b[2] + 0.15), "beam")
+        m.box(shaft, "pied", (b[0] - 0.08, 0.0, b[2] + 0.02), (b[0] + 0.08, 0.08, b[2] + 0.18), "dbeam")
+        m.box(shaft, "frette", (b[0] - 0.07, 0.48, b[2] + 0.03), (b[0] + 0.07, 0.54, b[2] + 0.17), "iron")
+        m.box(shaft, "frette", (b[0] - 0.07, 0.16, b[2] + 0.03), (b[0] + 0.07, 0.22, b[2] + 0.17), "iron")
+    pal = a + (b - a) * ((-1.45 - zv) / (tipz - zv))   # palonnier sous le pare-choc, devant la queue du cheval
+    m.box(shaft, "palonnier", (-0.62, pal[1] - 0.055, pal[2] - 0.05), (0.62, pal[1] + 0.055, pal[2] + 0.05), "beam")
+    m.marker("hitch_0", HITCH, root)
+
+    # -------------------------------------------------- places
+    m.marker("seat_0", (-0.34, bench_y + 0.03, 0.26), body)
+    m.marker("seat_1", (0.34, bench_y + 0.03, 0.26), body)
+    return m
+
+
+FICHE = {
+    "id": MID,
+    "sorte": "attele",
+    "modele": "medievalships:montures/" + MID,
+    "taille": [2.2, 2.7],
+    "echelle": 1.0,
+    "allure": "roues",
+    "vitesse": {"pas": 3.0, "course": 8.0, "acceleration": 3.2, "virage": 5.0, "recul": 1.6},
+    "pas_hauteur": 1.0,
+    "places": 2,
+    "camera": {"distance": 7.0, "hauteur": 2.6},
+    "sons": {"pas": "medievalships:vehicle.caravan.wheels_medium_loop", "cri": "medievalships:vehicle.wood.creak_small",
+             "souffle": "medievalships:vehicle.caravan.harness_jingle", "meca": "medievalships:vehicle.wood.wheel_creak"},
+    "attelage": {"animal": "cheval_mecanique", "nombre": 1, "positions": [list(HITCH)]},
+}
+
+REQUIRED = ["root", "body", "seat_0", "seat_1", "wheel_l", "wheel_r", "shaft", "hitch_0", "lantern_0", "glow_0",
+            "smoke_0"]
+
+
+def cams():
+    t = (0.0, 1.25, -0.6)
+    return {
+        "ref": L.cam_eye(64, 8.6, 1.35, 3.5, center=(0.0, -1.1), fov=42),
+        "views": [
+            ("Profil gauche", L.cam(90, 4, 11, t, fov=30)),
+            ("Face avant", L.cam(0, 8, 11, t, fov=30)),
+            ("Arrière", L.cam(180, 10, 9, t, fov=30)),
+            ("Trois-quarts arrière droit", L.cam(-140, 18, 10, t, fov=30)),
+            ("Dessus", L.cam(90, 80, 11, t, fov=30)),
+        ],
+    }
+
+
+def poses():
+    c = L.cam(55, 18, 9.5, (0, 1.2, -0.6), fov=32)
+    return [
+        ("Roues tournées, lanterne ±25°", {"wheel_l": (40, 0, 0), "wheel_r": (40, 0, 0), "lantern_0": (25, 0, 20)}, c),
+        ("Brancards ±12° (virage)", {"shaft": (0, 12, 0), "lantern_0": (-25, 0, -20)}, c),
+        ("Caisse : tangage 5° / roulis 2,5°", {"body": (5, 0, 2.5), "shaft": (0, -12, 0)}, c),
+    ]
+
+
+def checks():
+    """Poses extremes que le socle peut jouer : rien ne doit traverser."""
+    out = []
+    for yaw in (-15, 15):
+        for pitch in (-10, 10):
+            out.append(("brancards lacet %+d tangage %+d" % (yaw, pitch), {"shaft": (pitch, yaw, 0)}, ["shaft"], []))
+    # deux roues : la caisse bascule sur l'essieu (tangage) mais ne roule guere entre les grandes roues
+    for rx, rz in ((5, 2.5), (-5, -2.5), (5, -2.5), (-5, 2.5)):
+        out.append(("caisse %+g / %+g" % (rx, rz), {"body": (rx, 0, rz)}, ["body"], ["essieu", "bride_e"]))
+    for a in (-25, 25):
+        out.append(("lanterne tangage %+d" % a, {"lantern_0": (a, 0, 0)}, ["lantern_0"], []))
+        out.append(("lanterne roulis %+d" % a, {"lantern_0": (0, 0, a)}, ["lantern_0"], []))
+    return out
+
+
+def main():
+    m = build()
+    return L.write_all(m, FICHE, cams(), "11_charrette_voyage.png", REQUIRED, ["wheel_l", "wheel_r"], poses(),
+                       checks=checks())
+
+
+if __name__ == "__main__":
+    main()

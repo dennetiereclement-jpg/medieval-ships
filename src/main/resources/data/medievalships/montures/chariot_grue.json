@@ -1,0 +1,42 @@
+{
+  "id": "chariot_grue",
+  "sorte": "attele",
+  "modele": "medievalships:montures/chariot_grue",
+  "taille": [
+    2.4,
+    3.2
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 2.2,
+    "course": 5.5,
+    "acceleration": 1.8,
+    "virage": 3.0,
+    "recul": 1.0
+  },
+  "pas_hauteur": 1.0,
+  "places": 2,
+  "camera": {
+    "distance": 9.5,
+    "hauteur": 3.4
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.caravan.wheels_slow_loop",
+    "cri": "medievalships:vehicle.metal.creak",
+    "souffle": "medievalships:vehicle.steam.hiss",
+    "meca": "medievalships:vehicle.rope.pulley"
+  },
+  "attelage": {
+    "animal": "ours_mecanique",
+    "nombre": 1,
+    "positions": [
+      [
+        0.0,
+        0.0,
+        -4.3
+      ]
+    ]
+  },
+  "fumee": "vapeur"
+}

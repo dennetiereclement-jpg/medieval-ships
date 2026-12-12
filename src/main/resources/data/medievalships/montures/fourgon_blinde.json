@@ -1,0 +1,42 @@
+{
+  "id": "fourgon_blinde",
+  "sorte": "attele",
+  "modele": "medievalships:montures/fourgon_blinde",
+  "taille": [
+    2.6,
+    3.5
+  ],
+  "echelle": 1.0,
+  "allure": "roues",
+  "vitesse": {
+    "pas": 1.8,
+    "course": 4.5,
+    "acceleration": 1.4,
+    "virage": 2.6,
+    "recul": 0.9
+  },
+  "pas_hauteur": 1.0,
+  "places": 5,
+  "camera": {
+    "distance": 11.0,
+    "hauteur": 3.8
+  },
+  "sons": {
+    "pas": "medievalships:vehicle.caravan.wheels_slow_loop",
+    "cri": "medievalships:vehicle.chain.clank",
+    "souffle": "medievalships:vehicle.steam.hiss",
+    "meca": "medievalships:vehicle.metal.pressure_groan"
+  },
+  "attelage": {
+    "animal": "triceratops_mecanique",
+    "nombre": 1,
+    "positions": [
+      [
+        0.0,
+        0.0,
+        -5.1
+      ]
+    ]
+  },
+  "fumee": "vapeur"
+}
