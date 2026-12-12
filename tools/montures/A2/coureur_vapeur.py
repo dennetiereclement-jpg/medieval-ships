@@ -20,20 +20,20 @@ MATS = {
     "feather_light": ("feather", dict(base="c2a87e", spots=[("ae946a", 0.20, 2, 3)])),
     "feather_shade": ("feather", dict(base="86664a", spots=[("74563c", 0.20, 2, 3)])),
     "feather_wing": ("feather", dict(base="a88a62", spots=[("927450", 0.22, 2, 3), ("bca07a", 0.12, 2, 3)])),
-    "feather_head": ("feather", dict(base="a08460", spots=[("8c7050", 0.22, 2, 3)])),
-    "feather_leg": ("feather", dict(base="7a5232", spots=[("664228", 0.22, 2, 3)])),
+    "feather_head": ("feather", dict(base="c4ae88", spots=[("a68a64", 0.22, 2, 3), ("8a6a48", 0.08, 1, 2)])),
+    "feather_leg": ("feather", dict(base="7a5a3a", spots=[("664a2e", 0.22, 2, 3), ("8e6c48", 0.10, 2, 3)])),
     "plume": ("feather", dict(base="a88c66", spots=[("967a56", 0.18, 2, 3)])),
     # poitrail, devant du cou et éventail de la queue blanc crème (case 07)
-    "plume_blanche": ("feather", dict(base="e2d6bc", spots=[("cfc0a2", 0.22, 2, 3), ("eee4d0", 0.10, 2, 3)])),
-    "plume_creme": ("feather", dict(base="cbb894", spots=[("b8a47e", 0.20, 2, 3)])),
+    "plume_blanche": ("feather", dict(base="e8d6b2", spots=[("cfc0a2", 0.22, 2, 3), ("eee4d0", 0.10, 2, 3), ("9c7c58", 0.07, 1, 2)])),
+    "plume_creme": ("feather", dict(base="d4bc92", spots=[("b8a47e", 0.20, 2, 3)])),
     "plume_dark": ("feather", dict(base="6e5036", spots=[("5c4230", 0.2, 2, 3)])),
     "beak": ("plain", dict(base="dc9c2c", spots=[("c88424", 0.14, 2, 3)])),
     "beak_tip": ("plain", dict(base="b8761e")),
     "beak_low": ("plain", dict(base="c8862a")),
     "beak_dark": ("plain", dict(base="8a5a22")),
     "nostril": ("plain", dict(base="3a2414", noise=2)),
-    "skin_leg": ("plain", dict(base="a0663a", spots=[("8a5430", 0.18, 2, 3)])),
-    "skin_leg_dark": ("plain", dict(base="6e4426")),
+    "skin_leg": ("plain", dict(base="7c5a3c", spots=[("6a4c32", 0.18, 2, 3)])),
+    "skin_leg_dark": ("plain", dict(base="5a4030")),
     "goggle": ("leather", dict(base="3e281a", stitch=False)),
     "goggle_strap": ("leather", dict(base="6a4426", stitch_col="a07850")),
     "saddle": ("leather", dict(base="7a4626", stitch_col="c08a50")),
@@ -85,16 +85,19 @@ def build():
         for k, xc in enumerate(xs):
             m.box(B, "ecaille%d_%d" % (r, k), (xc - 1.0, yt - 2.0, zf - 0.4), (xc + 1.0, yt, zf),
                   "plume_blanche" if (r + k) % 2 == 0 else "plume_creme", rot=(24, 0, 0), origin=(xc, yt, zf))
-    # frange de plumes en dents de scie tout autour du bas du corps
+    # frange du ventre en mèches inclinées vers l'arrière et un peu vers l'extérieur, longueurs alternées
+    mats = ("plume", "plume_creme", "plume_dark")
     for s, sx in (("l", -1), ("r", 1)):
-        for i, z in enumerate((-10.2, -7.6, -5.0, -2.0, 1.0, 4.0, 7.0)):
-            y0 = 7.8 if i % 2 == 0 else 8.8
-            m.box(B, "frange_%s%d" % (s, i), (min(sx * 5.0, sx * 5.9), y0, z), (max(sx * 5.0, sx * 5.9), 11.6, z + 2.6),
-                  "plume_dark" if i % 3 == 1 else "plume")
+        for i, z in enumerate((-10.0, -7.4, -4.8, -2.2, 0.4, 3.0, 5.6, 8.0)):
+            ln = 3.4 if i % 2 == 0 else 2.7
+            o = (sx * 5.3, 11.8, z + 1.2)
+            m.box(B, "frange_%s%d" % (s, i), (min(sx * 4.9, sx * 5.7), 11.8 - ln, z), (max(sx * 4.9, sx * 5.7), 11.8, z + 2.4),
+                  mats[i % 3], rot=(-24, 0, sx * 10), origin=o)
     for i, c in enumerate((-3.1, -1.05, 1.05, 3.1)):
-        m.box(B, "frange_av%d" % i, (c - 1.05, 9.4 if i % 2 == 0 else 10.4, -10.6), (c + 1.05, 13.0, -9.0), "plume_creme")
-        m.box(B, "frange_ar%d" % i, (c - 1.05, 10.2 if i % 2 == 0 else 9.6, 10.4), (c + 1.05, 12.4, 12.0),
-              "plume_dark" if i % 2 == 0 else "plume")
+        m.box(B, "frange_av%d" % i, (c - 1.0, 13.0 - (3.4 if i % 2 == 0 else 2.6), -10.4), (c + 1.0, 13.0, -9.0), "plume_creme",
+              rot=(-18, 0, 0), origin=(c, 13.0, -9.7))
+        m.box(B, "frange_ar%d" % i, (c - 1.0, 12.4 - (2.8 if i % 2 == 0 else 2.2), 10.4), (c + 1.0, 12.4, 11.8),
+              "plume_dark" if i % 2 == 0 else "plume", rot=(-34, 0, 0), origin=(c, 12.4, 11.1))
     # sangle du collier jusqu'à la selle, au-dessus de l'aile
     for s, sx in (("l", -1), ("r", 1)):
         # la sangle du flanc est couchée sur les biseaux (tournée de 45°) : un tronçon sur le tronc, un sur le poitrail
@@ -118,7 +121,7 @@ def build():
         lo, hi = min(sx * 5.5, sx * 7.5), max(sx * 5.5, sx * 7.5)
         m.rbox(w, "aile_" + s, (lo, 14.4, -8.8), (hi, 20.8, -0.8), "feather_wing", c=2.4, cb=1.8, axis="x", corners="all")
         lo2, hi2 = min(sx * 7.5, sx * 7.95), max(sx * 7.5, sx * 7.95)
-        m.rbox(w, "aile_couverture_" + s, (lo2, 16.2, -8.0), (hi2, 20.0, -3.6), "feather_shade", c=1.5, axis="x",
+        m.rbox(w, "aile_couverture_" + s, (lo2, 16.2, -8.0), (hi2, 20.0, -3.6), "feather_light", c=1.5, axis="x",
                corners=[(-1, 1), (-1, -1)])
         m.box(w, "aile_couverture_bord_" + s, (min(sx * 7.5, sx * 7.85), 15.6, -6.8), (max(sx * 7.5, sx * 7.85), 16.2, -3.8),
               "plume_dark")
@@ -174,31 +177,38 @@ def build():
     fwd.__enter__()
     m.bone("neck", (0, 20.5, -8.5), B)
     N = "neck"
-    # cou à section octogonale, collier compris
-    m.rbox(N, "cou_base", (-4.2, 17, -13.0), (4.2, 24, -5.4), {"north": "plume_blanche", "all": "feather_light"}, c=1.4, axis="y")
-    # gorge bombée sous le bec : le cou s'élargit vers l'avant à sa base, plumes blanches en écailles
-    m.rbox(N, "cou_base_avant", (-3.6, 16.2, -15.0), (3.6, 22.6, -13.0), "plume_blanche", c=1.2, axis="y", corners="front")
-    for r, (yt, xs) in enumerate(((20.4, (-1.2, 1.2)), (18.6, (-2.3, 0.0, 2.3)))):
+    # cou épais et plumeux d'un seul tenant avec le poitrail : quatre tronçons octogonaux en S, larges à la base et plus
+    # fins sous la tête, crème à stries brunes ; plumes en écailles devant et qui débordent sur les côtés
+    neck = ((16.2, 23.2, -15.6, -5.0, 5.0, 2.0, 0, (0, 19.0, -10.0)),
+            (22.6, 27.4, -16.0, -8.4, 4.4, 1.9, -9, (0, 22.8, -12.2)),
+            (26.8, 30.8, -16.2, -8.6, 4.2, 1.7, -2, (0, 26.8, -12.4)),
+            (30.2, 33.8, -16.4, -9.0, 3.9, 1.6, 8, (0, 30.2, -12.7)))
+    for i, (y0, y1, z0, z1, hw, cc, ang, o) in enumerate(neck):
+        mat = {"north": "plume_blanche", "all": "plume_blanche" if i < 2 else "feather_head"}
+        m.rbox(N, "cou%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=cc, axis="y", rot=(ang, 0, 0) if ang else None,
+               origin=o if ang else None)
+    for r, (yt, zf, xs, ang) in enumerate(((20.2, -15.6, (-2.4, 0.0, 2.4), 0), (26.4, -16.4, (-1.4, 1.4), -9))):
         for k, xc in enumerate(xs):
-            m.box(N, "cou_ecaille%d_%d" % (r, k), (xc - 1.15, yt - 2.0, -15.4), (xc + 1.15, yt, -15.0),
-                  "plume_creme" if (r + k) % 2 else "plume_blanche", rot=(24, 0, 0), origin=(xc, yt, -15.0))
-    # cou en S : le tronçon du milieu penche vers l'avant, le haut se redresse vers l'arrière sous la tête
-    m.rbox(N, "cou_mi", (-3.3, 24, -14.4), (3.3, 29.6, -9.6), "plume_blanche", c=1.1, axis="y", rot=(-10, 0, 0),
-           origin=(0, 24, -12.0))
-    m.rbox(N, "cou_haut", (-3.3, 29.2, -14.8), (3.3, 33, -9.6), "feather_head", c=1.1, axis="y", rot=(8, 0, 0),
-           origin=(0, 29.2, -12.2))
-    m.box(N, "cou_avant", (-2.6, 21, -13.6), (2.6, 28.4, -12.8), "plume_blanche")
-    m.rbox(N, "collier", (-4.6, 20.4, -14.2), (4.6, 22.2, -5.0), "goggle_strap", c=1.5, axis="y")
+            m.box(N, "cou_ecaille%d_%d" % (r, k), (xc - 1.2, yt - 2.2, zf - 0.4), (xc + 1.2, yt, zf),
+                  "plume_creme" if (r + k) % 2 else "plume_blanche", rot=(24 + ang, 0, 0), origin=(xc, yt, zf))
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(N, "collier_boucle_" + s, (min(sx * 4.6, sx * 5.1), 19.9, -12.6), (max(sx * 4.6, sx * 5.1), 22.7, -10.4), "brass")
-        m.box(N, "collier_rivet_" + s, (min(sx * 5.1, sx * 5.4), 20.7, -12.0), (max(sx * 5.1, sx * 5.4), 21.9, -11.0), "rivet")
+        # mèches sur les côtés du cou, le bas soulevé vers l'extérieur
+        for k, (yt, hw, z0, z1) in enumerate(((19.8, 5.0, -14.0, -11.4), (25.6, 4.3, -14.2, -11.2))):
+            m.box(N, "cou_meche_%s%d" % (s, k), (min(sx * hw, sx * (hw + 0.4)), yt - 2.4, z0), (max(sx * hw, sx * (hw + 0.4)), yt, z1),
+                  "plume_creme" if k % 2 else "plume_blanche", rot=(0, 0, sx * 22), origin=(sx * hw, yt, (z0 + z1) / 2))
+    m.rbox(N, "collier", (-5.4, 21.4, -16.0), (5.4, 23.0, -4.6), "goggle_strap", c=2.1, axis="y")
+    for s, sx in (("l", -1), ("r", 1)):
+        m.box(N, "collier_boucle_" + s, (min(sx * 5.4, sx * 5.9), 20.9, -12.6), (max(sx * 5.4, sx * 5.9), 23.5, -10.4), "brass")
+        m.box(N, "collier_rivet_" + s, (min(sx * 5.9, sx * 6.2), 21.6, -12.0), (max(sx * 5.9, sx * 6.2), 22.8, -11.0), "rivet")
     # ------------------------------------------------------------------ grosse tête : bec crochu, lunettes, huppe
     m.bone("head", (0, 32, -12.0), N)
     H = "head"
     hd = m.offset((0, 0, -0.6), pivots=False)
     hd.__enter__()
     # crâne en trapèze (arêtes du haut coupées), bec arrondi, crochet au bout biseauté
-    m.rbox(H, "crane", (-4.2, 31, -16.8), (4.2, 40.7, -8.4), "feather_head", c=2.2, corners="top")
+    # crâne aux arêtes coupées dessus et dessous (joues biseautées), nuque arrondie qui descend dans le cou
+    m.rbox(H, "crane", (-4.2, 31, -16.8), (4.2, 40.7, -8.4), "feather_head", c=2.2, cb=1.4, corners="all")
+    m.rbox(H, "nuque", (-3.6, 31.0, -8.4), (3.6, 39.2, -7.0), "feather_head", c=1.3, axis="x", corners="back")
     m.box(H, "gorge", (-3.2, 30.0, -16.0), (3.2, 31, -10), "feather_shade")
     m.box(H, "bec_base", (-3.1, 33.0, -17.6), (3.1, 37.8, -16.4), "beak_dark")
     bk = m.scaled(0.86, (0, 35.0, -17.6))
@@ -222,13 +232,15 @@ def build():
         m.box(H, "verre_" + s, (min(sx * 5.0, sx * 5.25), 34.0, -15.8), (max(sx * 5.0, sx * 5.25), 37.0, -13.2), "glass")
         m.box(H, "tempe_rivet_" + s, (min(sx * 4.4, sx * 4.9), 34.2, -12.0), (max(sx * 4.4, sx * 4.9), 36.8, -9.8), "bronze")
         m.box(H, "tempe_rivet_coeur_" + s, (min(sx * 4.9, sx * 5.15), 34.9, -11.4), (max(sx * 4.9, sx * 5.15), 36.1, -10.4), "iron")
-    # huppe rabattue vers l'arrière, en couches
-    blade_up(m, H, "huppe_c", (40.0, -10.8), 68, 3.6, -1.0, 1.0, t=1.4, mat="plume_dark")
-    blade_up(m, H, "huppe_l", (39.6, -11.0), 74, 3.2, -3.0, -1.2, t=1.4, mat="plume_dark")
-    blade_up(m, H, "huppe_r", (39.6, -11.0), 74, 3.2, 1.2, 3.0, t=1.4, mat="plume_dark")
-    blade_up(m, H, "huppe_bas_l", (37.4, -9.2), 80, 3.0, -3.0, -0.8, t=1.4, mat="plume_dark")
-    blade_up(m, H, "huppe_bas_r", (37.4, -9.2), 80, 3.0, 0.8, 3.0, t=1.4, mat="plume_dark")
-    blade_up(m, H, "huppe_nuque", (34.6, -8.8), 84, 2.6, -2.0, 2.0, t=1.4, mat="plume_dark")
+    # crête de plumes ébouriffées sur le dessus et l'arrière du crâne : dressées, couchées vers l'arrière, écartées
+    for nm, (y, z, x, tilt, roll, ln, mt) in (("huppe_c", (40.2, -13.2, 0.0, 54, 0, 3.6, "plume_dark")),
+                                              ("huppe_l", (40.0, -11.6, -1.6, 62, -16, 3.4, "feather_head")),
+                                              ("huppe_r", (40.0, -11.4, 1.6, 64, 18, 3.4, "plume_dark")),
+                                              ("huppe_nuque_l", (38.6, -9.0, -1.2, 76, -12, 3.0, "plume_dark")),
+                                              ("huppe_nuque_r", (38.4, -8.8, 1.2, 80, 14, 2.8, "feather_head"))):
+        m.box(H, nm, (x - 0.8, y, z - 0.7), (x + 0.8, y + ln, z + 0.7), mt, rot=(tilt, 0, roll), origin=(x, y, z))
+        m.box(H, nm + "_bout", (x - 0.5, y + ln, z - 0.5), (x + 0.5, y + ln + 1.2, z + 0.4), "plume_creme",
+              rot=(tilt, 0, roll), origin=(x, y, z))
     hd.__exit__()
     fwd.__exit__()
     # ------------------------------------------------------------------ queue en éventail de larges plumes
@@ -261,8 +273,12 @@ def build():
         legz.__enter__()
         m.bone(L, (x, 16.0, 1.0), "root")
         # pattes coniques à section octogonale : cuisse épaisse, tarse fin, cheville en noeud
-        m.rbox(L, "cuisse_" + s, (x - 1.7, 8.0, -1.4), (x + 1.7, 16.4, 3.4), "feather_leg", c=0.8, axis="y")
-        m.box(L, "cuisse_frange_" + s, (x - 1.8, 7.4, -1.1), (x + 1.8, 8.2, 3.1), "feather_leg")
+        # cuisse emplumée épaisse et culotte de plumes qui retombe en mèches sur le haut du tarse
+        m.rbox(L, "cuisse_" + s, (x - 2.0, 10.4, -2.4), (x + 2.0, 16.4, 2.8), "feather_leg", c=1.4, axis="y")
+        m.rbox(L, "culotte_" + s, (x - 2.5, 8.2, -2.2), (x + 2.5, 10.4, 4.2), "feather_leg", c=1.3, axis="y")
+        for k, (dx, dz, mt) in enumerate(((0.0, -2.0, "plume_dark"), (sx * 2.1, 1.0, "feather_leg"), (0.0, 3.8, "plume_dark"))):
+            m.box(L, "culotte_meche%d_%s" % (k, s), (x + dx - 0.9, 6.6, 1.0 + dz - 0.5), (x + dx + 0.9, 8.4, 1.0 + dz + 0.5), mt,
+                  rot=(-14 if dz > 2 else (14 if dz < -1 else 0), 0, 0), origin=(x + dx, 8.4, 1.0 + dz))
         Lo = L + "_low"
         m.bone(Lo, (x, 8.6, 1.2), L)
         m.rbox(Lo, "tarse_" + s, (x - 1.25, 2.0, 0.2), (x + 1.25, 9.2, 2.7), "skin_leg", c=0.5, axis="y")

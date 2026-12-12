@@ -24,6 +24,7 @@ MATS = {
     "skin_beak": ("plain", dict(base="aaa08c", spots=[("968c78", 0.16, 2, 3)])),
     "skin_frill": ("plain", dict(base="72685a", spots=[("665c4e", 0.20, 2, 4), ("7e7464", 0.10, 2, 3)])),
     "skin_frill_rim": ("plain", dict(base="7e705e", spots=[("706250", 0.16, 2, 3)])),
+    "skin_frill_dark": ("plain", dict(base="5a5046", spots=[("50463c", 0.16, 2, 3)])),
     "skin_leg": ("plain", dict(base="604630", spots=[("523c28", 0.20, 2, 4)])),
     "skin_leg_dark": ("plain", dict(base="4c3a2a")),
     "horn": ("plain", dict(base="cdbb94", spots=[("b8a47c", 0.18, 2, 3)])),
@@ -69,11 +70,15 @@ def build():
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * XB, sx * 10.3
         lo, hi = min(xi, xo), max(xi, xo)
-        m.box(B, "epauliere_" + s, (lo, 12, -12.4), (hi, 23.4, -1.6), "steel")
-        m.box(B, "epauliere_bord_h_" + s, (min(xi, sx * 10.7), 23.0, -12.8), (max(xi, sx * 10.7), 24.0, -1.2), "bronze")
+        # épaulière courbée : plaque de flanc, plaque d'arrondi à 30° et plaque couchée à 60° sur le biseau du dos
+        m.box(B, "epauliere_" + s, (lo, 12, -12.4), (hi, 21.6, -1.6), "steel")
+        c1 = np.array([sx * 9.62, 22.55, -7.0])
+        m.cbox(B, "epauliere_arc_" + s, c1, (0.8, 2.2, 10.8), "steel", rot=(0, 0, sx * 30), origin=c1)
+        c2 = np.array([sx * 8.62, 24.3, -7.0])
+        m.cbox(B, "epauliere_haut_" + s, c2, (0.8, 2.2, 10.4), "steel", rot=(0, 0, sx * 60), origin=c2)
         m.box(B, "epauliere_bord_b_" + s, (min(xi, sx * 10.7), 11.4, -12.8), (max(xi, sx * 10.7), 12.2, -1.2), "bronze")
         for i, z in enumerate((-11.6, -2.4)):
-            m.box(B, "epauliere_rivet_%s%d" % (s, i), (min(xo, sx * 10.6), 21.4, z - 0.4), (max(xo, sx * 10.6), 22.2, z + 0.4), "rivet")
+            m.box(B, "epauliere_rivet_%s%d" % (s, i), (min(xo, sx * 10.6), 20.2, z - 0.4), (max(xo, sx * 10.6), 21.0, z + 0.4), "rivet")
         n = "1" if s == "l" else "3"
         m.bone("glow_" + n, (sx * 10.4, 17, -7), B)
         m.boiler(B, "glow_" + n, "chaudiere_av_" + s, sx * 10.3, sx, 13.6, 20.8, -10.6, -3.4)
@@ -85,6 +90,9 @@ def build():
         m.box(B, "caisson_" + s, (lo, 15.4, 1.0), (hi, 24.0, 10.4), "steel_dark")
         for nm, a, b_ in (("h", (23.2, 1.0), (24.2, 10.4)), ("b", (15.0, 1.0), (16.0, 10.4))):
             m.box(B, "caisson_cadre_%s_%s" % (nm, s), (min(xi, sx * 11.3), a[0], a[1]), (max(xi, sx * 11.3), b_[0], b_[1]), "gold")
+        # dessus du caisson courbé vers le dos (plaque à 35° posée sur l'arête)
+        c3 = np.array([sx * 9.85, 24.75, 5.7])
+        m.cbox(B, "caisson_dessus_" + s, c3, (0.7, 2.2, 9.2), "steel_dark", rot=(0, 0, sx * 35), origin=c3)
         m.box(B, "caisson_cadre_av_" + s, (min(xi, sx * 11.3), 16.0, 0.6), (max(xi, sx * 11.3), 23.2, 1.8), "gold")
         m.box(B, "caisson_cadre_ar_" + s, (min(xi, sx * 11.3), 16.0, 9.6), (max(xi, sx * 11.3), 23.2, 10.8), "gold")
         n = "2" if s == "l" else "4"
@@ -96,8 +104,11 @@ def build():
         m.box(B, "event_bague_" + s, (ex - 0.9, 27.6, 4.2), (ex + 0.9, 28.2, 6.0), "bronze")
         m.bone("smoke_" + ("0" if s == "l" else "1"), (ex, 28.4, 5.1), B)
         # plaque de croupe
-        m.box(B, "cuissard_" + s, (min(sx * 9.0, sx * 9.8), 12.6, 11.0), (max(sx * 9.0, sx * 9.8), 22.6, 18.6), "steel")
-        m.box(B, "cuissard_bord_" + s, (min(sx * 9.8, sx * 10.2), 21.8, 10.8), (max(sx * 9.8, sx * 10.2), 22.8, 18.8), "bronze")
+        # cuissard courbé : plaque de flanc et plaque d'arrondi à 35° vers la croupe
+        m.box(B, "cuissard_" + s, (min(sx * 9.0, sx * 9.8), 12.6, 11.0), (max(sx * 9.0, sx * 9.8), 21.0, 18.6), "steel")
+        c4 = np.array([sx * 9.05, 22.35, 14.8])
+        m.cbox(B, "cuissard_arc_" + s, c4, (0.8, 2.6, 7.6), "steel", rot=(0, 0, sx * 35), origin=c4)
+        m.box(B, "cuissard_bord_" + s, (min(sx * 9.8, sx * 10.2), 12.6, 10.8), (max(sx * 9.8, sx * 10.2), 13.4, 18.8), "bronze")
     # ------------------------------------------------------------------ selle double et bagages
     m.bone("saddle", (0, 26, 2), B)
     S = "saddle"
@@ -107,14 +118,15 @@ def build():
     for s, sx in (("l", -1), ("r", 1)):
         m.box(S, "tapis_pli_" + s, (min(sx * 7.4, sx * 8.6), 24.2, -10.2), (max(sx * 7.4, sx * 8.6), 25.9, 16.0), "saddle")
     m.box(S, "tapis_rembourrage", (-8.6, 22.0, 16.0), (8.6, 25.9, 20.4), "saddle")
-    m.box(S, "siege0", (-4.8, 26.4, -8.6), (4.8, 28.0, -2.4), "saddle")
+    m.rbox(S, "siege0", (-4.8, 26.4, -8.6), (4.8, 28.0, -2.4), "saddle", c=0.6, corners="top")
     m.box(S, "siege0_creux", (-3.8, 28.0, -7.6), (3.8, 28.15, -3.0), "leather_dark")
-    m.box(S, "pommeau0", (-1.0, 28.0, -9.4), (1.0, 30.4, -8.0), "leather_dark")
-    m.box(S, "pommeau0_cap", (-1.3, 30.2, -9.6), (1.3, 30.8, -7.8), "brass")
+    # pommeau : colonne ronde et tête de laiton
+    m.rbox(S, "pommeau0", (-1.0, 28.0, -9.4), (1.0, 30.4, -8.0), "leather_dark", c=0.4, axis="y")
+    m.rbox(S, "pommeau0_cap", (-1.3, 30.2, -9.6), (1.3, 30.8, -7.8), "brass", c=0.5, axis="y")
     m.box(S, "coussin_milieu", (-3.4, 26.4, -2.4), (3.4, 27.0, 5.0), "saddle")
-    m.box(S, "siege1", (-4.8, 26.4, 5.0), (4.8, 28.0, 12.6), "saddle")
+    m.rbox(S, "siege1", (-4.8, 26.4, 5.0), (4.8, 28.0, 12.6), "saddle", c=0.6, corners="top")
     m.box(S, "siege1_creux", (-3.8, 28.0, 6.2), (3.8, 28.15, 11.8), "leather_dark")
-    m.box(S, "troussequin1", (-4.8, 28.0, 12.6), (4.8, 29.6, 13.8), "leather_dark")
+    m.rbox(S, "troussequin1", (-4.8, 28.0, 12.6), (4.8, 30.0, 13.8), "leather_dark", c=1.3, corners="top")
     m.bone("seat_0", (0, 28.2, -3.8), S)
     m.bone("seat_1", (0, 28.2, 9.6), S)
     # pile de bagages : rouleau de cuir rouge, gros sac à sangles, rouleau brun, caisse claire au sommet
@@ -127,7 +139,7 @@ def build():
     m.roll(S, "rouleau_brun", (0, 32.0, 16.6), 13.6, 1.8, axis="x", mat="roll_brown", straps=2)
     m.roll(S, "rouleau_haut", (-1.0, 33.6, 19.6), 11.0, 1.6, axis="x", mat="roll_red", straps=1)
     m.box(S, "caisse", (-3.6, 35.2, 15.4), (3.6, 38.4, 20.8), "crate")
-    m.box(S, "caisse_couvercle", (-3.8, 38.4, 15.2), (3.8, 39.0, 21.0), "wood_dark")
+    m.rbox(S, "caisse_couvercle", (-3.8, 38.4, 15.2), (3.8, 39.3, 21.0), "wood_dark", c=0.5, axis="x", corners="top")
     m.box(S, "caisse_ferrure", (-3.7, 36.2, 15.3), (3.7, 36.8, 20.9), "iron")
     # rabat de cuir tombant du sac sur l'arrière de la croupe
     m.box(S, "rabat", (-6.4, 23.6, 21.6), (6.4, 30.6, 22.2), "flap")
@@ -148,7 +160,11 @@ def build():
     hup = m.offset((0, 2.0, 0), pivots=False)
     hup.__enter__()
     # crâne en trapèze, arcades et joues biseautées, museau et bec aux arêtes coupées
-    m.rbox(H, "crane", (-7.2, 11.0, -30), (7.2, 22.8, -19.4), "skin_head", c=2.6, corners="top")
+    # crâne bombé : section en trapèze, dôme arrondi d'avant en arrière entre les cornes ; nuque plus basse sous la roue
+    # dentée de la collerette
+    m.rbox(H, "crane", (-7.2, 11.0, -30), (7.2, 22.8, -21.6), "skin_head", c=2.8, corners="top")
+    m.rbox(H, "crane_dome", (-4.8, 22.6, -29.4), (4.8, 24.2, -22.8), "skin_head", c=1.1, axis="x", corners="top")
+    m.rbox(H, "crane_nuque", (-6.8, 11.0, -21.6), (6.8, 20.8, -19.4), "skin_head", c=2.4, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         m.rbox(H, "arcade_" + s, (min(sx * 5.0, sx * 7.7), 19.8, -27.8), (max(sx * 5.0, sx * 7.7), 22.0, -22.2), "skin_head",
                c=1.0, corners=[(sx, 1)])
@@ -179,7 +195,7 @@ def build():
         m.box(H, "boucle_joue_" + s, (min(sx * 8.2, sx * 8.9), 11.4, -24.4), (max(sx * 8.2, sx * 8.9), 16.4, -20.4), "brass")
         m.box(H, "boucle_joue_creux_" + s, (min(sx * 8.9, sx * 9.0), 12.4, -23.4), (max(sx * 8.9, sx * 9.0), 15.4, -21.4), "bronze")
         m.box(H, "montant_frontal_" + s, (min(sx * 6.0, sx * 7.1), 15.4, -31.2), (max(sx * 6.0, sx * 7.1), 16.6, -29.8), "bridle")
-    m.rbox(H, "frontal", (-7.4, 20.2, -28.2), (7.4, 23.0, -26.8), "bridle", c=2.6, corners="top")
+    m.rbox(H, "frontal", (-7.4, 20.8, -28.2), (7.4, 24.4, -26.8), "bridle", c=3.0, corners="top")
     hup.__exit__()
     # collerette : grand éventail gris-brun bordé de pointes ivoire, renversé de 10° vers l'arrière autour de sa base ;
     # l'engrenage reste vertical (son os n'a pas de rotation de repos), monté sur un moyeu devant la face inclinée
@@ -187,42 +203,43 @@ def build():
     TILT = 10.0
     FO = (0, 15.6, (F[0] + F[1]) / 2)
     fr = dict(rot=(TILT, 0, 0), origin=FO)
-    for nm, y0, y1, w in (("a", 15.6, 20.0, 6.4), ("b", 20.0, 24.0, 9.6), ("c", 24.0, 28.2, 11.6)):
+    FC, RF = 28.0, 10.8  # centre et rayon du disque
+    for nm, y0, y1, w in (("a", 15.6, 20.0, 6.4), ("b", 20.0, 22.4, 9.6)):
         m.box(H, "collerette_" + nm, (-w, y0, F[0]), (w, y1, F[1]), "skin_frill", **fr)
-    # haut de l'éventail en arc segmenté : sept lames partant du centre (0, 27,4), tournées de 22,5° en 22,5° dans le plan
-    # de la collerette ; leurs bouts forment le demi-polygone sous les pointes. Chaque lame est un peu plus en retrait que
-    # la précédente (0,04 px) : aucune face ne se superpose à une autre dans le même plan
-    RF, AF = 10.8, 10.8 * math.tan(math.radians(11.25)) + 0.05
+    # disque plein : section octogonale (coins du haut coupés), plaques en éventail jointives marquées par des joints
+    # sombres en relief, bord festonné de lobes ronds et cinq pointes ivoire
+    m.rbox(H, "collerette_disque", (-11.0, 22.4, F[0]), (11.0, FC + RF, F[1]), "skin_frill", c=4.6, corners="top", **fr)
     Rt = montlib.rot_bb((TILT, 0, 0))
-    for k, ang in enumerate((90, 67.5, 112.5, 45, 135, 22.5, 157.5)):
-        Rz = montlib.rot_bb((0, 0, ang))
-        loc = np.array([0, 27.4, (F[0] + F[1]) / 2]) + Rz @ np.array([RF / 2, 0, 0])
-        ctr = np.asarray(FO, float) + Rt @ (loc - np.asarray(FO, float)) + Rt @ np.array([0, 0, 0.04 * (k + 1)])
-        m.cbox(H, "collerette_lame%d" % k, ctr, (RF, 2 * AF, F[1] - F[0]), "skin_frill", rot=montlib.euler_bb(Rt @ Rz),
-               origin=ctr)
+    FOa = np.asarray(FO, float)
+
+    def on_frill(r, ang, dz=0.0):
+        a = math.radians(ang)
+        loc = np.array([r * math.cos(a), FC + r * math.sin(a), F[0] + dz])
+        return FOa + Rt @ (loc - FOa)
+    for k, ang in enumerate((45, 67.5, 90, 112.5, 135, 22.5, 157.5)):
+        ctr = on_frill(8.5, ang, -0.12)
+        m.cbox(H, "collerette_joint%d" % k, ctr, (4.6, 0.6, 0.3), "skin_frill_dark",
+               rot=montlib.euler_bb(Rt @ montlib.rot_bb((0, 0, ang))), origin=ctr)
     m.box(H, "collerette_bas", (-6.8, 15.0, F[0] - 0.4), (6.8, 16.2, F[1] + 0.2), "skin_frill_rim", **fr)
     m.box(H, "collerette_dos", (-8.0, 22.0, F[1]), (8.0, 32.8, F[1] + 0.6), "skin_frill", **fr)
-    for i, ang in enumerate((90, 66, 114, 42, 138, 20, 160, 0, 180)):
+    for i, ang in enumerate((0, 22.5, 67.5, 112.5, 157.5, 180)):
         a = math.radians(ang)
-        cx, cy = 0, 27.4
-        r = 11.6 if ang not in (90,) else 11.4
-        px, py = cx + r * math.cos(a), cy + r * math.sin(a)
         d = (math.cos(a), math.sin(a), 0)
-        m.horn(H, "pointe%d" % i, rot_x((px - d[0] * 1.0, py - d[1] * 1.0, FO[2]), TILT, FO), rot_x(d, TILT), 3.0, 1.4, 0.7,
+        p0 = rot_x((10.6 * d[0], FC + 10.6 * d[1], (F[0] + F[1]) / 2), TILT, FO)
+        m.horn(H, "feston%d" % i, p0, rot_x(d, TILT), 1.6, 1.5, 1.1, mat="skin_frill_rim", segs=1)
+    for i, ang in enumerate((90, 45, 135, 10, 170)):
+        a = math.radians(ang)
+        d = (math.cos(a), math.sin(a), 0)
+        r = 10.6 if ang in (10, 170) else (RF - 0.6 if ang == 90 else 11.0)
+        m.horn(H, "pointe%d" % i, rot_x((r * d[0], FC + r * d[1], FO[2]), TILT, FO), rot_x(d, TILT), 3.0, 1.4, 0.7,
                mat="horn", segs=1)
-    for i, ang in enumerate((78, 102, 54, 126, 31, 149, 10, 170)):
-        a = math.radians(ang)
-        px, py = 11.0 * math.cos(a), 27.4 + 11.0 * math.sin(a)
-        d = (math.cos(a), math.sin(a), 0)
-        m.horn(H, "dent%d" % i, rot_x((px - d[0] * 0.8, py - d[1] * 0.8, FO[2]), TILT, FO), rot_x(d, TILT), 2.2, 1.2, 0.7,
-               mat="skin_frill_rim", segs=1)
 
     def face_z(y):
         """z de la face avant inclinée de la collerette à la hauteur y."""
         p0 = rot_x((0, 15.6, F[0]), TILT, FO)
         return p0[2] + (y - p0[1]) * math.tan(math.radians(TILT))
 
-    gy = 30.4
+    gy = 28.8
     gback = face_z(gy - 5.9) - 0.1  # le bas de la roue dentée affleure la face, le haut s'en écarte un peu
     gz = gback - 0.45
     m.box(H, "engrenage_moyeu", (-2.4, gy - 2.4, gback), (2.4, gy + 2.4, face_z(gy) + 0.4), "bronze")
