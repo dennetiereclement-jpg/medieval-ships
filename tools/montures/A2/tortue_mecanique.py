@@ -18,6 +18,13 @@ courte, grand dôme rond en quatre gradins au plan octogonal, moussu, chaudière
 plus épaisses aux coins, sous le bord d'écailles ; plastron qui remplit le dessous. Passe 2 : dôme en coupole (plaques
 inclinées de plus en plus couchées vers le haut, profil en arc), écailles à joints sombres, mousse vert olive ; tête plus
 petite et plus ronde, bec court ; pattes d'éléphant à écailles peintes et cinq ongles clairs ; couleurs de la case.
+
+Passe 4 (1.50.3, V2) : grosse tête ronde beige clair, presque aussi haute que la patte avant, sur un cou court et épais,
+collée sous le bord avant ; oeil dans une petite lunette de laiton, bouche fermée en léger sourire. Pattes en piliers
+épais beige-brun clair, quatre griffes claires devant ; tout le bas du corps (plastron, bord, écailles, tête, queue)
+descend de 1,5 px : les pattes paraissent plus courtes, les places ne bougent pas. Dôme plus haut et plus rond (cinq
+étages depuis un bord plus bas), écaille marbrée sans quadrillage (peintre « marbre » de rond_v2.py), mousse vert-jaune ;
+grosses écailles marginales beige clair, irrégulières, moussues dessus, qui cachent le bord ; cerclage d'acier aminci.
 """
 import montlib
 import rond_v2 as R
@@ -25,19 +32,28 @@ import rond_v2 as R
 ID = "tortue_mecanique"
 
 MATS = {
-    # peau brun-olive ; écailles vert olive et brunes à joints sombres, sans mouchetis (case 10)
-    "skin": ("shell", dict(base="7a6242", spots=[("6a5438", 0.20, 2, 3), ("706a3c", 0.10, 2, 3)])),
-    "skin_moss": ("shell", dict(base="7c7a30", spots=[("6a6828", 0.22, 2, 3), ("8c8a3a", 0.10, 2, 3)])),
-    "skin_light": ("shell", dict(base="8a7250", spots=[("786244", 0.18, 2, 3)])),
-    "skin_dark": ("shell", dict(base="4a3a26", spots=[("3e3020", 0.18, 2, 3)])),
-    # pattes d'éléphant : peau brun-olive sombre à écailles peintes (joints sombres)
-    "skin_leg": ("shell", dict(base="6e573a", spots=[("5e4a32", 0.20, 2, 3), ("646034", 0.10, 2, 3)], joints=(3, 3), joint_k=0.74)),
-    # 1.50.3 (V2) : écailles du dôme brun-vert et vert olive, plus claires et plus chaudes (luminance de la case),
-    # joints sombres : chaque facette de la coupole montre deux ou trois plaques
-    "shell": ("shell", dict(base="6e5c2c", spots=[("5e4e24", 0.18, 2, 4), ("6a6a2e", 0.10, 2, 3)], joints=(5, 4), joint_k=0.58)),
-    "shell_top": ("shell", dict(base="7a6230", spots=[("6a5428", 0.16, 2, 4), ("727030", 0.12, 2, 4)], joints=(5, 4), joint_k=0.58)),
-    "shell_light": ("shell", dict(base="827636", spots=[("72682e", 0.18, 2, 3), ("8e6e34", 0.10, 2, 3)], joints=(4, 4), joint_k=0.6)),
-    "scute": ("shell", dict(base="9a7c4e", spots=[("886c42", 0.18, 2, 3)])),
+    # 1.50.3 (V2, passe 4) : peau beige-brun clair (case 10) ; tête beige clair, museau et mâchoire plus clairs
+    "skin": ("shell", dict(base="8a6e4a", spots=[("7a6040", 0.20, 2, 3), ("96784e", 0.10, 2, 3)])),
+    "skin_dark": ("shell", dict(base="3c2e1e", spots=[("32261a", 0.18, 2, 3)])),
+    "skin_head": ("shell", dict(base="a88456", spots=[("96744a", 0.18, 2, 3), ("b89464", 0.12, 2, 3)])),
+    "skin_head_light": ("shell", dict(base="b49262", spots=[("a28056", 0.16, 2, 3)])),
+    "skin_head_top": ("marbre", dict(base="a28052", spots=[("8e8a3a", 0.30, 2, 3), ("a4a044", 0.14, 2, 3), ("9a7a50", 0.12, 2, 3)],
+                                     mix=0.8)),
+    # pattes : piliers beige-brun clair à écailles peintes à peine marquées ; griffes claires
+    "skin_leg": ("shell", dict(base="9a7a52", spots=[("886a48", 0.20, 2, 3), ("aa8a60", 0.12, 2, 3)], joints=(4, 3), joint_k=0.88)),
+    "claw": ("plain", dict(base="e6d8b6", noise=1.5, top=1.1, bottom=0.92)),
+    # dôme : écaille marbrée olive et brune, mousse vert-jaune en taches, joints épars (pas de grille), plus clair en haut
+    "dome_bas": ("marbre", dict(base="5e4824", spots=[("7a7430", 0.28, 2, 4), ("4a3a1e", 0.24, 2, 3), ("8e8638", 0.10, 2, 3)],
+                                mix=0.75, joints=0.5, joint_k=0.82)),
+    "dome": ("marbre", dict(base="664e26", spots=[("848030", 0.30, 2, 4), ("503e1e", 0.22, 2, 3), ("9a923c", 0.12, 2, 3)],
+                            mix=0.75, joints=0.45, joint_k=0.82)),
+    "dome_haut": ("marbre", dict(base="6e5428", spots=[("8e8836", 0.34, 2, 4), ("584420", 0.20, 2, 3), ("a49a42", 0.14, 2, 3)],
+                                 mix=0.75, joints=0.4, joint_k=0.82)),
+    "moss": ("marbre", dict(base="7a7630", spots=[("949038", 0.34, 2, 3), ("625e26", 0.20, 2, 3), ("aaa046", 0.10, 2, 2)], mix=0.7)),
+    # écailles marginales beige clair, moussues sur le dessus
+    "scute": ("marbre", dict(base="a4845a", spots=[("94764e", 0.22, 2, 3), ("b4966a", 0.14, 2, 3)], mix=0.7, joints=0.3,
+                             joint_k=0.88)),
+    "scute_moss": ("marbre", dict(base="a08458", spots=[("848032", 0.32, 2, 3), ("9a943e", 0.14, 2, 3)], mix=0.8)),
     "ochre": ("plain", dict(base="c49a34", noise=5)),
     "pad": ("leather", dict(base="745030", stitch_col="b89064")),
     "cushion": ("leather", dict(base="7a3220", stitch_col="b0704a")),
@@ -52,96 +68,107 @@ MATS = {
 # gauche-droite ~23 px, avant-arrière ~20 px, mesurés sur les pieds)
 LEG_X = 11.0
 LEG_Z = {"f": -10.0, "b": 10.2}
+# 1.50.3 (V2, passe 4) : tout le bas du corps descend de DY (plastron, bord, écailles, cou, tête, queue, pivots des
+# pattes) ; le haut du dôme, le tapis et les places restent où ils sont
+DY = -1.5
 
 # carapace : centre en z ; coupole : anneaux octogonaux (y, demi-largeur x, avant z, arrière z, coin coupé) reliés par
-# des plaques inclinées, de plus en plus couchées vers le haut (flancs à 26°, 36°, 46° puis 56° de la verticale)
+# des plaques inclinées. Passe 4 : cinq étages depuis le bord abaissé ; les deux premiers presque droits (le dôme se
+# bombe), puis de plus en plus couchés : plus haut et plus rond
 CZ = -1.6
-ANNEAUX = ((15.6, 13.4, -15.0, 13.0, 5.0),
-           (19.0, 11.74, -13.8, 12.4, 4.6),
-           (21.8, 9.71, -12.3, 11.5, 4.0),
-           (24.0, 7.43, -10.5, 10.4, 3.2),
+ANNEAUX = ((14.1, 13.4, -15.0, 13.0, 5.0),
+           (17.1, 13.0, -14.7, 12.8, 4.9),
+           (19.9, 11.9, -13.8, 12.2, 4.6),
+           (22.4, 10.0, -12.3, 11.1, 4.0),
+           (24.2, 7.7, -10.4, 9.9, 3.2),
            (25.4, 5.35, -8.7, 9.2, 2.4))
-DOME_MATS = ("shell", "shell_top", "shell_top", "shell_light")
+DOME_MATS = ("dome_bas", "dome", "dome", "dome_haut", "dome_haut")
 
 
 def build():
-    # 1.50.3 (équipe V2) : silhouette calée sur la case 10 (rond_v2.py) : carapace plus courte (le bord arrière
-    # recule de 3,4 px), grand dôme rond et haut en quatre gradins au plan octogonal, bord d'écailles qui déborde sur
-    # les pattes, mousse verte ; tête relevée, plus ronde, à bec ; pattes en colonnes arrondies aux quatre coins
+    # 1.50.3 (équipe V2) : silhouette calée sur la case 10 (rond_v2.py) : carapace plus courte, grand dôme rond au plan
+    # octogonal, bord d'écailles qui déborde sur les pattes, mousse ; grosse tête ronde ; pattes en piliers aux coins
     m = montlib.Model(ID, MATS, tex_size=256, tone=0.83)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 12, 0), "root")
     B = "body"
-    # ------------------------------------------------------------------ corps de chair sous la carapace (les pattes y entrent)
-    # plastron sombre qui remplit le dessous entre les pattes (case 10) : large entre avant et arrière, étroit vers
-    # les pattes, pour que les pieds passent quand elles balancent
-    m.rbox(B, "ventre", (-12.6, 8.6, -12.6), (12.6, 12.2, 11.6), "skin_dark", c=3.6, axis="y")
-    m.rbox(B, "ventre_bas", (-7.2, 4.8, -11.6), (7.2, 8.6, 10.4), "skin_dark", c=2.4, axis="y")
-    m.rbox(B, "ventre_flanc", (-11.0, 7.4, -4.4), (11.0, 8.6, 4.6), "skin_dark", c=1.4, axis="y")
-    # ------------------------------------------------------------------ bord de la carapace (plan octogonal), échancrure du cou
-    m.rbox(B, "carapace", (-13.8, 12.0, -11.4), (13.8, 15.6, 13.4), "shell", c=5.0, axis="y")
-    for s, sx in (("l", -1), ("r", 1)):
-        # lobes avant de part et d'autre du cou, coin extérieur coupé comme le reste du bord
-        m.rbox(B, "carapace_avant_" + s, (min(sx * 7.4, sx * 13.8), 12.0, -15.6), (max(sx * 7.4, sx * 13.8), 15.6, -10.4), "shell",
-               c=3.0, axis="y", corners=[(sx, -1)])
+    with m.offset((0, DY, 0), pivots=True):
+        # -------------------------------------------------------------- corps de chair sous la carapace (les pattes y entrent)
+        # plastron sombre qui remplit le dessous entre les pattes : large entre avant et arrière, étroit vers les pattes
+        # (plus étroit que le bord intérieur des pieds, pour qu'ils passent quand elles balancent)
+        m.rbox(B, "ventre", (-12.6, 8.6, -12.6), (12.6, 12.2, 11.6), "skin_dark", c=3.6, axis="y")
+        m.rbox(B, "ventre_bas", (-6.6, 4.8, -11.6), (6.6, 8.6, 10.4), "skin_dark", c=2.2, axis="y")
+        m.rbox(B, "ventre_flanc", (-11.0, 7.7, -3.0), (11.0, 8.6, 3.2), "skin_dark", c=1.4, axis="y")
+        # -------------------------------------------------------------- bord de la carapace (plan octogonal), échancrure du cou
+        m.rbox(B, "carapace", (-13.8, 12.0, -11.4), (13.8, 15.6, 13.4), "dome_bas", c=5.0, axis="y")
+        for s, sx in (("l", -1), ("r", 1)):
+            m.rbox(B, "carapace_avant_" + s, (min(sx * 7.4, sx * 13.8), 12.0, -15.6), (max(sx * 7.4, sx * 13.8), 15.6, -10.4),
+                   "dome_bas", c=3.0, axis="y", corners=[(sx, -1)])
+        # -------------------------------------------------------------- écailles marginales : grosses, beige clair, irrégulières
+        # (hauteurs, largeurs, saillie et pente variées ; plus hautes au-dessus des pattes, qui passent dessous en
+        # balançant), moussues sur le dessus ; elles couvrent tout le bord, jusqu'au pied du dôme
+        FL = ((-11.8, -7.9, 11.0, 15.6, 16.0, 11), (-7.5, -3.9, 11.2, 14.9, 16.7, 18), (-3.5, 1.0, 10.1, 15.5, 16.2, 14),
+              (1.4, 4.6, 10.6, 15.0, 16.9, 20), (5.0, 9.0, 11.1, 15.7, 15.7, 10), (9.4, 13.2, 11.3, 15.2, 16.4, 15))
+        for s, sx in (("l", -1), ("r", 1)):
+            for i, (z0, z1, y0, y1, xo, ang) in enumerate(FL):
+                if sx < 0:
+                    # côté gauche : hauts, saillies et pentes permutés, pour que les deux flancs ne soient pas en miroir
+                    # (les écailles au-dessus des pattes restent hautes)
+                    y1, xo, ang = FL[(i + 2) % 6][3], FL[(i + 3) % 6][4], FL[(i + 1) % 6][5]
+                    y0 = (10.4, 10.1)[i - 2] if i in (2, 3) else max(11.0, FL[(i + 4) % 6][2])
+                m.rbox(B, "ecaille_%s%d" % (s, i), (min(sx * 12.6, sx * xo), y0, z0), (max(sx * 12.6, sx * xo), y1, z1), "scute",
+                       c=0.9, axis="z", corners="top", mat_top="scute_moss", rot=(0, ((i * 2 + (sx > 0)) % 3 - 1) * 5 * sx, -ang * sx),
+                       origin=(sx * 12.6, (y0 + y1) / 2, (z0 + z1) / 2))
+            # coins coupés : grosses écailles tournées à 45° (avant et arrière)
+            for nm, (cx, cz), ang in (("ecaille_coin_av_", (sx * 12.6, -14.4), 45), ("ecaille_coin_ar_", (sx * 12.8, 13.8), -45)):
+                m.rbox(B, nm + s, (cx - 2.0, 11.0, cz - 2.2), (cx + 2.0, 15.3, cz + 2.2), "scute", c=0.8, axis="z", corners="top",
+                       mat_top="scute_moss", rot=(0, ang * sx, 0), origin=(cx, 13.0, cz))
+            # avant : les écailles remontent en voûte au-dessus de la tête, sans la toucher quand elle se relève
+            for nm, (xa, xb, y0, y1, za, zb) in (("ecaille_av3_", (9.4, 12.8, 11.8, 15.6, -18.4, -14.0)),
+                                                 ("ecaille_av2_", (6.8, 9.8, 13.0, 16.8, -19.0, -14.0)),
+                                                 ("ecaille_av1_", (3.6, 7.0, 15.7, 18.6, -19.4, -13.6)),
+                                                 ("ecaille_av0_", (0.1, 3.8, 16.3, 19.2, -19.6, -13.4))):
+                m.rbox(B, nm + s, (min(sx * xa, sx * xb), y0, za), (max(sx * xa, sx * xb), y1, zb), "scute", c=0.7,
+                       corners="top", mat_top="scute_moss", rot=(0 if xa < 5 else -8, 0, 0), origin=(sx * (xa + xb) / 2, (y0 + y1) / 2, zb))
+        # nuque : le premier étage couvre l'échancrure du cou
+        m.box(B, "carapace_nuque", (-7.4, 17.4, -15.6), (7.4, 18.6, -13.4), "dome_bas")
+        # arrière : cinq grosses écailles le long du bord arrière, penchées vers l'arrière
+        # (largeurs, hauteurs, saillies et pentes variées : pas de rangée régulière)
+        for i, (x0, x1, y0, y1, zo, ax, ay) in enumerate(((-9.8, -6.0, 11.4, 15.4, 16.0, 10, 4), (-5.8, -2.4, 11.0, 14.8, 16.6, 16, -3),
+                                                          (-2.2, 1.9, 11.6, 15.6, 15.8, 9, 2), (2.1, 5.5, 11.1, 15.0, 16.4, 15, -4),
+                                                          (5.7, 9.8, 11.5, 15.4, 16.1, 12, 3))):
+            m.rbox(B, "ecaille_ar%d" % i, (x0, y0, 12.8), (x1, y1, zo), "scute", c=0.8, axis="z", corners="top",
+                   mat_top="scute_moss", rot=(ax, ay, 0), origin=((x0 + x1) / 2, (y0 + y1) / 2, 12.8))
+        # cerclage d'acier riveté, mince, au pied du dôme (brief : « carapace cerclée de métal ») : les écailles du bord le
+        # cachent en partie, il ne forme plus un anneau plat
+        xs, zf, zb, ch = 13.8, -15.4, 13.4, 5.0
+        m.box(B, "cercle_av_l", (-xs + ch, 15.5, zf), (-7.4, 16.0, zf + 0.4), "steel_plain")
+        m.box(B, "cercle_av_r", (7.4, 15.5, zf), (xs - ch, 16.0, zf + 0.4), "steel_plain")
+        m.box(B, "cercle_ar", (-xs + ch, 15.5, zb - 0.4), (xs - ch, 16.0, zb), "steel_plain")
+        L45 = ch * 1.4142
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(B, "cercle_" + s, (min(sx * xs, sx * (xs - 0.4)), 15.5, zf + ch), (max(sx * xs, sx * (xs - 0.4)), 16.0, zb - ch), "steel_plain")
+            for nm, zc, sz in (("cercle_coin_av_", zf + ch / 2, -1), ("cercle_coin_ar_", zb - ch / 2, 1)):
+                xc = sx * (xs - ch / 2)
+                m.box(B, nm + s, (xc - 0.2, 15.5, zc - L45 / 2), (xc + 0.2, 16.0, zc + L45 / 2), "steel_plain",
+                      rot=(0, 45 * sx * sz * -1, 0), origin=(xc, 15.75, zc))
+            for i, z in enumerate((-8.0, 2.6)):
+                m.box(B, "cercle_rivet_%s%d" % (s, i), (min(sx * xs, sx * (xs + 0.3)), 15.55, z), (max(sx * xs, sx * (xs + 0.3)), 15.95, z + 0.5), "brass")
     # ------------------------------------------------------------------ grand dôme rond en coupole, moussu
-    # 1.50.3 (V2, passe 2) : les gradins à faces verticales deviennent une coupole : huit plaques inclinées par étage,
-    # de plus en plus couchées vers le haut, le profil est un arc continu ; écailles bombées à joints sombres (peinture)
+    # 1.50.3 (V2, passe 4) : cinq étages depuis le bord abaissé, écaille marbrée sans quadrillage (pas de gradins)
     fac = R.coupole(m, B, "dome", ANNEAUX, DOME_MATS, t=1.0)
     F = lambda k, j: fac[k * 8 + j]
-    # mousse vert olive en plaques sur les facettes (flancs, coins avant, devant), plus dense en haut
-    for i, (k, j, u, v, w, h) in enumerate(((0, 0, -0.18, 0.1, 4.4, 2.2), (0, 4, 0.22, 0.05, 4.0, 2.0), (0, 7, 0.0, 0.0, 3.0, 2.2),
-                                            (1, 0, 0.2, 0.0, 5.0, 2.0), (1, 4, -0.15, 0.0, 4.6, 1.8), (1, 6, -0.22, 0.0, 3.2, 1.8),
-                                            (1, 5, 0.1, 0.0, 2.6, 1.8), (2, 0, -0.1, 0.0, 4.4, 1.6), (2, 4, 0.18, 0.0, 4.0, 1.6),
-                                            (2, 7, 0.0, 0.0, 2.2, 1.6), (3, 1, 0.0, 0.0, 2.0, 1.2), (3, 6, 0.15, 0.0, 3.0, 1.2))):
-        R.pastille(m, B, "mousse%d" % i, F(k, j), u, v, w, h, "skin_moss")
+    # mousse vert-jaune en plaques irrégulières sur les facettes (flancs, coins, devant), plus dense en haut
+    for i, (k, j, u, v, w, h) in enumerate(((0, 0, -0.2, 0.1, 5.0, 2.2), (0, 4, 0.25, 0.0, 4.2, 2.4), (0, 7, 0.0, 0.1, 3.0, 2.0),
+                                            (0, 5, 0.1, 0.0, 2.6, 2.2), (1, 0, 0.22, 0.0, 5.6, 2.0), (1, 4, -0.18, 0.05, 4.8, 2.2),
+                                            (1, 6, -0.25, 0.0, 3.6, 1.8), (1, 1, 0.0, 0.0, 2.4, 1.8), (2, 0, -0.12, 0.0, 4.6, 1.8),
+                                            (2, 4, 0.2, 0.0, 4.4, 1.6), (2, 7, 0.0, 0.0, 2.6, 1.6), (2, 3, 0.1, 0.0, 2.4, 1.6),
+                                            (3, 0, 0.15, 0.0, 3.8, 1.2), (3, 4, -0.1, 0.0, 3.4, 1.2), (3, 6, 0.2, 0.0, 3.0, 1.2))):
+        R.pastille(m, B, "mousse%d" % i, F(k, j), u, v, w, h, "moss")
     # motif ocre sur le devant du dôme
-    for i, (k, j, u, w, h) in enumerate(((1, 6, 0.22, 2.4, 1.4), (1, 7, -0.1, 1.6, 1.2), (2, 6, -0.2, 2.2, 1.0), (2, 5, 0.15, 1.4, 1.0))):
+    for i, (k, j, u, w, h) in enumerate(((2, 6, 0.22, 2.4, 1.4), (2, 7, -0.25, 1.6, 1.2), (3, 6, -0.2, 2.2, 1.0), (3, 5, 0.15, 1.4, 1.0))):
         R.pastille(m, B, "motif%d" % i, F(k, j), u, 0.05, w, h, "ochre", d=0.2, t=0.3)
-    # ------------------------------------------------------------------ écailles marginales fauves en saillie (débordent sur les pattes)
     for s, sx in (("l", -1), ("r", 1)):
-        # flancs : sept écailles le long du côté droit du plan, hauteurs alternées
-        for i in range(7):
-            z0 = -10.8 + i * 3.25
-            y0 = 10.8 if i % 2 == 0 else 11.2
-            y1 = 13.4 if i % 2 == 0 else 13.0
-            m.rbox(B, "ecaille_%s%d" % (s, i), (min(sx * 13.4, sx * 15.9), y0, z0), (max(sx * 13.4, sx * 15.9), y1, z0 + 3.0), "scute",
-                   c=0.8, axis="z", corners=[(sx, 1)], rot=(0, 0, -12 * sx), origin=(sx * 13.4, (y0 + y1) / 2, z0 + 1.5))
-        # coins coupés : deux écailles tournées à 45° (avant et arrière)
-        for nm, (cx, cz) in (("ecaille_coin_av_", (sx * 13.0, -14.0)), ("ecaille_coin_ar_", (sx * 13.4, 13.4))):
-            ang = 45 * sx * (1 if nm.endswith("av_") else -1)
-            m.rbox(B, nm + s, (cx - 1.5, 10.9, cz - 2.0), (cx + 1.5, 13.4, cz + 2.0), "scute", c=0.5, axis="z", corners="top",
-                   rot=(0, ang, 0), origin=(cx, 12.0, cz))
-        # avant : les écailles remontent vers la nuque, au-dessus de la tête
-        m.rbox(B, "ecaille_av3_" + s, (min(sx * 9.6, sx * 12.4), 12.8, -17.4), (max(sx * 9.6, sx * 12.4), 15.6, -14.2), "scute", c=0.5, corners="top")
-        m.rbox(B, "ecaille_av2_" + s, (min(sx * 7.0, sx * 9.8), 14.8, -18.0), (max(sx * 7.0, sx * 9.8), 17.6, -14.0), "scute", c=0.5, corners="top")
-        m.rbox(B, "ecaille_av1_" + s, (min(sx * 3.9, sx * 7.2), 17.6, -18.2), (max(sx * 3.9, sx * 7.2), 20.0, -13.4), "scute", c=0.5, corners="top")
-        m.rbox(B, "ecaille_av0_" + s, (min(sx * 0.15, sx * 3.7), 18.0, -18.2), (max(sx * 0.15, sx * 3.7), 20.4, -13.2), "scute", c=0.5, corners="top")
-    # nuque : le premier gradin couvre l'échancrure du cou
-    m.box(B, "carapace_nuque", (-7.4, 17.4, -15.6), (7.4, 18.6, -13.4), "shell")
-    # arrière : cinq écailles le long du bord arrière
-    for i in range(5):
-        x0 = -8.0 + i * 3.25
-        y1 = 13.6 if i % 2 == 0 else 13.2
-        m.rbox(B, "ecaille_ar%d" % i, (x0, 11.0, 13.2), (x0 + 3.0, y1, 15.4), "scute", c=0.5, axis="z", corners="top")
-    # ------------------------------------------------------------------ cerclage d'acier riveté (anneau octogonal sous le premier gradin)
-    xs, zf, zb, ch = 14.1, -15.9, 13.7, 5.0
-    m.box(B, "cercle_av_l", (-xs + ch, 15.0, zf), (-7.4, 15.8, zf + 0.4), "steel_plain")
-    m.box(B, "cercle_av_r", (7.4, 15.0, zf), (xs - ch, 15.8, zf + 0.4), "steel_plain")
-    m.box(B, "cercle_ar", (-xs + ch, 15.0, zb - 0.4), (xs - ch, 15.8, zb), "steel_plain")
-    L45 = ch * 1.4142
-    for s, sx in (("l", -1), ("r", 1)):
-        m.box(B, "cercle_" + s, (min(sx * xs, sx * (xs - 0.4)), 15.0, zf + ch), (max(sx * xs, sx * (xs - 0.4)), 15.8, zb - ch), "steel_plain")
-        for nm, zc, sz in (("cercle_coin_av_", zf + ch / 2, -1), ("cercle_coin_ar_", zb - ch / 2, 1)):
-            xc = sx * (xs - ch / 2)
-            m.box(B, nm + s, (xc - 0.2, 15.0, zc - L45 / 2), (xc + 0.2, 15.8, zc + L45 / 2), "steel_plain",
-                  rot=(0, 45 * sx * sz * -1, 0), origin=(xc, 15.4, zc))
-        for i, z in enumerate((-9.4, -6.6, 9.6)):
-            m.box(B, "cercle_rivet_%s%d" % (s, i), (min(sx * xs, sx * (xs + 0.3)), 15.1, z), (max(sx * xs, sx * (xs + 0.3)), 15.7, z + 0.6), "brass")
-        # plaques d'écaille en relief sur l'avant du flanc, sous la chaudière
-        lo, hi = min(sx * 13.8, sx * 14.2), max(sx * 13.8, sx * 14.2)
-        for i, (z0, z1) in enumerate(((-10.2, -6.0), (-5.4, 1.8))):
-            m.box(B, "plaque_%s%d" % (s, i), (lo, 12.4, z0), (hi, 14.8, z1), "shell_light")
         # caisson brun à nervures derrière la chaudière (avancé avec elle)
         m.rbox(B, "caisson_" + s, (min(sx * 11.6, sx * 13.8), 13.6, 3.4), (max(sx * 11.6, sx * 13.8), 18.8, 8.0), "mech", c=0.6,
                axis="x", corners="top")
@@ -181,16 +208,16 @@ def build():
     def uz(f, z):
         c, ex, ey, n, w, h = f
         return (z - c[2]) / (ex[2] * w)
-    R.pastille(m, S, "tapis_pan_av", F(3, 6), 0.0, 0.05, 7.6, 2.3, "leather_dark", d=0.1, t=0.5)
-    R.pastille(m, S, "tapis_pan_ar", F(3, 2), 0.0, 0.05, 7.2, 2.3, "leather_dark", d=0.1, t=0.5)
+    R.pastille(m, S, "tapis_pan_av", F(4, 6), 0.0, 0.05, 7.6, 2.3, "leather_dark", d=0.1, t=0.5)
+    R.pastille(m, S, "tapis_pan_ar", F(4, 2), 0.0, 0.05, 7.2, 2.3, "leather_dark", d=0.1, t=0.5)
     for s, sx in (("l", -1), ("r", 1)):
         j = 0 if sx > 0 else 4
-        R.pastille(m, S, "tapis_pan_" + s, F(3, j), uz(F(3, j), 0.4), 0.05, 12.6, 2.3, "leather_dark", d=0.1, t=0.5)
+        R.pastille(m, S, "tapis_pan_" + s, F(4, j), uz(F(4, j), 0.4), 0.05, 12.6, 2.3, "leather_dark", d=0.1, t=0.5)
         # sangles de cuir qui tiennent le tapis, couchées sur les plaques de la coupole, boucle de laiton
         for i, z in enumerate((-6.4, 4.4)):
-            R.pastille(m, S, "sangle_tapis_%s%d" % (s, i), F(3, j), uz(F(3, j), z + 0.6), 0.0, 1.2, 2.6, "strap", d=0.45, t=0.3)
-            R.pastille(m, S, "sangle_gradin_%s%d" % (s, i), F(2, j), uz(F(2, j), z + 0.6), 0.1, 1.2, 3.2, "strap", d=0.15, t=0.3)
-            R.pastille(m, S, "sangle_boucle_%s%d" % (s, i), F(2, j), uz(F(2, j), z + 0.6), 0.2, 1.6, 1.2, "brass", d=0.3, t=0.3)
+            R.pastille(m, S, "sangle_tapis_%s%d" % (s, i), F(4, j), uz(F(4, j), z + 0.6), 0.0, 1.2, 2.6, "strap", d=0.45, t=0.3)
+            R.pastille(m, S, "sangle_gradin_%s%d" % (s, i), F(3, j), uz(F(3, j), z + 0.6), 0.1, 1.2, 3.2, "strap", d=0.15, t=0.3)
+            R.pastille(m, S, "sangle_boucle_%s%d" % (s, i), F(3, j), uz(F(3, j), z + 0.6), 0.2, 1.6, 1.2, "brass", d=0.3, t=0.3)
     # coussin avant raccourci derrière : les jambes du cavalier arrière passent au-dessus
     m.rbox(S, "coussin_0", (-4.6, 27.0, -8.4), (4.6, 28.4, -3.2), "cushion", c=0.6, axis="z", corners="top")
     m.box(S, "coussin_0_creux", (-3.4, 28.4, -7.6), (3.4, 28.5, -4.0), "leather_dark")
@@ -204,57 +231,63 @@ def build():
     m.box(S, "coffre_moraillon", (4.3, 27.4, 7.8), (4.8, 28.8, 9.0), "gold")
     m.box(S, "coffre_serrure", (4.1, 27.6, 8.0), (4.3, 28.2, 8.8), "brass")
     m.box(S, "coffre_ferrure", (6.8, 27.0, 6.1), (7.6, 28.4, 6.4), "gold")
-    # ------------------------------------------------------------------ cou court sous l'échancrure, tête ronde à bec, relevée
-    m.bone("neck", (0, 9.8, -11.4), B)
-    N = "neck"
-    # 1.50.3 (V2, passe 2) : cou rallongé, tête avancée de 2 px (pivot de la tête déplacé, case 10)
-    m.rbox(N, "cou", (-3.2, 7.4, -20.2), (3.2, 12.0, -10.4), "skin", c=1.4)
-    m.rbox(N, "cou_pli", (-3.6, 7.2, -14.4), (3.6, 12.2, -13.4), "skin_dark", c=1.5)
-    HD = (0.0, 0.0, -2.0)
-    with m.offset(HD, pivots=True):
-        m.bone("head", (0, 10.4, -17.8), N)
+
+    # ------------------------------------------------------------------ cou court et épais, grosse tête ronde collée sous le bord
+    # 1.50.3 (V2, passe 4) : tête beige clair presque aussi haute que la patte avant (case 10), sur un cou court et épais,
+    # rentrée sous la voûte des écailles avant ; pivots dans le corps abaissé
+    with m.offset((0, DY, 0), pivots=True):
+        # cou court derrière (il ne heurte pas le bord de la carapace quand il plonge), qui entre d'un pixel dans la tête
+        m.bone("neck", (0, 9.3, -16.5), B)
+        N = "neck"
+        m.rbox(N, "cou", (-4.3, 7.5, -18.9), (4.3, 12.1, -12.4), "skin", c=1.6)
+        m.rbox(N, "cou_pli", (-4.6, 7.3, -15.6), (4.6, 12.3, -14.6), "skin_dark", c=1.7)
+        m.bone("head", (0, 9.9, -18.2), N)
         H = "head"
-        # 1.50.3 (V2, passe 2) : tête plus petite (-20 %) et plus ronde : crâne octogonal coiffé d'un dôme moussu,
-        # museau arrondi de profil, bec court, yeux sur les côtés sous une arcade
-        m.rbox(H, "crane", (-3.7, 9.2, -25.2), (3.7, 13.2, -17.4), "skin", c=1.7, cb=1.1, corners="all")
-        m.rbox(H, "crane_dome", (-3.0, 13.2, -24.2), (3.0, 14.0, -18.4), "skin_moss", c=0.7, axis="x", corners="top")
-        m.rbox(H, "museau", (-3.1, 9.6, -27.2), (3.1, 12.8, -25.0), "skin", c=1.3, axis="x", corners=[(-1, 1)])
-        m.rbox(H, "bec", (-2.0, 8.6, -27.9), (2.0, 11.0, -26.6), "skin_dark", c=0.8, axis="x", corners=[(-1, -1)])
-        m.box(H, "bec_pointe", (-1.1, 8.2, -28.0), (1.1, 9.0, -27.0), "skin_dark")
+        # crâne en voûte (arêtes du haut largement coupées), dessus bombé, museau rond plus clair qui avance
+        m.rbox(H, "crane", (-4.9, 7.5, -27.8), (4.9, 14.5, -17.4), "skin_head", c=2.4, cb=0.5, mat_top="skin_head_top")
+        # gorge sous l'arrière du crâne, derrière la mâchoire
+        m.rbox(H, "gorge", (-4.3, 5.9, -21.4), (4.3, 7.9, -17.0), "skin_head", c=1.1, corners="bottom")
+        m.rbox(H, "museau", (-4.4, 7.9, -29.0), (4.4, 12.9, -27.2), "skin_head_light", c=1.8, axis="x", corners=[(-1, 1)])
         for s, sx in (("l", -1), ("r", 1)):
-            m.box(H, "narine_" + s, (min(sx * 0.6, sx * 1.5), 11.4, -27.25), (max(sx * 0.6, sx * 1.5), 11.9, -27.1), "nose_dark")
-            m.box(H, "arcade_" + s, (min(sx * 3.0, sx * 3.9), 12.8, -23.6), (max(sx * 3.0, sx * 3.9), 13.4, -20.4), "skin_dark")
-            m.box(H, "oeil_cadre_" + s, (min(sx * 3.7, sx * 3.85), 10.8, -23.2), (max(sx * 3.7, sx * 3.85), 12.8, -20.8), "mech_dark")
-            m.box(H, "oeil_" + s, (min(sx * 3.85, sx * 4.0), 11.1, -22.9), (max(sx * 3.85, sx * 4.0), 12.5, -21.1), "glass")
-            m.box(H, "boulon_plaque_" + s, (min(sx * 3.7, sx * 3.95), 9.6, -19.6), (max(sx * 3.7, sx * 3.95), 11.2, -18.2), "steel_plain")
-            m.box(H, "boulon_" + s, (min(sx * 3.95, sx * 4.15), 10.0, -19.3), (max(sx * 3.95, sx * 4.15), 10.8, -18.5), "iron")
-            m.box(H, "commissure_" + s, (min(sx * 3.7, sx * 3.82), 9.2, -23.0), (max(sx * 3.7, sx * 3.82), 9.6, -20.0), "nose_dark")
-        m.bone("jaw", (0, 9.2, -19.6), H)
-        m.rbox("jaw", "machoire", (-3.4, 7.0, -27.0), (3.4, 9.2, -19.6), "skin_light", c=1.1, corners="bottom")
-        m.box("jaw", "machoire_menton", (-2.4, 6.7, -26.2), (2.4, 7.0, -20.6), "skin")
-    # ------------------------------------------------------------------ queue minuscule sous le bord arrière (pivots inchangés)
-    m.bone("tail", (0, 6.8, 12.6), B)
-    m.rbox("tail", "queue1", (-1.4, 5.6, 11.6), (1.4, 8.0, 14.4), "skin", c=0.6)
-    m.bone("tail_2", (0, 6.8, 14.8), "tail")
-    m.rbox("tail_2", "queue2", (-1.0, 5.9, 14.2), (1.0, 7.7, 15.8), "skin", c=0.45)
-    m.bone("tail_3", (0, 6.8, 16.2), "tail_2")
-    m.box("tail_3", "queue3", (-0.6, 6.2, 15.6), (0.6, 7.4, 16.6), "skin_dark")
-    # ------------------------------------------------------------------ pattes en colonnes arrondies, griffes pâles
+            m.box(H, "narine_" + s, (min(sx * 0.7, sx * 1.6), 10.4, -29.08), (max(sx * 0.7, sx * 1.6), 10.9, -28.96), "nose_dark")
+            # oeil sombre à reflet dans une petite lunette de laiton
+            m.box(H, "lunette_" + s, (min(sx * 4.9, sx * 5.25), 10.1, -25.5), (max(sx * 4.9, sx * 5.25), 12.9, -22.7), "brass")
+            m.box(H, "oeil_" + s, (min(sx * 5.25, sx * 5.4), 10.6, -25.0), (max(sx * 5.25, sx * 5.4), 12.4, -23.2), "eye_dark", dens=2.0)
+            # bouche fermée : fente sombre qui remonte vers l'arrière (léger sourire), coin relevé
+            m.box(H, "bouche_" + s, (min(sx * 4.9, sx * 5.02), 7.95, -27.7), (max(sx * 4.9, sx * 5.02), 8.3, -23.6), "nose_dark")
+            m.box(H, "bouche_coin_" + s, (min(sx * 4.9, sx * 5.02), 7.95, -23.7), (max(sx * 4.9, sx * 5.02), 8.3, -22.5), "nose_dark",
+                  rot=(-30, 0, 0), origin=(sx * 4.96, 8.12, -23.7))
+            # boulon d'acier à la charnière, au coin de la bouche
+            m.box(H, "boulon_" + s, (min(sx * 4.9, sx * 5.15), 8.1, -22.8), (max(sx * 4.9, sx * 5.15), 8.9, -22.0), "iron")
+        m.box(H, "bouche_avant", (-2.8, 7.95, -29.1), (2.8, 8.3, -28.98), "nose_dark")
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(H, "bouche_avant_coin_" + s, (min(sx * 2.8, sx * 3.6), 8.2, -29.1), (max(sx * 2.8, sx * 3.6), 8.55, -28.98), "nose_dark")
+        m.bone("jaw", (0, 7.9, -21.2), H)
+        m.rbox("jaw", "machoire", (-4.6, 5.7, -28.5), (4.6, 7.9, -21.2), "skin_head_light", c=1.3, corners="bottom")
+        # -------------------------------------------------------------- queue minuscule sous le bord arrière
+        m.bone("tail", (0, 6.8, 12.6), B)
+        m.rbox("tail", "queue1", (-1.4, 5.6, 11.6), (1.4, 8.0, 14.4), "skin", c=0.6)
+        m.bone("tail_2", (0, 6.8, 14.8), "tail")
+        m.rbox("tail_2", "queue2", (-1.0, 5.9, 14.2), (1.0, 7.7, 15.8), "skin", c=0.45)
+        m.bone("tail_3", (0, 6.8, 16.2), "tail_2")
+        m.box("tail_3", "queue3", (-0.6, 6.2, 15.6), (0.6, 7.4, 16.6), "skin_dark")
+    # ------------------------------------------------------------------ pattes en piliers épais, griffes claires
     for s, sx in (("l", -1), ("r", 1)):
         for fb, z in LEG_Z.items():
             x = sx * LEG_X
             L = "leg_%s%s" % (fb, s)
-            m.bone(L, (x, 9.6, z), "root")
-            # 1.50.3 (V2, passe 2) : patte d'éléphant : colonne arrondie à écailles peintes, bourrelet moussu sous le bord
-            # d'écailles, pied rond posé au sol, cinq ongles clairs devant
-            R.troncon(m, L, "cuisse_%s%s" % (fb, s), 3.4, 9.0, x, z, (3.45, 3.45), (3.45, 3.45), "skin_leg", n=1, c=0.38)
-            m.rbox(L, "cuisse_mousse_%s%s" % (fb, s), (x - 3.8, 7.4, z - 3.8), (x + 3.8, 9.0, z + 3.8), "skin_moss", c=1.6, axis="y")
+            # 1.50.3 (V2, passe 4) : pivot abaissé avec le corps ; pilier beige-brun clair plus épais, sans bourrelet moussu,
+            # pied rond un peu plus large, quatre griffes claires bien séparées devant
+            m.bone(L, (x, 9.6 + DY, z), "root")
+            # dessus du pilier dans l'ombre sous la carapace
+            R.troncon(m, L, "cuisse_%s%s" % (fb, s), 3.2, 7.3, x, z, (3.85, 3.85), (3.85, 3.85), {"up": "skin_dark", "all": "skin_leg"},
+                      n=1, c=0.36)
             Lo = L + "_low"
             m.bone(Lo, (x, 4.6, z), L)
-            m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 3.9, 0, z - 3.9), (x + 3.9, 3.6, z + 3.9), "skin_leg", c=1.2, axis="y")
-            for i in range(5):
-                cx = x - 2.6 + i * 1.3
-                m.box(Lo, "griffe_%s%s%d" % (fb, s, i), (cx - 0.42, 0, z - 4.4), (cx + 0.42, 1.5, z - 3.7), "claw_light")
+            m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 4.0, 0, z - 4.0), (x + 4.0, 3.6, z + 4.0), "skin_leg", c=1.3, axis="y")
+            for i, dx in enumerate((-2.4, -0.8, 0.8, 2.4)):
+                cx = x + dx
+                m.box(Lo, "griffe_%s%s%d" % (fb, s, i), (cx - 0.55, 0, z - 4.7), (cx + 0.55, 1.7, z - 3.8), "claw")
     return m
 
 

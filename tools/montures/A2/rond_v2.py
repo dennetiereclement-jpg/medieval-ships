@@ -16,6 +16,8 @@ Volumes : tranches (masse en ellipse faite de tranches octogonales), troncon (me
 queue coudé dans le plan y-z, tronçons alignés sur la tangente, sans marche ; courbe lisse et rééchantillonne sa ligne
 médiane), coupole (dôme d'anneaux octogonaux
 reliés par des plaques inclinées), plaque (plaque inclinée quelconque) et pastille (relief posé sur une facette).
+Peintures : « marbre » (écaille marbrée sans quadrillage) et « lisse » (pelage sans strie ni arête sombre, pour un
+cou en tronçons), ajoutées aux peintres de montlib à l'import ; degrade() mêle deux couleurs.
 """
 import argparse
 import math
@@ -245,6 +247,55 @@ def plaque(m, bone, name, c, ex, ey, t, w, h, mat, d=0.0, **kw):
     Rm = np.stack([ex, ey, ez], axis=1)
     half = np.array([w / 2, h / 2, t / 2])
     return m.box(bone, name, cc - half, cc + half, mat, rot=montlib.euler_bb(Rm), origin=cc, **kw)
+
+
+def paint_marbre(w, h, face, rng, c):
+    """1.50.3 (V2, passe 4) : écaille marbrée sans quadrillage (dôme et bord de la tortue) : aplat bruité, grandes
+    taches de plusieurs tons mêlés (c["spots"], contraste c["mix"]), quelques joints sombres courts et épars
+    (c["joints"] : environ un par 64 px², c["joint_k"] : assombrissement), ombrage très doux. Pas de rangée sombre au bas
+    de chaque face ni de dégradé marqué : les étages d'une coupole se suivent sans gradins."""
+    import montlib
+    a = montlib.spots(montlib.base(w, h, c["base"], rng, c.get("noise", 3.0)), c, rng)
+    n = int(round(c.get("joints", 0.0) * w * h / 64.0))
+    k = c.get("joint_k", 0.84)
+    for _ in range(n):
+        if h >= 3 and rng.random() < 0.6:
+            x, y0 = int(rng.integers(0, w)), int(rng.integers(0, h))
+            a[y0:y0 + int(rng.integers(2, max(3, h // 2 + 2))), x] *= k
+        else:
+            y, x0 = int(rng.integers(0, h)), int(rng.integers(0, w))
+            a[y, x0:x0 + int(rng.integers(2, max(3, w // 3 + 2)))] *= k
+    return montlib.bevel(montlib.zone(a, face, 1.03, 0.95, 1.04, 0.78), face, 1.03, 0.97, 0.98)
+
+
+def paint_lisse(w, h, face, rng, c):
+    """1.50.3 (V2, passe 4) : pelage lisse pour un cou en tronçons (chameau) : aplat peu bruité, taches douces, sans
+    dégradé de haut en bas ni arête sombre (pas de biseau) : deux tronçons voisins se raccordent sans strie. Seuls le
+    dessus (un peu éclairé) et le dessous (dans l'ombre) changent de ton."""
+    import montlib
+    a = montlib.spots(montlib.base(w, h, c["base"], rng, c.get("noise", 1.4)), c, rng)
+    if face == "up":
+        a *= 1.04
+    elif face == "down":
+        a *= 0.78
+    return a
+
+
+def degrade(c0, c1, t):
+    """Couleur hexadécimale entre c0 (t = 0) et c1 (t = 1)."""
+    a = [int(c0[i:i + 2], 16) for i in (0, 2, 4)]
+    b = [int(c1[i:i + 2], 16) for i in (0, 2, 4)]
+    return "".join("%02x" % int(round(x + (y - x) * t)) for x, y in zip(a, b))
+
+
+def _peintres():
+    """Ajoute les peintres « marbre » et « lisse » à ceux de montlib (sans modifier montlib.py)."""
+    import montlib
+    montlib.PAINTERS.setdefault("marbre", paint_marbre)
+    montlib.PAINTERS.setdefault("lisse", paint_lisse)
+
+
+_peintres()
 
 
 def coupole(m, bone, name, rings, mats, t=1.0, ext=0.35, core=True, cap=True):
