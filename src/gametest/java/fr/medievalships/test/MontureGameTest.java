@@ -484,7 +484,11 @@ public final class MontureGameTest {
 		Object[] cr = context.computeOnClient((MinecraftClient c) -> c.player != null && c.player.getVehicle() instanceof MontureEntity m
 				? new Object[] {m.getX(), m.getZ(), m.isDriver(c.player)} : new Object[] {0.0, 0.0, false});
 		double lag = Math.hypot(d(cr[0]) - d(s1[1]), d(cr[1]) - d(s1[3]));
-		check.accept(lag < 2.0 && Boolean.TRUE.equals(cr[2]), t + "le client la suit et voit le joueur conduire (" + f(lag) + " blocs d'écart)");
+		// 1.50.0 (intégration) : le serveur et le client sont lus à quelques ticks d'écart (4 mesurés sur les 23 fiches, en solo
+		// comme sur le serveur dédié) ; l'écart toléré suit donc la vitesse : 2 blocs, ou 5 ticks de route pour les plus rapides
+		double lagMax = Math.max(2.0, Math.abs(d(s1[5])) * 5);
+		check.accept(lag < lagMax && Boolean.TRUE.equals(cr[2]), t + "le client la suit et voit le joueur conduire (" + f(lag) + " blocs d'écart, "
+				+ f(lagMax) + " tolérés)");
 		if (fi != null && fi.sorte() != MontureFiche.Sorte.AUTONOME) {
 			long sounds1 = context.computeOnClient((MinecraftClient c) -> MontureClientFx.soundsPlayed);
 			check.accept(sounds1 > sounds0, t + "les pas de la fiche se font entendre (" + (sounds1 - sounds0) + " sons)");
@@ -494,14 +498,20 @@ public final class MontureGameTest {
 
 		if (full) {
 			// tourner à gauche
-			Object[] sa = state(server);
+			// 1.50.0 (intégration) : le virage est cumulé par tranches de 5 ticks ; les plus vives (la moto) dépassent le
+			// demi-tour en 30 ticks, et un seul écart ramené à ±180° se lisait alors à l'envers
+			double turned = 0;
+			double yawPrev = d(state(server)[4]);
 			context.getInput().holdKey(o -> o.leftKey);
 			context.getInput().holdKey(o -> o.forwardKey);
-			context.waitTicks(30);
+			for (int i = 0; i < 6; i++) {
+				context.waitTicks(5);
+				double yawNow = d(state(server)[4]);
+				turned += ShipPose.wrapDegrees(yawNow - yawPrev);
+				yawPrev = yawNow;
+			}
 			context.getInput().releaseKey(o -> o.leftKey);
 			context.getInput().releaseKey(o -> o.forwardKey);
-			Object[] sb = state(server);
-			double turned = ShipPose.wrapDegrees(d(sb[4]) - d(sa[4]));
 			check.accept(turned < -10, t + "la touche gauche la fait tourner à gauche (" + f(turned) + " degrés)");
 			// s'arrêter puis reculer
 			tap(context, o -> o.backKey, 4, 8);
