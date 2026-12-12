@@ -32,6 +32,10 @@ def build():
     m.box(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", pal="ours", bias=-0.24, cell=3)
     m.box(body, "corps_epaules", (-HW + 1.0, BACK - 0.4, -17.0), (HW - 1.0, BACK + 1.0, -6.0), "fur", pal="ours", bias=-0.24, cell=3)
     m.box(body, "corps_ventre", (-HW + 1.0, BELLY - 0.8, -12.0), (HW - 1.0, BELLY + 0.2, 12.0), "fur", pal="ours", bias=0.2)
+    # bosse de garrot : épaules hautes devant le chemin des jambes du cavalier
+    m.box(body, "corps_garrot", (-HW + 1.0, BACK - 0.4, -19.0), (HW - 1.0, BACK + 2.8, -13.6), "fur", pal="ours", bias=-0.24, cell=3)
+    m.box(body, "corps_garrot_haut", (-HW + 3.0, BACK + 2.8, -18.4), (HW - 3.0, BACK + 3.8, -14.6), "fur", pal="ours", bias=-0.3,
+          cell=3)
     # volumes ronds : poitrail bombé, épaules qui débordent du tapis
     m.box(body, "corps_poitrail", (-HW + 1.2, BELLY + 2.4, Z0 - 1.4), (HW - 1.2, BACK - 1.6, Z0 + 0.2), "fur", pal="ours",
           bias=-0.2, cell=3)
@@ -74,11 +78,11 @@ def build():
         m.box(sb, "quartier_" + k, (min(s * (HW + 0.4), s * (HW + 1.2)), BACK - 4.4, -4.6), (max(s * (HW + 0.4), s * (HW + 1.2)), BACK + 1.9, 4.4),
               "cuir_rouge")
     # pile avant : deux planches, un rouleau
-    m.box(sb, "planche", (-10.4, BACK + 1.8, -18.4), (10.4, BACK + 3.6, -12.6), "bois", pal="bois_clair", dir="h")
-    m.box(sb, "planche", (-9.4, BACK + 3.6, -17.8), (9.4, BACK + 5.4, -13.2), "bois", dir="h")
+    m.box(sb, "planche", (-10.4, BACK + 3.8, -18.2), (10.4, BACK + 5.6, -12.8), "bois", pal="bois_clair", dir="h")
+    m.box(sb, "planche", (-9.4, BACK + 5.6, -17.6), (9.4, BACK + 7.4, -13.4), "bois", dir="h")
     for x in (-6.0, 6.0):
-        m.box(sb, "planche_sangle", (x - 0.7, BACK + 1.6, -18.0), (x + 0.7, BACK + 5.5, -13.0), "cuir", stitch=False)
-    bedroll(m, sb, (0, BACK + 7.3, -15.6), 15.0, 2.0, mat="cuir", straps="laiton")
+        m.box(sb, "planche_sangle", (x - 0.7, BACK + 3.6, -17.8), (x + 0.7, BACK + 7.5, -13.2), "cuir", stitch=False)
+    bedroll(m, sb, (0, BACK + 9.3, -15.6), 15.0, 2.0, mat="cuir", straps="laiton")
     # pile arrière : rouleaux, bidon d'acier
     bedroll(m, sb, (0, BACK + 6.1, 10.0), 17.0, 2.6, mat="cuir", straps="laiton")
     m.box(sb, "planche", (-10.4, BACK + 1.8, 6.4), (10.4, BACK + 3.6, 17.4), "bois", pal="bois_clair", dir="h")
@@ -90,7 +94,7 @@ def build():
     # ------------------------------------------------------------------ cou court
     neck = m.bone("neck", body, (0, 24.0, -18.6))
     m.box(neck, "cou", (-7.6, 19.8, -25.0), (7.6, 32.0, -17.0), "fur", pal="ours", bias=-0.24, cell=3)
-    m.box(neck, "cou_bosse", (-6.2, 31.8, -23.0), (6.2, 34.6, -18.8), "fur", pal="ours", bias=-0.28, cell=3)
+    m.box(neck, "cou_bosse", (-6.2, 31.8, -23.0), (6.2, 35.8, -19.2), "fur", pal="ours", bias=-0.28, cell=3)
     # ------------------------------------------------------------------ tête carrée, museau fauve, truffe noire
     head = m.bone("head", neck, (0, 25.0, -23.4))
     m.box(head, "crane", (-8.4, 18.2, -36.0), (8.4, 33.0, -23.4), "fur", pal="ours", bias=-0.24, cell=3)
