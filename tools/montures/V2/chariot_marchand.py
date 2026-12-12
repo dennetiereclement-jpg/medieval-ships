@@ -29,7 +29,8 @@ def build():
 
     # ------------------------------------------------------------ plateau et caisse à tiroirs
     body.box("plateau", (-13, 16, -25), (13, 18.5, 23), {"*": "wood_h", "up": "wood_v"})
-    body.box("caisse_bas", (-12, 9, -22), (12, 16, 20), "wood_d")
+    # 1.50.2 : caisse à tiroirs, armoire, coffret et caisses biseautés ; bas de caisse étagé
+    V.crate(body, "caisse_bas", (-12, 9, -22), (12, 16, 20), "wood_d", b=1.0, top=False, plinth="wood_dv", edge="brass")
     for sx in (-1, 1):
         face = "west" if sx < 0 else "east"
         x0, x1 = (-12.6, -12.0) if sx < 0 else (12.0, 12.6)
@@ -76,17 +77,19 @@ def build():
         body.box("etagere_joue", (-5.6 if sx < 0 else 11.0, 18.5, 4.0), (-5.0 if sx < 0 else 11.6, 36.0, 12.4), "wood")
     body.box("etagere_rayon", (-5.0, 26.5, 4.0), (11.0, 27.5, 11.0), "wood")
     body.box("etagere_toit", (-5.6, 36.0, 3.6), (11.6, 37.2, 13.0), "wood_h")
-    body.box("caisse_0", (-4.5, 18.5, 4.5), (3.5, 26.5, 11.0), {"*": "wood", "west": "wood+crate", "north": "wood+crate"})
-    body.box("caisse_1", (4.0, 18.5, 5.0), (10.5, 24.5, 11.0), {"*": "wood_l", "north": "wood_l+crate"})
+    V.crate(body, "caisse_0", (-4.5, 18.5, 4.5), (3.5, 26.5, 11.0), {"*": "wood", "west": "wood+crate", "north": "wood+crate"},
+            b=0.6, top=False, edge="gold")
+    V.crate(body, "caisse_1", (4.0, 18.5, 5.0), (10.5, 24.5, 11.0), {"*": "wood_l", "north": "wood_l+crate"}, b=0.6, edge="gold")
     for i, (x, liq) in enumerate(((-3.2, "p_ambre"), (0.0, "p_violet"), (3.2, "p_rouge"), (6.4, "p_rose"), (9.4, "p_ambre"))):
         V.potion(body, "bocal_%d" % i, x, 27.5, 7.5, 2.6, 5.2, liq)
     # caisse dorée à l'avant de l'étagère, coffret
-    body.box("coffret", (0.5, 18.5, -5.5), (9.5, 24.0, 2.5), {"*": "wood_r", "up": "wood_r", "north": "wood_r+crate",
-                                                             "west": "wood_r+crate"})
+    V.crate(body, "coffret", (0.5, 18.5, -5.5), (9.5, 24.0, 2.5), {"*": "wood_r", "up": "wood_r", "north": "wood_r+crate",
+                                                                  "west": "wood_r+crate"}, b=0.7, top=False, edge="gold")
     body.box("coffret_couvercle", (0.2, 24.0, -5.8), (9.8, 25.4, 2.8), "gold")
 
     # ------------------------------------------------------------ armoire arrière, plaque peinte au lion
-    body.box("armoire", (-12, 18.5, 14.0), (12, 38, 22.5), {"*": "wood", "north": "wood+border", "south": "wood+bands_gold"})
+    V.crate(body, "armoire", (-12, 18.5, 14.0), (12, 38, 22.5), {"*": "wood", "north": "wood+border", "south": "wood+bands_gold"},
+            b=1.0, top=False, edge="gold")
     body.box("armoire_corniche", (-12.6, 38, 13.4), (12.6, 39.6, 23.1), "gold")
     for sx in (-1, 1):
         face = "west" if sx < 0 else "east"
@@ -118,9 +121,14 @@ def build():
                  rot=(-35, 0, 0), origin=(sx * 11.5, 52, -9.5))
 
     # ------------------------------------------------------------ toile rouge (dessus, pans des côtés et de l'arrière)
+    # 1.50.2 : toit de toile bombé (voûte de rayon 21 px, sept laizes), pignons de toile sous la voûte
     top = body.group("cloth_0", (0, 57.4, 6.0))
-    top.box("toile_dessus", (-14.0, 57.0, -4.0), (14.0, 58.0, 27.3), {"*": "cloth", "down": "cloth_flat"})
-    top.box("toile_faite", (-9.0, 58.0, -4.0), (9.0, 58.8, 27.3), "cloth")
+    V.arc_z(top, "toile_dessus", 0, 41.4, 21.0, 1.0, -36, 36, 12, -4.0, 27.3, {"*": "cloth", "down": "cloth_flat",
+                                                                             "north": "cloth+border", "south": "cloth+border"})
+    for k, (zc0, zc1) in enumerate(((-3.8, -3.2), (26.5, 27.1))):
+        top.box("toile_pignon_%d" % k, (-12.0, 56.0, zc0), (12.0, 57.3, zc1), "cloth_flat")
+        top.box("toile_pignon_%d_b" % k, (-9.0, 57.3, zc0), (9.0, 59.2, zc1), "cloth_flat")
+        top.box("toile_pignon_%d_c" % k, (-5.0, 59.2, zc0), (5.0, 60.6, zc1), "cloth_flat")
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
         x0 = -14.0 if sx < 0 else 13.4
         side = body.group(nm, (x0 + 0.3, 57.0, 10.0))

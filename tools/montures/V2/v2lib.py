@@ -1038,8 +1038,16 @@ class Model:
             MATS[mat](t)
             for d in parts[1:]:
                 DECALS[d](t)
+            tile = t.image()
+            # 1.50.2 (équipe V2) : faces latérales ombrées vers le bas, reflet sur la rangée du haut (le biseau)
+            if fcs == "side" and mat not in ("glow", "fire", "black") and th >= 3:
+                f = np.ones(th)
+                n = max(1, th // 3)
+                f[th - n:] = np.linspace(1.0, 0.82, n)
+                f[0] = 1.12
+                tile[..., :3] = np.clip(tile[..., :3].astype(float) * f[:, None, None], 0, 255).astype(np.uint8)
             px, py = place[key]
-            img[py:py + th, px:px + tw] = t.image()
+            img[py:py + th, px:px + tw] = tile
         self.atlas = img
         self.place = place
         self.atlas_used = used
@@ -1166,6 +1174,8 @@ def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="g
     Jante en n_seg tronçons tournés, rayons, moyeu à deux étages et boulon ; flange : bande intérieure (laiton)."""
     cx, cy, cz = center
     g = parent.group("wheel_" + name, (cx, cy, cz))
+    # 1.50.2 (équipe V2) : jantes d'au moins 14 tronçons (16 dès 8 px de rayon), rayons fins, moyeu à 16 pans
+    n_seg = max(n_seg, 16 if radius >= 8.0 else 14)
     rt = rim_th or max(2.0, radius * 0.24)
     seg_len = 2 * math.pi * radius / n_seg * 1.04
     hw = width / 2
@@ -1184,7 +1194,7 @@ def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="g
                   flange, rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
     hr = hub_r or max(1.5, radius * 0.26)
     sl = radius - rt * 0.6
-    sw = max(1.0, min(2.0, radius * 0.16))
+    sw = max(0.8, min(1.4, radius * 0.12))
     for k in range(max(1, n_spokes // 2)):
         a = 360.0 * k / n_spokes
         g.box("rayon_%d" % k, (cx - sw * 0.45, cy - sl, cz - sw / 2), (cx + sw * 0.45, cy + sl, cz + sw / 2),
@@ -1192,6 +1202,9 @@ def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="g
     g.box("moyeu", (cx - hw - 0.6, cy - hr, cz - hr), (cx + hw + 0.6, cy + hr, cz + hr), hub)
     g.box("moyeu_45", (cx - hw - 0.3, cy - hr * 0.95, cz - hr * 0.95), (cx + hw + 0.3, cy + hr * 0.95, cz + hr * 0.95),
           hub, rot=(45, 0, 0), origin=(cx, cy, cz))
+    for k, a in enumerate((22.5, 67.5)):
+        g.box("moyeu_%d" % (22 + 45 * k), (cx - hw - 0.15 - 0.05 * k, cy - hr * 0.9, cz - hr * 0.9),
+              (cx + hw + 0.15 + 0.05 * k, cy + hr * 0.9, cz + hr * 0.9), hub, rot=(a, 0, 0), origin=(cx, cy, cz))
     g.box("boulon", (cx - hw - 1.4, cy - hr * 0.5, cz - hr * 0.5), (cx + hw + 1.4, cy + hr * 0.5, cz + hr * 0.5), cap)
     return g
 
@@ -1378,3 +1391,63 @@ def chain_segments(parent, name, start, segs, wid, th, mat, side_x=None):
                    rot=(ang, 0, 0) if abs(ang) > 1e-6 else None, origin=(x, y, z), seed=k % 2)
         y, z = y + L * math.sin(a), z - L * math.cos(a)
     return (x, y, z)
+
+
+def octo_y(parent, name, y0, y1, cx, cz, r, mat, stagger=0.04):
+    """Prisme vertical à 8 pans (1.50.2) : un carré d'apothème r et le même tourné de 45° autour de Y ; le second est
+    un peu plus court pour que les dessus ne soient pas coplanaires."""
+    a = parent.box(name, (cx - r, y0, cz - r), (cx + r, y1, cz + r), mat)
+    b = parent.box(name + "_45", (cx - r, y0 + stagger, cz - r), (cx + r, y1 - stagger, cz + r), mat, rot=(0, 45, 0),
+                   origin=(cx, (y0 + y1) / 2, cz))
+    return [a, b]
+
+
+def crate(parent, name, frm, to, mats, b=1.0, top=True, plinth=None, edge="gold"):
+    """Caisse biseautée (1.50.2) : arêtes verticales abattues à 45°, dessus en retrait bordé de quatre biseaux, et, si
+    plinth est un matériau, un bas de caisse étagé (socle plus large d'un demi-pixel). mats : comme pour box ; les
+    faces ouest/est vont à la plaque en X, nord/sud à la plaque en Z. edge : matériau des biseaux."""
+    (x0, y0, z0), (x1, y1, z1) = frm, to
+    m = mats if isinstance(mats, dict) else {"*": mats}
+    base = m.get("*")
+    yt = y1 - b if top else y1
+    yb = y0 + (1.2 if plinth else 0.0)
+    out = []
+    mx = {"*": base, "west": m.get("west", base), "east": m.get("east", base), "down": m.get("down", base),
+          "up": m.get("up", base)}
+    mz = {"*": base, "north": m.get("north", base), "south": m.get("south", base), "down": m.get("down", base),
+          "up": m.get("up", base)}
+    out.append(parent.box(name, (x0, yb, z0 + b), (x1, yt, z1 - b), mx))
+    out.append(parent.box(name + "_z", (x0 + b, yb + 0.08, z0), (x1 - b, yt - 0.08, z1), mz))
+    d = b / math.sqrt(2.0)
+    for i, (xc, zc) in enumerate(((x0 + b, z0 + b), (x1 - b, z0 + b), (x0 + b, z1 - b), (x1 - b, z1 - b))):
+        out.append(parent.box("%s_arete_%d" % (name, i), (xc - d, yb + 0.16, zc - d), (xc + d, yt - 0.16, zc + d), edge,
+                              rot=(0, 45, 0), origin=(xc, (yb + yt) / 2, zc), seed=0))
+    if top:
+        out.append(parent.box(name + "_dessus", (x0 + b, yt, z0 + b), (x1 - b, y1, z1 - b), m.get("up", base)))
+        for i, (za, zb, zc) in enumerate(((z0, z0 + 2 * b, z0 + b), (z1 - 2 * b, z1, z1 - b))):
+            out.append(parent.box("%s_biseau_z%d" % (name, i), (x0 + b, yt - d, zc - d), (x1 - b, yt + d, zc + d), edge,
+                                  rot=(45, 0, 0), origin=(0.5 * (x0 + x1), yt, zc), seed=0))
+        for i, xc in enumerate((x0 + b, x1 - b)):
+            out.append(parent.box("%s_biseau_x%d" % (name, i), (xc - d, yt - d, z0 + b + 0.05), (xc + d, yt + d, z1 - b - 0.05),
+                                  edge, rot=(0, 0, 45), origin=(xc, yt, 0.5 * (z0 + z1)), seed=0))
+    if plinth:
+        out.append(parent.box(name + "_socle", (x0 - 0.5, y0, z0 - 0.5), (x1 + 0.5, y0 + 1.2, z1 + 0.5), plinth))
+    return out
+
+
+def frustum_y(parent, name, y0, y1, cx, cz, r0, r1, n, th, mat):
+    """Tronc de cône vertical (1.50.2) : n plaques inclinées vers l'extérieur, de l'apothème r0 (en y0) à r1 (en y1),
+    tournées autour de l'axe (cx, cz). Chaque plaque pivote sur son arête basse, puis le tout tourne de 360/n degrés."""
+    out = []
+    tilt = math.degrees(math.atan2(r1 - r0, y1 - y0))
+    L = math.hypot(r1 - r0, y1 - y0)
+    w = 2.0 * r1 * math.tan(math.pi / n) * 1.04
+    for k in range(n):
+        th_k = 360.0 * k / n
+        ry = _rotm((0, th_k, 0))
+        o = np.array([cx, y0, cz]) + ry @ np.array([0.0, 0.0, -r0])
+        e = 0.03 * (k % 2)
+        out.append(parent.box("%s_%d" % (name, k), (o[0] - w / 2 + e, o[1] - 0.2, o[2] - th), (o[0] + w / 2 - e, o[1] + L, o[2]),
+                              mat, rot=(-tilt, th_k, 0), origin=tuple(o), seed=k % 2))
+    return out
+

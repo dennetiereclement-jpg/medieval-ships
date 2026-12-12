@@ -4,7 +4,7 @@
 
 Image de référence : case 16 de la planche des véhicules. Avant vers -Z, gauche vers -X (repère des caravanes).
 De l'avant vers l'arrière : chasse-pierres à barreaux, caisson avant (fenêtre allumée, engrenage d'or au flanc, phare
-au coin), cheminée carrée à collerette et chapeau, chaudière en fer noirci cerclée de laiton, foyer à fenêtre ardente,
+au coin), cheminée à huit pans, collerette et couronne évasée, chaudière en fer noirci cerclée de laiton, foyer à fenêtre ardente,
 cabine de bois rouge à filigrane d'or, toit cintré orange, sifflet en anse, pistons verticaux au pied de la cabine.
 Petites roues directrices à l'avant (steer_fl / steer_fr), grandes roues motrices à l'arrière.
 """
@@ -51,7 +51,9 @@ def build():
     body.box("caisson_corniche", (-11.2, 30.5, -28.6), (11.2, 32.0, -14.9), "iron_plain")
     for sx in (-1, 1):
         for sz in (-28.0, -15.5):
-            body.box("caisson_coin", (sx * 10 - 0.9, 18.5, sz - 0.9), (sx * 10 + 0.9, 30.5, sz + 0.9), "gold")
+            # 1.50.2 : montants d'angle tournés à 45° : les arêtes du caisson paraissent abattues
+            body.box("caisson_coin", (sx * 10 - 1.0, 18.5, sz - 1.0), (sx * 10 + 1.0, 30.5, sz + 1.0), "gold",
+                     rot=(0, 45, 0), origin=(sx * 10, 24.5, sz))
     # fenêtre allumée de face, à deux carreaux, cadre d'or
     g0 = body.group("glow_0", (0, 24, -28.6))
     g0.box("fenetre_av", (-6, 19.6, -29.0), (6, 28.6, -28.1), "glow+window", glow=True, faces=("north",))
@@ -72,17 +74,16 @@ def build():
     body.box("phare_visiere", (-9.8, 39.0, -29.0), (-3.7, 40.0, -27.3), "iron_plain")
     body.box("phare_bague", (-10.4, 33.7, -27.9), (-3.1, 34.6, -20.6), "brass")
 
-    # ------------------------------------------------------------ cheminée carrée
+    # ------------------------------------------------------------ cheminée (1.50.2 : prismes à 8 pans, couronne en
+    # tronc de cône de huit plaques inclinées)
     ch = body.group("cheminee", (0, 32, -21.8))
-    ch.box("pied", (-4.2, 32, -26.0), (4.2, 35.0, -17.6), "iron_dr")
-    ch.box("collerette", (-5.2, 35.0, -27.0), (5.2, 37.2, -16.6), "iron_dr")
-    ch.box("fut", (-3.0, 37.2, -24.8), (3.0, 55.0, -18.8), "iron_d")
-    ch.box("bague", (-3.6, 45.0, -25.4), (3.6, 46.2, -18.2), "iron")
-    # couronne évasée : trois marches qui s'élargissent, puis le rebord noir
-    ch.box("evase_0", (-3.6, 55.0, -25.4), (3.6, 56.6, -18.2), "iron_dr")
-    ch.box("evase_1", (-4.4, 56.6, -26.2), (4.4, 58.0, -17.4), "iron_dr")
-    ch.box("evase_2", (-5.3, 58.0, -27.1), (5.3, 59.6, -16.5), "iron_d")
-    ch.box("chapeau_haut", (-6.0, 59.6, -27.8), (6.0, 61.0, -15.8), {"*": "iron_d", "up": "black"})
+    CZ = -21.8
+    V.octo_y(ch, "pied", 32.0, 35.0, 0, CZ, 4.2, "iron_dr")
+    V.octo_y(ch, "collerette", 35.0, 37.2, 0, CZ, 5.2, "iron_dr")
+    V.octo_y(ch, "fut", 37.2, 55.2, 0, CZ, 3.0, "iron_d")
+    V.octo_y(ch, "bague", 45.0, 46.2, 0, CZ, 3.6, "iron")
+    V.frustum_y(ch, "evase", 55.0, 59.6, 0, CZ, 3.1, 5.4, 8, 1.0, "iron_dr")
+    V.octo_y(ch, "chapeau_haut", 59.6, 61.0, 0, CZ, 6.0, {"*": "iron_d", "up": "black"})
     body.marker("smoke_0", (0, 61.5, -21.8))
 
     # ------------------------------------------------------------ chaudière et foyer
@@ -101,7 +102,8 @@ def build():
     body.box("foyer_socle", (-11.3, 16.6, -15.9), (11.3, 18.2, 12.9), "brass")
     for sx in (-1, 1):
         for sz in (-15.5, 12.5):
-            body.box("foyer_coin", (sx * 10.5 - 0.8, 18.2, sz - 0.8), (sx * 10.5 + 0.8, 29.5, sz + 0.8), "gold")
+            body.box("foyer_coin", (sx * 10.5 - 0.9, 18.2, sz - 0.9), (sx * 10.5 + 0.9, 29.5, sz + 0.9), "gold",
+                     rot=(0, 45, 0), origin=(sx * 10.5, 23.85, sz))
     for i, sx in enumerate((-1, 1)):
         x = sx * 10.5
         face = "west" if sx < 0 else "east"

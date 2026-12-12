@@ -14,6 +14,8 @@ import math
 import os
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v2lib as V  # noqa: E402
 
@@ -25,15 +27,39 @@ SWEEP = 18.0    # les laizes des côtés reculent vers les bords (rotation Y, de
 FLARE = 7.0     # et s'évasent vers le bas (rotation Z, degrés)
 
 
-def laize(g, name, x0, x1, y_bot, rot, origin, tabs):
-    """Une laize de voile (toile tendue) et ses languettes déchirées du bas, toutes tournées ensemble."""
-    g.box(name, (x0, y_bot, SZ - 0.3), (x1, SAIL_TOP, SZ + 0.3), "canvas",
-          rot=rot, origin=origin)
+def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=None):
+    """Une laize de voile et ses languettes déchirées du bas, toutes tournées ensemble.
+
+    1.50.2 : belly = angles X supplémentaires (degrés) de panneaux de hauteurs égales, du haut vers le bas, pour une
+    toile gonflée en ventre (chaque panneau pivote sur l'arête basse du précédent, puis le tout tourne avec la laize)."""
+    if not belly:
+        g.box(name, (x0, y_bot, SZ - 0.3), (x1, SAIL_TOP, SZ + 0.3), "canvas", rot=rot, origin=origin)
+        last_rot, shift, y_end = rot, np.zeros(3), y_bot
+        last_origin = origin
+    else:
+        O = np.array(origin, float)
+        R = V._rotm(rot)
+        n = len(belly)
+        L = (SAIL_TOP - y_bot) / n
+        hy, hz = SAIL_TOP, SZ
+        for k, e in enumerate(belly):
+            H = np.array([0.0, hy, hz])
+            H[0] = O[0]
+            Ok = O + R @ (H - O)
+            t = Ok - H
+            rk = (rot[0] + e, rot[1], rot[2])
+            g.box("%s_%d" % (name, k), (x0 + t[0], hy - L - 0.2 + t[1], hz - 0.3 + 0.02 * k + t[2]),
+                  (x1 + t[0], hy + 0.1 + t[1], hz + 0.3 - 0.02 * k + t[2]), "canvas", rot=rk, origin=tuple(Ok), seed=k % 2)
+            last_rot, shift, last_origin, y_end = rk, t, tuple(Ok), hy - L
+            hy, hz = hy - L * math.cos(math.radians(e)), hz - L * math.sin(math.radians(e))
     n = len(tabs)
     w = (x1 - x0) / n
+    zc = SZ if not belly else (last_origin[2] - shift[2])
     for k, yb in enumerate(tabs):
-        g.box("%s_bas_%d" % (name, k), (x0 + k * w, yb, SZ - 0.3), (x0 + (k + 1) * w, y_bot, SZ + 0.3), "canvas", rot=rot,
-              origin=origin, seed=k % 2)
+        yb2 = y_end - (y_bot - yb)
+        g.box("%s_bas_%d" % (name, k), (x0 + k * w + shift[0], yb2 + shift[1], zc - 0.3 + shift[2]),
+              (x0 + (k + 1) * w + shift[0], y_end + shift[1], zc + 0.3 + shift[2]), "canvas", rot=last_rot,
+              origin=last_origin, seed=k % 2)
 
 
 def build():
@@ -134,8 +160,11 @@ def build():
         boom.box("collier_%d" % k, (x - 0.8, 65.6, SZ - 1.7), (x + 0.8, 69.4, SZ + 1.7), "steel_plain")
     sail = boom.group("sail", (0, SAIL_TOP, SZ))
     laize(sail, "laize_mil", -7.0, 7.0, 37.0, (BULGE, 0, 0), (0, SAIL_TOP, SZ), (32.6, 31.0, 33.8, 31.8))
-    laize(sail, "laize_g", -22.0, -8.0, 38.0, (BULGE, SWEEP, -FLARE), (-7.5, SAIL_TOP, SZ), (34.6, 32.4, 35.4, 33.0))
-    laize(sail, "laize_d", 8.0, 22.0, 38.0, (BULGE, -SWEEP, FLARE), (7.5, SAIL_TOP, SZ), (33.2, 35.0, 32.0, 34.2))
+    # 1.50.2 : laizes des côtés gonflées en trois panneaux (ventre vers l'avant), celle du milieu porte l'écu
+    laize(sail, "laize_g", -22.0, -8.0, 38.0, (BULGE, SWEEP, -FLARE), (-7.5, SAIL_TOP, SZ), (34.6, 32.4, 35.4, 33.0),
+          belly=(7.0, 0.0, -9.0))
+    laize(sail, "laize_d", 8.0, 22.0, 38.0, (BULGE, -SWEEP, FLARE), (7.5, SAIL_TOP, SZ), (33.2, 35.0, 32.0, 34.2),
+          belly=(7.0, 0.0, -9.0))
     # l'emblème peint : écu rouge bordé d'or, lion d'or, à cheval sur la laize du milieu
     sail.box("ecu", (-8.6, 39.5, SZ - 0.95), (8.6, 63.0, SZ - 0.35), {"*": "canvas", "north": "canvas+lion_voile", "south": "canvas"},
              rot=(BULGE, 0, 0), origin=(0, SAIL_TOP, SZ))
