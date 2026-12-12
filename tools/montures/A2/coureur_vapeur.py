@@ -85,11 +85,14 @@ def build():
               "plume_dark" if i % 2 == 0 else "plume")
     # sangle du collier jusqu'à la selle, au-dessus de l'aile
     for s, sx in (("l", -1), ("r", 1)):
-        # la sangle du flanc est couchée sur le biseau du dos (tournée de 45°)
-        ctr = np.array([sx * (5.5 - 1.1 + 0.17), 21.6 + 1.1 + 0.17, -5.3])
-        m.cbox(B, "sangle_flanc_" + s, ctr, (0.45, 1.4, 8.6), "goggle_strap", rot=(0, 0, 45 * sx), origin=ctr)
-        m.box(B, "sangle_raccord_" + s, (min(sx * 4.0, sx * 5.95), 21.0, -10.9), (max(sx * 4.0, sx * 5.95), 22.4, -9.4), "goggle_strap")
-        m.box(B, "sangle_rivet_" + s, (min(sx * 5.95, sx * 6.3), 21.2, -6.4), (max(sx * 5.95, sx * 6.3), 22.2, -5.4), "brass")
+        # la sangle du flanc est couchée sur les biseaux (tournée de 45°) : un tronçon sur le tronc, un sur le poitrail
+        nrm = np.array([sx * 0.7071, 0.7071, 0.0])
+        ctr = np.array([sx * (5.5 - 1.1), 21.6 + 1.1, -4.5]) + nrm * 0.24
+        m.cbox(B, "sangle_flanc_" + s, ctr, (0.45, 1.4, 7.0), "goggle_strap", rot=(0, 0, 45 * sx), origin=ctr)
+        ctr2 = np.array([sx * (5.1 - 0.9), 20.6 + 0.9, -9.45]) + nrm * 0.24
+        m.cbox(B, "sangle_raccord_" + s, ctr2, (0.45, 1.4, 2.9), "goggle_strap", rot=(0, 0, 45 * sx), origin=ctr2)
+        cr = ctr + nrm * 0.37 + np.array([0, 0, -1.4])
+        m.cbox(B, "sangle_rivet_" + s, cr, (0.3, 1.0, 1.0), "brass", rot=(0, 0, 45 * sx), origin=cr)
     # ------------------------------------------------------------------ ailes repliées, épaisses, en gradins
     for s, sx in (("l", -1), ("r", 1)):
         w = "wing_" + s
@@ -117,6 +120,8 @@ def build():
     m.box(S, "tapis", (-5.2, 23.4, -4.6), (5.2, 24.4, 9.4), "saddle")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(S, "tapis_pan_" + s, (min(sx * 5.5, sx * 5.9), 19.8, -1.4), (max(sx * 5.5, sx * 5.9), 24.4, 9.2), "saddle")
+        # bord du tapis plié sur le biseau du dos, jusqu'au début du biseau
+        m.box(S, "tapis_pli_" + s, (min(sx * 3.3, sx * 5.5), 21.6, -4.6), (max(sx * 3.3, sx * 5.5), 23.7, 9.0), "saddle")
     m.box(S, "siege", (-4.4, 24.4, -3.4), (4.4, 25.8, 3.6), "saddle")
     m.box(S, "siege_creux", (-3.4, 25.8, -2.6), (3.4, 25.95, 2.8), "leather_dark")
     m.box(S, "pommeau_pied", (-1.6, 24.4, -4.6), (1.6, 25.8, -3.4), "leather_dark")

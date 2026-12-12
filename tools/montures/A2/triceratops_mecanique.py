@@ -78,17 +78,18 @@ def build():
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * XB, sx * 10.8
         lo, hi = min(xi, xo), max(xi, xo)
-        m.box(B, "caisson_" + s, (lo, 15.4, 1.0), (hi, 25.6, 10.4), "steel_dark")
-        for nm, a, b_ in (("h", (24.8, 1.0), (25.8, 10.4)), ("b", (15.0, 1.0), (16.0, 10.4))):
+        # le haut du caisson arrive au début du biseau du dos (y 24) : rien ne dépasse au-dessus de l'arête coupée
+        m.box(B, "caisson_" + s, (lo, 15.4, 1.0), (hi, 24.0, 10.4), "steel_dark")
+        for nm, a, b_ in (("h", (23.2, 1.0), (24.2, 10.4)), ("b", (15.0, 1.0), (16.0, 10.4))):
             m.box(B, "caisson_cadre_%s_%s" % (nm, s), (min(xi, sx * 11.3), a[0], a[1]), (max(xi, sx * 11.3), b_[0], b_[1]), "gold")
-        m.box(B, "caisson_cadre_av_" + s, (min(xi, sx * 11.3), 16.0, 0.6), (max(xi, sx * 11.3), 24.8, 1.8), "gold")
-        m.box(B, "caisson_cadre_ar_" + s, (min(xi, sx * 11.3), 16.0, 9.6), (max(xi, sx * 11.3), 24.8, 10.8), "gold")
+        m.box(B, "caisson_cadre_av_" + s, (min(xi, sx * 11.3), 16.0, 0.6), (max(xi, sx * 11.3), 23.2, 1.8), "gold")
+        m.box(B, "caisson_cadre_ar_" + s, (min(xi, sx * 11.3), 16.0, 9.6), (max(xi, sx * 11.3), 23.2, 10.8), "gold")
         n = "2" if s == "l" else "4"
         m.bone("glow_" + n, (sx * 11.0, 20.2, 5.7), B)
         m.boiler(B, "glow_" + n, "chaudiere_ar_" + s, sx * 10.8, sx, 17.2, 23.4, 2.6, 8.8, frame_mat="brass")
         # évent de vapeur sur le caisson (repère smoke_n)
         ex = sx * 10.2
-        m.box(B, "event_" + s, (ex - 0.7, 25.8, 4.4), (ex + 0.7, 28.0, 5.8), "brass")
+        m.box(B, "event_" + s, (ex - 0.7, 24.2, 4.4), (ex + 0.7, 28.0, 5.8), "brass")
         m.box(B, "event_bague_" + s, (ex - 0.9, 27.6, 4.2), (ex + 0.9, 28.2, 6.0), "bronze")
         m.bone("smoke_" + ("0" if s == "l" else "1"), (ex, 28.4, 5.1), B)
         # plaque de croupe
@@ -99,6 +100,10 @@ def build():
     S = "saddle"
     m.box(S, "tapis", (-8.6, 25.6, -10.4), (8.6, 26.4, 20.4), "saddle")
     m.box(S, "tapis_bord_av", (-8.8, 25.4, -10.8), (8.8, 26.6, -10.2), "bronze")
+    # bords du tapis pliés sur le biseau du dos ; sur la croupe (plus basse), le tapis repose sur un rembourrage
+    for s, sx in (("l", -1), ("r", 1)):
+        m.box(S, "tapis_pli_" + s, (min(sx * 7.4, sx * 8.6), 24.2, -10.2), (max(sx * 7.4, sx * 8.6), 25.9, 16.0), "saddle")
+    m.box(S, "tapis_rembourrage", (-8.6, 22.0, 16.0), (8.6, 25.9, 20.4), "saddle")
     m.box(S, "siege0", (-4.8, 26.4, -8.6), (4.8, 28.0, -2.4), "saddle")
     m.box(S, "siege0_creux", (-3.8, 28.0, -7.6), (3.8, 28.15, -3.0), "leather_dark")
     m.box(S, "pommeau0", (-1.0, 28.0, -9.4), (1.0, 30.4, -8.0), "leather_dark")
