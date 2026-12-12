@@ -164,6 +164,14 @@ def paint_fur(w, h, face, rng, c):
 
 def paint_plain(w, h, face, rng, c):
     a = spots(base(w, h, c["base"], rng, c.get("noise", 1.6)), c, rng)
+    if c.get("flat"):
+        # aplat sans ombrage de face ni bord sombre : des segments qui se chevauchent (cornes) ne marquent pas de joint ;
+        # flat_up / flat_down compensent l'éclairage du dessus et du dessous (le gradin entre deux segments ne brille pas)
+        if face == "up":
+            a *= c.get("flat_up", 1.0)
+        elif face == "down":
+            a *= c.get("flat_down", 1.0)
+        return a
     return bevel(zone(a, face, 1.05, 0.8, 1.06, 0.66), face, c.get("top", 1.06), c.get("bottom", 0.88), 0.95)
 
 
@@ -474,6 +482,7 @@ class Model:
         mat_top : matière de la bande et des biseaux du haut (un dos plus foncé, des écailles), sinon mat.
         Le volume reste dans la boîte d'origine."""
         frm, to = np.minimum(np.asarray(frm, float), np.asarray(to, float)), np.maximum(np.asarray(frm, float), np.asarray(to, float))
+        gk = kw.pop("gain", 1.0)  # gain de toute la pièce (1 par défaut), multiplié par le reflet / l'ombre des biseaux
         A = "xyz".index(axis)
         U, V = {0: (2, 1), 1: (0, 2), 2: (0, 1)}[A]
         if corners == "all":
@@ -502,7 +511,7 @@ class Model:
                 b[U] -= c
             else:
                 a[U] += c
-            out.append(self.box(bone, name, a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+            out.append(self.box(bone, name, a, b, mat, rot=rot, origin=origin, skip=skip, gain=gk, **kw))
             a, b = frm.copy(), to.copy()
             if su0 > 0:
                 a[U] = to[U] - c
@@ -510,14 +519,14 @@ class Model:
                 b[U] = frm[U] + c
             a[V] += c if vlo else 0
             b[V] -= c if vhi else 0
-            out.append(self.box(bone, name + "_c", a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+            out.append(self.box(bone, name + "_c", a, b, mat, rot=rot, origin=origin, skip=skip, gain=gk, **kw))
             vlo = vhi = None
         # bande pleine (toute la largeur u), puis bandes du haut / du bas plus étroites là où il y a des coins coupés
         a, b = frm.copy(), to.copy()
         a[V] += cl if vlo else 0
         b[V] -= c if vhi else 0
         if vlo is not None:
-            out.append(self.box(bone, name, a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+            out.append(self.box(bone, name, a, b, mat, rot=rot, origin=origin, skip=skip, gain=gk, **kw))
         for sv, on in ((1, vhi), (-1, vlo)):
             if not on:
                 continue
@@ -529,7 +538,7 @@ class Model:
             a[U] += cs_(sv) if (-1, sv) in cs else 0
             b[U] -= cs_(sv) if (1, sv) in cs else 0
             mt = mat_top if (sv > 0 and mat_top is not None) else mat
-            out.append(self.box(bone, name + ("_h" if sv > 0 else "_b"), a, b, mt, rot=rot, origin=origin, skip=skip, **kw))
+            out.append(self.box(bone, name + ("_h" if sv > 0 else "_b"), a, b, mt, rot=rot, origin=origin, skip=skip, gain=gk, **kw))
         # barres de biseau : la face qui sort selon le coin (voir la docstring)
         face = {2: {(1, 1): "east", (-1, 1): "up", (-1, -1): "west", (1, -1): "down"},
                 0: {(1, 1): "up", (1, -1): "south", (-1, -1): "down", (-1, 1): "north"},
@@ -553,7 +562,7 @@ class Model:
             g = hl if (A != 1 and sv > 0) else (sh if (A != 1 and sv < 0) else 1.0)
             mt = mat_top if (sv > 0 and mat_top is not None) else mat
             self.cbox(bone, "%s_biseau%d%d" % (name, su + 1, sv + 1), pw, size, mt, rot=euler_bb(Re @ R45), origin=pw,
-                      skip=tuple(f for f in FACES if f not in keep) + tuple(skip), gain=g, **kw)
+                      skip=tuple(f for f in FACES if f not in keep) + tuple(skip), gain=g * gk, **kw)
         return out
 
     def pair(self, fn, *a, **kw):
@@ -664,14 +673,18 @@ class Model:
                 z = cz - length / 2 + length * (i + 1) / (straps + 1)
                 self.cbox(bone, "%s_sangle%d" % (name, i), (cx, cy, z), (2 * r + 0.3, 2 * r * 0.72 + 0.3, 0.8), strap_mat)
 
-    def horn(self, bone, name, base_c, direction, length, r0, r1, mat="ivory", segs=4, curve=(0, 0, 0), round=0.0):
+    def horn(self, bone, name, base_c, direction, length, r0, r1, mat="ivory", segs=4, curve=(0, 0, 0), round=0.0,
+             gain_tip=None, **kw):
         """Corne ou croc conique : segments de section décroissante le long de direction (courbée par curve).
-        round > 0 : section octogonale (arêtes coupées de round x rayon), sinon carrée."""
+        round > 0 : section octogonale (arêtes coupées de round x rayon), sinon carrée.
+        gain_tip : gain du dernier segment (dégradé de la base, gain 1 ou kw["gain"], vers une pointe plus claire) ;
+        kw passe aux cubes (gain...). Par défaut rien ne change."""
         p = np.asarray(base_c, float)
         d = np.asarray(direction, float)
         d /= np.linalg.norm(d)
         curve = np.asarray(curve, float)
         step = length / segs
+        g0 = kw.pop("gain", 1.0)
         for i in range(segs):
             t = (i + 0.5) / segs
             r = r0 + (r1 - r0) * t
@@ -680,12 +693,17 @@ class Model:
             c = p + dd * step / 2
             # orientation : axe local Y le long de dd
             rot = dir_to_rot(dd)
+            k = dict(kw)
+            if gain_tip is not None:
+                k["gain"] = g0 + (gain_tip - g0) * (i / max(1, segs - 1))
+            elif g0 != 1.0:
+                k["gain"] = g0
             if round > 0 and r > 0.45:
                 h = np.array([r, step * 0.56, r])
                 self.rbox(bone, "%s_%d" % (name, i), c - h, c + h, mat, c=round * r, axis="y", corners="all", rot=rot,
-                          origin=c)
+                          origin=c, **k)
             else:
-                self.cbox(bone, "%s_%d" % (name, i), c, (2 * r, step * 1.12, 2 * r), mat, rot=rot, origin=c)
+                self.cbox(bone, "%s_%d" % (name, i), c, (2 * r, step * 1.12, 2 * r), mat, rot=rot, origin=c, **k)
             p = p + dd * step
 
     def chain(self, bone, name, p0, p1, links=6, mat="gold", size=0.9):

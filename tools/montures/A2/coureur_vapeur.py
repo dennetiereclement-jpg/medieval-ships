@@ -229,8 +229,10 @@ def build():
     m.box(H, "sangle_front", (-1.2, 37.8, -17.0), (1.2, 40.9, -16.4), "goggle_strap")
     m.box(H, "sangle_front_dessus", (-1.2, 40.7, -16.4), (1.2, 40.9, -12.8), "goggle_strap")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "lunette_" + s, (min(sx * 4.35, sx * 5.0), 33.4, -16.4), (max(sx * 4.35, sx * 5.0), 37.6, -12.6), "goggle")
-        m.box(H, "verre_" + s, (min(sx * 5.0, sx * 5.25), 34.0, -15.8), (max(sx * 5.0, sx * 5.25), 37.0, -13.2), "glass")
+        # (passe 4e) lunette plus petite : anneau de laiton rond (octogone) autour d'un verre sombre
+        m.rbox(H, "lunette_" + s, (min(sx * 4.35, sx * 4.95), 34.0, -15.6), (max(sx * 4.35, sx * 4.95), 37.0, -12.6), "brass",
+               c=0.9, axis="x", corners="all")
+        m.box(H, "verre_" + s, (min(sx * 4.95, sx * 5.15), 34.6, -15.0), (max(sx * 4.95, sx * 5.15), 36.4, -13.2), "glass")
         m.box(H, "tempe_rivet_" + s, (min(sx * 4.4, sx * 4.9), 34.2, -12.0), (max(sx * 4.4, sx * 4.9), 36.8, -9.8), "bronze")
         m.box(H, "tempe_rivet_coeur_" + s, (min(sx * 4.9, sx * 5.15), 34.9, -11.4), (max(sx * 4.9, sx * 5.15), 36.1, -10.4), "iron")
     for s, sx in (("l", -1), ("r", 1)):
@@ -280,27 +282,30 @@ def build():
         m.bone(L, (x, 16.0, 1.0), "root")
         # pattes coniques à section octogonale : cuisse épaisse, tarse fin, cheville en noeud
         # cuisse emplumée épaisse et culotte de plumes qui retombe en mèches sur le haut du tarse
-        m.rbox(L, "cuisse_" + s, (x - 2.0, 10.4, -2.4), (x + 2.0, 16.4, 2.8), "feather_leg", c=1.4, axis="y")
-        m.rbox(L, "culotte_" + s, (x - 2.5, 8.2, -2.2), (x + 2.5, 10.4, 4.2), "feather_leg", c=1.3, axis="y")
+        # (passe 4e) pattes plus épaisses : cuisse emplumée plus large en bas, culotte bouffante
+        m.rbox(L, "cuisse_" + s, (x - 2.2, 10.4, -2.6), (x + 2.2, 16.4, 2.9), "feather_leg", c=1.5, axis="y")
+        m.rbox(L, "culotte_" + s, (x - 2.8, 8.0, -2.5), (x + 2.8, 10.6, 4.3), "feather_leg", c=1.4, axis="y")
         for k, (dx, dz, mt) in enumerate(((0.0, -2.0, "plume_dark"), (sx * 2.1, 1.0, "feather_leg"), (0.0, 3.8, "plume_dark"))):
             m.box(L, "culotte_meche%d_%s" % (k, s), (x + dx - 0.9, 6.6, 1.0 + dz - 0.5), (x + dx + 0.9, 8.4, 1.0 + dz + 0.5), mt,
                   rot=(-14 if dz > 2 else (14 if dz < -1 else 0), 0, 0), origin=(x + dx, 8.4, 1.0 + dz))
         Lo = L + "_low"
         m.bone(Lo, (x, 8.6, 1.2), L)
-        m.rbox(Lo, "tarse_" + s, (x - 1.25, 2.0, 0.2), (x + 1.25, 9.2, 2.7), "skin_leg", c=0.5, axis="y")
-        m.box(Lo, "tarse_bague_" + s, (x - 1.45, 5.0, 0.0), (x + 1.45, 5.6, 2.9), "skin_leg_dark")
-        m.rbox(Lo, "cheville_" + s, (x - 2.1, 1.0, -1.0), (x + 2.1, 2.6, 3.4), "skin_leg", c=0.9, axis="y")
+        # tarse brun épais (3,4 px), cheville large
+        m.rbox(Lo, "tarse_" + s, (x - 1.7, 2.0, -0.1), (x + 1.7, 9.2, 3.1), "skin_leg", c=0.8, axis="y")
+        m.box(Lo, "tarse_bague_" + s, (x - 1.9, 5.0, -0.3), (x + 1.9, 5.6, 3.3), "skin_leg_dark")
+        m.rbox(Lo, "cheville_" + s, (x - 2.5, 0.9, -1.2), (x + 2.5, 2.7, 3.6), "skin_leg", c=1.0, axis="y")
         # trois doigts vers l'avant (les côtés écartés), ergot vers l'arrière, griffes grises
-        for i, (dx, yaw) in enumerate(((-1.15, 16 if sx < 0 else 10), (0.0, 0), (1.15, -10 if sx < 0 else -16))):
+        # trois gros doigts griffus
+        for i, (dx, yaw) in enumerate(((-1.5, 16 if sx < 0 else 10), (0.0, 0), (1.5, -10 if sx < 0 else -16))):
             tx = x + dx
-            o = (tx, 0.7, -0.4)
+            o = (tx, 0.7, -0.6)
             # doigt en deux phalanges, la seconde plus fine
-            m.rbox(Lo, "doigt%d_%s" % (i, s), (tx - 0.9, 0, -2.9), (tx + 0.9, 1.8, -0.4), "skin_leg", c=0.5, corners="top",
+            m.rbox(Lo, "doigt%d_%s" % (i, s), (tx - 1.15, 0, -3.2), (tx + 1.15, 2.2, -0.6), "skin_leg", c=0.6, corners="top",
                    rot=(0, yaw, 0), origin=o)
-            m.rbox(Lo, "doigt%d_bout_%s" % (i, s), (tx - 0.7, 0, -5.0), (tx + 0.7, 1.5, -2.9), "skin_leg_dark", c=0.45, corners="top",
+            m.rbox(Lo, "doigt%d_bout_%s" % (i, s), (tx - 0.9, 0, -5.4), (tx + 0.9, 1.8, -3.2), "skin_leg_dark", c=0.55, corners="top",
                    rot=(0, yaw, 0), origin=o)
             # griffe crochue en biseau : l'arête avant du haut coupée, la pointe plonge vers le sol
-            m.rbox(Lo, "griffe%d_%s" % (i, s), (tx - 0.5, 0, -6.8), (tx + 0.5, 1.4, -5.0), "claw", c=0.9, axis="x", corners=[(-1, 1)],
+            m.rbox(Lo, "griffe%d_%s" % (i, s), (tx - 0.65, 0, -7.4), (tx + 0.65, 1.6, -5.4), "claw", c=1.0, axis="x", corners=[(-1, 1)],
                    rot=(0, yaw, 0), origin=o)
         m.rbox(Lo, "ergot_" + s, (x - 0.55, 0, 3.0), (x + 0.55, 1.1, 4.6), "skin_leg", c=0.4, corners="top")
         m.rbox(Lo, "ergot_griffe_" + s, (x - 0.45, 0, 4.6), (x + 0.45, 0.9, 5.4), "claw", c=0.5, axis="x", corners=[(1, 1)])

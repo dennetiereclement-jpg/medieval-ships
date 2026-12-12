@@ -23,15 +23,18 @@ MATS = {
     "skin_hide_dark": ("plain", dict(base="4a4b4e", spots=[("404144", 0.18, 2, 3)])),
     "skin_back": ("shell", dict(base="5e5f63", spots=[("525357", 0.16, 2, 3)], joints=(3, 3), joint_k=0.7, relief=True)),
     "skin_head": ("plain", dict(base="636467", spots=[("57585b", 0.20, 2, 4), ("6f7073", 0.10, 2, 3)])),
-    "skin_beak": ("plain", dict(base="bab2a0", spots=[("a8a08e", 0.16, 2, 3)])),
-    "skin_beak_dark": ("plain", dict(base="9c9484", spots=[("8a8274", 0.14, 2, 3)])),
+    "skin_beak": ("plain", dict(base="a69e8c", spots=[("968e7c", 0.16, 2, 3)])),
+    "skin_beak_dark": ("plain", dict(base="7e766a", spots=[("706a5e", 0.14, 2, 3)])),
     "skin_frill": ("plain", dict(base="72685a", spots=[("665c4e", 0.20, 2, 4), ("7e7464", 0.10, 2, 3)])),
     "skin_frill_rim": ("plain", dict(base="7e705e", spots=[("706250", 0.16, 2, 3)])),
     "skin_frill_dark": ("plain", dict(base="5a5046", spots=[("50463c", 0.16, 2, 3)])),
     "skin_leg": ("plain", dict(base="604630", spots=[("523c28", 0.20, 2, 4)])),
     "skin_leg_dark": ("plain", dict(base="4c3a2a")),
-    "horn": ("plain", dict(base="d6c6a0", spots=[("c2b08a", 0.16, 2, 3)])),
-    "horn_tip": ("plain", dict(base="ece2c8", spots=[("ddd0b2", 0.12, 2, 3)])),
+    # (passe 4e) cornes en aplat (pas d'ombrage par face ni de bord sombre : pas d'anneaux entre les segments), ivoire
+    # éclairci vers la pointe par le gain des segments
+    "horn": ("plain", dict(base="d8c8a2", spots=[("cdbd96", 0.10, 2, 3)], flat=True, flat_up=0.84, flat_down=1.1)),
+    "horn_tip": ("plain", dict(base="efe6cc", spots=[("e4d9bc", 0.08, 2, 3)], flat=True, flat_up=0.84, flat_down=1.1)),
+    "spike": ("plain", dict(base="d6c6a0", spots=[("c2b08a", 0.16, 2, 3)])),
     "socket": ("plain", dict(base="2e2622", noise=3)),
     "bridle": ("leather", dict(base="9a7434", stitch=False)),
     "saddle": ("leather", dict(base="6e3e22", stitch_col="b88450")),
@@ -73,12 +76,14 @@ def build():
     # arêtes du dos, du poitrail et de la croupe coupées à 45° : le tronc se lit rond
     # tronc en ellipse : dos et ventre coupés ; poitrail et croupe plus étroits, en dôme
     bk = dict(mat_top="skin_back")
-    m.rbox(B, "poitrail", (-8, 11, -17), (8, 23, -12), "skin_hide", c=2.0, cb=1.6, corners="all", **bk)
-    m.rbox(B, "tronc", (-XB, 11, -12), (XB, 26, 16), "skin_hide", c=2.0, cb=1.8, corners="all", **bk)
-    m.rbox(B, "croupe", (-9, 11.6, 16), (9, 24, 21), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
-    m.rbox(B, "croupe_bout", (-7.6, 12.4, 21), (7.6, 22.6, 24.0), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
-    m.rbox(B, "croupe_dome", (-5.4, 13.6, 24.0), (5.4, 21.0, 25.0), "skin_hide", c=1.8, cb=1.4, corners="all")
-    m.box(B, "ventre", (-2.2, 10.4, -10), (2.2, 11, 14), "skin_hide_dark")
+    # (passe 4e) tronc plus compact : ventre descendu (1,2 px au poitrail et à la croupe, 0,4 px au milieu, où passent
+    # les genoux), croupe raccourcie de 2 px (les places ne bougent pas)
+    m.rbox(B, "poitrail", (-8, 9.8, -17), (8, 23, -12), "skin_hide", c=2.0, cb=1.6, corners="all", **bk)
+    m.rbox(B, "tronc", (-XB, 10.6, -12), (XB, 26, 14), "skin_hide", c=2.0, cb=2.2, corners="all", **bk)
+    m.rbox(B, "croupe", (-9, 10.4, 14), (9, 24, 19), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
+    m.rbox(B, "croupe_bout", (-7.6, 11.4, 19), (7.6, 22.6, 22.0), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
+    m.rbox(B, "croupe_dome", (-5.4, 12.8, 22.0), (5.4, 21.0, 23.0), "skin_hide", c=1.8, cb=1.4, corners="all")
+    m.box(B, "ventre", (-2.2, 10.0, -10), (2.2, 10.6, 12), "skin_hide_dark")
     m.rbox(B, "garrot", (-5.8, 23, -16.4), (5.8, 24.4, -12), "skin_hide_dark", c=1.0, corners="top")
     m.bone("hitch_0", (0, 15, -17.4), B)
     # ------------------------------------------------------------------ plaques d'épaule et chaudières avant
@@ -120,10 +125,10 @@ def build():
         m.bone("smoke_" + ("0" if s == "l" else "1"), (ex, 28.4, 5.1), B)
         # plaque de croupe
         # cuissard courbé : plaque de flanc et plaque d'arrondi à 35° vers la croupe
-        m.box(B, "cuissard_" + s, (min(sx * 9.0, sx * 9.8), 12.6, 11.0), (max(sx * 9.0, sx * 9.8), 21.0, 18.6), "steel")
-        c4 = np.array([sx * 9.05, 22.35, 14.8])
-        m.cbox(B, "cuissard_arc_" + s, c4, (0.8, 2.6, 7.6), "steel", rot=(0, 0, sx * 35), origin=c4)
-        m.box(B, "cuissard_bord_" + s, (min(sx * 9.8, sx * 10.2), 12.6, 10.8), (max(sx * 9.8, sx * 10.2), 13.4, 18.8), "bronze")
+        m.box(B, "cuissard_" + s, (min(sx * 9.4, sx * 10.2), 12.6, 10.8), (max(sx * 9.4, sx * 10.2), 21.0, 16.6), "steel")
+        c4 = np.array([sx * 9.45, 22.35, 13.7])
+        m.cbox(B, "cuissard_arc_" + s, c4, (0.8, 2.6, 5.8), "steel", rot=(0, 0, sx * 35), origin=c4)
+        m.box(B, "cuissard_bord_" + s, (min(sx * 10.2, sx * 10.6), 12.6, 10.8), (max(sx * 10.2, sx * 10.6), 13.4, 16.8), "bronze")
     # ------------------------------------------------------------------ selle double et bagages
     m.bone("saddle", (0, 26, 2), B)
     S = "saddle"
@@ -177,7 +182,8 @@ def build():
     # crâne en trapèze, arcades et joues biseautées, museau et bec aux arêtes coupées
     # crâne bombé : section en trapèze, dôme arrondi d'avant en arrière entre les cornes ; nuque plus basse sous la roue
     # dentée de la collerette
-    m.rbox(H, "crane", (-7.2, 11.0, -30), (7.2, 22.8, -21.6), "skin_head", c=2.8, corners="top")
+    # (passe 4e) crâne arrondi : arêtes verticales coupées (octogone vu de dessus), le dôme arrondit le dessus
+    m.rbox(H, "crane", (-7.2, 11.0, -30), (7.2, 22.8, -21.6), "skin_head", c=2.6, axis="y")
     m.rbox(H, "crane_dome", (-4.8, 22.6, -29.4), (4.8, 24.2, -22.8), "skin_head", c=1.1, axis="x", corners="top")
     m.rbox(H, "crane_nuque", (-6.8, 11.0, -21.6), (6.8, 20.8, -19.4), "skin_head", c=2.4, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
@@ -189,25 +195,29 @@ def build():
         m.bone("glow_eye_" + s, (sx * 7.6, 19.5, -25.3), H)
         m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 7.4, sx * 7.75), 18.7, -26.4), (max(sx * 7.4, sx * 7.75), 20.4, -24.2), "glow_eye")
     # museau court et haut ; bec crochu ivoire-gris : profil arrondi devant en haut, crochet qui descend devant la mâchoire
-    m.rbox(H, "museau", (-5.6, 12, -34.6), (5.6, 22.4, -30), "skin_head", c=2.4, corners="top")
-    m.rbox(H, "bec", (-3.6, 10.8, -36.4), (3.6, 17.0, -34.6), "skin_beak", c=1.6, axis="x", corners=[(-1, 1)])
-    m.rbox(H, "bec_crochet", (-2.4, 9.0, -37.4), (2.4, 13.0, -36.2), "skin_beak_dark", c=0.9, axis="x", corners=[(-1, -1), (-1, 1)])
-    m.box(H, "bec_cote", (-5.2, 12.0, -34.4), (5.2, 14.4, -31.4), "skin_beak")
+    # (passe 4e) museau qui s'affine vers l'avant (arêtes verticales avant coupées) ; bec effilé et crochu : mandibule
+    # étroite au profil arrondi, crochet sombre qui plonge devant la mâchoire
+    m.rbox(H, "museau", (-5.6, 12, -34.6), (5.6, 22.4, -30), "skin_head", c=2.8, axis="y", corners="front")
+    m.rbox(H, "bec", (-2.5, 11.2, -37.0), (2.5, 17.6, -34.2), "skin_beak", c=2.3, axis="x", corners=[(-1, 1)])
+    m.rbox(H, "bec_crochet", (-1.6, 9.0, -38.0), (1.6, 12.8, -36.4), "skin_beak_dark", c=0.9, axis="x", corners=[(-1, -1), (1, -1)])
+    m.box(H, "bec_cote", (-4.9, 12.0, -34.0), (4.9, 13.2, -31.4), "skin_beak_dark")
     # corne du nez courte et épaisse, pointe claire
-    m.horn(H, "corne_nez", (0, 21.6, -32.8), (0, 0.62, -0.78), 4.4, 2.9, 1.3, mat="horn", segs=2, curve=(0, 0.3, 0.1),
-           round=0.42)
-    m.horn(H, "corne_nez_pointe", tuple(horn_end((0, 21.6, -32.8), (0, 0.62, -0.78), 4.4, 2, (0, 0.3, 0.1))), (0, 0.82, -0.57),
-           1.8, 1.3, 0.4, mat="horn_tip", segs=1, round=0.42)
+    m.horn(H, "corne_nez", (0, 21.6, -32.8), (0, 0.62, -0.78), 5.4, 2.7, 0.6, mat="horn", segs=3, curve=(0, 0.3, 0.1),
+           round=0.42, gain_tip=1.12)
+    m.horn(H, "corne_nez_pointe", tuple(horn_end((0, 21.6, -32.8), (0, 0.62, -0.78), 5.4, 3, (0, 0.3, 0.1))), (0, 0.86, -0.5),
+           1.2, 0.45, 0.12, mat="horn_tip", segs=1)
     for s, sx in (("l", -1), ("r", 1)):
-        # cornes du front ivoire, écartées et avancées : la roue dentée de la collerette reste visible entre elles ;
-        # légèrement courbées vers l'avant, pointe claire
-        b0, d0 = (sx * 5.0, 22.0, -26.8), (sx * 0.30, 0.84, -0.46)
-        m.horn(H, "corne_" + s, b0, d0, 11.6, 3.0, 1.15, mat="horn", segs=4, curve=(0, -0.04, -0.22), round=0.42)
-        m.horn(H, "corne_pointe_" + s, tuple(horn_end(b0, d0, 11.6, 4, (0, -0.04, -0.22))), (sx * 0.22, 0.66, -0.72), 3.0, 1.15,
-               0.35, mat="horn_tip", segs=1, round=0.42)
+        # (passe 4e) cornes du front longues (environ la longueur de la tête), fines et pointues, courbées vers l'avant :
+        # trois longs segments lisses qui suivent la courbe, ivoire éclairci vers la pointe, sans joint sombre ; base au-dessus
+        # de l'oeil, un peu en avant, pour que la roue dentée se voie derrière elles en 3/4
+        b0, d0, cv = (sx * 5.0, 22.0, -28.0), (sx * 0.24, 0.90, -0.36), (0, -0.04, -0.22)
+        # six segments courts de rayon peu à peu décroissant (gradins de 0,35 px), ivoire éclairci vers la pointe
+        m.horn(H, "corne_" + s, b0, d0, 14.4, 2.55, 0.5, mat="horn", segs=6, curve=cv, round=0.42, gain_tip=1.16)
+        dt = np.asarray(d0) / np.linalg.norm(d0) + np.asarray(cv) * 1.1
+        m.horn(H, "corne_pointe_" + s, tuple(horn_end(b0, d0, 14.4, 6, cv)), tuple(dt), 1.6, 0.42, 0.12, mat="horn_tip", segs=1)
     m.bone("jaw", (0, 12, -20.6), H)
     m.rbox("jaw", "machoire", (-4.6, 9.8, -34.4), (4.6, 13.0, -23.0), "skin_head", c=1.2, corners="bottom")
-    m.rbox("jaw", "machoire_bec", (-3.2, 9.2, -35.8), (3.2, 11.4, -33.0), "skin_beak", c=0.9, axis="x", corners=[(-1, -1)])
+    m.rbox("jaw", "machoire_bec", (-2.2, 9.2, -36.2), (2.2, 11.4, -33.0), "skin_beak", c=0.9, axis="x", corners=[(-1, -1)])
     # bride : muserolle à boucle, montant le long de la joue, grande boucle carrée de laiton
     m.rbox(H, "muserolle", (-5.9, 13.6, -32.4), (5.9, 21.9, -30.8), "bridle", c=2.2, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
@@ -222,15 +232,17 @@ def build():
     # collerette : grand éventail gris-brun bordé de pointes ivoire, renversé de 10° vers l'arrière autour de sa base ;
     # l'engrenage reste vertical (son os n'a pas de rotation de repos), monté sur un moyeu devant la face inclinée
     F = (-21.0, -19.4)
-    TILT = 10.0
+    TILT = 14.0
     FO = (0, 15.6, (F[0] + F[1]) / 2)
     fr = dict(rot=(TILT, 0, 0), origin=FO)
-    FC, RF = 28.0, 10.8  # centre et rayon du disque
+    FC, RF = 29.6, 11.5  # (passe 4e) centre et rayon du disque : grand disque ouvert
     for nm, y0, y1, w in (("a", 15.6, 20.0, 6.4), ("b", 20.0, 22.4, 9.6)):
         m.box(H, "collerette_" + nm, (-w, y0, F[0]), (w, y1, F[1]), "skin_frill", **fr)
     # disque plein : section octogonale (coins du haut coupés), plaques en éventail jointives marquées par des joints
     # sombres en relief, bord à sept pointes ivoire en pentagone (passe 4d)
-    m.rbox(H, "collerette_disque", (-11.0, 22.4, F[0]), (11.0, FC + RF, F[1]), "skin_frill", c=4.6, corners="top", **fr)
+    # (passe 4e) disque entier : octogone régulier centré sur la roue dentée (et non plus une arche à coins du haut coupés)
+    m.rbox(H, "collerette_disque", (-RF, FC - RF, F[0]), (RF, FC + RF, F[1]), "skin_frill", c=(2 - math.sqrt(2)) * RF,
+           corners="all", **fr)
     Rt = montlib.rot_bb((TILT, 0, 0))
     FOa = np.asarray(FO, float)
 
@@ -243,19 +255,19 @@ def build():
         m.cbox(H, "collerette_joint%d" % k, ctr, (4.6, 0.6, 0.3), "skin_frill_dark",
                rot=montlib.euler_bb(Rt @ montlib.rot_bb((0, 0, ang))), origin=ctr)
     m.box(H, "collerette_bas", (-6.8, 15.0, F[0] - 0.4), (6.8, 16.2, F[1] + 0.2), "skin_frill_rim", **fr)
-    m.box(H, "collerette_dos", (-8.0, 22.0, F[1]), (8.0, 32.8, F[1] + 0.6), "skin_frill", **fr)
+    m.box(H, "collerette_dos", (-8.0, 22.0, F[1]), (8.0, FC + RF - 3.4, F[1] + 0.6), "skin_frill", **fr)
     # (passe 4d) pointes ivoire en pentagone (plaque pointue dans le plan de la collerette, deux biseaux qui se rejoignent) :
     # plus de cubes carrés sur le bord ; sept pointes posées un peu en dedans du bord octogonal du disque
+    # (passe 4e) onze courtes pointes tout autour du disque, aux sommets et au milieu des côtés de l'octogone
     def rim(ang):
+        d = abs((ang + 22.5) % 45.0 - 22.5)
+        return RF / math.cos(math.radians(d))
+    for i, ang in enumerate((90, 67.5, 112.5, 45, 135, 22.5, 157.5, 0, 180, -22.5, 202.5)):
         a = math.radians(ang)
-        ca, sa = abs(math.cos(a)), math.sin(a)
-        return min(11.0 / max(ca, 1e-6), RF / max(sa, 1e-6), (11.0 + RF - 4.6) / (ca + sa))
-    for i, ang in enumerate((90, 60, 120, 30, 150, 5, 175)):
-        a = math.radians(ang)
-        r = rim(ang) + 0.6
+        r = rim(ang) + 0.5
         ctr = FOa + Rt @ (np.array([r * math.cos(a), FC + r * math.sin(a), FO[2]]) - FOa)
-        h = np.array([1.35, 1.6, 0.7])
-        m.rbox(H, "pointe%d" % i, ctr - h, ctr + h, "horn", c=1.3, axis="z", corners="top",
+        h = np.array([1.1, 1.25, 0.6])
+        m.rbox(H, "pointe%d" % i, ctr - h, ctr + h, "spike", c=1.05, axis="z", corners="top",
                rot=montlib.euler_bb(Rt @ montlib.rot_bb((0, 0, ang - 90))), origin=tuple(ctr))
 
     def face_z(y):
@@ -263,39 +275,42 @@ def build():
         p0 = rot_x((0, 15.6, F[0]), TILT, FO)
         return p0[2] + (y - p0[1]) * math.tan(math.radians(TILT))
 
-    gy = 29.8
-    gback = face_z(gy - 5.9) - 0.1  # le bas de la roue dentée affleure la face, le haut s'en écarte un peu
+    gy = FC  # (passe 4e) roue dentée au centre du disque, sur sa face
+    gback = face_z(gy - 6.4) - 0.1  # le bas de la roue dentée affleure la face, le haut s'en écarte un peu
     gz = gback - 0.45
     m.box(H, "engrenage_moyeu", (-2.4, gy - 2.4, gback), (2.4, gy + 2.4, face_z(gy) + 0.4), "bronze")
     m.bone("gear_z_1", (0, gy, gz), H)
-    m.gear("gear_z_1", "engrenage", (0, gy, gz), "z", 4.4, 0.9, mat="gold", teeth=8, segs=16, ring=1.4,
-           tooth=(1.4, 1.3), hub_mat="bronze", hole_mat="steel_dark")
+    m.gear("gear_z_1", "engrenage", (0, gy, gz), "z", 4.9, 0.9, mat="gold", teeth=8, segs=16, ring=1.5,
+           tooth=(1.5, 1.4), hub_mat="bronze", hole_mat="steel_dark")
     fwd.__exit__()
     # ------------------------------------------------------------------ queue courte et épaisse
     m.bone("tail", (0, 18.4, 20.6), B)
-    tl = m.offset((0, 0, 3.6), pivots=False)
+    tl = m.offset((0, 0, 1.6), pivots=False)
     tl.__enter__()
     # queue en tronçons octogonaux qui s'affinent et tombent de plus en plus
-    m.rbox("tail", "queue1", (-3.6, 15.2, 20.2), (3.6, 21.0, 26.4), "skin_hide", c=1.4, rot=(-8, 0, 0), origin=(0, 18.4, 20.6))
+    # (passe 4e) queue arrondie dessus seulement (le dessous ne se voit pas) : des cubes pour des cornes plus lisses
+    m.rbox("tail", "queue1", (-3.6, 15.2, 20.2), (3.6, 21.0, 26.4), "skin_hide", c=1.4, corners="top", rot=(-8, 0, 0),
+           origin=(0, 18.4, 20.6))
     m.bone("tail_2", (0, 17.6, 26.0), "tail")
-    m.rbox("tail_2", "queue2", (-2.8, 15.0, 25.6), (2.8, 19.8, 31.0), "skin_hide", c=1.1, rot=(-14, 0, 0), origin=(0, 17.6, 26.0))
+    m.rbox("tail_2", "queue2", (-2.8, 15.0, 25.6), (2.8, 19.8, 31.0), "skin_hide", c=1.1, corners="top", rot=(-14, 0, 0), origin=(0, 17.6, 26.0))
     m.bone("tail_3", (0, 16.4, 30.6), "tail_2")
-    m.rbox("tail_3", "queue3", (-1.8, 14.6, 30.2), (1.8, 17.8, 34.6), "skin_hide_dark", c=0.8, rot=(-20, 0, 0), origin=(0, 16.4, 30.6))
+    m.rbox("tail_3", "queue3", (-1.8, 14.6, 30.2), (1.8, 17.8, 34.6), "skin_hide_dark", c=0.8, corners="top", rot=(-20, 0, 0), origin=(0, 16.4, 30.6))
     tl.__exit__()
     # ------------------------------------------------------------------ pattes en piliers (dans root : pieds au sol)
     for s, sx in (("l", -1), ("r", 1)):
-        for fb, z, xc in (("f", -10.5, 5.6), ("b", 16.0, 5.6)):
+        for fb, z, xc in (("f", -10.5, 5.6), ("b", 14.0, 5.6)):
             x = sx * xc
             L = "leg_%s%s" % (fb, s)
             m.bone(L, (x, 16, z), "root")
             # pattes en piliers épais et courts, section octogonale
-            m.rbox(L, "cuisse_%s%s" % (fb, s), (x - 3.1, 11.4, z - 3.6), (x + 3.1, 21.0, z + 3.6), "skin_leg", c=1.4, axis="y")
-            m.rbox(L, "cuisse_bas_%s%s" % (fb, s), (x - 3.4, 7.6, z - 4.0), (x + 3.4, 11.4, z + 4.0), "skin_leg", c=1.5, axis="y")
+            # (passe 4e) cuisse d'un seul pilier jusqu'au genou (le ventre descend plus bas)
+            m.rbox(L, "cuisse_%s%s" % (fb, s), (x - 3.25, 6.8, z - 3.75), (x + 3.25, 21.0, z + 3.75), "skin_leg", c=1.45, axis="y")
             # genou : charnière au bord arrière (le bas de la patte part vers l'arrière, rien ne remonte dans le ventre)
             Lo = L + "_low"
             m.bone(Lo, (x, 8.0, z + 3.5), L)
             # (passe 4d) le genou est fondu dans la jambe : un seul pilier octogonal, haut assombri
-            m.rbox(Lo, "jambe_%s%s" % (fb, s), (x - 3.3, 2.4, z - 3.55), (x + 3.3, 8.2, z + 3.55), {"up": "skin_leg_dark", "all": "skin_leg"},
+            # le haut de la jambe reste sous le genou (pivot y 8) : genou plié, il ne remonte pas dans le ventre plus bas
+            m.rbox(Lo, "jambe_%s%s" % (fb, s), (x - 3.3, 2.4, z - 3.55), (x + 3.3, 7.2, z + 3.55), {"up": "skin_leg_dark", "all": "skin_leg"},
                    c=1.3, axis="y")
             # pied rond (section octogonale), ongles ivoire devant
             m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 4.1, 0, z - 4.6), (x + 4.1, 2.6, z + 4.0), "skin_leg", c=1.8, axis="y")

@@ -22,15 +22,19 @@ MATS = {
     "fur_back": ("fur", dict(base="bca07a", mix=0.86, spots=[("66300f", 0.38, 4, 8), ("944e20", 0.22, 4, 7)])),
     "fur_shade": ("fur", dict(base="c4b08c", mix=0.8, spots=[("74381c", 0.24, 3, 6), ("a06a3c", 0.14, 3, 5)])),
     "fur_dark": ("fur", dict(base="6a4026", spots=[("583420", 0.18, 2, 3)])),
-    "fur_light": ("fur", dict(base="e4d4b4", mix=0.8, spots=[("9a5a2c", 0.13, 3, 5), ("c4ae8a", 0.10, 2, 4)])),
-    "fur_light_shade": ("fur", dict(base="d0c2a2", mix=0.8, spots=[("8e5228", 0.14, 3, 5), ("b4a27e", 0.10, 2, 3)])),
+    # (passe 4e) pattes, ventre, museau et joues crème propres, presque sans taches
+    "fur_light": ("fur", dict(base="e6d8bc", spots=[("d4c4a4", 0.12, 2, 4)])),
+    "fur_light_shade": ("fur", dict(base="d6c8aa", spots=[("c4b494", 0.12, 2, 3)])),
+    "fur_white": ("fur", dict(base="ece2cc", spots=[("dacdb2", 0.10, 2, 3)])),
+    # calotte brune : dessus du crâne, front, tour des yeux, chanfrein
+    "fur_cap": ("fur", dict(base="8c5a34", mix=0.8, spots=[("6a3a1c", 0.24, 3, 5), ("a8703e", 0.16, 3, 5)])),
     "nose": ("plain", dict(base="2a1c16", noise=2)),
     "mouth": ("plain", dict(base="5a1a16", noise=2)),
     "claw": ("plain", dict(base="e2d6ba", spots=[("cdbf9e", 0.16, 2, 3)])),
-    "fang": ("plain", dict(base="e8d7a0", spots=[("c9a868", 0.16, 2, 3), ("d8c084", 0.12, 2, 3)])),
+    "fang": ("plain", dict(base="f0d8a0", spots=[("dcc084", 0.14, 2, 3)])),
     "fang_tip": ("plain", dict(base="f4ead0")),
     "helmet": ("leather", dict(base="6e4022", stitch_col="b88450")),
-    "paw": ("fur", dict(base="d0c2a2", spots=[("b4a27e", 0.14, 2, 3), ("8e5a36", 0.06, 2, 3)])),
+    "paw": ("fur", dict(base="d6c8aa", spots=[("c4b494", 0.12, 2, 3)])),
     "chest_box": ("wood", dict(base="6a4226")),
     "saddle": ("leather", dict(base="70391e", stitch_col="c08a50")),
     "pack": ("leather", dict(base="5e3820", stitch_col="b08050")),
@@ -44,7 +48,7 @@ X = 7.6  # demi-largeur du tronc
 
 
 def build():
-    m = montlib.Model(ID, MATS, tex_size=256, tone=0.69)
+    m = montlib.Model(ID, MATS, tex_size=256, tone=0.67)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 19, 0), "root")
     B = "body"
@@ -182,27 +186,31 @@ def build():
     # ------------------------------------------------------------------ grosse tête de félin, modelée : front, arcades, museau en deux paliers
     m.bone("head", (0, 19.0, -22.0), N)
     H = "head"
-    low = m.offset((0, 2.2, 0), pivots=False)
+    # (passe 4e) tête portée plus bas que la ligne du dos (posture de prédateur) : 1,5 px plus bas qu'en 4d
+    low = m.offset((0, 0.7, 0), pivots=False)
     low.__enter__()
     big = m.scaled(1.1, (0, 19.0, -22.0))
     big.__enter__()
     # crâne arrondi par coins coupés : trois étages de plus en plus étroits, front en deux paliers
-    m.rbox(H, "crane", (-6.4, 15.0, -29.0), (6.4, 25.0, -22.0), {"bottom": "fur_light", "all": "fur"}, c=2.8, corners="top")
-    m.rbox(H, "front", (-5.4, 19.6, -30.6), (5.4, 24.0, -29.0), "fur", c=1.6, corners="top")
+    # (passe 4e) crâne rond : bas octogonal vu de dessus (arêtes verticales coupées), calotte brune aux arêtes du haut
+    # coupées par-dessus ; joues et museau blancs, front et tour des yeux bruns
+    m.rbox(H, "crane", (-6.4, 15.0, -29.0), (6.4, 22.4, -22.0), {"up": "fur_cap", "all": "fur_white"}, c=2.4, axis="y")
+    m.rbox(H, "crane_haut", (-5.8, 22.4, -28.6), (5.8, 25.0, -22.4), "fur_cap", c=2.2, corners="top")
+    m.rbox(H, "front", (-5.4, 19.6, -30.6), (5.4, 24.0, -29.0), "fur_cap", c=1.6, corners="top")
     # front bombé : dôme arrondi d'avant en arrière au-dessus des yeux
-    m.rbox(H, "front_dome", (-4.4, 24.4, -30.2), (4.4, 25.8, -23.4), "fur", c=1.0, axis="x", corners="top")
+    m.rbox(H, "front_dome", (-4.4, 24.4, -30.2), (4.4, 25.8, -23.4), "fur_cap", c=1.0, axis="x", corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         # arcade au-dessus de l'oeil, joue ronde et touffe de bajoue claire
         m.box(H, "arcade_" + s, (min(sx * 1.0, sx * 6.0), 22.2, -31.4), (max(sx * 1.0, sx * 6.0), 23.4, -30.4), "helmet")
-        m.rbox(H, "joue_" + s, (min(sx * 6.4, sx * 8.4), 14.4, -29.6), (max(sx * 6.4, sx * 8.4), 19.6, -23.4), "fur_light", c=1.1,
-               corners=[(sx, 1), (sx, -1)])
-        m.box(H, "joue_haut_" + s, (min(sx * 6.4, sx * 7.0), 19.4, -28.6), (max(sx * 6.4, sx * 7.0), 21.2, -24.2), "fur_light_shade")
+        m.rbox(H, "joue_" + s, (min(sx * 6.4, sx * 8.4), 14.4, -29.6), (max(sx * 6.4, sx * 8.4), 19.6, -23.4), "fur_white", c=1.1,
+               corners=[(sx, 1), (sx, -1)], gain=1.15)
+        m.box(H, "joue_haut_" + s, (min(sx * 6.4, sx * 7.0), 19.4, -28.6), (max(sx * 6.4, sx * 7.0), 21.2, -24.2), "fur_cap")
         m.box(H, "joue_touffe_bas_" + s, (min(sx * 6.0, sx * 7.2), 14.0, -28.4), (max(sx * 6.0, sx * 7.2), 14.6, -24.8), "fur_light_shade")
     # museau : un palier large, puis un palier étroit qui avance, nez sombre au bout
-    m.rbox(H, "museau", (-4.8, 15.2, -33.2), (4.8, 20.4, -30.6), "fur_light", c=1.5, corners="top")
-    m.rbox(H, "museau_avant", (-3.4, 15.4, -35.4), (3.4, 19.4, -33.2), "fur_light", c=1.2, corners="top")
-    m.box(H, "chanfrein", (-2.4, 20.4, -33.4), (2.4, 21.2, -30.6), "fur")
-    m.box(H, "chanfrein_avant", (-1.8, 19.4, -35.0), (1.8, 19.9, -33.2), "fur_shade")
+    m.rbox(H, "museau", (-4.8, 15.2, -33.2), (4.8, 20.4, -30.6), "fur_white", c=1.5, axis="y", gain=1.18)
+    m.rbox(H, "museau_avant", (-3.4, 15.4, -35.4), (3.4, 19.4, -33.2), "fur_white", c=1.3, axis="y", gain=1.18)
+    m.box(H, "chanfrein", (-2.4, 20.4, -33.4), (2.4, 21.2, -30.6), "fur_cap")
+    m.box(H, "chanfrein_avant", (-1.8, 19.4, -35.0), (1.8, 19.9, -33.2), "fur_cap")
     m.box(H, "truffe", (-1.6, 18.2, -36.0), (1.6, 19.8, -35.4), "nose")
     m.box(H, "truffe_haut", (-1.0, 19.8, -35.6), (1.0, 20.2, -34.8), "nose")
     for s, sx in (("l", -1), ("r", 1)):
@@ -211,7 +219,7 @@ def build():
     m.box(H, "levre", (-0.5, 15.6, -35.6), (0.5, 18.2, -35.4), "fur_light_shade")
     m.box(H, "palais", (-2.2, 14.0, -34.8), (2.2, 14.4, -29.6), "mouth")
     m.box(H, "dents", (-1.6, 13.4, -35.0), (1.6, 14.4, -34.2), "fang")
-    m.box(H, "nuque", (-6.0, 15.0, -24.0), (6.0, 24.2, -22.0), "fur_shade")
+    m.box(H, "nuque", (-6.0, 15.0, -24.0), (6.0, 24.2, -22.0), {"bottom": "fur_white", "all": "fur_cap"})
     # bandeau de cuir sur le front, entre les arcades et les oreilles, rivets dorés
     m.rbox(H, "casque_bord", (-5.6, 23.8, -28.2), (5.6, 26.2, -26.6), "helmet", c=1.4, corners="top")
     m.box(H, "masque_front", (-1.0, 21.2, -31.0), (1.0, 25.6, -30.6), "helmet")
@@ -224,13 +232,17 @@ def build():
     for s, sx in (("l", -1), ("r", 1)):
         m.bone("glow_eye_" + s, (sx * 4.4, 20.9, -30.6), H)
         m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 3.0, sx * 5.8), 20.2, -31.0), (max(sx * 3.0, sx * 5.8), 21.6, -30.4), "glow_eye")
-    # canines : fines (2 px), sous la babine sur les côtés, deux segments qui s'inclinent vers l'arrière, pointe claire
+    # (passe 4e) sabres fins (2 px à la racine), rapprochés juste devant la mâchoire inférieure, à l'extérieur de ses
+    # bords ; légère courbe vers l'arrière, ivoire chaud éclairci vers la pointe effilée ; ils finissent vers le bas du
+    # poitrail, bien au-dessus des pattes avant
     for s, sx in (("l", -1), ("r", 1)):
-        x = sx * 3.55
-        b0, d0, L0 = np.array([x, 14.8, -34.3]), np.array([0.0, -1.0, 0.0]), 8.2
-        m.horn(H, "sabre_" + s, tuple(b0), tuple(d0), L0, 1.2, 0.95, mat="fang", segs=3, curve=(0, 0, 0.16), round=0.4)
-        m.horn(H, "sabre_pointe_" + s, tuple(horn_end(b0, d0, L0, 3, (0, 0, 0.16))), (0, -1.0, 0.22), 1.8, 0.85, 0.5,
-               mat="fang_tip", segs=1)
+        x = sx * 3.2
+        cv = (0, 0, 0.34)
+        b0, d0, L0 = np.array([x, 15.0, -33.8]), np.array([0.0, -1.0, 0.0]), 5.0
+        m.horn(H, "sabre_" + s, tuple(b0), tuple(d0), L0, 0.9, 0.6, mat="fang", segs=2, curve=cv, round=0.4, gain=1.3,
+               gain_tip=1.38)
+        m.horn(H, "sabre_pointe_" + s, tuple(horn_end(b0, d0, L0, 2, cv)), (0, -0.9, 0.40), 1.9, 0.6, 0.2,
+               mat="fang_tip", segs=1, gain=1.3)
     for s, sx in (("l", -1), ("r", 1)):
         e = "ear_" + s
         m.bone(e, (sx * 4.4, 24.2, -25.0), H)
