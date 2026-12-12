@@ -130,8 +130,33 @@ def bevel(a, face, top=1.08, bottom=0.88, sides=0.95, width=1):
     return a
 
 
+def stripes(a, face, c, rng):
+    """Rayures de félin si c["stripes"] = (couleur, pas, mélange) : bandes de 2 px qui descendent des deux tiers des faces
+    de côté (le bas reste clair), en travers du dessus. Sans cette clé, rien n'est tiré au hasard."""
+    st = c.get("stripes")
+    h, w = a.shape[:2]
+    if not st or w < 4 or h < 3:
+        return a
+    col, gap, mix = st
+    cc = _c(col)
+    off = int(rng.integers(0, gap))
+    if face in SIDE:
+        for x0 in range(off, w, gap):
+            L = max(2, int(h * 0.66 * rng.uniform(0.55, 1.0)))
+            for y in range(L):
+                x = x0 + ((y // 3) % 2)
+                a[y, x:x + 2] = a[y, x:x + 2] * (1 - mix) + cc * mix
+    elif face == "up":
+        for y0 in range(off, h, gap):
+            for x in range(w):
+                y = y0 + ((x // 3) % 2)
+                if y < h:
+                    a[y:y + 2, x] = a[y:y + 2, x] * (1 - mix) + cc * mix
+    return a
+
+
 def paint_fur(w, h, face, rng, c):
-    a = spots(base(w, h, c["base"], rng, c.get("noise", 2.5)), c, rng)
+    a = stripes(spots(base(w, h, c["base"], rng, c.get("noise", 2.5)), c, rng), face, c, rng)
     return bevel(zone(a, face), face, 1.05, 0.9, 0.96)
 
 
