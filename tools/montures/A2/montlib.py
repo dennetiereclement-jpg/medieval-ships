@@ -388,9 +388,10 @@ class Model:
             self.groups[parent]["children"].append(g)
         return name
 
-    def box(self, bone, name, frm, to, mat, rot=None, origin=None, skip=(), dens=1.0):
+    def box(self, bone, name, frm, to, mat, rot=None, origin=None, skip=(), dens=1.0, gain=1.0):
         """Cube de frm à to (px). mat : matériau de toutes les faces, ou dict face/side/top/bottom/all -> matériau ;
-        skip : faces non dessinées (cachées par construction). rot : rotation (degrés, Rz.Ry.Rx) autour de origin."""
+        skip : faces non dessinées (cachées par construction). rot : rotation (degrés, Rz.Ry.Rx) autour de origin.
+        gain : facteur de luminosité de la peinture (reflet d'un biseau, ombre d'un dessous)."""
         frm, to = np.asarray(frm, float) + self.off, np.asarray(to, float) + self.off
         frm, to = np.minimum(frm, to), np.maximum(frm, to)
         if origin is not None:
@@ -419,13 +420,96 @@ class Model:
             if m is not None and m not in self.mats:
                 raise KeyError("matériau inconnu : %s (%s)" % (m, name))
         c = dict(bone=bone, name=name, frm=frm, to=to, mats=mats, rot=None if rot is None or not any(abs(x) > 1e-6 for x in rot)
-                 else [float(x) for x in rot], origin=(frm + to) / 2 if origin is None else np.asarray(origin, float), dens=dens)
+                 else [float(x) for x in rot], origin=(frm + to) / 2 if origin is None else np.asarray(origin, float), dens=dens,
+                 gain=float(gain))
         self.cubes.append(c)
         return c
 
     def cbox(self, bone, name, center, size, mat, **kw):
         center, size = np.asarray(center, float), np.asarray(size, float)
         return self.box(bone, name, center - size / 2, center + size / 2, mat, **kw)
+
+    def rbox(self, bone, name, frm, to, mat, c=1.0, axis="z", corners="all", ends=True, hl=1.1, sh=0.86, rot=None,
+             origin=None, skip=(), **kw):
+        """Volume arrondi : boîte dont les arêtes parallèles à axis sont coupées à 45° (largeur c). corners : 'all' (section
+        octogonale), 'top' / 'bottom' (deux arêtes du haut / du bas ; pour axis='y' : 'front' / 'back'), ou liste de
+        (su, sv) dans le plan de la section (u, v) = (x, y) pour axis z, (z, y) pour x, (x, z) pour y.
+        Le cœur est une bande pleine et des bandes plus étroites de c (sans faces superposées) ; chaque biseau est une barre
+        carrée de côté c.sqrt(2) tournée de 45° autour de axis, centrée sur le coin intérieur : une seule de ses faces sort,
+        pile sur la diagonale du coin coupé (reflet hl pour un biseau du haut, ombre sh pour un biseau du bas). rot/origin
+        tournent tout l'ensemble comme un cube ordinaire. Le volume reste dans la boîte d'origine."""
+        frm, to = np.minimum(np.asarray(frm, float), np.asarray(to, float)), np.maximum(np.asarray(frm, float), np.asarray(to, float))
+        A = "xyz".index(axis)
+        U, V = {0: (2, 1), 1: (0, 2), 2: (0, 1)}[A]
+        if corners == "all":
+            cs = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
+        elif corners in ("top", "back"):
+            cs = [(-1, 1), (1, 1)]
+        elif corners in ("bottom", "front"):
+            cs = [(-1, -1), (1, -1)]
+        else:
+            cs = list(corners)
+        c = min(c, (to[U] - frm[U]) / 2 - 0.05, (to[V] - frm[V]) / 2 - 0.05)
+        vlo, vhi = any(sv < 0 for _, sv in cs), any(sv > 0 for _, sv in cs)
+        out = []
+        if len({su for su, _ in cs}) == 1 and len(cs) > 1:
+            # coins d'un seul côté u : cœur rétréci de c de ce côté, toute la hauteur v, et une bande de côté rétrécie en v
+            su0 = cs[0][0]
+            a, b = frm.copy(), to.copy()
+            if su0 > 0:
+                b[U] -= c
+            else:
+                a[U] += c
+            out.append(self.box(bone, name, a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+            a, b = frm.copy(), to.copy()
+            if su0 > 0:
+                a[U] = to[U] - c
+            else:
+                b[U] = frm[U] + c
+            a[V] += c if vlo else 0
+            b[V] -= c if vhi else 0
+            out.append(self.box(bone, name + "_c", a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+            vlo = vhi = None
+        # bande pleine (toute la largeur u), puis bandes du haut / du bas plus étroites là où il y a des coins coupés
+        a, b = frm.copy(), to.copy()
+        a[V] += c if vlo else 0
+        b[V] -= c if vhi else 0
+        if vlo is not None:
+            out.append(self.box(bone, name, a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+        for sv, on in ((1, vhi), (-1, vlo)):
+            if not on:
+                continue
+            a, b = frm.copy(), to.copy()
+            if sv > 0:
+                a[V] = to[V] - c
+            else:
+                b[V] = frm[V] + c
+            a[U] += c if (-1, sv) in cs else 0
+            b[U] -= c if (1, sv) in cs else 0
+            out.append(self.box(bone, name + ("_h" if sv > 0 else "_b"), a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+        # barres de biseau : la face qui sort selon le coin (voir la docstring)
+        face = {2: {(1, 1): "east", (-1, 1): "up", (-1, -1): "west", (1, -1): "down"},
+                0: {(1, 1): "up", (1, -1): "south", (-1, -1): "down", (-1, 1): "north"},
+                1: {(1, 1): "south", (1, -1): "east", (-1, 1): "west", (-1, -1): "north"}}[A]
+        end_faces = {2: ("north", "south"), 0: ("east", "west"), 1: ("up", "down")}[A]
+        R45 = rot_bb([45 if A == 0 else 0, 45 if A == 1 else 0, 45 if A == 2 else 0])
+        Re = rot_bb(rot) if rot is not None else np.eye(3)
+        o = np.asarray(origin, float) if origin is not None else (frm + to) / 2
+        e = 0.06 if ends else 0.0
+        d = c * math.sqrt(2)
+        for su, sv in cs:
+            p = (frm + to) / 2
+            p[U] = (to[U] - c) if su > 0 else (frm[U] + c)
+            p[V] = (to[V] - c) if sv > 0 else (frm[V] + c)
+            size = np.empty(3)
+            size[A] = to[A] - frm[A] - 2 * e
+            size[U] = size[V] = d
+            pw = o + Re @ (p - o) if rot is not None else p
+            keep = {face[(su, sv)]} | (set(end_faces) if ends else set())
+            g = hl if (A != 1 and sv > 0) else (sh if (A != 1 and sv < 0) else 1.0)
+            self.cbox(bone, "%s_biseau%d%d" % (name, su + 1, sv + 1), pw, size, mat, rot=euler_bb(Re @ R45), origin=pw,
+                      skip=tuple(f for f in FACES if f not in keep) + tuple(skip), gain=g, **kw)
+        return out
 
     def pair(self, fn, *a, **kw):
         """Appelle fn(side, sx) pour la gauche (sx = -1, côté -X) puis la droite (sx = +1)."""
@@ -617,7 +701,7 @@ class Model:
                 tw, th = max(1, int(round(fw * c["dens"]))), max(1, int(round(fh * c["dens"])))
                 key = None
                 if tw * th <= 12 or self.mats[m][0] in ("glow", "grille"):
-                    key = (m, tw, th, f in SIDE)
+                    key = (m, tw, th, f in SIDE, c["gain"])
                 items.append(dict(ci=ci, f=f, m=m, tw=tw, th=th, key=key))
         # rangement en étagères (plus hautes d'abord) ; les petites faces identiques partagent leurs texels
         order = sorted(range(len(items)), key=lambda i: (-items[i]["th"], -items[i]["tw"]))
@@ -647,6 +731,8 @@ class Model:
                 kind, params = self.mats[it["m"]]
                 rng = rng_of(self.id, c["name"], it["f"], it["m"])
                 a = PAINTERS[kind](it["tw"], it["th"], it["f"], rng, params)
+                if c["gain"] != 1.0:
+                    a = a * c["gain"]
                 img[py:py + it["th"], px:px + it["tw"], :3] = a
                 img[py:py + it["th"], px:px + it["tw"], 3] = 255
                 painted.add((px, py))
@@ -731,6 +817,16 @@ def dir_to_rot(d):
         return [math.degrees(a), 0.0, 0.0]
     c = math.atan2(-d[0], d[1])
     return [math.degrees(a), 0.0, math.degrees(c)]
+
+
+def euler_bb(R):
+    """Angles Blockbench (Rz.Ry.Rx, degrés) d'une matrice de rotation."""
+    y = math.asin(max(-1.0, min(1.0, -R[2, 0])))
+    if abs(math.cos(y)) < 1e-9:
+        x, z = math.atan2(-R[1, 2], R[1, 1]), 0.0
+    else:
+        x, z = math.atan2(R[2, 1], R[2, 2]), math.atan2(R[1, 0], R[0, 0])
+    return [round(math.degrees(v), 4) for v in (x, y, z)]
 
 
 def save_fiche(mid, fiche):

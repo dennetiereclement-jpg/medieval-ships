@@ -52,7 +52,8 @@ def build():
     m.box(B, "ventre", (-12.2, 9.0, -13.0), (12.2, 12.2, 13.4), "skin_dark")
     m.box(B, "ventre_bas", (-5.6, 6.0, -12.0), (5.6, 9.0, 12.4), "skin_dark")
     # ------------------------------------------------------------------ étage moyen de la carapace, avec l'échancrure du cou
-    m.box(B, "carapace", (-13.8, 12.0, -11.4), (13.8, 16.6, 15.6), "shell")
+    # bord de la carapace biseauté à 45° jusqu'au premier gradin du dôme
+    m.rbox(B, "carapace", (-13.8, 12.0, -11.4), (13.8, 16.6, 15.6), "shell", c=1.0, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(B, "carapace_avant_" + s, (min(sx * 7.4, sx * 13.8), 12.0, -15.6), (max(sx * 7.4, sx * 13.8), 16.6, -11.4), "shell")
     m.box(B, "carapace_nuque", (-7.4, 17.4, -15.6), (7.4, 18.6, -13.4), "shell")
@@ -175,14 +176,14 @@ def build():
     # ------------------------------------------------------------------ cou court sous l'échancrure, grosse tête carrée
     m.bone("neck", (0, 9.8, -11.4), B)
     N = "neck"
-    m.box(N, "cou", (-3.4, 7.4, -18.4), (3.4, 11.8, -10.4), "skin")
-    m.box(N, "cou_pli", (-3.6, 7.2, -14.4), (3.6, 12.0, -13.4), "skin_dark")
+    # cou et tête à section octogonale / en trapèze
+    m.rbox(N, "cou", (-3.4, 7.4, -18.4), (3.4, 11.8, -10.4), "skin", c=1.2)
+    m.rbox(N, "cou_pli", (-3.6, 7.2, -14.4), (3.6, 12.0, -13.4), "skin_dark", c=1.3)
     m.bone("head", (0, 10.4, -17.8), N)
     H = "head"
-    m.box(H, "crane", (-4.6, 9.4, -28.0), (4.6, 14.0, -17.6), "skin")
-    m.box(H, "crane_dessus", (-4.2, 14.0, -27.2), (4.2, 14.6, -18.0), "skin_moss")
-    m.box(H, "museau", (-4.0, 9.4, -29.2), (4.0, 13.2, -28.0), "skin")
-    m.box(H, "museau_dessus", (-3.6, 13.2, -28.8), (3.6, 13.8, -28.0), "skin_moss")
+    m.rbox(H, "crane", (-4.6, 9.4, -28.0), (4.6, 14.3, -17.6), "skin", c=1.6, corners="top")
+    m.box(H, "crane_dessus", (-2.8, 14.3, -27.2), (2.8, 14.6, -18.0), "skin_moss")
+    m.rbox(H, "museau", (-4.0, 9.4, -29.2), (4.0, 13.8, -28.0), "skin", c=1.2, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         # narines en fente sur le devant, fente sur le côté du museau
         m.box(H, "narine_" + s, (min(sx * 0.8, sx * 2.4), 11.8, -29.35), (max(sx * 0.8, sx * 2.4), 12.4, -29.2), "nose_dark")
@@ -210,11 +211,13 @@ def build():
             x = sx * LEG_X
             L = "leg_%s%s" % (fb, s)
             m.bone(L, (x, 9.6, z), "root")
-            m.box(L, "cuisse_%s%s" % (fb, s), (x - 3.2, 4.4, z - 3.2), (x + 3.2, 9.7, z + 3.2), "skin_leg")
-            m.box(L, "cuisse_mousse_%s%s" % (fb, s), (x - 3.35, 7.6, z - 3.35), (x + 3.35, 9.7, z + 3.35), "skin_moss")
+            # pattes en piliers octogonaux : genou moussu en bourrelet, pied plus large
+            m.rbox(L, "cuisse_%s%s" % (fb, s), (x - 3.0, 4.4, z - 3.0), (x + 3.0, 9.7, z + 3.0), "skin_leg", c=1.1, axis="y")
+            m.rbox(L, "cuisse_mousse_%s%s" % (fb, s), (x - 3.35, 7.6, z - 3.35), (x + 3.35, 9.7, z + 3.35), "skin_moss", c=1.25,
+                   axis="y")
             Lo = L + "_low"
             m.bone(Lo, (x, 4.6, z), L)
-            m.box(Lo, "pied_%s%s" % (fb, s), (x - 3.6, 0.4, z - 3.7), (x + 3.6, 4.8, z + 3.6), "skin_light")
+            m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 3.6, 0.4, z - 3.7), (x + 3.6, 4.8, z + 3.6), "skin_light", c=1.3, axis="y")
             m.box(Lo, "plante_%s%s" % (fb, s), (x - 3.4, 0, z - 3.5), (x + 3.4, 0.4, z + 3.4), "skin_dark")
             for i in range(4):
                 cx = x - 2.55 + i * 1.7

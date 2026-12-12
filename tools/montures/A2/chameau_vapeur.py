@@ -9,6 +9,8 @@ l'arrière ; hautes pattes fauves à bandes sombres, sabots larges ; petite queu
 au poitrail. Une seconde lanterne (lantern_2) pend à une potence derrière les bagages (la planche n'en montre qu'une,
 le brief en demande plusieurs).
 """
+import numpy as np
+
 import montlib
 
 ID = "chameau_vapeur"
@@ -62,8 +64,7 @@ def build():
     m.box(B, "croupe", (-6.0, 13.4, 16), (6.0, 20.6, 18), "fur")
     m.box(B, "bosse", (-5.0, 21, -6), (5.0, 23.4, 8), "fur")
     # avant de la bosse, bien visible devant la selle (sous les jambes du cavalier)
-    m.box(B, "bosse_avant", (-3.6, 21.8, -10.6), (3.6, 23.6, -4.8), "fur")
-    m.box(B, "bosse_avant_haut", (-2.4, 23.6, -9.4), (2.4, 24.2, -5.6), "fur_shade")
+    m.rbox(B, "bosse_avant", (-3.6, 21.8, -10.6), (3.6, 24.2, -4.8), "fur", c=1.3, corners="top")
     m.bone("hitch_0", (0, 15, -15.2), B)
     m.box(B, "caparacon_dessus", (-7.2, 21, -11.0), (7.2, 21.8, 17.4), "caparison")
     for s, sx in (("l", -1), ("r", 1)):
@@ -138,10 +139,13 @@ def build():
     # ------------------------------------------------------------------ long cou recourbé en C
     m.bone("neck", (0, 17, -13), B)
     N = "neck"
-    m.cbox(N, "cou_a", (0, 17.6, -16.0), (6.6, 6.4, 6.0), "fur", rot=(-34, 0, 0))
-    m.cbox(N, "cou_b", (0, 21.6, -18.6), (6.6, 6.4, 5.8), "fur", rot=(-12, 0, 0))
-    m.cbox(N, "cou_c", (0, 26.6, -18.6), (6.4, 6.2, 5.6), "fur", rot=(10, 0, 0))
-    m.cbox(N, "cou_d", (0, 30.6, -17.4), (6.2, 4.4, 5.4), "fur_shade", rot=(22, 0, 0))
+    # quatre tronçons à rotation progressive, chacun à section octogonale (arêtes coupées à 45°)
+    for nm, ctr, size, mat, rx, cc in (("cou_a", (0, 17.6, -16.0), (6.6, 6.4, 6.0), "fur", -34, 1.5),
+                                        ("cou_b", (0, 21.6, -18.6), (6.6, 6.4, 5.8), "fur", -12, 1.5),
+                                        ("cou_c", (0, 26.6, -18.6), (6.4, 6.2, 5.6), "fur", 10, 1.4),
+                                        ("cou_d", (0, 30.6, -17.4), (6.2, 4.4, 5.4), "fur_shade", 22, 1.4)):
+        ctr, size = np.array(ctr, float), np.array(size, float)
+        m.rbox(N, nm, ctr - size / 2, ctr + size / 2, mat, c=cc, axis="y", rot=(rx, 0, 0), origin=ctr, ends=False)
     # collier de licol sous la tête
     m.box(N, "collier", (-3.5, 30.2, -19.8), (3.5, 31.6, -14.6), "halter")
     for s, sx in (("l", -1), ("r", 1)):
@@ -149,10 +153,9 @@ def build():
     # ------------------------------------------------------------------ tête carrée, licol, lanterne sous le museau
     m.bone("head", (0, 30.4, -16.4), N)
     H = "head"
-    m.box(H, "crane", (-3.8, 31.6, -19.6), (3.8, 38.4, -12.6), "fur")
-    m.box(H, "crane_dessus", (-3.2, 38.4, -19.0), (3.2, 39.2, -13.2), "fur_shade")
-    m.box(H, "museau", (-3.2, 31.0, -26.4), (3.2, 36.6, -19.6), "fur")
-    m.box(H, "museau_dessus", (-2.8, 36.6, -25.8), (2.8, 37.4, -19.6), "fur_shade")
+    # crâne et museau en trapèze : arêtes du haut coupées à 45°
+    m.rbox(H, "crane", (-3.8, 31.6, -19.6), (3.8, 39.2, -12.6), "fur", c=1.4, corners="top")
+    m.rbox(H, "museau", (-3.2, 31.0, -26.4), (3.2, 37.4, -19.6), "fur", c=1.4, corners="top")
     m.box(H, "levre", (-3.0, 30.4, -26.0), (3.0, 31.4, -19.8), "fur_shade")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(H, "narine_" + s, (min(sx * 0.8, sx * 2.4), 34.6, -26.6), (max(sx * 0.8, sx * 2.4), 35.4, -26.4), "nose_dark")
@@ -194,11 +197,12 @@ def build():
             # pivot de hanche bas (le haut de la cuisse tourne à l'envers dans le corps) : au galop les sabots avant et
             # arrière, qui se rapprochent de ±35°, ne se touchent pas
             m.bone(L, (x, 14, z), "root")
-            m.box(L, "cuisse_%s%s" % (fb, s), (x - 2.0, 8.6, z - 2.4), (x + 2.0, 16.6, z + 2.4), "fur_leg")
+            # pattes coniques à section octogonale : cuisse épaisse, canon fin entre le genou et la bande
+            m.rbox(L, "cuisse_%s%s" % (fb, s), (x - 2.0, 8.6, z - 2.4), (x + 2.0, 16.6, z + 2.4), "fur_leg", c=0.9, axis="y")
             Lo = L + "_low"
             m.bone(Lo, (x, 8.4, z + 2.2), L)
             m.box(Lo, "genou_%s%s" % (fb, s), (x - 2.3, 6.8, z - 2.4), (x + 2.3, 8.8, z + 2.3), "fur_dark")
-            m.box(Lo, "canon_%s%s" % (fb, s), (x - 2.1, 3.4, z - 2.2), (x + 2.1, 6.8, z + 2.2), "fur_leg")
+            m.rbox(Lo, "canon_%s%s" % (fb, s), (x - 1.7, 3.4, z - 1.8), (x + 1.7, 6.8, z + 1.8), "fur_leg", c=0.7, axis="y")
             m.box(Lo, "bande_%s%s" % (fb, s), (x - 2.2, 2.4, z - 2.3), (x + 2.2, 3.4, z + 2.3), "fur_dark")
             m.box(Lo, "sabot_%s%s" % (fb, s), (x - 2.8, 0, z - 3.1), (x + 2.8, 2.4, z + 2.7), "hoof")
     return m
