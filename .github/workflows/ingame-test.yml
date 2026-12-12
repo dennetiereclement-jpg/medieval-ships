@@ -10,7 +10,7 @@ permissions:
 jobs:
   client-gametest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 280
     strategy:
       fail-fast: false
       matrix:
@@ -87,7 +87,9 @@ jobs:
         # 1.28.1: the sodium variant (Fabric API + Sodium) runs the same scenario on Sodium's chunk meshing pipeline
         # 1.42.0 (ten caravans, pilot camera, vehicle sounds): vanilla/sodium ~105 min, lithium/decor cut at 110 while
         # still passing: 170 (job 180)
-        timeout-minutes: 170
+        # 1.50.0 (twenty mounts on top of the caravans): 1.49.4 took 2 h 30 to 2 h 38 per variant and decor was cut at
+        # 170 while still passing; the mounts add about 20 min: 270 (job 280)
+        timeout-minutes: 270
         run: |
           set -o pipefail
           # the decoration mods need a newer Fabric Loader than the one the mod is built against
