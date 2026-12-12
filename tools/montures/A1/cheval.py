@@ -13,6 +13,7 @@ import math
 import numpy as np
 
 import montlib
+import teinte
 from pieces import SIDES, arc_band, arc_plates, band, bedroll, chest_box, eye, saddle, stirrups
 
 ID = "cheval_mecanique"
@@ -93,8 +94,12 @@ def jambe(m, body, nm, s, z, front, glow_name):
     return b, lo
 
 
+# teinte (1.50.3) : gains de luminance par hauteur (px, gain), calés par bandes sur la photo ; palettes propres à l'animal
+GAINS = ((8.5, 0.703), (25.5, 0.420), (42.5, 1.000))
+TEINTES = {}
+
 def build():
-    m = montlib.Model(ID)
+    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES)
     root = m.root
     body = m.bone("body", root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps (sous l'armure)

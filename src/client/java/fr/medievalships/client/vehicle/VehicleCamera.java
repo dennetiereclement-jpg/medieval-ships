@@ -561,6 +561,11 @@ public final class VehicleCamera {
 
 	/** Disconnected: everything forgotten (the perspective restored). */
 	public static void disconnected(MinecraftClient client) {
+		// 1.50.4 : l'événement de déconnexion peut venir du fil réseau ; la caméra ne se touche que sur le fil de rendu
+		if (client != null && !client.isOnThread()) {
+			client.execute(() -> stopNow(client, "déconnexion"));
+			return;
+		}
 		stopNow(client, "déconnexion");
 	}
 }
