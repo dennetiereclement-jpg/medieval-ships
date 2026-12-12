@@ -6,7 +6,7 @@ plumes en dents de scie sous le ventre ; long cou épais ; tête carrée, gros b
 boucle de laiton prolongé par une sangle jusqu'à la selle ; ailes repliées sur les flancs (wing_l / wing_r, elles ne
 s'ouvrent que pour l'équilibre) ; selle de cuir à pommeau sombre, sac rouge, ballot ocre et boîte d'étain ; grandes
 sacoches de cuir portant chacune un engrenage doré (gear_x_1 / gear_x_2) ; queue en éventail de longues plumes
-claires ; pattes épaisses brun-orangé à trois doigts et ergot, griffes grises. Aucune lueur sur l'image : aucune ici.
+claires ; pattes brun-orangé, cuisses fines, tarses épais à trois doigts et ergot, griffes grises. Aucune lueur sur l'image : aucune ici.
 """
 import montlib
 
@@ -39,12 +39,13 @@ MATS = {
 }
 
 
-def feather(m, bone, name, base, alpha, length, x0, x1, t=2.0, mat="plume"):
-    """Longue plume plate : lame de base (y, z) orientée vers l'arrière (+Z) et relevée de alpha degrés, bout en gradin."""
+def feather(m, bone, name, base, alpha, length, x0, x1, t=2.0, mat="plume", tip="plume_dark"):
+    """Longue plume plate : lame de base (y, z) orientée vers l'arrière (+Z) et relevée de alpha degrés, bout en gradin
+    plus sombre (les mèches contrastées de la case)."""
     by, bz = base
     o = (0, by, bz)
     m.box(bone, name, (x0, by - t / 2, bz), (x1, by + t / 2, bz + length), mat, rot=(-alpha, 0, 0), origin=o)
-    m.box(bone, name + "_bout", (x0 + 0.3, by - t / 2 + 0.5, bz + length), (x1 - 0.3, by + t / 2, bz + length + 1.8), mat,
+    m.box(bone, name + "_bout", (x0 + 0.3, by - t / 2 + 0.5, bz + length), (x1 - 0.3, by + t / 2, bz + length + 1.8), tip,
           rot=(-alpha, 0, 0), origin=o)
 
 
@@ -62,47 +63,55 @@ def build():
     m.bone("body", (0, 17, 0), "root")
     B = "body"
     # ------------------------------------------------------------------ corps en oeuf, poitrail bombé
-    m.box(B, "tronc", (-6, 11, -8), (6, 23, 9), "feather")
-    m.box(B, "poitrine", (-5.6, 11.2, -11.2), (5.6, 22.4, -8), "feather_light")
-    m.box(B, "poitrine_avant", (-4.8, 11.4, -13.2), (4.8, 20.4, -11.2), "feather_light")
-    m.box(B, "poitrine_bombee", (-3.8, 12.0, -14.2), (3.8, 18.4, -13.2), "feather_light")
-    m.box(B, "dos", (-5, 23, -6.5), (5, 23.8, 7.6), "feather_shade")
-    m.box(B, "croupion", (-5.2, 12.6, 9), (5.2, 22, 11.4), "feather")
-    m.box(B, "croupion_bas", (-4.2, 12.0, 11.4), (4.2, 18.6, 12.4), "feather_shade")
-    m.box(B, "ventre", (-5, 9.8, -9), (5, 11, 8), "feather_shade")
+    m.box(B, "tronc", (-5.5, 11.2, -8), (5.5, 23, 9), "feather")
+    m.box(B, "poitrine", (-5.1, 11.4, -11.2), (5.1, 22.4, -8), "feather_light")
+    m.box(B, "poitrine_avant", (-4.4, 11.6, -13.0), (4.4, 20.4, -11.2), "feather_light")
+    m.box(B, "poitrine_bombee", (-3.5, 12.2, -13.8), (3.5, 18.4, -13.0), "feather_light")
+    m.box(B, "dos", (-4.6, 23, -6.5), (4.6, 23.8, 7.6), "feather_shade")
+    m.box(B, "croupion", (-4.8, 12.8, 9), (4.8, 22, 11.4), "feather")
+    m.box(B, "croupion_bas", (-3.9, 12.2, 11.4), (3.9, 18.6, 12.4), "feather_shade")
+    m.box(B, "ventre", (-4.6, 10.0, -9), (4.6, 11.2, 8), "feather_shade")
     # frange de plumes en dents de scie tout autour du bas du corps
     for s, sx in (("l", -1), ("r", 1)):
         for i, z in enumerate((-11.0, -8.0, -5.0, -2.0, 1.0, 4.0, 7.0)):
             y0 = 7.8 if i % 2 == 0 else 8.8
-            m.box(B, "frange_%s%d" % (s, i), (min(sx * 5.0, sx * 6.2), y0, z), (max(sx * 5.0, sx * 6.2), 11.4, z + 2.6), "plume")
-    for i, c in enumerate((-3.4, -1.15, 1.15, 3.4)):
-        m.box(B, "frange_av%d" % i, (c - 1.15, 8.4 if i % 2 == 0 else 9.4, -13.6), (c + 1.15, 12.2, -11.8), "plume")
-        m.box(B, "frange_ar%d" % i, (c - 1.15, 10.2 if i % 2 == 0 else 9.6, 10.4), (c + 1.15, 12.4, 12.0), "plume")
+            m.box(B, "frange_%s%d" % (s, i), (min(sx * 5.0, sx * 5.9), y0, z), (max(sx * 5.0, sx * 5.9), 11.6, z + 2.6),
+                  "plume_dark" if i % 3 == 1 else "plume")
+    for i, c in enumerate((-3.1, -1.05, 1.05, 3.1)):
+        m.box(B, "frange_av%d" % i, (c - 1.05, 8.4 if i % 2 == 0 else 9.4, -13.4), (c + 1.05, 12.2, -11.6), "plume")
+        m.box(B, "frange_ar%d" % i, (c - 1.05, 10.2 if i % 2 == 0 else 9.6, 10.4), (c + 1.05, 12.4, 12.0),
+              "plume_dark" if i % 2 == 0 else "plume")
     # sangle du collier jusqu'à la selle, au-dessus de l'aile
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(B, "sangle_flanc_" + s, (min(sx * 6.0, sx * 6.45), 21.0, -9.6), (max(sx * 6.0, sx * 6.45), 22.4, -1.0), "goggle_strap")
-        m.box(B, "sangle_raccord_" + s, (min(sx * 4.2, sx * 6.45), 21.0, -10.9), (max(sx * 4.2, sx * 6.45), 22.4, -9.4), "goggle_strap")
-        m.box(B, "sangle_rivet_" + s, (min(sx * 6.45, sx * 6.8), 21.2, -6.4), (max(sx * 6.45, sx * 6.8), 22.2, -5.4), "brass")
+        m.box(B, "sangle_flanc_" + s, (min(sx * 5.5, sx * 5.95), 21.0, -9.6), (max(sx * 5.5, sx * 5.95), 22.4, -1.0), "goggle_strap")
+        m.box(B, "sangle_raccord_" + s, (min(sx * 4.0, sx * 5.95), 21.0, -10.9), (max(sx * 4.0, sx * 5.95), 22.4, -9.4), "goggle_strap")
+        m.box(B, "sangle_rivet_" + s, (min(sx * 5.95, sx * 6.3), 21.2, -6.4), (max(sx * 5.95, sx * 6.3), 22.2, -5.4), "brass")
     # ------------------------------------------------------------------ ailes repliées, épaisses, en gradins
     for s, sx in (("l", -1), ("r", 1)):
         w = "wing_" + s
-        m.bone(w, (sx * 6.2, 20.6, -7.4), B)
+        m.bone(w, (sx * 5.7, 20.6, -7.4), B)
 
-        def wb(name, xa, xb, y0, y1, z0, z1, mat):
-            m.box(w, name + "_" + s, (min(sx * xa, sx * xb), y0, z0), (max(sx * xa, sx * xb), y1, z1), mat)
-        wb("aile_epaule", 6.0, 8.4, 17.8, 20.8, -8.8, -4.2, "feather_shade")
-        wb("aile_haut", 6.0, 8.0, 15.4, 20.6, -8.4, -1.2, "feather_wing")
-        wb("aile_marche", 6.0, 7.7, 16.4, 19.6, -1.2, 0.8, "plume")
-        wb("aile_bas", 6.0, 7.6, 13.0, 15.6, -7.2, 0.6, "feather_wing")
-        wb("aile_pointe", 6.0, 7.2, 11.6, 13.4, -4.8, 1.0, "plume")
-        wb("aile_pointe2", 6.0, 6.9, 10.8, 11.8, -3.0, 0.4, "plume")
-        wb("aile_gradin", 6.0, 8.1, 14.2, 15.6, -8.0, -5.6, "plume")
+        def wb(name, xa, xb, y0, y1, z0, z1, mat, rot=None, origin=None):
+            m.box(w, name + "_" + s, (min(sx * xa, sx * xb), y0, z0), (max(sx * xa, sx * xb), y1, z1), mat,
+                  rot=rot, origin=origin)
+        wb("aile_epaule", 5.5, 7.9, 17.8, 20.8, -8.8, -4.2, "feather_shade")
+        wb("aile_haut", 5.5, 7.5, 15.4, 20.6, -8.4, -1.2, "feather_wing")
+        # bordures de l'aile plus sombres que le dessus : mèches contrastées
+        wb("aile_marche", 5.5, 7.2, 16.4, 19.6, -1.2, 0.8, "plume_dark")
+        wb("aile_bas", 5.5, 7.1, 13.0, 15.6, -7.2, 0.6, "feather_wing")
+        wb("aile_pointe", 5.5, 6.7, 11.6, 13.4, -4.8, 1.0, "plume_dark")
+        wb("aile_pointe2", 5.5, 6.4, 10.8, 11.8, -3.0, 0.4, "plume_dark")
+        wb("aile_gradin", 5.5, 7.6, 14.2, 15.6, -8.0, -5.6, "plume")
+        # quelques plumes qui dépassent sous le bord avant de l'aile, pointe vers le bas et l'arrière
+        for k, (zf, yb, ln) in enumerate(((-7.0, 13.2, 2.6), (-5.6, 12.4, 2.2))):
+            wb("aile_plume%d" % k, 5.7, 6.5, yb - ln, yb, zf, zf + 1.2, "plume_dark" if k == 0 else "plume",
+               rot=(-18, 0, 0), origin=(0, yb, zf))
     # ------------------------------------------------------------------ selle, bagages, sacoches à engrenage
     m.bone("saddle", (0, 24.4, 1), B)
     S = "saddle"
-    m.box(S, "tapis", (-5.6, 23.4, -4.6), (5.6, 24.4, 9.4), "saddle")
+    m.box(S, "tapis", (-5.2, 23.4, -4.6), (5.2, 24.4, 9.4), "saddle")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(S, "tapis_pan_" + s, (min(sx * 6.0, sx * 6.4), 19.8, -1.4), (max(sx * 6.0, sx * 6.4), 24.4, 9.2), "saddle")
+        m.box(S, "tapis_pan_" + s, (min(sx * 5.5, sx * 5.9), 19.8, -1.4), (max(sx * 5.5, sx * 5.9), 24.4, 9.2), "saddle")
     m.box(S, "siege", (-4.4, 24.4, -3.4), (4.4, 25.8, 3.6), "saddle")
     m.box(S, "siege_creux", (-3.4, 25.8, -2.6), (3.4, 25.95, 2.8), "leather_dark")
     m.box(S, "pommeau_pied", (-1.6, 24.4, -4.6), (1.6, 25.8, -3.4), "leather_dark")
@@ -117,16 +126,16 @@ def build():
     m.box(S, "boite_couvercle", (1.7, 29.6, 5.7), (4.3, 30.0, 8.3), "steel")
     m.box(S, "gourde", (2.2, 27.6, 4.7), (3.8, 28.8, 5.7), "brass")
     for s, sx in (("l", -1), ("r", 1)):
-        xi, xo = sx * 6.4, sx * 9.0
+        xi, xo = sx * 5.9, sx * 8.5
         lo, hi = min(xi, xo), max(xi, xo)
         m.box(S, "sacoche_" + s, (lo, 12.2, 0.8), (hi, 22.6, 10.2), "bag")
-        m.box(S, "sacoche_couvercle_" + s, (min(xi, sx * 9.25), 22.4, 0.6), (max(xi, sx * 9.25), 23.4, 10.4), "bag_dark")
-        m.box(S, "sacoche_bande_" + s, (min(xo, sx * 9.3), 12.2, 1.2), (max(xo, sx * 9.3), 22.4, 2.8), "bag_dark")
-        m.box(S, "sacoche_bas_" + s, (min(xi, sx * 9.15), 11.8, 1.0), (max(xi, sx * 9.15), 12.4, 10.0), "bag_dark")
-        m.box(S, "sacoche_laniere_" + s, (min(sx * 8.5, sx * 9.0), 9.0, 8.8), (max(sx * 8.5, sx * 9.0), 11.8, 9.8), "strap")
-        m.box(S, "sacoche_boucle_" + s, (min(sx * 9.0, sx * 9.25), 9.6, 8.7), (max(sx * 9.0, sx * 9.25), 10.8, 9.9), "brass")
+        m.box(S, "sacoche_couvercle_" + s, (min(xi, sx * 8.75), 22.4, 0.6), (max(xi, sx * 8.75), 23.4, 10.4), "bag_dark")
+        m.box(S, "sacoche_bande_" + s, (min(xo, sx * 8.8), 12.2, 1.2), (max(xo, sx * 8.8), 22.4, 2.8), "bag_dark")
+        m.box(S, "sacoche_bas_" + s, (min(xi, sx * 8.65), 11.8, 1.0), (max(xi, sx * 8.65), 12.4, 10.0), "bag_dark")
+        m.box(S, "sacoche_laniere_" + s, (min(sx * 8.0, sx * 8.5), 9.0, 8.8), (max(sx * 8.0, sx * 8.5), 11.8, 9.8), "strap")
+        m.box(S, "sacoche_boucle_" + s, (min(sx * 8.5, sx * 8.75), 9.6, 8.7), (max(sx * 8.5, sx * 8.75), 10.8, 9.9), "brass")
         g = "gear_x_" + ("1" if s == "l" else "2")
-        gx = sx * 9.75
+        gx = sx * 9.25
         m.bone(g, (gx, 17.3, 6.3), S)
         m.gear(g, "engrenage_" + s, (gx, 17.3, 6.3), "x", 3.4, 0.9, mat="gold", teeth=8, segs=16, ring=1.25,
                tooth=(1.3, 1.25), hub_mat="wood_dark")
@@ -187,12 +196,12 @@ def build():
     m.box("tail", "croupion_plumes", (-3.8, 15.6, 10.2), (3.8, 22.2, 13.2), "feather")
     m.box("tail", "sous_caudales", (-3.2, 14.0, 10.6), (3.2, 15.8, 12.8), "feather_shade")
     m.bone("tail_2", (0, 19.2, 12.4), "tail")
-    feather(m, "tail_2", "plume_q1", (17.6, 12.0), 2, 9.4, -1.5, 1.5, t=2.2)
+    feather(m, "tail_2", "plume_q1", (17.6, 12.0), 2, 9.4, -1.5, 1.5, t=2.2, mat="plume_dark", tip="feather_wing")
     feather(m, "tail_2", "plume_q2", (18.6, 12.2), 17, 11.0, -1.8, 1.2, t=2.2)
     feather(m, "tail_2", "plume_q3", (19.6, 12.4), 31, 11.4, -1.2, 1.8, t=2.2)
     m.bone("tail_3", (0, 20.4, 12.6), "tail_2")
     feather(m, "tail_3", "plume_q4", (20.4, 12.4), 42, 10.8, -1.7, 1.3, t=2.2)
-    feather(m, "tail_3", "plume_q5", (21.0, 12.4), 51, 9.2, -1.3, 1.7, t=2.2)
+    feather(m, "tail_3", "plume_q5", (21.0, 12.4), 51, 9.2, -1.3, 1.7, t=2.2, mat="plume_dark", tip="feather_wing")
     back.__exit__()
     up.__exit__()
     # ------------------------------------------------------------------ longues pattes (dans root : pieds au sol)
@@ -202,8 +211,8 @@ def build():
         legz = m.offset((0, 0, 1.4))
         legz.__enter__()
         m.bone(L, (x, 16.0, 1.0), "root")
-        m.box(L, "cuisse_" + s, (x - 2.2, 8.0, -1.8), (x + 2.2, 16.4, 3.8), "feather_leg")
-        m.box(L, "cuisse_frange_" + s, (x - 2.3, 7.4, -1.4), (x + 2.3, 8.2, 3.4), "feather_leg")
+        m.box(L, "cuisse_" + s, (x - 1.7, 8.0, -1.4), (x + 1.7, 16.4, 3.4), "feather_leg")
+        m.box(L, "cuisse_frange_" + s, (x - 1.8, 7.4, -1.1), (x + 1.8, 8.2, 3.1), "feather_leg")
         Lo = L + "_low"
         m.bone(Lo, (x, 8.6, 1.2), L)
         m.box(Lo, "tarse_" + s, (x - 1.9, 2.0, -0.3), (x + 1.9, 9.2, 3.2), "skin_leg")

@@ -1,6 +1,6 @@
 """#10 tortue_mecanique : tortue mécanique, deux places, allure rampante (équipe A2, 1.50.0).
 
-D'après la case 10 de la planche : tortue massive, large et basse ; carapace en gradins minces aux coins coupés,
+D'après la case 10 de la planche : tortue massive, large et basse ; carapace en dôme de huit gradins fins aux coins coupés,
 écailles vert olive et brunes à joints sombres : une rangée d'écailles marginales fauves en saillie (relevée à l'avant au-dessus de la tête, basse sur
 les flancs), un étage moyen vert, un étage supérieur au motif ocre, et dessus un tapis de cuir brun avec un coussin rouge
 sombre et un coffre d'acier gris à moraillon doré ; sur le flanc une chaudière au hublot orange à trois fentes,
@@ -78,30 +78,32 @@ def build():
         y1 = 13.8 if i % 2 == 0 else 13.4
         m.box(B, "ecaille_ar%d" % i, (x0, 11.2, 15.6), (x0 + 3.5, y1, 17.8), "scute")
     # ------------------------------------------------------------------ étages supérieurs en gradins, motif ocre
-    # dôme arrondi : gradins minces, coins coupés en plan (un bloc large et court, un bloc étroit et long par gradin)
-    m.box(B, "dome_bas", (-12.6, 16.6, -11.6), (12.6, 18.0, 13.0), "shell_top")
-    m.box(B, "dome_bas_long", (-10.8, 16.6, -13.4), (10.8, 18.0, 14.8), "shell_top")
-    m.box(B, "dome_bas2", (-11.8, 18.0, -10.8), (11.8, 19.4, 12.4), "shell_top")
-    m.box(B, "dome_bas2_long", (-10.0, 18.0, -12.8), (10.0, 19.4, 14.2), "shell_top")
-    m.box(B, "dome", (-10.8, 19.4, -9.8), (10.8, 20.8, 11.8), "shell_top")
-    m.box(B, "dome_long", (-9.0, 19.4, -11.4), (9.0, 20.8, 13.4), "shell_top")
-    m.box(B, "dome_mi", (-10.0, 20.8, -9.0), (10.0, 22.0, 11.2), "shell_top")
-    m.box(B, "dome_mi_long", (-8.4, 20.8, -10.6), (8.4, 22.0, 12.6), "shell_top")
-    m.box(B, "dome_front", (-7.6, 19.4, -12.6), (7.6, 20.8, -11.4), "shell_top")
-    m.box(B, "dome_haut", (-8.6, 22.0, -8.0), (8.6, 23.6, 10.6), "shell_top")
-    m.box(B, "dome_haut_long", (-7.0, 22.0, -9.4), (7.0, 23.6, 12.0), "shell_top")
-    # motif ocre sur le devant et le dessus du dôme
+    # dôme arrondi : huit gradins de 0,875 px dont la largeur suit un quart d'ellipse ; chaque gradin a les coins coupés
+    # en deux crans (un bloc large et court, un bloc moyen, un bloc étroit et long)
+    DY = 0.875
+    HW = (12.6, 12.4, 12.1, 11.6, 11.0, 10.3, 9.5, 8.6)
+    ZF = (-13.4, -13.1, -12.7, -12.2, -11.6, -10.9, -10.1, -9.4)
+    ZB = (14.8, 14.6, 14.3, 13.9, 13.4, 12.9, 12.4, 11.8)
+    for k in range(8):
+        y0, y1 = 16.6 + k * DY, 16.6 + (k + 1) * DY
+        c = 2.0 if k < 5 else 1.6
+        hw, zf, zb = HW[k], ZF[k], ZB[k]
+        m.box(B, "dome%d" % k, (-hw, y0, zf + c), (hw, y1, zb - c), "shell_top")
+        m.box(B, "dome%d_mi" % k, (-(hw - c / 2), y0, zf + c / 2), (hw - c / 2, y1, zb - c / 2), "shell_top")
+        m.box(B, "dome%d_long" % k, (-(hw - c), y0, zf), (hw - c, y1, zb), "shell_top")
+    # motif ocre sur le devant (gradin 3), le haut (gradin 7) et les marches du dôme
     for i, (x0, y0, x1, y1) in enumerate(((-6.0, 19.8, -4.6, 21.6), (-4.6, 19.8, -1.4, 20.6), (-1.4, 20.6, 0.2, 21.6),
                                           (1.6, 19.8, 3.0, 21.6), (3.0, 20.8, 6.2, 21.6))):
-        m.box(B, "motif_av%d" % i, (x0, 19.6 + (y0 - 19.8) * 0.6, -11.55), (x1, 19.6 + (y1 - 19.8) * 0.6, -11.4), "ochre")
+        m.box(B, "motif_av%d" % i, (x0, 19.3 + (y0 - 19.8) * 0.38, ZF[3] - 0.15), (x1, 19.3 + (y1 - 19.8) * 0.38, ZF[3]), "ochre")
     for i, (x0, y0, x1, y1) in enumerate(((-5.0, 22.3, -2.2, 23.0), (-0.8, 22.3, 0.8, 23.3), (2.2, 22.3, 5.0, 23.0))):
-        m.box(B, "motif_haut%d" % i, (x0, y0, -9.55), (x1, y1, -9.4), "ochre")
-    for i, (x0, z0, x1, z1) in enumerate(((-6.2, -12.4, -3.4, -11.8), (-1.0, -12.4, 0.8, -11.8), (3.2, -12.4, 6.0, -11.8))):
-        m.box(B, "motif_marche%d" % i, (x0, 20.8, z0), (x1, 20.95, z1), "ochre")
-    for i, (x0, z0, x1, z1) in enumerate(((-11.6, -9.0, -10.2, -6.6), (-11.6, -3.6, -10.2, -2.2), (10.2, -9.0, 11.6, -6.6),
-                                          (-9.8, -6.0, -8.0, -4.6), (8.0, 2.0, 9.8, 3.6))):
-        m.box(B, "motif_gradin%d" % i, (x0, 19.4 if abs(x1) > 10.1 or abs(x0) > 10.1 else 22.0, z0),
-              (x1, (19.4 if abs(x1) > 10.1 or abs(x0) > 10.1 else 22.0) + 0.15, z1), "ochre")
+        m.box(B, "motif_haut%d" % i, (x0, 22.8 + (y0 - 22.3) * 0.7, ZF[7] - 0.15), (x1, 22.8 + (y1 - 22.3) * 0.7, ZF[7]), "ochre")
+    for i, (x0, x1) in enumerate(((-6.2, -3.4), (-1.0, 0.8), (3.2, 6.0))):
+        m.box(B, "motif_marche%d" % i, (x0, 16.6 + 4 * DY, ZF[3] + 0.1), (x1, 16.6 + 4 * DY + 0.15, ZF[4] - 0.1), "ochre")
+    for i, (x0, z0, x1, z1, k) in enumerate(((-10.95, -9.0, -10.35, -6.6, 4), (-10.95, -3.6, -10.35, -2.2, 4),
+                                             (10.35, -9.0, 10.95, -6.6, 4), (-9.45, -6.0, -8.65, -4.6, 6),
+                                             (8.65, 2.0, 9.45, 3.6, 6))):
+        yt = 16.6 + (k + 1) * DY
+        m.box(B, "motif_gradin%d" % i, (x0, yt, z0), (x1, yt + 0.15, z1), "ochre")
     # ------------------------------------------------------------------ cerclage d'acier riveté, plaques d'écaille, caissons
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * 13.8, sx * 14.2
