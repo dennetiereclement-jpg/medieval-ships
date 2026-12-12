@@ -12,6 +12,11 @@ devant les jambes du cavalier, crête étroite entre ses jambes, queue qui se re
 tail_2, tail_3 et des hanches déplacés). Passe 2 : collerette lisse en trois rangs réguliers de touffes arrondies qui se
 recouvrent (touffe_ronde), pelage gris doux peu bruité à dos plus sombre, poitrail et bas blancs, museau crème à truffe
 noire, oreilles pointues dressées. Repères : seat_0 et hitch_0 inchangés.
+Passe 3 : loup plus bas et plus long (ventre descendu, seat_0 descendu de 0,6 px, hitch_0 inchangé) ; pattes plus
+épaisses, les avant en ellipse longue et plus écartées, les arrière sous les roues dentées ; tête plus grosse, museau
+beige-blanc bouche fermée et truffe noire au bout (mâchoire ouverte noire et blanche supprimée) ; collerette en masse grise
+épaisse et douce, sans pointes isolées ; ligne du dos continue (bloc gris surélevé de l'arrière-train supprimé) ; oreilles
+un peu plus basses et plus avancées ; queue plus tombante.
 """
 import math
 
@@ -23,24 +28,26 @@ from rond_v1 import masse, prisme, touffe_ronde, troncon, tuft
 
 ID = "loup_vapeur"
 
-BACK = 25.4          # dessus du dos sous la selle (siège à 29,0 comme avant)
-CY = 19.0            # axe du corps
-HW, HH = 6.6, 6.6    # demi-largeur, demi-hauteur du corps
-Z0, Z1 = -14.0, 14.4
-LEG_ZF, LEG_ZB = -12.0, 9.8
-KH, PH, DH = 1.2, -5.0, (0.0, -1.0, 2.2)   # tête : agrandie, nez baissé, reculée
-LEG_Y, LEG_X, KNEE = 13.0, 4.0, 6.4
+BACK = 24.8          # dessus du dos sous la selle (siège à 28,4 : loup plus bas)
+CY = 18.0            # axe du corps
+HW, HH = 7.0, 7.2    # demi-largeur, demi-hauteur du corps (ventre à 10,8)
+Z0, Z1 = -14.6, 14.6
+LEG_ZF, LEG_ZB = -11.4, 8.6
+KH, PH, DH = 1.32, -7.0, (0.0, 0.6, 2.6)  # tête : agrandie, nez baissé, reculée
+LEG_Y, LEG_X, KNEE = 12.0, 6.4, 6.4
+EAR = (-1.5, -1.0)      # oreilles : descente (y), avancée (z)
+LEG_XB = 4.6           # pattes arrière sous les roues dentées (les cuisses ne les touchent pas)
+NECK_D = (0.0, -0.2, -0.4)   # cou, collerette et tête descendus avec le corps
 CC = (0, 24.6)         # axe de la collerette (y)
 BETA = 26.0            # inclinaison des touffes vers l'extérieur (degrés)
 # rangs de la collerette, de l'avant vers l'arrière : (z, demi-largeur, demi-hauteur, longueur, angles depuis le dessus)
-COLLERETTE = ((-19.6, 8.0, 6.2, 5.0, (-100, -66, -33, 0, 33, 66, 100)),
-              (-17.2, 8.6, 7.2, 5.0, (-84, -50, -16, 16, 50, 84)),
-              (-14.8, 8.8, 7.4, 3.8, (-96, -64, -32, 0, 32, 64, 96)))
+COLLERETTE = ((-19.6, 8.2, 6.6, 5.0, (-100, -66, -33, 0, 33, 66, 100)),
+              (-17.2, 8.8, 7.8, 5.0, (-84, -50, -16, 16, 50, 84)),
+              (-14.8, 9.0, 8.0, 3.8, (-96, -64, -32, 0, 32, 64, 96)))
 TB = (2.4, 2.2)        # demi-section du bout de la queue
 ML = 6.0               # le museau dépasse du front de ML
-FELL = 1.5             # ellipse des pattes avant (profondeur / largeur)
-CRETE = ((-7.0, 5.6), (-5.4, 4.2))   # crête du dos : (z de la base, longueur)
-TAIL = ((0, 23.6, Z1 + 0.2), (0, 23.0, Z1 + 4.6), (0, 18.8, Z1 + 6.6), (0, 15.0, Z1 + 6.8))   # pivots tail, tail_2, tail_3, bout
+FELL = 1.6             # ellipse des pattes avant (profondeur / largeur)
+TAIL = ((0, 22.6, Z1 + 0.2), (0, 21.6, Z1 + 4.4), (0, 17.0, Z1 + 6.4), (0, 12.6, Z1 + 6.4))   # pivots tail, tail_2, tail_3, bout
 
 # pelage gris doux et peu bruité (paliers serrés, sans taches) : gris moyen, dos plus sombre, poitrail, ventre et bas des
 # pattes blancs, museau crème
@@ -79,27 +86,27 @@ def ell(a, b, cy, t):
 def patte(m, body, nm, s, z, front):
     """Patte longue : os nm (épaule ou hanche) et nm_low (genou). Haut conique incliné (épaule ou cuisse ronde), bas fin et
     blanc, pied aux coins abattus, quatre griffes claires."""
-    x = s * LEG_X
+    x = s * (LEG_X if front else LEG_XB)
     b = m.bone(nm, body, (x, LEG_Y, z))
     if front:
-        poil(troncon(m, b, nm + "_haut", (x, 15.4, z + 0.8), (x, 6.8, z), 3.5, 2.9, "fur", n=2, sec=8, ell=FELL), dens=0.8)
+        poil(troncon(m, b, nm + "_haut", (x, 14.2, z + 0.8), (x, 6.6, z), 4.2, 3.6, "fur", n=2, sec=8, ell=FELL), dens=0.8)
         kz, az = z - 0.2, z - 0.8
     else:
-        poil(masse(m, b, nm + "_cuisse", (x + s * 0.2, 15.0, z - 1.0), (3.4, 4.6, 5.6), "fur", sec=8, bouts=(0.35, 0.4),
+        poil(masse(m, b, nm + "_cuisse", (x + s * 0.2, 13.8, z - 1.6), (4.0, 5.2, 5.8), "fur", sec=8, bouts=(0.35, 0.4),
                    sec_bout=(2,), echelons=((1.0, 0.7),)), dens=0.8)
-        poil(troncon(m, b, nm + "_jambe", (x, 11.6, z + 0.8), (x, 6.8, z + 1.0), 3.0, 2.8, "fur", n=1), dens=0.8)
+        poil(troncon(m, b, nm + "_jambe", (x, 10.6, z + 0.8), (x, 6.6, z + 1.0), 3.6, 3.3, "fur", n=1, sec=8, ell=1.25), dens=0.8)
         kz, az = z + 1.2, z + 0.2
     lo = m.bone(nm + "_low", b, (x, KNEE, z))
-    poil(troncon(m, lo, nm + "_bas", (x, 7.4, kz), (x, 1.8, az), 2.7, 2.4, "fur", n=2), base=FUR_CLAIR, dens=0.8)
+    poil(troncon(m, lo, nm + "_bas", (x, 7.4, kz), (x, 1.8, az), 3.2, 3.2, "fur", n=1, sec=8, ell=1.2), base=FUR_CLAIR, dens=0.8)
     pz = az - 0.7
-    for e in m.rbox(lo, nm + "_pied", (x - 3.1, 0.0, pz - 3.8), (x + 3.1, 2.4, pz + 3.4), "fur", c=0.9, axis="y", diag=False):
+    for e in m.rbox(lo, nm + "_pied", (x - 3.7, 0.0, pz - 4.4), (x + 3.7, 2.6, pz + 3.8), "fur", c=1.0, axis="y", diag=False):
         e.opts.update(FUR_CLAIR)
     for k in range(4):
-        cx = x - 2.25 + 1.5 * k
-        m.box(lo, nm + "_griffe", (cx - 0.3, 0.0, pz - 4.6), (cx + 0.3, 0.8, pz - 3.7), "ivoire")
+        cx = x - 2.7 + 1.8 * k
+        m.box(lo, nm + "_griffe", (cx - 0.35, 0.0, pz - 5.1), (cx + 0.35, 0.8, pz - 4.3), "ivoire")
         if k in (1, 2):
-            m.box(lo, nm + "_doigt", (cx + (0.75 if k == 1 else -0.75) - 0.15, 0.0, pz - 3.85), (cx + (0.75 if k == 1 else -0.75) + 0.15,
-                                                                                              2.0, pz - 3.78), "noir")
+            m.box(lo, nm + "_doigt", (cx + (0.9 if k == 1 else -0.9) - 0.15, 0.0, pz - 4.45), (cx + (0.9 if k == 1 else -0.9) + 0.15,
+                                                                                            2.2, pz - 4.38), "noir")
     return b, lo
 
 
@@ -156,7 +163,7 @@ def build():
         m.rbox(sb, "quartier_" + k, (min(s * (HW + 0.2), s * (HW + 0.9)), BACK - 4.8, -3.0), (max(s * (HW + 0.2), s * (HW + 0.9)), BACK + 0.9, 4.0),
                "cuir", c=1.2, axis="x", diag=False)
     bedroll(m, sb, (0, BACK + 3.2, 6.0), 12.0, 2.5, mat="bois", pal="bois_clair", straps="laiton")
-    bedroll(m, sb, (0, BACK + 6.9, 6.4), 10.0, 2.1, mat="bois", pal="bois_clair", straps="laiton")
+    bedroll(m, sb, (0, BACK + 7.4, 6.4), 10.0, 2.2, mat="bois", pal="bois_clair", straps="laiton")
     m.marker(sb, "seat_0", (0, seat_y, seat_z))
     m.marker(body, "hitch_0", (0, 18.0, -15.6))
     # ------------------------------------------------------------------ deux cheminées à tronçon lumineux
@@ -179,7 +186,7 @@ def build():
     neck = m.bone("neck", body, (0, 19.6, -13.4))
     poil(masse(m, neck, "cou", (0, 23.6, -15.4), (6.4, 5.8, 4.2), "fur", sec=8, bouts=(0.0, 0.0)), y_dos=24.0, dens=0.6,
          base=FUR_CLAIR)
-    poil(masse(m, neck, "collerette", (0, 25.0, -15.6), (8.6, 7.2, 4.6), "fur", sec=12, bouts=(0.4, 0.45)), y_dos=25.0,
+    poil(masse(m, neck, "collerette", (0, 25.0, -15.6), (9.2, 7.6, 4.6), "fur", sec=12, bouts=(0.4, 0.45)), y_dos=25.0,
          dens=0.6)
     # trois rangs réguliers de touffes arrondies qui se recouvrent, couchées vers l'arrière et un peu vers l'extérieur
     for r, (z, a, b, L, angs) in enumerate(COLLERETTE):
@@ -187,19 +194,9 @@ def build():
             n = np.array([math.sin(math.radians(t)), math.cos(math.radians(t)), 0.0])
             base = np.array([a * n[0], CC[1] + b * n[1], z])
             d = np.array([0.0, 0.0, 1.0]) * math.cos(math.radians(BETA)) + n * math.sin(math.radians(BETA))
-            o = dict(FUR_SOMBRE if abs(t) < 40 and r == 2 else FUR_CLAIR if abs(t) > 90 else FUR)
-            o["bias"] = o["bias"] + (0.12 if abs(t) < 40 else 0.0) - 0.06 * r
-            touffe_ronde(m, neck, "collerette_touffe", base, d, n, L * (0.8 if abs(t) > 90 else 1.0), 4.4, 1.8, "fur", **o)
-    for s, k in SIDES:
-        # touffes des épaules, sous le niveau des jambes du cavalier
-        for i, (y, z) in enumerate(((23.0, -9.2), (19.6, -9.8), (16.4, -10.4))):
-            tuft(m, body, "touffe_epaule_" + k, (s * (HW + 0.2), y, z), (s * 0.62, 0.12, 0.78), 4.2, (2.6, 2.0), "fur", **FUR_CLAIR)
-    # crête étroite au milieu du dos, entre les jambes du cavalier, derrière le balayage de la collerette
-    for z, L in CRETE:
-        tuft(m, body, "crete", (0, 25.0, z), (0, 0.82, 0.57), L, (2.2, 1.8), "fur", **FUR_SOMBRE)
-    # touffe de croupe au-dessus de la queue, mèches couchées vers l'arrière
-    for x, L in ((-2.4, 4.4), (0.0, 5.2), (2.4, 4.4)):
-        tuft(m, body, "croupe_meche", (x, 24.4, Z1 - 3.0), (x * 0.08, 0.5, 0.86), L, (2.6, 2.0), "fur", **FUR)
+            o = dict(FUR)
+            o["bias"] = o["bias"] + (0.1 if abs(t) < 40 else 0.0)
+            touffe_ronde(m, neck, "collerette_touffe", base, d, n, L * (0.8 if abs(t) > 90 else 1.0), 5.4, 2.6, "fur", **o)
     # ------------------------------------------------------------------ tête : crâne rond, museau long et pointu, yeux turquoise
     head = m.bone("head", neck, (0, 23.0, -17.2))
     HC = np.array([0.0, 25.2, -22.6])
@@ -209,9 +206,7 @@ def build():
     for s, k in SIDES:
         poil(masse(m, head, "bajoue_" + k, (s * 4.6, 21.6, -23.0), (2.4, 3.2, 3.8), "fur", sec=8, bouts=(0.3, 0.3), sec_bout=(2,),
                    echelons=((1.0, 0.7),)), base=FUR_CLAIR)
-        for (y, z) in ((22.6, -20.4),):
-            tuft(m, head, "joue_touffe_" + k, (s * 6.0, y, z), (s * 0.7, -0.2, 0.68), 3.4, (2.4, 2.0), "fur", **FUR_CLAIR)
-    # museau : tranches de plus en plus étroites vers la truffe, dessus fauve, bouche, crocs
+    # museau beige-blanc bouche fermée : tranches de plus en plus étroites vers la truffe noire, menton blanc jointif
     zc0 = HC[2] - HA[2] * 0.8
     zn = zc0 - ML
     mh = (zc0 + 1.2 - zn) / 2
@@ -221,13 +216,10 @@ def build():
     for e in prisme(m, head, "museau_dessus", (0, 23.9, zn + mh + 0.6), 2.6, 0.7, 2 * mh - 1.4, "fur", sec=2):
         e.opts.update(pal="loup_v1_creme", bias=0.05, grad=0.4)
     m.rbox(head, "truffe", (-2.0, 21.5, zn - 0.7), (2.0, 23.8, zn + 1.3), "noir", c=0.5, axis="z", diag=False)
-    m.box(head, "bouche", (-3.1, 18.6, zn + 0.9), (3.1, 19.0, zc0 + 0.6), "noir")
     jaw = m.bone("jaw", head, (0, 18.8, -22.0))
-    for e in masse(m, jaw, "machoire", (0, 17.6, (zn + 1.0 + zc0 + 2.0) / 2), (2.9, 1.2, (zc0 + 2.0 - zn - 1.0) / 2), "fur", sec=2,
+    for e in masse(m, jaw, "machoire", (0, 17.9, (zn + 0.8 + zc0 + 2.0) / 2), (2.9, 1.3, (zc0 + 2.0 - zn - 0.8) / 2), "fur", sec=2,
                    bouts=(0.35, 0.0), sec_bout=(2,), echelons=((1.0, 0.7),)):
-        e.opts.update(FUR_CLAIR)
-    for x in (-2.0, 2.0):
-        m.box(jaw, "croc", (x - 0.4, 18.5, zn + 2.2), (x + 0.4, 19.5, zn + 2.9), "ivoire")
+        e.opts.update(pal="loup_v1_creme", cell=3, bias=-0.14, grad=0.3)
     # yeux turquoise lumineux aux coins de la face, sourcils sombres
     for s, k in SIDES:
         g = m.bone("glow_eye_" + k, head, (s * 3.6, 25.4, zf))
@@ -248,13 +240,15 @@ def build():
         o = (s * 3.8, HC[1] + HA[1] - 2.0, -24.6)
         ear = m.bone("ear_" + k, head, o)
         er = dict(rot=(-6, 0, s * -7), origin=o)
-        m.box(ear, "oreille_" + k, (s * 2.1, o[1] - 0.2, -25.0), (s * 5.5, o[1] + 3.4, -23.0), "fur", **er, **FUR)
-        m.box(ear, "oreille_" + k, (s * 2.6, o[1] + 3.4, -24.8), (s * 5.0, o[1] + 5.6, -23.2), "fur", **er, **FUR)
-        m.box(ear, "oreille_pointe_" + k, (s * 3.2, o[1] + 5.6, -24.6), (s * 4.4, o[1] + 7.2, -23.4), "fur", **er, **FUR_SOMBRE)
-        m.box(ear, "oreille_creux_" + k, (s * 3.0, o[1] + 0.8, -25.2), (s * 4.6, o[1] + 4.0, -25.0), "noir", **er)
+        m.box(ear, "oreille_" + k, (s * 2.1, o[1] - 0.6, -25.0), (s * 5.5, o[1] + 2.4, -23.0), "fur", **er, **FUR)
+        m.box(ear, "oreille_" + k, (s * 2.6, o[1] + 2.4, -24.8), (s * 5.0, o[1] + 4.0, -23.2), "fur", **er, **FUR)
+        m.box(ear, "oreille_pointe_" + k, (s * 3.2, o[1] + 4.0, -24.6), (s * 4.4, o[1] + 5.2, -23.4), "fur", **er, **FUR_SOMBRE)
+        m.box(ear, "oreille_creux_" + k, (s * 3.0, o[1] + 0.8, -25.2), (s * 4.6, o[1] + 3.4, -25.0), "noir", **er)
+        m.translate_bone(ear, (0, EAR[0], EAR[1]))
     m.scale_bone(head, KH)
     m.rotate_bone(head, (PH, 0, 0))
     m.translate_bone(head, DH)
+    m.translate_bone(neck, NECK_D)
     # ------------------------------------------------------------------ pattes longues, bas blancs
     for s, k in SIDES:
         patte(m, body, "leg_f" + k, s, LEG_ZF, True)
