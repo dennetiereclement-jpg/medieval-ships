@@ -28,7 +28,7 @@ MATS = {
     "plume_creme": ("feather", dict(base="d4bc92", spots=[("b8a47e", 0.20, 2, 3)])),
     "plume_dark": ("feather", dict(base="6e5036", spots=[("5c4230", 0.2, 2, 3)])),
     "beak": ("plain", dict(base="dc9c2c", spots=[("c88424", 0.14, 2, 3)])),
-    "beak_tip": ("plain", dict(base="b8761e")),
+    "beak_tip": ("plain", dict(base="6a4a2a", spots=[("5a3e22", 0.16, 2, 3)])),
     "beak_low": ("plain", dict(base="c8862a")),
     "beak_dark": ("plain", dict(base="8a5a22")),
     "nostril": ("plain", dict(base="3a2414", noise=2)),
@@ -61,7 +61,7 @@ def blade_up(m, bone, name, base, tilt, length, x0, x1, t=1.4, mat="plume"):
 
 
 def build():
-    m = montlib.Model(ID, MATS, tex_size=256, tone=0.88)
+    m = montlib.Model(ID, MATS, tex_size=256, tone=0.84)
     m.bone("root", (0, 0, 0))
     up = m.offset((0, 2, 0))
     up.__enter__()
@@ -116,18 +116,18 @@ def build():
         def wb(name, xa, xb, y0, y1, z0, z1, mat, rot=None, origin=None):
             m.box(w, name + "_" + s, (min(sx * xa, sx * xb), y0, z0), (max(sx * xa, sx * xb), y1, z1), mat,
                   rot=rot, origin=origin)
-        # aile repliée en goutte : panneau aux quatre coins arrondis vu de profil, couvertures en relief à l'avant,
-        # trois rémiges qui s'incurvent vers le bas et l'arrière
-        lo, hi = min(sx * 5.5, sx * 7.5), max(sx * 5.5, sx * 7.5)
-        m.rbox(w, "aile_" + s, (lo, 14.4, -8.8), (hi, 20.8, -0.8), "feather_wing", c=2.4, cb=1.8, axis="x", corners="all")
-        lo2, hi2 = min(sx * 7.5, sx * 7.95), max(sx * 7.5, sx * 7.95)
-        m.rbox(w, "aile_couverture_" + s, (lo2, 16.2, -8.0), (hi2, 20.0, -3.6), "feather_light", c=1.5, axis="x",
-               corners=[(-1, 1), (-1, -1)])
-        m.box(w, "aile_couverture_bord_" + s, (min(sx * 7.5, sx * 7.85), 15.6, -6.8), (max(sx * 7.5, sx * 7.85), 16.2, -3.8),
-              "plume_dark")
-        for k, (yb, zb, ln, xo, ang, mt) in enumerate(((16.0, -3.2, 3.8, 7.2, 22, "plume_dark"), (15.0, -4.4, 3.6, 6.9, 34, "plume"),
-                                                        (14.2, -5.6, 3.2, 6.6, 46, "plume_dark"))):
-            m.box(w, "aile_remige%d_%s" % (k, s), (min(sx * 5.6, sx * xo), yb - 0.6, zb), (max(sx * 5.6, sx * xo), yb + 0.6, zb + ln),
+        # (passe 4d) aile repliée en plumes étagées : trois rangs de plumes en écailles (bout arrondi en bas), chaque rang
+        # plus bas recule d'un cran et passe sous le précédent, puis les rémiges plates qui filent vers l'arrière
+        for r, (y0, y1, xa, xb, dz, zs, mt) in enumerate(((18.2, 20.8, 6.0, 7.9, 0.0, (-8.6, -6.4, -4.2), "plume_creme"),
+                                                         (16.4, 19.0, 5.8, 7.65, 0.9, (-8.6, -6.4, -4.2), "feather_light"),
+                                                         (14.6, 17.2, 5.6, 7.4, 1.6, (-8.6, -6.4, -4.2), "feather_wing"))):
+            for k, z0 in enumerate(zs):
+                m.rbox(w, "aile_plume%d%d_%s" % (r, k, s), (min(sx * xa, sx * xb), y0, z0 + dz), (max(sx * xa, sx * xb), y1, z0 + dz + 2.5),
+                       mt, c=0.9, axis="x", corners="bottom")
+        # rémiges : elles s'arrêtent avant la sacoche (ailes entrouvertes comprises)
+        for k, (yb, zb, ln, xo, ang, mt) in enumerate(((16.4, -4.2, 4.2, 7.0, 16, "plume"), (15.4, -4.8, 4.4, 6.8, 26, "plume_dark"),
+                                                        (14.6, -5.4, 4.2, 6.6, 36, "plume"))):
+            m.box(w, "aile_remige%d_%s" % (k, s), (min(sx * 6.0, sx * xo), yb - 0.9, zb), (max(sx * 6.0, sx * xo), yb + 0.9, zb + ln),
                   mt, rot=(ang, 0, 0), origin=(0, yb, zb))
     # ------------------------------------------------------------------ selle, bagages, sacoches à engrenage
     m.bone("saddle", (0, 24.4, 1), B)
@@ -213,9 +213,10 @@ def build():
     m.box(H, "bec_base", (-3.1, 33.0, -17.6), (3.1, 37.8, -16.4), "beak_dark")
     bk = m.scaled(0.86, (0, 35.0, -17.6))
     bk.__enter__()
-    m.rbox(H, "bec", (-2.8, 33.4, -22.8), (2.8, 38.0, -17.6), "beak", c=1.6, corners="top")
-    m.rbox(H, "bec_crochet", (-2.1, 32.0, -23.8), (2.1, 34.6, -21.8), "beak_tip", c=1.0, axis="x", corners=[(-1, -1)])
-    m.box(H, "bec_bout", (-1.7, 34.6, -23.7), (1.7, 36.6, -22.8), "beak_tip")
+    # (passe 4d) bec crochu : arête qui s'arrondit vers l'avant puis crochet sombre qui plonge devant le bec inférieur
+    m.rbox(H, "bec", (-2.8, 33.4, -21.8), (2.8, 38.0, -17.6), "beak", c=1.6, corners="top")
+    m.rbox(H, "bec_courbe", (-2.4, 32.6, -23.6), (2.4, 37.4, -21.8), "beak", c=2.0, axis="x", corners=[(-1, 1)])
+    m.rbox(H, "bec_crochet", (-1.7, 30.4, -24.4), (1.7, 33.6, -22.4), "beak_tip", c=0.9, axis="x", corners="bottom")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(H, "narine_" + s, (min(sx * 2.8, sx * 3.0), 35.8, -21.0), (max(sx * 2.8, sx * 3.0), 36.6, -19.8), "nostril")
     m.bone("jaw", (0, 32.2, -17.0), H)
@@ -232,14 +233,19 @@ def build():
         m.box(H, "verre_" + s, (min(sx * 5.0, sx * 5.25), 34.0, -15.8), (max(sx * 5.0, sx * 5.25), 37.0, -13.2), "glass")
         m.box(H, "tempe_rivet_" + s, (min(sx * 4.4, sx * 4.9), 34.2, -12.0), (max(sx * 4.4, sx * 4.9), 36.8, -9.8), "bronze")
         m.box(H, "tempe_rivet_coeur_" + s, (min(sx * 4.9, sx * 5.15), 34.9, -11.4), (max(sx * 4.9, sx * 5.15), 36.1, -10.4), "iron")
-    # crête de plumes ébouriffées sur le dessus et l'arrière du crâne : dressées, couchées vers l'arrière, écartées
+    for s, sx in (("l", -1), ("r", 1)):
+        # (passe 4d) joue emplumée blanche sous la lunette, bord extérieur arrondi
+        m.rbox(H, "joue_" + s, (min(sx * 3.4, sx * 4.7), 30.6, -16.4), (max(sx * 3.4, sx * 4.7), 33.6, -10.6), "plume_blanche",
+               c=0.8, corners=[(sx, 1), (sx, -1)])
+    # crête de plumes ébouriffées sur le dessus et l'arrière du crâne : dressées, couchées vers l'arrière, écartées ;
+    # (passe 4d) plumes plates (lames fines), plus de section carrée
     for nm, (y, z, x, tilt, roll, ln, mt) in (("huppe_c", (40.2, -13.2, 0.0, 54, 0, 3.6, "plume_dark")),
                                               ("huppe_l", (40.0, -11.6, -1.6, 62, -16, 3.4, "feather_head")),
                                               ("huppe_r", (40.0, -11.4, 1.6, 64, 18, 3.4, "plume_dark")),
                                               ("huppe_nuque_l", (38.6, -9.0, -1.2, 76, -12, 3.0, "plume_dark")),
                                               ("huppe_nuque_r", (38.4, -8.8, 1.2, 80, 14, 2.8, "feather_head"))):
-        m.box(H, nm, (x - 0.8, y, z - 0.7), (x + 0.8, y + ln, z + 0.7), mt, rot=(tilt, 0, roll), origin=(x, y, z))
-        m.box(H, nm + "_bout", (x - 0.5, y + ln, z - 0.5), (x + 0.5, y + ln + 1.2, z + 0.4), "plume_creme",
+        m.box(H, nm, (x - 0.4, y, z - 1.0), (x + 0.4, y + ln, z + 1.0), mt, rot=(tilt, 0, roll), origin=(x, y, z))
+        m.box(H, nm + "_bout", (x - 0.3, y + ln, z - 0.7), (x + 0.3, y + ln + 1.2, z + 0.5), "plume_creme",
               rot=(tilt, 0, roll), origin=(x, y, z))
     hd.__exit__()
     fwd.__exit__()
@@ -291,12 +297,13 @@ def build():
             # doigt en deux phalanges, la seconde plus fine
             m.rbox(Lo, "doigt%d_%s" % (i, s), (tx - 0.9, 0, -2.9), (tx + 0.9, 1.8, -0.4), "skin_leg", c=0.5, corners="top",
                    rot=(0, yaw, 0), origin=o)
-            m.box(Lo, "doigt%d_bout_%s" % (i, s), (tx - 0.7, 0, -5.0), (tx + 0.7, 1.5, -2.9), "skin_leg_dark", rot=(0, yaw, 0), origin=o)
-            # griffe crochue : la pointe plonge vers le sol
-            m.box(Lo, "griffe%d_%s" % (i, s), (tx - 0.55, 0.3, -6.2), (tx + 0.55, 1.4, -5.0), "claw", rot=(0, yaw, 0), origin=o)
-            m.box(Lo, "griffe%d_pointe_%s" % (i, s), (tx - 0.4, 0, -6.9), (tx + 0.4, 0.8, -6.0), "claw", rot=(0, yaw, 0), origin=o)
-        m.box(Lo, "ergot_" + s, (x - 0.55, 0, 3.0), (x + 0.55, 1.1, 4.6), "skin_leg")
-        m.box(Lo, "ergot_griffe_" + s, (x - 0.45, 0, 4.6), (x + 0.45, 0.9, 5.4), "claw")
+            m.rbox(Lo, "doigt%d_bout_%s" % (i, s), (tx - 0.7, 0, -5.0), (tx + 0.7, 1.5, -2.9), "skin_leg_dark", c=0.45, corners="top",
+                   rot=(0, yaw, 0), origin=o)
+            # griffe crochue en biseau : l'arête avant du haut coupée, la pointe plonge vers le sol
+            m.rbox(Lo, "griffe%d_%s" % (i, s), (tx - 0.5, 0, -6.8), (tx + 0.5, 1.4, -5.0), "claw", c=0.9, axis="x", corners=[(-1, 1)],
+                   rot=(0, yaw, 0), origin=o)
+        m.rbox(Lo, "ergot_" + s, (x - 0.55, 0, 3.0), (x + 0.55, 1.1, 4.6), "skin_leg", c=0.4, corners="top")
+        m.rbox(Lo, "ergot_griffe_" + s, (x - 0.45, 0, 4.6), (x + 0.45, 0.9, 5.4), "claw", c=0.5, axis="x", corners=[(1, 1)])
         legz.__exit__()
     return m
 
