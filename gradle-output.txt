@@ -1,0 +1,400 @@
+	at java.base/java.util.concurrent.ForkJoinPool.scan(ForkJoinPool.java:1843)
+	at java.base/java.util.concurrent.ForkJoinPool.runWorker(ForkJoinPool.java:1808)
+	at java.base/java.util.concurrent.ForkJoinWorkerThread.run(ForkJoinWorkerThread.java:188)
+Caused by: java.lang.IllegalArgumentException: Whilst parsing command on line 1: Expected end of options at position 61: ...ecorations<--[HERE]
+	at knot//net.minecraft.class_2158.method_9195(class_2158.java:80)
+	at knot//net.minecraft.class_5349.method_29451(class_5349.java:85)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(CompletableFuture.java:1768)
+	... 7 more
+[07:51:11] [Render thread/ERROR]: Couldn't load tag minecraft:load as it is missing following references: farmhouse_decorations:cleanup_legacy_seats (from farmhouse_decorations)
+[07:51:11] [Render thread/INFO]: Loaded 2129 advancements
+[07:51:11] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_424@3a71ffc0
+[07:51:11] [Render thread/INFO]: Applied 81 biome modifications to 44 of 65 new biomes in 5.802 ms
+[07:51:11] [Server thread/INFO]: Starting integrated minecraft server version 1.21.11
+[07:51:11] [Server thread/INFO]: Generating keypair
+[07:51:11] [Server thread/INFO]: Selecting global world spawn...
+[07:51:12] [Server thread/INFO]: Loading 0 persistent chunks...
+[07:51:12] [Server thread/INFO]: Preparing spawn area: 16%
+[07:51:12] [Server thread/INFO]: Montures : 23 fiche(s) lue(s) (serveur) : _essai_animal, _essai_attele, _essai_autonome, chameau_vapeur, chariot_bache, chariot_grue, chariot_marchand, chariot_voile, charrette_voyage, cheval_mecanique, coureur_vapeur, diligence_imperiale, fourgon_blinde, locomobile, loup_vapeur, moto_vapeur, ours_mecanique, raptor_mecanique, sanglier_mecanique, smilodon_vapeur, tortue_mecanique, traineau_mecanique, triceratops_mecanique
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:12] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Server thread/INFO]: Loading 47 chunks for player spawn...
+[07:51:13] [Server thread/INFO]: Preparing spawn area: 16%
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Server thread/INFO]: Preparing spawn area: 16%
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Server thread/INFO]: Preparing spawn area: 100%
+[07:51:13] [Server thread/INFO]: Time elapsed: 1537 ms
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Server thread/INFO]: Player712[local:E:87198552] logged in with entity id 1 at (-0.5, -60.0, -0.5)
+[07:51:13] [Server thread/INFO]: Player712 joined the game
+[07:51:13] [Server thread/INFO]: Changing view distance to 5, from 10
+[07:51:13] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[07:51:13] [Render thread/INFO]: World loading finished: null screen: net.minecraft.class_3928@19c82215
+[07:51:13] [Render thread/INFO]: Loaded 2 advancements
+[07:51:13] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:14] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[07:51:14] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:14] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[07:51:14] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:14] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 2 reached during a single frame. New capacity will be 4.
+[07:51:14] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:14] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 4 reached during a single frame. New capacity will be 8.
+[07:51:14] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:14] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:14] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[07:51:14] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:15] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:15] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:15] [Render thread/INFO]: World loading finished: ClientLevel screen: net.minecraft.class_3928@19c82215
+[07:51:15] [Render thread/INFO]: World loading finished: ClientLevel screen: null
+[07:51:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] world loaded
+[07:51:15] [Server thread/INFO]: Incorrect argument for command
+[07:51:15] [Server thread/INFO]: gamerule doDaylightCycle false<--[HERE]
+[07:51:15] [Server thread/INFO]: Incorrect argument for command
+[07:51:15] [Server thread/INFO]: gamerule doWeatherCycle false<--[HERE]
+[07:51:15] [Server thread/INFO]: Incorrect argument for command
+[07:51:15] [Server thread/INFO]: gamerule doMobSpawning false<--[HERE]
+[07:51:15] [Server thread/INFO]: Set the time to 6000
+[07:51:15] [Server thread/INFO]: Set the weather to clear
+[07:51:15] [Server thread/INFO]: Successfully filled 4611 block(s)
+[07:51:15] [Server thread/INFO]: Successfully filled 7685 block(s)
+[07:51:15] [Server thread/INFO]: Successfully filled 312 block(s)
+[07:51:15] [Server thread/INFO]: Navire mis à l'eau : Galère [0 -58 0]
+[07:51:15] [Render thread/INFO]: Loaded 12 advancements
+[07:51:16] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 16 reached during a single frame. New capacity will be 32.
+[07:51:16] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2243ms or 44 ticks behind
+[07:51:17] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 32 reached during a single frame. New capacity will be 64.
+[07:51:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] ship at 0.50 -58.11 0.50 yaw 0.0
+[07:51:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] expected main deck top -57.661
+[07:51:19] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:51:19] [Server thread/INFO]: Teleported Player712 to 16.500000, -50.000000, -15.500000
+[07:51:19] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:51:21] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 64 reached during a single frame. New capacity will be 128.
+[07:51:21] [Render thread/INFO]: Resizing Dynamic Transforms UBO, capacity limit of 8 reached during a single frame. New capacity will be 16.
+[07:51:21] [Server thread/INFO]: Teleported Player712 to -12.500000, -55.000000, 3.500000
+[07:51:22] [Server thread/INFO]: Teleported Player712 to 2.500000, -50.000000, 22.500000
+[07:51:23] [Server thread/INFO]: Set Player712's game mode to Survival Mode
+[07:51:23] [Server thread/INFO]: Applied effect Resistance to Player712
+[07:51:23] [Server thread/INFO]: Applied effect Saturation to Player712
+[07:51:23] [Server thread/INFO]: Applied effect Water Breathing to Player712
+[07:51:23] [Server thread/INFO]: Teleported Player712 to 1.500000, -53.000000, -2.500000
+[07:51:23] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[07:51:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after drop: player y=-57.661 onGround=true
+[07:51:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] falling: player should stand on the deck (y=-57.661, deck=-57.661)
+[07:51:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after jumps: y=-57.661, lowest=-57.661
+[07:51:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] jumping: player must land back on the deck (y=-57.661 min=-57.661)
+[07:51:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after walking forward: local x=1.00 y=0.95 z=7.56
+[07:51:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] walking: player must still be aboard (local 1.00 0.95 7.56)
+[07:51:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] walking: player should have climbed onto the fore deck (z=7.56)
+[07:51:34] [Server thread/INFO]: Teleported Player712 to 6.500000, -57.000000, 0.500000
+[07:51:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 0: local x=4.168 y=1.531 ground=false
+[07:51:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 1: local x=3.883 y=1.864 ground=false
+[07:51:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 2: local x=3.597 y=2.112 ground=false
+[07:51:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 3: local x=3.312 y=2.277 ground=false
+[07:51:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 4: local x=3.027 y=2.360 ground=false
+[07:51:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 5: local x=2.742 y=2.363 ground=false
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 6: local x=2.457 y=2.288 ground=false
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 7: local x=2.173 y=2.136 ground=false
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 8: local x=1.888 y=1.908 ground=false
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 9: local x=1.604 y=1.606 ground=false
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 10: local x=1.320 y=1.232 ground=false
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 11: local x=1.036 y=0.788 ground=false
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 12: local x=0.752 y=0.450 ground=true
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 13: local x=0.366 y=0.450 ground=true
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 14: local x=0.028 y=0.450 ground=true
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 15: local x=-0.157 y=0.450 ground=true
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 16: local x=-0.258 y=0.450 ground=true
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 17: local x=-0.313 y=0.450 ground=true
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 18: local x=-0.343 y=0.450 ground=true
+[07:51:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo]   jump tick 19: local x=-0.359 y=0.450 ground=true
+[07:51:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] after jumping from the quay: local x=-0.37 y=0.45 z=0.00
+[07:51:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] quay: player should have landed on the deck (local -0.37 0.45 0.00)
+[07:51:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:51:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] zombie at y=-57.661
+[07:51:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] mob: armor stand should stand on the deck
+[07:51:42] [Server thread/INFO]: Teleported Player712 to 1.100000, -61.610000, -1.500000
+[07:51:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] swimming up under the hull: highest head y=-59.276, hull bottom=-59.226
+[07:51:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] under the hull: the swimmer must be stopped by the hull bottom
+[07:51:45] [Server thread/INFO]: Teleported Player712 to 1.500000, -55.000000, -2.500000
+[07:51:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] ship moved 9.00 blocks under player control
+[07:51:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steering: the ship should move forward (moved 9.00)
+[07:51:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] zombie local after sailing: 0.80 0.45 3.00
+[07:51:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] carry: zombie should still be aboard
+[07:51:52] [Server thread/INFO]: Player712 stopped riding Medieval Galley
+[07:51:52] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:51:52] [Server thread/INFO]: Successfully filled 18315 block(s)
+[07:51:52] [Server thread/INFO]: Teleported Player712 to 46.500000, -40.000000, 20.500000
+[07:51:53] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:51:53] [Server thread/INFO]: Navire mis à l'eau : Grand galion [46 -57 -7]
+[07:51:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon at 46.50 -57.96 -7.50 yaw 0.0
+[07:51:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon: the galley is still there (both ships coexist)
+[07:51:56] [Server thread/INFO]: Teleported Player712 to 72.500000, -43.581000, 16.500000
+[07:51:57] [Server thread/INFO]: Teleported Player712 to 12.500000, -52.581000, -5.500000
+[07:51:58] [Server thread/INFO]: Teleported Player712 to 37.500000, -53.581000, -38.500000
+[07:52:00] [Server thread/INFO]: Teleported Player712 to 56.500000, -50.581000, 26.500000
+[07:52:01] [Server thread/INFO]: Set Player712's game mode to Survival Mode
+[07:52:01] [Server thread/INFO]: Teleported Player712 to 48.000000, -53.961000, -4.500000
+[07:52:01] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[07:52:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon falling: player on the main deck (y=-56.961, deck=-56.961)
+[07:52:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon jumping: back on the deck (y=-56.961 min=-56.961)
+[07:52:07] [Server thread/INFO]: Teleported Player712 to 46.500000, -56.941000, -13.500000
+[07:52:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon cabin: local 0.00 1.00 -12.08
+[07:52:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon cabin: player walked into the cabin (local z=-12.08 y=1.00)
+[07:52:10] [Server thread/INFO]: Teleported Player712 to 46.500000, -56.941000, -22.500000
+[07:52:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon balcony: local 0.00 1.00 -17.88
+[07:52:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon balcony: player on the balcony, held by the balustrade (local z=-17.88 y=1.00)
+[07:52:14] [Server thread/INFO]: Teleported Player712 to 49.250000, -56.941000, -12.500000
+[07:52:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon quarterdeck: local 2.75 3.60 -13.90
+[07:52:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon stairs: player climbed onto the quarterdeck (local y=3.60 z=-13.90)
+[07:52:19] [Server thread/INFO]: Teleported Player712 to 48.750000, -56.941000, 0.100000
+[07:52:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon forecastle: local 2.25 3.00 13.16
+[07:52:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon stairs: player climbed onto the forecastle (local y=3.00 z=13.16)
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:22] [Server thread/INFO]: Summoned new Armor Stand
+[07:52:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon seats: 15 crew seated, pilot 1, passengers 16, refusals 17/17
+[07:52:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon seats: 16 passengers seated (15 + 1)
+[07:52:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon seats: a 17th passenger is refused
+[07:52:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon handling: 0.68 blocks in 2 s, 11.13 in 8 s, speed 2.77, 9.35 blocks coasting in 4 s while turning 9.2 deg
+[07:52:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon handling: slow acceleration (0.68 in 2 s, 11.13 in 8 s)
+[07:52:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon handling: inertia, keeps going without power (9.35)
+[07:52:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon handling: turns, but slowly (9.2 deg in 4 s)
+[07:52:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon carry: the 16 passengers are still seated (16)
+[07:52:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] galleon deck mob local after sailing: 2.13 1.00 2.56
+[07:52:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon carry: the mob standing on deck is carried
+[07:52:36] [Server thread/INFO]: Player712 stopped riding Great Galleon
+[07:52:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon dismount: the pilot steps off onto the quarterdeck (local 1.07 3.60 -10.69)
+[07:52:37] [Server thread/INFO]: Player712 stopped riding Great Galleon
+[07:52:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon dismount: a passenger steps off beside his seat (local 2.31 1.00 -1.82, 0.32 from its spot)
+[07:52:38] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:52:38] [Server thread/INFO]: Teleported Player712 to 63.215000, -46.581000, 41.850000
+[07:52:38] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:52:39] [Server thread/INFO]: Teleported Player712 to 31.641000, -50.581000, 43.611000
+[07:52:39] [Server thread/INFO]: Set Player712's game mode to Survival Mode
+[07:52:39] [Server thread/INFO]: Teleported Player712 to 42.492000, -47.961000, 20.459000
+[07:52:39] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[07:52:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] no collisions, drop 0: local -1.47 1.00 2.30
+[07:52:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] safety net: without collisions the player is still caught by the main deck (local y=1.00)
+[07:52:42] [Server thread/INFO]: Teleported Player712 to 46.040000, -45.361000, 9.457000
+[07:52:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] no collisions, drop 1: local -1.52 3.60 -12.57
+[07:52:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] safety net: without collisions the player is still caught by the quarterdeck (local y=3.60)
+[07:52:45] [Server thread/INFO]: No items were found on player Player712
+[07:52:45] [Server thread/INFO]: Grand galion donné(e) à 1 joueur(s).
+[07:52:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] galleon item: /ship give galleon gives the item (1)
+[07:52:45] [Server thread/INFO]: Player712 is not riding any vehicle
+[07:52:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship: the galley and the galleon are still there before the third ship is launched
+[07:52:45] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:52:45] [Server thread/INFO]: Teleported Player712 to -89.500000, -30.000000, 10.500000
+[07:52:45] [Server thread/INFO]: Player712 has made the advancement [Carpet Everything]
+[07:52:45] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:52:45] [Render thread/INFO]: [System] [CHAT] Player712 has made the advancement [Carpet Everything]
+[07:52:45] [Render thread/INFO]: Loaded 28 advancements
+[07:52:47] [Server thread/INFO]: Successfully filled 28905 block(s)
+[07:52:47] [Server thread/INFO]: Navire mis à l'eau : Grand vaisseau de guerre [-89 -58 -19]
+[07:52:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship at -89.50 -58.01 -19.50 yaw 0.0
+[07:52:49] [Server thread/INFO]: Teleported Player712 to -49.500000, -37.631000, 14.500000
+[07:52:51] [Server thread/INFO]: Teleported Player712 to -139.500000, -49.631000, -15.500000
+[07:52:52] [Server thread/INFO]: Teleported Player712 to -103.500000, -48.631000, -69.500000
+[07:52:53] [Server thread/INFO]: Teleported Player712 to -73.500000, -47.631000, 32.500000
+[07:52:54] [Server thread/INFO]: Set Player712's game mode to Survival Mode
+[07:52:54] [Server thread/INFO]: Teleported Player712 to -87.500000, -48.511000, -14.000000
+[07:52:54] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[07:52:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship falling: player on the main deck (y=-53.511, deck=-53.511)
+[07:53:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship jumping: back on the deck (y=-53.511 min=-53.511)
+[07:53:01] [Server thread/INFO]: Teleported Player712 to -89.500000, -53.491000, -27.500000
+[07:53:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship cabin: local 0.00 4.50 -13.88
+[07:53:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship cabin: player walked into the great cabin (local z=-13.88 y=4.50)
+[07:53:04] [Server thread/INFO]: Teleported Player712 to -86.300000, -53.491000, -26.300000
+[07:53:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship poop deck: local 3.20 9.40 -21.91
+[07:53:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship stairs: player climbed to the quarterdeck then the poop deck (local y=9.40 z=-21.91)
+[07:53:10] [Server thread/INFO]: Teleported Player712 to -86.900000, -53.491000, -5.700000
+[07:53:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship forecastle: local 2.60 6.80 22.43
+[07:53:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship stairs: player climbed onto the forecastle (local y=6.80 z=22.43)
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:13] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship seats: 23 crew seated, pilot 1, passengers 24, refusals 1
+[07:53:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship seats: 24 passengers seated (23 + 1)
+[07:53:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship seats: a 25th passenger is refused
+[07:53:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship handling: 0.43 blocks in 2 s, 10.94 in 10 s, 7.84 coasting in 4 s while turning 4.2 deg
+[07:53:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship handling: very slow acceleration (0.43 in 2 s, 10.94 in 10 s)
+[07:53:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship handling: strong inertia (7.84)
+[07:53:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship handling: wide, slow turns (4.2 deg in 4 s)
+[07:53:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship carry: the 24 passengers are still seated (24)
+[07:53:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] warship deck mob local after sailing: 1.50 4.50 -2.00
+[07:53:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship carry: the mob standing on deck is carried
+[07:53:28] [Server thread/INFO]: Player712 stopped riding Great Warship
+[07:53:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship dismount: the pilot steps off onto the quarterdeck (local 1.30 7.10 -12.34)
+[07:53:29] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:53:29] [Server thread/INFO]: Teleported Player712 to -51.241000, -39.631000, 39.837000
+[07:53:29] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:53:30] [Server thread/INFO]: Set Player712's game mode to Survival Mode
+[07:53:30] [Server thread/INFO]: Teleported Player712 to -92.024000, -44.511000, 6.642000
+[07:53:30] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[07:53:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship safety net: without collisions the player is still caught by the main deck (local y=4.50)
+[07:53:33] [Server thread/INFO]: Teleported Player712 to -87.591000, -39.611000, -17.936000
+[07:53:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship safety net: without collisions the player is still caught by the poop deck (local y=9.40)
+[07:53:36] [Server thread/INFO]: Removed 1 item(s) from player Player712
+[07:53:36] [Server thread/INFO]: Grand vaisseau de guerre donné(e) à 1 joueur(s).
+[07:53:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] warship item: /ship give warship gives the item (1)
+[07:53:36] [Server thread/INFO]: Player712 is not riding any vehicle
+[07:53:36] [Server thread/INFO]: No entity was found
+[07:53:36] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:53:36] [Server thread/INFO]: Teleported Player712 to -41.500000, -40.000000, 112.500000
+[07:53:36] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:53:38] [Server thread/INFO]: Successfully filled 22725 block(s)
+[07:53:38] [Server thread/INFO]: Navire mis à l'eau : Galère rouge [-41 -57 125]
+[07:53:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] medieval_galley at -41.50 -57.91 125.50 yaw 0.0
+[07:53:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley floats: water line at y=-58.11 (basin surface -58)
+[07:53:40] [Server thread/INFO]: Teleported Player712 to -65.300000, -56.331000, 125.700000
+[07:53:41] [Server thread/INFO]: Teleported Player712 to -17.700000, -56.331000, 125.700000
+[07:53:42] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2003ms or 40 ticks behind
+[07:53:42] [Server thread/INFO]: Teleported Player712 to -41.100000, -55.931000, 151.340000
+[07:53:43] [Server thread/INFO]: Teleported Player712 to -41.100000, -55.931000, 99.660000
+[07:53:44] [Server thread/INFO]: Teleported Player712 to -41.490000, -25.531000, 125.500000
+[07:53:45] [Render thread/INFO]: Resizing Chunk Sections UBO, capacity limit of 128 reached during a single frame. New capacity will be 256.
+[07:53:45] [Server thread/INFO]: Teleported Player712 to -24.500000, -53.531000, 143.180000
+[07:53:46] [Server thread/INFO]: Set Player712's game mode to Survival Mode
+[07:53:46] [Server thread/INFO]: Teleported Player712 to -39.753000, -53.461000, 124.500000
+[07:53:46] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[07:53:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley falling: player on the deck (y=-57.461, deck=-57.461)
+[07:53:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley jumping: back on the deck (y=-57.461 min=-57.461)
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:53] [Server thread/INFO]: Summoned new Armor Stand
+[07:53:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley seats: 10 passengers seated (9 + pilot 1)
+[07:53:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley seats: one passenger too many is refused
+[07:54:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] medieval_galley handling: 8.69 blocks in 4 s, 26.5 deg in 3 s
+[07:54:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley sailing: moves forward under command (8.69 blocks in 4 s)
+[07:54:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley sailing: turns under command (26.5 deg)
+[07:54:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley carry: the 10 passengers are still seated (10)
+[07:54:01] [Server thread/INFO]: Player712 stopped riding Red Medieval Galley
+[07:54:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley dismount: the pilot steps off onto the deck (local -0.15 0.45 -9.68)
+[07:54:01] [Server thread/INFO]: Killed 10 entities
+[07:54:01] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:54:01] [Server thread/INFO]: Itinéraire essai_medieval_galley créé (once). Ajoutez des points avec /ship route addstop|addpoint essai_medieval_galley
+[07:54:01] [Server thread/INFO]: Point 1 ajouté à essai_medieval_galley : -43.4 144.0
+[07:54:01] [Server thread/INFO]: Point 2 ajouté à essai_medieval_galley : -42.0 175.0
+[07:54:01] [Server thread/INFO]: Galère rouge [-43 -57 143] suit maintenant l'itinéraire essai_medieval_galley (SAILING).
+[07:54:01] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:54:12] [Render thread/INFO]: [System] [CHAT] Le navire est arrivé à destination.
+[07:54:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] medieval_galley autopilot: 31.0 -> 1.2 blocks from the second point
+[07:54:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley autopilot: follows its route (31.0 -> 1.2 blocks)
+[07:54:21] [Server thread/INFO]: Teleported Player712 to -16.321000, -53.131000, 178.121000
+[07:54:22] [Server thread/INFO]: Pilote automatique désactivé, le navire s'arrête.
+[07:54:22] [Server thread/INFO]: Itinéraire essai_medieval_galley supprimé.
+[07:54:22] [Server thread/INFO]: Removed 1 item(s) from player Player712
+[07:54:22] [Server thread/INFO]: Galère rouge donné(e) à 1 joueur(s).
+[07:54:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] medieval_galley item: /ship give medieval_galley gives the item (1)
+[07:54:22] [Server thread/INFO]: Removed 1 item(s) from player Player712
+[07:54:23] [Server thread/INFO]: Player712 is not riding any vehicle
+[07:54:23] [Server thread/INFO]: No entity was found
+[07:54:23] [Server thread/INFO]: Teleported Player712 to -41.500000, -40.000000, 112.500000
+[07:54:25] [Server thread/INFO]: No blocks were filled
+[07:54:25] [Server thread/INFO]: Navire mis à l'eau : Bateau à roue à vapeur [-41 -58 125]
+[07:54:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] steam_paddleboat at -41.50 -58.26 125.50 yaw 0.0
+[07:54:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat floats: water line at y=-58.11 (basin surface -58)
+[07:54:27] [Server thread/INFO]: Teleported Player712 to -61.100000, -56.681000, 125.700000
+[07:54:28] [Server thread/INFO]: Teleported Player712 to -21.900000, -56.681000, 125.700000
+[07:54:29] [Server thread/INFO]: Teleported Player712 to -41.100000, -56.281000, 146.780000
+[07:54:30] [Server thread/INFO]: Teleported Player712 to -41.100000, -56.281000, 104.220000
+[07:54:31] [Server thread/INFO]: Teleported Player712 to -41.490000, -31.881000, 125.500000
+[07:54:32] [Server thread/INFO]: Teleported Player712 to -27.500000, -53.881000, 140.060000
+[07:54:32] [Server thread/INFO]: Set Player712's game mode to Survival Mode
+[07:54:32] [Server thread/INFO]: Teleported Player712 to -38.291000, -51.861000, 124.500000
+[07:54:32] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[07:54:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat falling: player on the deck (y=-55.861, deck=-55.861)
+[07:54:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat jumping: back on the deck (y=-55.861 min=-55.861)
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:39] [Server thread/INFO]: Summoned new Armor Stand
+[07:54:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat seats: 8 passengers seated (7 + pilot 1)
+[07:54:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat seats: one passenger too many is refused
+[07:54:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] steam_paddleboat handling: 3.95 blocks in 4 s, 16.3 deg in 3 s
+[07:54:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat sailing: moves forward under command (3.95 blocks in 4 s)
+[07:54:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat sailing: turns under command (16.3 deg)
+[07:54:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat carry: the 8 passengers are still seated (8)
+[07:54:47] [Server thread/INFO]: Player712 stopped riding Steam Paddleboat
+[07:54:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat dismount: the pilot steps off onto the deck (local 1.47 2.40 4.78)
+[07:54:48] [Server thread/INFO]: Killed 8 entities
+[07:54:48] [Server thread/INFO]: Set Player712's game mode to Spectator Mode
+[07:54:48] [Server thread/INFO]: Itinéraire essai_steam_paddleboat créé (once). Ajoutez des points avec /ship route addstop|addpoint essai_steam_paddleboat
+[07:54:48] [Server thread/INFO]: Point 1 ajouté à essai_steam_paddleboat : -42.2 135.0
+[07:54:48] [Server thread/INFO]: Point 2 ajouté à essai_steam_paddleboat : -42.0 175.0
+[07:54:48] [Server thread/INFO]: Bateau à roue à vapeur [-42 -58 134] suit maintenant l'itinéraire essai_steam_paddleboat (SAILING).
+[07:54:48] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Spectator Mode
+[07:55:03] [Render thread/INFO]: [System] [CHAT] Le navire est arrivé à destination.
+[07:55:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [solo] steam_paddleboat autopilot: 40.0 -> 0.6 blocks from the second point
+[07:55:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat autopilot: follows its route (40.0 -> 0.6 blocks)
+[07:55:08] [Server thread/INFO]: Teleported Player712 to -24.892000, -53.481000, 188.474000
+[07:55:09] [Server thread/INFO]: Pilote automatique désactivé, le navire s'arrête.
+[07:55:09] [Server thread/INFO]: Itinéraire essai_steam_paddleboat supprimé.
+[07:55:09] [Server thread/INFO]: No items were found on player Player712
+[07:55:09] [Server thread/INFO]: Bateau à roue à vapeur donné(e) à 1 joueur(s).
+[07:55:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [solo] steam_paddleboat item: /ship give steam_paddleboat gives the item (1)
+[07:55:09] [Server thread/INFO]: Removed 1 item(s) from player Player712
+[07:55:09] [Server thread/INFO]: Player712 is not riding any vehicle
+[07:55:09] [Server thread/INFO]: No entity was found
+[07:55:09] [Server thread/INFO]: Teleported Player712 to -41.500000, -40.000000, 112.500000
