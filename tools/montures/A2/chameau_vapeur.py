@@ -6,12 +6,15 @@ lumineuses pend sous le museau au bout d'une chaînette (lantern_1) ; grand capa
 bordé de bronze, avec un engrenage doré sur chaque flanc et des sangles à boucles ; chaîne dorée drapée sur le
 poitrail ; selle et pile de bagages (rouleaux, sacs) avec un tuyau gris à l'avant gauche (smoke_0) ; sacoches à
 l'arrière ; hautes pattes fauves à bandes sombres, sabots larges ; petite queue. Il tire le chariot bâché : hitch_0
-au poitrail. Une seconde lanterne (lantern_2) pend à une potence derrière les bagages (la planche n'en montre qu'une,
-le brief en demande plusieurs).
-"""
-import numpy as np
+au poitrail. Une seconde lanterne (lantern_2) pend à une potence au flanc droit, hors de la silhouette de la case
+(la planche n'en montre qu'une, le brief en demande plusieurs).
 
+1.50.3 (équipe V2) : proportions calées sur la silhouette de la case (rond_v2.py, IoU au même angle) : pattes plus
+longues, plus épaisses et écartées aux coins du caparaçon, cou épais en tube coudé, tête relevée, lanterne plus haute,
+bagages avant relevés, croupe sans potence.
+"""
 import montlib
+import rond_v2 as R
 
 ID = "chameau_vapeur"
 
@@ -54,137 +57,149 @@ def lantern(m, bone, name, top, w, h):
 
 
 def build():
+    # 1.50.3 (équipe V2, reprise du chameau) : silhouette calée sur la case 09 (rond_v2.py) ; dos relevé de 2 px et
+    # pattes plus longues (le dos est à 59 % de la hauteur sur la case), cou en U profond qui porte la tête plus haut et
+    # plus en avant, tête plus grosse, lanterne plus grande et plus basse ; masses en ellipse et caparaçon bombé
     m = montlib.Model(ID, MATS, tex_size=256, tone=0.9)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 18, 0), "root")
     B = "body"
-    # ------------------------------------------------------------------ tronc, bosse, caparaçon d'acier
-    m.box(B, "tronc", (-6.4, 13, -13), (6.4, 21, 16), "fur")
-    m.box(B, "poitrail", (-5.6, 12.4, -15), (5.6, 20, -13), "fur")
-    m.box(B, "croupe", (-6.0, 13.4, 16), (6.0, 20.6, 18), "fur")
-    m.rbox(B, "bosse", (-5.0, 21, -6), (5.0, 23.4, 8), "fur", c=1.6, corners="top")
-    # avant de la bosse, bien visible devant la selle (sous les jambes du cavalier)
-    m.rbox(B, "bosse_avant", (-3.6, 21.8, -10.6), (3.6, 24.2, -4.8), "fur", c=1.3, corners="top")
+    UP = 2.0   # le corps monte de 2 px (pattes plus longues) ; la place suit (seat_0 + 2 px)
+    # ------------------------------------------------------------------ tronc en ellipse, bosse, caparaçon bombé
+    R.tranches(m, B, "tronc", "z", -13.0, 17.4, 0, 19.4, 6.3, 4.9, "fur", n=5, p=2.6, plancher=0.62, c=0.34)
+    R.tranches(m, B, "bosse", "z", -8.6, 9.0, 0, 24.6, 4.6, 1.9, "fur", n=3, p=2.0, plancher=0.6, c=0.4, corners="top")
     m.bone("hitch_0", (0, 15, -15.2), B)
-    m.box(B, "caparacon_dessus", (-7.2, 21, -11.0), (7.2, 21.8, 17.4), "caparison")
+    m.rbox(B, "caparacon_dessus", (-6.6, 23.4, -8.6), (6.6, 24.4, 15.0), "caparison", c=0.45, axis="z", corners="top")
     for s, sx in (("l", -1), ("r", 1)):
-        xi, xo = sx * 6.4, sx * 7.2
-        lo, hi = min(xi, xo), max(xi, xo)
-        m.box(B, "caparacon_" + s, (lo, 11.6, -13.6), (hi, 21.8, 17.4), "caparison")
-        m.box(B, "caparacon_coin_" + s, (min(sx * 4.6, xo), 16.4, -14.4), (max(sx * 4.6, xo), 21.8, -13.6), "caparison")
-        m.box(B, "caparacon_epaule_" + s, (min(sx * 4.6, xo), 21.0, -13.6), (max(sx * 4.6, xo), 21.8, -11.0), "caparison")
-        m.box(B, "caparacon_bord_" + s, (min(sx * 7.0, sx * 7.5), 11.2, -14.6), (max(sx * 7.0, sx * 7.5), 12.0, 17.8), "bronze")
-        m.box(B, "caparacon_bord_h_" + s, (min(sx * 7.0, sx * 7.5), 21.4, -14.0), (max(sx * 7.0, sx * 7.5), 22.0, 17.8), "bronze")
-        # sangles verticales à boucle de laiton
-        for i, z in enumerate((3.0, 10.4)):
-            m.box(B, "sangle_%s%d" % (s, i), (min(sx * 7.2, sx * 7.6), 12.2, z), (max(sx * 7.2, sx * 7.6), 21.8, z + 1.2), "halter")
-            m.box(B, "sangle_boucle_%s%d" % (s, i), (min(sx * 7.6, sx * 7.9), 14.0, z - 0.2), (max(sx * 7.6, sx * 7.9), 15.6, z + 1.4), "brass")
-        # engrenage doré sur le flanc
+        xo = sx * 6.85
+        # flanc bombé : bande haute rentrée vers le dos, bande du milieu droite, jupe rentrée vers le ventre
+        m.box(B, "caparacon_haut_" + s, (xo - 0.4, 21.4, -10.4), (xo + 0.4, 24.0, 14.6), "caparison",
+              rot=(0, 0, 22 * sx), origin=(xo, 21.4, 2.0))
+        m.box(B, "caparacon_" + s, (xo - 0.4, 14.4, -12.4), (xo + 0.4, 21.6, 15.4), "caparison")
+        m.box(B, "caparacon_bas_" + s, (xo - 0.4, 12.6, -12.0), (xo + 0.4, 14.6, 15.0), "caparison",
+              rot=(0, 0, 16 * sx), origin=(xo, 14.6, 2.0))
+        xb = sx * (6.85 + 2.0 * 0.2756)
+        m.box(B, "caparacon_bord_" + s, (xb - 0.35, 12.1, -12.4), (xb + 0.35, 12.9, 15.4), "bronze")
+        # avant du caparaçon : pan tourné vers le poitrail, au-dessus des cuisses (elles passent dessous en marchant)
+        m.box(B, "caparacon_coin_" + s, (sx * 5.6 - 0.4, 18.4, -13.4), (sx * 5.6 + 0.4, 23.0, -11.2), "caparison",
+              rot=(0, -40 * sx, 0), origin=(sx * 5.6, 20.7, -12.3))
+        for i, z in enumerate((2.0, 9.0)):
+            m.box(B, "sangle_%s%d" % (s, i), (min(sx * 7.25, sx * 7.6), 14.2, z), (max(sx * 7.25, sx * 7.6), 21.6, z + 1.2), "halter")
+            m.box(B, "sangle_boucle_%s%d" % (s, i), (min(sx * 7.6, sx * 7.9), 15.6, z - 0.2), (max(sx * 7.6, sx * 7.9), 17.2, z + 1.4), "brass")
+        # engrenage doré sur le flanc (pivot inchangé)
         g = "gear_x_" + ("1" if s == "l" else "2")
         gx = sx * 7.7
         m.bone(g, (gx, 16.6, -3.0), B)
         m.gear(g, "engrenage_" + s, (gx, 16.6, -3.0), "x", 3.2, 0.8, mat="gold", teeth=8, segs=16, ring=1.2, tooth=(1.2, 1.15),
                hub_mat="wood_dark")
         m.box(g, "engrenage_centre_" + s, (min(gx, gx + sx * 0.7), 16.1, -3.5), (max(gx, gx + sx * 0.7), 17.1, -2.5), "brass")
-        # sacoches arrière à rabat
+        # sacoches arrière arrondies, à rabat
         xi2, xo2 = sx * 7.2, sx * 9.0
-        m.box(B, "sacoche_" + s, (min(xi2, xo2), 12.4, 11.8), (max(xi2, xo2), 19.4, 16.8), "pack")
-        m.box(B, "sacoche_rabat_" + s, (min(xo2, xo2 + sx * 0.4), 16.0, 11.6), (max(xo2, xo2 + sx * 0.4), 19.6, 17.0), "pack_dark")
-        m.box(B, "sacoche_boucle_" + s, (min(xo2 + sx * 0.4, xo2 + sx * 0.7), 15.2, 13.7), (max(xo2 + sx * 0.4, xo2 + sx * 0.7), 16.6, 14.9), "brass")
-    # chaîne dorée drapée sur le poitrail (décor fixe ; les chain_* du contrat sont facultatives)
-    pts = [(-7.0, 21.0, -13.4), (-6.2, 16.6, -14.8), (-4.8, 13.0, -15.6), (-2.0, 11.8, -15.8), (2.0, 11.8, -15.8),
-           (4.8, 13.0, -15.6), (6.2, 16.6, -14.8), (7.0, 21.0, -13.4)]
-    for i in range(len(pts) - 1):
-        m.chain(B, "chaine_poitrail%d" % i, pts[i], pts[i + 1], links=3, mat="gold", size=1.0)
-    # tuyau de vapeur gris à l'avant gauche (repère smoke_0), sur un collier de bronze
-    px, pz = -7.8, -13.0
-    m.box(B, "tuyau_pied", (px - 1.3, 19.4, pz - 1.3), (px + 1.3, 21.0, pz + 1.3), "bronze")
-    m.box(B, "tuyau", (px - 0.9, 21.0, pz - 0.65), (px + 0.9, 29.0, pz + 0.65), "steel")
-    m.box(B, "tuyau_b", (px - 0.65, 21.0, pz - 0.9), (px + 0.65, 29.0, pz + 0.9), "steel")
-    m.box(B, "tuyau_bague", (px - 1.1, 26.0, pz - 1.1), (px + 1.1, 26.6, pz + 1.1), "brass")
-    m.box(B, "tuyau_bouche", (px - 1.15, 29.0, pz - 1.15), (px + 1.15, 29.8, pz + 1.15), "steel_dark")
-    m.bone("smoke_0", (px, 30.0, pz), B)
-    # ------------------------------------------------------------------ selle, bagages, potence de la seconde lanterne
+        m.rbox(B, "sacoche_" + s, (min(xi2, xo2), 14.4, 8.6), (max(xi2, xo2), 21.4, 13.4), "pack", c=0.7, axis="x")
+        m.box(B, "sacoche_rabat_" + s, (min(xo2, xo2 + sx * 0.4), 18.0, 9.0), (max(xo2, xo2 + sx * 0.4), 21.2, 13.0), "pack_dark")
+        m.box(B, "sacoche_boucle_" + s, (min(xo2 + sx * 0.4, xo2 + sx * 0.7), 17.2, 10.4), (max(xo2 + sx * 0.4, xo2 + sx * 0.7), 18.6, 11.6), "brass")
+    # (la chaîne dorée du poitrail est portée par le cou, plus bas : elle suit ses mouvements)
+    # tuyau de vapeur gris à l'avant gauche (repère smoke_0 inchangé)
+    px, pz = -7.6, -12.6
+    m.box(B, "tuyau_pied", (px - 1.3, 21.4, pz - 1.3), (px + 1.3, 23.0, pz + 1.3), "bronze")
+    R.troncon(m, B, "tuyau", 23.0, 32.6, px, pz, (0.95, 0.95), (0.85, 0.85), "steel", n=2)
+    m.box(B, "tuyau_bague", (px - 1.1, 27.4, pz - 1.1), (px + 1.1, 28.0, pz + 1.1), "brass")
+    m.box(B, "tuyau_bouche", (px - 1.15, 32.6, pz - 1.15), (px + 1.15, 33.4, pz + 1.15), "steel_dark")
+    # repère de fumée à la bouche du tuyau, rallongé comme sur la case (3,4 px plus haut)
+    m.bone("smoke_0", (px, 33.4, pz), B)
+    # bidon d'acier couché et sac de cuir à l'avant gauche des bagages, hors des jambes du cavalier (case 09)
+    m.rbox(B, "sac_avant_l", (-9.6, 22.6, -9.8), (-7.3, 28.8, -4.4), "pack", c=0.8, axis="z", corners="top")
+    m.box(B, "sac_avant_sangle_l", (-9.8, 22.6, -7.6), (-7.2, 29.0, -6.8), "halter")
+    m.rbox(B, "coffre_avant_l", (-9.9, 28.8, -9.8), (-7.5, 31.4, -4.6), "steel", c=0.7, axis="x", corners="top")
+    for i, z in enumerate((-9.2, -5.8)):
+        m.box(B, "coffre_cercle_l%d" % i, (-10.05, 28.65, z), (-7.35, 31.2, z + 0.6), "brass")
+    m.box(B, "coffre_serrure_l", (-10.15, 29.6, -7.6), (-9.9, 30.6, -6.8), "brass")
+    m.rbox(B, "sac_avant_r", (7.3, 22.6, -9.6), (9.2, 27.0, -4.8), "pack_dark", c=0.8, axis="z", corners="top")
+    # ------------------------------------------------------------------ selle, bagages arrondis, potence
     m.bone("saddle", (0, 22, 2), B)
     S = "saddle"
-    m.box(S, "tapis", (-5.6, 22.0, -4.8), (5.6, 23.4, 17.0), "saddle")
-    m.box(S, "siege", (-4.4, 23.4, -3.6), (4.4, 24.6, 3.0), "saddle")
-    m.box(S, "siege_creux", (-3.4, 24.6, -2.8), (3.4, 24.75, 2.4), "leather_dark")
-    m.box(S, "pommeau", (-0.8, 24.6, -5.0), (0.8, 26.8, -3.8), "leather_dark")
-    m.box(S, "pommeau_cap", (-1.0, 26.6, -5.2), (1.0, 27.1, -3.6), "brass")
-    m.box(S, "troussequin", (-4.4, 24.6, 3.0), (4.4, 26.0, 4.2), "leather_dark")
-    # quartiers de selle tombant sur le caparaçon : la selle se lit nettement sur l'acier
-    for s, sx in (("l", -1), ("r", 1)):
-        m.box(S, "quartier_" + s, (min(sx * 7.3, sx * 7.8), 15.8, 4.4), (max(sx * 7.3, sx * 7.8), 22.4, 10.0), "saddle")
-        m.box(S, "quartier_bord_" + s, (min(sx * 7.3, sx * 7.9), 15.4, 4.3), (max(sx * 7.3, sx * 7.9), 16.0, 10.1), "leather_dark")
-        m.box(S, "quartier_clou_" + s, (min(sx * 7.8, sx * 8.1), 18.6, 6.7), (max(sx * 7.8, sx * 8.1), 19.6, 7.7), "brass")
-    m.bone("seat_0", (0, 24.8, 0.0), S)
-    m.roll(S, "rouleau_brun", (0, 25.2, 5.8), 12.4, 1.8, axis="x", mat="roll_brown")
-    m.box(S, "sac", (-5.6, 23.4, 7.4), (5.6, 27.2, 12.8), "pack")
-    m.strap(S, "sac_sangle_a", -5.6, 5.6, 23.4, 27.2, 8.4, 9.2)
-    m.strap(S, "sac_sangle_b", -5.6, 5.6, 23.4, 27.2, 11.0, 11.8)
-    for s, sx in (("l", -1), ("r", 1)):
-        m.box(S, "sac_boucle_" + s, (min(sx * 6.0, sx * 6.3), 24.6, 8.2), (max(sx * 6.0, sx * 6.3), 25.8, 9.4), "brass")
-    m.roll(S, "rouleau_rouge", (0.6, 28.6, 9.8), 10.4, 1.5, axis="x", mat="roll_red", straps=2)
-    m.box(S, "coffret", (-4.4, 27.2, 11.4), (-0.8, 29.2, 13.4), "steel")
-    m.box(S, "sac_arriere", (-5.0, 23.4, 12.8), (5.0, 26.2, 16.6), "pack_dark")
-    m.roll(S, "rouleau_arriere", (0, 27.2, 15.0), 9.0, 1.2, axis="x", mat="roll_tan", straps=1)
-    # potence : une tige de fer qui sort derrière les bagages, crochet de la seconde lanterne
-    m.box(S, "potence_pied", (-5.0, 24.0, 16.6), (-3.8, 27.6, 17.6), "iron")
-    m.box(S, "potence", (-5.0, 27.0, 17.6), (-3.8, 27.8, 23.0), "iron")
-    m.box(S, "potence_crochet", (-4.7, 26.0, 22.2), (-4.1, 27.0, 22.8), "iron")
-    m.bone("lantern_2", (-4.4, 26.0, 22.5), S)
-    m.chain("lantern_2", "chainette_2", (-4.4, 26.0, 22.5), (-4.4, 24.2, 22.5), links=2, mat="iron", size=0.7)
-    lantern(m, "lantern_2", "lanterne_2", (-4.4, 23.6, 22.5), 2.8, 3.6)
-    # ------------------------------------------------------------------ long cou recourbé en C
-    m.bone("neck", (0, 17, -13), B)
+    with m.offset((0, UP, 0), pivots=False):
+        m.rbox(S, "tapis", (-5.6, 22.0, -4.8), (5.6, 23.4, 13.6), "saddle", c=0.5, axis="z", corners="top")
+        m.rbox(S, "siege", (-4.4, 23.4, -3.6), (4.4, 24.6, 3.0), "saddle", c=0.5, axis="z", corners="top")
+        m.box(S, "siege_creux", (-3.4, 24.6, -2.8), (3.4, 24.75, 2.4), "leather_dark")
+        R.troncon(m, S, "pommeau", 24.6, 26.8, 0, -4.4, (0.8, 0.7), (0.7, 0.6), "leather_dark", n=1)
+        m.box(S, "pommeau_cap", (-1.0, 26.6, -5.2), (1.0, 27.1, -3.6), "brass")
+        m.rbox(S, "troussequin", (-4.4, 24.6, 3.0), (4.4, 26.0, 4.2), "leather_dark", c=0.5, axis="z", corners="top")
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(S, "quartier_" + s, (min(sx * 7.3, sx * 7.8), 15.8, 4.4), (max(sx * 7.3, sx * 7.8), 22.4, 10.0), "saddle")
+            m.box(S, "quartier_bord_" + s, (min(sx * 7.3, sx * 7.9), 15.4, 4.3), (max(sx * 7.3, sx * 7.9), 16.0, 10.1), "leather_dark")
+            m.box(S, "quartier_clou_" + s, (min(sx * 7.8, sx * 8.1), 18.6, 6.7), (max(sx * 7.8, sx * 8.1), 19.6, 7.7), "brass")
+    with m.offset((0, UP, -2.4), pivots=False):
+        m.roll(S, "rouleau_brun", (0, 25.2, 5.8), 12.4, 1.8, axis="x", mat="roll_brown")
+        m.rbox(S, "sac", (-5.6, 23.4, 7.4), (5.6, 27.2, 12.8), "pack", c=1.0, axis="x", corners="top")
+        m.strap(S, "sac_sangle_a", -5.6, 5.6, 23.4, 27.2, 8.4, 9.2)
+        m.strap(S, "sac_sangle_b", -5.6, 5.6, 23.4, 27.2, 11.0, 11.8)
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(S, "sac_boucle_" + s, (min(sx * 6.0, sx * 6.3), 24.6, 8.2), (max(sx * 6.0, sx * 6.3), 25.8, 9.4), "brass")
+        m.roll(S, "rouleau_rouge", (0.6, 28.4, 8.6), 10.4, 1.5, axis="x", mat="roll_red", straps=2)
+        m.rbox(S, "coffret", (-4.4, 26.2, 11.4), (-0.8, 28.0, 13.4), "steel", c=0.5, axis="x", corners="top")
+        m.rbox(S, "sac_arriere", (-4.6, 23.4, 12.0), (4.6, 25.6, 15.0), "pack_dark", c=0.9, axis="x", corners="top")
+    m.bone("seat_0", (0, 24.8 + UP, 0.0), S)
+    # 1.50.3 (V2) : la case n'a pas de lanterne arrière ; la seconde lanterne (lantern_2, exigée par le brief) pend
+    # au flanc droit, sous une potence fixée au quartier de selle, derrière la jambe du cavalier : elle ne sort plus
+    # de la silhouette de la case (pivot déplacé du haut de la croupe au flanc droit)
+    LX2, LY2, LZ2 = 11.0, 22.4, 3.0
+    m.box(S, "potence_pied", (7.2, 21.4, LZ2 - 0.6), (7.8, 24.4, LZ2 + 0.6), "iron")
+    m.box(S, "potence", (7.8, 23.4, LZ2 - 0.3), (11.3, 24.0, LZ2 + 0.3), "iron")
+    m.box(S, "potence_crochet", (LX2 - 0.3, LY2, LZ2 - 0.3), (LX2 + 0.3, 23.4, LZ2 + 0.3), "iron")
+    m.bone("lantern_2", (LX2, LY2, LZ2), S)
+    m.chain("lantern_2", "chainette_2", (LX2, LY2, LZ2), (LX2, 21.7, LZ2), links=1, mat="iron", size=0.7)
+    lantern(m, "lantern_2", "lanterne_2", (LX2, 20.4, LZ2), 2.8, 3.2)
+    # ------------------------------------------------------------------ long cou en U profond (pivot relevé de 2 px)
+    m.bone("neck", (0, 19, -10.5), B)
     N = "neck"
-    # quatre tronçons à rotation progressive, chacun à section octogonale (arêtes coupées à 45°)
-    for nm, ctr, size, mat, rx, cc in (("cou_a", (0, 17.6, -16.0), (6.6, 6.4, 6.0), "fur", -34, 1.5),
-                                        ("cou_b", (0, 21.6, -18.6), (6.6, 6.4, 5.8), "fur", -12, 1.5),
-                                        ("cou_c", (0, 26.6, -18.6), (6.4, 6.2, 5.6), "fur", 10, 1.4),
-                                        ("cou_d", (0, 30.6, -17.4), (6.2, 4.4, 5.4), "fur_shade", 22, 1.4)):
-        ctr, size = np.array(ctr, float), np.array(size, float)
-        m.rbox(N, nm, ctr - size / 2, ctr + size / 2, mat, c=cc, axis="y", rot=(rx, 0, 0), origin=ctr, ends=False)
-    # collier de licol sous la tête
-    m.box(N, "collier", (-3.5, 30.2, -19.8), (3.5, 31.6, -14.6), "halter")
+    # tube coudé sans marche : bord avant presque vertical du poitrail à la tête, comme sur la case, base épaisse
+    # fondue dans le poitrail (creux du U derrière), gorge sous le crâne
+    R.tube(m, N, "cou", [(15.8, -15.0), (19.6, -15.6), (24.6, -15.8), (30.0, -15.3), (35.0, -15.0), (38.6, -14.6)],
+           [(7.4, 8.8), (7.2, 8.6), (7.0, 8.4), (6.8, 8.0), (6.6, 7.2), (6.4, 6.6)], "fur",
+           mats=["fur", "fur", "fur", "fur_shade", "fur_shade"], c=0.25)
+    m.box(N, "collier", (-3.75, 31.8, -19.9), (3.75, 33.2, -11.5), "halter", rot=(7, 0, 0), origin=(0, 32.5, -15.7))
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(N, "collier_rivet_" + s, (min(sx * 3.5, sx * 3.9), 30.4, -18.0), (max(sx * 3.5, sx * 3.9), 31.4, -17.0), "bronze")
-    # ------------------------------------------------------------------ tête carrée, licol, lanterne sous le museau
-    m.bone("head", (0, 30.4, -16.4), N)
-    H = "head"
-    # crâne et museau en trapèze : arêtes du haut coupées à 45°
-    m.rbox(H, "crane", (-3.8, 31.6, -19.6), (3.8, 39.2, -12.6), "fur", c=1.4, corners="top")
-    m.rbox(H, "museau", (-3.2, 31.0, -26.4), (3.2, 37.4, -19.6), "fur", c=1.4, corners="top")
-    m.box(H, "levre", (-3.0, 30.4, -26.0), (3.0, 31.4, -19.8), "fur_shade")
-    for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "narine_" + s, (min(sx * 0.8, sx * 2.4), 34.6, -26.6), (max(sx * 0.8, sx * 2.4), 35.4, -26.4), "nose_dark")
-        m.box(H, "narine_fente_" + s, (min(sx * 1.6, sx * 2.4), 35.4, -26.6), (max(sx * 1.6, sx * 2.4), 36.0, -26.4), "nose_dark")
-        # oeil sombre à reflet dans un cadre de cuir
-        m.box(H, "oeil_cadre_" + s, (min(sx * 3.8, sx * 4.2), 34.2, -18.6), (max(sx * 3.8, sx * 4.2), 37.0, -15.6), "halter")
-        m.box(H, "oeil_" + s, (min(sx * 4.2, sx * 4.4), 34.7, -18.0), (max(sx * 4.2, sx * 4.4), 36.5, -16.2), "eye_dark")
-        # licol : montants de joue, rivets de bronze
-        m.box(H, "licol_joue_" + s, (min(sx * 3.8, sx * 4.15), 32.2, -23.0), (max(sx * 3.8, sx * 4.15), 33.6, -12.8), "halter")
-        m.box(H, "licol_rivet_" + s, (min(sx * 4.15, sx * 4.6), 32.0, -16.2), (max(sx * 4.15, sx * 4.6), 33.8, -14.6), "bronze")
-        m.box(H, "licol_rivet_av_" + s, (min(sx * 3.5, sx * 3.9), 32.5, -23.4), (max(sx * 3.5, sx * 3.9), 33.9, -22.0), "bronze")
-        e = "ear_" + s
-        m.bone(e, (sx * 3.0, 38.4, -13.4), H)
-        m.box(e, "oreille_" + s, (min(sx * 2.0, sx * 3.8), 37.7, -14.2), (max(sx * 2.0, sx * 3.8), 40.4, -12.8), "fur_shade")
-        m.box(e, "oreille_creux_" + s, (min(sx * 2.4, sx * 3.4), 38.8, -14.4), (max(sx * 2.4, sx * 3.4), 40.0, -14.2), "fur_dark")
-    m.box(H, "muserolle", (-3.5, 32.4, -23.2), (3.5, 33.8, -21.8), "halter")
-    m.box(H, "frontal", (-4.0, 36.6, -13.8), (4.0, 37.6, -12.8), "halter")
-    m.bone("jaw", (0, 31.2, -22.6), H)
-    m.box("jaw", "machoire", (-2.8, 29.4, -25.0), (2.8, 31.2, -22.6), "fur_shade")
-    # lanterne sous le bout du museau : anneau, chaînette, lanterne à quatre vitres (devant la mâchoire)
-    m.box(H, "anneau_tige", (-0.4, 30.6, -28.0), (0.4, 31.2, -26.2), "brass")
-    m.box(H, "anneau", (-0.6, 29.9, -28.0), (0.6, 30.6, -27.2), "brass")
-    m.bone("lantern_1", (0, 30.0, -27.6), H)
-    m.chain("lantern_1", "chainette_1", (0, 30.0, -27.6), (0, 27.6, -27.6), links=3, mat="brass", size=0.8)
-    lantern(m, "lantern_1", "lanterne_1", (0, 27.2, -27.6), 3.2, 3.8)
-    # ------------------------------------------------------------------ petite queue
+        m.box(N, "collier_rivet_" + s, (min(sx * 3.75, sx * 4.15), 32.0, -16.2), (max(sx * 3.75, sx * 4.15), 33.0, -15.2), "bronze")
+    # chaîne dorée drapée en U sur le poitrail, sous le cou (case 09), portée par le cou
+    pts = [(-3.9, 18.0, -15.6), (-3.4, 14.4, -18.2), (-1.4, 13.0, -19.6), (1.4, 13.0, -19.6), (3.4, 14.4, -18.2),
+           (3.9, 18.0, -15.6)]
+    for i in range(len(pts) - 1):
+        m.chain(N, "chaine_poitrail%d" % i, pts[i], pts[i + 1], links=3, mat="gold", size=1.0)
+    # ------------------------------------------------------------------ tête relevée, crâne haut, museau court au-dessus de la lanterne
+    HD = (0.0, 5.4, -0.6)
+    with m.offset(HD, pivots=True):
+        m.bone("head", (0, 30.4, -16.4), N)
+        H = "head"
+        m.rbox(H, "crane", (-3.9, 32.4, -19.8), (3.9, 40.6, -12.0), "fur", c=1.6, corners="top", cb=0.9)
+        m.rbox(H, "museau", (-3.3, 32.9, -25.0), (3.3, 38.1, -19.6), "fur", c=1.5, corners="top", cb=0.8)
+        m.box(H, "levre", (-3.0, 32.6, -24.6), (3.0, 33.4, -19.8), "fur_shade")
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(H, "narine_" + s, (min(sx * 0.8, sx * 2.4), 35.4, -25.2), (max(sx * 0.8, sx * 2.4), 36.2, -25.0), "nose_dark")
+            m.box(H, "narine_fente_" + s, (min(sx * 1.6, sx * 2.4), 36.2, -25.2), (max(sx * 1.6, sx * 2.4), 36.8, -25.0), "nose_dark")
+            m.box(H, "oeil_cadre_" + s, (min(sx * 3.8, sx * 4.2), 34.2, -18.6), (max(sx * 3.8, sx * 4.2), 37.0, -15.6), "halter")
+            m.box(H, "oeil_" + s, (min(sx * 4.2, sx * 4.4), 34.7, -18.0), (max(sx * 4.2, sx * 4.4), 36.5, -16.2), "eye_dark")
+            m.box(H, "licol_joue_" + s, (min(sx * 3.8, sx * 4.15), 33.2, -22.6), (max(sx * 3.8, sx * 4.15), 34.6, -12.2), "halter")
+            m.box(H, "licol_rivet_" + s, (min(sx * 4.15, sx * 4.6), 33.0, -16.2), (max(sx * 4.15, sx * 4.6), 34.8, -14.6), "bronze")
+            m.box(H, "licol_rivet_av_" + s, (min(sx * 3.5, sx * 3.9), 33.5, -23.0), (max(sx * 3.5, sx * 3.9), 34.9, -21.6), "bronze")
+        m.box(H, "muserolle", (-3.5, 33.4, -22.8), (3.5, 34.8, -21.4), "halter")
+        m.box(H, "frontal", (-4.1, 37.6, -13.2), (4.1, 38.6, -12.2), "halter")
+        for s, sx in (("l", -1), ("r", 1)):
+            e = "ear_" + s
+            # oreilles au coin arrière du crâne, presque à fleur du dessus (case 09)
+            m.bone(e, (sx * 3.0, 40.0, -12.8), H)
+            m.box(e, "oreille_" + s, (min(sx * 2.2, sx * 4.1), 38.8, -13.4), (max(sx * 2.2, sx * 4.1), 40.9, -11.8), "fur_shade")
+            m.box(e, "oreille_creux_" + s, (min(sx * 2.6, sx * 3.7), 39.3, -13.6), (max(sx * 2.6, sx * 3.7), 40.5, -13.4), "fur_dark")
+        m.bone("jaw", (0, 32.6, -20.4), H)
+        m.box("jaw", "machoire", (-2.6, 31.8, -24.0), (2.6, 32.8, -20.2), "fur_shade")
+        # lanterne sous le bout du museau, au bout d'une chaînette de trois maillons (case 09)
+        m.box(H, "anneau_tige", (-0.4, 31.0, -25.8), (0.4, 32.8, -25.0), "brass")
+        m.box(H, "anneau", (-0.7, 30.2, -26.0), (0.7, 31.0, -24.8), "brass")
+        m.bone("lantern_1", (0, 30.4, -25.4), H)
+        m.chain("lantern_1", "chainette_1", (0, 30.4, -25.4), (0, 27.9, -25.4), links=3, mat="brass", size=1.1)
+        lantern(m, "lantern_1", "lanterne_1", (0, 26.6, -25.4), 4.4, 4.0)
+    # ------------------------------------------------------------------ petite queue (pivots inchangés)
     m.bone("tail", (0, 19.0, 18.0), B)
-    # queue qui part vers l'arrière et retombe (un tangage positif la ramène à la verticale, pas dans la croupe)
-    # queue en tronçons octogonaux qui s'affinent
     m.rbox("tail", "queue1", (-1.2, 15.4, 17.4), (1.2, 19.4, 19.2), "fur", c=0.6, axis="y", rot=(-40, 0, 0), origin=(0, 19.0, 18.0))
     m.bone("tail_2", (0, 16.4, 20.6), "tail")
     m.rbox("tail_2", "queue2", (-1.0, 13.2, 19.8), (1.0, 16.8, 21.4), "fur_shade", c=0.5, axis="y", rot=(-22, 0, 0),
@@ -192,24 +207,25 @@ def build():
     m.bone("tail_3", (0, 13.6, 21.8), "tail_2")
     m.rbox("tail_3", "queue3", (-1.2, 10.8, 21.0), (1.2, 14.0, 22.6), "fur_dark", c=0.6, axis="y", rot=(-10, 0, 0),
            origin=(0, 13.6, 21.8))
-    # ------------------------------------------------------------------ hautes pattes à bandes sombres
+    # ------------------------------------------------------------------ hautes pattes fines, genoux marqués, pieds larges
+    # 1.50.3 (V2) : sur la case, les pattes sont aux coins du caparaçon (écart gauche-droite ~12 px pour 20 px
+    # entre avant et arrière, mesuré sur les sabots) : pattes écartées, plus épaisses, toujours plus fines que la cuisse
     for s, sx in (("l", -1), ("r", 1)):
-        for fb, z in (("f", -9.6), ("b", 12.6)):
-            x = sx * 3.9
+        for fb, z, xa, r0, r1, rc, top in (("f", -9.2, 4.75, (1.85, 2.35), (1.9, 2.5), (2.0, 2.25), 16.4),
+                                           ("b", 12.2, 4.3, (2.1, 2.5), (2.3, 3.1), (2.1, 2.35), 17.6)):
+            x = sx * xa
             L = "leg_%s%s" % (fb, s)
-            # pivot de hanche bas (le haut de la cuisse tourne à l'envers dans le corps) : au galop les sabots avant et
-            # arrière, qui se rapprochent de ±35°, ne se touchent pas
-            m.bone(L, (x, 14, z), "root")
-            # pattes coniques à section octogonale : cuisse épaisse, canon fin entre le genou et la bande
-            m.rbox(L, "cuisse_%s%s" % (fb, s), (x - 2.0, 8.6, z - 2.4), (x + 2.0, 16.6, z + 2.4), "fur_leg", c=0.9, axis="y")
+            m.bone(L, (x, 14.0, z), "root")
+            # cuisse en tronçon conique (épaisse en haut, fine au genou), dont le haut entre sous le caparaçon
+            R.troncon(m, L, "cuisse_%s%s" % (fb, s), 10.0, top, x, z, r0, r1, "fur_leg", n=2)
             Lo = L + "_low"
-            m.bone(Lo, (x, 8.4, z + 2.2), L)
-            m.box(Lo, "genou_%s%s" % (fb, s), (x - 2.3, 6.8, z - 2.4), (x + 2.3, 8.8, z + 2.3), "fur_dark")
-            m.rbox(Lo, "canon_%s%s" % (fb, s), (x - 1.7, 3.4, z - 1.8), (x + 1.7, 6.8, z + 1.8), "fur_leg", c=0.7, axis="y")
-            m.box(Lo, "bande_%s%s" % (fb, s), (x - 2.2, 2.4, z - 2.3), (x + 2.2, 3.4, z + 2.3), "fur_dark")
-            # pied large et rond (section octogonale), sabot double : fente sombre au milieu de l'avant
-            m.rbox(Lo, "sabot_%s%s" % (fb, s), (x - 2.8, 0, z - 3.1), (x + 2.8, 2.4, z + 2.7), "hoof", c=1.4, axis="y")
-            m.box(Lo, "sabot_fente_%s%s" % (fb, s), (x - 0.2, 0.1, z - 3.2), (x + 0.2, 2.2, z - 2.4), "nose_dark")
+            m.bone(Lo, (x, 10.2, z + 2.2), L)
+            m.rbox(Lo, "genou_%s%s" % (fb, s), (x - 2.4, 8.2, z - 2.75), (x + 2.4, 10.4, z + 2.6), "fur_dark", c=0.9, axis="y")
+            R.troncon(m, Lo, "canon_%s%s" % (fb, s), 3.4, 8.2, x, z, rc, rc, "fur_leg", n=1)
+            m.box(Lo, "bande_%s%s" % (fb, s), (x - 2.3, 2.4, z - 2.5), (x + 2.3, 3.4, z + 2.5), "fur_dark")
+            # pied large et rond, sabot double
+            m.rbox(Lo, "sabot_%s%s" % (fb, s), (x - 2.95, 0, z - 3.2), (x + 2.95, 2.4, z + 2.8), "hoof", c=1.2, axis="y")
+            m.box(Lo, "sabot_fente_%s%s" % (fb, s), (x - 0.2, 0.1, z - 3.3), (x + 0.2, 2.2, z - 2.5), "nose_dark")
     return m
 
 

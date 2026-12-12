@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+"""Aides de l'équipe V2 pour le chameau et la tortue (1.50.3) : volumes arrondis et contrôle des silhouettes.
+
+    python3 tools/montures/A2/rond_v2.py <id>... --ref <dossier des cases> --out <dossier> [--strict] [--libre]
+                                         [--assets <dossier assets>] [--label <texte>]
+
+Silhouette : la case de référence est détourée (fond sombre rempli depuis les bords), le modèle est rendu sous
+l'angle de la case (rendu.view_3q, réglage CAM du module, azimut et hauteur de vue fixes), puis calé en échelle et en
+décalage. --strict : même hauteur que la case et pieds sur la même ligne, seul le décalage horizontal est cherché
+(fichier silhouette_<id>_strict.png) ; sinon l'échelle varie de ±10 % et le décalage vertical de ±12 px. --libre
+cherche aussi l'angle, pour information. --assets lit un autre état du modèle (par exemple l'état d'avant, extrait de
+git dans un dossier à part). On écrit silhouette_<id>.png (case avec son contour en rouge ; rendu calé, zones en trop
+en vert, zones manquantes en magenta) et l'IoU des deux masques.
+
+Volumes : tranches (masse en ellipse faite de tranches octogonales), troncon (membre conique vertical), tube (cou ou
+queue coudé dans le plan y-z, tronçons alignés sur la tangente, sans marche).
+"""
+import argparse
+import math
+import os
+import sys
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+W, H = 520, 654
+
+
+# ======================================================================== silhouettes
+
+def ref_mask(path):
+    """Masque de la case : un pixel est « objet » s'il est nettement plus clair ou plus coloré que le fond gris-bleu
+    sombre ; le fond est rempli depuis les bords (les trous intérieurs restent pleins)."""
+    im = np.array(Image.open(path).convert("RGB").resize((W, H), Image.LANCZOS)).astype(int)
+    mx, mn = im.max(axis=2), im.min(axis=2)
+    # fond et ombre portée : gris froid (bleu >= rouge) ; l'animal : plus clair, ou chaud (rouge > bleu), ou très sombre
+    fg = (mx > 68) | ((im[..., 0] - im[..., 2]) > 16) | (mn < 20)
+    fg[:4, :] = fg[-4:, :] = False
+    fg[:, :4] = fg[:, -4:] = False
+    m = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+    big = Image.new("L", (W + 2, H + 2), 0)
+    big.paste(m, (1, 1))
+    ImageDraw.floodfill(big, (0, 0), 128)
+    a = np.array(big)[1:-1, 1:-1]
+    return a != 128
+
+
+def model_mask(mid, az, el, fov=32.0):
+    import rendu
+    m = rendu.Posed(mid)
+    q = m.quads()
+    v = rendu.view_3q(q, W, H, az=az, el=el, fov=fov, fill=0.9)
+    img = rendu.render(q, m.tex, W, H, alpha=True, **v)
+    a = np.array(img)
+    return a[..., 3] > 127, Image.fromarray(a[..., :3].astype(np.uint8))
+
+
+def bbox(mask):
+    ys, xs = np.nonzero(mask)
+    return xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+
+
+def place(mask, s, dx, dy, ref_box, src_box):
+    """Met le masque (ou l'image) à l'échelle s autour de sa boîte, bas et milieu calés sur ceux de la case, puis décalé."""
+    x0, y0, x1, y1 = src_box
+    rx0, ry0, rx1, ry1 = ref_box
+    w, h = max(1, int(round((x1 - x0) * s))), max(1, int(round((y1 - y0) * s)))
+    out_is_mask = isinstance(mask, np.ndarray)
+    src = Image.fromarray((mask * 255).astype(np.uint8)) if out_is_mask else mask
+    crop = src.crop((x0, y0, x1, y1)).resize((w, h), Image.NEAREST if out_is_mask else Image.LANCZOS)
+    cx = (rx0 + rx1) / 2 + dx
+    px, py = int(round(cx - w / 2)), int(round(ry1 + dy - h))
+    if out_is_mask:
+        canvas = Image.new("L", (W, H), 0)
+        canvas.paste(crop, (px, py))
+        return np.array(canvas) > 127
+    canvas = Image.new("RGB", (W, H), (38, 41, 50))
+    canvas.paste(crop, (px, py))
+    return canvas
+
+
+def iou(a, b):
+    return (a & b).sum() / max(1, (a | b).sum())
+
+
+def fit(mid, refm, cam, free=False, strict=False):
+    """Calage : angle de la case (CAM du module : azimut et hauteur de vue fixes), échelle d'abord calée sur la
+    hauteur puis ajustée, et décalage. free=True cherche aussi l'angle autour de CAM (±12° et -4..+8°), pour
+    information seulement : un angle libre compense en partie de mauvaises proportions. strict=True : même hauteur
+    que la case (échelle fixée par la hauteur), pieds sur la même ligne, seul le décalage horizontal est cherché.
+    Renvoie (iou, réglages, masque placé, image placée)."""
+    rb = bbox(refm)
+    best = None
+    az0, el0 = cam.get("az", 36), cam.get("el", 9)
+    fov = cam.get("fov", 32)
+    for daz in ((-12, -8, -4, 0, 4, 8, 12) if free else (0,)):
+        for dl in ((-4, 0, 4, 8) if free else (0,)):
+            mm, img = model_mask(mid, az0 + daz, el0 + dl, fov)
+            sb = bbox(mm)
+            s0 = (rb[3] - rb[1]) / (sb[3] - sb[1])
+            dss = (1.0,) if strict else (0.9, 0.94, 0.97, 1.0, 1.03, 1.06, 1.1)
+            dxs = range(-40, 41, 2) if strict else (-30, -20, -12, -6, 0, 6, 12, 20, 30)
+            dys = (0,) if strict else (-12, -6, 0, 6, 12)
+            for ds in dss:
+                for dx in dxs:
+                    for dy in dys:
+                        pm = place(mm, s0 * ds, dx, dy, rb, sb)
+                        v = iou(pm, refm)
+                        if best is None or v > best[0]:
+                            best = (v, dict(az=az0 + daz, el=el0 + dl, s=s0 * ds, dx=dx, dy=dy), mm, img, sb)
+    v, p, mm, img, sb = best
+    return v, p, place(mm, p["s"], p["dx"], p["dy"], rb, sb), place(img, p["s"], p["dx"], p["dy"], rb, sb)
+
+
+def contour(mask):
+    e = np.zeros_like(mask)
+    e[1:-1, 1:-1] = mask[1:-1, 1:-1] & ~(mask[:-2, 1:-1] & mask[2:, 1:-1] & mask[1:-1, :-2] & mask[1:-1, 2:])
+    return e
+
+
+def silhouette(mid, ref_dir, out_dir, label="", free=False, strict=False):
+    import rendu
+    sys.path.insert(0, HERE)
+    cam = dict(getattr(__import__(mid), "CAM", {}))
+    path = os.path.join(ref_dir, rendu.REF_FILES[mid])
+    refm = ref_mask(path)
+    v, p, pm, pimg = fit(mid, refm, cam, free, strict)
+    ref_img = Image.open(path).convert("RGB").resize((W, H), Image.LANCZOS)
+    a = np.array(pimg).astype(float)
+    over = pm & ~refm
+    miss = refm & ~pm
+    a[over] = a[over] * 0.45 + np.array([40, 200, 60]) * 0.55
+    a[miss] = np.array([150, 40, 150])
+    ed = contour(refm)
+    ed = ed | np.roll(ed, 1, 0) | np.roll(ed, 1, 1)
+    a[ed] = (235, 30, 30)
+    left = np.array(ref_img).astype(float)
+    left[ed] = (235, 30, 30)
+    sheet = Image.new("RGB", (W * 2, H), (38, 41, 50))
+    sheet.paste(Image.fromarray(left.astype(np.uint8)), (0, 0))
+    sheet.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), (W, 0))
+    d = ImageDraw.Draw(sheet)
+    f = rendu.font(15)
+    d.text((10, 8), "Référence (contour en rouge)", fill=(240, 228, 200), font=f)
+    d.text((W + 10, 8), "Rendu calé : vert = en trop, magenta = manquant", fill=(240, 228, 200), font=f)
+    d.text((W + 10, H - 26), "%s IoU = %.3f  (az %d, el %d%s) %s" % (mid, v, p["az"], p["el"], ", calage strict" if strict else "",
+                                                                    label), fill=(240, 228, 200), font=f)
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, "silhouette_%s%s.png" % (mid, "_strict" if strict else ""))
+    sheet.save(out)
+    return v, p, out
+
+
+# ======================================================================== volumes arrondis
+
+def tranches(m, bone, name, axis, a0, a1, cu, cv, hu, hv, mat, n=6, p=2.0, plancher=0.5, c=0.3, dv=None, **kw):
+    """Masse en ellipse le long de axis (« z » : section (u, v) = (x, y) ; « x » : (z, y) ; « y » : (x, z)) : n
+    tranches à section octogonale (rbox) dont les demi-largeurs suivent (1 - |t|^p)^(1/p), sans descendre sous
+    plancher ; dv(t) décale le centre v de chaque tranche (ligne du dos ou du ventre). c : biseau en fraction du
+    plus petit côté de la tranche."""
+    L = (a1 - a0) / n
+    for i in range(n):
+        t = -1.0 + (2 * i + 1) / n
+        f = max(plancher, (1.0 - abs(t) ** p) ** (1.0 / p))
+        u, v = hu * f, hv * f
+        vv = cv + (dv(t) if dv else 0.0)
+        lo, hi = a0 + i * L, a0 + (i + 1) * L
+        if axis == "z":
+            frm, to = (cu - u, vv - v, lo), (cu + u, vv + v, hi)
+        elif axis == "x":
+            frm, to = (lo, vv - v, cu - u), (hi, vv + v, cu + u)
+        else:
+            frm, to = (cu - u, lo, vv - v), (cu + u, hi, vv + v)
+        m.rbox(bone, "%s_%d" % (name, i), frm, to, mat, c=c * 2 * min(u, v), axis=axis, **kw)
+
+
+def troncon(m, bone, name, y0, y1, x, z, r0, r1, mat, n=2, c=0.32, **kw):
+    """Membre en tronçon conique vertical : n étages à section octogonale, demi-largeurs (rx, rz) de r0 (en bas) à r1
+    (en haut)."""
+    r0, r1 = np.asarray(r0, float), np.asarray(r1, float)
+    h = (y1 - y0) / n
+    for i in range(n):
+        t = (i + 0.5) / n
+        rx, rz = r0 + (r1 - r0) * t
+        m.rbox(bone, "%s_%d" % (name, i), (x - rx, y0 + i * h, z - rz), (x + rx, y0 + (i + 1) * h, z + rz), mat,
+               c=c * 2 * min(rx, rz), axis="y", **kw)
+
+
+def tube(m, bone, name, pts, secs, mat, x=0.0, c=0.28, ext=0.3, mats=None, **kw):
+    """Cou ou queue en tube coudé dans le plan (y, z) : pts = points (y, z) de la ligne médiane, secs = sections
+    (largeur en x, épaisseur) en chaque point. Un tronçon octogonal (rbox, axe y) par intervalle, tourné sur la
+    tangente et allongé de ext x épaisseur à chaque bout pour fermer le coude : les tronçons se suivent sans marche."""
+    for i in range(len(pts) - 1):
+        (y0, z0), (y1, z1) = pts[i], pts[i + 1]
+        dy, dz = y1 - y0, z1 - z0
+        L = math.hypot(dy, dz)
+        a = math.degrees(math.asin(dz / L)) * (1 if dy >= 0 else -1)
+        w = (secs[i][0] + secs[i + 1][0]) / 2
+        dp = (secs[i][1] + secs[i + 1][1]) / 2
+        e = ext * dp
+        cy, cz = (y0 + y1) / 2, (z0 + z1) / 2
+        m.rbox(bone, "%s_%d" % (name, i), (x - w / 2, cy - L / 2 - e, cz - dp / 2), (x + w / 2, cy + L / 2 + e, cz + dp / 2),
+               mats[i] if mats else mat, c=c * min(w, dp), axis="y", rot=(a, 0, 0), origin=(x, cy, cz), ends=False, **kw)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ids", nargs="+")
+    ap.add_argument("--ref", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--label", default="")
+    ap.add_argument("--libre", action="store_true", help="cherche aussi l'angle de vue (pour information)")
+    ap.add_argument("--strict", action="store_true", help="même hauteur que la case et pieds alignés")
+    ap.add_argument("--assets", help="autre dossier assets (par exemple l'état d'avant, extrait de git)")
+    a = ap.parse_args()
+    if a.assets:
+        import rendu
+        rendu.ASSETS = a.assets
+    for mid in a.ids:
+        v, p, out = silhouette(mid, a.ref, a.out, a.label, a.libre, a.strict)
+        print("%s : IoU %.3f  az %s el %s échelle %.3f dx %s dy %s -> %s" % (mid, v, p["az"], p["el"], p["s"], p["dx"], p["dy"], out))
+
+
+if __name__ == "__main__":
+    main()
