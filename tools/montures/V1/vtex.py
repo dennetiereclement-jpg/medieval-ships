@@ -32,10 +32,10 @@ def mix(a, b, t):
 
 # ---------------------------------------------------------------- palette (relevee sur les images de reference)
 PAL = dict(
-    wood=rgb("9a6230"), wood_l=rgb("c48a44"), wood_ll=rgb("dcaa5e"), wood_d=rgb("6a3e1a"), wood_dd=rgb("40240e"),
-    dwood=rgb("6e5640"), dwood_l=rgb("94785a"), dwood_d=rgb("46362a"), dwood_dd=rgb("2a2019"),
+    wood=rgb("a0602c"), wood_l=rgb("c88a42"), wood_ll=rgb("dcaa5e"), wood_d=rgb("6a3e1a"), wood_dd=rgb("40240e"),
+    dwood=rgb("7a5234"), dwood_l=rgb("a07450"), dwood_d=rgb("4e3420"), dwood_dd=rgb("2e1e12"),   # 1.50.3 : bois plus chaud
     gold=rgb("d6a530"), gold_l=rgb("f2cf62"), gold_ll=rgb("fff0a8"), gold_d=rgb("986a1a"), gold_dd=rgb("5e3e0e"),
-    brass=rgb("c08c34"), brass_l=rgb("e2b45a"), brass_d=rgb("7e561c"),
+    brass=rgb("b48a40"), brass_l=rgb("d8b064"), brass_d=rgb("6e5a2c"),   # 1.50.3 : laiton patine
     iron=rgb("6e6a64"), iron_l=rgb("9c968c"), iron_ll=rgb("c4bdb0"), iron_d=rgb("46423e"), iron_dd=rgb("2a2826"),
     rust=rgb("8a5a30"),
     steel=rgb("b8ae94"), steel_l=rgb("d6cdb4"), steel_d=rgb("887c66"), steel_dd=rgb("564c40"),
@@ -152,6 +152,7 @@ def _planks(cv, base, light, dark, seam, ph=4, vertical=False, nails=True, knots
 
 def p_planks(cv):
     _planks(cv, PAL["wood"], PAL["wood_l"], PAL["wood_d"], PAL["wood_dd"])
+    _edge_shade(cv, top=0.1, bottom=0.16)      # 1.50.3 : reflet en haut, ombre en bas
 
 
 def p_planks_v(cv):
@@ -160,6 +161,7 @@ def p_planks_v(cv):
 
 def p_dplanks(cv):
     _planks(cv, PAL["dwood"], PAL["dwood_l"], PAL["dwood_d"], PAL["dwood_dd"])
+    _edge_shade(cv, top=0.1, bottom=0.16)      # 1.50.3 : reflet en haut, ombre en bas
 
 
 def p_dplanks_v(cv):
@@ -168,6 +170,7 @@ def p_dplanks_v(cv):
 
 def p_mplanks(cv):
     _planks(cv, PAL["mwood"], PAL["mwood_l"], PAL["mwood_d"], PAL["mwood_dd"], nails=False)
+    _edge_shade(cv, top=0.1, bottom=0.16)      # 1.50.3 : reflet en haut, ombre en bas
 
 
 def p_mplanks_v(cv):
@@ -194,6 +197,7 @@ def p_mpanel(cv):
 
 def p_mbeam_h(cv):
     _beam(cv, PAL["mwood_d"], PAL["mwood_l"], PAL["mwood_dd"], PAL["mwood_dd"])
+    _edge_shade(cv, top=0.1, bottom=0.16)      # 1.50.3 : reflet en haut, ombre en bas
 
 
 def p_mbeam_v(cv):
@@ -236,6 +240,7 @@ def _beam(cv, base, light, dark, seam, vertical=False):
 
 def p_beam_h(cv):
     _beam(cv, PAL["wood"], PAL["wood_ll"], PAL["wood_d"], PAL["wood_dd"])
+    _edge_shade(cv, top=0.1, bottom=0.16)      # 1.50.3 : reflet en haut, ombre en bas
 
 
 def p_beam_v(cv):
@@ -244,6 +249,7 @@ def p_beam_v(cv):
 
 def p_lbeam_h(cv):
     _beam(cv, PAL["wood_l"], PAL["wood_ll"], PAL["wood"], PAL["wood_d"])
+    _edge_shade(cv, top=0.1, bottom=0.16)      # 1.50.3 : reflet en haut, ombre en bas
 
 
 def p_lbeam_v(cv):
@@ -252,6 +258,7 @@ def p_lbeam_v(cv):
 
 def p_dbeam_h(cv):
     _beam(cv, PAL["dwood"], PAL["dwood_l"], PAL["dwood_d"], PAL["dwood_dd"])
+    _edge_shade(cv, top=0.1, bottom=0.16)      # 1.50.3 : reflet en haut, ombre en bas
 
 
 def p_dbeam_v(cv):
@@ -323,6 +330,15 @@ def p_darkiron(cv):
     _metal(cv, PAL["iron_d"], PAL["iron"], PAL["iron_dd"], pits=0.06)
 
 
+def _edge_shade(cv, top=0.14, bottom=0.2, rows=2):
+    """1.50.2 : reflet sur l'arete haute, ombre sur les rangs du bas (lecture des biseaux et des volumes)."""
+    a = cv.a[..., :3].astype(float)
+    a[0] = a[0] + (255.0 - a[0]) * top
+    for k in range(rows):
+        a[cv.h - 1 - k] *= 1.0 - bottom * (rows - k) / rows
+    cv.a[..., :3] = np.clip(a, 0, 255).astype(cv.a.dtype)
+
+
 def p_steel(cv):
     """Tole d'acier claire du fourgon : poussiere, coulures, quelques taches de rouille."""
     _metal(cv, PAL["steel"], PAL["steel_l"], PAL["steel_d"], k=4.0, pits=0.06, rust=0.015)
@@ -332,6 +348,7 @@ def p_steel(cv):
         y = rng.integers(0, cv.h)
         for k in range(rng.integers(3, 10)):
             cv.blend(x, y + k, PAL["steel_d"], 0.35)
+    _edge_shade(cv)
 
 
 def p_steelriv(cv):
@@ -368,6 +385,7 @@ def p_brassplate(cv):
         cv.a[:, (x + 1) % cv.w, :3] = mix(PAL["gold_d"], PAL["gold"], 0.4)
         for y in range(4, cv.h, 8):
             cv.rivet(x + 3, y, PAL["gold_l"], PAL["gold_ll"], PAL["gold_dd"])
+    _edge_shade(cv, top=0.2, bottom=0.18)
 
 
 def p_copper(cv):
@@ -526,6 +544,8 @@ def p_canvas(cv):
                 if d < 1 and rng.random() < 0.85 - d * 0.5:
                     a[j % h, i % w] = mix(a[j % h, i % w], PAL["canvas_s"], 0.35 * (1 - d) + 0.1)
     a += rng.normal(0, 3.0, a.shape)
+    for j in range(h):                              # 1.50.2 : ombre en bas de chaque laie
+        a[j] *= 1.0 - 0.16 * max(0.0, (j / h - 0.55) / 0.45)
     cv.a[..., :3] = a
 
 

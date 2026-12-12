@@ -36,9 +36,7 @@ WINS = (-0.85, 0.05, 0.95)   # fenetres etroites (centre z)
 SLITS = (-0.4, 0.5)          # meurtrieres (centre z)
 YW0, YW1 = 1.98, 2.34        # fenetres
 HEAD = 1.32                  # haut de la tete d'un joueur assis au-dessus du repere seat_*
-# dome : (demi-largeur, bas, haut, debord en z)
-DOME = [(XW + 0.02, YE + 0.1, YE + 0.24, 0.06), (1.1, YE + 0.24, YE + 0.38, 0.02),
-        (0.82, YE + 0.38, YE + 0.5, -0.02), (0.52, YE + 0.5, YE + 0.58, -0.06)]
+# dome (1.50.2) : voute de 7 troncons, de y = YE + 0,1 a YE + 0,58
 
 
 def build():
@@ -123,16 +121,22 @@ def build():
 
     # -------------------------------------------------- toit en dome de plaques dorees, arceaux sombres rivetes
     m.box(body, "corniche", (-XW - 0.12, YE, ZC0 - 0.12), (XW + 0.12, YE + 0.1, ZC1 + 0.12), "ironriv")
-    for k, (w, y0, y1, dz) in enumerate(DOME):
-        m.box(body, "toit", (-w, y0, ZC0 - dz), (w, y1, ZC1 + dz), "brassplate")
+    # 1.50.2 : dome bombe en 7 troncons de plaques tournes progressivement, pignons en bandes, bords biseautes
+    yd0, dh, dr = YE + 0.1, XW + 0.02, 0.48
+    hip = 0.18                                      # 1.50.3 : dome en croupe aux deux bouts, pignons lisses
+    L.arch(m, body, "toit", dh, yd0, dr, ZC0 - 0.06, ZC1 + 0.06, 7, 0.08, "brassplate", hip=hip)
+    for z0 in (ZC0 - 0.06, ZC1 + 0.06 - 0.08):
+        L.arch_gable(m, body, "toit_pignon", dh - hip, yd0, dr - hip, z0, z0 + 0.08, 0.08, "brassplate", n=6)
+    for sx in (-1, 1):                              # biseau de fer le long des deux egouts du dome
+        m.cbox(body, "biseau_toit", (sx * (dh + 0.02), yd0 + 0.02, (ZC0 + ZC1) / 2), (0.1, 0.1, ZC1 - ZC0 + 0.2),
+               "ironriv", rot=(0, 0, 45))
     for z in (-1.1, -0.38, 0.38, 1.14):
-        for k, (w, y0, y1, dz) in enumerate(DOME):
-            hw = 0.09 - 0.02 * k
-            m.box(body, "arceau", (-w - 0.02, y0, z - hw), (w + 0.02, y1 + 0.02, z + hw), "darkiron")
-            for sx in ((-1, 1) if k < 3 else ()):      # rivets saillants sur l'arceau, au bord des gradins
-                xr = sx * (w - 0.08)
-                m.box(body, "rivet", (xr - 0.025, y1 + 0.02, z - 0.025), (xr + 0.025, y1 + 0.05, z + 0.025), "iron")
-    ytop = DOME[-1][2]
+        L.arch(m, body, "arceau", dh + 0.03, yd0, dr + 0.03, z - 0.08, z + 0.08, 7, 0.042, "darkiron", ext=0.03)
+        pts = L.arch_pts(dh + 0.03, yd0, dr + 0.03, 7)
+        for k in (1, 2, 5, 6):                      # rivets saillants aux joints de l'arceau
+            px, py = pts[k]
+            m.cbox(body, "rivet", (px * 0.985, py + 0.005, z), (0.05, 0.05, 0.05), "iron", rot=(0, 0, 45))
+    ytop = yd0 + dr
     for i, z in enumerate((-0.74, 0.76)):
         m.box(body, "cheminee_pied", (-0.13, ytop, z - 0.13), (0.13, ytop + 0.06, z + 0.13), "darkiron")
         m.box(body, "cheminee", (-0.09, ytop + 0.06, z - 0.09), (0.09, ytop + 0.32, z + 0.09), "iron")
@@ -152,7 +156,7 @@ def build():
     m.box(body, "pont", (-1.0, YD - 0.12, ZD0), (1.0, YD, ZC0 - 0.08), {"all": "beam", "up": "floor"})
     sym(body, "ridelle_pont", 0.92, 1.0, YD, YD + 0.14, ZD0 + 0.12, ZC0 - 0.12, "dbeam")
     # pare-chocs en deux moities sous une traverse haute : la queue du triceratops passe dans l'echancrure
-    sym(body, "pare_choc", 0.24, 1.2, 1.04, YD + 0.06, ZD0 - 0.16, ZD0, {"all": "iron", "north": "ironriv"})
+    sym(body, "pare_choc", 0.24, 1.2, 1.11, YD + 0.06, ZD0 - 0.16, ZD0, {"all": "iron", "north": "ironriv"})  # 1.50.3 : releve
     m.box(body, "traverse_pc", (-0.24, 1.24, ZD0 - 0.03), (0.24, YD + 0.06, ZD0), {"all": "iron", "north": "ironriv"})
     for sx in (-1, 1):
         lo, hi = sorted((sx * 1.2, sx * 1.28))
@@ -232,10 +236,10 @@ def build():
     for sx in (-1, 1):
         a = np.array([sx * 0.93, 0.91, zv])
         b = np.array([sx * 1.04, 1.12, tipz])
-        m.beam(shaft, "brancard", a, b, 0.15, 0.16, "lbeam")
+        at = L.bent_beam(m, shaft, "brancard", a, b, (0, -0.1, 0), 0.15, 0.16, "lbeam")   # 1.50.3 : cintres en creux, sous le pare-chocs
         m.box(shaft, "bout", (b[0] - 0.1, b[1] - 0.1, b[2] - 0.12), (b[0] + 0.1, b[1] + 0.1, b[2] + 0.04), "gold")
         for t in (0.25, 0.5, 0.75):
-            p = a + (b - a) * t
+            p = at(t)
             m.box(shaft, "frette", (p[0] - 0.1, p[1] - 0.1, p[2] - 0.045), (p[0] + 0.1, p[1] + 0.1, p[2] + 0.045),
                   "ironriv")
         lo, hi = sorted((sx * 1.0, sx * 1.05))
@@ -253,6 +257,13 @@ def build():
     for i, (x, z, ry) in enumerate(((-0.8, -0.7, -90.0), (-0.8, 0.75, -90.0), (0.8, -0.7, 90.0), (0.8, 0.75, 90.0))):
         s = m.marker("seat_%d" % (i + 1), (x, yb + 0.06, z), body)
         s.rot = (0.0, ry, 0.0)
+    L.round_posts(m, ('angle', 'coin_toit'))            # 1.50.3 : montants d'angle en quart de rond
+    for sx in (-1, 1):                                  # bas des jupes galbe, rentrant sous la caisse
+        L.galbe(m, body, "galbe", XW, YJ - 0.02, ZC0 + 0.02, ZC1 - 0.02, sx, "steelriv", h=0.26, out=0.03, tuck=0.07)
+    for sx in (-1, 1):                                  # arete basse de la corniche abattue
+        m.cbox(body, "boudin", (sx * (XW + 0.12), YE + 0.005, (ZC0 + ZC1) / 2), (0.07, 0.07, ZC1 - ZC0 + 0.24),
+               "ironriv", rot=(0, 0, 45))
+    L.bevel(m, ("jupe_bord",), axis="z")
     return m
 
 

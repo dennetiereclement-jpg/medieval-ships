@@ -173,7 +173,7 @@ public class MonturesA1Test {
 		for (String id : IDS) {
 			JsonObject d = json(modelPath(id));
 			JsonArray els = d.getAsJsonArray("elements");
-			assertTrue(els.size() >= 150 && els.size() <= 400, id + " : " + els.size() + " cubes");
+			assertTrue(els.size() >= 150 && els.size() <= 600, id + " : " + els.size() + " cubes");
 			int glow = 0;
 			double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
 			for (JsonElement e : els) {

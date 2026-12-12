@@ -92,6 +92,7 @@ def spots(a, c, rng, mix=SPOT_MIX):
     """Taches douces : la couleur de la tache mêlée à la base, en paquets de 2 px au moins (pas de neige de pixels)."""
     h, w = a.shape[:2]
     b = _c(c["base"])
+    mix = c.get("mix", mix)  # contraste des taches : par défaut 0.55, plus franc si la matière le demande
     for col, d, smin, smax in c.get("spots", []):
         lo = 2 if min(w, h) >= 4 else 1
         m = blotches(w, h, rng, d * SPOT_DENSITY, max(lo, smin), max(lo, smax, smin))
@@ -295,6 +296,13 @@ def paint_shell(w, h, face, rng, c):
             for x in range(w):
                 if (x + off + (gu // 2) * (row % 2)) % gu == gu - 1 and y % gv != gv - 1:
                     a[y, x] *= dark
+        if c.get("relief"):
+            # écailles en relief : la première ligne de chaque rang éclairée, la dernière avant le joint ombrée
+            for y in range(h):
+                if y % gv == 0:
+                    a[y] *= 1.12
+                elif y % gv == gv - 2:
+                    a[y] *= 0.88
     return bevel(zone(a, face, 1.07, 0.82), face, 1.08, 0.84, 0.94)
 
 
@@ -455,7 +463,7 @@ class Model:
         return self.box(bone, name, center - size / 2, center + size / 2, mat, **kw)
 
     def rbox(self, bone, name, frm, to, mat, c=1.0, axis="z", corners="all", ends=True, hl=1.1, sh=0.86, rot=None,
-             origin=None, skip=(), cb=None, **kw):
+             origin=None, skip=(), cb=None, mat_top=None, **kw):
         """Volume arrondi : boîte dont les arêtes parallèles à axis sont coupées à 45° (largeur c). corners : 'all' (section
         octogonale), 'top' / 'bottom' (deux arêtes du haut / du bas ; pour axis='y' : 'front' / 'back'), ou liste de
         (su, sv) dans le plan de la section (u, v) = (x, y) pour axis z, (z, y) pour x, (x, z) pour y.
@@ -463,6 +471,7 @@ class Model:
         carrée de côté c.sqrt(2) tournée de 45° autour de axis, centrée sur le coin intérieur : une seule de ses faces sort,
         pile sur la diagonale du coin coupé (reflet hl pour un biseau du haut, ombre sh pour un biseau du bas). rot/origin
         tournent tout l'ensemble comme un cube ordinaire. cb : largeur des biseaux du dessous (coins v-) si elle diffère de c.
+        mat_top : matière de la bande et des biseaux du haut (un dos plus foncé, des écailles), sinon mat.
         Le volume reste dans la boîte d'origine."""
         frm, to = np.minimum(np.asarray(frm, float), np.asarray(to, float)), np.maximum(np.asarray(frm, float), np.asarray(to, float))
         A = "xyz".index(axis)
@@ -519,7 +528,8 @@ class Model:
                 b[V] = frm[V] + cl
             a[U] += cs_(sv) if (-1, sv) in cs else 0
             b[U] -= cs_(sv) if (1, sv) in cs else 0
-            out.append(self.box(bone, name + ("_h" if sv > 0 else "_b"), a, b, mat, rot=rot, origin=origin, skip=skip, **kw))
+            mt = mat_top if (sv > 0 and mat_top is not None) else mat
+            out.append(self.box(bone, name + ("_h" if sv > 0 else "_b"), a, b, mt, rot=rot, origin=origin, skip=skip, **kw))
         # barres de biseau : la face qui sort selon le coin (voir la docstring)
         face = {2: {(1, 1): "east", (-1, 1): "up", (-1, -1): "west", (1, -1): "down"},
                 0: {(1, 1): "up", (1, -1): "south", (-1, -1): "down", (-1, 1): "north"},
@@ -541,7 +551,8 @@ class Model:
             pw = o + Re @ (p - o) if rot is not None else p
             keep = {face[(su, sv)]} | (set(end_faces) if ends else set())
             g = hl if (A != 1 and sv > 0) else (sh if (A != 1 and sv < 0) else 1.0)
-            self.cbox(bone, "%s_biseau%d%d" % (name, su + 1, sv + 1), pw, size, mat, rot=euler_bb(Re @ R45), origin=pw,
+            mt = mat_top if (sv > 0 and mat_top is not None) else mat
+            self.cbox(bone, "%s_biseau%d%d" % (name, su + 1, sv + 1), pw, size, mt, rot=euler_bb(Re @ R45), origin=pw,
                       skip=tuple(f for f in FACES if f not in keep) + tuple(skip), gain=g, **kw)
         return out
 
@@ -653,8 +664,9 @@ class Model:
                 z = cz - length / 2 + length * (i + 1) / (straps + 1)
                 self.cbox(bone, "%s_sangle%d" % (name, i), (cx, cy, z), (2 * r + 0.3, 2 * r * 0.72 + 0.3, 0.8), strap_mat)
 
-    def horn(self, bone, name, base_c, direction, length, r0, r1, mat="ivory", segs=4, curve=(0, 0, 0)):
-        """Corne ou croc conique : segments de section décroissante le long de direction (courbée par curve)."""
+    def horn(self, bone, name, base_c, direction, length, r0, r1, mat="ivory", segs=4, curve=(0, 0, 0), round=0.0):
+        """Corne ou croc conique : segments de section décroissante le long de direction (courbée par curve).
+        round > 0 : section octogonale (arêtes coupées de round x rayon), sinon carrée."""
         p = np.asarray(base_c, float)
         d = np.asarray(direction, float)
         d /= np.linalg.norm(d)
@@ -668,7 +680,12 @@ class Model:
             c = p + dd * step / 2
             # orientation : axe local Y le long de dd
             rot = dir_to_rot(dd)
-            self.cbox(bone, "%s_%d" % (name, i), c, (2 * r, step * 1.12, 2 * r), mat, rot=rot, origin=c)
+            if round > 0 and r > 0.45:
+                h = np.array([r, step * 0.56, r])
+                self.rbox(bone, "%s_%d" % (name, i), c - h, c + h, mat, c=round * r, axis="y", corners="all", rot=rot,
+                          origin=c)
+            else:
+                self.cbox(bone, "%s_%d" % (name, i), c, (2 * r, step * 1.12, 2 * r), mat, rot=rot, origin=c)
             p = p + dd * step
 
     def chain(self, bone, name, p0, p1, links=6, mat="gold", size=0.9):

@@ -80,7 +80,7 @@ def build():
     L.crate(m, body, (-0.64, YP + 0.55, -0.22), (0.3, 0.3, 0.3), yaw=12)
     L.crate(m, body, (0.62, YP + 0.17, -0.22), (0.34, 0.34, 0.34))
     L.barrel(m, body, (0.62, YP + 0.15, 0.62), 0.14, 0.3)
-    m.box(body, "sac", (-0.78, YP, 0.76), (-0.38, YP + 0.2, 1.1), "sack")
+    L.sack(m, body, (-0.78, YP, 0.76), (-0.38, YP + 0.2, 1.1))
     m.box(body, "corde", (0.36, YP, 1.0), (0.82, YP + 0.1, 1.46), "rope")
     # citerne rouge a l'angle arriere droit
     tz, tx = ZB1 + 0.2, 0.74
@@ -114,9 +114,9 @@ def build():
             m.box(body, "angle_dore", (lo, YC - 0.03, z - 0.05), (hi, YC + 0.13, z + 0.05), "gold")
     # calandre de fer et pare-choc dore
     m.box(body, "calandre", (-0.7, YL + 0.06, ZC0 - 0.04), (0.7, YP - 0.1, ZC0), {"all": "darkiron", "north": "grille"})
-    m.box(body, "pare_choc", (-1.04, 0.5, -2.34), (1.04, 0.92, ZC0 - 0.04), {"all": "iron", "up": "ironriv"})
+    m.box(body, "pare_choc", (-1.04, 0.6, -2.34), (1.04, 0.92, ZC0 - 0.04), {"all": "iron", "up": "ironriv"})  # 1.50.2 : releve
     for x in (-0.6, 0.0, 0.6):
-        m.box(body, "plaque_pc", (x - 0.16, 0.56, -2.36), (x + 0.16, 0.86, -2.34), {"all": "gold", "north": "gearplate"})
+        m.box(body, "plaque_pc", (x - 0.16, 0.64, -2.36), (x + 0.16, 0.88, -2.34), {"all": "gold", "north": "gearplate"})
     for sx in (-1, 1):
         lo, hi = sorted((sx * 1.04, sx * 1.14))
         m.box(body, "embout_pc", (lo, 0.46, -2.38), (hi, 0.96, ZC0 - 0.04), "gold")
@@ -180,12 +180,14 @@ def build():
     m.box(crane, "contrepoids", (px - 0.2, YP + 0.08, pz - 0.44), (px + 0.2, YP + 0.36, pz - 0.18),
           {"all": "darkiron", "north": "ironriv"})
     arm = m.bone("crane_arm", crane, (px, YA, pz))
-    m.box(arm, "fleche", (px - 0.1, YA - 0.06, pz - 0.26), (px + 0.1, YA + 0.12, ZH + 0.14), "lbeam")
+    fz0, fz1 = pz - 0.26, ZH + 0.14                 # 1.50.2 : fleche galbee en trois troncons (bouts inchanges)
+    fat = L.bent_beam(m, arm, "fleche", (px, YA + 0.03, fz0), (px, YA + 0.03, fz1), (0, 0.14, 0), 0.2, 0.18, "lbeam")
     m.beam(arm, "jambe", (px, YA - 0.3, pz + 0.25), (px, YA - 0.06, pz + 0.75), 0.08, 0.08, "beam")
     m.box(arm, "embout_fleche", (px - 0.12, YA - 0.08, ZH + 0.14), (px + 0.12, YA + 0.14, ZH + 0.22), "gold")
     m.box(arm, "poulie", (px - 0.05, YA - 0.18, ZH - 0.07), (px + 0.05, YA - 0.06, ZH + 0.07), "iron")
     for z in (pz + 0.6, 1.2):
-        m.box(arm, "bague_fleche", (px - 0.12, YA - 0.08, z), (px + 0.12, YA + 0.14, z + 0.05), "brass")
+        dy = fat((z + 0.025 - fz0) / (fz1 - fz0))[1] - (YA + 0.03)
+        m.box(arm, "bague_fleche", (px - 0.12, YA - 0.1 + dy, z), (px + 0.12, YA + 0.16 + dy, z + 0.05), "brass")
     cr = m.bone("crate", arm, (px, YA - 0.18, ZH))
     yk = YA - 0.18
     m.box(cr, "crochet", (px - 0.04, yk - 0.18, ZH - 0.04), (px + 0.04, yk, ZH + 0.04), "iron")
@@ -224,21 +226,27 @@ def build():
     for sx in (-1, 1):
         a = np.array([sx * 0.9, 0.36, zv])        # brancards ecartes : l'ours (0,83 de demi-largeur) passe entre
         b = np.array([sx * 1.0, 1.25, tipz])
-        m.beam(shaft, "brancard", a, b, 0.13, 0.14, "lbeam")
+        at = L.bent_beam(m, shaft, "brancard", a, b, (0, -0.14, 0), 0.13, 0.14, "lbeam")  # 1.50.2 : cintres, bas sous le pare-choc
         m.box(shaft, "bout", (b[0] - 0.09, b[1] - 0.09, b[2] - 0.11), (b[0] + 0.09, b[1] + 0.09, b[2] + 0.03), "gold")
         for t in (0.35, 0.68):
-            p = a + (b - a) * t
+            p = at(t)
             m.box(shaft, "frette", (p[0] - 0.09, p[1] - 0.09, p[2] - 0.04), (p[0] + 0.09, p[1] + 0.09, p[2] + 0.04),
                   "iron")
         lo, hi = sorted((sx * 0.98, sx * 1.02))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
-    pal = a + (b - a) * 0.2
+    pal = at(0.2)
     m.box(shaft, "palonnier", (-0.84, pal[1] - 0.06, pal[2] - 0.06), (0.84, pal[1] + 0.06, pal[2] + 0.06), "beam")
     m.marker("hitch_0", HITCH, root)
 
     # -------------------------------------------------- places
     m.marker("seat_0", (-0.38, bench_y + 0.03, -0.69), body)
     m.marker("seat_1", (0.38, bench_y + 0.03, -0.69), body)
+    L.round_posts(m, ('coin_fer', 'angle_dore'))        # 1.50.3 : montants d'angle en quart de rond
+    L.bevel(m, ("ridelle",), axis="z")                  # aretes hautes du plateau abattues
+    L.bevel(m, ("ridelle_ar",), axis="x")
+    L.bevel_long(m, ("cadre_vitre",))
+    for sx in (-1, 1):                                  # bas de caisse galbe
+        L.galbe(m, body, "galbe", XB, YL - 0.02, ZW1 + 0.02, ZB1 - 0.1, sx, "planks", h=0.26, out=0.02, tuck=0.1)
     return m
 
 

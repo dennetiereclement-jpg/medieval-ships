@@ -64,18 +64,21 @@ def build():
         body.box("traverse", (-10.6, 9.0, z - 1.0), (10.6, 11.0, z + 1.0), "iron")
 
     # ------------------------------------------------------------ châssis et pare-chocs
-    body.box("chassis", (-14.5, 12.0, -26.0), (14.5, 17.0, ZR), {"*": "iron_d", "west": "iron_dr", "east": "iron_dr"})
+    # 1.50.3 : châssis et pare-chocs aux arêtes longues arrondies
+    V.rounded_bar(body, "chassis", (-14.5, 12.0, -26.0), (14.5, 17.0, ZR), 1.2,
+                  {"*": "iron_d", "west": "iron_dr", "east": "iron_dr"}, edge="iron_dr", axis="z")
     # arrière du châssis relevé en biseau (la caisse du bas n'est plus un bloc droit)
     body.box("chassis_queue", (-14.0, 12.0, ZR - 2.0), (14.0, 16.0, ZR + 5.0), {"*": "iron_d", "up": "wood_dv"},
              rot=(-30, 0, 0), origin=(0, 14.0, ZR - 1.0))
     for sx in (-1, 1):
         xa, xb = (-14.9, -14.5) if sx < 0 else (14.5, 14.9)
-        body.box("chassis_or", (xa, 15.4, -25.6), (xb, 16.4, ZR - 0.4), "gold")
+        body.box("chassis_or", (xa, 14.4, -25.6), (xb, 15.4, ZR - 0.4), "gold")
         for k in range(7):
             z = -22.0 + k * 7.6
             body.box("chassis_clou_%d" % k, (xa - 0.3 if sx < 0 else xa, 13.2, z), (xb if sx < 0 else xb + 0.3, 14.4, z + 1.2), "brass")
-    body.box("pare_chocs", (-15.0, 10.5, -36.0), (15.0, 16.0, -26.0),
-             {"*": "iron_d", "north": "wood_d+bands", "west": "wood_d+bands", "east": "wood_d+bands"})
+    V.rounded_bar(body, "pare_chocs", (-15.0, 10.5, -36.0), (15.0, 16.0, -26.0), 1.4,
+                  {"*": "iron_d", "north": "wood_d+bands", "west": "wood_d+bands", "east": "wood_d+bands"}, edge="wood_d",
+                  axis="x")
     body.box("pare_chocs_dessus", (-15.4, 16.0, -36.4), (15.4, 17.0, -26.0), "wood_dv")
     for sx in (-1, 1):
         body.box("pare_chocs_coin", (sx * 15.0 - 1.2 if sx > 0 else -16.2, 10.2, -37.0),
@@ -88,8 +91,9 @@ def build():
     V.lantern(body, "0", (-9.0, 33.4, -30.6), size=8.6, height=13.2, frame="iron", cap="brass", hang=1.4, glow="0")
 
     # ------------------------------------------------------------ caisson du mécanisme
-    body.box("mecanisme", (-12.0, 17.0, -26.0), (12.0, 33.0, -13.0),
-             {"*": "iron_d", "west": "wood_d+crate_iron", "east": "wood_d+crate_iron", "north": "wood_d+crate_iron"})
+    V.crate(body, "mecanisme", (-12.0, 17.0, -26.0), (12.0, 33.0, -13.0),
+            {"*": "iron_d", "west": "wood_d+crate_iron", "east": "wood_d+crate_iron", "north": "wood_d+crate_iron"},
+            b=1.2, top=True, edge="iron_plain")
     body.box("mecanisme_dessus", (-10.5, 33.0, -24.6), (10.5, 36.0, -14.4), {"*": "wood_l", "up": "wood_lh"})
     body.box("mecanisme_bord", (-12.4, 31.6, -26.4), (12.4, 32.8, -12.6), "gold")
     for k, z in enumerate((-22.0, -16.4)):
@@ -108,7 +112,8 @@ def build():
 
     # ------------------------------------------------------------ banquette des deux places
     body.box("plancher", (-12.0, 17.0, -13.0), (12.0, 17.6, 6.0), "wood_h")
-    body.box("banquette", (-11.0, 17.6, -7.0), (11.0, 23.0, 3.0), {"*": "wood_d", "up": "leather", "north": "wood_d+border"})
+    V.crate(body, "banquette", (-11.0, 17.6, -7.0), (11.0, 23.0, 3.0), {"*": "wood_d", "up": "leather", "north": "wood_d+border"},
+            b=1.0, edge="gold")
     body.box("dossier", (-11.0, 23.0, 3.0), (11.0, 31.0, 5.6), {"*": "wood_d", "north": "leather"})
     for sx in (-1, 1):
         face = "west" if sx < 0 else "east"
@@ -119,17 +124,20 @@ def build():
     # ------------------------------------------------------------ chargement : caisses dorées à coins de fer
     # 1.50.1 : trois caisses de hauteurs et de largeurs différentes en bas (silhouette moins rectangulaire), malle à
     # couvercle bombé devant, pile haute sous une bâche bombée derrière
-    body.box("caisse_bas_0", (-12.6, 17.0, 6.0), (12.6, 28.6, 14.0),
-             {"*": "wood_l", "west": "iron_plain+crate+motif", "east": "iron_plain+crate+motif", "north": "wood_l+crate_iron"})
-    body.box("caisse_bas_1", (-13.4, 17.0, 14.0), (13.4, 30.6, 21.6),
-             {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "up": "wood_lh"})
-    body.box("caisse_bas_2", (-12.8, 17.0, 21.6), (12.8, 29.6, ZR),
-             {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "south": "wood_l+crate_iron+motif"})
+    # 1.50.2 : caisses biseautées (arêtes abattues à 45° en fer ou en or), bas de caisse étagé devant et derrière
+    V.crate(body, "caisse_bas_0", (-12.6, 17.0, 6.0), (12.6, 28.6, 14.0),
+            {"*": "wood_l", "west": "iron_plain+crate+motif", "east": "iron_plain+crate+motif", "north": "wood_l+crate_iron"},
+            b=1.0, top=True, plinth="wood_dv", edge="iron_plain")
+    V.crate(body, "caisse_bas_1", (-13.4, 17.0, 14.0), (13.4, 30.6, 21.6),
+            {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "up": "wood_lh"}, b=1.0, edge="iron_plain")
+    V.crate(body, "caisse_bas_2", (-12.8, 17.0, 21.6), (12.8, 29.6, ZR),
+            {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "south": "wood_l+crate_iron+motif"},
+            b=1.0, top=True, plinth="wood_dv", edge="iron_plain")
     body.box("caisse_bas_biseau", (-12.4, 26.0, ZR - 3.2), (12.4, 29.4, ZR + 0.6), {"*": "wood_l", "up": "gold"},
              rot=(-45, 0, 0), origin=(0, 29.6, ZR))
-    body.box("caisse_haut_0", (-12.0, 30.0, 6.6), (12.0, 39.0, 15.8),
-             {"*": "wood_l", "west": "wood_l+crate_iron+motif", "east": "wood_l+crate_iron+motif",
-              "north": "wood_l+crate_iron", "up": "wood_lh"})
+    V.crate(body, "caisse_haut_0", (-12.0, 28.6, 6.6), (12.0, 39.0, 15.8),
+            {"*": "wood_l", "west": "wood_l+crate_iron+motif", "east": "wood_l+crate_iron+motif",
+             "north": "wood_l+crate_iron", "up": "wood_lh"}, b=1.0, top=False, edge="gold")
     V.arc_z(body, "couvercle", 0, 23.1, 20.0, 1.5, -30, 30, 15, 6.2, 16.2, {"*": "wood_l", "north": "gold", "south": "gold"})
     body.box("couvercle_comble_0", (-8.0, 39.0, 6.5), (8.0, 39.6, 15.9), "wood_d")
     body.box("couvercle_comble_1", (-6.0, 39.6, 6.5), (6.0, 40.4, 15.9), "wood_d")
@@ -139,15 +147,11 @@ def build():
         body.box("sangle_flanc", (sx * 12.0 - (0.4 if sx < 0 else 0), 30.0, 10.6), (sx * 12.0 + (0.4 if sx > 0 else 0), 38.6, 11.8),
                  "leather")
         body.box("serrure", (sx * 12.0 - (0.6 if sx < 0 else 0), 34.0, 13.2), (sx * 12.0 + (0.6 if sx > 0 else 0), 36.4, 14.8), "gold")
-    body.box("caisse_haut_1", (-13.0, 30.6, 15.8), (13.0, 42.0, ZR),
-             {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "north": "wood_l+crate_iron",
-              "south": "wood_l+crate_iron"})
-    body.box("malle_sommet", (-8.0, 42.0, 17.4), (8.0, 45.4, 26.6), {"*": "wood_r", "north": "wood_r+crate", "south": "wood_r+crate"})
-    for z in (6.0, 13.7, 21.3, ZR - 0.9):
-        for sx in (-1, 1):
-            xa = sx * (13.4 if 13.0 < z < 22.0 else 13.0)
-            body.box("coin_fer", (xa - 0.5 if sx < 0 else xa - 0.1, 16.8, z - 0.1), (xa + 0.1 if sx < 0 else xa + 0.5, 28.4, z + 0.7),
-                     "iron_plain")
+    V.crate(body, "caisse_haut_1", (-13.0, 30.6, 15.8), (13.0, 42.0, ZR),
+            {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "north": "wood_l+crate_iron",
+             "south": "wood_l+crate_iron"}, b=1.0, edge="gold")
+    V.crate(body, "malle_sommet", (-8.0, 42.0, 17.4), (8.0, 45.4, 26.6),
+            {"*": "wood_r", "north": "wood_r+crate", "south": "wood_r+crate"}, b=0.8, edge="brass")
 
     # bâche rouge bombée sur la pile du haut (voûte et rabats à glands d'or) et sur les flancs de la caisse du bas
     # (le pivot de cloth_0 est celui du contrat)

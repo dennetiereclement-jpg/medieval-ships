@@ -150,7 +150,7 @@ def build():
     for sx in (-1, 1):
         a = np.array([sx * 0.5, 0.36, zv])          # evases : les genoux du cheval passent entre les brancards
         b = np.array([sx * 0.94, 0.86, tipz])
-        m.beam(shaft, "brancard", a, b, 0.11, 0.12, "lbeam")
+        at = L.bent_beam(m, shaft, "brancard", a, b, (0, 0.12, 0), 0.11, 0.12, "lbeam")   # 1.50.2 : cintres
         lo, hi = sorted((sx * 0.58, sx * 0.62))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
         m.box(shaft, "bout", (b[0] - 0.075, b[1] - 0.075, b[2] - 0.09), (b[0] + 0.075, b[1] + 0.075, b[2] + 0.03),
@@ -159,13 +159,15 @@ def build():
         m.box(shaft, "pied", (b[0] - 0.08, 0.0, b[2] + 0.02), (b[0] + 0.08, 0.08, b[2] + 0.18), "dbeam")
         m.box(shaft, "frette", (b[0] - 0.07, 0.48, b[2] + 0.03), (b[0] + 0.07, 0.54, b[2] + 0.17), "iron")
         m.box(shaft, "frette", (b[0] - 0.07, 0.16, b[2] + 0.03), (b[0] + 0.07, 0.22, b[2] + 0.17), "iron")
-    pal = a + (b - a) * ((-1.45 - zv) / (tipz - zv))   # palonnier sous le pare-choc, devant la queue du cheval
+    pal = at((-1.45 - zv) / (tipz - zv))   # palonnier sous le pare-choc, devant la queue du cheval
     m.box(shaft, "palonnier", (-0.62, pal[1] - 0.055, pal[2] - 0.05), (0.62, pal[1] + 0.055, pal[2] + 0.05), "beam")
     m.marker("hitch_0", HITCH, root)
 
     # -------------------------------------------------- places
     m.marker("seat_0", (-0.34, bench_y + 0.03, 0.26), body)
     m.marker("seat_1", (0.34, bench_y + 0.03, 0.26), body)
+    L.round_posts(m, ('coin',))                         # 1.50.3 : montants d'angle en quart de rond
+    L.bevel_long(m, ("galon_av", "galon_fl", "galon_d", "galon_ar"))
     return m
 
 
