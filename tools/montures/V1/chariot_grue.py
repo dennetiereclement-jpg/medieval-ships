@@ -80,7 +80,7 @@ def build():
     L.crate(m, body, (-0.64, YP + 0.55, -0.22), (0.3, 0.3, 0.3), yaw=12)
     L.crate(m, body, (0.62, YP + 0.17, -0.22), (0.34, 0.34, 0.34))
     L.barrel(m, body, (0.62, YP + 0.15, 0.62), 0.14, 0.3)
-    m.box(body, "sac", (-0.78, YP, 0.76), (-0.38, YP + 0.2, 1.1), "sack")
+    L.sack(m, body, (-0.78, YP, 0.76), (-0.38, YP + 0.2, 1.1))
     m.box(body, "corde", (0.36, YP, 1.0), (0.82, YP + 0.1, 1.46), "rope")
     # citerne rouge a l'angle arriere droit
     tz, tx = ZB1 + 0.2, 0.74
@@ -241,7 +241,12 @@ def build():
     # -------------------------------------------------- places
     m.marker("seat_0", (-0.38, bench_y + 0.03, -0.69), body)
     m.marker("seat_1", (0.38, bench_y + 0.03, -0.69), body)
-    L.bevel(m, ('coin_fer', 'angle_dore'), axis="y")                  # 1.50.2 : aretes d'angle biseautees (baguettes a 45 deg)
+    L.round_posts(m, ('coin_fer', 'angle_dore'))        # 1.50.3 : montants d'angle en quart de rond
+    L.bevel(m, ("ridelle",), axis="z")                  # aretes hautes du plateau abattues
+    L.bevel(m, ("ridelle_ar",), axis="x")
+    L.bevel_long(m, ("cadre_vitre",))
+    for sx in (-1, 1):                                  # bas de caisse galbe
+        L.galbe(m, body, "galbe", XB, YL - 0.02, ZW1 + 0.02, ZB1 - 0.1, sx, "planks", h=0.26, out=0.02, tuck=0.1)
     return m
 
 

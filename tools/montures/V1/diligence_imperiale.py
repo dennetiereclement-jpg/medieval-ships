@@ -30,7 +30,7 @@ XW = 1.0                    # face exterieure des parois
 ZC0, ZC1 = -1.48, 1.52      # habitacle
 YE = 2.86                   # haut des parois (dessous de la corniche)
 YK = 3.02                   # haut de la corniche
-ROOF_RISE = 0.2             # 1.50.2 : fleche de la voute du toit
+ROOF_RISE = 0.35            # 1.50.3 : fleche de la voute du toit (plus marquee)
 XK = 1.12                   # debord de la corniche
 HITCH = [(-0.85, 0.0, -4.15), (0.85, 0.0, -4.15)]    # ecartes : le timon passe entre les harnais
 # repere final (la caisse est dessinee dans l'ancien repere ci-dessus, puis recalee, voir remap)
@@ -289,6 +289,22 @@ def build():
     L.arch(m, body, "toit", xr, yk, ROOF_RISE, ZC0 - 0.08, ZC1 + 0.08, 7, 0.07, {"all": "dplanks", "down": "mplanks"})
     for z0 in (ZC0 - 0.06, ZC1):
         L.arch_gable(m, body, "toit_pignon", xr, yk, ROOF_RISE, z0, z0 + 0.06, 0.07, "mplanks", n=6)
+    # 1.50.3 : corniche galbee qui deborde (gorge a 45 deg sous le debord, boudin sur l'arete haute)
+    xwn, xkn, ye = XW * KX, XK * KX, fy(YE)
+    for sx in (-1, 1):
+        m.cbox(body, "gorge", (sx * (xwn + 0.03), ye + 0.005, (ZC0 + ZC1) / 2), (0.085, 0.085, ZC1 - ZC0 + 0.2), "mbeam",
+               rot=(0, 0, 45))
+        m.cbox(body, "boudin", (sx * (xkn + 0.005), yk - 0.03, (ZC0 + ZC1) / 2), (0.07, 0.07, ZC1 - ZC0 + 0.26),
+               "trim", rot=(0, 0, 45))
+    for sz, zc in ((-1, ZC0 - 0.12), (1, ZC1 + 0.12)):
+        m.cbox(body, "gorge", (0.0, ye + 0.005, zc - sz * 0.09), (2 * xwn - 0.02, 0.085, 0.085), "mbeam", rot=(45, 0, 0))
+        m.cbox(body, "boudin", (0.0, yk - 0.03, zc + sz * 0.005), (2 * xkn + 0.02, 0.07, 0.07), "trim", rot=(45, 0, 0))
+    # 1.50.3 : bas de caisse galbe (la caisse rentre vers le bas en trois rangs), coupe au droit des portes
+    for sx in (-1, 1):
+        for z0, z1 in ((ZC0, -0.3), (0.3, ZC1)):
+            L.galbe(m, body, "galbe", xwn, yc - 0.04, z0, z1, sx, "mplanks", h=0.32, out=0.04, tuck=0.12)
+    # 1.50.3 : malle a couvercle bombe sur la galerie
+    L.trunk_lid(m, body, (0.0, fy(YK + ROOF_RISE + 0.44), -0.6), 0.9 * KX - 0.08, 0.5 - 0.08, rise=0.09)
 
     # -------------------------------------------------- trains : essieux fixes, roues hors des flancs sur fusees dorees
     for z, nm in ((ZFN, "essieu_av"), (ZRN, "essieu_ar")):
@@ -322,10 +338,10 @@ def build():
     shaft = m.bone("shaft", body, (0, 0.34, zp))
     p0 = np.array([0.0, 0.34, zp])
     tip = np.array([0.0, 1.28, HITCH[0][2] - 1.0])
-    m.beam(shaft, "timon", p0, tip, 0.13, 0.14, "lbeam")
+    tat = L.bent_beam(m, shaft, "timon", p0, tip, (0, -0.14, 0), 0.13, 0.14, "lbeam")  # 1.50.3 : timon cintre (creux)
     m.box(shaft, "pointe", tip + [-0.09, -0.09, -0.12], tip + [0.09, 0.09, 0.02], "gold")
     for t in (0.25, 0.55, 0.85):
-        p = p0 + (tip - p0) * t
+        p = tat(t)
         m.box(shaft, "frette", p + [-0.09, -0.09, -0.04], p + [0.09, 0.09, 0.04], "iron")
     m.box(shaft, "volee", (-1.0, 0.28, zp - 0.06), (1.0, 0.4, zp + 0.06), "beam")
     for sx in (-1, 1):
@@ -335,7 +351,9 @@ def build():
         m.box(shaft, "embout_volee", (lo, 0.26, zp - 0.08), (hi, 0.42, zp + 0.08), "gold")
     for i, h in enumerate(HITCH):
         m.marker("hitch_%d" % i, h, root)
-    L.bevel(m, ('angle_dore', 'coin_coffre'), axis="y")                  # 1.50.2 : aretes d'angle biseautees (baguettes a 45 deg)
+    L.round_posts(m, ('angle_dore', 'coin_coffre'))     # 1.50.3 : montants d'angle en quart de rond
+    L.bevel(m, ("moulure_b", "moulure_h", "cadre_pan", "cadre_porte"), axis="z")   # cadres en relief, biseautes
+    L.bevel_long(m, ("cadre_v", "cadre_pan", "cadre_porte"))
     return m
 
 
