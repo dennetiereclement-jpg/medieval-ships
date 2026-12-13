@@ -755,6 +755,73 @@ def rider_sheet(m, out):
     return out
 
 
+def _leg_quads(m, bones, pose):
+    saved = m.cubes
+    m.cubes = [(b, e) for b, e in saved if b in bones]
+    try:
+        return m.quads(pose)
+    finally:
+        m.cubes = saved
+
+
+def fentes(m, poses=None, k_px=3.0, r_px=6.0, seuil=2):
+    """(1.51) Fente visible entre le haut (leg_*) et le bas (leg_*_low et ses os) d'une patte. La patte seule est rendue
+    en orthographique, de profil et de face, au repos, genou plié seul (±45°) et aux poses extrêmes du socle qui plient
+    patte et genou (foulée, saut). Autour de l'articulation (colonnes à moins de r_px du pivot du genou, lignes à moins
+    de k_px, en px Blockbench), dans chaque colonne où le haut et le bas ont des pixels, le fond ne doit pas apparaître
+    entre le bas du haut et le haut du bas (seuil : nombre de pixels de fond). Une encoche du pli compte aussi.
+    Retourne [(patte, pose, vue, taille en px Blockbench)]."""
+    out = []
+    W = H = 220
+    for L in leg_names(m):
+        Lo = L + "_low"
+        if Lo not in m.groups:
+            continue
+        low_set = {b for b in m.order if Lo in m.chain(b)}
+        up_set = {L}
+        # repos, genou plié seul à ±45°, et les poses extrêmes du socle qui plient patte et genou ensemble (foulée ±25°
+        # genou -32°, saut) : le socle plie le genou au plus fort quand la patte passe sous le corps (voir extreme_poses)
+        ps = poses or ([("repos", {}), ("genou -45°", {Lo: (-45, 0, 0)}), ("genou +45°", {Lo: (45, 0, 0)})]
+                       + [(n, {b: r for b, r in p.items() if b in (L, Lo)}) for n, p in extreme_poses(m)
+                          if Lo in p and L in p])
+        q0 = _leg_quads(m, up_set | low_set, None)
+        for vname, d in (("profil", (1, 0, 0)), ("face", (0, 0, 1))):
+            v = view_ortho(q0, W, H, d, margin=1.9)
+            eye, tgt = np.array(v["eye"], float), np.array(v["target"], float)
+            fwd = (tgt - eye) / np.linalg.norm(tgt - eye)
+            right = np.cross(fwd, [0, 1, 0.0])
+            right /= np.linalg.norm(right)
+            up = np.cross(right, fwd)
+            sc = W / v["ortho"]
+            for pn, pose in ps:
+                masks = []
+                for st in (up_set, low_set):
+                    im = np.asarray(render(_leg_quads(m, st, pose), m.tex, W, H, **v)).astype(int)
+                    masks.append(np.abs(im - np.array(BG)).sum(-1) > 6)
+                U, Lw = masks
+                M = m.matrices(pose)
+                pv = M[Lo][:3, :3] @ m.pivot(Lo) + M[Lo][:3, 3]
+                pq = np.array([-pv[0] / 16, pv[1] / 16, -pv[2] / 16])
+                pr = H / 2 - ((pq - eye) @ up) * sc
+                pc = W / 2 + ((pq - eye) @ right) * sc
+                k = k_px / 16 * sc
+                r0, r1 = int(max(0, pr - k)), int(min(H, pr + k + 1))
+                kr = r_px / 16 * sc
+                worst = 0
+                for c in range(int(max(0, pc - kr)), int(min(W, pc + kr + 1))):
+                    ur = np.nonzero(U[r0:r1, c])[0]
+                    lr = np.nonzero(Lw[r0:r1, c])[0]
+                    if not len(ur) or not len(lr):
+                        continue
+                    ub, lt = ur.max() + r0, lr.min() + r0
+                    if lt > ub + 1:
+                        gap = (~(U[ub + 1:lt, c] | Lw[ub + 1:lt, c])).sum()
+                        worst = max(worst, int(gap))
+                if worst >= seuil:
+                    out.append((L, pn, vname, worst / sc * 16))
+    return out
+
+
 def verify(m, verbose=True):
     rp = rest_pairs(m)
     fl = flesh_names(m.id)
@@ -769,6 +836,9 @@ def verify(m, verbose=True):
         print("%s : %d poses vérifiées, %d avec intersection nouvelle" % (m.id, len(report), len(bad)))
         for nm, h in bad:
             print("  %-34s %s" % (nm, "; ".join("%s/%s x %s/%s %.2f px" % (b1, n1, b2, n2, d) for d, b1, n1, b2, n2 in h[:4])))
+        fe = fentes(m)
+        print("  fentes des pattes (haut / bas autour du genou, profil et face ; repos, genou ±45°, foulée, saut) : %s" % (
+            "aucune" if not fe else "; ".join("%s %s %s %.2f px" % f for f in fe)))
         print("  cavalier : %s" % ("aucune traversée" if not rc else "; ".join("%s %s -> %s/%s %.2f px" % (s, l, w[1], w[2], w[0]) for s, l, w in rc)))
     return report, rc
 
