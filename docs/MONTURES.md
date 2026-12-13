@@ -154,6 +154,62 @@ borne) :
 - **Collisions** : ni noclip ni bloc cassé ; la monture monte `pas_hauteur`, tombe par gravité, ne vole jamais (pas de
   saut infini).
 
+## Allures (1.51.0)
+
+Les dix animaux et les animaux des attelés marchent avec le même moteur (`MontureAllure`, Java pur, sans allocation par
+image, appelé par `MontureRig`) ; les véhicules gardent leur animation (`poseVehicle`).
+
+**La foulée vient des pattes.** La phase de l'allure avance du chemin des pieds divisé par la foulée ; la foulée est le
+balayage d'un pied posé divisé par sa part d'appui, et ce balayage est la course que la patte peut vraiment faire au sol :
+lue dans le modèle (pivots `leg_*` à l'épaule ou à la hanche, `leg_*_low` au coude, au genou ou au jarret, bas des pieds),
+sans dépasser les bornes vérifiées (±35° la patte, ±45° le genou), corps un peu accroupi comme l'allure le veut. Aucune
+dimension n'est écrite dans le code : si une équipe déplace un pivot, la foulée suit. Un pied posé recule donc sous le
+corps exactement à la vitesse du sol (les essais mesurent un glissement de 0 à 3 % du chemin au pas, au trot et au galop,
+10 % au plus pour les postérieurs du loup au galop). En virage, chaque pied balaie le chemin du sol sous lui (une bête qui
+tourne sur place piétine ; un animal attelé tourne autour de son véhicule).
+
+**La table des allures** (une ligne par famille ; une fiche inconnue prend la famille de son champ `allure` :
+`quadrupede` → cheval, `lourd` → lourd, `bipede` → oiseau, `rampant` → tortue) :
+
+| Famille | Fiches | Pas | Trot | Galop |
+|---|---|---|---|---|
+| cheval | `cheval_mecanique` | quatre temps, séquence latérale | diagonales, courte suspension | croisé, quatre battues, suspension, nez qui pompe |
+| sanglier | `sanglier_mecanique` | quatre temps, pattes courtes | diagonales vives | croisé |
+| canidé | `loup_vapeur` | quatre temps | diagonales | rotatoire bondissant, deux suspensions, dos qui fléchit |
+| félin | `smilodon_vapeur` | bas, appuis longs | diagonales | rotatoire bondissant, dos très souple |
+| ours | `ours_mecanique` | lourd, le corps roule | sans suspension | pesant |
+| lourd | `triceratops_mecanique` | lourd, appuis très longs | sans suspension | pesant, presque sans suspension |
+| chameau | `chameau_vapeur` | quatre temps | **amble** : les deux pattes d'un même côté ensemble, roulis | croisé |
+| oiseau | `raptor_mecanique`, `coureur_vapeur` | bipède, genou vers l'arrière | course | course avec suspension |
+| tortue | `tortue_mecanique` | rame en diagonale, pattes qui s'écartent en l'air | idem, plus vite | idem |
+
+Les quatre colonnes (pas, trot, petit galop, galop) se mélangent selon la vitesse : les décalages des pattes glissent
+d'une allure à l'autre, la pose ne saute jamais.
+
+**Les pieds** ont une mémoire d'une image à l'autre : posé, un pied est collé au sol ; levé, il décrit son arc (le genou se
+plie d'abord, se déplie avant la pose) jusqu'au point de pose suivant. À l'arrêt, le dernier pas se finit, puis les pieds
+restés de travers se replacent un à un et les pattes reviennent au repos ; au départ, l'allure reprend sans à-coup ; en
+reculant, les pieds se posent derrière (au pas). Le pli de chaque patte se fait dans le sens du modèle (un genou déjà plié
+garde son sens ; une patte droite plie vers l'arrière à l'avant, comme le carpe du cheval, vers l'avant à l'arrière, comme
+le jarret). Aucune articulation ne tourne plus vite qu'une vraie (3000°/s en appui, 2400°/s en l'air).
+
+**Le corps** suit les pieds posés (hauteur, tangage, roulis ajustés pour que les hanches restent à portée), s'accroupit un
+peu en marche, amortit aux allures courues (les jarrets plient au milieu de l'appui), tangue au galop bondissant, roule au
+pas lourd et à l'amble, garde sa hauteur pendant la suspension du trot, se penche dans les virages et selon
+l'accélération ; en saut, les pattes se replient et la réception comprime. Le cou compense le tangage (la tête garde
+l'horizon), hoche au rythme de l'allure ; la queue suit.
+
+**Les bruits de pas** (`MontureClientFx`) tombent sur les appuis réels : la fonction pure `MontureAllure.touchdowns` donne
+les pieds posés entre deux phases, sur la phase même que le rendu utilise (l'entité la compte pour la monture et pour son
+animal attelé) : quatre bruits par cycle au pas d'un quadrupède, deux au trot et à l'amble (deux pieds posés ensemble font
+un bruit un peu plus fort), quatre battues au galop, deux pour un bipède ; plus fort aux allures vives, plus grave et plus
+fort pour les lourds. Les réglages `montures.sons` et `montures.volume` s'appliquent toujours.
+
+**Limites.** Pas de pente : le moteur ne connaît que le cap de l'entité, le corps reste horizontal (les pieds touchent le
+plan de l'entité). Le raptor et la tortue ont une cadence vive à la course (leur course praticable est courte : bornes des
+genoux et long pied du raptor). Au pas, un pied peut se soulever d'un pixel ou deux aux extrémités de sa course (il touche
+alors par la pince ou par le talon).
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :

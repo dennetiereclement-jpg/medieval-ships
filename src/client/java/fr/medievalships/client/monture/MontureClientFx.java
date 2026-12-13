@@ -19,6 +19,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
+import fr.medievalships.client.model.MontureAllure;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.monture.MontureFiche;
 import fr.medievalships.core.monture.MontureMotion;
@@ -88,19 +89,16 @@ public final class MontureClientFx {
 		ShipPose pose = m.pose();
 		MontureFiches.Entry ae = MontureFiches.animal(f);
 		MontureFiche voice = f.sorte() == MontureFiche.Sorte.ANIMAL ? f : ae == null ? null : ae.fiche();
-		// les foulées : deux posers de patte par cycle d'allure (quatre pattes : deux bruits par foulée suffisent)
+		// les foulées (1.51.0, allures) : un bruit quand un pied se pose, à la phase où le rendu le pose (celle que l'entité
+		// compte) : quatre temps au pas, deux au trot et à l'amble, des battues rapprochées au galop, en piétinant sur place ;
+		// plus fort aux allures vives, plus grave et plus fort pour les lourds
 		if (voice != null) {
 			double phase;
 			double ax = 0, az = 0;
 			if (voice == f) {
 				phase = m.gaitPhase(1f);
 			} else {
-				double t = m.travelled(1f);
-				if (!Double.isNaN(fx.lastAnimalTravel)) {
-					fx.animalPhase += Math.abs(t - fx.lastAnimalTravel) / Math.max(0.1, fr.medievalships.client.model.MontureRig.stride(voice, ratio));
-				}
-				fx.lastAnimalTravel = t;
-				phase = fx.animalPhase;
+				phase = m.animalGaitPhase(1f);
 				MontureFiches.Entry own = MontureFiches.get(f.id());
 				if (own != null) {
 					List<double[]> pos = MontureMotion.animalPositions(f, own.info());
@@ -110,13 +108,16 @@ public final class MontureClientFx {
 					}
 				}
 			}
-			int steps = 2;
-			if (!Double.isNaN(fx.lastPhase) && Math.abs(m.forwardSpeed()) > 0.01) {
-				int before = (int) Math.floor(fx.lastPhase * steps), after = (int) Math.floor(phase * steps);
-				if (after != before) {
+			if (!Double.isNaN(fx.lastPhase) && phase > fx.lastPhase && phase - fx.lastPhase < 1.5) {
+				MontureAllure.Style style = MontureAllure.style(voice);
+				double vr = voice == f ? ratio : MontureAllure.animalRatio(f, voice, ratio);
+				double walk = MontureAllure.walkRatio(voice);
+				int down = MontureAllure.touchdowns(style, vr, walk, fx.lastPhase, phase);
+				if (down != 0) {
+					// deux pieds posés ensemble (le trot, l'amble) : un seul bruit, un peu plus fort
 					double[] w = pose.toWorld(ax, 0.1, az);
-					float vol = (float) ((voice.allure() == MontureFiche.Allure.LOURD ? 0.55 : 0.4) + 0.4 * ratio);
-					float pitch = (float) (0.9 + 0.15 * RANDOM.nextDouble() + (voice.allure() == MontureFiche.Allure.LOURD ? -0.15 : 0));
+					float vol = (float) (MontureAllure.stepVolume(style, vr, walk) * (Integer.bitCount(down) > 1 ? 1.2 : 1.0));
+					float pitch = (float) (MontureAllure.stepPitch(style) + 0.12 * RANDOM.nextDouble());
 					String pas = voice.son("pas");
 					if (pas != null) {
 						play(world, pas, w[0], w[1], w[2], vol * volume, pitch);

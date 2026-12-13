@@ -37,6 +37,11 @@ public final class MontureModelInfo {
 	private final double[] bounds;
 	private final Map<String, Double> wheelRadii;
 	private final int cubes;
+	/**
+	 * 1.51.0 (équipe R) : la longueur des pattes et la distance des pieds au centre (blocs ; 0 : pas de pattes), ce qu'une patte
+	 * tendue gagne sur sa hauteur au repos (rapport ≥ 1).
+	 */
+	private double legLength, legReach, legSlack = 1;
 
 	private MontureModelInfo(Set<String> bones, double[][] seats, Map<Integer, double[]> hitches, List<double[]> smokes, double[] bounds,
 			Map<String, Double> wheelRadii, int cubes) {
@@ -95,8 +100,25 @@ public final class MontureModelInfo {
 				radii.put(r.getKey(), Math.max(0.05, (s[1] - s[0]) / 2));
 			}
 		}
-		return new MontureModelInfo(Collections.unmodifiableSet(w.bones), seats, Collections.unmodifiableMap(new TreeMap<>(w.hitches)),
+		MontureModelInfo info = new MontureModelInfo(Collections.unmodifiableSet(w.bones), seats, Collections.unmodifiableMap(new TreeMap<>(w.hitches)),
 				Collections.unmodifiableList(new ArrayList<>(w.smokes.values())), bounds, Collections.unmodifiableMap(radii), w.cubes);
+		double shortest = Double.MAX_VALUE, far = 0, slack = Double.MAX_VALUE;
+		for (double[] l : w.legs.values()) {
+			if (l[3] < l[1]) {
+				double h = l[1] - l[3];
+				shortest = Math.min(shortest, h);
+				far = Math.max(far, Math.hypot(l[0], l[2]));
+				// tendue : hanche → genou, puis genou → sol
+				double reach = Double.isNaN(l[4]) ? h : Math.hypot(l[1] - l[4], l[2] - l[5]) + Math.max(0, l[4] - l[3]);
+				slack = Math.min(slack, Math.max(1, reach / h));
+			}
+		}
+		if (shortest < Double.MAX_VALUE && shortest > 1e-3) {
+			info.legLength = shortest;
+			info.legReach = far;
+			info.legSlack = slack;
+		}
+		return info;
 	}
 
 	/** Le modèle de secours (absent, illisible) : celui de {@link MontureFallbackModel}, à la taille de la fiche. */
@@ -174,6 +196,28 @@ public final class MontureModelInfo {
 	}
 
 	/**
+	 * 1.51.0 (équipe R) : la longueur des pattes (blocs, à l'échelle de la fiche) : pour la plus courte des pattes
+	 * {@code leg_fl, leg_fr, leg_bl, leg_br, leg_l, leg_r}, la hauteur de son pivot (l'épaule, la hanche) au-dessus du bas de
+	 * ses cubes ; 0 sans pattes. La foulée des allures en vient ({@code client.model.MontureAllure}).
+	 */
+	public double legLength() {
+		return legLength;
+	}
+
+	/** 1.51.0 (équipe R) : la plus grande distance à l'horizontale d'un pivot de patte au centre du modèle (blocs ; 0 sans pattes). */
+	public double legReach() {
+		return legReach;
+	}
+
+	/**
+	 * 1.51.0 (équipe R) : ce qu'une patte tendue gagne sur sa hauteur au repos (hanche → genou → sol, rapporté à la hauteur de
+	 * la hanche ; le plus petit des pattes, 1 pour une patte droite) : la portée d'un pas.
+	 */
+	public double legSlack() {
+		return legSlack;
+	}
+
+	/**
 	 * Les os obligatoires du contrat qui manquent : {@code root}, {@code body}, {@code seat_0} ; un animal : {@code neck},
 	 * {@code head} et ses pattes ({@code leg_l/leg_r} pour un bipède, les quatre {@code leg_*} sinon) ; un véhicule : au
 	 * moins une roue {@code wheel_*} ou un patin {@code skid_*}.
@@ -206,6 +250,7 @@ public final class MontureModelInfo {
 	// ------------------------------------------------------------------ lecture de l'arbre
 
 	private static final class Walk {
+		static final Set<String> LEGS = Set.of("leg_fl", "leg_fr", "leg_bl", "leg_br", "leg_l", "leg_r");
 		final Map<String, JsonObject> elements;
 		final double k;
 		final Set<String> bones = new LinkedHashSet<>();
@@ -216,6 +261,9 @@ public final class MontureModelInfo {
 		final double[] max = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
 		/** Par roue : {yMin, yMax} de ses cubes (blocs). */
 		final Map<String, double[]> wheelSpan = new LinkedHashMap<>();
+		/** 1.51.0 : par patte {@code leg_*} : {x, y, z} de son pivot, le bas de ses cubes, {y, z} du pivot de son genou (blocs). */
+		final Map<String, double[]> legs = new LinkedHashMap<>();
+		private String leg;
 		int cubes;
 
 		Walk(Map<String, JsonObject> elements, double k) {
@@ -245,6 +293,15 @@ public final class MontureModelInfo {
 			if (g.has("visibility") && g.get("visibility").isJsonPrimitive() && !g.get("visibility").getAsBoolean()) {
 				return;
 			}
+			String outer = leg;
+			if (leg == null && LEGS.contains(name) && !legs.containsKey(name)) {
+				leg = name;
+				legs.put(name, new double[] {o[0], o[1], o[2], Double.MAX_VALUE, Double.NaN, Double.NaN});
+			} else if (leg != null && name.equals(leg + "_low")) {
+				double[] l = legs.get(leg);
+				l[4] = o[1];
+				l[5] = o[2];
+			}
 			if (g.has("children") && g.get("children").isJsonArray()) {
 				for (JsonElement c : g.getAsJsonArray("children")) {
 					if (c.isJsonObject()) {
@@ -254,6 +311,7 @@ public final class MontureModelInfo {
 					}
 				}
 			}
+			leg = outer;
 		}
 
 		void cube(JsonObject el, String wheel) {
@@ -272,6 +330,10 @@ public final class MontureModelInfo {
 				double[] s = wheelSpan.get(wheel);
 				s[0] = Math.min(s[0], Math.min(a[1], b[1]));
 				s[1] = Math.max(s[1], Math.max(a[1], b[1]));
+			}
+			if (leg != null) {
+				double[] l = legs.get(leg);
+				l[3] = Math.min(l[3], Math.min(a[1], b[1]));
 			}
 			cubes++;
 		}

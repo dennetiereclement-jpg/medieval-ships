@@ -40,6 +40,7 @@ import net.minecraft.world.explosion.Explosion;
 
 import fr.medievalships.caravan.CaravanInputLatch;
 import fr.medievalships.caravan.CaravanTerrain;
+import fr.medievalships.client.model.MontureAllure;
 import fr.medievalships.client.model.MontureRig;
 import fr.medievalships.core.ServerSettings;
 import fr.medievalships.core.ShipPose;
@@ -98,6 +99,13 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	/** 1.51.0 (équipe Z) : ce que le client garde des réactions de cette monture (client seulement). */
 	@Nullable
 	public Object vieClient;
+	/**
+	 * 1.51.0 (allures) : les pattes du modèle de la monture et de son animal attelé, posées par le rendu (client seulement) ;
+	 * la phase des allures avance alors de la foulée de ces pattes (ses pieds posés ne glissent pas), sinon de celle que dit
+	 * la fiche.
+	 */
+	@Nullable
+	public volatile MontureAllure.Moteur gaitEngine, animalGaitEngine;
 
 	// ---- serveur
 	@Nullable
@@ -131,6 +139,8 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	private boolean clientStarted;
 	private double travelledClient, lastTravelledClient;
 	private double phaseClient, lastPhaseClient;
+	private double animalPhaseClient, lastAnimalPhaseClient, animalPivotClient;
+	private int animalPivotGeneration = -1;
 	private double gearClient, lastGearClient;
 	private double boomClient, lastBoomClient;
 	private double steerClient, airClient, accelClient;
@@ -591,8 +601,9 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		double top = Math.max(0.01, dataTracker.get(TOP));
 		double ratio = Math.min(1, Math.abs(speed) / top);
 		lastPhaseClient = phaseClient;
+		lastAnimalPhaseClient = animalPhaseClient;
 		if (f != null) {
-			phaseClient += Math.abs(speed) / MontureRig.stride(f, ratio);
+			gaitTick(f, speed, ratio);
 		}
 		lastGearClient = gearClient;
 		gearClient += 0.8 + 40 * Math.abs(speed) + 6 * dataTracker.get(ENGINE);
@@ -616,6 +627,28 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		}
 	}
 
+	/**
+	 * 1.51.0 (allures) : la phase de la monture et celle de son animal attelé avancent du chemin des pieds divisé par leur
+	 * foulée (en virage aussi : la bête piétine en tournant sur place) ; le rendu et les bruits de pas lisent les mêmes.
+	 */
+	private void gaitTick(MontureFiche f, double speed, double ratio) {
+		MontureFiches.Entry own = MontureFiches.get(f.id());
+		phaseClient += MontureAllure.tickStep(f, own == null ? null : own.info(), gaitEngine, speed, turnClient, ratio, 0);
+		MontureFiches.Entry ae = f.animaux() > 0 ? MontureFiches.animal(f) : null;
+		if (ae == null) {
+			return;
+		}
+		if (animalPivotGeneration != MontureFiches.generation() && own != null) {
+			// les animaux tournent autour du véhicule : le centre du virage est derrière eux
+			List<double[]> pos = MontureMotion.animalPositions(f, own.info());
+			animalPivotClient = pos.isEmpty() ? 0 : Math.max(0, -pos.get(0)[2]);
+			animalPivotGeneration = MontureFiches.generation();
+		}
+		MontureFiche af = ae.fiche();
+		animalPhaseClient += MontureAllure.tickStep(af, ae.info(), animalGaitEngine, speed, turnClient, MontureAllure.animalRatio(f, af, ratio),
+				animalPivotClient);
+	}
+
 	// ------------------------------------------------------------------ lu par le rendu, les sons, les tests
 
 	public double travelled(float tickDelta) {
@@ -624,6 +657,16 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 
 	public double gaitPhase(float tickDelta) {
 		return MathHelper.lerp(tickDelta, lastPhaseClient, phaseClient);
+	}
+
+	/** 1.51.0 : la phase des allures de l'animal attelé (le rendu et ses bruits de pas). */
+	public double animalGaitPhase(float tickDelta) {
+		return MathHelper.lerp(tickDelta, lastAnimalPhaseClient, animalPhaseClient);
+	}
+
+	/** 1.51.0 : la distance (blocs) du centre d'un virage derrière l'animal attelé. */
+	public double animalPivot() {
+		return animalPivotClient;
 	}
 
 	public double gearPhase(float tickDelta) {
