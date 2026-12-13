@@ -16,6 +16,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
 import fr.medievalships.client.model.BbModel;
+import fr.medievalships.client.model.MontureAllure;
 import fr.medievalships.client.model.MontureRig;
 import fr.medievalships.core.monture.MontureFiche;
 import fr.medievalships.core.monture.MontureMotion;
@@ -47,8 +48,6 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		final MontureRig.State[] animalRigs = new MontureRig.State[ANIMALS];
 		double[][] animalPos = new double[0][];
 		int animalPosGeneration = Integer.MIN_VALUE;
-		double lastDistance = Double.NaN;
-		final double[] animalPhase = new double[ANIMALS];
 		float lean, articulation;
 
 		View() {
@@ -140,13 +139,21 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		r.rough = 0;
 		r.air = entity.air();
 		r.details = details;
+		// 1.51.0 (allures) : la foulée des pattes du modèle (la phase de l'entité avance d'autant : les pieds posés ne glissent
+		// pas) et la mémoire des pieds, avancée une fois par image avant d'être posée
+		MontureRig poser = state.lod && m.lodRig() != null ? m.lodRig() : m.rig();
+		entity.gaitEngine = m.rig().moteur();
+		MontureAllure.Moteur engine = poser.moteur();
+		r.stride = engine != null && engine.hasLegs() ? engine.stride(ratio, r.walkRatio) : 0;
+		r.pivot = 0;
+		if (state.animate) {
+			poser.advance(r);
+		}
 		// les animaux attelés : un peu tournés dans les virages (les brancards suivent)
 		float artTarget = (float) MathHelper.clamp(entity.steer() * 14.0 * Math.min(1.0, 0.3 + ratio), -15, 15);
 		v.articulation += (artTarget - v.articulation) * 0.15f;
 		r.articulation = v.articulation;
 		MontureFiches.Entry ae = MontureFiches.animal(f);
-		double dd = Double.isNaN(v.lastDistance) ? 0 : distance - v.lastDistance;
-		v.lastDistance = distance;
 		if (ae != null && f.animaux() > 0) {
 			MontureModels.Model am = MontureModels.of(ae.fiche());
 			MontureFiches.Entry own = MontureFiches.get(f.id());
@@ -158,17 +165,28 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 				}
 				state.animal = am;
 				state.animals = Math.min(ANIMALS, Math.min(f.animaux(), v.animalPos.length));
-				double stride = MontureRig.stride(ae.fiche(), ratio);
 				MontureFiche af = ae.fiche();
+				// 1.51.0 (allures) : chaque animal à sa propre allure (sa vitesse rapportée à sa course), à la phase que
+				// l'entité compte pour lui (ses bruits de pas aussi), avec sa mémoire des pieds
+				MontureAllure.Moteur ame = am.rig().moteur();
+				entity.animalGaitEngine = ame;
+				double aRatio = MontureAllure.animalRatio(f, af, ratio);
+				double aWalk = MontureAllure.walkRatio(af);
+				double aPhase = entity.animalGaitPhase(tickProgress);
 				for (int i = 0; i < state.animals; i++) {
-					v.animalPhase[i] += Math.abs(dd) / Math.max(0.1, stride);
 					MontureRig.State a = v.animalRigs[i];
 					a.copyFrom(r);
-					a.phase = v.animalPhase[i] + 0.13 * i;
+					a.ratio = aRatio;
+					a.walkRatio = aWalk;
+					a.phase = aPhase + 0.13 * i;
+					a.stride = ame != null && ame.hasLegs() ? ame.stride(aRatio, aWalk) : 0;
+					a.pivot = entity.animalPivot();
 					a.seed = r.seed + 11.0 * (i + 1);
-					a.walkRatio = af.vitesse().course() > 0 ? MathHelper.clamp(af.vitesse().pas() / af.vitesse().course(), 0.1, 0.9) : 0.4;
 					a.articulation = 0;
 					a.engine = Math.min(1, 0.3 + ratio);
+					if (state.animate) {
+						am.rig().advance(a);
+					}
 				}
 			}
 		}

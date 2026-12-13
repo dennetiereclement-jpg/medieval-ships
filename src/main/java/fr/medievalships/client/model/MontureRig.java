@@ -73,6 +73,14 @@ public final class MontureRig {
 		/** Les petits détails animés (mécanismes, lanternes, tissus) ? Au-delà de la distance des détails : non. */
 		public boolean details = true;
 
+		// ---- allures (R), 1.51.0 : la foulée, le centre du virage, la mémoire des pieds ({@link MontureAllure})
+		/** La foulée qui a fait avancer {@link #phase} (blocs par cycle ; 0 : tirée des pattes du modèle). */
+		public double stride;
+		/** Le centre du virage, en arrière de la monture (blocs ; 0 : son propre centre ; un animal attelé : le véhicule). */
+		public double pivot;
+		/** Les pieds d'une image à l'autre ({@link MontureRig#advance}) : propres à chaque monture, jamais copiés. */
+		public final MontureAllure.Pieds pieds = new MontureAllure.Pieds();
+
 		public void copyFrom(State s) {
 			distance = s.distance;
 			speed = s.speed;
@@ -92,11 +100,10 @@ public final class MontureRig {
 			rough = s.rough;
 			air = s.air;
 			details = s.details;
+			stride = s.stride;
+			pivot = s.pivot;
 		}
 	}
-
-	/** Les pattes : 0 avant gauche, 1 avant droite, 2 arrière gauche, 3 arrière droite ; bipède : 0 gauche, 1 droite. */
-	private static final double[] WALK = {0, 0.5, 0.75, 0.25}, TROT = {0, 0.5, 0.5, 0}, GALLOP = {0, 0.12, 0.55, 0.65};
 
 	private final BbModel model;
 	private final MontureFiche.Allure allure;
@@ -112,6 +119,8 @@ public final class MontureRig {
 	/** Pour chaque os de direction : combien de ses parents sont aussi des os de direction (l'angle n'est pas donné deux fois). */
 	private final int[] steerDepth;
 	private final int[] shaftDepth;
+	/** Les allures (les animaux ; null pour un véhicule) : les pattes lues dans le modèle ({@link MontureAllure}). */
+	private final MontureAllure.Moteur moteur;
 
 	/**
 	 * @param model  le modèle préparé ({@link #prepare})
@@ -131,7 +140,7 @@ public final class MontureRig {
 		crate = bone("crate");
 		boom = bone("boom");
 		sail = bone("sail");
-		boolean biped = allure == MontureFiche.Allure.BIPEDE;
+		boolean biped = !vehicle && MontureAllure.legs(MontureAllure.style(fiche)) == 2;
 		String[] legNames = biped ? new String[] {"leg_l", "leg_r"} : new String[] {"leg_fl", "leg_fr", "leg_bl", "leg_br"};
 		for (int i = 0; i < legNames.length; i++) {
 			legs[i] = bone(legNames[i]);
@@ -182,6 +191,23 @@ public final class MontureRig {
 		}
 		steerDepth = depths(steers);
 		shaftDepth = depths(shafts);
+		moteur = vehicle ? null : new MontureAllure.Moteur(model, fiche, body, legs, knees);
+	}
+
+	/** Le moteur d'allure (null pour un véhicule) : les tests, les planches. */
+	public MontureAllure.Moteur moteur() {
+		return moteur;
+	}
+
+	/**
+	 * Avance la mémoire des pieds de cette monture jusqu'à cette image (une fois par image, avant {@link #pose}) : les pieds
+	 * posés restent collés au sol, ceux qui sont levés vont à leur prochain appui. Sans cet appel, la pose tire les pieds de la
+	 * phase seule (le régime établi).
+	 */
+	public void advance(State s) {
+		if (moteur != null) {
+			moteur.advance(s.pieds, s);
+		}
 	}
 
 	private int[] depths(List<BbModel.Bone> set) {
@@ -331,25 +357,11 @@ public final class MontureRig {
 	public void pose(BbModel.Pose pose, State s) {
 		double t = s.time, seed = s.seed;
 		double r = clamp(Math.abs(s.ratio), 0, 1);
-		double w = clamp(s.walkRatio, 0.05, 0.95);
-		double still = r < 0.015 ? 0 : Math.min(1, r / Math.max(0.04, w * 0.6));
-		double walkW, trotW, gallopW;
-		if (r <= w) {
-			walkW = 1;
-			trotW = 0;
-			gallopW = 0;
-		} else {
-			double g0 = w + (1 - w) * 0.55;
-			gallopW = clamp((r - g0) / 0.2, 0, 1);
-			walkW = clamp(1 - (r - w) / 0.15, 0, 1);
-			trotW = clamp(1 - walkW - gallopW, 0, 1);
-		}
-		double ph = 2 * Math.PI * s.phase;
 		double turnR = clamp(s.turn, -12, 12);
 		if (vehicle) {
 			poseVehicle(pose, s, r, t, seed, turnR);
 		} else {
-			poseAnimal(pose, s, r, still, walkW, trotW, gallopW, ph, t, seed, turnR);
+			poseAnimal(pose, s, r, t, seed, turnR);
 		}
 		if (!s.details) {
 			return;
@@ -389,86 +401,66 @@ public final class MontureRig {
 		}
 	}
 
-	private void poseAnimal(BbModel.Pose pose, State s, double r, double still, double walkW, double trotW, double gallopW, double ph, double t, double seed,
-			double turnR) {
-		boolean biped = allure == MontureFiche.Allure.BIPEDE;
+	private void poseAnimal(BbModel.Pose pose, State s, double r, double t, double seed, double turnR) {
+		boolean biped = moteur != null ? moteur.biped : allure == MontureFiche.Allure.BIPEDE;
 		boolean heavy = allure == MontureFiche.Allure.LOURD;
-		boolean crawl = allure == MontureFiche.Allure.RAMPANT;
+		MontureAllure.Pieds p = s.pieds;
 		double air = clamp(s.air, 0, 1);
-		double ampScale = heavy ? 0.75 : crawl ? 0.6 : 1.0;
-		// les pattes
-		if (biped) {
-			double amp = still * (22 * (walkW) + 34 * (trotW + gallopW)) * ampScale;
-			double kneeAmp = still * (32 * walkW + 45 * (trotW + gallopW));
-			for (int i = 0; i < 2; i++) {
-				double a = ph + i * Math.PI;
-				double swing = amp * Math.sin(a);
-				double knee = -kneeAmp * Math.max(0, Math.cos(a));
-				swing = swing * (1 - air) + air * (i == 0 ? 15 : -10);
-				knee = knee * (1 - air) - air * 35;
-				set(pose.rot, legs[i], (float) clamp(swing, -LEG_MAX, LEG_MAX), 0, 0);
-				set(pose.rot, knees[i], (float) clamp(knee, -KNEE_MAX, 5), 0, 0);
+		// le corps et les pattes (allures R) : les pieds posés collés au sol, le corps qui suit les appuis, penché dans les
+		// virages (vers l'intérieur) et selon l'accélération ; la respiration se voit sans plier les pattes
+		double breath = 0.3 * Math.sin(t * 2 * Math.PI * 0.28 + seed) * (1 - 0.6 * Math.min(1, r * 6));
+		double lean = clamp(-turnR * (p.active() ? p.leanRatio() : r) * 1.2, -6, 6);
+		double accelPitch = clamp(-s.accel * 600, -4, 4);
+		if (moteur != null && moteur.hasLegs()) {
+			moteur.pose(pose, s, p, accelPitch, lean, breath);
+		} else {
+			p.g = MontureAllure.gait(r, s.walkRatio);
+			p.moveNow = r < 0.015 ? 0 : Math.min(1, r * 10);
+			p.bodyPitch = accelPitch;
+			p.bodyRoll = lean;
+			if (body != null) {
+				set(pose.rot, body, (float) clamp(accelPitch, -BODY_MAX, BODY_MAX), 0, (float) clamp(lean, -BODY_MAX, BODY_MAX));
+				set(pose.pos, body, 0, (float) (breath + air * 0.5), 0);
 			}
+		}
+		double move = p.moveNow, g = p.g, ph = s.phase;
+		// le pas et le trot hochent deux fois par cycle (tête basse quand l'antérieur porte), le galop pompe une fois
+		double twice = clamp(2 - g, 0, 1);
+		double nod = -move * p.nod * (twice * Math.cos(4 * Math.PI * (ph - p.cFirst)) + (1 - twice) * p.aFore * Math.cos(2 * Math.PI * (ph - p.cFore))) * (1 - air);
+		// la tête garde l'horizon : le cou compense le tangage du corps (davantage chez les oiseaux, le loup et les félins)
+		MontureAllure.Style st = moteur != null ? moteur.style() : MontureAllure.Style.CHEVAL;
+		double steady = switch (st) {
+			case OISEAU, CANIDE, FELIN -> 0.75;
+			case CHEVAL, SANGLIER, CHAMEAU -> 0.35;
+			default -> 0.5;
+		};
+		double counter = -steady * p.bodyPitch;
+		// les pattes avant du bipède (les bras) : un balancement opposé aux jambes
+		if (biped) {
 			for (int i = 0; i < 2; i++) {
-				double a = ph + i * Math.PI;
-				double sw = -0.3 * amp * Math.sin(a) + 3 * Math.sin(t * 1.1 + seed + i);
+				double a = 2 * Math.PI * (ph - p.off[i] - p.duty / 2);
+				double sw = 8 * move * Math.sin(a) + 3 * Math.sin(t * 1.1 + seed + i) - 10 * air;
 				set(pose.rot, arms[i], (float) clamp(sw, -LEG_MAX, LEG_MAX), 0, 0);
-				set(pose.rot, armLows[i], (float) clamp(-6 - 4 * still, -KNEE_MAX, 5), 0, 0);
+				set(pose.rot, armLows[i], (float) clamp(-6 - 4 * move - 12 * air, -KNEE_MAX, 5), 0, 0);
 			}
-		} else {
-			double ampWalk = 18 * ampScale, ampTrot = 26 * ampScale, ampGallop = 34 * ampScale;
-			for (int i = 0; i < 4; i++) {
-				double a1 = ph + 2 * Math.PI * WALK[i], a2 = ph + 2 * Math.PI * TROT[i], a3 = ph + 2 * Math.PI * GALLOP[i];
-				double swing = still * (walkW * ampWalk * Math.sin(a1) + trotW * ampTrot * Math.sin(a2) + gallopW * ampGallop * Math.sin(a3));
-				double knee = -still * (walkW * 22 * Math.max(0, Math.cos(a1)) + trotW * 32 * Math.max(0, Math.cos(a2)) + gallopW * 42 * Math.max(0, Math.cos(a3)));
-				boolean front = i < 2;
-				swing = swing * (1 - air) + air * (front ? 22 : -18);
-				knee = knee * (1 - air) - air * 38;
-				if (crawl) {
-					// la tortue rame : la patte tourne vers l'avant et se soulève à peine
-					double yaw = still * 20 * Math.sin(a1) * (i % 2 == 0 ? 1 : -1);
-					double lift = still * 6 * Math.max(0, Math.cos(a1)) * (i % 2 == 0 ? -1 : 1);
-					set(pose.rot, legs[i], (float) clamp(swing * 0.4, -LEG_MAX, LEG_MAX), (float) clamp(yaw, -LEG_MAX, LEG_MAX),
-							(float) clamp(lift, -LEG_MAX, LEG_MAX));
-				} else {
-					set(pose.rot, legs[i], (float) clamp(swing, -LEG_MAX, LEG_MAX), 0, 0);
-				}
-				set(pose.rot, knees[i], (float) clamp(knee * (crawl ? 0.3 : 1), -KNEE_MAX, 5), 0, 0);
-			}
-		}
-		// le corps : souffle, balancement selon l'allure, inclinaison dans les virages et en accélérant
-		double breath = 0.3 * Math.sin(t * 2 * Math.PI * 0.28 + seed) * (1 - 0.6 * still);
-		double bob, pitch, roll;
-		if (biped) {
-			bob = still * (0.5 * walkW + 0.9 * (trotW + gallopW)) * Math.abs(Math.sin(ph));
-			pitch = 1.5 * still * Math.sin(2 * ph);
-			roll = 2.0 * still * Math.sin(ph);
-		} else {
-			bob = still * (walkW * 0.25 * Math.sin(4 * ph) + trotW * 0.7 * (2 * Math.abs(Math.sin(ph)) - 1) + gallopW * 0.8 * Math.sin(ph)) * ampScale;
-			pitch = still * gallopW * 2.5 * Math.sin(ph + 0.6);
-			roll = still * (heavy ? 2.5 * Math.sin(ph) : 0.6 * walkW * Math.sin(2 * ph));
-		}
-		roll += clamp(-turnR * r * 1.2, -6, 6);
-		pitch += clamp(-s.accel * 600, -4, 4);
-		bob += air * 0.5;
-		if (body != null) {
-			set(pose.rot, body, (float) clamp(pitch, -BODY_MAX, BODY_MAX), 0, (float) clamp(roll, -BODY_MAX, BODY_MAX));
-			set(pose.pos, body, 0, (float) (breath + bob), 0);
 		}
 		// le cou et la tête : hochement, regard vers le virage, coups d'œil et flairage à l'arrêt
-		double nod = still * (gallopW * 6 * Math.sin(ph + Math.PI / 2) + trotW * 3 * Math.sin(2 * ph) + walkW * 2.5 * Math.sin(2 * ph));
+		double still = move;
 		double look = (1 - still) * 12 * Math.sin(t * 0.35 + seed) * Math.max(0, Math.sin(t * 0.13 + seed * 0.7));
 		double sniff = -(1 - still) * 9 * Math.pow(Math.max(0, Math.sin(t * 0.21 + seed * 2)), 3);
 		double neckYaw = clamp(-turnR * 3, -18, 18);
+		// l'ours et le chameau balancent la tête avec leur roulis
+		double sway = (st == MontureAllure.Style.OURS || st == MontureAllure.Style.CHAMEAU) ? -0.8 * p.bodyRoll : 0;
 		if (neck != null) {
-			set(pose.rot, neck, (float) clamp(nod + sniff * 0.6, -HEAD_MAX, HEAD_MAX), (float) clamp(neckYaw + look * 0.4, -HEAD_MAX, HEAD_MAX), 0);
+			set(pose.rot, neck, (float) clamp(nod + counter + sniff * 0.6 - 4 * p.land, -HEAD_MAX, HEAD_MAX),
+					(float) clamp(neckYaw + look * 0.4 + sway, -HEAD_MAX, HEAD_MAX), 0);
 		}
 		if (head != null) {
-			set(pose.rot, head, (float) clamp(-0.5 * nod + sniff * 0.4 + 1.5 * Math.sin(t * 0.9 + seed), -HEAD_MAX, HEAD_MAX),
-					(float) clamp(0.6 * neckYaw + look, -HEAD_MAX, HEAD_MAX), (float) clamp(2 * Math.sin(t * 0.5 + seed), -HEAD_MAX, HEAD_MAX));
+			set(pose.rot, head, (float) clamp(-0.5 * nod + 0.3 * counter + sniff * 0.4 + 1.5 * Math.sin(t * 0.9 + seed), -HEAD_MAX, HEAD_MAX),
+					(float) clamp(0.6 * neckYaw + look + 0.5 * sway, -HEAD_MAX, HEAD_MAX), (float) clamp(2 * Math.sin(t * 0.5 + seed), -HEAD_MAX, HEAD_MAX));
 		}
 		if (jaw != null) {
-			double open = 7 * (0.5 * gallopW * still + Math.pow(Math.max(0, Math.sin(t * 0.9 + seed * 3)), 8));
+			double open = 7 * (0.5 * clamp(g - 2, 0, 1) * move + Math.pow(Math.max(0, Math.sin(t * 0.9 + seed * 3)), 8));
 			set(pose.rot, jaw, (float) -clamp(open, 0, 12), 0, 0);
 		}
 		for (int i = 0; i < 2; i++) {
@@ -478,19 +470,23 @@ public final class MontureRig {
 			double flick = 12 * Math.pow(Math.max(0, Math.sin(t * 1.7 + seed * 3 + i * 2.1)), 12);
 			set(pose.rot, ears[i], (float) clamp(-15 * r, -HEAD_MAX, HEAD_MAX), 0, (float) clamp(i == 0 ? flick : -flick, -HEAD_MAX, HEAD_MAX));
 		}
-		// la queue en chaîne : balancement plus vif à l'allure, levée en course, contre le virage
+		// la queue en chaîne : balancement plus vif à l'allure, levée en course, contre le virage ; elle suit le tangage du
+		// corps avec du retard (le galop bondissant la fait onduler), l'oiseau la balance contre ses pas, les lourds avec leur roulis
 		double tailAmp = 5 + 10 * r;
 		double freq = 1.1 + 2 * r;
-		double lift = biped ? 3 * Math.sin(2 * ph) : 10 * r;
+		double lift = biped ? 3 * Math.sin(4 * Math.PI * (ph - p.cFirst)) * move : 10 * r;
+		double stepSway = biped ? 7 * move * Math.sin(2 * Math.PI * (ph - p.cFirst)) : heavy || st == MontureAllure.Style.OURS ? 1.2 * p.bodyRoll : 0;
 		for (int i = 0; i < 3; i++) {
 			if (tails[i] == null) {
 				continue;
 			}
-			double sway = tailAmp * (1 + 0.3 * i) * Math.sin(2 * Math.PI * freq * t * 0.5 - i * 0.6 + seed) + clamp(turnR * 2, -12, 12) * (i == 0 ? 1 : 0.5);
-			set(pose.rot, tails[i], (float) clamp(i == 0 ? lift : lift * 0.3, -TAIL_MAX, TAIL_MAX), (float) clamp(sway, -TAIL_MAX, TAIL_MAX), 0);
+			double follow = -0.5 * p.bodyPitch * (1 + 0.4 * i) * move;
+			double sway2 = tailAmp * (1 + 0.3 * i) * Math.sin(2 * Math.PI * freq * t * 0.5 - i * 0.6 + seed) + clamp(turnR * 2, -12, 12) * (i == 0 ? 1 : 0.5)
+					+ stepSway * (1 + 0.3 * i);
+			set(pose.rot, tails[i], (float) clamp((i == 0 ? lift : lift * 0.3) + follow, -TAIL_MAX, TAIL_MAX), (float) clamp(sway2, -TAIL_MAX, TAIL_MAX), 0);
 		}
 		// les ailes repliées : un battement d'équilibre dans les virages, en accélérant et en courant (jamais pour voler)
-		double balance = clamp(Math.abs(turnR) * 0.12 + Math.abs(s.accel) * 300 + 0.35 * gallopW * still + air, 0, 1);
+		double balance = clamp(Math.abs(turnR) * 0.12 + Math.abs(s.accel) * 300 + 0.35 * clamp(g - 1.5, 0, 1.5) * move + air, 0, 1);
 		double open = WING_MAX * balance * (0.5 + 0.5 * Math.sin(t * 2 * Math.PI * 3 + seed));
 		if (wings[0] != null) {
 			set(pose.rot, wings[0], 0, 0, (float) -clamp(open, 0, WING_MAX));
@@ -566,19 +562,29 @@ public final class MontureRig {
 		return windRelative >= 0 ? -mag : mag;
 	}
 
-	/** La longueur d'une foulée (blocs par cycle) d'une monture à cette allure : plus longue au galop, plus courte si lourde. */
+	/**
+	 * La longueur d'une foulée (blocs par cycle) d'une fiche à cette vitesse, sans son modèle (la longueur de ses pattes tirée
+	 * de sa hauteur) : {@link MontureAllure#stride(MontureFiche, fr.medievalships.core.monture.MontureModelInfo, double)}
+	 * avec le modèle est la bonne.
+	 */
 	public static double stride(MontureFiche f, double ratio) {
-		double base = Math.max(0.6, f.hauteur() * 1.1);
-		double k = switch (f.allure()) {
-			case BIPEDE -> 1.1;
-			case LOURD -> 0.8;
-			case RAMPANT -> 0.45;
-			default -> 1.0;
-		};
-		return base * k * (1 + 1.2 * clamp(ratio, 0, 1));
+		return MontureAllure.stride(f, null, ratio);
 	}
 
-	private static void set(float[][] arr, BbModel.Bone b, float x, float y, float z) {
+	/**
+	 * Les pieds posés à cette phase (bit {@code i} : la patte {@code i}, 0 avant gauche, 1 avant droite, 2 arrière gauche, 3
+	 * arrière droite ; bipède : 0 gauche, 1 droite), selon l'allure de la fiche et sa vitesse.
+	 */
+	public static int contacts(MontureFiche f, double ratio, double phase) {
+		return MontureAllure.contacts(MontureAllure.style(f), ratio, MontureAllure.walkRatio(f), phase);
+	}
+
+	/** Les pieds qui se sont posés entre deux phases (bits comme {@link #contacts}) : les bruits de pas. */
+	public static int touchdowns(MontureFiche f, double ratio, double from, double to) {
+		return MontureAllure.touchdowns(MontureAllure.style(f), ratio, MontureAllure.walkRatio(f), from, to);
+	}
+
+	static void set(float[][] arr, BbModel.Bone b, float x, float y, float z) {
 		if (b != null && b.index < arr.length) {
 			arr[b.index][0] = x;
 			arr[b.index][1] = y;

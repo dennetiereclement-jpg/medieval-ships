@@ -180,12 +180,15 @@ public class MontureRigTest {
 		BbModel.Bone leg = l.model().bonesByName.get("leg_fl");
 		double walk = 0, gallop = 0;
 		for (double ph = 0; ph < 1; ph += 0.02) {
+			// 1.51.0 : les pieds balaient le chemin du sol, il faut une vitesse (blocs par tick) en plus du rapport
 			s.phase = ph;
 			s.ratio = 0.3;
+			s.speed = 0.3 * l.fiche().vitesse().course() / 20;
 			pose.reset();
 			l.rig().pose(pose, s);
 			walk = Math.max(walk, Math.abs(pose.rot[leg.index][0]));
 			s.ratio = 1;
+			s.speed = l.fiche().vitesse().course() / 20;
 			pose.reset();
 			l.rig().pose(pose, s);
 			gallop = Math.max(gallop, Math.abs(pose.rot[leg.index][0]));
