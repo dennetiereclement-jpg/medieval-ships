@@ -205,10 +205,73 @@ animal attelé) : quatre bruits par cycle au pas d'un quadrupède, deux au trot 
 un bruit un peu plus fort), quatre battues au galop, deux pour un bipède ; plus fort aux allures vives, plus grave et plus
 fort pour les lourds. Les réglages `montures.sons` et `montures.volume` s'appliquent toujours.
 
-**Limites.** Pas de pente : le moteur ne connaît que le cap de l'entité, le corps reste horizontal (les pieds touchent le
-plan de l'entité). Le raptor et la tortue ont une cadence vive à la course (leur course praticable est courte : bornes des
-genoux et long pied du raptor). Au pas, un pied peut se soulever d'un pixel ou deux aux extrémités de sa course (il touche
-alors par la pince ou par le talon).
+**Limites (1.51.0).** Pas de pente : le moteur ne connaît que le cap de l'entité, le corps reste horizontal (les pieds
+touchent le plan de l'entité). Le raptor et la tortue ont une cadence vive à la course (leur course praticable est courte :
+bornes des genoux et long pied du raptor). Au pas, un pied peut se soulever d'un pixel ou deux aux extrémités de sa course
+(il touche alors par la pince ou par le talon). Voir 1.52.0 ci-dessous.
+
+## Allures sur le vrai sol (1.52.0)
+
+Le moteur des allures (`MontureAllure`, Java pur) pose désormais les animaux sur le sol du monde. Tout vient du modèle et
+de la fiche (`MontureModelInfo`, pivots `leg_*`, bas des pieds) : aucune dimension n'est écrite dans le code, les modèles
+retravaillés en parallèle suivent d'eux-mêmes. Les véhicules (`poseVehicle`), les anciennes caravanes et la caméra de
+pilotage ne changent pas : sans mesure (`MontureRig.State.terrain` faux, la valeur par défaut), la pose est identique à
+celle de 1.51 (un essai le vérifie image par image).
+
+**Le sol sous chaque pied.** À chaque image, avant d'avancer les pieds, le rendu (`MontureRenderer`) mesure le sol pour la
+monture et pour chaque animal attelé (`Moteur.measure`) : le dessus des boîtes de collision des blocs
+(`CaravanTerrain.ground`), de 2,5 blocs sous la monture à 1,2 bloc au-dessus. Sous un pied posé, c'est le plus haut sol de
+son empreinte (pince, talon, côtés) ; pour un pied levé, c'est l'endroit où il va se poser, et aussi le plus haut sol du
+chemin qui lui reste ; et le sol au même endroit de l'autre côté de la monture (ce qui dit si le sol penche de côté).
+Plus bas que la fenêtre (un à-pic, le bas d'un escalier), la patte pend et le corps se pose sur les
+autres.
+
+**Le corps prend la pente.** Un plan passe au mieux par les pieds (moindres carrés) : le corps en prend le tangage (±30° au
+plus) et le roulis (±12°, jamais plus que la pente de côté mesurée : un pied seul sur une marche devant lui, une
+diagonale de pieds à des hauteurs différentes, ne font pas pencher le corps de côté), lissés dans le monde (une marche montée d'un coup ne fait pas sauter le corps : ses pieds le
+portent). Le corps se place au-dessus de ce plan assez haut pour que le pied le plus haut s'y pose en pliant le genou
+jusqu'à sa borne, sinon assez bas pour que le plus bas l'atteigne : plutôt un pied qui flotte qu'un pied dans le bloc. Le
+rendu applique ce tangage et ce roulis avant l'échelle de la fiche (`Moteur.terrainPose`) ; la selle les suit
+(`MontureAllure.terrainShift`, côté client).
+
+**Chaque pied sur le vrai sol.** Les cibles des pieds sont données dans le repère du sol puis passées dans celui du modèle :
+chaque patte s'allonge ou se plie pour poser son pied à la hauteur mesurée. Un pied qui se poserait à cheval sur le bord
+d'une marche avance ou recule un peu pour être tout entier d'un côté. Un pied levé passe au-dessus du nez des marches (il
+monte au plus haut de ce qui lui reste à franchir, redescend une fois le bord passé). Les pattes des modèles qui ne sont
+pas filles du corps (smilodon, tricératops, chameau, coureur, tortue) suivent maintenant le corps quand il penche.
+
+**Cadences.** Un plafond de cadence selon la taille (`MontureAllure.cadenceMax` : la longueur des pattes et du corps, un
+pendule) : au-delà, le pas s'allonge, puis l'appui raccourcit, tant que les pieds ne glissent pas. Le raptor et la tortue
+ne galopent plus à 5 Hz. Mesures (pas / trot / galop, Hz) : cheval 2,1 / 1,9 / 2,0 ; sanglier 2,5 / 2,4 / 2,5 ; loup
+2,7 / 2,6 / 2,6 ; smilodon 2,1 / 2,1 / 2,0 ; ours 2,2 / 2,1 / 2,2 ; tricératops 2,0 / 2,0 / 2,0 ; chameau 2,4 / 2,4 / 2,5 ;
+raptor 2,2 / 2,2 / 2,2 ; coureur 3,0 / 2,7 / 2,5 ; tortue 2,7 / 2,7 / 2,7. Le loup et le coureur dépassent un peu leur
+plafond : leurs pattes ne peuvent pas allonger le pas davantage sans glisser. Glissement d'un pied posé : 0,6 à 3,1 % du
+chemin. La bande où un pied peut se soulever en fin de course est réduite (de 6 à 3,5 % de la hauteur de la patte).
+
+**Mouvements secondaires**, indépendants du nombre d'images par seconde (`Pieds`, avancés une fois par image) : la queue
+et les oreilles sont des ressorts amortis (en retard sur l'allure, rejetées au freinage, rebond à l'arrêt) ; la tête
+compense en plus la moitié de la pente du sol (le regard reste horizontal) ; le souffle au repos est plus vif et plus
+profond après un galop (l'essoufflement monte au galop et avec l'élan de la vie de la monture, retombe en un quart de
+minute) ; après un long arrêt, le poids passe doucement d'une patte à l'autre (le corps glisse d'un côté puis de
+l'autre au-dessus des pattes plutôt que de rouler : une patte tendue plierait beaucoup pour une hanche qui baisse d'un rien).
+
+**Bruits de pas.** Chaque pied posé sonne sur le bloc qui est sous lui (le bruit de pas du bloc, un événement du jeu), en
+plus de la voix `pas` de la fiche une fois par battue. Volume et hauteur suivent le poids de l'animal
+(`MontureAllure.weight` : sa famille et ses pattes) : l'ours et le tricératops sourds et lourds, le raptor et le coureur
+légers et vifs.
+
+**Ce que les essais mesurent** (`MontureTerrainTest`, sol simulé, l'entité qui monte d'un demi-bloc par tick comme sur le
+serveur) : sur des dalles, 90 % des pieds posés sont entre −1,2 et +2,6 px du vrai sol pour les dix animaux, au pas et au
+trot (sans mesure : jusqu'à 8 px au-dessus), sans roulis ; le même résultat à 30 et à 144 images par seconde ; sur une marche de côté,
+le corps roule du bon côté (pieds bas jusqu'à 5 px au-dessus du sol : le roulis est borné, un genou ne plie que de 45°) ;
+sur un sol plat mesuré, rien ne change.
+
+**Limites (1.52.0).** Les bornes des articulations (±35° la patte, ±45° le genou) limitent ce qu'une patte peut rattraper.
+Sur un bloc entier posé devant elle, 90 % des pieds restent à moins de 2 à 10 px du sol selon l'animal et l'allure ; un
+escalier (45°) est plus raide que ce que les pattes peuvent suivre : le corps penche de 30°, mais des pieds restent jusqu'à
+14 px dans les marches ou au-dessus pendant la montée, et en descendant au trot la monture tombe de marche en marche
+(l'entité est en l'air, les pattes se replient). Le serveur ne connaît pas la pente : le cavalier n'est penché qu'au client.
+Non vérifié en jeu par l'équipe R (le rendu, la selle, les bruits par pied ne se compilent qu'en intégration).
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 

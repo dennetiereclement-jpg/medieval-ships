@@ -104,6 +104,35 @@ public final class MontureRig {
 		public double pivot;
 		/** Les pieds d'une image à l'autre ({@link MontureRig#advance}) : propres à chaque monture, jamais copiés. */
 		public final MontureAllure.Pieds pieds = new MontureAllure.Pieds();
+		// ---- le sol (R), 1.52.0 : propre à chaque monture (le rendu le mesure pour chacune), jamais copié. Par défaut : aucun effet.
+		/**
+		 * Le sol est-il mesuré ? Non (par défaut) : le sol est plat sous la monture, rien ne change. Oui : {@link #baseY} et
+		 * {@link #groundY} sont remplis avant {@link MontureRig#advance}.
+		 */
+		public boolean terrain;
+		/** La hauteur (blocs, monde) du bas de la monture telle qu'elle est dessinée (son y). */
+		public double baseY;
+		/**
+		 * Par patte : la hauteur du sol (blocs, monde ; le dessus des boîtes de collision des blocs) au point que
+		 * {@link MontureAllure.Moteur#probe} a donné, sous son pied posé ou là où son pied levé va se poser ; NaN : pas de sol.
+		 */
+		public final double[] groundY = {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
+		/**
+		 * Par patte levée : le plus haut sol (blocs, monde) entre son pied et l'endroit où il va se poser (le nez d'une marche
+		 * qu'il doit passer) ; NaN : pied posé ou pas de sol. {@link MontureAllure.Moteur#measure} remplit les deux.
+		 */
+		public final double[] groundPath = {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
+		/**
+		 * Par patte levée : de combien avancer (+) ou reculer (−) l'endroit où son pied se pose pour qu'il ne chevauche pas le
+		 * bord d'une marche (blocs, repère de la monture) ; {@link #groundY} est alors le sol à cet endroit.
+		 */
+		public final double[] groundShift = new double[4];
+		/**
+		 * Par patte : le sol (blocs, monde) au même endroit de l'autre côté de la monture (x opposé) : ce qui dit si le sol penche
+		 * de côté (une marche sous les pieds gauches seulement) ou seulement devant ; NaN : pas mesuré (le corps roule alors sur
+		 * le seul plan des pieds).
+		 */
+		public final double[] groundSide = {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
 
 		public void copyFrom(State s) {
 			distance = s.distance;
@@ -434,9 +463,12 @@ public final class MontureRig {
 		MontureAllure.Pieds p = s.pieds;
 		double air = clamp(s.air, 0, 1);
 		// le corps et les pattes (allures R) : les pieds posés collés au sol, le corps qui suit les appuis, penché dans les
-		// virages (vers l'intérieur) et selon l'accélération ; la respiration se voit sans plier les pattes
-		double breath = 0.3 * Math.sin(t * 2 * Math.PI * 0.28 + seed) * (1 - 0.6 * Math.min(1, r * 6));
-		double lean = clamp(-turnR * (p.active() ? p.leanRatio() : r) * 1.2, -6, 6);
+		// virages (vers l'intérieur) et selon l'accélération ; la respiration se voit sans plier les pattes. 1.52.0, les pieds
+		// tenus d'une image à l'autre : le souffle plus vif et plus profond après un galop, le poids reporté d'une patte à
+		// l'autre après un long arrêt, la queue et les oreilles en ressorts (MontureAllure.Pieds)
+		boolean sec = p.active();
+		double breath = sec ? p.breath(r, seed) : 0.3 * Math.sin(t * 2 * Math.PI * 0.28 + seed) * (1 - 0.6 * Math.min(1, r * 6));
+		double lean = clamp(-turnR * (sec ? p.leanRatio() : r) * 1.2, -6, 6);
 		double accelPitch = clamp(-s.accel * 600, -4, 4);
 		if (moteur != null && moteur.hasLegs()) {
 			moteur.pose(pose, s, p, accelPitch, lean, breath);
@@ -461,7 +493,8 @@ public final class MontureRig {
 			case CHEVAL, SANGLIER, CHAMEAU -> 0.35;
 			default -> 0.5;
 		};
-		double counter = -steady * p.bodyPitch;
+		// 1.52.0 : et, pour moitié, la pente du sol sur laquelle le corps est posé
+		double counter = -steady * p.bodyPitch - (sec ? 0.5 * p.groundPitch() : 0);
 		// les pattes avant du bipède (les bras) : un balancement opposé aux jambes
 		if (biped) {
 			for (int i = 0; i < 2; i++) {
@@ -495,20 +528,22 @@ public final class MontureRig {
 				continue;
 			}
 			double flick = 12 * Math.pow(Math.max(0, Math.sin(t * 1.7 + seed * 3 + i * 2.1)), 12);
-			set(pose.rot, ears[i], (float) clamp(-15 * r, -HEAD_MAX, HEAD_MAX), 0, (float) clamp(i == 0 ? flick : -flick, -HEAD_MAX, HEAD_MAX));
+			set(pose.rot, ears[i], (float) clamp(sec ? p.ears() : -15 * r, -HEAD_MAX, HEAD_MAX), 0, (float) clamp(i == 0 ? flick : -flick, -HEAD_MAX, HEAD_MAX));
 		}
 		// la queue en chaîne : balancement plus vif à l'allure, levée en course, contre le virage ; elle suit le tangage du
 		// corps avec du retard (le galop bondissant la fait onduler), l'oiseau la balance contre ses pas, les lourds avec leur roulis
 		double tailAmp = 5 + 10 * r;
 		double freq = 1.1 + 2 * r;
-		double lift = biped ? 3 * Math.sin(4 * Math.PI * (ph - p.cFirst)) * move : 10 * r;
+		double spring = sec ? p.tailLift() : biped ? 0 : 10 * r;
+		double lift = (biped ? 3 * Math.sin(4 * Math.PI * (ph - p.cFirst)) * move : 0) + spring;
+		double tailYaw = sec ? p.tailYaw() : clamp(turnR * 2, -12, 12);
 		double stepSway = biped ? 7 * move * Math.sin(2 * Math.PI * (ph - p.cFirst)) : heavy || st == MontureAllure.Style.OURS ? 1.2 * p.bodyRoll : 0;
 		for (int i = 0; i < 3; i++) {
 			if (tails[i] == null) {
 				continue;
 			}
 			double follow = -0.5 * p.bodyPitch * (1 + 0.4 * i) * move;
-			double sway2 = tailAmp * (1 + 0.3 * i) * Math.sin(2 * Math.PI * freq * t * 0.5 - i * 0.6 + seed) + clamp(turnR * 2, -12, 12) * (i == 0 ? 1 : 0.5)
+			double sway2 = tailAmp * (1 + 0.3 * i) * Math.sin(2 * Math.PI * freq * t * 0.5 - i * 0.6 + seed) + tailYaw * (i == 0 ? 1 : 0.5)
 					+ stepSway * (1 + 0.3 * i);
 			set(pose.rot, tails[i], (float) clamp((i == 0 ? lift : lift * 0.3) + follow, -TAIL_MAX, TAIL_MAX), (float) clamp(sway2, -TAIL_MAX, TAIL_MAX), 0);
 		}

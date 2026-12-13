@@ -14,7 +14,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.world.World;
 
+import fr.medievalships.caravan.CaravanTerrain;
 import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.MontureAllure;
 import fr.medievalships.client.model.MontureRig;
@@ -49,11 +51,52 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		double[][] animalPos = new double[0][];
 		int animalPosGeneration = Integer.MIN_VALUE;
 		float lean, articulation;
+		/** 1.52.0 (allures) : le sol sous les pieds, et le corps posé dessus (la monture, chaque animal ; null : à plat). */
+		final Ground ground = new Ground();
+		final double[] tp = new double[5];
+		final double[][] animalTp = new double[ANIMALS][5];
+		boolean tpOn;
+		final boolean[] animalTpOn = new boolean[ANIMALS];
 
 		View() {
 			for (int i = 0; i < ANIMALS; i++) {
 				animalRigs[i] = new MontureRig.State();
 			}
+		}
+	}
+
+	/**
+	 * 1.52.0 (allures) : le sol du monde sous un point de la monture (ou d'un animal attelé, à sa place, tourné comme il est
+	 * dessiné) : le dessus des boîtes de collision des blocs, cherché un peu sous et au-dessus d'elle. Gardé avec la monture.
+	 */
+	static final class Ground implements MontureAllure.Sol {
+		CaravanTerrain terrain;
+		World world;
+		double x, z, cy, sy, ox, oz, ca = 1, sa, lo, hi;
+
+		void set(MontureEntity e, double x, double z, double yawDeg, double ox, double oz, double artDeg, double baseY) {
+			World w = e.getEntityWorld();
+			if (terrain == null || world != w) {
+				terrain = new CaravanTerrain(w, e);
+				world = w;
+			}
+			double yaw = Math.toRadians(yawDeg), art = Math.toRadians(artDeg);
+			this.x = x;
+			this.z = z;
+			cy = Math.cos(yaw);
+			sy = Math.sin(yaw);
+			this.ox = ox;
+			this.oz = oz;
+			ca = Math.cos(art);
+			sa = Math.sin(art);
+			lo = baseY - MontureAllure.GROUND_DOWN;
+			hi = baseY + MontureAllure.GROUND_UP;
+		}
+
+		@Override
+		public double ground(double lx, double lz) {
+			double vx = ox + lx * ca - lz * sa, vz = oz + lx * sa + lz * ca;
+			return terrain.ground(x + vx * cy - vz * sy, z + vx * sy + vz * cy, lo, hi);
 		}
 	}
 
@@ -147,9 +190,19 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		MontureAllure.Moteur engine = poser.moteur();
 		r.stride = engine != null && engine.hasLegs() ? engine.stride(ratio, r.walkRatio) : 0;
 		r.pivot = 0;
+		// 1.52.0 (allures) : le sol sous chaque pied, mesuré avant d'avancer les pieds ; puis le corps posé dessus
+		r.terrain = state.animate && engine != null && engine.hasLegs();
+		r.baseY = state.y;
+		if (r.terrain) {
+			v.ground.set(entity, state.x, state.z, state.yaw, 0, 0, 0, r.baseY);
+			engine.measure(r.pieds, r, v.ground);
+		}
 		if (state.animate) {
 			poser.advance(r);
 		}
+		v.tpOn = r.terrain && engine.terrainPose(r.pieds, r.baseY, v.tp);
+		entity.terrainPose = v.tpOn ? v.tp : null;
+		entity.terrainPoseAge = entity.age;
 		// les animaux attelés : un peu tournés dans les virages (les brancards suivent)
 		float artTarget = (float) MathHelper.clamp(entity.steer() * 14.0 * Math.min(1.0, 0.3 + ratio), -15, 15);
 		v.articulation += (artTarget - v.articulation) * 0.15f;
@@ -185,9 +238,17 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 					a.seed = r.seed + 11.0 * (i + 1);
 					a.articulation = 0;
 					a.engine = Math.min(1, 0.3 + ratio);
+					double[] ap = v.animalPos[i];
+					a.terrain = state.animate && ame != null && ame.hasLegs();
+					a.baseY = state.y + ap[1];
+					if (a.terrain) {
+						v.ground.set(entity, state.x, state.z, state.yaw, ap[0], ap[2], v.articulation, a.baseY);
+						ame.measure(a.pieds, a, v.ground);
+					}
 					if (state.animate) {
 						am.rig().advance(a);
 					}
+					v.animalTpOn[i] = a.terrain && ame.terrainPose(a.pieds, a.baseY, v.animalTp[i]);
 				}
 			}
 		}
@@ -227,13 +288,19 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 			matrices.translate(p[0], p[1], p[2]);
 			// tournés autour de leur place (degrés positifs à droite : vers -x)
 			matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-v.articulation));
+			if (animate && v.animalTpOn[i]) {
+				terrain(matrices, v.animalTp[i]);
+			}
 			float ka = (float) am.fiche().echelle();
 			matrices.scale(ka, ka, ka);
 			submit(queue, matrices, am, false, animate, v.animalRigs[i], light, lit, glow, glowColor);
 			matrices.pop();
 			animalsDrawn++;
 		}
-		// la monture (ou le véhicule)
+		// la monture (ou le véhicule) ; 1.52.0 : posée sur le sol sous ses pieds
+		if (animate && v.tpOn) {
+			terrain(matrices, v.tp);
+		}
 		if (v.lean != 0) {
 			matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(v.lean));
 		}
@@ -241,6 +308,14 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		matrices.scale(k, k, k);
 		submit(queue, matrices, m, state.lod, animate, v.rig, light, lit, glow, glowColor);
 		matrices.pop();
+	}
+
+	/** 1.52.0 (allures) : le corps posé sur le sol ({@link MontureAllure.Moteur#terrainPose}), avant l'échelle de la fiche. */
+	private static void terrain(MatrixStack matrices, double[] tp) {
+		matrices.translate(0, tp[2] + tp[4], tp[3]);
+		matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) -tp[0]));
+		matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees((float) -tp[1]));
+		matrices.translate(0, -tp[2], -tp[3]);
 	}
 
 	private void submit(OrderedRenderCommandQueue queue, MatrixStack matrices, MontureModels.Model m, boolean lod, boolean animate, MontureRig.State rs,
