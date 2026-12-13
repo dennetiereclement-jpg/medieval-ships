@@ -289,6 +289,197 @@ def tuft(m, bone, name, base, direction, length, width, mat, roll=0.0, **kw):
     return m.cbox(bone, name, base + dd * length / 2, (width[0], width[1], length), mat, rot=(a, b, roll), **kw)
 
 
+# ====================================================================== peinture du corps entier (1.51)
+
+_N = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0), "up": (0, 1, 0), "down": (0, -1, 0)}
+
+
+def normales(e):
+    """Faces d'un cube (montlib.Element, os au repos) : {face: (normale monde, centre monde de la face)}."""
+    R = rot_bb(e.rot)
+    f, t, o = np.asarray(e.frm, float), np.asarray(e.to, float), np.asarray(e.origin, float)
+    c = R @ ((f + t) / 2 - o) + o
+    half = (t - f) / 2
+    out = {}
+    for k, n in _N.items():
+        n = np.asarray(n, float)
+        out[k] = (R @ n, c + R @ (n * half))
+    return out
+
+
+def peindre(elems, pal, ton=1.8, dessus=-0.8, dessous=1.1, y=None, z=None, x=None, **opts):
+    """Peint une liste de cubes au peintre « peint » comme la tête de l'ours (1.50.9), d'un seul geste pour tout un
+    volume : le ton de chaque face suit sa normale réelle (dessus clair, dessous sombre, même sur les plaques tournées
+    des masses en ellipse) et la position de son centre :
+      - y = (y_bas, y_haut, écart) : plus sombre vers le bas (écart ajouté au bas, retiré au haut, linéaire) ;
+      - z = (z_avant, z_arriere, écart) : plus sombre vers l'arrière (ou vers l'avant si l'écart est négatif) ;
+      - x = (x_centre, x_bord, écart) : selon |x| (plus sombre vers l'intérieur des pattes, par exemple).
+    Les options restantes (tache, cellule, grain, poils, grad, biseau) vont au peintre ; face_opts en plus par face."""
+    extra = opts.pop("face_opts", None) or {}
+    for e in elems:
+        fo = {}
+        for f, (n, p) in normales(e).items():
+            t = ton + dessus * max(0.0, n[1]) + dessous * max(0.0, -n[1])
+            if y is not None:
+                y0, y1, k = y
+                t += k * (1.0 - 2.0 * min(1.0, max(0.0, (p[1] - y0) / (y1 - y0))))
+            if z is not None:
+                z0, z1, k = z
+                t += k * min(1.0, max(0.0, (p[2] - z0) / (z1 - z0)))
+            if x is not None:
+                x0, x1, k = x
+                t += k * min(1.0, max(0.0, (abs(p[0]) - x0) / (x1 - x0)))
+            fo[f] = {"tone": float(min(4.0, max(0.0, t)))}
+            if f in extra:
+                fo[f].update(extra[f])
+        e.mat = "peint"
+        e.opts = dict(opts, pal=pal, tone=fo["north"]["tone"], face_opts=fo)
+    return elems
+
+
+def p_metal_net(w, h, face, rng, o):
+    """Métal propre (1.51) : acier ou laiton peint en demi-tons nets, sans mouchetis de rouille : ton de base par face,
+    grandes taches douces de patine (tache), reflet clair sur l'arête haute (et l'arête avant du dessus), ombre en bas et
+    sur les côtés, rivets à reflet (rivets, rivet_step) et bord d'une autre palette (border = (palette, largeur))."""
+    P = montlib.pal(o.get("pal", "acier_clair"))
+    F = []
+    for i in range(len(P)):
+        F.append(P[i])
+        if i + 1 < len(P):
+            F.append(montlib.mix(P[i], P[i + 1], 0.5))
+    F = np.array(F)
+    cote = face in ("north", "south", "east", "west")
+    v = np.full((h, w), 2.0 * o.get("tone", 2.0))
+    v += 2.0 * o.get("tache", 0.35) * (_lisse(rng, w, h, o.get("cellule", 9)) - 0.5) * 2
+    v += (rng.random((h, w)) - 0.5) * o.get("grain", 0.25)
+    if cote and h > 1:
+        v += o.get("grad", 0.8) * np.linspace(-1.0, 1.4, h)[:, None]
+    elif face == "up":
+        v -= 0.6
+    elif face == "down":
+        v += 1.2
+    if w >= 3 and h >= 3:
+        if face == "up":
+            v[0, :] -= 2.0
+        else:
+            v[0, :] -= 2.4
+            v[-1, :] += 1.2
+        v[:, 0] -= 0.4
+        v[:, -1] += 0.9
+    idx = np.clip(np.rint(v), 0, len(F) - 1).astype(int)
+    img = F[idx]
+    bd = o.get("border")
+    if bd and w >= 5 and h >= 5:
+        B = montlib.pal(bd[0])
+        k = bd[1]
+        img[:k, :] = B[1]
+        img[-k:, :] = B[3]
+        img[:, :k] = B[1]
+        img[:, -k:] = B[3]
+        img[:1, :] = B[0]
+    if o.get("rivets") and w >= 7 and h >= 7:
+        k = (bd[1] if bd else 0) + 1
+        step = o.get("rivet_step", 0)
+        pts = [(k, k), (w - k - 2, k), (k, h - k - 2), (w - k - 2, h - k - 2)]
+        if step:
+            pts += [(xx, yy) for xx in range(k + step, w - k - 2, step) for yy in (k, h - k - 2)]
+            pts += [(xx, yy) for yy in range(k + step, h - k - 2, step) for xx in (k, w - k - 2)]
+        for xx, yy in pts:
+            img[yy, xx] = F[0]
+            img[yy, xx + 1] = F[3]
+            img[yy + 1, xx] = F[4]
+            img[yy + 1, xx + 1] = F[7]
+    if cote and h > 1:
+        img = img / np.linspace(1.05, 0.85, h)[:, None, None]
+    return np.concatenate([np.clip(img, 0, 255), np.full((h, w, 1), 255.0)], axis=2)
+
+
+montlib.PAINTERS.setdefault("metal_net", p_metal_net)
+
+
+montlib.PAL.setdefault("acier_net", ["#d4d0c6", "#b3aea3", "#938e84", "#757068", "#58544e"])   # acier propre, gris neutre
+METAL_NET = {  # matière montlib -> (palette, ton) du peintre « metal_net »
+    "acier": ("acier_net", 2.0), "acier_riv": ("acier_net", 2.0), "acier_sombre": ("acier_net", 3.0), "fer": ("fer", 1.6),
+    "laiton": ("laiton", 1.3), "bronze": ("bronze", 1.2),
+}
+
+
+def metal_propre(m, pals=None, cuir=None, garder=()):
+    """Repeint au propre le métal d'un modèle déjà construit (1.51) : acier, fer, laiton et bronze passent au peintre
+    « metal_net » (demi-tons nets, reflet sur l'arête haute, sans mouchetis de rouille), en gardant rivets et bords ;
+    pals remplace les palettes par matière ({"acier": ("acier_ours", 2.0), ...}). cuir = options du peintre « peint »
+    pour le cuir (sans coutures en pointillés). Les cubes déjà peints (« peint ») et les lueurs ne changent pas."""
+    table = dict(METAL_NET)
+    table.update(pals or {})
+    for e in m.elements:
+        if e.name in garder or e.mat == "peint":
+            continue
+        if e.mat in table:
+            pal, ton = table[e.mat]
+            if e.mat in ("acier", "acier_riv", "acier_sombre") and e.opts.get("pal") == "acier_sombre":
+                pal, ton = table["acier_sombre"]
+            e.opts = {k: v for k, v in e.opts.items() if k in ("border", "rivets", "rivet_step", "hl", "dens", "faces")}
+            e.opts.update(painter="metal_net", pal=pal, tone=ton)
+            if e.mat in ("laiton", "bronze"):
+                e.opts.update(tache=0.25, cellule=5)
+        elif cuir is not None and e.mat in ("cuir", "cuir_rouge"):
+            o = dict(cuir)
+            o.setdefault("pal", e.opts.get("pal", e.mat))
+            o.setdefault("tone", 1.8)
+            e.opts = dict(painter="peint", **o, **({"dens": e.opts["dens"]} if "dens" in e.opts else {}))
+
+
+def bloc(m, bone, name, frm, to, pal, tons, faces=None, **opts):
+    """Cube peint (peintre « peint », comme la tête de l'ours) : ton de base de la palette pal par face (tons : {face: ton
+    réel}, « north » sert aux faces absentes) ; opts valent pour toutes les faces, faces : {face: options} en plus."""
+    t = dict(tons)
+    fo = {f: {"tone": t.get(f, t.get("north", 2.0))} for f in ("north", "south", "west", "east", "up", "down")}
+    for f, x in (faces or {}).items():
+        fo[f].update(x)
+    return m.box(bone, name, frm, to, "peint", pal=pal, tone=t.get("north", 2.0), face_opts=fo, **opts)
+
+
+# ====================================================================== pattes (1.51)
+
+
+def boule(m, bone, name, c, half, mat, rot=None, sec=8, **kw):
+    """Petite masse arrondie (articulation : coude, genou, jarret ; muscle) : prisme et un dôme à chaque bout."""
+    return masse(m, bone, name, c, half, mat, rot=rot, sec=sec, bouts=(0.4, 0.4), sec_bout=(2,), echelons=((1.0, 0.7),), **kw)
+
+
+def pied(m, bone, name, x, talon, bout, largeur, haut, doigts=4, doigt=(2.2, 2.4, 3.0), griffe=(0.9, 1.1, 1.4),
+         mat="fur", griffe_mat="ivoire_blanc", dessus=None, coussinet=None, ecart=0.3, recul=None, chanfrein=1.2):
+    """Patte posée à plat (y = 0) : semelle aux coins abattus du talon (z = talon) à la base des doigts (z = bout),
+    dessus bombé (dessus = (rentrée, hauteur) : un second bloc plus étroit), doigts arrondis en éventail au bout
+    (doigt = (largeur, hauteur, longueur) ; recul = retrait des doigts extérieurs, en pixels), griffes au bout de chaque
+    doigt, penchées vers le sol (griffe = (largeur, hauteur, longueur)), coussinet sombre sous le talon (coussinet =
+    (matière, longueur)). Avant vers −z. Rend (cubes de fourrure, cubes de griffes et de coussinets)."""
+    fur, dur = [], []
+    z0, z1 = min(talon, bout), max(talon, bout)
+    hw = largeur / 2
+    fur += m.rbox(bone, name, (x - hw, 0.0, z0), (x + hw, haut, z1), mat, c=chanfrein, axis="y", diag=False)
+    if dessus:
+        rin, hh = dessus
+        fur += m.rbox(bone, name + "_dessus", (x - hw + rin, haut - 0.1, z0 + rin * 0.6), (x + hw - rin, haut + hh, z1 - rin),
+                      mat, c=chanfrein * 0.9, axis="y", diag=False)
+    dw, dh, dl = doigt
+    pas = (largeur - dw) / max(1, doigts - 1)
+    for k in range(doigts):
+        cx = x - hw + dw / 2 + pas * k
+        ext = abs(k - (doigts - 1) / 2) / max(1.0, (doigts - 1) / 2)       # 0 au milieu, 1 aux bords
+        r = (recul or 0.0) * ext
+        zb = z0 + r                                                         # base du doigt (côté avant de la semelle)
+        h_ = dh * (1 - 0.15 * ext)
+        fur.append(m.box(bone, name + "_doigt", (cx - dw / 2 + ecart / 2, 0.0, zb - dl), (cx + dw / 2 - ecart / 2, h_, zb + 0.6), mat))
+        gw, gh, gl = griffe
+        if gl > 0:
+            dur.append(m.box(bone, name + "_griffe", (cx - gw / 2, 0.0, zb - dl - gl), (cx + gw / 2, gh, zb - dl + 0.3), griffe_mat))
+    if coussinet:
+        cm, cl = coussinet
+        dur.append(m.box(bone, name + "_coussinet", (x - hw + chanfrein, -0.0, z1 - cl), (x + hw - chanfrein, 0.5, z1 + 0.25), cm))
+    return fur, dur
+
+
 # ====================================================================== silhouette
 
 
