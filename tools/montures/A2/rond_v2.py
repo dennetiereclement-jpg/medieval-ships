@@ -22,6 +22,8 @@ facettes de coupole), ajoutées aux peintres de montlib à l'import ; degrade() 
 1.51 : « peint » (pixel art peint à la main, comme la tête de l'ours 1.50.9 : palette de 5 tons en 9 demi-tons, taches
 douces, traits, liseré clair en haut, plus sombre en bas et vers l'arrière, écailles, éclats du métal) ; peint() crée
 un tel matériau, palette() tire 5 tons d'une couleur mesurée sur la case.
+1.52 : « plaque_dome » (plaque de carapace bien marquée : écaille marbrée, liseré clair en bas, joints sombres en haut
+et sur les côtés, quelques entailles) ; coupole(dens=…) règle la densité de texels de ses plaques.
 """
 import argparse
 import math
@@ -309,6 +311,29 @@ def paint_plaque_hex(w, h, face, rng, c):
     return montlib.zone(a, face, 1.03, 0.96, 1.04, 0.8)
 
 
+def paint_plaque_dome(w, h, face, rng, c):
+    """1.52 (V2) : plaque de coupole bien marquée (dôme de la tortue, case 10) : intérieur marbré comme « marbre », et
+    sur la face extérieure (south) un liseré clair au bas de la plaque (c["bord"] : la lèvre qui accroche la lumière),
+    un joint sombre sur les côtés (c["joint"], assombrissement) et une ombre sous la lèvre de l'étage du dessus (rangée
+    du haut) : chaque facette se lit comme une plaque, les étages comme des rangées d'écailles."""
+    import montlib
+    a = paint_marbre(w, h, face, rng, c)
+    if face != "south" or w < 4 or h < 4:
+        return a
+    bord = montlib._c(c["bord"])
+    k = c.get("joint", 0.7)
+    a[-1, :] = bord + rng.normal(0, 3.0, (w, 3))
+    a[-2, :] = a[-2, :] * 0.45 + bord * 0.55
+    a[0, :] *= 0.78
+    a[:, 0] *= k
+    a[:, -1] *= k
+    # quelques encoches du liseré (plaques irrégulières)
+    for _ in range(max(1, w // 7)):
+        x = int(rng.integers(1, w - 1))
+        a[-2:, x] *= 0.8
+    return a
+
+
 def plaque_hex(m, bone, name, fa, fb, a, w, mats, d=0.18, t=0.5, frac=(0.8, 0.8)):
     """Grande écaille hexagonale en léger relief, à cheval sur deux facettes voisines d'une coupole (fa en bas, fb en
     haut, même rang j) : une plaque sur chacune, jointes sur l'arête qui les sépare. a : décalage (px) le long de la
@@ -488,17 +513,19 @@ def _peintres():
     montlib.PAINTERS.setdefault("lisse", paint_lisse)
     montlib.PAINTERS.setdefault("plaque_hex", paint_plaque_hex)
     montlib.PAINTERS.setdefault("peint", paint_peint)
+    montlib.PAINTERS.setdefault("plaque_dome", paint_plaque_dome)
 
 
 _peintres()
 
 
-def coupole(m, bone, name, rings, mats, t=1.0, ext=0.35, core=True, cap=True):
+def coupole(m, bone, name, rings, mats, t=1.0, ext=0.35, core=True, cap=True, dens=1.0):
     """Dôme en coupole : rings = anneaux octogonaux (y, demi-largeur x, avant z, arrière z, coin coupé) du bas vers le
     haut. Entre deux anneaux, huit plaques inclinées dont la face extérieure passe par l'arête du bas et celle du haut
     (biseaux de plus en plus couchés si les anneaux rentrent de plus en plus vite) : le profil devient un arc continu.
     mats[k] : matériau de l'étage k (ou fonction (k, j) -> matériau, j = face de 0 à 7). Un cœur en croix par étage
-    bouche les coins ; cap : couvercle octogonal sur le dernier anneau. Renvoie les facettes (centre, ex, ey, n, w, h)."""
+    bouche les coins ; cap : couvercle octogonal sur le dernier anneau. dens (1.52) : densité de texels des plaques (2 pour
+    le liseré de « plaque_dome »). Renvoie les facettes (centre, ex, ey, n, w, h)."""
     facettes = []
     for k in range(len(rings) - 1):
         lo, hi = _octo(*rings[k]), _octo(*rings[k + 1])
@@ -519,7 +546,7 @@ def coupole(m, bone, name, rings, mats, t=1.0, ext=0.35, core=True, cap=True):
             mat = mats(k, j) if callable(mats) else mats[k]
             w = (lb + lt) / 2 + ext
             c = (m0 + m1) / 2
-            plaque(m, bone, "%s%d_%d" % (name, k, j), c, e, ey, t, w, hgt + 0.12, mat)
+            plaque(m, bone, "%s%d_%d" % (name, k, j), c, e, ey, t, w, hgt + 0.12, mat, dens=dens)
             facettes.append((c, e, ey, n, w, hgt))
         if core:
             y0, y1 = rings[k][0], rings[k + 1][0]

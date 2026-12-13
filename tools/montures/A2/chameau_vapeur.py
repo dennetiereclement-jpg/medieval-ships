@@ -22,6 +22,11 @@ devant, du jarret derrière) : haut de patte conique, rotule ronde et sombre sur
 boulet, pied large à deux doigts (fente, ongles sombres) sur un coussinet plat. Peint à la main (peintre « peint » de
 rond_v2.py) ; métal propre, laiton à reflet. Bas du cou reculé, haut du cou plus épais, tête plus haute et plus en
 avant, museau moins tombant, lanterne plus basse, tuyau et sacoches plus courts (silhouette de la case 09).
+
+1.52 (V2) : pattes un peu plus épaisses d'avant en arrière ; la rotule devient un tambour octogonal régulier centré sur
+le pivot de leg_*_low (cal rêche peint sur sa face avant au genou, arrière au jarret), le haut de patte descend dedans
+et le canon s'affine vers elle : plus aucune fente entre leg_* et leg_*_low au repos, genou ±45°, foulée et saut
+(rendu.fentes). Bosse et lanterne gardées : elles suivent déjà la case.
 """
 import montlib
 import rond_v2 as R
@@ -103,32 +108,39 @@ def lantern(m, bone, name, top, w, h):
 # 1.51 (V2) : pattes de chameau lisibles (case 09 et anatomie) : pivots au centre des articulations (leg_* : épaule ou
 # hanche, dans le corps ; leg_*_low : genou devant, jarret derrière, au centre de la rotule), pieds à plat au sol.
 # Les pattes restent aux coins du caparaçon (écart des pieds mesuré sur la case, 1.50.3).
+# 1.52 (V2) : pattes plus épaisses d'avant en arrière (case 09) ; rotule en tambour octogonal régulier centré sur le
+# genou, de rayon TAMBOUR, au moins aussi large que le haut de patte près du genou et que le canon qui s'affine vers lui :
+# aucune fente entre leg_* et leg_*_low au repos, genou ±45°, foulée et saut (rendu.fentes). Le haut de patte descend
+# de SOUS_GENOU sous le pivot, caché dans le tambour : quand le bas de patte tourne, il n'y a pas de jour à l'arrière.
 PATTES = {
     # fb : (x, z, épaule/hanche y, genou/jarret y, haut du membre y, rayons (x, z) du haut de patte en bas / en haut)
-    "f": (4.6, -9.2, 15.0, 9.4, 16.6, (2.0, 2.2), (1.45, 2.6)),
-    "b": (4.3, 12.2, 15.6, 9.9, 17.6, (2.05, 2.3), (2.15, 3.1)),
+    "f": (4.6, -9.2, 15.0, 9.4, 16.6, (2.0, 2.45), (1.45, 2.8)),
+    "b": (4.3, 12.2, 15.6, 9.9, 17.6, (2.05, 2.55), (2.15, 3.2)),
 }
+TAMBOUR = {"f": 2.65, "b": 2.75}
+SOUS_GENOU = {"f": 1.3, "b": 1.3}
 
 
 def patte(m, s, sx, fb):
     """Patte de chameau : haut de patte (avant-bras devant, jambe derrière) en tronçon conique qui entre sous le
-    caparaçon ; rotule ronde et sombre au genou (devant) ou au jarret (derrière), centrée sur le pivot de leg_*_low,
-    avec un cal rêche en saillie (devant le genou, derrière le jarret) ; canon long et fin ; boulet sombre ; pied large
-    à deux doigts (fente au milieu, ongles sombres au bout) posé sur un coussinet plat plus large, à plat au sol."""
+    caparaçon ; rotule ronde et sombre au genou (devant) ou au jarret (derrière) : un tambour octogonal régulier centré
+    sur le pivot de leg_*_low, cal rêche peint sur sa face avant (genou) ou arrière (jarret) ; canon long, plus fin vers
+    la rotule ; boulet sombre ; pied large à deux doigts (fente au milieu, ongles sombres au bout) posé sur un coussinet
+    plat plus large, à plat au sol."""
     xa, z, yh, yk, top, r0, r1 = PATTES[fb]
     x = sx * xa
     nm = "%s%s" % (fb, s)
     L = "leg_" + nm
     m.bone(L, (x, yh, z), "root")
-    R.troncon(m, L, "cuisse_" + nm, yk - 0.3, top, x, z, r0, r1, "fur_leg", n=1)
+    R.troncon(m, L, "cuisse_" + nm, yk - SOUS_GENOU[fb], top, x, z, r0, r1, "fur_leg", n=1)
     Lo = L + "_low"
     m.bone(Lo, (x, yk, z), L)
-    # rotule (genou ou jarret) : centrée sur le pivot, elle couvre la jointure quand le bas de patte plie
-    m.rbox(Lo, "genou_" + nm, (x - 2.45, yk - 1.3, z - 2.5), (x + 2.45, yk + 1.3, z + 2.5), "fur_knee", c=0.9, axis="y")
-    zc = (z - 3.05, z - 2.3) if fb == "f" else (z + 2.3, z + 3.05)
-    m.box(Lo, "cal_" + nm, (x - 1.6, yk - 1.0, zc[0]), (x + 1.6, yk + 1.0, zc[1]), "fur_callus")
-    # canon, plus fin que la rotule et le pied ; boulet
-    R.troncon(m, Lo, "canon_" + nm, 3.0, yk + 0.3, x, z, (1.95, 2.1), (1.95, 2.1), "fur_leg", n=1)
+    # rotule en tambour (axe x) : tournée avec le bas de patte, elle garde sa forme et remonte dans le haut de patte
+    a = TAMBOUR[fb]
+    m.rbox(Lo, "genou_" + nm, (x - 2.15, yk - a, z - a), (x + 2.15, yk + a, z + a),
+           {("north" if fb == "f" else "south"): "fur_callus", "all": "fur_knee"}, c=a * (2 - 2 ** 0.5), axis="x")
+    # canon, plus fin que la rotule et le pied, qui s'affine vers la rotule ; boulet
+    R.troncon(m, Lo, "canon_" + nm, 3.0, yk + 0.3, x, z, (2.05, 2.2), (1.85, 1.6), "fur_leg", n=1)
     m.box(Lo, "boulet_" + nm, (x - 2.2, 2.1, z - 2.3), (x + 2.2, 3.2, z + 2.3), "fur_knee")
     # pied large : deux doigts arrondis devant (fente entre eux), ongles sombres, coussinet plat qui déborde
     for i, (t0, t1) in enumerate(((x - 3.1, x - 0.12), (x + 0.12, x + 3.1))):
