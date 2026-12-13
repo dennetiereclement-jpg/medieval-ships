@@ -36,10 +36,23 @@ quelques traits de poil, liseré clair sur les arêtes hautes et sombre en bas ;
 ombre autour des yeux ; museau fauve plus clair dessus, poil ras ; truffe brun-noir à reflet clair sur le dessus ; creux
 des oreilles plus sombre en bas ; sangle et boucle en laiton propre (sans taches) à reflet sur l'arête haute.
 Repères : hitch_0 inchangé, seat_0 inchangé.
+1.51 (V1, « montures parfaites ») : pattes refaites en gros blocs nets (presque aussi larges que la tête, comme la
+photo), arêtes à peine abattues, contour lisse de trois pièces par patte, anatomie lisible de 3/4 : avant, bras massif
+arrondi devant et derrière, coude marqué derrière, avant-bras à peine plus étroit, large patte plantigrade plate à
+quatre doigts écartés (ceux des bords en retrait) et griffes ivoire, dessus de patte bombé ; arrière, grosse cuisse
+ronde, jambe inclinée vers l'arrière jusqu'au jarret, pointe du jarret marquée, canon court et même patte. Pivots au
+centre des articulations : leg_* à l'épaule et à la hanche (y 17,6), leg_*_low au coude (y 10,8) et au jarret (y 6,2) ;
+pattes avant à z −20, arrière à z 13 ; plaque basse avant en jupe décollée (x 13,5, 0,5 px d'épaisseur) et bas de la
+plaque arrière vertical, pour que les grosses pattes restent propres en poses extrêmes. Corps entier peint comme la tête
+(peintre « peint ») : ton de chaque face selon sa normale réelle, plus sombre en bas et vers l'arrière, taches douces et
+traits de poil ; pattes brun foncé mesuré sur la photo. Métal propre (peintre « metal_net ») : acier chaud mesuré sur
+les plaques, reflet sur l'arête haute, rivets à reflet, sans mouchetis de rouille ; cuir uni. Tête, repères, os et fiche inchangés.
 """
+import numpy as np
+
 import montlib
 from pieces import SIDES, arc_plates, saddle
-from rond_v1 import masse, troncon
+from rond_v1 import boule, masse, metal_propre, peindre, pied, troncon
 
 ID = "ours_mecanique"
 
@@ -47,7 +60,7 @@ TOP = 31.0           # dessus du dos sous la selle (tapis de 31,0 à 32,2, sièg
 BELLY = 10.8         # ventre et flancs descendus : pattes plus courtes à l'œil
 HW = 10.8            # corps plus large que haut
 Z0, Z1 = -19.2, 19.8
-LEG_X, LEG_XB = 7.6, 7.0     # pattes avant plus écartées ; arrière sous la boîte à roue dentée
+LEG_X, LEG_XB = 7.0, 7.0     # pattes avant plus écartées ; arrière sous la boîte à roue dentée
 DYH, DZH = 1.2, -0.6           # décalage du pivot de tête (cou montré de DYH × 0,6)
 HEAD_W, HEAD_H, HEAD_D = 21.6, 16.8, 14.6   # bloc de la tête : 16 × 13 × 12 de la photo, × 1,35 (moins profond : poses)
 HEAD_Y0, HEAD_ZF = 18.2, -37.2             # bas du bloc, face avant
@@ -57,11 +70,12 @@ NEZ, MAC, OEIL = (6.6, 3.4, 2.7), (9.4, 2.7), 2.8      # truffe (l, h, p), mâch
 EAR, EAR_D, EAR_IN, EAR_Z = 7.4, 3.4, 2.4, -28.8       # oreilles : côté, épaisseur, enfoncement, avant
 EAR_YAW = 20.0                                         # oreilles ouvertes vers l'extérieur
 SANGLE_Z = -32.6                                       # sangle de tête (avant)
-LEG_ZF, LEG_ZB = -16.8, 12.4
-LEG_Y, KNEE = 13.0, 6.4
+LEG_ZF, LEG_ZB = -20.0, 13.0    # 1.51 : pattes plus écartées (les pattes à ±35° ne se touchent plus)
+SH_Y, ELB_Y = 17.6, 10.8      # épaule, coude (1.51)
+HIP_Y, HOCK_Y = 17.6, 6.2     # hanche, jarret (1.51)
 NECK = (0, 26.0, -21.0)        # pivot du cou au cœur de la nuque (la tête levée ne recule plus dans la pile avant)
 FELL = 1.35                    # patte avant : rayon en z / rayon en x
-PILE_AV, PILE_AR = 7.0, 2.0            # hauteur de la caisse de cuir avant, de la caisse de bois arrière
+PILE_AV, PILE_AR = 7.0, 2.6            # hauteur de la caisse de cuir avant, de la caisse de bois arrière
 BOSSE = 2.4                    # garrot relevé (bosse, plaque avant et pile avant) : plus haut que la croupe
 
 # fourrure à deux tons nets et peu bruitée (paliers serrés) : dos, flancs et tête brun chaud moyen ; ventre et pattes plus
@@ -74,6 +88,10 @@ montlib.PAL.update({
     "ours_museau": ["#ebbd84", "#d4a26c", "#ba8955", "#9e7142", "#825a31"],    # fauve clair (teinte 31°)
     "ours_creux": ["#6b472b", "#593921", "#4a2e19", "#3b2413", "#2e1c0e"],     # creux des oreilles
     "ours_truffe": ["#6b5345", "#4f3a2e", "#38281e", "#291d14", "#1c140d"],    # truffe brun-noir à reflet
+    # pattes (1.51) : brun plus sombre et moins saturé que la tête (photo : teinte 27°, saturation 0,3)
+    "ours_patte": ["#9a7452", "#7c5a3e", "#62462f", "#4c3523", "#372619"],
+    # acier des plaques (1.51) : gris chaud patiné comme sur la photo, sans rouille
+    "acier_ours": ["#d0bea0", "#ae9a7c", "#8e7b60", "#706048", "#544735"],
 })
 CLAIR = dict(pal="ours_v1", bias=-0.06, cell=3, grad=0.5)
 SOMBRE = dict(pal="ours_v1_sombre", bias=-0.04, cell=3, grad=0.5)
@@ -87,6 +105,8 @@ TONS_LAITON = {"up": 1.6, "north": 1.9, "west": 2.1, "east": 2.1, "south": 2.3, 
 POIL_TETE = dict(arriere=1.4)                                    # côtés et dessus plus sombres vers la nuque
 POIL_MUSEAU = dict(cellule=5, tache=0.3, poils=1 / 40.0)        # poil ras : taches plus petites, moins de traits
 LAITON_NET = dict(tache=0.25, grain=0.4, poils=0)               # laiton propre, reflet sur l'arête haute
+POIL_PATTE = dict(tache=0.4, cellule=7, poils=1 / 30.0, grad=0.35, biseau=0.0)    # pattes : poil marqué, blocs fondus
+POIL_CORPS = dict(tache=0.45, cellule=9, poils=1 / 34.0, grad=0.5, biseau=0.6)     # corps : comme la tête, plus doux
 
 
 def bloc(m, bone, name, frm, to, pal, tons, faces=None, **opts):
@@ -99,43 +119,50 @@ def bloc(m, bone, name, frm, to, pal, tons, faces=None, **opts):
     return m.box(bone, name, frm, to, "peint", pal=pal, tone=t.get("north", 2), face_opts=fo, **opts)
 
 
-def fourrure(elems, y_dos, dens=None, bas=SOMBRE, haut=CLAIR):
-    """Deux tons : les cubes dont le centre est au-dessus de y_dos prennent haut (brun moyen), les autres bas (sombre)."""
-    for e in elems:
-        cy = (e.frm[1] + e.to[1]) / 2
-        e.opts.update(haut if cy > y_dos else bas)
-        e.opts["face_opts"] = {"up": dict(haut if cy > y_dos else bas, bias=0.08)}
-        if dens:
+def pelage(elems, ton=2.2, dens=None, **kw):
+    """Fourrure du corps peinte comme la tête (1.51, peintre « peint » de rond_v1) : palette de la tête mesurée sur la
+    photo, ton de chaque face selon sa normale réelle, plus sombre vers le bas et vers l'arrière, poil marqué."""
+    o = dict(POIL_CORPS)
+    o.update(kw)
+    peindre(elems, "ours_tete", ton=ton, y=(BELLY, TOP + 4.0, 0.45), z=(Z0, Z1, 0.5), **o)
+    if dens:
+        for e in elems:
             e.opts["dens"] = dens
     return elems
 
 
 def patte(m, body, nm, s, z, front):
-    """Patte épaisse : os nm (épaule ou hanche) et nm_low (genou) aux pivots de toujours. Haut en tronçon conique (épaule
-    ronde devant, cuisse en ellipse derrière), bas conique incliné, patte large aux coins abattus, quatre griffes claires."""
-    x = s * (LEG_X if front else LEG_XB)
-    b = m.bone(nm, body, (x, LEG_Y, z))
+    """Patte d'ours (1.51) : gros blocs nets comme la photo (presque aussi larges que la tête), arêtes à peine abattues,
+    contour lisse de trois pièces, articulations lisibles, pivots au centre des articulations.
+    Avant : os nm à l'épaule ; bras massif arrondi devant et derrière ; os nm_low au coude, bosse du coude derrière ;
+    avant-bras à peine plus étroit ; large patte plantigrade posée à plat, quatre doigts arrondis, griffes ivoire.
+    Arrière : os nm à la hanche ; grosse cuisse ronde de profil, genou devant ; jambe qui recule jusqu'au jarret ; os
+    nm_low au jarret, pointe du jarret derrière ; canon court ; longue patte plantigrade à doigts et griffes."""
+    fur = []
     if front:
-        fourrure(troncon(m, b, nm + "_haut", (x, 15.4, z + 0.4), (x, 6.6, z - 0.2), 6.6, 6.2, "fur", n=2, sec=8, ell=FELL), 99, dens=0.7,
-                 bas=PATTE)
-        kz, az = z - 0.2, z - 0.6
+        x = s * LEG_X
+        b = m.bone(nm, body, (x, SH_Y, z + 0.4))                      # épaule
+        fur += m.rbox(b, nm + "_bras", (x - 5.6, 9.4, z - 5.4), (x + 5.6, 15.2, z + 8.4), "fur", c=1.6, axis="x", diag=False)
+        lo = m.bone(nm + "_low", b, (x, ELB_Y, z + 1.2))             # coude
+        fur += m.rbox(lo, nm + "_coude", (x - 4.6, 8.4, z + 7.0), (x + 4.6, 11.2, z + 9.2), "fur", c=0.8, axis="x", diag=False)
+        fur += m.rbox(lo, nm + "_avbras", (x - 5.2, 4.0, z - 6.2), (x + 5.2, 11.4, z + 8.0), "fur", c=1.0, axis="y", diag=False)
+        f, g = pied(m, lo, nm + "_pied", x, z + 6.9, z - 6.8, 12.6, 2.8, dessus=(1.4, 1.2), doigts=4, doigt=(3.2, 3.0, 2.2),
+                    griffe=(1.2, 1.4, 1.5), griffe_mat="ivoire", recul=0.9, ecart=0.4)
     else:
-        fourrure(masse(m, b, nm + "_cuisse", (x + s * 0.2, 14.4, z - 1.8), (5.9, 7.0, 8.4), "fur", sec=8, bouts=(0.35, 0.35),
-                       sec_bout=(2,), echelons=((1.0, 0.72),)), 99, dens=0.6, bas=PATTE)
-        fourrure(troncon(m, b, nm + "_jambe", (x, 11.5, z + 0.8), (x, 6.6, z + 0.6), 6.4, 6.1, "fur", n=1, sec=8, ell=1.1), 99, dens=0.7, bas=PATTE)
-        kz, az = z + 0.6, z - 0.2
-    lo = m.bone(nm + "_low", b, (x, KNEE, z))
-    fourrure(troncon(m, lo, nm + "_bas", (x, 7.4, kz), (x, 2.6, az), 6.4, 6.1, "fur", n=2, sec=8, ell=FELL if front else 1.1), 99, dens=0.7,
-             bas=PATTE)
-    # patte : coins abattus vus de dessus et de face, plus sombre
-    pz = az - 0.9
-    for e in m.rbox(lo, nm + "_pied", (x - 6.0, 0.0, pz - 7.0), (x + 6.0, 4.0, pz + 6.2), "fur", c=1.5, axis="y", diag=False):
-        e.opts.update(pal="ours_v1", bias=0.16, cell=3, grad=0.5, dens=0.8)   # larges pattes plus claires que la jambe
-    m.rbox(lo, nm + "_pied_dessus", (x - 5.2, 3.8, pz - 6.2), (x + 5.2, 4.8, pz + 5.4), "fur", c=1.4, axis="y", diag=False,
-           pal="ours_v1", bias=0.06, cell=3, grad=0.5)
-    for k in range(4):
-        cx = x - 4.2 + 2.8 * k
-        m.box(lo, nm + "_griffe", (cx - 0.6, 0.0, pz - 7.7), (cx + 0.6, 1.0, pz - 6.4), "ivoire_blanc")   # courtes, claires
+        x = s * LEG_XB
+        b = m.bone(nm, body, (x, HIP_Y, z - 0.4))                     # hanche
+        fur += m.rbox(b, nm + "_cuisse", (x - 5.1, 8.4, z - 10.0), (x + 5.1, 19.4, z + 5.4), "fur", c=1.6, axis="x", diag=False)
+        kc = np.array([x, (10.4 + HOCK_Y + 0.6) / 2, (z - 3.8 + z + 1.4) / 2])
+        fur += m.rbox(b, nm + "_jambe", kc - (4.8, 3.8, 5.2), kc + (4.8, 3.8, 5.2), "fur", c=1.0, axis="y", diag=False,
+                      rot=(-22, 0, 0), origin=kc)
+        lo = m.bone(nm + "_low", b, (x, HOCK_Y, z + 1.4))           # jarret
+        fur += m.rbox(lo, nm + "_jarret", (x - 3.6, HOCK_Y - 2.0, z + 3.4), (x + 3.6, HOCK_Y + 1.8, z + 5.8), "fur", c=0.8, axis="x",
+                      diag=False)
+        fur += m.rbox(lo, nm + "_canon", (x - 4.8, 2.6, z - 5.2), (x + 4.8, HOCK_Y + 1.6, z + 4.6), "fur", c=1.0, axis="y", diag=False)
+        f, g = pied(m, lo, nm + "_pied", x, z + 3.8, z - 6.2, 12.4, 2.6, dessus=(1.4, 1.2), doigts=4, doigt=(3.0, 2.9, 2.4),
+                    griffe=(1.2, 1.3, 1.4), griffe_mat="ivoire", recul=0.8, ecart=0.4)
+    peindre(fur, "ours_patte", ton=1.45, y=(0.0, 20.0, 0.45), z=(-20.0, 20.0, 0.3), **POIL_PATTE)
+    peindre(f, "ours_patte", ton=1.7, dessus=-1.0, y=(0.0, 20.0, 0.25), z=(-20.0, 20.0, 0.3), **dict(POIL_PATTE, biseau=0.5))   # patte plus claire dessus
     return b, lo
 
 
@@ -144,28 +171,29 @@ def build():
     body = m.bone("body", m.root, (0, 20.4, 0))
     # ------------------------------------------------------------------ corps : masses en ellipse
     cy = (BELLY + TOP) / 2
-    fourrure(masse(m, body, "corps", (0, cy, (Z0 + Z1) / 2), (HW, (TOP - BELLY) / 2, (Z1 - Z0) / 2), "fur", sec=12,
-                   bouts=(0.16, 0.26)), BELLY + 4.5, dens=0.4)
+    pelage(masse(m, body, "corps", (0, cy, (Z0 + Z1) / 2), (HW, (TOP - BELLY) / 2, (Z1 - Z0) / 2), "fur", sec=12,
+                 bouts=(0.16, 0.26)), ton=2.3, dens=0.4)
     # bosse des épaules, devant la selle ; poitrail bombé ; croupe ronde
-    fourrure(masse(m, body, "corps_bosse", (0, 29.4 + BOSSE, -16.2), (9.4, 5.6, 4.8), "fur", sec=12, bouts=(0.35, 0.5)), 0, dens=0.6)
-    fourrure(masse(m, body, "corps_poitrail", (0, 20.6, Z0 + 1.4), (8.8, 8.0, 2.6), "fur", sec=8, bouts=(0.5, 0.0),
-                   sec_bout=(2,), echelons=((1.0, 0.75),)), 16.0, dens=0.6)
-    m.box(body, "corps_ventre", (-HW + 2.4, BELLY - 0.8, -12.0), (HW - 2.4, BELLY + 0.4, 12.0), "fur", **SOMBRE)
+    pelage(masse(m, body, "corps_bosse", (0, 29.4 + BOSSE, -16.2), (9.4, 5.6, 4.8), "fur", sec=12, bouts=(0.35, 0.5)), ton=2.0, dens=0.6)
+    pelage(masse(m, body, "corps_poitrail", (0, 20.6, Z0 + 1.4), (8.8, 8.0, 2.6), "fur", sec=8, bouts=(0.5, 0.0),
+                 sec_bout=(2,), echelons=((1.0, 0.75),)), ton=2.6, dens=0.6)
+    pelage([m.box(body, "corps_ventre", (-HW + 2.4, BELLY - 0.8, -12.0), (HW - 2.4, BELLY + 0.4, 12.0), "fur")], ton=2.8)
     # ------------------------------------------------------------------ armure de flanc (plaques courbées)
     for s, k in SIDES:
         xin = s * (HW + 1.6)   # plaques un peu moins décollées : paire de la diligence comme avant
         arc_plates(m, body, "plaque_av_" + k, s, ((10.8, 35.4 + BOSSE), (12.4, 33.0 + BOSSE), (12.4, 21.2)), Z0 - 0.6, -2.2, 1.4, "acier_riv",
                    wrap=(40, 0), end_len=2.6, border=("bronze", 1), pal="acier_clair", rust=0.18, tone=2, rivet_step=5)
         m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin, 27.8 + BOSSE / 2, -11.0), s, w=7.6, h=9.6, depth=1.2, bars=2, frame="bronze")
-        arc_plates(m, body, "plaque_basse_" + k, s, ((12.3, 21.4), (12.3, 15.0), (11.2, 12.4)), Z0 - 0.4, -5.4, 1.3, "acier_riv",
-                   wrap=(40, 0), end_len=2.4, pal="acier_clair", rust=0.18, tone=2, border=("acier_sombre", 1), rivet_step=4)
-        m.box(body, "cartouche_" + k, (min(xin - s * 0.1, xin + s * 0.3), 17.6, -15.0), (max(xin - s * 0.1, xin + s * 0.3), 20.0, -9.4),
+        arc_plates(m, body, "plaque_basse_" + k, s, ((13.5, 21.4), (13.5, 12.4)), Z0 - 0.4, -5.4, 0.5, "acier_riv",
+                   wrap=(0, 0), end_len=2.4, pal="acier_clair", rust=0.18, tone=2, border=("acier_sombre", 1), rivet_step=4)
+        xb = s * 13.5   # plaque basse en jupe, décollée pour les grosses pattes
+        m.box(body, "cartouche_" + k, (min(xb - s * 0.1, xb + s * 0.3), 17.6, -15.0), (max(xb - s * 0.1, xb + s * 0.3), 20.0, -9.4),
               "laiton")
-        m.box(body, "cartouche_c_" + k, (min(xin + s * 0.3, xin + s * 0.5), 18.3, -13.8), (max(xin + s * 0.3, xin + s * 0.5), 19.3, -10.6),
+        m.box(body, "cartouche_c_" + k, (min(xb + s * 0.3, xb + s * 0.5), 18.3, -13.8), (max(xb + s * 0.3, xb + s * 0.5), 19.3, -10.6),
               "bronze")
         # plaque arrière en gradins : le bas déborde plus loin vers l'arrière que le haut (bord arrière penché)
         for prof, z1 in ((((10.6, 33.4), (12.4, 31.0)), Z1 - 1.0), (((12.4, 31.0), (12.4, 19.6)), Z1 - 0.2),
-                         (((12.4, 19.6), (12.4, 15.6), (11.2, 13.2)), Z1 + 0.8)):
+                         (((12.4, 19.6), (12.4, 13.2)), Z1 + 0.8)):
             arc_plates(m, body, "plaque_ar_" + k, s, prof, 3.6, z1, 1.4, "acier_riv", wrap=(0, 40), end_len=2.6, border=("bronze", 1),
                        pal="acier_clair", rust=0.18, tone=2, rivet_step=5)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin, 24.8, 11.4), "x", s, r=5.3, teeth=8, depth=0.9)
@@ -208,7 +236,7 @@ def build():
     m.marker(body, "hitch_0", (0, 20.4, -21.0))
     # ------------------------------------------------------------------ cou court et massif
     neck = m.bone("neck", body, NECK)
-    fourrure(masse(m, neck, "cou", (0, 24.0, -21.6), (8.0, 7.0, 3.8), "fur", sec=12, bouts=(0.0, 0.0)), 99, dens=0.6)   # brun foncé
+    pelage(masse(m, neck, "cou", (0, 24.0, -21.6), (8.0, 7.0, 3.8), "fur", sec=12, bouts=(0.0, 0.0)), ton=2.7, dens=0.6)  # brun foncé
     # ------------------------------------------------------------------ tête : bloc net à faces planes, pièces séparées
     head = m.bone("head", neck, (0, 26.0 + DYH, -24.6 + DZH))   # pivot inchangé (0 ; 27,2 ; −25,2)
     hw, hy0, hy1 = HEAD_W / 2, HEAD_Y0, HEAD_Y0 + HEAD_H         # demi-largeur, bas, haut du bloc
@@ -283,12 +311,15 @@ def build():
                 v[1] += DYH * 0.6
     # ------------------------------------------------------------------ petite queue ronde
     t1 = m.bone("tail", body, (0, 24.0, Z1 - 0.6))
-    fourrure(masse(m, t1, "queue", (0, 23.4, Z1 + 0.4), (2.0, 1.9, 1.6), "fur", sec=8, bouts=(0.0, 0.4), sec_bout=(2,),
-                   echelons=((1.0, 0.65),), rot=(-20, 0, 0)), 0)
+    pelage(masse(m, t1, "queue", (0, 23.4, Z1 + 0.4), (2.0, 1.9, 1.6), "fur", sec=8, bouts=(0.0, 0.4), sec_bout=(2,),
+                 echelons=((1.0, 0.65),), rot=(-20, 0, 0)), ton=2.2)
     # ------------------------------------------------------------------ pattes épaisses, griffes claires
     for s, k in SIDES:
         patte(m, body, "leg_f" + k, s, LEG_ZF, True)
         patte(m, body, "leg_b" + k, s, LEG_ZB, False)
+    # métal propre (1.51) : acier gris chaud et laiton à reflet, sans mouchetis de rouille ; cuir uni sans pointillés
+    metal_propre(m, pals={"acier": ("acier_ours", 1.8), "acier_riv": ("acier_ours", 1.8)}, cuir=dict(tache=0.3, poils=0, grain=0.3,
+                                                                                                  cellule=6, grad=0.6))
     return m
 
 
