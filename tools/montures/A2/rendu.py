@@ -493,6 +493,24 @@ def extreme_poses(m):
         if "neck" in m.groups:
             P.append(("cou diagonale basse %+d°" % (25 * s), {"neck": diag}))
             P.append(("cou diagonale haute %+d°" % (25 * s), {"neck": diag_h}))
+    # (1.52) réactions Z (MontureRig.poseCues) qui baissent la tête : « mange » (cou -22°, tête -14°, mâchoire -8°),
+    # « flaire le sol » (cou -20°, tête -12°, mâchoire -5°), « mange » en regardant de côté (la tête tourne de 0,3 x
+    # l'angle du regard, jusqu'à la borne de 25° ; le cou ne tourne pas, la monture est à l'arrêt), et la tête au plus bas
+    # (« mange » et « flaire » ensemble : cou et tête à la borne de -25°, mâchoire -8° - 5° = -13°) : sabres, cornes et
+    # mâchoire ne traversent ni les pattes avant ni le poitrail
+    if "neck" in m.groups:
+        has_jaw = "jaw" in m.groups
+
+        def zpose(nx, hx, jx, ny=0.0, hy=0.0):
+            p = {"neck": (nx, ny, 0), "head": (hx, hy, 0)}
+            if has_jaw:
+                p["jaw"] = (jx, 0, 0)
+            return p
+        P.append(("mange (Z) cou -22° tête -14°", zpose(-22, -14, -8)))
+        P.append(("flaire (Z) cou -20° tête -12°", zpose(-20, -12, -5)))
+        for s in (-1, 1):
+            P.append(("mange (Z) tête tournée %+d°" % (25 * s), zpose(-22, -14, -8, 0, 25 * s)))
+        P.append(("tête au plus bas (Z) -25° / -25°", zpose(-25, -25, -13)))
     tails = [b for b in ("tail", "tail_2", "tail_3") if b in m.groups]
     if tails:
         for s in (-1, 1):
