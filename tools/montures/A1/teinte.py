@@ -48,6 +48,7 @@ PALETTES = {
     "a1_groin_rose": ["#f0c3b2", "#e2af9d", "#ce9988", "#b48372", "#966b5d"],
     "a1_oreille": ["#dcae88", "#c89a74", "#b08462", "#966e51", "#785740"],
     "a1_oreille_rose": ["#ecc0a8", "#ddab93", "#c8957e", "#ae7e68", "#906654"],
+    "a1_oreille_grise": ["#aaa49b", "#948d85", "#7e7870", "#69645d", "#55504b"],   # oreilles grises (1.52, photo)
     "a1_sabot": ["#5c4c40", "#4b3d33", "#3d312a", "#302621", "#241d19"],
     # raptor : peau gris moyen, ventre et gorge beige orangé, tête gris clair, langue rouge sombre
     "a1_raptor_gris": ["#aaa59d", "#938e86", "#7d7871", "#68645e", "#54514c"],

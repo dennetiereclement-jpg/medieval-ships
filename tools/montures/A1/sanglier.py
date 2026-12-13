@@ -4,18 +4,22 @@ Corps massif, large et bas, fourrure brun moyen ; bosse au garrot, dos qui desce
 portée bas et en avant : large et plate au front, elle s'affine vers le groin. Tout le dessus est couvert d'acier gris
 clair (plaque de chanfrein, front incliné à rectangle central doré où brille la lucarne, calotte jusqu'aux oreilles).
 Yeux orange sous le bord du casque, grand groin plat beige rosé à deux narines, défenses d'ivoire qui montent en
-s'écartant depuis la mâchoire, grandes oreilles pointues couchées vers l'extérieur, collier à clous dorés. Plaques
+s'écartant depuis la mâchoire, grandes oreilles pointues grises couchées vers l'extérieur, collier à clous dorés. Plaques
 d'épaule d'acier gris à chaudière (trois fentes orange), flanc arrière à engrenage doré ; selle sur tapis empilés,
 rouleaux, sangles à boucles ; pattes très épaisses, sabots sombres fendus.
 
 Passe 5 (refonte d'après la photo) : tête environ 1,4 fois plus volumineuse et plus basse (dessus du crâne sous le
 garrot), corps 1,3 fois plus large, ventre abaissé de 3 px, pattes épaissies d'un quart.
+
+1.52 (photo) : tête encore plus grosse et un peu plus haute, défenses ivoire plus longues recourbées vers le haut,
+oreilles grises, garrot plus haut et plus massif (la crête de soies recule derrière lui), genoux et jarrets plus
+hauts, en tambour sans fente.
 """
 import numpy as np
 
 import montlib
 import teinte
-from membres import bloc, cone
+from membres import bloc, cone, tambour
 from pieces import SIDES, arc_band, arc_plates, bedroll, eye, saddle
 
 ID = "sanglier_mecanique"
@@ -28,12 +32,22 @@ PB, PT = 11.2, 27.8
 LEG_ZF, LEG_ZB = 11.6, 10.8  # 22,4 px entre pattes avant et arrière : ±35° sans contact des sabots
 LEG_Y = 13.0
 LEG_X = 7.0
-KNEE = 6.6            # centre du genou (avant)
-HOCK = 7.2            # centre du jarret (arrière)
+KNEE = 7.2            # centre du genou (avant ; 1.52 : 6,6 -> 7,2, le pied reste hors du pli)
+HOCK = 7.6            # centre du jarret (arrière ; 1.52 : 7,2 -> 7,6)
 DY = 1.9              # rehausse du corps (pattes plus longues, photo) ; seat_0 monte d'autant (≤ 2 px)
 HITCH = (0.0, 17.0, -15.6)  # point d'attelage : fixe d'une passe à l'autre
 HEAD = (0.0, 20.0, -19.0)  # pivot de la tête, à l'arrière de la mâchoire (le bas de la tête recule peu tête baissée)
 NECK = (0.0, 16.0, -13.5)
+# 1.52 (photo) : tête plus grosse (agrandissement en largeur, en hauteur et longueur), défenses plus longues, garrot plus
+# haut ; genoux et jarrets en tambour sans fente (marge du tambour, profondeur du haut du canon, retrait et recul du
+# tambour du haut)
+HEAD_KX, HEAD_K, HEAD_AY, HEAD_DY, HEAD_DZ = 1.34, 1.14, 20.0, 2.0, 0.0  # agrandissement (x ; y et z) autour de (0, HEAD_AY, -15.6), rehausse, recul
+TUSK_K = 1.12
+GARROT_UP = 4.5
+SOIES_DZ, SOIES_H = 5.0, 1.0  # recul de la crête de soies, hauteur des soies (facteur)
+CRANE = (7.0, -17.0)  # crâne : demi-largeur, arrière (1.52 : la tête agrandie, levée, ne touche pas les épaulières)
+GZ1_K = 0.4           # l'arrière du garrot avance de GZ1_K x GARROT_UP (jambes du cavalier)
+JM, CANON_K, ROT_D, ROT_DZ = 0.45, 0.9, 0.12, 0.3
 
 # palettes : fourrure brun moyen (corps, cou), brun gris (tête), pattes brunes, sabots sombres
 FOURRURE, TETE, PATTE = "a1_sanglier_brun", "sanglier", "sanglier_patte"
@@ -41,32 +55,46 @@ ACIER_CLAIR = dict(pal="acier_clair", rust=0.05, tone=1)
 
 
 def patte(m, body, nm, s, z, front):
-    """Patte de sanglier (1.51, d'après la photo) : os nm au centre de l'épaule ou de la hanche, os nm_low au centre du
-    genou (avant) ou du jarret (arrière). Haut gros et rond (avant-bras ; derrière, jambon puis gaskin), articulation
-    marquée par un bourrelet et une plaque d'acier rivetée, canon plus fin, pied à deux onglons sombres séparés par une
-    fente, talon et deux ergots en arrière, à plat au sol."""
+    """Patte de sanglier (1.51, d'après la photo ; 1.52 : articulation sans fente) : os nm au centre de l'épaule ou de la
+    hanche, os nm_low au centre du genou (avant) ou du jarret (arrière). Haut gros et rond (avant-bras ; derrière, jambon)
+    qui s'arrête au-dessus de l'articulation, fût droit qui descend sous le pivot ; articulation en tambour octogonal porté
+    par le bas (un second, à peine plus petit, par le haut), genouillère d'acier rivetée devant ; canon né dans le tambour,
+    plus étroit que lui ; pied à deux onglons sombres séparés par une fente, talon et deux ergots en arrière, à plat au
+    sol."""
     x = s * LEG_X
     y0 = LEG_Y + DY
     b = m.bone(nm, body, (x, y0, z))
     F = dict(pal=PATTE)
     if front:
         J, jz = KNEE, z - 0.6
-        cone(m, b, nm + "_haut", (x, y0 + 0.6, z + 0.3), (x, J + 0.9, jz), (9.2, 9.6), (7.8, 8.2), 2.2, "fur", n=2, dens=0.7, **F)
+        wu, du = 7.8, 7.4
     else:
         J, jz = HOCK, z + 1.4
-        cone(m, b, nm + "_cuisse", (x, y0 + 1.8, z - 0.8), (x, y0 - 4.4, z + 0.6), (9.4, 10.6), (8.6, 9.4), 2.6, "fur", n=2,
+        wu, du = 7.0, 7.0
+    wc, dc = 7.2, 7.6 * CANON_K                  # haut du canon
+    A = max(du, dc) / 2 + JM
+    ybas = J - 0.35 * A
+    if front:
+        cone(m, b, nm + "_haut", (x, y0 + 0.6, z + 0.3), (x, J + A + 1.3, jz), (9.2, 9.6), (wu + 0.6, du + 0.6), 2.2, "fur",
+             n=2, dens=0.7, **F)
+        cone(m, b, nm + "_avant_bras", (x, J + A + 1.6, jz), (x, ybas, jz), (wu, du), (wu, du), 1.8, "fur", n=1, **F)
+    else:
+        cone(m, b, nm + "_cuisse", (x, y0 + 1.8, z - 0.8), (x, J + A + 1.3, z + 0.6), (9.4, 10.6), (8.6, 9.4), 2.6, "fur", n=2,
              dens=0.7, **F)
-        cone(m, b, nm + "_jambe", (x, y0 - 4.0, z + 0.7), (x, J + 0.8, jz), (7.8, 8.2), (7.0, 7.4), 1.8, "fur", n=1, **F)
+        cone(m, b, nm + "_jambe", (x, J + A + 1.6, jz), (x, ybas, jz), (wu, du), (wu, du), 1.8, "fur", n=1, **F)
+    # bourrelet de fer sur le raccord (au-dessus de la fenêtre du contrôle des fentes)
+    bloc(m, b, nm + "_bourrelet", (x, J + A + 1.45, jz), (wu + 0.9, 0.8, du + 0.8), 1.5, "fer")
+    hx = max(wu, wc) / 2
+    tambour(m, b, nm + "_rotule", (x, J, jz + ROT_DZ), A - ROT_D, hx + 0.1, "fur", dens=0.5, **F)
     lo = m.bone(nm + "_low", b, (x, J, jz))
-    bloc(m, lo, nm + ("_genou" if front else "_jarret"), (x, J, jz), (8.2, 2.2, 8.6) if front else (7.6, 2.0, 8.0), 1.8, "fur",
-         bias=0.15, **F)
+    tambour(m, lo, nm + ("_genou" if front else "_jarret"), (x, J, jz), A, hx + 0.22, "fur", bias=0.15, **F)
     if front:  # genouillère d'acier rivetée devant le genou
-        m.cbox(lo, nm + "_genouillere", (x, J + 0.2, jz - 4.55), (5.2, 3.8, 0.7), "acier_riv", rust=0.0, border=("bronze", 1))
-    else:      # pointe du jarret, plaque d'acier sur le côté
-        m.cbox(lo, nm + "_jarret_pointe", (x, J + 0.4, jz + 4.1), (3.8, 2.2, 1.8), "fur", rot=(30, 0, 0), bias=0.15, **F)
-        m.cbox(lo, nm + "_plaque", (x + s * 3.95, J + 0.3, jz), (0.7, 3.4, 4.6), "acier_riv", rust=0.0, border=("bronze", 1))
-    fz = z - 0.2 if front else z + 0.4
-    cone(m, lo, nm + "_bas", (x, J - 0.6, jz), (x, 2.4, fz), (7.2, 7.6), (6.6, 7.0), 1.6, "fur", n=1, **F)
+        m.cbox(lo, nm + "_genouillere", (x, J + 0.2, jz - A - 0.3), (5.2, 3.8, 0.7), "acier_riv", rust=0.0, border=("bronze", 1))
+    else:      # plaque d'acier sur le côté du jarret
+        m.cbox(lo, nm + "_plaque", (x + s * (hx + 0.5), J + 0.3, jz), (0.7, 3.4, 4.6), "acier_riv", rust=0.0, border=("bronze", 1))
+    fz = jz if front else z + 0.4
+    # (canon qui s'affine vers le bas : au pli, son dos reste dans l'ombre du tambour)
+    cone(m, lo, nm + "_bas", (x, J, jz), (x, 2.4, fz), (wc, dc), (6.6, 6.2), 1.6, "fur", n=2, **F)
     # pied : talon, deux onglons séparés par une fente, deux ergots derrière
     bloc(m, lo, nm + "_pied", (x, 1.2, fz + 1.1), (6.4, 2.4, 3.6), 1.2, "fer")
     for dx in (-1.75, 1.75):
@@ -111,12 +139,13 @@ PHOTO = {
     "a1_sanglier_brun": (26, 0.53), "a1_sanglier_patte": (27, 0.48), "a1_sanglier": (26, 0.42),
     "a1_acier": (28, 0.18), "a1_acier_clair": (30, 0.15), "a1_acier_sombre": (28, 0.18), "a1_fer": (28, 0.14),
     "a1_laiton": (33, 0.62), "a1_bronze": (30, 0.6), "a1_groin": (24, 0.52), "a1_groin_rose": (19, 0.45),
-    "a1_oreille_rose": (22, 0.5), "a1_ivoire": (34, 0.30), "a1_sabot": (29, 0.12), "a1_cuir": (23, 0.66),
+    "a1_oreille_rose": (22, 0.5), "a1_oreille_grise": (28, 0.10), "a1_ivoire": (34, 0.30), "a1_sabot": (29, 0.12), "a1_cuir": (23, 0.66),
     "a1_cuir_rouge": (22, 0.69), "a1_toile": (34, 0.3),
 }
-TEINTES = {"cuir_rouge": "a1_cuir", "peau_oreille": "a1_oreille_rose"}  # selle de cuir brun, oreilles beige rosé
+TEINTES = {"cuir_rouge": "a1_cuir", "peau_oreille": "a1_oreille_grise"}  # selle de cuir brun, oreilles grises (1.52)
 GAIN_FIXE = (
-    (("groin", "oreille"), 1.0),
+    (("groin",), 1.0),
+    (("oreille",), 1.35),
     (("narine", "defense", "lucarne"), 0.92),
     (("casque", "visiere"), 0.5),
     (("plaque_av", "plaque_ar", "croupe_plaque"), 0.36),
@@ -137,17 +166,20 @@ def build():
     # (la bosse reste sous les jambes du cavalier, tendues vers l'avant ; seul le garrot, devant elles, monte plus haut)
     m.rbox(body, "corps_bosse", (-HW + 1.8, BACK + 2.0, -13.8), (HW - 1.8, BACK + 3.4, -6.4), "fur", c=1.2, axis="z", diag=False,
            pal=FOURRURE)
-    m.rbox(body, "corps_garrot", (-HW + 2.8, BACK + 3.0, -14.0), (HW - 2.8, BACK + 5.6, -10.8), "fur", c=1.4, axis="z", diag=False,
-           pal=FOURRURE)
+    # (1.52) garrot plus haut et plus massif (photo), devant les jambes du cavalier
+    GZ1 = -10.8 - GZ1_K * GARROT_UP
+    m.rbox(body, "corps_garrot", (-HW + 2.8 - 0.4 * GARROT_UP, BACK + 3.0, -14.0 - 0.5 * GARROT_UP),
+           (HW - 2.8 + 0.4 * GARROT_UP, BACK + 5.6 + GARROT_UP, GZ1), "fur", c=1.4, axis="z", diag=False, pal=FOURRURE)
     m.rbox(body, "corps_bosse_pente", (-HW + 2.2, BACK + 0.6, -7.2), (HW - 2.2, BACK + 2.6, -4.6), "fur", c=1.0, axis="z", diag=False,
            pal=FOURRURE, rot=(-24, 0, 0), origin=(0, BACK + 1.6, -5.9))
     m.rbox(body, "corps_croupe", (-HW + 1.0, BACK - 0.8, 8.6), (HW - 1.0, BACK + 0.8, Z1), "fur", c=1.4, axis="z", diag=False,
            pal=FOURRURE)
-    # crête de soies sombres sur la bosse, plus hautes au sommet
+    # crête de soies sombres sur la bosse, plus hautes au sommet ; (1.52) derrière le garrot rehaussé, hors du passage de
+    # la tête levée
     for i in range(8):
-        z = -12.0 + i * 1.05
-        h = 1.6 + 0.8 * (1 - abs(i - 2) / 5)
-        y0 = BACK + 5.4 if z + 0.5 <= -10.8 else BACK + 3.2 - 0.25 * (z + 10.8)
+        z = -12.0 - 0.5 * GARROT_UP + SOIES_DZ + i * 1.05
+        h = (1.6 + 0.8 * (1 - abs(i - 2) / 5)) * SOIES_H
+        y0 = BACK + 5.4 + GARROT_UP if z + 0.5 <= GZ1 else BACK + 3.2 - 0.25 * (z + 10.8)
         m.box(body, "soies", (-0.9, y0, z), (0.9, y0 + h, z + 1.0), "fur", pal="noir", rot=(-18, 0, 0))
     # ------------------------------------------------------------------ armure de flanc : plaques d'épaule d'acier gris
     for s, k in SIDES:
@@ -196,7 +228,7 @@ def build():
     # ------------------------------------------------------------------ tête en coin, portée bas et en avant
     head = m.bone("head", neck, HEAD)
     # crâne et bajoues larges (le bas de l'arrière reste au-dessus des pattes avant, tête baissée)
-    m.rbox(head, "crane", (-8.0, 17.4, -26.6), (8.0, 29.2, -15.6), "fur", c=2.4, axis="z", pal=TETE)
+    m.rbox(head, "crane", (-CRANE[0], 17.4, -26.6), (CRANE[0], 29.2, CRANE[1]), "fur", c=2.4, axis="z", pal=TETE)
     m.rbox(head, "joue", (-9.4, 11.0, -28.4), (9.4, 21.2, -22.0), "fur", c=1.8, axis="z", pal=TETE)
     # museau qui s'allonge et s'affine sous la plaque de chanfrein (bloc incliné comme elle), mâchoire, babines
     plaque_inclinee(m, head, "museau", (0, 16.5, -27.4), (12.2, 7.6, 8.8), -38, "fur", pal=TETE)
@@ -239,14 +271,18 @@ def build():
     # ------------------------------------------------------------------ défenses, yeux sous le casque, oreilles
     for s, k in SIDES:
         # défenses : partent du côté de la mâchoire derrière le groin, montent en s'écartant, pointe à hauteur de l'œil
-        T = [(s * 5.8, 9.6, -31.6), (s * 8.6, 11.4, -32.8), (s * 10.0, 14.6, -33.4), (s * 10.5, 17.8, -33.2), (s * 10.2, 20.0, -32.5)]
-        for n_, th in enumerate((3.2, 2.8, 2.2, 1.5)):  # épaisse à la base, effilée
+        # (1.52) plus longues, recourbées vers le haut (photo) : vers l'avant et l'extérieur, puis droit vers le haut,
+        # pointe qui revient un peu vers l'arrière
+        T0 = np.array((s * 5.8, 9.6, -31.6))
+        T = [T0 + (np.array(p) - T0) * TUSK_K for p in ((s * 5.8, 9.6, -31.6), (s * 8.8, 11.0, -33.2), (s * 10.6, 14.0, -34.4),
+                                                       (s * 11.3, 17.6, -34.6), (s * 11.2, 20.8, -33.8), (s * 10.6, 23.2, -32.6))]
+        for n_, th in enumerate((3.4, 3.0, 2.6, 2.1, 1.5)):  # épaisse à la base, effilée
             m.beam(head, "defense_" + k, T[n_], T[n_ + 1], th, "ivoire_blanc", extra=0.5)
         m.box(head, "orbite_" + k, (min(s * 9.3, s * 9.5), 17.4, -27.8), (max(s * 9.3, s * 9.5), 20.6, -24.6), "noir")
         eye(m, head, "glow_eye_" + k, (s * 9.45, 19.0, -26.2), s, size=(2.6, 2.4), frame=None)
         for i in range(4):  # rangée de clous dorés le long de la mâchoire
             m.cbox(head, "joue_clou_" + k, (s * 9.5, 13.6, -27.2 + i * 1.4), (0.4, 0.8, 0.8), "laiton")
-        # grandes oreilles pointues plantées en haut et à l'arrière, couchées vers l'extérieur ; intérieur rose
+        # grandes oreilles pointues plantées en haut et à l'arrière, couchées vers l'extérieur ; grises (1.52, photo)
         o = (s * 7.8, 29.0, -20.8)
         ear = m.bone("ear_" + k, head, o)
         r = (25, -s * 30, -s * 40)
@@ -254,11 +290,13 @@ def build():
         m.box(ear, "oreille_" + k, (ox - 2.8, 28.8, oz - 0.7), (ox + 2.8, 33.2, oz + 0.7), "fur", pal="peau_oreille", rot=r, origin=o)
         m.box(ear, "oreille_mi_" + k, (ox - 2.0, 33.0, oz - 0.6), (ox + 2.0, 35.4, oz + 0.6), "fur", pal="peau_oreille", rot=r, origin=o)
         m.box(ear, "oreille_pointe_" + k, (ox - 1.0, 35.2, oz - 0.5), (ox + 1.0, 37.2, oz + 0.5), "fur", pal="peau_oreille", rot=r, origin=o)
-        m.box(ear, "oreille_creux_" + k, (ox - 2.0, 29.6, oz - 0.95), (ox + 2.0, 34.6, oz - 0.65), "fur", pal="groin_rose", rot=r, origin=o,
-              bias=0.2)
+        m.box(ear, "oreille_creux_" + k, (ox - 2.0, 29.6, oz - 0.95), (ox + 2.0, 34.6, oz - 0.65), "fur", pal="peau_oreille", rot=r,
+              origin=o, bias=0.25)
     # tête agrandie autour du haut de la nuque : plus large (front), plus haute vers le bas et plus longue vers l'avant ; le
     # dessus du crâne reste sous le garrot
-    agrandir(m, head, 1.30, 1.08, (0, 31.4, -15.6))
+    agrandir(m, head, HEAD_KX, HEAD_K, (0, HEAD_AY, -15.6))
+    if HEAD_DY or HEAD_DZ:
+        m.translate_bone(head, (0, HEAD_DY, HEAD_DZ))
     # ------------------------------------------------------------------ queue en tire-bouchon
     t1 = m.bone("tail", body, (0, 23.6, Z1 + 0.9))
     m.beam(t1, "queue_1", (0, 23.6, Z1 + 0.7), (0, 21.2, Z1 + 2.4), (1.4, 1.4), "fur", pal=FOURRURE, extra=0.4)
