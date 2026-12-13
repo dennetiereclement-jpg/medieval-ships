@@ -139,17 +139,16 @@ def build():
         for zc in (z0 - 0.02, z1 + 0.02):
             for sx in (-1, 1):
                 cb = m.bone("cloth_%d" % nc, body, (sx * (XW + 0.12), YW1 + 0.13, zc))
-                # drape : trois plis en relief alterne au-dessus de l'embrasse, chute plus etroite dessous
-                for j in range(3):
-                    za = zc - 0.15 + j * 0.1
+                # drape : deux plis en relief alterne au-dessus de l'embrasse, chute plus etroite dessous (1.51)
+                for j in range(2):
+                    za = zc - 0.15 + j * 0.15
                     d = 0.14 if j % 2 == 0 else 0.125
                     lo, hi = sorted((sx * (XW + 0.1), sx * (XW + d)))
-                    m.box(cb, "rideau", (lo, 2.06, za), (hi, YW1 + 0.13, za + 0.1), "redcloth")
+                    m.box(cb, "rideau", (lo, 2.06, za), (hi, YW1 + 0.13, za + 0.15), "redcloth")
                 lo, hi = sorted((sx * (XW + 0.1), sx * (XW + 0.135)))
                 m.box(cb, "rideau_bas", (lo, YW0 - 0.16, zc - 0.1), (hi, 2.0, zc + 0.1), "redcloth")
                 lo, hi = sorted((sx * (XW + 0.095), sx * (XW + 0.145)))
                 m.box(cb, "embrasse", (lo, 2.0, zc - 0.13), (hi, 2.06, zc + 0.13), "gold")
-                m.box(cb, "ourlet", (lo, YW0 - 0.2, zc - 0.125), (hi, YW0 - 0.16, zc + 0.125), "gold")
                 nc += 1
     # face avant : petite vitre ; face arriere : embleme peint
     m.box(body, "vitre_av", (-0.4, 2.05, ZC0 - 0.02), (0.4, 2.55, ZC0), {"all": "gold", "north": "window"})
@@ -179,9 +178,8 @@ def build():
         m.box(body, "angle_dore", (lo, YE - 0.06, z - 0.07), (hi, YK + 0.12, z + 0.07), "gold")
     yr = YK + ROOF_RISE                 # la galerie et les bagages posent sur le faite de la voute
     rz = (-1.28, 0.0, 1.32)
-    def balustre(x, z):
-        m.box(body, "balustre", (x - 0.017, yr, z - 0.017), (x + 0.017, yr + 0.2, z + 0.017), "brass")
-        m.box(body, "balustre_galbe", (x - 0.038, yr + 0.07, z - 0.038), (x + 0.038, yr + 0.13, z + 0.038), "gold")
+    def balustre(x, z):         # 1.51 : barreaux de laiton espaces, comme la galerie de la photo
+        m.box(body, "balustre", (x - 0.022, yr, z - 0.022), (x + 0.022, yr + 0.2, z + 0.022), "brass")
 
     for sx in (-1, 1):
         for z in rz:
@@ -191,8 +189,7 @@ def build():
             if corner:      # grosse boule doree (deux carres croises) sur un collet
                 m.box(body, "collet", (sx * 0.9 - 0.06, yr + 0.32, z - 0.06), (sx * 0.9 + 0.06, yr + 0.36, z + 0.06),
                       "gold")
-                m.cbox(body, "boule", (sx * 0.9, yr + 0.45, z), (0.18, 0.15, 0.18), "gold")
-                m.cbox(body, "boule", (sx * 0.9, yr + 0.45, z), (0.15, 0.2, 0.15), "gold", rot=(0, 45, 0))
+                m.cbox(body, "boule", (sx * 0.9, yr + 0.45, z), (0.17, 0.18, 0.17), "gold")
                 m.box(body, "boule_bout", (sx * 0.9 - 0.03, yr + 0.55, z - 0.03), (sx * 0.9 + 0.03, yr + 0.6, z + 0.03),
                       "gold")
             else:
@@ -205,21 +202,22 @@ def build():
                   "brassb")
             m.box(body, "lisse_galerie", (sx * 0.9 - 0.025, yr - 0.04, z0 + 0.04),
                   (sx * 0.9 + 0.025, yr, z1 - 0.04), "brassb")
-            nb = int(round((z1 - z0) / 0.16))
+            nb = int(round((z1 - z0) / 0.42))
             for j in range(1, nb):
                 balustre(sx * 0.9, z0 + (z1 - z0) * j / nb)
     for z in (rz[0], rz[-1]):
         m.box(body, "rambarde_t", (-0.86, yr + 0.2, z - 0.03), (0.86, yr + 0.26, z + 0.03), "brassb")
         m.box(body, "lisse_galerie_t", (-0.86, yr - 0.04, z - 0.06), (0.86, yr + 0.03, z + 0.06), "brassb")
-        for j in range(1, 11):
-            balustre(-0.9 + 1.8 * j / 11, z)
-    L.crate(m, body, (0.0, yr + 0.22, -0.6), (0.9, 0.44, 0.5))
+        for j in range(1, 4):
+            balustre(-0.9 + 1.8 * j / 4, z)
+    # 1.51 : bagages en ballots sangles comme sur la photo (plus de caisse ni de malle sur la galerie)
+    L.sack(m, body, (-0.62, yr, -0.86), (0.62, yr + 0.4, -0.38), mat="roll")
     m.box(body, "rouleau", (-0.66, yr, 0.2), (0.66, yr + 0.26, 0.46), {"all": ("roll", "stretch", {}),
                                                                        "east": "end", "west": "end"})
     m.box(body, "sac_cuir", (0.18, yr, 0.75), (0.7, yr + 0.3, 1.2), "leather")
     L.barrel(m, body, (-0.42, yr + 0.14, 0.98), 0.14, 0.46, axis="z")
-    L.crate(m, body, (0.45, yr + 0.15, -1.1), (0.36, 0.3, 0.24))
-    L.crate(m, body, (-0.45, yr + 0.13, -1.1), (0.3, 0.26, 0.22))
+    m.box(body, "ballot", (0.2, yr, -1.26), (0.68, yr + 0.24, -0.96), "leather")
+    m.box(body, "ballot", (-0.68, yr, -1.26), (-0.2, yr + 0.22, -0.96), "sack")
     # barre haute de la galerie, sur deux montants, a bouts dores
     for z in (-1.15, 1.2):
         m.box(body, "montant_haut", (-0.045, yr, z - 0.045), (0.045, yr + 0.56, z + 0.045), "mbeam")
@@ -241,11 +239,12 @@ def build():
     m.box(body, "marchepied_av", (-0.52, 1.18, -2.42), (0.52, 1.26, zb0), "lbeam")   # entre les queues des chevaux
     for x in (-0.42, 0.42):
         m.box(body, "console_av", (x - 0.04, 1.26, -2.38), (x + 0.04, 1.38, zb0), "darkiron")
-    # porte-bagages arriere et sa malle
+    # porte-bagages arriere et son ballot de toile sangle (1.51 : plus de malle)
     m.box(body, "porte_bagages", (-0.8, YC + 0.1, ZC1), (0.8, YC + 0.18, ZC1 + 0.46), "lbeam")
     for x in (-0.6, 0.6):
         m.box(body, "console_ar", (x - 0.04, YC - 0.12, ZC1 + 0.38), (x + 0.04, YC + 0.1, ZC1 + 0.44), "darkiron")
-    L.crate(m, body, (0.0, YC + 0.18 + 0.25, ZC1 + 0.24), (1.3, 0.5, 0.38))
+    m.box(body, "ballot", (-0.64, YC + 0.18, ZC1 + 0.1), (0.64, YC + 0.5, ZC1 + 0.42), {"all": ("roll", "stretch", {}), "east": "end", "west": "end"})
+    m.box(body, "ballot", (-0.6, YC + 0.22, ZC1 + 0.06), (0.6, YC + 0.54, ZC1 + 0.46), {"all": ("roll", "stretch", {}), "east": "end", "west": "end"})
 
     # -------------------------------------------------- quatre lanternes aux angles de la corniche
     nl = 0
@@ -303,8 +302,6 @@ def build():
     for sx in (-1, 1):
         for z0, z1 in ((ZC0, -0.3), (0.3, ZC1)):
             L.galbe(m, body, "galbe", xwn, yc - 0.04, z0, z1, sx, "mplanks", h=0.32, out=0.04, tuck=0.12)
-    # 1.50.3 : malle a couvercle bombe sur la galerie
-    L.trunk_lid(m, body, (0.0, fy(YK + ROOF_RISE + 0.44), -0.6), 0.9 * KX - 0.08, 0.5 - 0.08, rise=0.09)
 
     # -------------------------------------------------- trains : essieux fixes, roues hors des flancs sur fusees dorees
     for z, nm in ((ZFN, "essieu_av"), (ZRN, "essieu_ar")):

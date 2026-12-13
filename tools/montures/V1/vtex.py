@@ -316,11 +316,12 @@ def _metal(cv, base, light, dark, k=5.0, pits=0.02, rust=0.0):
 
 
 def p_iron(cv):
-    _metal(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], pits=0.05, rust=0.01)
+    _metal(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], k=3.5, pits=0.025)    # 1.51 : fer net, sans rouille
+    _edge_shade(cv, top=0.12, bottom=0.12)
 
 
 def p_ironriv(cv):
-    _metal(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], pits=0.05, rust=0.01)
+    _metal(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], k=3.5, pits=0.025)
     for y in range(3, cv.h, 8):
         for x in range(3, cv.w, 8):
             cv.rivet(x, y)
@@ -359,15 +360,14 @@ def p_steelriv(cv):
 
 
 def p_gold(cv):
-    _metal(cv, PAL["gold"], PAL["gold_l"], PAL["gold_d"], k=4.0, pits=0.03)
-    rng = cv.rng
-    for _ in range(cv.w * cv.h // 40):              # reflets
-        x, y = rng.integers(0, cv.w), rng.integers(0, cv.h)
-        cv.blend(x, y, PAL["gold_ll"], 0.6)
+    """1.51 : laiton dore propre, demi-tons doux, reflet franc sur l'arete haute, ombre en bas."""
+    _metal(cv, PAL["gold"], PAL["gold_l"], PAL["gold_d"], k=3.0, pits=0.012)
+    _edge_shade(cv, top=0.32, bottom=0.2)
 
 
 def p_brass(cv):
-    _metal(cv, PAL["brass"], PAL["brass_l"], PAL["brass_d"], k=4.0, pits=0.04)
+    _metal(cv, PAL["brass"], PAL["brass_l"], PAL["brass_d"], k=3.0, pits=0.015)   # 1.51 : propre, a reflet
+    _edge_shade(cv, top=0.3, bottom=0.2)
 
 
 def p_brassplate(cv):
@@ -475,14 +475,26 @@ def p_rim(cv):
 
 
 def p_rimseg(cv):
-    """Flanc d'un troncon de jante : fer epais, bord sombre, boulon au milieu."""
-    _metal(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], pits=0.05, rust=0.01)
+    """Flanc d'un troncon de jante (1.51, comme la photo) : bandage de fer sombre a l'exterieur (haut de la face, reflet
+    sur l'arete, boulon a reflet) et jante de bois dore a l'interieur (fil du bois en long, joint sombre)."""
     w, h = cv.w, cv.h
-    cv.rect(0, 0, w, 1, PAL["iron_l"])
-    cv.rect(0, h - 1, w, h, PAL["iron_dd"])
+    k = max(2, int(round(h * 0.55)))                 # part du bandage de fer
+    _metal(cv, PAL["iron_d"], PAL["iron"], PAL["iron_dd"], k=3.0, pits=0.02)
+    rng = cv.rng
+    for j in range(k, h):                            # jante de bois : fil en long, clair en haut, sombre en bas
+        t = (j - k) / max(1, h - k - 1)
+        for i in range(w):
+            c = mix(PAL["wood_l"], PAL["wood_d"], 0.15 + 0.55 * t)
+            if rng.random() < 0.25:
+                c = mix(c, PAL["wood_d"], 0.35)
+            cv.px(i, j, c)
+    cv.rect(0, 0, w, 1, PAL["iron_l"])               # reflet de l'arete du bandage
+    cv.rect(0, k - 1, w, k, PAL["iron_dd"])          # joint fer / bois
+    cv.rect(0, h - 1, w, h, PAL["wood_dd"])
     cv.rect(0, 0, 1, h, PAL["iron_dd"])
     cv.rect(w - 1, 0, w, h, PAL["iron_dd"])
-    cv.rivet(w // 2 - 1, h // 2 - 1, PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
+    if k >= 3:
+        cv.rivet(w // 2 - 1, max(0, k // 2 - 1), PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
 
 
 def p_hubcap(cv):

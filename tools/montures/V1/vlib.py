@@ -383,14 +383,19 @@ def _covered(r0, rects):
 
 # ---------------------------------------------------------------- primitives communes
 def wheel(m, parent, name, hub, r, width=0.26, n_rim=12, spokes=8, rim_h=0.17, hub_s=0.34, side=-1,
-          spoke_w=0.06, plate=True, gear_teeth=True, mat_rim="iron", mat_hub="brass"):
+          spoke_w=0.06, plate=True, gear_teeth=False, mat_rim="iron", mat_hub="brass"):
     """Roue a rayons dans le plan y-z (axe x), os name (pivot = moyeu). Jante de n_rim troncons de fer epais
-    (boulonnes, alternes), rayons de bois dore, moyeu de laiton a platine carree et dents, chapeau de fer.
+    (boulonnes, alternes), rayons de bois dore, moyeu de laiton a platine carree (dents en option, sans depuis la 1.51
+    comme sur la photo), chapeau de fer.
     side = signe de x de l'exterieur."""
     hub = np.array(hub, float)
     b = m.bone(name, parent, hub)
     n_rim = max(16, n_rim + n_rim % 2)  # 1.50.2 : jante vraiment ronde (16 troncons), toujours un troncon en bas
-    spoke_w = min(spoke_w, 0.06)        # rayons fins
+    # 1.51 (photo) : jante epaisse (bandage de fer dehors, bois dore dedans, peints sur le flanc), rayons de bois
+    # epais bien visibles entre moyeu et jante
+    rim_h = rim_h * 1.3
+    spoke_w = 0.085
+    hub_s = hub_s * 0.92            # platine moins envahissante : les rayons se voient
     da = 360.0 / n_rim
     rr = r - rim_h / 2
     seg = 2 * rr * math.tan(math.radians(da / 2)) * 1.04
