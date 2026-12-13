@@ -1268,6 +1268,8 @@ public final class MontureAllure {
 			boolean[] deep = new boolean[4];
 			double side = 0;
 			int sideN = 0, sidePos = 0, sideNeg = 0;
+			double[] hh = new double[4], zz = new double[4], xx = new double[4];
+			boolean[] bear = new boolean[4], up = new boolean[4];
 			double kp = 1 - Math.exp(-dt / 0.03), kl = 1 - Math.exp(-dt / 0.06), kr = 1 - Math.exp(-dt / 0.035), kd = 1 - Math.exp(-dt / 0.02);
 			double top = -Double.MAX_VALUE, sw = 0, sz = 0, sx = 0, sh = 0, szz = 0, sxx = 0, szx = 0, szh = 0, sxh = 0;
 			for (int i = 0; i < 4; i++) {
@@ -1302,6 +1304,15 @@ public final class MontureAllure {
 				top = Math.max(top, p.gAbs[i]);
 				probePx(p, s, i);
 				double w = deep[i] ? 0 : 1, h = (p.gAbs[i] - s.baseY) * k16;
+				hh[i] = h;
+				zz[i] = p.pz;
+				xx[i] = p.px;
+				// les pieds qui portent, et ceux qui vont bientôt se poser : eux seuls doivent tenir entre le genou plié et la
+				// patte tendue (un pied levé au début de son pas peut rester au-dessus du sol)
+				bear[i] = !p.actif || p.mode[i] == 0 || (p.prog[i] - p.prog0[i]) / Math.max(1e-3, 1 - p.prog0[i]) > 0.5;
+				// un pied levé qui monte (une marche devant lui) compte dès qu'il se lève : le corps se lève à temps, le pied ne
+				// se posera pas dans la marche
+				up[i] = bear[i] || p.gAbs[i] > p.gLift[i] + 0.05;
 				double ms = s.groundSide[i];
 				if (!deep[i] && Double.isFinite(ms) && Math.abs(p.px) >= 1) {
 					// la pente de côté à cette patte : son sol et celui de l'autre côté, au même endroit
@@ -1338,24 +1349,58 @@ public final class MontureAllure {
 			double clear = s.baseY - top;
 			p.tAir = smooth(clear, 0.15, 0.6);
 			double carried = 1 - smooth(clear, 0.3, 0.8);
-			double pitchF = clamp(Math.toDegrees(Math.atan(-b)), -PITCH_T, PITCH_T), rollF = clamp(Math.toDegrees(Math.atan(c)), -ROLL_T, ROLL_T);
-			b = -Math.tan(Math.toRadians(pitchF));
+			double rollF = clamp(Math.toDegrees(Math.atan(c)), -ROLL_T, ROLL_T), bLim = Math.tan(Math.toRadians(PITCH_T));
 			c = Math.tan(Math.toRadians(rollF));
+			b = clamp(b, -bLim, bLim);
+			// le tangage : si trois pieds au moins portent et ne tiennent pas tous entre le genou plié à sa borne et la patte
+			// tendue (le plan moyen ne passe pas assez près de chacun), le corps penche davantage, ou moins, jusqu'à ce qu'ils
+			// tiennent, au plus près du plan moyen ; s'il n'y a pas de tel tangage, il garde celui du plan moyen. Le pli possible
+			// et la portée des pattes de chaque modèle en décident. Deux pieds tiennent toujours sur une pente : la suivre ferait
+			// basculer le corps à chaque pas
+			int nBear = 0;
+			for (int i = 0; i < 4; i++) {
+				nBear += pattes[i] != null && bear[i] && !deep[i] ? 1 : 0;
+			}
+			if (nBear >= 3 && slack(b, c, hh, zz, xx, bear, up, deep) < 0) {
+				double u0 = -bLim, u1 = bLim;
+				for (int k = 0; k < 40; k++) {
+					double m1 = u0 + (u1 - u0) / 3, m2 = u1 - (u1 - u0) / 3;
+					if (slack(m1, c, hh, zz, xx, bear, up, deep) < slack(m2, c, hh, zz, xx, bear, up, deep)) {
+						u0 = m1;
+					} else {
+						u1 = m2;
+					}
+				}
+				double best = (u0 + u1) / 2;
+				if (slack(best, c, hh, zz, xx, bear, up, deep) >= 0) {
+					double v0 = b, v1 = best;
+					for (int k = 0; k < 30; k++) {
+						double m = (v0 + v1) / 2;
+						if (slack(m, c, hh, zz, xx, bear, up, deep) >= 0) {
+							v1 = m;
+						} else {
+							v0 = m;
+						}
+					}
+					b = v1;
+				}
+			}
+			double pitchF = Math.toDegrees(Math.atan(-b));
 			// le plan borné passe au mieux par les pieds ; le corps au-dessus : assez haut pour que le pied le plus haut s'y pose
 			// en pliant le genou jusqu'à sa borne (jamais dans la marche), sinon assez bas pour que le plus bas l'atteigne (une
-			// patte ne s'allonge guère au-delà de son repos) ; plutôt un pied qui flotte qu'un pied dans le bloc
+			// patte ne s'allonge guère au-delà de son repos) ; plutôt un pied qui flotte qu'un pied dans le bloc. Seuls comptent
+			// les pieds qui portent ou vont se poser (et, pour le genou, ceux qui montent une marche)
 			double a = mh - b * mz - c * mx, lo = -Double.MAX_VALUE, hi = Double.MAX_VALUE;
 			for (int i = 0; i < 4; i++) {
-				if (pattes[i] != null) {
-					probePx(p, s, i);
-					double r = (p.gAbs[i] - s.baseY) * k16 - (a + b * p.pz + c * p.px);
-					lo = Math.max(lo, r - 0.8 * pattes[i].foldCap);
-					if (!deep[i]) {
-						hi = Math.min(hi, r + 0.04 * legPx);
+				if (pattes[i] != null && up[i]) {
+					double r = hh[i] - (a + b * zz[i] + c * xx[i]);
+					lo = Math.max(lo, r - foldRoom(i));
+					if (bear[i] && !deep[i]) {
+						hi = Math.min(hi, r + extRoom());
 					}
 				}
 			}
-			double drop = lo > hi ? lo : clamp(0, lo, hi);
+			double drop = lo == -Double.MAX_VALUE ? 0 : lo > hi ? lo : clamp(0, lo, hi);
 			double pitchT = pitchF * carried, rollT = rollF * carried;
 			double yT = s.baseY + (a + b * oz + drop) / k16 * carried;
 			if (reset) {
@@ -1374,6 +1419,39 @@ public final class MontureAllure {
 				p.tY += (yT - p.tY) * ky;
 			}
 			p.tOn = true;
+		}
+
+		/** De combien un pied peut monter au-dessus du plan des pieds, le genou plié (px, avec une marge). */
+		private double foldRoom(int i) {
+			return 0.8 * pattes[i].foldCap;
+		}
+
+		/**
+		 * De combien un pied peut descendre sous le plan, la patte tendue au-delà de son repos (px). Une patte penchée descend
+		 * moins : la pose le rattrape en baissant le corps, comme sur un sol plat (le plan n'en tient pas compte, sans quoi un
+		 * sol plat mesuré baisserait la monture).
+		 */
+		private double extRoom() {
+			return 0.04 * legPx;
+		}
+
+		/**
+		 * Ce qui reste de jeu (px) quand le plan des pieds a la pente {@code b} (et le roulis {@code c}) : la place entre le plus
+		 * haut des planchers (chaque pied qui porte, genou plié à sa borne) et le plus bas des plafonds (patte tendue) ; négatif :
+		 * un pied au moins flottera ou s'enfoncera.
+		 */
+		private double slack(double b, double c, double[] h, double[] z, double[] x, boolean[] bear, boolean[] up, boolean[] deep) {
+			double lo = -Double.MAX_VALUE, hi = Double.MAX_VALUE;
+			for (int i = 0; i < 4; i++) {
+				if (pattes[i] != null && up[i]) {
+					double q = h[i] - b * z[i] - c * x[i];
+					lo = Math.max(lo, q - foldRoom(i));
+					if (bear[i] && !deep[i]) {
+						hi = Math.min(hi, q + extRoom());
+					}
+				}
+			}
+			return lo == -Double.MAX_VALUE || hi == Double.MAX_VALUE ? Double.MAX_VALUE : hi - lo;
 		}
 
 		/**

@@ -186,8 +186,9 @@ public class MontureTerrainTest {
 				assertTrue(on.pct(0.05) > -1.6, id + " : un pied dans la dalle de " + on.pct(0.05) + " px");
 				assertTrue(on.pct(0.95) < 3.0, id + " : un pied au-dessus du sol de " + on.pct(0.95) + " px");
 				assertTrue(on.minRoll() > -1 && on.maxRoll() < 1, id + " : roulis " + on.minRoll() + " " + on.maxRoll());
-				// sans mesure, des pieds flottent au-dessus des dalles
-				assertTrue(off.pct(0.95) > on.pct(0.95), id + " : sans mesure " + off.pct(0.95));
+				// sans mesure, des pieds flottent au-dessus des dalles ; sauf quand l'allure les y pose déjà presque toujours (un
+				// bipède aux pieds côte à côte passe le bord des deux pieds presque ensemble : 95 % de ses pieds à moins d'1 px)
+				assertTrue(off.pct(0.95) > on.pct(0.95) || off.pct(0.95) < 1, id + " : sans mesure " + off.pct(0.95) + ", mesuré " + on.pct(0.95));
 			}
 		}
 	}

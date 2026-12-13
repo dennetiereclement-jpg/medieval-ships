@@ -230,8 +230,12 @@ autres.
 plus) et le roulis (±12°, jamais plus que la pente de côté mesurée : un pied seul sur une marche devant lui, une
 diagonale de pieds à des hauteurs différentes, ne font pas pencher le corps de côté), lissés dans le monde (une marche montée d'un coup ne fait pas sauter le corps : ses pieds le
 portent). Le corps se place au-dessus de ce plan assez haut pour que le pied le plus haut s'y pose en pliant le genou
-jusqu'à sa borne, sinon assez bas pour que le plus bas l'atteigne : plutôt un pied qui flotte qu'un pied dans le bloc. Le
-rendu applique ce tangage et ce roulis avant l'échelle de la fiche (`Moteur.terrainPose`) ; la selle les suit
+jusqu'à sa borne, sinon assez bas pour que le plus bas l'atteigne, la patte tendue : plutôt un pied qui flotte qu'un pied
+dans le bloc. Seuls
+comptent les pieds qui portent et ceux qui vont se poser (un pied levé au début de son pas ne retient pas le corps en
+l'air, sauf s'il monte une marche). Quand trois pieds au moins portent et ne tiennent pas tous dans ce jeu, le corps
+penche davantage, ou moins, jusqu'à ce qu'ils tiennent. Le pli possible du genou et la portée de chaque patte sont lus
+sur le modèle : des pattes plus longues ou un corps plus court changent ces bornes d'eux-mêmes. Le rendu applique ce tangage et ce roulis avant l'échelle de la fiche (`Moteur.terrainPose`) ; la selle les suit
 (`MontureAllure.terrainShift`, côté client).
 
 **Chaque pied sur le vrai sol.** Les cibles des pieds sont données dans le repère du sol puis passées dans celui du modèle :
@@ -261,13 +265,13 @@ plus de la voix `pas` de la fiche une fois par battue. Volume et hauteur suivent
 légers et vifs.
 
 **Ce que les essais mesurent** (`MontureTerrainTest`, sol simulé, l'entité qui monte d'un demi-bloc par tick comme sur le
-serveur) : sur des dalles, 90 % des pieds posés sont entre −1,2 et +2,6 px du vrai sol pour les dix animaux, au pas et au
+serveur) : sur des dalles, 90 % des pieds posés sont entre −1,2 et +2,4 px du vrai sol pour les dix animaux, au pas et au
 trot (sans mesure : jusqu'à 8 px au-dessus), sans roulis ; le même résultat à 30 et à 144 images par seconde ; sur une marche de côté,
 le corps roule du bon côté (pieds bas jusqu'à 5 px au-dessus du sol : le roulis est borné, un genou ne plie que de 45°) ;
 sur un sol plat mesuré, rien ne change.
 
 **Limites (1.52.0).** Les bornes des articulations (±35° la patte, ±45° le genou) limitent ce qu'une patte peut rattraper.
-Sur un bloc entier posé devant elle, 90 % des pieds restent à moins de 2 à 10 px du sol selon l'animal et l'allure ; un
+Sur un bloc entier posé devant elle, 90 % des pieds restent à moins de 2 à 11 px du sol selon l'animal et l'allure ; un
 escalier (45°) est plus raide que ce que les pattes peuvent suivre : le corps penche de 30°, mais des pieds restent jusqu'à
 14 px dans les marches ou au-dessus pendant la montée, et en descendant au trot la monture tombe de marche en marche
 (l'entité est en l'air, les pattes se replient). Le serveur ne connaît pas la pente : le cavalier n'est penché qu'au client.
