@@ -1,0 +1,17 @@
+[20:21:36] [main/INFO]: Loading Minecraft 1.21.11 with Fabric Loader 0.19.5
+[20:21:36] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[20:21:36] [main/WARN]: Mod resolution failed
+[20:21:36] [main/INFO]: Immediate reason: [HARD_DEP_NO_CANDIDATE farmhouse_decorations 2.0.0 {depends eqlib @ [>=1.0.3]}, ROOT_FORCELOAD_SINGLE farmhouse_decorations 2.0.0]
+[20:21:36] [main/INFO]: Reason: [HARD_DEP farmhouse_decorations 2.0.0 {depends eqlib @ [>=1.0.3]}]
+[20:21:36] [main/INFO]: Fix: add [add:eqlib 1.0.3 ([[1.0.3,∞)])], remove [], replace []
+[20:21:36] [main/ERROR]: Incompatible mods found!
+net.fabricmc.loader.impl.FormattedException: Some of your mods are incompatible with the game or each other!
+A potential solution has been determined, this may resolve your problem:
+	 - Install eqlib, version 1.0.3 or later.
+More details:
+	 - Mod 'Farmhouse Decorations' (farmhouse_decorations) 2.0.0 requires version 1.0.3 or later of eqlib, which is missing!
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:51)
+	at net.fabricmc.loader.impl.FabricLoaderImpl.load(FabricLoaderImpl.java:202)
+	at net.fabricmc.loader.impl.launch.knot.Knot.init(Knot.java:142)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:66)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
