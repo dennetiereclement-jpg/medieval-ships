@@ -85,11 +85,19 @@ def build():
     body.marker("smoke_0", (0, 61.5, -21.8))
 
     # ------------------------------------------------------------ chaudière et foyer
-    V.octo_z(body, "chaudiere", -15.5, 13, 0, 37, 6.8, "iron_dr", n=8)
+    # 1.51 (V2) : chaudière de fer lisse, sans rivets aux coins de chaque plaque (seize plaques étroites faisaient un
+    # semis de points clairs ; la case la montre lisse)
+    V.octo_z(body, "chaudiere", -15.5, 13, 0, 37, 6.8, "iron_d", n=8)
     V.octo_z(body, "porte", -16.4, -15.4, 0, 37, 5.2, "iron_d", n=4)
     body.box("porte_poignee", (-0.7, 36.3, -17.2), (0.7, 37.7, -16.3), "brass")
-    for i, z in enumerate((-12.5, -4.0, 4.5, 11.0)):
+    # 1.51 (V2) : chaudière de fer sombre comme sur la case : deux cerclages de laiton (au lieu de quatre) et un dôme
+    # de vapeur de laiton sur le dos, avec sa soupape
+    for i, z in enumerate((-12.5, 11.0)):
         V.octo_z(body, "cercle_%d" % i, z, z + 1.3, 0, 37, 7.35, "brass", n=8)
+    V.octo_y(body, "dome_vapeur", 43.2, 46.6, 0, -5.0, 2.8, "brass")
+    V.octo_y(body, "dome_vapeur_chapeau", 46.6, 47.6, 0, -5.0, 2.0, {"*": "brass", "up": "gold"})
+    body.box("soupape", (-0.6, 47.6, -5.6), (0.6, 50.0, -4.4), "brass")
+    body.box("soupape_chapeau", (-0.9, 50.0, -5.9), (0.9, 50.8, -4.1), "gold")
     # conduite de cuivre le long de la chaudière
     for sx in (-1, 1):
         body.box("conduite", (sx * 7.6 - 0.7, 31.0, -14.5), (sx * 7.6 + 0.7, 32.4, 12.0), "copper")

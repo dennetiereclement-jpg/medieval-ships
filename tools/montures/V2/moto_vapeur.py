@@ -30,8 +30,10 @@ def build():
     FZ = -19.0   # moyeu avant (1.50.1 : empattement allongé, la moto fine et longue de la case)
     FY = 8.55
     fork = body.group("fork", (0, 20, FZ))
-    V.wheel(fork, "front", (0, FY, FZ), 8.5, 3.0, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=2.3, hub_r=1.7, cap="steel")
+    # 1.51 (V2) : bandages plus épais, cercle de laiton sous le bandage et moyeu plus gros (case 17) ; pas de boulons
+    # autour du moyeu, qui passeraient dans les fourreaux de la fourche en tournant
+    V.wheel(fork, "front", (0, FY, FZ), 8.5, 3.4, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
+            rim_th=3.0, hub_r=2.2, cap="steel", flange="brass", bolts=0)
     # fourche fine et longue : deux tubes dorés inclinés du moyeu jusqu'au té, sous la colonne de direction
     for sx in (-1, 1):
         x = sx * 2.6
@@ -89,7 +91,8 @@ def build():
     body.box("poutre", (-1.4, 17.0, -1.0), (1.4, 18.6, 1.0), "iron_plain")
     body.box("berceau", (-1.6, 9.5, FZ + 4.0), (1.6, 12, FZ + 15.0), "iron_plain", rot=(35, 0, 0), origin=(0, 18, FZ + 5.0))
     # 1.50.2 : réservoir en vrai cylindre couché à 16 pans, deux cerclages de laiton
-    V.octo_z(body, "reservoir", FZ + 6.2, -0.6, 0, 17.3, 4.2, "gold", n=8)
+    # 1.51 (V2) : réservoir de fer sombre cerclé de laiton (case 17), plus de tonneau doré
+    V.octo_z(body, "reservoir", FZ + 6.2, -0.6, 0, 17.3, 4.2, "iron", n=8)
     for k, zc in enumerate((FZ + 8.4, -2.8)):
         V.octo_z(body, "reservoir_cercle_%d" % k, zc - 0.5, zc + 0.5, 0, 17.3, 4.5, "brass", n=8)
     body.box("reservoir_bouchon", (-1.0, 21.4, -8.0), (1.0, 22.6, -6.0), "brass")
@@ -112,10 +115,10 @@ def build():
         p.box("tete", (x - 1.1, 17.6, 0.2), (x + 1.1, 18.4, 2.0), "brass")
     V.round_z(body, "chaudiere", -7.0, 12.0, -3.0, 6.4, 3.4, "stone", steps=3, inset=0.3)
     body.box("chaudiere_cercle", (-6.7, 2.7, 2.0), (0.7, 10.1, 3.2), "iron_plain")
-    # échappement de cuivre le long du flanc gauche
-    V.round_z(body, "echappement", -4.0, 17.0, 6.3, 4.4, 1.2, "copper", steps=2, inset=0.25)
-    body.box("echappement_coude", (5.3, 3.4, -5.4), (7.3, 6.8, -3.4), "copper")
-    body.box("echappement_bout", (4.6, 2.6, 16.6), (8.0, 6.2, 19.6), "copper")
+    # échappement le long du flanc gauche (1.51 : laiton, comme sur la case)
+    V.round_z(body, "echappement", -4.0, 17.0, 6.3, 4.4, 1.2, "brass", steps=2, inset=0.25)
+    body.box("echappement_coude", (5.3, 3.4, -5.4), (7.3, 6.8, -3.4), "brass")
+    body.box("echappement_bout", (4.6, 2.6, 16.6), (8.0, 6.2, 19.6), "brass")
     body.box("echappement_bout_noir", (5.4, 3.4, 19.6), (7.2, 5.4, 19.8), "black", faces=("south",))
     body.marker("smoke_1", (6.3, 4.4, 20.5))
     # repose-pieds
@@ -166,14 +169,14 @@ def build():
     ty = my - sum(L * math.cos(math.radians(a)) for L, a in COL)
     tz = mz - sum(L * math.sin(math.radians(a)) for L, a in COL)
     # 1.50.3 : tuyaux à section octogonale
-    V.octo_seg(body, "pot_horiz", (3.0, 19.0, 9.0), tz + 1.2 - 9.0, 1.2, (0, 0, 0), "copper", axis="z")
-    body.box("pot_coude", (1.6, 17.6, tz - 1.6), (4.4, 21.4, tz + 1.6), "copper")
-    V.octo_seg(body, "pot_vertical", (3.0, 21.4, tz), ty + 0.2 - 21.4, 1.2, (0, 0, 0), "copper")
+    V.octo_seg(body, "pot_horiz", (3.0, 19.0, 9.0), tz + 1.2 - 9.0, 1.2, (0, 0, 0), "brass", axis="z")
+    body.box("pot_coude", (1.6, 17.6, tz - 1.6), (4.4, 21.4, tz + 1.6), "brass")
+    V.octo_seg(body, "pot_vertical", (3.0, 21.4, tz), ty + 0.2 - 21.4, 1.2, (0, 0, 0), "brass")
     body.box("pot_bague", (1.5, 24.6, tz - 1.5), (4.5, 25.6, tz + 1.5), "brass")
     y, z = ty, tz
     for k, (L, ang) in enumerate(COL):
         e = 0.04 * k
-        V.octo_seg(body, "pot_col_%d" % k, (3.0, y, z), L + 0.3, 1.2 - e, (ang, 0, 0), "copper")
+        V.octo_seg(body, "pot_col_%d" % k, (3.0, y, z), L + 0.3, 1.2 - e, (ang, 0, 0), "brass")
         if k == 1:
             body.box("pot_col_bague", (1.5, y + 0.6, z - 1.5), (4.5, y + 1.6, z + 1.5), "brass", rot=(ang, 0, 0),
                      origin=(3.0, y, z))
@@ -192,8 +195,8 @@ def build():
         e = 0.2 * (k % 2)
         body.box("garde_boue_ar_%d" % k, (-3.0 + e, RY + 9.2, RZ - 1.25), (3.0 - e, RY + 10.6, RZ + 1.25),
                  "iron" if k % 2 else "iron_plain", rot=(a, 0, 0), origin=(0, RY, RZ))
-    V.wheel(body, "back", (0, RY, RZ), 8.0, 3.8, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=2.4, hub_r=2.0, cap="steel")
+    V.wheel(body, "back", (0, RY, RZ), 8.0, 4.4, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
+            rim_th=3.0, hub_r=2.4, cap="steel", flange="brass")
     body.box("essieu_ar", (-5.4, RY - 0.8, RZ - 0.8), (5.4, RY + 0.8, RZ + 0.8), "iron")
 
     # ------------------------------------------------------------ repère
