@@ -3,10 +3,10 @@
     python3 tools/montures/V2/chariot_voile.py
 
 Image de référence : case 20 de la planche des véhicules. Avant vers -Z, gauche vers -X.
-Coque de bois brun en bordages qui se resserrent vers la quille, plat-bord de bois clair débordant, bouts de poutres
+Coque de bois brun en bordages qui se resserrent vers la quille, liston doré, plat-bord de bois clair débordant, bouts de poutres
 à la proue ; deux petites roues directrices à l'avant (steer_*), deux grandes roues à bandage de fer à l'arrière ;
-mât (mast) au milieu, vergue (boom, en lacet vers le vent) et voile carrée en trois laizes bombées (sail) : l'emblème
-au lion est peint sur la voile, qui sert à la propulsion ; gaillard arrière avec la manivelle du moteur d'appoint
+mât (mast) au milieu, vergue (boom, en lacet vers le vent) et grande voile carrée crème au bord net, en trois laizes
+bombées (sail) : l'écu au lion est peint au milieu de la voile, qui sert à la propulsion ; gaillard arrière avec la manivelle du moteur d'appoint
 (gear_x_1 et le grand engrenage gear_x_0 contre la roue arrière gauche), deux bittes de laiton, un levier et une
 lanterne sur pied (lantern_0, verre glow_0). Deux places sur le banc derrière le mât.
 """
@@ -21,6 +21,7 @@ import v2lib as V  # noqa: E402
 
 ID = "chariot_voile"
 SAIL_TOP = 66.0
+SAIL_BOT = 33.0  # 1.51 (V2, passe 2) : bas de la voile (bord net)
 SZ = -3.4       # la vergue et la voile pendent devant le mât (Z de la toile)
 BULGE = 7.0     # la voile se gonfle vers l'avant (rotation X des laizes, degrés)
 SWEEP = 12.0    # les laizes des côtés reculent vers les bords (rotation Y, degrés)
@@ -56,6 +57,11 @@ def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=(0.0,)):
               (x1 + t[0], hy + 0.1 + t[1], hz + 0.3 - 0.02 * k + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
     c = ch[-1]
     t, y_end, zc = c["t"], c["hy"] - c["L"], c["hz"]
+    if not tabs:
+        # 1.51 (V2, passe 2) : bord net : un ourlet un peu plus épais au bas de la laize, sans languettes déchirées
+        g.box("%s_ourlet" % name, (x0 + t[0] - 0.05, y_end - 0.4 + t[1], zc - 0.45 + t[2]),
+              (x1 + t[0] + 0.05, y_end + 1.0 + t[1], zc + 0.45 + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=0)
+        return ch
     n = len(tabs)
     w = (x1 - x0) / n
     for k, yb in enumerate(tabs):
@@ -116,9 +122,26 @@ def build():
                  {"*": "wood_h", "down": "wood_h", "up": "wood_d"}, rot=(theta, 0, 0), origin=(0, yb, zb_), seed=k % 2)
     body.box("tableau", (-12.6, 15.4, 35.0), (12.6, 19.8, 36.6), {"*": "wood", "south": "wood_h+bands_gold"})
     body.box("tableau_bas", (-10.6, 12.0, 34.8), (10.6, 15.4, 36.4), {"*": "wood", "south": "wood_h"})
+    # 1.51 (V2, passe 2) : liston doré en saillie le long des flancs (case 20), interrompu au passage des grandes roues
+    # arrière (leur jante frôle le flanc : au roulis elle aurait traversé le liston)
     for sx in (-1, 1):
-        x0, x1 = (-13.5, -13.0) if sx < 0 else (13.0, 13.5)
-        body.box("liston", (x0, 17.0, -31.0), (x1, 18.0, 34.0), "wood_d")
+        x0, x1 = (-14.0, -12.9) if sx < 0 else (12.9, 14.0)
+        V.rounded_bar(body, "liston", (x0, 16.4, -29.0), (x1, 18.2, 15.0), 0.4, "gold", axis="z")
+        V.rounded_bar(body, "liston_ar", (x0, 16.4, 31.0), (x1, 18.2, 34.4), 0.4, "gold", axis="z")
+    # 1.51 (V2, passe 2) : ventre plus profond entre les roues et sous l'arrière : deux rangs de bordages de plus,
+    # de z = -12 jusqu'au tableau (les petites roues avant, qui braquent, restent libres devant), relevés vers la proue
+    # par deux planches inclinées
+    for k, (nm, y0, y1, hw, tilt) in enumerate((("ventre_0", 4.8, 7.0, 10.6, 30.0), ("ventre_1", 3.2, 4.8, 8.2, 44.0))):
+        ta = math.tan(math.radians(tilt))
+        hc = max(3.0, hw - (y1 - y0) * ta - 0.1)
+        body.box(nm, (-hc, y0, -11.0 - 1.6 * k), (hc, y1, 33.0 - 2.0 * k), "wood_d" if k else "wood_h")
+        hp = (y1 - y0) / math.cos(math.radians(tilt))
+        for sx in (-1, 1):
+            xa, xb = (-hw, -hw + 1.3) if sx < 0 else (hw - 1.3, hw)
+            body.box(nm + "_flanc", (xa, y1 - hp, -11.0 - 1.6 * k), (xb, y1, 33.0 - 2.0 * k), "wood_d" if k else "wood_h",
+                     rot=(0, 0, -sx * tilt), origin=(sx * hw, y1, 11.0), seed=k % 2)
+        body.box(nm + "_proue", (-hc - 0.6, y0, -16.4 + 1.6 * k), (hc + 0.6, y1, -10.6 - 1.6 * k), "wood_d",
+                 rot=(-32.0 - 8 * k, 0, 0), origin=(0, y1, -10.8 - 1.6 * k))
 
     # ------------------------------------------------------------ plat-bord de bois clair, débordant, poutres de proue
     for sx in (-1, 1):
@@ -173,31 +196,31 @@ def build():
     mast.box("mat_tete", (-2.4, 70.0, -2.4), (2.4, 74.0, 2.4), "beam_d")
     mast.box("contrefiche", (-1.2, 22.0, 2.0), (1.2, 24.4, 15.0), "beam", rot=(22, 0, 0), origin=(0, 23.0, 2.0))
     boom = mast.group("boom", (0, 67.5, 0))
-    boom.box("vergue", (-24.0, 66.0, SZ - 1.3), (24.0, 69.0, SZ + 1.3), "beam_d")
+    boom.box("vergue", (-26.5, 66.0, SZ - 1.3), (26.5, 69.0, SZ + 1.3), "beam_d")
     boom.box("racage", (-2.6, 66.4, SZ + 1.3), (2.6, 68.6, 2.6), "rope")
     for sx in (-1, 1):
-        boom.box("vergue_bout", (sx * 24.0 - 0.8 if sx > 0 else -25.0, 65.6, SZ - 1.7), (25.0 if sx > 0 else -23.2, 69.4, SZ + 1.7),
+        boom.box("vergue_bout", (sx * 26.5 - 0.8 if sx > 0 else -27.5, 65.6, SZ - 1.7), (27.5 if sx > 0 else -25.7, 69.4, SZ + 1.7),
                  "wood_d")
-    for k, x in enumerate((-15.0, -5.5, 5.5, 15.0)):
+    for k, x in enumerate((-17.0, -6.0, 6.0, 17.0)):
         boom.box("collier_%d" % k, (x - 0.8, 65.6, SZ - 1.7), (x + 0.8, 69.4, SZ + 1.7), "steel_plain")
     sail = boom.group("sail", (0, SAIL_TOP, SZ))
     # 1.50.3 : la laize du milieu est gonflée elle aussi, en deux panneaux à faible angle ; l'écu (rouge bordé d'or,
     # lion d'or) est peint à cheval sur les deux, moitié haute et moitié basse
-    ch = laize(sail, "laize_mil", -7.0, 7.0, 37.0, (BULGE, 0, 0), (0, SAIL_TOP, SZ), (32.6, 31.0, 33.8, 31.8),
-               belly=(3.0, -3.0))
+    # 1.51 (V2, passe 2) : grande voile carrée crème au bord net (case 20) : plus large (±25 px) et plus haute (jusqu'à
+    # y = 33), sans languettes déchirées ; l'écu au lion, plus grand, reste peint au milieu
+    ch = laize(sail, "laize_mil", -7.4, 7.4, SAIL_BOT, (BULGE, 0, 0), (0, SAIL_TOP, SZ), (), belly=(3.0, -3.0))
     yj = SAIL_TOP - ch[0]["L"]
-    for k, (ya, yb, part) in enumerate(((yj, yj + 11.5, "h"), (yj - 11.5, yj, "b"))):
+    EH = 13.0
+    for k, (ya, yb, part) in enumerate(((yj, yj + EH, "h"), (yj - EH, yj, "b"))):
         c = ch[k]
         t, hz = c["t"], c["hz"]
-        sail.box("ecu_%d" % k, (-8.6 + t[0], ya + t[1], hz - 0.95 + t[2]), (8.6 + t[0], yb + t[1], hz - 0.35 + t[2]),
+        sail.box("ecu_%d" % k, (-9.4 + t[0], ya + t[1], hz - 0.95 + t[2]), (9.4 + t[0], yb + t[1], hz - 0.35 + t[2]),
                  {"*": "canvas", "north": "canvas+lion_voile_" + part, "south": "canvas"}, rot=c["rot"], origin=c["origin"])
-        sail.box("ecu_dos_%d" % k, (-6.9 + t[0], ya + t[1], hz + 0.35 + t[2]), (6.9 + t[0], yb + t[1], hz + 0.95 + t[2]),
+        sail.box("ecu_dos_%d" % k, (-7.3 + t[0], ya + t[1], hz + 0.35 + t[2]), (7.3 + t[0], yb + t[1], hz + 0.95 + t[2]),
                  {"*": "canvas", "south": "canvas+lion_voile_" + part, "north": "canvas"}, rot=c["rot"], origin=c["origin"])
     # 1.50.2 : laizes des côtés gonflées en trois panneaux (ventre vers l'avant), celle du milieu porte l'écu
-    laize(sail, "laize_g", -22.0, -6.9, 38.0, (BULGE, SWEEP, -FLARE), (-7.0, SAIL_TOP, SZ), (34.6, 32.4, 35.4, 33.0),
-          belly=(7.0, 0.0, -9.0))
-    laize(sail, "laize_d", 6.9, 22.0, 38.0, (BULGE, -SWEEP, FLARE), (7.0, SAIL_TOP, SZ), (33.2, 35.0, 32.0, 34.2),
-          belly=(7.0, 0.0, -9.0))
+    laize(sail, "laize_g", -25.0, -7.3, SAIL_BOT, (BULGE, SWEEP, -FLARE), (-7.4, SAIL_TOP, SZ), (), belly=(7.0, 0.0, -9.0))
+    laize(sail, "laize_d", 7.3, 25.0, SAIL_BOT, (BULGE, -SWEEP, FLARE), (7.4, SAIL_TOP, SZ), (), belly=(7.0, 0.0, -9.0))
 
     # ------------------------------------------------------------ roues
     for sx, nm in ((-1, "fl"), (1, "fr")):

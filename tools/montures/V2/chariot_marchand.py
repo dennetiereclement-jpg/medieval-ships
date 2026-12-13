@@ -3,10 +3,10 @@
     python3 tools/montures/V2/chariot_marchand.py
 
 Image de référence : case 18 de la planche des véhicules. Avant vers -Z, gauche vers -X.
-Plateau de bois à tiroirs et ornements d'or, banquette du marchand à l'avant (deux places), sacs de toile, rangée de
-fioles (violette, rose, magenta, rouge), étagère et caisses, armoire arrière à plaque peinte au lion (pas de bannière
-pendante : l'emblème est peint sur le panneau). Quatre poteaux portent la charpente du toit ; la toile rouge couvre
-l'arrière et retombe en pans déchiquetés (cloth_*), guirlandes d'or (chain_*) à l'avant, deux lanternes suspendues
+Plateau de bois à tiroirs et ornements d'or, banquette du marchand à l'avant (deux places), sacs de toile, ballots
+d'étoffe, tablette et rangée de quatre grosses fioles rondes, étagère et caisses, armoire arrière à plaque peinte au lion (pas de
+bannière pendante : l'emblème est peint sur le panneau). Quatre poteaux portent un auvent rouge plat bordé d'une frange
+festonnée (cloth_*, 1.51, passe 2), guirlandes d'or (chain_*) à l'avant, deux lanternes suspendues
 (lantern_*). Brancards (shaft) jusqu'au sanglier, dont la place est le repère hitch_0.
 """
 import os
@@ -82,17 +82,31 @@ def build():
         if houppe:
             body.box(nm + "_houppe", (cx - 1.5, y1 + 1.0, cz - 1.5), (cx + 1.5, y1 + 2.3, cz + 1.5), "sack")
 
-    sac("sac_0", -10.5, -3.5, 18.5, 25.6, -13.5, -7.0)
-    sac("sac_1", -4.0, 2.5, 18.5, 23.8, -12.5, -6.5)
-    sac("sac_2", -9.5, -4.0, 25.6, 30.2, -8.0, -3.0, houppe=False)
-    V.octo4_y(body, "cruche", 18.5, 23.6, 5.0, -10.0, 2.1, "copper")
-    V.octo_y(body, "cruche_col", 23.6, 26.4, 5.0, -10.0, 0.95, "copper")
-    body.box("cruche_anse", (7.1, 20.2, -10.5), (7.9, 24.4, -9.5), "copper")
-    # tablette de gauche et rangée de fioles (de l'avant à l'arrière : violette, rose, magenta, rouge)
-    body.box("tablette", (-12.6, 18.5, -6.0), (-6.0, 20.0, 12.0), {"*": "wood", "west": "wood+border"})
-    for i, (z, liq, h) in enumerate(((-3.0, "p_violet", 7.0), (0.6, "p_rose", 8.5), (4.2, "p_magenta", 9.0),
-                                     (7.8, "p_rose", 8.0), (11.0, "p_rouge", 8.5))):
-        V.potion(body, "fiole_%d" % i, -9.6 + (i % 2) * 0.8, 20.0, z, 3.4, h, liq)
+    # 1.51 (V2, passe 2) : les sacs passent au milieu, derrière la banquette ; la rangée de fioles rondes est seule au
+    # bord gauche du plateau, bien en vue comme sur la case 18
+    sac("sac_0", -5.0, 2.0, 18.5, 25.6, -13.5, -7.0)
+    sac("sac_1", 2.5, 9.0, 18.5, 23.8, -12.5, -6.5)
+    sac("sac_2", -4.0, 1.0, 25.6, 30.2, -12.5, -8.0, houppe=False)
+    V.octo4_y(body, "cruche", 18.5, 23.6, -2.6, -1.0, 2.1, "copper")
+    V.octo_y(body, "cruche_col", 23.6, 26.4, -2.6, -1.0, 0.95, "copper")
+    body.box("cruche_anse", (-0.5, 20.2, -1.5), (0.3, 24.4, -0.5), "copper")
+    # tablette de gauche, bord d'or, et fioles rondes (fond, panse, épaule, col de verre, bouchon)
+    body.box("tablette", (-12.8, 18.5, -6.6), (-6.2, 20.0, 13.9), {"*": "wood", "west": "wood+border"})
+    body.box("tablette_bord", (-13.4, 19.2, -6.8), (-12.8, 21.0, 13.9), "gold")
+
+    def fiole(nm, x, z, r, h, liq):
+        y = 20.0
+        body.box(nm + "_fond", (x - r * 0.7, y, z - r * 0.7), (x + r * 0.7, y + 0.7, z + r * 0.7), liq)
+        V.round_y(body, nm + "_panse", y + 0.7, y + h * 0.52, x, z, r, liq, steps=3, inset=0.2)
+        body.box(nm + "_epaule", (x - r * 0.62, y + h * 0.52, z - r * 0.62), (x + r * 0.62, y + h * 0.64, z + r * 0.62), liq)
+        body.box(nm + "_col", (x - r * 0.3, y + h * 0.64, z - r * 0.3), (x + r * 0.3, y + h * 0.88, z + r * 0.3), "glass")
+        body.box(nm + "_bouchon", (x - r * 0.4, y + h * 0.88, z - r * 0.4), (x + r * 0.4, y + h, z + r * 0.4), "wood_l")
+
+    # 1.51 (V2, passe 2) : quatre grosses fioles rondes (panse en trois étages) plutôt que cinq petites : elles se lisent
+    # mieux derrière le poteau du milieu, comme sur la case
+    for i, (z, liq, h) in enumerate(((-2.8, "p_violet", 11.0), (2.0, "p_rose", 12.6), (6.8, "p_magenta", 11.8),
+                                     (11.6, "p_rouge", 12.2))):
+        fiole("fiole_%d" % i, -9.8, z, 2.3, h, liq)
     # étagère centrale : deux rayons de bocaux et de caisses
     body.box("etagere_fond", (-5.0, 18.5, 11.0), (11.5, 36.0, 12.6), "wood_d")
     for sx in (-1, 1):
@@ -104,10 +118,11 @@ def build():
     V.crate(body, "caisse_1", (4.0, 18.5, 5.0), (10.5, 24.5, 11.0), {"*": "wood_l", "north": "wood_l+crate"}, b=0.6, edge="gold")
     for i, (x, liq) in enumerate(((-3.2, "p_ambre"), (0.0, "p_violet"), (3.2, "p_rouge"), (6.4, "p_rose"), (9.4, "p_ambre"))):
         V.potion(body, "bocal_%d" % i, x, 27.5, 7.5, 2.6, 5.2, liq)
-    # caisse dorée à l'avant de l'étagère, coffret
-    V.crate(body, "coffret", (0.5, 18.5, -5.5), (9.5, 24.0, 2.5), {"*": "wood_r", "up": "wood_r", "north": "wood_r+crate",
-                                                                  "west": "wood_r+crate"}, b=0.7, top=False, edge="gold")
-    body.box("coffret_couvercle", (0.2, 24.0, -5.8), (9.8, 25.4, 2.8), "gold")
+    # 1.51 (V2, passe 2) : devant l'étagère, trois ballots d'étoffe roulée liés d'or (à la place du coffret à
+    # couvercle, qui se lisait comme un coffre)
+    for k, (cx, cy, r, mat) in enumerate(((2.8, 20.8, 2.3, "cloth"), (7.4, 20.8, 2.3, "canvas"), (5.1, 24.7, 2.1, "cloth"))):
+        V.round_z(body, "ballot_%d" % k, -5.0 + 0.3 * k, 2.2 - 0.3 * k, cx, cy, r, mat, steps=2, inset=0.2)
+        V.round_z(body, "ballot_lien_%d" % k, -1.9 + 1.0 * k, -1.1 + 1.0 * k, cx, cy, r + 0.15, "gold", steps=2, inset=0.1)
 
     # ------------------------------------------------------------ armoire arrière, plaque peinte au lion
     V.crate(body, "armoire", (-12, 18.5, 14.0), (12, 38, 22.5), {"*": "wood", "north": "wood+border", "south": "wood+bands_gold"},
@@ -125,63 +140,62 @@ def build():
     for sx in (-1, 1):
         for z in (-8.0, 20.0):
             # 1.50.3 (équipe V2) : poteaux et chapiteaux à huit pans vrais, bague d'or à huit pans
-            V.octo4_y(body, "poteau", 20.5, 49.5, sx * 11.5, z, 1.6, "beam")
-            V.octo4_y(body, "chapiteau", 49.5, 52, sx * 11.5, z, 2.3, "beam_d")
-            V.octo_y(body, "chapiteau_or", 47.8, 49.5, sx * 11.5, z, 1.95, "gold")
-            body.box("poteau_pied", (sx * 11.5 - 2.0, 18.5, z - 2.0), (sx * 11.5 + 2.0, 20.5, z + 2.0), "brass")
+            # 1.51 (V2, passe 2) : poteaux plus gros et plus sombres, comme sur la case
+            V.octo4_y(body, "poteau", 20.5, 49.5, sx * 11.5, z, 1.95, "beam_d")
+            V.octo4_y(body, "chapiteau", 49.5, 52, sx * 11.5, z, 2.5, "beam_d")
+            V.octo_y(body, "chapiteau_or", 47.8, 49.5, sx * 11.5, z, 2.25, "gold")
+            body.box("poteau_pied", (sx * 11.5 - 2.3, 18.5, z - 2.3), (sx * 11.5 + 2.3, 20.5, z + 2.3), "brass")
     for sx in (-1, 1):
-        body.box("longrine", (sx * 11.5 - 2.0, 52, -29.0), (sx * 11.5 + 2.0, 56.0, 24.0), "beam")
-        body.box("longrine_bout", (sx * 11.5 - 2.6, 51.4, -32.0), (sx * 11.5 + 2.6, 56.6, -29.0), {"*": "wood_d", "north": "wood_d+crate"})
+        body.box("longrine", (sx * 11.5 - 2.0, 52, -29.0), (sx * 11.5 + 2.0, 56.0, 24.0), "beam_d")
+        body.box("longrine_bout", (sx * 11.5 - 2.6, 51.4, -32.0), (sx * 11.5 + 2.6, 55.9, -29.0), {"*": "wood_d", "north": "wood_d+crate"})
         body.box("longrine_bout_or", (sx * 11.5 - 2.7, 53.0, -32.4), (sx * 11.5 + 2.7, 54.6, -28.6), "gold")
-        body.box("longrine_ar", (sx * 11.5 - 2.6, 51.4, 24.0), (sx * 11.5 + 2.6, 56.6, 26.6), "wood_d")
-        body.box("bloc_mil", (sx * 11.5 - 2.8, 52.6, -11.6), (sx * 11.5 + 2.8, 58.6, -4.4), {"*": "wood_d", "up": "wood_d"})
-        body.box("bloc_mil_or", (sx * 11.5 - 3.0, 54.8, -11.8), (sx * 11.5 + 3.0, 56.2, -4.2), "gold")
+        body.box("longrine_ar", (sx * 11.5 - 2.6, 51.4, 24.0), (sx * 11.5 + 2.6, 55.9, 25.2), "wood_d")
     for z in (-27.5, -8.0, 20.0):
-        body.box("traverse", (-9.5, 52.5, z - 1.5), (9.5, 55.0, z + 1.5), "beam")
-    body.box("faitage", (-1.5, 55.0, -29.0), (1.5, 57.0, 24.0), "beam")
+        body.box("traverse", (-9.5, 52.5, z - 1.5), (9.5, 55.0, z + 1.5), "beam_d")
     for sx in (-1, 1):
         body.box("console", (sx * 11.5 - 1.0, 47.0, -11.5), (sx * 11.5 + 1.0, 52, -9.5), "beam_d",
                  rot=(-35, 0, 0), origin=(sx * 11.5, 52, -9.5))
 
-    # ------------------------------------------------------------ toile rouge (dessus, pans des côtés et de l'arrière)
-    # 1.50.2 : toit de toile bombé (voûte de rayon 21 px, sept laizes), pignons de toile sous la voûte
+    # ------------------------------------------------------------ auvent rouge plat et franges festonnées
+    # 1.51 (V2, passe 2) : comme sur la case 18, un auvent de toile rouge PLAT posé sur la charpente des quatre
+    # poteaux (plus de capote arrondie), bordé d'un galon d'or ; tout autour pend une frange festonnée : une bande de
+    # toile, puis des festons arrondis (un pan large et court, un pan étroit et plus long au milieu). L'avant est dans
+    # cloth_0 (le dessus), les côtés dans cloth_1 et cloth_2, l'arrière, plus profond, dans cloth_3 (pivots inchangés).
+    AX, AZ0, AZ1, AY = 14.6, -29.6, 27.2, 56.0
+
+    def frange(g, nm, axis, c0, c1, lo, hi, y_top, band, pitch=5.0, mat="cloth", drop=3.2):
+        n = max(1, int(round((hi - lo) / pitch)))
+        pw = (hi - lo) / n
+
+        def boite(nom, u0, u1, ya, yb, e=0.0, m=mat):
+            if axis == "z":
+                return g.box(nom, (c0 + e, ya, u0), (c1 + e, yb, u1), m, seed=0)
+            return g.box(nom, (u0, ya, c0 + e), (u1, yb, c1 + e), m, seed=0)
+
+        yb = y_top - band
+        boite(nm, lo, hi, yb, y_top, m={"*": mat, "down": "cloth_flat"})
+        d = 0.5 * (c1 - c0) + 0.12
+        boite(nm + "_galon", lo - 0.05, hi + 0.05, y_top - 1.3, y_top - 0.3, e=-d if c0 < 0 else d, m="gold")
+        for k in range(n):
+            u0 = lo + k * pw
+            boite("%s_feston_%d" % (nm, k), u0 + 0.15, u0 + pw - 0.15, yb - 1.6, yb + 0.05, e=0.08 * (1 if k % 2 else -1))
+            boite("%s_pointe_%d" % (nm, k), u0 + pw * 0.27, u0 + pw * 0.73, yb - drop, yb - 1.55, e=0.08 * (-1 if k % 2 else 1))
+
     top = body.group("cloth_0", (0, 57.4, 6.0))
-    V.arc_z(top, "toile_dessus", 0, 41.4, 21.0, 1.0, -36, 36, 12, -4.0, 27.3, {"*": "cloth", "down": "cloth_flat",
-                                                                             "north": "cloth+border", "south": "cloth+border"})
-    for k, (zc0, zc1) in enumerate(((-3.8, -3.2), (26.5, 27.1))):
-        top.box("toile_pignon_%d" % k, (-12.0, 56.0, zc0), (12.0, 57.3, zc1), "cloth_flat")
-        top.box("toile_pignon_%d_b" % k, (-9.0, 57.3, zc0), (9.0, 59.2, zc1), "cloth_flat")
-        top.box("toile_pignon_%d_c" % k, (-5.0, 59.2, zc0), (5.0, 60.6, zc1), "cloth_flat")
-    # 1.50.3 (équipe V2) : pans de toile ondulés, en plaques alternativement tournées de ±8° autour de la verticale
-    # (les joints se rejoignent en zigzag) ; chaque plaque porte sa frange déchiquetée, tournée comme elle
-    def pan_ondule(g, nm, axis, c0, c1, lo, hi, y_top, y_mid, y_bot, n, yaws, per, jag, seed):
-        seg = (hi - lo) / n
-        k = 0
-        for i in range(n):
-            a, b = lo + i * seg, lo + (i + 1) * seg
-            mid = 0.5 * (a + b)
-            org = (0.5 * (c0 + c1), y_top, mid) if axis == "z" else (mid, y_top, 0.5 * (c0 + c1))
-            rot = (0, yaws[i % len(yaws)], 0)
-
-            def boite(nom, u0, u1, ya, yb, e=0.0):
-                if axis == "z":
-                    return g.box(nom, (c0 + e, ya, u0), (c1 + e, yb, u1), "cloth", rot=rot, origin=org, seed=k % 2)
-                return g.box(nom, (u0, ya, c0 + e), (u1, yb, c1 + e), "cloth", rot=rot, origin=org, seed=k % 2)
-
-            boite("%s_%d" % (nm, i), a - 0.15, b + 0.15, y_mid, y_top)
-            for j in range(per):
-                u0, u1 = a + seg * j / per, a + seg * (j + 1) / per
-                boite("%s_frange_%d" % (nm, k), u0, u1, y_bot + jag[(k + seed) % len(jag)], y_mid,
-                      e=0.05 * (1 if j % 2 else -1))
-                k += 1
-
+    top.box("auvent", (-AX, AY, AZ0), (AX, AY + 1.0, AZ1), {"*": "cloth", "down": "cloth_flat"})
+    for k, (za, zb) in enumerate(((AZ0 - 0.3, AZ0 + 0.5), (AZ1 - 0.5, AZ1 + 0.3))):
+        top.box("auvent_galon_%d" % k, (-AX - 0.3, AY + 0.6, za), (AX + 0.3, AY + 1.4, zb), "gold")
+    for sx in (-1, 1):
+        top.box("auvent_galon_flanc", (sx * AX - 0.5 if sx > 0 else -AX - 0.3, AY + 0.6, AZ0 + 0.5),
+                (AX + 0.3 if sx > 0 else -AX + 0.5, AY + 1.4, AZ1 - 0.5), "gold")
+    # frange avant entre les bouts de longrines (la lanterne avant pend au bout gauche)
+    frange(top, "frange_av", "x", AZ0 - 0.6, AZ0, -8.6, 8.6, AY, 4.2, pitch=4.3, drop=2.6)
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
-        x0 = -14.0 if sx < 0 else 13.4
-        side = body.group(nm, (x0 + 0.3, 57.0, 10.0))
-        pan_ondule(side, "toile_pan", "z", x0, x0 + 0.6, -4.0, 25.5, 57.0, 46.0, 35.0, 3, (8.0 * -sx, -8.0 * -sx), 3,
-                   (0, 4.0, 1.5, 6.0, 0.5, 3.0, 7.0, 2.0), 0 if sx < 0 else 2)
+        x0 = -AX if sx < 0 else AX - 0.6
+        side = body.group(nm, (-13.7 if sx < 0 else 13.7, 57.0, 10.0))
+        frange(side, "frange", "z", x0, x0 + 0.6, AZ0 + 0.4, AZ1 - 0.4, AY, 4.6, pitch=5.1, drop=2.4)
     rear = body.group("cloth_3", (0, 57.0, 27.0))
-    pan_ondule(rear, "toile_ar", "x", 26.7, 27.3, -14.0, 14.0, 57.0, 47.0, 40.0, 4, (8.0, -8.0), 2, (0, 2.5, 4.0, 1.0), 1)
+    frange(rear, "frange_ar", "x", AZ1, AZ1 + 0.6, -AX, AX, AY, 10.0, pitch=4.85)
 
     # ------------------------------------------------------------ guirlandes d'or et lanternes
     # 1.50.0 (équipe V2, passe de fidélité ; 1.50.1 : chaînes encore épaissies comme sur la case) : maillons plus gros, festons doubles sous l'avant du toit et pendeloques
@@ -203,21 +217,16 @@ def build():
                   "brass" if k % 2 == 0 else "gold", seed=0)
         g.box(nm + "_goutte", (x - 0.9, y - 1.1 * n - 1.8, z - 0.9), (x + 0.9, y - 1.1 * n, z + 0.9), "gold", seed=0)
 
-    g0 = V.garland(body, "0", (-11.5, 51.2, -28.0), (-11.5, 51.2, -10.6), 8.0, n=12, size=2.3)
-    feston(g0, "feston", (-11.9, 50.4, -28.0), (-11.9, 50.4, -19.3), 3.2, 6, size=1.6)
-    feston(g0, "feston_b", (-11.9, 50.4, -19.3), (-11.9, 50.4, -10.6), 3.2, 6, size=1.6)
+    # 1.51 (V2, passe 2) : guirlandes simples, une pendeloque au creux (sans les festons doubles)
+    g0 = V.garland(body, "0", (-11.5, 51.2, -28.0), (-11.5, 51.2, -10.6), 8.0, n=9, size=2.2)
     pendeloque(g0, "pendeloque", (-11.5, 51.2 - 8.0 - 0.6, -19.3))
     V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 3.5), 4.5, n=7, size=2.1)
-    g2 = V.garland(body, "2", (11.5, 51.2, -28.0), (11.5, 51.2, -10.6), 8.0, n=12, size=2.3)
-    feston(g2, "feston", (11.9, 50.4, -28.0), (11.9, 50.4, -19.3), 3.2, 6, size=1.6)
-    feston(g2, "feston_b", (11.9, 50.4, -19.3), (11.9, 50.4, -10.6), 3.2, 6, size=1.6)
+    g2 = V.garland(body, "2", (11.5, 51.2, -28.0), (11.5, 51.2, -10.6), 8.0, n=9, size=2.2)
     pendeloque(g2, "pendeloque", (11.5, 51.2 - 8.0 - 0.6, -19.3))
-    g3 = V.garland(body, "3", (-9.0, 51.6, -27.5), (9.0, 51.6, -27.5), 5.0, n=13, size=2.3)
+    g3 = V.garland(body, "3", (-9.0, 51.6, -27.1), (9.0, 51.6, -27.1), 5.0, n=13, size=2.3)
     for k, (xa, xb) in enumerate(((-9.0, -3.0), (-3.0, 3.0), (3.0, 9.0))):
-        feston(g3, "feston_%d" % k, (xa, 50.9, -29.8), (xb, 50.9, -29.8), 2.6, 4, size=1.6)
-    for k, xp in enumerate((-3.0, 3.0)):
-        pendeloque(g3, "pendeloque_%d" % k, (xp, 50.2, -29.8), n=2)
-    pendeloque(g3, "pendeloque_c", (0.2, 51.6 - 5.0 - 0.85, -27.5), n=3)
+        feston(g3, "feston_%d" % k, (xa, 50.5, -26.95), (xb, 50.5, -26.95), 2.6, 4, size=1.5)
+    pendeloque(g3, "pendeloque_c", (0.2, 51.6 - 5.0 - 0.85, -27.1), n=3)
     V.lantern(body, "0", (-11.5, 51.4, -30.5), size=7.0, height=10.0, hang=4.0, glow="0")
     V.lantern(body, "1", (-11.5, 52.0, 5.0), size=7.0, height=10.0, hang=4.0, glow="1")
 
