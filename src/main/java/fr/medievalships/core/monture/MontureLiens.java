@@ -208,7 +208,7 @@ public final class MontureLiens {
 		return HorseBond.rechargeFactor(coeurs, HorseBond.DEFAULT_RECHARGE_CUT);
 	}
 
-	/** Salue son maître quand il monte (5 cœurs). */
+	/** Salue son maître quand il revient près d'elle à pied (5 cœurs). */
 	public static boolean salue(int coeurs) {
 		return HorseBond.greets(coeurs, true);
 	}

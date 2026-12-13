@@ -17,8 +17,15 @@ import java.util.Map;
  *   "cameraDistance": 1.0, "cameraHauteur": 1.0, "sons": true, "volume": 1.0,
  *   "particules": true, "particulesParSeconde": 16,
  *   "distanceRendu": 128.0, "distanceAnimation": 64.0, "distanceDetails": 40.0, "distanceLod": 48.0,
- *   "ventForce": 1.0, "ventRotationMinutes": 20.0, "moteurAppoint": 2.0, "vapeurMontee": 6.0}
+ *   "ventForce": 1.0, "ventRotationMinutes": 20.0, "moteurAppoint": 2.0, "vapeurMontee": 6.0,
+ *   "sifflet": true, "siffletPortee": 64.0, "siffletRejoindre": true, "suivreRoutes": true,
+ *   "eperons": 4, "eperonBoost": 0.35, "eperonSecondes": 2.5, "eperonRecharge": 6.0,
+ *   "lien": true, "lienParBloc": 0.05, "lienParCaresse": 1.5, "lienParRepas": 4.0, "lienCoeurs": [25, 75, 160, 300, 500],
+ *   "caresseSecondes": 6.0, "repasSecondes": 15.0, "peur": true, "peurPortee": 8.0, "destination": true,
+ *   "suisMoi": true, "suisMoiPres": 4.0, "suisMoiLoin": 7.0, "suisMoiPerdu": 48.0,
+ *   "pentes": true, "pentesRalentissement": 0.4, "gues": true, "guesVitesse": 0.6, "vieAuRepos": true, "hud": true}
  * </pre>
+ * Depuis 1.51.0 (équipe Z), la seconde moitié : le principe « Zelda » (docs/MONTURES.md).
  */
 public final class MontureSettings {
 	/** Les montures utilisables (false : ni invocation ni journal ; celles qui existent sont renvoyées). */

@@ -69,6 +69,8 @@ public final class MontureVie {
 	static final double GREET_NEAR = 6, GREET_FAR = 12;
 	/** Le journal du joueur (ses cœurs) renvoyé au plus une fois en tant de ticks quand le lien a grandi. */
 	static final int LIENS_EVERY = 200;
+	/** Un cœur gagné au tick d'une autre réaction (le repas, la caresse) se montre tant de ticks plus tard. */
+	static final int HEART_CUE_DELAY = 14;
 
 	private final MontureEntity mount;
 	/** Le compagnon : l'élan, la route, la peur, la pente, l'appel, le suivi, les soins (la couche pure, testée à part). */
@@ -83,7 +85,7 @@ public final class MontureVie {
 	@Nullable
 	private CaravanRouteAssist.Probe probe;
 	private boolean started;
-	private long lastFire = Long.MIN_VALUE, lastGreet = Long.MIN_VALUE;
+	private long lastFire = Long.MIN_VALUE, lastGreet = Long.MIN_VALUE, heartCueAt = Long.MIN_VALUE;
 	private final Set<Integer> lightnings = new HashSet<>();
 	private final int[] monsterIds = new int[12];
 	private final double[] monsterDistances = new double[12], monsterLooks = new double[12];
@@ -534,6 +536,10 @@ public final class MontureVie {
 				MontureVies.sendLiens(p);
 			}
 		}
+		if (heartCueAt != Long.MIN_VALUE && (now >= heartCueAt || heartCueAt - now > HEART_CUE_DELAY)) {
+			heartCueAt = Long.MIN_VALUE;
+			c.signal(MontureSignal.COEUR, Double.NaN, now);
+		}
 		if (driver != null && gears.changed() && c.signalTime() != now) {
 			int a = gears.previous(), b = gears.gear();
 			MontureSignal s = b == CaravanGears.STOP ? MontureSignal.ARRET
@@ -598,7 +604,7 @@ public final class MontureVie {
 		ServerWorld world = sp.getEntityWorld();
 		ItemStack stack = sp.getStackInHand(hand);
 		if (stack.isEmpty()) {
-			if (!sp.isSneaking() || hand != Hand.MAIN_HAND || !(mount.isOwner(sp) || MontureManager.mayBoard(mount, sp))) {
+			if (!sp.isSneaking() || hand != Hand.MAIN_HAND || !MontureNourriture.seLie(f) || !(mount.isOwner(sp) || MontureManager.mayBoard(mount, sp))) {
 				return null;
 			}
 			return MontureVies.caresser(world, mount, sp) ? ActionResult.SUCCESS : ActionResult.FAIL;
@@ -700,7 +706,12 @@ public final class MontureVie {
 		refreshLien(world, ms, f);
 		if (got > 0) {
 			heartsGained += got;
-			c.signal(MontureSignal.COEUR, Double.NaN, world.getTime());
+			long now = world.getTime();
+			if (c.signalTime() == now) {
+				heartCueAt = now + HEART_CUE_DELAY; // après le repas, la caresse : leur geste d'abord, puis le cœur
+			} else {
+				c.signal(MontureSignal.COEUR, Double.NaN, now);
+			}
 			MontureVies.heart(world, mount, o, coeurs, reason);
 		}
 		return got;

@@ -289,3 +289,228 @@ complet, chaque monture est seulement invoquée, montée, conduite et renvoyée 
   elle, l'inventaire montre la texture manquante (le journal, lui, montre une selle).
 - Les montures ne sont jamais sauvegardées : après un redémarrage du serveur, on les invoque de nouveau (le journal, lui, est
   sauvegardé).
+
+## Le principe Zelda (1.51.0)
+
+Les montures reçoivent ce qui fait vivre le cheval des caravanes (1.44 à 1.47) : on les appelle d'un coup de sifflet, elles
+suivent les routes seules, prennent de l'élan, s'attachent à leur cavalier, ont peur, mènent à une destination et
+réagissent à tout ce qui leur arrive, par un geste et par leur propre voix. Les mêmes touches et les mêmes gestes que pour
+les caravanes ; adapté à chaque sorte : un **animal** (il vit, s'attache, a peur), une **attelée** (le véhicule et ses
+bêtes : ce sont elles qui s'attachent, ont peur et parlent), une **autonome** (vapeur, moteur, vent : une machine, qui ne
+s'attache pas, n'a pas peur et ne se flatte pas). Les anciennes caravanes ne changent pas.
+
+### Utilisation
+
+- **Le sifflet** (touche « Appeler ma caravane », H, la même que pour les caravanes ; un joueur n'a jamais une caravane et une
+  monture à la fois). Un coup : la monture accourt **par le sol** jusqu'à son maître (au trot, au galop de loin), contourne
+  les obstacles comme le cheval de caravane, s'arrête près de lui et se tourne vers lui ; une attelée est amenée par ses
+  bêtes, une autonome roule seule. Trop loin (plus de `siffletPortee` blocs, 16 de plus dès deux cœurs), enfermée, perdue en
+  chemin, ou renvoyée par un changement de dimension : elle **reparaît près de lui**, comme invoquée (un nuage où elle était,
+  un où elle arrive). Déjà là : elle répond et le regarde. Quelqu'un à bord : un message.
+- **« Suis-moi »** : deux coups de sifflet en 1,5 seconde, à pied. Elle le suit, s'arrête à `suisMoiPres` blocs, repart
+  au-delà de `suisMoiLoin`, abandonne au-delà de `suisMoiPerdu` (ou reparaît, si `siffletRejoindre`). Un coup de sifflet,
+  ou monter, l'arrête.
+- **Les routes** : en la conduisant, la touche Avancer tenue (ou une allure engagée) sans tourner, elle suit seule les
+  routes et chemins (les blocs de `#medievalships:caravan_routes` : chemin de terre, gravier, pavés, briques de pierre...),
+  virages compris ; Gauche ou Droite reprennent la main tout de suite, la route revient une demi-seconde après. Le HUD montre
+  alors le panneau de route et ses chevrons.
+- **L'élan** : Sprint à l'allure rapide. Une pointe de vitesse de `eperonSecondes` secondes, jamais au-dessus de
+  `vitesseMax` ; une réserve de `eperons` crans qui reviennent un par un (`eperonRecharge` secondes chacun). Sans cran, elle
+  refuse (l'animal secoue la tête et s'ébroue, la machine hoquette) et ralentit un instant. Selon la sorte : l'**élan** de
+  l'animal (éperons), le **coup de rênes** de l'attelée (un peu moins vif : 0,85), la **surpression** de la vapeur (la
+  soupape crache, la pression remonte), le **coup d'accélérateur** du moteur (le régime au maximum), la **rafale** du vent
+  (0,9). Le HUD montre les éperons, leur recharge, le refus.
+- **Le lien** (animaux et bêtes d'attelage) : la flatter (touche « Flatter le cheval », G, en la conduisant ; ou à pied, Maj
+  et clic droit la main vide), la nourrir (clic droit avec sa nourriture, tableau ci-dessous), la conduire (des points à
+  chaque bloc fait ensemble). Le lien est gardé **par joueur et par monture** (pas par entité : il la suit d'une invocation à
+  l'autre), dans `data/medievalships_montures.dat` du monde. Cinq cœurs, aux seuils de `lienCoeurs` : 2 cœurs, le sifflet
+  porte 16 blocs plus loin et elle accourt plus vite ; 3, un cran d'élan de plus ; 4, les crans reviennent plus vite ; 5,
+  elle salue son maître qui revient près d'elle à pied. À chaque cœur, elle a un peu moins peur. Les cœurs sont dans le HUD
+  et dans le journal (`/monture`), sous chaque monture qui s'attache.
+- **Un nom** : une étiquette nommée (clic droit, son propriétaire seulement ; l'étiquette est dépensée), ou
+  `/monture nom <nom>` pour la monture invoquée (`/monture nom effacer` l'efface). Le nom est dans les messages et le
+  journal.
+- **La peur** (animaux et bêtes d'attelage, jamais une autonome) : un monstre à `peurPortee` blocs (de jour comme de nuit),
+  une explosion (pas une charge de vent), le feu, le feu des âmes et la lave à 4 blocs, un éclair : elle se cabre ou fait un
+  écart, ralentit un instant et crie. Une caresse la calme (et après un refus, le prochain cran revient deux fois plus vite).
+- **La destination** : `/monture destination <x> <z>`, `/monture destination maison` (le point de réapparition), ou un compas
+  en main en la conduisant (le compas de magnétite : la magnétite ; le compas de récupération : le lieu de la dernière mort).
+  En la conduisant vers l'avant, elle y mène seule (au pas dans les virages serrés, en suivant les routes qui y vont) ; la
+  boussole du HUD montre le cap et la distance ; arrivée à 5 blocs, elle s'arrête, sonne et l'annonce, et la destination est
+  effacée. Chemin barré : elle s'arrête, à vous de mener. Gardée par joueur (une seule), à part de celle des caravanes.
+- **Le terrain** : plus lente dans une montée marquée, retenue dans une descente (`pentes`), plus lente dans un gué (`gues`),
+  avec les éclaboussures.
+- **Les réactions et la vie au repos** : chaque événement a son geste (le rig des montures, `MontureRig.poseCues`, ajouté
+  aux allures sans les changer) et sa voix : l'apparition et le renvoi, l'appel, l'arrivée, l'élan, le refus, la caresse, le
+  repas, la peur, l'écart, le salut, le départ, l'accélération, le ralentissement, l'arrêt, l'arrivée à destination, le chemin
+  barré, le nom, le cœur gagné. Au repos : des gestes de la tête, un souffle ou un craquement de temps en temps.
+
+### Les voix (`MontureVoix`)
+
+Que des événements vanilla et les sons de synthèse du mod (`medievalships:vehicle.*`, `tools/audio/`) : aucun fichier d'un
+autre mod. Chaque client les joue (réglages `sons`, `volume`), en couches décalées de quelques ticks, à la tête de l'animal,
+de la bête de tête ou à la cheminée. Une fiche peut donner ses propres voix (`"sons": {"appel": "...", "eperon": "..."}`,
+une clé par événement : `appel`, `arrivee`, `eperon`, `refus`, `flatte`, `mange`, `peur`, `ebroue`, `depart`, `salut`,
+`repos`, `invoque`, `renvoi`) : c'est ainsi qu'une monture d'un autre mod a sa voix ; sinon, une voix par défaut selon sa
+sorte (le cri et le souffle de sa fiche ; la vapeur, le moteur ou le vent).
+
+| Monture | Appel | Élan | Refus | Peur | Repas | Caresse |
+|---|---|---|---|---|---|---|
+| `cheval_mecanique` | `entity.horse.ambient` | `entity.horse.gallop`, souffle | `entity.horse.angry`, souffle | `horse.angry`, ébrouement (synthèse) | `entity.horse.eat` ×3 | hennissement (synthèse) |
+| `sanglier_mecanique` | `entity.hoglin.ambient` | `entity.hoglin.angry` | `entity.hoglin.retreat` | `hoglin.angry` aigu | `entity.generic.eat` ×3 | `hoglin.ambient` doux |
+| `loup_vapeur` | `entity.wolf.ambient` | `wolf.ambient`, jet de vapeur | `entity.wolf.whine` | `entity.wolf.growl` | `entity.generic.eat` ×3 | `wolf.pant`, `wolf.whine` |
+| `ours_mecanique` | `entity.polar_bear.ambient` | `entity.polar_bear.warning` | `entity.polar_bear.hurt` | `polar_bear.warning` | `entity.generic.eat` ×3 | `polar_bear.ambient_baby` |
+| `raptor_mecanique` | `entity.ravager.ambient` aigu | `entity.ravager.roar` aigu | `entity.ravager.stunned` | `entity.ravager.hurt` | `entity.generic.eat` ×3 | `entity.sniffer.happy` |
+| `smilodon_vapeur` | `entity.cat.purreow` | `entity.cat.hiss` grave, vapeur | `cat.hiss` | `cat.hiss` | `entity.cat.eat` ×3 | `entity.cat.purr` grave |
+| `coureur_vapeur` | `entity.parrot.ambient` | `entity.parrot.fly`, `chicken.ambient` | `entity.chicken.hurt` | `parrot.fly`, `chicken.hurt` | `entity.parrot.eat` ×3 | `parrot.ambient` doux |
+| `triceratops_mecanique` | `entity.ravager.ambient` grave | `entity.ravager.roar` | `entity.ravager.stunned` | `ravager.roar` | `entity.sniffer.eat` ×3 | `ravager.ambient` doux |
+| `chameau_vapeur` | `entity.camel.ambient` | `entity.camel.dash` | `entity.camel.hurt` | `camel.hurt` | `entity.camel.eat` ×3 | `camel.ambient` doux |
+| `tortue_mecanique` | `entity.turtle.ambient_land` | `entity.turtle.shamble`, vapeur | `entity.turtle.hurt` | `turtle.hurt` | `entity.generic.eat` ×3 | `turtle.ambient_land` doux |
+| `locomobile` | sifflet à vapeur | sifflet, échappement | grondement de pression, vapeur | — | crépitement du foyer, cliquetis | — |
+| `moto_vapeur` | double sifflet aigu | échappement, pétarades | passage de vitesse, échappement | — | crépitement du foyer | — |
+| `chariot_voile` | cloche, voile | rafale, voile qui claque | bois, cordage | — | — | — |
+
+- **Une attelée parle par ses bêtes** (l'appel, l'arrivée, le refus, la caresse, le repas, la peur, l'ébrouement, le salut,
+  le repos : la voix de son animal d'attelage), et le véhicule ajoute la sienne : le claquement des rênes à l'élan et au
+  départ, le harnais à l'apparition et au renvoi, le bois au repos.
+- **La couche mécanique des animaux**, pour les réactions vives : un jet de vapeur pour une bête à vapeur, des pistons et
+  des engrenages pour une bête mécanique (à l'élan, à la peur, au refus, au départ, à l'apparition, au renvoi) ; un repas de
+  métal fait le bruit d'une réparation (`entity.iron_golem.repair`).
+- L'arrivée à destination ajoute un carillon (`block.amethyst_block.chime`).
+- Les sons des pas, du souffle et des moteurs restent ceux de 1.50.0 (« Sons » plus haut) : rien n'y est changé.
+
+### La nourriture (`MontureNourriture`)
+
+Le régime d'une monture est celui de sa bête (une attelée : celui de son animal d'attelage) : **vapeur** si la bête fume
+de la vapeur, **mécanique** sinon ; une autonome à vapeur ou à moteur a un **foyer** (elle se ravitaille, sans lien) ; le
+chariot à voile ne mange rien. Les crans rendus : 1, ou tous ; « doré » : un cran en plus, dépensé le premier. Le lien
+donné : `lienParRepas` fois le facteur.
+
+| Régime | Aliments (crans, lien) |
+|---|---|
+| mécanique (cheval, ours, raptor, coureur ; charrette, diligence, chariot de manutention) | pépite de fer (1, ×0,75), redstone (1, ×0,75), lingot de fer (1, ×1), bloc de redstone (tous, ×1,5), lingot d'or (tous + doré, ×2), pomme dorée (tous + doré, ×3) |
+| vapeur (sanglier, loup, smilodon, tricératops, chameau, tortue ; chariot bâché, chariot marchand, transport blindé, traîneau) | charbon (1, ×1), charbon de bois (1, ×1), bloc de charbon (tous, ×1,5), poudre de blaze (tous + doré, ×2), pomme dorée (tous + doré, ×3) |
+| foyer (locomobile, moto à vapeur) | charbon, charbon de bois (1), bloc de charbon (tous), bâton de blaze (tous + doré) ; aucun lien |
+
+Les **gourmandises** de chaque espèce (lien ×1,25 ; la botte de foin rend tous les crans, ×1,75 ; la carotte dorée tous les
+crans et un doré, ×2,5) :
+
+| Espèce | Gourmandises |
+|---|---|
+| `cheval_mecanique` | pomme, carotte, sucre, carotte dorée |
+| `sanglier_mecanique` | carotte, betterave, champignon carmin |
+| `loup_vapeur` | os, bœuf, porc, mouton, poulet (crus) |
+| `ours_mecanique` | baies sucrées, baies lumineuses, saumon, morue |
+| `raptor_mecanique` | bœuf, porc, mouton, poulet (crus) |
+| `smilodon_vapeur` | morue, saumon, bœuf, mouton |
+| `coureur_vapeur` | graines de blé, de pastèque, de citrouille, de betterave |
+| `triceratops_mecanique` | blé, botte de foin, fougère |
+| `chameau_vapeur` | cactus, blé, botte de foin |
+| `tortue_mecanique` | herbes marines, varech |
+
+Une monture qui vient de manger n'a plus faim pendant `repasSecondes` secondes.
+
+### Commandes
+
+| Commande | Qui | Effet |
+|---|---|---|
+| `/monture destination` | tous | La destination de sa monture. |
+| `/monture destination <x> <z>` | tous | La donne (dans sa dimension). |
+| `/monture destination maison` | tous | Son point de réapparition. |
+| `/monture destination effacer` | tous | L'efface. |
+| `/monture nom <nom>` | tous | Nomme la monture invoquée (`effacer`, `aucun` ou `-` : retire le nom). |
+
+### Réglages
+
+Dans `config/medievalships.json`, section `server` → `montures`, à la suite de ceux de 1.50.0 (le serveur décide ; `sons`,
+`volume`, `particules`, `vieAuRepos` et `hud` sont lus par chaque client).
+
+| Réglage | Défaut | Effet |
+|---|---|---|
+| `sifflet` | `true` | Le sifflet des caravanes appelle aussi la monture. |
+| `siffletPortee` | `64` | La portée de l'appel par le sol (8 à 256 blocs ; 16 de plus dès 2 cœurs). |
+| `siffletRejoindre` | `true` | Trop loin, injoignable, perdue, ou après un changement de dimension : elle reparaît près du joueur (false : un message). |
+| `suivreRoutes` | `true` | Elle suit seule les routes et chemins. |
+| `eperons` | `4` | Les crans d'élan (0 à 8 ; 0 coupe l'élan). |
+| `eperonBoost`, `eperonSecondes`, `eperonRecharge` | `0.35`, `2.5`, `6.0` | La pointe (0 à 1, fois la sorte), sa durée, la recharge d'un cran (secondes). |
+| `lien` | `true` | Le lien et ses cœurs. |
+| `lienParBloc`, `lienParCaresse`, `lienParRepas` | `0.05`, `1.5`, `4.0` | Les points de lien. |
+| `lienCoeurs` | `[25, 75, 160, 300, 500]` | Les seuils des cinq cœurs. |
+| `caresseSecondes`, `repasSecondes` | `6`, `15` | Les délais entre deux caresses, entre deux repas. |
+| `peur`, `peurPortee` | `true`, `8` | La peur, et la portée d'un monstre (2 à 32 blocs). |
+| `destination` | `true` | Elle mène vers la destination de son maître. |
+| `suisMoi`, `suisMoiPres`, `suisMoiLoin`, `suisMoiPerdu` | `true`, `4`, `7`, `48` | Le « suis-moi » et ses distances. |
+| `pentes`, `pentesRalentissement` | `true`, `0.4` | Les pentes. |
+| `gues`, `guesVitesse` | `true`, `0.6` | Les gués (0,2 à 1). |
+| `vieAuRepos` | `true` | Client : gestes et sons discrets au repos. |
+| `hud` | `true` | Client : le HUD de conduite (allure, éperons, route, cœurs, boussole). |
+
+### API et événements (`fr.medievalships.monture.MontureVies`)
+
+Côté serveur :
+
+| Méthode | Effet |
+|---|---|
+| `call(player)`, `follow(player)` | Le sifflet et le « suis-moi » sans message ; vrai si elle part, si elle le suit. |
+| `pet(player)` | Le conducteur flatte sa monture ; faux si rien ne s'est passé. |
+| `setDestination(server, player, world, x, z, Source.API)` | Donne une destination (et le dit au joueur). |
+| `label(mount)` | Son nom pour un message (« Brindille », « Votre cheval mécanique »). |
+| `MontureData.get(server)` : `lien(uuid, id)`, `addBond(uuid, id, points, seuils)`, `name(uuid, id, nom)`, `destination(uuid)`, `clearDestination(uuid)` | Le lien, le nom, la destination gardés. |
+| `mount.vie()` : `coeurs()`, `nom()`, `appelee()`, `suit()` | Ce qu'elle vit maintenant. |
+
+| Événement | Quand |
+|---|---|
+| `WHISTLED (owner, mount, reponse)` | Un coup de sifflet : `vient`, `deja_la`, `reparait`, `trop_loin`, `a_bord`, `suit`, `arret`, `desactive`. |
+| `SPURRED (mount, driver, refused)` | Un élan, ou un refus. |
+| `CARED (mount, player, soin, hearts)` | `caresse`, `calme`, `repas`, `nom` ; les cœurs gagnés. |
+| `SPOOKED (mount, cause, x, y, z)` | `monstre`, `feu`, `eclair`, `explosion`. |
+| `ARRIVED (mount, player, quoi)` | `appel` (arrivée près de son maître), `destination`. |
+| `HEART_GAINED (mount, owner, coeurs, raison)` | `route`, `caresse`, `repas`. |
+
+```java
+// Une quête « apprivoiser » : cinq cœurs avec n'importe quelle monture
+MontureVies.HEART_GAINED.register((mount, owner, coeurs, raison) -> {
+    if (coeurs >= 5) quetes.valider(owner, "monture_fidele");
+});
+// Un PNJ guide donne la destination de son village
+MontureVies.setDestination(server, player, World.OVERWORLD, 1200.5, -340.5, MontureVies.Source.API);
+```
+
+### Architecture
+
+- **Java pur, testé par JUnit** (`core/monture`) : `MontureCompagnon` (l'élan, la route, la peur, la pente, l'appel, le
+  suivi, les soins, autour des classes des caravanes utilisées telles quelles : `CaravanSpurs`, `CaravanRoadFollow`,
+  `CaravanRouteAssist`, `CaravanCall`, `CaravanFollow`, `HorseFear`, `HorseCare`, `HorseBond`, `CaravanSlope`, `CaravanFord`),
+  `MontureLiens` (le lien par joueur et son JSON), `MontureNourriture`, `MontureVoix`, `MontureSignal` (la réaction et
+  l'état de conduite empaqueté) ; `MontureRig.poseCues` (les gestes, à la fin de la pose, additifs et bornés).
+- **La colle** : `MontureVie` (une par monture : avant son mouvement, la conduite ; après, le lien, les réactions, la
+  synchronisation), `MontureVies` (le sifflet, branché sur celui des caravanes par `CaravanWhistle.mounts`, les commandes,
+  les événements), quelques lignes marquées dans `MontureEntity`. Cinq valeurs synchronisées seulement : la dernière réaction
+  et son tick, l'état de conduite, le niveau du lien, la destination.
+- **Le client** : `MontureVieClient` (voix, particules, pente et gué pour les gestes, la caresse, le journal des liens,
+  l'adieu), `MontureHud` (le HUD, à l'image de celui des caravanes).
+
+### Test en jeu
+
+`MontureVieGameTest`, appelé par `MontureGameTest` juste après le changement de dimension, sur un animal
+(`cheval_mecanique`), une attelée (`charrette_voyage`) et une autonome (`locomobile`), avec les vraies touches : la monture
+renvoyée par le changement de dimension reparaît au sifflet ; elle accourt par le sol et arrive ; deux coups, elle suit son
+maître qui s'éloigne ; un coup, elle s'arrête ; trop loin, elle reparaît près de lui ; un monstre et le feu des âmes
+l'effraient (jamais l'autonome) ; elle mange sa nourriture et gagne un cœur, que le journal du client reçoit ; une
+étiquette, puis `/monture nom`, la nomment ; Maj et clic droit la flattent (pas l'autonome) ; en la conduisant, Sprint à
+l'allure rapide donne l'élan sous la vitesse plafond, puis, sans cran, le refus, que la touche « Flatter » calme ;
+`/monture destination` la mène et l'arrête à l'arrivée (la boussole du HUD) ; la route en L est suivie seule, virage compris
+(le panneau de route du HUD) ; chaque fois, la réaction reçue par le client ; l'adieu au renvoi. Sur le serveur dédié :
+l'animal entier sauf la peur et la route, l'attelée et l'autonome au sifflet seulement.
+
+### Ce qui n'est pas fait (1.51.0)
+
+- La peur des explosions et des éclairs, les pentes, les gués et le salut à cinq cœurs ne sont vérifiés que par JUnit
+  (la couche pure) : le test en jeu ne fait ni explosion, ni orage, ni relief, ni gué. Le compas en main non plus.
+- Les identifiants des sons vanilla de la table sont vérifiés contre le jeu par le test JUnit de `MontureVoix` sous Gradle
+  seulement ; aucune voix n'est écoutée par un test.
+- Pas de recherche de chemin au long cours : l'appel et le suivi vont droit vers le maître en contournant les obstacles
+  proches (comme le cheval de caravane) ; bloquée, elle reparaît près de lui.
+- Une monture effrayée sans cavalier se cabre et crie, mais ne s'enfuit pas.
+- La destination des montures est à part de celle des caravanes (`/caravane destination` ne mène pas une monture).
+- Aucun son nouveau : les événements vanilla et la synthèse déjà livrée.

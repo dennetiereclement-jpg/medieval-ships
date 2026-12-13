@@ -334,7 +334,7 @@ public final class MontureVies {
 			say(p, "medievalships.monture.suis_moi.debut", "%s vous suit.", Formatting.GREEN, label(mt));
 			o = CaravanCall.Outcome.FOLLOWING;
 		}
-		whistled(p, mt, o == CaravanCall.Outcome.FOLLOWING ? "suit" : o.name().toLowerCase(Locale.ROOT));
+		whistled(p, mt, o == CaravanCall.Outcome.FOLLOWING ? "suit" : o == CaravanCall.Outcome.ABOARD ? "a_bord" : "trop_loin");
 		return o;
 	}
 
@@ -429,8 +429,11 @@ public final class MontureVies {
 		return caresser(p.getEntityWorld(), mt, p);
 	}
 
-	/** Une caresse (en la conduisant, ou Maj + clic droit à pied, main vide). */
+	/** Une caresse (en la conduisant, ou Maj + clic droit à pied, main vide) ; jamais une monture autonome. */
 	static boolean caresser(ServerWorld world, MontureEntity mt, ServerPlayerEntity p) {
+		if (!MontureNourriture.seLie(mt.fiche())) {
+			return false; // une machine (vapeur, moteur, vent) ne se flatte pas
+		}
 		int before = mt.vie().heartsGained;
 		MontureCompagnon.Caresse r = mt.vie().caresser(world, p);
 		if (r == MontureCompagnon.Caresse.TROP_TOT) {

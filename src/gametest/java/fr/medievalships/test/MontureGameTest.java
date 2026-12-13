@@ -365,6 +365,9 @@ public final class MontureGameTest {
 		commands(context, server, check);
 		// ---- le changement de dimension renvoie la monture
 		dimension(context, server, check);
+		// ---- 1.51.0 (équipe Z) : le principe « Zelda » (sifflet, suis-moi, peur, soins, élan, destination, route), d'abord la
+		// monture renvoyée par ce changement de dimension, qu'un coup de sifflet fait reparaître
+		MontureVieGameTest.run(context, server, check, log, full);
 
 		server.computeOnServer(srv -> {
 			MontureManager.dismiss(player(srv).getUuid(), "renvoi");

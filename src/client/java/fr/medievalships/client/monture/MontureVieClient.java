@@ -2,10 +2,12 @@ package fr.medievalships.client.monture;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.function.Consumer;
 
 import org.jetbrains.annotations.Nullable;
@@ -33,6 +35,7 @@ import fr.medievalships.client.model.MontureRig;
 import fr.medievalships.core.caravan.CaravanSlope;
 import fr.medievalships.core.monture.MontureFiche;
 import fr.medievalships.core.monture.MontureMotion;
+import fr.medievalships.core.monture.MontureNourriture;
 import fr.medievalships.core.monture.MontureSettings;
 import fr.medievalships.core.monture.MontureSignal;
 import fr.medievalships.core.monture.MontureVoix;
@@ -66,6 +69,8 @@ public final class MontureVieClient {
 	/** Le test en jeu : réactions jouées, couches de voix jouées, adieux, journaux des liens reçus, caresses demandées, sons du repos ; la dernière réaction. */
 	public static int cuesPlayed, layersPlayed, adieux, liensReceived, petsSent, restSounds, particles;
 	public static String lastCue = "";
+	/** Le test en jeu : toutes les réactions jouées depuis le lancement (leurs noms). */
+	public static final Set<String> CUES = new HashSet<>();
 
 	private record Pending(MontureEntity mount, String sound, Vec3d local, float volume, float pitch, int[] ticks) {
 	}
@@ -116,7 +121,8 @@ public final class MontureVieClient {
 	/** La touche « Flatter le cheval » sans caravane : le conducteur de sa monture la flatte ; vrai : demandé au serveur. */
 	private static boolean pet() {
 		MinecraftClient c = MinecraftClient.getInstance();
-		if (c.player == null || !(c.player.getVehicle() instanceof MontureEntity m) || !m.isDriver(c.player) || c.getNetworkHandler() == null
+		if (c.player == null || !(c.player.getVehicle() instanceof MontureEntity m) || !m.isDriver(c.player) || !MontureNourriture.seLie(m.fiche())
+				|| c.getNetworkHandler() == null
 				|| !ClientPlayNetworking.canSend(MonturePetPayload.ID)) {
 			return false;
 		}
@@ -233,6 +239,7 @@ public final class MontureVieClient {
 		}
 		cuesPlayed++;
 		lastCue = s.name();
+		CUES.add(s.name());
 		boolean near = near(m, 48);
 		MontureVoix.Evenement e = MontureVoix.Evenement.of(s);
 		if (ms.sons && ms.volume > 0 && near) {
