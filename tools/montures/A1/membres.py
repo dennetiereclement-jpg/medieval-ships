@@ -1,0 +1,51 @@
+"""Membres des montures de l'équipe A1 (1.51) : segments aux arêtes abattues, membres effilés, bagues et sabots.
+
+Section « en croix » : deux poutres croisées (w − 2c) × d et w × (d − 2c), qui donnent un bloc aux arêtes longues
+abattues de c, net comme les pattes des photos, sans les pointes des prismes à 45°. Pixels Blockbench, avant vers −Z.
+"""
+import numpy as np
+
+
+def seg(m, bone, name, p0, p1, w, d, c, mat, extra=0.0, **kw):
+    """Segment de p0 à p1, section w (x local, proche de x) × d (proche de z), arêtes longues abattues de c."""
+    c = min(c, w / 2 - 0.05, d / 2 - 0.05)
+    return [m.beam(bone, name, p0, p1, (w - 2 * c, d), mat, extra=extra, **kw),
+            m.beam(bone, name + "_l", p0, p1, (w, d - 2 * c), mat, extra=extra - 0.04, **kw)]
+
+
+def cone(m, bone, name, p0, p1, wd0, wd1, c, mat, n=2, recouvre=0.3, **kw):
+    """Membre effilé de p0 (section wd0) à p1 (section wd1) en n segments qui se recouvrent de recouvre."""
+    p0, p1 = np.asarray(p0, float), np.asarray(p1, float)
+    u = (p1 - p0) / np.linalg.norm(p1 - p0)
+    out = []
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        tm = (t0 + t1) / 2
+        w = wd0[0] + (wd1[0] - wd0[0]) * tm
+        d = wd0[1] + (wd1[1] - wd0[1]) * tm
+        a = p0 + (p1 - p0) * t0 - (u * recouvre / 2 if i > 0 else 0)
+        b = p0 + (p1 - p0) * t1 + (u * recouvre / 2 if i < n - 1 else 0)
+        out += seg(m, bone, name, a, b, w, d, c * (1 - 0.15 * i), mat, **kw)
+    return out
+
+
+def bloc(m, bone, name, center, size, c, mat, rot=(0, 0, 0), **kw):
+    """Bloc centré, arêtes verticales (y) abattues de c : bagues, articulations, sabots."""
+    cx, cy, cz = center
+    w, h, d = size
+    c = min(c, w / 2 - 0.05, d / 2 - 0.05)
+    return [m.cbox(bone, name, (cx, cy, cz), (w - 2 * c, h, d), mat, rot=rot, **kw),
+            m.cbox(bone, name + "_l", (cx, cy, cz), (w, h - 0.02, d - 2 * c), mat, rot=rot, **kw)]
+
+
+def sabot(m, bone, name, x, z, w, d, mat="bois", couronne="cuir", fer="fer", h=3.2, evase=1.2, **kw):
+    """Sabot évasé de cheval : couronne plus sombre en haut, corne qui s'élargit vers le bas, fer d'acier dessous.
+    w × d : section au sol (sans le fer) ; evase : retrait du haut de la corne, de chaque côté."""
+    out = []
+    out += bloc(m, bone, name + "_couronne", (x, h - 0.35, z + 0.15), (w - 2 * evase - 0.4, 0.7, d - 2 * evase - 0.2), 0.9,
+                couronne, stitch=False)
+    hh = h - 0.7 - 0.4
+    out += bloc(m, bone, name + "_haut", (x, 0.4 + hh * 0.75, z + 0.1), (w - evase, hh * 0.5, d - evase), 1.1, mat)
+    out += bloc(m, bone, name, (x, 0.4 + hh * 0.25, z), (w, hh * 0.5 + 0.02, d), 1.3, mat)
+    out += bloc(m, bone, name + "_fer", (x, 0.2, z), (w + 0.2, 0.4, d + 0.2), 1.35, fer, rust=0.0)
+    return out

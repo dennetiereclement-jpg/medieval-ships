@@ -15,6 +15,7 @@ import numpy as np
 import montlib
 import teinte
 from pieces import SIDES, arc_band, arc_plates, band, bedroll, chest_box, eye, saddle, stirrups
+from membres import bloc, cone, sabot, seg
 
 ID = "cheval_mecanique"
 
@@ -24,13 +25,18 @@ ID = "cheval_mecanique"
 DY = 1.6                   # rehausse du corps
 BELLY, BACK = 17.4 + DY, 28.8 + DY   # dessous et dessus du corps
 HW = 7.8                   # demi-largeur du corps (poitrail et croupe pleins)
-Z0, Z1 = -18.3, 16.4       # poitrail, croupe (corps 2 px plus court)
+Z0, Z1 = -18.3, 15.0       # poitrail, croupe (corps 2 px plus court ; croupe 1,4 px plus courte en 1.51, photo)
 PB, PT = 16.4 + DY, 29.6 + DY        # bas et haut des plaques de flanc
 LEG_ZF, LEG_ZB = 15.0, 14.2  # 29 px entre sabots avant et arrière : pattes à ±35° sans contact
 LEG_Y = 19.8 + DY          # pivot des jambes (épaule, hanche)
-KNEE = 11.2
-LEG_X = 4.8
+DY2 = 0.0                  # rehausse supplémentaire du corps (essayée en 1.51 : à 2 px, sabots en contact à ±35°)
+HOOF = (7.4, 7.6)          # sabot : largeur, profondeur
+FZ_AR = -0.4               # boulet arrière, par rapport au jarret (z)
+KNEE = 11.6                # centre du genou (avant)
+HOCK = 12.2                # centre du jarret (arrière)
+LEG_X = 5.5
 TH = 1.8                   # épaisseur des plaques de flanc
+HEAD_UP, HEAD_DY, HEAD_DZ = 5.0, 0.8, 0.8   # 1.51 : tête un peu plus relevée (nez 26° sous l'horizontale), plus haute (photo)
 ZA, ZB = -1.0, 4.4         # fin de la plaque avant, début de la plaque arrière (la jupe de cuir entre les deux)
 
 
@@ -62,46 +68,64 @@ def widen(m, bone, kx):
 
 
 def jambe(m, body, nm, s, z, front, glow_name):
-    """Jambe de cheval : os nm (épaule ou hanche) et nm_low (genou ou jarret) aux pivots de toujours ; seuls les cubes
-    s'inclinent. Avant : avant-bras incliné, genou marqué. Arrière : cuisse galbée, jarret en angle vers l'arrière.
-    Puis canon fin dans une jambière à 8 pans, boulet, paturon incliné vers l'avant, sabot évasé à 8 pans."""
+    """Jambe de cheval (1.51, d'après la photo) : os nm au centre de l'épaule ou de la hanche, os nm_low au centre du
+    genou (avant) ou du jarret (arrière). Blocs d'acier aux arêtes abattues, comme sur la photo : haut gros et arrondi
+    (avant-bras sous une plaque rivetée ; derrière, grosse cuisse puis gaskin), articulation de bronze sombre cerclée d'un
+    seul anneau de laiton, hublot orange devant ; canon effilé sous une plaque rivetée ; boulet saillant et fanon de crin
+    derrière ; paturon incliné ; sabot brun évasé sur un fer."""
     x = s * LEG_X
-    b = m.bone(nm, body, (x, LEG_Y, z))
+    LY = LEG_Y + DY2                            # épaule / hanche (corps rehaussé de DY2)
+    b = m.bone(nm, body, (x, LY, z))
+    J = KNEE if front else HOCK
+    jz = z - 0.4 if front else z + 1.6          # centre de l'articulation (le jarret est en arrière de la hanche)
     if front:
-        m.beam(b, nm + "_haut", (x, LEG_Y + 0.6, z + 0.8), (x, yl(14.6), z - 0.1), (7.2, 7.6), "acier")
-        m.beam(b, nm + "_avant_bras", (x, yl(15.2), z - 0.1), (x, yl(10.9), z - 0.7), (5.2, 6.0), "acier")
-        m.beam(b, nm + "_avant_bras_l", (x, yl(15.2), z - 0.1), (x, yl(10.9), z - 0.7), (6.2, 4.8), "acier")
-        kz, bz = z - 0.7, z - 0.5
+        cone(m, b, nm + "_epaule", (x, LY + 1.6, z + 0.5), (x, J + 1.0, jz), (7.6, 8.6), (6.6, 7.0), 1.8, "acier", n=2,
+             rust=0.0)
+        # plaque rivetée devant l'avant-bras, qui suit sa pente
+        m.cbox(b, nm + "_plaque", (x, (LY + J) / 2 - 0.2, jz - 3.85), (5.0, 6.6, 0.7), "acier_riv", rot=(-3, 0, 0),
+               rust=0.0)
     else:
-        m.octo(b, nm + "_cuisse", (x, yl(17.6), z + 0.1), "x", 4.4, 7.0, "acier")
-        m.beam(b, nm + "_jambe", (x, yl(15.4), z + 0.3), (x, yl(10.9), z + 1.6), (5.2, 5.6), "acier")
-        kz, bz = z + 1.5, z + 0.6
-    lo = m.bone(nm + "_low", b, (x, KNEE, z))
-    # genou d'acier cerclé d'un seul anneau de laiton (photo : segments d'acier gris propres, pas de bandes de cuir)
-    m.octo(lo, nm + "_genou", (x, KNEE, kz), "x", 3.3, 5.8, "acier", rust=0.0)
-    m.octo(lo, nm + "_anneau", (x, KNEE - 0.2, kz), "y", 3.5, 1.0, "laiton")
-    if not front:
-        m.cbox(lo, nm + "_jarret_pointe", (x, KNEE + 0.3, kz + 2.4), (4.0, 2.1, 2.1), "acier", rot=(45, 0, 0), rust=0.0)
-    jz = (kz + bz) / 2
-    m.beam(lo, nm + "_canon", (x, KNEE - 1.0, kz), (x, yl(4.8), bz), (4.2, 4.6), "acier", rust=0.0)
-    m.octo(lo, nm + "_jambiere", (x, yl(7.2), jz), "y", 3.1, 4.4, "acier", rust=0.0)  # teinte unie
-    g = m.bone(glow_name, lo, (x, (KNEE + 3.4) / 2, z - 3.0))
-    m.cbox(g, "glow_" + glow_name, (x, yl(7.4), jz - 3.02), (1.5, 1.5, 0.3), "lueur", glow="orange")
-    m.cbox(lo, nm + "_hublot", (x, yl(7.4), jz - 2.96), (2.5, 2.5, 0.2), "laiton")
-    m.octo(lo, nm + "_boulet", (x, yl(4.5), bz), "x", 2.6, 4.8, "acier", rust=0.0)
-    m.beam(lo, nm + "_paturon", (x, yl(4.3), bz), (x, 2.6, bz - 1.3), (3.6, 3.2), "acier", rust=0.0)
-    hz = bz - 1.5
-    m.octo(lo, nm + "_sabot", (x, 1.0, hz), "y", 3.4, 2.0, "bois")
-    m.octo(lo, nm + "_sabot_haut", (x, 2.5, hz), "y", 2.9, 1.2, "bois")
+        cone(m, b, nm + "_cuisse", (x, LY + 1.8, z - 1.0), (x, LY - 6.4, z + 0.5), (7.4, 9.0), (7.0, 8.2), 2.2, "acier",
+             n=2, rust=0.0)
+        cone(m, b, nm + "_gaskin", (x, LY - 6.0, z + 0.7), (x, J + 1.0, jz - 0.2), (6.6, 7.4), (6.0, 6.6), 1.5, "acier",
+             n=1, rust=0.0)
+    lo = m.bone(nm + "_low", b, (x, J, jz))
+    # articulation : bronze sombre, un seul anneau de laiton au-dessus, hublot orange devant
+    bloc(m, lo, nm + ("_genou" if front else "_jarret"), (x, J, jz), (7.0, 2.6, 7.4), 1.4, "bronze", pal="a1_bronze_sombre")
+    bloc(m, lo, nm + "_anneau", (x, J + 1.7, jz + 0.05), (7.1, 0.8, 7.5), 1.5, "laiton")
+    if not front:  # pointe du jarret (calcanéum) en arrière
+        m.cbox(lo, nm + "_jarret_pointe", (x, J + 0.3, jz + 3.6), (3.6, 2.4, 2.0), "bronze", rot=(35, 0, 0), pal="a1_bronze_sombre")
+    g = m.bone(glow_name, lo, (x, J, jz - 3.7))
+    m.cbox(g, "glow_" + glow_name, (x, J - 0.1, jz - 3.82), (1.5, 1.5, 0.3), "lueur", glow="orange")
+    m.cbox(lo, nm + "_hublot", (x, J - 0.1, jz - 3.75), (2.6, 2.6, 0.25), "laiton")
+    # canon effilé, plaque rivetée devant
+    fz = jz + (0.4 if front else FZ_AR)                      # boulet
+    cone(m, lo, nm + "_canon", (x, J - 1.0, jz), (x, 4.6, fz), (6.0, 6.4), (5.0, 5.4), 1.2, "acier", n=1, rust=0.0)
+    m.cbox(lo, nm + "_canon_plaque", (x, (J + 4.6) / 2 - 0.5, (jz + fz) / 2 - 3.15), (3.8, 4.4, 0.6), "acier_riv", rust=0.0)
+    # boulet saillant, fanon de crin derrière, paturon incliné vers l'avant
+    bloc(m, lo, nm + "_boulet", (x, 4.0, fz + 0.2), (6.2, 2.6, 6.8), 1.4, "acier", rust=0.0)
+    m.cbox(lo, nm + "_fanon", (x, 3.3, fz + 3.2), (3.6, 2.4, 1.3), "fur", rot=(-28, 0, 0), pal="crin_gris")
+    m.cbox(lo, nm + "_fanon_bout", (x, 2.3, fz + 3.45), (2.6, 1.2, 0.9), "fur", rot=(-28, 0, 0), pal="crin_gris")
+    hz = fz - 1.1
+    seg(m, lo, nm + "_paturon", (x, 3.6, fz), (x, 2.7, hz + 0.3), 4.8, 4.4, 1.0, "acier", rust=0.0)
+    # sabot brun évasé (plus large en bas), couronne plus sombre, fer d'acier dessous
+    sabot(m, lo, nm + "_sabot", x, hz, HOOF[0], HOOF[1], evase=1.0)
     return b, lo
 
 
 # teinte (1.50.3) : gains de luminance par hauteur (px, gain), calés par bandes sur la photo ; palettes propres à l'animal
-GAINS = ((8.5, 0.456), (25.5, 0.391), (42.5, 0.694))
+GAINS = ((8.5, 0.329), (25.5, 0.37), (42.5, 0.572))
+# teintes de la photo (1.51) : (teinte en degrés, saturation) mesurées par zones sur la photo, appliquées aux palettes
+PHOTO = {
+    "a1_acier": (29, 0.17), "a1_acier_clair": (29, 0.14), "a1_acier_sombre": (29, 0.18), "a1_fer": (28, 0.16),
+    "a1_laiton": (31, 0.67), "a1_bronze": (30, 0.62), "a1_bronze_sombre": (26, 0.58),
+    "a1_cuir": (23, 0.63), "a1_cuir_rouge": (21, 0.66), "a1_bois": (27, 0.45), "a1_museau_bois": (28, 0.59),
+    "a1_cheval_cou": (29, 0.40), "a1_cheval_encolure": (29, 0.40), "a1_cheval_gorge": (29, 0.38), "a1_crin": (25, 0.15),
+}
 TEINTES = {}
 
 def build():
-    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES)
+    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES, peint=True, photo=PHOTO)
     root = m.root
     body = m.bone("body", root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps (sous l'armure)
@@ -293,15 +317,9 @@ def build():
             m.cbox(neck, "criniere_meche", c + back * 0.9 + (0, -0.8, 0), (w - 1.2, 1.6, 1.2), "fer", rot=(-(lean + 14), 0, 0))
     # encolure penchée de 10° de plus vers l'avant : la tête passe devant le poitrail ; la tête garde ses 31° nez bas
     m.rotate_bone(neck, (-10, 0, 0), about=(0, 27.0 + DY, -15.6))
-    m.rotate_bone(head, (10, 0, 0))
+    m.rotate_bone(head, (10 + HEAD_UP, 0, 0))
     # tête plus basse et plus en arrière (silhouette de la photo), posée au bout de l'encolure raccourcie
-    m.translate_bone(head, (0, -2.4, 1.3))
-    # ------------------------------------------------------------------ jambes (ligne de cheval, os et pivots inchangés)
-    n = 3
-    for s, k in SIDES:
-        for front, nm, z in ((True, "leg_f" + k, -LEG_ZF), (False, "leg_b" + k, LEG_ZB)):
-            jambe(m, body, nm, s, z, front, "glow_%d" % n)
-            n += 1
+    m.translate_bone(head, (0, -2.4 + HEAD_DY, 1.3 + HEAD_DZ))
     # ------------------------------------------------------------------ queue : touffe en tronçons qui s'affinent, en courbe
     ZT = Z1 + 1.8
     CR = dict(pal="crin_gris")
@@ -317,6 +335,17 @@ def build():
     m.beam(t3, "queue_3", (0, 20.3 + YT, ZT + 4.2), (0, 17.6 + YT, ZT + 4.4), (2.6, 3.0), "fur", extra=0.4, **CR)
     m.beam(t3, "queue_4", (0, 17.8 + YT, ZT + 4.4), (0, 16.0 + YT, ZT + 4.0), (1.8, 2.2), "fur", extra=0.3, **CR)
     m.beam(t3, "queue_pointe", (0, 16.2 + YT, ZT + 4.0), (0, 15.0 + YT, ZT + 3.5), (1.1, 1.3), "fur", **CR)
+    # corps rehaussé de DY2 (jambes plus longues, comme sur la photo) ; seat_0 monte d'autant (≤ 2 px), le point
+    # d'attelage ne bouge pas
+    if DY2:
+        m.translate_bone(body, (0, DY2, 0))
+        m.bones["hitch_0"].pivot[1] -= DY2
+    # ------------------------------------------------------------------ jambes (ligne de cheval, os et pivots inchangés)
+    n = 3
+    for s, k in SIDES:
+        for front, nm, z in ((True, "leg_f" + k, -LEG_ZF), (False, "leg_b" + k, LEG_ZB)):
+            jambe(m, body, nm, s, z, front, "glow_%d" % n)
+            n += 1
     for e in m.elements:  # tête d'acier gris (chanfrein, crâne, joues, oreilles), bout du museau brun
         if e.mat == "fur" and e.name.startswith(("crane", "joue", "ganache", "nuque", "nez", "machoire", "oreille", "arcade")):
             e.mat = "acier"
