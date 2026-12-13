@@ -33,10 +33,13 @@ def skid(root, side):
     face = "west" if sx < 0 else "east"
     g.box("patin", (x0, 0.0, -33.0), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
     g.box("patin_or", (x0 - 0.2, 3.2, -31.0), (x1 + 0.2, 4.6, ZR - 5.0), "gold")
-    # crosse avant : quatre segments inclinés qui se relèvent puis s'enroulent vers l'arrière, embout d'or
-    end = V.chain_segments(g, "crosse", (x, 1.6, -33.0), ((4.6, 20.0), (4.0, 46.0), (3.4, 76.0), (2.9, 110.0)),
+    # crosse avant : segments inclinés qui se relèvent puis s'enroulent vers l'arrière, embout d'or
+    # 1.51 (V2) : sept segments de 2,1 px tous les 16° (au lieu de quatre tous les 30°) : la crosse s'enroule en
+    # courbe ronde, même point d'arrivée ; le liseré d'or suit en quatre segments
+    end = V.chain_segments(g, "crosse", (x, 1.6, -33.0), tuple((2.13, a) for a in (10, 26, 42, 58, 74, 92, 112)),
                            3.4, 3.2, "steel")
-    V.chain_segments(g, "crosse_or", (x, 3.6, -31.0), ((6.4, 21.0), (3.6, 47.0)), 3.8, 1.0, "gold")
+    V.chain_segments(g, "crosse_or", (x, 3.6, -31.0), ((3.3, 14.0), (3.2, 28.0), (2.0, 42.0), (1.6, 54.0)), 3.8, 1.0,
+                     "gold")
     g.box("crosse_bout", (x0 - 0.4, end[1] - 1.6, end[2] - 1.6), (x1 + 0.4, end[1] + 1.6, end[2] + 1.6), "gold")
     g.box("crosse_rivet", (x0 - 0.5, 5.6, -39.2), (x1 + 0.5, 6.8, -38.0), "brass")
     # talon arrière relevé

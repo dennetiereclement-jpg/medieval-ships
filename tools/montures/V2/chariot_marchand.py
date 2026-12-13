@@ -242,7 +242,7 @@ def build():
         cx = sx * 15.0
         st = root.group("steer_" + nm, (cx, 7.05, -10.0))
         V.wheel(st, nm, (cx, 7.05, -10.0), 7.0, 3.4, rim="wood_d", spokes="gold", hub="gold", n_seg=10, n_spokes=8,
-                rim_th=2.0, flange="gold")
+                rim_th=2.0, flange="gold", bolts=0)
     root.box("essieu_av", (-13.3, 6.3, -10.7), (13.3, 7.7, -9.3), "iron")
     root.box("sellette", (-9, 7.7, -12.5), (9, 9.0, -7.5), "wood_d")
     for sx, nm in ((-1, "bl"), (1, "br")):

@@ -267,7 +267,8 @@ def m_metal(t, pal="iron", rivets=True, rust=0.10, streaks=True):
         bias = np.linspace(0.0, 1.0, t.h)[:, None] * 0.6 + 0.4
         edge = np.zeros((t.h, t.w))
         edge[:2, :] = edge[-2:, :] = edge[:, :2] = edge[:, -2:] = 0.6
-        prob = rust * 0.55 * bias + rust * edge * 0.5
+        # 1.51 (V2) : métal plus propre, comme sur les cases : moitié moins de taches de rouille
+        prob = (rust * 0.55 * bias + rust * edge * 0.5) * 0.5
         m = t.rng.random((t.h, t.w)) < prob
         # quelques taches de 2 texels
         m2 = np.zeros_like(m)
@@ -1185,14 +1186,16 @@ def write_fiche(mid, fiche):
 
 # ---------------------------------------------------------------- primitives
 def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-          rim_th=None, hub_r=None, cap="iron", tread=True, flange=None):
+          rim_th=None, hub_r=None, cap="iron", tread=True, flange=None, bolts=4):
     """Roue à rayons tournant autour de l'axe X : groupe wheel_<name>, pivot au moyeu.
 
-    Jante en n_seg tronçons tournés, rayons, moyeu à deux étages et boulon ; flange : bande intérieure (laiton)."""
+    Jante en n_seg tronçons tournés, rayons, moyeu à deux étages et boulon ; flange : bande intérieure (laiton) ;
+    bolts : boulons de fer autour du moyeu (1.51)."""
     cx, cy, cz = center
     g = parent.group("wheel_" + name, (cx, cy, cz))
     # 1.50.2 (équipe V2) : jantes d'au moins 14 tronçons (16 dès 8 px de rayon), rayons fins, moyeu à 16 pans
-    n_seg = max(n_seg, 16 if radius >= 8.0 else 14)
+    # 1.51 (V2) : roues plus rondes : 20 tronçons dès 8 px de rayon, 16 dès 6 px
+    n_seg = max(n_seg, 20 if radius >= 8.0 else (16 if radius >= 6.0 else 14))
     rt = rim_th or max(2.0, radius * 0.24)
     seg_len = 2 * math.pi * radius / n_seg * 1.04
     hw = width / 2
@@ -1223,6 +1226,13 @@ def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="g
         g.box("moyeu_%d" % (22 + 45 * k), (cx - hw - 0.15 - 0.05 * k, cy - hr * 0.9, cz - hr * 0.9),
               (cx + hw + 0.15 + 0.05 * k, cy + hr * 0.9, cz + hr * 0.9), hub, rot=(a, 0, 0), origin=(cx, cy, cz))
     g.box("boulon", (cx - hw - 1.4, cy - hr * 0.5, cz - hr * 0.5), (cx + hw + 1.4, cy + hr * 0.5, cz + hr * 0.5), cap)
+    # 1.51 (V2) : boulons de fer autour du moyeu, à 45° des rayons (une tige qui traverse le moyeu de part en part)
+    br = hr * 0.72
+    bs = max(0.45, min(0.7, hr * 0.22))
+    for k in range(bolts):
+        a = math.radians(45.0 + 360.0 * k / max(1, bolts))
+        by, bz = cy + br * math.cos(a), cz + br * math.sin(a)
+        g.box("moyeu_boulon_%d" % k, (cx - hw - 0.9, by - bs, bz - bs), (cx + hw + 0.9, by + bs, bz + bs), cap)
     return g
 
 

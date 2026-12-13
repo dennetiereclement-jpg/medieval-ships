@@ -23,8 +23,10 @@ ID = "chariot_voile"
 SAIL_TOP = 66.0
 SZ = -3.4       # la vergue et la voile pendent devant le mât (Z de la toile)
 BULGE = 7.0     # la voile se gonfle vers l'avant (rotation X des laizes, degrés)
-SWEEP = 18.0    # les laizes des côtés reculent vers les bords (rotation Y, degrés)
-FLARE = 7.0     # et s'évasent vers le bas (rotation Z, degrés)
+SWEEP = 12.0    # les laizes des côtés reculent vers les bords (rotation Y, degrés)
+FLARE = 1.5     # et s'évasent vers le bas (rotation Z, degrés)
+# 1.51 (V2) : laizes des côtés moins reculées et presque pas évasées, jointes à celle du milieu : une seule toile
+# gonflée comme sur la case 20, sans jour entre les laizes
 
 
 def chaine(rot, origin, belly, y_bot):
@@ -192,9 +194,9 @@ def build():
         sail.box("ecu_dos_%d" % k, (-6.9 + t[0], ya + t[1], hz + 0.35 + t[2]), (6.9 + t[0], yb + t[1], hz + 0.95 + t[2]),
                  {"*": "canvas", "south": "canvas+lion_voile_" + part, "north": "canvas"}, rot=c["rot"], origin=c["origin"])
     # 1.50.2 : laizes des côtés gonflées en trois panneaux (ventre vers l'avant), celle du milieu porte l'écu
-    laize(sail, "laize_g", -22.0, -8.0, 38.0, (BULGE, SWEEP, -FLARE), (-7.5, SAIL_TOP, SZ), (34.6, 32.4, 35.4, 33.0),
+    laize(sail, "laize_g", -22.0, -6.9, 38.0, (BULGE, SWEEP, -FLARE), (-7.0, SAIL_TOP, SZ), (34.6, 32.4, 35.4, 33.0),
           belly=(7.0, 0.0, -9.0))
-    laize(sail, "laize_d", 8.0, 22.0, 38.0, (BULGE, -SWEEP, FLARE), (7.5, SAIL_TOP, SZ), (33.2, 35.0, 32.0, 34.2),
+    laize(sail, "laize_d", 6.9, 22.0, 38.0, (BULGE, -SWEEP, FLARE), (7.0, SAIL_TOP, SZ), (33.2, 35.0, 32.0, 34.2),
           belly=(7.0, 0.0, -9.0))
 
     # ------------------------------------------------------------ roues
