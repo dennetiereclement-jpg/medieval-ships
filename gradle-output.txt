@@ -1,0 +1,400 @@
+[20:47:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.25 y 0.00 z 0.80 du centre)
+[20:47:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: la caméra normale revient en descendant (OFF)
+[20:47:35] [Server thread/INFO]: Monture de Player499 renvoyée.
+[20:47:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[20:47:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: les passagers descendent quand elle part
+[20:47:36] [Server thread/INFO]: Teleported Player499 to 23066.500000, -59.000000, -5.500000
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.89 blocs parcourus)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: aucun bloc du mur cassé (105/105)
+[20:47:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures smilodon_vapeur: le mur l'a bien bloquée (79 ticks)
+[20:47:45] [Server thread/INFO]: Teleported Player499 to 23006.500000, -59.000000, -5.500000
+[20:47:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: invoquée (Tortue mécanique invoquée.)
+[20:47:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: c'est la monture active du joueur
+[20:47:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: posée au sol (y -59.00)
+[20:47:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[20:47:46] [Server thread/INFO]: Teleported Player499 to 23005.155000, -59.020000, 0.500000
+[20:47:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[20:47:47] [Server thread/INFO]: Teleported Player499 to 23003.991000, -58.090000, 3.991000
+[20:47:48] [Server thread/INFO]: Set the time to 18000
+[20:47:48] [Server thread/INFO]: Set the time to 6000
+[20:47:48] [Server thread/INFO]: Teleported Player499 to 23003.350000, -59.000000, 0.883000
+[20:47:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[20:47:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la caméra de pilotage est active (ACTIVE)
+[20:47:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures tortue_mecanique: caméra à 8.89 blocs (horizontale 8.50, hauteur 2.60)
+[20:47:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+[20:47:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: en troisième personne pendant la conduite
+[20:47:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle avance aux touches (7.09 blocs devant, 0.00 de côté, 3.50 b/s)
+[20:47:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle reste sur le sol plat (y -59.00)
+[20:47:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le client la suit et voit le joueur conduire (0.70 blocs d'écart, 2.00 tolérés)
+[20:47:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: les pas de la fiche se font entendre (8 sons)
+[20:47:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures tortue_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+[20:47:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la touche gauche la fait tourner à gauche (-56.55 degrés)
+[20:48:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la touche arrière la fait reculer (-1.00 b/s)
+[20:48:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: elle n'est dans aucun bloc
+[20:48:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: un passager prend une place passager (place 1)
+[20:48:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le passager est assis à son repère (écart 0.00)
+[20:48:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.65 y 0.00 z 1.16 du centre)
+[20:48:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: la caméra normale revient en descendant (OFF)
+[20:48:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le passager reste à bord (1)
+[20:48:05] [Server thread/INFO]: Monture de Player499 renvoyée.
+[20:48:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[20:48:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: les passagers descendent quand elle part
+[20:48:05] [Server thread/INFO]: Teleported Player499 to 23066.500000, -59.000000, -5.500000
+[20:48:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.72 blocs parcourus)
+[20:48:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: aucun bloc du mur cassé (105/105)
+[20:48:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures tortue_mecanique: le mur l'a bien bloquée (24 ticks)
+[20:48:14] [Server thread/INFO]: Teleported Player499 to 23006.500000, -59.000000, -5.500000
+[20:48:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: invoquée (Traîneau mécanique invoquée.)
+[20:48:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: c'est la monture active du joueur
+[20:48:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: posée au sol (y -59.00)
+[20:48:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[20:48:15] [Server thread/INFO]: Teleported Player499 to 23010.867000, -58.940000, 0.500000
+[20:48:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[20:48:17] [Server thread/INFO]: Teleported Player499 to 23008.275000, -57.100000, 8.275000
+[20:48:17] [Server thread/INFO]: Set the time to 18000
+[20:48:17] [Server thread/INFO]: Set the time to 6000
+[20:48:17] [Server thread/INFO]: Teleported Player499 to 23003.300000, -59.000000, 1.831000
+[20:48:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[20:48:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la caméra de pilotage est active (ACTIVE)
+[20:48:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures traineau_mecanique: caméra à 8.54 blocs (horizontale 8.00, hauteur 3.00)
+[20:48:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.00)
+[20:48:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: en troisième personne pendant la conduite
+[20:48:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle avance aux touches (11.00 blocs devant, 0.00 de côté, 3.60 b/s)
+[20:48:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle reste sur le sol plat (y -59.00)
+[20:48:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le client la suit et voit le joueur conduire (0.72 blocs d'écart, 2.00 tolérés)
+[20:48:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: les pas de la fiche se font entendre (6 sons)
+[20:48:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures traineau_mecanique: sons de véhicule : 1 contrôleur(s), 0 boucle(s), 16 sons ponctuels
+[20:48:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la touche gauche la fait tourner à gauche (-117.45 degrés)
+[20:48:31] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la touche arrière la fait reculer (-0.60 b/s)
+[20:48:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: elle n'est dans aucun bloc
+[20:48:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: un passager prend une place passager (place 1)
+[20:48:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le passager est assis à son repère (écart 0.00)
+[20:48:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.60 y 0.00 z 0.97 du centre)
+[20:48:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: la caméra normale revient en descendant (OFF)
+[20:48:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le passager reste à bord (1)
+[20:48:34] [Server thread/INFO]: Monture de Player499 renvoyée.
+[20:48:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[20:48:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: les passagers descendent quand elle part
+[20:48:35] [Server thread/INFO]: Teleported Player499 to 23066.500000, -59.000000, -5.500000
+[20:48:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.60 blocs parcourus)
+[20:48:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: aucun bloc du mur cassé (105/105)
+[20:48:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le mur l'a bien bloquée (69 ticks)
+[20:48:43] [Server thread/INFO]: Teleported Player499 to 23006.500000, -59.000000, -5.500000
+[20:48:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: invoquée (Tricératops mécanique invoquée.)
+[20:48:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: c'est la monture active du joueur
+[20:48:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: posée au sol (y -59.00)
+[20:48:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[20:48:45] [Server thread/INFO]: Teleported Player499 to 23007.479000, -59.020000, 0.500000
+[20:48:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[20:48:46] [Server thread/INFO]: Teleported Player499 to 23005.735000, -57.460000, 5.735000
+[20:48:46] [Server thread/INFO]: Set the time to 18000
+[20:48:47] [Server thread/INFO]: Set the time to 6000
+[20:48:47] [Server thread/INFO]: Teleported Player499 to 23003.400000, -59.000000, 0.634000
+[20:48:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[20:48:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la caméra de pilotage est active (ACTIVE)
+[20:48:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures triceratops_mecanique: caméra à 9.55 blocs (horizontale 9.00, hauteur 3.20)
+[20:48:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+[20:48:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: en troisième personne pendant la conduite
+[20:48:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle avance aux touches (12.65 blocs devant, 0.00 de côté, 6.00 b/s)
+[20:48:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle reste sur le sol plat (y -59.00)
+[20:48:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le client la suit et voit le joueur conduire (1.20 blocs d'écart, 2.00 tolérés)
+[20:48:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: les pas de la fiche se font entendre (7 sons)
+[20:48:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures triceratops_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+[20:48:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la touche gauche la fait tourner à gauche (-75.40 degrés)
+[20:49:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la touche arrière la fait reculer (-1.40 b/s)
+[20:49:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: elle n'est dans aucun bloc
+[20:49:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: un passager prend une place passager (place 1)
+[20:49:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le passager est assis à son repère (écart 0.00)
+[20:49:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 1.09 du centre)
+[20:49:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: la caméra normale revient en descendant (OFF)
+[20:49:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le passager reste à bord (1)
+[20:49:03] [Server thread/INFO]: Monture de Player499 renvoyée.
+[20:49:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[20:49:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: les passagers descendent quand elle part
+[20:49:04] [Server thread/INFO]: Teleported Player499 to 23066.500000, -59.000000, -5.500000
+[20:49:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.91 blocs parcourus)
+[20:49:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: aucun bloc du mur cassé (105/105)
+[20:49:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures triceratops_mecanique: le mur l'a bien bloquée (59 ticks)
+[20:49:13] [Server thread/INFO]: Teleported Player499 to 22976.500000, -59.000000, -5.500000
+[20:49:18] [Server thread/INFO]: Teleported Player499 to 22992.500000, -59.000000, -5.500000
+[20:49:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures _essai_attele: sur la neige 23.57 blocs (facteur 1.00), sur la pierre 12.64 (facteur 0.40)
+[20:49:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_attele: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+[20:49:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_attele: le traîneau va plus vite sur la neige (23.57 contre 12.64 blocs)
+[20:49:23] [Server thread/INFO]: Set the weather to rain
+[20:49:28] [Server thread/INFO]: Teleported Player499 to 23034.500000, -59.000000, 44.500000
+[20:49:34] [Server thread/INFO]: Teleported Player499 to 23034.500000, -59.000000, 44.500000
+[20:49:39] [Server thread/INFO]: Set the weather to clear
+[20:49:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures _essai_autonome: vent vers 167.40°, force 0.70 (pointe attendue 6.87 b/s vent arrière, 2.00 vent debout) : 13.72 blocs vent arrière, 5.35 vent debout en 4 s, bôme 74.12°
+[20:49:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_autonome: le chariot à voile va plus vite vent arrière que vent debout (13.72 contre 5.35)
+[20:49:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_autonome: vent debout, il avance quand même (moteur d'appoint) (5.35 blocs en 4 s)
+[20:49:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures _essai_autonome: la bôme s'oriente au vent (74.12°)
+[20:49:39] [Server thread/INFO]: Set the weather to rain
+[20:49:44] [Server thread/INFO]: Teleported Player499 to 23034.500000, -59.000000, 44.500000
+[20:49:50] [Server thread/INFO]: Teleported Player499 to 23034.500000, -59.000000, 44.500000
+[20:49:55] [Server thread/INFO]: Set the weather to clear
+[20:49:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures chariot_voile: vent vers 163.61°, force 0.80 (pointe attendue 7.62 b/s vent arrière, 2.00 vent debout) : 11.04 blocs vent arrière, 4.39 vent debout en 4 s, bôme -59.19°
+[20:49:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: le chariot à voile va plus vite vent arrière que vent debout (11.04 contre 4.39)
+[20:49:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: vent debout, il avance quand même (moteur d'appoint) (4.39 blocs en 4 s)
+[20:49:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: la bôme s'oriente au vent (-59.19°)
+[20:49:55] [Server thread/INFO]: Teleported Player499 to 22976.500000, -59.000000, -5.500000
+[20:50:00] [Server thread/INFO]: Teleported Player499 to 22992.500000, -59.000000, -5.500000
+[20:50:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures traineau_mecanique: sur la neige 20.87 blocs (facteur 1.00), sur la pierre 12.20 (facteur 0.40)
+[20:50:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le terrain sous les patins : pleine vitesse sur la neige, réduite ailleurs (1.00 / 0.40)
+[20:50:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures traineau_mecanique: le traîneau va plus vite sur la neige (20.87 contre 12.20 blocs)
+[20:50:05] [Server thread/INFO]: Teleported Player499 to 23006.500000, -59.000000, -5.500000
+[20:50:06] [Server thread/INFO]: Player499 has made the advancement [En route !]
+[20:50:06] [Render thread/INFO]: [System] [CHAT] Player499 has made the advancement [En route !]
+[20:50:06] [Render thread/INFO]: Loaded 15 advancements
+[20:50:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: invoquer une caravane renvoie la monture (true, raisons [caravane])
+[20:50:06] [Server thread/INFO]: Teleported Player499 to 23006.500000, -59.000000, 14.500000
+[20:50:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: invoquer une monture renvoie la caravane
+[20:50:07] [Server thread/INFO]: Teleported Player499 to 23016.500000, -59.000000, -5.500000
+[20:50:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: une seule monture active par joueur (1 dans le monde)
+[20:50:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: une monture en double disparaît d'elle-même
+[20:50:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: raisons des renvois vues : [caravane, remplacee, orpheline, renvoi]
+[20:50:09] [Server thread/INFO]: Player499 n'avait pas cette monture.
+[20:50:09] [Server thread/INFO]: Set Player499's game mode to Survival Mode
+[20:50:09] [Server thread/INFO]: Applied effect Resistance to Player499
+[20:50:09] [Server thread/INFO]: Replaced a slot on Player499 with [Monture d'essai (autonome)]
+[20:50:09] [Server thread/INFO]: Teleported Player499 to 23030.500000, -59.000000, -10.500000
+[20:50:09] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Survival Mode
+[20:50:10] [Render thread/INFO]: [System] [CHAT] _essai_autonome ajoutée à votre journal des montures.
+[20:50:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: le premier usage de l'objet ajoute la monture au journal
+[20:50:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: un clic droit avec l'objet l'invoque devant le joueur (2.20 blocs)
+[20:50:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: l'objet n'est pas dépensé
+[20:50:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: un second clic droit avec l'objet la renvoie
+[20:50:12] [Server thread/INFO]: Set Player499's game mode to Creative Mode
+[20:50:12] [Server thread/INFO]: Removed every effect from Player499
+[20:50:12] [Server thread/INFO]: Removed 1 item(s) from player Player499
+[20:50:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: rien n'est tombé au sol (0)
+[20:50:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: objet true true true
+[20:50:12] [Server thread/INFO]: _essai_animal ajoutée au journal de Player499.
+[20:50:12] [Render thread/INFO]: [System] [CHAT] Your game mode has been updated to Creative Mode
+[20:50:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture ouvre le journal des montures (1 )
+[20:50:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: le journal liste les montures acquises ([_essai_autonome, _essai_animal], )
+[20:50:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: journal [_essai_autonome, _essai_animal]
+[20:50:13] [Server thread/INFO]: Teleported Player499 to 23030.500000, -59.000000, -10.500000
+[20:50:14] [Server thread/INFO]: Vos montures (2) : _essai_autonome, _essai_animal.
+[20:50:14] [Server thread/INFO]: Fiches lues (23) : _essai_animal (animal), _essai_attele (attele), _essai_autonome (autonome), chameau_vapeur (animal), chariot_bache (attele), chariot_grue (attele), chariot_marchand (attele), chariot_voile (autonome), charrette_voyage (attele), cheval_mecanique (animal), coureur_vapeur (animal), diligence_imperiale (attele), fourgon_blinde (attele), locomobile (autonome), loup_vapeur (animal), moto_vapeur (autonome), ours_mecanique (animal), raptor_mecanique (animal), sanglier_mecanique (animal), smilodon_vapeur (animal), tortue_mecanique (animal), traineau_mecanique (attele), triceratops_mecanique (animal).
+[20:50:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture liste répond (1 )
+[20:50:14] [Server thread/INFO]: _essai_animal invoquée.
+[20:50:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture invoquer invoque une monture acquise (1 )
+[20:50:14] [Server thread/INFO]: Monture de Player499 renvoyée.
+[20:50:15] [Server thread/INFO]: _essai_animal retirée du journal de Player499.
+[20:50:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture retirer la retire du journal : plus d'invocation
+[20:50:16] [Server thread/INFO]: _essai_attele invoquée.
+[20:50:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: /monture essai invoque sans posséder (administrateur) (1 )
+[20:50:16] [Server thread/INFO]: Teleported Player499 to 23006.500000, -59.000000, -5.500000
+[20:50:17] [Server thread/INFO]: Player499 has made the advancement [We Need to Go Deeper]
+[20:50:17] [Server thread/INFO]: Teleported Player499 to 2875.500000, 128.000000, 0.500000
+[20:50:17] [Render thread/INFO]: [System] [CHAT] Player499 has made the advancement [We Need to Go Deeper]
+[20:50:21] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 4016ms or 80 ticks behind
+[20:50:21] [Render thread/INFO]: Loaded 42 advancements
+[20:50:21] [Render thread/INFO]: Loaded 42 advancements
+[20:50:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: changer de dimension renvoie la monture (raisons [dimension])
+[20:50:23] [Server thread/INFO]: Teleported Player499 to 23000.500000, -59.000000, -9.500000
+[20:50:26] [Server thread/INFO]: Player499 is not riding any vehicle
+[20:50:26] [Server thread/INFO]: Removed 1 item(s) from player Player499
+[20:50:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda: la monture renvoyée par le changement de dimension est retenue (_essai_animal)
+[20:50:26] [Server thread/INFO]: Teleported Player499 to 23030.500000, -59.000000, -10.500000
+[20:50:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda: après le changement de dimension, le sifflet la fait reparaître près du joueur (reparait, 2.34 blocs)
+[20:50:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda: réapparition true reparait 2.34
+[20:50:27] [Server thread/INFO]: Successfully filled 102 block(s)
+[20:50:27] [Server thread/INFO]: Successfully filled 45 block(s)
+[20:50:27] [Server thread/INFO]: Teleported Player499 to 23092.500000, -59.000000, 40.500000
+[20:50:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): invoquée pour le sifflet (Cheval mécanique impérial invoquée.)
+[20:50:28] [Server thread/INFO]: Teleported Player499 to 23086.500000, -59.000000, 62.500000
+[20:50:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un coup de sifflet (H) : elle accourt (vient)
+[20:50:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): appel : 60 ticks, 63 ticks en route, avancée de 9.96 blocs, à 3.92 blocs (avant) de son maître
+[20:50:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): elle arrive par le sol près de son maître (60 ticks, 9.96 blocs faits, à 3.92 blocs)
+[20:50:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu l'appel et l'arrivée ([APPEL, INVOQUE, ARRIVEE])
+[20:50:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): deux coups de sifflet : « suis-moi » (suit)
+[20:50:32] [Server thread/INFO]: Teleported Player499 to 23086.500000, -59.000000, 78.500000
+[20:50:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): suis-moi : 60 ticks en route, 21.98 -> 10.54 blocs de son maître
+[20:50:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): son maître s'éloigne : elle le suit (21.98 -> 10.54 blocs)
+[20:50:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un coup de sifflet pendant le suivi : elle s'arrête (arret)
+[20:50:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu le « suis-moi » et l'arrêt ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, ARRET])
+[20:50:36] [Server thread/INFO]: Teleported Player499 to 23086.500000, -59.000000, -38.500000
+[20:50:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): trop loin : 107.45 blocs, reparait, puis à 2.72 blocs
+[20:50:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): trop loin pour l'entendre (107.45 blocs) : elle reparaît près de son maître (à 2.72 blocs)
+[20:50:37] [Server thread/INFO]: Summoned new Husk
+[20:50:37] [Server thread/INFO]: Killed Husk
+[20:50:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un monstre près d'elle : elle se cabre (5 ticks)
+[20:50:39] [Server thread/INFO]: Changed the block at 23083, -60, -39
+[20:50:39] [Server thread/INFO]: Changed the block at 23083, -59, -39
+[20:50:39] [Server thread/INFO]: Changed the block at 23083, -59, -39
+[20:50:39] [Server thread/INFO]: Changed the block at 23083, -60, -39
+[20:50:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le feu près d'elle : elle fait un écart (10 ticks)
+[20:50:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu la frayeur et l'écart ([APPEL, INVOQUE, REJOINT, ARRIVEE, SUIS_MOI, PEUR, ARRET, ECART])
+[20:50:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): peur : frayeurs 1, écarts 1
+[20:50:39] [Render thread/INFO]: Loaded 45 advancements
+[20:50:40] [Server thread/INFO]: Teleported Player499 to 23083.900000, -59.000000, -36.148000
+[20:50:40] [Render thread/INFO]: [System] [CHAT] Votre cheval mécanique impérial vous fait davantage confiance : 1 cœur(s) sur 5.
+[20:50:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): elle mange sa nourriture (minecraft:iron_nugget, régime mecanique)
+[20:50:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu le repas ([APPEL, INVOQUE, REJOINT, MANGE, COEUR, ARRIVEE, SUIS_MOI, PEUR, ARRET, ECART])
+[20:50:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le repas lui donne un cœur de plus (0 -> 1)
+[20:50:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu le cœur et le journal des liens (64 -> 65)
+[20:50:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le journal du client connaît son lien (1.03 cœurs)
+[20:50:42] [Server thread/INFO]: Teleported Player499 to 23083.900000, -59.000000, -36.148000
+[20:50:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): Maj + clic droit, la main vide : il la flatte (4 -> 5)
+[20:50:43] [Server thread/INFO]: Teleported Player499 to 23083.900000, -59.000000, -36.148000
+[20:50:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): une étiquette nommée lui donne son nom (Brindille, « Brindille »)
+[20:50:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client connaît son nom (Brindille)
+[20:50:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): /monture nom la renomme (Étoile du soir, 1 )
+[20:50:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): /monture nom effacer lui retire son nom («  »)
+[20:50:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): soins : minecraft:iron_nugget, nom Brindille
+[20:50:44] [Server thread/INFO]: Teleported Player499 to 23102.500000, -59.000000, -46.500000
+[20:50:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): son propriétaire à la place du conducteur
+[20:50:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): élan : 6.24 -> 12.00 b/s (plafond 12.00)
+[20:50:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): Sprint au palier rapide : l'élan (6.24 -> 12.00 b/s)
+[20:50:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): l'élan reste sous la vitesse plafond (12.00 <= 12.00 b/s)
+[20:50:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): plus de cran : elle refuse (4)
+[20:50:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): la touche « Flatter » après le refus : elle se calme (3)
+[20:50:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu l'élan, le refus, le calme ([INVOQUE, REJOINT, ACCELERE, MANGE, COEUR, ARRIVEE, CALME, ARRET, FLATTE, ECART, DEPART, APPEL, EPERON, REFUS, NOMME, SUIS_MOI, PEUR])
+[20:50:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le HUD montre ses cœurs (1)
+[20:50:50] [Render thread/INFO]: [System] [CHAT] Destination de votre monture : x, z : 23097, 12, à 24 m. Elle connaît le chemin.
+[20:50:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): destination : 1 , 40 ticks, menée 35 ticks, arrivée à 5.04 blocs du centre
+[20:50:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): /monture destination : elle y mène, arrive, la destination est effacée (40 ticks)
+[20:50:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le HUD montre la boussole, le client a reçu l'arrivée (90 images)
+[20:50:52] [Server thread/INFO]: Player499 stopped riding Monture
+[20:50:53] [Server thread/INFO]: Teleported Player499 to 23082.500000, -59.000000, -1.500000
+[20:51:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): route : 210 ticks, suivie 211 ticks, à x 9.61 z 1.29 (cap -88.10)
+[20:51:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): avant tenu sans tourner, elle suit la route et prend le virage seule (211 ticks, cap -88.10)
+[20:51:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le HUD montre le panneau de route pendant le suivi (583 images)
+[20:51:05] [Server thread/INFO]: Player499 stopped riding Monture
+[20:51:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a joué ses réactions (25 : [INVOQUE, REJOINT, ACCELERE, MANGE, COEUR, ARRIVEE, CALME, ARRET, FLATTE, ECART, DEPART, APPEL, EPERON, REFUS, NOMME, SUIS_MOI, PEUR, DESTINATION])
+[20:51:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): renvoyée, le client entend son adieu (133 -> 134)
+[20:51:06] [Server thread/INFO]: Teleported Player499 to 23092.500000, -59.000000, 40.500000
+[20:51:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): invoquée pour le sifflet (Petite charrette de voyage invoquée.)
+[20:51:06] [Server thread/INFO]: Teleported Player499 to 23086.500000, -59.000000, 62.500000
+[20:51:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un coup de sifflet (H) : elle accourt (vient)
+[20:51:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): appel : 50 ticks, 54 ticks en route, avancée de 6.42 blocs, à 4.00 blocs (avant) de son maître
+[20:51:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): elle arrive par le sol près de son maître (50 ticks, 6.42 blocs faits, à 4.00 blocs)
+[20:51:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu l'appel et l'arrivée ([APPEL, INVOQUE, ARRIVEE])
+[20:51:11] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): deux coups de sifflet : « suis-moi » (suit)
+[20:51:11] [Server thread/INFO]: Teleported Player499 to 23086.500000, -59.000000, 78.500000
+[20:51:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): suis-moi : 60 ticks en route, 25.49 -> 14.72 blocs de son maître
+[20:51:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): son maître s'éloigne : elle le suit (25.49 -> 14.72 blocs)
+[20:51:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un coup de sifflet pendant le suivi : elle s'arrête (arret)
+[20:51:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu le « suis-moi » et l'arrêt ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, ARRET])
+[20:51:14] [Server thread/INFO]: Summoned new Husk
+[20:51:14] [Server thread/INFO]: Killed Husk
+[20:51:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un monstre près d'elle : elle se cabre (5 ticks)
+[20:51:16] [Server thread/INFO]: Changed the block at 23089, -60, 70
+[20:51:16] [Server thread/INFO]: Changed the block at 23089, -59, 70
+[20:51:16] [Server thread/INFO]: Changed the block at 23089, -59, 70
+[20:51:16] [Server thread/INFO]: Changed the block at 23089, -60, 70
+[20:51:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le feu près d'elle : elle fait un écart (5 ticks)
+[20:51:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu la frayeur et l'écart ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, PEUR, ARRET, ECART])
+[20:51:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): peur : frayeurs 1, écarts 1
+[20:51:16] [Server thread/INFO]: Teleported Player499 to 23089.400000, -59.000000, 66.032000
+[20:51:17] [Render thread/INFO]: [System] [CHAT] Votre petite charrette de voyage vous fait davantage confiance : 1 cœur(s) sur 5.
+[20:51:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): elle mange sa nourriture (minecraft:iron_nugget, régime mecanique)
+[20:51:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu le repas ([APPEL, INVOQUE, MANGE, COEUR, ARRIVEE, SUIS_MOI, PEUR, ARRET, ECART])
+[20:51:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le repas lui donne un cœur de plus (0 -> 1)
+[20:51:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu le cœur et le journal des liens (70 -> 71)
+[20:51:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le journal du client connaît son lien (1.03 cœurs)
+[20:51:18] [Server thread/INFO]: Teleported Player499 to 23089.400000, -59.000000, 66.032000
+[20:51:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): Maj + clic droit, la main vide : il la flatte (6 -> 7)
+[20:51:20] [Server thread/INFO]: Teleported Player499 to 23102.500000, -59.000000, -46.500000
+[20:51:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): son propriétaire à la place du conducteur
+[20:51:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): élan : 6.24 -> 10.38 b/s (plafond 12.00)
+[20:51:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): Sprint au palier rapide : l'élan (6.24 -> 10.38 b/s)
+[20:51:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): l'élan reste sous la vitesse plafond (10.38 <= 12.00 b/s)
+[20:51:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): plus de cran : elle refuse (5)
+[20:51:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): la touche « Flatter » après le refus : elle se calme (4)
+[20:51:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu l'élan, le refus, le calme ([INVOQUE, ACCELERE, MANGE, COEUR, ARRIVEE, CALME, ARRET, FLATTE, ECART, DEPART, APPEL, EPERON, REFUS, SUIS_MOI, PEUR])
+[20:51:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le HUD montre ses cœurs (1)
+[20:51:25] [Render thread/INFO]: [System] [CHAT] Destination de votre monture : x, z : 23097, 14, à 24 m. Elle connaît le chemin.
+[20:51:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): destination : 1 , 45 ticks, menée 42 ticks, arrivée à 9.65 blocs du centre
+[20:51:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): /monture destination : elle y mène, arrive, la destination est effacée (45 ticks)
+[20:51:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le HUD montre la boussole, le client a reçu l'arrivée (103 images)
+[20:51:28] [Server thread/INFO]: Player499 stopped riding Monture
+[20:51:28] [Server thread/INFO]: Teleported Player499 to 23082.500000, -59.000000, -1.500000
+[20:51:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): route : 225 ticks, suivie 216 ticks, à x 9.32 z -1.13 (cap -68.25)
+[20:51:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): avant tenu sans tourner, elle suit la route et prend le virage seule (216 ticks, cap -68.25)
+[20:51:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le HUD montre le panneau de route pendant le suivi (586 images)
+[20:51:41] [Server thread/INFO]: Player499 stopped riding Monture
+[20:51:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a joué ses réactions (22 : [INVOQUE, ACCELERE, MANGE, COEUR, ARRIVEE, CALME, ARRET, FLATTE, ECART, DEPART, APPEL, EPERON, REFUS, SUIS_MOI, PEUR, DESTINATION])
+[20:51:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): renvoyée, le client entend son adieu (136 -> 137)
+[20:51:42] [Server thread/INFO]: Teleported Player499 to 23092.500000, -59.000000, 40.500000
+[20:51:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): invoquée pour le sifflet (Locomobile à vapeur invoquée.)
+[20:51:42] [Server thread/INFO]: Teleported Player499 to 23086.500000, -59.000000, 62.500000
+[20:51:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): un coup de sifflet (H) : elle accourt (vient)
+[20:51:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): appel : 125 ticks, 127 ticks en route, avancée de 9.36 blocs, à 3.94 blocs (avant) de son maître
+[20:51:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): elle arrive par le sol près de son maître (125 ticks, 9.36 blocs faits, à 3.94 blocs)
+[20:51:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu l'appel et l'arrivée ([APPEL, INVOQUE, ARRIVEE])
+[20:51:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): deux coups de sifflet : « suis-moi » (suit)
+[20:51:50] [Server thread/INFO]: Teleported Player499 to 23086.500000, -59.000000, 78.500000
+[20:51:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): suis-moi : 90 ticks en route, 22.61 -> 11.72 blocs de son maître
+[20:51:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): son maître s'éloigne : elle le suit (22.61 -> 11.72 blocs)
+[20:51:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): un coup de sifflet pendant le suivi : elle s'arrête (arret)
+[20:51:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu le « suis-moi » et l'arrêt ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, ARRET])
+[20:51:55] [Server thread/INFO]: Summoned new Husk
+[20:51:57] [Server thread/INFO]: Killed Husk
+[20:51:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): une machine n'a pas peur d'un monstre (0 frayeur)
+[20:51:57] [Render thread/INFO]: Loaded 47 advancements
+[20:51:57] [Server thread/INFO]: Teleported Player499 to 23089.600000, -59.000000, 68.196000
+[20:51:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): elle mange sa nourriture (minecraft:coal, régime foyer)
+[20:51:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu le repas ([APPEL, INVOQUE, MANGE, ARRIVEE, SUIS_MOI, ARRET])
+[20:51:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): une machine se ravitaille sans lien (0 cœur)
+[20:51:59] [Server thread/INFO]: Teleported Player499 to 23089.600000, -59.000000, 68.196000
+[20:52:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): une machine ne se flatte pas
+[20:52:00] [Server thread/INFO]: Teleported Player499 to 23102.500000, -59.000000, -46.500000
+[20:52:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): son propriétaire à la place du conducteur
+[20:52:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): élan : 1.13 -> 4.55 b/s (plafond 12.00)
+[20:52:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): Sprint au palier rapide : l'élan (1.13 -> 4.55 b/s)
+[20:52:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): l'élan reste sous la vitesse plafond (4.55 <= 12.00 b/s)
+[20:52:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): plus de cran : elle refuse (6)
+[20:52:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): la touche « Flatter » ne fait rien à une machine
+[20:52:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu l'élan, le refus ([APPEL, EPERON, INVOQUE, ACCELERE, REFUS, MANGE, ARRIVEE, SUIS_MOI, ARRET, DEPART])
+[20:52:06] [Render thread/INFO]: [System] [CHAT] Destination de votre monture : x, z : 23097, -5, à 24 m. Elle connaît le chemin.
+[20:52:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): destination : 1 , 55 ticks, menée 50 ticks, arrivée à 6.72 blocs du centre
+[20:52:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): /monture destination : elle y mène, arrive, la destination est effacée (55 ticks)
+[20:52:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le HUD montre la boussole, le client a reçu l'arrivée (122 images)
+[20:52:10] [Server thread/INFO]: Player499 stopped riding Monture
+[20:52:10] [Server thread/INFO]: Teleported Player499 to 23082.500000, -59.000000, -1.500000
+[20:52:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): route : 260 ticks, suivie 237 ticks, à x 9.44 z 0.03 (cap -76.05)
+[20:52:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): avant tenu sans tourner, elle suit la route et prend le virage seule (237 ticks, cap -76.05)
+[20:52:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le HUD montre le panneau de route pendant le suivi (609 images)
+[20:52:25] [Server thread/INFO]: Player499 stopped riding Monture
+[20:52:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a joué ses réactions (17 : [APPEL, EPERON, INVOQUE, ACCELERE, REFUS, MANGE, ARRIVEE, SUIS_MOI, DESTINATION, ARRET, DEPART])
+[20:52:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): renvoyée, le client entend son adieu (139 -> 140)
+[20:52:26] [Server thread/INFO]: No entity was found
+[20:52:26] [Server thread/INFO]: Successfully filled 102 block(s)
+[20:52:26] [Server thread/INFO]: Successfully filled 45 block(s)
+[20:52:26] [Server thread/INFO]: No items were found on player Player499
+[20:52:26] [Server thread/INFO]: Player499 is not riding any vehicle
+[20:52:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda: sifflets 28, appels 6, réapparitions 4, suivis 6, élans 6, refus 6, caresses 8 (calmes 4), repas 6, noms 6, frayeurs 8, arrivées 6 (appels 6), cœurs 4 ; client : réactions 620, adieux 140, journaux des liens 73
+[20:52:26] [Server thread/INFO]: No entity was found
+[20:52:26] [Server thread/INFO]: Successfully filled 105 block(s)
+[20:52:26] [Server thread/INFO]: Unmarked 99 chunks in minecraft:overworld from [1434, -3] to [1444, 5] for force loading
+[20:52:26] [Server thread/INFO]: Set the time to 6000
+[20:52:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: aucune monture ne reste à la fin (0)
+[20:52:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: dessinées 86142 fois, animaux attelés 38231, sons de fiche 1406, particules 6174, modèles lus 23
+[20:52:26] [Netty Epoll IO #1/INFO]: Montures : 23 fiche(s) lue(s) (mods) : chameau_vapeur, chariot_bache, chariot_grue, chariot_marchand, chariot_voile, charrette_voyage, cheval_mecanique, coureur_vapeur, diligence_imperiale, fourgon_blinde, locomobile, loup_vapeur, moto_vapeur, ours_mecanique, raptor_mecanique, sanglier_mecanique, smilodon_vapeur, tortue_mecanique, traineau_mecanique, triceratops_mecanique, _essai_animal, _essai_attele, _essai_autonome
+[20:52:26] [Server thread/INFO]: Stopping server
+[20:52:26] [Server thread/INFO]: Saving players
+[20:52:26] [Server thread/INFO]: Player499 lost connection: Disconnected
+[20:52:26] [Server thread/INFO]: Player499 left the game
+[20:52:26] [Server thread/INFO]: Saving worlds
+[20:52:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[20:52:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[20:52:26] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[20:52:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[20:52:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[20:52:26] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[20:52:26] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[20:52:26] [Render thread/INFO]: Stopping!
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797193234512.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 32m
+13 actionable tasks: 13 executed
