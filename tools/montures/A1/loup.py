@@ -22,14 +22,15 @@ coude marqué derrière, avant-bras qui s'effile jusqu'au poignet, paturon pench
 doigts (ceux du milieu devant), griffes sombres, coussinet noir sous le talon ; arrière, cuisse ronde et musclée qui
 avance jusqu'au genou, jambe qui recule jusqu'au jarret, pointe du jarret, canon presque droit, même patte. Pivots au
 centre des articulations : leg_* à l'épaule (y 15) et à la hanche (y 14,8), leg_*_low au coude (y 9,2) et au jarret
-(y 5,2) ; pattes avant avancées sous le poitrail (z −13) et arrière reculées (z 10) comme sur la photo, demi-largeur des
-pattes sous 10,15 px pour le traîneau. Corps plus profond (ventre à 9,6), plaques de flanc arrêtées au-dessus des pattes,
-sangle de ventre étroite. Tête refaite en blocs nets (crâne clair aux arêtes abattues, calotte grise débordant en arcade,
-joues blanches, museau crème à arête grise et truffe noire, mâchoire, yeux turquoise cernés, plaque de laiton et frontal
-de cuir), plus grosse et plus basse ; grandes oreilles en trois paliers à creux sombre. Collerette en touffes plus longues
-et plus écartées. Tout le pelage peint comme la tête de l'ours (peintre « peint ») : gris chaud mesuré sur la photo, blanc
-au poitrail, au ventre et en bas des pattes, taches grises douces. Laiton et fer propres (peintre « metal_net »), cuir
-uni. Repères seat_0 et hitch_0, noms et hiérarchie des os inchangés.
+(y 5,2) ; pattes épaisses et profondes, avant avancées sous le poitrail (z −13), arrière reculées (z 10,4), demi-largeur
+des pattes sous 10,15 px pour le traîneau. Corps plus profond (ventre à 9,6), plaques de flanc arrêtées au-dessus des
+pattes, sangle de ventre étroite. Tête refaite en blocs nets (crâne clair aux arêtes abattues, calotte grise débordant
+en arcade, joues blanches, museau crème à arête grise et truffe noire, mâchoire, yeux turquoise cernés, plaque de laiton
+et frontal de cuir), plus grosse et plus basse ; grandes oreilles en trois paliers à creux sombre. Collerette plus
+volumineuse, en touffes plus longues et plus écartées, plus haute devant ; jabot de fourrure blanche sous le cou,
+plastron de laiton posé dessus. Tout le pelage peint comme la tête de l'ours (peintre « peint ») : gris chaud mesuré sur
+la photo, blanc au poitrail, au ventre et en bas des pattes, taches grises douces. Laiton et fer propres (peintre
+« metal_net »), cuir uni. Repères seat_0 et hitch_0, noms et hiérarchie des os inchangés.
 """
 import math
 
@@ -45,18 +46,18 @@ BACK = 24.8          # dessus du dos sous la selle (siège à 28,4 : loup plus b
 CY = 17.4            # axe du corps (1.51 : poitrail plus profond, ventre descendu)
 HW, HH = 7.0, 7.8    # demi-largeur, demi-hauteur du corps (ventre à 9,6)
 Z0, Z1 = -14.6, 14.6
-LEG_ZF, LEG_ZB = -13.0, 10.0
+LEG_ZF, LEG_ZB = -13.0, 10.4
 LEG_X = 6.4
 SH_Y, ELB_Y = 15.0, 9.2       # épaule, coude (1.51)
 HIP_Y, HOCK_Y = 14.8, 5.2     # hanche, jarret (1.51)
 LEG_XB = 4.6           # pattes arrière sous les roues dentées (les cuisses ne les touchent pas)
 NECK_D = (0.0, -0.2, -0.4)   # cou, collerette et tête descendus avec le corps
-CC = (0, 24.6)         # axe de la collerette (y)
+CC = (0, 25.4)         # axe de la collerette (y)
 BETA = 32.0            # inclinaison des touffes vers l'extérieur (degrés)
 # rangs de la collerette, de l'avant vers l'arrière : (z, demi-largeur, demi-hauteur, longueur, angles depuis le dessus)
-COLLERETTE = ((-19.2, 8.2, 6.6, 5.0, (-100, -66, -33, 0, 33, 66, 100)),
-              (-17.2, 8.8, 7.8, 5.0, (-84, -50, -16, 16, 50, 84)),
-              (-14.8, 9.0, 8.0, 3.8, (-96, -64, -32, 0, 32, 64, 96)))
+COLLERETTE = ((-19.2, 8.8, 8.0, 5.4, (-100, -66, -33, 0, 33, 66, 100)),
+              (-17.2, 9.6, 8.4, 5.4, (-84, -50, -16, 16, 50, 84)),
+              (-14.8, 9.8, 8.6, 4.2, (-96, -64, -32, 0, 32, 64, 96)))
 # tête en blocs nets (1.51) : coordonnées finales
 HEAD_PIV = (0, 21.8, -18.4)                 # pivot à la base du crâne
 HEAD_W, HEAD_H, HEAD_D = 13.2, 10.0, 10.6   # crâne : largeur, hauteur, profondeur
@@ -140,27 +141,27 @@ def patte(m, body, nm, s, z, front):
     if front:
         x = s * LEG_X
         b = m.bone(nm, body, (x, SH_Y, z + 0.4))                      # épaule
-        fur += m.rbox(b, nm + "_bras", (x - 3.4, 9.4, z - 3.8), (x + 3.4, 14.4, z + 4.2), "fur", c=1.8, axis="x", diag=False)
+        fur += m.rbox(b, nm + "_bras", (x - 3.6, 9.2, z - 4.6), (x + 3.6, 14.4, z + 5.0), "fur", c=1.6, axis="x", diag=False)
         lo = m.bone(nm + "_low", b, (x, ELB_Y, z + 1.0))             # coude
-        fur += m.rbox(lo, nm + "_coude", (x - 2.4, ELB_Y - 2.6, z + 2.4), (x + 2.4, ELB_Y - 0.3, z + 3.9), "fur", c=0.8, axis="x", diag=False)
-        fur += m.rbox(lo, nm + "_avbras", (x - 3.2, 4.2, z - 3.0), (x + 3.2, ELB_Y + 0.6, z + 3.4), "fur", c=1.5, axis="x", diag=False)
+        fur += m.rbox(lo, nm + "_coude", (x - 2.4, ELB_Y - 3.0, z + 2.4), (x + 2.4, ELB_Y - 1.0, z + 4.0), "fur", c=0.8, axis="x", diag=False)
+        fur += m.rbox(lo, nm + "_avbras", (x - 3.4, 4.2, z - 3.6), (x + 3.4, ELB_Y + 0.6, z + 3.8), "fur", c=1.6, axis="x", diag=False)
         pc = np.array([x, 3.0, z - 0.6])
-        fur += m.rbox(lo, nm + "_paturon", pc - (2.9, 1.9, 2.6), pc + (2.9, 1.9, 2.6), "fur", c=0.9, axis="y", diag=False,
+        fur += m.rbox(lo, nm + "_paturon", pc - (3.1, 1.9, 3.0), pc + (3.1, 1.9, 3.0), "fur", c=0.9, axis="y", diag=False,
                       rot=(18, 0, 0), origin=pc)
-        f, g = pied(m, lo, nm + "_pied", x, z + 2.0, z - 3.4, 7.4, 2.0, dessus=(0.9, 0.8), doigts=4, doigt=(1.8, 2.1, 2.3),
+        f, g = pied(m, lo, nm + "_pied", x, z + 2.6, z - 3.6, 7.4, 2.1, dessus=(0.9, 0.8), doigts=4, doigt=(1.8, 2.1, 2.3),
                     griffe=(0.6, 0.7, 0.7), griffe_mat="noir", recul=1.2, ecart=0.3, coussinet=("noir", 1.8), chanfrein=0.9)
     else:
         x = s * LEG_XB
         b = m.bone(nm, body, (x, HIP_Y, z - 0.4))                     # hanche
-        fur += m.rbox(b, nm + "_cuisse", (x - 3.4, 8.2, z - 6.0), (x + 3.4, 16.6, z + 3.2), "fur", c=2.4, axis="x", diag=False)
+        fur += m.rbox(b, nm + "_cuisse", (x - 3.4, 8.0, z - 6.0), (x + 3.4, 16.6, z + 2.8), "fur", c=2.4, axis="x", diag=False)
         kc = np.array([x, (9.8 + HOCK_Y + 0.4) / 2, z])
-        fur += m.rbox(b, nm + "_jambe", kc - (3.1, 3.0, 2.8), kc + (3.1, 3.0, 2.8), "fur", c=1.0, axis="y", diag=False,
+        fur += m.rbox(b, nm + "_jambe", kc - (3.2, 3.0, 3.2), kc + (3.2, 3.0, 3.2), "fur", c=1.0, axis="y", diag=False,
                       rot=(-34, 0, 0), origin=kc)
         lo = m.bone(nm + "_low", b, (x, HOCK_Y, z + 2.2))           # jarret
         fur += m.rbox(lo, nm + "_jarret", (x - 1.9, HOCK_Y - 1.4, z + 2.6), (x + 1.9, HOCK_Y + 1.4, z + 4.2), "fur", c=0.7, axis="x",
                       diag=False)
-        fur += m.rbox(lo, nm + "_canon", (x - 2.9, 1.4, z - 0.4), (x + 2.9, HOCK_Y + 1.2, z + 3.8), "fur", c=0.9, axis="y", diag=False)
-        f, g = pied(m, lo, nm + "_pied", x, z + 3.8, z - 1.2, 7.0, 2.0, dessus=(0.9, 0.8), doigts=4, doigt=(1.7, 2.1, 2.2),
+        fur += m.rbox(lo, nm + "_canon", (x - 3.0, 1.4, z - 1.0), (x + 3.0, HOCK_Y + 1.2, z + 4.2), "fur", c=0.9, axis="y", diag=False)
+        f, g = pied(m, lo, nm + "_pied", x, z + 4.4, z - 1.6, 7.2, 2.1, dessus=(0.9, 0.8), doigts=4, doigt=(1.7, 2.1, 2.2),
                     griffe=(0.6, 0.7, 0.7), griffe_mat="noir", recul=1.1, ecart=0.3, coussinet=("noir", 1.8), chanfrein=0.9)
     peindre(fur, "loup_blanc", ton=1.75, y=(0.0, 16.0, -0.6), z=(-14.0, 14.0, 0.2), **POIL_PATTE)
     peindre(f, "loup_blanc", ton=1.1, dessus=-0.8, **dict(POIL_PATTE, biseau=0.5, tache=0.6))
@@ -178,8 +179,10 @@ def build():
     poil(masse(m, body, "corps_ventre", (0, CY - 5.2, -1.0), (HW - 1.4, 2.6, 9.0), "fur", sec=8, bouts=(0.3, 0.3), sec_bout=(2,),
                echelons=((1.0, 0.7),)), base=FUR_CLAIR, dens=0.6)
     # ------------------------------------------------------------------ harnais : plastron, plaques de flanc courbées
-    m.box(body, "plastron", (-3.2, CY - 4.6, -15.6), (3.2, CY + 0.6, -15.0), "laiton")
-    m.box(body, "plastron_c", (-1.5, CY - 4.0, -15.9), (1.5, CY - 1.8, -15.5), "bronze")
+    # jabot (1.51) : fourrure épaisse du poitrail sous la collerette, plastron de laiton posé dessus
+    poil(masse(m, body, "corps_jabot", (0, 15.0, -15.0), (6.6, 5.8, 3.4), "fur", sec=12, bouts=(0.45, 0.2)), base=FUR_CLAIR, dens=0.6)
+    m.box(body, "plastron", (-3.0, 10.2, -18.3), (3.0, 14.2, -17.7), "laiton")
+    m.box(body, "plastron_c", (-1.4, 10.9, -18.6), (1.4, 13.1, -18.2), "bronze")
     a, b_ = HW + 1.1, HH + 1.1
     PROF = [ell(a, b_, CY, t) for t in (68, 40, 14, -8, -27)]
     for s, k in SIDES:
@@ -243,7 +246,7 @@ def build():
     neck = m.bone("neck", body, (0, 19.6, -13.4))
     poil(masse(m, neck, "cou", (0, 23.6, -15.4), (6.4, 5.8, 4.2), "fur", sec=8, bouts=(0.0, 0.0)), y_dos=24.0, dens=0.6,
          base=FUR_CLAIR)
-    poil(masse(m, neck, "collerette", (0, 25.0, -15.6), (9.2, 7.6, 4.6), "fur", sec=12, bouts=(0.4, 0.45)), y_dos=25.0, dt=-0.5,
+    poil(masse(m, neck, "collerette", (0, 25.0, -15.6), (9.8, 8.2, 4.8), "fur", sec=12, bouts=(0.4, 0.45)), y_dos=25.0, dt=-0.5,
          dens=0.6)
     # trois rangs réguliers de touffes arrondies qui se recouvrent, couchées vers l'arrière et un peu vers l'extérieur
     for r, (z, a, b, L, angs) in enumerate(COLLERETTE):
