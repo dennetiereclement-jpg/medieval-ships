@@ -29,6 +29,10 @@ Passe 4b : tête moins carrée (même taille) : joues aux arêtes coupées et à
 trois étages dont chacun part du biseau du précédent, museau et mâchoire arrondis vers l'avant, bouche creusée sous la
 lèvre ; six grandes écailles hexagonales en léger relief à liseré clair sur le dôme (peintre « plaque_hex ») ; deux
 griffes claires de plus sur le côté extérieur des pattes arrière, visibles de trois quarts.
+
+1.51 (V2) : pattes trapues écailleuses (case 10) : haut olive-brun, pli du coude moussu centré sur le pivot de
+leg_*_low, pied brun fauve à coins arrondis posé à plat, griffes beige clair ; plastron relevé d'un pixel au-dessus des
+pattes. Peau, écailles du bord, griffes, laiton et acier peints à la main (peintre « peint » de rond_v2.py).
 """
 import montlib
 import rond_v2 as R
@@ -73,6 +77,31 @@ MATS = {
     "nose_dark": ("plain", dict(base="2e2216", noise=2)),
 }
 
+# 1.51 (V2) : peint à la main (peintre « peint » de rond_v2.py, comme la tête de l'ours 1.50.9) : peau, pattes,
+# griffes, écailles du bord, laiton et acier ; palettes de 5 tons autour des couleurs de la case 10. Pattes écailleuses
+# (écailles en quinconce peintes), pli du coude moussu, griffes beige clair ; le dôme garde sa peinture « marbre »
+MATS.update({
+    "skin": R.peint(R.palette("7c6040"), ecailles=(3, 2), ecailles_k=0.5, poils=0, tache=0.45, cellule=6),
+    "skin_dark": R.peint(R.palette("3a2c1e", chaud=0.0), poils=0, tache=0.3),
+    "skin_head": R.peint(R.palette("9a784c"), poils=0, tache=0.45, cellule=6, arriere=0.6),
+    "skin_head_light": R.peint(R.palette("ae8a5c"), poils=0, tache=0.4, cellule=5),
+    # pattes : haut olive-brun, pli du coude moussu, bas brun fauve ; écailles en quinconce
+    "skin_leg_haut": R.peint(R.palette("6c5e34"), ecailles=(3, 2), ecailles_k=0.9, poils=0, tache=0.6, cellule=4),
+    "skin_leg": R.peint(R.palette("7c5c3a"), ecailles=(4, 3), ecailles_k=0.8, poils=0, tache=0.45, cellule=5),
+    "skin_fold": R.peint(R.palette("6a5a30"), poils=0, tache=0.5, cellule=4, grad=0.6),
+    "skin_moss": R.peint(R.palette("7c7832"), poils=1 / 30.0, tache=0.7, cellule=3, grad=0.3, biseau=0.4),
+    "claw": R.peint(["f2e4c2", "dccaa2", "c4ae84", "a28a62", "7e6a4a"], R.LAITON, poils=0, tache=0.2, grad=0.8),
+    "scute": R.peint(R.palette("94744c"), poils=0, tache=0.5, cellule=5),
+    "nose_dark": R.peint(R.palette("2e2216", chaud=0.0), poils=0, tache=0.2),
+    "brass": R.peint(["f0d27e", "d4aa50", "b48a36", "8c6828", "62481a"], R.LAITON, eclats=0.03, **R.METAL),
+    "gold": R.peint(["f8dc84", "e2b452", "c08e30", "966c22", "6a4c16"], R.LAITON, eclats=0.03, **R.METAL),
+    "bronze": R.peint(["c88e52", "a8703a", "8a5a2c", "6a4420", "4c3016"], R.LAITON, eclats=0.02, **R.METAL),
+    "steel_plain": R.peint(R.palette("7c766e", chaud=0.0), **R.METAL),
+    "steel_dark": R.peint(R.palette("4e4a45", chaud=0.0), **R.METAL),
+    "box": R.peint(R.palette("6e675e", chaud=0.0), eclats=0.01, **R.METAL),
+    "box_dark": R.peint(R.palette("4a443e", chaud=0.0), **R.METAL),
+})
+
 # 1.50.3 (équipe V2, reprise de la tortue) : pattes aux coins de la carapace, sous le bord (case 10 : écart
 # gauche-droite ~23 px, avant-arrière ~20 px, mesurés sur les pieds)
 LEG_X = 11.0
@@ -94,6 +123,33 @@ ANNEAUX = ((14.1, 13.4, -15.0, 13.0, 5.0),
 DOME_MATS = ("dome_bas", "dome", "dome", "dome_haut", "dome_haut")
 
 
+def patte(m, s, sx, fb, z):
+    """1.51 (V2) : patte de tortue trapue (case 10) : leg_* au centre de l'épaule ou de la hanche, sous la carapace ;
+    haut de patte écailleux (olive-brun, dessus dans l'ombre) ; pli du coude ou du genou plus large, moussu dessus, centré
+    sur le pivot de leg_*_low (il couvre la jointure quand le pied plie) ; pied écailleux brun fauve à coins arrondis, à
+    plat au sol ; quatre griffes beige clair devant, deux de plus sur le côté extérieur des pattes arrière."""
+    x = sx * LEG_X
+    nm = fb + s
+    L = "leg_" + nm
+    m.bone(L, (x, 9.6 + DY, z), "root")
+    YK = 3.9
+    m.rbox(L, "cuisse_" + nm, (x - 3.55, YK, z - 3.55), (x + 3.55, 7.3, z + 3.55), {"up": "skin_dark", "all": "skin_leg_haut"},
+           c=1.2, axis="y")
+    Lo = L + "_low"
+    m.bone(Lo, (x, YK, z), L)
+    m.rbox(Lo, "coude_" + nm, (x - 4.1, YK - 0.7, z - 3.95), (x + 4.1, YK + 0.7, z + 3.95), {"up": "skin_moss", "all": "skin_fold"},
+           c=1.45, axis="y")
+    m.rbox(Lo, "pied_" + nm, (x - 3.75, 0, z - 3.8), (x + 3.75, YK - 0.5, z + 3.75), "skin_leg", c=1.3, axis="y")
+    for i, dx in enumerate((-2.4, -0.8, 0.8, 2.4)):
+        cx = x + dx
+        m.box(Lo, "griffe_%s%d" % (nm, i), (cx - 0.55, 0, z - 4.5), (cx + 0.55, 1.6, z - 3.6), "claw")
+    if fb == "b":
+        # pattes arrière : deux griffes claires de plus sur le côté extérieur, vers l'avant, visibles de trois quarts
+        for i, dz in enumerate((-2.3, -0.7)):
+            m.box(Lo, "griffe_%s_cote%d" % (nm, i), (min(x + sx * 3.6, x + sx * 4.5), 0, z + dz - 0.55),
+                  (max(x + sx * 3.6, x + sx * 4.5), 1.6, z + dz + 0.55), "claw")
+
+
 def build():
     # 1.50.3 (équipe V2) : silhouette calée sur la case 10 (rond_v2.py) : carapace plus courte, grand dôme rond au plan
     # octogonal, bord d'écailles qui déborde sur les pattes, mousse ; grosse tête ronde ; pattes en piliers aux coins
@@ -105,9 +161,10 @@ def build():
         # -------------------------------------------------------------- corps de chair sous la carapace (les pattes y entrent)
         # plastron sombre qui remplit le dessous entre les pattes : large entre avant et arrière, étroit vers les pattes
         # (plus étroit que le bord intérieur des pieds, pour qu'ils passent quand elles balancent)
-        m.rbox(B, "ventre", (-12.6, 8.6, -12.6), (12.6, 12.2, 11.6), "skin_dark", c=3.6, axis="y")
-        m.rbox(B, "ventre_bas", (-6.6, 4.8, -11.6), (6.6, 8.6, 10.4), "skin_dark", c=2.2, axis="y")
-        m.rbox(B, "ventre_flanc", (-11.0, 7.7, -3.0), (11.0, 8.6, 3.2), "skin_dark", c=1.4, axis="y")
+        # 1.51 (V2) : plastron relevé d'un pixel au-dessus des pattes (le pli du coude passe dessous quand la patte plie)
+        m.rbox(B, "ventre", (-12.6, 9.6, -12.6), (12.6, 12.2, 11.6), "skin_dark", c=3.6, axis="y")
+        m.rbox(B, "ventre_bas", (-6.6, 4.8, -11.6), (6.6, 9.7, 10.4), "skin_dark", c=2.2, axis="y")
+        m.rbox(B, "ventre_flanc", (-11.0, 7.7, -3.0), (11.0, 9.7, 3.2), "skin_dark", c=1.4, axis="y")
         # -------------------------------------------------------------- bord de la carapace (plan octogonal), échancrure du cou
         m.rbox(B, "carapace", (-13.8, 12.0, -11.4), (13.8, 15.6, 13.4), "dome_bas", c=5.0, axis="y")
         for s, sx in (("l", -1), ("r", 1)):
@@ -292,29 +349,12 @@ def build():
         m.rbox("tail_2", "queue2", (-1.0, 5.9, 14.2), (1.0, 7.7, 15.8), "skin", c=0.45)
         m.bone("tail_3", (0, 6.8, 16.2), "tail_2")
         m.box("tail_3", "queue3", (-0.6, 6.2, 15.6), (0.6, 7.4, 16.6), "skin_dark")
-    # ------------------------------------------------------------------ pattes en piliers épais, griffes claires
+    # ------------------------------------------------------------------ pattes trapues écailleuses, griffes claires
+    # 1.51 (V2) : pattes refaites (patte() plus bas) : haut écailleux, pli du coude moussu centré sur le pivot du bas de
+    # patte, pied écailleux posé à plat, griffes beige clair
     for s, sx in (("l", -1), ("r", 1)):
         for fb, z in LEG_Z.items():
-            x = sx * LEG_X
-            L = "leg_%s%s" % (fb, s)
-            # 1.50.3 (V2, passe 4) : pivot abaissé avec le corps ; pilier beige-brun clair plus épais, sans bourrelet moussu,
-            # pied rond un peu plus large, quatre griffes claires bien séparées devant
-            m.bone(L, (x, 9.6 + DY, z), "root")
-            # dessus du pilier dans l'ombre sous la carapace
-            R.troncon(m, L, "cuisse_%s%s" % (fb, s), 3.2, 7.3, x, z, (3.85, 3.85), (3.85, 3.85), {"up": "skin_dark", "all": "skin_leg"},
-                      n=1, c=0.36)
-            Lo = L + "_low"
-            m.bone(Lo, (x, 4.6, z), L)
-            m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 4.0, 0, z - 4.0), (x + 4.0, 3.6, z + 4.0), "skin_leg", c=1.3, axis="y")
-            for i, dx in enumerate((-2.4, -0.8, 0.8, 2.4)):
-                cx = x + dx
-                m.box(Lo, "griffe_%s%s%d" % (fb, s, i), (cx - 0.55, 0, z - 4.7), (cx + 0.55, 1.7, z - 3.8), "claw")
-            if fb == "b":
-                # 1.50.3 (V2, passe 4b) : pattes arrière : deux griffes claires de plus sur le côté extérieur, vers l'avant,
-                # visibles de trois quarts
-                for i, dz in enumerate((-2.3, -0.7)):
-                    m.box(Lo, "griffe_%s%s_cote%d" % (fb, s, i), (min(x + sx * 3.9, x + sx * 4.8), 0, z + dz - 0.55),
-                          (max(x + sx * 3.9, x + sx * 4.8), 1.7, z + dz + 0.55), "claw")
+            patte(m, s, sx, fb, z)
     return m
 
 

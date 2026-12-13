@@ -19,6 +19,9 @@ reliés par des plaques inclinées), plaque (plaque inclinée quelconque) et pas
 Peintures : « marbre » (écaille marbrée sans quadrillage) et « lisse » (pelage sans strie ni arête sombre, pour un
 cou en tronçons), « plaque_hex » (moitié d'écaille hexagonale à liseré clair, posée par plaque_hex() à cheval sur deux
 facettes de coupole), ajoutées aux peintres de montlib à l'import ; degrade() mêle deux couleurs.
+1.51 : « peint » (pixel art peint à la main, comme la tête de l'ours 1.50.9 : palette de 5 tons en 9 demi-tons, taches
+douces, traits, liseré clair en haut, plus sombre en bas et vers l'arrière, écailles, éclats du métal) ; peint() crée
+un tel matériau, palette() tire 5 tons d'une couleur mesurée sur la case.
 """
 import argparse
 import math
@@ -327,12 +330,164 @@ def degrade(c0, c1, t):
     return "".join("%02x" % int(round(x + (y - x) * t)) for x, y in zip(a, b))
 
 
+# ======================================================================== peintre « peint » (1.51, V2)
+# 1.51 (V2) : le peintre « peint » de la tête de l'ours (tools/montures/A1/rond_v1.py, 1.50.9) refait pour les
+# matériaux de montlib A2 (une palette par matériau, un ton par face), avec en plus les écailles (pattes de la tortue),
+# les éclats (laiton, acier propre) et un ton propre aux petites faces (partagées entre cubes par montlib).
+
+# ton de base par face (0 = le plus clair de la palette, 4 = le plus sombre) : dessus clair, devant moyen, côtés un peu
+# plus sombres, arrière et dessous sombres
+TONS = {"up": 1.3, "north": 1.8, "west": 2.0, "east": 2.0, "south": 2.5, "down": 3.1}
+# métal propre : peu de taches, pas de poils, grain fin, reflet sur l'arête haute
+METAL = dict(tache=0.25, grain=0.35, poils=0, cellule=7)
+# laiton et bronze : dessus et devant clairs (reflet), côtés moyens, dessous sombre
+LAITON = {"up": 0.9, "north": 1.5, "west": 1.7, "east": 1.7, "south": 2.1, "down": 2.8}
+
+
+def _lisse_bruit(rng, w, h, cell):
+    """Bruit doux (grille de cell texels, interpolation en S) : grandes taches sans contour franc."""
+    lw, lh = max(2, -(-w // cell) + 1), max(2, -(-h // cell) + 1)
+    n = rng.random((lh, lw))
+    xs = np.linspace(0, lw - 1, w) if w > 1 else np.zeros(1)
+    ys = np.linspace(0, lh - 1, h) if h > 1 else np.zeros(1)
+    x0 = np.clip(np.floor(xs).astype(int), 0, lw - 2)
+    y0 = np.clip(np.floor(ys).astype(int), 0, lh - 2)
+    fx, fy = xs - x0, ys - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = n[y0][:, x0], n[y0][:, x0 + 1]
+    c, d = n[y0 + 1][:, x0], n[y0 + 1][:, x0 + 1]
+    return (a * (1 - fx) + b * fx) * (1 - fy[:, None]) + (c * (1 - fx) + d * fx) * fy[:, None]
+
+
+def _hexrgb(s):
+    s = s.lstrip("#")
+    return np.array([int(s[i:i + 2], 16) for i in (0, 2, 4)], float)
+
+
+def demi_tons(pal):
+    """Palette de 5 tons (du plus clair au plus sombre) affinée en 9 demi-tons."""
+    P = [_hexrgb(x) for x in pal]
+    F = []
+    for i, p in enumerate(P):
+        F.append(p)
+        if i + 1 < len(P):
+            F.append((p + P[i + 1]) / 2)
+    return np.array(F)
+
+
+def paint_peint(w, h, face, rng, c):
+    """1.51 (V2) : pixel art peint à la main (peintre « peint » de la tête de l'ours, rond_v1.py). Chaque texel prend le
+    plus proche des 9 demi-tons de c["pal"] (5 tons, du clair au sombre) d'une valeur faite de :
+      - ton de base de la face (c["tons"][face], sinon c["tone"]), taches douces (tache, cellule), grain fin (grain) ;
+      - dégradé des flancs (grad : haut plus clair, bas plus sombre ; dessus plus clair, dessous plus sombre) ;
+      - plus sombre vers l'arrière (arriere : flancs gauche et droit, dessus) ;
+      - biseau : liseré clair sur l'arête haute (et l'arête avant du dessus), liseré sombre en bas et sur les côtés ;
+      - poils : traits de 2 à 3 texels le long de v, un demi-ton de part et d'autre ;
+      - ecailles = (largeur, hauteur) : écailles en quinconce, haut de chaque écaille éclairé, joint du bas et des côtés
+        plus sombre (ecailles_k : force) ;
+      - eclats : petits reflets au ton le plus clair (laiton, acier) ; marques [(u0, v0, u1, v1, delta)] et reflets
+        [(u0, v0, u1, v1)] en fractions de la face (u de gauche à droite vu de dehors, v du haut).
+    Les petites faces (12 texels au plus), que montlib partage entre cubes et entre faces, prennent le ton des flancs
+    (ou du dessus) sans liseré ni dégradé."""
+    F = demi_tons(c["pal"])
+    tons = c.get("tons", TONS)
+    cote = face in ("north", "south", "east", "west")
+    petit = w * h <= 12
+    if petit:
+        t0 = tons.get("west", c.get("tone", 2.0)) if cote else tons.get("up", c.get("tone", 2.0))
+    else:
+        t0 = tons.get(face, c.get("tone", 2.0))
+    v = np.full((h, w), 2.0 * t0)
+    v += 2.0 * c.get("tache", 0.5) * (_lisse_bruit(rng, w, h, c.get("cellule", 11)) - 0.5) * 2
+    v += (rng.random((h, w)) - 0.5) * c.get("grain", 0.3)
+    if not petit:
+        g = c.get("grad", 1.0)
+        if cote and h > 1:
+            v += g * np.linspace(-1.2, 1.6, h)[:, None]
+        ar = c.get("arriere", 0.0)
+        if ar and w > 1 and face in ("west", "east"):
+            r = np.linspace(0.0, 1.0, w)
+            v += ar * (r if face == "west" else r[::-1])[None, :]
+        elif ar and h > 1 and face == "up":
+            v += ar * np.linspace(0.0, 1.0, h)[:, None]
+        e = c.get("ecailles")
+        if e and w >= 3 and h >= 3:
+            cw, ch = e
+            k = c.get("ecailles_k", 1.0)
+            yy, xx = np.mgrid[0:h, 0:w]
+            row = yy // ch
+            ly = yy % ch
+            lx = (xx + (row % 2) * (cw // 2)) % cw
+            v += np.where(ly == 0, -0.8 * k, 0.0) + np.where(ly == ch - 1, 1.3 * k, 0.0)
+            v += np.where((lx == cw - 1) & (ly != ch - 1), 0.9 * k, 0.0)
+        b = c.get("biseau", 1.0)
+        if b and w >= 4 and h >= 4:
+            if cote:
+                v[0, :] -= 1.8 * b
+                v[1, :] -= 0.5 * b
+                v[-1, :] += 1.0 * b
+                v[:, 0] += 0.5 * b
+                v[:, -1] += 0.5 * b
+            elif face == "up":
+                v[0, :] -= 1.2 * b
+                v[:, 0] -= 0.6 * b
+                v[:, -1] -= 0.6 * b
+                v[-1, :] += 0.5 * b
+            else:
+                v[0, :] += 0.6 * b
+                v[-1, :] += 0.6 * b
+    for _ in range(int(w * h * c.get("poils", 1 / 45.0))):
+        x, y = int(rng.integers(0, w)), int(rng.integers(0, max(1, h - 1)))
+        L = int(rng.integers(2, 4))
+        v[y:y + L, x] += 1.0 if rng.random() < 0.6 else -1.0
+    for u0, v0, u1, v1, dlt in c.get("marques", ()):
+        c0, c1 = int(round(u0 * w)), max(int(round(u0 * w)) + 1, int(round(u1 * w)))
+        r0, r1 = int(round(v0 * h)), max(int(round(v0 * h)) + 1, int(round(v1 * h)))
+        v[max(0, r0 - 1):r1 + 1, max(0, c0 - 1):c1 + 1] += dlt
+        v[r0:r1, c0:c1] += dlt
+    idx = np.clip(np.rint(v), 0, len(F) - 1).astype(int)
+    if not petit:
+        for _ in range(int(w * h * c.get("eclats", 0.0))):
+            x, y = int(rng.integers(0, w)), int(rng.integers(0, max(1, h // 2)))
+            idx[y, x] = 0
+            if x + 1 < w:
+                idx[y, x + 1] = min(idx[y, x + 1], 1)
+    for u0, v0, u1, v1 in c.get("reflets", ()):
+        c0, c1 = int(round(u0 * w)), max(int(round(u0 * w)) + 1, int(round(u1 * w)))
+        r0, r1 = int(round(v0 * h)), max(int(round(v0 * h)) + 1, int(round(v1 * h)))
+        idx[r0:r1, c0:c1] = 0
+    return np.clip(F[idx], 0, 255)
+
+
+def peint(pal, tons=None, **opts):
+    """Matériau « peint » : palette pal (5 tons, du clair au sombre), tons par face (TONS par défaut, complétés)."""
+    t = dict(TONS)
+    t.update(tons or {})
+    d = dict(pal=list(pal), tons=t)
+    d.update(opts)
+    return ("peint", d)
+
+
+def palette(c, k=(1.34, 1.16, 1.0, 0.83, 0.67), chaud=0.04):
+    """Palette de 5 tons autour de la couleur c (ton du milieu) : plus clair et un peu plus chaud vers le haut, plus
+    sombre et un peu plus froid vers le bas (décalage de teinte du pixel art ; chaud = 0 : sans décalage)."""
+    base_ = _hexrgb(c)
+    out = []
+    for i, f in enumerate(k):
+        d = (2 - i) * chaud
+        col = base_ * f * np.array([1.0 + 0.3 * d, 1.0 + 0.15 * d, 1.0 - 0.6 * d])
+        out.append("".join("%02x" % int(round(min(255, max(0, x)))) for x in col))
+    return out
+
+
 def _peintres():
-    """Ajoute les peintres « marbre », « lisse » et « plaque_hex » à ceux de montlib (sans modifier montlib.py)."""
+    """Ajoute les peintres « marbre », « lisse », « plaque_hex » et « peint » (1.51) à ceux de montlib (sans modifier
+    montlib.py)."""
     import montlib
     montlib.PAINTERS.setdefault("marbre", paint_marbre)
     montlib.PAINTERS.setdefault("lisse", paint_lisse)
     montlib.PAINTERS.setdefault("plaque_hex", paint_plaque_hex)
+    montlib.PAINTERS.setdefault("peint", paint_peint)
 
 
 _peintres()

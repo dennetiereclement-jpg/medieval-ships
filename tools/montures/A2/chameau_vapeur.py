@@ -16,6 +16,12 @@ vers le bas, creux sous la tête au niveau de la lanterne), tête plus petite au
 arcade et licol ; bosse ronde visible entre les sacs ; flancs du caparaçon bombés en trois plaques inclinées.
 Passe 3 : cou épais ancré sur toute la face avant du poitrail, qui monte en s'affinant jusqu'à la tête ; bord avant
 convexe, bord arrière concave (parenthèse vue de profil), huit tronçons sur une ligne médiane lissée.
+
+1.51 (V2) : pattes refaites, pivots au centre des articulations (leg_* : épaule ou hanche ; leg_*_low : centre du genou
+devant, du jarret derrière) : haut de patte conique, rotule ronde et sombre sur le pivot, cal rêche en saillie, canon,
+boulet, pied large à deux doigts (fente, ongles sombres) sur un coussinet plat. Peint à la main (peintre « peint » de
+rond_v2.py) ; métal propre, laiton à reflet. Bas du cou reculé, haut du cou plus épais, tête plus haute et plus en
+avant, museau moins tombant, lanterne plus basse, tuyau et sacoches plus courts (silhouette de la case 09).
 """
 import montlib
 import rond_v2 as R
@@ -37,11 +43,39 @@ MATS = {
     "pack": ("leather", dict(base="6e4024", stitch_col="b08050")),
     "pack_dark": ("leather", dict(base="4e2e1a", stitch_col="9a7048")),
 }
+# 1.51 (V2) : peint à la main (peintre « peint » de rond_v2.py, comme la tête de l'ours 1.50.9) : palettes de 5 tons
+# (9 demi-tons) autour des couleurs de la case 09, taches douces, traits de poil, liseré clair en haut des faces, plus
+# sombre en bas et vers l'arrière ; métal propre, laiton à reflet
+MATS.update({
+    "fur": R.peint(R.palette("a27442"), arriere=0.9),
+    "fur_shade": R.peint(R.palette("8a6038"), arriere=0.7),
+    "fur_dark": R.peint(R.palette("543a24"), poils=1 / 60.0),
+    # pattes : fauve plus gris que le cou ; genoux et jarrets calleux sombres et rêches ; pieds à deux doigts, coussinet
+    "fur_leg": R.peint(R.palette("7c5c3a"), cellule=6, tache=0.4),
+    "fur_knee": R.peint(R.palette("4a3626"), cellule=4, tache=0.6, grain=0.6, poils=1 / 30.0),
+    "fur_callus": R.peint(R.palette("34261c"), cellule=3, tache=0.8, grain=0.9, poils=0, biseau=0.6),
+    "fur_toe": R.peint(R.palette("745638"), cellule=5, tache=0.35, poils=0),
+    "paw_sole": R.peint(R.palette("4c4036", chaud=0.0), cellule=4, tache=0.4, poils=0, grad=0.4),
+    "hoof": R.peint(R.palette("3a2e26", chaud=0.0), poils=0, tache=0.2, grad=0.5),
+    "nose_dark": R.peint(R.palette("3a2a1c"), poils=0, tache=0.3),
+    "halter": R.peint(R.palette("54331e"), poils=0, tache=0.3, grain=0.4),
+    # acier bruni propre (caparaçon) : gris chaud, liseré clair, sans rivets ni rayures
+    "caparison": R.peint(R.palette("5e544a", chaud=0.01), eclats=0.004, **R.METAL),
+    "caparison_dark": R.peint(R.palette("403830", chaud=0.0), **R.METAL),
+    "steel": R.peint(R.palette("7c766e", chaud=0.0), eclats=0.01, **R.METAL),
+    "steel_dark": R.peint(R.palette("4e4a45", chaud=0.0), **R.METAL),
+    # laiton, or et bronze à reflet : arête haute au ton le plus clair, éclats
+    "brass": R.peint(["f0d27e", "d4aa50", "b48a36", "8c6828", "62481a"], R.LAITON, eclats=0.03, **R.METAL),
+    "gold": R.peint(["f8dc84", "e2b452", "c08e30", "966c22", "6a4c16"], R.LAITON, eclats=0.03, **R.METAL),
+    "bronze": R.peint(["c88e52", "a8703a", "8a5a2c", "6a4420", "4c3016"], R.LAITON, eclats=0.02, **R.METAL),
+})
 # 1.50.3 (V2, passe 4) : cou lissé : un ton par tronçon, du pelage du poitrail (en bas) au ton plus sombre sous la tête
-# (en haut), en huit pas réguliers, peints sans dégradé vertical ni arête sombre (peintre « lisse » de rond_v2.py)
+# (en haut), en huit pas réguliers, sans dégradé vertical ni arête sombre. 1.51 (V2) : peint (taches, traits de poil,
+# devant plus clair, arrière plus sombre), toujours sans liseré ni dégradé vertical : les tronçons se raccordent
 NC = 8
-MATS.update({"fur_cou%d" % i: ("lisse", dict(base=R.degrade("a87a4a", "926a42", i / (NC - 1)),
-                                             spots=[(R.degrade("9a6e42", "80603a", i / (NC - 1)), 0.20, 2, 4)]))
+MATS.update({"fur_cou%d" % i: R.peint(R.palette(R.degrade("a87a4a", "926a42", i / (NC - 1))), grad=0, biseau=0,
+                                      tache=0.35, tons={"north": 1.7, "west": 2.0, "east": 2.0, "south": 2.4, "up": 2.0,
+                                                        "down": 2.0})
              for i in range(NC)})
 
 
@@ -64,6 +98,45 @@ def lantern(m, bone, name, top, w, h):
         x = cx + sx * hw
         m.box(bone, "%s_croix_v_%s" % (name, f), (x - 0.12, cy - h, cz - 0.25), (x + 0.12, cy, cz + 0.25), "iron")
         m.box(bone, "%s_croix_h_%s" % (name, f), (x - 0.12, cy - h / 2 - 0.25, cz - hw), (x + 0.12, cy - h / 2 + 0.25, cz + hw), "iron")
+
+
+# 1.51 (V2) : pattes de chameau lisibles (case 09 et anatomie) : pivots au centre des articulations (leg_* : épaule ou
+# hanche, dans le corps ; leg_*_low : genou devant, jarret derrière, au centre de la rotule), pieds à plat au sol.
+# Les pattes restent aux coins du caparaçon (écart des pieds mesuré sur la case, 1.50.3).
+PATTES = {
+    # fb : (x, z, épaule/hanche y, genou/jarret y, haut du membre y, rayons (x, z) du haut de patte en bas / en haut)
+    "f": (4.6, -9.2, 15.0, 9.4, 16.6, (2.0, 2.2), (1.45, 2.6)),
+    "b": (4.3, 12.2, 15.6, 9.9, 17.6, (2.05, 2.3), (2.15, 3.1)),
+}
+
+
+def patte(m, s, sx, fb):
+    """Patte de chameau : haut de patte (avant-bras devant, jambe derrière) en tronçon conique qui entre sous le
+    caparaçon ; rotule ronde et sombre au genou (devant) ou au jarret (derrière), centrée sur le pivot de leg_*_low,
+    avec un cal rêche en saillie (devant le genou, derrière le jarret) ; canon long et fin ; boulet sombre ; pied large
+    à deux doigts (fente au milieu, ongles sombres au bout) posé sur un coussinet plat plus large, à plat au sol."""
+    xa, z, yh, yk, top, r0, r1 = PATTES[fb]
+    x = sx * xa
+    nm = "%s%s" % (fb, s)
+    L = "leg_" + nm
+    m.bone(L, (x, yh, z), "root")
+    R.troncon(m, L, "cuisse_" + nm, yk - 0.3, top, x, z, r0, r1, "fur_leg", n=1)
+    Lo = L + "_low"
+    m.bone(Lo, (x, yk, z), L)
+    # rotule (genou ou jarret) : centrée sur le pivot, elle couvre la jointure quand le bas de patte plie
+    m.rbox(Lo, "genou_" + nm, (x - 2.45, yk - 1.3, z - 2.5), (x + 2.45, yk + 1.3, z + 2.5), "fur_knee", c=0.9, axis="y")
+    zc = (z - 3.05, z - 2.3) if fb == "f" else (z + 2.3, z + 3.05)
+    m.box(Lo, "cal_" + nm, (x - 1.6, yk - 1.0, zc[0]), (x + 1.6, yk + 1.0, zc[1]), "fur_callus")
+    # canon, plus fin que la rotule et le pied ; boulet
+    R.troncon(m, Lo, "canon_" + nm, 3.0, yk + 0.3, x, z, (1.95, 2.1), (1.95, 2.1), "fur_leg", n=1)
+    m.box(Lo, "boulet_" + nm, (x - 2.2, 2.1, z - 2.3), (x + 2.2, 3.2, z + 2.3), "fur_knee")
+    # pied large : deux doigts arrondis devant (fente entre eux), ongles sombres, coussinet plat qui déborde
+    for i, (t0, t1) in enumerate(((x - 3.1, x - 0.12), (x + 0.12, x + 3.1))):
+        m.rbox(Lo, "doigt_%s%d" % (nm, i), (t0, 0.7, z - 3.6), (t1, 2.4, z + 2.3), "fur_toe", c=1.0, axis="y", corners="front")
+        tc = (t0 + t1) / 2
+        m.box(Lo, "ongle_%s%d" % (nm, i), (tc - 0.8, 0.7, z - 3.85), (tc + 0.8, 1.6, z - 3.4), "hoof")
+    m.box(Lo, "fente_" + nm, (x - 0.12, 0.9, z - 3.5), (x + 0.12, 2.2, z - 1.2), "hoof")
+    m.rbox(Lo, "coussinet_" + nm, (x - 3.35, 0.0, z - 3.8), (x + 3.35, 0.75, z + 2.7), "paw_sole", c=1.4, axis="y")
 
 
 def build():
@@ -110,18 +183,19 @@ def build():
         m.box(g, "engrenage_centre_" + s, (min(gx, gx + sx * 0.7), 16.1, -3.5), (max(gx, gx + sx * 0.7), 17.1, -2.5), "brass")
         # sacoches arrière arrondies, à rabat
         xi2, xo2 = sx * 7.2, sx * 9.0
-        m.rbox(B, "sacoche_" + s, (min(xi2, xo2), 14.4, 8.6), (max(xi2, xo2), 21.4, 13.4), "pack", c=0.7, axis="x")
-        m.box(B, "sacoche_rabat_" + s, (min(xo2, xo2 + sx * 0.4), 18.0, 9.0), (max(xo2, xo2 + sx * 0.4), 21.2, 13.0), "pack_dark")
+        m.rbox(B, "sacoche_" + s, (min(xi2, xo2), 14.4, 8.6), (max(xi2, xo2), 21.4, 12.8), "pack", c=0.7, axis="x")
+        m.box(B, "sacoche_rabat_" + s, (min(xo2, xo2 + sx * 0.4), 18.0, 9.0), (max(xo2, xo2 + sx * 0.4), 21.2, 12.4), "pack_dark")
         m.box(B, "sacoche_boucle_" + s, (min(xo2 + sx * 0.4, xo2 + sx * 0.7), 17.2, 10.4), (max(xo2 + sx * 0.4, xo2 + sx * 0.7), 18.6, 11.6), "brass")
     # (la chaîne dorée du poitrail est portée par le cou, plus bas : elle suit ses mouvements)
     # tuyau de vapeur gris à l'avant gauche (repère smoke_0 inchangé)
     px, pz = -7.6, -12.6
     m.box(B, "tuyau_pied", (px - 1.3, 21.4, pz - 1.3), (px + 1.3, 23.0, pz + 1.3), "bronze")
-    R.troncon(m, B, "tuyau", 23.0, 32.6, px, pz, (0.95, 0.95), (0.85, 0.85), "steel", n=2)
+    # 1.51 (V2) : tuyau 1,2 px plus court (case 09)
+    R.troncon(m, B, "tuyau", 23.0, 31.4, px, pz, (0.95, 0.95), (0.85, 0.85), "steel", n=2)
     m.box(B, "tuyau_bague", (px - 1.1, 27.4, pz - 1.1), (px + 1.1, 28.0, pz + 1.1), "brass")
-    m.box(B, "tuyau_bouche", (px - 1.15, 32.6, pz - 1.15), (px + 1.15, 33.4, pz + 1.15), "steel_dark")
+    m.box(B, "tuyau_bouche", (px - 1.15, 31.4, pz - 1.15), (px + 1.15, 32.2, pz + 1.15), "steel_dark")
     # repère de fumée à la bouche du tuyau, rallongé comme sur la case (3,4 px plus haut)
-    m.bone("smoke_0", (px, 33.4, pz), B)
+    m.bone("smoke_0", (px, 32.2, pz), B)
     # bidon d'acier couché et sac de cuir à l'avant gauche des bagages, hors des jambes du cavalier (case 09)
     m.rbox(B, "sac_avant_l", (-9.6, 22.6, -9.8), (-7.3, 28.8, -4.4), "pack", c=0.8, axis="z", corners="top")
     m.box(B, "sac_avant_sangle_l", (-9.8, 22.6, -7.6), (-7.2, 29.0, -6.8), "halter")
@@ -173,15 +247,16 @@ def build():
     # jambes du cavalier, et s'arrête net sous le poitrail. Pivot du cou au centre de la base.
     m.bone("neck", (0, 18.0, -14.2), B)
     N = "neck"
-    cp, cs = R.courbe([(15.6, -13.8), (20.0, -15.2), (24.6, -16.0), (29.2, -16.5), (33.6, -16.7), (37.8, -16.4)],
-                      [(8.2, 11.4), (7.9, 10.8), (7.4, 9.4), (6.8, 7.9), (6.2, 6.7), (5.6, 5.8)], 8)
+    # 1.51 (V2) : bas du cou un peu reculé, haut du cou plus épais vers l'arrière (silhouette de la case 09)
+    cp, cs = R.courbe([(15.6, -13.4), (20.0, -14.7), (24.6, -15.3), (29.2, -15.7), (33.6, -16.3), (37.8, -16.2)],
+                      [(8.2, 11.0), (7.9, 10.6), (7.4, 9.4), (6.8, 8.2), (6.2, 7.6), (5.6, 6.6)], 8)
     # 1.50.3 (V2, passe 4) : un ton par tronçon, du poitrail à la tête, sans strie (MATS « fur_cou* »)
     R.tube(m, N, "cou", cp, cs, "fur", mats=["fur_cou%d" % i for i in range(NC)], c=0.3, ext=0.12, ext_debut=0.0)
-    m.box(N, "collier", (-3.45, 29.6, -20.8), (3.45, 31.0, -12.9), "halter")
+    m.box(N, "collier", (-3.45, 29.6, -20.3), (3.45, 31.0, -11.4), "halter")  # 1.51 (V2) : suit le cou retouché
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collier_rivet_" + s, (min(sx * 3.45, sx * 3.85), 29.8, -17.4), (max(sx * 3.45, sx * 3.85), 30.8, -16.4), "bronze")
     # chaîne dorée en guirlande sous la base du cou, devant le poitrail (case 09), portée par le cou
-    pts = [(-4.5, 18.6, -15.4), (-4.2, 14.4, -18.4), (-1.5, 12.6, -19.8), (1.5, 12.6, -19.8), (4.2, 14.4, -18.4),
+    pts = [(-4.5, 18.6, -15.4), (-4.2, 14.8, -17.8), (-1.5, 13.6, -18.5), (1.5, 13.6, -18.5), (4.2, 14.8, -17.8),
            (4.5, 18.6, -15.4)]
     for i in range(len(pts) - 1):
         m.chain(N, "chaine_poitrail%d" % i, pts[i], pts[i + 1], links=3, mat="gold", size=1.0)
@@ -190,14 +265,14 @@ def build():
     # le bas, lèvre inférieure pendante, petites oreilles ; licol de cuir à rivets de bronze (case 09)
     # tête avancée au-dessus du haut du cou (décalage commun aux pivots de la tête, des oreilles, de la mâchoire et
     # de la lanterne)
-    HD = (0.0, -0.4, 3.0)
+    HD = (0.0, 0.0, 2.4)  # 1.51 (V2) : tête un peu plus haute et plus en avant (case 09)
     with m.offset(HD, pivots=True):
         m.bone("head", (0, 37.8, -19.6), N)
         H = "head"
         m.rbox(H, "crane", (-3.3, 38.6, -22.6), (3.3, 45.4, -16.0), "fur", c=1.4, corners="all", cb=0.9)
         m.rbox(H, "nuque", (-2.9, 39.2, -16.2), (2.9, 44.8, -15.0), "fur_shade", c=0.8, axis="x", corners=[(1, 1), (1, -1)])
         m.box(H, "arcade", (-3.5, 43.0, -22.3), (3.5, 43.8, -19.2), "fur_shade")
-        MR = dict(rot=(-14, 0, 0), origin=(0, 40.9, -22.0))
+        MR = dict(rot=(-8, 0, 0), origin=(0, 40.9, -22.0))  # 1.51 (V2) : museau moins tombant (case 09)
         m.rbox(H, "museau", (-2.7, 38.8, -29.0), (2.7, 43.0, -21.8), "fur", c=1.2, corners="top", cb=0.7, **MR)
         m.box(H, "muserolle", (-2.95, 38.6, -26.1), (2.95, 43.25, -25.0), "halter", **MR)
         for s, sx in (("l", -1), ("r", 1)):
@@ -222,11 +297,13 @@ def build():
         m.box("jaw", "levre_pendante", (-2.0, 37.2, -27.2), (2.0, 37.9, -24.4), "fur_shade", **JR)
         # lanterne sous le bout du museau, au bout d'une chaînette de trois maillons (case 09)
         # petite potence de laiton sous le bout du museau, qui porte la lanterne un peu devant
-        m.box(H, "anneau_tige", (-0.35, 37.0, -30.4), (0.35, 37.6, -28.4), "brass")
-        m.box(H, "anneau", (-0.6, 36.2, -30.3), (0.6, 37.0, -29.3), "brass")
-        m.bone("lantern_1", (0, 36.4, -29.8), H)
-        m.chain("lantern_1", "chainette_1", (0, 36.4, -29.8), (0, 34.8, -29.8), links=2, mat="brass", size=1.0)
-        lantern(m, "lantern_1", "lanterne_1", (0, 33.6, -29.8), 4.0, 3.8)
+        # 1.51 (V2) : lanterne plus basse, un peu plus près de la gorge, au bout d'une chaînette plus longue (case 09)
+        LZ = -29.5
+        m.box(H, "anneau_tige", (-0.35, 37.0, LZ - 0.6), (0.35, 37.6, -28.0), "brass")
+        m.box(H, "anneau", (-0.6, 36.2, LZ - 0.5), (0.6, 37.0, LZ + 0.5), "brass")
+        m.bone("lantern_1", (0, 36.4, LZ), H)
+        m.chain("lantern_1", "chainette_1", (0, 36.4, LZ), (0, 33.6, LZ), links=3, mat="brass", size=1.0)
+        lantern(m, "lantern_1", "lanterne_1", (0, 32.4, LZ), 4.2, 4.0)
     # ------------------------------------------------------------------ petite queue (pivots inchangés)
     m.bone("tail", (0, 19.0, 18.0), B)
     m.rbox("tail", "queue1", (-1.2, 15.4, 17.4), (1.2, 19.4, 19.2), "fur", c=0.6, axis="y", rot=(-40, 0, 0), origin=(0, 19.0, 18.0))
@@ -237,24 +314,10 @@ def build():
     m.rbox("tail_3", "queue3", (-1.2, 10.8, 21.0), (1.2, 14.0, 22.6), "fur_dark", c=0.6, axis="y", rot=(-10, 0, 0),
            origin=(0, 13.6, 21.8))
     # ------------------------------------------------------------------ hautes pattes fines, genoux marqués, pieds larges
-    # 1.50.3 (V2) : sur la case, les pattes sont aux coins du caparaçon (écart gauche-droite ~12 px pour 20 px
-    # entre avant et arrière, mesuré sur les sabots) : pattes écartées, plus épaisses, toujours plus fines que la cuisse
+    # 1.51 (V2) : pattes refaites (patte() plus bas) : longues et fines, genoux calleux, pieds larges à deux doigts
     for s, sx in (("l", -1), ("r", 1)):
-        for fb, z, xa, r0, r1, rc, top in (("f", -9.2, 4.75, (1.85, 2.35), (1.9, 2.5), (2.0, 2.25), 16.4),
-                                           ("b", 12.2, 4.3, (2.1, 2.5), (2.3, 3.1), (2.1, 2.35), 17.6)):
-            x = sx * xa
-            L = "leg_%s%s" % (fb, s)
-            m.bone(L, (x, 14.0, z), "root")
-            # cuisse en tronçon conique (épaisse en haut, fine au genou), dont le haut entre sous le caparaçon
-            R.troncon(m, L, "cuisse_%s%s" % (fb, s), 10.0, top, x, z, r0, r1, "fur_leg", n=2)
-            Lo = L + "_low"
-            m.bone(Lo, (x, 10.2, z + 2.2), L)
-            m.rbox(Lo, "genou_%s%s" % (fb, s), (x - 2.4, 8.2, z - 2.75), (x + 2.4, 10.4, z + 2.6), "fur_dark", c=0.9, axis="y")
-            R.troncon(m, Lo, "canon_%s%s" % (fb, s), 3.4, 8.2, x, z, rc, rc, "fur_leg", n=1)
-            m.box(Lo, "bande_%s%s" % (fb, s), (x - 2.3, 2.4, z - 2.5), (x + 2.3, 3.4, z + 2.5), "fur_dark")
-            # pied large et rond, sabot double
-            m.rbox(Lo, "sabot_%s%s" % (fb, s), (x - 2.95, 0, z - 3.2), (x + 2.95, 2.4, z + 2.8), "hoof", c=1.2, axis="y")
-            m.box(Lo, "sabot_fente_%s%s" % (fb, s), (x - 0.2, 0.1, z - 3.3), (x + 0.2, 2.2, z - 2.5), "nose_dark")
+        for fb in ("f", "b"):
+            patte(m, s, sx, fb)
     return m
 
 
