@@ -106,6 +106,13 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	 */
 	@Nullable
 	public volatile MontureAllure.Moteur gaitEngine, animalGaitEngine;
+	/**
+	 * 1.52.0 (allures) : le corps posé sur le sol tel que le client le dessine ({@link MontureAllure.Moteur#terrainPose}) :
+	 * le cavalier suit sa selle ; null : à plat (le serveur, une monture loin ou sans pattes). {@code terrainPoseAge} : l'âge
+	 * de l'entité quand elle a été dessinée (une monture qui n'est plus dessinée, hors du champ de vue, ne penche plus la selle).
+	 */
+	public volatile double[] terrainPose;
+	public volatile int terrainPoseAge;
 
 	// ---- serveur
 	@Nullable
@@ -940,7 +947,17 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	@Override
 	protected Vec3d getPassengerAttachmentPos(Entity passenger, EntityDimensions dimensions, float scaleFactor) {
 		double[] s = seatLocal(seatIndex(passenger));
-		double[] d = pose().dirToWorld(s[0], s[1], s[2]);
+		double sx = s[0], sy = s[1], sz = s[2];
+		double[] tp = terrainPose;
+		if (tp != null && age - terrainPoseAge <= 2 && getEntityWorld().isClient()) {
+			// 1.52.0 (allures) : la selle penchée et levée avec le corps posé sur le sol (le client seul le dessine)
+			double[] sh = new double[3];
+			MontureAllure.terrainShift(tp, sx, sy, sz, sh);
+			sx += sh[0];
+			sy += sh[1];
+			sz += sh[2];
+		}
+		double[] d = pose().dirToWorld(sx, sy, sz);
 		return new Vec3d(d[0], d[1], d[2]);
 	}
 

@@ -114,15 +114,30 @@ public final class MontureClientFx {
 				double walk = MontureAllure.walkRatio(voice);
 				int down = MontureAllure.touchdowns(style, vr, walk, fx.lastPhase, phase);
 				if (down != 0) {
-					// deux pieds posés ensemble (le trot, l'amble) : un seul bruit, un peu plus fort
-					double[] w = pose.toWorld(ax, 0.1, az);
-					float vol = (float) (MontureAllure.stepVolume(style, vr, walk) * (Integer.bitCount(down) > 1 ? 1.2 : 1.0));
-					float pitch = (float) (MontureAllure.stepPitch(style) + 0.12 * RANDOM.nextDouble());
+					// 1.52.0 : le volume et la hauteur selon le poids de l'animal (sa famille, ses pattes) ; la voix de la fiche une
+					// fois par battue (deux pieds posés ensemble, le trot, l'amble : un peu plus fort), et chaque pied posé sonne sur
+					// le bloc qui est sous lui
+					MontureAllure.Moteur eng = voice == f ? m.gaitEngine : m.animalGaitEngine;
+					double weight = MontureAllure.weight(style, eng != null ? eng.legLength() : 1);
+					double vol = MontureAllure.stepVolume(style, vr, walk, weight);
+					double pitch = MontureAllure.stepPitch(style, weight);
 					String pas = voice.son("pas");
 					if (pas != null) {
-						play(world, pas, w[0], w[1], w[2], vol * volume, pitch);
-					} else {
-						blockStep(world, w[0], w[1], w[2], vol * volume, pitch);
+						double[] w = pose.toWorld(ax, 0.1, az);
+						play(world, pas, w[0], w[1], w[2], (float) (vol * (Integer.bitCount(down) > 1 ? 1.2 : 1.0)) * volume, (float) (pitch + 0.12 * RANDOM.nextDouble()));
+					}
+					double[] rest = new double[2];
+					for (int i = 0; i < 4; i++) {
+						if ((down & (1 << i)) == 0) {
+							continue;
+						}
+						double fxx = ax, fzz = az;
+						if (eng != null && eng.footRest(i, rest)) {
+							fxx += rest[0];
+							fzz += rest[1];
+						}
+						double[] w = pose.toWorld(fxx, 0.1, fzz);
+						blockStep(world, w[0], w[1], w[2], (float) (vol * (pas != null ? 0.6 : 1.0)) * volume, (float) (pitch + 0.1 * RANDOM.nextDouble()));
 					}
 				}
 			}
