@@ -224,8 +224,8 @@ def build():
     m.box(shaft, "volee", (-0.98, 0.3, zv - 0.06), (0.98, 0.42, zv + 0.06), "beam")
     tipz = HITCH[2] - 0.9
     for sx in (-1, 1):
-        a = np.array([sx * 0.9, 0.36, zv])        # brancards ecartes : l'ours (0,83 de demi-largeur) passe entre
-        b = np.array([sx * 1.0, 1.25, tipz])
+        a = np.array([sx * 0.92, 0.36, zv])       # brancards ecartes : l'ours (0,83 de demi-largeur) passe entre
+        b = np.array([sx * 1.03, 1.25, tipz])
         at = L.bent_beam(m, shaft, "brancard", a, b, (0, -0.14, 0), 0.13, 0.14, "lbeam")  # 1.50.2 : cintres, bas sous le pare-choc
         m.box(shaft, "bout", (b[0] - 0.09, b[1] - 0.09, b[2] - 0.11), (b[0] + 0.09, b[1] + 0.09, b[2] + 0.03), "gold")
         for t in (0.35, 0.68):
@@ -234,7 +234,7 @@ def build():
                   "iron")
         lo, hi = sorted((sx * 0.98, sx * 1.02))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
-    pal = at(0.2)
+    pal = at(0.07)      # 1.51 : recule pres de la volee, hors de portee des pattes arriere de l'ours
     m.box(shaft, "palonnier", (-0.84, pal[1] - 0.06, pal[2] - 0.06), (0.84, pal[1] + 0.06, pal[2] + 0.06), "beam")
     m.marker("hitch_0", HITCH, root)
 
