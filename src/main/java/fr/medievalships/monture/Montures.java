@@ -156,6 +156,7 @@ public final class Montures implements ModInitializer {
 		ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> MontureManager.dismiss(player.getUuid(), "dimension"));
 		// une caravane invoquée : la monture du même joueur est renvoyée (une seule à la fois)
 		CaravanApi.SUMMONED.register((caravan, owner) -> MontureManager.dismiss(owner.getUuid(), "caravane"));
+		MontureVies.register(); // 1.51.0 (équipe Z) : le principe « Zelda » (le sifflet, la caresse, la destination, les liens)
 	}
 
 	private static void registerItem(String id) {

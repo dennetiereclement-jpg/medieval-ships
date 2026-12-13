@@ -81,6 +81,13 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	private static final TrackedData<Float> ENGINE = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Float> IMPACT = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.FLOAT);
 	private static final TrackedData<Long> IMPACT_TIME = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.LONG);
+	// 1.51.0 (équipe Z) : le principe « Zelda » (MontureVie) : la dernière réaction (MontureSignal.cue) et son instant, l'état
+	// de conduite empaqueté (MontureSignal.etat), le niveau du lien (-1 : aucun) et la destination ("x z", "" : aucune)
+	private static final TrackedData<Integer> Z_CUE = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Long> Z_CUE_TIME = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.LONG);
+	private static final TrackedData<Integer> Z_ETAT = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.INTEGER);
+	private static final TrackedData<Float> Z_LIEN = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<String> Z_DEST = DataTracker.registerData(MontureEntity.class, TrackedDataHandlerRegistry.STRING);
 
 	/** Client : appelé à chaque tick de chaque monture (sons, fumée), posé par le client. */
 	public static volatile Consumer<MontureEntity> clientTicker;
@@ -88,6 +95,9 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	/** Les données du rendu pour cette monture (client seulement). */
 	@Nullable
 	public Object renderData;
+	/** 1.51.0 (équipe Z) : ce que le client garde des réactions de cette monture (client seulement). */
+	@Nullable
+	public Object vieClient;
 
 	// ---- serveur
 	@Nullable
@@ -99,6 +109,8 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	@Nullable
 	private Object motionSettings;
 	private final CaravanGears gears = new CaravanGears();
+	/** 1.51.0 (équipe Z) : le principe « Zelda » (le sifflet, l'élan, la route, le lien, la peur, la destination...). */
+	private final MontureVie vie = new MontureVie(this);
 	private final int[] seatEntity = {-1, -1, -1, -1, -1};
 	private int pendingSeat = -1;
 	private final Map<Integer, Integer> lastSeat = new HashMap<>();
@@ -153,6 +165,11 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		builder.add(ENGINE, 0f);
 		builder.add(IMPACT, 0f);
 		builder.add(IMPACT_TIME, -1L);
+		builder.add(Z_CUE, 0); // 1.51.0 (équipe Z)
+		builder.add(Z_CUE_TIME, -1L);
+		builder.add(Z_ETAT, 0);
+		builder.add(Z_LIEN, -1f);
+		builder.add(Z_DEST, "");
 	}
 
 	@Override
@@ -298,6 +315,9 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 
 	@Override
 	public boolean isImmuneToExplosion(Explosion explosion) {
+		if (getEntityWorld() instanceof ServerWorld sw) {
+			vie.explosion(sw, explosion); // 1.51.0 (équipe Z) : un écart à l'explosion
+		}
 		return true;
 	}
 
@@ -442,6 +462,7 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		// le traîneau : la neige et la glace sous ses patins ; le chariot à voile : le vent du monde
 		m.terrainFactor = f.terrain() != null ? sledFactor(world, m, f.terrain()) : 1.0;
 		lastTerrainFactor = m.terrainFactor;
+		m.terrainFactor *= vie.terrain(terrain, m, ms); // 1.51.0 (équipe Z) : les pentes et les gués
 		if (f.propulsion() == MontureFiche.Propulsion.VENT) {
 			MontureWind.Wind w = MontureWind.at(world.getTime(), world.getRainGradient(1f), world.getThunderGradient(1f), ms.ventRotationMinutes, ms.ventForce);
 			double eff = MontureWind.efficiency(m.yaw, w.yaw());
@@ -451,14 +472,17 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		Entity driver = seatEntity[0] >= 0 ? world.getEntityById(seatEntity[0]) : null;
 		boolean driven = driver instanceof ServerPlayerEntity sp && sp.getVehicle() == this && isOwner(sp);
 		MontureMotion.Input input = MontureMotion.Input.NONE;
+		boolean zSprint = false; // 1.51.0 (équipe Z) : Sprint pressé (l'élan), la direction du conducteur
+		int zManual = 0;
 		if (driven) {
 			PlayerInput in = ((ServerPlayerEntity) driver).getPlayerInput();
 			double steer = (in.right() ? 1 : 0) - (in.left() ? 1 : 0);
+			zManual = (int) steer;
 			boolean forwardPress = false, backPress = false;
 			if (driver instanceof CaravanInputLatch latch) {
 				forwardPress = latch.medievalships$takeForwardPress();
 				backPress = latch.medievalships$takeBackPress();
-				latch.medievalships$takeSprintPress();
+				zSprint = latch.medievalships$takeSprintPress();
 			}
 			if (gearMode(settings) == CaravanGears.Mode.PALIERS) {
 				gears.tick(in.forward(), in.backward(), forwardPress, backPress, m.speed);
@@ -476,10 +500,15 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 				input = new MontureMotion.Input(testDriveSpeed, 0, testDriveSteer, true, false);
 			}
 		}
+		// 1.51.0 (équipe Z) : l'élan, la route, la destination ; sans conducteur l'appel et le suivi ; la peur
+		ServerPlayerEntity zDriver = driven ? (ServerPlayerEntity) driver : null;
+		input = vie.tick(world, terrain, m, ms, f, v, zDriver, input, zManual, zSprint, gears, gearMode(settings) == CaravanGears.Mode.PALIERS,
+				!driven && input.driver());
 		m.tick(input, terrain);
 		if (driven && gearMode(settings) == CaravanGears.Mode.MAINTENIR) {
 			gears.follow(m.speed, v.pas() / 20.0, (v.pas() + v.course()) / 40.0, v.course() / 20.0);
 		}
+		vie.after(world, m, ms, f, zDriver, gears); // 1.51.0 (équipe Z) : le lien, les réactions, ce que les clients voient
 		setPosition(m.x, m.y, m.z);
 		setYaw(m.yaw);
 		dataTracker.set(YAW, m.yaw);
@@ -967,6 +996,12 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 		if (player.getVehicle() == this) {
 			return ActionResult.PASS;
 		}
+		if (!getEntityWorld().isClient() && player instanceof ServerPlayerEntity zp) {
+			ActionResult care = vie.interact(zp, hand); // 1.51.0 (équipe Z) : une caresse, un repas, un nom (null : monter, comme avant)
+			if (care != null) {
+				return care;
+			}
+		}
 		if (player.isSneaking() || player.getStackInHand(hand).getItem() instanceof MontureItem) {
 			return ActionResult.PASS;
 		}
@@ -1162,5 +1197,46 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	@Override
 	public boolean onLand() {
 		return true;
+	}
+
+	// ------------------------------------------------------------------ 1.51.0 (équipe Z) : le principe « Zelda »
+
+	/** Serveur : le principe « Zelda » de cette monture (le sifflet, l'élan, le lien, la peur, la destination). */
+	public MontureVie vie() {
+		return vie;
+	}
+
+	/** Serveur : ce que les clients voient du principe « Zelda » (chaque valeur n'est envoyée que si elle change). */
+	void zSync(int cue, long cueTime, int etat, float lien, String dest) {
+		dataTracker.set(Z_CUE, cue);
+		dataTracker.set(Z_CUE_TIME, cueTime);
+		dataTracker.set(Z_ETAT, etat);
+		dataTracker.set(Z_LIEN, lien);
+		dataTracker.set(Z_DEST, dest == null ? "" : dest);
+	}
+
+	/** La dernière réaction ({@code MontureSignal.cue} : son genre et où elle regarde). */
+	public int zCue() {
+		return dataTracker.get(Z_CUE);
+	}
+
+	/** L'instant de la dernière réaction (ticks du monde ; -1 : aucune). */
+	public long zCueTime() {
+		return dataTracker.get(Z_CUE_TIME);
+	}
+
+	/** L'état de conduite empaqueté ({@code MontureSignal.etat} : les crans d'élan, la route, l'allure...). */
+	public int zEtat() {
+		return dataTracker.get(Z_ETAT);
+	}
+
+	/** Le niveau du lien (cœurs pleins plus la part du suivant, 0..5 ; -1 : une monture qui ne s'attache pas). */
+	public float zLien() {
+		return dataTracker.get(Z_LIEN);
+	}
+
+	/** La destination ("x z" ; "" : aucune). */
+	public String zDest() {
+		return dataTracker.get(Z_DEST);
 	}
 }

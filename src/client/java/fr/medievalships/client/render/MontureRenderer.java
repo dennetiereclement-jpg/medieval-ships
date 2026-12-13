@@ -140,6 +140,7 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		r.rough = 0;
 		r.air = entity.air();
 		r.details = details;
+		fr.medievalships.client.monture.MontureVieClient.fill(entity, r, tickProgress); // 1.51.0 (équipe Z) : les réactions
 		// les animaux attelés : un peu tournés dans les virages (les brancards suivent)
 		float artTarget = (float) MathHelper.clamp(entity.steer() * 14.0 * Math.min(1.0, 0.3 + ratio), -15, 15);
 		v.articulation += (artTarget - v.articulation) * 0.15f;

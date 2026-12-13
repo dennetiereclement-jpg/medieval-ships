@@ -336,7 +336,7 @@ public final class MontureVoix {
 	 * vapeur pour une bête à vapeur (fumée {@code vapeur}), des pistons et engrenages pour une bête mécanique ; un repas de
 	 * métal fait le bruit d'une réparation.
 	 */
-	static List<Couche> meca(MontureFiche f, Evenement e) {
+	public static List<Couche> meca(MontureFiche f, Evenement e) {
 		if (f.sorte() != MontureFiche.Sorte.ANIMAL) {
 			return List.of();
 		}

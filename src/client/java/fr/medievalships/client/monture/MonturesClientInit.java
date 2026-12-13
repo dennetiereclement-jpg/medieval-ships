@@ -93,5 +93,6 @@ public final class MonturesClientInit implements ClientModInitializer {
 				MontureFiches.replace(MontureFiches.scanMods(), "mods");
 			}
 		});
+		MontureVieClient.init(); // 1.51.0 (équipe Z) : les réactions, les voix, la caresse, le HUD, les liens
 	}
 }

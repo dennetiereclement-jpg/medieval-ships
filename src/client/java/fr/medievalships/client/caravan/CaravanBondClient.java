@@ -43,6 +43,11 @@ public final class CaravanBondClient {
 	/** The key held: one stroke asked every this many ticks at most (the server keeps its own delay). */
 	private static final int SEND_GAP = 10;
 	private static int sendCooldown;
+	/**
+	 * 1.51.0 (équipe Z) : la même touche flatte la monture que le joueur conduit (posé par le client des montures ; vrai : une
+	 * caresse demandée). Appelé seulement quand il ne conduit pas de caravane.
+	 */
+	public static volatile java.util.function.BooleanSupplier otherPet;
 
 	private CaravanBondClient() {
 	}
@@ -72,6 +77,8 @@ public final class CaravanBondClient {
 				ClientPlayNetworking.send(CaravanPetPayload.INSTANCE);
 				petsSent++;
 				sendCooldown = SEND_GAP;
+			} else if (sendCooldown == 0 && otherPet != null && otherPet.getAsBoolean()) {
+				sendCooldown = SEND_GAP; // 1.51.0 (équipe Z): the monture driven
 			}
 		}
 	}
