@@ -65,10 +65,12 @@ PAL = {
     "wood": ramp("2e1608", "4c2a0e", "6a4016", "885822", "a4702e", "c08a3e"),
     "wood_l": ramp("54300c", "804e16", "a86e22", "c88e32", "e0aa46", "f0c464"),
     "wood_d": ramp("1e1006", "301a0a", "442810", "5a3818", "704a22", "86602e"),
-    "wood_r": ramp("3a1408", "5a220e", "7a3414", "96461c", "ae5a26", "c47034"),
-    "roof": ramp("461a06", "70300c", "9a4812", "c0661c", "dc862c", "eeaa48"),
+    # 1.51 (V2, passe 2) : bois rouge plus profond et toit rouge-orangé, comme sur les cases
+    "wood_r": ramp("2c0c06", "48160a", "642210", "823018", "9c4220", "b4562a"),
+    "roof": ramp("3e1006", "64200c", "8a3412", "ac4c1a", "c86a26", "e08c3c"),
     "cloth": ramp("320a06", "52120c", "721c14", "90281c", "aa3826", "c24e32"),
-    "canvas": ramp("8a7a5c", "ad9d7e", "c9b994", "ddd0ae", "ece2c6", "f8f2e0"),
+    # 1.51 (V2, passe 2) : toile crème chaude (case 20)
+    "canvas": ramp("a0844c", "c2a468", "dcc086", "eed6a2", "f8e8be", "fef6dc"),
     "leather": ramp("340e08", "541810", "742416", "90321e", "a84228", "be5834"),
     "steel": ramp("4c4c4a", "6a6a66", "888882", "a6a69e", "c2c2ba", "deded6"),
     "tire": ramp("121110", "1c1a18", "272421", "34302b", "433e37", "554f46"),
@@ -135,10 +137,17 @@ class Tile:
             self.v[i:self.h - i, self.w - 1 - i] -= f * 0.8
 
     def quant(self, pal):
+        """1.51 (V2, passe 2) : la rampe de 6 tons est affinée en 11 demi-tons (comme le peintre « peint » des
+        animaux) ; l'indice rendu reste celui de la rampe de 6 tons (pour les décors qui s'en servent)."""
         p = PAL[pal] if isinstance(pal, str) else pal
-        idx = np.clip(np.round(self.v * (len(p) - 1)), 0, len(p) - 1).astype(int)
-        self.rgb = p[idx]
-        return idx
+        n = len(p)
+        f = np.clip(self.v * (n - 1), 0, n - 1)
+        fi = np.clip(np.round(f * 2) / 2, 0, n - 1)
+        lo = np.floor(fi).astype(int)
+        hi = np.minimum(lo + 1, n - 1)
+        a = (fi - lo)[..., None]
+        self.rgb = p[lo] * (1 - a) + p[hi] * a
+        return np.clip(np.round(f), 0, n - 1).astype(int)
 
     # -- dessin direct
     def px(self, x, y, col):
@@ -202,111 +211,128 @@ def _grain_axis(t):
 
 
 def m_planks(t, pal, axis=None, plank=None, knots=True, seams=True):
+    """Planches peintes (1.51, V2, passe 2) : fil net à deux ou trois tons par bandes de rangées, veines sombres
+    rompues, taches douces allongées, joints sombres soulignés d'un trait clair, liseré clair en haut (biseau)."""
     axis = _grain_axis(t) if axis is None else axis
     w, h = t.w, t.h
+    n, L = (h, w) if axis == 0 else (w, h)
+    t.v[:] = 0.5
     if axis == 0:
-        t.noise(0.10, cu=max(6, w / 3), cv=1.0)
-        t.noise(0.06)
-        across, n = np.arange(h), h
+        t.noise(0.06, cu=max(6, w / 2), cv=2.0)
     else:
-        t.noise(0.10, cu=1.0, cv=max(6, h / 3))
-        t.noise(0.06)
-        across, n = np.arange(w), w
+        t.noise(0.06, cu=2.0, cv=max(6, h / 2))
+    t.noise(0.018)
+    # fil : un ton parmi trois par bande de 1 à 3 rangées
+    tones = (-0.06, 0.0, 0.05)
+    row = np.zeros(n)
+    i = 0
+    while i < n:
+        k = int(t.rng.integers(1, 4))
+        row[i:i + k] = tones[int(t.rng.integers(0, 3))]
+        i += k
+    # veines sombres rompues (traits de 3 à 9 texels le long du fil)
+    vein = np.zeros((n, L))
+    for _ in range(max(1, n * L // 40)):
+        r = int(t.rng.integers(0, n))
+        a = int(t.rng.integers(0, max(1, L - 2)))
+        vein[r, a:a + int(t.rng.integers(3, 10))] = -0.09
+    field = row[:, None] + vein
+    t.v += field if axis == 0 else field.T
     pw = plank or max(5, min(9, n // 2 if n >= 10 else n))
-    # stries du fil
-    streak = t.rng.random(n) < 0.18
-    for i in np.nonzero(streak)[0]:
-        if axis == 0:
-            t.v[i, :] -= 0.07
-        else:
-            t.v[:, i] -= 0.07
     if seams and n >= 8:
         off = int(t.rng.integers(0, pw))
-        for i in across:
-            if (i + off) % pw == 0 and 0 < i < n - 1:
+        for i in range(1, n - 1):
+            if (i + off) % pw == 0:
                 if axis == 0:
-                    t.v[i, :] -= 0.24
-                    if i + 1 < h:
-                        t.v[i + 1, :] += 0.06
+                    t.v[i, :] -= 0.26
+                    t.v[i + 1, :] += 0.07
                 else:
-                    t.v[:, i] -= 0.24
-                    if i + 1 < w:
-                        t.v[:, i + 1] += 0.06
+                    t.v[:, i] -= 0.26
+                    t.v[:, i + 1] += 0.07
         # joints en bout de planche
-        L = w if axis == 0 else h
         if L >= 24:
             for k in range(0, n, pw):
                 cut = int(t.rng.integers(L // 4, 3 * L // 4))
                 if axis == 0:
-                    t.v[k:k + pw, cut] -= 0.28
+                    t.v[k:k + pw, cut] -= 0.26
+                    t.v[k:k + pw, min(L - 1, cut + 1)] += 0.05
                 else:
-                    t.v[cut, k:k + pw] -= 0.28
-    if knots and w * h > 200:
-        for _ in range(int(w * h / 500) + (1 if t.rng.random() < 0.5 else 0)):
-            x, y = int(t.rng.integers(1, max(2, w - 2))), int(t.rng.integers(1, max(2, h - 2)))
-            t.v[y, x] -= 0.3
-            if x + 1 < w:
-                t.v[y, x + 1] -= 0.18
-    t.bevel(0.12)
+                    t.v[cut, k:k + pw] -= 0.26
+                    t.v[min(L - 1, cut + 1), k:k + pw] += 0.05
+    if knots and w * h > 260:
+        for _ in range(int(w * h / 700) + (1 if t.rng.random() < 0.4 else 0)):
+            x, y = int(t.rng.integers(2, max(3, w - 3))), int(t.rng.integers(2, max(3, h - 3)))
+            t.v[y, x] -= 0.24
+            t.v[y, min(w - 1, x + 1)] -= 0.16
+            t.v[max(0, y - 1), x] += 0.06
+    t.bevel(0.14)
     t.quant(pal)
 
 
 def m_metal(t, pal="iron", rivets=True, rust=0.10, streaks=True):
-    t.noise(0.07, cu=4, cv=4)
-    t.noise(0.05)
+    # 1.51 (V2, passe 2) : fer sombre propre : taches douces, grain fin léger, arête haute claire
+    t.noise(0.06, cu=5, cv=5)
+    t.noise(0.022)
     if streaks:
-        # coulures verticales
-        for _ in range(max(1, t.w // 6)):
+        # coulures verticales, discrètes
+        for _ in range(max(1, t.w // 10)):
             x = int(t.rng.integers(0, t.w))
             y0 = int(t.rng.integers(0, max(1, t.h)))
-            t.v[y0:, x] -= 0.05
-    t.bevel(0.18, width=2 if min(t.w, t.h) >= 10 else 1)
+            t.v[y0:, x] -= 0.035
+    t.bevel(0.22, width=2 if min(t.w, t.h) >= 10 else 1)
     idx = t.quant(pal)
     if rust:
         # rouille et laiton terni en petites taches (jamais de grandes plaques), plus denses vers le bas et les bords
         bias = np.linspace(0.0, 1.0, t.h)[:, None] * 0.6 + 0.4
         edge = np.zeros((t.h, t.w))
         edge[:2, :] = edge[-2:, :] = edge[:, :2] = edge[:, -2:] = 0.6
-        # 1.51 (V2) : métal plus propre, comme sur les cases : moitié moins de taches de rouille
-        prob = (rust * 0.55 * bias + rust * edge * 0.5) * 0.5
+        # 1.51 (V2) : métal plus propre, comme sur les cases : moins de taches de rouille (passe 2 : encore moins,
+        # et plus sombres)
+        prob = (rust * 0.55 * bias + rust * edge * 0.5) * 0.3
         m = t.rng.random((t.h, t.w)) < prob
         # quelques taches de 2 texels
         m2 = np.zeros_like(m)
         m2[:, 1:] = m[:, :-1] & (t.rng.random((t.h, t.w - 1)) < 0.4)
         m |= m2
         r = PAL["rust"]
-        ri = np.clip(idx[m] - 1 + t.rng.integers(0, 3, size=idx[m].shape), 0, 5)
+        ri = np.clip(idx[m] - 1 + t.rng.integers(0, 2, size=idx[m].shape), 0, 4)
         t.rgb[m] = r[ri]
     if rivets and t.w >= 8 and t.h >= 8:
         for x, y in ((2, 2), (t.w - 4, 2), (2, t.h - 4), (t.w - 4, t.h - 4)):
             t.rivet(x, y, pal if pal in ("iron", "iron_d", "steel") else "iron")
-        if t.w >= 28:
-            for x in range(10, t.w - 8, 10):
+        if t.w >= 40:
+            for x in range(16, t.w - 12, 16):
                 t.rivet(x, 2, "iron")
                 t.rivet(x, t.h - 4, "iron")
-        if t.h >= 28:
-            for y in range(10, t.h - 8, 10):
+        if t.h >= 40:
+            for y in range(16, t.h - 12, 16):
                 t.rivet(2, y, "iron")
                 t.rivet(t.w - 4, y, "iron")
 
 
 def m_shiny(t, pal="gold", rivets=False):
-    t.noise(0.05, cu=3, cv=3)
-    t.noise(0.04)
-    # reflet diagonal
+    # 1.51 (V2, passe 2) : laiton et or à reflet : clair en haut, sombre en bas, une bande de reflet en biais,
+    # arête haute au ton le plus clair, à peine patiné
+    t.v[:] = 0.56
+    t.noise(0.04, cu=3, cv=3)
+    t.noise(0.015)
     yy, xx = np.mgrid[0:t.h, 0:t.w]
-    d = (xx + yy) / max(1, t.w + t.h)
-    t.v += 0.08 * np.cos(d * 9.0)
-    t.bevel(0.22, width=2 if min(t.w, t.h) >= 8 else 1)
+    t.v += np.linspace(0.12, -0.14, t.h)[:, None]
+    c = (t.w + t.h) * (0.32 + 0.2 * t.rng.random())
+    bw = max(1.5, 0.16 * (t.w + t.h))
+    t.v += 0.2 * np.exp(-(((xx * 0.7 + yy) - c) / bw) ** 2)
+    t.bevel(0.26, width=2 if min(t.w, t.h) >= 8 else 1)
+    if t.h >= 3:
+        t.v[0, :] += 0.12
     t.quant(pal)
     if t.w * t.h > 60:
         # quelques taches de patine
-        m = t.rng.random((t.h, t.w)) < 0.04
+        m = t.rng.random((t.h, t.w)) < 0.012
         t.rgb[m] = PAL[pal][1]
         if pal == "brass":
-            # 1.50.3 : laiton patiné, taches vert-de-gris
-            m2 = (t.rng.random((t.h, t.w)) < 0.05) & ~m
-            t.rgb[m2] = t.rgb[m2] * 0.55 + np.array([86.0, 104.0, 70.0]) * 0.45
+            # 1.50.3 : laiton patiné, taches vert-de-gris (1.51, passe 2 : rares)
+            m2 = (t.rng.random((t.h, t.w)) < 0.012) & ~m
+            t.rgb[m2] = t.rgb[m2] * 0.6 + np.array([86.0, 104.0, 70.0]) * 0.4
     if rivets and t.w >= 8 and t.h >= 8:
         for x, y in ((2, 2), (t.w - 4, 2), (2, t.h - 4), (t.w - 4, t.h - 4)):
             t.rivet(x, y, pal)
@@ -317,20 +343,22 @@ def m_cloth(t, pal="cloth", folds=True):
         xx = np.arange(t.w)
         ph = t.rng.random() * 6
         t.v += (0.10 * np.sin(xx / 2.6 + ph) + 0.05 * np.sin(xx / 1.3 + ph * 2))[None, :]
-    t.noise(0.06, cu=3, cv=5)
-    t.noise(0.04)
-    t.v += np.linspace(0.06, -0.06, t.h)[:, None]
+    t.noise(0.05, cu=3, cv=5)
+    t.noise(0.02)
+    t.v += np.linspace(0.08, -0.08, t.h)[:, None]
     t.quant(pal)
 
 
 def m_canvas(t, pal="canvas"):
-    t.noise(0.05, cu=4, cv=6)
-    t.noise(0.04)
-    # coutures des laizes
+    # 1.51 (V2, passe 2) : toile crème propre : plis doux verticaux, coutures fines, à peine plus sombre en bas
+    xx = np.arange(t.w)
+    ph = t.rng.random() * 6
+    t.v += (0.05 * np.sin(xx / 3.1 + ph))[None, :]
+    t.noise(0.04, cu=4, cv=6)
+    t.noise(0.015)
     for x in range(8, t.w, 16):
-        t.v[:, x] -= 0.12
-    # salissure vers le bas
-    t.v += np.linspace(0.06, -0.14, t.h)[:, None]
+        t.v[:, x] -= 0.08
+    t.v += np.linspace(0.08, -0.06, t.h)[:, None]
     t.quant(pal)
 
 
@@ -491,47 +519,78 @@ def d_gear(t, frac=0.78, pal="gold"):
     t.mask_paint(full, pal, base=0.62)
 
 
-_LION = """
-.......##.#.##............
-.....#########............
-....###########...........
-...####o#######.#.........
-..##.###########..........
-.#######..######..........
-##..##...#######......##..
-.##.....########.....#..#.
-........#########....#....
-..###..##########.....#...
-.#...#############....#...
-.......###########...#....
-..###...##########..#.....
-.#...#..##########.#......
-.......###########........
-........##########........
-........###########.......
-.......####...######......
-......####.....#####......
-.....####.......####......
-....####........####......
-..######........#####.....
-.#######.......######.....
-"""
+def _lion_big(S=4):
+    """1.51 (V2, passe 2) : lion rampant tourné vers la gauche, dessiné en formes simples (crinière en étoile, gueule
+    ouverte, pattes avant levées à griffes, une patte arrière levée, queue en S à touffe) sur une grille de 120 x 150,
+    agrandie S fois ; réduit ensuite à la taille voulue en gardant ses proportions (l'ancien lion en caractères,
+    étiré en hauteur dans l'écu, ressemblait à un cheval)."""
+    from PIL import ImageDraw
+    W, H = 120 * S, 150 * S
+    im = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(im)
+
+    def P(*pts):
+        return [(x * S, y * S) for x, y in pts]
+
+    def line(pts, w):
+        d.line(P(*pts), fill=255, width=int(w * S), joint="curve")
+        for (x, y) in pts:
+            d.ellipse(P((x - w / 2, y - w / 2), (x + w / 2, y + w / 2)), fill=255)
+
+    cx, cy = 55, 40
+    star = []
+    for k in range(22):
+        a = math.pi * k / 11 - math.pi / 2
+        r = 27 if k % 2 == 0 else 19
+        star.append((cx + r * math.cos(a), cy + r * 1.15 * math.sin(a)))
+    d.polygon(P(*star), fill=255)
+    d.polygon(P((44, 24), (26, 26), (24, 33), (40, 34)), fill=255)
+    d.polygon(P((40, 39), (27, 40), (28, 45), (44, 48)), fill=255)
+    d.polygon(P((25, 34.2), (40, 34.6), (40, 38.6), (27, 39.6)), fill=0)
+    d.polygon(P((42, 50), (72, 48), (88, 90), (97, 112), (68, 121), (58, 98), (44, 72)), fill=255)
+    line([(50, 58), (34, 56), (17, 48)], 10)
+    line([(52, 76), (35, 78), (18, 74)], 10)
+    for (x, y) in ((17, 48), (18, 74)):
+        for dy in (-4, 0, 4):
+            line([(x, y + dy * 0.6), (x - 6, y + dy)], 2.2)
+    line([(72, 108), (54, 124), (44, 140)], 13)
+    line([(44, 140), (30, 142)], 6)
+    line([(84, 110), (90, 128), (88, 144)], 14)
+    line([(88, 144), (104, 146)], 6)
+    for (x, y) in ((30, 142), (104, 146)):
+        sg = -1 if x < 60 else 1
+        for dy in (-3, 0, 3):
+            line([(x, y + dy * 0.4), (x + sg * 5, y + dy)], 2.0)
+    line([(92, 106), (106, 100), (112, 84), (104, 70), (108, 56)], 6)
+    tuft = []
+    for k in range(14):
+        a = math.pi * k / 7
+        r = 9 if k % 2 == 0 else 5
+        tuft.append((109 + r * math.cos(a), 50 + r * math.sin(a)))
+    d.polygon(P(*tuft), fill=255)
+    eye = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(eye).ellipse(P((43, 27), (48, 32)), fill=255)
+    return im, eye
+
+
+_LION_IMG = []
 
 
 def lion_mask(w, h):
-    rows = [r for r in _LION.strip("\n").split("\n")]
-    H0, W0 = len(rows), max(len(r) for r in rows)
+    """Masque du lion (et de son œil) dans un cadre w x h : proportions gardées, centré."""
+    if not _LION_IMG:
+        _LION_IMG.extend(_lion_big())
+    big, beye = _LION_IMG
+    W0, H0 = big.size
+    s = min(w / W0, h / H0)
+    mw, mh = max(1, int(round(W0 * s))), max(1, int(round(H0 * s)))
+    ox, oy = (w - mw) // 2, (h - mh) // 2
+    a = np.asarray(big.resize((mw, mh), Image.BOX), float) / 255.0
+    e = np.asarray(beye.resize((mw, mh), Image.BOX), float) / 255.0
     m = np.zeros((h, w), bool)
     eye = np.zeros((h, w), bool)
-    for j in range(h):
-        for i in range(w):
-            sj = min(H0 - 1, int((j + 0.5) * H0 / h))
-            si = min(W0 - 1, int((i + 0.5) * W0 / w))
-            ch = rows[sj][si] if si < len(rows[sj]) else "."
-            if ch in "#o":
-                m[j, i] = True
-            if ch == "o":
-                eye[j, i] = True
+    m[oy:oy + mh, ox:ox + mw] = a > 0.45
+    eye[oy:oy + mh, ox:ox + mw] = (e > 0.35) & (a > 0.45)
     return m, eye
 
 
@@ -1057,13 +1116,22 @@ class Model:
                 DECALS[d](t)
             tile = t.image()
             # 1.50.2 (équipe V2) : faces latérales ombrées vers le bas, reflet sur la rangée du haut (le biseau)
-            if fcs == "side" and mat not in ("glow", "fire", "black") and th >= 3:
+            # 1.51 (V2, passe 2) : comme le peintre des animaux : liseré clair en haut, plus sombre en bas sur près de
+            # la moitié de la face ; dessus un peu plus clair, dessous sombre
+            lit = mat not in ("glow", "fire", "black")
+            if fcs == "side" and lit and th >= 3:
                 f = np.ones(th)
-                n = max(1, th // 3)
-                f[th - n:] = np.linspace(1.0, 0.8, n)
-                f[-1] = min(f[-1], 0.7)  # 1.50.3 : ombre de contact sous les volumes
-                f[0] = 1.12
+                n = max(1, int(round(th * 0.45)))
+                f[th - n:] = np.linspace(1.0, 0.76, n)
+                f[-1] = min(f[-1], 0.66)  # 1.50.3 : ombre de contact sous les volumes
+                f[0] = 1.16
+                if th >= 8:
+                    f[1] = max(f[1], 1.05)
                 tile[..., :3] = np.clip(tile[..., :3].astype(float) * f[:, None, None], 0, 255).astype(np.uint8)
+            elif fcs == "down" and lit:
+                tile[..., :3] = (tile[..., :3].astype(float) * 0.74).astype(np.uint8)
+            elif fcs == "up" and lit:
+                tile[..., :3] = np.clip(tile[..., :3].astype(float) * 1.04, 0, 255).astype(np.uint8)
             px, py = place[key]
             img[py:py + th, px:px + tw] = tile
         self.atlas = img
@@ -1186,7 +1254,7 @@ def write_fiche(mid, fiche):
 
 # ---------------------------------------------------------------- primitives
 def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-          rim_th=None, hub_r=None, cap="iron", tread=True, flange=None, bolts=4):
+          rim_th=None, hub_r=None, cap="iron", tread=True, flange=None, bolts=4, flange_th=1.0, spoke_w=None):
     """Roue à rayons tournant autour de l'axe X : groupe wheel_<name>, pivot au moyeu.
 
     Jante en n_seg tronçons tournés, rayons, moyeu à deux étages et boulon ; flange : bande intérieure (laiton) ;
@@ -1210,11 +1278,11 @@ def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="g
         for k in range(n_seg):
             a = 360.0 * k / n_seg + 180.0 / n_seg
             d = 0.0 if k % 2 == 0 else 0.25
-            g.box("cercle_%d" % k, (cx - hw * 0.6 + d, cy + fr - 1.0, cz - fl / 2), (cx + hw * 0.6 - d, cy + fr, cz + fl / 2),
+            g.box("cercle_%d" % k, (cx - hw * 0.6 + d, cy + fr - flange_th, cz - fl / 2), (cx + hw * 0.6 - d, cy + fr, cz + fl / 2),
                   flange, rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
     hr = hub_r or max(1.5, radius * 0.26)
     sl = radius - rt * 0.6
-    sw = max(0.8, min(1.4, radius * 0.12))
+    sw = spoke_w or max(0.8, min(1.4, radius * 0.12))
     for k in range(max(1, n_spokes // 2)):
         a = 360.0 * k / n_spokes
         g.box("rayon_%d" % k, (cx - sw * 0.45, cy - sl, cz - sw / 2), (cx + sw * 0.45, cy + sl, cz + sw / 2),

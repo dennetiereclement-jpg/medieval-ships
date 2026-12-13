@@ -3,9 +3,10 @@
     python3 tools/montures/V2/locomobile.py
 
 Image de référence : case 16 de la planche des véhicules. Avant vers -Z, gauche vers -X (repère des caravanes).
-De l'avant vers l'arrière : chasse-pierres à barreaux, caisson avant (fenêtre allumée, engrenage d'or au flanc, phare
-au coin), cheminée à huit pans, collerette et couronne évasée, chaudière en fer noirci cerclée de laiton, foyer à fenêtre ardente,
-cabine de bois rouge à filigrane d'or, toit cintré orange, sifflet en anse, pistons verticaux au pied de la cabine.
+De l'avant vers l'arrière : chasse-pierres à barreaux sous une lisse d'or, caisson avant (fenêtre allumée, engrenage
+d'or au flanc, phare au coin), cheminée carrée à étages (1.51, passe 2), chaudière en fer noirci à quatre cerclages de
+laiton, dôme et conduites de laiton, foyer à fenêtre ardente, cabine de bois rouge à filigrane d'or, toit bombé rouge à
+nervures d'or, sifflet en anse, pistons verticaux au pied de la cabine.
 Petites roues directrices à l'avant (steer_fl / steer_fr), grandes roues motrices à l'arrière.
 """
 import os
@@ -33,18 +34,27 @@ def build():
     body.box("ventre", (-8, 10.5, -14), (8, 15.5, 12), "iron_d")
     for sx in (-1, 1):
         body.box("tampon", (sx * 9.5 - 1.6, 13.2, -33), (sx * 9.5 + 1.6, 16.0, -31), "brass")
+    # 1.51 (V2, passe 2) : poutres de fer le long des flancs, entre les roues, sur deux consoles d'or (la caisse paraît
+    # plus massive, comme sur la case)
+    for sx in (-1, 1):
+        x0, x1 = (-14.4, -12.0) if sx < 0 else (12.0, 14.4)
+        body.box("poutre_flanc", (x0, 13.0, 0.2), (x1, 16.6, 9.6), {"*": "iron", "up": "iron_d"})
+        for zc in (1.4, 7.0):
+            body.box("poutre_console", (x0 - 0.2 if sx < 0 else x0, 12.6, zc), (x1 if sx < 0 else x1 + 0.2, 17.2, zc + 1.2), "gold")
 
     # ------------------------------------------------------------ chasse-pierres (barreaux inclinés)
     cc = body.group("chasse_pierres", (0, 13, -31))
-    cc.box("lisse", (-12.0, 11.4, -32.2), (12.0, 13.0, -30.8), "iron")
+    # 1.51 (V2, passe 2) : chasse-pierres de la case : barreaux épais presque couchés (-34° au lieu de -50°), lisse
+    # haute et traverse basse d'or
+    cc.box("lisse", (-12.4, 11.2, -32.4), (12.4, 13.2, -30.6), "gold")
     # 1.50.3 : lames plates en éventail (chacune tournée vers l'extérieur en proportion de sa place)
-    for i, x in enumerate((-10.5, -7.0, -3.5, 0.0, 3.5, 7.0, 10.5)):
-        cc.box("barreau_%d" % i, (x - 0.9, 11.7, -46.0), (x + 0.9, 12.4, -31.5), "iron_plain",
-               rot=(-50, -2.0 * x, 0), origin=(x, 12.0, -31.5), seed=i % 2)
-    cc.box("pied", (-14.6, 0.6, -41.4), (14.6, 1.8, -40.2), "iron")
+    for i, x in enumerate((-9.6, -5.76, -1.92, 1.92, 5.76, 9.6)):
+        cc.box("barreau_%d" % i, (x - 0.85, 11.4, -46.0), (x + 0.85, 12.8, -31.5), "iron_plain",
+               rot=(-34, -1.6 * x, 0), origin=(x, 12.0, -31.5), seed=i % 2)
+    cc.box("pied", (-13.4, 3.4, -43.6), (13.4, 4.8, -42.2), "gold")
     for sx in (-1, 1):
         cc.box("joue", (sx * 12.0 - 0.6, 11.4, -46.0), (sx * 12.0 + 0.6, 12.8, -31.5), "iron",
-               rot=(-50, -sx * 24.0, 0), origin=(sx * 12.0, 12.1, -31.5))
+               rot=(-34, -sx * 20.0, 0), origin=(sx * 12.0, 12.1, -31.5))
 
     # ------------------------------------------------------------ caisson avant
     # 1.50.3 : caisson aux quatre arêtes abattues (biseaux d'or), corniche biseautée
@@ -76,12 +86,21 @@ def build():
     # tronc de cône de huit plaques inclinées)
     ch = body.group("cheminee", (0, 32, -21.8))
     CZ = -21.8
-    V.octo_y(ch, "pied", 32.0, 35.0, 0, CZ, 4.2, "iron_dr")
-    V.octo_y(ch, "collerette", 35.0, 37.2, 0, CZ, 5.2, "iron_dr")
-    V.octo_y(ch, "fut", 37.2, 55.2, 0, CZ, 3.0, "iron_d")
-    V.octo_y(ch, "bague", 45.0, 46.2, 0, CZ, 3.6, "iron")
-    V.frustum_y(ch, "evase", 55.0, 59.6, 0, CZ, 3.1, 5.4, 8, 1.0, "iron_dr")
-    V.octo_y(ch, "chapeau_haut", 59.6, 61.0, 0, CZ, 6.0, {"*": "iron_d", "up": "black"})
+    # 1.51 (V2, passe 2) : cheminée carrée étagée comme sur la case (plus de couronne évasée) : socle large, fût
+    # carré à deux bagues, chapeau en deux gradins, bouche noire
+    def carre(nm, y0, y1, r, mat):
+        return ch.box(nm, (-r, y0, CZ - r), (r, y1, CZ + r), mat)
+    carre("pied", 32.0, 35.6, 4.8, "iron_dr")
+    carre("pied_haut", 35.6, 37.0, 4.0, "iron")
+    carre("fut", 37.0, 56.0, 3.1, {"*": "iron_d", "up": "black"})
+    carre("bague", 44.4, 45.8, 3.6, "iron_plain")
+    carre("bague_haut", 52.4, 53.6, 3.6, "brass")
+    carre("chapeau", 56.0, 58.0, 4.4, "iron")
+    ch.box("chapeau_haut_n", (-4.9, 58.0, CZ - 4.9), (4.9, 61.0, CZ - 3.7), "iron_d")
+    ch.box("chapeau_haut_s", (-4.9, 58.0, CZ + 3.7), (4.9, 61.0, CZ + 4.9), "iron_d")
+    ch.box("chapeau_haut_o", (-4.9, 58.04, CZ - 3.7), (-3.7, 60.96, CZ + 3.7), "iron_d")
+    ch.box("chapeau_haut_e", (3.7, 58.04, CZ - 3.7), (4.9, 60.96, CZ + 3.7), "iron_d")
+    ch.box("bouche", (-3.7, 57.9, CZ - 3.7), (3.7, 58.5, CZ + 3.7), {"*": "black", "up": "black"})
     body.marker("smoke_0", (0, 61.5, -21.8))
 
     # ------------------------------------------------------------ chaudière et foyer
@@ -90,18 +109,24 @@ def build():
     V.octo_z(body, "chaudiere", -15.5, 13, 0, 37, 6.8, "iron_d", n=8)
     V.octo_z(body, "porte", -16.4, -15.4, 0, 37, 5.2, "iron_d", n=4)
     body.box("porte_poignee", (-0.7, 36.3, -17.2), (0.7, 37.7, -16.3), "brass")
-    # 1.51 (V2) : chaudière de fer sombre comme sur la case : deux cerclages de laiton (au lieu de quatre) et un dôme
-    # de vapeur de laiton sur le dos, avec sa soupape
-    for i, z in enumerate((-12.5, 11.0)):
-        V.octo_z(body, "cercle_%d" % i, z, z + 1.3, 0, 37, 7.35, "brass", n=8)
-    V.octo_y(body, "dome_vapeur", 43.2, 46.6, 0, -5.0, 2.8, "brass")
-    V.octo_y(body, "dome_vapeur_chapeau", 46.6, 47.6, 0, -5.0, 2.0, {"*": "brass", "up": "gold"})
-    body.box("soupape", (-0.6, 47.6, -5.6), (0.6, 50.0, -4.4), "brass")
-    body.box("soupape_chapeau", (-0.9, 50.0, -5.9), (0.9, 50.8, -4.1), "gold")
-    # conduite de cuivre le long de la chaudière
+    # 1.51 (V2, passe 2) : quatre cerclages de laiton épais et bien en saillie, dôme de vapeur rond en trois étages
+    # avec sa soupape, tuyauteries de laiton : le long des flancs, coudées vers le foyer, et du dôme à la cabine
+    for i, z in enumerate((-13.0, -4.8, 3.4, 10.6)):
+        V.octo_z(body, "cercle_%d" % i, z, z + 1.7, 0, 37, 7.55, "brass", n=8)
+    V.octo_y(body, "dome_vapeur", 43.0, 45.4, 0, -4.6, 3.3, "brass")
+    V.octo_y(body, "dome_vapeur_milieu", 45.4, 47.0, 0, -4.6, 2.6, "brass")
+    V.octo_y(body, "dome_vapeur_chapeau", 47.0, 48.0, 0, -4.6, 1.8, {"*": "brass", "up": "gold"})
+    body.box("soupape", (-0.6, 48.0, -5.2), (0.6, 50.4, -4.0), "brass")
+    body.box("soupape_chapeau", (-1.0, 50.4, -5.6), (1.0, 51.2, -3.6), "gold")
+    body.box("tuyau_dome", (-0.8, 43.6, -1.6), (0.8, 45.2, 8.4), "brass")
+    body.box("tuyau_dome_bague", (-1.1, 43.3, 2.0), (1.1, 45.5, 3.0), "gold")
     for sx in (-1, 1):
-        body.box("conduite", (sx * 7.6 - 0.7, 31.0, -14.5), (sx * 7.6 + 0.7, 32.4, 12.0), "copper")
-        body.box("conduite_coude", (sx * 7.6 - 0.6, 27.0, 10.8), (sx * 7.6 + 0.6, 31.2, 12.2), "copper")
+        x = sx * 7.9
+        body.box("conduite", (x - 0.9, 30.6, -14.6), (x + 0.9, 32.4, 12.2), "brass")
+        body.box("conduite_coude", (x - 0.8, 26.6, 10.6), (x + 0.8, 30.8, 12.0), "brass")
+        body.box("conduite_coude_av", (x - 0.8, 28.0, -14.4), (x + 0.8, 30.8, -13.0), "brass")
+        for zc in (-9.0, 0.0, 7.6):
+            body.box("conduite_bride", (x - 1.15, 30.3, zc), (x + 1.15, 32.7, zc + 0.9), "gold")
     # foyer : caisson sous la chaudière, fenêtres ardentes de part et d'autre
     V.crate(body, "foyer", (-10.5, 17, -15.5), (10.5, 30, 12.5), {"*": "wood_r", "up": "iron_d", "down": "iron_d"},
             b=1.0, top=False, edge="gold")
@@ -180,7 +205,10 @@ def build():
                                                                     "south": "roof_s"})
     V.arc_z(roof, "rive_av", 0, RC, RR + 0.4, 2.4, -36, 36, 12, 8.9, 9.7, "gold")
     V.arc_z(roof, "rive_ar", 0, RC, RR + 0.4, 2.4, -36, 36, 12, 33.3, 34.1, "gold")
-    V.arc_z(roof, "nervure", 0, RC, RR + 0.9, 1.4, -36, 36, 12, 21.0, 22.2, "brass")
+    V.arc_z(roof, "nervure", 0, RC, RR + 0.9, 1.4, -36, 36, 12, 21.0, 22.2, "gold")
+    # 1.51 (V2, passe 2) : toit rouge à quatre nervures d'or (case 16)
+    for k, zc in enumerate((14.8, 27.6)):
+        V.arc_z(roof, "nervure_%d" % k, 0, RC, RR + 0.9, 1.4, -36, 36, 12, zc, zc + 1.2, "gold")
     for sx in (-1, 1):
         roof.box("debord", (-0.9, RC + RR - 2.2, 9.2), (0.9, RC + RR + 0.3, 33.8), "gold", rot=(0, 0, -sx * 42.5),
                  origin=(0, RC, 21.5))
@@ -205,6 +233,16 @@ def build():
         V.wheel(st, nm, (cx, 9.05, -9.5), 9.0, 3.8, rim="tire", spokes="gold", hub="gold", n_seg=10, n_spokes=8,
                 rim_th=2.0)
         st.box("fusee", (sx * 12.6 - 0.9, 8.1, -10.4), (sx * 12.6 + 0.9, 9.9, -8.6), "iron_plain")
+        # 1.51 (V2, passe 2) : garde-boue de fer fixe au-dessus de la roue avant (au-dessus de y = 19,2 : la roue,
+        # même braquée, n'y monte jamais), deux bouts inclinés, patte d'or
+        body.box("garde_boue_av", (cx - 2.5, 19.3, -14.2), (cx + 2.5, 20.7, -4.8), "iron")
+        # (une rotation X négative abaisse le bout -Z, une positive le bout +Z : les deux bouts retombent)
+        for zz, a in ((-14.2, -24.0), (-4.8, 24.0)):
+            z0, z1 = (zz - 4.2, zz + 0.2) if a < 0 else (zz - 0.2, zz + 4.2)
+            body.box("garde_boue_av_bout", (cx - 2.45, 19.35, z0), (cx + 2.45, 20.65, z1), "iron_plain", rot=(a, 0, 0),
+                     origin=(cx, 20.0, zz))
+        body.box("garde_boue_av_patte", (sx * 11.2 - (1.4 if sx < 0 else 0), 18.6, -10.2),
+                 (sx * 11.2 + (1.4 if sx > 0 else 0), 21.0, -8.8), "gold")
     root.box("essieu_av", (-11.7, 8.2, -10.4), (11.7, 9.8, -8.6), "iron")
     root.box("ressort_av", (-7, 9.8, -12.5), (7, 11.0, -6.5), "iron_plain")
     # arrière : motrices

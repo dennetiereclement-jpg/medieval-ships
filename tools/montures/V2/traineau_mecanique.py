@@ -3,11 +3,13 @@
     python3 tools/montures/V2/traineau_mecanique.py
 
 Image de référence : case 19 de la planche des véhicules. Avant vers -Z, gauche vers -X.
-Deux longs patins d'acier gris (skid_l, skid_r) à pointe recourbée, liserés d'or ; montants de bois ; châssis de fer
-riveté avec pare-chocs avant ; grosse lanterne posée sur le pare-chocs (lantern_0) ; caisson du mécanisme à
-engrenages d'or (gear_x_*) et anse de laiton ; banquette des deux places (seat_0, seat_1) entre le mécanisme et le
-chargement ; caisses dorées à coins de fer, la dernière couverte d'une bâche rouge à galon et fleuron d'or (cloth_*,
-une bâche de chargement ajustée aux caisses, pas une bannière). Timon, palonnier et chaînes (chain_*) jusqu'aux deux
+Deux longs patins d'acier gris (skid_l, skid_r) à crosse avant relevée en spatule, liserés d'or ; montants de bois ;
+châssis de fer riveté avec pare-chocs avant ; grosse lanterne posée sur le pare-chocs (lantern_0) ; caisson du
+mécanisme à engrenages d'or (gear_x_*) portant la chaudière avant couchée (fer sombre cerclé de laiton, fond d'or,
+dôme et anse de laiton) ; banquette des deux places (seat_0, seat_1) à joues rouges et or ; caisses à dessus plat
+(panneaux rouges et or, caisses dorées à coins de fer), la dernière couverte d'une housse rouge plate à galon d'or et
+les flancs de la caisse du bas de bâches rouges à fleuron d'or (cloth_*, des bâches de chargement ajustées aux
+caisses, pas des bannières). Timon, palonnier et chaînes (chain_*) jusqu'aux deux
 loups, dont les places sont hitch_0 et hitch_1.
 """
 import os
@@ -31,19 +33,21 @@ def skid(root, side):
     g = root.group("skid_" + side, (x, 2.0, 0.0))
     x0, x1 = x - 1.7, x + 1.7
     face = "west" if sx < 0 else "east"
-    g.box("patin", (x0, 0.0, -33.0), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
-    g.box("patin_or", (x0 - 0.2, 3.2, -31.0), (x1 + 0.2, 4.6, ZR - 5.0), "gold")
-    # crosse avant : segments inclinés qui se relèvent puis s'enroulent vers l'arrière, embout d'or
-    # 1.51 (V2) : sept segments de 2,1 px tous les 16° (au lieu de quatre tous les 30°) : la crosse s'enroule en
-    # courbe ronde, même point d'arrivée ; le liseré d'or suit en quatre segments
-    end = V.chain_segments(g, "crosse", (x, 1.6, -33.0), tuple((2.13, a) for a in (10, 26, 42, 58, 74, 92, 112)),
+    # 1.51 (V2, passe 2) : patins à crosse comme la photo : barre d'acier plate, pointe avant relevée en spatule
+    # (quatre segments de 12 à 64°) coiffée d'un chapeau plat qui revient vers l'arrière (la crosse), liseré d'or
+    # qui suit la courbe ; talon arrière relevé en deux segments
+    g.box("patin", (x0, 0.0, -32.9), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
+    g.box("patin_or", (x0 - 0.2, 3.2, -32.7), (x1 + 0.2, 4.4, ZR - 5.0), "gold")
+    end = V.chain_segments(g, "crosse", (x, 1.6, -32.5), ((2.8, 14.0), (2.8, 30.0), (2.8, 46.0), (2.4, 60.0)),
                            3.4, 3.2, "steel")
-    V.chain_segments(g, "crosse_or", (x, 3.6, -31.0), ((3.3, 14.0), (3.2, 28.0), (2.0, 42.0), (1.6, 54.0)), 3.8, 1.0,
+    V.chain_segments(g, "crosse_or", (x, 3.7, -32.7), ((2.2, 14.0), (2.2, 30.0), (2.2, 46.0), (1.4, 60.0)), 3.8, 1.0,
                      "gold")
-    g.box("crosse_bout", (x0 - 0.4, end[1] - 1.6, end[2] - 1.6), (x1 + 0.4, end[1] + 1.6, end[2] + 1.6), "gold")
-    g.box("crosse_rivet", (x0 - 0.5, 5.6, -39.2), (x1 + 0.5, 6.8, -38.0), "brass")
+    ey, ez = end[1], end[2]
+    g.box("crosse_chapeau", (x0 - 0.3, ey - 0.6, ez - 1.2), (x1 + 0.3, ey + 1.6, ez + 1.8),
+          {"*": "steel_plain", "north": "gold", "up": "steel_plain"})
     # talon arrière relevé
     g.box("talon", (x0, 0.0, ZR - 3.0), (x1, 3.2, ZR + 1.0), "steel", rot=(-25, 0, 0), origin=(x, 1.6, ZR - 3.0))
+    g.box("talon_bout", (x0, 1.0, ZR + 0.4), (x1, 4.2, ZR + 3.0), "steel", rot=(-50, 0, 0), origin=(x, 2.6, ZR + 0.6))
     g.box("talon_or", (x0 - 0.2, 3.0, ZR - 0.6), (x1 + 0.2, 4.6, ZR + 1.6), "gold")
     return g
 
@@ -93,25 +97,38 @@ def build():
     body.box("lanterne_bras", (-9.6, 33.4, -31.2), (-3.6, 34.4, -30.0), "iron")
     V.lantern(body, "0", (-9.0, 33.4, -30.6), size=8.6, height=13.2, frame="iron", cap="brass", hang=1.4, glow="0")
 
-    # ------------------------------------------------------------ caisson du mécanisme
-    V.crate(body, "mecanisme", (-12.0, 17.0, -26.0), (12.0, 33.0, -13.0),
-            {"*": "iron_d", "west": "wood_d+crate_iron", "east": "wood_d+crate_iron", "north": "wood_d+crate_iron"},
-            b=1.2, top=True, edge="iron_plain")
-    body.box("mecanisme_dessus", (-10.5, 33.0, -24.6), (10.5, 36.0, -14.4), {"*": "wood_l", "up": "wood_lh"})
-    body.box("mecanisme_bord", (-12.4, 31.6, -26.4), (12.4, 32.8, -12.6), "gold")
-    for k, z in enumerate((-22.0, -16.4)):
-        body.box("anse_pied_%d" % k, (-1.2, 36.0, z - 1.0), (1.2, 40.6, z + 1.0), "brass")
-    body.box("anse", (-1.2, 40.6, -23.0), (1.2, 42.6, -15.4), "brass")
+    # ------------------------------------------------------------ caisson du mécanisme et chaudière avant
+    # 1.51 (V2, passe 2) : caisson abaissé (dessus à 30,5 px) et chaudière couchée le long de Z posée dessus, comme
+    # sur la photo : fût de fer sombre cerclé de laiton, fond d'or à l'avant, dôme de vapeur et anse de laiton
+    V.crate(body, "mecanisme", (-12.0, 17.0, -26.0), (12.0, 30.5, -13.0),
+            {"*": "iron_d", "west": "wood_d+crate_iron", "east": "wood_d+crate_iron", "north": "wood_d+crate_iron",
+             "up": "wood_lh"}, b=1.2, top=True, edge="iron_plain")
+    body.box("mecanisme_bord", (-12.4, 28.6, -25.5), (12.4, 29.6, -12.6), "gold")
+    CX, CY, CR = -2.0, 36.0, 4.6
+    V.octo_z(body, "chaudiere", -25.0, -10.4, CX, CY, CR, "iron_d", n=8)
+    V.octo_z(body, "chaudiere_fond", -25.5, -24.6, CX, CY, CR - 0.9, "gold", n=4)
+    body.box("chaudiere_bouchon", (CX - 1.2, CY - 1.2, -26.3), (CX + 1.2, CY + 1.2, -25.4), "brass")
+    for k, z in enumerate((-23.4, -18.2, -13.0)):
+        V.octo_z(body, "chaudiere_cercle_%d" % k, z, z + 1.5, CX, CY, CR + 0.35, "brass", n=4)
+    for k, z in enumerate((-23.6, -14.6)):
+        body.box("chaudiere_berceau_%d" % k, (CX - 4.2, 30.5, z - 1.0), (CX + 4.2, 32.6, z + 1.0), "iron")
+    V.octo4_y(body, "dome", 40.2, 43.2, CX, -17.4, 2.5, "brass")
+    body.box("dome_chapeau", (CX - 1.8, 43.2, -19.2), (CX + 1.8, 44.2, -15.6), "gold")
+    for k, dx in enumerate((-2.4, 2.4)):
+        body.box("anse_pied_%d" % k, (CX + dx - 0.7, 40.2, -24.2), (CX + dx + 0.7, 45.0, -22.8), "brass")
+    body.box("anse", (CX - 3.1, 45.0, -24.2), (CX + 3.1, 46.6, -22.8), "brass")
     V.gear_x(body, "0", (-12.9, 24.5, -19.5), 4.6, 1.6, mat="gold", teeth=8)
     V.gear_x(body, "1", (12.9, 24.5, -19.5), 4.6, 1.6, mat="gold", teeth=8)
-    # petit piston de régulateur sur le dessus
+    # petit piston de régulateur sur la boîte à vapeur, à droite de la chaudière
+    body.box("boite_vapeur", (3.8, 30.5, -21.6), (8.2, 36.0, -17.4), {"*": "iron", "up": "iron_plain"})
+    body.box("tuyau_vapeur", (2.4, 37.0, -20.1), (4.2, 38.4, -18.9), "brass")
     pst = body.group("piston_0", (6.0, 36.0, -19.5))
     pst.box("tige", (5.4, 36.0, -20.1), (6.6, 40.0, -18.9), "steel_plain")
     pst.box("tete", (4.6, 40.0, -20.9), (7.4, 41.4, -18.1), "brass")
     body.box("cylindre", (4.2, 36.0, -21.3), (7.8, 37.6, -17.7), "copper")
-    # tuyau de cuivre le long du flanc gauche
-    body.box("tuyau", (-13.2, 29.0, -13.0), (-12.0, 30.2, 6.0), "copper")
-    body.box("tuyau_coude", (-13.4, 26.0, -13.6), (-12.1, 30.4, -12.0), "copper")
+    # tuyau de laiton le long du flanc gauche
+    body.box("tuyau", (-13.2, 29.2, -13.0), (-12.0, 30.4, 6.0), "brass")
+    body.box("tuyau_coude", (-13.4, 26.0, -13.6), (-12.1, 30.6, -12.0), "brass")
 
     # ------------------------------------------------------------ banquette des deux places
     body.box("plancher", (-12.0, 17.0, -13.0), (12.0, 17.6, 6.0), "wood_h")
@@ -121,7 +138,8 @@ def build():
     for sx in (-1, 1):
         face = "west" if sx < 0 else "east"
         x0, x1 = (-14.0, -12.0) if sx < 0 else (12.0, 14.0)
-        body.box("joue", (x0, 17.0, -13.0), (x1, 28.0, 6.0), {"*": "wood_d", face: "wood_l+crate_iron+gear_s"})
+        # 1.51 (V2, passe 2) : panneaux rouges et or
+        body.box("joue", (x0, 17.0, -13.0), (x1, 28.0, 6.0), {"*": "wood_d", face: "wood_r+border+gear_s"})
         body.box("joue_bord", (x0 - 0.2, 28.0, -13.2), (x1 + 0.2, 29.2, 6.2), "gold")
 
     # ------------------------------------------------------------ chargement : caisses dorées à coins de fer
@@ -138,39 +156,34 @@ def build():
             b=1.0, top=True, plinth="wood_dv", edge="iron_plain")
     body.box("caisse_bas_biseau", (-12.4, 26.0, ZR - 3.2), (12.4, 29.4, ZR + 0.6), {"*": "wood_l", "up": "gold"},
              rot=(-45, 0, 0), origin=(0, 29.6, ZR))
-    V.crate(body, "caisse_haut_0", (-12.0, 28.6, 6.6), (12.0, 39.0, 15.8),
-            {"*": "wood_l", "west": "wood_l+crate_iron+motif", "east": "wood_l+crate_iron+motif",
-             "north": "wood_l+crate_iron", "up": "wood_lh"}, b=1.0, top=False, edge="gold")
-    V.arc_z(body, "couvercle", 0, 23.1, 20.0, 1.5, -30, 30, 15, 6.2, 16.2, {"*": "wood_l", "north": "gold", "south": "gold"})
-    body.box("couvercle_comble_0", (-8.0, 39.0, 6.5), (8.0, 39.6, 15.9), "wood_d")
-    body.box("couvercle_comble_1", (-6.0, 39.6, 6.5), (6.0, 40.4, 15.9), "wood_d")
-    body.box("couvercle_comble_2", (-3.0, 40.4, 6.5), (3.0, 41.3, 15.9), "wood_d")
-    V.arc_z(body, "sangle", 0, 23.1, 20.6, 1.2, -30, 30, 15, 10.6, 11.8, "leather", inset=0.0)
-    for sx in (-1, 1):
-        body.box("sangle_flanc", (sx * 12.0 - (0.4 if sx < 0 else 0), 30.0, 10.6), (sx * 12.0 + (0.4 if sx > 0 else 0), 38.6, 11.8),
-                 "leather")
-        body.box("serrure", (sx * 12.0 - (0.6 if sx < 0 else 0), 34.0, 13.2), (sx * 12.0 + (0.6 if sx > 0 else 0), 36.4, 14.8), "gold")
+    # 1.51 (V2, passe 2) : plus de malle à couvercle bombé ni de bâche en voûte : deux caisses à dessus plat (panneaux
+    # rouges à liseré et motif d'or devant, caisse dorée à coins de fer derrière) et, sur la dernière, une housse rouge
+    # plate à galon d'or dont les rabats pendent sur les flancs (cloth_0, pivot du contrat)
+    V.crate(body, "caisse_haut_0", (-12.0, 28.6, 6.6), (12.0, 40.4, 15.8),
+            {"*": "wood_l", "west": "wood_r+border+motif", "east": "wood_r+border+motif",
+             "north": "wood_r+border+motif", "up": "wood_lh"}, b=1.0, top=True, edge="gold")
     V.crate(body, "caisse_haut_1", (-13.0, 30.6, 15.8), (13.0, 42.0, ZR),
             {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "north": "wood_l+crate_iron",
-             "south": "wood_l+crate_iron"}, b=1.0, edge="gold")
-    V.crate(body, "malle_sommet", (-8.0, 42.0, 17.4), (8.0, 45.4, 26.6),
-            {"*": "wood_r", "north": "wood_r+crate", "south": "wood_r+crate"}, b=0.8, edge="brass")
+             "south": "wood_l+crate_iron+motif"}, b=1.0, top=False, edge="gold")
+    V.crate(body, "caisse_sommet", (-8.6, 40.4, 7.6), (8.6, 44.6, 14.8),
+            {"*": "wood_l", "west": "wood_l+bands_gold", "east": "wood_l+bands_gold", "north": "wood_l+bands_gold",
+             "up": "wood_lh"}, b=0.8, top=True, edge="iron_plain")
 
-    # bâche rouge bombée sur la pile du haut (voûte et rabats à glands d'or) et sur les flancs de la caisse du bas
-    # (le pivot de cloth_0 est celui du contrat)
     top = body.group("cloth_0", (0, 41.6, 26.0))
-    BZ0, BZ1 = 15.4, ZR + 0.6
-    V.arc_z(top, "bache", 0, 29.0, 20.0, 1.5, -36, 36, 12, BZ0, BZ1, {"*": "cloth", "down": "cloth_flat",
-                                                                   "north": "cloth+border", "south": "cloth+border"})
-    top.box("bache_comble_0", (-10.0, 42.0, BZ0 + 0.3), (10.0, 44.4, BZ1 - 0.3), "cloth_flat")
-    top.box("bache_comble_1", (-6.5, 44.4, BZ0 + 0.3), (6.5, 46.1, BZ1 - 0.3), "cloth_flat")
-    top.box("bache_comble_2", (-3.0, 46.1, BZ0 + 0.3), (3.0, 47.1, BZ1 - 0.3), "cloth_flat")
+    BZ0, BZ1 = 15.2, ZR + 0.6
+    top.box("housse", (-13.4, 42.0, BZ0), (13.4, 43.8, BZ1), {"*": "cloth", "up": "cloth_flat", "down": "cloth_flat"})
+    top.box("housse_dessus", (-12.2, 43.8, BZ0 + 1.0), (12.2, 44.6, BZ1 - 1.0), "cloth_flat")
     for sx in (-1, 1):
-        x0, x1 = (-14.3, -13.7) if sx < 0 else (13.7, 14.3)
-        top.box("bache_rabat", (x0, 38.6, BZ0 + 0.2), (x1, 44.6, BZ1 - 0.2), {"*": "cloth", "west" if sx < 0 else "east": "cloth+border"})
-        top.box("bache_gland", (x0 - 0.2, 37.2, BZ0 + 0.6), (x1 + 0.2, 38.6, BZ0 + 1.8), "gold")
-        top.box("bache_gland_ar", (x0 - 0.2, 37.2, BZ1 - 1.8), (x1 + 0.2, 38.6, BZ1 - 0.6), "gold")
-    top.box("bache_rabat_ar", (-13.0, 38.8, BZ1 - 0.6), (13.0, 42.0, BZ1), "cloth")
+        x0, x1 = (-14.0, -13.4) if sx < 0 else (13.4, 14.0)
+        fc = "west" if sx < 0 else "east"
+        top.box("housse_rabat", (x0, 36.6, BZ0 + 0.2), (x1, 43.8, BZ1 - 0.2), {"*": "cloth", fc: "cloth+border"})
+        top.box("housse_galon", (x0 - 0.15 if sx < 0 else x0 + 0.1, 36.0, BZ0), (x1 - 0.1 if sx < 0 else x1 + 0.15, 36.8, BZ1),
+                "gold")
+        top.box("housse_gland", (x0 - 0.2, 34.6, BZ0 + 0.6), (x1 + 0.2, 36.0, BZ0 + 1.8), "gold")
+        top.box("housse_gland_ar", (x0 - 0.2, 34.6, BZ1 - 1.8), (x1 + 0.2, 36.0, BZ1 - 0.6), "gold")
+    top.box("housse_rabat_ar", (-13.0, 38.4, BZ1), (13.0, 43.8, BZ1 + 0.6), {"*": "cloth", "south": "cloth+border"})
+    top.box("housse_rabat_av", (-13.0, 41.0, BZ0 - 0.6), (13.0, 43.8, BZ0), {"*": "cloth", "north": "cloth+border"})
+    top.box("housse_galon_haut", (-13.6, 43.6, BZ0 - 0.2), (13.6, 44.0, BZ1 + 0.2), "gold")
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
         x0, x1 = (-14.0, -13.4) if sx < 0 else (13.4, 14.0)
         face = "west" if sx < 0 else "east"

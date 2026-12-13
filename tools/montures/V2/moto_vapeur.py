@@ -3,9 +3,9 @@
     python3 tools/montures/V2/moto_vapeur.py
 
 Image de référence : case 17 de la planche des véhicules. Avant vers -Z, gauche vers -X.
-De l'avant vers l'arrière : grosse roue avant à bandage de fer et moyeu d'or, fourche d'or (fork, qui porte la roue,
-le phare et le garde-boue), guidon de laiton (handlebar), réservoir à engrenage d'or, bloc moteur gris à pistons,
-chaudière basse, échappement de cuivre le long du flanc gauche, selle rouge et haut dossier, malle arrière cerclée
+De l'avant vers l'arrière : grosse roue avant à bandage noir, jante et rayons dorés, fourche (fork, qui porte la
+roue, le phare et le garde-boue), guidon de laiton (handlebar), cadre en tubes de laiton (1.51, passe 2), réservoir à
+engrenage d'or, bloc moteur à pistons, chaudière basse, échappement de laiton le long du flanc, selle rouge et haut dossier, malle arrière cerclée
 d'or, échappement vertical de cuivre en équerre, roue arrière et son garde-boue.
 
 Tout est dans body (la moto s'incline d'un bloc). fork et handlebar sont frères : chacun braque autour d'un axe
@@ -32,19 +32,21 @@ def build():
     fork = body.group("fork", (0, 20, FZ))
     # 1.51 (V2) : bandages plus épais, cercle de laiton sous le bandage et moyeu plus gros (case 17) ; pas de boulons
     # autour du moyeu, qui passeraient dans les fourreaux de la fourche en tournant
+    # 1.51 (V2, passe 2) : jante d'or large sous le bandage noir, rayons d'or plus gros
     V.wheel(fork, "front", (0, FY, FZ), 8.5, 3.4, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=3.0, hub_r=2.2, cap="steel", flange="brass", bolts=0)
+            rim_th=2.8, hub_r=2.2, cap="steel", flange="gold", bolts=0, flange_th=1.6, spoke_w=1.3)
     # fourche fine et longue : deux tubes dorés inclinés du moyeu jusqu'au té, sous la colonne de direction
     for sx in (-1, 1):
-        x = sx * 2.6
+        # 1.51 (V2, passe 2) : fourche de gros tubes de laiton (case 17)
+        x = sx * 2.9
         # 1.50.3 : tubes à section octogonale (un carré et le même roulé de 45° autour de l'axe du tube)
-        V.octo_seg(fork, "tube", (x, FY - 1.0, FZ), 20.2, 0.6, (14, 0, 0), "gold")
-        fork.box("fourreau", (x - 0.75, FY - 1.2, FZ - 0.75), (x + 0.75, FY + 4.0, FZ + 0.75), "brass",
+        V.octo_seg(fork, "tube", (x, FY - 1.0, FZ), 20.2, 0.9, (14, 0, 0), "gold")
+        fork.box("fourreau", (x - 1.1, FY - 1.2, FZ - 1.1), (x + 1.1, FY + 4.4, FZ + 1.1), "brass",
                  rot=(14, 0, 0), origin=(x, FY, FZ))
-        fork.box("collier", (x - 0.8, FY + 11.0, FZ - 0.8), (x + 0.8, FY + 12.0, FZ + 0.8), "brass",
+        fork.box("collier", (x - 1.15, FY + 11.0, FZ - 1.15), (x + 1.15, FY + 12.2, FZ + 1.15), "brass",
                  rot=(14, 0, 0), origin=(x, FY, FZ))
-    fork.box("te_bas", (-3.6, FY + 16.0, FZ + 2.8), (3.6, FY + 17.2, FZ + 5.4), "gold")
-    fork.box("te_haut", (-3.2, FY + 18.0, FZ + 3.2), (3.2, FY + 19.2, FZ + 5.8), "gold")
+    fork.box("te_bas", (-4.1, FY + 16.0, FZ + 2.8), (4.1, FY + 17.2, FZ + 5.6), "gold")
+    fork.box("te_haut", (-3.8, FY + 18.0, FZ + 3.2), (3.8, FY + 19.2, FZ + 6.0), "gold")
     fork.box("colonne", (-1.0, FY + 17.2, FZ + 3.6), (1.0, FY + 20.6, FZ + 5.4), "iron_plain")
     # garde-boue avant (arc de fer au-dessus de la roue)
     # 1.50.2 : garde-boue en sept tronçons de 14° (arc plus rond)
@@ -86,10 +88,23 @@ def build():
                "steel_plain")
 
     # ------------------------------------------------------------ cadre, réservoir, engrenages
+    RZ, RY = 19.5, 8.05
     body.box("tete", (-2.4, 16, FZ + 3.2), (2.4, 25.5, FZ + 6.4), "iron")
     body.box("tete_bague", (-2.8, 23.5, FZ + 2.8), (2.8, 24.5, FZ + 6.8), "brass")
-    body.box("poutre", (-1.4, 17.0, -1.0), (1.4, 18.6, 1.0), "iron_plain")
-    body.box("berceau", (-1.6, 9.5, FZ + 4.0), (1.6, 12, FZ + 15.0), "iron_plain", rot=(35, 0, 0), origin=(0, 18, FZ + 5.0))
+    body.box("poutre", (-1.4, 17.0, -1.0), (1.4, 18.6, 1.0), "brass")
+    # 1.51 (V2, passe 2) : cadre en tubes de laiton (case 17) : tube du haut de la tête à la selle, tube avant de la
+    # tête au moteur, haubans de la selle à l'axe arrière, colliers d'or aux raccords
+    def tube(nm, p0, p1, h=0.8, mat="brass", x=0.0):
+        dy, dz = p1[0] - p0[0], p1[1] - p0[1]
+        L = math.hypot(dy, dz)
+        V.octo_seg(body, nm, (x, p0[0], p0[1]), L, h, (math.degrees(math.atan2(dz, dy)), 0, 0), mat)
+
+    tube("cadre_haut", (22.0, FZ + 6.0), (18.4, 0.6), h=0.95)
+    tube("cadre_avant", (17.0, FZ + 5.0), (10.6, -5.6), h=0.95)
+    for sx in (-1, 1):
+        tube("hauban", (14.4, 6.6), (RY + 0.6, 19.2), h=0.6, x=sx * 3.9)
+    body.box("cadre_collier", (-1.5, 17.4, -0.4), (1.5, 19.4, 1.6), "gold")
+    body.box("cadre_collier_av", (-1.5, 10.0, -6.8), (1.5, 12.0, -4.8), "gold")
     # 1.50.2 : réservoir en vrai cylindre couché à 16 pans, deux cerclages de laiton
     # 1.51 (V2) : réservoir de fer sombre cerclé de laiton (case 17), plus de tonneau doré
     V.octo_z(body, "reservoir", FZ + 6.2, -0.6, 0, 17.3, 4.2, "iron", n=8)
@@ -102,7 +117,8 @@ def build():
 
     # ------------------------------------------------------------ bloc moteur, pistons, chaudière basse
     # 1.50.1 : bloc moteur un peu plus étroit (silhouette plus fine vue de derrière)
-    V.crate(body, "moteur", (-4.4, 5.5, -6.0), (4.4, 14.0, 7.0), "stone", b=1.0, top=False, edge="iron")  # 1.50.2 : biseauté
+    # 1.50.2 : biseauté ; 1.51 (V2, passe 2) : fer sombre à arêtes de laiton (case 17)
+    V.crate(body, "moteur", (-4.4, 5.5, -6.0), (4.4, 14.0, 7.0), "iron_d", b=1.0, top=False, edge="brass")
     body.box("moteur_carter", (-3.8, 3.6, -4.0), (3.8, 5.5, 5.0), "iron_d")
     for sx in (-1, 1):
         x0, x1 = (-5.2, -4.4) if sx < 0 else (4.4, 5.2)
@@ -113,7 +129,7 @@ def build():
         p = body.group("piston_%d" % i, (x, 16.0, 1.1))
         p.box("tige", (x - 0.5, 16.0, 0.6), (x + 0.5, 17.6, 1.6), "steel_plain")
         p.box("tete", (x - 1.1, 17.6, 0.2), (x + 1.1, 18.4, 2.0), "brass")
-    V.round_z(body, "chaudiere", -7.0, 12.0, -3.0, 6.4, 3.4, "stone", steps=3, inset=0.3)
+    V.round_z(body, "chaudiere", -7.0, 12.0, -3.0, 6.4, 3.4, "iron", steps=3, inset=0.3)
     body.box("chaudiere_cercle", (-6.7, 2.7, 2.0), (0.7, 10.1, 3.2), "iron_plain")
     # échappement le long du flanc gauche (1.51 : laiton, comme sur la case)
     V.round_z(body, "echappement", -4.0, 17.0, 6.3, 4.4, 1.2, "brass", steps=2, inset=0.25)
@@ -186,17 +202,16 @@ def build():
     body.marker("smoke_0", (3.0, 31.0, 21.2))
 
     # ------------------------------------------------------------ arrière : bras, garde-boue, roue
-    RZ, RY = 19.5, 8.05
     for sx in (-1, 1):
-        body.box("bras", (sx * 4.3 - 0.7, RY - 1.0, 4.0), (sx * 4.3 + 0.7, RY + 1.0, RZ + 1.0), "iron_plain")
-        body.box("bras_haut", (sx * 4.4 - 0.7, RY + 1.0, RZ - 1.0), (sx * 4.4 + 0.7, 13.0, RZ + 1.0), "iron_plain")
+        body.box("bras", (sx * 4.3 - 0.7, RY - 1.0, 4.0), (sx * 4.3 + 0.7, RY + 1.0, RZ + 1.0), "brass")
+        body.box("bras_haut", (sx * 4.4 - 0.7, RY + 1.0, RZ - 1.0), (sx * 4.4 + 0.7, 13.0, RZ + 1.0), "brass")
     for k in range(11):
         a = -40.0 + 12.5 * k
         e = 0.2 * (k % 2)
         body.box("garde_boue_ar_%d" % k, (-3.0 + e, RY + 9.2, RZ - 1.25), (3.0 - e, RY + 10.6, RZ + 1.25),
                  "iron" if k % 2 else "iron_plain", rot=(a, 0, 0), origin=(0, RY, RZ))
-    V.wheel(body, "back", (0, RY, RZ), 8.0, 4.4, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=3.0, hub_r=2.4, cap="steel", flange="brass")
+    V.wheel(body, "back", (0, RY, RZ), 8.0, 5.0, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
+            rim_th=2.8, hub_r=2.5, cap="steel", flange="gold", flange_th=1.6, spoke_w=1.3)
     body.box("essieu_ar", (-5.4, RY - 0.8, RZ - 0.8), (5.4, RY + 0.8, RZ + 0.8), "iron")
 
     # ------------------------------------------------------------ repère
