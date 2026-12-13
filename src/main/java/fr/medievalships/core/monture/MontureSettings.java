@@ -17,8 +17,15 @@ import java.util.Map;
  *   "cameraDistance": 1.0, "cameraHauteur": 1.0, "sons": true, "volume": 1.0,
  *   "particules": true, "particulesParSeconde": 16,
  *   "distanceRendu": 128.0, "distanceAnimation": 64.0, "distanceDetails": 40.0, "distanceLod": 48.0,
- *   "ventForce": 1.0, "ventRotationMinutes": 20.0, "moteurAppoint": 2.0, "vapeurMontee": 6.0}
+ *   "ventForce": 1.0, "ventRotationMinutes": 20.0, "moteurAppoint": 2.0, "vapeurMontee": 6.0,
+ *   "sifflet": true, "siffletPortee": 64.0, "siffletRejoindre": true, "suivreRoutes": true,
+ *   "eperons": 4, "eperonBoost": 0.35, "eperonSecondes": 2.5, "eperonRecharge": 6.0,
+ *   "lien": true, "lienParBloc": 0.05, "lienParCaresse": 1.5, "lienParRepas": 4.0, "lienCoeurs": [25, 75, 160, 300, 500],
+ *   "caresseSecondes": 6.0, "repasSecondes": 15.0, "peur": true, "peurPortee": 8.0, "destination": true,
+ *   "suisMoi": true, "suisMoiPres": 4.0, "suisMoiLoin": 7.0, "suisMoiPerdu": 48.0,
+ *   "pentes": true, "pentesRalentissement": 0.4, "gues": true, "guesVitesse": 0.6, "vieAuRepos": true, "hud": true}
  * </pre>
+ * Depuis 1.51.0 (équipe Z), la seconde moitié : le principe « Zelda » (docs/MONTURES.md).
  */
 public final class MontureSettings {
 	/** Les montures utilisables (false : ni invocation ni journal ; celles qui existent sont renvoyées). */
@@ -58,6 +65,46 @@ public final class MontureSettings {
 	/** Le temps (secondes) que met la chaudière d'un véhicule à vapeur pour monter en pression. */
 	public double vapeurMontee = 6.0;
 
+	// ---- 1.51.0 (équipe Z) : le principe « Zelda » (docs/MONTURES.md, « Le principe Zelda »)
+	/** Le sifflet des caravanes (touche « Appeler ma caravane ») appelle aussi la monture ; deux coups : « suis-moi ». */
+	public boolean sifflet = true;
+	/** La portée de l'appel par le sol (blocs, depuis le poitrail ; plus loin : elle apparaît près du joueur). */
+	public double siffletPortee = 64.0;
+	/** Trop loin, injoignable (bloquée en chemin) : elle apparaît près du joueur comme à l'invocation (false : un message). */
+	public boolean siffletRejoindre = true;
+	/** Avant tenu sans tourner, la monture suit les routes et chemins toute seule. */
+	public boolean suivreRoutes = true;
+	/** Les crans d'élan (éperons, surpression, accélérateur, rafale : 0 à 8 ; 0 coupe la fonction), leur pointe, sa durée, leur recharge. */
+	public int eperons = 4;
+	public double eperonBoost = 0.35, eperonSecondes = 2.5, eperonRecharge = 6.0;
+	/** Le lien (animaux et bêtes d'attelage) : points par bloc fait ensemble, par caresse, par repas simple ; les seuils des cinq cœurs. */
+	public boolean lien = true;
+	public double lienParBloc = 0.05, lienParCaresse = 1.5, lienParRepas = 4.0;
+	public double[] lienCoeurs = {25, 75, 160, 300, 500};
+	/** Délais entre deux caresses et entre deux repas (secondes). */
+	public double caresseSecondes = 6.0, repasSecondes = 15.0;
+	/** La peur (animaux et bêtes d'attelage) : monstres proches, explosions, feu, foudre ; et sa portée (blocs). */
+	public boolean peur = true;
+	public double peurPortee = 8.0;
+	/** La monture mène vers la destination de son maître (celle des caravanes, {@code /monture destination}). */
+	public boolean destination = true;
+	/** « Suis-moi » (deux coups de sifflet à pied) : s'arrête à {@code suisMoiPres}, repart au-delà de {@code suisMoiLoin}, abandonne au-delà de {@code suisMoiPerdu}. */
+	public boolean suisMoi = true;
+	public double suisMoiPres = 4.0, suisMoiLoin = 7.0, suisMoiPerdu = 48.0;
+	/** Pentes (ralentit en montée marquée, retient en descente) et gués (plus lent dans un bloc d'eau). */
+	public boolean pentes = true;
+	public double pentesRalentissement = 0.4;
+	public boolean gues = true;
+	public double guesVitesse = 0.6;
+	/** Client : la vie au repos (gestes, sons discrets), le HUD des montures (allure, élan, route, cœurs, boussole). */
+	public boolean vieAuRepos = true;
+	public boolean hud = true;
+
+	/** Ce qu'il faut du sifflet et du « suis-moi » : la monture s'arrête à {@link #suisMoiPres}, etc. (ticks pour bloquée). */
+	public fr.medievalships.core.caravan.CaravanFollow.Params suisMoiParams() {
+		return new fr.medievalships.core.caravan.CaravanFollow.Params(suisMoiPres, suisMoiLoin, suisMoiPerdu, fr.medievalships.core.caravan.CaravanFollow.DEFAULT_BLOCKED_TICKS);
+	}
+
 	public MontureSettings sanitize() {
 		vitesseGlobale = clamp(vitesseGlobale, 0.25, 2.0, 1.0);
 		vitesseMax = clamp(vitesseMax, 1.0, MontureFiche.VITESSE_MAX, MontureFiche.VITESSE_MAX);
@@ -91,6 +138,24 @@ public final class MontureSettings {
 		ventRotationMinutes = clamp(ventRotationMinutes, 1.0, 240.0, 20.0);
 		moteurAppoint = clamp(moteurAppoint, 2.0, 6.0, 2.0);
 		vapeurMontee = clamp(vapeurMontee, 0.5, 60.0, 6.0);
+		// 1.51.0 (équipe Z)
+		siffletPortee = clamp(siffletPortee, 8.0, 256.0, 64.0);
+		eperons = Math.max(0, Math.min(fr.medievalships.core.caravan.CaravanSpurs.MAX_SPURS, eperons));
+		eperonBoost = clamp(eperonBoost, 0.0, 1.0, 0.35);
+		eperonSecondes = clamp(eperonSecondes, 0.5, 10.0, 2.5);
+		eperonRecharge = clamp(eperonRecharge, 1.0, 60.0, 6.0);
+		lienParBloc = clamp(lienParBloc, 0.0, 1.0, 0.05);
+		lienParCaresse = clamp(lienParCaresse, 0.0, 50.0, 1.5);
+		lienParRepas = clamp(lienParRepas, 0.0, 100.0, 4.0);
+		lienCoeurs = fr.medievalships.core.caravan.HorseBond.sanitize(lienCoeurs);
+		caresseSecondes = clamp(caresseSecondes, 0.0, 600.0, 6.0);
+		repasSecondes = clamp(repasSecondes, 0.0, 600.0, 15.0);
+		peurPortee = clamp(peurPortee, 2.0, 32.0, 8.0);
+		suisMoiPres = clamp(suisMoiPres, 2.0, 16.0, 4.0);
+		suisMoiLoin = clamp(suisMoiLoin, suisMoiPres + 1, 32.0, Math.max(7.0, suisMoiPres + 1));
+		suisMoiPerdu = clamp(suisMoiPerdu, Math.max(16.0, suisMoiLoin + 8), 128.0, 48.0);
+		pentesRalentissement = clamp(pentesRalentissement, 0.0, fr.medievalships.core.caravan.CaravanSlope.MAX_SLOWDOWN, 0.4);
+		guesVitesse = clamp(guesVitesse, 0.2, 1.0, 0.6);
 		return this;
 	}
 

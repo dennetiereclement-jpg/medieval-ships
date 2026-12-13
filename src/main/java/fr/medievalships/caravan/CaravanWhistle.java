@@ -36,6 +36,24 @@ public final class CaravanWhistle {
 	/** Whistles heard by the server, and those answered by a caravan setting off (the gametest). */
 	public static int whistles, calls;
 
+	/**
+	 * 1.51.0 (équipe Z) : les montures répondent au même sifflet ({@code fr.medievalships.monture.MontureVies}). Une réponse
+	 * null : pas de monture concernée, la caravane comme avant (un joueur n'a jamais une caravane et une monture à la fois).
+	 */
+	public interface MountAnswer {
+		/** Un coup de sifflet (les trois secondes passées, déjà entendu) ; null : la caravane répond. */
+		@Nullable
+		CaravanCall.Outcome first(ServerPlayerEntity player, int now);
+
+		/** Un coup avant les trois secondes (le second de deux : « suis-moi ») ; null : la caravane répond. */
+		@Nullable
+		CaravanCall.Outcome second(ServerPlayerEntity player, int now);
+	}
+
+	/** 1.51.0 (équipe Z) : posé par les montures (null : aucune). */
+	@Nullable
+	public static volatile MountAnswer mounts;
+
 	private CaravanWhistle() {
 	}
 
@@ -59,10 +77,19 @@ public final class CaravanWhistle {
 		ServerWorld world = player.getEntityWorld();
 		int now = world.getServer().getTicks();
 		Integer last = LAST.get(player.getUuid());
+		MountAnswer mountAnswer = mounts; // 1.51.0 (équipe Z): a monture answers first (null: the caravan as before)
 		if (!CaravanCall.cooledDown(now, last == null ? -1 : last)) {
+			CaravanCall.Outcome mo = mountAnswer == null ? null : mountAnswer.second(player, now);
+			if (mo != null) {
+				return mo;
+			}
 			return CaravanRoute.secondWhistle(player, now); // 1.47 A: two whistles within 1.5 s: "suis-moi" (else ignored, as before)
 		}
 		heard(player, now);
+		CaravanCall.Outcome mo = mountAnswer == null ? null : mountAnswer.first(player, now);
+		if (mo != null) {
+			return mo;
+		}
 		CaravanCall.Outcome stop = CaravanRoute.whistleWhileFollowing(player); // 1.47 A: a whistle while it follows: it stops
 		if (stop != null) {
 			return stop;
@@ -73,8 +100,8 @@ public final class CaravanWhistle {
 		return o;
 	}
 
-	/** The whistle heard near by (his mouth, the same variant for everybody); the three seconds start again. */
-	static void heard(ServerPlayerEntity player, int now) {
+	/** The whistle heard near by (his mouth, the same variant for everybody); the three seconds start again (1.51.0 Z: public, the montures' second whistle). */
+	public static void heard(ServerPlayerEntity player, int now) {
 		ServerWorld world = player.getEntityWorld();
 		LAST.put(player.getUuid(), now);
 		whistles++;

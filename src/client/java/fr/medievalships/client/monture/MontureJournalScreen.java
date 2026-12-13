@@ -161,6 +161,10 @@ public class MontureJournalScreen extends Screen {
 			MontureFiche f = MontureFiches.fiche(id);
 			Text name = Text.translatableWithFallback("item.medievalships.monture_" + id, Montures.name(id));
 			context.drawTextWithShadow(this.textRenderer, name, left + 28, y + 4, isActive ? GREEN : WHITE);
+			String given = MontureVieClient.name(id); // 1.51.0 (équipe Z) : le nom donné
+			if (!given.isEmpty()) {
+				context.drawTextWithShadow(this.textRenderer, Text.literal("« " + given + " »"), left + 28 + this.textRenderer.getWidth(name) + 6, y + 4, GOLD);
+			}
 			int textWidth = width2 - 28 - 80;
 			List<OrderedText> desc = this.textRenderer.wrapLines(Text.translatableWithFallback("monture.medievalships." + id + ".description", ""), textWidth);
 			for (int l = 0; l < Math.min(2, desc.size()); l++) {
@@ -171,12 +175,48 @@ public class MontureJournalScreen extends Screen {
 				Text stats = Text.translatableWithFallback("screen.medievalships.journal_montures.stats", "%s blocs/s · %s place(s)",
 						String.format(Locale.FRANCE, "%.1f", v.course()), f.places());
 				context.drawTextWithShadow(this.textRenderer, stats, left + 6, y + 37, BLUE);
+				hearts(context, id, f, left + 6 + this.textRenderer.getWidth(stats) + 8, y + 37); // 1.51.0 (équipe Z) : le lien
 			} else {
 				context.drawTextWithShadow(this.textRenderer, Text.translatableWithFallback("screen.medievalships.journal_montures.indisponible",
 						"Pas encore disponible sur ce serveur"), left + 6, y + 37, GRAY);
 			}
 		}
 	}
+
+	/** 1.51.0 (équipe Z) : les cinq cœurs du lien (une monture qui s'attache), le suivant à demi rempli. */
+	private static void hearts(DrawContext context, String id, MontureFiche f, int x, int y) {
+		MontureFiches.Entry ae = MontureFiches.animal(f);
+		if (!fr.medievalships.core.monture.MontureNourriture.seLie(f) || !ConfigManager.server().montures.lien) {
+			return;
+		}
+		float level = MontureVieClient.level(id);
+		int cell = 7, texW = 28, n = fr.medievalships.core.caravan.HorseBond.MAX_HEARTS;
+		int full = Math.max(0, Math.min(n, (int) Math.floor(level + 1e-4)));
+		double fill = Math.max(0, Math.min(1, level - full));
+		for (int i = 0; i < n; i++) {
+			int cx = x + i * (cell + 1);
+			if (i < full) {
+				context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, fr.medievalships.client.caravan.CaravanGearHud.HEARTS, cx, y, cell, 0, cell,
+						cell, texW, cell, 0xFFFFFFFF);
+			} else {
+				context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, fr.medievalships.client.caravan.CaravanGearHud.HEARTS, cx, y, 0, 0, cell,
+						cell, texW, cell, 0xE0FFFFFF);
+				int h = i == full ? (int) Math.round(fill * cell) : 0;
+				if (h > 0) {
+					context.drawTexture(net.minecraft.client.gl.RenderPipelines.GUI_TEXTURED, fr.medievalships.client.caravan.CaravanGearHud.HEARTS, cx,
+							y + cell - h, cell, cell - h, cell, h, texW, cell, 0xA0FFFFFF);
+				}
+			}
+		}
+		journalHearts++;
+		if (ae != null) {
+			lastHeartsBeast = ae.fiche().id();
+		}
+	}
+
+	/** 1.51.0 (équipe Z) : le test en jeu : cœurs dessinés dans le journal, la bête du dernier attelé. */
+	public static int journalHearts;
+	public static String lastHeartsBeast = "";
 
 	@Override
 	public boolean shouldPause() {

@@ -32,6 +32,8 @@ public final class MontureMotion {
 		public MontureFiche.Propulsion propulsion = MontureFiche.Propulsion.AUCUNE;
 		/** Ticks pour monter en pression (vapeur). */
 		public double pressureTicks = 120;
+		/** 1.51.0 (Z) : le plafond d'un élan (blocs/tick : {@code montures.vitesseMax}) ; l'élan ne le dépasse jamais. */
+		public double ceiling = MontureFiche.VITESSE_MAX / 20.0;
 		/** Les boîtes locales {x1, y1, z1, x2, y2, z2} (y depuis le sol) et les points de sol {x, z}. */
 		public final List<double[]> boxes = new ArrayList<>();
 		public final List<double[]> probes = new ArrayList<>();
@@ -56,6 +58,7 @@ public final class MontureMotion {
 			p.jump = f.allure().agile() && (s == null || s.sauter);
 			p.propulsion = f.propulsion();
 			p.pressureTicks = (s == null ? 6.0 : s.vapeurMontee) * 20.0;
+			p.ceiling = Math.min(MontureFiche.VITESSE_MAX, s == null || !Double.isFinite(s.vitesseMax) ? MontureFiche.VITESSE_MAX : s.vitesseMax) / 20.0;
 			double[] b = info.bounds();
 			double cz = (b[2] + b[5]) / 2;
 			double len = bodyLength(f, info);
@@ -147,6 +150,11 @@ public final class MontureMotion {
 	public double turned;
 	private int jumpCooldown;
 	public int jumps;
+	/**
+	 * 1.51.0 (Z, le principe « Zelda ») : l'élan (éperons) multiplie la vitesse de pointe ({@link #spurFactor}, jamais au-delà
+	 * de {@link Params#ceiling}, jamais en dessous de la pointe sans élan) et l'accélération ({@link #accelFactor}) ; 1 : rien.
+	 */
+	public double spurFactor = 1.0, accelFactor = 1.0;
 
 	public MontureMotion(Params params) {
 		this.params = params;
@@ -192,16 +200,35 @@ public final class MontureMotion {
 			case VENT -> Double.isFinite(sailTop) ? Math.min(p.top, Math.max(0.01, sailTop)) : p.walk;
 			default -> p.top;
 		};
-		return top * f;
+		top *= f;
+		if (spurFactor > 1 && Double.isFinite(spurFactor)) {
+			top = Math.max(top, Math.min(top * spurFactor, p.ceiling));
+		}
+		return top;
+	}
+
+	/**
+	 * 1.51.0 (Z) : le virage de ce tick à pleine barre (degrés par tick) à la vitesse actuelle : le suivi des routes s'en sert
+	 * pour prendre les courbes sur leur arc ({@code CaravanRoadFollow#steer}).
+	 */
+	public double steerRate() {
+		Params p = params;
+		double v = Math.abs(speed);
+		if (p.vehicle) {
+			double ref = Math.max(0.02, Math.min(p.walk, p.top * 0.5));
+			return p.turn * Math.max(p.pivotInPlace ? 0.35 : 0.0, Math.min(1, v / ref));
+		}
+		return p.turn * (1 - 0.35 * Math.min(1, v / Math.max(0.01, p.top)));
 	}
 
 	private double currentAccel() {
 		Params p = params;
-		return switch (p.propulsion) {
+		double a = switch (p.propulsion) {
 			case VAPEUR -> p.accel * (0.12 + 0.88 * pressure);
 			case VENT -> p.accel * (0.35 + 0.65 * clamp(sailFill, 0, 1));
 			default -> p.accel;
 		};
+		return accelFactor > 1 && Double.isFinite(accelFactor) ? a * Math.min(accelFactor, 4.0) : a;
 	}
 
 	// ------------------------------------------------------------------ tick

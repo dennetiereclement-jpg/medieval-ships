@@ -73,6 +73,31 @@ public final class MontureRig {
 		/** Les petits détails animés (mécanismes, lanternes, tissus) ? Au-delà de la distance des détails : non. */
 		public boolean details = true;
 
+		// ---- réactions (Z) : 1.51.0, le principe « Zelda » ({@link MontureRig#poseCues}). Valeurs par défaut : aucun effet.
+		/** La dernière réaction (l'ordinal d'un {@code MontureSignal} ; 0 : aucune) et son âge (ticks, fraction d'image comprise). */
+		public int cue;
+		public double cueAge = 1e9;
+		/** Où regarde la réaction (degrés, positif à gauche ; NaN : devant) et sa durée (ticks). */
+		public double cueLook = Double.NaN, cueTicks = 30;
+		/** La frayeur (0..1), le repos (secondes immobile ; 0 : en mouvement), l'élan (0..1), la pente (lissée, + en montée), le gué (0..1). */
+		public double fear, rest, elan, slope, ford;
+		/** La vie au repos (coups d'œil, flairer, s'ébrouer, gratter le sol, somnoler) ? */
+		public boolean idle;
+
+		/** Copie les réactions (Z). */
+		public void copyCues(State s) {
+			cue = s.cue;
+			cueAge = s.cueAge;
+			cueLook = s.cueLook;
+			cueTicks = s.cueTicks;
+			fear = s.fear;
+			rest = s.rest;
+			elan = s.elan;
+			slope = s.slope;
+			ford = s.ford;
+			idle = s.idle;
+		}
+
 		public void copyFrom(State s) {
 			distance = s.distance;
 			speed = s.speed;
@@ -92,6 +117,7 @@ public final class MontureRig {
 			rough = s.rough;
 			air = s.air;
 			details = s.details;
+			copyCues(s); // réactions (Z)
 		}
 	}
 
@@ -352,6 +378,7 @@ public final class MontureRig {
 			poseAnimal(pose, s, r, still, walkW, trotW, gallopW, ph, t, seed, turnR);
 		}
 		if (!s.details) {
+			poseCues(pose, s); // réactions (Z)
 			return;
 		}
 		// les mécanismes
@@ -387,6 +414,7 @@ public final class MontureRig {
 			double wz = 1.5 * Math.sin(t * 1.3 + p);
 			set(pose.rot, cloths.get(i), (float) clamp(wx, -20, 20), 0, (float) clamp(wz, -20, 20));
 		}
+		poseCues(pose, s); // réactions (Z)
 	}
 
 	private void poseAnimal(BbModel.Pose pose, State s, double r, double still, double walkW, double trotW, double gallopW, double ph, double t, double seed,
@@ -545,6 +573,274 @@ public final class MontureRig {
 			double inherited = boom != null && isAncestor(boom, sail) ? 0 : boomYaw;
 			set(pose.rot, sail, 0, (float) clamp(inherited + flutter, -BOOM_MAX, BOOM_MAX), (float) clamp(2 * fill * Math.sin(t * 1.1 + seed), -6, 6));
 		}
+	}
+
+	// ------------------------------------------------------------------ réactions (Z) : 1.51.0, le principe « Zelda »
+
+	/** La part d'une réaction à {@code u} de sa durée (0..1) : vite montée, lentement retombée ; 0 hors de la durée. */
+	static double envelope(double u) {
+		if (!(u > 0) || u >= 1) {
+			return 0;
+		}
+		double a = u < 0.15 ? u / 0.15 : (1 - u) / 0.85;
+		return a * a * (3 - 2 * a);
+	}
+
+	/** Un petit nombre pseudo-aléatoire stable (0..1) d'un entier et de la graine. */
+	static double hash(long k, double seed) {
+		double x = Math.sin(k * 12.9898 + seed * 78.233) * 43758.5453;
+		return x - Math.floor(x);
+	}
+
+	/**
+	 * Les réactions (Z), ajoutées à la pose de l'allure à la fin de {@link #pose} : de brefs gestes pondérés (se cabrer,
+	 * secouer la tête, gratter le sol, tendre l'encolure, flairer, saluer...), la frayeur, l'élan, la pente, le gué, et la vie
+	 * au repos (coups d'œil, flairer, s'ébrouer, gratter le sol, s'étirer, somnoler tête basse : jamais couchée, les bornes
+	 * des pattes ne le permettent pas). Rien ne change avec les valeurs par défaut de l'état ; tout reste dans les bornes du
+	 * contrat ({@link #LEG_MAX}, {@link #KNEE_MAX}, {@link #HEAD_MAX}, {@link #TAIL_MAX}, {@link #BODY_MAX}). Les véhicules :
+	 * des secousses de caisse et le frémissement d'un moteur au ralenti ; leurs bêtes d'attelage réagissent comme des animaux.
+	 */
+	public void poseCues(BbModel.Pose pose, State s) {
+		double r = clamp(Math.abs(s.ratio), 0, 1);
+		double move = clamp(r / 0.1, 0, 1);
+		double t = s.time, seed = s.seed;
+		fr.medievalships.core.monture.MontureSignal sig = fr.medievalships.core.monture.MontureSignal.of(s.cue);
+		double age = Double.isFinite(s.cueAge) ? s.cueAge : 1e9;
+		double env = sig == fr.medievalships.core.monture.MontureSignal.AUCUN ? 0 : envelope(age / Math.max(4, s.cueTicks));
+		double look = Double.isFinite(s.cueLook) ? clamp(s.cueLook, -120, 120) : 0;
+		double fear = clamp(s.fear, 0, 1), elan = clamp(s.elan, 0, 1), ford = clamp(s.ford, 0, 1);
+		double steep = clamp((Math.abs(s.slope) - 0.1) / 0.35, 0, 1) * move;
+		if (vehicle) {
+			double bx = 0, bz = 0, by = 0;
+			if (env > 0) {
+				switch (sig) {
+					case EPERON, DEPART, ACCELERE -> bx += 2.2 * env;
+					case REFUS, BLOQUE -> bz += 1.6 * env * Math.sin(age * 1.9);
+					case PEUR, ECART -> bx -= 1.4 * env * Math.sin(age * 1.3);
+					case RALENTIT, ARRET -> bx -= 1.2 * env;
+					case INVOQUE, REJOINT, ARRIVEE, DESTINATION -> by += 0.7 * env * Math.sin(age * 0.7);
+					case MANGE -> bz += 0.5 * env * Math.sin(age * 3.1);
+					default -> {
+					}
+				}
+			}
+			if (s.idle && move < 0.05) {
+				bz += 0.25 * clamp(s.engine, 0, 1) * Math.sin(t * 38 + seed); // le moteur ou la chaudière au ralenti
+			}
+			bx += s.slope > 0 ? -0.8 * steep : 0.8 * steep;
+			add(pose.rot, body, bx, 0, bz, BODY_MAX);
+			addPos(pose, body, by);
+			return;
+		}
+		double bodyX = 0, bodyZ = 0, bodyY = 0, neckX = 0, neckY = 0, headX = 0, headY = 0, headZ = 0, jawX = 0, earX = 0, earZ = 0, tailX = 0,
+				tailY = 0, wing = 0, frontX = 0, frontKnee = 0, pawX = 0, pawKnee = 0, hindX = 0;
+		if (env > 0) {
+			switch (sig) {
+				case PEUR -> { // se cabre : l'avant se lève, les antérieurs repliés, la tête haute vers ce qui l'effraie
+					bodyX += BODY_MAX * env;
+					bodyY += 1.6 * env;
+					frontX += 30 * env;
+					frontKnee -= 40 * env;
+					hindX -= 8 * env;
+					neckX += 16 * env;
+					headX += 8 * env;
+					neckY += 0.4 * look * env;
+					headY += 0.4 * look * env;
+					jawX -= 10 * env;
+					earX -= 22 * env;
+					tailX += 18 * env;
+					wing += WING_MAX * env * (0.6 + 0.4 * Math.sin(age * 1.6));
+				}
+				case ECART -> { // un écart : le corps se dérobe, la tête vers la cause
+					bodyZ += (look >= 0 ? -6 : 6) * env;
+					neckY += 0.5 * look * env;
+					headY += 0.3 * look * env;
+					neckX += 8 * env;
+					earX -= 18 * env;
+					tailX += 10 * env;
+					frontX += 10 * env * Math.sin(age * 0.9);
+					wing += 0.7 * WING_MAX * env;
+				}
+				case REFUS, BLOQUE -> { // secoue la tête, couche les oreilles, gratte le sol d'un antérieur
+					headY += 20 * env * Math.sin(age * 1.25);
+					headZ += 8 * env * Math.sin(age * 1.25 + 0.6);
+					neckX += 6 * env;
+					earX -= 18 * env;
+					jawX -= 4 * env;
+					pawX += 22 * env * Math.max(0, Math.sin(age * 0.8));
+					pawKnee -= 38 * env * Math.max(0, Math.sin(age * 0.8));
+					tailY += 14 * env * Math.sin(age * 1.7);
+				}
+				case EPERON -> { // l'élan : l'encolure tendue, les oreilles couchées, la queue levée
+					bodyX -= 4 * env;
+					neckX -= 12 * env;
+					headX -= 4 * env;
+					earX -= 20 * env;
+					jawX -= 6 * env;
+					tailX += 15 * env;
+				}
+				case FLATTE, CALME, NOMME, COEUR -> { // la tête vers son maître, les oreilles en avant, la queue qui balance doucement
+					double side = Double.isFinite(s.cueLook) ? Math.signum(look) : 1;
+					headY += 18 * side * env;
+					neckY += 10 * side * env;
+					neckX -= (sig == fr.medievalships.core.monture.MontureSignal.CALME ? 10 : 5) * env;
+					headZ += 4 * env * Math.sin(age * 0.5);
+					earX += 10 * env;
+					tailY += 12 * env * Math.sin(age * 0.6);
+				}
+				case MANGE -> { // tête basse, la mâchoire mâche
+					neckX -= 22 * env;
+					headX -= 14 * env;
+					headY += 0.3 * look * env;
+					jawX -= 8 * env * Math.abs(Math.sin(age * 0.8));
+					earZ += 6 * env;
+					tailY += 8 * env * Math.sin(age * 0.5);
+				}
+				case APPEL, SUIS_MOI -> { // a entendu le sifflet : la tête haute, vers son maître, les oreilles dressées
+					neckX += 12 * env;
+					neckY += 0.5 * look * env;
+					headY += 0.4 * look * env;
+					earX += 14 * env;
+					tailX += 10 * env;
+				}
+				case ARRIVEE, SALUT, REJOINT, INVOQUE, DESTINATION -> { // salue : hoche la tête, la queue frétille
+					neckX += 10 * env * Math.sin(age * 0.9);
+					headX -= 6 * env * Math.sin(age * 0.9);
+					earX += 12 * env;
+					tailY += 20 * env * Math.sin(age * 1.8);
+					tailX += 8 * env;
+				}
+				case DEPART, ACCELERE -> {
+					bodyX -= 3 * env;
+					earX -= 8 * env;
+					neckX -= 5 * env;
+				}
+				case RALENTIT, ARRET -> { // s'ébroue
+					headZ += 14 * env * Math.sin(age * 2.4);
+					neckY += 6 * env * Math.sin(age * 2.4 + 1);
+					earZ += 10 * env * Math.sin(age * 3.1);
+					bodyZ += 1.5 * env * Math.sin(age * 2.4);
+				}
+				default -> {
+				}
+			}
+		}
+		// la frayeur, l'élan, la pente, le gué
+		earX -= 20 * fear + 18 * elan;
+		headX += 8 * fear;
+		tailX += 10 * fear + 8 * elan + 10 * ford;
+		bodyZ += 0.8 * fear * Math.sin(t * 25 + seed);
+		neckX -= 8 * elan;
+		jawX -= 5 * elan;
+		neckX += s.slope > 0 ? -10 * steep : 6 * steep;
+		headX += s.slope > 0 ? -5 * steep : 0;
+		headX += 4 * ford;
+		neckX += 3 * ford;
+		// la vie au repos : un geste toutes les neuf secondes environ, puis la somnolence
+		if (s.idle && move < 0.05 && s.rest > 2 && env < 0.3 && fear < 0.05) {
+			double doze = clamp((s.rest - 40) / 10, 0, 1);
+			double clock = s.rest + seed * 3;
+			long k = (long) Math.floor(clock / 9.0);
+			double v = (clock - k * 9.0) / 3.0;
+			double ge = envelope(v) * (1 - 0.7 * doze);
+			if (ge > 0) {
+				int kind = (int) (hash(k, seed) * 5);
+				double side = hash(k + 7, seed) < 0.5 ? -1 : 1;
+				switch (kind) {
+					case 0 -> { // regarde autour
+						neckY += 22 * side * ge * Math.sin(v * Math.PI * 2);
+						headY += 10 * side * ge * Math.sin(v * Math.PI * 2);
+						earX += 8 * ge;
+					}
+					case 1 -> { // flaire le sol, broute
+						neckX -= 20 * ge;
+						headX -= 12 * ge;
+						jawX -= 5 * ge * Math.abs(Math.sin(t * 5));
+					}
+					case 2 -> { // s'ébroue
+						headZ += 14 * ge * Math.sin(t * 15);
+						earZ += 10 * ge * Math.sin(t * 19);
+						bodyZ += 1.2 * ge * Math.sin(t * 15);
+					}
+					case 3 -> { // gratte le sol d'un antérieur
+						pawX += 20 * ge * Math.max(0, Math.sin(v * Math.PI * 6));
+						pawKnee -= 35 * ge * Math.max(0, Math.sin(v * Math.PI * 6));
+					}
+					default -> { // se gratte le flanc, s'étire
+						neckY += 25 * side * ge;
+						headY += 12 * side * ge;
+						headX -= 8 * ge;
+						tailY += 10 * side * ge;
+					}
+				}
+			}
+			neckX -= 10 * doze;
+			headX -= 6 * doze;
+			earX -= 6 * doze;
+			earZ += 12 * doze;
+			tailX -= 5 * doze;
+			bodyY -= 0.4 * doze;
+		}
+		add(pose.rot, body, bodyX, 0, bodyZ, BODY_MAX);
+		addPos(pose, body, bodyY);
+		add(pose.rot, neck, neckX, neckY, 0, HEAD_MAX);
+		add(pose.rot, head, headX, headY, headZ, HEAD_MAX);
+		add(pose.rot, jaw, jawX, 0, 0, HEAD_MAX);
+		for (int i = 0; i < 2; i++) {
+			add(pose.rot, ears[i], earX, 0, i == 0 ? earZ : -earZ, HEAD_MAX);
+		}
+		for (int i = 0; i < 3; i++) {
+			double k = i == 0 ? 1 : 0.5;
+			add(pose.rot, tails[i], tailX * k, tailY * (1 + 0.3 * i), 0, TAIL_MAX);
+		}
+		if (wing != 0) {
+			add(pose.rot, wings[0], 0, 0, -clamp(wing, 0, WING_MAX), WING_MAX);
+			add(pose.rot, wings[1], 0, 0, clamp(wing, 0, WING_MAX), WING_MAX);
+		}
+		boolean biped = allure == MontureFiche.Allure.BIPEDE;
+		if (biped) {
+			// un bipède : les bras pour l'avant, une jambe gratte le sol
+			for (int i = 0; i < 2; i++) {
+				add(pose.rot, arms[i], frontX, 0, 0, LEG_MAX);
+				addKnee(pose, armLows[i], frontKnee);
+			}
+			add(pose.rot, legs[0], pawX * 0.6 + hindX, 0, 0, LEG_MAX);
+			addKnee(pose, knees[0], pawKnee * 0.6);
+			add(pose.rot, legs[1], hindX, 0, 0, LEG_MAX);
+		} else {
+			add(pose.rot, legs[0], frontX + pawX, 0, 0, LEG_MAX);
+			addKnee(pose, knees[0], frontKnee + pawKnee);
+			add(pose.rot, legs[1], frontX, 0, 0, LEG_MAX);
+			addKnee(pose, knees[1], frontKnee);
+			add(pose.rot, legs[2], hindX, 0, 0, LEG_MAX);
+			add(pose.rot, legs[3], hindX, 0, 0, LEG_MAX);
+		}
+	}
+
+	/** Ajoute une rotation à un os, chaque axe gardé dans ±{@code lim}. */
+	private static void add(float[][] arr, BbModel.Bone b, double x, double y, double z, double lim) {
+		if (b == null || b.index >= arr.length || (x == 0 && y == 0 && z == 0)) {
+			return;
+		}
+		arr[b.index][0] = (float) clamp(arr[b.index][0] + x, -lim, lim);
+		arr[b.index][1] = (float) clamp(arr[b.index][1] + y, -lim, lim);
+		arr[b.index][2] = (float) clamp(arr[b.index][2] + z, -lim, lim);
+	}
+
+	/** Ajoute une flexion à un genou (dans -{@link #KNEE_MAX}..5, comme l'allure). */
+	private static void addKnee(BbModel.Pose pose, BbModel.Bone b, double x) {
+		if (b == null || b.index >= pose.rot.length || x == 0) {
+			return;
+		}
+		pose.rot[b.index][0] = (float) clamp(pose.rot[b.index][0] + x, -KNEE_MAX, 5);
+	}
+
+	/** Ajoute une hauteur au corps (pixels, gardée dans ±2,4 : le contrat des déplacements). */
+	private static void addPos(BbModel.Pose pose, BbModel.Bone b, double y) {
+		if (b == null || b.index >= pose.pos.length || y == 0) {
+			return;
+		}
+		pose.pos[b.index][1] = (float) clamp(pose.pos[b.index][1] + y, -2.4, 2.4);
 	}
 
 	private static boolean isAncestor(BbModel.Bone a, BbModel.Bone b) {
