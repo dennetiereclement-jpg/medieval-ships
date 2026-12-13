@@ -42,9 +42,19 @@ jobs:
             if [ -z "$slug" ]; then
               slug=$(curl -s "https://api.modrinth.com/v2/search?query=$q&facets=%5B%5B%22project_type%3Amod%22%5D%5D" | jq -r --arg w "${q%%-*}" '[.hits[] | select(.title | ascii_downcase | contains($w))][0].slug // empty')
             fi
-            url=$(curl -s "https://api.modrinth.com/v2/project/$slug/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].files[0].url // empty')
+            json=$(curl -s "https://api.modrinth.com/v2/project/$slug/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D")
+            url=$(echo "$json" | jq -r '.[0].files[0].url // empty')
             echo "$q -> $slug -> $url"
             [ -n "$url" ] && curl -sL -o "libs/$slug.jar" "$url" || true
+            # their required libraries too (2026-12-13: farmhouse-decorations 2.0.0 needs eqlib), except Fabric API
+            # (P7dR8mSH), already loaded: a second copy would stop the game
+            for dep in $(echo "$json" | jq -r '.[0].dependencies[]? | select(.dependency_type == "required") | .project_id // empty'); do
+              [ "$dep" = P7dR8mSH ] && continue
+              [ -f "libs/dep-$dep.jar" ] && continue
+              durl=$(curl -s "https://api.modrinth.com/v2/project/$dep/version?game_versions=%5B%221.21.11%22%5D&loaders=%5B%22fabric%22%5D" | jq -r '.[0].files[0].url // empty')
+              echo "  required by $slug: $dep -> $durl"
+              [ -n "$durl" ] && curl -sL -o "libs/dep-$dep.jar" "$durl" || true
+            done
           done
           ls -la libs
       - name: Download Sodium (chunk meshing pipeline variant, 1.28.1)
