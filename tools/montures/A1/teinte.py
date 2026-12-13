@@ -12,9 +12,12 @@
 
 Les lueurs ne sont pas touchées.
 """
+import colorsys
+
 import numpy as np
 
 import montlib
+from rond_v1 import p_peint  # (enregistre aussi les peintres « peint » et « uni » dans montlib, sans le modifier)
 
 # palettes (du clair au sombre)
 PALETTES = {
@@ -26,6 +29,7 @@ PALETTES = {
     "a1_cuir_rouge": ["#b65a33", "#9a4a2b", "#803d24", "#68311d", "#4e2516"],
     "a1_laiton": ["#ffe582", "#f7c64e", "#e2a636", "#b98027", "#80581b"],
     "a1_bronze": ["#c98f48", "#ab7539", "#8c5d2f", "#6d4724", "#50331a"],
+    "a1_bronze_sombre": ["#9a6a3c", "#805731", "#684628", "#52371f", "#3d2917"],   # articulations des jambes (1.51)
     "a1_bois": ["#b07a4a", "#97663d", "#7f5533", "#68452a", "#513520"],
     "a1_noir": ["#5e5650", "#4c4540", "#3c3632", "#2e2926", "#221e1c"],
     "a1_toile": ["#e2cfa8", "#cfb991", "#b8a17a", "#9d8865", "#806e51"],
@@ -52,6 +56,7 @@ PALETTES = {
     "a1_raptor_ventre": ["#e6bc8c", "#d5a778", "#c09165", "#a67a53", "#896243"],
     "a1_langue": ["#a03e35", "#8a332c", "#742a24", "#5e211d", "#491a16"],
     "a1_raptor_bras": ["#a3927f", "#8c7c6a", "#776858", "#625648", "#4f4539"],
+    "a1_raptor_doigt": ["#7d746b", "#685f57", "#544c45", "#423b35", "#322c27"],   # doigts gris sombre (1.51)
 }
 
 # remplacement des palettes de montlib, commun aux trois animaux
@@ -65,6 +70,68 @@ REMAP = {
     "groin_rose": "a1_groin_rose", "peau_oreille": "a1_oreille",
     "raptor_gris": "a1_raptor_gris", "raptor_brun": "a1_raptor_brun",
 }
+
+
+# textures peintes (1.51) : peintre « peint » de rond_v1 (5 tons affinés en 9 demi-tons, taches douces, traits de poil,
+# liseré clair sur l'arête haute, plus sombre vers le bas) ; ton de base par face et réglages par famille de matière
+PEINT_STYLE = {
+    "fur": dict(tons={"up": 0.9, "north": 1.5, "south": 2.2, "west": 1.8, "east": 1.8, "down": 2.8},
+                tache=0.5, cellule=9, grain=0.35, grad=0.8, biseau=1.0, poils=1 / 40.0, details=None),
+    "leather": dict(tons={"up": 1.0, "north": 1.6, "south": 2.2, "west": 1.8, "east": 1.8, "down": 2.8},
+                    tache=0.3, cellule=6, grain=0.3, grad=0.6, biseau=1.0, poils=0, details=34.0),
+    "wood": dict(tons={"up": 1.0, "north": 1.6, "south": 2.2, "west": 1.8, "east": 1.8, "down": 2.8},
+                 tache=0.3, cellule=6, grain=0.3, grad=0.6, biseau=1.0, poils=1 / 30.0, details=34.0),
+    "cloth": dict(tons={"up": 0.9, "north": 1.4, "south": 2.0, "west": 1.7, "east": 1.7, "down": 2.6},
+                  tache=0.25, cellule=6, grain=0.3, grad=0.6, biseau=1.0, poils=0, details=None),
+    "metal": dict(tons={"up": 0.7, "north": 1.3, "south": 2.0, "west": 1.6, "east": 1.6, "down": 2.6},
+                  tache=0.2, cellule=12, grain=0.2, grad=0.5, biseau=1.2, poils=0, details=36.0),
+    "brass": dict(tons={"up": 0.8, "north": 1.3, "south": 2.0, "west": 1.5, "east": 1.5, "down": 2.6},
+                  tache=0.2, cellule=8, grain=0.3, grad=0.5, biseau=1.0, poils=0, details=None, reflet=True),
+    "ivory": dict(tons={"up": 0.4, "north": 0.8, "south": 1.4, "west": 1.0, "east": 1.0, "down": 2.0},
+                  tache=0.2, cellule=6, grain=0.3, grad=1.0, biseau=0.6, poils=0, details=None),
+}
+DEFAUT_PAL = {"fur": "a1_cuir", "leather": "a1_cuir", "wood": "a1_bois", "cloth": "a1_toile", "metal": "a1_acier",
+              "brass": "a1_laiton", "ivory": "a1_ivoire"}
+
+
+def peint_face(nom, f, w, h, face, rng, o):
+    """Face peinte : base du peintre « peint » (palette et ton de la face), détails francs du peintre d'origine (rivets,
+    bords, coutures, joints de planches) recopiés par-dessus, sans rouille."""
+    st = dict(PEINT_STYLE[nom])
+    st.update(o.get("peint", {}) or {})
+    tons = st.pop("tons")
+    seuil = st.pop("details", None)
+    reflet = st.pop("reflet", False)
+    if nom in ("fur", "leather", "wood", "cloth"):
+        dec = 6.0 * float(o.get("bias", 0.0))
+    else:
+        dec = 0.6 * (float(o.get("tone", 2)) - 2.0)
+    po = dict(st)
+    po["pal"] = o.get("pal") or DEFAUT_PAL[nom]
+    po["tone"] = float(np.clip(tons.get(face, 1.6) + dec + float(o.get("ton", 0.0)), 0.0, 4.0))
+    if reflet and face in ("north", "south", "east", "west") and h >= 5:
+        po["reflets"] = [(0.0, 0.0, 1.0, 1.0 / h)]
+    arr = p_peint(w, h, face, rng, po)
+    if seuil is not None and w * h >= 9:
+        od = dict(o)
+        od["rust"] = 0.0
+        det = f(w, h, face, rng, od)
+        d = det[..., :3] - det[..., :3].mean(axis=1, keepdims=True)
+        keep = np.abs(_luma(d)) > seuil
+        arr[keep] = det[keep]
+    return arr
+
+
+def teinter(pal, teinte, sat):
+    """Palette retouchée à la teinte (degrés) et à la saturation mesurées sur la photo : chaque ton garde sa clarté (V),
+    les tons sombres un peu plus saturés."""
+    out = []
+    for i, c in enumerate(pal):
+        r, g, b = (int(c[k:k + 2], 16) / 255.0 for k in (1, 3, 5))
+        v = max(r, g, b)
+        rr, gg, bb = colorsys.hsv_to_rgb((teinte / 360.0) % 1.0, min(1.0, sat * (0.9 + 0.05 * i)), v)
+        out.append("#%02x%02x%02x" % (int(round(rr * 255)), int(round(gg * 255)), int(round(bb * 255))))
+    return out
 
 
 def _luma(a):
@@ -95,10 +162,15 @@ class Modele(montlib.Model):
     gains : [(hauteur en px, gain), ...] interpolés selon la hauteur du centre de chaque cube ;
     remap : remplacements de palettes propres à l'animal, par-dessus REMAP ;
     rouille : facteur sur la rouille de l'acier.
-    Un cube dont les options portent gain_fixe garde ce gain (groin, défenses, griffes, dents : couleur franche)."""
+    Un cube dont les options portent gain_fixe garde ce gain (groin, défenses, griffes, dents : couleur franche).
+    peint (1.51) : textures peintes (peint_face) au lieu des aplats lissés ; un cube peut garder l'ancien rendu (non_peint)
+    ou régler le peintre (peint = {tache, poils, marques...}, ton = décalage du ton de base)."""
 
-    def __init__(self, ident, gains=((0.0, 1.0),), remap=None, rouille=0.3, seuil=16.0, garde=0.3, **kw):
+    def __init__(self, ident, gains=((0.0, 1.0),), remap=None, rouille=0.3, seuil=16.0, garde=0.3, peint=False, photo=None,
+                 **kw):
         super().__init__(ident, **kw)
+        self.peint = peint
+        self.photo = dict(photo or {})
         self.gains = sorted(gains)
         self.remap = dict(REMAP)
         self.remap.update(remap or {})
@@ -114,7 +186,13 @@ class Modele(montlib.Model):
         ajout = [k for k in PALETTES if k not in montlib.PAL]
         for k in ajout:
             montlib.PAL[k] = PALETTES[k]
-        remap, rouille, seuil, garde = self.remap, self.rouille, self.seuil, self.garde
+        photo = {}  # palettes retouchées aux teintes de la photo (1.51), le temps de la peinture
+        for k, (hh, ss) in self.photo.items():
+            nk = "%s@%s" % (k, self.id)
+            montlib.PAL[nk] = teinter(montlib.PAL[k] if k in montlib.PAL else PALETTES[k], hh, ss)
+            ajout.append(nk)
+            photo[k] = nk
+        remap, rouille, seuil, garde, peint = self.remap, self.rouille, self.seuil, self.garde, self.peint
 
         def enrober(nom, f):
             def peindre(w, h, face, rng, o):
@@ -123,14 +201,22 @@ class Modele(montlib.Model):
                 o.pop("gain_fixe", None)
                 if o.get("pal") in remap:
                     o["pal"] = remap[o["pal"]]
-                if "rust" in o:
-                    o["rust"] = o["rust"] * rouille
-                if isinstance(o.get("border"), tuple) and o["border"][0] in remap:
-                    o["border"] = (remap[o["border"][0]],) + tuple(o["border"][1:])
                 if nom == "metal" and "pal" not in o:
                     o["pal"] = remap["acier"]
-                arr = f(w, h, face, rng, o)
-                arr = lisser(arr, face, seuil, garde)
+                if nom in DEFAUT_PAL and "pal" not in o:
+                    o["pal"] = DEFAUT_PAL[nom]
+                if o.get("pal") in photo:
+                    o["pal"] = photo[o["pal"]]
+                if isinstance(o.get("border"), tuple) and o["border"][0] in remap:
+                    b0 = remap[o["border"][0]]
+                    o["border"] = (photo.get(b0, b0),) + tuple(o["border"][1:])
+                if "rust" in o:
+                    o["rust"] = o["rust"] * rouille
+                if peint and nom in PEINT_STYLE and not o.get("non_peint"):
+                    arr = peint_face(nom, f, w, h, face, rng, o)
+                else:
+                    arr = f(w, h, face, rng, o)
+                    arr = lisser(arr, face, seuil, garde)
                 if nom in ("metal", "brass", "ivory"):  # l'acier, le laiton et l'ivoire gardent leur éclat
                     gain = gain ** 0.5
                 arr[..., :3] = np.clip(arr[..., :3] * gain, 0, 255)

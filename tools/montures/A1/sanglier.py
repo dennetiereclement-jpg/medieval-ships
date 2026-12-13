@@ -15,6 +15,7 @@ import numpy as np
 
 import montlib
 import teinte
+from membres import bloc, cone
 from pieces import SIDES, arc_band, arc_plates, bedroll, eye, saddle
 
 ID = "sanglier_mecanique"
@@ -27,7 +28,9 @@ PB, PT = 11.2, 27.8
 LEG_ZF, LEG_ZB = 11.6, 10.8  # 22,4 px entre pattes avant et arrière : ±35° sans contact des sabots
 LEG_Y = 13.0
 LEG_X = 7.0
-KNEE = 5.8
+KNEE = 6.6            # centre du genou (avant)
+HOCK = 7.2            # centre du jarret (arrière)
+DY = 1.9              # rehausse du corps (pattes plus longues, photo) ; seat_0 monte d'autant (≤ 2 px)
 HITCH = (0.0, 17.0, -15.6)  # point d'attelage : fixe d'une passe à l'autre
 HEAD = (0.0, 20.0, -19.0)  # pivot de la tête, à l'arrière de la mâchoire (le bas de la tête recule peu tête baissée)
 NECK = (0.0, 16.0, -13.5)
@@ -38,29 +41,37 @@ ACIER_CLAIR = dict(pal="acier_clair", rust=0.05, tone=1)
 
 
 def patte(m, body, nm, s, z, front):
-    """Patte courte et très épaisse en fûts octogonaux qui s'amincissent un peu vers le bas : le haut penche (genou en
-    avant devant, jarret en arrière derrière), le canon revient sous l'épaule ; genouillère d'acier, sabot fendu à plat au
-    sol. Os <nm> à l'épaule ou à la hanche, os <nm>_low au genou (pivot déplacé avec le genou)."""
+    """Patte de sanglier (1.51, d'après la photo) : os nm au centre de l'épaule ou de la hanche, os nm_low au centre du
+    genou (avant) ou du jarret (arrière). Haut gros et rond (avant-bras ; derrière, jambon puis gaskin), articulation
+    marquée par un bourrelet et une plaque d'acier rivetée, canon plus fin, pied à deux onglons sombres séparés par une
+    fente, talon et deux ergots en arrière, à plat au sol."""
     x = s * LEG_X
-    top = np.array((x, LEG_Y, z), float)
-    tilt = 6.0 if front else -6.0
-    b = m.bone(nm, body, tuple(top))
-    up = m.rbox(b, nm + "_haut", (x - 4.2, 9.0, z - 4.2), (x + 4.2, 13.0, z + 4.2), "fur", c=1.3, axis="y", pal=PATTE,
-                dens=0.5)  # (presque tout dans le corps)
-    up += m.rbox(b, nm + "_haut_fin", (x - 4.0, 6.4, z - 4.0), (x + 4.0, 9.2, z + 4.0), "fur", c=1.2, axis="y", pal=PATTE)
-    m.rotate_elems(up, (tilt, 0, 0), top)
-    knee = top + montlib.rot_bb((tilt, 0, 0)) @ np.array((0.0, KNEE - LEG_Y, 0.0))
-    kx, ky, kz = knee
-    lo = m.bone(nm + "_low", b, tuple(knee))
-    low = m.rbox(lo, nm + "_genou", (kx - 4.1, ky - 1.0, kz - 4.1), (kx + 4.1, ky + 1.0, kz + 4.1), "cuir", c=1.2, axis="y")
-    low += m.rbox(lo, nm + "_bas", (kx - 3.7, 2.2, kz - 3.7), (kx + 3.7, ky - 0.9, kz + 3.7), "fur", c=1.1, axis="y", pal=PATTE)
-    low.append(m.box(lo, nm + "_genouillere", (kx - 2.6, ky - 1.5, kz - 4.6), (kx + 2.6, ky + 1.7, kz - 4.0), "acier", rust=0.1))
-    m.rotate_elems(low, (-tilt, 0, 0), knee)
-    az = kz + (ky - 2.4) * np.sin(np.radians(tilt))  # cheville revenue presque sous l'épaule
-    m.rbox(lo, nm + "_pied", (x - 4.0, 0.0, az - 4.3), (x + 4.0, 2.6, az + 3.1), "fer", c=1.1, axis="y", diag=False)
-    for dx in (-1.3, 1.3):  # fente du sabot, ergots
-        m.box(lo, nm + "_fente", (x + dx - 0.25, 0.0, az - 4.42), (x + dx + 0.25, 1.9, az - 4.12), "noir")
-    m.box(lo, nm + "_ergot", (x - 2.6, 1.0, az + 3.0), (x + 2.6, 2.0, az + 3.5), "noir")
+    y0 = LEG_Y + DY
+    b = m.bone(nm, body, (x, y0, z))
+    F = dict(pal=PATTE)
+    if front:
+        J, jz = KNEE, z - 0.6
+        cone(m, b, nm + "_haut", (x, y0 + 0.6, z + 0.3), (x, J + 0.9, jz), (9.2, 9.6), (7.8, 8.2), 2.2, "fur", n=2, dens=0.7, **F)
+    else:
+        J, jz = HOCK, z + 1.4
+        cone(m, b, nm + "_cuisse", (x, y0 + 1.8, z - 0.8), (x, y0 - 4.4, z + 0.6), (9.4, 10.6), (8.6, 9.4), 2.6, "fur", n=2,
+             dens=0.7, **F)
+        cone(m, b, nm + "_jambe", (x, y0 - 4.0, z + 0.7), (x, J + 0.8, jz), (7.8, 8.2), (7.0, 7.4), 1.8, "fur", n=1, **F)
+    lo = m.bone(nm + "_low", b, (x, J, jz))
+    bloc(m, lo, nm + ("_genou" if front else "_jarret"), (x, J, jz), (8.2, 2.2, 8.6) if front else (7.6, 2.0, 8.0), 1.8, "fur",
+         bias=0.15, **F)
+    if front:  # genouillère d'acier rivetée devant le genou
+        m.cbox(lo, nm + "_genouillere", (x, J + 0.2, jz - 4.55), (5.2, 3.8, 0.7), "acier_riv", rust=0.0, border=("bronze", 1))
+    else:      # pointe du jarret, plaque d'acier sur le côté
+        m.cbox(lo, nm + "_jarret_pointe", (x, J + 0.4, jz + 4.1), (3.8, 2.2, 1.8), "fur", rot=(30, 0, 0), bias=0.15, **F)
+        m.cbox(lo, nm + "_plaque", (x + s * 3.95, J + 0.3, jz), (0.7, 3.4, 4.6), "acier_riv", rust=0.0, border=("bronze", 1))
+    fz = z - 0.2 if front else z + 0.4
+    cone(m, lo, nm + "_bas", (x, J - 0.6, jz), (x, 2.4, fz), (7.2, 7.6), (6.6, 7.0), 1.6, "fur", n=1, **F)
+    # pied : talon, deux onglons séparés par une fente, deux ergots derrière
+    bloc(m, lo, nm + "_pied", (x, 1.2, fz + 1.1), (6.4, 2.4, 3.6), 1.2, "fer")
+    for dx in (-1.75, 1.75):
+        bloc(m, lo, nm + "_pied_onglon", (x + dx, 1.15, fz - 1.7), (2.8, 2.3, 4.4), 0.8, "fer")
+        m.cbox(lo, nm + "_pied_ergot", (x + dx * 0.95, 1.9, fz + 3.15), (1.2, 1.2, 1.4), "fer", rot=(-30, 0, 0))
 
 
 def plaque_inclinee(m, bone, name, center, size, angle, mat, **kw):
@@ -94,20 +105,29 @@ def agrandir(m, bone, kx, k, about):
 
 
 # teinte : gains de luminance par hauteur (px, gain) ; la fourrure, l'acier et le groin ont un gain fixe (couleur franche)
-GAINS = ((6.5, 0.66), (19.5, 0.66), (32.5, 0.80))
+GAINS = ((6.5, 0.38), (19.5, 0.37), (32.5, 1.0))
+# teintes de la photo (1.51) : (teinte en degrés, saturation) mesurées par zones sur la photo, appliquées aux palettes
+PHOTO = {
+    "a1_sanglier_brun": (26, 0.53), "a1_sanglier_patte": (27, 0.48), "a1_sanglier": (26, 0.42),
+    "a1_acier": (28, 0.18), "a1_acier_clair": (30, 0.15), "a1_acier_sombre": (28, 0.18), "a1_fer": (28, 0.14),
+    "a1_laiton": (33, 0.62), "a1_bronze": (30, 0.6), "a1_groin": (24, 0.52), "a1_groin_rose": (19, 0.45),
+    "a1_oreille_rose": (22, 0.5), "a1_ivoire": (34, 0.30), "a1_sabot": (29, 0.12), "a1_cuir": (23, 0.66),
+    "a1_cuir_rouge": (22, 0.69), "a1_toile": (34, 0.3),
+}
 TEINTES = {"cuir_rouge": "a1_cuir", "peau_oreille": "a1_oreille_rose"}  # selle de cuir brun, oreilles beige rosé
 GAIN_FIXE = (
-    (("groin", "oreille"), 1.12),
-    (("narine", "defense", "casque", "lucarne", "visiere"), 1.0),
-    (("plaque_av", "plaque_ar", "croupe_plaque"), 0.74),
-    (("corps", "cou"), 0.82),
-    (("leg_",), 0.76),
-    (("crane", "joue", "museau", "machoire", "casque_fond"), 0.74),
+    (("groin", "oreille"), 1.0),
+    (("narine", "defense", "lucarne"), 0.92),
+    (("casque", "visiere"), 0.5),
+    (("plaque_av", "plaque_ar", "croupe_plaque"), 0.36),
+    (("corps", "cou"), 0.6),
+    (("leg_",), 0.48),
+    (("crane", "joue", "museau", "machoire", "casque_fond"), 0.58),
 )
 
 
 def build():
-    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES)
+    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES, peint=True, photo=PHOTO)
     body = m.bone("body", m.root, (0, 19.0, 0))
     # ------------------------------------------------------------------ corps large, bosse du garrot, soies
     m.rbox(body, "corps", (-HW, BELLY, Z0), (HW, BACK, Z1), "fur", c=2.6, axis="z", pal=FOURRURE, dens=0.6)
@@ -239,10 +259,6 @@ def build():
     # tête agrandie autour du haut de la nuque : plus large (front), plus haute vers le bas et plus longue vers l'avant ; le
     # dessus du crâne reste sous le garrot
     agrandir(m, head, 1.30, 1.08, (0, 31.4, -15.6))
-    # ------------------------------------------------------------------ pattes très épaisses, sabots fendus
-    for s, k in SIDES:
-        patte(m, body, "leg_f" + k, s, -LEG_ZF, True)
-        patte(m, body, "leg_b" + k, s, LEG_ZB, False)
     # ------------------------------------------------------------------ queue en tire-bouchon
     t1 = m.bone("tail", body, (0, 23.6, Z1 + 0.9))
     m.beam(t1, "queue_1", (0, 23.6, Z1 + 0.7), (0, 21.2, Z1 + 2.4), (1.4, 1.4), "fur", pal=FOURRURE, extra=0.4)
@@ -250,6 +266,14 @@ def build():
     m.beam(t2, "queue_2", (0, 21.4, Z1 + 2.3), (0, 18.6, Z1 + 2.8), (1.3, 1.3), "fur", pal=FOURRURE, extra=0.4)
     t3 = m.bone("tail_3", t2, (0, 18.8, Z1 + 2.8))
     m.beam(t3, "queue_3", (0, 18.8, Z1 + 2.8), (0, 16.4, Z1 + 2.6), (1.8, 1.6), "fur", pal="noir")
+    # corps rehaussé de DY (pattes plus longues, comme sur la photo) ; le point d'attelage ne bouge pas
+    if DY:
+        m.translate_bone(body, (0, DY, 0))
+        m.bones["hitch_0"].pivot[1] -= DY
+    # ------------------------------------------------------------------ pattes très épaisses, sabots fendus
+    for s, k in SIDES:
+        patte(m, body, "leg_f" + k, s, -LEG_ZF, True)
+        patte(m, body, "leg_b" + k, s, LEG_ZB, False)
     for e in m.elements:  # couleurs franches, hors calage par bandes
         for noms, g in GAIN_FIXE:
             if e.name.startswith(noms):

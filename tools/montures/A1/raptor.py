@@ -12,6 +12,7 @@ import numpy as np
 
 import montlib
 import teinte
+from membres import bloc, cone, seg
 from pieces import SIDES, arc_plates, bedroll, saddle
 
 ID = "raptor_mecanique"
@@ -19,8 +20,12 @@ ID = "raptor_mecanique"
 BELLY, BACK = 18.4, 32.0
 HW = 6.8
 Z0, Z1 = -11.0, 10.0
-HIP = (5.4, 20.8, 3.0)
-KNEE_Y = 12.6
+HIP = (6.2, 20.8, 4.0)
+KNEE_Y = 13.4         # genou (fixe dans l'os leg_*)
+ANKLE_Y = 6.6         # jarret : centre de l'os leg_*_low
+DY = 0.0              # rehausse du corps (jambes plus longues)
+HEAD_S, HEAD_DY, HEAD_DZ = 1.1, -1.0, -2.0  # échelle et décalage de la tête (silhouette de la photo)
+TOE_L, LEG_D = 1.5, 3.0  # longueur des doigts (facteur), épaisseur ajoutée au bas de la jambe (z)
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
 
@@ -34,8 +39,16 @@ BRUN = {"pal": "raptor_brun", "cell": 3}
 
 
 # teinte (1.50.3) : gains de luminance par hauteur (px, gain), calés par bandes sur la photo ; palettes propres à l'animal
-GAINS = ((7.2, 0.528), (21.5, 0.340), (35.8, 0.542))
+GAINS = ((7.2, 0.499), (21.5, 0.282), (35.8, 0.458))
+# teintes de la photo (1.51) : (teinte en degrés, saturation) mesurées par zones sur la photo, appliquées aux palettes
+PHOTO = {
+    "a1_raptor_tete": (29, 0.18), "a1_raptor_gris": (27, 0.18), "a1_acier": (28, 0.18), "a1_acier_sombre": (28, 0.18),
+    "a1_fer": (28, 0.15), "a1_laiton": (34, 0.75), "a1_bronze": (31, 0.66), "a1_raptor_brun": (28, 0.46),
+    "a1_raptor_doigt": (31, 0.25), "a1_ivoire": (34, 0.27), "a1_raptor_ventre": (27, 0.58), "a1_cuir": (26, 0.62),
+    "a1_raptor_bras": (28, 0.3), "a1_bois": (27, 0.45),
+}
 TEINTES = {}
+LEG_GAIN = 0.62  # gain du brun des jambes (tibia, métatarse ; doigts un peu plus sombres)
 GRIS_GAIN = 0.82  # gain commun du gris (corps, cuisses, cou, queue, tête)
 
 def sous_cubes(b):
@@ -83,7 +96,7 @@ def widen_sauf(m, bone, kx, sauf):
 
 
 def build():
-    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES)
+    m = teinte.Modele(ID, gains=GAINS, remap=TEINTES, peint=True, photo=PHOTO)
     body = m.bone("body", m.root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps en goutte : gros au thorax, fin vers la queue
     m.rbox(body, "corps", (-HW, BELLY, Z0), (HW, BACK, 6.0), "fur", c=1.8, axis="z", diag=False, **GRIS)
@@ -187,10 +200,10 @@ def build():
     m.rotate_bone(jaw, (-9, 0, 0))
     # la tête est portée plus haut et plus en avant que son pivot : le cou en S se voit entre elle et le poitrail
     m.shift_cubes(head, (0, 2.6, -2.8))
-    m.scale_bone(head, 1.2)  # tête qui domine (photo)
+    m.scale_bone(head, HEAD_S)  # tête qui domine (photo)
     m.translate_bone(neck, (0, 1.2, 0))
     # tête plus basse que la première version (silhouette de la photo) : le haut du cou en S la rejoint
-    m.translate_bone(head, (0, -4.6, 0))
+    m.translate_bone(head, (0, -4.6 + HEAD_DY, HEAD_DZ))
     # tête plus haute et moins longue (photo) : raccourcie en z, étirée en y autour du pivot ; bloc gris clair
     etirer(m, head, 2, 0.86, head.pivot[2])
     etirer(m, head, 1, 1.06, max(e.to[1] for e in sous_cubes(head)))  # le haut du crâne reste en place
@@ -199,31 +212,6 @@ def build():
             e.opts["pal"] = "a1_raptor_tete"
     m.beam(neck, "cou_haut", (0, 34.2, -14.2), (0, 37.2, -17.0), (5.8, 6.6), "fur", extra=1.2, **GRIS)
     m.beam(neck, "cou_haut_gorge", (0, 32.2, -16.2), (0, 34.8, -18.3), (4.4, 1.6), "fur", **BRUN)
-    # ------------------------------------------------------------------ jambes : cuisse galbée, jambe brune, 3 longues griffes
-    for s, k in SIDES:
-        hx, hy, hz = s * HIP[0], HIP[1], HIP[2]
-        leg = m.bone("leg_" + k, body, (hx, hy, hz))
-        m.octo(leg, "cuisse_haut_" + k, (hx - s * 0.3, hy - 1.8, hz + 0.4), "x", 5.2, 5.4, "fur", **BRUN)  # cuisses énormes (trapu)
-        obeam(m, leg, "cuisse_" + k, (hx, hy - 1.0, hz + 0.6), (hx, KNEE_Y, hz - 2.6), (6.8, 8.8), "fur", 1.4, extra=0.8, **BRUN)
-        # plaque de hanche grise, rivet doré
-        m.octo(leg, "hanche_" + k, (hx + s * 3.25, hy - 1.6, hz - 0.4), "x", 2.8, 0.9, "acier", rust=0.45)
-        m.cbox(leg, "hanche_rivet_" + k, (hx + s * 3.8, hy - 1.6, hz - 0.4), (0.3, 1.0, 1.0), "laiton")
-        lo = m.bone("leg_%s_low" % k, leg, (hx, KNEE_Y, hz - 2.6))
-        m.octo(lo, "genou_" + k, (hx, KNEE_Y, hz - 2.6), "x", 2.8, 6.0, "bronze")
-        obeam(m, lo, "jambe_" + k, (hx, KNEE_Y, hz - 2.6), (hx, 3.4, hz + 1.2), (5.8, 6.6), "fur", 1.1, extra=0.6, **BRUN)
-        m.octo(lo, "cheville_" + k, (hx, 3.0, hz + 1.0), "x", 2.3, 6.0, "acier", rust=0.3)
-        m.rbox(lo, "pied_" + k, (hx - 3.6, 0.0, hz - 3.6), (hx + 3.6, 2.8, hz + 2.8), "fur", c=1.0, axis="y", diag=False, **BRUN)
-        for dx in (-1, 0, 1):  # trois doigts bruns en éventail, chacun terminé par une griffe blanche épaisse et crochue
-            ang = np.radians(28 * dx)
-            u = np.array([np.sin(ang), 0.0, -np.cos(ang)])  # direction du doigt (vers l'avant, écarté)
-            r0 = np.array([hx + dx * 2.2, 1.4, hz - 2.4])
-            r1 = r0 + u * (4.6 if dx == 0 else 3.8)
-            m.beam(lo, "doigt_" + k, r0, r1, (2.4, 2.8), "fur", extra=0.4, **BRUN)
-            c0 = r1 + (0, 0.4, 0) - u * 0.4
-            c1 = r1 + u * 1.6 + (0, 1.1, 0)
-            m.beam(lo, "griffe_" + k, c0, c1, (1.7, 1.9), "ivoire_blanc")
-            m.beam(lo, "griffe_pointe_" + k, c1 - u * 0.2, r1 + u * 2.8 + (0, -1.2, 0), (1.3, 1.5), "ivoire_blanc")
-        m.beam(lo, "ergot_" + k, (hx, 1.6, hz + 2.4), (hx, 0.4, hz + 4.2), (1.0, 1.1), "ivoire_blanc")
     # ------------------------------------------------------------------ queue en tronçons qui s'affinent, crête dorsale
     # queue longue et horizontale, qui s'effile (photo)
     segs = (("tail", (0, 25.6, Z1 + 0.6), (0, 26.2, Z1 + 8.0), ((7.8, 8.4), (6.6, 7.0))),
@@ -244,6 +232,53 @@ def build():
             m.cbox(b, "crete", c + (0, th[1] / 2 + h / 2 - 0.2, 0), (1.4, h, 1.8), "bronze", rot=(-20, 0, 0))
         par = b
     m.beam(par, "queue_pointe", (0, 26.6, Z1 + 20.0), (0, 26.5, Z1 + 21.6), (1.2, 1.4), "fur", **GRIS)
+    # corps rehaussé de DY (jambes plus longues, comme sur la photo) ; seat_0 monte d'autant (≤ 2 px)
+    if DY:
+        m.translate_bone(body, (0, DY, 0))
+    # ------------------------------------------------------------------ jambes d'oiseau digitigrades (1.51, d'après la photo)
+    # hanche (os leg_*) -> cuisse ronde vers l'avant -> genou de bronze -> tibia brun vers l'arrière, piston de laiton
+    # derrière -> jarret d'acier (os leg_*_low, centre de l'articulation) -> métatarse brun vers l'avant -> trois doigts
+    # sombres en éventail à griffes d'ivoire crochues, ergot en arrière ; doigts à plat au sol
+    for s, k in SIDES:
+        hx = s * HIP[0]
+        H = np.array((hx, HIP[1] + DY, HIP[2]))
+        K = np.array((hx + s * 0.2, KNEE_Y + 0.6 * DY, HIP[2] - 2.8))
+        A = np.array((hx, ANKLE_Y + 0.25 * DY, HIP[2] + 1.2))
+        F = np.array((hx, 1.6, HIP[2] - 0.8))
+        leg = m.bone("leg_" + k, body, tuple(H))
+        cone(m, leg, "cuisse_" + k, H + (0, 1.6, 0.4), K + (0, 0.6, 0.2), (7.8, 9.6), (6.4, 7.0), 2.2, "fur", n=2, **GRIS)
+        # plaque de hanche grise, rivet doré
+        m.octo(leg, "hanche_" + k, (hx + s * 3.55, H[1] - 1.2, HIP[2] - 0.6), "x", 2.6, 0.9, "acier", rust=0.0)
+        m.cbox(leg, "hanche_rivet_" + k, (hx + s * 4.1, H[1] - 1.2, HIP[2] - 0.6), (0.3, 1.0, 1.0), "laiton")
+        bloc(m, leg, "genou_" + k, tuple(K), (6.8, 3.2, 4.2), 1.3, "bronze")
+        cone(m, leg, "tibia_" + k, K, A + (0, 0.8, -0.4), (6.0, 6.4 + LEG_D), (5.0, 5.4 + LEG_D), 1.4, "fur", n=2, **BRUN)
+        # piston le long de l'arrière du tibia : cylindre de laiton, tige d'acier
+        u = (A - K) / np.linalg.norm(A - K)
+        nrm = np.array((0.0, u[2], -u[1]))  # normale vers l'arrière du tibia
+        if nrm[2] < 0:
+            nrm = -nrm
+        p0 = K + nrm * 3.2 + u * 0.6
+        p1 = A + nrm * 2.9 - u * 1.2
+        pm = p0 + (p1 - p0) * 0.55
+        seg(m, leg, "piston_" + k, p0, pm, 1.6, 1.6, 0.4, "laiton")
+        m.beam(leg, "piston_tige_" + k, pm - u * 0.3, p1, (0.8, 0.8), "acier", rust=0.0)
+        m.cbox(leg, "piston_attache_" + k, tuple(p0), (1.8, 1.0, 1.0), "acier", rust=0.0)
+        lo = m.bone("leg_%s_low" % k, leg, tuple(A))
+        bloc(m, lo, "jarret_" + k, tuple(A), (5.8, 2.8, 4.0), 1.2, "acier", rust=0.0)
+        m.cbox(lo, "jarret_rivet_" + k, tuple(A + (s * 2.95, 0, 0)), (0.3, 1.0, 1.0), "laiton")
+        seg(m, lo, "metatarse_" + k, A - (0, 0.6, 0), F + (0, 0.4, 0), 4.8, 5.0 + LEG_D, 1.1, "fur", **BRUN)
+        bloc(m, lo, "pied_" + k, tuple(F + (0, -0.4, 0.4)), (6.0, 2.4, 4.2), 1.0, "fur", pal="a1_raptor_doigt", cell=3)
+        for dx in (-1, 0, 1):  # trois doigts sombres en éventail, chacun terminé par une griffe d'ivoire épaisse et crochue
+            ang = np.radians(24 * dx)
+            ud = np.array([np.sin(ang), 0.0, -np.cos(ang)])
+            r0 = np.array([hx + dx * 1.7, 1.2, F[2] - 0.6])
+            r1 = r0 + ud * (4.8 if dx == 0 else 4.0) * TOE_L
+            seg(m, lo, "doigt_" + k, r0, r1, 2.5, 2.4, 0.6, "fur", pal="a1_raptor_doigt", cell=3)
+            # griffe en coin (photo) : talon haut au bout du doigt, pointe qui descend vers l'avant jusqu'au sol
+            m.beam(lo, "griffe_" + k, r1 - ud * 0.4 + (0, 1.3, 0), r1 + ud * 0.9 + (0, 1.2, 0), (2.0, 2.4), "ivoire_blanc")
+            m.beam(lo, "griffe_pointe_" + k, r1 + ud * 0.7 + (0, 1.6, 0), r1 + ud * 2.3 + (0, 0.62, 0), (1.4, 1.2), "ivoire_blanc")
+        # ergot : petit doigt tourné vers l'arrière, au bas du métatarse, côté intérieur
+        m.beam(lo, "ergot_" + k, (hx - s * 1.2, 3.2, F[2] + 2.2), (hx - s * 1.5, 1.4, F[2] + 3.8), (1.0, 1.1), "ivoire_blanc")
     # corps plus massif : élargi en x (selle, plaques et bras suivent ; jambes, cou et queue gardent leur place)
     for b in [m.bones["body"]]:
         widen_sauf(m, b, 1.1, {"leg_l", "leg_r", "neck", "tail"})
@@ -254,6 +289,11 @@ def build():
     for e in m.elements:  # couleurs franches, hors calage par bandes
         if e.name.startswith(("griffe", "dent", "ergot", "langue")):
             e.opts["gain_fixe"] = 1.0
+        # bas des jambes : brun moyen de la photo (hors calage par bandes, que le gris du corps tire vers le bas)
+        if e.name.startswith(("tibia_", "metatarse_")):
+            e.opts["gain_fixe"] = LEG_GAIN
+        if e.name.startswith(("pied_", "doigt_")):
+            e.opts["gain_fixe"] = LEG_GAIN * 0.85
         # corps, cuisses, cou, queue et tête : un même gris moyen, hors calage (photo)
         if e.opts.get("pal") in ("raptor_gris", "a1_raptor_tete") or e.name.startswith(("cuisse_haut", "cuisse_")):
             e.opts["pal"] = "a1_raptor_tete"
