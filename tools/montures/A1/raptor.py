@@ -7,12 +7,16 @@ dorsale ; cuisses blindées, jambes brunes, pieds à longues griffes d'ivoire.
 
 Proportions relevées sur la case 5 (ventre à 18 px du sol) : corps 12 px de haut, sommet du crâne à 2,4 fois la hauteur
 du ventre, tête 19 px de long, queue de 30 px (raccourcie à 22 px pour l'allure trapue de la case).
+
+1.52 (photo) : debout plutôt qu'accroupi : jambes plus longues et plus verticales (corps rehaussé de 2 px, seat_0
+compris), tête plus grosse à mâchoire plus ouverte et dents plus longues, cou plus haut, queue plus longue, bras plus
+gros ; chevilles en tambour sans fente.
 """
 import numpy as np
 
 import montlib
 import teinte
-from membres import bloc, cone, seg
+from membres import bloc, cone, seg, tambour
 from pieces import SIDES, arc_plates, bedroll, saddle
 
 ID = "raptor_mecanique"
@@ -23,9 +27,18 @@ Z0, Z1 = -11.0, 10.0
 HIP = (6.2, 20.8, 4.0)
 KNEE_Y = 13.4         # genou (fixe dans l'os leg_*)
 ANKLE_Y = 6.6         # jarret : centre de l'os leg_*_low
-DY = 0.0              # rehausse du corps (jambes plus longues)
-HEAD_S, HEAD_DY, HEAD_DZ = 1.1, -1.0, -2.0  # échelle et décalage de la tête (silhouette de la photo)
-TOE_L, LEG_D = 1.5, 3.0  # longueur des doigts (facteur), épaisseur ajoutée au bas de la jambe (z)
+DY = 2.0              # rehausse du corps (1.52 : jambes plus longues ; seat_0 monte de 2 px)
+HEAD_S, HEAD_DY, HEAD_DZ = 1.14, -1.2, -2.3  # échelle et décalage de la tête (silhouette de la photo)
+TOE_L, LEG_D = 1.6, 2.5  # longueur des doigts (facteur), épaisseur ajoutée au bas de la jambe (z)
+# 1.52 (photo : raptor dressé) : genou moins en avant, cheville moins en arrière (jambes plus droites) ; cheville en
+# tambour sans fente (marge du tambour, profondeur du haut du métatarse, retrait et recul du tambour du haut)
+KZ, AZ = 1.4, 0.5
+JM, MET_K, ROT_D, ROT_DZ = 0.45, 0.9, 0.12, 0.3
+TEETH_K = 1.5          # longueur des dents (facteur)
+JAW_OPEN, JAW_T = 16.0, 1.5  # ouverture de la mâchoire (degrés), amincissement du dessous de la mâchoire
+NECK_UP = 0.6          # tête et haut du cou relevés (cou plus long)
+TAIL_K = 1.06          # longueur de la queue (facteur)
+ARM_S, ARM_DZ, ARM_DX, CHEST_DY = 1.3, 1.0, 0.5, 0.0  # bras : échelle, avancée, écart ; bas du poitrail abaissé
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
 
@@ -104,7 +117,7 @@ def build():
            **GRIS)
     m.rbox(body, "corps_croupe", (-HW + 1.8, BELLY + 2.6, Z1), (HW - 1.8, BACK - 1.0, Z1 + 2.2), "fur", c=1.4, axis="z", diag=False,
            **GRIS)
-    m.rbox(body, "corps_poitrail", (-HW + 0.6, BELLY - 2.2, Z0 - 2.0), (HW - 0.6, BACK - 1.2, Z0 + 4.0), "fur", c=1.8, axis="y",
+    m.rbox(body, "corps_poitrail", (-HW + 0.6, BELLY - 2.2 - CHEST_DY, Z0 - 2.0), (HW - 0.6, BACK - 1.2, Z0 + 4.0), "fur", c=1.8, axis="y",
            diag=False, **GRIS)
     m.cbox(body, "corps_poitrail_coin", (0, BACK - 1.6, Z0 - 0.6), (HW * 2 - 2.6, 2.4, 2.4), "fur", rot=(45, 0, 0), **GRIS)
     m.box(body, "corps_ventre", (-HW + 1.4, BELLY - 0.6, -7.0), (HW - 1.4, BELLY + 0.2, 8.0), "fur", **BRUN)
@@ -149,6 +162,10 @@ def build():
         for dx in (-1.0, 0.0, 1.0):
             m.beam(arm, "griffe_main_" + k, (s * 6.6 + dx, 20.4, -17.9), (s * 6.6 + dx * 1.1, 19.0, -19.2), (0.8, 0.9), "ivoire_blanc")
             m.beam(arm, "griffe_main_" + k, (s * 6.6 + dx * 1.1, 19.2, -19.1), (s * 6.6 + dx * 1.1, 18.0, -18.9), (0.6, 0.7), "ivoire_blanc")
+        if ARM_S != 1.0:
+            m.scale_bone(arm, ARM_S)
+        if ARM_DZ or ARM_DX:
+            m.translate_bone(arm, (s * ARM_DX, 0, -ARM_DZ))
     # ------------------------------------------------------------------ cou en S, de plus en plus fin
     neck = m.bone("neck", body, (0, 26.4, -9.6))
     P = [np.array(p) for p in ((0, 24.6, -9.8), (0, 28.6, -13.6), (0, 32.6, -13.0), (0, 36.6, -14.4))]
@@ -178,7 +195,7 @@ def build():
         z = -30.2 + i * 2.0
         hw = 2.3 if z < -25.8 else 2.9
         for s, k in SIDES:
-            m.box(head, "dent", (s * hw - 0.45, 33.3, z), (s * hw + 0.45, 34.6, z + 0.9), "ivoire_blanc")
+            m.box(head, "dent", (s * hw - 0.45, 34.6 - 1.3 * TEETH_K, z), (s * hw + 0.45, 34.6, z + 0.9), "ivoire_blanc")
     # œil 2 × 2 dans un anneau fin, sous une arcade
     for s, k in SIDES:
         c = np.array([s * 3.85, 39.0, -17.6])
@@ -189,34 +206,35 @@ def build():
         m.box(head, "arcade_" + k, (min(s * 3.0, s * 4.0), 41.2, -19.8), (max(s * 3.0, s * 4.0), 41.9, -15.4), "fur", **GRIS)
     # mâchoire légèrement ouverte, rangée de dents
     jaw = m.bone("jaw", head, (0, 33.8, -14.4))
-    m.rbox(jaw, "machoire", (-3.0, 30.8, -23.0), (3.0, 33.6, -14.4), "fur", c=0.8, axis="z", diag=False, **BRUN)
-    m.rbox(jaw, "machoire_avant", (-2.4, 31.2, -29.4), (2.4, 33.6, -22.6), "fur", c=0.7, axis="z", diag=False, **BRUN)
+    m.rbox(jaw, "machoire", (-3.0, 30.8 + JAW_T * 0.5, -23.0), (3.0, 33.6, -14.4), "fur", c=0.8, axis="z", diag=False, **BRUN)
+    m.rbox(jaw, "machoire_avant", (-2.4, 31.2 + JAW_T, -29.4), (2.4, 33.6, -22.6), "fur", c=0.7, axis="z", diag=False, **BRUN)
     for i in range(6):
         z = -28.8 + i * 2.1
         hw = 1.9 if z < -22.6 else 2.5
         for s, k in SIDES:
-            m.box(jaw, "dent_bas", (s * hw - 0.45, 33.5, z + 0.5), (s * hw + 0.45, 34.6, z + 1.3), "ivoire_blanc")
+            m.box(jaw, "dent_bas", (s * hw - 0.45, 33.5, z + 0.5), (s * hw + 0.45, 33.5 + 1.1 * TEETH_K, z + 1.3), "ivoire_blanc")
     m.box(jaw, "langue", (-1.5, 32.9, -25.6), (1.5, 33.65, -15.2), "flat", pal="a1_langue", tone=1)  # langue rouge sombre
-    m.rotate_bone(jaw, (-9, 0, 0))
+    m.rotate_bone(jaw, (-JAW_OPEN, 0, 0))
     # la tête est portée plus haut et plus en avant que son pivot : le cou en S se voit entre elle et le poitrail
     m.shift_cubes(head, (0, 2.6, -2.8))
     m.scale_bone(head, HEAD_S)  # tête qui domine (photo)
     m.translate_bone(neck, (0, 1.2, 0))
     # tête plus basse que la première version (silhouette de la photo) : le haut du cou en S la rejoint
-    m.translate_bone(head, (0, -4.6 + HEAD_DY, HEAD_DZ))
+    m.translate_bone(head, (0, -4.6 + HEAD_DY + NECK_UP, HEAD_DZ))
     # tête plus haute et moins longue (photo) : raccourcie en z, étirée en y autour du pivot ; bloc gris clair
     etirer(m, head, 2, 0.86, head.pivot[2])
     etirer(m, head, 1, 1.06, max(e.to[1] for e in sous_cubes(head)))  # le haut du crâne reste en place
     for e in sous_cubes(head):
         if e.opts.get("pal") == "raptor_gris":
             e.opts["pal"] = "a1_raptor_tete"
-    m.beam(neck, "cou_haut", (0, 34.2, -14.2), (0, 37.2, -17.0), (5.8, 6.6), "fur", extra=1.2, **GRIS)
-    m.beam(neck, "cou_haut_gorge", (0, 32.2, -16.2), (0, 34.8, -18.3), (4.4, 1.6), "fur", **BRUN)
+    m.beam(neck, "cou_haut", (0, 34.2, -14.2), (0, 37.2 + NECK_UP, -17.0), (5.8, 6.6), "fur", extra=1.2, **GRIS)
+    m.beam(neck, "cou_haut_gorge", (0, 32.2, -16.2), (0, 34.8 + NECK_UP, -18.3), (4.4, 1.6), "fur", **BRUN)
     # ------------------------------------------------------------------ queue en tronçons qui s'affinent, crête dorsale
     # queue longue et horizontale, qui s'effile (photo)
-    segs = (("tail", (0, 25.6, Z1 + 0.6), (0, 26.2, Z1 + 8.0), ((7.8, 8.4), (6.6, 7.0))),
-            ("tail_2", (0, 26.2, Z1 + 7.8), (0, 26.6, Z1 + 14.4), ((5.4, 5.8), (4.2, 4.6))),
-            ("tail_3", (0, 26.6, Z1 + 14.2), (0, 26.6, Z1 + 20.2), ((3.2, 3.6), (2.0, 2.4))))
+    T = TAIL_K
+    segs = (("tail", (0, 25.6, Z1 + 0.6), (0, 26.2, Z1 + 8.0 * T), ((7.8, 8.4), (6.6, 7.0))),
+            ("tail_2", (0, 26.2, Z1 + 7.8 * T), (0, 26.6, Z1 + 14.4 * T), ((5.4, 5.8), (4.2, 4.6))),
+            ("tail_3", (0, 26.6, Z1 + 14.2 * T), (0, 26.6, Z1 + 20.2 * T), ((3.2, 3.6), (2.0, 2.4))))
     par = body
     for i, (nm, p0, p1, ths) in enumerate(segs):
         b = m.bone(nm, par, p0)
@@ -231,7 +249,7 @@ def build():
             h = 1.6 - 0.35 * i
             m.cbox(b, "crete", c + (0, th[1] / 2 + h / 2 - 0.2, 0), (1.4, h, 1.8), "bronze", rot=(-20, 0, 0))
         par = b
-    m.beam(par, "queue_pointe", (0, 26.6, Z1 + 20.0), (0, 26.5, Z1 + 21.6), (1.2, 1.4), "fur", **GRIS)
+    m.beam(par, "queue_pointe", (0, 26.6, Z1 + 20.2 * T - 0.2), (0, 26.5, Z1 + 20.2 * T + 1.4), (1.2, 1.4), "fur", **GRIS)
     # corps rehaussé de DY (jambes plus longues, comme sur la photo) ; seat_0 monte d'autant (≤ 2 px)
     if DY:
         m.translate_bone(body, (0, DY, 0))
@@ -242,8 +260,8 @@ def build():
     for s, k in SIDES:
         hx = s * HIP[0]
         H = np.array((hx, HIP[1] + DY, HIP[2]))
-        K = np.array((hx + s * 0.2, KNEE_Y + 0.6 * DY, HIP[2] - 2.8))
-        A = np.array((hx, ANKLE_Y + 0.25 * DY, HIP[2] + 1.2))
+        K = np.array((hx + s * 0.2, KNEE_Y + 0.6 * DY, HIP[2] - KZ))
+        A = np.array((hx, ANKLE_Y + 0.25 * DY, HIP[2] + AZ))
         F = np.array((hx, 1.6, HIP[2] - 0.8))
         leg = m.bone("leg_" + k, body, tuple(H))
         cone(m, leg, "cuisse_" + k, H + (0, 1.6, 0.4), K + (0, 0.6, 0.2), (7.8, 9.6), (6.4, 7.0), 2.2, "fur", n=2, **GRIS)
@@ -251,9 +269,17 @@ def build():
         m.octo(leg, "hanche_" + k, (hx + s * 3.55, H[1] - 1.2, HIP[2] - 0.6), "x", 2.6, 0.9, "acier", rust=0.0)
         m.cbox(leg, "hanche_rivet_" + k, (hx + s * 4.1, H[1] - 1.2, HIP[2] - 0.6), (0.3, 1.0, 1.0), "laiton")
         bloc(m, leg, "genou_" + k, tuple(K), (6.8, 3.2, 4.2), 1.3, "bronze")
-        cone(m, leg, "tibia_" + k, K, A + (0, 0.8, -0.4), (6.0, 6.4 + LEG_D), (5.0, 5.4 + LEG_D), 1.4, "fur", n=2, **BRUN)
-        # piston le long de l'arrière du tibia : cylindre de laiton, tige d'acier
+        # (1.52) cheville sans fente : le tibia s'arrête au-dessus de la fenêtre de l'articulation ; un fût droit, pas plus
+        # profond que le tambour, descend sous le pivot ; bague de laiton sur le raccord
+        td1 = 5.4 + LEG_D
+        md = 5.0 + LEG_D
+        Aj = max(td1, md) / 2 + JM
         u = (A - K) / np.linalg.norm(A - K)
+        Pt = A - u * (Aj + 1.2)
+        cone(m, leg, "tibia_" + k, K, Pt, (6.0, 6.4 + LEG_D), (5.2, td1 + 0.3), 1.4, "fur", n=2, **BRUN)
+        seg(m, leg, "tibia_bas_" + k, A + (0, Aj + 1.5, 0), A - (0, 0.35 * Aj, 0), 5.0, td1, 1.3, "fur", **BRUN)
+        bloc(m, leg, "bague_tibia_" + k, tuple(A + (0, Aj + 1.3, 0)), (5.9, 0.9, td1 + 0.8), 1.4, "laiton")
+        # piston le long de l'arrière du tibia : cylindre de laiton, tige d'acier
         nrm = np.array((0.0, u[2], -u[1]))  # normale vers l'arrière du tibia
         if nrm[2] < 0:
             nrm = -nrm
@@ -263,10 +289,13 @@ def build():
         seg(m, leg, "piston_" + k, p0, pm, 1.6, 1.6, 0.4, "laiton")
         m.beam(leg, "piston_tige_" + k, pm - u * 0.3, p1, (0.8, 0.8), "acier", rust=0.0)
         m.cbox(leg, "piston_attache_" + k, tuple(p0), (1.8, 1.0, 1.0), "acier", rust=0.0)
+        # tambour du haut, à peine plus petit et un peu en arrière : à la foulée, le bas du tibia reste rond au pli
+        tambour(m, leg, "cheville_rotule_" + k, tuple(A + (0, 0, ROT_DZ)), Aj - ROT_D, 2.6, "fur", dens=0.5, **BRUN)
         lo = m.bone("leg_%s_low" % k, leg, tuple(A))
-        bloc(m, lo, "jarret_" + k, tuple(A), (5.8, 2.8, 4.0), 1.2, "acier", rust=0.0)
-        m.cbox(lo, "jarret_rivet_" + k, tuple(A + (s * 2.95, 0, 0)), (0.3, 1.0, 1.0), "laiton")
-        seg(m, lo, "metatarse_" + k, A - (0, 0.6, 0), F + (0, 0.4, 0), 4.8, 5.0 + LEG_D, 1.1, "fur", **BRUN)
+        # cheville : tambour brun centré sur le pivot (rien ne dépasse de ses bouts : vue de face, le tibia est plus
+        # large que lui à la foulée) ; le métatarse naît dedans, plus étroit
+        tambour(m, lo, "jarret_" + k, tuple(A), Aj, 3.05, "fur", **BRUN)
+        cone(m, lo, "metatarse_" + k, A, F + (0, 0.4, 0), (4.8, md * MET_K), (4.8, md), 1.1, "fur", n=2, **BRUN)
         bloc(m, lo, "pied_" + k, tuple(F + (0, -0.4, 0.4)), (6.0, 2.4, 4.2), 1.0, "fur", pal="a1_raptor_doigt", cell=3)
         for dx in (-1, 0, 1):  # trois doigts sombres en éventail, chacun terminé par une griffe d'ivoire épaisse et crochue
             ang = np.radians(24 * dx)
@@ -290,7 +319,7 @@ def build():
         if e.name.startswith(("griffe", "dent", "ergot", "langue")):
             e.opts["gain_fixe"] = 1.0
         # bas des jambes : brun moyen de la photo (hors calage par bandes, que le gris du corps tire vers le bas)
-        if e.name.startswith(("tibia_", "metatarse_")):
+        if e.name.startswith(("tibia_", "metatarse_", "jarret_", "cheville_rotule_")):
             e.opts["gain_fixe"] = LEG_GAIN
         if e.name.startswith(("pied_", "doigt_")):
             e.opts["gain_fixe"] = LEG_GAIN * 0.85
