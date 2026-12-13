@@ -3,8 +3,8 @@
 D'après la case 06 de la planche : félin bas et compact, épaules hautes et dos qui descend en courbe (tranches fines
 chanfreinées) vers la croupe ; pelage sable taché de brun en taches irrégulières sur le dos et les flancs, dessous
 plus clair ; grosse tête de félin modelée (crâne arrondi, front, arcades, museau en deux paliers, joues, oreilles
-rondes, nez sombre), gueule entrouverte ; canines fines et longues qui sortent sous la babine et descendent bien
-sous le menton en s'inclinant vers l'arrière ; yeux orange lumineux, bandeau de cuir ; armure brune et rouille
+rondes, nez sombre) ; (1.52) gueule fermée, arcades marquées au-dessus des yeux lumineux, deux longs sabres plats
+ivoire qui sortent sous la babine et descendent loin sous le menton en s'inclinant un peu vers l'arrière ; yeux orange lumineux, bandeau de cuir ; armure brune et rouille
 bordée d'or : plaque sur le garrot, épaulières portant une chaudière à trois fentes lumineuses, plaque arrière avec
 un engrenage de bronze ; sangles et boucles dorées ; selle de cuir, couverture roulée, ballot, coffre et coffret à
 lucarne lumineuse, sacoches ; longue queue tombante ; pattes avant puissantes, coude plié.
@@ -50,6 +50,9 @@ MATS = {
     "mouth": ("plain", dict(base="5a1a16", noise=2)),
     "claw": ("plain", dict(base="e2d6ba", spots=[("cdbf9e", 0.16, 2, 3)])),
     "fang": ("plain", dict(base="f0d8a0", spots=[("dcc084", 0.14, 2, 3)])),
+    # (1.52) ivoire chaud et doré des sabres de la photo, qui tranche sur la fourrure claire
+    "sabre": ("plain", dict(base="f2cf88", spots=[("e2b870", 0.14, 2, 3)])),
+    "sabre_tip": ("plain", dict(base="f8e6b8")),
     "fang_tip": ("plain", dict(base="f4ead0")),
     "helmet": ("leather", dict(base="6e4022", stitch_col="b88450")),
     "chest_box": ("wood", dict(base="6a4226")),
@@ -62,6 +65,13 @@ MATS = {
 }
 
 X = 7.6  # demi-largeur du tronc
+# (1.52) proportions de la photo : corps plus ramassé (l'arrière avance de CZ px, la place ne bouge pas), tête plus
+# grosse (agrandie de SHS autour de son pivot, 1,1 en 1.51) et plus large (WX en plus, en x seulement), sabres longs
+# (SAB px avant agrandissement)
+CZ, SHS, SAB = 2.5, 1.12, 8.4
+WX = 1.15
+JA = 1.0  # (1.52) ouverture de la mâchoire au repos (degrés, dans les cubes ; 15 en 1.51) : gueule fermée derrière les sabres
+SCV = (0.0, 0.22)  # (1.52) courbure des sabres vers l'arrière (pente z/y à la racine, puis gain jusqu'à la pointe)
 
 
 def build():
@@ -83,20 +93,22 @@ def build():
     tr = ((-17.4, -16.2, 11.8, 25.0, 6.6), (-16.2, -14.6, 11.0, 27.0, 8.0), (-14.6, -9.6, 11.0, 26.6, 8.6),
           (-9.6, -6.0, 11.8, 26.8, 8.2), (-6.0, 1.0, 12.2, 27.4, 7.4), (1.0, 8.0, 11.6, 26.8, 7.1), (8.0, 13.4, 12.4, 26.6, 7.0),
           (13.4, 18.2, 13.2, 25.6, 6.8), (18.2, 19.9, 14.0, 24.6, 5.6))
+    tr = tuple((z0 - CZ, z1 - CZ, y0, y1, hw) if z0 >= 7.9 else ((z0, z1 - CZ, y0, y1, hw) if z1 > 7.9 else (z0, z1, y0, y1, hw))
+               for z0, z1, y0, y1, hw in tr)
     for i, (z0, z1, y0, y1, hw) in enumerate(tr):
         mat = {"north": "fur_light", "bottom": "fur_light", "all": "fur"} if i < 2 else belly
         m.rbox(B, "tronc%d" % i, (-hw, y0, z0), (hw, y1, z1), mat, c=2.8 if i in (1, 2, 3) else 2.2, cb=1.4, corners="all",
                ends=i in (0, 1, 7, 8),
                mat_top="fur_back" if i > 1 else None)
-    m.box(B, "fesses", (-5.6, 15.0, 19.9), (5.6, 24.0, 20.9), "fur_shade")
-    m.box(B, "fesses_bas", (-4.4, 16.2, 19.4), (4.4, 22.0, 19.9), "fur_shade")
+    m.box(B, "fesses", (-5.6, 15.0, 19.9 - CZ), (5.6, 24.0, 20.9 - CZ), "fur_shade")
+    m.box(B, "fesses_bas", (-4.4, 16.2, 19.4 - CZ), (4.4, 22.0, 19.9 - CZ), "fur_shade")
     # ventre et poitrail beige chaud
     m.box(B, "ventre_bas", (-5.4, 11.0, -3.0), (5.4, 11.8, 6.0), "fur_light")
     for i, (z, y) in enumerate(((-17.9, 13.0), (-18.1, 17.2), (-17.8, 21.4))):
         m.box(B, "touffe_poitrail%d" % i, (-4.0 + (i % 2), y - 1.8, z - 0.6), (4.0 - (i % 2), y + 1.8, z + 0.6), "fur_light")
     for s, sx in (("l", -1), ("r", 1)):
         # fourrure claire du bas des flancs, en dents de scie
-        for i, z in enumerate((-3.6, 0.6, 4.8, 9.0, 13.2)):
+        for i, z in enumerate((-3.6, 0.6, 4.8 - CZ / 2, 9.0 - CZ, 13.2 - CZ)):
             x0 = sx * (7.3 if z < 6 else 7.0)
             m.box(B, "frange_%s%d" % (s, i), (min(x0, x0 + sx * 0.6), 11.4 + (i % 2) * 0.6 + (0.8 if z > 6 else 0), z),
                   (max(x0, x0 + sx * 0.6), 13.6 + (0.8 if z > 6 else 0), z + 3.2), "fur_light_shade")
@@ -131,6 +143,8 @@ def build():
         m.box(B, "event_bague_" + s, (ex - 0.9, 29.9, -7.1), (ex + 0.9, 30.5, -5.3), "bronze")
         m.bone("smoke_" + ("0" if s == "l" else "1"), (ex, 30.6, -6.2), B)
     # ------------------------------------------------------------------ plaques arrière avec engrenage
+    rz = m.offset((0, 0, -CZ))
+    rz.__enter__()
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * 7.2, sx * 8.4
         m.box(B, "cuissard_" + s, (min(xi, xo), 15.0, 8.6), (max(xi, xo), 24.6, 17.4), "steel")
@@ -140,6 +154,7 @@ def build():
         g = "gear_x_" + ("1" if s == "l" else "2")
         m.bone(g, (sx * 9.3, 20.2, 13.0), B)
         m.gear(g, "engrenage_" + s, (sx * 9.3, 20.2, 13.0), "x", 3.2, 0.9, mat="bronze", teeth=8, hub_mat="iron")
+    rz.__exit__()
     # ------------------------------------------------------------------ sangles et boucles du milieu
     for i, z in enumerate((-3.4, 4.2)):
         for s, sx in (("l", -1), ("r", 1)):
@@ -149,18 +164,18 @@ def build():
     m.bone("saddle", (0, 28, 2), B)
     S = "saddle"
     m.box(S, "tapis", (-7.9, 26.6, -5.0), (7.9, 27.6, 6.4), "saddle")
-    m.box(S, "tapis_reins", (-7.7, 25.8, 6.4), (7.7, 26.8, 12.4), "saddle")
-    m.box(S, "tapis_croupe", (-7.5, 24.8, 12.4), (7.5, 25.8, 17.6), "saddle")
+    m.box(S, "tapis_reins", (-7.7, 25.8, 6.4), (7.7, 26.8, 12.4 - CZ), "saddle")
+    m.box(S, "tapis_croupe", (-7.5, 24.8, 12.4 - CZ), (7.5, 25.8, 17.6 - CZ), "saddle")
     # bords du tapis pliés sur le biseau du dos : ils tombent jusqu'au début du biseau (pas de vide sous le tapis)
-    for k, (z0, z1, yb) in enumerate(((-5.0, 6.4, 26.6), (6.4, 12.4, 25.8), (12.4, 17.6, 24.8))):
+    for k, (z0, z1, yb) in enumerate(((-5.0, 6.4, 26.6), (6.4, 12.4 - CZ, 25.8), (12.4 - CZ, 17.6 - CZ, 24.8))):
         sl = [t for t in tr if t[0] < z1 and t[1] > z0]
         hw, ylo = min(t[4] for t in sl), min(t[3] for t in sl) - 2.2
         for s, sx in (("l", -1), ("r", 1)):
             m.box(S, "tapis_pli_%s%d" % (s, k), (min(sx * (hw - 2.2), sx * hw), ylo, z0), (max(sx * (hw - 2.2), sx * hw), yb + 0.3, z1),
                   "saddle")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(S, "tapis_pan_" + s, (min(sx * 7.4, sx * 8.0), 22.4, -4.6), (max(sx * 7.4, sx * 8.0), 26.6, 12.0), "saddle")
-        m.box(S, "tapis_frange_" + s, (min(sx * 7.4, sx * 8.1), 21.9, -4.8), (max(sx * 7.4, sx * 8.1), 22.5, 12.2), "gold")
+        m.box(S, "tapis_pan_" + s, (min(sx * 7.4, sx * 8.0), 22.4, -4.6), (max(sx * 7.4, sx * 8.0), 26.6, 12.0 - CZ), "saddle")
+        m.box(S, "tapis_frange_" + s, (min(sx * 7.4, sx * 8.1), 21.9, -4.8), (max(sx * 7.4, sx * 8.1), 22.5, 12.2 - CZ), "gold")
     m.box(S, "siege", (-4.8, 27.6, -3.0), (4.8, 29.3, 4.4), "saddle")
     m.box(S, "siege_creux", (-3.8, 29.3, -2.0), (3.8, 29.6, 3.6), "leather_dark")
     m.rbox(S, "pommeau", (-1.0, 29.3, -4.8), (1.0, 31.9, -3.2), "leather_dark", c=0.45, axis="y")
@@ -169,7 +184,9 @@ def build():
     for s, sx in (("l", -1), ("r", 1)):
         m.box(S, "troussequin_corne_" + s, (sx * 4.2 - 0.8, 31.1, 4.2), (sx * 4.2 + 0.8, 32.9, 5.6), "leather_dark")
     # rouleau en travers, ballot de cuir, coffre d'acier et rouleau dessus, coffret à lucarne au bout
-    m.roll(S, "couverture", (0, 28.8, 7.4), 15.4, 1.9, axis="x", mat="roll_red")
+    m.roll(S, "couverture", (0, 28.8, 7.4 - 0.4 * CZ), 15.4, 1.9, axis="x", mat="roll_red")
+    rzs = m.offset((0, 0, -CZ))
+    rzs.__enter__()
     m.box(S, "ballot", (-6.2, 26.6, 8.6), (6.2, 29.8, 16.4), "pack")
     m.strap(S, "ballot_sangle_a", -6.2, 6.2, 26.6, 29.8, 9.8, 10.8)
     m.strap(S, "ballot_sangle_b", -6.2, 6.2, 26.6, 29.8, 14.2, 15.2)
@@ -186,6 +203,7 @@ def build():
     m.box(S, "lucarne_cadre_b", (-3.6, 30.0, 14.0), (-3.2, 30.3, 16.2), "brass")
     m.box(S, "coffret_poignee", (-1.0, 32.8, 14.6), (1.0, 33.4, 15.6), "iron")
     m.roll(S, "couverture_bas", (0, 26.6, 18.2), 11.0, 1.4, axis="x", mat="roll_brown")
+    rzs.__exit__()
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * 8.0, sx * 10.0
         lo, hi = min(xi, xo), max(xi, xo)
@@ -215,10 +233,18 @@ def build():
     H = "head"
     # (passe 4e) tête portée plus bas que la ligne du dos (posture de prédateur) : 1,5 px plus bas qu'en 4d
     # (passe 4f) et portée en avant : 0,9 px plus bas et 1,2 px plus en avant qu'en 4e
+    # (1.52) tête plus grosse et plus large (agrandie de SHS, et de WX en plus en largeur) ; les pivots des os de la tête
+    # (yeux, oreilles, mâchoire) suivent (hp)
     low = m.offset((0, -0.5, -0.6), pivots=False)
     low.__enter__()
-    big = m.scaled(1.1, (0, 19.0, -22.0))
+    HP = np.array([0, 19.0, -22.0])
+    big = m.scaled(SHS, HP)
     big.__enter__()
+    HS = np.array([SHS * WX, SHS, SHS])
+    m.sc = HS  # plus large que longue : agrandissement par axe (les cubes de la tête tournent autour de x)
+
+    def hp(p):
+        return tuple(HP + HS * (np.asarray(p, float) - HP) + np.array([0, -0.5, -0.6]))
     # crâne arrondi par coins coupés : trois étages de plus en plus étroits, front en deux paliers
     # (passe 4e) crâne rond : bas octogonal vu de dessus (arêtes verticales coupées), calotte brune aux arêtes du haut
     # coupées par-dessus ; joues et museau blancs, front et tour des yeux bruns
@@ -229,7 +255,9 @@ def build():
     m.rbox(H, "front_dome", (-4.4, 24.4, -30.2), (4.4, 25.8, -23.4), "fur_cap", c=1.0, axis="x", corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         # arcade au-dessus de l'oeil, joue ronde et touffe de bajoue claire
-        m.box(H, "arcade_" + s, (min(sx * 1.0, sx * 6.0), 22.2, -31.4), (max(sx * 1.0, sx * 6.0), 23.4, -30.4), "helmet")
+        # (1.52) arcade marquée : bourrelet brun qui avance au-dessus de l'oeil lumineux
+        m.rbox(H, "arcade_" + s, (min(sx * 0.8, sx * 6.4), 21.8, -32.0), (max(sx * 0.8, sx * 6.4), 23.6, -29.8), "fur_cap", c=0.7,
+               axis="x", corners="top")
         # (passe 4f) joue ronde en deux étages : arêtes verticales coupées (octogone vu de dessus), puis un dessus plus
         # étroit à l'arête extérieure coupée
         m.rbox(H, "joue_" + s, (min(sx * 6.2, sx * 8.6), 14.4, -29.8), (max(sx * 6.2, sx * 8.6), 18.6, -23.2), "fur_white", c=1.2,
@@ -267,22 +295,16 @@ def build():
         m.box(H, "casque_joue_" + s, (min(sx * 6.4, sx * 7.0), 21.6, -28.2), (max(sx * 6.4, sx * 7.0), 24.6, -26.6), "helmet")
         m.box(H, "casque_rivet_" + s, (min(sx * 7.0, sx * 7.3), 22.4, -27.8), (max(sx * 7.0, sx * 7.3), 23.6, -27.0), "gold")
     for s, sx in (("l", -1), ("r", 1)):
-        m.bone("glow_eye_" + s, (sx * 4.4, 20.9, -30.6), H)
-        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 3.0, sx * 5.8), 20.2, -31.0), (max(sx * 3.0, sx * 5.8), 21.6, -30.4), "glow_eye")
-    # (passe 4e) sabres fins (2 px à la racine), rapprochés juste devant la mâchoire inférieure, à l'extérieur de ses
-    # bords ; légère courbe vers l'arrière, ivoire chaud éclairci vers la pointe effilée ; ils finissent vers le bas du
-    # poitrail, bien au-dessus des pattes avant
+        m.bone("glow_eye_" + s, hp((sx * 4.4, 20.9, -30.6)), H)
+        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 2.6, sx * 5.8), 20.0, -31.0), (max(sx * 2.6, sx * 5.8), 21.8, -30.4), "glow_eye")
+    # (1.52) sabres longs comme sur la photo : deux larges lames ivoire qui sortent de la babine, à l'extérieur de la mâchoire
+    # inférieure, et descendent loin sous le menton en se courbant un peu vers l'arrière ; lame plate (plus profonde
+    # d'avant en arrière que d'un côté à l'autre), qui s'affine vers la pointe claire
     for s, sx in (("l", -1), ("r", 1)):
-        x = sx * 3.2
-        cv = (0, 0, 0.34)
-        b0, d0, L0 = np.array([x, 15.0, -33.8]), np.array([0.0, -1.0, 0.0]), 5.0
-        m.horn(H, "sabre_" + s, tuple(b0), tuple(d0), L0, 0.9, 0.6, mat="fang", segs=2, curve=cv, round=0.4, gain=1.3,
-               gain_tip=1.38)
-        m.horn(H, "sabre_pointe_" + s, tuple(horn_end(b0, d0, L0, 2, cv)), (0, -0.9, 0.40), 1.9, 0.6, 0.2,
-               mat="fang_tip", segs=1, gain=1.3)
+        sabre(m, H, "sabre_" + s, (sx * 3.15, 15.6, -34.4), SAB)
     for s, sx in (("l", -1), ("r", 1)):
         e = "ear_" + s
-        m.bone(e, (sx * 4.4, 24.2, -25.0), H)
+        m.bone(e, hp((sx * 4.4, 24.2, -25.0)), H)
         # oreilles rondes : base large, sommet plus étroit
         # oreille ronde posée sur le côté du crâne : coins du haut largement coupés, creux clair devant
         ex = sx * 5.6
@@ -291,20 +313,22 @@ def build():
     # mâchoire entrouverte (ouverte de 15° au repos, dans les cubes : l'os n'a pas de rotation de repos), étroite
     # à l'avant pour passer entre les canines
     jo = (0, 14.4, -24.4)
-    m.bone("jaw", jo, H)
-    m.box("jaw", "machoire", (-2.2, 11.8, -33.0), (2.2, 13.8, -29.0), "fur_light", rot=(-15, 0, 0), origin=jo)
-    m.box("jaw", "machoire_arriere", (-3.6, 12.4, -29.0), (3.6, 13.8, -25.6), "fur_light", rot=(-15, 0, 0), origin=jo)
-    m.box("jaw", "menton", (-1.8, 11.2, -34.8), (1.8, 13.8, -33.0), "fur_light_shade", rot=(-15, 0, 0), origin=jo)
-    m.box("jaw", "gueule", (-2.0, 13.8, -32.8), (2.0, 14.3, -25.8), "mouth", rot=(-15, 0, 0), origin=jo)
-    m.box("jaw", "langue", (-1.2, 14.3, -31.6), (1.2, 14.6, -26.6), "mouth", rot=(-19, 0, 0), origin=jo, gain=1.25)
+    m.bone("jaw", hp(jo), H)
+    m.box("jaw", "machoire", (-2.2, 11.8, -33.0), (2.2, 13.8, -29.0), "fur_light", rot=(-JA, 0, 0), origin=jo)
+    m.box("jaw", "machoire_arriere", (-3.6, 12.4, -29.0), (3.6, 13.8, -25.6), "fur_light", rot=(-JA, 0, 0), origin=jo)
+    m.box("jaw", "menton", (-1.8, 11.2, -34.8), (1.8, 13.8, -33.0), "fur_light_shade", rot=(-JA, 0, 0), origin=jo)
+    m.box("jaw", "gueule", (-2.0, 13.8, -32.8), (2.0, 14.3, -25.8), "mouth", rot=(-JA, 0, 0), origin=jo)
+    m.box("jaw", "langue", (-1.2, 14.3, -31.6), (1.2, 14.6, -26.6), "mouth", rot=(-JA - 4, 0, 0), origin=jo, gain=1.25)
     for s, sx in (("l", -1), ("r", 1)):
         # bords de la mâchoire : la gueule rouge reste dedans, vue de face et de trois quarts avant
         m.box("jaw", "levre_bas_" + s, (min(sx * 1.9, sx * 2.25), 13.8, -32.8), (max(sx * 1.9, sx * 2.25), 14.7, -27.4), "fur_light_shade",
-              rot=(-15, 0, 0), origin=jo)
-    m.box("jaw", "dents_bas", (-1.2, 13.8, -34.4), (1.2, 14.4, -33.4), "fang", rot=(-15, 0, 0), origin=jo)
+              rot=(-JA, 0, 0), origin=jo)
+    m.box("jaw", "dents_bas", (-1.2, 13.8, -34.4), (1.2, 14.4, -33.4), "fang", rot=(-JA, 0, 0), origin=jo)
     big.__exit__()
     low.__exit__()
     # ------------------------------------------------------------------ queue en trois segments, tombante
+    rzt = m.offset((0, 0, -CZ))
+    rzt.__enter__()
     m.bone("tail", (0, 22.4, 18.6), B)
     tl = m.offset((0, 0, 1.5), pivots=False)
     tl.__enter__()
@@ -315,6 +339,7 @@ def build():
     m.rbox("tail_3", "queue3", (-1.6, 17.5, 30.2), (1.6, 20.7, 35.6), "fur", c=0.9, corners="top", rot=(26, 0, 0), origin=(0, 19.6, 30.4))
     m.box("tail_3", "queue_bout", (-1.3, 16.7, 35.2), (1.3, 19.5, 38.0), "fur_dark", rot=(26, 0, 0), origin=(0, 19.6, 30.4))
     tl.__exit__()
+    rzt.__exit__()
     lift.__exit__()
     # ------------------------------------------------------------------ pattes (1.51), dans root : pieds à plat au sol
     # refaites d'après la photo : pattes avant épaisses et claires, avant-bras large qui s'évase vers une grosse patte ronde,
@@ -323,7 +348,8 @@ def build():
     # jarret (l'équipe des allures plie les pattes à ces pivots).
     for s, sx in (("l", -1), ("r", 1)):
         patte_avant(m, s, sx)
-        patte_arriere(m, s, sx)
+        with m.offset((0, 0, -CZ)):
+            patte_arriere(m, s, sx)
     return m
 
 
@@ -335,6 +361,26 @@ def horn_end(p, d, length, segs, curve):
         dd = d + curve * (i + 0.5) / segs
         p = p + dd / np.linalg.norm(dd) * length / segs
     return p
+
+
+def sabre(m, bone, name, base, length, segs=4):
+    """(1.52) Sabre : lame plate en segments le long d'une courbe qui descend puis recule un peu ; profondeur (z) de
+    2,5 à 0,9 px, épaisseur (x) de 1,3 à 0,7 px ; arête avant arrondie, pointe claire (un simple cube)."""
+    p = np.asarray(base, float)
+    step = length / segs
+    for i in range(segs):
+        t = (i + 0.5) / segs
+        d = np.array([0.0, -1.0, SCV[0] + SCV[1] * t])
+        d /= np.linalg.norm(d)
+        c = p + d * step / 2
+        hz, hx = 1.25 - 0.8 * t, 0.65 - 0.3 * t
+        h = np.array([hx, step * 0.62, hz])
+        kw = dict(rot=montlib.dir_to_rot(d), origin=tuple(c), gain=1.12 + 0.12 * t)
+        if i < segs - 1:
+            m.rbox(bone, "%s_%d" % (name, i), c - h, c + h, "sabre", c=hx * 0.9, axis="y", corners="front", **kw)
+        else:
+            m.box(bone, "%s_%d" % (name, i), c - h, c + h, "sabre_tip", **kw)
+        p = p + d * step
 
 
 def tambour(m, bone, name, c, a, hx, mat):
