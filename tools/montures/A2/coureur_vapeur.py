@@ -14,26 +14,41 @@ import montlib
 
 ID = "coureur_vapeur"
 
+# (1.51) plumage et pattes peints à la main (peintre « peint » de montlib) : palettes de 5 tons d'après la photo, du plus
+# clair au plus sombre ; traits de plume ou d'écaille, liseré clair en haut, plus sombre vers le bas et l'arrière
+P_CREME = ["f2e0bc", "e0c494", "c4a26e", "9c784c", "6c4c30"]
+P_PLUME = ["d0a878", "b08654", "8e663c", "6c4a2a", "4a301a"]
+P_PATTE = ["a8845c", "8a6844", "6e5034", "543c26", "3a2a1a"]
+P_BEC = ["f4c060", "e0a038", "c4822a", "9a6020", "6a4016"]
+
+
+def _peint(pal, tone, tache=0.5, cellule=6, **kw):
+    d = dict(pal=pal, tone=tone, tache=tache, cellule=cellule, grain=0.4, traits=1 / 22.0, grad=0.8, arriere=0.5)
+    d.update(kw)
+    return ("peint", d)
+
+
 MATS = {
-    # brun-beige au corps et aux ailes, cou et poitrine plus clairs (case 07)
-    "feather": ("feather", dict(base="98784f", spots=[("846642", 0.22, 2, 3), ("a6865a", 0.10, 2, 3)])),
-    "feather_light": ("feather", dict(base="c2a87e", spots=[("ae946a", 0.20, 2, 3)])),
-    "feather_shade": ("feather", dict(base="86664a", spots=[("74563c", 0.20, 2, 3)])),
-    "feather_wing": ("feather", dict(base="a88a62", spots=[("927450", 0.22, 2, 3), ("bca07a", 0.12, 2, 3)])),
-    "feather_head": ("feather", dict(base="c4ae88", spots=[("a68a64", 0.22, 2, 3), ("8a6a48", 0.08, 1, 2)])),
-    "feather_leg": ("feather", dict(base="7a5a3a", spots=[("664a2e", 0.22, 2, 3), ("8e6c48", 0.10, 2, 3)])),
-    "plume": ("feather", dict(base="a88c66", spots=[("967a56", 0.18, 2, 3)])),
-    # poitrail, devant du cou et éventail de la queue blanc crème (case 07)
-    "plume_blanche": ("feather", dict(base="e8d6b2", spots=[("cfc0a2", 0.22, 2, 3), ("eee4d0", 0.10, 2, 3), ("9c7c58", 0.07, 1, 2)])),
-    "plume_creme": ("feather", dict(base="d4bc92", spots=[("b8a47e", 0.20, 2, 3)])),
-    "plume_dark": ("feather", dict(base="6e5036", spots=[("5c4230", 0.2, 2, 3)])),
-    "beak": ("plain", dict(base="dc9c2c", spots=[("c88424", 0.14, 2, 3)])),
-    "beak_tip": ("plain", dict(base="6a4a2a", spots=[("5a3e22", 0.16, 2, 3)])),
-    "beak_low": ("plain", dict(base="c8862a")),
-    "beak_dark": ("plain", dict(base="8a5a22")),
+    "feather": _peint(P_PLUME, 1.6),
+    "feather_light": _peint(P_PLUME, 0.9),
+    "feather_shade": _peint(P_PLUME, 2.3),
+    "feather_wing": _peint(P_PLUME, 1.3, tache=0.6),
+    "feather_head": _peint(P_CREME, 1.3),
+    "feather_leg": _peint(P_PLUME, 2.0),
+    "plume": _peint(P_PLUME, 1.2),
+    "plume_blanche": _peint(P_CREME, 0.6, tache=0.4),
+    "plume_creme": _peint(P_CREME, 1.2),
+    "plume_dark": _peint(P_PLUME, 2.8, tache=0.3),
+    "beak": _peint(P_BEC, 1.4, tache=0.3, traits=0, grad=0.6),
+    "beak_tip": _peint(P_PATTE, 2.8, tache=0.2, traits=0),
+    "beak_low": _peint(P_BEC, 1.9, tache=0.3, traits=0, grad=0.6),
+    "beak_dark": _peint(P_BEC, 3.0, tache=0.2, traits=0),
+    "skin_leg": _peint(P_PATTE, 1.4, tache=0.4, traits=1 / 18.0, arriere=0.6),
+    "skin_leg_dark": _peint(P_PATTE, 2.6, tache=0.3, traits=1 / 18.0),
+    "brass": ("gold", dict(base="a87a2c", light="d2a850", reflet="f4dc98")),
+    "gold": ("gold", dict(base="c08a2e", light="e6b454", reflet="fae6a8")),
+    "bronze": ("gold", dict(base="84552a", light="ac7840", reflet="d8a868")),
     "nostril": ("plain", dict(base="3a2414", noise=2)),
-    "skin_leg": ("plain", dict(base="7c5a3c", spots=[("6a4c32", 0.18, 2, 3)])),
-    "skin_leg_dark": ("plain", dict(base="5a4030")),
     "goggle": ("leather", dict(base="3e281a", stitch=False)),
     "goggle_strap": ("leather", dict(base="6a4426", stitch_col="a07850")),
     "saddle": ("leather", dict(base="7a4626", stitch_col="c08a50")),
@@ -61,7 +76,7 @@ def blade_up(m, bone, name, base, tilt, length, x0, x1, t=1.4, mat="plume"):
 
 
 def build():
-    m = montlib.Model(ID, MATS, tex_size=256, tone=0.84)
+    m = montlib.Model(ID, MATS, tex_size=256, tone=0.76)
     m.bone("root", (0, 0, 0))
     up = m.offset((0, 2, 0))
     up.__enter__()
@@ -275,43 +290,37 @@ def build():
     feather(m, "tail_3", "plume_q5", (21.2, 12.4), 51, 11.0, -1.3, 1.7, t=2.2, mat="plume_creme", tip="plume")
     back.__exit__()
     up.__exit__()
-    # ------------------------------------------------------------------ longues pattes (dans root : pieds au sol)
+    # ------------------------------------------------------------------ pattes (1.51), dans root : pieds à plat au sol
+    # refaites d'après la photo : patte d'oiseau digitigrade. Cuisse emplumée (culotte de plumes) ; jarret marqué juste
+    # sous les plumes ; tarse épais penché vers l'avant ; trois longs doigts griffus et un petit doigt arrière.
+    # Pivots au centre des articulations : leg_* à la hanche, leg_*_low au jarret (l'équipe des allures y plie la patte).
     for s, sx in (("l", -1), ("r", 1)):
         x = sx * 3.8
-        L = "leg_" + s
-        legz = m.offset((0, 0, -1.0))
-        legz.__enter__()
-        m.bone(L, (x, 16.0, 1.0), "root")
-        # pattes coniques à section octogonale : cuisse épaisse, tarse fin, cheville en noeud
-        # cuisse emplumée épaisse et culotte de plumes qui retombe en mèches sur le haut du tarse
-        # (passe 4e) pattes plus épaisses : cuisse emplumée plus large en bas, culotte bouffante
-        m.rbox(L, "cuisse_" + s, (x - 2.2, 10.4, -2.6), (x + 2.2, 16.4, 2.9), "feather_leg", c=1.5, axis="y")
-        m.rbox(L, "culotte_" + s, (x - 2.8, 8.0, -2.5), (x + 2.8, 10.6, 4.3), "feather_leg", c=1.4, axis="y")
-        for k, (dx, dz, mt) in enumerate(((0.0, -2.0, "plume_dark"), (sx * 2.1, 1.0, "feather_leg"), (0.0, 3.8, "plume_dark"))):
-            m.box(L, "culotte_meche%d_%s" % (k, s), (x + dx - 0.9, 6.6, 1.0 + dz - 0.5), (x + dx + 0.9, 8.4, 1.0 + dz + 0.5), mt,
-                  rot=(-14 if dz > 2 else (14 if dz < -1 else 0), 0, 0), origin=(x + dx, 8.4, 1.0 + dz))
-        Lo = L + "_low"
-        m.bone(Lo, (x, 8.6, 1.2), L)
-        # tarse brun épais (3,4 px), cheville large
-        m.rbox(Lo, "tarse_" + s, (x - 1.7, 2.0, -0.1), (x + 1.7, 9.2, 3.1), "skin_leg", c=0.8, axis="y")
-        m.box(Lo, "tarse_bague_" + s, (x - 1.9, 5.0, -0.3), (x + 1.9, 5.6, 3.3), "skin_leg_dark")
-        m.rbox(Lo, "cheville_" + s, (x - 2.5, 0.9, -1.2), (x + 2.5, 2.7, 3.6), "skin_leg", c=1.0, axis="y")
-        # trois doigts vers l'avant (les côtés écartés), ergot vers l'arrière, griffes grises
-        # trois gros doigts griffus
-        for i, (dx, yaw) in enumerate(((-1.5, 16 if sx < 0 else 10), (0.0, 0), (1.5, -10 if sx < 0 else -16))):
+        L, Lo = "leg_" + s, "leg_" + s + "_low"
+        hip, hock = (x, 15.4, -0.7), (x, 8.8, 0.9)
+        m.bone(L, hip, "root")
+        m.rbox(L, "cuisse_" + s, (x - 2.2, 9.6, -3.6), (x + 2.2, 15.6, 1.9), "feather_leg", c=1.5, axis="y")
+        m.rbox(L, "culotte_" + s, (x - 2.8, 8.4, -3.3), (x + 2.8, 10.8, 3.3), "feather_leg", c=1.4, axis="y")
+        for k, (dx, dz, mt) in enumerate(((0.0, -2.0, "plume_dark"), (sx * 2.1, 0.6, "feather_leg"), (0.0, 2.8, "plume_dark"))):
+            m.box(L, "culotte_meche%d_%s" % (k, s), (x + dx - 0.9, 7.2, dz - 0.5), (x + dx + 0.9, 8.8, dz + 0.5), mt,
+                  rot=(-14 if dz > 2 else (14 if dz < -1 else 0), 0, 0), origin=(x + dx, 8.8, dz))
+        m.bone(Lo, hock, L)
+        # jarret : noeud sombre, arrondi derrière, juste sous les plumes
+        m.rbox(Lo, "jarret_" + s, (x - 2.25, 7.2, -0.7), (x + 2.25, 9.6, 2.1), "skin_leg_dark", c=0.8, axis="x",
+               corners=[(1, 1), (1, -1)])
+        # tarse épais, penché vers l'avant du jarret jusqu'au pied
+        m.rbox(Lo, "tarse_" + s, (x - 2.0, 1.0, -0.9), (x + 2.0, 9.2, 2.9), "skin_leg", c=1.0, axis="y", rot=(11, 0, 0), origin=hock)
+        m.rbox(Lo, "cheville_" + s, (x - 2.5, 0.0, -3.0), (x + 2.5, 2.2, 0.8), "skin_leg", c=1.0, axis="y")
+        # trois longs doigts (les côtés écartés), bout arrondi dessus, griffe grise crochue au bout
+        for i, (dx, yaw) in enumerate(((-1.5, 18 if sx < 0 else 12), (0.0, 0), (1.5, -12 if sx < 0 else -18))):
             tx = x + dx
-            o = (tx, 0.7, -0.6)
-            # doigt en deux phalanges, la seconde plus fine
-            m.rbox(Lo, "doigt%d_%s" % (i, s), (tx - 1.15, 0, -3.2), (tx + 1.15, 2.2, -0.6), "skin_leg", c=0.6, corners="top",
+            o = (tx, 0.7, -1.6)
+            m.rbox(Lo, "doigt%d_%s" % (i, s), (tx - 1.1, 0, -6.4), (tx + 1.1, 2.1, -1.6), "skin_leg", c=0.7, corners="top",
                    rot=(0, yaw, 0), origin=o)
-            m.rbox(Lo, "doigt%d_bout_%s" % (i, s), (tx - 0.9, 0, -5.4), (tx + 0.9, 1.8, -3.2), "skin_leg_dark", c=0.55, corners="top",
+            m.rbox(Lo, "griffe%d_%s" % (i, s), (tx - 0.75, 0, -8.0), (tx + 0.75, 1.6, -6.4), "claw", c=1.0, axis="x", corners=[(-1, 1)],
                    rot=(0, yaw, 0), origin=o)
-            # griffe crochue en biseau : l'arête avant du haut coupée, la pointe plonge vers le sol
-            m.rbox(Lo, "griffe%d_%s" % (i, s), (tx - 0.65, 0, -7.4), (tx + 0.65, 1.6, -5.4), "claw", c=1.0, axis="x", corners=[(-1, 1)],
-                   rot=(0, yaw, 0), origin=o)
-        m.rbox(Lo, "ergot_" + s, (x - 0.55, 0, 3.0), (x + 0.55, 1.1, 4.6), "skin_leg", c=0.4, corners="top")
-        m.rbox(Lo, "ergot_griffe_" + s, (x - 0.45, 0, 4.6), (x + 0.45, 0.9, 5.4), "claw", c=0.5, axis="x", corners=[(1, 1)])
-        legz.__exit__()
+        m.box(Lo, "ergot_" + s, (x - 0.5, 0, 0.6), (x + 0.5, 1.0, 2.4), "skin_leg_dark")
+        m.box(Lo, "ergot_griffe_" + s, (x - 0.4, 0, 2.4), (x + 0.4, 0.7, 3.2), "claw")
     return m
 
 

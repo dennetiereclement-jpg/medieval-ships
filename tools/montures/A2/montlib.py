@@ -178,11 +178,12 @@ def paint_plain(w, h, face, rng, c):
 def paint_metal(w, h, face, rng, c):
     """Plaque d'acier bruni : aplat, quelques rayures douces, bord sombre, haut éclairé, rivets aux coins."""
     a = base(w, h, c["base"], rng, c.get("noise", 1.5))
-    for _ in range(max(1, (w * h) // 120)):
-        y = int(rng.integers(0, h))
-        x0 = int(rng.integers(0, w))
-        L = int(rng.integers(2, max(3, w // 2 + 2)))
-        a[y, x0:x0 + L] *= rng.choice([0.95, 1.04])
+    if not c.get("net"):  # (1.51) net : métal propre, sans rayures
+        for _ in range(max(1, (w * h) // 120)):
+            y = int(rng.integers(0, h))
+            x0 = int(rng.integers(0, w))
+            L = int(rng.integers(2, max(3, w // 2 + 2)))
+            a[y, x0:x0 + L] *= rng.choice([0.95, 1.04])
     a = spots(a, c, rng)
     a = bevel(zone(a, face, 1.08, 0.8), face, 1.12, 0.82, 0.92)
     if c.get("rivets", True) and w >= 6 and h >= 5:
@@ -208,6 +209,15 @@ def paint_gold(w, h, face, rng, c):
         a *= 1.1
     else:
         a *= 0.78
+    if c.get("reflet"):
+        # (1.51) laiton poli : reflet clair sur la deuxième ligne des flancs et au milieu du dessus, éclat de 2 texels
+        hi = _c(c["reflet"])
+        if face in SIDE and h >= 3:
+            a[1] = a[1] * 0.4 + hi * 0.6
+            x = int(rng.integers(0, max(1, w - 1)))
+            a[1, x:x + 2] = hi
+        elif face == "up" and h >= 3:
+            a[h // 2] = a[h // 2] * 0.5 + hi * 0.5
     return a
 
 
@@ -314,6 +324,91 @@ def paint_shell(w, h, face, rng, c):
     return bevel(zone(a, face, 1.07, 0.82), face, 1.08, 0.84, 0.94)
 
 
+def _lisse(rng, w, h, cell):
+    """Bruit doux (grille de cell texels, interpolation en S) : grandes taches sans contour franc."""
+    lw, lh = max(2, -(-w // cell) + 1), max(2, -(-h // cell) + 1)
+    n = rng.random((lh, lw))
+    xs = np.linspace(0, lw - 1, w) if w > 1 else np.zeros(1)
+    ys = np.linspace(0, lh - 1, h) if h > 1 else np.zeros(1)
+    x0 = np.clip(np.floor(xs).astype(int), 0, lw - 2)
+    y0 = np.clip(np.floor(ys).astype(int), 0, lh - 2)
+    fx, fy = xs - x0, ys - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    a, b = n[y0][:, x0], n[y0][:, x0 + 1]
+    c, d = n[y0 + 1][:, x0], n[y0 + 1][:, x0 + 1]
+    return (a * (1 - fx) + b * fx) * (1 - fy[:, None]) + (c * (1 - fx) + d * fx) * fy[:, None]
+
+
+def paint_peint(w, h, face, rng, c):
+    """Pixel art peint à la main (1.51, d'après le peintre « peint » de la tête de l'ours, équipe A1) : la palette de 5
+    tons mesurés sur la photo (c["pal"], du plus clair au plus sombre) est affinée en 9 demi-tons ; chaque texel prend le
+    demi-ton le plus proche d'une valeur faite de :
+      - tone (ton de base, réel de 0 à 4), taches douces (tache, cellule) et grain fin (grain) ;
+      - dégradé (grad) : haut des flancs plus clair, bas plus sombre ; dessus plus clair, dessous plus sombre ;
+      - arriere : plus sombre vers l'arrière (côtés et dessus) ;
+      - biseau : liseré clair sur l'arête haute (et l'arête avant du dessus), liseré sombre en bas et sur les côtés ;
+      - traits (poils ou écailles) : petits traits de 2 à 3 texels, verticaux, un demi-ton de part et d'autre ;
+      - marques [(u0, v0, u1, v1, delta)] en fractions de la face, bord adouci ; reflets : zones au ton le plus clair.
+    Rien n'est tiré au hasard ailleurs : les autres peintres ne changent pas."""
+    P = [_c(x) for x in c["pal"]]
+    F = []
+    for i in range(len(P)):
+        F.append(P[i])
+        if i + 1 < len(P):
+            F.append((P[i] + P[i + 1]) / 2)
+    F = np.array(F)
+    cote = face in SIDE
+    v = np.full((h, w), 2.0 * c.get("tone", 2.0))
+    v += 2.0 * c.get("tache", 0.5) * (_lisse(rng, w, h, c.get("cellule", 11)) - 0.5) * 2
+    v += (rng.random((h, w)) - 0.5) * c.get("grain", 0.3)
+    g = c.get("grad", 1.0)
+    if cote and h > 1:
+        v += g * np.linspace(-1.4, 1.8, h)[:, None]
+    elif face == "up":
+        v -= 0.4 * g
+    elif face == "down":
+        v += 0.8 * g
+    ar = c.get("arriere", 0.0)
+    if ar and w > 1 and face in ("west", "east"):
+        r = np.linspace(0.0, 1.0, w)
+        v += ar * (r if face == "west" else r[::-1])[None, :]
+    elif ar and h > 1 and face == "up":
+        v += ar * np.linspace(0.0, 1.0, h)[:, None]
+    b = c.get("biseau", 1.0)
+    if b and w >= 4 and h >= 4:
+        if cote:
+            v[0, :] -= 1.8 * b
+            v[1, :] -= 0.6 * b
+            v[-1, :] += 1.0 * b
+            v[:, 0] += 0.5 * b
+            v[:, -1] += 0.5 * b
+        elif face == "up":
+            v[0, :] -= 1.4 * b
+            v[:, 0] -= 0.7 * b
+            v[:, -1] -= 0.7 * b
+            v[-1, :] += 0.5 * b
+        else:
+            v[0, :] += 0.6 * b
+            v[-1, :] += 0.6 * b
+    elif b and h >= 2 and cote:
+        v[0, :] -= 1.0 * b
+    for _ in range(int(w * h * c.get("traits", 1 / 45.0))):
+        x, y = int(rng.integers(0, w)), int(rng.integers(0, max(1, h - 1)))
+        L = int(rng.integers(2, 4))
+        v[y:y + L, x] += 1.0 if rng.random() < 0.6 else -1.0
+    for u0, v0, u1, v1, dlt in c.get("marques", ()):
+        c0, c1 = int(round(u0 * w)), max(int(round(u0 * w)) + 1, int(round(u1 * w)))
+        r0, r1 = int(round(v0 * h)), max(int(round(v0 * h)) + 1, int(round(v1 * h)))
+        v[max(0, r0 - 1):r1 + 1, max(0, c0 - 1):c1 + 1] += dlt
+        v[r0:r1, c0:c1] += dlt
+    idx = np.clip(np.rint(v), 0, len(F) - 1).astype(int)
+    for u0, v0, u1, v1 in c.get("reflets", ()):
+        c0, c1 = int(round(u0 * w)), max(int(round(u0 * w)) + 1, int(round(u1 * w)))
+        r0, r1 = int(round(v0 * h)), max(int(round(v0 * h)) + 1, int(round(v1 * h)))
+        idx[r0:r1, c0:c1] = 0
+    return F[idx].astype(float)
+
+
 def paint_grille(w, h, face, rng, c):
     """Fond d'une grille (creux sombre)."""
     a = base(w, h, c["base"], rng, 1.5)
@@ -323,7 +418,7 @@ def paint_grille(w, h, face, rng, c):
 PAINTERS = {
     "fur": paint_fur, "plain": paint_plain, "metal": paint_metal, "gold": paint_gold, "leather": paint_leather,
     "wood": paint_wood, "roll": paint_roll, "glow": paint_glow, "eye": paint_eye, "feather": paint_feather,
-    "shell": paint_shell, "grille": paint_grille,
+    "shell": paint_shell, "grille": paint_grille, "peint": paint_peint,
 }
 
 # matériaux communs (chaque modèle peut en ajouter ou en remplacer)
