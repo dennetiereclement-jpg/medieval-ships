@@ -9,6 +9,8 @@ bordée d'or : plaque sur le garrot, épaulières portant une chaudière à troi
 un engrenage de bronze ; sangles et boucles dorées ; selle de cuir, couverture roulée, ballot, coffre et coffret à
 lucarne lumineuse, sacoches ; longue queue tombante ; pattes avant puissantes, coude plié.
 """
+import math
+
 import numpy as np
 
 import montlib
@@ -37,6 +39,8 @@ MATS = {
     "fur_light_shade": _peint(P_LIGHT, 1.5, tache=0.5),
     "fur_white": _peint(P_LIGHT, 0.45, tache=0.3, arriere=0.3),
     "fur_cap": _peint(P_CAP, 1.6, tache=0.6, cellule=5),
+    # (1.51, 2e passe) tache ocre devant le poignet des pattes avant (photo)
+    "fur_wrist": _peint(P_CAP, 0.9, tache=0.9, cellule=4),
     "paw": _peint(P_LIGHT, 1.0, tache=0.35, arriere=0.2),
     # laiton, or et bronze polis : reflet clair ; acier propre (sans rayures)
     "brass": ("gold", dict(base="a87a2c", light="d2a850", reflet="f4dc98")),
@@ -313,9 +317,10 @@ def build():
     tl.__exit__()
     lift.__exit__()
     # ------------------------------------------------------------------ pattes (1.51), dans root : pieds à plat au sol
-    # refaites d'après la photo : haut de patte musclé et rond, bas effilé, articulations marquées, grosses pattes de félin
-    # à quatre doigts griffus. Pivots au centre des articulations : leg_f* à l'épaule, leg_f*_low au coude ; leg_b* à la
-    # hanche, leg_b*_low au jarret (l'équipe des allures plie les pattes à ces pivots).
+    # refaites d'après la photo : pattes avant épaisses et claires, avant-bras large qui s'évase vers une grosse patte ronde,
+    # cuisse massive et jarret marqué à l'arrière, quatre doigts bien séparés (pas de griffe visible sur la photo).
+    # Pivots au centre des articulations : leg_f* à l'épaule, leg_f*_low au coude ; leg_b* à la hanche, leg_b*_low au
+    # jarret (l'équipe des allures plie les pattes à ces pivots).
     for s, sx in (("l", -1), ("r", 1)):
         patte_avant(m, s, sx)
         patte_arriere(m, s, sx)
@@ -332,51 +337,64 @@ def horn_end(p, d, length, segs, curve):
     return p
 
 
+def tambour(m, bone, name, c, a, hx, mat):
+    """(1.51, 2e passe) Articulation sans fente : tambour à section octogonale régulière (axe x) centré sur le pivot de l'os
+    du bas. Tourné de 45° il garde la même forme ; sa moitié haute est dans le haut de patte, qui descend sous le pivot."""
+    x, y, z = c
+    m.rbox(bone, name, (x - hx, y - a, z - a), (x + hx, y + a, z + a), mat, c=a * (2 - math.sqrt(2)), axis="x")
+
+
 def patte_avant(m, s, sx):
-    """Patte avant : bras musclé (épaule ronde qui bombe devant le poitrail), coude, avant-bras qui s'affine, grosse
-    patte ronde à quatre doigts."""
+    """Patte avant d'après la photo : bras massif sous l'épaule, coude en arrière, avant-bras large et clair, penché vers
+    l'avant, qui s'évase au poignet (tache brune devant) vers une grosse patte ronde aux quatre doigts bien séparés.
+    Le bras s'arrondit en bas jusqu'à la largeur du tambour du coude, l'avant-bras naît dans le tambour : pas d'encoche
+    au coude plié."""
     x = sx * 4.6
     fl, lo = "leg_f" + s, "leg_f" + s + "_low"
-    sh, el = (x, 20.0, -16.0), (x, 10.6, -16.0)
+    sh, el = (x, 20.0, -16.0), (x, 10.0, -14.2)
     m.bone(fl, sh, "root")
-    # bras : masse ronde (octogone vu de dessus), presque droite jusqu'au coude ; le haut est dans le poitrail
-    m.rbox(fl, "epaule_" + s, (x - 3.4, 9.6, -19.2), (x + 3.4, 15.6, -12.4), {"north": "fur", "all": "fur_back"}, c=2.1,
-           axis="y", rot=(2, 0, 0), origin=sh)
+    # bras : grosse masse du poitrail au coude, bas arrondi ; le haut est dans le poitrail
+    m.rbox(fl, "epaule_" + s, (x - 3.6, 7.4, -18.9), (x + 3.6, 15.4, -9.5), {"south": "fur", "all": "fur_light"}, c=1.0, axis="x",
+           corners="bottom")
     m.bone(lo, el, fl)
-    # avant-bras : plus étroit que le bras, penché vers l'avant (la patte est devant le coude, comme sur la photo)
-    m.rbox(lo, "avant_bras_" + s, (x - 2.8, 2.2, -18.6), (x + 2.8, 11.6, -13.6), "fur_light", c=1.5, axis="y",
-           rot=(10, 0, 0), origin=el)
-    paw(m, lo, "patte_av_" + s, x, -19.4, big=True)
+    tambour(m, lo, "coude_" + s, el, 4.0, 3.0, "fur_light")
+    # avant-bras large, penché vers l'avant (la patte est devant le coude)
+    m.rbox(lo, "avant_bras_" + s, (x - 3.3, 3.4, -17.9), (x + 3.3, 10.6, -10.5), "fur_light", c=1.8, axis="y",
+           rot=(7, 0, 0), origin=el)
+    # poignet qui s'évase vers la patte, tache brune devant (photo)
+    m.rbox(lo, "poignet_" + s, (x - 3.7, 2.0, -21.0), (x + 3.7, 5.4, -12.6), {"north": "fur_wrist", "all": "fur_light"}, c=2.0,
+           axis="y")
+    paw(m, lo, "patte_av_" + s, x, -22.2, 4.2, 9.4)
 
 
 def patte_arriere(m, s, sx):
-    """Patte arrière : grosse cuisse ronde, jambe qui recule jusqu'au jarret (talon marqué), métatarse qui revient vers
-    l'avant, patte ronde à quatre doigts."""
+    """Patte arrière d'après la photo : cuisse massive et ronde, jambe presque droite jusqu'au jarret bien marqué (talon
+    qui dépasse derrière), métatarse droit et large, grosse patte ronde aux quatre doigts séparés."""
     x = sx * 4.4
     bl, lo = "leg_b" + s, "leg_b" + s + "_low"
-    hip, knee, hock = (x, 19.0, 18.0), (x, 12.0, 17.8), (x, 6.0, 19.4)
+    hip, hock = (x, 19.0, 17.6), (x, 6.6, 20.0)
     m.bone(bl, hip, "root")
-    m.rbox(bl, "cuisse_" + s, (x - 2.7, 10.4, 13.2), (x + 2.7, 19.4, 22.4), {"south": "fur", "all": "fur_back"}, c=2.2, axis="y")
-    # jambe : du genou au jarret, penchée vers l'arrière
-    m.rbox(bl, "jambe_" + s, (x - 2.5, 5.0, 15.6), (x + 2.5, 12.6, 20.0), "fur", c=1.4, axis="y", rot=(-8, 0, 0), origin=knee)
+    m.rbox(bl, "cuisse_" + s, (x - 2.7, 11.0, 12.4), (x + 2.7, 20.0, 22.6), {"south": "fur", "all": "fur_back"}, c=3.0, axis="x",
+           corners="bottom")
+    # jambe : de la cuisse au jarret, bas arrondi à la largeur du tambour du jarret
+    m.rbox(bl, "jambe_" + s, (x - 2.9, 4.6, 17.0), (x + 2.9, 12.0, 22.8), {"south": "fur", "all": "fur_light"}, c=1.6, axis="x", corners="bottom")
     m.bone(lo, hock, bl)
-    # métatarse : du talon à la patte, penché vers l'avant
-    m.rbox(lo, "jarret_" + s, (x - 2.3, 2.0, 17.5), (x + 2.3, 7.4, 21.5), "fur_light", c=1.2, axis="y", rot=(6, 0, 0), origin=hock)
-    paw(m, lo, "patte_ar_" + s, x, 17.8)
+    # jarret marqué : le tambour, plus gros que la jambe, dépasse derrière (talon)
+    tambour(m, lo, "jarret_rond_" + s, hock, 3.3, 2.6, "fur_light")
+    # métatarse droit et large
+    m.rbox(lo, "jarret_" + s, (x - 3.1, 2.0, 16.9), (x + 3.1, 7.2, 22.7), "fur_light", c=1.4, axis="y")
+    paw(m, lo, "patte_ar_" + s, x, 15.0, 3.9, 8.4)
 
 
-def paw(m, bone, name, x, z, big=False):
-    """Grosse patte de félin : semelle ronde (octogone vu de dessus), quatre doigts devant (le bout arrondi d'un biseau,
-    les doigts extérieurs un peu en retrait), une griffe claire sous chaque bout. z : arrière des doigts."""
-    k = 1.08 if big else 1.0
-    m.rbox(bone, name, (x - 3.5 * k, 0, z - 0.6), (x + 3.5 * k, 2.8, z + 5.6 * k), "paw", c=1.6 * k, axis="y")
-    for i, dx in enumerate((-2.7, -0.9, 0.9, 2.7)):
-        o = abs(dx) > 2
-        dz = 0.6 if o else 0.0
-        tx = x + dx * k
-        m.rbox(bone, "%s_doigt%d" % (name, i), (tx - 0.82 * k, 0, z - 2.4 + dz), (tx + 0.82 * k, 2.1 if not o else 1.9, z + 0.2 + dz),
-               "paw", c=0.8, axis="x", corners=[(-1, 1)])
-        m.box(bone, "%s_griffe%d" % (name, i), (tx - 0.3, 0, z - 2.9 + dz), (tx + 0.3, 0.7, z - 2.3 + dz), "claw")
+def paw(m, bone, name, x, z, hx, dz):
+    """Grosse patte de félin : semelle ronde (octogone vu de dessus) et quatre doigts devant, bien séparés (rainures), les
+    doigts extérieurs un peu en retrait. z : avant de la semelle ; hx : demi-largeur ; dz : longueur de la semelle."""
+    m.rbox(bone, name, (x - hx, 0, z), (x + hx, 3.0, z + dz), "paw", c=2.2, axis="y")
+    w, g = (2 * hx - 0.6 - 3 * 0.55) / 4, 0.55
+    for i in range(4):
+        tx = x - hx + 0.3 + w / 2 + i * (w + g)
+        o = i in (0, 3)
+        m.box(bone, "%s_doigt%d" % (name, i), (tx - w / 2, 0, z - 1.7 + (0.6 if o else 0)), (tx + w / 2, 2.0 if o else 2.3, z + 1.2), "paw")
 
 
 # pièces portées serrées sur la peau : elles plient avec la jointure comme la fourrure (rendu.flesh_names)

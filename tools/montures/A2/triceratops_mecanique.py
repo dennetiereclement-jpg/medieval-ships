@@ -5,7 +5,7 @@ cuir doré à boucles de laiton, oeil orange lumineux dans une orbite sombre ; t
 nez, deux longues au-dessus des yeux) ; grande collerette gris-brun renversée de 10° en arrière, bordée de pointes ivoire, portant un engrenage doré
 (gear_z_1) ; deux chaudières lumineuses de chaque flanc (une sur la plaque d'épaule, une dans un caisson à cadre de
 laiton) ; pile de bagages à l'arrière (rouleaux de cuir rouge, sac, caisse claire) et rabat de cuir sur la croupe ;
-grosses pattes brunes en piliers, griffes ivoire ; queue courte. Il tire le fourgon blindé : hitch_0 au poitrail.
+grosses pattes brunes en piliers, ongles ivoire ; queue courte. Il tire le fourgon blindé : hitch_0 au poitrail.
 Deux places (seat_0, seat_1) espacées pour que les jambes du second cavalier n'entrent pas dans le premier.
 """
 import math
@@ -20,7 +20,7 @@ ID = "triceratops_mecanique"
 # photo, du plus clair au plus sombre ; traits d'écailles, liseré clair en haut, plus sombre vers le bas et l'arrière
 P_PEAU = ["9a9ea4", "7e8288", "65696f", "4e5157", "383a3f"]
 P_COLLERETTE = ["ae9a7c", "947e62", "78644a", "5e4e3a", "463a2c"]
-P_PATTE = ["a87a4c", "8a6038", "6c4828", "52361e", "3a2614"]
+P_PATTE = ["aa8460", "8c6c4c", "6e523a", "543e2c", "3c2c1e"]
 P_BEC = ["d6ccb6", "bcb098", "a29680", "868070", "6a6458"]
 
 
@@ -40,8 +40,9 @@ MATS = {
     "skin_frill": _peint(P_COLLERETTE, 1.6, tache=0.6),
     "skin_frill_rim": _peint(P_COLLERETTE, 1.2),
     "skin_frill_dark": _peint(P_COLLERETTE, 2.5),
-    "skin_leg": _peint(P_PATTE, 1.5, traits=1 / 20.0, arriere=0.6),
+    "skin_leg": _peint(P_PATTE, 1.3, traits=1 / 20.0, arriere=0.6),
     "skin_leg_dark": _peint(P_PATTE, 2.6, traits=1 / 20.0),
+    "nail": ("plain", dict(base="e8dcbc", spots=[("d8caa6", 0.12, 2, 3)])),
     "brass": ("gold", dict(base="a87a2c", light="d2a850", reflet="f4dc98")),
     "gold": ("gold", dict(base="c08a2e", light="e6b454", reflet="fae6a8")),
     "bronze": ("gold", dict(base="84552a", light="ac7840", reflet="d8a868")),
@@ -184,11 +185,12 @@ def build():
     # ------------------------------------------------------------------ cou court sous la collerette
     m.bone("neck", (0, 17, -16), B)
     N = "neck"
-    m.rbox(N, "cou", (-6.2, 14.2, -24.0), (6.2, 22, -15.6), "skin_hide", c=1.8, corners="top", mat_top="skin_back")
-    m.box(N, "cou_gorge", (-5.4, 10.4, -24.0), (5.4, 14.2, -19.6), "skin_hide")
-    m.box(N, "cou_gorge_bas", (-4.6, 9.8, -23.6), (4.6, 10.4, -20.0), "skin_hide_dark")
+    # (1.51, 2e passe) dessous du cou remonté de 0,8 px (la gorge descend toujours) : le haut des pattes avant passe dessous
+    m.rbox(N, "cou", (-6.2, 15.0, -24.0), (6.2, 22, -15.6), "skin_hide", c=1.8, corners="top", mat_top="skin_back")
+    m.box(N, "cou_gorge", (-5.4, 10.4, -24.0), (5.4, 15.0, -20.4), "skin_hide")
+    m.box(N, "cou_gorge_bas", (-4.6, 9.8, -23.6), (4.6, 10.4, -20.8), "skin_hide_dark")
     for i, z in enumerate((-22.4, -19.6)):
-        m.rbox(N, "cou_pli%d" % i, (-6.5, 14.6, z), (6.5, 22.3, z + 1.0), "skin_hide_dark", c=2.0, corners="top")
+        m.rbox(N, "cou_pli%d" % i, (-6.5, 15.2, z), (6.5, 22.3, z + 1.0), "skin_hide_dark", c=2.0, corners="top")
     # ------------------------------------------------------------------ tête : bec pâle, trois cornes, collerette
     fwd = m.offset((0, 0, -4.0))
     fwd.__enter__()
@@ -307,25 +309,37 @@ def build():
     m.rbox("tail_3", "queue3", (-1.8, 14.6, 30.2), (1.8, 17.8, 34.6), "skin_hide_dark", c=0.8, corners="top", rot=(-20, 0, 0), origin=(0, 16.4, 30.6))
     tl.__exit__()
     # ------------------------------------------------------------------ pattes (1.51), dans root : pieds à plat au sol
-    # refaites d'après la photo : pattes-colonnes brunes. Haut de patte large et rond qui déborde au genou, bas plus
-    # étroit, pied large et rond à trois gros doigts arrondis, chacun avec son ongle ivoire. Pivots au centre des
-    # articulations : leg_* à l'épaule ou à la hanche, leg_*_low au coude ou au genou (l'équipe des allures y plie la patte).
+    # refaites d'après la photo : pattes-colonnes brunes et trapues. Haut de patte en colonne, genou qui renfle (bourrelet
+    # plus clair au bas du haut de patte), bas plus étroit, pied rond et large aux trois gros ongles ivoire. Pivots au
+    # centre des articulations : leg_* à l'épaule ou à la hanche, leg_*_low au genou (l'équipe des allures y plie la patte).
+    # (1.51, 2e passe) pas de fente au genou : un tambour octogonal régulier centré sur le pivot du genou (os du bas) remonte
+    # dans le haut de patte et garde la même forme genou plié à 45° ; le haut de patte descend sous le pivot.
+    KY, A = 8.4, 3.7
     for s, sx in (("l", -1), ("r", 1)):
-        for fb, z, xc in (("f", -11.3, 5.6), ("b", 14.5, 5.6)):
+        for fb, z, xc in (("f", -11.3, 5.4), ("b", 15.5, 5.4)):
             x = sx * xc
             L, Lo = "leg_%s%s" % (fb, s), "leg_%s%s_low" % (fb, s)
             m.bone(L, (x, 17.0, z), "root")
-            m.rbox(L, "cuisse_%s%s" % (fb, s), (x - 3.45, 7.6, z - 3.85), (x + 3.45, 19.0, z + 3.85), "skin_leg", c=1.6, axis="y")
-            m.bone(Lo, (x, 8.6, z), L)
-            m.rbox(Lo, "jambe_%s%s" % (fb, s), (x - 3.0, 2.2, z - 3.3), (x + 3.0, 7.0, z + 3.3), {"up": "skin_leg_dark", "all": "skin_leg"},
-                   c=1.3, axis="y")
-            m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 3.9, 0, z - 4.0), (x + 3.9, 2.6, z + 3.8), "skin_leg", c=1.7, axis="y")
-            for i, dx in enumerate((-2.2, 0.0, 2.2)):
-                dz = 0.7 if dx else 0.0
+            # haut de patte : une colonne (cachée sous le corps) puis le bloc du genou, plus large, au bas arrondi, qui renfle
+            # au-dessus du bas plus étroit ; il cache le haut du tambour du genou
+            m.box(L, "cuisse_%s%s" % (fb, s), (x - 3.5, 10.0, z - 3.6), (x + 3.5, 18.0, z + 3.9), "skin_leg")
+            m.rbox(L, "genou_%s%s" % (fb, s), (x - 3.7, 5.8, z - 4.3), (x + 3.7, 11.4, z + 4.3), {"up": "skin_leg_dark", "all": "skin_leg"},
+                   c=1.4, axis="x", corners="bottom")
+            m.bone(Lo, (x, KY, z), L)
+            m.rbox(Lo, "rotule_%s%s" % (fb, s), (x - 3.0, KY - A, z - A), (x + 3.0, KY + A, z + A), "skin_leg",
+                   c=A * (2 - math.sqrt(2)), axis="x")
+            # bas du genou (os du bas) : aussi large que le bloc du genou, il remplit le pli quand la patte se plie
+            m.rbox(Lo, "genou_bas_%s%s" % (fb, s), (x - 3.6, KY - 3.6, z - 4.0), (x + 3.6, KY - 0.3, z + 3.9), "skin_leg", c=1.0,
+                   axis="x", corners="bottom")
+            m.rbox(Lo, "jambe_%s%s" % (fb, s), (x - 3.1, 2.0, z - 3.3), (x + 3.1, KY - 1.0, z + 3.3), "skin_leg", c=1.1, axis="y",
+                   corners="front")
+            m.rbox(Lo, "pied_%s%s" % (fb, s), (x - 4.0, 0, z - 4.4), (x + 4.0, 3.4, z + 3.9), {"up": "skin_leg_dark", "all": "skin_leg"},
+                   c=1.8, axis="y")
+            for i, dx in enumerate((-2.3, 0.0, 2.3)):
+                dz = 0.6 if dx else 0.0
                 tx = x + dx
-                # gros doigt (bloc qui déborde du pied, séparé de ses voisins), ongle ivoire au bas du bout
-                m.box(Lo, "doigt%d_%s%s" % (i, fb, s), (tx - 1.0, 0, z - 5.1 + dz), (tx + 1.0, 2.0, z - 3.4 + dz), "skin_leg")
-                m.box(Lo, "griffe%d_%s%s" % (i, fb, s), (tx - 0.7, 0, z - 5.7 + dz), (tx + 0.7, 1.1, z - 4.9 + dz), "horn")
+                # gros ongle ivoire, plus haut que large, au bas du bout du pied, séparé de ses voisins
+                m.box(Lo, "ongle%d_%s%s" % (i, fb, s), (tx - 0.7, 0, z - 5.1 + dz), (tx + 0.7, 2.4, z - 3.8 + dz), "nail")
     return m
 
 
