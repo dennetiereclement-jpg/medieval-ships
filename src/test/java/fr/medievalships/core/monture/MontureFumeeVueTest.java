@@ -18,6 +18,7 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
+import fr.medievalships.core.PilotCameraRig;
 import fr.medievalships.core.VehicleFraming;
 
 /**
@@ -156,10 +157,11 @@ public class MontureFumeeVueTest {
 					log.append(String.format(Locale.ROOT, "%-22s %s %.3f b/t  rayon %.2f  avant %.2f  après %.2f  telles %d, détournées %d, effacées %d%n", sc.id,
 							jet ? "jet    " : "cheminée", speed, rayon, b.avant, b.apres, b.telles, b.detournees, b.effacees));
 					assertTrue(b.apres >= rayon - 1e-9, sc.id + " " + speed + " : " + b);
-					// la fumée reste visible : elle est détournée plus souvent qu'effacée. 1.54.10 (R16) : plus vite que le pas, une
-					// part de la fumée qui reviendrait dans l'œil s'efface plutôt que de se coucher (jusqu'à 46 % de la cheminée
-					// arrière d'une locomobile à sa course, l'œil la rattrapant)
-					assertTrue(b.partEffacee() <= (speed <= sc.walk ? 0.25 : 0.5), sc.id + " " + speed + (jet ? " jet" : "") + " : " + b + "\n" + log);
+					// la fumée reste visible : elle est détournée plutôt qu'effacée. 1.54.10 (R16) : jusqu'à 46 % effacés (le sifflet
+					// de la locomobile à sa course, l'œil rattrapant sa fumée), d'où une borne d'un quart, puis de la moitié au-delà du
+					// pas. 1.54.13 (R18) : 5 % au plus à toute vitesse (aucune n'en efface plus : MONTEES ; la plage de la caméra :
+					// laFumeeResteVueSurTouteLaPlageDeLaCamera)
+					assertTrue(b.partEffacee() <= 0.05, sc.id + " " + speed + (jet ? " jet" : "") + " : " + b + "\n" + log);
 				}
 			}
 		}
@@ -456,5 +458,167 @@ public class MontureFumeeVueTest {
 				assertEquals(0, blanches, nom + " : sa cheminée est loin de ses cavaliers, il garde le nuage");
 			}
 		}
+	}
+
+	// ------------------------------------------------------------------ 1.54.13 (R18) : toute la plage de la caméra du pilote
+
+	/** Une caméra de pilotage : son œil (blocs, repère de la monture) et le rayon gardé libre autour de lui. */
+	record Camera(String nom, double[] eye, double rayon) {
+	}
+
+	/**
+	 * Les caméras que le pilote peut se donner ({@code PilotCameraRig}) : la distance de la fiche, cran de molette par cran
+	 * ({@link PilotCameraRig#ZOOM_STEP}) entre les bornes du cadrage ({@link VehicleFraming#ZOOM_MIN} à
+	 * {@link VehicleFraming#ZOOM_MAX}, jamais plus près que {@link VehicleFraming#ZOOM_CLOSEST}) ; l'élévation de
+	 * {@link PilotCameraRig#MIN_ELEVATION} à {@link PilotCameraRig#MAX_ELEVATION} (dont celle de la fiche) ; l'orbite autour de
+	 * la monture, de derrière à devant. La première est la caméra par défaut.
+	 */
+	static List<Camera> plage(Scene sc) {
+		List<Camera> out = new ArrayList<>();
+		out.add(new Camera("par défaut", sc.eye(), MontureFumeeVue.rayon(sc.visee())));
+		double[] f = sc.focus();
+		double r = sc.visee(), e0 = Math.toDegrees(Math.asin((sc.eye()[1] - f[1]) / r));
+		double lo = Math.max(VehicleFraming.ZOOM_CLOSEST, r * VehicleFraming.ZOOM_MIN), hi = Math.max(lo + 1, r * VehicleFraming.ZOOM_MAX);
+		for (int cran = -7; cran <= 7; cran++) {
+			double d = Math.max(lo, Math.min(hi, r * Math.pow(PilotCameraRig.ZOOM_STEP, cran)));
+			for (double el : new double[] {PilotCameraRig.MIN_ELEVATION, 0, 10, e0, 30, 40, 50, 60, 70, PilotCameraRig.MAX_ELEVATION}) {
+				for (double orbite : new double[] {0, 20, 45, 90, 135, 180}) {
+					double e = Math.toRadians(el), y = Math.toRadians(orbite), h = d * Math.cos(e);
+					out.add(new Camera(String.format(Locale.ROOT, "molette %+d, élévation %.0f°, orbite %.0f°", cran, el, orbite),
+							new double[] {h * Math.sin(y), f[1] + d * Math.sin(e), f[2] - h * Math.cos(y)}, MontureFumeeVue.rayon(d)));
+				}
+			}
+		}
+		return out;
+	}
+
+	/** La caméra à la première personne : l'œil du pilote assis, le rayon de sa distance au point visé. */
+	static Camera premierePersonne(Scene sc, List<double[]> pieds) {
+		double[] p = pieds.get(0), f = sc.focus();
+		double[] eye = {p[0], p[1] + OEIL, p[2]};
+		return new Camera("première personne", eye, MontureFumeeVue.rayon(Math.sqrt(Math.pow(eye[0] - f[0], 2) + Math.pow(eye[1] - f[1], 2) + Math.pow(eye[2] - f[2], 2))));
+	}
+
+	/**
+	 * La part des particules émises que le pilote voit (lancées, {@link MontureFumeeVue#lancer}) sur {@code n}, de la cheminée
+	 * ou des jets, son seul cavalier en selle ; chacune lancée reste hors du rayon de son œil (sinon l'assertion échoue).
+	 */
+	static double partVue(Scene sc, Camera c, double speed, boolean jet, List<double[]> pieds, int n, long seed) {
+		Random r = new Random(seed);
+		MontureFumeeVue.Genre genre = jet ? MontureFumeeVue.Genre.NUAGE : MontureFumeeVue.Genre.of(sc.fiche().fumee());
+		boolean steam = genre == MontureFumeeVue.Genre.NUAGE;
+		double[] vm = {0, 0, speed};
+		MontureFumeeVue vue = new MontureFumeeVue(genre, c.eye(), vm, new double[] {1, 0}, c.rayon());
+		double busy = Math.min(1, speed / Math.max(1e-3, sc.top()));
+		int vues = 0;
+		for (int i = 0; i < n; i++) {
+			double[] s = sc.smokes().get(r.nextInt(sc.smokes().size()));
+			double px = s[0] + (r.nextDouble() - 0.5) * 0.1, py = s[1], pz = s[2] + (r.nextDouble() - 0.5) * 0.1, vx, vy, vz;
+			if (jet) {
+				vx = (r.nextDouble() - 0.5) * 0.08;
+				vy = 0.12 + r.nextDouble() * 0.06;
+				vz = (r.nextDouble() - 0.5) * 0.08;
+			} else {
+				vx = (r.nextDouble() - 0.5) * 0.02;
+				vy = steam ? 0.06 + 0.05 * busy : 0.04 + 0.03 * busy;
+				vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
+			}
+			MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, genre, px, py, pz, vx, vy, vz, vm, pieds);
+			if (t != null) {
+				vues++;
+				MontureFumeeVue.Genre g = t.blanche() ? MontureFumeeVue.Genre.FUMEE : genre;
+				double a = vue.approche(g, px, py, pz, t.vx(), t.vy(), t.vz());
+				assertTrue(a >= c.rayon() - 1e-9, sc.id() + ", " + c.nom() + ", " + speed + " b/t : une particule à " + a + " de l'œil");
+			}
+		}
+		return (double) vues / n;
+	}
+
+	/**
+	 * Le défaut mesuré en 1.54.13 (R18) : la locomobile à sa course, la caméra reculée de trois crans de molette (12,1 blocs du
+	 * point visé, 7,1 au-dessus du sol, rayon 4). L'œil, qui suit à 0,4 bloc par tick, rattrape sa vapeur au bout de 40 à
+	 * 53 ticks. Telle quelle, elle passe 1,1 bloc sous l'œil ; portée en montant 1,8 fois plus vite, 1,1 bloc au-dessus ;
+	 * poussée en plus sur le côté autant que le permet la pente de 40°, encore à 3,8 blocs. Avant les {@link MontureFumeeVue#MONTEES},
+	 * aucune ne naissait chez le pilote. Montant 2,6 fois plus vite, elle passe 3 blocs au-dessus de l'œil, et avec la poussée
+	 * à plus de 4 blocs.
+	 */
+	@Test
+	void laLocomobileReculeeNePerdPlusSaVapeur() throws IOException {
+		Scene sc = scenes().stream().filter(x -> x.id().equals("locomobile")).findFirst().orElseThrow();
+		double[] f = sc.focus();
+		double r = sc.visee(), e = Math.asin((sc.eye()[1] - f[1]) / r), d = r * Math.pow(PilotCameraRig.ZOOM_STEP, 3);
+		double[] eye = {0, f[1] + d * Math.sin(e), f[2] - d * Math.cos(e)};
+		double rayon = MontureFumeeVue.rayon(d), speed = sc.top();
+		double[] vm = {0, 0, speed};
+		MontureFumeeVue vue = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, eye, vm, new double[] {1, 0}, rayon);
+		double[] s = sc.smokes().get(0);
+		double vy = 0.11, up = vy * MontureFumeeVue.MONTEE;
+		// telle quelle, puis portée (la vitesse de la monture) en montant 1,8 fois plus vite
+		assertTrue(vue.approche(s[0], s[1], s[2], 0, vy, speed * 0.5) < rayon);
+		assertTrue(vue.approche(s[0], s[1], s[2], 0, up, speed) < rayon);
+		// puis poussée sur le côté, dans toutes les directions, autant que le permet la pente : aucune ne suffisait
+		double p = Math.tan(Math.toRadians(MontureFumeeVue.PENTE_MARCHE)) * up, best = 0;
+		for (int k = 0; k < 16; k++) {
+			double a = Math.PI * 2 * k / 16;
+			best = Math.max(best, vue.approche(s[0], s[1], s[2], p * Math.cos(a), up, speed + p * Math.sin(a)));
+		}
+		System.out.println(String.format(Locale.ROOT, "locomobile reculée de trois crans, à sa course : rayon %.2f, au mieux %.2f avec la seule montée de 1,8", rayon, best));
+		assertTrue(best < rayon, "le défaut est reproduit : " + best);
+		// désormais elle naît, hors du rayon
+		double[] t = vue.tir(s[0], s[1], s[2], 0, vy, speed * 0.5);
+		assertNotNull(t, "la vapeur naît");
+		assertTrue(vue.approche(s[0], s[1], s[2], t[0], t[1], t[2]) >= rayon - 1e-9);
+		assertTrue(t[1] > up + 1e-9, "elle monte plus vite");
+		assertTrue(vue.pente(t[0], t[1], t[2]) <= MontureFumeeVue.PENTE_MARCHE + 1e-9);
+	}
+
+	/**
+	 * 1.54.13 (R18) : toutes les montures qui fument, sur toute la plage de la caméra du pilote ({@link #plage}), au pas, entre
+	 * le pas et la course et à la course, la cheminée et les jets. Aucune particule n'entre dans le rayon de l'œil, et chaque
+	 * caméra garde au moins 90 % de la fumée émise (en 1.54.13, sept caméras sur 900 n'en gardaient rien sur la locomobile,
+	 * entre le pas et la course : molette reculée d'un à six crans, élévation de 22 à 40°). À l'arrêt, rien n'entre
+	 * dans l'œil non plus. Le journal donne la part vue par le pilote de la locomobile, de la grue et du fourgon.
+	 */
+	@Test
+	void laFumeeResteVueSurTouteLaPlageDeLaCamera() throws IOException {
+		StringBuilder table = new StringBuilder("part de la fumée émise que voit le pilote (cheminée), à l'arrêt / au pas / à la course :\n");
+		for (Scene sc : scenes()) {
+			List<double[]> pieds = pieds(sc).subList(0, 1);
+			List<Camera> cams = plage(sc);
+			double[] vitesses = {0, sc.walk(), (sc.walk() + sc.top()) / 2, sc.top()};
+			double[] pire = new double[vitesses.length];
+			java.util.Arrays.fill(pire, 1);
+			String[] ou = new String[vitesses.length];
+			for (Camera c : cams) {
+				for (int v = 0; v < vitesses.length; v++) {
+					for (boolean jet : new boolean[] {false, true}) {
+						double part = partVue(sc, c, vitesses[v], jet, pieds, 40, 31);
+						if (!jet && part < pire[v]) {
+							pire[v] = part;
+							ou[v] = c.nom();
+						}
+						if (v > 0) {
+							assertTrue(part >= 0.9, String.format(Locale.ROOT, "%s, %s, %.3f b/t%s : le pilote ne voit que %.0f %% de la fumée", sc.id(), c.nom(),
+									vitesses[v], jet ? " (jets)" : "", part * 100));
+						}
+					}
+				}
+			}
+			if (List.of("locomobile", "chariot_grue", "fourgon_blinde").contains(sc.id())) {
+				Camera defaut = cams.get(0), premiere = premierePersonne(sc, pieds(sc));
+				table.append(String.format(Locale.ROOT, "  %-15s par défaut %s ; la pire de %d caméras %s ; à la première personne %s%n", sc.id(),
+						parts(sc, defaut, pieds), cams.size(), pires(pire), parts(sc, premiere, pieds)));
+			}
+		}
+		System.out.print(table);
+	}
+
+	private static String parts(Scene sc, Camera c, List<double[]> pieds) {
+		return String.format(Locale.ROOT, "%.0f / %.0f / %.0f %%", partVue(sc, c, 0, false, pieds, 200, 3) * 100, partVue(sc, c, sc.walk(), false, pieds, 200, 3) * 100,
+				partVue(sc, c, sc.top(), false, pieds, 200, 3) * 100);
+	}
+
+	private static String pires(double[] pire) {
+		return String.format(Locale.ROOT, "%.0f / %.0f / %.0f %%", pire[0] * 100, pire[1] * 100, pire[3] * 100);
 	}
 }

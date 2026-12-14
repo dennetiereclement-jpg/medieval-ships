@@ -762,7 +762,8 @@ Chez le joueur qui pilote, et seulement chez lui, chaque particule est suivie su
    de la cheminée au lieu de traîner ;
 2. sinon, poussée en plus sur le côté où elle est déjà ; depuis 1.54.10, puis à l'opposé de l'œil, puis entre les deux,
    mais jamais au point de coucher le panache (voir plus bas) ;
-3. sinon, elle ne naît pas.
+3. depuis 1.54.13 (R18), sinon, les deux mêmes essais en montant 2,6 fois plus vite ;
+4. sinon, elle ne naît pas.
 
 Les autres joueurs et les passagers voient la fumée comme avant, et le pilote aussi à l'arrêt : elle monte droit, loin de
 lui. Cela vaut pour la cheminée (`MontureClientFx`) et pour les jets de vapeur à l'élan et à l'éperon (`MontureVieClient`),
@@ -775,15 +776,17 @@ naître la fumée comme le jeu, à l'arrêt, au pas, entre les deux et à la cou
 - sans la correction, la fumée du loup et du fourgon passe tout près de l'œil (le défaut est reproduit) ;
 - avec elle, aucune particule n'entre dans le rayon ;
 - à l'arrêt, rien ne change ;
-- elle est détournée plutôt qu'effacée (au plus un quart d'effacées jusqu'au pas, la moitié au-delà).
+- elle est détournée plutôt qu'effacée : au plus 5 % d'effacées depuis la 1.54.13 (avant : un quart jusqu'au pas, la
+  moitié au-delà).
 
 **Le panache monte (1.54.10, R16).** Revue A2j, sur les captures `3_mouvement` de 1.54.9 : la fumée du pilote se couchait
 à environ 60° de la verticale sur le fourgon, et jusqu'au sol sur la grue. Des poussées sur le côté fixes, jusqu'à 0,2 bloc
 par tick, contre une montée de 0,08 à 0,14, donnaient 55 à 68°. La poussée est maintenant une part (un tiers, deux tiers,
 le tout) de la plus forte qui laisse la particule à 25° de la verticale à l'arrêt (`PENTE_ARRET`) et à 40° en marche
 (`PENTE_MARCHE`), par rapport à la monture : la traîne que lui donne sa vitesse n'en fait pas partie. Une particule que cela
-ne suffit pas à écarter de l'œil s'efface. À sa course, la locomobile efface ainsi jusqu'à 46 % de la fumée de sa cheminée
-arrière chez le pilote (l'œil la rattrape ; 28 % à mi-vitesse) ; les autres montures, moins de 5 %. `MontureFumeeVueTest` vérifie la pente
+ne suffit pas à écarter de l'œil s'efface. En 1.54.10, à sa course, la locomobile effaçait ainsi 46 % de sa fumée chez le
+pilote (28 % à mi-vitesse) ; les autres montures, moins de 5 %. C'était toute la fumée de son sifflet (`smoke_1`, au-dessus
+des places), une émission sur deux : voir « La fumée vue du pilote » (1.54.13, R18). `MontureFumeeVueTest` vérifie la pente
 de chaque particule détournée (moins de 30° à l'arrêt, de 45° en marche), avec la caméra de pilotage et avec des caméras
 au-dessus de la cheminée, où la fumée est détournée même à l'arrêt. Non vérifié en jeu : la capture `3_mouvement` suivra.
 
@@ -803,6 +806,38 @@ nuage attiré par les pieds des cavaliers, la fumée blanche qui monte) : sur la
 et par un passant, plus rien ne descend sous la cheminée (avant : 1,3 bloc), le panache reste à moins de 7° de la verticale
 sur le côté, la caméra du pilote reste dégagée. À la première personne, la cheminée est à 1,05 bloc de l'œil du pilote :
 rien n'y naît. Sur toutes les montures qui fument, rien ne descend vers les cavaliers. Non vérifié en jeu.
+
+**La fumée vue du pilote (1.54.13, R18).** Le chiffre de 46 % ci-dessus date de la 1.54.10. La fumée grise du sifflet de
+la locomobile (`smoke_1`, 3,6 blocs de haut, au-dessus des places) naissait à 6 blocs devant l'œil et 2,3 blocs plus bas.
+À sa course, l'œil, qui suit à 0,4 bloc par tick, la rattrapait au bout de 23 ticks, quand elle n'était montée que de
+1,9 bloc (0,4 bloc sous l'œil). Ni la montée de 1,8 ni la poussée bornée à 40° ne l'écartaient de 3 blocs : toute la
+fumée du sifflet s'effaçait, soit une émission sur deux. En 1.54.12, la revue V2l a retiré `smoke_1` et passé la
+locomobile en vapeur. Avec la caméra par défaut, son pilote voit désormais toute sa fumée, comme celui de la grue et du
+fourgon, à l'arrêt, au pas et à la course.
+
+Il restait une faille ailleurs dans la plage de la caméra (molette, souris). `MontureFumeeVueTest` essaie maintenant
+901 caméras par monture : la molette cran par cran entre les bornes du cadrage, l'élévation de −8 à 85°, l'orbite de
+derrière à devant. Avant, sept d'entre elles ne laissaient rien voir au pilote de la locomobile, entre mi-vitesse et sa
+course : la molette reculée d'un à six crans, avec une élévation de 22 à 40°. Le loup et la moto avaient la même faille,
+à 0 % ; le fourgon et le smilodon, des caméras à 40–55 %.
+
+Prenons la locomobile à sa course, la caméra reculée de trois crans : l'œil est à 12,1 blocs du point visé, le rayon vaut
+4 blocs. L'œil rattrape la vapeur au bout de 40 à 53 ticks :
+
+- telle quelle, elle passe 1,1 bloc sous l'œil ;
+- portée et montant 1,8 fois plus vite, 1,1 bloc au-dessus ;
+- poussée en plus sur le côté autant que le permet la pente de 40°, elle passe encore à 3,8 blocs.
+
+Désormais, ces mêmes essais sont refaits en montant 2,6 fois plus vite (`MontureFumeeVue.MONTEES`). Rien ne change pour une
+particule que la montée de 1,8 suffisait à écarter. Les autres passent à plus de 4 blocs de l'œil ; la pente reste sous
+40°. La vapeur ainsi détournée monte jusqu'à 0,29 bloc par tick (0,46 pour un jet), soit 6,7 blocs sur sa vie (10,7 pour
+un jet). En marche, chaque caméra de la plage garde au moins 90 % de la fumée, et en pratique toute.
+
+À l'arrêt, une caméra tout près et au-dessus de la cheminée (molette rentrée à fond, vue de haut, vers 70°) en perd encore
+sur la locomobile, le loup et le chameau : 1 à 8 caméras sur 900. La cheminée de la grue reste à 1,05 bloc de l'œil
+de son pilote à la première personne : rien n'y naît, comme depuis R17. `MontureFumeeVueTest` vérifie qu'aucune particule
+n'entre dans l'œil, sur toute la plage et à toute vitesse. Il reproduit aussi le défaut : la locomobile, caméra reculée de
+trois crans, ne laissait rien voir à son pilote. Non vérifié en jeu.
 
 ### La vie de la gueule
 

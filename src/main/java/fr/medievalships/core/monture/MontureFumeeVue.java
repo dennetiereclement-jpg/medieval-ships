@@ -15,6 +15,7 @@ import java.util.List;
  * puis entre les deux ; mais jamais au point de coucher le panache : elle monte toujours à moins de {@link #PENTE_ARRET} de la
  * verticale à l'arrêt, {@link #PENTE_MARCHE} en marche (par rapport à la monture : sans la traîne que lui donne sa vitesse)
  * ;</li>
+ * <li>1.54.13 (R18) : sinon, les deux mêmes essais en montant plus vite encore ({@link #MONTEES}) ;</li>
  * <li>sinon, elle ne naît pas : la fumée s'efface autour de la caméra.</li>
  * </ol>
  * La caméra n'est pas touchée (hauteur, distance, souris, cadrage). Les autres joueurs voient la fumée comme avant ; le
@@ -67,6 +68,13 @@ public final class MontureFumeeVue {
 	 * de côté.
 	 */
 	public static final double MONTEE = 1.8;
+	/**
+	 * 1.54.13 (R18) : les montées essayées l'une après l'autre, avec chacune la fumée portée puis les poussées sur le côté :
+	 * {@link #MONTEE} d'abord (rien ne change pour ce qu'elle suffit à écarter), puis 2,6. En marche, la caméra reculée de
+	 * quelques crans de molette rattrapait toute la vapeur de la locomobile, du loup ou de la moto, que ni la montée de 1,8
+	 * ni la poussée bornée par {@link #PENTE_MARCHE} n'écartaient assez : le pilote n'en voyait plus rien.
+	 */
+	public static final double[] MONTEES = {MONTEE, 2.6};
 	/**
 	 * 1.54.10 (R16) : la pente la plus forte (degrés, depuis la verticale) que la poussée sur le côté donne au panache, à l'arrêt
 	 * et en marche, avec une marge sous 30 et 45°. Avant, des poussées fixes de 0,05 à 0,2 bloc par tick contre une montée de
@@ -183,36 +191,49 @@ public final class MontureFumeeVue {
 			hx += (m - along) * ux;
 			hz += (m - along) * uz;
 		}
-		double up = vy * MONTEE;
-		if (approche(g, px, py, pz, hx, up, hz) >= rayon) {
-			detournees++;
-			return new double[] {hx, up, hz};
-		}
-		// sur le côté où elle est déjà par rapport à l'œil (au milieu : un côté puis l'autre)
-		double off = (px - ex) * cx + (pz - ez) * cz;
-		double sign = Math.abs(off) > 0.15 ? Math.signum(off) : ((alterne++ & 1) == 0 ? 1 : -1);
-		// 1.54.10 (R16) : puis à l'opposé de l'œil (à plat), puis entre ce côté et l'opposé de l'œil
-		double ax = px - ex, az = pz - ez, an = Math.hypot(ax, az);
-		ax = an > 1e-9 ? ax / an : sign * cx;
-		az = an > 1e-9 ? az / an : sign * cz;
-		double bx = sign * cx + ax, bz = sign * cz + az, bn = Math.hypot(bx, bz);
-		double[][] dirs = {{sign * cx, sign * cz}, {ax, az}, {bn > 1e-9 ? bx / bn : ax, bn > 1e-9 ? bz / bn : az}};
-		for (double[] d : dirs) {
-			double pmax = pousseeMax(hx, up, hz, d[0], d[1]);
-			for (double k : POUSSEES) {
-				double p = k * pmax;
-				if (p <= 1e-9) {
-					break;
-				}
-				double sx = hx + p * d[0], sz = hz + p * d[1];
-				if (approche(g, px, py, pz, sx, up, sz) >= rayon) {
-					detournees++;
-					return new double[] {sx, up, sz};
+		// 1.54.13 (R18) : montant 1,8 fois plus vite, puis, si rien ne suffit, plus vite encore (MONTEES)
+		double[][] dirs = null;
+		for (double f : MONTEES) {
+			double up = vy * f;
+			if (approche(g, px, py, pz, hx, up, hz) >= rayon) {
+				detournees++;
+				return new double[] {hx, up, hz};
+			}
+			if (dirs == null) {
+				dirs = cotes(px, pz);
+			}
+			for (double[] d : dirs) {
+				double pmax = pousseeMax(hx, up, hz, d[0], d[1]);
+				for (double k : POUSSEES) {
+					double p = k * pmax;
+					if (p <= 1e-9) {
+						break;
+					}
+					double sx = hx + p * d[0], sz = hz + p * d[1];
+					if (approche(g, px, py, pz, sx, up, sz) >= rayon) {
+						detournees++;
+						return new double[] {sx, up, sz};
+					}
 				}
 			}
 		}
 		effacees++;
 		return null;
+	}
+
+	/**
+	 * Les directions (horizontales, unitaires) des poussées pour une particule née en {@code (px, pz)} : sur le côté où elle
+	 * est déjà par rapport à l'œil (au milieu : un côté puis l'autre) ; 1.54.10 (R16) : puis à l'opposé de l'œil (à plat),
+	 * puis entre ce côté et l'opposé de l'œil.
+	 */
+	private double[][] cotes(double px, double pz) {
+		double off = (px - ex) * cx + (pz - ez) * cz;
+		double sign = Math.abs(off) > 0.15 ? Math.signum(off) : ((alterne++ & 1) == 0 ? 1 : -1);
+		double ax = px - ex, az = pz - ez, an = Math.hypot(ax, az);
+		ax = an > 1e-9 ? ax / an : sign * cx;
+		az = an > 1e-9 ? az / an : sign * cz;
+		double bx = sign * cx + ax, bz = sign * cz + az, bn = Math.hypot(bx, bz);
+		return new double[][] {{sign * cx, sign * cz}, {ax, az}, {bn > 1e-9 ? bx / bn : ax, bn > 1e-9 ? bz / bn : az}};
 	}
 
 	/**
