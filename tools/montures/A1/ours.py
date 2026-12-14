@@ -56,11 +56,17 @@ arcade plus marquée, sangle de laiton sur le dessus seulement, oreilles rondes 
 abattues (de face, la tête n'est plus un carré). Flanc : cadre de chaudière en laiton clair, moins de rivets, clous et
 équerres de laiton aux coins des plaques (demi-largeur maximale inchangée). Os, pivots, repères et fiche inchangés.
 """
+import os
+import sys
+
 import numpy as np
 
 import montlib
 from pieces import SIDES, arc_plates, saddle
 from rond_v1 import boule, masse, metal_propre, peindre, pied, troncon
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
+import scintillement  # noqa: E402  (1.53.5 : faces confondues, outil partagé de l'équipe V1)
 
 ID = "ours_mecanique"
 
@@ -355,6 +361,8 @@ def build():
     # métal propre (1.51) : acier gris chaud et laiton à reflet, sans mouchetis de rouille ; cuir uni sans pointillés
     metal_propre(m, pals={"acier": ("acier_ours", 1.8), "acier_riv": ("acier_ours", 1.8)}, cuir=dict(tache=0.3, poils=0, grain=0.3,
                                                                                                   cellule=6, grad=0.6))
+    # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, planches, caisse, engrenages)
+    scintillement.corriger_montlib(m)
     return m
 
 

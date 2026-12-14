@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 sys.path.insert(0, HERE)
 import vtex  # noqa: E402
+import scintillement  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 DATA = os.path.join(ROOT, "src/main/resources/data/medievalships")
@@ -950,6 +951,10 @@ def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=Non
     culled = m.cull_hidden()
     print("  faces cachees retirees :", culled)
     mj = m.to_json(png)
+    # 1.53.5 (revue en jeu) : faces confondues qui scintillaient (jonctions de jante, d'arceaux, de brancards...)
+    # (boites droites : au moins 1/64 de bloc d'ecart, le seuil de l'audit ci-dessous)
+    print("  faces confondues reculees :", scintillement.corriger_bbmodel(mj, delta_droit=EPS * 16 + 0.01,
+                                                                          tol_droit=EPS * 16))
     mpath = os.path.join(ASSETS, "models/entity/montures/%s.bbmodel" % m.id)
     with open(mpath, "w") as f:
         json.dump(mj, f, indent=1, ensure_ascii=False)
