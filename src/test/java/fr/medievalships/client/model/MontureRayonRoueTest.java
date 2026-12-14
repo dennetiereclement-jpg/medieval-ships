@@ -95,6 +95,25 @@ class MontureRayonRoueTest {
 		}), "groupe tourné");
 	}
 
+	/** 1.54.0 (R7) : les roues du modèle de secours (deux carrés croisés) touchent le sol sans y entrer. */
+	@Test
+	void lesRouesDuModeleDeSecoursNEntrentPasDansLeSol() {
+		for (String json : new String[] {"{\"sorte\": \"autonome\", \"allure\": \"roues\", \"propulsion\": \"moteur\", \"places\": 1}",
+				"{\"sorte\": \"autonome\", \"allure\": \"roues\", \"propulsion\": \"vapeur\", \"taille\": [2.2, 2.0], \"places\": 2}",
+				"{\"sorte\": \"attele\", \"allure\": \"roues\", \"taille\": [1.8, 2.0], \"places\": 2, \"attelage\": {\"animal\": \"a\", \"nombre\": 2}}"}) {
+			MontureFiche f = MontureFiche.parse("secours", json);
+			JsonObject model = fr.medievalships.core.monture.MontureFallbackModel.build(f);
+			MontureModelInfo info = MontureModelInfo.of(model, 1);
+			BbModel m = new BbModel(model, null, null);
+			assertTrue(!info.wheelRadii().isEmpty(), json);
+			for (Map.Entry<String, Double> w : info.wheelRadii().entrySet()) {
+				double low = bottom(m, w.getKey()) * 16, hub = m.origin(w.getKey())[1] * 16;
+				assertEquals(0, low, 0.01, w.getKey() + " : le bas de la roue de secours sur le sol (" + low + " px)");
+				assertEquals(hub, w.getValue() * 16, 0.01, w.getKey() + " : son rayon, la hauteur de son moyeu");
+			}
+		}
+	}
+
 	/** Le rayon lu (px) de la roue {@code wheel_t} de ce modèle, qui doit être son bord bas dessiné (au millième de pixel). */
 	private static double check(JsonObject model, String what) {
 		MontureModelInfo info = MontureModelInfo.of(model, 1);

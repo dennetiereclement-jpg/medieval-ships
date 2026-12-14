@@ -97,9 +97,10 @@ Le cœur, sans Minecraft (testé par JUnit), est dans `core/monture` :
 | `MontureSettings` | Les réglages. |
 | `MontureLedger`, `MontureAcquisitions` | Les montures actives (une par joueur) et les acquisitions. |
 
-L'animation procédurale est dans `client/model/MontureRig` (pure, testée elle aussi), le rendu dans
-`client/render/MontureRenderer` et `MontureModels`, les effets du client (pas, cris, souffle, mécanique, fumée) dans
-`client/monture/MontureClientFx`, le journal dans `MontureJournalScreen`. Côté serveur : `monture/MontureFiches` (lecture),
+L'animation procédurale est dans `client/model/MontureRig` (pure, testée elle aussi ; les pendules des choses pendues dans
+`MontureBalancier`, 1.54.0), le rendu dans `client/render/MontureRenderer` et `MontureModels`, les effets du client (pas,
+cris, souffle, mécanique, fumée) dans `client/monture/MontureClientFx`, le journal dans `MontureJournalScreen`. Côté
+serveur : `monture/MontureFiches` (lecture),
 `MontureManager` (invoquer, renvoyer, une seule active, anti-duplication), `MontureData` (le journal sauvegardé),
 `MontureItem`, `Montures` (enregistrements et événements), `command/MontureCommands`, `api/MontureApi`.
 
@@ -130,8 +131,9 @@ borne) :
   course ;
 - **mécanismes** : `gear_x/y/z_*` qui tournent selon la vitesse (au ralenti à l'arrêt), `piston_*`, `glow_*` en pleine
   lumière qui pulse et s'intensifie à l'accélération (comme les lanternes et les lueurs d'armure), `lantern_*`, `chain_*`
-  et `crate` en pendule, `cloth_*` qui ondule, roues (`wheel_*`) qui tournent selon la distance et leur rayon, `steer_*`,
-  `handlebar` et `fork` qui braquent, suspension de `body`, `crane` qui se balance dans les virages, `boom` et `sail`
+  et `crate` en pendule, `swing_*` en vrai pendule amorti (1.54.0, § Les choses pendues), `cloth_*` qui ondule, roues
+  (`wheel_*`) qui tournent selon la distance et leur rayon, `steer_*`, `handlebar` et `fork` qui braquent, suspension de
+  `body`, `crane` qui se balance dans les virages, `boom` et `sail`
   orientés au vent, la moto qui s'incline en virage ;
 - au-delà de `distanceAnimation` la monture est figée, au-delà de `distanceDetails` seuls les membres bougent, au-delà de
   `distanceLod` le modèle `_lod` est dessiné s'il existe.
@@ -565,6 +567,12 @@ pixel (ils sont égaux au millième). Il vérifie aussi que chaque roue est pos�
 Au banc, sur une marche, une dalle et un escalier, la vraie roue de ces quatre véhicules entrait au pire de 0,59 à 1,04 px
 dans le sol selon le véhicule. Elle n'y entre plus que de 0,31 à 0,46 px, comme celle des autres (0,34 à 0,40 px).
 
+**Les roues du modèle de secours.** Une roue de `MontureFallbackModel` est deux carrés croisés à 45° : une étoile à huit
+pointes, toutes à un rayon du moyeu. Celle du bas touche le sol sans y entrer, et le rayon lu par `MontureModelInfo` est
+bien la hauteur du moyeu. Avant la 1.54.0, les demi-côtés valaient r·cos 22,5° : la pointe du carré tourné entrait de
+0,31·r dans le sol, et le commentaire parlait à tort d'un octogone. `MontureRayonRoueTest` le vérifie sur trois modèles de
+secours (moto, autonome à vapeur, attelé), au centième de pixel.
+
 **Limites (1.54.0).** Personne n'a rien vu en jeu. Ces fichiers ne se compilent qu'en intégration : le tick de l'effort
 et le pivot des bêtes attelées (`MontureEntity`), son branchement et celui du sol de la tête dans le rendu (`MontureRenderer`), les particules
 (`MontureClientFx`) et le gué (`MontureVieClient`). L'effort ne connaît que la pente de la route, pas la charge réelle des
@@ -572,6 +580,87 @@ coffres. Le pivot et la boîte sont vérifiés par `MonturePivotTest` et `Montur
 quand on allonge les brancards, il est sur l'essieu, et le rendu tourne autour du même pivot que le serveur. En jeu, un
 attelage qui tourne sur place balaie maintenant plus large autour de son essieu arrière, et ses bêtes en font le tour à
 pied : personne ne l'a vu.
+
+## Les choses pendues se balancent (1.54.0) : les os `swing_<n>`
+
+Le principe « Zelda » : ce qui pend se balance. Une lanterne, la caisse de la grue, un seau, une sacoche part en arrière
+quand le véhicule accélère, en avant quand il freine, vers l'extérieur dans un virage. Les cahots du relief et le tangage
+de la caisse la secouent, puis elle revient d'aplomb, amortie. Tout est côté client (`client/model/MontureBalancier`, Java
+pur, avancé par `MontureRig.advance` à chaque image), sans rien sur le réseau ni sur le serveur. **Un modèle sans os
+`swing_*` ne change pas** : aucun des vingt modèles actuels n'en a (`MontureBalancierTest` le vérifie), et leurs
+`lantern_*`, `chain_*` et `crate` gardent leur balancement d'avant.
+
+### Le contrat (V1, V2, animaux)
+
+| | |
+|---|---|
+| **Nom** | `swing_<n>`, n de 0 à 15, un numéro différent par os. Un os sans numéro valide, ou au numéro déjà pris, prend le premier libre ; au-delà de seize, les suivants restent immobiles. |
+| **Pivot** | Au point d'attache : le crochet, l'anneau, le haut de la corde. |
+| **Cubes** | Tous **sous** le pivot, enfants compris. La longueur du pendule est la hauteur du pivot au-dessus du milieu des sommets de ses cubes, bornée de 1 px à 2 blocs, à l'échelle de la fiche. Plus long, plus lent : 3 px battent en 0,9 s, 5 px en 1,1 s, 16 px en 2 s. |
+| **Parent** | Dans `body` : il compense l'assiette de la caisse (son tangage, son roulis, son ressort) et pend d'aplomb quand elle penche. Ailleurs dans `root` : il compense celle du châssis sur le sol. Pas dans un os qui tourne beaucoup (tête, cou d'un animal) : son mouvement n'est pas compensé, la pièce suivrait la tête. Sous `crane` (au plus 12° de lacet) ou `crane_arm`, l'écart est négligeable. |
+| **Axes** | Rotation sur X (avant-arrière : positif, le bas part vers l'avant) et sur Z (côté : positif, le bas part vers la droite). Rien sur Y, ni en translation. |
+| **Bornes** | L'inclinaison totale par rapport au porteur reste dans un **cône de 25°** (`SWING_MAX`) autour de sa verticale : linéaire jusqu'à 15°, puis elle approche 25° en douceur sans l'atteindre. Le dégagement est donc à vérifier dans tout ce cône, en diagonale comprise, pas seulement à ±25° sur chaque axe seul. |
+| **Au repos** | La pose du modèle est la pièce pendue d'aplomb, sur sol plat : l'os ne tourne pas. Dessinez la pièce verticale. Sur une pente de 10°, l'os tourne de 10° pour rester d'aplomb : c'est dans le cône. |
+| **Contenu** | Une `lantern_*`, une `chain_*` ou la `crate` dans un `swing_*` ne bougent plus d'elles-mêmes : le pendule les porte. Un `glow_*` dedans pulse toujours. |
+
+**Ajouter ces os sans rien déplacer.** Les `lantern_<n>` actuelles ont déjà leur pivot au crochet, et la caisse de la grue
+(`crate`) au haut de sa corde. Deux façons, au choix :
+
+- renommer `lantern_<n>` en `swing_<m>` (même pivot, mêmes cubes, le verre `glow_<n>` reste dedans) ;
+- ou l'envelopper : un groupe `swing_<m>` dont l'origine est le pivot de la lanterne, la lanterne dedans.
+
+Une pièce pendue qui n'est aujourd'hui que des cubes de `body` (un fanal sur sa chaîne, des sacs, un seau) passe dans un
+nouveau groupe `swing_<m>`, l'origine au crochet : dans Blockbench, ranger des cubes dans un groupe ne les déplace pas. Les
+festons `chain_*` (le pivot au milieu, les deux bouts tenus) ne sont pas des pendules : ils restent `chain_*`.
+
+### La physique (`MontureBalancier`)
+
+Un pendule simple sur deux axes, dans le monde : θ'' = −(g/L)·sin θ − (a/L)·cos θ − 2ζω₀·θ', où a est l'accélération de
+son point d'attache et ω₀ = √(g/L).
+
+- **g** = 9,81 blocs/s² : un balancement lent et lisible.
+- **ζ** = 0,12 : chaque battement fait à peu près la moitié du précédent, trois ou quatre battements avant l'arrêt.
+- **Ce qui le mène** :
+  - l'accélération et le freinage de la monture ;
+  - le virage (vitesse × vitesse de lacet, vers l'extérieur) ;
+  - les cahots : la vitesse du point d'attache quand la caisse tangue, roule ou monte, telle que `MontureRoues` la pose
+    sur le relief, pour moitié (la caisse et l'attache amortissent l'autre). Un saut de la pose en une image compte au plus pour 15° ou
+    un demi-bloc : il secoue sans lancer le pendule au loin.
+  - Un animal : le tangage et le roulis de son corps.
+- **Stabilité** :
+  - des sous-pas de 1/240 s : le même mouvement à 5 et à 240 images par seconde ;
+  - une butée à 80° dans le monde : il ne fait jamais le tour ;
+  - après plus de 0,25 s sans image (une pause, une monture qui revient en vue), il repart du repos, sous l'accélération
+    du moment.
+- **La voile** (`sail`, déjà au contrat) mène un pendule de 0,5 bloc sur le châssis. Dans un virage, elle prend en lacet
+  la moitié de son angle de côté, au plus 8°, vers l'extérieur, puis elle revient. Elle se gonfle avec la vitesse et le
+  vent et faseye à l'arrêt, comme avant. C'est le seul changement visible sur un modèle actuel (le chariot à voile).
+
+**Au banc** (lanternes et caisse de grue renommées en `swing_*`, hors du dépôt, sur cinq vrais véhicules, à 144 et à
+30 images par seconde) :
+
+- au démarrage, les pendules partent de 12 à 14° en arrière ;
+- un escalier gravi, un freinage fort (4,8 blocs/s²) et un virage serré à 4 blocs/s les mènent en butée douce (25°) ;
+- à l'arrêt après le freinage, ils battent encore jusqu'à 20 à 24° puis s'amortissent.
+
+L'amplitude se règle par `AMORTI` et `CAHOTS` si elle paraît trop vive en jeu.
+
+**Les tests** (`MontureBalancierTest`, JUnit) :
+
+- au repos, il pend d'aplomb ;
+- lâché, il s'amortit au bon décrément, et son énergie ne croît jamais ;
+- des chocs au hasard à 240, 60, 20 et 5 images par seconde ne le sortent jamais du cône ni de la butée ;
+- au freinage, il part en avant ; en accélérant, en arrière ;
+- dans un virage à droite, il sort vers la gauche, la voile aussi ;
+- les cahots le secouent, puis il revient d'aplomb ;
+- à entrées égales, le même mouvement à 5 et à 240 images par seconde (à 0,5° près) ;
+- un `swing_0` sur un vrai `MontureRig` (sa lanterne ne bouge plus d'elle-même) ;
+- aucun modèle actuel n'a d'os `swing_*`.
+
+**Limites.** Personne ne l'a vu en jeu. Rien de nouveau ne se compile seulement en intégration : `MontureBalancier` et
+`MontureRig` sont dans `client/model`, compilés et testés par JUnit. Le rendu (`MontureRenderer`, inchangé) appelait déjà
+`MontureRig.advance` à chaque image, pour le véhicule et pour chaque animal. L'assiette d'un parent animé autre que `body`
+(tête, cou, grue) n'est pas compensée.
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
@@ -588,6 +677,8 @@ Rappels et précisions de ce que le socle lit (le contrat complet est celui du l
 - **Roues** : le rayon d'une roue `wheel_*` est la hauteur de son pivot au-dessus de son point le plus bas, ses cubes
   tournés comme le rendu les dessine (1.54.0 ; la demi-hauteur des cubes non tournés avant) ; elle roule autour de son
   axe X. Le pivot doit donc être au moyeu, et le bas de la roue sur le sol au repos.
+- **`swing_<n>`** (1.54.0) : une chose pendue, pivot au point d'attache, cubes dessous, balancée sur X et Z dans un cône
+  de 25° (§ Les choses pendues se balancent).
 - **`camera`** de la fiche : `distance` est la distance de la caméra de pilotage, `hauteur` sa hauteur au-dessus du point
   visé ; les deux sont multipliées par les réglages `cameraDistance` et `cameraHauteur`.
 - **Sons** de la fiche : `pas` (à chaque appui, deux par cycle de pas ; sinon le son de pas du bloc), `cri` (de temps en
