@@ -10,6 +10,10 @@ tête 1,3 P au-dessus des plaques, tête 1,1 P de haut.
 
 1.52 (photo) : cheval de trait plutôt que poulain : tête plus grosse et plus large avec une bride de laiton, encolure
 et crinière plus épaisses, poitrail et corps plus larges, jambes plus fortes, genoux et jarrets en tambour sans fente.
+
+1.53 (gros plans de la photo, équipe A2) : encolure dressée et tête plus petite, portée plus haut et plus en arrière ;
+flancs du haut de l'encolure en acier clair ; genoux et jarrets d'acier à bande de bronze sombre ; col doré plus large.
+Par les cubes seuls : os et pivots inchangés.
 """
 import math
 
@@ -46,6 +50,17 @@ JM, CANON_K, ROT_D, ROT_DY, ROT_DZ = 0.45, 0.9, 0.12, 0.0, 0.2  # 1.52 : marge d
 TH = 1.8                   # épaisseur des plaques de flanc
 HEAD_UP, HEAD_DY, HEAD_DZ = 5.0, 1.2, 1.2   # 1.51 : tête un peu plus relevée (nez 26° sous l'horizontale), plus haute (photo)
 ZA, ZB = -1.0, 4.4         # fin de la plaque avant, début de la plaque arrière (la jupe de cuir entre les deux)
+# (1.53, A2d) port de tête de la photo, par les cubes seuls (os et pivots inchangés) : encolure pliée de COU_UP degrés
+# vers l'arrière autour du pivot du cou (la tête suit), nez relevé de TETE_UP degrés autour du pivot de la tête (à la
+# nuque), cubes de la tête ramenés à l'échelle TETE_K autour de ce même pivot
+COU_UP, TETE_UP, TETE_K = 8.0, 0.0, 0.9
+COU_Y = (30.0, 40.0)   # l'encolure plie : 0 au garrot (centre des cubes à 30 px) à COU_UP en haut (40 px), la tête suit
+CRIN_Y = (36.0, 44.0)  # même chose pour la crinière, plus haut : ses plaques basses restent à leur place (cavalier, pommeau)
+CRIN_KX = 0.75         # plaques hautes de la crinière, derrière la nuque, plus étroites (tête tournée de 25°)
+ENC_ACIER = (1, 2, 3)  # tronçons de l'encolure (0 en bas à 3 en haut) aux flancs d'acier clair, sous la crinière (photo)
+COL_W = 1.8            # largeur de la bande du col doré (1.52 : 1)
+OREILLE_RECALE, OREILLE_DY = 0.6, 0.6  # oreilles ramenées vers leur pivot (part du chemin) et levées (px) : voir plus bas
+GENOU_BANDE = True     # genoux et jarrets d'acier ceints d'une bande de bronze sombre (photo), au lieu d'un tambour tout sombre
 
 
 def yl(y):
@@ -73,6 +88,29 @@ def widen(m, bone, kx):
                 ch.frm[0], ch.to[0] = cx + d - hw, cx + d + hw
                 ch.origin[0] += d
     walk(bone)
+
+
+def cubes_de(bone):
+    """Tous les cubes portés par un os et ses os enfants."""
+    out = []
+    for ch in bone.children:
+        out += cubes_de(ch) if isinstance(ch, montlib.Bone) else [ch]
+    return out
+
+
+def bande(cubes):
+    """(1.53) Tambour d'articulation (membres.tambour : noyau, tranche, quatre coins) d'acier comme la jambe, sauf la
+    tranche, qui reste de bronze sombre : vu de face et de profil, une bande étroite au genou, comme sur la photo, au lieu
+    d'un gros disque sombre. La tranche est élargie de 0,02 px de chaque côté pour passer devant les flancs du noyau
+    (sinon faces confondues). Formes et taille inchangées : le contrôle des fentes reste valable."""
+    for n_, e in enumerate(cubes):
+        if n_ == 1:
+            e.frm[0] -= 0.02
+            e.to[0] += 0.02
+        else:
+            e.mat = "acier"
+            e.opts.pop("pal", None)
+            e.opts["rust"] = 0.0
 
 
 def widen_sauf(m, bone, kx, sauf):
@@ -130,11 +168,15 @@ def jambe(m, body, nm, s, z, front, glow_name):
     bloc(m, b, nm + "_anneau", (x, J + A + (1.4 if front else 2.1), jz + 0.05), (wu + 0.9, 0.8, du + 0.8), 1.5, "laiton")
     # second tambour, à peine plus petit, porté par le haut de patte : quand toute la jambe penche (foulée, saut), le bas
     # du haut de patte reste rond autour du pivot, sans encoche au pli
-    tambour(m, b, nm + "_rotule", (x, J - ROT_DY, jz + ROT_DZ), A - ROT_D, max(wu, wc) / 2 + 0.1, "bronze", pal="a1_bronze_sombre", dens=0.5)
+    rot_ = tambour(m, b, nm + "_rotule", (x, J - ROT_DY, jz + ROT_DZ), A - ROT_D, max(wu, wc) / 2 + 0.1, "bronze", pal="a1_bronze_sombre",
+                   dens=0.5)
     lo = m.bone(nm + "_low", b, (x, J, jz))
     # articulation : tambour de bronze sombre centré sur le pivot, hublot orange devant
-    tambour(m, lo, nm + ("_genou" if front else "_jarret"), (x, J, jz), A, max(wu, wc) / 2 + 0.22, "bronze",
-            pal="a1_bronze_sombre")
+    gen_ = tambour(m, lo, nm + ("_genou" if front else "_jarret"), (x, J, jz), A, max(wu, wc) / 2 + 0.22, "bronze",
+                   pal="a1_bronze_sombre")
+    if GENOU_BANDE:
+        bande(rot_)
+        bande(gen_)
     g = m.bone(glow_name, lo, (x, J, jz - A - 0.05))
     m.cbox(g, "glow_" + glow_name, (x, J, jz - A - 0.17), (1.5, 1.5, 0.3), "lueur", glow="orange")
     m.cbox(lo, nm + "_hublot", (x, J, jz - A - 0.1), (2.6, 2.6, 0.25), "laiton")
@@ -201,7 +243,7 @@ def build():
                  bars=2, frame="bronze", rivets=False)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * TH, 23.0 + DY, 10.6), "x", s, r=4.6, teeth=8, depth=1.1)
         # col doré en V autour de l'encolure (poitrail -> dessus de l'épaule)
-        m.beam(body, "col_dore_" + k, (s * (HW + 2.0), 25.4 + DY, Z0 - 0.9), (s * (HW + 1.0), PT + 0.6, -11.4), (0.5, 1.0), "laiton")
+        m.beam(body, "col_dore_" + k, (s * (HW + 2.0), 25.4 + DY, Z0 - 0.9), (s * (HW + 1.0), PT + 0.6, -11.4), (0.5, COL_W), "laiton")
         m.beam(body, "col_dore_haut_" + k, (s * (HW + 0.2), PT + 0.9, -11.4), (s * 3.6, PT + 1.1, -11.2), (1.0, 0.9), "laiton")
     # poitrail en arc : un panneau central et deux panneaux qui tournent vers les flancs, bords dorés
     ZP = Z0 + 0.8
@@ -339,7 +381,10 @@ def build():
         c = (1.6, 1.5, 1.2, 1.0)[n_] * NECK_K
         NB = dict(pal="cheval_encolure") if n_ < 2 else BR  # bas de l'encolure plus clair
         m.beam(neck, "encolure", a, b, (w - 2 * c, dd), "fur", **NB)
-        m.beam(neck, "encolure_flanc", a, b, (w, dd - 2 * c), "fur", **NB)
+        if n_ in ENC_ACIER:  # (1.53) flancs du haut de l'encolure en plaques d'acier clair, sous la crinière (photo)
+            m.beam(neck, "encolure_flanc", a, b, (w, dd - 2 * c), "acier", pal="acier_clair", rust=0.05, border=("fer", 1))
+        else:
+            m.beam(neck, "encolure_flanc", a, b, (w, dd - 2 * c), "fur", **NB)
     # gorge : creux sous l'attache, ligne concave
     for n_ in range(3):  # devant de la gorge plus clair, en retrait de la ligne du cou (ligne concave)
         a_ = math.radians(leans[n_])
@@ -392,6 +437,49 @@ def build():
         for front, nm, z in ((True, "leg_f" + k, -LEG_ZF), (False, "leg_b" + k, LEG_ZB)):
             jambe(m, body, nm, s, z, front, "glow_%d" % n)
             n += 1
+    if COU_UP or TETE_UP or TETE_K != 1.0:
+        hd, nk = m.bones["head"], m.bones["neck"]
+        if TETE_K != 1.0:
+            c = np.asarray(hd.pivot, float)
+            for e in cubes_de(hd):
+                e.frm, e.to, e.origin = (list(c + (np.asarray(p, float) - c) * TETE_K) for p in (e.frm, e.to, e.origin))
+        if TETE_UP:
+            m.rotate_elems(cubes_de(hd), (TETE_UP, 0, 0), hd.pivot)
+        if COU_UP:
+            # l'encolure plie au lieu de tourner d'un bloc : l'angle de chaque cube croît de 0 à COU_UP avec la hauteur de
+            # son centre, entre COU_Y[0] et COU_Y[1] (le bas, au garrot, ne bouge pas : il n'entre pas plus dans le corps
+            # cou levé), entre CRIN_Y[0] et CRIN_Y[1] pour la crinière (ses plaques basses restent devant les jambes du
+            # cavalier et le pommeau) ; la tête tourne de COU_UP
+            tete = set(map(id, cubes_de(hd)))
+            for e in cubes_de(nk):
+                f = 1.0
+                yc = (montlib.rot_bb(e.rot) @ ((np.asarray(e.frm, float) + np.asarray(e.to, float)) / 2 - e.origin) + e.origin)[1]
+                if id(e) not in tete and COU_Y:  # le bas de l'encolure, au garrot, plie moins que le haut
+                    f = min(1.0, max(0.0, (yc - COU_Y[0]) / (COU_Y[1] - COU_Y[0])))
+                if e.name.startswith("criniere"):
+                    f = min(1.0, max(0.0, (yc - CRIN_Y[0]) / (CRIN_Y[1] - CRIN_Y[0])))
+                    if yc > CRIN_Y[1] and CRIN_KX != 1.0:  # plaques hautes, derrière la nuque, plus étroites
+                        cx = (e.frm[0] + e.to[0]) / 2
+                        e.frm[0], e.to[0] = cx + (e.frm[0] - cx) * CRIN_KX, cx + (e.to[0] - cx) * CRIN_KX
+                if f > 0:
+                    m.rotate_elems([e], (COU_UP * f, 0, 0), nk.pivot)
+        if OREILLE_RECALE:
+            # les oreilles ont suivi la tête, loin de leur pivot (resté en place) : elles reviennent d'une part
+            # OREILLE_RECALE du chemin vers lui, pour tourner encore autour de leur base sans plonger dans le crâne
+            for k_ in ("ear_l", "ear_r"):
+                ear = m.bones[k_]
+                p0 = np.asarray(ear.pivot, float)
+                p1 = p0.copy()
+                if TETE_K != 1.0:
+                    c = np.asarray(hd.pivot, float)
+                    p1 = c + (p1 - c) * TETE_K
+                if TETE_UP:
+                    p1 = montlib.rot_bb((TETE_UP, 0, 0)) @ (p1 - hd.pivot) + hd.pivot
+                if COU_UP:
+                    p1 = montlib.rot_bb((COU_UP, 0, 0)) @ (p1 - nk.pivot) + nk.pivot
+                d = (p0 - p1) * OREILLE_RECALE + (0, OREILLE_DY, 0)
+                for e in cubes_de(ear):
+                    e.frm, e.to, e.origin = (list(np.asarray(q, float) + d) for q in (e.frm, e.to, e.origin))
     for e in m.elements:  # tête d'acier gris (chanfrein, crâne, joues, oreilles), bout du museau brun
         if e.mat == "fur" and e.name.startswith(("crane", "joue", "ganache", "nuque", "nez", "machoire", "oreille", "arcade")):
             e.mat = "acier"
