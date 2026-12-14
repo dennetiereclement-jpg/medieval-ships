@@ -672,7 +672,8 @@ public final class MontureGameTest {
 	}
 
 	/**
-	 * 1.53.0 (R) : la monture invoquée juste avant le relief (son avant, animaux compris, à un demi-bloc de la dalle), lancée
+	 * 1.53.0 (R) : la monture invoquée juste avant le relief (1.53.1 : l'avant de sa propre boîte, sans ses animaux, à un
+	 * demi-bloc de la dalle), lancée
 	 * au pas (4,4 b/s visés, moins si elle ne va pas si vite), saisie de côté au bout d'une seconde ; au plus deux secondes de
 	 * plus par monture avec le gros plan.
 	 */
@@ -687,12 +688,9 @@ public final class MontureGameTest {
 				return new Object[] {false, res.message(), 0.0};
 			}
 			MontureMotion.Params ps = m.shape();
-			double front = 1;
-			if (ps != null) {
-				for (double[] b : ps.boxes) {
-					front = Math.max(front, b[5]);
-				}
-			}
+			// 1.53.1 : l'avant de sa propre boîte (un véhicule : ses roues avant, pas ses animaux, qui montent alors sur le
+			// plateau et l'escalier) à un demi-bloc de la dalle : ses roues prennent la dalle au moment de la capture
+			double front = ps != null && !ps.boxes.isEmpty() ? Math.max(0.5, ps.boxes.get(0)[5]) : 1;
 			m.refreshPositionAndAngles(RELIEF_X + 0.5, Y, RELIEF_Z - front - 0.5, 0f, 0f);
 			m.testDrive(0.22, 0, 40); // 4,4 b/s visés : l'avant sur la dalle et la marche au moment de la capture
 			return new Object[] {true, "", m.getZ()};

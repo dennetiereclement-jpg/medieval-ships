@@ -23,6 +23,10 @@ import fr.medievalships.core.monture.MontureFiche;
  * </ul>
  * Sans mesure ({@link MontureRig.State#terrain} faux), rien ne change : la pose d'avant. Java pur, rien n'est alloué par image
  * (la mémoire de chaque véhicule, {@link Caisse}, est faite une fois).
+ * <p>
+ * 1.53.1 : la roue ne quitte le sol qu'au contact de la contremarche (rampe raide) ; la mesure cherche l'assiette qui se
+ * retrouve elle-même (une roue dessinée là où son sol a été lu) ; un patin pose toute sa semelle, comme une planche, sur le sol
+ * qu'il couvre (le nez d'une marche entre ses bouts la porte, sa spatule monte sur ce qui est devant).
  */
 public final class MontureRoues {
 	/** Les appuis au plus. */
@@ -65,11 +69,15 @@ public final class MontureRoues {
 	/** Par patin du rig : ses appuis avant et arrière (-1), son pivot (z, blocs). */
 	final int[] skidFront, skidBack;
 	final double[] skidPivotZ;
+	/** Par patin : l'arrière et l'avant de sa semelle (blocs, repère du modèle), là où elle peut porter sur le sol (1.53.1). */
+	final double[] skidLo, skidHi;
 	/** Par os de direction : son pivot (x, z ; blocs). */
 	final double[] steerX, steerZ;
 	/** Par brancard : son bout (x, y, z ; blocs) et sa longueur devant son pivot (blocs ; 0 : pas de bout lu). */
 	final double[][] shaftTip;
 	final double[] shaftLen;
+	/** Par brancard : son pivot (z, blocs, repère du modèle) (1.53.1). */
+	final double[] shaftPivotZ;
 	/** La caisse sur son ressort (pas si une roue est portée par la caisse : la moto) et son pivot (z, blocs). */
 	final boolean bodySpring;
 	final double bodyZ;
@@ -107,6 +115,8 @@ public final class MontureRoues {
 		skidFront = new int[skids.size()];
 		skidBack = new int[skids.size()];
 		skidPivotZ = new double[skids.size()];
+		skidLo = new double[skids.size()];
+		skidHi = new double[skids.size()];
 		double[] box = new double[5];
 		for (int j = 0; j < skids.size(); j++) {
 			BbModel.Bone sk = skids.get(j);
@@ -127,6 +137,8 @@ public final class MontureRoues {
 			low(sk, box, floor + 1.0);
 			double zf = -box[1] / 16.0 * k, zb = -box[2] / 16.0 * k, xs = -(box[3] + box[4]) / 32.0 * k;
 			double inset = 0.15 * (zf - zb);
+			skidLo[j] = zb;
+			skidHi[j] = zf;
 			for (int e = 0; e < 2; e++) {
 				x[m] = xs;
 				z[m] = e == 0 ? zf - inset : zb + inset;
@@ -181,11 +193,13 @@ public final class MontureRoues {
 		}
 		shaftTip = new double[shafts.size()][];
 		shaftLen = new double[shafts.size()];
+		shaftPivotZ = new double[shafts.size()];
 		for (int i = 0; i < shafts.size(); i++) {
 			BbModel.Bone s = shafts.get(i);
 			double[] tip = new double[] {0, 0, -Double.MAX_VALUE, 0};
 			front(s, tip);
 			double pz = -s.origin[2] / 16.0 * k;
+			shaftPivotZ[i] = pz;
 			if (tip[3] > 0) {
 				double tz = tip[2];
 				shaftTip[i] = new double[] {tip[0] / tip[3], tip[1] / tip[3], tz};
@@ -293,6 +307,11 @@ public final class MontureRoues {
 		double bodyPitch, bodyRoll, bodyY;
 		/** Le plan des appuis (tangage, roulis : degrés) : calcul. */
 		final double[] fit = new double[2];
+		/** Le sol le long d'une semelle de patin (blocs : place, hauteur), puis son enveloppe par le haut : calcul (1.53.1). */
+		final double[] pz = new double[RUNNER_PTS], pg = new double[RUNNER_PTS];
+		final int[] hull = new int[RUNNER_PTS];
+		/** Les mesures faites à la dernière image (les essais). */
+		int passes;
 
 		/** Rempli par {@link MontureRoues#advance} pour ce modèle ? */
 		boolean on(MontureRoues r) {
@@ -356,27 +375,61 @@ public final class MontureRoues {
 
 	/**
 	 * Le sol sous chaque appui (blocs, monde), avant {@link #advance} : sous une roue, le plus haut point de son cercle posé sur
-	 * le sol qu'elle couvre (de l'arrière à l'avant de sa jante) ; sous un bout de patin, le plus haut sol sous lui ; sous
-	 * l'attelage, le poitrail des animaux s'il est connu ({@link MontureRig.State#hitchLift}), sinon le sol.
+	 * le sol qu'elle couvre (de l'arrière à l'avant de sa jante) ; sous les bouts d'un patin, la semelle posée sur le sol
+	 * qu'elle couvre (1.53.1, {@link #runner}) ; sous l'attelage, le poitrail des animaux s'il est connu
+	 * ({@link MontureRig.State#hitchLift}), sinon le sol.
 	 */
 	public void measure(Caisse c, MontureRig.State s, MontureAllure.Sol sol) {
 		if (c.of != this) {
 			c.bind(this);
 		}
-		// là où chaque appui est dessiné : le châssis penché de l'image d'avant déplace les moyeux (pivot au sol sous le centre) ;
-		// si le plan de ces appuis penche autrement (un bout de patin passe le nez d'une marche), une seconde mesure là où le
-		// nouveau plan les met, et le plus haut des deux sols (sinon le bout dessiné entre une image dans la marche suivante)
-		double p0 = c.actif ? c.pitch : 0, r0 = c.actif ? c.roll : 0;
-		measureAt(c, s, sol, p0, r0);
-		if (plane(c.meas, c.mx, c.mz, s.baseY, c.fit) && (Math.abs(c.fit[0] - p0) > 1 || Math.abs(c.fit[1] - r0) > 1)) {
+		// là où chaque appui est dessiné : le châssis penché déplace les moyeux (pivot au sol sous le centre), et ce qu'ils
+		// trouvent penche le châssis. 1.53.1 : on cherche l'assiette qui se retrouve elle-même (au plus MEASURE_PASSES mesures,
+		// la sécante quand deux essais l'encadrent) ; sinon, sous une roue, le plus haut des deux derniers sols (jamais dans la
+		// marche), sous un patin le dernier (sa semelle entière porte déjà sur le sol)
+		double p = c.actif ? c.pitch : 0, q = c.actif ? c.roll : 0;
+		measureAt(c, s, sol, p, q);
+		double pPrev = Double.NaN, fPrev = Double.NaN;
+		boolean done = false;
+		c.passes = 1;
+		for (int k = 1; k < MEASURE_PASSES; k++) {
+			if (!plane(c.meas, c.mx, c.mz, s.baseY, c.fit)) {
+				done = true;
+				break;
+			}
+			double f = c.fit[0] - p;
+			if (Math.abs(f) <= MEASURE_TOL && Math.abs(c.fit[1] - q) <= MEASURE_TOL) {
+				done = true;
+				break;
+			}
+			double pn = c.fit[0];
+			if (Double.isFinite(fPrev) && f * fPrev < 0 && Math.abs(f - fPrev) > 1e-6) {
+				pn = p - f * (p - pPrev) / (f - fPrev);
+			}
+			pPrev = p;
+			fPrev = f;
 			System.arraycopy(c.meas, 0, c.first, 0, n);
-			measureAt(c, s, sol, c.fit[0], c.fit[1]);
+			p = pn;
+			q = c.fit[1];
+			measureAt(c, s, sol, p, q);
+			c.passes++;
+		}
+		if (!done && c.passes > 1) {
+			if (plane(c.meas, c.mx, c.mz, s.baseY, c.fit) && Math.abs(c.fit[0] - p) <= MEASURE_TOL && Math.abs(c.fit[1] - q) <= MEASURE_TOL) {
+				return;
+			}
 			for (int i = 0; i < n; i++) {
 				double a = c.first[i], b = c.meas[i];
-				c.meas[i] = Double.isNaN(a) ? b : Double.isNaN(b) ? a : Math.max(a, b);
+				if (r[i] > 0) {
+					c.meas[i] = Double.isNaN(a) ? b : Double.isNaN(b) ? a : Math.max(a, b);
+				}
 			}
 		}
 	}
+
+	/** 1.53.1 : les mesures d'une image au plus, et l'écart d'assiette (degrés) sous lequel une mesure se retrouve elle-même. */
+	static final int MEASURE_PASSES = 6;
+	static final double MEASURE_TOL = 0.5;
 
 	/** Le sol sous chaque appui, placé par un châssis penché ainsi (degrés). */
 	private void measureAt(Caisse c, MontureRig.State s, MontureAllure.Sol sol, double pitchDeg, double rollDeg) {
@@ -392,6 +445,8 @@ public final class MontureRoues {
 				best = s.baseY + s.hitchLift;
 			} else if (r[i] > 0) {
 				best = wheelGround(sol, mx, mz, r[i]);
+			} else if (skidOf[i] >= 0) {
+				best = Double.NaN; // plus bas : la semelle entière
 			} else {
 				for (int q = -1; q <= 1; q++) {
 					double gq = sol.ground(mx, mz + q * 0.12);
@@ -402,17 +457,141 @@ public final class MontureRoues {
 			}
 			c.meas[i] = best;
 		}
+		for (int j = 0; j < skidFront.length; j++) {
+			runner(c, sol, j, cp, sp, sr);
+		}
+	}
+
+	/** Les points lus le long d'une semelle de patin, au plus (1.53.1). */
+	static final int RUNNER_PTS = 48;
+	/** Leur écart le long de la semelle (blocs) ; un bord de marche entre deux est cherché par dichotomie. */
+	static final double RUNNER_STEP = 0.25;
+	/** Le milieu du patin passant le nez d'une marche : il bascule d'une arête à l'autre sur cette distance de part et d'autre (blocs). */
+	static final double RUNNER_TIP = 0.15;
+	/** La spatule au-delà des bouts de la semelle : sa pente (1,5 : 56°), jusqu'où elle lit le sol (blocs), en combien de points. */
+	static final double RUNNER_RAMP = 1.5, RUNNER_EXT = 0.375;
+	static final int RUNNER_EXT_STEPS = 3;
+
+	/**
+	 * 1.53.1 : le sol sous les deux bouts d'un patin, de sorte que la semelle droite qui les joint ne passe sous aucun point du
+	 * sol qu'elle couvre : posée comme une planche sur l'enveloppe par le haut du sol le long de la semelle, sur l'arête qui
+	 * passe sous son milieu. Le nez d'une marche entre ses bouts la porte ; un bout peut alors être en l'air au-dessus d'une
+	 * marche plus basse.
+	 */
+	private void runner(Caisse c, MontureAllure.Sol sol, int j, double cp, double sp, double sr) {
+		int f = skidFront[j], b = skidBack[j];
+		if (f < 0 || b < 0) {
+			return;
+		}
+		double mx = c.mx[f], lean = x[f] * sr * sp;
+		double zb = c.mz[b], zf = c.mz[f];
+		double gb = sol.ground(c.mx[b], zb), gf = sol.ground(mx, zf);
+		c.meas[b] = gb;
+		c.meas[f] = gf;
+		double lo = skidLo[j] * cp + lean, hi = skidHi[j] * cp + lean;
+		if (!Double.isFinite(gb) || !Double.isFinite(gf) || hi - lo < 1e-3) {
+			return;
+		}
+		// le sol le long de la semelle, les nez des marches compris ; un peu au-delà de ses deux bouts, la spatule relevée : ce
+		// qui s'y trouve la soulève comme une rampe ({@link #RUNNER_RAMP}), plié sur le bout de la semelle
+		int np = 0;
+		int steps = Math.max(1, Math.min(RUNNER_PTS / 3, (int) Math.ceil((hi - lo) / RUNNER_STEP)));
+		double prevZ = Double.NaN, prevG = Double.NaN;
+		int total = steps + 2 * RUNNER_EXT_STEPS;
+		for (int q = 0; q <= total && np < RUNNER_PTS - 4; q++) {
+			int u = q - RUNNER_EXT_STEPS;
+			double zq = u < 0 ? lo + u * RUNNER_EXT / RUNNER_EXT_STEPS
+					: u > steps ? hi + (u - steps) * RUNNER_EXT / RUNNER_EXT_STEPS : lo + (hi - lo) * u / steps;
+			double g = sol.ground(mx, zq);
+			if (!Double.isFinite(g)) {
+				prevG = Double.NaN;
+				continue;
+			}
+			if (Double.isFinite(prevG) && Math.abs(g - prevG) > 0.02) {
+				boolean up = g > prevG;
+				double top = Math.max(g, prevG), a = prevZ, e = zq;
+				for (int k = 0; k < 4; k++) {
+					double mid = (a + e) / 2, gm = sol.ground(mx, mid);
+					boolean high = Double.isFinite(gm) && gm >= top - 0.02;
+					if (high == up) {
+						e = mid;
+					} else {
+						a = mid;
+					}
+				}
+				np = runnerPoint(c, np, up ? e : a, top, lo, hi);
+			}
+			np = runnerPoint(c, np, zq, g, lo, hi);
+			prevZ = zq;
+			prevG = g;
+		}
+		c.pz[np] = zb;
+		c.pg[np++] = gb;
+		c.pz[np] = zf;
+		c.pg[np++] = gf;
+		// rangés par place, puis l'enveloppe par le haut (chaîne monotone)
+		for (int i = 1; i < np; i++) {
+			double vz = c.pz[i], vg = c.pg[i];
+			int k = i - 1;
+			while (k >= 0 && c.pz[k] > vz) {
+				c.pz[k + 1] = c.pz[k];
+				c.pg[k + 1] = c.pg[k];
+				k--;
+			}
+			c.pz[k + 1] = vz;
+			c.pg[k + 1] = vg;
+		}
+		int m = 0;
+		for (int i = 0; i < np; i++) {
+			while (m >= 2) {
+				int a = c.hull[m - 2], o = c.hull[m - 1];
+				double cross = (c.pz[o] - c.pz[a]) * (c.pg[i] - c.pg[a]) - (c.pg[o] - c.pg[a]) * (c.pz[i] - c.pz[a]);
+				if (cross >= 0) {
+					m--;
+				} else {
+					break;
+				}
+			}
+			c.hull[m++] = i;
+		}
+		// la semelle sur l'arête de l'enveloppe qui passe sous son milieu (une planche posée là bascule de ce côté) ; près d'un
+		// sommet (le nez d'une marche), elle passe d'une arête à la suivante en tournant autour de lui, sans à-coup
+		double zc = (zb + zf) / 2;
+		int e = 0;
+		while (e < m - 2 && c.pz[c.hull[e + 1]] < zc) {
+			e++;
+		}
+		int va = c.hull[e], vb = c.hull[Math.min(e + 1, m - 1)];
+		double pivZ = c.pz[va], pivG = c.pg[va];
+		double sl = m < 2 || c.pz[vb] - pivZ < 1e-6 ? 0 : (c.pg[vb] - pivG) / (c.pz[vb] - pivZ);
+		int near = Math.abs(zc - c.pz[va]) <= Math.abs(zc - c.pz[vb]) ? e : e + 1;
+		if (near > 0 && near < m - 1 && Math.abs(zc - c.pz[c.hull[near]]) < RUNNER_TIP) {
+			int v = c.hull[near], l = c.hull[near - 1], rr = c.hull[near + 1];
+			double sLeft = (c.pg[v] - c.pg[l]) / Math.max(1e-6, c.pz[v] - c.pz[l]);
+			double sRight = (c.pg[rr] - c.pg[v]) / Math.max(1e-6, c.pz[rr] - c.pz[v]);
+			double t = clamp((zc - c.pz[v]) / (2 * RUNNER_TIP) + 0.5, 0, 1);
+			t = t * t * (3 - 2 * t);
+			pivZ = c.pz[v];
+			pivG = c.pg[v];
+			sl = sLeft + (sRight - sLeft) * t;
+		}
+		double hb = pivG + sl * (zb - pivZ), hf = pivG + sl * (zf - pivZ);
+		c.meas[b] = hb;
+		c.meas[f] = hf;
 	}
 
 	/**
-	 * Où la jante d'une roue cherche le sol, de son centre vers l'avant et l'arrière : les quatre premiers en rayons, les autres
+	 * Où la jante d'une roue cherche le sol, de son centre vers l'avant et l'arrière : les quatre premiers en rayons, le dernier
 	 * en blocs au-delà de la jante (une marche plus haute que le moyeu se prend en rampe raide : la roue monte dessus au lieu d'y
 	 * entrer).
 	 */
-	static final double[] RIM = {0, 0.4, 0.7, 0.9, 0.12, 0.3};
+	static final double[] RIM = {0, 0.4, 0.7, 0.9, 0.15};
 	static final int RIM_IN = 4;
-	/** La pente de cette rampe au-delà de la jante (2 : 63°). */
-	static final double RAMP = 2;
+	/**
+	 * La pente de cette rampe au-delà de la jante (8 : 83°). 1.53.1 : elle était de 2 (63°) ; la roue quittait le sol un
+	 * quart de bloc avant la contremarche (la charrette « sautait » de 5 px). Raide, elle ne se lève qu'au contact.
+	 */
+	static final double RAMP = 8;
 
 	/**
 	 * Le sol sous une roue (blocs, monde : là où se pose le bas de son cercle) : de son centre vers l'avant et l'arrière, le sol
@@ -578,6 +757,32 @@ public final class MontureRoues {
 		c.actif = true;
 	}
 
+	/**
+	 * Un point du sol le long d'une semelle ({@link #runner}) : au-delà d'un de ses bouts, plié sur ce bout par la rampe de la
+	 * spatule (un seul point par bout, le plus haut) ; sinon tel quel.
+	 */
+	private static int runnerPoint(Caisse c, int np, double z, double g, double lo, double hi) {
+		double at = z, h = g;
+		if (z > hi + 1e-9) {
+			at = hi;
+			h = g - RUNNER_RAMP * (z - hi);
+		} else if (z < lo - 1e-9) {
+			at = lo;
+			h = g - RUNNER_RAMP * (lo - z);
+		}
+		if (at == hi || at == lo) {
+			for (int i = 0; i < np; i++) {
+				if (c.pz[i] == at) {
+					c.pg[i] = Math.max(c.pg[i], h);
+					return np;
+				}
+			}
+		}
+		c.pz[np] = at;
+		c.pg[np] = h;
+		return np + 1;
+	}
+
 	/** Le plan des appuis dont le sol est connu (non NaN) : voir {@link #plane(double[], boolean[], double[], double[], double, double[])}. */
 	private boolean plane(double[] h, double[] px, double[] pz, double baseY, double[] out) {
 		return plane(h, null, px, pz, baseY, out);
@@ -720,13 +925,18 @@ public final class MontureRoues {
 
 	/**
 	 * Ce qu'un brancard (ou le timon) tourne pour aller chercher le poitrail des animaux (degrés, positif : le bout monte) : la
-	 * montée de leur poitrail ({@link MontureRig.State#hitchLift}) moins celle de son bout, porté par le châssis et la caisse.
+	 * montée de leur poitrail ({@link MontureRig.State#hitchLift}) moins celle du châssis et de la caisse là où il vise, sur la
+	 * distance de son pivot à ce point. 1.53.1 : il vise le poitrail ({@link MontureRig.State#hitchReach}) quand il est plus loin
+	 * que son bout (le timon court du traîneau : ses loups au bout de chaînes, leurs poitrails 2,3 blocs devant son bout ; il ne
+	 * bascule plus de 18° pour un poitrail monté d'un dixième de bloc) ; sinon (ou pas mesuré) son bout, comme en 1.53.0.
 	 */
 	double shaft(Caisse c, int i, MontureRig.State s, double[] tp, double[] tmp) {
 		if (!Double.isFinite(s.hitchLift) || i < 0 || i >= shaftLen.length || shaftLen[i] < 0.2) {
 			return 0;
 		}
 		double[] tip = shaftTip[i];
+		double len = Math.max(shaftLen[i], Double.isFinite(s.hitchReach) ? s.hitchReach - shaftPivotZ[i] : 0);
+		double az = shaftPivotZ[i] + len;
 		double rise = 0;
 		if (tp != null) {
 			tp[0] = c.pitch;
@@ -734,12 +944,12 @@ public final class MontureRoues {
 			tp[2] = 0;
 			tp[3] = 0;
 			tp[4] = c.cw - s.baseY;
-			MontureAllure.terrainShift(tp, tip[0], tip[1], tip[2], tmp);
+			MontureAllure.terrainShift(tp, tip[0], tip[1], az, tmp);
 			rise = tmp[1];
 		}
-		rise += (tip[2] - bodyZ) * Math.sin(Math.toRadians(c.bodyPitch)) + c.bodyY / k16;
+		rise += (az - bodyZ) * Math.sin(Math.toRadians(c.bodyPitch)) + c.bodyY / k16;
 		double e = s.hitchLift - rise;
-		return clamp(Math.toDegrees(Math.atan2(e, shaftLen[i])), -SHAFT_MAX, SHAFT_MAX);
+		return clamp(Math.toDegrees(Math.atan2(e, len)), -SHAFT_MAX, SHAFT_MAX);
 	}
 
 	private static double clamp(double v, double lo, double hi) {

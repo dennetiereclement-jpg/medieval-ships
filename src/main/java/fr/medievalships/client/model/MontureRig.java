@@ -142,8 +142,26 @@ public final class MontureRig {
 		 * essieu.
 		 */
 		public double hitchLift = Double.NaN;
+		/**
+		 * 1.53.1 : où sont ces poitrails (z, blocs, repère du véhicule : la moyenne des animaux) ; NaN : pas mesuré. Un timon plus
+		 * court les vise au lieu de soulever son bout (le traîneau : ses loups au bout de chaînes).
+		 */
+		public double hitchReach = Double.NaN;
 		/** Le véhicule d'une image à l'autre ({@link MontureRoues}) : le sol sous ses appuis, son châssis, sa caisse, ses roues. */
 		public final MontureRoues.Caisse caisse = new MontureRoues.Caisse();
+		// ---- la tête au-dessus du vrai sol (R), 1.53.1 : propre à chaque monture, jamais copié. Par défaut : le plan des pieds.
+		/**
+		 * Le sol sous le bas de la tête (px du modèle, au-dessus du plan des pieds y = 0, dans le repère du corps : avant qu'il
+		 * soit posé sur le sol), que le rendu sonde là où était le point le plus bas de la tête à l'image d'avant
+		 * ({@link #headLow}) ; NaN : pas sondé (la butée reste au plan des pieds, comme en 1.53.0). Plus bas devant (une pente qui
+		 * descend, un rebord), la tête n'est pas arrêtée trop tôt ; plus haut (une marche devant), elle s'arrête dessus.
+		 */
+		public double headFloor = Double.NaN;
+		/**
+		 * Écrit par la pose : où était le point le plus bas de la tête et du cou (px Blockbench : x, y, z ; NaN : pas de tête),
+		 * là où le rendu sondera le sol à l'image suivante.
+		 */
+		public final double[] headLow = {Double.NaN, Double.NaN, Double.NaN};
 
 		public void copyFrom(State s) {
 			distance = s.distance;
@@ -900,24 +918,66 @@ public final class MontureRig {
 			add(pose.rot, legs[2], hindX, 0, 0, LEG_MAX);
 			add(pose.rot, legs[3], hindX, 0, 0, LEG_MAX);
 		}
-		keepHeadAboveGround(pose);
+		keepHeadAboveGround(pose, s);
 	}
 
-	/** 1.53.0 : la butée : à quelle hauteur (px du modèle) la tête et le cou s'arrêtent au-dessus du sol (y = 0, où sont les pieds). */
+	/**
+	 * 1.53.0 : la butée : à quelle hauteur (px du modèle) la tête et le cou s'arrêtent au-dessus du sol (y = 0, où sont les
+	 * pieds ; 1.53.1 : au-dessus du sol sondé sous la tête, {@link State#headFloor}, quand il l'est).
+	 */
 	static final double HEAD_FLOOR = 0.15;
+	/** 1.53.1 : le sol sondé sous la tête est pris entre ces deux hauteurs (px du modèle, autour du plan des pieds). */
+	static final double HEAD_FLOOR_MIN = -48, HEAD_FLOOR_MAX = 24;
+
+	/** 1.53.1 : la tête n'est sondée que si son point le plus bas était sous cette hauteur (px du modèle) à l'image d'avant. */
+	public static final double HEAD_PROBE_BELOW = 32;
+
+	/**
+	 * 1.53.1 (R) : le sol sous le bas de la tête ({@link State#headFloor} : px du modèle, au-dessus du plan des pieds, dans le
+	 * repère du corps), sondé par le rendu (côté client, rien au serveur) là où le point le plus bas de la tête était à l'image
+	 * d'avant ({@link State#headLow}), et un peu devant et derrière (le plus haut des trois) ; NaN : tête haute ou pas de sol.
+	 *
+	 * @param sol le sol vu de cette monture ou de cet animal (repère du corps : x à gauche, z devant, blocs)
+	 * @param k l'échelle de sa fiche
+	 * @param tp son corps posé sur le sol ({@link MontureAllure.Moteur#terrainPose} ; null : à plat)
+	 * @param shift calcul (3 cases)
+	 */
+	public static double headFloor(MontureAllure.Sol sol, State s, double k, double[] tp, double[] shift) {
+		double bx = s.headLow[0], by = s.headLow[1], bz = s.headLow[2];
+		if (!Double.isFinite(bx) || !Double.isFinite(by) || !Double.isFinite(bz) || by > HEAD_PROBE_BELOW || !(k > 0)) {
+			return Double.NaN;
+		}
+		double lx = -bx / 16.0 * k, ly = by / 16.0 * k, lz = -bz / 16.0 * k, sy = 0;
+		if (tp != null) {
+			MontureAllure.terrainShift(tp, lx, ly, lz, shift);
+			lx += shift[0];
+			lz += shift[2];
+			sy = shift[1];
+		}
+		double g = Double.NaN;
+		for (int q = -1; q <= 1; q++) {
+			double gq = sol.ground(lx, lz + q * 0.125 * k);
+			if (Double.isFinite(gq)) {
+				g = Double.isNaN(g) ? gq : Math.max(g, gq);
+			}
+		}
+		return Double.isFinite(g) ? (g - s.baseY - sy) * 16.0 / k : Double.NaN;
+	}
 
 	/**
 	 * 1.53.0 (R) : la butée des réactions qui baissent la tête (manger, flairer, somnoler, les gestes de Z) : si le point le plus
 	 * bas de la tête et du cou dans cette pose (une corne, un sabre, la mâchoire ouverte...) passe sous le sol, le cou se relève
 	 * de ce qu'il faut (puis la tête, chacun dans sa borne). Lu sur le modèle ({@link Butee}) : aucune cote en dur.
 	 */
-	private void keepHeadAboveGround(BbModel.Pose pose) {
+	private void keepHeadAboveGround(BbModel.Pose pose, State s) {
 		if (butee == null) {
+			s.headLow[0] = s.headLow[1] = s.headLow[2] = Double.NaN;
 			return;
 		}
+		double floor = HEAD_FLOOR + (Double.isFinite(s.headFloor) ? clamp(s.headFloor, HEAD_FLOOR_MIN, HEAD_FLOOR_MAX) : 0);
 		double low = butee.lowest(pose);
-		for (int it = 0; it < 5 && low < HEAD_FLOOR; it++) {
-			double need = HEAD_FLOOR - low;
+		for (int it = 0; it < 5 && low < floor; it++) {
+			double need = floor - low;
 			double deg = Math.toDegrees(Math.atan(need / Math.max(2.0, butee.arm))) * 1.15 + 0.15;
 			BbModel.Bone first = neck != null ? neck : head;
 			double room = first == null || first.index >= pose.rot.length ? 0 : HEAD_MAX - pose.rot[first.index][0];
@@ -936,6 +996,9 @@ public final class MontureRig {
 			}
 			low = butee.lowest(pose);
 		}
+		s.headLow[0] = butee.lowX;
+		s.headLow[1] = low;
+		s.headLow[2] = butee.lowZ;
 	}
 
 	/**
@@ -954,8 +1017,8 @@ public final class MontureRig {
 		final float[][] pts;
 		final float[][] mats;
 		final float[] chain = new float[12], local = new float[12], euler = new float[3], rot = new float[9];
-		/** Le dernier calcul : la distance à l'horizontale du pivot de {@code top} au point le plus bas (px). */
-		double arm;
+		/** Le dernier calcul : la distance à l'horizontale du pivot de {@code top} au point le plus bas (px), et la place de ce point. */
+		double arm, lowX, lowZ;
 
 		private Butee(BbModel.Bone top, BbModel.Bone[] above, BbModel.Bone[] bones, int[] parent, float[][] pts) {
 			this.top = top;
@@ -1059,7 +1122,7 @@ public final class MontureRig {
 				localMatrix(a, pose);
 				mul(chain, local, chain);
 			}
-			double low = Double.MAX_VALUE, lowZ = 0;
+			double low = Double.MAX_VALUE, lx = 0, lz = 0;
 			for (int i = 0; i < bones.length; i++) {
 				localMatrix(bones[i], pose);
 				mul(parent[i] < 0 ? chain : mats[parent[i]], local, mats[i]);
@@ -1068,13 +1131,16 @@ public final class MontureRig {
 					double y = m[4] * p[k] + m[5] * p[k + 1] + m[6] * p[k + 2] + m[7];
 					if (y < low) {
 						low = y;
-						lowZ = m[8] * p[k] + m[9] * p[k + 1] + m[10] * p[k + 2] + m[11];
+						lx = m[0] * p[k] + m[1] * p[k + 1] + m[2] * p[k + 2] + m[3];
+						lz = m[8] * p[k] + m[9] * p[k + 1] + m[10] * p[k + 2] + m[11];
 					}
 				}
 			}
 			float[] o = top.origin, m = mats[0];
 			double pz = m[8] * o[0] + m[9] * o[1] + m[10] * o[2] + m[11];
-			arm = Math.abs(lowZ - pz);
+			arm = Math.abs(lz - pz);
+			lowX = lx;
+			lowZ = lz;
 			return low;
 		}
 
