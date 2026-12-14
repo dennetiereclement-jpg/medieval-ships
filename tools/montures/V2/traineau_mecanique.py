@@ -36,14 +36,24 @@ ZR = 28.0
 AV = 2.5
 AV_L = 3.5
 PATIN_AV = -30.2
-CROSSE = ((2.6, 22.0), (2.6, 44.0), (2.6, 66.0), (1.5, 83.6))
+CROSSE = ((2.6, 22.0), (2.6, 44.0), (2.6, 66.0), (0.6, 83.6))
 # 1.53 (V2d) : crosse un peu plus mince (3,2 -> 3,0 px), dessus au ras du patin (axe à 1,7 px au lieu de 1,6) : son
 # dessous recule de 0,2 px ; aux pattes tendues de -35°, le coussinet des pattes arrière des loups venait à 0,51 px du
 # troisième segment (marge de 0,6 px). Dernier segment raccourci (1,6 -> 1,5 px) et redressé (84 -> 83,6°) : le bout
 # de la crosse et son chapeau restent où ils étaient (reculer la crosse l'enfonçait plus loin dans le pare-chocs quand
 # le patin se cabre)
 CROSSE_Y, CROSSE_TH = 1.7, 3.0
-CROSSE_OR = ((2.0, 22.0), (2.0, 44.0), (2.0, 66.0), (0.8, 84.0))
+CROSSE_OR = ((2.0, 22.0), (2.0, 44.0), (2.0, 66.0))
+COIN_XI = 14.1
+MONTANTS_Z = (-21.0, -2.0, 16.0)
+CHAPEAU = (0.6, 1.4, 1.4, 0.8, 0.3, 0.3)  # avant, arrière, dessous, dessus (autour du bout), débord intérieur, extérieur
+# 1.53 (V2e) : patin cabré, le chapeau de crosse entrait dans le pare-chocs (1,6 px à +8°) et le pied d'or dans le
+# montant arrière (patin piqué). Mesuré sur tout -12°..+12° autour du contact resté au sol (patins.py, mode
+# « contact ») : plus rien. Dernier segment de crosse ramené à 0,6 px et sa doublure d'or (4e segment) retirée : le bout
+# reste à la même hauteur et le chapeau descend (dessus 9,95 -> 8,25 px) ; chapeau moins long vers l'arrière
+# (2,4 -> 1,4 px) pour rester devant le pare-chocs quand la caisse pique. Coin de pare-chocs 0,3 px plus étroit
+# (13,8 -> 14,1) et montants avant/arrière rentrés de 1 et 2 px (-22 -> -21, 18 -> 16) : hors de la course du chapeau et
+# du talon. La silhouette (volute, chapeau doré, trois montants) ne change pas
 # attelage devant le pare-chocs (voir build)
 TIMON_Y, TIMON_Z = 9.0, -38.0
 PAL_X, PAL_Y, PAL_Z = 6.0, 8.0, -36.6
@@ -69,13 +79,18 @@ def skid(root, side):
     # qui suit la courbe ; talon arrière relevé en deux segments
     g.box("patin", (x0, 0.0, PATIN_AV - 0.4), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
     g.box("patin_or", (x0 - 0.2, 3.2, PATIN_AV - 0.2), (x1 + 0.2, 4.4, ZR - 5.0), "gold")
-    end = V.chain_segments(g, "crosse", (x, CROSSE_Y, PATIN_AV), CROSSE, 3.4, CROSSE_TH, "steel")
-    V.chain_segments(g, "crosse_or", (x, 3.7, PATIN_AV - 0.2), CROSSE_OR, 3.8, 1.0, "gold")
+    # 1.53 (V2e) : un segment sur deux (le premier compris) 0,06 px plus étroit : ses flancs étaient ceux du patin et
+    # des segments voisins (scintillement sur le côté de la crosse)
+    end = V.chain_segments(g, "crosse", (x, CROSSE_Y, PATIN_AV), CROSSE, 3.4, CROSSE_TH, "steel", stagger=0.06)
+    V.chain_segments(g, "crosse_or", (x, 3.7, PATIN_AV - 0.2), CROSSE_OR, 3.8, 1.0, "gold", stagger=0.06)
     ey, ez = end[1], end[2]
-    g.box("crosse_chapeau", (x0 - 0.3, ey - 0.6, ez - 0.6), (x1 + 0.3, ey + 1.6, ez + 2.4),
+    ca, cr, cb, ch, ci, ce = CHAPEAU
+    xi, xe = (x1 + ci, x0 - ce) if sx < 0 else (x0 - ci, x1 + ce)
+    g.box("crosse_chapeau", (min(xi, xe), ey - cb, ez - ca), (max(xi, xe), ey + ch, ez + cr),
           {"*": "steel_plain", "north": "gold", "up": "steel_plain"})
     # talon arrière relevé
-    g.box("talon", (x0, 0.0, ZR - 3.0), (x1, 3.2, ZR + 1.0), "steel", rot=(-25, 0, 0), origin=(x, 1.6, ZR - 3.0))
+    # 1.53 (V2e) : talon 0,06 px plus étroit que le patin et que son bout (flancs confondus)
+    g.box("talon", (x0 + 0.03, 0.0, ZR - 3.0), (x1 - 0.03, 3.2, ZR + 1.0), "steel", rot=(-25, 0, 0), origin=(x, 1.6, ZR - 3.0))
     g.box("talon_bout", (x0, 1.0, ZR + 0.4), (x1, 4.2, ZR + 3.0), "steel", rot=(-50, 0, 0), origin=(x, 2.6, ZR + 0.6))
     g.box("talon_or", (x0 - 0.2, 3.0, ZR - 0.6), (x1 + 0.2, 4.6, ZR + 1.6), "gold")
     return g
@@ -91,7 +106,7 @@ def build():
     skid(root, "r")
 
     # ------------------------------------------------------------ montants et traverses
-    for z in (-22.0, -2.0, 18.0):
+    for z in MONTANTS_Z:
         for sx in (-1, 1):
             x = sx * SX
             body.box("montant", (x - 1.4, 4.6, z - 1.4), (x + 1.4, 12.0, z + 1.4), "beam")
@@ -123,8 +138,8 @@ def build():
         xa, xb = (-15.4, -13.9) if sx < 0 else (13.9, 15.4)
         body.box("pare_chocs_dessus_bout", (xa, 16.0, -31.4), (xb, 16.9, -26.0), "wood_dv")
     for sx in (-1, 1):
-        body.box("pare_chocs_coin", (sx * 15.0 - 1.2 if sx > 0 else -16.2, 10.2, -37.0 + AV),
-                 (16.2 if sx > 0 else -13.8, 16.4, -34.6 + AV), "iron_plain")
+        body.box("pare_chocs_coin", (COIN_XI if sx > 0 else -16.2, 10.2, -37.0 + AV),
+                 (16.2 if sx > 0 else -COIN_XI, 16.4, -34.6 + AV), "iron_plain")
 
     # ------------------------------------------------------------ lanterne posée sur le pare-chocs
     # 1.53 (V2) : lanterne plus à gauche, au bout d'une potence plus longue (le chapeau ne touche plus la chaudière, la
@@ -266,7 +281,8 @@ def build():
     ty, tz = FL_TIP
     L = math.hypot(ty - FL_Y, tz - FL_ZA)
     ang = math.degrees(math.atan2(ty - FL_Y, FL_ZA - tz))
-    sh.box("fleche_avant", (-FL_HW, FL_Y - h2, FL_ZA - L), (FL_HW, FL_Y + h2, FL_ZA + 0.4), "iron",
+    # 1.53 (V2e) : 0,06 px plus étroite que la flèche (flancs confondus là où elles se chevauchent)
+    sh.box("fleche_avant", (-FL_HW + 0.03, FL_Y - h2, FL_ZA - L), (FL_HW - 0.03, FL_Y + h2, FL_ZA + 0.4), "iron",
            rot=(ang, 0, 0), origin=(0, FL_Y, FL_ZA))
     sh.box("fleche_bout", (-FL_HW - 0.2, FL_Y - h2 - 0.3, FL_ZA - L - 0.8), (FL_HW + 0.2, FL_Y + h2 + 0.3, FL_ZA - L + 1.0),
            "brass", rot=(ang, 0, 0), origin=(0, FL_Y, FL_ZA))

@@ -412,7 +412,9 @@ def m_glow(t, pal="glow"):
     yy, xx = np.mgrid[0:t.h, 0:t.w]
     cx, cy = (t.w - 1) / 2, (t.h - 1) / 2 + t.h * 0.08
     r = np.sqrt(((xx - cx) / max(1, t.w / 2)) ** 2 + ((yy - cy) / max(1, t.h / 2)) ** 2)
-    t.v = 0.98 - 0.55 * r
+    # 1.53 (V2e) : en jeu, la face est ombrée comme les autres (x 0,6 à 0,8) : le verre presque tout crème de 1.53.3
+    # y paraissait beige, éteint ; cœur blanc plus petit, verre surtout ambre et orangé vers le bord (photos)
+    t.v = 0.98 - 0.72 * r ** 0.7
     t.noise(0.05)
     t.quant(pal)
 
@@ -709,7 +711,8 @@ def d_window(t, panes=2, frame_pal="gold", glass="glow"):
     gl[b:h - b, b:w - b] = True
     cx = (w - 1) / 2
     r = np.sqrt(((xx - cx) / max(1, w / 2)) ** 2 + ((yy - h * 0.55) / max(1, h / 2)) ** 2)
-    v = 0.98 - 0.5 * r + (t.rng.random((h, w)) - 0.5) * 0.1
+    # 1.53 (V2e) : carreaux surtout ambre (voir m_glow), cœur clair plus petit
+    v = 0.98 - 0.72 * r ** 0.7 + (t.rng.random((h, w)) - 0.5) * 0.1
     p = PAL[glass]
     idx = np.clip(np.round(v * 5), 0, 5).astype(int)
     t.rgb[gl] = p[idx][gl]
@@ -1452,9 +1455,14 @@ def gear_x(parent, name, center, r, th, mat="gold", teeth=8):
     g.box("disque_45", (cx - th / 2 + 0.25, cy - r * 0.72, cz - r * 0.72), (cx + th / 2 - 0.25, cy + r * 0.72, cz + r * 0.72),
           mat, rot=(45, 0, 0), origin=center)
     tw = max(1.0, r * 0.36)
+    # 1.53 (V2e) : les dents avaient les flancs du disque à 45° (retrait 0,25) : faces confondues, scintillement en jeu
+    # sur les pointes du losange ; chaque dent a désormais son retrait, un peu plus grand que celui du losange (0,3 puis
+    # 0,02 de plus par dent) : là où elles se croisent, la dent est cachée dans le losange, et elle ne déborde pas plus
+    # qu'avant vers la lanterne qui se balance à côté
     for k in range(teeth // 2):
         a = 360.0 / teeth * k
-        g.box("dent_%d" % k, (cx - th / 2 + 0.25, cy - r, cz - tw / 2), (cx + th / 2 - 0.25, cy + r, cz + tw / 2), mat,
+        e = 0.3 + 0.02 * k
+        g.box("dent_%d" % k, (cx - th / 2 + e, cy - r, cz - tw / 2), (cx + th / 2 - e, cy + r, cz + tw / 2), mat,
               rot=(a, 0, 0), origin=center)
     g.box("axe", (cx - th / 2 - 0.8, cy - r * 0.22, cz - r * 0.22), (cx + th / 2 + 0.8, cy + r * 0.22, cz + r * 0.22),
           "iron_plain")
@@ -1471,7 +1479,8 @@ def gear_z(parent, name, center, r, th, mat="gold", teeth=8):
     tw = max(1.0, r * 0.36)
     for k in range(teeth // 2):
         a = 360.0 / teeth * k
-        g.box("dent_%d" % k, (cx - tw / 2, cy - r, cz - th / 2 + 0.25), (cx + tw / 2, cy + r, cz + th / 2 - 0.25), mat,
+        e = 0.3 + 0.02 * k  # 1.53 (V2e) : voir gear_x
+        g.box("dent_%d" % k, (cx - tw / 2, cy - r, cz - th / 2 + e), (cx + tw / 2, cy + r, cz + th / 2 - e), mat,
               rot=(0, 0, a), origin=center)
     g.box("axe", (cx - r * 0.22, cy - r * 0.22, cz - th / 2 - 0.8), (cx + r * 0.22, cy + r * 0.22, cz + th / 2 + 0.8),
           "iron_plain")
@@ -1552,14 +1561,16 @@ def arc_z(parent, name, cx, cy, R, t, a0, a1, step, z0, z1, mat, inset=0.25):
     return out
 
 
-def chain_segments(parent, name, start, segs, wid, th, mat, side_x=None):
+def chain_segments(parent, name, start, segs, wid, th, mat, side_x=None, stagger=0.0):
     """Pièce courbée dans le plan YZ en segments inclinés (crosse de patin, pot recourbé, étrave) : depuis « start »
     (x, y, z), chaque segment (longueur, angle) part vers -Z quand l'angle vaut 0 et se relève quand il croît
-    (rotation X positive). Renvoie le point d'arrivée."""
+    (rotation X positive). Renvoie le point d'arrivée. 1.53 (V2e) : stagger rétrécit un segment sur deux (les pairs,
+    le premier compris) de stagger px : les flancs de deux segments qui se chevauchent ne sont plus confondus."""
     x, y, z = start
     for k, (L, ang) in enumerate(segs):
         a = math.radians(ang)
-        parent.box("%s_%d" % (name, k), (x - wid / 2, y - th / 2, z - L), (x + wid / 2, y + th / 2, z + 0.15 * (k > 0)), mat,
+        hw = wid / 2 - (stagger / 2 if k % 2 == 0 else 0.0)
+        parent.box("%s_%d" % (name, k), (x - hw, y - th / 2, z - L), (x + hw, y + th / 2, z + 0.15 * (k > 0)), mat,
                    rot=(ang, 0, 0) if abs(ang) > 1e-6 else None, origin=(x, y, z), seed=k % 2)
         y, z = y + L * math.sin(a), z - L * math.cos(a)
     return (x, y, z)

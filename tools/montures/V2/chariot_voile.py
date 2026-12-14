@@ -59,8 +59,10 @@ def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=(0.0,)):
     for k, c in enumerate(ch):
         t, hy, hz, L = c["t"], c["hy"], c["hz"], c["L"]
         nm = name if len(ch) == 1 else "%s_%d" % (name, k)
-        g.box(nm, (x0 + t[0], hy - L - 0.2 + t[1], hz - 0.3 + 0.02 * k + t[2]),
-              (x1 + t[0], hy + 0.1 + t[1], hz + 0.3 - 0.02 * k + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
+        # 1.53 (V2e) : un panneau sur deux déborde de 0,03 px sur les côtés (flancs confondus aux charnières)
+        dx = 0.03 * (k % 2)
+        g.box(nm, (x0 - dx + t[0], hy - L - 0.2 + t[1], hz - 0.3 + 0.02 * k + t[2]),
+              (x1 + dx + t[0], hy + 0.1 + t[1], hz + 0.3 - 0.02 * k + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
     c = ch[-1]
     t, y_end, zc = c["t"], c["hy"] - c["L"], c["hz"]
     if not tabs:
@@ -74,8 +76,9 @@ def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=(0.0,)):
         if yb >= y_bot:
             continue  # (1.53, V2b) : pas de languette ici, un cran dans le bord
         yb2 = y_end - (y_bot - yb)
-        g.box("%s_bas_%d" % (name, k), (x0 + k * w + t[0], yb2 + t[1], zc - 0.3 + t[2]),
-              (x0 + (k + 1) * w + t[0], y_end + t[1], zc + 0.3 + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
+        # 1.53 (V2e) : franges de 0,66 px d'épaisseur (0,6 : à 0,02 px des faces du dernier panneau)
+        g.box("%s_bas_%d" % (name, k), (x0 + k * w + t[0], yb2 + t[1], zc - 0.33 + t[2]),
+              (x0 + (k + 1) * w + t[0], y_end + t[1], zc + 0.33 + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
     return ch
 
 
@@ -116,7 +119,8 @@ def build():
         pm = "wood_d" if nm == "quille" else {"*": "wood_h", "up": "wood_v"}
         for sx in (-1, 1):
             xa, xb = (-hw, -hw + 1.4) if sx < 0 else (hw - 1.4, hw)
-            body.box(nm + "_flanc", (xa, y1 - hp, z0 + 0.05 * k), (xb, y1, zb - 0.05 * k), pm, rot=(0, 0, -sx * tilt),
+            # 1.53 (V2e) : retrait de 0,05 px dès le premier rang (bouts confondus avec ceux du noyau)
+            body.box(nm + "_flanc", (xa, y1 - hp, z0 + 0.05 * (k + 1)), (xb, y1, zb - 0.05 * (k + 1)), pm, rot=(0, 0, -sx * tilt),
                      origin=(sx * hw, y1, 0.5 * (z0 + zb)), seed=k % 2)
     pas = 15.0
     for k in range(6):
@@ -125,7 +129,9 @@ def build():
         zb_, yb = ZC - AZ * math.cos(fb), YC - BY * math.sin(fb)
         corde = math.hypot(za - zb_, ya - yb)
         theta = math.degrees(math.atan2(ya - yb, zb_ - za))
-        hw = demi_largeur(min(ya, yb)) - 0.3
+        # 1.53 (V2e) : le premier morceau 0,06 px plus étroit : ses flancs étaient à 0,012 px de ceux du noyau du
+        # premier rang (12,709 contre 12,697 : scintillement à la proue)
+        hw = demi_largeur(min(ya, yb)) - 0.3 - (0.06 if k == 0 else 0.0)
         body.box("proue_%d" % k, (-hw, yb, zb_ - corde - 0.5), (hw, yb + 2.6, zb_ + 0.5),
                  {"*": "wood_h", "down": "wood_h", "up": "wood_d"}, rot=(theta, 0, 0), origin=(0, yb, zb_), seed=k % 2)
     body.box("tableau", (-12.6, 15.4, 35.0), (12.6, 19.8, 36.6), {"*": "wood", "south": "wood_h+bands_gold"})
@@ -146,7 +152,8 @@ def build():
         hp = (y1 - y0) / math.cos(math.radians(tilt))
         for sx in (-1, 1):
             xa, xb = (-hw, -hw + 1.3) if sx < 0 else (hw - 1.3, hw)
-            body.box(nm + "_flanc", (xa, y1 - hp, -11.0 - 1.6 * k), (xb, y1, 33.0 - 2.0 * k), "wood_d" if k else "wood_h",
+            # 1.53 (V2e) : bouts en retrait de 0,05 px (confondus avec ceux du noyau)
+            body.box(nm + "_flanc", (xa, y1 - hp, -11.0 - 1.6 * k + 0.05), (xb, y1, 33.0 - 2.0 * k - 0.05), "wood_d" if k else "wood_h",
                      rot=(0, 0, -sx * tilt), origin=(sx * hw, y1, 11.0), seed=k % 2)
         body.box(nm + "_proue", (-hc - 0.6, y0, -16.4 + 1.6 * k), (hc + 0.6, y1, -10.6 - 1.6 * k), "wood_d",
                  rot=(-32.0 - 8 * k, 0, 0), origin=(0, y1, -10.8 - 1.6 * k))
@@ -193,7 +200,8 @@ def build():
     # lanterne sur pied, au coin arrière gauche
     body.box("lanterne_pied", (-12.0, 28.0, 29.5), (-7.0, 29.6, 34.0), "brass")
     V.lantern(body, "0", (-9.5, 41.6, 31.75), size=6.6, height=10.0, frame="iron", cap="brass", hang=1.4, glow="0")
-    body.box("lanterne_tige", (-10.1, 39.2, 31.15), (-8.9, 41.6, 32.35), "iron")
+    # 1.53 (V2e) : tige de 1,1 px (1,2 : les flancs de l'anneau de la lanterne)
+    body.box("lanterne_tige", (-10.05, 39.2, 31.2), (-8.95, 41.6, 32.3), "iron")
     body.box("lanterne_bouton", (-11.4, 41.6, 29.85), (-7.6, 44.4, 33.65), {"*": "brass", "up": "gold"})
 
     # ------------------------------------------------------------ mât, vergue (boom) et voile (sail)
@@ -244,7 +252,8 @@ def build():
         V.wheel_lug(st, nm, (cx, 5.05, -20.0), 5.0, 2.8, 4.04, lugs=6, rim_th=1.9, recess=0.4, lug="wood", rim="wood_d",
                     n_spokes=6, spoke_w=0.9, spoke_t=0.8, hub_r=1.4, hub_x=0.5, cap="iron", cap_s=1.4, cap_x=0.8,
                     bolt="steel", bolt_s=0.8, bolt_x=1.1)
-    root.box("essieu_av", (-11.0, 4.4, -20.7), (11.0, 5.8, -19.3), "iron")
+    # 1.53 (V2e) : 1,32 px de large (1,4 : les faces avant et arrière du chapeau des roues)
+    root.box("essieu_av", (-11.0, 4.4, -20.66), (11.0, 5.8, -19.34), "iron")
     root.box("pivot_av", (-2.0, 5.8, -22.0), (2.0, 8.6, -18.0), "iron_plain")
     for sx, nm in ((-1, "bl"), (1, "br")):
         # 1.53 (V2d) : grandes roues de la photo : jante de fer épaisse à huit crampons, rayons d'or, grosse croix
@@ -256,7 +265,8 @@ def build():
     root.box("essieu_ar", (-13.4, 8.85, 22.3), (13.4, 10.25, 23.7), "iron")
     V.gear_x(root, "0", (-18.2, 9.55, 23.0), 5.4, 1.4, mat="gold", teeth=8)
     # chaîne de transmission de la manivelle vers le grand engrenage
-    body.box("transmission", (-15.0, 13.6, 24.2), (-14.0, 27.6, 25.2), "iron_plain", rot=(-8, 0, 0), origin=(-14.5, 20, 24.7))
+    # 1.53 (V2e) : flanc à -14,06 (en -14, celui de la jante de la grande roue : il scintillait quand elle tourne)
+    body.box("transmission", (-15.0, 13.6, 24.2), (-14.06, 27.6, 25.2), "iron_plain", rot=(-8, 0, 0), origin=(-14.5, 20, 24.7))
 
     # ------------------------------------------------------------ places
     body.marker("seat_0", (-5.0, 22.5, 12.0))

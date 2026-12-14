@@ -49,10 +49,11 @@ def build():
         V.octo_seg(fork, "tube", (x, FY - 1.0, FZ), 20.2, 0.9, (14, 0, 0), "gold")
         fork.box("fourreau", (x - 1.1, FY - 1.2, FZ - 1.1), (x + 1.1, FY + 4.4, FZ + 1.1), "brass",
                  rot=(14, 0, 0), origin=(x, FY, FZ))
-        fork.box("collier", (x - 1.15, FY + 11.0, FZ - 1.15), (x + 1.15, FY + 12.2, FZ + 1.15), "brass",
+        # 1.53 (V2e) : collier de 1,2 px (1,15 : son dos à 0,008 px de celui du tube, scintillement)
+        fork.box("collier", (x - 1.2, FY + 11.0, FZ - 1.2), (x + 1.2, FY + 12.2, FZ + 1.2), "brass",
                  rot=(14, 0, 0), origin=(x, FY, FZ))
     fork.box("te_bas", (-4.1, FY + 16.0, FZ + 2.8), (4.1, FY + 17.2, FZ + 5.6), "gold")
-    fork.box("te_haut", (-3.8, FY + 18.0, FZ + 3.2), (3.8, FY + 19.2, FZ + 6.0), "gold")
+    fork.box("te_haut", (-3.86, FY + 18.0, FZ + 3.2), (3.86, FY + 19.2, FZ + 6.0), "gold")  # 1.53 (V2e) : 3,86 (tubes en 3,8)
     fork.box("colonne", (-1.0, FY + 17.2, FZ + 3.6), (1.0, FY + 20.6, FZ + 5.4), "iron_plain")
     # garde-boue avant (arc de fer au-dessus de la roue)
     # 1.50.2 : garde-boue en sept tronçons de 14° (arc plus rond)
@@ -203,7 +204,7 @@ def build():
     body.box("pot_bague", (1.5, 24.6, tz - 1.5), (4.5, 25.6, tz + 1.5), "brass")
     y, z = ty, tz
     for k, (L, ang) in enumerate(COL):
-        e = 0.04 * k
+        e = 0.04 * (k + 1)  # 1.53 (V2e) : le premier tronçon aussi un peu plus fin que le pot vertical
         V.octo_seg(body, "pot_col_%d" % k, (3.0, y, z), L + 0.3, 1.2 - e, (ang, 0, 0), "brass")
         if k == 1:
             body.box("pot_col_bague", (1.5, y + 0.6, z - 1.5), (4.5, y + 1.6, z + 1.5), "brass", rot=(ang, 0, 0),
