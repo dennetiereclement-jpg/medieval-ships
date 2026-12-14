@@ -443,6 +443,12 @@ public final class MontureAllure {
 	static final double ATTENTE_MAX = 0.8, ATTENTE_DESCENTE = 2.5;
 
 	/**
+	 * 1.54.10 (R14b) : le temps qui reste au moins à un pied qui attend en l'air quand l'endroit où il se pose monte d'une
+	 * marche (s) : le corps a ce temps pour monter avant qu'il se pose.
+	 */
+	static final double ATTENTE_REPRISE = 0.3;
+
+	/**
 	 * 1.52.0 : où chercher le sol sous un pied (blocs, sous et au-dessus de la monture) : le rendu le cherche entre
 	 * {@code y − GROUND_DOWN} et {@code y + GROUND_UP} ; plus bas, la patte pend.
 	 */
@@ -595,6 +601,11 @@ public final class MontureAllure {
 		 * un pied qui attend en l'air l'amasse aussi (le corps monte pour lui).
 		 */
 		final double[] fold2 = new double[4], hold = new double[4];
+		/**
+		 * 1.54.10 (R14b) : par pied levé, l'endroit où il attend de se poser a déjà changé de marche une fois (son attente est
+		 * repartie : {@link Moteur#terrain}).
+		 */
+		final boolean[] repris = new boolean[4];
 		/** 1.54.5 (R12) : par pied levé, de combien l'endroit où il va se poser est hors de portée de sa patte (px ; ≤ 0 : à portée). */
 		final double[] landMiss = new double[4];
 		/**
@@ -1157,6 +1168,8 @@ public final class MontureAllure {
 		/** Les pieds tirés de la phase (régime établi) : patte {@code i}, son mode et son décalage (dans p.dz/dx) ou son lever. */
 		private void analytic(Pieds p, int i, double phase, double move) {
 			double q = frac(phase - p.off[i]);
+			p.hold[i] = 0;
+			p.repris[i] = false;
 			if (q < p.duty) {
 				double u = q / p.duty;
 				p.mode[i] = 0;
@@ -1515,6 +1528,13 @@ public final class MontureAllure {
 					// le prend aussitôt (lissé, il restait quelques images dans la marche ou au-dessus)
 					p.gAbs[i] = m;
 				} else {
+					if (p.mode[i] != 0 && p.hold[i] > 0 && m > p.gAbs[i] + SAUT_SOL && !p.repris[i]) {
+						// 1.54.10 (R14b) : un pied qui attend en l'air, et dont la cible (que le corps emporte) passe le bord d'une
+						// marche : la première fois, il lui reste au moins ATTENTE_REPRISE à attendre que le corps monte (une tortue
+						// dont l'attente s'achevait là se posait 5 px dans la marche)
+						p.repris[i] = true;
+						p.hold[i] = Math.min(p.hold[i], ATTENTE_MAX - ATTENTE_REPRISE);
+					}
 					p.gAbs[i] += (m - p.gAbs[i]) * (p.mode[i] == 0 ? kp : kl);
 				}
 				// le pied levé se pose tout entier d'un côté du bord
@@ -2039,6 +2059,7 @@ public final class MontureAllure {
 			p.miss[i] = 0;
 			p.fold2[i] = 0;
 			p.hold[i] = 0;
+			p.repris[i] = false;
 			p.mode[i] = 1;
 			p.sz[i] = p.dz[i];
 			p.sx[i] = p.dx[i];
