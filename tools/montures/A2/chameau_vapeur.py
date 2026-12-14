@@ -29,6 +29,7 @@ et le canon s'affine vers elle : plus aucune fente entre leg_* et leg_*_low au r
 (rendu.fentes). Bosse et lanterne gardées : elles suivent déjà la case.
 """
 import montlib
+from roues import roue
 import rond_v2 as R
 
 ID = "chameau_vapeur"
@@ -55,6 +56,9 @@ MATS.update({
     "fur": R.peint(R.palette("a27442"), arriere=0.9),
     "fur_shade": R.peint(R.palette("8a6038"), arriere=0.7),
     "fur_dark": R.peint(R.palette("543a24"), poils=1 / 60.0),
+    # (1.53, A2) museau et lèvres fauve clair : sur la photo, le bout du museau est nettement plus clair que la tête
+    "fur_muzzle": R.peint(R.palette("d2a068"), arriere=0.9),
+    "fur_muzzle_shade": R.peint(R.palette("b08458"), arriere=0.7),
     # pattes : fauve plus gris que le cou ; genoux et jarrets calleux sombres et rêches ; pieds à deux doigts, coussinet
     "fur_leg": R.peint(R.palette("7c5c3a"), cellule=6, tache=0.4),
     "fur_knee": R.peint(R.palette("4a3626"), cellule=4, tache=0.6, grain=0.6, poils=1 / 30.0),
@@ -78,6 +82,9 @@ MATS.update({
 # (en haut), en huit pas réguliers, sans dégradé vertical ni arête sombre. 1.51 (V2) : peint (taches, traits de poil,
 # devant plus clair, arrière plus sombre), toujours sans liseré ni dégradé vertical : les tronçons se raccordent
 NC = 8
+# (1.53, A2) matières du museau et de la mâchoire ; collier : demi-largeur, bas, avant et arrière
+MUZ, MUZ_B = "fur_muzzle", "fur_muzzle_shade"
+CX, CY, CZ = 3.25, 34.0, (-20.3, -12.2)
 MATS.update({"fur_cou%d" % i: R.peint(R.palette(R.degrade("a87a4a", "926a42", i / (NC - 1))), grad=0, biseau=0,
                                       tache=0.35, tons={"north": 1.7, "west": 2.0, "east": 2.0, "south": 2.4, "up": 2.0,
                                                         "down": 2.0})
@@ -190,8 +197,10 @@ def build():
         g = "gear_x_" + ("1" if s == "l" else "2")
         gx = sx * 7.7
         m.bone(g, (gx, 16.6, -3.0), B)
-        m.gear(g, "engrenage_" + s, (gx, 16.6, -3.0), "x", 3.2, 0.8, mat="gold", teeth=8, segs=16, ring=1.2, tooth=(1.2, 1.15),
-               hub_mat="wood_dark")
+        # (1.53, A2) roues.roue : jante aux segments tangents (montlib.gear d'axe x les tournait en rayons), mêmes réglages ;
+        # dents rentrées de 0,1 px de plus : bien tournées, leurs coins touchaient le bord du caparaçon (engrenage à 33°)
+        roue(m, g, "engrenage_" + s, (gx, 16.6, -3.0), 3.2, ring=1.2, thick=0.8, dent=(1.2, 1.15), mat="gold", croix="wood_dark",
+             n=16, dents=8, entre=True, moyeu=1.088, retrait=0.25)
         m.box(g, "engrenage_centre_" + s, (min(gx, gx + sx * 0.7), 16.1, -3.5), (max(gx, gx + sx * 0.7), 17.1, -2.5), "brass")
         # sacoches arrière arrondies, à rabat
         xi2, xo2 = sx * 7.2, sx * 9.0
@@ -264,9 +273,12 @@ def build():
                       [(8.2, 11.0), (7.9, 10.6), (7.4, 9.4), (6.8, 8.2), (6.2, 7.6), (5.6, 6.6)], 8)
     # 1.50.3 (V2, passe 4) : un ton par tronçon, du poitrail à la tête, sans strie (MATS « fur_cou* »)
     R.tube(m, N, "cou", cp, cs, "fur", mats=["fur_cou%d" % i for i in range(NC)], c=0.3, ext=0.12, ext_debut=0.0)
-    m.box(N, "collier", (-3.45, 29.6, -20.3), (3.45, 31.0, -11.4), "halter")  # 1.51 (V2) : suit le cou retouché
+    # (1.53, A2) collier remonté du milieu du cou au haut du cou, juste sous la tête, comme la sangle sombre de la photo
+    # (même jeu autour du cou qu'en 1.51)
+    m.box(N, "collier", (-CX, CY, CZ[0]), (CX, CY + 1.4, CZ[1]), "halter")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(N, "collier_rivet_" + s, (min(sx * 3.45, sx * 3.85), 29.8, -17.4), (max(sx * 3.45, sx * 3.85), 30.8, -16.4), "bronze")
+        m.box(N, "collier_rivet_" + s, (min(sx * CX, sx * (CX + 0.4)), CY + 0.2, -17.3), (max(sx * CX, sx * (CX + 0.4)), CY + 1.2, -16.3),
+              "bronze")
     # chaîne dorée en guirlande sous la base du cou, devant le poitrail (case 09), portée par le cou
     pts = [(-4.5, 18.6, -15.4), (-4.2, 14.8, -17.8), (-1.5, 13.6, -18.5), (1.5, 13.6, -18.5), (4.2, 14.8, -17.8),
            (4.5, 18.6, -15.4)]
@@ -285,7 +297,7 @@ def build():
         m.rbox(H, "nuque", (-2.9, 39.2, -16.2), (2.9, 44.8, -15.0), "fur_shade", c=0.8, axis="x", corners=[(1, 1), (1, -1)])
         m.box(H, "arcade", (-3.5, 43.0, -22.3), (3.5, 43.8, -19.2), "fur_shade")
         MR = dict(rot=(-8, 0, 0), origin=(0, 40.9, -22.0))  # 1.51 (V2) : museau moins tombant (case 09)
-        m.rbox(H, "museau", (-2.7, 38.8, -29.0), (2.7, 43.0, -21.8), "fur", c=1.2, corners="top", cb=0.7, **MR)
+        m.rbox(H, "museau", (-2.7, 38.8, -29.0), (2.7, 43.0, -21.8), MUZ, c=1.2, corners="top", cb=0.7, **MR)
         m.box(H, "muserolle", (-2.95, 38.6, -26.1), (2.95, 43.25, -25.0), "halter", **MR)
         for s, sx in (("l", -1), ("r", 1)):
             m.box(H, "narine_" + s, (min(sx * 0.6, sx * 2.0), 41.0, -29.2), (max(sx * 0.6, sx * 2.0), 41.8, -28.95), "nose_dark", **MR)
@@ -305,8 +317,8 @@ def build():
             m.box(e, "oreille_creux_" + s, (min(sx * 2.2, sx * 3.2), 44.9, -16.6), (max(sx * 2.2, sx * 3.2), 45.7, -16.4), "fur_dark")
         m.bone("jaw", (0, 39.2, -22.2), H)
         JR = dict(rot=(-20, 0, 0), origin=(0, 39.2, -22.2))
-        m.box("jaw", "machoire", (-2.3, 37.8, -28.4), (2.3, 39.4, -22.0), "fur_shade", **JR)
-        m.box("jaw", "levre_pendante", (-2.0, 37.2, -27.2), (2.0, 37.9, -24.4), "fur_shade", **JR)
+        m.box("jaw", "machoire", (-2.3, 37.8, -28.4), (2.3, 39.4, -22.0), MUZ_B, **JR)
+        m.box("jaw", "levre_pendante", (-2.0, 37.2, -27.2), (2.0, 37.9, -24.4), MUZ_B, **JR)
         # lanterne sous le bout du museau, au bout d'une chaînette de trois maillons (case 09)
         # petite potence de laiton sous le bout du museau, qui porte la lanterne un peu devant
         # 1.51 (V2) : lanterne plus basse, un peu plus près de la gorge, au bout d'une chaînette plus longue (case 09)

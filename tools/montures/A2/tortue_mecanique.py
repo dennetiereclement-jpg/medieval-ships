@@ -44,6 +44,7 @@ marquées (peintre « plaque_dome » de rond_v2.py : liseré clair en bas, joint
 écailles hexagonales disparaissent. Le tapis et les deux places montent de 1,5 px (seat_0, seat_1).
 """
 import montlib
+from roues import roue
 import rond_v2 as R
 
 ID = "tortue_mecanique"
@@ -110,12 +111,18 @@ MATS.update({
 # moussu à grosses écailles ; bec plus clair
 _PL = dict(mix=0.75, joints=0.25, joint_k=0.84, joint=0.68)
 MATS.update({
-    "dome_bas": ("plaque_dome", dict(base="5e4824", spots=[("7a7430", 0.30, 2, 4), ("4a3a1e", 0.22, 2, 3), ("8e8638", 0.12, 2, 3)],
-                                     bord="a88a5a", **_PL)),
-    "dome": ("plaque_dome", dict(base="645026", spots=[("848030", 0.34, 2, 4), ("503e1e", 0.20, 2, 3), ("9a923c", 0.14, 2, 3)],
-                                 bord="b0925e", **_PL)),
-    "dome_haut": ("plaque_dome", dict(base="6c5628", spots=[("8e8836", 0.38, 2, 4), ("584420", 0.18, 2, 3), ("a49a42", 0.16, 2, 3)],
-                                      bord="b49862", **_PL)),
+    # (1.53, A2) taches tirées de l'olive-citron vers l'ocre olive (photo : rouge/vert 1,4 au milieu, 1,55 en haut, contre
+    # 1,05 pour les taches de la 1.52), étage du haut ocre comme le dit la case ; liserés moins clairs (ils dessinaient
+    # un quadrillage plus marqué que sur la photo)
+    "dome_bas": ("plaque_dome", dict(base="5e4624", spots=[("7e6c2e", 0.30, 2, 4), ("4a3a1e", 0.22, 2, 3), ("927c36", 0.12, 2, 3)],
+                                     bord="9c8052", **_PL)),
+    "dome": ("plaque_dome", dict(base="664c24", spots=[("8a742e", 0.34, 2, 4), ("503c1c", 0.20, 2, 3), ("a08838", 0.14, 2, 3)],
+                                 bord="a08454", **_PL)),
+    "dome_haut": ("plaque_dome", dict(base="6e4c24", spots=[("96722e", 0.36, 2, 4), ("543c1c", 0.20, 2, 3), ("aa843a", 0.14, 2, 3)],
+                                      bord="a48656", **_PL)),
+    # (1.53, A2) mousse vert olive au lieu de vert-jaune : la photo n'a presque pas de tons verts (rouge/vert 1,1 à 1,25
+    # pour les plus verts), les plaques de mousse de la 1.52 faisaient des carrés citron
+    "moss": ("marbre", dict(base="806a2c", spots=[("947a34", 0.34, 2, 3), ("625224", 0.20, 2, 3), ("a48a3c", 0.10, 2, 2)], mix=0.7)),
     "skin_leg_haut": R.peint(R.palette("666034"), ecailles=(4, 3), ecailles_k=1.0, poils=0, tache=0.8, cellule=3),
     "skin_leg": R.peint(R.palette("8e7050"), ecailles=(4, 3), ecailles_k=0.9, poils=0, tache=0.45, cellule=5),
     "beak": R.peint(R.palette("b89a6a"), poils=0, tache=0.3, cellule=5, biseau=0.6),
@@ -311,7 +318,9 @@ def build():
             m.box(B, "chaudiere_barreau_%s%d" % (s, i), (min(sx * 14.0, sx * 14.25), 16.5, zc + dz), (max(sx * 14.0, sx * 14.25), 21.1, zc + dz + 0.3), "iron")
         g = "gear_x_" + ("1" if s == "l" else "2")
         m.bone(g, gc, B)
-        m.gear(g, "roue_chaudiere_" + s, gc, "x", 4.2, 0.8, mat="gold", teeth=8, segs=12, ring=0.95, tooth=(1.2, 1.0), hub=False)
+        # (1.53, A2) roues.roue : jante aux segments tangents (montlib.gear d'axe x les tournait en rayons), mêmes réglages
+        roue(m, g, "roue_chaudiere_" + s, gc, 4.2, ring=0.95, thick=0.8, dent=(1.2, 1.0), mat="gold", n=12, dents=8, entre=True,
+             hub=False, retrait=0.15)
         # évent de laiton au-dessus de la chaudière (smoke_0 à gauche, smoke_1 à droite)
         vx = sx * 11.8
         m.box(B, "event_pied_" + s, (vx - 0.9, 23.4, zc - 0.9), (vx + 0.9, 24.0, zc + 0.9), "bronze")
