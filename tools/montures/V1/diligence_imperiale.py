@@ -56,7 +56,8 @@ def remap(bone, fx, fy):
 
 
 def build():
-    m = L.Model(MID, vtex.Atlas(13))
+    # 1.53.5 (revue en jeu) : vitres eclairees de l'interieur (os glow_*), materiau ajoute a la fin de l'atlas
+    m = L.Model(MID, vtex.Atlas(13, extra={"window_lit": (20, 28, vtex.p_window_lit)}))
     root = m.root
     body = m.bone("body", root, (0, YF, 0))
 
@@ -99,7 +100,7 @@ def build():
         sym(body, "cadre_pan", XW, XW + 0.05, 1.74, 1.78, z0 - 0.04, z1 + 0.04, "trim")
         sym(body, "cadre_pan", XW, XW + 0.05, YF + 0.06, 1.74, z0 - 0.04, z0, "trim")
         sym(body, "cadre_pan", XW, XW + 0.05, YF + 0.06, 1.74, z1, z1 + 0.04, "trim")
-        sym(body, "vitre", XW, XW + 0.02, YW0, YW1, z0, z1, {"all": "gold", "out": "window"})
+        sym(body, "glow_vitre", XW, XW + 0.02, YW0, YW1, z0, z1, {"all": "gold", "out": "window_lit"})
         sym(body, "cadre_v", XW, XW + 0.06, YW0 - 0.05, YW0, z0 - 0.05, z1 + 0.05, "trim")
         sym(body, "cadre_v", XW, XW + 0.06, YW1, YW1 + 0.05, z0 - 0.05, z1 + 0.05, "trim")
         sym(body, "cadre_v", XW, XW + 0.06, YW0, YW1, z0 - 0.05, z0, "trim")
@@ -109,7 +110,7 @@ def build():
             {"all": "redcloth", "down": "trim_h"})
     # porte vitree au milieu de chaque flanc
     sym(body, "porte", XW, XW + 0.03, YF + 0.04, 2.4, -0.34, 0.34, {"all": "mbeam", "out": "door"})
-    sym(body, "vitre_porte", XW + 0.03, XW + 0.045, 1.92, 2.28, -0.2, 0.2, {"all": "gold", "out": "window"})
+    sym(body, "glow_vitre_porte", XW + 0.03, XW + 0.045, 1.92, 2.28, -0.2, 0.2, {"all": "gold", "out": "window_lit"})
     sym(body, "cadre_porte", XW + 0.03, XW + 0.07, 1.88, 1.92, -0.24, 0.24, "trim")
     sym(body, "cadre_porte", XW + 0.03, XW + 0.07, 2.28, 2.32, -0.24, 0.24, "trim")
     sym(body, "cadre_porte", XW + 0.03, XW + 0.07, 1.92, 2.28, -0.24, -0.2, "trim")
@@ -153,7 +154,7 @@ def build():
                 m.box(cb, "embrasse", (lo, 2.06, zc - 0.11), (hi, 2.12, zc + 0.11), "gold")
                 nc += 1
     # face avant : petite vitre ; face arriere : embleme peint
-    m.box(body, "vitre_av", (-0.4, 2.05, ZC0 - 0.02), (0.4, 2.55, ZC0), {"all": "gold", "north": "window"})
+    m.box(body, "glow_vitre_av", (-0.4, 2.05, ZC0 - 0.02), (0.4, 2.55, ZC0), {"all": "gold", "north": "window_lit"})
     for (x0, x1, y0, y1) in ((-0.44, 0.44, 2.01, 2.05), (-0.44, 0.44, 2.55, 2.59), (-0.44, -0.4, 2.05, 2.55),
                              (0.4, 0.44, 2.05, 2.55)):
         m.box(body, "cadre_av", (x0, y0, ZC0 - 0.05), (x1, y1, ZC0), "trim")

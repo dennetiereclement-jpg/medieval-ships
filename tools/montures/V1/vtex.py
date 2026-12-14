@@ -760,6 +760,40 @@ def p_window_stained(cv):
     cv.jitter(2)
 
 
+def p_window_lit(cv):
+    """1.53.5 (revue en jeu) : vitrail de la diligence eclaire de l'interieur, pour une vitre lumineuse (os glow_*) qui
+    se voit la nuit comme sur la photo : lampe chaude au plafond, passager en ombre, banquette, plombs et coin de
+    verres de couleur. Plus sombre qu'une lanterne : c'est une piece eclairee, pas une flamme."""
+    w, h = cv.w, cv.h
+    rng = cv.rng
+    for j in range(h):
+        for i in range(w):
+            x, y = (i + 0.5) / w, (j + 0.5) / h
+            d = math.hypot((x - 0.38) * 1.3, y - 0.22)
+            c = mix(rgb("f2c27a"), rgb("c47a34"), min(1, d * 1.5))       # lampe du plafond, a gauche
+            if y > 0.66:
+                c = mix(rgb("8a4a20"), rgb("5e3016"), (y - 0.66) / 0.34)  # dossier de banquette
+            cv.px(i, j, c)
+    cx = int(w * 0.64)                                                    # passager (tete et epaules) en ombre
+    for j in range(int(h * 0.36), h):
+        for i in range(w):
+            dx = abs(i - cx)
+            if (j < h * 0.54 and math.hypot(dx, j - h * 0.45) < w * 0.14) or (j >= h * 0.56 and dx < w * 0.26):
+                cv.px(i, j, mix(rgb("4a2a18"), rgb("6e3c20"), j / h))
+    for j in range(h):                                                    # plombs en losanges, legers
+        for i in range(w):
+            if (i + j) % 7 == 0 and rng.random() < 0.5:
+                cv.blend(i, j, PAL["iron_dd"], 0.3)
+    for i in range(w):                                                    # imposte de verres de couleur
+        for j in range(0, max(2, h // 9)):
+            cv.px(i, j, (rgb("b8322a"), rgb("e0a83a"), rgb("3c6a9a"))[(i // 3) % 3])
+    for j in range(h):
+        cv.px(w // 2, j, mix(PAL["iron_dd"], PAL["gold_d"], 0.3))
+    for i in range(w):
+        cv.px(i, h // 3, mix(PAL["iron_dd"], PAL["gold_d"], 0.3))
+    cv.jitter(2)
+
+
 # ---------------------------------------------------------------- lion heraldique
 _LION_SHAPES = [
     # (forme, parametres) en coordonnees normalisees (x vers la droite, y vers le bas) ; lion rampant tourne a gauche

@@ -39,12 +39,17 @@ blancs ; griffes grises au lieu de noires ; pieds avant un peu plus grands, plus
 arrière, qui passent près du traîneau, ne changent pas. IoU 0,821 -> 0,823.
 """
 import math
+import os
+import sys
 
 import numpy as np
 
 import montlib
 from pieces import SIDES, arc_band, arc_plates, bedroll, saddle
 from rond_v1 import bloc, masse, metal_propre, peindre, pied, touffe_ronde, troncon
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
+import scintillement  # noqa: E402  (1.53.5 : faces confondues, outil partagé de l'équipe V1)
 
 ID = "loup_vapeur"
 
@@ -361,6 +366,8 @@ def build():
     t3 = m.bone("tail_3", t2, P[2])
     poil(masse(m, t3, "queue_3", (P[2] + P[3]) / 2, (TB[0], TB[1], float(np.linalg.norm(P[3] - P[2])) / 2 + 0.6), "fur",
                rot=_aim(P[3] - P[2]), sec=8, bouts=(0.2, 0.45), sec_bout=(2,), echelons=((1.0, 0.6),)), base=FUR_CLAIR)
+    # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, revers des engrenages, collerette, cheminées)
+    scintillement.corriger_montlib(m)
     return m
 
 
