@@ -505,12 +505,43 @@ entre la 1.53.3 et la 1.54.0 :
 | Moto | −0,66 | −1,22 | −1,38 à 1,89 | sans changement |
 | Traîneau | −0,60 (−1,12 avant le timon long) | −1,00 | −2,13 à 4,81 | −2,13 à 2,32 |
 
+**Les bêtes attelées en virage.** Une bête attelée tourne autour du pivot du véhicule, pas autour d'elle-même : quand le
+véhicule tourne, le sol file de côté sous ses pieds posés. Depuis la 1.51, ce bras valait toujours 0 dans
+`MontureEntity.gaitTick` (la position de la bête était lue dans le mauvais sens). Ses pieds tournaient donc autour de son
+centre et glissaient de côté de tout le virage. En 1.54.0, `MontureMotion.animalTurnPivot` donne la distance entre la
+première bête et le pivot du véhicule : 3,88 blocs pour la charrette, 3,94 pour le chariot marchand, 4,75 pour le
+traîneau, 5,20 pour la diligence, 5,35 pour le chariot bâché, 5,60 pour le chariot grue et 6,25 pour le fourgon.
+
+Avec tout ce bras, au pas et la barre à fond, une bête marche presque en crabe. Ses pas se croisaient et elle trottinait à
+près de sept foulées par seconde. Deux fonctions pures de `MontureAllure` la bornent :
+
+- `turnStride` raccourcit la foulée : en travers, un pied posé balaie au plus `SIDE_STEP` (0,75) fois l'écart entre ses
+  pieds gauche et droit ;
+- `turnGait` garde la cadence sous `TURN_CADENCE` (1,6) fois la plus vive de sa taille, et jamais sous celle qu'elle aurait
+  sans pivot. Au-delà, le pivot que suivent ses pieds se rapproche d'elle juste assez, et le reste glisse un peu de côté.
+
+La phase (l'entité) et la pose (le rendu) passent par le même `turnGait`. Sans pivot, pour une monture montée, rien ne
+change. Mesures sur les sept attelages, au banc d'essai, après 4 s de virage établi, la barre à fond (ce qui glisse
+encore de côté, en blocs par seconde) :
+
+| Allure | Avant (pivot 0) | 1.54.0 |
+|---|---|---|
+| Sur place | 1,9 à 2,6 | 0 à 0,5 |
+| Demi-pas | 2,7 à 3,7 | 0 à 1,8 |
+| Pas | 5,5 à 7,5 | 2,9 à 5,7 |
+| Double du pas | 5,5 à 7,5 | 0 à 4,2 |
+
+Les pieds posés suivent le sol : ils glissent de 5,3 % au plus sur place et de 2,9 % au plus en marche. L'écart entre les
+pieds gauche et droit ne tombe jamais sous le quart de l'écart au repos. La cadence reste sous 4 foulées par seconde, la
+foulée entre 0,72 et 1 fois la normale, et aucun os ne sort de ses bornes. `MontureAtteleVirageTest` (JUnit) le vérifie.
+
 **Limites (1.54.0).** Personne n'a rien vu en jeu. Ces fichiers ne se compilent qu'en intégration : le tick de l'effort
-(`MontureEntity`), son branchement et celui du sol de la tête dans le rendu (`MontureRenderer`), les particules
+et le pivot des bêtes attelées (`MontureEntity`), son branchement et celui du sol de la tête dans le rendu (`MontureRenderer`), les particules
 (`MontureClientFx`) et le gué (`MontureVieClient`). L'effort ne connaît que la pente de la route, pas la charge réelle des
 coffres. Le pivot et la boîte sont vérifiés par `MonturePivotTest` et `MontureEssieuTest` (JUnit) : le pivot ne bouge pas
 quand on allonge les brancards, il est sur l'essieu, et le rendu tourne autour du même pivot que le serveur. En jeu, un
-attelage qui tourne sur place balaie maintenant plus large autour de son essieu arrière : personne ne l'a vu.
+attelage qui tourne sur place balaie maintenant plus large autour de son essieu arrière, et ses bêtes en font le tour à
+pied : personne ne l'a vu.
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 

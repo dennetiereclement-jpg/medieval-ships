@@ -308,10 +308,99 @@ public final class MontureAllure {
 	 * @param pivot la distance (blocs) du centre du virage derrière la bête (un animal attelé tourne avec son véhicule), 0
 	 */
 	public static double tickStep(MontureFiche f, MontureModelInfo info, Moteur engine, double speed, double turn, double ratio, double pivot) {
+		return tickStep(f, info, engine, speed, turn, ratio, pivot, 1);
+	}
+
+	/**
+	 * 1.54.0 (R5) : la même avance, avec la foulée multipliée par {@code strideScale} (l'effort d'un animal attelé,
+	 * {@link MontureEffort#strideScale}) puis raccourcie en virage comme la pose la raccourcit ({@link Moteur#turnStride}) :
+	 * la phase avance du chemin que font ses pieds, ses pieds posés ne glissent pas.
+	 */
+	public static double tickStep(MontureFiche f, MontureModelInfo info, Moteur engine, double speed, double turn, double ratio, double pivot,
+			double strideScale) {
 		boolean legs = engine != null && engine.hasLegs();
-		double stride = legs ? engine.stride(ratio, walkRatio(f)) : stride(f, info, ratio);
+		double k = strideScale > 0 ? strideScale : 1;
+		double stride = (legs ? engine.stride(ratio, walkRatio(f)) : stride(f, info, ratio)) * k;
 		double reach = legs ? engine.reach() : 0.5 * Math.max(0.5, f.hauteur()) * f.echelle();
-		return phaseStep(speed, turn, stride, reach + Math.max(0, pivot));
+		double lever = Math.max(0, pivot);
+		if (legs) {
+			double[] g = new double[2];
+			engine.turnGait(stride, speed, turn, pivot, ratio, walkRatio(f), g);
+			lever = g[0];
+			stride = g[1];
+		}
+		return phaseStep(speed, turn, stride, reach + lever);
+	}
+
+	/** 1.54.0 (R5) : la part de l'écart de ses pieds gauche et droit qu'un pied posé balaie au plus en travers (ses pas ne se croisent pas). */
+	public static final double SIDE_STEP = 0.75;
+	/** 1.54.0 (R5) : la cadence la plus vive d'une bête attelée en virage, en parts de sa cadence la plus vive ({@link #cadenceMax}). */
+	public static final double TURN_CADENCE = 1.6;
+
+	/**
+	 * 1.54.0 (R5) : la foulée d'une bête attelée dans un virage. Elle tourne autour du pivot du véhicule, à {@code pivot}
+	 * blocs devant lui : ses pieds posés filent de côté (la part {@code sin} de leur chemin, avec le bras {@code reach + pivot}).
+	 * Un pied posé balaie {@code duty × foulée} ; en travers, au plus {@link #SIDE_STEP} fois l'écart {@code track} de ses
+	 * pieds gauche et droit : au-delà, la foulée raccourcit (des pas plus courts et plus vifs), pour que ses pas ne se
+	 * croisent pas. Sans pivot (une monture montée), la foulée ne change pas.
+	 *
+	 * @param stride la foulée (blocs par cycle)
+	 * @param speed  la vitesse du véhicule (blocs par tick)
+	 * @param turn   le virage (degrés par tick)
+	 * @param reach  la distance des pieds au centre de la bête (blocs)
+	 * @param pivot  la distance du centre du virage derrière la bête (blocs)
+	 * @param duty   la part d'appui d'un pied
+	 * @param track  l'écart en travers de ses pieds gauche et droit (blocs)
+	 */
+	public static double turnStride(double stride, double speed, double turn, double reach, double pivot, double duty, double track) {
+		if (!(pivot > 0) || !(track > 0) || !(stride > 0)) {
+			return stride;
+		}
+		double side = Math.toRadians(Math.min(20, Math.abs(turn))) * (Math.max(0, reach) + pivot);
+		double path = Math.sqrt(speed * speed + side * side);
+		if (path < 1e-6) {
+			return stride;
+		}
+		double sin = side / path;
+		double cap = SIDE_STEP * track / (Math.max(0.2, duty) * Math.max(1e-3, sin));
+		return Math.min(stride, cap);
+	}
+
+	/**
+	 * 1.54.0 (R5) : ce que suivent les pieds d'une bête attelée dans un virage : {pivot, foulée} dans {@code out}. Elle tourne
+	 * autour du pivot du véhicule ({@code pivot} blocs derrière elle) : ses pieds posés filent de côté, sa foulée raccourcit
+	 * pour que ses pas ne se croisent pas ({@link #turnStride}). Sa cadence reste sous {@link #TURN_CADENCE} fois la plus vive
+	 * de sa taille ({@code cadenceMax}, foulées par seconde ; jamais sous celle qu'elle aurait sans pivot) : dans un virage
+	 * trop serré pour elle (au pas, la barre à fond, à cinq blocs du pivot), le pivot que suivent ses pieds se rapproche
+	 * d'elle juste assez, et ses pieds glissent un peu de côté plutôt que de trottiner à huit foulées par seconde.
+	 */
+	public static void turnGait(double stride, double speed, double turn, double reach, double pivot, double duty, double track, double cadenceMax,
+			double[] out) {
+		double full = Math.max(0, pivot);
+		out[0] = full;
+		out[1] = stride;
+		if (!(full > 0) || !(track > 0) || !(stride > 0)) {
+			return;
+		}
+		double r = Math.max(0, reach);
+		double limit = Math.max(TURN_CADENCE * Math.max(0.3, cadenceMax) / 20, phaseStep(speed, turn, stride, r));
+		double st = turnStride(stride, speed, turn, r, full, duty, track);
+		if (phaseStep(speed, turn, st, r + full) <= limit) {
+			out[1] = st;
+			return;
+		}
+		// la cadence croît avec le pivot (plus de chemin, une foulée plus courte) : le plus grand pivot sous la limite
+		double lo = 0, hi = full;
+		for (int i = 0; i < 24; i++) {
+			double mid = (lo + hi) / 2;
+			if (phaseStep(speed, turn, turnStride(stride, speed, turn, r, mid, duty, track), r + mid) <= limit) {
+				lo = mid;
+			} else {
+				hi = mid;
+			}
+		}
+		out[0] = lo;
+		out[1] = turnStride(stride, speed, turn, r, lo, duty, track);
 	}
 
 	/** La vitesse d'un animal attelé rapportée à sa propre course (ses pattes vont à la vitesse du véhicule). */
@@ -449,6 +538,8 @@ public final class MontureAllure {
 		final double[] path = new double[4];
 		/** L'allure qui s'installe (1) ou s'éteint (0), la compression d'une réception, les secondes passées à l'arrêt. */
 		double move, land, rest;
+		/** 1.54.0 (R5) : la distance du centre du virage derrière la bête que ses pieds suivent ({@link Moteur#turnGait}, blocs). */
+		double pivot;
 		/** La vitesse (part de la course) lissée : le corps se penche dans un virage selon elle, sans à-coup. */
 		double rs;
 		// --- les calculs d'une pose (réutilisés)
@@ -715,6 +806,8 @@ public final class MontureAllure {
 		final double r2z, r2x;
 		/** La vitesse de course de la fiche (blocs par seconde) et la cadence la plus vive de ce modèle ({@link #cadenceMax}). */
 		final double course, cadenceMax;
+		/** 1.54.0 (R5) : {pivot, foulée} d'une bête attelée en virage, sans allocation par image. */
+		private final double[] turnOut = new double[2];
 
 		Moteur(BbModel model, MontureFiche fiche, BbModel.Bone body, BbModel.Bone[] legs, BbModel.Bone[] knees) {
 			this.style = MontureAllure.style(fiche);
@@ -826,6 +919,20 @@ public final class MontureAllure {
 			return reachPx / k16;
 		}
 
+		/**
+		 * 1.54.0 (R5) : l'écart en travers de ses pieds gauche et droit (blocs ; le plus étroit des deux bipèdes avant et
+		 * arrière), 0 sans paire : un pied posé qui balaie de côté plus que cela croise l'autre.
+		 */
+		public double track() {
+			double t = Double.MAX_VALUE;
+			for (int i = 0; i + 1 < 4; i += 2) {
+				if (pattes[i] != null && pattes[i + 1] != null) {
+					t = Math.min(t, Math.abs(pattes[i].fx - pattes[i + 1].fx));
+				}
+			}
+			return t == Double.MAX_VALUE ? 0 : t / k16;
+		}
+
 		/** Ce qu'une patte tendue gagne sur sa hauteur (≥ 1). */
 		public double slack() {
 			return slack;
@@ -849,6 +956,16 @@ public final class MontureAllure {
 		 */
 		public double duty(double ratio, double walkRatio) {
 			return count == 0 ? field(style, gait(ratio, walkRatio), DUTY) : plan(ratio, walkRatio, true);
+		}
+
+		/**
+		 * 1.54.0 (R5) : le pivot et la foulée que suivent les pieds d'une bête attelée dans un virage
+		 * ({@link MontureAllure#turnGait}), avec sa part d'appui à cette vitesse (comme la pose la prend : celle du pas en
+		 * reculant), la distance de ses pieds, leur écart et sa cadence la plus vive.
+		 */
+		public void turnGait(double stride, double speed, double turn, double pivot, double ratio, double walkRatio, double[] out) {
+			double duty = speed < -1e-4 ? field(style, 0, DUTY) : duty(Math.abs(ratio), walkRatio);
+			MontureAllure.turnGait(stride, speed, turn, reach(), pivot, duty, track(), cadenceMax, out);
 		}
 
 		/** La cadence la plus vive de ce modèle (foulées par seconde). */
@@ -947,10 +1064,15 @@ public final class MontureAllure {
 				p.cz[i] = pattes[i] != null ? lerp4(center[i], g) : 0;
 			}
 			double stride = s.stride > 0.01 ? s.stride : stride(ratio, s.walkRatio);
-			p.rate = phaseStep(s.speed, s.turn, stride, reach() + Math.max(0, s.pivot));
+			// 1.54.0 (R5) : une bête attelée en virage suit le pivot du véhicule et raccourcit sa foulée (ses pas ne se
+			// croisent pas), comme sa phase avance ({@link MontureAllure#tickStep})
+			turnGait(stride, s.speed, s.turn, s.pivot, ratio, s.walkRatio, turnOut);
+			p.pivot = turnOut[0];
+			stride = turnOut[1];
+			p.rate = phaseStep(s.speed, s.turn, stride, reach() + p.pivot);
 			// le chemin du sol sous chaque pied pendant un appui (px)
 			double w = Math.toRadians(clamp(s.turn, -20, 20));
-			double zc = s.pivot * k16;
+			double zc = p.pivot * k16;
 			double t = p.rate > 1e-6 ? p.duty / p.rate : 0;
 			for (int i = 0; i < 4; i++) {
 				Patte pt = pattes[i];
@@ -1028,7 +1150,7 @@ public final class MontureAllure {
 			p.frameDt = dt;
 			double dd = (dist - p.lastDist) * k16;
 			double dpsi = Math.toRadians(clamp(s.turn, -20, 20)) * dt * 20;
-			double zc = s.pivot * k16;
+			double zc = p.pivot * k16;
 			double dPh = Math.max(0, ph - p.lastPhase);
 			boolean moving = Math.abs(s.speed) > 2e-3 || Math.abs(s.turn) > 0.25;
 			double cp = Math.cos(dpsi), sp = Math.sin(dpsi);

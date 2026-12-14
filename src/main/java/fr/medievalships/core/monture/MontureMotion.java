@@ -136,6 +136,17 @@ public final class MontureMotion {
 	public static final double PIVOT_BACK = 0.28;
 
 	/**
+	 * 1.54.0 (équipe R, R5) : la distance (blocs) du centre du virage derrière les animaux attelés d'un véhicule : leur place
+	 * ({@link #animalPositions}, la première ; ils vont par paires de front) moins le pivot du véhicule ({@link #pivotZ},
+	 * son essieu arrière). Leurs pieds la lisent : un animal attelé tourne avec son véhicule, autour de ce pivot. 0 sans
+	 * animal (ou s'il était derrière le pivot).
+	 */
+	public static double animalTurnPivot(MontureFiche f, MontureModelInfo info) {
+		List<double[]> pos = animalPositions(f, info);
+		return pos.isEmpty() ? 0 : Math.max(0, pos.get(0)[2] - pivotZ(f, info));
+	}
+
+	/**
 	 * Où se tient chaque animal d'un véhicule attelé, dans le repère local du jeu (blocs, +z vers l'avant) : les positions de
 	 * la fiche (repère Blockbench en blocs : avant vers -Z), complétées par les repères {@code hitch_<n>} du modèle, puis par
 	 * une place par défaut devant le véhicule.

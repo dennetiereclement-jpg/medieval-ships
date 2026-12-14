@@ -228,6 +228,34 @@ class MonturePivotTest {
 		}
 	}
 
+	/**
+	 * 1.54.0 (R5) : les bêtes attelées tournent autour du pivot du véhicule, derrière elles de leur place moins le pivot (jusqu'en
+	 * 1.54.0, -z de leur place : toujours 0, puisqu'elles sont devant) ; il ne bouge pas avec les brancards.
+	 */
+	@Test
+	void lePivotDesBetesAtteleesEstDerriereElles() throws IOException {
+		int attelees = 0;
+		for (String id : VEHICULES) {
+			MontureFiche f = fiche(id);
+			JsonObject root = json(id);
+			MontureModelInfo info = MontureModelInfo.of(root, f.echelle());
+			double d = MontureMotion.animalTurnPivot(f, info);
+			if (f.animaux() == 0) {
+				assertEquals(0, d, 0, id + " : sans bête");
+				continue;
+			}
+			attelees++;
+			double z = MontureMotion.animalPositions(f, info).get(0)[2];
+			assertEquals(z - MontureMotion.pivotZ(f, info), d, 1e-12, id);
+			assertTrue(d > 3 && d < 7, id + " : les bêtes à " + d + " blocs devant le pivot");
+			MontureModelInfo longs = MontureModelInfo.of(allonge(root, 24), f.echelle());
+			assertEquals(d, MontureMotion.animalTurnPivot(f, longs), 1e-9, id + " : les brancards allongés n'y changent rien");
+		}
+		assertEquals(7, attelees);
+		MontureFiche c = fiche("charrette_voyage");
+		assertEquals(3.4 + 0.48, MontureMotion.animalTurnPivot(c, MontureModelInfo.of(json(c.id()), c.echelle())), 0.01, "le cheval de la charrette");
+	}
+
 	@Test
 	void sansRoueNiPatinLAncienneRegle() {
 		// un véhicule fait d'une seule caisse et un animal
