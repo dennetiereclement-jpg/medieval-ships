@@ -28,5 +28,5 @@
     "meca": "medievalships:vehicle.steam.engine_loop"
   },
   "propulsion": "vapeur",
-  "fumee": "fumee"
+  "fumee": "vapeur"
 }

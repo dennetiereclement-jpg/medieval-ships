@@ -109,6 +109,17 @@ def _value_noise(rng, w, h, cu, cv):
     return top + (bot - top) * fy[:, None]
 
 
+def _gain_teinte(c, gl, gs):
+    """1.54 (V2l) : gain de saturation (écart à la luma) puis de luma, sans changer la teinte : un pixel qui dépasse
+    255 est ramené en bloc (ses trois canaux), pas écrêté canal par canal."""
+    c = np.asarray(c, float)
+    y = (c @ np.array([0.299, 0.587, 0.114]))[..., None]
+    o = np.maximum(y + (c - y) * gs, 0) * gl
+    m = o.max(axis=-1, keepdims=True)
+    o = np.where(m > 255, o * 255 / np.maximum(m, 1e-6), o)
+    return np.clip(o, 0, 255)
+
+
 class Tile:
     """Une tuile de texture (une face), peinte en champ scalaire puis quantifiée sur une palette."""
 
@@ -702,17 +713,19 @@ def d_filigree(t):
     t.mask_paint(m, "gold", base=0.66, amp=0.12)
 
 
-def d_window(t, panes=2, frame_pal="gold", glass="glow"):
-    """Fenêtre à petits bois : cadre doré, carreaux allumés (à mettre sur un élément glow*)."""
+def d_window(t, panes=2, frame_pal="gold", glass="glow", clair=0.0, bord=None):
+    """Fenêtre à petits bois : cadre doré, carreaux allumés (à mettre sur un élément glow*). clair (1.54, V2l) :
+    éclaircit les carreaux (cœur clair plus large), pas le cadre ; bord : largeur du cadre en texels (2 sur les
+    grandes vitres, 1 sur les petites par défaut)."""
     w, h = t.w, t.h
-    b = 2 if min(w, h) >= 10 else 1
+    b = bord if bord is not None else (2 if min(w, h) >= 10 else 1)
     yy, xx = np.mgrid[0:h, 0:w]
     gl = np.zeros((h, w), bool)
     gl[b:h - b, b:w - b] = True
     cx = (w - 1) / 2
     r = np.sqrt(((xx - cx) / max(1, w / 2)) ** 2 + ((yy - h * 0.55) / max(1, h / 2)) ** 2)
     # 1.53 (V2e) : carreaux surtout ambre (voir m_glow), cœur clair plus petit
-    v = 0.98 - 0.72 * r ** 0.7 + (t.rng.random((h, w)) - 0.5) * 0.1
+    v = 0.98 + clair - 0.72 * r ** 0.7 + (t.rng.random((h, w)) - 0.5) * 0.1
     p = PAL[glass]
     idx = np.clip(np.round(v * 5), 0, 5).astype(int)
     t.rgb[gl] = p[idx][gl]
@@ -855,7 +868,10 @@ DECALS = {
     "window_fire": lambda t: d_window(t, panes=2, glass="fire"),
     "window_iron": lambda t: d_window(t, panes=2, frame_pal="iron"),
     # 1.53 (V2b) : petits bois de fer noirci (le verre est rendu en pleine lumière : le fer clair y paraît gris pâle)
-    "window_sombre": lambda t: d_window(t, panes=2, frame_pal="iron_d"),
+    # 1.54 (V2l) : revue V1j : verre du traîneau (seul à s'en servir) à 122 de luma moyenne contre 160–170 pour les
+    # autres lanternes, dont les petits bois d'or sont clairs ; le cadre de fer noirci prenait la moitié des texels :
+    # cadre d'un texel (0,5 px) au lieu de deux, carreaux éclaircis : 161 de luma moyenne
+    "window_sombre": lambda t: d_window(t, panes=2, frame_pal="iron_d", clair=0.25, bord=1),
     "drawer": d_drawer,
     "crate": d_crate,
     "crate_iron": lambda t: d_crate(t, "iron"),
@@ -957,6 +973,10 @@ class Model:
         # 1.54 (V2j) : gains de teinte par grande zone (tools/montures/teinte_jeu.py), {zone: (gain luma, gain saturation)}
         # appliqués aux tuiles des faces de la zone, lueurs exceptées ; vide : texture inchangée
         self.gains_jeu = {}
+        # 1.54 (V2l) : teintes par pièce, [(préfixes de nom ou None, matériaux de base ou None, (gain luma, gain
+        # saturation))] : la matière est corrigée avant ses décors (les dorures restent) ; la première règle qui
+        # convient s'applique
+        self.teintes = []
 
     # ------------------------------------------------------------ requêtes
     def groups(self):
@@ -1088,6 +1108,16 @@ class Model:
         return pts.min(axis=0), pts.max(axis=0)
 
     # ------------------------------------------------------------ texture
+    def _teinte_de(self, name, mat):
+        """1.54 (V2l) : indice de la première règle de self.teintes qui convient à la pièce, ou None."""
+        for i, (noms, mats, _g) in enumerate(self.teintes):
+            if noms is not None and not any(name.startswith(n) for n in noms):
+                continue
+            if mats is not None and mat not in mats:
+                continue
+            return i
+        return None
+
     def build_texture(self):
         """Peint une tuile par face visible (partagées quand tout est identique), les range dans l'atlas."""
         D = self.density
@@ -1114,6 +1144,9 @@ class Model:
                 key = (spec, tw, th, fc if fc in ("up", "down") else "side", var, b.name if unique else "")
                 if zone in self.gains_jeu and spec.split("+")[0] not in ("glow", "fire"):
                     key = key + (zone,)  # 1.54 (V2j) : tuile à part pour la zone corrigée, même motif
+                ti = self._teinte_de(b.name, parts[0])
+                if ti is not None:
+                    key = key + (("teinte", ti),)  # 1.54 (V2l) : tuile à part pour la pièce teintée, même motif
                 if key not in tiles:
                     tiles[key] = None
                     order.append((key, (w, h)))
@@ -1142,6 +1175,11 @@ class Model:
             if mat not in MATS:
                 raise KeyError("matériau inconnu : " + mat)
             MATS[mat](t)
+            extra = key[6:]
+            zones = [e for e in extra if isinstance(e, str)]
+            regle = [self.teintes[e[1]] for e in extra if isinstance(e, tuple)]
+            if regle:  # 1.54 (V2l) : la matière seule, avant ses décors
+                t.rgb = _gain_teinte(t.rgb, *regle[0][2])
             for d in parts[1:]:
                 DECALS[d](t)
             tile = t.image()
@@ -1162,8 +1200,8 @@ class Model:
                 tile[..., :3] = (tile[..., :3].astype(float) * 0.74).astype(np.uint8)
             elif fcs == "up" and lit:
                 tile[..., :3] = np.clip(tile[..., :3].astype(float) * 1.04, 0, 255).astype(np.uint8)
-            if len(key) > 6:  # 1.54 (V2j) : gain de la zone, saturation (écart au gris) puis luminance
-                gl, gs = self.gains_jeu[key[6]]
+            if zones:  # 1.54 (V2j) : gain de la zone, saturation (écart au gris) puis luminance
+                gl, gs = self.gains_jeu[zones[0]]
                 c = tile[..., :3].astype(float)
                 y = (c @ np.array([0.299, 0.587, 0.114]))[..., None]
                 tile[..., :3] = np.clip((y + (c - y) * gs) * gl, 0, 255).astype(np.uint8)
@@ -1478,53 +1516,97 @@ def potion(parent, name, x, y, z, w, h, liquid, cork="wood_d"):
     g.box(name + "_bouchon", (x - w * 0.24, y + h * 0.9, z - w * 0.24), (x + w * 0.24, y + h, z + w * 0.24), cork)
 
 
-def gear_x(parent, name, center, r, th, mat="gold", teeth=8):
-    """Engrenage tournant autour de X : groupe gear_x_<name> (disque, dents, moyeu)."""
+def _gear(parent, prefix, name, center, r, th, mat, teeth, axis):
+    """Engrenage en plaques (1.54, V2l) : disque droit (épaisseur th) et disque à 45° (th - 0,5) de demi-côté 0,54 r
+    (0,72 r jusqu'en 1.54.10 : ×0,75), huit dents qui vont du bord de leur disque jusqu'au rayon r, moyeu de fer.
+
+    La revue V1j trouvait les dents en retrait du disque et ses coins plus loin que leurs pointes : une plaque carrée
+    d'or une fois tournée. Les dents à 0° et 90° (cubes droits) ont l'épaisseur du disque droit et partent de son bord ;
+    celles à 45° (tournées avec le disque à 45°) ont l'épaisseur de ce disque et partent de son bord. Aucune dent ne
+    recouvre le disque de sa couche : pas de faces confondues, et chaque dent dépasse des deux disques de 0,24 r."""
+    if teeth != 8:
+        raise ValueError("engrenage %s%s : 8 dents seulement (%d)" % (prefix, name, teeth))
     cx, cy, cz = center
-    g = parent.group("gear_x_" + name, center)
-    g.box("disque", (cx - th / 2, cy - r * 0.72, cz - r * 0.72), (cx + th / 2, cy + r * 0.72, cz + r * 0.72), mat)
-    g.box("disque_45", (cx - th / 2 + 0.25, cy - r * 0.72, cz - r * 0.72), (cx + th / 2 - 0.25, cy + r * 0.72, cz + r * 0.72),
-          mat, rot=(45, 0, 0), origin=center)
+    g = parent.group(prefix + name, center)
+    a = r * 0.54
+    h = th / 2
+
+    def box(nm, lo, hi, rot=None, m=mat):
+        # lo/hi en (épaisseur, Y, v) : v = Z pour gear_x, X pour gear_z
+        if axis == "x":
+            f, t = (cx + lo[0], cy + lo[1], cz + lo[2]), (cx + hi[0], cy + hi[1], cz + hi[2])
+            rr = None if rot is None else (rot, 0, 0)
+        else:
+            f, t = (cx + lo[2], cy + lo[1], cz + lo[0]), (cx + hi[2], cy + hi[1], cz + hi[0])
+            rr = None if rot is None else (0, 0, rot)
+        return g.box(nm, f, t, m, rot=rr, origin=center if rot is not None else None)
+
+    box("disque", (-h, -a, -a), (h, a, a))
+    box("disque_45", (-h + 0.25, -a, -a), (h - 0.25, a, a), rot=45)
     tw = max(1.0, r * 0.36)
-    # 1.53 (V2e) : les dents avaient les flancs du disque à 45° (retrait 0,25) : faces confondues, scintillement en jeu
-    # sur les pointes du losange ; chaque dent a désormais son retrait, un peu plus grand que celui du losange (0,3 puis
-    # 0,02 de plus par dent) : là où elles se croisent, la dent est cachée dans le losange, et elle ne déborde pas plus
-    # qu'avant vers la lanterne qui se balance à côté
-    for k in range(teeth // 2):
-        a = 360.0 / teeth * k
-        e = 0.3 + 0.02 * k
-        g.box("dent_%d" % k, (cx - th / 2 + e, cy - r, cz - tw / 2), (cx + th / 2 - e, cy + r, cz + tw / 2), mat,
-              rot=(a, 0, 0), origin=center)
-    g.box("axe", (cx - th / 2 - 0.8, cy - r * 0.22, cz - r * 0.22), (cx + th / 2 + 0.8, cy + r * 0.22, cz + r * 0.22),
-          "iron_plain")
+    # dents 0..7 (angle k x 45° de +Y vers +v) : paires +Y/-Y d'une même rotation
+    box("dent_0", (-h, a, -tw / 2), (h, r, tw / 2))
+    box("dent_4", (-h, -r, -tw / 2), (h, -a, tw / 2))
+    box("dent_2", (-h, -tw / 2, a), (h, tw / 2, r))
+    box("dent_6", (-h, -tw / 2, -r), (h, tw / 2, -a))
+    e = h - 0.25
+    sg = 1 if axis == "x" else -1  # même sens de rotation que le disque à 45°, vu de son axe
+    box("dent_1", (-e, a, -tw / 2), (e, r, tw / 2), rot=45 * sg)
+    box("dent_5", (-e, -r, -tw / 2), (e, -a, tw / 2), rot=45 * sg)
+    box("dent_3", (-e, -r, -tw / 2), (e, -a, tw / 2), rot=-45 * sg)
+    box("dent_7", (-e, a, -tw / 2), (e, r, tw / 2), rot=-45 * sg)
+    box("axe", (-h - 0.8, -r * 0.22, -r * 0.22), (h + 0.8, r * 0.22, r * 0.22), m="iron_plain")
     return g
+
+
+def gear_x(parent, name, center, r, th, mat="gold", teeth=8):
+    """Engrenage tournant autour de X : groupe gear_x_<name> (disque, dents, moyeu). 1.54 (V2l) : voir _gear."""
+    return _gear(parent, "gear_x_", name, center, r, th, mat, teeth, "x")
 
 
 def gear_z(parent, name, center, r, th, mat="gold", teeth=8):
-    """Engrenage tournant autour de Z : groupe gear_z_<name>."""
-    cx, cy, cz = center
-    g = parent.group("gear_z_" + name, center)
-    g.box("disque", (cx - r * 0.72, cy - r * 0.72, cz - th / 2), (cx + r * 0.72, cy + r * 0.72, cz + th / 2), mat)
-    g.box("disque_45", (cx - r * 0.72, cy - r * 0.72, cz - th / 2 + 0.25), (cx + r * 0.72, cy + r * 0.72, cz + th / 2 - 0.25),
-          mat, rot=(0, 0, 45), origin=center)
-    tw = max(1.0, r * 0.36)
-    for k in range(teeth // 2):
-        a = 360.0 / teeth * k
-        e = 0.3 + 0.02 * k  # 1.53 (V2e) : voir gear_x
-        g.box("dent_%d" % k, (cx - tw / 2, cy - r, cz - th / 2 + e), (cx + tw / 2, cy + r, cz + th / 2 - e), mat,
-              rot=(0, 0, a), origin=center)
-    g.box("axe", (cx - r * 0.22, cy - r * 0.22, cz - th / 2 - 0.8), (cx + r * 0.22, cy + r * 0.22, cz + th / 2 + 0.8),
-          "iron_plain")
-    return g
+    """Engrenage tournant autour de Z : groupe gear_z_<name>. 1.54 (V2l) : voir _gear."""
+    return _gear(parent, "gear_z_", name, center, r, th, mat, teeth, "z")
 
 
-def garland(parent, name, p0, p1, sag, n=9, mat="gold", size=1.3, bead="brass"):
+def garland(parent, name, p0, p1, sag, n=9, mat="gold", size=1.3, bead="brass", jointif=False, petit=0.7,
+            recouvre=0.12):
     """Guirlande (chaîne d'or qui pend entre deux points) : groupe chain_<name>, pivot au milieu de la ligne d'attache.
 
-    Maillons alternés (un sur deux plus petit, en retrait), le long d'une parabole de flèche « sag » (px)."""
+    Maillons alternés (un sur deux plus petit, en retrait), le long d'une parabole de flèche « sag » (px).
+
+    jointif (1.54, V2l) : n est ignoré ; les maillons (petits : petit x size) sont répartis à pas égal le long de la
+    parabole, mesurée en distance de Tchebychev (celle qui compte pour deux cubes droits), assez serrés pour que deux
+    maillons voisins se recouvrent de « recouvre » px au moins sur chaque axe : la revue V1j trouvait jusqu'à 2,05 px
+    de vide entre les maillons des guirlandes du marchand. Le nombre d'intervalles est pair : un maillon au creux."""
     p0, p1 = np.array(p0, float), np.array(p1, float)
     mid = (p0 + p1) / 2
     g = parent.group("chain_" + name, tuple(mid))
+    if jointif:
+        def at(t):
+            q = p0 + (p1 - p0) * t
+            q[1] -= sag * 4 * t * (1 - t)
+            return q
+
+        ts = np.linspace(0.0, 1.0, 2001)
+        pts = np.array([at(t) for t in ts])
+        seg = np.abs(np.diff(pts, axis=0)).max(axis=1)
+        cum = np.concatenate([[0.0], np.cumsum(seg)])
+        pas_max = (size + size * petit) / 2 - recouvre
+        m = max(2, int(math.ceil(cum[-1] / pas_max)))
+        m += m % 2
+        while True:
+            tk = np.interp(np.linspace(0.0, cum[-1], m + 1), cum, ts)
+            qs = [at(t) for t in tk]
+            ok = all(np.abs(qs[k + 1] - qs[k]).max() <= pas_max + 1e-9 for k in range(m))
+            if ok:
+                break
+            m += 2
+        for k, p in enumerate(qs):
+            s = size if k % 2 == 0 else size * petit
+            mm = mat if k % 2 == 0 else bead
+            g.box("maillon_%d" % k, tuple(p - s / 2), tuple(p + s / 2), mm, seed=0)
+        return g
     for k in range(n + 1):
         t = k / n
         p = p0 + (p1 - p0) * t
