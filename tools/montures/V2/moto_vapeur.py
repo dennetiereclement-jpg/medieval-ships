@@ -19,10 +19,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v2lib as V  # noqa: E402
 
 ID = "moto_vapeur"
+# 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
+# jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : saturation : corps 1,42, selle
+# 0,78, métal 1,77.
+GAINS_JEU = {"corps": (1.0, 1.21), "selle": (1.0, 0.89), "metal": (1.0, 1.385)}
 
 
 def build():
     m = V.Model(ID, tex=256, density=2.0)
+    m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
     root = m.root
     body = root.group("body", (0, 8, 0))
 

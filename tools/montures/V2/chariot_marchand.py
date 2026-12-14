@@ -19,6 +19,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v2lib as V  # noqa: E402
 
 ID = "chariot_marchand"
+# 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
+# jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : luma : corps 1,26, métal 0,79.
+GAINS_JEU = {"corps": (1.13, 1.0), "metal": (0.895, 1.0)}
 # le sanglier mécanique (A1) : environ 1,4 bloc de large et 2,3 de long ; sa place, au sol, au milieu de la bête
 HITCH = (0.0, 0.0, -50.0)
 # 1.53 (V2) : brancards (demi-écart, bas, bout avant), voir build()
@@ -40,6 +43,7 @@ L0_Z, L0_HANG = -29.6, 3.0
 
 def build():
     m = V.Model(ID, tex=512, density=2.0)
+    m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
     root = m.root
     body = root.group("body", (0, 12, 0))
 

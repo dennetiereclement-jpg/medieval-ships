@@ -154,9 +154,32 @@ def fit(quads, cam, W, H, margin=0.12):
     return s
 
 
+# 1.54 (V2j) : éclairage des entités de Minecraft (deux lumières fixes du monde, ambiant 0.4), vérifié sur les captures
+# 1.54.2 (ours, raptor, locomobile) : flancs 0.50, avant/arrière 0.74, dessus ~0.92-1.0, à 2 % près sauf le dessus.
+MC_L0 = np.array([0.2, 1.0, -0.7]) / np.linalg.norm([0.2, 1.0, -0.7])
+MC_L1 = np.array([-0.2, 1.0, 0.7]) / np.linalg.norm([-0.2, 1.0, 0.7])
+
+
+def mc_shade(no, yaw=0.0):
+    """Facteur d'ombrage d'une face de normale sortante `no` (repère du modèle, avant -Z) pour une monture de cap `yaw`
+    (degrés, 0 = cap des captures du gametest). yaw=None : moyenne sur tous les caps (teinte « typique » en jeu)."""
+    if yaw is None:
+        return float(np.mean([mc_shade(no, a) for a in range(0, 360, 15)]))
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    nw = np.array([-c * no[0] + s * no[2], no[1], -s * no[0] - c * no[2]])  # le modèle est tourné de 180° au cap 0
+    return min(1.0, 0.4 + 0.6 * (max(0.0, float(nw @ MC_L0)) + max(0.0, float(nw @ MC_L1))))
+
+
 def render(quads, tex, W, H, cam, scale=None, ss=2, light=(0.45, 0.8, -0.4), bloom=True, shadow=True, bg=True,
-           mc_light=False, ret_glow=False):
-    """Image RGB du modèle : z-buffer, texels au plus proche, alpha découpé, lueurs pleines + halo."""
+           mc_light=False, ret_glow=False, ret_buf=False, mc_yaw=0.0):
+    """Image RGB du modèle : z-buffer, texels au plus proche, alpha découpé, lueurs pleines + halo.
+
+    1.54 (V2j) : mc_light=True applique l'éclairage des entités du jeu (mc_shade, cap mc_yaw ; None = moyenne des caps).
+    L'ancien mc_light donnait 0.6 aux flancs (jeu : 0.50) et éclairait le dessous plutôt que le dessus, car les normales
+    calculées ici pointent vers l'intérieur (-n est la normale sortante). L'éclairage par défaut garde ce comportement.
+
+    1.54 (V2j) : ret_buf=True rend aussi {"quad": indice du quad par pixel (-1 : fond), "albedo": couleur du texel sans
+    ombrage} à la taille de sortie (au plus proche), pour mesurer les teintes par zone (tools/montures/teinte_jeu.py)."""
     if scale is None:
         scale = fit(quads, cam, W, H)
     Ws, Hs = W * ss, H * ss
@@ -166,6 +189,8 @@ def render(quads, tex, W, H, cam, scale=None, ss=2, light=(0.45, 0.8, -0.4), blo
         img[:] = BG_TOP * (1 - t) + BG_BOT * t
     zbuf = np.full((Hs, Ws), np.inf)
     gmask = np.zeros((Hs, Ws, 3), float)
+    qbuf = np.full((Hs, Ws), -1, int) if ret_buf else None
+    abuf = np.zeros((Hs, Ws, 3), float) if ret_buf else None
     L = np.array(light, float)
     L /= np.linalg.norm(L)
     L2 = np.array([-0.6, 0.3, 0.5])
@@ -186,7 +211,7 @@ def render(quads, tex, W, H, cam, scale=None, ss=2, light=(0.45, 0.8, -0.4), blo
         dr.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=150)
         sh = np.array(sh.filter(ImageFilter.GaussianBlur(14 * ss)), float)[..., None] / 255.0
         img *= 1 - 0.55 * sh
-    for corners, uvs, glow, name, bone in quads:
+    for qi, (corners, uvs, glow, name, bone) in enumerate(quads):
         n = np.cross(corners[1] - corners[0], corners[3] - corners[0])
         nn = np.linalg.norm(n)
         if nn < 1e-9:
@@ -195,7 +220,7 @@ def render(quads, tex, W, H, cam, scale=None, ss=2, light=(0.45, 0.8, -0.4), blo
         if glow:
             shade = 1.0
         elif mc_light:
-            shade = n[0] ** 2 * 0.6 + n[2] ** 2 * 0.8 + n[1] ** 2 * (1.0 if n[1] > 0 else 0.5)
+            shade = mc_shade(-n, mc_yaw)  # 1.54 (V2j)
         else:
             shade = 0.42 + 0.58 * max(0.0, float(n @ L)) + 0.16 * max(0.0, float(n @ L2))
         P = project(corners, cam, Ws, Hs, scale * ss)
@@ -242,6 +267,9 @@ def render(quads, tex, W, H, cam, scale=None, ss=2, light=(0.45, 0.8, -0.4), blo
             region[mask] = col[..., :3][mask] * shade
             greg = gmask[ymin:ymax + 1, xmin:xmax + 1]
             greg[mask] = col[..., :3][mask] if glow else 0
+            if ret_buf:
+                qbuf[ymin:ymax + 1, xmin:xmax + 1][mask] = qi
+                abuf[ymin:ymax + 1, xmin:xmax + 1][mask] = col[..., :3][mask]
     out = img
     if bloom and gmask.any():
         gi = Image.fromarray(np.clip(gmask, 0, 255).astype(np.uint8))
@@ -255,6 +283,9 @@ def render(quads, tex, W, H, cam, scale=None, ss=2, light=(0.45, 0.8, -0.4), blo
     if ret_glow:
         g = Image.fromarray(np.clip(gmask, 0, 255).astype(np.uint8))
         return im, (g.resize((W, H), Image.NEAREST) if ss > 1 else g)
+    if ret_buf:
+        k = ss // 2
+        return im, {"quad": qbuf[k::ss, k::ss][:H, :W], "albedo": abuf[k::ss, k::ss][:H, :W]}
     return im
 
 

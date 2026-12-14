@@ -21,6 +21,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v2lib as V  # noqa: E402
 
 ID = "traineau_mecanique"
+# 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
+# jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : saturation du corps 1,24 ; patins
+# et métal mal calés, laissés.
+GAINS_JEU = {"corps": (1.0, 1.12)}
 # les deux loups à vapeur (A1) côte à côte devant le traîneau : places au sol, au milieu de chaque bête
 # 1.52.2 (V2) : places écartées de ±10 à ±15,2 px : à ±10, les deux loups se recouvraient (collerettes, engrenages des
 # hanches) ; ±15,2 px laisse 0,6 px entre eux au repos, au pas, au trot, à la pointe, en virage et à l'arrêt
@@ -98,6 +102,7 @@ def skid(root, side):
 
 def build():
     m = V.Model(ID, tex=512, density=2.0)
+    m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
     root = m.root
     body = root.group("body", (0, 10, 0))
 

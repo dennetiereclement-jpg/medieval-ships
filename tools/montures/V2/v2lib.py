@@ -954,6 +954,9 @@ class Model:
         self.density = density
         self.root = Group("root", (0, 0, 0))
         self.warnings = []
+        # 1.54 (V2j) : gains de teinte par grande zone (tools/montures/teinte_jeu.py), {zone: (gain luma, gain saturation)}
+        # appliqués aux tuiles des faces de la zone, lueurs exceptées ; vide : texture inchangée
+        self.gains_jeu = {}
 
     # ------------------------------------------------------------ requêtes
     def groups(self):
@@ -970,6 +973,20 @@ class Model:
         for g in self.root.walk():
             for b in g.boxes():
                 out.append((g, b))
+        return out
+
+    def chains(self):
+        """id(groupe) -> noms des os, du groupe à la racine (comme la chaîne d'os d'un élément du .bbmodel)."""
+        out = {}
+
+        def walk(g, chain):
+            chain = [g.name] + chain
+            out[id(g)] = chain
+            for c in g.children:
+                if isinstance(c, Group):
+                    walk(c, chain)
+
+        walk(self.root, [])
         return out
 
     def cube_count(self):
@@ -1077,7 +1094,13 @@ class Model:
         tiles = {}
         order = []
         self._faceuv = {}
+        zone_de, chains = None, {}
+        if self.gains_jeu:  # 1.54 (V2j)
+            sys.path.insert(0, os.path.join(ROOT, "tools", "montures"))
+            from teinte_jeu import zone_de
+            chains = self.chains()
         for g, b in self.all_boxes():
+            zone = zone_de(b.name, chains[id(g)]) if zone_de else None
             for fc in FACES:
                 spec = b.mats[fc]
                 if spec is None or fc in b.hidden:
@@ -1089,6 +1112,8 @@ class Model:
                                              for p in parts[1:])
                 var = (int(hashlib.md5(b.name.encode()).hexdigest(), 16) % 3) if b.seed is None else b.seed
                 key = (spec, tw, th, fc if fc in ("up", "down") else "side", var, b.name if unique else "")
+                if zone in self.gains_jeu and spec.split("+")[0] not in ("glow", "fire"):
+                    key = key + (zone,)  # 1.54 (V2j) : tuile à part pour la zone corrigée, même motif
                 if key not in tiles:
                     tiles[key] = None
                     order.append((key, (w, h)))
@@ -1109,8 +1134,8 @@ class Model:
             raise RuntimeError("%s : atlas plein (%d px de haut pour %d), baisser la densité" % (self.id, used, W))
         img = np.zeros((W, W, 4), np.uint8)
         for key, dims in order:
-            spec, tw, th, fcs, var, _ = key
-            seed = int(hashlib.md5(repr(key).encode()).hexdigest()[:8], 16)
+            spec, tw, th, fcs, var = key[:5]
+            seed = int(hashlib.md5(repr(key[:6]).encode()).hexdigest()[:8], 16)
             parts = spec.split("+")
             t = Tile(tw, th, "up" if fcs == "up" else fcs, seed, dims)
             mat = parts[0]
@@ -1137,6 +1162,11 @@ class Model:
                 tile[..., :3] = (tile[..., :3].astype(float) * 0.74).astype(np.uint8)
             elif fcs == "up" and lit:
                 tile[..., :3] = np.clip(tile[..., :3].astype(float) * 1.04, 0, 255).astype(np.uint8)
+            if len(key) > 6:  # 1.54 (V2j) : gain de la zone, saturation (écart au gris) puis luminance
+                gl, gs = self.gains_jeu[key[6]]
+                c = tile[..., :3].astype(float)
+                y = (c @ np.array([0.299, 0.587, 0.114]))[..., None]
+                tile[..., :3] = np.clip((y + (c - y) * gs) * gl, 0, 255).astype(np.uint8)
             px, py = place[key]
             img[py:py + th, px:px + tw] = tile
         self.atlas = img

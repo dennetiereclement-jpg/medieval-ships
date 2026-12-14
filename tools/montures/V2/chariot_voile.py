@@ -20,6 +20,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v2lib as V  # noqa: E402
 
 ID = "chariot_voile"
+# 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
+# jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : luma du corps (voile comprise)
+# 1,22, saturation du métal 1,42.
+GAINS_JEU = {"corps": (1.11, 1.0), "metal": (1.0, 1.21)}
 SAIL_TOP = 66.0
 SAIL_BOT = 33.0  # 1.51 (V2, passe 2) : bas de la voile (1.53, V2b : effrangé dessous, voir FRANGE)
 SZ = -3.4       # la vergue et la voile pendent devant le mât (Z de la toile)
@@ -94,6 +98,7 @@ def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=(0.0,)):
 
 def build():
     m = V.Model(ID, tex=512, density=2.0)
+    m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
     root = m.root
     body = root.group("body", (0, 12, 0))
 
