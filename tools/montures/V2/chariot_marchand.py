@@ -34,6 +34,8 @@ G3_X = 4.6
 G_N, G3_N, FEST_N = 7, 6, 2
 # 1.54 (V2f) : recul du bout du nez (px) et ce que son bord d'or gagne en profondeur
 NEZ_DZ, NEZ_BORD = 2.2, 0.9
+# 1.54 (V2g) : crochet de la lanterne avant (z, px) et longueur de son anneau (4,0 et -30,5 avant)
+L0_Z, L0_HANG = -29.6, 3.0
 
 
 def build():
@@ -280,8 +282,11 @@ def build():
     # 1.54 (V2f) : la lanterne avant dans un pendule swing_0 au même crochet (MontureBalancier, docs/MONTURES.md).
     # Celle du flanc reste fixe (son ancien balancement) : au bout du cône son pied entre dans la corniche de l'armoire
     # et son chapeau dans la frange et la petite guirlande du flanc
-    hook = (-11.5, 51.4, -30.5)
-    V.lantern(body.group("swing_0", hook), "0", hook, size=7.0, height=10.0, hang=4.0, glow="0")
+    # 1.54 (V2g) : crochet reculé de 0,9 px le long du bout de la longrine et anneau raccourci de 1 px (lanterne 1 px
+    # plus haute) : en freinage sur la pente de +4,8 px, penchée en avant-droite au bout du cône, la lanterne entrait
+    # de 1,09 px dans le rouleau de selle du sanglier ; elle le frôle maintenant sans y entrer
+    hook = (-11.5, 51.4, L0_Z)
+    V.lantern(body.group("swing_0", hook), "0", hook, size=7.0, height=10.0, hang=L0_HANG, glow="0")
     V.lantern(body, "1", (-11.5, 52.0, 5.0), size=7.0, height=10.0, hang=4.0, glow="1")
 
     # ------------------------------------------------------------ brancards jusqu'au sanglier
