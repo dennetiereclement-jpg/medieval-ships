@@ -94,6 +94,14 @@ MUZ, MUZ_B = "fur_muzzle", "fur_muzzle_shade"
 MACHOIRES = True
 # (1.54, A2f) point de reflet lumineux sur les yeux (False : comme en 1.53)
 REFLETS = True
+# (1.54, A2g) les deux lanternes se balancent : chacune dans un os swing_<n> (même numéro que la lanterne), pivot au
+# crochet, un peu au-dessus du haut du premier maillon (docs/MONTURES.md : tous les cubes sous le pivot). Celle de la
+# selle pend au bout d'une potence plus longue, au large de l'engrenage et du caparaçon (False : comme en 1.54)
+BALANCE = True
+PIV_DY = 0.25         # pivot au-dessus du haut de la chaînette (dans l'anneau du museau, dans le crochet de la potence)
+LX2_B = 12.6          # bout de la potence de la selle (11 en 1.54 : la lanterne entrait dans l'engrenage dès 15°)
+LY2_B = 22.8          # bas du crochet (22,4 en 1.54) : la lanterne pend 0,4 px plus haut, au-dessus du brancard du chariot bâché
+LZ1_B = -30.5         # anneau du museau (-29,5 en 1.54) : 1 px plus en avant, au large de la mâchoire et du cou quand la tête bouge
 CX, CY, CZ = 3.25, 34.0, (-20.3, -12.2)
 MATS.update({"fur_cou%d" % i: R.peint(R.palette(R.degrade("a87a4a", "926a42", i / (NC - 1))), grad=0, biseau=0,
                                       tache=0.35, tons={"north": 1.7, "west": 2.0, "east": 2.0, "south": 2.4, "up": 2.0,
@@ -270,13 +278,17 @@ def build():
     # 1.50.3 (V2) : la case n'a pas de lanterne arrière ; la seconde lanterne (lantern_2, exigée par le brief) pend
     # au flanc droit, sous une potence fixée au quartier de selle, derrière la jambe du cavalier : elle ne sort plus
     # de la silhouette de la case (pivot déplacé du haut de la croupe au flanc droit)
-    LX2, LY2, LZ2 = 11.0, 22.4, 3.0
+    LX2, LY2, LZ2 = LX2_B if BALANCE else 11.0, LY2_B if BALANCE else 22.4, 3.0
     m.box(S, "potence_pied", (7.2, 21.4, LZ2 - 0.6), (7.8, 24.4, LZ2 + 0.6), "iron")
-    m.box(S, "potence", (7.8, 23.4, LZ2 - 0.3), (11.3, 24.0, LZ2 + 0.3), "iron")
+    m.box(S, "potence", (7.8, 23.4, LZ2 - 0.3), (LX2 + 0.3, 24.0, LZ2 + 0.3), "iron")
     m.box(S, "potence_crochet", (LX2 - 0.3, LY2, LZ2 - 0.3), (LX2 + 0.3, 23.4, LZ2 + 0.3), "iron")
-    m.bone("lantern_2", (LX2, LY2, LZ2), S)
-    m.chain("lantern_2", "chainette_2", (LX2, LY2, LZ2), (LX2, 21.7, LZ2), links=1, mat="iron", size=0.7)
-    lantern(m, "lantern_2", "lanterne_2", (LX2, 20.4, LZ2), 2.8, 3.2)
+    if BALANCE:
+        m.bone("swing_2", (LX2, LY2 + PIV_DY, LZ2), S)
+        m.bone("lantern_2", (LX2, LY2 + PIV_DY, LZ2), "swing_2")
+    else:
+        m.bone("lantern_2", (LX2, LY2, LZ2), S)
+    m.chain("lantern_2", "chainette_2", (LX2, LY2, LZ2), (LX2, LY2 - 0.7, LZ2), links=1, mat="iron", size=0.7)
+    lantern(m, "lantern_2", "lanterne_2", (LX2, LY2 - 2.0, LZ2), 2.8, 3.2)
     # ------------------------------------------------------------------ long cou épais à la base, en parenthèse
     # 1.50.3 (V2, passe 3) : comme sur la case, le cou est épais à la base et s'ancre sur toute la face avant du
     # poitrail, du garrot au bas du poitrail ; il monte en s'affinant jusqu'à la tête. Bord avant convexe (il bombe
@@ -358,10 +370,14 @@ def build():
         # lanterne sous le bout du museau, au bout d'une chaînette de trois maillons (case 09)
         # petite potence de laiton sous le bout du museau, qui porte la lanterne un peu devant
         # 1.51 (V2) : lanterne plus basse, un peu plus près de la gorge, au bout d'une chaînette plus longue (case 09)
-        LZ = -29.5
+        LZ = LZ1_B if BALANCE else -29.5
         m.box(H, "anneau_tige", (-0.35, 37.0, LZ - 0.6), (0.35, 37.6, -28.0), "brass")
         m.box(H, "anneau", (-0.6, 36.2, LZ - 0.5), (0.6, 37.0, LZ + 0.5), "brass")
-        m.bone("lantern_1", (0, 36.4, LZ), H)
+        if BALANCE:
+            m.bone("swing_1", (0, 36.4 + PIV_DY, LZ), H)
+            m.bone("lantern_1", (0, 36.4 + PIV_DY, LZ), "swing_1")
+        else:
+            m.bone("lantern_1", (0, 36.4, LZ), H)
         m.chain("lantern_1", "chainette_1", (0, 36.4, LZ), (0, 33.6, LZ), links=3, mat="brass", size=1.0)
         lantern(m, "lantern_1", "lanterne_1", (0, 32.4, LZ), 4.2, 4.0)
     # ------------------------------------------------------------------ petite queue (pivots inchangés)
