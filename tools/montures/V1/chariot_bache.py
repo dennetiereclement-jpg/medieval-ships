@@ -1,9 +1,11 @@
 """Monture 12 -- CHARIOT BACHE (1.50.0, equipe V1) : grande bache beige en gradins tendue sur trois arceaux de bois
 sombre cloutes d'or, cadre de bois a l'avant sous l'auvent de la bache, caisse basse de bois sombre a ferrures de
-laiton, marchandises arrimees sous la bache (caisses, tonneaux, sacs), pont avant a six lanternes allumees, gros
+laiton, marchandises arrimees sous la bache (caisses, tonneaux, sacs), pont avant a quatre lanternes allumees, gros
 pare-choc, quatre roues a jante de fer boulonnee et moyeu de laiton ; roues avant directrices sur fusees (chacune
 dans son steer_*), passages de roue sous la caisse pour qu'elles braquent sans rien traverser ; embleme au lion PEINT
 sur la bache des deux cotes (pas de banniere pendante).
+1.54.11 (V1k, revue A2j) : quatre lanternes separees par un jour (au lieu de six jointives), flancs de bache dans une
+matiere a part plus claire et plus saturee, interieur de la bache ombre (l'ouverture avant ne s'eclaire plus).
 
 Attelage : 1 chameau_vapeur entre les brancards (hitch_0). Places : 4 (seat_0 et seat_1 sur la banquette du
 cocher, seat_2 et seat_3 sur les banquettes laterales sous la bache).
@@ -21,6 +23,12 @@ MID = "chariot_bache"
 # 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
 # au-delà de 20 %, zones stables d'au moins 5 % : corps S 1,28 (roues, siège et métal : mesure instable)
 GAINS_JEU = {"corps": (1.0, 1.141)}
+# 1.54.11 (V1k, revue A2j) : teintes par matiere. Flancs de bache (faces est et ouest, « canvas@flanc ») : en jeu luma 98
+# et sat 0,20 contre 164 et 0,41 sur la photo ; luma x1,4 voulue, mais la lumiere des entites ne donne que 0,50 a 0,74
+# aux faces est et ouest : plafond a 170 en jeu au cap le plus clair, soit un albedo de 230 (gain 1,12), sat x1,6.
+# Interieur (canvas_in : faces interieures des flancs, de la voute, des pignons et du fond, panneau ombre_av) : luma x0,45
+# (ouverture avant en jeu a 88 contre 46 sur la photo).
+GAINS_MATIERE = {"@flanc": (1.12, 1.141 * 1.6), "canvas_in": (0.45, 1.141)}
 R = 0.56                    # rayon des roues
 ZF, ZR = -1.1, 1.15         # essieux avant et arriere
 WX = 1.08                   # plan median des roues
@@ -61,6 +69,7 @@ def bow(m, bone, z):
 def build():
     m = L.Model(MID, vtex.Atlas(12, extra=vtex.roues_bois("dore")))   # 1.54.10 (V1i) : roues de bois dore (photo 12)
     m.gains_jeu = GAINS_JEU
+    m.gains_matiere = GAINS_MATIERE
     root = m.root
     body = m.bone("body", root, (0, FL, 0))
 
@@ -134,7 +143,8 @@ def build():
     L.sack(m, body, (0.24, FL + 0.44, 1.33), (0.62, FL + 0.66, 1.68))
 
     # -------------------------------------------------- bache en gradins, arceaux, cadre avant
-    sym(body, "bache_flanc", XC - 0.06, XC, YW0, YW1, CZ0, CZ1, {"all": "canvas", "in": "canvas_in"})
+    sym(body, "bache_flanc", XC - 0.06, XC, YW0, YW1, CZ0, CZ1, {"all": "canvas", "out": "canvas@flanc",
+                                                                 "in": "canvas_in"})
     # 1.50.2 : voute en NARC laies tournees (plus de gradins), pignons avant et arriere en bandes
     L.arch(m, body, "bache", XC, YW1, RISE, CZ0 - 0.02, CZ1 + 0.02, NARC, 0.06, {"all": "canvas", "down": "canvas_in"})
     L.arch_gable(m, body, "bache_pignon", XC, YW1, RISE, CZ0, CZ0 + 0.06, 0.06, {"all": "canvas", "south": "canvas_in"})
@@ -145,8 +155,8 @@ def build():
         bow(m, body, z)
     # embleme au lion peint sur la bache, des deux cotes, entre les deux premiers arceaux
     ze = (BOWS[0] + BOWS[1]) / 2
-    sym(body, "embleme_bache", XC, XC + 0.02, 1.93, 2.68, ze - 0.37, ze + 0.37, {"all": "canvas",
-                                                                                  "out": "emblem_canvas"})
+    sym(body, "embleme_bache", XC, XC + 0.02, 1.93, 2.68, ze - 0.37, ze + 0.37, {"all": "canvas@flanc",
+                                                                                  "out": "emblem_canvas@flanc"})
     # 1.53.5 (revue en jeu) : le meme lion peint au milieu du fond de la bache, que le cocher voit en vue de pilotage
     # (le fond etait une grande toile nue qui remplissait l'ecran)
     m.box(body, "embleme_bache_ar", (-0.37, 1.93, CZ1), (0.37, 2.68, CZ1 + 0.02), {"all": "canvas",
@@ -196,12 +206,14 @@ def build():
     sym(body, "poteau_av", 0.9, 1.04, YD + 0.06, YW1 - 0.06, CZP + 0.05, CZP + 0.19, "beam")
     for y in (1.3, 2.3):
         sym(body, "bague_av", 0.88, 1.06, y, y + 0.06, CZP + 0.03, CZP + 0.21, "gold")
-    # 1.53 (photo) : six grosses lanternes en rang sous l'auvent de la bache, pendues a la traverse de tete, assez
-    # loin devant les poteaux pour se balancer librement
+    # 1.53 (photo) : grosses lanternes en rang sous l'auvent de la bache, pendues a la traverse de tete, assez loin
+    # devant les poteaux pour se balancer librement. 1.54.11 (V1k, revue A2j) : quatre au pas de 9 px (centres a
+    # x +-4,5 et +-13,5 px), 3,2 px de jour entre elles, comme sur la photo (six jointives se lisaient comme une grille) ;
+    # verre de 0,355 (+18 % et non +25 %) : plus long, la goutte touchait la lisse du pont a 25 deg vers l'arriere
     yl, zl = yr, zr
-    hooks = [(x, zl) for x in (-0.93, -0.56, -0.19, 0.19, 0.56, 0.93)]
+    hooks = [(x, zl) for x in (-13.5 / 16, -4.5 / 16, 4.5 / 16, 13.5 / 16)]
     for i, (x, z) in enumerate(hooks):
-        lb, top = L.lantern(m, body, i, (x, yl, z), w=0.26, gh=0.3, drop=0.0, ring=True, swing=i)   # 1.54.1 : pendule
+        lb, top = L.lantern(m, body, i, (x, yl, z), w=0.26, gh=0.355, drop=0.0, ring=True, swing=i)   # 1.54.1 : pendule
         m.marker("smoke_%d" % i, top + [0, 0.04, 0], body)
 
     # -------------------------------------------------- trains et roues
@@ -300,7 +312,7 @@ def poses():
     return [
         ("Braquage 30° à gauche, roues tournées", {"steer_fl": (0, 30, 0), "steer_fr": (0, 30, 0),
                                                   "wheel_fl": (40, 0, 0), "wheel_bl": (40, 0, 0),
-                                                  "lantern_0": (20, 0, 20), "lantern_5": (-20, 0, -20)}, c),
+                                                  "lantern_0": (20, 0, 20), "lantern_3": (-20, 0, -20)}, c),
         ("Braquage 30° à droite (vu de dessous)", {"steer_fl": (0, -30, 0), "steer_fr": (0, -30, 0),
                                                    "shaft": (0, -15, 0)}, lo),
         ("Caisse en roulis 6° / tangage 4°, rabats", {"body": (4, 0, 6), "cloth_0": (12, 0, 0),
@@ -308,8 +320,8 @@ def poses():
     ]
 
 
-LANTERNS = ["lantern_%d" % i for i in range(6)]
-SWINGS = ["swing_%d" % i for i in range(6)]   # 1.54.1 : une par lanterne
+LANTERNS = ["lantern_%d" % i for i in range(4)]
+SWINGS = ["swing_%d" % i for i in range(4)]   # 1.54.1 : une par lanterne (1.54.11 : quatre)
 
 
 def checks():
