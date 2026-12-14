@@ -33,6 +33,10 @@ la photo, blanc au poitrail, au ventre et en bas des pattes, taches grises douce
 « metal_net »), cuir uni. Repères seat_0 et hitch_0, noms et hiérarchie des os inchangés.
 1.53 (V1) : avant-bras plus profonds vers l'arrière (fourrure épaisse de la photo), ventre 0,8 px plus bas et sangle de
 ventre dessous : IoU de la silhouette 0,806 -> 0,821, pattes toujours épaisses. Repères, os et pivots inchangés.
+1.53 (V1b, gros plans photo / modèle au même angle) : oreilles de la photo, claires à fente sombre étroite, pointe en deux
+paliers gris, un peu plus en avant (pivots inchangés) ; calotte plus claire ; haut des pattes plus gris et pieds plus
+blancs ; griffes grises au lieu de noires ; pieds avant un peu plus grands, plus avancés. La queue et la forme des pattes
+arrière, qui passent près du traîneau, ne changent pas. IoU 0,821 -> 0,823.
 """
 import math
 
@@ -67,7 +71,8 @@ HEAD_Y0, HEAD_ZF = 17.2, -29.2              # bas du crâne, face avant
 MUZ_W, MUZ_D, MUZ_TOP = 7.0, 7.0, 4.6       # museau : largeur, avancée, dessus (au-dessus du bas du crâne)
 NEZ = (5.4, 2.4, 2.4)                       # truffe : largeur, hauteur, profondeur
 OEIL = (2.4, 1.8)                           # yeux : largeur, hauteur
-EAR_W, EAR_H, EAR_T, EAR_Z, EAR_ROLL = 4.8, 6.0, 2.4, -26.2, 8.0   # oreilles
+EAR_W, EAR_H, EAR_T, EAR_Z, EAR_ROLL = 4.8, 6.0, 2.4, -26.2, 8.0   # oreilles (pivots des os)
+OREILLE = (5.0, 6.8, 2.4, 1.4)              # 1.53 (V1b) : oreilles de la photo (largeur, hauteur, épaisseur, avancée)
 TB = (2.4, 2.2)        # demi-section du bout de la queue
 TAIL = ((0, 22.6, Z1 + 0.2), (0, 21.6, Z1 + 4.4), (0, 17.0, Z1 + 6.4), (0, 12.6, Z1 + 6.4))   # pivots tail, tail_2, tail_3, bout
 
@@ -84,6 +89,8 @@ montlib.PAL.update({
     "loup_creme": ["#f4eddd", "#e2d7c2", "#c8bba3", "#a89b84", "#877b66"],
     "loup_truffe": ["#6b625c", "#4c4440", "#35302d", "#26221f", "#1a1715"],
     "loup_creux": ["#5a524c", "#463f3a", "#36302c", "#29241f", "#1d1916"],
+    # 1.53 (V1b) : griffes de corne grise (sur la photo, pas de griffes noires au bout des doigts)
+    "griffe_loup": ["#b9b3a8", "#9d978c", "#827c72", "#68635a", "#4f4b44"],
 })
 FUR = {"pal": "loup_v1", "cell": 3, "bias": -0.04, "grad": 0.5}
 FUR_CLAIR = {"pal": "loup_v1_blanc", "cell": 3, "bias": -0.04, "grad": 0.4}
@@ -94,7 +101,7 @@ POIL_CORPS = dict(tache=0.7, cellule=8, poils=1 / 30.0, grad=0.5, biseau=0.5)
 POIL_MUSEAU = dict(cellule=5, tache=0.35, poils=1 / 40.0)
 LAITON_NET = dict(tache=0.25, grain=0.4, poils=0)
 TONS_TETE = {"up": 0.6, "north": 0.9, "west": 1.4, "east": 1.4, "south": 2.2, "down": 2.6}
-TONS_CALOTTE = {"up": 1.2, "north": 1.6, "west": 1.9, "east": 1.9, "south": 2.4, "down": 2.8}
+TONS_CALOTTE = {"up": 0.8, "north": 1.25, "west": 1.55, "east": 1.55, "south": 2.2, "down": 2.8}   # 1.53 (V1b) : plus clair
 TONS_JOUE = {"up": 0.5, "north": 0.7, "west": 1.0, "east": 1.0, "south": 1.6, "down": 2.2}
 TONS_MUSEAU = {"up": 0.6, "north": 1.0, "west": 1.4, "east": 1.4, "south": 1.6, "down": 2.4}
 TONS_TRUFFE = {"up": 1.0, "north": 2.2, "west": 2.6, "east": 2.6, "south": 2.6, "down": 3.5}
@@ -151,8 +158,9 @@ def patte(m, body, nm, s, z, front):
         pc = np.array([x, 3.0, z - 0.6])
         fur += m.rbox(lo, nm + "_paturon", pc - (3.1, 1.9, 3.0), pc + (3.1, 1.9, 3.0), "fur", c=0.9, axis="y", diag=False,
                       rot=(18, 0, 0), origin=pc)
-        f, g = pied(m, lo, nm + "_pied", x, z + 2.6, z - 3.6, 7.4, 2.1, dessus=(0.9, 0.8), doigts=4, doigt=(1.8, 2.1, 2.3),
-                    griffe=(0.6, 0.7, 0.7), griffe_mat="noir", recul=1.2, ecart=0.3, coussinet=("noir", 1.8), chanfrein=0.9)
+        # 1.53 (V1b) : pied plus grand, qui avance plus devant la patte, doigts séparés, petites griffes grises (photo)
+        f, g = pied(m, lo, nm + "_pied", x, z + 2.6, z - 4.2, 7.8, 2.4, dessus=(0.9, 0.9), doigts=4, doigt=(1.9, 2.5, 2.6),
+                    griffe=(0.6, 0.6, 0.5), griffe_mat="noir", recul=1.2, ecart=0.5, coussinet=("noir", 1.8), chanfrein=0.9)
     else:
         x = s * LEG_XB
         b = m.bone(nm, body, (x, HIP_Y, z - 0.4))                     # hanche
@@ -166,8 +174,12 @@ def patte(m, body, nm, s, z, front):
         fur += m.rbox(lo, nm + "_canon", (x - 3.0, 1.4, z - 1.0), (x + 3.0, HOCK_Y + 1.2, z + 4.2), "fur", c=0.9, axis="y", diag=False)
         f, g = pied(m, lo, nm + "_pied", x, z + 4.4, z - 1.6, 7.2, 2.1, dessus=(0.9, 0.8), doigts=4, doigt=(1.7, 2.1, 2.2),
                     griffe=(0.6, 0.7, 0.7), griffe_mat="noir", recul=1.1, ecart=0.3, coussinet=("noir", 1.8), chanfrein=0.9)
-    peindre(fur, "loup_blanc", ton=1.75, y=(0.0, 16.0, -0.6), z=(-14.0, 14.0, 0.2), **POIL_PATTE)
-    peindre(f, "loup_blanc", ton=1.1, dessus=-0.8, **dict(POIL_PATTE, biseau=0.5, tache=0.6))
+    # 1.53 (V1b) : haut des pattes plus gris, pieds plus blancs (comme la photo)
+    peindre(fur, "loup_blanc", ton=1.75, y=(0.0, 16.0, -1.0), z=(-14.0, 14.0, 0.2), **POIL_PATTE)
+    peindre(f, "loup_blanc", ton=0.85, dessus=-0.8, **dict(POIL_PATTE, biseau=0.5, tache=0.6))
+    for e in g:                       # 1.53 (V1b) : griffes grises (couleur seulement ; coussinets noirs inchangés)
+        if "_griffe" in e.name:
+            e.mat, e.opts = "ivoire", dict(e.opts, pal="griffe_loup")
     return b, lo
 
 
@@ -311,21 +323,24 @@ def build():
         bloc(m, head, "frontal_" + k, (xa, y1 - 4.2, zs), (xb, y1 + 0.9, zs + 1.4), "cuir", TONS_CUIR, tache=0.25, poils=0, grain=0.3)
         xa, xb = X(s * (hw + 0.3), s * (hw + 0.6))
         bloc(m, head, "frontal_rivet_" + k, (xa, y1 - 2.2, zs + 0.3), (xb, y1 - 1.2, zs + 1.1), "laiton", TONS_LAITON, **LAITON_NET)
-    # oreilles dressées aux coins haut-arrière : bloc gris, pointe plus sombre, creux noir tourné vers l'avant
+    # oreilles dressées aux coins haut-arrière (1.53, V1b : grandes comme sur la photo, rebord clair autour d'une fente
+    # sombre étroite tournée vers l'avant, pointe en deux paliers plus gris) ; pivots des os inchangés
+    ew, eh, et, ea = OREILLE
+    TONS_OREILLE = dict(TONS_TETE, north=1.0, west=1.5, east=1.5, up=0.8)
     for s, k in SIDES:
-        xo, xi = s * (hw - 0.2), s * (hw - 0.2 - EAR_W)
-        ez0, ez1 = EAR_Z, EAR_Z + EAR_T
-        ear = m.bone("ear_" + k, head, ((xo + xi) / 2, y1, (ez0 + ez1) / 2))
+        xo, xi = s * (hw - 0.1), s * (hw - 0.1 - ew)
+        ez0, ez1 = EAR_Z - ea, EAR_Z - ea + et
+        ear = m.bone("ear_" + k, head, (s * (hw - 0.2 - EAR_W / 2), y1, (EAR_Z + EAR_Z + EAR_T) / 2))
         xa, xb = X(xi, xo)
-        bloc(m, ear, "oreille_" + k, (xa, y1 - 0.4, ez0), (xb, y1 + EAR_H * 0.5, ez1), "loup_gris", TONS_CALOTTE, **POIL_TETE)
-        xa, xb = X(xi + s * 0.8, xo - s * 0.5)
-        bloc(m, ear, "oreille_mi_" + k, (xa, y1 + EAR_H * 0.5 - 0.02, ez0 + 0.15), (xb, y1 + EAR_H * 0.8, ez1 - 0.15), "loup_gris",
-             dict(TONS_CALOTTE, north=1.8, west=2.1, east=2.1), **POIL_TETE)
-        xa, xb = X(xi + s * 1.7, xo - s * 1.0)
-        bloc(m, ear, "oreille_pointe_" + k, (xa, y1 + EAR_H * 0.8 - 0.02, ez0 + 0.35), (xb, y1 + EAR_H, ez1 - 0.35), "loup_gris",
-             dict(TONS_CALOTTE, north=2.2, west=2.5, east=2.5, up=1.8), **POIL_TETE)
-        xa, xb = X(xi + s * 0.9, xo - s * 0.9)
-        bloc(m, ear, "oreille_creux_" + k, (xa, y1 + 0.2, ez0 - 0.15), (xb, y1 + EAR_H * 0.72, ez0), "loup_creux", {"north": 2.0}, grad=1.6,
+        bloc(m, ear, "oreille_" + k, (xa, y1 - 0.4, ez0), (xb, y1 + eh * 0.55, ez1), "loup_blanc", TONS_OREILLE, **POIL_TETE)
+        xa, xb = X(xi + s * 0.9, xo - s * 0.6)
+        bloc(m, ear, "oreille_mi_" + k, (xa, y1 + eh * 0.55 - 0.02, ez0 + 0.15), (xb, y1 + eh * 0.82, ez1 - 0.15), "loup_gris",
+             dict(TONS_CALOTTE, north=1.2, west=1.6, east=1.6, up=0.9), **POIL_TETE)
+        xa, xb = X(xi + s * 2.0, xo - s * 1.3)
+        bloc(m, ear, "oreille_pointe_" + k, (xa, y1 + eh * 0.82 - 0.02, ez0 + 0.35), (xb, y1 + eh, ez1 - 0.35), "loup_gris",
+             dict(TONS_CALOTTE, north=1.8, west=2.1, east=2.1, up=1.4), **POIL_TETE)
+        xa, xb = X(xi + s * 1.9, xo - s * 1.7)
+        bloc(m, ear, "oreille_creux_" + k, (xa, y1 + 0.3, ez0 - 0.15), (xb, y1 + eh * 0.74, ez0), "loup_creux", {"north": 2.0}, grad=1.6,
              biseau=0, tache=0.2, poils=0)
         m.rotate_bone(ear, (0, 0, -s * EAR_ROLL), about=(xo, y1, ez0))   # écartées vers l'extérieur
     m.translate_bone(head, (-NECK_D[0], -NECK_D[1], -NECK_D[2]))      # le cou recule ensuite de NECK_D

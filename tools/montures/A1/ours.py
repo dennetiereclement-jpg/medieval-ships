@@ -47,6 +47,14 @@ plaque arrière vertical, pour que les grosses pattes restent propres en poses e
 (peintre « peint ») : ton de chaque face selon sa normale réelle, plus sombre en bas et vers l'arrière, taches douces et
 traits de poil ; pattes brun foncé mesuré sur la photo. Métal propre (peintre « metal_net ») : acier chaud mesuré sur
 les plaques, reflet sur l'arête haute, rivets à reflet, sans mouchetis de rouille ; cuir uni. Tête, repères, os et fiche inchangés.
+1.53 (V1b, gros plans photo / modèle au même angle) : pattes avant moins « en blocs » : avant-bras qui s'affine jusqu'à un
+poignet plus étroit, arêtes bien abattues, muscle bombé devant, touffe derrière le poignet, pied plus large que le poignet
+qui avance nettement devant, doigts plus hauts séparés par des rainures ; griffes petites en corne gris clair au lieu de la
+rangée d'ivoire blanc (pattes arrière de même forme : elles passent près des brancards de la grue). Tête : museau plus long
+et plus haut, truffe plus large, crâne reculé de 1,2 px (bout du museau au même endroit), yeux au ras du museau sous une
+arcade plus marquée, sangle de laiton sur le dessus seulement, oreilles rondes à rebord clair, arêtes du bas des côtés
+abattues (de face, la tête n'est plus un carré). Flanc : cadre de chaudière en laiton clair, moins de rivets, clous et
+équerres de laiton aux coins des plaques (demi-largeur maximale inchangée). Os, pivots, repères et fiche inchangés.
 """
 import numpy as np
 
@@ -62,16 +70,19 @@ HW = 10.8            # corps plus large que haut
 Z0, Z1 = -19.2, 19.8
 LEG_X, LEG_XB = 7.0, 7.0     # pattes avant plus écartées ; arrière sous la boîte à roue dentée
 DYH, DZH = 1.2, -0.6           # décalage du pivot de tête (cou montré de DYH × 0,6)
-HEAD_W, HEAD_H, HEAD_D = 21.6, 16.8, 14.6   # bloc de la tête : 16 × 13 × 12 de la photo, × 1,35 (moins profond : poses)
-HEAD_Y0, HEAD_ZF = 18.2, -37.2             # bas du bloc, face avant
-ARC, ARC_Y = 1.2, 0.65                     # arcade : débord, bas (fraction de la hauteur)
-MUZ_W, MUZ_H, MUZ_D, MUZ_TOP = 10.8, 6.6, 6.6, 0.48   # museau : largeur, hauteur, avancée, dessus (fraction)
-NEZ, MAC, OEIL = (6.6, 3.4, 2.7), (9.4, 2.7), 2.8      # truffe (l, h, p), mâchoire (l, h), côté des yeux
-EAR, EAR_D, EAR_IN, EAR_Z = 7.4, 3.4, 2.4, -28.8       # oreilles : côté, épaisseur, enfoncement, avant
+HEAD_W, HEAD_H, HEAD_D = 21.6, 16.8, 13.4   # bloc de la tête : 16 × 13 × 12 de la photo, × 1,35 (moins profond : poses)
+HEAD_Y0, HEAD_ZF = 18.2, -36.0             # bas du bloc, face avant (1.53 : 1,2 px plus en arrière, le museau est plus long)
+ARC, ARC_Y = 1.4, 0.71                     # arcade : débord, bas (fraction de la hauteur) ; 1.53 : yeux au ras du museau
+MUZ_W, MUZ_H, MUZ_D, MUZ_TOP = 11.2, 7.0, 7.8, 0.54   # museau : largeur, hauteur, avancée, dessus (fraction) ; 1.53 : plus long
+NEZ, MAC, OEIL = (8.8, 3.9, 3.4), (9.8, 1.9), 2.8      # truffe (l, h, p), mâchoire (l, h), côté des yeux
+EAR, EAR_D, EAR_IN, EAR_Z = 7.4, 3.4, 2.4, -28.8       # oreilles : côté, épaisseur, enfoncement, avant (pivot des os)
+OREILLE = (7.8, 8.0, 2.0, 2.0)                         # 1.53 : oreille ronde (largeur, hauteur, enfoncement, haut arrondi)
+MENTON = 1.6                                           # 1.53 : arêtes du bas des côtés abattues (de face, la tête n'est plus un carré)
 EAR_YAW = 20.0                                         # oreilles ouvertes vers l'extérieur
 SANGLE_Z = -32.6                                       # sangle de tête (avant)
 LEG_ZF, LEG_ZB = -20.0, 13.0    # 1.51 : pattes plus écartées (les pattes à ±35° ne se touchent plus)
 SH_Y, ELB_Y = 17.6, 10.8      # épaule, coude (1.51)
+POIGNET = 4.4                 # 1.53 : demi-largeur du poignet (la patte avant s'affine du bras au poignet, le pied est plus large)
 HIP_Y, HOCK_Y = 17.6, 6.2     # hanche, jarret (1.51)
 NECK = (0, 26.0, -21.0)        # pivot du cou au cœur de la nuque (la tête levée ne recule plus dans la pile avant)
 FELL = 1.35                    # patte avant : rayon en z / rayon en x
@@ -90,6 +101,8 @@ montlib.PAL.update({
     "ours_truffe": ["#6b5345", "#4f3a2e", "#38281e", "#291d14", "#1c140d"],    # truffe brun-noir à reflet
     # pattes (1.51) : brun plus sombre et moins saturé que la tête (photo : teinte 27°, saturation 0,3)
     "ours_patte": ["#9a7452", "#7c5a3e", "#62462f", "#4c3523", "#372619"],
+    # griffes (1.53) : corne gris clair comme les griffes arrière de la photo (devant, elles se voient à peine)
+    "griffe_ours": ["#c9c1b0", "#ada492", "#90887a", "#746c60", "#585148"],
     # acier des plaques (1.51) : gris chaud patiné comme sur la photo, sans rouille
     "acier_ours": ["#d0bea0", "#ae9a7c", "#8e7b60", "#706048", "#544735"],
 })
@@ -145,9 +158,15 @@ def patte(m, body, nm, s, z, front):
         fur += m.rbox(b, nm + "_bras", (x - 5.6, 9.4, z - 5.4), (x + 5.6, 15.2, z + 8.4), "fur", c=1.6, axis="x", diag=False)
         lo = m.bone(nm + "_low", b, (x, ELB_Y, z + 1.2))             # coude
         fur += m.rbox(lo, nm + "_coude", (x - 4.6, 8.4, z + 7.0), (x + 4.6, 11.2, z + 9.2), "fur", c=0.8, axis="x", diag=False)
-        fur += m.rbox(lo, nm + "_avbras", (x - 5.2, 4.0, z - 6.2), (x + 5.2, 11.4, z + 8.0), "fur", c=1.0, axis="y", diag=False)
-        f, g = pied(m, lo, nm + "_pied", x, z + 6.9, z - 6.8, 12.6, 2.8, dessus=(1.4, 1.2), doigts=4, doigt=(3.2, 3.0, 2.2),
-                    griffe=(1.2, 1.4, 1.5), griffe_mat="ivoire", recul=0.9, ecart=0.4)
+        # 1.53 : l'avant-bras s'affine jusqu'au poignet (arêtes verticales bien abattues : section presque ronde), une touffe
+        # de poil derrière le poignet, et le pied, plus large que le poignet, avance nettement devant (comme la photo)
+        fur += m.rbox(lo, nm + "_avbras", (x - 5.2, 7.2, z - 5.8), (x + 5.2, 11.4, z + 8.0), "fur", c=1.8, axis="y", diag=False)
+        fur += m.rbox(lo, nm + "_bombe", (x - 4.2, 7.6, z - 6.6), (x + 4.2, 11.2, z - 4.6), "fur", c=1.0, axis="x", diag=False)  # muscle devant
+        fur += m.rbox(lo, nm + "_poignet", (x - POIGNET, 3.6, z - 4.6), (x + POIGNET, 7.4, z + 6.0), "fur", c=1.5, axis="y", diag=False)
+        fur += m.rbox(lo, nm + "_touffe", (x - POIGNET + 0.8, 3.4, z + 5.6), (x + POIGNET - 0.8, 7.8, z + 7.4), "fur", c=0.7, axis="x",
+                      diag=False)
+        f, g = pied(m, lo, nm + "_pied", x, z + 6.9, z - 6.4, 12.6, 3.5, dessus=(1.5, 1.4), doigts=4, doigt=(3.1, 3.9, 3.0),
+                    griffe=(1.0, 1.1, 0.8), griffe_mat="ivoire", recul=1.0, ecart=0.9)
     else:
         x = s * LEG_XB
         b = m.bone(nm, body, (x, HIP_Y, z - 0.4))                     # hanche
@@ -163,6 +182,8 @@ def patte(m, body, nm, s, z, front):
                     griffe=(1.2, 1.3, 1.4), griffe_mat="ivoire", recul=0.8, ecart=0.4)
     peindre(fur, "ours_patte", ton=1.45, y=(0.0, 20.0, 0.45), z=(-20.0, 20.0, 0.3), **POIL_PATTE)
     peindre(f, "ours_patte", ton=1.7, dessus=-1.0, y=(0.0, 20.0, 0.25), z=(-20.0, 20.0, 0.3), **dict(POIL_PATTE, biseau=0.5))   # patte plus claire dessus
+    for e in g:                                                  # 1.53 : griffes de corne gris clair, plus l'ivoire blanc
+        e.opts["pal"] = "griffe_ours"
     return b, lo
 
 
@@ -182,10 +203,11 @@ def build():
     for s, k in SIDES:
         xin = s * (HW + 1.6)   # plaques un peu moins décollées : paire de la diligence comme avant
         arc_plates(m, body, "plaque_av_" + k, s, ((10.8, 35.4 + BOSSE), (12.4, 33.0 + BOSSE), (12.4, 21.2)), Z0 - 0.6, -2.2, 1.4, "acier_riv",
-                   wrap=(40, 0), end_len=2.6, border=("bronze", 1), pal="acier_clair", rust=0.18, tone=2, rivet_step=5)
-        m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin, 27.8 + BOSSE / 2, -11.0), s, w=7.6, h=9.6, depth=1.2, bars=2, frame="bronze")
+                   wrap=(40, 0), end_len=2.6, border=("bronze", 1), pal="acier_clair", rust=0.18, tone=2, rivet_step=8)
+        # 1.53 : cadre de la chaudière en laiton clair (doré sur la photo), moins de rivets d'acier, clous dorés aux coins
+        m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin, 27.8 + BOSSE / 2, -11.0), s, w=7.6, h=9.6, depth=1.2, bars=2, frame="laiton")
         arc_plates(m, body, "plaque_basse_" + k, s, ((13.5, 21.4), (13.5, 12.4)), Z0 - 0.4, -5.4, 0.5, "acier_riv",
-                   wrap=(0, 0), end_len=2.4, pal="acier_clair", rust=0.18, tone=2, border=("acier_sombre", 1), rivet_step=4)
+                   wrap=(0, 0), end_len=2.4, pal="acier_clair", rust=0.18, tone=2, border=("acier_sombre", 1), rivet_step=7)
         xb = s * 13.5   # plaque basse en jupe, décollée pour les grosses pattes
         m.box(body, "cartouche_" + k, (min(xb - s * 0.1, xb + s * 0.3), 17.6, -15.0), (max(xb - s * 0.1, xb + s * 0.3), 20.0, -9.4),
               "laiton")
@@ -195,8 +217,15 @@ def build():
         for prof, z1 in ((((10.6, 33.4), (12.4, 31.0)), Z1 - 1.0), (((12.4, 31.0), (12.4, 19.6)), Z1 - 0.2),
                          (((12.4, 19.6), (12.4, 13.2)), Z1 + 0.8)):
             arc_plates(m, body, "plaque_ar_" + k, s, prof, 3.6, z1, 1.4, "acier_riv", wrap=(0, 40), end_len=2.6, border=("bronze", 1),
-                       pal="acier_clair", rust=0.18, tone=2, rivet_step=5)
+                       pal="acier_clair", rust=0.18, tone=2, rivet_step=8)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin, 24.8, 11.4), "x", s, r=5.3, teeth=8, depth=0.9)
+        # 1.53 : clous et équerres de laiton aux coins des plaques, comme sur la photo (la demi-largeur maximale ne change pas)
+        for xa, ep, pts, c in ((12.4, 0.25, ((22.0, -16.4), (22.0, -3.0), (33.6, -16.4), (33.6, -3.0)), 1.2),   # plaque avant
+                               (12.4, 0.25, ((14.0, 4.4), (14.0, 17.2), (30.0, 4.4), (30.0, 16.2)), 1.2),     # plaque à engrenage
+                               (13.5, 0.22, ((13.3, -18.6), (13.3, -6.4), (20.5, -18.6), (20.5, -6.4)), 1.6)):   # plaque basse
+            for yy, zz in pts:
+                m.box(body, "clou_plaque_" + k, (min(s * xa, s * (xa + ep)), yy - c / 2, zz - c / 2),
+                      (max(s * xa, s * (xa + ep)), yy + c / 2, zz + c / 2), "laiton")
         # entre les plaques : cuir, deux sangles à boucles
         m.box(body, "flanc_cuir_" + k, (min(s * (HW + 0.6), s * (HW + 1.4)), 14.6, -2.6), (max(s * (HW + 0.6), s * (HW + 1.4)), 30.2, 4.0),
               "cuir")
@@ -242,8 +271,9 @@ def build():
     hw, hy0, hy1 = HEAD_W / 2, HEAD_Y0, HEAD_Y0 + HEAD_H         # demi-largeur, bas, haut du bloc
     zf, zb = HEAD_ZF, HEAD_ZF + HEAD_D                           # face avant, face arrière
     X = lambda a, b: (min(a, b), max(a, b))
-    # bloc principal : arêtes verticales abattues de 1 px (deux cubes en croix), dessus clair, côtés plus foncés
-    bloc(m, head, "crane", (-hw, hy0, zf + 1.0), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE, **POIL_TETE)
+    # bloc principal : arêtes verticales abattues de 1 px (deux cubes en croix), dessus clair, côtés plus foncés ; 1.53 :
+    # arêtes du bas des côtés abattues aussi (1 × 1,6 px)
+    bloc(m, head, "crane", (-hw, hy0 + MENTON, zf + 1.0), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE, **POIL_TETE)
     # ombre autour des yeux sur la face avant (fractions de la face : u de gauche à droite, v du haut)
     fw = HEAD_W - 2.0
     yeux = []
@@ -275,35 +305,40 @@ def build():
         m.box(head, "oeil_" + k, (xa, ya - OEIL - 0.1, zf - 0.15), (xb, ya - 0.1, zf + 0.1), "oeil_sombre")
         xa, xb = X(s * (MUZ_W / 2 + 0.3 + OEIL * 0.5), s * (MUZ_W / 2 + 0.3 + OEIL))
         m.box(head, "oeil_reflet_" + k, (xa, ya - OEIL * 0.5 - 0.1, zf - 0.25), (xb, ya - 0.1, zf - 0.1), "ivoire_blanc")
-    # sangle de laiton en travers du dessus (descend sur les joues), boucle relevée sur le côté gauche
+    # sangle de laiton en travers du dessus, boucle relevée sur le côté gauche ; 1.53 : elle ne fait que passer l'arête
+    # des côtés (sur la photo, le côté de la tête n'a pas de bande de laiton)
     zs0, zs1 = SANGLE_Z, SANGLE_Z + 2.0
     bloc(m, head, "sangle_tete", (-hw - 0.25, hy1, zs0), (hw + 0.25, hy1 + 0.6, zs1), "laiton", TONS_LAITON, **LAITON_NET)
     for s, k in SIDES:
         xa, xb = X(s * hw, s * (hw + 0.25))
-        bloc(m, head, "sangle_tete_" + k, (xa, hy1 - 6.5, zs0), (xb, hy1, zs1), "laiton", TONS_LAITON, **LAITON_NET)
+        bloc(m, head, "sangle_tete_" + k, (xa, hy1 - 1.6, zs0), (xb, hy1, zs1), "laiton", TONS_LAITON, **LAITON_NET)
     bloc(m, head, "boucle_tete", (-6.0, hy1 + 0.4, zs0 - 0.6), (-2.6, hy1 + 1.3, zs1 + 0.6), "laiton", TONS_LAITON, **LAITON_NET)
     m.box(head, "boucle_tete_c", (-5.2, hy1 + 1.25, zs0 + 0.1), (-3.4, hy1 + 1.45, zs1 - 0.1), "fer")
-    # oreilles aux coins haut-arrière : bloc trapu au coin extérieur coupé ; devant, rebord en « C » (dessus, côté
-    # extérieur épais, côté intérieur mince) autour d'un creux sombre tourné vers l'avant
+    # oreilles aux coins haut-arrière (1.53 : rondes comme sur la photo, coins du haut abattus) : devant, rebord en « C »
+    # (dessus, côté extérieur épais, côté intérieur mince) autour d'un creux sombre tourné vers l'avant ; pivots inchangés
+    ew, eh, ein, ec = OREILLE
+    TONS_OREILLE = dict(TONS_TETE, north=1.0, west=1.3, east=1.3)          # rebord plus clair que les côtés de la tête
     for s, k in SIDES:
-        xo, xi = s * hw, s * (hw - EAR)
-        ey0, ey1 = hy1 - EAR_IN, hy1 - EAR_IN + EAR
+        xo, xi = s * (hw - 0.3), s * (hw - 0.3 - ew)
+        ey0, ey1 = hy1 - ein, hy1 - ein + eh
         ez0, ez1 = EAR_Z, EAR_Z + EAR_D
         r = EAR_D * 0.4                                           # épaisseur du rebord devant le fond
         ear = m.bone("ear_" + k, head, (s * (hw - EAR / 2), hy1 - 0.5, (ez0 + ez1) / 2))
         xa, xb = X(xi, xo)
-        bloc(m, ear, "oreille_" + k, (xa, ey0, ez0 + r), (xb, ey1 - 1.0, ez1), "ours_tete", TONS_TETE)
-        x0, x1 = X(xi, xo - s * 1.0)
-        bloc(m, ear, "oreille_l_" + k, (x0, ey0 + 0.02, ez0 + r + 0.02), (x1, ey1, ez1 - 0.02), "ours_tete", TONS_TETE)
-        bloc(m, ear, "oreille_haut_" + k, (x0, ey1 - 1.6, ez0), (x1, ey1, ez0 + r), "ours_tete", TONS_TETE)
-        x0, x1 = X(xo - s * 2.0, xo)
-        bloc(m, ear, "oreille_bord_" + k, (x0, ey0, ez0), (x1, ey1 - 1.0, ez0 + r), "ours_tete", TONS_TETE)
-        x0, x1 = X(xi, xi + s * 0.8)
-        bloc(m, ear, "oreille_int_" + k, (x0, ey0, ez0), (x1, ey1 - 1.6, ez0 + r), "ours_tete", TONS_TETE)
-        c0, c1 = X(xi + s * 0.8, xo - s * 2.0)
-        bloc(m, ear, "oreille_creux_" + k, (c0, ey0, ez0 + r - 0.12), (c1, ey1 - 1.6, ez0 + r), "ours_creux", {"north": 1.4}, grad=1.8, biseau=0,
-             tache=0.2, poils=0)
-        m.rotate_bone(ear, (0, -s * EAR_YAW, 0), about=(xo, ey0, ez0))   # creux tourné vers l'extérieur (visible de 3/4)
+        bloc(m, ear, "oreille_" + k, (xa, ey0, ez0 + r), (xb, ey1 - ec, ez1), "ours_tete", TONS_OREILLE)
+        # haut arrondi en deux marches (de face : une oreille ronde, plus un carré)
+        x0, x1 = X(xi + s * 0.7, xo - s * 0.7)
+        bloc(m, ear, "oreille_haut_" + k, (x0, ey1 - ec - 0.02, ez0), (x1, ey1 - ec * 0.45, ez1 - 0.02), "ours_tete", TONS_OREILLE)
+        x0, x1 = X(xi + s * 1.9, xo - s * 1.9)
+        bloc(m, ear, "oreille_sommet_" + k, (x0, ey1 - ec * 0.45 - 0.02, ez0 + 0.2), (x1, ey1, ez1 - 0.2), "ours_tete", TONS_OREILLE)
+        x0, x1 = X(xo - s * 1.9, xo)
+        bloc(m, ear, "oreille_bord_" + k, (x0, ey0, ez0), (x1, ey1 - ec, ez0 + r), "ours_tete", TONS_OREILLE)
+        x0, x1 = X(xi, xi + s * 1.1)
+        bloc(m, ear, "oreille_int_" + k, (x0, ey0, ez0), (x1, ey1 - ec, ez0 + r), "ours_tete", TONS_OREILLE)
+        c0, c1 = X(xi + s * 1.1, xo - s * 1.9)
+        bloc(m, ear, "oreille_creux_" + k, (c0, ey0, ez0 + r - 0.12), (c1, ey1 - ec, ez0 + r), "ours_creux", {"north": 1.4}, grad=1.8,
+             biseau=0, tache=0.2, poils=0)
+        m.rotate_bone(ear, (0, -s * EAR_YAW, 0), about=(s * hw, hy1 - EAR_IN, ez0))   # creux tourné vers l'extérieur (visible de 3/4)
     for e in neck.children:  # cubes du cou seuls (la tête a déjà monté)
         if not isinstance(e, montlib.Bone):
             for a_ in ("frm", "to", "origin"):
