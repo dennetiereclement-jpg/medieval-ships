@@ -59,7 +59,7 @@ def bow(m, bone, z):
 
 
 def build():
-    m = L.Model(MID, vtex.Atlas(12))
+    m = L.Model(MID, vtex.Atlas(12, extra=vtex.roues_bois("dore")))   # 1.54.10 (V1i) : roues de bois dore (photo 12)
     m.gains_jeu = GAINS_JEU
     root = m.root
     body = m.bone("body", root, (0, FL, 0))

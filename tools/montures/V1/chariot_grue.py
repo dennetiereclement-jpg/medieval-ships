@@ -38,7 +38,7 @@ ZH = 2.55                   # crochet ; 1.53 : la caisse pend derriere le platea
 
 
 def build():
-    m = L.Model(MID, vtex.Atlas(14))
+    m = L.Model(MID, vtex.Atlas(14, extra=vtex.roues_bois("dore")))   # 1.54.10 (V1i) : roues de bois dore (photo 14)
     m.gains_jeu = GAINS_JEU
     root = m.root
     body = m.bone("body", root, (0, 1.0, 0))

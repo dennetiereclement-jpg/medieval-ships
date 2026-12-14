@@ -16,8 +16,9 @@ import vtex  # noqa: E402
 
 MID = "charrette_voyage"
 # 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
-# au-delà de 20 %, zones stables d'au moins 5 % : roues S 3,64, siège L 1,40 (corps L 0,80 : juste au seuil, rien)
-GAINS_JEU = {"pattes": (1.0, 2.319), "selle": (1.202, 1.0)}
+# au-delà de 20 %, zones stables d'au moins 5 % : roues S 3,64, siège L 1,40 (corps L 0,80 : juste au seuil, rien).
+# 1.54.10 (V1i) : plus de gain sur les roues, passées au bois brun des photos (leur écart était le gris du fer).
+GAINS_JEU = {"selle": (1.202, 1.0)}
 R = 0.6             # rayon des roues
 AXZ = 0.48          # essieu (vers l'arriere, comme sur l'image)
 WX = 0.98           # plan median des roues
@@ -26,7 +27,8 @@ HITCH = (0.0, 0.0, -3.4)
 
 
 def build():
-    m = L.Model(MID, vtex.Atlas(11))
+    # 1.54.10 (V1i, photo 11) : roues de bois dore, moyeu de fer
+    m = L.Model(MID, vtex.Atlas(11, extra=dict(vtex.roues_bois("dore"), hubface=(24, 24, vtex.p_hubface_fer))))
     m.gains_jeu = GAINS_JEU
     root = m.root
     body = m.bone("body", root, (0, R, AXZ))
@@ -158,7 +160,7 @@ def build():
     # -------------------------------------------------- roues
     for sx, nm in ((-1, "wheel_l"), (1, "wheel_r")):
         L.wheel(m, root, nm, (sx * WX, R, AXZ), R, width=0.22, n_rim=12, spokes=8, rim_h=0.15, hub_s=0.32, side=sx,
-                spoke_w=0.08, mat_hub="gold")
+                spoke_w=0.08, mat_hub="iron", mat_plate="iron")
 
     # -------------------------------------------------- brancards (suivent le cheval) et leur bequille
     zv = -1.25                                        # volee sous l'avant, pivot sur la cheville
