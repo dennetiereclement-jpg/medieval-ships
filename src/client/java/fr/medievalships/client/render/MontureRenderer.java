@@ -20,6 +20,7 @@ import fr.medievalships.caravan.CaravanTerrain;
 import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.MontureAllure;
 import fr.medievalships.client.model.MontureRig;
+import fr.medievalships.client.model.MontureRoues;
 import fr.medievalships.core.monture.MontureFiche;
 import fr.medievalships.core.monture.MontureMotion;
 import fr.medievalships.core.monture.MontureSettings;
@@ -57,6 +58,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		final double[][] animalTp = new double[ANIMALS][5];
 		boolean tpOn;
 		final boolean[] animalTpOn = new boolean[ANIMALS];
+		/** 1.53.0 : le déplacement d'un point par un corps posé (le poitrail d'un animal attelé). */
+		final double[] shift = new double[3];
 
 		View() {
 			for (int i = 0; i < ANIMALS; i++) {
@@ -75,6 +78,11 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		double x, z, cy, sy, ox, oz, ca = 1, sa, lo, hi;
 
 		void set(MontureEntity e, double x, double z, double yawDeg, double ox, double oz, double artDeg, double baseY) {
+			set(e, x, z, yawDeg, ox, oz, artDeg, baseY, MontureAllure.GROUND_DOWN, MontureAllure.GROUND_UP);
+		}
+
+		/** 1.53.0 : un véhicule cherche son sol plus bas ({@link MontureRoues#GROUND_DOWN}) : ses animaux montent devant lui. */
+		void set(MontureEntity e, double x, double z, double yawDeg, double ox, double oz, double artDeg, double baseY, double down, double up) {
 			World w = e.getEntityWorld();
 			if (terrain == null || world != w) {
 				terrain = new CaravanTerrain(w, e);
@@ -89,8 +97,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 			this.oz = oz;
 			ca = Math.cos(art);
 			sa = Math.sin(art);
-			lo = baseY - MontureAllure.GROUND_DOWN;
-			hi = baseY + MontureAllure.GROUND_UP;
+			lo = baseY - down;
+			hi = baseY + up;
 		}
 
 		@Override
@@ -190,19 +198,25 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		MontureAllure.Moteur engine = poser.moteur();
 		r.stride = engine != null && engine.hasLegs() ? engine.stride(ratio, r.walkRatio) : 0;
 		r.pivot = 0;
-		// 1.52.0 (allures) : le sol sous chaque pied, mesuré avant d'avancer les pieds ; puis le corps posé dessus
-		r.terrain = state.animate && engine != null && engine.hasLegs();
+		// 1.52.0 (allures) : le sol sous chaque pied, mesuré avant d'avancer les pieds ; puis le corps posé dessus. 1.53.0 : un
+		// véhicule, sous ses roues et ses patins, après ses animaux (le poitrail qui porte les brancards)
+		MontureRoues roues = poser.roues();
+		r.terrain = state.animate && (engine != null && engine.hasLegs() || roues != null);
 		r.baseY = state.y;
-		if (r.terrain) {
-			v.ground.set(entity, state.x, state.z, state.yaw, 0, 0, 0, r.baseY);
-			engine.measure(r.pieds, r, v.ground);
+		r.yaw = state.yaw;
+		r.hitchLift = Double.NaN;
+		if (roues == null) {
+			if (r.terrain) {
+				v.ground.set(entity, state.x, state.z, state.yaw, 0, 0, 0, r.baseY);
+				engine.measure(r.pieds, r, v.ground);
+			}
+			if (state.animate) {
+				poser.advance(r);
+			}
+			v.tpOn = r.terrain && engine.terrainPose(r.pieds, r.baseY, v.tp);
+			entity.terrainPose = v.tpOn ? v.tp : null;
+			entity.terrainPoseAge = entity.age;
 		}
-		if (state.animate) {
-			poser.advance(r);
-		}
-		v.tpOn = r.terrain && engine.terrainPose(r.pieds, r.baseY, v.tp);
-		entity.terrainPose = v.tpOn ? v.tp : null;
-		entity.terrainPoseAge = entity.age;
 		// les animaux attelés : un peu tournés dans les virages (les brancards suivent)
 		float artTarget = (float) MathHelper.clamp(entity.steer() * 14.0 * Math.min(1.0, 0.3 + ratio), -15, 15);
 		v.articulation += (artTarget - v.articulation) * 0.15f;
@@ -227,6 +241,9 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 				double aRatio = MontureAllure.animalRatio(f, af, ratio);
 				double aWalk = MontureAllure.walkRatio(af);
 				double aPhase = entity.animalGaitPhase(tickProgress);
+				double[] harness = ae.info().hitches().get(0);
+				double liftSum = 0;
+				int liftN = 0;
 				for (int i = 0; i < state.animals; i++) {
 					MontureRig.State a = v.animalRigs[i];
 					a.copyFrom(r);
@@ -249,8 +266,33 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 						am.rig().advance(a);
 					}
 					v.animalTpOn[i] = a.terrain && ame.terrainPose(a.pieds, a.baseY, v.animalTp[i]);
+					// 1.53.0 : ce que son poitrail est monté, posé sur son sol (les brancards du véhicule vont le chercher)
+					if (a.terrain) {
+						double lift = ap[1];
+						if (v.animalTpOn[i] && harness != null) {
+							MontureAllure.terrainShift(v.animalTp[i], harness[0], harness[1], harness[2], v.shift);
+							lift += v.shift[1];
+						}
+						liftSum += lift;
+						liftN++;
+					}
 				}
+				r.hitchLift = liftN > 0 ? liftSum / liftN : Double.NaN;
 			}
+		}
+		// 1.53.0 (allures) : le véhicule sur le sol sous ses roues et ses patins (l'attelage d'une charrette sur le poitrail de
+		// son animal), après ses animaux
+		if (roues != null) {
+			if (r.terrain) {
+				v.ground.set(entity, state.x, state.z, state.yaw, 0, 0, 0, r.baseY, MontureRoues.GROUND_DOWN, MontureRoues.GROUND_UP);
+				roues.measure(r.caisse, r, v.ground);
+			}
+			if (state.animate) {
+				poser.advance(r);
+			}
+			v.tpOn = r.terrain && roues.terrainPose(r.caisse, r.baseY, v.tp);
+			entity.terrainPose = v.tpOn ? v.tp : null;
+			entity.terrainPoseAge = entity.age;
 		}
 		// la moto se penche dans les virages (vers l'intérieur, davantage vite)
 		float leanTarget = 0;

@@ -9,10 +9,12 @@ import java.util.WeakHashMap;
 import org.jetbrains.annotations.Nullable;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -23,7 +25,9 @@ import fr.medievalships.client.model.MontureAllure;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.monture.MontureFiche;
 import fr.medievalships.core.monture.MontureMotion;
+import fr.medievalships.core.monture.MontureRoulement;
 import fr.medievalships.core.monture.MontureSettings;
+import fr.medievalships.core.monture.MontureWind;
 import fr.medievalships.data.ConfigManager;
 import fr.medievalships.monture.MontureEntity;
 import fr.medievalships.monture.MontureFiches;
@@ -37,6 +41,9 @@ import fr.medievalships.monture.MontureFiches;
  * bloc sous les pattes), {@code souffle} à la course et après un effort, {@code cri} de temps en temps, {@code meca} (la
  * couche mécanique) plus souvent quand la mécanique travaille ; pour un véhicule attelé, ceux de son animal ; jamais en
  * boucle : intervalles tirés au hasard, hauteur et volume un peu variés ;</li>
+ * <li>1.53.0 (R) : pour un véhicule, les sons calés sur son mouvement ({@link MontureRoulement} : le roulement au tour de roue
+ * sur le bloc sous les roues, les patins sur la neige et la glace, le halètement de vapeur, la voile selon le vent, le bois qui
+ * grince dans les virages et sur les marches), que des événements vanilla ;</li>
  * <li>la vapeur ou la fumée aux repères {@code smoke_*} (selon {@code fumee} de la fiche), plafonnée par
  * {@code montures.particulesParSeconde} pour chaque monture, plus dense quand la mécanique travaille.</li>
  * </ul>
@@ -54,7 +61,30 @@ public final class MontureClientFx {
 		int criIn = 400 + RANDOM.nextInt(800), souffleIn = 60, mecaIn = 80 + RANDOM.nextInt(120);
 		double smokeDebt;
 		double effort;
+		/** 1.53.0 : les sons du véhicule calés sur son mouvement, et sa forme (lue une fois par génération des fiches). */
+		final MontureRoulement.Etat roulement = new MontureRoulement.Etat();
+		MontureRoulement.Forme forme;
+		int formeGeneration = Integer.MIN_VALUE;
 	}
+
+	/** 1.53.0 : où jouer les sons de {@link MontureRoulement} (un seul : le tick du client). */
+	private static final class Sortie implements MontureRoulement.Sortie {
+		ClientWorld world;
+		ShipPose pose;
+		float volume;
+
+		@Override
+		public void son(MontureRoulement.Genre genre, String son, double x, double y, double z, float vol, float hauteur) {
+			double[] w = pose.toWorld(x, y + 0.1, z);
+			if (son == null) {
+				blockStep(world, w[0], w[1], w[2], vol * volume, hauteur);
+			} else {
+				play(world, son, w[0], w[1], w[2], vol * volume, hauteur);
+			}
+		}
+	}
+
+	private static final Sortie SORTIE = new Sortie();
 
 	private MontureClientFx() {
 	}
@@ -72,6 +102,9 @@ public final class MontureClientFx {
 		fx.effort += ((ratio > 0.6 ? 1 : 0) - fx.effort) * 0.02;
 		if (ms.sons && ms.volume > 0) {
 			sounds(world, m, f, fx, ratio, (float) ms.volume);
+			if (f.sorte().vehicule()) {
+				vehicle(world, m, f, fx, ratio, (float) ms.volume, ms);
+			}
 		}
 		if (ms.particules && ms.particulesParSeconde > 0 && f.fumee() != null && !"aucune".equals(f.fumee())) {
 			smoke(world, m, f, fx, ratio, ms.particulesParSeconde);
@@ -175,6 +208,60 @@ public final class MontureClientFx {
 			double busy = Math.max(ratio, m.engine());
 			fx.mecaIn = (int) (90 + RANDOM.nextInt(140) - 60 * busy);
 		}
+	}
+
+	/**
+	 * 1.53.0 (R) : les sons d'un véhicule calés sur son mouvement : le chemin parcouru (les tours de roue), le virage, le châssis
+	 * posé par le rendu (les marches ; rien s'il n'est plus dessiné), le sol sous ses roues arrière, le vent.
+	 */
+	private static void vehicle(ClientWorld world, MontureEntity m, MontureFiche f, Fx fx, double ratio, float volume, MontureSettings ms) {
+		if (fx.formeGeneration != MontureFiches.generation()) {
+			MontureFiches.Entry e = MontureFiches.get(f.id());
+			fx.forme = e == null ? null : MontureRoulement.of(f, e.info());
+			fx.formeGeneration = MontureFiches.generation();
+		}
+		MontureRoulement.Forme fo = fx.forme;
+		if (fo == null) {
+			return;
+		}
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (mc.gameRenderer == null || mc.gameRenderer.getCamera() == null
+				|| mc.gameRenderer.getCamera().getCameraPos().squaredDistanceTo(m.getX(), m.getY(), m.getZ()) > 48 * 48) {
+			fx.roulement.reset();
+			return;
+		}
+		ShipPose pose = m.pose();
+		double[] tp = m.terrainPose;
+		boolean drawn = m.age - m.terrainPoseAge <= 2;
+		double pitch = !drawn ? Double.NaN : tp != null ? tp[0] : 0, roll = !drawn ? Double.NaN : tp != null ? tp[1] : 0;
+		double vent = 0, voile = 0;
+		if (fo.voile()) {
+			MontureWind.Wind w = MontureWind.at(world.getTime(), world.getRainGradient(1f), world.getThunderGradient(1f), ms.ventRotationMinutes, ms.ventForce);
+			vent = w.strength();
+			voile = m.engine();
+		}
+		MontureRoulement.Sol sol = ground(world, pose.toWorld(0, 0, fo.arriere()));
+		SORTIE.world = world;
+		SORTIE.pose = pose;
+		SORTIE.volume = volume;
+		MontureRoulement.tick(fx.roulement, fo, m.travelled(1f), m.forwardSpeed(), ratio, m.turnRight(), m.engine(), pitch, roll, sol, vent, voile, RANDOM, SORTIE);
+	}
+
+	/** 1.53.0 : le sol sous ce point (la neige, la glace, autre chose, rien : en l'air ou sur l'eau). */
+	private static MontureRoulement.Sol ground(ClientWorld world, double[] w) {
+		BlockPos.Mutable p = new BlockPos.Mutable();
+		for (int k = 0; k <= 2; k++) {
+			p.set(Math.floor(w[0]), Math.floor(w[1] - 0.01) - k, Math.floor(w[2]));
+			BlockState s = world.getBlockState(p);
+			if (s.isAir() || !s.getFluidState().isEmpty()) {
+				continue;
+			}
+			if (s.isOf(Blocks.SNOW) || s.isOf(Blocks.SNOW_BLOCK) || s.isOf(Blocks.POWDER_SNOW)) {
+				return MontureRoulement.Sol.NEIGE;
+			}
+			return s.isIn(BlockTags.ICE) ? MontureRoulement.Sol.GLACE : MontureRoulement.Sol.AUTRE;
+		}
+		return MontureRoulement.Sol.AUCUN;
 	}
 
 	private static void play(ClientWorld world, String id, double x, double y, double z, float volume, float pitch) {

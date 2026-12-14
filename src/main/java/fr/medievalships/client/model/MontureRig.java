@@ -133,6 +133,17 @@ public final class MontureRig {
 		 * le seul plan des pieds).
 		 */
 		public final double[] groundSide = {Double.NaN, Double.NaN, Double.NaN, Double.NaN};
+		// ---- les véhicules sur le sol (R), 1.53.0 : propres à chaque véhicule, jamais copiés. Par défaut : aucun effet.
+		/** Le cap tel qu'il est dessiné (degrés ; NaN : inconnu, le virage {@link #turn} en tient lieu) : les tours des roues. */
+		public double yaw = Double.NaN;
+		/**
+		 * Ce que le poitrail des animaux attelés est monté (blocs, la moyenne des animaux, chacun posé sur son sol) par rapport à
+		 * leur place à plat ; NaN : pas mesuré. Les brancards ou le timon vont le chercher ; il porte l'avant d'une charrette à un
+		 * essieu.
+		 */
+		public double hitchLift = Double.NaN;
+		/** Le véhicule d'une image à l'autre ({@link MontureRoues}) : le sol sous ses appuis, son châssis, sa caisse, ses roues. */
+		public final MontureRoues.Caisse caisse = new MontureRoues.Caisse();
 
 		public void copyFrom(State s) {
 			distance = s.distance;
@@ -175,6 +186,11 @@ public final class MontureRig {
 	private final int[] shaftDepth;
 	/** Les allures (les animaux ; null pour un véhicule) : les pattes lues dans le modèle ({@link MontureAllure}). */
 	private final MontureAllure.Moteur moteur;
+	/** 1.53.0 : un véhicule sur le sol (null pour un animal, ou un véhicule sans roue ni patin) : ses appuis lus dans le modèle. */
+	private final MontureRoues roues;
+	/** 1.53.0 : la butée des réactions qui baissent la tête : les points bas de la tête et du cou (null : rien à garder). */
+	private final Butee butee;
+	private final double[] tpScratch = new double[5], shiftScratch = new double[3], skidScratch = new double[2];
 
 	/**
 	 * @param model  le modèle préparé ({@link #prepare})
@@ -246,6 +262,21 @@ public final class MontureRig {
 		steerDepth = depths(steers);
 		shaftDepth = depths(shafts);
 		moteur = vehicle ? null : new MontureAllure.Moteur(model, fiche, body, legs, knees);
+		List<BbModel.Bone> hitches = new ArrayList<>();
+		for (BbModel.Bone b : model.bones) {
+			if (b.name.toLowerCase(Locale.ROOT).startsWith("hitch_")) {
+				hitches.add(b);
+			}
+		}
+		MontureRoues ro = vehicle && (!wheels.isEmpty() || !skids.isEmpty()) ? new MontureRoues(fiche, wheels, wheelRadius, skids, steers, shafts, body, hitches)
+				: null;
+		roues = ro != null && ro.supports() > 0 ? ro : null;
+		butee = vehicle ? null : Butee.of(neck != null ? neck : head);
+	}
+
+	/** 1.53.0 : le véhicule sur le sol (null pour un animal) : le rendu y mesure le sol sous les roues ({@link MontureRoues#measure}). */
+	public MontureRoues roues() {
+		return roues;
 	}
 
 	/** Le moteur d'allure (null pour un véhicule) : les tests, les planches. */
@@ -261,6 +292,9 @@ public final class MontureRig {
 	public void advance(State s) {
 		if (moteur != null) {
 			moteur.advance(s.pieds, s);
+		}
+		if (roues != null) {
+			roues.advance(s.caisse, s);
 		}
 	}
 
@@ -559,28 +593,49 @@ public final class MontureRig {
 	}
 
 	private void poseVehicle(BbModel.Pose pose, State s, double r, double t, double seed, double turnR) {
+		// 1.53.0 (R) : sur le sol mesuré, chaque roue tourne du chemin de son point de contact et descend sur sa course, les roues
+		// avant braquent selon le vrai virage, la caisse suit son ressort, les brancards vont chercher le poitrail des animaux,
+		// les patins suivent leurs deux bouts ; sans mesure, la pose d'avant
+		MontureRoues.Caisse c = s.caisse;
+		boolean ground = roues != null && s.terrain && c.on(roues);
 		for (int i = 0; i < wheels.size(); i++) {
-			float a = (float) (-Math.toDegrees(s.distance / wheelRadius[i]) % 360.0);
+			float a = (float) (ground ? c.spin(i) : -Math.toDegrees(s.distance / wheelRadius[i]) % 360.0);
 			set(pose.rot, wheels.get(i), a, 0, 0);
+			if (ground) {
+				double d = roues.wheelDrop(c, i);
+				if (d != 0) {
+					set(pose.pos, wheels.get(i), 0, (float) -clamp(d, 0, 2.45), 0);
+				}
+			}
 		}
 		double steer = clamp(s.steer, -1, 1) * 25;
 		for (int i = 0; i < steers.size(); i++) {
-			float a = (float) clamp(steerDepth[i] > 0 ? 0 : -steer, -STEER_MAX, STEER_MAX);
+			double want = ground ? roues.steer(i, s) : steer;
+			float a = (float) clamp(steerDepth[i] > 0 ? 0 : -want, -STEER_MAX, STEER_MAX);
 			set(pose.rot, steers.get(i), 0, a, 0);
 		}
 		double shaftYaw = clamp(-s.articulation * 0.5, -15, 15);
 		for (int i = 0; i < shafts.size(); i++) {
-			set(pose.rot, shafts.get(i), (float) (0.8 * r * Math.sin(t * 6 + seed)), (float) (shaftDepth[i] > 0 ? 0 : shaftYaw), 0);
+			double lift = ground && shaftDepth[i] == 0 ? roues.shaft(c, i, s, tpScratch, shiftScratch) : 0;
+			set(pose.rot, shafts.get(i), (float) clamp(0.8 * r * Math.sin(t * 6 + seed) + lift, -19.5, 19.5), (float) (shaftDepth[i] > 0 ? 0 : shaftYaw), 0);
 		}
 		if (body != null) {
 			double pitch = clamp(s.accel * 250, -3, 3);
 			double roll = clamp(turnR * r * 1.5, -3, 3);
 			double bounce = (0.25 + s.rough) * r * Math.sin(t * (9 + 5 * r) + seed);
-			set(pose.rot, body, (float) (pitch + 0.2 * bounce), 0, (float) roll);
-			set(pose.pos, body, 0, (float) (0.35 * bounce), 0);
+			double bp = ground ? c.bodyPitch() : 0, br = ground ? c.bodyRoll() : 0, by = ground ? c.bodyY() : 0;
+			set(pose.rot, body, (float) clamp(pitch + 0.2 * bounce + bp, -BODY_MAX, BODY_MAX), 0, (float) clamp(roll + br, -BODY_MAX, BODY_MAX));
+			set(pose.pos, body, 0, (float) clamp(0.35 * bounce + by, -2.4, 2.4), 0);
 		}
 		for (int i = 0; i < skids.size(); i++) {
-			set(pose.rot, skids.get(i), 0, 0, (float) (0.6 * r * Math.sin(t * 23 + i * 1.3 + seed)));
+			float jitter = (float) (0.6 * r * Math.sin(t * 23 + i * 1.3 + seed));
+			if (ground) {
+				roues.skid(c, i, skidScratch);
+				set(pose.rot, skids.get(i), (float) skidScratch[0], 0, jitter);
+				set(pose.pos, skids.get(i), 0, (float) skidScratch[1], 0);
+			} else {
+				set(pose.rot, skids.get(i), 0, 0, jitter);
+			}
 		}
 		if (crane != null) {
 			set(pose.rot, crane, 0, (float) clamp(clamp(turnR * 2.5, -8, 8) + 2 * r * Math.sin(t * 0.5 + seed), -12, 12), 0);
@@ -844,6 +899,224 @@ public final class MontureRig {
 			addKnee(pose, knees[1], frontKnee);
 			add(pose.rot, legs[2], hindX, 0, 0, LEG_MAX);
 			add(pose.rot, legs[3], hindX, 0, 0, LEG_MAX);
+		}
+		keepHeadAboveGround(pose);
+	}
+
+	/** 1.53.0 : la butée : à quelle hauteur (px du modèle) la tête et le cou s'arrêtent au-dessus du sol (y = 0, où sont les pieds). */
+	static final double HEAD_FLOOR = 0.15;
+
+	/**
+	 * 1.53.0 (R) : la butée des réactions qui baissent la tête (manger, flairer, somnoler, les gestes de Z) : si le point le plus
+	 * bas de la tête et du cou dans cette pose (une corne, un sabre, la mâchoire ouverte...) passe sous le sol, le cou se relève
+	 * de ce qu'il faut (puis la tête, chacun dans sa borne). Lu sur le modèle ({@link Butee}) : aucune cote en dur.
+	 */
+	private void keepHeadAboveGround(BbModel.Pose pose) {
+		if (butee == null) {
+			return;
+		}
+		double low = butee.lowest(pose);
+		for (int it = 0; it < 5 && low < HEAD_FLOOR; it++) {
+			double need = HEAD_FLOOR - low;
+			double deg = Math.toDegrees(Math.atan(need / Math.max(2.0, butee.arm))) * 1.15 + 0.15;
+			BbModel.Bone first = neck != null ? neck : head;
+			double room = first == null || first.index >= pose.rot.length ? 0 : HEAD_MAX - pose.rot[first.index][0];
+			double give = Math.min(Math.max(0, room), deg);
+			if (give > 1e-4) {
+				pose.rot[first.index][0] += (float) give;
+			}
+			double rest = deg - give;
+			if (rest > 1e-4 && first == neck && head != null && head.index < pose.rot.length) {
+				double hr = Math.max(0, HEAD_MAX - pose.rot[head.index][0]);
+				pose.rot[head.index][0] += (float) Math.min(hr, rest);
+				rest -= Math.min(hr, rest);
+			}
+			if (rest > 1e-4 && give <= 1e-4) {
+				break; // dans les bornes, on ne peut pas faire mieux
+			}
+			low = butee.lowest(pose);
+		}
+	}
+
+	/**
+	 * 1.53.0 (R) : les points bas possibles de la tête et du cou (un os et ses enfants) : de chaque os, les sommets qui peuvent
+	 * devenir les plus bas quand la tête penche (vers l'avant, l'arrière, un peu de côté), et le calcul de leur place dans une pose,
+	 * par la même chaîne que le dessin (rien n'est alloué par image).
+	 */
+	static final class Butee {
+		final BbModel.Bone top;
+		/** La chaîne de la racine au-dessus de {@code top} (exclu). */
+		final BbModel.Bone[] above;
+		/** Les os de {@code top} et de ses enfants (parents d'abord) et l'indice de leur parent dans cette liste (-1 : {@code top}). */
+		final BbModel.Bone[] bones;
+		final int[] parent;
+		/** Par os : ses points (px Blockbench, x y z à la suite). */
+		final float[][] pts;
+		final float[][] mats;
+		final float[] chain = new float[12], local = new float[12], euler = new float[3], rot = new float[9];
+		/** Le dernier calcul : la distance à l'horizontale du pivot de {@code top} au point le plus bas (px). */
+		double arm;
+
+		private Butee(BbModel.Bone top, BbModel.Bone[] above, BbModel.Bone[] bones, int[] parent, float[][] pts) {
+			this.top = top;
+			this.above = above;
+			this.bones = bones;
+			this.parent = parent;
+			this.pts = pts;
+			mats = new float[bones.length][12];
+		}
+
+		static Butee of(BbModel.Bone top) {
+			if (top == null) {
+				return null;
+			}
+			List<BbModel.Bone> chainUp = new ArrayList<>();
+			for (BbModel.Bone a = top.parent(); a != null; a = a.parent()) {
+				chainUp.add(0, a);
+			}
+			List<BbModel.Bone> list = new ArrayList<>();
+			List<Integer> par = new ArrayList<>();
+			walk(top, -1, list, par);
+			float[][] pts = new float[list.size()][];
+			int total = 0;
+			for (int i = 0; i < list.size(); i++) {
+				pts[i] = candidates(list.get(i), top);
+				total += pts[i].length;
+			}
+			if (total == 0) {
+				return null;
+			}
+			int[] p = new int[par.size()];
+			for (int i = 0; i < p.length; i++) {
+				p[i] = par.get(i);
+			}
+			return new Butee(top, chainUp.toArray(new BbModel.Bone[0]), list.toArray(new BbModel.Bone[0]), p, pts);
+		}
+
+		private static void walk(BbModel.Bone b, int parent, List<BbModel.Bone> out, List<Integer> par) {
+			int me = out.size();
+			out.add(b);
+			par.add(parent);
+			for (BbModel.Bone c : b.children) {
+				walk(c, me, out, par);
+			}
+		}
+
+		/** Les sommets d'un os qui sont les plus bas pour une tête penchée de -90° à +60° (et de côté de ±17°). */
+		private static float[] candidates(BbModel.Bone b, BbModel.Bone top) {
+			List<float[]> verts = new ArrayList<>();
+			for (BbModel.Quad q : b.quads) {
+				for (int c = 0; c < 4; c++) {
+					float[] v = {q.pos[c * 3], q.pos[c * 3 + 1], q.pos[c * 3 + 2]};
+					boolean dup = false;
+					for (float[] w : verts) {
+						if (Math.abs(w[0] - v[0]) < 1e-3 && Math.abs(w[1] - v[1]) < 1e-3 && Math.abs(w[2] - v[2]) < 1e-3) {
+							dup = true;
+							break;
+						}
+					}
+					if (!dup) {
+						verts.add(v);
+					}
+				}
+			}
+			if (verts.isEmpty()) {
+				return new float[0];
+			}
+			java.util.LinkedHashSet<Integer> keep = new java.util.LinkedHashSet<>();
+			for (int th = -90; th <= 60; th += 10) {
+				for (double sx : new double[] {-0.3, 0, 0.3}) {
+					// le bas d'un os penché de th (le devant, -z de Blockbench, vers le bas pour th < 0)
+					double dy = -Math.cos(Math.toRadians(th)), dz = Math.sin(Math.toRadians(th));
+					int best = -1;
+					double bv = Double.MAX_VALUE;
+					for (int i = 0; i < verts.size(); i++) {
+						float[] v = verts.get(i);
+						double val = -(v[1] * dy + v[2] * dz + v[0] * sx);
+						if (val < bv) {
+							bv = val;
+							best = i;
+						}
+					}
+					keep.add(best);
+				}
+			}
+			float[] out = new float[keep.size() * 3];
+			int k = 0;
+			for (int i : keep) {
+				float[] v = verts.get(i);
+				out[k++] = v[0];
+				out[k++] = v[1];
+				out[k++] = v[2];
+			}
+			return out;
+		}
+
+		/** Le point le plus bas (y, px Blockbench : celui du modèle) de la tête et du cou dans cette pose ; {@link #arm} le suit. */
+		double lowest(BbModel.Pose pose) {
+			identity(chain);
+			for (BbModel.Bone a : above) {
+				localMatrix(a, pose);
+				mul(chain, local, chain);
+			}
+			double low = Double.MAX_VALUE, lowZ = 0;
+			for (int i = 0; i < bones.length; i++) {
+				localMatrix(bones[i], pose);
+				mul(parent[i] < 0 ? chain : mats[parent[i]], local, mats[i]);
+				float[] m = mats[i], p = pts[i];
+				for (int k = 0; k + 2 < p.length; k += 3) {
+					double y = m[4] * p[k] + m[5] * p[k + 1] + m[6] * p[k + 2] + m[7];
+					if (y < low) {
+						low = y;
+						lowZ = m[8] * p[k] + m[9] * p[k + 1] + m[10] * p[k + 2] + m[11];
+					}
+				}
+			}
+			float[] o = top.origin, m = mats[0];
+			double pz = m[8] * o[0] + m[9] * o[1] + m[10] * o[2] + m[11];
+			arm = Math.abs(lowZ - pz);
+			return low;
+		}
+
+		/** La transformation d'un os dans la pose (3x4, px Blockbench), comme le dessin la fait. */
+		private void localMatrix(BbModel.Bone a, BbModel.Pose pose) {
+			int i0 = a.index;
+			boolean in = i0 < pose.rot.length;
+			euler[0] = a.rotation[0] + (in ? pose.rot[i0][0] : 0);
+			euler[1] = a.rotation[1] + (in ? pose.rot[i0][1] : 0);
+			euler[2] = a.rotation[2] + (in ? pose.rot[i0][2] : 0);
+			float[] r = BbModel.rotationMatrix(euler, rot);
+			float[] o = a.origin;
+			for (int i = 0; i < 3; i++) {
+				float off = o[i] + (in ? pose.pos[i0][i] : 0);
+				for (int j = 0; j < 3; j++) {
+					float v = r[i * 3 + j] * (in ? pose.scale[i0][j] : 1);
+					local[i * 4 + j] = v;
+					off -= v * o[j];
+				}
+				local[i * 4 + 3] = off;
+			}
+		}
+
+		private static void identity(float[] m) {
+			java.util.Arrays.fill(m, 0);
+			m[0] = m[5] = m[10] = 1;
+		}
+
+		/** {@code r = a * b} (3x4 affines ; {@code r} peut être {@code a}). */
+		private final float[] tmp = new float[12];
+
+		private void mul(float[] a, float[] b, float[] r) {
+			for (int i = 0; i < 3; i++) {
+				for (int j = 0; j < 4; j++) {
+					float v = a[i * 4] * b[j] + a[i * 4 + 1] * b[4 + j] + a[i * 4 + 2] * b[8 + j];
+					if (j == 3) {
+						v += a[i * 4 + 3];
+					}
+					tmp[i * 4 + j] = v;
+				}
+			}
+			System.arraycopy(tmp, 0, r, 0, 12);
 		}
 	}
 

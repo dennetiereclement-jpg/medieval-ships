@@ -277,6 +277,78 @@ escalier (45°) est plus raide que ce que les pattes peuvent suivre : le corps p
 (l'entité est en l'air, les pattes se replient). Le serveur ne connaît pas la pente : le cavalier n'est penché qu'au client.
 Non vérifié en jeu par l'équipe R (le rendu, la selle, les bruits par pied ne se compilent qu'en intégration).
 
+## Véhicules sur le vrai sol (1.53.0)
+
+Les dix véhicules se posent à leur tour sur le sol du monde (`MontureRoues`, Java pur, lu sur le modèle comme les pattes en
+1.52 : aucune cote dans le code). Les anciennes caravanes (`CaravanEntity`) ne changent pas ; sans mesure
+(`MontureRig.State.terrain` faux, la valeur par défaut), la pose d'un véhicule est celle de 1.52 (un essai le vérifie image
+par image, et aussi qu'un sol plat mesuré ne change rien).
+
+**Les appuis, lus sur le modèle.** Chaque roue `wheel_*` (son pivot, son rayon : la moitié de la hauteur de ses cubes), les
+deux bouts de chaque patin `skid_*` du traîneau (le bas du patin, la spatule relevée exclue), et, pour une charrette à un seul
+essieu, son attelage (`hitch_*` : là où se tient l'animal, dont le poitrail porte les brancards). Des roues en ligne (la
+moto) ne donnent pas de roulis ; un seul essieu sans attelage, pas de tangage.
+
+**Le sol sous chaque appui.** À chaque image, après les animaux attelés, le rendu mesure le sol (le dessus des boîtes de
+collision des blocs) sous chaque appui, de 4 blocs sous le véhicule à 1,2 bloc au-dessus (la hauteur de l'entité suit le plus
+haut de ses points de sol, animaux compris : sur une pente, l'attelage monte devant la caisse). Sous une roue, c'est le plus
+haut point de son cercle posé sur le sol qu'elle couvre : une roue monte sur le nez d'une marche avant que son moyeu y soit
+(le bord est cherché par dichotomie). Les appuis sont mesurés là où le châssis penché les dessine ; si le plan qu'ils donnent
+penche autrement (un bout de patin passe le nez d'une marche), une seconde mesure là où ce plan les met, et le plus haut des
+deux sols. Sous l'attelage d'une charrette, c'est le poitrail de son animal posé sur son propre sol.
+
+**Le châssis prend la pente** (moindres carrés sur les appuis, ±45° de tangage, ±28° de roulis) sans qu'aucune roue ne
+s'enfonce de plus d'un demi-pixel ; chaque appui suit son sol vite en montant et avec la gravité en descendant (une roue
+tombe d'une marche) ; une roue qui ne touche plus descend sur sa course (2,4 px au plus, le contrat des os). La caisse suit
+le châssis sur un ressort amorti (1,8 à 2,6 Hz, débattement de 3° et 1,2 px : un petit rebond sur une marche), en petits pas
+fixes : le même mouvement à 30 et à 144 images par seconde. La selle suit le châssis (côté client, comme en 1.52).
+
+**Roues, direction, brancards.** Chaque roue tourne exactement du chemin de son point de contact : la distance, le virage
+(la roue extérieure plus que l'intérieure), la pente comprise. Les roues avant braquent selon le vrai virage à l'endroit de
+leur pivot (l'intérieure plus que l'extérieure, ±30°) ; à l'arrêt, selon la direction demandée. Les brancards ou le timon
+vont chercher le poitrail des animaux attelés posés sur leur sol (±18°) : dans une pente, l'attelage et le véhicule restent
+liés. Les patins suivent leurs deux bouts (±12°).
+
+**La butée de la tête.** Quand une réaction baisse la tête (manger, flairer, somnoler, les gestes de la vie de la monture),
+aucune pièce de la tête ni du cou ne passe sous le sol : les points bas possibles (une corne, un sabre, la mâchoire) sont lus
+sur le modèle ; si le plus bas passe sous le niveau des pieds, le cou se relève de ce qu'il faut, puis la tête, chacun dans
+sa borne. Avant : le sanglier à −3,4 px, le smilodon à −2,3 px (les sabres en mangeant), le tricératops à −4,8 px, la
+tortue à −0,7 px ; maintenant tous au-dessus de 0,15 px.
+
+**Sons calés sur le mouvement** (`MontureRoulement`, joués par `MontureClientFx`), que des événements vanilla, en plus des
+profils de 1.50 dont les couches au hasard qui faisaient la même chose sont retirées (le sol sous les roues et les patins,
+l'échappement, le claquement de voile) :
+
+- le roulement : le bruit de pas du bloc sous les roues arrière, deux fois par tour de roue, plus fort avec la vitesse (plus
+  grave pour les chariots et la locomobile) ;
+- les patins du traîneau au chemin parcouru : la neige crisse (`block.snow.step`), la glace siffle (`item.brush.brushing.generic`),
+  ailleurs le pas du bloc ;
+- le halètement (`block.fire.extinguish`) : quatre coups par tour de la grande roue, deux au-delà de cinq par seconde, pour la
+  locomobile, la moto et les véhicules qui ont de la vapeur (le chariot-grue, le fourgon blindé) ;
+- la voile (`entity.ender_dragon.flap`) : d'autant plus souvent que le vent est fort et la voile mal gonflée ;
+- le bois grince (porte, portillon, trappe en bois, joués graves) au début d'un virage serré puis de temps en temps tant qu'il
+  dure, et après le choc d'une marche (le châssis qui bascule d'au moins 3° en un tick : `block.wood.fall`, ou
+  `block.metal.fall` pour la locomobile et la moto).
+
+Volumes de 0,1 à 0,5 (fois le réglage `montures.volume`), au plus sept coups par seconde pour chaque son.
+
+**Ce que les essais mesurent** (`MontureRouesTest`, sol simulé, l'entité qui monte d'un demi-bloc par tick ; 60 images par
+seconde, 3 b/s) : dans une pente de 30 %, le châssis à 16,4 à 16,8° (atan 0,3 = 16,7°), aucune roue dans le sol, au plus
+0,25 px au-dessus (le traîneau 0,5) ; sur une marche d'un bloc, une dalle, une dalle sous un côté, un escalier, les roues
+entrent au plus de 0,1 à 1,2 px dans le sol (jusqu'à 1,7 px à 144 images par seconde) ; une marche de côté fait rouler le
+châssis du bon côté (pas la moto). Les sons : `MontureRoulementTest` (cadences, niveaux, événements vanilla).
+
+**Captures en jeu** (`MontureGameTest`, passe complète) : `montures_<id>_6_gros_plan` (trois-quarts à la moitié de la
+distance) et `montures_<id>_7_relief` (la monture en marche, de côté, sur un petit relief bâti par le test à côté de l'aire :
+une dalle, une marche d'un bloc, trois marches d'escalier), moins de deux secondes de plus par monture.
+
+**Limites (1.53.0).** La charrette, sur ses deux roues, fait un petit saut (jusqu'à 5 px) en abordant une marche d'un bloc :
+la roue monte sur le nez de la marche avant de le toucher. Dans un escalier (45°), le traîneau bascule de marche en marche et
+ses patins peuvent flotter 7 px un instant. Le serveur ne connaît pas la pente : la boîte de collision ne penche pas. La
+butée de la tête se règle sur le niveau des pieds, pas sur le sol réel devant l'animal (une pente qui descend devant lui
+laisse de la marge, une pente qui monte peut en manquer). Non vérifié en jeu par l'équipe R : le rendu, les sons et les
+captures ne se compilent qu'en intégration.
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
@@ -389,6 +461,8 @@ Deux couches, sans aucun son téléchargé :
   sifflet rare), `monture_moteur` (moteur dont la hauteur et le volume suivent le régime, pistons, échappement, passages),
   `monture_vent` (roues, voile qui faseye et claque, cordages, mât, manivelle du moteur d'appoint). Ils réutilisent les
   sons des véhicules existants et la synthèse maison (`tools/audio/`), et passent `tools/audio/check_profiles.py`.
+  1.53.0 : le sol sous les roues et les patins, l'échappement et le claquement de voile n'y sont plus : ils sont calés sur le
+  mouvement (voir « Véhicules sur le vrai sol »).
 
 ## Test en jeu (1.50.0)
 
@@ -400,7 +474,7 @@ descendre, `/monture renvoyer` ; poussée contre un mur, elle s'arrête sans le 
 rapide sur la neige que sur la pierre, le chariot à voile plus rapide vent arrière que vent debout et jamais bloqué, une
 seule monture active avec une caravane, une monture en double qui disparaît, l'objet d'invocation (acquis au premier usage,
 non dépensé), le journal, les commandes, le changement de dimension. Captures : `montures_<id>_1_profil`,
-`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, et `montures_journal`. Sur le serveur dédié du scénario
+`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), et `montures_journal`. Sur le serveur dédié du scénario
 complet, chaque monture est seulement invoquée, montée, conduite et renvoyée (le temps du job).
 
 ## Limites (1.50.0)
