@@ -3,8 +3,8 @@
     python3 tools/montures/V2/locomobile.py
 
 Image de référence : case 16 de la planche des véhicules. Avant vers -Z, gauche vers -X (repère des caravanes).
-De l'avant vers l'arrière : chasse-pierres à barreaux sous une lisse d'or, caisson avant (fenêtre allumée, engrenage
-d'or au flanc, phare au coin), cheminée carrée à étages (1.51, passe 2), chaudière en fer noirci à quatre cerclages de
+De l'avant vers l'arrière : chasse-pierres à gros barreaux de fer, caisson avant (fenêtre allumée à meneaux,
+engrenage d'or au flanc, petit phare carré au coin), cheminée carrée à étages (1.51, passe 2), chaudière en fer noirci à quatre cerclages de
 laiton, dôme et conduites de laiton, foyer à fenêtre ardente, cabine de bois rouge à filigrane d'or, toit bombé rouge à
 nervures d'or, sifflet en anse, pistons verticaux au pied de la cabine.
 Petites roues directrices à l'avant (steer_fl / steer_fr), grandes roues motrices à l'arrière.
@@ -44,17 +44,16 @@ def build():
 
     # ------------------------------------------------------------ chasse-pierres (barreaux inclinés)
     cc = body.group("chasse_pierres", (0, 13, -31))
-    # 1.51 (V2, passe 2) : chasse-pierres de la case : barreaux épais presque couchés (-34° au lieu de -50°), lisse
-    # haute et traverse basse d'or
-    cc.box("lisse", (-12.4, 11.2, -32.4), (12.4, 13.2, -30.6), "gold")
-    # 1.50.3 : lames plates en éventail (chacune tournée vers l'extérieur en proportion de sa place)
-    for i, x in enumerate((-9.6, -5.76, -1.92, 1.92, 5.76, 9.6)):
-        cc.box("barreau_%d" % i, (x - 0.85, 11.4, -46.0), (x + 0.85, 12.8, -31.5), "iron_plain",
-               rot=(-34, -1.6 * x, 0), origin=(x, 12.0, -31.5), seed=i % 2)
-    cc.box("pied", (-13.4, 3.4, -43.6), (13.4, 4.8, -42.2), "gold")
+    # 1.53 (V2b) : chasse-pierres de la photo en gros plan : cinq barreaux d'acier gris bien espacés, raides (-46°) et courts, du
+    # bas du caisson jusqu'au sol, sous une lisse et sur une traverse basse de fer sombre (plus de bouts d'or)
+    cc.box("lisse", (-12.4, 11.0, -32.6), (12.4, 13.4, -30.6), {"*": "iron", "up": "iron_d"})
+    for i, x in enumerate((-9.6, -4.8, 0.0, 4.8, 9.6)):
+        cc.box("barreau_%d" % i, (x - 0.7, 11.3, -42.5), (x + 0.7, 13.1, -31.5), "steel_plain",
+               rot=(-46, -0.6 * x, 0), origin=(x, 12.2, -31.5), seed=i % 2)
+    cc.box("pied", (-11.8, 3.6, -40.2), (11.8, 5.2, -38.4), "iron_d")
     for sx in (-1, 1):
-        cc.box("joue", (sx * 12.0 - 0.6, 11.4, -46.0), (sx * 12.0 + 0.6, 12.8, -31.5), "iron",
-               rot=(-34, -sx * 20.0, 0), origin=(sx * 12.0, 12.1, -31.5))
+        cc.box("joue", (sx * 12.0 - 0.6, 11.0, -42.5), (sx * 12.0 + 0.6, 13.4, -31.5), "iron",
+               rot=(-46, 0, 0), origin=(sx * 12.0, 12.2, -31.5))
 
     # ------------------------------------------------------------ caisson avant
     # 1.50.3 : caisson aux quatre arêtes abattues (biseaux d'or), corniche biseautée
@@ -68,19 +67,22 @@ def build():
     body.box("fenetre_av_cadre_b", (-7.2, 18.3, -29.6), (7.2, 19.6, -27.9), "gold")
     for sx in (-1, 1):
         body.box("fenetre_av_cadre_v", (sx * 6.6 - 0.7, 19.6, -29.6), (sx * 6.6 + 0.7, 28.6, -27.9), "gold")
+    # 1.53 (V2b) : meneaux de fer devant la vitre (la photo montre deux fentes allumées, pas une vitre pleine)
+    body.box("fenetre_av_meneau", (-1.4, 19.4, -29.45), (1.4, 28.8, -28.85), "iron")
+    for sx in (-1, 1):
+        body.box("fenetre_av_jambage", (sx * 5.25 - 0.85, 19.4, -29.45), (sx * 5.25 + 0.85, 28.8, -28.85), "iron")
     # engrenages d'or aux flancs du caisson (tournent avec la vitesse)
     V.gear_x(body, "0", (-10.9, 24.2, -21.9), 4.6, 1.6, "gold", teeth=8)
     V.gear_x(body, "1", (10.9, 24.2, -21.9), 4.6, 1.6, "gold", teeth=8)
     # phare au coin avant gauche
-    # 1.50.3 : phare cylindrique (corps à 8 pans couché vers l'avant, collerette de laiton, verre rond)
-    V.octo_z(body, "phare_corps", -27.5, -21.0, -6.75, 37.0, 3.3, "iron", n=4)
-    V.octo_z(body, "phare_collerette", -28.1, -27.3, -6.75, 37.0, 3.8, "brass", n=4)
-    V.octo_z(body, "phare_fond", -21.4, -20.4, -6.75, 37.0, 2.6, "iron_plain", n=4)
-    body.box("phare_pied", (-8, 32, -25.5), (-5.5, 33.8, -23), "iron_plain")
+    # 1.53 (V2b) : petit phare carré de fer posé sur la corniche, comme sur la photo (plus de corps rond à collerette
+    # de laiton) ; le verre reste dans glow_1 (pivot inchangé)
+    body.box("phare_pied", (-9.0, 32, -25.5), (-6.4, 33.8, -23), "iron_plain")
+    body.box("phare_corps", (-10.2, 33.6, -27.4), (-5.2, 39.6, -22.0), {"*": "iron", "up": "iron_d"})
+    body.box("phare_chapeau", (-10.8, 39.6, -28.0), (-4.6, 40.8, -21.4), "iron_d")
+    body.box("phare_chapeau_haut", (-8.9, 40.8, -26.1), (-6.5, 42.0, -23.3), "iron_plain")
     g1 = body.group("glow_1", (-6.75, 36.7, -27.5))
-    g1.box("phare_verre", (-9.05, 34.7, -28.5), (-4.45, 39.3, -28.15), "glow", glow=True, faces=("north",))
-    g1.box("phare_verre_45", (-9.05, 34.7, -28.45), (-4.45, 39.3, -28.2), "glow", glow=True, faces=("north",),
-           rot=(0, 0, 45), origin=(-6.75, 37.0, -28.3))
+    g1.box("phare_verre", (-9.4, 34.5, -27.8), (-6.0, 38.7, -27.2), "glow", glow=True, faces=("north",))
 
     # ------------------------------------------------------------ cheminée (1.50.2 : prismes à 8 pans, couronne en
     # tronc de cône de huit plaques inclinées)

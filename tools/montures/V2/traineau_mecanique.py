@@ -6,8 +6,8 @@ Image de référence : case 19 de la planche des véhicules. Avant vers -Z, gauc
 Deux longs patins d'acier gris (skid_l, skid_r) à crosse avant relevée en spatule, liserés d'or ; montants de bois ;
 châssis de fer riveté avec pare-chocs avant ; grosse lanterne posée sur le pare-chocs (lantern_0) ; caisson du
 mécanisme à engrenages d'or (gear_x_*) portant la chaudière avant couchée (fer sombre cerclé de laiton, fond d'or,
-dôme et anse de laiton) ; banquette des deux places (seat_0, seat_1) à joues rouges et or ; caisses à dessus plat
-(panneaux rouges et or, caisses dorées à coins de fer), la dernière couverte d'une housse rouge plate à galon d'or et
+dôme et anse de laiton) ; banquette des deux places (seat_0, seat_1) à joues de fer et or ; caisses à dessus plat
+(bois doré à coins de fer et motif d'or), la dernière couverte d'une housse rouge plate à galon d'or et
 les flancs de la caisse du bas de bâches rouges à fleuron d'or (cloth_*, des bâches de chargement ajustées aux
 caisses, pas des bannières). Attelage court sous le pare-chocs (1.53) : timon, palonnier et chaînes de trait repliées
 (chain_*) ; les deux loups ont leurs places en hitch_0 et hitch_1.
@@ -112,7 +112,9 @@ def build():
     body.box("lanterne_potence", (-2.2, 17.0, -31.2 + AV_L), (-1.0, 34.4, -30.0 + AV_L), "iron")
     body.box("lanterne_potence_pied", (-3.0, 17.0, -32.0 + AV_L), (-0.2, 18.2, -29.2 + AV_L), "brass")
     body.box("lanterne_bras", (LX - 0.6, 33.4, -31.2 + AV_L), (-2.2, 34.4, -30.0 + AV_L), "iron")
-    V.lantern(body, "0", (LX, 33.4, -30.6 + AV_L), size=8.6, height=13.2, frame="iron", cap="brass", hang=1.4, glow="0")
+    # 1.53 (V2b) : chapeau, socle et petits bois de fer sombre (la lanterne de la photo n'a pas de laiton)
+    V.lantern(body, "0", (LX, 33.4, -30.6 + AV_L), size=8.6, height=13.2, frame="iron_d", cap="iron", hang=1.4, glow="0",
+             win="window_sombre")
 
     # ------------------------------------------------------------ caisson du mécanisme et chaudière avant
     # 1.51 (V2, passe 2) : caisson abaissé (dessus à 30,5 px) et chaudière couchée le long de Z posée dessus, comme
@@ -156,7 +158,8 @@ def build():
         face = "west" if sx < 0 else "east"
         x0, x1 = (-14.0, -12.0) if sx < 0 else (12.0, 14.0)
         # 1.51 (V2, passe 2) : panneaux rouges et or
-        body.box("joue", (x0, 17.0, -13.0), (x1, 28.0, 6.0), {"*": "wood_d", face: "wood_r+border+gear_s"})
+        # 1.53 (V2b) : fer et or comme sur la photo en gros plan (le rouge n'y est que sur la housse et les bâches)
+        body.box("joue", (x0, 17.0, -13.0), (x1, 28.0, 6.0), {"*": "iron_d", face: "iron_plain+border+gear_s"})
         body.box("joue_bord", (x0 - 0.2, 28.0, -13.2), (x1 + 0.2, 29.2, 6.2), "gold")
 
     # ------------------------------------------------------------ chargement : caisses dorées à coins de fer
@@ -176,9 +179,10 @@ def build():
     # 1.51 (V2, passe 2) : plus de malle à couvercle bombé ni de bâche en voûte : deux caisses à dessus plat (panneaux
     # rouges à liseré et motif d'or devant, caisse dorée à coins de fer derrière) et, sur la dernière, une housse rouge
     # plate à galon d'or dont les rabats pendent sur les flancs (cloth_0, pivot du contrat)
+    # 1.53 (V2b) : la caisse haute avant passe du rouge au bois doré à coins de fer et motif d'or (photo en gros plan)
     V.crate(body, "caisse_haut_0", (-12.0, 28.6, 6.6), (12.0, 40.4, 15.8),
-            {"*": "wood_l", "west": "wood_r+border+motif", "east": "wood_r+border+motif",
-             "north": "wood_r+border+motif", "up": "wood_lh"}, b=1.0, top=True, edge="gold")
+            {"*": "wood_l", "west": "wood_l+crate_iron+motif", "east": "wood_l+crate_iron+motif",
+             "north": "wood_l+crate_iron+motif", "up": "wood_lh"}, b=1.0, top=True, edge="iron_plain")
     V.crate(body, "caisse_haut_1", (-13.0, 30.6, 15.8), (13.0, 42.0, ZR),
             {"*": "wood_l", "west": "wood_l+crate_iron", "east": "wood_l+crate_iron", "north": "wood_l+crate_iron",
              "south": "wood_l+crate_iron+motif"}, b=1.0, top=False, edge="gold")

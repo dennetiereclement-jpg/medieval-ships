@@ -62,12 +62,14 @@ def build():
 
     # ------------------------------------------------------------ banquette du marchand (deux places)
     # 1.50.3 (équipe V2) : banquette biseautée, dossier descendu jusqu'au plateau et arrondi en trois gradins
-    V.crate(body, "banquette", (-11, 18.5, -22), (11, 22, -15.5), {"*": "wood", "up": "wood_lh", "north": "wood+border"},
+    # 1.53 (V2b) : banquette de bois sombre à assise de cuir : en bois clair, ses gradins se lisaient comme des marches
+    # dorées à l'avant du plateau, que la photo montre sombre
+    V.crate(body, "banquette", (-11, 18.5, -22), (11, 22, -15.5), {"*": "wood_d", "up": "leather", "north": "wood_d+border"},
             b=0.8, edge="gold")
-    body.box("banquette_dossier_bas", (-10.9, 18.5, -15.4), (10.9, 22, -14.3), "wood")
-    body.box("banquette_dossier", (-11, 22, -15.5), (11, 25.2, -14.2), {"*": "wood", "north": "wood_l+border"})
-    body.box("banquette_dossier_haut", (-9.2, 25.2, -15.4), (9.2, 26.5, -14.3), "wood")
-    body.box("banquette_dossier_sommet", (-5.6, 26.5, -15.3), (5.6, 27.4, -14.4), "wood_l")
+    body.box("banquette_dossier_bas", (-10.9, 18.5, -15.4), (10.9, 22, -14.3), "wood_d")
+    body.box("banquette_dossier", (-11, 22, -15.5), (11, 25.2, -14.2), {"*": "wood_d", "north": "leather"})
+    body.box("banquette_dossier_haut", (-9.2, 25.2, -15.4), (9.2, 26.5, -14.3), "wood_d")
+    body.box("banquette_dossier_sommet", (-5.6, 26.5, -15.3), (5.6, 27.4, -14.4), "wood_d")
     for sx in (-1, 1):
         body.box("accoudoir", (11.0 if sx > 0 else -11.9, 22, -22), (11.9 if sx > 0 else -11.0, 24.5, -14.6), "gold")
 
