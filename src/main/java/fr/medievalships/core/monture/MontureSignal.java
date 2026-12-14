@@ -111,10 +111,16 @@ public enum MontureSignal {
 	 * appelée par le sifflet.
 	 */
 	public static int etat(int spursPacked, double charge, boolean onRoad, boolean following, int route, int gear, boolean boosting, boolean called) {
+		return etat(spursPacked, charge, onRoad, following, route, gear, boosting, called, false);
+	}
+
+	/** 1.54.8 (R13) : le même, et la monture qui s'enfuit, effrayée ({@link MontureFuite}) : le client lui donne la tête haute. */
+	public static int etat(int spursPacked, double charge, boolean onRoad, boolean following, int route, int gear, boolean boosting, boolean called,
+			boolean fleeing) {
 		int c = (int) Math.round(Math.max(0, Math.min(1, Double.isFinite(charge) ? charge : 0)) * 15);
 		int g = Math.max(0, Math.min(4, gear + 1));
 		return (spursPacked & 0xFFF) | c << 12 | (onRoad ? 1 : 0) << 16 | (following ? 1 : 0) << 17 | (route & 15) << 18 | g << 22 | (boosting ? 1 : 0) << 25
-				| (called ? 1 : 0) << 26;
+				| (called ? 1 : 0) << 26 | (fleeing ? 1 : 0) << 27;
 	}
 
 	public static int spursReady(int etat) {
@@ -155,5 +161,10 @@ public enum MontureSignal {
 
 	public static boolean called(int etat) {
 		return (etat >> 26 & 1) != 0;
+	}
+
+	/** 1.54.8 (R13) : elle s'enfuit. */
+	public static boolean fleeing(int etat) {
+		return (etat >> 27 & 1) != 0;
 	}
 }

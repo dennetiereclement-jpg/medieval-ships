@@ -267,6 +267,11 @@ public final class MontureMotion {
 		return p.turn * (1 - 0.35 * Math.min(1, v / Math.max(0.01, p.top)));
 	}
 
+	/** 1.54.8 (R13) : le freinage (blocs par tick, à chaque tick) quand la vitesse demandée est nulle ({@link #tick}). */
+	public double brake() {
+		return Math.max(currentAccel() * 1.8, params.top / 25.0);
+	}
+
 	private double currentAccel() {
 		Params p = params;
 		double a = switch (p.propulsion) {

@@ -39,6 +39,7 @@ import fr.medievalships.core.caravan.HorseCare;
 import fr.medievalships.core.caravan.HorseFear;
 import fr.medievalships.core.monture.MontureCompagnon;
 import fr.medievalships.core.monture.MontureFiche;
+import fr.medievalships.core.monture.MontureFuite;
 import fr.medievalships.core.monture.MontureLiens;
 import fr.medievalships.core.monture.MontureMotion;
 import fr.medievalships.core.monture.MontureNourriture;
@@ -50,7 +51,8 @@ import fr.medievalships.data.ConfigManager;
  * 1.51.0 (équipe Z) : le principe « Zelda » d'une monture, côté serveur, la colle entre {@link MontureEntity} et la couche
  * pure ({@link MontureCompagnon}) : à chaque tick, avant son mouvement, ce que la conduite demande devient l'élan (Sprint au
  * palier rapide), la route suivie seule, la destination menée ; sans conducteur, l'appel du sifflet et le « suis-moi » ;
- * la peur (monstres, feu, éclair, explosion) la ralentit ; les pentes et les gués changent son allure. Après son mouvement :
+ * la peur (monstres, feu, éclair, explosion, coup reçu) la ralentit, et un animal sans cavalier s'enfuit puis revient (1.54.8,
+ * R13) ; les pentes et les gués changent son allure. Après son mouvement :
  * le lien gagné au fil des blocs, les réactions aux changements d'allure, le salut du maître (cinq cœurs), puis les quelques
  * valeurs que les clients voient (le signal de la dernière réaction et son instant, l'état de conduite empaqueté, le niveau
  * du lien, la destination).
@@ -98,12 +100,14 @@ public final class MontureVie {
 	private MontureData.Destination destShown;
 	private String destText = "";
 	private int routeState;
+	/** 1.54.8 (R13) : le test en jeu la fait rouler seule (rien ne la fait fuir). */
+	private boolean testDriving;
 	@Nullable
 	private Object noseShape;
 	private double noseZ;
 
-	/** Le test en jeu : ticks menés vers la destination, d'appel, de suivi ; cœurs gagnés ; dernière distance (destination, maître). */
-	public int leadTicks, callTicks, followTicks, heartsGained;
+	/** Le test en jeu : ticks menés vers la destination, d'appel, de suivi, de fuite (1.54.8) ; cœurs gagnés ; dernière distance (destination, maître). */
+	public int leadTicks, callTicks, followTicks, fleeTicks, heartsGained;
 	public double lastDistance = Double.NaN;
 
 	MontureVie(MontureEntity mount) {
@@ -131,6 +135,11 @@ public final class MontureVie {
 		return c.suit();
 	}
 
+	/** 1.54.8 (R13) : elle s'enfuit, effrayée (elle détale, ou s'est arrêtée pour se calmer). */
+	public boolean fuit() {
+		return c.enFuite();
+	}
+
 	// ------------------------------------------------------------------ le tick, avant le mouvement
 
 	/**
@@ -147,6 +156,7 @@ public final class MontureVie {
 			@Nullable ServerPlayerEntity driver, MontureMotion.Input input, int manual, boolean sprint, CaravanGears gears, boolean paliers,
 			boolean testDrive) {
 		long now = world.getTime();
+		testDriving = testDrive;
 		refreshLien(world, ms, f);
 		int h = ms.lien ? coeurs : 0;
 		if (!started) {
@@ -157,7 +167,7 @@ public final class MontureVie {
 		}
 		double[] nose = nose(m);
 		if (MontureCompagnon.craintive(f)) {
-			fear(world, m, ms, nose, h, now);
+			fear(world, m, ms, f, nose, h, now);
 		}
 		c.fear.tick();
 		if (driver != null) {
@@ -204,8 +214,8 @@ public final class MontureVie {
 	private MontureMotion.Input drive(ServerWorld world, CaravanTerrain terrain, MontureMotion m, MontureSettings ms, MontureFiche f, MontureFiche.Vitesse v,
 			ServerPlayerEntity driver, MontureMotion.Input input, int manual, boolean sprint, CaravanGears gears, boolean paliers, double[] nose, int h,
 			long now) {
-		if (c.appelee() || c.suit()) {
-			c.oublier();
+		if (c.appelee() || c.suit() || c.enFuite()) {
+			c.oublier(); // monter la calme (1.54.8 : une fuite aussi)
 			caller = null;
 		}
 		if (now % 10 == 3) {
@@ -279,9 +289,12 @@ public final class MontureVie {
 		return out;
 	}
 
-	/** Sans conducteur : l'appel du sifflet, le suivi de son maître. */
+	/** Sans conducteur : la fuite (1.54.8), l'appel du sifflet (ou le retour après une fuite), le suivi de son maître. */
 	private MontureMotion.Input companion(ServerWorld world, MontureMotion m, MontureSettings ms, MontureFiche.Vitesse v, double[] nose, int h, long now,
 			MontureMotion.Input input) {
+		if (c.enFuite()) {
+			return fleeing(world, m, ms, v, nose, h, now);
+		}
 		if (!c.appelee() && !c.suit()) {
 			caller = null;
 			return input;
@@ -298,7 +311,8 @@ public final class MontureVie {
 		double tf = Double.isFinite(m.terrainFactor) ? Math.max(0.2, m.terrainFactor) : 1;
 		double trot = MontureCompagnon.trot(v, h, tf), walk = v.pas() / 20.0 * tf;
 		if (c.appelee()) {
-			if (!ms.sifflet) {
+			boolean back = c.retour(); // 1.54.8 (R13) : son retour après une fuite, sans le sifflet
+			if (!ms.sifflet && !back) {
 				c.oublier();
 				caller = null;
 				return MontureMotion.Input.NONE;
@@ -314,11 +328,18 @@ public final class MontureVie {
 				}
 				case ARRIVED -> {
 					caller = null;
-					MontureVies.callArrived(mount, p);
+					if (back) {
+						MontureVies.returned(mount, p);
+					} else {
+						MontureVies.callArrived(mount, p);
+					}
 					return MontureMotion.Input.NONE;
 				}
 				default -> {
 					caller = null;
+					if (back) {
+						return MontureMotion.Input.NONE; // bloquée ou perdue en revenant : elle attend où elle est
+					}
 					if (MontureCompagnon.reparait(s.status(), ms.siffletRejoindre) && rejoin(world, m, p)) {
 						MontureVies.tellRejoined(mount, p);
 					} else {
@@ -351,6 +372,55 @@ public final class MontureVie {
 				}
 				return MontureMotion.Input.NONE;
 			}
+		}
+	}
+
+	/**
+	 * 1.54.8 (R13) : un tick de fuite : elle détale (au galop, en contournant), s'arrête et se calme, puis revient vers son
+	 * maître (le retour, l'appel ou le suivi suspendus) ; sans maître à portée du sifflet, elle attend où elle est.
+	 */
+	private MontureMotion.Input fleeing(ServerWorld world, MontureMotion m, MontureSettings ms, MontureFiche.Vitesse v, double[] nose, int h, long now) {
+		if (probe == null) {
+			probe = CaravanRouteAssist.probe(new CaravanTerrain(world, mount));
+		}
+		double range = MontureLiens.portee(ms.siffletPortee, h);
+		ServerPlayerEntity p = master(world, nose, range);
+		double tf = Double.isFinite(m.terrainFactor) ? Math.max(0.2, m.terrainFactor) : 1;
+		MontureCompagnon.Pas s = c.fuiteTick(nose[0], nose[1], m.y, m.yaw, p != null, p == null ? 0 : p.getX(), p == null ? 0 : p.getZ(), range,
+				MontureCompagnon.galop(v, tf), v.pas() / 20.0 * tf, m.speed, m.brake(), m.blocked, probe, now);
+		fleeTicks++;
+		if (s.going()) {
+			return new MontureMotion.Input(s.target(), 0, s.steer(), true, false);
+		}
+		if (!c.enFuite()) {
+			caller = p != null && (c.appelee() || c.suit()) ? p.getUuid() : null; // calmée : elle revient vers lui
+		}
+		return new MontureMotion.Input(0, 0, 0, true, false);
+	}
+
+	/** Son maître pour une fuite : son propriétaire, en ligne, dans ce monde, à portée du sifflet ; sinon null. */
+	@Nullable
+	private ServerPlayerEntity master(ServerWorld world, double[] nose, double range) {
+		UUID o = mount.owner();
+		ServerPlayerEntity p = o == null ? null : world.getServer().getPlayerManager().getPlayer(o);
+		if (p == null || p.getEntityWorld() != world || !p.isAlive() || p.isSpectator()) {
+			return null;
+		}
+		return MontureCompagnon.distance(nose[0], nose[1], p.getX(), p.getZ()) <= range ? p : null;
+	}
+
+	/**
+	 * 1.54.8 (R13) : effrayée par ce qui est en (x, z) : un animal sans personne à bord s'enfuit ({@link MontureFuite#fuit} ;
+	 * jamais les bêtes d'une attelée, qui se cabrent dans leurs traits, ni pendant le test qui la fait rouler seule).
+	 */
+	private void flee(ServerWorld world, MontureMotion m, MontureSettings ms, MontureFiche f, double x, double z, String cause) {
+		if (!MontureFuite.fuit(f, ms.fuite, mount.hasPassengers()) || testDriving || mount.isRemoved()) {
+			return;
+		}
+		int h = ms.lien ? coeurs : 0;
+		double[] nose = nose(m);
+		if (c.fuir(nose[0], nose[1], m.yaw, x, z, MontureFuite.Bornes.of(ms, f, h))) {
+			MontureVies.fled(world, mount, cause, MontureLiens.portee(ms.siffletPortee, h));
 		}
 	}
 
@@ -422,8 +492,8 @@ public final class MontureVie {
 
 	// ------------------------------------------------------------------ la peur
 
-	/** Les monstres, le feu, les éclairs autour d'elle (chacun à son rythme). */
-	private void fear(ServerWorld world, MontureMotion m, MontureSettings ms, double[] nose, int h, long now) {
+	/** Les monstres, le feu, les éclairs autour d'elle (chacun à son rythme) ; 1.54.8 (R13) : un animal sans cavalier s'enfuit. */
+	private void fear(ServerWorld world, MontureMotion m, MontureSettings ms, MontureFiche f, double[] nose, int h, long now) {
 		if (!ms.peur) {
 			return;
 		}
@@ -445,6 +515,7 @@ public final class MontureVie {
 				Entity e = who >= 0 ? world.getEntityById(who) : null;
 				if (e != null) {
 					MontureVies.spooked(mount, "monstre", e.getX(), e.getY(), e.getZ());
+					flee(world, m, ms, f, e.getX(), e.getZ(), "monstre");
 				}
 			}
 		}
@@ -453,6 +524,7 @@ public final class MontureVie {
 			if (fire != null && c.sursaut(now, true, fire[3], ms.peurPortee, h, look(m, fire[0], fire[2]), false)) {
 				lastFire = now;
 				MontureVies.spooked(mount, "feu", fire[0], fire[1], fire[2]);
+				flee(world, m, ms, f, fire[0], fire[2], "feu");
 			}
 		}
 		if (phase % LIGHTNING_SCAN == 0) {
@@ -462,6 +534,7 @@ public final class MontureVie {
 					double d = Math.hypot(l.getX() - nose[0], l.getZ() - nose[1]);
 					if (c.sursaut(now, true, d, r, h, look(m, l.getX(), l.getZ()), true)) {
 						MontureVies.spooked(mount, "eclair", l.getX(), l.getY(), l.getZ());
+						flee(world, m, ms, f, l.getX(), l.getZ(), "eclair");
 					}
 				}
 			}
@@ -512,7 +585,27 @@ public final class MontureVie {
 		double d = Math.min(Math.hypot(p.x - nose[0], p.z - nose[1]), Math.hypot(p.x - m.x, p.z - m.z));
 		if (c.sursaut(world.getTime(), true, d, ms.peurPortee * 1.5, ms.lien ? coeurs : 0, look(m, p.x, p.z), false)) {
 			MontureVies.spooked(mount, "explosion", p.x, p.y, p.z);
+			flee(world, m, ms, f, p.x, p.z, "explosion");
 		}
+	}
+
+	/**
+	 * 1.54.8 (R13) : un coup reçu en (x, y, z) (un joueur la frappe ; {@link MontureEntity#damage} avec quelqu'un ou quelque chose
+	 * derrière) : elle se cabre, sans jamais être blessée ; un animal sans cavalier s'enfuit. Vrai si elle a sursauté.
+	 */
+	boolean coup(ServerWorld world, double x, double y, double z) {
+		MontureSettings ms = ConfigManager.server().montures;
+		MontureFiche f = mount.fiche();
+		MontureMotion m = mount.motion();
+		if (ms == null || !ms.peur || f == null || m == null || !MontureCompagnon.craintive(f) || mount.isRemoved()) {
+			return false;
+		}
+		if (!c.coup(world.getTime(), true, look(m, x, z))) {
+			return false;
+		}
+		MontureVies.spooked(mount, "coup", x, y, z);
+		flee(world, m, ms, f, x, z, "coup");
+		return true;
 	}
 
 	// ------------------------------------------------------------------ après le mouvement
@@ -567,7 +660,7 @@ public final class MontureVie {
 		if (d > GREET_FAR) {
 			ownerAway = true;
 		} else if (ownerAway && d < GREET_NEAR && (lastGreet == Long.MIN_VALUE || now - lastGreet >= GREET_COOLDOWN || now < lastGreet)
-				&& c.signalTime() != now && !c.appelee() && !c.suit()) {
+				&& c.signalTime() != now && !c.appelee() && !c.suit() && !c.enFuite()) {
 			ownerAway = false;
 			lastGreet = now;
 			c.signal(MontureSignal.SALUT, look(m, p.getX(), p.getZ()), now);
@@ -578,7 +671,7 @@ public final class MontureVie {
 	private void sync(ServerWorld world, MontureSettings ms, MontureFiche f, boolean driven, CaravanGears gears) {
 		int route = driven ? routeState : (destination(world, ms) != null ? MontureSignal.ROUTE_DEST : 0) | (c.suit() ? MontureSignal.ROUTE_FOLLOW : 0);
 		int etat = MontureSignal.etat(c.spurs.packed(), c.spurs.charge(), onRoad, c.road.following(), route, driven ? gears.gear() : 0, c.spurs.boosting(),
-				c.appelee());
+				c.appelee(), c.fuyante());
 		float lien = ms.lien && MontureNourriture.seLie(f) ? Math.round(Math.max(0, level) * 50) / 50f : -1f;
 		MontureData.Destination d = destination(world, ms);
 		if (d != destShown) {

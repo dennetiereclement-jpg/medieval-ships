@@ -18,6 +18,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -34,6 +35,7 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -65,7 +67,8 @@ import fr.medievalships.network.MonturePetPayload;
  * des caravanes, {@link CaravanWhistle#mounts}), la caresse (la touche « Flatter le cheval »), la mémoire d'une monture
  * renvoyée par un changement de dimension (un coup de sifflet la fait reparaître), la destination et sa boussole, les
  * commandes {@code /monture destination} et {@code /monture nom}, les messages au joueur, le journal des liens envoyé au
- * client, la voix d'adieu d'une monture renvoyée, et les événements de l'API.
+ * client, la voix d'adieu d'une monture renvoyée, et les événements de l'API ; 1.54.8 (R13) : le coup d'un joueur qui l'effraie,
+ * la fuite et le retour annoncés à son maître.
  */
 public final class MontureVies {
 	// ------------------------------------------------------------------ l'API
@@ -85,12 +88,15 @@ public final class MontureVies {
 		void onCared(MontureEntity mount, ServerPlayerEntity player, String soin, int heartsGained);
 	}
 
-	/** Une frayeur : {@code monstre}, {@code feu}, {@code eclair}, {@code explosion}, et où. */
+	/** Une frayeur : {@code monstre}, {@code feu}, {@code eclair}, {@code explosion}, {@code coup} (1.54.8), et où. */
 	public interface Spooked {
 		void onSpooked(MontureEntity mount, String cause, double x, double y, double z);
 	}
 
-	/** Une arrivée : {@code destination} (menée par la monture) ou {@code appel} (accourue au sifflet). */
+	/**
+	 * Une arrivée : {@code destination} (menée par la monture), {@code appel} (accourue au sifflet) ou {@code retour} (1.54.8 :
+	 * revenue près de son maître après une fuite).
+	 */
 	public interface Arrived {
 		void onArrived(MontureEntity mount, ServerPlayerEntity player, String quoi);
 	}
@@ -134,6 +140,8 @@ public final class MontureVies {
 	/** Le test en jeu : sifflets entendus, appels, reparitions, suivis, élans, refus, caresses, calmes, repas, noms, frayeurs, arrivées, chemins barrés, cœurs, destinations. */
 	public static int whistles, calls, rejoins, follows, spurs, refusals, pets, calms, meals, names, frights, arrivals, callArrivals, blockedWays, hearts,
 			destinationsSet;
+	/** 1.54.8 (R13) : fuites, retours près du maître après une fuite (le test en jeu). */
+	public static int flights, returns;
 	/** La dernière réponse au sifflet (le test en jeu). */
 	public static String lastWhistle = "";
 
@@ -178,6 +186,13 @@ public final class MontureVies {
 			LAST_COMPASS.remove(u);
 		});
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> commands(dispatcher));
+		// 1.54.8 (R13) : un joueur qui la frappe (jamais de dégât : elle n'est pas attaquable) l'effraie ; pas son cavalier
+		AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+			if (entity instanceof MontureEntity mt && world instanceof ServerWorld sw && player.getVehicle() != mt && !player.isSpectator()) {
+				mt.vie().coup(sw, player.getX(), player.getY(), player.getZ());
+			}
+			return ActionResult.PASS;
+		});
 	}
 
 	private static MontureSettings settings() {
@@ -271,6 +286,7 @@ public final class MontureVies {
 			}
 			case DEJA_LA -> {
 				MontureVie v = vie;
+				v.c.apaiser(); // 1.54.8 (R13) : le sifflet calme une monture qui fuit
 				if (mt.motion() != null) {
 					v.c.signal(MontureSignal.APPEL, v.look(mt.motion(), p.getX(), p.getZ()), world.getTime());
 				}
@@ -373,6 +389,26 @@ public final class MontureVies {
 		callArrivals++;
 		say(p, "medievalships.monture.appel.la", "%s est là.", Formatting.GREEN, label(mt));
 		safely(() -> ARRIVED.invoker().onArrived(mt, p, "appel"), "ARRIVED");
+	}
+
+	/**
+	 * 1.54.8 (R13) : un animal effrayé s'enfuit ; son maître l'apprend s'il est assez près pour le voir (la portée du sifflet,
+	 * plus la marge où un appel se perd).
+	 */
+	static void fled(ServerWorld world, MontureEntity mt, String cause, double range) {
+		flights++;
+		UUID o = mt.owner();
+		ServerPlayerEntity p = o == null ? null : world.getServer().getPlayerManager().getPlayer(o);
+		if (p != null && p.getEntityWorld() == world && Math.hypot(p.getX() - mt.getX(), p.getZ() - mt.getZ()) <= range + CaravanCall.LOST_MARGIN) {
+			say(p, "medievalships.monture.fuite.debut", "%s prend peur et s'enfuit.", Formatting.YELLOW, label(mt));
+		}
+	}
+
+	/** 1.54.8 (R13) : calmée, elle est revenue près de son maître. */
+	static void returned(MontureEntity mt, ServerPlayerEntity p) {
+		returns++;
+		say(p, "medievalships.monture.fuite.retour", "%s n'a plus peur et revient près de vous.", Formatting.GREEN, label(mt));
+		safely(() -> ARRIVED.invoker().onArrived(mt, p, "retour"), "ARRIVED");
 	}
 
 	static void callBlocked(MontureEntity mt, ServerPlayerEntity p, boolean lost) {

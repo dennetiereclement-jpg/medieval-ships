@@ -70,6 +70,8 @@ public final class MontureVieClient {
 	static final Map<String, String> NAMES = new HashMap<>();
 	/** Le test en jeu : réactions jouées, couches de voix jouées, adieux, journaux des liens reçus, caresses demandées, sons du repos ; la dernière réaction. */
 	public static int cuesPlayed, layersPlayed, adieux, liensReceived, petsSent, restSounds, particles;
+	/** 1.54.8 (R13) : les ticks où une monture vue par ce client s'enfuyait (le test en jeu). */
+	public static int fleeTicks;
 	public static String lastCue = "";
 	/** Le test en jeu : toutes les réactions jouées depuis le lancement (leurs noms). */
 	public static final Set<String> CUES = new HashSet<>();
@@ -88,6 +90,8 @@ public final class MontureVieClient {
 		int splashIn;
 		/** 1.54.2 : la chaleur du lieu (0..1, lissée ; NaN : pas encore lue), {@link MontureGueule#chaleur}. */
 		double chaleur = Double.NaN;
+		/** 1.54.8 (R13) : la pose de la fuite (0..1), lissée sur quelques ticks ({@link MontureSignal#fleeing}). */
+		double fuite;
 	}
 
 	private MontureVieClient() {
@@ -191,6 +195,12 @@ public final class MontureVieClient {
 		long now = world.getTime();
 		double speed = m.forwardSpeed();
 		v.rest = Math.abs(speed) < 0.005 ? v.rest + 0.05 : 0;
+		// 1.54.8 (R13) : elle s'enfuit : la tête haute, prise et quittée en quelques ticks
+		boolean fleeing = MontureSignal.fleeing(m.zEtat());
+		v.fuite += ((fleeing ? 1 : 0) - v.fuite) * 0.25;
+		if (fleeing) {
+			fleeTicks++;
+		}
 		double travel = m.travelled(1f);
 		if (!Double.isNaN(v.lastTravel)) {
 			v.slope.update(m.getY(), travel - v.lastTravel);
@@ -494,5 +504,6 @@ public final class MontureVieClient {
 		r.slope = v == null ? 0 : v.slope.grade();
 		r.ford = v == null ? 0 : v.ford;
 		r.chaleur = v == null || Double.isNaN(v.chaleur) ? 0 : v.chaleur;
+		r.fuite = v == null ? 0 : v.fuite;
 	}
 }

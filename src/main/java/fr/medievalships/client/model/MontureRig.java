@@ -98,6 +98,8 @@ public final class MontureRig {
 		public boolean idle;
 		/** 1.54.2 (R) : la chaleur du lieu (0..1 ; 0 : tempéré ou froid) : le loup et le smilodon halètent ({@link MontureGueule}). */
 		public double chaleur;
+		/** 1.54.8 (R13) : elle s'enfuit, effrayée (0..1, lissé par le client) : la tête haute, les oreilles couchées, la queue levée. */
+		public double fuite;
 
 		/** Copie les réactions (Z). */
 		public void copyCues(State s) {
@@ -112,6 +114,7 @@ public final class MontureRig {
 			ford = s.ford;
 			idle = s.idle;
 			chaleur = s.chaleur;
+			fuite = s.fuite;
 		}
 		// ---- allures (R), 1.51.0 : la foulée, le centre du virage, la mémoire des pieds ({@link MontureAllure})
 		/** La foulée qui a fait avancer {@link #phase} (blocs par cycle ; 0 : tirée des pattes du modèle). */
@@ -989,7 +992,7 @@ public final class MontureRig {
 		double age = Double.isFinite(s.cueAge) ? s.cueAge : 1e9;
 		double env = sig == fr.medievalships.core.monture.MontureSignal.AUCUN ? 0 : envelope(age / Math.max(4, s.cueTicks));
 		double look = Double.isFinite(s.cueLook) ? clamp(s.cueLook, -120, 120) : 0;
-		double fear = clamp(s.fear, 0, 1), elan = clamp(s.elan, 0, 1), ford = clamp(s.ford, 0, 1);
+		double fear = clamp(s.fear, 0, 1), elan = clamp(s.elan, 0, 1), ford = clamp(s.ford, 0, 1), fuite = clamp(s.fuite, 0, 1);
 		double steep = clamp((Math.abs(s.slope) - 0.1) / 0.35, 0, 1) * move;
 		if (vehicle) {
 			double bx = 0, bz = 0, by = 0;
@@ -1122,6 +1125,11 @@ public final class MontureRig {
 		jawX -= 5 * elan;
 		neckX += s.slope > 0 ? -10 * steep : 6 * steep;
 		headX += s.slope > 0 ? -5 * steep : 0;
+		// 1.54.8 (R13) : la fuite, au galop : la tête haute, les oreilles couchées, la queue levée
+		neckX += FUITE_NECK * fuite;
+		headX += FUITE_HEAD * fuite;
+		earX -= FUITE_EARS * fuite;
+		tailX += FUITE_TAIL * fuite;
 		headX += 4 * ford;
 		neckX += 3 * ford;
 		// 1.54.0 : l'animal attelé qui tire baisse la tête et couche les oreilles ; celui qui retient la relève
@@ -1239,6 +1247,9 @@ public final class MontureRig {
 	 * (degrés).
 	 */
 	static final double PULL_LEAN = 4, HOLD_REAR = 3, PULL_NECK = 12, HOLD_NECK = 8, PULL_HEAD = 4, HOLD_HEAD = 4, PULL_EARS = 10, HOLD_EARS = 4;
+
+	/** 1.54.8 (R13) : la pose de la fuite (degrés, au plein de {@link State#fuite}) : le cou et la tête relevés, les oreilles, la queue. */
+	static final double FUITE_NECK = 14, FUITE_HEAD = 6, FUITE_EARS = 22, FUITE_TAIL = 14;
 
 	/**
 	 * 1.53.1 (R) : le sol sous le bas de la tête ({@link State#headFloor} : px du modèle, au-dessus du plan des pieds, dans le

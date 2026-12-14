@@ -23,9 +23,10 @@ import java.util.Map;
  *   "lien": true, "lienParBloc": 0.05, "lienParCaresse": 1.5, "lienParRepas": 4.0, "lienCoeurs": [25, 75, 160, 300, 500],
  *   "caresseSecondes": 6.0, "repasSecondes": 15.0, "peur": true, "peurPortee": 8.0, "destination": true,
  *   "suisMoi": true, "suisMoiPres": 4.0, "suisMoiLoin": 7.0, "suisMoiPerdu": 48.0,
- *   "pentes": true, "pentesRalentissement": 0.4, "gues": true, "guesVitesse": 0.6, "vieAuRepos": true, "hud": true}
+ *   "pentes": true, "pentesRalentissement": 0.4, "gues": true, "guesVitesse": 0.6, "vieAuRepos": true, "hud": true,
+ *   "fuite": true, "fuiteDistance": 12.0, "fuiteSecondes": 5.0, "fuiteCalmeSecondes": 3.0}
  * </pre>
- * Depuis 1.51.0 (équipe Z), la seconde moitié : le principe « Zelda » (docs/MONTURES.md).
+ * Depuis 1.51.0 (équipe Z), la seconde moitié : le principe « Zelda » (docs/MONTURES.md) ; 1.54.8 (R13), la fuite.
  */
 public final class MontureSettings {
 	/** Les montures utilisables (false : ni invocation ni journal ; celles qui existent sont renvoyées). */
@@ -99,6 +100,13 @@ public final class MontureSettings {
 	/** Client : la vie au repos (gestes, sons discrets), le HUD des montures (allure, élan, route, cœurs, boussole). */
 	public boolean vieAuRepos = true;
 	public boolean hud = true;
+	/**
+	 * 1.54.8 (R13) : un animal effrayé sans cavalier s'enfuit ({@link MontureFuite}) : au plus {@code fuiteDistance} blocs et
+	 * {@code fuiteSecondes} secondes (une fiche peut donner les siennes), se calme {@code fuiteCalmeSecondes} secondes, puis
+	 * revient vers son maître (false : il se cabre sur place, comme avant).
+	 */
+	public boolean fuite = true;
+	public double fuiteDistance = MontureFuite.DISTANCE, fuiteSecondes = MontureFuite.SECONDES, fuiteCalmeSecondes = MontureFuite.CALME;
 
 	/** Ce qu'il faut du sifflet et du « suis-moi » : la monture s'arrête à {@link #suisMoiPres}, etc. (ticks pour bloquée). */
 	public fr.medievalships.core.caravan.CaravanFollow.Params suisMoiParams() {
@@ -156,6 +164,10 @@ public final class MontureSettings {
 		suisMoiPerdu = clamp(suisMoiPerdu, Math.max(16.0, suisMoiLoin + 8), 128.0, 48.0);
 		pentesRalentissement = clamp(pentesRalentissement, 0.0, fr.medievalships.core.caravan.CaravanSlope.MAX_SLOWDOWN, 0.4);
 		guesVitesse = clamp(guesVitesse, 0.2, 1.0, 0.6);
+		// 1.54.8 (R13)
+		fuiteDistance = clamp(fuiteDistance, 0.0, 32.0, MontureFuite.DISTANCE);
+		fuiteSecondes = clamp(fuiteSecondes, 0.5, 20.0, MontureFuite.SECONDES);
+		fuiteCalmeSecondes = clamp(fuiteCalmeSecondes, 0.0, 30.0, MontureFuite.CALME);
 		return this;
 	}
 

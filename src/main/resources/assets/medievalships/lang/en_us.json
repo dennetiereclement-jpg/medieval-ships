@@ -1565,6 +1565,8 @@
   "medievalships.monture.appel.bloquee": "%s ne trouve pas de chemin jusqu'à vous.",
   "medievalships.monture.suis_moi.trop_loin": "%s ne vous suit plus : vous êtes trop loin.",
   "medievalships.monture.soin.calme": "%s se calme.",
+  "medievalships.monture.fuite.debut": "%s prend peur et s'enfuit.",
+  "medievalships.monture.fuite.retour": "%s n'a plus peur et revient près de vous.",
   "medievalships.monture.lien.coeur": "%s vous fait davantage confiance : %s cœur(s) sur 5.",
   "medievalships.monture.nom.efface": "Votre monture n'a plus de nom.",
   "medievalships.monture.nom.nomme": "Votre monture s'appelle désormais %s.",
