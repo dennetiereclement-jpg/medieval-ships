@@ -1564,6 +1564,37 @@ public final class MontureRig {
 		return windRelative >= 0 ? -mag : mag;
 	}
 
+	/** 1.54.10 (R16) : le plancher des lueurs (la mécanique à l'arrêt) ; 0,82 avant, ternes de jour. */
+	public static final double LUEUR_MIN = 0.95;
+
+	/**
+	 * 1.54.10 (R16) : la force des lueurs ({@code glow_*}, 0..1, multipliée à leur couleur) : {@link #LUEUR_MIN} à l'arrêt, elles
+	 * battent avec la mécanique ({@code engine} 0..1) jusqu'à 1 ; {@code phase} en radians.
+	 */
+	public static double glowPulse(double engine, double phase) {
+		double e = Math.max(0, Math.min(1, engine));
+		return LUEUR_MIN + (1 - LUEUR_MIN) * e * (0.75 + 0.25 * Math.sin(phase));
+	}
+
+	/** 1.54.10 (R16) : le brasseyage d'une vergue de voile carrée au plus (degrés). */
+	public static final double VERGUE_MAX = 32;
+
+	/**
+	 * 1.54.10 (R16) : la vergue d'une voile carrée pour ce vent (même repère que {@link #boomFor}) : en travers (0°) vent
+	 * arrière, la toile face au vent ; brassée du côté de la bôme dès que le vent tourne, de 32° au plus
+	 * ({@link #VERGUE_MAX}), atteints vers le vent de travers : signe × min(32°, 75° − |bôme|). La loi de la bôme la tournait
+	 * jusqu'à 75° : vue de trois-quarts et de dos, la voile se présentait de chant.
+	 */
+	public static double yardFor(double windRelative) {
+		double boom = boomFor(windRelative);
+		return Math.signum(boom) * Math.min(VERGUE_MAX, 75 - Math.abs(boom));
+	}
+
+	/** 1.54.10 (R16) : l'angle de l'os {@code boom} pour cette voile : la vergue d'une voile carrée, la bôme d'une aurique. */
+	public static double sailFor(MontureFiche.Voile voile, double windRelative) {
+		return voile == MontureFiche.Voile.CARREE ? yardFor(windRelative) : boomFor(windRelative);
+	}
+
 	/**
 	 * La longueur d'une foulée (blocs par cycle) d'une fiche à cette vitesse, sans son modèle (la longueur de ses pattes tirée
 	 * de sa hauteur) : {@link MontureAllure#stride(MontureFiche, fr.medievalships.core.monture.MontureModelInfo, double)}

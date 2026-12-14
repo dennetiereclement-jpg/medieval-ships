@@ -27,5 +27,6 @@
     "souffle": "medievalships:vehicle.sail.flutter_loop",
     "meca": "medievalships:vehicle.wood.mast_creak"
   },
-  "propulsion": "vent"
+  "propulsion": "vent",
+  "voile": "carree"
 }
