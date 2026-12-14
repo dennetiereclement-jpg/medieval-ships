@@ -9,8 +9,8 @@ mécanisme à engrenages d'or (gear_x_*) portant la chaudière avant couchée (f
 dôme et anse de laiton) ; banquette des deux places (seat_0, seat_1) à joues rouges et or ; caisses à dessus plat
 (panneaux rouges et or, caisses dorées à coins de fer), la dernière couverte d'une housse rouge plate à galon d'or et
 les flancs de la caisse du bas de bâches rouges à fleuron d'or (cloth_*, des bâches de chargement ajustées aux
-caisses, pas des bannières). Timon, palonnier et chaînes (chain_*) jusqu'aux deux
-loups, dont les places sont hitch_0 et hitch_1.
+caisses, pas des bannières). Attelage court sous le pare-chocs (1.53) : timon, palonnier et chaînes de trait repliées
+(chain_*) ; les deux loups ont leurs places en hitch_0 et hitch_1.
 """
 import os
 import sys
@@ -25,6 +25,19 @@ SX = 12.0  # demi-écartement des patins
 # 1.50.1 (équipe V2) : arrière du traîneau ramené de z = 34 à 28 px (plus court, comme sur la case) ; le chargement
 # monte plus haut à la place (malles empilées, bâche bombée)
 ZR = 28.0
+# 1.53 (V2) : les loups de 1.52 (pattes plus fortes, queue plus longue) touchent l'avant du traîneau quand ils marchent :
+# l'avant recule de AV px (pare-chocs) et de AV_L px (lanterne et caisson du mécanisme) ; les patins commencent en
+# PATIN_AV et leur crosse se relève plus raide (CROSSE : segments (longueur, angle)), hors du volume que balaient
+# pattes arrière et queues
+AV = 2.5
+AV_L = 3.5
+PATIN_AV = -30.2
+CROSSE = ((2.6, 22.0), (2.6, 44.0), (2.6, 66.0), (1.6, 84.0))
+CROSSE_OR = ((2.0, 22.0), (2.0, 44.0), (2.0, 66.0), (0.8, 84.0))
+# attelage court devant le pare-chocs (voir build)
+TIMON_Y, TIMON_Z = 9.0, -38.0
+PAL_X, PAL_Y, PAL_Z = 6.0, 8.0, -36.6
+CH_DX, CH_DZ, CH_SAG, CH_N = 3.0, 0.0, 2.4, 6
 
 
 def skid(root, side):
@@ -36,14 +49,12 @@ def skid(root, side):
     # 1.51 (V2, passe 2) : patins à crosse comme la photo : barre d'acier plate, pointe avant relevée en spatule
     # (quatre segments de 12 à 64°) coiffée d'un chapeau plat qui revient vers l'arrière (la crosse), liseré d'or
     # qui suit la courbe ; talon arrière relevé en deux segments
-    g.box("patin", (x0, 0.0, -32.9), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
-    g.box("patin_or", (x0 - 0.2, 3.2, -32.7), (x1 + 0.2, 4.4, ZR - 5.0), "gold")
-    end = V.chain_segments(g, "crosse", (x, 1.6, -32.5), ((2.8, 14.0), (2.8, 30.0), (2.8, 46.0), (2.4, 60.0)),
-                           3.4, 3.2, "steel")
-    V.chain_segments(g, "crosse_or", (x, 3.7, -32.7), ((2.2, 14.0), (2.2, 30.0), (2.2, 46.0), (1.4, 60.0)), 3.8, 1.0,
-                     "gold")
+    g.box("patin", (x0, 0.0, PATIN_AV - 0.4), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
+    g.box("patin_or", (x0 - 0.2, 3.2, PATIN_AV - 0.2), (x1 + 0.2, 4.4, ZR - 5.0), "gold")
+    end = V.chain_segments(g, "crosse", (x, 1.6, PATIN_AV), CROSSE, 3.4, 3.2, "steel")
+    V.chain_segments(g, "crosse_or", (x, 3.7, PATIN_AV - 0.2), CROSSE_OR, 3.8, 1.0, "gold")
     ey, ez = end[1], end[2]
-    g.box("crosse_chapeau", (x0 - 0.3, ey - 0.6, ez - 1.2), (x1 + 0.3, ey + 1.6, ez + 1.8),
+    g.box("crosse_chapeau", (x0 - 0.3, ey - 0.6, ez - 0.6), (x1 + 0.3, ey + 1.6, ez + 2.4),
           {"*": "steel_plain", "north": "gold", "up": "steel_plain"})
     # talon arrière relevé
     g.box("talon", (x0, 0.0, ZR - 3.0), (x1, 3.2, ZR + 1.0), "steel", rot=(-25, 0, 0), origin=(x, 1.6, ZR - 3.0))
@@ -83,42 +94,46 @@ def build():
         for k in range(7):
             z = -22.0 + k * 7.6
             body.box("chassis_clou_%d" % k, (xa - 0.3 if sx < 0 else xa, 13.2, z), (xb if sx < 0 else xb + 0.3, 14.4, z + 1.2), "brass")
-    V.rounded_bar(body, "pare_chocs", (-15.0, 10.5, -36.0), (15.0, 16.0, -26.0), 1.4,
+    V.rounded_bar(body, "pare_chocs", (-15.0, 10.5, -36.0 + AV), (15.0, 16.0, -26.0), 1.4,
                   {"*": "iron_d", "north": "wood_d+bands", "west": "wood_d+bands", "east": "wood_d+bands"}, edge="wood_d",
                   axis="x")
-    body.box("pare_chocs_dessus", (-15.4, 16.0, -36.4), (15.4, 17.0, -26.0), "wood_dv")
+    body.box("pare_chocs_dessus", (-15.4, 16.0, -36.4 + AV), (15.4, 17.0, -26.0), "wood_dv")
     for sx in (-1, 1):
-        body.box("pare_chocs_coin", (sx * 15.0 - 1.2 if sx > 0 else -16.2, 10.2, -37.0),
-                 (16.2 if sx > 0 else -13.8, 16.4, -34.6), "iron_plain")
+        body.box("pare_chocs_coin", (sx * 15.0 - 1.2 if sx > 0 else -16.2, 10.2, -37.0 + AV),
+                 (16.2 if sx > 0 else -13.8, 16.4, -34.6 + AV), "iron_plain")
 
     # ------------------------------------------------------------ lanterne posée sur le pare-chocs
-    body.box("lanterne_socle", (-14.0, 17.0, -35.0), (-4.0, 18.6, -26.0), "brass")
-    body.box("lanterne_potence", (-3.6, 17.0, -31.2), (-2.4, 34.4, -30.0), "iron")
-    body.box("lanterne_bras", (-9.6, 33.4, -31.2), (-3.6, 34.4, -30.0), "iron")
-    V.lantern(body, "0", (-9.0, 33.4, -30.6), size=8.6, height=13.2, frame="iron", cap="brass", hang=1.4, glow="0")
+    # 1.53 (V2) : lanterne plus à gauche, au bout d'une potence plus longue (le chapeau ne touche plus la chaudière, la
+    # lanterne se balance de côté sans heurter la potence) ; socle plus mince (jour sous la lanterne)
+    LX = -11.4
+    body.box("lanterne_socle", (-15.6, 17.0, -35.0 + AV_L), (-4.0, 17.8, -26.0 + AV_L), "brass")
+    body.box("lanterne_potence", (-2.2, 17.0, -31.2 + AV_L), (-1.0, 34.4, -30.0 + AV_L), "iron")
+    body.box("lanterne_potence_pied", (-3.0, 17.0, -32.0 + AV_L), (-0.2, 18.2, -29.2 + AV_L), "brass")
+    body.box("lanterne_bras", (LX - 0.6, 33.4, -31.2 + AV_L), (-2.2, 34.4, -30.0 + AV_L), "iron")
+    V.lantern(body, "0", (LX, 33.4, -30.6 + AV_L), size=8.6, height=13.2, frame="iron", cap="brass", hang=1.4, glow="0")
 
     # ------------------------------------------------------------ caisson du mécanisme et chaudière avant
     # 1.51 (V2, passe 2) : caisson abaissé (dessus à 30,5 px) et chaudière couchée le long de Z posée dessus, comme
     # sur la photo : fût de fer sombre cerclé de laiton, fond d'or à l'avant, dôme de vapeur et anse de laiton
-    V.crate(body, "mecanisme", (-12.0, 17.0, -26.0), (12.0, 30.5, -13.0),
+    V.crate(body, "mecanisme", (-12.0, 17.0, -26.0 + AV_L), (12.0, 30.5, -13.0),
             {"*": "iron_d", "west": "wood_d+crate_iron", "east": "wood_d+crate_iron", "north": "wood_d+crate_iron",
              "up": "wood_lh"}, b=1.2, top=True, edge="iron_plain")
-    body.box("mecanisme_bord", (-12.4, 28.6, -25.5), (12.4, 29.6, -12.6), "gold")
+    body.box("mecanisme_bord", (-12.4, 28.6, -25.5 + AV_L), (12.4, 29.6, -12.6), "gold")
     CX, CY, CR = -2.0, 36.0, 4.6
     V.octo_z(body, "chaudiere", -25.0, -10.4, CX, CY, CR, "iron_d", n=8)
     V.octo_z(body, "chaudiere_fond", -25.5, -24.6, CX, CY, CR - 0.9, "gold", n=4)
     body.box("chaudiere_bouchon", (CX - 1.2, CY - 1.2, -26.3), (CX + 1.2, CY + 1.2, -25.4), "brass")
     for k, z in enumerate((-23.4, -18.2, -13.0)):
         V.octo_z(body, "chaudiere_cercle_%d" % k, z, z + 1.5, CX, CY, CR + 0.35, "brass", n=4)
-    for k, z in enumerate((-23.6, -14.6)):
+    for k, z in enumerate((-23.6 + AV_L - 0.5, -14.6)):
         body.box("chaudiere_berceau_%d" % k, (CX - 4.2, 30.5, z - 1.0), (CX + 4.2, 32.6, z + 1.0), "iron")
     V.octo4_y(body, "dome", 40.2, 43.2, CX, -17.4, 2.5, "brass")
     body.box("dome_chapeau", (CX - 1.8, 43.2, -19.2), (CX + 1.8, 44.2, -15.6), "gold")
     for k, dx in enumerate((-2.4, 2.4)):
         body.box("anse_pied_%d" % k, (CX + dx - 0.7, 40.2, -24.2), (CX + dx + 0.7, 45.0, -22.8), "brass")
     body.box("anse", (CX - 3.1, 45.0, -24.2), (CX + 3.1, 46.6, -22.8), "brass")
-    V.gear_x(body, "0", (-12.9, 24.5, -19.5), 4.6, 1.6, mat="gold", teeth=8)
-    V.gear_x(body, "1", (12.9, 24.5, -19.5), 4.6, 1.6, mat="gold", teeth=8)
+    V.gear_x(body, "0", (-12.9, 24.5, -19.5 + AV_L / 2), 4.6, 1.6, mat="gold", teeth=8)
+    V.gear_x(body, "1", (12.9, 24.5, -19.5 + AV_L / 2), 4.6, 1.6, mat="gold", teeth=8)
     # petit piston de régulateur sur la boîte à vapeur, à droite de la chaudière
     body.box("boite_vapeur", (3.8, 30.5, -21.6), (8.2, 36.0, -17.4), {"*": "iron", "up": "iron_plain"})
     body.box("tuyau_vapeur", (2.4, 37.0, -20.1), (4.2, 38.4, -18.9), "brass")
@@ -206,19 +221,22 @@ def build():
     body.box("frein_poignee", (5.8, 21.0, ZR + 4.0), (8.2, 23.0, ZR + 6.0), "brass")
 
     # ------------------------------------------------------------ timon, palonnier, joug et chaînes jusqu'aux loups
-    sh = body.group("shaft", (0, 11.0, -36.0))
-    sh.box("timon", (-1.2, 10.0, -74.0), (1.2, 12.4, -36.0), "beam_d")
-    sh.box("timon_bout", (-1.6, 9.6, -76.6), (1.6, 12.8, -74.0), "brass")
-    sh.box("palonnier", (-13.0, 10.2, -40.6), (13.0, 11.8, -38.6), "iron")
+    # 1.53 (V2) : plus de timon ni de joug entre les loups : les deux loups (pattes et queues plus fortes) se touchent
+    # presque et tournent chacun sur place en virage, le timon ne suivrait qu'à moitié ; il n'y a de place libre que
+    # juste devant le pare-chocs. Palonnier court sous le pare-chocs, crochets et chaînes de trait repliées
+    sh = body.group("shaft", (0, 11.0, -36.0 + AV))
+    sh.box("timon", (-1.2, TIMON_Y, TIMON_Z), (1.2, TIMON_Y + 2.2, -30.0), "beam_d")
+    sh.box("timon_bout", (-1.6, TIMON_Y - 0.4, TIMON_Z - 1.2), (1.6, TIMON_Y + 2.6, TIMON_Z + 0.2), "brass")
+    sh.box("palonnier", (-PAL_X, PAL_Y, PAL_Z), (PAL_X, PAL_Y + 1.6, PAL_Z + 2.0), "iron")
     for sx in (-1, 1):
-        sh.box("palonnier_bout", (sx * 13.0 - 1.0 if sx > 0 else -14.0, 9.8, -41.0),
-               (14.0 if sx > 0 else -12.0, 12.2, -38.2), "brass")
-    sh.box("joug", (-15.0, 14.0, -69.0), (15.0, 15.8, -67.2), "beam_d")
-    sh.box("joug_montant", (-1.0, 12.4, -69.0), (1.0, 14.0, -67.2), "iron")
-    for sx in (-1, 1):
-        sh.box("joug_anneau", (sx * 10.0 - 1.3, 12.6, -69.3), (sx * 10.0 + 1.3, 14.0, -66.9), "brass")
-    V.garland(sh, "0", (-12.6, 11.0, -40.6), (-10.0, 12.0, -50.0), 1.2, n=8, mat="iron_plain", size=1.2, bead="steel")
-    V.garland(sh, "1", (12.6, 11.0, -40.6), (10.0, 12.0, -50.0), 1.2, n=8, mat="iron_plain", size=1.2, bead="steel")
+        sh.box("palonnier_bout", (sx * PAL_X - 1.0 if sx > 0 else -PAL_X - 1.0, PAL_Y - 0.4, PAL_Z - 0.4),
+               (PAL_X + 1.0 if sx > 0 else -PAL_X + 1.0, PAL_Y + 2.0, PAL_Z + 2.4), "brass")
+    # chaînes de trait accrochées au bout du palonnier, qui pendent en boucle jusqu'au crochet du coin du pare-chocs
+    for k, sx in enumerate((-1, 1)):
+        V.garland(sh, str(k), (sx * (PAL_X + 0.4), PAL_Y - 0.8, PAL_Z + 1.0), (sx * (PAL_X + CH_DX), PAL_Y + 1.4, PAL_Z + 1.4),
+                  CH_SAG, n=CH_N, mat="iron_plain", size=1.2, bead="steel")
+        sh.box("crochet", (sx * (PAL_X + CH_DX) - 0.6, PAL_Y + 1.4, PAL_Z + 0.8), (sx * (PAL_X + CH_DX) + 0.6, 10.6, PAL_Z + 2.0),
+               "brass")
     for i, h in enumerate(HITCH):
         root.marker("hitch_%d" % i, h)
 
@@ -253,9 +271,17 @@ FICHE = {
 VUE = dict(az=34, dist=12.0, eye_h=2.5, look_h=1.3, fov=32, mid_h=1.4, center=(0, 0, 0.0))
 POSE = {}
 POSES_EXTREMES = [
-    ("timon braqué (30°), patins en tangage sur une bosse", {"shaft": (0, 30, 0), "skid_l": (8, 0, 0),
-                                                             "skid_r": (-6, 0, 0)}),
-    ("lanterne et chaînes en balancement (25°)", {"lantern_0": (0, 0, 25), "chain_0": (0, 0, 25), "chain_1": (0, 0, -25)}),
+    # 1.53 (V2) : timon braqué de la moitié de l'articulation des loups (15° au plus), comme dans le jeu
+    ("timon braqué (7,5°), patins en tangage sur une bosse", {"shaft": (0, 7.5, 0), "skid_l": (8, 0, 0),
+                                                              "skid_r": (-6, 0, 0)}),
+    # 1.53 (V2) : bornes du jeu (MontureRig) : lanterne 18° de côté au plus (virage 15° + balancement), 25° d'avant en
+    # arrière ; chaînes 11° au plus
+    ("lanterne vers la chaudière (18°) et chaînes (11°)", {"lantern_0": (0, 0, 18), "chain_0": (11, 0, 11),
+                                                          "chain_1": (11, 0, -11)}),
+    ("lanterne vers le dehors (-18°) et chaînes (-11°)", {"lantern_0": (0, 0, -18), "chain_0": (-11, 0, -11),
+                                                         "chain_1": (-11, 0, 11)}),
+    ("lanterne rejetée vers l'avant (25°)", {"lantern_0": (25, 0, 0)}),
+    ("lanterne rejetée vers l'arrière (-25°)", {"lantern_0": (-25, 0, 0)}),
     ("bâche soulevée, piston sorti", {"cloth_0": (8, 0, 0), "cloth_1": (0, 0, -14), "cloth_2": (0, 0, 14)}),
 ]
 

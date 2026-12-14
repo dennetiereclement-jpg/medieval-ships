@@ -5,9 +5,10 @@
 Image de référence : case 18 de la planche des véhicules. Avant vers -Z, gauche vers -X.
 Plateau de bois à tiroirs et ornements d'or, banquette du marchand à l'avant (deux places), sacs de toile, ballots
 d'étoffe, tablette et rangée de quatre grosses fioles rondes, étagère et caisses, armoire arrière à plaque peinte au lion (pas de
-bannière pendante : l'emblème est peint sur le panneau). Quatre poteaux portent un auvent rouge plat bordé d'une frange
-festonnée (cloth_*, 1.51, passe 2), guirlandes d'or (chain_*) à l'avant, deux lanternes suspendues
-(lantern_*). Brancards (shaft) jusqu'au sanglier, dont la place est le repère hitch_0.
+bannière pendante : l'emblème est peint sur le panneau). Quatre gros poteaux portent une charpente de poutres sombres ;
+une toile rouge plate couvre l'arrière du toit et retombe en lambeaux (cloth_*, 1.53, passe 3), guirlandes d'or
+(chain_*) à l'avant, deux lanternes suspendues (lantern_*). Brancards (shaft) jusqu'au sanglier, dont la place est
+le repère hitch_0.
 """
 import os
 import sys
@@ -20,6 +21,8 @@ import v2lib as V  # noqa: E402
 ID = "chariot_marchand"
 # le sanglier mécanique (A1) : environ 1,4 bloc de large et 2,3 de long ; sa place, au sol, au milieu de la bête
 HITCH = (0.0, 0.0, -50.0)
+# 1.53 (V2) : brancards (demi-écart, bas, bout avant), voir build()
+BR_X, BR_Y, BR_Z = 19.2, 6.8, -52.0
 
 
 def build():
@@ -141,17 +144,21 @@ def build():
         for z in (-8.0, 20.0):
             # 1.50.3 (équipe V2) : poteaux et chapiteaux à huit pans vrais, bague d'or à huit pans
             # 1.51 (V2, passe 2) : poteaux plus gros et plus sombres, comme sur la case
-            V.octo4_y(body, "poteau", 20.5, 49.5, sx * 11.5, z, 1.95, "beam_d")
-            V.octo4_y(body, "chapiteau", 49.5, 52, sx * 11.5, z, 2.5, "beam_d")
-            V.octo_y(body, "chapiteau_or", 47.8, 49.5, sx * 11.5, z, 2.25, "gold")
-            body.box("poteau_pied", (sx * 11.5 - 2.3, 18.5, z - 2.3), (sx * 11.5 + 2.3, 20.5, z + 2.3), "brass")
+            # 1.53 (V2, passe 3) : poteaux encore plus gros (4,6 px), chapiteaux et pieds à l'avenant
+            V.octo4_y(body, "poteau", 20.5, 49.5, sx * 11.5, z, 2.3, "beam_d")
+            V.octo4_y(body, "chapiteau", 49.5, 52, sx * 11.5, z, 2.8, "beam_d")
+            V.octo4_y(body, "chapiteau_or", 47.8, 49.9, sx * 11.5, z, 2.6, "gold")
+            body.box("poteau_pied", (sx * 11.5 - 2.7, 18.5, z - 2.7), (sx * 11.5 + 2.7, 20.5, z + 2.7), "brass")
+    # 1.53 (V2, passe 3) : charpente de grosses poutres sombres (case 18) : longrines plus fortes, bouts avant en gros
+    # blocs cerclés d'or, d'où pend la lanterne avant ; l'avant du toit reste à jour (la toile ne couvre que l'arrière)
     for sx in (-1, 1):
-        body.box("longrine", (sx * 11.5 - 2.0, 52, -29.0), (sx * 11.5 + 2.0, 56.0, 24.0), "beam_d")
-        body.box("longrine_bout", (sx * 11.5 - 2.6, 51.4, -32.0), (sx * 11.5 + 2.6, 55.9, -29.0), {"*": "wood_d", "north": "wood_d+crate"})
-        body.box("longrine_bout_or", (sx * 11.5 - 2.7, 53.0, -32.4), (sx * 11.5 + 2.7, 54.6, -28.6), "gold")
-        body.box("longrine_ar", (sx * 11.5 - 2.6, 51.4, 24.0), (sx * 11.5 + 2.6, 55.9, 25.2), "wood_d")
+        body.box("longrine", (sx * 11.5 - 2.4, 51.6, -29.0), (sx * 11.5 + 2.4, 56.0, 24.0), "beam_d")
+        body.box("longrine_bout", (sx * 11.5 - 3.1, 50.8, -33.0), (sx * 11.5 + 3.1, 57.0, -28.9),
+                 {"*": "wood_d", "north": "wood_d+crate"})
+        body.box("longrine_bout_or", (sx * 11.5 - 3.2, 53.0, -32.0), (sx * 11.5 + 3.2, 54.6, -29.6), "gold")
+        body.box("longrine_ar", (sx * 11.5 - 2.8, 51.2, 24.0), (sx * 11.5 + 2.8, 55.9, 25.6), "wood_d")
     for z in (-27.5, -8.0, 20.0):
-        body.box("traverse", (-9.5, 52.5, z - 1.5), (9.5, 55.0, z + 1.5), "beam_d")
+        body.box("traverse", (-9.1, 52.2, z - 1.7), (9.1, 55.4, z + 1.7), "beam_d")
     for sx in (-1, 1):
         body.box("console", (sx * 11.5 - 1.0, 47.0, -11.5), (sx * 11.5 + 1.0, 52, -9.5), "beam_d",
                  rot=(-35, 0, 0), origin=(sx * 11.5, 52, -9.5))
@@ -161,9 +168,11 @@ def build():
     # poteaux (plus de capote arrondie), bordé d'un galon d'or ; tout autour pend une frange festonnée : une bande de
     # toile, puis des festons arrondis (un pan large et court, un pan étroit et plus long au milieu). L'avant est dans
     # cloth_0 (le dessus), les côtés dans cloth_1 et cloth_2, l'arrière, plus profond, dans cloth_3 (pivots inchangés).
-    AX, AZ0, AZ1, AY = 14.6, -29.6, 27.2, 56.0
+    # 1.53 (V2, passe 3) : la toile ne couvre plus que l'arrière du toit, depuis la traverse des poteaux du milieu
+    # (case 18 : poutres nues à l'avant, toile rouge drapée derrière), et ses pans tombent plus bas en lambeaux inégaux
+    AX, AZ0, AZ1, AY = 15.4, -11.2, 27.2, 56.0
 
-    def frange(g, nm, axis, c0, c1, lo, hi, y_top, band, pitch=5.0, mat="cloth", drop=3.2):
+    def frange(g, nm, axis, c0, c1, lo, hi, y_top, band, pitch=5.0, mat="cloth", drop=3.2, lambeaux=None):
         n = max(1, int(round((hi - lo) / pitch)))
         pw = (hi - lo) / n
 
@@ -178,8 +187,10 @@ def build():
         boite(nm + "_galon", lo - 0.05, hi + 0.05, y_top - 1.3, y_top - 0.3, e=-d if c0 < 0 else d, m="gold")
         for k in range(n):
             u0 = lo + k * pw
-            boite("%s_feston_%d" % (nm, k), u0 + 0.15, u0 + pw - 0.15, yb - 1.6, yb + 0.05, e=0.08 * (1 if k % 2 else -1))
-            boite("%s_pointe_%d" % (nm, k), u0 + pw * 0.27, u0 + pw * 0.73, yb - drop, yb - 1.55, e=0.08 * (-1 if k % 2 else 1))
+            # lambeaux : (bas du pan large, bas du pan étroit) sous la bande, par pan ; sinon festons réguliers
+            f, d = lambeaux(k, u0, u0 + pw) if lambeaux else (1.6, drop)
+            boite("%s_feston_%d" % (nm, k), u0 + 0.15, u0 + pw - 0.15, yb - f, yb + 0.05, e=0.08 * (1 if k % 2 else -1))
+            boite("%s_pointe_%d" % (nm, k), u0 + pw * 0.27, u0 + pw * 0.73, yb - d, yb - f + 0.05, e=0.08 * (-1 if k % 2 else 1))
 
     top = body.group("cloth_0", (0, 57.4, 6.0))
     top.box("auvent", (-AX, AY, AZ0), (AX, AY + 1.0, AZ1), {"*": "cloth", "down": "cloth_flat"})
@@ -188,14 +199,33 @@ def build():
     for sx in (-1, 1):
         top.box("auvent_galon_flanc", (sx * AX - 0.5 if sx > 0 else -AX - 0.3, AY + 0.6, AZ0 + 0.5),
                 (AX + 0.3 if sx > 0 else -AX + 0.5, AY + 1.4, AZ1 - 0.5), "gold")
-    # frange avant entre les bouts de longrines (la lanterne avant pend au bout gauche)
-    frange(top, "frange_av", "x", AZ0 - 0.6, AZ0, -8.6, 8.6, AY, 4.2, pitch=4.3, drop=2.6)
+    # lambeaux inégaux (bas du pan large, bas du pan étroit, en px sous la bande), plus courts au-dessus de la
+    # lanterne du flanc gauche (z de 0 à 10) pour qu'elle se balance sans les toucher
+    LAMB = ((2.6, 5.4), (1.8, 3.6), (3.4, 6.6), (2.2, 4.4), (1.6, 5.8), (3.0, 4.2), (2.4, 6.2))
+
+    def lamb_flanc(lant):
+        def f(k, u0, u1):
+            if lant and u1 > -0.6 and u0 < 10.6:
+                return (1.6, 2.4)
+            return LAMB[k % len(LAMB)]
+        return f
+
+    # bord avant de la toile, entre les longrines, au-dessus de la traverse des poteaux du milieu
+    frange(top, "frange_av", "x", AZ0 - 0.6, AZ0, -8.2, 8.2, AY, 3.6, pitch=4.1, lambeaux=lambda k, a, b: LAMB[(k + 3) % 7])
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
         x0 = -AX if sx < 0 else AX - 0.6
         side = body.group(nm, (-13.7 if sx < 0 else 13.7, 57.0, 10.0))
-        frange(side, "frange", "z", x0, x0 + 0.6, AZ0 + 0.4, AZ1 - 0.4, AY, 4.6, pitch=5.1, drop=2.4)
+        frange(side, "frange", "z", x0, x0 + 0.6, AZ0 + 0.4, AZ1 - 0.4, AY, 5.0, pitch=5.3, lambeaux=lamb_flanc(sx < 0))
     rear = body.group("cloth_3", (0, 57.0, 27.0))
-    frange(rear, "frange_ar", "x", AZ1, AZ1 + 0.6, -AX, AX, AY, 10.0, pitch=4.85)
+
+    def lamb_ar(k, u0, u1):
+        # au droit des poteaux arrière, des pans courts : la toile soulevée par le vent passe devant eux sans les toucher
+        if u0 < -9.0 or u1 > 9.0:
+            pw = u1 - u0
+            return (1.6, 2.8) if (u0 + 0.27 * pw < -9.0 or u0 + 0.73 * pw > 9.0) else (min(3.4, LAMB[(k + 1) % 7][0]), LAMB[(k + 1) % 7][1])
+        return LAMB[(k + 1) % 7]
+
+    frange(rear, "frange_ar", "x", AZ1, AZ1 + 0.6, -AX, AX, AY, 10.0, pitch=4.85, lambeaux=lamb_ar)
 
     # ------------------------------------------------------------ guirlandes d'or et lanternes
     # 1.50.0 (équipe V2, passe de fidélité ; 1.50.1 : chaînes encore épaissies comme sur la case) : maillons plus gros, festons doubles sous l'avant du toit et pendeloques
@@ -233,17 +263,21 @@ def build():
     # ------------------------------------------------------------ brancards jusqu'au sanglier
     # 1.50.0 (équipe V2, passe de fidélité) : les brancards forment un sous-groupe de shaft (même pivot) et s'arrêtent
     # juste après le repère hitch_0 au lieu de filer loin devant
+    # 1.53 (V2) : brancards plus bas et plus écartés, hors du volume que balaie le sanglier de 1.51.5 (garrot plus haut,
+    # plaques de flanc, pattes plus fortes) au repos, au pas, au trot, au galop et en virage : sous son ventre (y < 10)
+    # et à BR_X du milieu, à 0,6 px au moins de ses pattes même quand il tourne sur place (articulation de 14°) et que
+    # les brancards ne suivent qu'à moitié (MontureRig : lacet du timon = -articulation / 2)
     sh = body.group("shaft", (0, 12.5, -24.0))
     br = sh.group("brancards", (0, 12.5, -24.0))
     for sx in (-1, 1):
-        x = sx * 12.5
-        br.box("brancard", (x - 1.0, 11.5, -53.6), (x + 1.0, 13.5, -22.0), "beam", rot=(-3, 0, 0), origin=(x, 12.5, -24))
-        br.box("brancard_bout", (x - 1.3, 12.6, -55.6), (x + 1.3, 15.6, -53.2), "brass", rot=(-3, 0, 0), origin=(x, 12.5, -24))
-        br.box("anneau", (x - 0.4 if sx > 0 else x - 1.8, 13.2, -46.0), (x + 1.8 if sx > 0 else x + 0.4, 15.8, -44.0),
-               "brass", rot=(-3, 0, 0), origin=(x, 12.5, -24))
-        br.box("chaine_trait", (x - 0.4, 12.0, -44.5), (x + 0.4, 12.8, -25.0), "iron_plain", rot=(-3, 0, 0),
-               origin=(x, 12.5, -24))
-    sh.box("palonnier", (-12.0, 11.8, -23.6), (12.0, 13.6, -21.8), "beam_d")
+        x = sx * BR_X
+        br.box("brancard", (x - 1.0, BR_Y, BR_Z), (x + 1.0, BR_Y + 2.0, -21.8), "beam")
+        br.box("brancard_bout", (x - 1.3, BR_Y - 0.3, BR_Z - 2.0), (x + 1.3, BR_Y + 2.3, BR_Z + 0.4), "brass")
+        xo = x + sx * 1.0
+        br.box("anneau", (xo - 0.2 if sx > 0 else xo - 1.4, BR_Y + 0.2, BR_Z + 6.0), (xo + 1.4 if sx > 0 else xo + 0.2, BR_Y + 2.6, BR_Z + 8.0),
+               "brass")
+        br.box("chaine_trait", (x - 0.4, BR_Y + 2.0, BR_Z + 7.5), (x + 0.4, BR_Y + 2.8, -25.0), "iron_plain")
+    sh.box("palonnier", (-BR_X - 1.0, BR_Y, -23.6), (BR_X + 1.0, BR_Y + 2.0, -21.8), "beam_d")
     root.marker("hitch_0", HITCH)
 
     # ------------------------------------------------------------ roues
@@ -295,8 +329,10 @@ FICHE = {
 VUE = dict(az=34, dist=11.5, eye_h=2.3, look_h=1.85, fov=34, mid_h=1.8, center=(0, 0, 0.3))
 POSE = {}
 POSES_EXTREMES = [
-    ("roues avant braquées (30°), brancards suivant le sanglier", {"steer_fl": (0, 30, 0), "steer_fr": (0, 30, 0),
-                                                                 "shaft": (0, 25, 0)}),
+    # 1.53 (V2) : bornes du jeu (MontureRig) : roues braquées de 25° au plus, brancards de la moitié de l'articulation
+    # du sanglier (15° au plus)
+    ("roues avant braquées (25°), brancards suivant le sanglier (7,5°)", {"steer_fl": (0, 25, 0), "steer_fr": (0, 25, 0),
+                                                                        "shaft": (0, 7.5, 0)}),
     ("lanternes et guirlandes en balancement (25°)", {"lantern_0": (25, 0, 0), "lantern_1": (-25, 0, 18),
                                                       "chain_0": (0, 0, 20), "chain_3": (25, 0, 0)}),
     ("toile soulevée par le vent", {"cloth_1": (0, 0, -18), "cloth_2": (0, 0, 18), "cloth_3": (18, 0, 0)}),
