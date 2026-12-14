@@ -191,7 +191,7 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		r.steer = entity.steer();
 		r.phase = entity.gaitPhase(tickProgress);
 		r.time = (entity.age + tickProgress) / 20.0;
-		r.seed = (entity.getUuid().getLeastSignificantBits() & 0xFFFF) / 65535.0 * 97.0;
+		r.seed = MontureRig.seed(entity.getUuid().getLeastSignificantBits());
 		r.engine = entity.engine();
 		r.gearPhase = entity.gearPhase(tickProgress);
 		r.boom = entity.boom(tickProgress);

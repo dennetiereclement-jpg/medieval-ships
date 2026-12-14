@@ -346,6 +346,8 @@ châssis du bon côté (pas la moto). Les sons : `MontureRoulementTest` (cadence
 distance) et `montures_<id>_7_relief` (la monture en marche, de côté, sur un petit relief bâti par le test à côté de l'aire :
 une dalle, une marche d'un bloc, trois marches d'escalier), moins de deux secondes de plus par monture.
 
+**Captures de la tête (1.54.5).** `montures_<id>_8_tete` : la tête de chaque animal de profil, en gros plan, cadrée sur l'os `head` au repos et tout ce qu'il porte (`MontureModelInfo.headBounds`, avec la mâchoire et les cornes) ; l'œil du joueur jamais sous la hauteur d'un joueur debout sur l'aire, ni dans le corps. `montures_<id>_9_gueule` (les animaux à mâchoire) : le même cadre au plein d'un bâillement, pour voir l'intérieur de la gueule. Le client de la capture avance le repos de la monture jusqu'à son prochain bâillement (`MontureVieClient.baillerPourCapture`, `MontureGueule.pleinBaillement`) : c'est le vrai bâillement, avec la tête relevée et les oreilles en arrière ; s'il tombe après 40 s de repos, la monture somnole déjà un peu (tête plus basse). Les vues 1 à 7 ne changent pas.
+
 **Limites (1.53.0).** La charrette, sur ses deux roues, fait un petit saut (jusqu'à 5 px) en abordant une marche d'un bloc :
 la roue monte sur le nez de la marche avant de le toucher. Dans un escalier (45°), le traîneau bascule de marche en marche et
 ses patins peuvent flotter 7 px un instant. Le serveur ne connaît pas la pente : la boîte de collision ne penche pas. La
@@ -812,6 +814,17 @@ branchements sont dans `src/client/java` et ne se compilent qu'en intégration :
 
 Personne ne l'a encore vu en jeu.
 
+## Revue du mouvement en jeu (1.54.5)
+
+Revue des captures 1.54.2 (`3_mouvement`, `4_pilotage`, `7_relief`, solo et serveur dédié) :
+
+| Constat | Correction |
+| --- | --- |
+| L'éventail de plumes du coureur, vu de dos, jeté de côté à l'arrêt comme en course (le raptor de même) : la queue d'un bipède balançait comme celle d'un cheval, plus le balancement contre ses pas, jusqu'à 72° sur la chaîne `tail`, `tail_2`, `tail_3` (17° à l'arrêt). | `MontureRig` : la queue d'un bipède balance surtout contre ses pas (`BIPEDE_QUEUE`, `BIPEDE_QUEUE_ALLURE`, `BIPEDE_QUEUE_PAS`) : 7° à l'arrêt, 25 à 34° en course, moins que le cheval (17 à 45°). `MontureAllureTest.laQueueDUnBipedeNeFouettePas`. |
+| Sur le relief, les corps penchent fort : 13 à 18° sur la dalle, 25 à 30° sur la marche d'un bloc ; les attelages piquent du nez à la sortie de la dalle. | Rien : c'est le tangage qu'exigent les pattes (leur pli au genou ne prend pas davantage de la marche). Essayé : un corps plus plat, dans la limite du pli, ne change presque rien. |
+| Au bord de la marche d'un bloc, un pied posé flotte un instant (jusqu'à 8 à 12 px) ou entre dans le bord (jusqu'à 14 px), le temps de passer l'arête. | Rien dans cette version (à reprendre : le pied à cheval sur l'arête). |
+| Solo et serveur dédié | Rien : mêmes poses ; seuls changent la phase des gestes au repos (propre à chaque monture) et, sur le dédié, un message de Minecraft en haut à droite de la première capture de pilotage. |
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
@@ -941,7 +954,7 @@ descendre, `/monture renvoyer` ; poussée contre un mur, elle s'arrête sans le 
 rapide sur la neige que sur la pierre, le chariot à voile plus rapide vent arrière que vent debout et jamais bloqué, une
 seule monture active avec une caravane, une monture en double qui disparaît, l'objet d'invocation (acquis au premier usage,
 non dépensé), le journal, les commandes, le changement de dimension. Captures : `montures_<id>_1_profil`,
-`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), et `montures_journal`. Sur le serveur dédié du scénario
+`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), `_8_tete` et `_9_gueule` (1.54.5, les animaux), et `montures_journal`. Sur le serveur dédié du scénario
 complet, chaque monture est seulement invoquée, montée, conduite et renvoyée (le temps du job).
 
 ## Limites (1.50.0)

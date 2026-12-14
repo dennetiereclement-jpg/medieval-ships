@@ -383,4 +383,45 @@ public class MontureAllureTest {
 		assertEquals(1, cheval.fold(2));
 		assertEquals(1, bete("raptor_mecanique").rig().moteur().fold(0), "l'oiseau : la cheville vers l'arrière, le pied vers l'avant");
 	}
+
+	/** La plus grande déviation de côté (degrés, cumulée sur la chaîne tail, tail_2, tail_3) en 6 s à cette part de la course. */
+	static double queueDeCote(Bete b, double ratio) {
+		Course c = new Course(b);
+		double top = b.fiche().vitesse().course() / 20, max = 0;
+		for (int k = 0; k < 120 * 8; k++) {
+			c.step(top * ratio, 0, 0);
+			if (k < 240) {
+				continue;
+			}
+			double y = 0;
+			for (String t : new String[] {"tail", "tail_2", "tail_3"}) {
+				BbModel.Bone bo = b.model().bonesByName.get(t);
+				y += bo == null ? 0 : c.pose.rot[bo.index][1];
+			}
+			max = Math.max(max, Math.abs(y));
+		}
+		return max;
+	}
+
+	/**
+	 * 1.54.5 (R11) : la queue d'un bipède (le balancier du raptor, l'éventail de plumes du coureur) ne fouette pas comme celle
+	 * d'un cheval : à l'arrêt elle bouge à peine, en course pas plus loin de côté que celle du cheval (les captures montraient
+	 * l'éventail du coureur jeté de côté, jusqu'à 72° sur la chaîne).
+	 */
+	@Test
+	void laQueueDUnBipedeNeFouettePas() throws IOException {
+		Bete cheval = bete("cheval_mecanique");
+		for (String id : new String[] {"raptor_mecanique", "coureur_vapeur"}) {
+			Bete b = bete(id);
+			assertTrue(b.rig().moteur().biped, id);
+			double repos = queueDeCote(b, 0);
+			assertTrue(repos < 8, id + " à l'arrêt : " + repos + "°");
+			assertTrue(repos < queueDeCote(cheval, 0) / 2, id + " à l'arrêt, moins que le cheval : " + repos + "°");
+			for (double ratio : new double[] {0.15, 0.4, 0.8}) {
+				double q = queueDeCote(b, ratio), ref = queueDeCote(cheval, ratio);
+				assertTrue(q > 3, id + " à " + ratio + " : elle balance encore contre les pas (" + q + "°)");
+				assertTrue(q <= Math.max(ref, 30) + 1e-9, id + " à " + ratio + " : " + q + "° de côté (le cheval " + ref + "°)");
+			}
+		}
+	}
 }

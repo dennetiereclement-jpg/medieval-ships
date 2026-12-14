@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import com.google.gson.JsonParser;
 
 import fr.medievalships.core.monture.MontureFiche;
+import fr.medievalships.core.monture.MontureModelInfo;
 import fr.medievalships.core.monture.MontureSignal;
 
 /**
@@ -381,5 +382,82 @@ public class MontureGueuleTest {
 		a.chaleur = 0.7;
 		b.copyFrom(a);
 		assertEquals(0.7, b.chaleur, 0);
+	}
+
+	// ------------------------------------------------------------------ 1.54.5 (R11) : les captures de la tête
+
+	@Test
+	void lePleinDuProchainBaillement() {
+		double plateau = (MontureGueule.PLEIN_FIN - MontureGueule.PLEIN_DEBUT) * MontureGueule.BAILLE_DUREE;
+		assertEquals(0.8, plateau, 1e-9, "16 ticks grand ouverts");
+		for (int i = 0; i < 40; i++) {
+			double seed = i * 2.43 - 7;
+			for (double depuis : new double[] {0, MontureGueule.BAILLE_APRES + 1, 33.3, 120, 900}) {
+				double plein = MontureGueule.pleinBaillement(depuis, seed);
+				assertFalse(Double.isNaN(plein), seed + " / " + depuis);
+				assertTrue(plein >= depuis && plein > MontureGueule.BAILLE_APRES, seed + " / " + depuis + " : " + plein);
+				assertEquals(1, MontureGueule.baille(plein + 1e-6, seed), 0, "grand ouverte au plein");
+				assertEquals(1, MontureGueule.baille(plein + plateau / 2, seed), 0, "et au milieu du plateau (la capture)");
+				assertEquals(1, MontureGueule.baille(plein + plateau - 1e-6, seed), 0, "jusqu'au bout du plateau");
+				assertTrue(MontureGueule.baille(plein - 0.05, seed) < 1, "le plateau commence là");
+				assertTrue(MontureGueule.baille(plein + plateau + 0.05, seed) < 1, "et finit là");
+				// c'est bien le premier plateau qui commence après « depuis »
+				double prev = MontureGueule.baille(depuis, seed);
+				for (double r = depuis + DT; r < plein - DT; r += DT) {
+					double b = MontureGueule.baille(r, seed);
+					assertFalse(b == 1 && prev < 1, seed + " / " + depuis + " : un plateau à " + r + " avant " + plein);
+					prev = b;
+				}
+			}
+		}
+	}
+
+	@Test
+	void laGraineDUneMonture() {
+		assertEquals(0, MontureRig.seed(0), 0);
+		assertEquals(97, MontureRig.seed(0xFFFF), 1e-12);
+		assertEquals(97, MontureRig.seed(-1L), 1e-12, "seuls les 16 bits bas comptent");
+		assertEquals(0, MontureRig.seed(0x7ABC0000L), 0);
+		assertEquals(MontureRig.seed(0x1234), MontureRig.seed(0x55551234L), 0);
+		for (long b = 0; b <= 0xFFFF; b += 977) {
+			double s = MontureRig.seed(b);
+			assertTrue(s >= 0 && s <= 97, b + " : " + s);
+			assertTrue(MontureRig.seed(b + 1) > s, "croissante sur les bits bas");
+		}
+	}
+
+	@Test
+	void laTeteDeChaqueAnimalPourLesCaptures() throws IOException {
+		int animaux = 0;
+		for (String id : fiches()) {
+			MontureFiche f = MontureFiche.parse(id, Files.readString(MontureRigCuesTest.FICHES.resolve(id + ".json"), StandardCharsets.UTF_8));
+			MontureModelInfo info = MontureModelInfo.of(
+					JsonParser.parseString(Files.readString(MontureRigCuesTest.MODELS.resolve(id + ".bbmodel"), StandardCharsets.UTF_8)).getAsJsonObject(),
+					f.echelle());
+			assertNotNull(info, id);
+			double[] h = info.headBounds();
+			assertEquals(info.has("head"), h != null, id + " : une tête à cadrer si et seulement si un os head");
+			if (f.sorte().vehicule()) {
+				continue;
+			}
+			animaux++;
+			assertNotNull(h, id + " : un animal a une tête");
+			double[] b = info.bounds(), body = info.bodyBounds();
+			for (int i = 0; i < 3; i++) {
+				assertTrue(h[i] < h[i + 3], id + " : une tête qui a un volume");
+				assertTrue(h[i] >= b[i] - 1e-9 && h[i + 3] <= b[i + 3] + 1e-9, id + " : dans l'encombrement du modèle");
+			}
+			double hz = (h[2] + h[5]) / 2, cz = (body[2] + body[5]) / 2;
+			assertTrue(hz > cz, id + " : la tête devant le milieu du corps (" + hz + " / " + cz + ")");
+			assertTrue(h[4] > f.hauteur() * 0.3, id + " : la tête n'est pas au ras du sol (" + h[4] + ")");
+			assertTrue(Math.abs(h[0] + h[3]) < 0.2, id + " : la tête dans l'axe");
+			if (MACHOIRES.contains(id)) {
+				assertTrue(info.has("jaw"), id);
+			}
+			info.headBounds()[0] = 99;
+			assertEquals(h[0], info.headBounds()[0], 0, "une copie : on ne change pas la tête du modèle");
+			System.out.printf(java.util.Locale.ROOT, "tête %s : x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f%n", id, h[0], h[3], h[1], h[4], h[2], h[5]);
+		}
+		assertEquals(MACHOIRES.size() + SANS_MACHOIRE.length, animaux, "tous les animaux");
 	}
 }

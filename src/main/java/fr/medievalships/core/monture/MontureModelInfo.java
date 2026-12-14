@@ -51,6 +51,8 @@ public final class MontureModelInfo {
 	private double[] bodyBounds;
 	private Map<String, double[]> wheelCenters = Map.of();
 	private double[] skidSpan;
+	/** 1.54.5 (R11) : l'encombrement de la tête (l'os {@code head} et tout ce qu'il porte), null sans tête. */
+	private double[] headBounds;
 
 	private MontureModelInfo(Set<String> bones, double[][] seats, Map<Integer, double[]> hitches, List<double[]> smokes, double[] bounds,
 			Map<String, Double> wheelRadii, int cubes) {
@@ -115,6 +117,8 @@ public final class MontureModelInfo {
 				: new double[] {w.bodyMin[0], w.bodyMin[1], w.bodyMin[2], w.bodyMax[0], w.bodyMax[1], w.bodyMax[2]};
 		info.wheelCenters = Collections.unmodifiableMap(w.wheelCenters);
 		info.skidSpan = w.skidSpan[0] <= w.skidSpan[1] ? w.skidSpan.clone() : null;
+		info.headBounds = w.headMin[0] > w.headMax[0] ? null
+				: new double[] {w.headMin[0], w.headMin[1], w.headMin[2], w.headMax[0], w.headMax[1], w.headMax[2]};
 		double shortest = Double.MAX_VALUE, far = 0, slack = Double.MAX_VALUE;
 		for (double[] l : w.legs.values()) {
 			if (l[3] < l[1]) {
@@ -201,6 +205,15 @@ public final class MontureModelInfo {
 	 */
 	public double[] bodyBounds() {
 		return bodyBounds;
+	}
+
+	/**
+	 * 1.54.5 (R11) : l'encombrement de la tête au repos {minX, minY, minZ, maxX, maxY, maxZ} (blocs, repère de la monture) :
+	 * les cubes de l'os {@code head} et de tout ce qu'il porte (la mâchoire, les cornes) ; null sans os {@code head}. Les
+	 * captures en jeu de la tête la cadrent.
+	 */
+	public double[] headBounds() {
+		return headBounds == null ? null : headBounds.clone();
 	}
 
 	/** 1.54.0 (équipe R) : la longueur (z) du corps, sans les brancards ni le timon. */
@@ -361,7 +374,10 @@ public final class MontureModelInfo {
 		final double[] bodyMax = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
 		final Map<String, double[]> wheelCenters = new LinkedHashMap<>();
 		final double[] skidSpan = {Double.MAX_VALUE, -Double.MAX_VALUE};
-		private boolean inShaft, inSkid;
+		/** 1.54.5 (R11) : la tête et ce qu'elle porte. */
+		final double[] headMin = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
+		final double[] headMax = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		private boolean inShaft, inSkid, inHead;
 		/** 1.51.0 : par patte {@code leg_*} : {x, y, z} de son pivot, le bas de ses cubes, {y, z} du pivot de son genou (blocs). */
 		final Map<String, double[]> legs = new LinkedHashMap<>();
 		private String leg;
@@ -409,9 +425,10 @@ public final class MontureModelInfo {
 				wheelChain = outerChain;
 				return;
 			}
-			boolean outerShaft = inShaft, outerSkid = inSkid;
+			boolean outerShaft = inShaft, outerSkid = inSkid, outerHead = inHead;
 			inShaft |= name.equals("shaft") || name.startsWith("shaft_");
 			inSkid |= name.startsWith("skid_");
+			inHead |= name.equals("head");
 			String outer = leg;
 			if (leg == null && LEGS.contains(name) && !legs.containsKey(name)) {
 				leg = name;
@@ -433,6 +450,7 @@ public final class MontureModelInfo {
 			leg = outer;
 			inShaft = outerShaft;
 			inSkid = outerSkid;
+			inHead = outerHead;
 			wheelChain = outerChain;
 		}
 
@@ -452,6 +470,12 @@ public final class MontureModelInfo {
 				for (int i = 0; i < 3; i++) {
 					bodyMin[i] = Math.min(bodyMin[i], Math.min(a[i], b[i]));
 					bodyMax[i] = Math.max(bodyMax[i], Math.max(a[i], b[i]));
+				}
+			}
+			if (inHead) {
+				for (int i = 0; i < 3; i++) {
+					headMin[i] = Math.min(headMin[i], Math.min(a[i], b[i]));
+					headMax[i] = Math.max(headMax[i], Math.max(a[i], b[i]));
 				}
 			}
 			if (inSkid) {
