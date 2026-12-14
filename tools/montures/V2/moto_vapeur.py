@@ -87,8 +87,13 @@ def build():
         for zz in (LZ0, LZ1 - 1.4):
             fork.box("phare_montant", (sx * 3.4 - 0.7 if sx > 0 else -3.4, 18.8, zz), (3.4 if sx > 0 else -2.7, 25.2, zz + 0.8),
                      "brass")
-    fork.box("phare_chapeau", (-4.2, 25.2, LZ0 - 0.8), (4.2, 26.6, LZ1 + 0.8), "iron_plain")
-    fork.box("phare_chapeau_haut", (-2.6, 26.6, LZ0 + 0.8), (2.6, 27.6, LZ1 - 0.8), "iron")
+    # 1.54 (V2l) : revue V1j : chapeau trop large (8,4 x 8,2 px sur une lanterne de 6,8, bande noire de 37 % de sa
+    # hauteur) ; la photo montre un chapeau de 0,65 fois la largeur de la lanterne. Couvercle mince à la taille de la
+    # lanterne, chapeau de 5,6 x 5,4 px, chapeau haut de 3,6 x 3,4 px (anneau inchangé)
+    LZM = (LZ0 + LZ1) / 2
+    fork.box("phare_couvercle", (-3.6, 25.2, LZ0 - 0.2), (3.6, 25.8, LZ1 + 0.2), "iron_plain")
+    fork.box("phare_chapeau", (-2.8, 25.8, LZM - 2.7), (2.8, 26.8, LZM + 2.7), "iron_plain")
+    fork.box("phare_chapeau_haut", (-1.8, 26.8, LZM - 1.7), (1.8, 27.6, LZM + 1.7), "iron")
     fork.box("phare_anneau", (-0.6, 27.6, (LZ0 + LZ1) / 2 - 0.6), (0.6, 29.0, (LZ0 + LZ1) / 2 + 0.6), "brass")
     g0 = fork.group("glow_0", (0, FY2 + 13.7, PZ - 6.0))
     g0.box("phare_verre", (-2.9, 19.0, LZ0 + 0.3), (2.9, 25.0, LZ1 - 0.7), "glow+window", glow=True)
@@ -112,7 +117,8 @@ def build():
     RZ, RY = 19.5, 8.05
     body.box("tete", (-2.4, 16, FZ + 3.2), (2.4, 25.5, FZ + 6.4), "iron")
     body.box("tete_bague", (-2.8, 23.5, FZ + 2.8), (2.8, 24.5, FZ + 6.8), "brass")
-    body.box("poutre", (-1.4, 17.0, -1.0), (1.4, 18.6, 1.0), "brass")
+    # 1.54 (V2l) : plus de poutre ni de collier du cadre au-dessus du bec de la selle (revue V1j : selle enfouie), ni
+    # de tube du haut, caché dans le réservoir sauf son bout, au-dessus de la selle
     # 1.51 (V2, passe 2) : cadre en tubes de laiton (case 17) : tube du haut de la tête à la selle, tube avant de la
     # tête au moteur, haubans de la selle à l'axe arrière, colliers d'or aux raccords
     def tube(nm, p0, p1, h=0.8, mat="brass", x=0.0):
@@ -120,11 +126,9 @@ def build():
         L = math.hypot(dy, dz)
         V.octo_seg(body, nm, (x, p0[0], p0[1]), L, h, (math.degrees(math.atan2(dz, dy)), 0, 0), mat)
 
-    tube("cadre_haut", (22.0, FZ + 6.0), (18.4, 0.6), h=0.95)
     tube("cadre_avant", (17.0, FZ + 5.0), (10.6, -5.6), h=0.95)
     for sx in (-1, 1):
         tube("hauban", (14.4, 6.6), (RY + 0.6, 19.2), h=0.6, x=sx * 3.9)
-    body.box("cadre_collier", (-1.5, 17.4, -0.4), (1.5, 19.4, 1.6), "gold")
     body.box("cadre_collier_av", (-1.5, 10.0, -6.8), (1.5, 12.0, -4.8), "gold")
     # 1.50.2 : réservoir en vrai cylindre couché à 16 pans, deux cerclages de laiton
     # 1.51 (V2) : réservoir de fer sombre cerclé de laiton (case 17), plus de tonneau doré
@@ -144,12 +148,16 @@ def build():
     for sx in (-1, 1):
         x0, x1 = (-5.2, -4.4) if sx < 0 else (4.4, 5.2)
         body.box("moteur_plaque", (x0, 7.3, -4.6), (x1, 12.6, 5.6), "iron+bands")
+    # 1.54 (V2l) : cylindres et pistons sortis sur les flancs du bloc moteur, plus bas (têtes à y 15,6 au repos, sous
+    # le dessus de la selle) : ils dépassaient de 2 px au-dessus du bec de la selle (revue V1j : selle enfouie). Les
+    # pivots des os piston_* restent (x ±3, y 16, z 1,1) : le jeu ne fait que les translater en Y
     for i, sx in enumerate((-1, 1)):
         x = sx * 3.0
-        body.box("cylindre_%d" % i, (x - 1.6, 14.0, -0.5), (x + 1.6, 16.0, 2.7), "brass")
+        xc = sx * 6.0
+        body.box("cylindre_%d" % i, (xc - 1.6, 11.4, -0.9), (xc + 1.6, 13.4, 2.1), "brass")
         p = body.group("piston_%d" % i, (x, 16.0, 1.1))
-        p.box("tige", (x - 0.5, 16.0, 0.6), (x + 0.5, 17.6, 1.6), "steel_plain")
-        p.box("tete", (x - 1.1, 17.6, 0.2), (x + 1.1, 18.4, 2.0), "brass")
+        p.box("tige", (xc - 0.5, 13.4, 0.1), (xc + 0.5, 14.8, 1.1), "steel_plain")
+        p.box("tete", (xc - 1.1, 14.8, -0.3), (xc + 1.1, 15.6, 1.5), "brass")
     V.round_z(body, "chaudiere", -7.0, 12.0, -3.0, 6.4, 3.4, "iron", steps=3, inset=0.3)
     body.box("chaudiere_cercle", (-6.7, 2.7, 2.0), (0.7, 10.1, 3.2), "iron_plain")
     # échappement le long du flanc gauche (1.51 : laiton, comme sur la case)
@@ -165,13 +173,16 @@ def build():
     # ------------------------------------------------------------ selle, dossier, malle
     body.box("selle_socle", (-4.0, 13.0, -1.0), (4.0, 14.2, 8.0), "iron_plain")
     # 1.50.3 : selle galbée en trois coussins (bec relevé devant, creux au milieu, troussequin relevé derrière)
+    # 1.54 (V2l) : coussins plus épais (dessous à 13,6 au lieu de 14,2, sur le socle), un peu plus larges et plus hauts
+    # de 0,6 à 0,8 px : le creux finit à 16,5, à 0,1 px au-dessus de seat_0 (16,4, inchangé) ; le pilote assis a le
+    # dessous des cuisses vers 16,8
     sm = {"*": "cloth_flat", "up": "cloth"}
-    body.box("selle", (-4.0, 14.2, -0.6), (4.0, 16.4, 2.4), sm, rot=(-12, 0, 0), origin=(0, 14.2, 2.4))
-    body.box("selle_creux", (-4.5, 14.2, 2.2), (4.5, 15.9, 5.4), sm)
-    body.box("selle_troussequin", (-4.3, 14.2, 5.2), (4.3, 16.9, 7.6), sm, rot=(10, 0, 0), origin=(0, 14.2, 5.2))
+    body.box("selle", (-4.3, 13.6, -0.6), (4.3, 17.0, 2.4), sm, rot=(-12, 0, 0), origin=(0, 14.2, 2.4))
+    body.box("selle_creux", (-4.7, 13.6, 2.2), (4.7, 16.5, 5.4), sm)
+    body.box("selle_troussequin", (-4.6, 13.6, 5.2), (4.6, 17.6, 7.6), sm, rot=(10, 0, 0), origin=(0, 14.2, 5.2))
     for sx in (-1, 1):
-        body.box("selle_galbe", (sx * 4.5 - 0.5, 14.4, 2.4), (sx * 4.5 + 0.5, 15.6, 5.2), "cloth_flat", rot=(0, 0, -sx * 30),
-                 origin=(sx * 4.5, 15.0, 3.8))
+        body.box("selle_galbe", (sx * 4.7 - 0.5, 14.6, 2.4), (sx * 4.7 + 0.5, 16.0, 5.2), "cloth_flat", rot=(0, 0, -sx * 30),
+                 origin=(sx * 4.7, 15.3, 3.8))
     body.box("selle_bord", (-4.8, 13.6, 6.6), (4.8, 15.0, 8.4), "gold")
     # 1.50.3 : dossier au haut arrondi (trois étages qui se resserrent), liseré d'or
     dm = {"*": "cloth_flat", "north": "cloth", "south": "wood_d"}
@@ -198,7 +209,8 @@ def build():
     g1.box("feu_ar", (-2.8, 16.0, 17.5), (0.2, 18.4, 18.3), "fire", glow=True, faces=("south",))
     # échappement vertical de cuivre derrière le dossier, à droite de la malle, recourbé en col de cygne (1.50.1) :
     # quatre segments inclinés de 15° à 125° qui passent par-dessus puis redescendent, bouche tournée vers l'arrière
-    # sur le repère smoke_0 (inchangé)
+    # sur le repère smoke_0 (inchangé) ; 1.54 (V2l) : le tuyau reste, le repère smoke_0 est retiré (revue V1j : vapeur à
+    # hauteur de la tête du pilote) : la vapeur ne sort plus que de l'échappement bas (smoke_1)
     COL = ((2.6, 15.0), (2.6, 50.0), (2.6, 90.0), (2.2, 125.0))
     SMOKE0 = (3.0, 31.0, 21.2)
     da = math.radians(COL[-1][1])
@@ -220,7 +232,6 @@ def build():
         y, z = y + L * math.cos(math.radians(ang)), z + L * math.sin(math.radians(ang))
     body.box("pot_chapeau", (1.4, y, z - 1.6), (4.6, y + 1.4, z + 1.6), {"*": "brass", "up": "black"},
              rot=(COL[-1][1], 0, 0), origin=(3.0, y, z))
-    body.marker("smoke_0", (3.0, 31.0, 21.2))
 
     # ------------------------------------------------------------ arrière : bras, garde-boue, roue
     for sx in (-1, 1):

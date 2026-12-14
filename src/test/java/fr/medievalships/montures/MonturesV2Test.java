@@ -47,7 +47,8 @@ class MonturesV2Test {
 	private static final Map<String, List<String>> BONES = Map.of(
 			"locomobile", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_fl", "steer_fr", "smoke_0",
 					"piston_0", "piston_1", "gear_x_0", "gear_x_1", "glow_0", "seat_1"),
-			"moto_vapeur", List.of("handlebar", "fork", "wheel_front", "wheel_back", "glow_0", "smoke_0", "smoke_1",
+			// 1.54 (V2l) : la moto n'a plus de smoke_0 (vapeur à hauteur de tête, revue V1j) : l'échappement bas smoke_1 reste
+			"moto_vapeur", List.of("handlebar", "fork", "wheel_front", "wheel_back", "glow_0", "smoke_1",
 					"piston_0", "gear_x_0"),
 			"chariot_marchand", List.of("wheel_fl", "wheel_fr", "wheel_bl", "wheel_br", "steer_fl", "steer_fr", "shaft",
 					"hitch_0", "lantern_0", "lantern_1", "glow_0", "cloth_0", "chain_0", "seat_1"),
@@ -110,6 +111,17 @@ class MonturesV2Test {
 			n++;
 		}
 		return n;
+	}
+
+	/** 1.54 (V2l) : les repères smoke_n présents, numéros non contigus compris (la moto garde smoke_1 sans smoke_0). */
+	private static List<String> smokes(BbModel m) {
+		List<String> out = new ArrayList<>();
+		for (int s = 0; s < 8; s++) {
+			if (m.hasBone("smoke_" + s)) {
+				out.add("smoke_" + s);
+			}
+		}
+		return out;
 	}
 
 	/** Le nom de l'os ou d'un de ses parents commence-t-il par ce préfixe ? */
@@ -191,8 +203,8 @@ class MonturesV2Test {
 				assertTrue(Math.abs(o[0]) < halfWidth, id + " : seat_" + s + " à x " + o[0]);
 				assertTrue(under(m, "seat_" + s, "body"), id + " : seat_" + s + " suit la suspension");
 			}
-			for (int s = 0; s < count(m, "smoke_"); s++) {
-				assertTrue(m.origin("smoke_" + s)[1] > 0.2, id + " : smoke_" + s);
+			for (String s : smokes(m)) {
+				assertTrue(m.origin(s)[1] > 0.2, id + " : " + s);
 			}
 		}
 		// moto : la fourche et le guidon tournent en lacet autour du même axe, la roue avant suit la fourche
@@ -299,7 +311,7 @@ class MonturesV2Test {
 			}
 			assertEquals(id.equals("traineau_mecanique"), f.has("terrain"), id + " : terrain seulement pour le traîneau");
 			if (f.has("fumee")) {
-				assertTrue(count(m, "smoke_") > 0, id + " : fumée sans repère smoke_n");
+				assertFalse(smokes(m).isEmpty(), id + " : fumée sans repère smoke_n");
 			}
 		}
 		assertEquals("attele", fiche("chariot_marchand").get("sorte").getAsString());

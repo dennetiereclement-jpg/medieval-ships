@@ -24,7 +24,11 @@ ID = "chariot_marchand"
 # 1.54 (V2k) : vérifié sur les captures en jeu 1.54.2 et 1.54.7 (teinte_jeu.py --capture), luma ramenée au cap moyen :
 # corps 1,23 -> 1,11, sous 15 % : inchangé. Le métal, assombri d'après le rendu, sort en jeu plus loin de la photo
 # (1,00 -> 1,04 au cap moyen, 1,16 -> 1,22 au cap des captures) : facteur retiré.
-GAINS_JEU = {"corps": (1.13, 1.0)}
+# 1.54 (V2l) : luma de la selle ×0,92, la zone laissée par V2k (moitié du reste mesuré sur les captures 1.54.7).
+GAINS_JEU = {"corps": (1.13, 1.0), "selle": (0.92, 1.0)}
+# 1.54 (V2l) : revue V1j : charpente noire en jeu (luma 31 contre 57–77 sur la photo) : luma ×2,2 sur le bois des
+# poteaux, chapiteaux, longrines, traverses et consoles (pas sur leurs bagues d'or ni leurs pieds de laiton).
+TEINTES = [(("poteau", "chapiteau", "longrine", "traverse", "console"), ("beam_d", "wood_d"), (2.2, 1.0))]
 # le sanglier mécanique (A1) : environ 1,4 bloc de large et 2,3 de long ; sa place, au sol, au milieu de la bête
 HITCH = (0.0, 0.0, -50.0)
 # 1.53 (V2) : brancards (demi-écart, bas, bout avant), voir build()
@@ -37,7 +41,8 @@ BR_X, BR_Y, BR_Z = 19.2, 6.8, -63.6
 # pas : nombre de maillons des guirlandes de flanc (9 avant), de celle de l'avant (13) et de ses festons (4)
 G_Y, G_AV_Z, G_SAG = 51.2, -23.0, 8.0
 G3_X = 4.6
-G_N, G3_N, FEST_N = 7, 6, 2
+# 1.54 (V2l) : le nombre de maillons des guirlandes suit de leur longueur (jointives) ; reste celui des festons
+FEST_N = 2
 # 1.54 (V2f) : recul du bout du nez (px) et ce que son bord d'or gagne en profondeur
 NEZ_DZ, NEZ_BORD = 2.2, 0.9
 # 1.54 (V2g) : crochet de la lanterne avant (z, px) et longueur de son anneau (4,0 et -30,5 avant)
@@ -47,6 +52,7 @@ L0_Z, L0_HANG = -29.6, 3.0
 def build():
     m = V.Model(ID, tex=512, density=2.0)
     m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
+    m.teintes = TEINTES  # 1.54 (V2l)
     root = m.root
     body = root.group("body", (0, 12, 0))
 
@@ -179,9 +185,11 @@ def build():
     # blocs cerclés d'or, d'où pend la lanterne avant ; l'avant du toit reste à jour (la toile ne couvre que l'arrière)
     for sx in (-1, 1):
         body.box("longrine", (sx * 11.5 - 2.4, 51.6, -29.0), (sx * 11.5 + 2.4, 56.0, 24.0), "beam_d")
-        body.box("longrine_bout", (sx * 11.5 - 3.1, 50.8, -33.0), (sx * 11.5 + 3.1, 57.0, -28.9),
+        # 1.54 (V2l) : revue V1j : bouts en gros blocs (6,2 x 6,2 px) cerclés d'or, deux canons à gueule dorée de
+        # trois-quarts : ramenés à peu près à la section de la longrine (5,0 x 5,2 px, 0,1 px de plus qu'elle de chaque
+        # côté pour que leurs faces ne se confondent pas), sans bague d'or ; le dessous reste au crochet de la lanterne
+        body.box("longrine_bout", (sx * 11.5 - 2.5, 51.4, -33.0), (sx * 11.5 + 2.5, 56.6, -28.9),
                  {"*": "wood_d", "north": "wood_d+crate"})
-        body.box("longrine_bout_or", (sx * 11.5 - 3.2, 53.0, -32.0), (sx * 11.5 + 3.2, 54.6, -29.6), "gold")
         body.box("longrine_ar", (sx * 11.5 - 2.8, 51.2, 24.0), (sx * 11.5 + 2.8, 55.9, 25.6), "wood_d")
     for z in (-27.5, -8.0, 20.0):
         body.box("traverse", (-9.1, 52.2, z - 1.7), (9.1, 55.4, z + 1.7), "beam_d")
@@ -197,8 +205,10 @@ def build():
     # 1.53 (V2, passe 3) : la toile ne couvre plus que l'arrière du toit, depuis la traverse des poteaux du milieu
     # (case 18 : poutres nues à l'avant, toile rouge drapée derrière), et ses pans tombent plus bas en lambeaux inégaux
     AX, AZ0, AZ1, AY = 15.4, -11.2, 27.2, 56.0
+    DRAPE_Z = 13.0  # 1.54 (V2l) : début du drapé profond des flancs
 
-    def frange(g, nm, axis, c0, c1, lo, hi, y_top, band, pitch=5.0, mat="cloth", drop=3.2, lambeaux=None):
+    def frange(g, nm, axis, c0, c1, lo, hi, y_top, band, pitch=5.0, mat="cloth", drop=3.2, lambeaux=None,
+               galon_ext=(0.05, 0.05)):
         n = max(1, int(round((hi - lo) / pitch)))
         pw = (hi - lo) / n
 
@@ -210,7 +220,8 @@ def build():
         yb = y_top - band
         boite(nm, lo, hi, yb, y_top, m={"*": mat, "down": "cloth_flat"})
         d = 0.5 * (c1 - c0) + 0.12
-        boite(nm + "_galon", lo - 0.05, hi + 0.05, y_top - 1.3, y_top - 0.3, e=-d if c0 < 0 else d, m="gold")
+        boite(nm + "_galon", lo - galon_ext[0], hi + galon_ext[1], y_top - 1.3, y_top - 0.3, e=-d if c0 < 0 else d,
+              m="gold")
         for k in range(n):
             u0 = lo + k * pw
             # lambeaux : (bas du pan large, bas du pan étroit) sous la bande, par pan ; sinon festons réguliers
@@ -241,7 +252,12 @@ def build():
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
         x0 = -AX if sx < 0 else AX - 0.6
         side = body.group(nm, (-13.7 if sx < 0 else 13.7, 57.0, 10.0))
-        frange(side, "frange", "z", x0, x0 + 0.6, AZ0 + 0.4, AZ1 - 0.4, AY, 5.0, pitch=5.3, lambeaux=lamb_flanc(sx < 0))
+        # 1.54 (V2l) : revue V1j : drapé trop court (21 % de la hauteur à l'écran contre 38 % sur la photo) : sur
+        # l'arrière du flanc (z de 13 à 26,8), la bande tombe de 14 px au lieu de 5, festons gardés en dessous. Elle
+        # commence à z = 13 : la toile soulevée de 10° passe encore à 0,8 px de la lanterne du flanc (z de 1,5 à 8,5)
+        frange(side, "frange", "z", x0, x0 + 0.6, AZ0 + 0.4, DRAPE_Z, AY, 5.0, pitch=5.3, lambeaux=lamb_flanc(sx < 0))
+        frange(side, "drape", "z", x0, x0 + 0.6, DRAPE_Z, AZ1 - 0.4, AY, 14.0, pitch=5.3, lambeaux=lamb_flanc(False),
+               galon_ext=(-0.05, 0.05))
     rear = body.group("cloth_3", (0, 57.0, 27.0))
 
     def lamb_ar(k, u0, u1):
@@ -274,14 +290,16 @@ def build():
         g.box(nm + "_goutte", (x - 0.9, y - 1.1 * n - 1.8, z - 0.9), (x + 0.9, y - 1.1 * n, z + 0.9), "gold", seed=0)
 
     # 1.51 (V2, passe 2) : guirlandes simples, une pendeloque au creux (sans les festons doubles)
-    g0 = V.garland(body, "0", (-11.5, G_Y, G_AV_Z), (-11.5, G_Y, -10.6), G_SAG, n=G_N, size=2.2)
+    # 1.54 (V2l) : revue V1j : maillons détachés (jusqu'à 2,05 px de vide) : guirlandes jointives (V.garland,
+    # jointif), petits maillons de 0,9 fois les gros (0,7 avant : 1,54 px au lieu de 1,98)
+    g0 = V.garland(body, "0", (-11.5, G_Y, G_AV_Z), (-11.5, G_Y, -10.6), G_SAG, size=2.2, jointif=True, petit=0.9)
     pendeloque(g0, "pendeloque", (-11.5, G_Y - G_SAG - 0.6, (G_AV_Z - 10.6) / 2))
     # 1.54 (V2f) : petite guirlande du flanc arrêtée à z = 0,8 (3,5 avant, 5 maillons au lieu de 7) : son dernier
     # maillon était de 0,8 px dans le chapeau de la lanterne du flanc, au repos
-    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 0.8), 4.5, n=5, size=2.1)
-    g2 = V.garland(body, "2", (11.5, G_Y, G_AV_Z), (11.5, G_Y, -10.6), G_SAG, n=G_N, size=2.2)
+    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 0.8), 4.5, size=2.1, jointif=True, petit=0.9)
+    g2 = V.garland(body, "2", (11.5, G_Y, G_AV_Z), (11.5, G_Y, -10.6), G_SAG, size=2.2, jointif=True, petit=0.9)
     pendeloque(g2, "pendeloque", (11.5, G_Y - G_SAG - 0.6, (G_AV_Z - 10.6) / 2))
-    g3 = V.garland(body, "3", (-G3_X, 51.6, -27.1), (G3_X, 51.6, -27.1), 5.0, n=G3_N, size=2.3)
+    g3 = V.garland(body, "3", (-G3_X, 51.6, -27.1), (G3_X, 51.6, -27.1), 5.0, size=2.3, jointif=True, petit=0.9)
     for k in range(3):
         xa, xb = -G3_X + k * 2 * G3_X / 3, -G3_X + (k + 1) * 2 * G3_X / 3
         feston(g3, "feston_%d" % k, (xa, 50.5, -26.95), (xb, 50.5, -26.95), 2.6, FEST_N, size=1.5)

@@ -28,6 +28,15 @@ ID = "traineau_mecanique"
 # en 1.54.2, 1,153 en 1.54.7 (1,16 prévu). Il reste un peu plus de 15 % : la moitié du reste en plus,
 # 1,12 × 1,077 = 1,206.
 GAINS_JEU = {"corps": (1.0, 1.206)}
+# 1.54 (V2l) : revue V1j, par pièce (avant les décors : galons, coins de fer et motifs d'or restent) :
+# - housse rouge presque noire en jeu (luma 31,6, sat 0,71 contre 75 et 0,66 sur la photo) : luma ×2,0, sat ×0,93
+#   (×2,3 proposé : au-delà de ×1,8 le rouge des tons moyens touche 255, la moyenne ne monte presque plus et la toile
+#   devient un aplat ; prévu en jeu 53–65 au lieu de 34–37) ;
+# - caisses gris-brun (luma 67–87, sat 0,35–0,37 contre 92 et 0,52) : bois doré luma ×1,15, sat ×1,45 ;
+# - verre de la lanterne terne (texels à 122 en moyenne, 160–170 sur les autres véhicules) : carreaux éclaircis dans
+#   le décor de la vitre (v2lib, « window_sombre ») ; ses petits bois de fer restent sombres.
+TEINTES = [(("housse",), ("cloth", "cloth_flat"), (2.0, 0.93)),
+           (("caisse_",), ("wood_l", "wood_lh"), (1.15, 1.45))]
 # les deux loups à vapeur (A1) côte à côte devant le traîneau : places au sol, au milieu de chaque bête
 # 1.52.2 (V2) : places écartées de ±10 à ±15,2 px : à ±10, les deux loups se recouvraient (collerettes, engrenages des
 # hanches) ; ±15,2 px laisse 0,6 px entre eux au repos, au pas, au trot, à la pointe, en virage et à l'arrêt
@@ -106,6 +115,7 @@ def skid(root, side):
 def build():
     m = V.Model(ID, tex=512, density=2.0)
     m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
+    m.teintes = TEINTES  # 1.54 (V2l)
     root = m.root
     body = root.group("body", (0, 10, 0))
 

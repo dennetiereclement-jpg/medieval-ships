@@ -21,12 +21,17 @@ ID = "locomobile"
 # la photo, 0,25 en jeu).
 # 1.54 (V2k) : vérifié sur les captures en jeu 1.54.2 et 1.54.7 (teinte_jeu.py --capture) : saturation du métal 1,76 en
 # 1.54.2, 1,33 en 1.54.7 (1,39 prévu). Il reste plus de 15 % : la moitié du reste en plus, 1,265 × 1,166 = 1,475.
-GAINS_JEU = {"metal": (1.0, 1.475)}
+# 1.54 (V2l) : saturation du corps ×1,09, la zone laissée par V2k (moitié du reste, 1,17 mesuré sur les captures 1.54.7).
+GAINS_JEU = {"metal": (1.0, 1.475), "corps": (1.0, 1.09)}
+# 1.54 (V2l) : revue V1j : flancs rouges presque noirs en jeu (luma 30–35 contre 63–80 sur la photo) : luma ×2,0 sur le
+# bois rouge de la caisse du foyer et de la cabine, avant ses dorures (filigrane, bordure) ; pas sur les pignons du toit.
+TEINTES = [(("foyer", "cab_avant", "panneau", "montant_ar", "linteau"), ("wood_r",), (2.0, 1.0))]
 
 
 def build():
     m = V.Model(ID, tex=512, density=2.0)
     m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
+    m.teintes = TEINTES  # 1.54 (V2l)
     root = m.root
     body = root.group("body", (0, 14, 0))
 
@@ -197,8 +202,9 @@ def build():
                     origin=(xm, yc, 21.9))
     cab.box("cab_sol", (-CW + 2, 17, 13.5), (CW - 2, 18, 31), "wood_d")
     # 1.50.0 (passe de fidélité) : le grand engrenage d'or du flanc de la cabine (gear_x_2 à gauche, gear_x_3 à droite)
+    # 1.54 (V2l) : 8 dents comme sur la photo (10 jusqu'en 1.54.10), engrenage en plaques de v2lib
     for i, sx in enumerate((-1, 1)):
-        V.gear_x(body, str(2 + i), (sx * (CW + 0.95), 31.6, 18.8), 5.6, 1.5, mat="gold", teeth=10)
+        V.gear_x(body, str(2 + i), (sx * (CW + 0.95), 31.6, 18.8), 5.6, 1.5, mat="gold", teeth=8)
     # banquette (deux places) et dossier
     cab.box("banquette", (-CW + 2, 18, 21.5), (CW - 2, 23, 28), {"*": "wood", "up": "leather"})
     # (dossier assez haut pour cacher les manomètres vus de derrière : de dos, ils se lisaient comme deux yeux)
@@ -236,7 +242,7 @@ def build():
     roof.box("sifflet_pied_ar", (-1.2, 50.6, 28.5), (1.2, 54.5, 30.5), "brass")
     roof.box("sifflet_anse", (-1.4, 54.5, 23.0), (1.4, 57, 31.0), "brass")
     roof.box("sifflet_cloche", (-1.9, 51.0, 26.0), (1.9, 53.8, 28.0), "copper")
-    body.marker("smoke_1", (0, 57.5, 27))
+    # 1.54 (V2l) : plus de repère smoke_1 au sifflet (revue V1j) : toute la vapeur sort de la cheminée (smoke_0)
 
     # ------------------------------------------------------------ roues
     # avant : directrices (steer_fl / steer_fr, pivot au moyeu)
@@ -307,7 +313,7 @@ FICHE = {
         "meca": "medievalships:vehicle.steam.engine_loop",
     },
     "propulsion": "vapeur",
-    "fumee": "fumee",
+    "fumee": "vapeur",  # 1.54 (V2l) : des panaches clairs (nuage) au lieu de points noirs (revue V1j)
 }
 
 # vue de la case de référence (œil à eye_h blocs, à dist blocs du centre, visant look_h) et pose de repos

@@ -27,6 +27,11 @@ ID = "chariot_voile"
 # vers le vent : elle n'est pas mesurable, seule la caisse l'est. Luma de la caisse 1,09 -> 0,99 au cap des captures,
 # 1,00 -> 0,91 au cap moyen ; saturation du métal 1,35 -> 1,08. Tout est sous 15 % : inchangé.
 GAINS_JEU = {"corps": (1.11, 1.0), "metal": (1.0, 1.21)}
+# 1.54 (V2l) : revue V1j : mât presque noir en jeu (luma 38–51 contre 56–78 sur la photo), toile grise (sat 0,23
+# contre 0,38) : luma ×1,4 sur le bois du mât, de la vergue et de la contrefiche ; sat ×1,6 sur la toile, avant ses
+# décors (l'écu au lion reste), luma inchangée.
+TEINTES = [(("mat", "vergue", "contrefiche"), ("beam_d", "wood_d", "beam"), (1.4, 1.0)),
+           (("laize", "ecu"), ("canvas",), (1.0, 1.6))]
 SAIL_TOP = 66.0
 SAIL_BOT = 33.0  # 1.51 (V2, passe 2) : bas de la voile (1.53, V2b : effrangé dessous, voir FRANGE)
 SZ = -3.4       # la vergue et la voile pendent devant le mât (Z de la toile)
@@ -102,6 +107,7 @@ def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=(0.0,)):
 def build():
     m = V.Model(ID, tex=512, density=2.0)
     m.gains_jeu = GAINS_JEU  # 1.54 (V2j)
+    m.teintes = TEINTES  # 1.54 (V2l)
     root = m.root
     body = root.group("body", (0, 12, 0))
 
@@ -291,7 +297,10 @@ def build():
                     spoke_w=1.6, spoke_t=1.0, cross="gold", cross_l=11.4, cross_w=2.6, hub_r=2.4, hub_x=0.6, cap="iron",
                     cap_s=2.2, cap_x=0.9, bolt="steel", bolt_s=1.2, bolt_x=1.4)
     root.box("essieu_ar", (-13.4, 8.85, 22.3), (13.4, 10.25, 23.7), "iron")
-    V.gear_x(root, "0", (-18.2, 9.55, 23.0), 5.4, 1.4, mat="gold", teeth=8)
+    # 1.54 (V2l) : revue V1j : un grand losange d'or (7,8 px de disque, 41 % de la roue) qui cache la croix de rayons :
+    # rayon 5,4 -> 4,2 px en plus du disque ×0,75 de v2lib (disque de 4,5 px, dents de 8,4 px) ; la croix (11,4 px)
+    # dépasse tout autour
+    V.gear_x(root, "0", (-18.2, 9.55, 23.0), 4.2, 1.4, mat="gold", teeth=8)
     # chaîne de transmission de la manivelle vers le grand engrenage
     # 1.53 (V2e) : flanc à -14,06 (en -14, celui de la jante de la grande roue : il scintillait quand elle tourne)
     body.box("transmission", (-15.0, 13.6, 24.2), (-14.06, 27.6, 25.2), "iron_plain", rot=(-8, 0, 0), origin=(-14.5, 20, 24.7))
