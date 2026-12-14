@@ -280,6 +280,28 @@ def touffe_ronde(m, bone, name, base, direction, normal, length, width, thick, m
             _put(m, bone, name + "_bout", c, R, (0, 0, length / 2 + 0.45), (width * 0.62, thick * 0.7, 0.9), mat, **kw)]
 
 
+def touffe_pointue(m, bone, name, base, direction, normal, length, width, thick, mat, corps=0.7, pointe=(0.45, 0.6, 1.2), **kw):
+    """1.54.8 (V1h) : mèche pointue (collerette hérissée) : la galette de touffe_ronde (longues arêtes abattues, deux cubes
+    en croix) sur la fraction corps de la longueur, puis une pointe étroite au lieu du dôme, plaquée sur le dessous :
+    pointe = (largeur, épaisseur en fractions, dépassement en px au-delà de length). Trois cubes."""
+    d = np.asarray(direction, float)
+    d /= np.linalg.norm(d)
+    n = np.asarray(normal, float)
+    n = n - d * (n @ d)
+    n /= np.linalg.norm(n)
+    t = np.cross(n, d)
+    R = np.stack([t, n, d], 1)
+    ls = length * corps
+    c = np.asarray(base, float) + d * ls / 2
+    ch = min(width, thick) * 0.32
+    kp, ep, dp = pointe
+    lp = length - ls + dp + 0.2                          # la pointe part 0,2 px avant le bout de la galette
+    return [_put(m, bone, name, c, R, (0, 0, 0), (width - 2 * ch, thick, ls), mat, **kw),
+            _put(m, bone, name + "_l", c, R, (0, 0, -0.02), (width, thick - 2 * ch, ls - 0.04), mat, **kw),
+            _put(m, bone, name + "_pointe", c, R, (0, -thick * (1 - ep) / 2, ls / 2 - 0.2 + lp / 2), (width * kp, thick * ep, lp),
+                 mat, **kw)]
+
+
 def tuft(m, bone, name, base, direction, length, width, mat, roll=0.0, **kw):
     """Mèche de fourrure : cube allongé de base vers direction (unitaire), section width = (largeur, épaisseur)."""
     base, dd = np.asarray(base, float), np.asarray(direction, float)
@@ -427,6 +449,63 @@ def metal_propre(m, pals=None, cuir=None, garder=()):
             o.setdefault("pal", e.opts.get("pal", e.mat))
             o.setdefault("tone", 1.8)
             e.opts = dict(painter="peint", **o, **({"dens": e.opts["dens"]} if "dens" in e.opts else {}))
+
+
+def gain_teinte(c, gl, gs, plafond=0.8):
+    """1.54.8 (V1h) : gain de teinte d'une zone sur des texels RGB (flottants) : écart au gris × gain de saturation, puis
+    × gain de luma (comme v2lib). Quand la saturation monte, un texel ne dépasse pas la saturation TSV plafond (un texel
+    déjà au-dessus ne bouge pas) : les gris et les bois prennent tout le gain, les cuirs et laitons francs ne virent pas
+    au criard. Un texel qui dépasserait 255 est ramené en entier (sa teinte ne vire pas)."""
+    y = (c @ np.array([0.299, 0.587, 0.114]))[..., None]
+    k = gs
+    if gs > 1.0:
+        mx, mn = c.max(-1, keepdims=True), c.min(-1, keepdims=True)
+        den = (mx - mn) - plafond * (mx - y)   # saturation TSV de y + k (c - y) : k (mx - mn) / (y + k (mx - y))
+        lim = np.where(den > 1e-6, plafond * y / np.maximum(den, 1e-6), gs)
+        k = np.clip(lim, 1.0, gs)
+    v = (y + (c - y) * k) * gl
+    v = v * np.minimum(1.0, 255.0 / np.maximum(v.max(-1, keepdims=True), 1e-6))
+    return np.clip(v, 0, 255)
+
+
+def gains_jeu(m, gains, pieces=None):
+    """1.54.8 (V1h) : teinte en jeu par grande zone, comme v2lib (V2j). gains = {zone: (gain luma, gain saturation)},
+    zones de tools/montures/teinte_jeu.py (zone_de : nom du cube et chaîne de ses os). Après la peinture de l'atlas,
+    chaque face d'un cube de la zone (marge recopiée comprise : une face a sa place à elle dans l'atlas) passe par
+    gain_teinte (écart au gris × gain de saturation, puis × gain de luma). Les lueurs ne changent pas. pieces =
+    {préfixe de nom: (gain luma, gain saturation)} : ces cubes prennent leur gain à eux au lieu de celui de leur zone
+    (couleur franche réglée à part). Sans gains : rien."""
+    if not gains and not pieces:
+        return m
+    pieces = dict(pieces or {})
+    sys.path.insert(0, os.path.join(HERE, ".."))
+    from teinte_jeu import zone_de
+    peindre_atlas = m.build_texture
+
+    def chaine(b):
+        out = []
+        while b is not None:
+            out.append(b.name)
+            b = b.parent
+        return out
+
+    def build_texture():
+        img = peindre_atlas()
+        a = np.asarray(img).astype(float)
+        for e in m.elements:
+            if montlib.MATS.get(e.mat, (e.mat,))[0] == "glow" or e.opts.get("painter") == "glow":
+                continue
+            p = [k for k in sorted(pieces) if e.name.startswith(k)]
+            z = zone_de(e.name, chaine(e.bone))
+            if not p and z not in gains:
+                continue
+            gl, gs = pieces[p[0]] if p else gains[z]
+            for f, (x0, y0, x1, y1) in e.uv.items():
+                a[y0 - 1:y1 + 1, x0 - 1:x1 + 1, :3] = gain_teinte(a[y0 - 1:y1 + 1, x0 - 1:x1 + 1, :3], gl, gs)
+        m.image = montlib.Image.fromarray(np.round(a).astype(np.uint8), "RGBA")
+        return m.image
+    m.build_texture = build_texture
+    return m
 
 
 def bloc(m, bone, name, frm, to, pal, tons, faces=None, **opts):

@@ -1199,6 +1199,23 @@ GRAIN = {
 }
 
 
+def gain_teinte(c, gl, gs, plafond=0.8):
+    """1.54.8 (V1h) : gain de teinte d'une zone sur des texels RGB (flottants) : écart au gris × gain de saturation, puis
+    × gain de luma (comme v2lib). Quand la saturation monte, un texel ne dépasse pas la saturation TSV plafond (un texel
+    déjà au-dessus ne bouge pas) : les gris et les bois prennent tout le gain, les cuirs et laitons francs ne virent pas
+    au criard. Un texel qui dépasserait 255 est ramené en entier (sa teinte ne vire pas)."""
+    y = (c @ np.array([0.299, 0.587, 0.114]))[..., None]
+    k = gs
+    if gs > 1.0:
+        mx, mn = c.max(-1, keepdims=True), c.min(-1, keepdims=True)
+        den = (mx - mn) - plafond * (mx - y)   # saturation TSV de y + k (c - y) : k (mx - mn) / (y + k (mx - y))
+        lim = np.where(den > 1e-6, plafond * y / np.maximum(den, 1e-6), gs)
+        k = np.clip(lim, 1.0, gs)
+    v = (y + (c - y) * k) * gl
+    v = v * np.minimum(1.0, 255.0 / np.maximum(v.max(-1, keepdims=True), 1e-6))
+    return np.clip(v, 0, 255)
+
+
 class Atlas:
     """Atlas 512 x 512 d'un vehicule : rangement en etageres, chaque materiau peint avec une graine propre."""
 
@@ -1229,6 +1246,32 @@ class Atlas:
                 a[..., :3] = tint(name, a[..., :3])
             x0, y0 = self.regions[name][:2]
             self.arr[y0:y0 + h, x0:x0 + w] = np.clip(a, 0, 255).astype(np.uint8)
+
+    def variantes(self, v, en_place=False):
+        """1.54.8 (V1h) : copies de matériaux avec un gain de teinte (v = {nom: (matériau de base, (gain luma, gain
+        saturation))}), comme les tuiles à part de v2lib (V2j) : même motif, passé par gain_teinte. Rangées en
+        étagères sous l'atlas déjà peint : les autres régions et leurs graines ne bougent pas.
+        en_place : le gain est appliqué sur la région du matériau lui-même ({nom: (nom, gains)})."""
+        if not v:
+            return
+        x, y, row = 0, max(r[1] + r[3] for r in self.regions.values()), 0
+        for nom in sorted(v, key=lambda n: (-self.regions[v[n][0]][3], -self.regions[v[n][0]][2], n)):
+            base, (gl, gs) = v[nom]
+            bx, by, w, h = self.regions[base]
+            if en_place:
+                x, y = bx, by
+            else:
+                if x + w > TEX:
+                    x, y, row = 0, y + row, 0
+                if y + h > TEX:
+                    raise ValueError("atlas plein (variantes de teinte)")
+                self.regions[nom] = (x, y, w, h)
+                self.materials[nom] = self.materials[base]
+            self.arr[y:y + h, x:x + w, :3] = np.round(gain_teinte(self.arr[by:by + h, bx:bx + w, :3].astype(float), gl, gs)
+                                                      ).astype(np.uint8)
+            self.arr[y:y + h, x:x + w, 3] = self.arr[by:by + h, bx:bx + w, 3]
+            x += w
+            row = max(row, h)
 
     def image(self):
         from PIL import Image

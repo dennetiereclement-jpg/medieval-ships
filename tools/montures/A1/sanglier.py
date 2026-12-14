@@ -30,6 +30,7 @@ from pieces import SIDES, arc_band, arc_plates, bedroll, eye, saddle
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
 import scintillement  # noqa: E402  (1.54, V1e : faces confondues, outil partagé de l'équipe V1)
+from rond_v1 import gains_jeu  # noqa: E402  (1.54.8, V1h : teinte en jeu par zone)
 
 ID = "sanglier_mecanique"
 
@@ -64,6 +65,11 @@ OREILLE_R = (5, 30, 65)
 OREILLE_K = 0.65     # taille des oreilles (1.52 : 1 ; 1.53 : 0,8)
 DEF_EP, DEF_L, DEF_A = (3.2, 2.2, 1.2), (4.6, 3.6, 3.2), (6.0, 12.0, 27.0)
 GROIN_K, GROIN_GAIN = 0.85, 0.72
+# 1.54.8 (V1h, revue V2i) : ivoire des défenses éclairci de 15 % (sa teinte gardée), à la place du gain de la tête
+DEF_ECLAIR = 1.15
+# 1.54.8 (V1h) : gains par zone (luma, saturation) ; mesurés : corps L 1,37, tête L 0,70 et S 1,60, pattes L 1,33,
+# métal S 2,05 (selle : 4,5 % de la bête, trop peu)
+GAINS_JEU = {"corps": (1.185, 1.0), "tete": (0.851, 1.302), "pattes": (1.164, 1.0), "metal": (1.0, 1.523)}
 NARINE = (1.6, 1.9)   # narines : largeur, hauteur (1.52 : 2 x 3)
 GARROT_UP = 4.5
 SOIES_DZ, SOIES_H = 5.0, 1.0  # recul de la crête de soies, hauteur des soies (facteur)
@@ -356,6 +362,9 @@ def build():
     # le loup ; huit passes, après la peinture (l'atlas ne change pas). net : une face déjà devant, même de 0,02 px, le
     # reste (les coins des tambours d'articulation derrière le noyau et la tranche : membres.tambour)
     # 1.54.6 (V1g) : quatre grilles de tampons (une fente fine vue ou non selon la boîte englobante du modèle)
+    # 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, éclairage d'entité du jeu, cap moyen) :
+    # la moitié de l'écart à la photo, seulement au-delà de 20 %, zones stables d'au moins 5 % (règle de la V2j)
+    gains_jeu(m, GAINS_JEU, pieces={"defense": (DEF_ECLAIR, 1.0)})
     scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005, grilles=4)
     return m
 

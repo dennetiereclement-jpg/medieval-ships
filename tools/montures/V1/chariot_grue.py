@@ -16,6 +16,9 @@ import vlib as L  # noqa: E402
 import vtex  # noqa: E402
 
 MID = "chariot_grue"
+# 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
+# au-delà de 20 %, zones stables d'au moins 5 % : corps S 1,23 (roues et métal : mesure instable ; siège : 3 %)
+GAINS_JEU = {"corps": (1.0, 1.115)}
 R = 0.5
 ZF, ZR = -1.35, 1.3
 WX = 1.08
@@ -36,6 +39,7 @@ ZH = 2.55                   # crochet ; 1.53 : la caisse pend derriere le platea
 
 def build():
     m = L.Model(MID, vtex.Atlas(14))
+    m.gains_jeu = GAINS_JEU
     root = m.root
     body = m.bone("body", root, (0, 1.0, 0))
 

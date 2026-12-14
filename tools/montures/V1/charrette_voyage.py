@@ -15,6 +15,9 @@ import vlib as L  # noqa: E402
 import vtex  # noqa: E402
 
 MID = "charrette_voyage"
+# 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
+# au-delà de 20 %, zones stables d'au moins 5 % : roues S 3,64, siège L 1,40 (corps L 0,80 : juste au seuil, rien)
+GAINS_JEU = {"pattes": (1.0, 2.319), "selle": (1.202, 1.0)}
 R = 0.6             # rayon des roues
 AXZ = 0.48          # essieu (vers l'arriere, comme sur l'image)
 WX = 0.98           # plan median des roues
@@ -24,6 +27,7 @@ HITCH = (0.0, 0.0, -3.4)
 
 def build():
     m = L.Model(MID, vtex.Atlas(11))
+    m.gains_jeu = GAINS_JEU
     root = m.root
     body = m.bone("body", root, (0, R, AXZ))
 
