@@ -37,6 +37,8 @@ import fr.medievalships.client.model.BbModel;
  * plausibles (selle au-dessus du dos, pattes sous le corps, attelage au poitrail devant le cavalier, pieds au sol), la
  * fiche se lit avec Gson et suit le schéma §1.4, l'icône fait 32 x 32 et la texture a la taille que déclare le modèle.
  * Repère : x = -bbX/16, y = bbY/16, z = -bbZ/16 (blocs) ; l'avant de l'animal est -Z dans Blockbench, donc +z ici.
+ * 1.54 (A2g) : les deux lanternes du chameau et les bouts de lanière sous les sacoches du coureur pendent dans des os
+ * {@code swing_1} et {@code swing_2}.
  */
 class MonturesA2Test {
 	private static final String ASSETS = "src/main/resources/assets/medievalships/";
@@ -50,11 +52,11 @@ class MonturesA2Test {
 			new Attendu("smilodon_vapeur", "quadrupede", 1, 10.0, List.of("jaw", "ear_l", "ear_r", "tail", "tail_2", "tail_3",
 					"saddle", "gear_x_1", "gear_x_2", "glow_1", "glow_2", "glow_3", "glow_eye_l", "glow_eye_r", "smoke_0", "smoke_1")),
 			new Attendu("coureur_vapeur", "bipede", 1, 10.5, List.of("jaw", "wing_l", "wing_r", "tail", "tail_2", "tail_3", "saddle",
-					"gear_x_1", "gear_x_2")),
+					"gear_x_1", "gear_x_2", "swing_1", "swing_2")),
 			new Attendu("triceratops_mecanique", "lourd", 2, 6.0, List.of("seat_1", "hitch_0", "jaw", "tail", "tail_2", "tail_3",
 					"saddle", "gear_z_1", "glow_1", "glow_2", "glow_3", "glow_4", "glow_eye_l", "glow_eye_r", "smoke_0", "smoke_1")),
-			new Attendu("chameau_vapeur", "quadrupede", 1, 7.5, List.of("hitch_0", "lantern_1", "lantern_2", "jaw", "ear_l", "ear_r",
-					"tail", "tail_2", "tail_3", "saddle", "gear_x_1", "gear_x_2", "smoke_0")),
+			new Attendu("chameau_vapeur", "quadrupede", 1, 7.5, List.of("hitch_0", "lantern_1", "lantern_2", "swing_1", "swing_2",
+					"jaw", "ear_l", "ear_r", "tail", "tail_2", "tail_3", "saddle", "gear_x_1", "gear_x_2", "smoke_0")),
 			new Attendu("tortue_mecanique", "rampant", 2, 3.5, List.of("seat_1", "jaw", "tail", "tail_2", "tail_3", "saddle",
 					"gear_x_1", "gear_x_2", "glow_1", "glow_2", "smoke_0", "smoke_1")));
 
