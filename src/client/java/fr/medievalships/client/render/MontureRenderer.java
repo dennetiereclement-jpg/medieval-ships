@@ -205,6 +205,7 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		r.baseY = state.y;
 		r.yaw = state.yaw;
 		r.hitchLift = Double.NaN;
+		r.hitchReach = Double.NaN;
 		if (roues == null) {
 			if (r.terrain) {
 				v.ground.set(entity, state.x, state.z, state.yaw, 0, 0, 0, r.baseY);
@@ -216,6 +217,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 			v.tpOn = r.terrain && engine.terrainPose(r.pieds, r.baseY, v.tp);
 			entity.terrainPose = v.tpOn ? v.tp : null;
 			entity.terrainPoseAge = entity.age;
+			// 1.53.1 : la butée de la tête sur le vrai sol sous son museau
+			r.headFloor = r.terrain ? MontureRig.headFloor(v.ground, r, f.echelle(), v.tpOn ? v.tp : null, v.shift) : Double.NaN;
 		}
 		// les animaux attelés : un peu tournés dans les virages (les brancards suivent)
 		float artTarget = (float) MathHelper.clamp(entity.steer() * 14.0 * Math.min(1.0, 0.3 + ratio), -15, 15);
@@ -242,8 +245,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 				double aWalk = MontureAllure.walkRatio(af);
 				double aPhase = entity.animalGaitPhase(tickProgress);
 				double[] harness = ae.info().hitches().get(0);
-				double liftSum = 0;
-				int liftN = 0;
+				double liftSum = 0, reachSum = 0;
+				int liftN = 0, reachN = 0;
 				for (int i = 0; i < state.animals; i++) {
 					MontureRig.State a = v.animalRigs[i];
 					a.copyFrom(r);
@@ -266,6 +269,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 						am.rig().advance(a);
 					}
 					v.animalTpOn[i] = a.terrain && ame.terrainPose(a.pieds, a.baseY, v.animalTp[i]);
+					a.headFloor = a.terrain ? MontureRig.headFloor(v.ground, a, af.echelle(), v.animalTpOn[i] ? v.animalTp[i] : null, v.shift)
+							: Double.NaN; // 1.53.1 : la butée de la tête sur le vrai sol sous son museau
 					// 1.53.0 : ce que son poitrail est monté, posé sur son sol (les brancards du véhicule vont le chercher)
 					if (a.terrain) {
 						double lift = ap[1];
@@ -275,9 +280,15 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 						}
 						liftSum += lift;
 						liftN++;
+						if (harness != null) {
+							// 1.53.1 : où est ce poitrail (un timon court le vise)
+							reachSum += ap[2] + harness[2] + (v.animalTpOn[i] ? v.shift[2] : 0);
+							reachN++;
+						}
 					}
 				}
 				r.hitchLift = liftN > 0 ? liftSum / liftN : Double.NaN;
+				r.hitchReach = reachN > 0 ? reachSum / reachN : Double.NaN;
 			}
 		}
 		// 1.53.0 (allures) : le véhicule sur le sol sous ses roues et ses patins (l'attelage d'une charrette sur le poitrail de
