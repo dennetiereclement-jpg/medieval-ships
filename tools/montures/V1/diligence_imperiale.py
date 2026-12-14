@@ -133,22 +133,24 @@ def build():
             za, zb = sorted((sz * 0.42, sz * 0.5))
             sym(body, "volute", XK + 0.02, XK + 0.06, 2.8, 3.0, za, zb, "gold", side=(sx,))
         sym(body, "cimier", XK + 0.02, XK + 0.06, 3.25, 3.33, -0.07, 0.07, "gold", side=(sx,))
-    # rideaux rouges de part et d'autre des vitres (ondulent)
+    # rideaux rouges de part et d'autre des vitres (ondulent) ; 1.53 (photo) : tires dans la vitre, devant le verre et
+    # sous le lambrequin, une bande de vitrail reste visible au milieu
     nc = 0
     for (z0, z1) in WIN:
-        for zc in (z0 - 0.02, z1 + 0.02):
+        for zc, sz in ((z0 + 0.08, 1), (z1 - 0.08, -1)):
             for sx in (-1, 1):
                 cb = m.bone("cloth_%d" % nc, body, (sx * (XW + 0.12), YW1 + 0.13, zc))
-                # drape : deux plis en relief alterne au-dessus de l'embrasse, chute plus etroite dessous (1.51)
+                # drape : deux plis en relief alterne au-dessus de l'embrasse, chute plus etroite dessous
                 for j in range(2):
-                    za = zc - 0.15 + j * 0.15
+                    za = zc - 0.1 + j * 0.1
                     d = 0.14 if j % 2 == 0 else 0.125
                     lo, hi = sorted((sx * (XW + 0.1), sx * (XW + d)))
-                    m.box(cb, "rideau", (lo, 2.06, za), (hi, YW1 + 0.13, za + 0.15), "redcloth")
+                    m.box(cb, "rideau", (lo, 2.12, za), (hi, YW1 + 0.13, za + 0.1), "redcloth")
                 lo, hi = sorted((sx * (XW + 0.1), sx * (XW + 0.135)))
-                m.box(cb, "rideau_bas", (lo, YW0 - 0.16, zc - 0.1), (hi, 2.0, zc + 0.1), "redcloth")
+                zb0, zb1 = sorted((zc - sz * 0.1, zc + sz * 0.04))
+                m.box(cb, "rideau_bas", (lo, YW0 + 0.02, zb0), (hi, 2.06, zb1), "redcloth")
                 lo, hi = sorted((sx * (XW + 0.095), sx * (XW + 0.145)))
-                m.box(cb, "embrasse", (lo, 2.0, zc - 0.13), (hi, 2.06, zc + 0.13), "gold")
+                m.box(cb, "embrasse", (lo, 2.06, zc - 0.11), (hi, 2.12, zc + 0.11), "gold")
                 nc += 1
     # face avant : petite vitre ; face arriere : embleme peint
     m.box(body, "vitre_av", (-0.4, 2.05, ZC0 - 0.02), (0.4, 2.55, ZC0), {"all": "gold", "north": "window"})
@@ -236,8 +238,9 @@ def build():
     m.box(body, "coussin_cocher", (-0.76, 1.72, -1.92), (0.76, 1.8, ZC0 - 0.02), "cushion")
     m.box(body, "dossier_cocher", (-0.76, 1.8, ZC0 - 0.08), (0.76, 2.0, ZC0 - 0.02), "cushion")
     sym(body, "accoudoir", 0.76, 0.84, 1.72, 1.92, -1.98, ZC0 - 0.02, "mbeam")
-    m.box(body, "marchepied_av", (-0.52, 1.18, -2.42), (0.52, 1.26, zb0), "lbeam")   # entre les queues des chevaux
-    for x in (-0.42, 0.42):
+    # entre les queues des chevaux ; 1.53 : plus etroit, les sabots arriere des chevaux 1.52 passent a cote au pas
+    m.box(body, "marchepied_av", (-0.3, 1.18, -2.42), (0.3, 1.26, zb0), "lbeam")
+    for x in (-0.22, 0.22):
         m.box(body, "console_av", (x - 0.04, 1.26, -2.38), (x + 0.04, 1.38, zb0), "darkiron")
     # porte-bagages arriere et son ballot de toile sangle (1.51 : plus de malle)
     m.box(body, "porte_bagages", (-0.8, YC + 0.1, ZC1), (0.8, YC + 0.18, ZC1 + 0.46), "lbeam")
@@ -322,10 +325,10 @@ def build():
                 hub_s=0.34, side=sx, spoke_w=0.08, mat_hub="gold")
 
     # -------------------------------------------------- trois marches dorees sous chaque porte (jusqu'au sol)
-    for k, (y, xo) in enumerate(((0.56, 0.2), (0.38, 0.34), (0.2, 0.48))):
-        sym(body, "marche", xw, xw + xo, y - 0.07, y, -0.25, 0.25, {"all": "gold", "up": "brassplate"})
-        sym(body, "nez_marche", xw + xo - 0.04, xw + xo + 0.02, y - 0.09, y + 0.02, -0.27, 0.27, "trim")
-        for z in (-0.21, 0.21):
+    for k, (y, xo) in enumerate(((0.56, 0.2), (0.38, 0.34), (0.2, 0.48))):     # 1.53 : larges comme sur la photo
+        sym(body, "marche", xw, xw + xo, y - 0.07, y, -0.33, 0.33, {"all": "gold", "up": "brassplate"})
+        sym(body, "nez_marche", xw + xo - 0.04, xw + xo + 0.02, y - 0.09, y + 0.02, -0.35, 0.35, "trim")
+        for z in (-0.29, 0.29):
             sym(body, "limon", xw + xo - 0.1, xw + xo - 0.06, y, y + (0.06 if k == 0 else 0.11), z - 0.025,
                 z + 0.025, "brass")
 
@@ -334,7 +337,7 @@ def build():
     m.box(body, "cheville", (-0.04, 0.4, zp - 0.04), (0.04, fy(YC + 0.04), zp + 0.04), "iron")
     shaft = m.bone("shaft", body, (0, 0.34, zp))
     p0 = np.array([0.0, 0.34, zp])
-    tip = np.array([0.0, 1.28, HITCH[0][2] - 1.0])
+    tip = np.array([0.0, 1.14, HITCH[0][2] - 1.0])     # 1.53 : un peu plus bas, sous les chaudieres des chevaux
     tat = L.bent_beam(m, shaft, "timon", p0, tip, (0, -0.14, 0), 0.13, 0.14, "lbeam")  # 1.50.3 : timon cintre (creux)
     m.box(shaft, "pointe", tip + [-0.09, -0.09, -0.12], tip + [0.09, 0.09, 0.02], "gold")
     for t in (0.25, 0.55, 0.85):
@@ -380,7 +383,7 @@ REQUIRED = ["root", "body", "seat_0", "seat_1", "seat_2", "seat_3", "seat_4", "s
 def cams():
     t = (0.0, 1.8, -0.4)
     return {
-        "ref": L.cam_eye(70, 9.5, 1.6, 3.0, center=(0.0, -0.3), fov=40),
+        "ref": L.cam_eye(72, 8.4, 1.7, 3.0, center=(0.0, -0.2), fov=40),    # 1.53 : angle de la photo
         "views": [
             ("Profil gauche", L.cam(90, 4, 13, t, fov=30)),
             ("Face avant", L.cam(0, 8, 13, t, fov=30)),
