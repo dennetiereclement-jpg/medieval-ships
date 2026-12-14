@@ -15,7 +15,9 @@ ainsi à moins de tol_droit d'une autre face droite (c'est l'autre face de la pa
 cet audit : sans tol_droit, cette garde ne joue pas.
 
 Boîtes : dicts {"frm", "to", "origin", "rot", "faces", "chain"} en pixels (axes de Blockbench), "faces" = faces
-peintes, "chain" = [(pivot, rotation)] de l'os de la boîte jusqu'à la racine. frm et to sont modifiés sur place."""
+peintes, "chain" = [(pivot, rotation)] de l'os de la boîte jusqu'à la racine. frm et to sont modifiés sur place. Une
+boîte marquée "fige" (1.54, V1e) ne bouge jamais, comme une face au sol : c'est l'autre face de la paire qui recule
+(la mâchoire, le palais et les joues du raptor, que jaw_check tient)."""
 import math
 
 import numpy as np
@@ -274,22 +276,24 @@ def _niveaux(P, fixe, tol):
     return face, vois, rang, ordre
 
 
-def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=None):
+def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=None, net=None):
     """Recule les faces confondues visibles par rangs (_niveaux) : une face de rang r finit à delta (delta_droit entre
     deux boîtes droites) derrière chacune de ses voisines de rang plus petit. Une face qui ne peut pas reculer (au sol,
     boîte trop mince, garde de l'audit) reste en place et devient figée pour les passes suivantes. Rend le nombre de
-    faces reculées à chaque passe."""
+    faces reculées à chaque passe. net (1.54, V1e ; par défaut tol) : l'écart au-delà duquel une face est déjà devant
+    sa voisine et le reste. Les bêtes A1 le prennent petit : leurs tambours d'articulation posent exprès la tranche
+    0,02 px devant le noyau et les coins 0,02 px derrière (cheval.bande, membres.tambour), et cet ordre doit tenir."""
     delta_droit = delta if delta_droit is None else delta_droit
     tol_droit = tol if tol_droit is None else tol_droit
     figees = set()
 
     def fixe(q):
-        return _au_sol(q) or (q["i"], q["f"]) in figees
+        return _au_sol(q) or (q["i"], q["f"]) in figees or bool(boxes[q["i"]].get("fige"))
 
     faites = []
     for _ in range(passes):
         P = paires(boxes, tol, tol_droit)
-        face, vois, rang, ordre = _niveaux(P, fixe, tol)
+        face, vois, rang, ordre = _niveaux(P, fixe, tol if net is None else net)
         cible = {}
         n = 0
         pos = {k: j for j, k in enumerate(ordre)}
@@ -353,8 +357,9 @@ def corriger_bbmodel(model, **kw):
     return r
 
 
-def corriger_montlib(m, **kw):
-    """Modèle de tools/montures/A1/montlib.py : ses Element (frm, to en px), os sans rotation au repos."""
+def corriger_montlib(m, figer=None, **kw):
+    """Modèle de tools/montures/A1/montlib.py : ses Element (frm, to en px), os sans rotation au repos. figer(e) vrai :
+    l'élément ne bouge pas (1.54, V1e)."""
     boxes = []
     for e in m.elements:
         chain = []
@@ -363,10 +368,25 @@ def corriger_montlib(m, **kw):
             chain.append((bo.pivot, None))
             bo = bo.parent
         boxes.append({"frm": e.frm, "to": e.to, "origin": e.origin, "rot": e.rot, "faces": m._faces_for(e),
-                      "chain": chain})
+                      "chain": chain, "fige": bool(figer and figer(e))})
     r = corriger(boxes, **kw)
     for b in boxes:
         for k in ("frm", "to"):
             for a in range(3):
                 b[k][a] = round(float(b[k][a]), 4)
     return r
+
+
+def corriger_montlib_apres_peinture(m, **kw):
+    """1.54 (V1e) : corriger_montlib juste après la peinture de l'atlas (Model.build_texture de
+    tools/montures/A1/montlib.py, appelé par write), comme le fait l'équipe A2 : chaque face garde sa taille et sa
+    place dans l'atlas, seule sa boîte raccourcit. Une seule fois ; m.scintillement rend les faces reculées par passe."""
+    peindre = m.build_texture
+
+    def build_texture():
+        img = peindre()
+        if not getattr(m, "scintillement", None):
+            m.scintillement = corriger_montlib(m, **kw) or [0]
+        return img
+    m.build_texture = build_texture
+    return m

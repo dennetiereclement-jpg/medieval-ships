@@ -17,12 +17,18 @@ profond et plus en arrière, cou un peu dressé, mâchoire ouverte à 10°.
 fermée à petites dents carrées, mâchoire plus profonde, museau en boîte, lunette plus grande ; bras pendants ; queue plus
 longue et plus épaisse en bas, crête plus basse ; cuir de la selle et bas des jambes plus clairs.
 """
+import os
+import sys
+
 import numpy as np
 
 import montlib
 import teinte
 from membres import bloc, cone, seg, tambour
 from pieces import SIDES, arc_plates, bedroll, saddle
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
+import scintillement  # noqa: E402  (1.54, V1e : faces confondues, outil partagé de l'équipe V1)
 
 ID = "raptor_mecanique"
 
@@ -416,7 +422,22 @@ def build():
         for e in sous_cubes(m.bones["saddle"]):
             if e.mat in ("cuir", "cuir_rouge"):
                 e.opts["gain_fixe"] = SELLE_GAIN
+    # 1.54 (V1e) : faces confondues reculées par crans de 0,06 px, comme l'ours et le loup ; huit passes, après la
+    # peinture (l'atlas ne change pas) ; net : une face déjà devant, même de 0,02 px, le reste (membres.tambour). La
+    # mâchoire (os jaw), le palais et les joues ne bougent pas (jaw_check) : c'est l'autre face de la paire qui recule
+    scintillement.corriger_montlib_apres_peinture(m, figer=_tient_la_machoire, passes=8, net=0.005)
     return m
+
+
+def _tient_la_machoire(e):
+    """1.54 (V1e) : la mâchoire (os jaw et ses enfants), le palais et les joues, que la passe des faces confondues ne
+    touche pas."""
+    b = e.bone
+    while b is not None:
+        if b.name == "jaw":
+            return True
+        b = b.parent
+    return e.name.startswith(("palais", "joue"))
 
 
 SPEC = {

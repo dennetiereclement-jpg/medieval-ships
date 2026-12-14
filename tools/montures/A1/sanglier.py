@@ -18,12 +18,18 @@ hauts, en tambour sans fente.
 1.53 (gros plans de la photo, équipe A2) : défenses courtes, épaisses et carrées, en L ; groin brun orangé à petites
 narines ; oreilles brun clair, plus petites et plus droites. Os et pivots inchangés.
 """
+import os
+import sys
+
 import numpy as np
 
 import montlib
 import teinte
 from membres import bloc, cone, tambour
 from pieces import SIDES, arc_band, arc_plates, bedroll, eye, saddle
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
+import scintillement  # noqa: E402  (1.54, V1e : faces confondues, outil partagé de l'équipe V1)
 
 ID = "sanglier_mecanique"
 
@@ -335,6 +341,10 @@ def build():
                 break
         if "_pied" in e.name:  # sabots sombres
             e.opts["pal"] = "a1_sabot"
+    # 1.54 (V1e) : faces confondues (pattes, plaques, défenses, harnais) reculées par crans de 0,06 px, comme l'ours et
+    # le loup ; huit passes, après la peinture (l'atlas ne change pas). net : une face déjà devant, même de 0,02 px, le
+    # reste (les coins des tambours d'articulation derrière le noyau et la tranche : membres.tambour)
+    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005)
     return m
 
 

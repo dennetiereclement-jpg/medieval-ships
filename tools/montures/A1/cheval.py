@@ -16,6 +16,8 @@ flancs du haut de l'encolure en acier clair ; genoux et jarrets d'acier à bande
 puis chaudière ronde et tête encore un peu plus petite (0,85). Par les cubes seuls : os et pivots inchangés.
 """
 import math
+import os
+import sys
 
 import numpy as np
 
@@ -23,6 +25,9 @@ import montlib
 import teinte
 from pieces import SIDES, arc_band, arc_plates, band, bedroll, chest_box, eye, saddle, stirrups
 from membres import bloc, cone, sabot, seg, tambour
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
+import scintillement  # noqa: E402  (1.54, V1e : faces confondues, outil partagé de l'équipe V1)
 
 ID = "cheval_mecanique"
 
@@ -524,6 +529,10 @@ def build():
             for k_ in ("pal", "cell", "bias"):
                 e.opts.pop(k_, None)
             e.opts["rust"] = 0.0
+    # 1.54 (V1e) : faces confondues (pattes, plaques, chaudière, harnais) reculées par crans de 0,06 px, comme l'ours et
+    # le loup ; huit passes, après la peinture (l'atlas ne change pas). net : une face déjà devant, même de 0,02 px, le
+    # reste (la tranche de bronze des tambours devant le noyau, les coins derrière : bande() et membres.tambour)
+    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005)
     return m
 
 
