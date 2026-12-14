@@ -41,11 +41,13 @@ import net.minecraft.world.explosion.Explosion;
 import fr.medievalships.caravan.CaravanInputLatch;
 import fr.medievalships.caravan.CaravanTerrain;
 import fr.medievalships.client.model.MontureAllure;
+import fr.medievalships.client.model.MontureEffort;
 import fr.medievalships.client.model.MontureRig;
 import fr.medievalships.core.ServerSettings;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.VehicleFraming;
 import fr.medievalships.core.caravan.CaravanGears;
+import fr.medievalships.core.caravan.CaravanSlope;
 import fr.medievalships.core.caravan.CaravanSeating;
 import fr.medievalships.core.monture.MontureFiche;
 import fr.medievalships.core.monture.MontureModelInfo;
@@ -153,6 +155,11 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	private double steerClient, airClient, accelClient;
 	private float turnClient, lastSpeedClient;
 	private double lastYClient;
+	/** 1.54.0 (R) : l'effort de l'animal attelé (client), la pente sous le véhicule, le poids du véhicule pour son attelage. */
+	private final MontureEffort animalEffortClient = new MontureEffort();
+	private final CaravanSlope slopeClient = new CaravanSlope();
+	private double chargeClient = 0.5;
+	private int chargeGeneration = Integer.MIN_VALUE;
 
 	// ---- les deux côtés
 	private int entryGeneration = -1;
@@ -646,14 +653,28 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 			return;
 		}
 		if (animalPivotGeneration != MontureFiches.generation() && own != null) {
-			// les animaux tournent autour du véhicule : le centre du virage est derrière eux
-			List<double[]> pos = MontureMotion.animalPositions(f, own.info());
-			animalPivotClient = pos.isEmpty() ? 0 : Math.max(0, -pos.get(0)[2]);
+			// les animaux tournent autour du véhicule : le centre du virage est derrière eux (1.54.0, R5 : à leur place moins
+			// le pivot du véhicule, son essieu arrière ; jusque-là -z de leur place, toujours 0 puisqu'ils sont devant)
+			animalPivotClient = MontureMotion.animalTurnPivot(f, own.info());
 			animalPivotGeneration = MontureFiches.generation();
 		}
 		MontureFiche af = ae.fiche();
-		animalPhaseClient += MontureAllure.tickStep(af, ae.info(), animalGaitEngine, speed, turnClient, MontureAllure.animalRatio(f, af, ratio),
-				animalPivotClient);
+		if (chargeGeneration != MontureFiches.generation()) {
+			chargeClient = MontureEffort.charge(f, own == null ? null : own.info(), af, ae.info());
+			chargeGeneration = own == null ? Integer.MIN_VALUE : MontureFiches.generation();
+		}
+		// 1.54.0 (R) : l'effort de l'animal attelé (au démarrage, en montée, derrière un lourd ; la retenue au freinage et en
+		// descente) ; sa phase avance avec la foulée raccourcie que la pose lit, ses pieds posés ne glissent pas
+		double aRatio = MontureAllure.animalRatio(f, af, ratio);
+		slopeClient.update(getY(), speed);
+		animalEffortClient.tick(0.05, speed, aRatio, accelClient, f.vitesse().acceleration() / 400.0, slopeClient.grade(), chargeClient);
+		animalPhaseClient += MontureAllure.tickStep(af, ae.info(), animalGaitEngine, speed, turnClient, aRatio, animalPivotClient,
+				animalEffortClient.strideScale());
+	}
+
+	/** 1.54.0 (R) : l'effort de l'animal attelé (le rendu le lit ; client). */
+	public MontureEffort animalEffort() {
+		return animalEffortClient;
 	}
 
 	// ------------------------------------------------------------------ lu par le rendu, les sons, les tests
