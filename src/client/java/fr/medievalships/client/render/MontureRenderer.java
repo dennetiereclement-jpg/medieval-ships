@@ -19,6 +19,7 @@ import net.minecraft.world.World;
 import fr.medievalships.caravan.CaravanTerrain;
 import fr.medievalships.client.model.BbModel;
 import fr.medievalships.client.model.MontureAllure;
+import fr.medievalships.client.model.MontureEffort;
 import fr.medievalships.client.model.MontureRig;
 import fr.medievalships.client.model.MontureRoues;
 import fr.medievalships.core.monture.MontureFiche;
@@ -60,10 +61,18 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		final boolean[] animalTpOn = new boolean[ANIMALS];
 		/** 1.53.0 : le déplacement d'un point par un corps posé (le poitrail d'un animal attelé). */
 		final double[] shift = new double[3];
+		/**
+		 * 1.54.0 : le sol vu de chaque animal attelé (puis de la monture, en dernier), gardé jusqu'à la pose de l'image : elle y
+		 * sonde le sol sous la tête qu'elle pose ({@link MontureRig.State#headSol}).
+		 */
+		final Ground[] heads = new Ground[ANIMALS + 1];
 
 		View() {
 			for (int i = 0; i < ANIMALS; i++) {
 				animalRigs[i] = new MontureRig.State();
+			}
+			for (int i = 0; i <= ANIMALS; i++) {
+				heads[i] = new Ground();
 			}
 		}
 	}
@@ -217,8 +226,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 			v.tpOn = r.terrain && engine.terrainPose(r.pieds, r.baseY, v.tp);
 			entity.terrainPose = v.tpOn ? v.tp : null;
 			entity.terrainPoseAge = entity.age;
-			// 1.53.1 : la butée de la tête sur le vrai sol sous son museau
-			r.headFloor = r.terrain ? MontureRig.headFloor(v.ground, r, f.echelle(), v.tpOn ? v.tp : null, v.shift) : Double.NaN;
+			// 1.53.1 : la butée de la tête sur le vrai sol sous son museau ; 1.54.0 : sondé par la pose de cette image
+			head(r, v.heads[ANIMALS], entity, state.x, state.z, state.yaw, 0, 0, 0, f.echelle(), v.tpOn ? v.tp : null);
 		}
 		// les animaux attelés : un peu tournés dans les virages (les brancards suivent)
 		float artTarget = (float) MathHelper.clamp(entity.steer() * 14.0 * Math.min(1.0, 0.3 + ratio), -15, 15);
@@ -245,6 +254,10 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 				double aWalk = MontureAllure.walkRatio(af);
 				double aPhase = entity.animalGaitPhase(tickProgress);
 				double[] harness = ae.info().hitches().get(0);
+				// 1.54.0 (R) : l'effort de l'animal attelé ; sa foulée raccourcie comme celle dont l'entité avance sa phase
+				MontureEffort effort = entity.animalEffort();
+				double strideK = effort.strideScale();
+				double aPull = effort.pull(tickProgress), aHold = effort.hold(tickProgress);
 				double liftSum = 0, reachSum = 0;
 				int liftN = 0, reachN = 0;
 				for (int i = 0; i < state.animals; i++) {
@@ -253,7 +266,9 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 					a.ratio = aRatio;
 					a.walkRatio = aWalk;
 					a.phase = aPhase + 0.13 * i;
-					a.stride = ame != null && ame.hasLegs() ? ame.stride(aRatio, aWalk) : 0;
+					a.stride = ame != null && ame.hasLegs() ? ame.stride(aRatio, aWalk) * strideK : 0;
+					a.pull = aPull;
+					a.hold = aHold;
 					a.pivot = entity.animalPivot();
 					a.seed = r.seed + 11.0 * (i + 1);
 					a.articulation = 0;
@@ -269,8 +284,9 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 						am.rig().advance(a);
 					}
 					v.animalTpOn[i] = a.terrain && ame.terrainPose(a.pieds, a.baseY, v.animalTp[i]);
-					a.headFloor = a.terrain ? MontureRig.headFloor(v.ground, a, af.echelle(), v.animalTpOn[i] ? v.animalTp[i] : null, v.shift)
-							: Double.NaN; // 1.53.1 : la butée de la tête sur le vrai sol sous son museau
+					// 1.53.1 : la butée de la tête sur le vrai sol sous son museau ; 1.54.0 : sondé par la pose de cette image
+					head(a, v.heads[i], entity, state.x, state.z, state.yaw, ap[0], ap[2], v.articulation, af.echelle(),
+							v.animalTpOn[i] ? v.animalTp[i] : null);
 					// 1.53.0 : ce que son poitrail est monté, posé sur son sol (les brancards du véhicule vont le chercher)
 					if (a.terrain) {
 						double lift = ap[1];
@@ -361,6 +377,23 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		matrices.scale(k, k, k);
 		submit(queue, matrices, m, state.lod, animate, v.rig, light, lit, glow, glowColor);
 		matrices.pop();
+	}
+
+	/**
+	 * 1.54.0 : le sol que la pose sondera sous la tête de cette monture ou de cet animal (le même que sous ses pieds, à sa
+	 * place, tourné comme il est dessiné), son corps posé et son échelle ; rien si son sol n'est pas mesuré.
+	 */
+	private static void head(MontureRig.State s, Ground g, MontureEntity e, double x, double z, double yaw, double ox, double oz, double art,
+			double k, double[] tp) {
+		if (!s.terrain) {
+			s.headSol = null;
+			s.headFloor = Double.NaN;
+			return;
+		}
+		g.set(e, x, z, yaw, ox, oz, art, s.baseY);
+		s.headSol = g;
+		s.headTp = tp;
+		s.headScale = k;
 	}
 
 	/** 1.52.0 (allures) : le corps posé sur le sol ({@link MontureAllure.Moteur#terrainPose}), avant l'échelle de la fiche. */
