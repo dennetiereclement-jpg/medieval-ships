@@ -102,7 +102,26 @@ public final class MontureGueule {
 		if (k < 1 || u >= 1 || MontureRig.hash(k * 31 + 5, seed) >= BAILLE_CHANCE) {
 			return 0;
 		}
-		return u < 0.45 ? smooth(u / 0.45) : u < 0.7 ? 1 : smooth((1 - u) / 0.3);
+		return u < PLEIN_DEBUT ? smooth(u / PLEIN_DEBUT) : u < PLEIN_FIN ? 1 : smooth((1 - u) / (1 - PLEIN_FIN));
+	}
+
+	/** La part du bâillement où la gueule est grande ouverte (de 0,45 à 0,7 de sa durée). */
+	public static final double PLEIN_DEBUT = 0.45, PLEIN_FIN = 0.7;
+
+	/**
+	 * 1.54.5 (R11) : le premier repos (secondes immobile, au moins {@code depuis}) où un bâillement de cette monture est grand
+	 * ouvert ({@link #baille} vaut 1 pendant {@code (PLEIN_FIN - PLEIN_DEBUT) * BAILLE_DUREE} secondes) ; NaN : aucun avant
+	 * une journée. Les captures en jeu de la gueule s'en servent pour la montrer ouverte.
+	 */
+	public static double pleinBaillement(double depuis, double seed) {
+		double phase = frac(seed * 0.618) * BAILLE_TOUS;
+		for (long k = 1; k < 100_000 / BAILLE_TOUS; k++) {
+			double plein = BAILLE_APRES + k * BAILLE_TOUS - phase + PLEIN_DEBUT * BAILLE_DUREE;
+			if (plein >= depuis && MontureRig.hash(k * 31 + 5, seed) < BAILLE_CHANCE) {
+				return plein;
+			}
+		}
+		return Double.NaN;
 	}
 
 	/**

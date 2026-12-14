@@ -36,6 +36,7 @@ import fr.medievalships.api.CaravanApi;
 import fr.medievalships.api.MontureApi;
 import fr.medievalships.client.monture.MontureClientFx;
 import fr.medievalships.client.monture.MontureJournalScreen;
+import fr.medievalships.client.monture.MontureVieClient;
 import fr.medievalships.client.monture.MonturesClientInit;
 import fr.medievalships.client.render.MontureModels;
 import fr.medievalships.client.render.MontureRenderer;
@@ -400,6 +401,52 @@ public final class MontureGameTest {
 
 	// ------------------------------------------------------------------ une monture
 
+	/**
+	 * 1.54.5 (R11) : les captures de la tête d'un animal. {@code _8_tete} : de profil (côté +x, comme la vue 1), cadrée sur
+	 * l'encombrement de l'os {@code head} au repos (avec la mâchoire et les cornes), l'œil du joueur jamais plus bas que debout
+	 * sur l'aire ni dans le corps. {@code _9_gueule} (les animaux à mâchoire) : le même cadre au plein d'un bâillement, que le
+	 * client de la capture avance ({@link MontureVieClient#baillerPourCapture}) : on voit l'intérieur de la gueule. Rien pour
+	 * un véhicule.
+	 */
+	private static void headShots(ClientGameTestContext context, TestServerContext server, String id, int eid, String t, Consumer<String> log,
+			Consumer<String> shot) {
+		Object[] head = server.computeOnServer(srv -> {
+			MontureFiches.Entry en = MontureFiches.get(id);
+			if (en == null || en.fiche().sorte().vehicule()) {
+				return null;
+			}
+			double[] hb = en.info().headBounds();
+			return hb == null ? null : new Object[] {hb, en.info().has("jaw")};
+		});
+		if (head == null) {
+			log.accept(t + "pas de tête à cadrer (véhicule ou modèle sans os head)");
+			return;
+		}
+		double[] hb = (double[]) head[0];
+		double[] body = mainBox(server);
+		double hx = (hb[0] + hb[3]) / 2, hy = (hb[1] + hb[4]) / 2, hz = (hb[2] + hb[5]) / 2;
+		double size = Math.max(0.3, Math.max(hb[5] - hb[2], hb[4] - hb[1]));
+		double eyeY = Math.max(1.62, hy);
+		double dist = Math.max(1.6 * size + 0.3, (eyeY - hy) / Math.tan(Math.toRadians(30)));
+		dist = Math.max(dist, Math.max(body[3] + 0.5, hb[3] + 0.6) - hx);
+		double[] eye = {hx + dist, eyeY, hz}, aim = {hx, hy, hz};
+		lookFrom(context, server, eye, aim);
+		context.waitTicks(6);
+		shot.accept("montures_" + id + "_8_tete");
+		if (!Boolean.TRUE.equals(head[1])) {
+			return;
+		}
+		int wait = context.computeOnClient((MinecraftClient c) -> c.world != null && c.world.getEntityById(eid) instanceof MontureEntity m
+				? MontureVieClient.baillerPourCapture(m) : -1);
+		if (wait < 0) {
+			log.accept(t + "pas de bâillement à capturer (vue 9_gueule)");
+			return;
+		}
+		lookFrom(context, server, eye, aim);
+		context.waitTicks(wait);
+		shot.accept("montures_" + id + "_9_gueule");
+	}
+
 	private static void mount(ClientGameTestContext context, TestServerContext server, String id, BiConsumer<Boolean, String> check, Consumer<String> log,
 			Consumer<String> shot, boolean full) {
 		String t = "montures " + id + ": ";
@@ -445,6 +492,9 @@ public final class MontureGameTest {
 			context.waitTicks(6);
 			shot.accept("montures_" + id + "_5_nuit");
 			server.runCommand("time set 6000");
+			// 1.54.5 (R11) : la tête de profil en gros plan (8), puis la gueule ouverte au plein d'un bâillement (9) ; les vues
+			// 1 à 7 restent ce qu'elles étaient (les planches les numérotent)
+			headShots(context, server, id, eid, t, log, shot);
 			context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
 			fly(context, false);
 		}

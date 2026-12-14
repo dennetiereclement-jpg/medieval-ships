@@ -444,6 +444,31 @@ public final class MontureVieClient {
 
 	// ------------------------------------------------------------------ le rig
 
+	/** 1.54.5 (R11) : les ticks entre {@link #baillerPourCapture} et la pleine ouverture de la gueule. */
+	public static final int CAPTURE_AVANCE = 5;
+
+	/**
+	 * 1.54.5 (R11) : les captures en jeu de la gueule ({@code MontureGameTest}, vue 9_gueule). La monture immobile bâille
+	 * dans {@link #CAPTURE_AVANCE} ticks : son repos (chez ce client seulement) est avancé jusqu'au prochain de ses
+	 * bâillements ({@link MontureGueule#pleinBaillement}), qui vient ensuite de lui-même. Rend les ticks jusqu'au milieu de la
+	 * pleine ouverture ; -1 : rien à montrer (pas de mâchoire, un véhicule, en mouvement, la vie au repos coupée).
+	 */
+	public static int baillerPourCapture(MontureEntity m) {
+		MontureFiche f = m.fiche();
+		MontureFiches.Entry e = f == null ? null : MontureFiches.get(f.id());
+		if (e == null || f.sorte().vehicule() || !e.info().has("jaw") || Math.abs(m.forwardSpeed()) >= 0.005 || !ConfigManager.server().montures.vieAuRepos) {
+			return -1;
+		}
+		Vie v = state(m);
+		double seed = MontureRig.seed(m.getUuid().getLeastSignificantBits());
+		double plein = MontureGueule.pleinBaillement(Math.max(v.rest, MontureGueule.BAILLE_APRES) + 1, seed);
+		if (Double.isNaN(plein)) {
+			return -1;
+		}
+		v.rest = plein - CAPTURE_AVANCE / 20.0;
+		return CAPTURE_AVANCE + (int) Math.round((MontureGueule.PLEIN_FIN - MontureGueule.PLEIN_DEBUT) * MontureGueule.BAILLE_DUREE * 10);
+	}
+
 	/** Les réactions (Z) d'une monture dans l'état de son rig (le rendu, chaque image ; les animaux attelés les copient). */
 	public static void fill(MontureEntity m, MontureRig.State r, float tickDelta) {
 		long t = m.zCueTime();
