@@ -20,7 +20,9 @@ import v2lib as V  # noqa: E402
 
 ID = "traineau_mecanique"
 # les deux loups à vapeur (A1) côte à côte devant le traîneau : places au sol, au milieu de chaque bête
-HITCH = [(-10.0, 0.0, -60.0), (10.0, 0.0, -60.0)]
+# 1.52.2 (V2) : places écartées de ±10 à ±15,2 px : à ±10, les deux loups se recouvraient (collerettes, engrenages des
+# hanches) ; ±15,2 px laisse 0,6 px entre eux au repos, au pas, au trot, à la pointe, en virage et à l'arrêt
+HITCH = [(-15.2, 0.0, -60.0), (15.2, 0.0, -60.0)]
 SX = 12.0  # demi-écartement des patins
 # 1.50.1 (équipe V2) : arrière du traîneau ramené de z = 34 à 28 px (plus court, comme sur la case) ; le chargement
 # monte plus haut à la place (malles empilées, bâche bombée)
