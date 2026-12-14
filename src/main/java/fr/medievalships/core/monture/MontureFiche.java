@@ -84,6 +84,13 @@ public final class MontureFiche {
 		public static final Terrain TRAINEAU = new Terrain(1.0, 1.0, 0.4);
 	}
 
+	/**
+	 * 1.54.8 (R13) : la fuite d'un animal effrayé sans cavalier, si sa fiche la donne : la distance au plus (blocs) et la durée au
+	 * plus (secondes) ; absente, celles des réglages ({@code fuiteDistance}, {@code fuiteSecondes}).
+	 */
+	public record Fuite(double distance, double secondes) {
+	}
+
 	private final String id;
 	private final Sorte sorte;
 	private final String modele;
@@ -99,12 +106,13 @@ public final class MontureFiche {
 	private final Propulsion propulsion;
 	private final Terrain terrain;
 	private final String fumee;
+	private final Fuite fuite;
 	private final List<String> remarques;
 	private final String json;
 
 	private MontureFiche(String id, Sorte sorte, String modele, double largeur, double hauteur, double echelle, Allure allure, Vitesse vitesse,
 			double pasHauteur, int places, Camera camera, Map<String, String> sons, Attelage attelage, Propulsion propulsion, Terrain terrain,
-			String fumee, List<String> remarques, String json) {
+			String fumee, Fuite fuite, List<String> remarques, String json) {
 		this.id = id;
 		this.sorte = sorte;
 		this.modele = modele;
@@ -121,6 +129,7 @@ public final class MontureFiche {
 		this.propulsion = propulsion;
 		this.terrain = terrain;
 		this.fumee = fumee;
+		this.fuite = fuite;
 		this.remarques = remarques;
 		this.json = json;
 	}
@@ -270,8 +279,16 @@ public final class MontureFiche {
 		if (fumee != null && fumee.isEmpty()) {
 			fumee = null;
 		}
+		// 1.54.8 (R13) : la fuite (un animal seulement : les bêtes d'une attelée ne partent pas, une autonome n'a pas peur)
+		Fuite fuite = null;
+		JsonObject fu = obj(o, "fuite");
+		if (fu != null && sorte == Sorte.ANIMAL) {
+			fuite = new Fuite(clamp(rq, "fuite.distance", dbl(fu, "distance", 12.0), 0.0, 32.0), clamp(rq, "fuite.secondes", dbl(fu, "secondes", 5.0), 0.5, 20.0));
+		} else if (fu != null) {
+			rq.add("fuite ignorée (sorte " + sorte.id() + ")");
+		}
 		return new MontureFiche(id, sorte, modele, largeur, hauteur, echelle, allure, vitesse, pasHauteur, places, camera,
-				Collections.unmodifiableMap(sons), attelage, propulsion, terrain, fumee, Collections.unmodifiableList(rq), o.toString());
+				Collections.unmodifiableMap(sons), attelage, propulsion, terrain, fumee, fuite, Collections.unmodifiableList(rq), o.toString());
 	}
 
 	// ------------------------------------------------------------------ accès
@@ -364,6 +381,11 @@ public final class MontureFiche {
 	/** Le genre de fumée émise aux repères {@code smoke_*} ({@code vapeur}, {@code fumee}...), ou null : aucune. */
 	public String fumee() {
 		return fumee;
+	}
+
+	/** 1.54.8 (R13) : la fuite de cet animal (sa distance, sa durée), ou null : celle des réglages. */
+	public Fuite fuite() {
+		return fuite;
 	}
 
 	/** Les corrections faites à la lecture (valeurs absentes ou hors bornes), en français. */
