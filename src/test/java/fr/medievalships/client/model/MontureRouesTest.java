@@ -437,7 +437,8 @@ public class MontureRouesTest {
 		MontureRoues ro = v.roues();
 		assertEquals(1, ro.shaftLen.length, "le traîneau : un timon");
 		double pivot = ro.shaftPivotZ[0];
-		assertTrue(ro.shaftLen[0] > 0.2 && ro.shaftLen[0] < 0.6, "un timon court : " + ro.shaftLen[0]);
+		// depuis la 1.53.3 (V2c), la flèche du timon va jusqu'aux poitrails des loups
+		assertTrue(ro.shaftLen[0] > 0.2, "un timon : " + ro.shaftLen[0]);
 		// les loups et leur poitrail, comme le rendu les lit
 		List<double[]> pos = fr.medievalships.core.monture.MontureMotion.animalPositions(v.fiche(), v.info());
 		assertEquals(2, pos.size());
@@ -449,7 +450,9 @@ public class MontureRouesTest {
 			assertEquals(15.2 / 16 * v.fiche().echelle(), Math.abs(p[0]), 1e-6, "les loups à ±15,2 px");
 			reach += (p[2] + chest[2]) / pos.size();
 		}
-		assertTrue(reach - pivot > 2, "les poitrails loin devant le timon : " + (reach - pivot));
+		assertTrue(reach - pivot > 2, "les poitrails loin devant le pivot du timon : " + (reach - pivot));
+		assertTrue(ro.shaftLen[0] < reach - pivot + 0.25,
+				"le timon s'arrête aux poitrails : " + ro.shaftLen[0] + " pour " + (reach - pivot));
 		BbModel.Bone shaft = v.model().bonesByName.get("shaft");
 		assertNotNull(shaft);
 		for (double lift : new double[] {0.3, -0.3, 0}) {
@@ -473,12 +476,15 @@ public class MontureRouesTest {
 			double rot = pose.rot[shaft.index][0], want = Math.toDegrees(Math.atan2(lift, reach - pivot));
 			assertEquals(want, rot, 0.3, "timon pour des poitrails montés de " + lift);
 			assertTrue(Math.abs(rot) < 10, "le timon ne bascule pas : " + rot);
-			// sans savoir où sont les poitrails, il lève son bout jusqu'à eux (1.53.0) : la borne
+			// sans savoir où sont les poitrails, il lève son bout jusqu'à eux : depuis la 1.53.3 (V2c), le timon long
+			// y suffit sans buter (en 1.53.0, le timon court allait à sa borne SHAFT_MAX)
 			s.hitchReach = Double.NaN;
 			pose.reset();
 			v.rig().pose(pose, s);
 			if (lift != 0) {
-				assertEquals(Math.signum(lift) * MontureRoues.SHAFT_MAX, pose.rot[shaft.index][0], 0.5, "1.53.0 : le timon court à sa borne");
+				double seul = pose.rot[shaft.index][0];
+				assertEquals(Math.toDegrees(Math.atan2(lift, ro.shaftLen[0])), seul, 0.5, "1.53.3 : le timon long suit seul");
+				assertTrue(Math.abs(seul) < MontureRoues.SHAFT_MAX - 1, "1.53.3 : le timon long ne bute pas : " + seul);
 			}
 		}
 	}
