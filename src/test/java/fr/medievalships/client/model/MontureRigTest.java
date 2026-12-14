@@ -264,6 +264,31 @@ public class MontureRigTest {
 	}
 
 	@Test
+	void empannageRetenuVentArriere() {
+		MontureFiche.Voile a = MontureFiche.Voile.AURIQUE;
+		// vent arrière à quelques degrés près : la bôme reste du bord où elle est, d'un côté comme de l'autre
+		for (double w : new double[] {-10, -3, -0.5, 0.5, 3, 10}) {
+			assertTrue(MontureRig.sailTarget(a, w, 60) > 60, "bôme à droite, reste à droite : " + w);
+			assertTrue(MontureRig.sailTarget(a, w, -60) < -60, "bôme à gauche, reste à gauche : " + w);
+			assertEquals(Math.abs(MontureRig.boomFor(w)), Math.abs(MontureRig.sailTarget(a, w, 60)), 1e-9, "même ouverture : " + w);
+		}
+		// au-delà de l'empannage, elle change de bord ; au repos (0°), elle prend le bord du vent
+		assertEquals(MontureRig.boomFor(40), MontureRig.sailTarget(a, 40, 60), 1e-12);
+		assertEquals(MontureRig.boomFor(-40), MontureRig.sailTarget(a, -40, -60), 1e-12);
+		assertEquals(MontureRig.boomFor(3), MontureRig.sailTarget(a, 3, 0), 1e-12);
+		// le cap qui oscille autour du vent arrière ne fait plus battre la bôme
+		double boom = 0;
+		for (int i = 0; i < 400; i++) {
+			double w = 4 * Math.sin(i * 0.7);
+			boom += (MontureRig.sailTarget(a, w, boom) - boom) * 0.06;
+		}
+		assertTrue(Math.abs(boom) > 60, "vent arrière, cap qui oscille de 4° : la bôme reste ouverte (" + boom + ")");
+		// la vergue d'une voile carrée reste en travers vent arrière
+		assertEquals(0, MontureRig.sailTarget(MontureFiche.Voile.CARREE, 0.0, 20), 1e-9);
+		assertTrue(Math.abs(MontureRig.sailTarget(MontureFiche.Voile.CARREE, 5, -20)) < 6);
+	}
+
+	@Test
 	void lesOsAnimesEtLesLueurs() throws IOException {
 		Loaded l = essai("_essai_animal");
 		assertTrue(l.model().bonesByName.get("leg_fl").isAnimated());

@@ -1093,6 +1093,9 @@ Rappels et précisions de ce que le socle lit (le contrat complet est celui du l
   (`MontureRig.boomFor`). Celui d'une voile carrée est une vergue en travers : face au vent arrière (0°), brassée du côté de
   la bôme de signe × min(32°, 75° − |bôme|), donc 32° au plus dès le vent de travers (`MontureRig.yardFor`). Le chariot à
   voile a une voile carrée : avec la loi de la bôme, sa voile se présentait de chant de trois-quarts et de dos (revue V1j).
+  Depuis 1.54.12, l'empannage est retenu (`MontureRig.sailTarget`) : à moins de 15° du vent arrière, la voile reste du bord
+  où elle est. Avant, elle changeait de bord au moindre écart de cap, et vent arrière sur un serveur dédié la bôme battait
+  près de 0°. Le test en jeu regarde la voile vent arrière (bôme ouverte, vergue en travers) et au vent de travers.
 - **`camera`** de la fiche : `distance` est la distance de la caméra de pilotage, `hauteur` sa hauteur au-dessus du point
   visé ; les deux sont multipliées par les réglages `cameraDistance` et `cameraHauteur`.
 - **Sons** de la fiche : `pas` (à chaque appui, deux par cycle de pas ; sinon le son de pas du bloc), `cri` (de temps en

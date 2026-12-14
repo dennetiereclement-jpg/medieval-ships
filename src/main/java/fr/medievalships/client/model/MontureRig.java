@@ -1595,6 +1595,22 @@ public final class MontureRig {
 		return voile == MontureFiche.Voile.CARREE ? yardFor(windRelative) : boomFor(windRelative);
 	}
 
+	/** 1.54.12 : l'écart au vent arrière (degrés) dans lequel la voile reste du bord où elle est. */
+	public static final double EMPANNAGE = 15;
+
+	/**
+	 * 1.54.12 : la cible de l'os {@code boom} ({@link #sailFor}) avec un empannage retenu : à moins de {@link #EMPANNAGE}° du vent
+	 * arrière, la voile reste du bord où elle est ({@code current}) et ne change de bord qu'au-delà. Avant, elle changeait de bord
+	 * au moindre écart de cap : vent arrière sur un serveur dédié, la bôme battait d'un bord à l'autre et restait près de 0°.
+	 */
+	public static double sailTarget(MontureFiche.Voile voile, double windRelative, double current) {
+		double t = sailFor(voile, windRelative);
+		if (Math.abs(windRelative) < EMPANNAGE && Math.abs(current) > 1 && t * current < 0) {
+			return -t;
+		}
+		return t;
+	}
+
 	/**
 	 * La longueur d'une foulée (blocs par cycle) d'une fiche à cette vitesse, sans son modèle (la longueur de ses pattes tirée
 	 * de sa hauteur) : {@link MontureAllure#stride(MontureFiche, fr.medievalships.core.monture.MontureModelInfo, double)}

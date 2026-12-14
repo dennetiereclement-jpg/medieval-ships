@@ -985,14 +985,33 @@ public final class MontureGameTest {
 		context.waitTicks(10);
 		double[] up = drive(context, server, id, WIND_X + 0.5, WIND_Z + 0.5, (float) (w[0] + 180), 80);
 		dismiss(context, server);
+		context.waitTicks(10);
+		// 1.54.12 : la voile au vent de travers (vent arrière, la vergue d'une voile carrée est en travers, à 0°)
+		drive(context, server, id, WIND_X + 0.5, WIND_Z + 0.5, (float) (w[0] + 90), 60);
+		double beam = context.computeOnClient((MinecraftClient c) -> {
+			for (Entity e : c.world.getEntities()) {
+				if (e instanceof MontureEntity m && !m.isRemoved()) {
+					return m.boom(1f);
+				}
+			}
+			return 0.0;
+		});
+		dismiss(context, server);
+		boolean carree = server.computeOnServer(srv -> MontureFiches.fiche(id).voile() == MontureFiche.Voile.CARREE);
 		server.runCommand("weather clear");
 		log.accept(t + "vent vers " + f(w[0]) + "°, force " + f(w[1]) + " (pointe attendue " + f(w[2]) + " b/s vent arrière, " + f(w[3]) + " vent debout) : "
-				+ f(down[0]) + " blocs vent arrière, " + f(up[0]) + " vent debout en 4 s, bôme " + f(boom) + "°");
+				+ f(down[0]) + " blocs vent arrière, " + f(up[0]) + " vent debout en 4 s, " + (carree ? "vergue " : "bôme ") + f(boom)
+				+ "° vent arrière, " + f(beam) + "° vent de travers");
 		if (w[2] - w[3] > 1.0) {
 			check.accept(down[0] > up[0] + 1.0, t + "le chariot à voile va plus vite vent arrière que vent debout (" + f(down[0]) + " contre " + f(up[0]) + ")");
 		}
 		check.accept(up[0] > 0.4 * w[3] * 4, t + "vent debout, il avance quand même (moteur d'appoint) (" + f(up[0]) + " blocs en 4 s)");
-		check.accept(Math.abs(boom) > 10 || w[1] < 0.05, t + "la bôme s'oriente au vent (" + f(boom) + "°)");
+		check.accept(Math.abs(beam) > 10 || w[1] < 0.05, t + "la voile s'oriente au vent de travers (" + f(beam) + "°)");
+		if (carree) {
+			check.accept(Math.abs(boom) < 10, t + "vent arrière, la vergue de la voile carrée est en travers (" + f(boom) + "°)");
+		} else {
+			check.accept(Math.abs(boom) > 10 || w[1] < 0.05, t + "vent arrière, la bôme est ouverte d'un bord (" + f(boom) + "°)");
+		}
 	}
 
 	// ------------------------------------------------------------------ règles

@@ -638,8 +638,8 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 			MontureSettings ms = ConfigManager.server().montures;
 			World w = getEntityWorld();
 			MontureWind.Wind wind = MontureWind.at(w.getTime(), w.getRainGradient(1f), w.getThunderGradient(1f), ms.ventRotationMinutes, ms.ventForce);
-			// 1.54.10 (R16) : la vergue d'une voile carrée (32° au plus), la bôme d'une aurique
-			double boomTarget = MontureRig.sailFor(f.voile(), MontureWind.relative(getYaw(), wind.yaw()));
+			// 1.54.10 (R16) : la vergue d'une voile carrée (32° au plus), la bôme d'une aurique ; 1.54.12 : empannage retenu
+			double boomTarget = MontureRig.sailTarget(f.voile(), MontureWind.relative(getYaw(), wind.yaw()), boomClient);
 			boomClient += (boomTarget - boomClient) * 0.06;
 		}
 		setBoundingBox(calculateBoundingBox());
