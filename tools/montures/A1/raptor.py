@@ -60,6 +60,11 @@ OEIL_K = 1.3    # lunette plus grande (photo) : verre et bague agrandis autour d
 # bras pendants (photo) : cubes du bras tournés vers le bas autour du pivot de l'épaule, puis avant-bras et main encore
 # pliés vers le bas autour du coude (degrés ; le bras plus bas toucherait le flanc du cou tourné de 25°)
 ARM_ROT, COUDE_ROT = -10.0, -30.0
+# 1.54 (A2h, revue V2i : bras de 17,6 px qui pendent à mi-jambe ; photo : petits bras repliés sous le poitrail) :
+# avant-bras raccourci (facteur de longueur, vers le coude) et replié de AVANT_BRAS_PLI degrés de plus vers le haut
+# autour du coude (1 et 0 : comme en 1.53). V2 proposait 0,66 (8,3 → 5,5 px) et 45° : les griffes entraient alors de
+# 1,24 px dans la mâchoire à la pose « mange, tête tournée de 25° » ; à 0,6 (5 px) et 35°, elles l'effleurent sans y entrer
+AVANT_BRAS_K, AVANT_BRAS_PLI = 0.6, 35.0
 SELLE_GAIN = 0.75  # cuir de la selle et des rouleaux plus clair (gain fixe, hors calage par bandes ; None : comme avant)
 # queue plus épaisse vers le bas (px, par tronçon : sa moitié avant, sa moitié arrière ; le dessus ne bouge pas) ; rien à
 # la racine, qui entrerait dans la croupe quand la queue se lève
@@ -77,6 +82,23 @@ BRAS_GAIN = (0.65, 0.6)  # bras ; avant-bras et mains gris-brun de la photo au l
 POITRAIL_GRIS = 0.65  # poitrail gris (photo) au lieu d'une dalle brun sombre devant les cuisses (gain fixe ; None : comme avant)
 COU_GAIN = 0.58       # cou d'un gris plus sombre que la tête (photo ; gain fixe, None : celui du corps)
 VENTRE_GAIN = 0.75    # dessous du ventre brun orangé plus clair (gain fixe ; None : calage par bandes)
+# 1.54 (A2h, photo) : jambes fines et lisibles par les cubes seuls (os, pivots, pieds et empreinte au sol inchangés) :
+# cuisse grise musclée qui sort sous le ventre, genou de bronze plus bas et plus en avant, tibia fin en biais vers
+# l'arrière, cheville en tambour qui dépasse, métatarse fin, doigts plus minces et séparés (False : comme en 1.53)
+PATTES_FINES = True
+GENOU_YZ = (22.2, 0.0)        # genou (dans l'os leg_*, pas un os) : 22,6 / 1,9 avant
+GENOU_A = 2.4                 # rotule de bronze : demi-hauteur du tambour
+CUISSE_WD = ((7.8, 9.6), (5.6, 6.2))  # cuisse : section en haut, au genou (x, z) ; (7,8, 9,6) / (6,4, 7,0) avant
+CUISSE_DX = 0.9               # cuisse un peu en dehors : elle bombe sous les plaques du flanc (photo)
+TIBIA_WD = ((5.2, 5.6), (4.4, 4.8))   # tibia : section au genou, au-dessus de la cheville (9,9 de profondeur avant)
+META_WD = ((4.4, 4.6), (4.0, 4.2))    # métatarse : en haut, en bas (8,5 de profondeur avant)
+META_DZ = -1.6                # bas du métatarse avancé sur la base des doigts (photo : métatarse en biais vers l'avant)
+CHEVILLE_JM, CHEVILLE_X = 0.65, 2.7  # cheville : marge du tambour sur le tibia, demi-largeur en x (3,05 avant)
+TIBIA_FUT, TIBIA_FUT_DZ = 2.0, 0.8    # fût vertical du bas du tibia : hauteur au-dessus du tambour, avance du raccord
+# laiton de la photo, disparu en jeu (revue V2i : cuisse à luma 47 contre 96) : plaque de laiton sur le dehors de la cuisse,
+# de t0 à t1 le long de la cuisse (de la hanche au genou), plaque de hanche en laiton (None : acier comme avant)
+CUISSE_LAITON = (0.1, 0.95)
+DOIGT_W = 1.9                 # largeur des doigts (2,5 avant) ; longueur, éventail et griffes inchangés
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
 
@@ -99,7 +121,7 @@ PHOTO = {
     "a1_raptor_bras": (28, 0.3), "a1_bois": (27, 0.45),
 }
 TEINTES = {}
-LEG_GAIN = 0.68  # gain du brun des jambes (tibia, métatarse ; doigts un peu plus sombres ; 1.53 : 0,62 avant, plus clair)
+LEG_GAIN = 0.95  # 1.54 (A2h, revue V2i : +40 % en jeu) ; gain du brun des jambes (tibia, métatarse ; doigts un peu plus sombres ; 1.53 : 0,62 avant, plus clair)
 GRIS_GAIN = 0.82  # gain commun du gris (corps, cuisses, cou, queue, tête)
 
 def sous_cubes(b):
@@ -192,14 +214,20 @@ def build():
         arm = m.bone("arm_" + k, body, o)
         # bras courts mais épais, coude en bas, avant-bras plié vers l'avant, main à trois griffes claires
         obeam(m, arm, "bras_" + k, (s * 6.2, 24.8, -10.4), (s * 6.6, 21.8, -12.8), (3.4, 3.8), "fur", 0.8, extra=0.8, **GRIS)
-        obeam(m, arm, "avant_bras_" + k, (s * 6.6, 21.8, -12.8), (s * 6.6, 21.0, -16.6), (3.0, 3.2), "fur", 0.7, extra=0.6,
-              pal="a1_raptor_bras", cell=3)
-        m.cbox(arm, "bracelet_" + k, (s * 6.6, 21.5, -14.2), (3.7, 3.5, 1.0), "laiton", rot=(-12, 0, 0))
-        m.rbox(arm, "main_" + k, (s * 6.6 - 1.5, 19.9, -18.0), (s * 6.6 + 1.5, 22.0, -16.2), "fur", c=0.5, axis="z", diag=False,
-               pal="a1_raptor_bras", cell=3)
+        # 1.54 (A2h) : avant-bras raccourci vers le coude (AVANT_BRAS_K) ; bracelet, main et griffes suivent
+        e0 = np.array((s * 6.6, 21.8, -12.8))
+        e1 = e0 + (np.array((s * 6.6, 21.0, -16.6)) - e0) * AVANT_BRAS_K
+        dm = e1 - np.array((s * 6.6, 21.0, -16.6))
+        obeam(m, arm, "avant_bras_" + k, e0, e1, (3.0, 3.2), "fur", 0.7, extra=0.6, pal="a1_raptor_bras", cell=3)
+        m.cbox(arm, "bracelet_" + k, e0 + (np.array((s * 6.6, 21.5, -14.2)) - e0) * AVANT_BRAS_K, (3.7, 3.5, 1.0), "laiton",
+               rot=(-12, 0, 0))
+        m.rbox(arm, "main_" + k, np.array((s * 6.6 - 1.5, 19.9, -18.0)) + dm, np.array((s * 6.6 + 1.5, 22.0, -16.2)) + dm, "fur",
+               c=0.5, axis="z", diag=False, pal="a1_raptor_bras", cell=3)
         for dx in (-1.0, 0.0, 1.0):
-            m.beam(arm, "griffe_main_" + k, (s * 6.6 + dx, 20.4, -17.9), (s * 6.6 + dx * 1.1, 19.0, -19.2), (0.8, 0.9), "ivoire_blanc")
-            m.beam(arm, "griffe_main_" + k, (s * 6.6 + dx * 1.1, 19.2, -19.1), (s * 6.6 + dx * 1.1, 18.0, -18.9), (0.6, 0.7), "ivoire_blanc")
+            m.beam(arm, "griffe_main_" + k, np.array((s * 6.6 + dx, 20.4, -17.9)) + dm,
+                   np.array((s * 6.6 + dx * 1.1, 19.0, -19.2)) + dm, (0.8, 0.9), "ivoire_blanc")
+            m.beam(arm, "griffe_main_" + k, np.array((s * 6.6 + dx * 1.1, 19.2, -19.1)) + dm,
+                   np.array((s * 6.6 + dx * 1.1, 18.0, -18.9)) + dm, (0.6, 0.7), "ivoire_blanc")
         if ARM_S != 1.0:
             m.scale_bone(arm, ARM_S)
         if ARM_DZ or ARM_DX:
@@ -212,7 +240,7 @@ def build():
             cd = o_ + (np.array((s * 6.6, 21.8, -12.8)) - o_) * ARM_S + (s * ARM_DX, 0, -ARM_DZ)
             cd = montlib.rot_bb((ARM_ROT, 0, 0)) @ (cd - np.asarray(arm.pivot)) + np.asarray(arm.pivot)
             bas = [e for e in sous_cubes(arm) if e.name.startswith(("avant_bras_", "bracelet_", "main_", "griffe_main_"))]
-            m.rotate_elems(bas, (COUDE_ROT, 0, 0), cd)
+            m.rotate_elems(bas, (COUDE_ROT + AVANT_BRAS_PLI, 0, 0), cd)
     # ------------------------------------------------------------------ cou en S, de plus en plus fin
     neck = m.bone("neck", body, (0, 26.4, -9.6))
     P = [np.array(p) for p in ((0, 24.6, -9.8), (0, 28.6, -13.6), (0, 32.6, -13.0), (0, 36.6, -14.4))]
@@ -334,6 +362,9 @@ def build():
         K = np.array((hx + s * 0.2, KNEE_Y + 0.6 * DY, HIP[2] - KZ))
         A = np.array((hx, ANKLE_Y + 0.25 * DY, HIP[2] + AZ))
         F = np.array((hx, 1.6, HIP[2] - 0.8))
+        if PATTES_FINES:
+            _patte_fine(m, body, s, k, H, A, F)
+            continue
         leg = m.bone("leg_" + k, body, tuple(H))
         cone(m, leg, "cuisse_" + k, H + (0, 1.6, 0.4), K + (0, 0.6, 0.2), (7.8, 9.6), (6.4, 7.0), 2.2, "fur", n=2, **GRIS)
         # plaque de hanche grise, rivet doré
@@ -394,7 +425,7 @@ def build():
         if POITRAIL_GRIS is not None and e.name.startswith("corps_poitrail"):
             e.opts["pal"] = "a1_raptor_tete"
     for e in m.elements:  # couleurs franches, hors calage par bandes
-        if e.name.startswith(("griffe", "dent", "ergot", "langue", "palais")):
+        if e.name.startswith(("griffe", "dent", "ergot", "langue", "palais", "plaque_cuisse", "hanche_")):
             e.opts["gain_fixe"] = 1.0
         # bas des jambes : brun moyen de la photo (hors calage par bandes, que le gris du corps tire vers le bas)
         if e.name.startswith(("tibia_", "metatarse_", "jarret_", "cheville_rotule_")):
@@ -427,6 +458,81 @@ def build():
     # mâchoire (os jaw), le palais et les joues ne bougent pas (jaw_check) : c'est l'autre face de la paire qui recule
     scintillement.corriger_montlib_apres_peinture(m, figer=_tient_la_machoire, passes=8, net=0.005)
     return m
+
+
+def _patte_fine(m, body, s, k, H, A, F):
+    """1.54 (A2h) : jambe d'oiseau fine, d'après la photo. Os leg_* à la hanche H, os leg_*_low à la cheville A (pivots
+    de la 1.53) ; le genou n'est pas un os : il descend et avance (cuisse visible sous le ventre, tibia en biais vers
+    l'arrière). Le bas du pied (doigts, griffes, ergot, sous 1,5 px) garde son empreinte : l'allure lit les mêmes
+    valeurs."""
+    hx = H[0]
+    K = np.array((hx + s * 0.3, GENOU_YZ[0], GENOU_YZ[1]))
+    leg = m.bone("leg_" + k, body, tuple(H))
+    # cuisse grise musclée : de la hanche (dans le corps) au genou, en trois tronçons qui s'effilent
+    v = (K - H) / np.linalg.norm(K - H)
+    dx = np.array((s * CUISSE_DX, 0, 0))
+    cone(m, leg, "cuisse_" + k, H + (0, 1.6, 0.6) + dx, K - v * 0.5 + dx * 0.5, CUISSE_WD[0], CUISSE_WD[1], 2.0, "fur", n=3,
+         **GRIS)
+    # plaque de hanche grise, rivet doré
+    xo = CUISSE_DX + (CUISSE_WD[0][0] + (CUISSE_WD[1][0] - CUISSE_WD[0][0]) / 6) / 2  # flanc du haut de la cuisse
+    if CUISSE_LAITON:
+        # plaque de laiton à reflet sur le dehors du haut de la cuisse, sous les plaques du flanc (photo), qui suit la
+        # cuisse en s'effilant ; la plaque de hanche passe en laiton
+        p0, p1 = H + (0, 1.6, 0.6) + dx, K - v * 0.5 + dx * 0.5
+        t0, t1 = CUISSE_LAITON
+        w0, w1 = (CUISSE_WD[0][0] + (CUISSE_WD[1][0] - CUISSE_WD[0][0]) * tt for tt in (t0, t1))
+        d_ = CUISSE_WD[0][1] + (CUISSE_WD[1][1] - CUISSE_WD[0][1]) * (t0 + t1) / 2
+        a_ = p0 + (p1 - p0) * t0
+        b_ = p0 + (p1 - p0) * t1
+        a_[0] = b_[0] = hx + s * (CUISSE_DX + (w0 + w1) / 4 + 0.2)  # plaque droite (section non tournée), sur le flanc
+        seg(m, leg, "plaque_cuisse_" + k, a_, b_, 0.6, d_ * 0.7, 0.25, "laiton", hl=1.25)
+    m.octo(leg, "hanche_" + k, (hx + s * (xo + 0.3), H[1] - 1.2, HIP[2] - 0.6), "x", 2.6, 0.9,
+           "laiton" if CUISSE_LAITON else "acier", rust=0.0)
+    m.cbox(leg, "hanche_rivet_" + k, (hx + s * (xo + 0.85), H[1] - 1.2, HIP[2] - 0.6), (0.3, 1.0, 1.0), "laiton")
+    # genou : rotule de bronze ronde (axe x), plus large que la cuisse et le tibia qui y entrent
+    tambour(m, leg, "genou_" + k, tuple(K), GENOU_A, 2.9, "bronze")
+    # tibia fin en biais vers l'arrière, du genou au-dessus de la cheville ; dessous, comme en 1.52 (cheville sans fente),
+    # un fût droit et vertical, pas plus profond que le tambour, descend sous le pivot : vu de profil, rien du haut ne
+    # dépasse en avant du tambour autour du pivot, le pli reste fermé ; bague de laiton sur le raccord
+    td1, md = TIBIA_WD[1][1], META_WD[0][1]
+    Aj = max(td1, md) / 2 + CHEVILLE_JM
+    Pt = A + (0, Aj + TIBIA_FUT, -TIBIA_FUT_DZ)
+    u = (Pt - K) / np.linalg.norm(Pt - K)
+    cone(m, leg, "tibia_" + k, K + u * 0.8, Pt, TIBIA_WD[0], TIBIA_WD[1], 1.1, "fur", n=2, **BRUN)
+    uf = (Pt - A) / np.linalg.norm(Pt - A)  # axe du fût, du pivot vers le raccord
+    seg(m, leg, "tibia_bas_" + k, Pt + uf * 0.3, A - uf * (0.35 * Aj), TIBIA_WD[1][0] - 0.2, td1, 1.0, "fur", **BRUN)
+    seg(m, leg, "bague_tibia_" + k, Pt - uf * 0.7, Pt + uf * 0.3, TIBIA_WD[1][0] + 0.6, td1 + 0.7, 1.1, "laiton")
+    # piston le long de l'arrière du tibia : cylindre de laiton, tige d'acier, au ras du tibia
+    nrm = np.array((0.0, u[2], -u[1]))
+    if nrm[2] < 0:
+        nrm = -nrm
+    p0 = K + nrm * (TIBIA_WD[0][1] / 2 + 0.5) + u * 1.2
+    p1 = Pt + nrm * (td1 / 2 + 0.45) - u * 0.6
+    pm = p0 + (p1 - p0) * 0.55
+    seg(m, leg, "piston_" + k, p0, pm, 1.3, 1.3, 0.3, "laiton")
+    m.beam(leg, "piston_tige_" + k, pm - u * 0.3, p1, (0.7, 0.7), "acier", rust=0.0)
+    m.cbox(leg, "piston_attache_" + k, tuple(p1), (1.6, 0.9, 0.9), "acier", rust=0.0)
+    # tambour du haut, à peine plus petit et un peu en arrière : à la foulée, le bas du tibia reste rond au pli
+    tambour(m, leg, "cheville_rotule_" + k, tuple(A + (0, 0, ROT_DZ)), Aj - ROT_D, CHEVILLE_X - 0.45, "fur", dens=0.5,
+            **BRUN)
+    lo = m.bone("leg_%s_low" % k, leg, tuple(A))
+    # cheville : tambour brun centré sur le pivot, qui dépasse du tibia et du métatarse (articulation visible)
+    tambour(m, lo, "jarret_" + k, tuple(A), Aj, CHEVILLE_X, "fur", **BRUN)
+    cone(m, lo, "metatarse_" + k, A, F + (0, 0.5, META_DZ), META_WD[0], META_WD[1], 0.9, "fur", n=2, **BRUN)
+    # boule du pied, sous le bas du métatarse, d'où partent les doigts
+    bloc(m, lo, "pied_" + k, tuple(F + (0, -0.4, META_DZ + 0.3)), (4.6, 2.4, 4.0), 1.0, "fur", pal="a1_raptor_doigt", cell=3)
+    for dx in (-1, 0, 1):  # trois doigts minces en éventail (base, longueur et griffes de la 1.53)
+        ang = np.radians(24 * dx)
+        ud = np.array([np.sin(ang), 0.0, -np.cos(ang)])
+        r0 = np.array([hx + dx * 1.7, 1.2, F[2] - 0.6])
+        r1 = r0 + ud * (4.8 if dx == 0 else 4.0) * TOE_L
+        seg(m, lo, "doigt_" + k, r0, r1, DOIGT_W, 2.4, 0.5, "fur", pal="a1_raptor_doigt", cell=3)
+        m.beam(lo, "griffe_" + k, r1 - ud * 0.4 + (0, 1.3, 0), r1 + ud * 0.9 + (0, 1.2, 0), (2.0, 2.4), "ivoire_blanc")
+        m.beam(lo, "griffe_pointe_" + k, r1 + ud * 0.7 + (0, 1.6, 0), r1 + ud * 2.3 + (0, 0.62, 0), (1.4, 1.2), "ivoire_blanc")
+    # ergot de la 1.53 (il borne le talon de l'empreinte), tenu au bas du métatarse par un petit doigt sombre
+    seg(m, lo, "doigt_ergot_" + k, (hx - s * 0.9, 4.0, F[2] + 0.2), (hx - s * 1.2, 3.1, F[2] + 2.5), 1.4, 1.4, 0.3, "fur",
+        pal="a1_raptor_doigt", cell=3)
+    m.beam(lo, "ergot_" + k, (hx - s * 1.2, 3.2, F[2] + 2.2), (hx - s * 1.5, 1.4, F[2] + 3.8), (1.0, 1.1), "ivoire_blanc")
 
 
 def _tient_la_machoire(e):
