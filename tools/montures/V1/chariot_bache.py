@@ -143,6 +143,10 @@ def build():
     ze = (BOWS[0] + BOWS[1]) / 2
     sym(body, "embleme_bache", XC, XC + 0.02, 1.93, 2.68, ze - 0.37, ze + 0.37, {"all": "canvas",
                                                                                   "out": "emblem_canvas"})
+    # 1.53.5 (revue en jeu) : le meme lion peint au milieu du fond de la bache, que le cocher voit en vue de pilotage
+    # (le fond etait une grande toile nue qui remplissait l'ecran)
+    m.box(body, "embleme_bache_ar", (-0.37, 1.93, CZ1), (0.37, 2.68, CZ1 + 0.02), {"all": "canvas",
+                                                                                   "south": "emblem_canvas"})
     # medaillon dore en haut de la face avant de la bache
     m.box(body, "medaillon", (-0.15, 2.97, CZ0 - 0.03), (0.15, 3.18, CZ0), {"all": "gold", "north": "medallion"})
     # cadre de bois en retrait sous l'auvent : poteaux, linteau, cle doree, joues

@@ -324,7 +324,7 @@ public class MontureRouesTest {
 					Bilan b = run(v, sol, fps, 0.15, Double.NaN, 12);
 					String t = id + " " + nom + " " + fps + " ips : ";
 					assertTrue(b.pen() < 1.5, t + "dans le sol de " + b.pen() + " px");
-					assertTrue(b.flo() < (patins ? 5.0 : 3.5), t + "tout en l'air de " + b.flo() + " px");
+					assertTrue(b.flo() < (patins ? 1.0 : 3.5), t + "tout en l'air de " + b.flo() + " px");
 					if (sol == MARCHE && !patins) {
 						assertTrue(b.air() < 1.5, t + "une roue en l'air de " + b.air() + " px en montant");
 					}
@@ -600,6 +600,11 @@ public class MontureRouesTest {
 	 * tête à {@code floor} (px du modèle ; NaN : pas sondé) ; chaque pose dans les bornes du cou et de la tête.
 	 */
 	static Tete tete(MontureAllureTest.Bete b, double floor) {
+		return tete(b, floor, null);
+	}
+
+	/** 1.54.0 : la même chose, le sol sondé par la pose elle-même ({@link MontureRig.State#headSol} ; null : {@code floor}). */
+	static Tete tete(MontureAllureTest.Bete b, double floor, MontureAllure.Sol sol) {
 		BbModel m = b.model();
 		String id = b.fiche().id();
 		BbModel.Bone top = m.bonesByName.get("neck") != null ? m.bonesByName.get("neck") : m.bonesByName.get("head");
@@ -608,6 +613,11 @@ public class MontureRouesTest {
 		MontureRig.State s = new MontureRig.State();
 		s.walkRatio = b.walk();
 		s.headFloor = floor;
+		if (sol != null) {
+			s.headSol = sol;
+			s.baseY = 64;
+			s.headScale = b.fiche().echelle();
+		}
 		double worst = Double.MAX_VALUE, said = Double.NaN;
 		String where = "";
 		for (int kind = 0; kind < 2 + MontureSignal.values().length; kind++) {
@@ -684,6 +694,47 @@ public class MontureRouesTest {
 		assertTrue(want < 8, "l'avant levé : la tête est déjà plus haut");
 		s.headLow[1] = MontureRig.HEAD_PROBE_BELOW + 1;
 		assertTrue(Double.isNaN(MontureRig.headFloor(sol, s, 1, null, shift)), "tête haute : pas sondé");
+	}
+
+	/**
+	 * 1.54.0 : la pose sonde elle-même le sol sous le point le plus bas de la tête qu'elle pose (plus d'image de retard) : sur un
+	 * sol 6 px plus haut que les pieds sous toute la tête, chaque pose s'arrête dessus comme avec ce sol donné d'avance, dès sa
+	 * première image ; sur un sol à plat, comme au plan des pieds ; et le sol vu n'est lu qu'une fois par image et par point.
+	 */
+	@Test
+	void laPoseSondeLeSolSousLaTeteQuElleBaisse() throws IOException {
+		for (String id : MontureAllureTest.ANIMAUX) {
+			MontureAllureTest.Bete b = MontureAllureTest.bete(id);
+			double k = b.fiche().echelle();
+			Tete given = tete(b, 6), probed = tete(b, Double.NaN, (x, z) -> 64 + 6 / 16.0 * k);
+			assertEquals(given.low(), probed.low(), 0.05, id + " : une marche sous la tête, sondée à la pose");
+			Tete flat = tete(b, Double.NaN), probedFlat = tete(b, Double.NaN, (x, z) -> 64);
+			assertEquals(flat.low(), probedFlat.low(), 0.05, id + " : à plat, comme au plan des pieds");
+			// la première image : rien avant elle, la tête qui broute s'arrête déjà sur la marche
+			BbModel.Pose pose = b.model().newPose();
+			MontureRig.State s = new MontureRig.State();
+			s.walkRatio = b.walk();
+			s.baseY = 64;
+			s.headScale = k;
+			int[] reads = {0};
+			s.headSol = (x, z) -> {
+				reads[0]++;
+				return 64 + 6 / 16.0 * k;
+			};
+			s.cue = MontureSignal.MANGE.ordinal();
+			s.cueTicks = 60;
+			s.cueAge = 25;
+			s.time = 1;
+			b.rig().pose(pose, s);
+			BbModel.Bone top = b.model().bonesByName.get("neck") != null ? b.model().bonesByName.get("neck") : b.model().bonesByName.get("head");
+			double low = lowest(b.model(), top, pose);
+			assertTrue(low >= Math.min(6, given.low()) - 0.05, id + " : dès la première image, la tête à " + low + " px (" + given.low() + ")");
+			assertTrue(Double.isFinite(s.headFloor) || s.headLow[1] > MontureRig.HEAD_PROBE_BELOW, id + " : le sol sondé est gardé");
+			int once = reads[0];
+			pose.reset();
+			b.rig().pose(pose, s); // la même image (une autre texture) : pas relu
+			assertEquals(once, reads[0], id + " : le sol relu pour la même image");
+		}
 	}
 
 	/** Le plus bas de tous les sommets d'un os et de ses enfants, posés (px, y du modèle). */

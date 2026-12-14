@@ -281,20 +281,30 @@ def build():
         br.box("anneau", (xo - 0.2 if sx > 0 else xo - 1.4, BR_Y + 0.2, BR_Z + 6.0), (xo + 1.4 if sx > 0 else xo + 0.2, BR_Y + 2.6, BR_Z + 8.0),
                "brass")
         br.box("chaine_trait", (x - 0.4, BR_Y + 2.0, BR_Z + 7.5), (x + 0.4, BR_Y + 2.8, -25.0), "iron_plain")
-    sh.box("palonnier", (-BR_X - 1.0, BR_Y, -23.6), (BR_X + 1.0, BR_Y + 2.0, -21.8), "beam_d")
+    # 1.53 (V2e) : palonnier un peu en retrait des brancards (mêmes faces dessus, dessous, arrière et bouts : il
+    # scintillait dans leurs bouts arrière)
+    sh.box("palonnier", (-BR_X - 0.95, BR_Y + 0.05, -23.6), (BR_X + 0.95, BR_Y + 1.95, -21.85), "beam_d")
     root.marker("hitch_0", HITCH)
 
     # ------------------------------------------------------------ roues
     for sx, nm in ((-1, "fl"), (1, "fr")):
         cx = sx * 15.0
         st = root.group("steer_" + nm, (cx, 7.05, -10.0))
-        V.wheel(st, nm, (cx, 7.05, -10.0), 7.0, 3.4, rim="wood_d", spokes="gold", hub="gold", n_seg=10, n_spokes=8,
-                rim_th=2.0, flange="gold", bolts=0)
+        # 1.53 (V2d) : roues de la photo : jante de bois épaisse à crampons de bois clair cerclés de plaques d'or,
+        # rayons d'or épais, platine d'or en étoile, chapeau de fer et boulon (span = 7 - 0,6 x 2 : rayon lu par le
+        # jeu inchangé) ; 1.53 (V2e) : platine à 0,25 px du flanc et non 0,2 (les faces du moyeu à 45°)
+        V.wheel_lug(st, nm, (cx, 7.05, -10.0), 7.0, 3.4, 5.8, lugs=8, rim_th=2.4, recess=0.5, lug="wood", rim="wood_d",
+                    clamp="gold", clamp_len=1.0, spoke_w=1.3, spoke_t=0.9, hub_r=1.6, hub_x=0.4, plate="gold",
+                    plate_s=3.6, plate_x=0.25, star=True, cap="iron", cap_s=1.8, cap_x=0.8, bolt="steel", bolt_s=0.9,
+                    bolt_x=1.2)
     root.box("essieu_av", (-13.3, 6.3, -10.7), (13.3, 7.7, -9.3), "iron")
     root.box("sellette", (-9, 7.7, -12.5), (9, 9.0, -7.5), "wood_d")
     for sx, nm in ((-1, "bl"), (1, "br")):
-        V.wheel(root, nm, (sx * 16.0, 9.05, 13.0), 9.0, 4.2, rim="wood_d", spokes="gold", hub="gold", n_seg=12,
-                n_spokes=8, rim_th=2.4, flange="gold")
+        # 1.53 (V2d) : même roue en grand (span = 9 - 0,6 x 2,4 : rayon lu par le jeu inchangé)
+        V.wheel_lug(root, nm, (sx * 16.0, 9.05, 13.0), 9.0, 4.2, 7.56, lugs=8, rim_th=2.8, recess=0.6,
+                    lug="wood", rim="wood_d", clamp="gold", clamp_len=1.4, spoke_w=1.6, spoke_t=1.1, hub_r=2.0,
+                    plate="gold", plate_s=4.6, star=True, cap="iron", cap_s=2.4, cap_x=0.9, bolt="steel", bolt_s=1.1,
+                    bolt_x=1.4)
     root.box("essieu_ar", (-14, 8.3, 12.3), (14, 9.7, 13.7), "iron")
     for sx in (-1, 1):
         body.box("ressort", (sx * 10.5 - 0.9, 9.7, 8.0), (sx * 10.5 + 0.9, 10.5, 18.0), "iron_plain")

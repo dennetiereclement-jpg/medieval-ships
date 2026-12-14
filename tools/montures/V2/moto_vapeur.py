@@ -35,8 +35,12 @@ def build():
     # 1.51 (V2, passe 2) : jante d'or large sous le bandage noir, rayons d'or plus gros
     # 1.53 (V2b) : jantes de fer sombre sous le bandage (la photo en gros plan montre des roues sombres, rayons et
     # moyeu d'or) ; même chose à l'arrière
-    V.wheel(fork, "front", (0, FY, FZ), 8.5, 3.4, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=2.8, hub_r=2.2, cap="steel", flange="iron_d", bolts=0, flange_th=1.6, spoke_w=1.3)
+    # 1.53 (V2d) : roues de la photo : jante de fer très épaisse à huit gros crampons, rayons d'or épais, platine
+    # d'or dentée en engrenage, chapeau de fer et boulon. Devant, la platine reste entre les faces de la roue : les
+    # fourreaux de la fourche descendent jusqu'au moyeu (span = 8,5 - 0,6 x 2,8 : rayon lu par le jeu inchangé)
+    V.wheel_lug(fork, "front", (0, FY, FZ), 8.5, 3.4, 6.82, lugs=8, rim_th=3.3, recess=0.7, spoke_w=1.6, spoke_t=1.0,
+                hub_r=1.6, hub_x=0.3, plate="gold", plate_s=6.0, plate_x=-0.1, teeth=8, cap="iron", cap_s=2.2,
+                cap_x=0.6, bolt="steel", bolt_s=1.0, bolt_x=1.4)
     # fourche fine et longue : deux tubes dorés inclinés du moyeu jusqu'au té, sous la colonne de direction
     for sx in (-1, 1):
         # 1.51 (V2, passe 2) : fourche de gros tubes de laiton (case 17)
@@ -45,10 +49,11 @@ def build():
         V.octo_seg(fork, "tube", (x, FY - 1.0, FZ), 20.2, 0.9, (14, 0, 0), "gold")
         fork.box("fourreau", (x - 1.1, FY - 1.2, FZ - 1.1), (x + 1.1, FY + 4.4, FZ + 1.1), "brass",
                  rot=(14, 0, 0), origin=(x, FY, FZ))
-        fork.box("collier", (x - 1.15, FY + 11.0, FZ - 1.15), (x + 1.15, FY + 12.2, FZ + 1.15), "brass",
+        # 1.53 (V2e) : collier de 1,2 px (1,15 : son dos à 0,008 px de celui du tube, scintillement)
+        fork.box("collier", (x - 1.2, FY + 11.0, FZ - 1.2), (x + 1.2, FY + 12.2, FZ + 1.2), "brass",
                  rot=(14, 0, 0), origin=(x, FY, FZ))
     fork.box("te_bas", (-4.1, FY + 16.0, FZ + 2.8), (4.1, FY + 17.2, FZ + 5.6), "gold")
-    fork.box("te_haut", (-3.8, FY + 18.0, FZ + 3.2), (3.8, FY + 19.2, FZ + 6.0), "gold")
+    fork.box("te_haut", (-3.86, FY + 18.0, FZ + 3.2), (3.86, FY + 19.2, FZ + 6.0), "gold")  # 1.53 (V2e) : 3,86 (tubes en 3,8)
     fork.box("colonne", (-1.0, FY + 17.2, FZ + 3.6), (1.0, FY + 20.6, FZ + 5.4), "iron_plain")
     # garde-boue avant (arc de fer au-dessus de la roue)
     # 1.50.2 : garde-boue en sept tronçons de 14° (arc plus rond)
@@ -199,7 +204,7 @@ def build():
     body.box("pot_bague", (1.5, 24.6, tz - 1.5), (4.5, 25.6, tz + 1.5), "brass")
     y, z = ty, tz
     for k, (L, ang) in enumerate(COL):
-        e = 0.04 * k
+        e = 0.04 * (k + 1)  # 1.53 (V2e) : le premier tronçon aussi un peu plus fin que le pot vertical
         V.octo_seg(body, "pot_col_%d" % k, (3.0, y, z), L + 0.3, 1.2 - e, (ang, 0, 0), "brass")
         if k == 1:
             body.box("pot_col_bague", (1.5, y + 0.6, z - 1.5), (4.5, y + 1.6, z + 1.5), "brass", rot=(ang, 0, 0),
@@ -218,8 +223,11 @@ def build():
         e = 0.2 * (k % 2)
         body.box("garde_boue_ar_%d" % k, (-3.0 + e, RY + 9.2, RZ - 1.25), (3.0 - e, RY + 10.6, RZ + 1.25),
                  "iron" if k % 2 else "iron_plain", rot=(a, 0, 0), origin=(0, RY, RZ))
-    V.wheel(body, "back", (0, RY, RZ), 8.0, 5.0, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=2.8, hub_r=2.5, cap="steel", flange="iron_d", flange_th=1.6, spoke_w=1.3)
+    # 1.53 (V2d) : même roue à l'arrière, platine dentée hors des faces (les bras arrivent à x = ±3,6)
+    # (span = 8 - 0,6 x 2,8 : rayon lu par le jeu inchangé)
+    V.wheel_lug(body, "back", (0, RY, RZ), 8.0, 5.0, 6.32, lugs=8, rim_th=3.2, recess=0.7, lug_x=0.25, spoke_w=1.8,
+                spoke_t=1.2, hub_r=2.0, hub_x=0.3, plate="gold", plate_s=5.0, plate_x=0.2, teeth=8, cap="iron",
+                cap_s=2.6, cap_x=0.8, bolt="steel", bolt_s=1.1, bolt_x=1.4)
     body.box("essieu_ar", (-5.4, RY - 0.8, RZ - 0.8), (5.4, RY + 0.8, RZ + 0.8), "iron")
 
     # ------------------------------------------------------------ repère

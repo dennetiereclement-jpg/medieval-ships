@@ -39,12 +39,17 @@ blancs ; griffes grises au lieu de noires ; pieds avant un peu plus grands, plus
 arrière, qui passent près du traîneau, ne changent pas. IoU 0,821 -> 0,823.
 """
 import math
+import os
+import sys
 
 import numpy as np
 
 import montlib
 from pieces import SIDES, arc_band, arc_plates, bedroll, saddle
 from rond_v1 import bloc, masse, metal_propre, peindre, pied, touffe_ronde, troncon
+
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
+import scintillement  # noqa: E402  (1.53.5 : faces confondues, outil partagé de l'équipe V1)
 
 ID = "loup_vapeur"
 
@@ -68,6 +73,7 @@ COLLERETTE = ((-19.2, 8.8, 8.0, 5.4, (-100, -66, -33, 0, 33, 66, 100)),
 HEAD_PIV = (0, 21.8, -18.4)                 # pivot à la base du crâne
 HEAD_W, HEAD_H, HEAD_D = 13.2, 10.0, 10.6   # crâne : largeur, hauteur, profondeur
 HEAD_Y0, HEAD_ZF = 17.2, -29.2              # bas du crâne, face avant
+JAW_ZB = -24.0                              # 1.53.5 : arrière de la mâchoire, sous le crâne ; charnière à son haut
 MUZ_W, MUZ_D, MUZ_TOP = 7.0, 7.0, 4.6       # museau : largeur, avancée, dessus (au-dessus du bas du crâne)
 NEZ = (5.4, 2.4, 2.4)                       # truffe : largeur, hauteur, profondeur
 OEIL = (2.4, 1.8)                           # yeux : largeur, hauteur
@@ -89,6 +95,8 @@ montlib.PAL.update({
     "loup_creme": ["#f4eddd", "#e2d7c2", "#c8bba3", "#a89b84", "#877b66"],
     "loup_truffe": ["#6b625c", "#4c4440", "#35302d", "#26221f", "#1a1715"],
     "loup_creux": ["#5a524c", "#463f3a", "#36302c", "#29241f", "#1d1916"],
+    # 1.53.5 : intérieur de la gueule, rouge sombre (vu seulement bouche ouverte)
+    "loup_gueule": ["#8a3a36", "#70302c", "#5a2622", "#461d1a", "#341512"],
     # 1.53 (V1b) : griffes de corne grise (sur la photo, pas de griffes noires au bout des doigts)
     "griffe_loup": ["#b9b3a8", "#9d978c", "#827c72", "#68635a", "#4f4b44"],
 })
@@ -290,9 +298,10 @@ def build():
     bloc(m, head, "calotte", (-hw - 0.1, y1 - 2.4, zf + 0.6), (hw + 0.1, y1 + 0.5, zb + 0.1), "loup_gris", TONS_CALOTTE, **POIL_TETE)
     bloc(m, head, "arcade", (-hw + 0.6, y1 - 3.0, zf - 0.9), (hw - 0.6, y1 + 0.3, zf + 0.8), "loup_gris", TONS_CALOTTE, **POIL_TETE)
     # joues blanches en saillie sous les yeux
+    # (1.53.5 : 0,4 px plus bas, elles couvrent de profil la charnière de la mâchoire)
     for s, k in SIDES:
         xa, xb = X(s * (hw - 2.6), s * (hw + 0.6))
-        bloc(m, head, "joue_" + k, (xa, y0 - 0.6, zf + 0.4), (xb, y0 + 4.2, zb - 2.2), "loup_blanc", TONS_JOUE, **POIL_TETE)
+        bloc(m, head, "joue_" + k, (xa, y0 - 1.0, zf + 0.4), (xb, y0 + 4.2, zb - 2.2), "loup_blanc", TONS_JOUE, **POIL_TETE)
     # museau crème : dessus à la moitié de la tête, truffe noire à cheval sur l'arête haut-avant
     ym1 = y0 + MUZ_TOP
     zm = zf - MUZ_D
@@ -302,9 +311,23 @@ def build():
     bloc(m, head, "truffe", (-NEZ[0] / 2, ym1 - NEZ[1] * 0.7, zm - 0.6), (NEZ[0] / 2, ym1 + NEZ[1] * 0.3, zm + NEZ[2] - 0.6), "loup_truffe",
          TONS_TRUFFE, faces={"up": {"reflets": [(0.15, 0.1, 0.4, 0.5)]}}, tache=0.15, poils=0, grain=0.3)
     m.box(head, "bouche", (-MUZ_W / 2 + 0.4, y0, zm + 0.5), (MUZ_W / 2 - 0.4, y0 + 0.4, zf + 0.4), "oeil_sombre")
-    jaw = m.bone("jaw", head, (0, y0, zf + 0.6))
-    bloc(m, jaw, "machoire", (-MUZ_W / 2 + 0.5, y0 - 1.8, zm + 0.9), (MUZ_W / 2 - 0.5, y0, zf + 0.6), "loup_blanc",
+    # 1.53.5 : mâchoire articulée à sa vraie charnière, au haut de son arrière sous le crâne, entre les joues (l'os
+    # « jaw » s'ouvre en tournant de 0 à −25° en x). Elle court du bout du museau jusque sous le crâne, et une branche
+    # montante de chaque côté remonte dans la joue et dépasse la charnière vers l'arrière : en s'ouvrant, le bas de
+    # l'arrière recule sous la joue sans laisser de jour, et de profil le joint reste caché derrière la joue. L'intérieur est
+    # une gueule rouge sombre portée par la mâchoire, rentrée dans le museau bouche fermée, qui comble le jour entre la
+    # mâchoire et le museau quand elle s'ouvre ; le palais sombre, sous la bouche, est caché dans la mâchoire fermée.
+    m.box(head, "palais", (-2.8, y0 - 1.2, zm + 0.7), (2.8, y0 + 0.2, zf + 0.2), "oeil_sombre", pal="loup_gueule",
+          tone=4)
+    jaw = m.bone("jaw", head, (0, y0, JAW_ZB))
+    bloc(m, jaw, "machoire", (-MUZ_W / 2 + 0.5, y0 - 1.8, zm + 0.5), (MUZ_W / 2 - 0.5, y0, JAW_ZB), "loup_blanc",
          dict(TONS_JOUE, north=1.4), **POIL_MUSEAU)
+    for s, k in SIDES:
+        xa, xb = X(s * (MUZ_W / 2 - 0.5), s * (MUZ_W / 2 + 0.3))
+        bloc(m, jaw, "machoire_branche_" + k, (xa, y0 - 1.0, JAW_ZB - 2.4), (xb, y0 + 1.4, JAW_ZB + 1.2), "loup_blanc",
+             TONS_JOUE, **POIL_MUSEAU)
+    m.box(jaw, "gueule", (-2.6, y0 - 0.3, zm + 0.8), (2.6, y0 + 4.3, JAW_ZB - 0.4), "oeil_sombre", pal="loup_gueule",
+          tone=2)
     # yeux turquoise lumineux de part et d'autre du haut du museau, sous l'arcade, cernés de sombre
     ye1 = y1 - 3.0
     for s, k in SIDES:
@@ -361,6 +384,8 @@ def build():
     t3 = m.bone("tail_3", t2, P[2])
     poil(masse(m, t3, "queue_3", (P[2] + P[3]) / 2, (TB[0], TB[1], float(np.linalg.norm(P[3] - P[2])) / 2 + 0.6), "fur",
                rot=_aim(P[3] - P[2]), sec=8, bouts=(0.2, 0.45), sec_bout=(2,), echelons=((1.0, 0.6),)), base=FUR_CLAIR)
+    # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, revers des engrenages, collerette, cheminées)
+    scintillement.corriger_montlib(m)
     return m
 
 

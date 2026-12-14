@@ -27,7 +27,7 @@ public final class MontureMotion {
 		/** Le véhicule peut-il tourner sur place (des animaux le tirent) ? */
 		public boolean pivotInPlace;
 		public boolean jump;
-		/** Le z local du pivot (essieu arrière d'un véhicule, centre d'un animal). */
+		/** Le z local du pivot (essieu arrière d'un véhicule, centre d'un animal ; {@link MontureMotion#pivotZ}). */
 		public double pivotZ;
 		public MontureFiche.Propulsion propulsion = MontureFiche.Propulsion.AUCUNE;
 		/** Ticks pour monter en pression (vapeur). */
@@ -59,12 +59,14 @@ public final class MontureMotion {
 			p.propulsion = f.propulsion();
 			p.pressureTicks = (s == null ? 6.0 : s.vapeurMontee) * 20.0;
 			p.ceiling = Math.min(MontureFiche.VITESSE_MAX, s == null || !Double.isFinite(s.vitesseMax) ? MontureFiche.VITESSE_MAX : s.vitesseMax) / 20.0;
-			double[] b = info.bounds();
+			// 1.54.0 (R) : la boîte du corps, sans les brancards ni le timon (le timon entre la caisse et les bêtes n'a pas de
+			// boîte : personne ne se cogne à une monture, et ses points de sol feraient monter la caisse sur une marche sous lui)
+			double[] b = info.bodyBounds();
 			double cz = (b[2] + b[5]) / 2;
 			double len = bodyLength(f, info);
 			double hw = f.largeur() / 2;
 			p.addBox(-hw, 0, cz - len / 2, hw, f.hauteur(), cz + len / 2);
-			p.pivotZ = p.vehicle ? cz - len * 0.28 : cz;
+			p.pivotZ = pivotZ(f, info);
 			if (animal != null && f.animaux() > 0) {
 				MontureModelInfo ai = animalInfo != null ? animalInfo : MontureModelInfo.fallback(animal);
 				double alen = bodyLength(animal, ai);
@@ -90,14 +92,58 @@ public final class MontureMotion {
 		}
 	}
 
-	/** La longueur de la boîte d'une monture : celle de son modèle, bornée (la queue d'un raptor n'allonge pas tout). */
+	/**
+	 * La longueur de la boîte d'une monture : celle de son modèle, bornée (la queue d'un raptor n'allonge pas tout) ; 1.54.0 :
+	 * sans les brancards ni le timon ({@link MontureModelInfo#bodyLength}).
+	 */
 	public static double bodyLength(MontureFiche f, MontureModelInfo info) {
-		double len = info.length();
+		double len = info.bodyLength();
 		double w = f.largeur();
 		if (!(len > 0.3)) {
 			len = f.sorte().vehicule() ? Math.max(2.0, w * 1.6) : Math.max(1.2, w * 1.8);
 		}
 		return f.sorte().vehicule() ? Math.min(len, 14.0) : Math.max(0.6, Math.min(len, Math.max(w * 2.6, 1.0)));
+	}
+
+	/**
+	 * 1.54.0 (équipe R) : le z local du pivot, autour duquel la monture tourne (le point qui ne glisse pas de côté) :
+	 * <ul>
+	 * <li>un véhicule à roues : son essieu arrière ({@link MontureModelInfo#rearAxleZ} : l'essieu arrière de quatre roues,
+	 * l'essieu unique d'une charrette, la roue arrière d'une moto), là où ses roues fixes roulent sans glisser ;</li>
+	 * <li>un véhicule à patins : l'ancienne règle (le centre moins 28 % de la longueur) prise sur ses patins seuls ;</li>
+	 * <li>sinon l'ancienne règle sur la boîte du corps (sans brancards) ; un animal : le centre de son corps.</li>
+	 * </ul>
+	 * Ni les brancards ni le timon n'y entrent : il ne bouge pas quand on les allonge.
+	 */
+	public static double pivotZ(MontureFiche f, MontureModelInfo info) {
+		double[] b = info.bodyBounds();
+		double cz = (b[2] + b[5]) / 2;
+		if (!f.sorte().vehicule()) {
+			return cz;
+		}
+		double[] skid = info.skidSpan();
+		if (f.allure() == MontureFiche.Allure.PATINS && skid != null && skid[1] - skid[0] > 0.3) {
+			return (skid[0] + skid[1]) / 2 - (skid[1] - skid[0]) * PIVOT_BACK;
+		}
+		double axle = info.rearAxleZ();
+		if (Double.isFinite(axle) && axle > b[2] - 0.5 && axle < b[5] + 0.5) {
+			return axle;
+		}
+		return cz - bodyLength(f, info) * PIVOT_BACK;
+	}
+
+	/** L'ancienne règle du pivot d'un véhicule (en repli) : le centre, moins cette part de sa longueur. */
+	public static final double PIVOT_BACK = 0.28;
+
+	/**
+	 * 1.54.0 (équipe R, R5) : la distance (blocs) du centre du virage derrière les animaux attelés d'un véhicule : leur place
+	 * ({@link #animalPositions}, la première ; ils vont par paires de front) moins le pivot du véhicule ({@link #pivotZ},
+	 * son essieu arrière). Leurs pieds la lisent : un animal attelé tourne avec son véhicule, autour de ce pivot. 0 sans
+	 * animal (ou s'il était derrière le pivot).
+	 */
+	public static double animalTurnPivot(MontureFiche f, MontureModelInfo info) {
+		List<double[]> pos = animalPositions(f, info);
+		return pos.isEmpty() ? 0 : Math.max(0, pos.get(0)[2] - pivotZ(f, info));
 	}
 
 	/**
