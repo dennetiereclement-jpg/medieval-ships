@@ -74,11 +74,23 @@ XB = 9.5  # demi-largeur du tronc
 # (1.52) proportions de la photo : corps plus court (tout l'arrière avance de DZ px) ; face (crâne, museau, bec, cornes,
 # mâchoire) agrandie de SH autour du bas de la nuque, collerette agrandie de SR autour de sa base
 DZ, SH, SR = 3.0, 1.15, 1.1
-TS, TO = 0.75, 3.7  # taille de la queue (autour de son pivot) et décalage de ses cubes vers l'arrière
-SN, FT = 2.0, 16.0  # museau et bec allongés de SN px ((1.53, A2c) 2 au lieu de 1) ; collerette renversée de FT degrés
+# taille de la queue (autour de son pivot) et décalage de ses cubes vers l'arrière ((1.54, A2i) 0,75 et 3,7 avant : la queue
+# plus courte se rapproche de la croupe, ses cubes reculent de 0,6 px pour ne pas y entrer queue tournée de 30°)
+TS, TO = 0.55, 4.3
+SN, FT = 2.0, 4.0  # museau et bec allongés de SN px ((1.53, A2c) 2 au lieu de 1) ; collerette renversée de FT degrés
+# (1.54, A2i) revue V2i : collerette face à l'avant (FT 4° au lieu de 16°), son dos épaissi de FDOS px pour garder du volume
+# de profil ; corps plus haut : ventre descendu de VENTRE px, dos monté de DOS px (plaques du dos, caissons, évents et
+# selle avec ses places montent d'autant ; hitch_0, cou, tête et pattes ne bougent pas) ; queue plus courte (TS).
+# La revue demande aussi le ventre 2 px plus bas : les genoux, pattes à ±35° et genoux pliés, y entrent de 1 à 2,3 px
+# (VENTRE reste à 0) ; poitrail et garrot ne montent pas (DOS_AV) : la collerette, plus droite et plus épaisse, y entre
+# tête basse ou tournée
+FDOS = 2.0
+VENTRE, DOS = 0.0, 2.0
+DOS_AV = 0.0  # le poitrail et le garrot, sous la collerette, montent de DOS_AV seulement
+GY = 1.0  # roue dentée de la collerette remontée de GY px (collerette moins renversée : la nuque est dessous)
 HY = 4.0  # hauteur des cubes de la tête au-dessus de son pivot
 FX = 1.35  # (1.52) la collerette s'élargit de FX en plus (x seulement ; la roue dentée reste ronde)
-RB = 24.4  # (1.52) bas du rabat de cuir sur la croupe
+RB = 25.8  # (1.52) bas du rabat de cuir sur la croupe ((1.54, A2i) 24,4 avant : la queue plus courte, relevée, passe dessous)
 # longueur et direction des cornes du front ((1.53) plus droites et moins écartées comme la photo : 11,5 et
 # (0,22, 0,78, -0,58) en 1.52)
 HL, HD = 10.8, (0.16, 0.86, -0.46)
@@ -115,8 +127,15 @@ def rot_x(p, deg, o=(0, 0, 0)):
     return (p[0], o[1] + y * math.cos(a) - z * math.sin(a), o[2] + y * math.sin(a) + z * math.cos(a))
 
 
+# (1.54, A2i) recalage des teintes en jeu (tools/montures/teinte_jeu.py, photo de référence, cap moyen) : règle de la V2j,
+# la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
+# {zone: (gain luma, gain saturation)}, vide : texture inchangée
+# mesuré : corps S 2,14, tête S 2,31, selle L 1,43, métal L 1,35
+GAINS_JEU = {"corps": (1.0, 1.57), "tete": (1.0, 1.655), "selle": (1.215, 1.0), "metal": (1.175, 1.0)}
+
 def build():
     m = montlib.Model(ID, MATS, tex_size=512, tone=0.76)
+    m.gains_jeu = GAINS_JEU  # (1.54, A2i)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 18, 0), "root")
     B = "body"
@@ -128,30 +147,32 @@ def build():
     # les genoux) ; (passe 4f) croupe de nouveau rallongée de 1,5 px (0,5 px plus courte qu'en 4d), pour revenir vers le
     # rapport hauteur / longueur de la case (les places ne bougent pas)
     # (1.51) ventre remonté de 1,4 px : corps moins profond, pattes plus longues à voir (proportions de la photo)
-    m.rbox(B, "poitrail", (-8, 11.2, -17), (8, 23, -12), "skin_hide", c=2.0, cb=1.6, corners="all", **bk)
-    m.rbox(B, "tronc", (-XB, 12.0, -12), (XB, 26, 15.5 - DZ), "skin_hide", c=2.0, cb=2.2, corners="all", **bk)
+    V, D = VENTRE, DOS
+    m.rbox(B, "poitrail", (-8, 11.2 - V, -17), (8, 23 + DOS_AV, -12), "skin_hide", c=2.0, cb=1.6, corners="all", **bk)
+    m.rbox(B, "tronc", (-XB, 12.0 - V, -12), (XB, 26 + D, 15.5 - DZ), "skin_hide", c=2.0, cb=2.2, corners="all", **bk)
     rear = m.offset((0, 0, -DZ))
     rear.__enter__()
-    m.rbox(B, "croupe", (-9, 11.8, 15.5), (9, 24, 20.5), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
-    m.rbox(B, "croupe_bout", (-7.6, 12.6, 20.5), (7.6, 22.6, 23.5), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
-    m.rbox(B, "croupe_dome", (-5.4, 13.4, 23.5), (5.4, 21.0, 24.5), "skin_hide", c=1.8, cb=1.4, corners="all")
+    m.rbox(B, "croupe", (-9, 11.8 - V, 15.5), (9, 24 + D, 20.5), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
+    m.rbox(B, "croupe_bout", (-7.6, 12.6 - V, 20.5), (7.6, 22.6 + D, 23.5), "skin_hide", c=2.2, cb=1.6, corners="all", **bk)
+    m.rbox(B, "croupe_dome", (-5.4, 13.4 - V, 23.5), (5.4, 21.0 + D, 24.5), "skin_hide", c=1.8, cb=1.4, corners="all")
     rear.__exit__()
-    m.box(B, "ventre", (-2.2, 11.4, -10), (2.2, 12.0, 13.5 - DZ), "skin_hide_dark")
-    m.rbox(B, "garrot", (-5.8, 23, -16.4), (5.8, 24.4, -12), "skin_hide_dark", c=1.0, corners="top")
+    m.box(B, "ventre", (-2.2, 11.4 - V, -10), (2.2, 12.0 - V, 13.5 - DZ), "skin_hide_dark")
+    m.rbox(B, "garrot", (-5.8, 23 + DOS_AV, -16.4), (5.8, 24.4 + DOS_AV, -12), "skin_hide_dark", c=1.0, corners="top")
     m.bone("hitch_0", (0, 15, -17.4), B)
     # ------------------------------------------------------------------ plaques d'épaule et chaudières avant
     for s, sx in (("l", -1), ("r", 1)):
         xi, xo = sx * XB, sx * 10.3
         lo, hi = min(xi, xo), max(xi, xo)
         # épaulière courbée : plaque de flanc, plaque d'arrondi à 30° et plaque couchée à 60° sur le biseau du dos
-        m.box(B, "epauliere_" + s, (lo, 12, -12.4), (hi, 21.6, -2.6), "steel")
-        c1 = np.array([sx * 9.62, 22.55, -7.5])
+        m.box(B, "epauliere_" + s, (lo, 12, -12.4), (hi, 21.6 + D, -2.6), "steel")
+        c1 = np.array([sx * 9.62, 22.55 + D, -7.5])
         m.cbox(B, "epauliere_arc_" + s, c1, (0.8, 2.2, 9.8), "steel", rot=(0, 0, sx * 30), origin=c1)
-        c2 = np.array([sx * 8.62, 24.3, -7.5])
+        c2 = np.array([sx * 8.62, 24.3 + D, -7.5])
         m.cbox(B, "epauliere_haut_" + s, c2, (0.8, 2.2, 9.4), "steel", rot=(0, 0, sx * 60), origin=c2)
         m.box(B, "epauliere_bord_b_" + s, (min(xi, sx * 10.7), 11.4, -12.8), (max(xi, sx * 10.7), 12.2, -2.2), "bronze")
         for i, z in enumerate((-11.6, -3.4)):
-            m.box(B, "epauliere_rivet_%s%d" % (s, i), (min(xo, sx * 10.6), 20.2, z - 0.4), (max(xo, sx * 10.6), 21.0, z + 0.4), "rivet")
+            m.box(B, "epauliere_rivet_%s%d" % (s, i), (min(xo, sx * 10.6), 20.2 + D, z - 0.4), (max(xo, sx * 10.6), 21.0 + D, z + 0.4),
+                  "rivet")
         n = "1" if s == "l" else "3"
         m.bone("glow_" + n, (sx * 10.4, 17, -7), B)
         m.boiler(B, "glow_" + n, "chaudiere_av_" + s, sx * 10.3, sx, 13.6, 20.8, -10.6, -4.2)
@@ -162,32 +183,34 @@ def build():
         mid = m.offset((0, 0, -DZ / 2))
         mid.__enter__()
         # le haut du caisson arrive au début du biseau du dos (y 24) : rien ne dépasse au-dessus de l'arête coupée
-        m.box(B, "caisson_" + s, (lo, 15.4, 1.0), (hi, 24.0, 10.4), "steel_dark")
-        for nm, a, b_ in (("h", (23.2, 1.0), (24.2, 10.4)), ("b", (15.0, 1.0), (16.0, 10.4))):
+        m.box(B, "caisson_" + s, (lo, 15.4, 1.0), (hi, 24.0 + D, 10.4), "steel_dark")
+        for nm, a, b_ in (("h", (23.2 + D, 1.0), (24.2 + D, 10.4)), ("b", (15.0, 1.0), (16.0, 10.4))):
             m.box(B, "caisson_cadre_%s_%s" % (nm, s), (min(xi, sx * 11.3), a[0], a[1]), (max(xi, sx * 11.3), b_[0], b_[1]), "gold")
         # dessus du caisson courbé vers le dos (plaque à 35° posée sur l'arête)
-        c3 = np.array([sx * 9.85, 24.75, 5.7])
+        c3 = np.array([sx * 9.85, 24.75 + D, 5.7])
         m.cbox(B, "caisson_dessus_" + s, c3, (0.7, 2.2, 9.2), "steel_dark", rot=(0, 0, sx * 35), origin=c3)
-        m.box(B, "caisson_cadre_av_" + s, (min(xi, sx * 11.3), 16.0, 0.6), (max(xi, sx * 11.3), 23.2, 1.8), "gold")
-        m.box(B, "caisson_cadre_ar_" + s, (min(xi, sx * 11.3), 16.0, 9.6), (max(xi, sx * 11.3), 23.2, 10.8), "gold")
+        m.box(B, "caisson_cadre_av_" + s, (min(xi, sx * 11.3), 16.0, 0.6), (max(xi, sx * 11.3), 23.2 + D, 1.8), "gold")
+        m.box(B, "caisson_cadre_ar_" + s, (min(xi, sx * 11.3), 16.0, 9.6), (max(xi, sx * 11.3), 23.2 + D, 10.8), "gold")
         n = "2" if s == "l" else "4"
         m.bone("glow_" + n, (sx * 11.0, 20.2, 5.7), B)
         m.boiler(B, "glow_" + n, "chaudiere_ar_" + s, sx * 10.8, sx, 17.2, 23.4, 2.6, 8.8, frame_mat="brass")
         # évent de vapeur sur le caisson (repère smoke_n)
         ex = sx * 10.2
-        m.box(B, "event_" + s, (ex - 0.7, 24.2, 4.4), (ex + 0.7, 28.0, 5.8), "brass")
-        m.box(B, "event_bague_" + s, (ex - 0.9, 27.6, 4.2), (ex + 0.9, 28.2, 6.0), "bronze")
-        m.bone("smoke_" + ("0" if s == "l" else "1"), (ex, 28.4, 5.1), B)
+        m.box(B, "event_" + s, (ex - 0.7, 24.2 + D, 4.4), (ex + 0.7, 28.0 + D, 5.8), "brass")
+        m.box(B, "event_bague_" + s, (ex - 0.9, 27.6 + D, 4.2), (ex + 0.9, 28.2 + D, 6.0), "bronze")
+        m.bone("smoke_" + ("0" if s == "l" else "1"), (ex, 28.4 + D, 5.1), B)
         mid.__exit__()
         # plaque de croupe
         # cuissard courbé : plaque de flanc et plaque d'arrondi à 35° vers la croupe
         # (1.52) plus court : entre le caisson avancé et le bout de la croupe
         z0c, z1c = 10.8 - DZ / 2 + 0.6, 18.1 - DZ
-        m.box(B, "cuissard_" + s, (min(sx * 9.4, sx * 10.2), 12.6, z0c), (max(sx * 9.4, sx * 10.2), 21.0, z1c), "steel")
-        c4 = np.array([sx * 9.45, 22.35, (z0c + z1c) / 2])
+        m.box(B, "cuissard_" + s, (min(sx * 9.4, sx * 10.2), 12.6, z0c), (max(sx * 9.4, sx * 10.2), 21.0 + D, z1c), "steel")
+        c4 = np.array([sx * 9.45, 22.35 + D, (z0c + z1c) / 2])
         m.cbox(B, "cuissard_arc_" + s, c4, (0.8, 2.6, z1c - z0c), "steel", rot=(0, 0, sx * 35), origin=c4)
         m.box(B, "cuissard_bord_" + s, (min(sx * 10.2, sx * 10.6), 12.6, z0c), (max(sx * 10.2, sx * 10.6), 13.4, z1c + 0.2), "bronze")
     # ------------------------------------------------------------------ selle double et bagages
+    haut = m.offset((0, DOS, 0))  # (1.54, A2i) la selle, ses places et les bagages montent avec le dos
+    haut.__enter__()
     m.bone("saddle", (0, 26, 2), B)
     S = "saddle"
     # (1.52) l'arrière de la selle et la pile de bagages se resserrent vers la place arrière (bz) : les places ne bougent
@@ -229,6 +252,7 @@ def build():
     # (1.52) au bout des bagages, mais plus court (bas à RB px) : la queue levée passe dessous
     m.box(S, "rabat", (-6.4, RB + 0.4, bz(21.6)), (6.4, 30.6, bz(21.6) + 0.6), "flap")
     m.box(S, "rabat_bord", (-6.6, RB, bz(21.6) - 0.1), (6.6, RB + 0.6, bz(21.6) + 0.7), "leather_dark")
+    haut.__exit__()
     # ------------------------------------------------------------------ cou court sous la collerette
     m.bone("neck", (0, 17, -16), B)
     N = "neck"
@@ -349,7 +373,7 @@ def build():
     FOa = np.asarray(FO, float)
 
     m.box(H, "collerette_bas", (-6.8, 15.0, F[0] - 0.4), (6.8, 16.2, F[1] + 0.2), "skin_frill_rim", **fr)
-    m.box(H, "collerette_dos", (-8.0, 22.0, F[1]), (8.0, FC + RF - 3.4, F[1] + 0.6), "skin_frill", **fr)
+    m.box(H, "collerette_dos", (-8.0, 22.0, F[1]), (8.0, FC + RF - 3.4, F[1] + 0.6 + FDOS), "skin_frill", **fr)
     # (passe 4d) pointes ivoire en pentagone (plaque pointue dans le plan de la collerette, deux biseaux qui se rejoignent) :
     # plus de cubes carrés sur le bord ; sept pointes posées un peu en dedans du bord octogonal du disque
     # (passe 4e) onze courtes pointes tout autour du disque, aux sommets et au milieu des côtés de l'octogone
@@ -370,7 +394,7 @@ def build():
         p0 = rot_x((0, 15.6, F[0]), TILT, FO)
         return p0[2] + (y - p0[1]) * math.tan(math.radians(TILT))
 
-    gy = FC + 1.6  # roue dentée au centre du disque, sur sa face ((passe 4f) 1,6 px plus haut, au-dessus de la corne proche)
+    gy = FC + 1.6 + GY  # roue dentée au centre du disque, sur sa face ((passe 4f) 1,6 px plus haut, au-dessus de la corne proche)
     gback = face_z(gy - 6.4) - 0.1  # le bas de la roue dentée affleure la face, le haut s'en écarte un peu
     gz = gback - 0.45
     m.box(H, "engrenage_moyeu", (-2.4, gy - 2.4, gback), (2.4, gy + 2.4, face_z(gy) + 0.4), "bronze")

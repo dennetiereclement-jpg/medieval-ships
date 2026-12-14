@@ -112,7 +112,8 @@ MATS.update({
 # 1.52 (V2) : dôme en plaques bien marquées (peintre « plaque_dome » de rond_v2.py) : intérieur marbré olive moussu,
 # lèvre beige clair au bas de chaque plaque, joints sombres ; pied de patte plus clair (case 10), haut de patte olive
 # moussu à grosses écailles ; bec plus clair
-_PL = dict(mix=0.75, joints=0.25, joint_k=0.84, joint=0.68)
+# (1.54, A2i) revue V2i : joints entre les plaques plus sombres (0,68 avant), les arêtes des écailles se marquent
+_PL = dict(mix=0.75, joints=0.25, joint_k=0.84, joint=0.55)
 MATS.update({
     # (1.53, A2) taches tirées de l'olive-citron vers l'ocre olive (photo : rouge/vert 1,4 au milieu, 1,55 en haut, contre
     # 1,05 pour les taches de la 1.52), étage du haut ocre comme le dit la case ; liserés moins clairs (ils dessinaient
@@ -167,6 +168,28 @@ GRADINS = (((14.1, 13.4, -15.0, 13.0, 5.0), (18.6, 13.25, -15.0, 13.0, 4.9)),
            ((24.0, 8.6, -11.4, 11.0, 3.0), (26.9, 8.6, -11.4, 11.0, 3.0)))
 # matériaux par bande, puis celui du couvercle (palier moussu comme le dessus plat des étages de la photo)
 GRADINS_MATS = (("dome_bas", "moss"), ("dome", "dome", "dome_haut", "moss"), ("dome_haut", "dome_haut"))
+# (1.54, A2i) revue V2i (carapace en ruche) : chaque étage nettement plus étroit que le précédent, en largeur 26,9 -> 22,9
+# -> 19,4 -> 16,5 px (x 0,85 à chaque fois, du bas du premier étage au haut du dernier), avec un palier entre deux
+# étages ; en longueur, x 0,9 puis x 0,86 seulement : le haut du dôme porte le tapis, les coussins, le coffre et les
+# deux places, qui ne bougent pas (le premier étage ne change pas ; None : comme en 1.53)
+GRADINS_154 = (((14.1, 13.4, -15.0, 13.0, 5.0), (18.6, 13.25, -15.0, 13.0, 4.9)),
+               ((18.6, 11.45, -13.2, 12.0, 4.25), (20.8, 11.35, -13.1, 12.0, 4.2), (22.7, 11.0, -12.6, 11.8, 4.1),
+                (24.0, 10.5, -12.0, 11.6, 3.95)),
+               ((24.0, 9.7, -10.6, 11.0, 3.4), (26.9, 8.25, -10.2, 10.8, 2.9)))
+if GRADINS_154:
+    GRADINS = GRADINS_154
+# (1.54, A2i) revue V2i (petite tête plate au ras du sol) : cubes de la tête agrandis de TETE_K autour du pivot de head,
+# cubes du cou et de la tête relevés de COU_LEVE degrés autour du pivot du cou (pivots de neck et head inchangés, ceux de
+# la mâchoire suivent ses cubes) ; reflet d'un texel en haut de l'oeil, vers l'avant (1 et 0 : comme avant)
+TETE_K = 1.25
+COU_LEVE = 12.0
+# la voûte des écailles avant (av0 au milieu ... av3 sur le côté) monte d'autant au-dessus de la tête agrandie et relevée,
+# pour qu'elle passe encore dessous en se relevant ou en tournant
+VOUTE = (2.5, 2.5, 3.0, 1.0)
+BEC_BAS, BEC_AR = 1.2, 0.4
+# le bas du cou monte de COU_BAS px : cou relevé de COU_LEVE en plus, son arrière descendait sous la tête quand le cou
+# est au bout de sa borne (tête relevée au-dessus d'une marche : 3,0 px du sol, 3,5 avant ; 0 : comme avant)
+COU_BAS = 0.8
 
 # 1.52 (V2) : pattes avant et arrière en colonnes épaisses (case 10) ; genou (pivot de leg_*_low) au milieu de la bande.
 # Ce qui passe sous le bord d'écailles reste bas (le bord descend quand le corps roule, la patte monte quand elle
@@ -214,10 +237,17 @@ def patte(m, s, sx, fb, z):
                   (max(x + sx * (px - 0.6), x + sx * (px + 0.9)), 1.7, z + dz + 0.6), "claw")
 
 
+# (1.54, A2i) recalage des teintes en jeu (tools/montures/teinte_jeu.py, photo de référence, cap moyen) : règle de la V2j,
+# la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
+# {zone: (gain luma, gain saturation)}, vide : texture inchangée
+# mesuré : tête S 1,24, pattes L 0,77 ; carapace (corps) S 1,20, pas au-delà du seuil ; selle instable
+GAINS_JEU = {"tete": (1.0, 1.12), "pattes": (0.885, 1.0)}
+
 def build():
     # 1.50.3 (équipe V2) : silhouette calée sur la case 10 (rond_v2.py) : carapace plus courte, grand dôme rond au plan
     # octogonal, bord d'écailles qui déborde sur les pattes, mousse ; grosse tête ronde ; pattes en piliers aux coins
     m = montlib.Model(ID, MATS, tex_size=256, tone=0.83)
+    m.gains_jeu = GAINS_JEU  # (1.54, A2i)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 12, 0), "root")
     B = "body"
@@ -256,10 +286,12 @@ def build():
                        mat_top="scute_moss", rot=(0, ang * sx, 0), origin=(cx, 13.0, cz))
             # avant : les écailles remontent en voûte au-dessus de la tête, sans la toucher quand elle se relève
             # 1.52 (V2) : voûte relevée de 2 px au-dessus de la tête, plus haute et plus grosse (case 10)
-            for nm, (xa, xb, y0, y1, za, zb) in (("ecaille_av3_", (9.4, 12.8, 12.6, 16.6, -18.8, -14.0)),
-                                                 ("ecaille_av2_", (6.8, 9.8, 14.6, 18.8, -19.8, -14.0)),
-                                                 ("ecaille_av1_", (3.6, 7.0, 17.6, 20.8, -20.6, -13.6)),
-                                                 ("ecaille_av0_", (0.1, 3.8, 18.4, 21.4, -21.0, -13.4))):
+            for k, (nm, (xa, xb, y0, y1, za, zb)) in enumerate((("ecaille_av3_", (9.4, 12.8, 12.6, 16.6, -18.8, -14.0)),
+                                                                ("ecaille_av2_", (6.8, 9.8, 14.6, 18.8, -19.8, -14.0)),
+                                                                ("ecaille_av1_", (3.6, 7.0, 17.6, 20.8, -20.6, -13.6)),
+                                                                ("ecaille_av0_", (0.1, 3.8, 18.4, 21.4, -21.0, -13.4)))):
+                if VOUTE:
+                    y0, y1 = y0 + VOUTE[3 - k], y1 + VOUTE[3 - k]
                 m.rbox(B, nm + s, (min(sx * xa, sx * xb), y0, za), (max(sx * xa, sx * xb), y1, zb), "scute", c=0.7,
                        corners="top", mat_top="scute_moss", rot=(0 if xa < 5 else -8, 0, 0), origin=(sx * (xa + xb) / 2, (y0 + y1) / 2, zb))
         # nuque : le premier étage couvre l'échancrure du cou
@@ -390,22 +422,34 @@ def build():
         N = "neck"
         # cou épais qui sort de sous le bord avant, penché (17°) : haut contre la tête, bas vers le corps (relevée, la tête
         # ne pousse pas le bout du cou dans le dôme) ; plis plus sombres peints (écailles de « skin »)
-        m.rbox(N, "cou", (-4.3, 9.4, -23.2), (4.3, 14.4, -13.2), "skin", c=1.8, rot=(17, 0, 0), origin=(0, 11.9, -18.2))
+        leve = m.tourne((COU_LEVE, 0, 0), (0, 12.6, -19.0), garde=("head",))
+        leve.__enter__()
+        m.rbox(N, "cou", (-4.3, 9.4 + COU_BAS, -23.2), (4.3, 14.4, -13.2), "skin", c=1.8, rot=(17, 0, 0), origin=(0, 11.9, -18.2))
         m.bone("head", (0, 12.6, -21.6), N)
         H = "head"
+        grand = m.scaled(TETE_K, (0, 12.6, -21.6))
+        grand.__enter__()
         # tête : bloc large aux arêtes coupées, crâne plat moussu par-dessus, mâchoire du haut (museau) qui avance
         m.rbox(H, "tete", (-5.5, 10.0, -29.8), (5.5, 15.8, -20.6), "skin_head", c=1.3)
         m.rbox(H, "crane", (-4.5, 15.6, -29.4), (4.5, 16.8, -21.4), "skin_head_top", c=0.9, corners="top")
         m.rbox(H, "museau", (-4.7, 10.6, -32.2), (4.7, 15.2, -29.6), "skin_head_light", c=1.4, axis="y", corners="front")
         # bec : le bout de la mâchoire du haut retombe devant la mâchoire du bas (en retrait de 1,6 px)
-        m.box(H, "bec", (-3.5, 9.1, -32.3), (3.5, 10.7, -30.8), "beak")
+        # (1.54, A2i) tête relevée : le devant de la mâchoire penche vers l'arrière et, de profil, on voyait le fond entre lui
+        # et le bec (sous le bec, et dans le jour de 0,1 px qui les séparait) ; le bec descend de BEC_BAS px devant le bout
+        # de la mâchoire et recule de BEC_AR px dessus
+        m.box(H, "bec", (-3.5, 9.1 - BEC_BAS, -32.3), (3.5, 10.7, -30.8 + BEC_AR), "beak")
         for s, sx in (("l", -1), ("r", 1)):
             m.box(H, "narine_" + s, (min(sx * 0.8, sx * 1.8), 13.4, -32.3), (max(sx * 0.8, sx * 1.8), 14.1, -32.15), "nose_dark")
             # gros oeil sombre à reflet (2,8 px), paupière sombre au-dessus, boulon de laiton derrière (case 10)
             m.box(H, "oeil_" + s, (min(sx * 5.5, sx * 5.68), 12.0, -27.0), (max(sx * 5.5, sx * 5.68), 14.8, -24.2), "eye_black")
             # (1.54, A2f) reflet lumineux (glow) : la nuit, l'oeil n'est plus éteint
-            m.box(H, "reflet_" + s, (min(sx * 5.68, sx * 5.74), 13.2, -25.2), (max(sx * 5.68, sx * 5.74), 14.6, -24.2),
-                  "glow_shine" if REFLETS else "eye_shine")
+            if TETE_K != 1:  # (1.54, A2i) un texel (1 px une fois la tête agrandie), en haut de l'oeil vers l'avant
+                rk = 1.0 / TETE_K
+                m.box(H, "reflet_" + s, (min(sx * 5.68, sx * 5.74), 14.6 - 0.25 - rk, -26.6), (max(sx * 5.68, sx * 5.74), 14.6 - 0.25, -26.6 + rk),
+                      "glow_shine" if REFLETS else "eye_shine")
+            else:
+                m.box(H, "reflet_" + s, (min(sx * 5.68, sx * 5.74), 13.2, -25.2), (max(sx * 5.68, sx * 5.74), 14.6, -24.2),
+                      "glow_shine" if REFLETS else "eye_shine")
             m.box(H, "paupiere_" + s, (min(sx * 5.45, sx * 5.75), 14.8, -27.3), (max(sx * 5.45, sx * 5.75), 15.5, -23.9), "skin_fold")
             m.box(H, "boulon_" + s, (min(sx * 5.45, sx * 5.85), 12.2, -22.6), (max(sx * 5.45, sx * 5.85), 13.6, -21.2), "brass")
             # ligne de bouche sous le museau, qui remonte en arrière
@@ -432,6 +476,8 @@ def build():
         if MACHOIRES:
             m.box("jaw", "gueule", (-4.0, 10.3, -29.8), (4.0, 10.6, -22.2), "flesh_mouth")
             m.box("jaw", "langue", (-2.2, 10.6, -28.4), (2.2, 10.85, -23.2), "flesh_tongue")
+        grand.__exit__()
+        leve.__exit__()
         # -------------------------------------------------------------- queue minuscule sous le bord arrière
         m.bone("tail", (0, 6.8, 12.6), B)
         m.rbox("tail", "queue1", (-1.4, 5.6, 11.6), (1.4, 8.0, 14.4), "skin", c=0.6)

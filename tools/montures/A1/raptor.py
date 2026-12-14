@@ -168,8 +168,15 @@ def widen_sauf(m, bone, kx, sauf):
             ch.origin[0] += d
 
 
+# (1.54, A2i) recalage des teintes en jeu (tools/montures/teinte_jeu.py, photo de référence, cap moyen) : règle de la V2j,
+# la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
+# {zone: (gain luma, gain saturation)}, vide : texture inchangée
+# mesuré : tête S 1,88, pattes L 0,69 (cuisses claires) ; corps S 2,29 instable, pas appliqué
+GAINS_JEU = {"tete": (1.0, 1.44), "pattes": (0.845, 1.0)}
+
 def build():
     m = teinte.Modele(ID, gains=GAINS, remap=TEINTES, peint=True, photo=PHOTO)
+    m.gains_jeu = GAINS_JEU  # (1.54, A2i)
     body = m.bone("body", m.root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps en goutte : gros au thorax, fin vers la queue
     m.rbox(body, "corps", (-HW, BELLY, Z0), (HW, BACK, 6.0), "fur", c=1.8, axis="z", diag=False, **GRIS)
