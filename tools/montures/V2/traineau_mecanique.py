@@ -9,9 +9,11 @@ mécanisme à engrenages d'or (gear_x_*) portant la chaudière avant couchée (f
 dôme et anse de laiton) ; banquette des deux places (seat_0, seat_1) à joues de fer et or ; caisses à dessus plat
 (bois doré à coins de fer et motif d'or), la dernière couverte d'une housse rouge plate à galon d'or et
 les flancs de la caisse du bas de bâches rouges à fleuron d'or (cloth_*, des bâches de chargement ajustées aux
-caisses, pas des bannières). Attelage court sous le pare-chocs (1.53) : timon, palonnier et chaînes de trait repliées
-(chain_*) ; les deux loups ont leurs places en hitch_0 et hitch_1.
+caisses, pas des bannières). Attelage (1.53, V2c) : timon court sous le pare-chocs prolongé par une flèche de fer qui
+file entre les deux loups jusqu'à la ligne de leur poitrail, palonnier et chaînes de trait en bride (chain_*), le tout
+dans l'os shaft ; les deux loups ont leurs places en hitch_0 et hitch_1.
 """
+import math
 import os
 import sys
 
@@ -36,10 +38,18 @@ AV_L = 3.5
 PATIN_AV = -30.2
 CROSSE = ((2.6, 22.0), (2.6, 44.0), (2.6, 66.0), (1.6, 84.0))
 CROSSE_OR = ((2.0, 22.0), (2.0, 44.0), (2.0, 66.0), (0.8, 84.0))
-# attelage court devant le pare-chocs (voir build)
+# attelage devant le pare-chocs (voir build)
 TIMON_Y, TIMON_Z = 9.0, -38.0
 PAL_X, PAL_Y, PAL_Z = 6.0, 8.0, -36.6
-CH_DX, CH_DZ, CH_SAG, CH_N = 3.0, 0.0, 2.4, 6
+# 1.53 (V2c) : flèche du timon prolongée entre les deux loups jusqu'à la ligne de leur poitrail (z = -75,6 px) : tige
+# de fer fine (demi-largeur FL_HW, épaisseur FL_TH), basse (FL_Y) sous les ventres jusqu'à FL_ZA, puis qui remonte
+# jusqu'à son bout FL_TIP (y, z), entre les avant-bras ; chaînes de trait (bride) de l'œil avant du palonnier jusqu'à un
+# anneau de la flèche en BRIDE_Z. Basse parce qu'en virage serré les engrenages de flanc des loups viennent presque au
+# milieu (ils tournent à l'opposé du timon, qui ne suit qu'à moitié), et plus encore quand les loups sont plus bas que le
+# traîneau ; l'anneau en BRIDE_Z garde les chaînes loin des pattes arrière
+FL_HW, FL_TH, FL_Y, FL_ZA = 0.7, 1.2, 7.9, -58.0
+FL_TIP = (13.9, -75.2)
+BRIDE_Z, BRIDE_SAG, BRIDE_N = -41.0, 1.0, 7
 
 
 def skid(root, side):
@@ -230,19 +240,31 @@ def build():
     # 1.53 (V2) : plus de timon ni de joug entre les loups : les deux loups (pattes et queues plus fortes) se touchent
     # presque et tournent chacun sur place en virage, le timon ne suivrait qu'à moitié ; il n'y a de place libre que
     # juste devant le pare-chocs. Palonnier court sous le pare-chocs, crochets et chaînes de trait repliées
+    # 1.53 (V2c) : le timon s'arrêtait 2,3 blocs avant le poitrail des loups. Sa flèche, une tige de fer fine tenue par
+    # la bague du timon, file maintenant entre eux, sous leurs ventres puis entre leurs avant-bras, jusqu'à la ligne du
+    # poitrail ; les chaînes de trait vont du bout du palonnier à l'anneau de la flèche. Tout reste dans l'os shaft,
+    # celui que le jeu fait pivoter vers le poitrail moyen des bêtes (pivot inchangé)
     sh = body.group("shaft", (0, 11.0, -36.0 + AV))
+    h2 = FL_TH / 2
     sh.box("timon", (-1.2, TIMON_Y, TIMON_Z), (1.2, TIMON_Y + 2.2, -30.0), "beam_d")
-    sh.box("timon_bout", (-1.6, TIMON_Y - 0.4, TIMON_Z - 1.2), (1.6, TIMON_Y + 2.6, TIMON_Z + 0.2), "brass")
+    sh.box("timon_bague", (-1.6, FL_Y - h2 - 0.3, TIMON_Z - 1.2), (1.6, TIMON_Y + 2.6, TIMON_Z + 0.2), "brass")
+    sh.box("fleche", (-FL_HW, FL_Y - h2, FL_ZA - 0.6), (FL_HW, FL_Y + h2, TIMON_Z + 0.6), "iron")
+    ty, tz = FL_TIP
+    L = math.hypot(ty - FL_Y, tz - FL_ZA)
+    ang = math.degrees(math.atan2(ty - FL_Y, FL_ZA - tz))
+    sh.box("fleche_avant", (-FL_HW, FL_Y - h2, FL_ZA - L), (FL_HW, FL_Y + h2, FL_ZA + 0.4), "iron",
+           rot=(ang, 0, 0), origin=(0, FL_Y, FL_ZA))
+    sh.box("fleche_bout", (-FL_HW - 0.2, FL_Y - h2 - 0.3, FL_ZA - L - 0.8), (FL_HW + 0.2, FL_Y + h2 + 0.3, FL_ZA - L + 1.0),
+           "brass", rot=(ang, 0, 0), origin=(0, FL_Y, FL_ZA))
+    sh.box("fleche_anneau", (-FL_HW - 0.3, FL_Y - h2 - 0.3, BRIDE_Z - 0.6), (FL_HW + 0.3, FL_Y + h2 + 0.3, BRIDE_Z + 0.6), "brass")
     sh.box("palonnier", (-PAL_X, PAL_Y, PAL_Z), (PAL_X, PAL_Y + 1.6, PAL_Z + 2.0), "iron")
     for sx in (-1, 1):
         sh.box("palonnier_bout", (sx * PAL_X - 1.0 if sx > 0 else -PAL_X - 1.0, PAL_Y - 0.4, PAL_Z - 0.4),
                (PAL_X + 1.0 if sx > 0 else -PAL_X + 1.0, PAL_Y + 2.0, PAL_Z + 2.4), "brass")
-    # chaînes de trait accrochées au bout du palonnier, qui pendent en boucle jusqu'au crochet du coin du pare-chocs
+    # chaînes de trait : de l'œil avant du bout du palonnier à l'anneau de la flèche, en bride
     for k, sx in enumerate((-1, 1)):
-        V.garland(sh, str(k), (sx * (PAL_X + 0.4), PAL_Y - 0.8, PAL_Z + 1.0), (sx * (PAL_X + CH_DX), PAL_Y + 1.4, PAL_Z + 1.4),
-                  CH_SAG, n=CH_N, mat="iron_plain", size=1.2, bead="steel")
-        sh.box("crochet", (sx * (PAL_X + CH_DX) - 0.6, PAL_Y + 1.4, PAL_Z + 0.8), (sx * (PAL_X + CH_DX) + 0.6, 10.6, PAL_Z + 2.0),
-               "brass")
+        V.garland(sh, str(k), (sx * (PAL_X - 0.4), PAL_Y + 0.4, PAL_Z - 0.9), (sx * (FL_HW + 0.9), FL_Y, BRIDE_Z + 0.2),
+                  BRIDE_SAG, n=BRIDE_N, mat="iron_plain", size=1.2, bead="steel")
     for i, h in enumerate(HITCH):
         root.marker("hitch_%d" % i, h)
 
@@ -280,6 +302,10 @@ POSES_EXTREMES = [
     # 1.53 (V2) : timon braqué de la moitié de l'articulation des loups (15° au plus), comme dans le jeu
     ("timon braqué (7,5°), patins en tangage sur une bosse", {"shaft": (0, 7.5, 0), "skid_l": (8, 0, 0),
                                                               "skid_r": (-6, 0, 0)}),
+    # 1.53 (V2c) : le jeu relève ou abaisse le timon vers le poitrail moyen des loups (6,5° pour 0,3 bloc de dénivelé
+    # avec la flèche longue), en plus du braquage
+    ("timon relevé (6,5°) et braqué (7,5°)", {"shaft": (6.5, 7.5, 0)}),
+    ("timon abaissé (-6,5°) et braqué (-7,5°)", {"shaft": (-6.5, -7.5, 0)}),
     # 1.53 (V2) : bornes du jeu (MontureRig) : lanterne 18° de côté au plus (virage 15° + balancement), 25° d'avant en
     # arrière ; chaînes 11° au plus
     ("lanterne vers la chaudière (18°) et chaînes (11°)", {"lantern_0": (0, 0, 18), "chain_0": (11, 0, 11),

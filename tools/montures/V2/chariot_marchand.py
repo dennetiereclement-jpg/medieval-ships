@@ -22,7 +22,9 @@ ID = "chariot_marchand"
 # le sanglier mécanique (A1) : environ 1,4 bloc de large et 2,3 de long ; sa place, au sol, au milieu de la bête
 HITCH = (0.0, 0.0, -50.0)
 # 1.53 (V2) : brancards (demi-écart, bas, bout avant), voir build()
-BR_X, BR_Y, BR_Z = 19.2, 6.8, -52.0
+# 1.53 (V2c) : bout avant de -52 à -63,6 px : les brancards s'arrêtaient 0,7 bloc avant le poitrail du sanglier
+# (z = -65,6 px) ; ils vont maintenant jusqu'à sa ligne, le long de ses flancs, toujours bas et écartés
+BR_X, BR_Y, BR_Z = 19.2, 6.8, -63.6
 
 
 def build():
@@ -335,6 +337,10 @@ POSES_EXTREMES = [
     # du sanglier (15° au plus)
     ("roues avant braquées (25°), brancards suivant le sanglier (7,5°)", {"steer_fl": (0, 25, 0), "steer_fr": (0, 25, 0),
                                                                         "shaft": (0, 7.5, 0)}),
+    # 1.53 (V2c) : le jeu relève ou abaisse les brancards vers le poitrail du sanglier (6,6° pour 0,3 bloc de dénivelé
+    # avec les brancards longs), en plus du braquage
+    ("brancards relevés (6,6°) et braqués (7,5°)", {"shaft": (6.6, 7.5, 0)}),
+    ("brancards abaissés (-6,6°) et braqués (-7,5°)", {"shaft": (-6.6, -7.5, 0)}),
     ("lanternes et guirlandes en balancement (25°)", {"lantern_0": (25, 0, 0), "lantern_1": (-25, 0, 18),
                                                       "chain_0": (0, 0, 20), "chain_3": (25, 0, 0)}),
     ("toile soulevée par le vent", {"cloth_1": (0, 0, -18), "cloth_2": (0, 0, 18), "cloth_3": (18, 0, 0)}),
