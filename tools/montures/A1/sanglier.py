@@ -56,8 +56,14 @@ HEAD_KX, HEAD_K, HEAD_AY, HEAD_DY, HEAD_DZ = 1.34, 1.14, 20.0, 2.0, 0.0  # agran
 # droites. DEFENSES = (haut du fût, épaisseur du fût) ; OREILLE_R = rotation des oreilles (x, lacet, roulis vers
 # l'extérieur ; celle de la 1.52 si None)
 DEFENSES = (19.6, 3.2)
-OREILLE_R = (5, 10, 35)
-OREILLE_K = 0.8      # taille des oreilles (1.52 : 1)
+# 1.54.6 (V1g, revue en jeu) : oreilles couchées vers l'extérieur et l'arrière, sous la ligne du dos (leur pointe était le
+# point le plus haut de la bête) ; défenses effilées (fût en trois tronçons d'épaisseur DEF_EP, de longueur DEF_L, penchés
+# vers l'extérieur de DEF_A degrés : la pointe s'écarte) ; groin brun-tan plus petit (GROIN_K autour de son centre) et
+# moins clair (gain GROIN_GAIN, saturation 0,45 : c'était la pièce la plus claire du sanglier, saumon)
+OREILLE_R = (5, 30, 65)
+OREILLE_K = 0.65     # taille des oreilles (1.52 : 1 ; 1.53 : 0,8)
+DEF_EP, DEF_L, DEF_A = (3.2, 2.2, 1.2), (4.6, 3.6, 3.2), (6.0, 12.0, 27.0)
+GROIN_K, GROIN_GAIN = 0.85, 0.72
 NARINE = (1.6, 1.9)   # narines : largeur, hauteur (1.52 : 2 x 3)
 GARROT_UP = 4.5
 SOIES_DZ, SOIES_H = 5.0, 1.0  # recul de la crête de soies, hauteur des soies (facteur)
@@ -154,13 +160,13 @@ GAINS = ((6.5, 0.38), (19.5, 0.37), (32.5, 1.0))
 PHOTO = {
     "a1_sanglier_brun": (26, 0.53), "a1_sanglier_patte": (27, 0.48), "a1_sanglier": (26, 0.42),
     "a1_acier": (28, 0.18), "a1_acier_clair": (30, 0.15), "a1_acier_sombre": (28, 0.18), "a1_fer": (28, 0.14),
-    "a1_laiton": (33, 0.62), "a1_bronze": (30, 0.6), "a1_groin": (28, 0.60), "a1_groin_rose": (19, 0.45),
+    "a1_laiton": (33, 0.62), "a1_bronze": (30, 0.6), "a1_groin": (28, 0.45), "a1_groin_rose": (19, 0.45),
     "a1_oreille_rose": (22, 0.5), "a1_oreille_grise": (28, 0.10), "a1_oreille": (29, 0.52), "a1_ivoire": (34, 0.30), "a1_sabot": (29, 0.12), "a1_cuir": (23, 0.66),
     "a1_cuir_rouge": (22, 0.69), "a1_toile": (34, 0.3),
 }
 TEINTES = {"cuir_rouge": "a1_cuir"}  # selle de cuir brun ; oreilles brun clair (1.53, photo ; grises en 1.52)
 GAIN_FIXE = (
-    (("groin",), 1.0),
+    (("groin",), GROIN_GAIN),
     (("oreille",), 1.35),
     (("narine", "defense", "lucarne"), 0.92),
     (("casque", "visiere"), 0.5),
@@ -253,10 +259,13 @@ def build():
     m.box(head, "levre", (-7.0, 11.3, -32.5), (7.0, 11.7, -23.6), "noir")
     # groin : grand disque plat brun orangé (1.53 ; beige rosé avant) tourné vers l'avant et un peu vers le bas, deux narines
     n0 = len(m.elements)
-    m.rbox(head, "groin", (-6.0, 7.4, -35.6), (6.0, 15.0, -32.0), "fur", c=1.4, axis="z", pal="sanglier_groin", cell=2)
-    m.rbox(head, "groin_disque", (-5.4, 8.0, -36.1), (5.4, 14.4, -35.5), "fur", c=1.3, axis="z", pal="sanglier_groin", cell=2)
+    gk, gy = GROIN_K, 11.2                                   # (1.54.6 : × GROIN_K en largeur et en hauteur autour du centre)
+    m.rbox(head, "groin", (-6.0 * gk, gy - 3.8 * gk, -35.6), (6.0 * gk, gy + 3.8 * gk, -32.0), "fur", c=1.4 * gk, axis="z",
+           pal="sanglier_groin", cell=2)
+    m.rbox(head, "groin_disque", (-5.4 * gk, gy - 3.2 * gk, -36.1), (5.4 * gk, gy + 3.2 * gk, -35.5), "fur", c=1.3 * gk, axis="z",
+           pal="sanglier_groin", cell=2)
     nw, nh = NARINE
-    for x in (-2.3, 2.3):
+    for x in (-2.3 * gk, 2.3 * gk):
         m.box(head, "narine", (x - nw / 2, 11.3 - nh / 2, -36.25), (x + nw / 2, 11.3 + nh / 2, -36.0), "noir")
     m.rotate_elems(m.elements[n0:], (-8, 0, 0), (0, 11.2, -32.0))
     # plaque d'acier gris clair sur tout le dessus : chanfrein, front incliné à rectangle doré, calotte jusqu'aux oreilles
@@ -292,11 +301,13 @@ def build():
         # qui monte droit à côté du museau, un peu vers l'extérieur, et s'arrête sous la visière, bout plus étroit
         yt, th = DEFENSES
         m.cbox(head, "defense_" + k, (s * 7.2, 9.9, -31.5), (4.8, 2.8, th + 0.4), "ivoire_blanc")
-        ym = 10.0 + 0.6 * (yt - 10.0)
-        m.cbox(head, "defense_" + k, (s * 8.7, (8.9 + ym) / 2, -31.1), (th, ym - 8.9, th - 0.2), "ivoire_blanc",
-               rot=(0, 0, -s * 6))
-        m.cbox(head, "defense_" + k, (s * 9.4, (ym - 0.3 + yt) / 2, -31.1), (th - 0.8, yt - ym + 0.3, th - 0.9), "ivoire_blanc",
-               rot=(0, 0, -s * 12))
+        # (1.54.6) fût effilé : trois tronçons de plus en plus minces, chacun posé au bout du précédent et plus penché
+        p = np.array([s * 8.7, 8.9])
+        for ep, ln, an in zip(DEF_EP, DEF_L, DEF_A):
+            u = np.array([s * np.sin(np.radians(an)), np.cos(np.radians(an))])
+            c = p + u * ln / 2
+            m.cbox(head, "defense_" + k, (c[0], c[1], -31.1), (ep, ln, ep - 0.2), "ivoire_blanc", rot=(0, 0, -s * an))
+            p = p + u * (ln - 0.3)
         m.box(head, "orbite_" + k, (min(s * 9.3, s * 9.5), 17.4, -27.8), (max(s * 9.3, s * 9.5), 20.6, -24.6), "noir")
         eye(m, head, "glow_eye_" + k, (s * 9.45, 19.0, -26.2), s, size=(2.6, 2.4), frame=None)
         for i in range(4):  # rangée de clous dorés le long de la mâchoire
@@ -344,7 +355,8 @@ def build():
     # 1.54 (V1e) : faces confondues (pattes, plaques, défenses, harnais) reculées par crans de 0,06 px, comme l'ours et
     # le loup ; huit passes, après la peinture (l'atlas ne change pas). net : une face déjà devant, même de 0,02 px, le
     # reste (les coins des tambours d'articulation derrière le noyau et la tranche : membres.tambour)
-    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005)
+    # 1.54.6 (V1g) : quatre grilles de tampons (une fente fine vue ou non selon la boîte englobante du modèle)
+    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005, grilles=4)
     return m
 
 

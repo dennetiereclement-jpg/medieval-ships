@@ -69,6 +69,11 @@ BETA = 32.0            # inclinaison des touffes vers l'extérieur (degrés)
 COLLERETTE = ((-19.2, 8.8, 8.0, 5.4, (-100, -66, -33, 0, 33, 66, 100)),
               (-17.2, 9.6, 8.4, 5.4, (-84, -50, -16, 16, 50, 84)),
               (-14.8, 9.8, 8.6, 4.2, (-96, -64, -32, 0, 32, 64, 96)))
+# 1.54.6 (V1g) : la collerette faisait un dôme plus large que tout le loup (28,6 px) : demi-largeurs × COLL_KX, centre
+# abaissé de COLL_DY et demi-hauteurs réduites de COLL_DB (le sommet descend d'environ 5 px), touffes du dessus moins longues
+# inclinaison des touffes vers l'extérieur COLL_BETA ; rang arrière avancé de COLL_Z3 et long de COLL_L3 (plus bas, il
+# toucherait sinon les jambes du cavalier) ; longueur des autres touffes × COLL_KL (1,2 avant)
+COLL_KX, COLL_DY, COLL_DB, COLL_BETA, COLL_Z3, COLL_L3, COLL_KL = 0.7, 2.0, 2.6, 24.0, -1.0, 3.4, 1.05
 # tête en blocs nets (1.51) : coordonnées finales
 HEAD_PIV = (0, 21.8, -18.4)                 # pivot à la base du crâne
 HEAD_W, HEAD_H, HEAD_D = 13.2, 10.0, 10.6   # crâne : largeur, hauteur, profondeur
@@ -79,6 +84,7 @@ NEZ = (5.4, 2.4, 2.4)                       # truffe : largeur, hauteur, profond
 OEIL = (2.4, 1.8)                           # yeux : largeur, hauteur
 EAR_W, EAR_H, EAR_T, EAR_Z, EAR_ROLL = 4.8, 6.0, 2.4, -26.2, 8.0   # oreilles (pivots des os)
 OREILLE = (5.0, 6.8, 2.4, 1.4)              # 1.53 (V1b) : oreilles de la photo (largeur, hauteur, épaisseur, avancée)
+JOUE = 2.0                                  # 1.54.6 (V1g) : élargissement des joues, de chaque côté
 TB = (2.4, 2.2)        # demi-section du bout de la queue
 TAIL = ((0, 22.6, Z1 + 0.2), (0, 21.6, Z1 + 4.4), (0, 17.0, Z1 + 6.4), (0, 12.6, Z1 + 6.4))   # pivots tail, tail_2, tail_3, bout
 
@@ -90,9 +96,14 @@ montlib.PAL.update({
     "loup_v1_blanc": ["#f3f2ed", "#edece6", "#e6e5df", "#dfddd7", "#d8d6cf"],
     "loup_v1_creme": ["#f2ebdb", "#ebe3d1", "#e3dac6", "#dbd1bb", "#d2c8b0"],
     # 1.51 : pelage peint (peintre « peint ») : gris chaud mesuré sur la photo (teinte 28°, saturation 0,05 à 0,13)
-    "loup_blanc": ["#f5f2eb", "#e2ddd3", "#c9c3b8", "#aaa499", "#8a857b"],
-    "loup_gris": ["#d3cec5", "#b4aea4", "#958f85", "#78736a", "#5d5952"],
-    "loup_creme": ["#f4eddd", "#e2d7c2", "#c8bba3", "#a89b84", "#877b66"],
+    # 1.54.6 (V1g) : la fourrure était blanc neige en jeu (luma 130 à 138 contre 73 à 85 sur la photo) : blanc et gris
+    # 35 % plus sombres ; joues, mâchoire, museau et pieds restent clairs (−12 %) ; selle gris foncé sur le front, le
+    # dessus du museau, la nuque et le dos (loup_selle)
+    "loup_blanc": ["#9f9d99", "#939089", "#837f78", "#6e6b63", "#5a5650"],
+    "loup_gris": ["#898680", "#75716b", "#615d56", "#4e4b45", "#3c3a35"],
+    "loup_selle": ["#6a6762", "#5a5752", "#4a4842", "#3c3a35", "#2e2c29"],
+    "loup_joue": ["#d8d5cf", "#c7c2ba", "#b1aca2", "#969087", "#79756c"],
+    "loup_creme": ["#d7d1c2", "#c7bdab", "#b0a58f", "#948874", "#776c5a"],
     "loup_truffe": ["#6b625c", "#4c4440", "#35302d", "#26221f", "#1a1715"],
     "loup_creux": ["#5a524c", "#463f3a", "#36302c", "#29241f", "#1d1916"],
     # 1.53.5 : intérieur de la gueule, rouge sombre (vu seulement bouche ouverte)
@@ -131,7 +142,7 @@ def poil(elems, y_dos=None, dens=None, base=FUR, dos=FUR_SOMBRE, dt=0.0):
     for e in elems:
         cy = (e.frm[1] + e.to[1]) / 2
         if y_dos is not None and cy > y_dos:
-            pal, ton = "loup_gris", 1.4
+            pal, ton = "loup_selle", 1.2
         elif base is FUR_CLAIR:
             pal, ton = "loup_blanc", 1.5
         else:
@@ -183,8 +194,8 @@ def patte(m, body, nm, s, z, front):
         f, g = pied(m, lo, nm + "_pied", x, z + 4.4, z - 1.6, 7.2, 2.1, dessus=(0.9, 0.8), doigts=4, doigt=(1.7, 2.1, 2.2),
                     griffe=(0.6, 0.7, 0.7), griffe_mat="noir", recul=1.1, ecart=0.3, coussinet=("noir", 1.8), chanfrein=0.9)
     # 1.53 (V1b) : haut des pattes plus gris, pieds plus blancs (comme la photo)
-    peindre(fur, "loup_blanc", ton=1.75, y=(0.0, 16.0, -1.0), z=(-14.0, 14.0, 0.2), **POIL_PATTE)
-    peindre(f, "loup_blanc", ton=0.85, dessus=-0.8, **dict(POIL_PATTE, biseau=0.5, tache=0.6))
+    peindre(fur, "loup_blanc", ton=1.95, y=(0.0, 16.0, -1.0), z=(-14.0, 14.0, 0.2), **POIL_PATTE)     # 1.54.6 : 1,75 avant
+    peindre(f, "loup_joue", ton=0.85, dessus=-0.8, **dict(POIL_PATTE, biseau=0.5, tache=0.6))      # 1.54.6 : pieds clairs
     for e in g:                       # 1.53 (V1b) : griffes grises (couleur seulement ; coussinets noirs inchangés)
         if "_griffe" in e.name:
             e.mat, e.opts = "ivoire", dict(e.opts, pal="griffe_loup")
@@ -270,17 +281,20 @@ def build():
     neck = m.bone("neck", body, (0, 19.6, -13.4))
     poil(masse(m, neck, "cou", (0, 23.6, -15.4), (6.4, 5.8, 4.2), "fur", sec=8, bouts=(0.0, 0.0)), y_dos=24.0, dens=0.6,
          base=FUR_CLAIR)
-    poil(masse(m, neck, "collerette", (0, 25.0, -15.6), (9.8, 8.2, 4.8), "fur", sec=12, bouts=(0.4, 0.45)), y_dos=25.0, dt=-0.5,
-         dens=0.6)
+    poil(masse(m, neck, "collerette", (0, 25.0 - COLL_DY, -15.6), (9.8 * COLL_KX, 8.2 - COLL_DY, 4.8), "fur", sec=12, bouts=(0.4, 0.45)),
+         y_dos=25.0, dt=-0.5, dens=0.6)
     # trois rangs réguliers de touffes arrondies qui se recouvrent, couchées vers l'arrière et un peu vers l'extérieur
     for r, (z, a, b, L, angs) in enumerate(COLLERETTE):
+        a, b = a * COLL_KX, b - COLL_DB
+        if r == 2:
+            z, L = z + COLL_Z3, COLL_L3
         for t in angs:
             n = np.array([math.sin(math.radians(t)), math.cos(math.radians(t)), 0.0])
-            base = np.array([a * n[0], CC[1] + b * n[1], z])
-            d = np.array([0.0, 0.0, 1.0]) * math.cos(math.radians(BETA)) + n * math.sin(math.radians(BETA))
+            base = np.array([a * n[0], CC[1] - COLL_DY + b * n[1], z])
+            d = np.array([0.0, 0.0, 1.0]) * math.cos(math.radians(COLL_BETA)) + n * math.sin(math.radians(COLL_BETA))
             o = dict(FUR)
             o["bias"] = o["bias"] + (0.1 if abs(t) < 40 else 0.0)
-            peindre(touffe_ronde(m, neck, "collerette_touffe", base, d, n, L * (0.9 if abs(t) > 90 else 1.2), 4.6, 2.4, "fur"),
+            peindre(touffe_ronde(m, neck, "collerette_touffe", base, d, n, L * (0.9 if abs(t) > 90 else COLL_KL), 4.6, 2.4, "fur"),
                     "loup_gris", ton=0.6 + 0.3 * r - (0.3 if abs(t) < 40 else 0.0), dessous=0.7, **POIL_CORPS)
     # ------------------------------------------------------------------ tête (1.51) : blocs nets comme la photo
     # crâne en bloc clair à arêtes verticales abattues, calotte grise, arcade au-dessus des yeux turquoise, long museau
@@ -295,18 +309,20 @@ def build():
     bloc(m, head, "crane_l", (-hw + 0.9, y0 + 0.02, zf), (hw - 0.9, y1 - 0.02, zb - 0.02), "loup_blanc", TONS_TETE,
          faces={"north": {"marques": YEUX_OMBRE}}, **POIL_TETE)
     # calotte grise (dessus et haut des côtés) qui déborde en arcade au-dessus des yeux
-    bloc(m, head, "calotte", (-hw - 0.1, y1 - 2.4, zf + 0.6), (hw + 0.1, y1 + 0.5, zb + 0.1), "loup_gris", TONS_CALOTTE, **POIL_TETE)
-    bloc(m, head, "arcade", (-hw + 0.6, y1 - 3.0, zf - 0.9), (hw - 0.6, y1 + 0.3, zf + 0.8), "loup_gris", TONS_CALOTTE, **POIL_TETE)
+    # (1.54.6 : gris foncé de la selle, comme le front de la photo)
+    bloc(m, head, "calotte", (-hw - 0.1, y1 - 2.4, zf + 0.6), (hw + 0.1, y1 + 0.5, zb + 0.1), "loup_selle", TONS_CALOTTE, **POIL_TETE)
+    bloc(m, head, "arcade", (-hw + 0.6, y1 - 3.0, zf - 0.9), (hw - 0.6, y1 + 0.3, zf + 0.8), "loup_selle", TONS_CALOTTE, **POIL_TETE)
     # joues blanches en saillie sous les yeux
-    # (1.53.5 : 0,4 px plus bas, elles couvrent de profil la charnière de la mâchoire)
+    # (1.53.5 : 0,4 px plus bas, elles couvrent de profil la charnière de la mâchoire ; 1.54.6 (V1g) : JOUE px plus larges
+    # de chaque côté, la tête large aux joues blanches de la photo)
     for s, k in SIDES:
-        xa, xb = X(s * (hw - 2.6), s * (hw + 0.6))
-        bloc(m, head, "joue_" + k, (xa, y0 - 1.0, zf + 0.4), (xb, y0 + 4.2, zb - 2.2), "loup_blanc", TONS_JOUE, **POIL_TETE)
+        xa, xb = X(s * (hw - 2.6), s * (hw + 0.6 + JOUE))
+        bloc(m, head, "joue_" + k, (xa, y0 - 1.0, zf + 0.4), (xb, y0 + 4.2, zb - 2.2), "loup_joue", TONS_JOUE, **POIL_TETE)
     # museau crème : dessus à la moitié de la tête, truffe noire à cheval sur l'arête haut-avant
     ym1 = y0 + MUZ_TOP
     zm = zf - MUZ_D
     bloc(m, head, "museau", (-MUZ_W / 2, y0 + 0.4, zm), (MUZ_W / 2, ym1, zf + 0.6), "loup_creme", TONS_MUSEAU, **POIL_MUSEAU)
-    bloc(m, head, "museau_arete", (-MUZ_W / 2 + 1.0, ym1 - 0.1, zm + 1.6), (MUZ_W / 2 - 1.0, ym1 + 0.6, zf + 0.4), "loup_gris",
+    bloc(m, head, "museau_arete", (-MUZ_W / 2 + 1.0, ym1 - 0.1, zm + 1.6), (MUZ_W / 2 - 1.0, ym1 + 0.6, zf + 0.4), "loup_selle",
          dict(TONS_CALOTTE, up=1.0), **POIL_MUSEAU)
     bloc(m, head, "truffe", (-NEZ[0] / 2, ym1 - NEZ[1] * 0.7, zm - 0.6), (NEZ[0] / 2, ym1 + NEZ[1] * 0.3, zm + NEZ[2] - 0.6), "loup_truffe",
          TONS_TRUFFE, faces={"up": {"reflets": [(0.15, 0.1, 0.4, 0.5)]}}, tache=0.15, poils=0, grain=0.3)
@@ -320,11 +336,11 @@ def build():
     m.box(head, "palais", (-2.8, y0 - 1.2, zm + 0.7), (2.8, y0 + 0.2, zf + 0.2), "oeil_sombre", pal="loup_gueule",
           tone=4)
     jaw = m.bone("jaw", head, (0, y0, JAW_ZB))
-    bloc(m, jaw, "machoire", (-MUZ_W / 2 + 0.5, y0 - 1.8, zm + 0.5), (MUZ_W / 2 - 0.5, y0, JAW_ZB), "loup_blanc",
+    bloc(m, jaw, "machoire", (-MUZ_W / 2 + 0.5, y0 - 1.8, zm + 0.5), (MUZ_W / 2 - 0.5, y0, JAW_ZB), "loup_joue",
          dict(TONS_JOUE, north=1.4), **POIL_MUSEAU)
     for s, k in SIDES:
         xa, xb = X(s * (MUZ_W / 2 - 0.5), s * (MUZ_W / 2 + 0.3))
-        bloc(m, jaw, "machoire_branche_" + k, (xa, y0 - 1.0, JAW_ZB - 2.4), (xb, y0 + 1.4, JAW_ZB + 1.2), "loup_blanc",
+        bloc(m, jaw, "machoire_branche_" + k, (xa, y0 - 1.0, JAW_ZB - 2.4), (xb, y0 + 1.4, JAW_ZB + 1.2), "loup_joue",
              TONS_JOUE, **POIL_MUSEAU)
     m.box(jaw, "gueule", (-2.6, y0 - 0.3, zm + 0.8), (2.6, y0 + 4.3, JAW_ZB - 0.4), "oeil_sombre", pal="loup_gueule",
           tone=2)
@@ -388,7 +404,8 @@ def build():
     # cheminées). 1.54.4 (V1f) : après la peinture (l'atlas ne dépend plus de la passe), huit passes ; net : une face
     # déjà devant, même de 0,02 px, le reste (la passe par défaut de la 1.53.5 inversait 134 de ces écarts voulus). La
     # mâchoire n'en bouge pas.
-    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005)
+    # 1.54.6 (V1g) : quatre grilles de tampons (une fente fine vue ou non selon la boîte englobante du modèle)
+    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005, grilles=4)
     return m
 
 
