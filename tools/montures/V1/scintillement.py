@@ -28,6 +28,10 @@ TOL = 0.05        # plans à moins de TOL px l'un de l'autre : confondus
 AIRE_MIN = 0.02   # recouvrement minimal (px²)
 SOL = 0.05        # une face de dessous plus basse que SOL px est au sol
 NET = 0.005       # 1.54.4 : une face devant sa voisine de plus de NET px le reste (corriger, net)
+# 1.54.6 (V1g) : décalages des grilles des tampons de profondeur (en pixels du tampon), corriger(grilles=n) prend les n
+# premiers ; une paire est visible si elle l'est sur l'une d'elles (une seule grille : une fente fine se voit ou non
+# selon l'endroit où tombent les pixels du tampon, qui change avec la boîte englobante du modèle)
+GRILLES = ((0.0, 0.0), (0.5, 0.0), (0.0, 0.5), (0.5, 0.5))
 
 FACES = {"east": (0, 1), "west": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
 
@@ -109,8 +113,10 @@ def _inter(p1, p2):
     return out
 
 
-def _tampons(F, res=3.0):
-    """Profondeur du modèle vu de 17 directions (caméra au-dessus de l'horizon), faces de dos sautées."""
+def _tampons(F, res=3.0, decalage=(0.0, 0.0)):
+    """Profondeur du modèle vu de 17 directions (caméra au-dessus de l'horizon), faces de dos sautées ; decalage :
+    grille du tampon décalée (pixels du tampon)."""
+    dx, dy = decalage
     pts = np.concatenate([q["C"] for q in F])
     lo, hi = pts.min(0), pts.max(0)
     ctr = (lo + hi) / 2
@@ -131,8 +137,8 @@ def _tampons(F, res=3.0):
                 for q in F:
                     if q["n"] @ d > 1e-6:
                         continue
-                    P = [np.array([W / 2 + ((c - ctr) @ right) * res, W / 2 - ((c - ctr) @ up) * res, (c - ctr) @ d])
-                         for c in q["C"]]
+                    P = [np.array([W / 2 + dx + ((c - ctr) @ right) * res, W / 2 + dy - ((c - ctr) @ up) * res,
+                                   (c - ctr) @ d]) for c in q["C"]]
                     for tri in ((0, 1, 2), (0, 2, 3)):
                         a, b, c = (P[k] for k in tri)
                         x0 = int(max(0, math.floor(min(a[0], b[0], c[0]))))
@@ -154,27 +160,27 @@ def _tampons(F, res=3.0):
                         mk &= z < sub
                         sub[mk] = z[mk]
                 bufs.append((d, right, up, zb))
-    return bufs, ctr, W, res
+    return bufs, ctr, W, res, dx, dy
 
 
 def _vue(p, n, tamp):
-    bufs, ctr, W, res = tamp
+    bufs, ctr, W, res, dx, dy = tamp
     for d, right, up, zb in bufs:
         if n @ d > 1e-6:
             continue
-        x = int(W / 2 + ((p - ctr) @ right) * res)
-        y = int(W / 2 - ((p - ctr) @ up) * res)
+        x = int(W / 2 + dx + ((p - ctr) @ right) * res)
+        y = int(W / 2 + dy - ((p - ctr) @ up) * res)
         if 0 <= x < W and 0 <= y < W and (p - ctr) @ d <= zb[y, x] + 0.1:
             return True
     return False
 
 
-def paires(boxes, tol=TOL, tol_droit=None):
+def paires(boxes, tol=TOL, tol_droit=None, grilles=1):
     """Paires de faces confondues visibles : [(face a, face b, aire px²)]. tol_droit : écart admis entre deux boîtes
-    droites (par défaut tol)."""
+    droites (par défaut tol). grilles (1.54.6) : nombre de grilles de tampons (GRILLES) ; visible sur l'une d'elles."""
     tol_droit = tol if tol_droit is None else tol_droit
     F = _faces(boxes)
-    tamp = _tampons(F)
+    tamps = [_tampons(F, decalage=GRILLES[g]) for g in range(grilles)]
     seaux = {}
     for q in F:
         seaux.setdefault(tuple(np.round(q["n"], 3)), []).append(q)
@@ -201,7 +207,7 @@ def paires(boxes, tol=TOL, tol_droit=None):
                 cx = sum(p[0] for p in I) / len(I)
                 cy = sum(p[1] for p in I) / len(I)
                 pts = [(cx, cy)] + [(cx + 0.7 * (p[0] - cx), cy + 0.7 * (p[1] - cy)) for p in I]
-                if any(_vue(x * u + y * v + A["o"] * A["n"], A["n"], tamp) for x, y in pts):
+                if any(_vue(x * u + y * v + A["o"] * A["n"], A["n"], tamp) for tamp in tamps for x, y in pts):
                     out.append((A, B, abs(_aire(I))))
     return out
 
@@ -288,7 +294,7 @@ def _niveaux(P, fixe, tol, devant=None):
     return face, vois, rang, ordre
 
 
-def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=None, net=NET):
+def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=None, net=NET, grilles=1):
     """Recule les faces confondues visibles par rangs (_niveaux) : une face de rang r finit à delta (delta_droit entre
     deux boîtes droites) derrière chacune de ses voisines de rang plus petit. Une face qui ne peut pas reculer (au sol,
     boîte trop mince, garde de l'audit) reste en place et devient figée pour les passes suivantes. Rend le nombre de
@@ -302,7 +308,8 @@ def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=
     la première fois que la passe les a vues. Une face qui recule et tombe dans le plan d'une autre ne passe donc pas
     derrière une face qu'elle avait devant elle au départ (le cœur du dôme de la tortue, sous ses coins biseautés).
     Entre deux boîtes marquées "egal" (pièces répétées sans ordre voulu, comme les maillons d'une chaîne : vlib.chain),
-    c'est tol et non net qui dit laquelle est devant."""
+    c'est tol et non net qui dit laquelle est devant. grilles (1.54.6, V1g ; 1 par défaut, comme avant) : les paires
+    visibles sur l'une des grilles décalées des tampons (paires) ; l'ours, le loup et le sanglier en prennent 4."""
     delta_droit = delta if delta_droit is None else delta_droit
     tol_droit = tol if tol_droit is None else tol_droit
     figees = set()
@@ -324,7 +331,7 @@ def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=
 
     faites = []
     for _ in range(passes):
-        P = paires(boxes, tol, tol_droit)
+        P = paires(boxes, tol, tol_droit, grilles)
         face, vois, rang, ordre = _niveaux(P, fixe, seuil, devant)
         cible = {}
         n = 0
