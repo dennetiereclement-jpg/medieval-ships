@@ -5,6 +5,8 @@ sur la tole et sur la porte arriere (aucune banniere pendante), toit en dome de 
 sombre rivetes, deux cheminees de vapeur, chaine pendue a l'angle arriere, porte arriere a deux battants et cadenas dore.
 A l'avant, un pont bas : banquette du conducteur, caisses arrimees, fanal pose, lanternes allumees aux angles et devant
 la facade de fer (1.53, comme sur la photo), gros pare-chocs renforce.
+1.54.11 (V1k, revue A2j) : fenetres en verre sombre avec une petite lampe (seule emissive), tole plus claire et plus
+saturee que le toit (matieres calees a part), toit a pans a 45 deg et faite plat (plus de voute), courte potence de chaine.
 
 Attelage : 1 triceratops_mecanique entre de lourds brancards (hitch_0). Places : 5 (seat_0 conducteur sur le pont,
 seat_1 a seat_4 sur les banquettes interieures, face a face, assez bas pour que les tetes restent sous le dome).
@@ -22,6 +24,12 @@ MID = "fourgon_blinde"
 # 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
 # au-delà de 20 %, zones stables d'au moins 5 % : corps L 0,69 et S 1,49 (métal : S 1,20, au seuil)
 GAINS_JEU = {"corps": (0.846, 1.246)}
+# 1.54.11 (V1k, revue A2j) : teintes par matiere ; le toit clair menait la mesure de la zone et assombrissait la tole.
+# Tole des parois (en jeu luma 61, sat 0,14 contre 82 et 0,25 sur la photo) : luma x1,35 et sat x1,8 sur le gain de zone ;
+# toit (115 contre 101) : luma x0,88.
+TOLE = (0.846 * 1.35, 1.246 * 1.8)
+GAINS_MATIERE = {"steelplate": TOLE, "steel": TOLE, "steelriv": TOLE, "emblem_steel": TOLE,
+                 "brassplate": (0.846 * 0.88, 1.246)}
 R = 0.5
 WX = 0.82                    # plan median des roues, sous la caisse, derriere les jupes (fusees directrices)
 WW = 0.3
@@ -41,12 +49,39 @@ WH = 0.31                    # demi-largeur des fenetres
 YW0, YW1 = 1.9, 2.36         # fenetres
 ZJ0, ZJ1 = -0.72, 0.58       # 1.53 : jupes entre les roues seulement, les roues massives se voient
 HEAD = 1.32                  # haut de la tete d'un joueur assis au-dessus du repere seat_*
-# dome (1.50.2) : voute de 7 troncons, de y = YE + 0,1 a YE + 0,58
+# 1.54.11 (V1k) : toit a pans a 45 deg et faite plat sur 21 px (la moitie de la largeur), au lieu de la voute
+FT = 21.0 / 16 / 2           # demi-largeur du faite plat
+YT_ANCIEN = YE + 0.58        # faite de l'ancienne voute : les cheminees gardent leur haut (et smoke_*) a la meme place
+
+
+def pans(m, bone, name, pts, z0, z1, t, mat, ext=0.006):
+    """Plaques plates le long d'une ligne brisee (x, y), face exterieure sur la ligne, epaisseur t vers l'interieur
+    (vers y plus bas), comme les troncons de vlib.arch. Renvoie les (milieu, normale, longueur, angle)."""
+    out = []
+    for p, q in zip(pts[:-1], pts[1:]):
+        p, q = np.array(p, float), np.array(q, float)
+        d = q - p
+        ln = float(np.linalg.norm(d))
+        mid = (p + q) / 2
+        nrm = np.array([d[1], -d[0]]) / ln
+        if nrm[1] < -1e-9 or (abs(nrm[1]) < 1e-9 and nrm[0] * mid[0] < 0):
+            nrm = -nrm
+        ang = float(np.degrees(np.arctan2(d[1], d[0])))
+        while ang > 90:
+            ang -= 180
+        while ang <= -90:
+            ang += 180
+        c2 = mid - nrm * t / 2
+        c = np.array([c2[0], c2[1], (z0 + z1) / 2])
+        m.cbox(bone, name, c, (ln + 2 * ext, t, z1 - z0), mat, rot=(0, 0, ang) if abs(ang) > 1e-6 else None, origin=c)
+        out.append((mid, nrm, ln, ang))
+    return out
 
 
 def build():
-    m = L.Model(MID, vtex.Atlas(15))
+    m = L.Model(MID, vtex.Atlas(15, extra={"window_dark": (24, 16, vtex.p_window_dark)}))
     m.gains_jeu = GAINS_JEU
+    m.gains_matiere = GAINS_MATIERE
     root = m.root
     body = m.bone("body", root, (0, YC, 0))
 
@@ -85,7 +120,12 @@ def build():
         sym(body, "couvre_joint", XW, XW + 0.04, YF + 0.06, YW0 - 0.14, z - 0.04, z + 0.04, "steelriv")
     for zc in WINS:
         z0, z1 = zc - WH, zc + WH
-        sym(body, "glow_fenetre", XW, XW + 0.025, YW0, YW1, z0, z1, {"all": "darkiron", "out": "glow_window"})
+        # 1.54.11 (V1k, revue A2j) : de jour, verre sombre (l'interieur est dans l'ombre) ; seule une petite lampe de
+        # 4 x 3 px au milieu (16 % de la vitre) est emissive, la nuit chaque fenetre garde sa lueur
+        sym(body, "vitre_fen", XW, XW + 0.025, YW0, YW1, z0, z1, {"all": "darkiron", "out": "window_dark"})
+        yl = (YW0 + YW1) / 2
+        sym(body, "glow_lampe_fen", XW + 0.01, XW + 0.05, yl - 1.5 / 16, yl + 1.5 / 16, zc - 2.0 / 16, zc + 2.0 / 16,
+            "glow_lantern")
         sym(body, "cadre_fen", XW, XW + 0.07, YW0 - 0.02, YW1 + 0.02, z0 - 0.06, z0, "ironriv")
         sym(body, "cadre_fen", XW, XW + 0.07, YW0 - 0.02, YW1 + 0.02, z1, z1 + 0.06, "ironriv")
         sym(body, "appui_fen", XW, XW + 0.1, YW0 - 0.06, YW0, z0 - 0.04, z1 + 0.04, "gold")
@@ -127,48 +167,68 @@ def build():
             lo, hi = sorted((sx * (XW - 0.06), sx * (XW + 0.09)))
             m.box(body, "angle", (lo, YC - 0.08, z0), (hi, YE, z1), "ironriv")     # 1.53 : s'arrete au-dessus des roues
 
-    # -------------------------------------------------- toit en dome de plaques dorees, arceaux sombres rivetes
+    # -------------------------------------------------- toit a pans de plaques dorees, arceaux sombres rivetes
     m.box(body, "corniche", (-XW - 0.12, YE, ZC0 - 0.12), (XW + 0.12, YE + 0.1, ZC1 + 0.12), "ironriv")
-    # 1.50.2 : dome bombe en 7 troncons de plaques tournes progressivement, pignons en bandes, bords biseautes
-    yd0, dh, dr = YE + 0.1, XW + 0.02, 0.48
-    hip = 0.18                                      # 1.50.3 : dome en croupe aux deux bouts, pignons lisses
-    L.arch(m, body, "toit", dh, yd0, dr, ZC0 - 0.06, ZC1 + 0.06, 7, 0.08, "brassplate", hip=hip)
+    # 1.54.11 (V1k, revue A2j) : deux pans a 45 deg et un faite plat sur 21 px (la photo), au lieu de la voute ronde ;
+    # pignons a deux gradins sous une couronne de plaques qui suit les pans
+    yd0, dh = YE + 0.1, XW + 0.02
+    ytop = yd0 + (dh - FT)                          # 45 deg
+    prof = [(dh, yd0), (FT, ytop), (-FT, ytop), (-dh, yd0)]
+    pans(m, body, "toit", prof, ZC0 - 0.06, ZC1 + 0.06, 0.08, "brassplate")
     for z0 in (ZC0 - 0.06, ZC1 + 0.06 - 0.08):
-        L.arch_gable(m, body, "toit_pignon", dh - hip, yd0, dr - hip, z0, z0 + 0.08, 0.08, "brassplate", n=6)
-    for sx in (-1, 1):                              # biseau de fer le long des deux egouts du dome
+        ring, off = 0.25, 0.082
+        for sx in (-1, 1):
+            p, q = np.array([sx * dh, yd0]), np.array([sx * FT, ytop])
+            d = q - p
+            ln = float(np.linalg.norm(d))
+            nrm = np.array([sx, 1.0]) / np.sqrt(2.0)
+            c2 = (p + q) / 2 - nrm * (off + ring / 2)
+            ang = 45.0 if sx < 0 else -45.0
+            c = np.array([c2[0], c2[1], z0 + 0.04])
+            m.cbox(body, "toit_pignon", c, (ln + 0.012, ring, 0.08 + 0.016), "brassplate", rot=(0, 0, ang), origin=c)
+        h1 = (ytop - yd0) / 2
+        w1 = dh - h1 - 0.08 * np.sqrt(2.0) - 0.008       # le coin haut du gradin reste sous la couronne
+        w2 = FT - 0.08
+        m.box(body, "toit_pignon", (-w1, yd0, z0 + 0.008), (w1, yd0 + h1, z0 + 0.072), "brassplate")
+        m.box(body, "toit_pignon", (-w2, yd0 + h1, z0 + 0.008), (w2, ytop - 0.075, z0 + 0.072), "brassplate")
+    for sx in (-1, 1):                              # biseau de fer le long des deux egouts du toit
         m.cbox(body, "biseau_toit", (sx * (dh + 0.02), yd0 + 0.02, (ZC0 + ZC1) / 2), (0.1, 0.1, ZC1 - ZC0 + 0.2),
                "ironriv", rot=(0, 0, 45))
-    for z in (-1.1, -0.38, 0.38, 1.14):
-        L.arch(m, body, "arceau", dh + 0.03, yd0, dr + 0.03, z - 0.08, z + 0.08, 7, 0.042, "darkiron", ext=0.03)
-        pts = L.arch_pts(dh + 0.03, yd0, dr + 0.03, 7)
-        for k in (1, 2, 5, 6):                      # rivets saillants aux joints de l'arceau
-            px, py = pts[k]
-            m.cbox(body, "rivet", (px * 0.985, py + 0.005, z), (0.05, 0.05, 0.05), "iron", rot=(0, 0, 45))
-    ytop = yd0 + dr
+    for z in (-1.1, -0.38, 0.38, 1.14):             # arceaux : sur les pans et le faite, rivets aux deux plis
+        e = 0.03
+        k2 = e * np.sqrt(2.0)                      # pans : x + y = cte, decales de e vers l'exterieur
+        pa = [(dh + k2 + 0.4 * e, yd0 - 0.4 * e), (FT + k2 - e, ytop + e), (-FT - k2 + e, ytop + e),
+              (-dh - k2 - 0.4 * e, yd0 - 0.4 * e)]
+        pans(m, body, "arceau", pa, z - 0.08, z + 0.08, 0.042, "darkiron", ext=0.02)
+        for sx in (-1, 1):
+            m.cbox(body, "rivet", (sx * (FT + 0.02), ytop + e + 0.012, z), (0.05, 0.05, 0.05), "iron", rot=(0, 0, 45))
     for z in (-1.1, -0.38, 0.38, 1.14):             # 1.53 (photo) : anneaux de fer au faite des arceaux
         m.box(body, "anneau_toit", (-0.1, ytop + 0.07, z - 0.025), (0.1, ytop + 0.11, z + 0.025), "iron")
         for sx in (-1, 1):
             lo, hi = sorted((sx * 0.06, sx * 0.1))
             m.box(body, "anneau_toit", (lo, ytop + 0.03, z - 0.025), (hi, ytop + 0.07, z + 0.025), "iron")
+    # cheminees sur le faite plat, plus courtes : leur haut et smoke_* restent ou ils etaient (YT_ANCIEN)
     for i, z in enumerate((-0.74, 0.76)):
         m.box(body, "cheminee_pied", (-0.13, ytop, z - 0.13), (0.13, ytop + 0.06, z + 0.13), "darkiron")
-        m.box(body, "cheminee", (-0.09, ytop + 0.06, z - 0.09), (0.09, ytop + 0.32, z + 0.09), "iron")
-        m.box(body, "cheminee_bague", (-0.11, ytop + 0.16, z - 0.11), (0.11, ytop + 0.2, z + 0.11), "brass")
-        m.box(body, "cheminee_haut", (-0.12, ytop + 0.32, z - 0.12), (0.12, ytop + 0.38, z + 0.12), "copper")
-        m.marker("smoke_%d" % i, (0.0, ytop + 0.42, z), body)
+        m.box(body, "cheminee", (-0.09, ytop + 0.06, z - 0.09), (0.09, YT_ANCIEN + 0.32, z + 0.09), "iron")
+        m.box(body, "cheminee_haut", (-0.12, YT_ANCIEN + 0.32, z - 0.12), (0.12, YT_ANCIEN + 0.38, z + 0.12), "copper")
+        m.marker("smoke_%d" % i, (0.0, YT_ANCIEN + 0.42, z), body)
     for sx in (-1, 1):                              # gros coins de fer sur la corniche
         for z in (ZC0 - 0.02, ZC1 + 0.02):
             lo, hi = sorted((sx * (XW - 0.06), sx * (XW + 0.1)))
             m.box(body, "coin_toit", (lo, YE + 0.1, z - 0.08), (hi, YE + 0.32, z + 0.08), "ironriv")
     # 1.54.1 : la chaine et son crochet pendent a l'angle arriere et se balancent (swing_3, pivot en haut de l'anneau) ;
     # une courte potence de fer les ecarte de 0,16 bloc de plus des parois et de l'angle, pour le cone de 25 deg
-    cx, cz = XW + 0.33, ZC1 + 0.33
-    m.beam(body, "potence_chaine", (XW + 0.02, YE + 0.125, ZC1 + 0.02), (cx + 0.03, YE + 0.125, cz + 0.03), 0.05, 0.05,
+    # 1.54.11 (V1k, revue A2j) : potence de 6 a 2,5 px hors de la paroi (de dos, la chaine ne sort plus de cote) : chaine
+    # a x 22 a 23,5 px ; pour garder le cone de 25 deg au large de l'angle de fer, elle recule de 0,07 bloc (z) et
+    # raccourcit de 0,06 bloc
+    cx, cz = XW + 0.12, ZC1 + 0.40
+    m.beam(body, "potence_chaine", (XW + 0.02, YE + 0.125, ZC1 + 0.02), (cx + 0.025, YE + 0.125, cz + 0.03), 0.05, 0.05,
            "darkiron")
     ch = m.bone("swing_3", body, (cx, YE + 0.1, cz))
     m.box(ch, "anneau_chaine", (cx - 0.05, YE + 0.0, cz - 0.03), (cx + 0.05, YE + 0.1, cz + 0.03), "iron")
-    L.chain(m, ch, (cx, YE - 0.0, cz), (cx, YE - 0.55, cz), link=0.07, th=0.025)
-    m.box(ch, "crochet_chaine", (cx - 0.04, YE - 0.64, cz - 0.02), (cx + 0.04, YE - 0.55, cz + 0.02), "darkiron")
+    L.chain(m, ch, (cx, YE - 0.0, cz), (cx, YE - 0.49, cz), link=0.07, th=0.025)
+    m.box(ch, "crochet_chaine", (cx - 0.04, YE - 0.58, cz - 0.02), (cx + 0.04, YE - 0.49, cz + 0.02), "darkiron")
 
     # -------------------------------------------------- pont avant : banquette, caisses, fanal, pare-chocs renforce
     m.box(body, "pont", (-1.0, YD - 0.12, ZD0), (1.0, YD, ZC0 - 0.08), {"all": "beam", "up": "floor"})
@@ -214,12 +274,12 @@ def build():
         m.beam(body, "potence", (sx * (XW + 0.02), YE + 0.02, ZC0 - 0.04), hook + [0, 0.04, 0], 0.05, 0.05,
                "darkiron")
         m.box(body, "potence_bout", hook + [-0.04, 0.0, -0.04], hook + [0.04, 0.08, 0.04], "gold")
-        hooks.append((hook, 0.3, 0.34))
+        hooks.append((hook, 0.3, 0.425))   # 1.54.11 : verres 25 % plus hauts
     hook = np.array([0.3, 2.5, ZC0 - 0.42 - LK_DG])
     m.box(body, "potence", (0.27, 2.5, ZC0 - 0.46 - LK_DG), (0.33, 2.56, ZC0 - 0.04), "darkiron")
     m.box(body, "potence_pied", (0.23, 2.42, ZC0 - 0.1), (0.37, 2.58, ZC0 - 0.04), "ironriv")
     m.box(body, "potence_bout", hook + [-0.04, 0.0, -0.08], hook + [0.04, 0.08, -0.04], "gold")
-    hooks.append((hook, 0.26, 0.3))
+    hooks.append((hook, 0.26, 0.375))
     for i, (hk, w, gh) in enumerate(hooks):
         L.lantern(m, body, i, hk, w=w, gh=gh, drop=0.0, swing=i)
 

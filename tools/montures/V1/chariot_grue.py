@@ -3,6 +3,8 @@ allumees, calandre de fer, gros pare-choc dore), mecanique sur le toit (tubes de
 vapeur), plateau de bois a ridelles basses et caisses arrimees, petite grue mecanique pivotante (crane > crane_arm >
 crate : la caisse cerclee de fer pend a sa chaine), engrenages de laiton aux flancs (gear_x_*), citerne rouge a
 l'angle arriere, quatre roues lourdes a jante de fer et moyeu dore, roues avant directrices sur fusees.
+1.54.11 (V1k, revue A2j) : tringle des lanternes 5 px plus haut (les lanternes brillent au-dessus du plateau), mat plus
+clair a cornieres plus fines. Le bloc du poste, les sieges et la vue du pilote ne bougent pas.
 
 Attelage : 1 ours_mecanique entre les brancards (hitch_0). Places : 2 (seat_0 conducteur, seat_1 a sa droite).
 Usage : python3 tools/montures/V1/chariot_grue.py"""
@@ -19,6 +21,10 @@ MID = "chariot_grue"
 # 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
 # au-delà de 20 %, zones stables d'au moins 5 % : corps S 1,23 (roues et métal : mesure instable ; siège : 3 %)
 GAINS_JEU = {"corps": (1.0, 1.115)}
+# 1.54.11 (V1k, revue A2j) : bois du fut du mat (« beam@fut ») en luma x1,25 et sat x1,25 sur le gain de zone (en jeu
+# luma 50, sat 0,41 contre 64 et 0,52 sur la photo)
+GAINS_MATIERE = {"@fut": (1.25, 1.115 * 1.25)}
+DYL = 5.0 / 16               # 1.54.11 : tringle et crochets des lanternes rehausses
 R = 0.5
 ZF, ZR = -1.35, 1.3
 WX = 1.08
@@ -40,6 +46,7 @@ ZH = 2.55                   # crochet ; 1.53 : la caisse pend derriere le platea
 def build():
     m = L.Model(MID, vtex.Atlas(14, extra=vtex.roues_bois("dore")))   # 1.54.10 (V1i) : roues de bois dore (photo 14)
     m.gains_jeu = GAINS_JEU
+    m.gains_matiere = GAINS_MATIERE
     root = m.root
     body = m.bone("body", root, (0, 1.0, 0))
 
@@ -158,15 +165,18 @@ def build():
     m.marker("smoke_0", (cx, yt + 0.82, cz), body)
 
     # -------------------------------------------------- lanternes : deux paires devant le haut du bloc (photo)
-    yh, zh = YC + 0.24, ZC0 - 0.5         # assez loin devant la facade pour que les lanternes se balancent
+    # 1.54.11 (V1k, revue A2j) : 5 px plus haut (tringle a 34,8 px), le verre brille au-dessus du plateau comme sur la
+    # photo ; les potences posent sur deux montants au bord du toit du poste
+    yh, zh = YC + 0.24 + DYL, ZC0 - 0.55  # 1.54.11 : 0,05 plus en avant, le socle balance au large de la corniche
     m.box(body, "tringle", (-1.0, yh, zh - 0.03), (1.0, yh + 0.06, zh + 0.03), "brassb")
     for sx in (-1, 1):
         lo, hi = sorted((sx * 0.98, sx * 1.04))
         m.box(body, "potence", (lo, yh - 0.02, zh - 0.04), (hi, yh + 0.08, ZC0 - 0.06), "darkiron")
+        m.box(body, "montant_potence", (lo, YC + 0.13, ZC0 - 0.13), (hi, yh - 0.02, ZC0 - 0.06), "darkiron")
         m.box(body, "potence_bout", (sx * 1.01 - 0.05, yh - 0.045, zh - 0.05), (sx * 1.01 + 0.05, yh + 0.105, zh + 0.05),
               "gold")
     for i, x in enumerate((-0.8, -0.4, 0.4, 0.8)):
-        L.lantern(m, body, i, (x, yh, zh), w=0.28, gh=0.3, drop=0.0, swing=i)   # 1.54.1 : pendule swing_<i>
+        L.lantern(m, body, i, (x, yh, zh), w=0.28, gh=0.375, drop=0.0, swing=i)   # 1.54.1 : pendule swing_<i>
 
     # -------------------------------------------------- grue : pied pivotant, bras, caisse pendue
     px, pz = CRANE
@@ -174,11 +184,12 @@ def build():
     m.cbox(crane, "tourelle", (px, YP + 0.04, pz), (0.56, 0.08, 0.56), "brass")
     m.cbox(crane, "tourelle", (px, YP + 0.04, pz), (0.55, 0.075, 0.55), "brass", rot=(0, 45, 0))
     # 1.53 (photo) : fut massif a cornieres de fer
-    m.box(crane, "fut", (px - 0.17, YP + 0.08, pz - 0.17), (px + 0.17, YA - 0.12, pz + 0.17), "beam")
+    # 1.54.11 (V1k, revue A2j) : fut plus clair (beam@fut), cornieres de 1,1 a 0,6 px (elles prenaient 40 % des faces)
+    m.box(crane, "fut", (px - 0.17, YP + 0.08, pz - 0.17), (px + 0.17, YA - 0.12, pz + 0.17), "beam@fut")
     for sx in (-1, 1):
         for sz in (-1, 1):
-            lo, hi = sorted((sx * 0.13, sx * 0.2))
-            zl, zh2 = sorted((sz * 0.13, sz * 0.2))
+            lo, hi = sorted((sx * 0.152, sx * 0.19))
+            zl, zh2 = sorted((sz * 0.152, sz * 0.19))
             m.box(crane, "corniere", (px + lo, YP + 0.12, pz + zl), (px + hi, YA - 0.2, pz + zh2), "darkiron")
     for sx in (-1, 1):
         lo, hi = sorted((sx * 0.15, sx * 0.2))

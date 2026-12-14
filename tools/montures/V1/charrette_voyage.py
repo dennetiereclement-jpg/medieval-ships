@@ -2,6 +2,8 @@
 moyeu de laiton, caisse de bois dore renforcee de ferrures, coffre avant, banquette rouge, haut dossier sculpte au
 lion, petit toit de poutres sombres sur quatre poteaux, lanterne allumee pendue a l'angle avant gauche, brancards
 de bois clair et leur bequille, embleme au lion PEINT sur le flanc et sur l'arriere (pas de banniere pendante).
+1.54.11 (V1k, revue A2j) : caisse et toit 5 px plus hauts (les sieges ne bougent pas : la garde au toit gagne 5 px),
+bois de la caisse plus sombre, poutres et poteaux plus clairs (charpente claire sur caisse sombre, comme la photo).
 
 Attelage : 1 cheval_mecanique entre les brancards (hitch_0). Places : 2 (seat_0 conducteur, seat_1 a sa droite).
 Usage : python3 tools/montures/V1/charrette_voyage.py"""
@@ -19,6 +21,11 @@ MID = "charrette_voyage"
 # au-delà de 20 %, zones stables d'au moins 5 % : roues S 3,64, siège L 1,40 (corps L 0,80 : juste au seuil, rien).
 # 1.54.10 (V1i) : plus de gain sur les roues, passées au bois brun des photos (leur écart était le gris du fer).
 GAINS_JEU = {"selle": (1.202, 1.0)}
+# 1.54.11 (V1k, revue A2j) : teintes par matiere ; la zone « corps » melait la caisse (en jeu 1,20 x la photo) et les
+# poutres du toit (0,75). Bois de la caisse (planks, planks_v, dossier compris, qui prenait le gain du siege) : luma x0,85,
+# sat x1,07 ; poutres et planches du toit (« @toit ») et poteaux (« @poteau ») : luma x1,35.
+GAINS_MATIERE = {"planks": (0.85, 1.07), "planks_v": (0.85, 1.07), "@toit": (1.35, 1.0), "@poteau": (1.35, 1.0)}
+DY = 5.0 / 16                # 1.54.11 : caisse et toit rehausses de 5 px
 R = 0.6             # rayon des roues
 AXZ = 0.48          # essieu (vers l'arriere, comme sur l'image)
 WX = 0.98           # plan median des roues
@@ -30,6 +37,7 @@ def build():
     # 1.54.10 (V1i, photo 11) : roues de bois dore, moyeu de fer
     m = L.Model(MID, vtex.Atlas(11, extra=dict(vtex.roues_bois("dore"), hubface=(24, 24, vtex.p_hubface_fer))))
     m.gains_jeu = GAINS_JEU
+    m.gains_matiere = GAINS_MATIERE
     root = m.root
     body = m.bone("body", root, (0, R, AXZ))
 
@@ -51,7 +59,7 @@ def build():
                                                                             AXZ + 0.075), "brass")
 
     # -------------------------------------------------- coffre avant
-    y1 = 1.4
+    y1 = 1.4 + DY
     m.box(body, "coffre_av", (-0.76, FL, -1.18), (0.76, y1, -0.46), {"all": "planks", "north": "planks_v"})
     m.box(body, "coffre_couv", (-0.8, y1, -1.22), (0.8, y1 + 0.06, -0.42), "lbeam")
     m.box(body, "pare_choc", (-0.84, 0.5, -1.32), (0.84, 0.74, -1.18), "beam")
@@ -61,63 +69,63 @@ def build():
                                                                                -1.16), "gold")
         for z in (-1.18, -0.46):
             m.box(body, "coin", (sx * 0.76 - 0.05, FL, z - 0.05), (sx * 0.76 + 0.05, y1, z + 0.05), "gold")
-    for y in (0.92, 1.18):
+    for y in (0.92 + DY / 2, 1.18 + DY / 2):
         m.box(body, "galon_av", (-0.72, y - 0.025, -1.2), (0.72, y + 0.025, -1.18), "trim")
         for sx in (-1, 1):
             m.box(body, "galon_fl", (sx * 0.76 - 0.01, y - 0.025, -1.14), (sx * 0.76 + 0.01, y + 0.025, -0.5),
                   "trim")
     for x in (-0.4, 0.4):
-        m.box(body, "penture", (x - 0.05, 0.8, -1.225), (x + 0.05, 1.36, -1.18), "strap")
-    m.box(body, "serrure", (-0.08, 1.0, -1.23), (0.08, 1.12, -1.18), "gold")
+        m.box(body, "penture", (x - 0.05, 0.8, -1.225), (x + 0.05, 1.36 + DY, -1.18), "strap")
+    m.box(body, "serrure", (-0.08, 1.0 + DY / 2, -1.23), (0.08, 1.12 + DY / 2, -1.18), "gold")
 
     # -------------------------------------------------- flancs de l'habitacle, banquette, dossier sculpte
     for sx in (-1, 1):
-        m.box(body, "ridelle", (sx * 0.76 - 0.03, FL, -0.46), (sx * 0.76 + 0.03, 1.34, 0.5), "planks")
-        m.box(body, "lisse", (sx * 0.76 - 0.075, 1.34, -0.46), (sx * 0.76 + 0.075, 1.43, 0.5), "brassb")
-        m.box(body, "montant_r", (sx * 0.76 - 0.085, FL - 0.02, 0.0), (sx * 0.76 + 0.085, 1.34, 0.1), "beam")
+        m.box(body, "ridelle", (sx * 0.76 - 0.03, FL, -0.46), (sx * 0.76 + 0.03, 1.34 + DY, 0.5), "planks")
+        m.box(body, "lisse", (sx * 0.76 - 0.075, 1.34 + DY, -0.46), (sx * 0.76 + 0.075, 1.43 + DY, 0.5), "brassb")
+        m.box(body, "montant_r", (sx * 0.76 - 0.085, FL - 0.02, 0.0), (sx * 0.76 + 0.085, 1.34 + DY, 0.1), "beam")
     bench_y = 1.18
     m.box(body, "caisson_banc", (-0.7, FL, 0.04), (0.7, bench_y - 0.1, 0.48), "planks_v")
     m.box(body, "banc", (-0.72, bench_y - 0.1, 0.02), (0.72, bench_y - 0.04, 0.5), "lbeam")
     m.box(body, "coussin", (-0.66, bench_y - 0.04, 0.05), (0.66, bench_y + 0.03, 0.47), "cushion")
-    y2 = 1.98
+    y2 = 1.98 + DY
     m.box(body, "dossier", (-0.76, FL, 0.5), (0.76, y2, 1.08), {"all": "planks_v", "up": "planks"})
     m.box(body, "dossier_couv", (-0.8, y2, 0.46), (0.8, y2 + 0.06, 1.12), "lbeam")
     m.box(body, "dossier_coussin", (-0.62, bench_y + 0.06, 0.44), (0.62, 1.62, 0.5), "cushion")
     for sx in (-1, 1):
-        m.box(body, "panneau_lion", (sx * 0.76 - 0.025, 1.12, 0.56), (sx * 0.76 + 0.025, 1.86, 1.02),
+        m.box(body, "panneau_lion", (sx * 0.76 - 0.025, 1.12 + DY, 0.56), (sx * 0.76 + 0.025, 1.86 + DY, 1.02),
               {"all": "lbeam", ("east" if sx > 0 else "west"): "lion_carved"})
         for z in (0.5, 1.08):
             m.box(body, "coin", (sx * 0.76 - 0.05, FL, z - 0.05), (sx * 0.76 + 0.05, y2, z + 0.05), "gold")
         m.box(body, "galon_d", (sx * 0.76 - 0.01, 0.9, 0.54), (sx * 0.76 + 0.01, 0.95, 1.04), "trim")
-    m.box(body, "galon_ar", (-0.72, 1.6, 1.08), (0.72, 1.65, 1.1), "trim")
+    m.box(body, "galon_ar", (-0.72, 1.6 + DY, 1.08), (0.72, 1.65 + DY, 1.1), "trim")
     m.box(body, "galon_ar", (-0.72, 0.9, 1.08), (0.72, 0.95, 1.1), "trim")
     for x in (-0.45, 0.0):
-        m.box(body, "penture_ar", (x - 0.05, 1.0, 1.08), (x + 0.05, 1.55, 1.1), "strap")
+        m.box(body, "penture_ar", (x - 0.05, 1.0, 1.08), (x + 0.05, 1.55 + DY, 1.1), "strap")
     # emblemes peints (a la place des bannieres de l'image)
-    L.plaque(m, body, (0.42, 1.22, 1.08 + 1.0 / 32 + 0.02), 0.36, 0.56, "south", "emblem_wood")
+    L.plaque(m, body, (0.42, 1.22 + DY / 2, 1.08 + 1.0 / 32 + 0.02), 0.36, 0.56, "south", "emblem_wood")
     for sx in (-1, 1):
-        L.plaque(m, body, (sx * (0.82 + 1.0 / 32), 0.86, -0.42), 0.48, 0.88, "east" if sx > 0 else "west",
+        L.plaque(m, body, (sx * (0.82 + 1.0 / 32), 0.86 + DY / 2, -0.42), 0.48, 0.88, "east" if sx > 0 else "west",
                  "emblem_wood")
 
     # -------------------------------------------------- toit sur quatre poteaux
     # 1.53 (gros plan de la photo) : poteaux epais de bois clair a bagues d'or, toit de grosses poutres sombres
     # empilees (sablieres, chevrons, faitage), bouts coiffes de fer rivete, coin avant gauche dore
-    yt = 2.3
+    yt = 2.3 + DY
     for (x, z) in [(-0.72, -0.44), (0.72, -0.44), (-0.72, 1.0), (0.72, 1.0)]:
-        L.post(m, body, x, z, (y1 + 0.06) if z < 0 else (y2 + 0.06), yt, s=0.19, mat="lbeam", capsize=0.06)
+        L.post(m, body, x, z, (y1 + 0.06) if z < 0 else (y2 + 0.06), yt, s=0.19, mat="lbeam@poteau", capsize=0.06)
     for sx in (-1, 1):
-        m.box(body, "sabliere", (sx * 0.74 - 0.11, yt, -1.74), (sx * 0.74 + 0.11, yt + 0.2, 1.2), "dbeam")
+        m.box(body, "sabliere", (sx * 0.74 - 0.11, yt, -1.74), (sx * 0.74 + 0.11, yt + 0.2, 1.2), "dbeam@toit")
     for z in (-1.62, -0.44, 0.28, 1.0):
         x0 = -1.3 if z == -1.62 else -0.98
-        m.box(body, "chevron", (x0, yt + 0.2, z - 0.11), (0.98, yt + 0.4, z + 0.11), "dbeam")
-    m.box(body, "chevron_m", (-0.98, yt + 0.2, -1.14), (0.98, yt + 0.4, -0.92), "dbeam")
-    m.box(body, "toit", (-0.9, yt + 0.4, -1.78), (0.9, yt + 0.48, 1.24), "dplanks")
-    m.box(body, "faitage", (-0.12, yt + 0.48, -1.8), (0.12, yt + 0.62, 1.26), "dbeam")
+        m.box(body, "chevron", (x0, yt + 0.2, z - 0.11), (0.98, yt + 0.4, z + 0.11), "dbeam@toit")
+    m.box(body, "chevron_m", (-0.98, yt + 0.2, -1.14), (0.98, yt + 0.4, -0.92), "dbeam@toit")
+    m.box(body, "toit", (-0.9, yt + 0.4, -1.78), (0.9, yt + 0.48, 1.24), "dplanks@toit")
+    m.box(body, "faitage", (-0.12, yt + 0.48, -1.8), (0.12, yt + 0.62, 1.26), "dbeam@toit")
     for x in (-0.52, 0.52):
-        m.box(body, "latte", (x - 0.08, yt + 0.48, -1.74), (x + 0.08, yt + 0.56, 1.2), "dbeam")
+        m.box(body, "latte", (x - 0.08, yt + 0.48, -1.74), (x + 0.08, yt + 0.56, 1.2), "dbeam@toit")
     # jambes de force des sablieres en porte-a-faux
     for sx in (-1, 1):
-        m.beam(body, "jambe", (sx * 0.72, yt - 0.44, -0.46), (sx * 0.72, yt + 0.02, -1.05), 0.1, 0.1, "dbeam")
+        m.beam(body, "jambe", (sx * 0.72, yt - 0.44, -0.46), (sx * 0.72, yt + 0.02, -1.05), 0.1, 0.1, "dbeam@toit")
     for sx in (-1, 1):
         for z in (-1.62, 1.0):
             m.box(body, "equerre", (sx * 0.74 - 0.14, yt - 0.04, z - 0.13),
@@ -144,8 +152,9 @@ def build():
                 m.beam(body, "volute", (sx * 0.72, yt - 0.2, z + dz * 0.1), (sx * 0.72, yt, z + dz * 0.3),
                        0.05, 0.05, "gold")
     # lanterne pendue au bout du chevron avant gauche (toit en porte-a-faux). 1.54.1 : elle se balance (swing_0) ; son
-    # crochet recule de 0,01 bloc vers l'exterieur pour que le chapeau passe a cote de l'equerre dans tout le cone de 25 deg
-    lb, top = L.lantern(m, body, 0, (-1.28, yt + 0.2, -1.62), w=0.38, gh=0.42, drop=0.12, swing=0)
+    # crochet recule de 0,01 bloc vers l'exterieur pour que le chapeau passe a cote de l'equerre dans tout le cone de 25 deg.
+    # 1.54.11 : monte avec le toit (yt), smoke_0 aussi
+    lb, top = L.lantern(m, body, 0, (-1.28, yt + 0.2, -1.62), w=0.38, gh=0.525, drop=0.12, swing=0)
     m.marker("smoke_0", top + [0, 0.12, 0], body)
 
     # -------------------------------------------------- garde-boue de fer au-dessus des roues

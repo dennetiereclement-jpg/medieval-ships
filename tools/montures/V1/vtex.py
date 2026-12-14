@@ -759,23 +759,15 @@ def p_soot(cv):
 
 # ---------------------------------------------------------------- lumieres
 def p_glow_lantern(cv):
-    """Vitre de lanterne allumee : flamme au centre, montants et traverse de fer."""
+    """Vitre de lanterne allumee : flamme blanche au centre, ambre jusqu'aux bords.
+    1.54.11 (V1k, revue A2j) : plus de cadre iron_dd ni de meneau (les montants de fer de vlib.lantern font le cadre), et
+    le degrade s'arrete a glow au lieu de descendre a glow_d : toute la vitre passe la luma 140, elle brille de jour."""
     w, h = cv.w, cv.h
     for j in range(h):
         for i in range(w):
             x, y = (i + 0.5) / w - 0.5, (j + 0.5) / h - 0.55
             d = math.hypot(x * 1.6, y)
-            c = mix(PAL["glow_w"], PAL["glow"], min(1, d * 2.2))
-            if d > 0.42:
-                c = mix(PAL["glow"], PAL["glow_d"], min(1, (d - 0.42) * 4))
-            cv.px(i, j, c)
-    for j in range(h):
-        cv.px(0, j, PAL["iron_dd"])
-        cv.px(w - 1, j, PAL["iron_dd"])
-        cv.px(w // 2, j, mix(PAL["iron_d"], PAL["glow_d"], 0.25))
-    for i in range(w):
-        cv.px(i, 0, PAL["iron_dd"])
-        cv.px(i, h - 1, PAL["iron_dd"])
+            cv.px(i, j, mix(PAL["glow_w"], PAL["glow"], min(1, d * 3.0)))   # coeur blanc resserre : ambre vif
 
 
 def p_glow_window(cv):
@@ -792,6 +784,27 @@ def p_glow_window(cv):
         cv.px(lx, ly, PAL["glow_w"])
         cv.px(lx + 1, ly, PAL["glow_l"])
         cv.px(lx, ly + 1, PAL["glow_l"])
+    for j in range(h):                              # barreaux
+        for bx in (w // 3, 2 * w // 3):
+            cv.px(bx, j, PAL["iron_dd"])
+    cv.jitter(2)
+
+
+def p_window_dark(cv):
+    """1.54.11 (V1k, revue A2j) : fenetre du fourgon vue de jour : verre sombre (luma ~40, interieur dans l'ombre),
+    dossier de banquette devine en bas, reflet pale en biais, deux barreaux ; la petite lampe allumee est une boite a
+    part (glow_lampe_fen), seule emissive."""
+    w, h = cv.w, cv.h
+    for j in range(h):
+        for i in range(w):
+            x, y = (i + 0.5) / w, (j + 0.5) / h
+            c = mix(rgb("3a4148"), rgb("23272c"), min(1.0, y * 1.1))
+            if y > 0.72:
+                c = mix(rgb("2c2118"), rgb("221a13"), (i % 4) / 4)       # dossier de banquette dans l'ombre
+            r = abs((x - 0.15) - (1.0 - y) * 0.55)                       # reflet du ciel en biais
+            if r < 0.06 and y < 0.7:
+                c = mix(c, rgb("8a96a0"), 0.45 * (1 - r / 0.06))
+            cv.px(i, j, c)
     for j in range(h):                              # barreaux
         for bx in (w // 3, 2 * w // 3):
             cv.px(bx, j, PAL["iron_dd"])

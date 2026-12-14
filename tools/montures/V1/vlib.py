@@ -107,6 +107,10 @@ class Model:
         self.bones = {"root": self.root}
         self._n = {}
         self.gains_jeu = {}  # 1.54.8 (V1h) : {zone de teinte_jeu: (gain luma, gain saturation)}, voir appliquer_gains_jeu
+        # 1.54.11 (V1k) : {matiere: (gain luma, gain saturation)}, par matiere plutot que par zone (revue A2j) : un nom
+        # de l'atlas (toutes ses faces, quelle que soit la zone) ou « @suffixe » (les faces peintes en « mat@suffixe »)
+        self.gains_matiere = {}
+        self._derives = set()
 
     # ------------------------------------------------------------ os
     def bone(self, name, parent=None, pivot=(0, 0, 0)):
@@ -194,6 +198,17 @@ class Model:
         """Resout le materiau d'une face : (nom, mode, options)."""
         if m == "null":
             return "null"
+        if isinstance(m, str) and "@" in m:
+            # 1.54.11 (V1k) : matiere derivee « mat@suffixe » : meme motif et meme placage que mat (grain compris),
+            # copie a part dans l'atlas, a son propre gain (gains_matiere["@suffixe"]), voir appliquer_gains_jeu
+            base, suf = m.split("@", 1)
+            r = self._spec(base, face, lo, hi)
+            if r == "null":
+                return r
+            nom = r[0] + "@" + suf
+            self.atlas.materials.setdefault(nom, self.atlas.materials[r[0]])
+            self._derives.add(nom)
+            return (nom,) + tuple(r[1:])
         if isinstance(m, tuple):
             if len(m) == 2:
                 return (m[0], m[1], {})
@@ -260,31 +275,38 @@ class Model:
         chaîne de ses os), comme v2lib (V2j) : chaque face prend le gain de sa zone (écart au gris × gain de saturation,
         puis × gain de luma ; 1 hors des zones corrigées, lueurs exclues). L'atlas n'a pas la place de doubler les grands
         matériaux : chacun prend en place le gain de la zone qui en couvre le plus (en surface), les faces des autres
-        zones une copie du matériau d'origine à leur gain (vtex.Atlas.variantes). Renvoie le nombre de copies."""
-        if not self.gains_jeu:
+        zones une copie du matériau d'origine à leur gain (vtex.Atlas.variantes). Renvoie le nombre de copies.
+        1.54.11 (V1k) : gains par matière (gains_matiere) : une matière nommée y prend son gain sur toutes ses faces, à la
+        place de celui de sa zone ; une matière dérivée « mat@suffixe » est toujours une copie, au gain « @suffixe »."""
+        if not (self.gains_jeu or self.gains_matiere or self._derives):
             return 0
         sys.path.insert(0, os.path.join(ROOT, "tools", "montures"))
         from teinte_jeu import zone_de
-        usage, faces = {}, []
+        usage, faces, var = {}, [], {}
         for bn, b in self.all_boxes():
             chaine, x = [], bn
             while x is not None:
                 chaine.append(x.name)
                 x = x.parent
             z = zone_de(b.name, chaine)
-            g = tuple(self.gains_jeu.get(z, (1.0, 1.0)))
+            gz = tuple(self.gains_jeu.get(z, (1.0, 1.0)))
             taille = b.hi - b.lo
             for f in FACES:
                 spec = b.faces[f]
                 if spec is None or spec == "null" or spec[0].startswith("glow"):
                     continue
+                if "@" in spec[0]:
+                    base_d, suf = spec[0].split("@", 1)
+                    var[spec[0]] = (base_d, tuple(self.gains_matiere.get("@" + suf, (1.0, 1.0))))
+                    continue
+                g = tuple(self.gains_matiere[spec[0]]) if spec[0] in self.gains_matiere else gz
                 ax = FACE_AXES[f][0][0]
                 aire = float(np.prod([taille[k] for k in range(3) if k != ax]))
                 u = usage.setdefault(spec[0], {})
                 u[g] = u.get(g, 0.0) + aire
                 faces.append((b, f, g))
         base = {mat: max(u, key=lambda g: (u[g], g)) for mat, u in usage.items()}
-        var, copie = {}, set()
+        copie = set()
         for b, f, g in faces:
             spec = b.faces[f]
             if g == base[spec[0]]:
@@ -1004,8 +1026,8 @@ def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=Non
     os.makedirs(os.path.join(ASSETS, "textures/item/montures"), exist_ok=True)
     os.makedirs(os.path.join(DATA, "montures"), exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
-    if m.gains_jeu:
-        print("  teinte en jeu (gains par zone) :", m.appliquer_gains_jeu(), "matériaux recopiés")
+    if m.gains_jeu or m.gains_matiere or m._derives:
+        print("  teinte en jeu (gains par zone et par matière) :", m.appliquer_gains_jeu(), "matériaux recopiés")
     im = m.atlas.image()
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)
@@ -1122,7 +1144,10 @@ def lantern(m, parent, idx, hook, w=0.28, gh=0.3, drop=0.06, frame="darkiron", c
             ring=True, swing=None):
     """Lanterne carree suspendue : os lantern_<idx> (pivot = crochet), verre allume dans glow_<idx>.
     swing (1.54.1) : numero du pendule swing_<swing> qui l'enveloppe, de meme pivot (docs/MONTURES.md, « Les choses
-    pendues se balancent ») ; rien ne bouge au repos. Renvoie (os, point haut de la cheminee)."""
+    pendues se balancent ») ; rien ne bouge au repos. Renvoie (os, point haut de la cheminee).
+    1.54.11 (V1k, revue A2j) : chapeau et socle amincis (0,05 + 0,06 + 0,06 -> 0,04 + 0,045 + 0,045) pour un verre plus
+    haut a hauteur de lanterne presque egale ; les appelants passent un gh 25 % plus grand qu'avant (bache : 18 %, pour le
+    cone de balancement)."""
     hook = np.array(hook, float)
     hx, hz = hook[0], hook[2]
     if swing is not None:
@@ -1137,12 +1162,13 @@ def lantern(m, parent, idx, hook, w=0.28, gh=0.3, drop=0.06, frame="darkiron", c
     # chapeau : bouton, pyramide a deux etages, toit
     m.box(b, "bouton", (hx - 0.035, y - 0.04, hz - 0.035), (hx + 0.035, y, hz + 0.035), cap)
     y -= 0.04
-    m.box(b, "chapeau2", (hx - w * 0.29, y - 0.05, hz - w * 0.29), (hx + w * 0.29, y, hz + w * 0.29), cap)
-    m.cbox(b, "chapeau2", (hx, y - 0.025, hz), (w * 0.5, 0.04, w * 0.5), cap, rot=(0, 45, 0))
-    y -= 0.05
-    m.box(b, "chapeau", (hx - w * 0.58, y - 0.06, hz - w * 0.58), (hx + w * 0.58, y, hz + w * 0.58), cap)
-    m.cbox(b, "chapeau", (hx, y - 0.03, hz), (w * 0.98, 0.05, w * 0.98), cap, rot=(0, 45, 0))  # 1.50.2 : chapeau rond
-    y -= 0.06
+    t2, t1, ts = 0.04, 0.045, 0.045                 # 1.54.11 : epaisseurs du chapeau (deux etages) et du socle
+    m.box(b, "chapeau2", (hx - w * 0.29, y - t2, hz - w * 0.29), (hx + w * 0.29, y, hz + w * 0.29), cap)
+    m.cbox(b, "chapeau2", (hx, y - t2 / 2, hz), (w * 0.5, t2 * 0.8, w * 0.5), cap, rot=(0, 45, 0))
+    y -= t2
+    m.box(b, "chapeau", (hx - w * 0.58, y - t1, hz - w * 0.58), (hx + w * 0.58, y, hz + w * 0.58), cap)
+    m.cbox(b, "chapeau", (hx, y - t1 / 2, hz), (w * 0.98, t1 * 0.84, w * 0.98), cap, rot=(0, 45, 0))  # 1.50.2 : rond
+    y -= t1
     top_glass = y
     g = m.bone("glow_%d" % idx, b, (hx, top_glass - gh / 2, hz))
     m.box(g, "glow_verre", (hx - w * 0.45, top_glass - gh, hz - w * 0.45), (hx + w * 0.45, top_glass, hz + w * 0.45),
@@ -1152,11 +1178,11 @@ def lantern(m, parent, idx, hook, w=0.28, gh=0.3, drop=0.06, frame="darkiron", c
         for sz in (-1, 1):
             cx, cz = hx + sx * w * 0.47, hz + sz * w * 0.47
             m.box(b, "montant", (cx - 0.024, top_glass - gh, cz - 0.024), (cx + 0.024, top_glass, cz + 0.024), frame)
-    m.box(b, "socle", (hx - w * 0.55, top_glass - gh - 0.06, hz - w * 0.55),
+    m.box(b, "socle", (hx - w * 0.55, top_glass - gh - ts, hz - w * 0.55),
           (hx + w * 0.55, top_glass - gh, hz + w * 0.55), cap)
-    m.cbox(b, "socle", (hx, top_glass - gh - 0.03, hz), (w * 0.94, 0.05, w * 0.94), cap, rot=(0, 45, 0))
-    m.box(b, "goutte", (hx - w * 0.2, top_glass - gh - 0.1, hz - w * 0.2),
-          (hx + w * 0.2, top_glass - gh - 0.06, hz + w * 0.2), cap)
+    m.cbox(b, "socle", (hx, top_glass - gh - ts / 2, hz), (w * 0.94, ts * 0.84, w * 0.94), cap, rot=(0, 45, 0))
+    m.box(b, "goutte", (hx - w * 0.2, top_glass - gh - ts - 0.04, hz - w * 0.2),
+          (hx + w * 0.2, top_glass - gh - ts, hz + w * 0.2), cap)
     return b, np.array([hx, hook[1] - 0.07 - drop, hz])
 
 

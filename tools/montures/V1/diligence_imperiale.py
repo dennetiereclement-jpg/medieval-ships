@@ -1,11 +1,14 @@
 """Monture 13 -- DILIGENCE IMPERIALE (1.50.0, equipe V1) : habitacle ferme d'acajou richement dore : montants d'angle
 dores, moulures dorees autour des vitres, des panneaux et de la porte, corniche debordante a angles dores, vitraux et
 rideaux rouges drapes de part et d'autre de chaque vitre (cloth_*), porte vitree au milieu de chaque flanc sous un grand
-medaillon dore au lion en saillie (il deborde sur la corniche), trois marches dorees sous chaque porte (les seules
+medaillon dore au lion en saillie (il deborde sur la corniche), deux marches dorees sous chaque porte (les seules
 marches permises), galerie de toit a balustres et grosses boules dorees aux coins, chargee de bagages, quatre lanternes
 dorees allumees aux angles ; depuis la 1.50.1 la caisse est basse, posee entre des roues cerclees de fer montees a
 l'exterieur des flancs sur des fusees dorees (les roues avant braquent chacune sur sa fusee : steer_fl, steer_fr),
 coffre avant et banquette du cocher, porte-bagages arriere, timon entre deux chevaux (shaft) ; aucune banniere pendante.
+
+1.54.11 (V1k, revue A2j) : galerie de toit en rondins plus epais (elle se lisait comme une dentelle), deux marches
+pleines au lieu de trois plaques, lanternes plus claires (verre plus haut, sans cadre).
 
 Attelage : 2 cheval_mecanique de part et d'autre du timon (hitch_0 a gauche, hitch_1 a droite).
 Places : 5 (seat_0 cocher sur le coffre avant ; seat_1 a seat_4 dans l'habitacle, deux banquettes face a face).
@@ -182,16 +185,22 @@ def build():
         m.box(body, "angle_dore", (lo, YE - 0.06, z - 0.07), (hi, YK + 0.12, z + 0.07), "gold")
     yr = YK + ROOF_RISE                 # la galerie et les bagages posent sur le faite de la voute
     rz = (-1.28, 0.0, 1.32)
+    # 1.54.11 (V1k, revue A2j) : sections en px vus en jeu (x resserre de KX ensuite, y inchange au-dessus des parois) :
+    # rambarde et lisse 1,4 x 1,6 px, montants 2,0 x 2,0, balustres 1,0 x 1,0 (avant : 0,8 x 1,0, 0,7 x 0,6, 1,1 x 1,3,
+    # 0,6 x 0,7 ; la revue demandait 1,6 et 1,8 : les flancs des lisses et des montants seraient a 0,1 px, l'audit veut
+    # 1/64 de bloc) ; les boules et la barre haute etaient deja justes
+    gx = lambda px: px / 16.0 / KX / 2      # noqa: E731  demi-largeur en x (repere avant resserrement)
+    gz = lambda px: px / 16.0 / 2           # noqa: E731  demi-largeur en y ou z
     def balustre(x, z):         # 1.51 : barreaux de laiton espaces, comme la galerie de la photo
-        m.box(body, "balustre", (x - 0.022, yr, z - 0.022), (x + 0.022, yr + 0.2, z + 0.022), "brass")
+        m.box(body, "balustre", (x - gx(1.0), yr + 0.03, z - gz(1.0)), (x + gx(1.0), yr + 0.18, z + gz(1.0)), "brass")
 
     for sx in (-1, 1):
         for z in rz:
             corner = z != 0.0
-            m.box(body, "montant_galerie", (sx * 0.9 - 0.04, YK + 0.06, z - 0.04),
-                  (sx * 0.9 + 0.04, yr + 0.32, z + 0.04), "trim" if corner else "mbeam")
+            m.box(body, "montant_galerie", (sx * 0.9 - gx(2.0), YK + 0.06, z - gz(2.0)),
+                  (sx * 0.9 + gx(2.0), yr + 0.32, z + gz(2.0)), "trim" if corner else "mbeam")
             if corner:      # grosse boule doree (deux carres croises) sur un collet
-                m.box(body, "collet", (sx * 0.9 - 0.06, yr + 0.32, z - 0.06), (sx * 0.9 + 0.06, yr + 0.36, z + 0.06),
+                m.box(body, "collet", (sx * 0.9 - 0.095, yr + 0.32, z - 0.085), (sx * 0.9 + 0.095, yr + 0.36, z + 0.085),
                       "gold")
                 m.cbox(body, "boule", (sx * 0.9, yr + 0.45, z), (0.17, 0.18, 0.17), "gold")
                 m.box(body, "boule_bout", (sx * 0.9 - 0.03, yr + 0.55, z - 0.03), (sx * 0.9 + 0.03, yr + 0.6, z + 0.03),
@@ -202,16 +211,16 @@ def build():
                 m.box(body, "pommeau_bout", (sx * 0.9 - 0.035, yr + 0.45, z - 0.035),
                       (sx * 0.9 + 0.035, yr + 0.5, z + 0.035), "gold")
         for z0, z1 in zip(rz[:-1], rz[1:]):
-            m.box(body, "rambarde", (sx * 0.9 - 0.03, yr + 0.2, z0 + 0.04), (sx * 0.9 + 0.03, yr + 0.26, z1 - 0.04),
+            m.box(body, "rambarde", (sx * 0.9 - gx(1.4), yr + 0.18, z0 + 0.04), (sx * 0.9 + gx(1.4), yr + 0.28, z1 - 0.04),
                   "brassb")
-            m.box(body, "lisse_galerie", (sx * 0.9 - 0.025, yr - 0.04, z0 + 0.04),
-                  (sx * 0.9 + 0.025, yr, z1 - 0.04), "brassb")
+            m.box(body, "lisse_galerie", (sx * 0.9 - gx(1.4), yr - 0.07, z0 + 0.04),
+                  (sx * 0.9 + gx(1.4), yr + 0.03, z1 - 0.04), "brassb")
             nb = int(round((z1 - z0) / 0.42))
             for j in range(1, nb):
                 balustre(sx * 0.9, z0 + (z1 - z0) * j / nb)
     for z in (rz[0], rz[-1]):
-        m.box(body, "rambarde_t", (-0.86, yr + 0.2, z - 0.03), (0.86, yr + 0.26, z + 0.03), "brassb")
-        m.box(body, "lisse_galerie_t", (-0.86, yr - 0.04, z - 0.06), (0.86, yr + 0.03, z + 0.06), "brassb")
+        m.box(body, "rambarde_t", (-0.84, yr + 0.18, z - gz(1.4)), (0.84, yr + 0.28, z + gz(1.4)), "brassb")
+        m.box(body, "lisse_galerie_t", (-0.84, yr - 0.07, z - gz(1.4)), (0.84, yr + 0.03, z + gz(1.4)), "brassb")
         for j in range(1, 4):
             balustre(-0.9 + 1.8 * j / 4, z)
     # 1.51 : bagages en ballots sangles comme sur la photo (plus de caisse ni de malle sur la galerie)
@@ -262,7 +271,7 @@ def build():
             m.box(body, "potence_bout", hook + [-0.04, 0.0, -0.04], hook + [0.04, 0.08, 0.04], "gold")
     for i, (sx, sz, z) in enumerate([(sx, sz, z) for sx in (-1, 1) for sz, z in ((-1, ZC0 - 0.12), (1, ZC1 + 0.12))]):
         hook = (sx * (XK + 0.24 + HK_DX), YE - 0.03, z + sz * (0.16 + HK_DZ))
-        lb, top = L.lantern(m, body, i, hook, w=0.3, gh=0.34, drop=0.02, frame="gold", cap="brass", swing=i)
+        lb, top = L.lantern(m, body, i, hook, w=0.3, gh=0.425, drop=0.02, frame="gold", cap="brass", swing=i)
         m.marker("smoke_%d" % i, top + [0, 0.04, 0], body)
 
     # -------------------------------------------------- banquettes interieures et places
@@ -328,13 +337,14 @@ def build():
         L.wheel(m, root, "wheel_b" + sd, (sx * WXN, RN, ZRN), RN, width=WWN, n_rim=10, spokes=6, rim_h=0.13,
                 hub_s=0.34, side=sx, spoke_w=0.08, mat_hub="gold")
 
-    # -------------------------------------------------- trois marches dorees sous chaque porte (jusqu'au sol)
-    for k, (y, xo) in enumerate(((0.56, 0.2), (0.38, 0.34), (0.2, 0.48))):     # 1.53 : larges comme sur la photo
-        sym(body, "marche", xw, xw + xo, y - 0.07, y, -0.33, 0.33, {"all": "gold", "up": "brassplate"})
-        sym(body, "nez_marche", xw + xo - 0.04, xw + xo + 0.02, y - 0.09, y + 0.02, -0.35, 0.35, "trim")
-        for z in (-0.29, 0.29):
-            sym(body, "limon", xw + xo - 0.1, xw + xo - 0.06, y, y + (0.06 if k == 0 else 0.11), z - 0.025,
-                z + 0.025, "brass")
+    # -------------------------------------------------- marches dorees sous chaque porte
+    # 1.54.11 (V1k, revue A2j) : deux marches pleines d'environ 2,45 px en escalier, de y 4,4 a 6,85 px et de 6,85 px au
+    # soubassement de la caisse (9,28 px ; la revue disait 9,6, le bas des parois : la marche y collerait au soubassement,
+    # face contre face), au lieu de trois plaques de 1,1 px jusqu'a 1,8 px du sol ; nez dore a chaque marche
+    ysb = fy(YC + 0.06)                         # dessous du soubassement
+    for (y0, y1, xo) in ((6.85 / 16, ysb, 0.2), (4.4 / 16, 6.85 / 16, 0.36)):
+        sym(body, "marche", xw, xw + xo, y0, y1, -0.33, 0.33, {"all": "gold", "up": "brassplate"})
+        sym(body, "nez_marche", xw + xo - 0.035, xw + xo + 0.02, y1 - 0.04, y1 + 0.02, -0.35, 0.35, "trim")
 
     # -------------------------------------------------- timon entre les deux chevaux, volee sous le coffre avant
     zp = -1.85

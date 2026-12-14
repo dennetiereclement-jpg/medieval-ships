@@ -365,8 +365,11 @@ class MonturesV1Test {
 		}
 	}
 
-	/** 1.54.1 (V1d) : les pendules {@code swing_*} de chaque véhicule (lanternes, caisse de la grue, chaîne du fourgon). */
-	private static final Map<String, Integer> SWINGS = Map.of("charrette_voyage", 1, "chariot_bache", 6, "diligence_imperiale", 4,
+	/**
+	 * 1.54.1 (V1d) : les pendules {@code swing_*} de chaque véhicule (lanternes, caisse de la grue, chaîne du fourgon). 1.54.11 (V1k) :
+	 * quatre lanternes séparées sur le bâché au lieu de six jointives.
+	 */
+	private static final Map<String, Integer> SWINGS = Map.of("charrette_voyage", 1, "chariot_bache", 4, "diligence_imperiale", 4,
 			"chariot_grue", 5, "fourgon_blinde", 4);
 
 	/**
