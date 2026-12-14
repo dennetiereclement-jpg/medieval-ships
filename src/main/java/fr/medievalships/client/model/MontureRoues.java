@@ -3,6 +3,7 @@ package fr.medievalships.client.model;
 import java.util.List;
 
 import fr.medievalships.core.monture.MontureFiche;
+import fr.medievalships.core.monture.MontureModelInfo;
 
 /**
  * 1.53.0 (équipe R) : un véhicule sur le vrai sol, lu sur son modèle : ses appuis sont ses roues {@code wheel_*} (le sol sous
@@ -73,6 +74,11 @@ public final class MontureRoues {
 	final double[] skidLo, skidHi;
 	/** Par os de direction : son pivot (x, z ; blocs). */
 	final double[] steerX, steerZ;
+	/**
+	 * 1.54.0 : le z de l'essieu arrière (blocs ; 0 sans roue), le pivot du véhicule au serveur
+	 * ({@code MontureMotion.pivotZ}) : le centre du virage est sur cette ligne, les roues avant braquent depuis lui.
+	 */
+	final double axleZ;
 	/** Par brancard : son bout (x, y, z ; blocs) et sa longueur devant son pivot (blocs ; 0 : pas de bout lu). */
 	final double[][] shaftTip;
 	final double[] shaftLen;
@@ -185,6 +191,15 @@ public final class MontureRoues {
 		hitch = h;
 		n = m;
 		pitchFree = m > 0 && (zHi - zLo >= 0.15 || h >= 0);
+		double[] wz = new double[m];
+		java.util.Arrays.fill(wz, Double.NaN);
+		for (int i = 0; i < m; i++) {
+			if (wheelOf[i] >= 0) {
+				wz[i] = z[i];
+			}
+		}
+		double axle = MontureModelInfo.rearAxle(wz);
+		axleZ = Double.isFinite(axle) ? axle : 0;
 		steerX = new double[steers.size()];
 		steerZ = new double[steers.size()];
 		for (int i = 0; i < steers.size(); i++) {
@@ -966,9 +981,9 @@ public final class MontureRoues {
 			return asked;
 		}
 		double om = Math.toRadians(clamp(s.turn, -45, 45));
-		double along = s.speed + om * steerX[i];
-		double kin = Math.abs(along) < 1e-5 ? Math.signum(om * steerZ[i]) * MontureRig.STEER_MAX
-				: Math.toDegrees(Math.atan(om * steerZ[i] / along));
+		double along = s.speed + om * steerX[i], lever = steerZ[i] - axleZ; // 1.54.0 : depuis l'essieu arrière, le pivot
+		double kin = Math.abs(along) < 1e-5 ? Math.signum(om * lever) * MontureRig.STEER_MAX
+				: Math.toDegrees(Math.atan(om * lever / along));
 		kin = clamp(kin, -MontureRig.STEER_MAX, MontureRig.STEER_MAX);
 		return w * kin + (1 - w) * asked;
 	}

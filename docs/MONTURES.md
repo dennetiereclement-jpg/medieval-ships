@@ -305,7 +305,8 @@ fixes : le même mouvement à 30 et à 144 images par seconde. La selle suit le 
 
 **Roues, direction, brancards.** Chaque roue tourne exactement du chemin de son point de contact : la distance, le virage
 (la roue extérieure plus que l'intérieure), la pente comprise. Les roues avant braquent selon le vrai virage à l'endroit de
-leur pivot (l'intérieure plus que l'extérieure, ±30°) ; à l'arrêt, selon la direction demandée. Les brancards ou le timon
+leur pivot (l'intérieure plus que l'extérieure, ±30°), depuis l'essieu arrière en 1.54.0 ; à l'arrêt, selon la direction
+demandée. Les brancards ou le timon
 vont chercher le poitrail des animaux attelés posés sur leur sol (±18°) : dans une pente, l'attelage et le véhicule restent
 liés. Les patins suivent leurs deux bouts (±12°).
 
@@ -426,7 +427,7 @@ L'effort monte vite (0,2 s) et retombe lentement (0,8 s) ; la retenue monte en 0
 de `CaravanSlope` (montée par bloc parcouru) : l'effort commence à 6 % de pente et il est entier à 40 %. Le démarrage
 compte en part de l'accélération de la fiche du véhicule (entier à la moitié de celle-ci), et il pèse deux fois moins à
 pleine course. Le poids du véhicule pour son attelage (0..1) se lit dans les fiches : moitié son accélération rapportée à celle de
-ses bêtes, moitié son volume par bête. La charrette est la plus légère (0,3 environ) ; viennent ensuite le traîneau (0,4),
+ses bêtes, moitié le volume de son corps par bête (sans les brancards ni le timon, qui ne pèsent rien). La charrette est la plus légère (0,3 environ) ; viennent ensuite le traîneau (0,4),
 puis la diligence (0,5), puis le marchand, la grue, le fourgon et le bâché (0,7 à 0,8). La phase de l'animal avance avec
 la même foulée raccourcie que celle que la pose lit, si bien que ses pieds posés ne glissent pas. Tout passe par
 `MontureRig` (le corps penché, l'accroupi de `MontureAllure`, l'encolure, la tête, les oreilles), avant la butée de la
@@ -473,10 +474,43 @@ plusieurs passes dessinent la monture. Le rendu garde le sol de chaque animal at
 - `MontureSillageTest` : la particule selon le sol, le débit selon la vitesse, le plafond et le budget ;
 - `MontureRouesTest` : la tête sondée par la pose ; le patin posé sur le relief, jusqu'à 1 px.
 
+**Le pivot et la boîte des véhicules.** Le pivot est le point autour duquel le serveur fait tourner un véhicule
+(`MontureMotion.pivotZ`) ; jusqu'en 1.53.3, il était estimé à 28 % de la longueur du modèle derrière son centre. Cette
+longueur comprenait les brancards et le timon, si bien que le pivot avançait quand on les allongeait. En 1.54.0 :
+
+- un véhicule à roues tourne autour de son **essieu arrière réel**, lu dans les pivots des roues `wheel_*`
+  (`MontureModelInfo.rearAxleZ`) : l'essieu arrière d'un chariot à quatre roues, l'essieu unique de la charrette, la roue
+  arrière de la moto. Les roues fixes y roulent sans glisser de côté, et le rendu braque les roues avant depuis ce même
+  essieu (`MontureRoues.axleZ`) ;
+- le traîneau garde l'ancienne règle, prise sur ses patins seuls (leur centre moins 28 % de leur longueur) ;
+- un véhicule sans roue ni patin garde l'ancienne règle, sur la boîte du corps.
+
+La boîte du corps (`MontureModelInfo.bodyBounds`) ne compte plus les os `shaft`, `shaft_*` ni ce qu'ils portent. Les bêtes
+gardent leurs boîtes. Le timon, entre la caisse et les bêtes, n'a pas de boîte : un joueur ne se cogne jamais à une monture,
+et les points de sol d'une boîte sous le timon feraient monter la caisse sur une marche qu'elle ne touche pas. L'encombrement
+de toutes les boîtes (avec les bêtes) ne change pour aucun véhicule ; le cadrage de la vue de pilotage le lit, et il reste
+donc le même. Le son du roulement et le poids de l'effort lisent aussi le corps sans brancards. En blocs (l'avant vers +z),
+entre la 1.53.3 et la 1.54.0 :
+
+| Véhicule | Pivot avant | Pivot après | Boîte du corps avant | Boîte du corps après |
+|---|---|---|---|---|
+| Chariot bâché | −0,38 | −1,15 | −1,93 à 5,10 | −1,93 à 2,75 |
+| Chariot grue | −1,15 | −1,30 | −2,97 à 5,31 | −2,97 à 2,66 |
+| Chariot marchand | −0,47 | −0,81 | −1,76 à 4,10 | −1,76 à 2,16 |
+| Chariot à voile | −1,28 | −1,44 | −2,34 à 2,50 | sans changement |
+| Charrette | −0,07 | −0,48 | −1,27 à 4,19 | −1,27 à 1,84 |
+| Diligence | −0,39 | −1,05 | −1,98 à 5,27 | −1,98 à 2,42 |
+| Fourgon blindé | −0,08 | −1,15 | −1,86 à 6,22 | −1,86 à 3,11 |
+| Locomobile | −1,08 | −1,38 | −2,13 à 2,66 | sans changement |
+| Moto | −0,66 | −1,22 | −1,38 à 1,89 | sans changement |
+| Traîneau | −0,60 (−1,12 avant le timon long) | −1,00 | −2,13 à 4,81 | −2,13 à 2,32 |
+
 **Limites (1.54.0).** Personne n'a rien vu en jeu. Ces fichiers ne se compilent qu'en intégration : le tick de l'effort
 (`MontureEntity`), son branchement et celui du sol de la tête dans le rendu (`MontureRenderer`), les particules
 (`MontureClientFx`) et le gué (`MontureVieClient`). L'effort ne connaît que la pente de la route, pas la charge réelle des
-coffres.
+coffres. Le pivot et la boîte sont vérifiés par `MonturePivotTest` et `MontureEssieuTest` (JUnit) : le pivot ne bouge pas
+quand on allonge les brancards, il est sur l'essieu, et le rendu tourne autour du même pivot que le serveur. En jeu, un
+attelage qui tourne sur place balaie maintenant plus large autour de son essieu arrière : personne ne l'a vu.
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 

@@ -42,6 +42,14 @@ public final class MontureModelInfo {
 	 * tendue gagne sur sa hauteur au repos (rapport ≥ 1).
 	 */
 	private double legLength, legReach, legSlack = 1;
+	/**
+	 * 1.54.0 (équipe R) : l'encombrement du corps, sans les brancards ni le timon (les os {@code shaft}, {@code shaft_*} et ce
+	 * qu'ils portent) ; le pivot de chaque roue (la plus extérieure de son groupe : son essieu) ; l'étendue en z des patins
+	 * {@code skid_*} ({min, max}, null sans patin).
+	 */
+	private double[] bodyBounds;
+	private Map<String, double[]> wheelCenters = Map.of();
+	private double[] skidSpan;
 
 	private MontureModelInfo(Set<String> bones, double[][] seats, Map<Integer, double[]> hitches, List<double[]> smokes, double[] bounds,
 			Map<String, Double> wheelRadii, int cubes) {
@@ -102,6 +110,10 @@ public final class MontureModelInfo {
 		}
 		MontureModelInfo info = new MontureModelInfo(Collections.unmodifiableSet(w.bones), seats, Collections.unmodifiableMap(new TreeMap<>(w.hitches)),
 				Collections.unmodifiableList(new ArrayList<>(w.smokes.values())), bounds, Collections.unmodifiableMap(radii), w.cubes);
+		info.bodyBounds = w.bodyMin[0] > w.bodyMax[0] ? bounds
+				: new double[] {w.bodyMin[0], w.bodyMin[1], w.bodyMin[2], w.bodyMax[0], w.bodyMax[1], w.bodyMax[2]};
+		info.wheelCenters = Collections.unmodifiableMap(w.wheelCenters);
+		info.skidSpan = w.skidSpan[0] <= w.skidSpan[1] ? w.skidSpan.clone() : null;
 		double shortest = Double.MAX_VALUE, far = 0, slack = Double.MAX_VALUE;
 		for (double[] l : w.legs.values()) {
 			if (l[3] < l[1]) {
@@ -179,6 +191,68 @@ public final class MontureModelInfo {
 	/** La longueur (z) de l'encombrement. */
 	public double length() {
 		return bounds[5] - bounds[2];
+	}
+
+	/**
+	 * 1.54.0 (équipe R) : l'encombrement du corps {minX, minY, minZ, maxX, maxY, maxZ}, sans les brancards ni le timon (les os
+	 * {@code shaft}, {@code shaft_*} et tout ce qu'ils portent) : la boîte d'un véhicule ne s'allonge pas avec eux. Celui de
+	 * {@link #bounds} sans brancard (un animal, un véhicule autonome).
+	 */
+	public double[] bodyBounds() {
+		return bodyBounds;
+	}
+
+	/** 1.54.0 (équipe R) : la longueur (z) du corps, sans les brancards ni le timon. */
+	public double bodyLength() {
+		return bodyBounds[5] - bodyBounds[2];
+	}
+
+	/** 1.54.0 (équipe R) : le pivot {x, y, z} de chaque roue {@code wheel_*} (la plus extérieure de son groupe : son moyeu). */
+	public Map<String, double[]> wheelCenters() {
+		return wheelCenters;
+	}
+
+	/** 1.54.0 (équipe R) : l'étendue en z des cubes des patins {@code skid_*} {min, max}, ou null sans patin. */
+	public double[] skidSpan() {
+		return skidSpan;
+	}
+
+	/**
+	 * 1.54.0 (équipe R) : le z de l'essieu arrière (blocs), NaN sans roue : la moyenne des roues à moins de
+	 * {@link #AXLE_TOLERANCE} de la plus en arrière. L'essieu unique d'une charrette, la roue arrière d'une moto.
+	 */
+	public double rearAxleZ() {
+		double[] zs = new double[wheelCenters.size()];
+		int i = 0;
+		for (double[] c : wheelCenters.values()) {
+			zs[i++] = c[2];
+		}
+		return rearAxle(zs);
+	}
+
+	/** Les roues d'un même essieu ne sont pas à plus de 15 cm l'une de l'autre en long. */
+	public static final double AXLE_TOLERANCE = 0.15;
+
+	/** Le z de l'essieu arrière parmi ces z de roues (le même calcul pour le serveur et pour le rendu) ; NaN sans roue. */
+	public static double rearAxle(double[] zs) {
+		double lo = Double.MAX_VALUE;
+		for (double z : zs) {
+			if (Double.isFinite(z)) {
+				lo = Math.min(lo, z);
+			}
+		}
+		if (lo == Double.MAX_VALUE) {
+			return Double.NaN;
+		}
+		double sum = 0;
+		int n = 0;
+		for (double z : zs) {
+			if (Double.isFinite(z) && z < lo + AXLE_TOLERANCE) {
+				sum += z;
+				n++;
+			}
+		}
+		return sum / n;
 	}
 
 	/** Le rayon d'une roue (os {@code wheel_*}, la moitié de sa hauteur), ou {@code def}. */
@@ -261,6 +335,12 @@ public final class MontureModelInfo {
 		final double[] max = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
 		/** Par roue : {yMin, yMax} de ses cubes (blocs). */
 		final Map<String, double[]> wheelSpan = new LinkedHashMap<>();
+		/** 1.54.0 : le corps sans les brancards, le pivot de chaque roue, l'étendue en z des patins. */
+		final double[] bodyMin = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
+		final double[] bodyMax = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+		final Map<String, double[]> wheelCenters = new LinkedHashMap<>();
+		final double[] skidSpan = {Double.MAX_VALUE, -Double.MAX_VALUE};
+		private boolean inShaft, inSkid;
 		/** 1.51.0 : par patte {@code leg_*} : {x, y, z} de son pivot, le bas de ses cubes, {y, z} du pivot de son genou (blocs). */
 		final Map<String, double[]> legs = new LinkedHashMap<>();
 		private String leg;
@@ -289,10 +369,16 @@ public final class MontureModelInfo {
 			if (name.startsWith("wheel_")) {
 				w = name;
 				wheelSpan.putIfAbsent(name, new double[] {Double.MAX_VALUE, -Double.MAX_VALUE});
+				if (wheel == null) {
+					wheelCenters.putIfAbsent(name, o);
+				}
 			}
 			if (g.has("visibility") && g.get("visibility").isJsonPrimitive() && !g.get("visibility").getAsBoolean()) {
 				return;
 			}
+			boolean outerShaft = inShaft, outerSkid = inSkid;
+			inShaft |= name.equals("shaft") || name.startsWith("shaft_");
+			inSkid |= name.startsWith("skid_");
 			String outer = leg;
 			if (leg == null && LEGS.contains(name) && !legs.containsKey(name)) {
 				leg = name;
@@ -312,6 +398,8 @@ public final class MontureModelInfo {
 				}
 			}
 			leg = outer;
+			inShaft = outerShaft;
+			inSkid = outerSkid;
 		}
 
 		void cube(JsonObject el, String wheel) {
@@ -325,6 +413,16 @@ public final class MontureModelInfo {
 			for (int i = 0; i < 3; i++) {
 				min[i] = Math.min(min[i], Math.min(a[i], b[i]));
 				max[i] = Math.max(max[i], Math.max(a[i], b[i]));
+			}
+			if (!inShaft) {
+				for (int i = 0; i < 3; i++) {
+					bodyMin[i] = Math.min(bodyMin[i], Math.min(a[i], b[i]));
+					bodyMax[i] = Math.max(bodyMax[i], Math.max(a[i], b[i]));
+				}
+			}
+			if (inSkid) {
+				skidSpan[0] = Math.min(skidSpan[0], Math.min(a[2], b[2]));
+				skidSpan[1] = Math.max(skidSpan[1], Math.max(a[2], b[2]));
 			}
 			if (wheel != null) {
 				double[] s = wheelSpan.get(wheel);

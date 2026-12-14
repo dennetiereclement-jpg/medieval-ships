@@ -26,6 +26,8 @@ public final class MontureEffort {
 	static final double CRUISE = 0.15;
 	/** Ce que la foulée perd en plein effort et en pleine retenue (parts de la foulée), et la plus courte. */
 	public static final double STRIDE_PULL = 0.2, STRIDE_HOLD = 0.12, STRIDE_MIN = 0.7;
+	/** Le volume du corps du véhicule par bête (rapporté à celui d'une bête) d'où il pèse, et ce qu'il lui faut de plus pour peser tout. */
+	static final double MASS_FROM = 0.3, MASS_SPAN = 3.0;
 
 	private double pull, hold, lastPull, lastHold;
 	private final double[] want = new double[2];
@@ -118,7 +120,8 @@ public final class MontureEffort {
 	/**
 	 * Le poids d'un véhicule pour son attelage (0 : rien ; 1 : très lourd), lu une fois sur les fiches et les modèles : ce que
 	 * le véhicule ralentit ses animaux (son accélération et sa course rapportées aux leurs) et sa taille pour chacun d'eux (le
-	 * volume de son modèle rapporté au leur). La charrette est légère, le fourgon et le chariot bâché sont lourds.
+	 * volume de son corps rapporté au leur ; 1.54.0 : sans les brancards ni le timon, qui ne pèsent rien). La charrette est
+	 * légère, le fourgon et le chariot bâché sont lourds.
 	 *
 	 * @param vi l'encombrement du modèle du véhicule (null : inconnu) et {@code ai} celui de l'animal
 	 */
@@ -130,9 +133,9 @@ public final class MontureEffort {
 		double runR = animal.vitesse().course() > 0 ? vehicle.vitesse().course() / animal.vitesse().course() : 1;
 		double slow = clamp((1 - clamp(accR, 0, 1.5) * clamp(runR, 0, 1.5)) / 0.5, 0, 1);
 		double mass = 0.5;
-		double vv = vi == null ? 0 : volume(vi.bounds()), va = ai == null ? 0 : volume(ai.bounds());
+		double vv = vi == null ? 0 : volume(vi.bodyBounds()), va = ai == null ? 0 : volume(ai.bodyBounds()); // sans brancards ni timon
 		if (vv > 0 && va > 0) {
-			mass = clamp((vv / va / Math.max(1, vehicle.animaux()) - 0.5) / 4.5, 0, 1);
+			mass = clamp((vv / va / Math.max(1, vehicle.animaux()) - MASS_FROM) / MASS_SPAN, 0, 1);
 		}
 		return clamp(0.5 * slow + 0.5 * mass, 0, 1);
 	}
