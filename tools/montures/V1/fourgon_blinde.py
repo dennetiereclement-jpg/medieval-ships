@@ -19,6 +19,9 @@ import vlib as L  # noqa: E402
 import vtex  # noqa: E402
 
 MID = "fourgon_blinde"
+# 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
+# au-delà de 20 %, zones stables d'au moins 5 % : corps L 0,69 et S 1,49 (métal : S 1,20, au seuil)
+GAINS_JEU = {"corps": (0.846, 1.246)}
 R = 0.5
 WX = 0.82                    # plan median des roues, sous la caisse, derriere les jupes (fusees directrices)
 WW = 0.3
@@ -43,6 +46,7 @@ HEAD = 1.32                  # haut de la tete d'un joueur assis au-dessus du re
 
 def build():
     m = L.Model(MID, vtex.Atlas(15))
+    m.gains_jeu = GAINS_JEU
     root = m.root
     body = m.bone("body", root, (0, YC, 0))
 

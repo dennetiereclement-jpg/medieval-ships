@@ -46,7 +46,7 @@ import numpy as np
 
 import montlib
 from pieces import SIDES, arc_band, arc_plates, bedroll, saddle
-from rond_v1 import bloc, masse, metal_propre, peindre, pied, touffe_ronde, troncon
+from rond_v1 import bloc, gains_jeu, masse, metal_propre, peindre, pied, touffe_pointue, troncon
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
 import scintillement  # noqa: E402  (1.53.5 : faces confondues, outil partagé de l'équipe V1)
@@ -79,12 +79,16 @@ HEAD_PIV = (0, 21.8, -18.4)                 # pivot à la base du crâne
 HEAD_W, HEAD_H, HEAD_D = 13.2, 10.0, 10.6   # crâne : largeur, hauteur, profondeur
 HEAD_Y0, HEAD_ZF = 17.2, -29.2              # bas du crâne, face avant
 JAW_ZB = -24.0                              # 1.53.5 : arrière de la mâchoire, sous le crâne ; charnière à son haut
-MUZ_W, MUZ_D, MUZ_TOP = 7.0, 7.0, 4.6       # museau : largeur, avancée, dessus (au-dessus du bas du crâne)
+MUZ_W, MUZ_D, MUZ_TOP = 7.0, 5.0, 4.6       # museau : largeur, avancée, dessus (au-dessus du bas du crâne) ; 1.54.8 (V1h,
+#                                             revue V2i) : 2 px plus court (7 avant)
 NEZ = (5.4, 2.4, 2.4)                       # truffe : largeur, hauteur, profondeur
 OEIL = (2.4, 1.8)                           # yeux : largeur, hauteur
 EAR_W, EAR_H, EAR_T, EAR_Z, EAR_ROLL = 4.8, 6.0, 2.4, -26.2, 8.0   # oreilles (pivots des os)
 OREILLE = (5.0, 6.8, 2.4, 1.4)              # 1.53 (V1b) : oreilles de la photo (largeur, hauteur, épaisseur, avancée)
 JOUE = 2.0                                  # 1.54.6 (V1g) : élargissement des joues, de chaque côté
+# 1.54.8 (V1h) : gains par zone (luma, saturation) ; mesurés : tête S 3,41, selle S 0,78, métal L 0,66 (corps et pattes :
+# mesure instable, à l'œil seulement)
+GAINS_JEU = {"tete": (1.0, 2.205), "selle": (1.0, 0.892), "metal": (0.832, 1.0)}
 TB = (2.4, 2.2)        # demi-section du bout de la queue
 TAIL = ((0, 22.6, Z1 + 0.2), (0, 21.6, Z1 + 4.4), (0, 17.0, Z1 + 6.4), (0, 12.6, Z1 + 6.4))   # pivots tail, tail_2, tail_3, bout
 
@@ -283,7 +287,8 @@ def build():
          base=FUR_CLAIR)
     poil(masse(m, neck, "collerette", (0, 25.0 - COLL_DY, -15.6), (9.8 * COLL_KX, 8.2 - COLL_DY, 4.8), "fur", sec=12, bouts=(0.4, 0.45)),
          y_dos=25.0, dt=-0.5, dens=0.6)
-    # trois rangs réguliers de touffes arrondies qui se recouvrent, couchées vers l'arrière et un peu vers l'extérieur
+    # trois rangs réguliers de touffes arrondies qui se recouvrent, couchées vers l'arrière et un peu vers l'extérieur ;
+    # 1.54.8 (V1h, revue V2i) : mèches pointues (touffe_pointue) au lieu du bout en dôme, collerette hérissée
     for r, (z, a, b, L, angs) in enumerate(COLLERETTE):
         a, b = a * COLL_KX, b - COLL_DB
         if r == 2:
@@ -294,7 +299,7 @@ def build():
             d = np.array([0.0, 0.0, 1.0]) * math.cos(math.radians(COLL_BETA)) + n * math.sin(math.radians(COLL_BETA))
             o = dict(FUR)
             o["bias"] = o["bias"] + (0.1 if abs(t) < 40 else 0.0)
-            peindre(touffe_ronde(m, neck, "collerette_touffe", base, d, n, L * (0.9 if abs(t) > 90 else COLL_KL), 4.6, 2.4, "fur"),
+            peindre(touffe_pointue(m, neck, "collerette_touffe", base, d, n, L * (0.9 if abs(t) > 90 else COLL_KL), 4.6, 2.4, "fur"),
                     "loup_gris", ton=0.6 + 0.3 * r - (0.3 if abs(t) < 40 else 0.0), dessous=0.7, **POIL_CORPS)
     # ------------------------------------------------------------------ tête (1.51) : blocs nets comme la photo
     # crâne en bloc clair à arêtes verticales abattues, calotte grise, arcade au-dessus des yeux turquoise, long museau
@@ -405,6 +410,9 @@ def build():
     # déjà devant, même de 0,02 px, le reste (la passe par défaut de la 1.53.5 inversait 134 de ces écarts voulus). La
     # mâchoire n'en bouge pas.
     # 1.54.6 (V1g) : quatre grilles de tampons (une fente fine vue ou non selon la boîte englobante du modèle)
+    # 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, éclairage d'entité du jeu, cap moyen) :
+    # la moitié de l'écart à la photo, seulement au-delà de 20 %, zones stables d'au moins 5 % (règle de la V2j)
+    gains_jeu(m, GAINS_JEU)
     scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005, grilles=4)
     return m
 

@@ -63,7 +63,7 @@ import numpy as np
 
 import montlib
 from pieces import SIDES, arc_plates, saddle
-from rond_v1 import boule, masse, metal_propre, peindre, pied, troncon
+from rond_v1 import boule, gains_jeu, masse, metal_propre, peindre, pied, troncon
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "V1"))
 import scintillement  # noqa: E402  (1.53.5 : faces confondues, outil partagé de l'équipe V1)
@@ -86,8 +86,13 @@ NEZ, MAC, OEIL = (8.8, 3.9, 2.6), (9.8, 1.9), 2.8      # truffe (l, h, p ; 1.54.
 EAR, EAR_D, EAR_IN, EAR_Z = 7.4, 3.4, 2.4, -28.8       # oreilles : côté, épaisseur, enfoncement, avant (pivot des os)
 OREILLE = (7.8, 8.0, 2.0, 2.0)                         # 1.53 : oreille ronde (largeur, hauteur, enfoncement, haut arrondi)
 MENTON = 1.6                                           # 1.53 : arêtes du bas des côtés abattues (de face, la tête n'est plus un carré)
+# 1.54.8 (V1h) : gains par zone (luma, saturation) ; mesurés : corps S 0,70, pattes S 0,65, métal L 0,77 et S 1,49
+GAINS_JEU = {"corps": (1.0, 0.848), "pattes": (1.0, 0.826), "metal": (0.885, 1.246)}
 EAR_YAW = 20.0                                         # oreilles ouvertes vers l'extérieur
-SANGLE_Z = -32.6                                       # sangle de tête (avant)
+SANGLE_Z = -34.0                                       # sangle de tête (avant) ; 1.54.8 : 1,4 px plus en avant, avec les oreilles
+# 1.54.8 (V1h, revue V2i) : tête moins « boîte » : arêtes verticales avant (joues) abattues en deux marches sur JOUE_BIS px,
+# arête haut-avant de l'arcade (front) abattue de FRONT_BIS px, cubes des oreilles avancés de EAR_AV px (pivots inchangés)
+JOUE_BIS, FRONT_BIS, EAR_AV = 1.8, 1.2, 2.0
 LEG_ZF, LEG_ZB = -20.0, 13.0    # 1.51 : pattes plus écartées (les pattes à ±35° ne se touchent plus)
 SH_Y, ELB_Y = 17.6, 10.8      # épaule, coude (1.51)
 PIED_RECUL = 3.8              # 1.54.6 (V1g) : recul des doigts et des griffes avant
@@ -285,20 +290,28 @@ def build():
     X = lambda a, b: (min(a, b), max(a, b))
     # bloc principal : arêtes verticales abattues de 1 px (deux cubes en croix), dessus clair, côtés plus foncés ; 1.53 :
     # arêtes du bas des côtés abattues aussi (1 × 1,6 px)
-    bloc(m, head, "crane", (-hw, hy0 + MENTON, zf + 1.0), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE, **POIL_TETE)
+    # 1.54.8 (V1h) : arêtes verticales avant abattues en deux marches (crane, crane_j, crane_l : 3 cubes en croix)
+    bloc(m, head, "crane", (-hw, hy0 + MENTON, zf + JOUE_BIS), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE, **POIL_TETE)
+    bloc(m, head, "crane_j", (-hw + 1.0, hy0 + 0.02, zf + JOUE_BIS / 2), (hw - 1.0, hy1 - 0.02, zb), "ours_tete", TONS_TETE,
+         **POIL_TETE)
     # ombre autour des yeux sur la face avant (fractions de la face : u de gauche à droite, v du haut)
-    fw = HEAD_W - 2.0
+    fw = HEAD_W - 2 * JOUE_BIS
     yeux = []
     for xa_, xb_ in ((MUZ_W / 2 + 0.3, MUZ_W / 2 + 0.3 + OEIL), (-MUZ_W / 2 - 0.3 - OEIL, -MUZ_W / 2 - 0.3)):
         u0, u1 = (xa_ - (-fw / 2)) / fw, (xb_ - (-fw / 2)) / fw
         v0, v1 = (HEAD_H - HEAD_H * ARC_Y + 0.1) / HEAD_H, (HEAD_H - HEAD_H * ARC_Y + OEIL + 0.1) / HEAD_H
         yeux.append((u0 - 0.03, v0 - 0.02, u1 + 0.03, v1 + 0.04, 0.6))
-    bloc(m, head, "crane_l", (-hw + 1.0, hy0 + 0.02, zf), (hw - 1.0, hy1 - 0.02, zb), "ours_tete", TONS_TETE,
+    bloc(m, head, "crane_l", (-hw + JOUE_BIS, hy0 + 0.04, zf), (hw - JOUE_BIS, hy1 - 0.04, zb - 0.5), "ours_tete", TONS_TETE,
          faces={"north": {"marques": yeux}}, **POIL_TETE)
-    # arcade : le haut de la face avant déborde au-dessus des yeux (dessous sombre : les yeux sont dans l'ombre)
+    # arcade : le haut de la face avant déborde au-dessus des yeux (dessous sombre : les yeux sont dans l'ombre) ; 1.54.8 :
+    # un peu moins large (les joues sont abattues), arête haut-avant abattue (arcade_haut : le front fuit vers le dessus)
     ya = hy0 + HEAD_H * ARC_Y
-    bloc(m, head, "arcade", (-hw + 0.5, ya, zf - ARC), (hw - 0.5, hy1 - 0.04, zf + 0.6), "ours_tete", TONS_TETE)
-    bloc(m, head, "arcade_ombre", (-hw + 1.0, ya - 1.2, zf - 0.06), (hw - 1.0, ya, zf + 0.2), "ours_tete", {"north": 3.4}, tache=0.1, biseau=0)
+    xa_ = hw - JOUE_BIS + 0.5
+    bloc(m, head, "arcade", (-xa_, ya, zf - ARC), (xa_, hy1 - FRONT_BIS, zf + 0.6), "ours_tete", TONS_TETE)
+    bloc(m, head, "arcade_haut", (-xa_ + 0.02, hy1 - FRONT_BIS - 0.02, zf - ARC + FRONT_BIS), (xa_ - 0.02, hy1 - 0.08, zf + 0.6),
+         "ours_tete", TONS_TETE)
+    bloc(m, head, "arcade_ombre", (-hw + JOUE_BIS, ya - 1.2, zf - 0.06), (hw - JOUE_BIS, ya, zf + 0.2), "ours_tete", {"north": 3.4},
+         tache=0.1, biseau=0)
     # museau : boîte qui sort du bas-milieu de la face avant, dessus à 45 % de la hauteur, beige clair uni ; 1.54.6 (V1g) :
     # plus court, arêtes avant verticales et arêtes hautes des côtés abattues (deux cubes en croix)
     ym1 = hy0 + HEAD_H * MUZ_TOP
@@ -355,6 +368,7 @@ def build():
         bloc(m, ear, "oreille_creux_" + k, (c0, ey0, ez0 + r - 0.12), (c1, ey1 - ec, ez0 + r), "ours_creux", {"north": 1.4}, grad=1.8,
              biseau=0, tache=0.2, poils=0)
         m.rotate_bone(ear, (0, -s * EAR_YAW, 0), about=(s * hw, hy1 - EAR_IN, ez0))   # creux tourné vers l'extérieur (visible de 3/4)
+        m.shift_cubes(ear, (0, 0, -EAR_AV))                       # 1.54.8 : sur le dessus de la tête, pivot inchangé
     for e in neck.children:  # cubes du cou seuls (la tête a déjà monté)
         if not isinstance(e, montlib.Bone):
             for a_ in ("frm", "to", "origin"):
@@ -375,6 +389,9 @@ def build():
     # 1.54.4 (V1f) : après la peinture (l'atlas ne dépend plus de la passe), huit passes ; net : une face déjà devant,
     # même de 0,02 px, le reste (la passe par défaut de la 1.53.5 inversait 71 de ces écarts voulus).
     # 1.54.6 (V1g) : quatre grilles de tampons (une fente fine vue ou non selon la boîte englobante du modèle)
+    # 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, éclairage d'entité du jeu, cap moyen) :
+    # la moitié de l'écart à la photo, seulement au-delà de 20 %, zones stables d'au moins 5 % (règle de la V2j)
+    gains_jeu(m, GAINS_JEU)
     scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005, grilles=4)
     return m
 

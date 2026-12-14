@@ -106,6 +106,7 @@ class Model:
         self.root = Bone("root", (0, 0, 0), None)
         self.bones = {"root": self.root}
         self._n = {}
+        self.gains_jeu = {}  # 1.54.8 (V1h) : {zone de teinte_jeu: (gain luma, gain saturation)}, voir appliquer_gains_jeu
 
     # ------------------------------------------------------------ os
     def bone(self, name, parent=None, pivot=(0, 0, 0)):
@@ -253,6 +254,52 @@ class Model:
         if opt.get("vflip"):
             v0, v1 = v1, v0
         return [round(u0, 4), round(v0, 4), round(u1, 4), round(v1, 4)], opt.get("rot", 0)
+
+    def appliquer_gains_jeu(self):
+        """1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py : zone_de, nom de la boîte et
+        chaîne de ses os), comme v2lib (V2j) : chaque face prend le gain de sa zone (écart au gris × gain de saturation,
+        puis × gain de luma ; 1 hors des zones corrigées, lueurs exclues). L'atlas n'a pas la place de doubler les grands
+        matériaux : chacun prend en place le gain de la zone qui en couvre le plus (en surface), les faces des autres
+        zones une copie du matériau d'origine à leur gain (vtex.Atlas.variantes). Renvoie le nombre de copies."""
+        if not self.gains_jeu:
+            return 0
+        sys.path.insert(0, os.path.join(ROOT, "tools", "montures"))
+        from teinte_jeu import zone_de
+        usage, faces = {}, []
+        for bn, b in self.all_boxes():
+            chaine, x = [], bn
+            while x is not None:
+                chaine.append(x.name)
+                x = x.parent
+            z = zone_de(b.name, chaine)
+            g = tuple(self.gains_jeu.get(z, (1.0, 1.0)))
+            taille = b.hi - b.lo
+            for f in FACES:
+                spec = b.faces[f]
+                if spec is None or spec == "null" or spec[0].startswith("glow"):
+                    continue
+                ax = FACE_AXES[f][0][0]
+                aire = float(np.prod([taille[k] for k in range(3) if k != ax]))
+                u = usage.setdefault(spec[0], {})
+                u[g] = u.get(g, 0.0) + aire
+                faces.append((b, f, g))
+        base = {mat: max(u, key=lambda g: (u[g], g)) for mat, u in usage.items()}
+        var, copie = {}, set()
+        for b, f, g in faces:
+            spec = b.faces[f]
+            if g == base[spec[0]]:
+                continue
+            if id(b) not in copie:  # des boîtes jumelles partagent parfois le même dictionnaire de faces
+                b.faces = dict(b.faces)
+                copie.add(id(b))
+            nom = "%s~%.3f~%.3f" % (spec[0], g[0], g[1])
+            var[nom] = (spec[0], g)
+            b.faces[f] = (nom,) + tuple(spec[1:])
+        self.atlas.variantes(var)  # copies prises sur l'atlas d'origine, avant les gains en place
+        for mat, g in sorted(base.items()):
+            if g != (1.0, 1.0):
+                self.atlas.variantes({mat: (mat, g)}, en_place=True)
+        return len(var)
 
     # ------------------------------------------------------------ export
     def all_boxes(self):
@@ -954,6 +1001,8 @@ def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=Non
     os.makedirs(os.path.join(ASSETS, "textures/item/montures"), exist_ok=True)
     os.makedirs(os.path.join(DATA, "montures"), exist_ok=True)
     os.makedirs(OUT, exist_ok=True)
+    if m.gains_jeu:
+        print("  teinte en jeu (gains par zone) :", m.appliquer_gains_jeu(), "matériaux recopiés")
     im = m.atlas.image()
     buf = io.BytesIO()
     im.save(buf, "PNG", optimize=True)

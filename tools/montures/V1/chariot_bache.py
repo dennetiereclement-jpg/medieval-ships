@@ -18,6 +18,9 @@ import vlib as L  # noqa: E402
 import vtex  # noqa: E402
 
 MID = "chariot_bache"
+# 1.54.8 (V1h) : teinte en jeu par grande zone (tools/montures/teinte_jeu.py, cap moyen), la moitié de l'écart à la photo
+# au-delà de 20 %, zones stables d'au moins 5 % : corps S 1,28 (roues, siège et métal : mesure instable)
+GAINS_JEU = {"corps": (1.0, 1.141)}
 R = 0.56                    # rayon des roues
 ZF, ZR = -1.1, 1.15         # essieux avant et arriere
 WX = 1.08                   # plan median des roues
@@ -57,6 +60,7 @@ def bow(m, bone, z):
 
 def build():
     m = L.Model(MID, vtex.Atlas(12))
+    m.gains_jeu = GAINS_JEU
     root = m.root
     body = m.bone("body", root, (0, FL, 0))
 
