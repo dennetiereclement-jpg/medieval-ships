@@ -24,7 +24,10 @@ ID = "traineau_mecanique"
 # 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
 # jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : saturation du corps 1,24 ; patins
 # et métal mal calés, laissés.
-GAINS_JEU = {"corps": (1.0, 1.12)}
+# 1.54 (V2k) : vérifié sur les captures en jeu 1.54.2 et 1.54.7 (teinte_jeu.py --capture) : saturation du corps 1,30
+# en 1.54.2, 1,153 en 1.54.7 (1,16 prévu). Il reste un peu plus de 15 % : la moitié du reste en plus,
+# 1,12 × 1,077 = 1,206.
+GAINS_JEU = {"corps": (1.0, 1.206)}
 # les deux loups à vapeur (A1) côte à côte devant le traîneau : places au sol, au milieu de chaque bête
 # 1.52.2 (V2) : places écartées de ±10 à ±15,2 px : à ±10, les deux loups se recouvraient (collerettes, engrenages des
 # hanches) ; ±15,2 px laisse 0,6 px entre eux au repos, au pas, au trot, à la pointe, en virage et à l'arrêt
