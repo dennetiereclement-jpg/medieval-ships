@@ -1,0 +1,400 @@
+[23:43:46] [Render thread/INFO]: Started 1 worker threads
+[23:43:49] [Server thread/INFO]: Player531 is not riding any vehicle
+[23:43:49] [Server thread/INFO]: Removed 1 item(s) from player Player531
+[23:43:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda: la monture renvoyée par le changement de dimension est retenue (_essai_animal)
+[23:43:49] [Server thread/INFO]: Teleported Player531 to 23030.500000, -59.000000, -10.500000
+[23:43:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda: après le changement de dimension, le sifflet la fait reparaître près du joueur (reparait, 2.34 blocs)
+[23:43:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda: réapparition true reparait 2.34
+[23:43:50] [Server thread/INFO]: Successfully filled 102 block(s)
+[23:43:50] [Server thread/INFO]: Successfully filled 45 block(s)
+[23:43:50] [Server thread/INFO]: Teleported Player531 to 23092.500000, -59.000000, 40.500000
+[23:43:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): invoquée pour le sifflet (Cheval mécanique impérial invoquée.)
+[23:43:51] [Server thread/INFO]: Teleported Player531 to 23086.500000, -59.000000, 62.500000
+[23:43:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un coup de sifflet (H) : elle accourt (vient)
+[23:43:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): appel : 60 ticks, 63 ticks en route, avancée de 10.05 blocs, à 3.97 blocs (avant) de son maître
+[23:43:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): elle arrive par le sol près de son maître (60 ticks, 10.05 blocs faits, à 3.97 blocs)
+[23:43:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu l'appel et l'arrivée ([APPEL, INVOQUE, ARRIVEE])
+[23:43:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): deux coups de sifflet : « suis-moi » (suit)
+[23:43:56] [Server thread/INFO]: Teleported Player531 to 23086.500000, -59.000000, 78.500000
+[23:43:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): suis-moi : 60 ticks en route, 21.89 -> 10.45 blocs de son maître
+[23:43:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): son maître s'éloigne : elle le suit (21.89 -> 10.45 blocs)
+[23:43:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un coup de sifflet pendant le suivi : elle s'arrête (arret)
+[23:43:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu le « suis-moi » et l'arrêt ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, ARRET])
+[23:43:59] [Server thread/INFO]: Teleported Player531 to 23086.500000, -59.000000, -38.500000
+[23:44:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): trop loin : 107.54 blocs, reparait, puis à 2.63 blocs
+[23:44:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): trop loin pour l'entendre (107.54 blocs) : elle reparaît près de son maître (à 2.63 blocs)
+[23:44:00] [Server thread/INFO]: Summoned new Husk
+[23:44:01] [Server thread/INFO]: Killed Husk
+[23:44:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un monstre près d'elle : elle se cabre (10 ticks)
+[23:44:02] [Server thread/INFO]: Changed the block at 23083, -60, -38
+[23:44:02] [Server thread/INFO]: Changed the block at 23083, -59, -38
+[23:44:03] [Server thread/INFO]: Changed the block at 23083, -59, -38
+[23:44:03] [Server thread/INFO]: Changed the block at 23083, -60, -38
+[23:44:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le feu près d'elle : elle fait un écart (15 ticks)
+[23:44:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu la frayeur et l'écart ([APPEL, INVOQUE, REJOINT, ARRIVEE, SUIS_MOI, PEUR, ARRET, ECART])
+[23:44:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): peur : frayeurs 1, écarts 1
+[23:44:03] [Server thread/INFO]: Teleported Player531 to 23070.500000, -59.000000, 30.500000
+[23:44:04] [Server thread/INFO]: Teleported Player531 to 23060.500000, -59.000000, 36.500000
+[23:44:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un coup ne la blesse pas (invulnérable)
+[23:44:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un coup la fait se cabrer (1)
+[23:44:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): un coup, sans cavalier : elle s'enfuit
+[23:44:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): fuite : à 4.00 blocs de son maître, au plus loin 15.31 (11.80 blocs de son départ, borne 12.00), revenue à 5.85 en 175 ticks (105 ticks de fuite) ; le client l'a vue fuir 44 ticks
+[23:44:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): elle détale loin de celui qui l'a frappée (4.00 -> 15.31 blocs)
+[23:44:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): pas plus loin que la borne (11.80 blocs, borne 12.00)
+[23:44:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): calmée, elle revient près de son maître (15.31 -> 5.85 blocs, 175 ticks)
+[23:44:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client l'a vue fuir, tête haute (44 ticks)
+[23:44:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a vu la frayeur et le retour ([APPEL, ARRIVEE, PEUR, ARRET])
+[23:44:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le sifflet la calme aussitôt (vient, calmée 1 fois)
+[23:44:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): second coup : vient, revenue en 5 ticks
+[23:44:14] [Render thread/INFO]: Loaded 45 advancements
+[23:44:14] [Server thread/INFO]: Teleported Player531 to 23064.430000, -59.000000, 42.190000
+[23:44:15] [Render thread/INFO]: [System] [CHAT] Votre cheval mécanique impérial vous fait davantage confiance : 1 cœur(s) sur 5.
+[23:44:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): elle mange sa nourriture (minecraft:iron_nugget, régime mecanique)
+[23:44:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu le repas ([APPEL, MANGE, COEUR, ARRIVEE, PEUR, ARRET])
+[23:44:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le repas lui donne un cœur de plus (0 -> 1)
+[23:44:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu le cœur et le journal des liens (58 -> 59)
+[23:44:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le journal du client connaît son lien (1.03 cœurs)
+[23:44:16] [Server thread/INFO]: Teleported Player531 to 23064.430000, -59.000000, 42.190000
+[23:44:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): Maj + clic droit, la main vide : il la flatte (4 -> 5)
+[23:44:18] [Server thread/INFO]: Teleported Player531 to 23064.430000, -59.000000, 42.190000
+[23:44:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): une étiquette nommée lui donne son nom (Brindille, « Brindille »)
+[23:44:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client connaît son nom (Brindille)
+[23:44:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): /monture nom la renomme (Étoile du soir, 1 )
+[23:44:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): /monture nom effacer lui retire son nom («  »)
+[23:44:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): soins : minecraft:iron_nugget, nom Brindille
+[23:44:19] [Server thread/INFO]: Teleported Player531 to 23102.500000, -59.000000, -46.500000
+[23:44:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): son propriétaire à la place du conducteur
+[23:44:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): élan : 6.24 -> 12.00 b/s (plafond 12.00)
+[23:44:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): Sprint au palier rapide : l'élan (6.24 -> 12.00 b/s)
+[23:44:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): l'élan reste sous la vitesse plafond (12.00 <= 12.00 b/s)
+[23:44:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): plus de cran : elle refuse (4)
+[23:44:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): la touche « Flatter » après le refus : elle se calme (3)
+[23:44:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a reçu l'élan, le refus, le calme ([INVOQUE, ACCELERE, MANGE, COEUR, ARRIVEE, CALME, ARRET, FLATTE, DEPART, APPEL, EPERON, REFUS, NOMME, PEUR])
+[23:44:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le HUD montre ses cœurs (1)
+[23:44:24] [Render thread/INFO]: [System] [CHAT] Destination de votre monture : x, z : 23097, 12, à 24 m. Elle connaît le chemin.
+[23:44:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): destination : 1 , 40 ticks, menée 35 ticks, arrivée à 4.90 blocs du centre
+[23:44:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): /monture destination : elle y mène, arrive, la destination est effacée (40 ticks)
+[23:44:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le HUD montre la boussole, le client a reçu l'arrivée (100 images)
+[23:44:27] [Server thread/INFO]: Player531 stopped riding Monture
+[23:44:27] [Server thread/INFO]: Teleported Player531 to 23082.500000, -59.000000, -1.500000
+[23:44:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda cheval_mecanique (animal): route : 210 ticks, suivie 211 ticks, à x 9.49 z 1.37 (cap -87.96)
+[23:44:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): avant tenu sans tourner, elle suit la route et prend le virage seule (211 ticks, cap -87.96)
+[23:44:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le HUD montre le panneau de route pendant le suivi (630 images)
+[23:44:40] [Server thread/INFO]: Player531 stopped riding Monture
+[23:44:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): le client a joué ses réactions (33 : [INVOQUE, ACCELERE, MANGE, COEUR, ARRIVEE, CALME, ARRET, FLATTE, DEPART, APPEL, EPERON, REFUS, NOMME, PEUR, DESTINATION])
+[23:44:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda cheval_mecanique (animal): renvoyée, le client entend son adieu (227 -> 228)
+[23:44:40] [Server thread/INFO]: Teleported Player531 to 23092.500000, -59.000000, 40.500000
+[23:44:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): invoquée pour le sifflet (Petite charrette de voyage invoquée.)
+[23:44:41] [Server thread/INFO]: Teleported Player531 to 23086.500000, -59.000000, 62.500000
+[23:44:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un coup de sifflet (H) : elle accourt (vient)
+[23:44:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): appel : 55 ticks, 55 ticks en route, avancée de 6.66 blocs, à 3.97 blocs (avant) de son maître
+[23:44:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): elle arrive par le sol près de son maître (55 ticks, 6.66 blocs faits, à 3.97 blocs)
+[23:44:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu l'appel et l'arrivée ([APPEL, INVOQUE, ARRIVEE])
+[23:44:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): deux coups de sifflet : « suis-moi » (suit)
+[23:44:46] [Server thread/INFO]: Teleported Player531 to 23086.500000, -59.000000, 78.500000
+[23:44:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): suis-moi : 60 ticks en route, 25.34 -> 14.57 blocs de son maître
+[23:44:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): son maître s'éloigne : elle le suit (25.34 -> 14.57 blocs)
+[23:44:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un coup de sifflet pendant le suivi : elle s'arrête (arret)
+[23:44:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu le « suis-moi » et l'arrêt ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, ARRET])
+[23:44:49] [Server thread/INFO]: Summoned new Husk
+[23:44:49] [Server thread/INFO]: Killed Husk
+[23:44:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un monstre près d'elle : elle se cabre (5 ticks)
+[23:44:51] [Server thread/INFO]: Changed the block at 23089, -60, 70
+[23:44:51] [Server thread/INFO]: Changed the block at 23089, -59, 70
+[23:44:51] [Server thread/INFO]: Changed the block at 23089, -59, 70
+[23:44:51] [Server thread/INFO]: Changed the block at 23089, -60, 70
+[23:44:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le feu près d'elle : elle fait un écart (15 ticks)
+[23:44:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu la frayeur et l'écart ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, PEUR, ARRET, ECART])
+[23:44:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): peur : frayeurs 1, écarts 1
+[23:44:51] [Server thread/INFO]: Teleported Player531 to 23070.500000, -59.000000, 30.500000
+[23:44:52] [Server thread/INFO]: Teleported Player531 to 23060.500000, -59.000000, 36.500000
+[23:44:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un coup ne la blesse pas (invulnérable)
+[23:44:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un coup la fait se cabrer (1)
+[23:44:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): un coup : elle ne part pas
+[23:44:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): les bêtes se cabrent, le véhicule reste là (0.00 bloc)
+[23:44:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a vu ses bêtes se cabrer ([PEUR])
+[23:44:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): coup : 1 sursaut, 0.00 bloc
+[23:44:56] [Server thread/INFO]: Teleported Player531 to 23067.400000, -59.000000, 36.785000
+[23:44:57] [Render thread/INFO]: [System] [CHAT] Votre petite charrette de voyage vous fait davantage confiance : 1 cœur(s) sur 5.
+[23:44:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): elle mange sa nourriture (minecraft:iron_nugget, régime mecanique)
+[23:44:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu le repas ([MANGE, COEUR, PEUR])
+[23:44:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le repas lui donne un cœur de plus (0 -> 1)
+[23:44:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu le cœur et le journal des liens (64 -> 65)
+[23:44:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le journal du client connaît son lien (1.03 cœurs)
+[23:44:58] [Server thread/INFO]: Teleported Player531 to 23067.400000, -59.000000, 36.785000
+[23:44:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): Maj + clic droit, la main vide : il la flatte (6 -> 7)
+[23:44:59] [Server thread/INFO]: Teleported Player531 to 23102.500000, -59.000000, -46.500000
+[23:45:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): son propriétaire à la place du conducteur
+[23:45:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): élan : 6.24 -> 10.38 b/s (plafond 12.00)
+[23:45:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): Sprint au palier rapide : l'élan (6.24 -> 10.38 b/s)
+[23:45:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): l'élan reste sous la vitesse plafond (10.38 <= 12.00 b/s)
+[23:45:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): plus de cran : elle refuse (5)
+[23:45:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): la touche « Flatter » après le refus : elle se calme (4)
+[23:45:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a reçu l'élan, le refus, le calme ([EPERON, INVOQUE, ACCELERE, REFUS, MANGE, COEUR, PEUR, CALME, FLATTE, DEPART])
+[23:45:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le HUD montre ses cœurs (1)
+[23:45:04] [Render thread/INFO]: [System] [CHAT] Destination de votre monture : x, z : 23097, 14, à 24 m. Elle connaît le chemin.
+[23:45:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): destination : 1 , 45 ticks, menée 42 ticks, arrivée à 9.52 blocs du centre
+[23:45:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): /monture destination : elle y mène, arrive, la destination est effacée (45 ticks)
+[23:45:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le HUD montre la boussole, le client a reçu l'arrivée (111 images)
+[23:45:08] [Server thread/INFO]: Player531 stopped riding Monture
+[23:45:08] [Server thread/INFO]: Teleported Player531 to 23082.500000, -59.000000, -1.500000
+[23:45:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda charrette_voyage (attele): route : 225 ticks, suivie 215 ticks, à x 9.54 z -1.21 (cap -66.64)
+[23:45:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): avant tenu sans tourner, elle suit la route et prend le virage seule (215 ticks, cap -66.64)
+[23:45:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le HUD montre le panneau de route pendant le suivi (615 images)
+[23:45:21] [Server thread/INFO]: Player531 stopped riding Monture
+[23:45:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): le client a joué ses réactions (24 : [EPERON, INVOQUE, ACCELERE, REFUS, MANGE, COEUR, PEUR, DESTINATION, CALME, ARRET, FLATTE, DEPART])
+[23:45:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda charrette_voyage (attele): renvoyée, le client entend son adieu (231 -> 232)
+[23:45:22] [Server thread/INFO]: Teleported Player531 to 23092.500000, -59.000000, 40.500000
+[23:45:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): invoquée pour le sifflet (Locomobile à vapeur invoquée.)
+[23:45:22] [Server thread/INFO]: Teleported Player531 to 23086.500000, -59.000000, 62.500000
+[23:45:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): un coup de sifflet (H) : elle accourt (vient)
+[23:45:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): appel : 125 ticks, 128 ticks en route, avancée de 9.51 blocs, à 3.96 blocs (avant) de son maître
+[23:45:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): elle arrive par le sol près de son maître (125 ticks, 9.51 blocs faits, à 3.96 blocs)
+[23:45:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu l'appel et l'arrivée ([APPEL, INVOQUE, ARRIVEE])
+[23:45:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): deux coups de sifflet : « suis-moi » (suit)
+[23:45:30] [Server thread/INFO]: Teleported Player531 to 23086.500000, -59.000000, 78.500000
+[23:45:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): suis-moi : 90 ticks en route, 22.41 -> 11.52 blocs de son maître
+[23:45:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): son maître s'éloigne : elle le suit (22.41 -> 11.52 blocs)
+[23:45:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): un coup de sifflet pendant le suivi : elle s'arrête (arret)
+[23:45:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu le « suis-moi » et l'arrêt ([APPEL, INVOQUE, ARRIVEE, SUIS_MOI, ARRET])
+[23:45:35] [Server thread/INFO]: Summoned new Husk
+[23:45:37] [Server thread/INFO]: Killed Husk
+[23:45:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): une machine n'a pas peur d'un monstre (0 frayeur)
+[23:45:37] [Server thread/INFO]: Teleported Player531 to 23070.500000, -59.000000, 30.500000
+[23:45:37] [Server thread/INFO]: Teleported Player531 to 23060.500000, -59.000000, 36.500000
+[23:45:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): un coup ne la blesse pas (invulnérable)
+[23:45:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): une machine n'a pas peur d'un coup (0)
+[23:45:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): un coup : elle ne part pas
+[23:45:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): elle reste là (0.00 bloc)
+[23:45:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): coup : 0 sursaut, 0.00 bloc
+[23:45:41] [Render thread/INFO]: Loaded 47 advancements
+[23:45:41] [Server thread/INFO]: Teleported Player531 to 23067.600000, -59.000000, 36.763000
+[23:45:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): elle mange sa nourriture (minecraft:coal, régime foyer)
+[23:45:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu le repas ([MANGE])
+[23:45:43] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): une machine se ravitaille sans lien (0 cœur)
+[23:45:43] [Server thread/INFO]: Teleported Player531 to 23067.600000, -59.000000, 36.763000
+[23:45:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): une machine ne se flatte pas
+[23:45:44] [Server thread/INFO]: Teleported Player531 to 23102.500000, -59.000000, -46.500000
+[23:45:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): son propriétaire à la place du conducteur
+[23:45:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): élan : 1.13 -> 4.55 b/s (plafond 12.00)
+[23:45:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): Sprint au palier rapide : l'élan (1.13 -> 4.55 b/s)
+[23:45:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): l'élan reste sous la vitesse plafond (4.55 <= 12.00 b/s)
+[23:45:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): plus de cran : elle refuse (6)
+[23:45:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): la touche « Flatter » ne fait rien à une machine
+[23:45:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a reçu l'élan, le refus ([EPERON, INVOQUE, ACCELERE, REFUS, MANGE, DEPART])
+[23:45:50] [Render thread/INFO]: [System] [CHAT] Destination de votre monture : x, z : 23097, -5, à 24 m. Elle connaît le chemin.
+[23:45:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): destination : 1 , 55 ticks, menée 50 ticks, arrivée à 6.50 blocs du centre
+[23:45:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): /monture destination : elle y mène, arrive, la destination est effacée (55 ticks)
+[23:45:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le HUD montre la boussole, le client a reçu l'arrivée (138 images)
+[23:45:54] [Server thread/INFO]: Player531 stopped riding Monture
+[23:45:54] [Server thread/INFO]: Teleported Player531 to 23082.500000, -59.000000, -1.500000
+[23:46:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda locomobile (autonome): route : 260 ticks, suivie 237 ticks, à x 9.55 z -0.00 (cap -74.48)
+[23:46:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): avant tenu sans tourner, elle suit la route et prend le virage seule (237 ticks, cap -74.48)
+[23:46:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le HUD montre le panneau de route pendant le suivi (693 images)
+[23:46:09] [Server thread/INFO]: Player531 stopped riding Monture
+[23:46:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): le client a joué ses réactions (18 : [EPERON, INVOQUE, ACCELERE, REFUS, MANGE, DESTINATION, ARRET, DEPART])
+[23:46:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures zelda locomobile (autonome): renvoyée, le client entend son adieu (235 -> 236)
+[23:46:10] [Server thread/INFO]: No entity was found
+[23:46:10] [Server thread/INFO]: Successfully filled 102 block(s)
+[23:46:10] [Server thread/INFO]: Successfully filled 45 block(s)
+[23:46:10] [Server thread/INFO]: No items were found on player Player531
+[23:46:10] [Server thread/INFO]: Player531 is not riding any vehicle
+[23:46:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures zelda: sifflets 30, appels 8, réapparitions 4, suivis 6, élans 6, refus 6, caresses 8 (calmes 4), repas 6, noms 6, frayeurs 14, arrivées 6 (appels 8), cœurs 4, fuites 4 (retours 2) ; client : réactions 732, adieux 236, journaux des liens 67
+[23:46:10] [Server thread/INFO]: No entity was found
+[23:46:10] [Server thread/INFO]: Successfully filled 105 block(s)
+[23:46:10] [Server thread/INFO]: Unmarked 99 chunks in minecraft:overworld from [1434, -3] to [1444, 5] for force loading
+[23:46:10] [Server thread/INFO]: Set the time to 6000
+[23:46:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures: aucune monture ne reste à la fin (0)
+[23:46:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures: dessinées 109667 fois, animaux attelés 42856, sons de fiche 11551, particules 7101, modèles lus 23
+[23:46:10] [Netty Epoll IO #1/INFO]: Montures : 23 fiche(s) lue(s) (mods) : chameau_vapeur, chariot_bache, chariot_grue, chariot_marchand, chariot_voile, charrette_voyage, cheval_mecanique, coureur_vapeur, diligence_imperiale, fourgon_blinde, locomobile, loup_vapeur, moto_vapeur, ours_mecanique, raptor_mecanique, sanglier_mecanique, smilodon_vapeur, tortue_mecanique, traineau_mecanique, triceratops_mecanique, _essai_animal, _essai_attele, _essai_autonome
+[23:46:10] [Render thread/INFO]: Stopping worker threads
+[23:46:10] [Server thread/INFO]: Stopping server
+[23:46:10] [Server thread/INFO]: Saving players
+[23:46:10] [Server thread/INFO]: Player531 lost connection: Disconnected
+[23:46:10] [Server thread/INFO]: Player531 left the game
+[23:46:10] [Server thread/INFO]: Saving worlds
+[23:46:10] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[23:46:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[23:46:11] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[23:46:11] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[23:46:11] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[23:46:11] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[23:46:11] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[23:46:11] [Test thread/ERROR]: Client gametests failed with an exception
+java.lang.AssertionError: 3 check(s) failed: [solo] montures chariot_voile: la bôme s'oriente au vent (0.10°) | [dedie] montures _essai_autonome: la bôme s'oriente au vent (-5.40°) | [dedie] montures chariot_voile: la bôme s'oriente au vent (0.09°)
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2283)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:171)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+[23:46:11] [Render thread/ERROR]: Minecraft has crashed!
+net.fabricmc.loader.impl.FormattedException: java.lang.AssertionError: 3 check(s) failed: [solo] montures chariot_voile: la bôme s'oriente au vent (0.10°) | [dedie] montures _essai_autonome: la bôme s'oriente au vent (-5.40°) | [dedie] montures chariot_voile: la bôme s'oriente au vent (0.09°)
+	at net.fabricmc.loader.impl.FormattedException.ofLocalized(FormattedException.java:63)
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:516)
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72)
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23)
+Caused by: java.lang.AssertionError: 3 check(s) failed: [solo] montures chariot_voile: la bôme s'oriente au vent (0.10°) | [dedie] montures _essai_autonome: la bôme s'oriente au vent (-5.40°) | [dedie] montures chariot_voile: la bôme s'oriente au vent (0.09°)
+	at knot//fr.medievalships.test.ShipClientGameTest.finish(ShipClientGameTest.java:2283)
+	at knot//fr.medievalships.test.ShipClientGameTest.runTest(ShipClientGameTest.java:171)
+	at knot//net.fabricmc.fabric.impl.client.gametest.FabricClientGameTestRunner.lambda$start$0(FabricClientGameTestRunner.java:54)
+	at knot//net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl.lambda$runTestThread$1(ThreadingImpl.java:142)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+
+> Task :runProductionClientGameTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1797289765701.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/medieval-ships/medieval-ships/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':runProductionClientGameTest'.
+> Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+
+* Try:
+> Run with --info or --debug option to get more log output.
+> Run with --scan to generate a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':runProductionClientGameTest'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:135)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:288)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:133)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:121)
+	at org.gradle.api.internal.tasks.execution.ProblemsTaskPathTrackingTaskExecuter.execute(ProblemsTaskPathTrackingTaskExecuter.java:41)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.DefaultNodeExecutor.executeLocalTaskNode(DefaultNodeExecutor.java:55)
+	at org.gradle.execution.plan.DefaultNodeExecutor.execute(DefaultNodeExecutor.java:34)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:355)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:343)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:84)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:339)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:328)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:47)
+Caused by: org.gradle.process.ProcessExecutionException: Process 'command '/usr/bin/xvfb-run'' finished with non-zero exit value 1
+	at org.gradle.process.internal.DefaultExecHandle$ExecResultImpl.assertNormalExitValue(DefaultExecHandle.java:450)
+	at org.gradle.process.internal.DefaultExecAction.execute(DefaultExecAction.java:49)
+	at org.gradle.process.internal.DefaultExecActionFactory.exec(DefaultExecActionFactory.java:216)
+	at org.gradle.process.internal.DefaultExecOperations.exec(DefaultExecOperations.java:37)
+	at net.fabricmc.loom.task.prod.AbstractProductionRunTask.run(AbstractProductionRunTask.java:148)
+	at net.fabricmc.loom.task.prod.ClientProductionRunTask.run(ClientProductionRunTask.java:120)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.doExecute(StandardTaskAction.java:58)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:237)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:220)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:203)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:170)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:68)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:38)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:28)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:176)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:64)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:35)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:62)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:40)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:76)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:45)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:136)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:38)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:297)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:44)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:31)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:64)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:132)
+	... 30 more
+
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 36m 52s
+13 actionable tasks: 13 executed
