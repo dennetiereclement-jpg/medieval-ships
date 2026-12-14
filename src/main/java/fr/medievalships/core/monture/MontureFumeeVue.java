@@ -9,7 +9,10 @@ package fr.medievalships.core.monture;
  * passe à moins de {@link #rayon} de l'œil, elle part autrement :
  * <ol>
  * <li>portée par la monture (sa vitesse en avant) et montant un peu plus vite : elle traîne moins ;</li>
- * <li>sinon, en plus, poussée sur le côté où elle est déjà, de plus en plus fort ;</li>
+ * <li>sinon, en plus, poussée sur le côté où elle est déjà, de plus en plus fort ; 1.54.10 (R16) : puis à l'opposé de l'œil,
+ * puis entre les deux ; mais jamais au point de coucher le panache : elle monte toujours à moins de {@link #PENTE_ARRET} de la
+ * verticale à l'arrêt, {@link #PENTE_MARCHE} en marche (par rapport à la monture : sans la traîne que lui donne sa vitesse)
+ * ;</li>
  * <li>sinon, elle ne naît pas : la fumée s'efface autour de la caméra.</li>
  * </ol>
  * La caméra n'est pas touchée (hauteur, distance, souris, cadrage). Les autres joueurs voient la fumée comme avant ; le
@@ -49,9 +52,22 @@ public final class MontureFumeeVue {
 
 	/** Le rayon autour de l'œil : une part de sa distance au point visé, entre deux bornes (blocs). */
 	public static final double PART = 0.35, RAYON_MIN = 1.5, RAYON_MAX = 4.0;
-	/** Ce que la fumée portée monte plus vite, et les poussées sur le côté essayées l'une après l'autre (blocs par tick). */
-	public static final double MONTEE = 1.3;
-	public static final double[] POUSSEES = {0.05, 0.1, 0.15, 0.2};
+	/**
+	 * Ce que la fumée portée monte plus vite. 1.54.10 (R16) : 1,8 (1,3 avant) : elle s'écarte de l'œil en montant plutôt que
+	 * de côté.
+	 */
+	public static final double MONTEE = 1.8;
+	/**
+	 * 1.54.10 (R16) : la pente la plus forte (degrés, depuis la verticale) que la poussée sur le côté donne au panache, à l'arrêt
+	 * et en marche, avec une marge sous 30 et 45°. Avant, des poussées fixes de 0,05 à 0,2 bloc par tick contre une montée de
+	 * 0,08 à 0,14 couchaient la fumée à 55–68° (revue A2j, captures {@code 3_mouvement} de 1.54.9 : sur le fourgon, et
+	 * jusqu'au sol sur la grue).
+	 */
+	public static final double PENTE_ARRET = 25, PENTE_MARCHE = 40;
+	/** 1.54.10 (R16) : en dessous de cette vitesse (blocs par tick), la monture est à l'arrêt. */
+	public static final double ARRET = 0.02;
+	/** Les poussées sur le côté essayées l'une après l'autre : des parts de la plus forte que permet la pente. */
+	public static final double[] POUSSEES = {1 / 3.0, 2 / 3.0, 1};
 
 	private final Genre genre;
 	private final double ex, ey, ez, mx, my, mz, cx, cz, rayon;
@@ -141,14 +157,56 @@ public final class MontureFumeeVue {
 		// sur le côté où elle est déjà par rapport à l'œil (au milieu : un côté puis l'autre)
 		double off = (px - ex) * cx + (pz - ez) * cz;
 		double sign = Math.abs(off) > 0.15 ? Math.signum(off) : ((alterne++ & 1) == 0 ? 1 : -1);
-		for (double p : POUSSEES) {
-			double sx = hx + sign * p * cx, sz = hz + sign * p * cz;
-			if (approche(px, py, pz, sx, up, sz) >= rayon) {
-				detournees++;
-				return new double[] {sx, up, sz};
+		// 1.54.10 (R16) : puis à l'opposé de l'œil (à plat), puis entre ce côté et l'opposé de l'œil
+		double ax = px - ex, az = pz - ez, an = Math.hypot(ax, az);
+		ax = an > 1e-9 ? ax / an : sign * cx;
+		az = an > 1e-9 ? az / an : sign * cz;
+		double bx = sign * cx + ax, bz = sign * cz + az, bn = Math.hypot(bx, bz);
+		double[][] dirs = {{sign * cx, sign * cz}, {ax, az}, {bn > 1e-9 ? bx / bn : ax, bn > 1e-9 ? bz / bn : az}};
+		for (double[] d : dirs) {
+			double pmax = pousseeMax(hx, up, hz, d[0], d[1]);
+			for (double k : POUSSEES) {
+				double p = k * pmax;
+				if (p <= 1e-9) {
+					break;
+				}
+				double sx = hx + p * d[0], sz = hz + p * d[1];
+				if (approche(px, py, pz, sx, up, sz) >= rayon) {
+					detournees++;
+					return new double[] {sx, up, sz};
+				}
 			}
 		}
 		effacees++;
 		return null;
+	}
+
+	/**
+	 * 1.54.10 (R16) : la pente du panache (degrés, depuis la verticale) d'une particule tirée à {@code (vx, vy, vz)}, par
+	 * rapport à la monture.
+	 */
+	public double pente(double vx, double vy, double vz) {
+		double h = Math.hypot(vx - mx, vz - mz), v = vy - my;
+		return v <= 1e-12 ? 90 : Math.toDegrees(Math.atan2(h, v));
+	}
+
+	/** 1.54.10 (R16) : la pente permise ici : {@link #PENTE_ARRET} à l'arrêt, {@link #PENTE_MARCHE} en marche. */
+	public double penteMax() {
+		return Math.hypot(mx, mz) < ARRET ? PENTE_ARRET : PENTE_MARCHE;
+	}
+
+	/**
+	 * 1.54.10 (R16) : la plus forte poussée dans la direction horizontale unitaire {@code (dx, dz)} qui laisse la particule
+	 * tirée à {@code (hx, up, hz)} à {@link #penteMax()} de la verticale au plus (blocs par tick ; 0 : aucune).
+	 */
+	private double pousseeMax(double hx, double up, double hz, double dx, double dz) {
+		double v = up - my;
+		if (v <= 1e-9) {
+			return 0;
+		}
+		// |r + p d| = lim, r la vitesse à plat par rapport à la monture
+		double rx = hx - mx, rz = hz - mz, rd = rx * dx + rz * dz, lim = Math.tan(Math.toRadians(penteMax())) * v;
+		double disc = rd * rd - (rx * rx + rz * rz) + lim * lim;
+		return disc <= 0 ? 0 : Math.max(0, -rd + Math.sqrt(disc));
 	}
 }

@@ -70,8 +70,11 @@ public class MontureFumeeVueTest {
 		return out;
 	}
 
-	/** Ce qu'une monture fait de sa fumée à une vitesse : la plus courte approche avant et après, ce qui a changé. */
-	record Bilan(double avant, double apres, int telles, int detournees, int effacees, int total) {
+	/**
+	 * Ce qu'une monture fait de sa fumée à une vitesse : la plus courte approche avant et après, ce qui a changé, et la pente la
+	 * plus forte d'une particule détournée (degrés depuis la verticale, par rapport à la monture : 1.54.10, R16).
+	 */
+	record Bilan(double avant, double apres, int telles, int detournees, int effacees, int total, double pente) {
 		double partEffacee() {
 			return total == 0 ? 0 : (double) effacees / total;
 		}
@@ -82,13 +85,18 @@ public class MontureFumeeVueTest {
 	 * {@code speed} blocs par tick, pilotée ({@code vue}) ou non.
 	 */
 	static Bilan fume(Scene sc, double speed, boolean jet, int n, long seed) {
+		return fume(sc, sc.eye, MontureFumeeVue.rayon(sc.visee()), speed, jet, n, seed);
+	}
+
+	/** Comme {@link #fume(Scene, double, boolean, int, long)}, l'œil en {@code eye}, {@code rayon} gardé libre autour de lui. */
+	static Bilan fume(Scene sc, double[] eye, double rayon, double speed, boolean jet, int n, long seed) {
 		Random r = new Random(seed);
 		MontureFumeeVue.Genre g = jet ? MontureFumeeVue.Genre.NUAGE : MontureFumeeVue.Genre.of(sc.fiche.fumee());
 		double[] vm = {0, 0, speed};
-		MontureFumeeVue vue = new MontureFumeeVue(g, sc.eye, vm, new double[] {1, 0}, MontureFumeeVue.rayon(sc.visee()));
+		MontureFumeeVue vue = new MontureFumeeVue(g, eye, vm, new double[] {1, 0}, rayon);
 		double busy = Math.min(1, Math.abs(speed) / Math.max(1e-3, sc.top));
 		boolean steam = g == MontureFumeeVue.Genre.NUAGE;
-		double avant = Double.POSITIVE_INFINITY, apres = Double.POSITIVE_INFINITY;
+		double avant = Double.POSITIVE_INFINITY, apres = Double.POSITIVE_INFINITY, pente = 0;
 		for (int i = 0; i < n; i++) {
 			double[] s = sc.smokes.get(r.nextInt(sc.smokes.size()));
 			double px = s[0] + (r.nextDouble() - 0.5) * 0.1, py = s[1], pz = s[2] + (r.nextDouble() - 0.5) * 0.1;
@@ -103,12 +111,16 @@ public class MontureFumeeVueTest {
 				vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
 			}
 			avant = Math.min(avant, vue.approche(px, py, pz, vx, vy, vz));
+			int detournees = vue.detournees;
 			double[] t = vue.tir(px, py, pz, vx, vy, vz);
 			if (t != null) {
 				apres = Math.min(apres, vue.approche(px, py, pz, t[0], t[1], t[2]));
+				if (vue.detournees > detournees) {
+					pente = Math.max(pente, vue.pente(t[0], t[1], t[2]));
+				}
 			}
 		}
-		return new Bilan(avant, apres, vue.telles, vue.detournees, vue.effacees, n);
+		return new Bilan(avant, apres, vue.telles, vue.detournees, vue.effacees, n, pente);
 	}
 
 	@Test
@@ -144,12 +156,68 @@ public class MontureFumeeVueTest {
 					log.append(String.format(Locale.ROOT, "%-22s %s %.3f b/t  rayon %.2f  avant %.2f  après %.2f  telles %d, détournées %d, effacées %d%n", sc.id,
 							jet ? "jet    " : "cheminée", speed, rayon, b.avant, b.apres, b.telles, b.detournees, b.effacees));
 					assertTrue(b.apres >= rayon - 1e-9, sc.id + " " + speed + " : " + b);
-					// la fumée reste visible : elle est détournée plus souvent qu'effacée
-					assertTrue(b.partEffacee() <= 0.25, sc.id + " " + speed + (jet ? " jet" : "") + " : " + b + "\n" + log);
+					// la fumée reste visible : elle est détournée plus souvent qu'effacée. 1.54.10 (R16) : plus vite que le pas, une
+					// part de la fumée qui reviendrait dans l'œil s'efface plutôt que de se coucher (jusqu'à 46 % de la cheminée
+					// arrière d'une locomobile à sa course, l'œil la rattrapant)
+					assertTrue(b.partEffacee() <= (speed <= sc.walk ? 0.25 : 0.5), sc.id + " " + speed + (jet ? " jet" : "") + " : " + b + "\n" + log);
 				}
 			}
 		}
 		System.out.print(log);
+	}
+
+	/**
+	 * 1.54.10 (R16) : la fumée détournée monte : à moins de 30° de la verticale à l'arrêt, de 45° en marche (par rapport à la
+	 * monture). Revue A2j : en 1.54.9, les poussées sur le côté la couchaient à 55–68° (le fourgon), jusqu'au sol (la grue).
+	 * La caméra de pilotage, puis des caméras au-dessus de la cheminée et un peu derrière (un pilote qui a rapproché la sienne et
+	 * regarde de haut), où la fumée est détournée même à l'arrêt.
+	 */
+	@Test
+	void laFumeeDetourneeMonte() throws IOException {
+		StringBuilder log = new StringBuilder();
+		int detournees = 0;
+		for (Scene sc : scenes()) {
+			double[] s0 = sc.smokes.get(0);
+			double[][] yeux = {sc.eye, {s0[0] + 0.5, s0[1] + 4, s0[2]}, {s0[0] - 0.3, s0[1] + 3.5, s0[2] - 1.5}};
+			for (int y = 0; y < yeux.length; y++) {
+				double[] eye = yeux[y];
+				double rayon = y == 0 ? MontureFumeeVue.rayon(sc.visee()) : MontureFumeeVue.RAYON_MIN;
+				for (double speed : new double[] {0, sc.walk, (sc.walk + sc.top) / 2, sc.top}) {
+					for (boolean jet : new boolean[] {false, true}) {
+						Bilan b = fume(sc, eye, rayon, speed, jet, 300, 11);
+						detournees += b.detournees;
+						double max = speed == 0 ? 30 : 45;
+						log.append(String.format(Locale.ROOT, "%-22s %s %.3f b/t  pente %4.1f°  détournées %d, effacées %d%n", sc.id, jet ? "jet    " : "cheminée",
+								speed, b.pente, b.detournees, b.effacees));
+						assertTrue(b.pente < max, sc.id + " " + speed + (jet ? " jet" : "") + " : la fumée détournée se couche à " + b.pente + "°\n" + log);
+					}
+				}
+			}
+		}
+		// les caméras rapprochées détournent bien de la fumée (sinon le test ne vérifierait rien)
+		assertTrue(detournees > 1000, "détournées : " + detournees + "\n" + log);
+		System.out.print(log);
+	}
+
+	@Test
+	void lesPousseesSontBorneesParLaPente() {
+		// une particule qui monte à 0,1 bloc par tick, la monture à l'arrêt (l'œil au-dessus) puis en marche (l'œil derrière) :
+		// la pente donnée par la poussée reste sous sa borne
+		for (double speed : new double[] {0, 0.25}) {
+			MontureFumeeVue v = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, speed == 0 ? new double[] {0.3, 4.5, -0.5} : new double[] {0.3, 3.5, -3.5},
+					new double[] {0, 0, speed}, new double[] {1, 0}, 1.5);
+			assertEquals(speed == 0 ? MontureFumeeVue.PENTE_ARRET : MontureFumeeVue.PENTE_MARCHE, v.penteMax(), 0);
+			for (int k = 0; k < 40; k++) {
+				// seules les particules détournées : celles qui passent loin traînent derrière la monture, comme avant
+				int d = v.detournees;
+				double[] t = v.tir(0.05 * (k - 20), 2, 0, 0.003 * (k % 7 - 3), 0.1 / MontureFumeeVue.MONTEE, speed * 0.5);
+				if (t != null && v.detournees > d) {
+					assertTrue(v.pente(t[0], t[1], t[2]) <= v.penteMax() + 1e-9, speed + " " + k + " : " + v.pente(t[0], t[1], t[2]));
+				}
+			}
+			assertTrue(v.detournees > 0, "rien de détourné à " + speed);
+		}
+		assertEquals(90, new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, new double[] {0, 0, 0}, new double[] {0, 0, 0}, new double[] {1, 0}, 1).pente(0.1, 0, 0), 0);
 	}
 
 	@Test
@@ -166,10 +234,11 @@ public class MontureFumeeVueTest {
 		MontureFumeeVue v = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, new double[] {0, 3, -6}, new double[] {0, 0, 0.3}, new double[] {1, 0}, 2);
 		// une particule qui part devant, vers le haut : loin de l'œil, sa vitesse ne change pas
 		assertArrayEquals(new double[] {0, 0.3, 0.6}, v.tir(0, 2, 2, 0, 0.3, 0.6), 0);
-		// une particule lâchée sur le chemin de l'œil : détournée, puis loin de lui
-		double[] t = v.tir(0, 3, -3, 0, 0.02, 0);
+		// une particule lâchée sur le chemin de l'œil : détournée, puis loin de lui, sans se coucher (1.54.10, R16)
+		double[] t = v.tir(0, 3, -2, 0, 0.1, 0);
 		assertNotNull(t);
-		assertTrue(v.approche(0, 3, -3, t[0], t[1], t[2]) >= 2);
+		assertTrue(v.approche(0, 3, -2, t[0], t[1], t[2]) >= 2);
+		assertTrue(v.pente(t[0], t[1], t[2]) <= MontureFumeeVue.PENTE_MARCHE + 1e-9);
 		assertEquals(1, v.telles);
 		assertEquals(1, v.detournees);
 		// une particule née dans l'œil : rien ne l'en éloigne assez vite, elle ne naît pas

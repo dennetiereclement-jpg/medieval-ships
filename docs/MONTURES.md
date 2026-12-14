@@ -757,9 +757,10 @@ Chez le joueur qui pilote, et seulement chez lui, chaque particule est suivie su
 (`core/monture/MontureFumeeVue`, Java pur), l'œil avançant avec la monture. Le rayon gardé libre autour de l'œil vaut
 0,35 fois sa distance au point visé, entre 1,5 et 4 blocs. Si la particule y passe, elle part autrement :
 
-1. portée par la monture (sa vitesse en avant) et montant 1,3 fois plus vite : elle reste au-dessus de la cheminée au lieu
-   de traîner ;
-2. sinon, poussée en plus sur le côté où elle est déjà ;
+1. portée par la monture (sa vitesse en avant) et montant 1,8 fois plus vite (1,3 avant 1.54.10) : elle reste au-dessus
+   de la cheminée au lieu de traîner ;
+2. sinon, poussée en plus sur le côté où elle est déjà ; depuis 1.54.10, puis à l'opposé de l'œil, puis entre les deux,
+   mais jamais au point de coucher le panache (voir plus bas) ;
 3. sinon, elle ne naît pas.
 
 Les autres joueurs et les passagers voient la fumée comme avant, et le pilote aussi à l'arrêt : elle monte droit, loin de
@@ -773,7 +774,17 @@ naître la fumée comme le jeu, à l'arrêt, au pas, entre les deux et à la cou
 - sans la correction, la fumée du loup et du fourgon passe tout près de l'œil (le défaut est reproduit) ;
 - avec elle, aucune particule n'entre dans le rayon ;
 - à l'arrêt, rien ne change ;
-- elle est détournée plutôt qu'effacée (au plus un quart d'effacées ; aux réglages actuels, aucune).
+- elle est détournée plutôt qu'effacée (au plus un quart d'effacées jusqu'au pas, la moitié au-delà).
+
+**Le panache monte (1.54.10, R16).** Revue A2j, sur les captures `3_mouvement` de 1.54.9 : la fumée du pilote se couchait
+à environ 60° de la verticale sur le fourgon, et jusqu'au sol sur la grue. Des poussées sur le côté fixes, jusqu'à 0,2 bloc
+par tick, contre une montée de 0,08 à 0,14, donnaient 55 à 68°. La poussée est maintenant une part (un tiers, deux tiers,
+le tout) de la plus forte qui laisse la particule à 25° de la verticale à l'arrêt (`PENTE_ARRET`) et à 40° en marche
+(`PENTE_MARCHE`), par rapport à la monture : la traîne que lui donne sa vitesse n'en fait pas partie. Une particule que cela
+ne suffit pas à écarter de l'œil s'efface. À sa course, la locomobile efface ainsi jusqu'à 46 % de la fumée de sa cheminée
+arrière chez le pilote (l'œil la rattrape ; 28 % à mi-vitesse) ; les autres montures, moins de 5 %. `MontureFumeeVueTest` vérifie la pente
+de chaque particule détournée (moins de 30° à l'arrêt, de 45° en marche), avec la caméra de pilotage et avec des caméras
+au-dessus de la cheminée, où la fumée est détournée même à l'arrêt. Non vérifié en jeu : la capture `3_mouvement` suivra.
 
 ### La vie de la gueule
 
