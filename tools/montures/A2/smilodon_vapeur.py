@@ -72,6 +72,12 @@ CZ, SHS, SAB = 2.5, 1.12, 8.4
 WX = 1.15
 JA = 1.0  # (1.52) ouverture de la mâchoire au repos (degrés, dans les cubes ; 15 en 1.51) : gueule fermée derrière les sabres
 SCV = (0.0, 0.22)  # (1.52) courbure des sabres vers l'arrière (pente z/y à la racine, puis gain jusqu'à la pointe)
+HLOW = (0.0, -0.5, -0.6)  # décalage des cubes de la tête (le pivot ne bouge pas)
+NKZ = -0.3  # décalage des cubes du cou vers l'avant
+# (1.53) arrière du crâne relevé : sous CRY et derrière CRZ (coordonnées de la tête avant agrandissement), le bas de
+# l'arrière du crâne est ôté, pour qu'il ne rentre pas dans le haut de l'épaule tête basse et tournée ; MAR : coins
+# arrière de la mâchoire coupés
+CRY, CRZ, MAR = 17.0, -24.6, 1.2
 
 
 def build():
@@ -216,7 +222,7 @@ def build():
     m.bone("neck", (0, 20.2, -16.0), B)
     N = "neck"
     # (passe 4f) cou avancé avec la tête (cubes seuls, le pivot ne bouge pas), dessus plus bas sous la plaque du garrot
-    nk = m.offset((0, 0, -0.3), pivots=False)
+    nk = m.offset((0, 0, NKZ), pivots=False)
     nk.__enter__()
     m.box(N, "cou", (-6.2, 17.6, -21.6), (6.2, 22.6, -16.2), {"bottom": "fur_light", "north": "fur_light", "all": "fur"})
     m.rbox(N, "cou_haut", (-6.2, 22.6, -20.0), (6.2, 26.0, -16.2), "fur", c=1.8, corners="top")
@@ -235,7 +241,7 @@ def build():
     # (passe 4f) et portée en avant : 0,9 px plus bas et 1,2 px plus en avant qu'en 4e
     # (1.52) tête plus grosse et plus large (agrandie de SHS, et de WX en plus en largeur) ; les pivots des os de la tête
     # (yeux, oreilles, mâchoire) suivent (hp)
-    low = m.offset((0, -0.5, -0.6), pivots=False)
+    low = m.offset(HLOW, pivots=False)
     low.__enter__()
     HP = np.array([0, 19.0, -22.0])
     big = m.scaled(SHS, HP)
@@ -244,11 +250,12 @@ def build():
     m.sc = HS  # plus large que longue : agrandissement par axe (les cubes de la tête tournent autour de x)
 
     def hp(p):
-        return tuple(HP + HS * (np.asarray(p, float) - HP) + np.array([0, -0.5, -0.6]))
+        return tuple(HP + HS * (np.asarray(p, float) - HP) + np.array(HLOW))
     # crâne arrondi par coins coupés : trois étages de plus en plus étroits, front en deux paliers
     # (passe 4e) crâne rond : bas octogonal vu de dessus (arêtes verticales coupées), calotte brune aux arêtes du haut
     # coupées par-dessus ; joues et museau blancs, front et tour des yeux bruns
-    m.rbox(H, "crane", (-6.4, 15.0, -29.0), (6.4, 22.4, -22.0), {"up": "fur_cap", "all": "fur_white"}, c=2.4, axis="y")
+    m.rbox(H, "crane", (-6.4, CRY, -29.0), (6.4, 22.4, -22.0), {"up": "fur_cap", "all": "fur_white"}, c=2.4, axis="y")
+    m.rbox(H, "crane_bas", (-6.4, 15.0, -29.0), (6.4, CRY, CRZ), "fur_white", c=2.4, axis="y")
     m.rbox(H, "crane_haut", (-5.8, 22.4, -28.6), (5.8, 25.0, -22.4), "fur_cap", c=2.2, corners="top")
     m.rbox(H, "front", (-5.4, 19.6, -30.6), (5.4, 24.0, -29.0), "fur_cap", c=1.6, corners="top")
     # front bombé : dôme arrondi d'avant en arrière au-dessus des yeux
@@ -284,7 +291,7 @@ def build():
     m.box(H, "levre", (-0.5, 15.6, -35.6), (0.5, 18.2, -35.4), "fur_light_shade")
     m.box(H, "palais", (-2.2, 14.0, -34.8), (2.2, 14.4, -29.6), "mouth")
     m.box(H, "dents", (-1.6, 13.4, -35.0), (1.6, 14.4, -34.2), "fang")
-    m.box(H, "nuque", (-6.0, 15.0, -24.0), (6.0, 24.2, -22.0), {"bottom": "fur_white", "all": "fur_cap"})
+    m.box(H, "nuque", (-6.0, CRY, -24.0), (6.0, 24.2, -22.0), {"bottom": "fur_white", "all": "fur_cap"})
     # bandeau de cuir sur le front, entre les arcades et les oreilles, rivets dorés
     m.rbox(H, "casque_bord", (-5.6, 23.8, -28.2), (5.6, 26.2, -26.6), "helmet", c=1.4, corners="top")
     m.box(H, "masque_front", (-1.0, 21.2, -31.0), (1.0, 25.6, -30.6), "helmet")
@@ -315,7 +322,8 @@ def build():
     jo = (0, 14.4, -24.4)
     m.bone("jaw", hp(jo), H)
     m.box("jaw", "machoire", (-2.2, 11.8, -33.0), (2.2, 13.8, -29.0), "fur_light", rot=(-JA, 0, 0), origin=jo)
-    m.box("jaw", "machoire_arriere", (-3.6, 12.4, -29.0), (3.6, 13.8, -25.6), "fur_light", rot=(-JA, 0, 0), origin=jo)
+    m.rbox("jaw", "machoire_arriere", (-3.6, 12.4, -29.0), (3.6, 13.8, -25.6), "fur_light", c=MAR, axis="y", corners="back",
+           rot=(-JA, 0, 0), origin=jo)
     m.box("jaw", "menton", (-1.8, 11.2, -34.8), (1.8, 13.8, -33.0), "fur_light_shade", rot=(-JA, 0, 0), origin=jo)
     m.box("jaw", "gueule", (-2.0, 13.8, -32.8), (2.0, 14.3, -25.8), "mouth", rot=(-JA, 0, 0), origin=jo)
     m.box("jaw", "langue", (-1.2, 14.3, -31.6), (1.2, 14.6, -26.6), "mouth", rot=(-JA - 4, 0, 0), origin=jo, gain=1.25)
