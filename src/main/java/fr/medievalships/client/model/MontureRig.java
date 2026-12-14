@@ -27,8 +27,8 @@ import fr.medievalships.core.monture.MontureFiche;
  * {@code fork}, brancards {@code shaft}/{@code shaft_*}, suspension de {@code body}, grue {@code crane ⊃ crane_arm ⊃
  * crate} (balancier), voile {@code boom} (vers le vent) et {@code sail} (gonflée, faseyante), patins {@code skid_*} ;</li>
  * <li>mécanismes : {@code gear_x_*, gear_y_*, gear_z_*} (selon la vitesse, et au ralenti), {@code piston_*},
- * {@code glow_*} (pleine lumière, pulsation qui s'intensifie avec l'effort), {@code lantern_*} et {@code chain_*}
- * (pendules), {@code cloth_*} (ondulation) ;</li>
+ * {@code glow_*} (pleine lumière, pulsation qui s'intensifie avec l'effort), {@code lantern_*} (1.54.2 : un frémissement,
+ * {@link #LANTERN_MAX}) et {@code chain_*} (pendules), {@code cloth_*} (ondulation) ;</li>
  * <li>1.54.0 : les choses pendues, {@code swing_<n>} (pendules amortis : {@link MontureBalancier}).</li>
  * </ul>
  *
@@ -48,6 +48,13 @@ public final class MontureRig {
 	/** Les bornes des angles (degrés). */
 	public static final double LEG_MAX = 35, KNEE_MAX = 45, HEAD_MAX = 25, TAIL_MAX = 30, WING_MAX = 25, SWING_MAX = 25, BODY_MAX = 8, STEER_MAX = 30,
 			BOOM_MAX = 80;
+	/**
+	 * 1.54.2 : une {@code lantern_*} qui n'est pas dans un {@code swing_*} ne fait plus que frémir, dans un cône de ce
+	 * demi-angle (degrés) : les pièces qui pendent vraiment sont des {@code swing_*} ; celles qui restent des lanternes sont
+	 * trop près de leur caisse pour se balancer (elles y entraient, à ±15°). La plus serrée, celle du traîneau, traverse
+	 * le mécanisme dès 1,4° ({@code MontureSwingDegagementTest}).
+	 */
+	public static final double LANTERN_MAX = 1.2;
 
 	/** Ce qui fait bouger les os à cette image (rempli par le rendu ; réutilisable). */
 	public static final class State {
@@ -84,6 +91,8 @@ public final class MontureRig {
 		public double fear, rest, elan, slope, ford;
 		/** La vie au repos (coups d'œil, flairer, s'ébrouer, gratter le sol, somnoler) ? */
 		public boolean idle;
+		/** 1.54.2 (R) : la chaleur du lieu (0..1 ; 0 : tempéré ou froid) : le loup et le smilodon halètent ({@link MontureGueule}). */
+		public double chaleur;
 
 		/** Copie les réactions (Z). */
 		public void copyCues(State s) {
@@ -97,6 +106,7 @@ public final class MontureRig {
 			slope = s.slope;
 			ford = s.ford;
 			idle = s.idle;
+			chaleur = s.chaleur;
 		}
 		// ---- allures (R), 1.51.0 : la foulée, le centre du virage, la mémoire des pieds ({@link MontureAllure})
 		/** La foulée qui a fait avancer {@link #phase} (blocs par cycle ; 0 : tirée des pattes du modèle). */
@@ -244,6 +254,8 @@ public final class MontureRig {
 	private final MontureRoues roues;
 	/** 1.53.0 : la butée des réactions qui baissent la tête : les points bas de la tête et du cou (null : rien à garder). */
 	private final Butee butee;
+	/** 1.54.2 : la vie de la gueule (null : un véhicule, ou pas d'os {@code jaw}). */
+	private final MontureGueule gueule;
 	private final double[] tpScratch = new double[5], shiftScratch = new double[3], skidScratch = new double[2];
 
 	/**
@@ -259,6 +271,7 @@ public final class MontureRig {
 		neck = bone("neck");
 		head = bone("head");
 		jaw = bone("jaw");
+		gueule = MontureGueule.of(fiche, jaw != null);
 		crane = bone("crane");
 		craneArm = bone("crane_arm");
 		crate = bone("crate");
@@ -389,6 +402,11 @@ public final class MontureRig {
 	/** Le moteur d'allure (null pour un véhicule) : les tests, les planches. */
 	public MontureAllure.Moteur moteur() {
 		return moteur;
+	}
+
+	/** 1.54.2 : la vie de la gueule (null : un véhicule, ou pas d'os {@code jaw}) : les tests. */
+	public MontureGueule gueule() {
+		return gueule;
 	}
 
 	/**
@@ -684,10 +702,12 @@ public final class MontureRig {
 			if (lanternHung[i]) {
 				continue;
 			}
+			// 1.54.2 : un frémissement (l'élan, le virage, les cahots, à peine), dans le cône de LANTERN_MAX
 			double p = seed + i * 1.7;
-			double sx = clamp(-s.accel * 1200, -15, 15) + (1.2 + 4 * r + 3 * s.rough) * Math.sin(t * 3.1 + p);
-			double sz = clamp(-turnR * 3, -15, 15) + (0.8 + 2.5 * r) * Math.sin(t * 2.3 + p * 1.3);
-			set(pose.rot, lanterns.get(i), (float) clamp(sx, -SWING_MAX, SWING_MAX), 0, (float) clamp(sz, -SWING_MAX, SWING_MAX));
+			double sx = clamp(-s.accel * 100, -0.5, 0.5) + (0.15 + 0.3 * r + 0.25 * clamp(s.rough, 0, 1)) * Math.sin(t * 3.1 + p);
+			double sz = clamp(-turnR * 0.12, -0.5, 0.5) + (0.12 + 0.25 * r) * Math.sin(t * 2.3 + p * 1.3);
+			double m = Math.hypot(sx, sz), k = m > LANTERN_MAX ? LANTERN_MAX / m : 1;
+			set(pose.rot, lanterns.get(i), (float) (sx * k), 0, (float) (sz * k));
 		}
 		for (int i = 0; i < chains.size(); i++) {
 			if (chainHung[i]) {
@@ -795,6 +815,10 @@ public final class MontureRig {
 		}
 		if (jaw != null) {
 			double open = 7 * (0.5 * clamp(g - 2, 0, 1) * move + Math.pow(Math.max(0, Math.sin(t * 0.9 + seed * 3)), 8));
+			if (gueule != null && gueule.halete) {
+				// 1.54.2 : il halète après une course ou par forte chaleur, la bouche entrouverte
+				open = Math.max(open, MontureGueule.halete(MontureGueule.haletement(p.effort(), s.chaleur), t, seed));
+			}
 			set(pose.rot, jaw, (float) -clamp(open, 0, 12), 0, 0);
 		}
 		for (int i = 0; i < 2; i++) {
@@ -974,6 +998,8 @@ public final class MontureRig {
 		}
 		double bodyX = 0, bodyZ = 0, bodyY = 0, neckX = 0, neckY = 0, headX = 0, headY = 0, headZ = 0, jawX = 0, earX = 0, earZ = 0, tailX = 0,
 				tailY = 0, wing = 0, frontX = 0, frontKnee = 0, pawX = 0, pawKnee = 0, hindX = 0;
+		// 1.54.2 : la cadence de mastication (le tricératops, la tortue : plus lente) et le bâillement (degrés)
+		double mache = gueule != null ? gueule.mastication : 1, yawn = 0;
 		if (env > 0) {
 			switch (sig) {
 				case PEUR -> { // se cabre : l'avant se lève, les antérieurs repliés, la tête haute vers ce qui l'effraie
@@ -1032,7 +1058,7 @@ public final class MontureRig {
 					neckX -= 22 * env;
 					headX -= 14 * env;
 					headY += 0.3 * look * env;
-					jawX -= 8 * env * Math.abs(Math.sin(age * 0.8));
+					jawX -= 8 * env * Math.abs(Math.sin(age * 0.8 * mache));
 					earZ += 6 * env;
 					tailY += 8 * env * Math.sin(age * 0.5);
 				}
@@ -1065,6 +1091,11 @@ public final class MontureRig {
 				}
 			}
 		}
+		// 1.54.2 : le raptor claque des mâchoires, deux coups secs, au début d'une frayeur ou d'un écart
+		if (env > 0 && gueule != null && gueule.claque && sig.fright()) {
+			double peur = sig == fr.medievalships.core.monture.MontureSignal.PEUR ? 10 * env : 0;
+			jawX -= Math.max(0, MontureGueule.claque(age) - peur);
+		}
 		// la frayeur, l'élan, la pente, le gué
 		earX -= 20 * fear + 18 * elan;
 		headX += 8 * fear;
@@ -1087,7 +1118,14 @@ public final class MontureRig {
 			double clock = s.rest + seed * 3;
 			long k = (long) Math.floor(clock / 9.0);
 			double v = (clock - k * 9.0) / 3.0;
-			double ge = envelope(v) * (1 - 0.7 * doze);
+			// 1.54.2 : un bâillement, rare, à l'arrêt prolongé (les animaux à mâchoire) ; il suspend le geste en cours
+			double baille = gueule != null ? MontureGueule.baille(s.rest, seed) : 0;
+			double ge = envelope(v) * (1 - 0.7 * doze) * (1 - baille);
+			if (baille > 0) {
+				yawn = MontureGueule.BAILLE * baille;
+				headX += MontureGueule.BAILLE_TETE * baille;
+				earX -= MontureGueule.BAILLE_OREILLES * baille;
+			}
 			if (ge > 0) {
 				int kind = (int) (hash(k, seed) * 5);
 				double side = hash(k + 7, seed) < 0.5 ? -1 : 1;
@@ -1100,7 +1138,7 @@ public final class MontureRig {
 					case 1 -> { // flaire le sol, broute
 						neckX -= 20 * ge;
 						headX -= 12 * ge;
-						jawX -= 5 * ge * Math.abs(Math.sin(t * 5));
+						jawX -= 5 * ge * Math.abs(Math.sin(t * 5 * mache));
 					}
 					case 2 -> { // s'ébroue
 						headZ += 14 * ge * Math.sin(t * 15);
@@ -1130,6 +1168,10 @@ public final class MontureRig {
 		addPos(pose, body, bodyY);
 		add(pose.rot, neck, neckX, neckY, 0, HEAD_MAX);
 		add(pose.rot, head, headX, headY, headZ, HEAD_MAX);
+		if (yawn > 0 && jaw != null && jaw.index < pose.rot.length) {
+			// le bâillement ouvre la gueule d'autant, au moins : il ne s'ajoute pas à ce qu'elle était déjà ouverte
+			jawX = Math.min(jawX, -yawn - pose.rot[jaw.index][0]);
+		}
 		add(pose.rot, jaw, jawX, 0, 0, HEAD_MAX);
 		for (int i = 0; i < 2; i++) {
 			add(pose.rot, ears[i], earX, 0, i == 0 ? earZ : -earZ, HEAD_MAX);
