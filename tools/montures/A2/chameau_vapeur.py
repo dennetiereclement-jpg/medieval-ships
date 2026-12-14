@@ -29,6 +29,7 @@ et le canon s'affine vers elle : plus aucune fente entre leg_* et leg_*_low au r
 (rendu.fentes). Bosse et lanterne gardées : elles suivent déjà la case.
 """
 import montlib
+from roues import roue
 import rond_v2 as R
 
 ID = "chameau_vapeur"
@@ -190,8 +191,10 @@ def build():
         g = "gear_x_" + ("1" if s == "l" else "2")
         gx = sx * 7.7
         m.bone(g, (gx, 16.6, -3.0), B)
-        m.gear(g, "engrenage_" + s, (gx, 16.6, -3.0), "x", 3.2, 0.8, mat="gold", teeth=8, segs=16, ring=1.2, tooth=(1.2, 1.15),
-               hub_mat="wood_dark")
+        # (1.53, A2) roues.roue : jante aux segments tangents (montlib.gear d'axe x les tournait en rayons), mêmes réglages ;
+        # dents rentrées de 0,1 px de plus : bien tournées, leurs coins touchaient le bord du caparaçon (engrenage à 33°)
+        roue(m, g, "engrenage_" + s, (gx, 16.6, -3.0), 3.2, ring=1.2, thick=0.8, dent=(1.2, 1.15), mat="gold", croix="wood_dark",
+             n=16, dents=8, entre=True, moyeu=1.088, retrait=0.25)
         m.box(g, "engrenage_centre_" + s, (min(gx, gx + sx * 0.7), 16.1, -3.5), (max(gx, gx + sx * 0.7), 17.1, -2.5), "brass")
         # sacoches arrière arrondies, à rabat
         xi2, xo2 = sx * 7.2, sx * 9.0

@@ -14,6 +14,7 @@ import math
 import numpy as np
 
 import montlib
+from roues import roue
 
 ID = "smilodon_vapeur"
 
@@ -159,7 +160,9 @@ def build():
         m.box(B, "cuissard_disque_" + s, (min(xo, sx * 8.8), 16.8, 9.8), (max(xo, sx * 8.8), 23.6, 16.2), "steel_dark")
         g = "gear_x_" + ("1" if s == "l" else "2")
         m.bone(g, (sx * 9.3, 20.2, 13.0), B)
-        m.gear(g, "engrenage_" + s, (sx * 9.3, 20.2, 13.0), "x", 3.2, 0.9, mat="bronze", teeth=8, hub_mat="iron")
+        # (1.53) roues.roue : jante aux segments tangents (montlib.gear d'axe x les tournait en rayons), mêmes réglages
+        roue(m, g, "engrenage_" + s, (sx * 9.3, 20.2, 13.0), 3.2, ring=1.0, thick=0.9, dent=(1.0, 1.024), mat="bronze",
+             croix="iron", entre=True, moyeu=1.088, retrait=0.15)
     rz.__exit__()
     # ------------------------------------------------------------------ sangles et boucles du milieu
     for i, z in enumerate((-3.4, 4.2)):

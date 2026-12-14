@@ -16,6 +16,7 @@ sacoches presque carrées, engrenage octogonal à huit dents et croix de bronze 
 import numpy as np
 
 import montlib
+from roues import roue
 
 ID = "coureur_vapeur"
 
@@ -81,27 +82,6 @@ def feather(m, bone, name, base, alpha, length, x0, x1, t=2.0, mat="plume", tip=
     m.box(bone, name, (x0, by - t / 2, bz), (x1, by + t / 2, bz + length), mat, rot=(-alpha, 0, 0), origin=o)
     m.box(bone, name + "_bout", (x0 + 0.3, by - t / 2 + 0.5, bz + length), (x1 - 0.3, by + t / 2, bz + length + 1.8), tip,
           rot=(-alpha, 0, 0), origin=o)
-
-
-def roue(m, bone, name, c, R, ring=0.9, thick=0.9, dent=(1.2, 1.0), mat="gold", croix="bronze"):
-    """(1.53) Engrenage d'axe x comme sur la photo : jante octogonale de huit segments tangents, huit dents carrées au
-    milieu des segments (une en haut, une devant...), croix et moyeu de bronze, jour entre la jante et la croix.
-    Chaque segment tourne de -angle autour de x : son grand côté (y) reste tangent au cercle."""
-    cx, cy, cz = c
-    a = R - ring / 2
-    side = 2 * R * np.tan(np.pi / 8) + 0.05
-    for k in range(8):
-        ang = 45 * k
-        t = np.radians(ang)
-        # un segment sur deux un peu plus mince : pas de faces confondues là où deux segments se recouvrent
-        th = thick - 0.08 * (k % 2)
-        for nm, r, size, mt in (("jante", a, (th, side, ring), mat), ("dent", R + dent[1] / 2 - 0.1, (thick * 0.88, dent[0], dent[1]), mat)):
-            ctr = (cx, cy + r * np.sin(t), cz + r * np.cos(t))
-            m.cbox(bone, "%s_%s%d" % (name, nm, k), ctr, size, mt, rot=(-ang, 0, 0) if ang % 180 else None, origin=ctr)
-    L = 2 * (R - ring) + 0.2
-    m.cbox(bone, name + "_moyeu", c, (thick * 1.25, 1.1, 1.1), croix)
-    m.cbox(bone, name + "_rayon_a", c, (thick * 0.8, L, 0.8), croix)
-    m.cbox(bone, name + "_rayon_b", c, (thick * 0.8, 0.8, L), croix)
 
 
 def blade_up(m, bone, name, base, tilt, length, x0, x1, t=1.4, mat="plume"):

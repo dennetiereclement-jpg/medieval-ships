@@ -44,6 +44,7 @@ marquées (peintre « plaque_dome » de rond_v2.py : liseré clair en bas, joint
 écailles hexagonales disparaissent. Le tapis et les deux places montent de 1,5 px (seat_0, seat_1).
 """
 import montlib
+from roues import roue
 import rond_v2 as R
 
 ID = "tortue_mecanique"
@@ -311,7 +312,9 @@ def build():
             m.box(B, "chaudiere_barreau_%s%d" % (s, i), (min(sx * 14.0, sx * 14.25), 16.5, zc + dz), (max(sx * 14.0, sx * 14.25), 21.1, zc + dz + 0.3), "iron")
         g = "gear_x_" + ("1" if s == "l" else "2")
         m.bone(g, gc, B)
-        m.gear(g, "roue_chaudiere_" + s, gc, "x", 4.2, 0.8, mat="gold", teeth=8, segs=12, ring=0.95, tooth=(1.2, 1.0), hub=False)
+        # (1.53, A2) roues.roue : jante aux segments tangents (montlib.gear d'axe x les tournait en rayons), mêmes réglages
+        roue(m, g, "roue_chaudiere_" + s, gc, 4.2, ring=0.95, thick=0.8, dent=(1.2, 1.0), mat="gold", n=12, dents=8, entre=True,
+             hub=False, retrait=0.15)
         # évent de laiton au-dessus de la chaudière (smoke_0 à gauche, smoke_1 à droite)
         vx = sx * 11.8
         m.box(B, "event_pied_" + s, (vx - 0.9, 23.4, zc - 0.9), (vx + 0.9, 24.0, zc + 0.9), "bronze")
