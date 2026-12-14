@@ -5,8 +5,8 @@
 Image de référence : case 20 de la planche des véhicules. Avant vers -Z, gauche vers -X.
 Coque de bois brun en bordages qui se resserrent vers la quille, liston doré, plat-bord de bois clair débordant, bouts de poutres
 à la proue ; deux petites roues directrices à l'avant (steer_*), deux grandes roues à bandage de fer à l'arrière ;
-mât (mast) au milieu, vergue (boom, en lacet vers le vent) et grande voile carrée crème au bord net, en trois laizes
-bombées (sail) : l'écu au lion est peint au milieu de la voile, qui sert à la propulsion ; gaillard arrière avec la manivelle du moteur d'appoint
+mât (mast) au milieu, vergue (boom, en lacet vers le vent) et grande voile carrée crème au bas effrangé, en trois
+laizes bombées (sail) : l'écu au lion est peint au milieu de la voile, qui sert à la propulsion ; gaillard arrière avec la manivelle du moteur d'appoint
 (gear_x_1 et le grand engrenage gear_x_0 contre la roue arrière gauche), deux bittes de laiton, un levier et une
 lanterne sur pied (lantern_0, verre glow_0). Deux places sur le banc derrière le mât.
 """
@@ -21,13 +21,19 @@ import v2lib as V  # noqa: E402
 
 ID = "chariot_voile"
 SAIL_TOP = 66.0
-SAIL_BOT = 33.0  # 1.51 (V2, passe 2) : bas de la voile (bord net)
+SAIL_BOT = 33.0  # 1.51 (V2, passe 2) : bas de la voile (1.53, V2b : effrangé dessous, voir FRANGE)
 SZ = -3.4       # la vergue et la voile pendent devant le mât (Z de la toile)
 BULGE = 7.0     # la voile se gonfle vers l'avant (rotation X des laizes, degrés)
 SWEEP = 12.0    # les laizes des côtés reculent vers les bords (rotation Y, degrés)
 FLARE = 1.5     # et s'évasent vers le bas (rotation Z, degrés)
 # 1.51 (V2) : laizes des côtés moins reculées et presque pas évasées, jointes à celle du milieu : une seule toile
 # gonflée comme sur la case 20, sans jour entre les laizes
+# 1.53 (V2b) : longueur des bouts de toile effrangés sous le bas de chaque laize (px, de gauche à droite)
+FRANGE = {"g": (1.8, 0.6, 2.4, 1.2, 2.8, 0.8), "mil": (1.4, 2.6, 0.8, 2.2, 1.0), "d": (2.2, 1.0, 2.8, 0.6, 1.6, 2.4)}
+
+
+def frange(drops):
+    return tuple(SAIL_BOT - d for d in drops)
 
 
 def chaine(rot, origin, belly, y_bot):
@@ -65,6 +71,8 @@ def laize(g, name, x0, x1, y_bot, rot, origin, tabs, belly=(0.0,)):
     n = len(tabs)
     w = (x1 - x0) / n
     for k, yb in enumerate(tabs):
+        if yb >= y_bot:
+            continue  # (1.53, V2b) : pas de languette ici, un cran dans le bord
         yb2 = y_end - (y_bot - yb)
         g.box("%s_bas_%d" % (name, k), (x0 + k * w + t[0], yb2 + t[1], zc - 0.3 + t[2]),
               (x0 + (k + 1) * w + t[0], y_end + t[1], zc + 0.3 + t[2]), "canvas", rot=c["rot"], origin=c["origin"], seed=k % 2)
@@ -208,7 +216,10 @@ def build():
     # lion d'or) est peint à cheval sur les deux, moitié haute et moitié basse
     # 1.51 (V2, passe 2) : grande voile carrée crème au bord net (case 20) : plus large (±25 px) et plus haute (jusqu'à
     # y = 33), sans languettes déchirées ; l'écu au lion, plus grand, reste peint au milieu
-    ch = laize(sail, "laize_mil", -7.4, 7.4, SAIL_BOT, (BULGE, 0, 0), (0, SAIL_TOP, SZ), (), belly=(3.0, -3.0))
+    # 1.53 (V2b) : la photo en gros plan montre un bas de voile usé, effrangé en crans inégaux (sans longues
+    # languettes) : chaque laize se termine par des bouts de toile de 0,6 à 2,8 px de long (FRANGE, en px sous le bas)
+    ch = laize(sail, "laize_mil", -7.4, 7.4, SAIL_BOT, (BULGE, 0, 0), (0, SAIL_TOP, SZ), frange(FRANGE["mil"]),
+               belly=(3.0, -3.0))
     yj = SAIL_TOP - ch[0]["L"]
     EH = 13.0
     for k, (ya, yb, part) in enumerate(((yj, yj + EH, "h"), (yj - EH, yj, "b"))):
@@ -219,8 +230,10 @@ def build():
         sail.box("ecu_dos_%d" % k, (-7.3 + t[0], ya + t[1], hz + 0.35 + t[2]), (7.3 + t[0], yb + t[1], hz + 0.95 + t[2]),
                  {"*": "canvas", "south": "canvas+lion_voile_" + part, "north": "canvas"}, rot=c["rot"], origin=c["origin"])
     # 1.50.2 : laizes des côtés gonflées en trois panneaux (ventre vers l'avant), celle du milieu porte l'écu
-    laize(sail, "laize_g", -25.0, -7.3, SAIL_BOT, (BULGE, SWEEP, -FLARE), (-7.4, SAIL_TOP, SZ), (), belly=(7.0, 0.0, -9.0))
-    laize(sail, "laize_d", 7.3, 25.0, SAIL_BOT, (BULGE, -SWEEP, FLARE), (7.4, SAIL_TOP, SZ), (), belly=(7.0, 0.0, -9.0))
+    laize(sail, "laize_g", -25.0, -7.3, SAIL_BOT, (BULGE, SWEEP, -FLARE), (-7.4, SAIL_TOP, SZ), frange(FRANGE["g"]),
+          belly=(7.0, 0.0, -9.0))
+    laize(sail, "laize_d", 7.3, 25.0, SAIL_BOT, (BULGE, -SWEEP, FLARE), (7.4, SAIL_TOP, SZ), frange(FRANGE["d"]),
+          belly=(7.0, 0.0, -9.0))
 
     # ------------------------------------------------------------ roues
     for sx, nm in ((-1, "fl"), (1, "fr")):

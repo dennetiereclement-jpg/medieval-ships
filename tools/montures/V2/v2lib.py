@@ -851,6 +851,8 @@ DECALS = {
     "window3": lambda t: d_window(t, panes=3),
     "window_fire": lambda t: d_window(t, panes=2, glass="fire"),
     "window_iron": lambda t: d_window(t, panes=2, frame_pal="iron"),
+    # 1.53 (V2b) : petits bois de fer noirci (le verre est rendu en pleine lumière : le fer clair y paraît gris pâle)
+    "window_sombre": lambda t: d_window(t, panes=2, frame_pal="iron_d"),
     "drawer": d_drawer,
     "crate": d_crate,
     "crate_iron": lambda t: d_crate(t, "iron"),
@@ -1336,10 +1338,12 @@ def round_y(parent, name, y0, y1, cx, cz, r, mat, steps=3, inset=0.3):
     return out
 
 
-def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", glass="glow", hang=2.0, glow=None):
+def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", glass="glow", hang=2.0, glow=None,
+            win="window"):
     """Lanterne suspendue : groupe lantern_<name>, pivot au crochet ; verre en élément glow (pleine lumière).
 
-    glow="<n>" range le verre dans un os glow_<n> (pièce lumineuse qui pulse), enfant de la lanterne."""
+    glow="<n>" range le verre dans un os glow_<n> (pièce lumineuse qui pulse), enfant de la lanterne.
+    win : décor des vitres (1.53, V2b : "window_sombre" pour des petits bois de fer noirci au lieu d'or)."""
     hx, hy, hz = hook
     g = parent.group("lantern_" + name, hook)
     s = size / 2
@@ -1349,7 +1353,7 @@ def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", 
     g.box("chapeau", (hx - s - 0.6, top - 1.6, hz - s - 0.6), (hx + s + 0.6, top, hz + s + 0.6), cap)
     g.box("chapeau_haut", (hx - s * 0.55, top, hz - s * 0.55), (hx + s * 0.55, top + 0.01 + 0.9, hz + s * 0.55), cap)
     gv = g.group("glow_" + glow, (hx, (bot + top) / 2, hz)) if glow is not None else g
-    gv.box("verre", (hx - s + 0.4, bot + 1.4, hz - s + 0.4), (hx + s - 0.4, top - 1.6, hz + s - 0.4), glass + "+window",
+    gv.box("verre", (hx - s + 0.4, bot + 1.4, hz - s + 0.4), (hx + s - 0.4, top - 1.6, hz + s - 0.4), glass + "+" + win,
            glow=True)
     for (dx, dz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         g.box("montant", (hx + dx * s - (0.6 if dx > 0 else 0), bot + 1.4, hz + dz * s - (0.6 if dz > 0 else 0)),

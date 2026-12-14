@@ -33,8 +33,10 @@ def build():
     # 1.51 (V2) : bandages plus épais, cercle de laiton sous le bandage et moyeu plus gros (case 17) ; pas de boulons
     # autour du moyeu, qui passeraient dans les fourreaux de la fourche en tournant
     # 1.51 (V2, passe 2) : jante d'or large sous le bandage noir, rayons d'or plus gros
+    # 1.53 (V2b) : jantes de fer sombre sous le bandage (la photo en gros plan montre des roues sombres, rayons et
+    # moyeu d'or) ; même chose à l'arrière
     V.wheel(fork, "front", (0, FY, FZ), 8.5, 3.4, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=2.8, hub_r=2.2, cap="steel", flange="gold", bolts=0, flange_th=1.6, spoke_w=1.3)
+            rim_th=2.8, hub_r=2.2, cap="steel", flange="iron_d", bolts=0, flange_th=1.6, spoke_w=1.3)
     # fourche fine et longue : deux tubes dorés inclinés du moyeu jusqu'au té, sous la colonne de direction
     for sx in (-1, 1):
         # 1.51 (V2, passe 2) : fourche de gros tubes de laiton (case 17)
@@ -54,6 +56,12 @@ def build():
         e = 0.2 * (k % 2)
         fork.box("garde_boue_%d" % k, (-2.9 + e, FY + 9.6, FZ - 1.45), (2.9 - e, FY + 10.8, FZ + 1.45),
                  "iron" if k % 2 else "iron_plain", rot=(a, 0, 0), origin=(0, FY, FZ))
+    # 1.53 (V2b) : sur l'avant de la roue, le gros bloc de fer sombre de la photo (du moyeu jusque sous le phare) :
+    # quatre tronçons épais par-dessus le garde-boue, plus larges que le bandage
+    for k, a in enumerate((-98, -84, -70, -56)):
+        e = 0.15 * (k % 2)
+        fork.box("garde_boue_bloc_%d" % k, (-3.6 + e, FY + 9.5, FZ - 1.6), (3.6 - e, FY + 12.4, FZ + 1.6),
+                 "iron_d" if k % 2 else "iron", rot=(a, 0, 0), origin=(0, FY, FZ))
     # phare-lanterne porté en avant de la fourche par une potence : verre allumé de face et sur les flancs
     PZ = FZ - 1.0
     FY2 = FY - 2.0  # (le pivot de glow_0 reste celui du contrat)
@@ -211,7 +219,7 @@ def build():
         body.box("garde_boue_ar_%d" % k, (-3.0 + e, RY + 9.2, RZ - 1.25), (3.0 - e, RY + 10.6, RZ + 1.25),
                  "iron" if k % 2 else "iron_plain", rot=(a, 0, 0), origin=(0, RY, RZ))
     V.wheel(body, "back", (0, RY, RZ), 8.0, 5.0, rim="tire", spokes="gold", hub="gold", n_seg=12, n_spokes=8,
-            rim_th=2.8, hub_r=2.5, cap="steel", flange="gold", flange_th=1.6, spoke_w=1.3)
+            rim_th=2.8, hub_r=2.5, cap="steel", flange="iron_d", flange_th=1.6, spoke_w=1.3)
     body.box("essieu_ar", (-5.4, RY - 0.8, RZ - 0.8), (5.4, RY + 0.8, RZ + 0.8), "iron")
 
     # ------------------------------------------------------------ repère
