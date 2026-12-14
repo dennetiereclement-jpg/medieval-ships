@@ -194,7 +194,7 @@ public class MontureSwingDegagementTest {
 		List<MontureVolumes.Rapport> s = new MontureVolumes(json).balance();
 		assertEquals(s.size(), r.size());
 		for (int i = 0; i < r.size(); i++) {
-			assertEquals(s.get(i).resume().replace("swing_", ""), r.get(i).resume());
+			assertEquals(s.get(i).resume().replace("swing_", ""), r.get(i).resume().replace("swing_", "")); // 1.54.3 : la charrette a un vrai swing_0
 		}
 	}
 
