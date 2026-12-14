@@ -29,7 +29,8 @@ def build():
         body.box("longeron", (x0, 13, -28.5), (x1, 17, 31.5), "beam_d")
         body.box("longeron_fer", (x0 - 0.3, 12.4, -10), (x1 + 0.3, 13.0, 31.5), "iron_plain")
     body.box("traverse_av", (-13.5, 12.5, -31), (13.5, 16.5, -28.5), "iron")
-    body.box("traverse_ar", (-13.5, 12.5, 31.5), (13.5, 16.5, 34), "iron")
+    # 1.53 (V2e) : arrière à 33,95 (un crampon des grandes roues au repos a sa face en 34)
+    body.box("traverse_ar", (-13.5, 12.5, 31.5), (13.5, 16.5, 33.95), "iron")
     body.box("plancher", (-9.5, 15.5, -28.5), (9.5, 17, 31.5), "wood_d")
     body.box("ventre", (-8, 10.5, -14), (8, 15.5, 12), "iron_d")
     for sx in (-1, 1):
@@ -157,7 +158,8 @@ def build():
         body.box("cylindre_%d_tete" % i, (x - 2.2, 46.0, 7.6), (x + 2.2, 47.0, 12.0), "iron_plain")
         p = body.group("piston_%d" % i, (x, 47.0, 9.8))
         p.box("tige", (x - 0.6, 47.0, 9.2), (x + 0.6, 49.2, 10.4), "steel_plain")
-        p.box("crosse", (x - 1.4, 49.2, 8.9), (x + 1.4, 50.2, 10.7), "brass")
+        # 1.53 (V2e) : devant à 8,95 et non 8,9 (face confondue avec celle de la rive du toit)
+        p.box("crosse", (x - 1.4, 49.2, 8.95), (x + 1.4, 50.2, 10.7), "brass")
     body.box("pistons_socle", (-6.4, 42.6, 7.6), (6.4, 43.6, 12.2), "iron")
 
     # ------------------------------------------------------------ cabine
@@ -177,7 +179,8 @@ def build():
         # dorures : baguettes des angles, cadre de la fenêtre
         # 1.50.3 : coins de cabine arrondis (montants dorés tournés à 45° sur les arêtes), moulures en losange
         for zc in (12.5, 31.0):
-            cab.box("coin", (sx * CW - 1.3, 17, zc - 1.3), (sx * CW + 1.3, 42, zc + 1.3), "gold", rot=(0, 45, 0),
+            # 1.53 (V2e) : dessous à 17,05 (confondu avec celui des panneaux)
+            cab.box("coin", (sx * CW - 1.3, 17.05, zc - 1.3), (sx * CW + 1.3, 42, zc + 1.3), "gold", rot=(0, 45, 0),
                     origin=(sx * CW, 29.5, zc))
         cab.box("appui", (xo0, 31.4, 23.5), (xo1, 32.4, 30.4), "gold")
         cab.box("fen_cadre", (xo0, 32.4, 23.5), (xo1, 39.0, 24.5), "gold")
@@ -214,12 +217,13 @@ def build():
     for sx in (-1, 1):
         roof.box("debord", (-0.9, RC + RR - 2.2, 9.2), (0.9, RC + RR + 0.3, 33.8), "gold", rot=(0, 0, -sx * 42.5),
                  origin=(0, RC, 21.5))
-    # pignons sous la voûte (avant et arrière), en retrait
+    # pignons sous la voûte (avant et arrière), en retrait ; 1.53 (V2e) : devant à 10,55 (le dernier cerclage de la
+    # chaudière a ses faces avant de 10,6 à 10,81)
     gm = {"*": "wood_d", "north": "wood_r+border", "south": "wood_r"}
-    roof.box("pignon_0", (-CW, 42.0, 10.6), (CW, 44.6, 32.4), gm)
-    roof.box("pignon_1", (-10.0, 44.6, 10.6), (10.0, 46.4, 32.4), gm)
-    roof.box("pignon_2", (-6.5, 46.4, 10.6), (6.5, 47.9, 32.4), gm)
-    roof.box("pignon_3", (-3.2, 47.9, 10.6), (3.2, 48.9, 32.4), gm)
+    roof.box("pignon_0", (-CW, 42.0, 10.55), (CW, 44.6, 32.4), gm)
+    roof.box("pignon_1", (-10.0, 44.6, 10.55), (10.0, 46.4, 32.4), gm)
+    roof.box("pignon_2", (-6.5, 46.4, 10.55), (6.5, 47.9, 32.4), gm)
+    roof.box("pignon_3", (-3.2, 47.9, 10.55), (3.2, 48.9, 32.4), gm)
     # sifflet en anse sur l'arrière du toit
     roof.box("sifflet_pied_av", (-1.2, 50.6, 23.5), (1.2, 54.5, 25.5), "brass")
     roof.box("sifflet_pied_ar", (-1.2, 50.6, 28.5), (1.2, 54.5, 30.5), "brass")
@@ -259,12 +263,16 @@ def build():
         V.wheel_lug(root, nm, (sx * RX, 12.05, 22), 12, 5.0, 10.44, lugs=8, rim_th=3.4, recess=0.8, spoke_w=2.0,
                     spoke_t=1.2, hub_r=2.6, plate="iron", plate_s=5.4, plate_x=0.4, cap="iron", cap_s=3.0, cap_x=0.9,
                     bolt="steel", bolt_s=1.3, bolt_x=1.4)
-    root.box("essieu_ar", (-RX + 2.5, 11.0, 21), (RX - 2.5, 13.0, 23), "iron")
+    # 1.53 (V2e) : dessus à 12,95 et non 13 (celui des longerons de fer : il scintillait au repos)
+    root.box("essieu_ar", (-RX + 2.5, 11.0, 21), (RX - 2.5, 12.95, 23), "iron")
     # garde-boue des grandes roues
     for sx in (-1, 1):
         x0, x1 = sx * RX - 2.9, sx * RX + 2.9
         for k, a in enumerate((-50, -25, 0, 25, 50)):
-            body.box("garde_boue_%d" % k, (x0, 25.2, 22 - 3.4), (x1, 26.8, 22 + 3.4), "iron_plain" if k % 2 else "iron",
+            # 1.53 (V2e) : un tronçon sur deux un peu plus large (0,03 px) : les flancs de deux tronçons voisins se
+            # chevauchaient dans le même plan
+            d = 0.03 * (k % 2)
+            body.box("garde_boue_%d" % k, (x0 - d, 25.2, 22 - 3.4), (x1 + d, 26.8, 22 + 3.4), "iron_plain" if k % 2 else "iron",
                      rot=(a, 0, 0), origin=(sx * RX, 12, 22))
         body.box("garde_boue_patte", (CW if sx > 0 else -CW - 1.0, 21, 21.2), (CW + 1.0 if sx > 0 else -CW, 25.6, 22.8), "gold")
 
