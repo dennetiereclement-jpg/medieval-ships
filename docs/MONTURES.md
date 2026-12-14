@@ -349,6 +349,64 @@ butée de la tête se règle sur le niveau des pieds, pas sur le sol réel devan
 laisse de la marge, une pente qui monte peut en manquer). Non vérifié en jeu par l'équipe R : le rendu, les sons et les
 captures ne se compilent qu'en intégration.
 
+## Véhicules sur le vrai sol : retouches (1.53.1)
+
+**La roue ne quitte le sol qu'au contact.** Devant une marche plus haute que son moyeu, la roue montait en 1.53.0 une rampe
+à 63° un quart de bloc avant la contremarche : la charrette, sur ses deux roues, « sautait » de 5 px. La rampe est
+maintenant à 83° (`MontureRoues.RAMP` = 8) : la roue se lève quand elle touche la contremarche, puis passe sur le nez.
+
+**Une mesure qui se retrouve elle-même.** Les roues sont mesurées là où le châssis penché les dessine, et ce qu'elles
+trouvent penche le châssis. En 1.53.0, quand les deux ne s'accordaient pas, on gardait le plus haut de deux mesures : la roue
+avant d'un chariot restait jusqu'à 3,5 px en l'air devant une marche. Maintenant on cherche l'assiette qui se retrouve
+elle-même (jusqu'à six mesures dans l'image, la sécante quand deux essais l'encadrent : 91 à 97 % des images n'en font
+qu'une, moins de 1 % six) ; sinon, sous une roue, le plus haut des deux derniers sols (jamais dans la marche).
+
+**Le patin pose toute sa semelle.** En 1.53.0, le sol n'était lu que sous les deux bouts de chaque patin : sur une marche d'un
+bloc, le nez de la marche traversait la semelle de 15 px (7 px sur une dalle, 11 px dans un escalier) ; les « 7 px en l'air »
+de l'escalier étaient au contraire des bouts au-dessus d'une marche plus basse quand la semelle portait déjà sur un nez.
+Maintenant le sol est lu tout le long de la semelle (un point par quart de bloc, les nez des marches par dichotomie) et un
+peu au-delà de ses bouts (la spatule relevée monte sur ce qui est devant, en rampe à 56°) ; la semelle se pose, comme une
+planche, sur l'enveloppe par le haut de ce sol, sur l'arête qui passe sous son milieu ; quand son milieu passe un nez, elle
+bascule d'une arête à l'autre en tournant autour de lui, sur 0,3 bloc.
+
+**La tête sur le vrai sol.** La butée de la tête se règle sur le sol sondé sous son museau, côté client (rien au serveur) :
+le rendu sonde le sol là où le point le plus bas de la tête était à l'image d'avant, et un huitième de bloc devant et
+derrière (le plus haut des trois), le corps posé retranché (`MontureRig.headFloor`, `MontureRig.State.headFloor`). Une marche
+devant (6 px plus haut que les pieds) : la tête s'arrête dessus (la tortue, au bout des bornes de son cou, à 3,5 px) ; un
+rebord devant : la tête n'est plus arrêtée au niveau des pieds (le tricératops descend alors à −4,5 px). Rien n'est sondé
+quand la tête est haute (son point le plus bas à plus de 32 px) ; sans sol sondé, le niveau des pieds, comme en 1.53.0.
+
+**Le timon court vise le poitrail.** Le timon du traîneau ne fait qu'un tiers de bloc ; ses loups (écartés à ±15,2 px en
+1.52.3) sont au bout de chaînes, leurs poitrails 2,6 blocs devant son pivot : en levant son bout jusqu'à eux, il basculait à
+sa borne (18°) pour des poitrails montés d'un dixième de bloc. Brancards et timons visent maintenant le poitrail des animaux
+(`MontureRig.State.hitchReach` : la moyenne de leur place, chacun posé sur son sol) quand il est plus loin que leur bout :
+6,5° pour des loups montés de 0,3 bloc. Pour les chariots, dont le bout touche presque le poitrail, l'écart est petit (2 à
+13 % de rotation en moins ; 28 % pour le chariot marchand, dont le timon s'arrête 0,7 bloc avant le poitrail du sanglier ;
+rien pour le fourgon).
+
+**Ce que les essais mesurent (1.53.1)** (`MontureRouesTest` et un banc hors jeu ; 30, 60 et 144 images par seconde, 3 b/s).
+Le contact est mesuré en vrai : le plus court chemin du cercle de la roue au sol plein, une contremarche comprise (posée sur
+le nez d'une marche, la roue touche), et toute la semelle d'un patin.
+
+- Marche d'un bloc : roues dans le sol 0,6 px au plus ; en montant, aucune roue en l'air de plus de 1 px (la charrette
+  0,1 px ; en 1.53.0 : 1,5 px en vrai contact, 5 px au-dessus du sol) ; la semelle du traîneau dans le sol 0,3 px au plus
+  (1.53.0 : 15 px).
+- Dalle, escalier : roues dans le sol 0,5 px au plus, semelles 0,6 px. En descendant d'une dalle, une roue tombe avec la
+  gravité (jusqu'à 3 px en l'air pendant deux ou trois images) ; au sommet de l'escalier, le traîneau bascule de même
+  (jusqu'à 4,7 px au-dessus du nez, un dixième de seconde).
+- Dalle sous un côté : roues 0,8 px, semelles 1,1 px ; quand le châssis rigide ne peut pas toucher ses quatre roues, une roue
+  pend sur sa course (1,9 px).
+- Pente de 30 % : 0,3 px au plus.
+
+**Captures en jeu.** Le relief est pris l'avant de la boîte du véhicule (ses roues avant, pas ses animaux) à un demi-bloc de
+la dalle : ses roues prennent la dalle au moment de la capture (en 1.53.0, seuls les animaux y arrivaient).
+
+**Limites (1.53.1).** Le serveur ne connaît pas la pente (la boîte de collision ne penche pas). Devant une marche plus haute
+que le moyeu, la roue se lève d'un coup au contact (en une ou deux images : le serveur monte l'entité d'un bloc en un tick).
+Le timon et les chaînes du traîneau n'atteignent pas les loups (1,3 bloc les sépare dans le modèle) : le timon ne fait que
+les viser. Le sol sous la tête est lu avec une image de retard. Non vérifié en jeu par l'équipe R : le rendu, les sons et les
+captures ne se compilent qu'en intégration.
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :

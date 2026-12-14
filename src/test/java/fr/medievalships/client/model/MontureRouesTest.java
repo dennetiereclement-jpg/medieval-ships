@@ -30,6 +30,10 @@ import fr.medievalships.core.monture.MontureSignal;
  * point de contact (l'extérieure d'un virage plus que l'intérieure) et les roues avant braquent selon le vrai virage ; les
  * brancards vont chercher le poitrail des animaux. Aussi : la butée des réactions qui baissent la tête (aucune pièce de la
  * tête ni du cou sous le sol).
+ * <p>
+ * 1.53.1 : le contact mesuré en vrai (le cercle d'une roue contre le sol plein, contremarches comprises ; toute la semelle d'un
+ * patin) ; aucune roue ne quitte le sol avant de toucher une marche ; le timon court du traîneau vise le poitrail de ses loups ;
+ * la tête s'arrête sur le sol sondé sous son museau.
  */
 public class MontureRouesTest {
 	static final Path FICHES = Path.of("src/main/resources/data/medievalships/montures");
@@ -60,8 +64,14 @@ public class MontureRouesTest {
 		return new V(f, info, m, new MontureRig(m, f, b -> info.wheelRadius(b, 0.4)));
 	}
 
-	/** Ce qu'une course a donné : roues dans le sol, roues en l'air (toutes à la fois), tangage, roulis, caisse, la série. */
-	record Bilan(double pen, double flo, double maxPitch, double minRoll, double maxRoll, double maxBodyPitch, double maxBodyY, List<double[]> serie) {
+	/**
+	 * Ce qu'une course a donné : roues dans le sol, roues en l'air (toutes à la fois ; {@code air} : la plus en l'air), tangage,
+	 * roulis, caisse, la série. 1.53.1 : une roue se mesure en vrai contact (le plus court chemin de son cercle au sol plein, une
+	 * contremarche comprise : posée sur le nez d'une marche, elle touche) ; un patin, sur toute sa semelle (pas seulement sous
+	 * ses bouts : posée sur le nez d'une marche entre eux, elle touche ; le nez qui la traverse y entre).
+	 */
+	record Bilan(double pen, double flo, double maxPitch, double minRoll, double maxRoll, double maxBodyPitch, double maxBodyY, List<double[]> serie,
+			double air) {
 	}
 
 	/**
@@ -76,7 +86,7 @@ public class MontureRouesTest {
 		BbModel.Pose pose = v.model().newPose();
 		double dt = 1 / fps, t = 0, dist = -3, y = 0, vy = 0, prev = 0, ticks = 0;
 		double[] tp = new double[5], sh = new double[3];
-		double maxPen = 0, maxFloat = 0, maxPitch = 0, minRoll = 0, maxRoll = 0, maxBody = 0, maxBodyY = 0;
+		double maxPen = 0, maxFloat = 0, maxAir = 0, maxPitch = 0, minRoll = 0, maxRoll = 0, maxBody = 0, maxBodyY = 0;
 		double back = v.info().bounds()[2], front = v.info().bounds()[5];
 		List<double[]> serie = new ArrayList<>();
 		for (int k = 0; k < (int) Math.round(seconds * fps); k++) {
@@ -123,32 +133,43 @@ public class MontureRouesTest {
 			if (!ro.terrainPose(s.caisse, baseY, tp)) {
 				java.util.Arrays.fill(tp, 0);
 			}
-			// chaque roue : son cercle contre le sol ; chaque bout de patin : son point
-			double pen = -1e9, flo = 1e9;
+			// chaque roue : son cercle contre le sol (en vrai contact) ; chaque patin : toute sa semelle
+			double pen = -1e9, flo = 1e9, air = -1e9;
 			for (int i = 0; i < ro.n; i++) {
-				if (ro.isHitch(i)) {
+				double ri = ro.r[i];
+				if (ro.isHitch(i) || ri <= 0) {
 					continue;
 				}
-				double ri = ro.r[i];
 				MontureAllure.terrainShift(tp, ro.x[i], ri, ro.z[i], sh);
 				double wy = baseY + ri + sh[1] - s.caisse.drop[i], wz = dist + ro.z[i] + sh[2];
-				if (ri <= 0) {
-					double g = sol.applyAsDouble(ro.x[i], wz);
-					pen = Math.max(pen, (g - wy) * 16);
-					flo = Math.min(flo, (wy - g) * 16);
+				double gap = wheelGap(sol, ro.x[i], wy, wz, ri);
+				pen = Math.max(pen, wheelDepth(sol, ro.x[i], wy, wz, ri));
+				flo = Math.min(flo, gap);
+				air = Math.max(air, gap);
+			}
+			double[] fa = new double[3], ba = new double[3];
+			for (int j = 0; j < ro.skidFront.length; j++) {
+				int fi = ro.skidFront[j], bi = ro.skidBack[j];
+				if (fi < 0 || bi < 0) {
 					continue;
 				}
-				for (int q = -20; q <= 20; q++) {
-					double u = q / 20.0 * ri;
-					double bottom = wy - Math.sqrt(ri * ri - u * u);
-					double g = sol.applyAsDouble(ro.x[i], wz + u);
-					pen = Math.max(pen, (g - bottom) * 16);
-					flo = Math.min(flo, (bottom - g) * 16);
+				MontureAllure.terrainShift(tp, ro.x[fi], 0, ro.z[fi], fa);
+				MontureAllure.terrainShift(tp, ro.x[bi], 0, ro.z[bi], ba);
+				double len = ro.z[fi] - ro.z[bi], least = 1e9;
+				for (int q = 0; q <= 60; q++) {
+					double zc = ro.skidLo[j] + (ro.skidHi[j] - ro.skidLo[j]) * q / 60.0, u = (zc - ro.z[bi]) / len;
+					double yy = baseY + ba[1] + (fa[1] - ba[1]) * u - (s.caisse.drop[bi] + (s.caisse.drop[fi] - s.caisse.drop[bi]) * u);
+					double zz = dist + zc + ba[2] + (fa[2] - ba[2]) * u;
+					least = Math.min(least, (yy - sol.applyAsDouble(ro.x[fi], zz)) * 16);
 				}
+				pen = Math.max(pen, -least);
+				flo = Math.min(flo, least);
+				air = Math.max(air, least);
 			}
 			if (t > 0.5) {
 				maxPen = Math.max(maxPen, pen);
 				maxFloat = Math.max(maxFloat, flo);
+				maxAir = Math.max(maxAir, air);
 			}
 			maxPitch = Math.max(maxPitch, Math.abs(tp[0]));
 			minRoll = Math.min(minRoll, tp[1]);
@@ -157,7 +178,34 @@ public class MontureRouesTest {
 			maxBodyY = Math.max(maxBodyY, Math.abs(s.caisse.bodyY()));
 			serie.add(new double[] {t, tp[0], tp[1], s.caisse.bodyPitch(), tp[4]});
 		}
-		return new Bilan(maxPen, maxFloat, maxPitch, minRoll, maxRoll, maxBody, maxBodyY, serie);
+		return new Bilan(maxPen, maxFloat, maxPitch, minRoll, maxRoll, maxBody, maxBodyY, serie, maxAir);
+	}
+
+	/** Le plus court chemin du cercle d'une roue au sol plein (px ; chaque colonne pleine jusqu'à son sol) : en l'air si positif. */
+	static double wheelGap(DoubleBinaryOperator sol, double x, double wy, double wz, double r) {
+		double d = Double.MAX_VALUE;
+		for (double zq = wz - r - 0.4; zq <= wz + r + 0.4; zq += 0.005) {
+			d = Math.min(d, Math.hypot(zq - wz, Math.max(0, wy - sol.applyAsDouble(x, zq))));
+		}
+		return (d - r) * 16;
+	}
+
+	/** De combien la roue entre dans le sol (px) : pour chaque point de son bas dans un bloc, la plus courte sortie, en haut ou de côté. */
+	static double wheelDepth(DoubleBinaryOperator sol, double x, double wy, double wz, double r) {
+		double worst = -1e9;
+		for (int q = -20; q <= 20; q++) {
+			double u = q / 20.0 * r, bottom = wy - Math.sqrt(r * r - u * u), depth = sol.applyAsDouble(x, wz + u) - bottom;
+			if (depth > 0) {
+				for (double e = 0.005; e < depth; e += 0.005) {
+					if (sol.applyAsDouble(x, wz + u - e) < bottom || sol.applyAsDouble(x, wz + u + e) < bottom) {
+						depth = e;
+						break;
+					}
+				}
+			}
+			worst = Math.max(worst, depth);
+		}
+		return worst * 16;
 	}
 
 	/** Le contrat des os (comme {@link MontureRigTest}) : bornes de rotation, déplacement de 2,5 px au plus, rien de NaN. */
@@ -259,20 +307,26 @@ public class MontureRouesTest {
 		}
 	}
 
-	/** Une marche d'un bloc, une dalle, trois marches d'escalier : aucune roue n'entre dans le sol (moins d'un quart de bloc). */
+	/**
+	 * Une marche d'un bloc, une dalle, six marches d'escalier : aucune roue ni aucun patin n'entre dans le sol (1,5 px au plus,
+	 * toute la semelle d'un patin comprise : 1.53.1, avant le nez d'une marche la traversait de 15 px) ; en montant une marche,
+	 * aucune roue ne quitte le sol avant de toucher la contremarche (1.53.1 : la charrette « sautait » de 5 px). En descendant,
+	 * une roue tombe avec la gravité (un peu en l'air un instant) ; au sommet de l'escalier, le traîneau bascule de même.
+	 */
 	@Test
 	void surLeReliefAucuneRoueNEntreDansLeSol() throws IOException {
 		for (String id : VEHICULES) {
 			V v = vehicule(id);
+			boolean patins = v.roues().skidOf[0] >= 0;
 			for (DoubleBinaryOperator sol : new DoubleBinaryOperator[] {MARCHE, DALLE, ESCALIER}) {
 				String nom = sol == MARCHE ? "marche" : sol == DALLE ? "dalle" : "escalier";
 				for (double fps : new double[] {30, 144}) {
 					Bilan b = run(v, sol, fps, 0.15, Double.NaN, 12);
-					assertTrue(b.pen() < 3.5, id + " " + nom + " " + fps + " ips : roue dans le sol de " + b.pen() + " px");
-					// toutes les roues à la fois en l'air : seulement le petit saut d'approche d'une roue qui monte sur la marche
-					boolean unEssieu = v.roues().hitch >= 0;
-					if (!unEssieu && v.roues().skidOf[0] < 0) {
-						assertTrue(b.flo() < 2.5, id + " " + nom + " " + fps + " ips : toutes les roues en l'air de " + b.flo() + " px");
+					String t = id + " " + nom + " " + fps + " ips : ";
+					assertTrue(b.pen() < 1.5, t + "dans le sol de " + b.pen() + " px");
+					assertTrue(b.flo() < (patins ? 5.0 : 3.5), t + "tout en l'air de " + b.flo() + " px");
+					if (sol == MARCHE && !patins) {
+						assertTrue(b.air() < 1.5, t + "une roue en l'air de " + b.air() + " px en montant");
 					}
 					assertTrue(b.maxBodyPitch() <= MontureRoues.BODY_PITCH + 1e-9);
 				}
@@ -373,6 +427,63 @@ public class MontureRouesTest {
 	}
 
 	/**
+	 * 1.53.1 : le traîneau et ses loups (1.52.3 : écartés à ±15,2 px, au bout de chaînes) : son timon est court (un tiers de
+	 * bloc) et vise leurs poitrails, deux blocs et demi devant : il tourne de ce qu'il faut pour les viser (sans basculer de 18°
+	 * pour un dixième de bloc), du bon côté, dans ses bornes ; à plat, il ne bouge pas.
+	 */
+	@Test
+	void leTimonDuTraineauViseLePoitrailDesLoups() throws IOException {
+		V v = vehicule("traineau_mecanique");
+		MontureRoues ro = v.roues();
+		assertEquals(1, ro.shaftLen.length, "le traîneau : un timon");
+		double pivot = ro.shaftPivotZ[0];
+		assertTrue(ro.shaftLen[0] > 0.2 && ro.shaftLen[0] < 0.6, "un timon court : " + ro.shaftLen[0]);
+		// les loups et leur poitrail, comme le rendu les lit
+		List<double[]> pos = fr.medievalships.core.monture.MontureMotion.animalPositions(v.fiche(), v.info());
+		assertEquals(2, pos.size());
+		MontureAllureTest.Bete loup = MontureAllureTest.bete("loup_vapeur");
+		double[] chest = loup.info().hitches().get(0);
+		assertNotNull(chest, "le loup : son poitrail (hitch_0)");
+		double reach = 0;
+		for (double[] p : pos) {
+			assertEquals(15.2 / 16 * v.fiche().echelle(), Math.abs(p[0]), 1e-6, "les loups à ±15,2 px");
+			reach += (p[2] + chest[2]) / pos.size();
+		}
+		assertTrue(reach - pivot > 2, "les poitrails loin devant le timon : " + (reach - pivot));
+		BbModel.Bone shaft = v.model().bonesByName.get("shaft");
+		assertNotNull(shaft);
+		for (double lift : new double[] {0.3, -0.3, 0}) {
+			MontureRig.State s = new MontureRig.State();
+			BbModel.Pose pose = v.model().newPose();
+			for (int k = 0; k < 90; k++) {
+				s.terrain = true;
+				s.baseY = 64;
+				s.time = k / 60.0;
+				s.distance = k * 0.02;
+				s.speed = 0.1;
+				s.hitchLift = lift;
+				s.hitchReach = reach;
+				s.yaw = 0;
+				ro.measure(s.caisse, s, (x, z) -> 64);
+				v.rig().advance(s);
+			}
+			pose.reset();
+			v.rig().pose(pose, s);
+			check(v, pose);
+			double rot = pose.rot[shaft.index][0], want = Math.toDegrees(Math.atan2(lift, reach - pivot));
+			assertEquals(want, rot, 0.3, "timon pour des poitrails montés de " + lift);
+			assertTrue(Math.abs(rot) < 10, "le timon ne bascule pas : " + rot);
+			// sans savoir où sont les poitrails, il lève son bout jusqu'à eux (1.53.0) : la borne
+			s.hitchReach = Double.NaN;
+			pose.reset();
+			v.rig().pose(pose, s);
+			if (lift != 0) {
+				assertEquals(Math.signum(lift) * MontureRoues.SHAFT_MAX, pose.rot[shaft.index][0], 0.5, "1.53.0 : le timon court à sa borne");
+			}
+		}
+	}
+
+	/**
 	 * Les roues tournent du chemin de leur point de contact : tout droit, l'angle est la distance sur le rayon ; dans un
 	 * virage à droite (le cap augmente), les roues gauches (extérieures) tournent plus que les droites, chaque roue arrière
 	 * exactement de son arc ; les roues avant braquent à droite (rot y négative), l'intérieure plus que l'extérieure.
@@ -469,44 +580,104 @@ public class MontureRouesTest {
 	@Test
 	void aucunePieceDeLaTeteSousLeSol() throws IOException {
 		for (String id : MontureAllureTest.ANIMAUX) {
-			MontureAllureTest.Bete b = MontureAllureTest.bete(id);
-			BbModel m = b.model();
-			BbModel.Bone top = m.bonesByName.get("neck") != null ? m.bonesByName.get("neck") : m.bonesByName.get("head");
-			assertNotNull(top, id);
-			BbModel.Pose pose = m.newPose();
-			MontureRig.State s = new MontureRig.State();
-			s.walkRatio = b.walk();
-			double worst = Double.MAX_VALUE;
-			String where = "";
-			for (int kind = 0; kind < 2 + MontureSignal.values().length; kind++) {
-				for (double u = 0; u < 1; u += 0.02) {
-					int cue = kind >= 2 ? kind - 2 : 0;
-					s.cue = cue;
-					s.cueTicks = 60;
-					s.cueAge = kind >= 2 ? u * 60 : 1e9;
-					s.cueLook = Double.NaN;
-					s.idle = kind < 2;
-					s.rest = kind == 0 ? 2 + 9 * Math.floor(u * 7) + 1.5 : 60;
-					s.time = u * 30;
-					for (double seed : new double[] {0.3, 2.9, 6.1, 9.0}) {
-						s.seed = seed;
-						pose.reset();
-						b.rig().pose(pose, s);
-						double low = lowest(m, top, pose);
-						if (low < worst) {
-							worst = low;
-							where = (kind == 0 ? "repos" : kind == 1 ? "somnole" : MontureSignal.values()[cue].name()) + " " + u;
-						}
-						for (BbModel.Bone h : new BbModel.Bone[] {m.bonesByName.get("neck"), m.bonesByName.get("head")}) {
-							if (h != null) {
-								assertTrue(Math.abs(pose.rot[h.index][0]) <= MontureRig.HEAD_MAX + 1e-3, id + " " + h.name + " " + pose.rot[h.index][0]);
-							}
+			Tete t = tete(MontureAllureTest.bete(id), Double.NaN);
+			assertTrue(t.low() >= 0.05, id + " : la tête ou le cou à " + t.low() + " px sous le sol (" + t.where() + ")");
+		}
+	}
+
+	/** Le plus bas de la tête et du cou sur toutes les réactions ({@link #tete}), où, et ce que la pose en a dit ({@link MontureRig.State#headLow}). */
+	record Tete(double low, String where, double said) {
+	}
+
+	/**
+	 * La tête et le cou dans toutes les réactions qui la baissent (repos, somnole, chacune des réactions de Z), le sol sous la
+	 * tête à {@code floor} (px du modèle ; NaN : pas sondé) ; chaque pose dans les bornes du cou et de la tête.
+	 */
+	static Tete tete(MontureAllureTest.Bete b, double floor) {
+		BbModel m = b.model();
+		String id = b.fiche().id();
+		BbModel.Bone top = m.bonesByName.get("neck") != null ? m.bonesByName.get("neck") : m.bonesByName.get("head");
+		assertNotNull(top, id);
+		BbModel.Pose pose = m.newPose();
+		MontureRig.State s = new MontureRig.State();
+		s.walkRatio = b.walk();
+		s.headFloor = floor;
+		double worst = Double.MAX_VALUE, said = Double.NaN;
+		String where = "";
+		for (int kind = 0; kind < 2 + MontureSignal.values().length; kind++) {
+			for (double u = 0; u < 1; u += 0.02) {
+				int cue = kind >= 2 ? kind - 2 : 0;
+				s.cue = cue;
+				s.cueTicks = 60;
+				s.cueAge = kind >= 2 ? u * 60 : 1e9;
+				s.cueLook = Double.NaN;
+				s.idle = kind < 2;
+				s.rest = kind == 0 ? 2 + 9 * Math.floor(u * 7) + 1.5 : 60;
+				s.time = u * 30;
+				for (double seed : new double[] {0.3, 2.9, 6.1, 9.0}) {
+					s.seed = seed;
+					pose.reset();
+					b.rig().pose(pose, s);
+					double low = lowest(m, top, pose);
+					if (low < worst) {
+						worst = low;
+						said = s.headLow[1];
+						where = (kind == 0 ? "repos" : kind == 1 ? "somnole" : MontureSignal.values()[cue].name()) + " " + u;
+					}
+					for (BbModel.Bone h : new BbModel.Bone[] {m.bonesByName.get("neck"), m.bonesByName.get("head")}) {
+						if (h != null) {
+							assertTrue(Math.abs(pose.rot[h.index][0]) <= MontureRig.HEAD_MAX + 1e-3, id + " " + h.name + " " + pose.rot[h.index][0]);
 						}
 					}
 				}
 			}
-			assertTrue(worst >= 0.05, id + " : la tête ou le cou à " + worst + " px sous le sol (" + where + ")");
 		}
+		return new Tete(worst, where, said);
+	}
+
+	/**
+	 * 1.53.1 : la butée sur le vrai sol sous le museau ({@link MontureRig.State#headFloor}) : une marche devant (le sol sous la
+	 * tête 6 px plus haut que les pieds), la tête s'arrête dessus (ou le cou et la tête sont au bout de leurs bornes) ; le sol
+	 * plus bas devant (un rebord), elle n'est plus arrêtée au plan des pieds ; la pose dit où était son point le plus bas.
+	 */
+	@Test
+	void laTeteSArreteSurLeVraiSolSousSonMuseau() throws IOException {
+		int under = 0;
+		for (String id : MontureAllureTest.ANIMAUX) {
+			MontureAllureTest.Bete b = MontureAllureTest.bete(id);
+			Tete flat = tete(b, Double.NaN), step = tete(b, 6), drop = tete(b, -40);
+			assertEquals(flat.low(), flat.said(), 0.02, id + " : la pose dit où était le plus bas de la tête");
+			assertTrue(step.low() >= flat.low() - 1e-6, id + " : une marche devant, la tête ne descend pas plus bas");
+			if (flat.low() < 3) {
+				// relevée au-dessus de la marche (6 px : 6,15 avec la marge), sauf au bout des bornes du cou (la tortue : 3,5 px)
+				assertTrue(step.low() > flat.low() + 3, id + " : une marche devant, la tête à " + step.low() + " px");
+			}
+			assertTrue(drop.low() <= flat.low() + 1e-6, id + " : un rebord devant, la tête n'est pas relevée");
+			under += drop.low() < 0 ? 1 : 0;
+		}
+		assertTrue(under >= 2, "un rebord devant : des têtes descendent sous le plan des pieds (" + under + ")");
+		// le sondage : une marche d'un demi-bloc sous la tête, le corps à plat ; le corps posé (penché) en est retranché
+		MontureRig.State s = new MontureRig.State();
+		s.baseY = 64;
+		double[] shift = new double[3];
+		MontureAllure.Sol sol = (x, z) -> z > 1.0 ? 64.5 : 64;
+		assertTrue(Double.isNaN(MontureRig.headFloor(sol, s, 1, null, shift)), "rien de posé : pas sondé");
+		s.headLow[0] = 0;
+		s.headLow[1] = 4;
+		s.headLow[2] = -24; // 1,5 bloc devant (Blockbench : -z)
+		assertEquals(8, MontureRig.headFloor(sol, s, 1, null, shift), 1e-9, "un demi-bloc devant : 8 px");
+		assertEquals(4, MontureRig.headFloor(sol, s, 2, null, shift), 1e-9, "à l'échelle 2 : 4 px du modèle");
+		s.headLow[2] = -8; // un demi-bloc devant : la marche commence un bloc devant
+		assertEquals(0, MontureRig.headFloor(sol, s, 1, null, shift), 1e-9);
+		s.headLow[2] = -24;
+		double[] tp = {10, 0, 0, 0, 0.1}; // l'avant levé de 10°, le corps monté d'un dixième de bloc
+		double[] sh = new double[3];
+		MontureAllure.terrainShift(tp, 0, 4 / 16.0, 1.5, sh);
+		double want = (sol.ground(0, 1.5 + sh[2]) - 64 - sh[1]) * 16;
+		assertEquals(want, MontureRig.headFloor(sol, s, 1, tp, shift), 1e-9, "le corps penché en est retranché");
+		assertTrue(want < 8, "l'avant levé : la tête est déjà plus haut");
+		s.headLow[1] = MontureRig.HEAD_PROBE_BELOW + 1;
+		assertTrue(Double.isNaN(MontureRig.headFloor(sol, s, 1, null, shift)), "tête haute : pas sondé");
 	}
 
 	/** Le plus bas de tous les sommets d'un os et de ses enfants, posés (px, y du modèle). */
