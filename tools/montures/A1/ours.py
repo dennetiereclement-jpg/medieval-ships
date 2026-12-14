@@ -79,8 +79,10 @@ DYH, DZH = 1.2, -0.6           # décalage du pivot de tête (cou montré de DYH
 HEAD_W, HEAD_H, HEAD_D = 21.6, 16.8, 13.4   # bloc de la tête : 16 × 13 × 12 de la photo, × 1,35 (moins profond : poses)
 HEAD_Y0, HEAD_ZF = 18.2, -36.0             # bas du bloc, face avant (1.53 : 1,2 px plus en arrière, le museau est plus long)
 ARC, ARC_Y = 1.4, 0.71                     # arcade : débord, bas (fraction de la hauteur) ; 1.53 : yeux au ras du museau
-MUZ_W, MUZ_H, MUZ_D, MUZ_TOP = 11.2, 7.0, 7.8, 0.54   # museau : largeur, hauteur, avancée, dessus (fraction) ; 1.53 : plus long
-NEZ, MAC, OEIL = (8.8, 3.9, 3.4), (9.8, 1.9), 2.8      # truffe (l, h, p), mâchoire (l, h), côté des yeux
+MUZ_W, MUZ_H, MUZ_D, MUZ_TOP = 11.2, 7.0, 4.8, 0.54   # museau : largeur, hauteur, avancée, dessus (fraction) ; 1.54.6 (V1g) :
+MUZ_BIS = 1.0                                          # 3 px plus court, arêtes avant biseautées (de 3/4, la tête ne fait
+#                                                        plus « chien » : tête ronde, museau court comme la photo)
+NEZ, MAC, OEIL = (8.8, 3.9, 2.6), (9.8, 1.9), 2.8      # truffe (l, h, p ; 1.54.6 : moins profonde, museau court), mâchoire (l, h), yeux
 EAR, EAR_D, EAR_IN, EAR_Z = 7.4, 3.4, 2.4, -28.8       # oreilles : côté, épaisseur, enfoncement, avant (pivot des os)
 OREILLE = (7.8, 8.0, 2.0, 2.0)                         # 1.53 : oreille ronde (largeur, hauteur, enfoncement, haut arrondi)
 MENTON = 1.6                                           # 1.53 : arêtes du bas des côtés abattues (de face, la tête n'est plus un carré)
@@ -88,6 +90,7 @@ EAR_YAW = 20.0                                         # oreilles ouvertes vers 
 SANGLE_Z = -32.6                                       # sangle de tête (avant)
 LEG_ZF, LEG_ZB = -20.0, 13.0    # 1.51 : pattes plus écartées (les pattes à ±35° ne se touchent plus)
 SH_Y, ELB_Y = 17.6, 10.8      # épaule, coude (1.51)
+PIED_RECUL = 3.8              # 1.54.6 (V1g) : recul des doigts et des griffes avant
 POIGNET = 4.4                 # 1.53 : demi-largeur du poignet (la patte avant s'affine du bras au poignet, le pied est plus large)
 HIP_Y, HOCK_Y = 17.6, 6.2     # hanche, jarret (1.51)
 NECK = (0, 26.0, -21.0)        # pivot du cou au cœur de la nuque (la tête levée ne recule plus dans la pile avant)
@@ -105,8 +108,9 @@ montlib.PAL.update({
     "ours_museau": ["#ebbd84", "#d4a26c", "#ba8955", "#9e7142", "#825a31"],    # fauve clair (teinte 31°)
     "ours_creux": ["#6b472b", "#593921", "#4a2e19", "#3b2413", "#2e1c0e"],     # creux des oreilles
     "ours_truffe": ["#6b5345", "#4f3a2e", "#38281e", "#291d14", "#1c140d"],    # truffe brun-noir à reflet
-    # pattes (1.51) : brun plus sombre et moins saturé que la tête (photo : teinte 27°, saturation 0,3)
-    "ours_patte": ["#9a7452", "#7c5a3e", "#62462f", "#4c3523", "#372619"],
+    # pattes (1.51) : brun plus sombre et moins saturé que la tête (photo : teinte 27°, saturation 0,3) ; 1.54.6 (V1g) :
+    # brun chocolat, 40 % plus sombre (photo : pattes de luma 33 à 46 sous une tête de luma 81)
+    "ours_patte": ["#5c4631", "#4a3625", "#3b2a1c", "#2e2015", "#21170f"],
     # griffes (1.53) : corne gris clair comme les griffes arrière de la photo (devant, elles se voient à peine)
     "griffe_ours": ["#c9c1b0", "#ada492", "#90887a", "#746c60", "#585148"],
     # acier des plaques (1.51) : gris chaud patiné comme sur la photo, sans rouille
@@ -171,7 +175,9 @@ def patte(m, body, nm, s, z, front):
         fur += m.rbox(lo, nm + "_poignet", (x - POIGNET, 3.6, z - 4.6), (x + POIGNET, 7.4, z + 6.0), "fur", c=1.5, axis="y", diag=False)
         fur += m.rbox(lo, nm + "_touffe", (x - POIGNET + 0.8, 3.4, z + 5.6), (x + POIGNET - 0.8, 7.8, z + 7.4), "fur", c=0.7, axis="x",
                       diag=False)
-        f, g = pied(m, lo, nm + "_pied", x, z + 6.9, z - 6.4, 12.6, 3.5, dessus=(1.5, 1.4), doigts=4, doigt=(3.1, 3.9, 3.0),
+        # 1.54.6 (V1g) : pied compact sous le poignet, comme les piliers de la photo (il courait sur 16,8 px devant une patte
+        # de 15,2 px de haut) : doigts et griffes reculés de PIED_RECUL, sans dessus bombé (une marche de moins de profil)
+        f, g = pied(m, lo, nm + "_pied", x, z + 6.9, z - 6.4 + PIED_RECUL, 12.6, 3.5, dessus=None, doigts=4, doigt=(3.1, 3.9, 3.0),
                     griffe=(1.0, 1.1, 0.8), griffe_mat="ivoire", recul=1.0, ecart=0.9)
     else:
         x = s * LEG_XB
@@ -293,11 +299,15 @@ def build():
     ya = hy0 + HEAD_H * ARC_Y
     bloc(m, head, "arcade", (-hw + 0.5, ya, zf - ARC), (hw - 0.5, hy1 - 0.04, zf + 0.6), "ours_tete", TONS_TETE)
     bloc(m, head, "arcade_ombre", (-hw + 1.0, ya - 1.2, zf - 0.06), (hw - 1.0, ya, zf + 0.2), "ours_tete", {"north": 3.4}, tache=0.1, biseau=0)
-    # museau : boîte qui sort du bas-milieu de la face avant, dessus à 45 % de la hauteur, beige clair uni
+    # museau : boîte qui sort du bas-milieu de la face avant, dessus à 45 % de la hauteur, beige clair uni ; 1.54.6 (V1g) :
+    # plus court, arêtes avant verticales et arêtes hautes des côtés abattues (deux cubes en croix)
     ym1 = hy0 + HEAD_H * MUZ_TOP
     ym0 = ym1 - MUZ_H
     zm = zf - MUZ_D                                               # bout du museau
-    bloc(m, head, "museau", (-MUZ_W / 2, ym0, zm), (MUZ_W / 2, ym1, zf + 0.5), "ours_museau", TONS_MUSEAU, **POIL_MUSEAU)
+    bloc(m, head, "museau", (-MUZ_W / 2, ym0, zm + MUZ_BIS), (MUZ_W / 2, ym1 - MUZ_BIS * 0.8, zf + 0.5), "ours_museau", TONS_MUSEAU,
+         **POIL_MUSEAU)
+    bloc(m, head, "museau_l", (-MUZ_W / 2 + MUZ_BIS, ym0 + 0.02, zm), (MUZ_W / 2 - MUZ_BIS, ym1, zf + 0.5), "ours_museau",
+         TONS_MUSEAU, **POIL_MUSEAU)
     # truffe noire à cheval sur l'arête haut-avant du museau (noire dessus et devant), qui déborde un peu
     bloc(m, head, "truffe", (-NEZ[0] / 2, ym1 - NEZ[1] * 0.62, zm - 0.6), (NEZ[0] / 2, ym1 + NEZ[1] * 0.38, zm + NEZ[2] - 0.6), "ours_truffe",
          TONS_TRUFFE, faces={"up": {"reflets": [(0.18, 0.05, 0.42, 0.45)]}}, tache=0.2, poils=0, grain=0.4)
@@ -364,7 +374,8 @@ def build():
     # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, planches, caisse, engrenages).
     # 1.54.4 (V1f) : après la peinture (l'atlas ne dépend plus de la passe), huit passes ; net : une face déjà devant,
     # même de 0,02 px, le reste (la passe par défaut de la 1.53.5 inversait 71 de ces écarts voulus).
-    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005)
+    # 1.54.6 (V1g) : quatre grilles de tampons (une fente fine vue ou non selon la boîte englobante du modèle)
+    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005, grilles=4)
     return m
 
 
