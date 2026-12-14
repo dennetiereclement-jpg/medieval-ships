@@ -71,6 +71,8 @@ X = 7.6  # demi-largeur du tronc
 # (SAB px avant agrandissement)
 CZ, SHS, SAB = 2.5, 1.12, 8.4
 WX = 1.15
+# 1.54 (mâchoires) : pivot de jaw à la charnière, bajoues sur la charnière, museau prolongé (False : comme en 1.53)
+MACHOIRES = True
 JA = 1.0  # (1.52) ouverture de la mâchoire au repos (degrés, dans les cubes ; 15 en 1.51) : gueule fermée derrière les sabres
 SCV = (0.0, 0.22)  # (1.52) courbure des sabres vers l'arrière (pente z/y à la racine, puis gain jusqu'à la pointe)
 HLOW = (0.0, -0.5, -0.6)  # décalage des cubes de la tête (le pivot ne bouge pas)
@@ -279,7 +281,10 @@ def build():
     # museau : un palier large, puis un palier étroit qui avance, nez sombre au bout
     # (passe 4f) museau arrondi en étages : chaque palier a ses arêtes verticales coupées, et un chapeau plus étroit aux
     # arêtes du haut coupées ; babines qui retombent sur les côtés ; truffe sombre au bout
-    m.rbox(H, "museau", (-4.8, 15.2, -33.2), (4.8, 19.4, -30.6), "fur_white", c=1.7, axis="y", gain=1.18)
+    # (1.54) museau et babines prolongés sous le crâne jusqu'à la joue : de profil, plus de fente entre le museau et la joue
+    # (on voyait le fond au-dessus de la mâchoire)
+    MZ = -29.4 if MACHOIRES else -30.6
+    m.rbox(H, "museau", (-4.8, 15.2, -33.2), (4.8, 19.4, MZ), "fur_white", c=1.7, axis="y", gain=1.18)
     m.rbox(H, "museau_haut", (-4.0, 19.4, -33.0), (4.0, 20.6, -30.6), "fur_white", c=1.0, corners="top", gain=1.18)
     m.rbox(H, "museau_avant", (-3.4, 15.4, -35.4), (3.4, 18.6, -33.2), "fur_white", c=1.4, axis="y", gain=1.18)
     m.rbox(H, "museau_avant_haut", (-2.7, 18.6, -35.1), (2.7, 19.6, -33.2), "fur_white", c=0.8, corners="top", gain=1.18)
@@ -289,7 +294,7 @@ def build():
     m.box(H, "truffe_haut", (-1.0, 19.6, -35.6), (1.0, 20.1, -34.8), "nose")
     for s, sx in (("l", -1), ("r", 1)):
         # babine qui retombe sur le côté : bord extérieur du bas arrondi ; la canine sort dessous
-        m.rbox(H, "babine_" + s, (min(sx * 0.6, sx * 4.7), 13.9, -35.2), (max(sx * 0.6, sx * 4.7), 15.8, -30.6), "fur_light_shade",
+        m.rbox(H, "babine_" + s, (min(sx * 0.6, sx * 4.7), 13.9, -35.2), (max(sx * 0.6, sx * 4.7), 15.8, MZ), "fur_light_shade",
                c=0.8, corners=[(sx, -1)])
     m.box(H, "levre", (-0.5, 15.6, -35.6), (0.5, 18.2, -35.4), "fur_light_shade")
     m.box(H, "palais", (-2.2, 14.0, -34.8), (2.2, 14.4, -29.6), "mouth")
@@ -323,7 +328,15 @@ def build():
     # mâchoire entrouverte (ouverte de 15° au repos, dans les cubes : l'os n'a pas de rotation de repos), étroite
     # à l'avant pour passer entre les canines
     jo = (0, 14.4, -24.4)
-    m.bone("jaw", hp(jo), H)
+    if MACHOIRES:
+        # 1.54 (mâchoires) : pivot à la charnière, en haut à l'arrière de la mâchoire (1,2 px derrière en 1.53 : l'arrière
+        # se décollait en s'ouvrant) ; bajoue claire de chaque côté sur la charnière, sous la joue (le coin arrière du bas
+        # de la mâchoire recule en s'ouvrant et reste dessous jusqu'à 25°)
+        m.bone("jaw", m.pivot_cubes((0, 13.8, -25.6), rot=(-JA, 0, 0), origin=jo), H)
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(H, "bajoue_" + s, (min(sx * 2.7, sx * 3.75), 12.6, -28.0), (max(sx * 2.7, sx * 3.75), 15.2, -25.0), "fur_light")
+    else:
+        m.bone("jaw", hp(jo), H)
     m.box("jaw", "machoire", (-2.2, 11.8, -33.0), (2.2, 13.8, -29.0), "fur_light", rot=(-JA, 0, 0), origin=jo)
     m.rbox("jaw", "machoire_arriere", (-3.6, 12.4, -29.0), (3.6, 13.8, -25.6), "fur_light", c=MAR, axis="y", corners="back",
            rot=(-JA, 0, 0), origin=jo)

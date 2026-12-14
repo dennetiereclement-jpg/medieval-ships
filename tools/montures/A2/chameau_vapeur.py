@@ -43,6 +43,9 @@ MATS = {
     "fur_leg": ("fur", dict(base="8c663e", spots=[("7a5838", 0.20, 2, 4)])),
     "hoof": ("plain", dict(base="4c3a2c")),
     "nose_dark": ("plain", dict(base="3a2a1c", noise=2)),
+    # 1.54 (mâchoires) : intérieur de la bouche (« flesh » : de la chair pour --verif, palais et gueule plient à la charnière)
+    "flesh_mouth": ("plain", dict(base="4a1c18", noise=2)),
+    "flesh_tongue": ("plain", dict(base="8a3c34", noise=3)),
     "halter": ("leather", dict(base="4e301c", stitch=False)),
     "caparison": ("metal", dict(base="584c40", spots=[("4c4238", 0.14, 2, 3), ("64503c", 0.08, 2, 3)])),
     "caparison_dark": ("metal", dict(base="3c342c", rivets=False)),
@@ -85,6 +88,8 @@ MATS.update({
 NC = 8
 # (1.53, A2) matières du museau et de la mâchoire ; collier : demi-largeur, bas, avant et arrière
 MUZ, MUZ_B = "fur_muzzle", "fur_muzzle_shade"
+# 1.54 (mâchoires) : pivot de jaw à la charnière, bajoues sur la charnière, intérieur de bouche (False : comme en 1.53)
+MACHOIRES = True
 CX, CY, CZ = 3.25, 34.0, (-20.3, -12.2)
 MATS.update({"fur_cou%d" % i: R.peint(R.palette(R.degrade("a87a4a", "926a42", i / (NC - 1))), grad=0, biseau=0,
                                       tache=0.35, tons={"north": 1.7, "west": 2.0, "east": 2.0, "south": 2.4, "up": 2.0,
@@ -326,10 +331,23 @@ def build():
             m.bone(e, (sx * 2.6, 45.0, -15.8), H)
             m.box(e, "oreille_" + s, (min(sx * 1.9, sx * 3.5), 44.6, -16.4), (max(sx * 1.9, sx * 3.5), 46.0, -14.6), "fur_shade")
             m.box(e, "oreille_creux_" + s, (min(sx * 2.2, sx * 3.2), 44.9, -16.6), (max(sx * 2.2, sx * 3.2), 45.7, -16.4), "fur_dark")
-        m.bone("jaw", (0, 39.2, -22.2), H)
         JR = dict(rot=(-20, 0, 0), origin=(0, 39.2, -22.2))
+        if MACHOIRES:
+            # 1.54 (mâchoires) : pivot à la charnière, en haut à l'arrière de la mâchoire (tournée de 20° comme ses cubes) ;
+            # bajoue de chaque côté sur la charnière (le coin arrière du bas de la mâchoire recule en s'ouvrant et reste
+            # dessous jusqu'à 25°) ; palais rouge sombre sous le museau, qui remplit le coin entre le museau (8°) et la
+            # mâchoire pendante (20°) : bouche fermée, on voit l'intérieur et plus le fond ; gueule et langue sur la mâchoire
+            m.bone("jaw", m.pivot_cubes((0, 39.4, -22.0), **JR), H)
+            for s, sx in (("l", -1), ("r", 1)):
+                m.box(H, "bajoue_" + s, (min(sx * 1.9, sx * 3.0), 37.6, -23.0), (max(sx * 1.9, sx * 3.0), 39.0, -20.2), MUZ_B)
+            m.box(H, "palais", (-2.0, 38.0, -28.6), (2.0, 39.9, -22.2), "flesh_mouth", **MR)
+        else:
+            m.bone("jaw", (0, 39.2, -22.2), H)
         m.box("jaw", "machoire", (-2.3, 37.8, -28.4), (2.3, 39.4, -22.0), MUZ_B, **JR)
         m.box("jaw", "levre_pendante", (-2.0, 37.2, -27.2), (2.0, 37.9, -24.4), MUZ_B, **JR)
+        if MACHOIRES:
+            m.box("jaw", "gueule", (-1.8, 39.2, -27.8), (1.8, 39.5, -22.4), "flesh_mouth", **JR)
+            m.box("jaw", "langue", (-1.1, 39.5, -26.8), (1.1, 39.75, -23.0), "flesh_tongue", **JR)
         # lanterne sous le bout du museau, au bout d'une chaînette de trois maillons (case 09)
         # petite potence de laiton sous le bout du museau, qui porte la lanterne un peu devant
         # 1.51 (V2) : lanterne plus basse, un peu plus près de la gorge, au bout d'une chaînette plus longue (case 09)

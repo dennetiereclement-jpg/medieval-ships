@@ -80,6 +80,9 @@ MATS = {
     "box": ("metal", dict(base="6e675e", spots=[("615a52", 0.10, 2, 3)])),
     "box_dark": ("metal", dict(base="4a443e", rivets=False)),
     "nose_dark": ("plain", dict(base="2e2216", noise=2)),
+    # 1.54 (mâchoires) : intérieur de la bouche (« flesh » : de la chair pour --verif, palais et gueule plient à la charnière)
+    "flesh_mouth": ("plain", dict(base="4a1c18", noise=2)),
+    "flesh_tongue": ("plain", dict(base="8a3c34", noise=3)),
 }
 
 # 1.51 (V2) : peint à la main (peintre « peint » de rond_v2.py, comme la tête de l'ours 1.50.9) : peau, pattes,
@@ -137,6 +140,9 @@ LEG_X = 11.0
 LEG_Z = {"f": -9.2, "b": 11.0}
 # 1.50.3 (V2, passe 4) : tout le bas du corps descend de DY (plastron, bord, écailles, cou, tête, queue, pivots des
 # pattes) ; le haut du dôme, le tapis et les places restent où ils sont
+# 1.54 (mâchoires) : pivot de jaw à la charnière, joues sur la charnière, intérieur de bouche (False : comme en 1.53)
+MACHOIRES = True
+JOUE = (-23.0, -20.2)  # étendue en z des joues (devant, derrière)
 DY = -1.5
 
 # carapace : centre en z ; coupole : anneaux octogonaux (y, demi-largeur x, avant z, arrière z, coin coupé) reliés par
@@ -397,10 +403,29 @@ def build():
             m.box(H, "paupiere_" + s, (min(sx * 5.45, sx * 5.75), 14.8, -27.3), (max(sx * 5.45, sx * 5.75), 15.5, -23.9), "skin_fold")
             m.box(H, "boulon_" + s, (min(sx * 5.45, sx * 5.85), 12.2, -22.6), (max(sx * 5.45, sx * 5.85), 13.6, -21.2), "brass")
             # ligne de bouche sous le museau, qui remonte en arrière
-            m.box(H, "bouche_" + s, (min(sx * 5.45, sx * 5.58), 10.0, -29.7), (max(sx * 5.45, sx * 5.58), 10.4, -23.0), "nose_dark")
-            m.box(H, "bouche_coin_" + s, (min(sx * 5.45, sx * 5.58), 10.3, -23.1), (max(sx * 5.45, sx * 5.58), 10.9, -22.2), "nose_dark")
-        m.bone("jaw", (0, 10.4, -22.0), H)
+            if MACHOIRES:
+                # (1.54) la ligne de bouche s'arrête devant la joue
+                m.box(H, "bouche_" + s, (min(sx * 5.45, sx * 5.58), 10.0, -29.7), (max(sx * 5.45, sx * 5.58), 10.4, JOUE[0]),
+                      "nose_dark")
+            else:
+                m.box(H, "bouche_" + s, (min(sx * 5.45, sx * 5.58), 10.0, -29.7), (max(sx * 5.45, sx * 5.58), 10.4, -23.0), "nose_dark")
+                m.box(H, "bouche_coin_" + s, (min(sx * 5.45, sx * 5.58), 10.3, -23.1), (max(sx * 5.45, sx * 5.58), 10.9, -22.2),
+                      "nose_dark")
+        if MACHOIRES:
+            # 1.54 (mâchoires) : pivot à la charnière, en haut à l'arrière de la mâchoire ; joue de chaque côté sur la
+            # charnière (le coin arrière du bas de la mâchoire recule en s'ouvrant et reste dessous jusqu'à 25°) ; bouche
+            # rouge sombre dedans (palais sous la tête, gueule et langue sur la mâchoire), cachée bouche fermée
+            m.bone("jaw", m.pivot_cubes((0, 10.5, -21.6)), H)
+            for s, sx in (("l", -1), ("r", 1)):
+                m.rbox(H, "joue_" + s, (min(sx * 4.5, sx * 5.4), 7.8, JOUE[0]), (max(sx * 4.5, sx * 5.4), 10.8, JOUE[1]),
+                       "skin_head_light", c=0.7, axis="x", corners=[(-1, 1), (-1, -1)])
+            m.box(H, "palais", (-4.2, 9.8, -29.6), (4.2, 11.0, -22.0), "flesh_mouth")
+        else:
+            m.bone("jaw", (0, 10.4, -22.0), H)
         m.rbox("jaw", "machoire", (-5.0, 7.8, -30.7), (5.0, 10.5, -21.6), "skin_head_light", c=1.0, corners="bottom")
+        if MACHOIRES:
+            m.box("jaw", "gueule", (-4.0, 10.3, -29.8), (4.0, 10.6, -22.2), "flesh_mouth")
+            m.box("jaw", "langue", (-2.2, 10.6, -28.4), (2.2, 10.85, -23.2), "flesh_tongue")
         # -------------------------------------------------------------- queue minuscule sous le bord arrière
         m.bone("tail", (0, 6.8, 12.6), B)
         m.rbox("tail", "queue1", (-1.4, 5.6, 11.6), (1.4, 8.0, 14.4), "skin", c=0.6)
