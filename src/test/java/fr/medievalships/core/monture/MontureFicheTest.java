@@ -132,6 +132,27 @@ public class MontureFicheTest {
 		assertTrue(f.remarques().size() >= 3, f.remarques().toString());
 	}
 
+	/**
+	 * 1.54.10 (R16) : la voile, carrée ou aurique : aurique par défaut (la loi d'avant), lue seulement pour un véhicule poussé
+	 * par le vent ; le chariot à voile livré a une voile carrée.
+	 */
+	@Test
+	void laVoileCarreeOuAurique() throws IOException {
+		String base = "{\"sorte\": \"autonome\", \"allure\": \"roues\", \"propulsion\": \"vent\", \"taille\": [1, 1.5], \"vitesse\": {}";
+		MontureFiche f = MontureFiche.parse("v", base + "}");
+		assertEquals(MontureFiche.Voile.AURIQUE, f.voile());
+		assertEquals(MontureFiche.Voile.CARREE, MontureFiche.parse("v", base + ", \"voile\": \"carree\"}").voile());
+		assertEquals(MontureFiche.Voile.CARREE, MontureFiche.parse("v", base + ", \"voile\": \"Carrée\"}").voile());
+		assertEquals(MontureFiche.Voile.AURIQUE, MontureFiche.parse("v", base + ", \"voile\": \"aurique\"}").voile());
+		MontureFiche bad = MontureFiche.parse("v", base + ", \"voile\": \"latine\"}");
+		assertEquals(MontureFiche.Voile.AURIQUE, bad.voile());
+		assertTrue(bad.remarques().stream().anyMatch(r -> r.contains("voile")), bad.remarques().toString());
+		MontureFiche moteur = MontureFiche.parse("m", "{\"sorte\": \"autonome\", \"propulsion\": \"moteur\", \"voile\": \"carree\"}");
+		assertEquals(MontureFiche.Voile.AURIQUE, moteur.voile());
+		assertTrue(moteur.remarques().stream().anyMatch(r -> r.contains("voile ignorée")), moteur.remarques().toString());
+		assertEquals(MontureFiche.Voile.CARREE, MontureFiche.parse("chariot_voile", read(MAIN.resolve("chariot_voile.json"))).voile());
+	}
+
 	/** Toutes les fiches livrées (les 20 du contrat à l'intégration) se lisent et respectent le contrat. */
 	@Test
 	void toutesLesFichesLivreesSeLisent() throws IOException {

@@ -130,11 +130,12 @@ borne) :
   (`tail` ⊃ `tail_2` ⊃ `tail_3`) ; respiration de `body` ; ailes du coureur (`wing_*`) repliées, qui battent un peu à la
   course ;
 - **mécanismes** : `gear_x/y/z_*` qui tournent selon la vitesse (au ralenti à l'arrêt), `piston_*`, `glow_*` en pleine
-  lumière qui pulse et s'intensifie à l'accélération (comme les lanternes et les lueurs d'armure), `lantern_*`, `chain_*`
+  lumière qui pulse et s'intensifie à l'accélération (comme les lanternes et les lueurs d'armure ; 1.54.10 : 0,95 de leur
+  couleur au moins, mécanique à l'arrêt, 0,82 avant), `lantern_*`, `chain_*`
   et `crate` en pendule, `swing_*` en vrai pendule amorti (1.54.0, § Les choses pendues), `cloth_*` qui ondule, roues
   (`wheel_*`) qui tournent selon la distance et leur rayon, `steer_*`, `handlebar` et `fork` qui braquent, suspension de
   `body`, `crane` qui se balance dans les virages, `boom` et `sail`
-  orientés au vent, la moto qui s'incline en virage ;
+  orientés au vent (1.54.10 : selon la `voile` de la fiche, § Le contrat), la moto qui s'incline en virage ;
 - au-delà de `distanceAnimation` la monture est figée, au-delà de `distanceDetails` seuls les membres bougent, au-delà de
   `distanceLod` le modèle `_lod` est dessiné s'il existe.
 
@@ -836,6 +837,7 @@ Revue des captures 1.54.2 (`3_mouvement`, `4_pilotage`, `7_relief`, solo et serv
 | --- | --- |
 | L'éventail de plumes du coureur, vu de dos, jeté de côté à l'arrêt comme en course (le raptor de même) : la queue d'un bipède balançait comme celle d'un cheval, plus le balancement contre ses pas, jusqu'à 72° sur la chaîne `tail`, `tail_2`, `tail_3` (17° à l'arrêt). | `MontureRig` : la queue d'un bipède balance surtout contre ses pas (`BIPEDE_QUEUE`, `BIPEDE_QUEUE_ALLURE`, `BIPEDE_QUEUE_PAS`) : 7° à l'arrêt, 25 à 34° en course, moins que le cheval (17 à 45°). `MontureAllureTest.laQueueDUnBipedeNeFouettePas`. |
 | Sur le relief, les corps penchent fort : 13 à 18° sur la dalle, 25 à 30° sur la marche d'un bloc ; les attelages piquent du nez à la sortie de la dalle. | Rien : c'est le tangage qu'exigent les pattes (leur pli au genou ne prend pas davantage de la marche). Essayé : un corps plus plat, dans la limite du pli, ne change presque rien. |
+| 1.54.10 (R16, revue A2j de la vue `7_relief` de 1.54.9) : l'ours qui tire la grue paraît très cabré « sur la dalle ». | Rien à changer : son tangage est borné comme celui des autres (`MontureTangageTest`). Sur la dalle seule, il suit la pente de la dalle sous ses pieds (8 px sur 33 px d'écart des pieds, 13,7°) : 14,6° au plus, 11,0° à l'allure de la grue lancée. La vue le saisit l'avant sur la marche d'un bloc, les pieds arrière dans le creux entre la dalle et la marche : 16 px sur 33, 26° de pente, 22,5° posé, 27,8° avec le tangage de l'allure. C'est moins que le cheval (32,7°) ou le chameau (36,5°) sur la même marche. Le test garde : sur la dalle, pas plus que la pente des pieds à 6° près (le pire, le loup au trot : 22,6° pour 17,7°) ; jamais plus de 30° posé, ni 38° avec l'os du corps. |
 | Au bord de la marche d'un bloc, un pied posé flotte un instant (jusqu'à 8 à 12 px) ou entre dans le bord (jusqu'à 14 px), le temps de passer l'arête. | Repris ensuite (R12) : § Les pieds au bord d'une marche, la vue `10_marche`. |
 | Solo et serveur dédié | Rien : mêmes poses ; seuls changent la phase des gestes au repos (propre à chaque monture) et, sur le dédié, un message de Minecraft en haut à droite de la première capture de pilotage. |
 
@@ -1019,6 +1021,11 @@ Rappels et précisions de ce que le socle lit (le contrat complet est celui du l
   axe X. Le pivot doit donc être au moyeu, et le bas de la roue sur le sol au repos.
 - **`swing_<n>`** (1.54.0) : une chose pendue, pivot au point d'attache, cubes dessous, balancée sur X et Z dans un cône
   de 25° (§ Les choses pendues se balancent).
+- **`voile`** de la fiche (1.54.10, un véhicule à `propulsion` `vent`) : `aurique` (par défaut) ou `carree`. L'os `boom`
+  d'une voile aurique est une bôme dans l'axe : sortie à 75° vent arrière, vers 40° vent de travers, au centre vent debout
+  (`MontureRig.boomFor`). Celui d'une voile carrée est une vergue en travers : face au vent arrière (0°), brassée du côté de
+  la bôme de signe × min(32°, 75° − |bôme|), donc 32° au plus dès le vent de travers (`MontureRig.yardFor`). Le chariot à
+  voile a une voile carrée : avec la loi de la bôme, sa voile se présentait de chant de trois-quarts et de dos (revue V1j).
 - **`camera`** de la fiche : `distance` est la distance de la caméra de pilotage, `hauteur` sa hauteur au-dessus du point
   visé ; les deux sont multipliées par les réglages `cameraDistance` et `cameraHauteur`.
 - **Sons** de la fiche : `pas` (à chaque appui, deux par cycle de pas ; sinon le son de pas du bloc), `cri` (de temps en

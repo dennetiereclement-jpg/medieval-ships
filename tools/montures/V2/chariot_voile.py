@@ -317,6 +317,7 @@ FICHE = {
         "meca": "medievalships:vehicle.wood.mast_creak",
     },
     "propulsion": "vent",
+    "voile": "carree",
 }
 
 VUE = dict(az=22, dist=12.0, eye_h=2.4, look_h=2.3, fov=36, mid_h=2.2, center=(0, 0, 0.0))

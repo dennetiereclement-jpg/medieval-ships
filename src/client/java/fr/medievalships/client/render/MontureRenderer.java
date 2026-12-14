@@ -327,8 +327,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 			leanTarget = (float) MathHelper.clamp(entity.turnRight() * 4.0 * ratio, -22, 22);
 		}
 		v.lean += (leanTarget - v.lean) * 0.2f;
-		// les lueurs battent avec la mécanique
-		double pulse = 0.82 + 0.18 * Math.min(1, entity.engine()) * (0.75 + 0.25 * Math.sin(r.time * 6.0 + r.seed));
+		// les lueurs battent avec la mécanique ; 1.54.10 (R16) : plancher 0,95 (0,82 avant : ternes de jour)
+		double pulse = MontureRig.glowPulse(entity.engine(), r.time * 6.0 + r.seed);
 		int g = (int) MathHelper.clamp(255 * pulse, 160, 255);
 		state.glowColor = 0xFF000000 | (g << 16) | (g << 8) | g;
 	}

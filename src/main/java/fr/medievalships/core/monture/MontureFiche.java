@@ -16,7 +16,7 @@ import com.google.gson.JsonParser;
  * 1.50.0 (équipe F) : la fiche d'une monture, {@code data/medievalships/montures/<id>.json} (le contrat commun du lot,
  * {@code docs/MONTURES.md}) : ce qu'elle est (animal, véhicule attelé, véhicule autonome), son modèle, sa taille, son allure,
  * ses vitesses (blocs par seconde, plafonnées à {@link #VITESSE_MAX}), ses places, sa caméra, ses sons, son attelage, sa
- * propulsion, son terrain (le traîneau) et sa fumée.
+ * propulsion (1.54.10 : et sa voile, carrée ou aurique), son terrain (le traîneau) et sa fumée.
  *
  * <p>Java pur (sans Minecraft) : le serveur et le client la lisent de la même façon, les tests aussi. Une valeur absente
  * prend sa valeur par défaut, une valeur hors bornes est ramenée dans ses bornes ; chaque correction est notée dans
@@ -67,6 +67,19 @@ public final class MontureFiche {
 		}
 	}
 
+	/**
+	 * 1.54.10 (R16) : la voile d'un véhicule poussé par le vent. {@code AURIQUE} (par défaut, la loi d'avant) : une bôme dans
+	 * l'axe, sortie vent arrière, rentrée vent debout ; {@code CARREE} : une vergue en travers, face au vent arrière, brassée
+	 * de 32° au plus.
+	 */
+	public enum Voile {
+		AURIQUE, CARREE;
+
+		public String id() {
+			return name().toLowerCase(Locale.ROOT);
+		}
+	}
+
 	/** Les vitesses (blocs par seconde ; accélération en blocs par seconde² ; virage en degrés par tick). */
 	public record Vitesse(double pas, double course, double acceleration, double virage, double recul) {
 	}
@@ -104,6 +117,7 @@ public final class MontureFiche {
 	private final Map<String, String> sons;
 	private final Attelage attelage;
 	private final Propulsion propulsion;
+	private final Voile voile;
 	private final Terrain terrain;
 	private final String fumee;
 	private final Fuite fuite;
@@ -111,8 +125,8 @@ public final class MontureFiche {
 	private final String json;
 
 	private MontureFiche(String id, Sorte sorte, String modele, double largeur, double hauteur, double echelle, Allure allure, Vitesse vitesse,
-			double pasHauteur, int places, Camera camera, Map<String, String> sons, Attelage attelage, Propulsion propulsion, Terrain terrain,
-			String fumee, Fuite fuite, List<String> remarques, String json) {
+			double pasHauteur, int places, Camera camera, Map<String, String> sons, Attelage attelage, Propulsion propulsion, Voile voile,
+			Terrain terrain, String fumee, Fuite fuite, List<String> remarques, String json) {
 		this.id = id;
 		this.sorte = sorte;
 		this.modele = modele;
@@ -127,6 +141,7 @@ public final class MontureFiche {
 		this.sons = sons;
 		this.attelage = attelage;
 		this.propulsion = propulsion;
+		this.voile = voile;
 		this.terrain = terrain;
 		this.fumee = fumee;
 		this.fuite = fuite;
@@ -267,6 +282,18 @@ public final class MontureFiche {
 		} else if (o.has("propulsion")) {
 			rq.add("propulsion ignorée (sorte " + sorte.id() + ")");
 		}
+		// 1.54.10 (R16) : la voile (un véhicule poussé par le vent seulement)
+		Voile voile = Voile.AURIQUE;
+		if (propulsion == Propulsion.VENT) {
+			String vo = str(o, "voile", "aurique").toLowerCase(Locale.ROOT);
+			switch (vo) {
+				case "carree", "carrée" -> voile = Voile.CARREE;
+				case "aurique" -> voile = Voile.AURIQUE;
+				default -> rq.add("voile « " + vo + " » inconnue (carree, aurique) : aurique");
+			}
+		} else if (o.has("voile")) {
+			rq.add("voile ignorée (sans propulsion vent)");
+		}
 		Terrain terrain = null;
 		JsonObject te = obj(o, "terrain");
 		if (te != null) {
@@ -288,7 +315,7 @@ public final class MontureFiche {
 			rq.add("fuite ignorée (sorte " + sorte.id() + ")");
 		}
 		return new MontureFiche(id, sorte, modele, largeur, hauteur, echelle, allure, vitesse, pasHauteur, places, camera,
-				Collections.unmodifiableMap(sons), attelage, propulsion, terrain, fumee, fuite, Collections.unmodifiableList(rq), o.toString());
+				Collections.unmodifiableMap(sons), attelage, propulsion, voile, terrain, fumee, fuite, Collections.unmodifiableList(rq), o.toString());
 	}
 
 	// ------------------------------------------------------------------ accès
@@ -371,6 +398,11 @@ public final class MontureFiche {
 
 	public Propulsion propulsion() {
 		return propulsion;
+	}
+
+	/** 1.54.10 (R16) : la voile ({@link Voile#AURIQUE} sans propulsion vent ou sans le champ {@code voile}). */
+	public Voile voile() {
+		return voile;
 	}
 
 	/** Le terrain (le traîneau), ou null : partout la même vitesse. */

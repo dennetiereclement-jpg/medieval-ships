@@ -234,7 +234,7 @@ class MonturesV2Test {
 	void fichesFollowTheSchemaAndAgreeWithTheModels() throws IOException {
 		JsonObject sounds = json(ASSETS.resolve("sounds.json"));
 		Set<String> keys = Set.of("id", "sorte", "modele", "taille", "echelle", "allure", "vitesse", "pas_hauteur", "places",
-				"camera", "sons", "attelage", "propulsion", "terrain", "fumee");
+				"camera", "sons", "attelage", "propulsion", "voile", "terrain", "fumee");
 		for (String id : IDS) {
 			JsonObject f = fiche(id);
 			BbModel m = model(id);
@@ -310,6 +310,8 @@ class MonturesV2Test {
 		assertEquals("vapeur", fiche("locomobile").get("propulsion").getAsString());
 		assertEquals("moteur", fiche("moto_vapeur").get("propulsion").getAsString());
 		assertEquals("vent", fiche("chariot_voile").get("propulsion").getAsString());
+		// 1.54.10 (R16) : une voile carrée (la vergue brassée de 32° au plus, pas la loi d'une bôme)
+		assertEquals("carree", fiche("chariot_voile").get("voile").getAsString());
 		assertEquals(1, fiche("moto_vapeur").get("places").getAsInt());
 		JsonObject t = fiche("traineau_mecanique").getAsJsonObject("terrain");
 		assertEquals(1.0, t.get("neige").getAsDouble());
