@@ -212,10 +212,14 @@ public final class MontureFallbackModel {
 		}
 	}
 
-	/** Une roue (son os {@code wheel_*}) : deux carrés croisés à 45° (un octogone dont les pointes touchent le sol). */
+	/**
+	 * Une roue (son os {@code wheel_*}, son moyeu à {@code r} du sol) : deux carrés croisés à 45°, une étoile à huit pointes
+	 * toutes à {@code r} du moyeu ; celle du bas touche le sol, sans y entrer. Avant la 1.54.0, leurs demi-côtés valaient
+	 * {@code r·cos 22,5°} : la pointe du carré tourné descendait de 0,31·r sous le sol.
+	 */
 	private JsonObject wheel(String name, double x, double r, double z) {
 		JsonObject g = group(name, x, r, z);
-		double t = 0.06, a = r * Math.cos(Math.PI / 8);
+		double t = 0.06, a = r / Math.sqrt(2);
 		add(g, box(name + "_a", x - t, r - a, z - a, x + t, r + a, z + a, DARK));
 		JsonObject b = box(name + "_b", x - t + 0.01, r - a, z - a, x + t - 0.01, r + a, z + a, DARK);
 		b.add("rotation", arr(45, 0, 0));
