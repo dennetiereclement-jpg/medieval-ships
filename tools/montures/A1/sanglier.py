@@ -14,6 +14,9 @@ garrot), corps 1,3 fois plus large, ventre abaissé de 3 px, pattes épaissies d
 1.52 (photo) : tête encore plus grosse et un peu plus haute, défenses ivoire plus longues recourbées vers le haut,
 oreilles grises, garrot plus haut et plus massif (la crête de soies recule derrière lui), genoux et jarrets plus
 hauts, en tambour sans fente.
+
+1.53 (gros plans de la photo, équipe A2) : défenses courtes, épaisses et carrées, en L ; groin brun orangé à petites
+narines ; oreilles brun clair, plus petites et plus droites. Os et pivots inchangés.
 """
 import numpy as np
 
@@ -42,7 +45,14 @@ NECK = (0.0, 16.0, -13.5)
 # haut ; genoux et jarrets en tambour sans fente (marge du tambour, profondeur du haut du canon, retrait et recul du
 # tambour du haut)
 HEAD_KX, HEAD_K, HEAD_AY, HEAD_DY, HEAD_DZ = 1.34, 1.14, 20.0, 2.0, 0.0  # agrandissement (x ; y et z) autour de (0, HEAD_AY, -15.6), rehausse, recul
-TUSK_K = 1.12
+# 1.53 (A2d, gros plans de la photo) : défenses courtes, épaisses et carrées, en L (racine qui sort du flanc du museau,
+# fût droit qui monte à côté de lui) ; groin brun orangé à petites narines ; oreilles brun clair, plus petites et plus
+# droites. DEFENSES = (haut du fût, épaisseur du fût) ; OREILLE_R = rotation des oreilles (x, lacet, roulis vers
+# l'extérieur ; celle de la 1.52 si None)
+DEFENSES = (19.6, 3.2)
+OREILLE_R = (5, 10, 35)
+OREILLE_K = 0.8      # taille des oreilles (1.52 : 1)
+NARINE = (1.6, 1.9)   # narines : largeur, hauteur (1.52 : 2 x 3)
 GARROT_UP = 4.5
 SOIES_DZ, SOIES_H = 5.0, 1.0  # recul de la crête de soies, hauteur des soies (facteur)
 CRANE = (7.0, -17.0)  # crâne : demi-largeur, arrière (1.52 : la tête agrandie, levée, ne touche pas les épaulières)
@@ -138,11 +148,11 @@ GAINS = ((6.5, 0.38), (19.5, 0.37), (32.5, 1.0))
 PHOTO = {
     "a1_sanglier_brun": (26, 0.53), "a1_sanglier_patte": (27, 0.48), "a1_sanglier": (26, 0.42),
     "a1_acier": (28, 0.18), "a1_acier_clair": (30, 0.15), "a1_acier_sombre": (28, 0.18), "a1_fer": (28, 0.14),
-    "a1_laiton": (33, 0.62), "a1_bronze": (30, 0.6), "a1_groin": (24, 0.52), "a1_groin_rose": (19, 0.45),
-    "a1_oreille_rose": (22, 0.5), "a1_oreille_grise": (28, 0.10), "a1_ivoire": (34, 0.30), "a1_sabot": (29, 0.12), "a1_cuir": (23, 0.66),
+    "a1_laiton": (33, 0.62), "a1_bronze": (30, 0.6), "a1_groin": (28, 0.60), "a1_groin_rose": (19, 0.45),
+    "a1_oreille_rose": (22, 0.5), "a1_oreille_grise": (28, 0.10), "a1_oreille": (29, 0.52), "a1_ivoire": (34, 0.30), "a1_sabot": (29, 0.12), "a1_cuir": (23, 0.66),
     "a1_cuir_rouge": (22, 0.69), "a1_toile": (34, 0.3),
 }
-TEINTES = {"cuir_rouge": "a1_cuir", "peau_oreille": "a1_oreille_grise"}  # selle de cuir brun, oreilles grises (1.52)
+TEINTES = {"cuir_rouge": "a1_cuir"}  # selle de cuir brun ; oreilles brun clair (1.53, photo ; grises en 1.52)
 GAIN_FIXE = (
     (("groin",), 1.0),
     (("oreille",), 1.35),
@@ -235,12 +245,13 @@ def build():
     m.rbox(head, "museau_avant", (-6.0, 9.0, -32.6), (6.0, 16.4, -27.6), "fur", c=1.3, axis="z", diag=False, pal=TETE)
     m.rbox(head, "machoire", (-6.8, 7.4, -32.4), (6.8, 11.8, -23.6), "fur", c=1.3, axis="z", diag=False, pal=TETE, bias=0.2)
     m.box(head, "levre", (-7.0, 11.3, -32.5), (7.0, 11.7, -23.6), "noir")
-    # groin : grand disque plat beige rosé tourné vers l'avant et un peu vers le bas, deux narines
+    # groin : grand disque plat brun orangé (1.53 ; beige rosé avant) tourné vers l'avant et un peu vers le bas, deux narines
     n0 = len(m.elements)
     m.rbox(head, "groin", (-6.0, 7.4, -35.6), (6.0, 15.0, -32.0), "fur", c=1.4, axis="z", pal="sanglier_groin", cell=2)
-    m.rbox(head, "groin_disque", (-5.4, 8.0, -36.1), (5.4, 14.4, -35.5), "fur", c=1.3, axis="z", pal="groin_rose", cell=2)
+    m.rbox(head, "groin_disque", (-5.4, 8.0, -36.1), (5.4, 14.4, -35.5), "fur", c=1.3, axis="z", pal="sanglier_groin", cell=2)
+    nw, nh = NARINE
     for x in (-2.3, 2.3):
-        m.box(head, "narine", (x - 1.0, 9.8, -36.25), (x + 1.0, 12.8, -36.0), "noir")
+        m.box(head, "narine", (x - nw / 2, 11.3 - nh / 2, -36.25), (x + nw / 2, 11.3 + nh / 2, -36.0), "noir")
     m.rotate_elems(m.elements[n0:], (-8, 0, 0), (0, 11.2, -32.0))
     # plaque d'acier gris clair sur tout le dessus : chanfrein, front incliné à rectangle doré, calotte jusqu'aux oreilles
     plaque_inclinee(m, head, "casque_nez", (0, 19.8, -30.0), (11.6, 1.4, 8.6), -38, "acier_riv", border=("laiton", 1),
@@ -270,28 +281,33 @@ def build():
               border=("laiton", 1), rivet_step=4, pal="acier_clair", rust=0.05, tone=2)
     # ------------------------------------------------------------------ défenses, yeux sous le casque, oreilles
     for s, k in SIDES:
-        # défenses : partent du côté de la mâchoire derrière le groin, montent en s'écartant, pointe à hauteur de l'œil
-        # (1.52) plus longues, recourbées vers le haut (photo) : vers l'avant et l'extérieur, puis droit vers le haut,
-        # pointe qui revient un peu vers l'arrière
-        T0 = np.array((s * 5.8, 9.6, -31.6))
-        T = [T0 + (np.array(p) - T0) * TUSK_K for p in ((s * 5.8, 9.6, -31.6), (s * 8.8, 11.0, -33.2), (s * 10.6, 14.0, -34.4),
-                                                       (s * 11.3, 17.6, -34.6), (s * 11.2, 20.8, -33.8), (s * 10.6, 23.2, -32.6))]
-        for n_, th in enumerate((3.4, 3.0, 2.6, 2.1, 1.5)):  # épaisse à la base, effilée
-            m.beam(head, "defense_" + k, T[n_], T[n_ + 1], th, "ivoire_blanc", extra=0.5)
+        # défenses (1.52 : cinq tronçons effilés recourbés vers le haut, jusqu'au-dessus de l'œil)
+        # (1.53) en L comme sur la photo : racine carrée qui sort du flanc du museau juste derrière le groin, fût épais
+        # qui monte droit à côté du museau, un peu vers l'extérieur, et s'arrête sous la visière, bout plus étroit
+        yt, th = DEFENSES
+        m.cbox(head, "defense_" + k, (s * 7.2, 9.9, -31.5), (4.8, 2.8, th + 0.4), "ivoire_blanc")
+        ym = 10.0 + 0.6 * (yt - 10.0)
+        m.cbox(head, "defense_" + k, (s * 8.7, (8.9 + ym) / 2, -31.1), (th, ym - 8.9, th - 0.2), "ivoire_blanc",
+               rot=(0, 0, -s * 6))
+        m.cbox(head, "defense_" + k, (s * 9.4, (ym - 0.3 + yt) / 2, -31.1), (th - 0.8, yt - ym + 0.3, th - 0.9), "ivoire_blanc",
+               rot=(0, 0, -s * 12))
         m.box(head, "orbite_" + k, (min(s * 9.3, s * 9.5), 17.4, -27.8), (max(s * 9.3, s * 9.5), 20.6, -24.6), "noir")
         eye(m, head, "glow_eye_" + k, (s * 9.45, 19.0, -26.2), s, size=(2.6, 2.4), frame=None)
         for i in range(4):  # rangée de clous dorés le long de la mâchoire
             m.cbox(head, "joue_clou_" + k, (s * 9.5, 13.6, -27.2 + i * 1.4), (0.4, 0.8, 0.8), "laiton")
-        # grandes oreilles pointues plantées en haut et à l'arrière, couchées vers l'extérieur ; grises (1.52, photo)
+        # oreilles pointues plantées en haut et à l'arrière, tournées vers l'extérieur ; brun clair (1.53, photo ; grises en 1.52)
         o = (s * 7.8, 29.0, -20.8)
         ear = m.bone("ear_" + k, head, o)
-        r = (25, -s * 30, -s * 40)
+        r = (25, -s * 30, -s * 40) if OREILLE_R is None else (OREILLE_R[0], -s * OREILLE_R[1], -s * OREILLE_R[2])
         ox, oz = o[0], o[2]
         m.box(ear, "oreille_" + k, (ox - 2.8, 28.8, oz - 0.7), (ox + 2.8, 33.2, oz + 0.7), "fur", pal="peau_oreille", rot=r, origin=o)
         m.box(ear, "oreille_mi_" + k, (ox - 2.0, 33.0, oz - 0.6), (ox + 2.0, 35.4, oz + 0.6), "fur", pal="peau_oreille", rot=r, origin=o)
         m.box(ear, "oreille_pointe_" + k, (ox - 1.0, 35.2, oz - 0.5), (ox + 1.0, 37.2, oz + 0.5), "fur", pal="peau_oreille", rot=r, origin=o)
         m.box(ear, "oreille_creux_" + k, (ox - 2.0, 29.6, oz - 0.95), (ox + 2.0, 34.6, oz - 0.65), "fur", pal="peau_oreille", rot=r,
               origin=o, bias=0.25)
+        if OREILLE_K != 1.0:  # (1.53) oreilles plus petites, autour de leur pivot (qui ne bouge pas)
+            for e in ear.children:
+                e.frm, e.to = (list(np.asarray(o) + (np.asarray(p_) - np.asarray(o)) * OREILLE_K) for p_ in (e.frm, e.to))
     # tête agrandie autour du haut de la nuque : plus large (front), plus haute vers le bas et plus longue vers l'avant ; le
     # dessus du crâne reste sous le garrot
     agrandir(m, head, HEAD_KX, HEAD_K, (0, HEAD_AY, -15.6))
