@@ -587,7 +587,8 @@ Le principe « Zelda » : ce qui pend se balance. Une lanterne, la caisse de la 
 quand le véhicule accélère, en avant quand il freine, vers l'extérieur dans un virage. Les cahots du relief et le tangage
 de la caisse la secouent, puis elle revient d'aplomb, amortie. Tout est côté client (`client/model/MontureBalancier`, Java
 pur, avancé par `MontureRig.advance` à chaque image), sans rien sur le réseau ni sur le serveur. **Un modèle sans os
-`swing_*` ne change pas** : ses `lantern_*`, `chain_*` et `crate` gardent leur balancement d'avant. Depuis la 1.54.1
+`swing_*` ne change pas** : ses `chain_*` et sa `crate` gardent leur balancement d'avant ; ses `lantern_*` ne font plus que
+frémir depuis la 1.54.2 (voir plus bas). Depuis la 1.54.1
 (V2f), deux modèles en ont : le chariot marchand (sa lanterne avant) et le traîneau mécanique (les quatre glands de sa
 housse) ; `MontureBalancierTest` vérifie que chaque os `swing_*` des vingt modèles suit le contrat ci-dessous.
 
@@ -688,6 +689,13 @@ Au banc (1.54.1), les lanternes actuelles et la caisse de la grue, essayées ave
 | `chameau_vapeur` | `lantern_2` dès 15°, dans un engrenage (`gear_x_2`) ; `lantern_1` (à la tête) frôle seulement à 25° |
 | `chariot_grue`, `chariot_bache` | rien : les lanternes voisines se frôlent dans le jeu ; la caisse de la grue passe |
 
+**1.54.2 : les lanternes restées `lantern_*` frémissent seulement.** Celles qui pendent librement sont devenues des
+`swing_*` (V2f) ; les autres sont trop près de leur caisse pour se balancer, et l'ancien balancement du rig (environ ±15°
+plus une oscillation) les y faisait entrer. Une `lantern_*` hors d'un `swing_*` ne bouge plus que dans un cône de 1,2°
+(`MontureRig.LANTERN_MAX`) : un frémissement à l'élan, au virage et dans les cahots. Avec `--comme lantern_<n> --max 1.2`,
+aucune ne traverse. À 2°, seule celle du traîneau traverse : elle frôle le mécanisme dès 0,1° et y entre dès 1,4°.
+`MontureSwingDegagementTest` le vérifie à chaque `gradle test`.
+
 **Les tests** (`MontureBalancierTest`, JUnit) :
 
 - au repos, il pend d'aplomb ;
@@ -698,7 +706,7 @@ Au banc (1.54.1), les lanternes actuelles et la caisse de la grue, essayées ave
 - les cahots le secouent, puis il revient d'aplomb ;
 - à entrées égales, le même mouvement à 5 et à 240 images par seconde (à 0,5° près) ;
 - un `swing_0` sur un vrai `MontureRig` (sa lanterne ne bouge plus d'elle-même) ;
-- aucun modèle actuel n'a d'os `swing_*` ;
+- 1.54.1 (V2f) : chaque os `swing_*` des vingt modèles suit le contrat ;
 - 1.54.1 : sous une tête qui hoche, tourne et penche, l'angle rendu par rapport à la tête donne exactement la direction
   voulue (2 000 tirages au hasard) ;
 - 1.54.1 : sur un animal fait à la main, une lanterne au museau garde sa direction à 0,05° près quand la tête bouge de 9°
@@ -724,12 +732,85 @@ corrigé ne revienne pas en silence. Le Java fait foi ; les outils restent pour 
   mâchoire de la 1.54.1 passent, et le test vérifie qu'il les trouve tous. Trois têtes faites à la main prouvent qu'il voit
   une mâchoire bien accrochée, une mâchoire détachée de 1 px et une mâchoire qui tourne loin de sa charnière. Sur les
   modèles d'avant les correctifs, il donne au dixième près les mêmes jours que l'outil.
-- **`MontureSwingDegagementTest`** : le balayage de `swing_check.py` (`MontureVolumes.balance`), mêmes réglages. Aucun os
-  `swing_*` ne doit traverser ni être déjà dedans au repos ; « frôler » dans le jeu est permis. Aucune monture n'en a
-  encore : le test est validé sur une lanterne faite à la main (qui ne touche son poteau qu'en diagonale) et sur les
-  lanternes des véhicules renommées à la volée en `swing_`. Os par os, il trouve exactement ce que trouve l'outil (pire
-  pose, profondeur, inclinaisons). Cette comparaison porte sur les modèles mesurés : un modèle changé depuis est sauté
-  avec un message, jusqu'à ce qu'on remesure avec l'outil.
+- **`MontureSwingDegagementTest`** : le balayage de `swing_check.py` (`MontureVolumes.balance`), mêmes réglages.
+  - La règle dure : aucun os `swing_*` d'une monture ne doit traverser ni être déjà dedans au repos ; « frôler » dans le
+    jeu est permis. Depuis la 1.54.2, elle s'applique au chariot marchand et au traîneau.
+  - 1.54.2 : aucune `lantern_*` restée lanterne ne traverse dans le cône de son frémissement (1,2°).
+  - La comparaison à l'outil se fait sur trois lanternes faites à la main, figées dans le test. En 1.54.1, elle portait
+    sur les lanternes des montures, liée à l'empreinte de chaque modèle : chaque retouche la faisait sauter. En 1.54.2,
+    le Java et l'outil ont encore donné os par os les mêmes résultats sur les vingt modèles, à 25° et à 1,2°.
+
+## La fumée du pilote, la vie de la gueule (1.54.2)
+
+### La fumée ne passe plus devant la caméra du pilote
+
+En marche, la fumée et la vapeur traînent derrière la monture : elles ne suivent que la moitié de sa vitesse, puis
+ralentissent. Elles allaient donc vers la caméra de pilotage, qui suit derrière (le loup et le fourgon blindé surtout).
+**La caméra n'est pas touchée** : ni sa hauteur, ni sa distance, ni la souris, ni le cadrage.
+
+Chez le joueur qui pilote, et seulement chez lui, chaque particule est suivie sur toute sa vie avant de naître
+(`core/monture/MontureFumeeVue`, Java pur), l'œil avançant avec la monture. Le rayon gardé libre autour de l'œil vaut
+0,35 fois sa distance au point visé, entre 1,5 et 4 blocs. Si la particule y passe, elle part autrement :
+
+1. portée par la monture (sa vitesse en avant) et montant 1,3 fois plus vite : elle reste au-dessus de la cheminée au lieu
+   de traîner ;
+2. sinon, poussée en plus sur le côté où elle est déjà ;
+3. sinon, elle ne naît pas.
+
+Les autres joueurs et les passagers voient la fumée comme avant, et le pilote aussi à l'arrêt : elle monte droit, loin de
+lui. Cela vaut pour la cheminée (`MontureClientFx`) et pour les jets de vapeur à l'élan et à l'éperon (`MontureVieClient`),
+et pour les dix montures qui fument : `chameau_vapeur`, `chariot_grue`, `fourgon_blinde`, `locomobile`, `loup_vapeur`,
+`moto_vapeur`, `sanglier_mecanique`, `smilodon_vapeur`, `tortue_mecanique`, `triceratops_mecanique`.
+
+`MontureFumeeVueTest` (JUnit) place la caméra comme le cadrage de chaque fiche la place (réglages par défaut). Il fait
+naître la fumée comme le jeu, à l'arrêt, au pas, entre les deux et à la course. Il vérifie que :
+
+- sans la correction, la fumée du loup et du fourgon passe tout près de l'œil (le défaut est reproduit) ;
+- avec elle, aucune particule n'entre dans le rayon ;
+- à l'arrêt, rien ne change ;
+- elle est détournée plutôt qu'effacée (au plus un quart d'effacées ; aux réglages actuels, aucune).
+
+### La vie de la gueule
+
+Les sept animaux à mâchoire (`chameau_vapeur`, `coureur_vapeur`, `loup_vapeur`, `raptor_mecanique`, `smilodon_vapeur`,
+`tortue_mecanique`, `triceratops_mecanique`) ont une charnière propre et un intérieur sombre. Leur gueule vit un peu plus,
+selon le principe « Zelda ». C'est fait dans `client/model/MontureGueule`, appelé par `MontureRig`. La mâchoire reste entre
+0 et 25° d'ouverture : c'est ce que vérifie `MontureMachoireTest`.
+
+- **Le loup et le smilodon halètent** après une course (l'essoufflement des allures, qui retombe en un quart de minute)
+  ou par forte chaleur : la bouche entrouverte de 3,5 à 8,5°, à 2,4 coups par seconde. La chaleur est lue dans le biome
+  toutes les deux secondes, chez le client : 0 jusqu'à la jungle (0,95), 1 dans le désert, la savane, les badlands et le
+  Nether (2).
+- **Tous bâillent, rarement**, après 12 secondes d'arrêt avec la vie au repos : environ une fois toutes les deux minutes,
+  pendant 3,2 secondes. La gueule s'ouvre de 22°, la tête se relève et les oreilles se couchent ; le geste du moment est
+  suspendu.
+- **Le raptor claque des mâchoires**, deux coups secs dans la première demi-seconde, au début d'une frayeur ou d'un
+  écart. Une monture ne prend pas de coups (elle est invulnérable) : l'explosion, le feu et la foudre en tiennent lieu. Le
+  coureur, de la même allure d'oiseau, ne le fait pas.
+- **Le tricératops et la tortue mâchent plus lentement**, à 0,4 fois la cadence des autres, en mangeant comme en
+  broutant.
+- Rien de nouveau pour les animaux sans os `jaw`, ni pour les véhicules.
+
+Rien ne va au serveur ni sur le réseau. Ces gestes viennent du temps, du repos, de l'âge de la réaction et de la chaleur
+lue chez le client. `MontureGueuleTest` (JUnit) les vérifie sur les vrais modèles :
+
+- qui halète, après la course ou dans la chaleur, puis reprend son souffle ;
+- le bâillement : rare, sans à-coup, jamais en mouvement ;
+- les deux claquements du raptor ;
+- la cadence lente du tricératops et de la tortue ;
+- la mâchoire entre 0 et 25° dans tous les cas ;
+- les animaux sans mâchoire inchangés au bit près.
+
+### Ce qui ne se compile qu'en intégration
+
+`MontureFumeeVue`, `MontureGueule`, `MontureRig` et leurs tests sont compilés et testés localement par JUnit. Les
+branchements sont dans `src/client/java` et ne se compilent qu'en intégration :
+
+- l'œil du pilote, lu dans `MontureClientFx.vuePilote` ;
+- le filtre de `MontureClientFx.smoke` et de `MontureVieClient.steam` ;
+- la chaleur du biome (`MontureVieClient`).
+
+Personne ne l'a encore vu en jeu.
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
