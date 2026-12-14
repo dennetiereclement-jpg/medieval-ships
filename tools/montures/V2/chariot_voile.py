@@ -38,6 +38,8 @@ FRANGE = {"g": (1.8, 0.6, 2.4, 1.2, 2.8, 0.8), "mil": (1.4, 2.6, 0.8, 2.2, 1.0),
 # manivelle (2,1 px). Centre, côté ; fond du carter
 LX, LZ, LS = -10.1, 32.6, 5.4
 CART_Z1 = 28.4
+# 1.54 (V2h) : recouvrement des deux moitiés de l'écu peint sur la voile, de part et d'autre de la pliure (px)
+ECU_RECOUV = 0.1
 
 
 def frange(drops):
@@ -240,10 +242,18 @@ def build():
                belly=(3.0, -3.0))
     yj = SAIL_TOP - ch[0]["L"]
     EH = 13.0
+    # 1.54 (V2h) : en jeu (captures 1.54.2, profil et trois-quarts), un trait crème pointillé barrait l'écu à
+    # mi-hauteur. Les deux moitiés s'arrêtaient pile à la pliure, à 6° l'une de l'autre : devant, côté bombé, elles
+    # s'écartaient de 0,1 px : on voyait le dessus de la moitié basse (crème, en pleine lumière) et, sous un angle
+    # rasant, le fond au travers. Chaque moitié dépasse maintenant la pliure de ECU_RECOUV, comme les panneaux des
+    # laizes, et la basse est 0,03 px plus large de chaque côté (flancs non confondus là où elles se recouvrent). Le dos
+    # de l'écu, côté creux de la pliure, n'a pas de jour : inchangé
     for k, (ya, yb, part) in enumerate(((yj, yj + EH, "h"), (yj - EH, yj, "b"))):
         c = ch[k]
         t, hz = c["t"], c["hz"]
-        sail.box("ecu_%d" % k, (-9.4 + t[0], ya + t[1], hz - 0.95 + t[2]), (9.4 + t[0], yb + t[1], hz - 0.35 + t[2]),
+        ex, ra, rb = 9.4 + 0.03 * k, ECU_RECOUV * (k == 0), ECU_RECOUV * (k == 1)
+        sail.box("ecu_%d" % k, (-ex + t[0], ya - ra + t[1], hz - 0.95 + t[2]),
+                 (ex + t[0], yb + rb + t[1], hz - 0.35 + t[2]),
                  {"*": "canvas", "north": "canvas+lion_voile_" + part, "south": "canvas"}, rot=c["rot"], origin=c["origin"])
         sail.box("ecu_dos_%d" % k, (-7.3 + t[0], ya + t[1], hz + 0.35 + t[2]), (7.3 + t[0], yb + t[1], hz + 0.95 + t[2]),
                  {"*": "canvas", "south": "canvas+lion_voile_" + part, "north": "canvas"}, rot=c["rot"], origin=c["origin"])
