@@ -52,8 +52,9 @@ MATS = {
     "claw": ("plain", dict(base="e2d6ba", spots=[("cdbf9e", 0.16, 2, 3)])),
     "fang": ("plain", dict(base="f0d8a0", spots=[("dcc084", 0.14, 2, 3)])),
     # (1.52) ivoire chaud et doré des sabres de la photo, qui tranche sur la fourrure claire
-    "sabre": ("plain", dict(base="f2cf88", spots=[("e2b870", 0.14, 2, 3)])),
-    "sabre_tip": ("plain", dict(base="f8e6b8")),
+    # (1.54, A2i) ivoire plus clair (revue V2i)
+    "sabre": ("plain", dict(base="f8e4b4", spots=[("ead09a", 0.14, 2, 3)])),
+    "sabre_tip": ("plain", dict(base="fcf2da")),
     "fang_tip": ("plain", dict(base="f4ead0")),
     "helmet": ("leather", dict(base="6e4022", stitch_col="b88450")),
     "chest_box": ("wood", dict(base="6a4226")),
@@ -81,10 +82,33 @@ NKZ = -0.3  # décalage des cubes du cou vers l'avant
 # l'arrière du crâne est ôté, pour qu'il ne rentre pas dans le haut de l'épaule tête basse et tournée ; MAR : coins
 # arrière de la mâchoire coupés
 CRY, CRZ, MAR = 17.0, -24.6, 1.2
+# (1.54, A2i) revue V2i :
+# - tête plus grosse (TETE_K en plus de SHS, autour du même pivot) et portée plus haut : les cubes du cou et de la tête
+#   tournent de COU_LEVE degrés (museau vers le haut) autour du pivot du cou ; les pivots de neck et head ne bougent pas,
+#   ceux des oreilles, des yeux et de la mâchoire suivent leurs cubes (1 et 0 : comme avant)
+# - sabres de SABRE_L px de long une fois la tête agrandie, larges de SABRE_W px à la racine (de face comme de profil),
+#   droits dans la tête : la tête relevée les penche de COU_LEVE degrés vers l'avant
+# - masque brun réduit au front (chanfrein, nuque et joues claires), collier en deux lanières de COLLIER_H px, avant du
+#   tapis de selle reculé de TAPIS_AR px pour dégager les épaules, sauf sous le siège et le pommeau, qui ne bougent pas
+#   (seat_0 non plus : un pommeau plus près du cavalier entre dans ses jambes)
+TETE_K = 1.2
+COU_LEVE = 10.0
+SABRE_L, SABRE_W = 13.0, 2.6
+MASQUE_FRONT = True
+COLLIER_H = 1.0
+TAPIS_AR = 3.0
 
+
+# (1.54, A2i) recalage des teintes en jeu (tools/montures/teinte_jeu.py, photo de référence, cap moyen) : règle de la V2j,
+# la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
+# {zone: (gain luma, gain saturation)}, vide : texture inchangée
+# mesuré : corps S 1,57, tête S 1,38, pattes S 1,39, selle L 2,10, métal L 1,39 (5,0 %)
+GAINS_JEU = {"corps": (1.0, 1.285), "tete": (1.0, 1.19), "pattes": (1.0, 1.195), "selle": (1.55, 1.0),
+             "metal": (1.195, 1.0)}
 
 def build():
     m = montlib.Model(ID, MATS, tex_size=256, tone=0.63)
+    m.gains_jeu = GAINS_JEU  # (1.54, A2i)
     m.bone("root", (0, 0, 0))
     # (1.51) corps porté 1,5 px plus haut sur des pattes plus longues (proportions de la photo) ; seat_0 suit (+1,5)
     lift = m.offset((0, 1.5, 0))
@@ -174,19 +198,22 @@ def build():
     # ------------------------------------------------------------------ selle, bagages empilés, sacoches (le tapis suit la pente du dos)
     m.bone("saddle", (0, 28, 2), B)
     S = "saddle"
-    m.box(S, "tapis", (-7.9, 26.6, -5.0), (7.9, 27.6, 6.4), "saddle")
+    ta = TAPIS_AR  # (1.54, A2i) avant du tapis reculé
+    m.box(S, "tapis", (-7.9, 26.6, -5.0 + ta), (7.9, 27.6, 6.4), "saddle")
+    if ta:  # sous le siège et le pommeau, qui ne bougent pas (jambes du cavalier), le tapis garde son avant
+        m.box(S, "tapis_avant", (-4.8, 26.6, -5.0), (4.8, 27.6, -5.0 + ta), "saddle")
     m.box(S, "tapis_reins", (-7.7, 25.8, 6.4), (7.7, 26.8, 12.4 - CZ), "saddle")
     m.box(S, "tapis_croupe", (-7.5, 24.8, 12.4 - CZ), (7.5, 25.8, 17.6 - CZ), "saddle")
     # bords du tapis pliés sur le biseau du dos : ils tombent jusqu'au début du biseau (pas de vide sous le tapis)
-    for k, (z0, z1, yb) in enumerate(((-5.0, 6.4, 26.6), (6.4, 12.4 - CZ, 25.8), (12.4 - CZ, 17.6 - CZ, 24.8))):
+    for k, (z0, z1, yb) in enumerate(((-5.0 + ta, 6.4, 26.6), (6.4, 12.4 - CZ, 25.8), (12.4 - CZ, 17.6 - CZ, 24.8))):
         sl = [t for t in tr if t[0] < z1 and t[1] > z0]
         hw, ylo = min(t[4] for t in sl), min(t[3] for t in sl) - 2.2
         for s, sx in (("l", -1), ("r", 1)):
             m.box(S, "tapis_pli_%s%d" % (s, k), (min(sx * (hw - 2.2), sx * hw), ylo, z0), (max(sx * (hw - 2.2), sx * hw), yb + 0.3, z1),
                   "saddle")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(S, "tapis_pan_" + s, (min(sx * 7.4, sx * 8.0), 22.4, -4.6), (max(sx * 7.4, sx * 8.0), 26.6, 12.0 - CZ), "saddle")
-        m.box(S, "tapis_frange_" + s, (min(sx * 7.4, sx * 8.1), 21.9, -4.8), (max(sx * 7.4, sx * 8.1), 22.5, 12.2 - CZ), "gold")
+        m.box(S, "tapis_pan_" + s, (min(sx * 7.4, sx * 8.0), 22.4, -4.6 + ta), (max(sx * 7.4, sx * 8.0), 26.6, 12.0 - CZ), "saddle")
+        m.box(S, "tapis_frange_" + s, (min(sx * 7.4, sx * 8.1), 21.9, -4.8 + ta), (max(sx * 7.4, sx * 8.1), 22.5, 12.2 - CZ), "gold")
     m.box(S, "siege", (-4.8, 27.6, -3.0), (4.8, 29.3, 4.4), "saddle")
     m.box(S, "siege_creux", (-3.8, 29.3, -2.0), (3.8, 29.6, 3.6), "leather_dark")
     m.rbox(S, "pommeau", (-1.0, 29.3, -4.8), (1.0, 31.9, -3.2), "leather_dark", c=0.45, axis="y")
@@ -226,18 +253,29 @@ def build():
     # ------------------------------------------------------------------ cou court et épais, collier
     m.bone("neck", (0, 20.2, -16.0), B)
     N = "neck"
+    leve = m.tourne((COU_LEVE, 0, 0), (0, 20.2, -16.0), garde=("head",))  # (1.54, A2i) cou et tête relevés
+    leve.__enter__()
     # (passe 4f) cou avancé avec la tête (cubes seuls, le pivot ne bouge pas), dessus plus bas sous la plaque du garrot
     nk = m.offset((0, 0, NKZ), pivots=False)
     nk.__enter__()
     m.box(N, "cou", (-6.2, 17.6, -21.6), (6.2, 22.6, -16.2), {"bottom": "fur_light", "north": "fur_light", "all": "fur"})
-    m.rbox(N, "cou_haut", (-6.2, 22.6, -20.0), (6.2, 26.0, -16.2), "fur", c=1.8, corners="top")
+    # (1.54, A2i) cou relevé : son dessus monte d'autant, il est abaissé d'un px pour rester sous la plaque du garrot
+    # quand le cou plonge
+    m.rbox(N, "cou_haut", (-6.2, 22.6, -20.0), (6.2, 26.0 - COU_LEVE * 0.1, -16.2), "fur", c=1.8, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(N, "collerette_" + s, (min(sx * 6.2, sx * 6.9), 17.8, -20.4), (max(sx * 6.2, sx * 6.9), 23.8, -17.0), "fur_shade")
-    m.box(N, "collier", (-6.7, 17.6, -20.0), (6.7, 24.0, -18.2), "leather_dark")
-    m.box(N, "collier_haut", (-5.4, 24.0, -20.0), (5.4, 25.6, -18.2), "leather_dark")
+    if COLLIER_H:  # (1.54, A2i) deux lanières fines au lieu d'un collier de 6,4 px
+        ch = COLLIER_H
+        m.box(N, "collier", (-6.7, 19.6, -20.0), (6.7, 19.6 + ch, -18.2), "leather_dark")
+        m.box(N, "collier_haut", (-6.5, 23.0, -20.0), (6.5, 23.0 + ch, -18.2), "leather_dark")
+        ry = (19.6 - 0.2, 19.6 + ch + 0.2, 19.6 + 0.1, 19.6 + ch - 0.1)
+    else:
+        m.box(N, "collier", (-6.7, 17.6, -20.0), (6.7, 24.0, -18.2), "leather_dark")
+        m.box(N, "collier_haut", (-5.4, 24.0, -20.0), (5.4, 25.6, -18.2), "leather_dark")
+        ry = (18.0, 20.2, 18.6, 19.6)
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(N, "collier_rivet_" + s, (min(sx * 6.7, sx * 7.3), 18.0, -19.8), (max(sx * 6.7, sx * 7.3), 20.2, -18.4), "gold")
-        m.box(N, "collier_rivet_coeur_" + s, (min(sx * 7.3, sx * 7.6), 18.6, -19.4), (max(sx * 7.3, sx * 7.6), 19.6, -18.8), "iron")
+        m.box(N, "collier_rivet_" + s, (min(sx * 6.7, sx * 7.3), ry[0], -19.8), (max(sx * 6.7, sx * 7.3), ry[1], -18.4), "gold")
+        m.box(N, "collier_rivet_coeur_" + s, (min(sx * 7.3, sx * 7.6), ry[2], -19.4), (max(sx * 7.3, sx * 7.6), ry[3], -18.8), "iron")
     nk.__exit__()
     # ------------------------------------------------------------------ grosse tête de félin, modelée : front, arcades, museau en deux paliers
     m.bone("head", (0, 19.0, -22.0), N)
@@ -249,9 +287,10 @@ def build():
     low = m.offset(HLOW, pivots=False)
     low.__enter__()
     HP = np.array([0, 19.0, -22.0])
-    big = m.scaled(SHS, HP)
+    SH = SHS * TETE_K
+    big = m.scaled(SH, HP)
     big.__enter__()
-    HS = np.array([SHS * WX, SHS, SHS])
+    HS = np.array([SH * WX, SH, SH])
     m.sc = HS  # plus large que longue : agrandissement par axe (les cubes de la tête tournent autour de x)
 
     def hp(p):
@@ -276,7 +315,8 @@ def build():
                axis="y", gain=1.15)
         m.rbox(H, "joue_haut_" + s, (min(sx * 6.2, sx * 8.2), 18.6, -29.4), (max(sx * 6.2, sx * 8.2), 19.8, -23.6), "fur_white", c=0.9,
                corners=[(sx, 1)], gain=1.15)
-        m.box(H, "joue_haut_" + s, (min(sx * 6.4, sx * 7.0), 19.4, -28.6), (max(sx * 6.4, sx * 7.0), 21.2, -24.2), "fur_cap")
+        m.box(H, "joue_haut_" + s, (min(sx * 6.4, sx * 7.0), 19.4, -28.6), (max(sx * 6.4, sx * 7.0), 21.2, -24.2),
+              "fur_white" if MASQUE_FRONT else "fur_cap")
         m.box(H, "joue_touffe_bas_" + s, (min(sx * 6.0, sx * 7.2), 14.0, -28.4), (max(sx * 6.0, sx * 7.2), 14.6, -24.8), "fur_light_shade")
     # museau : un palier large, puis un palier étroit qui avance, nez sombre au bout
     # (passe 4f) museau arrondi en étages : chaque palier a ses arêtes verticales coupées, et un chapeau plus étroit aux
@@ -288,8 +328,9 @@ def build():
     m.rbox(H, "museau_haut", (-4.0, 19.4, -33.0), (4.0, 20.6, -30.6), "fur_white", c=1.0, corners="top", gain=1.18)
     m.rbox(H, "museau_avant", (-3.4, 15.4, -35.4), (3.4, 18.6, -33.2), "fur_white", c=1.4, axis="y", gain=1.18)
     m.rbox(H, "museau_avant_haut", (-2.7, 18.6, -35.1), (2.7, 19.6, -33.2), "fur_white", c=0.8, corners="top", gain=1.18)
-    m.box(H, "chanfrein", (-2.4, 20.6, -33.4), (2.4, 21.2, -30.6), "fur_cap")
-    m.box(H, "chanfrein_avant", (-1.6, 19.6, -35.0), (1.6, 20.0, -33.2), "fur_cap")
+    cap = "fur_white" if MASQUE_FRONT else "fur_cap"  # (1.54, A2i) brun réduit au front
+    m.box(H, "chanfrein", (-2.4, 20.6, -33.4), (2.4, 21.2, -30.6), cap)
+    m.box(H, "chanfrein_avant", (-1.6, 19.6, -35.0), (1.6, 20.0, -33.2), cap)
     m.rbox(H, "truffe", (-1.8, 17.8, -36.1), (1.8, 19.8, -35.3), "nose", c=0.6, corners="top")
     m.box(H, "truffe_haut", (-1.0, 19.6, -35.6), (1.0, 20.1, -34.8), "nose")
     for s, sx in (("l", -1), ("r", 1)):
@@ -299,12 +340,13 @@ def build():
     m.box(H, "levre", (-0.5, 15.6, -35.6), (0.5, 18.2, -35.4), "fur_light_shade")
     m.box(H, "palais", (-2.2, 14.0, -34.8), (2.2, 14.4, -29.6), "mouth")
     m.box(H, "dents", (-1.6, 13.4, -35.0), (1.6, 14.4, -34.2), "fang")
-    m.box(H, "nuque", (-6.0, CRY, -24.0), (6.0, 24.2, -22.0), {"bottom": "fur_white", "all": "fur_cap"})
+    m.box(H, "nuque", (-6.0, CRY, -24.0), (6.0, 24.2, -22.0), {"bottom": "fur_white", "all": "fur" if MASQUE_FRONT else "fur_cap"})
     # bandeau de cuir sur le front, entre les arcades et les oreilles, rivets dorés
     m.rbox(H, "casque_bord", (-5.6, 23.8, -28.2), (5.6, 26.2, -26.6), "helmet", c=1.4, corners="top")
     m.box(H, "masque_front", (-1.0, 21.2, -31.0), (1.0, 25.6, -30.6), "helmet")
     m.box(H, "masque_dessus", (-1.0, 25.4, -30.4), (1.0, 25.95, -28.2), "helmet")
-    m.box(H, "masque_chanfrein", (-0.9, 21.2, -34.8), (0.9, 21.5, -30.6), "helmet")
+    if not MASQUE_FRONT:
+        m.box(H, "masque_chanfrein", (-0.9, 21.2, -34.8), (0.9, 21.5, -30.6), "helmet")
     m.box(H, "casque_rivet", (-0.7, 26.2, -27.8), (0.7, 26.6, -27.0), "gold")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(H, "casque_joue_" + s, (min(sx * 6.4, sx * 7.0), 21.6, -28.2), (max(sx * 6.4, sx * 7.0), 24.6, -26.6), "helmet")
@@ -316,7 +358,10 @@ def build():
     # inférieure, et descendent loin sous le menton en se courbant un peu vers l'arrière ; lame plate (plus profonde
     # d'avant en arrière que d'un côté à l'autre), qui s'affine vers la pointe claire
     for s, sx in (("l", -1), ("r", 1)):
-        sabre(m, H, "sabre_" + s, (sx * 3.15, 15.6, -34.4), SAB)
+        if SABRE_L:  # (1.54, A2i) longueur et largeur données une fois la tête agrandie
+            sabre(m, H, "sabre_" + s, (sx * 3.35, 15.6, -34.4), SABRE_L / SH, larg=(SABRE_W / (SH * WX), SABRE_W / SH), scv=(0.0, 0.0))
+        else:
+            sabre(m, H, "sabre_" + s, (sx * 3.15, 15.6, -34.4), SAB)
     for s, sx in (("l", -1), ("r", 1)):
         e = "ear_" + s
         m.bone(e, hp((sx * 4.4, 24.2, -25.0)), H)
@@ -341,7 +386,8 @@ def build():
     m.rbox("jaw", "machoire_arriere", (-3.6, 12.4, -29.0), (3.6, 13.8, -25.6), "fur_light", c=MAR, axis="y", corners="back",
            rot=(-JA, 0, 0), origin=jo)
     m.box("jaw", "menton", (-1.8, 11.2, -34.8), (1.8, 13.8, -33.0), "fur_light_shade", rot=(-JA, 0, 0), origin=jo)
-    m.box("jaw", "gueule", (-2.0, 13.8, -32.8), (2.0, 14.3, -25.8), "mouth", rot=(-JA, 0, 0), origin=jo)
+    # (1.54, A2i) gueule avancée jusqu'aux dents du bas : la tête agrandie et relevée laissait voir le fond entre les deux
+    m.box("jaw", "gueule", (-2.0, 13.8, -33.4 if TETE_K != 1 else -32.8), (2.0, 14.3, -25.8), "mouth", rot=(-JA, 0, 0), origin=jo)
     m.box("jaw", "langue", (-1.2, 14.3, -31.6), (1.2, 14.6, -26.6), "mouth", rot=(-JA - 4, 0, 0), origin=jo, gain=1.25)
     for s, sx in (("l", -1), ("r", 1)):
         # bords de la mâchoire : la gueule rouge reste dedans, vue de face et de trois quarts avant
@@ -350,6 +396,7 @@ def build():
     m.box("jaw", "dents_bas", (-1.2, 13.8, -34.4), (1.2, 14.4, -33.4), "fang", rot=(-JA, 0, 0), origin=jo)
     big.__exit__()
     low.__exit__()
+    leve.__exit__()
     # ------------------------------------------------------------------ queue en trois segments, tombante
     rzt = m.offset((0, 0, -CZ))
     rzt.__enter__()
@@ -387,17 +434,22 @@ def horn_end(p, d, length, segs, curve):
     return p
 
 
-def sabre(m, bone, name, base, length, segs=4):
+def sabre(m, bone, name, base, length, segs=4, larg=None, scv=None):
     """(1.52) Sabre : lame plate en segments le long d'une courbe qui descend puis recule un peu ; profondeur (z) de
-    2,5 à 0,9 px, épaisseur (x) de 1,3 à 0,7 px ; arête avant arrondie, pointe claire (un simple cube)."""
+    2,5 à 0,9 px, épaisseur (x) de 1,3 à 0,7 px ; arête avant arrondie, pointe claire (un simple cube).
+    (1.54, A2i) larg : largeurs à la racine, de face (x) et de profil (z), qui s'affinent jusqu'à 40 % à la pointe."""
     p = np.asarray(base, float)
     step = length / segs
+    scv = SCV if scv is None else scv
     for i in range(segs):
         t = (i + 0.5) / segs
-        d = np.array([0.0, -1.0, SCV[0] + SCV[1] * t])
+        d = np.array([0.0, -1.0, scv[0] + scv[1] * t])
         d /= np.linalg.norm(d)
         c = p + d * step / 2
         hz, hx = 1.25 - 0.8 * t, 0.65 - 0.3 * t
+        if larg:
+            k = (1.0 - 0.6 * (t - 0.5 / segs) / (1 - 0.5 / segs)) / 2
+            hx, hz = larg[0] * k, larg[1] * k
         h = np.array([hx, step * 0.62, hz])
         kw = dict(rot=montlib.dir_to_rot(d), origin=tuple(c), gain=1.12 + 0.12 * t)
         if i < segs - 1:

@@ -37,6 +37,9 @@ SCINTILLEMENT = True
 # (1.54, A2g) une face déjà devant sa voisine, même de 0,01 px, garde sa place (net de l'outil V1, commit V1e) : sans
 # lui, la passe inversait aussi des écarts voulus de moins de 0,05 px (89 paires sur la tortue). None : comme en A2f
 SCINTILLEMENT_NET = 0.005
+# (1.54, A2i) la mâchoire (os jaw et ses enfants) ne bouge pas dans cette passe, comme pour les animaux de l'équipe A1 :
+# c'est l'autre face de la paire qui recule (charnière et bouche fermée de jaw_check inchangées). False : comme en A2h
+FIGER_MACHOIRE = True
 
 
 def face_dims(size, f):
@@ -481,6 +484,10 @@ class Model:
         self.off = np.zeros(3)
         self.poff = np.zeros(3)
         self.sc, self.sco = 1.0, np.zeros(3)
+        # (1.54, A2i) gains de teinte par grande zone (tools/montures/teinte_jeu.py, même règle et même calcul que
+        # tools/montures/V2/v2lib.py) : {zone: (gain luma, gain saturation)}, appliqués aux faces de la zone, lueurs
+        # exceptées ; vide : texture inchangée
+        self.gains_jeu = {}
 
     # ------------------------------------------------------------------ os et cubes
 
@@ -515,6 +522,31 @@ class Model:
 
             def __exit__(self, *a):
                 model.off, model.poff = self.prev
+
+        return _Ctx()
+
+    def tourne(self, rot, about, garde=()):
+        """(1.54, A2i) Contexte : tourne de rot (degrés, Rz.Ry.Rx) autour du point about (écrit comme un pivot d'os) les
+        cubes écrits dedans, et les pivots des os créés dedans, sauf ceux de garde (contrat des os inchangé) ; sert à
+        relever un cou et la tête qu'il porte sans bouger les pivots du cou et de la tête."""
+        model = self
+
+        class _Ctx:
+            def __enter__(self):
+                self.n, self.os = len(model.cubes), set(model.groups)
+                self.P = np.asarray(about, float) + model.poff
+
+            def __exit__(self, *a):
+                R, P = rot_bb(rot), self.P
+                for c in model.cubes[self.n:]:
+                    R0 = np.eye(3) if c["rot"] is None else rot_bb(c["rot"])
+                    o = np.asarray(c["origin"], float)
+                    o2 = R @ (o - P) + P
+                    c["frm"], c["to"], c["origin"] = c["frm"] + (o2 - o), c["to"] + (o2 - o), o2
+                    c["rot"] = [float(v) for v in euler_bb(R @ R0)]
+                for name, g in model.groups.items():
+                    if name not in self.os and name not in garde:
+                        g["origin"] = [round(float(v), 4) for v in R @ (np.asarray(g["origin"], float) - P) + P]
 
         return _Ctx()
 
@@ -878,6 +910,14 @@ class Model:
         recule dans sa propre boîte, rien d'autre ne bouge (ni os, ni pivot, ni repère) ; une face au sol ne bouge pas.
         Appelé après la peinture : les faces gardent leur taille dans l'atlas. Rend le nombre de faces reculées."""
         boxes, cubes = [], []
+
+        def dans_jaw(bone):
+            while bone is not None:
+                if bone == "jaw":
+                    return True
+                bone = self.groups[bone]["parent"]
+            return False
+
         for c in self.cubes:
             faces = [f for f in FACES if c["mats"][f] is not None]
             if faces:
@@ -886,7 +926,7 @@ class Model:
                 boxes.append({"frm": np.round(np.array(c["frm"], float), 4), "to": np.round(np.array(c["to"], float), 4),
                               "origin": np.round(np.array(c["origin"], float), 4),
                               "rot": None if c["rot"] is None else [round(float(v), 4) for v in c["rot"]],
-                              "faces": faces, "chain": []})
+                              "faces": faces, "chain": [], "fige": FIGER_MACHOIRE and dans_jaw(c["bone"])})
                 cubes.append(c)
         # passes jusqu'à ce que plus rien ne bouge (les plaques du dôme de la tortue en demandent cinq), puis contrôle
         # après arrondi
@@ -910,6 +950,18 @@ class Model:
         # faces visibles -> taille en texels
         items = []
         shared = {}
+        zones = [None] * len(self.cubes)
+        if self.gains_jeu:  # (1.54, A2i)
+            sys.path.insert(0, os.path.join(HERE, ".."))
+            from teinte_jeu import zone_de
+
+            def chaine(b):
+                out = []
+                while b is not None:
+                    out.append(b)
+                    b = self.groups[b]["parent"]
+                return out
+            zones = [zone_de(c["name"], chaine(c["bone"])) for c in self.cubes]
         for ci, c in enumerate(self.cubes):
             size = c["to"] - c["frm"]
             for f in FACES:
@@ -923,6 +975,8 @@ class Model:
                     key = (m, tw, th, f in SIDE, c["gain"])
                     if self.mats[m][1].get("flat") and f not in SIDE:
                         key = key + (f,)  # aplat : dessus et dessous peints différemment (flat_up / flat_down)
+                    if zones[ci] in self.gains_jeu and self.mats[m][0] != "glow":
+                        key = key + ("zone", zones[ci])  # (1.54, A2i) texels à part pour la zone corrigée
                 items.append(dict(ci=ci, f=f, m=m, tw=tw, th=th, key=key))
         # rangement en étagères (plus hautes d'abord) ; les petites faces identiques partagent leurs texels
         order = sorted(range(len(items)), key=lambda i: (-items[i]["th"], -items[i]["tw"]))
@@ -955,6 +1009,11 @@ class Model:
                 g = c["gain"] * (1.0 if kind == "glow" else self.tone)
                 if g != 1.0:
                     a = a * g
+                if zones[it["ci"]] in self.gains_jeu and kind != "glow":
+                    # (1.54, A2i) gain de la zone : saturation (écart au gris) puis luminance, comme v2lib
+                    gl, gs = self.gains_jeu[zones[it["ci"]]]
+                    yl = (np.clip(a, 0, 255) @ np.array([0.299, 0.587, 0.114]))[..., None]
+                    a = (yl + (np.clip(a, 0, 255) - yl) * gs) * gl
                 img[py:py + it["th"], px:px + it["tw"], :3] = a
                 img[py:py + it["th"], px:px + it["tw"], 3] = 255
                 painted.add((px, py))

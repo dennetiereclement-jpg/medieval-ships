@@ -103,31 +103,54 @@ LX2_B = 12.6          # bout de la potence de la selle (11 en 1.54 : la lanterne
 LY2_B = 22.8          # bas du crochet (22,4 en 1.54) : la lanterne pend 0,4 px plus haut, au-dessus du brancard du chariot bâché
 LZ1_B = -30.5         # anneau du museau (-29,5 en 1.54) : 1 px plus en avant, au large de la mâchoire et du cou quand la tête bouge
 CX, CY, CZ = 3.25, 34.0, (-20.3, -12.2)
+# 1.54 (A2i, revue V2i des captures 1.54.2) :
+# - en jeu, la vapeur du tuyau, au pied du cou, passait devant le cou et la tête : tuyau et smoke_0 reculés derrière la
+#   selle, sur le haut du caparaçon, à gauche de la bosse (x, z ; None : à l'avant gauche, comme avant) ;
+# - lanterne du museau trop grosse (60 % de la largeur de la tête) et noire le jour : son corps est réduit autour de son
+#   haut (LANTERNE_K ; la chaînette et le pivot ne changent pas), croix des vitres plus fines (CROIX_W, px une fois
+#   réduite ; 0,5 avant), cadre de bronze (CADRE ; "iron" : comme avant), pour les deux lanternes ;
+# - pattes fines à genouillères : canon plus épais (PATTE_K, fûts 6,7 -> 8,5 px), rotule et boulet ramenés à la
+#   largeur du fût plus 2 x GENOU_MARGE (None : tailles d'avant). Le haut de patte (CUISSE_K) est presque tout entier
+#   sous le caparaçon et dans la rotule : plus épais, il entrait dans le tronc aux pattes ±35°. Pieds, pivots et
+#   sabots inchangés.
+FUMEE_AR = (-5.0, 13.0)
+LANTERNE_K = 0.75
+CROIX_W = 0.25
+CADRE = "bronze"
+# canon : largeur (x), profondeur (z), devant et derrière. La rotule plus large touchait le bas du caparaçon au roulis
+# du corps de 6° (0,68 à 0,71 px avec le canon x 1,27 et la rotule 0,5 px plus large) : canon x 1,12 devant, x 1,2
+# derrière, rotule à sa largeur. De profil, canon et rotule gardent leur profondeur : plus profond, le canon dépassait
+# de la rotule au pli (fond visible au saut)
+PATTE_K = {"f": (1.12, 1.0), "b": (1.2, 1.0)}
+CUISSE_K = 1.0
+GENOU_MARGE = {"f": 0.0, "b": 0.0}
 MATS.update({"fur_cou%d" % i: R.peint(R.palette(R.degrade("a87a4a", "926a42", i / (NC - 1))), grad=0, biseau=0,
                                       tache=0.35, tons={"north": 1.7, "west": 2.0, "east": 2.0, "south": 2.4, "up": 2.0,
                                                         "down": 2.0})
              for i in range(NC)})
 
 
-def lantern(m, bone, name, top, w, h):
-    """Lanterne : coeur lumineux, toit et fond de fer, montants aux coins et croix de fer sur chaque face (4 vitres)."""
+def lantern(m, bone, name, top, w, h, croix=0.5):
+    """Lanterne : coeur lumineux, toit et fond de fer, montants aux coins et croix de fer sur chaque face (4 vitres).
+    (1.54, A2i) cadre et croix en CADRE ; croix : largeur des barres de la croix (px)."""
     cx, cy, cz = top
     hw = w / 2
+    cw = croix / 2
     m.box(bone, name + "_feu", (cx - hw + 0.25, cy - h + 0.2, cz - hw + 0.25), (cx + hw - 0.25, cy - 0.2, cz + hw - 0.25), "glow")
-    m.box(bone, name + "_toit", (cx - hw - 0.3, cy, cz - hw - 0.3), (cx + hw + 0.3, cy + 0.8, cz + hw + 0.3), "iron")
+    m.box(bone, name + "_toit", (cx - hw - 0.3, cy, cz - hw - 0.3), (cx + hw + 0.3, cy + 0.8, cz + hw + 0.3), CADRE)
     m.box(bone, name + "_toit2", (cx - hw + 0.6, cy + 0.8, cz - hw + 0.6), (cx + hw - 0.6, cy + 1.3, cz + hw - 0.6), "bronze")
-    m.box(bone, name + "_fond", (cx - hw - 0.2, cy - h - 0.6, cz - hw - 0.2), (cx + hw + 0.2, cy - h, cz + hw + 0.2), "iron")
+    m.box(bone, name + "_fond", (cx - hw - 0.2, cy - h - 0.6, cz - hw - 0.2), (cx + hw + 0.2, cy - h, cz + hw + 0.2), CADRE)
     for i, (dx, dz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
         x, z = cx + dx * hw, cz + dz * hw
-        m.box(bone, "%s_montant%d" % (name, i), (x - 0.35, cy - h, z - 0.35), (x + 0.35, cy, z + 0.35), "iron")
+        m.box(bone, "%s_montant%d" % (name, i), (x - 0.35, cy - h, z - 0.35), (x + 0.35, cy, z + 0.35), CADRE)
     for f, sz in (("av", -1), ("ar", 1)):
         z = cz + sz * hw
-        m.box(bone, "%s_croix_v_%s" % (name, f), (cx - 0.25, cy - h, z - 0.12), (cx + 0.25, cy, z + 0.12), "iron")
-        m.box(bone, "%s_croix_h_%s" % (name, f), (cx - hw, cy - h / 2 - 0.25, z - 0.12), (cx + hw, cy - h / 2 + 0.25, z + 0.12), "iron")
+        m.box(bone, "%s_croix_v_%s" % (name, f), (cx - cw, cy - h, z - 0.12), (cx + cw, cy, z + 0.12), CADRE)
+        m.box(bone, "%s_croix_h_%s" % (name, f), (cx - hw, cy - h / 2 - cw, z - 0.12), (cx + hw, cy - h / 2 + cw, z + 0.12), CADRE)
     for f, sx in (("g", -1), ("d", 1)):
         x = cx + sx * hw
-        m.box(bone, "%s_croix_v_%s" % (name, f), (x - 0.12, cy - h, cz - 0.25), (x + 0.12, cy, cz + 0.25), "iron")
-        m.box(bone, "%s_croix_h_%s" % (name, f), (x - 0.12, cy - h / 2 - 0.25, cz - hw), (x + 0.12, cy - h / 2 + 0.25, cz + hw), "iron")
+        m.box(bone, "%s_croix_v_%s" % (name, f), (x - 0.12, cy - h, cz - cw), (x + 0.12, cy, cz + cw), CADRE)
+        m.box(bone, "%s_croix_h_%s" % (name, f), (x - 0.12, cy - h / 2 - cw, cz - hw), (x + 0.12, cy - h / 2 + cw, cz + hw), CADRE)
 
 
 # 1.51 (V2) : pattes de chameau lisibles (case 09 et anatomie) : pivots au centre des articulations (leg_* : épaule ou
@@ -162,6 +185,11 @@ def patte(m, s, sx, fb):
     plat plus large, à plat au sol."""
     xa, z, yh, yk, top, r0, r1 = PATTES[fb]
     x = sx * xa
+    # (1.54, A2i) fûts plus épais (PATTE_K) ; sections moyennes (un seul étage) du haut de patte et du canon
+    r0, r1 = tuple(v * CUISSE_K for v in r0), tuple(v * CUISSE_K for v in r1)
+    kx, kz = PATTE_K[fb]
+    c0, c1 = (2.05 * kx, 2.2 * kz), (1.85 * kx, 1.6 * kz)
+    fut = [((a + b) / 2) for a, b in zip(r0, r1)], [((a + b) / 2) for a, b in zip(c0, c1)]
     nm = "%s%s" % (fb, s)
     L = "leg_" + nm
     m.bone(L, (x, yh, z), "root")
@@ -169,12 +197,16 @@ def patte(m, s, sx, fb):
     Lo = L + "_low"
     m.bone(Lo, (x, yk, z), L)
     # rotule en tambour (axe x) : tournée avec le bas de patte, elle garde sa forme et remonte dans le haut de patte
-    a = TAMBOUR[fb]
-    m.rbox(Lo, "genou_" + nm, (x - 2.15, yk - a, z - a), (x + 2.15, yk + a, z + a),
+    a, gx = TAMBOUR[fb], 2.15
+    if GENOU_MARGE is not None:  # (1.54, A2i) rotule à la largeur du canon plus la marge, de chaque côté (en x : de
+        # profil, elle garde son rayon, qui couvre le haut de patte au pli : sans quoi on voit le fond au saut)
+        gx = fut[1][0] + GENOU_MARGE[fb]
+    m.rbox(Lo, "genou_" + nm, (x - gx, yk - a, z - a), (x + gx, yk + a, z + a),
            {("north" if fb == "f" else "south"): "fur_callus", "all": "fur_knee"}, c=a * (2 - 2 ** 0.5), axis="x")
     # canon, plus fin que la rotule et le pied, qui s'affine vers la rotule ; boulet
-    R.troncon(m, Lo, "canon_" + nm, 3.0, yk + 0.3, x, z, (2.05, 2.2), (1.85, 1.6), "fur_leg", n=1)
-    m.box(Lo, "boulet_" + nm, (x - 2.2, 2.1, z - 2.3), (x + 2.2, 3.2, z + 2.3), "fur_knee")
+    R.troncon(m, Lo, "canon_" + nm, 3.0, yk + 0.3, x, z, c0, c1, "fur_leg", n=1)
+    bx, bz = (2.2, 2.3) if GENOU_MARGE is None else (fut[1][0] + GENOU_MARGE[fb], max(2.3, fut[1][1] + GENOU_MARGE[fb]))
+    m.box(Lo, "boulet_" + nm, (x - bx, 2.1, z - bz), (x + bx, 3.2, z + bz), "fur_knee")
     # pied large : deux doigts arrondis devant (fente entre eux), ongles sombres, coussinet plat qui déborde
     for i, (t0, t1) in enumerate(((x - 3.1, x - 0.12), (x + 0.12, x + 3.1))):
         m.rbox(Lo, "doigt_%s%d" % (nm, i), (t0, 0.7, z - 3.6), (t1, 2.4, z + 2.3), "fur_toe", c=1.0, axis="y", corners="front")
@@ -184,11 +216,18 @@ def patte(m, s, sx, fb):
     m.rbox(Lo, "coussinet_" + nm, (x - 3.35, 0.0, z - 3.8), (x + 3.35, 0.75, z + 2.7), "paw_sole", c=1.4, axis="y")
 
 
+# (1.54, A2i) recalage des teintes en jeu (tools/montures/teinte_jeu.py, photo de référence, cap moyen) : règle de la V2j,
+# la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
+# {zone: (gain luma, gain saturation)}, vide : texture inchangée
+# mesuré : corps S 1,58, tête S 1,23, selle L 1,35 S 0,73 ; métal instable, pas appliqué
+GAINS_JEU = {"corps": (1.0, 1.29), "tete": (1.0, 1.115), "selle": (1.175, 0.865)}
+
 def build():
     # 1.50.3 (équipe V2, reprise du chameau) : silhouette calée sur la case 09 (rond_v2.py) ; dos relevé de 2 px et
     # pattes plus longues (le dos est à 59 % de la hauteur sur la case), cou en U profond qui porte la tête plus haut et
     # plus en avant, tête plus grosse, lanterne plus grande et plus basse ; masses en ellipse et caparaçon bombé
     m = montlib.Model(ID, MATS, tex_size=256, tone=0.9)
+    m.gains_jeu = GAINS_JEU  # (1.54, A2i)
     m.bone("root", (0, 0, 0))
     m.bone("body", (0, 18, 0), "root")
     B = "body"
@@ -235,14 +274,16 @@ def build():
         m.box(B, "sacoche_boucle_" + s, (min(xo2 + sx * 0.4, xo2 + sx * 0.7), 17.2, 10.4), (max(xo2 + sx * 0.4, xo2 + sx * 0.7), 18.6, 11.6), "brass")
     # (la chaîne dorée du poitrail est portée par le cou, plus bas : elle suit ses mouvements)
     # tuyau de vapeur gris à l'avant gauche (repère smoke_0 inchangé)
-    px, pz = -7.6, -12.6
-    m.box(B, "tuyau_pied", (px - 1.3, 21.4, pz - 1.3), (px + 1.3, 23.0, pz + 1.3), "bronze")
+    px, pz, dy = -7.6, -12.6, 0.0
+    if FUMEE_AR:  # (1.54, A2i) derrière la selle : pied posé dans le haut du caparaçon (y 23,4 à 24,4)
+        (px, pz), dy = FUMEE_AR, 2.0
+    m.box(B, "tuyau_pied", (px - 1.3, 21.4 + dy, pz - 1.3), (px + 1.3, 23.0 + dy, pz + 1.3), "bronze")
     # 1.51 (V2) : tuyau 1,2 px plus court (case 09)
-    R.troncon(m, B, "tuyau", 23.0, 31.4, px, pz, (0.95, 0.95), (0.85, 0.85), "steel", n=2)
-    m.box(B, "tuyau_bague", (px - 1.1, 27.4, pz - 1.1), (px + 1.1, 28.0, pz + 1.1), "brass")
-    m.box(B, "tuyau_bouche", (px - 1.15, 31.4, pz - 1.15), (px + 1.15, 32.2, pz + 1.15), "steel_dark")
+    R.troncon(m, B, "tuyau", 23.0 + dy, 31.4 + dy, px, pz, (0.95, 0.95), (0.85, 0.85), "steel", n=2)
+    m.box(B, "tuyau_bague", (px - 1.1, 27.4 + dy, pz - 1.1), (px + 1.1, 28.0 + dy, pz + 1.1), "brass")
+    m.box(B, "tuyau_bouche", (px - 1.15, 31.4 + dy, pz - 1.15), (px + 1.15, 32.2 + dy, pz + 1.15), "steel_dark")
     # repère de fumée à la bouche du tuyau, rallongé comme sur la case (3,4 px plus haut)
-    m.bone("smoke_0", (px, 32.2, pz), B)
+    m.bone("smoke_0", (px, 32.2 + dy, pz), B)
     # bidon d'acier couché et sac de cuir à l'avant gauche des bagages, hors des jambes du cavalier (case 09)
     m.rbox(B, "sac_avant_l", (-9.6, 22.6, -9.8), (-7.3, 28.8, -4.4), "pack", c=0.8, axis="z", corners="top")
     m.box(B, "sac_avant_sangle_l", (-9.8, 22.6, -7.6), (-7.2, 29.0, -6.8), "halter")
@@ -288,7 +329,7 @@ def build():
     else:
         m.bone("lantern_2", (LX2, LY2, LZ2), S)
     m.chain("lantern_2", "chainette_2", (LX2, LY2, LZ2), (LX2, LY2 - 0.7, LZ2), links=1, mat="iron", size=0.7)
-    lantern(m, "lantern_2", "lanterne_2", (LX2, LY2 - 2.0, LZ2), 2.8, 3.2)
+    lantern(m, "lantern_2", "lanterne_2", (LX2, LY2 - 2.0, LZ2), 2.8, 3.2, croix=CROIX_W)
     # ------------------------------------------------------------------ long cou épais à la base, en parenthèse
     # 1.50.3 (V2, passe 3) : comme sur la case, le cou est épais à la base et s'ancre sur toute la face avant du
     # poitrail, du garrot au bas du poitrail ; il monte en s'affinant jusqu'à la tête. Bord avant convexe (il bombe
@@ -379,7 +420,9 @@ def build():
         else:
             m.bone("lantern_1", (0, 36.4, LZ), H)
         m.chain("lantern_1", "chainette_1", (0, 36.4, LZ), (0, 33.6, LZ), links=3, mat="brass", size=1.0)
-        lantern(m, "lantern_1", "lanterne_1", (0, 32.4, LZ), 4.2, 4.0)
+        # (1.54, A2i) corps de la lanterne réduit autour de son haut (sous la chaînette, qui ne change pas)
+        with m.scaled(LANTERNE_K, (0, 32.4 + 1.3, LZ)):
+            lantern(m, "lantern_1", "lanterne_1", (0, 32.4, LZ), 4.2, 4.0, croix=CROIX_W / LANTERNE_K)
     # ------------------------------------------------------------------ petite queue (pivots inchangés)
     m.bone("tail", (0, 19.0, 18.0), B)
     m.rbox("tail", "queue1", (-1.2, 15.4, 17.4), (1.2, 19.4, 19.2), "fur", c=0.6, axis="y", rot=(-40, 0, 0), origin=(0, 19.0, 18.0))

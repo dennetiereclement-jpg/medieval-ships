@@ -259,8 +259,15 @@ PHOTO = {
 }
 TEINTES = {}
 
+# (1.54, A2i) recalage des teintes en jeu (tools/montures/teinte_jeu.py, photo de référence, cap moyen) : règle de la V2j,
+# la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
+# {zone: (gain luma, gain saturation)}, vide : texture inchangée
+# mesuré : tête S 1,62, selle L 1,37, métal S 1,57
+GAINS_JEU = {"tete": (1.0, 1.31), "selle": (1.185, 1.0), "metal": (1.0, 1.285)}
+
 def build():
     m = teinte.Modele(ID, gains=GAINS, remap=TEINTES, peint=True, photo=PHOTO)
+    m.gains_jeu = GAINS_JEU  # (1.54, A2i)
     root = m.root
     body = m.bone("body", root, (0, 24.0, 0))
     # ------------------------------------------------------------------ corps (sous l'armure)

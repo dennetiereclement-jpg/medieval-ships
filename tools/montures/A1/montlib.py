@@ -400,6 +400,10 @@ class Model:
         self.elements = []
         self.root = self.bone("root", None, (0, 0, 0))
         self._names = {}
+        # (1.54, A2i) gains de teinte par grande zone (tools/montures/teinte_jeu.py, même règle et même calcul que
+        # tools/montures/V2/v2lib.py) : {zone: (gain luma, gain saturation)}, appliqués aux faces de la zone, lueurs
+        # exceptées ; vide : texture inchangée
+        self.gains_jeu = {}
 
     # ---------------------------------------------------------------- os et cubes
     def bone(self, name, parent, pivot):
@@ -737,6 +741,17 @@ class Model:
                 w, h = self._face_px(e, f)
                 faces.append((h, w, e, f))
         faces.sort(key=lambda t: (-t[0], -t[1]))
+        zone_de = None
+        if self.gains_jeu:  # (1.54, A2i)
+            sys.path.insert(0, os.path.join(HERE, ".."))
+            from teinte_jeu import zone_de
+
+            def chaine(b):
+                out = []
+                while b is not None:
+                    out.append(b.name)
+                    b = b.parent
+                return out
         T = self.tex
         img = np.zeros((T, T, 4), float)
         x = y = rowh = 0
@@ -764,6 +779,13 @@ class Model:
                     k = k * 0.82
                 arr = arr.copy()
                 arr[..., :3] = arr[..., :3] * k[..., None]
+                z = zone_de(e.name, chaine(e.bone)) if zone_de else None
+                if z in self.gains_jeu:
+                    # (1.54, A2i) gain de la zone : saturation (écart au gris) puis luminance, comme v2lib
+                    gl, gs = self.gains_jeu[z]
+                    c = np.clip(arr[..., :3], 0, 255)
+                    yl = (c @ np.array([0.299, 0.587, 0.114]))[..., None]
+                    arr[..., :3] = (yl + (c - yl) * gs) * gl
             # marge recopiée
             pad = np.pad(arr, ((1, 1), (1, 1), (0, 0)), mode="edge")
             img[y:y + H, x:x + W] = pad
