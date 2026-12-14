@@ -265,6 +265,146 @@ class MontureBalancierTest {
 		assertTrue(rig.movedBones() >= 3);
 	}
 
+	// ------------------------------------------------------------------ 1.54.1 : sous un os animé
+
+	/** Le bas de l'os (rotation Blockbench (x, 0, z) de (0, −1, 0)) vu dans un repère tourné de {@code m}. */
+	private static double[] down(double[] m, double x, double z) {
+		double rx = Math.toRadians(x), rz = Math.toRadians(z);
+		double dx = Math.sin(rz) * Math.cos(rx), dy = -Math.cos(rz) * Math.cos(rx), dz = -Math.sin(rx);
+		return new double[] {m[0] * dx + m[1] * dy + m[2] * dz, m[3] * dx + m[4] * dy + m[5] * dz, m[6] * dx + m[7] * dy + m[8] * dz};
+	}
+
+	private static double[] rot(double ax, double ay, double az) {
+		double[] m = new double[9], tmp = new double[9];
+		MontureBalancier.identity(m);
+		MontureBalancier.rotate(m, ax, ay, az, tmp);
+		return m;
+	}
+
+	/**
+	 * Sous une tête qui hoche, tourne et penche, l'angle rendu par rapport à la tête donne exactement la même direction du
+	 * bas que celle voulue par rapport au porteur : la pièce reste d'aplomb. Sans parent tourné, rien ne change.
+	 */
+	@Test
+	void sousUneTeteQuiHocheElleResteDAplomb() {
+		double[] out = new double[2], id = rot(0, 0, 0);
+		MontureBalancier.inParent(12, -7, id, id, out);
+		assertEquals(12, out[0], 1e-9);
+		assertEquals(-7, out[1], 1e-9);
+		// la tête baisse le nez de 20° (rotation x négative) : au repos du pendule, l'os tourne de +20° pour pendre droit
+		MontureBalancier.inParent(0, 0, rot(-20, 0, 0), id, out);
+		assertEquals(20, out[0], 1e-9);
+		assertEquals(0, out[1], 1e-9);
+		// la tête tournée de 90° vers la gauche : ce qui part vers l'avant du porteur part vers le côté de la tête
+		MontureBalancier.inParent(10, 0, rot(0, 90, 0), id, out);
+		assertEquals(0, out[0], 1e-9);
+		assertEquals(10, Math.abs(out[1]), 1e-9);
+		// au hasard : la tête posée (et déjà tournée au repos) ; le bas dans le porteur est le même
+		Random rnd = new Random(11);
+		for (int k = 0; k < 2000; k++) {
+			double[] rest = rot(rnd.nextGaussian() * 10, rnd.nextGaussian() * 20, rnd.nextGaussian() * 10);
+			double[] moved = rot(rnd.nextGaussian() * 15, rnd.nextGaussian() * 25, rnd.nextGaussian() * 10);
+			double[] tmp = new double[9];
+			System.arraycopy(rest, 0, tmp, 0, 9);
+			double x = (rnd.nextDouble() - 0.5) * 60, z = (rnd.nextDouble() - 0.5) * 60;
+			MontureBalancier.inParent(x, z, moved, rest, out);
+			double[] want = down(rest, x, z), got = down(moved, out[0], out[1]);
+			for (int i = 0; i < 3; i++) {
+				assertEquals(want[i], got[i], 1e-9, "tirage " + k);
+			}
+		}
+	}
+
+	/**
+	 * Un animal fait à la main : {@code body} ⊃ {@code neck} ⊃ {@code head} ⊃ {@code swing_0}, une lanterne au museau. La
+	 * tête hoche, tourne et penche avec le pas et le virage ; la lanterne garde la direction de son pendule dans le repère
+	 * du corps (à 0,05° près dans le cône linéaire), donc d'aplomb quand le pendule est au repos. Sans la compensation,
+	 * elle suivrait la tête de plusieurs degrés.
+	 */
+	@Test
+	void uneLanterneALaTeteDUnAnimalResteDAplomb() {
+		MontureFiche f = MontureFiche.parse("essai", "{\"sorte\": \"animal\"}");
+		BbModel m = new BbModel(animal(), null, null);
+		MontureRig rig = new MontureRig(m, f, null);
+		BbModel.Bone sw = m.bonesByName.get("swing_0"), neck = m.bonesByName.get("neck"), head = m.bonesByName.get("head");
+		MontureRig.State s = new MontureRig.State();
+		BbModel.Pose pose = m.newPose();
+		double headMax = 0, worst = 0, followed = 0;
+		for (int k = 0; k < 900; k++) {
+			double t = k / 60.0;
+			s.time = t;
+			s.speed = t < 5 ? 0.15 : 0;
+			s.ratio = t < 5 ? 0.6 : 0;
+			s.accel = 0;
+			s.turn = t > 2 && t < 4 ? 6 : 0;
+			s.details = true;
+			rig.advance(s);
+			pose.reset();
+			rig.pose(pose, s);
+			double[] a = rot(neck.rotation[0] + pose.rot[neck.index][0], neck.rotation[1] + pose.rot[neck.index][1], neck.rotation[2] + pose.rot[neck.index][2]);
+			double[] tmp = new double[9];
+			MontureBalancier.rotate(a, head.rotation[0] + pose.rot[head.index][0], head.rotation[1] + pose.rot[head.index][1],
+					head.rotation[2] + pose.rot[head.index][2], tmp);
+			headMax = Math.max(headMax, Math.toDegrees(Math.acos(Math.min(1, -down(a, 0, 0)[1]))));
+			double x = MontureBalancier.relative(s.balancier, 0, 0, 0), z = MontureBalancier.relative(s.balancier, 0, 2, 0);
+			double rx = pose.rot[sw.index][0], rz = pose.rot[sw.index][2];
+			assertTrue(Math.hypot(rx, rz) <= MontureRig.SWING_MAX + 1e-6, "dans le cône par rapport à la tête");
+			if (Math.hypot(rx, rz) < MontureBalancier.LINEAIRE - 1) {
+				double[] want = down(rot(0, 0, 0), x, z), got = down(a, rx, rz);
+				double err = Math.toDegrees(Math.acos(Math.min(1, want[0] * got[0] + want[1] * got[1] + want[2] * got[2])));
+				worst = Math.max(worst, err);
+				// ce que la même pose donnerait sans compenser la tête
+				double[] naive = down(a, x, z);
+				followed = Math.max(followed, Math.toDegrees(Math.acos(Math.min(1, want[0] * naive[0] + want[1] * naive[1] + want[2] * naive[2]))));
+			}
+		}
+		assertTrue(headMax > 3, "la tête bouge vraiment : " + headMax);
+		assertTrue(followed > 3, "sans compenser, la lanterne suivrait la tête : " + followed);
+		assertTrue(worst < 0.05, "elle garde sa direction : " + worst);
+	}
+
+	/** {@link MontureBalancier#FORCE} mène tout : à 1 (le réglage livré), le mouvement est celui des tests ci-dessus. */
+	@Test
+	void uneSeuleForceRegleLEnsemble() {
+		assertEquals(1, MontureBalancier.FORCE, 0, "réglage livré : tel quel");
+		assertTrue(MontureBalancier.FORCE > 0 && MontureBalancier.FORCE <= 1);
+	}
+
+	private static JsonObject animal() {
+		JsonArray els = new JsonArray();
+		JsonObject root = group("root", 0, 0, 0), body = group("body", 0, 14, 0), neck = group("neck", 0, 18, -8), head = group("head", 0, 24, -12);
+		JsonObject sw = group("swing_0", 0, 22, -18);
+		body.getAsJsonArray("children").add(cube(els, "tronc", -4, 10, -8, 4, 18, 8));
+		neck.getAsJsonArray("children").add(cube(els, "cou", -2, 16, -12, 2, 26, -8));
+		head.getAsJsonArray("children").add(cube(els, "crane", -2, 22, -17, 2, 27, -10));
+		sw.getAsJsonArray("children").add(cube(els, "lanterne_l", -1, 15, -19, 1, 22, -17));
+		head.getAsJsonArray("children").add(sw);
+		neck.getAsJsonArray("children").add(head);
+		body.getAsJsonArray("children").add(neck);
+		root.getAsJsonArray("children").add(body);
+		for (String leg : new String[] {"leg_fl", "leg_fr", "leg_bl", "leg_br"}) {
+			JsonObject g = group(leg, leg.endsWith("l") ? -3 : 3, 10, leg.contains("f") ? -6 : 6);
+			g.getAsJsonArray("children").add(cube(els, "patte_" + leg, (leg.endsWith("l") ? -4 : 2), 0, (leg.contains("f") ? -7 : 5),
+					(leg.endsWith("l") ? -2 : 4), 10, (leg.contains("f") ? -5 : 7)));
+			root.getAsJsonArray("children").add(g);
+		}
+		JsonObject out = new JsonObject();
+		JsonObject res = new JsonObject();
+		res.addProperty("width", 16);
+		res.addProperty("height", 16);
+		out.add("resolution", res);
+		JsonArray textures = new JsonArray();
+		JsonObject tx = new JsonObject();
+		tx.addProperty("name", "t");
+		textures.add(tx);
+		out.add("textures", textures);
+		out.add("elements", els);
+		JsonArray outliner = new JsonArray();
+		outliner.add(root);
+		out.add("outliner", outliner);
+		return out;
+	}
+
 	/** Aucun des vingt modèles n'a d'os {@code swing_*} : ils ne changent pas (seule la voile suit le virage, de 8° au plus). */
 	@Test
 	void lesModelesActuelsNeChangentPas() throws IOException {
