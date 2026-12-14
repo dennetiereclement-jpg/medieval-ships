@@ -8,9 +8,10 @@ dorsale ; cuisses blindées, jambes brunes, pieds à longues griffes d'ivoire.
 Proportions relevées sur la case 5 (ventre à 18 px du sol) : corps 12 px de haut, sommet du crâne à 2,4 fois la hauteur
 du ventre, tête 19 px de long, queue de 30 px (raccourcie à 22 px pour l'allure trapue de la case).
 
-1.52 (photo) : debout plutôt qu'accroupi : jambes plus longues et plus verticales (corps rehaussé de 2 px, seat_0
-compris), tête plus grosse à mâchoire plus ouverte et dents plus longues, cou plus haut, queue plus longue, bras plus
-gros ; chevilles en tambour sans fente.
+1.52 (photo) : debout plutôt qu'accroupi : jambes plus longues et plus verticales, tête plus grosse, dents plus longues,
+cou plus haut, queue plus longue, bras plus gros ; chevilles en tambour sans fente. 1.52b : corps rehaussé de 7 px et
+dos d'1 px (seat_0 de 35,2 à 43,2), genou et cheville hauts (cuisse et tibia courts, long métatarse), poitrail plus
+profond et plus en arrière, cou un peu dressé, mâchoire ouverte à 10°.
 """
 import numpy as np
 
@@ -21,24 +22,25 @@ from pieces import SIDES, arc_plates, bedroll, saddle
 
 ID = "raptor_mecanique"
 
-BELLY, BACK = 18.4, 32.0
-HW = 6.8
-Z0, Z1 = -11.0, 10.0
+BELLY, BACK = 17.4, 33.0  # 1.52b : ventre et dos (le dos monte d'1 px : seat_0 aussi)
+HW = 7.0
+Z0, Z1 = -7.5, 11.5    # 1.52b : poitrail reculé, croupe allongée (silhouette de la photo)
 HIP = (6.2, 20.8, 4.0)
-KNEE_Y = 13.4         # genou (fixe dans l'os leg_*)
-ANKLE_Y = 6.6         # jarret : centre de l'os leg_*_low
-DY = 2.0              # rehausse du corps (1.52 : jambes plus longues ; seat_0 monte de 2 px)
-HEAD_S, HEAD_DY, HEAD_DZ = 1.14, -1.2, -2.3  # échelle et décalage de la tête (silhouette de la photo)
-TOE_L, LEG_D = 1.6, 2.5  # longueur des doigts (facteur), épaisseur ajoutée au bas de la jambe (z)
-# 1.52 (photo : raptor dressé) : genou moins en avant, cheville moins en arrière (jambes plus droites) ; cheville en
-# tambour sans fente (marge du tambour, profondeur du haut du métatarse, retrait et recul du tambour du haut)
-KZ, AZ = 1.4, 0.5
+KNEE_Y = 18.4         # genou (fixe dans l'os leg_*) ; 1.52b : haut, sous le ventre
+ANKLE_Y = 12.5        # jarret : centre de l'os leg_*_low ; 1.52b : haut, long métatarse dessous (photo)
+DY = 7.0              # rehausse du corps (1.52b : jambes plus longues ; seat_0 monte d'autant, plus 1 px du dos)
+HEAD_S, HEAD_DY, HEAD_DZ = 1.2, -2.8, -4.7  # échelle et décalage de la tête (silhouette de la photo)
+TOE_L, LEG_D = 1.5, 3.5  # longueur des doigts (facteur), épaisseur ajoutée au bas de la jambe (z)
+# 1.52 (photo : raptor dressé) : jambes plus droites ; 1.52b : genou haut sous le ventre et cheville haute, donc long
+# métatarse presque vertical ; cheville en tambour sans fente (marge du tambour, profondeur du haut du métatarse,
+# retrait et recul du tambour du haut)
+KZ, AZ = 2.1, 0.5
 JM, MET_K, ROT_D, ROT_DZ = 0.45, 0.9, 0.12, 0.3
-TEETH_K = 1.5          # longueur des dents (facteur)
-JAW_OPEN, JAW_T = 16.0, 1.5  # ouverture de la mâchoire (degrés), amincissement du dessous de la mâchoire
-NECK_UP = 0.6          # tête et haut du cou relevés (cou plus long)
-TAIL_K = 1.06          # longueur de la queue (facteur)
-ARM_S, ARM_DZ, ARM_DX, CHEST_DY = 1.3, 1.0, 0.5, 0.0  # bras : échelle, avancée, écart ; bas du poitrail abaissé
+TEETH_K = 1.75         # longueur des dents (facteur)
+JAW_OPEN, JAW_T = 10.0, 1.5  # ouverture de la mâchoire (degrés), amincissement du dessous de la mâchoire
+NECK_UP = 2.4          # haut du cou relevé (cou un peu dressé) ; la tête monte d'autant, puis de HEAD_DY
+TAIL_K = 1.09          # longueur de la queue (facteur)
+ARM_S, ARM_DZ, ARM_DX, CHEST_DY = 1.5, 2.6, 0.5, 3.5  # bras : échelle, avancée, écart ; bas du poitrail abaissé
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
 
@@ -250,7 +252,7 @@ def build():
             m.cbox(b, "crete", c + (0, th[1] / 2 + h / 2 - 0.2, 0), (1.4, h, 1.8), "bronze", rot=(-20, 0, 0))
         par = b
     m.beam(par, "queue_pointe", (0, 26.6, Z1 + 20.2 * T - 0.2), (0, 26.5, Z1 + 20.2 * T + 1.4), (1.2, 1.4), "fur", **GRIS)
-    # corps rehaussé de DY (jambes plus longues, comme sur la photo) ; seat_0 monte d'autant (≤ 2 px)
+    # corps rehaussé de DY (jambes plus longues, comme sur la photo) ; seat_0 monte d'autant (1.52b : 35,2 + 8 au plus)
     if DY:
         m.translate_bone(body, (0, DY, 0))
     # ------------------------------------------------------------------ jambes d'oiseau digitigrades (1.51, d'après la photo)
