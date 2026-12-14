@@ -293,8 +293,9 @@ def p_dend(cv):
 
 
 def p_spoke(cv):
-    """Rayon de roue (bande verticale : fil du bois le long de v), bois clair dore."""
-    _beam(cv, PAL["wood_l"], PAL["wood_ll"], PAL["wood"], PAL["wood_d"], vertical=True)
+    """Rayon de roue (bande verticale : fil du bois le long de v). 1.54.10 (V1i, photos) : bois brun (ton par defaut,
+    voir roues_bois), arete claire d'un cote et ombre de l'autre, a la place des rayons de laiton dore."""
+    _rayon_bois(cv, "brun")
 
 
 # ---------------------------------------------------------------- metaux
@@ -498,36 +499,86 @@ def p_dstrap_v(cv):
     _dstrap(cv, vertical=True)
 
 
+# 1.54.10 (V1i, photos) : rais et jantes en bois, bandage de fer sombre et fin. Deux tons de bois (base, clair, sombre,
+# joint) : « brun », le bois de la caisse (ton par defaut des MATERIALS), et « dore », le chene dore des rayons des
+# photos (plus jaune et plus franc). Chaque vehicule prend celui qui tient sa zone roues a moins de 30 % de la photo en
+# saturation (tools/montures/teinte_jeu.py) : roues_bois(ton) en extra de l'Atlas.
+BOIS_ROUE = {
+    "brun": (PAL["wood"], PAL["wood_l"], PAL["wood_d"], PAL["wood_dd"]),
+    "dore": (rgb("b0701a"), rgb("e0a43e"), rgb("78480e"), rgb("482a08")),
+}
+
+
+def _jante_bois(cv, base, light, dark, deep, boulon=False):
+    """Flanc d'un troncon de jante en bois, fil du bois le long du troncon ; bandage de fer sombre et fin sur l'arete
+    exterieure (les deux rangs du haut : haut de la face = exterieur de la roue), arete claire du bois juste dessous,
+    ombre sur l'arete interieure, joints sombres aux bouts ; boulon de fer au milieu en option."""
+    w, h = cv.w, cv.h
+    rng = cv.rng
+    a = np.zeros((h, w, 3), float)
+    a[:] = base
+    for _ in range(w * h // 5):                     # fil du bois
+        y = rng.integers(2, h)
+        x = rng.integers(0, w)
+        c = dark if rng.random() < 0.6 else light
+        t = rng.uniform(0.15, 0.4)
+        for k in range(rng.integers(3, 9)):
+            a[y, (x + k) % w] = mix(a[y, (x + k) % w], c, t)
+    a[2, :] = mix(a[2, :], light, 0.35)
+    a[h - 1, :] = mix(a[h - 1, :], deep, 0.7)
+    a[:, 0] = mix(a[:, 0], deep, 0.6)
+    a[:, w - 1] = mix(a[:, w - 1], deep, 0.6)
+    a += rng.normal(0, 2.5, a.shape)
+    a[0, :] = mix(PAL["iron_d"], PAL["iron"], 0.35) + rng.normal(0, 3.0, (w, 3))   # bandage de fer
+    a[1, :] = PAL["iron_dd"]
+    cv.a[..., :3] = a
+    if boulon:
+        cv.rivet(w // 2 - 1, h // 2, PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
+
+
+def _jante_dessous(cv, ton):
+    base, light, dark, deep = BOIS_ROUE[ton]
+    _beam(cv, mix(base, dark, 0.3), light, dark, deep)
+    cv.a[0, :, :3] = mix(cv.a[0, :, :3], deep, 0.6)
+
+
+def _crampon(cv, ton):
+    base, light, dark, deep = BOIS_ROUE[ton]
+    _jante_bois(cv, base, light, dark, deep, boulon=True)
+
+
+def _retrait(cv, ton):
+    base, light, dark, deep = BOIS_ROUE[ton]
+    _jante_bois(cv, mix(base, dark, 0.45), base, deep, deep)
+
+
+def _rayon_bois(cv, ton):
+    base, light, dark, deep = BOIS_ROUE[ton]
+    _beam(cv, base, light, dark, deep, vertical=True)
+
+
 def p_rim(cv):
-    """Bandage de roue (bande) : fer epais, boulon au milieu de chaque troncon."""
-    _band(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], PAL["iron_dd"])
-    cv.a[:, 0, :3] = PAL["iron_dd"]
-    cv.a[:, cv.w - 1, :3] = PAL["iron_dd"]
+    """Jante (bande) : dessous et bouts des troncons. 1.54.10 (V1i, photos) : bois, fil le long de u, aretes sombres en
+    haut et en bas (joints et aretes, dans les deux sens de pose)."""
+    _jante_dessous(cv, "brun")
 
 
 def p_rimseg(cv):
-    """Flanc d'un crampon de jante (1.53, gros plan des photos) : fer sombre d'un bloc, reflet sur l'arete exterieure,
-    ombre sur l'arete interieure, gros boulon a reflet au milieu, joints sombres aux bouts."""
-    w, h = cv.w, cv.h
-    _metal(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], k=3.0, pits=0.02)
-    for j in range(h):                               # degrade : clair dehors (haut de la face), sombre dedans
-        t = j / max(1, h - 1)
-        for i in range(w):
-            cv.blend(i, j, PAL["iron_d"], 0.45 * t)
-    cv.rect(0, 0, w, 1, PAL["iron_ll"])              # reflet de l'arete exterieure
-    cv.rect(0, 1, w, 2, PAL["iron_l"])
-    cv.rect(0, h - 1, w, h, PAL["iron_dd"])
-    cv.rect(0, 0, 1, h, PAL["iron_dd"])
-    cv.rect(w - 1, 0, w, h, PAL["iron_dd"])
-    cv.rivet(w // 2 - 1, h // 2 - 1, PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
+    """Flanc d'un crampon de jante. 1.54.10 (V1i, photos) : bois sous un bandage de fer sombre et fin, boulon de fer au
+    milieu (avant : fer d'un bloc)."""
+    _crampon(cv, "brun")
 
 
 def p_rimseg2(cv):
-    """Flanc d'un troncon de jante en retrait, entre deux crampons : fer plus sombre, sans boulon."""
-    w, h = cv.w, cv.h
-    _metal(cv, PAL["iron_d"], PAL["iron"], PAL["iron_dd"], k=3.0, pits=0.02)
-    cv.rect(0, 0, w, 1, PAL["iron"])
-    cv.rect(0, h - 1, w, h, PAL["iron_dd"])
+    """Flanc d'un troncon de jante en retrait, entre deux crampons : meme bois, plus sombre, sans boulon."""
+    _retrait(cv, "brun")
+
+
+def roues_bois(ton):
+    """Materiaux des roues au ton voulu (BOIS_ROUE), a passer en extra a l'Atlas : memes noms et memes tailles que dans
+    MATERIALS, donc ni les graines ni le rangement de l'atlas ne bougent."""
+    return {"rim": (16, 8, lambda cv: _jante_dessous(cv, ton)), "rimseg": (16, 8, lambda cv: _crampon(cv, ton)),
+            "rimseg2": (16, 8, lambda cv: _retrait(cv, ton)), "spoke": (6, 32, lambda cv: _rayon_bois(cv, ton))}
 
 
 def p_gspoke(cv):
@@ -544,19 +595,20 @@ def p_gspoke(cv):
 
 
 def p_hubcap(cv):
-    """Chapeau de moyeu : laiton bombe, ecrou de fer au centre."""
+    """Chapeau de moyeu. 1.54.10 (V1i, photos) : fer bombe (avant : laiton), reflet en haut a gauche, ecrou sombre au
+    centre."""
     w, h = cv.w, cv.h
     for j in range(h):
         for i in range(w):
             x, y = (i + 0.5) / w - 0.5, (j + 0.5) / h - 0.5
             r = max(abs(x), abs(y))
-            c = mix(PAL["gold_l"], PAL["gold_d"], min(1, (x + y + 0.6)))
+            c = mix(PAL["iron_l"], PAL["iron_d"], min(1, max(0, x + y + 0.6)))
             if r > 0.44:
-                c = PAL["gold_dd"]
+                c = PAL["iron_dd"]
             elif r > 0.38:
-                c = PAL["gold_ll"] if x + y < 0 else PAL["gold_d"]
+                c = PAL["iron_ll"] if x + y < 0 else PAL["iron_d"]
             if r < 0.2:
-                c = PAL["iron_l"] if x + y < -0.05 else PAL["iron"]
+                c = PAL["iron_ll"] if x + y < -0.05 else PAL["iron"]
                 if r < 0.07:
                     c = PAL["iron_dd"]
             cv.px(i, j, c)
@@ -575,6 +627,25 @@ def p_hubface(cv):
                 c = PAL["gold_dd"]
             elif r > 0.4:
                 c = PAL["gold_l"] if x + y < 0 else PAL["gold_d"]
+            cv.px(i, j, c)
+    for (bx, by) in ((2, 2), (w - 4, 2), (2, h - 4), (w - 4, h - 4)):
+        cv.rivet(bx, by, PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
+    cv.jitter(2)
+
+
+def p_hubface_fer(cv):
+    """1.54.10 (V1i) : platine de moyeu en fer (charrette, photo 11), boulons aux coins. Pas dans MATERIALS : le
+    vehicule la passe en extra a la place de hubface (meme nom, meme taille : ni graine ni rangement ne bougent)."""
+    w, h = cv.w, cv.h
+    for j in range(h):
+        for i in range(w):
+            x, y = (i + 0.5) / w - 0.5, (j + 0.5) / h - 0.5
+            r = max(abs(x), abs(y))
+            c = mix(PAL["iron"], PAL["iron_d"], 0.5 + (x + y) * 0.6)
+            if r > 0.45:
+                c = PAL["iron_dd"]
+            elif r > 0.4:
+                c = PAL["iron_l"] if x + y < 0 else PAL["iron_d"]
             cv.px(i, j, c)
     for (bx, by) in ((2, 2), (w - 4, 2), (2, h - 4), (w - 4, h - 4)):
         cv.rivet(bx, by, PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
