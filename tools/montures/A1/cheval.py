@@ -12,8 +12,8 @@ tête 1,3 P au-dessus des plaques, tête 1,1 P de haut.
 et crinière plus épaisses, poitrail et corps plus larges, jambes plus fortes, genoux et jarrets en tambour sans fente.
 
 1.53 (gros plans de la photo, équipe A2) : encolure dressée et tête plus petite, portée plus haut et plus en arrière ;
-flancs du haut de l'encolure en acier clair ; genoux et jarrets d'acier à bande de bronze sombre ; col doré plus large.
-Par les cubes seuls : os et pivots inchangés.
+flancs du haut de l'encolure en acier clair ; genoux et jarrets d'acier à bande de bronze sombre ; col doré plus large ;
+puis chaudière ronde et tête encore un peu plus petite (0,85). Par les cubes seuls : os et pivots inchangés.
 """
 import math
 
@@ -52,15 +52,19 @@ HEAD_UP, HEAD_DY, HEAD_DZ = 5.0, 1.2, 1.2   # 1.51 : tête un peu plus relevée 
 ZA, ZB = -1.0, 4.4         # fin de la plaque avant, début de la plaque arrière (la jupe de cuir entre les deux)
 # (1.53, A2d) port de tête de la photo, par les cubes seuls (os et pivots inchangés) : encolure pliée de COU_UP degrés
 # vers l'arrière autour du pivot du cou (la tête suit), nez relevé de TETE_UP degrés autour du pivot de la tête (à la
-# nuque), cubes de la tête ramenés à l'échelle TETE_K autour de ce même pivot
-COU_UP, TETE_UP, TETE_K = 8.0, 0.0, 0.9
+# nuque), cubes de la tête ramenés à l'échelle TETE_K autour de ce même pivot (1.53.4 : 0,9 ; A2e : 0,85, tête encore
+# un peu plus petite, comme sur la photo)
+COU_UP, TETE_UP, TETE_K = 8.0, 0.0, 0.85
 COU_Y = (30.0, 40.0)   # l'encolure plie : 0 au garrot (centre des cubes à 30 px) à COU_UP en haut (40 px), la tête suit
 CRIN_Y = (36.0, 44.0)  # même chose pour la crinière, plus haut : ses plaques basses restent à leur place (cavalier, pommeau)
 CRIN_KX = 0.75         # plaques hautes de la crinière, derrière la nuque, plus étroites (tête tournée de 25°)
 ENC_ACIER = (1, 2, 3)  # tronçons de l'encolure (0 en bas à 3 en haut) aux flancs d'acier clair, sous la crinière (photo)
 COL_W = 1.8            # largeur de la bande du col doré (1.52 : 1)
-OREILLE_RECALE, OREILLE_DY = 0.6, 0.6  # oreilles ramenées vers leur pivot (part du chemin) et levées (px) : voir plus bas
+OREILLE_RECALE, OREILLE_DY = 0.7, 0.6  # oreilles ramenées vers leur pivot (part du chemin ; 0,6 avec la tête à 0,9) et levées (px) : voir plus bas
 GENOU_BANDE = True     # genoux et jarrets d'acier ceints d'une bande de bronze sombre (photo), au lieu d'un tambour tout sombre
+# (1.53, A2e) chaudière ronde de la photo : rayon extérieur du cadre (px), nombre de segments du cadre ; None : cadre
+# rectangulaire de montlib.boiler (7,6 × 9 px), comme avant
+CHAUDIERE_R, CHAUDIERE_N = 4.5, 12
 
 
 def yl(y):
@@ -111,6 +115,36 @@ def bande(cubes):
             e.mat = "acier"
             e.opts.pop("pal", None)
             e.opts["rust"] = 0.0
+
+
+def chaudiere_ronde(m, par, glow_name, center, s, R, depth=1.5, n=12, bars=2, frame="bronze"):
+    """(1.53) Chaudière de flanc ronde (photo) : cadre en anneau de n segments, fond lumineux octogonal (os glow_<n>,
+    même pivot que la chaudière rectangulaire de montlib.boiler), barreaux sombres devant. center : centre du fond, sur
+    la surface ; s : −1 à gauche (−X), +1 à droite."""
+    c = np.asarray(center, float)
+    x0 = c[0]
+    fw = max(0.9, 7.6 * 0.16)  # largeur du cadre, celle de l'ancien cadre
+    # cadre : n segments tangents (comme montlib.ring), un sur deux un peu moins épais (pas de faces confondues là où
+    # deux segments se recouvrent)
+    rm_ = R - fw / 2
+    L = 2 * R * np.tan(np.pi / n) + 0.05
+    cc = np.array((x0 + s * depth / 2, c[1], c[2]))
+    for k in range(n):
+        ep = depth - 0.08 * (k % 2)
+        m.box(par, "chaudiere_cadre", cc + (-ep / 2, rm_ - fw / 2, -L / 2), cc + (ep / 2, rm_ + fw / 2, L / 2), frame,
+              rot=(180.0 / n + 360.0 * k / n, 0, 0), origin=cc)
+    ri = R - fw + 0.05
+    g = m.bone(glow_name, par, (x0, c[1], c[2]))
+    # fond : quatre bandes croisées à 45° (un octogone), d'épaisseurs un peu différentes (pas de faces confondues)
+    for k in range(4):
+        m.cbox(g, "glow_" + glow_name, (x0 + s * 0.25, c[1], c[2]), (0.5 - 0.03 * k, 2 * ri, 2 * ri * 0.4142),
+               "lueur", glow="orange", rot=(45.0 * k, 0, 0))
+    inner = 2 * (R - fw)
+    for k in range(bars):
+        dz = -inner / 2 + inner * (k + 1) / (bars + 1)
+        hh = 2 * np.sqrt(max(ri * ri - dz * dz, 0.0))
+        m.cbox(par, "chaudiere_barreau", (x0 + s * depth * 0.55, c[1], c[2] + dz), (depth * 0.9, hh, 0.7), "fer")
+    return g
 
 
 def widen_sauf(m, bone, kx, sauf):
@@ -239,8 +273,12 @@ def build():
               "cuir_rouge", stitch=False)
         m.cbox(body, "jupe_boucle_" + k, (s * 9.4, PB + 5.0, zs), (0.3, 1.8, 2.0), "laiton")
         # chaudière du flanc avant, engrenage du flanc arrière (plus petits : le corps a raccourci)
-        m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin + s * TH, 23.0 + DY, -9.4), s, w=7.6, h=9.0, depth=1.5,
-                 bars=2, frame="bronze", rivets=False)
+        if CHAUDIERE_R:  # (1.53) ronde, comme sur la photo
+            chaudiere_ronde(m, body, "glow_%d" % (1 if s < 0 else 2), (xin + s * TH, 23.0 + DY, -9.4), s, CHAUDIERE_R,
+                            n=CHAUDIERE_N)
+        else:
+            m.boiler(body, "glow_%d" % (1 if s < 0 else 2), (xin + s * TH, 23.0 + DY, -9.4), s, w=7.6, h=9.0, depth=1.5,
+                     bars=2, frame="bronze", rivets=False)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * TH, 23.0 + DY, 10.6), "x", s, r=4.6, teeth=8, depth=1.1)
         # col doré en V autour de l'encolure (poitrail -> dessus de l'épaule)
         m.beam(body, "col_dore_" + k, (s * (HW + 2.0), 25.4 + DY, Z0 - 0.9), (s * (HW + 1.0), PT + 0.6, -11.4), (0.5, COL_W), "laiton")

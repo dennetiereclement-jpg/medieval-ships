@@ -12,6 +12,10 @@ du ventre, tête 19 px de long, queue de 30 px (raccourcie à 22 px pour l'allur
 cou plus haut, queue plus longue, bras plus gros ; chevilles en tambour sans fente. 1.52b : corps rehaussé de 7 px et
 dos d'1 px (seat_0 de 35,2 à 43,2), genou et cheville hauts (cuisse et tibia courts, long métatarse), poitrail plus
 profond et plus en arrière, cou un peu dressé, mâchoire ouverte à 10°.
+
+1.53 (gros plans de la photo, équipe A2) : par les cubes seuls (os, pivots, seat_0 et pieds inchangés) : bouche presque
+fermée à petites dents carrées, mâchoire plus profonde, museau en boîte, lunette plus grande ; bras pendants ; queue plus
+longue et plus épaisse en bas, crête plus basse ; cuir de la selle et bas des jambes plus clairs.
 """
 import numpy as np
 
@@ -36,11 +40,32 @@ TOE_L, LEG_D = 1.5, 3.5  # longueur des doigts (facteur), épaisseur ajoutée au
 # retrait et recul du tambour du haut)
 KZ, AZ = 2.1, 0.5
 JM, MET_K, ROT_D, ROT_DZ = 0.45, 0.9, 0.12, 0.3
-TEETH_K = 1.75         # longueur des dents (facteur)
-JAW_OPEN, JAW_T = 10.0, 1.5  # ouverture de la mâchoire (degrés), amincissement du dessous de la mâchoire
+TEETH_K = 0.8          # longueur des dents (facteur ; 1.53 : petites dents carrées de la photo, 1,75 en 1.52b)
+# ouverture de la mâchoire (degrés ; 1.53 : bouche presque fermée de la photo, 10° en 1.52b : la mâchoire n'a pas d'os
+# enfant, seuls ses cubes tournent), amincissement du dessous de la mâchoire
+JAW_OPEN, JAW_T = 4.0, 1.5
 NECK_UP = 2.4          # haut du cou relevé (cou un peu dressé) ; la tête monte d'autant, puis de HEAD_DY
 TAIL_K = 1.09          # longueur de la queue (facteur)
 ARM_S, ARM_DZ, ARM_DX, CHEST_DY = 1.5, 2.6, 0.5, 3.5  # bras : échelle, avancée, écart ; bas du poitrail abaissé
+# 1.53 (A2e, gros plans de la photo) : par les cubes seuls, os et pivots inchangés
+JAW_D = 1.6     # mâchoire plus profonde (px vers le bas, avant l'agrandissement de la tête) : bloc de bronze de la photo
+MUSEAU_H = 1.0  # museau en boîte (photo) : dessus du bout du museau relevé (px), la plaque de laiton suit
+OEIL_K = 1.3    # lunette plus grande (photo) : verre et bague agrandis autour du centre de l'œil
+# bras pendants (photo) : cubes du bras tournés vers le bas autour du pivot de l'épaule, puis avant-bras et main encore
+# pliés vers le bas autour du coude (degrés ; le bras plus bas toucherait le flanc du cou tourné de 25°)
+ARM_ROT, COUDE_ROT = -10.0, -30.0
+SELLE_GAIN = 0.75  # cuir de la selle et des rouleaux plus clair (gain fixe, hors calage par bandes ; None : comme avant)
+# queue plus épaisse vers le bas (px, par tronçon : sa moitié avant, sa moitié arrière ; le dessus ne bouge pas) ; rien à
+# la racine, qui entrerait dans la croupe quand la queue se lève
+TAIL_BAS = ((0.0, 1.0), (0.6, 0.4))
+TAIL_K3 = 1.5   # bout de queue (os tail_3) allongé autour de son pivot (photo : longue queue qui sort du cadre)
+CRETE_K = 0.6   # crête de bronze de la queue plus basse (photo)
+MACHOIRE_GAIN = 0.75  # mâchoire brun orangé clair de la photo (gain fixe ; None : calage par bandes)
+LEVRE_GRISE = True    # lèvre du haut grise comme le museau (photo : les dents du haut sortent du gris)
+BRAS_GAIN = (0.65, 0.6)  # bras ; avant-bras et mains gris-brun de la photo au lieu de presque noirs (gains fixes ; None : comme avant)
+POITRAIL_GRIS = 0.65  # poitrail gris (photo) au lieu d'une dalle brun sombre devant les cuisses (gain fixe ; None : comme avant)
+COU_GAIN = 0.58       # cou d'un gris plus sombre que la tête (photo ; gain fixe, None : celui du corps)
+VENTRE_GAIN = 0.75    # dessous du ventre brun orangé plus clair (gain fixe ; None : calage par bandes)
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
 
@@ -63,7 +88,7 @@ PHOTO = {
     "a1_raptor_bras": (28, 0.3), "a1_bois": (27, 0.45),
 }
 TEINTES = {}
-LEG_GAIN = 0.62  # gain du brun des jambes (tibia, métatarse ; doigts un peu plus sombres)
+LEG_GAIN = 0.68  # gain du brun des jambes (tibia, métatarse ; doigts un peu plus sombres ; 1.53 : 0,62 avant, plus clair)
 GRIS_GAIN = 0.82  # gain commun du gris (corps, cuisses, cou, queue, tête)
 
 def sous_cubes(b):
@@ -168,6 +193,15 @@ def build():
             m.scale_bone(arm, ARM_S)
         if ARM_DZ or ARM_DX:
             m.translate_bone(arm, (s * ARM_DX, 0, -ARM_DZ))
+        if ARM_ROT:
+            m.rotate_elems(sous_cubes(arm), (ARM_ROT, 0, 0), arm.pivot)
+        if COUDE_ROT:
+            # coude : bout du bras (dessiné en (6,6 ; 21,8 ; −12,8)), suivi dans l'agrandissement, l'avancée et ARM_ROT
+            o_ = np.asarray(o, float)
+            cd = o_ + (np.array((s * 6.6, 21.8, -12.8)) - o_) * ARM_S + (s * ARM_DX, 0, -ARM_DZ)
+            cd = montlib.rot_bb((ARM_ROT, 0, 0)) @ (cd - np.asarray(arm.pivot)) + np.asarray(arm.pivot)
+            bas = [e for e in sous_cubes(arm) if e.name.startswith(("avant_bras_", "bracelet_", "main_", "griffe_main_"))]
+            m.rotate_elems(bas, (COUDE_ROT, 0, 0), cd)
     # ------------------------------------------------------------------ cou en S, de plus en plus fin
     neck = m.bone("neck", body, (0, 26.4, -9.6))
     P = [np.array(p) for p in ((0, 24.6, -9.8), (0, 28.6, -13.6), (0, 32.6, -13.0), (0, 36.6, -14.4))]
@@ -182,14 +216,14 @@ def build():
     head = m.bone("head", neck, (0, 36.4, -13.6))
     m.rbox(head, "crane", (-3.8, 35.0, -20.2), (3.8, 41.8, -12.6), "fur", c=1.2, axis="z", diag=False, **GRIS)
     m.box(head, "front", (-3.0, 41.4, -22.6), (3.0, 42.6, -13.4), "fur", **GRIS)
-    m.rbox(head, "museau", (-3.2, 35.2, -26.2), (3.2, 40.6, -19.8), "fur", c=1.0, axis="z", diag=False, **GRIS)
-    m.rbox(head, "museau_bout", (-2.6, 35.3, -31.0), (2.6, 39.0, -25.8), "fur", c=0.9, axis="z", diag=False, **GRIS)
+    m.rbox(head, "museau", (-3.2, 35.2, -26.2), (3.2, 40.6 + 0.5 * MUSEAU_H, -19.8), "fur", c=1.0, axis="z", diag=False, **GRIS)
+    m.rbox(head, "museau_bout", (-2.6, 35.3, -31.0), (2.6, 39.0 + MUSEAU_H, -25.8), "fur", c=0.9, axis="z", diag=False, **GRIS)
     m.box(head, "levre_haut", (-3.25, 34.5, -26.0), (3.25, 35.5, -15.6), "fur", pal="raptor_brun", bias=0.1)
     m.box(head, "levre_haut_bout", (-2.65, 34.6, -30.8), (2.65, 35.5, -25.8), "fur", pal="raptor_brun", bias=0.1)
     for x in (-1.6, 1.6):
         m.box(head, "narine", (x - 0.5, 37.6, -31.25), (x + 0.5, 38.4, -30.9), "noir")
     # plaque dorée sur le museau, le long du profil, bandeau doré du casque
-    m.beam(head, "plaque_museau", (0, 41.1, -20.4), (0, 39.3, -29.6), (3.4, 0.5), "laiton")
+    m.beam(head, "plaque_museau", (0, 41.1, -20.4), (0, 39.3 + MUSEAU_H, -29.6), (3.4, 0.5), "laiton")
     m.box(head, "casque_bandeau", (-4.1, 41.6, -18.6), (4.1, 42.4, -16.6), "laiton")
     m.box(head, "casque_calotte", (-2.8, 42.5, -16.6), (2.8, 43.1, -13.2), "bronze")
     # dents du haut : une rangée sur chaque bord
@@ -203,13 +237,13 @@ def build():
         c = np.array([s * 3.85, 39.0, -17.6])
         g = m.bone("glow_eye_" + k, head, c)
         # lunette : grand verre turquoise dans une bague de laiton épaisse, en saillie sur le côté du crâne
-        m.cbox(g, "glow_eye_" + k, c + (s * 0.25, 0, 0), (0.3, 2.5, 2.5), "lueur_turq")
-        m.ring(head, "oeil_bague_" + k, c + (s * 0.35, 0, 0), "x", 1.65, 0.75, 0.7, "laiton", n=8)
+        m.cbox(g, "glow_eye_" + k, c + (s * 0.25, 0, 0), (0.3, 2.5 * OEIL_K, 2.5 * OEIL_K), "lueur_turq")
+        m.ring(head, "oeil_bague_" + k, c + (s * 0.35, 0, 0), "x", 1.65 * OEIL_K, 0.75 * OEIL_K, 0.7, "laiton", n=8)
         m.box(head, "arcade_" + k, (min(s * 3.0, s * 4.0), 41.2, -19.8), (max(s * 3.0, s * 4.0), 41.9, -15.4), "fur", **GRIS)
     # mâchoire légèrement ouverte, rangée de dents
     jaw = m.bone("jaw", head, (0, 33.8, -14.4))
-    m.rbox(jaw, "machoire", (-3.0, 30.8 + JAW_T * 0.5, -23.0), (3.0, 33.6, -14.4), "fur", c=0.8, axis="z", diag=False, **BRUN)
-    m.rbox(jaw, "machoire_avant", (-2.4, 31.2 + JAW_T, -29.4), (2.4, 33.6, -22.6), "fur", c=0.7, axis="z", diag=False, **BRUN)
+    m.rbox(jaw, "machoire", (-3.0, 30.8 + JAW_T * 0.5 - JAW_D, -23.0), (3.0, 33.6, -14.4), "fur", c=0.8, axis="z", diag=False, **BRUN)
+    m.rbox(jaw, "machoire_avant", (-2.4, 31.2 + JAW_T - JAW_D, -29.4), (2.4, 33.6, -22.6), "fur", c=0.7, axis="z", diag=False, **BRUN)
     for i in range(6):
         z = -28.8 + i * 2.1
         hw = 1.9 if z < -22.6 else 2.5
@@ -242,13 +276,17 @@ def build():
         b = m.bone(nm, par, p0)
         p0a, p1a = np.array(p0), np.array(p1)
         mid = (p0a + p1a) / 2
-        obeam(m, b, "queue_%d" % (i + 1), p0a, mid, ths[0], "fur", (1.4, 1.1, 0.8)[i], extra=0.4, **GRIS)
-        obeam(m, b, "queue_%d_fin" % (i + 1), mid, p1a, ths[1], "fur", (1.2, 0.9, 0.5)[i], extra=0.4, **GRIS)
+        # 1.53 : la base de la queue descend de TAIL_BAS (le dessus ne bouge pas : section plus haute, centre plus bas)
+        b0, b1 = TAIL_BAS[i] if i < len(TAIL_BAS) else (0.0, 0.0)
+        d0, d1 = np.array((0, -b0 / 2, 0)), np.array((0, -b1 / 2, 0))
+        th0, th1 = (ths[0][0], ths[0][1] + b0), (ths[1][0], ths[1][1] + b1)
+        obeam(m, b, "queue_%d" % (i + 1), p0a + d0, mid + d0, th0, "fur", (1.4, 1.1, 0.8)[i], extra=0.4, **GRIS)
+        obeam(m, b, "queue_%d_fin" % (i + 1), mid + d1, p1a + d1, th1, "fur", (1.2, 0.9, 0.5)[i], extra=0.4, **GRIS)
         for j in range(3):
             t = (j + 0.5) / 3
             c = p0a + (p1a - p0a) * t
             th = ths[0] if t < 0.5 else ths[1]
-            h = 1.6 - 0.35 * i
+            h = (1.6 - 0.35 * i) * CRETE_K
             m.cbox(b, "crete", c + (0, th[1] / 2 + h / 2 - 0.2, 0), (1.4, h, 1.8), "bronze", rot=(-20, 0, 0))
         par = b
     m.beam(par, "queue_pointe", (0, 26.6, Z1 + 20.2 * T - 0.2), (0, 26.5, Z1 + 20.2 * T + 1.4), (1.2, 1.4), "fur", **GRIS)
@@ -310,6 +348,9 @@ def build():
             m.beam(lo, "griffe_pointe_" + k, r1 + ud * 0.7 + (0, 1.6, 0), r1 + ud * 2.3 + (0, 0.62, 0), (1.4, 1.2), "ivoire_blanc")
         # ergot : petit doigt tourné vers l'arrière, au bas du métatarse, côté intérieur
         m.beam(lo, "ergot_" + k, (hx - s * 1.2, 3.2, F[2] + 2.2), (hx - s * 1.5, 1.4, F[2] + 3.8), (1.0, 1.1), "ivoire_blanc")
+    # 1.53 : bout de queue allongé autour du pivot de tail_3 (pivot inchangé)
+    if TAIL_K3 != 1.0:
+        etirer(m, m.bones["tail_3"], 2, TAIL_K3, m.bones["tail_3"].pivot[2])
     # corps plus massif : élargi en x (selle, plaques et bras suivent ; jambes, cou et queue gardent leur place)
     for b in [m.bones["body"]]:
         widen_sauf(m, b, 1.1, {"leg_l", "leg_r", "neck", "tail"})
@@ -317,6 +358,10 @@ def build():
     for e in m.elements:
         if e.name.startswith(("corps_ventre", "corps_poitrail", "cou_gorge", "cou_haut_gorge", "machoire", "levre")):
             e.opts["pal"] = "a1_raptor_ventre"
+        if LEVRE_GRISE and e.name.startswith("levre"):
+            e.opts["pal"] = "a1_raptor_tete"
+        if POITRAIL_GRIS is not None and e.name.startswith("corps_poitrail"):
+            e.opts["pal"] = "a1_raptor_tete"
     for e in m.elements:  # couleurs franches, hors calage par bandes
         if e.name.startswith(("griffe", "dent", "ergot", "langue")):
             e.opts["gain_fixe"] = 1.0
@@ -329,6 +374,23 @@ def build():
         if e.opts.get("pal") in ("raptor_gris", "a1_raptor_tete") or e.name.startswith(("cuisse_haut", "cuisse_")):
             e.opts["pal"] = "a1_raptor_tete"
             e.opts["gain_fixe"] = GRIS_GAIN
+    for e in m.elements:  # 1.53 : mâchoire et bas des bras plus clairs (photo)
+        if MACHOIRE_GAIN is not None and e.name.startswith("machoire"):
+            e.opts["gain_fixe"] = MACHOIRE_GAIN
+        if BRAS_GAIN is not None and e.name.startswith("bras_"):
+            e.opts["gain_fixe"] = BRAS_GAIN[0]
+        if BRAS_GAIN is not None and e.name.startswith(("avant_bras_", "main_")):
+            e.opts["gain_fixe"] = BRAS_GAIN[1]
+        if VENTRE_GAIN is not None and e.name.startswith("corps_ventre"):
+            e.opts["gain_fixe"] = VENTRE_GAIN
+        if POITRAIL_GRIS is not None and e.name.startswith("corps_poitrail"):
+            e.opts["gain_fixe"] = POITRAIL_GRIS
+        if COU_GAIN is not None and e.name.startswith(("cou_", "cou")) and not e.name.startswith(("cou_gorge", "cou_haut_gorge")):
+            e.opts["gain_fixe"] = COU_GAIN
+    if SELLE_GAIN is not None:  # 1.53 : cuir de la selle et des rouleaux plus clair (photo)
+        for e in sous_cubes(m.bones["saddle"]):
+            if e.mat in ("cuir", "cuir_rouge"):
+                e.opts["gain_fixe"] = SELLE_GAIN
     return m
 
 
