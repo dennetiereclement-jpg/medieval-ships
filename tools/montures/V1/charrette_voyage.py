@@ -137,8 +137,9 @@ def build():
                     continue
                 m.beam(body, "volute", (sx * 0.72, yt - 0.2, z + dz * 0.1), (sx * 0.72, yt, z + dz * 0.3),
                        0.05, 0.05, "gold")
-    # lanterne pendue au bout du chevron avant gauche (toit en porte-a-faux)
-    lb, top = L.lantern(m, body, 0, (-1.27, yt + 0.2, -1.62), w=0.38, gh=0.42, drop=0.12)
+    # lanterne pendue au bout du chevron avant gauche (toit en porte-a-faux). 1.54.1 : elle se balance (swing_0) ; son
+    # crochet recule de 0,01 bloc vers l'exterieur pour que le chapeau passe a cote de l'equerre dans tout le cone de 25 deg
+    lb, top = L.lantern(m, body, 0, (-1.28, yt + 0.2, -1.62), w=0.38, gh=0.42, drop=0.12, swing=0)
     m.marker("smoke_0", top + [0, 0.12, 0], body)
 
     # -------------------------------------------------- garde-boue de fer au-dessus des roues
@@ -244,9 +245,8 @@ def checks():
     # deux roues : la caisse bascule sur l'essieu (tangage) mais ne roule guere entre les grandes roues
     for rx, rz in ((5, 2.5), (-5, -2.5), (5, -2.5), (-5, 2.5)):
         out.append(("caisse %+g / %+g" % (rx, rz), {"body": (rx, 0, rz)}, ["body"], ["essieu", "bride_e"]))
-    for a in (-25, 25):
-        out.append(("lanterne tangage %+d" % a, {"lantern_0": (a, 0, 0)}, ["lantern_0"], []))
-        out.append(("lanterne roulis %+d" % a, {"lantern_0": (0, 0, a)}, ["lantern_0"], []))
+    # 1.54.1 : la lanterne dans tout son cone de 25 deg ; son anneau tourne sur le crochet, sous le chevron et son embout
+    out += L.swing_checks(["swing_0"], ignore=["chevron", "embout"])
     return out
 
 
