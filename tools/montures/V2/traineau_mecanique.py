@@ -152,8 +152,12 @@ def build():
     # 1.53 (V2b) : chapeau, socle et petits bois de fer sombre (la lanterne de la photo n'a pas de laiton)
     # 1.53 (V2d) : socle de la lanterne sans débord vers l'avant (0,2 px en retrait des montants) : la queue relevée
     # du loup de gauche passe sous le coin avant gauche de la lanterne
+    # 1.54 (V2f) : et en retrait de 0,35 px vers l'arrière (il couvre encore le bas du verre) : il entrait de 0,2 px
+    # dans l'arête avant gauche du caisson du mécanisme, il en reste à 0,55 px. La lanterne reste un os lantern_ (pas
+    # de pendule swing_) : elle pend entre le caisson, la potence et la plaque, et au bout du cône de 25° elle
+    # entrerait de 5,4 px dans le caisson
     V.lantern(body, "0", (LX, 33.4, -30.6 + AV_L), size=8.6, height=13.2, frame="iron_d", cap="iron", hang=1.4, glow="0",
-             win="window_sombre", socle_av=-0.2)
+             win="window_sombre", socle_av=-0.2, socle_ar=-0.35)
 
     # ------------------------------------------------------------ caisson du mécanisme et chaudière avant
     # 1.51 (V2, passe 2) : caisson abaissé (dessus à 30,5 px) et chaudière couchée le long de Z posée dessus, comme
@@ -233,14 +237,21 @@ def build():
     BZ0, BZ1 = 15.2, ZR + 0.6
     top.box("housse", (-13.4, 42.0, BZ0), (13.4, 43.8, BZ1), {"*": "cloth", "up": "cloth_flat", "down": "cloth_flat"})
     top.box("housse_dessus", (-12.2, 43.8, BZ0 + 1.0), (12.2, 44.6, BZ1 - 1.0), "cloth_flat")
+    glands = []
     for sx in (-1, 1):
         x0, x1 = (-14.0, -13.4) if sx < 0 else (13.4, 14.0)
         fc = "west" if sx < 0 else "east"
         top.box("housse_rabat", (x0, 36.6, BZ0 + 0.2), (x1, 43.8, BZ1 - 0.2), {"*": "cloth", fc: "cloth+border"})
         top.box("housse_galon", (x0 - 0.15 if sx < 0 else x0 + 0.1, 36.0, BZ0), (x1 - 0.1 if sx < 0 else x1 + 0.15, 36.8, BZ1),
                 "gold")
-        top.box("housse_gland", (x0 - 0.2, 34.6, BZ0 + 0.6), (x1 + 0.2, 36.0, BZ0 + 1.8), "gold")
-        top.box("housse_gland_ar", (x0 - 0.2, 34.6, BZ1 - 1.8), (x1 + 0.2, 36.0, BZ1 - 0.6), "gold")
+        # 1.54 (V2f) : chaque gland pend dans un pendule swing_<n>, accroché au milieu du dessous du galon. Côté
+        # caisse, il s'arrête 0,3 px avant le bord du rabat (il débordait de 0,2 px, à 0,2 px de la caisse), et il
+        # descend de 1,2 px au lieu de 1,4 : au bout du cône de 25°, son coin frôle la caisse au lieu d'y entrer de 0,3 px
+        ga, gb = (x0 - 0.2, x1 - 0.3) if sx < 0 else (x0 + 0.3, x1 + 0.2)
+        for nm, za, zb in (("housse_gland", BZ0 + 0.6, BZ0 + 1.8), ("housse_gland_ar", BZ1 - 1.8, BZ1 - 0.6)):
+            sw = top.group("swing_%d" % len(glands), ((x0 + x1) / 2, 36.0, (za + zb) / 2))
+            glands.append(sw)
+            sw.box(nm, (ga, 34.8, za), (gb, 36.0, zb), "gold")
     top.box("housse_rabat_ar", (-13.0, 38.4, BZ1), (13.0, 43.8, BZ1 + 0.6), {"*": "cloth", "south": "cloth+border"})
     top.box("housse_rabat_av", (-13.0, 41.0, BZ0 - 0.6), (13.0, 43.8, BZ0), {"*": "cloth", "north": "cloth+border"})
     top.box("housse_galon_haut", (-13.6, 43.6, BZ0 - 0.2), (13.6, 44.0, BZ1 + 0.2), "gold")
