@@ -55,6 +55,11 @@ public final class MontureRig {
 	 * le mécanisme dès 1,4° ({@code MontureSwingDegagementTest}).
 	 */
 	public static final double LANTERN_MAX = 1.2;
+	/**
+	 * 1.54.5 (R11) : la queue d'un bipède, par maillon de la chaîne (degrés) : le libre balancement, à l'arrêt et ce qu'il
+	 * gagne à pleine course, et le balancement contre les pas (un quadrupède : 5 et +10, sans balancement contre les pas).
+	 */
+	public static final double BIPEDE_QUEUE = 2, BIPEDE_QUEUE_ALLURE = 4, BIPEDE_QUEUE_PAS = 4;
 
 	/** Ce qui fait bouger les os à cette image (rempli par le rendu ; réutilisable). */
 	public static final class State {
@@ -830,12 +835,16 @@ public final class MontureRig {
 		}
 		// la queue en chaîne : balancement plus vif à l'allure, levée en course, contre le virage ; elle suit le tangage du
 		// corps avec du retard (le galop bondissant la fait onduler), l'oiseau la balance contre ses pas, les lourds avec leur roulis
-		double tailAmp = 5 + 10 * r;
+		// 1.54.5 (R11) : la queue d'un bipède (le balancier raide du raptor, l'éventail de plumes du coureur) ne fouette pas
+		// comme celle d'un cheval : elle balance surtout contre les pas ; les captures montraient l'éventail du coureur jeté de
+		// côté (jusqu'à 72° sur la chaîne en course, 17° à l'arrêt)
+		double tailAmp = biped ? BIPEDE_QUEUE + BIPEDE_QUEUE_ALLURE * r : 5 + 10 * r;
 		double freq = 1.1 + 2 * r;
 		double spring = sec ? p.tailLift() : biped ? 0 : 10 * r;
 		double lift = (biped ? 3 * Math.sin(4 * Math.PI * (ph - p.cFirst)) * move : 0) + spring;
 		double tailYaw = sec ? p.tailYaw() : clamp(turnR * 2, -12, 12);
-		double stepSway = biped ? 7 * move * Math.sin(2 * Math.PI * (ph - p.cFirst)) : heavy || st == MontureAllure.Style.OURS ? 1.2 * p.bodyRoll : 0;
+		double stepSway = biped ? BIPEDE_QUEUE_PAS * move * Math.sin(2 * Math.PI * (ph - p.cFirst))
+				: heavy || st == MontureAllure.Style.OURS ? 1.2 * p.bodyRoll : 0;
 		for (int i = 0; i < 3; i++) {
 			if (tails[i] == null) {
 				continue;
@@ -948,6 +957,14 @@ public final class MontureRig {
 		}
 		double a = u < 0.15 ? u / 0.15 : (1 - u) / 0.85;
 		return a * a * (3 - 2 * a);
+	}
+
+	/**
+	 * 1.54.5 (R11) : le nombre propre à une monture ({@link State#seed}), tiré des bits bas de son UUID : le rendu et les
+	 * captures en jeu (le bâillement de la gueule) le calculent de la même façon.
+	 */
+	public static double seed(long uuidLeastBits) {
+		return (uuidLeastBits & 0xFFFF) / 65535.0 * 97.0;
 	}
 
 	/** Un petit nombre pseudo-aléatoire stable (0..1) d'un entier et de la graine. */
