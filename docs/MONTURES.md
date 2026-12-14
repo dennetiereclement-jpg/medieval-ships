@@ -597,7 +597,8 @@ pur, avancé par `MontureRig.advance` à chaque image), sans rien sur le réseau
 | **Nom** | `swing_<n>`, n de 0 à 15, un numéro différent par os. Un os sans numéro valide, ou au numéro déjà pris, prend le premier libre ; au-delà de seize, les suivants restent immobiles. |
 | **Pivot** | Au point d'attache : le crochet, l'anneau, le haut de la corde. |
 | **Cubes** | Tous **sous** le pivot, enfants compris. La longueur du pendule est la hauteur du pivot au-dessus du milieu des sommets de ses cubes, bornée de 1 px à 2 blocs, à l'échelle de la fiche. Plus long, plus lent : 3 px battent en 0,9 s, 5 px en 1,1 s, 16 px en 2 s. |
-| **Parent** | Dans `body` : il compense l'assiette de la caisse (son tangage, son roulis, son ressort) et pend d'aplomb quand elle penche. Ailleurs dans `root` : il compense celle du châssis sur le sol. Pas dans un os qui tourne beaucoup (tête, cou d'un animal) : son mouvement n'est pas compensé, la pièce suivrait la tête. Sous `crane` (au plus 12° de lacet) ou `crane_arm`, l'écart est négligeable. |
+| **Parent** | Dans `body` : il compense l'assiette de la caisse (son tangage, son roulis, son ressort) et pend d'aplomb quand elle penche. Ailleurs dans `root` : il compense celle du châssis sur le sol. Sous un os animé (la tête ou le cou d'un animal, `crane`, `crane_arm`), il compense aussi sa rotation depuis la 1.54.1 : le bas garde la direction du pendule, et la pièce tourne en lacet avec la tête, comme une lanterne sur son crochet. Le cône vaut par rapport au parent : quand la tête baisse le nez de 15°, il reste 10° de balancement vers l'avant. |
+| **Rotation propre** | Aucune sur l'os `swing_*` lui-même : le socle ajoute ses angles (x, 0, z) à ceux de l'os. Une rotation va sur un groupe parent. |
 | **Axes** | Rotation sur X (avant-arrière : positif, le bas part vers l'avant) et sur Z (côté : positif, le bas part vers la droite). Rien sur Y, ni en translation. |
 | **Bornes** | L'inclinaison totale par rapport au porteur reste dans un **cône de 25°** (`SWING_MAX`) autour de sa verticale : linéaire jusqu'à 15°, puis elle approche 25° en douceur sans l'atteindre. Le dégagement est donc à vérifier dans tout ce cône, en diagonale comprise, pas seulement à ±25° sur chaque axe seul. |
 | **Au repos** | La pose du modèle est la pièce pendue d'aplomb, sur sol plat : l'os ne tourne pas. Dessinez la pièce verticale. Sur une pente de 10°, l'os tourne de 10° pour rester d'aplomb : c'est dans le cône. |
@@ -632,6 +633,9 @@ son point d'attache et ω₀ = √(g/L).
   - une butée à 80° dans le monde : il ne fait jamais le tour ;
   - après plus de 0,25 s sans image (une pause, une monture qui revient en vue), il repart du repos, sous l'accélération
     du moment.
+- **Un seul réglage de l'ensemble** (1.54.1) : `FORCE` multiplie tout ce qui mène les pendules (l'accélération, le
+  virage, les cahots). À 1, rien ne change ; à 0,5, ils balancent deux fois moins, et pendent toujours d'aplomb quand ce
+  qui les porte penche. `AMORTI` et `CAHOTS` restent tels quels en attendant le jeu.
 - **La voile** (`sail`, déjà au contrat) mène un pendule de 0,5 bloc sur le châssis. Dans un virage, elle prend en lacet
   la moitié de son angle de côté, au plus 8°, vers l'extérieur, puis elle revient. Elle se gonfle avec la vitesse et le
   vent et faseye à l'arrêt, comme avant. C'est le seul changement visible sur un modèle actuel (le chariot à voile).
@@ -643,7 +647,45 @@ son point d'attache et ω₀ = √(g/L).
 - un escalier gravi, un freinage fort (4,8 blocs/s²) et un virage serré à 4 blocs/s les mènent en butée douce (25°) ;
 - à l'arrêt après le freinage, ils battent encore jusqu'à 20 à 24° puis s'amortissent.
 
-L'amplitude se règle par `AMORTI` et `CAHOTS` si elle paraît trop vive en jeu.
+Si c'est trop vif en jeu, `FORCE` réduit l'ensemble d'un seul nombre.
+
+### Vérifier le dégagement (`tools/montures/swing_check.py`, 1.54.1)
+
+Avant de renommer une pièce en `swing_*`, vérifiez qu'elle passe dans tout son cône :
+
+```
+python3 tools/montures/swing_check.py <modele.bbmodel | id> [--comme lantern_,crate] [--tous]
+```
+
+- **Ce qu'il fait** : il balaye le cône de 25° de chaque os `swing_*`, diagonales comprises. Par défaut, 24 azimuts et 5
+  inclinaisons, de 5° en 5° (au moins 16 et 3). Le reste du modèle est au repos, et tous les os balancés prennent la même
+  pose (ils battent à peu près ensemble). Il signale tout cube de l'os qui entre dans un cube hors de l'os, au jeu de
+  0,6 px de l'outil d'attelage de V1.
+- **L'attache** : ce qui touche déjà au repos n'est signalé que s'il s'enfonce de plus de 0,35 px de plus. Les cubes
+  autour du pivot (l'anneau, le crochet) ne sont jamais signalés contre ce qui les porte.
+- **`--comme lantern_,crate`** traite aussi ces os comme des `swing_`, sans rien écrire : pour essayer une lanterne avant
+  de la renommer. `--tous` détaille la pire pose et ce qui touche au repos.
+- **Ce qu'il écrit**, par os :
+  - `ok` ;
+  - « frôle » : dans le jeu, sans traverser ;
+  - « TRAVERSE » : dès quelle inclinaison, sur les axes (le bas vers l'avant, l'arrière ou un côté : ce que contrôlaient
+    les tableaux d'amplitudes) et en diagonale ;
+  - puis la pire pose, le cube de l'os, le cube touché et son os, la profondeur (jeu compris).
+  - Il signale aussi un os qui traverse déjà au repos, et un os `swing_*` qui a une rotation propre.
+- **Code de sortie** : 1 si un os traverse.
+
+Au banc (1.54.1), les lanternes actuelles et la caisse de la grue, essayées avec `--comme` :
+
+| Monture | Ce qui traverse |
+|---|---|
+| `chariot_marchand` | `lantern_0` et `lantern_1` dès 5° (axes et diagonales) : les festons `chain_0`, `chain_1`, `chain_3` et les franges passent contre elles, et le chapeau est déjà dans un maillon au repos |
+| `diligence_imperiale` | `lantern_0…3` dès 15°, **en diagonale seulement** : le socle entre dans le poteau et la paroi. Sur les axes, rien jusqu'à 25° |
+| `fourgon_blinde` | `lantern_0` et `lantern_1` dès 10° **en diagonale** (25° sur les axes), dans l'angle de la caisse ; `lantern_2` à 25°, dans le cadre du guichet |
+| `charrette_voyage` | `lantern_0` à 25° vers la droite seulement, de 0,06 px, dans l'équerre |
+| `chariot_voile` | `lantern_0` dès 5° : son socle est déjà dans le carter au repos (1,95 px) |
+| `traineau_mecanique` | `lantern_0` dès 5° : elle pend contre le mécanisme (déjà 0,22 px dedans au repos) |
+| `chameau_vapeur` | `lantern_2` dès 15°, dans un engrenage (`gear_x_2`) ; `lantern_1` (à la tête) frôle seulement à 25° |
+| `chariot_grue`, `chariot_bache` | rien : les lanternes voisines se frôlent dans le jeu ; la caisse de la grue passe |
 
 **Les tests** (`MontureBalancierTest`, JUnit) :
 
@@ -655,12 +697,19 @@ L'amplitude se règle par `AMORTI` et `CAHOTS` si elle paraît trop vive en jeu.
 - les cahots le secouent, puis il revient d'aplomb ;
 - à entrées égales, le même mouvement à 5 et à 240 images par seconde (à 0,5° près) ;
 - un `swing_0` sur un vrai `MontureRig` (sa lanterne ne bouge plus d'elle-même) ;
-- aucun modèle actuel n'a d'os `swing_*`.
+- aucun modèle actuel n'a d'os `swing_*` ;
+- 1.54.1 : sous une tête qui hoche, tourne et penche, l'angle rendu par rapport à la tête donne exactement la direction
+  voulue (2 000 tirages au hasard) ;
+- 1.54.1 : sur un animal fait à la main, une lanterne au museau garde sa direction à 0,05° près quand la tête bouge de 9°
+  (sans la compensation, elle la suivrait de 10°).
 
 **Limites.** Personne ne l'a vu en jeu. Rien de nouveau ne se compile seulement en intégration : `MontureBalancier` et
 `MontureRig` sont dans `client/model`, compilés et testés par JUnit. Le rendu (`MontureRenderer`, inchangé) appelait déjà
-`MontureRig.advance` à chaque image, pour le véhicule et pour chaque animal. L'assiette d'un parent animé autre que `body`
-(tête, cou, grue) n'est pas compensée.
+`MontureRig.advance` à chaque image, pour le véhicule et pour chaque animal.
+
+Sous un os animé, seule la direction est compensée : le hochement de la tête ne lance pas le pendule, car le point
+d'attache qui bouge avec elle n'est pas compté. `swing_check.py` balance l'os avec le reste du modèle au repos : une tête
+qui hoche, un engrenage qui tourne ou une grue qui pivote ne sont pas balayés.
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 

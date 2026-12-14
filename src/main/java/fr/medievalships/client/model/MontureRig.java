@@ -226,6 +226,13 @@ public final class MontureRig {
 	private final boolean crateHung, balancing;
 	private final double scale;
 	private final double[] carrierScratch = new double[6], bodyScratch = new double[3];
+	/**
+	 * 1.54.1 : par os {@code swing_*} pendu sous un os animé (la tête, le cou), ses parents entre son porteur et lui (du
+	 * plus haut au plus proche) et leur rotation composée au repos ; null : aucun parent animé, rien à compenser.
+	 */
+	private final BbModel.Bone[][] swingChain;
+	private final double[][] swingRest;
+	private final double[] followMoved = new double[9], followTmp = new double[9], followOut = new double[2];
 	private final double[] wheelRadius;
 	private final int[] gearAxis;
 	/** Pour chaque os de direction : combien de ses parents sont aussi des os de direction (l'angle n'est pas donné deux fois). */
@@ -307,6 +314,8 @@ public final class MontureRig {
 		scale = Double.isFinite(fiche.echelle()) && fiche.echelle() > 0 ? fiche.echelle() : 1;
 		swingSlot = new int[swings.size()];
 		swingCarrier = new int[swings.size()];
+		swingChain = new BbModel.Bone[swings.size()][];
+		swingRest = new double[swings.size()][];
 		boolean[] used = new boolean[MontureBalancier.SLOTS];
 		for (int i = 0; i < swings.size(); i++) {
 			int n = number(swings.get(i).name);
@@ -328,6 +337,18 @@ public final class MontureRig {
 			}
 			BbModel.Bone b = swings.get(i);
 			swingCarrier[i] = body != null && (b == body || isAncestor(body, b)) ? 0 : 1;
+			// 1.54.1 : ses parents entre son porteur et lui ; s'il y en a d'animés, il compense leur rotation
+			List<BbModel.Bone> chain = new ArrayList<>();
+			boolean moving = false;
+			for (BbModel.Bone q = b.parent; q != null && q != (swingCarrier[i] == 0 ? body : null); q = q.parent) {
+				chain.add(0, q);
+				moving |= animated(q.name);
+			}
+			if (moving) {
+				swingChain[i] = chain.toArray(new BbModel.Bone[0]);
+				swingRest[i] = new double[9];
+				compose(swingChain[i], null, swingRest[i], new double[9]);
+			}
 			if (swingSlot[i] >= 0) {
 				swingPiv[swingSlot[i]] = new double[] {swingLength(b, scale), b.origin[1] / 16.0 * scale, -b.origin[2] / 16.0 * scale - pitchZ,
 						b.origin[0] / 16.0 * scale, swingCarrier[i]};
@@ -433,6 +454,33 @@ public final class MontureRig {
 		}
 		for (BbModel.Bone c : b.children) {
 			sumY(c, acc);
+		}
+	}
+
+	/** Le rig anime-t-il cet os (par son nom : {@link #EXACT}, {@link #PREFIXES}) ? */
+	static boolean animated(String name) {
+		String n = name.toLowerCase(Locale.ROOT);
+		if (EXACT.contains(n)) {
+			return true;
+		}
+		for (String p : PREFIXES) {
+			if (n.startsWith(p)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * La rotation composée de ces os (du plus haut au plus proche), leur rotation propre plus celle de la pose (null : au
+	 * repos), comme {@code BbModel} la compose (3 × 3, par lignes).
+	 */
+	private static void compose(BbModel.Bone[] chain, BbModel.Pose pose, double[] out, double[] tmp) {
+		MontureBalancier.identity(out);
+		for (BbModel.Bone q : chain) {
+			float[] r = q.rotation;
+			float[] p = pose != null && q.index < pose.rot.length ? pose.rot[q.index] : null;
+			MontureBalancier.rotate(out, r[0] + (p != null ? p[0] : 0), r[1] + (p != null ? p[1] : 0), r[2] + (p != null ? p[2] : 0), tmp);
 		}
 	}
 
@@ -629,13 +677,6 @@ public final class MontureRig {
 			float k = (float) (1 + 0.035 * Math.sin(t * (2 + 6 * e) + i * 1.7 + seed));
 			set(pose.scale, glows.get(i), k, k, k);
 		}
-		for (int i = 0; i < swings.size(); i++) {
-			int slot = swingSlot[i];
-			if (slot >= 0) {
-				set(pose.rot, swings.get(i), (float) MontureBalancier.bone(s.balancier, slot, 0, swingCarrier[i]), 0,
-						(float) MontureBalancier.bone(s.balancier, slot, 2, swingCarrier[i]));
-			}
-		}
 		for (int i = 0; i < lanterns.size(); i++) {
 			if (lanternHung[i]) {
 				continue;
@@ -661,6 +702,29 @@ public final class MontureRig {
 			set(pose.rot, cloths.get(i), (float) clamp(wx, -20, 20), 0, (float) clamp(wz, -20, 20));
 		}
 		poseCues(pose, s); // réactions (Z)
+		poseSwings(pose, s); // après tout ce qui tourne leurs parents
+	}
+
+	/**
+	 * 1.54.0 : les choses pendues, à l'angle de leur pendule par rapport à leur porteur ; 1.54.1 : sous un os animé (la
+	 * tête), par rapport à leur parent tel qu'il est posé, pour rester d'aplomb quand il hoche. Toujours dans le cône.
+	 */
+	private void poseSwings(BbModel.Pose pose, State s) {
+		for (int i = 0; i < swings.size(); i++) {
+			int slot = swingSlot[i];
+			if (slot < 0) {
+				continue;
+			}
+			double x = MontureBalancier.relative(s.balancier, slot, 0, swingCarrier[i]);
+			double z = MontureBalancier.relative(s.balancier, slot, 2, swingCarrier[i]);
+			if (swingChain[i] != null) {
+				compose(swingChain[i], pose, followMoved, followTmp);
+				MontureBalancier.inParent(x, z, followMoved, swingRest[i], followOut);
+				x = followOut[0];
+				z = followOut[1];
+			}
+			set(pose.rot, swings.get(i), (float) MontureBalancier.cone(x, z, 0), 0, (float) MontureBalancier.cone(x, z, 2));
+		}
 	}
 
 	private void poseAnimal(BbModel.Pose pose, State s, double r, double t, double seed, double turnR) {

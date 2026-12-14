@@ -41,6 +41,12 @@ public final class MontureBalancier {
 	public static final double CAHOTS = 0.5, SAUT_ANGLE = 15, SAUT_HAUTEUR = 0.5;
 	/** La longueur d'un pendule (blocs : de son pivot au milieu de ses cubes), bornée. */
 	public static final double LONG_MIN = 0.06, LONG_MAX = 2;
+	/**
+	 * 1.54.1 : la part des forces qui mènent les pendules (l'accélération, le virage, les cahots), le seul réglage de
+	 * l'ensemble : 1 tel quel, 0,5 deux fois moins de balancement. La pièce pend toujours d'aplomb quand ce qui la porte
+	 * penche.
+	 */
+	public static final double FORCE = 1;
 	/** Les pendules d'une monture ({@code swing_0..swing_15}), plus un pour la voile. */
 	public static final int SLOTS = 16, VOILE = SLOTS;
 	/** Ce que la voile tourne (degrés de lacet) par degré du pendule qui la mène, et au plus. */
@@ -146,6 +152,8 @@ public final class MontureBalancier {
 	 *                sol, l'avance devant le centre du tangage), porteur (0 ou 1)} ; null : pas de pendule
 	 */
 	public static void advance(Etat e, double t, double fwd, double right, double[] carrier, double[][] piv) {
+		fwd *= FORCE;
+		right *= FORCE;
 		double dt = t - e.last;
 		boolean fresh = Double.isNaN(e.last) || !(dt >= 0) || dt > TROU;
 		if (!fresh && dt < 1e-5) {
@@ -181,7 +189,8 @@ public final class MontureBalancier {
 			double dp = Math.toRadians(e.dv[3 * c]), dr = Math.toRadians(e.dv[3 * c + 1]), dy = e.dv[3 * c + 2];
 			// le point d'attache, à sa hauteur au-dessus du centre du tangage : il recule quand le nez se lève, part à gauche
 			// quand le flanc droit se lève, et monte avec l'avant (le tangage) ou la droite (le roulis)
-			kick(e.st, 4 * s, p[0], -CAHOTS * p[1] * dp, -CAHOTS * p[1] * dr, CAHOTS * (dy + p[2] * dp + p[3] * dr));
+			double k = CAHOTS * FORCE;
+			kick(e.st, 4 * s, p[0], -k * p[1] * dp, -k * p[1] * dr, k * (dy + p[2] * dp + p[3] * dr));
 			step(e.st, 4 * s, p[0], fwd, right, 0, dt);
 		}
 	}
@@ -192,13 +201,68 @@ public final class MontureBalancier {
 	 * du porteur) : en freinant dans un virage, l'os ne va pas à fond sur les deux axes à la fois.
 	 */
 	public static double bone(Etat e, int slot, int axis, int carrier) {
-		double x = e.angle(slot, 0) - e.carrier(carrier, 0), z = e.angle(slot, 2) - e.carrier(carrier, 2);
+		return cone(relative(e, slot, 0, carrier), relative(e, slot, 2, carrier), axis);
+	}
+
+	/** L'angle du pendule par rapport à ce qui le porte (degrés, sans borne), x (avant) ou z (droite). */
+	public static double relative(Etat e, int slot, int axis, int carrier) {
+		return e.angle(slot, axis) - e.carrier(carrier, axis);
+	}
+
+	/** (x, z) ramenés en douceur dans le cône de {@link #MAX} (linéaire jusqu'à {@link #LINEAIRE}) : x ou z (degrés). */
+	public static double cone(double x, double z, int axis) {
 		double m = Math.hypot(x, z);
 		if (!(m > LINEAIRE)) {
 			double v = axis == 0 ? x : z;
 			return Double.isNaN(m) ? 0 : v;
 		}
 		return (axis == 0 ? x : z) * (soft(m) / m);
+	}
+
+	/**
+	 * 1.54.1 : un pendule pendu sous un os animé (la tête, le cou d'un animal). {@code (x, z)} est l'angle voulu par rapport
+	 * au porteur ; l'os, lui, tourne par rapport à son parent, que les os animés entre eux ont tourné. Le résultat est l'angle
+	 * (x, z) par rapport au parent qui donne la même direction du bas dans le monde : la pièce reste d'aplomb quand la tête
+	 * hoche. Seule la direction du bas compte : la pièce tourne en lacet avec la tête, comme une lanterne sur son crochet.
+	 *
+	 * @param moved la rotation du parent de l'os dans le repère du porteur, dans cette pose (3 × 3, par lignes)
+	 * @param rest  la même au repos (à la pose du modèle, l'os ne tourne pas)
+	 * @param out   {x, z} par rapport au parent (degrés), sans borne ({@link #cone} ensuite)
+	 */
+	public static void inParent(double x, double z, double[] moved, double[] rest, double[] out) {
+		double rx = Math.toRadians(x), rz = Math.toRadians(z);
+		// le bas de l'os dans le repère du porteur (rotation Blockbench (x, 0, z) de (0, −1, 0)), puis du parent
+		double dx = Math.sin(rz) * Math.cos(rx), dy = -Math.cos(rz) * Math.cos(rx), dz = -Math.sin(rx);
+		double vx = rest[0] * dx + rest[1] * dy + rest[2] * dz;
+		double vy = rest[3] * dx + rest[4] * dy + rest[5] * dz;
+		double vz = rest[6] * dx + rest[7] * dy + rest[8] * dz;
+		double px = moved[0] * vx + moved[3] * vy + moved[6] * vz;
+		double py = moved[1] * vx + moved[4] * vy + moved[7] * vz;
+		double pz = moved[2] * vx + moved[5] * vy + moved[8] * vz;
+		out[0] = Math.toDegrees(Math.asin(clamp(-pz, -1, 1)));
+		out[1] = Math.toDegrees(Math.atan2(px, -py));
+	}
+
+	/** La rotation Blockbench (degrés, Rz · Ry · Rx, comme {@code BbModel}) multipliée à droite de {@code m} (3 × 3, par lignes). */
+	public static void rotate(double[] m, double ax, double ay, double az, double[] tmp) {
+		double a = Math.toRadians(ax), b = Math.toRadians(ay), c = Math.toRadians(az);
+		double ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+		double r0 = cc * cb, r1 = cc * sb * sa - sc * ca, r2 = cc * sb * ca + sc * sa;
+		double r3 = sc * cb, r4 = sc * sb * sa + cc * ca, r5 = sc * sb * ca - cc * sa;
+		double r6 = -sb, r7 = cb * sa, r8 = cb * ca;
+		for (int i = 0; i < 3; i++) {
+			double m0 = m[3 * i], m1 = m[3 * i + 1], m2 = m[3 * i + 2];
+			tmp[3 * i] = m0 * r0 + m1 * r3 + m2 * r6;
+			tmp[3 * i + 1] = m0 * r1 + m1 * r4 + m2 * r7;
+			tmp[3 * i + 2] = m0 * r2 + m1 * r5 + m2 * r8;
+		}
+		System.arraycopy(tmp, 0, m, 0, 9);
+	}
+
+	/** La matrice identité dans {@code m} (3 × 3, par lignes). */
+	public static void identity(double[] m) {
+		java.util.Arrays.fill(m, 0);
+		m[0] = m[4] = m[8] = 1;
 	}
 
 	/** Linéaire jusqu'à {@link #LINEAIRE}, puis l'angle s'approche de {@link #MAX} sans l'atteindre (dérivée continue). */
