@@ -62,6 +62,10 @@ TAIL_K3 = 1.5   # bout de queue (os tail_3) allongé autour de son pivot (photo 
 CRETE_K = 0.6   # crête de bronze de la queue plus basse (photo)
 MACHOIRE_GAIN = 0.75  # mâchoire brun orangé clair de la photo (gain fixe ; None : calage par bandes)
 LEVRE_GRISE = True    # lèvre du haut grise comme le museau (photo : les dents du haut sortent du gris)
+# 1.54 (mâchoires) : gencive et palais rouge sombre, branche montante et joues sur la charnière, pivot de jaw à la
+# charnière (False : comme en 1.53)
+MACHOIRES = True
+JOUE_Y = 29.8        # bas de la joue (sous le coin arrière de la mâchoire, qui recule en s'ouvrant)
 BRAS_GAIN = (0.65, 0.6)  # bras ; avant-bras et mains gris-brun de la photo au lieu de presque noirs (gains fixes ; None : comme avant)
 POITRAIL_GRIS = 0.65  # poitrail gris (photo) au lieu d'une dalle brun sombre devant les cuisses (gain fixe ; None : comme avant)
 COU_GAIN = 0.58       # cou d'un gris plus sombre que la tête (photo ; gain fixe, None : celui du corps)
@@ -250,6 +254,20 @@ def build():
         for s, k in SIDES:
             m.box(jaw, "dent_bas", (s * hw - 0.45, 33.5, z + 0.5), (s * hw + 0.45, 33.5 + 1.1 * TEETH_K, z + 1.3), "ivoire_blanc")
     m.box(jaw, "langue", (-1.5, 32.9, -25.6), (1.5, 33.65, -15.2), "flat", pal="a1_langue", tone=1)  # langue rouge sombre
+    if MACHOIRES:
+        # 1.54 (mâchoires) : bouche pleine et charnière tenue. Gencive rouge sombre entre les dents du bas, jusqu'à leur
+        # pointe (bouche fermée : on ne voit plus le fond entre les dents) ; branche montante à l'arrière, qui rentre
+        # sous la joue : son arête basse arrière est la charnière (pivot de jaw, posé après les retouches de la tête)
+        m.box(jaw, "langue_gencive", (-1.6, 32.9, -28.8), (1.6, 34.4, -14.8), "flat", pal="a1_langue", tone=2)
+        m.box(jaw, "machoire_branche", (-2.7, 33.6, -15.8), (2.7, 35.4, -14.4), "fur", **BRUN)
+        # palais rouge sombre sous la lèvre (bouche ouverte : on voit l'intérieur) ; joue grise de chaque côté, sur la
+        # charnière, assez basse pour couvrir le joint jusqu'à 25° d'ouverture
+        m.box(head, "palais", (-1.8, 33.6, -30.3), (1.8, 34.9, -15.0), "flat", pal="a1_langue", tone=3)
+        for s, k in SIDES:
+            m.box(head, "joue_" + k, (min(s * 2.75, s * 3.45), JOUE_Y + 1.8, -17.6), (max(s * 2.75, s * 3.45), 35.4, -12.4),
+                  "fur", **GRIS)
+            m.box(head, "joue_bas_" + k, (min(s * 2.75, s * 3.4), JOUE_Y, -16.4), (max(s * 2.75, s * 3.4), JOUE_Y + 1.8, -12.0),
+                  "fur", **GRIS)
     m.rotate_bone(jaw, (-JAW_OPEN, 0, 0))
     # la tête est portée plus haut et plus en avant que son pivot : le cou en S se voit entre elle et le poitrail
     m.shift_cubes(head, (0, 2.6, -2.8))
@@ -263,6 +281,12 @@ def build():
     for e in sous_cubes(head):
         if e.opts.get("pal") == "raptor_gris":
             e.opts["pal"] = "a1_raptor_tete"
+    if MACHOIRES:
+        # pivot de jaw à la charnière : l'arête basse arrière de la branche montante, là où elle est après les retouches
+        br = next(e for e in sous_cubes(jaw) if e.name == "machoire_branche")
+        o = np.asarray(br.origin, float)
+        h = np.array(((br.frm[0] + br.to[0]) / 2, br.frm[1], br.to[2]))
+        jaw.pivot = [round(float(v), 4) for v in montlib.rot_bb(br.rot) @ (h - o) + o]
     m.beam(neck, "cou_haut", (0, 34.2, -14.2), (0, 37.2 + NECK_UP, -17.0), (5.8, 6.6), "fur", extra=1.2, **GRIS)
     m.beam(neck, "cou_haut_gorge", (0, 32.2, -16.2), (0, 34.8 + NECK_UP, -18.3), (4.4, 1.6), "fur", **BRUN)
     # ------------------------------------------------------------------ queue en tronçons qui s'affinent, crête dorsale
@@ -363,7 +387,7 @@ def build():
         if POITRAIL_GRIS is not None and e.name.startswith("corps_poitrail"):
             e.opts["pal"] = "a1_raptor_tete"
     for e in m.elements:  # couleurs franches, hors calage par bandes
-        if e.name.startswith(("griffe", "dent", "ergot", "langue")):
+        if e.name.startswith(("griffe", "dent", "ergot", "langue", "palais")):
             e.opts["gain_fixe"] = 1.0
         # bas des jambes : brun moyen de la photo (hors calage par bandes, que le gris du corps tire vers le bas)
         if e.name.startswith(("tibia_", "metatarse_", "jarret_", "cheville_rotule_")):

@@ -30,6 +30,8 @@ P_BEC = ["f4c060", "e0a038", "c4822a", "9a6020", "6a4016"]
 # (1.53) réglages : bec (échelle, demi-largeur, haut avant échelle) ; jabot (demi-largeur, bas, haut, avant) ; sacoche (bas, avant, arrière) ; engrenage
 # (rayon, centre y / z sur la face) ; culotte de plumes (demi-largeur, bas)
 BK, BW, BT = 0.88, 3.1, 39.4
+# 1.54 (mâchoires) : pivot de jaw à la charnière, commissure sur la charnière, intérieur du bec (False : comme en 1.53)
+MACHOIRES = True
 JW, JY0, JY1, JZ0 = 5.6, 16.6, 22.6, -17.3
 SY0, SZ0, SZ1 = 11.6, 1.0, 10.8
 GR = 2.45
@@ -64,6 +66,9 @@ MATS = {
     "gold": ("gold", dict(base="c08a2e", light="e6b454", reflet="fae6a8")),
     "bronze": ("gold", dict(base="84552a", light="ac7840", reflet="d8a868")),
     "nostril": ("plain", dict(base="3a2414", noise=2)),
+    # 1.54 (mâchoires) : intérieur du bec (« flesh » : de la chair pour --verif, palais et gueule plient à la charnière)
+    "flesh_mouth": ("plain", dict(base="4a1c18", noise=2)),
+    "flesh_tongue": ("plain", dict(base="8a3c34", noise=3)),
     "goggle": ("leather", dict(base="3e281a", stitch=False)),
     "goggle_strap": ("leather", dict(base="6a4426", stitch_col="a07850")),
     "saddle": ("leather", dict(base="7a4626", stitch_col="c08a50")),
@@ -261,9 +266,21 @@ def build():
     m.box(H, "bec_pointe", (-1.2, 30.0, -24.0), (1.2, 30.7, -22.9), "beak_dark")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(H, "narine_" + s, (min(sx * 2.8, sx * 3.0), 35.8, -21.0), (max(sx * 2.8, sx * 3.0), 36.6, -19.8), "nostril")
-    m.bone("jaw", (0, 32.2, -17.0), H)
+    if MACHOIRES:
+        # 1.54 (mâchoires) : pivot à la charnière, en haut à l'arrière du bec inférieur (en 1.53, 0,8 px plus bas et en
+        # dehors des cubes agrandis du bec : l'arrière se décollait en s'ouvrant) ; commissure sombre de chaque côté sur la
+        # charnière, qui couvre le joint jusqu'à 25° ; intérieur du bec rouge sombre (palais, gueule, langue), caché fermé
+        m.bone("jaw", m.pivot_cubes((0, 33.0, -17.0)), H)
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(H, "commissure_" + s, (min(sx * 2.0, sx * 3.3), 31.8, -20.4), (max(sx * 2.0, sx * 3.3), 33.6, -16.6), "beak_dark")
+        m.box(H, "palais", (-2.2, 33.15, -22.6), (2.2, 33.9, -17.8), "flesh_mouth")
+    else:
+        m.bone("jaw", (0, 32.2, -17.0), H)
     m.box("jaw", "bec_bas", (-BW + 0.4, 31.4, -21.8), (BW - 0.4, 33.4, -17.6), "beak_low")
     m.box("jaw", "bec_bas_base", (-2.8, 31.2, -18.0), (2.8, 33.0, -17.0), "beak_dark")
+    if MACHOIRES:
+        m.box("jaw", "gueule", (-2.0, 33.2, -21.4), (2.0, 33.55, -18.0), "flesh_mouth")
+        m.box("jaw", "langue", (-0.8, 33.55, -21.0), (0.8, 33.8, -18.4), "flesh_tongue")
     bk.__exit__()
     # lunettes : bande de cuir autour de la tête, cadres sombres, verres noirs à reflet, rivets de bronze aux tempes
     m.box(H, "sangle_lunettes", (-4.4, 34.4, -16.0), (4.4, 36.6, -8.2), "goggle_strap")

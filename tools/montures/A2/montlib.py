@@ -512,6 +512,16 @@ class Model:
         self._n += 1
         return str(_uuid.uuid5(_uuid.NAMESPACE_URL, "medievalships/montures/%s/%d/%s" % (self.id, self._n, "/".join(map(str, k)))))
 
+    def pivot_cubes(self, p, rot=None, origin=None):
+        """Pivot à passer à bone() pour qu'il tombe pile sur le point p écrit comme un coin de cube dans les contextes en
+        cours (offset sans pivots, scaled), éventuellement tourné comme un cube (rot autour de origin) : sert à poser le
+        pivot d'une mâchoire sur sa charnière (1.54)."""
+        p = self._tp(p)
+        if rot is not None:  # comme box() : rotation autour de l'origine, après agrandissement et décalage
+            o = self._tp(origin)
+            p = rot_bb(rot) @ (p - o) + o
+        return p - self.poff
+
     def bone(self, name, pivot, parent=None):
         if name in self.groups:
             raise ValueError("os en double : " + name)

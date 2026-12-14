@@ -57,6 +57,9 @@ MATS = {
     "horn_tip": ("plain", dict(base="efe6cc", spots=[("e4d9bc", 0.08, 2, 3)], flat=True, flat_up=0.62, flat_down=1.15)),
     "spike": ("plain", dict(base="d6c6a0", spots=[("c2b08a", 0.16, 2, 3)])),
     "socket": ("plain", dict(base="2e2622", noise=3)),
+    # 1.54 (mâchoires) : intérieur de la bouche (« flesh » : de la chair pour --verif, palais et gueule plient à la charnière)
+    "flesh_mouth": ("plain", dict(base="4a1c18", noise=2)),
+    "flesh_tongue": ("plain", dict(base="8a3c34", noise=3)),
     "bridle": ("leather", dict(base="9a7434", stitch=False)),
     "saddle": ("leather", dict(base="6e3e22", stitch_col="b88450")),
     "pack": ("leather", dict(base="7a3e24", stitch_col="c08a58")),
@@ -90,6 +93,8 @@ GRR, GRW, GDT = 4.6, 2.3, (1.6, 1.3)
 # aussi haut que le crâne avant) ; l'oeil, son orbite et l'arcade descendent de EYD et avancent de EZF, le haut des joues
 # descend avec eux ; arêtes verticales du crâne coupées de CC (2,6 avant : crâne plus carré) ; bec large de 2 x BW (5 avant)
 WG, EYD, EZF, CC, BW = 4.0, 2.0, 2.4, 1.0, 3.2
+# 1.54 (mâchoires) : pivot de jaw à la charnière, bajoues sur la charnière, intérieur de bouche (False : comme en 1.53)
+MACHOIRES = True
 
 
 def horn_end(p, d, length, segs, curve):
@@ -296,9 +301,22 @@ def build():
         m.horn(H, "corne_" + s, b0, d0, HL, 2.55, 0.45, mat="horn", segs=7, curve=cv, round=0.42, gain_tip=1.16, overlap=0.75)
         dt = np.asarray(d0) / np.linalg.norm(d0) + np.asarray(cv) * 1.1
         m.horn(H, "corne_pointe_" + s, tuple(horn_end(b0, d0, HL, 7, cv)), tuple(dt), 1.6, 0.4, 0.12, mat="horn_tip", segs=1)
-    m.bone("jaw", sp((0, 12, -20.6)), H)
+    if MACHOIRES:
+        # 1.54 (mâchoires) : pivot à la charnière, à l'arrière de la mâchoire, 1,4 px au-dessus du bas du crâne (le pivot
+        # 1.53 était 2,4 px derrière la mâchoire et sous le crâne : l'arrière se décollait en s'ouvrant) ; bajoue de chaque
+        # côté sur la charnière (le coin arrière du bas de la mâchoire recule en s'ouvrant et reste dessous jusqu'à 25°) ;
+        # bouche rouge sombre dedans (palais sous le crâne et le museau, gueule et langue sur la mâchoire), cachée fermée
+        m.bone("jaw", m.pivot_cubes((0, 12.4, -23.0)), H)
+        for s, sx in (("l", -1), ("r", 1)):
+            m.box(H, "bajoue_" + s, (min(sx * 4.0, sx * 5.2), 9.6, -25.0), (max(sx * 4.0, sx * 5.2), 11.4, -20.8), "skin_head")
+        m.box(H, "palais", (-3.8, 10.85, -36.0), (3.8, 13.5, -23.4), "flesh_mouth")
+    else:
+        m.bone("jaw", sp((0, 12, -20.6)), H)
     m.rbox("jaw", "machoire", (-4.6, 9.8, -34.4 - SN), (4.6, 13.0, -23.0), "skin_head", c=1.2, corners="bottom")
     m.rbox("jaw", "machoire_bec", (-2.2, 9.2, -36.2 - SN), (2.2, 11.4, -33.0 - SN), "skin_beak", c=0.9, axis="x", corners=[(-1, -1)])
+    if MACHOIRES:
+        m.box("jaw", "gueule", (-3.6, 12.8, -35.6), (3.6, 13.1, -23.6), "flesh_mouth")
+        m.box("jaw", "langue", (-2.2, 13.1, -34.0), (2.2, 13.4, -25.0), "flesh_tongue")
     # bride : muserolle à boucle, montant le long de la joue, grande boucle carrée de laiton
     m.rbox(H, "muserolle", (-5.9, 13.6, -32.4), (5.9, 21.9 - WG * 0.4, -30.8), "bridle", c=2.2, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
