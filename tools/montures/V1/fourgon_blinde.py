@@ -27,6 +27,7 @@ YJ = 0.45                    # bas des jupes (a hauteur des moyeux)
 YC = 1.12                    # dessous du caisson, juste au-dessus du haut des roues
 YF = 1.24                    # plancher
 XW = 1.3                     # flancs (caisse large)
+LK_DX, LK_DZ, LK_DG = 0.13, 0.13, 0.05   # 1.54.1 : potences des lanternes allongees (blocs)
 ZC0, ZC1 = -1.55, 1.65       # caisse blindee
 YE = 2.58                    # haut des parois (le dome monte de 0,58 au-dessus)
 YD = 1.26                    # dessus du pont avant
@@ -155,10 +156,15 @@ def build():
         for z in (ZC0 - 0.02, ZC1 + 0.02):
             lo, hi = sorted((sx * (XW - 0.06), sx * (XW + 0.1)))
             m.box(body, "coin_toit", (lo, YE + 0.1, z - 0.08), (hi, YE + 0.32, z + 0.08), "ironriv")
-    cx, cz = XW + 0.17, ZC1 + 0.17
-    m.box(body, "anneau_chaine", (cx - 0.05, YE + 0.0, cz - 0.03), (cx + 0.05, YE + 0.1, cz + 0.03), "iron")
-    L.chain(m, body, (cx, YE - 0.0, cz), (cx, YE - 0.55, cz), link=0.07, th=0.025)
-    m.box(body, "crochet_chaine", (cx - 0.04, YE - 0.64, cz - 0.02), (cx + 0.04, YE - 0.55, cz + 0.02), "darkiron")
+    # 1.54.1 : la chaine et son crochet pendent a l'angle arriere et se balancent (swing_3, pivot en haut de l'anneau) ;
+    # une courte potence de fer les ecarte de 0,16 bloc de plus des parois et de l'angle, pour le cone de 25 deg
+    cx, cz = XW + 0.33, ZC1 + 0.33
+    m.beam(body, "potence_chaine", (XW + 0.02, YE + 0.125, ZC1 + 0.02), (cx + 0.03, YE + 0.125, cz + 0.03), 0.05, 0.05,
+           "darkiron")
+    ch = m.bone("swing_3", body, (cx, YE + 0.1, cz))
+    m.box(ch, "anneau_chaine", (cx - 0.05, YE + 0.0, cz - 0.03), (cx + 0.05, YE + 0.1, cz + 0.03), "iron")
+    L.chain(m, ch, (cx, YE - 0.0, cz), (cx, YE - 0.55, cz), link=0.07, th=0.025)
+    m.box(ch, "crochet_chaine", (cx - 0.04, YE - 0.64, cz - 0.02), (cx + 0.04, YE - 0.55, cz + 0.02), "darkiron")
 
     # -------------------------------------------------- pont avant : banquette, caisses, fanal, pare-chocs renforce
     m.box(body, "pont", (-1.0, YD - 0.12, ZD0), (1.0, YD, ZC0 - 0.08), {"all": "beam", "up": "floor"})
@@ -196,20 +202,22 @@ def build():
     m.box(body, "fanal_anse", (fx - 0.04, YD + 0.37, fz - 0.04), (fx + 0.04, YD + 0.43, fz + 0.04), "iron")
 
     # -------------------------------------------------- lanternes : deux aux angles avant, une devant la facade
+    # 1.54.1 : elles se balancent (swing_0..2) ; potences allongees (LK_D*) pour que le socle passe au large de l'angle
+    # de la caisse et du cadre du guichet dans tout le cone de 25 deg, diagonales comprises
     hooks = []
     for sx in (-1, 1):
-        hook = np.array([sx * (XW + 0.3), YE - 0.05, ZC0 - 0.27])
+        hook = np.array([sx * (XW + 0.3 + LK_DX), YE - 0.05, ZC0 - 0.27 - LK_DZ])
         m.beam(body, "potence", (sx * (XW + 0.02), YE + 0.02, ZC0 - 0.04), hook + [0, 0.04, 0], 0.05, 0.05,
                "darkiron")
         m.box(body, "potence_bout", hook + [-0.04, 0.0, -0.04], hook + [0.04, 0.08, 0.04], "gold")
         hooks.append((hook, 0.3, 0.34))
-    hook = np.array([0.3, 2.5, ZC0 - 0.42])
-    m.box(body, "potence", (0.27, 2.5, ZC0 - 0.46), (0.33, 2.56, ZC0 - 0.04), "darkiron")
+    hook = np.array([0.3, 2.5, ZC0 - 0.42 - LK_DG])
+    m.box(body, "potence", (0.27, 2.5, ZC0 - 0.46 - LK_DG), (0.33, 2.56, ZC0 - 0.04), "darkiron")
     m.box(body, "potence_pied", (0.23, 2.42, ZC0 - 0.1), (0.37, 2.58, ZC0 - 0.04), "ironriv")
     m.box(body, "potence_bout", hook + [-0.04, 0.0, -0.08], hook + [0.04, 0.08, -0.04], "gold")
     hooks.append((hook, 0.26, 0.3))
     for i, (hk, w, gh) in enumerate(hooks):
-        L.lantern(m, body, i, hk, w=w, gh=gh, drop=0.0)
+        L.lantern(m, body, i, hk, w=w, gh=gh, drop=0.0, swing=i)
 
     # -------------------------------------------------- essieux fixes, roues avant sur fusees (sous la caisse)
     for z, nm in ((ZF, "essieu_av"), (ZR, "essieu_ar")):
@@ -292,6 +300,7 @@ FICHE = {
 
 WHEELS = ["wheel_fl", "wheel_fr", "wheel_bl", "wheel_br"]
 LANTERNS = ["lantern_%d" % i for i in range(3)]
+SWINGS = ["swing_%d" % i for i in range(4)]   # 1.54.1 : les lanternes (0..2) et la chaine de l'angle arriere (3)
 REQUIRED = ["root", "body", "steer_fl", "steer_fr", "shaft", "hitch_0", "smoke_0", "smoke_1", "glow_0"] + \
     ["seat_%d" % i for i in range(5)] + WHEELS + LANTERNS
 
@@ -329,9 +338,7 @@ def checks():
             out.append(("brancards lacet %+d tangage %+d" % (yaw, pitch), {"shaft": (pitch, yaw, 0)}, ["shaft"], []))
     for rx, rz in ((2, 3), (-2, -3), (2, -3), (-2, 3)):
         out.append(("caisse %+d / %+d" % (rx, rz), {"body": (rx, 0, rz)}, ["body"], ["essieu"]))
-    for a in (-25, 25):
-        out.append(("lanternes tangage %+d" % a, {ln: (a, 0, 0) for ln in LANTERNS}, LANTERNS, []))
-        out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
+    out += L.swing_checks(SWINGS)   # 1.54.1 : lanternes et chaine dans tout leur cone de 25 deg
     for a in (-1, 1):   # virage : fusees et brancards tournent dans le meme sens
         out.append(("braquage %+d et brancards %+d" % (25 * a, 15 * a),
                     {"steer_fl": (0, 25 * a, 0), "steer_fr": (0, 25 * a, 0), "shaft": (0, 15 * a, 0)}, ["shaft"],

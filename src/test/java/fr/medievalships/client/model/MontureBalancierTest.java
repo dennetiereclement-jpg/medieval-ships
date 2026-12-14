@@ -405,11 +405,14 @@ class MontureBalancierTest {
 		return out;
 	}
 
-	/** Aucun des vingt modèles n'a d'os {@code swing_*} : ils ne changent pas (seule la voile suit le virage, de 8° au plus). */
+	/**
+	 * Ces modèles n'ont pas d'os {@code swing_*} : ils ne changent pas (seule la voile suit le virage, de 8° au plus). Depuis la 1.54.1,
+	 * les cinq véhicules de V1 (charrette, bâché, diligence, grue, fourgon) en ont : leur contrat est vérifié par {@code MonturesV1Test}.
+	 */
 	@Test
 	void lesModelesActuelsNeChangentPas() throws IOException {
-		for (String id : new String[] {"chameau_vapeur", "chariot_bache", "chariot_grue", "chariot_marchand", "chariot_voile", "charrette_voyage",
-				"cheval_mecanique", "coureur_vapeur", "diligence_imperiale", "fourgon_blinde", "locomobile", "loup_vapeur", "moto_vapeur", "ours_mecanique",
+		for (String id : new String[] {"chameau_vapeur", "chariot_marchand", "chariot_voile",
+				"cheval_mecanique", "coureur_vapeur", "locomobile", "loup_vapeur", "moto_vapeur", "ours_mecanique",
 				"raptor_mecanique", "sanglier_mecanique", "smilodon_vapeur", "tortue_mecanique", "traineau_mecanique", "triceratops_mecanique"}) {
 			JsonObject json = JsonParser.parseString(Files.readString(MontureRouesTest.MODELS.resolve(id + ".bbmodel"), StandardCharsets.UTF_8))
 					.getAsJsonObject();

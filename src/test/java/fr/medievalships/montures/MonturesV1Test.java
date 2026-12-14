@@ -365,6 +365,57 @@ class MonturesV1Test {
 		}
 	}
 
+	/** 1.54.1 (V1d) : les pendules {@code swing_*} de chaque véhicule (lanternes, caisse de la grue, chaîne du fourgon). */
+	private static final Map<String, Integer> SWINGS = Map.of("charrette_voyage", 1, "chariot_bache", 6, "diligence_imperiale", 4,
+			"chariot_grue", 5, "fourgon_blinde", 4);
+
+	/**
+	 * 1.54.1 (V1d) : ce qui pend se balance (docs/MONTURES.md, « Les choses pendues se balancent »). Des {@code swing_0} à
+	 * {@code swing_<n-1>} sans trou, sans rotation propre, dans la caisse (la caisse de la grue sous son bras), tous les cubes sous
+	 * le crochet ; chaque lanterne pend dans un pendule de même pivot, et rien ne bouge au repos.
+	 */
+	@Test
+	void hangingPiecesSwingFromTheirHook() throws IOException {
+		for (String id : IDS) {
+			BbModel m = model(id);
+			JsonObject mj = json(modelPath(id));
+			Map<String, JsonObject> g = groups(mj, id);
+			int n = (int) g.keySet().stream().filter(k -> k.startsWith("swing_")).count();
+			assertEquals(SWINGS.get(id), n, id + " : nombre de pendules");
+			assertEquals(n, count(m, "swing_"), id + " : swing_0 à swing_" + (n - 1) + ", sans trou");
+			for (int s = 0; s < n; s++) {
+				String sw = "swing_" + s;
+				JsonObject grp = g.get(sw);
+				if (grp.has("rotation")) {
+					for (JsonElement r : grp.getAsJsonArray("rotation")) {
+						assertEquals(0.0, r.getAsDouble(), 1e-9, id + " : " + sw + " sans rotation propre");
+					}
+				}
+				assertTrue(under(m, sw, id.equals("chariot_grue") && s == 4 ? "crane_arm" : "body"), id + " : " + sw + " suit ce qui le porte");
+				double pivot = vec(grp.getAsJsonArray("origin"))[1] / 16;
+				List<double[]> c = corners(mj, grp);
+				assertFalse(c.isEmpty(), id + " : " + sw + " porte des cubes");
+				for (double[] q : c) {
+					assertTrue(q[1] <= pivot + 1e-4, id + " : " + sw + " : un cube dépasse le crochet (" + q[1] + " > " + pivot + ")");
+				}
+			}
+			for (int l = 0; l < count(m, "lantern_"); l++) {
+				String sw = m.bonesByName.get("lantern_" + l).parent().name;
+				assertTrue(sw.startsWith("swing_"), id + " : lantern_" + l + " pend dans un pendule");
+				double[] a = bb(m, sw), b = bb(m, "lantern_" + l);
+				for (int k = 0; k < 3; k++) {
+					assertEquals(a[k], b[k], 1e-6, id + " : " + sw + " au crochet de lantern_" + l);
+				}
+			}
+		}
+		BbModel grue = model("chariot_grue");
+		assertEquals("swing_4", grue.bonesByName.get("crate").parent().name, "la caisse de la grue se balance");
+		double[] a = bb(grue, "swing_4"), b = bb(grue, "crate");
+		for (int k = 0; k < 3; k++) {
+			assertEquals(a[k], b[k], 1e-6, "swing_4 au haut du crochet de la caisse");
+		}
+	}
+
 	@Test
 	void fichesFollowTheSchemaAndAgreeWithTheModels() throws IOException {
 		JsonObject sounds = json(ASSETS.resolve("sounds.json"));

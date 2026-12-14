@@ -932,6 +932,19 @@ def collisions(model, pose, moving, ignore=(), shrink=0.02, n=4):
     return sorted(set(hits))
 
 
+def swing_checks(names, cone=25.0, azimuts=8, ignore=()):
+    """1.54.1 : les pendules `names` (os swing_*) au bout du cone, tous dans la meme pose comme le fait
+    tools/montures/swing_check.py, dans `azimuts` directions, diagonales comprises (docs/MONTURES.md, « Les choses
+    pendues se balancent »). Le balayage fin du cone se fait avec swing_check.py. `ignore` : les pieces fixes qui
+    portent l'anneau (il tourne sur son crochet contre elles, ce que swing_check.py compte comme l'attache)."""
+    out = []
+    for q in range(azimuts):
+        az = 360.0 * q / azimuts
+        x, z = cone * math.cos(math.radians(az)), cone * math.sin(math.radians(az))
+        out.append(("pendules %g deg azimut %d" % (cone, az), {n: (x, 0, z) for n in names}, list(names), list(ignore)))
+    return out
+
+
 # ---------------------------------------------------------------- ecriture et planches
 def write_all(m, fiche, cams, ref_name, required, wheels, poses=(), icon_cam=None, checks=(),
               icon_hide=("shaft",)):
@@ -1053,11 +1066,14 @@ def icon(quads, tex, c):
 
 # ---------------------------------------------------------------- pieces communes
 def lantern(m, parent, idx, hook, w=0.28, gh=0.3, drop=0.06, frame="darkiron", cap="iron", glass="glow_lantern",
-            ring=True):
+            ring=True, swing=None):
     """Lanterne carree suspendue : os lantern_<idx> (pivot = crochet), verre allume dans glow_<idx>.
-    Renvoie (os, point haut de la cheminee)."""
+    swing (1.54.1) : numero du pendule swing_<swing> qui l'enveloppe, de meme pivot (docs/MONTURES.md, « Les choses
+    pendues se balancent ») ; rien ne bouge au repos. Renvoie (os, point haut de la cheminee)."""
     hook = np.array(hook, float)
     hx, hz = hook[0], hook[2]
+    if swing is not None:
+        parent = m.bone("swing_%d" % swing, parent, hook)
     b = m.bone("lantern_%d" % idx, parent, hook)
     y = hook[1]
     if ring:

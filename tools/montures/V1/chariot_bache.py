@@ -197,7 +197,7 @@ def build():
     yl, zl = yr, zr
     hooks = [(x, zl) for x in (-0.93, -0.56, -0.19, 0.19, 0.56, 0.93)]
     for i, (x, z) in enumerate(hooks):
-        lb, top = L.lantern(m, body, i, (x, yl, z), w=0.26, gh=0.3, drop=0.0, ring=True)
+        lb, top = L.lantern(m, body, i, (x, yl, z), w=0.26, gh=0.3, drop=0.0, ring=True, swing=i)   # 1.54.1 : pendule
         m.marker("smoke_%d" % i, top + [0, 0.04, 0], body)
 
     # -------------------------------------------------- trains et roues
@@ -305,6 +305,7 @@ def poses():
 
 
 LANTERNS = ["lantern_%d" % i for i in range(6)]
+SWINGS = ["swing_%d" % i for i in range(6)]   # 1.54.1 : une par lanterne
 
 
 def checks():
@@ -318,9 +319,8 @@ def checks():
             out.append(("brancards lacet %+d tangage %+d" % (yaw, pitch), {"shaft": (pitch, yaw, 0)}, ["shaft"], []))
     for rx, rz in ((4, 6), (-4, -6), (4, -6), (-4, 6)):
         out.append(("caisse %+d / %+d" % (rx, rz), {"body": (rx, 0, rz)}, ["body"], ["essieu"]))
+    out += L.swing_checks(SWINGS)   # 1.54.1 : les lanternes dans tout leur cone de 25 deg
     for a in (-25, 25):
-        out.append(("lanternes tangage %+d" % a, {ln: (a, 0, 0) for ln in LANTERNS}, LANTERNS, []))
-        out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
         out.append(("rabats %+d" % a, {"cloth_0": (a, 0, 0), "cloth_1": (a, 0, 0)}, ["cloth_0", "cloth_1"], []))
     for a in (-1, 1):   # virage : roues et brancards tournent dans le meme sens
         pose = {"steer_fl": (0, 30 * a, 0), "steer_fr": (0, 30 * a, 0)}

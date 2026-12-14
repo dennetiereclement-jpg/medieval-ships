@@ -162,7 +162,7 @@ def build():
         m.box(body, "potence_bout", (sx * 1.01 - 0.05, yh - 0.045, zh - 0.05), (sx * 1.01 + 0.05, yh + 0.105, zh + 0.05),
               "gold")
     for i, x in enumerate((-0.8, -0.4, 0.4, 0.8)):
-        L.lantern(m, body, i, (x, yh, zh), w=0.28, gh=0.3, drop=0.0)
+        L.lantern(m, body, i, (x, yh, zh), w=0.28, gh=0.3, drop=0.0, swing=i)   # 1.54.1 : pendule swing_<i>
 
     # -------------------------------------------------- grue : pied pivotant, bras, caisse pendue
     px, pz = CRANE
@@ -196,7 +196,8 @@ def build():
     for z in (pz + 0.6, 1.2):
         dy = fat((z + 0.025 - fz0) / (fz1 - fz0))[1] - (YA + 0.03)
         m.box(arm, "bague_fleche", (px - 0.12, YA - 0.1 + dy, z), (px + 0.12, YA + 0.16 + dy, z + 0.05), "brass")
-    cr = m.bone("crate", arm, (px, YA - 0.18, ZH))
+    # 1.54.1 : la caisse se balance au bout de sa chaine (swing_4, meme pivot : le haut du crochet)
+    cr = m.bone("crate", m.bone("swing_4", arm, (px, YA - 0.18, ZH)), (px, YA - 0.18, ZH))
     yk = YA - 0.18
     m.box(cr, "crochet", (px - 0.04, yk - 0.18, ZH - 0.04), (px + 0.04, yk, ZH + 0.04), "iron")
     m.box(cr, "anneau_crochet", (px - 0.08, yk - 0.24, ZH - 0.03), (px + 0.08, yk - 0.18, ZH + 0.03), "iron")
@@ -276,6 +277,7 @@ FICHE = {
 
 WHEELS = ["wheel_fl", "wheel_fr", "wheel_bl", "wheel_br"]
 LANTERNS = ["lantern_%d" % i for i in range(4)]
+SWINGS = ["swing_%d" % i for i in range(5)]   # 1.54.1 : les lanternes (0..3) et la caisse (4)
 REQUIRED = ["root", "body", "seat_0", "seat_1", "steer_fl", "steer_fr", "shaft", "hitch_0", "crane", "crane_arm",
             "crate", "smoke_0", "glow_0", "gear_x_0", "piston_0"] + WHEELS + LANTERNS
 
@@ -319,11 +321,10 @@ def checks():
         out.append(("grue lacet %+d" % yaw, {"crane": (0, yaw, 0)}, ["crane"], []))
     for p in (-10, 10):
         out.append(("bras tangage %+d" % p, {"crane_arm": (p, 0, 0)}, ["crane_arm"], []))
-    for a in (-25, 25):
-        out.append(("caisse pendule avant %+d" % a, {"crate": (a, 0, 0)}, ["crate"], []))
-        out.append(("caisse pendule cote %+d" % a, {"crate": (0, 0, a)}, ["crate"], []))
-        out.append(("lanternes tangage %+d" % a, {ln: (a, 0, 0) for ln in LANTERNS}, LANTERNS, []))
-        out.append(("lanternes roulis %+d" % a, {ln: (0, 0, a) for ln in LANTERNS}, LANTERNS, []))
+    out += L.swing_checks(SWINGS)   # 1.54.1 : lanternes et caisse dans tout leur cone de 25 deg
+    for p in (-10, 10):   # la caisse au bout du cone, le bras leve ou baisse
+        out += [(n + ", bras %+d" % p, dict(pose, crane_arm=(p, 0, 0)), mv, ig)
+                for n, pose, mv, ig in L.swing_checks(["swing_4"])]
     for a in (-1, 1):   # virage : roues et brancards tournent dans le meme sens
         pose = {"steer_fl": (0, 30 * a, 0), "steer_fr": (0, 30 * a, 0)}
         pose["shaft"] = (0, 15 * a, 0)
