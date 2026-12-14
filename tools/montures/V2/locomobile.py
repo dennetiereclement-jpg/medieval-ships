@@ -19,7 +19,9 @@ ID = "locomobile"
 # 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
 # jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : saturation du métal 1,53 (0,38 sur
 # la photo, 0,25 en jeu).
-GAINS_JEU = {"metal": (1.0, 1.265)}
+# 1.54 (V2k) : vérifié sur les captures en jeu 1.54.2 et 1.54.7 (teinte_jeu.py --capture) : saturation du métal 1,76 en
+# 1.54.2, 1,33 en 1.54.7 (1,39 prévu). Il reste plus de 15 % : la moitié du reste en plus, 1,265 × 1,166 = 1,475.
+GAINS_JEU = {"metal": (1.0, 1.475)}
 
 
 def build():

@@ -22,7 +22,10 @@ ID = "moto_vapeur"
 # 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
 # jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : saturation : corps 1,42, selle
 # 0,78, métal 1,77.
-GAINS_JEU = {"corps": (1.0, 1.21), "selle": (1.0, 0.89), "metal": (1.0, 1.385)}
+# 1.54 (V2k) : vérifié sur les captures en jeu 1.54.2 et 1.54.7 (teinte_jeu.py --capture), saturation : corps 1,33 ->
+# 1,05, selle 0,83 -> 0,92, métal 1,89 -> 1,30. Le métal garde plus de 15 % : la moitié du reste en plus,
+# 1,385 × 1,148 = 1,59. Corps et selle restent sous 15 % : inchangés.
+GAINS_JEU = {"corps": (1.0, 1.21), "selle": (1.0, 0.89), "metal": (1.0, 1.59)}
 
 
 def build():

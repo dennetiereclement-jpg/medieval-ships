@@ -23,6 +23,9 @@ ID = "chariot_voile"
 # 1.54 (V2j) : gains de teinte par zone {zone: (luma, saturation)}, la moitié de l'écart mesuré entre la photo et le
 # jeu par tools/montures/teinte_jeu.py (cap moyen) quand il dépasse 20 %. Mesuré : luma du corps (voile comprise)
 # 1,22, saturation du métal 1,42.
+# 1.54 (V2k) : vérifié sur les captures en jeu 1.54.2 et 1.54.7 (teinte_jeu.py --capture). En jeu, la voile est tournée
+# vers le vent : elle n'est pas mesurable, seule la caisse l'est. Luma de la caisse 1,09 -> 0,99 au cap des captures,
+# 1,00 -> 0,91 au cap moyen ; saturation du métal 1,35 -> 1,08. Tout est sous 15 % : inchangé.
 GAINS_JEU = {"corps": (1.11, 1.0), "metal": (1.0, 1.21)}
 SAIL_TOP = 66.0
 SAIL_BOT = 33.0  # 1.51 (V2, passe 2) : bas de la voile (1.53, V2b : effrangé dessous, voir FRANGE)
