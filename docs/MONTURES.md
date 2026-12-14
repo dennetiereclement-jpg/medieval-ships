@@ -787,6 +787,23 @@ arrière chez le pilote (l'œil la rattrape ; 28 % à mi-vitesse) ; les autres m
 de chaque particule détournée (moins de 30° à l'arrêt, de 45° en marche), avec la caméra de pilotage et avec des caméras
 au-dessus de la cheminée, où la fumée est détournée même à l'arrêt. Non vérifié en jeu : la capture `3_mouvement` suivra.
 
+**La vapeur près des cavaliers (1.54.11, R17).** Sur les captures `3_mouvement` de 1.54.11, la vapeur de la grue partait à
+hauteur de la tête du pilote puis filait vers le bas, jusqu'au sol. La cause n'est pas la poussée : la vitesse tirée monte
+toujours. C'est le nuage du jeu (`cloud`, la particule de la vapeur) : au-dessus des pieds du joueur le plus proche, à moins
+de 2 blocs de lui, il descend vers eux d'un cinquième de l'écart à chaque tick. La cheminée de la grue est à 1,4–1,6 bloc des
+pieds de ses cavaliers (assis, leurs pieds sont 0,6 bloc sous la selle) : sa vapeur tombait jusqu'à eux (1,3 bloc sous la
+cheminée), puis traînait au ras du plateau. Le fourgon, dont la cheminée est à 2,8 blocs de ses cavaliers, n'avait rien.
+Désormais, chez tout le monde, une vapeur qui passerait au-dessus des pieds d'un cavalier à moins de 2,3 blocs
+(`MontureFumeeVue.attiree`) part en fumée blanche (`white_smoke`), qui monte d'elle-même et qu'aucun joueur n'attire. Chez le
+pilote, elle est écartée de son œil avec le mouvement de la fumée blanche (`MontureFumeeVue.lancer`). Les jets de vapeur
+(`MontureVieClient`) suivent la même règle. Montées, les montures dont la cheminée est sur le dos de l'animal (chameau, loup,
+moto, sanglier, smilodon, tortue, tricératops) et la grue fument donc en fumée blanche, plus fine que le nuage ; le fourgon
+garde le nuage, et rien ne change sans cavalier. `MontureFumeeVueTest` refait le vol de chaque particule comme le jeu (le
+nuage attiré par les pieds des cavaliers, la fumée blanche qui monte) : sur la grue, au pas et à sa course, vue par son pilote
+et par un passant, plus rien ne descend sous la cheminée (avant : 1,3 bloc), le panache reste à moins de 7° de la verticale
+sur le côté, la caméra du pilote reste dégagée. À la première personne, la cheminée est à 1,05 bloc de l'œil du pilote :
+rien n'y naît. Sur toutes les montures qui fument, rien ne descend vers les cavaliers. Non vérifié en jeu.
+
 ### La vie de la gueule
 
 Les sept animaux à mâchoire (`chameau_vapeur`, `coureur_vapeur`, `loup_vapeur`, `raptor_mecanique`, `smilodon_vapeur`,
@@ -1068,6 +1085,18 @@ l'escalier de face au trot, un pied levé sur dix (en images) est à plus de 4 p
 trois marches (comme celui du relief, cinq blocs de large). L'animal part l'avant à un demi-bloc de la première marche, au
 pas (six dixièmes du pas de sa fiche), poussé par le test. Il est saisi de côté, sans s'arrêter, quand son milieu passe le
 milieu de l'escalier. Une image par animal, deux à quatre secondes de montée.
+
+**La vue `11_escalier` recadrée (1.54.11, R17).** Les captures de 1.54.11 ne montraient que l'escalier et les pattes de
+l'animal : l'œil était à 2 blocs du flanc d'un escalier de cinq blocs de large, plus bas que son palier, et le reste de
+l'animal était caché derrière. Sur un socle de planches, les marches se lisaient comme un tas de blocs pleins ; c'étaient
+pourtant déjà des blocs d'escalier (`oak_stairs`, deux demi-marches de 8 px par bloc, comme `MontureMarcheTest#marches`).
+Désormais :
+
+- l'escalier fait trois blocs de large, et ses marches en chêne sont posées sur un socle de briques de pierre ;
+- l'œil, de côté, vise le milieu du corps en pleine montée (les pieds vers 1,75 bloc, le corps au-dessus) et plonge de 15° ;
+- il se place assez loin pour avoir l'animal entier et deux marches sous lui : sa hauteur plus 1,5 bloc dans 70 % de la
+  hauteur de l'image, sa longueur plus 2 blocs dans 80 % de sa largeur, et 5 blocs au moins ;
+- le journal note la distance de l'œil, et que les marches sont bien des `oak_stairs`.
 
 **Non vérifié.** Le jeu, et la vue `11_escalier`, qui ne se compile qu'en intégration.
 

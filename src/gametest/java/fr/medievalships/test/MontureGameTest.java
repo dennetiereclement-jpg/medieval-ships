@@ -90,7 +90,10 @@ public final class MontureGameTest {
 	 * 1.54.10 (R15) : l'escalier de la vue {@code _11_escalier}, à côté de la marche (douze blocs plus loin vers +X, derrière
 	 * l'œil de la vue 10, qui ne le voit pas) : trois marches d'escalier (de z = ESCALIER_Z à ESCALIER_Z + 2, un demi-bloc par
 	 * demi-bloc, comme celles du relief) jusqu'à un palier de trois blocs, cinq blocs de large (x de ESCALIER_X − 2 à
-	 * ESCALIER_X + 2) ; bâti et effacé avec le relief.
+	 * ESCALIER_X + 2) ; bâti et effacé avec le relief. 1.54.11 (R17) : trois blocs de large (x de ESCALIER_X − 1 à
+	 * ESCALIER_X + 1), de vrais blocs d'escalier en chêne posés sur un socle de briques de pierre (le profil de
+	 * {@code MontureMarcheTest#marches} : deux demi-marches de 8 px par bloc) ; vu de côté sur un socle de planches, il se
+	 * lisait comme un tas de blocs pleins, et sa largeur cachait l'animal derrière son flanc.
 	 */
 	private static final int ESCALIER_X = MARCHE_X + 12, ESCALIER_Z = MARCHE_Z - 6;
 	private static final List<String> REASONS = Collections.synchronizedList(new ArrayList<>());
@@ -729,22 +732,24 @@ public final class MontureGameTest {
 		}
 		fill(server, x0, Y, z0, x1, Y, z0 + 1, "oak_slab[type=bottom]");
 		fill(server, x0, Y, z0 + 4, x1, Y, z0 + 7, "oak_planks");
-		stairs(server, x0, x1, z0 + 10);
-		stairs(server, ESCALIER_X - 2, ESCALIER_X + 2, ESCALIER_Z);
+		stairs(server, x0, x1, z0 + 10, "oak_planks");
+		stairs(server, ESCALIER_X - 1, ESCALIER_X + 1, ESCALIER_Z, "stone_bricks");
 	}
 
 	/**
-	 * Trois marches d'escalier montant vers +Z (de z à z + 2, de x0 à x1) jusqu'à un palier de trois blocs (z + 3 à z + 5, le
-	 * dessus à Y + 3).
+	 * Trois marches d'escalier en chêne ({@code oak_stairs}) montant vers +Z (de z à z + 2, de x0 à x1) jusqu'à un palier de
+	 * trois blocs (z + 3 à z + 5, le dessus en planches à Y + 3) ; dessous, le socle ({@code socle} : des planches pour le
+	 * relief, comme avant ; 1.54.11 (R17) : des briques de pierre pour la vue 11).
 	 */
-	private static void stairs(TestServerContext server, int x0, int x1, int z) {
+	private static void stairs(TestServerContext server, int x0, int x1, int z, String socle) {
 		for (int k = 0; k < 3; k++) {
 			if (k > 0) {
-				fill(server, x0, Y, z + k, x1, Y + k - 1, z + k, "oak_planks");
+				fill(server, x0, Y, z + k, x1, Y + k - 1, z + k, socle);
 			}
 			fill(server, x0, Y + k, z + k, x1, Y + k, z + k, "oak_stairs[facing=south]");
 		}
-		fill(server, x0, Y, z + 3, x1, Y + 2, z + 5, "oak_planks");
+		fill(server, x0, Y, z + 3, x1, Y + 1, z + 5, socle);
+		fill(server, x0, Y + 2, z + 3, x1, Y + 2, z + 5, "oak_planks");
 	}
 
 	private static void fill(TestServerContext server, int x0, int y0, int z0, int x1, int y1, int z1, String block) {
@@ -868,7 +873,11 @@ public final class MontureGameTest {
 	 * 1.54.10 (R15) : la vue {@code _11_escalier} (les animaux) : l'avant de sa boîte à un demi-bloc de la première marche de
 	 * l'escalier, lancée au pas (six dixièmes du pas de sa fiche : le pas franc, pas le trot) et saisie de côté sans l'arrêter,
 	 * en pleine montée, quand son milieu passe le milieu des trois marches. L'œil est posé avant le départ, au-dessus du
-	 * milieu de l'escalier ; une seule image, au plus six secondes de montée (deux à quatre en pratique).
+	 * milieu de l'escalier ; une seule image, au plus six secondes de montée (deux à quatre en pratique). 1.54.11 (R17) : l'œil
+	 * vise le milieu de son corps en pleine montée (ses pieds vers 1,75 bloc au milieu de l'escalier, le corps au-dessus), de
+	 * côté, plongeant de 15°, assez loin pour l'avoir entier avec deux marches sous lui : sa hauteur et 1,5 bloc dans 70 % de
+	 * la hauteur de l'image (70° de champ), sa longueur et 2 blocs dans 80 % de sa largeur (16/9), 5 blocs au moins. Avant,
+	 * l'œil à 2 blocs du flanc de l'escalier, plus bas que le palier, ne voyait que l'escalier et les pattes de l'animal.
 	 */
 	private static void escalierShot(ClientGameTestContext context, TestServerContext server, String id, Consumer<String> log, Consumer<String> shot,
 			double height, double length) {
@@ -895,9 +904,9 @@ public final class MontureGameTest {
 			return new Object[] {true, "", m.getZ()};
 		});
 		if (Boolean.TRUE.equals(r[0])) {
-			double mid = ESCALIER_Z + 1.5, side = Math.max(4.5, length * 0.9 + 1.5);
-			JungleGameTest.look(server, ESCALIER_X + 0.5 + side, Y + 1.5 + Math.max(1.4, height * 0.5), mid, ESCALIER_X + 0.5, Y + 1.5 + height * 0.3,
-					mid);
+			double mid = ESCALIER_Z + 1.5, cy = Y + 1.75 + height * 0.5;
+			double dist = Math.max(5.0, Math.max((height + 1.5) * 1.02, (length + 2.0) * 0.51));
+			JungleGameTest.look(server, ESCALIER_X + 0.5 + dist, cy + dist * 0.27, mid, ESCALIER_X + 0.5, cy, mid);
 			context.waitTicks(10);
 			double speed = 0.6 * pas / 20;
 			server.computeOnServer(srv -> {
@@ -915,8 +924,11 @@ public final class MontureGameTest {
 				s = state(server);
 			}
 			shot.accept("montures_" + id + "_11_escalier");
+			// 1.54.11 (R17) : les marches sont bien des blocs d'escalier
+			boolean vraies = server.computeOnServer(srv -> srv.getOverworld().getBlockState(new BlockPos(ESCALIER_X, Y + 1, ESCALIER_Z + 1)).isOf(Blocks.OAK_STAIRS));
 			log.accept(t + "escalier : au pas (" + f(speed * 20) + " b/s visés), " + f(d(s[3]) - d(r[2])) + " blocs parcourus en " + ticks + " ticks, y "
-					+ f(d(s[2]) - Y) + " au-dessus de l'aire" + (d(s[3]) < mid ? " (pas encore au milieu de l'escalier)" : ""));
+					+ f(d(s[2]) - Y) + " au-dessus de l'aire" + (d(s[3]) < mid ? " (pas encore au milieu de l'escalier)" : "") + ", œil à " + f(dist)
+					+ " blocs, marches en oak_stairs : " + (vraies ? "oui" : "non"));
 		} else {
 			log.accept(t + "escalier : pas invoquée (" + r[1] + ")");
 		}

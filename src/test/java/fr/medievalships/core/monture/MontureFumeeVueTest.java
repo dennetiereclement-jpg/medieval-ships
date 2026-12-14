@@ -265,4 +265,196 @@ public class MontureFumeeVueTest {
 		assertEquals(MontureFumeeVue.Genre.FUMEE, MontureFumeeVue.Genre.of("fumee"));
 		assertEquals(MontureFumeeVue.Genre.GROSSE_FUMEE, MontureFumeeVue.Genre.of("noire"));
 	}
+
+	// ------------------------------------------------------------------ 1.54.11 (R17) : la vapeur près des cavaliers
+
+	/** Les pieds d'un joueur assis : 0,6 bloc sous la selle (le point d'attache des joueurs du jeu) ; son œil à 1,62 au-dessus. */
+	static final double SELLE_PIEDS = 0.6, OEIL = 1.62;
+
+	/** Les pieds des cavaliers de toutes les places d'une monture (comme {@code MontureEntity#seatLocal} les place). */
+	static List<double[]> pieds(Scene sc) throws IOException {
+		MontureModelInfo info = MontureModelInfo.parse(Files.readString(MODELS.resolve(sc.id() + ".bbmodel"), StandardCharsets.UTF_8), sc.fiche().echelle());
+		List<double[]> out = new ArrayList<>();
+		double[] s0 = info.seat(0) != null ? info.seat(0) : new double[] {0, sc.fiche().hauteur() * 0.75, 0};
+		for (int i = 0; i < sc.fiche().places(); i++) {
+			double[] s = info.seat(i) != null ? info.seat(i) : new double[] {i % 2 == 1 ? 0.35 : -0.35, s0[1], s0[2] - 0.7 * ((i + 1) / 2)};
+			out.add(new double[] {s[0], s[1] - SELLE_PIEDS, s[2]});
+		}
+		return out;
+	}
+
+	/**
+	 * Le vrai vol d'une particule lancée, comme le jeu la fait aller : chaque tick, la montée de son genre, l'avance, le
+	 * frottement ; puis un nuage ({@code cloud}) au-dessus des pieds du cavalier le plus proche, à moins de 2 blocs, descend
+	 * d'un cinquième de l'écart et sa vitesse verticale prend celle du cavalier (la monture roule à plat). La fumée blanche
+	 * monte d'elle-même, rien ne l'attire. Rend {ce qu'elle descend au plus sous son point de départ (blocs, positif : elle
+	 * descend), la pente la plus forte de son écart sur le côté contre sa montée (degrés depuis la verticale, à partir du
+	 * cinquième tick ; 90 : elle ne monte pas)}.
+	 */
+	static double[] vol(double[] p, MontureFumeeVue.Lancer t, MontureFumeeVue.Genre genre, double[] vm, List<double[]> pieds) {
+		MontureFumeeVue.Genre g = t.blanche() ? MontureFumeeVue.Genre.FUMEE : genre;
+		boolean nuage = !t.blanche() && genre == MontureFumeeVue.Genre.NUAGE;
+		double x = p[0], y = p[1], z = p[2], vx = t.vx(), vy = t.vy(), vz = t.vz(), bas = 0, pente = 0;
+		for (int k = 1; k <= g.vie; k++) {
+			vy += g.montee;
+			x += vx;
+			y += vy;
+			z += vz;
+			vx *= g.frottement;
+			vy *= g.frottement;
+			vz *= g.frottement;
+			if (nuage) {
+				double best = MontureFumeeVue.ATTIRANCE * MontureFumeeVue.ATTIRANCE, fy = Double.NaN;
+				for (double[] f : pieds) {
+					double dx = x - f[0] - vm[0] * k, dy = y - f[1] - vm[1] * k, dz = z - f[2] - vm[2] * k, dd = dx * dx + dy * dy + dz * dz;
+					if (dd <= best) {
+						best = dd;
+						fy = f[1] + vm[1] * k;
+					}
+				}
+				if (Double.isFinite(fy) && y > fy) {
+					y += (fy - y) * 0.2;
+					vy += (vm[1] - vy) * 0.2;
+				}
+			}
+			bas = Math.max(bas, p[1] - y);
+			if (k >= 5) {
+				double cote = Math.abs(x - p[0]), monte = y - p[1];
+				pente = Math.max(pente, monte <= 1e-9 ? 90 : Math.toDegrees(Math.atan2(cote, monte)));
+			}
+		}
+		return new double[] {bas, pente};
+	}
+
+	/**
+	 * Le défaut de la grue en 1.54.11 (captures {@code 3_mouvement}) : sa cheminée est à moins de 2 blocs des pieds de ses
+	 * cavaliers ; ses nuages descendaient jusqu'à eux puis traînaient au ras du sol. Elle roule au pas et à sa course, son
+	 * pilote seul puis ses deux places prises, vue par son pilote (la caméra de pilotage) et par un passant. Plus aucune
+	 * particule ne descend sous son point de départ ; le panache reste à moins de 45° de la verticale sur le côté ; la caméra
+	 * du pilote reste dégagée. Avant (le nuage lancé tel quel), le même vol descendait de plus d'un demi-bloc.
+	 */
+	@Test
+	void laVapeurDeLaGrueNeTombePlus() throws IOException {
+		Scene sc = scenes().stream().filter(x -> x.id().equals("chariot_grue")).findFirst().orElseThrow();
+		assertEquals(MontureFumeeVue.Genre.NUAGE, MontureFumeeVue.Genre.of(sc.fiche().fumee()), "la grue fume de la vapeur (le nuage du jeu)");
+		List<double[]> tous = pieds(sc);
+		double avant = 0;
+		for (List<double[]> pieds : List.of(tous.subList(0, 1), tous)) {
+			for (double speed : new double[] {sc.walk(), sc.top()}) {
+				for (boolean pilote : new boolean[] {true, false}) {
+					Random r = new Random(17);
+					double[] vm = {0, 0, speed};
+					double rayon = MontureFumeeVue.rayon(sc.visee());
+					MontureFumeeVue vue = pilote ? new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, sc.eye(), vm, new double[] {1, 0}, rayon) : null;
+					double busy = Math.min(1, speed / Math.max(1e-3, sc.top())), bas = 0, pente = 0;
+					int blanches = 0, n = 0;
+					for (int i = 0; i < 400; i++) {
+						double[] s = sc.smokes().get(r.nextInt(sc.smokes().size()));
+						double[] p = {s[0] + (r.nextDouble() - 0.5) * 0.1, s[1], s[2] + (r.nextDouble() - 0.5) * 0.1};
+						double vx = (r.nextDouble() - 0.5) * 0.02, vy = 0.06 + 0.05 * busy, vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
+						avant = Math.max(avant, vol(p, new MontureFumeeVue.Lancer(vx, vy, vz, false), MontureFumeeVue.Genre.NUAGE, vm, pieds)[0]);
+						MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, MontureFumeeVue.Genre.NUAGE, p[0], p[1], p[2], vx, vy, vz, vm, pieds);
+						if (t == null) {
+							continue;
+						}
+						n++;
+						blanches += t.blanche() ? 1 : 0;
+						double[] v = vol(p, t, MontureFumeeVue.Genre.NUAGE, vm, pieds);
+						bas = Math.max(bas, v[0]);
+						pente = Math.max(pente, v[1]);
+						if (vue != null) {
+							MontureFumeeVue.Genre g = t.blanche() ? MontureFumeeVue.Genre.FUMEE : MontureFumeeVue.Genre.NUAGE;
+							assertTrue(vue.approche(g, p[0], p[1], p[2], t.vx(), t.vy(), t.vz()) >= rayon - 1e-9, "la caméra du pilote reste dégagée");
+						}
+					}
+					String nom = String.format(Locale.ROOT, "grue, %d cavalier(s), %.3f b/t, %s : %d lancées dont %d en fumée blanche, descend de %.2f, pente %.1f°",
+							pieds.size(), speed, pilote ? "vue du pilote" : "vue d'un passant", n, blanches, bas, pente);
+					System.out.println(nom);
+					assertTrue(n > 200, nom);
+					assertEquals(n, blanches, nom + " : sa cheminée est près des pieds de ses cavaliers");
+					assertTrue(bas <= 0.02, nom + " : une particule descend sous sa cheminée");
+					assertTrue(pente < 45, nom + " : le panache se couche");
+				}
+			}
+		}
+		System.out.println("avant (le nuage tel quel) : jusqu'à " + String.format(Locale.ROOT, "%.2f", avant) + " bloc sous la cheminée");
+		assertTrue(avant > 0.5, "le vol du nuage tel quel reproduit le défaut de 1.54.11 : " + avant);
+	}
+
+	/**
+	 * La cheminée de la grue est à moins de 1 bloc de l'œil de son pilote en vue à la première personne : aucune vapeur ne
+	 * l'atteint (rien ne naît dans le rayon de l'œil), en marche comme à l'arrêt ; ce qui naît ne descend pas.
+	 */
+	@Test
+	void laVapeurNEntrePasDansLOeilDuPiloteDeLaGrue() throws IOException {
+		Scene sc = scenes().stream().filter(x -> x.id().equals("chariot_grue")).findFirst().orElseThrow();
+		List<double[]> pieds = pieds(sc);
+		double[] eye = {pieds.get(0)[0], pieds.get(0)[1] + OEIL, pieds.get(0)[2]};
+		double proche = Double.MAX_VALUE;
+		for (double[] s : sc.smokes()) {
+			proche = Math.min(proche, Math.sqrt(Math.pow(s[0] - eye[0], 2) + Math.pow(s[1] - eye[1], 2) + Math.pow(s[2] - eye[2], 2)));
+		}
+		assertTrue(proche < 1.2, "la cheminée près de l'œil : " + proche);
+		for (double speed : new double[] {0, sc.walk(), sc.top()}) {
+			Random r = new Random(5);
+			double[] vm = {0, 0, speed};
+			MontureFumeeVue vue = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, eye, vm, new double[] {1, 0}, MontureFumeeVue.RAYON_MIN);
+			for (int i = 0; i < 200; i++) {
+				double[] s = sc.smokes().get(r.nextInt(sc.smokes().size()));
+				double[] p = {s[0] + (r.nextDouble() - 0.5) * 0.1, s[1], s[2] + (r.nextDouble() - 0.5) * 0.1};
+				double vx = (r.nextDouble() - 0.5) * 0.02, vy = 0.06 + 0.05 * Math.min(1, speed / sc.top()), vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
+				MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, MontureFumeeVue.Genre.NUAGE, p[0], p[1], p[2], vx, vy, vz, vm, pieds);
+				if (t != null) {
+					MontureFumeeVue.Genre g = t.blanche() ? MontureFumeeVue.Genre.FUMEE : MontureFumeeVue.Genre.NUAGE;
+					assertTrue(vue.approche(g, p[0], p[1], p[2], t.vx(), t.vy(), t.vz()) >= MontureFumeeVue.RAYON_MIN - 1e-9, "dans l'œil du pilote");
+					assertTrue(vol(p, t, MontureFumeeVue.Genre.NUAGE, vm, pieds)[0] <= 0.02, "elle descend");
+				}
+			}
+			System.out.println(String.format(Locale.ROOT, "grue, œil à %.2f bloc de la cheminée, %.3f b/t : %d effacées sur 200", proche, speed, vue.effacees));
+		}
+	}
+
+	/**
+	 * Toutes les montures qui fument, toutes leurs places prises, au pas et à leur course, vues par leur pilote et par un
+	 * passant : aucune fumée ne descend sous son point de départ. Celles dont la cheminée est loin de leurs cavaliers (le
+	 * fourgon) gardent le nuage du jeu.
+	 */
+	@Test
+	void aucuneFumeeNeDescendVersLesCavaliers() throws IOException {
+		for (Scene sc : scenes()) {
+			List<double[]> pieds = pieds(sc);
+			MontureFumeeVue.Genre genre = MontureFumeeVue.Genre.of(sc.fiche().fumee());
+			boolean steam = genre == MontureFumeeVue.Genre.NUAGE;
+			int blanches = 0, n = 0;
+			double bas = 0;
+			for (double speed : new double[] {sc.walk(), sc.top()}) {
+				for (boolean pilote : new boolean[] {true, false}) {
+					Random r = new Random(23);
+					double[] vm = {0, 0, speed};
+					MontureFumeeVue vue = pilote ? new MontureFumeeVue(genre, sc.eye(), vm, new double[] {1, 0}, MontureFumeeVue.rayon(sc.visee())) : null;
+					double busy = Math.min(1, speed / Math.max(1e-3, sc.top()));
+					for (int i = 0; i < 200; i++) {
+						double[] s = sc.smokes().get(r.nextInt(sc.smokes().size()));
+						double[] p = {s[0] + (r.nextDouble() - 0.5) * 0.1, s[1], s[2] + (r.nextDouble() - 0.5) * 0.1};
+						double vx = (r.nextDouble() - 0.5) * 0.02, vy = steam ? 0.06 + 0.05 * busy : 0.04 + 0.03 * busy, vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
+						MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, genre, p[0], p[1], p[2], vx, vy, vz, vm, pieds);
+						if (t != null) {
+							n++;
+							blanches += t.blanche() ? 1 : 0;
+							bas = Math.max(bas, vol(p, t, genre, vm, pieds)[0]);
+						}
+					}
+				}
+			}
+			String nom = String.format(Locale.ROOT, "%s (%s) : %d lancées dont %d en fumée blanche, descend de %.2f", sc.id(), sc.fiche().fumee(), n, blanches, bas);
+			System.out.println(nom);
+			assertTrue(bas <= 0.02, nom);
+			if (!steam) {
+				assertEquals(0, blanches, nom + " : seule la vapeur change");
+			}
+			if (sc.id().equals("fourgon_blinde")) {
+				assertEquals(0, blanches, nom + " : sa cheminée est loin de ses cavaliers, il garde le nuage");
+			}
+		}
+	}
 }

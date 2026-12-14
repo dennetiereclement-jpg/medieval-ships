@@ -1,5 +1,6 @@
 package fr.medievalships.client.monture;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.List;
@@ -15,6 +16,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.SnowBlock;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.Entity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.DustParticleEffect;
@@ -560,25 +562,40 @@ public final class MontureClientFx {
 		double yawRad = Math.toRadians(m.getYaw());
 		// la fumée suit un peu la monture (la moitié de sa vitesse, blocs par tick) puis traîne derrière
 		double vx = -Math.sin(yawRad) * fwd * 0.5, vz = Math.cos(yawRad) * fwd * 0.5;
-		MontureFumeeVue vue = vuePilote(m, MontureFumeeVue.Genre.of(f.fumee()));
+		MontureFumeeVue.Genre genre = MontureFumeeVue.Genre.of(f.fumee());
+		MontureFumeeVue vue = vuePilote(m, genre);
+		// 1.54.11 (R17) : chez tout le monde, la vapeur qui passerait près des pieds d'un cavalier part en fumée blanche (le
+		// nuage du jeu descendrait jusqu'à eux : la vapeur de la grue tombait au sol)
+		double[] vitesse = vitesse(m);
+		List<double[]> pieds = pieds(m);
 		while (fx.smokeDebt >= 1) {
 			fx.smokeDebt -= 1;
 			double[] s = smokes.get(RANDOM.nextInt(smokes.size()));
 			double[] w = pose.toWorld(s[0] + (RANDOM.nextDouble() - 0.5) * 0.1, s[1], s[2] + (RANDOM.nextDouble() - 0.5) * 0.1);
 			double up = steam ? 0.06 + 0.05 * busy : 0.04 + 0.03 * busy;
 			double px = vx + (RANDOM.nextDouble() - 0.5) * 0.02, pz = vz + (RANDOM.nextDouble() - 0.5) * 0.02;
-			if (vue != null) {
-				double[] t = vue.tir(w[0], w[1], w[2], px, up, pz);
-				if (t == null) {
-					continue;
-				}
-				px = t[0];
-				up = t[1];
-				pz = t[2];
+			MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, genre, w[0], w[1], w[2], px, up, pz, vitesse, pieds);
+			if (t == null) {
+				continue;
 			}
-			world.addParticleClient(kind, w[0], w[1], w[2], px, up, pz);
+			world.addParticleClient(t.blanche() ? ParticleTypes.WHITE_SMOKE : kind, w[0], w[1], w[2], t.vx(), t.vy(), t.vz());
 			particles++;
 		}
+	}
+
+	/** 1.54.11 (R17) : la vitesse de la monture (blocs par tick, dans le monde). */
+	static double[] vitesse(MontureEntity m) {
+		double yawRad = Math.toRadians(m.getYaw()), fwd = m.forwardSpeed();
+		return new double[] {-Math.sin(yawRad) * fwd, 0, Math.cos(yawRad) * fwd};
+	}
+
+	/** 1.54.11 (R17) : les pieds de ses cavaliers (leurs positions), que le nuage du jeu irait chercher. */
+	static List<double[]> pieds(MontureEntity m) {
+		List<double[]> out = new ArrayList<>();
+		for (Entity p : m.getPassengerList()) {
+			out.add(new double[] {p.getX(), p.getY(), p.getZ()});
+		}
+		return out;
 	}
 
 	/**
