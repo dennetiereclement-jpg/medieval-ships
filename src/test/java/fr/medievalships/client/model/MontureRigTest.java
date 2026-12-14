@@ -217,6 +217,52 @@ public class MontureRigTest {
 		assertTrue(MontureRig.boomFor(-90) > 20 && MontureRig.boomFor(90) < -20);
 	}
 
+	/**
+	 * 1.54.10 (R16) : la vergue d'une voile carrée : en travers vent arrière, brassée du côté de la bôme, jamais plus de 32°
+	 * (vent de travers et vent debout) ; continue en passant par le vent arrière. La voile aurique garde la loi de la bôme.
+	 */
+	/** 1.54.10 (R16) : les lueurs : 0,95 au moins (la mécanique à l'arrêt), 1 au plus, elles battent quand elle tourne. */
+	@Test
+	void lesLueursNeSontPlusTernesALArret() {
+		assertEquals(0.95, MontureRig.LUEUR_MIN, 1e-12);
+		double lo = 2, hi = -1;
+		for (double ph = 0; ph < 7; ph += 0.05) {
+			assertEquals(MontureRig.LUEUR_MIN, MontureRig.glowPulse(0, ph), 1e-12, "à l'arrêt, le plancher");
+			for (double e : new double[] {0.3, 1, 2}) {
+				double p = MontureRig.glowPulse(e, ph);
+				assertTrue(p >= MontureRig.LUEUR_MIN - 1e-12 && p <= 1 + 1e-12, e + " " + ph + " : " + p);
+				if (e == 1) {
+					lo = Math.min(lo, p);
+					hi = Math.max(hi, p);
+				}
+			}
+		}
+		assertTrue(hi - lo > 0.02 && hi > 0.999, "en marche, elles battent : " + lo + " à " + hi);
+		assertTrue(255 * MontureRig.LUEUR_MIN >= 242, "la couleur des lueurs à l'arrêt : " + 255 * MontureRig.LUEUR_MIN);
+	}
+
+	@Test
+	void laVergueDUneVoileCarreeResteFaceAuVent() {
+		assertEquals(0, MontureRig.yardFor(1e-9), 1e-6, "vent arrière : la vergue en travers");
+		assertEquals(0, MontureRig.yardFor(-1e-9), 1e-6);
+		assertEquals(-MontureRig.VERGUE_MAX, MontureRig.yardFor(90), 1e-9, "vent de travers venant de la gauche : brassée à 32°");
+		assertEquals(MontureRig.VERGUE_MAX, MontureRig.yardFor(-90), 1e-9);
+		assertEquals(MontureRig.VERGUE_MAX, Math.abs(MontureRig.yardFor(179)), 1e-9, "vent debout : 32° au plus");
+		double prev = Double.NaN;
+		for (double w = -179; w <= 179; w += 0.5) {
+			double y = MontureRig.yardFor(w), b = MontureRig.boomFor(w);
+			assertTrue(Math.abs(y) <= MontureRig.VERGUE_MAX + 1e-9, "au plus 32° : " + w + " → " + y);
+			assertTrue(y * b >= 0, "du côté de la bôme : " + w);
+			assertEquals(Math.signum(b) * Math.min(32, 75 - Math.abs(b)), y, 1e-9, "la loi de la revue : " + w);
+			if (!Double.isNaN(prev)) {
+				assertTrue(Math.abs(y - prev) < 3, "sans saut : " + w + " (" + prev + " → " + y + ")");
+			}
+			prev = y;
+		}
+		assertEquals(MontureRig.yardFor(40), MontureRig.sailFor(MontureFiche.Voile.CARREE, 40), 1e-12);
+		assertEquals(MontureRig.boomFor(40), MontureRig.sailFor(MontureFiche.Voile.AURIQUE, 40), 1e-12);
+	}
+
 	@Test
 	void lesOsAnimesEtLesLueurs() throws IOException {
 		Loaded l = essai("_essai_animal");
