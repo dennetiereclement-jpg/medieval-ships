@@ -4,7 +4,7 @@ qui braquent sur leurs fusees derriere elles. Trois fenetres etroites eclairees 
 sur la tole et sur la porte arriere (aucune banniere pendante), toit en dome de plaques dorees barre d'arceaux de fer
 sombre rivetes, deux cheminees de vapeur, chaine pendue a l'angle arriere, porte arriere a deux battants et cadenas dore.
 A l'avant, un pont bas : banquette du conducteur, caisses arrimees, fanal pose, lanternes allumees aux angles et devant
-la facade de bois ferre, gros pare-chocs renforce.
+la facade de fer (1.53, comme sur la photo), gros pare-chocs renforce.
 
 Attelage : 1 triceratops_mecanique entre de lourds brancards (hitch_0). Places : 5 (seat_0 conducteur sur le pont,
 seat_1 a seat_4 sur les banquettes interieures, face a face, assez bas pour que les tetes restent sous le dome).
@@ -32,9 +32,10 @@ YE = 2.58                    # haut des parois (le dome monte de 0,58 au-dessus)
 YD = 1.26                    # dessus du pont avant
 ZD0 = -2.8                   # avant du pont
 HITCH = (0.0, 0.0, -5.1)
-WINS = (-0.85, 0.05, 0.95)   # fenetres etroites (centre z)
-SLITS = (-0.4, 0.5)          # meurtrieres (centre z)
-YW0, YW1 = 1.98, 2.34        # fenetres
+WINS = (-0.92, 0.05, 1.02)   # 1.53 : trois grandes fenetres, comme sur la photo (centre z)
+WH = 0.31                    # demi-largeur des fenetres
+YW0, YW1 = 1.9, 2.36         # fenetres
+ZJ0, ZJ1 = -0.72, 0.58       # 1.53 : jupes entre les roues seulement, les roues massives se voient
 HEAD = 1.32                  # haut de la tete d'un joueur assis au-dessus du repere seat_*
 # dome (1.50.2) : voute de 7 troncons, de y = YE + 0,1 a YE + 0,58
 
@@ -60,32 +61,34 @@ def build():
     sym(body, "plinthe", XW - 0.02, XW + 0.05, YC, YF + 0.06, ZC0 + 0.02, ZC1 - 0.02, {"all": "ironriv", "up": "iron"})
 
     # -------------------------------------------------- jupes d'acier : elles cachent la moitie haute des roues
-    sym(body, "jupe", XW - 0.08, XW, YJ, YC, ZC0, ZC1, {"all": "darkiron", "out": "steelriv"})
-    sym(body, "jupe_bord", XW, XW + 0.04, YJ, YJ + 0.08, ZC0 + 0.02, ZC1 - 0.02, "ironriv")
-    for z in (-1.3, -0.62, 0.0, 0.62, 1.15):
-        sym(body, "jupe_montant", XW, XW + 0.035, YJ + 0.08, YC, z - 0.04, z + 0.04, "ironriv")
+    # 1.53 : jupe sombre en retrait sous la caisse, entre les roues (la caisse pose sur les roues, comme sur la photo)
+    XJ = XW - 0.14
+    sym(body, "jupe", XJ - 0.08, XJ, YJ + 0.1, YC, ZJ0, ZJ1, "darkiron")
+    sym(body, "jupe_bord", XJ, XJ + 0.04, YJ + 0.1, YJ + 0.18, ZJ0 + 0.02, ZJ1 - 0.02, "ironriv")
+    for z in (ZJ0 + 0.04, -0.07, ZJ1 - 0.04):
+        sym(body, "jupe_montant", XJ, XJ + 0.035, YJ + 0.18, YC, z - 0.04, z + 0.04, "ironriv")
+    # passages de roue : linteau de fer rivete au-dessus de chaque roue
+    for (z0, z1) in ((ZC0, ZJ0), (ZJ1, ZC1)):
+        sym(body, "linteau_roue", XW - 0.08, XW + 0.04, YC - 0.08, YC, z0, z1, "ironriv")
 
     # -------------------------------------------------- parois d'acier a plaques rivetees, fenetres, meurtrieres
-    sym(body, "paroi", XW - 0.08, XW, YF, YE, ZC0, ZC1, {"all": "steel", "up": None})
-    for (y0, y1, mat) in ((YW0 - 0.08, YW0, "steelriv"), (YW1, YW1 + 0.08, "steelriv"), (YE - 0.14, YE, "ironriv")):
-        sym(body, "bande", XW, XW + 0.05, y0, y1, ZC0, ZC1, mat)
+    sym(body, "paroi", XW - 0.08, XW, YF, YE, ZC0, ZC1, {"all": "steel", "out": "steelplate", "up": None})
+    for (y0, y1, mat, ep) in ((YW0 - 0.14, YW0 - 0.06, "steelriv", 0.05), (YW1 + 0.02, YW1 + 0.1, "steelriv", 0.05),
+                              (YE - 0.14, YE, "ironriv", 0.075)):
+        sym(body, "bande", XW, XW + ep, y0, y1, ZC0, ZC1, mat)
     for z in (-1.15, -0.62, -0.18, 0.28, 0.72, 1.25):     # couvre-joints des plaques
-        sym(body, "couvre_joint", XW, XW + 0.04, YF + 0.06, YW0 - 0.08, z - 0.04, z + 0.04, "steelriv")
+        sym(body, "couvre_joint", XW, XW + 0.04, YF + 0.06, YW0 - 0.14, z - 0.04, z + 0.04, "steelriv")
     for zc in WINS:
-        z0, z1 = zc - 0.16, zc + 0.16
+        z0, z1 = zc - WH, zc + WH
         sym(body, "glow_fenetre", XW, XW + 0.025, YW0, YW1, z0, z1, {"all": "darkiron", "out": "glow_window"})
-        sym(body, "cadre_fen", XW, XW + 0.06, YW0, YW1, z0 - 0.05, z0, "ironriv")
-        sym(body, "cadre_fen", XW, XW + 0.06, YW0, YW1, z1, z1 + 0.05, "ironriv")
-        sym(body, "barreau", XW + 0.025, XW + 0.045, YW0, YW1, zc - 0.017, zc + 0.017, "darkiron")
-    for zc in SLITS:
-        sym(body, "glow_meurtriere", XW, XW + 0.02, YW0, YW1, zc - 0.035, zc + 0.035,
-            {"all": "darkiron", "out": "glow_lantern"})
-        sym(body, "cadre_meurtriere", XW, XW + 0.06, YW0, YW1, zc - 0.085, zc - 0.035, "ironriv")
-        sym(body, "cadre_meurtriere", XW, XW + 0.06, YW0, YW1, zc + 0.035, zc + 0.085, "ironriv")
+        sym(body, "cadre_fen", XW, XW + 0.07, YW0 - 0.02, YW1 + 0.02, z0 - 0.06, z0, "ironriv")
+        sym(body, "cadre_fen", XW, XW + 0.07, YW0 - 0.02, YW1 + 0.02, z1, z1 + 0.06, "ironriv")
+        sym(body, "appui_fen", XW, XW + 0.1, YW0 - 0.06, YW0, z0 - 0.04, z1 + 0.04, "gold")
     for sx, face in ((-1, "west"), (1, "east")):
-        L.plaque(m, body, (sx * (XW + 0.05), 1.56, 0.05), 0.5, 0.6, face, "emblem_steel", thick=0.1)
-    # facade de bois ferre, guichet grillage, meurtriere
-    m.box(body, "paroi_av", (-XW + 0.08, YF, ZC0), (XW - 0.08, YE, ZC0 + 0.08), {"all": "dplanks_v", "up": None})
+        L.plaque(m, body, (sx * (XW + 0.05), 1.5, 0.05), 0.5, 0.6, face, "emblem_steel", thick=0.1)
+    # facade (1.53 : de fer a plaques rivetees), guichet grillage, meurtriere
+    m.box(body, "paroi_av", (-XW + 0.08, YF, ZC0), (XW - 0.08, YE, ZC0 + 0.08),
+          {"all": "steel", "north": "steelplate", "up": None})       # 1.53 : facade de fer comme sur la photo
     for (y0, y1) in ((YF, YF + 0.1), (YE - 0.14, YE)):
         m.box(body, "bande_av", (-XW + 0.06, y0, ZC0 - 0.04), (XW - 0.06, y1, ZC0), "ironriv")
     for x in (-0.72, 0.72):
@@ -117,7 +120,7 @@ def build():
     for sx in (-1, 1):
         for (z0, z1) in ((ZC0 - 0.08, ZC0 + 0.06), (ZC1 - 0.06, ZC1 + 0.08)):
             lo, hi = sorted((sx * (XW - 0.06), sx * (XW + 0.09)))
-            m.box(body, "angle", (lo, YJ + 0.02, z0), (hi, YE, z1), "ironriv")
+            m.box(body, "angle", (lo, YC - 0.08, z0), (hi, YE, z1), "ironriv")     # 1.53 : s'arrete au-dessus des roues
 
     # -------------------------------------------------- toit en dome de plaques dorees, arceaux sombres rivetes
     m.box(body, "corniche", (-XW - 0.12, YE, ZC0 - 0.12), (XW + 0.12, YE + 0.1, ZC1 + 0.12), "ironriv")
@@ -137,6 +140,11 @@ def build():
             px, py = pts[k]
             m.cbox(body, "rivet", (px * 0.985, py + 0.005, z), (0.05, 0.05, 0.05), "iron", rot=(0, 0, 45))
     ytop = yd0 + dr
+    for z in (-1.1, -0.38, 0.38, 1.14):             # 1.53 (photo) : anneaux de fer au faite des arceaux
+        m.box(body, "anneau_toit", (-0.1, ytop + 0.07, z - 0.025), (0.1, ytop + 0.11, z + 0.025), "iron")
+        for sx in (-1, 1):
+            lo, hi = sorted((sx * 0.06, sx * 0.1))
+            m.box(body, "anneau_toit", (lo, ytop + 0.03, z - 0.025), (hi, ytop + 0.07, z + 0.025), "iron")
     for i, z in enumerate((-0.74, 0.76)):
         m.box(body, "cheminee_pied", (-0.13, ytop, z - 0.13), (0.13, ytop + 0.06, z + 0.13), "darkiron")
         m.box(body, "cheminee", (-0.09, ytop + 0.06, z - 0.09), (0.09, ytop + 0.32, z + 0.09), "iron")
@@ -258,8 +266,6 @@ def build():
         s = m.marker("seat_%d" % (i + 1), (x, yb + 0.06, z), body)
         s.rot = (0.0, ry, 0.0)
     L.round_posts(m, ('angle', 'coin_toit'))            # 1.50.3 : montants d'angle en quart de rond
-    for sx in (-1, 1):                                  # bas des jupes galbe, rentrant sous la caisse
-        L.galbe(m, body, "galbe", XW, YJ - 0.02, ZC0 + 0.02, ZC1 - 0.02, sx, "steelriv", h=0.26, out=0.03, tuck=0.07)
     for sx in (-1, 1):                                  # arete basse de la corniche abattue
         m.cbox(body, "boudin", (sx * (XW + 0.12), YE + 0.005, (ZC0 + ZC1) / 2), (0.07, 0.07, ZC1 - ZC0 + 0.24),
                "ironriv", rot=(0, 0, 45))
@@ -293,7 +299,7 @@ REQUIRED = ["root", "body", "steer_fl", "steer_fr", "shaft", "hitch_0", "smoke_0
 def cams():
     t = (0.0, 1.7, -0.3)
     return {
-        "ref": L.cam_eye(38, 10.0, 1.3, 4.4, center=(0.0, -0.5), fov=42),
+        "ref": L.cam_eye(62, 9.4, 1.6, 4.0, center=(0.0, -0.3), fov=42),     # 1.53 : angle de la photo
         "views": [
             ("Profil gauche", L.cam(90, 4, 15, t, fov=30)),
             ("Face avant", L.cam(0, 8, 14, t, fov=30)),

@@ -30,7 +30,8 @@ ZWF, ZW = -1.78, -0.42      # passage de roue avant (les roues avant braquent de
 ZB1 = 1.8                   # fond de caisse (face interieure du panneau arriere)
 ZD0, YD = -2.32, 1.1        # avant et dessus du pont avant
 HITCH = (0.0, 0.0, -4.2)
-CZ0, CZ1 = -2.2, 1.9        # longueur de la bache (elle couvre le pont avant)
+CZ0, CZ1 = -2.6, 1.9        # longueur de la bache (1.53 : en auvent au-dessus des lanternes, comme sur la photo)
+CZP = -2.2                  # poteaux d'angle de l'avant (sous l'auvent)
 YW0, YW1 = 1.85, 2.72       # flancs droits de la bache
 XC = 1.12                   # face exterieure des flancs de bache
 RISE = 0.6                  # 1.50.2 : voute de la bache en 7 troncons tournes (sommet exterieur a 3,32)
@@ -84,7 +85,7 @@ def build():
     sym(body, "paroi_pr", XN - 0.06, XN, FL - 0.24, yw, ZWF, ZW, {"all": "dplanks", "up": None})
     sym(body, "coffre_pr", XN - 0.06, XB, yw, YB, ZWF, ZW, {"all": "dplanks", "up": None})
     sym(body, "arc_pr", XB - 0.02, XB + 0.03, yw - 0.03, yw + 0.05, ZWF - 0.02, ZW, "strap")
-    sym(body, "lisse_haute", XB - 0.075, XB + 0.075, YB, YB + 0.08, ZWF - 0.02, ZB1 + 0.1, "beam")
+    sym(body, "lisse_haute", XB - 0.075, XB + 0.075, YB, YB + 0.08, ZWF - 0.02, ZB1 + 0.1, "dstrap")   # 1.53 : clous d'or
     sym(body, "galon", XB, XB + 0.02, 1.06, 1.11, ZW + 0.06, ZB1 - 0.04, "trim")
     for z in (-0.1, 0.9):
         sym(body, "decor", XB, XB + 0.025, 1.14, 1.36, z - 0.12, z + 0.12, {"all": "gold", "out": "gearplate"})
@@ -92,9 +93,9 @@ def build():
     # ranchers, haute ridelle de planches sombres (l'habitacle est clos sous la bache), sabliere sous la bache
     ysa = YW0 - 0.08
     for z in BOWS + (ZB1 - 0.06,):
-        sym(body, "rancher", XB - 0.04, XB + 0.08, YB + 0.08, ysa, z - 0.06, z + 0.06, "beam")
-    sym(body, "ridelle", XB - 0.08, XB - 0.04, YB + 0.08, ysa, CZ0 + 0.56, ZB1, "dplanks")
-    sym(body, "sabliere", XB - 0.08, XC - 0.06, ysa, YW0, CZ0 + 0.05, CZ1, "dbeam")
+        sym(body, "rancher", XB - 0.04, XB + 0.08, YB + 0.08, ysa, z - 0.06, z + 0.06, "dstrap")
+    sym(body, "ridelle", XB - 0.08, XB - 0.04, YB + 0.08, ysa, CZP + 0.56, ZB1, "dplanks")
+    sym(body, "sabliere", XB - 0.08, XC - 0.06, ysa, YW0, CZ0 + 0.05, CZ1, "dstrap")
     # tablette exterieure et marchandises arrimees sous la bache
     sym(body, "tablette", XB + 0.075, 1.2, YB, YB + 0.08, ZWF + 0.12, ZB1 + 0.05, "beam")
     for z in (-0.3, 0.3):
@@ -145,7 +146,7 @@ def build():
     # medaillon dore en haut de la face avant de la bache
     m.box(body, "medaillon", (-0.15, 2.97, CZ0 - 0.03), (0.15, 3.18, CZ0), {"all": "gold", "north": "medallion"})
     # cadre de bois en retrait sous l'auvent : poteaux, linteau, cle doree, joues
-    za = CZ0 + 0.48
+    za = CZP + 0.48
     sym(body, "cadre_pot", 0.72, 0.88, YB + 0.08, YW1 - 0.06, za - 0.08, za + 0.08, "beam")
     for y in (1.6, 2.26):
         sym(body, "cadre_bague", 0.7, 0.9, y, y + 0.07, za - 0.1, za + 0.1, "gold")
@@ -178,21 +179,21 @@ def build():
     m.box(body, "coussin_cocher", (-0.7, bench_y - 0.04, zb - 0.19), (0.7, bench_y + 0.03, zb + 0.18), "cushion")
     m.box(body, "dossier_cocher", (-0.7, bench_y + 0.03, zb + 0.18), (0.7, bench_y + 0.42, zb + 0.24), "beam")
     m.box(body, "repose_pieds", (-0.6, YD, -2.0), (0.6, YD + 0.1, -1.92), "beam")
-    # traverse de tete sous le bord avant de la bache : six lanternes pendues au-dessus du pont
+    # traverse de tete sous le bord avant de la bache
     yr = ysa
     zr = CZ0
     m.box(body, "traverse_tete", (-XC + 0.06, yr, zr - 0.05), (XC - 0.06, YW0, zr + 0.05), "brassb")
     sym(body, "tete_bout", XC - 0.06, XC + 0.01, yr - 0.02, YW0, zr - 0.07, zr + 0.07, "gold")
     # poteaux d'angle de l'avant, du pont au plafond de la bache, bagues dorees
-    sym(body, "poteau_av", 0.9, 1.04, YD + 0.06, YW1 - 0.06, CZ0 + 0.05, CZ0 + 0.19, "beam")
+    sym(body, "poteau_av", 0.9, 1.04, YD + 0.06, YW1 - 0.06, CZP + 0.05, CZP + 0.19, "beam")
     for y in (1.3, 2.3):
-        sym(body, "bague_av", 0.88, 1.06, y, y + 0.06, CZ0 + 0.03, CZ0 + 0.21, "gold")
-    # potences de fer des deux lanternes laterales
-    xl, zl = 1.45, CZ0 + 0.3
-    sym(body, "potence", XC - 0.06, xl + 0.03, ysa, ysa + 0.06, zl - 0.03, zl + 0.03, "darkiron")
-    hooks = [(-0.5, zr), (-0.17, zr), (0.17, zr), (0.5, zr), (-xl, zl), (xl, zl)]
+        sym(body, "bague_av", 0.88, 1.06, y, y + 0.06, CZP + 0.03, CZP + 0.21, "gold")
+    # 1.53 (photo) : six grosses lanternes en rang sous l'auvent de la bache, pendues a la traverse de tete, assez
+    # loin devant les poteaux pour se balancer librement
+    yl, zl = yr, zr
+    hooks = [(x, zl) for x in (-0.93, -0.56, -0.19, 0.19, 0.56, 0.93)]
     for i, (x, z) in enumerate(hooks):
-        lb, top = L.lantern(m, body, i, (x, yr, z), w=0.24, gh=0.27, drop=0.0, ring=True)
+        lb, top = L.lantern(m, body, i, (x, yl, z), w=0.26, gh=0.3, drop=0.0, ring=True)
         m.marker("smoke_%d" % i, top + [0, 0.04, 0], body)
 
     # -------------------------------------------------- trains et roues
@@ -232,7 +233,7 @@ def build():
                   "iron")
         lo, hi = sorted((sx * 0.6, sx * 0.64))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
-    pal = at(0.2)                                     # 1.50.1 : recule, sous la queue du chameau
+    pal = at(0.1)       # 1.50.1 : recule, sous la queue du chameau ; 1.53 : encore, hors de portee des pattes arriere
     m.box(shaft, "palonnier", (-0.66, pal[1] - 0.06, pal[2] - 0.06), (0.66, pal[1] + 0.06, pal[2] + 0.06), "beam")
     m.marker("hitch_0", HITCH, root)
 
@@ -274,7 +275,7 @@ REQUIRED = ["root", "body", "seat_0", "seat_1", "seat_2", "seat_3", "steer_fl", 
 def cams():
     t = (0.0, 1.6, -0.2)
     return {
-        "ref": L.cam_eye(56, 9.0, 1.4, 5.0, center=(0.0, -0.3), fov=42),
+        "ref": L.cam_eye(50, 8.8, 2.1, 1.5, center=(0.0, -0.4), fov=40),     # 1.53 : angle de la photo
         "views": [
             ("Profil gauche", L.cam(90, 4, 14, t, fov=30)),
             ("Face avant", L.cam(0, 8, 13, t, fov=30)),

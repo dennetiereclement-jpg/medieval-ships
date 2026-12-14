@@ -38,7 +38,7 @@ PAL = dict(
     brass=rgb("b48a40"), brass_l=rgb("d8b064"), brass_d=rgb("6e5a2c"),   # 1.50.3 : laiton patine
     iron=rgb("6e6a64"), iron_l=rgb("9c968c"), iron_ll=rgb("c4bdb0"), iron_d=rgb("46423e"), iron_dd=rgb("2a2826"),
     rust=rgb("8a5a30"),
-    steel=rgb("b8ae94"), steel_l=rgb("d6cdb4"), steel_d=rgb("887c66"), steel_dd=rgb("564c40"),
+    steel=rgb("9a8f78"), steel_l=rgb("bcb198"), steel_d=rgb("6c624f"), steel_dd=rgb("40382d"),   # 1.53 : fer plus sombre (photo)
     canvas=rgb("f0d6a0"), canvas_l=rgb("fcecc4"), canvas_d=rgb("d6b47c"), canvas_s=rgb("b08a56"),
     red=rgb("962418"), red_l=rgb("c03c26"), red_d=rgb("5e140c"), red_dd=rgb("3c0c08"),
     glow=rgb("ffc860"), glow_l=rgb("fff0b8"), glow_d=rgb("e88a2c"), glow_w=rgb("fffbe8"),
@@ -359,6 +359,23 @@ def p_steelriv(cv):
             cv.rivet(x, y, PAL["steel_l"], rgb("e0d8c4"), PAL["steel_dd"])
 
 
+def p_steelplate(cv):
+    """1.53 (photo) : grande plaque de fer du fourgon, bord sombre, rivets serres tout autour, reflet en haut."""
+    p_steel(cv)
+    w, h = cv.w, cv.h
+    cv.rect(0, 0, w, 1, PAL["steel_dd"])
+    cv.rect(0, h - 1, w, h, PAL["steel_dd"])
+    cv.rect(0, 0, 1, h, PAL["steel_dd"])
+    cv.rect(w - 1, 0, w, h, PAL["steel_dd"])
+    cv.rect(1, 1, w - 1, 2, PAL["steel_l"])
+    for x in range(4, w - 2, 6):
+        cv.rivet(x, 3, PAL["steel_l"], rgb("e0d8c4"), PAL["steel_dd"])
+        cv.rivet(x, h - 5, PAL["steel_l"], rgb("e0d8c4"), PAL["steel_dd"])
+    for y in range(10, h - 6, 6):
+        cv.rivet(3, y, PAL["steel_l"], rgb("e0d8c4"), PAL["steel_dd"])
+        cv.rivet(w - 5, y, PAL["steel_l"], rgb("e0d8c4"), PAL["steel_dd"])
+
+
 def p_gold(cv):
     """1.51 : laiton dore propre, demi-tons doux, reflet franc sur l'arete haute, ombre en bas."""
     _metal(cv, PAL["gold"], PAL["gold_l"], PAL["gold_d"], k=3.0, pits=0.012)
@@ -385,6 +402,20 @@ def p_brassplate(cv):
         cv.a[:, (x + 1) % cv.w, :3] = mix(PAL["gold_d"], PAL["gold"], 0.4)
         for y in range(4, cv.h, 8):
             cv.rivet(x + 3, y, PAL["gold_l"], PAL["gold_ll"], PAL["gold_dd"])
+    # 1.53 (photo) : volutes gravees au milieu de chaque plaque (deux crosses affrontees et une tige)
+    for x0 in range(0, cv.w, 32):
+        for y0 in range(0, cv.h, 32):
+            cx, cy = x0 + 16, y0 + 16
+            for t in np.linspace(0, 1.6 * math.pi, 40):
+                r = 2.0 + 1.6 * t
+                for sgn in (-1, 1):
+                    px = cx + sgn * (6 - r * math.cos(t))
+                    py = cy - 3 + r * math.sin(t) * 0.8
+                    cv.blend(int(px), int(py), PAL["gold_dd"], 0.75)
+                    cv.blend(int(px), int(py) + 1, PAL["gold_ll"], 0.35)
+            for yy in range(cy - 2, cy + 9):
+                cv.blend(cx, yy, PAL["gold_dd"], 0.7)
+                cv.blend(cx + 1, yy, PAL["gold_ll"], 0.3)
     _edge_shade(cv, top=0.2, bottom=0.18)
 
 
@@ -475,26 +506,41 @@ def p_rim(cv):
 
 
 def p_rimseg(cv):
-    """Flanc d'un troncon de jante (1.51, comme la photo) : bandage de fer sombre a l'exterieur (haut de la face, reflet
-    sur l'arete, boulon a reflet) et jante de bois dore a l'interieur (fil du bois en long, joint sombre)."""
+    """Flanc d'un crampon de jante (1.53, gros plan des photos) : fer sombre d'un bloc, reflet sur l'arete exterieure,
+    ombre sur l'arete interieure, gros boulon a reflet au milieu, joints sombres aux bouts."""
     w, h = cv.w, cv.h
-    k = max(2, int(round(h * 0.55)))                 # part du bandage de fer
-    _metal(cv, PAL["iron_d"], PAL["iron"], PAL["iron_dd"], k=3.0, pits=0.02)
-    rng = cv.rng
-    for j in range(k, h):                            # jante de bois : fil en long, clair en haut, sombre en bas
-        t = (j - k) / max(1, h - k - 1)
+    _metal(cv, PAL["iron"], PAL["iron_l"], PAL["iron_d"], k=3.0, pits=0.02)
+    for j in range(h):                               # degrade : clair dehors (haut de la face), sombre dedans
+        t = j / max(1, h - 1)
         for i in range(w):
-            c = mix(PAL["wood_l"], PAL["wood_d"], 0.15 + 0.55 * t)
-            if rng.random() < 0.25:
-                c = mix(c, PAL["wood_d"], 0.35)
-            cv.px(i, j, c)
-    cv.rect(0, 0, w, 1, PAL["iron_l"])               # reflet de l'arete du bandage
-    cv.rect(0, k - 1, w, k, PAL["iron_dd"])          # joint fer / bois
-    cv.rect(0, h - 1, w, h, PAL["wood_dd"])
+            cv.blend(i, j, PAL["iron_d"], 0.45 * t)
+    cv.rect(0, 0, w, 1, PAL["iron_ll"])              # reflet de l'arete exterieure
+    cv.rect(0, 1, w, 2, PAL["iron_l"])
+    cv.rect(0, h - 1, w, h, PAL["iron_dd"])
     cv.rect(0, 0, 1, h, PAL["iron_dd"])
     cv.rect(w - 1, 0, w, h, PAL["iron_dd"])
-    if k >= 3:
-        cv.rivet(w // 2 - 1, max(0, k // 2 - 1), PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
+    cv.rivet(w // 2 - 1, h // 2 - 1, PAL["iron_l"], PAL["iron_ll"], PAL["iron_dd"])
+
+
+def p_rimseg2(cv):
+    """Flanc d'un troncon de jante en retrait, entre deux crampons : fer plus sombre, sans boulon."""
+    w, h = cv.w, cv.h
+    _metal(cv, PAL["iron_d"], PAL["iron"], PAL["iron_dd"], k=3.0, pits=0.02)
+    cv.rect(0, 0, w, 1, PAL["iron"])
+    cv.rect(0, h - 1, w, h, PAL["iron_dd"])
+
+
+def p_gspoke(cv):
+    """Rayon de laiton dore (bande verticale) : reflet franc au milieu, aretes sombres."""
+    w, h = cv.w, cv.h
+    _metal(cv, PAL["gold"], PAL["gold_l"], PAL["gold_d"], k=3.0, pits=0.01)
+    for j in range(h):
+        for i in range(w):
+            x = (i + 0.5) / w - 0.5
+            if abs(x) > 0.36:
+                cv.blend(i, j, PAL["gold_dd"], 0.6)
+            elif -0.2 < x < 0.02:
+                cv.blend(i, j, PAL["gold_ll"], 0.5)
 
 
 def p_hubcap(cv):
@@ -1076,7 +1122,7 @@ MATERIALS = {
     "dplanks": (128, 64, p_dplanks), "dplanks_v": (64, 128, p_dplanks_v),
     "floor": (128, 64, p_floor),
     "canvas": (128, 128, p_canvas), "canvas_in": (64, 64, p_canvas_in),
-    "steel": (128, 64, p_steel), "steelriv": (64, 64, p_steelriv),
+    "steel": (128, 64, p_steel), "steelriv": (64, 64, p_steelriv), "steelplate": (64, 48, p_steelplate),
     "brassplate": (128, 64, p_brassplate),
     "iron": (64, 64, p_iron), "ironriv": (64, 64, p_ironriv), "darkiron": (32, 32, p_darkiron),
     "gold": (32, 32, p_gold), "brass": (32, 32, p_brass), "copper": (32, 32, p_copper),
@@ -1088,7 +1134,8 @@ MATERIALS = {
     "trimriv_h": (64, 8, p_trimriv_h), "trimriv_v": (8, 64, p_trimriv_v),
     "brass_h": (64, 6, p_brass_h), "brass_v": (6, 64, p_brass_v),
     "dstrap_h": (64, 8, p_dstrap_h), "dstrap_v": (8, 64, p_dstrap_v),
-    "rim": (16, 8, p_rim), "rimseg": (16, 8, p_rimseg), "spoke": (6, 32, p_spoke),
+    "rim": (16, 8, p_rim), "rimseg": (16, 8, p_rimseg), "rimseg2": (16, 8, p_rimseg2), "spoke": (6, 32, p_spoke),
+    "gspoke": (6, 32, p_gspoke),
     "end": (16, 16, p_end), "dend": (16, 16, p_dend),
     "hubcap": (16, 16, p_hubcap), "hubface": (24, 24, p_hubface),
     "cushion": (32, 32, p_cushion), "redcloth": (32, 32, p_redcloth), "curtain": (12, 32, p_curtain),

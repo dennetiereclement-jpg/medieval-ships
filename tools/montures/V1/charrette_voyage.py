@@ -94,37 +94,51 @@ def build():
                  "emblem_wood")
 
     # -------------------------------------------------- toit sur quatre poteaux
-    yt = 2.32
-    for (x, z) in [(-0.74, -0.44), (0.74, -0.44), (-0.74, 1.0), (0.74, 1.0)]:
-        L.post(m, body, x, z, (y1 + 0.06) if z < 0 else (y2 + 0.06), yt, s=0.13, mat="lbeam")
+    # 1.53 (gros plan de la photo) : poteaux epais de bois clair a bagues d'or, toit de grosses poutres sombres
+    # empilees (sablieres, chevrons, faitage), bouts coiffes de fer rivete, coin avant gauche dore
+    yt = 2.3
+    for (x, z) in [(-0.72, -0.44), (0.72, -0.44), (-0.72, 1.0), (0.72, 1.0)]:
+        L.post(m, body, x, z, (y1 + 0.06) if z < 0 else (y2 + 0.06), yt, s=0.19, mat="lbeam", capsize=0.06)
     for sx in (-1, 1):
-        m.box(body, "sabliere", (sx * 0.74 - 0.08, yt, -1.72), (sx * 0.74 + 0.08, yt + 0.16, 1.18), "dbeam")
+        m.box(body, "sabliere", (sx * 0.74 - 0.11, yt, -1.74), (sx * 0.74 + 0.11, yt + 0.2, 1.2), "dbeam")
     for z in (-1.62, -0.44, 0.28, 1.0):
-        x0 = -1.14 if z == -1.62 else -0.98
-        x1 = 0.98
-        m.box(body, "chevron", (x0, yt + 0.16, z - 0.08), (x1, yt + 0.32, z + 0.08), "dbeam")
-    m.box(body, "chevron_m", (-0.98, yt + 0.16, -1.11), (0.98, yt + 0.32, -0.95), "dbeam")
-    m.box(body, "toit", (-0.9, yt + 0.32, -1.76), (0.9, yt + 0.38, 1.22), "dplanks")
-    m.box(body, "faitage", (-0.09, yt + 0.38, -1.78), (0.09, yt + 0.5, 1.24), "dbeam")
-    for x in (-0.5, 0.5):
-        m.box(body, "latte", (x - 0.06, yt + 0.38, -1.72), (x + 0.06, yt + 0.43, 1.18), "dbeam")
+        x0 = -1.3 if z == -1.62 else -0.98
+        m.box(body, "chevron", (x0, yt + 0.2, z - 0.11), (0.98, yt + 0.4, z + 0.11), "dbeam")
+    m.box(body, "chevron_m", (-0.98, yt + 0.2, -1.14), (0.98, yt + 0.4, -0.92), "dbeam")
+    m.box(body, "toit", (-0.9, yt + 0.4, -1.78), (0.9, yt + 0.48, 1.24), "dplanks")
+    m.box(body, "faitage", (-0.12, yt + 0.48, -1.8), (0.12, yt + 0.62, 1.26), "dbeam")
+    for x in (-0.52, 0.52):
+        m.box(body, "latte", (x - 0.08, yt + 0.48, -1.74), (x + 0.08, yt + 0.56, 1.2), "dbeam")
     # jambes de force des sablieres en porte-a-faux
     for sx in (-1, 1):
-        m.beam(body, "jambe", (sx * 0.74, yt - 0.42, -0.46), (sx * 0.74, yt + 0.02, -1.05), 0.08, 0.08, "dbeam")
+        m.beam(body, "jambe", (sx * 0.72, yt - 0.44, -0.46), (sx * 0.72, yt + 0.02, -1.05), 0.1, 0.1, "dbeam")
     for sx in (-1, 1):
         for z in (-1.62, 1.0):
-            m.box(body, "equerre", (sx * 0.74 - 0.105, yt - 0.03, z - 0.105),
-                  (sx * 0.74 + 0.105, yt + 0.19, z + 0.105), "ironriv")
+            m.box(body, "equerre", (sx * 0.74 - 0.14, yt - 0.04, z - 0.13),
+                  (sx * 0.74 + 0.14, yt + 0.24, z + 0.13), "ironriv")
         for z in (-0.44, 0.28):
-            m.box(body, "equerre", (sx * 0.74 - 0.105, yt + 0.02, z - 0.105), (sx * 0.74 + 0.105, yt + 0.12,
-                                                                               z + 0.105), "ironriv")
-    for (x, z) in ((-1.14, -1.62), (0.98, -1.62), (-0.98, 1.0), (0.98, 1.0), (-0.98, -0.44), (0.98, -0.44),
+            m.box(body, "equerre", (sx * 0.74 - 0.13, yt + 0.03, z - 0.13), (sx * 0.74 + 0.13, yt + 0.16,
+                                                                             z + 0.13), "ironriv")
+    for (x, z) in ((-1.3, -1.62), (0.98, -1.62), (-0.98, 1.0), (0.98, 1.0), (-0.98, -0.44), (0.98, -0.44),
                    (-0.98, 0.28), (0.98, 0.28), (-0.98, -1.03), (0.98, -1.03)):
         sx = 1 if x > 0 else -1
-        m.box(body, "embout", (x - 0.06 * (sx < 0), yt + 0.14, z - 0.1),
-              (x + 0.06 * (sx > 0), yt + 0.34, z + 0.1), "iron" if abs(z) < 0.5 or abs(z + 1.03) < 0.1 else "gold")
+        m.box(body, "embout", (x - 0.07 * (sx < 0), yt + 0.17, z - 0.13),
+              (x + 0.07 * (sx > 0), yt + 0.43, z + 0.13), "iron" if abs(z) < 0.5 or abs(z + 1.03) < 0.1 else "gold")
+    for sx in (-1, 1):                      # bouts des sablieres coiffes de fer
+        for z in (-1.74, 1.2):
+            m.box(body, "embout_s", (sx * 0.74 - 0.165, yt - 0.02, z - 0.07 * (z < 0)),
+                  (sx * 0.74 + 0.165, yt + 0.22, z + 0.07 * (z > 0)), "ironriv")
+    # coin avant gauche dore (comme sur la photo) et volutes d'or sous les sablieres
+    m.box(body, "coin_toit", (-1.4, yt + 0.36, -1.78), (-1.12, yt + 0.54, -1.46), "gold")
+    for sx in (-1, 1):
+        for z in (-0.44, 1.0):
+            for dz in (-1, 1):
+                if z == 1.0 and dz > 0:
+                    continue
+                m.beam(body, "volute", (sx * 0.72, yt - 0.2, z + dz * 0.1), (sx * 0.72, yt, z + dz * 0.3),
+                       0.05, 0.05, "gold")
     # lanterne pendue au bout du chevron avant gauche (toit en porte-a-faux)
-    lb, top = L.lantern(m, body, 0, (-1.1, yt + 0.16, -1.62), w=0.38, gh=0.42, drop=0.16)
+    lb, top = L.lantern(m, body, 0, (-1.27, yt + 0.2, -1.62), w=0.38, gh=0.42, drop=0.12)
     m.marker("smoke_0", top + [0, 0.12, 0], body)
 
     # -------------------------------------------------- garde-boue de fer au-dessus des roues
@@ -148,9 +162,13 @@ def build():
     m.box(shaft, "volee", (-0.58, 0.3, zv - 0.06), (0.58, 0.42, zv + 0.06), "beam")
     tipz = HITCH[2] - 0.7
     for sx in (-1, 1):
-        a = np.array([sx * 0.5, 0.36, zv])          # evases : les genoux du cheval passent entre les brancards
-        b = np.array([sx * 0.94, 0.86, tipz])
-        at = L.bent_beam(m, shaft, "brancard", a, b, (0, 0.12, 0), 0.11, 0.12, "lbeam")   # 1.50.2 : cintres
+        # 1.53 : coudes juste devant la volee puis evases, les sabots et jarrets du cheval 1.52 (jambes ecartees)
+        # passent entre les brancards ; la volee reste etroite et ne balaie pas la jupe en virage
+        a = np.array([sx * 0.5, 0.34, zv])
+        k = np.array([sx * 0.76, 0.35, zv - 0.27])
+        b = np.array([sx * 1.0, 0.86, tipz])
+        m.beam(shaft, "brancard", a, k + (k - a) * 0.12, 0.14, 0.15, "lbeam")
+        at = L.bent_beam(m, shaft, "brancard", k, b, (0, 0.12, 0), 0.14, 0.15, "lbeam")   # 1.53 : plus epais
         lo, hi = sorted((sx * 0.58, sx * 0.62))
         m.box(shaft, "embout_volee", (lo, 0.28, zv - 0.08), (hi, 0.44, zv + 0.08), "gold")
         m.box(shaft, "bout", (b[0] - 0.075, b[1] - 0.075, b[2] - 0.09), (b[0] + 0.075, b[1] + 0.075, b[2] + 0.03),
@@ -159,8 +177,11 @@ def build():
         m.box(shaft, "pied", (b[0] - 0.08, 0.0, b[2] + 0.02), (b[0] + 0.08, 0.08, b[2] + 0.18), "dbeam")
         m.box(shaft, "frette", (b[0] - 0.07, 0.48, b[2] + 0.03), (b[0] + 0.07, 0.54, b[2] + 0.17), "iron")
         m.box(shaft, "frette", (b[0] - 0.07, 0.16, b[2] + 0.03), (b[0] + 0.07, 0.22, b[2] + 0.17), "iron")
-    pal = at((-1.45 - zv) / (tipz - zv))   # palonnier sous le pare-choc, devant la queue du cheval
-    m.box(shaft, "palonnier", (-0.62, pal[1] - 0.055, pal[2] - 0.05), (0.62, pal[1] + 0.055, pal[2] + 0.05), "beam")
+        for t in (0.3, 0.62):                       # 1.53 : bagues dorees sur les brancards
+            p = at(t)
+            m.box(shaft, "bague_br", (p[0] - 0.09, p[1] - 0.09, p[2] - 0.035), (p[0] + 0.09, p[1] + 0.09, p[2] + 0.035),
+                  "gold")
+    m.box(shaft, "palonnier", (-0.6, 0.31, -1.46), (0.6, 0.42, -1.36), "beam")     # derriere les sabots au pas
     m.marker("hitch_0", HITCH, root)
 
     # -------------------------------------------------- places
@@ -194,7 +215,7 @@ REQUIRED = ["root", "body", "seat_0", "seat_1", "wheel_l", "wheel_r", "shaft", "
 def cams():
     t = (0.0, 1.25, -0.6)
     return {
-        "ref": L.cam_eye(64, 8.6, 1.35, 3.5, center=(0.0, -1.1), fov=42),
+        "ref": L.cam_eye(68, 8.4, 1.75, 2.5, center=(0.3, -0.5), fov=42),    # 1.53 : angle de la photo
         "views": [
             ("Profil gauche", L.cam(90, 4, 11, t, fov=30)),
             ("Face avant", L.cam(0, 8, 11, t, fov=30)),

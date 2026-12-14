@@ -26,12 +26,12 @@ XB = 0.86                   # flancs de la caisse basse
 XN = 0.62                   # flancs etroits des passages de roue avant
 ZW0, ZW1 = -2.0, -0.72      # passage de roue avant
 ZC0, ZC1 = -2.0, -0.45      # poste de conduite
-YC = 2.05                   # toit du poste
+YC = 1.62                   # 1.53 : bloc moteur bas (comme sur la photo), le conducteur est assis dessus
 ZB1 = 2.05                  # arriere du plateau
 HITCH = (0.0, 0.0, -4.3)
-CRANE = (0.0, 0.3)          # pied de la grue (x, z)
+CRANE = (0.0, 0.75)         # pied de la grue (x, z) ; 1.53 : recule, la grue est a l'arriere du long plateau
 YA = 3.0                    # bras de la grue
-ZH = 2.0                    # crochet
+ZH = 2.55                   # crochet ; 1.53 : la caisse pend derriere le plateau, comme sur la photo
 
 
 def build():
@@ -79,9 +79,9 @@ def build():
     L.crate(m, body, (-0.66, YP + 0.2, -0.2), (0.4, 0.4, 0.4))
     L.crate(m, body, (-0.64, YP + 0.55, -0.22), (0.3, 0.3, 0.3), yaw=12)
     L.crate(m, body, (0.62, YP + 0.17, -0.22), (0.34, 0.34, 0.34))
-    L.barrel(m, body, (0.62, YP + 0.15, 0.62), 0.14, 0.3)
-    L.sack(m, body, (-0.78, YP, 0.76), (-0.38, YP + 0.2, 1.1))
-    m.box(body, "corde", (0.36, YP, 1.0), (0.82, YP + 0.1, 1.46), "rope")
+    L.barrel(m, body, (-0.62, YP + 0.15, 1.22), 0.14, 0.3)
+    L.sack(m, body, (-0.8, YP, 1.5), (-0.4, YP + 0.2, 1.84))
+    m.box(body, "corde", (0.42, YP, 1.25), (0.86, YP + 0.1, 1.7), "rope")
     # citerne rouge a l'angle arriere droit
     tz, tx = ZB1 + 0.2, 0.74
     m.cbox(body, "citerne", (tx, 0.95, tz), (0.32, 0.86, 0.32), {"all": ("panel_red", "stretch", {}),
@@ -94,24 +94,22 @@ def build():
     for y in (0.75, 1.15):
         m.box(body, "patte_citerne", (tx - 0.04, y, ZB1), (tx + 0.04, y + 0.06, tz - 0.12), "darkiron")
 
-    # -------------------------------------------------- poste de conduite
-    sym(body, "paroi_poste", 0.9, 0.98, YP, YC, ZC0, -1.5, {"all": "planks_v", "up": None})
-    sym(body, "paroi_poste_ar", 0.9, 0.98, YP, YC, -0.8, ZC1, {"all": "planks_v", "up": None})
+    # -------------------------------------------------- bloc moteur bas a l'avant (1.53, gros plan de la photo)
+    # plus de cabine vitree : un bloc de planches ferre, a montants sombres et ornements d'or, porte la mecanique (tubes,
+    # pistons, cheminee) ; la banquette du conducteur est posee dessus, a l'arriere du bloc
+    sym(body, "paroi_poste", 0.9, 0.98, YP, YC, ZC0, ZC1, {"all": "planks_v", "up": None})
     m.box(body, "facade", (-0.9, YP, ZC0), (0.9, YC, ZC0 + 0.08), {"all": "planks_v", "up": None})
     m.box(body, "dos_poste", (-0.9, YP, ZC1 - 0.08), (0.9, YC, ZC1), {"all": "planks_v", "up": None})
-    m.box(body, "vitre_av", (-0.6, 1.62, ZC0 - 0.02), (0.6, 1.92, ZC0), {"all": "gold", "north": "glow_window"})
-    for (x0, x1, y0, y1) in ((-0.64, 0.64, 1.58, 1.62), (-0.64, 0.64, 1.92, 1.96), (-0.64, -0.6, 1.62, 1.92),
-                             (0.6, 0.64, 1.62, 1.92), (-0.02, 0.02, 1.62, 1.92)):
-        m.box(body, "cadre_vitre", (x0, y0, ZC0 - 0.05), (x1, y1, ZC0), "trim")
-    sym(body, "linteau_porte", 0.9, 0.98, YC - 0.14, YC, -1.5, -0.8, "beam")
-    for (z0, z1) in ((ZC0 - 0.04, ZC0 + 0.1), (-1.56, -1.44), (-0.86, -0.74), (ZC1 - 0.1, ZC1 + 0.04)):
+    for (z0, z1) in ((ZC0 - 0.04, ZC0 + 0.1), (-1.3, -1.18), (ZC1 - 0.1, ZC1 + 0.04)):
         sym(body, "montant", 0.88, 1.02, YP, YC, z0, z1, "dbeam")
-    m.box(body, "corniche", (-1.06, YC, ZC0 - 0.1), (1.06, YC + 0.1, ZC1 + 0.1), "dbeam")
-    m.box(body, "toit_poste", (-1.0, YC + 0.1, ZC0 - 0.04), (1.0, YC + 0.16, ZC1 + 0.04), "dplanks")
+    sym(body, "ornement", 0.98, 1.0, YP + 0.03, YC - 0.03, -1.84, -1.4, {"all": "gold", "out": "gearplate"})
+    sym(body, "ornement", 0.98, 1.0, YP + 0.03, YC - 0.03, -1.08, -0.6, {"all": "gold", "out": "gearplate"})
+    m.box(body, "corniche", (-1.06, YC, ZC0 - 0.1), (1.06, YC + 0.08, ZC1 + 0.1), "dbeam")
+    m.box(body, "toit_poste", (-1.0, YC + 0.08, ZC0 - 0.04), (1.0, YC + 0.14, ZC1 + 0.04), "dplanks")
     for sx in (-1, 1):
         for z in (ZC0 - 0.1, ZC1 + 0.1):
             lo, hi = sorted((sx * 1.0, sx * 1.1))
-            m.box(body, "angle_dore", (lo, YC - 0.03, z - 0.05), (hi, YC + 0.13, z + 0.05), "gold")
+            m.box(body, "angle_dore", (lo, YC - 0.05, z - 0.05), (hi, YC + 0.13, z + 0.05), "gold")
     # calandre de fer et pare-choc dore
     m.box(body, "calandre", (-0.7, YL + 0.06, ZC0 - 0.04), (0.7, YP - 0.1, ZC0), {"all": "darkiron", "north": "grille"})
     m.box(body, "pare_choc", (-1.04, 0.6, -2.34), (1.04, 0.92, ZC0 - 0.04), {"all": "iron", "up": "ironriv"})  # 1.50.2 : releve
@@ -120,64 +118,74 @@ def build():
     for sx in (-1, 1):
         lo, hi = sorted((sx * 1.04, sx * 1.14))
         m.box(body, "embout_pc", (lo, 0.46, -2.38), (hi, 0.96, ZC0 - 0.04), "gold")
-    # banquette du conducteur
+    # banquette du conducteur sur le bloc, dossier bas
     bench_y = 1.86
-    m.box(body, "caisson_banc", (-0.8, YP, -0.86), (0.8, bench_y - 0.1, -0.52), "planks_v")
-    m.box(body, "banc", (-0.82, bench_y - 0.1, -0.88), (0.82, bench_y - 0.04, -0.5), "lbeam")
+    yb = YC + 0.14
+    m.box(body, "banc", (-0.82, yb, -0.88), (0.82, bench_y - 0.04, -0.5), "lbeam")
     m.box(body, "coussin", (-0.78, bench_y - 0.04, -0.85), (0.78, bench_y + 0.03, -0.54), "cushion")
-    m.box(body, "tableau", (-0.6, YP, -1.95), (0.6, 1.58, -1.75), {"all": "planks", "up": "brass"})
-    for x in (-0.3, 0.3):
-        m.box(body, "manometre", (x - 0.08, 1.58, -1.93), (x + 0.08, 1.74, -1.9), {"all": "brass", "south": "gauge"})
-    m.box(body, "levier", (0.45, 1.58, -1.85), (0.49, 1.92, -1.81), "iron")
-    m.box(body, "levier_bout", (0.43, 1.92, -1.87), (0.51, 1.98, -1.79), "gold")
-    # mecanique sur le toit : tubes de laiton, pistons, cheminee
-    yt = YC + 0.16
-    for z in (-1.62, -1.2):
+    m.box(body, "dossier", (-0.8, yb, -0.5), (0.8, bench_y + 0.3, -0.44), "beam")
+    m.box(body, "dossier_coussin", (-0.74, bench_y + 0.03, -0.54), (0.74, bench_y + 0.26, -0.5), "cushion")
+    for sx in (-1, 1):
+        lo, hi = sorted((sx * 0.8, sx * 0.86))
+        m.box(body, "accoudoir", (lo, yb, -0.9), (hi, bench_y + 0.14, -0.44), "gold")
+    # mecanique sur le bloc : tubes de laiton, pistons, chaudiere, cheminee
+    yt = YC + 0.14
+    for z in (-1.82, -1.52):
         m.box(body, "tube", (-0.78, yt + 0.02, z - 0.09), (0.78, yt + 0.2, z + 0.09), "brassb")
         for sx in (-1, 1):
             lo, hi = sorted((sx * 0.78, sx * 0.88))
             m.box(body, "bouchon", (lo, yt, z - 0.12), (hi, yt + 0.24, z + 0.12), "copper")
         for x in (-0.4, 0.4):
             m.box(body, "collier", (x - 0.04, yt, z - 0.11), (x + 0.04, yt + 0.22, z + 0.11), "darkiron")
-    for i, x in enumerate((-0.5, 0.0)):
-        z = -0.8
+    L.cyl12(m, body, "chaudiere", (0.0, yt + 0.24, -1.67), 0.2, 0.9, "x", "copper")
+    for x in (-0.3, 0.3):
+        m.box(body, "cercle_ch", (x - 0.03, yt, -1.93), (x + 0.03, yt + 0.46, -1.41), "gold")
+    for i, x in enumerate((-0.55, -0.2)):
+        z = -1.15
         m.box(body, "cylindre", (x - 0.09, yt, z - 0.09), (x + 0.09, yt + 0.3, z + 0.09), "brass")
         m.box(body, "cylindre_bague", (x - 0.11, yt + 0.2, z - 0.11), (x + 0.11, yt + 0.25, z + 0.11), "gold")
         pb = m.bone("piston_%d" % i, body, (x, yt + 0.3, z))
         m.box(pb, "tige", (x - 0.03, yt + 0.3, z - 0.03), (x + 0.03, yt + 0.5, z + 0.03), "iron")
         m.box(pb, "tete", (x - 0.07, yt + 0.5, z - 0.07), (x + 0.07, yt + 0.56, z + 0.07), "darkiron")
-    cx, cz = 0.55, -0.75
-    m.box(body, "cheminee", (cx - 0.09, yt, cz - 0.09), (cx + 0.09, yt + 0.6, cz + 0.09), "darkiron")
-    m.box(body, "cheminee_bague", (cx - 0.11, yt + 0.2, cz - 0.11), (cx + 0.11, yt + 0.25, cz + 0.11), "brass")
-    m.box(body, "cheminee_haut", (cx - 0.13, yt + 0.6, cz - 0.13), (cx + 0.13, yt + 0.68, cz + 0.13), "copper")
-    m.marker("smoke_0", (cx, yt + 0.72, cz), body)
+    cx, cz = 0.5, -1.15
+    m.box(body, "cheminee", (cx - 0.09, yt, cz - 0.09), (cx + 0.09, yt + 0.7, cz + 0.09), "darkiron")
+    m.box(body, "cheminee_bague", (cx - 0.11, yt + 0.25, cz - 0.11), (cx + 0.11, yt + 0.3, cz + 0.11), "brass")
+    m.box(body, "cheminee_haut", (cx - 0.13, yt + 0.7, cz - 0.13), (cx + 0.13, yt + 0.78, cz + 0.13), "copper")
+    m.marker("smoke_0", (cx, yt + 0.82, cz), body)
 
-    # -------------------------------------------------- lanternes (facade et angles avant)
-    # deux lanternes aux angles avant (potences en diagonale), deux aux flancs au-dessus des portes
-    hooks = [(-1.27, ZC0 - 0.27, (-1.0, ZC0 - 0.04)), (1.27, ZC0 - 0.27, (1.0, ZC0 - 0.04)),
-             (-1.42, -1.15, (-1.0, -1.15)), (1.42, -1.15, (1.0, -1.15))]
-    for i, (x, z, (ax, az)) in enumerate(hooks):
-        hook = np.array([x, YC - 0.02, z])
-        m.beam(body, "potence", (ax, YC + 0.04, az), hook + [0, 0.04, 0], 0.05, 0.05, "darkiron")
-        m.box(body, "potence_bout", hook + [-0.04, 0.0, -0.04], hook + [0.04, 0.08, 0.04], "gold")
-        L.lantern(m, body, i, hook, w=0.32, gh=0.34, drop=0.0)
+    # -------------------------------------------------- lanternes : deux paires devant le haut du bloc (photo)
+    yh, zh = YC + 0.24, ZC0 - 0.5         # assez loin devant la facade pour que les lanternes se balancent
+    m.box(body, "tringle", (-1.0, yh, zh - 0.03), (1.0, yh + 0.06, zh + 0.03), "brassb")
+    for sx in (-1, 1):
+        lo, hi = sorted((sx * 0.98, sx * 1.04))
+        m.box(body, "potence", (lo, yh - 0.02, zh - 0.04), (hi, yh + 0.08, ZC0 - 0.06), "darkiron")
+        m.box(body, "potence_bout", (sx * 1.01 - 0.05, yh - 0.045, zh - 0.05), (sx * 1.01 + 0.05, yh + 0.105, zh + 0.05),
+              "gold")
+    for i, x in enumerate((-0.8, -0.4, 0.4, 0.8)):
+        L.lantern(m, body, i, (x, yh, zh), w=0.28, gh=0.3, drop=0.0)
 
     # -------------------------------------------------- grue : pied pivotant, bras, caisse pendue
     px, pz = CRANE
     crane = m.bone("crane", body, (px, YP, pz))
     m.cbox(crane, "tourelle", (px, YP + 0.04, pz), (0.56, 0.08, 0.56), "brass")
     m.cbox(crane, "tourelle", (px, YP + 0.04, pz), (0.55, 0.075, 0.55), "brass", rot=(0, 45, 0))
-    m.box(crane, "fut", (px - 0.13, YP + 0.08, pz - 0.13), (px + 0.13, YA - 0.12, pz + 0.13), "beam")
+    # 1.53 (photo) : fut massif a cornieres de fer
+    m.box(crane, "fut", (px - 0.17, YP + 0.08, pz - 0.17), (px + 0.17, YA - 0.12, pz + 0.17), "beam")
     for sx in (-1, 1):
-        lo, hi = sorted((sx * 0.11, sx * 0.16))
-        m.box(crane, "chape", (px + lo, YA - 0.18, pz - 0.15), (px + hi, YA + 0.16, pz + 0.15), "gold")
-        lo, hi = sorted((sx * 0.16, sx * 0.2))
+        for sz in (-1, 1):
+            lo, hi = sorted((sx * 0.13, sx * 0.2))
+            zl, zh2 = sorted((sz * 0.13, sz * 0.2))
+            m.box(crane, "corniere", (px + lo, YP + 0.12, pz + zl), (px + hi, YA - 0.2, pz + zh2), "darkiron")
+    for sx in (-1, 1):
+        lo, hi = sorted((sx * 0.15, sx * 0.2))
+        m.box(crane, "chape", (px + lo, YA - 0.18, pz - 0.21), (px + hi, YA + 0.16, pz + 0.21), "gold")
+        lo, hi = sorted((sx * 0.2, sx * 0.25))
         m.box(crane, "axe_bras", (px + lo, YA - 0.05, pz - 0.05), (px + hi, YA + 0.05, pz + 0.05), "iron")
     for y in (YP + 0.3, 2.3):
-        m.box(crane, "bague_fut", (px - 0.16, y, pz - 0.16), (px + 0.16, y + 0.07, pz + 0.16), "gold")
-    m.box(crane, "treuil", (px - 0.2, YP + 0.42, pz - 0.36), (px + 0.2, YP + 0.62, pz - 0.14), "darkiron")
-    m.box(crane, "tambour", (px - 0.16, YP + 0.44, pz - 0.34), (px + 0.16, YP + 0.6, pz - 0.16), "rope")
-    m.box(crane, "contrepoids", (px - 0.2, YP + 0.08, pz - 0.44), (px + 0.2, YP + 0.36, pz - 0.18),
+        m.box(crane, "bague_fut", (px - 0.225, y, pz - 0.225), (px + 0.225, y + 0.08, pz + 0.225), "gold")
+    m.box(crane, "treuil", (px - 0.22, YP + 0.42, pz - 0.4), (px + 0.22, YP + 0.62, pz - 0.19), "darkiron")
+    m.box(crane, "tambour", (px - 0.18, YP + 0.44, pz - 0.38), (px + 0.18, YP + 0.6, pz - 0.21), "rope")
+    m.box(crane, "contrepoids", (px - 0.2, YP + 0.08, pz - 0.46), (px + 0.2, YP + 0.36, pz - 0.21),
           {"all": "darkiron", "north": "ironriv"})
     arm = m.bone("crane_arm", crane, (px, YA, pz))
     fz0, fz1 = pz - 0.26, ZH + 0.14                 # 1.50.2 : fleche galbee en trois troncons (bouts inchanges)
@@ -244,7 +252,6 @@ def build():
     L.round_posts(m, ('coin_fer', 'angle_dore'))        # 1.50.3 : montants d'angle en quart de rond
     L.bevel(m, ("ridelle",), axis="z")                  # aretes hautes du plateau abattues
     L.bevel(m, ("ridelle_ar",), axis="x")
-    L.bevel_long(m, ("cadre_vitre",))
     for sx in (-1, 1):                                  # bas de caisse galbe
         L.galbe(m, body, "galbe", XB, YL - 0.02, ZW1 + 0.02, ZB1 - 0.1, sx, "planks", h=0.26, out=0.02, tuck=0.1)
     return m

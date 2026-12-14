@@ -31,6 +31,8 @@ volumineuse, en touffes plus longues et plus écartées, plus haute devant ; jab
 plastron de laiton posé dessus. Tout le pelage peint comme la tête de l'ours (peintre « peint ») : gris chaud mesuré sur
 la photo, blanc au poitrail, au ventre et en bas des pattes, taches grises douces. Laiton et fer propres (peintre
 « metal_net »), cuir uni. Repères seat_0 et hitch_0, noms et hiérarchie des os inchangés.
+1.53 (V1) : avant-bras plus profonds vers l'arrière (fourrure épaisse de la photo), ventre 0,8 px plus bas et sangle de
+ventre dessous : IoU de la silhouette 0,806 -> 0,821, pattes toujours épaisses. Repères, os et pivots inchangés.
 """
 import math
 
@@ -144,7 +146,8 @@ def patte(m, body, nm, s, z, front):
         fur += m.rbox(b, nm + "_bras", (x - 3.6, 9.2, z - 4.6), (x + 3.6, 14.4, z + 5.0), "fur", c=1.6, axis="x", diag=False)
         lo = m.bone(nm + "_low", b, (x, ELB_Y, z + 1.0))             # coude
         fur += m.rbox(lo, nm + "_coude", (x - 2.4, ELB_Y - 3.0, z + 2.4), (x + 2.4, ELB_Y - 1.0, z + 4.0), "fur", c=0.8, axis="x", diag=False)
-        fur += m.rbox(lo, nm + "_avbras", (x - 3.4, 4.2, z - 3.6), (x + 3.4, ELB_Y + 0.6, z + 3.8), "fur", c=1.6, axis="x", diag=False)
+        # 1.53 : avant-bras plus profond vers l'arrière (fourrure épaisse de la photo ; IoU 0,806 -> 0,82)
+        fur += m.rbox(lo, nm + "_avbras", (x - 3.4, 4.2, z - 3.6), (x + 3.4, ELB_Y + 0.6, z + 8.0), "fur", c=1.6, axis="x", diag=False)
         pc = np.array([x, 3.0, z - 0.6])
         fur += m.rbox(lo, nm + "_paturon", pc - (3.1, 1.9, 3.0), pc + (3.1, 1.9, 3.0), "fur", c=0.9, axis="y", diag=False,
                       rot=(18, 0, 0), origin=pc)
@@ -176,7 +179,8 @@ def build():
                echelons=((0.55, 0.82), (0.45, 0.55))), y_dos=CY + 3.5, dens=0.5)
     poil(masse(m, body, "corps_poitrail", (0, CY - 0.4, -8.4), (HW + 0.8, HH + 1.2, 6.4), "fur", sec=12, bouts=(0.4, 0.4)),
          y_dos=CY + 4.5, base=FUR_CLAIR, dens=0.6)
-    poil(masse(m, body, "corps_ventre", (0, CY - 5.2, -1.0), (HW - 1.4, 2.6, 9.0), "fur", sec=8, bouts=(0.3, 0.3), sec_bout=(2,),
+    # 1.53 : ventre 0,8 px plus bas (silhouette de la photo)
+    poil(masse(m, body, "corps_ventre", (0, CY - 5.6, -1.0), (HW - 1.4, 3.0, 9.0), "fur", sec=8, bouts=(0.3, 0.3), sec_bout=(2,),
                echelons=((1.0, 0.7),)), base=FUR_CLAIR, dens=0.6)
     # ------------------------------------------------------------------ harnais : plastron, plaques de flanc courbées
     # jabot (1.51) : fourrure épaisse du poitrail sous la collerette, plastron de laiton posé dessus
@@ -214,7 +218,7 @@ def build():
             m.cbox(body, "jauge_barreau_" + k, c + (s * 0.6, 0, dz), (0.5, 3.8, 0.5), "fer")
         # engrenage doré (flanc arrière)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * 1.3, CY + 0.4, 7.0), "x", s, r=4.2, teeth=8, depth=0.9)
-    m.box(body, "sangle_ventre", (-2.4, CY - HH - 0.5, -0.6), (2.4, CY - HH + 0.3, 1.4), "cuir", stitch=False)
+    m.box(body, "sangle_ventre", (-2.4, CY - HH - 1.1, -0.6), (2.4, CY - HH - 0.2, 1.4), "cuir", stitch=False)   # 1.53 : sous le ventre descendu
     # ------------------------------------------------------------------ selle, réservoir de bois roulé
     m.rbox(body, "tapis", (-HW + 0.6, BACK - 0.2, -4.2), (HW - 0.6, BACK + 0.8, 8.0), "cuir", c=1.2, axis="y", diag=False,
            pal="cuir_rouge", dens=0.7)
