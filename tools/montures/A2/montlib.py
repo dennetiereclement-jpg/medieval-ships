@@ -13,12 +13,16 @@ import io
 import json
 import math
 import os
+import sys
 import uuid as _uuid
 
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.append(os.path.join(HERE, "..", "V1"))
+import scintillement  # noqa: E402  (1.54, A2f : faces confondues, outil partagé de l'équipe V1)
+
 ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 ASSETS = os.path.join(ROOT, "src/main/resources/assets/medievalships")
 DATA = os.path.join(ROOT, "src/main/resources/data/medievalships")
@@ -27,6 +31,9 @@ FACES = ("north", "east", "south", "west", "up", "down")
 # face -> (axe de la normale, signe) ; u et v suivent les règles de Blockbench (BbModel.FACE_AXES)
 NORMAL = {"north": (2, -1), "south": (2, 1), "west": (0, -1), "east": (0, 1), "up": (1, 1), "down": (1, -1)}
 SIDE = ("north", "east", "south", "west")
+# (1.54, A2f) faces confondues séparées à l'export par l'outil partagé de l'équipe V1 (Model._scintillement ; False :
+# comme en 1.53)
+SCINTILLEMENT = True
 
 
 def face_dims(size, f):
@@ -860,7 +867,41 @@ class Model:
                                 break
         return removed
 
+    def _scintillement(self):
+        """(1.54, A2f) Faces confondues : deux faces de même sens dans le même plan qui se recouvrent scintillent en jeu
+        (z-fighting). La revue en jeu de la 1.53.3 en a trouvé sur les cinq animaux (nuque et collier du smilodon,
+        plaques du dôme et pattes de la tortue, genoux et bosse du chameau...). On les sépare avec l'outil partagé de
+        l'équipe V1 (tools/montures/V1/scintillement.py, comme le loup, l'ours et les véhicules) : l'une des deux faces
+        recule dans sa propre boîte, rien d'autre ne bouge (ni os, ni pivot, ni repère) ; une face au sol ne bouge pas.
+        Appelé après la peinture : les faces gardent leur taille dans l'atlas. Rend le nombre de faces reculées."""
+        boxes, cubes = [], []
+        for c in self.cubes:
+            faces = [f for f in FACES if c["mats"][f] is not None]
+            if faces:
+                # aucun os n'a de rotation de repos : la chaîne des os ne change rien ; coordonnées arrondies comme dans
+                # le .bbmodel (un écart pile au seuil ou un coin pile sur une arête basculent à 1e-4 px près)
+                boxes.append({"frm": np.round(np.array(c["frm"], float), 4), "to": np.round(np.array(c["to"], float), 4),
+                              "origin": np.round(np.array(c["origin"], float), 4),
+                              "rot": None if c["rot"] is None else [round(float(v), 4) for v in c["rot"]],
+                              "faces": faces, "chain": []})
+                cubes.append(c)
+        # passes jusqu'à ce que plus rien ne bouge (les plaques du dôme de la tortue en demandent cinq), puis contrôle
+        # après arrondi
+        n = 0
+        for _ in range(3):
+            n += sum(scintillement.corriger(boxes, passes=8))
+            for b in boxes:
+                b["frm"], b["to"] = np.round(b["frm"], 4), np.round(b["to"], 4)
+            # restent seules les paires de dessous posés au sol (sabots et griffes à y = 0), qui ne bougent jamais
+            if all(scintillement._au_sol(a) and scintillement._au_sol(b) for a, b, _ in scintillement.paires(boxes)):
+                break
+        for c, b in zip(cubes, boxes):
+            c["frm"], c["to"] = b["frm"], b["to"]
+        return n
+
     def build(self):
+        if getattr(self, "_built", False):
+            return self
         self.removed = self._hidden()
         S = self.tex_size
         # faces visibles -> taille en texels
@@ -916,6 +957,8 @@ class Model:
                 painted.add((px, py))
             c.setdefault("uv", {})[it["f"]] = [px, py, px + it["tw"], py + it["th"]]
         self.image = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGBA")
+        self.zfight = self._scintillement() if SCINTILLEMENT else 0
+        self._built = True
         return self
 
     def png_bytes(self):
@@ -978,8 +1021,8 @@ class Model:
         with open(mp, "w") as f:
             json.dump(self.to_json(), f, separators=(",", ":"))
         n = sum(1 for c in self.cubes if any(m is not None for m in c["mats"].values()))
-        print("%s : %d cubes, %d os, %d faces cachées retirées, atlas %d/%d lignes" % (
-            self.id, n, len(self.groups), self.removed, self.atlas_used, self.tex_size))
+        print("%s : %d cubes, %d os, %d faces cachées retirées, %d faces reculées (scintillement), atlas %d/%d lignes" % (
+            self.id, n, len(self.groups), self.removed, self.zfight, self.atlas_used, self.tex_size))
         return mp, tp
 
 

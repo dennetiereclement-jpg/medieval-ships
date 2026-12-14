@@ -131,6 +131,8 @@ MATS.update({
     "beak": R.peint(R.palette("b89a6a"), poils=0, tache=0.3, cellule=5, biseau=0.6),
     "skin_band": R.peint(R.palette("8a7448"), poils=0, tache=0.6, cellule=3, grad=0.4),
     "eye_shine": ("plain", dict(base="f2ead8", noise=1.0)),
+    # (1.54, A2f) reflet de l'oeil lumineux (la nuit, en jeu, l'oeil était éteint)
+    "glow_shine": ("glow", dict(hot="f6f0e2", warm="dcd4c4")),
     "eye_black": ("plain", dict(base="1a1816", noise=1.0)),
 })
 
@@ -142,6 +144,8 @@ LEG_Z = {"f": -9.2, "b": 11.0}
 # pattes) ; le haut du dôme, le tapis et les places restent où ils sont
 # 1.54 (mâchoires) : pivot de jaw à la charnière, joues sur la charnière, intérieur de bouche (False : comme en 1.53)
 MACHOIRES = True
+# (1.54, A2f) reflet des yeux lumineux la nuit (False : comme en 1.53)
+REFLETS = True
 JOUE = (-23.0, -20.2)  # étendue en z des joues (devant, derrière)
 DY = -1.5
 
@@ -399,7 +403,9 @@ def build():
             m.box(H, "narine_" + s, (min(sx * 0.8, sx * 1.8), 13.4, -32.3), (max(sx * 0.8, sx * 1.8), 14.1, -32.15), "nose_dark")
             # gros oeil sombre à reflet (2,8 px), paupière sombre au-dessus, boulon de laiton derrière (case 10)
             m.box(H, "oeil_" + s, (min(sx * 5.5, sx * 5.68), 12.0, -27.0), (max(sx * 5.5, sx * 5.68), 14.8, -24.2), "eye_black")
-            m.box(H, "reflet_" + s, (min(sx * 5.68, sx * 5.74), 13.2, -25.2), (max(sx * 5.68, sx * 5.74), 14.6, -24.2), "eye_shine")
+            # (1.54, A2f) reflet lumineux (glow) : la nuit, l'oeil n'est plus éteint
+            m.box(H, "reflet_" + s, (min(sx * 5.68, sx * 5.74), 13.2, -25.2), (max(sx * 5.68, sx * 5.74), 14.6, -24.2),
+                  "glow_shine" if REFLETS else "eye_shine")
             m.box(H, "paupiere_" + s, (min(sx * 5.45, sx * 5.75), 14.8, -27.3), (max(sx * 5.45, sx * 5.75), 15.5, -23.9), "skin_fold")
             m.box(H, "boulon_" + s, (min(sx * 5.45, sx * 5.85), 12.2, -22.6), (max(sx * 5.45, sx * 5.85), 13.6, -21.2), "brass")
             # ligne de bouche sous le museau, qui remonte en arrière

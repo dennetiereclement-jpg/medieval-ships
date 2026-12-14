@@ -46,6 +46,8 @@ MATS = {
     # 1.54 (mâchoires) : intérieur de la bouche (« flesh » : de la chair pour --verif, palais et gueule plient à la charnière)
     "flesh_mouth": ("plain", dict(base="4a1c18", noise=2)),
     "flesh_tongue": ("plain", dict(base="8a3c34", noise=3)),
+    # (1.54, A2f) reflet de l'oeil lumineux
+    "glow_shine": ("glow", dict(hot="f6f0e2", warm="dcd4c4")),
     "halter": ("leather", dict(base="4e301c", stitch=False)),
     "caparison": ("metal", dict(base="584c40", spots=[("4c4238", 0.14, 2, 3), ("64503c", 0.08, 2, 3)])),
     "caparison_dark": ("metal", dict(base="3c342c", rivets=False)),
@@ -90,6 +92,8 @@ NC = 8
 MUZ, MUZ_B = "fur_muzzle", "fur_muzzle_shade"
 # 1.54 (mâchoires) : pivot de jaw à la charnière, bajoues sur la charnière, intérieur de bouche (False : comme en 1.53)
 MACHOIRES = True
+# (1.54, A2f) point de reflet lumineux sur les yeux (False : comme en 1.53)
+REFLETS = True
 CX, CY, CZ = 3.25, 34.0, (-20.3, -12.2)
 MATS.update({"fur_cou%d" % i: R.peint(R.palette(R.degrade("a87a4a", "926a42", i / (NC - 1))), grad=0, biseau=0,
                                       tache=0.35, tons={"north": 1.7, "west": 2.0, "east": 2.0, "south": 2.4, "up": 2.0,
@@ -319,6 +323,9 @@ def build():
             m.box(H, "narine_" + s, (min(sx * 0.6, sx * 2.0), 41.0, -29.2), (max(sx * 0.6, sx * 2.0), 41.8, -28.95), "nose_dark", **MR)
             m.box(H, "oeil_cadre_" + s, (min(sx * 3.3, sx * 3.6), 40.6, -21.9), (max(sx * 3.3, sx * 3.6), 42.9, -18.9), "halter")
             m.box(H, "oeil_" + s, (min(sx * 3.6, sx * 3.75), 41.0, -21.3), (max(sx * 3.6, sx * 3.75), 42.4, -19.6), "eye_dark")
+            if REFLETS:
+                # (1.54, A2f) point de reflet lumineux en haut à l'avant de l'oeil : la nuit, en jeu, l'oeil était éteint
+                m.box(H, "reflet_" + s, (min(sx * 3.75, sx * 3.81), 41.8, -21.3), (max(sx * 3.75, sx * 3.81), 42.4, -20.7), "glow_shine")
             m.box(H, "licol_joue_" + s, (min(sx * 3.3, sx * 3.55), 39.2, -24.4), (max(sx * 3.3, sx * 3.55), 40.2, -16.2), "halter")
             m.box(H, "licol_rivet_" + s, (min(sx * 3.55, sx * 3.95), 38.9, -17.8), (max(sx * 3.55, sx * 3.95), 40.5, -16.2), "bronze")
             m.box(H, "licol_rivet_av_" + s, (min(sx * 2.95, sx * 3.35), 38.6, -25.4), (max(sx * 2.95, sx * 3.35), 39.8, -24.2), "bronze")
