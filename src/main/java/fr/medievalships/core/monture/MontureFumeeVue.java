@@ -1,5 +1,7 @@
 package fr.medievalships.core.monture;
 
+import java.util.List;
+
 /**
  * 1.54.2 (équipe R) : la fumée et la vapeur d'une monture ne passent plus devant la caméra de celui qui la pilote.
  * <p>
@@ -18,6 +20,11 @@ package fr.medievalships.core.monture;
  * La caméra n'est pas touchée (hauteur, distance, souris, cadrage). Les autres joueurs voient la fumée comme avant ; le
  * pilote aussi tant qu'elle passe loin de son œil (à l'arrêt, elle monte droit : rien ne change). Java pur : les
  * trajectoires se vérifient sans le jeu.
+ * <p>
+ * 1.54.11 (R17) : chez tout le monde, la vapeur qui passerait près des pieds d'un cavalier part en fumée blanche
+ * ({@link #lancer}, {@link #attiree}). Le nuage du jeu ({@code cloud}) descend vers les pieds du joueur le plus proche, à
+ * moins de {@link #ATTIRANCE} de lui : la vapeur de la grue, sortie à hauteur de la tête du pilote, tombait jusqu'à ses
+ * pieds puis traînait au ras du sol (captures {@code 3_mouvement} de 1.54.11).
  */
 public final class MontureFumeeVue {
 	/**
@@ -41,7 +48,10 @@ public final class MontureFumeeVue {
 			this.vie = vie;
 		}
 
-		/** Le genre de la fumée d'une fiche ({@code vapeur...}, {@code noir...}/{@code charb...}, sinon la fumée grise). */
+		/**
+		 * Le genre de la fumée d'une fiche ({@code vapeur...}, {@code noir...}/{@code charb...}, sinon la fumée grise). 1.54.11
+		 * (R17) : la fumée blanche ({@code white_smoke}, qui remplace un nuage près d'un cavalier) va comme {@link #FUMEE}.
+		 */
 		public static Genre of(String fumee) {
 			if (fumee != null && fumee.startsWith("vap")) {
 				return NUAGE;
@@ -68,6 +78,20 @@ public final class MontureFumeeVue {
 	public static final double ARRET = 0.02;
 	/** Les poussées sur le côté essayées l'une après l'autre : des parts de la plus forte que permet la pente. */
 	public static final double[] POUSSEES = {1 / 3.0, 2 / 3.0, 1};
+
+	/**
+	 * 1.54.11 (R17) : le nuage du jeu ({@code cloud}) au-dessus des pieds du joueur le plus proche, à moins de
+	 * {@code ATTIRANCE} blocs de lui, descend vers eux d'un cinquième de l'écart à chaque tick, et sa vitesse verticale prend
+	 * celle du joueur ; {@code ATTIRANCE_MARGE} : ce que {@link #attiree} garde en plus (blocs).
+	 */
+	public static final double ATTIRANCE = 2.0, ATTIRANCE_MARGE = 0.3;
+
+	/**
+	 * 1.54.11 (R17) : ce que le client lance pour une particule : sa vitesse (blocs par tick) et si c'est de la fumée blanche
+	 * ({@code white_smoke}) au lieu de la particule de sa fiche.
+	 */
+	public record Lancer(double vx, double vy, double vz, boolean blanche) {
+	}
 
 	private final Genre genre;
 	private final double ex, ey, ez, mx, my, mz, cx, cz, rayon;
@@ -111,10 +135,15 @@ public final class MontureFumeeVue {
 	 * (blocs par tick), sur toute sa vie, l'œil avançant à la vitesse de la monture (entre deux ticks : le segment).
 	 */
 	public double approche(double px, double py, double pz, double vx, double vy, double vz) {
+		return approche(genre, px, py, pz, vx, vy, vz);
+	}
+
+	/** 1.54.11 (R17) : comme {@link #approche(double, double, double, double, double, double)}, pour une particule de ce genre. */
+	public double approche(Genre g, double px, double py, double pz, double vx, double vy, double vz) {
 		double rx = px - ex, ry = py - ey, rz = pz - ez;
 		double best = Math.sqrt(rx * rx + ry * ry + rz * rz);
-		for (int k = 0; k < genre.vie; k++) {
-			vy += genre.montee;
+		for (int k = 0; k < g.vie; k++) {
+			vy += g.montee;
 			double dx = vx - mx, dy = vy - my, dz = vz - mz;
 			double ll = dx * dx + dy * dy + dz * dz;
 			if (ll > 1e-12) {
@@ -125,9 +154,9 @@ public final class MontureFumeeVue {
 			rx += dx;
 			ry += dy;
 			rz += dz;
-			vx *= genre.frottement;
-			vy *= genre.frottement;
-			vz *= genre.frottement;
+			vx *= g.frottement;
+			vy *= g.frottement;
+			vz *= g.frottement;
 		}
 		return best;
 	}
@@ -138,7 +167,12 @@ public final class MontureFumeeVue {
 	 * null : elle ne naît pas.
 	 */
 	public double[] tir(double px, double py, double pz, double vx, double vy, double vz) {
-		if (approche(px, py, pz, vx, vy, vz) >= rayon) {
+		return tir(genre, px, py, pz, vx, vy, vz);
+	}
+
+	/** 1.54.11 (R17) : comme {@link #tir(double, double, double, double, double, double)}, pour une particule de ce genre. */
+	public double[] tir(Genre g, double px, double py, double pz, double vx, double vy, double vz) {
+		if (approche(g, px, py, pz, vx, vy, vz) >= rayon) {
 			telles++;
 			return new double[] {vx, vy, vz};
 		}
@@ -150,7 +184,7 @@ public final class MontureFumeeVue {
 			hz += (m - along) * uz;
 		}
 		double up = vy * MONTEE;
-		if (approche(px, py, pz, hx, up, hz) >= rayon) {
+		if (approche(g, px, py, pz, hx, up, hz) >= rayon) {
 			detournees++;
 			return new double[] {hx, up, hz};
 		}
@@ -171,7 +205,7 @@ public final class MontureFumeeVue {
 					break;
 				}
 				double sx = hx + p * d[0], sz = hz + p * d[1];
-				if (approche(px, py, pz, sx, up, sz) >= rayon) {
+				if (approche(g, px, py, pz, sx, up, sz) >= rayon) {
 					detournees++;
 					return new double[] {sx, up, sz};
 				}
@@ -179,6 +213,61 @@ public final class MontureFumeeVue {
 		}
 		effacees++;
 		return null;
+	}
+
+	/**
+	 * 1.54.11 (R17) : si un nuage ({@code cloud}) né en {@code (px, py, pz)} et lancé à {@code (vx, vy, vz)} passerait, sur sa
+	 * vie, au-dessus des pieds d'un cavalier et à moins de {@link #ATTIRANCE} (plus {@link #ATTIRANCE_MARGE}) d'eux : le jeu
+	 * le tirerait alors vers ses pieds. Les pieds ({@code pieds} : leurs positions au départ) vont avec la monture
+	 * ({@code monture}, blocs par tick).
+	 */
+	public static boolean attiree(double px, double py, double pz, double vx, double vy, double vz, double[] monture, List<double[]> pieds) {
+		if (pieds == null || pieds.isEmpty()) {
+			return false;
+		}
+		double lim = (ATTIRANCE + ATTIRANCE_MARGE) * (ATTIRANCE + ATTIRANCE_MARGE), x = px, y = py, z = pz;
+		Genre g = Genre.NUAGE;
+		for (int k = 0; k <= g.vie; k++) {
+			for (double[] f : pieds) {
+				double dx = x - f[0] - monture[0] * k, dy = y - f[1] - monture[1] * k, dz = z - f[2] - monture[2] * k;
+				if (dy > 0 && dx * dx + dy * dy + dz * dz < lim) {
+					return true;
+				}
+			}
+			vy += g.montee;
+			x += vx;
+			y += vy;
+			z += vz;
+			vx *= g.frottement;
+			vy *= g.frottement;
+			vz *= g.frottement;
+		}
+		return false;
+	}
+
+	/**
+	 * 1.54.11 (R17) : la particule que le client lance, chez tout le monde : une vapeur ({@code genre} {@link Genre#NUAGE}) qui
+	 * passerait près des pieds d'un cavalier ({@link #attiree}) part en fumée blanche, qui monte d'elle-même et qu'aucun
+	 * joueur n'attire ; chez le pilote ({@code vue} non nulle), elle est ensuite tirée loin de son œil
+	 * ({@link #tir(Genre, double, double, double, double, double, double)}) avec le mouvement de ce qu'elle sera, et si la
+	 * vapeur détournée passerait près d'un cavalier, elle part aussi en fumée blanche, tirée de nouveau. Null : elle ne naît
+	 * pas.
+	 */
+	public static Lancer lancer(MontureFumeeVue vue, Genre genre, double px, double py, double pz, double vx, double vy, double vz, double[] monture,
+			List<double[]> pieds) {
+		boolean nuage = genre == Genre.NUAGE, blanche = nuage && attiree(px, py, pz, vx, vy, vz, monture, pieds);
+		double[] v = {vx, vy, vz};
+		if (vue != null) {
+			v = vue.tir(blanche ? Genre.FUMEE : genre, px, py, pz, vx, vy, vz);
+			if (v != null && nuage && !blanche && attiree(px, py, pz, v[0], v[1], v[2], monture, pieds)) {
+				blanche = true;
+				v = vue.tir(Genre.FUMEE, px, py, pz, vx, vy, vz);
+			}
+			if (v == null) {
+				return null;
+			}
+		}
+		return new Lancer(v[0], v[1], v[2], blanche);
 	}
 
 	/**

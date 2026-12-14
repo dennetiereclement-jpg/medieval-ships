@@ -440,14 +440,18 @@ public final class MontureVieClient {
 		List<double[]> smokes = e.info().smokes();
 		// 1.54.2 (équipe R) : chez le pilote, les jets ne passent pas devant sa caméra (MontureFumeeVue)
 		MontureFumeeVue vue = MontureClientFx.vuePilote(m, MontureFumeeVue.Genre.NUAGE);
+		// 1.54.11 (R17) : près des pieds d'un cavalier, en fumée blanche (le nuage du jeu descendrait jusqu'à eux)
+		double[] vitesse = MontureClientFx.vitesse(m);
+		List<double[]> pieds = MontureClientFx.pieds(m);
 		for (int i = 0; i < n; i++) {
 			double[] s = smokes.get(RANDOM.nextInt(smokes.size()));
 			Vec3d w = m.localToWorld(new Vec3d(s[0], s[1], s[2]), 1f);
 			double[] v = {(RANDOM.nextDouble() - 0.5) * 0.08, 0.12 + RANDOM.nextDouble() * 0.06, (RANDOM.nextDouble() - 0.5) * 0.08};
-			if (vue != null && (v = vue.tir(w.x, w.y, w.z, v[0], v[1], v[2])) == null) {
+			MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, MontureFumeeVue.Genre.NUAGE, w.x, w.y, w.z, v[0], v[1], v[2], vitesse, pieds);
+			if (t == null) {
 				continue;
 			}
-			world.addParticleClient(ParticleTypes.CLOUD, w.x, w.y, w.z, v[0], v[1], v[2]);
+			world.addParticleClient(t.blanche() ? ParticleTypes.WHITE_SMOKE : ParticleTypes.CLOUD, w.x, w.y, w.z, t.vx(), t.vy(), t.vz());
 			particles++;
 		}
 	}
