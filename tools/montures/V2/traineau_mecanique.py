@@ -36,7 +36,13 @@ ZR = 28.0
 AV = 2.5
 AV_L = 3.5
 PATIN_AV = -30.2
-CROSSE = ((2.6, 22.0), (2.6, 44.0), (2.6, 66.0), (1.6, 84.0))
+CROSSE = ((2.6, 22.0), (2.6, 44.0), (2.6, 66.0), (1.5, 83.6))
+# 1.53 (V2d) : crosse un peu plus mince (3,2 -> 3,0 px), dessus au ras du patin (axe à 1,7 px au lieu de 1,6) : son
+# dessous recule de 0,2 px ; aux pattes tendues de -35°, le coussinet des pattes arrière des loups venait à 0,51 px du
+# troisième segment (marge de 0,6 px). Dernier segment raccourci (1,6 -> 1,5 px) et redressé (84 -> 83,6°) : le bout
+# de la crosse et son chapeau restent où ils étaient (reculer la crosse l'enfonçait plus loin dans le pare-chocs quand
+# le patin se cabre)
+CROSSE_Y, CROSSE_TH = 1.7, 3.0
 CROSSE_OR = ((2.0, 22.0), (2.0, 44.0), (2.0, 66.0), (0.8, 84.0))
 # attelage devant le pare-chocs (voir build)
 TIMON_Y, TIMON_Z = 9.0, -38.0
@@ -63,7 +69,7 @@ def skid(root, side):
     # qui suit la courbe ; talon arrière relevé en deux segments
     g.box("patin", (x0, 0.0, PATIN_AV - 0.4), (x1, 3.2, ZR - 3.0), {"*": "steel", face: "steel_plain+border"})
     g.box("patin_or", (x0 - 0.2, 3.2, PATIN_AV - 0.2), (x1 + 0.2, 4.4, ZR - 5.0), "gold")
-    end = V.chain_segments(g, "crosse", (x, 1.6, PATIN_AV), CROSSE, 3.4, 3.2, "steel")
+    end = V.chain_segments(g, "crosse", (x, CROSSE_Y, PATIN_AV), CROSSE, 3.4, CROSSE_TH, "steel")
     V.chain_segments(g, "crosse_or", (x, 3.7, PATIN_AV - 0.2), CROSSE_OR, 3.8, 1.0, "gold")
     ey, ez = end[1], end[2]
     g.box("crosse_chapeau", (x0 - 0.3, ey - 0.6, ez - 0.6), (x1 + 0.3, ey + 1.6, ez + 2.4),
@@ -109,7 +115,13 @@ def build():
     V.rounded_bar(body, "pare_chocs", (-15.0, 10.5, -36.0 + AV), (15.0, 16.0, -26.0), 1.4,
                   {"*": "iron_d", "north": "wood_d+bands", "west": "wood_d+bands", "east": "wood_d+bands"}, edge="wood_d",
                   axis="x")
-    body.box("pare_chocs_dessus", (-15.4, 16.0, -36.4 + AV), (15.4, 17.0, -26.0), "wood_dv")
+    # 1.53 (V2d) : planche du dessus en trois morceaux : au milieu jusqu'au bord avant ; aux deux bouts (|x| > 13,9), elle
+    # ne commence qu'en z = -31,4 (un peu plus basse, pas de faces coplanaires) : la queue relevée de 30° des loups
+    # passe au-dessus des coins avant du pare-chocs, à 0,6 px au moins de la planche
+    body.box("pare_chocs_dessus", (-13.9, 16.0, -36.4 + AV), (13.9, 17.0, -26.0), "wood_dv")
+    for sx in (-1, 1):
+        xa, xb = (-15.4, -13.9) if sx < 0 else (13.9, 15.4)
+        body.box("pare_chocs_dessus_bout", (xa, 16.0, -31.4), (xb, 16.9, -26.0), "wood_dv")
     for sx in (-1, 1):
         body.box("pare_chocs_coin", (sx * 15.0 - 1.2 if sx > 0 else -16.2, 10.2, -37.0 + AV),
                  (16.2 if sx > 0 else -13.8, 16.4, -34.6 + AV), "iron_plain")
@@ -123,8 +135,10 @@ def build():
     body.box("lanterne_potence_pied", (-3.0, 17.0, -32.0 + AV_L), (-0.2, 18.2, -29.2 + AV_L), "brass")
     body.box("lanterne_bras", (LX - 0.6, 33.4, -31.2 + AV_L), (-2.2, 34.4, -30.0 + AV_L), "iron")
     # 1.53 (V2b) : chapeau, socle et petits bois de fer sombre (la lanterne de la photo n'a pas de laiton)
+    # 1.53 (V2d) : socle de la lanterne sans débord vers l'avant (0,2 px en retrait des montants) : la queue relevée
+    # du loup de gauche passe sous le coin avant gauche de la lanterne
     V.lantern(body, "0", (LX, 33.4, -30.6 + AV_L), size=8.6, height=13.2, frame="iron_d", cap="iron", hang=1.4, glow="0",
-             win="window_sombre")
+             win="window_sombre", socle_av=-0.2)
 
     # ------------------------------------------------------------ caisson du mécanisme et chaudière avant
     # 1.51 (V2, passe 2) : caisson abaissé (dessus à 30,5 px) et chaudière couchée le long de Z posée dessus, comme
