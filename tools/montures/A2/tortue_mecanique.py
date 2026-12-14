@@ -146,13 +146,17 @@ CZ = -1.6
 # 1.52 (V2) : carapace plus haute et plus bombée (case 10) : le dessus monte de UP_DOME, les étages du haut restent
 # larges (épaules du dôme pleines) ; le tapis et les places montent d'autant (seat_0 et seat_1 : +1,5 px)
 UP_DOME = 1.5
-ANNEAUX = ((14.1, 13.4, -15.0, 13.0, 5.0),
-           (17.5, 13.3, -15.0, 13.0, 4.9),
-           (20.7, 12.7, -14.7, 12.8, 4.7),
-           (23.5, 11.4, -14.0, 12.2, 4.3),
-           (25.6, 9.4, -12.6, 11.4, 3.6),
-           (26.9, 7.2, -10.8, 10.6, 2.8))
-DOME_MATS = ("dome_bas", "dome", "dome", "dome_haut", "dome_haut")
+# (1.53, A2c) carapace en gradins comme sur la photo : trois étages séparés par des paliers plats, chacun une coupole
+# couverte (anneaux comme avant) : mur presque droit au-dessus du bord d'écailles, étage moyen droit puis couché en
+# épaule, puis un dernier étage droit et étroit sous le tapis. Cinq bandes en tout, numérotées comme les cinq étages
+# d'avant (mousse, motif, pans du tapis et sangles gardent leurs facettes). Un étage moyen plus mince, à pans plans,
+# marque plus les gradins mais s'écarte de la silhouette de la photo
+GRADINS = (((14.1, 13.4, -15.0, 13.0, 5.0), (18.6, 13.25, -15.0, 13.0, 4.9)),
+           ((18.6, 12.2, -14.2, 12.2, 4.5), (20.8, 12.0, -14.1, 12.2, 4.4), (22.7, 11.2, -13.6, 11.9, 4.2),
+            (24.0, 10.2, -13.0, 11.6, 3.9)),
+           ((24.0, 8.6, -11.4, 11.0, 3.0), (26.9, 8.6, -11.4, 11.0, 3.0)))
+# matériaux par bande, puis celui du couvercle (palier moussu comme le dessus plat des étages de la photo)
+GRADINS_MATS = (("dome_bas", "moss"), ("dome", "dome", "dome_haut", "moss"), ("dome_haut", "dome_haut"))
 
 # 1.52 (V2) : pattes avant et arrière en colonnes épaisses (case 10) ; genou (pivot de leg_*_low) au milieu de la bande.
 # Ce qui passe sous le bord d'écailles reste bas (le bord descend quand le corps roule, la patte monte quand elle
@@ -275,7 +279,11 @@ def build():
     # ------------------------------------------------------------------ grand dôme rond en coupole, moussu
     # 1.50.3 (V2, passe 4) : cinq étages depuis le bord abaissé, écaille marbrée sans quadrillage (pas de gradins)
     # 1.52 (V2) : plaques à deux texels par pixel (liseré clair et joints du peintre « plaque_dome »)
-    fac = R.coupole(m, B, "dome", ANNEAUX, DOME_MATS, t=1.0, dens=2.0)
+    # (1.53, A2c) en gradins : une coupole couverte par étage (le couvercle fait le palier)
+    fac = []
+    for g, (anneaux, mats) in enumerate(zip(GRADINS, GRADINS_MATS)):
+        mat = lambda k, j, mats=mats: mats[min(k, len(mats) - 1)]  # bande k, puis le couvercle (k = nombre de bandes)
+        fac += R.coupole(m, B, "dome" + "ABC"[g], anneaux, mat, t=1.0, dens=2.0)
     F = lambda k, j: fac[k * 8 + j]
     # mousse vert-jaune en plaques irrégulières sur les facettes (flancs, coins, devant), plus dense en haut
     for i, (k, j, u, v, w, h) in enumerate(((0, 0, -0.2, 0.1, 5.0, 2.2), (0, 4, 0.25, 0.0, 4.2, 2.4), (0, 7, 0.0, 0.1, 3.0, 2.0),

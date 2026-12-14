@@ -28,6 +28,7 @@ le pivot de leg_*_low (cal rêche peint sur sa face avant au genou, arrière au 
 et le canon s'affine vers elle : plus aucune fente entre leg_* et leg_*_low au repos, genou ±45°, foulée et saut
 (rendu.fentes). Bosse et lanterne gardées : elles suivent déjà la case.
 """
+import math
 import montlib
 from roues import roue
 import rond_v2 as R
@@ -126,6 +127,14 @@ PATTES = {
 }
 TAMBOUR = {"f": 2.65, "b": 2.75}
 SOUS_GENOU = {"f": 1.3, "b": 1.3}
+
+
+# (1.53, A2c) chaîne du poitrail : grosseur des maillons, pas (longueur d'un maillon / place qu'il occupe) et points de
+# la guirlande (portée par le cou, devant hitch_0 = (0, 15, -15,2) qui reste dans le cou ; attaches assez en avant pour
+# que le cou tourné à 25° ne les pousse pas dans le tronc)
+CH_T, CH_PAS = 1.6, 1.0
+CH_PTS = [(-4.5, 18.6, -15.6), (-4.6, 15.0, -16.9), (-2.6, 12.8, -17.2), (0.0, 12.4, -17.3), (2.6, 12.8, -17.2),
+          (4.6, 15.0, -16.9), (4.5, 18.6, -15.6)]
 
 
 def patte(m, s, sx, fb):
@@ -280,10 +289,12 @@ def build():
         m.box(N, "collier_rivet_" + s, (min(sx * CX, sx * (CX + 0.4)), CY + 0.2, -17.3), (max(sx * CX, sx * (CX + 0.4)), CY + 1.2, -16.3),
               "bronze")
     # chaîne dorée en guirlande sous la base du cou, devant le poitrail (case 09), portée par le cou
-    pts = [(-4.5, 18.6, -15.4), (-4.2, 14.8, -17.8), (-1.5, 13.6, -18.5), (1.5, 13.6, -18.5), (4.2, 14.8, -17.8),
-           (4.5, 18.6, -15.4)]
-    for i in range(len(pts) - 1):
-        m.chain(N, "chaine_poitrail%d" % i, pts[i], pts[i + 1], links=3, mat="gold", size=1.0)
+    # (1.53, A2c) plus grosse, comme sur la photo : maillons de CH_T px (1 avant), guirlande plus basse (CH_PTS) ; le
+    # nombre de maillons par segment suit sa longueur (maillons jointifs)
+    for i in range(len(CH_PTS) - 1):
+        p0, p1 = CH_PTS[i], CH_PTS[i + 1]
+        lg = math.dist(p0, p1)
+        m.chain(N, "chaine_poitrail%d" % i, p0, p1, links=max(2, round(lg / (CH_T * 1.4 * CH_PAS))), mat="gold", size=CH_T)
     # ------------------------------------------------------------------ tête plus petite (-15 %), museau long qui descend
     # 1.50.3 (V2, passe 2) : crâne arrondi, arcade au-dessus des yeux placés sur les côtés, museau allongé incliné vers
     # le bas, lèvre inférieure pendante, petites oreilles ; licol de cuir à rivets de bronze (case 09)

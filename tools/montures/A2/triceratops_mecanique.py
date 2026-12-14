@@ -72,7 +72,7 @@ XB = 9.5  # demi-largeur du tronc
 # mâchoire) agrandie de SH autour du bas de la nuque, collerette agrandie de SR autour de sa base
 DZ, SH, SR = 3.0, 1.15, 1.1
 TS, TO = 0.75, 3.7  # taille de la queue (autour de son pivot) et décalage de ses cubes vers l'arrière
-SN, FT = 1.0, 16.0  # museau et bec allongés de SN px ; collerette renversée de FT degrés
+SN, FT = 2.0, 16.0  # museau et bec allongés de SN px ((1.53, A2c) 2 au lieu de 1) ; collerette renversée de FT degrés
 HY = 4.0  # hauteur des cubes de la tête au-dessus de son pivot
 FX = 1.35  # (1.52) la collerette s'élargit de FX en plus (x seulement ; la roue dentée reste ronde)
 RB = 24.4  # (1.52) bas du rabat de cuir sur la croupe
@@ -86,6 +86,10 @@ HL, HD = 10.8, (0.16, 0.86, -0.46)
 NHL, NHD, NHR, NHB = 6.6, (0, 0.66, -0.75), 2.6, (0, 16.8, -35.4)
 EYH, EYL = 0.6, 0.7
 GRR, GRW, GDT = 4.6, 2.3, (1.6, 1.3)
+# (1.53, A2c) tête de la photo, en coin : le bout du museau descend de WG px (dessus en pente du front au bec, museau
+# aussi haut que le crâne avant) ; l'oeil, son orbite et l'arcade descendent de EYD et avancent de EZF, le haut des joues
+# descend avec eux ; arêtes verticales du crâne coupées de CC (2,6 avant : crâne plus carré) ; bec large de 2 x BW (5 avant)
+WG, EYD, EZF, CC, BW = 4.0, 2.0, 2.4, 1.0, 3.2
 
 
 def horn_end(p, d, length, segs, curve):
@@ -247,25 +251,32 @@ def build():
     # crâne bombé : section en trapèze, dôme arrondi d'avant en arrière entre les cornes ; nuque plus basse sous la roue
     # dentée de la collerette
     # (passe 4e) crâne arrondi : arêtes verticales coupées (octogone vu de dessus), le dôme arrondit le dessus
-    m.rbox(H, "crane", (-7.2, 11.0, -30), (7.2, 22.8, -21.6), "skin_head", c=2.6, axis="y")
+    m.rbox(H, "crane", (-7.2, 11.0, -30), (7.2, 22.8, -21.6), "skin_head", c=CC, axis="y")
     m.rbox(H, "crane_dome", (-4.8, 22.6, -29.4), (4.8, 24.2, -22.8), "skin_head", c=1.1, axis="x", corners="top")
     m.rbox(H, "crane_nuque", (-6.8, 11.0, -21.6), (6.8, 20.8, -19.4), "skin_head", c=2.4, corners="top")
+    ey, ez = 19.55 - EYD, -25.3 - EZF  # centre de l'oeil
     for s, sx in (("l", -1), ("r", 1)):
-        m.rbox(H, "arcade_" + s, (min(sx * 5.0, sx * 7.7), 19.8, -27.8), (max(sx * 5.0, sx * 7.7), 22.0, -22.2), "skin_head",
-               c=1.0, corners=[(sx, 1)])
-        m.rbox(H, "joue_" + s, (min(sx * 7.2, sx * 8.2), 11.2, -27.4), (max(sx * 7.2, sx * 8.2), 17.8, -19.8), "skin_head",
+        m.rbox(H, "arcade_" + s, (min(sx * 5.0, sx * 7.7), 19.8 - EYD, max(-27.8 - EZF, -29.6)), (max(sx * 5.0, sx * 7.7), 22.0 - EYD, -22.2 - EZF),
+               "skin_head", c=1.0, corners=[(sx, 1)])
+        m.rbox(H, "joue_" + s, (min(sx * 7.2, sx * 8.2), 11.2, -27.4), (max(sx * 7.2, sx * 8.2), 17.8 - EYD, -19.8), "skin_head",
                c=0.6, corners=[(sx, 1), (sx, -1)])
-        m.box(H, "orbite_" + s, (min(sx * 7.2, sx * 7.55), 18.2, -27.0), (max(sx * 7.2, sx * 7.55), 21.0, -23.6), "socket")
+        m.box(H, "orbite_" + s, (min(sx * 7.2, sx * 7.55), ey - 1.35, max(ez - 1.7, -29.1)), (max(sx * 7.2, sx * 7.55), ey + 1.45, ez + 1.7), "socket")
         m.bone("glow_eye_" + s, sp((sx * 7.6, 19.5, -25.3)), H)
-        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 7.4, sx * 7.75), 19.55 - EYH, -25.3 - EYL), (max(sx * 7.4, sx * 7.75), 19.55 + EYH, -25.3 + EYL),
+        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 7.4, sx * 7.75), ey - EYH, ez - EYL), (max(sx * 7.4, sx * 7.75), ey + EYH, ez + EYL),
               "glow_eye")
     # museau court et haut ; bec crochu ivoire-gris : profil arrondi devant en haut, crochet qui descend devant la mâchoire
     # (passe 4e) museau qui s'affine vers l'avant (arêtes verticales avant coupées) ; bec effilé et crochu : mandibule
     # étroite au profil arrondi, crochet sombre qui plonge devant la mâchoire
-    m.rbox(H, "museau", (-5.6, 12, -34.6 - SN), (5.6, 22.4, -30), "skin_head", c=2.8, axis="y", corners="front")
+    mtb, mtf = 22.4, 22.4 - WG  # haut du museau contre le crâne et au bout
+    m.rbox(H, "museau", (-5.6, 12, -34.6 - SN), (5.6, mtf, -30), "skin_head", c=2.8, axis="y", corners="front")
+    if WG > 0:
+        # (1.53, A2c) museau en coin : dessus en pente du front au bec
+        lm = math.hypot(4.6 + SN, WG)
+        m.rbox(H, "museau_pente", (-5.6, mtb - WG - 1.0, -30 - lm), (5.6, mtb, -30), "skin_head", c=2.8, axis="y", corners="front",
+               rot=(-math.degrees(math.atan2(WG, 4.6 + SN)), 0, 0), origin=(0, mtb, -30))
     sn = m.offset((0, 0, -SN), pivots=False)
     sn.__enter__()
-    m.rbox(H, "bec", (-2.5, 11.2, -37.0), (2.5, 17.6, -34.2), "skin_beak", c=2.3, axis="x", corners=[(-1, 1)])
+    m.rbox(H, "bec", (-BW, 11.2, -37.0), (BW, 17.6, -34.2), "skin_beak", c=2.3, axis="x", corners=[(-1, 1)])
     m.rbox(H, "bec_crochet", (-1.6, 9.0, -38.0), (1.6, 12.8, -36.4), "skin_beak_dark", c=0.9, axis="x", corners=[(-1, -1), (1, -1)])
     m.box(H, "bec_cote", (-4.9, 12.0, -34.0), (4.9, 13.2, -31.4), "skin_beak_dark")
     # corne du nez courte et épaisse, pointe claire ; (1.53) plantée sur le bec, penchée vers l'avant
@@ -289,7 +300,7 @@ def build():
     m.rbox("jaw", "machoire", (-4.6, 9.8, -34.4 - SN), (4.6, 13.0, -23.0), "skin_head", c=1.2, corners="bottom")
     m.rbox("jaw", "machoire_bec", (-2.2, 9.2, -36.2 - SN), (2.2, 11.4, -33.0 - SN), "skin_beak", c=0.9, axis="x", corners=[(-1, -1)])
     # bride : muserolle à boucle, montant le long de la joue, grande boucle carrée de laiton
-    m.rbox(H, "muserolle", (-5.9, 13.6, -32.4), (5.9, 21.9, -30.8), "bridle", c=2.2, corners="top")
+    m.rbox(H, "muserolle", (-5.9, 13.6, -32.4), (5.9, 21.9 - WG * 0.4, -30.8), "bridle", c=2.2, corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         m.box(H, "muserolle_boucle_" + s, (min(sx * 5.9, sx * 6.4), 14.0, -32.2), (max(sx * 5.9, sx * 6.4), 16.6, -31.0), "brass")
         m.box(H, "montant_" + s, (min(sx * 7.6, sx * 8.0), 13.2, -30.8), (max(sx * 7.6, sx * 8.0), 14.6, -27.4), "bridle")
