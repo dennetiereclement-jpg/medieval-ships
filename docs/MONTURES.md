@@ -985,6 +985,12 @@ seconde, 5,9 px maintenant : il ne monte plus d'une demi-marche (8 px) d'un coup
 - **Non vérifié en jeu.** Le rendu et la vue `10_marche` ne se compilent qu'en intégration. Le test à l'arrêt, qui reproduit
   cette vue, ne change pas.
 
+**La tortue de 1.54.9 (1.54.10, R14b).** Avec la tortue revue en 1.54.9 (cou relevé, carapace en étages), un pied arrière qui
+attend en l'air devant la marche voyait sa cible, emportée par le corps, passer le bord. Son attente s'achevait alors, et il se
+posait 5,4 px dans la marche, au trot, à 60 et à 144 images par seconde. Désormais, quand l'endroit où il attend de se poser
+monte d'une marche, il lui reste au moins 0,3 s (`ATTENTE_REPRISE`) pour que le corps monte, une seule fois par pas. Le pire
+sur la marche d'un bloc est revenu à 3,8 px ; les autres mesures bougent à peine.
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
