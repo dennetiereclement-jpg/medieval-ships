@@ -3,6 +3,7 @@ package fr.medievalships.client.model;
 import java.util.List;
 
 import fr.medievalships.core.monture.MontureFiche;
+import fr.medievalships.core.monture.MontureModelInfo;
 
 /**
  * 1.53.0 (équipe R) : un véhicule sur le vrai sol, lu sur son modèle : ses appuis sont ses roues {@code wheel_*} (le sol sous
@@ -73,6 +74,11 @@ public final class MontureRoues {
 	final double[] skidLo, skidHi;
 	/** Par os de direction : son pivot (x, z ; blocs). */
 	final double[] steerX, steerZ;
+	/**
+	 * 1.54.0 : le z de l'essieu arrière (blocs ; 0 sans roue), le pivot du véhicule au serveur
+	 * ({@code MontureMotion.pivotZ}) : le centre du virage est sur cette ligne, les roues avant braquent depuis lui.
+	 */
+	final double axleZ;
 	/** Par brancard : son bout (x, y, z ; blocs) et sa longueur devant son pivot (blocs ; 0 : pas de bout lu). */
 	final double[][] shaftTip;
 	final double[] shaftLen;
@@ -185,6 +191,15 @@ public final class MontureRoues {
 		hitch = h;
 		n = m;
 		pitchFree = m > 0 && (zHi - zLo >= 0.15 || h >= 0);
+		double[] wz = new double[m];
+		java.util.Arrays.fill(wz, Double.NaN);
+		for (int i = 0; i < m; i++) {
+			if (wheelOf[i] >= 0) {
+				wz[i] = z[i];
+			}
+		}
+		double axle = MontureModelInfo.rearAxle(wz);
+		axleZ = Double.isFinite(axle) ? axle : 0;
 		steerX = new double[steers.size()];
 		steerZ = new double[steers.size()];
 		for (int i = 0; i < steers.size(); i++) {
@@ -222,6 +237,22 @@ public final class MontureRoues {
 	/** Le nombre d'appuis lus (les essais). */
 	public int supports() {
 		return n;
+	}
+
+	/**
+	 * 1.54.0 : un appui posé sur le sol, pour les particules des roues et des patins ({@code MontureClientFx}) : {x, z (blocs,
+	 * repère du véhicule : x à gauche, z devant), rayon de la roue (0 : un bout de patin), 1 pour un patin sinon 0} dans
+	 * {@code out} ; false : pas un appui, ou l'attelage d'une charrette (il ne touche pas le sol).
+	 */
+	public boolean contact(int i, double[] out) {
+		if (i < 0 || i >= n || i == hitch || (r[i] <= 0 && skidOf[i] < 0)) {
+			return false;
+		}
+		out[0] = x[i];
+		out[1] = z[i];
+		out[2] = r[i];
+		out[3] = skidOf[i] >= 0 ? 1 : 0;
+		return true;
 	}
 
 	/** Cet appui est-il l'attelage d'une charrette à un essieu (les essais) ? */
@@ -310,6 +341,13 @@ public final class MontureRoues {
 		/** Le sol le long d'une semelle de patin (blocs : place, hauteur), puis son enveloppe par le haut : calcul (1.53.1). */
 		final double[] pz = new double[RUNNER_PTS], pg = new double[RUNNER_PTS];
 		final int[] hull = new int[RUNNER_PTS];
+		/**
+		 * 1.54.0 : par patin, l'enveloppe par le haut du sol sous sa semelle lue à cette image ({@link MontureRoues#runner} :
+		 * place, hauteur ; blocs), son nombre de sommets, et si elle a été lue.
+		 */
+		double[][] hz = new double[0][], hg = new double[0][];
+		int[] hn = new int[0];
+		boolean[] skOk = new boolean[0];
 		/** Les mesures faites à la dernière image (les essais). */
 		int passes;
 
@@ -367,6 +405,11 @@ public final class MontureRoues {
 			mz = r.z.clone();
 			has = new boolean[r.n];
 			spin = new double[r.wheelRadius.length];
+			int sk = r.skidFront.length;
+			hz = new double[sk][RUNNER_PTS];
+			hg = new double[sk][RUNNER_PTS];
+			hn = new int[sk];
+			skOk = new boolean[sk];
 			java.util.Arrays.fill(meas, Double.NaN);
 		}
 	}
@@ -480,6 +523,7 @@ public final class MontureRoues {
 	 */
 	private void runner(Caisse c, MontureAllure.Sol sol, int j, double cp, double sp, double sr) {
 		int f = skidFront[j], b = skidBack[j];
+		c.skOk[j] = false;
 		if (f < 0 || b < 0) {
 			return;
 		}
@@ -578,6 +622,12 @@ public final class MontureRoues {
 		double hb = pivG + sl * (zb - pivZ), hf = pivG + sl * (zf - pivZ);
 		c.meas[b] = hb;
 		c.meas[f] = hf;
+		for (int i = 0; i < m; i++) {
+			c.hz[j][i] = c.pz[c.hull[i]];
+			c.hg[j][i] = c.pg[c.hull[i]];
+		}
+		c.hn[j] = m;
+		c.skOk[j] = true;
 	}
 
 	/**
@@ -675,6 +725,11 @@ public final class MontureRoues {
 			}
 			c.prev[i] = old;
 		}
+		// 1.54.0 : un patin ne flotte pas : au sommet d'un escalier, son bout avant se couche sur le palier en tournant autour du
+		// nez qui le porte (il attendait la gravité : jusqu'à 4,7 px au-dessus du nez pendant un dixième de seconde)
+		for (int j = 0; j < skidFront.length; j++) {
+			runnerContact(c, j);
+		}
 		// le châssis sur le plan des appuis (moindres carrés sur les places mesurées), sans qu'aucun ne s'enfonce
 		double pitch = 0, roll = 0, a;
 		if (!plane(c.g, c.has, c.mx, c.mz, baseY, c.fit)) {
@@ -755,6 +810,40 @@ public final class MontureRoues {
 		c.lastDist = s.distance;
 		c.lastYaw = s.yaw;
 		c.actif = true;
+	}
+
+	/**
+	 * 1.54.0 : la semelle d'un patin touche toujours le sol qui la porte. Chaque bout suit son sol (vite en montant, avec la
+	 * gravité en descendant) ; si l'un tombe encore pendant que l'autre est posé, la semelle qui ne toucherait plus rien tourne
+	 * autour du bout posé jusqu'à toucher l'enveloppe du sol sous elle ({@link Caisse#hz}), sans descendre sous son sol. Au
+	 * sommet d'un escalier, l'arrière se lève et l'avant se couche sur le palier sans quitter le nez ; en quittant une dalle,
+	 * l'avant reste posé et la spatule arrière glisse sur le bord. Les deux bouts qui tombent ensemble (un rebord) : la chute.
+	 */
+	private void runnerContact(Caisse c, int j) {
+		int f = skidFront[j], b = skidBack[j];
+		if (f < 0 || b < 0 || !c.skOk[j] || !c.has[f] || !c.has[b] || c.hn[j] < 1) {
+			return;
+		}
+		boolean lagB = c.g[b] > c.meas[b] + 1e-4, lagF = c.g[f] > c.meas[f] + 1e-4;
+		if (lagB == lagF) {
+			return;
+		}
+		int h = lagF ? b : f, o = lagF ? f : b;
+		double zh = c.mz[h], gh = c.g[h], span = c.mz[o] - zh;
+		if (Math.abs(span) < 1e-3) {
+			return;
+		}
+		double need = -Double.MAX_VALUE;
+		double[] zs = c.hz[j], gs = c.hg[j];
+		for (int k = 0; k < c.hn[j]; k++) {
+			double u = (zs[k] - zh) / span;
+			if (u > 1e-3) {
+				need = Math.max(need, gh + (gs[k] - gh) / u);
+			}
+		}
+		if (need > -Double.MAX_VALUE && need < c.g[o]) {
+			c.g[o] = Math.max(need, c.meas[o]);
+		}
 	}
 
 	/**
@@ -892,9 +981,9 @@ public final class MontureRoues {
 			return asked;
 		}
 		double om = Math.toRadians(clamp(s.turn, -45, 45));
-		double along = s.speed + om * steerX[i];
-		double kin = Math.abs(along) < 1e-5 ? Math.signum(om * steerZ[i]) * MontureRig.STEER_MAX
-				: Math.toDegrees(Math.atan(om * steerZ[i] / along));
+		double along = s.speed + om * steerX[i], lever = steerZ[i] - axleZ; // 1.54.0 : depuis l'essieu arrière, le pivot
+		double kin = Math.abs(along) < 1e-5 ? Math.signum(om * lever) * MontureRig.STEER_MAX
+				: Math.toDegrees(Math.atan(om * lever / along));
 		kin = clamp(kin, -MontureRig.STEER_MAX, MontureRig.STEER_MAX);
 		return w * kin + (1 - w) * asked;
 	}

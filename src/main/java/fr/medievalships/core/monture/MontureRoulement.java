@@ -78,7 +78,7 @@ public final class MontureRoulement {
 		MontureFiche.Propulsion p = f.propulsion();
 		boolean moteur = f.sorte() == MontureFiche.Sorte.AUTONOME && (p == MontureFiche.Propulsion.VAPEUR || p == MontureFiche.Propulsion.MOTEUR);
 		boolean vapeur = moteur || (f.fumee() != null && f.fumee().startsWith("vap"));
-		double[] b = info.bounds();
+		double[] b = info.bodyBounds(); // 1.54.0 : le corps, sans les brancards ni le timon
 		double cote = Math.max(0.2, Math.min(1.6, f.largeur() / 2 - 0.2));
 		double arriere = b[5] > b[2] ? b[2] + 0.25 * (b[5] - b[2]) : -0.5;
 		double[] cheminee = info.smokes().isEmpty() ? new double[] {0, Math.max(1, f.hauteur() * 0.8), 0} : info.smokes().get(0).clone();
