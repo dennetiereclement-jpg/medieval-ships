@@ -92,7 +92,7 @@ public class MontureRigTest {
 		if (n.equals("boom") || n.equals("sail")) {
 			return MontureRig.BOOM_MAX;
 		}
-		if (n.startsWith("lantern_") || n.startsWith("chain_") || n.equals("crate") || n.startsWith("cloth_")) {
+		if (n.startsWith("lantern_") || n.startsWith("chain_") || n.equals("crate") || n.startsWith("cloth_") || n.startsWith("swing_")) {
 			return MontureRig.SWING_MAX;
 		}
 		if (n.startsWith("shaft") || n.startsWith("crane") || n.startsWith("skid_")) {

@@ -28,7 +28,8 @@ import fr.medievalships.core.monture.MontureFiche;
  * crate} (balancier), voile {@code boom} (vers le vent) et {@code sail} (gonflée, faseyante), patins {@code skid_*} ;</li>
  * <li>mécanismes : {@code gear_x_*, gear_y_*, gear_z_*} (selon la vitesse, et au ralenti), {@code piston_*},
  * {@code glow_*} (pleine lumière, pulsation qui s'intensifie avec l'effort), {@code lantern_*} et {@code chain_*}
- * (pendules), {@code cloth_*} (ondulation).</li>
+ * (pendules), {@code cloth_*} (ondulation) ;</li>
+ * <li>1.54.0 : les choses pendues, {@code swing_<n>} (pendules amortis : {@link MontureBalancier}).</li>
  * </ul>
  *
  * <p>{@link #prepare} ajoute au JSON du modèle, avant sa lecture, une animation vide nommant ces os (ils sont transformés à
@@ -43,7 +44,7 @@ public final class MontureRig {
 			"boom", "sail", "handlebar", "fork");
 	/** Les os animés par le début de leur nom. */
 	public static final List<String> PREFIXES = List.of("ear_", "leg_", "arm_", "wing_", "wheel_", "steer_", "shaft_", "skid_", "gear_", "piston_",
-			"glow_", "lantern_", "cloth_", "chain_");
+			"glow_", "lantern_", "cloth_", "chain_", "swing_");
 	/** Les bornes des angles (degrés). */
 	public static final double LEG_MAX = 35, KNEE_MAX = 45, HEAD_MAX = 25, TAIL_MAX = 30, WING_MAX = 25, SWING_MAX = 25, BODY_MAX = 8, STEER_MAX = 30,
 			BOOM_MAX = 80;
@@ -173,6 +174,9 @@ public final class MontureRig {
 		public double headScale = 1;
 		/** Le dernier sondage (la pose d'une image peut être faite plusieurs fois : une par texture) : l'instant et le point. */
 		double probeTime = Double.NaN, probeX, probeY, probeZ;
+		// ---- les choses pendues (R), 1.54.0 ({@link MontureBalancier}) : propres à chaque monture, jamais copiées.
+		/** Les pendules ({@code swing_*}, la voile) d'une image à l'autre, avancés par {@link MontureRig#advance}. */
+		public final MontureBalancier.Etat balancier = new MontureBalancier.Etat();
 		// ---- l'effort d'un animal attelé (R), 1.54.0 ({@link MontureEffort}) : propre à chaque animal, jamais copié. 0 : aucun effet.
 		/** Il tire (0..1 : penché en avant, la tête basse, accroupi) et il retient (0..1 : un peu cabré, la tête haute). */
 		public double pull, hold;
@@ -210,7 +214,18 @@ public final class MontureRig {
 	private final BbModel.Bone[] ears = new BbModel.Bone[2], wings = new BbModel.Bone[2], tails = new BbModel.Bone[3];
 	private final List<BbModel.Bone> wheels = new ArrayList<>(), steers = new ArrayList<>(), shafts = new ArrayList<>(), skids = new ArrayList<>(),
 			gears = new ArrayList<>(), pistons = new ArrayList<>(), glows = new ArrayList<>(), lanterns = new ArrayList<>(), cloths = new ArrayList<>(),
-			chains = new ArrayList<>();
+			chains = new ArrayList<>(), swings = new ArrayList<>();
+	/**
+	 * 1.54.0 : par os {@code swing_*}, son pendule (numéro), son porteur (0 : la caisse {@code body}, 1 : le reste) ; par
+	 * pendule, {longueur, hauteur, avance, droite, porteur} ({@link MontureBalancier#advance} ; null : aucun) ; les lanternes,
+	 * chaînes et la caisse de grue portées par un pendule (elles ne bougent plus d'elles-mêmes).
+	 */
+	private final int[] swingSlot, swingCarrier;
+	private final double[][] swingPiv = new double[MontureBalancier.SLOTS + 1][];
+	private final boolean[] lanternHung, chainHung;
+	private final boolean crateHung, balancing;
+	private final double scale;
+	private final double[] carrierScratch = new double[6], bodyScratch = new double[3];
 	private final double[] wheelRadius;
 	private final int[] gearAxis;
 	/** Pour chaque os de direction : combien de ses parents sont aussi des os de direction (l'angle n'est pas donné deux fois). */
@@ -283,9 +298,48 @@ public final class MontureRig {
 				cloths.add(b);
 			} else if (n.startsWith("chain_")) {
 				chains.add(b);
+			} else if (n.startsWith("swing_")) {
+				swings.add(b);
 			}
 		}
 		gearAxis = axes.stream().mapToInt(Integer::intValue).toArray();
+		// 1.54.0 : les pendules, leur numéro (celui de leur nom, sinon le premier libre), leur longueur lue sur leurs cubes
+		scale = Double.isFinite(fiche.echelle()) && fiche.echelle() > 0 ? fiche.echelle() : 1;
+		swingSlot = new int[swings.size()];
+		swingCarrier = new int[swings.size()];
+		boolean[] used = new boolean[MontureBalancier.SLOTS];
+		for (int i = 0; i < swings.size(); i++) {
+			int n = number(swings.get(i).name);
+			swingSlot[i] = n >= 0 && n < MontureBalancier.SLOTS && !used[n] ? n : -1;
+			if (swingSlot[i] >= 0) {
+				used[swingSlot[i]] = true;
+			}
+		}
+		double pitchZ = body == null ? 0 : -body.origin[2] / 16.0 * scale;
+		for (int i = 0; i < swings.size(); i++) {
+			if (swingSlot[i] < 0) {
+				for (int q = 0; q < used.length; q++) {
+					if (!used[q]) {
+						swingSlot[i] = q;
+						used[q] = true;
+						break;
+					}
+				}
+			}
+			BbModel.Bone b = swings.get(i);
+			swingCarrier[i] = body != null && (b == body || isAncestor(body, b)) ? 0 : 1;
+			if (swingSlot[i] >= 0) {
+				swingPiv[swingSlot[i]] = new double[] {swingLength(b, scale), b.origin[1] / 16.0 * scale, -b.origin[2] / 16.0 * scale - pitchZ,
+						b.origin[0] / 16.0 * scale, swingCarrier[i]};
+			}
+		}
+		if (sail != null) {
+			swingPiv[MontureBalancier.VOILE] = new double[] {SAIL_LENGTH, 0, 0, 0, 1};
+		}
+		balancing = !swings.isEmpty() || sail != null;
+		lanternHung = hung(lanterns);
+		chainHung = hung(chains);
+		crateHung = crate != null && hung(List.of(crate))[0];
 		wheelRadius = new double[wheels.size()];
 		for (int i = 0; i < wheels.size(); i++) {
 			double r = radius == null ? 0.4 : radius.applyAsDouble(wheels.get(i).name.toLowerCase(Locale.ROOT));
@@ -328,6 +382,79 @@ public final class MontureRig {
 		if (roues != null) {
 			roues.advance(s.caisse, s);
 		}
+		if (balancing) {
+			balance(s);
+		}
+	}
+
+	/** 1.54.0 : la voile mène un pendule de cette longueur (blocs) : elle reste un peu en arrière dans les virages. */
+	static final double SAIL_LENGTH = 0.5;
+
+	/**
+	 * 1.54.0 : avance les pendules jusqu'à cette image : l'accélération et le virage de la monture, l'assiette de sa caisse
+	 * et de son châssis tels qu'ils sont dessinés (le sol mesuré, le ressort de la caisse ; un animal : son corps).
+	 */
+	private void balance(State s) {
+		double fwd = s.accel * 400, right = s.speed * 20 * Math.toRadians(clamp(s.turn, -45, 45)) * 20;
+		double[] c = carrierScratch;
+		java.util.Arrays.fill(c, 0);
+		if (vehicle) {
+			MontureRoues.Caisse k = s.caisse;
+			boolean ground = roues != null && s.terrain && k.on(roues);
+			c[3] = ground ? k.pitch : 0;
+			c[4] = ground ? k.roll : 0;
+			c[5] = ground ? k.cw : s.terrain ? s.baseY : 0;
+			vehicleBody(s, ground, bodyScratch);
+			c[0] = c[3] + bodyScratch[0];
+			c[1] = c[4] + bodyScratch[1];
+			c[2] = c[5] + bodyScratch[2] / 16.0 * scale;
+		} else {
+			MontureAllure.Pieds p = s.pieds;
+			c[0] = p.bodyPitch;
+			c[1] = p.bodyRoll;
+		}
+		MontureBalancier.advance(s.balancier, s.time, fwd, right, c, swingPiv);
+	}
+
+	/** 1.54.0 : la longueur d'un pendule (blocs) : de son pivot au milieu des sommets de ses cubes, en hauteur. */
+	private static double swingLength(BbModel.Bone b, double scale) {
+		double[] acc = new double[2];
+		sumY(b, acc);
+		double low = acc[1] > 0 ? acc[0] / acc[1] : b.origin[1];
+		return Math.max(MontureBalancier.LONG_MIN, Math.min(MontureBalancier.LONG_MAX, (b.origin[1] - low) / 16.0 * scale));
+	}
+
+	private static void sumY(BbModel.Bone b, double[] acc) {
+		for (BbModel.Quad q : b.quads) {
+			for (int c = 0; c < 4; c++) {
+				acc[0] += q.pos[c * 3 + 1];
+				acc[1]++;
+			}
+		}
+		for (BbModel.Bone c : b.children) {
+			sumY(c, acc);
+		}
+	}
+
+	/** Le numéro d'un os {@code swing_<n>} ; -1 sans numéro. */
+	private static int number(String name) {
+		int u = name.lastIndexOf('_');
+		try {
+			return u < 0 ? -1 : Integer.parseInt(name.substring(u + 1));
+		} catch (NumberFormatException e) {
+			return -1;
+		}
+	}
+
+	/** Lesquels de ces os sont portés par un pendule {@code swing_*} (ils ne bougent plus d'eux-mêmes : le pendule les porte). */
+	private boolean[] hung(List<BbModel.Bone> set) {
+		boolean[] out = new boolean[set.size()];
+		for (int i = 0; i < set.size(); i++) {
+			for (BbModel.Bone w : swings) {
+				out[i] |= isAncestor(w, set.get(i));
+			}
+		}
+		return out;
 	}
 
 	private int[] depths(List<BbModel.Bone> set) {
@@ -358,7 +485,7 @@ public final class MontureRig {
 	/** Le nombre d'os qu'il anime (le test en jeu le note). */
 	public int movedBones() {
 		int n = wheels.size() + steers.size() + shafts.size() + skids.size() + gears.size() + pistons.size() + glows.size() + lanterns.size() + cloths.size()
-				+ chains.size();
+				+ chains.size() + swings.size();
 		for (BbModel.Bone b : new BbModel.Bone[] {body, neck, head, jaw, crane, craneArm, crate, boom, sail}) {
 			n += b != null ? 1 : 0;
 		}
@@ -502,13 +629,26 @@ public final class MontureRig {
 			float k = (float) (1 + 0.035 * Math.sin(t * (2 + 6 * e) + i * 1.7 + seed));
 			set(pose.scale, glows.get(i), k, k, k);
 		}
+		for (int i = 0; i < swings.size(); i++) {
+			int slot = swingSlot[i];
+			if (slot >= 0) {
+				set(pose.rot, swings.get(i), (float) MontureBalancier.bone(s.balancier, slot, 0, swingCarrier[i]), 0,
+						(float) MontureBalancier.bone(s.balancier, slot, 2, swingCarrier[i]));
+			}
+		}
 		for (int i = 0; i < lanterns.size(); i++) {
+			if (lanternHung[i]) {
+				continue;
+			}
 			double p = seed + i * 1.7;
 			double sx = clamp(-s.accel * 1200, -15, 15) + (1.2 + 4 * r + 3 * s.rough) * Math.sin(t * 3.1 + p);
 			double sz = clamp(-turnR * 3, -15, 15) + (0.8 + 2.5 * r) * Math.sin(t * 2.3 + p * 1.3);
 			set(pose.rot, lanterns.get(i), (float) clamp(sx, -SWING_MAX, SWING_MAX), 0, (float) clamp(sz, -SWING_MAX, SWING_MAX));
 		}
 		for (int i = 0; i < chains.size(); i++) {
+			if (chainHung[i]) {
+				continue;
+			}
 			double p = seed + i * 2.3;
 			double sx = clamp(-s.accel * 600, -8, 8) + (0.8 + 2 * r) * Math.sin(t * 1.9 + p);
 			double sz = clamp(-turnR * 1.5, -8, 8) + (0.6 + 1.5 * r) * Math.sin(t * 1.4 + p);
@@ -653,12 +793,9 @@ public final class MontureRig {
 			set(pose.rot, shafts.get(i), (float) clamp(0.8 * r * Math.sin(t * 6 + seed) + lift, -19.5, 19.5), (float) (shaftDepth[i] > 0 ? 0 : shaftYaw), 0);
 		}
 		if (body != null) {
-			double pitch = clamp(s.accel * 250, -3, 3);
-			double roll = clamp(turnR * r * 1.5, -3, 3);
-			double bounce = (0.25 + s.rough) * r * Math.sin(t * (9 + 5 * r) + seed);
-			double bp = ground ? c.bodyPitch() : 0, br = ground ? c.bodyRoll() : 0, by = ground ? c.bodyY() : 0;
-			set(pose.rot, body, (float) clamp(pitch + 0.2 * bounce + bp, -BODY_MAX, BODY_MAX), 0, (float) clamp(roll + br, -BODY_MAX, BODY_MAX));
-			set(pose.pos, body, 0, (float) clamp(0.35 * bounce + by, -2.4, 2.4), 0);
+			vehicleBody(s, ground, bodyScratch);
+			set(pose.rot, body, (float) bodyScratch[0], 0, (float) bodyScratch[1]);
+			set(pose.pos, body, 0, (float) bodyScratch[2], 0);
 		}
 		for (int i = 0; i < skids.size(); i++) {
 			float jitter = (float) (0.6 * r * Math.sin(t * 23 + i * 1.3 + seed));
@@ -676,7 +813,7 @@ public final class MontureRig {
 		if (craneArm != null) {
 			set(pose.rot, craneArm, (float) (1.5 * (0.3 + r) * Math.sin(t * 1.3 + seed)), 0, 0);
 		}
-		if (crate != null) {
+		if (crate != null && !crateHung) {
 			double cx = clamp(-s.accel * 1500, -18, 18) + (2 + 6 * r) * Math.sin(t * 2.1 + seed);
 			double cz = clamp(turnR * 4, -18, 18) + (1 + 4 * r) * Math.sin(t * 1.7 + seed);
 			set(pose.rot, crate, (float) clamp(cx, -20, 20), 0, (float) clamp(cz, -20, 20));
@@ -689,8 +826,26 @@ public final class MontureRig {
 			double fill = clamp(s.sailFill, 0, 1);
 			double flutter = (1 - fill) * 6 * Math.sin(t * 9 + seed) + fill * 1.5 * Math.sin(t * 3 + seed);
 			double inherited = boom != null && isAncestor(boom, sail) ? 0 : boomYaw;
-			set(pose.rot, sail, 0, (float) clamp(inherited + flutter, -BOOM_MAX, BOOM_MAX), (float) clamp(2 * fill * Math.sin(t * 1.1 + seed), -6, 6));
+			// 1.54.0 : elle suit le virage avec un peu de retard (un pendule amorti : vers l'extérieur, puis elle revient)
+			double lag = MontureBalancier.sailYaw(s.balancier);
+			set(pose.rot, sail, 0, (float) clamp(inherited + flutter + lag, -BOOM_MAX, BOOM_MAX), (float) clamp(2 * fill * Math.sin(t * 1.1 + seed), -6, 6));
 		}
+	}
+
+	/**
+	 * La caisse d'un véhicule (l'os {@code body}) à cette image : {tangage, roulis (degrés), montée (px)} ; son ressort sur le
+	 * sol mesuré, l'accélération, le roulis du virage, les petits cahots. La pose et les pendules (1.54.0) la lisent.
+	 */
+	private void vehicleBody(State s, boolean ground, double[] out) {
+		double r = clamp(Math.abs(s.ratio), 0, 1), t = s.time, seed = s.seed, turnR = clamp(s.turn, -12, 12);
+		MontureRoues.Caisse c = s.caisse;
+		double pitch = clamp(s.accel * 250, -3, 3);
+		double roll = clamp(turnR * r * 1.5, -3, 3);
+		double bounce = (0.25 + s.rough) * r * Math.sin(t * (9 + 5 * r) + seed);
+		double bp = ground ? c.bodyPitch() : 0, br = ground ? c.bodyRoll() : 0, by = ground ? c.bodyY() : 0;
+		out[0] = body == null ? 0 : clamp(pitch + 0.2 * bounce + bp, -BODY_MAX, BODY_MAX);
+		out[1] = body == null ? 0 : clamp(roll + br, -BODY_MAX, BODY_MAX);
+		out[2] = body == null ? 0 : clamp(0.35 * bounce + by, -2.4, 2.4);
 	}
 
 	// ------------------------------------------------------------------ réactions (Z) : 1.51.0, le principe « Zelda »
