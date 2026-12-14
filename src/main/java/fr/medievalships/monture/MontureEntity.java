@@ -304,6 +304,13 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		// 1.54.8 (R13) : un coup porté par quelqu'un ou quelque chose (pas le feu, la chute...) l'effraie, sans la blesser ;
+		// pas celui de son cavalier
+		Entity from = source.getSource() != null ? source.getSource() : source.getAttacker();
+		Vec3d at = from != null ? new Vec3d(from.getX(), from.getY(), from.getZ()) : source.getPosition();
+		if (at != null && from != this && (from == null || from.getVehicle() != this)) {
+			vie.coup(world, at.x, at.y, at.z);
+		}
 		return false; // invulnérable : seuls /kill et le renvoi la font partir
 	}
 

@@ -53,6 +53,9 @@ import fr.medievalships.monture.MontureVies;
  * <li>le sifflet (H) : renvoyée par le changement de dimension, elle reparaît ; elle accourt par le sol et arrive près de
  * son maître ; deux coups : « suis-moi », elle le suit ; un coup : elle s'arrête ; trop loin : elle reparaît près de lui ;</li>
  * <li>la peur (un monstre, le feu des âmes) pour l'animal et l'attelée, jamais pour l'autonome ;</li>
+ * <li>1.54.8 (R13) : la fuite : un coup (simulé : {@code damage} avec un coup de joueur, sans dégât) et l'animal sans cavalier
+ * détale à l'opposé, se calme, puis revient près de son maître ; un second coup, et le sifflet le calme aussitôt ; l'attelée
+ * se cabre sur place, l'autonome ne bouge pas ;</li>
  * <li>un repas (le cœur gagné, le journal des liens reçu par le client), une étiquette nommée, {@code /monture nom}, une
  * caresse à pied (Maj + clic droit) ;</li>
  * <li>en la conduisant : l'élan (Sprint au palier rapide) sous la vitesse plafond, puis le refus sans cran, la caresse (G)
@@ -61,8 +64,8 @@ import fr.medievalships.monture.MontureVies;
  * <li>et chaque fois, la réaction reçue par le client (sa voix, ses particules), l'adieu au renvoi.</li>
  * </ul>
  *
- * Sur le serveur dédié ({@code full} faux) : l'animal entier sauf la route et la peur, l'attelée et l'autonome au sifflet
- * seulement (le temps du job).
+ * Sur le serveur dédié ({@code full} faux) : l'animal entier sauf la route et la peur (mais avec la fuite), l'attelée et
+ * l'autonome au sifflet seulement (le temps du job).
  */
 public final class MontureVieGameTest {
 	private static final int X = 23000, Z = 0;
@@ -71,6 +74,8 @@ public final class MontureVieGameTest {
 	private static final double CALL_X = X + 86.5, CALL_Z = Z + 46.5, MASTER_Z = Z + 62.5, FOLLOW_Z = Z + 78.5;
 	private static final double DRIVE_X = X + 96.5, DRIVE_Z = Z - 40.5;
 	private static final int ROAD_X = X + 76, ROAD_Z0 = Z + 2, ROAD_BEND = Z + 34, ROAD_X1 = X + 92;
+	/** 1.54.8 (R13) : le lieu de la fuite (la monture regarde vers +z ; son maître à quatre blocs à l'ouest, elle fuit vers l'est). */
+	private static final double FLEE_X = X + 64.5, FLEE_Z = Z + 36.5;
 
 	private MontureVieGameTest() {
 	}
@@ -106,15 +111,18 @@ public final class MontureVieGameTest {
 		});
 	}
 
-	/** Les compteurs du serveur : {sifflets, appels, réapparitions, suivis, élans, refus, caresses, calmes, repas, noms, frayeurs, arrivées, arrivées d'appel, cœurs}. */
+	/**
+	 * Les compteurs du serveur : {sifflets, appels, réapparitions, suivis, élans, refus, caresses, calmes, repas, noms, frayeurs,
+	 * arrivées, arrivées d'appel, cœurs, fuites, retours après une fuite}.
+	 */
 	private static int[] counts(TestServerContext server) {
 		return server.computeOnServer(srv -> new int[] {MontureVies.whistles, MontureVies.calls, MontureVies.rejoins, MontureVies.follows, MontureVies.spurs,
 				MontureVies.refusals, MontureVies.pets, MontureVies.calms, MontureVies.meals, MontureVies.names, MontureVies.frights, MontureVies.arrivals,
-				MontureVies.callArrivals, MontureVies.hearts});
+				MontureVies.callArrivals, MontureVies.hearts, MontureVies.flights, MontureVies.returns});
 	}
 
 	private static final int WHISTLES = 0, CALLS = 1, REJOINS = 2, FOLLOWS = 3, SPURS = 4, REFUSALS = 5, PETS = 6, CALMS = 7, MEALS = 8, NAMES = 9,
-			FRIGHTS = 10, ARRIVALS = 11, CALL_ARRIVALS = 12, HEARTS = 13;
+			FRIGHTS = 10, ARRIVALS = 11, CALL_ARRIVALS = 12, HEARTS = 13, FLIGHTS = 14, RETURNS = 15;
 
 	/** Ce que le client a vu : {réactions jouées, noms des réactions, adieux, journaux des liens, images du HUD avec la route, avec la boussole, cœurs montrés}. */
 	private static Object[] client(ClientGameTestContext context) {
@@ -282,6 +290,9 @@ public final class MontureVieGameTest {
 				if (full) {
 					fear(context, server, t, bonds, check, log);
 				}
+				if (isAnimal || full) {
+					flee(context, server, id, fi, t, check, log);
+				}
 				if (deep) {
 					care(context, server, id, fi, t, bonds, isAnimal, check, log);
 					drive(context, server, id, fi, t, bonds, check, log);
@@ -319,8 +330,8 @@ public final class MontureVieGameTest {
 		int[] n = counts(server);
 		log.accept("montures zelda: sifflets " + n[WHISTLES] + ", appels " + n[CALLS] + ", réapparitions " + n[REJOINS] + ", suivis " + n[FOLLOWS] + ", élans "
 				+ n[SPURS] + ", refus " + n[REFUSALS] + ", caresses " + n[PETS] + " (calmes " + n[CALMS] + "), repas " + n[MEALS] + ", noms " + n[NAMES]
-				+ ", frayeurs " + n[FRIGHTS] + ", arrivées " + n[ARRIVALS] + " (appels " + n[CALL_ARRIVALS] + "), cœurs " + n[HEARTS] + " ; client : réactions "
-				+ c[0] + ", adieux " + c[2] + ", journaux des liens " + c[3]);
+				+ ", frayeurs " + n[FRIGHTS] + ", arrivées " + n[ARRIVALS] + " (appels " + n[CALL_ARRIVALS] + "), cœurs " + n[HEARTS] + ", fuites " + n[FLIGHTS]
+				+ " (retours " + n[RETURNS] + ") ; client : réactions " + c[0] + ", adieux " + c[2] + ", journaux des liens " + c[3]);
 	}
 
 	/** La route en L (pavés, trois de large) : vers le sud, puis à gauche (vers l'est). */
@@ -473,7 +484,26 @@ public final class MontureVieGameTest {
 
 	// ------------------------------------------------------------------ la peur
 
+	/** La peur sur place : la fuite (1.54.8) coupée le temps de ce test, qui pose le monstre et le feu près d'elle ; elle a le sien ({@link #flee}). */
 	private static void fear(ClientGameTestContext context, TestServerContext server, String t, boolean afraid, BiConsumer<Boolean, String> check,
+			Consumer<String> log) {
+		boolean fuite = server.computeOnServer(srv -> {
+			MontureSettings ms = ConfigManager.server().montures;
+			boolean was = ms.fuite;
+			ms.fuite = false;
+			return was;
+		});
+		try {
+			fearInPlace(context, server, t, afraid, check, log);
+		} finally {
+			server.computeOnServer(srv -> {
+				ConfigManager.server().montures.fuite = fuite;
+				return null;
+			});
+		}
+	}
+
+	private static void fearInPlace(ClientGameTestContext context, TestServerContext server, String t, boolean afraid, BiConsumer<Boolean, String> check,
 			Consumer<String> log) {
 		// un monstre à quatre blocs de son flanc
 		double[] husk = server.computeOnServer(srv -> {
@@ -541,6 +571,124 @@ public final class MontureVieGameTest {
 		Set<String> cs = cues(context);
 		check.accept(cs.contains("PEUR") && cs.contains("ECART"), t + "le client a reçu la frayeur et l'écart (" + cs + ")");
 		log.accept(t + "peur : frayeurs " + frayeurs + ", écarts " + sursauts);
+	}
+
+	// ------------------------------------------------------------------ la fuite (1.54.8, R13)
+
+	/**
+	 * Un coup, simulé comme le jeu l'appelle ({@code damage} avec un coup de son maître, sans dégât : elle reste invulnérable),
+	 * sans orage ni explosion : l'animal sans cavalier détale à l'opposé, au plus à la distance des réglages, se calme, puis
+	 * revient près de son maître ; le client a vu la fuite (la tête haute). Un second coup, puis le sifflet : la fuite cesse
+	 * aussitôt. L'attelée se cabre sur place (le véhicule ne part pas) ; l'autonome n'a pas peur.
+	 */
+	private static void flee(ClientGameTestContext context, TestServerContext server, String id, MontureFiche fi, String t, BiConsumer<Boolean, String> check,
+			Consumer<String> log) {
+		boolean animal = fi.sorte() == MontureFiche.Sorte.ANIMAL, afraid = fi.sorte() != MontureFiche.Sorte.AUTONOME;
+		Object[] r = summonAt(context, server, id, FLEE_X, FLEE_Z, 0f);
+		if ((Integer) r[0] < 0) {
+			check.accept(false, t + "invoquée pour la fuite (" + r[1] + ")");
+			return;
+		}
+		JungleGameTest.tp(server, FLEE_X - 4, Y, FLEE_Z, -90, 0);
+		context.waitTicks(10);
+		clearCues(context);
+		int[] n0 = counts(server);
+		int seen0 = context.computeOnClient((MinecraftClient c) -> MontureVieClient.fleeTicks);
+		Object[] hit = hit(server);
+		if (hit == null) {
+			check.accept(false, t + "fuite : plus de monture");
+			return;
+		}
+		double sx = d(hit[3]), sz = d(hit[4]), px = d(hit[5]), pz = d(hit[6]);
+		double d0 = Math.hypot(sx - px, sz - pz);
+		check.accept(Boolean.FALSE.equals(hit[0]), t + "un coup ne la blesse pas (invulnérable)");
+		check.accept(afraid == ((Integer) hit[2] > 0), t + (afraid ? "un coup la fait se cabrer" : "une machine n'a pas peur d'un coup") + " (" + hit[2] + ")");
+		check.accept(animal == Boolean.TRUE.equals(hit[1]), t + (animal ? "un coup, sans cavalier : elle s'enfuit" : "un coup : elle ne part pas"));
+		if (!animal) {
+			context.waitTicks(60);
+			double moved = server.computeOnServer(srv -> active(srv) == null ? 99.0 : Math.hypot(active(srv).getX() - sx, active(srv).getZ() - sz));
+			int[] n1 = counts(server);
+			check.accept(moved < 0.5 && n1[FLIGHTS] == n0[FLIGHTS], t + (afraid ? "les bêtes se cabrent, le véhicule reste là" : "elle reste là") + " ("
+					+ f(moved) + " bloc)");
+			if (afraid) {
+				context.waitTicks(3);
+				Set<String> cs = cues(context);
+				check.accept(cs.contains("PEUR"), t + "le client a vu ses bêtes se cabrer (" + cs + ")");
+			}
+			log.accept(t + "coup : " + hit[2] + " sursaut, " + f(moved) + " bloc");
+			return;
+		}
+		// elle détale, se calme, revient
+		double far = d0, gone = 0;
+		int waited = 0;
+		boolean busy = true;
+		while (busy && waited < 400) {
+			context.waitTicks(5);
+			waited += 5;
+			double[] st = server.computeOnServer(srv -> {
+				MontureEntity m = active(srv);
+				return m == null ? null : new double[] {m.getX(), m.getZ(), m.vie().fuit() || m.vie().appelee() ? 1 : 0};
+			});
+			if (st == null) {
+				break;
+			}
+			far = Math.max(far, Math.hypot(st[0] - px, st[1] - pz));
+			gone = Math.max(gone, Math.hypot(st[0] - sx, st[1] - sz));
+			busy = st[2] > 0;
+		}
+		Object[] end = server.computeOnServer(srv -> {
+			MontureEntity m = active(srv);
+			ServerPlayerEntity p = player(srv);
+			return new Object[] {m == null ? 99.0 : Math.hypot(m.getX() - p.getX(), m.getZ() - p.getZ()), m == null ? 0 : m.vie().fleeTicks,
+					ConfigManager.server().montures.fuiteDistance};
+		});
+		int[] n1 = counts(server);
+		int seen1 = context.computeOnClient((MinecraftClient c) -> MontureVieClient.fleeTicks);
+		double back = d(end[0]), bound = d(end[2]);
+		log.accept(t + "fuite : à " + f(d0) + " blocs de son maître, au plus loin " + f(far) + " (" + f(gone) + " blocs de son départ, borne " + f(bound)
+				+ "), revenue à " + f(back) + " en " + waited + " ticks (" + end[1] + " ticks de fuite) ; le client l'a vue fuir " + (seen1 - seen0) + " ticks");
+		check.accept(far >= d0 + 5 && n1[FLIGHTS] > n0[FLIGHTS], t + "elle détale loin de celui qui l'a frappée (" + f(d0) + " -> " + f(far) + " blocs)");
+		check.accept(gone <= bound + 3, t + "pas plus loin que la borne (" + f(gone) + " blocs, borne " + f(bound) + ")");
+		check.accept(!busy && back < 8 && back < far - 3 && n1[RETURNS] > n0[RETURNS], t + "calmée, elle revient près de son maître (" + f(far) + " -> "
+				+ f(back) + " blocs, " + waited + " ticks)");
+		check.accept(seen1 > seen0, t + "le client l'a vue fuir, tête haute (" + (seen1 - seen0) + " ticks)");
+		Set<String> cs = cues(context);
+		check.accept(cs.contains("PEUR") && cs.contains("ARRIVEE"), t + "le client a vu la frayeur et le retour (" + cs + ")");
+
+		// un second coup, puis le sifflet pendant qu'elle détale : elle se calme et vient aussitôt
+		Object[] again = hit(server);
+		context.waitTicks(8);
+		freshWhistle(server);
+		whistle(context);
+		context.waitTicks(4);
+		Object[] w = server.computeOnServer(srv -> {
+			MontureEntity m = active(srv);
+			return new Object[] {MontureVies.lastWhistle, m != null && m.vie().fuit(), m == null ? 0 : m.vie().c.apaisees};
+		});
+		check.accept(again != null && Boolean.TRUE.equals(again[1]) && Boolean.FALSE.equals(w[1]) && (Integer) w[2] > 0,
+				t + "le sifflet la calme aussitôt (" + w[0] + ", calmée " + w[2] + " fois)");
+		int left = 0;
+		boolean called = true;
+		while (called && left < 200) {
+			context.waitTicks(5);
+			left += 5;
+			called = server.computeOnServer(srv -> active(srv) != null && active(srv).vie().appelee());
+		}
+		log.accept(t + "second coup : " + w[0] + ", revenue en " + left + " ticks");
+	}
+
+	/** Le coup de son maître, comme le jeu l'appelle : {blessée, fuit, sursauts dus aux coups, x, z de la monture, x, z du maître}. */
+	private static Object[] hit(TestServerContext server) {
+		return server.computeOnServer(srv -> {
+			MontureEntity m = active(srv);
+			ServerPlayerEntity p = player(srv);
+			if (m == null) {
+				return null;
+			}
+			int before = m.vie().c.coups;
+			boolean hurt = m.damage(srv.getOverworld(), srv.getOverworld().getDamageSources().playerAttack(p), 1f);
+			return new Object[] {hurt, m.vie().fuit(), m.vie().c.coups - before, m.getX(), m.getZ(), p.getX(), p.getZ()};
+		});
 	}
 
 	// ------------------------------------------------------------------ les soins

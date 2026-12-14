@@ -25,7 +25,10 @@ import fr.medievalships.core.caravan.HorseFear;
  * <li><b>appel</b> ({@link #appeler}, {@link #appelTick}) : la monture accourt par le sol vers son maître, en contournant ce
  * qui la gêne ({@link CaravanRouteAssist#chooseHeading}) ; bloquée ou perdue, la colle la fait reparaître près de lui ;</li>
  * <li><b>suis-moi</b> ({@link #suivre}, {@link #suiviTick}) : deux coups de sifflet, elle suit son maître à pied ;</li>
- * <li><b>peur</b> ({@link #monstre}, {@link #sursaut}) : les animaux et les bêtes d'attelage seulement ;</li>
+ * <li><b>peur</b> ({@link #monstre}, {@link #sursaut}, {@link #coup}) : les animaux et les bêtes d'attelage seulement ;</li>
+ * <li><b>fuite</b> (1.54.8, R13 : {@link #fuir}, {@link #fuiteTick}) : un animal effrayé sans cavalier détale à l'opposé de la
+ * menace ({@link MontureFuite}), se calme, puis revient vers son maître (un appel discret), ou attend s'il n'en a pas ; le
+ * sifflet ou une caresse le calment aussitôt ;</li>
  * <li><b>soins</b> ({@link #caresser}, {@link #manger}) : la caresse qui calme, le repas qui rend des crans ;</li>
  * <li><b>terrain</b> ({@link #terrain}) : les pentes et les gués ;</li>
  * <li><b>signal</b> ({@link #signal}) : la dernière réaction, envoyée aux clients (geste, voix, particules).</li>
@@ -62,9 +65,20 @@ public final class MontureCompagnon {
 	private long refusedAt = -1, lastPet = Long.MIN_VALUE, lastMeal = Long.MIN_VALUE;
 	private int still;
 	private double fordShare;
+	/** 1.54.8 (R13) : la fuite en cours (null : aucune), ce qu'elle reprendra une fois calmée, l'appel en cours est son retour. */
+	private MontureFuite fuite;
+	private Reprise reprise = Reprise.RETOUR;
+	private boolean retour;
+
+	/** Ce qu'une monture calmée reprend, son maître là : le retour (un appel discret), l'appel du sifflet, le suivi. */
+	private enum Reprise {
+		RETOUR, APPEL, SUIVI
+	}
 
 	/** Les compteurs (le test en jeu). */
 	public int elans, refus, routeTicks, appels, arrivees, rejoints, suivis, frayeurs, sursauts, caresses, calmes, repas, bloques;
+	/** 1.54.8 (R13) : coups reçus (sursauts), fuites, retours vers le maître, fuites calmées par le sifflet ou une caresse. */
+	public int coups, fuites, retours, apaisees;
 
 	// ------------------------------------------------------------------ le signal
 
@@ -205,8 +219,10 @@ public final class MontureCompagnon {
 		LOST
 	}
 
-	/** Le maître siffle : elle vient (un suivi en cours s'arrête). */
+	/** Le maître siffle : elle vient (un suivi en cours s'arrête ; une fuite aussi : elle se calme). */
 	public void appeler(long now, double look) {
+		apaiser();
+		retour = false;
 		call = new CaravanCall();
 		follow = null;
 		cap = Double.NaN;
@@ -219,8 +235,10 @@ public final class MontureCompagnon {
 		return call != null;
 	}
 
-	/** Deux coups de sifflet : elle suit son maître (un appel en cours s'arrête). */
+	/** Deux coups de sifflet : elle suit son maître (un appel en cours s'arrête ; une fuite aussi). */
 	public void suivre(long now, double look) {
+		apaiser();
+		retour = false;
 		follow = new CaravanFollow();
 		call = null;
 		cap = Double.NaN;
@@ -233,11 +251,14 @@ public final class MontureCompagnon {
 		return follow != null;
 	}
 
-	/** L'appel et le suivi oubliés (un conducteur monte, elle est renvoyée, son maître s'en va). */
+	/** L'appel, le suivi et la fuite oubliés (un conducteur monte, elle est renvoyée, son maître s'en va). */
 	public void oublier() {
 		call = null;
 		follow = null;
 		cap = Double.NaN;
+		fuite = null;
+		reprise = Reprise.RETOUR;
+		retour = false;
 	}
 
 	/** Le point d'origine que {@link CaravanCall} attend (son « poitrail » est {@link CaravanCall#CHEST} devant) pour un avant donné. */
@@ -429,6 +450,19 @@ public final class MontureCompagnon {
 		return true;
 	}
 
+	/**
+	 * 1.54.8 (R13) : un coup reçu (un joueur la frappe, un coup porté par quelqu'un) : vrai si elle se cabre
+	 * ({@link MontureSignal#PEUR}, tournée vers lui ; pas pendant le plein d'un autre écart).
+	 */
+	public boolean coup(long now, boolean enabled, double look) {
+		if (!fear.blast(now, enabled, 0, 1)) {
+			return false;
+		}
+		coups++;
+		signal(MontureSignal.PEUR, look, now);
+		return true;
+	}
+
 	/** Le facteur de la vitesse demandée par la frayeur (1 : aucune), adouci par le lien. */
 	public double peur(int coeurs) {
 		return MontureLiens.frayeur(fear.speedFactor(), coeurs);
@@ -439,6 +473,113 @@ public final class MontureCompagnon {
 		return Math.max(0, Math.min(1, (1 - fear.speedFactor()) / (1 - HorseFear.SHY_FACTOR)));
 	}
 
+	// ------------------------------------------------------------------ la fuite (1.54.8, R13)
+
+	/**
+	 * Effrayée sans cavalier (un animal : la colle le vérifie, {@link MontureFuite#fuit}) : elle s'enfuit à l'opposé de la menace
+	 * ({@code tx, tz}). Un appel ou un suivi en cours est suspendu, et repris une fois calmée ; une nouvelle frayeur pendant
+	 * qu'elle détale la détourne de la nouvelle menace (sans aller plus loin) ; pendant qu'elle se calme ou revient, elle
+	 * repart. Vrai si une fuite commence.
+	 *
+	 * @param hx,hz l'avant de la monture (le nez)
+	 */
+	public boolean fuir(double hx, double hz, double yaw, double tx, double tz, MontureFuite.Bornes b) {
+		if (b == null || b.nulle()) {
+			return false;
+		}
+		if (fuite != null && fuite.phase() == MontureFuite.Phase.FUIT) {
+			fuite.reviser(hx, hz, yaw, tx, tz);
+			return false;
+		}
+		if (fuite == null) {
+			reprise = follow != null ? Reprise.SUIVI : call != null && !retour ? Reprise.APPEL : Reprise.RETOUR;
+		}
+		call = null;
+		follow = null;
+		retour = false;
+		cap = Double.NaN;
+		capScan = 0;
+		fuite = new MontureFuite(hx, hz, yaw, tx, tz, b);
+		fuites++;
+		return true;
+	}
+
+	/** Elle fuit (elle détale, ou s'est arrêtée pour se calmer). */
+	public boolean enFuite() {
+		return fuite != null;
+	}
+
+	/** Elle détale (pas encore arrêtée) : le client lui donne la tête haute ({@link MontureSignal#fleeing}). */
+	public boolean fuyante() {
+		return fuite != null && fuite.phase() == MontureFuite.Phase.FUIT;
+	}
+
+	/** La fuite en cours (null : aucune ; le test). */
+	public MontureFuite fuite() {
+		return fuite;
+	}
+
+	/** L'appel en cours est son retour après une fuite : rien n'est dit à l'arrivée ; bloquée ou perdue, elle attend où elle est. */
+	public boolean retour() {
+		return retour && call != null;
+	}
+
+	/**
+	 * Un tick de fuite : {@link Status#GOING}, elle détale (la vitesse, la direction) ; {@link Status#WAITING}, arrêtée, elle se
+	 * calme (en s'arrêtant, elle s'ébroue : {@link MontureSignal#ARRET}) ; {@link Status#ARRIVED}, calmée, la fuite est finie :
+	 * son maître là ({@code master}), elle revient vers lui (le suivi ou l'appel qu'elle avait, sinon un appel discret :
+	 * {@link #retour}), en le cherchant du regard ({@link MontureSignal#APPEL}) ; sinon elle attend où elle est.
+	 *
+	 * @see MontureFuite#tick
+	 */
+	public Pas fuiteTick(double hx, double hz, double hy, double yaw, boolean master, double px, double pz, double range, double gallop, double walk,
+			double speed, double brake, boolean blocked, CaravanRouteAssist.Probe probe, long now) {
+		MontureFuite f = fuite;
+		if (f == null) {
+			return new Pas(0, 0, Status.ARRIVED, Double.NaN, true);
+		}
+		double d = master ? distance(hx, hz, px, pz) : Double.NaN;
+		MontureFuite.Phase before = f.phase();
+		MontureFuite.Course o = f.tick(hx, hz, hy, yaw, master, px, pz, range, gallop, walk, speed, brake, blocked, probe);
+		if (o.going()) {
+			return new Pas(o.target(), o.steer(), Status.GOING, d, false);
+		}
+		if (before == MontureFuite.Phase.FUIT) {
+			signal(MontureSignal.ARRET, Double.NaN, now); // elle s'arrête et s'ébroue
+		}
+		if (o.phase() != MontureFuite.Phase.FINIE) {
+			return new Pas(0, 0, Status.WAITING, d, true);
+		}
+		fuite = null;
+		if (master) {
+			switch (reprise) {
+				case SUIVI -> follow = new CaravanFollow();
+				case APPEL -> call = new CaravanCall();
+				default -> {
+					call = new CaravanCall();
+					retour = true;
+				}
+			}
+			cap = Double.NaN;
+			capScan = 0;
+			retours++;
+			signal(MontureSignal.APPEL, HorseFear.lookYaw(hx, hz, yaw, px, pz), now);
+		}
+		reprise = Reprise.RETOUR;
+		return new Pas(0, 0, Status.ARRIVED, d, true);
+	}
+
+	/** Le sifflet, une caresse : la fuite cesse aussitôt ; vrai si elle fuyait. */
+	public boolean apaiser() {
+		if (fuite == null) {
+			return false;
+		}
+		fuite = null;
+		reprise = Reprise.RETOUR;
+		apaisees++;
+		return true;
+	}
+
 	// ------------------------------------------------------------------ les soins
 
 	/** Ce que fait une caresse. */
@@ -447,7 +588,7 @@ public final class MontureCompagnon {
 		TROP_TOT,
 		/** Une caresse : le lien grandit. */
 		FLATTE,
-		/** Juste après un refus ou pendant une frayeur : elle se calme (le prochain cran revient deux fois plus vite). */
+		/** Juste après un refus, pendant une frayeur ou une fuite : elle se calme (le prochain cran revient deux fois plus vite). */
 		CALME
 	}
 
@@ -457,11 +598,12 @@ public final class MontureCompagnon {
 		}
 		lastPet = now;
 		caresses++;
-		boolean afraid = fear.shying();
+		boolean afraid = fear.shying() || fuite != null;
 		if (HorseCare.calms(now, refusedAt) || afraid) {
 			refusedAt = -1;
 			spurs.hasten();
 			fear.reset();
+			apaiser(); // 1.54.8 (R13) : la fuite cesse là ; son maître est à côté d'elle
 			calmes++;
 			signal(MontureSignal.CALME, look, now);
 			return Caresse.CALME;
@@ -526,9 +668,9 @@ public final class MontureCompagnon {
 
 	// ------------------------------------------------------------------ le repos
 
-	/** Un tick : les ticks passés immobile (à l'arrêt, ni appelée ni en suivi). */
+	/** Un tick : les ticks passés immobile (à l'arrêt, ni appelée, ni en suivi, ni en fuite). */
 	public int repos(double speed) {
-		still = Math.abs(speed) < 0.005 && call == null && (follow == null || !follow.going()) ? still + 1 : 0;
+		still = Math.abs(speed) < 0.005 && call == null && fuite == null && (follow == null || !follow.going()) ? still + 1 : 0;
 		return still;
 	}
 }

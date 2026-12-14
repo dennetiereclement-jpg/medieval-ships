@@ -101,6 +101,7 @@ public class MontureRigCuesTest {
 						s.cueTicks = sig.seconds * 20;
 						s.cueLook = age < 20 ? -60 : Double.NaN;
 						s.fear = age > 30 ? 1 : 0;
+						s.fuite = ratio > 0.4 ? 1 : 0; // 1.54.8 (R13)
 						s.elan = ratio;
 						s.slope = ratio > 0.4 ? 0.6 : -0.6;
 						s.ford = 1 - ratio;
@@ -195,6 +196,44 @@ public class MontureRigCuesTest {
 			}
 		}
 		assertTrue(moved > 10, "la vie au repos : " + moved);
+	}
+
+	/** 1.54.8 (R13) : la fuite, au galop : la tête haute, les oreilles couchées, la queue levée ; rien pour un véhicule. */
+	@Test
+	void enFuiteLaTeteHaute() throws IOException {
+		MontureRigTest.Loaded l = MontureRigTest.essai("_essai_animal");
+		BbModel.Pose calm = l.model().newPose(), flee = l.model().newPose();
+		MontureRig.State s = new MontureRig.State();
+		base(s, 1, 4);
+		calm.reset();
+		l.rig().pose(calm, s);
+		s.fuite = 1;
+		flee.reset();
+		l.rig().pose(flee, s);
+		assertTrue(rot(l, flee, "neck", 0) > rot(l, calm, "neck", 0) + 8, "la tête haute : " + rot(l, calm, "neck", 0) + " -> " + rot(l, flee, "neck", 0));
+		assertTrue(rot(l, flee, "ear_l", 0) < rot(l, calm, "ear_l", 0) - 5, "les oreilles couchées : " + rot(l, calm, "ear_l", 0) + " -> " + rot(l, flee, "ear_l", 0));
+		check(l, flee);
+		MontureRig.State c = new MontureRig.State();
+		c.copyFrom(s);
+		assertEquals(1, c.fuite, 0, "copiée (les bêtes d'attelage copient l'état)");
+		for (MontureRigTest.Loaded v : real()) {
+			if (!v.fiche().sorte().vehicule()) {
+				continue;
+			}
+			BbModel.Pose a = v.model().newPose(), b = v.model().newPose();
+			MontureRig.State t = new MontureRig.State();
+			base(t, 0.6, 3);
+			a.reset();
+			v.rig().pose(a, t);
+			t.fuite = 1;
+			b.reset();
+			v.rig().pose(b, t);
+			for (BbModel.Bone bone : v.model().bones) {
+				for (int k = 0; k < 3; k++) {
+					assertEquals(a.rot[bone.index][k], b.rot[bone.index][k], 0f, v.fiche().id() + " " + bone.name + " : un véhicule ne fuit pas");
+				}
+			}
+		}
 	}
 
 	@Test

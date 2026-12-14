@@ -48,6 +48,26 @@ pire). Sur les demi-blocs à 60 images par seconde (dalle, deux couches de neige
 Sur un escalier monté puis descendu, de face et à 45°, moins de 6 px, et le corps monte sans à-coups. Détails et mesures :
 [MONTURES.md](MONTURES.md) (§ Les pieds au bord d'une marche).
 
+**La fuite (1.54.8, pas encore jouée : ce code ne se compile qu'en intégration).** `MontureVieGameTest` simule un coup,
+sans orage ni explosion : le `damage` d'un coup de son maître, à 4 blocs d'elle, sans dégât. Ce qu'il vérifie :
+
+- l'animal n'est pas blessé, se cabre et détale à l'opposé (au moins 5 blocs de plus de son maître, pas plus loin que
+  `fuiteDistance` + 3 de son départ) ;
+- il se calme puis revient à moins de 8 blocs de son maître (compteurs `fuites` et `retours`) ;
+- le client a vu la fuite (le bit de l'état), la frayeur et le retour ;
+- un second coup puis le sifflet le calment aussitôt ;
+- l'attelée se cabre sans bouger (moins de 0,5 bloc) ;
+- l'autonome ne réagit pas.
+
+Il tourne en solo pour les trois, en dédié pour l'animal. JUnit couvre la couche pure :
+
+- `MontureFuiteTest` (11 tests) : la direction ; les bornes de distance, de durée et du sifflet ; l'eau profonde et l'à-pic
+  refusés ; acculée ; le retour ou l'attente ; le sifflet et la caresse ; l'appel et le suivi repris ; une nouvelle frayeur ;
+  le lien, la fiche et les réglages ; seul un animal sans personne à bord ;
+- `MontureRigCuesTest.enFuiteLaTeteHaute`.
+
+**Non vérifié en jeu** : la fuite devant un monstre, le feu, un éclair ou une explosion, et le vrai clic gauche.
+
 ### Caméra de pilotage et moteur sonore des véhicules — 1.42.0
 
 `VehicleCameraGameTest` (seul avec `-PgametestOnly=vehicules`, et dans le scénario complet), en solo et sur serveur

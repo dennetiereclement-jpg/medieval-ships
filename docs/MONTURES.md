@@ -1006,6 +1006,8 @@ Rappels et précisions de ce que le socle lit (le contrat complet est celui du l
   visé ; les deux sont multipliées par les réglages `cameraDistance` et `cameraHauteur`.
 - **Sons** de la fiche : `pas` (à chaque appui, deux par cycle de pas ; sinon le son de pas du bloc), `cri` (de temps en
   temps), `souffle` (plus fréquent à la course), `meca` (une couche mécanique). Des événements vanilla ou du mod.
+- **`fuite`** de la fiche (1.54.8, facultatif, un animal seulement) : `{"distance": 8, "secondes": 4}`, la fuite de cet
+  animal au lieu de celle des réglages (§ La fuite).
 
 Les montures d'essai du socle (`_essai_animal`, `_essai_attele`, `_essai_autonome`, dans les ressources du test en jeu
 seulement) sont des exemples complets de fiche et de modèle.
@@ -1168,8 +1170,10 @@ s'attache pas, n'a pas peur et ne se flatte pas). Les anciennes caravanes ne cha
   `/monture nom <nom>` pour la monture invoquée (`/monture nom effacer` l'efface). Le nom est dans les messages et le
   journal.
 - **La peur** (animaux et bêtes d'attelage, jamais une autonome) : un monstre à `peurPortee` blocs (de jour comme de nuit),
-  une explosion (pas une charge de vent), le feu, le feu des âmes et la lave à 4 blocs, un éclair : elle se cabre ou fait un
-  écart, ralentit un instant et crie. Une caresse la calme (et après un refus, le prochain cran revient deux fois plus vite).
+  une explosion (pas une charge de vent), le feu, le feu des âmes et la lave à 4 blocs, un éclair, un coup reçu (1.54.8) :
+  elle se cabre ou fait un écart, ralentit un instant et crie ; un animal sans personne à bord s'enfuit quelques blocs, se
+  calme, puis revient (1.54.8, § La fuite). Une caresse la calme (et après un refus, le prochain cran revient deux fois plus
+  vite).
 - **La destination** : `/monture destination <x> <z>`, `/monture destination maison` (le point de réapparition), ou un compas
   en main en la conduisant (le compas de magnétite : la magnétite ; le compas de récupération : le lieu de la dernière mort).
   En la conduisant vers l'avant, elle y mène seule (au pas dans les virages serrés, en suivant les routes qui y vont) ; la
@@ -1275,6 +1279,7 @@ Dans `config/medievalships.json`, section `server` → `montures`, à la suite d
 | `lienCoeurs` | `[25, 75, 160, 300, 500]` | Les seuils des cinq cœurs. |
 | `caresseSecondes`, `repasSecondes` | `6`, `15` | Les délais entre deux caresses, entre deux repas. |
 | `peur`, `peurPortee` | `true`, `8` | La peur, et la portée d'un monstre (2 à 32 blocs). |
+| `fuite`, `fuiteDistance`, `fuiteSecondes`, `fuiteCalmeSecondes` | `true`, `12`, `5`, `3` | 1.54.8 : la fuite d'un animal effrayé sans cavalier ; sa distance au plus (0 à 32 blocs, moins d'un bloc la coupe), sa durée au galop au plus (0,5 à 20 s), le temps de se calmer (0 à 30 s) ; § La fuite. |
 | `destination` | `true` | Elle mène vers la destination de son maître. |
 | `suisMoi`, `suisMoiPres`, `suisMoiLoin`, `suisMoiPerdu` | `true`, `4`, `7`, `48` | Le « suis-moi » et ses distances. |
 | `pentes`, `pentesRalentissement` | `true`, `0.4` | Les pentes. |
@@ -1293,15 +1298,15 @@ Côté serveur :
 | `setDestination(server, player, world, x, z, Source.API)` | Donne une destination (et le dit au joueur). |
 | `label(mount)` | Son nom pour un message (« Brindille », « Votre cheval mécanique »). |
 | `MontureData.get(server)` : `lien(uuid, id)`, `addBond(uuid, id, points, seuils)`, `name(uuid, id, nom)`, `destination(uuid)`, `clearDestination(uuid)` | Le lien, le nom, la destination gardés. |
-| `mount.vie()` : `coeurs()`, `nom()`, `appelee()`, `suit()` | Ce qu'elle vit maintenant. |
+| `mount.vie()` : `coeurs()`, `nom()`, `appelee()`, `suit()`, `fuit()` (1.54.8) | Ce qu'elle vit maintenant. |
 
 | Événement | Quand |
 |---|---|
 | `WHISTLED (owner, mount, reponse)` | Un coup de sifflet : `vient`, `deja_la`, `reparait`, `trop_loin`, `a_bord`, `suit`, `arret`, `desactive`. |
 | `SPURRED (mount, driver, refused)` | Un élan, ou un refus. |
 | `CARED (mount, player, soin, hearts)` | `caresse`, `calme`, `repas`, `nom` ; les cœurs gagnés. |
-| `SPOOKED (mount, cause, x, y, z)` | `monstre`, `feu`, `eclair`, `explosion`. |
-| `ARRIVED (mount, player, quoi)` | `appel` (arrivée près de son maître), `destination`. |
+| `SPOOKED (mount, cause, x, y, z)` | `monstre`, `feu`, `eclair`, `explosion`, `coup` (1.54.8 : un coup reçu). |
+| `ARRIVED (mount, player, quoi)` | `appel` (arrivée près de son maître), `destination`, `retour` (1.54.8 : revenue près de son maître après une fuite). |
 | `HEART_GAINED (mount, owner, coeurs, raison)` | `route`, `caresse`, `repas`. |
 
 ```java
@@ -1319,7 +1324,7 @@ MontureVies.setDestination(server, player, World.OVERWORLD, 1200.5, -340.5, Mont
   suivi, les soins, autour des classes des caravanes utilisées telles quelles : `CaravanSpurs`, `CaravanRoadFollow`,
   `CaravanRouteAssist`, `CaravanCall`, `CaravanFollow`, `HorseFear`, `HorseCare`, `HorseBond`, `CaravanSlope`, `CaravanFord`),
   `MontureLiens` (le lien par joueur et son JSON), `MontureNourriture`, `MontureVoix`, `MontureSignal` (la réaction et
-  l'état de conduite empaqueté) ; `MontureRig.poseCues` (les gestes, à la fin de la pose, additifs et bornés).
+  l'état de conduite empaqueté), `MontureFuite` (1.54.8 : la fuite) ; `MontureRig.poseCues` (les gestes, à la fin de la pose, additifs et bornés).
 - **La colle** : `MontureVie` (une par monture : avant son mouvement, la conduite ; après, le lien, les réactions, la
   synchronisation), `MontureVies` (le sifflet, branché sur celui des caravanes par `CaravanWhistle.mounts`, les commandes,
   les événements), quelques lignes marquées dans `MontureEntity`. Cinq valeurs synchronisées seulement : la dernière réaction
@@ -1333,12 +1338,14 @@ MontureVies.setDestination(server, player, World.OVERWORLD, 1200.5, -340.5, Mont
 (`cheval_mecanique`), une attelée (`charrette_voyage`) et une autonome (`locomobile`), avec les vraies touches : la monture
 renvoyée par le changement de dimension reparaît au sifflet ; elle accourt par le sol et arrive ; deux coups, elle suit son
 maître qui s'éloigne ; un coup, elle s'arrête ; trop loin, elle reparaît près de lui ; un monstre et le feu des âmes
-l'effraient (jamais l'autonome) ; elle mange sa nourriture et gagne un cœur, que le journal du client reçoit ; une
+l'effraient (jamais l'autonome) ; 1.54.8 : un coup (simulé, sans dégât) fait détaler l'animal, qui se calme et revient
+près de son maître, puis un second coup et le sifflet le calment aussitôt ; l'attelée se cabre sur place, l'autonome ne
+bouge pas ; elle mange sa nourriture et gagne un cœur, que le journal du client reçoit ; une
 étiquette, puis `/monture nom`, la nomment ; Maj et clic droit la flattent (pas l'autonome) ; en la conduisant, Sprint à
 l'allure rapide donne l'élan sous la vitesse plafond, puis, sans cran, le refus, que la touche « Flatter » calme ;
 `/monture destination` la mène et l'arrête à l'arrivée (la boussole du HUD) ; la route en L est suivie seule, virage compris
 (le panneau de route du HUD) ; chaque fois, la réaction reçue par le client ; l'adieu au renvoi. Sur le serveur dédié :
-l'animal entier sauf la peur et la route, l'attelée et l'autonome au sifflet seulement.
+l'animal entier sauf la peur et la route (mais avec la fuite, 1.54.8), l'attelée et l'autonome au sifflet seulement.
 
 ### Ce qui n'est pas fait (1.51.0)
 
@@ -1348,6 +1355,155 @@ l'animal entier sauf la peur et la route, l'attelée et l'autonome au sifflet se
   seulement ; aucune voix n'est écoutée par un test.
 - Pas de recherche de chemin au long cours : l'appel et le suivi vont droit vers le maître en contournant les obstacles
   proches (comme le cheval de caravane) ; bloquée, elle reparaît près de lui.
-- Une monture effrayée sans cavalier se cabre et crie, mais ne s'enfuit pas.
 - La destination des montures est à part de celle des caravanes (`/caravane destination` ne mène pas une monture).
 - Aucun son nouveau : les événements vanilla et la synthèse déjà livrée.
+
+## La fuite (1.54.8)
+
+Dans Zelda, un cheval effrayé détale quelques blocs à l'opposé de la menace, se calme, puis revient vers son maître, ou
+l'attend s'il n'en a pas. Les montures font de même. Jusqu'en 1.54.7, une monture effrayée sans cavalier se cabrait et
+criait sur place.
+
+### Ce qu'on voit
+
+- Un **animal** sans personne à bord prend peur : il se cabre et crie (comme avant), puis **détale au galop** à l'opposé de
+  ce qui l'a effrayé, tête haute, oreilles couchées, queue levée. Son maître, s'il est à portée du sifflet, le lit dans la
+  barre d'action : « Brindille prend peur et s'enfuit. ».
+- Il va **par le sol** et **contourne** ce qui le gêne, comme quand il accourt au sifflet. Si la menace est devant lui, il
+  fait volte-face au pas avant de galoper.
+- Au bout de quelques blocs, il **s'arrête** sur son élan, s'ébroue et **se calme** (3 secondes par défaut).
+- Une fois calmé, il cherche son maître du regard et **revient** près de lui. C'est un appel discret, sans coup de sifflet ;
+  à l'arrivée : « Brindille n'a plus peur et revient près de vous. ». S'il était appelé ou suivait son maître, il reprend
+  l'appel ou le suivi.
+- **Sans maître**, il **attend** où il s'est arrêté : son maître est hors ligne, dans un autre monde ou hors de portée du
+  sifflet. Revenir à pied, siffler ou monter le reprend.
+- **Le sifflet** (un coup : il vient ; deux : il suit) ou **une caresse** le calment aussitôt. Monter dessus aussi : la
+  fuite est oubliée.
+- Une nouvelle frayeur pendant qu'il détale le détourne : il fuit la nouvelle menace, sans aller plus loin ni plus
+  longtemps. Pendant qu'il se calme ou revient, elle le fait repartir.
+
+### Ce qui fait peur
+
+Les peurs de 1.51.0 sont inchangées (réglage `peur`) :
+
+- un monstre à `peurPortee` blocs ;
+- le feu, le feu des âmes et la lave à 4 blocs ;
+- un éclair ;
+- une explosion.
+
+Une peur s'ajoute : **un coup reçu**. Il peut venir :
+
+- d'un joueur qui la frappe (clic gauche, par l'événement `AttackEntityCallback` de Fabric ; jamais son cavalier, ni un
+  spectateur) ;
+- de tout ce qui l'atteint par le `damage` du jeu avec un attaquant, une entité ou une position derrière, par exemple
+  `/damage` avec une source ou un autre mod (pas le feu, la noyade ni une chute).
+
+Les projectiles la traversent toujours (`canBeHitByProjectile` faux). Elle reste **invulnérable** : un coup l'effraie mais
+ne la blesse jamais. Seuls `/kill` et le renvoi la font partir. Le coup donne l'événement `SPOOKED` avec la cause `coup`.
+
+### Qui fuit
+
+- **Un animal** sans personne à bord, et seulement lui. Il ne fuit pas pendant que le test en jeu le fait rouler seul
+  (`testDrive`).
+- **L'attelée ne part pas avec ses bêtes.** Ce sont elles qui ont peur : elles se cabrent et crient dans leurs traits (la
+  frayeur et l'écart de 1.51.0), mais le véhicule reste où on l'a laissé, pour trois raisons :
+  - **Le corps** : une attelée est un seul corps rigide, long, au grand rayon de braquage. L'évitement par rayons de
+    l'appel est fait pour un corps de cheval qui tourne presque sur place : une charrette lancée au galop se coincerait
+    entre deux arbres ou finirait au fond d'un fossé.
+  - **Ce qu'elle porte** : souvent un chargement et des places. Un véhicule garé qui part seul parce qu'un zombie passe,
+    c'est un chargement à rechercher, et un joueur qui allait monter laissé sur place.
+  - **Ce qu'on attend d'un véhicule** : qu'il reste où on l'a laissé, comme un bateau ou un wagonnet. Le retour par
+    l'appel est d'ailleurs le cas le plus faible pour un véhicule : bloqué, il ne pourrait qu'attendre là où il s'est
+    arrêté.
+- **L'autonome** n'a jamais peur, donc ne fuit jamais.
+
+### Bornes
+
+- **Distance et durée** :
+  - au plus `fuiteDistance` blocs (12) de là où la fuite a commencé ;
+  - au plus `fuiteSecondes` secondes au galop (5) ;
+  - puis `fuiteCalmeSecondes` secondes pour se calmer (3).
+
+  Une fiche d'animal peut avoir les siennes : `"fuite": {"distance": 8, "secondes": 4}` (0 à 32 blocs, 0,5 à 20 s). Sur une
+  attelée ou une autonome, le champ est ignoré, avec une remarque au chargement. Une distance de moins d'un bloc coupe la
+  fuite, comme `fuite` à `false`.
+- **Le sifflet** : jamais plus loin de son maître que la portée du sifflet (`siffletPortee`, avec le lien) moins 8 blocs.
+  Elle s'arrête avant, et le sifflet l'atteint toujours par le sol.
+- **Le lien** : la distance et le temps de se calmer sont multipliés par le courage du lien. Il vaut 1 sans cœur, et
+  0,08 de moins par cœur (0,6 à cinq cœurs). Un cheval très attaché s'enfuit 7 blocs au lieu de 12 et se calme en
+  1,8 s.
+- **Le terrain**, avec les limites de la conduite :
+  - jamais dans l'eau profonde, dans la lave ni par un à-pic de plus de deux blocs ;
+  - le cap est choisi par les rayons de l'appel (`CaravanRouteAssist.chooseHeading`), depuis l'opposé de la menace ;
+  - le mouvement garde ses propres refus (l'eau profonde, le bord d'un à-pic, un mur).
+
+  Si elle est arrêtée 6 ticks de suite, la fuite finit là. Sans aucun chemin (eau, à-pic ou mur de tous côtés), elle
+  reste acculée sur place, se calme, et revient si elle le peut.
+- **L'allure** : le galop de sa fiche, adapté au terrain comme celui de l'appel ; le pas le temps de tourner de plus de
+  60°. Elle cesse de galoper à sa distance d'arrêt (sa vitesse et son freinage, `MontureMotion.brake`) et finit sur son
+  élan à la borne.
+
+**Ce que mesurent les essais** (la couche pure, sol plat, la menace à 4 blocs sur son flanc, borne de 12 blocs) :
+
+- les dix animaux livrés s'arrêtent entre 11,8 et 12,2 blocs, après 38 à 84 ticks de galop (84 pour la tortue) et
+  60 ticks de calme ;
+- elles s'écartent de 4 à 9° de l'axe opposé à la menace (15° au plus avec cinq cœurs) ;
+- avec cinq cœurs (borne de 7,2 blocs), elles s'arrêtent entre 7,1 et 7,4 blocs ;
+- le retour vers son maître, qui l'a frappée à 3 blocs derrière elle, prend 71 ticks pour le cheval, 63 pour le loup et
+  179 pour la tortue ; chacun s'arrête à moins de 4 blocs de lui.
+
+### Le client
+
+Le bit 27 de l'état de conduite (`MontureSignal.fleeing`) est vrai pendant qu'elle détale. `MontureVieClient` l'adoucit,
+et `MontureRig.poseCues` ajoute aux allures, sur les animaux seulement :
+
+- le cou relevé de 14° et la tête de 6° ;
+- les oreilles couchées de 22° ;
+- la queue levée de 14°.
+
+Toutes ces valeurs restent sous les bornes du contrat. Le galop vient de lui-même avec la vitesse. Les voix sont celles qui
+existent : la frayeur en partant, l'arrêt en s'ébrouant, l'appel en cherchant son maître, l'arrivée.
+
+### Le serveur
+
+Rien ne tourne par tick hors d'une fuite. Les frayeurs viennent des balayages qui existaient déjà :
+
+- les monstres tous les 10 ticks ;
+- le feu tous les 20 ;
+- l'éclair tous les 2 ;
+- l'explosion et le coup quand ils arrivent.
+
+La branche de la fuite ne tourne que pendant une fuite : un choix de cap tous les 10 ticks, avec la sonde du sol de
+l'appel. Le code est le même en solo et en dédié (côté serveur ; le client ne reçoit qu'un bit). Les compteurs
+`MontureVies.flights` et `returns`, et ceux de `MontureCompagnon` (`coups`, `fuites`, `retours`, `apaisees`), servent
+aux tests.
+
+### Vérifié, et ce qui ne l'est pas
+
+- **JUnit** : `MontureFuiteTest` (la couche pure) vérifie :
+  - la direction à l'opposé de la menace ;
+  - la borne de distance et celle du sifflet ;
+  - la durée d'une fuite lente ;
+  - l'eau profonde et l'à-pic refusés, acculée sans chemin ;
+  - le retour vers le maître, ou l'attente sans lui ;
+  - le sifflet et la caresse qui la calment ;
+  - l'appel ou le suivi repris ;
+  - une nouvelle frayeur qui la détourne ;
+  - le lien, la fiche et les réglages qui la bornent ;
+  - seul un animal sans personne à bord.
+
+  `MontureRigCuesTest` vérifie la tête haute, dans les bornes, et les véhicules inchangés.
+- **En jeu** (`MontureVieGameTest`, en solo, et en dédié pour l'animal), un coup est simulé comme le jeu l'appelle (le
+  `damage` d'un coup de son maître), sans orage ni explosion :
+  - l'animal s'éloigne, se calme et revient près de son maître ;
+  - un second coup puis le sifflet le calment ;
+  - l'attelée se cabre sans bouger ;
+  - l'autonome ne réagit pas.
+
+  Ce code ne se compile qu'en intégration, comme l'entité et le client : son premier passage est celui de la CI.
+- **Pas vérifié en jeu** :
+  - le clic gauche d'un vrai joueur (le test appelle `damage`) ;
+  - la fuite devant un monstre, le feu, un éclair ou une explosion (le test de la peur coupe la fuite pour garder la
+    monture sur place) ;
+  - la fuite près de l'eau ou d'un à-pic réels (JUnit seulement) ;
+  - la pose de fuite à l'œil.
