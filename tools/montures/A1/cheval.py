@@ -60,12 +60,24 @@ ZA, ZB = -1.0, 4.4         # fin de la plaque avant, début de la plaque arrièr
 # nuque), cubes de la tête ramenés à l'échelle TETE_K autour de ce même pivot (1.53.4 : 0,9 ; A2e : 0,85, tête encore
 # un peu plus petite, comme sur la photo)
 COU_UP, TETE_UP, TETE_K = 8.0, 0.0, 0.85
+# 1.54 (A2h, captures 1.54.2 et revue V2i) : tête un peu plus petite (0,8 au lieu de 0,85) et relevée de 12° au repos
+# (en jeu, avec le hochement d'attente, le nez tombait à 45-50° sous l'horizontale ; photo : environ 20°)
+TETE_UP, TETE_K = 12.0, 0.8
+TETE_CLAIR = 1.4      # acier de la tête éclairci de 40 % (en jeu : luma 48 contre 100 sur la photo ; None : calage par bandes)
+MUSEAU_BRUN = True    # le brun du museau remonte sous la muserolle (museau_acier en brun ; False : acier comme avant)
+OREILLE_POINTE = False  # étage de la pointe des oreilles (en jeu, pointes noires plus hautes que tout : corne de licorne)
+OREILLE_BASCULE = 20.0  # oreilles basculées vers l'arrière autour de leur base (degrés ; 0 : comme avant)
 COU_Y = (30.0, 40.0)   # l'encolure plie : 0 au garrot (centre des cubes à 30 px) à COU_UP en haut (40 px), la tête suit
 CRIN_Y = (36.0, 44.0)  # même chose pour la crinière, plus haut : ses plaques basses restent à leur place (cavalier, pommeau)
 CRIN_KX = 0.75         # plaques hautes de la crinière, derrière la nuque, plus étroites (tête tournée de 25°)
 ENC_ACIER = (1, 2, 3)  # tronçons de l'encolure (0 en bas à 3 en haut) aux flancs d'acier clair, sous la crinière (photo)
 COL_W = 1.8            # largeur de la bande du col doré (1.52 : 1)
+# 1.54 (A2h) : col doré lisible de loin (photo : col en V large) : largeur et épaisseur de la bande, laiton éclairci
+COL_W, COL_E, COL_CLAIR = 3.0, 0.8, 1.25
 OREILLE_RECALE, OREILLE_DY = 0.7, 0.6  # oreilles ramenées vers leur pivot (part du chemin ; 0,6 avec la tête à 0,9) et levées (px) : voir plus bas
+# 1.54 (A2h) : tête levée de 12° et basculées de 20°, elles touchaient de nouveau le liseré du chanfrein aux poses
+# « oreilles ±20° » à 0,7 / 0,6 : ramenées tout le chemin et levées d'1 px (base posée dans la tête : 0,48 px)
+OREILLE_RECALE, OREILLE_DY = 1.0, 1.0
 GENOU_BANDE = True     # genoux et jarrets d'acier ceints d'une bande de bronze sombre (photo), au lieu d'un tambour tout sombre
 # (1.53, A2e) chaudière ronde de la photo : rayon extérieur du cadre (px), nombre de segments du cadre ; None : cadre
 # rectangulaire de montlib.boiler (7,6 × 9 px), comme avant
@@ -286,7 +298,7 @@ def build():
                      bars=2, frame="bronze", rivets=False)
         m.gear(body, "gear_x_%d" % (0 if s < 0 else 1), (xin + s * TH, 23.0 + DY, 10.6), "x", s, r=4.6, teeth=8, depth=1.1)
         # col doré en V autour de l'encolure (poitrail -> dessus de l'épaule)
-        m.beam(body, "col_dore_" + k, (s * (HW + 2.0), 25.4 + DY, Z0 - 0.9), (s * (HW + 1.0), PT + 0.6, -11.4), (0.5, COL_W), "laiton")
+        m.beam(body, "col_dore_" + k, (s * (HW + 2.0), 25.4 + DY, Z0 - 0.9), (s * (HW + 1.0), PT + 0.6, -11.4), (COL_E, COL_W), "laiton")
         m.beam(body, "col_dore_haut_" + k, (s * (HW + 0.2), PT + 0.9, -11.4), (s * 3.6, PT + 1.1, -11.2), (1.0, 0.9), "laiton")
     # poitrail en arc : un panneau central et deux panneaux qui tournent vers les flancs, bords dorés
     ZP = Z0 + 0.8
@@ -352,7 +364,10 @@ def build():
         m.beam(head, "nez_flanc_" + k, (s * 2.55, 42.3, -26.0), (s * 2.35, 40.8, -34.8), (1.3, 5.2), "fur", **MU)
     # (tête d'acier gris sous le licol de cuir ; seul le bout du museau, devant la muserolle, reste brun)
     m.rbox(head, "museau", (-3.0, 36.8, -35.0), (3.0, 41.0, -31.8), "fur", c=1.0, axis="z", **MU)
-    m.rbox(head, "museau_acier", (-3.0, 36.8, -31.9), (3.0, 41.0, -27.0), "acier", c=1.0, axis="z", rust=0.0)
+    if MUSEAU_BRUN:
+        m.rbox(head, "museau_acier", (-3.0, 36.8, -31.9), (3.0, 41.0, -27.0), "fur", c=1.0, axis="z", **MU)
+    else:
+        m.rbox(head, "museau_acier", (-3.0, 36.8, -31.9), (3.0, 41.0, -27.0), "acier", c=1.0, axis="z", rust=0.0)
     # bout du nez arrondi : coins coupés à 45°, lèvre inférieure 1 px en retrait, naseaux évasés
     m.rbox(head, "museau_bout", (-2.6, 36.8, -37.0), (2.6, 41.0, -34.6), "fur", c=0.9, axis="x", **MU)
     for s, k in SIDES:
@@ -390,7 +405,8 @@ def build():
         r = (-8, 0, -s * 10)
         m.box(ear, "oreille_" + k, (s * 1.7, 46.6, -22.8), (s * 3.5, 48.6, -21.2), "fur", rot=r, origin=o, **BR)
         m.box(ear, "oreille_mi_" + k, (s * 2.0, 48.5, -22.6), (s * 3.2, 50.0, -21.4), "fur", rot=r, origin=o, **BR)
-        m.box(ear, "oreille_pointe_" + k, (s * 2.3, 49.9, -22.4), (s * 2.9, 51.2, -21.6), "fur", rot=r, origin=o, **BR)
+        if OREILLE_POINTE:
+            m.box(ear, "oreille_pointe_" + k, (s * 2.3, 49.9, -22.4), (s * 2.9, 51.2, -21.6), "fur", rot=r, origin=o, **BR)
         m.box(ear, "oreille_creux_" + k, (s * 2.1, 47.0, -22.95), (s * 3.1, 49.4, -22.75), "noir", rot=r, origin=o)
     # têtière et mors en lanières d'1 px, petits anneaux
     # (1.52) licol en plaques de laiton comme sur la photo : muserolle, frontal et montants larges, gros anneaux
@@ -523,12 +539,24 @@ def build():
                 d = (p0 - p1) * OREILLE_RECALE + (0, OREILLE_DY, 0)
                 for e in cubes_de(ear):
                     e.frm, e.to, e.origin = (list(np.asarray(q, float) + d) for q in (e.frm, e.to, e.origin))
+                if OREILLE_BASCULE:  # 1.54 (A2h) : bascule vers l'arrière autour de la base (origine commune des cubes)
+                    base = np.asarray(cubes_de(ear)[0].origin, float)
+                    m.rotate_elems(cubes_de(ear), (OREILLE_BASCULE, 0, 0), base)
     for e in m.elements:  # tête d'acier gris (chanfrein, crâne, joues, oreilles), bout du museau brun
         if e.mat == "fur" and e.name.startswith(("crane", "joue", "ganache", "nuque", "nez", "machoire", "oreille", "arcade")):
             e.mat = "acier"
             for k_ in ("pal", "cell", "bias"):
                 e.opts.pop(k_, None)
             e.opts["rust"] = 0.0
+    hs, gs = [g[0] for g in GAINS], [g[1] for g in GAINS]
+    for e in cubes_de(m.bones["head"]):  # 1.54 (A2h) : acier de la tête plus clair (gain fixe : l'acier peint à gain ** 0,5)
+        if TETE_CLAIR and e.mat == "acier":
+            y = montlib.rot_bb(e.rot) @ ((np.asarray(e.frm, float) + np.asarray(e.to, float)) / 2 - e.origin) + e.origin
+            e.opts["gain_fixe"] = float(np.interp(y[1], hs, gs)) * TETE_CLAIR ** 2
+    for e in m.elements:  # 1.54 (A2h) : laiton du col plus clair
+        if COL_CLAIR and e.name.startswith("col_dore"):
+            y = (e.frm[1] + e.to[1]) / 2
+            e.opts["gain_fixe"] = float(np.interp(y, hs, gs)) * COL_CLAIR ** 2
     # 1.54 (V1e) : faces confondues (pattes, plaques, chaudière, harnais) reculées par crans de 0,06 px, comme l'ours et
     # le loup ; huit passes, après la peinture (l'atlas ne change pas). net : une face déjà devant, même de 0,02 px, le
     # reste (la tranche de bronze des tambours devant le noyau, les coins derrière : bande() et membres.tambour)
