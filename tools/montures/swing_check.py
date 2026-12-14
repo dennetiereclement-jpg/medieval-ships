@@ -22,6 +22,10 @@ par os, ``ok`` ou la pire pose (inclinaison, côté où part le bas), le cube de
 profondeur (jeu compris : au-delà du jeu, les cubes se traversent). « TRAVERSE » dit dès quelle inclinaison, sur les axes
 (le bas vers l'avant, l'arrière ou un côté) et en diagonale ; « frôle » : dans le jeu seulement. Tous les os à balancer
 prennent la même pose à la fois (ils battent à peu près ensemble). Code de sortie : 1 si un os traverse, 0 sinon.
+
+Le même balayage tourne en JUnit (``MontureVolumes.balance``, ``MontureSwingDegagementTest``) : aucun os ``swing_`` des
+montures ne doit traverser, et le test compare sa sortie, os par os, à celle de ce script sur les lanternes des véhicules.
+Le Java fait foi : une règle changée ici doit l'être là aussi (et la table ``OUTIL`` du test remesurée).
 """
 import argparse
 import json

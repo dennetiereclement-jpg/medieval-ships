@@ -711,6 +711,25 @@ Sous un os animé, seule la direction est compensée : le hochement de la tête 
 d'attache qui bouge avec elle n'est pas compté. `swing_check.py` balance l'os avec le reste du modèle au repos : une tête
 qui hoche, un engrenage qui tourne ou une grue qui pivote ne sont pas balayés.
 
+## Garde-fous JUnit des modèles (1.54.1)
+
+Les outils Python ne tournent qu'à la main ; ces deux tests refont leurs mesures à chaque `gradle test`, pour qu'un défaut
+corrigé ne revienne pas en silence. Le Java fait foi ; les outils restent pour les équipes, et disent la même chose.
+
+- **`MontureMachoireTest`** : les critères de `tools/montures/jaw_check.py` (équipe A2), pour chaque monture qui a un os
+  `jaw` sous `head`. Ouverture de 0 à 25° de 5 en 5 (rotation négative en x, comme `MontureRig`), silhouettes de profil et
+  de trois-quarts (± 30°) au dixième de pixel. Charnière : dans l'arrière de la mâchoire (15 % de sa longueur, 1,5 px au
+  moins), pas plus de 0,2 px de jour sous la tête. Bouche fermée, de profil : pas plus de 0,2 px de jour. Les 7 animaux à
+  mâchoire de la 1.54.1 passent, et le test vérifie qu'il les trouve tous. Trois têtes faites à la main prouvent qu'il voit
+  une mâchoire bien accrochée, une mâchoire détachée de 1 px et une mâchoire qui tourne loin de sa charnière. Sur les
+  modèles d'avant les correctifs, il donne au dixième près les mêmes jours que l'outil.
+- **`MontureSwingDegagementTest`** : le balayage de `swing_check.py` (`MontureVolumes.balance`), mêmes réglages. Aucun os
+  `swing_*` ne doit traverser ni être déjà dedans au repos ; « frôler » dans le jeu est permis. Aucune monture n'en a
+  encore : le test est validé sur une lanterne faite à la main (qui ne touche son poteau qu'en diagonale) et sur les
+  lanternes des véhicules renommées à la volée en `swing_`. Os par os, il trouve exactement ce que trouve l'outil (pire
+  pose, profondeur, inclinaisons). Cette comparaison porte sur les modèles mesurés : un modèle changé depuis est sauté
+  avec un message, jusqu'à ce qu'on remesure avec l'outil.
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
