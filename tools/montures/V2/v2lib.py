@@ -1414,12 +1414,13 @@ def round_y(parent, name, y0, y1, cx, cz, r, mat, steps=3, inset=0.3):
 
 
 def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", glass="glow", hang=2.0, glow=None,
-            win="window", socle_av=0.4):
+            win="window", socle_av=0.4, socle_ar=0.4):
     """Lanterne suspendue : groupe lantern_<name>, pivot au crochet ; verre en élément glow (pleine lumière).
 
     glow="<n>" range le verre dans un os glow_<n> (pièce lumineuse qui pulse), enfant de la lanterne.
     win : décor des vitres (1.53, V2b : "window_sombre" pour des petits bois de fer noirci au lieu d'or).
-    socle_av : débord du socle vers l'avant (-Z) ; 0,4 px comme sur les autres côtés (1.53, V2d)."""
+    socle_av : débord du socle vers l'avant (-Z) ; 0,4 px comme sur les autres côtés (1.53, V2d) ; socle_ar : vers
+    l'arrière (+Z) (1.54, V2f)."""
     hx, hy, hz = hook
     g = parent.group("lantern_" + name, hook)
     s = size / 2
@@ -1434,7 +1435,7 @@ def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", 
     for (dx, dz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         g.box("montant", (hx + dx * s - (0.6 if dx > 0 else 0), bot + 1.4, hz + dz * s - (0.6 if dz > 0 else 0)),
               (hx + dx * s + (0 if dx > 0 else 0.6), top - 1.6, hz + dz * s + (0 if dz > 0 else 0.6)), frame)
-    g.box("socle", (hx - s - 0.4, bot, hz - s - socle_av), (hx + s + 0.4, bot + 1.4, hz + s + 0.4), cap)
+    g.box("socle", (hx - s - 0.4, bot, hz - s - socle_av), (hx + s + 0.4, bot + 1.4, hz + s + socle_ar), cap)
     return g
 
 

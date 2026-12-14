@@ -31,6 +31,14 @@ FLARE = 1.5     # et s'évasent vers le bas (rotation Z, degrés)
 # 1.53 (V2b) : longueur des bouts de toile effrangés sous le bas de chaque laize (px, de gauche à droite)
 FRANGE = {"g": (1.8, 0.6, 2.4, 1.2, 2.8, 0.8), "mil": (1.4, 2.6, 0.8, 2.2, 1.0), "d": (2.2, 1.0, 2.8, 0.6, 1.6, 2.4)}
 
+# 1.54 (V2f) : la lanterne du gaillard (lantern_0, sur son pied) était de 1,95 px dans le carter de la manivelle, au
+# repos. Lanterne de 6,6 à 5,4 px de côté, centre de (-9,5 ; 31,75) à (-10,1 ; 32,6) (même coin extérieur gauche),
+# arrière du carter de z = 30 à 28,4 : 0,5 px de jour avec la roue de la manivelle, rien d'autre à moins de 0,6 px.
+# Elle reste un os lantern_ (pas de pendule swing_) : au bout du cône de 25° elle entrerait dans le carter et la
+# manivelle (2,1 px). Centre, côté ; fond du carter
+LX, LZ, LS = -10.1, 32.6, 5.4
+CART_Z1 = 28.4
+
 
 def frange(drops):
     return tuple(SAIL_BOT - d for d in drops)
@@ -183,9 +191,9 @@ def build():
     V.crate(body, "gaillard", (-12.4, 20.0, 18.0), (12.4, 27.0, 34.0), {"*": "wood", "north": "wood_h+border"}, b=0.9,
             top=False, edge="wood_d")
     body.box("gaillard_dessus", (-12.5, 27.0, 17.5), (12.5, 28.0, 34.0), "wood_lh")
-    body.box("carter", (-8.0, 28.0, 21.0), (4.0, 33.0, 30.0),
+    body.box("carter", (-8.0, 28.0, 21.0), (4.0, 33.0, CART_Z1),
              {"*": "wood_r", "west": "wood_r+crate", "north": "wood_r+crate", "up": "wood_r"})
-    body.box("carter_bord", (-8.4, 32.4, 20.6), (4.4, 33.6, 30.4), "brass")
+    body.box("carter_bord", (-8.4, 32.4, 20.6), (4.4, 33.6, CART_Z1 + 0.4), "brass")
     crank = V.gear_x(body, "1", (-9.0, 30.6, 25.5), 3.4, 1.2, mat="brass", teeth=8)
     crank.box("manivelle_bras", (-10.2, 30.1, 25.0), (-9.6, 35.0, 26.0), "iron_plain")
     crank.box("manivelle_poignee", (-12.6, 34.0, 25.0), (-10.2, 35.0, 26.0), "wood_d")
@@ -198,11 +206,13 @@ def build():
         body.box("bitte_%d_tete" % k, (x - 2.6, 36.0, z - 2.6), (x + 2.6, 39.6, z + 2.6), {"*": "brass", "up": "gold"})
         body.box("bitte_%d_bouton" % k, (x - 1.2, 39.6, z - 1.2), (x + 1.2, 40.8, z + 1.2), "gold")
     # lanterne sur pied, au coin arrière gauche
-    body.box("lanterne_pied", (-12.0, 28.0, 29.5), (-7.0, 29.6, 34.0), "brass")
-    V.lantern(body, "0", (-9.5, 41.6, 31.75), size=6.6, height=10.0, frame="iron", cap="brass", hang=1.4, glow="0")
+    body.box("lanterne_pied", (LX - 2.5, 28.0, LZ - 2.25), (LX + 2.5, 29.6, LZ + 2.25), "brass")
+    V.lantern(body, "0", (LX, 41.6, LZ), size=LS, height=10.0, frame="iron", cap="brass", hang=1.4, glow="0")
     # 1.53 (V2e) : tige de 1,1 px (1,2 : les flancs de l'anneau de la lanterne)
-    body.box("lanterne_tige", (-10.05, 39.2, 31.2), (-8.95, 41.6, 32.3), "iron")
-    body.box("lanterne_bouton", (-11.4, 41.6, 29.85), (-7.6, 44.4, 33.65), {"*": "brass", "up": "gold"})
+    body.box("lanterne_tige", (LX - 0.55, 39.2, LZ - 0.55), (LX + 0.55, 41.6, LZ + 0.55), "iron")
+    # 1.54 (V2f) : le bouton suit la taille de la lanterne (3,8 px pour 6,6)
+    b = 1.9 * LS / 6.6
+    body.box("lanterne_bouton", (LX - b, 41.6, LZ - b), (LX + b, 44.4, LZ + b), {"*": "brass", "up": "gold"})
 
     # ------------------------------------------------------------ mât, vergue (boom) et voile (sail)
     mast = body.group("mast", (0, 20.0, 0))

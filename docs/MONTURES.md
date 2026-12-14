@@ -587,8 +587,9 @@ Le principe « Zelda » : ce qui pend se balance. Une lanterne, la caisse de la 
 quand le véhicule accélère, en avant quand il freine, vers l'extérieur dans un virage. Les cahots du relief et le tangage
 de la caisse la secouent, puis elle revient d'aplomb, amortie. Tout est côté client (`client/model/MontureBalancier`, Java
 pur, avancé par `MontureRig.advance` à chaque image), sans rien sur le réseau ni sur le serveur. **Un modèle sans os
-`swing_*` ne change pas** : aucun des vingt modèles actuels n'en a (`MontureBalancierTest` le vérifie), et leurs
-`lantern_*`, `chain_*` et `crate` gardent leur balancement d'avant.
+`swing_*` ne change pas** : ses `lantern_*`, `chain_*` et `crate` gardent leur balancement d'avant. Depuis la 1.54.1
+(V2f), deux modèles en ont : le chariot marchand (sa lanterne avant) et le traîneau mécanique (les quatre glands de sa
+housse) ; `MontureBalancierTest` vérifie que chaque os `swing_*` des vingt modèles suit le contrat ci-dessous.
 
 ### Le contrat (V1, V2, animaux)
 

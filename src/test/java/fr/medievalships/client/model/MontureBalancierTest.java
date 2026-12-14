@@ -405,18 +405,72 @@ class MontureBalancierTest {
 		return out;
 	}
 
-	/** Aucun des vingt modèles n'a d'os {@code swing_*} : ils ne changent pas (seule la voile suit le virage, de 8° au plus). */
+	/**
+	 * 1.54 (V2f) : chaque os {@code swing_*} des vingt modèles suit le contrat (docs/MONTURES.md, « Les choses pendues se
+	 * balancent ») : un numéro de 0 à 15, différent par os ; pas de rotation propre ; un parent ; des cubes, tous sous
+	 * le pivot, enfants compris (la longueur du pendule est positive) ; le pivot au point d'attache : le haut de la pièce
+	 * l'atteint (à 0,5 px près) et il est au-dessus d'elle, dans son emprise en x et z. Il y en a au moins un.
+	 */
 	@Test
-	void lesModelesActuelsNeChangentPas() throws IOException {
+	void lesOsSwingDesModelesSuiventLeContrat() throws IOException {
+		int found = 0;
 		for (String id : new String[] {"chameau_vapeur", "chariot_bache", "chariot_grue", "chariot_marchand", "chariot_voile", "charrette_voyage",
 				"cheval_mecanique", "coureur_vapeur", "diligence_imperiale", "fourgon_blinde", "locomobile", "loup_vapeur", "moto_vapeur", "ours_mecanique",
 				"raptor_mecanique", "sanglier_mecanique", "smilodon_vapeur", "tortue_mecanique", "traineau_mecanique", "triceratops_mecanique"}) {
 			JsonObject json = JsonParser.parseString(Files.readString(MontureRouesTest.MODELS.resolve(id + ".bbmodel"), StandardCharsets.UTF_8))
 					.getAsJsonObject();
 			BbModel m = new BbModel(json, null, null);
+			java.util.Set<Integer> numbers = new java.util.HashSet<>();
 			for (BbModel.Bone b : m.bones) {
-				assertFalse(b.name.toLowerCase(java.util.Locale.ROOT).startsWith("swing_"), id + " : " + b.name);
+				String n = b.name.toLowerCase(java.util.Locale.ROOT);
+				if (!n.startsWith("swing_")) {
+					continue;
+				}
+				found++;
+				String what = id + " : " + b.name;
+				int num = -1;
+				try {
+					num = Integer.parseInt(n.substring("swing_".length()));
+				} catch (NumberFormatException e) {
+					// numéro invalide : signalé ci-dessous
+				}
+				assertTrue(num >= 0 && num <= 15, what + " : numéro de 0 à 15");
+				assertTrue(numbers.add(num), what + " : numéro déjà pris");
+				for (float r : b.rotation) {
+					assertEquals(0, r, 1e-6, what + " : rotation propre");
+				}
+				assertTrue(b.parent != null, what + " : sans parent");
+				// les sommets de ses cubes, enfants compris : {nombre, somme des y, y min, y max, x min, x max, z min, z max}
+				double[] v = {0, 0, Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE};
+				vertices(b, v);
+				assertTrue(v[0] > 0, what + " : aucun cube");
+				double py = b.origin[1], px = b.origin[0], pz = b.origin[2];
+				assertTrue(v[3] <= py + 1e-3, what + " : un cube monte au-dessus du pivot (" + v[3] + " > " + py + ")");
+				assertTrue(v[1] / v[0] < py, what + " : longueur du pendule nulle");
+				assertTrue(v[3] >= py - 0.5, what + " : le haut de la pièce (" + v[3] + ") n'atteint pas le pivot (" + py + ")");
+				assertTrue(px >= v[4] - 1e-3 && px <= v[5] + 1e-3 && pz >= v[6] - 1e-3 && pz <= v[7] + 1e-3,
+						what + " : le pivot n'est pas au-dessus de la pièce");
 			}
+		}
+		assertTrue(found > 0, "aucun os swing_ dans les modèles");
+	}
+
+	private static void vertices(BbModel.Bone b, double[] v) {
+		for (BbModel.Quad q : b.quads) {
+			for (int c = 0; c < 4; c++) {
+				double x = q.pos[c * 3], y = q.pos[c * 3 + 1], z = q.pos[c * 3 + 2];
+				v[0]++;
+				v[1] += y;
+				v[2] = Math.min(v[2], y);
+				v[3] = Math.max(v[3], y);
+				v[4] = Math.min(v[4], x);
+				v[5] = Math.max(v[5], x);
+				v[6] = Math.min(v[6], z);
+				v[7] = Math.max(v[7], z);
+			}
+		}
+		for (BbModel.Bone c : b.children) {
+			vertices(c, v);
 		}
 	}
 

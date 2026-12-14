@@ -25,6 +25,15 @@ HITCH = (0.0, 0.0, -50.0)
 # 1.53 (V2c) : bout avant de -52 à -63,6 px : les brancards s'arrêtaient 0,7 bloc avant le poitrail du sanglier
 # (z = -65,6 px) ; ils vont maintenant jusqu'à sa ligne, le long de ses flancs, toujours bas et écartés
 BR_X, BR_Y, BR_Z = 19.2, 6.8, -63.6
+# 1.54 (V2f) : la lanterne avant pend dans un pendule swing_0 qui balaie un cône de 25° (MontureBalancier) ; les
+# guirlandes qui partaient de son crochet commencent plus loin : bout avant des guirlandes de flanc de -28 à -23 px,
+# guirlande de l'avant de ±9 à ±4,6 px (jeu de 0,6 px partout dans le cône). Les maillons gardent à peu près leur
+# pas : nombre de maillons des guirlandes de flanc (9 avant), de celle de l'avant (13) et de ses festons (4)
+G_Y, G_AV_Z, G_SAG = 51.2, -23.0, 8.0
+G3_X = 4.6
+G_N, G3_N, FEST_N = 7, 6, 2
+# 1.54 (V2f) : recul du bout du nez (px) et ce que son bord d'or gagne en profondeur
+NEZ_DZ, NEZ_BORD = 2.2, 0.9
 
 
 def build():
@@ -54,13 +63,17 @@ def build():
     body.box("bord_or_av", (-13.6, 16.4, -25.6), (13.6, 18.1, -25.0), "gold")
     body.box("tiroir_face", (-11, 10, -22.6), (11, 15.4, -22.0), {"*": "wood", "north": "wood+drawer"})
     # nez du plateau : marchepied avant et gadgets d'or
-    body.box("nez", (-11, 14.5, -29), (11, 16.4, -25), "wood_h")
-    body.box("nez_bord", (-11.5, 16.5, -29.4), (11.5, 17.4, -28.4), "gold")
-    body.box("boule_pied", (-9.0, 17.4, -28.5), (-7.6, 19.4, -27.1), "brass")
-    body.box("boule", (-9.8, 19.4, -29.3), (-6.8, 22.4, -26.3), "gold")
-    body.box("gadget_socle", (7.0, 17.4, -28.6), (10.0, 18.6, -26.4), "brass")
-    body.box("gadget", (7.6, 18.6, -28.0), (9.4, 21.6, -27.0), "copper")
-    body.box("gadget_roue", (6.8, 20.4, -28.4), (10.2, 21.0, -26.6), "gold")
+    # 1.54 (V2f) : nez raccourci de NEZ_DZ vers l'arrière, son bord, la boule et le gadget avec lui (bord d'or plus
+    # profond pour les porter) : sur une pente de +4,8 px, dans un virage serré à gauche, le genou arrière gauche du
+    # sanglier entrait de 1,55 px dans le bout du nez
+    d = NEZ_DZ
+    body.box("nez", (-11, 14.5, -29 + d), (11, 16.4, -25), "wood_h")
+    body.box("nez_bord", (-11.5, 16.5, -29.4 + d), (11.5, 17.4, -28.4 + d + NEZ_BORD), "gold")
+    body.box("boule_pied", (-9.0, 17.4, -28.5 + d), (-7.6, 19.4, -27.1 + d), "brass")
+    body.box("boule", (-9.8, 19.4, -29.3 + d), (-6.8, 22.4, -26.3 + d), "gold")
+    body.box("gadget_socle", (7.0, 17.4, -28.6 + d), (10.0, 18.6, -26.4 + d), "brass")
+    body.box("gadget", (7.6, 18.6, -28.0 + d), (9.4, 21.6, -27.0 + d), "copper")
+    body.box("gadget_roue", (6.8, 20.4, -28.4 + d), (10.2, 21.0, -26.6 + d), "gold")
 
     # ------------------------------------------------------------ banquette du marchand (deux places)
     # 1.50.3 (équipe V2) : banquette biseautée, dossier descendu jusqu'au plateau et arrondi en trois gradins
@@ -252,16 +265,23 @@ def build():
         g.box(nm + "_goutte", (x - 0.9, y - 1.1 * n - 1.8, z - 0.9), (x + 0.9, y - 1.1 * n, z + 0.9), "gold", seed=0)
 
     # 1.51 (V2, passe 2) : guirlandes simples, une pendeloque au creux (sans les festons doubles)
-    g0 = V.garland(body, "0", (-11.5, 51.2, -28.0), (-11.5, 51.2, -10.6), 8.0, n=9, size=2.2)
-    pendeloque(g0, "pendeloque", (-11.5, 51.2 - 8.0 - 0.6, -19.3))
-    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 3.5), 4.5, n=7, size=2.1)
-    g2 = V.garland(body, "2", (11.5, 51.2, -28.0), (11.5, 51.2, -10.6), 8.0, n=9, size=2.2)
-    pendeloque(g2, "pendeloque", (11.5, 51.2 - 8.0 - 0.6, -19.3))
-    g3 = V.garland(body, "3", (-9.0, 51.6, -27.1), (9.0, 51.6, -27.1), 5.0, n=13, size=2.3)
-    for k, (xa, xb) in enumerate(((-9.0, -3.0), (-3.0, 3.0), (3.0, 9.0))):
-        feston(g3, "feston_%d" % k, (xa, 50.5, -26.95), (xb, 50.5, -26.95), 2.6, 4, size=1.5)
+    g0 = V.garland(body, "0", (-11.5, G_Y, G_AV_Z), (-11.5, G_Y, -10.6), G_SAG, n=G_N, size=2.2)
+    pendeloque(g0, "pendeloque", (-11.5, G_Y - G_SAG - 0.6, (G_AV_Z - 10.6) / 2))
+    # 1.54 (V2f) : petite guirlande du flanc arrêtée à z = 0,8 (3,5 avant, 5 maillons au lieu de 7) : son dernier
+    # maillon était de 0,8 px dans le chapeau de la lanterne du flanc, au repos
+    V.garland(body, "1", (-11.5, 51.2, -5.4), (-11.5, 51.2, 0.8), 4.5, n=5, size=2.1)
+    g2 = V.garland(body, "2", (11.5, G_Y, G_AV_Z), (11.5, G_Y, -10.6), G_SAG, n=G_N, size=2.2)
+    pendeloque(g2, "pendeloque", (11.5, G_Y - G_SAG - 0.6, (G_AV_Z - 10.6) / 2))
+    g3 = V.garland(body, "3", (-G3_X, 51.6, -27.1), (G3_X, 51.6, -27.1), 5.0, n=G3_N, size=2.3)
+    for k in range(3):
+        xa, xb = -G3_X + k * 2 * G3_X / 3, -G3_X + (k + 1) * 2 * G3_X / 3
+        feston(g3, "feston_%d" % k, (xa, 50.5, -26.95), (xb, 50.5, -26.95), 2.6, FEST_N, size=1.5)
     pendeloque(g3, "pendeloque_c", (0.2, 51.6 - 5.0 - 0.85, -27.1), n=3)
-    V.lantern(body, "0", (-11.5, 51.4, -30.5), size=7.0, height=10.0, hang=4.0, glow="0")
+    # 1.54 (V2f) : la lanterne avant dans un pendule swing_0 au même crochet (MontureBalancier, docs/MONTURES.md).
+    # Celle du flanc reste fixe (son ancien balancement) : au bout du cône son pied entre dans la corniche de l'armoire
+    # et son chapeau dans la frange et la petite guirlande du flanc
+    hook = (-11.5, 51.4, -30.5)
+    V.lantern(body.group("swing_0", hook), "0", hook, size=7.0, height=10.0, hang=4.0, glow="0")
     V.lantern(body, "1", (-11.5, 52.0, 5.0), size=7.0, height=10.0, hang=4.0, glow="1")
 
     # ------------------------------------------------------------ brancards jusqu'au sanglier

@@ -424,7 +424,10 @@ public final class MontureRig {
 			boolean ground = roues != null && s.terrain && k.on(roues);
 			c[3] = ground ? k.pitch : 0;
 			c[4] = ground ? k.roll : 0;
-			c[5] = ground ? k.cw : s.terrain ? s.baseY : 0;
+			// 1.54 (V2f) : sans sol mesuré, la hauteur de la monture (baseY) et non plus 0 : quand la mesure s'éteint ou
+			// revient, la hauteur du porteur ne saute plus de toute sa valeur (le pendule recevait un coup ; vu par
+			// MontureRouesTest.sansMesureEtAPlatRienNeChange dès qu'un modèle a un os swing_)
+			c[5] = ground ? k.cw : s.baseY;
 			vehicleBody(s, ground, bodyScratch);
 			c[0] = c[3] + bodyScratch[0];
 			c[1] = c[4] + bodyScratch[1];
