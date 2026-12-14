@@ -73,6 +73,12 @@ public final class MontureGameTest {
 	private static final int X = 23000, Z = 0;
 	private static final int GROUND = -60, Y = GROUND + 1;
 	private static final int WALL_X = X + 60, WALL_Z = Z + 16, SNOW_X = X - 30, STONE_X = X - 14, WIND_X = X + 28, WIND_Z = Z + 50;
+	/**
+	 * 1.53.0 (R) : le petit relief des captures, à côté de l'aire (vers +Z, sept blocs de large) : une dalle (z0, z0+1), une
+	 * marche d'un bloc (z0+4 à z0+7), trois marches d'escalier (z0+10 à z0+12) jusqu'à un palier de trois blocs ; effacé
+	 * après les montures (rien ne le croise ensuite).
+	 */
+	private static final int RELIEF_X = X + 40, RELIEF_Z = Z - 28;
 	private static final List<String> REASONS = Collections.synchronizedList(new ArrayList<>());
 	private static boolean listening;
 
@@ -291,6 +297,7 @@ public final class MontureGameTest {
 		// la piste de neige du traîneau, le mur
 		server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:snow_block", SNOW_X - 6, GROUND, Z - 12, SNOW_X + 6, GROUND, Z + 70));
 		server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:cobblestone", WALL_X - 10, Y, WALL_Z, WALL_X + 10, Y + 4, WALL_Z));
+		relief(server, true);
 		server.runCommand("kill @e[type=minecraft:item]");
 		server.computeOnServer(srv -> {
 			MontureManager.dismiss(player(srv).getUuid(), "renvoi");
@@ -345,6 +352,7 @@ public final class MontureGameTest {
 		for (String id : ids) {
 			mount(context, server, id, check, log, shot, full);
 		}
+		relief(server, false);
 
 		// ---- le traîneau sur la neige, le chariot à voile au vent
 		for (String id : ids) {
@@ -429,6 +437,10 @@ public final class MontureGameTest {
 			lookFrom(context, server, new double[] {side * 0.75, height * 0.9 + 1.0, side * 0.75}, new double[] {0, height * 0.4, 0});
 			context.waitTicks(6);
 			shot.accept("montures_" + id + "_2_trois_quarts");
+			// 1.53.0 (R) : un gros plan de trois-quarts, à la moitié de la distance
+			lookFrom(context, server, new double[] {side * 0.375, height * 0.65 + 0.5, side * 0.375}, new double[] {0, height * 0.4, 0});
+			context.waitTicks(6);
+			shot.accept("montures_" + id + "_6_gros_plan");
 			server.runCommand("time set 18000");
 			context.waitTicks(6);
 			shot.accept("montures_" + id + "_5_nuit");
@@ -630,6 +642,75 @@ public final class MontureGameTest {
 			check.accept((Integer) wall[2] > 0, t + "le mur l'a bien bloquée (" + wall[2] + " ticks)");
 			dismiss(context, server);
 		}
+
+		// 1.53.0 (R) : en marche sur le petit relief, de côté : les pieds ou les roues posés sur la dalle, la marche, l'escalier
+		if (full) {
+			reliefShot(context, server, id, log, shot, height, length);
+		}
+	}
+
+	/** 1.53.0 (R) : bâtit (ou efface) le petit relief des captures. */
+	private static void relief(TestServerContext server, boolean build) {
+		int x0 = RELIEF_X - 3, x1 = RELIEF_X + 3, z0 = RELIEF_Z;
+		fill(server, x0, Y, z0 - 1, x1, Y + 3, z0 + 16, "air");
+		if (!build) {
+			return;
+		}
+		fill(server, x0, Y, z0, x1, Y, z0 + 1, "oak_slab[type=bottom]");
+		fill(server, x0, Y, z0 + 4, x1, Y, z0 + 7, "oak_planks");
+		for (int k = 0; k < 3; k++) {
+			if (k > 0) {
+				fill(server, x0, Y, z0 + 10 + k, x1, Y + k - 1, z0 + 10 + k, "oak_planks");
+			}
+			fill(server, x0, Y + k, z0 + 10 + k, x1, Y + k, z0 + 10 + k, "oak_stairs[facing=south]");
+		}
+		fill(server, x0, Y, z0 + 13, x1, Y + 2, z0 + 15, "oak_planks");
+	}
+
+	private static void fill(TestServerContext server, int x0, int y0, int z0, int x1, int y1, int z1, String block) {
+		server.runCommand(String.format(Locale.ROOT, "fill %d %d %d %d %d %d minecraft:%s", x0, y0, z0, x1, y1, z1, block));
+	}
+
+	/**
+	 * 1.53.0 (R) : la monture invoquée juste avant le relief (son avant, animaux compris, à un demi-bloc de la dalle), lancée
+	 * au pas (4,4 b/s visés, moins si elle ne va pas si vite), saisie de côté au bout d'une seconde ; au plus deux secondes de
+	 * plus par monture avec le gros plan.
+	 */
+	private static void reliefShot(ClientGameTestContext context, TestServerContext server, String id, Consumer<String> log, Consumer<String> shot,
+			double height, double length) {
+		fly(context, true);
+		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
+		Object[] r = server.computeOnServer(srv -> {
+			MontureManager.Result res = MontureManager.summonAt(player(srv), id, srv.getOverworld(), RELIEF_X + 0.5, Y, RELIEF_Z - 8.0, 0f);
+			MontureEntity m = res.mount();
+			if (m == null) {
+				return new Object[] {false, res.message(), 0.0};
+			}
+			MontureMotion.Params ps = m.shape();
+			double front = 1;
+			if (ps != null) {
+				for (double[] b : ps.boxes) {
+					front = Math.max(front, b[5]);
+				}
+			}
+			m.refreshPositionAndAngles(RELIEF_X + 0.5, Y, RELIEF_Z - front - 0.5, 0f, 0f);
+			m.testDrive(0.22, 0, 40); // 4,4 b/s visés : l'avant sur la dalle et la marche au moment de la capture
+			return new Object[] {true, "", m.getZ()};
+		});
+		if (Boolean.TRUE.equals(r[0])) {
+			context.waitTicks(18);
+			double side = Math.max(4.5, length * 0.9 + 1.5);
+			lookFrom(context, server, new double[] {side, Math.max(1.4, height * 0.5), 0.5}, new double[] {0, height * 0.3, 0.5});
+			context.waitTicks(4);
+			shot.accept("montures_" + id + "_7_relief");
+			Object[] s = state(server);
+			log.accept("montures " + id + ": sur le relief, " + f(d(s[3]) - d(r[2])) + " blocs parcourus, y " + f(d(s[2]) - Y) + " au-dessus de l'aire");
+		} else {
+			log.accept("montures " + id + ": relief : pas invoquée (" + r[1] + ")");
+		}
+		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
+		fly(context, false);
+		dismiss(context, server);
 	}
 
 	// ------------------------------------------------------------------ terrain et vent
