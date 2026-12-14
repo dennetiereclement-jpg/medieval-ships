@@ -13,6 +13,7 @@ import math
 import numpy as np
 
 import montlib
+from roues import roue
 
 ID = "triceratops_mecanique"
 
@@ -47,6 +48,9 @@ MATS = {
     "brass": ("gold", dict(base="a87a2c", light="d2a850", reflet="f4dc98")),
     "gold": ("gold", dict(base="c08a2e", light="e6b454", reflet="fae6a8")),
     "bronze": ("gold", dict(base="84552a", light="ac7840", reflet="d8a868")),
+    # (1.53) or de la roue de la collerette : aplat orangé comme la photo (l'ombrage par lignes du peintre « gold » tournait
+    # avec chaque segment et rayait l'octogone de bandes claires et sombres)
+    "gold_roue": ("plain", dict(base="eaa844", spots=[("d49838", 0.10, 2, 3)], flat=True)),
     # (passe 4e) cornes en aplat (pas d'ombrage par face ni de bord sombre : pas d'anneaux entre les segments), ivoire
     # éclairci vers la pointe par le gain des segments
     "horn": ("plain", dict(base="d8c8a2", spots=[("cdbd96", 0.10, 2, 3)], flat=True, flat_up=0.62, flat_down=1.15)),
@@ -72,7 +76,16 @@ SN, FT = 1.0, 16.0  # museau et bec allongés de SN px ; collerette renversée d
 HY = 4.0  # hauteur des cubes de la tête au-dessus de son pivot
 FX = 1.35  # (1.52) la collerette s'élargit de FX en plus (x seulement ; la roue dentée reste ronde)
 RB = 24.4  # (1.52) bas du rabat de cuir sur la croupe
-HL, HD = 11.5, (0.22, 0.78, -0.58)  # longueur et direction des cornes du front
+# longueur et direction des cornes du front ((1.53) plus droites et moins écartées comme la photo : 11,5 et
+# (0,22, 0,78, -0,58) en 1.52)
+HL, HD = 10.8, (0.16, 0.86, -0.46)
+# (1.53) corne du nez : longueur, direction, rayon à la base, base (sur le haut du bec, au bout du museau, comme la photo ;
+# en 1.52 elle partait du haut du museau, à hauteur du front, et se cachait derrière la corne lointaine en 3/4) ; oeil
+# lumineux : demi-hauteur et demi-longueur (petit point comme la photo ; 0,85 et 1,1 en 1.52) ; roue dentée de la
+# collerette : rayon, largeur de la jante, taille des dents
+NHL, NHD, NHR, NHB = 6.6, (0, 0.66, -0.75), 2.6, (0, 16.8, -35.4)
+EYH, EYL = 0.6, 0.7
+GRR, GRW, GDT = 4.6, 2.3, (1.6, 1.3)
 
 
 def horn_end(p, d, length, segs, curve):
@@ -244,7 +257,8 @@ def build():
                c=0.6, corners=[(sx, 1), (sx, -1)])
         m.box(H, "orbite_" + s, (min(sx * 7.2, sx * 7.55), 18.2, -27.0), (max(sx * 7.2, sx * 7.55), 21.0, -23.6), "socket")
         m.bone("glow_eye_" + s, sp((sx * 7.6, 19.5, -25.3)), H)
-        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 7.4, sx * 7.75), 18.7, -26.4), (max(sx * 7.4, sx * 7.75), 20.4, -24.2), "glow_eye")
+        m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 7.4, sx * 7.75), 19.55 - EYH, -25.3 - EYL), (max(sx * 7.4, sx * 7.75), 19.55 + EYH, -25.3 + EYL),
+              "glow_eye")
     # museau court et haut ; bec crochu ivoire-gris : profil arrondi devant en haut, crochet qui descend devant la mâchoire
     # (passe 4e) museau qui s'affine vers l'avant (arêtes verticales avant coupées) ; bec effilé et crochu : mandibule
     # étroite au profil arrondi, crochet sombre qui plonge devant la mâchoire
@@ -254,10 +268,10 @@ def build():
     m.rbox(H, "bec", (-2.5, 11.2, -37.0), (2.5, 17.6, -34.2), "skin_beak", c=2.3, axis="x", corners=[(-1, 1)])
     m.rbox(H, "bec_crochet", (-1.6, 9.0, -38.0), (1.6, 12.8, -36.4), "skin_beak_dark", c=0.9, axis="x", corners=[(-1, -1), (1, -1)])
     m.box(H, "bec_cote", (-4.9, 12.0, -34.0), (4.9, 13.2, -31.4), "skin_beak_dark")
-    # corne du nez courte et épaisse, pointe claire
-    m.horn(H, "corne_nez", (0, 21.6, -32.8), (0, 0.62, -0.78), 5.4, 2.7, 0.6, mat="horn", segs=3, curve=(0, 0.3, 0.1),
+    # corne du nez courte et épaisse, pointe claire ; (1.53) plantée sur le bec, penchée vers l'avant
+    m.horn(H, "corne_nez", NHB, NHD, NHL, NHR, 0.6, mat="horn", segs=3, curve=(0, 0.3, 0.1),
            round=0.42, gain_tip=1.12)
-    m.horn(H, "corne_nez_pointe", tuple(horn_end((0, 21.6, -32.8), (0, 0.62, -0.78), 5.4, 3, (0, 0.3, 0.1))), (0, 0.86, -0.5),
+    m.horn(H, "corne_nez_pointe", tuple(horn_end(NHB, NHD, NHL, 3, (0, 0.3, 0.1))), (0, 0.86, -0.5),
            1.2, 0.45, 0.12, mat="horn_tip", segs=1)
     sn.__exit__()
     for s, sx in (("l", -1), ("r", 1)):
@@ -332,8 +346,11 @@ def build():
     gz = gback - 0.45
     m.box(H, "engrenage_moyeu", (-2.4, gy - 2.4, gback), (2.4, gy + 2.4, face_z(gy) + 0.4), "bronze")
     m.bone("gear_z_1", sp((0, gy, gz), RO, SR), H)
-    m.gear("gear_z_1", "engrenage", (0, gy, gz), "z", 4.9, 0.9, mat="gold", teeth=8, segs=16, ring=1.5,
-           tooth=(1.5, 1.4), hub_mat="bronze", hole_mat="steel_dark")
+    # (1.53) roue de la photo : jante pleine et large (octogone de huit segments tangents), huit dents carrées au milieu
+    # des segments (une en haut), petit jour sombre et moyeu doré sans croix ; en 1.52, 16 segments étroits et 8 dents entre
+    # eux, ombrés un à un, faisaient un soleil de rayons
+    roue(m, "gear_z_1", "engrenage", (0, gy, gz), GRR, ring=GRW, thick=0.9, dent=GDT, mat="gold_roue", croix="gold_roue", n=8,
+         moyeu=2.0, spokes=False, retrait=0.15, fond="steel_dark", axis="z")
     rs.__exit__()
     fwd.__exit__()
     # ------------------------------------------------------------------ queue courte et épaisse
