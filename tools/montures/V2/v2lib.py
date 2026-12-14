@@ -1306,6 +1306,78 @@ def wheel(parent, name, center, radius, width, rim="tire", spokes="gold", hub="g
     return g
 
 
+def wheel_lug(parent, name, center, radius, width, span, lugs=8, rim_th=3.0, recess=0.45, lug_len=0.8, lug_x=0.0,
+              lug="iron", rim="iron_d", clamp=None, clamp_len=1.4, spokes="gold", n_spokes=8, spoke_w=1.8,
+              spoke_t=1.2, hub="gold", hub_r=2.0, hub_x=0.7, plate=None, plate_s=5.0, plate_x=0.3, star=False,
+              teeth=0, cross=None, cross_l=None, cross_w=2.2, cross_x=None, cap="iron", cap_s=2.6, cap_x=1.1,
+              bolt="steel", bolt_s=1.0, bolt_x=1.4):
+    """1.53 (V2d) : roue massive des photos, tournant autour de X : groupe wheel_<name>, pivot au moyeu.
+
+    Jante épaisse de 2 x lugs tronçons : un sur deux est un crampon (lug) à pleine hauteur et pleine largeur, centré en
+    bas au repos, les autres en retrait de « recess » (lug_x : le crampon déborde aussi sur les flancs) ; clamp : plaque
+    de jante sur les flancs de chaque crampon (sous le dessus du crampon). Rayons épais en barres traversantes, croix optionnelle (cross), moyeu rond, platine carrée
+    (plate ; star : une seconde tournée de 45° ; teeth : dents d'engrenage autour), chapeau carré et boulon. Chaque
+    étage du moyeu dépasse la face de la roue de *_x px de chaque côté (hub_x, plate_x, cap_x, bolt_x).
+
+    span : demi-longueur des rayons. Le jeu lit le rayon d'une roue sur les cubes NON tournés de son os (moitié de leur
+    étendue en y, MontureModelInfo) : le haut du crampon d'angle 0 donne cy + radius, le rayon vertical cy - span.
+    Garder span d'une version à l'autre garde ce rayon lu, donc le roulement."""
+    cx, cy, cz = center
+    g = parent.group("wheel_" + name, (cx, cy, cz))
+    hw = width / 2
+    n = 2 * lugs
+    da = 360.0 / n
+    seg = 2 * math.pi * radius / n
+    for k in range(n):
+        a = da * k
+        if k % 2 == 0:   # crampon : pleine hauteur, pleine largeur (celui de 180°, en bas au repos, porte au sol)
+            ll = seg * lug_len
+            g.box("crampon_%d" % (k // 2), (cx - hw - lug_x, cy + radius - rim_th, cz - ll / 2),
+                  (cx + hw + lug_x, cy + radius, cz + ll / 2),
+                  lug, rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
+            if clamp:
+                cl = min(clamp_len, ll - 0.4)
+                g.box("plaque_%d" % (k // 2), (cx - hw - lug_x - 0.25, cy + radius - rim_th - 0.25, cz - cl / 2),
+                      (cx + hw + lug_x + 0.25, cy + radius - 0.3, cz + cl / 2), clamp, rot=(a, 0, 0), origin=(cx, cy, cz),
+                      seed=0)
+        else:            # tronçon en retrait, plus étroit : pas de faces communes avec les crampons ; il couvre
+            sl = seg * (2.0 - lug_len) * 1.05  # l'arc entre deux crampons
+            g.box("jante_%d" % (k // 2), (cx - hw + 0.3, cy + radius - rim_th + 0.05, cz - sl / 2),
+                  (cx + hw - 0.3, cy + radius - recess, cz + sl / 2), rim, rot=(a, 0, 0), origin=(cx, cy, cz), seed=1)
+    # rayons : barres traversantes d'un bord à l'autre, la première verticale (elle fixe le bas lu par le jeu)
+    st = spoke_t / 2
+    for k in range(max(1, n_spokes // 2)):
+        a = 360.0 * k / n_spokes
+        g.box("rayon_%d" % k, (cx - st, cy - span, cz - spoke_w / 2), (cx + st, cy + span, cz + spoke_w / 2), spokes,
+              rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
+    if cross:            # croix pleine (plus), décalée de 22,5° des rayons s'il y en a 8
+        cl = cross_l or (radius - rim_th) * 1.5
+        cxw = cross_x if cross_x is not None else hw - 0.45
+        a0 = 180.0 / n_spokes
+        for k, a in enumerate((a0, a0 + 90.0)):
+            g.box("croix_%d" % k, (cx - cxw, cy - cl / 2, cz - cross_w / 2), (cx + cxw, cy + cl / 2, cz + cross_w / 2),
+                  cross, rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
+    g.box("moyeu", (cx - hw - hub_x, cy - hub_r, cz - hub_r), (cx + hw + hub_x, cy + hub_r, cz + hub_r), hub)
+    g.box("moyeu_45", (cx - hw - hub_x + 0.2, cy - hub_r, cz - hub_r), (cx + hw + hub_x - 0.2, cy + hub_r, cz + hub_r),
+          hub, rot=(45, 0, 0), origin=(cx, cy, cz))
+    if plate:
+        p = plate_s / 2
+        g.box("platine", (cx - hw - plate_x, cy - p, cz - p), (cx + hw + plate_x, cy + p, cz + p), plate)
+        if star:
+            g.box("platine_45", (cx - hw - plate_x + 0.15, cy - p, cz - p), (cx + hw + plate_x - 0.15, cy + p, cz + p),
+                  plate, rot=(45, 0, 0), origin=(cx, cy, cz))
+        tw = max(1.0, plate_s * 0.22)
+        for k in range(teeth):
+            a = 360.0 * k / teeth + 180.0 / teeth
+            g.box("dent_%d" % k, (cx - hw - plate_x + 0.1, cy + p - 0.4, cz - tw / 2),
+                  (cx + hw + plate_x - 0.1, cy + p + 1.1, cz + tw / 2), plate, rot=(a, 0, 0), origin=(cx, cy, cz), seed=0)
+    c = cap_s / 2
+    g.box("chapeau", (cx - hw - cap_x, cy - c, cz - c), (cx + hw + cap_x, cy + c, cz + c), cap)
+    b = bolt_s / 2
+    g.box("boulon", (cx - hw - bolt_x, cy - b, cz - b), (cx + hw + bolt_x, cy + b, cz + b), bolt)
+    return g
+
+
 def round_x(parent, name, x0, x1, cy, cz, r, mat, steps=3, inset=0.3):
     """Cylindre le long de X en marches (profil de cercle en 2 ou 3 rectangles qui se croisent)."""
     out = []
@@ -1339,11 +1411,12 @@ def round_y(parent, name, y0, y1, cx, cz, r, mat, steps=3, inset=0.3):
 
 
 def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", glass="glow", hang=2.0, glow=None,
-            win="window"):
+            win="window", socle_av=0.4):
     """Lanterne suspendue : groupe lantern_<name>, pivot au crochet ; verre en élément glow (pleine lumière).
 
     glow="<n>" range le verre dans un os glow_<n> (pièce lumineuse qui pulse), enfant de la lanterne.
-    win : décor des vitres (1.53, V2b : "window_sombre" pour des petits bois de fer noirci au lieu d'or)."""
+    win : décor des vitres (1.53, V2b : "window_sombre" pour des petits bois de fer noirci au lieu d'or).
+    socle_av : débord du socle vers l'avant (-Z) ; 0,4 px comme sur les autres côtés (1.53, V2d)."""
     hx, hy, hz = hook
     g = parent.group("lantern_" + name, hook)
     s = size / 2
@@ -1358,7 +1431,7 @@ def lantern(parent, name, hook, size=6.0, height=8.0, frame="iron", cap="iron", 
     for (dx, dz) in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
         g.box("montant", (hx + dx * s - (0.6 if dx > 0 else 0), bot + 1.4, hz + dz * s - (0.6 if dz > 0 else 0)),
               (hx + dx * s + (0 if dx > 0 else 0.6), top - 1.6, hz + dz * s + (0 if dz > 0 else 0.6)), frame)
-    g.box("socle", (hx - s - 0.4, bot, hz - s - 0.4), (hx + s + 0.4, bot + 1.4, hz + s + 0.4), cap)
+    g.box("socle", (hx - s - 0.4, bot, hz - s - socle_av), (hx + s + 0.4, bot + 1.4, hz + s + 0.4), cap)
     return g
 
 

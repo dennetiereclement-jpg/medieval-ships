@@ -232,8 +232,12 @@ def build():
     for sx, nm in ((-1, "fl"), (1, "fr")):
         cx = sx * 15.0
         st = root.group("steer_" + nm, (cx, 9.05, -9.5))
-        V.wheel(st, nm, (cx, 9.05, -9.5), 9.0, 3.8, rim="tire", spokes="gold", hub="gold", n_seg=10, n_spokes=8,
-                rim_th=2.0)
+        # 1.53 (V2d) : roue de la photo : jante de fer épaisse à huit crampons, croix d'or à quatre bras épais, gros
+        # moyeu d'or en étoile sous une platine carrée de fer, chapeau et boulon (span = 9 - 0,6 x 2 : le rayon lu par
+        # le jeu ne change pas)
+        V.wheel_lug(st, nm, (cx, 9.05, -9.5), 9.0, 3.8, 7.8, lugs=8, rim_th=2.8, recess=0.7, n_spokes=4,
+                    spoke_w=3.0, spoke_t=1.6, hub_r=2.7, hub_x=0.2, plate="iron", plate_s=3.8, plate_x=0.5, cap="iron",
+                    cap_s=2.4, cap_x=0.9, bolt="steel", bolt_s=1.2, bolt_x=1.3)
         st.box("fusee", (sx * 12.6 - 0.9, 8.1, -10.4), (sx * 12.6 + 0.9, 9.9, -8.6), "iron_plain")
         # 1.51 (V2, passe 2) : garde-boue de fer fixe au-dessus de la roue avant (au-dessus de y = 19,2 : la roue,
         # même braquée, n'y monte jamais), deux bouts inclinés, patte d'or
@@ -250,8 +254,11 @@ def build():
     # arrière : motrices
     RX = CW + 3.0   # 1.50.1 : voie arrière resserrée avec la cabine (18 px auparavant)
     for sx, nm in ((-1, "bl"), (1, "br")):
-        V.wheel(root, nm, (sx * RX, 12.05, 22), 12, 5.0, rim="tire", spokes="gold", hub="gold", n_seg=14, n_spokes=8,
-                rim_th=2.6, flange="iron_plain")
+        # 1.53 (V2d) : jante de fer épaisse à huit crampons, gros rayons d'or, moyeu d'or sous une platine carrée de
+        # fer à boulon (span = 12 - 0,6 x 2,6 : rayon lu par le jeu inchangé)
+        V.wheel_lug(root, nm, (sx * RX, 12.05, 22), 12, 5.0, 10.44, lugs=8, rim_th=3.4, recess=0.8, spoke_w=2.0,
+                    spoke_t=1.2, hub_r=2.6, plate="iron", plate_s=5.4, plate_x=0.4, cap="iron", cap_s=3.0, cap_x=0.9,
+                    bolt="steel", bolt_s=1.3, bolt_x=1.4)
     root.box("essieu_ar", (-RX + 2.5, 11.0, 21), (RX - 2.5, 13.0, 23), "iron")
     # garde-boue des grandes roues
     for sx in (-1, 1):

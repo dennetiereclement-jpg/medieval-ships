@@ -239,13 +239,20 @@ def build():
     for sx, nm in ((-1, "fl"), (1, "fr")):
         cx = sx * 12.6
         st = root.group("steer_" + nm, (cx, 5.05, -20.0))
-        V.wheel(st, nm, (cx, 5.05, -20.0), 5.0, 2.8, rim="wood_d", spokes="gold", hub="gold", n_seg=8, n_spokes=6,
-                rim_th=1.6, hub_r=1.5)
+        # 1.53 (V2d) : petites roues de la photo : jante de bois épaisse à six crampons, moyeu d'or, chapeau de fer
+        # et boulon (span = 5 - 0,6 x 1,6 : rayon lu par le jeu inchangé)
+        V.wheel_lug(st, nm, (cx, 5.05, -20.0), 5.0, 2.8, 4.04, lugs=6, rim_th=1.9, recess=0.4, lug="wood", rim="wood_d",
+                    n_spokes=6, spoke_w=0.9, spoke_t=0.8, hub_r=1.4, hub_x=0.5, cap="iron", cap_s=1.4, cap_x=0.8,
+                    bolt="steel", bolt_s=0.8, bolt_x=1.1)
     root.box("essieu_av", (-11.0, 4.4, -20.7), (11.0, 5.8, -19.3), "iron")
     root.box("pivot_av", (-2.0, 5.8, -22.0), (2.0, 8.6, -18.0), "iron_plain")
     for sx, nm in ((-1, "bl"), (1, "br")):
-        V.wheel(root, nm, (sx * 15.5, 9.55, 23.0), 9.5, 3.6, rim="iron_plain", spokes="gold", hub="gold", n_seg=12,
-                n_spokes=8, rim_th=2.2, hub_r=2.4, flange="wood_d")
+        # 1.53 (V2d) : grandes roues de la photo : jante de fer épaisse à huit crampons, rayons d'or, grosse croix
+        # d'or pleine sur le moyeu, chapeau de fer et boulon ; le moyeu ne dépasse pas plus qu'avant (le grand
+        # engrenage de gauche y est monté) (span = 9,5 - 0,6 x 2,2 : rayon lu par le jeu inchangé)
+        V.wheel_lug(root, nm, (sx * 15.5, 9.55, 23.0), 9.5, 3.6, 8.18, lugs=8, rim_th=2.8, recess=0.6, lug_x=0.2,
+                    spoke_w=1.6, spoke_t=1.0, cross="gold", cross_l=11.4, cross_w=2.6, hub_r=2.4, hub_x=0.6, cap="iron",
+                    cap_s=2.2, cap_x=0.9, bolt="steel", bolt_s=1.2, bolt_x=1.4)
     root.box("essieu_ar", (-13.4, 8.85, 22.3), (13.4, 10.25, 23.7), "iron")
     V.gear_x(root, "0", (-18.2, 9.55, 23.0), 5.4, 1.4, mat="gold", teeth=8)
     # chaîne de transmission de la manivelle vers le grand engrenage
