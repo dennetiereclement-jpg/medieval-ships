@@ -34,6 +34,9 @@ SIDE = ("north", "east", "south", "west")
 # (1.54, A2f) faces confondues séparées à l'export par l'outil partagé de l'équipe V1 (Model._scintillement ; False :
 # comme en 1.53)
 SCINTILLEMENT = True
+# (1.54, A2g) une face déjà devant sa voisine, même de 0,01 px, garde sa place (net de l'outil V1, commit V1e) : sans
+# lui, la passe inversait aussi des écarts voulus de moins de 0,05 px (89 paires sur la tortue). None : comme en A2f
+SCINTILLEMENT_NET = 0.005
 
 
 def face_dims(size, f):
@@ -889,7 +892,7 @@ class Model:
         # après arrondi
         n = 0
         for _ in range(3):
-            n += sum(scintillement.corriger(boxes, passes=8))
+            n += sum(scintillement.corriger(boxes, passes=8, net=SCINTILLEMENT_NET))
             for b in boxes:
                 b["frm"], b["to"] = np.round(b["frm"], 4), np.round(b["to"], 4)
             # restent seules les paires de dessous posés au sol (sabots et griffes à y = 0), qui ne bougent jamais

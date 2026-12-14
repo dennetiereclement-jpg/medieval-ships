@@ -34,6 +34,9 @@ BK, BW, BT = 0.88, 3.1, 39.4
 MACHOIRES = True
 # (1.54, A2f) reflet lumineux des verres, engrenage des sacoches en aplat doré (False : comme en 1.53)
 REFLETS = True
+# (1.54, A2g) le bout de lanière qui pend sous chaque sacoche, avec sa boucle, se balance : os swing_1 (gauche) et swing_2
+# (droite), pivot au bas de la sacoche, au milieu du haut de la lanière (False : fixe, comme en 1.54)
+BALANCE = True
 JW, JY0, JY1, JZ0 = 5.6, 16.6, 22.6, -17.3
 SY0, SZ0, SZ1 = 11.6, 1.0, 10.8
 GR = 2.45
@@ -213,8 +216,12 @@ def build():
         m.box(S, "sacoche_bande_" + s, (min(xo, sx * 8.8), SY0, SZ0 + 0.95), (max(xo, sx * 8.8), 22.4, SZ0 + 2.25), "bag_dark")
         m.rbox(S, "sacoche_bas_" + s, (min(xi, sx * 8.65), SY0 - 0.4, SZ0 + 0.2), (max(xi, sx * 8.65), SY0 + 0.2, SZ1 - 0.2), "bag_dark",
                c=0.8, axis="y", corners=rc)
-        m.box(S, "sacoche_laniere_" + s, (min(sx * 8.0, sx * 8.5), SY0 - 3.2, SZ1 - 1.6), (max(sx * 8.0, sx * 8.5), SY0 - 0.4, SZ1 - 0.6), "strap")
-        m.box(S, "sacoche_boucle_" + s, (min(sx * 8.5, sx * 8.75), SY0 - 2.6, SZ1 - 1.7), (max(sx * 8.5, sx * 8.75), SY0 - 1.4, SZ1 - 0.5), "brass")
+        pend = S
+        if BALANCE:
+            pend = "swing_" + ("1" if s == "l" else "2")
+            m.bone(pend, (sx * 8.25, SY0 - 0.4, SZ1 - 1.1), S)
+        m.box(pend, "sacoche_laniere_" + s, (min(sx * 8.0, sx * 8.5), SY0 - 3.2, SZ1 - 1.6), (max(sx * 8.0, sx * 8.5), SY0 - 0.4, SZ1 - 0.6), "strap")
+        m.box(pend, "sacoche_boucle_" + s, (min(sx * 8.5, sx * 8.75), SY0 - 2.6, SZ1 - 1.7), (max(sx * 8.5, sx * 8.75), SY0 - 1.4, SZ1 - 0.5), "brass")
         g = "gear_x_" + ("1" if s == "l" else "2")
         gx = sx * 9.0
         gy, gz = (SY0 + 22.4) / 2, (SZ0 + 2.25 + SZ1 - 0.9) / 2
