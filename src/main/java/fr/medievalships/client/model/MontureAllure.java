@@ -2019,12 +2019,15 @@ public final class MontureAllure {
 				p.missY[i] = !p.tOn ? 0 : my;
 				// 1.54.8 (R14) : le corps monte de ce qui manque au genou plié, au même rythme à 30 et à 144 images par seconde
 				// (0,5 de ce qui manque par image avant) ; il redescend quand le pied flotte. Un pied levé qui attend en l'air
-				// compte ce qui lui manquera une fois posé (sans la hauteur de son pas)
+				// compte ce qui lui manquera une fois posé (sans la hauteur de son pas). 1.54.10 (R15) : et son pli redescend
+				// aussi quand sa patte le dessine au-dessus de sa cible (il ne faisait que monter : jusqu'à deux fois la longueur
+				// de la patte, il gardait le corps trop haut, et les pieds posés derrière, hors de portée, se levaient l'un
+				// après l'autre ; sur une marche d'un bloc, au trot, jusqu'à 0,9 s sans aucun pied posé, 0,4 s après)
 				double k2 = 1 - Math.exp(-Math.max(p.frameDt, 1 / 480.0) / 0.024);
 				if (p.tOn && p.mode[i] == 0) {
 					p.fold2[i] = clamp(p.fold2[i] + (Math.max(0, -my - 1) - Math.max(0, my - 1)) * k2, 0, 2 * legPx);
 				} else if (p.tOn && p.hold[i] > 0) {
-					p.fold2[i] = clamp(p.fold2[i] + Math.max(0, -(my + p.clear[i]) - 1) * k2, 0, 2 * legPx);
+					p.fold2[i] = clamp(p.fold2[i] + (Math.max(0, -(my + p.clear[i]) - 1) - Math.max(0, my - 1)) * k2, 0, 2 * legPx);
 				}
 				// 1.54.8 (R14) : un pied posé que sa patte n'atteint plus se lève à cette image, sans attendre la suivante
 				if (p.actif && p.tOn && p.marche && p.mode[i] == 0 && p.miss[i] > lever()) {

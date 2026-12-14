@@ -1002,6 +1002,73 @@ posait 5,4 px dans la marche, au trot, à 60 et à 144 images par seconde. Déso
 monte d'une marche, il lui reste au moins 0,3 s (`ATTENTE_REPRISE`) pour que le corps monte, une seule fois par pas. Le pire
 sur la marche d'un bloc est revenu à 3,8 px ; les autres mesures bougent à peine.
 
+### Le temps sans pied posé (1.54.10, R15)
+
+R15 mesure le temps où l'animal n'a aucun pied posé, et le borne dans `MontureMarcheTest`. Le but était au plus 0,25 s
+d'affilée sans pied posé au pas et au trot, et au moins un pied posé 90 % du temps sur l'escalier de face, sans que les
+pieds posés reculent (marche ≤ 4,5 px, escalier ≤ 6 px). **Ce but n'est pas atteint** : une seule retouche est gardée, qui
+raccourcit les plus longs passages sur la marche et la dalle. L'escalier de face ne change presque pas.
+
+**Ce qui change** (`MontureAllure`, côté client seulement) : le pli d'un pied levé qui attend redescend aussi quand sa patte
+le dessine au-dessus de l'endroit où il se pose (avant, ce pli ne faisait que monter). Le pied se pose alors plus tôt. Les
+pieds posés ne bougent pas : 3,7 et 3,8 px au pire sur la marche d'un bloc, 5,5 px sur l'escalier.
+
+**Mesures** (les dix animaux, à 30, 60 et 144 images par seconde). Pour chaque sol : le plus long passage sans aucun pied
+posé, et la part du temps sans pied posé sur l'obstacle ; avant (1.54.10, R14b) → après :
+
+| Sol | Au pas | Au trot |
+| --- | --- | --- |
+| plat | 0 → 0 | 0 → 0 |
+| marche d'un bloc | 0,60 s, 3,4 % → 0,60 s, 3,3 % | 0,90 s, 12,1 % → 0,43 s, 11,2 % |
+| dalle | 0,25 s, 0,9 % → inchangé | 0,85 s, 4,4 % → 0,63 s, 3,5 % |
+| escalier de face | 1,38 s, 20,5 % → 1,38 s, 20,2 % | 1,33 s, 49,4 % → inchangé |
+| escalier à 30° | 1,78 s, 17,2 % → 1,78 s, 16,7 % | 1,08 s, 35,8 % → 1,08 s, 35,7 % |
+| escalier à 45° | 0,67 s, 9,9 % → 0,50 s, 9,6 % | 0,73 s, 19,6 % → 0,73 s, 19,5 % |
+
+Sur l'escalier de face, un pied est donc posé 80 % du temps au pas, et la moitié du temps au trot.
+
+**Pourquoi l'escalier résiste.** La pente de l'escalier (45°) est plus raide que le tangage permis au corps (30°). Pour
+poser un pied de devant sur la marche d'au-dessus, la hanche arrive à sa butée (35°) et le genou à la sienne (45°). Pour que
+les pieds de derrière touchent encore la marche d'en bas, le corps devrait descendre. Aucune hauteur du corps ne contente
+les deux : un pied attend en l'air, ou se lève parce que sa patte ne l'atteint plus. Au trot, deux pieds seulement portent
+l'animal, et chaque attente le laisse sans appui. Les butées viennent du contrat des modèles (`LEG_MAX`, `KNEE_MAX`).
+
+**Ce qui a été essayé et rejeté** (mesuré sur les mêmes courses) :
+
+- un tangage permis plus grand (36 à 48°) : les pattes arrivent en butée, c'est pire ;
+- le pied qui attend se pose sur la marche du bas, ou vise dès son lever la marche que sa patte atteint : moins d'attente,
+  mais des pieds posés plus enfoncés ou plus hauts ;
+- une tolérance de pose plus large (2 px) : jusqu'à 6 px dans la marche, et le plus long passage sans pied sur l'escalier
+  s'allonge (1,49 s) ;
+- des attentes plus courtes (0,4 s) : 1,12 s au plus sur l'escalier, mais des pieds posés jusqu'à 6,6 px dans la marche ;
+- une cadence du pas plus vive sur l'obstacle, ou les pieds posés servis avant les autres : le corps a des à-coups ;
+- poser de force, au bout de 0,1 s, un pied à qui il manque moins de 1,5 px : la marche passe à 0,40 s et l'escalier de face
+  à 1,2 s, mais un pied posé flotte de 4,7 px (le sanglier, escalier à 45°, 30 images par seconde) et le corps a des
+  à-coups (le raptor, escalier à 30°).
+
+**Les pieds levés** ne sont toujours pas comptés par le test. Ils entrent encore jusqu'à 10 px dans la marche ; sur
+l'escalier de face au trot, un pied levé sur dix (en images) est à plus de 4 px dans un bloc.
+
+**Ce que `MontureMarcheTest` exige de plus (1.54.10)** :
+
+- **sur le plat**, à 30, 60 et 144 images par seconde, au pas et au trot : toujours un pied posé (au plus une image sans) ;
+- **la marche d'un bloc** : au plus 0,65 s d'affilée sans pied posé (0,60 s mesuré) ; **la dalle** : 0,7 s (0,58 s à 60
+  images par seconde) ;
+- **l'escalier de face, à 30° et à 45°, à 30, 60 et 144 images par seconde** (avant : de face et à 45°, à 60) :
+  - moins de 6 px ;
+  - au plus un pied posé sur cent à plus de 4 px, deux à 30° (le smilodon à 60 images par seconde : 1,4 %) ;
+  - le corps à moins de 7 px de sa hauteur moyenne sur un quart de seconde ;
+  - au plus 2 s d'affilée sans pied posé (1,78 s mesuré) ;
+  - de face, en moyenne sur les animaux, sans pied posé au plus 24 % du temps au pas (20,2 %) et 54 % au trot (49,4 %).
+- Les bornes de 1.54.8 ne reculent pas : la marche à moins de 4,5 px, l'escalier à moins de 6 px.
+
+**La vue `11_escalier`.** `montures_<id>_11_escalier` (les animaux) : à douze blocs de la marche de la vue 10, un escalier de
+trois marches (comme celui du relief, cinq blocs de large). L'animal part l'avant à un demi-bloc de la première marche, au
+pas (six dixièmes du pas de sa fiche), poussé par le test. Il est saisi de côté, sans s'arrêter, quand son milieu passe le
+milieu de l'escalier. Une image par animal, deux à quatre secondes de montée.
+
+**Non vérifié.** Le jeu, et la vue `11_escalier`, qui ne se compile qu'en intégration.
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
@@ -1133,7 +1200,7 @@ descendre, `/monture renvoyer` ; poussée contre un mur, elle s'arrête sans le 
 rapide sur la neige que sur la pierre, le chariot à voile plus rapide vent arrière que vent debout et jamais bloqué, une
 seule monture active avec une caravane, une monture en double qui disparaît, l'objet d'invocation (acquis au premier usage,
 non dépensé), le journal, les commandes, le changement de dimension. Captures : `montures_<id>_1_profil`,
-`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5, les animaux), et `montures_journal`. Sur le serveur dédié du scénario
+`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5, les animaux), `_11_escalier` (1.54.10, les animaux, en pleine montée d'un escalier, au pas), et `montures_journal`. Sur le serveur dédié du scénario
 complet, chaque monture est seulement invoquée, montée, conduite et renvoyée (le temps du job).
 
 ## Limites (1.50.0)
