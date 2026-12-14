@@ -4,8 +4,9 @@ aux jonctions des tronçons de jante, d'arceaux et de brancards, au bout des tra
 des engrenages et sur les pattes des bêtes (noyau et tranche d'un même membre au ras l'un de l'autre).
 
 corriger() recule l'une des deux faces de DELTA px dans sa propre boîte (la boîte raccourcit d'autant de ce côté-là,
-rien d'autre ne bouge : ni pivot, ni os, ni repère). Celle qui recule : si l'une est déjà nettement derrière l'autre
-(plus de tol), elle (la couronne d'un pignon reste devant ses bandes) ; sinon la pièce la plus épaisse selon la normale
+rien d'autre ne bouge : ni pivot, ni os, ni repère). Celle qui recule : si l'une était déjà derrière l'autre avant la
+première passe (de plus de NET, 1.54.4 ; de plus de tol avant), elle (la couronne d'un pignon reste devant ses bandes,
+la tranche d'un tambour devant son noyau) ; sinon la pièce la plus épaisse selon la normale
 (une plaque mince posée sur un mur reste devant, le bout d'une traverse rentre dans le longeron), à égalité la plus
 grande face, puis la dernière créée. Une face au sol (dessous à y ≈ 0) ne bouge jamais, ni une boîte trop mince. Seules
 les paires visibles d'au-dessus de l'horizon comptent ; trois passes règlent les recouvrements à trois. Entre deux
@@ -26,6 +27,7 @@ DELTA = 0.06      # recul (px) : sûr jusqu'à une cinquantaine de blocs de dist
 TOL = 0.05        # plans à moins de TOL px l'un de l'autre : confondus
 AIRE_MIN = 0.02   # recouvrement minimal (px²)
 SOL = 0.05        # une face de dessous plus basse que SOL px est au sol
+NET = 0.005       # 1.54.4 : une face devant sa voisine de plus de NET px le reste (corriger, net)
 
 FACES = {"east": (0, 1), "west": (0, -1), "up": (1, 1), "down": (1, -1), "south": (2, 1), "north": (2, -1)}
 
@@ -235,11 +237,12 @@ def _rapproche(boxes, i, f, recul, tol_droit):
     return False
 
 
-def _niveaux(P, fixe, tol):
+def _niveaux(P, fixe, tol, devant=None):
     """Rangs des faces des paires P : 0 reste en place, 1 recule d'un cran derrière ses voisines de rang 0, etc.
     Coloriage glouton du graphe des recouvrements (une chaîne de tronçons alterne 0, 1, 0, 1 : aucun ne recule de
     plus d'un cran). Ordre : faces figées d'abord, une face nettement devant une voisine (plus de tol) avant elle, puis
-    la plus mince, la plus petite, la première créée. Rend (faces par clé, voisines, rangs, ordre)."""
+    la plus mince, la plus petite, la première créée. devant(ka, kb) (1.54.4, V1f), s'il est donné, dit laquelle des
+    deux est devant (ou None) à la place de leur écart actuel. Rend (faces par clé, voisines, rangs, ordre)."""
     import heapq
     face, vois, avant = {}, {}, {}
     for A, B, _a in P:
@@ -247,8 +250,11 @@ def _niveaux(P, fixe, tol):
         face[ka], face[kb] = A, B
         vois.setdefault(ka, set()).add(kb)
         vois.setdefault(kb, set()).add(ka)
-        if B["o"] - A["o"] > tol:                       # B nettement devant A : B se range d'abord
+        d = devant(ka, kb) if devant else (kb if B["o"] - A["o"] > tol else None)
+        if d == kb:                                     # B devant A : B se range d'abord
             avant.setdefault(ka, set()).add(kb)
+        elif d == ka:
+            avant.setdefault(kb, set()).add(ka)
     cle = {k: (0 if fixe(q) else 1, round(q["ep"], 2), round(q["aire"], 2), q["i"], q["f"]) for k, q in face.items()}
     reste = {k: len(avant.get(k, ())) for k in face}
     apres = {}
@@ -258,8 +264,14 @@ def _niveaux(P, fixe, tol):
     tas = [(cle[k], k) for k in face if reste[k] == 0]
     heapq.heapify(tas)
     ordre, rang = [], {}
-    while tas:
+    while tas or len(rang) < len(face):
+        if not tas:                                     # un cycle (ordres mémorisés) : la suite sans contrainte
+            k0 = min((k for k in face if k not in rang and reste[k] > 0), key=lambda k: cle[k])
+            reste[k0] = 0
+            heapq.heappush(tas, (cle[k0], k0))
         _c, k = heapq.heappop(tas)
+        if k in rang:
+            continue
         pris = {rang[v] for v in vois[k] if v in rang}
         if fixe(face[k]):
             r = 0
@@ -271,21 +283,41 @@ def _niveaux(P, fixe, tol):
         ordre.append(k)
         for kn in apres.get(k, ()):
             reste[kn] -= 1
-            if reste[kn] == 0:
+            if reste[kn] == 0 and kn not in rang:
                 heapq.heappush(tas, (cle[kn], kn))
     return face, vois, rang, ordre
 
 
-def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=None, net=None):
+def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=None, net=NET):
     """Recule les faces confondues visibles par rangs (_niveaux) : une face de rang r finit à delta (delta_droit entre
     deux boîtes droites) derrière chacune de ses voisines de rang plus petit. Une face qui ne peut pas reculer (au sol,
     boîte trop mince, garde de l'audit) reste en place et devient figée pour les passes suivantes. Rend le nombre de
-    faces reculées à chaque passe. net (1.54, V1e ; par défaut tol) : l'écart au-delà duquel une face est déjà devant
-    sa voisine et le reste. Les bêtes A1 le prennent petit : leurs tambours d'articulation posent exprès la tranche
-    0,02 px devant le noyau et les coins 0,02 px derrière (cheval.bande, membres.tambour), et cet ordre doit tenir."""
+    faces reculées à chaque passe. net (1.54, V1e ; NET par défaut depuis la 1.54.4, None : tol, l'ancien ordre) :
+    l'écart au-delà duquel une face est déjà devant sa voisine et le reste. Les tambours d'articulation des bêtes posent
+    exprès la tranche 0,02 px devant le noyau et les coins 0,02 px derrière (cheval.bande, membres.tambour), et cet
+    ordre doit tenir ; avec tol, la passe en inversait (ours, loup, grue, bâché, diligence, blindé, en 1.53.5).
+
+    Ordre de départ (1.54.4, V1f) : laquelle de deux faces est devant se lit sur la place qu'elles avaient avant la
+    première passe, pas sur leur place du moment ; deux faces alors confondues (à moins de net) gardent l'ordre choisi
+    la première fois que la passe les a vues. Une face qui recule et tombe dans le plan d'une autre ne passe donc pas
+    derrière une face qu'elle avait devant elle au départ (le cœur du dôme de la tortue, sous ses coins biseautés).
+    Entre deux boîtes marquées "egal" (pièces répétées sans ordre voulu, comme les maillons d'une chaîne : vlib.chain),
+    c'est tol et non net qui dit laquelle est devant."""
     delta_droit = delta if delta_droit is None else delta_droit
     tol_droit = tol if tol_droit is None else tol_droit
     figees = set()
+    seuil = tol if net is None else net
+    o0 = {(q["i"], q["f"]): q["o"] for q in _faces(boxes)}
+    memo = {}
+
+    def devant(ka, kb):
+        d = o0[kb] - o0[ka]
+        s = tol if boxes[ka[0]].get("egal") and boxes[kb[0]].get("egal") else seuil
+        if d > s:
+            return kb
+        if -d > s:
+            return ka
+        return memo.get((min(ka, kb), max(ka, kb)))
 
     def fixe(q):
         return _au_sol(q) or (q["i"], q["f"]) in figees or bool(boxes[q["i"]].get("fige"))
@@ -293,7 +325,7 @@ def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=
     faites = []
     for _ in range(passes):
         P = paires(boxes, tol, tol_droit)
-        face, vois, rang, ordre = _niveaux(P, fixe, tol if net is None else net)
+        face, vois, rang, ordre = _niveaux(P, fixe, seuil, devant)
         cible = {}
         n = 0
         pos = {k: j for j, k in enumerate(ordre)}
@@ -319,6 +351,11 @@ def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=
                         b["frm"][ax] = float(b["frm"][ax]) + recul
                     n += 1
             cible[k] = t
+        for A, B, _a in P:                              # l'ordre choisi entre deux faces confondues au départ
+            ka, kb = (A["i"], A["f"]), (B["i"], B["f"])
+            cle = (min(ka, kb), max(ka, kb))
+            if cle not in memo and abs(cible[kb] - cible[ka]) > 1e-6:
+                memo[cle] = kb if cible[kb] > cible[ka] else ka
         faites.append(n)
         if n == 0:
             break
@@ -326,7 +363,7 @@ def corriger(boxes, delta=DELTA, tol=TOL, passes=3, delta_droit=None, tol_droit=
 
 
 # ---------------------------------------------------------------- adaptateurs
-def depuis_bbmodel(model):
+def depuis_bbmodel(model, egaux=()):
     """Boîtes d'un .bbmodel (dict) : les listes from / to des éléments sont partagées (corriger les modifie)."""
     els = {e["uuid"]: e for e in model["elements"]}
     boxes = []
@@ -340,15 +377,17 @@ def depuis_bbmodel(model):
                 e = els[c]
                 faces = [f for f, fc in e["faces"].items() if fc.get("texture") is not None]
                 boxes.append({"frm": e["from"], "to": e["to"], "origin": e.get("origin", [0, 0, 0]),
-                              "rot": e.get("rotation", [0, 0, 0]), "faces": faces, "chain": chain})
+                              "rot": e.get("rotation", [0, 0, 0]), "faces": faces, "chain": chain,
+                              "egal": bool(egaux) and e["name"].startswith(tuple(egaux))})
 
     for g in model["outliner"]:
         walk(g, [])
     return boxes
 
 
-def corriger_bbmodel(model, **kw):
-    boxes = depuis_bbmodel(model)
+def corriger_bbmodel(model, egaux=(), **kw):
+    """egaux (1.54.4, V1f) : débuts de noms des éléments marqués "egal" (corriger)."""
+    boxes = depuis_bbmodel(model, egaux)
     r = corriger(boxes, **kw)
     for b in boxes:
         for k in ("frm", "to"):

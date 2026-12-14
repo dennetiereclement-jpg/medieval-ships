@@ -384,8 +384,11 @@ def build():
     t3 = m.bone("tail_3", t2, P[2])
     poil(masse(m, t3, "queue_3", (P[2] + P[3]) / 2, (TB[0], TB[1], float(np.linalg.norm(P[3] - P[2])) / 2 + 0.6), "fur",
                rot=_aim(P[3] - P[2]), sec=8, bouts=(0.2, 0.45), sec_bout=(2,), echelons=((1.0, 0.6),)), base=FUR_CLAIR)
-    # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, revers des engrenages, collerette, cheminées)
-    scintillement.corriger_montlib(m)
+    # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, revers des engrenages, collerette,
+    # cheminées). 1.54.4 (V1f) : après la peinture (l'atlas ne dépend plus de la passe), huit passes ; net : une face
+    # déjà devant, même de 0,02 px, le reste (la passe par défaut de la 1.53.5 inversait 134 de ces écarts voulus). La
+    # mâchoire n'en bouge pas.
+    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005)
     return m
 
 
