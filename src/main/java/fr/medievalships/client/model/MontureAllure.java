@@ -329,6 +329,9 @@ public final class MontureAllure {
 	 */
 	public static final double GROUND_DOWN = 2.5, GROUND_UP = 1.2;
 
+	/** 1.54.0 : l'accroupi d'un animal attelé qui tire ou qui retient (parts de la hauteur des pattes avant et arrière). */
+	static final double PULL_BEND_FRONT = 0.05, PULL_BEND_HIND = 0.06, HOLD_BEND_FRONT = 0.015, HOLD_BEND_HIND = 0.07;
+
 	/** 1.52.0 : le sol du monde vu du rendu : sa hauteur (blocs, monde) sous un point (x, z : blocs, repère de la monture) ; NaN : rien. */
 	public interface Sol {
 		double ground(double x, double z);
@@ -1668,8 +1671,9 @@ public final class MontureAllure {
 				// la hanche ne peut pas être plus haut que la patte tendue au-dessus de son pied (qui peut se soulever un peu)
 				double h = Math.sqrt(Math.max(0, pt.reach * pt.reach - ddz * ddz - Math.max(0, ddx * ddx - pt.x0 * pt.x0)));
 				double reachWant = pt.fy + p.gm[i] + h + tipK * pt.height - pt.hy;
-				// le carpe d'un cheval ne plie guère en appui : l'accroupi est surtout derrière
-				double bend = crouchK * pt.crouchK + 0.1 * p.land;
+				// le carpe d'un cheval ne plie guère en appui : l'accroupi est surtout derrière. 1.54.0 : l'animal attelé qui tire
+				// ou qui retient s'accroupit, surtout derrière ({@link MontureEffort})
+				double bend = crouchK * pt.crouchK + 0.1 * p.land + effortBend(pt.front, s.pull, s.hold);
 				if (!pt.front && springK > 0) {
 					double u = p.actif ? clamp(p.path[i] / Math.max(1e-3, Math.hypot(p.swz[i], p.swx[i])), 0, 1)
 							: frac(s.phase - p.off[i]) / p.duty;
@@ -1735,6 +1739,15 @@ public final class MontureAllure {
 				double speedMax = p.w[i] > 0 && air == 0 ? 3000 : 2400;
 				solve(pose, i, p.tx[i], p.ty[i], p.tz[i], p, twist, 1 - air, speedMax);
 			}
+		}
+
+		/**
+		 * 1.54.0 : l'accroupi d'un animal attelé (part de la hauteur de la patte) : qui tire appuie sur ses postérieurs, qui
+		 * retient s'assied un peu dessus ({@link MontureEffort}).
+		 */
+		static double effortBend(boolean front, double pull, double hold) {
+			double pl = clamp(pull, 0, 1), hd = clamp(hold, 0, 1);
+			return front ? PULL_BEND_FRONT * pl + HOLD_BEND_FRONT * hd : PULL_BEND_HIND * pl + HOLD_BEND_HIND * hd;
 		}
 
 		/** L'avancement de l'appui d'une patte posée (0 à la pose, 1 au lever), d'après la phase. */
