@@ -38,7 +38,7 @@ sous la pluie (force 0,77), 14,1 blocs vent arrière contre 5,4 vent debout en 4
 monture créée sans être active disparaît (`orpheline`) ; l'objet d'invocation en survie : acquis au premier usage, la
 monture devant le joueur (2,2 blocs), l'objet gardé, un second clic la renvoie ; `/monture` ouvre le journal (les montures
 acquises) ; `/monture liste`, `invoquer`, `retirer`, `essai` ; aller au Nether renvoie la monture (`dimension`). Captures
-`montures_<id>_1_profil`, `_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan`, `_7_relief`, `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5 : la tête de profil, la gueule ouverte et, à l'arrêt, une patte au ras d'une marche d'un bloc, les animaux) et `montures_journal`. Non joués en
+`montures_<id>_1_profil`, `_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan`, `_7_relief`, `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5 : la tête de profil, la gueule ouverte et, à l'arrêt, une patte au ras d'une marche d'un bloc, les animaux), `_11_escalier` (1.54.10 : en pleine montée d'un escalier de trois marches, au pas, les animaux) et `montures_journal`. Non joués en
 jeu : la déconnexion et la reconnexion, la mort du propriétaire (codés : ils renvoient la monture). Contre les
 régressions, le test ciblé `"caravanes"` rejoué avec le socle des montures : **1016 vérifications, toutes réussies** sur
 les quatre variantes.
@@ -47,6 +47,12 @@ trot. Sur une marche d'un bloc, à 30, 60 et 144 images par seconde, aucun pied 
 pire). Sur les demi-blocs à 60 images par seconde (dalle, deux couches de neige, tapis, chemin de terre), moins de 4 px.
 Sur un escalier monté puis descendu, de face et à 45°, moins de 6 px, et le corps monte sans à-coups. Détails et mesures :
 [MONTURES.md](MONTURES.md) (§ Les pieds au bord d'une marche).
+
+Le temps sans pied posé (1.54.10) : `MontureMarcheTest` le mesure. Sur le plat, à 30, 60 et 144 images par seconde, il y a
+toujours un pied posé. Sur la marche d'un bloc, l'animal reste au plus 0,65 s d'affilée sans pied posé, et 0,7 s sur la
+dalle. L'escalier se teste maintenant de face, à 30° et à 45°, aux trois cadences. Sur l'escalier, il reste au plus 2 s sans
+pied posé. De face, il est sans pied posé au plus 24 % du temps au pas et 54 % au trot. Le but de 0,25 s et de 90 % n'est
+pas atteint : voir [MONTURES.md](MONTURES.md) (§ Le temps sans pied posé).
 
 **La fuite (1.54.8, pas encore jouée : ce code ne se compile qu'en intégration).** `MontureVieGameTest` simule un coup,
 sans orage ni explosion : le `damage` d'un coup de son maître, à 4 blocs d'elle, sans dégât. Ce qu'il vérifie :
