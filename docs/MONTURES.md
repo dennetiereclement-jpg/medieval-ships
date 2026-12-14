@@ -276,7 +276,8 @@ sur un sol plat mesuré, rien ne change.
 Sur un bloc entier posé devant elle, 90 % des pieds restent à moins de 2 à 11 px du sol selon l'animal et l'allure ; un
 escalier (45°) est plus raide que ce que les pattes peuvent suivre : le corps penche de 30°, mais des pieds restent jusqu'à
 14 px dans les marches ou au-dessus pendant la montée, et en descendant au trot la monture tombe de marche en marche
-(l'entité est en l'air, les pattes se replient). Le serveur ne connaît pas la pente : le cavalier n'est penché qu'au client.
+(l'entité est en l'air, les pattes se replient). 1.54.8 : sur l'escalier, les pieds posés restent à moins de 6 px du sol
+(§ Les pieds au bord d'une marche, Moins de 4 px et les demi-blocs). Le serveur ne connaît pas la pente : le cavalier n'est penché qu'au client.
 Non vérifié en jeu par l'équipe R (le rendu, la selle, les bruits par pied ne se compilent qu'en intégration).
 
 ## Véhicules sur le vrai sol (1.53.0)
@@ -891,7 +892,8 @@ Ce que `MontureMarcheTest` exige :
   - en bas, la pince contre la contremarche, le pied reste en bas ;
   - les dix animaux restent à moins de 0,9 px du sol, pour 2 px exigés.
 
-**Limites.** Il reste des écarts brefs, de 4 à 7 px pendant une à trois images, dans deux cas :
+**Limites (1.54.5).** Il reste des écarts brefs, de 4 à 7 px pendant une à trois images, dans deux cas (repris en 1.54.8,
+ci-dessous) :
 
 - quand la monture monte la marche, un pied resté en bas, sa patte tendue à sa borne, est tiré vers la marche ;
 - un pied qui se pose en haut avant que le corps soit monté entre un peu dans le bloc.
@@ -900,6 +902,88 @@ Un bipède aux pattes courtes (le coureur) ne peut pas à la fois tenir un pied 
 (6 px de chaque côté au pas). La monture qui tombe du bord n'est pas comptée (l'entité est en l'air, comme dans
 `MontureTerrainTest`). La vue `10_marche` et le jeu lui-même ne sont pas vérifiés localement : ils ne se compilent qu'en
 intégration.
+
+### Moins de 4 px, et les demi-blocs (1.54.8)
+
+R14 reprend les écarts brefs de 1.54.5 et mesure les demi-blocs : une dalle, des dalles en escalier (une demi-marche par
+bloc), un escalier de face et de biais (30° et 45° : sa pente est de 45°), deux couches de neige (2/16 : une seule couche
+n'a pas de hauteur de collision), un tapis (1/16), un chemin de terre (15/16, un seizième sous l'herbe).
+
+**La mesure.** Deux changements, dans `MontureMarcheTest` :
+
+- dans un bloc, la profondeur est la plus courte sortie à l'air libre dans toutes les directions, en biais aussi (avant :
+  par le haut ou de côté). Une pince au coin rentrant d'une marche, d'un rien dans la contremarche et d'un rien sous le sol
+  d'en bas, comptait pour un bloc entier (17 px) ;
+- un pied se mesure sur toute sa semelle : pince, appui et talon, au milieu et sur ses deux côtés. Sur un escalier pris de
+  biais, un côté du pied se pose sur la marche, l'autre est au-dessus de celle d'en dessous.
+
+**Ce qui change** (`MontureAllure`, côté client seulement) :
+
+- **Un pied posé que sa patte n'atteint plus se lève à l'image même** (`Moteur.pose`) : il restait une image posé en l'air,
+  jusqu'à 6 px à 30 images par seconde. C'est vrai même pour le dernier pied posé : un bipède, ou un animal plus court que
+  la marche qu'il monte, saute la marche au lieu de garder un pied en bas sous une patte tendue. Chez un bipède, le pied
+  levé ne se hâte de se poser que s'il peut se poser là où il va.
+- **Un pied levé attend aussi tant que sa patte le dessine sous l'endroit où il se pose**, de plus de 1 px (`POSE_TOL`) :
+  l'estimation de la portée de 1.54.5 ne voit ni les butées des articulations ni le tangage, et le pied se posait 4 à 10 px
+  dans la marche. L'attente la plus longue passe de 0,5 à 0,8 s (`ATTENTE_MAX`).
+- **Le corps monte pour un pied qui attend en l'air** de ce qui lui manquera une fois posé (sans la hauteur de son pas).
+  Ce qu'il monte pour un pied posé se fait au même rythme à 30 et à 144 images par seconde (la moitié de ce qui manquait,
+  par image, avant), et redescend quand le pied flotte.
+- **Un pied posé ne prend le haut d'une marche que s'il le touche d'au moins 0,1 bloc** (`BORD_MARGE`, la semelle mesurée
+  plus courte d'autant de chaque côté). Une demi-marche d'escalier est plus courte que le pied et ses marges : posé tout
+  entier dessus, sa pince passait l'arête suivante d'un rien, il se posait sur la marche d'au-dessus et flottait de 7 px.
+
+Coût : aucun sondage du sol de plus (les mêmes points sous chaque pied), deux nombres de plus par patte. Rien côté serveur.
+
+**Mesures** (les dix animaux, au pas et au trot, à 30, 60 et 144 images par seconde, soit 60 courses par sol). Pour chaque
+sol : le pied posé le plus haut au-dessus du sol / le plus enfoncé (px), et le nombre de pieds posés mesurés à plus de
+4 px, à la montée et à la descente :
+
+| Sol | Montée, 1.54.7 | Montée, 1.54.8 | Descente, 1.54.7 | Descente, 1.54.8 |
+| --- | --- | --- | --- | --- |
+| marche d'un bloc | 6,4 / 7,9 (222) | 2,3 / 4,1 (1) | 5,7 / 4,8 (47) | 2,5 / 3,8 (0) |
+| dalle | 6,8 / 6,4 (162) | 2,4 / 3,4 (0) | 4,9 / 2,0 (4) | 3,0 / 2,0 (0) |
+| dalles en escalier | 8,6 / 8,4 (447) | 2,4 / 3,5 (0) | 12,3 / 7,1 (75) | 2,9 / 3,9 (0) |
+| escalier de face | 27,7 / 11,3 (1812) | 2,5 / 5,5 (21) | 38,5 / 7,5 (459) | 2,8 / 3,8 (0) |
+| escalier à 30° | 18,4 / 10,5 (693) | 2,3 / 5,0 (6) | 19,7 / 8,1 (426) | 4,3 / 4,1 (3) |
+| escalier à 45° | 16,7 / 8,5 (441) | 2,4 / 4,5 (1) | 13,4 / 8,8 (592) | 2,3 / 4,2 (1) |
+| neige (2/16) | 1,9 / 2,6 | 1,3 / 2,2 | 3,6 / 1,4 | 2,3 / 1,4 |
+| tapis (1/16) | 1,1 / 1,6 | 1,1 / 1,6 | 2,8 / 1,2 | 1,4 / 1,2 |
+| chemin de terre (15/16) | 2,9 / 1,1 | 1,9 / 1,1 | 2,3 / 1,7 | 2,3 / 1,7 |
+
+Sur l'escalier, à 60 images par seconde, le corps s'écartait jusqu'à 7,1 px de sa hauteur moyenne sur un quart de
+seconde, 5,9 px maintenant : il ne monte plus d'une demi-marche (8 px) d'un coup.
+
+**Ce que cela coûte.** Les pieds attendent plus souvent en l'air, et l'animal saute parfois une marche :
+
+- **Aucun pied posé** (part du temps sur l'obstacle, et le plus long) : marche d'un bloc, 1,6 % et 0,2 s avant, 3,9 % et
+  0,9 s après ; escalier de face, 6,1 % et 0,4 s, puis 18,5 % et 1,4 s ; dalle, 0,7 puis 1,1 %.
+- **Les pieds levés** ne sont pas comptés par le test. Mesurés à part, ceux qui entrent de plus de 4 px dans un bloc (le
+  pied qui passe le nez d'une marche, ou qui attend devant elle) sont moins nombreux qu'avant : 1749 puis 1401 images-pieds
+  sur la marche d'un bloc, 6960 puis 4288 sur l'escalier de face. Mais ils entrent encore jusqu'à 10 à 11 px.
+
+**Ce que `MontureMarcheTest` exige (1.54.8)** :
+
+- **la marche d'un bloc, à 30, 60 et 144 images par seconde, les dix animaux, le coureur aussi :** moins de 4,5 px, et pas
+  plus de deux pieds posés sur mille à plus de 4 px. Le pire mesuré est 4,0 px à 60 images par seconde, et 4,1 px à 30 (la
+  tortue au trot : une image, quand son attente en l'air s'achève) ;
+- **les demi-blocs à 60 images par seconde :** la dalle au pas et au trot, la neige, le tapis et le chemin au trot ; moins
+  de 4 px (le pire mesuré est 3,2 px) ;
+- **l'escalier, de face et à 45°, au pas et au trot, à 60 images par seconde :**
+  - moins de 6 px, et au plus un pied posé sur cent à plus de 4 px (le pire mesuré est 5,0 px) ;
+  - le corps à moins de 7 px de sa hauteur moyenne sur un quart de seconde ;
+- **à l'arrêt, la pince au ras de l'arête :** inchangé (2 px).
+
+**Limites (1.54.8).**
+
+- **Sur l'escalier, la pente est plus raide que le tangage du corps** (45° contre 30°). Un pied de devant attend alors en
+  l'air jusqu'à 0,8 s, puis se pose jusqu'à 5,5 px dans la marche (21 pieds posés sur toutes les courses de l'escalier de
+  face). Un tangage permis plus grand (38 ou 45°) a été essayé : les pattes arrivent en butée et c'est pire.
+- **L'animal qui saute une marche** a ses quatre pieds en l'air un instant (jusqu'à 0,9 s sur la marche d'un bloc et
+  1,4 s sur l'escalier).
+- **Les pieds levés** peuvent encore entrer dans un bloc (voir ci-dessus).
+- **Non vérifié en jeu.** Le rendu et la vue `10_marche` ne se compilent qu'en intégration. Le test à l'arrêt, qui reproduit
+  cette vue, ne change pas.
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 

@@ -3,6 +3,8 @@ package fr.medievalships.client.model;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleBinaryOperator;
 
@@ -14,14 +16,49 @@ import fr.medievalships.client.model.MontureAllureTest.Bete;
  * 1.54.5 (équipe R, R12) : les pieds au bord d'une marche d'un bloc, avec le sol de 1.52 ({@link MontureAllure.Moteur#measure}).
  * La monture monte sur un palier d'un bloc puis en redescend ; chaque pied posé, à chaque image, ne flotte pas au-dessus du
  * sol qui est sous lui et n'entre pas dans le bloc. Avant 1.54.5, au passage de l'arête, un pied posé flottait jusqu'à 18 px
- * (la patte qui ne l'atteignait pas, le corps encore en haut) ou entrait jusqu'à 17 px dans le bloc.
+ * (la patte qui ne l'atteignait pas, le corps encore en haut) ou entrait jusqu'à 17 px dans le bloc. 1.54.8 (R14) : moins de
+ * 4 px sur la marche, à 30, 60 et 144 images par seconde, et les demi-blocs (dalle, neige, tapis, chemin de terre, escalier de
+ * face et de biais).
  */
 public class MontureMarcheTest {
 	/** Un palier d'un bloc, de z = 6 à z = 14 : on y monte, on en redescend. */
 	static final DoubleBinaryOperator MARCHE = (x, z) -> z >= 6 && z < 14 ? 1.0 : 0;
 
-	/** Ce qu'une course a donné : le plus haut au-dessus du sol et le plus profond dans le bloc (px), et leurs parts. */
-	record Bilan(double flotte, double entre, int n, int nFlotte, int nEntre) {
+	/** 1.54.8 (R14) : une dalle (un demi-bloc), de z = 6 à z = 14. */
+	static final DoubleBinaryOperator DALLE = (x, z) -> z >= 6 && z < 14 ? 0.5 : 0;
+
+	/**
+	 * 1.54.8 (R14) : deux couches de neige (2/16 de bloc : une seule couche n'a pas de hauteur de collision, la monture marche
+	 * sur le bloc dessous), un tapis (1/16), un chemin de terre (15/16 : un seizième sous l'herbe qui l'entoure).
+	 */
+	static final DoubleBinaryOperator NEIGE = (x, z) -> z >= 6 && z < 14 ? 2 / 16.0 : 0, TAPIS = (x, z) -> z >= 6 && z < 14 ? 1 / 16.0 : 0,
+			CHEMIN = (x, z) -> z >= 6 && z < 14 ? -1 / 16.0 : 0;
+
+	/**
+	 * 1.54.8 (R14) : un escalier le long de {@code u} : quatre blocs de marches (deux demi-marches de 8 px par bloc, la pente
+	 * de 45° des escaliers du jeu) de u = 6 à u = 10, un palier jusqu'à 12, et autant de marches pour redescendre jusqu'à 16.
+	 */
+	static double marches(double u) {
+		if (u >= 6 && u < 10) {
+			return (Math.floor((u - 6) * 2) + 1) / 2;
+		}
+		if (u >= 10 && u < 12) {
+			return 4;
+		}
+		return u >= 12 && u < 16 ? marches(22 - u) : 0;
+	}
+
+	/** L'escalier monté de face ({@code biais} = 0) ou de biais (la monture va à {@code biais} degrés de la pente). */
+	static DoubleBinaryOperator escalier(double biais) {
+		double c = Math.cos(Math.toRadians(biais)), sn = Math.sin(Math.toRadians(biais));
+		return (x, z) -> marches(z * c + x * sn);
+	}
+
+	/**
+	 * Ce qu'une course a donné : le plus haut au-dessus du sol et le plus profond dans le bloc (px), leurs parts, et l'écart
+	 * le plus grand du corps à sa hauteur moyenne sur un quart de seconde (px : un corps qui monte par à-coups).
+	 */
+	record Bilan(double flotte, double entre, int n, int nFlotte, int nEntre, double saccade) {
 		double partFlotte() {
 			return (double) nFlotte / Math.max(1, n);
 		}
@@ -32,14 +69,15 @@ public class MontureMarcheTest {
 
 		@Override
 		public String toString() {
-			return String.format(Locale.ROOT, "flotte %.1f px (%.1f %%), entre %.1f px (%.1f %%)", flotte, 100 * partFlotte(), entre,
-					100 * partEntre());
+			return String.format(Locale.ROOT, "flotte %.1f px (%.1f %%), entre %.1f px (%.1f %%), corps à %.1f px de sa moyenne", flotte,
+					100 * partFlotte(), entre, 100 * partEntre(), saccade);
 		}
 	}
 
 	/**
-	 * Un point au-dessus du sol : sa hauteur (blocs) ; dans le bloc : moins sa plus courte sortie, par le haut ou par la face de
-	 * la marche (un pied qui touche la face d'un rien n'est pas enfoncé d'un bloc).
+	 * Un point au-dessus du sol : sa hauteur (blocs) ; dans un bloc : moins sa plus courte sortie à l'air libre, dans toutes
+	 * les directions (par le haut, par la face de la marche, et en biais : 1.54.8, R14 ; une pince au coin rentrant d'une
+	 * marche, d'un rien dans la face et d'un rien sous le sol d'en bas, n'est pas enfoncée d'un bloc).
 	 */
 	static double depth(DoubleBinaryOperator sol, double x, double z, double y) {
 		double g = sol.applyAsDouble(x, z);
@@ -47,20 +85,50 @@ public class MontureMarcheTest {
 			return y - g;
 		}
 		double d = g - y;
-		for (double e = 1 / 64.0; e < d; e += 1 / 64.0) {
-			if (sol.applyAsDouble(x, z + e) <= y || sol.applyAsDouble(x, z - e) <= y || sol.applyAsDouble(x + e, z) <= y
-					|| sol.applyAsDouble(x - e, z) <= y) {
-				return -e;
+		for (double e = 1 / 128.0; e < d; e += 1 / 128.0) {
+			for (int k = 0; k < 24; k++) {
+				double a = Math.PI * 2 * k / 24, hx = Math.cos(a), hz = Math.sin(a);
+				for (int l = 0; l < 4; l++) {
+					double el = l * Math.PI / 8, c = Math.cos(el);
+					if (sol.applyAsDouble(x + hx * c * e, z + hz * c * e) <= y + Math.sin(el) * e) {
+						return -e;
+					}
+				}
 			}
 		}
 		return -d;
 	}
 
 	/**
+	 * Le pied posé de la patte {@code i} par rapport au sol (px, {@link #depth}) : le plus bas de sa semelle (sa pince, son
+	 * appui et son talon, au milieu et sur ses deux côtés : 1.54.8, R14 ; sur un escalier pris de biais, un côté du pied se
+	 * pose sur la marche, l'autre au-dessus de celle d'en dessous).
+	 */
+	static double sole(MontureAllure.Moteur e, BbModel.Pose pose, int i, boolean on, double[] tp, DoubleBinaryOperator sol, double dist,
+			double baseY) {
+		double[] o = new double[3], sh = new double[3];
+		double h = Double.MAX_VALUE;
+		for (double dz : new double[] {-e.pattes[i].toe, 0, e.pattes[i].heel}) {
+			e.footPoint(pose, i, dz, o);
+			for (double dx : new double[] {-e.pattes[i].halfW, 0, e.pattes[i].halfW}) {
+				double ax = -(o[0] + dx) / e.k16, ay = o[1] / e.k16, az = -o[2] / e.k16;
+				if (on) {
+					MontureAllure.terrainShift(tp, ax, ay, az, sh);
+					ax += sh[0];
+					ay += sh[1];
+					az += sh[2];
+				}
+				h = Math.min(h, depth(sol, ax, dist + az, baseY + ay) * 16);
+			}
+		}
+		return h;
+	}
+
+	/**
 	 * Une course à {@code ratio} de la course sur {@code sol}, {@code fps} images par seconde, jusqu'à 18 blocs : la hauteur de
 	 * la monture suit le plus haut sol sous ses pieds au repos (comme {@link MontureTerrainTest#run}), et chaque image se fait
-	 * dans l'ordre du rendu (la distance, puis la mesure du sol, puis les pieds). Chaque pied posé : le plus bas de sa pince, de
-	 * son appui et de son talon par rapport au sol sous lui ({@link #depth}). Hors du départ et des sauts.
+	 * dans l'ordre du rendu (la distance, puis la mesure du sol, puis les pieds). Chaque pied posé : sa semelle par rapport au
+	 * sol sous elle ({@link #sole}). Hors du départ et des sauts.
 	 */
 	static Bilan run(Bete b, DoubleBinaryOperator sol, double ratio, double fps) {
 		MontureAllure.Moteur e = b.rig().moteur();
@@ -70,9 +138,10 @@ public class MontureMarcheTest {
 		BbModel.Pose pose = b.model().newPose();
 		double v = ratio * b.fiche().vitesse().course() / 20, stride = b.stride(ratio);
 		double dt = 1 / fps, t = 0, dist = 0, ph = 0, y = 0, vy = 0, last = 0, prev = 0, air = 0, ticks = 0;
-		double[] rest = new double[2], o = new double[3], tp = new double[5], sh = new double[3];
+		double[] rest = new double[2], tp = new double[5];
 		double flotte = 0, entre = 0;
 		int n = 0, nf = 0, ne = 0;
+		List<double[]> corps = new ArrayList<>();
 		while (dist < 18 && t < 40) {
 			t += dt;
 			dist += v * dt * 20;
@@ -118,6 +187,7 @@ public class MontureMarcheTest {
 			pose.reset();
 			b.rig().pose(pose, s);
 			boolean on = e.terrainPose(s.pieds, baseY, tp);
+			corps.add(new double[] {t, baseY + (on ? tp[4] : 0)});
 			if (t < 1.5 || air > 0.5) {
 				continue;
 			}
@@ -125,18 +195,7 @@ public class MontureMarcheTest {
 				if (s.pieds.mode[i] != 0 || e.pattes[i] == null) {
 					continue;
 				}
-				double h = Double.MAX_VALUE;
-				for (double dz : new double[] {-e.pattes[i].toe, 0, e.pattes[i].heel}) {
-					e.footPoint(pose, i, dz, o);
-					double ax = -o[0] / e.k16, ay = o[1] / e.k16, az = -o[2] / e.k16;
-					if (on) {
-						MontureAllure.terrainShift(tp, ax, ay, az, sh);
-						ax += sh[0];
-						ay += sh[1];
-						az += sh[2];
-					}
-					h = Math.min(h, depth(sol, ax, dist + az, baseY + ay) * 16);
-				}
+				double h = sole(e, pose, i, on, tp, sol, dist, baseY);
 				n++;
 				flotte = Math.max(flotte, h);
 				entre = Math.max(entre, -h);
@@ -144,12 +203,25 @@ public class MontureMarcheTest {
 				ne += h < -4 ? 1 : 0;
 			}
 		}
-		return new Bilan(flotte, entre, n, nf, ne);
+		// le corps : son écart à sa hauteur moyenne sur un quart de seconde, hors du départ
+		int w = (int) Math.round(fps * 0.125);
+		double saccade = 0;
+		for (int k = w; k < corps.size() - w; k++) {
+			if (corps.get(k)[0] < 1.5) {
+				continue;
+			}
+			double m = 0;
+			for (int j = -w; j <= w; j++) {
+				m += corps.get(k + j)[1];
+			}
+			saccade = Math.max(saccade, Math.abs(corps.get(k)[1] - m / (2 * w + 1)) * 16);
+		}
+		return new Bilan(flotte, entre, n, nf, ne, saccade);
 	}
 
 	/**
 	 * À l'arrêt sur {@code sol}, la monture à la hauteur {@code baseY} : trois secondes à 60 images par seconde, puis, pendant
-	 * une seconde, le plus bas et le plus haut des pieds posés par rapport au sol sous eux (px, {@link #depth}).
+	 * une seconde, le plus bas et le plus haut des pieds posés par rapport au sol sous eux (px, {@link #sole}).
 	 */
 	static double[] still(Bete b, DoubleBinaryOperator sol, double baseY) {
 		MontureAllure.Moteur e = b.rig().moteur();
@@ -157,7 +229,7 @@ public class MontureMarcheTest {
 		s.walkRatio = b.walk();
 		s.seed = 1.7;
 		BbModel.Pose pose = b.model().newPose();
-		double[] o = new double[3], tp = new double[5], sh = new double[3];
+		double[] tp = new double[5];
 		double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
 		for (int k = 1; k <= 240; k++) {
 			s.time = k / 60.0;
@@ -175,18 +247,7 @@ public class MontureMarcheTest {
 				if (s.pieds.mode[i] != 0 || e.pattes[i] == null) {
 					continue;
 				}
-				double h = Double.MAX_VALUE;
-				for (double dz : new double[] {-e.pattes[i].toe, 0, e.pattes[i].heel}) {
-					e.footPoint(pose, i, dz, o);
-					double ax = -o[0] / e.k16, ay = o[1] / e.k16, az = -o[2] / e.k16;
-					if (on) {
-						MontureAllure.terrainShift(tp, ax, ay, az, sh);
-						ax += sh[0];
-						ay += sh[1];
-						az += sh[2];
-					}
-					h = Math.min(h, depth(sol, ax, az, baseY + ay) * 16);
-				}
+				double h = sole(e, pose, i, on, tp, sol, 0, baseY);
 				lo = Math.min(lo, h);
 				hi = Math.max(hi, h);
 			}
@@ -222,9 +283,9 @@ public class MontureMarcheTest {
 	}
 
 	/**
-	 * Les dix animaux, au pas et au trot, à 60 images par seconde : aucun pied posé ne flotte de plus de 8 px ni n'entre de plus
-	 * de 8 px dans le bloc, et moins de 2 % des pieds posés sont à plus de 4 px du sol (avant 1.54.5 : jusqu'à 18 px au-dessus,
-	 * 17 px dedans, et jusqu'à 8 % des pieds à plus de 4 px au-dessus).
+	 * Les dix animaux, au pas et au trot, à 60 images par seconde : aucun pied posé ne flotte de 4,5 px ni n'entre de 4,5 px
+	 * dans le bloc, et pas plus de deux pieds posés sur mille à plus de 4 px (avant 1.54.5 : jusqu'à 18 px au-dessus, 17 px
+	 * dedans ; en 1.54.7 : jusqu'à 6 px au-dessus et 8 px dedans, une à trois images à la montée ; en 1.54.8 : 4,0 px au plus).
 	 */
 	@Test
 	void auBordDUneMarcheLesPiedsNeFlottentNiNEntrent() throws IOException {
@@ -235,27 +296,86 @@ public class MontureMarcheTest {
 				String id = b.fiche().id() + " à " + ratio;
 				out.append(id).append(" : ").append(r).append('\n');
 				assertTrue(r.n() > 100, id + " : trop peu de pieds posés mesurés (" + r.n() + ")");
-				assertTrue(r.flotte() < 8, id + " : un pied posé flotte, " + r);
-				assertTrue(r.entre() < 8, id + " : un pied posé entre dans la marche, " + r);
-				assertTrue(r.partFlotte() < 0.02 && r.partEntre() < 0.02, id + " : trop de pieds loin du sol, " + r);
+				assertTrue(r.flotte() < 4.5, id + " : un pied posé flotte, " + r);
+				assertTrue(r.entre() < 4.5, id + " : un pied posé entre dans la marche, " + r);
+				assertTrue(r.partFlotte() <= 0.002 && r.partEntre() <= 0.002, id + " : trop de pieds loin du sol, " + r);
 			}
 		}
 		System.out.print(out);
 	}
 
-	/** Pareil à 30 et à 144 images par seconde (les bornes un peu plus larges : 9 px). */
+	/**
+	 * Pareil à 30 et à 144 images par seconde, les dix animaux (le coureur aussi) : moins de 4,5 px, et pas plus de deux pieds
+	 * posés sur mille à plus de 4 px (une tortue au trot, à 30 images par seconde, se pose une image à 4,1 px dans la marche
+	 * quand son attente en l'air s'achève).
+	 */
 	@Test
 	void auBordDUneMarcheAutantA30QuA144Images() throws IOException {
-		for (String id : new String[] {"cheval_mecanique", "ours_mecanique", "smilodon_vapeur", "raptor_mecanique", "tortue_mecanique"}) {
-			Bete b = MontureAllureTest.bete(id);
+		StringBuilder out = new StringBuilder();
+		for (Bete b : MontureAllureTest.betes()) {
 			for (double fps : new double[] {30, 144}) {
 				for (double ratio : new double[] {0.15, 0.4}) {
 					Bilan r = run(b, MARCHE, ratio, fps);
-					String nom = id + " à " + ratio + ", " + (int) fps + " images/s";
-					assertTrue(r.flotte() < 9 && r.entre() < 9, nom + " : " + r);
-					assertTrue(r.partFlotte() < 0.02 && r.partEntre() < 0.02, nom + " : " + r);
+					String nom = b.fiche().id() + " à " + ratio + ", " + (int) fps + " images/s";
+					out.append(nom).append(" : ").append(r).append('\n');
+					assertTrue(r.flotte() < 4.5 && r.entre() < 4.5, nom + " : " + r);
+					assertTrue(r.partFlotte() <= 0.002 && r.partEntre() <= 0.002, nom + " : " + r);
 				}
 			}
 		}
+		System.out.print(out);
+	}
+
+	/**
+	 * 1.54.8 (R14) : les demi-blocs, les dix animaux à 60 images par seconde : une dalle (au pas et au trot), deux couches de
+	 * neige, un tapis, un chemin de terre (au trot) ; aucun pied posé à 4 px du sol (avant : jusqu'à 4,4 px au-dessus d'une
+	 * dalle et 5,8 px dedans ; 3,2 px au plus après).
+	 */
+	@Test
+	void surLesDemiBlocsLesPiedsNeFlottentNiNEntrent() throws IOException {
+		StringBuilder out = new StringBuilder();
+		for (Bete b : MontureAllureTest.betes()) {
+			for (double ratio : new double[] {0.15, 0.4}) {
+				Bilan r = run(b, DALLE, ratio, 60);
+				String id = b.fiche().id() + " sur une dalle à " + ratio;
+				out.append(id).append(" : ").append(r).append('\n');
+				assertTrue(r.n() > 100 && r.flotte() < 4 && r.entre() < 4, id + " : " + r);
+			}
+			String[] noms = {"de la neige", "un tapis", "un chemin de terre"};
+			DoubleBinaryOperator[] sols = {NEIGE, TAPIS, CHEMIN};
+			for (int k = 0; k < sols.length; k++) {
+				Bilan r = run(b, sols[k], 0.4, 60);
+				String id = b.fiche().id() + " sur " + noms[k];
+				out.append(id).append(" : ").append(r).append('\n');
+				assertTrue(r.n() > 100 && r.flotte() < 4 && r.entre() < 4, id + " : " + r);
+			}
+		}
+		System.out.print(out);
+	}
+
+	/**
+	 * 1.54.8 (R14) : un escalier monté puis descendu, de face et de biais (45°), les dix animaux au pas et au trot, à 60
+	 * images par seconde. La pente (45°) est plus raide que ce que le corps peut prendre (30°) : des pieds attendent en l'air
+	 * plus souvent. Les pieds posés restent à moins de 6 px du sol, pas plus d'un sur cent à plus de 4 px (avant : jusqu'à
+	 * 38 px au-dessus et 11 px dedans ; après : 5,0 px au plus), et le corps monte sans à-coups : à moins de 7 px de sa
+	 * hauteur moyenne sur un quart de seconde (avant : jusqu'à 7,1 px ; après : 5,9 px au plus).
+	 */
+	@Test
+	void surUnEscalierDeFaceEtDeBiais() throws IOException {
+		StringBuilder out = new StringBuilder();
+		for (Bete b : MontureAllureTest.betes()) {
+			for (double biais : new double[] {0, 45}) {
+				for (double ratio : new double[] {0.15, 0.4}) {
+					Bilan r = run(b, escalier(biais), ratio, 60);
+					String id = b.fiche().id() + " sur un escalier à " + (int) biais + "°, " + ratio;
+					out.append(id).append(" : ").append(r).append('\n');
+					assertTrue(r.n() > 50, id + " : trop peu de pieds posés mesurés (" + r.n() + ")");
+					assertTrue(r.flotte() < 6 && r.entre() < 6, id + " : " + r);
+					assertTrue(r.partFlotte() + r.partEntre() <= 0.01, id + " : " + r);
+					assertTrue(r.saccade() < 7, id + " : le corps monte par à-coups, " + r);
+				}
+			}
+		}
+		System.out.print(out);
 	}
 }

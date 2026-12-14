@@ -42,6 +42,11 @@ acquises) ; `/monture liste`, `invoquer`, `retirer`, `essai` ; aller au Nether r
 jeu : la déconnexion et la reconnexion, la mort du propriétaire (codés : ils renvoient la monture). Contre les
 régressions, le test ciblé `"caravanes"` rejoué avec le socle des montures : **1016 vérifications, toutes réussies** sur
 les quatre variantes.
+JUnit des pieds sur le relief (1.54.8, sans vue de capture de plus) : `MontureMarcheTest`, les dix animaux au pas et au
+trot. Sur une marche d'un bloc, à 30, 60 et 144 images par seconde, aucun pied posé à 4,5 px du sol ou dedans (4,1 px au
+pire). Sur les demi-blocs à 60 images par seconde (dalle, deux couches de neige, tapis, chemin de terre), moins de 4 px.
+Sur un escalier monté puis descendu, de face et à 45°, moins de 6 px, et le corps monte sans à-coups. Détails et mesures :
+[MONTURES.md](MONTURES.md) (§ Les pieds au bord d'une marche).
 
 **La fuite (1.54.8, pas encore jouée : ce code ne se compile qu'en intégration).** `MontureVieGameTest` simule un coup,
 sans orage ni explosion : le `damage` d'un coup de son maître, à 4 blocs d'elle, sans dégât. Ce qu'il vérifie :
