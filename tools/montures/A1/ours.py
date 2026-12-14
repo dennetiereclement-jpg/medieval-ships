@@ -361,8 +361,10 @@ def build():
     # métal propre (1.51) : acier gris chaud et laiton à reflet, sans mouchetis de rouille ; cuir uni sans pointillés
     metal_propre(m, pals={"acier": ("acier_ours", 1.8), "acier_riv": ("acier_ours", 1.8)}, cuir=dict(tache=0.3, poils=0, grain=0.3,
                                                                                                   cellule=6, grad=0.6))
-    # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, planches, caisse, engrenages)
-    scintillement.corriger_montlib(m)
+    # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, planches, caisse, engrenages).
+    # 1.54.4 (V1f) : après la peinture (l'atlas ne dépend plus de la passe), huit passes ; net : une face déjà devant,
+    # même de 0,02 px, le reste (la passe par défaut de la 1.53.5 inversait 71 de ces écarts voulus).
+    scintillement.corriger_montlib_apres_peinture(m, passes=8, net=0.005)
     return m
 
 
