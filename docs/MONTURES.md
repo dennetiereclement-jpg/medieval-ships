@@ -284,7 +284,8 @@ Les dix véhicules se posent à leur tour sur le sol du monde (`MontureRoues`, J
 (`MontureRig.State.terrain` faux, la valeur par défaut), la pose d'un véhicule est celle de 1.52 (un essai le vérifie image
 par image, et aussi qu'un sol plat mesuré ne change rien).
 
-**Les appuis, lus sur le modèle.** Chaque roue `wheel_*` (son pivot, son rayon : la moitié de la hauteur de ses cubes), les
+**Les appuis, lus sur le modèle.** Chaque roue `wheel_*` (son pivot, son rayon : la hauteur de son pivot au-dessus de son
+bord bas, ses cubes tournés comme le rendu les dessine, depuis la 1.54.0), les
 deux bouts de chaque patin `skid_*` du traîneau (le bas du patin, la spatule relevée exclue), et, pour une charrette à un seul
 essieu, son attelage (`hitch_*` : là où se tient l'animal, dont le poitrail porte les brancards). Des roues en ligne (la
 moto) ne donnent pas de roulis ; un seul essieu sans attelage, pas de tangage.
@@ -535,6 +536,35 @@ Les pieds posés suivent le sol : ils glissent de 5,3 % au plus sur place et de 
 pieds gauche et droit ne tombe jamais sous le quart de l'écart au repos. La cadence reste sous 4 foulées par seconde, la
 foulée entre 0,72 et 1 fois la normale, et aucun os ne sort de ses bornes. `MontureAtteleVirageTest` (JUnit) le vérifie.
 
+**Le rayon des roues.** Jusqu'en 1.53.4, `MontureModelInfo` lisait le rayon d'une roue comme la moitié de la hauteur de
+ses cubes non tournés. Sur une jante faite de segments tournés, seul le segment du haut est droit, et le bas était donné par
+les rayons (les barres du moyeu à la jante) : la locomobile, la moto, le chariot marchand et le chariot à voile lisaient
+0,5 à 0,85 px de moins que la roue dessinée, et leurs roues tournaient 7 à 12 % trop vite pour leur avance. En 1.54.0, le
+rayon est la hauteur du pivot de la roue au-dessus de son point le plus bas. Les cubes y sont tournés comme le rendu les
+dessine : leur rotation, celle de la roue et des groupes qu'elle porte, leur `inflate`. C'est ce qui touche le sol au repos :
+le bord de la jante, ou ses crampons s'ils dépassent dessous (des boulons sur le flanc ne comptent pas). Le serveur le lit
+une fois, au chargement du modèle. En pixels du modèle, avant / arrière :
+
+| Véhicule | 1.53.4 | 1.54.0 |
+|---|---|---|
+| Chariot bâché | 8,96 / 8,96 | sans changement |
+| Chariot grue | 8,00 / 8,00 | sans changement |
+| Chariot marchand | 6,40 / 8,28 | 7,01 / 9,01 |
+| Chariot à voile | 4,52 / 8,84 | 5,01 / 9,52 |
+| Charrette (un essieu) | 9,60 | sans changement |
+| Diligence | 7,20 / 7,20 | sans changement |
+| Fourgon blindé | 8,00 / 8,00 | sans changement |
+| Locomobile | 8,40 / 11,22 | 9,01 / 12,02 |
+| Moto | 7,66 / 7,16 | 8,51 / 8,01 |
+| Traîneau | pas de roue | — |
+
+`MontureRayonRoueTest` (JUnit) compare chaque rayon lu au bord bas de la roue que dessine le rendu (`BbModel`), au quart de
+pixel (ils sont égaux au millième). Il vérifie aussi que chaque roue est posée sur le sol au repos : le cercle que
+`MontureRoues` pose sur le relief (son moyeu à un rayon du sol) est donc la roue dessinée. Il essaie enfin des roues faites
+à la main : une jante sans segment droit, des crampons, des boulons, un `inflate`, des groupes tournés sur les trois axes.
+Au banc, sur une marche, une dalle et un escalier, la vraie roue de ces quatre véhicules entrait au pire de 0,59 à 1,04 px
+dans le sol selon le véhicule. Elle n'y entre plus que de 0,31 à 0,46 px, comme celle des autres (0,34 à 0,40 px).
+
 **Limites (1.54.0).** Personne n'a rien vu en jeu. Ces fichiers ne se compilent qu'en intégration : le tick de l'effort
 et le pivot des bêtes attelées (`MontureEntity`), son branchement et celui du sol de la tête dans le rendu (`MontureRenderer`), les particules
 (`MontureClientFx`) et le gué (`MontureVieClient`). L'effort ne connaît que la pente de la route, pas la charge réelle des
@@ -555,7 +585,9 @@ Rappels et précisions de ce que le socle lit (le contrat complet est celui du l
 - **`hitch_n`** : la position du n-ième animal attelé, si la fiche ne la donne pas.
 - **`smoke_n`** : la sortie de la fumée et de la vapeur (`fumee` de la fiche : `vapeur` blanche, `noire` ou `charbon`
   épaisse, toute autre valeur une fumée grise ; `aucune` : rien).
-- **Roues** : le rayon d'une roue `wheel_*` est la demi-hauteur de ses cubes ; elle roule autour de son axe X.
+- **Roues** : le rayon d'une roue `wheel_*` est la hauteur de son pivot au-dessus de son point le plus bas, ses cubes
+  tournés comme le rendu les dessine (1.54.0 ; la demi-hauteur des cubes non tournés avant) ; elle roule autour de son
+  axe X. Le pivot doit donc être au moyeu, et le bas de la roue sur le sol au repos.
 - **`camera`** de la fiche : `distance` est la distance de la caméra de pilotage, `hauteur` sa hauteur au-dessus du point
   visé ; les deux sont multipliées par les réglages `cameraDistance` et `cameraHauteur`.
 - **Sons** de la fiche : `pas` (à chaque appui, deux par cycle de pas ; sinon le son de pas du bloc), `cri` (de temps en

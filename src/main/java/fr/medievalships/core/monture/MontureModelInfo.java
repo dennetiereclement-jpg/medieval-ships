@@ -24,7 +24,8 @@ import com.google.gson.JsonParser;
  *
  * <p>Repère : celui du jeu, en blocs, l'avant vers +z ({@code x = -bbX/16, y = bbY/16, z = -bbZ/16}, comme
  * {@code client.model.BbModel}), multiplié par l'échelle de la fiche. Les pivots et les cubes sont lus tels qu'au repos,
- * sans les rotations des groupes (un repère dans un groupe tourné reste à son pivot).
+ * sans les rotations des groupes (un repère dans un groupe tourné reste à son pivot). Les roues font exception (1.54.0) :
+ * leur rayon se lit sur leurs cubes tournés comme le rendu les dessine ({@link #wheelRadius(double[])}).
  */
 public final class MontureModelInfo {
 	/** Le nombre de places et de repères lus au plus. */
@@ -105,7 +106,7 @@ public final class MontureModelInfo {
 		for (Map.Entry<String, double[]> r : w.wheelSpan.entrySet()) {
 			double[] s = r.getValue();
 			if (s[0] <= s[1]) {
-				radii.put(r.getKey(), Math.max(0.05, (s[1] - s[0]) / 2));
+				radii.put(r.getKey(), Math.max(0.05, wheelRadius(s)));
 			}
 		}
 		MontureModelInfo info = new MontureModelInfo(Collections.unmodifiableSet(w.bones), seats, Collections.unmodifiableMap(new TreeMap<>(w.hitches)),
@@ -255,7 +256,10 @@ public final class MontureModelInfo {
 		return sum / n;
 	}
 
-	/** Le rayon d'une roue (os {@code wheel_*}, la moitié de sa hauteur), ou {@code def}. */
+	/**
+	 * Le rayon d'une roue (os {@code wheel_*}, blocs), ou {@code def} : la hauteur de son pivot (son moyeu) au-dessus de son
+	 * point le plus bas, ses cubes tournés comme le rendu les dessine au repos ({@link #wheelRadius(double[])}).
+	 */
 	public double wheelRadius(String bone, double def) {
 		Double r = wheelRadii.get(bone.toLowerCase(Locale.ROOT));
 		return r == null ? def : r;
@@ -263,6 +267,18 @@ public final class MontureModelInfo {
 
 	public Map<String, Double> wheelRadii() {
 		return wheelRadii;
+	}
+
+	/**
+	 * 1.54.0 (équipe R, R6) : le rayon d'une roue de ce qu'en lit le modèle {yBas, yHaut, yPivot} (blocs ; ses cubes tournés,
+	 * leur {@code inflate} compris) : la hauteur de son pivot au-dessus de son point le plus bas, ce qui touche le sol au repos
+	 * (le bord de la jante, ou ses crampons s'ils dépassent dessous). Jusqu'en 1.53.4, la moitié de la hauteur de ses cubes
+	 * non tournés : une jante faite de segments tournés n'a de cube droit qu'en haut, les rayons droits donnaient le bas, et le
+	 * rayon lu était de 0,5 à 0,8 px trop court. Un pivot hors de la roue (un modèle faux) : la moitié de sa hauteur.
+	 */
+	static double wheelRadius(double[] span) {
+		double half = (span[1] - span[0]) / 2, below = span[2] - span[0];
+		return below > 0 && below <= 2 * half + 1e-9 ? below : half;
 	}
 
 	public int cubes() {
@@ -333,8 +349,13 @@ public final class MontureModelInfo {
 		final Map<Integer, double[]> smokes = new TreeMap<>();
 		final double[] min = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
 		final double[] max = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
-		/** Par roue : {yMin, yMax} de ses cubes (blocs). */
+		/**
+		 * Par roue : {yMin, yMax} de ses cubes tournés comme au rendu (leur rotation, celle de la roue et des groupes qu'elle
+		 * porte, leur {@code inflate}), le y de son pivot (blocs).
+		 */
 		final Map<String, double[]> wheelSpan = new LinkedHashMap<>();
+		/** 1.54.0 (R6) : les rotations des groupes de la roue en cours, de la roue au groupe du cube : {pivot (px), matrice}. */
+		private List<double[]> wheelChain = new ArrayList<>();
 		/** 1.54.0 : le corps sans les brancards, le pivot de chaque roue, l'étendue en z des patins. */
 		final double[] bodyMin = {Double.MAX_VALUE, Double.MAX_VALUE, Double.MAX_VALUE};
 		final double[] bodyMax = {-Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
@@ -366,14 +387,26 @@ public final class MontureModelInfo {
 				}
 			}
 			String w = wheel;
+			List<double[]> outerChain = wheelChain;
 			if (name.startsWith("wheel_")) {
 				w = name;
-				wheelSpan.putIfAbsent(name, new double[] {Double.MAX_VALUE, -Double.MAX_VALUE});
+				wheelSpan.putIfAbsent(name, new double[] {Double.MAX_VALUE, -Double.MAX_VALUE, o[1]});
 				if (wheel == null) {
 					wheelCenters.putIfAbsent(name, o);
 				}
+				wheelChain = new ArrayList<>();
+			}
+			if (w != null) {
+				double[] t = turn(vec(g, "origin"), vec(g, "rotation"));
+				if (t != null) {
+					if (wheelChain == outerChain) {
+						wheelChain = new ArrayList<>(outerChain);
+					}
+					wheelChain.add(t);
+				}
 			}
 			if (g.has("visibility") && g.get("visibility").isJsonPrimitive() && !g.get("visibility").getAsBoolean()) {
+				wheelChain = outerChain;
 				return;
 			}
 			boolean outerShaft = inShaft, outerSkid = inSkid;
@@ -400,6 +433,7 @@ public final class MontureModelInfo {
 			leg = outer;
 			inShaft = outerShaft;
 			inSkid = outerSkid;
+			wheelChain = outerChain;
 		}
 
 		void cube(JsonObject el, String wheel) {
@@ -425,15 +459,69 @@ public final class MontureModelInfo {
 				skidSpan[1] = Math.max(skidSpan[1], Math.max(a[2], b[2]));
 			}
 			if (wheel != null) {
-				double[] s = wheelSpan.get(wheel);
-				s[0] = Math.min(s[0], Math.min(a[1], b[1]));
-				s[1] = Math.max(s[1], Math.max(a[1], b[1]));
+				wheelCube(el, wheelSpan.get(wheel));
 			}
 			if (leg != null) {
 				double[] l = legs.get(leg);
 				l[3] = Math.min(l[3], Math.min(a[1], b[1]));
 			}
 			cubes++;
+		}
+
+		/**
+		 * 1.54.0 (R6) : les huit coins d'un cube d'une roue, comme le rendu les dessine au repos ({@code client.model.BbModel}) :
+		 * gonflés de son {@code inflate}, tournés autour de son pivot, puis par les groupes de la roue, du plus proche à la roue
+		 * elle-même ; leur y le plus bas et le plus haut dans {@code s}.
+		 */
+		void wheelCube(JsonObject el, double[] s) {
+			double[] from = vec(el, "from"), to = vec(el, "to");
+			double inflate = 0;
+			if (el.has("inflate") && el.get("inflate").isJsonPrimitive()) {
+				try {
+					inflate = el.get("inflate").getAsDouble();
+				} catch (RuntimeException ignored) {
+					inflate = 0;
+				}
+			}
+			double[] own = turn(vec(el, "origin"), vec(el, "rotation"));
+			double[] p = new double[3];
+			for (int c = 0; c < 8; c++) {
+				for (int i = 0; i < 3; i++) {
+					double lo = Math.min(from[i], to[i]) - inflate, hi = Math.max(from[i], to[i]) + inflate;
+					p[i] = (c >> i & 1) == 0 ? lo : hi;
+				}
+				if (own != null) {
+					apply(own, p);
+				}
+				for (int t = wheelChain.size() - 1; t >= 0; t--) {
+					apply(wheelChain.get(t), p);
+				}
+				double y = p[1] / 16.0 * k;
+				s[0] = Math.min(s[0], y);
+				s[1] = Math.max(s[1], y);
+			}
+		}
+
+		/**
+		 * Une rotation Blockbench (degrés, ordre ZYX : R = Rz·Ry·Rx, comme {@code BbModel.rotationMatrix}) autour de ce pivot
+		 * (px) : {pivot, matrice ligne par ligne} ; null sans rotation.
+		 */
+		static double[] turn(double[] origin, double[] deg) {
+			if (deg[0] == 0 && deg[1] == 0 && deg[2] == 0) {
+				return null;
+			}
+			double a = Math.toRadians(deg[0]), b = Math.toRadians(deg[1]), c = Math.toRadians(deg[2]);
+			double ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+			return new double[] {origin[0], origin[1], origin[2], cc * cb, cc * sb * sa - sc * ca, cc * sb * ca + sc * sa, sc * cb, sc * sb * sa + cc * ca,
+					sc * sb * ca - cc * sa, -sb, cb * sa, cb * ca};
+		}
+
+		/** p = R (p - pivot) + pivot (px). */
+		static void apply(double[] t, double[] p) {
+			double x = p[0] - t[0], y = p[1] - t[1], z = p[2] - t[2];
+			p[0] = t[3] * x + t[4] * y + t[5] * z + t[0];
+			p[1] = t[6] * x + t[7] * y + t[8] * z + t[1];
+			p[2] = t[9] * x + t[10] * y + t[11] * z + t[2];
 		}
 
 		double[] local(double[] bb) {
