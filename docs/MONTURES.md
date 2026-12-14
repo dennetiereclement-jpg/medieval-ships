@@ -565,6 +565,12 @@ pixel (ils sont égaux au millième). Il vérifie aussi que chaque roue est pos�
 Au banc, sur une marche, une dalle et un escalier, la vraie roue de ces quatre véhicules entrait au pire de 0,59 à 1,04 px
 dans le sol selon le véhicule. Elle n'y entre plus que de 0,31 à 0,46 px, comme celle des autres (0,34 à 0,40 px).
 
+**Les roues du modèle de secours.** Une roue de `MontureFallbackModel` est deux carrés croisés à 45° : une étoile à huit
+pointes, toutes à un rayon du moyeu. Celle du bas touche le sol sans y entrer, et le rayon lu par `MontureModelInfo` est
+bien la hauteur du moyeu. Avant la 1.54.0, les demi-côtés valaient r·cos 22,5° : la pointe du carré tourné entrait de
+0,31·r dans le sol, et le commentaire parlait à tort d'un octogone. `MontureRayonRoueTest` le vérifie sur trois modèles de
+secours (moto, autonome à vapeur, attelé), au centième de pixel.
+
 **Limites (1.54.0).** Personne n'a rien vu en jeu. Ces fichiers ne se compilent qu'en intégration : le tick de l'effort
 et le pivot des bêtes attelées (`MontureEntity`), son branchement et celui du sol de la tête dans le rendu (`MontureRenderer`), les particules
 (`MontureClientFx`) et le gué (`MontureVieClient`). L'effort ne connaît que la pente de la route, pas la charge réelle des
