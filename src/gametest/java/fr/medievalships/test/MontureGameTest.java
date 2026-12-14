@@ -80,6 +80,12 @@ public final class MontureGameTest {
 	 * après les montures (rien ne le croise ensuite).
 	 */
 	private static final int RELIEF_X = X + 40, RELIEF_Z = Z - 28;
+	/**
+	 * 1.54.5 (R12) : la marche de la vue {@code _10_marche}, à l'écart du relief : un palier d'un bloc de haut, trois blocs de
+	 * large (x de MARCHE_X − 1 à MARCHE_X + 1), sept de long, dont le bord est en z = MARCHE_Z (l'animal dessus regarde vers
+	 * +Z, le vide devant lui) ; bâti et effacé avec le relief.
+	 */
+	private static final int MARCHE_X = X + 80, MARCHE_Z = Z - 20;
 	private static final List<String> REASONS = Collections.synchronizedList(new ArrayList<>());
 	private static boolean listening;
 
@@ -696,6 +702,8 @@ public final class MontureGameTest {
 		// 1.53.0 (R) : en marche sur le petit relief, de côté : les pieds ou les roues posés sur la dalle, la marche, l'escalier
 		if (full) {
 			reliefShot(context, server, id, log, shot, height, length);
+			// 1.54.5 (R12) : à l'arrêt, une patte au ras d'une marche (vue 10 ; les vues 1 à 9 ne changent pas)
+			marcheShot(context, server, id, log, shot, height);
 		}
 	}
 
@@ -703,6 +711,8 @@ public final class MontureGameTest {
 	private static void relief(TestServerContext server, boolean build) {
 		int x0 = RELIEF_X - 3, x1 = RELIEF_X + 3, z0 = RELIEF_Z;
 		fill(server, x0, Y, z0 - 1, x1, Y + 3, z0 + 16, "air");
+		// 1.54.5 (R12) : la marche de la vue 10
+		fill(server, MARCHE_X - 1, Y, MARCHE_Z - 7, MARCHE_X + 1, Y, MARCHE_Z - 1, build ? "oak_planks" : "air");
 		if (!build) {
 			return;
 		}
@@ -755,6 +765,79 @@ public final class MontureGameTest {
 			log.accept("montures " + id + ": sur le relief, " + f(d(s[3]) - d(r[2])) + " blocs parcourus, y " + f(d(s[2]) - Y) + " au-dessus de l'aire");
 		} else {
 			log.accept("montures " + id + ": relief : pas invoquée (" + r[1] + ")");
+		}
+		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
+		fly(context, false);
+		dismiss(context, server);
+	}
+
+	/**
+	 * 1.54.5 (R12) : la vue {@code _10_marche} (les animaux) : à l'arrêt sur le palier de la marche, regardant le vide, la pince
+	 * de son pied de devant le plus avancé au-dessus de l'arête (le milieu de sa pince sur le bord) : le pied reste posé sur le
+	 * bord, sans flotter ni entrer dans le bloc. Le pied au repos et sa pince viennent du moteur des pattes du client
+	 * ({@link fr.medievalships.client.model.MontureAllure.Moteur#footRest}, {@code footSize}) ; de côté, à hauteur des pieds.
+	 */
+	private static void marcheShot(ClientGameTestContext context, TestServerContext server, String id, Consumer<String> log, Consumer<String> shot,
+			double height) {
+		String t = "montures " + id + ": ";
+		boolean vehicle = server.computeOnServer(srv -> {
+			MontureFiches.Entry en = MontureFiches.get(id);
+			return en == null || en.fiche().sorte().vehicule();
+		});
+		if (vehicle) {
+			log.accept(t + "pas de vue 10_marche (véhicule)");
+			return;
+		}
+		fly(context, true);
+		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
+		Object[] r = server.computeOnServer(srv -> {
+			MontureManager.Result res = MontureManager.summonAt(player(srv), id, srv.getOverworld(), MARCHE_X + 0.5, Y + 1, MARCHE_Z - 3.5, 0f);
+			return new Object[] {res.mount() == null ? -1 : res.mount().getId(), res.message()};
+		});
+		int eid = (Integer) r[0];
+		if (eid < 0) {
+			log.accept(t + "marche : pas invoquée (" + r[1] + ")");
+		} else {
+			double side = Math.max(3.0, height * 1.2 + 1.5);
+			lookFrom(context, server, new double[] {side, Math.max(0.9, height * 0.35), 0}, new double[] {0, height * 0.2, 0});
+			// le pied de devant le plus avancé (repère de la monture, blocs) et sa pince, lus du moteur que le rendu a pris (dès
+			// qu'il l'a dessinée : au plus deux secondes)
+			double[] foot = null;
+			for (int k = 0; k < 8 && foot == null; k++) {
+				context.waitTicks(5);
+				foot = context.computeOnClient((MinecraftClient c) -> {
+					if (c.world == null || !(c.world.getEntityById(eid) instanceof MontureEntity m) || m.gaitEngine == null) {
+						return null;
+					}
+					double[] rest = new double[2], size = new double[2], best = null;
+					for (int i = 0; i < 4; i++) {
+						if (m.gaitEngine.footRest(i, rest) && m.gaitEngine.footSize(i, size) && (best == null || rest[1] > best[1])) {
+							best = new double[] {rest[0], rest[1], size[0]};
+						}
+					}
+					return best;
+				});
+			}
+			if (foot == null) {
+				log.accept(t + "marche : pas de pattes lues du rendu");
+			} else {
+				// le milieu de la pince sur l'arête (z = MARCHE_Z) : la pince dépasse au-dessus du vide
+				double z = MARCHE_Z - foot[1] - foot[2] * 0.5;
+				server.computeOnServer(srv -> {
+					MontureEntity m = active(srv);
+					if (m != null) {
+						m.refreshPositionAndAngles(MARCHE_X + 0.5, Y + 1, z, 0f, 0f);
+					}
+					return null;
+				});
+				context.waitTicks(50);
+				lookFrom(context, server, new double[] {side, Math.max(0.9, height * 0.35), foot[1]}, new double[] {0, 0.1, foot[1]});
+				context.waitTicks(6);
+				shot.accept("montures_" + id + "_10_marche");
+				Object[] s = state(server);
+				log.accept(t + "marche : pied de devant à z " + f(foot[1]) + " (pince " + f(foot[2]) + "), y " + f(d(s[2]) - Y)
+						+ " au-dessus de l'aire (1 : sur le palier)");
+			}
 		}
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
 		fly(context, false);

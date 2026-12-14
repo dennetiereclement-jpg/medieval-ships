@@ -38,7 +38,7 @@ sous la pluie (force 0,77), 14,1 blocs vent arrière contre 5,4 vent debout en 4
 monture créée sans être active disparaît (`orpheline`) ; l'objet d'invocation en survie : acquis au premier usage, la
 monture devant le joueur (2,2 blocs), l'objet gardé, un second clic la renvoie ; `/monture` ouvre le journal (les montures
 acquises) ; `/monture liste`, `invoquer`, `retirer`, `essai` ; aller au Nether renvoie la monture (`dimension`). Captures
-`montures_<id>_1_profil`, `_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan`, `_7_relief`, `_8_tete` et `_9_gueule` (1.54.5 : la tête de profil et la gueule ouverte, les animaux) et `montures_journal`. Non joués en
+`montures_<id>_1_profil`, `_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan`, `_7_relief`, `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5 : la tête de profil, la gueule ouverte et, à l'arrêt, une patte au ras d'une marche d'un bloc, les animaux) et `montures_journal`. Non joués en
 jeu : la déconnexion et la reconnexion, la mort du propriétaire (codés : ils renvoient la monture). Contre les
 régressions, le test ciblé `"caravanes"` rejoué avec le socle des montures : **1016 vérifications, toutes réussies** sur
 les quatre variantes.

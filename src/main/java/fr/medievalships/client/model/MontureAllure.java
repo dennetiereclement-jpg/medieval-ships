@@ -413,6 +413,27 @@ public final class MontureAllure {
 	static final double PITCH_T = 30, ROLL_T = 12;
 
 	/**
+	 * 1.54.5 (R12) : un pied posé que sa patte manque de plus que ceci (px, ou cette part de la hauteur des pattes) se lève :
+	 * {@link Moteur#advance}.
+	 */
+	static final double LEVER_PX = 2.5, LEVER_PART = 0.1;
+
+	/** 1.54.5 (R12) : un saut du sol sous un pied posé (blocs) qu'il prend aussitôt, sans lissage : une marche. */
+	static final double SAUT_SOL = 0.3;
+
+	/**
+	 * 1.54.5 (R12) : la marge (blocs) entre l'arête d'une marche et le pied levé qui se pose tout entier d'un côté (0,03 avant :
+	 * le pied dessiné, à un pixel de sa cible, chevauchait encore l'arête).
+	 */
+	static final double BORD_MARGE = 0.1;
+
+	/**
+	 * 1.54.5 (R12) : le plus long qu'un pied levé attend en l'air de pouvoir atteindre l'endroit où il se pose (s) ; plus long
+	 * s'il descend une marche, tant que deux autres pieds portent (le corps ne descend qu'une fois passé tout entier).
+	 */
+	static final double ATTENTE_MAX = 0.5, ATTENTE_DESCENTE = 2.5;
+
+	/**
 	 * 1.52.0 : où chercher le sol sous un pied (blocs, sous et au-dessus de la monture) : le rendu le cherche entre
 	 * {@code y − GROUND_DOWN} et {@code y + GROUND_UP} ; plus bas, la patte pend.
 	 */
@@ -547,6 +568,25 @@ public final class MontureAllure {
 		final double[] tx = new double[4], ty = new double[4], tz = new double[4], w = new double[4];
 		/** Par patte levée : le pli de son genou au moins (radians), qui monte et descend en douceur pendant le pas. */
 		final double[] fold = new double[4];
+		/**
+		 * 1.54.5 (R12) : par patte, de combien son pied dessiné est resté au-dessus (+) ou au-dessous (−) de sa cible à la
+		 * dernière pose (px, repère du modèle) : la patte qui ne peut plus l'atteindre (une marche).
+		 */
+		final double[] miss = new double[4];
+		/**
+		 * 1.54.5 (R12) : par pied posé, ce que le corps doit monter de plus pour que sa patte, pliée à sa borne, l'atteigne
+		 * (px ; amassé tant qu'il manque, remis à zéro quand le pied se lève) ; par pied levé, le temps qu'il attend en l'air de
+		 * pouvoir se poser (s).
+		 */
+		final double[] fold2 = new double[4], hold = new double[4];
+		/** 1.54.5 (R12) : par pied levé, de combien l'endroit où il va se poser est hors de portée de sa patte (px ; ≤ 0 : à portée). */
+		final double[] landMiss = new double[4];
+		/**
+		 * 1.54.5 (R12) : la hauteur de la monture à l'image d'avant (blocs), et si un saut (la monture qui monte au-dessus de tous
+		 * ses pieds) a détaché le corps de ses pieds, jusqu'à ce qu'elle se repose.
+		 */
+		double lastBaseY = Double.NaN;
+		boolean released;
 		/** Par patte : le milieu de sa course à cette allure (px, par rapport à son pied au repos ; {@link Moteur#center}). */
 		final double[] cz = new double[4];
 		double g, duty, sweep, lift, spring, pitch, roll, nod, rate;
@@ -791,6 +831,8 @@ public final class MontureAllure {
 		final double ox, oy, oz;
 		final Patte[] pattes = new Patte[4];
 		final int count;
+		/** 1.54.5 (R12) : un point du pied, le calcul du manque (le fil du rendu). */
+		private final double[] missPt = new double[3];
 		/** La longueur des pattes (px, la plus courte), la distance des pieds au centre (px), le plus grand balayage (px). */
 		final double legPx, reachPx, sweepMax;
 		/** Ce qu'une patte tendue gagne sur sa hauteur (le plus petit des pattes, ≥ 1). */
@@ -1173,7 +1215,14 @@ public final class MontureAllure {
 					double back = (p.dz[i] - p.cz[i] * p.move) * Math.signum(p.swz[i]);
 					boolean far = Math.hypot(p.dz[i], p.dx[i]) > 0.8 * sweepMax
 							|| moving && Math.abs(p.swz[i]) > 0.1 * legPx && back > 0.52 * lerp4(usable, p.g);
-					if (lift || far) {
+					// 1.54.5 (R12) : un pied posé que sa patte n'atteint plus (le corps est monté sur une marche, ou en descend) se
+					// lève aussitôt pour se poser plus loin, plutôt que de rester en l'air ; seulement en marche, et s'il en reste
+					// assez de posés pour porter le corps
+					boolean unreached = moving && p.tOn && p.miss[i] > lever() && planted(p, i) >= 1;
+					if (lift || far || unreached) {
+						p.miss[i] = 0;
+						p.fold2[i] = 0;
+						p.hold[i] = 0;
 						p.mode[i] = 1;
 						p.sz[i] = p.dz[i];
 						p.sx[i] = p.dx[i];
@@ -1199,11 +1248,27 @@ public final class MontureAllure {
 					if (!moving) {
 						adv = Math.max(adv, dt * 3.2);
 					}
+					if (biped && moving && p.tOn && strained(p, i)) {
+						// 1.54.5 (R12) : l'autre pied d'un bipède ne tient plus (sa patte ne l'atteint plus) : celui-ci se pose vite
+						adv = Math.max(adv, dt * 4);
+					}
 					p.prog[i] = Math.min(1, p.prog[i] + adv);
+					// 1.54.5 (R12) : un pied qui ne peut pas atteindre l'endroit où il va se poser (le bas d'une marche, le corps
+					// encore haut, ou le haut d'une marche, le corps encore bas) attend en l'air que le corps le rejoigne, une
+					// demi-seconde au plus (deux et demie en descendant, tant que deux autres pieds portent)
+					double wait = p.gAbs[i] < p.gLift[i] - SAUT_SOL && planted(p, i) >= 2 ? ATTENTE_DESCENTE : ATTENTE_MAX;
+					if (p.prog[i] >= 1 && moving && p.tOn && p.landMiss[i] > lever() && p.hold[i] < wait
+							&& !(biped && strained(p, i))) {
+						p.prog[i] = 0.999;
+						p.hold[i] += dt;
+					}
 					if (p.prog[i] >= 1) {
 						p.mode[i] = 0;
 						p.path[i] = 0;
-						p.dz[i] = p.cz[i] * p.move - p.swz[i] * 0.5 + p.shz[i];
+						// 1.54.5 (R12) : il se pose tout entier du côté choisi du bord (le pas allongé ou raccourci en entier, pas
+						// seulement ce que le lissage en a pris) : un pied posé à cheval sur l'arête entrait dans la marche
+						double shift = s.terrain && Double.isFinite(s.groundY[i]) ? -s.groundShift[i] * k16 : p.shz[i];
+						p.dz[i] = p.cz[i] * p.move - p.swz[i] * 0.5 + shift;
 						p.shz[i] = 0;
 						p.dx[i] = -p.swx[i] * 0.5;
 					}
@@ -1309,6 +1374,11 @@ public final class MontureAllure {
 				}
 				probePx(p, s, i);
 				double x = -p.px / k16, z = -p.pz / k16, toe = pt.toe / k16, heel = pt.heel / k16, hw = pt.halfW / k16;
+				if (p.actif && p.mode[i] == 0 && Double.isFinite(p.lastDist)) {
+					// 1.54.5 (R12) : un pied posé reste où il est dans le monde ; la monture a avancé depuis la dernière pose : il est
+					// d'autant plus en arrière (mesuré là où il était, sa pince passait l'arête d'une image trop tôt)
+					z -= clamp(s.distance - p.lastDist, -1, 1);
+				}
 				double g = Double.NaN, gs = Double.NaN;
 				for (int k = 0; k < 5; k++) {
 					double ex = k == 3 ? hw : k == 4 ? -hw : 0, ez = k == 1 ? toe : k == 2 ? -heel : 0;
@@ -1331,7 +1401,7 @@ public final class MontureAllure {
 								a = m;
 							}
 						}
-						double e = (a + b) / 2, fwd = e - (z - heel) + 0.03, back = (z + toe) - e + 0.03;
+						double e = (a + b) / 2, fwd = e - (z - heel) + BORD_MARGE, back = (z + toe) - e + BORD_MARGE;
 						s.groundShift[i] = fwd <= back ? fwd : -back;
 						s.groundY[i] = fwd <= back ? gt : gh;
 						s.groundSide[i] = sol.ground(-x, fwd <= back ? z + toe : z - heel);
@@ -1364,6 +1434,19 @@ public final class MontureAllure {
 			}
 			out[0] = -pattes[i].fx / k16;
 			out[1] = -pattes[i].fz / k16;
+			return true;
+		}
+
+		/**
+		 * 1.54.5 (R12) : le pied de la patte {@code i} devant et derrière son appui (blocs : pince, talon dans {@code out}) : la
+		 * capture {@code _10_marche} met une patte au ras d'une marche.
+		 */
+		public boolean footSize(int i, double[] out) {
+			if (i < 0 || i >= 4 || pattes[i] == null) {
+				return false;
+			}
+			out[0] = pattes[i].toe / k16;
+			out[1] = pattes[i].heel / k16;
 			return true;
 		}
 
@@ -1408,6 +1491,10 @@ public final class MontureAllure {
 				if (fresh) {
 					p.gAbs[i] = m;
 					p.gLift[i] = m;
+				} else if (p.mode[i] == 0 && Math.abs(m - p.gAbs[i]) > SAUT_SOL) {
+					// 1.54.5 (R12) : le sol d'un pied posé ne change d'une marche que s'il vient de se poser ailleurs que prévu : il
+					// le prend aussitôt (lissé, il restait quelques images dans la marche ou au-dessus)
+					p.gAbs[i] = m;
 				} else {
 					p.gAbs[i] += (m - p.gAbs[i]) * (p.mode[i] == 0 ? kp : kl);
 				}
@@ -1472,8 +1559,17 @@ public final class MontureAllure {
 				c = c * cons <= 0 ? 0 : Math.signum(c) * Math.min(Math.abs(c), Math.abs(cons));
 			}
 			double clear = s.baseY - top;
-			p.tAir = smooth(clear, 0.15, 0.6);
-			double carried = 1 - smooth(clear, 0.3, 0.8);
+			// 1.54.5 (R12) : seul un saut (la monture qui monte au-dessus de ses pieds) détache le corps de ses pieds, jusqu'à ce
+			// qu'elle se repose. Au-dessus de tous ses pieds sans être montée (le bord d'une marche la porte encore, ses pieds déjà
+			// en bas), puis en tombant de ce bord, le corps reste posé sur eux : il flottait d'une marche, les pattes tendues
+			if (fresh || !Double.isFinite(p.lastBaseY) || clear < 0.1) {
+				p.released = false;
+			} else if (s.baseY > p.lastBaseY + 1e-4) {
+				p.released = true;
+			}
+			p.lastBaseY = s.baseY;
+			p.tAir = p.released ? smooth(clear, 0.15, 0.6) : 0;
+			double carried = p.released ? 1 - smooth(clear, 0.3, 0.8) : 1;
 			double rollF = clamp(Math.toDegrees(Math.atan(c)), -ROLL_T, ROLL_T), bLim = Math.tan(Math.toRadians(PITCH_T));
 			c = Math.tan(Math.toRadians(rollF));
 			b = clamp(b, -bLim, bLim);
@@ -1497,7 +1593,9 @@ public final class MontureAllure {
 					}
 				}
 				double best = (u0 + u1) / 2;
-				if (slack(best, c, hh, zz, xx, bear, up, deep) >= 0) {
+				if (slack(best, c, hh, zz, xx, bear, up, deep) < 0) {
+					b = best;
+				} else {
 					double v0 = b, v1 = best;
 					for (int k = 0; k < 30; k++) {
 						double m = (v0 + v1) / 2;
@@ -1519,7 +1617,7 @@ public final class MontureAllure {
 			for (int i = 0; i < 4; i++) {
 				if (pattes[i] != null && up[i]) {
 					double r = hh[i] - (a + b * zz[i] + c * xx[i]);
-					lo = Math.max(lo, r - foldRoom(i));
+					lo = Math.max(lo, r - foldRoom(i) + p.fold2[i]);
 					if (bear[i] && !deep[i]) {
 						hi = Math.min(hi, r + extRoom());
 					}
@@ -1771,6 +1869,18 @@ public final class MontureAllure {
 					p.gm[i] = 0;
 				}
 				p.w[i] = wgt;
+				// 1.54.5 (R12) : un pied levé peut-il atteindre l'endroit où il se pose (le sol au bout de son pas) ?
+				p.landMiss[i] = 0;
+				if (tOn && mode != 0) {
+					double lz = pt.fz + p.cz[i] * move - p.swz[i] * 0.5 + (p.actif ? p.shz[i] : 0), lx = pt.fx - p.swx[i] * 0.5;
+					double vy = pt.fy + (p.gAbs[i] - s.baseY) * k16 - oy - dyT, vz = lz - oz;
+					double y1 = vy * ct + vz * st, z1 = -vy * st + vz * ct;
+					double dx = lx * cf + y1 * sf - pt.hx, dy = -lx * sf + y1 * cf + oy - pt.hy, dz = z1 + oz - pt.hz;
+					double len = Math.hypot(Math.sqrt(Math.max(0, dx * dx + dy * dy - pt.x0 * pt.x0)), dz);
+					// trop loin pour la patte tendue, ou trop près pour la patte pliée à sa borne (le haut d'une marche, le corps
+					// encore bas)
+					p.landMiss[i] = Math.max(len - pt.reach, pt.restLen - pt.foldCap - len);
+				}
 			}
 			// 2. le corps suit les pieds posés (moindres carrés : hauteur, tangage, roulis ; le tangage et surtout le roulis
 			// retenus, qu'ils ne sautent pas quand un pied se pose). En marche il s'accroupit un peu ; aux allures courues les
@@ -1860,7 +1970,43 @@ public final class MontureAllure {
 				// les articulations : vite en appui (le pied ne glisse pas), moins en l'air
 				double speedMax = p.w[i] > 0 && air == 0 ? 3000 : 2400;
 				solve(pose, i, p.tx[i], p.ty[i], p.tz[i], p, twist, 1 - air, speedMax);
+				// 1.54.5 (R12) : ce que la patte n'a pas atteint
+				footPoint(pose, i, 0, missPt);
+				double my = missPt[1] - p.ty[i], mh = Math.hypot(missPt[0] - p.tx[i], missPt[2] - p.tz[i]);
+				// au-dessus de sa cible ou déporté de côté : ce qui manque à la patte tendue ; au-dessous : à la patte pliée
+				p.miss[i] = !p.tOn ? 0 : my < 0 && -my >= mh ? my : Math.hypot(Math.max(0, my), mh);
+				if (p.mode[i] == 0 && p.tOn && my < -1) {
+					p.fold2[i] = Math.min(p.fold2[i] + 0.5 * (-my - 1), 2 * legPx);
+				}
 			}
+		}
+
+		/** 1.54.5 (R12) : le manque (px) au-delà duquel un pied posé se lève : {@link Pieds#miss}. */
+		private double lever() {
+			return Math.max(LEVER_PX, LEVER_PART * legPx);
+		}
+
+		/**
+		 * 1.54.5 (R12) : un autre pied posé que celui de la patte {@code i} attend-il de se lever (sa patte ne l'atteint plus) ?
+		 * Chez un bipède, le pied levé ne l'attend pas en l'air : il se pose, l'autre se lève (il restait sur un pied hors de
+		 * portée).
+		 */
+		private boolean strained(Pieds p, int i) {
+			for (int j = 0; j < 4; j++) {
+				if (j != i && pattes[j] != null && p.mode[j] == 0 && p.miss[j] > lever()) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		/** 1.54.5 (R12) : les autres pieds posés que la patte {@code i}. */
+		private int planted(Pieds p, int i) {
+			int n = 0;
+			for (int j = 0; j < 4; j++) {
+				n += j != i && pattes[j] != null && p.mode[j] == 0 ? 1 : 0;
+			}
+			return n;
 		}
 
 		/**

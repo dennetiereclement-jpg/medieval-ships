@@ -348,6 +348,8 @@ une dalle, une marche d'un bloc, trois marches d'escalier), moins de deux second
 
 **Captures de la tête (1.54.5).** `montures_<id>_8_tete` : la tête de chaque animal de profil, en gros plan, cadrée sur l'os `head` au repos et tout ce qu'il porte (`MontureModelInfo.headBounds`, avec la mâchoire et les cornes) ; l'œil du joueur jamais sous la hauteur d'un joueur debout sur l'aire, ni dans le corps. `montures_<id>_9_gueule` (les animaux à mâchoire) : le même cadre au plein d'un bâillement, pour voir l'intérieur de la gueule. Le client de la capture avance le repos de la monture jusqu'à son prochain bâillement (`MontureVieClient.baillerPourCapture`, `MontureGueule.pleinBaillement`) : c'est le vrai bâillement, avec la tête relevée et les oreilles en arrière ; s'il tombe après 40 s de repos, la monture somnole déjà un peu (tête plus basse). Les vues 1 à 7 ne changent pas.
 
+**Capture de la marche (1.54.5).** `montures_<id>_10_marche` (les animaux) : à l'arrêt sur un palier d'un bloc bâti à l'écart du relief, regardant le vide, le pied de devant le plus avancé posé au ras de l'arête (le milieu de sa pince sur le bord, la pince au-dessus du vide) ; de côté, à hauteur des pieds. Le pied doit rester posé sur le bord, sans flotter ni entrer dans le bloc (§ Les pieds au bord d'une marche). Le pied au repos et sa pince sont lus du moteur des pattes que le rendu du client a pris (`Moteur.footRest`, `Moteur.footSize`). Les vues 1 à 9 ne changent pas.
+
 **Limites (1.53.0).** La charrette, sur ses deux roues, fait un petit saut (jusqu'à 5 px) en abordant une marche d'un bloc :
 la roue monte sur le nez de la marche avant de le toucher. Dans un escalier (45°), le traîneau bascule de marche en marche et
 ses patins peuvent flotter 7 px un instant. Le serveur ne connaît pas la pente : la boîte de collision ne penche pas. La
@@ -822,8 +824,82 @@ Revue des captures 1.54.2 (`3_mouvement`, `4_pilotage`, `7_relief`, solo et serv
 | --- | --- |
 | L'éventail de plumes du coureur, vu de dos, jeté de côté à l'arrêt comme en course (le raptor de même) : la queue d'un bipède balançait comme celle d'un cheval, plus le balancement contre ses pas, jusqu'à 72° sur la chaîne `tail`, `tail_2`, `tail_3` (17° à l'arrêt). | `MontureRig` : la queue d'un bipède balance surtout contre ses pas (`BIPEDE_QUEUE`, `BIPEDE_QUEUE_ALLURE`, `BIPEDE_QUEUE_PAS`) : 7° à l'arrêt, 25 à 34° en course, moins que le cheval (17 à 45°). `MontureAllureTest.laQueueDUnBipedeNeFouettePas`. |
 | Sur le relief, les corps penchent fort : 13 à 18° sur la dalle, 25 à 30° sur la marche d'un bloc ; les attelages piquent du nez à la sortie de la dalle. | Rien : c'est le tangage qu'exigent les pattes (leur pli au genou ne prend pas davantage de la marche). Essayé : un corps plus plat, dans la limite du pli, ne change presque rien. |
-| Au bord de la marche d'un bloc, un pied posé flotte un instant (jusqu'à 8 à 12 px) ou entre dans le bord (jusqu'à 14 px), le temps de passer l'arête. | Rien dans cette version (à reprendre : le pied à cheval sur l'arête). |
+| Au bord de la marche d'un bloc, un pied posé flotte un instant (jusqu'à 8 à 12 px) ou entre dans le bord (jusqu'à 14 px), le temps de passer l'arête. | Repris ensuite (R12) : § Les pieds au bord d'une marche, la vue `10_marche`. |
 | Solo et serveur dédié | Rien : mêmes poses ; seuls changent la phase des gestes au repos (propre à chaque monture) et, sur le dédié, un message de Minecraft en haut à droite de la première capture de pilotage. |
+
+## Les pieds au bord d'une marche (1.54.5)
+
+Au passage de l'arête d'une marche d'un bloc, un pied posé flottait (jusqu'à 18 px) ou entrait dans le bloc (jusqu'à
+17 px). `MontureMarcheTest` le reproduit avec le sol de 1.52 : un palier d'un bloc, sur lequel la monture monte puis dont
+elle redescend, les dix animaux au pas et au trot, chaque image dans l'ordre du rendu (la distance, la mesure du sol, puis
+les pieds). Pour chaque pied posé, à chaque image, on prend le plus bas de sa pince, de son appui et de son talon par rapport
+au sol qui est sous lui. Dans le bloc, la profondeur est la plus courte sortie, par le haut ou par la face de la marche :
+une pince qui touche la contremarche d'un pixel n'est pas enfoncée d'un bloc.
+
+Ce qui faisait flotter ou entrer le pied, et ce qui change (`MontureAllure`, côté client seulement) :
+
+- **Le sol était mesuré trop loin.** Sous un pied posé, le sol était mesuré là où le pied était à l'image d'avant, alors que
+  la monture avait avancé entre-temps. Une pince près du bord passait donc sur la marche une image trop tôt, et le pied
+  montait de 16 px. Il est maintenant mesuré là où il est (`measure` retire le chemin fait depuis la dernière pose).
+- **Le pied se posait à cheval sur l'arête.** Un pied levé qui allait se poser à cheval ne prenait, par le lissage, qu'une
+  partie du pas de côté. Il se pose maintenant tout entier d'un côté, à 0,1 bloc du bord au moins (`BORD_MARGE`, 0,03
+  avant).
+- **Le sol suivait en retard.** Un pied posé ailleurs que prévu gardait quelques images le sol lissé de l'endroit prévu. Un
+  saut de plus de 0,3 bloc sous un pied posé est maintenant pris aussitôt (`SAUT_SOL`).
+- **La patte n'atteignait plus son pied** (le corps encore en haut ou en bas de la marche) :
+  - un pied posé que sa patte manque de plus de 2,5 px (ou d'un dixième de la patte) se lève pour se poser plus loin, en
+    marche, si un autre pied porte (`LEVER_PX`, `LEVER_PART`) ;
+  - un pied levé dont l'endroit est hors de portée attend en l'air : trop loin pour la patte tendue, ou trop près pour la
+    patte pliée à sa borne. Il attend au plus une demi-seconde, ou deux et demie s'il descend la marche et que deux autres
+    pieds portent (`ATTENTE_MAX`, `ATTENTE_DESCENTE`) ;
+  - chez un bipède, le pied levé n'attend pas si l'autre ne tient plus : il se pose vite ;
+  - le corps monte d'autant que le genou d'un pied posé, plié à sa borne, n'a pas suffi.
+- **Aucun tangage ne faisait tenir les trois pieds qui portent.** Le corps gardait alors celui du plan moyen. Il prend
+  maintenant celui qui s'en approche le plus.
+- **Le corps n'était plus posé quand la monture dépassait tous ses pieds.** C'est le cas quand le bord la porte encore alors
+  que ses pieds sont déjà en bas, puis quand elle tombe de ce bord : toutes les pattes pendaient alors, tendues. Désormais,
+  seul un saut détache le corps de ses pieds, c'est-à-dire la monture qui monte au-dessus d'eux, et jusqu'à ce qu'elle se
+  repose.
+
+Coût : aucun sondage du sol de plus (les mêmes points sous chaque pied), un calcul de portée par pied levé et un point du
+pied dessiné par patte. Rien côté serveur.
+
+Mesures (60 images par seconde, sur toute la course) : le pied posé le plus haut au-dessus du sol et le plus enfoncé dans
+le bloc (px), avec la part des pieds posés à plus de 4 px au-dessus ou dedans :
+
+| Animal | Pas, avant | Pas, après | Trot, avant | Trot, après |
+| --- | --- | --- | --- | --- |
+| cheval | 17,1 (3,0 %) / 6,0 (0,8 %) | 2,5 (0,0 %) / 3,0 (0,0 %) | 17,4 (3,7 %) / 7,7 (1,2 %) | 2,8 (0,0 %) / 2,1 (0,0 %) |
+| sanglier | 13,8 (2,8 %) / 7,5 (0,4 %) | 5,5 (0,1 %) / 5,3 (0,2 %) | 14,0 (4,4 %) / 7,0 (1,1 %) | 2,1 (0,0 %) / 3,9 (0,0 %) |
+| loup | 14,1 (4,6 %) / 5,8 (0,4 %) | 2,8 (0,0 %) / 5,7 (0,1 %) | 13,9 (8,3 %) / 6,8 (0,9 %) | 1,8 (0,0 %) / 3,1 (0,0 %) |
+| smilodon | 17,9 (6,4 %) / 7,0 (0,7 %) | 5,4 (0,4 %) / 5,4 (0,2 %) | 18,1 (8,3 %) / 6,7 (1,0 %) | 4,6 (0,6 %) / 4,3 (0,3 %) |
+| ours | 15,7 (2,7 %) / 16,8 (0,8 %) | 2,7 (0,0 %) / 5,5 (0,1 %) | 16,0 (6,1 %) / 9,5 (0,5 %) | 2,9 (0,0 %) / 4,7 (0,1 %) |
+| tricératops | 15,1 (2,3 %) / 5,0 (0,4 %) | 2,6 (0,0 %) / 4,3 (0,0 %) | 14,8 (3,1 %) / 7,2 (1,0 %) | 2,6 (0,0 %) / 5,8 (0,5 %) |
+| chameau | 15,5 (2,1 %) / 4,3 (0,4 %) | 3,8 (0,0 %) / 6,2 (0,2 %) | 15,4 (5,2 %) / 7,2 (1,1 %) | 2,2 (0,0 %) / 6,0 (1,2 %) |
+| raptor | 3,6 (0,0 %) / 6,5 (1,3 %) | 3,7 (0,0 %) / 5,2 (0,1 %) | 16,0 (2,6 %) / 1,8 (0,0 %) | 2,6 (0,0 %) / 1,2 (0,0 %) |
+| coureur | 15,0 (2,8 %) / 6,5 (1,0 %) | 6,0 (0,6 %) / 6,4 (0,3 %) | 9,5 (2,7 %) / 0,9 (0,0 %) | 0,4 (0,0 %) / 0,7 (0,0 %) |
+| tortue | 12,5 (0,8 %) / 5,6 (0,5 %) | 4,7 (0,1 %) / 5,5 (0,1 %) | 15,2 (2,6 %) / 4,4 (0,1 %) | 5,7 (0,1 %) / 6,5 (0,2 %) |
+
+Ce que `MontureMarcheTest` exige :
+
+- **à 60 images par seconde :** aucun pied posé à plus de 8 px du sol, au-dessus ou dedans, et moins de 2 % des pieds
+  posés à plus de 4 px ;
+- **à 30 et à 144 images par seconde :** au plus 9 px (le pire mesuré est l'ours au trot à 144 images par seconde, 8 px
+  dedans) ;
+- **à l'arrêt, la pince d'un pied de devant au ras de l'arête :**
+  - en haut, la pince au-dessus du vide, le pied reste posé sur le bord ;
+  - en bas, la pince contre la contremarche, le pied reste en bas ;
+  - les dix animaux restent à moins de 0,9 px du sol, pour 2 px exigés.
+
+**Limites.** Il reste des écarts brefs, de 4 à 7 px pendant une à trois images, dans deux cas :
+
+- quand la monture monte la marche, un pied resté en bas, sa patte tendue à sa borne, est tiré vers la marche ;
+- un pied qui se pose en haut avant que le corps soit monté entre un peu dans le bloc.
+
+Un bipède aux pattes courtes (le coureur) ne peut pas à la fois tenir un pied en haut et un pied en bas : l'écart se partage
+(6 px de chaque côté au pas). La monture qui tombe du bord n'est pas comptée (l'entité est en l'air, comme dans
+`MontureTerrainTest`). La vue `10_marche` et le jeu lui-même ne sont pas vérifiés localement : ils ne se compilent qu'en
+intégration.
 
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
@@ -954,7 +1030,7 @@ descendre, `/monture renvoyer` ; poussée contre un mur, elle s'arrête sans le 
 rapide sur la neige que sur la pierre, le chariot à voile plus rapide vent arrière que vent debout et jamais bloqué, une
 seule monture active avec une caravane, une monture en double qui disparaît, l'objet d'invocation (acquis au premier usage,
 non dépensé), le journal, les commandes, le changement de dimension. Captures : `montures_<id>_1_profil`,
-`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), `_8_tete` et `_9_gueule` (1.54.5, les animaux), et `montures_journal`. Sur le serveur dédié du scénario
+`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5, les animaux), et `montures_journal`. Sur le serveur dédié du scénario
 complet, chaque monture est seulement invoquée, montée, conduite et renvoyée (le temps du job).
 
 ## Limites (1.50.0)
