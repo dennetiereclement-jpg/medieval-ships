@@ -219,8 +219,9 @@ public final class MontureVieClient {
 		if (ms.particules && near && MontureSignal.boosting(m.zEtat()) && f.fumee() != null && f.fumee().startsWith("vap") && m.age % 2 == 0) {
 			steam(world, m, f, 2);
 		}
-		// le gué : des éclaboussures sous les pattes ou les roues
-		if (ms.particules && near && v.ford > 0.5 && Math.abs(speed) > 0.03 && --v.splashIn <= 0) {
+		// le gué : des éclaboussures sous les pattes ou les roues (1.54.0 : un véhicule à roues ou à patins fait les siennes sous
+		// chaque roue et chaque patin, MontureClientFx)
+		if (ms.particules && near && v.ford > 0.5 && Math.abs(speed) > 0.03 && !MontureClientFx.ownSplashes(f) && --v.splashIn <= 0) {
 			v.splashIn = 3;
 			MontureMotion.Params s = m.shape();
 			double half = s == null || s.boxes.isEmpty() ? 0.6 : Math.max(0.4, (s.boxes.get(0)[3] - s.boxes.get(0)[0]) / 2);

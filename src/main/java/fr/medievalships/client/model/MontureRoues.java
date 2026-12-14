@@ -224,6 +224,22 @@ public final class MontureRoues {
 		return n;
 	}
 
+	/**
+	 * 1.54.0 : un appui posé sur le sol, pour les particules des roues et des patins ({@code MontureClientFx}) : {x, z (blocs,
+	 * repère du véhicule : x à gauche, z devant), rayon de la roue (0 : un bout de patin), 1 pour un patin sinon 0} dans
+	 * {@code out} ; false : pas un appui, ou l'attelage d'une charrette (il ne touche pas le sol).
+	 */
+	public boolean contact(int i, double[] out) {
+		if (i < 0 || i >= n || i == hitch || (r[i] <= 0 && skidOf[i] < 0)) {
+			return false;
+		}
+		out[0] = x[i];
+		out[1] = z[i];
+		out[2] = r[i];
+		out[3] = skidOf[i] >= 0 ? 1 : 0;
+		return true;
+	}
+
 	/** Cet appui est-il l'attelage d'une charrette à un essieu (les essais) ? */
 	public boolean isHitch(int i) {
 		return i == hitch;
@@ -310,6 +326,13 @@ public final class MontureRoues {
 		/** Le sol le long d'une semelle de patin (blocs : place, hauteur), puis son enveloppe par le haut : calcul (1.53.1). */
 		final double[] pz = new double[RUNNER_PTS], pg = new double[RUNNER_PTS];
 		final int[] hull = new int[RUNNER_PTS];
+		/**
+		 * 1.54.0 : par patin, l'enveloppe par le haut du sol sous sa semelle lue à cette image ({@link MontureRoues#runner} :
+		 * place, hauteur ; blocs), son nombre de sommets, et si elle a été lue.
+		 */
+		double[][] hz = new double[0][], hg = new double[0][];
+		int[] hn = new int[0];
+		boolean[] skOk = new boolean[0];
 		/** Les mesures faites à la dernière image (les essais). */
 		int passes;
 
@@ -367,6 +390,11 @@ public final class MontureRoues {
 			mz = r.z.clone();
 			has = new boolean[r.n];
 			spin = new double[r.wheelRadius.length];
+			int sk = r.skidFront.length;
+			hz = new double[sk][RUNNER_PTS];
+			hg = new double[sk][RUNNER_PTS];
+			hn = new int[sk];
+			skOk = new boolean[sk];
 			java.util.Arrays.fill(meas, Double.NaN);
 		}
 	}
@@ -480,6 +508,7 @@ public final class MontureRoues {
 	 */
 	private void runner(Caisse c, MontureAllure.Sol sol, int j, double cp, double sp, double sr) {
 		int f = skidFront[j], b = skidBack[j];
+		c.skOk[j] = false;
 		if (f < 0 || b < 0) {
 			return;
 		}
@@ -578,6 +607,12 @@ public final class MontureRoues {
 		double hb = pivG + sl * (zb - pivZ), hf = pivG + sl * (zf - pivZ);
 		c.meas[b] = hb;
 		c.meas[f] = hf;
+		for (int i = 0; i < m; i++) {
+			c.hz[j][i] = c.pz[c.hull[i]];
+			c.hg[j][i] = c.pg[c.hull[i]];
+		}
+		c.hn[j] = m;
+		c.skOk[j] = true;
 	}
 
 	/**
@@ -675,6 +710,11 @@ public final class MontureRoues {
 			}
 			c.prev[i] = old;
 		}
+		// 1.54.0 : un patin ne flotte pas : au sommet d'un escalier, son bout avant se couche sur le palier en tournant autour du
+		// nez qui le porte (il attendait la gravité : jusqu'à 4,7 px au-dessus du nez pendant un dixième de seconde)
+		for (int j = 0; j < skidFront.length; j++) {
+			runnerContact(c, j);
+		}
 		// le châssis sur le plan des appuis (moindres carrés sur les places mesurées), sans qu'aucun ne s'enfonce
 		double pitch = 0, roll = 0, a;
 		if (!plane(c.g, c.has, c.mx, c.mz, baseY, c.fit)) {
@@ -755,6 +795,40 @@ public final class MontureRoues {
 		c.lastDist = s.distance;
 		c.lastYaw = s.yaw;
 		c.actif = true;
+	}
+
+	/**
+	 * 1.54.0 : la semelle d'un patin touche toujours le sol qui la porte. Chaque bout suit son sol (vite en montant, avec la
+	 * gravité en descendant) ; si l'un tombe encore pendant que l'autre est posé, la semelle qui ne toucherait plus rien tourne
+	 * autour du bout posé jusqu'à toucher l'enveloppe du sol sous elle ({@link Caisse#hz}), sans descendre sous son sol. Au
+	 * sommet d'un escalier, l'arrière se lève et l'avant se couche sur le palier sans quitter le nez ; en quittant une dalle,
+	 * l'avant reste posé et la spatule arrière glisse sur le bord. Les deux bouts qui tombent ensemble (un rebord) : la chute.
+	 */
+	private void runnerContact(Caisse c, int j) {
+		int f = skidFront[j], b = skidBack[j];
+		if (f < 0 || b < 0 || !c.skOk[j] || !c.has[f] || !c.has[b] || c.hn[j] < 1) {
+			return;
+		}
+		boolean lagB = c.g[b] > c.meas[b] + 1e-4, lagF = c.g[f] > c.meas[f] + 1e-4;
+		if (lagB == lagF) {
+			return;
+		}
+		int h = lagF ? b : f, o = lagF ? f : b;
+		double zh = c.mz[h], gh = c.g[h], span = c.mz[o] - zh;
+		if (Math.abs(span) < 1e-3) {
+			return;
+		}
+		double need = -Double.MAX_VALUE;
+		double[] zs = c.hz[j], gs = c.hg[j];
+		for (int k = 0; k < c.hn[j]; k++) {
+			double u = (zs[k] - zh) / span;
+			if (u > 1e-3) {
+				need = Math.max(need, gh + (gs[k] - gh) / u);
+			}
+		}
+		if (need > -Double.MAX_VALUE && need < c.g[o]) {
+			c.g[o] = Math.max(need, c.meas[o]);
+		}
 	}
 
 	/**

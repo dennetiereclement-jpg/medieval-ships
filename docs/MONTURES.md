@@ -407,6 +407,77 @@ Le timon et les chaînes du traîneau n'atteignent pas les loups (1,3 bloc les s
 les viser. Le sol sous la tête est lu avec une image de retard. Non vérifié en jeu par l'équipe R : le rendu, les sons et les
 captures ne se compilent qu'en intégration.
 
+## Effort, sillage, patins (1.54.0)
+
+Le principe « Zelda » appliqué aux véhicules attelés (équipe R, allures). Tout est côté client et ne coûte rien au serveur.
+Ni la vue de pilotage ni les anciennes caravanes ne changent.
+
+**L'effort des animaux attelés** (`MontureEffort`, Java pur, tenu par `MontureEntity` côté client). Il se résume à deux
+nombres, de 0 à 1 :
+
+- **il tire**, au démarrage, en montée et derrière un véhicule lourd. Il se penche en avant (jusqu'à 4°), baisse l'encolure
+  (12°) et la tête (4°), couche les oreilles et s'accroupit (5 % de la hauteur des pattes avant, 6 % des postérieures). Sa
+  foulée raccourcit de 20 % et appuie. À vitesse établie, il se redresse : il ne garde que 15 % d'effort derrière le
+  véhicule le plus lourd.
+- **il retient**, au freinage et en descente. Il se cabre un peu en arrière (3°), relève l'encolure (8°) et la tête, met
+  les postérieurs sous lui (7 %) et fait des pas plus courts (12 %).
+
+L'effort monte vite (0,2 s) et retombe lentement (0,8 s) ; la retenue monte en 0,15 s et retombe en 0,5 s. La pente vient
+de `CaravanSlope` (montée par bloc parcouru) : l'effort commence à 6 % de pente et il est entier à 40 %. Le démarrage
+compte en part de l'accélération de la fiche du véhicule (entier à la moitié de celle-ci), et il pèse deux fois moins à
+pleine course. Le poids du véhicule pour son attelage (0..1) se lit dans les fiches : moitié son accélération rapportée à celle de
+ses bêtes, moitié son volume par bête. La charrette est la plus légère (0,3 environ) ; viennent ensuite le traîneau (0,4),
+puis la diligence (0,5), puis le marchand, la grue, le fourgon et le bâché (0,7 à 0,8). La phase de l'animal avance avec
+la même foulée raccourcie que celle que la pose lit, si bien que ses pieds posés ne glissent pas. Tout passe par
+`MontureRig` (le corps penché, l'accroupi de `MontureAllure`, l'encolure, la tête, les oreilles), avant la butée de la
+tête (`MontureRig.Butee`) et dans les bornes du contrat.
+
+**Les particules des roues et des patins** (`MontureSillage`, Java pur ; `MontureClientFx`). Ce sont des particules
+vanilla, choisies selon le bloc sous chaque roue et sous chaque patin :
+
+- sur la terre sèche et le sable, de la poussière couleur du sol (celle des caravanes, `CaravanPatina`) et quelques
+  miettes du bloc. Il n'y en a plus sous la pluie, comme pour les caravanes ;
+- sur la neige (couche, bloc, neige poudreuse), des flocons et de la neige, plus haut sous les patins ;
+- dans une eau peu profonde, des éclaboussures. Il n'y en a rien en eau profonde. L'éclaboussure du gué de
+  `MontureVieClient` ne double plus celle d'un véhicule à roues ou à patins ;
+- sur la pierre, le bois et le reste, rien.
+
+Le débit croît avec la vitesse, de 0,8 à 7 blocs/s (au plus 5 par seconde et par roue sur la terre, 3 par patin ; 9 par
+patin et 5 par roue dans la neige ; 6 dans l'eau). Il est plafonné à 24 par seconde et par véhicule (et par
+`particulesParSeconde`). Tous les véhicules ensemble ont un budget de 12 particules par tick. Il n'y a rien avec les
+particules « minimales » du jeu, et moitié moins avec les « réduites ». Les particules ne partent que d'un véhicule dessiné
+à moins de 40 blocs de la caméra, qui roule au sol. Le sol est lu une fois par appui et par tick, et ce qu'un bloc fait
+voler est appris une fois. Les particules ne sont que des particules vanilla, donc Sodium les dessine comme les autres.
+
+**Le traîneau en haut d'un escalier.** L'avant ne retombe plus à la gravité au-dessus du nez de marche. Quand un bout du
+patin tombe encore alors que l'autre est posé, ce bout tourne autour du bout posé jusqu'à ce que la semelle touche le sol
+(son enveloppe, mesurée sous chaque patin), sans jamais descendre sous sa propre mesure. Voici le relevé
+(banc hors jeu, à 30, 60 et 144 images par seconde) :
+
+| Sol | Patin en l'air avant | Patin en l'air maintenant | Patin enfoncé |
+|---|---|---|---|
+| Escalier | 4,7 px | 0,4 px | 0,6 px |
+| Marche | 3,1 px | 0,3 px | 0,3 px |
+| Dalle | 1,7 px | 0,1 px | 0,4 px (0,6 en 1.53.1) |
+
+Les roues ne changent pas.
+
+**La tête sur le vrai sol, sans retard.** La pose sonde elle-même le sol sous la tête qu'elle pose
+(`MontureRig.State.headSol`), dans l'image même. Elle ne le relit que si la tête a bougé, et une seule fois même si
+plusieurs passes dessinent la monture. Le rendu garde le sol de chaque animal attelé jusqu'à la pose.
+
+**Les tests** (JUnit, Java pur) :
+
+- `MontureEffortTest` : l'effort selon le démarrage, la pente, le freinage et le poids ; la foulée ; la pose des six bêtes
+  d'attelage, dans les bornes du contrat ;
+- `MontureSillageTest` : la particule selon le sol, le débit selon la vitesse, le plafond et le budget ;
+- `MontureRouesTest` : la tête sondée par la pose ; le patin posé sur le relief, jusqu'à 1 px.
+
+**Limites (1.54.0).** Personne n'a rien vu en jeu. Ces fichiers ne se compilent qu'en intégration : le tick de l'effort
+(`MontureEntity`), son branchement et celui du sol de la tête dans le rendu (`MontureRenderer`), les particules
+(`MontureClientFx`) et le gué (`MontureVieClient`). L'effort ne connaît que la pente de la route, pas la charge réelle des
+coffres.
+
 ## Le contrat pour les modèles et les fiches (1.50.0)
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
@@ -498,7 +569,7 @@ sons et les particules par chaque client, de son propre fichier, comme les carav
 | `acquisitionParObjet` | `true` | Le premier usage d'un objet ajoute la monture au journal. |
 | `cameraDistance`, `cameraHauteur` | `1.0` | Facteurs de la caméra de pilotage donnée par les fiches. |
 | `sons`, `volume` | `true`, `1.0` | Les sons des fiches (pas, cris, souffle, mécanique) et leur volume (0 à 2). |
-| `particules`, `particulesParSeconde` | `true`, `16` | La vapeur et la fumée aux repères `smoke_*`, et leur plafond par monture (au plus 80). |
+| `particules`, `particulesParSeconde` | `true`, `16` | La vapeur et la fumée aux repères `smoke_*`, et leur plafond par monture (au plus 80) ; 1.54.0 : ce que soulèvent les roues et les patins (au plus 24 par seconde et par véhicule, 12 par tick pour tous). |
 | `distanceRendu` | `128` | Distance de dessin (blocs). |
 | `distanceAnimation`, `distanceDetails`, `distanceLod` | `64`, `40`, `48` | Animée ; détails animés ; modèle `_lod` au-delà. |
 | `ventForce`, `ventRotationMinutes` | `1.0`, `20` | La force du vent (0 à 2) et le temps d'un grand tour de sa direction. |

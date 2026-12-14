@@ -152,16 +152,30 @@ public final class MontureRig {
 		// ---- la tête au-dessus du vrai sol (R), 1.53.1 : propre à chaque monture, jamais copié. Par défaut : le plan des pieds.
 		/**
 		 * Le sol sous le bas de la tête (px du modèle, au-dessus du plan des pieds y = 0, dans le repère du corps : avant qu'il
-		 * soit posé sur le sol), que le rendu sonde là où était le point le plus bas de la tête à l'image d'avant
-		 * ({@link #headLow}) ; NaN : pas sondé (la butée reste au plan des pieds, comme en 1.53.0). Plus bas devant (une pente qui
-		 * descend, un rebord), la tête n'est pas arrêtée trop tôt ; plus haut (une marche devant), elle s'arrête dessus.
+		 * soit posé sur le sol), sondé là où est le point le plus bas de la tête ({@link #headLow}) ; NaN : pas sondé (la butée
+		 * reste au plan des pieds, comme en 1.53.0). Plus bas devant (une pente qui descend, un rebord), la tête n'est pas arrêtée
+		 * trop tôt ; plus haut (une marche devant), elle s'arrête dessus. 1.53.1 : le rendu le sondait sous la tête de l'image
+		 * d'avant ; 1.54.0 : la pose le sonde elle-même ({@link #headSol}).
 		 */
 		public double headFloor = Double.NaN;
 		/**
 		 * Écrit par la pose : où était le point le plus bas de la tête et du cou (px Blockbench : x, y, z ; NaN : pas de tête),
-		 * là où le rendu sondera le sol à l'image suivante.
+		 * là où le sol est sondé ({@link #headSol}).
 		 */
 		public final double[] headLow = {Double.NaN, Double.NaN, Double.NaN};
+		/**
+		 * 1.54.0 : le sol vu de cette monture, que la pose sonde elle-même sous le point le plus bas de la tête de cette image
+		 * (plus d'image de retard) : le rendu le donne avec le corps posé ({@link #headTp} ; null : à plat) et l'échelle de la
+		 * fiche ({@link #headScale}). Null : rien n'est sondé à la pose, {@link #headFloor} tel quel.
+		 */
+		public MontureAllure.Sol headSol;
+		public double[] headTp;
+		public double headScale = 1;
+		/** Le dernier sondage (la pose d'une image peut être faite plusieurs fois : une par texture) : l'instant et le point. */
+		double probeTime = Double.NaN, probeX, probeY, probeZ;
+		// ---- l'effort d'un animal attelé (R), 1.54.0 ({@link MontureEffort}) : propre à chaque animal, jamais copié. 0 : aucun effet.
+		/** Il tire (0..1 : penché en avant, la tête basse, accroupi) et il retient (0..1 : un peu cabré, la tête haute). */
+		public double pull, hold;
 
 		public void copyFrom(State s) {
 			distance = s.distance;
@@ -521,7 +535,8 @@ public final class MontureRig {
 		boolean sec = p.active();
 		double breath = sec ? p.breath(r, seed) : 0.3 * Math.sin(t * 2 * Math.PI * 0.28 + seed) * (1 - 0.6 * Math.min(1, r * 6));
 		double lean = clamp(-turnR * (sec ? p.leanRatio() : r) * 1.2, -6, 6);
-		double accelPitch = clamp(-s.accel * 600, -4, 4);
+		// 1.54.0 : l'animal attelé qui tire se penche en avant, celui qui retient se cabre un peu ({@link MontureEffort})
+		double accelPitch = clamp(-s.accel * 600, -4, 4) - PULL_LEAN * clamp(s.pull, 0, 1) + HOLD_REAR * clamp(s.hold, 0, 1);
 		if (moteur != null && moteur.hasLegs()) {
 			moteur.pose(pose, s, p, accelPitch, lean, breath);
 		} else {
@@ -839,6 +854,11 @@ public final class MontureRig {
 		headX += s.slope > 0 ? -5 * steep : 0;
 		headX += 4 * ford;
 		neckX += 3 * ford;
+		// 1.54.0 : l'animal attelé qui tire baisse la tête et couche les oreilles ; celui qui retient la relève
+		double pull = clamp(s.pull, 0, 1), hold = clamp(s.hold, 0, 1);
+		neckX += -PULL_NECK * pull + HOLD_NECK * hold;
+		headX += -PULL_HEAD * pull + HOLD_HEAD * hold;
+		earX -= PULL_EARS * pull + HOLD_EARS * hold;
 		// la vie au repos : un geste toutes les neuf secondes environ, puis la somnolence
 		if (s.idle && move < 0.05 && s.rest > 2 && env < 0.3 && fear < 0.05) {
 			double doze = clamp((s.rest - 40) / 10, 0, 1);
@@ -929,13 +949,21 @@ public final class MontureRig {
 	/** 1.53.1 : le sol sondé sous la tête est pris entre ces deux hauteurs (px du modèle, autour du plan des pieds). */
 	static final double HEAD_FLOOR_MIN = -48, HEAD_FLOOR_MAX = 24;
 
-	/** 1.53.1 : la tête n'est sondée que si son point le plus bas était sous cette hauteur (px du modèle) à l'image d'avant. */
+	/** 1.53.1 : la tête n'est sondée que si son point le plus bas est sous cette hauteur (px du modèle). */
 	public static final double HEAD_PROBE_BELOW = 32;
 
 	/**
+	 * 1.54.0 : l'effort d'un animal attelé ({@link MontureEffort}) : le corps penché en avant quand il tire, cabré quand il
+	 * retient (degrés, en plus de l'accélération ; le corps reste dans {@link #BODY_MAX}), le cou, la tête et les oreilles
+	 * (degrés).
+	 */
+	static final double PULL_LEAN = 4, HOLD_REAR = 3, PULL_NECK = 12, HOLD_NECK = 8, PULL_HEAD = 4, HOLD_HEAD = 4, PULL_EARS = 10, HOLD_EARS = 4;
+
+	/**
 	 * 1.53.1 (R) : le sol sous le bas de la tête ({@link State#headFloor} : px du modèle, au-dessus du plan des pieds, dans le
-	 * repère du corps), sondé par le rendu (côté client, rien au serveur) là où le point le plus bas de la tête était à l'image
-	 * d'avant ({@link State#headLow}), et un peu devant et derrière (le plus haut des trois) ; NaN : tête haute ou pas de sol.
+	 * repère du corps), sondé côté client (rien au serveur) là où est le point le plus bas de la tête ({@link State#headLow}),
+	 * et un peu devant et derrière (le plus haut des trois) ; NaN : tête haute ou pas de sol. 1.54.0 : la pose l'appelle
+	 * elle-même avec le point de cette image ({@link State#headSol}).
 	 *
 	 * @param sol le sol vu de cette monture ou de cet animal (repère du corps : x à gauche, z devant, blocs)
 	 * @param k l'échelle de sa fiche
@@ -974,8 +1002,21 @@ public final class MontureRig {
 			s.headLow[0] = s.headLow[1] = s.headLow[2] = Double.NaN;
 			return;
 		}
-		double floor = HEAD_FLOOR + (Double.isFinite(s.headFloor) ? clamp(s.headFloor, HEAD_FLOOR_MIN, HEAD_FLOOR_MAX) : 0);
 		double low = butee.lowest(pose);
+		if (s.headSol != null) {
+			// 1.54.0 : le sol sous le point le plus bas de la tête de cette image (une fois par image et par point)
+			if (!(s.time == s.probeTime && butee.lowX == s.probeX && low == s.probeY && butee.lowZ == s.probeZ)) {
+				s.probeTime = s.time;
+				s.probeX = butee.lowX;
+				s.probeY = low;
+				s.probeZ = butee.lowZ;
+				s.headLow[0] = butee.lowX;
+				s.headLow[1] = low;
+				s.headLow[2] = butee.lowZ;
+				s.headFloor = headFloor(s.headSol, s, s.headScale, s.headTp, shiftScratch);
+			}
+		}
+		double floor = HEAD_FLOOR + (Double.isFinite(s.headFloor) ? clamp(s.headFloor, HEAD_FLOOR_MIN, HEAD_FLOOR_MAX) : 0);
 		for (int it = 0; it < 5 && low < floor; it++) {
 			double need = floor - low;
 			double deg = Math.toDegrees(Math.atan(need / Math.max(2.0, butee.arm))) * 1.15 + 0.15;
