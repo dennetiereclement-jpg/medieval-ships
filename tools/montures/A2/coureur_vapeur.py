@@ -32,6 +32,8 @@ P_BEC = ["f4c060", "e0a038", "c4822a", "9a6020", "6a4016"]
 BK, BW, BT = 0.88, 3.1, 39.4
 # 1.54 (mâchoires) : pivot de jaw à la charnière, commissure sur la charnière, intérieur du bec (False : comme en 1.53)
 MACHOIRES = True
+# (1.54, A2f) reflet lumineux des verres, engrenage des sacoches en aplat doré (False : comme en 1.53)
+REFLETS = True
 JW, JY0, JY1, JZ0 = 5.6, 16.6, 22.6, -17.3
 SY0, SZ0, SZ1 = 11.6, 1.0, 10.8
 GR = 2.45
@@ -69,6 +71,10 @@ MATS = {
     # 1.54 (mâchoires) : intérieur du bec (« flesh » : de la chair pour --verif, palais et gueule plient à la charnière)
     "flesh_mouth": ("plain", dict(base="4a1c18", noise=2)),
     "flesh_tongue": ("plain", dict(base="8a3c34", noise=3)),
+    # (1.54, A2f) reflet des verres lumineux ; or de l'engrenage des sacoches en aplat (en jeu, le peintre « gold »
+    # rayait chaque petit segment de clair et de sombre : l'engrenage se lisait comme un fouillis)
+    "glow_shine": ("glow", dict(hot="f6f0e2", warm="dcd4c4")),
+    "gold_roue": ("plain", dict(base="d29a3c", spots=[("be8a32", 0.10, 2, 3)], flat=True)),
     "goggle": ("leather", dict(base="3e281a", stitch=False)),
     "goggle_strap": ("leather", dict(base="6a4426", stitch_col="a07850")),
     "saddle": ("leather", dict(base="7a4626", stitch_col="c08a50")),
@@ -213,7 +219,7 @@ def build():
         gx = sx * 9.0
         gy, gz = (SY0 + 22.4) / 2, (SZ0 + 2.25 + SZ1 - 0.9) / 2
         m.bone(g, (gx, gy, gz), S)
-        roue(m, g, "engrenage_" + s, (gx, gy, gz), GR)
+        roue(m, g, "engrenage_" + s, (gx, gy, gz), GR, mat="gold_roue" if REFLETS else "gold")
         m.box(g, "engrenage_centre_" + s, (min(gx, gx + sx * 0.75), gy - 0.6, gz - 0.6), (max(gx, gx + sx * 0.75), gy + 0.6, gz + 0.6), "brass")
     m.bone("seat_0", (0, 26.0, 1.2), S)
     # ------------------------------------------------------------------ cou épais et collier
@@ -295,6 +301,9 @@ def build():
         m.rbox(H, "lunette_" + s, (xs_(4.3, 5.1)[0], 33.6, -16.0), (xs_(4.3, 5.1)[1], 37.6, -12.0), "brass",
                c=1.15, axis="x", corners="all")
         m.box(H, "verre_" + s, (xs_(5.1, 5.25)[0], 34.4, -15.2), (xs_(5.1, 5.25)[1], 36.8, -12.8), "glass")
+        if REFLETS:
+            # (1.54, A2f) reflet lumineux en haut à l'avant du verre : la nuit, en jeu, le coureur n'avait aucune lueur
+            m.box(H, "reflet_verre_" + s, (xs_(5.25, 5.31)[0], 36.0, -15.2), (xs_(5.25, 5.31)[1], 36.8, -14.4), "glow_shine")
         for nm, (y0, y1, z0, z1) in (("haut", (36.8, 37.3, -15.0, -13.0)), ("bas", (33.9, 34.4, -15.0, -13.0)),
                                      ("avant", (34.6, 36.6, -15.7, -15.2)), ("arriere", (34.6, 36.6, -12.8, -12.3))):
             m.box(H, "lunette_bord_%s_%s" % (nm, s), (xs_(5.1, 5.65)[0], y0, z0), (xs_(5.1, 5.65)[1], y1, z1), "brass")

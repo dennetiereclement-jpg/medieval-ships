@@ -66,6 +66,7 @@ LEVRE_GRISE = True    # lèvre du haut grise comme le museau (photo : les dents 
 # charnière (False : comme en 1.53)
 MACHOIRES = True
 JOUE_Y = 29.8        # bas de la joue (sous le coin arrière de la mâchoire, qui recule en s'ouvrant)
+PALAIS_Y = 33.35     # bas du palais (1.54.1 : 33.6, jour de 0,2 px au bout du museau bouche fermée ; 0,1 px au plus)
 BRAS_GAIN = (0.65, 0.6)  # bras ; avant-bras et mains gris-brun de la photo au lieu de presque noirs (gains fixes ; None : comme avant)
 POITRAIL_GRIS = 0.65  # poitrail gris (photo) au lieu d'une dalle brun sombre devant les cuisses (gain fixe ; None : comme avant)
 COU_GAIN = 0.58       # cou d'un gris plus sombre que la tête (photo ; gain fixe, None : celui du corps)
@@ -262,7 +263,7 @@ def build():
         m.box(jaw, "machoire_branche", (-2.7, 33.6, -15.8), (2.7, 35.4, -14.4), "fur", **BRUN)
         # palais rouge sombre sous la lèvre (bouche ouverte : on voit l'intérieur) ; joue grise de chaque côté, sur la
         # charnière, assez basse pour couvrir le joint jusqu'à 25° d'ouverture
-        m.box(head, "palais", (-1.8, 33.6, -30.3), (1.8, 34.9, -15.0), "flat", pal="a1_langue", tone=3)
+        m.box(head, "palais", (-1.8, PALAIS_Y, -30.3), (1.8, 34.9, -15.0), "flat", pal="a1_langue", tone=3)
         for s, k in SIDES:
             m.box(head, "joue_" + k, (min(s * 2.75, s * 3.45), JOUE_Y + 1.8, -17.6), (max(s * 2.75, s * 3.45), 35.4, -12.4),
                   "fur", **GRIS)
