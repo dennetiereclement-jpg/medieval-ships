@@ -9,13 +9,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assumptions;
@@ -34,55 +29,25 @@ import com.google.gson.JsonParser;
  * même jeu (0,6 px) et à la même tolérance (0,35 px de plus qu'au repos ; jamais l'attache) que l'outil. Aucun os ne doit
  * traverser un cube hors de lui (« frôler », dans le jeu, est permis, comme pour l'outil), ni être déjà dedans au repos.
  * <p>
- * Aucune monture n'a encore d'os {@code swing_} : le balayage est validé sur un modèle fait à la main (une lanterne qui ne
- * touche son poteau qu'en diagonale) et sur les lanternes des véhicules renommées à la volée ({@code lantern_} et
- * {@code crate} → {@code swing_}), comparées os par os à ce qu'a trouvé l'outil sur les mêmes modèles. Le Java fait foi ;
- * l'outil reste pour les équipes.
+ * 1.54.2 (R10) : les {@code lantern_*} restées lanternes (hors d'un {@code swing_*}) ne font plus que frémir
+ * ({@link MontureRig#LANTERN_MAX}) ; balayées dans ce petit cône, elles ne traversent pas non plus. La comparaison à l'outil
+ * se fait sur des modèles faits à la main, figés ici ({@link #BANC}) : une retouche de monture ne la fait plus sauter (la
+ * table de la 1.54.1, liée à l'empreinte de chaque modèle, sautait à chaque retouche). Le Java fait foi ; l'outil reste pour
+ * les équipes.
  */
 public class MontureSwingDegagementTest {
 	static final Path MODELS = MontureRouesTest.MODELS;
 
 	/**
-	 * La sortie de {@code swing_check.py --comme lantern_,crate} (réglages par défaut) sur les modèles de la 1.54.1, os par os :
-	 * cubes, attache, ce qui est déjà dedans au repos, la pire pose (profondeur, inclinaison, azimut, cube de l'os, cube touché,
-	 * son os), dès quelle inclinaison il frôle, traverse sur les axes et en diagonale. « M » : le modèle et le début de
-	 * l'empreinte SHA-256 du fichier mesuré (un modèle changé depuis n'est plus comparé : relancer l'outil).
+	 * La sortie de {@code swing_check.py} (réglages par défaut) sur les lanternes faites à la main de ce test
+	 * ({@link #lanterne}, écrites telles quelles en {@code .bbmodel}), os par os : cubes, attache, ce qui est déjà dedans au
+	 * repos, la pire pose (profondeur, inclinaison, azimut, cube de l'os, cube touché, son os), dès quelle inclinaison il frôle,
+	 * traverse sur les axes et en diagonale. Ces modèles ne changent pas avec les montures : la comparaison ne saute jamais.
 	 */
-	static final String[] OUTIL = {
-			"M chameau_vapeur 9360533754a87204",
-			"  lantern_2|17|a1|pire 1.28 25.0 300.0 lanterne_2_fond engrenage_r_dent0 gear_x_2|frole 10.0|axes 15.0|diag 15.0",
-			"  lantern_1|19|a1|pire 0.49 25.0 315.0 chainette_1_1 anneau head|frole 25.0|axes -|diag -",
-			"M chariot_bache 76569716a155d84f",
-			"  lantern_0|16|a1|pire 0.43 25.0 270.0 chapeau1 glow_verre3 glow_1|frole 10.0|axes -|diag -",
-			"  lantern_1|16|a1|pire 0.43 25.0 270.0 glow_verre3 chapeau1 lantern_0|frole 10.0|axes -|diag -",
-			"  lantern_2|16|a1|pire 0.43 25.0 270.0 glow_verre5 chapeau3 lantern_1|frole 10.0|axes -|diag -",
-			"  lantern_3|16|a1|pire 0.43 25.0 270.0 chapeau7 glow_verre9 glow_4|frole 10.0|axes -|diag -",
-			"  lantern_4|16|a1|pire 0.43 25.0 270.0 glow_verre9 chapeau7 lantern_3|frole 10.0|axes -|diag -",
-			"  lantern_5|16|a1|pire 0.43 25.0 270.0 glow_verre11 chapeau9 lantern_4|frole 10.0|axes -|diag -",
-			"M chariot_grue a6844c3ed2a6ed5f",
-			"  lantern_0|16|a1|pire 0.40 25.0 270.0 chapeau1 glow_verre3 glow_1|frole 10.0|axes -|diag -",
-			"  lantern_1|16|a1|pire 0.40 25.0 270.0 glow_verre3 chapeau1 lantern_0|frole 10.0|axes -|diag -",
-			"  lantern_2|16|a1|pire 0.40 25.0 270.0 chapeau5 glow_verre7 glow_3|frole 10.0|axes -|diag -",
-			"  lantern_3|16|a1|pire 0.40 25.0 270.0 glow_verre7 chapeau5 lantern_2|frole 10.0|axes -|diag -",
-			"  crate|41|a1|ok",
-			"M chariot_marchand 389c316786076a77",
-			"  lantern_0|9|a1|dedans 0.73 chapeau maillon_1 chain_0|pire 2.57 25.0 210.0 chapeau maillon_1 chain_0|frole 5.0|axes 5.0|diag 5.0",
-			"  lantern_1|9|a1|dedans 1.39 chapeau maillon_5 chain_1|pire 2.58 25.0 0.0 glow_verre maillon_4 chain_1|frole 5.0|axes 5.0|diag 5.0",
-			"M chariot_voile 6527fe96ecde3ba8",
-			"  lantern_0|9|a1|dedans 2.55 socle carter body|pire 3.52 25.0 75.0 socle carter body|frole 5.0|axes 5.0|diag 5.0",
-			"M charrette_voyage 64e4b023c90369ee",
-			"  lantern_0|16|a1|pire 0.66 25.0 90.0 chapeau1 equerre body|frole 5.0|axes 25.0|diag -",
-			"M diligence_imperiale 60f42427d641d0ca",
-			"  lantern_0|16|a1|pire 2.20 25.0 120.0 socle poteau body|frole 10.0|axes -|diag 15.0",
-			"  lantern_1|16|a1|pire 2.20 25.0 60.0 socle2 poteau6 body|frole 10.0|axes -|diag 15.0",
-			"  lantern_2|16|a1|pire 2.20 25.0 240.0 socle4 poteau1 body|frole 10.0|axes -|diag 15.0",
-			"  lantern_3|16|a1|pire 2.20 25.0 300.0 socle6 poteau7 body|frole 10.0|axes -|diag 15.0",
-			"M fourgon_blinde 2ff0116f9d312a1a",
-			"  lantern_0|16|a1|pire 2.65 25.0 135.0 socle angle body|frole 5.0|axes 25.0|diag 10.0",
-			"  lantern_1|16|a1|pire 2.65 25.0 225.0 socle2 angle2 body|frole 5.0|axes 25.0|diag 10.0",
-			"  lantern_2|16|a1|pire 1.15 25.0 195.0 socle5 cadre_guichet body|frole 20.0|axes 25.0|diag 25.0",
-			"M traineau_mecanique 43b6b000f886e7b6",
-			"  lantern_0|9|a1|dedans 0.82 socle mecanisme_arete_0 body|pire 6.28 25.0 165.0 socle mecanisme_z body|frole 5.0|axes 5.0|diag 5.0",
+	static final String[][] BANC = {
+			{"libre", "swing_0|3|a1|ok"},
+			{"poteau", "swing_0|3|a1|pire 1.39 25.0 135.0 corps poteau body|frole 10.0|axes -|diag 20.0"},
+			{"planche", "swing_0|3|a1|dedans 2.10 corps planche body|ok"},
 	};
 
 	static JsonObject json(Path p) throws IOException {
@@ -92,14 +57,6 @@ public class MontureSwingDegagementTest {
 	static List<Path> modeles() throws IOException {
 		try (Stream<Path> files = Files.list(MODELS)) {
 			return files.filter(p -> p.getFileName().toString().endsWith(".bbmodel")).sorted().toList();
-		}
-	}
-
-	static String empreinte(Path p) throws IOException {
-		try {
-			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(Files.readAllBytes(p))).substring(0, 16);
-		} catch (NoSuchAlgorithmException e) {
-			throw new IllegalStateException(e);
 		}
 	}
 
@@ -122,6 +79,24 @@ public class MontureSwingDegagementTest {
 		return n;
 	}
 
+	/** Les os {@code lantern_*} qui ne sont dans aucun {@code swing_*} : ceux qui frémissent d'eux-mêmes. */
+	static List<String> lanternesLibres(MontureVolumes m) {
+		List<String> out = new ArrayList<>();
+		for (MontureVolumes.Os b : m.bones) {
+			if (!b.name.startsWith("lantern_")) {
+				continue;
+			}
+			boolean porte = false;
+			for (int p = b.parent; p >= 0 && !porte; p = m.bones.get(p).parent) {
+				porte = m.bones.get(p).name.startsWith("swing_");
+			}
+			if (!porte) {
+				out.add(b.name);
+			}
+		}
+		return out;
+	}
+
 	// ------------------------------------------------------------------ les montures
 
 	@TestFactory
@@ -140,47 +115,55 @@ public class MontureSwingDegagementTest {
 				}
 			}));
 		}
-		if (tests.isEmpty()) {
-			tests.add(DynamicTest.dynamicTest("aucun os swing_ (1.54.1)", () -> {
-				// rien à balancer : le balayage est validé plus bas, sur un modèle fait à la main et des lanternes renommées
-			}));
-		}
+		assertFalse(tests.isEmpty(), "aucun os swing_ dans les montures (1.54.2 : le chariot marchand et le traîneau en ont)");
 		return tests.stream();
 	}
 
+	/**
+	 * 1.54.2 : chaque lanterne restée {@code lantern_*}, balayée dans le cône de son frémissement ({@link MontureRig#LANTERN_MAX}),
+	 * ne traverse rien de plus qu'au repos. Ce qui la touche déjà au repos (sa tige dans son chapeau) n'est pas son mouvement :
+	 * signalé, pas refusé.
+	 */
 	@TestFactory
-	Stream<DynamicTest> lesLanternesRenommeesDonnentCeQueTrouveLOutil() throws IOException {
-		Map<String, String> empreintes = new LinkedHashMap<>();
-		Map<String, List<String>> attendu = new LinkedHashMap<>();
-		String courant = null;
-		for (String l : OUTIL) {
-			if (l.startsWith("M ")) {
-				String[] t = l.split(" ");
-				courant = t[1];
-				empreintes.put(courant, t[2]);
-				attendu.put(courant, new ArrayList<>());
-			} else {
-				attendu.get(courant).add(l.strip());
-			}
-		}
+	Stream<DynamicTest> aucuneLanterneNeTraverseEnFremissant() throws IOException {
 		List<DynamicTest> tests = new ArrayList<>();
-		for (Map.Entry<String, List<String>> e : attendu.entrySet()) {
-			String id = e.getKey();
-			tests.add(DynamicTest.dynamicTest(id, () -> {
-				Path p = MODELS.resolve(id + ".bbmodel");
-				Assumptions.assumeTrue(Files.exists(p), id + " : modèle absent");
-				Assumptions.assumeTrue(empreintes.get(id).equals(empreinte(p)),
-						id + " : modèle changé depuis la mesure de swing_check.py : relancer l'outil (--comme lantern_,crate) et mettre OUTIL à jour");
-				JsonObject json = json(p);
-				assertTrue(renomme(json.getAsJsonArray("outliner")) > 0, id);
-				List<String> java = new ArrayList<>();
-				for (MontureVolumes.Rapport r : new MontureVolumes(json).balance()) {
-					java.add(r.resume().replace("swing_", ""));
+		for (Path p : modeles()) {
+			MontureVolumes m = new MontureVolumes(json(p));
+			List<String> libres = lanternesLibres(m);
+			if (libres.isEmpty()) {
+				continue;
+			}
+			tests.add(DynamicTest.dynamicTest(p.getFileName().toString(), () -> {
+				List<MontureVolumes.Rapport> res = m.balance(MontureVolumes.JEU, 24, 5, MontureRig.LANTERN_MAX, MontureVolumes.TOL,
+						libres.toArray(new String[0]));
+				int vues = 0;
+				for (MontureVolumes.Rapport r : res) {
+					if (!libres.contains(r.bone)) {
+						continue;
+					}
+					vues++;
+					System.out.println(p.getFileName() + " (" + MontureRig.LANTERN_MAX + "°) " + r.resume());
+					assertFalse(r.traverse(), p.getFileName() + " " + r.bone + " : traverse en frémissant (" + r.resume() + ")");
 				}
-				assertEquals(e.getValue(), java, id);
+				assertEquals(libres.size(), vues);
 			}));
 		}
+		assertFalse(tests.isEmpty());
 		return tests.stream();
+	}
+
+	@Test
+	void leJavaDonneCeQueTrouveLOutil() {
+		for (String[] b : BANC) {
+			JsonObject j = switch (b[0]) {
+				case "libre" -> lanterne(false, false);
+				case "poteau" -> lanterne(true, false);
+				default -> lanterne(false, true);
+			};
+			List<MontureVolumes.Rapport> r = new MontureVolumes(j).balance();
+			assertEquals(1, r.size(), b[0]);
+			assertEquals(b[1], r.get(0).resume(), b[0]);
+		}
 	}
 
 	@Test

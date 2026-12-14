@@ -29,6 +29,7 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.shape.VoxelShape;
 
 import fr.medievalships.client.model.MontureAllure;
@@ -36,6 +37,7 @@ import fr.medievalships.client.model.MontureRoues;
 import fr.medievalships.client.render.MontureModels;
 import fr.medievalships.core.ShipPose;
 import fr.medievalships.core.monture.MontureFiche;
+import fr.medievalships.core.monture.MontureFumeeVue;
 import fr.medievalships.core.monture.MontureMotion;
 import fr.medievalships.core.monture.MontureRoulement;
 import fr.medievalships.core.monture.MontureSettings;
@@ -558,13 +560,43 @@ public final class MontureClientFx {
 		double yawRad = Math.toRadians(m.getYaw());
 		// la fumée suit un peu la monture (la moitié de sa vitesse, blocs par tick) puis traîne derrière
 		double vx = -Math.sin(yawRad) * fwd * 0.5, vz = Math.cos(yawRad) * fwd * 0.5;
+		MontureFumeeVue vue = vuePilote(m, MontureFumeeVue.Genre.of(f.fumee()));
 		while (fx.smokeDebt >= 1) {
 			fx.smokeDebt -= 1;
 			double[] s = smokes.get(RANDOM.nextInt(smokes.size()));
 			double[] w = pose.toWorld(s[0] + (RANDOM.nextDouble() - 0.5) * 0.1, s[1], s[2] + (RANDOM.nextDouble() - 0.5) * 0.1);
 			double up = steam ? 0.06 + 0.05 * busy : 0.04 + 0.03 * busy;
-			world.addParticleClient(kind, w[0], w[1], w[2], vx + (RANDOM.nextDouble() - 0.5) * 0.02, up, vz + (RANDOM.nextDouble() - 0.5) * 0.02);
+			double px = vx + (RANDOM.nextDouble() - 0.5) * 0.02, pz = vz + (RANDOM.nextDouble() - 0.5) * 0.02;
+			if (vue != null) {
+				double[] t = vue.tir(w[0], w[1], w[2], px, up, pz);
+				if (t == null) {
+					continue;
+				}
+				px = t[0];
+				up = t[1];
+				pz = t[2];
+			}
+			world.addParticleClient(kind, w[0], w[1], w[2], px, up, pz);
 			particles++;
 		}
+	}
+
+	/**
+	 * 1.54.2 (équipe R) : chez le joueur qui pilote {@code m}, et seulement chez lui, ce qui garde sa fumée loin de sa caméra
+	 * ({@link MontureFumeeVue}) ; null chez les autres (passagers, passants : la fumée comme avant). La caméra n'est pas
+	 * touchée : on lit seulement où elle est.
+	 */
+	@Nullable
+	static MontureFumeeVue vuePilote(MontureEntity m, MontureFumeeVue.Genre genre) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (mc.player == null || !m.isDriver(mc.player) || mc.gameRenderer == null || mc.gameRenderer.getCamera() == null) {
+			return null;
+		}
+		Vec3d eye = mc.gameRenderer.getCamera().getCameraPos();
+		Vec3d focus = m.cameraFocus(1f);
+		double yawRad = Math.toRadians(m.getYaw()), fwd = m.forwardSpeed();
+		double[] vitesse = {-Math.sin(yawRad) * fwd, 0, Math.cos(yawRad) * fwd};
+		double[] cote = {Math.cos(yawRad), Math.sin(yawRad)};
+		return new MontureFumeeVue(genre, new double[] {eye.x, eye.y, eye.z}, vitesse, cote, MontureFumeeVue.rayon(eye.distanceTo(focus)));
 	}
 }

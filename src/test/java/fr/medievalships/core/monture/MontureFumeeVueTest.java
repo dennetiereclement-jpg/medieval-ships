@@ -1,0 +1,199 @@
+package fr.medievalships.core.monture;
+
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+
+import fr.medievalships.core.VehicleFraming;
+
+/**
+ * 1.54.2 (équipe R) : la fumée ne passe plus devant la caméra de celui qui pilote ({@link MontureFumeeVue}).
+ * <p>
+ * Chaque monture qui fume, dans son repère (l'avant vers +z), roule tout droit à l'arrêt, au pas et à sa course. La caméra
+ * est placée comme celle du pilotage la place : derrière le point visé, à la distance et à la hauteur de la fiche (réglages
+ * par défaut, sans zoom). La fumée naît à ses repères {@code smoke_*} comme {@code MontureClientFx} la fait naître (la moitié
+ * de la vitesse de la monture, un écart au hasard, la montée selon l'effort), les jets de vapeur comme
+ * {@code MontureVieClient} les fait jaillir.
+ */
+public class MontureFumeeVueTest {
+	static final Path FICHES = Path.of("src/main/resources/data/medievalships/montures");
+	static final Path MODELS = Path.of("src/main/resources/assets/medievalships/models/entity/montures");
+	/** Les deux montures que V1 a vues enfumer la caméra. */
+	static final String[] VUES_PAR_V1 = {"loup_vapeur", "fourgon_blinde"};
+
+	/** Une monture qui fume, posée à l'origine, et la caméra de pilotage derrière elle. */
+	record Scene(String id, MontureFiche fiche, List<double[]> smokes, double[] eye, double[] focus, double walk, double top) {
+		double visee() {
+			return Math.sqrt(Math.pow(eye[0] - focus[0], 2) + Math.pow(eye[1] - focus[1], 2) + Math.pow(eye[2] - focus[2], 2));
+		}
+	}
+
+	static List<Scene> scenes() throws IOException {
+		List<Scene> out = new ArrayList<>();
+		try (Stream<Path> files = Files.list(FICHES)) {
+			for (Path p : files.sorted().toList()) {
+				String id = p.getFileName().toString().replace(".json", "");
+				MontureFiche f = MontureFiche.parse(id, Files.readString(p, StandardCharsets.UTF_8));
+				if (f.fumee() == null || "aucune".equals(f.fumee())) {
+					continue;
+				}
+				MontureModelInfo info = MontureModelInfo.parse(Files.readString(MODELS.resolve(id + ".bbmodel"), StandardCharsets.UTF_8), f.echelle());
+				if (info.smokes().isEmpty()) {
+					continue;
+				}
+				MontureMotion.Params s = MontureMotion.Params.of(f, f.vitesse(), info, null, null, null);
+				// le point visé et la caméra : MontureEntity#focusLocal et #cameraFraming (réglages par défaut)
+				double[] b = s.boxes.get(0);
+				double cz = (b[2] + b[5]) / 2, h = b[4], half = (b[5] - b[2]) / 2;
+				double[] seat = info.seat(0) != null ? info.seat(0) : new double[] {0, f.hauteur() * 0.75, 0};
+				double[] focus = {0, Math.max(seat[1] + 1.2, h * 0.6), cz};
+				double d = Math.max(f.camera().distance(), half + 2.0), hh = Math.max(0.3, f.camera().hauteur());
+				VehicleFraming.Framing fr = VehicleFraming.fromRadius(Math.hypot(d, hh), Math.toDegrees(Math.atan2(hh, d)), 1, 1);
+				double[] eye = {0, focus[1] + fr.height(), focus[2] - fr.distance()};
+				out.add(new Scene(id, f, info.smokes(), eye, focus, s.walk, s.top));
+			}
+		}
+		return out;
+	}
+
+	/** Ce qu'une monture fait de sa fumée à une vitesse : la plus courte approche avant et après, ce qui a changé. */
+	record Bilan(double avant, double apres, int telles, int detournees, int effacees, int total) {
+		double partEffacee() {
+			return total == 0 ? 0 : (double) effacees / total;
+		}
+	}
+
+	/**
+	 * {@code n} particules de cheminée (comme {@code MontureClientFx#smoke}) ou de jet ({@code MontureVieClient#steam}) à
+	 * {@code speed} blocs par tick, pilotée ({@code vue}) ou non.
+	 */
+	static Bilan fume(Scene sc, double speed, boolean jet, int n, long seed) {
+		Random r = new Random(seed);
+		MontureFumeeVue.Genre g = jet ? MontureFumeeVue.Genre.NUAGE : MontureFumeeVue.Genre.of(sc.fiche.fumee());
+		double[] vm = {0, 0, speed};
+		MontureFumeeVue vue = new MontureFumeeVue(g, sc.eye, vm, new double[] {1, 0}, MontureFumeeVue.rayon(sc.visee()));
+		double busy = Math.min(1, Math.abs(speed) / Math.max(1e-3, sc.top));
+		boolean steam = g == MontureFumeeVue.Genre.NUAGE;
+		double avant = Double.POSITIVE_INFINITY, apres = Double.POSITIVE_INFINITY;
+		for (int i = 0; i < n; i++) {
+			double[] s = sc.smokes.get(r.nextInt(sc.smokes.size()));
+			double px = s[0] + (r.nextDouble() - 0.5) * 0.1, py = s[1], pz = s[2] + (r.nextDouble() - 0.5) * 0.1;
+			double vx, vy, vz;
+			if (jet) {
+				vx = (r.nextDouble() - 0.5) * 0.08;
+				vy = 0.12 + r.nextDouble() * 0.06;
+				vz = (r.nextDouble() - 0.5) * 0.08;
+			} else {
+				vx = (r.nextDouble() - 0.5) * 0.02;
+				vy = steam ? 0.06 + 0.05 * busy : 0.04 + 0.03 * busy;
+				vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
+			}
+			avant = Math.min(avant, vue.approche(px, py, pz, vx, vy, vz));
+			double[] t = vue.tir(px, py, pz, vx, vy, vz);
+			if (t != null) {
+				apres = Math.min(apres, vue.approche(px, py, pz, t[0], t[1], t[2]));
+			}
+		}
+		return new Bilan(avant, apres, vue.telles, vue.detournees, vue.effacees, n);
+	}
+
+	@Test
+	void lesMonturesQuiFumentSontToutesVues() throws IOException {
+		List<String> ids = scenes().stream().map(Scene::id).toList();
+		for (String id : new String[] {"chameau_vapeur", "chariot_grue", "fourgon_blinde", "locomobile", "loup_vapeur", "moto_vapeur", "sanglier_mecanique",
+				"smilodon_vapeur", "tortue_mecanique", "triceratops_mecanique"}) {
+			assertTrue(ids.contains(id), id + " : ne fume plus ? " + ids);
+		}
+	}
+
+	@Test
+	void leDefautVuParV1EstReproduit() throws IOException {
+		// sans la correction, à leur course, leur fumée passe tout près de la caméra
+		for (Scene sc : scenes()) {
+			for (String id : VUES_PAR_V1) {
+				if (sc.id.equals(id)) {
+					Bilan b = fume(sc, sc.top, false, 400, 1);
+					assertTrue(b.avant < MontureFumeeVue.rayon(sc.visee()), id + " : " + b);
+				}
+			}
+		}
+	}
+
+	@Test
+	void aucuneFumeeNePasseDevantLaCamera() throws IOException {
+		StringBuilder log = new StringBuilder();
+		for (Scene sc : scenes()) {
+			double rayon = MontureFumeeVue.rayon(sc.visee());
+			for (double speed : new double[] {0, sc.walk, (sc.walk + sc.top) / 2, sc.top}) {
+				for (boolean jet : new boolean[] {false, true}) {
+					Bilan b = fume(sc, speed, jet, 400, 7);
+					log.append(String.format(Locale.ROOT, "%-22s %s %.3f b/t  rayon %.2f  avant %.2f  après %.2f  telles %d, détournées %d, effacées %d%n", sc.id,
+							jet ? "jet    " : "cheminée", speed, rayon, b.avant, b.apres, b.telles, b.detournees, b.effacees));
+					assertTrue(b.apres >= rayon - 1e-9, sc.id + " " + speed + " : " + b);
+					// la fumée reste visible : elle est détournée plus souvent qu'effacée
+					assertTrue(b.partEffacee() <= 0.25, sc.id + " " + speed + (jet ? " jet" : "") + " : " + b + "\n" + log);
+				}
+			}
+		}
+		System.out.print(log);
+	}
+
+	@Test
+	void aLArretRienNeChange() throws IOException {
+		// la fumée monte droit, loin derrière elle : le pilote la voit comme les autres
+		for (Scene sc : scenes()) {
+			Bilan b = fume(sc, 0, false, 200, 3);
+			assertEquals(b.total, b.telles, sc.id + " : " + b);
+		}
+	}
+
+	@Test
+	void leTirGardeCeQuiPasseLoin() {
+		MontureFumeeVue v = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, new double[] {0, 3, -6}, new double[] {0, 0, 0.3}, new double[] {1, 0}, 2);
+		// une particule qui part devant, vers le haut : loin de l'œil, sa vitesse ne change pas
+		assertArrayEquals(new double[] {0, 0.3, 0.6}, v.tir(0, 2, 2, 0, 0.3, 0.6), 0);
+		// une particule lâchée sur le chemin de l'œil : détournée, puis loin de lui
+		double[] t = v.tir(0, 3, -3, 0, 0.02, 0);
+		assertNotNull(t);
+		assertTrue(v.approche(0, 3, -3, t[0], t[1], t[2]) >= 2);
+		assertEquals(1, v.telles);
+		assertEquals(1, v.detournees);
+		// une particule née dans l'œil : rien ne l'en éloigne assez vite, elle ne naît pas
+		assertNull(v.tir(0, 3, -6, 0, 0, 0));
+		assertEquals(1, v.effacees);
+	}
+
+	@Test
+	void lApprocheSuitLOeilQuiAvance() {
+		// l'œil 5 blocs derrière, la monture à 0,25 bloc par tick, la particule immobile (sans frottement qui compte) : l'œil
+		// la traverse
+		MontureFumeeVue v = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, new double[] {0, 0, -5}, new double[] {0, 0, 0.25}, new double[] {1, 0}, 1);
+		assertEquals(0, v.approche(0, 0, 0, 0, 0, 0), 1e-9);
+		// l'œil immobile : la particule qui s'en va s'en éloigne
+		MontureFumeeVue w = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, new double[] {0, 0, -5}, new double[] {0, 0, 0}, new double[] {1, 0}, 1);
+		assertEquals(5, w.approche(0, 0, 0, 0, 0, 0.1), 1e-9);
+		// la fumée monte d'elle-même : 0,004 bloc par tick par tick, freinée
+		MontureFumeeVue s = new MontureFumeeVue(MontureFumeeVue.Genre.FUMEE, new double[] {0, 10, 0}, new double[] {0, 0, 0}, new double[] {1, 0}, 1);
+		assertTrue(s.approche(0, 0, 0, 0, 0, 0) < 10);
+		assertEquals(MontureFumeeVue.RAYON_MIN, MontureFumeeVue.rayon(1), 0);
+		assertEquals(MontureFumeeVue.RAYON_MAX, MontureFumeeVue.rayon(100), 0);
+		assertEquals(0.35 * 7, MontureFumeeVue.rayon(7), 1e-12);
+		assertEquals(MontureFumeeVue.Genre.NUAGE, MontureFumeeVue.Genre.of("vapeur"));
+		assertEquals(MontureFumeeVue.Genre.FUMEE, MontureFumeeVue.Genre.of("fumee"));
+		assertEquals(MontureFumeeVue.Genre.GROSSE_FUMEE, MontureFumeeVue.Genre.of("noire"));
+	}
+}

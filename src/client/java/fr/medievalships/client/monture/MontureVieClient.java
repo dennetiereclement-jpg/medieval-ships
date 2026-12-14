@@ -31,9 +31,11 @@ import net.minecraft.util.math.Vec3d;
 
 import fr.medievalships.MedievalShips;
 import fr.medievalships.client.caravan.CaravanBondClient;
+import fr.medievalships.client.model.MontureGueule;
 import fr.medievalships.client.model.MontureRig;
 import fr.medievalships.core.caravan.CaravanSlope;
 import fr.medievalships.core.monture.MontureFiche;
+import fr.medievalships.core.monture.MontureFumeeVue;
 import fr.medievalships.core.monture.MontureMotion;
 import fr.medievalships.core.monture.MontureNourriture;
 import fr.medievalships.core.monture.MontureSettings;
@@ -84,6 +86,8 @@ public final class MontureVieClient {
 		double ford;
 		int reposIn = 200 + RANDOM.nextInt(400);
 		int splashIn;
+		/** 1.54.2 : la chaleur du lieu (0..1, lissée ; NaN : pas encore lue), {@link MontureGueule#chaleur}. */
+		double chaleur = Double.NaN;
 	}
 
 	private MontureVieClient() {
@@ -196,6 +200,11 @@ public final class MontureVieClient {
 			boolean wet = world.getFluidState(BlockPos.ofFloored(m.getX(), m.getY() + 0.1, m.getZ())).isIn(FluidTags.WATER)
 					&& !world.getFluidState(BlockPos.ofFloored(m.getX(), m.getY() + 1.2, m.getZ())).isIn(FluidTags.WATER);
 			v.ford += ((wet ? 1 : 0) - v.ford) * 0.5;
+		}
+		// 1.54.2 : la chaleur du lieu (le loup et le smilodon halètent dans le désert), lue toutes les deux secondes
+		if (Double.isNaN(v.chaleur) || m.age % 40 == 0) {
+			double chaud = MontureGueule.chaleur(world.getBiome(BlockPos.ofFloored(m.getX(), m.getY() + 1, m.getZ())).value().getTemperature());
+			v.chaleur = Double.isNaN(v.chaleur) ? chaud : v.chaleur + (chaud - v.chaleur) * 0.25;
 		}
 		long t = m.zCueTime();
 		if (t != v.seenTime) {
@@ -419,11 +428,16 @@ public final class MontureVieClient {
 			return;
 		}
 		List<double[]> smokes = e.info().smokes();
+		// 1.54.2 (équipe R) : chez le pilote, les jets ne passent pas devant sa caméra (MontureFumeeVue)
+		MontureFumeeVue vue = MontureClientFx.vuePilote(m, MontureFumeeVue.Genre.NUAGE);
 		for (int i = 0; i < n; i++) {
 			double[] s = smokes.get(RANDOM.nextInt(smokes.size()));
 			Vec3d w = m.localToWorld(new Vec3d(s[0], s[1], s[2]), 1f);
-			world.addParticleClient(ParticleTypes.CLOUD, w.x, w.y, w.z, (RANDOM.nextDouble() - 0.5) * 0.08, 0.12 + RANDOM.nextDouble() * 0.06,
-					(RANDOM.nextDouble() - 0.5) * 0.08);
+			double[] v = {(RANDOM.nextDouble() - 0.5) * 0.08, 0.12 + RANDOM.nextDouble() * 0.06, (RANDOM.nextDouble() - 0.5) * 0.08};
+			if (vue != null && (v = vue.tir(w.x, w.y, w.z, v[0], v[1], v[2])) == null) {
+				continue;
+			}
+			world.addParticleClient(ParticleTypes.CLOUD, w.x, w.y, w.z, v[0], v[1], v[2]);
 			particles++;
 		}
 	}
@@ -454,5 +468,6 @@ public final class MontureVieClient {
 		r.elan = MontureSignal.boosting(m.zEtat()) ? 1 : 0;
 		r.slope = v == null ? 0 : v.slope.grade();
 		r.ford = v == null ? 0 : v.ford;
+		r.chaleur = v == null || Double.isNaN(v.chaleur) ? 0 : v.chaleur;
 	}
 }
