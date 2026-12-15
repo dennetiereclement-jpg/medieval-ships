@@ -130,7 +130,7 @@ public final class MontureRig {
 		 */
 		public boolean terrain;
 		/**
-		 * 1.54.17 (R24) : la monture prend son allure d'escalier sur un escalier pris de face ({@link MontureAllure.Moteur#measure}) :
+		 * 1.54.18 (R24) : la monture prend son allure d'escalier sur un escalier pris de face ({@link MontureAllure.Moteur#measure}) :
 		 * le rendu le demande pour la monture elle-même, pas pour un véhicule ni pour ses animaux attelés (non par défaut : rien
 		 * ne change). Jamais copié ({@link #copyFrom}).
 		 */

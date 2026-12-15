@@ -25,7 +25,7 @@ import fr.medievalships.client.model.MontureAllureTest.Bete;
  * 4 px sur la marche, à 30, 60 et 144 images par seconde, et les demi-blocs (dalle, neige, tapis, chemin de terre, escalier de
  * face et de biais). 1.54.10 (R15) : le temps sans aucun pied posé (sur le plat, jamais au pas ni au trot ; sur la marche, la
  * dalle et l'escalier, des bornes qui ne doivent pas reculer), l'escalier aussi à 30° et à 30 et 144 images par seconde.
- * 1.54.17 (R24) : l'allure d'escalier ({@link MontureAllure#PITCH_ESC}) : sur l'escalier de face, au pas, jamais plus de 0,3 s
+ * 1.54.18 (R24) : l'allure d'escalier ({@link MontureAllure#PITCH_ESC}) : sur l'escalier de face, au pas, jamais plus de 0,3 s
  * sans aucun pied posé à 60 et 144 images par seconde, le corps ne penche pas plus vite que {@link MontureAllure#ESC_VTANG} ;
  * ailleurs (le plat, les pentes douces, la marche, la dalle, l'escalier de biais), les mêmes poses au bit près.
  */
@@ -66,12 +66,12 @@ public class MontureMarcheTest {
 	static final double SANS_PIED_MARCHE = 0.65, SANS_PIED_DALLE = 0.7, SANS_PIED_ESCALIER = 2.0;
 	/**
 	 * 1.54.10 (R15) : la part du temps sans aucun pied posé sur l'escalier de face, en moyenne sur les dix animaux, au pas et au
-	 * trot (mesuré : 20 et 49 %). Le but (moins de 10 %) n'est pas atteint. 1.54.17 (R24) : avec l'allure d'escalier, 8,7 et
-	 * 24,1 %.
+	 * trot (mesuré : 20 et 49 %). Le but (moins de 10 %) n'est pas atteint. 1.54.18 (R24) : avec l'allure d'escalier, 8,7 et
+	 * 24,1 % ; R24b : 9,0 et 22,1 %.
 	 */
 	static final double SANS_PIED_FACE_PAS = 0.12, SANS_PIED_FACE_TROT = 0.30;
 	/**
-	 * 1.54.17 (R24) : sur l'escalier de face, au pas, à 60 et 144 images par seconde, le plus long moment sans aucun pied posé (s),
+	 * 1.54.18 (R24) : sur l'escalier de face, au pas, à 60 et 144 images par seconde, le plus long moment sans aucun pied posé (s),
 	 * en montée comme en descente, pour les dix animaux (avant : jusqu'à 1,38 s ; après : 0,29 s au plus).
 	 */
 	static final double SANS_PIED_FACE_PAS_MAX = 0.3;
@@ -86,7 +86,7 @@ public class MontureMarcheTest {
 	 * Ce qu'une course a donné : le plus haut au-dessus du sol et le plus profond dans le bloc (px), leurs parts, et l'écart
 	 * le plus grand du corps à sa hauteur moyenne sur un quart de seconde (px : un corps qui monte par à-coups). 1.54.10 (R15) :
 	 * la part du temps sans aucun pied posé sur l'obstacle (la monture entre 5 et 17 blocs), et le plus long moment sans aucun
-	 * pied posé (s, hors du départ). 1.54.17 (R24) : le plus grand tangage du corps (degrés), le plus vite qu'il a changé
+	 * pied posé (s, hors du départ). 1.54.18 (R24) : le plus grand tangage du corps (degrés), le plus vite qu'il a changé
 	 * (degrés/s), et le plus fort de l'allure d'escalier ({@link MontureAllure.Pieds#esc}), hors du départ.
 	 */
 	record Bilan(double flotte, double entre, int n, int nFlotte, int nEntre, double saccade, double vol, double volMax, double tangage, double vTangage,
@@ -161,19 +161,19 @@ public class MontureMarcheTest {
 	 * la monture suit le plus haut sol sous ses pieds au repos (comme {@link MontureTerrainTest#run}), et chaque image se fait
 	 * dans l'ordre du rendu (la distance, puis la mesure du sol, puis les pieds). Chaque pied posé : sa semelle par rapport au
 	 * sol sous elle ({@link #sole}). Hors du départ et des sauts. 1.54.10 (R15) : le temps sans aucun pied posé
-	 * ({@link Bilan#vol}, {@link Bilan#volMax}). 1.54.17 (R24) : l'allure d'escalier permise, comme pour une monture en jeu.
+	 * ({@link Bilan#vol}, {@link Bilan#volMax}). 1.54.18 (R24) : l'allure d'escalier permise, comme pour une monture en jeu.
 	 */
 	static Bilan run(Bete b, DoubleBinaryOperator sol, double ratio, double fps) {
 		return run(b, sol, ratio, fps, true, null);
 	}
 
-	/** 1.54.17 (R24) : chaque image d'une course ({@link #run}), après la pose. */
+	/** 1.54.18 (R24) : chaque image d'une course ({@link #run}), après la pose. */
 	interface Image {
 		void voir(MontureRig.State s, BbModel.Pose pose, boolean on, double[] tp);
 	}
 
 	/**
-	 * 1.54.17 (R24) : {@link #run}, l'allure d'escalier permise ou non ({@link MontureRig.State#escalier} : une monture, pas un
+	 * 1.54.18 (R24) : {@link #run}, l'allure d'escalier permise ou non ({@link MontureRig.State#escalier} : une monture, pas un
 	 * véhicule), et chaque image montrée à {@code image} s'il y en a une.
 	 */
 	static Bilan run(Bete b, DoubleBinaryOperator sol, double ratio, double fps, boolean escalier, Image image) {
@@ -456,7 +456,7 @@ public class MontureMarcheTest {
 	 * hauteur moyenne sur un quart de seconde (avant : jusqu'à 7,1 px ; après : 5,9 px au plus). 1.54.10 (R15) : aussi de biais
 	 * à 30° (pas plus de deux pieds sur cent à plus de 4 px : un smilodon au trot, 5,3 px, 1,4 %), et à 30 et 144 images par
 	 * seconde (les pieds posés mesurés comptés selon les images) ; le temps sans aucun pied posé ({@link #SANS_PIED_ESCALIER},
-	 * {@link #SANS_PIED_FACE_PAS}, {@link #SANS_PIED_FACE_TROT}). Les 180 courses en parallèle. 1.54.17 (R24) : de face, l'allure
+	 * {@link #SANS_PIED_FACE_PAS}, {@link #SANS_PIED_FACE_TROT}). Les 180 courses en parallèle. 1.54.18 (R24) : de face, l'allure
 	 * d'escalier installée (à plus de 90 %), le corps penché de {@link MontureAllure#PITCH_ESC} au plus et jamais plus vite que
 	 * {@link MontureAllure#ESC_VTANG} (avant : jusqu'à 380°/s au pas, 580 au trot), et au pas, à 60 et 144 images par seconde,
 	 * {@link #SANS_PIED_FACE_PAS_MAX} au plus sans aucun pied posé ; de biais, aucune allure d'escalier (les mêmes poses
@@ -513,7 +513,7 @@ public class MontureMarcheTest {
 	}
 
 	/**
-	 * 1.54.17 (R24) : hors de l'escalier de face, l'allure d'escalier ne change rien : les dix animaux, au pas et au trot, à 30,
+	 * 1.54.18 (R24) : hors de l'escalier de face, l'allure d'escalier ne change rien : les dix animaux, au pas et au trot, à 30,
 	 * 60 et 144 images par seconde, sur le plat, une pente douce (14°), un escalier de dalles (une pente de 27°), la marche, la
 	 * dalle, la neige et l'escalier pris de biais à 30° et 45° : les mêmes poses (os, pieds, corps), image par image, au bit
 	 * près, qu'elle soit permise ou non (un véhicule ne l'a jamais), et elle ne s'installe jamais.

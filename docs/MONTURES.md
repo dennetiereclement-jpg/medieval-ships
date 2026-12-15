@@ -1184,7 +1184,7 @@ les pieds de derrière touchent encore la marche d'en bas, le corps devrait desc
 les deux : un pied attend en l'air, ou se lève parce que sa patte ne l'atteint plus. Au trot, deux pieds seulement portent
 l'animal, et chaque attente le laisse sans appui. Les butées viennent du contrat des modèles (`LEG_MAX`, `KNEE_MAX`).
 
-*1.54.17 (R24) : l'escalier de face a désormais sa propre allure : voir « L'allure d'escalier » plus bas.*
+*1.54.18 (R24) : l'escalier de face a désormais sa propre allure : voir « L'allure d'escalier » plus bas.*
 
 **Ce qui a été essayé et rejeté** (mesuré sur les mêmes courses) :
 
@@ -1215,7 +1215,7 @@ l'escalier de face au trot, un pied levé sur dix (en images) est à plus de 4 p
   - de face, en moyenne sur les animaux, sans pied posé au plus 24 % du temps au pas (20,2 %) et 54 % au trot (49,4 %).
 - Les bornes de 1.54.8 ne reculent pas : la marche à moins de 4,5 px, l'escalier à moins de 6 px.
 
-### L'allure d'escalier (1.54.17, R24)
+### L'allure d'escalier (1.54.18, R24)
 
 R15 et R23 l'ont montré : sur l'escalier de face, la pente (45°) est plus raide que le tangage permis au corps (30°), et
 chaque patte n'a que quelques centièmes de bloc où se poser. R24 relâche le tangage **sur l'escalier seulement**, et lui
@@ -1266,56 +1266,102 @@ véhicule ni ses animaux attelés : c'est `MontureRig.State#escalier`, que le re
     (`ESC_ECART_MONTEE`), ni sous leur écart au plat s'il est plus petit.
 
 **Mesures.** Les dix animaux, escalier de face (montée de 6 à 10 blocs, palier, descente de 12 à 16). Voici le plus long
-moment sans aucun pied posé au pas, en secondes, avant (1.54.16) → après :
+moment sans aucun pied posé au pas, en secondes, avant (1.54.16) → après (1.54.18, avec R24b) :
 
 | Animal | Montée, 60 i/s | Montée, 144 i/s | Descente, 60 i/s | Descente, 144 i/s |
 | --- | --- | --- | --- | --- |
 | cheval | 0,30 → 0,13 | 0,60 → 0,19 | 0,60 → 0,25 | 0,59 → 0,18 |
-| sanglier | 0,43 → 0,22 | 0,40 → 0,22 | 0,32 → 0,17 | 0,31 → 0,19 |
-| loup | 0,18 → 0,05 | 0,17 → 0,11 | 0,42 → 0,18 | 0,40 → 0,18 |
-| smilodon | 0,10 → 0,12 | 0,07 → 0,28 | 0,23 → 0,02 | 0,74 → 0,01 |
-| ours | 0,63 → 0,08 | 1,38 → 0,13 | 0,35 → 0,05 | 0,28 → 0,16 |
-| tricératops | 0,55 → 0,13 | 0,54 → 0,26 | 0,30 → 0,02 | 0,31 → 0,02 |
-| chameau | 0,38 → 0,13 | 0,24 → 0,00 | 0,42 → 0,02 | 0,41 → 0,03 |
+| sanglier | 0,43 → 0,15 | 0,40 → 0,22 | 0,32 → 0,23 | 0,31 → 0,15 |
+| loup | 0,18 → 0,05 | 0,17 → 0,11 | 0,42 → 0,20 | 0,40 → 0,23 |
+| smilodon | 0,10 → 0,12 | 0,07 → 0,28 | 0,23 → 0,02 | 0,74 → 0,17 |
+| ours | 0,63 → 0,08 | 1,38 → 0,13 | 0,35 → 0,15 | 0,28 → 0,16 |
+| tricératops | 0,55 → 0,13 | 0,54 → 0,26 | 0,30 → 0,02 | 0,31 → 0,06 |
+| chameau | 0,38 → 0,13 | 0,24 → 0,00 | 0,42 → 0,02 | 0,41 → 0,15 |
 | raptor | 0,27 → 0,22 | 0,25 → 0,22 | 0,32 → 0,27 | 0,67 → 0,29 |
 | coureur | 0,18 → 0,17 | 0,29 → 0,15 | 0,22 → 0,27 | 1,15 → 0,26 |
-| tortue | 0,17 → 0,02 | 0,15 → 0,06 | 0,23 → 0,12 | 0,22 → 0,09 |
+| tortue | 0,17 → 0,07 | 0,15 → 0,06 | 0,23 → 0,12 | 0,22 → 0,09 |
 | **pire** | 0,63 → 0,22 | 1,38 → 0,28 | 0,60 → 0,27 | 1,15 → 0,29 |
 
 Les autres mesures :
 
-- **au trot**, le pire passe de 0,73 à 0,53 s (montée, 60 i/s), de 0,90 à 0,43 s (montée, 144 i/s), de 1,30 à 0,42 s
+- **au trot**, le pire passe de 0,73 à 0,53 s (montée, 60 i/s), de 0,90 à 0,43 s (montée, 144 i/s), de 1,30 à 0,35 s
   (descente, 60 i/s) et de 1,31 à 0,45 s (descente, 144 i/s). Le chameau monte moins bien (0,30 → 0,53 s à 60 i/s) ;
 - **à 30 images par seconde**, sur toute la course : 0,63 → 0,47 s au pas (le coureur), 1,33 → 0,47 s au trot (le chameau) ;
-- **la part du temps sans pied posé** sur l'escalier de face, en moyenne : 20,2 → 8,7 % au pas, 49,4 → 24,1 % au trot ;
+- **la part du temps sans pied posé** sur l'escalier de face, en moyenne : 20,2 → 9,0 % au pas, 49,4 → 22,1 % au trot ;
 - **le corps penche** de 36,5° au plus, et jamais plus vite que 150°/s ;
-- **les pieds posés** restent à moins de 6 px du sol (5,7 px au-dessus, 5,8 px dedans au pire) ;
-- **le corps** reste à moins de 5,3 px de sa hauteur moyenne sur un quart de seconde.
+- **les pieds posés** restent à moins de 6 px du sol (5,8 px au-dessus, 5,6 px dedans au pire) ;
+- **le corps** reste à moins de 5,2 px de sa hauteur moyenne sur un quart de seconde.
 
 *Les pattes qui se traversent.* Sur les huit quadrupèdes, toutes les images de l'escalier de face sont passées au contrôle
 des cubes de R19 (deux pattes qui s'enfoncent de plus de 0,35 px au-delà du repos) : 30, 60 et 144 images par seconde, au
-pas et au trot. Avant → après :
+pas et au trot. Avant (1.54.16) → R24 → R24b :
 
 - **du même côté** (avant et arrière) : une image à 0,51 px (le sanglier, en descente, à 30 i/s) → une image à 0,40 px (le
-  sanglier, à l'entrée de la montée, à 144 i/s) ;
-- **d'un côté à l'autre** : 98 images, 4,82 px au pire → 89 images, 3,44 px au pire. Ces croisements viennent de l'écart
-  des pattes (jusqu'à 35°) et existaient avant. Ils reculent chez le chameau, le loup, le smilodon et le tricératops. Ils
-  augmentent chez le cheval (3 images à 2,70 px → 20 images à 3,28 px, les pattes arrière en descente) et chez l'ours
-  (13 → 26 images, 3,44 px au pire) ;
+  sanglier, à l'entrée de la montée, à 144 i/s) → aucune ;
+- **d'un côté à l'autre** : 98 images, 4,82 px au pire → 89 images, 3,44 px → une image à 0,42 px (les pieds avant du
+  chameau, en montée, au trot, à 30 i/s). Ces croisements venaient de l'écart des pattes (jusqu'à 35°) et existaient avant.
+  R24 les augmentait chez le cheval (3 → 20 images, les pattes arrière en descente) et chez l'ours (13 → 26) ; R24b n'en
+  laisse aucun, à l'un comme à l'autre ;
 - **les bipèdes** (raptor, coureur) : aucun croisement, avant comme après ;
 - **le contrôle statique de R19**, aux butées : les modèles et les butées ne changent pas, ses résultats non plus.
   `swing_check` et `jaw_check` ne changent pas non plus.
 
-*Ce qui reste.* Sur les mêmes images (huit quadrupèdes) :
+#### Moins de pattes qui sautent (1.54.18, R24b)
 
-- **des pattes qui sautent d'une image à l'autre**, de plus de 25° puis retour : 137 → 246 fois. La tortue en compte la
-  plupart (43 → 105) : en descente, ses pattes avant, en butée, ne suivent pas le corps penché à 36,5° ;
-- **des pieds qui tremblent**, de plus de 2 px puis retour : 219 → 263 fois ;
-- **des pieds posés une seule image** : 39 → 65 fois ;
-- **le raptor, au trot, à 144 i/s**, en haut de la descente : une patte levée loin derrière vise 25 px au-dessus de son
-  pied et bat de côté, jusqu'à 14 px d'une image à l'autre, pendant quelques images.
+R24 tenait les 0,3 s, mais les pattes sautaient deux fois plus qu'avant (246 fois au lieu de 137, la tortue 105 au lieu de
+43). Les trois quarts de ces sauts venaient de la patte en butée de hanche : deux genoux presque aussi bons, et la patte
+passait de l'un à l'autre d'une image à l'autre. Les battements de côté (le raptor) et les croisements d'un côté à l'autre
+(le cheval, l'ours) venaient de l'angle de côté d'un pied arrière levé : resté loin derrière sur la marche du haut, il
+visait une place à hauteur de sa hanche, voire au-dessus, et l'angle de côté y perd son sens. R24b change, **sur
+l'escalier seulement** (tout est multiplié par l'allure d'escalier : ailleurs, rien ne change, au bit près) :
 
-**Ce qui a été essayé et rejeté** (mesuré sur les mêmes courses) :
+- **Le genou de l'image d'avant compte** (`ESC_GENOU`). En butée, la patte prend toujours le genou qui garde au mieux son
+  pied à sa place ; s'y ajoutent 3 px de manque par radian d'écart au genou de l'image d'avant.
+- **La cible d'un pied levé reste sous la hanche** (`ESC_HAUT`) : au moins à l'écart de la patte plus 0,3 fois sa portée
+  sous la hanche, dans le repère de la patte. Le pied s'en défait sur la fin de son pas, de 70 % du pas à la pose
+  (`ESC_HAUT_FIN`) : posé, ou attendant de se poser, il vise sa vraie place. Tenu jusqu'au bout, il attendait, abaissé, de
+  pouvoir l'atteindre, jusqu'à la fin de son attente, et se posait dans la marche (6,1 px, au-delà de la borne du test).
+- **Une patte levée de quadrupède ne tourne pas de côté plus vite que 600°/s** (`ESC_COTE_VITESSE`). Les pattes de la
+  tortue, courtes et en butée, passaient d'un côté à l'autre en une image. Les bipèdes n'y sont pas soumis : leur pied se
+  place sous le corps, et retenu, il le portait moins (le coureur au trot, 0,28 → 0,49 s sans pied posé).
+- **Un pied posé le reste au moins 0,04 s** avant que l'allure ne le lève (`ESC_TENU`). Posé en retard (il attendait de
+  pouvoir se poser), il se relevait à l'image suivante. L'allure qui voulait le lever plus tôt le lève dès que possible, au
+  point de son pas où il devrait en être.
+- **L'escalier n'est plus cherché à chaque image sur le plat** (`ESC_RELIRE`). Si la dernière recherche n'a trouvé ni
+  escalier ni bord (un sol qui ne monte ni ne descend de plus de 0,15 bloc, `ESC_RELIRE_PLAT`), la suivante attend que la
+  monture ait avancé d'un demi-bloc, ou une demi-seconde. Près d'un bord, la recherche reste à chaque image : la première
+  contremarche d'un escalier entre dans la fenêtre un bloc avant la deuxième, et l'allure ne commence pas plus tard. Les
+  poses sur l'escalier sont exactement celles d'une recherche à chaque image.
+
+Les mesures, sur les mêmes images que plus haut (huit quadrupèdes, escalier de face, 30, 60 et 144 i/s, au pas et au trot ;
+à 144 i/s, une image sur deux) :
+
+| Mesure | 1.54.16 | R24 | R24b |
+| --- | --- | --- | --- |
+| pattes qui sautent de plus de 25° puis reviennent | 137 | 246 | 115 |
+| dont la tortue | 43 | 105 | 23 |
+| pieds qui tremblent (plus de 2 px puis retour) | 219 | 263 | 188 |
+| pieds posés une seule image | 39 | 65 | 21 |
+| pieds posés deux images | 27 | 69 | 66 |
+| croisements du même côté | 1 image, 0,51 px | 1 image, 0,40 px | aucun |
+| croisements d'un côté à l'autre | 98 images, 4,82 px | 89 images, 3,44 px | 1 image, 0,42 px |
+| dont le cheval / l'ours | 3 / 13 images | 20 / 26 images | 0 / 0 |
+| raptor au trot, 144 i/s : battement de côté | moins de 0,2 px | 13,8 px | 0,2 px |
+| raptor, 144 i/s : le pire tremblement | 3,5 px | 13,8 px | 3,7 px |
+| au pas, le pire moment sans pied posé (60 et 144 i/s) | 1,38 s | 0,29 s | 0,29 s |
+| au trot, le pire moment sans pied posé (60 et 144 i/s) | 1,31 s | 0,53 s | 0,53 s |
+
+*Ce qui reste.*
+
+- **Des pieds posés deux images** : 27 → 69 → 66. La plupart des pieds posés une seule image le sont désormais deux images
+  (0,04 s, à 30 i/s) : moins brefs, pas moins nombreux.
+- **Des pattes qui sautent un peu plus qu'avant** chez le tricératops (13 → 22), le loup (13 → 17) et l'ours (8 → 12) ;
+  moins chez les cinq autres.
+- **Le raptor**, au trot, à 144 i/s, en bas de la descente : un pied levé va et vient de 3,7 px d'avant en arrière (déjà là
+  avec R24 ; avant, au pire, 3,5 px, d'avant en arrière aussi). Il ne bat plus de côté.
+- **Le chameau**, au trot, à 30 i/s : ses pieds avant se croisent sur une image, de 0,42 px.
+
+**Ce qui a été essayé et rejeté** (R24, puis R24b ; mesuré sur les mêmes courses) :
 
 - une foulée et une cadence plus courtes sur l'escalier : c'est pire (R23 l'avait déjà vu avec le tangage de 30°) ;
 - des appuis décalés en proportion de la longueur des pattes, une allure qui s'installe patte par patte, un corps lissé
@@ -1329,15 +1375,31 @@ pas et au trot. Avant → après :
 - un écart de 3,5, 4 ou 4,25 px (sans le retour lent) : une ou deux bornes dépassées chaque fois. Avec le retour lent, de
   30 à 40 px/s, avec ou sans le jeu de 0,5 px, aucune borne n'est dépassée ;
 - une patte qui renonce à s'écarter quand son angle de côté saute de plus de 3° : à peine moins de sauts, et le cheval
-  jusqu'à 0,87 s sans pied posé à 30 images par seconde.
+  jusqu'à 0,87 s sans pied posé à 30 images par seconde ;
+- R24b : la cible tenue sous la hanche jusqu'à la pose (sans s'en défaire à 70 % du pas) : 124 sauts, mais le pied qui
+  attendait de se poser, abaissé, se posait au bout de son attente 6,1 px dans la marche (le chameau, au trot, à 30 i/s) ;
+- R24b : compter dans ce qui manque au pied levé ce que sa cible abaissée lui retire : trois à huit bornes du test
+  dépassées, et jusqu'à 0,90 s sans pied posé au pas ;
+- R24b : d'autres réglages (la cible tenue de 0,15 à 0,5 fois la portée, le genou tenu de 1 à 10 px par radian) : de 110 à
+  172 sauts, et des bornes dépassées à 0,2 et 0,5 fois la portée ou à 10 px par radian ;
+- R24b : le genou levé bridé lui aussi (800 ou 1 200°/s) : 75 à 90 sauts, mais jusqu'à 0,59 s sans pied posé au pas ;
+- R24b : l'écart de côté bridé à 300 ou 400°/s : à peine moins de sauts (109, 111), et à 400°/s le trot moins bon
+  (0,58 s) ;
+- R24b : un pied posé tenu 0,05 s : autant de pieds posés une image (22), plus de tremblements (207) ; tenu 0,08 s
+  (mesuré avant que l'écart de côté soit bridé) : 15 pieds posés une image, mais 149 sauts et 230 tremblements ;
+- R24b : chercher l'escalier tous les demi-blocs même près d'un bord : l'allure commençait trop tard, sept bornes
+  dépassées et jusqu'à 0,52 s sans pied posé au pas.
 
-**Ce que `MontureMarcheTest` exige de plus (1.54.17)** :
+Le tangage d'escalier plafonné d'après la portée des pattes n'a pas été essayé : la tortue est passée de 105 à 23 sauts
+sans lui.
+
+**Ce que `MontureMarcheTest` exige de plus (1.54.18)** :
 
 - **sur l'escalier de face**, à 30, 60 et 144 images par seconde, au pas et au trot :
   - l'allure d'escalier installée (à plus de 90 %) ;
   - un tangage de 36,5° au plus, et une vitesse de tangage de 150°/s au plus ;
   - au pas, à 60 et 144 images par seconde, au plus 0,3 s d'affilée sans aucun pied posé ;
-  - en moyenne sur les animaux, sans pied posé au plus 12 % du temps au pas (8,7 %) et 30 % au trot (24,1 %). Avant :
+  - en moyenne sur les animaux, sans pied posé au plus 12 % du temps au pas (9,0 %) et 30 % au trot (22,1 %). Avant :
     24 et 54 % ;
 - **sur l'escalier pris de biais** : aucune allure d'escalier ;
 - **`horsDeLEscalierDeFaceLesMemesPoses`** : les dix animaux, au pas et au trot, à 30, 60 et 144 images par seconde, sur
@@ -1345,17 +1407,18 @@ pas et au trot. Avant → après :
   sans l'allure d'escalier, image par image : rotations, positions et échelles des os, hauteur et inclinaison du corps,
   pieds posés. Tout doit être égal au bit près, et l'allure doit rester éteinte.
 
-**Le coût.** Lire le sol pour reconnaître l'escalier prend des appels au sol de plus par image et par monture :
+**Le coût.** Chercher l'escalier prend des appels au sol de plus par image et par monture (1.54.16 → R24 → R24b) :
 
-- sur le plat, 45,9 → 54,1 ;
-- sur une marche, une dalle ou une rampe, de 47 à 55 → de 69 à 78 ;
-- sur un escalier (de face ou de biais), de 52 à 55 → de 89 à 100.
+- sur le plat, 45,9 → 54,1 → 46,2 (sur la neige, 46,3 → 54,6 → 46,6) ;
+- sur une marche, une dalle, une rampe ou des dalles en escalier, de 47 à 55 → de 69 à 78 → de 63 à 74 : près d'un bord,
+  l'escalier est cherché à chaque image ;
+- sur un escalier, de 52 à 55 → de 89 à 100 → de 84 à 97.
 
 Les véhicules et les animaux attelés ne lisent rien de plus.
 
-**Non vérifié en jeu.** Ni l'allure, ni le tangage relâché, ni l'écart des pieds n'ont été vus en jeu, et la vue
-`11_escalier` n'a pas été rejouée. Les mesures viennent du banc de `MontureMarcheTest` (le sol et la gravité y sont
-simulés). La ligne du rendu qui pose `escalier` ne se compile qu'en intégration.
+**Non vérifié en jeu.** R24 a été vu en intégration : la ligne du rendu qui pose `escalier` y compile, et la vue
+`11_escalier` montre les dix animaux qui montent, le tangage net. R24b n'a pas été vu en jeu : ses mesures viennent du banc
+de `MontureMarcheTest` (le sol et la gravité y sont simulés).
 
 ### La vue `11_escalier`
 
