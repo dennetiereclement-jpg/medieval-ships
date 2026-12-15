@@ -82,6 +82,18 @@ DEF_ECLAIR = 1.15
 # mesuré : corps L 1,37, tête S 1,38, métal S 1,44 ;
 # gains précédents multipliés par : corps L × 1,184, tête S × 1,192, métal S × 1,22
 GAINS_JEU = {"corps": (1.403, 1.0), "tete": (0.851, 1.552), "pattes": (1.164, 1.0), "metal": (1.0, 1.858)}
+# 1.54 (A2n, captures du jeu 1.54.16) : le métal restait à S 1,37 (variante dédiée : 1,34). Coupé en deux d'après la
+# texture, il mêle deux écarts opposés : l'acier des plaques à S 2,80 (photo 0,54, jeu 0,19) et le laiton, le bronze
+# et l'engrenage à S 0,80 (déjà plus saturés que la photo). Sur la photo, les plaques d'épaule et de flanc arrière sont
+# du fer rouillé : arêtes grises, faces brun rouille (médiane 89, 52, 22 ; teinte 27°) ; les nôtres étaient d'acier gris
+# propre. Le jeu n'y est pour rien (capture 0,194, rendu 0,190 aux mêmes pixels). Monter encore le gain du métal aurait
+# surtout poussé le laiton. Les plaques de flanc et de croupe passent donc en fer rouillé (FER_ROUILLE : même luma par
+# ton que l'acier d'avant, arête haute grise, faces brun rouille), sans changer de gain ; le laiton, le bronze,
+# l'engrenage et la chaudière ne bougent pas. Prévu : métal S 1,04 (acier seul 1,28, laiton 0,80). None : acier gris de
+# la 1.54.16 (a1_acier reteinté à 28°, saturation 0,18)
+FER_ROUILLE = "sanglier_fer_rouille"
+montlib.PAL["sanglier_fer_rouille"] = ["#c6b9ae", "#be9c81", "#ad825f", "#926a49", "#73533a"]
+FER = dict(pal=FER_ROUILLE) if FER_ROUILLE else {}
 NARINE = (1.6, 1.9)   # narines : largeur, hauteur (1.52 : 2 x 3)
 GARROT_UP = 4.5
 SOIES_DZ, SOIES_H = 5.0, 1.0  # recul de la crête de soies, hauteur des soies (facteur)
@@ -228,9 +240,9 @@ def build():
         PROF_AV = ((8.4 + DX, 29.6), (10.3 + DX, 27.0), (10.3 + DX, 13.2), (9.0 + DX, PB))
         PROF_AR = ((8.6 + DX, 27.6), (10.3 + DX, 25.4), (10.3 + DX, 13.2), (9.0 + DX, PB))
         arc_plates(m, body, "plaque_av_" + k, s, PROF_AV, Z0 + 1.0, -0.8, 1.3, "acier_riv", wrap=(40, 0), end_len=2.6,
-                   border=("bronze", 1), rivet_step=5, rust=0.1)
+                   border=("bronze", 1), rivet_step=5, rust=0.1, **FER)
         arc_plates(m, body, "plaque_ar_" + k, s, PROF_AR, 4.2, Z1 + 0.6, 1.3, "acier_riv", wrap=(0, 40), end_len=2.6,
-                   border=("bronze", 1), rivet_step=5, rust=0.1)
+                   border=("bronze", 1), rivet_step=5, rust=0.1, **FER)
         arc_band(m, body, "plaque_bord_" + k, s, (10.45 + DX, 14.0), (10.45 + DX, 13.2), Z0 + 2.0, Z1 - 2.0, 0.4, "laiton")
         # entre les plaques : cuir et deux sangles bouclées
         arc_plates(m, body, "flanc_cuir_" + k, s, ((9.6 + DX, 26.8), (9.6 + DX, 13.4), (8.6 + DX, 11.6)), -1.0, 4.4, 0.9, "cuir")
@@ -247,7 +259,7 @@ def build():
     # arrière : plaque de croupe
     for s, k in SIDES:
         m.box(body, "croupe_plaque_" + k, (min(s * 1.5, s * (HW - 1.2)), BELLY + 3.0, Z1 - 0.1), (max(s * 1.5, s * (HW - 1.2)), BACK + 0.4, Z1 + 0.9),
-              "acier_riv", rust=0.1, border=("bronze", 1))
+              "acier_riv", rust=0.1, border=("bronze", 1), **FER)
     # ------------------------------------------------------------------ selle sur tapis empilés, rouleaux
     m.rbox(body, "tapis_1", (-HW + 1.4, BACK + 0.4, -6.0), (HW - 1.4, BACK + 1.8, 10.0), "cuir", c=1.4, axis="y", diag=False)
     m.rbox(body, "tapis_2", (-HW + 2.6, BACK + 1.8, -5.2), (HW - 2.6, BACK + 3.0, 9.0), "cuir_rouge", c=1.2, axis="y", diag=False)

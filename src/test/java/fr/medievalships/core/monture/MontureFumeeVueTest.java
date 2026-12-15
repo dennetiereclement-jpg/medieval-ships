@@ -576,8 +576,46 @@ public class MontureFumeeVueTest {
 	}
 
 	/**
+	 * V2o : à la caméra par défaut, le panache du chameau, de la locomobile, du loup, du sanglier, du smilodon et du
+	 * tricératops penchait à leur course de 30 à 43° à l'écran en moyenne (R21), jusqu'à 49° pour une particule. La poussée
+	 * sur le côté, essayée à la montée de 1,8 avant celle de 2,6 sans poussée, couchait la vapeur de 17 à 30° de côté ; la
+	 * traîne (la vapeur, plus lente que la monture, revient vers la caméra : 0,5 à 0,9 bloc en arrière par bloc de montée) et
+	 * la perspective en faisaient 30 à 43° à l'écran. Sans la poussée, 2 à 11°. Les deux montées sans poussée passent
+	 * désormais avant toute poussée, et la poussée à l'opposé de l'œil avant celle sur le côté
+	 * ({@link MontureFumeeVue#tir(MontureFumeeVue.Genre, double, double, double, double, double, double)}). Comme celui du fourgon,
+	 * chacun de ces panaches penche de 15° au plus à l'écran en moyenne, de 25° au plus pour une particule, au pas, à mi-vitesse
+	 * et à la course ; à sa course, il traîne encore en arrière, d'au moins 10° depuis la verticale vu de côté (par rapport à la
+	 * monture) : il monte, sans se coucher.
+	 */
+	@Test
+	void lesSixPanachesMontentALEcran() throws IOException {
+		List<String> six = List.of("chameau_vapeur", "locomobile", "loup_vapeur", "sanglier_mecanique", "smilodon_vapeur", "triceratops_mecanique");
+		int vus = 0;
+		for (Scene sc : scenes()) {
+			boolean fourgon = sc.id().equals("fourgon_blinde");
+			if (!six.contains(sc.id()) && !fourgon) {
+				continue;
+			}
+			vus++;
+			for (double speed : new double[] {sc.walk(), (sc.walk() + sc.top()) / 2, sc.top()}) {
+				double[] ecran = ecran(sc, speed);
+				String nom = String.format(Locale.ROOT, "%s, %.3f b/t : penche de %.0f° à l'écran en moyenne, %.0f° au plus, traîne de %.0f°", sc.id(), speed, ecran[0],
+						ecran[1], ecran[3]);
+				System.out.println(nom);
+				assertTrue(ecran[0] <= 15 && ecran[1] <= 25, nom + " : le panache se couche à l'écran");
+				if (speed == sc.top() && !fourgon) {
+					assertTrue(ecran[3] >= 10, nom + " : le panache ne traîne plus derrière la monture");
+				}
+			}
+		}
+		assertEquals(six.size() + 1, vus, "des montures manquent");
+	}
+
+	/**
 	 * La pente du panache à l'écran de la caméra de pilotage par défaut (degrés depuis la verticale de l'image) : {moyenne,
-	 * plus forte, pente la plus forte d'une particule détournée par rapport à la monture}.
+	 * plus forte, pente la plus forte d'une particule détournée par rapport à la monture, traîne}. V2o : la traîne, la pente
+	 * moyenne de son chemin vu de côté par rapport à la monture (degrés depuis la verticale, positive : en arrière), sur les
+	 * mêmes ticks.
 	 */
 	static double[] ecran(Scene sc, double speed) throws IOException {
 		Random r = new Random(7);
@@ -587,7 +625,7 @@ public class MontureFumeeVueTest {
 		List<double[]> pieds = pieds(sc);
 		double[] av = unit(new double[] {f[0] - e[0], f[1] - e[1], f[2] - e[2]});
 		double[] dr = unit(new double[] {-av[2], 0, av[0]}), ha = {dr[1] * av[2] - dr[2] * av[1], dr[2] * av[0] - dr[0] * av[2], dr[0] * av[1] - dr[1] * av[0]};
-		double busy = Math.min(1, speed / Math.max(1e-3, sc.top())), somme = 0, plus = 0, pente = 0;
+		double busy = Math.min(1, speed / Math.max(1e-3, sc.top())), somme = 0, plus = 0, pente = 0, traine = 0;
 		int n = 0;
 		for (int i = 0; i < 300; i++) {
 			double[] s = sc.smokes().get(r.nextInt(sc.smokes().size()));
@@ -604,7 +642,7 @@ public class MontureFumeeVueTest {
 			}
 			MontureFumeeVue.Genre g = t.blanche() ? MontureFumeeVue.Genre.FUMEE : g0;
 			double[] s0 = projette(new double[] {px, py, pz}, e, av, dr, ha);
-			double x = px, y = py, z = pz, wx = t.vx(), wy = t.vy(), wz = t.vz(), acc = 0;
+			double x = px, y = py, z = pz, wx = t.vx(), wy = t.vy(), wz = t.vz(), acc = 0, arriere = 0;
 			int m = 0;
 			for (int k = 1; k <= Math.min(30, g.vie); k++) {
 				wy += g.montee;
@@ -618,6 +656,7 @@ public class MontureFumeeVueTest {
 					double[] q = projette(new double[] {x - vm[0] * k, y - vm[1] * k, z - vm[2] * k}, e, av, dr, ha);
 					if (q[1] - s0[1] > 1e-6) {
 						acc += Math.toDegrees(Math.atan2(Math.abs(q[0] - s0[0]), q[1] - s0[1]));
+						arriere += Math.toDegrees(Math.atan2(pz - (z - vm[2] * k), y - py));
 						m++;
 					}
 				}
@@ -625,10 +664,11 @@ public class MontureFumeeVueTest {
 			if (m > 0) {
 				somme += acc / m;
 				plus = Math.max(plus, acc / m);
+				traine += arriere / m;
 				n++;
 			}
 		}
-		return new double[] {somme / Math.max(1, n), plus, pente};
+		return new double[] {somme / Math.max(1, n), plus, pente, traine / Math.max(1, n)};
 	}
 
 	private static double[] projette(double[] p, double[] e, double[] av, double[] dr, double[] ha) {
