@@ -3,8 +3,9 @@
 D'après la case 06 de la planche : félin bas et compact, épaules hautes et dos qui descend en courbe (tranches fines
 chanfreinées) vers la croupe ; pelage sable taché de brun en taches irrégulières sur le dos et les flancs, dessous
 plus clair ; grosse tête de félin modelée (crâne arrondi, front, arcades, museau en deux paliers, joues, oreilles
-rondes, nez sombre) ; (1.52) gueule fermée, arcades marquées au-dessus des yeux lumineux, deux longs sabres plats
-ivoire qui sortent sous la babine et descendent loin sous le menton en s'inclinant un peu vers l'arrière ; yeux orange lumineux, bandeau de cuir ; armure brune et rouille
+rondes, nez sombre) ; (1.52) gueule fermée, arcades marquées au-dessus des yeux lumineux, deux sabres plats ivoire
+qui sortent sous la babine et finissent un peu sous le menton en se courbant vers l'arrière (1.54, A2m : plus courts) ;
+yeux orange lumineux, bandeau de cuir ; armure brune et rouille
 bordée d'or : plaque sur le garrot, épaulières portant une chaudière à trois fentes lumineuses, plaque arrière avec
 un engrenage de bronze ; sangles et boucles dorées ; selle de cuir, couverture roulée, ballot, coffre et coffret à
 lucarne lumineuse, sacoches ; longue queue tombante ; pattes avant puissantes, coude plié.
@@ -103,6 +104,25 @@ COU_LEVE = 10.0
 # (1.54, A2l) revue V2m : sabres plus larges (2,6 px en A2i ; en jeu, ils finissaient à 1 px et passaient pour des
 # pattes), lame pleine jusqu'au dernier tronçon, qui seul s'affine (SABRE_POINTE de la largeur) ; longueur inchangée
 SABRE_L, SABRE_W = 13.0, 3.0
+# (1.54, A2m) revue en jeu de la 1.54.15 : sabres raccourcis à 7,5 px (13 en A2i et A2l : de trois-quarts, vus d'en
+# haut, ils descendaient presque au sol, épais comme des pattes avant, et se lisaient comme deux pattes de plus) ; au
+# repos, la pointe finit à y 11,7 (6,2 avant) : 1,5 px sous le menton, à mi-hauteur des épaules, au-dessus du coude
+# (pivot à y 10) et loin au-dessus du bas de l'épaule (y 7,4). Lame un peu courbe vers l'arrière (droite en A2i et A2l) :
+# pente z/y dans la tête SABRE_COURBE[0] à la racine, plus SABRE_COURBE[1] jusqu'à la pointe ; avec la tête relevée de
+# COU_LEVE degrés, le premier tronçon penche de 4° vers l'avant (10° en A2l), le dernier de 14° vers l'arrière. Mêmes
+# tronçons (pas de cube en plus), même couleur, même largeur.
+# Racine avancée à SABRE_Z (-34,4) et avant du menton reculé à MENTON_Z (-34,8) : tête relevée, le coin bas du menton
+# avançait de 0,06 px devant le bas des babines, et de profil on voyait le fond entre le menton et la babine
+# (`jaw_check`, bouche fermée) ; les longs sabres penchés vers l'avant le cachaient, les courts doivent passer devant
+SABRE_L = 7.5
+SABRE_COURBE = (0.05, 0.45)
+SABRE_Z = -34.6
+MENTON_Z = -34.4
+# (1.54, A2m) bout de la queue allongé de QUEUE_BOUT_AR px vers l'arrière (0 avant) : les sabres plus courts reculaient
+# l'avant du modèle de 1,157 px (le bout d'un sabre en était le point le plus en avant). Le socle tire de la longueur du
+# modèle sa cadence la plus rapide (MontureAllure.cadenceMax) : plus court, le smilodon arrêté gardait une patte arrière
+# à 6,5° (MontureAllureTest, l'arrêt revient au repos : 6° permis). Longueur gardée à 79,135 px
+QUEUE_BOUT_AR = 1.287
 SABRE_POINTE = 0.6
 # (1.54, A2l) bord avant des lames gardé à sa place de la 1.54.14 (largeur SABRE_W_AV et effilement d'alors) : elles
 # s'élargissent vers l'arrière. Plus larges vers l'avant, elles allongeaient le modèle de 0,36 px (le bout du sabre est
@@ -399,10 +419,11 @@ def build():
         m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 2.6, sx * 5.8), 20.0, -31.0), (max(sx * 2.6, sx * 5.8), 21.8, -30.4), "glow_eye")
     # (1.52) sabres longs comme sur la photo : deux larges lames ivoire qui sortent de la babine, à l'extérieur de la mâchoire
     # inférieure, et descendent loin sous le menton en se courbant un peu vers l'arrière ; lame plate (plus profonde
-    # d'avant en arrière que d'un côté à l'autre), qui s'affine vers la pointe claire
+    # d'avant en arrière que d'un côté à l'autre), qui s'affine vers la pointe claire. (1.54, A2m) plus courts : la
+    # pointe finit 1,5 px sous le menton (SABRE_L, SABRE_COURBE, SABRE_Z)
     for s, sx in (("l", -1), ("r", 1)):
         if SABRE_L:  # (1.54, A2i) longueur et largeur données une fois la tête agrandie
-            sabre(m, H, "sabre_" + s, (sx * 3.35, 15.6, -34.4), SABRE_L / SH, larg=(SABRE_W / (SH * WX), SABRE_W / SH), scv=(0.0, 0.0))
+            sabre(m, H, "sabre_" + s, (sx * 3.35, 15.6, SABRE_Z), SABRE_L / SH, larg=(SABRE_W / (SH * WX), SABRE_W / SH), scv=SABRE_COURBE)
         else:
             sabre(m, H, "sabre_" + s, (sx * 3.15, 15.6, -34.4), SAB)
     for s, sx in (("l", -1), ("r", 1)):
@@ -431,7 +452,8 @@ def build():
     m.box("jaw", "machoire", (-2.2, 11.8, -33.0), (2.2, 13.8, -29.0), "fur_light", rot=(-JA, 0, 0), origin=jo)
     m.rbox("jaw", "machoire_arriere", (-3.6, 12.4, -29.0), (3.6, 13.8, -25.6), "fur_light", c=MAR, axis="y", corners="back",
            rot=(-JA, 0, 0), origin=jo)
-    m.box("jaw", "menton", (-1.8, 11.2, -34.8), (1.8, 13.8, -33.0), "fur_light_shade", rot=(-JA, 0, 0), origin=jo)
+    # (1.54, A2m) avant du menton à MENTON_Z (-34,8 avant) : voir SABRE_Z
+    m.box("jaw", "menton", (-1.8, 11.2, MENTON_Z), (1.8, 13.8, -33.0), "fur_light_shade", rot=(-JA, 0, 0), origin=jo)
     # (1.54, A2i) gueule avancée jusqu'aux dents du bas : la tête agrandie et relevée laissait voir le fond entre les deux
     m.box("jaw", "gueule", (-2.0, 13.8, -33.4 if TETE_K != 1 else -32.8), (2.0, 14.3, -25.8), "mouth", rot=(-JA, 0, 0), origin=jo)
     m.box("jaw", "langue", (-1.2, 14.3, -31.6), (1.2, 14.6, -26.6), "mouth", rot=(-JA - 4, 0, 0), origin=jo, gain=1.25)
@@ -454,7 +476,7 @@ def build():
     m.rbox("tail_2", "queue2", (-1.9, 19.2, 24.4), (1.9, 23.0, 30.8), "fur", c=1.1, corners="top", rot=(14, 0, 0), origin=(0, 21.4, 24.6))
     m.bone("tail_3", (0, 19.6, 30.4), "tail_2")
     m.rbox("tail_3", "queue3", (-1.6, 17.5, 30.2), (1.6, 20.7, 35.6), "fur", c=0.9, corners="top", rot=(26, 0, 0), origin=(0, 19.6, 30.4))
-    m.box("tail_3", "queue_bout", (-1.3, 16.7, 35.2), (1.3, 19.5, 38.0), "fur_dark", rot=(26, 0, 0), origin=(0, 19.6, 30.4))
+    m.box("tail_3", "queue_bout", (-1.3, 16.7, 35.2), (1.3, 19.5, 38.0 + QUEUE_BOUT_AR), "fur_dark", rot=(26, 0, 0), origin=(0, 19.6, 30.4))
     tl.__exit__()
     rzt.__exit__()
     lift.__exit__()
