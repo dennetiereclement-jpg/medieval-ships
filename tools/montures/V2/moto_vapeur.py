@@ -96,7 +96,9 @@ def build():
     fork.box("phare_chapeau_haut", (-1.8, 26.8, LZM - 1.7), (1.8, 27.6, LZM + 1.7), "iron")
     fork.box("phare_anneau", (-0.6, 27.6, (LZ0 + LZ1) / 2 - 0.6), (0.6, 29.0, (LZ0 + LZ1) / 2 + 0.6), "brass")
     g0 = fork.group("glow_0", (0, FY2 + 13.7, PZ - 6.0))
-    g0.box("phare_verre", (-2.9, 19.0, LZ0 + 0.3), (2.9, 25.0, LZ1 - 0.7), "glow+window", glow=True)
+    # 1.54 (V2n) : contre-revue A2k : verre éclairci, un cœur crème par carreau (v2lib, « window_phare ») : aucun
+    # pixel du phare ne passait 230 en jeu, contre 19 à 23 % sur la photo
+    g0.box("phare_verre", (-2.9, 19.0, LZ0 + 0.3), (2.9, 25.0, LZ1 - 0.7), "glow+window_phare", glow=True)
     # ------------------------------------------------------------ guidon (handlebar), frère de la fourche
     hb = body.group("handlebar", (0, 27, FZ))  # même axe de lacet que la fourche
     HY = FY + 18.8

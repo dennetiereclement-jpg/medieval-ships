@@ -310,9 +310,12 @@ def build():
     # 1.54 (V2g) : crochet reculé de 0,9 px le long du bout de la longrine et anneau raccourci de 1 px (lanterne 1 px
     # plus haute) : en freinage sur la pente de +4,8 px, penchée en avant-droite au bout du cône, la lanterne entrait
     # de 1,09 px dans le rouleau de selle du sanglier ; elle le frôle maintenant sans y entrer
+    # 1.54 (V2n) : contre-revue A2k : verres éclaircis, un cœur crème par carreau (v2lib, « window_lanterne ») :
+    # aucun pixel des lanternes ne passait 230 en jeu, contre 16 à 17 % sur la photo
     hook = (-11.5, 51.4, L0_Z)
-    V.lantern(body.group("swing_0", hook), "0", hook, size=7.0, height=10.0, hang=L0_HANG, glow="0")
-    V.lantern(body, "1", (-11.5, 52.0, 5.0), size=7.0, height=10.0, hang=4.0, glow="1")
+    V.lantern(body.group("swing_0", hook), "0", hook, size=7.0, height=10.0, hang=L0_HANG, glow="0",
+              win="window_lanterne")
+    V.lantern(body, "1", (-11.5, 52.0, 5.0), size=7.0, height=10.0, hang=4.0, glow="1", win="window_lanterne")
 
     # ------------------------------------------------------------ brancards jusqu'au sanglier
     # 1.50.0 (équipe V2, passe de fidélité) : les brancards forment un sous-groupe de shaft (même pivot) et s'arrêtent
