@@ -7,6 +7,7 @@ A l'avant, un pont bas : banquette du conducteur, caisses arrimees, fanal pose, 
 la facade de fer (1.53, comme sur la photo), gros pare-chocs renforce.
 1.54.11 (V1k, revue A2j) : fenetres en verre sombre avec une petite lampe (seule emissive), tole plus claire et plus
 saturee que le toit (matieres calees a part), toit a pans a 45 deg et faite plat (plus de voute), courte potence de chaine.
+1.54.15 (V1l, contre-revue A2k) : interieur chaud derriere les vitres, lampes de 3 x 2 px, tole moins saturee.
 
 Attelage : 1 triceratops_mecanique entre de lourds brancards (hitch_0). Places : 5 (seat_0 conducteur sur le pont,
 seat_1 a seat_4 sur les banquettes interieures, face a face, assez bas pour que les tetes restent sous le dome).
@@ -27,7 +28,9 @@ GAINS_JEU = {"corps": (0.846, 1.246)}
 # 1.54.11 (V1k, revue A2j) : teintes par matiere ; le toit clair menait la mesure de la zone et assombrissait la tole.
 # Tole des parois (en jeu luma 61, sat 0,14 contre 82 et 0,25 sur la photo) : luma x1,35 et sat x1,8 sur le gain de zone ;
 # toit (115 contre 101) : luma x0,88.
-TOLE = (0.846 * 1.35, 1.246 * 1.8)
+# 1.54.15 (V1l, contre-revue A2k) : de dos, la face eclairee tirait sur le gres (luma 122, sat 0,34 contre 88 et 0,23) :
+# saturation de la tole de x2,24 a x1,8 en tout, luma inchangee.
+TOLE = (0.846 * 1.35, 1.8)
 GAINS_MATIERE = {"steelplate": TOLE, "steel": TOLE, "steelriv": TOLE, "emblem_steel": TOLE,
                  "brassplate": (0.846 * 0.88, 1.246)}
 R = 0.5
@@ -120,11 +123,13 @@ def build():
         sym(body, "couvre_joint", XW, XW + 0.04, YF + 0.06, YW0 - 0.14, z - 0.04, z + 0.04, "steelriv")
     for zc in WINS:
         z0, z1 = zc - WH, zc + WH
-        # 1.54.11 (V1k, revue A2j) : de jour, verre sombre (l'interieur est dans l'ombre) ; seule une petite lampe de
-        # 4 x 3 px au milieu (16 % de la vitre) est emissive, la nuit chaque fenetre garde sa lueur
+        # 1.54.11 (V1k, revue A2j) : de jour, verre sombre (l'interieur est dans l'ombre) ; seule une petite lampe au
+        # milieu est emissive, la nuit chaque fenetre garde sa lueur. 1.54.15 (V1l, contre-revue A2k) : interieur chaud
+        # (vtex.p_window_dark) et lampe de 3 x 2 px au lieu de 4 x 3 (elle se lisait comme un ecran) ; la texture de
+        # lanterne y fait un coeur blanc borde d'ambre
         sym(body, "vitre_fen", XW, XW + 0.025, YW0, YW1, z0, z1, {"all": "darkiron", "out": "window_dark"})
         yl = (YW0 + YW1) / 2
-        sym(body, "glow_lampe_fen", XW + 0.01, XW + 0.05, yl - 1.5 / 16, yl + 1.5 / 16, zc - 2.0 / 16, zc + 2.0 / 16,
+        sym(body, "glow_lampe_fen", XW + 0.01, XW + 0.05, yl - 1.0 / 16, yl + 1.0 / 16, zc - 1.5 / 16, zc + 1.5 / 16,
             "glow_lantern")
         sym(body, "cadre_fen", XW, XW + 0.07, YW0 - 0.02, YW1 + 0.02, z0 - 0.06, z0, "ironriv")
         sym(body, "cadre_fen", XW, XW + 0.07, YW0 - 0.02, YW1 + 0.02, z1, z1 + 0.06, "ironriv")

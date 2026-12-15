@@ -761,13 +761,22 @@ def p_soot(cv):
 def p_glow_lantern(cv):
     """Vitre de lanterne allumee : flamme blanche au centre, ambre jusqu'aux bords.
     1.54.11 (V1k, revue A2j) : plus de cadre iron_dd ni de meneau (les montants de fer de vlib.lantern font le cadre), et
-    le degrade s'arrete a glow au lieu de descendre a glow_d : toute la vitre passe la luma 140, elle brille de jour."""
+    le degrade s'arrete a glow au lieu de descendre a glow_d : toute la vitre passe la luma 140, elle brille de jour.
+    1.54.15 (V1l, contre-revue A2k) : la vitre etait unie en jeu (aucun pixel au-dessus de 230). Coeur (255, 250, 230)
+    sur l'ovale central, un degrade de 1,5 texel vers glow, le bord garde a glow : avec le plancher 0,95 des lueurs, le
+    coeur sort vers 237 en jeu. L'ovale de 6 x 8 texels de la revue ne donnait que 6 a 9 % de la lanterne au-dessus de
+    230 (hors jeu) : il passe a 7,4 x 9,9 texels sur 12 x 16 (10 a 13 %), et 44 % des texels restent a glow."""
     w, h = cv.w, cv.h
+    coeur = (255.0, 250.0, 230.0)
+    a, b = w * 0.31, h * 0.31                       # demi-axes de l'ovale : 3,7 x 5 texels sur 12 x 16
+    cx, cy = w * 0.5, h * 0.55                      # un peu sous le milieu, comme une flamme
     for j in range(h):
         for i in range(w):
-            x, y = (i + 0.5) / w - 0.5, (j + 0.5) / h - 0.55
-            d = math.hypot(x * 1.6, y)
-            cv.px(i, j, mix(PAL["glow_w"], PAL["glow"], min(1, d * 3.0)))   # coeur blanc resserre : ambre vif
+            dx, dy = (i + 0.5 - cx) / a, (j + 0.5 - cy) / b
+            r = math.hypot(dx, dy)
+            t = min(1.0, max(0.0, (r - 1.0) * (a + b) / 2.0 / 1.5))   # 1,5 texel du bord de l'ovale a glow
+            t = t * t * (3.0 - 2.0 * t)
+            cv.px(i, j, mix(coeur, PAL["glow"], t))
 
 
 def p_glow_window(cv):
@@ -793,17 +802,22 @@ def p_glow_window(cv):
 def p_window_dark(cv):
     """1.54.11 (V1k, revue A2j) : fenetre du fourgon vue de jour : verre sombre (luma ~40, interieur dans l'ombre),
     dossier de banquette devine en bas, reflet pale en biais, deux barreaux ; la petite lampe allumee est une boite a
-    part (glow_lampe_fen), seule emissive."""
+    part (glow_lampe_fen), seule emissive.
+    1.54.15 (V1l, contre-revue A2k) : le verre gris-bleu se lisait comme un ecran noir. Interieur chaud, brun-roux
+    autour de (66, 40, 20) comme la photo (meme luma, saturation doublee), un peu plus clair autour de la lampe, reflet
+    pale et chaud, plus faible."""
     w, h = cv.w, cv.h
     for j in range(h):
         for i in range(w):
             x, y = (i + 0.5) / w, (j + 0.5) / h
-            c = mix(rgb("3a4148"), rgb("23272c"), min(1.0, y * 1.1))
+            c = mix(rgb("4a2c16"), rgb("3a2311"), min(1.0, abs(y - 0.45) * 1.6))
+            d = math.hypot((x - 0.5) * 1.2, y - 0.45)
+            c = mix(c, rgb("6e4220"), 0.6 * max(0.0, 1.0 - d / 0.3))         # interieur eclaire par la lampe
             if y > 0.72:
-                c = mix(rgb("2c2118"), rgb("221a13"), (i % 4) / 4)       # dossier de banquette dans l'ombre
+                c = mix(rgb("2e1c0e"), rgb("26170b"), (i % 4) / 4)       # dossier de banquette dans l'ombre
             r = abs((x - 0.15) - (1.0 - y) * 0.55)                       # reflet du ciel en biais
             if r < 0.06 and y < 0.7:
-                c = mix(c, rgb("8a96a0"), 0.45 * (1 - r / 0.06))
+                c = mix(c, rgb("8a7a66"), 0.3 * (1 - r / 0.06))
             cv.px(i, j, c)
     for j in range(h):                              # barreaux
         for bx in (w // 3, 2 * w // 3):

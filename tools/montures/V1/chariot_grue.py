@@ -1,10 +1,13 @@
-"""Monture 14 -- CHARIOT DE MANUTENTION (1.50.0, equipe V1) : poste de conduite a l'avant (cornic, quatre lanternes
+"""Monture 14 -- CHARIOT DE MANUTENTION (1.50.0, equipe V1) : poste de conduite a l'avant (cornic, deux lanternes
 allumees, calandre de fer, gros pare-choc dore), mecanique sur le toit (tubes de laiton, deux pistons, cheminee de
 vapeur), plateau de bois a ridelles basses et caisses arrimees, petite grue mecanique pivotante (crane > crane_arm >
 crate : la caisse cerclee de fer pend a sa chaine), engrenages de laiton aux flancs (gear_x_*), citerne rouge a
 l'angle arriere, quatre roues lourdes a jante de fer et moyeu dore, roues avant directrices sur fusees.
 1.54.11 (V1k, revue A2j) : tringle des lanternes 5 px plus haut (les lanternes brillent au-dessus du plateau), mat plus
 clair a cornieres plus fines. Le bloc du poste, les sieges et la vue du pilote ne bougent pas.
+1.54.15 (V1l, contre-revue A2k) : plus de tringle (elle faisait un cadre gris aux epaules du pilote) ; deux corbeaux
+courts, un au-dessus de chaque lanterne des angles. Les deux lanternes du milieu (devant les tetes des pilotes) sont
+retirees : deux lanternes, comme sur la photo ; la caisse de la grue devient swing_2.
 
 Attelage : 1 ours_mecanique entre les brancards (hitch_0). Places : 2 (seat_0 conducteur, seat_1 a sa droite).
 Usage : python3 tools/montures/V1/chariot_grue.py"""
@@ -164,18 +167,22 @@ def build():
     m.box(body, "cheminee_haut", (cx - 0.13, yt + 0.7, cz - 0.13), (cx + 0.13, yt + 0.78, cz + 0.13), "copper")
     m.marker("smoke_0", (cx, yt + 0.82, cz), body)
 
-    # -------------------------------------------------- lanternes : deux paires devant le haut du bloc (photo)
-    # 1.54.11 (V1k, revue A2j) : 5 px plus haut (tringle a 34,8 px), le verre brille au-dessus du plateau comme sur la
+    # -------------------------------------------------- lanternes : deux, aux angles devant le haut du bloc (photo)
+    # 1.54.11 (V1k, revue A2j) : 5 px plus haut (crochets a 34,8 px), le verre brille au-dessus du plateau comme sur la
     # photo ; les potences posent sur deux montants au bord du toit du poste
+    # 1.54.15 (V1l, contre-revue A2k) : la tringle de 32 px est remplacee par deux corbeaux de 6,5 px (x +-9,4 a +-15,9),
+    # rien ne passe entre x -9,4 et 9,4 devant les pilotes ; meme hauteur de lanternes
     yh, zh = YC + 0.24 + DYL, ZC0 - 0.55  # 1.54.11 : 0,05 plus en avant, le socle balance au large de la corniche
-    m.box(body, "tringle", (-1.0, yh, zh - 0.03), (1.0, yh + 0.06, zh + 0.03), "brassb")
+    for sx in (-1, 1):
+        lo, hi = sorted((sx * 9.4 / 16, sx * 15.9 / 16))
+        m.box(body, "corbeau", (lo, yh, zh - 0.03), (hi, yh + 0.06, zh + 0.03), "brassb")
     for sx in (-1, 1):
         lo, hi = sorted((sx * 0.98, sx * 1.04))
         m.box(body, "potence", (lo, yh - 0.02, zh - 0.04), (hi, yh + 0.08, ZC0 - 0.06), "darkiron")
         m.box(body, "montant_potence", (lo, YC + 0.13, ZC0 - 0.13), (hi, yh - 0.02, ZC0 - 0.06), "darkiron")
         m.box(body, "potence_bout", (sx * 1.01 - 0.05, yh - 0.045, zh - 0.05), (sx * 1.01 + 0.05, yh + 0.105, zh + 0.05),
               "gold")
-    for i, x in enumerate((-0.8, -0.4, 0.4, 0.8)):
+    for i, x in enumerate((-0.8, 0.8)):
         L.lantern(m, body, i, (x, yh, zh), w=0.28, gh=0.375, drop=0.0, swing=i)   # 1.54.1 : pendule swing_<i>
 
     # -------------------------------------------------- grue : pied pivotant, bras, caisse pendue
@@ -211,8 +218,8 @@ def build():
     for z in (pz + 0.6, 1.2):
         dy = fat((z + 0.025 - fz0) / (fz1 - fz0))[1] - (YA + 0.03)
         m.box(arm, "bague_fleche", (px - 0.12, YA - 0.1 + dy, z), (px + 0.12, YA + 0.16 + dy, z + 0.05), "brass")
-    # 1.54.1 : la caisse se balance au bout de sa chaine (swing_4, meme pivot : le haut du crochet)
-    cr = m.bone("crate", m.bone("swing_4", arm, (px, YA - 0.18, ZH)), (px, YA - 0.18, ZH))
+    # 1.54.1 : la caisse se balance au bout de sa chaine (meme pivot : le haut du crochet) ; swing_2 depuis la 1.54.15
+    cr = m.bone("crate", m.bone("swing_2", arm, (px, YA - 0.18, ZH)), (px, YA - 0.18, ZH))
     yk = YA - 0.18
     m.box(cr, "crochet", (px - 0.04, yk - 0.18, ZH - 0.04), (px + 0.04, yk, ZH + 0.04), "iron")
     m.box(cr, "anneau_crochet", (px - 0.08, yk - 0.24, ZH - 0.03), (px + 0.08, yk - 0.18, ZH + 0.03), "iron")
@@ -291,8 +298,8 @@ FICHE = {
 }
 
 WHEELS = ["wheel_fl", "wheel_fr", "wheel_bl", "wheel_br"]
-LANTERNS = ["lantern_%d" % i for i in range(4)]
-SWINGS = ["swing_%d" % i for i in range(5)]   # 1.54.1 : les lanternes (0..3) et la caisse (4)
+LANTERNS = ["lantern_%d" % i for i in range(2)]
+SWINGS = ["swing_%d" % i for i in range(3)]   # 1.54.1 : les lanternes (0, 1) et la caisse (2) ; 1.54.15 : deux lanternes
 REQUIRED = ["root", "body", "seat_0", "seat_1", "steer_fl", "steer_fr", "shaft", "hitch_0", "crane", "crane_arm",
             "crate", "smoke_0", "glow_0", "gear_x_0", "piston_0"] + WHEELS + LANTERNS
 
@@ -339,7 +346,7 @@ def checks():
     out += L.swing_checks(SWINGS)   # 1.54.1 : lanternes et caisse dans tout leur cone de 25 deg
     for p in (-10, 10):   # la caisse au bout du cone, le bras leve ou baisse
         out += [(n + ", bras %+d" % p, dict(pose, crane_arm=(p, 0, 0)), mv, ig)
-                for n, pose, mv, ig in L.swing_checks(["swing_4"])]
+                for n, pose, mv, ig in L.swing_checks(["swing_2"])]
     for a in (-1, 1):   # virage : roues et brancards tournent dans le meme sens
         pose = {"steer_fl": (0, 30 * a, 0), "steer_fr": (0, 30 * a, 0)}
         pose["shaft"] = (0, 15 * a, 0)

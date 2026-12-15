@@ -367,10 +367,13 @@ class MonturesV1Test {
 
 	/**
 	 * 1.54.1 (V1d) : les pendules {@code swing_*} de chaque véhicule (lanternes, caisse de la grue, chaîne du fourgon). 1.54.11 (V1k) :
-	 * quatre lanternes séparées sur le bâché au lieu de six jointives.
+	 * quatre lanternes séparées sur le bâché au lieu de six jointives. 1.54.15 (V1l) : deux lanternes sur la grue au lieu de quatre (les
+	 * deux du milieu barraient la vue des pilotes), sa caisse devient {@code swing_2}.
 	 */
 	private static final Map<String, Integer> SWINGS = Map.of("charrette_voyage", 1, "chariot_bache", 4, "diligence_imperiale", 4,
-			"chariot_grue", 5, "fourgon_blinde", 4);
+			"chariot_grue", 3, "fourgon_blinde", 4);
+	/** 1.54.15 (V1l) : le pendule de la caisse de la grue, après ses deux lanternes. */
+	private static final String CAISSE_GRUE = "swing_2";
 
 	/**
 	 * 1.54.1 (V1d) : ce qui pend se balance (docs/MONTURES.md, « Les choses pendues se balancent »). Des {@code swing_0} à
@@ -394,7 +397,7 @@ class MonturesV1Test {
 						assertEquals(0.0, r.getAsDouble(), 1e-9, id + " : " + sw + " sans rotation propre");
 					}
 				}
-				assertTrue(under(m, sw, id.equals("chariot_grue") && s == 4 ? "crane_arm" : "body"), id + " : " + sw + " suit ce qui le porte");
+				assertTrue(under(m, sw, id.equals("chariot_grue") && sw.equals(CAISSE_GRUE) ? "crane_arm" : "body"), id + " : " + sw + " suit ce qui le porte");
 				double pivot = vec(grp.getAsJsonArray("origin"))[1] / 16;
 				List<double[]> c = corners(mj, grp);
 				assertFalse(c.isEmpty(), id + " : " + sw + " porte des cubes");
@@ -412,10 +415,10 @@ class MonturesV1Test {
 			}
 		}
 		BbModel grue = model("chariot_grue");
-		assertEquals("swing_4", grue.bonesByName.get("crate").parent().name, "la caisse de la grue se balance");
-		double[] a = bb(grue, "swing_4"), b = bb(grue, "crate");
+		assertEquals(CAISSE_GRUE, grue.bonesByName.get("crate").parent().name, "la caisse de la grue se balance");
+		double[] a = bb(grue, CAISSE_GRUE), b = bb(grue, "crate");
 		for (int k = 0; k < 3; k++) {
-			assertEquals(a[k], b[k], 1e-6, "swing_4 au haut du crochet de la caisse");
+			assertEquals(a[k], b[k], 1e-6, CAISSE_GRUE + " au haut du crochet de la caisse");
 		}
 	}
 

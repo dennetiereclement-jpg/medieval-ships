@@ -4,6 +4,7 @@ lion, petit toit de poutres sombres sur quatre poteaux, lanterne allumee pendue 
 de bois clair et leur bequille, embleme au lion PEINT sur le flanc et sur l'arriere (pas de banniere pendante).
 1.54.11 (V1k, revue A2j) : caisse et toit 5 px plus hauts (les sieges ne bougent pas : la garde au toit gagne 5 px),
 bois de la caisse plus sombre, poutres et poteaux plus clairs (charpente claire sur caisse sombre, comme la photo).
+1.54.15 (V1l, contre-revue A2k) : le coffre avant revient a sa hauteur de la 1.54.9 (jambes du cheval vues du pilote).
 
 Attelage : 1 cheval_mecanique entre les brancards (hitch_0). Places : 2 (seat_0 conducteur, seat_1 a sa droite).
 Usage : python3 tools/montures/V1/charrette_voyage.py"""
@@ -59,24 +60,27 @@ def build():
                                                                             AXZ + 0.075), "brass")
 
     # -------------------------------------------------- coffre avant
-    y1 = 1.4 + DY
+    # 1.54.15 (V1l, contre-revue A2k) : le coffre revient a sa hauteur de la 1.54.9 (haut a 22,4 px) : rehausse, il
+    # cachait les jambes du cheval au pilote ; ridelles et dossier gardent leurs +5 px, le coin avant des ridelles monte
+    # avec elles et ferme leur bout
+    y1 = 1.4
     m.box(body, "coffre_av", (-0.76, FL, -1.18), (0.76, y1, -0.46), {"all": "planks", "north": "planks_v"})
-    m.box(body, "coffre_couv", (-0.8, y1, -1.22), (0.8, y1 + 0.06, -0.42), "lbeam")
+    m.box(body, "coffre_couv", (-0.8, y1, -1.22), (0.8, y1 + 0.06, -0.47), "lbeam")   # s'arrete au bout des ridelles
     m.box(body, "pare_choc", (-0.84, 0.5, -1.32), (0.84, 0.74, -1.18), "beam")
     m.box(body, "pare_choc_fer", (-0.8, 0.55, -1.345), (0.8, 0.69, -1.32), "strap")
     for sx in (-1, 1):
         m.box(body, "embout_pc", (sx * 0.86 - 0.1 * (sx > 0), 0.48, -1.375), (sx * 0.86 + 0.1 * (sx < 0), 0.76,
                                                                                -1.16), "gold")
-        for z in (-1.18, -0.46):
-            m.box(body, "coin", (sx * 0.76 - 0.05, FL, z - 0.05), (sx * 0.76 + 0.05, y1, z + 0.05), "gold")
-    for y in (0.92 + DY / 2, 1.18 + DY / 2):
+        for z, yc in ((-1.18, y1), (-0.46, 1.34 + DY)):
+            m.box(body, "coin", (sx * 0.76 - 0.05, FL, z - 0.05), (sx * 0.76 + 0.05, yc, z + 0.05), "gold")
+    for y in (0.92, 1.18):
         m.box(body, "galon_av", (-0.72, y - 0.025, -1.2), (0.72, y + 0.025, -1.18), "trim")
         for sx in (-1, 1):
             m.box(body, "galon_fl", (sx * 0.76 - 0.01, y - 0.025, -1.14), (sx * 0.76 + 0.01, y + 0.025, -0.5),
                   "trim")
     for x in (-0.4, 0.4):
-        m.box(body, "penture", (x - 0.05, 0.8, -1.225), (x + 0.05, 1.36 + DY, -1.18), "strap")
-    m.box(body, "serrure", (-0.08, 1.0 + DY / 2, -1.23), (0.08, 1.12 + DY / 2, -1.18), "gold")
+        m.box(body, "penture", (x - 0.05, 0.8, -1.225), (x + 0.05, 1.36, -1.18), "strap")
+    m.box(body, "serrure", (-0.08, 1.0, -1.23), (0.08, 1.12, -1.18), "gold")
 
     # -------------------------------------------------- flancs de l'habitacle, banquette, dossier sculpte
     for sx in (-1, 1):
