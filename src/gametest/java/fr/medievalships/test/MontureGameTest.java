@@ -266,7 +266,14 @@ public final class MontureGameTest {
 	 * ne tombe pas et ne touche rien (R20 pour la vue 11).
 	 */
 	private static void vueFixe(ClientGameTestContext context, TestServerContext server, boolean on) {
-		server.runCommand(on ? "gamemode spectator @a" : "gamemode creative @a");
+		// 1.54.15 : sans la commande /gamemode, dont le message restait dans le chat des captures de pilotage suivantes
+		server.computeOnServer(srv -> {
+			for (ServerPlayerEntity p : srv.getPlayerManager().getPlayerList()) {
+				p.changeGameMode(on ? net.minecraft.world.GameMode.SPECTATOR : net.minecraft.world.GameMode.CREATIVE);
+			}
+			return Boolean.TRUE;
+		});
+		context.runOnClient((MinecraftClient c) -> c.inGameHud.getChatHud().clear(false));
 		context.waitTicks(2);
 	}
 
