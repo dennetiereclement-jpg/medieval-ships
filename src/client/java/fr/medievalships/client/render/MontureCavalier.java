@@ -37,6 +37,10 @@ public final class MontureCavalier {
 		if (!(entity.getVehicle() instanceof MontureEntity m)) {
 			return;
 		}
+		// 1.54.20 : la tête droit devant, le long de la monture, et non là où la souris a tourné sa caméra (comme le cocher
+		// des caravanes) ; l'état de dessin seul (tous les joueurs la voient ainsi), ni sa caméra ni ce qu'il vise
+		state.relativeHeadYaw = 0f;
+		state.pitch = 0f;
 		int place = m.seatOf(entity);
 		double[] seat = place < 0 ? null : MontureRenderer.seat(m, place);
 		if (seat == null) {

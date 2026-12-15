@@ -1594,6 +1594,11 @@ places, un mob assis) est dessiné **attaché au siège tel qu'il est dessiné �
   dessiné ;
 - tourné autour de ce point d'attache.
 
+**La tête droit devant (1.54.20).** La tête du passager regarde droit devant lui, le long de la monture (cap et inclinaison
+de la tête à 0 par rapport au corps), et non plus là où la souris a tourné sa caméra : elle partait sur le côté (jusqu'à
+105°). Comme pour le cocher des caravanes, seul l'état de dessin change (tous les joueurs la voient ainsi) : ni sa caméra,
+ni ce qu'il vise. Fait dans `MontureCavalier#update`, même quand la correction du siège ne s'applique pas.
+
 **Rendu seulement.** La place réelle du passager (`MontureEntity#getPassengerAttachmentPos`), les sièges, la caméra de
 pilotage (son élévation, sa distance, la caméra à la souris, `dimensions`, `camera_focus`) et la vue à la première personne
 ne changent pas ; il n'y a pas de roulis de caméra. À la troisième personne, la caméra ne bouge pas : seul le modèle du

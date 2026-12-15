@@ -854,16 +854,19 @@ public final class MontureGameTest {
 	/**
 	 * 1.54.19 (R25) : la correction du dessin du joueur monté, lue sur son état de dessin ({@link MontureCavalier#lire}) :
 	 * {a-t-il une correction (1 ou 0), son angle (degrés), le déplacement de son point d'attache (blocs), le penché dessiné de
-	 * la moto (degrés), la vitesse de la monture vue du client (blocs par tick)}.
+	 * la moto (degrés), la vitesse de la monture vue du client (blocs par tick) ; 1.54.20 : le cap et l'inclinaison de la tête
+	 * dessinée par rapport au corps (degrés), le cap où le joueur regarde vraiment par rapport à la monture (degrés)}.
 	 */
 	private static double[] lireCavalier(ClientGameTestContext context) {
 		return context.computeOnClient((MinecraftClient c) -> {
 			if (c.player == null || !(c.player.getVehicle() instanceof MontureEntity m)) {
-				return new double[] {-1, 0, 0, 0, 0};
+				return new double[] {-1, 0, 0, 0, 0, 0, 0, 0};
 			}
 			EntityRenderState rs = c.getEntityRenderDispatcher().getAndUpdateRenderState(c.player, 1f);
-			double[] r = rs instanceof LivingEntityRenderState l ? MontureCavalier.lire(l) : null;
-			return new double[] {r == null ? 0 : 1, r == null ? 0 : r[0], r == null ? 0 : r[1], MontureRenderer.lean(m), m.forwardSpeed()};
+			LivingEntityRenderState l = rs instanceof LivingEntityRenderState ls ? ls : null;
+			double[] r = l != null ? MontureCavalier.lire(l) : null;
+			return new double[] {r == null ? 0 : 1, r == null ? 0 : r[0], r == null ? 0 : r[1], MontureRenderer.lean(m), m.forwardSpeed(),
+					l == null ? 999 : l.relativeHeadYaw, l == null ? 999 : l.pitch, ShipPose.wrapDegrees(c.player.getHeadYaw() - m.getYaw())};
 		});
 	}
 
@@ -902,7 +905,25 @@ public final class MontureGameTest {
 		context.getInput().holdKey(o -> o.leftKey);
 		context.getInput().holdKey(o -> o.forwardKey);
 		context.waitTicks(25);
+		// 1.54.20 : le joueur regarde à droite et vers le bas (sa vraie direction) : sa tête dessinée reste droit devant
+		float[] regard = context.computeOnClient((MinecraftClient mc) -> {
+			float[] avant = {mc.player.getYaw(), mc.player.getPitch()};
+			mc.player.setYaw(mc.player.getVehicle().getYaw() + 60f);
+			mc.player.setHeadYaw(mc.player.getYaw());
+			mc.player.setPitch(25f);
+			return avant;
+		});
+		context.waitTicks(2);
 		double[] c = lireCavalier(context);
+		context.runOnClient((MinecraftClient mc) -> {
+			mc.player.setYaw(regard[0]);
+			mc.player.setHeadYaw(regard[0]);
+			mc.player.setPitch(regard[1]);
+		});
+		log.accept(t + "tête dessinée : cap " + f(c[5]) + " degrés, inclinaison " + f(c[6]) + " degrés ; le joueur regarde à " + f(c[7])
+				+ " degrés de la monture");
+		check.accept(Math.abs(c[5]) < 0.01 && Math.abs(c[6]) < 0.01 && Math.abs(c[7]) > 20, t + "la tête du joueur regarde droit devant même quand il regarde à "
+				+ f(c[7]) + " degrés (tête dessinée : " + f(c[5]) + " / " + f(c[6]) + " degrés)");
 		log.accept(t + "en virage : correction " + (c[0] > 0 ? "oui" : "non") + ", " + f(c[1]) + " degrés, point d'attache déplacé de " + f(c[2])
 				+ " bloc ; penché dessiné " + f(c[3]) + " degrés, vitesse " + f(c[4] * 20) + " b/s");
 		if (id.equals("moto_vapeur")) {
