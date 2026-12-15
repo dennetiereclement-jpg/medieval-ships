@@ -879,6 +879,63 @@ y montent à 30° au plus : c'est sans doute la traîne et la perspective, que j
 relevées. `MontureFumeeVueTest` vérifie la pente
 douce avec la caméra par défaut, et le panache du fourgon à l'écran. Non vérifié en jeu.
 
+*Les six panaches couchés (V2o).* Ces 30 à 43° venaient encore de la poussée : la traîne et la perspective ne couchent
+rien d'elles-mêmes, elles grossissent ce que la poussée penche. La mesure reprend la pente à l'écran de
+`MontureFumeeVueTest#ecran` (caméra par défaut, 300 particules, le chemin de chacune de 10 à 30 ticks, vu de la caméra qui
+avance avec la monture) et coupe un effet à la fois : sans la poussée (la vapeur détournée garde la portée), sans la
+traîne (elle ne recule plus par rapport à la monture), sans la perspective (projection à profondeur fixe). À leur course :
+
+| monture | vitesse / montée (bloc par tick) | recul par bloc de montée | poussée de côté | à l'écran | sans poussée | sans traîne | sans perspective | la poussée seule |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| chameau | 0,375 / 0,198 | 0,66 | 25° | 43° | 5° | 29° | 33° | 26° |
+| locomobile | 0,400 / 0,198 | 0,88 | 30° | 36° | 2° | 30° | 44° | 32° |
+| loup | 0,500 / 0,205 | 0,76 | 21° | 34° | 2° | 23° | 31° | 22° |
+| sanglier | 0,400 / 0,198 | 0,71 | 17° | 39° | 11° | 21° | 24° | 18° |
+| smilodon | 0,500 / 0,198 | 0,88 | 17° | 40° | 10° | 21° | 26° | 18° |
+| tricératops | 0,300 / 0,198 | 0,53 | 17° | 30° | 5° | 21° | 22° | 18° |
+| fourgon (R21) | 0,225 / 0,241 | 0,12 | 11° | 13° | 1° | 11° | 13° | 12° |
+
+Le recul et la poussée de côté sont pris au 20e tick, par rapport à la monture : ce qu'elle a reculé et ce qu'elle s'est
+écartée de côté, pour un bloc de montée (la poussée en degrés depuis la verticale). « La poussée seule » est la pente à
+l'écran sans traîne ni perspective. À leur course, l'œil rattrapait la vapeur portée en montant 1,8 fois plus vite ; le
+premier essai qui l'en écartait était une poussée sur le côté, de 17 à 30°, essayée avant la montée de 2,6 sans poussée.
+Seule, elle donne 18 à 32° à l'écran. La vapeur, plus lente que la monture, revient vers la caméra qui la suit (la traîne :
+0,5 à 0,9 bloc en arrière par bloc de montée), ce qui mange la hauteur qu'elle prend à l'écran ; la perspective écarte du
+milieu de l'image ce qui s'approche de la caméra, d'autant plus que la cheminée est sur le côté (sanglier et smilodon, à
+0,5 et 0,64 bloc de l'axe : 18° de poussée en font 39 et 40). Sans la poussée, la traîne et la perspective seules
+penchent ces panaches de 2 à 11°.
+
+L'ordre des essais va maintenant de ce qui penche le moins à l'écran à ce qui penche le plus
+(`MontureFumeeVue#tir`) : la portée aux deux montées sans poussée (1,8 puis 2,6), puis les poussées direction par
+direction, chacune à chaque montée : à l'opposé de l'œil d'abord (le long de la visée : la particule s'éloigne de l'œil sans
+pencher à l'écran), puis entre les deux, le côté en dernier ; en marche, à 30° puis à 40°, comme en R21. Les essais restent
+les mêmes, seul leur ordre change : rien n'est effacé de plus, rien n'entre dans l'œil, les poussées restent bornées.
+`MONTEES` ne change pas, ni les os `smoke_*`, ni la caméra, ni l'émission de `MontureClientFx`. Avec la caméra par défaut,
+les six montent désormais à 2,6 sans poussée à leur course. Pente à l'écran, en moyenne / au plus pour une particule :
+
+| monture | au pas | à mi-vitesse | à la course | traîne à la course (avant → après) |
+| --- | --- | --- | --- | --- |
+| chameau | 3 / 7° | 3 / 6° (29 / 30° avant) | 4 / 6° (43 / 43°) | 33 → 25° |
+| locomobile | 1 / 3° | 1 / 3° | 1 / 2° (36 / 36°) | 40 → 31° |
+| loup | 2 / 5° | 2 / 4° (33 / 42°) | 1 / 4° (34 / 46°) | 32 → 27° |
+| sanglier | 5 / 10° | 6 / 9° (31 / 34°) | 7 / 11° (39 / 40°) | 34 → 27° |
+| smilodon | 5 / 9° | 5 / 9° (34 / 35°) | 6 / 10° (40 / 49°) | 39 → 30° |
+| tricératops | 12 / 24° | 4 / 8° | 4 / 7° (30 / 31°) | 27 → 21° |
+| fourgon | 5 / 11° | 2 / 4° | 1 / 3° (13 / 25°) | 7 → −3° |
+
+La traîne est la pente moyenne du chemin vu de côté, par rapport à la monture (degrés depuis la verticale, positive : en
+arrière), sur les mêmes ticks. Elle reste de 21 à 31° à la course : le panache monte et traîne encore. Le tricératops au
+pas (12 / 24°) n'est pas détourné : c'est sa traîne et la perspective, ses deux cheminées étant à 0,64 bloc de l'axe. Le
+fourgon à sa course est poussé à l'opposé de l'œil, donc vers l'avant : sa vapeur monte d'abord un peu devant la cheminée
+(0,6 bloc au plus, vers le 10e tick), revient à son aplomb vers le 23e tick, puis traîne (en R21, une partie allait déjà
+0,6 bloc devant, revenue vers le 13e tick en moyenne). La moto au pas passe de 26 /
+64° à 10 / 17° ; la grue et la tortue ne changent pas (16 et 19° au plus). Sur les 901 caméras de chaque monture, toutes
+gardent 100 % de la fumée en marche, et rien n'entre dans l'œil. `MontureFumeeVueTest#lesSixPanachesMontentALEcran`
+vérifie 15° en moyenne et 25° au plus pour les six et le fourgon, aux trois vitesses, et une traîne d'au moins 10° à la
+course pour les six. Chez le pilote, la vapeur des six à leur course monte donc 2,6 fois plus vite qu'émise au lieu de 1,8,
+environ 1,4 fois plus haut (le chameau : 6,7 blocs au-dessus de la cheminée au 32e tick, au lieu de 5,1) ; les autres
+joueurs la voient comme avant. Non vérifié en jeu.
+
 ### La vie de la gueule
 
 Les sept animaux à mâchoire (`chameau_vapeur`, `coureur_vapeur`, `loup_vapeur`, `raptor_mecanique`, `smilodon_vapeur`,

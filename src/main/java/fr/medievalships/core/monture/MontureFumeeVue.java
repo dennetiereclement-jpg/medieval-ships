@@ -20,6 +20,11 @@ import java.util.Random;
  * <li>1.54.13 (R18) : sinon, les deux mêmes essais en montant plus vite encore ({@link #MONTEES}) ;</li>
  * <li>R21 : en marche, ces essais se font d'abord avec des poussées bornées à {@link #PENTE_DOUCE}, puis seulement avec
  * celles qui vont jusqu'à {@link #PENTE_MARCHE} : le panache du fourgon ne se couche plus à l'écran ;</li>
+ * <li>V2o : l'ordre de ces essais va de ce qui penche le moins à l'écran à ce qui penche le plus : portée à chacune des
+ * {@link #MONTEES} sans poussée, puis poussée à l'opposé de l'œil (le long de la visée : le panache ne penche pas à l'écran),
+ * entre les deux, enfin sur le côté, chaque direction à chaque montée. Poussé sur le côté avant de monter à 2,6, le panache
+ * du chameau, de la locomobile, du loup, du sanglier, du smilodon et du tricératops penchait de 30 à 43° à l'écran à leur
+ * course ;</li>
  * <li>sinon, elle ne naît pas : la fumée s'efface autour de la caméra.</li>
  * </ol>
  * La caméra n'est pas touchée (hauteur, distance, souris, cadrage). Les autres joueurs voient la fumée comme avant ; le
@@ -77,7 +82,8 @@ public final class MontureFumeeVue {
 	public static final double MONTEE = 1.8;
 	/**
 	 * 1.54.13 (R18) : les montées essayées l'une après l'autre, avec chacune la fumée portée puis les poussées sur le côté :
-	 * {@link #MONTEE} d'abord (rien ne change pour ce qu'elle suffit à écarter), puis 2,6. En marche, la caméra reculée de
+	 * {@link #MONTEE} d'abord (rien ne change pour ce qu'elle suffit à écarter), puis 2,6 ; V2o : toutes deux sans poussée avant
+	 * la moindre poussée ({@link #tir(Genre, double, double, double, double, double, double)}). En marche, la caméra reculée de
 	 * quelques crans de molette rattrapait toute la vapeur de la locomobile, du loup ou de la moto, que ni la montée de 1,8
 	 * ni la poussée bornée par {@link #PENTE_MARCHE} n'écartaient assez : le pilote n'en voyait plus rien.
 	 */
@@ -207,22 +213,22 @@ public final class MontureFumeeVue {
 			hx += (m - along) * ux;
 			hz += (m - along) * uz;
 		}
-		// 1.54.13 (R18) : montant 1,8 fois plus vite, puis, si rien ne suffit, plus vite encore (MONTEES) ; R21 : en marche, les
-		// poussées bornées à PENTE_DOUCE d'abord, puis à PENTE_MARCHE
-		double[][] dirs = null;
-		double[] pentes = pentes();
-		for (int passe = 0; passe < pentes.length; passe++) {
-			for (double f : MONTEES) {
-				double up = vy * f;
-				if (passe == 0 && approche(g, px, py, pz, hx, up, hz) >= rayon) {
-					detournees++;
-					return new double[] {hx, up, hz};
-				}
-				if (dirs == null) {
-					dirs = cotes(px, pz);
-				}
-				for (double[] d : dirs) {
-					double pmax = pousseeMax(hx, up, hz, d[0], d[1], pentes[passe]);
+		// 1.54.13 (R18) : montant 1,8 fois plus vite, puis, si rien ne suffit, plus vite encore (MONTEES). V2o : toutes les
+		// montées sans poussée d'abord ; la poussée sur le côté, essayée à 1,8 avant la montée de 2,6, couchait le panache à
+		// l'écran (la traîne et la perspective la grossissent : 25° de côté en faisaient 43 à l'écran chez le chameau à sa course)
+		for (double f : MONTEES) {
+			if (approche(g, px, py, pz, hx, vy * f, hz) >= rayon) {
+				detournees++;
+				return new double[] {hx, vy * f, hz};
+			}
+		}
+		// R21 : en marche, les poussées bornées à PENTE_DOUCE d'abord, puis à PENTE_MARCHE ; V2o : direction par direction (à
+		// l'opposé de l'œil d'abord, cotes), chacune à chaque montée
+		double[][] dirs = cotes(px, pz);
+		for (double pente : pentes()) {
+			for (double[] d : dirs) {
+				for (double f : MONTEES) {
+					double up = vy * f, pmax = pousseeMax(hx, up, hz, d[0], d[1], pente);
 					for (double k : POUSSEES) {
 						double p = k * pmax;
 						if (p <= 1e-9) {
@@ -244,7 +250,8 @@ public final class MontureFumeeVue {
 	/**
 	 * Les directions (horizontales, unitaires) des poussées pour une particule née en {@code (px, pz)} : sur le côté où elle
 	 * est déjà par rapport à l'œil (au milieu : un côté puis l'autre) ; 1.54.10 (R16) : puis à l'opposé de l'œil (à plat),
-	 * puis entre ce côté et l'opposé de l'œil.
+	 * puis entre ce côté et l'opposé de l'œil. V2o : l'opposé de l'œil d'abord, puis entre les deux, le côté en dernier :
+	 * poussée le long de la visée, la particule s'éloigne de l'œil sans pencher à l'écran ; en travers, elle penche le plus.
 	 */
 	private double[][] cotes(double px, double pz) {
 		double off = (px - ex) * cx + (pz - ez) * cz;
@@ -253,7 +260,7 @@ public final class MontureFumeeVue {
 		ax = an > 1e-9 ? ax / an : sign * cx;
 		az = an > 1e-9 ? az / an : sign * cz;
 		double bx = sign * cx + ax, bz = sign * cz + az, bn = Math.hypot(bx, bz);
-		return new double[][] {{sign * cx, sign * cz}, {ax, az}, {bn > 1e-9 ? bx / bn : ax, bn > 1e-9 ? bz / bn : az}};
+		return new double[][] {{ax, az}, {bn > 1e-9 ? bx / bn : ax, bn > 1e-9 ? bz / bn : az}, {sign * cx, sign * cz}};
 	}
 
 	/**
