@@ -194,8 +194,11 @@ public final class MontureGameTest {
 		});
 	}
 
-	/** L'œil du joueur à un point du repère de la monture, regardant un autre point de ce repère. */
-	private static void lookFrom(ClientGameTestContext context, TestServerContext server, double[] eyeLocal, double[] targetLocal) {
+	/**
+	 * L'œil du joueur à un point du repère de la monture, regardant un autre point de ce repère ; R22 : rend l'œil dans le monde
+	 * (null sans monture).
+	 */
+	private static double[] lookFrom(ClientGameTestContext context, TestServerContext server, double[] eyeLocal, double[] targetLocal) {
 		double[] e = server.computeOnServer(srv -> {
 			MontureEntity m = active(srv);
 			if (m == null) {
@@ -206,9 +209,11 @@ public final class MontureGameTest {
 			double[] t = p.toWorld(targetLocal[0], targetLocal[1], targetLocal[2]);
 			return new double[] {eye[0], eye[1], eye[2], t[0], t[1], t[2]};
 		});
-		if (e != null) {
-			JungleGameTest.look(server, e[0], e[1], e[2], e[3], e[4], e[5]);
+		if (e == null) {
+			return null;
 		}
+		JungleGameTest.look(server, e[0], e[1], e[2], e[3], e[4], e[5]);
+		return new double[] {e[0], e[1], e[2]};
 	}
 
 	/** La boîte principale de la monture active (repère local) : {x1, y1, z1, x2, y2, z2}. */
@@ -252,16 +257,100 @@ public final class MontureGameTest {
 		});
 	}
 
-	/** Le joueur (créatif) vole ou non : il reste là où on le met pour une capture. */
-	private static void fly(ClientGameTestContext context, boolean on) {
-		context.runOnClient((MinecraftClient c) -> {
-			if (c.player != null && c.player.getAbilities().allowFlying) {
-				c.player.getAbilities().flying = on;
-				c.player.sendAbilitiesUpdate();
-			}
-		});
+	/**
+	 * R22 : le joueur passe en spectateur pour une vue fixe (profil, trois-quarts, gros plan, nuit, tête, gueule, relief, marche,
+	 * escalier), puis revient en créatif. Avant, le vol du créatif, allumé alors que le joueur était au sol, était éteint par le
+	 * client dès l'image suivante (un joueur qui vole et touche le sol se pose) : l'œil posé en l'air retombait jusqu'à
+	 * hauteur d'homme, et un œil posé à moins de 1,62 bloc au-dessus du sol mettait les pieds du joueur dans le sol (la vue de
+	 * profil des animaux, à 1,6 : prise de 0,45 bloc de haut d'après le calcul, un joueur couché sans doute). En spectateur, il
+	 * ne tombe pas et ne touche rien (R20 pour la vue 11).
+	 */
+	private static void vueFixe(ClientGameTestContext context, TestServerContext server, boolean on) {
+		server.runCommand(on ? "gamemode spectator @a" : "gamemode creative @a");
 		context.waitTicks(2);
 	}
+
+	/** R20, R22 : l'œil de la capture (la caméra du client) est-il à moins de 0,3 bloc de là où on l'a posé ({@code eye}, monde) ? */
+	private static void oeilPose(ClientGameTestContext context, BiConsumer<Boolean, String> check, String t, String vue, double[] eye) {
+		if (eye == null) {
+			return;
+		}
+		double[] seen = context.computeOnClient((MinecraftClient c) -> {
+			Vec3d p = c.gameRenderer.getCamera().getCameraPos();
+			return new double[] {p.x, p.y, p.z};
+		});
+		double off = Math.sqrt((seen[0] - eye[0]) * (seen[0] - eye[0]) + (seen[1] - eye[1]) * (seen[1] - eye[1]) + (seen[2] - eye[2]) * (seen[2] - eye[2]));
+		check.accept(off < 0.3, t + vue + " : l'œil de la capture est là où on l'a posé (écart " + f(off) + " bloc, à " + f(seen[1] - Y)
+				+ " au-dessus de l'aire)");
+	}
+
+	/**
+	 * R22 : la boîte du modèle d'un animal et celle de sa tête (repère de la monture, blocs, à l'échelle de sa fiche :
+	 * {@code MontureModelInfo.bounds} et {@code headBounds}, la seconde null sans os {@code head}) ; null pour un véhicule. Les
+	 * modèles dépassent leur fiche : le cheval monte à 3,27 blocs pour 2,3.
+	 */
+	private static double[][] boites(TestServerContext server, String id) {
+		return server.computeOnServer(srv -> {
+			MontureFiches.Entry en = MontureFiches.get(id);
+			if (en == null || en.fiche().sorte().vehicule()) {
+				return null;
+			}
+			return new double[][] {en.info().bounds().clone(), en.info().headBounds()};
+		});
+	}
+
+	/** R22 : le champ de l'image en hauteur (degrés, celui du créatif ; 16/9 en largeur) et la marge gardée de chaque côté. */
+	static final double CADRE_CHAMP = 70, CADRE_MARGE = 0.12;
+
+	/**
+	 * R22 : l'œil et le point visé (repère de la monture) pour qu'une boîte {minX, minY, minZ, maxX, maxY, maxZ} tienne entière
+	 * dans l'image, avec une marge de {@link #CADRE_MARGE} de chaque côté. Le regard garde le cap de {@code eye} vers
+	 * {@code aim} ; il s'incline pour mettre la boîte au milieu de l'image en hauteur ; l'œil recule le long de ce cap, à la
+	 * même hauteur, tant que la boîte n'y tient pas (six blocs au plus). Le champ est celui du créatif (70° en hauteur, 16/9) :
+	 * en spectateur, le vol l'élargit d'un dixième, et la marge aussi.
+	 */
+	static double[][] cadre(double[] eye, double[] aim, double[] box) {
+		double fx = aim[0] - eye[0], fz = aim[2] - eye[2], n = Math.hypot(fx, fz);
+		fx /= n;
+		fz /= n;
+		double ty = Math.tan(Math.toRadians(CADRE_CHAMP / 2)) * (1 - CADRE_MARGE), tx = ty * 16 / 9;
+		double[] e = eye.clone(), f = {fx, 0, fz};
+		for (int k = 0; k <= 60; k++) {
+			e = new double[] {eye[0] - fx * 0.1 * k, eye[1], eye[2] - fz * 0.1 * k};
+			// l'inclinaison qui met la boîte au milieu de l'image en hauteur
+			double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+			boolean devant = true;
+			for (int c = 0; c < 8; c++) {
+				double vx = ((c & 1) == 0 ? box[0] : box[3]) - e[0], vy = ((c & 2) == 0 ? box[1] : box[4]) - e[1], vz = ((c & 4) == 0 ? box[2] : box[5]) - e[2];
+				double a = vx * fx + vz * fz;
+				devant &= a > 0.05;
+				double el = Math.atan2(vy, a);
+				lo = Math.min(lo, el);
+				hi = Math.max(hi, el);
+			}
+			if (!devant) {
+				continue;
+			}
+			double p = (lo + hi) / 2;
+			f = new double[] {fx * Math.cos(p), Math.sin(p), fz * Math.cos(p)};
+			// la droite et le haut de l'image
+			double[] r = {-f[2], 0, f[0]};
+			double rn = Math.hypot(r[0], r[2]);
+			r = new double[] {r[0] / rn, 0, r[2] / rn};
+			double[] u = {r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]};
+			boolean tient = true;
+			for (int c = 0; c < 8 && tient; c++) {
+				double vx = ((c & 1) == 0 ? box[0] : box[3]) - e[0], vy = ((c & 2) == 0 ? box[1] : box[4]) - e[1], vz = ((c & 4) == 0 ? box[2] : box[5]) - e[2];
+				double d = vx * f[0] + vy * f[1] + vz * f[2];
+				tient = d > 0.05 && Math.abs((vx * r[0] + vy * r[1] + vz * r[2]) / d) <= tx && Math.abs((vx * u[0] + vy * u[1] + vz * u[2]) / d) <= ty;
+			}
+			if (tient) {
+				break;
+			}
+		}
+		return new double[][] {e, {e[0] + f[0], e[1] + f[1], e[2] + f[2]}};
+	}
+
 
 	/**
 	 * Le joueur est-il debout, libre de tout bloc et des vraies boîtes de la monture (tournées avec elle, pas la boîte du
@@ -432,8 +521,8 @@ public final class MontureGameTest {
 	 * client de la capture avance ({@link MontureVieClient#baillerPourCapture}) : on voit l'intérieur de la gueule. Rien pour
 	 * un véhicule.
 	 */
-	private static void headShots(ClientGameTestContext context, TestServerContext server, String id, int eid, String t, Consumer<String> log,
-			Consumer<String> shot) {
+	private static void headShots(ClientGameTestContext context, TestServerContext server, String id, int eid, String t, BiConsumer<Boolean, String> check,
+			Consumer<String> log, Consumer<String> shot) {
 		Object[] head = server.computeOnServer(srv -> {
 			MontureFiches.Entry en = MontureFiches.get(id);
 			if (en == null || en.fiche().sorte().vehicule()) {
@@ -454,9 +543,10 @@ public final class MontureGameTest {
 		double dist = Math.max(1.6 * size + 0.3, (eyeY - hy) / Math.tan(Math.toRadians(30)));
 		dist = Math.max(dist, Math.max(body[3] + 0.5, hb[3] + 0.6) - hx);
 		double[] eye = {hx + dist, eyeY, hz}, aim = {hx, hy, hz};
-		lookFrom(context, server, eye, aim);
+		double[] oeil = lookFrom(context, server, eye, aim);
 		context.waitTicks(6);
 		shot.accept("montures_" + id + "_8_tete");
+		oeilPose(context, check, t, "tête", oeil);
 		if (!Boolean.TRUE.equals(head[1])) {
 			return;
 		}
@@ -466,9 +556,10 @@ public final class MontureGameTest {
 			log.accept(t + "pas de bâillement à capturer (vue 9_gueule)");
 			return;
 		}
-		lookFrom(context, server, eye, aim);
+		oeil = lookFrom(context, server, eye, aim);
 		context.waitTicks(wait);
 		shot.accept("montures_" + id + "_9_gueule");
+		oeilPose(context, check, t, "gueule", oeil);
 	}
 
 	private static void mount(ClientGameTestContext context, TestServerContext server, String id, BiConsumer<Boolean, String> check, Consumer<String> log,
@@ -495,32 +586,48 @@ public final class MontureGameTest {
 		check.accept(Math.abs(d(s[2]) - Y) < 0.01, t + "posée au sol (y " + f(d(s[2])) + ")");
 		check.accept(Boolean.TRUE.equals(info[0]) && Boolean.TRUE.equals(info[1]), t + "elle appartient au joueur et n'est jamais sauvegardée");
 
-		// les captures : de profil, de trois-quarts, de nuit
+		// les captures : de profil, de trois-quarts, de nuit ; R22 : le joueur en spectateur, l'œil reste là où on le pose
 		if (full) {
-			fly(context, true);
+			vueFixe(context, server, true);
 			context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
 			double side = Math.max(4.5, length * 1.1 + 1.5);
-			lookFrom(context, server, new double[] {side, Math.max(1.6, height * 0.6), 0}, new double[] {0, height * 0.45, 0});
+			double[] oeil = lookFrom(context, server, new double[] {side, Math.max(1.6, height * 0.6), 0}, new double[] {0, height * 0.45, 0});
 			context.waitTicks(25);
 			int[] seen = clientMounts(context);
 			check.accept(seen[0] == 1 && seen[1] == 1, t + "le client l'a et la dessine (" + seen[0] + ", " + seen[1] + " dessinée)");
 			shot.accept("montures_" + id + "_1_profil");
-			lookFrom(context, server, new double[] {side * 0.75, height * 0.9 + 1.0, side * 0.75}, new double[] {0, height * 0.4, 0});
+			oeilPose(context, check, t, "profil", oeil);
+			oeil = lookFrom(context, server, new double[] {side * 0.75, height * 0.9 + 1.0, side * 0.75}, new double[] {0, height * 0.4, 0});
 			context.waitTicks(6);
 			shot.accept("montures_" + id + "_2_trois_quarts");
-			// 1.53.0 (R) : un gros plan de trois-quarts, à la moitié de la distance
-			lookFrom(context, server, new double[] {side * 0.375, height * 0.65 + 0.5, side * 0.375}, new double[] {0, height * 0.4, 0});
+			oeilPose(context, check, t, "trois-quarts", oeil);
+			// 1.53.0 (R) : un gros plan de trois-quarts, à la moitié de la distance ; R22 : un animal, l'avant de son modèle (du
+			// milieu au museau, la tête comprise) entier dans l'image : il visait les 4/10 de la hauteur de sa fiche, et la tête
+			// du chameau, du cheval, du coureur et du raptor sortait du cadre, l'œil eût-il tenu (rien pour un véhicule)
+			double[] gpEye = {side * 0.375, height * 0.65 + 0.5, side * 0.375}, gpAim = {0, height * 0.4, 0};
+			double[][] bt = boites(server, id);
+			if (bt != null) {
+				double[] b = bt[0], hb = bt[1] != null ? bt[1] : bt[0];
+				double cz = (b[2] + b[5]) / 2;
+				double[] avant = {Math.min(b[0], hb[0]), 0, Math.min(cz, hb[2]), Math.max(b[3], hb[3]), Math.max(b[4], hb[4]), Math.max(b[5], hb[5])};
+				double[][] c = cadre(gpEye, new double[] {(avant[0] + avant[3]) / 2, (avant[1] + avant[4]) / 2, (avant[2] + avant[5]) / 2}, avant);
+				gpEye = c[0];
+				gpAim = c[1];
+			}
+			oeil = lookFrom(context, server, gpEye, gpAim);
 			context.waitTicks(6);
 			shot.accept("montures_" + id + "_6_gros_plan");
+			oeilPose(context, check, t, "gros plan", oeil);
 			server.runCommand("time set 18000");
 			context.waitTicks(6);
 			shot.accept("montures_" + id + "_5_nuit");
+			oeilPose(context, check, t, "nuit", oeil);
 			server.runCommand("time set 6000");
 			// 1.54.5 (R11) : la tête de profil en gros plan (8), puis la gueule ouverte au plein d'un bâillement (9) ; les vues
 			// 1 à 7 restent ce qu'elles étaient (les planches les numérotent)
-			headShots(context, server, id, eid, t, log, shot);
+			headShots(context, server, id, eid, t, check, log, shot);
 			context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
-			fly(context, false);
+			vueFixe(context, server, false);
 		}
 
 		// monter par le vrai clic droit : la place du conducteur
@@ -719,9 +826,9 @@ public final class MontureGameTest {
 
 		// 1.53.0 (R) : en marche sur le petit relief, de côté : les pieds ou les roues posés sur la dalle, la marche, l'escalier
 		if (full) {
-			reliefShot(context, server, id, log, shot, height, length);
+			reliefShot(context, server, id, check, log, shot, height, length);
 			// 1.54.5 (R12) : à l'arrêt, une patte au ras d'une marche (vue 10 ; les vues 1 à 9 ne changent pas)
-			marcheShot(context, server, id, log, shot, height);
+			marcheShot(context, server, id, check, log, shot, height);
 			// 1.54.10 (R15) : en pleine montée d'un escalier, au pas (vue 11, les animaux)
 			escalierShot(context, server, id, check, log, shot, height, length);
 		}
@@ -770,9 +877,8 @@ public final class MontureGameTest {
 	 * au pas (4,4 b/s visés, moins si elle ne va pas si vite), saisie de côté au bout d'une seconde ; au plus deux secondes de
 	 * plus par monture avec le gros plan.
 	 */
-	private static void reliefShot(ClientGameTestContext context, TestServerContext server, String id, Consumer<String> log, Consumer<String> shot,
-			double height, double length) {
-		fly(context, true);
+	private static void reliefShot(ClientGameTestContext context, TestServerContext server, String id, BiConsumer<Boolean, String> check,
+			Consumer<String> log, Consumer<String> shot, double height, double length) {
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
 		Object[] r = server.computeOnServer(srv -> {
 			MontureManager.Result res = MontureManager.summonAt(player(srv), id, srv.getOverworld(), RELIEF_X + 0.5, Y, RELIEF_Z - 8.0, 0f);
@@ -789,18 +895,21 @@ public final class MontureGameTest {
 			return new Object[] {true, "", m.getZ()};
 		});
 		if (Boolean.TRUE.equals(r[0])) {
-			context.waitTicks(18);
+			// R22 : en spectateur, l'œil reste là où on le pose (invoquée en créatif)
+			vueFixe(context, server, true);
+			context.waitTicks(16);
 			double side = Math.max(4.5, length * 0.9 + 1.5);
-			lookFrom(context, server, new double[] {side, Math.max(1.4, height * 0.5), 0.5}, new double[] {0, height * 0.3, 0.5});
+			double[] oeil = lookFrom(context, server, new double[] {side, Math.max(1.4, height * 0.5), 0.5}, new double[] {0, height * 0.3, 0.5});
 			context.waitTicks(4);
 			shot.accept("montures_" + id + "_7_relief");
+			oeilPose(context, check, "montures " + id + ": ", "relief", oeil);
 			Object[] s = state(server);
 			log.accept("montures " + id + ": sur le relief, " + f(d(s[3]) - d(r[2])) + " blocs parcourus, y " + f(d(s[2]) - Y) + " au-dessus de l'aire");
 		} else {
 			log.accept("montures " + id + ": relief : pas invoquée (" + r[1] + ")");
 		}
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
-		fly(context, false);
+		vueFixe(context, server, false);
 		dismiss(context, server);
 	}
 
@@ -810,8 +919,8 @@ public final class MontureGameTest {
 	 * bord, sans flotter ni entrer dans le bloc. Le pied au repos et sa pince viennent du moteur des pattes du client
 	 * ({@link fr.medievalships.client.model.MontureAllure.Moteur#footRest}, {@code footSize}) ; de côté, à hauteur des pieds.
 	 */
-	private static void marcheShot(ClientGameTestContext context, TestServerContext server, String id, Consumer<String> log, Consumer<String> shot,
-			double height) {
+	private static void marcheShot(ClientGameTestContext context, TestServerContext server, String id, BiConsumer<Boolean, String> check,
+			Consumer<String> log, Consumer<String> shot, double height) {
 		String t = "montures " + id + ": ";
 		boolean vehicle = server.computeOnServer(srv -> {
 			MontureFiches.Entry en = MontureFiches.get(id);
@@ -821,7 +930,6 @@ public final class MontureGameTest {
 			log.accept(t + "pas de vue 10_marche (véhicule)");
 			return;
 		}
-		fly(context, true);
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
 		Object[] r = server.computeOnServer(srv -> {
 			MontureManager.Result res = MontureManager.summonAt(player(srv), id, srv.getOverworld(), MARCHE_X + 0.5, Y + 1, MARCHE_Z - 3.5, 0f);
@@ -831,6 +939,8 @@ public final class MontureGameTest {
 		if (eid < 0) {
 			log.accept(t + "marche : pas invoquée (" + r[1] + ")");
 		} else {
+			// R22 : en spectateur, l'œil reste là où on le pose (invoquée en créatif)
+			vueFixe(context, server, true);
 			double side = Math.max(3.0, height * 1.2 + 1.5);
 			lookFrom(context, server, new double[] {side, Math.max(0.9, height * 0.35), 0}, new double[] {0, height * 0.2, 0});
 			// le pied de devant le plus avancé (repère de la monture, blocs) et sa pince, lus du moteur que le rendu a pris (dès
@@ -864,16 +974,27 @@ public final class MontureGameTest {
 					return null;
 				});
 				context.waitTicks(50);
-				lookFrom(context, server, new double[] {side, Math.max(0.9, height * 0.35), foot[1]}, new double[] {0, 0.1, foot[1]});
+				// R22 : de côté et à hauteur des pieds, comme avant, mais le regard levé pour avoir l'animal entier, sa tête
+				// comprise (il visait le pied : la tête du chameau, du cheval et du raptor sortait du cadre, l'œil eût-il tenu) ;
+				// l'œil recule s'il le faut
+				double[] mEye = {side, Math.max(0.9, height * 0.35), foot[1]}, mAim = {0, 0.1, foot[1]};
+				double[][] bt = boites(server, id);
+				if (bt != null) {
+					double[][] c = cadre(mEye, mAim, bt[0]);
+					mEye = c[0];
+					mAim = c[1];
+				}
+				double[] oeil = lookFrom(context, server, mEye, mAim);
 				context.waitTicks(6);
 				shot.accept("montures_" + id + "_10_marche");
+				oeilPose(context, check, t, "marche", oeil);
 				Object[] s = state(server);
 				log.accept(t + "marche : pied de devant à z " + f(foot[1]) + " (pince " + f(foot[2]) + "), y " + f(d(s[2]) - Y)
 						+ " au-dessus de l'aire (1 : sur le palier)");
 			}
 		}
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
-		fly(context, false);
+		vueFixe(context, server, false);
 		dismiss(context, server);
 	}
 
@@ -886,11 +1007,11 @@ public final class MontureGameTest {
 	 * côté, plongeant de 15°, assez loin pour l'avoir entier avec deux marches sous lui : sa hauteur et 1,5 bloc dans 70 % de
 	 * la hauteur de l'image (70° de champ), sa longueur et 2 blocs dans 80 % de sa largeur (16/9), 5 blocs au moins. Avant,
 	 * l'œil à 2 blocs du flanc de l'escalier, plus bas que le palier, ne voyait que l'escalier et les pattes de l'animal.
-	 * R20 : l'œil ne restait pas là où on le posait. {@link #fly} allume le vol du joueur créatif quand il est au sol, et le
-	 * client l'éteint dès l'image suivante (un joueur qui vole et touche le sol se pose) : pendant la montée, l'œil retombait à
+	 * R20 : l'œil ne restait pas là où on le posait. Le vol du joueur créatif (fly, avant R22) était allumé quand il était au
+	 * sol, et le client l'éteint dès l'image suivante (un joueur qui vole et touche le sol se pose) : pendant la montée, l'œil retombait à
 	 * hauteur d'homme (1,62 bloc au-dessus de l'aire, à 3,5 blocs du flanc) et ne voyait que le socle, les marches et les
-	 * pattes, le corps coupé par le haut de l'image. Le joueur passe donc en spectateur pour cette vue : il ne tombe pas et ne
-	 * touche rien. L'arrêt sur image suit l'animal tel que le client le dessine (il a quelques ticks de retard sur le serveur),
+	 * pattes, le corps coupé par le haut de l'image. Le joueur passe donc en spectateur pour cette vue ({@link #vueFixe}) : il ne
+	 * tombe pas et ne touche rien. L'arrêt sur image suit l'animal tel que le client le dessine (il a quelques ticks de retard sur le serveur),
 	 * et l'œil est reposé sur lui juste avant la capture, deux ticks en avant. Il vise 0,6 de sa hauteur et se tient à
 	 * 5,5 blocs au moins : les modèles dépassent la hauteur de leur fiche (le cheval : 3,3 blocs pour 2,3).
 	 */
@@ -905,7 +1026,6 @@ public final class MontureGameTest {
 			log.accept(t + "pas de vue 11_escalier (véhicule)");
 			return;
 		}
-		fly(context, true);
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = true);
 		Object[] r = server.computeOnServer(srv -> {
 			MontureManager.Result res = MontureManager.summonAt(player(srv), id, srv.getOverworld(), ESCALIER_X + 0.5, Y, ESCALIER_Z - 6.0, 0f);
@@ -923,7 +1043,7 @@ public final class MontureGameTest {
 			double mid = ESCALIER_Z + 1.5, cy = Y + 1.75 + height * 0.6;
 			double dist = Math.max(5.5, Math.max((height + 1.5) * 1.02, (length + 2.0) * 0.51));
 			// R20 : en spectateur, l'œil reste là où on le pose (en créatif, il retombait au sol pendant la montée)
-			server.runCommand("gamemode spectator @a");
+			vueFixe(context, server, true);
 			double[] eye = {ESCALIER_X + 0.5 + dist, cy + dist * 0.27, mid};
 			JungleGameTest.look(server, eye[0], eye[1], eye[2], ESCALIER_X + 0.5, cy, mid);
 			context.waitTicks(10);
@@ -952,17 +1072,11 @@ public final class MontureGameTest {
 				context.waitTicks(2);
 			}
 			shot.accept("montures_" + id + "_11_escalier");
-			double[] seen = context.computeOnClient((MinecraftClient c) -> {
-				Vec3d p = c.gameRenderer.getCamera().getCameraPos();
-				return new double[] {p.x, p.y, p.z};
-			});
+			oeilPose(context, check, t, "escalier", eye);
 			double[] drawn = clientPos(context, eid);
-			server.runCommand("gamemode creative @a");
+			vueFixe(context, server, false);
 			// 1.54.11 (R17) : les marches sont bien des blocs d'escalier
 			boolean vraies = server.computeOnServer(srv -> srv.getOverworld().getBlockState(new BlockPos(ESCALIER_X, Y + 1, ESCALIER_Z + 1)).isOf(Blocks.OAK_STAIRS));
-			double off = Math.sqrt((seen[0] - eye[0]) * (seen[0] - eye[0]) + (seen[1] - eye[1]) * (seen[1] - eye[1]) + (seen[2] - eye[2]) * (seen[2] - eye[2]));
-			check.accept(off < 0.3, t + "escalier : l'œil de la capture est là où on l'a posé (écart " + f(off) + " bloc, à " + f(seen[1] - Y)
-					+ " au-dessus de l'aire)");
 			log.accept(t + "escalier : au pas (" + f(speed * 20) + " b/s visés), " + ticks + " ticks, l'animal dessiné à z "
 					+ (drawn == null ? "?" : f(drawn[2] - ESCALIER_Z) + " de la première marche (milieu : 1,5), y " + f(drawn[1] - Y) + " au-dessus de l'aire")
 					+ (at == null || at[2] < mid ? " (pas encore au milieu de l'escalier)" : "") + ", œil à " + f(dist) + " blocs, marches en oak_stairs : "
@@ -971,7 +1085,6 @@ public final class MontureGameTest {
 			log.accept(t + "escalier : pas invoquée (" + r[1] + ")");
 		}
 		context.runOnClient((MinecraftClient c) -> c.options.hudHidden = false);
-		fly(context, false);
 		dismiss(context, server);
 	}
 
