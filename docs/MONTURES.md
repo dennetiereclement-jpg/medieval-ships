@@ -1210,6 +1210,70 @@ Seules la vue 11 et le joueur changent : rien ne change pour les montures ni pou
 
 **Non vérifié en jeu.** La vue ne se compile et ne se joue qu'en intégration. Le cadrage n'est vérifié que par le calcul.
 
+**Les vues fixes en spectateur, le cadrage des grandes bêtes (R22).** La WIP de R20 a confirmé la cause en jeu : en
+spectateur, l'œil de la vue 11 est à 0,00 bloc de sa place. Les autres vues fixes posaient l'œil de la même façon, avec le
+vol du créatif.
+
+*Ce que voyaient les captures de 1.54.14.* Le calcul retrouve les captures du cheval (profil, trois-quarts, gros plan,
+marche) à une quinzaine de pixels près, avec deux défauts de l'œil :
+
+- un œil posé en l'air retombe pendant l'attente. Pour la vue de trois-quarts, posé à 3,07 blocs, il est à 2,30 blocs à
+  la capture (quatre ticks de chute sur les six d'attente). Pour le gros plan, la nuit et la marche, il retombe jusqu'à
+  1,62 bloc au-dessus du sol ; pour la tête du cheval, de 0,77 bloc ;
+- un œil posé à moins de 1,62 bloc au-dessus du sol met les pieds du joueur dans le sol. Pour la vue de profil des animaux
+  (posée à 1,6), le calcul ne retrouve la capture qu'avec un œil à 0,45 bloc du sol, celui d'un joueur couché, sans doute.
+
+Désormais, toutes les vues fixes passent le joueur en spectateur, puis le remettent en créatif : le profil, les
+trois-quarts, le gros plan, la nuit, la tête, la gueule, le relief, la marche et l'escalier. Les vues de pilotage et de
+mouvement, qui passent par la caméra du pilote, ne changent pas. Chaque vue vérifie que l'œil de la capture est à moins de
+0,3 bloc de là où on l'a posé.
+
+*La chute ne suffisait pas à expliquer les têtes coupées (revue V2m).* Voici la part de la tête dans l'image, par le
+calcul, sur les cubes des modèles au repos :
+
+| Vue | Animal | Captures de 1.54.14 | Œil tenu, sans recadrer | R22 |
+| --- | --- | --- | --- | --- |
+| gros plan, nuit | cheval | 0 % | 26 % | 100 % |
+| gros plan, nuit | raptor | 0 % | 35 % | 100 % |
+| gros plan, nuit | smilodon | 55 % | 69 % | 100 % |
+| gros plan, nuit | chameau | 11 % | 73 % | 100 % |
+| gros plan, nuit | coureur | 0 % | 86 % | 100 % |
+| marche | cheval | 29 % | 93 % | 100 % |
+| marche | sanglier | 90 % | 99 % | 100 % |
+| marche | raptor | 69 % | 100 % (12 px du bord) | 100 % |
+| marche | chameau | 75 % | 100 % (23 px du bord) | 100 % |
+
+La caméra visait les 4/10 de la hauteur de la fiche (le gros plan) ou le pied (la marche). Or les modèles dépassent leur
+fiche : le cheval monte à 3,27 blocs pour 2,3, le raptor à 3,17 pour 2,6. Les deux vues des animaux se cadrent donc
+désormais sur la boîte réelle du modèle (`MontureModelInfo.bounds` et `headBounds`, lues sur le serveur), par
+`MontureGameTest.cadre` :
+
+- le regard garde son cap (de trois-quarts pour le gros plan, de côté pour la marche) ;
+- il s'incline pour mettre la boîte au milieu de l'image en hauteur ;
+- l'œil recule le long de ce cap, à la même hauteur, tant que la boîte ne tient pas avec 12 % de marge (70° de champ).
+
+Ce qui est cadré :
+
+- **gros plan** : l'avant du modèle, du milieu au museau, avec la tête et les pattes de devant jusqu'au sol. L'œil recule
+  de 0,8 à 1,7 bloc. L'animal est 1,45 fois plus grand que de trois-quarts (le cheval) ;
+- **marche** : tout le modèle. L'œil reste de côté et à hauteur des pieds, là où il était (le smilodon recule de 0,5 bloc).
+  Le regard se lève de 1 à 10°, et le pied posé au bord de la marche reste dans l'image.
+
+Sur les 10 animaux, la tête est entière avec 92 px de marge au moins (sur 480). En spectateur, le vol élargit le champ
+d'un dixième, à 77°. Si ce n'était pas le cas, à 70°, il resterait 71 px. L'animal entier tient dans l'image, avec 86 px
+au moins (65 px à 70°). On voit donc de nuit les lueurs de la tête : la gemme du raptor, la lanterne du chameau, les yeux
+du cheval.
+
+**Les véhicules** gardent leur cadrage : seul l'œil tient désormais sa place. Dans chaque vue, la part du véhicule dans
+l'image monte ou reste la même. Le gros plan reste un gros plan : on voit de 65 % (la charrette) à 100 % (la moto) du
+véhicule, contre 57 % à 100 % sur les captures. Les vues de profil, de trois-quarts et de relief les gardent entiers. Au
+plus juste, le mât du chariot à voile en relief est à 22 px du haut de l'image ; il en sortirait de 8 px si le champ
+restait à 70°.
+
+**Non vérifié en jeu.** Les vues ne se compilent et ne se jouent qu'en intégration. Les cadrages ne sont vérifiés que par
+le calcul, sur les modèles au repos (sans l'animation du repos, que la marge couvre). Le champ de 77° en spectateur est
+déduit du jeu, pas mesuré. La méthode `cadre` est vérifiée hors du jeu, sur une copie exacte extraite du test.
+
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
 
 - **Orientation** : l'avant du modèle est vers **-Z** de Blockbench ; les positions de la fiche (`attelage.positions`) sont
