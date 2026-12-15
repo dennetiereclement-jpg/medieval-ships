@@ -19,6 +19,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.Perspective;
+import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
@@ -38,6 +40,7 @@ import fr.medievalships.client.monture.MontureClientFx;
 import fr.medievalships.client.monture.MontureJournalScreen;
 import fr.medievalships.client.monture.MontureVieClient;
 import fr.medievalships.client.monture.MonturesClientInit;
+import fr.medievalships.client.render.MontureCavalier;
 import fr.medievalships.client.render.MontureModels;
 import fr.medievalships.client.render.MontureRenderer;
 import fr.medievalships.client.vehicle.VehicleCamera;
@@ -716,11 +719,15 @@ public final class MontureGameTest {
 			context.getInput().releaseKey(o -> o.leftKey);
 			context.getInput().releaseKey(o -> o.forwardKey);
 			check.accept(turned < -10, t + "la touche gauche la fait tourner à gauche (" + f(turned) + " degrés)");
+			// 1.54.19 (R25) : le cavalier suit sa monture en virage (vues 12 et 13)
+			cavalier(context, id, check, log, shot);
 			// s'arrêter puis reculer
 			tap(context, o -> o.backKey, 4, 8);
 			for (int i = 0; i < 80 && Math.abs(d(state(server)[5])) > 0.01; i += 5) {
 				context.waitTicks(5);
 			}
+			// 1.54.19 (R25) : à l'arrêt sur le plat, le dessin du cavalier ne change pas
+			cavalierArrete(context, id, check, log);
 			context.getInput().holdKey(o -> o.backKey);
 			context.waitTicks(40);
 			double back = d(state(server)[5]);
@@ -839,6 +846,97 @@ public final class MontureGameTest {
 			// 1.54.10 (R15) : en pleine montée d'un escalier, au pas (vue 11, les animaux)
 			escalierShot(context, server, id, check, log, shot, height, length);
 		}
+	}
+
+	/** 1.54.19 (R25) : les montures du test du cavalier : la moto (elle penche dans les virages) et un animal (son corps roule). */
+	private static final List<String> CAVALIERS = List.of("moto_vapeur", "cheval_mecanique");
+
+	/**
+	 * 1.54.19 (R25) : la correction du dessin du joueur monté, lue sur son état de dessin ({@link MontureCavalier#lire}) :
+	 * {a-t-il une correction (1 ou 0), son angle (degrés), le déplacement de son point d'attache (blocs), le penché dessiné de
+	 * la moto (degrés), la vitesse de la monture vue du client (blocs par tick)}.
+	 */
+	private static double[] lireCavalier(ClientGameTestContext context) {
+		return context.computeOnClient((MinecraftClient c) -> {
+			if (c.player == null || !(c.player.getVehicle() instanceof MontureEntity m)) {
+				return new double[] {-1, 0, 0, 0, 0};
+			}
+			EntityRenderState rs = c.getEntityRenderDispatcher().getAndUpdateRenderState(c.player, 1f);
+			double[] r = rs instanceof LivingEntityRenderState l ? MontureCavalier.lire(l) : null;
+			return new double[] {r == null ? 0 : 1, r == null ? 0 : r[0], r == null ? 0 : r[1], MontureRenderer.lean(m), m.forwardSpeed()};
+		});
+	}
+
+	/** 1.54.19 (R25) : la caméra de pilotage tournée à la souris jusqu'à ce cap autour de la monture (0 : derrière, 180 : devant). */
+	private static double orbite(ClientGameTestContext context, double target) {
+		double reached = context.computeOnClient((MinecraftClient c) -> {
+			for (int i = 0; i < 400; i++) {
+				double err = ShipPose.wrapDegrees(target - VehicleCamera.snapshot().orbitYaw());
+				if (Math.abs(err) < 2) {
+					break;
+				}
+				double px = Math.max(-60, Math.min(60, err / 0.15));
+				if (Math.abs(px) < 8) {
+					px = Math.signum(err) * 8;
+				}
+				VehicleCamera.look(c.player, px, 0);
+			}
+			return VehicleCamera.snapshot().orbitYaw();
+		});
+		context.waitTicks(3);
+		return reached;
+	}
+
+	/**
+	 * 1.54.19 (R25) : le cavalier suit sa monture. En virage à gauche, le joueur conduit : son dessin penche avec la selle (la
+	 * moto, de son penché ; l'animal, du roulis de son corps), vu par la caméra de pilotage de derrière (vue 12), puis de face,
+	 * la caméra tournée à la souris (vue 13), puis ramenée derrière. La caméra ne fait que ce qu'elle faisait : seul le modèle
+	 * du joueur penche.
+	 */
+	private static void cavalier(ClientGameTestContext context, String id, BiConsumer<Boolean, String> check, Consumer<String> log,
+			Consumer<String> shot) {
+		if (!CAVALIERS.contains(id)) {
+			return;
+		}
+		String t = "montures " + id + ": R25 : ";
+		context.getInput().holdKey(o -> o.leftKey);
+		context.getInput().holdKey(o -> o.forwardKey);
+		context.waitTicks(25);
+		double[] c = lireCavalier(context);
+		log.accept(t + "en virage : correction " + (c[0] > 0 ? "oui" : "non") + ", " + f(c[1]) + " degrés, point d'attache déplacé de " + f(c[2])
+				+ " bloc ; penché dessiné " + f(c[3]) + " degrés, vitesse " + f(c[4] * 20) + " b/s");
+		if (id.equals("moto_vapeur")) {
+			check.accept(c[0] > 0 && Math.abs(c[3]) > 3 && c[1] > 3 && Math.abs(c[1] - Math.abs(c[3])) < 5, t + "en virage, le joueur penche avec la moto ("
+					+ f(c[1]) + " degrés pour un penché de " + f(c[3]) + ")");
+		} else {
+			check.accept(c[0] > 0 && c[1] > 0.3 && c[1] < 30 && c[2] < 0.5, t + "en virage, le joueur suit la selle (" + f(c[1]) + " degrés, " + f(c[2])
+					+ " bloc)");
+		}
+		context.runOnClient((MinecraftClient mc) -> mc.options.hudHidden = true);
+		shot.accept("montures_" + id + "_12_cavalier_virage_dos");
+		double face = orbite(context, 180);
+		shot.accept("montures_" + id + "_13_cavalier_virage_face");
+		double back = orbite(context, 0);
+		log.accept(t + "caméra de pilotage tournée à " + f(face) + " degrés pour la vue de face, ramenée à " + f(back));
+		context.runOnClient((MinecraftClient mc) -> mc.options.hudHidden = false);
+		context.getInput().releaseKey(o -> o.leftKey);
+		context.getInput().releaseKey(o -> o.forwardKey);
+	}
+
+	/** 1.54.19 (R25) : la monture arrêtée sur le plat, le penché retombé : aucune correction du dessin du cavalier. */
+	private static void cavalierArrete(ClientGameTestContext context, String id, BiConsumer<Boolean, String> check, Consumer<String> log) {
+		if (!CAVALIERS.contains(id)) {
+			return;
+		}
+		double[] c = lireCavalier(context);
+		int waited = 0;
+		for (; waited < 80 && (c[0] != 0 || c[4] != 0); waited += 5) {
+			context.waitTicks(5);
+			c = lireCavalier(context);
+		}
+		log.accept("montures " + id + ": R25 : à l'arrêt après " + waited + " ticks : correction " + (c[0] > 0 ? "oui" : c[0] < 0 ? "pas monté" : "non") + ", "
+				+ f(c[1]) + " degrés, " + f(c[2]) + " bloc ; penché " + f(c[3]) + ", vitesse " + f(c[4] * 20) + " b/s");
+		check.accept(c[0] == 0 && c[4] == 0, "montures " + id + ": R25 : à l'arrêt sur le plat, le dessin du cavalier ne change pas (aucune correction)");
 	}
 
 	/** 1.53.0 (R) : bâtit (ou efface) le petit relief des captures. */

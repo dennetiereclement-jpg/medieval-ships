@@ -1581,6 +1581,65 @@ Rappels et précisions de ce que le socle lit (le contrat complet est celui du l
 Les montures d'essai du socle (`_essai_animal`, `_essai_attele`, `_essai_autonome`, dans les ressources du test en jeu
 seulement) sont des exemples complets de fiche et de modèle.
 
+## Le cavalier suit sa monture (1.54.19, R25)
+
+Avant, le cavalier restait droit et à sa place réelle quand le dessin de sa monture bougeait : sur la moto penchée de 22°
+dans un virage, le joueur restait vertical, décalé de la selle de 0,38 bloc ; sur un animal, il ne suivait ni le roulis du
+corps en virage, ni le corps posé sur un escalier. Désormais, chaque passager vivant d'une monture (le joueur, les autres
+places, un mob assis) est dessiné **attaché au siège tel qu'il est dessiné à cette image** :
+
+- tourné comme le siège dans le monde : le penché de la moto, le roulis du corps en virage, le tangage et le roulis du corps
+  posé sur le sol, l'escalier, le ressort et l'assiette de la caisse d'un véhicule ;
+- son point d'attache (le point « véhicule » du passager, 0,6 bloc au-dessus des pieds d'un joueur) posé là où le siège est
+  dessiné ;
+- tourné autour de ce point d'attache.
+
+**Rendu seulement.** La place réelle du passager (`MontureEntity#getPassengerAttachmentPos`), les sièges, la caméra de
+pilotage (son élévation, sa distance, la caméra à la souris, `dimensions`, `camera_focus`) et la vue à la première personne
+ne changent pas ; il n'y a pas de roulis de caméra. À la troisième personne, la caméra ne bouge pas : seul le modèle du
+joueur penche.
+
+**Le siège dessiné** (`MontureRenderer`, `MontureSiege#siege`). La pose de la monture est faite une fois par image, quand
+son état de dessin est rempli (le dessin la reprend pour chaque passe de texture, au lieu de la refaire). Pour chaque place,
+la chaîne des os de son `seat_<i>` posée (la pose de l'os par rapport au repos, `BbModel#boneDelta`) est composée comme le
+dessin compose la monture : le corps posé sur le sol (`terrain`), le penché (`lean`), l'échelle de la fiche. Une place sans
+os `seat_<i>` (derrière le conducteur) suit `seat_0`, sinon `body`. La rotation est rendue orthonormée (une échelle de la
+pose ne grandit pas le cavalier). Le siège est gardé avec la monture (`MontureRenderer.View`), avec son âge, comme
+`terrainPose`.
+
+**La correction du passager** (`MontureCavalier`, `MontureSiege#passager`). À la fin de l'état de dessin d'un être vivant
+(`LivingEntityRenderer.updateRenderState`), si sa monture a un siège à jour : de son point d'attache réel au siège dessiné,
+et la rotation du siège tournée du cap de la monture. Elle est gardée dans son état de dessin (`CavalierRenderState`, ajouté
+par `MontureCavalierStateMixin`), puis faite au début de ses transformations (`setupTransforms`, avant qu'il soit tourné de
+son cap, par `MontureCavalierRendererMixin`).
+
+**Repli.** Aucune correction si la monture n'est pas animée (au-delà de `distanceAnimation`), est en niveau de détail, ou
+n'a pas été dessinée depuis plus de 2 ticks (le siège gardé est alors oublié). La vieille caravane, les navires (le barreur
+debout) et les animaux attelés ne changent pas.
+
+**À l'arrêt sur le plat, rien ne change.** Monture immobile, sol plat, sans penché : la correction est l'identité au bit
+près, rien n'est fait (`MontureSiege#poids` vaut 0). Elle vient à proportion : pleine dès que la monture va à un dixième de
+sa course, tourne d'un degré par tick, penche de 2°, ou que son corps posé s'incline de 2° ou se lève de 0,05 bloc. Il n'y a
+donc pas de saut quand elle part. À l'arrêt, la selle d'un animal monte et descend de 0,02 bloc avec son souffle, et celle
+de la moto au ralenti tremble avec le moteur : le cavalier ne les suit pas à l'arrêt, il les suit en marche.
+
+Ce que mesure le banc (`MontureSiegeTest`, et les modèles posés au trot, à 6° par tick de virage) :
+
+| Monture | Penché du cavalier | Décalage du point d'attache |
+|---|---|---|
+| Moto penchée de 22° | 22° autour de l'axe avant | 0,384 bloc de côté, 0,075 bloc plus bas |
+| Escalier de 36,5° | 36,5° autour du côté | aucun (sa place suivait déjà le corps posé) |
+| Animaux au trot en virage | de 4,5° à 7,5° | 0,11 bloc au plus |
+| Véhicules en virage | 3° (le roulis de la caisse) | 0,05 bloc au plus |
+| À l'arrêt sur le plat | aucun | aucun (identité au bit près) |
+
+**Test en jeu.** Dans `MontureGameTest`, pour la moto et le cheval : le joueur conduit dans un virage à gauche ; la
+correction est lue sur son état de dessin (la moto : son angle est celui du penché dessiné, à 5° près). Deux captures par la
+caméra de pilotage, `montures_<id>_12_cavalier_virage_dos` (derrière, comme elle est) et `_13_cavalier_virage_face` (tournée
+devant à la souris, puis ramenée). La vue fixe en spectateur de R22 ne convient pas ici : un joueur en spectateur n'est pas
+monté, et le client ne dessine pas son propre joueur quand la caméra suit une autre entité. Puis, la monture arrêtée sur le
+plat et le penché retombé, le test vérifie qu'il n'y a plus de correction.
+
 ## API (1.50.0) : `fr.medievalships.api.MontureApi`
 
 Côté serveur, documentée comme celle des caravanes.
@@ -1685,7 +1744,7 @@ descendre, `/monture renvoyer` ; poussée contre un mur, elle s'arrête sans le 
 rapide sur la neige que sur la pierre, le chariot à voile plus rapide vent arrière que vent debout et jamais bloqué, une
 seule monture active avec une caravane, une monture en double qui disparaît, l'objet d'invocation (acquis au premier usage,
 non dépensé), le journal, les commandes, le changement de dimension. Captures : `montures_<id>_1_profil`,
-`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5, les animaux), `_11_escalier` (1.54.10, les animaux, en pleine montée d'un escalier, au pas), et `montures_journal`. Sur le serveur dédié du scénario
+`_2_trois_quarts`, `_3_mouvement`, `_4_pilotage`, `_5_nuit`, `_6_gros_plan` et `_7_relief` (1.53.0), `_8_tete`, `_9_gueule` et `_10_marche` (1.54.5, les animaux), `_11_escalier` (1.54.10, les animaux, en pleine montée d'un escalier, au pas), `_12_cavalier_virage_dos` et `_13_cavalier_virage_face` (1.54.19, la moto et le cheval, le joueur monté en virage), et `montures_journal`. Sur le serveur dédié du scénario
 complet, chaque monture est seulement invoquée, montée, conduite et renvoyée (le temps du job).
 
 ## Limites (1.50.0)

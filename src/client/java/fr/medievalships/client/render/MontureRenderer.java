@@ -22,6 +22,7 @@ import fr.medievalships.client.model.MontureAllure;
 import fr.medievalships.client.model.MontureEffort;
 import fr.medievalships.client.model.MontureRig;
 import fr.medievalships.client.model.MontureRoues;
+import fr.medievalships.client.model.MontureSiege;
 import fr.medievalships.core.monture.MontureFiche;
 import fr.medievalships.core.monture.MontureMotion;
 import fr.medievalships.core.monture.MontureSettings;
@@ -37,6 +38,9 @@ import fr.medievalships.monture.MontureFiches;
  * <p>Au-delà des distances des réglages ({@code montures.*}) : sans les petits détails, puis immobile, puis en niveau de
  * détail s'il existe, puis pas dessinée ({@code montures.distanceRendu}, {@link MontureEntity#shouldRender}). Rien n'est
  * alloué par image hormis les commandes de dessin : l'état de chaque monture est gardé avec elle ({@link View}).
+ *
+ * <p>1.54.19 (R25) : la pose de la monture est faite une fois par image ({@link View#pose}) ; le siège de chaque place y
+ * est lu tel qu'il est dessiné ({@link View#seats}), et ses passagers y sont dessinés assis ({@link MontureCavalier}).
  */
 public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRenderer.State> {
 	/** Les animaux attelés au plus. */
@@ -66,6 +70,26 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		 * sonde le sol sous la tête qu'elle pose ({@link MontureRig.State#headSol}).
 		 */
 		final Ground[] heads = new Ground[ANIMALS + 1];
+		/**
+		 * 1.54.19 (R25) : la pose de la monture à cette image, faite une fois (le dessin la reprend à chaque passe de texture ;
+		 * le siège y est lu), son modèle ; {@code posed} : faite à cette image (animée, pas en niveau de détail).
+		 */
+		BbModel.Pose pose;
+		BbModel poseModel;
+		boolean posed;
+		/**
+		 * 1.54.19 (R25) : le siège de chaque place tel qu'il est dessiné à cette image ({@link MontureSiege#siege}, repère de
+		 * la monture tournée de son cap), l'âge de la monture alors ; {@code seatOn} : à jour (sinon, ses passagers sont
+		 * dessinés à leur place réelle, sans correction).
+		 */
+		double[][] seats = new double[0][];
+		int seatCount, seatAge;
+		boolean seatOn;
+		/** 1.54.19 (R25) : les os que suit chaque place ({@link MontureSiege#seatBones}), les places, pour ce modèle et ces fiches. */
+		BbModel.Bone[] seatBones;
+		double[][] seatPlaces = new double[0][];
+		int seatGeneration = Integer.MIN_VALUE;
+		final float[] seatDelta = new float[12];
 
 		View() {
 			for (int i = 0; i < ANIMALS; i++) {
@@ -329,6 +353,9 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 			leanTarget = (float) MathHelper.clamp(entity.turnRight() * 4.0 * ratio, -22, 22);
 		}
 		v.lean += (leanTarget - v.lean) * 0.2f;
+		// 1.54.19 (R25) : la pose de cette image, une fois (le dessin la reprend), et le siège de chaque place tel qu'il est
+		// dessiné : ses passagers y sont dessinés assis (MontureCavalier)
+		pose(entity, state, v, m, r, f);
 		// les lueurs battent avec la mécanique ; 1.54.10 (R16) : plancher 0,95 (0,82 avant : ternes de jour)
 		double pulse = MontureRig.glowPulse(entity.engine(), r.time * 6.0 + r.seed);
 		int g = (int) MathHelper.clamp(255 * pulse, 160, 255);
@@ -364,7 +391,7 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 			}
 			float ka = (float) am.fiche().echelle();
 			matrices.scale(ka, ka, ka);
-			submit(queue, matrices, am, false, animate, v.animalRigs[i], light, lit, glow, glowColor);
+			submit(queue, matrices, am, false, animate, v.animalRigs[i], null, light, lit, glow, glowColor);
 			matrices.pop();
 			animalsDrawn++;
 		}
@@ -377,8 +404,73 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		}
 		float k = (float) m.fiche().echelle();
 		matrices.scale(k, k, k);
-		submit(queue, matrices, m, state.lod, animate, v.rig, light, lit, glow, glowColor);
+		submit(queue, matrices, m, state.lod, animate, v.rig, v.posed ? v.pose : null, light, lit, glow, glowColor);
 		matrices.pop();
+	}
+
+	/**
+	 * 1.54.19 (R25) : la pose de la monture à cette image, faite une fois ici (le dessin la reprend), puis le siège de chaque
+	 * place tel qu'il est dessiné : la chaîne des os de son {@code seat_<i>} posée, le corps posé sur le sol, le penché, l'échelle
+	 * (comme {@link #render}). Rien si elle n'est pas animée ou est en niveau de détail : ses passagers restent alors à leur place
+	 * réelle.
+	 */
+	private static void pose(MontureEntity e, State state, View v, MontureModels.Model m, MontureRig.State r, MontureFiche f) {
+		v.posed = false;
+		v.seatOn = false;
+		boolean useLod = state.lod && m.lod() != null && m.lodRig() != null;
+		if (!state.animate || useLod) {
+			return;
+		}
+		BbModel model = m.model();
+		int n = e.places();
+		if (v.poseModel != model || v.seatGeneration != MontureFiches.generation() || v.seatPlaces.length != n) {
+			v.pose = model.newPose();
+			v.poseModel = model;
+			v.seatGeneration = MontureFiches.generation();
+			v.seatBones = MontureSiege.seatBones(model, n);
+			v.seatPlaces = new double[n][];
+			v.seats = new double[n][MontureSiege.TAILLE];
+			for (int i = 0; i < n; i++) {
+				v.seatPlaces[i] = e.seatLocal(i).clone();
+			}
+		} else {
+			v.pose.reset();
+		}
+		m.rig().pose(v.pose, r);
+		v.posed = true;
+		double[] tp = v.tpOn ? v.tp : null;
+		double w = MontureSiege.poids(r.ratio, r.turn, v.lean, tp);
+		double k = f.echelle();
+		for (int i = 0; i < n; i++) {
+			double[] s = v.seatPlaces[i];
+			BbModel.Bone b = MontureSiege.seatBone(v.seatBones, i);
+			float[] d = b != null && model.boneDelta(v.pose, b, v.seatDelta) ? v.seatDelta : null;
+			MontureSiege.siege(d, tp, v.lean, k, s[0], s[1], s[2], w, v.seats[i]);
+		}
+		v.seatCount = n;
+		v.seatAge = e.age;
+		v.seatOn = true;
+	}
+
+	/** 1.54.19 (R25) : le penché dessiné de la moto (degrés ; le test en jeu), 0 sans dessin. */
+	public static float lean(MontureEntity e) {
+		return e.renderData instanceof View v ? v.lean : 0f;
+	}
+
+	/**
+	 * 1.54.19 (R25) : le siège dessiné de la place {@code i} ({@link MontureSiege#siege}) ; null s'il n'est pas à jour (la
+	 * monture n'est pas animée, est en niveau de détail, ou n'a pas été dessinée depuis plus de 2 ticks : alors oublié).
+	 */
+	static double[] seat(MontureEntity e, int i) {
+		if (!(e.renderData instanceof View v) || !v.seatOn) {
+			return null;
+		}
+		int age = e.age - v.seatAge;
+		if (age < 0 || age > 2) {
+			v.seatOn = false;
+			return null;
+		}
+		return i >= 0 && i < v.seatCount ? v.seats[i] : null;
 	}
 
 	/**
@@ -406,8 +498,9 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		matrices.translate(0, -tp[2], -tp[3]);
 	}
 
+	/** @param posed la pose de cette image déjà faite ({@link View#pose}), null : faite ici, à chaque passe (ou pas animée) */
 	private void submit(OrderedRenderCommandQueue queue, MatrixStack matrices, MontureModels.Model m, boolean lod, boolean animate, MontureRig.State rs,
-			int light, int lit, int glow, int glowColor) {
+			BbModel.Pose posed, int light, int lit, int glow, int glowColor) {
 		boolean useLod = lod && m.lod() != null && m.lodRig() != null;
 		BbModel model = useLod ? m.lod() : m.model();
 		MontureRig rig = useLod ? m.lodRig() : m.rig();
@@ -417,8 +510,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		for (int tex = 0; tex < passes; tex++) {
 			int texture = count > 1 ? tex : -1;
 			queue.submitCustom(matrices, RenderLayers.entityCutoutNoCull(textures.get(tex)), (entry, vertices) -> {
-				BbModel.Pose pose = model.scratchPose();
-				if (animate) {
+				BbModel.Pose pose = posed != null && !useLod ? posed : model.scratchPose();
+				if (animate && pose != posed) {
 					rig.pose(pose, rs);
 				}
 				model.render(pose, texture, emitter.begin(entry, vertices, light, lit, glow, true, RenderCulling.active(), true, 0xFFFFFFFF, glowColor));

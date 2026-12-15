@@ -633,6 +633,17 @@ public final class BbModel {
 		return delta(pose, restChain(b)); // 1.49.0 (équipe O2): its chain, cached
 	}
 
+	/**
+	 * 1.54.19 (R25): {@link #boneDelta} written in {@code out} (12 floats, the same floats, nothing allocated: the seat a
+	 * mount's rider is drawn on, every frame); false, {@code out} untouched, when no animation moves the bone.
+	 */
+	public boolean boneDelta(Pose pose, Bone b, float[] out) {
+		if (b == null || !b.animated) {
+			return false;
+		}
+		return delta(pose, restChain(b), out) != null;
+	}
+
 	// ---- 1.49.0 (équipe O2): boneDelta and parentDelta without an allocation but their result
 
 	/**
@@ -677,6 +688,11 @@ public final class BbModel {
 	 * 1.48.1's loop of boneDelta and parentDelta, its matrices in the pose's scratch, a new array for the result only.
 	 */
 	private static float[] delta(Pose pose, RestChain c) {
+		return delta(pose, c, null);
+	}
+
+	/** {@link #delta(Pose, RestChain)} into {@code out} (null: a new array). */
+	private static float[] delta(Pose pose, RestChain c, float[] out) {
 		if (c.inverse == null) {
 			return null; // as 1.48.1: no inverse, no delta (posing the chain changes nothing then)
 		}
@@ -712,7 +728,7 @@ public final class BbModel {
 			posed = next;
 			next = swap;
 		}
-		return compose(posed, c.inverse);
+		return out == null ? compose(posed, c.inverse) : compose(posed, c.inverse, out);
 	}
 
 	/** A bone's transform at rest, its parents' and its own composed (3x4 affine, Blockbench pixels; 1.42.0). */
