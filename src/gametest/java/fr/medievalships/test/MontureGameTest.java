@@ -1036,7 +1036,7 @@ public final class MontureGameTest {
 		double[] up = drive(context, server, id, WIND_X + 0.5, WIND_Z + 0.5, (float) (w[0] + 180), 80);
 		dismiss(context, server);
 		context.waitTicks(10);
-		// 1.54.12 : la voile au vent de travers (vent arrière, la vergue d'une voile carrée est en travers, à 0°)
+		// 1.54.12 : la voile au vent de travers (vent arrière, la vergue d'une voile carrée est brassée de 20° : R21)
 		drive(context, server, id, WIND_X + 0.5, WIND_Z + 0.5, (float) (w[0] + 90), 60);
 		double beam = context.computeOnClient((MinecraftClient c) -> {
 			for (Entity e : c.world.getEntities()) {
@@ -1058,7 +1058,8 @@ public final class MontureGameTest {
 		check.accept(up[0] > 0.4 * w[3] * 4, t + "vent debout, il avance quand même (moteur d'appoint) (" + f(up[0]) + " blocs en 4 s)");
 		check.accept(Math.abs(beam) > 10 || w[1] < 0.05, t + "la voile s'oriente au vent de travers (" + f(beam) + "°)");
 		if (carree) {
-			check.accept(Math.abs(boom) < 10, t + "vent arrière, la vergue de la voile carrée est en travers (" + f(boom) + "°)");
+			// R21 : brassée de 20° (MontureRig.VERGUE_MIN) : en travers (à 0°), elle se présentait de chant de profil
+			check.accept(Math.abs(boom) >= 15 && Math.abs(boom) <= 25, t + "vent arrière, la vergue de la voile carrée est brassée de 15 à 25° (" + f(boom) + "°)");
 		} else {
 			check.accept(Math.abs(boom) > 10 || w[1] < 0.05, t + "vent arrière, la bôme est ouverte d'un bord (" + f(boom) + "°)");
 		}

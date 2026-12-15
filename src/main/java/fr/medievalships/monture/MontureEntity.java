@@ -152,6 +152,8 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 	private int animalPivotGeneration = -1;
 	private double gearClient, lastGearClient;
 	private double boomClient, lastBoomClient;
+	/** R21 : la voile a pris son angle à l'apparition de la monture chez ce client. */
+	private boolean boomStarted;
 	private double steerClient, airClient, accelClient;
 	private float turnClient, lastSpeedClient;
 	private double lastYClient;
@@ -640,7 +642,15 @@ public class MontureEntity extends Entity implements PilotedVehicle {
 			MontureWind.Wind wind = MontureWind.at(w.getTime(), w.getRainGradient(1f), w.getThunderGradient(1f), ms.ventRotationMinutes, ms.ventForce);
 			// 1.54.10 (R16) : la vergue d'une voile carrée (32° au plus), la bôme d'une aurique ; 1.54.12 : empannage retenu
 			double boomTarget = MontureRig.sailTarget(f.voile(), MontureWind.relative(getYaw(), wind.yaw()), boomClient);
-			boomClient += (boomTarget - boomClient) * 0.06;
+			if (!boomStarted) {
+				// R21 : à son apparition chez ce client, la voile est déjà orientée ; elle partait de 0 et mettait une à deux
+				// secondes à s'ouvrir (la vergue d'une voile carrée, de chant de profil pendant ce temps)
+				boomStarted = true;
+				boomClient = boomTarget;
+				lastBoomClient = boomTarget;
+			} else {
+				boomClient += (boomTarget - boomClient) * 0.06;
+			}
 		}
 		setBoundingBox(calculateBoundingBox());
 		Consumer<MontureEntity> fx = clientTicker;

@@ -1,6 +1,8 @@
 package fr.medievalships.core.monture;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /**
  * 1.54.2 (équipe R) : la fumée et la vapeur d'une monture ne passent plus devant la caméra de celui qui la pilote.
@@ -16,6 +18,8 @@ import java.util.List;
  * verticale à l'arrêt, {@link #PENTE_MARCHE} en marche (par rapport à la monture : sans la traîne que lui donne sa vitesse)
  * ;</li>
  * <li>1.54.13 (R18) : sinon, les deux mêmes essais en montant plus vite encore ({@link #MONTEES}) ;</li>
+ * <li>R21 : en marche, ces essais se font d'abord avec des poussées bornées à {@link #PENTE_DOUCE}, puis seulement avec
+ * celles qui vont jusqu'à {@link #PENTE_MARCHE} : le panache du fourgon ne se couche plus à l'écran ;</li>
  * <li>sinon, elle ne naît pas : la fumée s'efface autour de la caméra.</li>
  * </ol>
  * La caméra n'est pas touchée (hauteur, distance, souris, cadrage). Les autres joueurs voient la fumée comme avant ; le
@@ -26,6 +30,9 @@ import java.util.List;
  * ({@link #lancer}, {@link #attiree}). Le nuage du jeu ({@code cloud}) descend vers les pieds du joueur le plus proche, à
  * moins de {@link #ATTIRANCE} de lui : la vapeur de la grue, sortie à hauteur de la tête du pilote, tombait jusqu'à ses
  * pieds puis traînait au ras du sol (captures {@code 3_mouvement} de 1.54.11).
+ * <p>
+ * R21 : une bouffée détournée en fumée blanche sort {@link #BLANCHES} flocons au lieu d'un ({@link #bouffee}) : un seul
+ * flocon, plus petit et plus bref que le nuage, ne laissait presque rien voir de la vapeur en marche (revues A2k et V2m).
  */
 public final class MontureFumeeVue {
 	/**
@@ -82,6 +89,15 @@ public final class MontureFumeeVue {
 	 * jusqu'au sol sur la grue).
 	 */
 	public static final double PENTE_ARRET = 25, PENTE_MARCHE = 40;
+	/**
+	 * R21 : en marche, la pente essayée d'abord (degrés) : toutes les montées ({@link #MONTEES}) et toutes les poussées bornées
+	 * à cette pente, puis seulement les poussées jusqu'à {@link #PENTE_MARCHE}. Le premier essai qui suffisait à écarter la
+	 * fumée de l'œil était une poussée d'un tiers de celle que permettaient 40° : vue du pilote, le panache du fourgon penchait
+	 * d'environ 45° à l'écran à sa course (revue A2k, captures {@code 3_mouvement} de 1.54.14). Abaisser {@link #PENTE_MARCHE}
+	 * à 25 ou 30° le redressait, mais des caméras de la plage (molette reculée) ne voyaient plus rien
+	 * de la vapeur de la locomobile, du loup, de la moto ou du smilodon : la pente de 40° reste le dernier recours.
+	 */
+	public static final double PENTE_DOUCE = 30;
 	/** 1.54.10 (R16) : en dessous de cette vitesse (blocs par tick), la monture est à l'arrêt. */
 	public static final double ARRET = 0.02;
 	/** Les poussées sur le côté essayées l'une après l'autre : des parts de la plus forte que permet la pente. */
@@ -191,28 +207,32 @@ public final class MontureFumeeVue {
 			hx += (m - along) * ux;
 			hz += (m - along) * uz;
 		}
-		// 1.54.13 (R18) : montant 1,8 fois plus vite, puis, si rien ne suffit, plus vite encore (MONTEES)
+		// 1.54.13 (R18) : montant 1,8 fois plus vite, puis, si rien ne suffit, plus vite encore (MONTEES) ; R21 : en marche, les
+		// poussées bornées à PENTE_DOUCE d'abord, puis à PENTE_MARCHE
 		double[][] dirs = null;
-		for (double f : MONTEES) {
-			double up = vy * f;
-			if (approche(g, px, py, pz, hx, up, hz) >= rayon) {
-				detournees++;
-				return new double[] {hx, up, hz};
-			}
-			if (dirs == null) {
-				dirs = cotes(px, pz);
-			}
-			for (double[] d : dirs) {
-				double pmax = pousseeMax(hx, up, hz, d[0], d[1]);
-				for (double k : POUSSEES) {
-					double p = k * pmax;
-					if (p <= 1e-9) {
-						break;
-					}
-					double sx = hx + p * d[0], sz = hz + p * d[1];
-					if (approche(g, px, py, pz, sx, up, sz) >= rayon) {
-						detournees++;
-						return new double[] {sx, up, sz};
+		double[] pentes = pentes();
+		for (int passe = 0; passe < pentes.length; passe++) {
+			for (double f : MONTEES) {
+				double up = vy * f;
+				if (passe == 0 && approche(g, px, py, pz, hx, up, hz) >= rayon) {
+					detournees++;
+					return new double[] {hx, up, hz};
+				}
+				if (dirs == null) {
+					dirs = cotes(px, pz);
+				}
+				for (double[] d : dirs) {
+					double pmax = pousseeMax(hx, up, hz, d[0], d[1], pentes[passe]);
+					for (double k : POUSSEES) {
+						double p = k * pmax;
+						if (p <= 1e-9) {
+							break;
+						}
+						double sx = hx + p * d[0], sz = hz + p * d[1];
+						if (approche(g, px, py, pz, sx, up, sz) >= rayon) {
+							detournees++;
+							return new double[] {sx, up, sz};
+						}
 					}
 				}
 			}
@@ -292,6 +312,50 @@ public final class MontureFumeeVue {
 	}
 
 	/**
+	 * R21 : les fumées blanches lancées pour une vapeur qui part en fumée blanche ({@link #bouffee}). Une fumée blanche
+	 * ({@code white_smoke}) est 2,5 fois plus petite qu'un nuage ({@code cloud} : taille 0,75 contre 1,875 fois celle d'une
+	 * particule) et vit deux fois moins (16 ticks en moyenne, contre 32) : il en faut une douzaine pour couvrir l'image autant
+	 * qu'un nuage. Une seule par nuage (R17), la vapeur des montures montées et de la grue ne se voyait presque plus (revues
+	 * A2k et V2m : 84 px blancs contre 993 sur la grue en {@code 3_mouvement}, 130 contre 2 936 sur le chameau). Dix : la
+	 * bouffée couvre environ 80 % de ce que couvrait le nuage, sans le dépasser.
+	 */
+	public static final int BLANCHES = 10;
+	/** R21 : l'écart des fumées blanches d'une bouffée à leur point de départ (blocs, au plus, à plat ; vers le haut seulement). */
+	public static final double ECART_BLANCHES = 0.12;
+	/** R21 : la part de couverture d'une fumée blanche par rapport à un nuage (surface × durée de vie : 0,16 × 0,5). */
+	public static final double COUVERTURE_BLANCHE = 0.08;
+
+	/**
+	 * R21 : ce que le client lance pour une particule émise en {@code (px, py, pz)} à {@code (vx, vy, vz)} : {@link #lancer},
+	 * puis, si elle part en fumée blanche, {@link #BLANCHES} − 1 autres autour, nées jusqu'à {@link #ECART_BLANCHES} de son
+	 * point de départ (à plat, et plus haut, jamais plus bas), un peu plus ou moins vite ; chacune, chez le pilote, tirée loin
+	 * de son œil ({@link #tir(Genre, double, double, double, double, double, double)}), ou elle ne naît pas. Chaque élément :
+	 * {@code {x, y, z, vx, vy, vz, blanche ? 1 : 0}}. Vide : rien ne naît.
+	 */
+	public static List<double[]> bouffee(MontureFumeeVue vue, Genre genre, double px, double py, double pz, double vx, double vy, double vz, double[] monture,
+			List<double[]> pieds, Random r) {
+		List<double[]> out = new ArrayList<>();
+		Lancer t = lancer(vue, genre, px, py, pz, vx, vy, vz, monture, pieds);
+		if (t == null) {
+			return out;
+		}
+		out.add(new double[] {px, py, pz, t.vx(), t.vy(), t.vz(), t.blanche() ? 1 : 0});
+		if (!t.blanche()) {
+			return out;
+		}
+		for (int k = 1; k < BLANCHES; k++) {
+			double qx = px + (r.nextDouble() * 2 - 1) * ECART_BLANCHES, qy = py + r.nextDouble() * ECART_BLANCHES;
+			double qz = pz + (r.nextDouble() * 2 - 1) * ECART_BLANCHES;
+			double wx = vx + (r.nextDouble() * 2 - 1) * 0.01, wy = vy * (0.85 + 0.3 * r.nextDouble()), wz = vz + (r.nextDouble() * 2 - 1) * 0.01;
+			double[] v = vue == null ? new double[] {wx, wy, wz} : vue.tir(Genre.FUMEE, qx, qy, qz, wx, wy, wz);
+			if (v != null) {
+				out.add(new double[] {qx, qy, qz, v[0], v[1], v[2], 1});
+			}
+		}
+		return out;
+	}
+
+	/**
 	 * 1.54.10 (R16) : la pente du panache (degrés, depuis la verticale) d'une particule tirée à {@code (vx, vy, vz)}, par
 	 * rapport à la monture.
 	 */
@@ -305,17 +369,23 @@ public final class MontureFumeeVue {
 		return Math.hypot(mx, mz) < ARRET ? PENTE_ARRET : PENTE_MARCHE;
 	}
 
+	/** R21 : les pentes essayées l'une après l'autre : {@link #PENTE_ARRET} à l'arrêt ; {@link #PENTE_DOUCE} puis {@link #PENTE_MARCHE} en marche. */
+	public double[] pentes() {
+		return Math.hypot(mx, mz) < ARRET ? new double[] {PENTE_ARRET} : new double[] {PENTE_DOUCE, PENTE_MARCHE};
+	}
+
 	/**
 	 * 1.54.10 (R16) : la plus forte poussée dans la direction horizontale unitaire {@code (dx, dz)} qui laisse la particule
-	 * tirée à {@code (hx, up, hz)} à {@link #penteMax()} de la verticale au plus (blocs par tick ; 0 : aucune).
+	 * tirée à {@code (hx, up, hz)} à {@code pente} degrés de la verticale au plus (blocs par tick ; 0 : aucune) ; R21 : la pente
+	 * en paramètre ({@link #pentes()}), {@link #penteMax()} avant.
 	 */
-	private double pousseeMax(double hx, double up, double hz, double dx, double dz) {
+	private double pousseeMax(double hx, double up, double hz, double dx, double dz, double pente) {
 		double v = up - my;
 		if (v <= 1e-9) {
 			return 0;
 		}
 		// |r + p d| = lim, r la vitesse à plat par rapport à la monture
-		double rx = hx - mx, rz = hz - mz, rd = rx * dx + rz * dz, lim = Math.tan(Math.toRadians(penteMax())) * v;
+		double rx = hx - mx, rz = hz - mz, rd = rx * dx + rz * dz, lim = Math.tan(Math.toRadians(pente)) * v;
 		double disc = rd * rd - (rx * rx + rz * rz) + lim * lim;
 		return disc <= 0 ? 0 : Math.max(0, -rd + Math.sqrt(disc));
 	}

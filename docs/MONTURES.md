@@ -839,6 +839,46 @@ de son pilote à la première personne : rien n'y naît, comme depuis R17. `Mont
 n'entre dans l'œil, sur toute la plage et à toute vitesse. Il reproduit aussi le défaut : la locomobile, caméra reculée de
 trois crans, ne laissait rien voir à son pilote. Non vérifié en jeu.
 
+**La vapeur blanche et le panache du fourgon (R21).** Deux défauts des captures `3_mouvement` de 1.54.14 (revues A2k et
+V2m).
+
+*La fumée blanche presque invisible.* Depuis R17, la vapeur qui passerait près des pieds d'un cavalier part en fumée
+blanche, un flocon par nuage. Mais la fumée blanche du jeu (`white_smoke`) est 2,5 fois plus petite que le nuage (`cloud`)
+et vit moitié moins longtemps : un flocon couvre environ 0,08 nuage. En marche, il ne restait de la vapeur de la grue que
+84 px blancs, contre 993 avant R17. Sur les six animaux montés, ce n'étaient que 2 à 16 flocons de 3 à 6 px par image :
+le chameau sort 2 936 px de nuage à pied, et 130 px une fois monté. Désormais, une vapeur qui part en fumée blanche en
+lance une bouffée de 10 flocons (`MontureFumeeVue.BLANCHES`, `MontureFumeeVue.bouffee`), à ±0,12 bloc les uns des autres.
+Chaque flocon passe par les mêmes essais que le premier chez le pilote : on écarte de son œil ce qui y passerait, et on
+efface ce qu'on ne peut pas écarter. La bouffée couvre environ 0,8 nuage, en marche, au pas et à la course, chez le pilote
+comme chez un passant : c'est une présence comparable au nuage, sans être plus dense que lui. C'est le cas de la grue et
+des sept animaux à cheminée (chameau, loup, moto, sanglier, smilodon, tortue, tricératops). Le fourgon et la locomobile
+gardent leur nuage. Le nombre de particules monte d'autant : au réglage par défaut (16 par seconde), une monture à sa course
+lance environ 160 flocons par seconde, et il y en a environ 130 en vol à la fois, contre une trentaine de nuages.
+`MontureFumeeVueTest` vérifie la couverture (au moins 0,6 nuage, au plus 1), que rien n'entre dans l'œil et que rien ne
+descend.
+
+*Le panache couché du fourgon.* Vue du pilote, la vapeur du fourgon à sa course penchait d'environ 45° à l'écran. Ce n'était
+pas la traîne : la première poussée qui suffisait à écarter la vapeur de l'œil était un tiers de celle que permettaient
+40°, et la perspective de la caméra, qui regarde d'en haut, la couchait davantage. Abaisser `PENTE_MARCHE` de 40 à 25 ou 30°
+redressait le panache, mais cassait la plage de R18 :
+
+| `PENTE_MARCHE` | penche à l'écran (fourgon à sa course, caméra par défaut) | caméras de la plage sous 90 % |
+| --- | --- | --- |
+| 40° (R18) | 46° | aucune |
+| 30° | 12° | locomobile (8, jusqu'à 0 %), moto (5), loup (3), smilodon (1) |
+| 25° | 10° | 6 montures (24 caméras sur la locomobile) |
+
+En marche, la poussée est désormais d'abord bornée à 30° (`MontureFumeeVue.PENTE_DOUCE`) : la vapeur est portée, puis
+poussée sur le côté, puis l'on refait les deux essais en montant plus vite. La pente de 40° ne sert qu'en dernier recours.
+Rien n'est effacé de plus qu'en R18 : les essais à 40° restent tous possibles. Sur le fourgon à sa course, le panache ne
+penche plus que de 13° à l'écran en moyenne, 25° au plus pour une particule. Avec la caméra par défaut, aucune monture n'a
+besoin des 40°. Sur les 901 caméras de chaque monture, toutes gardent au moins 90 % de la fumée en marche (en pratique
+100 %). D'autres montures penchent encore de 30 à 43° à l'écran à leur course (avant : 35 à 48°) : le chameau, la
+locomobile, le loup, le sanglier, le smilodon et le tricératops. Ce n'est plus la poussée, puisque les particules détournées
+y montent à 30° au plus : c'est sans doute la traîne et la perspective, que je n'ai pas étudiées. La revue ne les a pas
+relevées. `MontureFumeeVueTest` vérifie la pente
+douce avec la caméra par défaut, et le panache du fourgon à l'écran. Non vérifié en jeu.
+
 ### La vie de la gueule
 
 Les sept animaux à mâchoire (`chameau_vapeur`, `coureur_vapeur`, `loup_vapeur`, `raptor_mecanique`, `smilodon_vapeur`,
@@ -1187,12 +1227,20 @@ Rappels et précisions de ce que le socle lit (le contrat complet est celui du l
   de 25° (§ Les choses pendues se balancent).
 - **`voile`** de la fiche (1.54.10, un véhicule à `propulsion` `vent`) : `aurique` (par défaut) ou `carree`. L'os `boom`
   d'une voile aurique est une bôme dans l'axe : sortie à 75° vent arrière, vers 40° vent de travers, au centre vent debout
-  (`MontureRig.boomFor`). Celui d'une voile carrée est une vergue en travers : face au vent arrière (0°), brassée du côté de
-  la bôme de signe × min(32°, 75° − |bôme|), donc 32° au plus dès le vent de travers (`MontureRig.yardFor`). Le chariot à
-  voile a une voile carrée : avec la loi de la bôme, sa voile se présentait de chant de trois-quarts et de dos (revue V1j).
-  Depuis 1.54.12, l'empannage est retenu (`MontureRig.sailTarget`) : à moins de 15° du vent arrière, la voile reste du bord
-  où elle est. Avant, elle changeait de bord au moindre écart de cap, et vent arrière sur un serveur dédié la bôme battait
-  près de 0°. Le test en jeu regarde la voile vent arrière (bôme ouverte, vergue en travers) et au vent de travers.
+  (`MontureRig.boomFor`). Celui d'une voile carrée est une vergue en travers, brassée du côté de la bôme de
+  signe × borne(75° − |bôme|, 20°, 32°) : 20° vent arrière, 32° au plus dès le vent de travers (`MontureRig.yardFor`). Le
+  chariot à voile a une voile carrée : avec la loi de la bôme, sa voile se présentait de chant de trois-quarts et de dos
+  (revue V1j). Depuis 1.54.12, l'empannage est retenu (`MontureRig.sailTarget`) : à moins de 15° du vent arrière, la voile
+  reste du bord où elle est. Avant, elle changeait de bord au moindre écart de cap, et vent arrière sur un serveur dédié la
+  bôme battait près de 0°. R21 : vent arrière, la vergue était à 0° depuis R16, ce qui est juste en mer, mais les vues de
+  profil et de relief montraient la voile de chant (15 px de large sur les captures de 1.54.14, contre 115 en 1.54.9,
+  revue A2k). Elle est désormais brassée de 20° au moins (`MontureRig.VERGUE_MIN`), et elle montre 34 % de sa largeur de
+  profil (sin 20°), 94 % de dos. C'est une constante et non un champ de fiche : le chariot à voile est la seule voile carrée,
+  et c'est une loi du gréement, comme les 32° de `VERGUE_MAX`. Le changement de bord, de −20 à +20°, ne bat pas : avec
+  l'empannage retenu, un cap qui oscille de 4 à 12° autour du vent arrière ne change jamais la vergue de bord (JUnit, avec
+  le lissage du client). À l'apparition de la monture, le client pose la voile tout de suite à son angle au lieu de partir
+  de 0° : avant, elle restait de chant 1 à 2 secondes. Le test en jeu regarde la voile vent arrière (bôme ouverte, vergue
+  brassée de 15 à 25°) et au vent de travers.
 - **`camera`** de la fiche : `distance` est la distance de la caméra de pilotage, `hauteur` sa hauteur au-dessus du point
   visé ; les deux sont multipliées par les réglages `cameraDistance` et `cameraHauteur`.
 - **Sons** de la fiche : `pas` (à chaque appui, deux par cycle de pas ; sinon le son de pas du bloc), `cri` (de temps en

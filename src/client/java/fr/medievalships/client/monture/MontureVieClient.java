@@ -447,12 +447,11 @@ public final class MontureVieClient {
 			double[] s = smokes.get(RANDOM.nextInt(smokes.size()));
 			Vec3d w = m.localToWorld(new Vec3d(s[0], s[1], s[2]), 1f);
 			double[] v = {(RANDOM.nextDouble() - 0.5) * 0.08, 0.12 + RANDOM.nextDouble() * 0.06, (RANDOM.nextDouble() - 0.5) * 0.08};
-			MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, MontureFumeeVue.Genre.NUAGE, w.x, w.y, w.z, v[0], v[1], v[2], vitesse, pieds);
-			if (t == null) {
-				continue;
+			// R21 : une vapeur qui part en fumée blanche en lance une bouffée (MontureFumeeVue.BLANCHES)
+			for (double[] q : MontureFumeeVue.bouffee(vue, MontureFumeeVue.Genre.NUAGE, w.x, w.y, w.z, v[0], v[1], v[2], vitesse, pieds, RANDOM)) {
+				world.addParticleClient(q[6] > 0 ? ParticleTypes.WHITE_SMOKE : ParticleTypes.CLOUD, q[0], q[1], q[2], q[3], q[4], q[5]);
+				particles++;
 			}
-			world.addParticleClient(t.blanche() ? ParticleTypes.WHITE_SMOKE : ParticleTypes.CLOUD, w.x, w.y, w.z, t.vx(), t.vy(), t.vz());
-			particles++;
 		}
 	}
 

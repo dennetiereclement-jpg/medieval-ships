@@ -322,7 +322,7 @@ class MonturesV2Test {
 		assertEquals("vapeur", fiche("locomobile").get("propulsion").getAsString());
 		assertEquals("moteur", fiche("moto_vapeur").get("propulsion").getAsString());
 		assertEquals("vent", fiche("chariot_voile").get("propulsion").getAsString());
-		// 1.54.10 (R16) : une voile carrée (la vergue brassée de 32° au plus, pas la loi d'une bôme)
+		// 1.54.10 (R16) : une voile carrée (la vergue brassée de 32° au plus, pas la loi d'une bôme ; R21 : de 20° au moins)
 		assertEquals("carree", fiche("chariot_voile").get("voile").getAsString());
 		assertEquals(1, fiche("moto_vapeur").get("places").getAsInt());
 		JsonObject t = fiche("traineau_mecanique").getAsJsonObject("terrain");

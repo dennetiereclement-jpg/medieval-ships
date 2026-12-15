@@ -460,6 +460,187 @@ public class MontureFumeeVueTest {
 		}
 	}
 
+	/**
+	 * R21 : une vapeur qui part en fumée blanche en lance une bouffée ({@link MontureFumeeVue#bouffee}, {@link MontureFumeeVue#BLANCHES}).
+	 * Toutes les montures à vapeur, toutes leurs places prises, au pas et à leur course, vues par leur pilote et par un
+	 * passant, cheminée et jets. La couverture de l'image est comptée par particule émise, un nuage valant 1 et une fumée
+	 * blanche {@link MontureFumeeVue#COUVERTURE_BLANCHE} : avant (R17, un seul flocon), 0,08 dès que la vapeur partait en
+	 * fumée blanche. Désormais, la grue et les animaux montés en gardent au moins 60 % au pas, sans jamais dépasser le nuage
+	 * qu'ils remplacent. Aucune particule n'entre dans l'œil du pilote, aucune ne descend sous son point de départ, toutes
+	 * celles d'une bouffée sont blanches.
+	 */
+	@Test
+	void laVapeurBlancheGardeSaPresence() throws IOException {
+		assertEquals(MontureFumeeVue.COUVERTURE_BLANCHE, Math.pow(0.75 / 1.875, 2) * 0.5, 0.001, "une fumée blanche : 0,4 fois la taille d'un nuage, la moitié de sa vie");
+		StringBuilder table = new StringBuilder("couverture de la vapeur (un nuage = 1), avant R21 / R21, au pas et à la course, vue du pilote :\n");
+		int vues = 0;
+		for (Scene sc : scenes()) {
+			if (MontureFumeeVue.Genre.of(sc.fiche().fumee()) != MontureFumeeVue.Genre.NUAGE) {
+				continue;
+			}
+			List<double[]> pieds = pieds(sc);
+			StringBuilder ligne = new StringBuilder();
+			boolean blanchit = false;
+			for (double speed : new double[] {sc.walk(), sc.top()}) {
+				for (boolean jet : new boolean[] {false, true}) {
+					for (boolean pilote : new boolean[] {true, false}) {
+						Random r = new Random(41);
+						double[] vm = {0, 0, speed};
+						double rayon = MontureFumeeVue.rayon(sc.visee());
+						MontureFumeeVue vue = pilote ? new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, sc.eye(), vm, new double[] {1, 0}, rayon) : null;
+						double busy = Math.min(1, speed / Math.max(1e-3, sc.top())), avant = 0, apres = 0, bas = 0;
+						int n = 400, bouffees = 0, flocons = 0;
+						for (int i = 0; i < n; i++) {
+							double[] sm = sc.smokes().get(r.nextInt(sc.smokes().size()));
+							double px = sm[0] + (r.nextDouble() - 0.5) * 0.1, py = sm[1], pz = sm[2] + (r.nextDouble() - 0.5) * 0.1, vx, vy, vz;
+							if (jet) {
+								vx = (r.nextDouble() - 0.5) * 0.08;
+								vy = 0.12 + r.nextDouble() * 0.06;
+								vz = (r.nextDouble() - 0.5) * 0.08;
+							} else {
+								vx = (r.nextDouble() - 0.5) * 0.02;
+								vy = 0.06 + 0.05 * busy;
+								vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
+							}
+							List<double[]> qs = MontureFumeeVue.bouffee(vue, MontureFumeeVue.Genre.NUAGE, px, py, pz, vx, vy, vz, vm, pieds, r);
+							if (qs.isEmpty()) {
+								continue;
+							}
+							boolean blanche = qs.get(0)[6] > 0;
+							avant += blanche ? MontureFumeeVue.COUVERTURE_BLANCHE : 1;
+							if (blanche) {
+								bouffees++;
+								flocons += qs.size();
+							}
+							for (double[] q : qs) {
+								assertEquals(blanche, q[6] > 0, sc.id() + " : une bouffée est toute blanche, ou c'est un nuage seul");
+								apres += q[6] > 0 ? MontureFumeeVue.COUVERTURE_BLANCHE : 1;
+								MontureFumeeVue.Lancer t = new MontureFumeeVue.Lancer(q[3], q[4], q[5], q[6] > 0);
+								double[] p0 = {q[0], q[1], q[2]};
+								bas = Math.max(bas, vol(p0, t, MontureFumeeVue.Genre.NUAGE, vm, pieds)[0]);
+								if (vue != null) {
+									MontureFumeeVue.Genre g = t.blanche() ? MontureFumeeVue.Genre.FUMEE : MontureFumeeVue.Genre.NUAGE;
+									assertTrue(vue.approche(g, q[0], q[1], q[2], q[3], q[4], q[5]) >= rayon - 1e-9, sc.id() + " : dans l'œil du pilote");
+								}
+							}
+						}
+						String nom = String.format(Locale.ROOT, "%s, %.3f b/t, %s, %s : %d bouffées blanches de %.1f flocons, couverture %.2f → %.2f, descend de %.2f",
+								sc.id(), speed, jet ? "jets" : "cheminée", pilote ? "pilote" : "passant", bouffees, bouffees == 0 ? 0.0 : (double) flocons / bouffees,
+								avant / n, apres / n, bas);
+						assertTrue(bas <= 0.02, nom + " : une particule descend");
+						assertTrue(apres / n <= 1 + 1e-9, nom + " : plus dense que le nuage qu'elle remplace");
+						if (bouffees > n / 2) {
+							blanchit = true;
+							assertTrue(apres / n >= 0.6, nom + " : la vapeur blanche ne se voit pas assez");
+							assertTrue((double) flocons / bouffees >= MontureFumeeVue.BLANCHES * 0.8, nom + " : des bouffées trop maigres");
+						}
+						if (pilote && !jet) {
+							ligne.append(String.format(Locale.ROOT, "  %.2f / %.2f", avant / n, apres / n));
+							vues++;
+						}
+					}
+				}
+			}
+			table.append(String.format(Locale.ROOT, "  %-22s%s%s%n", sc.id(), ligne, blanchit ? "" : "  (le nuage reste, loin des cavaliers)"));
+		}
+		System.out.print(table);
+		assertTrue(vues >= 8, "les montures à vapeur : " + vues / 2);
+	}
+
+	/**
+	 * R21 : vue de la caméra de pilotage (par défaut), le panache du fourgon à sa course ne penche plus qu'une douzaine de
+	 * degrés à l'écran, moins de 30° pour chaque particule (revue A2k : environ 45° sur la capture {@code 3_mouvement} de
+	 * 1.54.14 ; 46° en moyenne avec la poussée d'abord bornée à 40°). La pente à l'écran est celle du chemin de chaque
+	 * particule, de son point de départ à sa place de 10 à 30 ticks plus tard, vue de la caméra qui avance avec la monture.
+	 * Les particules détournées partent à {@link MontureFumeeVue#PENTE_DOUCE} de la verticale au plus, chez toutes les montures
+	 * qui fument, avec la caméra par défaut ; la pente de 40° ne sert qu'ailleurs dans la plage de la caméra
+	 * ({@link #laFumeeResteVueSurTouteLaPlageDeLaCamera}).
+	 */
+	@Test
+	void lePanacheDuFourgonNePenchePlusALEcran() throws IOException {
+		MontureFumeeVue arret = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, new double[] {0, 3, -3}, new double[] {0, 0, 0}, new double[] {1, 0}, 1.5);
+		MontureFumeeVue marche = new MontureFumeeVue(MontureFumeeVue.Genre.NUAGE, new double[] {0, 3, -3}, new double[] {0, 0, 0.2}, new double[] {1, 0}, 1.5);
+		assertArrayEquals(new double[] {MontureFumeeVue.PENTE_ARRET}, arret.pentes(), 0);
+		assertArrayEquals(new double[] {MontureFumeeVue.PENTE_DOUCE, MontureFumeeVue.PENTE_MARCHE}, marche.pentes(), 0);
+		for (Scene sc : scenes()) {
+			for (double speed : new double[] {sc.walk(), (sc.walk() + sc.top()) / 2, sc.top()}) {
+				double[] ecran = ecran(sc, speed);
+				String nom = String.format(Locale.ROOT, "%s, %.3f b/t : penche de %.0f° à l'écran en moyenne, %.0f° au plus, pente %.1f°", sc.id(), speed, ecran[0], ecran[1], ecran[2]);
+				System.out.println(nom);
+				assertTrue(ecran[2] <= MontureFumeeVue.PENTE_DOUCE + 1e-9, nom + " : la caméra par défaut n'a pas besoin de la pente de 40°");
+				if (sc.id().equals("fourgon_blinde")) {
+					assertTrue(ecran[0] <= 15 && ecran[1] <= 30, nom + " : le panache du fourgon se couche");
+				}
+			}
+		}
+	}
+
+	/**
+	 * La pente du panache à l'écran de la caméra de pilotage par défaut (degrés depuis la verticale de l'image) : {moyenne,
+	 * plus forte, pente la plus forte d'une particule détournée par rapport à la monture}.
+	 */
+	static double[] ecran(Scene sc, double speed) throws IOException {
+		Random r = new Random(7);
+		MontureFumeeVue.Genre g0 = MontureFumeeVue.Genre.of(sc.fiche().fumee());
+		double[] vm = {0, 0, speed}, e = sc.eye(), f = sc.focus();
+		MontureFumeeVue vue = new MontureFumeeVue(g0, e, vm, new double[] {1, 0}, MontureFumeeVue.rayon(sc.visee()));
+		List<double[]> pieds = pieds(sc);
+		double[] av = unit(new double[] {f[0] - e[0], f[1] - e[1], f[2] - e[2]});
+		double[] dr = unit(new double[] {-av[2], 0, av[0]}), ha = {dr[1] * av[2] - dr[2] * av[1], dr[2] * av[0] - dr[0] * av[2], dr[0] * av[1] - dr[1] * av[0]};
+		double busy = Math.min(1, speed / Math.max(1e-3, sc.top())), somme = 0, plus = 0, pente = 0;
+		int n = 0;
+		for (int i = 0; i < 300; i++) {
+			double[] s = sc.smokes().get(r.nextInt(sc.smokes().size()));
+			double px = s[0] + (r.nextDouble() - 0.5) * 0.1, py = s[1], pz = s[2] + (r.nextDouble() - 0.5) * 0.1;
+			double vx = (r.nextDouble() - 0.5) * 0.02, vy = g0 == MontureFumeeVue.Genre.NUAGE ? 0.06 + 0.05 * busy : 0.04 + 0.03 * busy;
+			double vz = speed * 0.5 + (r.nextDouble() - 0.5) * 0.02;
+			int d0 = vue.detournees;
+			MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, g0, px, py, pz, vx, vy, vz, vm, pieds);
+			if (t == null) {
+				continue;
+			}
+			if (vue.detournees > d0) {
+				pente = Math.max(pente, vue.pente(t.vx(), t.vy(), t.vz()));
+			}
+			MontureFumeeVue.Genre g = t.blanche() ? MontureFumeeVue.Genre.FUMEE : g0;
+			double[] s0 = projette(new double[] {px, py, pz}, e, av, dr, ha);
+			double x = px, y = py, z = pz, wx = t.vx(), wy = t.vy(), wz = t.vz(), acc = 0;
+			int m = 0;
+			for (int k = 1; k <= Math.min(30, g.vie); k++) {
+				wy += g.montee;
+				x += wx;
+				y += wy;
+				z += wz;
+				wx *= g.frottement;
+				wy *= g.frottement;
+				wz *= g.frottement;
+				if (k >= 10) {
+					double[] q = projette(new double[] {x - vm[0] * k, y - vm[1] * k, z - vm[2] * k}, e, av, dr, ha);
+					if (q[1] - s0[1] > 1e-6) {
+						acc += Math.toDegrees(Math.atan2(Math.abs(q[0] - s0[0]), q[1] - s0[1]));
+						m++;
+					}
+				}
+			}
+			if (m > 0) {
+				somme += acc / m;
+				plus = Math.max(plus, acc / m);
+				n++;
+			}
+		}
+		return new double[] {somme / Math.max(1, n), plus, pente};
+	}
+
+	private static double[] projette(double[] p, double[] e, double[] av, double[] dr, double[] ha) {
+		double x = p[0] - e[0], y = p[1] - e[1], z = p[2] - e[2], d = x * av[0] + y * av[1] + z * av[2];
+		return new double[] {(x * dr[0] + y * dr[1] + z * dr[2]) / d, (x * ha[0] + y * ha[1] + z * ha[2]) / d};
+	}
+
+	private static double[] unit(double[] a) {
+		double n = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
+		return new double[] {a[0] / n, a[1] / n, a[2] / n};
+	}
+
 	// ------------------------------------------------------------------ 1.54.13 (R18) : toute la plage de la caméra du pilote
 
 	/** Une caméra de pilotage : son œil (blocs, repère de la monture) et le rayon gardé libre autour de lui. */

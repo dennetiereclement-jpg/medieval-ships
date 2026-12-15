@@ -1578,16 +1578,26 @@ public final class MontureRig {
 
 	/** 1.54.10 (R16) : le brasseyage d'une vergue de voile carrée au plus (degrés). */
 	public static final double VERGUE_MAX = 32;
+	/**
+	 * R21 : le brasseyage d'une vergue de voile carrée au moins (degrés), vent arrière compris. Une constante plutôt qu'un
+	 * champ de fiche : le chariot à voile est la seule voile carrée, et la loi de la vergue est celle du gréement, pas du
+	 * modèle (comme {@link #VERGUE_MAX}).
+	 */
+	public static final double VERGUE_MIN = 20;
 
 	/**
-	 * 1.54.10 (R16) : la vergue d'une voile carrée pour ce vent (même repère que {@link #boomFor}) : en travers (0°) vent
-	 * arrière, la toile face au vent ; brassée du côté de la bôme dès que le vent tourne, de 32° au plus
-	 * ({@link #VERGUE_MAX}), atteints vers le vent de travers : signe × min(32°, 75° − |bôme|). La loi de la bôme la tournait
-	 * jusqu'à 75° : vue de trois-quarts et de dos, la voile se présentait de chant.
+	 * 1.54.10 (R16) : la vergue d'une voile carrée pour ce vent (même repère que {@link #boomFor}) : brassée du côté de la bôme,
+	 * de 32° au plus ({@link #VERGUE_MAX}), atteints vers le vent de travers. La loi de la bôme la tournait jusqu'à 75° : vue de
+	 * trois-quarts et de dos, la voile se présentait de chant. R21 : signe × borne(75° − |bôme|, 20°, 32°), donc 20° au moins
+	 * ({@link #VERGUE_MIN}). En travers vent arrière (0°, la loi de R16), juste en mer, elle se présentait de chant de profil
+	 * (revue A2k : 15 px de large dans les vues {@code 1_profil} et {@code 7_relief} de 1.54.14, contre 115 en 1.54.9). Brassée
+	 * de 20°, elle montre 34 % de sa largeur de profil et reste face au pilote à 94 % de dos. Le changement de bord, de −20° à
+	 * +20° en passant le vent arrière, est retenu par l'empannage ({@link #sailTarget}).
 	 */
 	public static double yardFor(double windRelative) {
-		double boom = boomFor(windRelative);
-		return Math.signum(boom) * Math.min(VERGUE_MAX, 75 - Math.abs(boom));
+		// le bord de la bôme (boomFor), y compris vent debout pile, où la bôme est au centre
+		double side = windRelative >= 0 ? -1 : 1;
+		return side * Math.max(VERGUE_MIN, Math.min(VERGUE_MAX, 75 - Math.abs(boomFor(windRelative))));
 	}
 
 	/** 1.54.10 (R16) : l'angle de l'os {@code boom} pour cette voile : la vergue d'une voile carrée, la bôme d'une aurique. */

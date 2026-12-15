@@ -574,12 +574,11 @@ public final class MontureClientFx {
 			double[] w = pose.toWorld(s[0] + (RANDOM.nextDouble() - 0.5) * 0.1, s[1], s[2] + (RANDOM.nextDouble() - 0.5) * 0.1);
 			double up = steam ? 0.06 + 0.05 * busy : 0.04 + 0.03 * busy;
 			double px = vx + (RANDOM.nextDouble() - 0.5) * 0.02, pz = vz + (RANDOM.nextDouble() - 0.5) * 0.02;
-			MontureFumeeVue.Lancer t = MontureFumeeVue.lancer(vue, genre, w[0], w[1], w[2], px, up, pz, vitesse, pieds);
-			if (t == null) {
-				continue;
+			// R21 : une vapeur qui part en fumée blanche en lance une bouffée (MontureFumeeVue.BLANCHES), pas un seul flocon
+			for (double[] q : MontureFumeeVue.bouffee(vue, genre, w[0], w[1], w[2], px, up, pz, vitesse, pieds, RANDOM)) {
+				world.addParticleClient(q[6] > 0 ? ParticleTypes.WHITE_SMOKE : kind, q[0], q[1], q[2], q[3], q[4], q[5]);
+				particles++;
 			}
-			world.addParticleClient(t.blanche() ? ParticleTypes.WHITE_SMOKE : kind, w[0], w[1], w[2], t.vx(), t.vy(), t.vz());
-			particles++;
 		}
 	}
 

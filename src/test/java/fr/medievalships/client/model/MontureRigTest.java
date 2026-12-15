@@ -217,10 +217,6 @@ public class MontureRigTest {
 		assertTrue(MontureRig.boomFor(-90) > 20 && MontureRig.boomFor(90) < -20);
 	}
 
-	/**
-	 * 1.54.10 (R16) : la vergue d'une voile carrée : en travers vent arrière, brassée du côté de la bôme, jamais plus de 32°
-	 * (vent de travers et vent debout) ; continue en passant par le vent arrière. La voile aurique garde la loi de la bôme.
-	 */
 	/** 1.54.10 (R16) : les lueurs : 0,95 au moins (la mécanique à l'arrêt), 1 au plus, elles battent quand elle tourne. */
 	@Test
 	void lesLueursNeSontPlusTernesALArret() {
@@ -241,24 +237,38 @@ public class MontureRigTest {
 		assertTrue(255 * MontureRig.LUEUR_MIN >= 242, "la couleur des lueurs à l'arrêt : " + 255 * MontureRig.LUEUR_MIN);
 	}
 
+	/**
+	 * 1.54.10 (R16) : la vergue d'une voile carrée : brassée du côté de la bôme, jamais plus de 32° (vent de travers et vent
+	 * debout). R21 : jamais moins de 20°, vent arrière compris (en travers, à 0°, elle se présentait de chant de profil :
+	 * revue A2k) ; continue partout sauf au passage du vent arrière, où elle change de bord (de +20° à −20°), ce que
+	 * l'empannage retient ({@link #empannageRetenuVentArriere}). La voile aurique garde la loi de la bôme.
+	 */
 	@Test
 	void laVergueDUneVoileCarreeResteFaceAuVent() {
-		assertEquals(0, MontureRig.yardFor(1e-9), 1e-6, "vent arrière : la vergue en travers");
-		assertEquals(0, MontureRig.yardFor(-1e-9), 1e-6);
+		assertEquals(20, MontureRig.VERGUE_MIN, 0);
+		assertEquals(-MontureRig.VERGUE_MIN, MontureRig.yardFor(1e-9), 1e-6, "vent arrière, venant un peu de la gauche : brassée de 20°");
+		assertEquals(MontureRig.VERGUE_MIN, MontureRig.yardFor(-1e-9), 1e-6);
+		assertEquals(-MontureRig.VERGUE_MIN, MontureRig.yardFor(0), 1e-6, "vent arrière pile : 20° aussi, jamais en travers");
 		assertEquals(-MontureRig.VERGUE_MAX, MontureRig.yardFor(90), 1e-9, "vent de travers venant de la gauche : brassée à 32°");
 		assertEquals(MontureRig.VERGUE_MAX, MontureRig.yardFor(-90), 1e-9);
 		assertEquals(MontureRig.VERGUE_MAX, Math.abs(MontureRig.yardFor(179)), 1e-9, "vent debout : 32° au plus");
-		double prev = Double.NaN;
+		assertEquals(MontureRig.VERGUE_MAX, Math.abs(MontureRig.yardFor(180)), 1e-9, "vent debout pile : 32°, pas 0");
+		double prev = Double.NaN, prevW = Double.NaN;
 		for (double w = -179; w <= 179; w += 0.5) {
 			double y = MontureRig.yardFor(w), b = MontureRig.boomFor(w);
 			assertTrue(Math.abs(y) <= MontureRig.VERGUE_MAX + 1e-9, "au plus 32° : " + w + " → " + y);
-			assertTrue(y * b >= 0, "du côté de la bôme : " + w);
-			assertEquals(Math.signum(b) * Math.min(32, 75 - Math.abs(b)), y, 1e-9, "la loi de la revue : " + w);
-			if (!Double.isNaN(prev)) {
-				assertTrue(Math.abs(y - prev) < 3, "sans saut : " + w + " (" + prev + " → " + y + ")");
+			assertTrue(Math.abs(y) >= MontureRig.VERGUE_MIN - 1e-9, "au moins 20° : " + w + " → " + y);
+			assertTrue(y * b > 0, "du côté de la bôme : " + w);
+			assertEquals(Math.signum(b) * Math.max(20, Math.min(32, 75 - Math.abs(b))), y, 1e-9, "la loi de la revue A2k : " + w);
+			if (!Double.isNaN(prev) && prevW * w > 0) {
+				assertTrue(Math.abs(y - prev) < 3, "sans saut d'un même bord : " + w + " (" + prev + " → " + y + ")");
 			}
 			prev = y;
+			prevW = w;
 		}
+		// de profil, la voile montre sin(20°) de sa largeur ; de dos, elle reste face au pilote à cos(20°)
+		assertEquals(0.34, Math.sin(Math.toRadians(MontureRig.VERGUE_MIN)), 0.005);
+		assertEquals(0.94, Math.cos(Math.toRadians(MontureRig.VERGUE_MIN)), 0.005);
 		assertEquals(MontureRig.yardFor(40), MontureRig.sailFor(MontureFiche.Voile.CARREE, 40), 1e-12);
 		assertEquals(MontureRig.boomFor(40), MontureRig.sailFor(MontureFiche.Voile.AURIQUE, 40), 1e-12);
 	}
@@ -283,9 +293,54 @@ public class MontureRigTest {
 			boom += (MontureRig.sailTarget(a, w, boom) - boom) * 0.06;
 		}
 		assertTrue(Math.abs(boom) > 60, "vent arrière, cap qui oscille de 4° : la bôme reste ouverte (" + boom + ")");
-		// la vergue d'une voile carrée reste en travers vent arrière
-		assertEquals(0, MontureRig.sailTarget(MontureFiche.Voile.CARREE, 0.0, 20), 1e-9);
-		assertTrue(Math.abs(MontureRig.sailTarget(MontureFiche.Voile.CARREE, 5, -20)) < 6);
+		// R21 : la vergue d'une voile carrée, brassée de 20° au moins, reste aussi du bord où elle est vent arrière
+		MontureFiche.Voile c = MontureFiche.Voile.CARREE;
+		assertEquals(MontureRig.VERGUE_MIN, MontureRig.sailTarget(c, 0.0, 20), 1e-9, "vent arrière pile, vergue à droite : elle y reste");
+		assertEquals(-MontureRig.VERGUE_MIN, MontureRig.sailTarget(c, 5, -20), 1e-9);
+		assertEquals(MontureRig.VERGUE_MIN, MontureRig.sailTarget(c, 10, 20), 1e-9);
+		assertEquals(MontureRig.yardFor(3), MontureRig.sailTarget(c, 3, 0), 1e-12, "au repos, le bord du vent");
+		assertEquals(MontureRig.yardFor(20), MontureRig.sailTarget(c, 20, 20), 1e-12, "au-delà de l'empannage, elle change de bord");
+	}
+
+	/**
+	 * R21 : la vergue d'une voile carrée change de bord en passant le vent arrière (de +20° à −20°) : avec l'empannage retenu,
+	 * elle ne bat pas. Le lissage est celui du client ({@code MontureEntity} : 6 % de l'écart par tick, depuis 0 à l'apparition).
+	 * Un cap qui oscille de 4°, puis de 12°, autour du vent arrière : aucun changement de bord, la vergue reste à 20° ; un cap
+	 * qui tourne lentement de 30° d'un bord à l'autre : un seul changement de bord, une fois l'empannage passé.
+	 */
+	@Test
+	void laVergueNeBatPasVentArriere() {
+		MontureFiche.Voile c = MontureFiche.Voile.CARREE;
+		for (double amp : new double[] {4, 12}) {
+			for (double phase : new double[] {0, 1, 2.5}) {
+				double yard = 0, min = 99;
+				int bords = 0;
+				for (int i = 0; i < 600; i++) {
+					double w = amp * Math.sin(i * 0.7 + phase), before = yard;
+					yard += (MontureRig.sailTarget(c, w, yard) - yard) * 0.06;
+					if (i > 60) {
+						bords += before * yard < 0 ? 1 : 0;
+						min = Math.min(min, Math.abs(yard));
+					}
+				}
+				String nom = String.format(java.util.Locale.ROOT, "cap qui oscille de %.0f° (phase %.1f) : %d changement(s) de bord, vergue à %.1f° au moins", amp, phase, bords, min);
+				System.out.println(nom);
+				assertEquals(0, bords, nom);
+				assertTrue(min > MontureRig.VERGUE_MIN - 0.5, nom);
+			}
+		}
+		double yard = 0;
+		int bords = 0;
+		for (int i = 0; i <= 600; i++) {
+			double w = -30 + 60.0 * i / 600, before = yard;
+			yard += (MontureRig.sailTarget(c, w, yard) - yard) * 0.06;
+			bords += i > 0 && before * yard < 0 ? 1 : 0;
+			if (Math.abs(w) < MontureRig.EMPANNAGE - 1) {
+				assertTrue(yard > MontureRig.VERGUE_MIN - 0.5, "elle garde son bord jusqu'à l'empannage : " + w + " → " + yard);
+			}
+		}
+		assertEquals(1, bords, "un cap qui passe lentement le vent arrière : un seul changement de bord");
+		assertEquals(-MontureRig.VERGUE_MIN, yard, 0.5);
 	}
 
 	@Test
