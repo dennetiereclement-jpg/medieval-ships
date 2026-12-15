@@ -211,6 +211,8 @@ public class MontureRenderer extends EntityRenderer<MontureEntity, MontureRender
 		// véhicule, sous ses roues et ses patins, après ses animaux (le poitrail qui porte les brancards)
 		MontureRoues roues = poser.roues();
 		r.terrain = state.animate && (engine != null && engine.hasLegs() || roues != null);
+		// 1.54.17 (R24) : l'allure d'escalier, pour la monture elle-même (ni un véhicule, ni ses animaux attelés)
+		r.escalier = r.terrain && roues == null;
 		r.baseY = state.y;
 		r.yaw = state.yaw;
 		r.hitchLift = Double.NaN;

@@ -1,10 +1,13 @@
 package fr.medievalships.client.model;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.DoubleBinaryOperator;
@@ -22,6 +25,9 @@ import fr.medievalships.client.model.MontureAllureTest.Bete;
  * 4 px sur la marche, à 30, 60 et 144 images par seconde, et les demi-blocs (dalle, neige, tapis, chemin de terre, escalier de
  * face et de biais). 1.54.10 (R15) : le temps sans aucun pied posé (sur le plat, jamais au pas ni au trot ; sur la marche, la
  * dalle et l'escalier, des bornes qui ne doivent pas reculer), l'escalier aussi à 30° et à 30 et 144 images par seconde.
+ * 1.54.17 (R24) : l'allure d'escalier ({@link MontureAllure#PITCH_ESC}) : sur l'escalier de face, au pas, jamais plus de 0,3 s
+ * sans aucun pied posé à 60 et 144 images par seconde, le corps ne penche pas plus vite que {@link MontureAllure#ESC_VTANG} ;
+ * ailleurs (le plat, les pentes douces, la marche, la dalle, l'escalier de biais), les mêmes poses au bit près.
  */
 public class MontureMarcheTest {
 	/** Un palier d'un bloc, de z = 6 à z = 14 : on y monte, on en redescend. */
@@ -60,9 +66,15 @@ public class MontureMarcheTest {
 	static final double SANS_PIED_MARCHE = 0.65, SANS_PIED_DALLE = 0.7, SANS_PIED_ESCALIER = 2.0;
 	/**
 	 * 1.54.10 (R15) : la part du temps sans aucun pied posé sur l'escalier de face, en moyenne sur les dix animaux, au pas et au
-	 * trot (mesuré : 20 et 49 %). Le but (moins de 10 %) n'est pas atteint.
+	 * trot (mesuré : 20 et 49 %). Le but (moins de 10 %) n'est pas atteint. 1.54.17 (R24) : avec l'allure d'escalier, 8,7 et
+	 * 24,1 %.
 	 */
-	static final double SANS_PIED_FACE_PAS = 0.24, SANS_PIED_FACE_TROT = 0.54;
+	static final double SANS_PIED_FACE_PAS = 0.12, SANS_PIED_FACE_TROT = 0.30;
+	/**
+	 * 1.54.17 (R24) : sur l'escalier de face, au pas, à 60 et 144 images par seconde, le plus long moment sans aucun pied posé (s),
+	 * en montée comme en descente, pour les dix animaux (avant : jusqu'à 1,38 s ; après : 0,29 s au plus).
+	 */
+	static final double SANS_PIED_FACE_PAS_MAX = 0.3;
 
 	/** L'escalier monté de face ({@code biais} = 0) ou de biais (la monture va à {@code biais} degrés de la pente). */
 	static DoubleBinaryOperator escalier(double biais) {
@@ -74,9 +86,11 @@ public class MontureMarcheTest {
 	 * Ce qu'une course a donné : le plus haut au-dessus du sol et le plus profond dans le bloc (px), leurs parts, et l'écart
 	 * le plus grand du corps à sa hauteur moyenne sur un quart de seconde (px : un corps qui monte par à-coups). 1.54.10 (R15) :
 	 * la part du temps sans aucun pied posé sur l'obstacle (la monture entre 5 et 17 blocs), et le plus long moment sans aucun
-	 * pied posé (s, hors du départ).
+	 * pied posé (s, hors du départ). 1.54.17 (R24) : le plus grand tangage du corps (degrés), le plus vite qu'il a changé
+	 * (degrés/s), et le plus fort de l'allure d'escalier ({@link MontureAllure.Pieds#esc}), hors du départ.
 	 */
-	record Bilan(double flotte, double entre, int n, int nFlotte, int nEntre, double saccade, double vol, double volMax) {
+	record Bilan(double flotte, double entre, int n, int nFlotte, int nEntre, double saccade, double vol, double volMax, double tangage, double vTangage,
+			double esc) {
 		double partFlotte() {
 			return (double) nFlotte / Math.max(1, n);
 		}
@@ -87,8 +101,8 @@ public class MontureMarcheTest {
 
 		@Override
 		public String toString() {
-			return String.format(Locale.ROOT, "flotte %.1f px (%.1f %%), entre %.1f px (%.1f %%), corps à %.1f px de sa moyenne, sans pied %.1f %% (%.2f s d'affilée)", flotte,
-					100 * partFlotte(), entre, 100 * partEntre(), saccade, 100 * vol, volMax);
+			return String.format(Locale.ROOT, "flotte %.1f px (%.1f %%), entre %.1f px (%.1f %%), corps à %.1f px de sa moyenne, sans pied %.1f %% (%.2f s d'affilée), tangage %.1f° (%.0f°/s), "
+					+ "allure d'escalier %.3f", flotte, 100 * partFlotte(), entre, 100 * partEntre(), saccade, 100 * vol, volMax, tangage, vTangage, esc);
 		}
 	}
 
@@ -147,18 +161,32 @@ public class MontureMarcheTest {
 	 * la monture suit le plus haut sol sous ses pieds au repos (comme {@link MontureTerrainTest#run}), et chaque image se fait
 	 * dans l'ordre du rendu (la distance, puis la mesure du sol, puis les pieds). Chaque pied posé : sa semelle par rapport au
 	 * sol sous elle ({@link #sole}). Hors du départ et des sauts. 1.54.10 (R15) : le temps sans aucun pied posé
-	 * ({@link Bilan#vol}, {@link Bilan#volMax}).
+	 * ({@link Bilan#vol}, {@link Bilan#volMax}). 1.54.17 (R24) : l'allure d'escalier permise, comme pour une monture en jeu.
 	 */
 	static Bilan run(Bete b, DoubleBinaryOperator sol, double ratio, double fps) {
+		return run(b, sol, ratio, fps, true, null);
+	}
+
+	/** 1.54.17 (R24) : chaque image d'une course ({@link #run}), après la pose. */
+	interface Image {
+		void voir(MontureRig.State s, BbModel.Pose pose, boolean on, double[] tp);
+	}
+
+	/**
+	 * 1.54.17 (R24) : {@link #run}, l'allure d'escalier permise ou non ({@link MontureRig.State#escalier} : une monture, pas un
+	 * véhicule), et chaque image montrée à {@code image} s'il y en a une.
+	 */
+	static Bilan run(Bete b, DoubleBinaryOperator sol, double ratio, double fps, boolean escalier, Image image) {
 		MontureAllure.Moteur e = b.rig().moteur();
 		MontureRig.State s = new MontureRig.State();
+		s.escalier = escalier;
 		s.walkRatio = b.walk();
 		s.seed = 1.7;
 		BbModel.Pose pose = b.model().newPose();
 		double v = ratio * b.fiche().vitesse().course() / 20, stride = b.stride(ratio);
 		double dt = 1 / fps, t = 0, dist = 0, ph = 0, y = 0, vy = 0, last = 0, prev = 0, air = 0, ticks = 0;
 		double[] rest = new double[2], tp = new double[5];
-		double flotte = 0, entre = 0, sans = 0, sansMax = 0, tObs = 0, tSans = 0;
+		double flotte = 0, entre = 0, sans = 0, sansMax = 0, tObs = 0, tSans = 0, tang = 0, vTang = 0, esc = 0, lastP = Double.NaN;
 		int n = 0, nf = 0, ne = 0;
 		List<double[]> corps = new ArrayList<>();
 		while (dist < 18 && t < 40) {
@@ -206,8 +234,15 @@ public class MontureMarcheTest {
 			pose.reset();
 			b.rig().pose(pose, s);
 			boolean on = e.terrainPose(s.pieds, baseY, tp);
+			if (image != null) {
+				image.voir(s, pose, on, tp);
+			}
 			corps.add(new double[] {t, baseY + (on ? tp[4] : 0)});
+			double pt = on ? tp[0] : 0;
 			if (t >= 1.5) {
+				tang = Math.max(tang, Math.abs(pt));
+				vTang = Double.isFinite(lastP) ? Math.max(vTang, Math.abs(pt - lastP) / dt) : vTang;
+				esc = Math.max(esc, s.pieds.esc);
 				int np = 0;
 				for (int i = 0; i < MontureAllure.legs(e.style()); i++) {
 					np += e.pattes[i] != null && s.pieds.mode[i] == 0 ? 1 : 0;
@@ -219,6 +254,7 @@ public class MontureMarcheTest {
 					tSans += np == 0 ? dt : 0;
 				}
 			}
+			lastP = pt;
 			if (t < 1.5 || air > 0.5) {
 				continue;
 			}
@@ -247,7 +283,7 @@ public class MontureMarcheTest {
 			}
 			saccade = Math.max(saccade, Math.abs(corps.get(k)[1] - m / (2 * w + 1)) * 16);
 		}
-		return new Bilan(flotte, entre, n, nf, ne, saccade, tSans / Math.max(1e-9, tObs), sansMax);
+		return new Bilan(flotte, entre, n, nf, ne, saccade, tSans / Math.max(1e-9, tObs), sansMax, tang, vTang, esc);
 	}
 
 	/**
@@ -420,7 +456,11 @@ public class MontureMarcheTest {
 	 * hauteur moyenne sur un quart de seconde (avant : jusqu'à 7,1 px ; après : 5,9 px au plus). 1.54.10 (R15) : aussi de biais
 	 * à 30° (pas plus de deux pieds sur cent à plus de 4 px : un smilodon au trot, 5,3 px, 1,4 %), et à 30 et 144 images par
 	 * seconde (les pieds posés mesurés comptés selon les images) ; le temps sans aucun pied posé ({@link #SANS_PIED_ESCALIER},
-	 * {@link #SANS_PIED_FACE_PAS}, {@link #SANS_PIED_FACE_TROT}). Les 180 courses en parallèle.
+	 * {@link #SANS_PIED_FACE_PAS}, {@link #SANS_PIED_FACE_TROT}). Les 180 courses en parallèle. 1.54.17 (R24) : de face, l'allure
+	 * d'escalier installée (à plus de 90 %), le corps penché de {@link MontureAllure#PITCH_ESC} au plus et jamais plus vite que
+	 * {@link MontureAllure#ESC_VTANG} (avant : jusqu'à 380°/s au pas, 580 au trot), et au pas, à 60 et 144 images par seconde,
+	 * {@link #SANS_PIED_FACE_PAS_MAX} au plus sans aucun pied posé ; de biais, aucune allure d'escalier (les mêmes poses
+	 * qu'avant : {@link #horsDeLEscalierDeFaceLesMemesPoses}).
 	 */
 	@Test
 	void surUnEscalierDeFaceEtDeBiais() throws IOException {
@@ -458,11 +498,102 @@ public class MontureMarcheTest {
 				int g = c.ratio() < 0.2 ? 0 : 1;
 				face[g] += r.vol();
 				nFace[g]++;
+				assertTrue(r.esc() > 0.9, c + " : l'allure d'escalier, " + r.esc());
+				assertTrue(r.tangage() <= MontureAllure.PITCH_ESC + 1e-9, c + " : le corps penche trop, " + r);
+				assertTrue(r.vTangage() <= MontureAllure.ESC_VTANG + 1e-6, c + " : le corps penche par à-coups, " + r);
+				assertTrue(c.ratio() > 0.2 || c.fps() < 60 || r.volMax() <= SANS_PIED_FACE_PAS_MAX, c + " : trop longtemps sans aucun pied posé, " + r);
+			} else {
+				assertEquals(0, r.esc(), c + " : l'allure d'escalier");
 			}
 		}
 		System.out.print(out);
 		System.out.printf(Locale.ROOT, "escalier de face, sans aucun pied posé : %.1f %% du temps au pas, %.1f %% au trot%n", 100 * face[0] / nFace[0], 100 * face[1] / nFace[1]);
 		assertTrue(face[0] / nFace[0] <= SANS_PIED_FACE_PAS, "au pas, sur l'escalier de face : " + face[0] / nFace[0]);
 		assertTrue(face[1] / nFace[1] <= SANS_PIED_FACE_TROT, "au trot, sur l'escalier de face : " + face[1] / nFace[1]);
+	}
+
+	/**
+	 * 1.54.17 (R24) : hors de l'escalier de face, l'allure d'escalier ne change rien : les dix animaux, au pas et au trot, à 30,
+	 * 60 et 144 images par seconde, sur le plat, une pente douce (14°), un escalier de dalles (une pente de 27°), la marche, la
+	 * dalle, la neige et l'escalier pris de biais à 30° et 45° : les mêmes poses (os, pieds, corps), image par image, au bit
+	 * près, qu'elle soit permise ou non (un véhicule ne l'a jamais), et elle ne s'installe jamais.
+	 */
+	@Test
+	void horsDeLEscalierDeFaceLesMemesPoses() throws IOException {
+		String[] noms = {"le plat", "une pente douce", "un escalier de dalles", "la marche", "la dalle", "la neige", "l'escalier à 30°", "l'escalier à 45°"};
+		List<DoubleBinaryOperator> sols = List.of((x, z) -> 0, (x, z) -> Math.max(0, Math.min(2, (z - 6) * 0.25)),
+				(x, z) -> z < 6 ? 0 : Math.min(4, Math.floor(z - 6) + 1) / 2, MARCHE, DALLE, NEIGE, escalier(30), escalier(45));
+		List<String> cas = new ArrayList<>();
+		for (String id : MontureAllureTest.ANIMAUX) {
+			for (int k = 0; k < sols.size(); k++) {
+				for (double fps : new double[] {30, 60, 144}) {
+					for (double ratio : new double[] {0.15, 0.4}) {
+						cas.add(id + ";" + k + ";" + fps + ";" + ratio);
+					}
+				}
+			}
+		}
+		String[] res = new String[cas.size()];
+		IntStream.range(0, cas.size()).parallel().forEach(c -> {
+			String[] a = cas.get(c).split(";");
+			int k = Integer.parseInt(a[1]);
+			double fps = Double.parseDouble(a[2]), ratio = Double.parseDouble(a[3]);
+			String nom = a[0] + " sur " + noms[k] + " à " + ratio + ", " + (int) fps + " images/s";
+			try {
+				List<int[]> sans = new ArrayList<>();
+				run(MontureAllureTest.bete(a[0]), sols.get(k), ratio, fps, false, (s, pose, on, tp) -> sans.add(image(s, pose, on, tp)));
+				int[] i = {0};
+				double[] esc = {0};
+				run(MontureAllureTest.bete(a[0]), sols.get(k), ratio, fps, true, (s, pose, on, tp) -> {
+					if (i[0] < sans.size() && !Arrays.equals(sans.get(i[0]), image(s, pose, on, tp)) && res[c] == null) {
+						res[c] = nom + " : une autre pose à l'image " + i[0];
+					}
+					i[0]++;
+					esc[0] = Math.max(esc[0], s.pieds.esc);
+				});
+				if (res[c] == null && (i[0] != sans.size() || esc[0] != 0)) {
+					res[c] = nom + " : " + i[0] + " images contre " + sans.size() + ", allure d'escalier " + esc[0];
+				}
+			} catch (IOException ex) {
+				throw new UncheckedIOException(ex);
+			}
+		});
+		for (String r : res) {
+			if (r != null) {
+				fail(r);
+			}
+		}
+	}
+
+	/**
+	 * Une image d'une course, bit à bit : les os de la pose, le corps posé sur le sol ({@link MontureAllure.Moteur#terrainPose}),
+	 * les pieds.
+	 */
+	private static int[] image(MontureRig.State s, BbModel.Pose pose, boolean on, double[] tp) {
+		int n = 0;
+		for (float[][] a : List.of(pose.rot, pose.pos, pose.scale)) {
+			for (float[] r : a) {
+				n += r.length;
+			}
+		}
+		int[] out = new int[n + 2 * tp.length + 1 + 4];
+		int k = 0;
+		for (float[][] a : List.of(pose.rot, pose.pos, pose.scale)) {
+			for (float[] r : a) {
+				for (float x : r) {
+					out[k++] = Float.floatToRawIntBits(x);
+				}
+			}
+		}
+		for (double x : tp) {
+			long l = Double.doubleToRawLongBits(on ? x : 0);
+			out[k++] = (int) l;
+			out[k++] = (int) (l >>> 32);
+		}
+		out[k++] = on ? 1 : 0;
+		for (int i = 0; i < 4; i++) {
+			out[k++] = s.pieds.mode[i];
+		}
+		return out;
 	}
 }

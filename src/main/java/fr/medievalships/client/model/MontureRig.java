@@ -129,6 +129,12 @@ public final class MontureRig {
 		 * {@link #groundY} sont remplis avant {@link MontureRig#advance}.
 		 */
 		public boolean terrain;
+		/**
+		 * 1.54.17 (R24) : la monture prend son allure d'escalier sur un escalier pris de face ({@link MontureAllure.Moteur#measure}) :
+		 * le rendu le demande pour la monture elle-même, pas pour un véhicule ni pour ses animaux attelés (non par défaut : rien
+		 * ne change). Jamais copié ({@link #copyFrom}).
+		 */
+		public boolean escalier;
 		/** La hauteur (blocs, monde) du bas de la monture telle qu'elle est dessinée (son y). */
 		public double baseY;
 		/**
