@@ -1,0 +1,400 @@
+[00:11:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: la caméra de pilotage est active (ACTIVE)
+[00:11:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures chariot_voile: caméra à 9.77 blocs (horizontale 9.00, hauteur 3.80)
+[00:11:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.80)
+[00:11:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: en troisième personne pendant la conduite
+[00:11:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: elle avance aux touches (4.92 blocs devant, 0.00 de côté, 2.58 b/s)
+[00:11:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: elle reste sur le sol plat (y -59.00)
+[00:11:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: le client la suit et voit le joueur conduire (0.50 blocs d'écart, 2.00 tolérés)
+[00:11:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures chariot_voile: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 1 sons ponctuels
+[00:11:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: la touche gauche la fait tourner à gauche (-101.50 degrés)
+[00:11:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: la touche arrière la fait reculer (-0.58 b/s)
+[00:11:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: elle n'est dans aucun bloc
+[00:11:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: un passager prend une place passager (place 1)
+[00:11:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: le passager est assis à son repère (écart 0.00)
+[00:11:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.80 y 0.00 z 0.10 du centre)
+[00:11:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: la caméra normale revient en descendant (OFF)
+[00:11:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: le passager reste à bord (1)
+[00:11:55] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:11:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:11:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: les passagers descendent quand elle part
+[00:11:56] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:12:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.04 blocs parcourus)
+[00:12:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: aucun bloc du mur cassé (105/105)
+[00:12:13] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures chariot_voile: le mur l'a bien bloquée (197 ticks)
+[00:12:14] [Server thread/INFO]: Teleported Player786 to 23046.359000, -58.420000, -30.147000
+[00:12:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures chariot_voile: sur le relief, 0.57 blocs parcourus, y 0.00 au-dessus de l'aire
+[00:12:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures chariot_voile: pas de vue 10_marche (véhicule)
+[00:12:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures chariot_voile: pas de vue 11_escalier (véhicule)
+[00:12:15] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:12:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: invoquée (Petite charrette de voyage invoquée.)
+[00:12:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: c'est la monture active du joueur
+[00:12:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: posée au sol (y -59.00)
+[00:12:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: elle appartient au joueur et n'est jamais sauvegardée
+[00:12:16] [Server thread/INFO]: Teleported Player786 to 23009.460000, -59.000000, 0.500000
+[00:12:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: le client l'a et la dessine (1, 1 dessinée)
+[00:12:18] [Server thread/INFO]: Teleported Player786 to 23007.220000, -57.190000, 7.220000
+[00:12:18] [Server thread/INFO]: Teleported Player786 to 23003.860000, -58.365000, 3.860000
+[00:12:18] [Server thread/INFO]: Set the time to 18000
+[00:12:19] [Server thread/INFO]: Set the time to 6000
+[00:12:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures charrette_voyage: pas de tête à cadrer (véhicule ou modèle sans os head)
+[00:12:19] [Server thread/INFO]: Teleported Player786 to 23003.400000, -59.000000, 0.785000
+[00:12:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:12:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: la caméra de pilotage est active (ACTIVE)
+[00:12:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures charrette_voyage: caméra à 7.47 blocs (horizontale 7.00, hauteur 2.60)
+[00:12:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.60)
+[00:12:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: en troisième personne pendant la conduite
+[00:12:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: elle avance aux touches (20.20 blocs devant, 0.00 de côté, 8.00 b/s)
+[00:12:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: elle reste sur le sol plat (y -59.00)
+[00:12:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: le client la suit et voit le joueur conduire (1.60 blocs d'écart, 2.00 tolérés)
+[00:12:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: les pas de la fiche se font entendre (54 sons)
+[00:12:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures charrette_voyage: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 3 sons ponctuels
+[00:12:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: la touche gauche la fait tourner à gauche (-145.00 degrés)
+[00:12:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: la touche arrière la fait reculer (-1.60 b/s)
+[00:12:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: elle n'est dans aucun bloc
+[00:12:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: un passager prend une place passager (place 1)
+[00:12:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: le passager est assis à son repère (écart 0.00)
+[00:12:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.70 y 0.00 z 0.59 du centre)
+[00:12:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: la caméra normale revient en descendant (OFF)
+[00:12:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: le passager reste à bord (1)
+[00:12:35] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:12:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:12:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: les passagers descendent quand elle part
+[00:12:36] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:12:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 10.03 blocs parcourus)
+[00:12:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: aucun bloc du mur cassé (105/105)
+[00:12:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures charrette_voyage: le mur l'a bien bloquée (87 ticks)
+[00:12:46] [Server thread/INFO]: Teleported Player786 to 23048.103000, -58.220000, -28.472000
+[00:12:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures charrette_voyage: sur le relief, 2.21 blocs parcourus, y 1.00 au-dessus de l'aire
+[00:12:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures charrette_voyage: pas de vue 10_marche (véhicule)
+[00:12:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures charrette_voyage: pas de vue 11_escalier (véhicule)
+[00:12:46] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:12:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: invoquée (Cheval mécanique impérial invoquée.)
+[00:12:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: c'est la monture active du joueur
+[00:12:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: posée au sol (y -59.00)
+[00:12:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[00:12:48] [Server thread/INFO]: Teleported Player786 to 23005.895000, -59.020000, 0.500000
+[00:12:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[00:12:49] [Server thread/INFO]: Teleported Player786 to 23004.546000, -57.550000, 4.546000
+[00:12:49] [Server thread/INFO]: Teleported Player786 to 23002.523000, -58.625000, 2.523000
+[00:12:50] [Server thread/INFO]: Set the time to 18000
+[00:12:50] [Server thread/INFO]: Set the time to 6000
+[00:12:50] [Server thread/INFO]: Teleported Player786 to 23002.391000, -57.817000, 2.115000
+[00:12:50] [Server thread/INFO]: Teleported Player786 to 23003.100000, -59.000000, 0.841000
+[00:12:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:12:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: la caméra de pilotage est active (ACTIVE)
+[00:12:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures cheval_mecanique: caméra à 7.54 blocs (horizontale 7.00, hauteur 2.80)
+[00:12:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.80)
+[00:12:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: en troisième personne pendant la conduite
+[00:12:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: elle avance aux touches (21.32 blocs devant, 0.00 de côté, 9.00 b/s)
+[00:12:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: elle reste sur le sol plat (y -59.00)
+[00:12:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: le client la suit et voit le joueur conduire (1.80 blocs d'écart, 2.25 tolérés)
+[00:12:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: les pas de la fiche se font entendre (46 sons)
+[00:12:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures cheval_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 1 sons ponctuels
+[00:12:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: la touche gauche la fait tourner à gauche (-122.52 degrés)
+[00:13:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: la touche arrière la fait reculer (-1.80 b/s)
+[00:13:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: elle n'est dans aucun bloc
+[00:13:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: une seule place : pas de passager
+[00:13:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.40 y 0.00 z 0.76 du centre)
+[00:13:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: la caméra normale revient en descendant (OFF)
+[00:13:07] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:13:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:13:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: les passagers descendent quand elle part
+[00:13:08] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:13:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.43 blocs parcourus)
+[00:13:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: aucun bloc du mur cassé (105/105)
+[00:13:16] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures cheval_mecanique: le mur l'a bien bloquée (74 ticks)
+[00:13:17] [Server thread/INFO]: Teleported Player786 to 23045.187000, -58.720000, -28.744000
+[00:13:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures cheval_mecanique: sur le relief, 2.21 blocs parcourus, y 0.50 au-dessus de l'aire
+[00:13:18] [Server thread/INFO]: Teleported Player786 to 23084.760000, -58.720000, -23.500000
+[00:13:20] [Server thread/INFO]: Teleported Player786 to 23084.760000, -58.720000, -20.121000
+[00:13:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures cheval_mecanique: marche : pied de devant à z 0.99 (pince 0.24), y 1.00 au-dessus de l'aire (1 : sur le palier)
+[00:13:21] [Server thread/INFO]: Teleported Player786 to 23097.500000, -56.370000, -24.500000
+[00:13:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures cheval_mecanique: escalier : au pas (2.16 b/s visés), 4.18 blocs parcourus en 45 ticks, y 3.00 au-dessus de l'aire, œil à 5.00 blocs, marches en oak_stairs : oui
+[00:13:24] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:13:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: invoquée (Grand coureur à vapeur invoquée.)
+[00:13:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: c'est la monture active du joueur
+[00:13:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: posée au sol (y -59.00)
+[00:13:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+[00:13:26] [Server thread/INFO]: Teleported Player786 to 23005.000000, -59.020000, 0.500000
+[00:13:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: le client l'a et la dessine (1, 1 dessinée)
+[00:13:27] [Server thread/INFO]: Teleported Player786 to 23003.875000, -57.280000, 3.875000
+[00:13:27] [Server thread/INFO]: Teleported Player786 to 23002.188000, -58.430000, 2.188000
+[00:13:28] [Server thread/INFO]: Set the time to 18000
+[00:13:28] [Server thread/INFO]: Set the time to 6000
+[00:13:28] [Server thread/INFO]: Teleported Player786 to 23002.476000, -58.198000, 1.574000
+[00:13:28] [Server thread/INFO]: Teleported Player786 to 23002.476000, -58.198000, 1.574000
+[00:13:29] [Server thread/INFO]: Teleported Player786 to 23002.800000, -59.000000, 0.389000
+[00:13:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:13:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: la caméra de pilotage est active (ACTIVE)
+[00:13:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures coureur_vapeur: caméra à 7.08 blocs (horizontale 6.50, hauteur 2.80)
+[00:13:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.80)
+[00:13:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: en troisième personne pendant la conduite
+[00:13:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: elle avance aux touches (25.85 blocs devant, 0.00 de côté, 10.50 b/s)
+[00:13:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: elle reste sur le sol plat (y -59.00)
+[00:13:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: le client la suit et voit le joueur conduire (2.10 blocs d'écart, 2.63 tolérés)
+[00:13:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: les pas de la fiche se font entendre (35 sons)
+[00:13:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures coureur_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 0 sons ponctuels
+[00:13:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: la touche gauche la fait tourner à gauche (-160.22 degrés)
+[00:13:42] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+[00:13:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: elle n'est dans aucun bloc
+[00:13:44] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: une seule place : pas de passager
+[00:13:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.10 y 0.00 z 0.77 du centre)
+[00:13:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: la caméra normale revient en descendant (OFF)
+[00:13:46] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:13:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:13:46] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: les passagers descendent quand elle part
+[00:13:46] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:13:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 14.35 blocs parcourus)
+[00:13:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: aucun bloc du mur cassé (105/105)
+[00:13:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures coureur_vapeur: le mur l'a bien bloquée (84 ticks)
+[00:13:56] [Server thread/INFO]: Teleported Player786 to 23045.000000, -58.720000, -27.479000
+[00:13:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures coureur_vapeur: sur le relief, 2.75 blocs parcourus, y 0.50 au-dessus de l'aire
+[00:13:57] [Server thread/INFO]: Teleported Player786 to 23085.120000, -58.710000, -23.500000
+[00:13:59] [Server thread/INFO]: Teleported Player786 to 23085.120000, -58.710000, -20.096000
+[00:14:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures coureur_vapeur: marche : pied de devant à z -0.17 (pince 0.19), y 1.00 au-dessus de l'aire (1 : sur le palier)
+[00:14:00] [Server thread/INFO]: Teleported Player786 to 23097.500000, -56.220000, -24.500000
+[00:14:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures coureur_vapeur: escalier : au pas (2.70 b/s visés), 3.21 blocs parcourus en 30 ticks, y 3.00 au-dessus de l'aire, œil à 5.00 blocs, marches en oak_stairs : oui
+[00:14:02] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:14:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: invoquée (Diligence impériale invoquée.)
+[00:14:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: c'est la monture active du joueur
+[00:14:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: posée au sol (y -59.00)
+[00:14:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: elle appartient au joueur et n'est jamais sauvegardée
+[00:14:04] [Server thread/INFO]: Teleported Player786 to 23011.191000, -58.460000, 0.500000
+[00:14:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: le client l'a et la dessine (1, 1 dessinée)
+[00:14:05] [Server thread/INFO]: Teleported Player786 to 23008.518000, -56.380000, 8.518000
+[00:14:06] [Server thread/INFO]: Teleported Player786 to 23004.509000, -57.780000, 4.509000
+[00:14:06] [Server thread/INFO]: Set the time to 18000
+[00:14:06] [Server thread/INFO]: Set the time to 6000
+[00:14:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures diligence_imperiale: pas de tête à cadrer (véhicule ou modèle sans os head)
+[00:14:06] [Server thread/INFO]: Teleported Player786 to 23003.550000, -59.000000, 0.663000
+[00:14:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:14:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: la caméra de pilotage est active (ACTIVE)
+[00:14:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures diligence_imperiale: caméra à 9.62 blocs (horizontale 9.00, hauteur 3.40)
+[00:14:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.40)
+[00:14:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: en troisième personne pendant la conduite
+[00:14:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: elle avance aux touches (17.49 blocs devant, 0.00 de côté, 7.50 b/s)
+[00:14:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: elle reste sur le sol plat (y -59.00)
+[00:14:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: le client la suit et voit le joueur conduire (1.50 blocs d'écart, 2.00 tolérés)
+[00:14:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: les pas de la fiche se font entendre (61 sons)
+[00:14:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures diligence_imperiale: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 3 sons ponctuels
+[00:14:15] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: la touche gauche la fait tourner à gauche (-116.00 degrés)
+[00:14:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: la touche arrière la fait reculer (-1.40 b/s)
+[00:14:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: elle n'est dans aucun bloc
+[00:14:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: un passager prend une place passager (place 1)
+[00:14:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: le passager est assis à son repère (écart 0.00)
+[00:14:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.85 y 0.00 z 1.01 du centre)
+[00:14:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: la caméra normale revient en descendant (OFF)
+[00:14:23] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: le passager reste à bord (1)
+[00:14:23] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:14:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:14:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: les passagers descendent quand elle part
+[00:14:24] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:14:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 9.28 blocs parcourus)
+[00:14:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: aucun bloc du mur cassé (105/105)
+[00:14:32] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures diligence_imperiale: le mur l'a bien bloquée (83 ticks)
+[00:14:33] [Server thread/INFO]: Teleported Player786 to 23049.520000, -57.820000, -29.309000
+[00:14:33] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures diligence_imperiale: sur le relief, 1.79 blocs parcourus, y 1.00 au-dessus de l'aire
+[00:14:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures diligence_imperiale: pas de vue 10_marche (véhicule)
+[00:14:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures diligence_imperiale: pas de vue 11_escalier (véhicule)
+[00:14:34] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:14:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: invoquée (Transport blindé impérial invoquée.)
+[00:14:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: c'est la monture active du joueur
+[00:14:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: posée au sol (y -59.00)
+[00:14:35] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: elle appartient au joueur et n'est jamais sauvegardée
+[00:14:35] [Server thread/INFO]: Teleported Player786 to 23013.309000, -58.520000, 0.500000
+[00:14:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: le client l'a et la dessine (1, 1 dessinée)
+[00:14:36] [Server thread/INFO]: Teleported Player786 to 23010.107000, -56.470000, 10.107000
+[00:14:37] [Server thread/INFO]: Teleported Player786 to 23005.303000, -57.845000, 5.303000
+[00:14:37] [Server thread/INFO]: Set the time to 18000
+[00:14:37] [Server thread/INFO]: Set the time to 6000
+[00:14:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures fourgon_blinde: pas de tête à cadrer (véhicule ou modèle sans os head)
+[00:14:38] [Server thread/INFO]: Teleported Player786 to 23003.600000, -59.000000, 1.007000
+[00:14:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:14:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: la caméra de pilotage est active (ACTIVE)
+[00:14:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures fourgon_blinde: caméra à 11.64 blocs (horizontale 11.00, hauteur 3.80)
+[00:14:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.80)
+[00:14:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: en troisième personne pendant la conduite
+[00:14:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: elle avance aux touches (9.75 blocs devant, 0.00 de côté, 4.50 b/s)
+[00:14:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: elle reste sur le sol plat (y -59.00)
+[00:14:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: le client la suit et voit le joueur conduire (0.90 blocs d'écart, 2.00 tolérés)
+[00:14:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: les pas de la fiche se font entendre (68 sons)
+[00:14:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures fourgon_blinde: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+[00:14:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: la touche gauche la fait tourner à gauche (-75.40 degrés)
+[00:14:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: la touche arrière la fait reculer (-0.90 b/s)
+[00:14:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: elle n'est dans aucun bloc
+[00:14:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: un passager prend une place passager (place 1)
+[00:14:52] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: le passager est assis à son repère (écart 0.00)
+[00:14:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z 2.71 du centre)
+[00:14:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: la caméra normale revient en descendant (OFF)
+[00:14:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: le passager reste à bord (1)
+[00:14:54] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:14:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:14:55] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: les passagers descendent quand elle part
+[00:14:55] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:15:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 7.35 blocs parcourus)
+[00:15:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: aucun bloc du mur cassé (105/105)
+[00:15:03] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures fourgon_blinde: le mur l'a bien bloquée (68 ticks)
+[00:15:04] [Server thread/INFO]: Teleported Player786 to 23051.253000, -57.870000, -30.507000
+[00:15:04] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures fourgon_blinde: sur le relief, 0.97 blocs parcourus, y 1.00 au-dessus de l'aire
+[00:15:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures fourgon_blinde: pas de vue 10_marche (véhicule)
+[00:15:05] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures fourgon_blinde: pas de vue 11_escalier (véhicule)
+[00:15:05] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:15:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: invoquée (Locomobile à vapeur invoquée.)
+[00:15:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: c'est la monture active du joueur
+[00:15:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: posée au sol (y -59.00)
+[00:15:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: elle appartient au joueur et n'est jamais sauvegardée
+[00:15:06] [Server thread/INFO]: Teleported Player786 to 23007.266000, -58.580000, 0.500000
+[00:15:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: le client l'a et la dessine (1, 1 dessinée)
+[00:15:08] [Server thread/INFO]: Teleported Player786 to 23005.575000, -56.560000, 5.575000
+[00:15:08] [Server thread/INFO]: Teleported Player786 to 23003.037000, -57.910000, 3.037000
+[00:15:08] [Server thread/INFO]: Set the time to 18000
+[00:15:09] [Server thread/INFO]: Set the time to 6000
+[00:15:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures locomobile: pas de tête à cadrer (véhicule ou modèle sans os head)
+[00:15:09] [Server thread/INFO]: Teleported Player786 to 23003.600000, -59.000000, 0.763000
+[00:15:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:15:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: la caméra de pilotage est active (ACTIVE)
+[00:15:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures locomobile: caméra à 8.62 blocs (horizontale 8.00, hauteur 3.20)
+[00:15:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+[00:15:12] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: en troisième personne pendant la conduite
+[00:15:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: elle avance aux touches (13.97 blocs devant, 0.00 de côté, 5.43 b/s)
+[00:15:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: elle reste sur le sol plat (y -59.00)
+[00:15:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: le client la suit et voit le joueur conduire (1.06 blocs d'écart, 2.00 tolérés)
+[00:15:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures locomobile: sons de véhicule : 1 contrôleur(s), 4 boucle(s), 1 sons ponctuels
+[00:15:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: la touche gauche la fait tourner à gauche (-101.50 degrés)
+[00:15:24] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: la touche arrière la fait reculer (-1.22 b/s)
+[00:15:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: elle n'est dans aucun bloc
+[00:15:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: un passager prend une place passager (place 1)
+[00:15:26] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: le passager est assis à son repère (écart 0.00)
+[00:15:27] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.90 y 0.00 z -0.68 du centre)
+[00:15:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: la caméra normale revient en descendant (OFF)
+[00:15:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: le passager reste à bord (1)
+[00:15:28] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:15:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:15:28] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: les passagers descendent quand elle part
+[00:15:28] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:15:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: poussée sur un mur, elle s'arrête devant (avant à z 15.94, mur à 16, 12.78 blocs parcourus)
+[00:15:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: aucun bloc du mur cassé (105/105)
+[00:15:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures locomobile: le mur l'a bien bloquée (1 ticks)
+[00:15:38] [Server thread/INFO]: Teleported Player786 to 23046.309000, -58.920000, -30.570000
+[00:15:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures locomobile: sur le relief, 0.15 blocs parcourus, y 0.00 au-dessus de l'aire
+[00:15:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures locomobile: pas de vue 10_marche (véhicule)
+[00:15:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures locomobile: pas de vue 11_escalier (véhicule)
+[00:15:39] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:15:39] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: invoquée (Loup à vapeur invoquée.)
+[00:15:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: c'est la monture active du joueur
+[00:15:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: posée au sol (y -59.00)
+[00:15:40] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+[00:15:40] [Server thread/INFO]: Teleported Player786 to 23006.004000, -59.020000, 0.500000
+[00:15:41] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: le client l'a et la dessine (1, 1 dessinée)
+[00:15:41] [Server thread/INFO]: Teleported Player786 to 23004.628000, -58.000000, 4.628000
+[00:15:42] [Server thread/INFO]: Teleported Player786 to 23002.564000, -58.950000, 2.564000
+[00:15:42] [Server thread/INFO]: Set the time to 18000
+[00:15:42] [Server thread/INFO]: Set the time to 6000
+[00:15:42] [Server thread/INFO]: Teleported Player786 to 23002.684000, -59.000000, 2.166000
+[00:15:43] [Server thread/INFO]: Teleported Player786 to 23002.684000, -59.000000, 2.166000
+[00:15:43] [Server thread/INFO]: Teleported Player786 to 23003.000000, -59.000000, 0.843000
+[00:15:45] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:15:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: la caméra de pilotage est active (ACTIVE)
+[00:15:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures loup_vapeur: caméra à 6.46 blocs (horizontale 6.00, hauteur 2.40)
+[00:15:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.40)
+[00:15:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: en troisième personne pendant la conduite
+[00:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: elle avance aux touches (23.86 blocs devant, 0.00 de côté, 10.00 b/s)
+[00:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: elle reste sur le sol plat (y -59.00)
+[00:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: le client la suit et voit le joueur conduire (2.00 blocs d'écart, 2.50 tolérés)
+[00:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: les pas de la fiche se font entendre (58 sons)
+[00:15:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures loup_vapeur: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+[00:15:53] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: la touche gauche la fait tourner à gauche (-141.38 degrés)
+[00:15:57] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: la touche arrière la fait reculer (-2.00 b/s)
+[00:15:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: elle n'est dans aucun bloc
+[00:15:58] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: une seule place : pas de passager
+[00:15:59] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.30 y 0.00 z 0.79 du centre)
+[00:16:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: la caméra normale revient en descendant (OFF)
+[00:16:00] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:16:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:16:01] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: les passagers descendent quand elle part
+[00:16:01] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:16:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.37 blocs parcourus)
+[00:16:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: aucun bloc du mur cassé (105/105)
+[00:16:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures loup_vapeur: le mur l'a bien bloquée (85 ticks)
+[00:16:10] [Server thread/INFO]: Teleported Player786 to 23045.276000, -58.720000, -28.624000
+[00:16:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures loup_vapeur: sur le relief, 2.48 blocs parcourus, y 0.50 au-dessus de l'aire
+[00:16:11] [Server thread/INFO]: Teleported Player786 to 23084.160000, -58.720000, -23.500000
+[00:16:14] [Server thread/INFO]: Teleported Player786 to 23084.160000, -58.720000, -20.094000
+[00:16:14] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures loup_vapeur: marche : pied de devant à z 0.69 (pince 0.19), y 1.00 au-dessus de l'aire (1 : sur le palier)
+[00:16:14] [Server thread/INFO]: Teleported Player786 to 23097.500000, -56.620000, -24.500000
+[00:16:17] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures loup_vapeur: escalier : au pas (2.28 b/s visés), 4.24 blocs parcourus en 43 ticks, y 3.00 au-dessus de l'aire, œil à 5.00 blocs, marches en oak_stairs : oui
+[00:16:17] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:16:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: invoquée (Moto à vapeur invoquée.)
+[00:16:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: c'est la monture active du joueur
+[00:16:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: posée au sol (y -59.00)
+[00:16:19] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: elle appartient au joueur et n'est jamais sauvegardée
+[00:16:19] [Server thread/INFO]: Teleported Player786 to 23005.561000, -59.020000, 0.500000
+[00:16:20] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: le client l'a et la dessine (1, 1 dessinée)
+[00:16:20] [Server thread/INFO]: Teleported Player786 to 23004.296000, -57.910000, 4.296000
+[00:16:20] [Server thread/INFO]: Teleported Player786 to 23002.398000, -58.885000, 2.398000
+[00:16:21] [Server thread/INFO]: Set the time to 18000
+[00:16:21] [Server thread/INFO]: Set the time to 6000
+[00:16:21] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures moto_vapeur: pas de tête à cadrer (véhicule ou modèle sans os head)
+[00:16:21] [Server thread/INFO]: Teleported Player786 to 23002.900000, -59.000000, 0.744000
+[00:16:22] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:16:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: la caméra de pilotage est active (ACTIVE)
+[00:16:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures moto_vapeur: caméra à 5.39 blocs (horizontale 5.00, hauteur 2.00)
+[00:16:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: la caméra est derrière et au-dessus (cos 1.00, hauteur 2.00)
+[00:16:25] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: en troisième personne pendant la conduite
+[00:16:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: elle avance aux touches (29.30 blocs devant, 0.00 de côté, 12.00 b/s)
+[00:16:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: elle reste sur le sol plat (y -59.00)
+[00:16:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: le client la suit et voit le joueur conduire (2.40 blocs d'écart, 3.00 tolérés)
+[00:16:29] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures moto_vapeur: sons de véhicule : 1 contrôleur(s), 2 boucle(s), 1 sons ponctuels
+[00:16:30] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: la touche gauche la fait tourner à gauche (-188.50 degrés)
+[00:16:34] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: la touche arrière la fait reculer (-1.50 b/s)
+[00:16:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: elle n'est dans aucun bloc
+[00:16:36] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: une seule place : pas de passager
+[00:16:37] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.20 y 0.00 z 0.64 du centre)
+[00:16:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: la caméra normale revient en descendant (OFF)
+[00:16:38] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:16:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:16:38] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: les passagers descendent quand elle part
+[00:16:38] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:16:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 13.68 blocs parcourus)
+[00:16:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: aucun bloc du mur cassé (105/105)
+[00:16:47] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures moto_vapeur: le mur l'a bien bloquée (87 ticks)
+[00:16:48] [Server thread/INFO]: Teleported Player786 to 23045.000000, -58.720000, -27.939000
+[00:16:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures moto_vapeur: sur le relief, 3.02 blocs parcourus, y 0.50 au-dessus de l'aire
+[00:16:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures moto_vapeur: pas de vue 10_marche (véhicule)
+[00:16:48] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures moto_vapeur: pas de vue 11_escalier (véhicule)
+[00:16:49] [Server thread/INFO]: Teleported Player786 to 23006.500000, -59.000000, -5.500000
+[00:16:49] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: invoquée (Ours mécanique invoquée.)
+[00:16:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: c'est la monture active du joueur
+[00:16:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: posée au sol (y -59.00)
+[00:16:50] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: elle appartient au joueur et n'est jamais sauvegardée
+[00:16:50] [Server thread/INFO]: Teleported Player786 to 23006.340000, -59.020000, 0.500000
+[00:16:51] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: le client l'a et la dessine (1, 1 dessinée)
+[00:16:51] [Server thread/INFO]: Teleported Player786 to 23004.880000, -57.280000, 4.880000
+[00:16:52] [Server thread/INFO]: Teleported Player786 to 23002.690000, -58.430000, 2.690000
+[00:16:52] [Server thread/INFO]: Set the time to 18000
+[00:16:52] [Server thread/INFO]: Set the time to 6000
+[00:16:52] [Server thread/INFO]: Teleported Player786 to 23003.103000, -58.777000, 2.500000
+[00:16:53] [Server thread/INFO]: Teleported Player786 to 23003.300000, -59.000000, 1.115000
+[00:16:54] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: un clic droit assoit son propriétaire à la place du conducteur (place 0)
+[00:16:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: la caméra de pilotage est active (ACTIVE)
+[00:16:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures ours_mecanique: caméra à 8.62 blocs (horizontale 8.00, hauteur 3.20)
+[00:16:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: la caméra est derrière et au-dessus (cos 1.00, hauteur 3.20)
+[00:16:56] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: en troisième personne pendant la conduite
+[00:17:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: elle avance aux touches (14.93 blocs devant, 0.00 de côté, 6.50 b/s)
+[00:17:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: elle reste sur le sol plat (y -59.00)
+[00:17:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: le client la suit et voit le joueur conduire (1.30 blocs d'écart, 2.00 tolérés)
+[00:17:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: les pas de la fiche se font entendre (56 sons)
+[00:17:00] [Test thread/INFO]: [STDOUT]: [medievalships-test] [dedie] montures ours_mecanique: sons de véhicule : 1 contrôleur(s), 1 boucle(s), 2 sons ponctuels
+[00:17:02] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: la touche gauche la fait tourner à gauche (-84.83 degrés)
+[00:17:06] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: la touche arrière la fait reculer (-1.40 b/s)
+[00:17:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: elle n'est dans aucun bloc
+[00:17:07] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: une seule place : pas de passager
+[00:17:08] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: Maj fait descendre le conducteur, debout et libre à côté (à pied true, hors des blocs true, hors de la monture true, à x 1.60 y 0.00 z 0.86 du centre)
+[00:17:09] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: la caméra normale revient en descendant (OFF)
+[00:17:09] [Server thread/INFO]: Monture de Player786 renvoyée.
+[00:17:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: /monture renvoyer la fait disparaître (serveur false, client 0, )
+[00:17:10] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: les passagers descendent quand elle part
+[00:17:10] [Server thread/INFO]: Teleported Player786 to 23066.500000, -59.000000, -5.500000
+[00:17:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: poussée sur un mur, elle s'arrête devant (avant à z 16.04, mur à 16, 12.95 blocs parcourus)
+[00:17:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: aucun bloc du mur cassé (105/105)
+[00:17:18] [Test thread/INFO]: [STDOUT]: [medievalships-test] PASS [dedie] montures ours_mecanique: le mur l'a bien bloquée (69 ticks)
