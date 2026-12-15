@@ -91,7 +91,9 @@ JOUE = 2.0                                  # 1.54.6 (V1g) : élargissement des 
 # (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
 # mesuré : tête S 1,97 (tête et oreilles repeintes en gris, TETE_GRISE : 2,04 prévu) ; gain précédent multiplié par :
 # tête S × 1,486
-GAINS_JEU = {"tete": (1.0, 3.277), "selle": (1.0, 0.892), "metal": (0.832, 1.0)}
+# (1.54, A2n) captures du jeu 1.54.16, même règle, cap moyen ; mesuré : tête S 1,44 (variante dédiée : 1,35 ; 1,40 prévu
+# en A2l), moyenne des deux 1,395 ; gain précédent multiplié par : tête S × 1,198 (3,277 avant)
+GAINS_JEU = {"tete": (1.0, 3.924), "selle": (1.0, 0.892), "metal": (0.832, 1.0)}
 TB = (2.4, 2.2)        # demi-section du bout de la queue
 TAIL = ((0, 22.6, Z1 + 0.2), (0, 21.6, Z1 + 4.4), (0, 17.0, Z1 + 6.4), (0, 12.6, Z1 + 6.4))   # pivots tail, tail_2, tail_3, bout
 
