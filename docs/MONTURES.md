@@ -1135,7 +1135,40 @@ Désormais :
 
 **Non vérifié.** Le jeu, et la vue `11_escalier`, qui ne se compile qu'en intégration.
 
-## Le contrat pour les modèles et les fiches (1.50.0)
+**La vue `11_escalier` en jeu (R20).** Sur les captures de 1.54.14 (en solo, sur vanilla), l'escalier remplissait la
+moitié gauche de l'image, vu de près, et l'animal était coupé par le haut : on ne voyait que ses pattes de devant et le
+bas de son corps. L'animal était pourtant bien au milieu de l'escalier. C'est l'œil qui n'était pas là où on le posait.
+
+- Le vol du joueur créatif était allumé alors qu'il était au sol, et le client l'éteint dès l'image suivante : un joueur
+  qui vole et touche le sol se pose.
+- Posé en l'air, l'œil retombait donc pendant les deux à six secondes de la montée, jusqu'à hauteur d'homme.
+- Avec l'œil à 1,62 bloc au-dessus de l'aire et à 3,5 blocs du flanc, le calcul retrouve les captures à 5 px près :
+  - les dessus des demi-marches à 256, 210 et 160 px (mesurés vers 255, 205 et 155) ;
+  - le pied du socle à 299 px (300).
+
+  L'œil voulu les aurait mis vers 437, 403 et 368 px.
+
+Désormais :
+
+- le joueur passe en spectateur pour cette vue, ce qui l'empêche de tomber, puis revient en créatif ;
+- la capture est prise quand l'animal, tel que le client le dessine (quelques ticks après le serveur), passe le milieu de
+  l'escalier ;
+- juste avant, l'œil est reposé sur lui, deux ticks en avant de sa marche. Il vise 0,6 de la hauteur de sa fiche, à 5,5 blocs
+  au moins, toujours de côté et en plongeant de 15°. Les modèles dépassent la hauteur de leur fiche : le cheval monte à
+  3,3 blocs pour 2,3 ;
+- un contrôle vérifie que l'œil de la capture est à moins de 0,3 bloc de la place voulue ;
+- le journal note où l'animal est dessiné par rapport à la première marche.
+
+Par le calcul, l'animal tient entier dans l'image, centré, avec au moins 95 px de marge (sur 480 de haut), et l'escalier
+reste entier sous lui. Le calcul porte sur :
+
+- les cubes des 10 modèles ;
+- un tangage de 0 à 30° (20° pour les bipèdes) ;
+- des pieds de 1,25 à 2 blocs au-dessus de l'aire.
+
+Seules la vue 11 et le joueur changent : rien ne change pour les montures ni pour les autres vues.
+
+**Non vérifié en jeu.** La vue ne se compile et ne se joue qu'en intégration. Le cadrage n'est vérifié que par le calcul.
 
 Rappels et précisions de ce que le socle lit (le contrat complet est celui du lot) :
 

@@ -168,6 +168,14 @@ public final class MontureGameTest {
 		context.waitTicks(3);
 	}
 
+	/** R20 : la place de l'entité {@code id} telle que le client la dessine ({x, y, z}), ou null s'il ne l'a pas. */
+	private static double[] clientPos(ClientGameTestContext context, int id) {
+		return context.computeOnClient((MinecraftClient c) -> {
+			Entity e = c.world == null ? null : c.world.getEntityById(id);
+			return e == null || e.isRemoved() ? null : new double[] {e.getX(), e.getY(), e.getZ()};
+		});
+	}
+
 	/** Les montures que le client a, et celles que son rendu a dessinées. */
 	private static int[] clientMounts(ClientGameTestContext context) {
 		return context.computeOnClient((MinecraftClient c) -> {
@@ -715,7 +723,7 @@ public final class MontureGameTest {
 			// 1.54.5 (R12) : à l'arrêt, une patte au ras d'une marche (vue 10 ; les vues 1 à 9 ne changent pas)
 			marcheShot(context, server, id, log, shot, height);
 			// 1.54.10 (R15) : en pleine montée d'un escalier, au pas (vue 11, les animaux)
-			escalierShot(context, server, id, log, shot, height, length);
+			escalierShot(context, server, id, check, log, shot, height, length);
 		}
 	}
 
@@ -878,9 +886,16 @@ public final class MontureGameTest {
 	 * côté, plongeant de 15°, assez loin pour l'avoir entier avec deux marches sous lui : sa hauteur et 1,5 bloc dans 70 % de
 	 * la hauteur de l'image (70° de champ), sa longueur et 2 blocs dans 80 % de sa largeur (16/9), 5 blocs au moins. Avant,
 	 * l'œil à 2 blocs du flanc de l'escalier, plus bas que le palier, ne voyait que l'escalier et les pattes de l'animal.
+	 * R20 : l'œil ne restait pas là où on le posait. {@link #fly} allume le vol du joueur créatif quand il est au sol, et le
+	 * client l'éteint dès l'image suivante (un joueur qui vole et touche le sol se pose) : pendant la montée, l'œil retombait à
+	 * hauteur d'homme (1,62 bloc au-dessus de l'aire, à 3,5 blocs du flanc) et ne voyait que le socle, les marches et les
+	 * pattes, le corps coupé par le haut de l'image. Le joueur passe donc en spectateur pour cette vue : il ne tombe pas et ne
+	 * touche rien. L'arrêt sur image suit l'animal tel que le client le dessine (il a quelques ticks de retard sur le serveur),
+	 * et l'œil est reposé sur lui juste avant la capture, deux ticks en avant. Il vise 0,6 de sa hauteur et se tient à
+	 * 5,5 blocs au moins : les modèles dépassent la hauteur de leur fiche (le cheval : 3,3 blocs pour 2,3).
 	 */
-	private static void escalierShot(ClientGameTestContext context, TestServerContext server, String id, Consumer<String> log, Consumer<String> shot,
-			double height, double length) {
+	private static void escalierShot(ClientGameTestContext context, TestServerContext server, String id, BiConsumer<Boolean, String> check,
+			Consumer<String> log, Consumer<String> shot, double height, double length) {
 		String t = "montures " + id + ": ";
 		double pas = server.computeOnServer(srv -> {
 			MontureFiches.Entry en = MontureFiches.get(id);
@@ -901,12 +916,16 @@ public final class MontureGameTest {
 			MontureMotion.Params ps = m.shape();
 			double front = ps != null && !ps.boxes.isEmpty() ? Math.max(0.5, ps.boxes.get(0)[5]) : 1;
 			m.refreshPositionAndAngles(ESCALIER_X + 0.5, Y, ESCALIER_Z - front - 0.5, 0f, 0f);
-			return new Object[] {true, "", m.getZ()};
+			return new Object[] {true, "", m.getZ(), m.getId()};
 		});
 		if (Boolean.TRUE.equals(r[0])) {
-			double mid = ESCALIER_Z + 1.5, cy = Y + 1.75 + height * 0.5;
-			double dist = Math.max(5.0, Math.max((height + 1.5) * 1.02, (length + 2.0) * 0.51));
-			JungleGameTest.look(server, ESCALIER_X + 0.5 + dist, cy + dist * 0.27, mid, ESCALIER_X + 0.5, cy, mid);
+			int eid = (Integer) r[3];
+			double mid = ESCALIER_Z + 1.5, cy = Y + 1.75 + height * 0.6;
+			double dist = Math.max(5.5, Math.max((height + 1.5) * 1.02, (length + 2.0) * 0.51));
+			// R20 : en spectateur, l'œil reste là où on le pose (en créatif, il retombait au sol pendant la montée)
+			server.runCommand("gamemode spectator @a");
+			double[] eye = {ESCALIER_X + 0.5 + dist, cy + dist * 0.27, mid};
+			JungleGameTest.look(server, eye[0], eye[1], eye[2], ESCALIER_X + 0.5, cy, mid);
 			context.waitTicks(10);
 			double speed = 0.6 * pas / 20;
 			server.computeOnServer(srv -> {
@@ -916,19 +935,38 @@ public final class MontureGameTest {
 				}
 				return null;
 			});
+			// R20 : l'animal tel que le client le dessine (le serveur a quelques ticks d'avance), jusqu'au milieu de l'escalier
 			int ticks = 0;
-			Object[] s = state(server);
-			while (ticks < 120 && Boolean.TRUE.equals(s[0]) && d(s[3]) < mid) {
+			double[] at = clientPos(context, eid), prev = at;
+			while (ticks < 120 && at != null && at[2] < mid) {
 				context.waitTicks(1);
 				ticks++;
-				s = state(server);
+				prev = at;
+				at = clientPos(context, eid);
+			}
+			if (at != null) {
+				// l'œil reposé sur l'animal là où il sera dans deux ticks (le temps que le client prenne la nouvelle place de l'œil)
+				double tx = at[0], ty = at[1] + height * 0.6, tz = at[2] + 2 * (at[2] - prev[2]);
+				eye = new double[] {tx + dist, ty + dist * 0.27, tz};
+				JungleGameTest.look(server, eye[0], eye[1], eye[2], tx, ty, tz);
+				context.waitTicks(2);
 			}
 			shot.accept("montures_" + id + "_11_escalier");
+			double[] seen = context.computeOnClient((MinecraftClient c) -> {
+				Vec3d p = c.gameRenderer.getCamera().getCameraPos();
+				return new double[] {p.x, p.y, p.z};
+			});
+			double[] drawn = clientPos(context, eid);
+			server.runCommand("gamemode creative @a");
 			// 1.54.11 (R17) : les marches sont bien des blocs d'escalier
 			boolean vraies = server.computeOnServer(srv -> srv.getOverworld().getBlockState(new BlockPos(ESCALIER_X, Y + 1, ESCALIER_Z + 1)).isOf(Blocks.OAK_STAIRS));
-			log.accept(t + "escalier : au pas (" + f(speed * 20) + " b/s visés), " + f(d(s[3]) - d(r[2])) + " blocs parcourus en " + ticks + " ticks, y "
-					+ f(d(s[2]) - Y) + " au-dessus de l'aire" + (d(s[3]) < mid ? " (pas encore au milieu de l'escalier)" : "") + ", œil à " + f(dist)
-					+ " blocs, marches en oak_stairs : " + (vraies ? "oui" : "non"));
+			double off = Math.sqrt((seen[0] - eye[0]) * (seen[0] - eye[0]) + (seen[1] - eye[1]) * (seen[1] - eye[1]) + (seen[2] - eye[2]) * (seen[2] - eye[2]));
+			check.accept(off < 0.3, t + "escalier : l'œil de la capture est là où on l'a posé (écart " + f(off) + " bloc, à " + f(seen[1] - Y)
+					+ " au-dessus de l'aire)");
+			log.accept(t + "escalier : au pas (" + f(speed * 20) + " b/s visés), " + ticks + " ticks, l'animal dessiné à z "
+					+ (drawn == null ? "?" : f(drawn[2] - ESCALIER_Z) + " de la première marche (milieu : 1,5), y " + f(drawn[1] - Y) + " au-dessus de l'aire")
+					+ (at == null || at[2] < mid ? " (pas encore au milieu de l'escalier)" : "") + ", œil à " + f(dist) + " blocs, marches en oak_stairs : "
+					+ (vraies ? "oui" : "non"));
 		} else {
 			log.accept(t + "escalier : pas invoquée (" + r[1] + ")");
 		}
