@@ -713,10 +713,17 @@ def d_filigree(t):
     t.mask_paint(m, "gold", base=0.66, amp=0.12)
 
 
-def d_window(t, panes=2, frame_pal="gold", glass="glow", clair=0.0, bord=None):
+# 1.54 (V2n) : cœur des vitres, jaune crème comme sur les photos (254, 248, 189), mais plus clair : en jeu, une lueur
+# à l'arrêt sort à 0,937 de sa texture (le ton fff8dc de 247 de luma ressort en (239, 232, 207), 231) ; celui-ci, de
+# 249 de luma, ressort vers (239, 238, 193), 233 : au-dessus de 230 sans blanchir
+COEUR = np.array([255, 254, 206], float)
+
+
+def d_window(t, panes=2, frame_pal="gold", glass="glow", clair=0.0, bord=None, coeur=0.0):
     """Fenêtre à petits bois : cadre doré, carreaux allumés (à mettre sur un élément glow*). clair (1.54, V2l) :
     éclaircit les carreaux (cœur clair plus large), pas le cadre ; bord : largeur du cadre en texels (2 sur les
-    grandes vitres, 1 sur les petites par défaut)."""
+    grandes vitres, 1 sur les petites par défaut) ; coeur (1.54, V2n) : demi-axes, en fraction du carreau, d'un cœur
+    crème (COEUR) au milieu de chaque carreau (le dégradé autour vient de clair)."""
     w, h = t.w, t.h
     b = bord if bord is not None else (2 if min(w, h) >= 10 else 1)
     yy, xx = np.mgrid[0:h, 0:w]
@@ -730,10 +737,26 @@ def d_window(t, panes=2, frame_pal="gold", glass="glow", clair=0.0, bord=None):
     idx = np.clip(np.round(v * 5), 0, 5).astype(int)
     t.rgb[gl] = p[idx][gl]
     fr = ~gl
+    bois = []
     if panes >= 2 and w >= 7:
         for k in range(1, panes):
             x = int(round(w * k / panes)) - 1
-            fr[:, x:x + max(1, b - 1) + (1 if w >= 12 else 0)] = True
+            bois.append((x, x + max(1, b - 1) + (1 if w >= 12 else 0)))
+            fr[:, bois[-1][0]:bois[-1][1]] = True
+    if coeur > 0:
+        # 1.54 (V2n) : contre-revue A2k : aucun pixel des vitres de la moto, du marchand et de la locomobile ne
+        # passait 230 en jeu (23, 17 et 5 % sur les photos) : le cœur clair de la vitre tombait sous le petit bois du
+        # milieu. Un cœur par carreau, comme sur les photos (une flamme derrière chaque carreau), crème chaud et pas
+        # blanc (pas de halo blanc de nuit). Sans anneau au ton 4 autour : sur des carreaux de 4 texels, il couvrait
+        # presque tout le carreau (52 % des texels au-dessus de 200 en jeu, contre 35 à 38 % sur les photos)
+        bords = [b] + [x for bb in bois for x in bb] + [w - b]
+        cy, hh = (h - 1) / 2 + h * 0.05, max(1.0, (h - 2 * b) / 2)
+        for a, c in zip(bords[0::2], bords[1::2]):
+            if c - a < 2:
+                continue
+            cxp, hw = (a + c - 1) / 2, (c - a) / 2
+            e = np.sqrt(((xx - cxp) / hw) ** 2 + ((yy - cy) / hh) ** 2)
+            t.rgb[(xx >= a) & (xx < c) & gl & (e < coeur)] = COEUR
     if h >= 12:
         fr[h // 2 - (0 if h < 16 else 1):h // 2 + 1, :] |= False
     fv = 0.6 + (t.rng.random((h, w)) - 0.5) * 0.15
@@ -872,6 +895,13 @@ DECALS = {
     # autres lanternes, dont les petits bois d'or sont clairs ; le cadre de fer noirci prenait la moitié des texels :
     # cadre d'un texel (0,5 px) au lieu de deux, carreaux éclaircis : 161 de luma moyenne
     "window_sombre": lambda t: d_window(t, panes=2, frame_pal="iron_d", clair=0.25, bord=1),
+    # 1.54 (V2n) : contre-revue A2k : clair = 0,25 comme au traîneau, un cœur crème par carreau, petits bois d'un
+    # texel sur les petites vitres (la photo montre des montants fins). Part des texels au-dessus de 230 en jeu
+    # (à 0,937 de la texture) : phare de la moto 20 à 26 % selon la face (photo 19 à 23 %), lanternes du
+    # marchand 18 % (photo 16 à 17 %), foyer de la locomobile 7 % (photo 5 à 9 %)
+    "window_phare": lambda t: d_window(t, panes=2, clair=0.25, bord=1, coeur=0.7),
+    "window_lanterne": lambda t: d_window(t, panes=2, clair=0.25, bord=1, coeur=0.55),
+    "window_foyer": lambda t: d_window(t, panes=2, glass="fire", clair=0.25, coeur=0.4),
     "drawer": d_drawer,
     "crate": d_crate,
     "crate_iron": lambda t: d_crate(t, "iron"),

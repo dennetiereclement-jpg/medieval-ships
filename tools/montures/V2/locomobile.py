@@ -152,7 +152,7 @@ def build():
         face = "west" if sx < 0 else "east"
         gl = body.group("glow_%d" % (2 + i), (x, 24, -2))
         gl.box("feu", (x - 0.45 if sx < 0 else x - 0.05, 20.0, -7.5), (x + 0.05 if sx < 0 else x + 0.45, 27.5, 3.5),
-               "fire+window_fire", glow=True, faces=(face,))
+               "fire+window_foyer", glow=True, faces=(face,))  # 1.54 (V2n) : cœur crème par carreau (v2lib)
         xa, xb = (x - 1.0, x) if sx < 0 else (x, x + 1.0)
         body.box("feu_cadre_h", (xa, 27.5, -8.7), (xb, 28.8, 4.7), "gold")
         body.box("feu_cadre_b", (xa, 18.7, -8.7), (xb, 20.0, 4.7), "gold")

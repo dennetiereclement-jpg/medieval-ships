@@ -17,6 +17,8 @@ import math
 import os
 import sys
 
+import numpy as np
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import v2lib as V  # noqa: E402
 
@@ -37,6 +39,47 @@ GAINS_JEU = {"corps": (1.0, 1.206)}
 #   le décor de la vitre (v2lib, « window_sombre ») ; ses petits bois de fer restent sombres.
 TEINTES = [(("housse",), ("cloth", "cloth_flat"), (2.0, 0.93)),
            (("caisse_",), ("wood_l", "wood_lh"), (1.15, 1.45))]
+
+
+def d_ornement(t, pal="gold"):
+    """1.54 (V2n) : ornement d'or de la housse, comme la bannière rouge de la photo (contre-revue A2k : housse à 59 de
+    luma en jeu contre 75 ; le rouge, déjà à ×2,0, touche 255). Sur les rabats : frise de dents à degrés posée sur la
+    bordure du bas, fleuron au-dessus de la frise ; sur le dessus : semis de losanges en quinconce ; sur un rabat trop
+    bas pour la frise (moins de 8 texels) : rangée de petits losanges. L'or couvre 21 % de la housse à l'aire de ses
+    faces ornées (rabats des flancs 27 %, rabat arrière 28 %, dessus 17 %, rabat avant 10 %)."""
+    w, h = t.w, t.h
+    yy, xx = np.mgrid[0:h, 0:w]
+    m = np.zeros((h, w), bool)
+    if t.face == "up":
+        px, py = 10.0, 7.0
+        for j in range(int(h // py) + 2):
+            for i in range(int(w // px) + 2):
+                cx, cy = 3.0 + i * px + (px / 2 if j % 2 else 0), 3.0 + j * py
+                m |= (abs(xx - cx) + abs(yy - cy)) <= 2.2
+        m[0, :] = m[-1, :] = m[:, 0] = m[:, -1] = False
+    elif h >= 8:
+        n = max(2, int(round((w - 2) / 8.0)))
+        per = (w - 2) / n
+        hd = max(3, int(round(h * 0.3)))
+        yb = h - 2
+        ht = yb - yy
+        for k in range(n):
+            cx = 1 + per * (k + 0.5) - 0.5
+            hw = np.floor((per / 2 - 0.5) * (1 - ht / (hd + 1)) + 0.5)
+            m |= (ht >= 0) & (ht <= hd) & (abs(xx - cx) <= hw)
+        cy = yb - hd - 3.5  # un texel de rouge entre la pointe de la dent et le fleuron, un sous la bordure
+        if cy >= 3:
+            m |= (abs(xx - (w - 1) / 2) + abs(yy - cy)) <= 2.1
+    else:
+        per = 6.5
+        n = int((w - 2) // per)
+        off = (w - n * per) / 2
+        for k in range(n):
+            m |= (abs(xx - (off + per * (k + 0.5) - 0.5)) + abs(yy - (h - 1) / 2)) <= 1.2
+    t.mask_paint(m, pal, base=0.76)
+
+
+V.DECALS["ornement"] = d_ornement  # 1.54 (V2n) : après la matière (et son gain de teinte), avant la bordure
 # les deux loups à vapeur (A1) côte à côte devant le traîneau : places au sol, au milieu de chaque bête
 # 1.52.2 (V2) : places écartées de ±10 à ±15,2 px : à ±10, les deux loups se recouvraient (collerettes, engrenages des
 # hanches) ; ±15,2 px laisse 0,6 px entre eux au repos, au pas, au trot, à la pointe, en virage et à l'arrêt
@@ -254,12 +297,15 @@ def build():
     top = body.group("cloth_0", (0, 41.6, 26.0))
     BZ0, BZ1 = 15.2, ZR + 0.6
     top.box("housse", (-13.4, 42.0, BZ0), (13.4, 43.8, BZ1), {"*": "cloth", "up": "cloth_flat", "down": "cloth_flat"})
-    top.box("housse_dessus", (-12.2, 43.8, BZ0 + 1.0), (12.2, 44.6, BZ1 - 1.0), "cloth_flat")
+    # 1.54 (V2n) : ornement d'or (d_ornement) sur le dessus et sur la face vue de chaque rabat, sous la bordure
+    top.box("housse_dessus", (-12.2, 43.8, BZ0 + 1.0), (12.2, 44.6, BZ1 - 1.0),
+            {"*": "cloth_flat", "up": "cloth_flat+ornement"})
     glands = []
     for sx in (-1, 1):
         x0, x1 = (-14.0, -13.4) if sx < 0 else (13.4, 14.0)
         fc = "west" if sx < 0 else "east"
-        top.box("housse_rabat", (x0, 36.6, BZ0 + 0.2), (x1, 43.8, BZ1 - 0.2), {"*": "cloth", fc: "cloth+border"})
+        top.box("housse_rabat", (x0, 36.6, BZ0 + 0.2), (x1, 43.8, BZ1 - 0.2),
+                {"*": "cloth", fc: "cloth+ornement+border"})
         top.box("housse_galon", (x0 - 0.15 if sx < 0 else x0 + 0.1, 36.0, BZ0), (x1 - 0.1 if sx < 0 else x1 + 0.15, 36.8, BZ1),
                 "gold")
         # 1.54 (V2f) : chaque gland pend dans un pendule swing_<n>, accroché au milieu du dessous du galon. Côté
@@ -270,8 +316,10 @@ def build():
             sw = top.group("swing_%d" % len(glands), ((x0 + x1) / 2, 36.0, (za + zb) / 2))
             glands.append(sw)
             sw.box(nm, (ga, 34.8, za), (gb, 36.0, zb), "gold")
-    top.box("housse_rabat_ar", (-13.0, 38.4, BZ1), (13.0, 43.8, BZ1 + 0.6), {"*": "cloth", "south": "cloth+border"})
-    top.box("housse_rabat_av", (-13.0, 41.0, BZ0 - 0.6), (13.0, 43.8, BZ0), {"*": "cloth", "north": "cloth+border"})
+    top.box("housse_rabat_ar", (-13.0, 38.4, BZ1), (13.0, 43.8, BZ1 + 0.6),
+            {"*": "cloth", "south": "cloth+ornement+border"})
+    top.box("housse_rabat_av", (-13.0, 41.0, BZ0 - 0.6), (13.0, 43.8, BZ0),
+            {"*": "cloth", "north": "cloth+ornement+border"})
     top.box("housse_galon_haut", (-13.6, 43.6, BZ0 - 0.2), (13.6, 44.0, BZ1 + 0.2), "gold")
     for sx, nm in ((-1, "cloth_1"), (1, "cloth_2")):
         x0, x1 = (-14.0, -13.4) if sx < 0 else (13.4, 14.0)
