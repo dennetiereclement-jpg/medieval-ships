@@ -413,6 +413,69 @@ public final class MontureAllure {
 	static final double PITCH_T = 30, ROLL_T = 12;
 
 	/**
+	 * 1.54.17 (R24) : l'allure d'escalier ({@link Moteur#measure}, {@link Pieds#esc}). Sur un escalier pris de face (au moins deux
+	 * contremarches dans le même sens sous la monture, une pente le long de son axe d'au moins {@link #ESC_PENTE}), le corps
+	 * peut pencher jusqu'à {@link #PITCH_ESC} (30° et les 6,5° de l'os du corps ; les pattes gardent leurs butées de 35 et 45°)
+	 * et les pieds se posent plus haut sur la pente : {@link #ESC_APPUIS}. Le tangage de 30° ne laissait à chaque patte, sur une
+	 * pente de 45°, qu'une fenêtre de quelques centièmes de bloc où se poser (un pied attendait en l'air jusqu'à 1,4 s) ; à 36,5°,
+	 * de 0,6 à 1,4 bloc.
+	 */
+	static final double PITCH_ESC = 36.5;
+
+	/**
+	 * 1.54.17 (R24) : la pente d'escalier (hauteur des contremarches sur leur écartement, le long de l'axe de la monture) au-delà
+	 * de laquelle l'allure d'escalier commence, et celle où elle est entière : un escalier de face (1), pas un escalier pris de
+	 * biais à 30° (0,87) ou 45° (0,71), ni un escalier de dalles (0,5).
+	 */
+	static final double ESC_PENTE = 0.9, ESC_PENTE_PLEINE = 0.95;
+
+	/**
+	 * 1.54.17 (R24) : sur l'escalier, où se posent les pieds (blocs vers l'avant, en plus de leur place au pas) : en montée, les
+	 * pieds avant puis arrière ; en descente, les pieds avant puis arrière. Les pieds qui portent vers le haut de la pente (les
+	 * arrière en montée, les avant en descente) : sans quoi ils cherchent une marche hors de portée. Un bipède prend ceux de
+	 * l'avant. Les mêmes pour les dix animaux : réglés sur les mesures de R23 et R24 (docs/MONTURES.md).
+	 */
+	static final double[] ESC_APPUIS = {0.1, 0.4, -0.7, -0.1};
+
+	/** 1.54.17 (R24) : le temps (s) que met l'allure d'escalier à s'installer ou à s'éteindre. */
+	static final double ESC_TAU = 0.25;
+
+	/**
+	 * 1.54.17 (R24) : en descendant l'escalier, le dernier pied posé ne se lève que si sa patte le manque de (1 + ceci) fois
+	 * {@link #LEVER_PX} : sinon le corps, qui descend une marche, n'avait plus aucun pied posé (un raptor, jusqu'à 2 s).
+	 */
+	static final double ESC_DERNIER = 2;
+
+	/**
+	 * 1.54.17 (R24) : sur l'escalier, et tant que l'allure d'escalier n'est pas tout à fait éteinte, le corps ne penche pas plus vite
+	 * que ceci (degrés/s ; avant, jusqu'à 380 au pas et 580 au trot, à l'entrée comme à la sortie) et ne monte ni ne descend plus
+	 * vite que {@link #ESC_VY} (blocs/s, d'autant plus vite que l'allure s'éteint : il passait d'une marche à l'autre en trois
+	 * images, un smilodon au trot, 9 px d'à-coup).
+	 */
+	static final double ESC_VTANG = 150, ESC_VY = 8;
+
+	/**
+	 * 1.54.17 (R24) : en descendant l'escalier, le talon d'un pied avant reste au moins à ceci (px, repère du modèle) devant la
+	 * pince du pied arrière du même côté ({@link Moteur#ecarte}) ; en le montant, le décalage des pieds arrière ne les rapproche
+	 * pas des pieds avant sous {@link #ESC_ECART_MONTEE} px (ni sous leur écart au plat, s'il est plus petit). Les appuis décalés
+	 * vers le haut de la pente rapprochent les pieds avant et arrière : sans cela, en descente, leurs sabots ou leurs doigts se
+	 * traversaient (jusqu'à 2,6 px). Au-dessus de la marge du contrôle des cubes (0,35 px) : la pince et le talon de
+	 * {@link Patte} sont bornés, les cubes du pied vont plus loin.
+	 */
+	static final double ESC_ECART = 3.75, ESC_ECART_MONTEE = 1;
+
+	/** 1.54.17 (R24) : combien de fois, à une image, un pied levé s'écarte de l'autre et sa patte le rejoint ({@link Moteur#ecarte}). */
+	static final int ESC_ECART_ESSAIS = 3;
+
+	/**
+	 * 1.54.17 (R24) : un pied écarté ({@link Moteur#ecarte}) ne revient qu'au-delà de {@link #ESC_ECART_JEU} px de place en trop,
+	 * et pas plus vite que {@link #ESC_ECART_RETOUR} px/s. Sans cela, revenu d'un coup, il manquait de place à l'image suivante :
+	 * il allait et venait de 5 à 6 px à chaque image (le loup, au pas, à 60 images par seconde), et les deux pieds se
+	 * traversaient l'image où il était revenu.
+	 */
+	static final double ESC_ECART_RETOUR = 30, ESC_ECART_JEU = 0.5;
+
+	/**
 	 * 1.54.5 (R12) : un pied posé que sa patte manque de plus que ceci (px, ou cette part de la hauteur des pattes) se lève :
 	 * {@link Moteur#advance}. 1.54.8 (R14) : à l'image même où sa patte le lâche ({@link Moteur#pose}), même s'il ne reste
 	 * aucun autre pied posé (un bipède, un animal plus court que la marche qu'il monte, sautent la marche).
@@ -641,6 +704,16 @@ public final class MontureAllure {
 		final double[] gRem = new double[4];
 		/** Par patte : le pas allongé (+) ou raccourci (−) pour poser le pied tout entier d'un côté du bord (px, repère du modèle ; lissé). */
 		final double[] shz = new double[4];
+		/**
+		 * 1.54.17 (R24) : par pied levé, sur l'escalier, ce dont il s'écarte de l'autre pied du même côté (px, repère du sol, vers
+		 * l'arrière pour un pied arrière, vers l'avant pour un pied avant) : il se pose là ({@link Moteur#ecarte}).
+		 */
+		final double[] ecz = new double[4];
+		/**
+		 * 1.54.17 (R24) : par pied, de combien l'allure d'escalier a déplacé le milieu de ses appuis (px, comme {@link #cz} ;
+		 * 0 hors de l'escalier) : un pied posé ne se compte « trop loin » qu'à partir de ce milieu.
+		 */
+		final double[] ecs = new double[4];
 		/** Par patte : son pied à la dernière pose, dans le repère du sol (px ; NaN : pas encore posé) : d'où part son chemin. */
 		final double[] fgx = {Double.NaN, Double.NaN, Double.NaN, Double.NaN}, fgz = new double[4];
 		/** Par patte, à cette image : la hauteur de son sol dans le repère du modèle, rapportée à son pied au repos (px). */
@@ -672,6 +745,11 @@ public final class MontureAllure {
 		double frameDt;
 		/** 1.54.8 (R14) : la monture avance ou tourne (à la dernière image). */
 		boolean marche;
+		/**
+		 * 1.54.17 (R24) : l'allure d'escalier, de 0 (aucune : rien ne change) à 1, lissée ; ce que la dernière mesure du sol a
+		 * trouvé ({@link Moteur#measure}) ; le sens de l'escalier (1 : il monte devant la monture, −1 : il descend).
+		 */
+		double esc, escCible, escSens;
 
 		/** Oublie tout (la monture est revue, la fiche a changé). */
 		public void reset() {
@@ -1133,6 +1211,14 @@ public final class MontureAllure {
 			p.cFirst = n > 0 ? p.off[0] + p.duty / 2 : 0;
 			for (int i = 0; i < 4; i++) {
 				p.cz[i] = pattes[i] != null ? lerp4(center[i], g) : 0;
+				p.ecs[i] = 0;
+				if (p.esc > 0 && pattes[i] != null) {
+					// 1.54.17 (R24) : sur l'escalier, les pieds se posent plus haut sur la pente
+					int k = (p.escSens > 0 ? 0 : 2) + (pattes[i].front || biped ? 0 : 1);
+					double d = p.esc * ESC_APPUIS[k] * k16;
+					p.cz[i] -= d;
+					p.ecs[i] = -d;
+				}
 			}
 			double stride = s.stride > 0.01 ? s.stride : stride(ratio, s.walkRatio);
 			// 1.54.0 (R5) : une bête attelée en virage suit le pivot du véhicule et raccourcit sa foulée (ses pas ne se
@@ -1163,6 +1249,104 @@ public final class MontureAllure {
 				p.swz[i] = sz;
 				p.swx[i] = sx;
 			}
+			if (p.esc > 0 && p.escSens > 0 && !biped) {
+				appuisMontee(p);
+			}
+		}
+
+		/**
+		 * 1.54.17 (R24) : en montant l'escalier, le décalage des pieds arrière ({@link #ESC_APPUIS}) ne rapproche pas leur pince
+		 * du talon des pieds avant, au bout de leurs appuis, sous {@link #ESC_ECART_MONTEE} px (ni sous leur écart au plat, s'il
+		 * est plus petit) : le pied arrière avance d'autant moins. Un chameau au trot n'a que 2,9 px d'écart au plat.
+		 */
+		private void appuisMontee(Pieds p) {
+			for (int f = 0; f < 4; f++) {
+				for (int h = 0; h < 4; h++) {
+					Patte a = pattes[f], c = pattes[h];
+					if (a == null || c == null || !a.front || c.front || a.side != c.side) {
+						continue;
+					}
+					double red = p.esc * ESC_APPUIS[1] * k16 - p.esc * ESC_APPUIS[0] * k16;
+					if (red <= 0) {
+						continue;
+					}
+					double m = (c.fz + p.cz[h] - p.swz[h] / 2 - c.toe) - (a.fz + p.cz[f] + p.swz[f] / 2 + a.heel);
+					double floor = Math.min(m + red, ESC_ECART_MONTEE);
+					if (m < floor) {
+						double d = Math.min(red, floor - m);
+						p.cz[h] += d;
+						p.ecs[h] += d;
+					}
+				}
+			}
+		}
+
+		/**
+		 * 1.54.17 (R24) : en descendant l'escalier, un pied levé ne passe pas à travers l'autre pied du même côté : le talon du
+		 * pied avant reste à {@link #ESC_ECART} px au moins devant la pince du pied arrière (leurs pieds tels que les pattes les
+		 * dessinent, après leurs butées). Le pied arrière levé recule, sinon le pied avant levé s'avance ; sa patte le rejoint, au
+		 * plus {@link #ESC_ECART_ESSAIS} fois. Il revient peu à peu quand il y a de la place ({@link #ESC_ECART_RETOUR}), et se pose
+		 * là où il est ({@link Pieds#ecz}).
+		 */
+		private void ecarte(BbModel.Pose pose, Pieds p, double ct, double st, double cf, double sf, double air) {
+			for (int f = 0; f < 4; f++) {
+				for (int h = 0; h < 4; h++) {
+					Patte a = pattes[f], c = pattes[h];
+					if (a == null || c == null || !a.front || c.front || a.side != c.side) {
+						continue;
+					}
+					boolean lf = p.mode[f] != 0, lh = p.mode[h] != 0;
+					if (!lf && !lh) {
+						continue;
+					}
+					double retour = ESC_ECART_RETOUR * Math.max(p.frameDt, 1 / 480.0);
+					for (int k = 0; k < ESC_ECART_ESSAIS; k++) {
+						footPoint(pose, f, 0, missPt);
+						double zf = missPt[2];
+						footPoint(pose, h, 0, missPt);
+						double need = (ESC_ECART - ((missPt[2] - c.toe) - (zf + a.heel))) / Math.max(0.2, ct);
+						if (need <= 0) {
+							// de la place en trop : seulement au-delà du jeu
+							need = Math.min(0, need + ESC_ECART_JEU / Math.max(0.2, ct));
+							if (need == 0) {
+								break;
+							}
+						}
+						// qui s'écarte : le pied arrière levé (il vient vers l'avant), sinon le pied avant levé ; qui revient : celui
+						// qui s'était écarté
+						int i = need > 0 ? lh ? h : f : lh && p.ecz[h] > 0 ? h : lf && p.ecz[f] < 0 ? f : -1;
+						if (i < 0) {
+							break;
+						}
+						// de ce qui manque, ou de ce qu'il a de trop, sans passer de l'autre côté de sa place
+						double d = i == h ? Math.max(0, p.ecz[i] + need) - p.ecz[i] : Math.min(0, p.ecz[i] - need) - p.ecz[i];
+						if (need < 0) {
+							// il revient peu à peu
+							d = Math.copySign(Math.min(Math.abs(d), retour), d);
+							retour -= Math.abs(d);
+						}
+						if (Math.abs(d) < 0.05) {
+							break;
+						}
+						pousse(p, i, d, ct, st, cf, sf);
+						Patte pt = pattes[i];
+						double twist = style == Style.TORTUE ? -pt.side * 14 * clamp((p.tz[i] - pt.fz) / Math.max(1, 0.5 * sweepMax), -1, 1) : 0;
+						solve(pose, i, p.tx[i], p.ty[i], p.tz[i], p, twist, 1 - air, 2400);
+					}
+				}
+			}
+		}
+
+		/** 1.54.17 (R24) : le pied levé {@code i} déplacé de {@code d} px vers l'arrière dans le repère du sol, et sa cible avec lui. */
+		private static void pousse(Pieds p, int i, double d, double ct, double st, double cf, double sf) {
+			if (d == 0) {
+				return;
+			}
+			p.ecz[i] += d;
+			p.fgz[i] += d;
+			p.tz[i] += d * ct;
+			p.ty[i] += d * st * cf;
+			p.tx[i] += d * st * sf;
 		}
 
 		/** Les pieds tirés de la phase (régime établi) : patte {@code i}, son mode et son décalage (dans p.dz/dx) ou son lever. */
@@ -1170,6 +1354,7 @@ public final class MontureAllure {
 			double q = frac(phase - p.off[i]);
 			p.hold[i] = 0;
 			p.repris[i] = false;
+			p.ecz[i] = 0;
 			if (q < p.duty) {
 				double u = q / p.duty;
 				p.mode[i] = 0;
@@ -1193,6 +1378,7 @@ public final class MontureAllure {
 			if (count == 0) {
 				return;
 			}
+			escalier(p, s);
 			mix(p, s);
 			double t = s.time, dist = s.distance, ph = s.phase;
 			double dt = t - p.lastTime;
@@ -1245,12 +1431,14 @@ public final class MontureAllure {
 					boolean lift = dPh > 0 && crossed(p.lastPhase, ph, p.off[i] + p.duty);
 					// au bout de sa course (l'allure qui change décale les appuis : un pied posé tôt ne reste pas trop longtemps)
 					double back = (p.dz[i] - p.cz[i] * p.move) * Math.signum(p.swz[i]);
-					boolean far = Math.hypot(p.dz[i], p.dx[i]) > 0.8 * sweepMax
+					// 1.54.17 (R24) : depuis le milieu de ses appuis déplacé sur l'escalier ; la tortue, aux pattes courtes, se posait
+					// au-delà et se relevait aussitôt (jusqu'à 160 pieds posés une seule image par course)
+					boolean far = Math.hypot(p.ecs[i] != 0 ? p.dz[i] - p.ecs[i] * p.move : p.dz[i], p.dx[i]) > 0.8 * sweepMax
 							|| moving && Math.abs(p.swz[i]) > 0.1 * legPx && back > 0.52 * lerp4(usable, p.g);
 					// 1.54.5 (R12) : un pied posé que sa patte n'atteint plus (le corps est monté sur une marche, ou en descend) se
 					// lève aussitôt pour se poser plus loin, plutôt que de rester en l'air ; seulement en marche. 1.54.8 (R14) :
 					// même le dernier pied posé (il restait en l'air sous une patte tendue)
-					boolean unreached = moving && p.tOn && p.miss[i] > lever();
+					boolean unreached = moving && p.tOn && p.miss[i] > lever() * dernier(p, i);
 					if (lift || far || unreached) {
 						double q = frac(ph - p.off[i]);
 						double pr = lift && q >= p.duty ? (q - p.duty) * swingRate : 0;
@@ -1295,6 +1483,10 @@ public final class MontureAllure {
 						// seulement ce que le lissage en a pris) : un pied posé à cheval sur l'arête entrait dans la marche
 						double shift = s.terrain && Double.isFinite(s.groundY[i]) ? -s.groundShift[i] * k16 : p.shz[i];
 						p.dz[i] = p.cz[i] * p.move - p.swz[i] * 0.5 + shift;
+						if (p.ecz[i] != 0) {
+							p.dz[i] += p.ecz[i];
+							p.ecz[i] = 0;
+						}
 						p.shz[i] = 0;
 						p.dx[i] = -p.swx[i] * 0.5;
 					}
@@ -1361,6 +1553,9 @@ public final class MontureAllure {
 					double rem = p.rate > 1e-6 ? (1 - p.prog[i]) * (1 - p.duty) / p.rate : 0;
 					x -= p.swx[i] * 0.5;
 					z += p.cz[i] * p.move - p.swz[i] * 0.5 - s.speed * Math.min(rem, 40) * k16;
+					if (p.ecz[i] != 0) {
+						z += p.ecz[i];
+					}
 				}
 			}
 			p.px = x;
@@ -1389,6 +1584,7 @@ public final class MontureAllure {
 		 * ({@link MontureRig.State#groundSide}). Appelé avant {@code advance}, une fois par image.
 		 */
 		public void measure(Pieds p, MontureRig.State s, Sol sol) {
+			escalierSol(p, s, sol);
 			for (int i = 0; i < 4; i++) {
 				s.groundY[i] = Double.NaN;
 				s.groundPath[i] = Double.NaN;
@@ -1453,6 +1649,106 @@ public final class MontureAllure {
 					s.groundPath[i] = gp;
 				}
 			}
+		}
+
+		/**
+		 * 1.54.17 (R24) : l'escalier sous la monture ({@link Pieds#escCible}, {@link Pieds#escSens}), si {@link MontureRig.State#escalier}
+		 * : le sol le long de son axe, d'un demi-bloc derrière ses pieds arrière à un bloc et demi devant ses pieds avant, tous les
+		 * huitièmes de bloc. Au moins deux contremarches (plus de 0,15 bloc, au plus un bloc) dans le même sens, à moins de 1,1
+		 * bloc l'une de l'autre et à 0,2 bloc au moins en moyenne ; chacune située au 1/512 de bloc près ; la pente (leur hauteur
+		 * sur leur écartement) donne l'allure ({@link #ESC_PENTE}). Un seul bord (une dalle, une marche), un sol en pente douce, des
+		 * marches qui montent puis descendent : aucune. D'abord tous les demi-blocs : un sol qui ne monte ni ne descend de plus de
+		 * 0,3 bloc n'a pas deux contremarches aussi raides (au moins 0,36 bloc à eux deux) ; il ne coûte que ces quelques mesures.
+		 */
+		private void escalierSol(Pieds p, MontureRig.State s, Sol sol) {
+			p.escCible = 0;
+			if (!s.escalier || !s.terrain || count == 0) {
+				return;
+			}
+			double zb = Double.MAX_VALUE, zf = -Double.MAX_VALUE;
+			for (Patte pt : pattes) {
+				if (pt != null) {
+					zb = Math.min(zb, -pt.fz / k16);
+					zf = Math.max(zf, -pt.fz / k16);
+				}
+			}
+			double a = zb - 0.5, prev = Double.NaN, sum = 0, first = Double.NaN, last = Double.NaN;
+			int n = (int) Math.ceil((zf + 1.5 - a) * 16), nr = 0, sign = 0;
+			double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+			for (int k = 0;; k = Math.min(n, k + 8)) {
+				double g = sol.ground(0, a + k / 16.0);
+				lo = Double.isFinite(g) ? Math.min(lo, g) : -Double.MAX_VALUE;
+				hi = Double.isFinite(g) ? Math.max(hi, g) : Double.MAX_VALUE;
+				if (k == n) {
+					break;
+				}
+			}
+			if (hi - lo <= 0.3) {
+				return;
+			}
+			for (int k = 0, kp = 0;; kp = k, k = Math.min(n, k + 2)) {
+				double z = a + k / 16.0, g = sol.ground(0, z);
+				if (Double.isFinite(g) && Double.isFinite(prev) && Math.abs(g - prev) > 0.15) {
+					double r = g - prev;
+					int sg = r > 0 ? 1 : -1;
+					if (sign != 0 && sg != sign || Math.abs(r) > 1.05) {
+						return;
+					}
+					// le bord, entre l'échantillon d'avant et celui-ci (au 1/512 de bloc)
+					double z0 = a + kp / 16.0, z1 = z;
+					for (int j = k - kp == 2 ? -1 : 0; j < 5; j++) {
+						double m = (z0 + z1) / 2, gm = sol.ground(0, m);
+						if (Double.isFinite(gm) && Math.abs(gm - prev) < Math.abs(gm - g)) {
+							z0 = m;
+						} else {
+							z1 = m;
+						}
+					}
+					double e = (z0 + z1) / 2;
+					if (nr > 0 && e - last > 1.1) {
+						return;
+					}
+					sign = sg;
+					first = nr == 0 ? e : first;
+					last = e;
+					sum += Math.abs(r);
+					nr++;
+				}
+				prev = g;
+				if (k == n) {
+					break;
+				}
+			}
+			if (nr < 2) {
+				return;
+			}
+			double span = (last - first) / (nr - 1);
+			if (span < 0.2) {
+				return;
+			}
+			p.escCible = smooth(sum / nr / span, ESC_PENTE, ESC_PENTE_PLEINE);
+			p.escSens = sign;
+		}
+
+		/** 1.54.17 (R24) : l'allure d'escalier s'installe ou s'éteint en douceur ({@link #ESC_TAU}) ; d'un coup après un saut. */
+		private void escalier(Pieds p, MontureRig.State s) {
+			double dt = s.time - p.lastTime;
+			if (!p.actif || !(dt >= 0) || dt > 0.3) {
+				p.esc = p.escCible;
+			} else if (p.esc != p.escCible) {
+				p.esc += (p.escCible - p.esc) * (1 - Math.exp(-dt / ESC_TAU));
+				if (Math.abs(p.esc - p.escCible) < 1e-4) {
+					p.esc = p.escCible;
+				}
+			}
+		}
+
+		/**
+		 * 1.54.17 (R24) : en descendant l'escalier, le dernier pied posé tient davantage ({@link #ESC_DERNIER}) ; sinon (et sur le
+		 * plat), 1.
+		 */
+		private double dernier(Pieds p, int i) {
+			return p.esc > 0 && p.escSens < 0 && planted(p, i) == 0 ? 1 + ESC_DERNIER * p.esc : 1;
 		}
 
 		private static double higher(double g, double h) {
@@ -1609,7 +1905,7 @@ public final class MontureAllure {
 			p.lastBaseY = s.baseY;
 			p.tAir = p.released ? smooth(clear, 0.15, 0.6) : 0;
 			double carried = p.released ? 1 - smooth(clear, 0.3, 0.8) : 1;
-			double rollF = clamp(Math.toDegrees(Math.atan(c)), -ROLL_T, ROLL_T), bLim = Math.tan(Math.toRadians(PITCH_T));
+			double rollF = clamp(Math.toDegrees(Math.atan(c)), -ROLL_T, ROLL_T), bLim = Math.tan(Math.toRadians(PITCH_T + (PITCH_ESC - PITCH_T) * p.esc));
 			c = Math.tan(Math.toRadians(rollF));
 			b = clamp(b, -bLim, bLim);
 			// le tangage : si trois pieds au moins portent et ne tiennent pas tous entre le genou plié à sa borne et la patte
@@ -1676,9 +1972,16 @@ public final class MontureAllure {
 					p.tY = s.baseY;
 				}
 				double ka = 1 - Math.exp(-dt / 0.1), ky = 1 - Math.exp(-dt / 0.07);
-				p.tPitch += (pitchT - p.tPitch) * ka;
+				double dPitch = (pitchT - p.tPitch) * ka, dY = (yT - p.tY) * ky;
+				if (p.esc > 0) {
+					// 1.54.17 (R24) : sur l'escalier, le corps sans à-coup
+					double vy = ESC_VY / p.esc * dt, va = ESC_VTANG * dt;
+					dY = clamp(dY, -vy, vy);
+					dPitch = clamp(dPitch, -va, va);
+				}
+				p.tPitch += dPitch;
 				p.tRoll += (rollT - p.tRoll) * ka;
-				p.tY += (yT - p.tY) * ky;
+				p.tY += dY;
 			}
 			p.tOn = true;
 		}
@@ -1853,6 +2156,9 @@ public final class MontureAllure {
 					double ez = p.cz[i] * move - p.swz[i] * 0.5 + (p.actif ? p.shz[i] : 0), ex = -p.swx[i] * 0.5;
 					ozz = hermite(z0, ez, u, ret);
 					oxx = hermite(x0, ex, u, ret);
+					if (p.actif && p.ecz[i] != 0) {
+						ozz += p.ecz[i];
+					}
 					double a = pt.front ? 0.72 : 0.9;
 					// le pied quitte le sol et s'y repose en douceur ; le genou se plie d'abord (une patte tendue que l'on
 					// soulève d'un rien plierait d'un coup) : le pli prévu du pas, que la cible du pied peut creuser davantage
@@ -1914,6 +2220,9 @@ public final class MontureAllure {
 				p.landMiss[i] = 0;
 				if (tOn && mode != 0) {
 					double lz = pt.fz + p.cz[i] * move - p.swz[i] * 0.5 + (p.actif ? p.shz[i] : 0), lx = pt.fx - p.swx[i] * 0.5;
+					if (p.actif && p.ecz[i] != 0) {
+						lz += p.ecz[i];
+					}
 					double vy = pt.fy + (p.gAbs[i] - s.baseY) * k16 - oy - dyT, vz = lz - oz;
 					double y1 = vy * ct + vz * st, z1 = -vy * st + vz * ct;
 					double dx = lx * cf + y1 * sf - pt.hx, dy = -lx * sf + y1 * cf + oy - pt.hy, dz = z1 + oz - pt.hz;
@@ -2030,11 +2339,15 @@ public final class MontureAllure {
 					p.fold2[i] = clamp(p.fold2[i] + (Math.max(0, -(my + p.clear[i]) - 1) - Math.max(0, my - 1)) * k2, 0, 2 * legPx);
 				}
 				// 1.54.8 (R14) : un pied posé que sa patte n'atteint plus se lève à cette image, sans attendre la suivante
-				if (p.actif && p.tOn && p.marche && p.mode[i] == 0 && p.miss[i] > lever()) {
+				if (p.actif && p.tOn && p.marche && p.mode[i] == 0 && p.miss[i] > lever() * dernier(p, i)) {
 					double keep = p.miss[i];
 					liftFoot(p, i, 0);
 					p.miss[i] = keep;
 				}
+			}
+			// 1.54.17 (R24) : en descendant l'escalier, les pieds d'un même côté ne se traversent pas
+			if (tOn && p.actif && p.esc > 0 && p.escSens < 0 && !biped) {
+				ecarte(pose, p, ct, st, cf, sf, air);
 			}
 		}
 
@@ -2064,6 +2377,7 @@ public final class MontureAllure {
 			p.hold[i] = 0;
 			p.repris[i] = false;
 			p.mode[i] = 1;
+			p.ecz[i] = 0;
 			p.sz[i] = p.dz[i];
 			p.sx[i] = p.dx[i];
 			p.gLift[i] = p.gAbs[i];
