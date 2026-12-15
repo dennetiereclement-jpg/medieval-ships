@@ -92,6 +92,8 @@ NC = 8
 MUZ, MUZ_B = "fur_muzzle", "fur_muzzle_shade"
 # 1.54 (mâchoires) : pivot de jaw à la charnière, bajoues sur la charnière, intérieur de bouche (False : comme en 1.53)
 MACHOIRES = True
+# (1.54, A2l) mâchoire au repos, en degrés sous l'horizontale (cubes seulement, pivot inchangé ; 20 en 1.54.14)
+JR_REPOS = 10.0
 # (1.54, A2f) point de reflet lumineux sur les yeux (False : comme en 1.53)
 REFLETS = True
 # (1.54, A2g) les deux lanternes se balancent : chacune dans un os swing_<n> (même numéro que la lanterne), pivot au
@@ -220,7 +222,10 @@ def patte(m, s, sx, fb):
 # la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
 # {zone: (gain luma, gain saturation)}, vide : texture inchangée
 # mesuré : corps S 1,58, tête S 1,23, selle L 1,35 S 0,73 ; métal instable, pas appliqué
-GAINS_JEU = {"corps": (1.0, 1.29), "tete": (1.0, 1.115), "selle": (1.175, 0.865)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : corps S 1,33 ;
+# gains précédents multipliés par : corps S × 1,165
+GAINS_JEU = {"corps": (1.0, 1.503), "tete": (1.0, 1.115), "selle": (1.175, 0.865)}
 
 def build():
     # 1.50.3 (équipe V2, reprise du chameau) : silhouette calée sur la case 09 (rond_v2.py) ; dos relevé de 2 px et
@@ -391,13 +396,17 @@ def build():
             m.bone(e, (sx * 2.6, 45.0, -15.8), H)
             m.box(e, "oreille_" + s, (min(sx * 1.9, sx * 3.5), 44.6, -16.4), (max(sx * 1.9, sx * 3.5), 46.0, -14.6), "fur_shade")
             m.box(e, "oreille_creux_" + s, (min(sx * 2.2, sx * 3.2), 44.9, -16.6), (max(sx * 2.2, sx * 3.2), 45.7, -16.4), "fur_dark")
-        JR = dict(rot=(-20, 0, 0), origin=(0, 39.2, -22.2))
+        # (1.54, A2l) revue V2m : la mâchoire pendait de 20° sous un museau à 8° et ce coin montrait le palais (en jeu, une
+        # bouche ouverte au repos) : cubes de la mâchoire à JR_REPOS degrés ; le pivot reste celui de la 1.54 (charnière
+        # tournée de 20°, JR_PIVOT)
+        JR_PIVOT = dict(rot=(-20, 0, 0), origin=(0, 39.2, -22.2))
+        JR = dict(rot=(-JR_REPOS, 0, 0), origin=(0, 39.2, -22.2))
         if MACHOIRES:
             # 1.54 (mâchoires) : pivot à la charnière, en haut à l'arrière de la mâchoire (tournée de 20° comme ses cubes) ;
             # bajoue de chaque côté sur la charnière (le coin arrière du bas de la mâchoire recule en s'ouvrant et reste
             # dessous jusqu'à 25°) ; palais rouge sombre sous le museau, qui remplit le coin entre le museau (8°) et la
             # mâchoire pendante (20°) : bouche fermée, on voit l'intérieur et plus le fond ; gueule et langue sur la mâchoire
-            m.bone("jaw", m.pivot_cubes((0, 39.4, -22.0), **JR), H)
+            m.bone("jaw", m.pivot_cubes((0, 39.4, -22.0), **JR_PIVOT), H)
             for s, sx in (("l", -1), ("r", 1)):
                 m.box(H, "bajoue_" + s, (min(sx * 1.9, sx * 3.0), 37.6, -23.0), (max(sx * 1.9, sx * 3.0), 39.0, -20.2), MUZ_B)
             m.box(H, "palais", (-2.0, 38.0, -28.6), (2.0, 39.9, -22.2), "flesh_mouth", **MR)

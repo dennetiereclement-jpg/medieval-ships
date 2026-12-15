@@ -65,11 +65,23 @@ OREILLE_R = (5, 30, 65)
 OREILLE_K = 0.65     # taille des oreilles (1.52 : 1 ; 1.53 : 0,8)
 DEF_EP, DEF_L, DEF_A = (3.2, 2.2, 1.2), (4.6, 3.6, 3.2), (6.0, 12.0, 27.0)
 GROIN_K, GROIN_GAIN = 0.85, 0.72
+# 1.54 (A2l, revue V2m) : de profil, la défense pâle montait seule devant une tête sombre (un « pouce levé ») : groin
+# moins foncé (GROIN_GAIN 0,95 : luma 60 en jeu contre 82 sur la photo) et défense avancée de DEF_AV px (racine et
+# tronçons), pour qu'elle sorte du flanc du groin comme sur la photo (sa racine était derrière lui). La revue demandait
+# 1,5 px : le coin avant, bas et extérieur de la racine devenait alors le point bas « candidat » de la butée de la tête
+# (MontureRig.Butee) à la place du groin, qui passait sous le sol (MontureRouesTest, réaction EPERON). D'où 1 px, et la
+# défense montée de DEF_HAUT px (racine et départ du fût), son premier tronçon raccourci d'autant : le haut ne bouge pas
+GROIN_GAIN = 0.95
+DEF_AV = 1.0
+DEF_HAUT = 1.5
 # 1.54.8 (V1h, revue V2i) : ivoire des défenses éclairci de 15 % (sa teinte gardée), à la place du gain de la tête
 DEF_ECLAIR = 1.15
 # 1.54.8 (V1h) : gains par zone (luma, saturation) ; mesurés : corps L 1,37, tête L 0,70 et S 1,60, pattes L 1,33,
 # métal S 2,05 (selle : 4,5 % de la bête, trop peu)
-GAINS_JEU = {"corps": (1.185, 1.0), "tete": (0.851, 1.302), "pattes": (1.164, 1.0), "metal": (1.0, 1.523)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : corps L 1,37, tête S 1,38, métal S 1,44 ;
+# gains précédents multipliés par : corps L × 1,184, tête S × 1,192, métal S × 1,22
+GAINS_JEU = {"corps": (1.403, 1.0), "tete": (0.851, 1.552), "pattes": (1.164, 1.0), "metal": (1.0, 1.858)}
 NARINE = (1.6, 1.9)   # narines : largeur, hauteur (1.52 : 2 x 3)
 GARROT_UP = 4.5
 SOIES_DZ, SOIES_H = 5.0, 1.0  # recul de la crête de soies, hauteur des soies (facteur)
@@ -306,13 +318,14 @@ def build():
         # (1.53) en L comme sur la photo : racine carrée qui sort du flanc du museau juste derrière le groin, fût épais
         # qui monte droit à côté du museau, un peu vers l'extérieur, et s'arrête sous la visière, bout plus étroit
         yt, th = DEFENSES
-        m.cbox(head, "defense_" + k, (s * 7.2, 9.9, -31.5), (4.8, 2.8, th + 0.4), "ivoire_blanc")
+        m.cbox(head, "defense_" + k, (s * 7.2, 9.9 + DEF_HAUT, -31.5 - DEF_AV), (4.8, 2.8, th + 0.4), "ivoire_blanc")
         # (1.54.6) fût effilé : trois tronçons de plus en plus minces, chacun posé au bout du précédent et plus penché
-        p = np.array([s * 8.7, 8.9])
-        for ep, ln, an in zip(DEF_EP, DEF_L, DEF_A):
+        p = np.array([s * 8.7, 8.9 + DEF_HAUT])
+        for i_, (ep, ln, an) in enumerate(zip(DEF_EP, DEF_L, DEF_A)):
+            ln = ln - DEF_HAUT if i_ == 0 else ln
             u = np.array([s * np.sin(np.radians(an)), np.cos(np.radians(an))])
             c = p + u * ln / 2
-            m.cbox(head, "defense_" + k, (c[0], c[1], -31.1), (ep, ln, ep - 0.2), "ivoire_blanc", rot=(0, 0, -s * an))
+            m.cbox(head, "defense_" + k, (c[0], c[1], -31.1 - DEF_AV), (ep, ln, ep - 0.2), "ivoire_blanc", rot=(0, 0, -s * an))
             p = p + u * (ln - 0.3)
         m.box(head, "orbite_" + k, (min(s * 9.3, s * 9.5), 17.4, -27.8), (max(s * 9.3, s * 9.5), 20.6, -24.6), "noir")
         eye(m, head, "glow_eye_" + k, (s * 9.45, 19.0, -26.2), s, size=(2.6, 2.4), frame=None)

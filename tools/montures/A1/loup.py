@@ -88,7 +88,10 @@ OREILLE = (5.0, 6.8, 2.4, 1.4)              # 1.53 (V1b) : oreilles de la photo 
 JOUE = 2.0                                  # 1.54.6 (V1g) : élargissement des joues, de chaque côté
 # 1.54.8 (V1h) : gains par zone (luma, saturation) ; mesurés : tête S 3,41, selle S 0,78, métal L 0,66 (corps et pattes :
 # mesure instable, à l'œil seulement)
-GAINS_JEU = {"tete": (1.0, 2.205), "selle": (1.0, 0.892), "metal": (0.832, 1.0)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : tête S 1,97 (tête et oreilles repeintes en gris, TETE_GRISE : 2,04 prévu) ; gain précédent multiplié par :
+# tête S × 1,486
+GAINS_JEU = {"tete": (1.0, 3.277), "selle": (1.0, 0.892), "metal": (0.832, 1.0)}
 TB = (2.4, 2.2)        # demi-section du bout de la queue
 TAIL = ((0, 22.6, Z1 + 0.2), (0, 21.6, Z1 + 4.4), (0, 17.0, Z1 + 6.4), (0, 12.6, Z1 + 6.4))   # pivots tail, tail_2, tail_3, bout
 
@@ -125,6 +128,11 @@ POIL_MUSEAU = dict(cellule=5, tache=0.35, poils=1 / 40.0)
 LAITON_NET = dict(tache=0.25, grain=0.4, poils=0)
 TONS_TETE = {"up": 0.6, "north": 0.9, "west": 1.4, "east": 1.4, "south": 2.2, "down": 2.6}
 TONS_CALOTTE = {"up": 0.8, "north": 1.25, "west": 1.55, "east": 1.55, "south": 2.2, "down": 2.8}   # 1.53 (V1b) : plus clair
+# 1.54 (A2l, revue V2m) : dessus de la tête (calotte, arcade, arête du museau) et oreilles en gris clair (loup_gris, ton
+# 0,4 de face) au lieu du gris foncé de la selle (loup_selle) : en jeu, un casque anthracite sur une tête blanche (luma 40
+# à 60 contre 105 sur la photo) ; le dos et le bas de la nuque gardent la selle sombre. False : comme en 1.54.8
+TETE_GRISE = True
+TONS_CALOTTE_GRIS = {"up": 0.0, "north": 0.4, "west": 0.4, "east": 0.4, "south": 1.0, "down": 2.0}
 TONS_JOUE = {"up": 0.5, "north": 0.7, "west": 1.0, "east": 1.0, "south": 1.6, "down": 2.2}
 TONS_MUSEAU = {"up": 0.6, "north": 1.0, "west": 1.4, "east": 1.4, "south": 1.6, "down": 2.4}
 TONS_TRUFFE = {"up": 1.0, "north": 2.2, "west": 2.6, "east": 2.6, "south": 2.6, "down": 3.5}
@@ -315,8 +323,10 @@ def build():
          faces={"north": {"marques": YEUX_OMBRE}}, **POIL_TETE)
     # calotte grise (dessus et haut des côtés) qui déborde en arcade au-dessus des yeux
     # (1.54.6 : gris foncé de la selle, comme le front de la photo)
-    bloc(m, head, "calotte", (-hw - 0.1, y1 - 2.4, zf + 0.6), (hw + 0.1, y1 + 0.5, zb + 0.1), "loup_selle", TONS_CALOTTE, **POIL_TETE)
-    bloc(m, head, "arcade", (-hw + 0.6, y1 - 3.0, zf - 0.9), (hw - 0.6, y1 + 0.3, zf + 0.8), "loup_selle", TONS_CALOTTE, **POIL_TETE)
+    # (1.54, A2l : gris clair, TETE_GRISE)
+    pal_c, tons_c = ("loup_gris", TONS_CALOTTE_GRIS) if TETE_GRISE else ("loup_selle", TONS_CALOTTE)
+    bloc(m, head, "calotte", (-hw - 0.1, y1 - 2.4, zf + 0.6), (hw + 0.1, y1 + 0.5, zb + 0.1), pal_c, tons_c, **POIL_TETE)
+    bloc(m, head, "arcade", (-hw + 0.6, y1 - 3.0, zf - 0.9), (hw - 0.6, y1 + 0.3, zf + 0.8), pal_c, tons_c, **POIL_TETE)
     # joues blanches en saillie sous les yeux
     # (1.53.5 : 0,4 px plus bas, elles couvrent de profil la charnière de la mâchoire ; 1.54.6 (V1g) : JOUE px plus larges
     # de chaque côté, la tête large aux joues blanches de la photo)
@@ -327,8 +337,8 @@ def build():
     ym1 = y0 + MUZ_TOP
     zm = zf - MUZ_D
     bloc(m, head, "museau", (-MUZ_W / 2, y0 + 0.4, zm), (MUZ_W / 2, ym1, zf + 0.6), "loup_creme", TONS_MUSEAU, **POIL_MUSEAU)
-    bloc(m, head, "museau_arete", (-MUZ_W / 2 + 1.0, ym1 - 0.1, zm + 1.6), (MUZ_W / 2 - 1.0, ym1 + 0.6, zf + 0.4), "loup_selle",
-         dict(TONS_CALOTTE, up=1.0), **POIL_MUSEAU)
+    bloc(m, head, "museau_arete", (-MUZ_W / 2 + 1.0, ym1 - 0.1, zm + 1.6), (MUZ_W / 2 - 1.0, ym1 + 0.6, zf + 0.4), pal_c,
+         dict(tons_c, up=0.2 if TETE_GRISE else 1.0), **POIL_MUSEAU)
     bloc(m, head, "truffe", (-NEZ[0] / 2, ym1 - NEZ[1] * 0.7, zm - 0.6), (NEZ[0] / 2, ym1 + NEZ[1] * 0.3, zm + NEZ[2] - 0.6), "loup_truffe",
          TONS_TRUFFE, faces={"up": {"reflets": [(0.15, 0.1, 0.4, 0.5)]}}, tache=0.15, poils=0, grain=0.3)
     m.box(head, "bouche", (-MUZ_W / 2 + 0.4, y0, zm + 0.5), (MUZ_W / 2 - 0.4, y0 + 0.4, zf + 0.4), "oeil_sombre")
@@ -378,11 +388,16 @@ def build():
         xa, xb = X(xi, xo)
         bloc(m, ear, "oreille_" + k, (xa, y1 - 0.4, ez0), (xb, y1 + eh * 0.55, ez1), "loup_blanc", TONS_OREILLE, **POIL_TETE)
         xa, xb = X(xi + s * 0.9, xo - s * 0.6)
+        # (1.54, A2l) haut de l'oreille et pointe en gris clair (ton 0,4 et 0,7 de face au lieu de 1,2 et 1,8)
+        if TETE_GRISE:
+            t_mi, t_pt = TONS_CALOTTE_GRIS, dict(TONS_CALOTTE_GRIS, north=0.7, west=0.7, east=0.7, up=0.3)
+        else:
+            t_mi, t_pt = dict(TONS_CALOTTE, north=1.2, west=1.6, east=1.6, up=0.9), dict(TONS_CALOTTE, north=1.8, west=2.1, east=2.1, up=1.4)
         bloc(m, ear, "oreille_mi_" + k, (xa, y1 + eh * 0.55 - 0.02, ez0 + 0.15), (xb, y1 + eh * 0.82, ez1 - 0.15), "loup_gris",
-             dict(TONS_CALOTTE, north=1.2, west=1.6, east=1.6, up=0.9), **POIL_TETE)
+             t_mi, **POIL_TETE)
         xa, xb = X(xi + s * 2.0, xo - s * 1.3)
         bloc(m, ear, "oreille_pointe_" + k, (xa, y1 + eh * 0.82 - 0.02, ez0 + 0.35), (xb, y1 + eh, ez1 - 0.35), "loup_gris",
-             dict(TONS_CALOTTE, north=1.8, west=2.1, east=2.1, up=1.4), **POIL_TETE)
+             t_pt, **POIL_TETE)
         xa, xb = X(xi + s * 1.9, xo - s * 1.7)
         bloc(m, ear, "oreille_creux_" + k, (xa, y1 + 0.3, ez0 - 0.15), (xb, y1 + eh * 0.74, ez0), "loup_creux", {"north": 2.0}, grad=1.6,
              biseau=0, tache=0.2, poils=0)

@@ -263,7 +263,10 @@ TEINTES = {}
 # la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
 # {zone: (gain luma, gain saturation)}, vide : texture inchangée
 # mesuré : tête S 1,62, selle L 1,37, métal S 1,57
-GAINS_JEU = {"tete": (1.0, 1.31), "selle": (1.185, 1.0), "metal": (1.0, 1.285)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : tête S 1,43, selle L 1,38 (6 % de la bête) ; corps sous 5 % ;
+# gains précédents multipliés par : tête S × 1,215, selle L × 1,192
+GAINS_JEU = {"tete": (1.0, 1.592), "selle": (1.413, 1.0), "metal": (1.0, 1.285)}
 
 def build():
     m = teinte.Modele(ID, gains=GAINS, remap=TEINTES, peint=True, photo=PHOTO)

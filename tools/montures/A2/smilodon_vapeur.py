@@ -31,6 +31,11 @@ def _peint(pal, tone, tache=0.6, cellule=6, **kw):
     return ("peint", d)
 
 
+# (1.54, A2l) ivoire des sabres : lame, taches, pointe
+SABRE_IVOIRE = ("e6c486", "d8b070", "f0d49a")
+# gain de luminance des tronçons du sabre, de la racine à la pointe (A2i : 1,12 à 1,24)
+SABRE_GAIN = (1.6, 0.1)
+
 MATS = {
     "fur": _peint(P_FUR, 0.95, tache=1.35, cellule=4),
     "fur_back": _peint(P_FUR, 1.7, tache=1.2, cellule=4),
@@ -53,8 +58,10 @@ MATS = {
     "fang": ("plain", dict(base="f0d8a0", spots=[("dcc084", 0.14, 2, 3)])),
     # (1.52) ivoire chaud et doré des sabres de la photo, qui tranche sur la fourrure claire
     # (1.54, A2i) ivoire plus clair (revue V2i)
-    "sabre": ("plain", dict(base="f8e4b4", spots=[("ead09a", 0.14, 2, 3)])),
-    "sabre_tip": ("plain", dict(base="fcf2da")),
+    # (1.54, A2l) ivoire doré saturé (revue V2m) : l'ivoire presque blanc devenait en jeu un beige gris de la couleur des
+    # pattes (luma 92, saturation 0,13 contre 122 et 0,33 sur la photo)
+    "sabre": ("plain", dict(base=SABRE_IVOIRE[0], spots=[(SABRE_IVOIRE[1], 0.14, 2, 3)])),
+    "sabre_tip": ("plain", dict(base=SABRE_IVOIRE[2])),
     "fang_tip": ("plain", dict(base="f4ead0")),
     "helmet": ("leather", dict(base="6e4022", stitch_col="b88450")),
     "chest_box": ("wood", dict(base="6a4226")),
@@ -93,7 +100,20 @@ CRY, CRZ, MAR = 17.0, -24.6, 1.2
 #   (seat_0 non plus : un pommeau plus près du cavalier entre dans ses jambes)
 TETE_K = 1.2
 COU_LEVE = 10.0
-SABRE_L, SABRE_W = 13.0, 2.6
+# (1.54, A2l) revue V2m : sabres plus larges (2,6 px en A2i ; en jeu, ils finissaient à 1 px et passaient pour des
+# pattes), lame pleine jusqu'au dernier tronçon, qui seul s'affine (SABRE_POINTE de la largeur) ; longueur inchangée
+SABRE_L, SABRE_W = 13.0, 3.0
+SABRE_POINTE = 0.6
+# (1.54, A2l) bord avant des lames gardé à sa place de la 1.54.14 (largeur SABRE_W_AV et effilement d'alors) : elles
+# s'élargissent vers l'arrière. Plus larges vers l'avant, elles allongeaient le modèle de 0,36 px (le bout du sabre est
+# son point le plus en avant), et la cadence que le socle tire de cette longueur (MontureMarcheTest, escalier)
+SABRE_W_AV = 2.6
+# (1.54, A2l) bajoues prolongées de BAJOUE_AR px vers l'arrière : mâchoire ouverte à 25°, son coin arrière (haut)
+# sortait de 0,53 px de profil derrière le coin bas arrière de la bajoue, penché par la tête relevée (déjà là en
+# 1.54.14 ; jaw_check, qui lit au dixième de px, le voit depuis que les sabres plus larges décalent sa grille)
+BAJOUE_AR = 0.6
+# (1.54, A2l) dessus de la tête : hauteur de la calotte plate (None : crâne haut, dôme et bandeau arrondis de l'A2i)
+CALOTTE = 25.2
 MASQUE_FRONT = True
 COLLIER_H = 1.0
 TAPIS_AR = 3.0
@@ -103,7 +123,10 @@ TAPIS_AR = 3.0
 # la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
 # {zone: (gain luma, gain saturation)}, vide : texture inchangée
 # mesuré : corps S 1,57, tête S 1,38, pattes S 1,39, selle L 2,10, métal L 1,39 (5,0 %)
-GAINS_JEU = {"corps": (1.0, 1.285), "tete": (1.0, 1.19), "pattes": (1.0, 1.195), "selle": (1.55, 1.0),
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : corps S 1,21, tête S 1,34, pattes S 1,36, selle L 1,36 ;
+# gains précédents multipliés par : corps S × 1,103, tête S × 1,171, pattes S × 1,178, selle L × 1,179
+GAINS_JEU = {"corps": (1.0, 1.417), "tete": (1.0, 1.393), "pattes": (1.0, 1.408), "selle": (1.827, 1.0),
              "metal": (1.195, 1.0)}
 
 def build():
@@ -300,14 +323,23 @@ def build():
     # coupées par-dessus ; joues et museau blancs, front et tour des yeux bruns
     m.rbox(H, "crane", (-6.4, CRY, -29.0), (6.4, 22.4, -22.0), {"up": "fur_cap", "all": "fur_white"}, c=2.4, axis="y")
     m.rbox(H, "crane_bas", (-6.4, 15.0, -29.0), (6.4, CRY, CRZ), "fur_white", c=2.4, axis="y")
-    m.rbox(H, "crane_haut", (-5.8, 22.4, -28.6), (5.8, 25.0, -22.4), "fur_cap", c=2.2, corners="top")
-    m.rbox(H, "front", (-5.4, 19.6, -30.6), (5.4, 24.0, -29.0), "fur_cap", c=1.6, corners="top")
-    # front bombé : dôme arrondi d'avant en arrière au-dessus des yeux
-    m.rbox(H, "front_dome", (-4.4, 24.4, -30.2), (4.4, 25.8, -23.4), "fur_cap", c=1.0, axis="x", corners="top")
+    if CALOTTE:
+        # (1.54, A2l) revue V2m : une seule calotte brune plate, du front à la nuque, à la place du crâne haut, du dôme du
+        # front et du haut du front arrondis (en jeu, un tas de bûches au-dessus des yeux) ; le front s'arrête dessous
+        m.rbox(H, "crane_haut", (-5.8, 22.4, -30.6), (5.8, CALOTTE, -22.4), "fur_cap", c=0.6, corners="top")
+        m.box(H, "front", (-5.4, 19.6, -30.6), (5.4, 22.4, -29.0), "fur_cap")
+    else:
+        m.rbox(H, "crane_haut", (-5.8, 22.4, -28.6), (5.8, 25.0, -22.4), "fur_cap", c=2.2, corners="top")
+        m.rbox(H, "front", (-5.4, 19.6, -30.6), (5.4, 24.0, -29.0), "fur_cap", c=1.6, corners="top")
+        # front bombé : dôme arrondi d'avant en arrière au-dessus des yeux
+        m.rbox(H, "front_dome", (-4.4, 24.4, -30.2), (4.4, 25.8, -23.4), "fur_cap", c=1.0, axis="x", corners="top")
     for s, sx in (("l", -1), ("r", 1)):
         # arcade au-dessus de l'oeil, joue ronde et touffe de bajoue claire
         # (1.52) arcade marquée : bourrelet brun qui avance au-dessus de l'oeil lumineux
-        m.rbox(H, "arcade_" + s, (min(sx * 0.8, sx * 6.4), 21.8, -32.0), (max(sx * 0.8, sx * 6.4), 23.6, -29.8), "fur_cap", c=0.7,
+        # (1.54, A2l) arcade plus plate, dans le prolongement de la calotte : elle avance de 0,8 px devant le front (1,4 en
+        # A2i, où elle se lisait comme une bûche de plus), juste assez pour couvrir l'oeil
+        az0, ay1, ac = (-31.4, 23.2, 0.5) if CALOTTE else (-32.0, 23.6, 0.7)
+        m.rbox(H, "arcade_" + s, (min(sx * 0.8, sx * 6.4), 21.8, az0), (max(sx * 0.8, sx * 6.4), ay1, -29.8), "fur_cap", c=ac,
                axis="x", corners="top")
         # (passe 4f) joue ronde en deux étages : arêtes verticales coupées (octogone vu de dessus), puis un dessus plus
         # étroit à l'arête extérieure coupée
@@ -342,15 +374,26 @@ def build():
     m.box(H, "dents", (-1.6, 13.4, -35.0), (1.6, 14.4, -34.2), "fang")
     m.box(H, "nuque", (-6.0, CRY, -24.0), (6.0, 24.2, -22.0), {"bottom": "fur_white", "all": "fur" if MASQUE_FRONT else "fur_cap"})
     # bandeau de cuir sur le front, entre les arcades et les oreilles, rivets dorés
-    m.rbox(H, "casque_bord", (-5.6, 23.8, -28.2), (5.6, 26.2, -26.6), "helmet", c=1.4, corners="top")
-    m.box(H, "masque_front", (-1.0, 21.2, -31.0), (1.0, 25.6, -30.6), "helmet")
-    m.box(H, "masque_dessus", (-1.0, 25.4, -30.4), (1.0, 25.95, -28.2), "helmet")
+    if CALOTTE:
+        # (1.54, A2l) bandeau plat d'un pixel de large posé sur la calotte (cuir arrondi de 2,4 px de haut en A2i), en T
+        # avec la lanière du front ; rivets posés dessus
+        ct = CALOTTE + 0.4
+        m.box(H, "casque_bord", (-5.9, 22.4, -28.0), (5.9, ct, -27.0), "helmet")
+        m.box(H, "masque_front", (-1.0, 21.2, -31.0), (1.0, ct, -30.6), "helmet")
+        m.box(H, "masque_dessus", (-1.0, CALOTTE, -30.6), (1.0, ct, -28.0), "helmet")
+        m.box(H, "casque_rivet", (-0.7, ct, -27.9), (0.7, ct + 0.4, -27.1), "gold")
+        bz = (-28.0, -27.0)
+    else:
+        m.rbox(H, "casque_bord", (-5.6, 23.8, -28.2), (5.6, 26.2, -26.6), "helmet", c=1.4, corners="top")
+        m.box(H, "masque_front", (-1.0, 21.2, -31.0), (1.0, 25.6, -30.6), "helmet")
+        m.box(H, "masque_dessus", (-1.0, 25.4, -30.4), (1.0, 25.95, -28.2), "helmet")
+        m.box(H, "casque_rivet", (-0.7, 26.2, -27.8), (0.7, 26.6, -27.0), "gold")
+        bz = (-28.2, -26.6)
     if not MASQUE_FRONT:
         m.box(H, "masque_chanfrein", (-0.9, 21.2, -34.8), (0.9, 21.5, -30.6), "helmet")
-    m.box(H, "casque_rivet", (-0.7, 26.2, -27.8), (0.7, 26.6, -27.0), "gold")
     for s, sx in (("l", -1), ("r", 1)):
-        m.box(H, "casque_joue_" + s, (min(sx * 6.4, sx * 7.0), 21.6, -28.2), (max(sx * 6.4, sx * 7.0), 24.6, -26.6), "helmet")
-        m.box(H, "casque_rivet_" + s, (min(sx * 7.0, sx * 7.3), 22.4, -27.8), (max(sx * 7.0, sx * 7.3), 23.6, -27.0), "gold")
+        m.box(H, "casque_joue_" + s, (min(sx * 6.4, sx * 7.0), 21.6, bz[0]), (max(sx * 6.4, sx * 7.0), 24.6, bz[1]), "helmet")
+        m.box(H, "casque_rivet_" + s, (min(sx * 7.0, sx * 7.3), 22.4, bz[0] + 0.1), (max(sx * 7.0, sx * 7.3), 23.6, bz[1] - 0.1), "gold")
     for s, sx in (("l", -1), ("r", 1)):
         m.bone("glow_eye_" + s, hp((sx * 4.4, 20.9, -30.6)), H)
         m.box("glow_eye_" + s, "oeil_" + s, (min(sx * 2.6, sx * 5.8), 20.0, -31.0), (max(sx * 2.6, sx * 5.8), 21.8, -30.4), "glow_eye")
@@ -368,7 +411,9 @@ def build():
         # oreilles rondes : base large, sommet plus étroit
         # oreille ronde posée sur le côté du crâne : coins du haut largement coupés, creux clair devant
         ex = sx * 5.6
-        m.rbox(e, "oreille_" + s, (ex - 1.9, 22.8, -25.8), (ex + 1.9, 27.0, -24.2), "fur_dark", c=1.3, corners="top")
+        # (1.54, A2l) oreilles du brun de la calotte (fur_dark, presque noir, en A2i)
+        m.rbox(e, "oreille_" + s, (ex - 1.9, 22.8, -25.8), (ex + 1.9, 27.0, -24.2), "fur_cap" if CALOTTE else "fur_dark", c=1.3,
+               corners="top")
         m.rbox(e, "oreille_creux_" + s, (ex - 1.1, 23.6, -26.0), (ex + 1.1, 26.2, -25.8), "fur_light", c=0.6, corners="top")
     # mâchoire entrouverte (ouverte de 15° au repos, dans les cubes : l'os n'a pas de rotation de repos), étroite
     # à l'avant pour passer entre les canines
@@ -379,7 +424,8 @@ def build():
         # de la mâchoire recule en s'ouvrant et reste dessous jusqu'à 25°)
         m.bone("jaw", m.pivot_cubes((0, 13.8, -25.6), rot=(-JA, 0, 0), origin=jo), H)
         for s, sx in (("l", -1), ("r", 1)):
-            m.box(H, "bajoue_" + s, (min(sx * 2.7, sx * 3.75), 12.6, -28.0), (max(sx * 2.7, sx * 3.75), 15.2, -25.0), "fur_light")
+            m.box(H, "bajoue_" + s, (min(sx * 2.7, sx * 3.75), 12.6, -28.0), (max(sx * 2.7, sx * 3.75), 15.2, -25.0 + BAJOUE_AR),
+                  "fur_light")
     else:
         m.bone("jaw", hp(jo), H)
     m.box("jaw", "machoire", (-2.2, 11.8, -33.0), (2.2, 13.8, -29.0), "fur_light", rot=(-JA, 0, 0), origin=jo)
@@ -437,7 +483,9 @@ def horn_end(p, d, length, segs, curve):
 def sabre(m, bone, name, base, length, segs=4, larg=None, scv=None):
     """(1.52) Sabre : lame plate en segments le long d'une courbe qui descend puis recule un peu ; profondeur (z) de
     2,5 à 0,9 px, épaisseur (x) de 1,3 à 0,7 px ; arête avant arrondie, pointe claire (un simple cube).
-    (1.54, A2i) larg : largeurs à la racine, de face (x) et de profil (z), qui s'affinent jusqu'à 40 % à la pointe."""
+    (1.54, A2i) larg : largeurs à la racine, de face (x) et de profil (z), qui s'affinent jusqu'à 40 % à la pointe.
+    (1.54, A2l) avec SABRE_POINTE : largeur pleine sur tous les tronçons sauf le dernier (SABRE_POINTE de la largeur), le
+    bord avant à sa place de la 1.54.14 (SABRE_W_AV) : la lame s'élargit vers l'arrière."""
     p = np.asarray(base, float)
     step = length / segs
     scv = SCV if scv is None else scv
@@ -448,10 +496,16 @@ def sabre(m, bone, name, base, length, segs=4, larg=None, scv=None):
         c = p + d * step / 2
         hz, hx = 1.25 - 0.8 * t, 0.65 - 0.3 * t
         if larg:
-            k = (1.0 - 0.6 * (t - 0.5 / segs) / (1 - 0.5 / segs)) / 2
+            k_av = (1.0 - 0.6 * (t - 0.5 / segs) / (1 - 0.5 / segs)) / 2
+            if SABRE_POINTE:  # (1.54, A2l) lame pleine, seul le dernier tronçon s'affine ; bord avant de la 1.54.14
+                k = (SABRE_POINTE if i == segs - 1 else 1.0) / 2
+                hz_av = larg[1] * SABRE_W_AV / SABRE_W * k_av if SABRE_W_AV else larg[1] * k
+                c = c + (0.0, 0.0, larg[1] * k - hz_av)
+            else:
+                k = k_av
             hx, hz = larg[0] * k, larg[1] * k
         h = np.array([hx, step * 0.62, hz])
-        kw = dict(rot=montlib.dir_to_rot(d), origin=tuple(c), gain=1.12 + 0.12 * t)
+        kw = dict(rot=montlib.dir_to_rot(d), origin=tuple(c), gain=SABRE_GAIN[0] + SABRE_GAIN[1] * t)
         if i < segs - 1:
             m.rbox(bone, "%s_%d" % (name, i), c - h, c + h, "sabre", c=hx * 0.9, axis="y", corners="front", **kw)
         else:

@@ -26,6 +26,11 @@ P_CREME = ["f2e0bc", "e0c494", "c4a26e", "9c784c", "6c4c30"]
 P_PLUME = ["d0a878", "b08654", "8e663c", "6c4a2a", "4a301a"]
 P_PATTE = ["a8845c", "8a6844", "6e5034", "543c26", "3a2a1a"]
 P_BEC = ["f4c060", "e0a038", "c4822a", "9a6020", "6a4016"]
+# (1.54, A2l) revue V2m : bec plus clair, vers l'orange de la photo (luma 52 en jeu contre 93, même teinte) : tons de
+# P_BEC plus clairs (MATS) et gain de luminance BEC_GAIN sur les pièces orange du bec. Une palette plus claire ne suffit
+# pas : à 31°, un orange saturé ne dépasse pas une luma de 175 environ, et le ton du modèle (0,76) l'assombrit ensuite.
+# Rendu au jour du jeu, vue 8_tete : luma 55 → 90, saturation 0,63 → 0,60, teinte 35° → 37° (photo : 93, 0,56, 31°)
+BEC_GAIN = 1.5
 
 # (1.53) réglages : bec (échelle, demi-largeur, haut avant échelle) ; jabot (demi-largeur, bas, haut, avant) ; sacoche (bas, avant, arrière) ; engrenage
 # (rayon, centre y / z sur la face) ; culotte de plumes (demi-largeur, bas)
@@ -80,10 +85,12 @@ MATS = {
     "plume_blanche": _peint(P_CREME, 0.6, tache=0.4),
     "plume_creme": _peint(P_CREME, 1.2),
     "plume_dark": _peint(P_PLUME, 2.8, tache=0.3),
-    "beak": _peint(P_BEC, 1.4, tache=0.3, traits=0, grad=0.6),
-    "beak_tip": _peint(P_BEC, 2.3, tache=0.2, traits=0, grad=0.6),
-    "beak_low": _peint(P_BEC, 1.9, tache=0.3, traits=0, grad=0.6),
-    "beak_dark": _peint(P_BEC, 3.0, tache=0.2, traits=0),
+    # (1.54, A2l) bec plus clair, vers l'orange de la photo (revue V2m : luma 52 en jeu contre 93) : tons plus clairs de 0,4
+    # (1,4 / 2,3 / 1,9 / 3,0 en A2i) et BEC_GAIN ; plus clairs encore, les tons du haut de P_BEC tirent vers le jaune
+    "beak": _peint(P_BEC, 1.0, tache=0.3, traits=0, grad=0.6),
+    "beak_tip": _peint(P_BEC, 1.9, tache=0.2, traits=0, grad=0.6),
+    "beak_low": _peint(P_BEC, 1.5, tache=0.3, traits=0, grad=0.6),
+    "beak_dark": _peint(P_BEC, 2.6, tache=0.2, traits=0),
     # (1.54, A2i) arête claire sur le dessus du bec
     "beak_ridge": _peint(P_BEC, 0.4, tache=0.2, traits=0, grad=0.3),
     "skin_leg": _peint(P_PATTE, 1.8, tache=0.4, traits=1 / 10.0, arriere=0.6),
@@ -141,7 +148,10 @@ def blade_up(m, bone, name, base, tilt, length, x0, x1, t=1.4, mat="plume"):
 # la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
 # {zone: (gain luma, gain saturation)}, vide : texture inchangée
 # mesuré : corps S 1,25, selle L 1,99 ; métal (3 %) pas compté
-GAINS_JEU = {"corps": (1.0, 1.125), "selle": (1.495, 1.0)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : selle L 1,26 ;
+# gains précédents multipliés par : selle L × 1,132
+GAINS_JEU = {"corps": (1.0, 1.125), "selle": (1.692, 1.0)}
 
 def build():
     m = montlib.Model(ID, MATS, tex_size=256, tone=0.76)
@@ -328,15 +338,16 @@ def build():
         # claire au milieu du dessus de chaque palier
         cdy = CROCHET_DY / BK
         h0, h1, h2 = BEC_H
-        m.rbox(H, "bec", (-bw, 33.4, -19.7), (bw, h0, -17.6), "beak", c=1.7, corners="top")
-        m.rbox(H, "bec_mi", (-bw + 0.2, 33.4, -21.8), (bw - 0.2, h1, -19.7), "beak", c=1.5, corners="top")
-        m.rbox(H, "bec_courbe", (-bw + 0.4, 32.6, -23.6), (bw - 0.4, h2, -21.8), "beak", c=1.6, axis="x", corners=[(-1, 1)])
+        m.rbox(H, "bec", (-bw, 33.4, -19.7), (bw, h0, -17.6), "beak", c=1.7, corners="top", gain=BEC_GAIN)
+        m.rbox(H, "bec_mi", (-bw + 0.2, 33.4, -21.8), (bw - 0.2, h1, -19.7), "beak", c=1.5, corners="top", gain=BEC_GAIN)
+        m.rbox(H, "bec_courbe", (-bw + 0.4, 32.6, -23.6), (bw - 0.4, h2, -21.8), "beak", c=1.6, axis="x", corners=[(-1, 1)],
+               gain=BEC_GAIN)
         m.rbox(H, "bec_crochet", (-1.9 * kx, 30.6 + cdy, -24.6), (1.9 * kx, 34.0 + cdy * 0.5, -22.4), "beak_tip", c=1.0, axis="x",
-               corners="bottom")
+               corners="bottom", gain=BEC_GAIN)
         m.box(H, "bec_pointe", (-1.2 * kx, 30.0 + cdy, -24.0), (1.2 * kx, 30.7 + cdy, -22.9), "beak_dark")
         for i, (z0, z1, y) in enumerate(((-19.6, -17.7, h0), (-21.7, -19.6, h1))):
-            m.box(H, "bec_arete_%d" % i, (-0.45, y, z0), (0.45, y + 0.3, z1), "beak_ridge")
-        m.box(H, "bec_arete_2", (-0.4, h2, -23.0), (0.4, h2 + 0.3, -21.7), "beak_ridge")
+            m.box(H, "bec_arete_%d" % i, (-0.45, y, z0), (0.45, y + 0.3, z1), "beak_ridge", gain=BEC_GAIN)
+        m.box(H, "bec_arete_2", (-0.4, h2, -23.0), (0.4, h2 + 0.3, -21.7), "beak_ridge", gain=BEC_GAIN)
     else:
         m.rbox(H, "bec", (-BW, 33.4, -21.8), (BW, BT, -17.6), "beak", c=1.7, corners="top")
         m.rbox(H, "bec_courbe", (-BW + 0.4, 32.6, -23.6), (BW - 0.4, BT - 0.4, -21.8), "beak", c=2.3, axis="x", corners=[(-1, 1)])
@@ -356,7 +367,7 @@ def build():
         m.box(H, "palais", (-2.2 * kx, 33.15, -22.6), (2.2 * kx, 33.9, -17.8), "flesh_mouth")
     else:
         m.bone("jaw", (0, 32.2, -17.0), H)
-    m.box("jaw", "bec_bas", (-bw + 0.4, 31.4, -21.8), (bw - 0.4, 33.4, -17.6), "beak_low")
+    m.box("jaw", "bec_bas", (-bw + 0.4, 31.4, -21.8), (bw - 0.4, 33.4, -17.6), "beak_low", gain=BEC_GAIN)
     m.box("jaw", "bec_bas_base", (-2.8 * kx, 31.2, -18.0), (2.8 * kx, 33.0, -17.0), "beak_dark")
     if MACHOIRES:
         m.box("jaw", "gueule", (-2.0 * kx, 33.2, -21.4), (2.0 * kx, 33.55, -18.0), "flesh_mouth")

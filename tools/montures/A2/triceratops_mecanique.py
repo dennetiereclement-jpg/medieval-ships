@@ -131,7 +131,10 @@ def rot_x(p, deg, o=(0, 0, 0)):
 # la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
 # {zone: (gain luma, gain saturation)}, vide : texture inchangée
 # mesuré : corps S 2,14, tête S 2,31, selle L 1,43, métal L 1,35
-GAINS_JEU = {"corps": (1.0, 1.57), "tete": (1.0, 1.655), "selle": (1.215, 1.0), "metal": (1.175, 1.0)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : tête S 1,30 ; selle L 1,198, pas au-delà du seuil de 20 % ; corps instable ;
+# gains précédents multipliés par : tête S × 1,151
+GAINS_JEU = {"corps": (1.0, 1.57), "tete": (1.0, 1.905), "selle": (1.215, 1.0), "metal": (1.175, 1.0)}
 
 def build():
     m = montlib.Model(ID, MATS, tex_size=512, tone=0.76)

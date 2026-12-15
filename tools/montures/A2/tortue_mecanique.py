@@ -241,7 +241,10 @@ def patte(m, s, sx, fb, z):
 # la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
 # {zone: (gain luma, gain saturation)}, vide : texture inchangée
 # mesuré : tête S 1,24, pattes L 0,77 ; carapace (corps) S 1,20, pas au-delà du seuil ; selle instable
-GAINS_JEU = {"tete": (1.0, 1.12), "pattes": (0.885, 1.0)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : corps S 1,22, pattes S 1,21 ;
+# gains précédents multipliés par : corps S × 1,112, pattes S × 1,103
+GAINS_JEU = {"corps": (1.0, 1.112), "tete": (1.0, 1.12), "pattes": (0.885, 1.103)}
 
 def build():
     # 1.50.3 (équipe V2) : silhouette calée sur la case 10 (rond_v2.py) : carapace plus courte, grand dôme rond au plan

@@ -99,6 +99,19 @@ TIBIA_FUT, TIBIA_FUT_DZ = 2.0, 0.8    # fût vertical du bas du tibia : hauteur 
 # de t0 à t1 le long de la cuisse (de la hanche au genou), plaque de hanche en laiton (None : acier comme avant)
 CUISSE_LAITON = (0.1, 0.95)
 DOIGT_W = 1.9                 # largeur des doigts (2,5 avant) ; longueur, éventail et griffes inchangés
+# 1.54 (A2l, revue V2m) : pattes moins grêles (de profil, la bête ressemblait à un héron ; sur la photo, la cuisse fait
+# environ le quart de la hauteur) : sections des cuisses × CUISSE_K, des tibias et des métatarses × JAMBE_K ; les tambours
+# du genou et de la cheville suivent les tibias (× JAMBE_K) pour rester plus larges qu'eux. Os, pivots, genou, longueurs
+# et pieds (doigts, griffes, ergot) inchangés. 1, 1 : comme en 1.54.14
+CUISSE_K, JAMBE_K = 1.5, 1.3
+CUISSE_WD = tuple(tuple(v * CUISSE_K for v in wd) for wd in CUISSE_WD)
+TIBIA_WD = tuple(tuple(v * JAMBE_K for v in wd) for wd in TIBIA_WD)
+META_WD = tuple(tuple(v * JAMBE_K for v in wd) for wd in META_WD)
+GENOU_A, GENOU_X = GENOU_A * JAMBE_K, 2.9 * JAMBE_K
+CHEVILLE_X = CHEVILLE_X * JAMBE_K
+# départ de la cuisse au-dessus de la hanche, dans le corps (1,6 en 1.54.14) : plus épais, le haut caché de la cuisse
+# entrait de 0,83 px dans une dent de l'engrenage du flanc, pattes à ±35° (verif.py)
+CUISSE_Y0 = 0.0
 
 GRIS = {"pal": "raptor_gris", "cell": 3}
 
@@ -172,7 +185,10 @@ def widen_sauf(m, bone, kx, sauf):
 # la moitié de l'écart, seulement s'il dépasse 20 %, sur les zones stables qui couvrent au moins 5 % de l'animal ;
 # {zone: (gain luma, gain saturation)}, vide : texture inchangée
 # mesuré : tête S 1,88, pattes L 0,69 (cuisses claires) ; corps S 2,29 instable, pas appliqué
-GAINS_JEU = {"tete": (1.0, 1.44), "pattes": (0.845, 1.0)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : tête S 1,32, selle S 1,32, métal S 1,21 ;
+# gains précédents multipliés par : tête S × 1,162, selle S × 1,159, métal S × 1,104
+GAINS_JEU = {"tete": (1.0, 1.673), "pattes": (0.845, 1.0), "selle": (1.0, 1.159), "metal": (1.0, 1.104)}
 
 def build():
     m = teinte.Modele(ID, gains=GAINS, remap=TEINTES, peint=True, photo=PHOTO)
@@ -478,14 +494,14 @@ def _patte_fine(m, body, s, k, H, A, F):
     # cuisse grise musclée : de la hanche (dans le corps) au genou, en trois tronçons qui s'effilent
     v = (K - H) / np.linalg.norm(K - H)
     dx = np.array((s * CUISSE_DX, 0, 0))
-    cone(m, leg, "cuisse_" + k, H + (0, 1.6, 0.6) + dx, K - v * 0.5 + dx * 0.5, CUISSE_WD[0], CUISSE_WD[1], 2.0, "fur", n=3,
+    cone(m, leg, "cuisse_" + k, H + (0, CUISSE_Y0, 0.6) + dx, K - v * 0.5 + dx * 0.5, CUISSE_WD[0], CUISSE_WD[1], 2.0, "fur", n=3,
          **GRIS)
     # plaque de hanche grise, rivet doré
     xo = CUISSE_DX + (CUISSE_WD[0][0] + (CUISSE_WD[1][0] - CUISSE_WD[0][0]) / 6) / 2  # flanc du haut de la cuisse
     if CUISSE_LAITON:
         # plaque de laiton à reflet sur le dehors du haut de la cuisse, sous les plaques du flanc (photo), qui suit la
         # cuisse en s'effilant ; la plaque de hanche passe en laiton
-        p0, p1 = H + (0, 1.6, 0.6) + dx, K - v * 0.5 + dx * 0.5
+        p0, p1 = H + (0, CUISSE_Y0, 0.6) + dx, K - v * 0.5 + dx * 0.5
         t0, t1 = CUISSE_LAITON
         w0, w1 = (CUISSE_WD[0][0] + (CUISSE_WD[1][0] - CUISSE_WD[0][0]) * tt for tt in (t0, t1))
         d_ = CUISSE_WD[0][1] + (CUISSE_WD[1][1] - CUISSE_WD[0][1]) * (t0 + t1) / 2
@@ -497,7 +513,7 @@ def _patte_fine(m, body, s, k, H, A, F):
            "laiton" if CUISSE_LAITON else "acier", rust=0.0)
     m.cbox(leg, "hanche_rivet_" + k, (hx + s * (xo + 0.85), H[1] - 1.2, HIP[2] - 0.6), (0.3, 1.0, 1.0), "laiton")
     # genou : rotule de bronze ronde (axe x), plus large que la cuisse et le tibia qui y entrent
-    tambour(m, leg, "genou_" + k, tuple(K), GENOU_A, 2.9, "bronze")
+    tambour(m, leg, "genou_" + k, tuple(K), GENOU_A, GENOU_X, "bronze")
     # tibia fin en biais vers l'arrière, du genou au-dessus de la cheville ; dessous, comme en 1.52 (cheville sans fente),
     # un fût droit et vertical, pas plus profond que le tambour, descend sous le pivot : vu de profil, rien du haut ne
     # dépasse en avant du tambour autour du pivot, le pli reste fermé ; bague de laiton sur le raccord

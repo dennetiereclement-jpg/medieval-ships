@@ -87,12 +87,21 @@ EAR, EAR_D, EAR_IN, EAR_Z = 7.4, 3.4, 2.4, -28.8       # oreilles : côté, épa
 OREILLE = (7.8, 8.0, 2.0, 2.0)                         # 1.53 : oreille ronde (largeur, hauteur, enfoncement, haut arrondi)
 MENTON = 1.6                                           # 1.53 : arêtes du bas des côtés abattues (de face, la tête n'est plus un carré)
 # 1.54.8 (V1h) : gains par zone (luma, saturation) ; mesurés : corps S 0,70, pattes S 0,65, métal L 0,77 et S 1,49
-GAINS_JEU = {"corps": (1.0, 0.848), "pattes": (1.0, 0.826), "metal": (0.885, 1.246)}
+# (1.54, A2l) recalage sur les captures du jeu 1.54.14 (teinte_jeu.py --capture, revue V2m), même règle, cap moyen ;
+# mesuré : métal S 1,35 ;
+# gains précédents multipliés par : métal S × 1,173
+GAINS_JEU = {"corps": (1.0, 0.848), "pattes": (1.0, 0.826), "metal": (0.885, 1.462)}
 EAR_YAW = 20.0                                         # oreilles ouvertes vers l'extérieur
 SANGLE_Z = -34.0                                       # sangle de tête (avant) ; 1.54.8 : 1,4 px plus en avant, avec les oreilles
 # 1.54.8 (V1h, revue V2i) : tête moins « boîte » : arêtes verticales avant (joues) abattues en deux marches sur JOUE_BIS px,
 # arête haut-avant de l'arcade (front) abattue de FRONT_BIS px, cubes des oreilles avancés de EAR_AV px (pivots inchangés)
 JOUE_BIS, FRONT_BIS, EAR_AV = 1.8, 1.2, 2.0
+# 1.54 (A2l, revue V2m) : de profil, la tête n'avait pas d'œil (yeux et ombres sur la seule face avant). OEIL_COTE : ombre
+# de l'œil peinte aussi sur les faces de côté des trois blocs du crâne (crane_l, crane_j, crane), à l'arête avant, au même
+# niveau que les yeux de face ; et un œil sombre à reflet blanc, comme ceux de face, posé à 0,15 px sur le côté du crâne
+# juste derrière l'arête avant (le côté de crane_l est caché derrière les deux autres blocs, sauf une bande de 0,9 px).
+# False : comme en 1.54.8
+OEIL_COTE = True
 LEG_ZF, LEG_ZB = -20.0, 13.0    # 1.51 : pattes plus écartées (les pattes à ±35° ne se touchent plus)
 SH_Y, ELB_Y = 17.6, 10.8      # épaule, coude (1.51)
 PIED_RECUL = 3.8              # 1.54.6 (V1g) : recul des doigts et des griffes avant
@@ -135,6 +144,15 @@ POIL_MUSEAU = dict(cellule=5, tache=0.3, poils=1 / 40.0)        # poil ras : tac
 LAITON_NET = dict(tache=0.25, grain=0.4, poils=0)               # laiton propre, reflet sur l'arête haute
 POIL_PATTE = dict(tache=0.4, cellule=7, poils=1 / 30.0, grad=0.35, biseau=0.0)    # pattes : poil marqué, blocs fondus
 POIL_CORPS = dict(tache=0.45, cellule=9, poils=1 / 34.0, grad=0.5, biseau=0.6)     # corps : comme la tête, plus doux
+
+
+def ombre_oeil_cote(frm, to, z1, y0, y1, dlt=0.6):
+    """(1.54, A2l) Marques d'ombre de l'œil sur les deux faces de côté d'un bloc de tête, de l'arête avant à z1, entre y0 et
+    y1 (mêmes marges que l'ombre de la face avant). u : vers l'arrière sur la face west, vers l'avant sur la face east."""
+    d, h = to[2] - frm[2], to[1] - frm[1]
+    u1, v0, v1 = (z1 - frm[2]) / d, (to[1] - y1) / h, (to[1] - y0) / h
+    w = (0.0, v0 - 0.02, u1 + 0.03, v1 + 0.04, dlt)
+    return {"west": {"marques": [w]}, "east": {"marques": [(1.0 - w[2], w[1], 1.0, w[3], dlt)]}}
 
 
 def bloc(m, bone, name, frm, to, pal, tons, faces=None, **opts):
@@ -291,9 +309,15 @@ def build():
     # bloc principal : arêtes verticales abattues de 1 px (deux cubes en croix), dessus clair, côtés plus foncés ; 1.53 :
     # arêtes du bas des côtés abattues aussi (1 × 1,6 px)
     # 1.54.8 (V1h) : arêtes verticales avant abattues en deux marches (crane, crane_j, crane_l : 3 cubes en croix)
-    bloc(m, head, "crane", (-hw, hy0 + MENTON, zf + JOUE_BIS), (hw, hy1, zb - 1.0), "ours_tete", TONS_TETE, **POIL_TETE)
-    bloc(m, head, "crane_j", (-hw + 1.0, hy0 + 0.02, zf + JOUE_BIS / 2), (hw - 1.0, hy1 - 0.02, zb), "ours_tete", TONS_TETE,
-         **POIL_TETE)
+    ya = hy0 + HEAD_H * ARC_Y                                    # bas de l'arcade, haut des yeux
+    yo0, yo1, zo1 = ya - OEIL - 0.1, ya - 0.1, zf + JOUE_BIS + OEIL  # œil de côté (1.54, A2l) : bas, haut, arrière
+
+    def cote(frm, to):
+        return ombre_oeil_cote(frm, to, zo1, yo0, yo1) if OEIL_COTE else None
+    f0, t0 = (-hw, hy0 + MENTON, zf + JOUE_BIS), (hw, hy1, zb - 1.0)
+    bloc(m, head, "crane", f0, t0, "ours_tete", TONS_TETE, faces=cote(f0, t0), **POIL_TETE)
+    f0, t0 = (-hw + 1.0, hy0 + 0.02, zf + JOUE_BIS / 2), (hw - 1.0, hy1 - 0.02, zb)
+    bloc(m, head, "crane_j", f0, t0, "ours_tete", TONS_TETE, faces=cote(f0, t0), **POIL_TETE)
     # ombre autour des yeux sur la face avant (fractions de la face : u de gauche à droite, v du haut)
     fw = HEAD_W - 2 * JOUE_BIS
     yeux = []
@@ -301,11 +325,11 @@ def build():
         u0, u1 = (xa_ - (-fw / 2)) / fw, (xb_ - (-fw / 2)) / fw
         v0, v1 = (HEAD_H - HEAD_H * ARC_Y + 0.1) / HEAD_H, (HEAD_H - HEAD_H * ARC_Y + OEIL + 0.1) / HEAD_H
         yeux.append((u0 - 0.03, v0 - 0.02, u1 + 0.03, v1 + 0.04, 0.6))
-    bloc(m, head, "crane_l", (-hw + JOUE_BIS, hy0 + 0.04, zf), (hw - JOUE_BIS, hy1 - 0.04, zb - 0.5), "ours_tete", TONS_TETE,
-         faces={"north": {"marques": yeux}}, **POIL_TETE)
+    f0, t0 = (-hw + JOUE_BIS, hy0 + 0.04, zf), (hw - JOUE_BIS, hy1 - 0.04, zb - 0.5)
+    fl = dict(cote(f0, t0) or {}, north={"marques": yeux})
+    bloc(m, head, "crane_l", f0, t0, "ours_tete", TONS_TETE, faces=fl, **POIL_TETE)
     # arcade : le haut de la face avant déborde au-dessus des yeux (dessous sombre : les yeux sont dans l'ombre) ; 1.54.8 :
     # un peu moins large (les joues sont abattues), arête haut-avant abattue (arcade_haut : le front fuit vers le dessus)
-    ya = hy0 + HEAD_H * ARC_Y
     xa_ = hw - JOUE_BIS + 0.5
     bloc(m, head, "arcade", (-xa_, ya, zf - ARC), (xa_, hy1 - FRONT_BIS, zf + 0.6), "ours_tete", TONS_TETE)
     bloc(m, head, "arcade_haut", (-xa_ + 0.02, hy1 - FRONT_BIS - 0.02, zf - ARC + FRONT_BIS), (xa_ - 0.02, hy1 - 0.08, zf + 0.6),
@@ -334,6 +358,13 @@ def build():
         m.box(head, "oeil_" + k, (xa, ya - OEIL - 0.1, zf - 0.15), (xb, ya - 0.1, zf + 0.1), "oeil_sombre")
         xa, xb = X(s * (MUZ_W / 2 + 0.3 + OEIL * 0.5), s * (MUZ_W / 2 + 0.3 + OEIL))
         m.box(head, "oeil_reflet_" + k, (xa, ya - OEIL * 0.5 - 0.1, zf - 0.25), (xb, ya - 0.1, zf - 0.1), "ivoire_blanc")
+        if OEIL_COTE:  # (1.54, A2l) œil de profil, juste derrière l'arête avant du côté du crâne
+            # (débuts décalés de 0,05 px : pas de face confondue avec l'avant du crâne ni avec l'œil)
+            xa, xb = X(s * (hw - 0.05), s * (hw + 0.15))
+            m.box(head, "oeil_cote_" + k, (xa, yo0, zf + JOUE_BIS + 0.05), (xb, yo1, zo1), "oeil_sombre")
+            xa, xb = X(s * (hw - 0.05), s * (hw + 0.25))
+            m.box(head, "oeil_cote_reflet_" + k, (xa, ya - OEIL * 0.5 - 0.1, zf + JOUE_BIS + 0.1), (xb, yo1 - 0.05,
+                  zf + JOUE_BIS + OEIL * 0.5), "ivoire_blanc")
     # sangle de laiton en travers du dessus, boucle relevée sur le côté gauche ; 1.53 : elle ne fait que passer l'arête
     # des côtés (sur la photo, le côté de la tête n'a pas de bande de laiton)
     zs0, zs1 = SANGLE_Z, SANGLE_Z + 2.0
