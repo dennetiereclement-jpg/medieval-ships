@@ -91,6 +91,17 @@ MENTON = 1.6                                           # 1.53 : arêtes du bas d
 # mesuré : métal S 1,35 ;
 # gains précédents multipliés par : métal S × 1,173
 GAINS_JEU = {"corps": (1.0, 0.848), "pattes": (1.0, 0.826), "metal": (0.885, 1.462)}
+# 1.54 (A2n, captures du jeu 1.54.16) : le métal restait à S 1,25 (variante dédiée : 1,25). Coupé en deux d'après la
+# texture, l'acier des plaques est à S 1,46 (photo 0,47, jeu 0,32) et le laiton (engrenages, cadre de la chaudière,
+# clous) à S 0,96, déjà un peu plus saturé que la photo. Sur la photo, les plaques sont du fer rouillé : arêtes grises,
+# faces couvertes de rouille ocre (médiane 93, 63, 29 sur la plaque avant ; teinte 32°) ; les nôtres étaient d'un gris
+# chaud patiné sans rouille (1.51). Le jeu n'y est pour rien (capture et rendu égaux aux mêmes pixels). Monter encore le
+# gain du métal aurait poussé le laiton avec. Les trois plaques de flanc (avant, basse, arrière) passent donc en fer
+# rouillé (FER_ROUILLE : même luma par ton qu'acier_ours, arête haute grise, faces ocre rouille), sans changer de gain ;
+# le laiton, le bronze (bords compris), les engrenages, la chaudière et le bidon ne bougent pas. Prévu : métal S 1,07
+# (acier seul 1,12). None : acier_ours, comme en 1.54.16
+FER_ROUILLE = "fer_rouille_ours"
+PLAQUES_ROUILLE = ("plaque_av_", "plaque_basse_", "plaque_ar_")
 EAR_YAW = 20.0                                         # oreilles ouvertes vers l'extérieur
 SANGLE_Z = -34.0                                       # sangle de tête (avant) ; 1.54.8 : 1,4 px plus en avant, avec les oreilles
 # 1.54.8 (V1h, revue V2i) : tête moins « boîte » : arêtes verticales avant (joues) abattues en deux marches sur JOUE_BIS px,
@@ -129,6 +140,8 @@ montlib.PAL.update({
     "griffe_ours": ["#c9c1b0", "#ada492", "#90887a", "#746c60", "#585148"],
     # acier des plaques (1.51) : gris chaud patiné comme sur la photo, sans rouille
     "acier_ours": ["#d0bea0", "#ae9a7c", "#8e7b60", "#706048", "#544735"],
+    # fer rouillé des plaques de flanc (1.54, A2n) : même luma par ton qu'acier_ours, plus ocre (teinte 32°)
+    "fer_rouille_ours": ["#d2bca4", "#b89772", "#967957", "#775e40", "#59462f"],
 })
 CLAIR = dict(pal="ours_v1", bias=-0.06, cell=3, grad=0.5)
 SOMBRE = dict(pal="ours_v1_sombre", bias=-0.04, cell=3, grad=0.5)
@@ -416,6 +429,10 @@ def build():
     # métal propre (1.51) : acier gris chaud et laiton à reflet, sans mouchetis de rouille ; cuir uni sans pointillés
     metal_propre(m, pals={"acier": ("acier_ours", 1.8), "acier_riv": ("acier_ours", 1.8)}, cuir=dict(tache=0.3, poils=0, grain=0.3,
                                                                                                   cellule=6, grad=0.6))
+    if FER_ROUILLE:  # (1.54, A2n) plaques de flanc en fer rouillé ; bords de bronze et rivets inchangés
+        for e in m.elements:
+            if e.name.startswith(PLAQUES_ROUILLE) and e.opts.get("pal") == "acier_ours":
+                e.opts["pal"] = FER_ROUILLE
     # 1.53.5 (revue en jeu) : faces confondues reculées de 0,06 px (pattes, planches, caisse, engrenages).
     # 1.54.4 (V1f) : après la peinture (l'atlas ne dépend plus de la passe), huit passes ; net : une face déjà devant,
     # même de 0,02 px, le reste (la passe par défaut de la 1.53.5 inversait 71 de ces écarts voulus).
